@@ -17,6 +17,7 @@
 // van de gast (bereik 1,6 km: wat verder weg is, gaat niet mee).
 import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
 import { doorsFor } from './vehicledoors.js';
+import { codeerGolf, MISC_GOLF } from './golfcoop.js';
 
 export const EXTRA_VERSIE = 1;
 export const MAX_LADING = 1100;                 // gelijk aan MAX_EXTRA in net/codec.js
@@ -56,6 +57,7 @@ export const KAPOT_SOORTEN = ['bench', 'bin', 'chair', 'table', 'parasol', 'bike
 
 // tags voor misc
 export const MISC_KERMIS = 1, MISC_STUNT = 2, MISC_PUNTEN = 3, MISC_PEDS = 4, MISC_DEUREN = 5, MISC_WERELD = 6, MISC_SPREKERS = 7;
+export { MISC_GOLF };   // golfcoop.js (#453)
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -517,11 +519,12 @@ export function leesSprekers(b) {
   }
   return o === b.length ? uit : null;
 }
-// bronnen: { kermis: bool, stunt: { x, y, props: [{kind, x, y, alive}] } | null, punten: [{x, y, z}] | null }
+// bronnen: { kermis: bool, stunt: { x, y, props: [{kind, x, y, alive}] } | null, punten: [{x, y, z}] | null, golf: golfcoop.js stand | null }
 export function maakMisc(bronnen, geheugen, now) {
   const uit = [];
   const k = stuk(geheugen, MISC_KERMIS, now, Uint8Array.of(bronnen.kermis ? 1 : 0)); if (k) uit.push(k);
   const sb = codeerStunt(bronnen.stunt); if (sb) { const s = stuk(geheugen, MISC_STUNT, now, sb); if (s) uit.push(s); }
   if (bronnen.punten && bronnen.punten.length) { const p = stuk(geheugen, MISC_PUNTEN, now, codeerPunten(bronnen.punten)); if (p) uit.push(p); }
+  const gb = bronnen.golf ? codeerGolf(bronnen.golf) : null; if (gb) { const gs = stuk(geheugen, MISC_GOLF, now, gb); if (gs) uit.push(gs); }   // een golfronde van de host (#453, golfcoop.js)
   return uit;
 }

@@ -35,6 +35,7 @@ import { maakMeedoen, opdrachtSleutel, begin as meedoenBegin, einde as meedoenEi
 import { stapVanMissie, geldigeStap, uitslagTekst } from './coopverhaal.js';
 import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad } from './savehook.js';
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId } from './coopbezig.js';
+import { slagBericht } from './golfcoop.js';
 import { WEER_EVERY, weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { loopbaanGast, GAST_XP_DEEL } from './loopbaanlive.js';
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
@@ -174,6 +175,7 @@ function endCoop(world) {
   if (world.coop) { world.coop.remote = false; world.coop.remoteInput = null; world.coop.fixedChars = false; if (world.coop.prevLocal !== undefined) { world.coop.local = world.coop.prevLocal; world.coop.prevLocal = undefined; } }
   world.coopPartner = null; world.coopPartners = []; world.coopRoster = null; world.coopFigures = {}; world.coopHost = null; world.coopExtra = null; world.coopHostMissie = null; world.coopCam = null; world.coopScene = null;
   world.coopVrijLopen = false; world.coopUitnodiging = null; world.coopMeedoenNee = false; world.coopMeedoenJa = null; // (#429)
+  world.coopMinigame = null; // (#453)
   world.coopFoci = null; world.coopFociInfo = null; // spelers uit elkaar (#429)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
@@ -245,6 +247,7 @@ export function startHost(world, info, opts = {}) {
   world.coopWantedMeld = (slot, na, voor) => gezochtMelden(world, slot, na, voor);
   world.coopGepakt = (slot, level) => gastGepakt(world, slot, level);
   world.coopNet = { role: 'host', hub, fade, route, removing: {}, info, tKlok: 0, tHash: 0, tWeer: 0, tSpelers: 1, hashN: 0, scene, tScene: 0, filmpjeT: 0, sceneNu: null, meedoen: maakMeedoen(), foci: maakRegister() };
+  zetMinigameHaak(world);
   return hub;
 }
 
@@ -561,12 +564,47 @@ export function uitslagMelden(world, ok, label, reden = '', loon = 0, gestopt = 
   return r;
 }
 
+// Minigames samen (#453): de host nodigt de gasten uit met hetzelfde Meedoen? (J of N) als bij een opdracht en vraagt daarna wie meedoet; een gast
+// stuurt zijn eigen slag. De minigame zelf (pitchputt.js) praat hiermee via world.coopMinigame en world.golfHost, zonder dit bestand te importeren.
+const MG_SLEUTEL = 'mg:';
+function minigameUitnodigen(world, sleutel, label) {
+  const n = world.coopNet; if (!n || n.role !== 'host') return 0;
+  const bezig = n.meedoen.opdracht;
+  if (bezig && !String(bezig).startsWith(MG_SLEUTEL)) return 0; // een echte opdracht gaat voor
+  const slots = n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding !== 'lost').map((s) => s.slot);
+  if (!slots.length) return 0;
+  let k = 0;
+  for (const u of meedoenBegin(n.meedoen, MG_SLEUTEL + sleutel, slots, null, null)) { n.hub.announce({ k: 'meedoen', label: String(label || '').slice(0, 80), verplicht: false, sec: u.sec }, u.slot); k++; }
+  return k;
+}
+// wie nog moet antwoorden, wie meedoet (alleen een echte ja) en hoeveel seconden er nog zijn
+function minigameStand(world, sleutel) {
+  const n = world.coopNet; const leeg = { wacht: 0, ja: [], rest: 0 };
+  if (!n || n.role !== 'host' || n.meedoen.opdracht !== MG_SLEUTEL + sleutel) return leeg;
+  const weg = new Set(n.hub.roster.spelers.filter((s) => s.verbinding === 'lost').map((s) => s.slot));
+  const k = n.meedoen.keuze, slots = Object.keys(k).map(Number);
+  return { wacht: slots.filter((s) => k[s] === 'wacht' && !weg.has(s)).length, ja: slots.filter((s) => k[s] === 'ja' && !weg.has(s)).sort((a, b) => a - b), rest: Math.max(0, ...Object.values(n.meedoen.rest)) };
+}
+function minigameEinde(world) {
+  const n = world.coopNet;
+  if (n && n.role === 'host' && String(n.meedoen.opdracht || '').startsWith(MG_SLEUTEL)) meedoenEinde(n.meedoen);
+}
+function minigameMelding(world, tekst) { const n = world.coopNet; return !!n && n.role === 'host' && n.hub.announce({ k: 'melding', tekst: String(tekst).slice(0, 120) }); }
+function zetMinigameHaak(world) {
+  world.coopMinigame = { uitnodigen: (s, l) => minigameUitnodigen(world, s, l), stand: (s) => minigameStand(world, s), einde: () => minigameEinde(world), melding: (t) => minigameMelding(world, t) };
+}
+// Een gast stuurt zijn slag naar de host (alleen als hij aan de beurt is, de host controleert dat nog eens).
+export function golfSlagVerzenden(world, yaw, power) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined || !n.session || !n.session.sendEvent) return false;
+  try { return !!n.session.sendEvent(slagBericht(yaw, power)); } catch (e) { return false; /* de verbinding is er even niet */ }
+}
+
 // Een nieuwe opdracht van de gastheer: elke gast krijgt "Meedoen?" (#429). Verplicht waar de stap de gast-hoofdrol nodig heeft
 // (world.coopStapRegel: haak die de coöp-regel van de huidige verhaalstap geeft, cooproles.js coopRule; zonder haak is meedoen vrij).
 function nodigUit(world, n, huidig) {
   const sl = opdrachtSleutel(huidig && { actief: true, ...huidig });
   if (sl === (n.meedoen.opdracht || null)) return;
-  if (!sl) { meedoenEinde(n.meedoen); return; }
+  if (!sl) { if (!String(n.meedoen.opdracht || '').startsWith(MG_SLEUTEL)) meedoenEinde(n.meedoen); return; }   // een minigame (#453) is geen opdracht: hij blijft staan tot hij zelf eindigt
   const regel = world.coopStapRegel ? world.coopStapRegel() : null;
   const slots = n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding !== 'lost').map((s) => s.slot);
   const stap = stapVanMissie(huidig.index); // een verhaalopdracht: de gast ziet of hij hem al deed of dat zijn verhaal meespringt (#429)
@@ -716,6 +754,7 @@ export function handleEvent(world, body, van = 0) {
       world.health = Math.max(1, (world.health === undefined ? 100 : world.health) - d);
       return true;
     }
+    case 'golfslag': return !!n && n.role === 'host' && van >= 1 && !!world.golfHost && !!world.golfHost.slag(van, body); // een gast slaat zijn bal (#453, golfcoop.js)
     case 'bezig': return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
     case 'bezigvan': { // van de host: een andere gast is bezig (of niet meer)
       const b = leesBezigVan(body); if (!n || n.role !== 'client' || !b) return false;

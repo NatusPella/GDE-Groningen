@@ -12,6 +12,7 @@ import { loadEchtePlekken, golfVenues, nearestOf } from './echteplekken.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { SAMPLE } from './golfphysics.js';
 import { golfRij, krachtTekst, scoreTabel, scoreCel, ensureGolfCss } from './golfhud.js';
+import { golfStandVan, kiesDeelnemers, maakRonde, begintRonde, idVanSlot, bestuur, leesSlag, slagToegestaan, beurtVerlopen } from './golfcoop.js';
 import { nieuweBeurt, beginBaan, slaan, volgendeBaan, spelerStand, spelerIds, spelerNaam, spelerAantal, uitslag, MAX_SPELERS } from './golfbeurt.js';
 import {
   ppHoles, holesFromWorld, venueLayout, slopeAt, onGreen, inBunker, pitch, putt, straightPower, powerForCarry, finishHole, newCard, cardTotals, courseMedal, holeName, relText,
@@ -66,7 +67,6 @@ function focus(w) {
 }
 // de bal is een derde van de put (CUP_R * 1,4 = 15 cm straal): groter dan een echte bal voor het oog, maar hij past duidelijk in het hol (#436)
 const BALL_R = 0.05;
-const CHARGE_PITCH = 1.5, CHARGE_PUTT = 1.7;
 const PREVIEW_PTS = 96;
 
 let game = null;
@@ -259,6 +259,9 @@ function start(w, { force = false } = {}) {
   etqNext = { sir: 0, wolfie: 0 };
   zetSpelers(game, 1);
   beginHole(w);
+  // samen spelen (#453): de gasten krijgen Meedoen? (J of N); de ronde begint als iedereen antwoordde of de tijd om is
+  const mg = w.coopMinigame;
+  if (mg && mg.uitnodigen('golf', 'Pitch & putt') > 0) { game.phase = 'invite'; game.coopWacht = true; }
   showCard(w, { kind: 'tip', kicker: 'Pitch & putt', title: 'Zes korte banen', body: '[A] [D] richten (Shift: fijn), houd [Spatie] en laat los. Het witte streepje op de meter is de kracht voor een rechte slag naar de vlag. Lees de pijltjes op de green. Met [2], [3] of [4] spelen meer mensen om de beurt op dit scherm.', duration: 10, key: 'pitchputt-help', voice: false });
   say(w, 'start', true);
   return true;
@@ -273,6 +276,17 @@ function zetSpelers(g, n) {
   g.pi = 0;
   g.card = g.players[0].card;
   g.volgende = null;
+}
+// Samen spelen (#453): de host en wie J zei, elk op zijn eigen plek (slot); wie later komt kijkt mee (golfcoop.js maakRonde)
+function zetSpelersCoop(g, deelnemers) {
+  const ids = deelnemers.map((d) => idVanSlot(d.slot));
+  g.players = deelnemers.map((d) => ({ id: idVanSlot(d.slot), slot: d.slot, naam: d.naam, card: newCard(HOLES) }));
+  g.b = nieuweBeurt(ids);
+  g.pi = 0;
+  g.card = g.players[0].card;
+  g.volgende = null;
+  g.coop = true;
+  g.ronde = begintRonde(maakRonde(deelnemers));
 }
 const meerdere = (g) => !!g.players && g.players.length > 1;
 function naarSpeler(g, id) {
@@ -321,6 +335,8 @@ function setLie(w) {
   g.charge = 0;
   g.charging = false;
   g.anim = null;
+  g.gastSlag = null;
+  g.beurtT = 0;
   g.bunker = inBunker(h, g.lie.x, g.lie.y);
   const p = w.player;
   p.x = g.lie.x; p.y = g.lie.y; p.angle = g.yaw; p.speed = 0; p.moving = false; p.vx = 0; p.vy = 0; p.z = 0;
@@ -475,23 +491,44 @@ function updateGame(w, dt) {
   const turning = aiming && (input.isDown('a') || input.isDown('d') || input.isDown('arrowleft') || input.isDown('arrowright'));
   const charging = aiming && input.isDown(' ');
   const shotsBefore = g.strokes;
-  if (g.phase === 'aim') {
-    const putting = mode(g) === 'putt';
-    const slow = input.isDown('shift') ? 0.25 : 1;
-    const ax = (input.isDown('d') || input.isDown('arrowright') ? 1 : 0) - (input.isDown('a') || input.isDown('arrowleft') ? 1 : 0);
-    g.yaw += ax * dt * (putting ? 0.32 : 0.5) * slow;
-    p.angle = g.yaw;
-    if (g.hole === 0 && !g.charging && g.b.spelers.every((s) => s.slagen === 0)) {
-      for (let k = 1; k <= MAX_SPELERS; k++) if (input.wasPressed(String(k)) && spelerAantal(k) !== g.players.length) { kiesSpelers(w, k); break; }
+  if (g.phase === 'invite') {
+    const st = w.coopMinigame && w.coopMinigame.stand('golf');
+    if (st && st.wacht > 0) g.flash = { text: `Wachten op meedoen (J of N): nog ${st.wacht} ${st.wacht === 1 ? 'speler' : 'spelers'}, ${Math.ceil(st.rest)} s`, t: 0.4 };
+    else {
+      g.coopWacht = false;
+      const deel = kiesDeelnemers(w.coopRoster, st ? st.ja : []);
+      if (deel.length > 1) {
+        zetSpelersCoop(g, deel);
+        etqQ = [];
+        beginHole(w);
+        g.flash = { text: `${deel.length} spelers: ${deel.map((d) => d.naam).join(', ')}`, t: 3.2 };
+      } else { g.phase = 'aim'; g.phaseT = 0; if (w.coopMinigame) w.coopMinigame.einde(); }
     }
-    if (input.isDown(' ')) {
-      g.charging = true;
-      g.charge = Math.min(1, g.charge + dt / ((putting ? CHARGE_PUTT : CHARGE_PITCH) * (input.isDown('shift') ? 1.8 : 1)));
-    } else if (g.charging) {
-      g.charging = false;
-      const power = Math.max(0.04, g.charge);
-      g.charge = 0;
-      shoot(w, power);
+  } else if (g.phase === 'aim') {
+    const putting = mode(g) === 'putt';
+    const cur = g.players[g.pi];
+    if (g.coop && cur.slot > 0) {
+      // een gast is aan de beurt: hij richt en laadt op zijn eigen scherm en stuurt de slag (golfHost.slag); de host rekent de bal uit
+      g.beurtT += dt;
+      p.angle = g.yaw;
+      let t = g.gastSlag, voorHem = false;
+      if (!t && beurtVerlopen(g.beurtT, ((w.coopRoster || []).find((r) => r.slot === cur.slot) || {}).verbinding !== 'lost')) {
+        const hh = HOLES[g.hole], d = Math.hypot(hh.cup.x - g.lie.x, hh.cup.y - g.lie.y);
+        t = { yaw: g.yaw, power: putting ? straightPower(d) : powerForCarry(d) };   // te lang gewacht: recht op de vlag, niemand verliest iets
+        voorHem = true;
+      }
+      if (t) {
+        g.gastSlag = null; g.yaw = t.yaw; shoot(w, t.power);
+        if (voorHem) g.flash = { text: `${cur.naam} was te lang weg: de slag wordt voor hem gespeeld`, t: 2.5 };
+      }
+    } else {
+      if (g.hole === 0 && !g.charging && !g.coop && g.b.spelers.every((s) => s.slagen === 0)) {
+        for (let k = 1; k <= MAX_SPELERS; k++) if (input.wasPressed(String(k)) && spelerAantal(k) !== g.players.length) { kiesSpelers(w, k); break; }
+      }
+      const ax = (input.isDown('d') || input.isDown('arrowright') ? 1 : 0) - (input.isDown('a') || input.isDown('arrowleft') ? 1 : 0);
+      const power = bestuur(g, dt, { ax, fijn: input.isDown('shift'), laden: input.isDown(' ') }, putting);
+      p.angle = g.yaw;
+      if (power != null) shoot(w, power);
     }
   } else if (g.phase === 'ball') {
     stepBall(w, dt);
@@ -516,6 +553,7 @@ function end(w, { quit = false } = {}) {
   w.companionHold = null;
   w.cameraOverride = null;
   if (board) board.hide();
+  if (w.coopMinigame) w.coopMinigame.einde();
   clearBubbles(w, 'pitchputt');
   etqQ = [];
   etqNext = { sir: 0, wolfie: 0 };
@@ -550,6 +588,33 @@ function eindeMeerdere(w, g) {
     reason: u.gelijk ? `${u.winnaars.map((id) => speler(id).naam).join(' en ')} eindigen samen bovenaan` : `${speler(u.winnaars[0]).naam} wint de ronde over zes banen`,
     reward: 0, stats,
   });
+  if (g.coop && w.coopMinigame) w.coopMinigame.melding(u.gelijk ? 'Pitch & putt: gelijkspel' : `Pitch & putt: ${speler(u.winnaars[0]).naam} wint (${u.rijen[0].totaal} slagen)`);
+}
+
+// Wat de gasten zien (golfcoop.js, misc-tag MISC_GOLF): de bal, wie aan de beurt is en de scorekaart. Alleen bij een ronde met gasten.
+const FASE_VAN = { aim: 'aim', ball: 'bal', landed: 'landed', holeDone: 'baanKlaar' };
+function golfStand() {
+  const g = game;
+  if (!g || !g.coop || !built || !FASE_VAN[g.phase]) return null;
+  const h = HOLES[g.hole];
+  const putting = mode(g) === 'putt';
+  const dist = Math.hypot(h.cup.x - g.lie.x, h.cup.y - g.lie.y);
+  const bp = built.ball.position;
+  return {
+    fase: FASE_VAN[g.phase], baan: g.hole, banen: HOLES.length, par: h.par, aanSlot: g.players[g.pi].slot, putt: putting,
+    kracht: g.phase === 'aim' && g.players[g.pi].slot === 0 ? g.charge : 0, mark: putting ? straightPower(dist) : powerForCarry(dist), yaw: g.yaw,
+    bal: { x: bp.x, y: bp.z, h: bp.y - BALL_R }, lie: g.lie, cup: h.cup, pars: HOLES.map((hh) => hh.par),
+    spelers: g.players.map((s) => { const st = spelerStand(g.b, s.id); return { slot: s.slot, klaar: !!(st && st.klaar), slagen: st ? st.slagen : 0, kaart: s.card.holes.map((c) => (c.done ? c.strokes : 0)) }; }),
+  };
+}
+// Een gast stuurt zijn slag (coopnet.js 'golfslag'): alleen van wie aan de beurt is, in de richtfase, één keer per beurt.
+function golfGastSlag(slot, body) {
+  const g = game;
+  if (!g || !g.coop || !g.players) return false;
+  const t = leesSlag(body);
+  if (!t || !slagToegestaan({ fase: g.phase, aanSlot: g.players[g.pi].slot, slagBinnen: !!g.gastSlag }, slot)) return false;
+  g.gastSlag = t;
+  return true;
 }
 
 // What Sir Cedric and Wolfie say (golfetiquette.js): text bubbles one after the other per speaker, never a recorded voice (#394).
@@ -734,17 +799,47 @@ function updateHud() {
 
 // --- the activity -------------------------------------------------------------------------------------------------------
 
+// Een gast ziet de bal en de richtlijn van de ronde van de host (golfcoop.js golfStandVan); de baan zelf bouwt hij als elke speler in de buurt.
+let gastZag = false;
+function gastGolf(w, dt) {
+  const st = built ? golfStandVan(w) : null;
+  if (!st) { if (gastZag && built) { built.ball.visible = false; built.line.visible = false; built.ring.visible = false; } gastZag = false; return; }
+  const k = 1 - Math.exp(-dt * 9);
+  const tx = st.bal.x, ty = BALL_R + Math.max(0, st.bal.h), tz = st.bal.y;
+  if (!gastZag || !built.ball.visible) built.ball.position.set(tx, ty, tz);
+  else built.ball.position.set(built.ball.position.x + (tx - built.ball.position.x) * k, built.ball.position.y + (ty - built.ball.position.y) * k, built.ball.position.z + (tz - built.ball.position.z) * k);
+  built.ball.visible = true;
+  gastZag = true;
+  if (st.fase !== 'aim') { built.line.visible = false; built.ring.visible = false; return; }
+  const yaw = Number.isFinite(w.golfGastYaw) ? w.golfGastYaw : st.yaw;
+  const dist = Math.hypot(st.cup.x - st.lie.x, st.cup.y - st.lie.y);
+  const reach = st.putt ? Math.min(dist * 1.25 + 2, 22) : Math.max(8, dist);
+  const pos = built.line.geometry.attributes.position;
+  pos.setXYZ(0, st.lie.x, 0.12, st.lie.y);
+  pos.setXYZ(1, st.lie.x + Math.cos(yaw) * reach, 0.12, st.lie.y + Math.sin(yaw) * reach);
+  pos.needsUpdate = true;
+  built.line.geometry.setDrawRange(0, 2);
+  built.line.visible = true;
+  built.ring.visible = false;
+}
+
 export const PITCHPUTT = {
   id: 'pitchputt',
+  gastTick: true,   // een gast bouwt de baan ook en ziet de bal van de host (#453)
   layer: 'pitchputt',
   legend: { kind: 'act-pitchputt', label: 'Pitch & putt', note: 'zes korte banen op de echte golfbanen: pitchen en putten' },
   init(w) {
     // the real courses (scripts/world/echteplekken.py): used as soon as the data is in
     loadEchtePlekken().then((data) => { const v = golfVenues(data); if (v.length) setVenues(v); });
+    w.golfStand = () => golfStand();
+    w.golfHost = { slag: (slot, body) => golfGastSlag(slot, body) };
     window.__pitchputt = {
       venues: () => venues.map((v) => ({ id: v.id, name: v.name, x: Math.round(v.x), y: Math.round(v.y), holes: v.holes.length })),
       spot: () => ({ ...STAND }),
-      holes: () => HOLES.map((h) => ({ n: h.n, par: h.par, len: Math.round(h.len), tee: { ...h.tee }, cup: { ...h.cup } })),
+      holes: () => HOLES.map((h) => ({ n: h.n, par: h.par, len: Math.round(h.len), tee: { ...h.tee }, cup: { ...h.cup }, water: (h.water || []).map((b) => ({ ...b })), bunkers: h.bunkers.map((b) => ({ ...b })) })),
+      // tests: naar een andere baan, en de bal op een andere plek leggen (de beurt en de score blijven zoals ze zijn)
+      goto: (i) => { if (!game || !(i >= 0 && i < HOLES.length)) return false; game.hole = i; if (game.b) game.b.baan = i; beginHole(w); return true; },
+      zet: (x, y) => { if (!game || game.phase !== 'aim') return false; game.lie = { x, y }; setLie(w); return true; },
       start: (force = true) => start(w, { force }),
       state: () => (game ? { phase: game.phase, hole: game.hole, strokes: game.strokes, lie: { ...game.lie }, mode: mode(game), card: cardTotals(game.card) } : null),
       shoot: (power = 0.8, over = {}) => (game && game.phase === 'aim' ? (shoot(w, power, over), true) : false),
@@ -752,6 +847,7 @@ export const PITCHPUTT = {
       skip: () => { if (!game) return false; game.phase = 'holeDone'; game.phaseT = 99; return true; },
       finish: () => { if (!game) return false; for (let i = game.hole; i < HOLES.length; i++) { game.hole = i; holeDone(w, HOLES[i].par, 'cup'); } game.hole = HOLES.length - 1; nextHole(w); return true; },
       quit: () => { if (!game) return false; end(w, { quit: true }); return true; },
+      coop: () => (game && game.coop ? { spelers: game.players.map((s) => ({ slot: s.slot, naam: s.naam })), aan: game.players[game.pi].slot, fase: game.phase, stand: golfStand() } : null),
       hut: () => ({ near: hutNear, t: Math.round(hutT * 10) / 10, gebouwd: !!built, wolfie: !!(built && built.wolfie.visible), rij: etqQ.length }),
       etiquette: () => (game ? { eer: game.etq.eer, boos: game.etq.boos, sirRel: game.etq.sirRel, spelerRel: game.etq.spelerRel, fase: game.etq.hole && game.etq.hole.fase } : null),
     };
@@ -771,6 +867,7 @@ export const PITCHPUTT = {
     if ((lodT -= dt) <= 0) { lodT = 0.5; updateLod(w); }
     sync3D(w, dt);
     updateHud();
+    if (!game) gastGolf(w, dt);
   },
   camera,
   icon: drawIcon,

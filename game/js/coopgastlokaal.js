@@ -13,6 +13,7 @@ import { gastWapenTik } from './coopwapen.js';
 import { openerNaam } from './coopplayers.js';
 import { updateActivitiesGast, tryActivityInteractGast } from './activities.js';
 import { getSettings } from './settings.js';
+import { updateGolfGast } from './golfgast.js';
 
 // meld de host (alleen bij een wisseling) dat deze gast een activiteit speelt: hij staat dan stil. Een host zonder dit bericht negeert het.
 function meldBezig(world, id) {
@@ -26,6 +27,7 @@ function meldBezig(world, id) {
 export function updateGastLokaal(world, dt = 1 / 60) {
   const input = world.input;
   if (!input || world.paused || isShopOpen()) { world.coopAanvalKnop = false; return false; } // geen aanval vanuit een menu of winkel
+  if (updateGolfGast(world, dt)) return true;   // een golfronde van de host (#453): richten en laden op je eigen scherm, de rest van de gast staat stil
   const n0 = world.coopNet;
   gastWapenTik(world, dt, (ev) => { try { if (n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) n0.session.sendEvent(ev); } catch (e) { /* de verbinding is er even niet */ } }); // je wapen en je aanvalsknop (#434)
   // de muis draait de camera (player.js doet dat niet voor een gast, #388); niet tijdens een filmpje met een eigen camera
