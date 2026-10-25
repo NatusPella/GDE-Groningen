@@ -59,8 +59,20 @@ for (const poly of canals.slice(0, 8)) {
   ok(busy > 0, 'the population manager runs on the broad canals', busy);
   console.log('barges at once near a broad canal:', best);
   ok(best >= 2, 'several barges at once near a broad canal', best);
-  ok(best <= 4, 'at most four barges at a time', best);
+  ok(best <= 2, 'at most two barges on one canal', best);
   ok(tourFree, 'barges start clear of each other and of the other boats');
+}
+// the cap counts per water body, not for the whole world (#502)
+{
+  const boot = (name, body) => ({ isBoat: true, wrecked: false, model: { kind: 'binnenvaart' }, waterPoly: { name, body } });
+  const per = V.bargesPerWater([
+    boot('Winsumerdiep', 1), boot('Winsumerdiep', 1), boot('', 2), boot('Reitdiep', 3),
+    { isBoat: true, wrecked: false, model: { kind: 'sloep' }, waterPoly: { name: 'Winsumerdiep', body: 1 } },
+  ]);
+  ok(per.get('n:Winsumerdiep') === 2, 'twee barges op hetzelfde kanaal', per.get('n:Winsumerdiep'));
+  ok(per.get('n:Reitdiep') === 1, 'een andere naam telt apart', per.get('n:Reitdiep'));
+  ok([...per.values()].sort().join(',') === '1,1,2', 'drie wateren, elk hun eigen telling', JSON.stringify([...per]));
+  ok(per.size === 3, 'een sloep telt niet mee', per.size);
 }
 ok(spawned >= 2, 'barges spawn on the shipping canals', spawned);
 ok(sailed >= spawned * 0.5, 'most barges keep sailing (150 m in 6 minutes)', `${sailed} of ${spawned}`);
