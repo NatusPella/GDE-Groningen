@@ -86,7 +86,11 @@ dingen, profiel `gde-gebieden-v1` per speler, safehouses in wijken en woonplaats
    (`game/js/gebieden.js`, #414), anders telt hij niet mee voor de gebieden.
 7. Nederlands, verzonnen namen voor merken, altijd zomer; echte plaatsen en
    gebouwen mogen.
-8. Bewijs: determinisme, `world_tiles_test`, `tileworld_test`, `province_test`,
+8. Weg, spoor, water en gebouwen blijven vrij van mens en vee: een graasdoel of
+   vluchtrichting toetst `edgeBlocked` + `roadGap` (`animalTarget`/`fleeDirection`),
+   een wandelaar zoekt de berm (`pickOffset`); de rijbaan is alleen op een brug
+   zonder berm de terugval (#502).
+9. Bewijs: determinisme, `world_tiles_test`, `tileworld_test`, `province_test`,
    `poisections_test`, `gebieden_test`, en beeld op de vaste plekken.
 
 ## Open punten (met issue)
