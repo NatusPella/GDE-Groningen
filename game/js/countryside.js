@@ -772,7 +772,7 @@ function genParcel(tile, bx, by, rot, col, row, a0, a1, b0, b1, W, lineAng) {
     for (let i = 0; i < n; i++) {
       const x = Math.min(rect[2], Math.max(rect[0], hc[0] + (R() - 0.5) * spread * 2));
       const y = Math.min(rect[3], Math.max(rect[1], hc[1] + (R() - 0.5) * spread * 2));
-      if (farmAt(x, y, 1) || edgeBlocked(x, y, 1)) continue; // a narrow ditch slips between the grid points above
+      if (farmAt(x, y, 1) || edgeBlocked(x, y, 1) || parcelAt(x, y).road) continue; // a narrow ditch slips between the grid points above
       const a = newAnimal(kind, kind === 'horse' ? (variant + (R() < 0.3 ? 1 : 0)) % HORSE_COATS.length : variant, x, y, rect, R);
       a.hx = hc[0]; a.hy = hc[1]; a.spread = spread;
       if (R() < young) a.size = kind === 'sheep' ? 0.6 : kind === 'horse' ? 0.62 : 0.66;
@@ -1310,6 +1310,45 @@ function clampRect(a) {
   a.y = Math.min(r[3], Math.max(r[1], a.y));
 }
 
+// A grazing spot has to lie on the pasture itself: off the roads (also the hash
+// polder roads, which edgeBlocked does not know), the track, water and the
+// buildings. A pasture's rect runs to the strip's edge and can reach the
+// carriageway, so a herd that grazes to it walks onto the road (#502).
+function animalSpotClear(x, y) {
+  return !edgeBlocked(x, y, 1) && roadGap(x, y, 1.5) >= 1;
+}
+
+// Ducks live in the ditch itself, so for them only the road is off limits.
+const waterSpotClear = (x, y) => roadGap(x, y, 1.5) >= 1;
+
+// The direction a scared animal runs in: away from the car first, then a quarter
+// turn either way, then straight back; the road, the track, water and the
+// buildings are off limits (#502). Exported for the test.
+export function fleeDirection(a, dx, dy, clear = animalSpotClear) {
+  const base = Math.atan2(dy, dx);
+  for (const turn of [0, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    const ang = base + turn;
+    if (clear(a.x + Math.cos(ang) * 10, a.y + Math.sin(ang) * 10)) return [Math.cos(ang), Math.sin(ang)];
+  }
+  return [dx / (Math.hypot(dx, dy) || 1), dy / (Math.hypot(dx, dy) || 1)];
+}
+
+// The next wander target, or null to keep the current one when every try lands
+// on a road. Exported for the test.
+export function animalTarget(a, rnd = Math.random, clear = null, span = edgeSpanBlocked) {
+  const clearSpot = clear || (a.kind === 'duck' ? waterSpotClear : animalSpotClear);
+  for (let k = 0; k < 4; k++) {
+    const ang = rnd() * Math.PI * 2, rad = rnd() * (a.spread || 10);
+    const tx = Math.min(a.rect[2], Math.max(a.rect[0], a.hx + Math.cos(ang) * rad));
+    const ty = Math.min(a.rect[3], Math.max(a.rect[1], a.hy + Math.sin(ang) * rad));
+    if (!clearSpot(tx, ty)) continue;
+    // and the way there may not cross a road either
+    if (Math.hypot(tx - a.x, ty - a.y) > 2 && span(a.x, a.y, tx, ty, 1, 2)) continue;
+    return [tx, ty];
+  }
+  return null;
+}
+
 function simAnimal(a, dt, th, time, world) {
   if (a.dead) return;
   const K = KINDS[a.kind];
@@ -1323,7 +1362,8 @@ function simAnimal(a, dt, th, time, world) {
   const scareR = th.rel ? K.scare * th.r : th.r * (a.kind === 'cow' ? 0.8 : 1);
   if (d < scareR && a.flee <= 0.5) {
     a.flee = 2.5 + Math.random() * 2;
-    a.fx = dx / (d || 1); a.fy = dy / (d || 1);
+    const [fx, fy] = fleeDirection(a, dx, dy);
+    a.fx = fx; a.fy = fy;
   }
   // cars shove animals aside instead of driving through them
   if (th.v && d < K.radius + 1.6) {
@@ -1344,11 +1384,8 @@ function simAnimal(a, dt, th, time, world) {
       a.speed = Math.max(0, a.speed - dt * 1.5);
       a.timer -= dt;
       if (a.timer <= 0) {
-        const ang = Math.random() * Math.PI * 2, rad = Math.random() * (a.spread || 10);
-        a.tx = a.hx + Math.cos(ang) * rad;
-        a.ty = a.hy + Math.sin(ang) * rad;
-        a.tx = Math.min(a.rect[2], Math.max(a.rect[0], a.tx));
-        a.ty = Math.min(a.rect[3], Math.max(a.rect[1], a.ty));
+        const t = animalTarget(a);
+        if (t) { a.tx = t[0]; a.ty = t[1]; }
         a.timer = 4 + Math.random() * 10;
       }
     } else {

@@ -115,13 +115,47 @@ function walkable(map, x, y) {
   return !isInsideBuilding(map, x, y) && !isInWater(map, x, y);
 }
 
+// The sidewalk or verge first, and a little further out when a ditch runs right
+// along the asphalt: the polder's grass beyond it is still a walkable verge.
+// Only when neither side has one does the walker use the carriageway itself,
+// as on a bridge (#502).
+const WALK_CATS = ['major', 'normal', 'minor', 'service'];
+const OFFSET_TRY = [1, 1.15, 1.3, 1.5, 1.7, 2, 0.85, -1, -1.15, -1.3, -1.5, 0.7];
+
+// `kind(x, y)` answers 'walk' for a verge or sidewalk, 'road' for open ground
+// that is the carriageway, 'building' for a facade, and null for water. Exported
+// for the test; placeOffset feeds it the map.
+export function pickOffset(px, py, qx, qy, kind) {
+  const at = (k) => [px + (qx - px) * k, py + (qy - py) * k];
+  let stopPos = false, stopNeg = false;
+  for (const k of OFFSET_TRY) {
+    if (k > 1 && stopPos) continue;
+    if (k < -1 && stopNeg) continue;
+    const p = at(k);
+    const q = kind(p[0], p[1]);
+    // a building blocks the way out: the garden behind it is not a sidewalk
+    if (q === 'building') { if (k > 1) stopPos = true; else if (k < -1) stopNeg = true; continue; }
+    if (q === 'walk') return p;
+  }
+  for (const k of OFFSET_TRY) {
+    if (k > 1 && stopPos) continue;
+    if (k < -1 && stopNeg) continue;
+    const p = at(k);
+    if (kind(p[0], p[1]) === 'walk' || kind(p[0], p[1]) === 'road') return p;
+  }
+  return at(0);
+}
+
 // Pulls an offset point back towards the centreline until it is walkable.
 function placeOffset(map, out, px, py, qx, qy) {
-  for (const k of [1, 0.55, 0.2, 0]) {
-    const x = px + (qx - px) * k, y = py + (qy - py) * k;
-    if (k === 0 || walkable(map, x, y)) { out.push([x, y]); return; }
-  }
+  out.push(pickOffset(px, py, qx, qy, (x, y) => {
+    if (isInsideBuilding(map, x, y)) return 'building';
+    if (!walkable(map, x, y)) return null;
+    return isOnRoad(map, x, y, 0.4, WALK_CATS) ? 'road' : 'walk';
+  }));
 }
+
+
 
 // Offsetting at bevels and width changes leaves short back-and-forth
 // zigzags; a walker would visibly turn around for them.
