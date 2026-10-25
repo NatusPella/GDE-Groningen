@@ -699,3 +699,38 @@ teruggeeft; ook dat `writeWorld` het blok in `index.json` zet.
 *Wat open blijft.* De lezers zelf: `shops.js`, `horeca.js`, `garages.js`, `facilities.js` en de andere gebruikers van de
 hele lijsten vragen nog steeds de samengevoegde `map.meta` (C1/B6). Het blok maakt die omzetting mogelijk zonder de
 tegelindeling opnieuw te hoeven afleiden.
+
+## Vervolg op #314 (25 oktober 2026, ronde 2): de bestemmingslezers en de watertweeling
+
+**Gedaan: de laatste bestemmingslezers op de laag.** `facilities.js` heeft naast `poiLayerPlaces(map, naam)` (een lijst) nu
+`poiLayerPlace(map, naam)` (een losse plaats: het ziekenhuis, de helikopterplek); beide vragen de tegels van de laag uit
+`index.pois.layers` en tellen de `poiRest`-plaatsen erbij, met `map.meta` als terugval (geen tegelindex, een tegel niet in,
+of een wereld zonder tegelstore). De namen mogen een punt hebben (`pois.health`). Omgezet zijn de lezers die alleen lezen:
+`emergency.js` en `respawn.js` (ziekenhuis), `skyprops.js`, `routing.js`, `models3d_buildings.js` en `pigeonmode.js`
+(helikopterplek), `routing.js`, `spotcheck.js`, `streetlife.js` en `sidejob_rechtbank.js` (politiebureaus; `spotcheck.js`
+ook zorglocaties), `junctions.js` (verkeerslichten), `spotcheck.js` (ziekenhuis) en `pedroutes.js` (`pois.health`). Wat nog
+op de hele `map.meta`-lijst leest zijn de lezers die hem ook *bijwerken* (`horeca.js` zet de straatkant terug, zie
+hierboven) en de twee grote naamlijsten (`landmarks`, `neighbourhoodPoints`: 20+15 modules, dat is B8).
+
+**Gedaan: de watertweeling in de gepinde set (C2, stap a).** Het gestreamde pad laat een plas die twee keer gemapt is
+helemaal weg (`addTile`, `waterdupes.js` #231); de gepinde set kan dat niet, want de arrays zijn op `gid` gesorteerd en
+moeten dicht blijven, en de kaartvragen (`waterNear`, `waterAt`, de minimap) moeten hetzelfde antwoorden als de kaart.
+`TileWorld.fromTiles` merkt de tweeling daarom: dezelfde regel als het gestreamde pad, per tegel en op kopieën (de regel
+geeft de naam van de tweeling aan de rij die blijft; dat verplaatsen is hier niet aan de orde), en `scene3d.js`
+(`waterRows`) tekent de gemarkeerde rij niet nog eens in het terrein. Dat is precies de klacht van #231 (dubbel getekend
+water, donkerdere vlekken), zonder dat er een waterweg verdwijnt.
+
+*Bewijs.* `scripts/poilagenlezers_test.mjs` (nieuw blok) leest het ziekenhuis, de helikopterplek, de politiebureaus, de
+zorglocaties, de verkeerslichten en `pois.health`/`pois.money` uit de tegels van hun laag, met de terugval op `map.meta`
+en nooit een halve lijst. `scripts/tileworld_pinned_test.mjs` (11 checks) bewijst de tweeling: twee rijen blijven in
+`map.water`, één komt in `duplicateWater`, `waterNear` vindt de plas nog bij beide rijen (de kaart verandert niet), de naam
+van de tweeling wordt niet verplaatst, en een ander peil of een andere vaarklasse is geen tweeling. `poisections_test`
+(32), `world_tiles_test` (49/49), `tileworld_test` (67/67), `import_cycles_test` en `voice_coverage` blijven groen; de
+eerste versie haalde de tweeling uit `waterGrid` en dat brak de pariteit van `tileworld_test` (5 waterrijen, 126 van 3.700
+`waterNear`-punten), daarom markeert deze stap alleen.
+
+*Wat open blijft.* C1 (de hele-array-modules) en de naamlaag B8; de stap die C2 nog nodig heeft: het spoor en de
+verkeerslichten buiten de oude kaartrand uit de tegels halen in plaats van uit `meta.bounds` (stap b), daarna de
+stadsdekking gelijk aan de stadstegels zetten (stap c). Niet in beeld bekeken: dat de stad zulke tweetelingen heeft blijkt
+wel (de eerste, te ruime meting over de hele `map.water` verplaatste bij vijf rijen een naam), maar hoeveel het er per tegel
+zijn en of het terrein er zichtbaar anders uitziet, is niet geteld of bekeken.
