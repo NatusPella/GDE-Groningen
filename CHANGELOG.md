@@ -7,6 +7,9 @@ nieuwe functies, `y` voor alleen bugfixes.
 ## [Unreleased]
 
 ### Opgelost
+- **Vee blijft van de weg.** Een koe of schaap kiest zijn graasplek buiten de rijbaan en vlucht niet de weg op, ook niet als er een auto aankomt; de weide mag tot de weg lopen, het doel niet.
+- **Een wandelaar in de polder zoekt de berm achter de sloot** in plaats van de rijstrook; alleen op een brug zonder berm loopt hij over het dek.
+- **Binnenvaart verdeelt zich over de kanalen:** hoogstens twee schepen per waterlichaam in plaats van alle vier op hetzelfde kanaal, met meer onderlinge ruimte.
 - **Een onvolledige build gaat niet meer de deur uit.** Bij het stagen wordt nu gecontroleerd dat elk tegelpakket uit de wereldindex bestaat met de juiste grootte en dat alle scenariomuziek en radiostationnummers in de map staan; een half geschreven wereld-cache wordt opnieuw gebouwd. Dat voorkomt de 404's op tegels en op de menumuziek uit het foutrapport van 0.50.0.
 - **Het foutrapport toont alleen de versie die je draait.** Meldingen uit een eerdere versie reizen niet meer mee met een upgrade, dus een allang gefixte fout lijkt niet meer open te staan.
 - **Een lange treinrit wordt niet meer na 2,5 minuut afgekapt.** De waakhond respecteert de duur die de rit zelf opgeeft in plaats van een vaste grens van 150 seconden.
