@@ -107,6 +107,7 @@ Newer helpers and tests worth knowing:
 | `scripts/akte1_doelen_test.mjs`, `reisbeats_test.mjs`, `reisaudit_test.mjs` (elke sprong >6,5 km tussen opeenvolgende stappen heeft een reisbeat), `reiskeuze_test.mjs`, `reistijd_test.mjs` | Every act-1 mission goal exists on the map; travel beats |
 | `scripts/placement_audit_test.mjs`, `road_seams_test.mjs`, `clearance_audit.mjs` | Placement of footprints, road seams and viaduct clearance |
 | `scripts/desktop_args_test.mjs` | The desktop argument parser (`desktop/args.cjs`) |
+| `scripts/agent_worktree.mjs` | Worktree per chat die code wijzigt (AGENTS.md, "Werkwijze"): `<naam>` maakt er een vanaf `main` in `../gde-worktrees` (of `$GDE_WORKTREES`), `--prune` toont elke worktree met branch, staat, laatste commit en schijfgebruik, `--prune --remove --yes` verwijdert wat schoon en gemerged is en laat de branch staan. `agent_worktree_test.mjs` bewaakt de naamregels, de porcelain-parser en de opruimregel |
 
 ## Controls
 
