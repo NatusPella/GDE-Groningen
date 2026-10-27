@@ -87,16 +87,35 @@ export function isRemovable(w) {
     && !(w.env || []).length && w.dirty === 0 && w.merged === true;
 }
 
-export function envFiles(dir) {
-  try {
-    return fs.readdirSync(dir).filter((n) => n === '.env' || n.startsWith('.env.'));
-  } catch {
-    return [];
+// `.gitignore` hides `.env` on every level, not just the root, and git removes
+// it with the directory. The build folders are skipped so the walk stays cheap:
+// a `.env` inside node_modules is a template, not a secret of this repo.
+const SKIP_ENV = new Set(['node_modules', '.git', 'world', 'build', 'dist', 'out', 'vendor-cache', '.claude']);
+
+export function findEnv(dir) {
+  const found = [];
+  const stack = [dir];
+  while (stack.length) {
+    const current = stack.pop();
+    let entries;
+    try { entries = fs.readdirSync(current, { withFileTypes: true }); } catch { continue; }
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (!SKIP_ENV.has(entry.name)) stack.push(path.join(current, entry.name));
+      } else if (entry.isFile() && (entry.name === '.env' || entry.name.startsWith('.env.'))) {
+        found.push(path.relative(dir, path.join(current, entry.name)));
+      }
+    }
   }
+  return found;
 }
 
 function git(args, opts = {}) {
-  return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], ...opts });
+  return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
+}
+
+function gitError(e) {
+  return String(e.stderr || e.stdout || e.message).trim().split(/\r?\n/)[0];
 }
 
 function samePath(a, b) {
@@ -106,15 +125,22 @@ function samePath(a, b) {
     : norm(a) === norm(b);
 }
 
-function worktreeBase(flagBase) {
-  const base = flagBase || process.env.GDE_WORKTREES || path.join(path.dirname(REPO), 'gde-worktrees');
-  return path.resolve(base);
+// The worktrees live next to the main checkout, never next to REPO: from inside
+// a worktree `dirname(REPO)` is the worktrees folder itself, and every round
+// would add a level (`gde-worktrees/gde-worktrees`).
+export function resolveBase({ flagBase, env, mainPath }) {
+  return path.resolve(flagBase || env || path.join(path.dirname(mainPath), 'gde-worktrees'));
+}
+
+function mainWorktreePath() {
+  const list = parseWorktrees(git(['worktree', 'list', '--porcelain']));
+  return list.length ? list[0].path : REPO;
 }
 
 function create(name, flags) {
   const problem = checkName(name);
   if (problem) { console.error(problem); return 2; }
-  const base = worktreeBase(flags.get('base'));
+  const base = resolveBase({ flagBase: flags.get('base'), env: process.env.GDE_WORKTREES, mainPath: mainWorktreePath() });
   const dir = path.join(base, name);
   const branch = flags.get('branch') || name;
   if (fs.existsSync(dir)) { console.error(`bestaat al: ${dir}`); return 1; }
@@ -127,7 +153,7 @@ function create(name, flags) {
   try {
     git(['worktree', 'add', dir, '-b', branch, 'main']);
   } catch (e) {
-    console.error(`git worktree add viel om: ${String(e.stderr || e.message).trim()}`);
+    console.error(`git worktree add viel om: ${gitError(e)}`);
     return 1;
   }
   const short = git(['rev-parse', '--short', 'main']).trim();
@@ -137,8 +163,8 @@ function create(name, flags) {
   console.log('Volgende stappen:');
   console.log(`  cd ${dir}`);
   console.log('  npm --prefix desktop ci          # node_modules staat niet in een worktree');
-  console.log('  # tests met een gestagede wereld: GDE_PREBUILT_WORLD=<pad>/game/world, of eerst');
-  console.log('  npm --prefix desktop run stage');
+  console.log('  # een wereld bouwen vraagt data/cache/province (niet in een worktree); wijs de wereld');
+  console.log('  # van de hoofdwerkboom aan: GDE_PREBUILT_WORLD=<hoofdwerkboom>/game/world, of bouw met --no-world');
   console.log('');
   console.log('Opruimen als de branch in main staat:');
   console.log(`  node scripts/agent_worktree.mjs --prune        # dan zie je hem als schoon en gemerged`);
@@ -178,7 +204,7 @@ function prune(flags) {
     if (!w.isMain && !row.isSelf) {
       row.merged = mergedIntoMain(w.head, mainTip);
       row.dirty = changedFiles(w.path);
-      row.env = envFiles(w.path);
+      row.env = findEnv(w.path);
       row.date = w.branch ? dates.get(w.branch) || '' : '';
       if (withSize) row.size = dirSize(w.path);
     }
@@ -212,7 +238,7 @@ function prune(flags) {
   console.log(print(columns.map((c) => c.name)));
   for (const w of shown) console.log(print(columns.map((c) => c.value(w))));
   const total = rows.reduce((sum, w) => sum + (w.size || 0), 0);
-  const only = typeof flags.get('only') === 'string' ? flags.get('only') : '';
+  const only = flags.get('only') || '';
   const gone = rows.filter((w) => w.removable && (!only || w.path.includes(only) || (w.branch || '').includes(only)));
   const goneSize = gone.reduce((sum, w) => sum + (w.size || 0), 0);
   console.log('');
@@ -221,12 +247,8 @@ function prune(flags) {
     : `${rows.length} worktrees; ${gone.length} schoon en gemerged kunnen weg${only ? ` — alleen "${only}"` : ''} (--no-size: geen schijfgebruik)`);
   if (!gone.length) return 0;
   if (!flags.has('remove')) {
-    console.log('Verwijderen: node scripts/agent_worktree.mjs --prune --remove --yes');
+    console.log(`Verwijderen: node scripts/agent_worktree.mjs --prune${only ? ` --only=${only}` : ''} --remove --yes`);
     return 0;
-  }
-  if (!flags.has('yes')) {
-    console.error('verwijderen vraagt --yes; alleen schone, gemergede worktrees gaan weg');
-    return 2;
   }
   let removed = 0;
   for (const w of gone) {
@@ -235,41 +257,71 @@ function prune(flags) {
       removed++;
       console.log(`weg: ${w.path}${w.branch ? ` (branch ${w.branch} blijft)` : ''}`);
     } catch (e) {
-      console.error(`niet weg: ${w.path} — ${String(e.stderr || e.message).trim().split(/\r?\n/)[0]}`);
+      console.error(`niet weg: ${w.path} — ${gitError(e)}`);
     }
   }
-  git(['worktree', 'prune']);
   console.log(`${removed} van ${gone.length} verwijderd`);
   return removed === gone.length ? 0 : 1;
 }
 
-function main(argv) {
+const VALUE_FLAGS = new Set(['base', 'branch', 'only']);
+const KNOWN_FLAGS = new Set([...VALUE_FLAGS, 'prune', 'remove', 'yes', 'no-size', 'help']);
+
+// Parsing is where a typo turns into deleting too much, so it is a pure function
+// with its own tests: an unknown option, a value option without a value and
+// `--remove` without `--yes` all stop the run before anything is scanned.
+export function parseArgs(argv) {
   const flags = new Map();
   const rest = [];
   for (const arg of argv) {
-    if (arg.startsWith('--')) {
-      const [key, value] = arg.slice(2).split('=');
-      flags.set(key, value === undefined ? true : value);
-    } else if (arg === '-h') {
-      flags.set('help', true);
-    } else {
-      rest.push(arg);
-    }
+    if (arg === '-h' || arg === '--help') { flags.set('help', true); continue; }
+    if (!arg.startsWith('--')) { rest.push(arg); continue; }
+    const body = arg.slice(2);
+    const eq = body.indexOf('=');
+    const key = eq === -1 ? body : body.slice(0, eq);
+    const value = eq === -1 ? '' : body.slice(eq + 1);
+    if (!KNOWN_FLAGS.has(key)) return { error: `onbekende optie --${key}` };
+    if (VALUE_FLAGS.has(key) && !value) return { error: `--${key} vraagt een waarde (--${key}=...)` };
+    flags.set(key, VALUE_FLAGS.has(key) ? value : true);
   }
+  if (rest.length > 1) return { error: `te veel argumenten: ${rest.slice(1).join(' ')}` };
+  if (flags.has('remove') && !flags.has('yes')) return { error: 'verwijderen vraagt --yes; alleen schone, gemergede worktrees gaan weg' };
+  if (flags.has('remove') && !flags.has('prune')) return { error: '--remove hoort bij --prune' };
+  return { flags, rest };
+}
+
+function usage() {
+  console.log('node scripts/agent_worktree.mjs <naam>                  worktree + branch vanaf main');
+  console.log('node scripts/agent_worktree.mjs --prune                 elke worktree met staat en schijfgebruik');
+  console.log('node scripts/agent_worktree.mjs --prune --remove --yes  verwijder wat schoon en gemerged is');
+  console.log('  --base=<map>     waar de worktree komt (standaard ../gde-worktrees naast de hoofdwerkboom, of $GDE_WORKTREES)');
+  console.log('  --branch=<naam>  andere branchnaam dan de worktreenaam');
+  console.log('  --only=<deel>    beperk --remove tot worktrees waarvan het pad of de branch dit bevat');
+  console.log('  --no-size        sla het schijfgebruik over (veel sneller)');
+}
+
+function main(argv) {
+  const { flags, rest, error } = parseArgs(argv);
+  if (error) { console.error(error); usage(); return 2; }
   if (flags.has('help') || (!rest.length && !flags.has('prune'))) {
-    console.log('node scripts/agent_worktree.mjs <naam>                  worktree + branch vanaf main');
-    console.log('node scripts/agent_worktree.mjs --prune                 elke worktree met staat en schijfgebruik');
-    console.log('node scripts/agent_worktree.mjs --prune --remove --yes  verwijder wat schoon en gemerged is');
-    console.log('  --base=<map>     waar de worktree komt (standaard ../gde-worktrees of $GDE_WORKTREES)');
-    console.log('  --branch=<naam>  andere branchnaam dan de worktreenaam');
-    console.log('  --only=<deel>    beperk --remove tot worktrees waarvan het pad of de branch dit bevat');
-    console.log('  --no-size        sla het schijfgebruik over (veel sneller)');
+    usage();
     return flags.has('help') ? 0 : 2;
   }
   if (flags.has('prune')) return prune(flags);
   return create(rest[0], flags);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exit(main(process.argv.slice(2)));
+// Compared through the real path on both sides: Node hands over the resolved
+// entry path, and a repo reached through a symlink or junction would otherwise
+// load the module without running it — a silent exit 0.
+function isEntry() {
+  if (!process.argv[1]) return false;
+  const self = fileURLToPath(import.meta.url);
+  try {
+    return samePath(fs.realpathSync.native(path.resolve(process.argv[1])), fs.realpathSync.native(self));
+  } catch {
+    return samePath(path.resolve(process.argv[1]), self);
+  }
 }
+
+if (isEntry()) process.exit(main(process.argv.slice(2)));

@@ -6,8 +6,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkName, dirSize, envFiles, formatBytes, isRemovable, parseWorktrees, REPO } from './agent_worktree.mjs';
+import { checkName, dirSize, findEnv, formatBytes, isRemovable, parseArgs, parseWorktrees, REPO, resolveBase } from './agent_worktree.mjs';
 
 let fails = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
@@ -81,6 +82,28 @@ ok(!isRemovable({ ...clean, locked: true }), 'vergrendeld houdt hem');
 ok(!isRemovable({ ...clean, prunable: true }), 'prunable gaat via git worktree prune');
 ok(!isRemovable({ ...clean, env: ['.env'] }), 'een genegeerde .env houdt hem: git gooit hem mee weg');
 
+// Arguments are parsed before anything is scanned: a typo or a switch without a
+// value must stop the run, not delete every worktree.
+ok(parseArgs(['--prune']).flags.has('prune'), '--prune');
+ok(parseArgs(['--prune', '--no-size']).flags.has('no-size'), '--no-size');
+eq(parseArgs(['w75-512-geld']).rest[0], 'w75-512-geld', 'de naam is een argument');
+ok(parseArgs(['-h']).flags.has('help'), '-h');
+eq(parseArgs(['--only']).error, '--only vraagt een waarde (--only=...)', '--only zonder waarde is een fout');
+ok(parseArgs(['--prune', '--only=']).error !== null, '--only= is een fout');
+ok(parseArgs(['--prune', '--remvoe', '--yes']).error !== null, 'een typefout in een optie is een fout');
+ok(parseArgs(['--prune', '--remove']).error !== null, '--remove zonder --yes is een fout');
+ok(parseArgs(['--remove', '--yes']).error !== null, '--remove zonder --prune is een fout');
+ok(parseArgs(['--prune', '--remove', '--yes']).error === undefined, 'opruimen zoals bedoeld');
+eq(parseArgs(['--prune', '--remove', '--yes', '--only=geld']).flags.get('only'), 'geld', '--only met een waarde');
+ok(parseArgs(['w75-a', 'w75-b']).error !== null, 'twee namen is een fout');
+
+// The worktrees folder sits next to the main checkout, also when the script runs
+// from inside a worktree: dirname(REPO) would nest gde-worktrees/gde-worktrees.
+const mainPath = path.join(path.sep, 'git', 'GDE-Groningen');
+eq(resolveBase({ mainPath }), path.resolve(path.join(path.sep, 'git', 'gde-worktrees')), 'standaard naast de hoofdwerkboom');
+eq(resolveBase({ mainPath, env: path.join(path.sep, 'wt') }), path.resolve(path.join(path.sep, 'wt')), '$GDE_WORKTREES wint');
+eq(resolveBase({ mainPath, env: path.join(path.sep, 'wt'), flagBase: path.join(path.sep, 'anders') }), path.resolve(path.join(path.sep, 'anders')), '--base wint van $GDE_WORKTREES');
+
 // The size walk: nested directories count, a junction or symlink is skipped
 // instead of followed.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-worktree-'));
@@ -90,14 +113,31 @@ try {
   fs.writeFileSync(path.join(tmp, 'a', 'b', 'twee.txt'), 'y'.repeat(5));
   eq(dirSize(tmp), 15, 'grootte van een kleine map');
   eq(dirSize(path.join(tmp, 'bestaat-niet')), 0, 'onbekende map telt als nul');
-  eq(envFiles(tmp).length, 0, 'geen .env in een schone map');
+  eq(findEnv(tmp).length, 0, 'geen .env in een schone map');
   fs.writeFileSync(path.join(tmp, '.env'), 'x');
-  fs.writeFileSync(path.join(tmp, '.env.local'), 'x');
-  fs.writeFileSync(path.join(tmp, 'env.txt'), 'x');
-  eq(envFiles(tmp).join(','), '.env,.env.local', 'een .env en een .env.local, geen env.txt');
+  fs.mkdirSync(path.join(tmp, 'sub'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'sub', '.env.local'), 'y');
+  fs.mkdirSync(path.join(tmp, 'node_modules'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'node_modules', '.env'), 'z');
+  eq(findEnv(tmp).sort().join(','), ['.env', path.join('sub', '.env.local')].sort().join(','),
+    'een .env in een submap telt mee, een .env in node_modules niet');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+
+// The exit codes a caller relies on, through the real command line. Both cases
+// stop before any worktree is read, so this cannot delete anything.
+const run = (args) => {
+  try {
+    execFileSync(process.execPath, [path.join(REPO, 'scripts', 'agent_worktree.mjs'), ...args], { stdio: 'ignore' });
+    return 0;
+  } catch (e) {
+    return e.status;
+  }
+};
+eq(run(['-h']), 0, '-h geeft 0');
+eq(run(['--prune', '--remove']), 2, 'opruimen zonder --yes geeft 2');
+eq(run(['--prune', '--remvoe']), 2, 'een onbekende optie geeft 2');
 
 // The rule points at the helper; the helper is listed in the developer docs.
 const agents = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
