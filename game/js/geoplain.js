@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 // Leaf module: wraps the plain arrays a geometry job returns (geokernels.js)
 // in a BufferGeometry; roadsurface.js and quaywalls.js use it without

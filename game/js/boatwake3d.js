@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { WATER_Y, inMapWater } from './util.js';
 
 // Boat wakes: foam laid down in the world behind the stern (so it stays where

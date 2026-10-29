@@ -1,7 +1,7 @@
 // Bijbaantje: Grunn Taxi. Klanten ophalen en heel (en een beetje op tijd)
 // afzetten. Studenten na het stappen, toeristen, een Ommelander, een oma.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { unlockAchievement } from './achievements.js';
 import {
   pick, rand, nearestOnStreet, kerbSide, spawnJobVehicle, pointAlongRoad, decorateVehicle,

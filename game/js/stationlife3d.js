@@ -1,6 +1,6 @@
 // Reizigers op het perron (#198): lage-poly figuren (romp en hoofd) als twee InstancedMeshes,
 // zoveel als stationlife.js drukte meldt, alleen bij het station bij de speler.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { currentStation, reizigerPlekken, CROWD_R } from './stationlife.js';
 
 const MAX = 16;

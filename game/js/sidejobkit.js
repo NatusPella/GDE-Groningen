@@ -2,7 +2,7 @@
 // jobs): placing things on streets and at doors, handing the player a job
 // vehicle, customers that wait or walk, and small carryable props.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { Vehicle, spawnVehicleOnRoad } from './vehicle.js';
 import { Pedestrian } from './pedestrians.js';
 import { closestPointOnSegment, isInWater, pointInPolygon, boatDryPoints } from './util.js';

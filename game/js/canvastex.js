@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 // The one canvas-to-texture helper: a w x h canvas, drawn once by
 // draw(ctx, w, h), as an sRGB texture. opts: anisotropy, repeat [u, v].

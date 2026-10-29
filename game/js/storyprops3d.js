@@ -2,7 +2,7 @@
 // flag on d'Olle Grieze (H10), held up by ropes a pigeon can peck loose, and
 // the mast and tanned sail of his skûtsje (H14), riding on a boat vehicle.
 // World (x, y, height) maps to three.js (x, height, y).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 
 let flag = null;

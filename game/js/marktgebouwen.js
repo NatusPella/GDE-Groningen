@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder } from './pixelart3d.js';
 import { LANDMARK_MATERIALS, LM, hasLandmarkModel } from './landmarks3d.js';
 import { glassMaterial, paneUV, PANE_HOME, PANE_SHOP } from './interiorglass.js';

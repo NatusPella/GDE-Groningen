@@ -5,7 +5,7 @@
 // loonfactor van Landbouw), niet via de bijbaanuitbetaling: een afgeronde taak is voor de bijbaan een ronde zonder loon (c.skip).
 // Altijd een zonnige dag. Het perceel staat vast zodra het gevonden is (vindAkker uit sidejob_bieten.js).
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import * as B from './boerderij.js';
 import { init, step, result, fractie, RIJEN, RIJ_LEN, BAND } from './werkgang.js';
 import { akkerRijen, rijPositie } from './bietenrules.js';

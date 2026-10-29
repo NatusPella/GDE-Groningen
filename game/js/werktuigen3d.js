@@ -1,7 +1,7 @@
 // De werktuigen van de boerderij in 3D (#415 stap 2), laag-poly: ploeg, cultivator, zaaimachine, mestverspreider, spuit, maaier en aanhanger.
 // Elk werktuig is een groep met de voorkant naar +z (naar de trekker) en het midden van het werktuig in de oorsprong; het deel dat de hef
 // optilt zit in `userData.hef` (omhoog of omlaag), de lading van de aanhanger in `userData.lading`. Geen echte merken, alleen vormen en kleuren.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
 const GRIJS = 0x7b8085, STAAL = 0xe2e5e8, DONKER = 0x3a3d40;

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
 
 // The police spike strips (roadshards.js dropSpikes, #204): a flat dark mat

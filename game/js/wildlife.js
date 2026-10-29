@@ -2,7 +2,7 @@ import { aandeel, minAfstand } from './coopfoci.js';
 import { hoofdspeler, naasteSpeler, voorElkeSpeler } from './spelersregister.js';
 import { dist, angleLerp, pointInPolygon, SeededRng, isInWater, WATER_Y } from './util.js';
 import { waterPolyAt, waterNearby, BRIDGE_DRY } from './waterlevels.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { SkinBuilder, vcMaterial, composeMatrix, tubeGeometry, loftGeometry, markShared } from './pixelart3d.js';
 import { setLeashHolder, setPeopleWeather } from './models3d_people.js';
 import { resolveWalker } from './collision.js';

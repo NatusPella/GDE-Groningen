@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { drawHub, poolable, depthMaterialFor } from './multidraw3d.js';
 import { perfOff } from './devflags.js';
 import { noteBatchWork } from './gfxprofile.js';

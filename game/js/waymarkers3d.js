@@ -3,7 +3,7 @@
 // the stations of a train trip, air rings with a landing pad in the air. On
 // the road the route ribbon and the waypoint beacon (scene3d.js) are the
 // markers; the bike ribbon only takes its own colour (routeColor).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { WATER_Y } from './util.js';
 
 const MODE_COLOR = { walk: 0xc068ff, bike: 0x2fb8a0, drive: 0xc068ff, boat: 0xff6a3c, ov: 0x2d5fa8, fly: 0xffd23c };

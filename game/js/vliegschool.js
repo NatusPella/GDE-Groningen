@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene, prewarmStreamAt } from './scene3d.js';
 import { Vehicle } from './vehicle.js';
 import { attachPlane, makeStrip } from './planecontrol.js';

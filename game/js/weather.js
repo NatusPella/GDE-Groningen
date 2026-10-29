@@ -1,4 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "three";
 import { clamp, lerp } from './util.js';
 import { playSikkomLine } from './audio.js';
 import { getSettings } from './settings.js';

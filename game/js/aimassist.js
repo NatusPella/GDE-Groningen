@@ -3,7 +3,7 @@
 // building); left click then fires at it. Tab or a mouse flick switches
 // target. Hip fire only bends shots a few degrees toward a target that is
 // already close to the crosshair.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { normalizeAngle } from './util.js';
 import { getSettings } from './settings.js';
 import { getCamera } from './scene3d.js';

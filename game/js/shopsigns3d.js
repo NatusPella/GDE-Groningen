@@ -2,7 +2,7 @@
 // echte winkel erin (b.shopFront.name, gezet door models3d_buildings.js) hangt een bord in de
 // bovenband van de pui. Het vlak en de tekst komen uit shopsign.js (met test); dit bestand is
 // de lijm met de scene. Meldt zich in main.js als kind. Alleen verzonnen namen komen in beeld.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { signLayout, signText, signColors } from './shopsign.js';
 

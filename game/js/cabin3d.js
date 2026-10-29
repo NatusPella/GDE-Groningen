@@ -5,7 +5,7 @@
 // voertuigsoort en maat (gedeeld, markShared), één mesh per voertuig, alleen binnen CABIN_R van de speler.
 // De indeling komt uit carinteriorlayout.js (dezelfde maten als de binnenin-camera); die camera verbergt
 // deze cabine als hij zijn eigen interieur laat zien.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 import { vehicleSeat } from './seating3d.js';
 import { carBodyFit } from './models3d_vehicles.js';

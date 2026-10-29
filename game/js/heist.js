@@ -18,7 +18,7 @@
 // the stage started, the companion helps after a few tries, doors stay shut
 // (museumplan rooms with `shut`) until the stage that opens them, and any
 // stage can be skipped by holding O once it gives trouble.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene, refreshCharacterMeshes } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { findWalkPath } from './routing.js';

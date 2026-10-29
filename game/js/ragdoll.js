@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { pointInPolygon, closestPointOnSegment, isInWater, WATER_Y } from './util.js';
 import { PERSON_RIG as RIG } from './models3d_people.js';
 import { inPassage } from './collision.js';

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { UNLIT_LAMP } from './nightlights3d.js';
 
 // Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static

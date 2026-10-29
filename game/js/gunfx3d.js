@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { canvasTex } from './canvastex.js';
 import { spawnFxPuff, spawnFxSpark, spawnFxChip } from './fx3d.js';
 import { getVehicleMesh } from './models3d_vehicles.js';

@@ -3,7 +3,7 @@
 // passage boxes near the player, so the facade shows a real gate, and a
 // lined tunnel (walls, ceiling, lamps) is drawn inside the footprint. The
 // Groninger Museum interior uses the same boxes for its doors.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { pointInPolygon } from './util.js';
 

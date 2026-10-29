@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { iconDisc, activityBlock } from './activitykit.js';
 import { createBoard, mgThema, key, fmtTime, stopPressed, windText, gameUi } from './minigamekit.js';

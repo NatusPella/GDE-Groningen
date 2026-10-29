@@ -4,7 +4,7 @@
 // auto's waarvan de cabine zichtbaar is en die binnen STUUR_R van de speler staan; verder weg staat het stuur recht
 // in de cabine-geometrie niet getekend (dat is op die afstand niet te zien). De binnenin-camera (carinterior.js)
 // draait zijn eigen stuur met dezelfde hoek.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 import { vehicleSeat } from './seating3d.js';
 import { interiorKlasse } from './carinteriorlayout.js';

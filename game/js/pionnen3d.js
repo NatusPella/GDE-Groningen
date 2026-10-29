@@ -1,7 +1,7 @@
 // De pionnen van de afzetting op de A7 (#411, sidejob_tjalke.js): echte rekwisieten (breakables.js), dus een auto tikt ze om met een tik en ze
 // buitelen weg. Alleen plastic: geen schade aan de auto (breakCost 0), geen mensen in de buurt. Zelfde patroon als de stuntavond (stuntavond.js):
 // een mesh in een groep in de scène en een prop in het raster; sneuvelt de prop, dan verdwijnt de mesh en buitelt een kopie weg (makeMesh).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { makeProp, addProp, removeProp, onPropBreak } from './breakables.js';
 import { getScene } from './scene3d.js';
 

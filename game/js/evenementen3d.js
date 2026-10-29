@@ -2,7 +2,7 @@
 // podium, draaimolen en vlaggetjes rond het midden, en een menigte van instanced figuren
 // met een dichtheid uit evenementen.crowdAt. Alleen evenementen bij de speler (< SHOW_R).
 // De indeling is deterministisch per evenement (propLayout, getest in evenementen3d_test.mjs).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { activeEvents, centreOf } from './evenementen.js';
 import { propLayout, crowdSpots, crowdCount, fitLayout, MAX_CROWD } from './evenementenlive.js';
 import { buitenGolf } from './werf.js';

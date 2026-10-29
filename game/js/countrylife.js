@@ -1,6 +1,6 @@
 import { markInstancesDirty, WATER_Y } from './util.js';
 import { waterAt } from './waterlevels.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { BLOCK, MAAR_WATER, chash, edgeDistance, edgeRoad, maarX, maarY, provinceBlock, rectOutside } from './countryfield.js';
 import { roadKind } from './tileplace.js';
 import { ROAD_C, openLand } from './countryplan.js';

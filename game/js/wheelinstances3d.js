@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { perfOff } from './devflags.js';
 
 // Vehicle wheels as instances: every car and bike keeps its own wheel meshes

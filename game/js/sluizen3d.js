@@ -2,7 +2,7 @@
 // kant die open en dicht draaien, en een sein (rood boven, groen onder, geel als de deur
 // opengaat) vóór elke deur. Alleen de sluizen vlak bij de camera worden getekend; de
 // vaste sluisprops (waterplekken3d.js) hebben zelf geen deuren meer.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getSluizen, liftOf } from './sluizen.js';
 import { WATER_Y } from './util.js';
 import { buildWaterGeometry, sharedWaterMaterial } from './water3d.js';

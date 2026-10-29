@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { CEL, celVan, partsToWorld } from './streekplekken.js';
 import { edgeDistance } from './countryfield.js';

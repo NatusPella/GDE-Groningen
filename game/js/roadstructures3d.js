@@ -4,7 +4,7 @@
 // and portals, crash barriers, and decks under the streets and rails that
 // cross an open cutting. Built per road, cached on it, streamed with the
 // road meshes (buildRoadGroup).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { WATER_Y, closestPointOnSegment } from './util.js';
 import {
   DECK_T, EMB_SLOPE, WALL_T, FENCE_H, BARRIER_H, ROOF_T, RAISED, COPING,

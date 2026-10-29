@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { HABBO_PALETTE } from './pixelart3d.js';
 import { playCinematic, roofAt, showBanner } from './cinematics.js';

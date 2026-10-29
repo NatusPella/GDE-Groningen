@@ -2,7 +2,7 @@
 // ground material that must not cover a sunken road: terrain, canal bed,
 // green, grass. applyCutMask() patches a material to discard
 // fragments there.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { openCutMask } from './elevation.js';
 
 const blank = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat);

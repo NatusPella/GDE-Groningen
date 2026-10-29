@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 // Gradient sky dome + a matching PMREM environment for PBR materials. The
 // dome's lowest band blends into scene.fog's colour (fogColor uniform), so

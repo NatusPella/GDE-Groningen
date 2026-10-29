@@ -1,7 +1,7 @@
 // Merges simple three.js geometries (position + normal; uv and color when
 // every part has them) into one non-indexed BufferGeometry: one draw call for a prop made
 // of boxes and cylinders. No scene, no DOM.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 export function mergeGeometries(list) {
   let count = 0;

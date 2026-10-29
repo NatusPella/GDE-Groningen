@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { markShared } from './pixelart3d.js';
 
 // Small procedural shop products for the shop preview (shopui.js via

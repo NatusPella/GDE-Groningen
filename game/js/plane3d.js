@@ -1,7 +1,7 @@
 // 3D-kant van het arcade-vliegtuig (planeflight.js): een low-poly tweezitter
 // "Kist Kees", +x is voorwaarts, wielen op y = 0. Alleen THREE.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 export function buildPlaneMesh(v) {
   const wrecked = !!v.wrecked;

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { chash } from './countryfield.js';
 import { GeoBuilder, composeMatrix, tubeGeometry, loftGeometry } from './pixelart3d.js';
 import { withParts, PART } from './countrybuilding.js';

@@ -4,7 +4,7 @@
 // portal boxes (portalcut3d.js), so the landmark's own walls are cut away
 // inside them and at the passage ends, and the whole interior is only drawn
 // while the player is near.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { canvasTex } from './canvastex.js';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { pointInPolygon } from './util.js';

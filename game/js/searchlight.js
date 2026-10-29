@@ -1,7 +1,7 @@
 // The coast guard boat with its searchlight (M11, kwelder bij Noordpolderzijl): a small boat on the fairway and a
 // pale beam that sweeps over the marsh. The rules (who is seen) are searchlightlogic.js; this is the picture.
 // createSearchlight(light) -> { update(t), angle(), seen(x, y), dispose() }  or null without a scene
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { WATER_Y } from './util.js';
 import { sweepAngle, inBeam, LIGHT_DEFAULTS } from './searchlightlogic.js';

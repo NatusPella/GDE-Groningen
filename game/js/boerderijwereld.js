@@ -6,7 +6,7 @@
 //
 // De machines zijn gewone voertuigen (playerOwned, nooit diefstal): instappen met E zoals altijd. Een trekker zonder diesel of een versleten machine
 // kruipt nog naar het erf. Samen spelen: een gast ziet en bestuurt dit niet (zijn eigen bedrijf staat in zijn eigen spel, #429).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { Vehicle, MACHINE_MODELLEN } from './vehicle.js';
 import { getScene } from './scene3d.js';
 import { wisGrasCellen } from './grass.js';

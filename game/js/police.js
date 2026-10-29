@@ -8,7 +8,7 @@ import { isInsideBuilding } from './pedgeom.js';
 import { edgeDistance } from './countryfield.js';
 import { roadNetReady } from './roadgraph.js';
 import { isKnockedDown } from './ragdoll.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { decayFactor, profileOf, hintFor } from './signalement.js';
 import { levelOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeTarget, policeArmor } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';

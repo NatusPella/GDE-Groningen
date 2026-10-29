@@ -3,7 +3,7 @@
 // tests). Alleen voor bussen dichtbij gebouwd (LOD, INT_R) en de geometrie is gedeeld: één mesh per busmaat voor de
 // inrichting, en per maat en aantal reizigers één voor de mensen (blokken van 4). Meldt zich in main.js als kind.
 // De gelede stadsbus en de midibus (#442, de buurtbus uit de winkel) hebben elk hun eigen indeling.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { busInterieur, midibusInterieur, bezetting, ruimteReizigers, coopBezet, GANG } from './businterieur.js';

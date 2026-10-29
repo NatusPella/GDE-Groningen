@@ -1,7 +1,7 @@
 import { setDualText } from './subtitles.js';
 import { paintSpeaker } from './speakers.js';
 import { noteSpoken } from './characters.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { JELLE_LOOK } from './storycast.js';

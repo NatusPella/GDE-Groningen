@@ -8,7 +8,7 @@
 // van home.js); bij de deur binnen ga je weer naar buiten. Het is een activiteit van activities.js (prompt, E, kaart en minimap).
 // Per speler: wat je bezit staat in je eigen profiel (gebiedenlive.js); in Samen spelen ziet iedereen dezelfde huizen op dezelfde
 // plek en heeft zijn eigen sleutel. Niet door een mens in beeld bekeken.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import * as G from './gebieden.js';
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';
 import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu } from './shops.js';

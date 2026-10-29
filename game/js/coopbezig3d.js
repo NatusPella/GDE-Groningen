@@ -2,7 +2,7 @@
 // of klepels in de hand. De figuur zelf blijft een staande speler (zijn lichaam staat stil, zie input.stil); dit tekent er alleen het
 // gereedschap bij, in wereldruimte, dus ook bij de eerste gast (de metgezel). De hengel is dezelfde als je eigen (hengelanim.js).
 // Niet in beeld bekeken; de logica staat in coopbezig.js (getest).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { maakHengelAnim } from './hengelanim.js';
 import { bezigLijst, tikBezig, eenvoudigePose, hengelFase } from './coopbezig.js';

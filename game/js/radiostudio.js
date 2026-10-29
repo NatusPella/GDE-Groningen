@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { buildPersonMesh } from './models3d_people.js';
 import { RIKUS_LOOK } from './storycast.js';
 

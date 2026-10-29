@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { closestPointOnSegment, pointInPolygon } from './util.js';
 
 // Street names at both ends of every named road way (OSM splits streets at

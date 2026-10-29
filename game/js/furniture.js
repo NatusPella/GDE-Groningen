@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { buildProductMesh } from './shopmodels3d.js';
 import { openShopMenu, closeShopMenu } from './shopui.js';
 import { unlockAchievement } from './achievements.js';

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { setGlowNight } from './countryglow.js';
 import { createBrickDetailTexture, createRoofTileTexture } from './pixelart3d.js';
 

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 
 // Shared materials/palette/geometry helpers for every procedural model, styled
 // to match the real Martinitoren GLB (game/models/): architectural low-poly,

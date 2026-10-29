@@ -1,6 +1,6 @@
 import { speedOutcome, SPEED_MARGIN_KMH, FINE_COOLDOWN } from './flitspaalrules.js';
 import { dist } from './util.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { makeProp, addProp, removeProp } from './breakables.js';
 import { placeTrafficLight } from './trafficlights.js';

@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { closestPointOnSegment, pointInPolygon, isInWater } from './util.js';
 import { addStaticCollider } from './breakables.js';
 import { getScene } from './scene3d.js';

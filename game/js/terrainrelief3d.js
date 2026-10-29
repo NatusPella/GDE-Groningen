@@ -2,7 +2,7 @@
 // a patch of terrain rises from it. The flat ground (terrain3d.js, y = -0.05) stays under everything; a patch covers only the cells
 // whose corners rise above RELIEF_MIN and meets the flat ground where the relief is 0, so the world is exactly as flat as before
 // wherever the relief is. One patch per raster (a 1 km tile); it comes with the tile and goes with it.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { createTerrainMaterial } from './terrain3d.js';
 
 export const RELIEF_MIN = 0.04;     // m: a cell whose corners are all below this stays flat ground

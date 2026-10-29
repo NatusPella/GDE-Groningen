@@ -2,7 +2,7 @@
 // koplampen, een stoel, een stuur op een kolom en de contactpaal naar het rooster. Voorkant is +x. Eén samengevoegde
 // geometrie per kleur (vertexkleuren, gedeeld door elke auto van die kleur), dus een draw call per auto in plaats van
 // de zeven losse blokken van vroeger. Puur three.js, geen scene: scripts/bumpercar_test.mjs bouwt hem in Node.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, composeMatrix, markShared } from './pixelart3d.js';
 
 const RUBBER = 0x1c1c1e, STEEL = 0x8a9096, DARK = 0x26292d, SEAT = 0x2a2a32, LAMP = 0xfff1c4, CHROME = 0xcfd3d6;

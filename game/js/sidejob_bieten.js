@@ -5,7 +5,7 @@
 // Bieten rooien hoort bij het boerderijsysteem (#437): dit loonwerk voor de buurman is er alleen zolang je zelf nog geen eigen
 // akker hebt. Ligt die akker er eenmaal, dan oogst je bieten op Eigen boerderij en valt dit startpunt weg.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {
   init, step, result, akkerRijen, rijPositie, oogstFractie, RIJEN, RIJ_LEN, RIJ_AFSTAND, V_MIN,
 } from './bietenrules.js';

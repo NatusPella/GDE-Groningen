@@ -6,7 +6,7 @@
 // De naad naar scene3d.js loopt via een setter in plaats van een import terug
 // (zoals audio.js en police.js eerder deden): de scene en de camera komen na
 // init3D binnen via setRouteRibbonScene(), dus er is geen modulecyclus.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { markerColors } from '../a11y.js';
 import { hoofdspeler } from '../players.js';
 import { gameBusy } from '../busy.js';

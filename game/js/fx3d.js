@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { vehicleContacts, surfaceUnder } from './vehicle.js';
 import { getVehicleMesh, pruneVehicleMeshes, applyVehicleDamage, vehicleDamageParts, updateBikeStaat } from './models3d_vehicles.js';
 import { rand } from './rng.js';

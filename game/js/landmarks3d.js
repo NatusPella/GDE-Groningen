@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder } from './pixelart3d.js';
 import { LANDMARK_MATERIALS, glassMat } from './landmarkmaterials.js';
 import { pointInPolygon, closestPointOnSegment } from './util.js';

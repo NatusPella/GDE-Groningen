@@ -6,7 +6,7 @@
 // onderhoud (vrachtkosten.js); anders staat de leen-truck klaar. De dienst draait
 // altijd op de wereld van de host: een gast rijdt nooit de truck van een ander.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {
   pick, rand, nearestOnStreet, kerbSide, spawnJobVehicle, pointAlongRoad, randomStreetPoint, streetNameAt,
 } from './sidejobkit.js';

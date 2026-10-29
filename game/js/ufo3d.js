@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { SCHOTEL_R, STRAAL_R, STRAAL_TOP } from './schaapontvoering.js';
 
 // De schotel en de straal (#333). De schotel is dezelfde als die van het geheimpje boven Zernike (geheimen.js):

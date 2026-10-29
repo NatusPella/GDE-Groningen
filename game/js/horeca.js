@@ -1,7 +1,7 @@
 import { dist, isInWater } from './util.js';
 import { countryFacilities, countryDoor, poiLayerPlaces } from './facilities.js';
 import { recordUnique } from './achievements.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { noteMoney } from './finance.js';
 
 const TRIGGER_RADIUS = 4;

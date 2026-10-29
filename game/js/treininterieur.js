@@ -5,7 +5,7 @@
 // van de gastheer waarin een gast als conducteur loopt (#492), en alleen de wagens bij hem, zolang hij binnen kijkt
 // (C of rondlopen); de geometrie wordt per soort wagen gedeeld (markShared) en de schil van buiten gaat verborgen
 // zolang je binnen bent. railway3d.js roept syncTreinInterieur aan.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 import { trainLayout, passengers, driverEye, WALL_Z, DOOR_W, AISLE, GANGWAY } from './treinlayout.js';
 import { gastTreinVan } from './cooptrein.js'; // de conducteur die als gast door de trein loopt (#492)

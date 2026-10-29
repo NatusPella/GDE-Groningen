@@ -3,7 +3,7 @@
 // geometrie per maat; een gesloten deur wordt niet getekend (de carrosserie heeft het
 // paneel al), dus een rijdende auto kost niets extra. Deuren worden pas aangemaakt als er
 // er een open moet of los is. Geen physics.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { markShared } from './pixelart3d.js';
 import { wantsCabin } from './cabin3d.js';
 import {

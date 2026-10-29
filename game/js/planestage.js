@@ -11,7 +11,7 @@
 //   landplane  done when the plane stands still on the strip
 // update returns null while it goes on, 'next' when the stage is done, or { fail: 'text' }.
 import { assistGate } from './assistlive.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { signBothSides } from './canvastex.js';
 import { Vehicle } from './vehicle.js';

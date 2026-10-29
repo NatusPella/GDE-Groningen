@@ -1,7 +1,7 @@
 // Samen spelen (#95, #367): de roepjes van de spelers in de wereld. Een doorzichtige lichtzuil in de kleur van wie riep,
 // met een label ("Tessa · Kom hier") dat boven de grond zweeft en een rondje op de grond dat meepulseert. De lijst met
 // pings komt uit coopping.js (getest); dit bestand is alleen three.js en is niet in beeld bekeken.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 
 const baken = new Map(); // id -> { group, beam, ring, label, kleur }

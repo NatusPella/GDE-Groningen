@@ -7,7 +7,7 @@
 // readable and close up it never fills the screen. Depth-tested, so walls
 // hide it. Colours follow the map and minimap icons (a11y.js markerColors:
 // yellow start, light blue objective, orange job, purple own goal).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { markerColors } from './a11y.js';
 import { FLAGS } from './devflags.js';
 import { iconScale, iconLift, columnWidth, columnHeight, columnOpacity, discOpacity, glyphPulse, showLabel, labelText, columnNormalBlend, DAY_COLUMN_DARKEN, dayColumnOpacity } from './markerlook.js';

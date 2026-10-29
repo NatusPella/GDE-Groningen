@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { fitText as sharedFitText } from './canvastex.js';
 import { buildHorseMesh } from './countryside.js';
 import { isInsideBuilding, isOnRoad } from './pedgeom.js';

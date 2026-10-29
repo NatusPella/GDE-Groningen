@@ -3,7 +3,7 @@
 // het doel van de opdracht en het beginpunt van de volgende als wereldmarkers in de stijl van
 // de gastheer (worldmarker3d.js, #434). Alleen three.js; de
 // gegevens komen uit world.coopHost (coopnet.js) en world.coopExtra (coopextra.js). Niet in beeld bekeken.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, updateIndicatorLamps, updatePoliceLamps, applyVehicleDamage, setBusRearAngle, updateBikeStaat } from './models3d_vehicles.js';
 import { poseHeliRotors } from './heli3d.js';

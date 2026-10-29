@@ -2,7 +2,7 @@
 // the stations (an invented brand). E puts a few euros in and out comes an
 // eierbal, a kroket or a frikandel that heals a little. Simple on purpose:
 // no menu, one item at random, a short pause between pulls.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { dist } from './util.js';
 import { getScene } from './scene3d.js';
 import { getShopsForRender } from './shops.js';

@@ -3,7 +3,7 @@
 // Groninger Museum (museum3d.js roomShell), furnished from the plan's decor
 // list. Like the museum, the rooms are portal boxes and are only drawn while
 // the player is near.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder } from './pixelart3d.js';
 import { registerPortalBoxes, registerInterior } from './portalcut3d.js';
 import { interiorMat, lampMat, G_SOLID, G_LAMP, at, roomShell, painting, sign } from './museum3d.js';

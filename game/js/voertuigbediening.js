@@ -3,7 +3,7 @@
 // op een boot en een stuurwiel op de rondvaartboot, de sloep en de binnenvaartbrug. Alles wordt pas gebouwd binnen
 // LOD_R van de speler, met gedeelde geometrie; verder weg valt het weg of staat de gewone carrosserie. Het deel zonder
 // THREE (de toestand van ploeg en aftakas) is puur genoeg voor scripts/voertuigbediening_test.mjs.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 import { vehicleSeat } from './seating3d.js';
 import { stuurOverlay, tractorCab, boatHullProfile } from './models3d_vehicles.js';

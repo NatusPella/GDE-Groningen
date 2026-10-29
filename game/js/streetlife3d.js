@@ -2,7 +2,7 @@
 // a mattress, a plant, a bundle of De Reep), Bernhard's cart and the crate and
 // cup of someone sitting on the pavement. Small boxy low-poly pieces in the
 // game's style; geometry and material are shared.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, vcMaterial, markShared, composeMatrix } from './pixelart3d.js';
 
 let mat = null;

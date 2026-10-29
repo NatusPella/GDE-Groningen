@@ -3,7 +3,7 @@
 // metgezel) met een eigen kleur en uiterlijk (coopplayers.figuurLook), een naamlabel
 // in zijn kleur en de loopanimatie. Wat er wel of niet bestaat komt uit coopfigures.js
 // (getest); dit bestand is alleen three.js en is niet in beeld bekeken.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene, getVehicleMesh } from './scene3d.js';
 import { syncZitters, aantalZitters } from './coopzitten3d.js';
 import { bestuurdersLijst } from './coopbestuur.js';

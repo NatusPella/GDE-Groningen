@@ -3,7 +3,7 @@
 // één tekenaanroep, ook met honderd containers op het dek. Stuurboord is +z, de boeg +x, y is de hoogte boven de waterlijn.
 // De vormen leven hier en niet in models3d_vehicles.js, dat al groot genoeg is; de hulpjes en kleuren van dat bestand
 // komen als `K` binnen.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { composeMatrix } from './pixelart3d.js';
 
 // Zeeschip (vracht, container, tanker): een lange romp met een rechte steven, een brede spiegel en een gesloten dek.

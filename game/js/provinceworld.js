@@ -14,7 +14,7 @@
 //  - the countryside's props (herds, bales, fences, mills) keep off their
 //    roads, buildings and water (countryedge.js setExtraBlocked), and stay
 //    away from a tile that has not streamed in yet.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { provinceLandAt } from './regions.js';
 import { BLOCK, COUNTRY_UNIFORMS, setProvinceBlocks, setProvinceDitches } from './countryfield.js';
 import { setExtraBlocked, setExtraUse, setExtraHedge, setLandMask } from './countryedge.js';

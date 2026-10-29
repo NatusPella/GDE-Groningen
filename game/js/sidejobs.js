@@ -15,7 +15,7 @@
 // Everything a job spawns that the core should tidy goes through ctx.
 
 import { SMS_SAY } from './smsvoice.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
 import { isMissionActive, getActiveRace } from './missionquery.js';

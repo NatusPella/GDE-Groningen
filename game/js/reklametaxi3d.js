@@ -3,7 +3,7 @@
 // en Doppler), de megafoon als tekstballon met een kraakje, en een regel in de geluidsondertitels. Hooguit één taxi
 // tegelijk. Meldt zich in main.js als kind.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { markShared } from './pixelart3d.js';
 import { playReklameNoot, playReklameKraak } from './audio.js';

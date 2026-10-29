@@ -9,7 +9,7 @@
 // kills them: they get knocked over like in a cartoon (world.stuntSafe,
 // pedestrians.js). missions.js runs it as def type 'stunt'.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { makeProp, addProp, removeProp } from './breakables.js';
 import { Vehicle } from './vehicle.js';
 import { spawnFxPuff } from './fx3d.js';

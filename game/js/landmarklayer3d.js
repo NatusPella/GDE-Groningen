@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { landmarkGeometry, LOD_FULL, LOD_MASS, LOD_SKY } from './landmarkkit.js';
 

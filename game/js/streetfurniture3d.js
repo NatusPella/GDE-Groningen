@@ -10,7 +10,7 @@
 // adds what had no place yet: guardrails along motorways, trunk roads and
 // their slip roads at street level, gantries before the exits, hectometre
 // posts, mapped fences, noise barriers and speed tables.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { furnitureForTile, furnitureColliders, spotFreeOnMap, LAMP_AWNING, DESTINATIONS } from './streetfurniture.js';
 import { worldSignPlaces, worldTownSigns } from './worldplaces.js';
 import { boardQuads, bordTekst, paneelTekst, bordHeeftTekst } from './boardquad.js';

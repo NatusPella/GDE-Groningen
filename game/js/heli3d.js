@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GeoBuilder, vcMaterial, markShared, composeMatrix } from './pixelart3d.js';
 
 // 3D side of the own helicopter (heliflight.js): the Wieken Wubbo body,

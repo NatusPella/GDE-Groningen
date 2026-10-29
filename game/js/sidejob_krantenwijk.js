@@ -6,7 +6,7 @@
 // De regels (worp, loon, teksten) staan in krantenrules.js; hier staan de wijk, de route, de beelden en de ronde.
 // Verzonnen kranten, folders en bedrijven.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {
   pick, nearestOnStreet, doorSpot, randomStreetPoint, spawnJobVehicle, pointAlongRoad, decorateVehicle, streetNameAt, afstandNaast,
 } from './sidejobkit.js';

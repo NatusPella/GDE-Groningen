@@ -2,7 +2,7 @@
 // die over de kade spoelt. Eén groep, alleen gebouwd zolang de speler in de buurt is (werflive.js bepaalt dat), met het schip uit
 // de gedeelde, samengevoegde geometrie van models3d_vehicles.js (één tekenaanroep voor het hele schip). De tijdlijn en de golf
 // komen uit werf.js; hier staat alleen wat bij het tekenen hoort. Geen geluid hier: dat doet werflive.js.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { SCHIP, HELLING, WATERVLAK, N, KOERS, naarWereld, schipOp, golfDiepte, frontOp, GOLF, T_PLONS } from './werf.js';
 import { buildShipMesh } from './models3d_vehicles.js';
 import { BOAT_KINDS } from './boattypes.js';

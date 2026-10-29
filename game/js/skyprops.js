@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { pointInPolygon, normalizeAngle } from './util.js';
 import { rand } from './rng.js';
 import { poiLayerPlace } from './facilities.js';

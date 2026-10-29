@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { RangeAllocator, frustumPlanes, cullRanges } from './drawpool.js';
 
 // The multi-draw pool for static world geometry (#246). The static batchers (staticbatch3d.js) merge the buildings

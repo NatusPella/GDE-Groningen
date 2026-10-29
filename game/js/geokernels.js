@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { geometryFromPlain } from './geoplain.js';
 import { registerKernels } from './geojobs.js';
 import { setCountryBounds } from './countryfield.js';

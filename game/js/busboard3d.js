@@ -4,7 +4,7 @@
 // regels staan in busboard.js (met tests); dit bestand is de lijm met de scene
 // en het HUD en is in Electron door Claude in beeld bekeken (niet door een mens). Meldt zich in main.js als kind.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { getBusLines } from './vehicle.js';
 import { startBusShift } from './sidejobs.js';

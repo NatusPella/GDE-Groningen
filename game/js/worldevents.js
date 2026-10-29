@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { canvasTex } from './canvastex.js';
 import { getScene } from './scene3d.js';
 import { WATER_Y, isInWater } from './util.js';

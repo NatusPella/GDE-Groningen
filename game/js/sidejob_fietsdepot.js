@@ -2,7 +2,7 @@
 // fietsen (met een oranje label) oppakken en in het busje van het
 // fietsdepot zetten, terwijl de eigenaren komen protesteren.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {
   pick, rand, nearestOnStreet, kerbSide, spawnJobVehicle, pointAlongRoad, decorateVehicle, randomStreetPoint, doorSpot,
   spawnPed, pedAlive, freePed, walkPed, say, buildBike,

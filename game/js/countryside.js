@@ -1,5 +1,5 @@
 import { markInstancesDirty } from './util.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { createTerrainMaterial } from './terrain3d.js';
 import {
   BLOCK, PW, PL, DITCH_HW, MAIN_HW, MAAR_HW, MAAR_WATER, ROAD_IN, ROAD_W,

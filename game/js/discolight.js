@@ -2,7 +2,7 @@
 // kleuren van de regenboog (een kleur per voertuig, steeds opschuivend). Alleen een gekleurd blokje en een
 // schijfje glans (geen echte lichten: honderd voertuigen kosten dan niets). Pure kleurkeuze hier, de scene in
 // scene3d.js (updateDiscoLamp per voertuigmesh). Zie scripts/discolight_test.mjs.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { markShared } from './pixelart3d.js';
 
 export const DISCO_PERIOD = 2.4; // seconden voor een hele ronde door de kleuren

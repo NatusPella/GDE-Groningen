@@ -4,7 +4,7 @@
 // and the red lights at both ends. The static road and its deck (roadsurface,
 // quaywalls) stand for the bridge while it is closed; while it moves the road
 // is hidden (scene3d.js passes openBridgeRoads() to the road batcher).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getMovableBridges, boomsOf, boatSignal, movableBridgesVersion, onOtherCarRoad } from './movablebridges.js';
 import { mergeGeometries, tint } from './geomerge.js';
 import { waterAt } from './waterlevels.js';

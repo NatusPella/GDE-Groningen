@@ -4,7 +4,7 @@
 // when the menu asks for it, and only for a place inside the streamed area
 // around the player (further away the city is not loaded); otherwise the
 // cached still or null, and the caller shows its icon tile.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { getRenderer, getScene, getCamera } from './scene3d.js';
 import { KEYS } from './storagekeys.js';

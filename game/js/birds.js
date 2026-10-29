@@ -1,7 +1,7 @@
 // The pigeon flock (instanced bodies and wings), shared by the intro montage,
 // the trailer and the pigeon story mission. Its own module so the story does not
 // pull in the intro montage (a big, rarely used module) for a few birds.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getCamera } from './scene3d.js';
 
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);

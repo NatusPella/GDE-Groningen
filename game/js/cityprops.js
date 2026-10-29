@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { PARKS, parkBankSpots } from './parkplekken.js';
 import { GeoBuilder, vcMaterial, composeMatrix, tubeGeometry, HABBO_PALETTE } from './pixelart3d.js';
 import { Pedestrian, CITY_CENTRE, releaseFromScene, isSpawnHidden } from './pedestrians.js';

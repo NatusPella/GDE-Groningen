@@ -1,6 +1,6 @@
 // Wolken aan de hemel (#194, #195): een laag lage-poly wolkjes die met de camera meeloopt en
 // langzaam rondtrekt. Aantal, tint en doorzichtigheid komen uit cloudlook.js.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { cloudState, cloudSpots, CLOUD_COUNT } from './cloudlook.js';
 
 const _gm = new THREE.Matrix4(), _im = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);

@@ -2,7 +2,7 @@ import { KEYS } from './storagekeys.js';
 import { loadTuning, tuningEffects } from './tuningplan.js';
 import { DIEREN, dierById } from './dierenregister.js';
 import { loadBezit, saveBezit, koop, upgrade, koopBlokkade, upgradeBlokkade, stemming, PLEK_MAX } from './dierenbezit.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { dist, closestPointOnSegment, isInWater, pointInPolygon, boatDryPoints } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { clearOfBuildings, withTiles, nearestOnRoads } from './tileplace.js';

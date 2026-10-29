@@ -1,7 +1,7 @@
 // Bijbaantje: maaltijdbezorger voor "Hap & Rap" op een e-fatbike. Ophalen
 // bij een zaak, bezorgen voor het koud is; tegenwind en regen werken tegen.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {
   pick, rand, nearestOnStreet, doorSpot, randomStreetPoint, spawnJobVehicle, pointAlongRoad, decorateVehicle,
   spawnPed, pedAlive, holdPed, freePed, say, streetNameAt, afstandNaast,

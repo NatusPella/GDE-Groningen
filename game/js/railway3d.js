@@ -1,7 +1,7 @@
 // 3D railway: track bed (ballast, sleepers, rails) streamed per chunk, level
 // crossings with half barriers and flashing lights, and the trains from
 // railway.js.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { syncTreinInterieur } from './treininterieur.js';
 import { gastTreinVan } from './cooptrein.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
 import { getTrains, getLevelCrossings, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';

@@ -5,7 +5,7 @@
 // missions.js blijft de baas over checkpoints, timer en slagen/zakken.
 
 import { paintSpeaker } from './speakers.js';
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { boatDryPoints, inMapWater, keepBoatOffShore, normalizeAngle, pointInPolygon, clamp } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { Vehicle, resolveVehicleBuildingCollision, vehicleContacts } from './vehicle.js';

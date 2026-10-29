@@ -1,7 +1,7 @@
 // De hengel in beeld (#437): een laag-poly hengel in de hand, een lijn met doorhang, een rood-wit dobbertje dat dobbert, zakt en
 // trilt bij een beet, een plons als hij landt en een vis die even springt en terug het water in gaat. De houding per fase staat in
 // hengelpose.js (puur, getest); dit tekent het. Werkt vanaf de kant en vanuit een boot.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { getScene } from './scene3d.js';
 import { WATER_Y } from './util.js';
 import { hengelPose, vangstBoog, dobberPositie, lijnPunten, REIK } from './hengelpose.js';
