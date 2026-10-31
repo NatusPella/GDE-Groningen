@@ -102,3 +102,14 @@ export function maybeOpenOnlineStart(opts = {}) {
   const s = opts.settings || getSettings();
   return moetVragen(s) ? openOnlineStart(opts) : Promise.resolve(null);
 }
+
+// A tab that loads in the background would never show the card, and skipping the question is
+// not an answer (the value would stay null, so nothing connects). Wait until the tab is seen,
+// then ask. Without a document (a test) this is met at once.
+export function wachtTotZichtbaar(doc = typeof document === 'undefined' ? null : document) {
+  if (!doc || !doc.hidden) return Promise.resolve();
+  return new Promise((klaar) => {
+    const kijk = () => { if (!doc.hidden) { doc.removeEventListener('visibilitychange', kijk); klaar(); } };
+    doc.addEventListener('visibilitychange', kijk);
+  });
+}

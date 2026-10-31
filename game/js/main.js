@@ -129,7 +129,7 @@ import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
 import { aandeel, tegelFoci, nietBijFoci } from './coopfoci.js';
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
-import { maybeOpenOnlineStart } from './onlineconsentui.js';
+import { maybeOpenOnlineStart, wachtTotZichtbaar } from './onlineconsentui.js';
 import { gateOn, setGate } from './coopgate.js';
 import { updateGastLokaal } from './coopgastlokaal.js';
 import { initDayNight, updateDayNight, refreshDayNight, DAY_LENGTH_S } from './daynight.js';
@@ -558,7 +558,8 @@ async function boot() {
   // world takes keys: typing a name must not drive the player, and nothing connects either way.
   // The answer lands in gde-settings and the boot goes on. A test or QA run skips the question,
   // like the graphics measurement at the first start.
-  if (!(FLAGS.noattract || FLAGS.storytest || FLAGS.stil || FLAGS.trailer || FLAGS.preview || FLAGS.benchmark || FLAGS.perf || FLAGS.spotsonly || FLAGS.autoplay || FLAGS.menu) && !document.hidden) {
+  if (!(FLAGS.noattract || FLAGS.storytest || FLAGS.stil || FLAGS.trailer || FLAGS.preview || FLAGS.benchmark || FLAGS.perf || FLAGS.spotsonly || FLAGS.autoplay || FLAGS.menu)) {
+    await wachtTotZichtbaar();
     await maybeOpenOnlineStart();
   }
   markLoad('title');

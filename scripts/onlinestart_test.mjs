@@ -35,7 +35,7 @@ globalThis.document = { addEventListener() {}, removeEventListener() {}, hidden:
 // and the switch must read and write exactly the key that settings.js keeps.
 const S = await import('../game/js/settings.js');
 const { EERSTE_START, SCHAKELAAR, moetVragen, kiesToestemming, zetMeedoen } = await import('../game/js/onlineconsent.js');
-const { onlineStartHtml, meedoenSchakelaarHtml, mountOnlineStart, openOnlineStart, maybeOpenOnlineStart } = await import('../game/js/onlineconsentui.js');
+const { onlineStartHtml, meedoenSchakelaarHtml, mountOnlineStart, openOnlineStart, maybeOpenOnlineStart, wachtTotZichtbaar } = await import('../game/js/onlineconsentui.js');
 
 let n = 0;
 const t = async (naam, f) => { await f(); n++; };
@@ -230,6 +230,26 @@ await t('de boot vraagt het alleen als er nog geen antwoord is', async () => {
   assert.equal(S.magOnline(), false, 'null leest nooit als ja');
   assert.equal(moetVragen(), true, 'en zonder antwoord komt de vraag');
   assert.equal(typeof openOnlineStart, 'function');
+});
+
+// --- 9. a tab that loads in the background asks when it is seen -------------------
+await t('een tab die op de achtergrond laadt wacht met de vraag tot hij zichtbaar is', async () => {
+  const listeners = new Set();
+  const doc = { hidden: true, addEventListener: (ev, f) => { if (ev === 'visibilitychange') listeners.add(f); }, removeEventListener: (ev, f) => listeners.delete(f) };
+  let klaar = false;
+  const wacht = wachtTotZichtbaar(doc).then(() => { klaar = true; });
+  await Promise.resolve();
+  assert.equal(klaar, false, 'zolang het tabblad niet te zien is blijft de vraag wachten');
+  assert.equal([...listeners].length, 1);
+  doc.hidden = false;
+  [...listeners].forEach((f) => f());
+  await wacht;
+  assert.equal(klaar, true);
+  assert.equal(listeners.size, 0, 'en de luisteraar gaat weer weg');
+  // a visible tab, and a test without a document, are met at once
+  assert.equal(await wachtTotZichtbaar({ hidden: false }), undefined);
+  assert.equal(await wachtTotZichtbaar(null), undefined);
+  assert.equal(moetVragen(), true, 'het uitstellen is geen antwoord');
 });
 
 // A DOM element for the card, as small as the card needs. A key gets its keyup too (AGENTS.md).
