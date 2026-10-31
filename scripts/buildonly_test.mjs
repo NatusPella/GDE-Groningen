@@ -16,6 +16,7 @@ const KEEP = {
   'cutpreview.js': 'game/cutpreview.html is een meegeleverde ontwikkelpagina',
   'cutpreviewui.js': 'game/cutpreview.html is een meegeleverde ontwikkelpagina',
   'routeribbon.js': 'wordt via game/js/scene3d/routeribbon3d.js gebruikt sinds de splitsing (#497)',
+  'sessiekeuze.js': 'de keuze van het bootpad (#528); de aansluiting op het bootpad is de volgende stap van #528',
   'musicwatch.js': 'wordt via game/js/audio/radio.js gebruikt sinds de splitsing (#497)',
 };
 
