@@ -62,7 +62,9 @@ export function bouwRegels(cfg = {}) {
     impact: c.impact,
     kosten: c.kosten,
     geparkeerd: new Set(c.geparkeerd),
-    ongelabeld: ONGELABELD_SCORE[c.ongelabeld] ?? ONGELABELD_SCORE.laagst,
+    // Let op: `??` zou de bewuste `null` van 'uit' als "niet ingesteld" lezen en er 'laagst' van
+    // maken. Daarom hasOwnProperty: alleen een ontbrekende sleutel valt terug op de standaard.
+    ongelabeld: Object.prototype.hasOwnProperty.call(ONGELABELD_SCORE, c.ongelabeld) ? ONGELABELD_SCORE[c.ongelabeld] : ONGELABELD_SCORE.laagst,
   };
 }
 
