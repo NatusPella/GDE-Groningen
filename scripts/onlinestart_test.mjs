@@ -218,7 +218,55 @@ await t('het scherm komt echt in beeld: focus op het naamveld en na het antwoord
   assert.deepEqual([log.ws.length, log.pc.length], [0, 0], 'en er ging niets naar buiten');
 });
 
-// --- 8. the boot only asks the question when there is one ------------------------
+// --- 8. toetsenbord: Tab blijft op de kaart ---------------------------------------
+await t('Tab blijft op de kaart: naamveld en de twee knoppen, en nergens anders heen', async () => {
+  const velden = [{ naam: 'os-naam' }, { naam: 'ja' }, { naam: 'nee' }].map((v) => ({ v, focus() { this.gericht = true; } }));
+  const root = {
+    innerHTML: '', listeners: {},
+    querySelector: () => null,
+    querySelectorAll(sel) {
+      assert.equal(sel, '.os-naam, [data-keuze]', 'alleen de twee antwoorden en het naamveld zijn te bereiken');
+      return velden;
+    },
+    addEventListener(ev, f) { (root.listeners[ev] || (root.listeners[ev] = [])).push(f); },
+  };
+  mountOnlineStart(root, {});
+  const voor = S.getSettings().onlineMeedoen;
+  const tab = (doel, shift = false) => {
+    let tegen = 0;
+    for (const h of root.listeners.keydown) h({ key: 'Tab', shiftKey: shift, target: doel, preventDefault: () => { tegen++; } });
+    return tegen;
+  };
+  assert.equal(tab(velden[0]), 1, 'Tab verlaat de kaart niet; de browser springt niet naar iets achter de kaart');
+  assert.ok(velden[1].gericht, 'van het naamveld naar Meedoen');
+  assert.ok(!velden[2].gericht);
+  tab(velden[1]); assert.ok(velden[2].gericht, 'en daarna naar Alleen spelen');
+  tab(velden[2]); assert.ok(velden[0].gericht, 'en weer terug naar het naamveld');
+  tab(velden[0], true); assert.ok(velden[2].gericht, 'Shift+Tab gaat de andere kant op');
+  // een toets die geen Tab is laat de kaart met rust
+  const andere = [];
+  for (const h of root.listeners.keydown) h({ key: 'Escape', target: velden[0], preventDefault: () => andere.push(1) });
+  assert.equal(andere.length, 0, 'Escape is geen derde uitweg');
+  assert.equal(S.getSettings().onlineMeedoen, voor, 'en er is nog niets geantwoord');
+});
+
+// --- 9. de kaart is ook echt vormgegeven en geladen --------------------------------
+await t('de kaart heeft stijl, en index.html laadt die stijl boven het laadscherm', async () => {
+  const fs = await import('node:fs');
+  const lees = (p) => fs.readFileSync(new URL(`../game/${p}`, import.meta.url), 'utf8');
+  const css = lees('js/onlineconsent.css');
+  const html = lees('index.html');
+  assert.match(html, /<link rel="stylesheet" href="js\/onlineconsent\.css">/, 'zonder dit bestand is de kaart een kale lap tekst');
+  for (const klas of ['os-overlay', 'os-kaart', 'os-naam', 'os-fout', 'os-knoppen', 'os-meedoen', 'os-alleen', 'cs-meedoen-sw']) {
+    assert.ok(css.includes(`.${klas}`), `${klas} heeft stijl`);
+  }
+  const zet = (bron, sel) => Number((bron.match(new RegExp(`${sel}[^}]*z-index:\\s*(\\d+)`)) || [])[1]);
+  const laadscherm = Number((html.match(/#loading \{[^}]*z-index:\s*(\d+)/) || [])[1]);
+  assert.ok(zet(css, '\\.os-overlay') > laadscherm, 'de vraag staat boven het laadscherm, niet erachter');
+  assert.match(css, /:focus-visible/, 'en een toetsenbordgebruiker ziet waar hij staat');
+});
+
+// --- 10. the boot only asks the question when there is one -----------------------
 await t('de boot vraagt het alleen als er nog geen antwoord is', async () => {
   naar(true);
   assert.equal(await maybeOpenOnlineStart({ settings: S.getSettings() }), null, 'een speler die al antwoordde ziet niets');
