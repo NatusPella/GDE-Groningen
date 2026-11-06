@@ -23,7 +23,9 @@ met akkoord van de eigenaar.
   haar test, oude CHANGELOG-regels.
 - **Secrets:** geen sleutels in boom of historie (gecontroleerd op 3 en 15
   okt over alle commits en branches); `.env` nooit gecommit en genegeerd;
-  de OpenRouter-sleutel is vervangen (#36); `.claude/` staat in `.gitignore`.
+  de TTS-sleutel is vervangen (#36) en is sinds 6-11-2026 een LiteLLM-sleutel
+  (`LITELLM_API_KEY`) in plaats van een OpenRouter-sleutel; `.claude/` staat in
+  `.gitignore`.
 - **Historie herschreven** (15 okt, met akkoord) met `git filter-repo`:
   alle commits en tags staan op NatusPella met het noreply-adres; werknaam
   en werkadres, de Esri-luchtfoto (`data/satellite_reference.jpg`, mag niet
@@ -50,13 +52,13 @@ met akkoord van de eigenaar.
 
 - **Secrets-scan** (lokaal, zonder gitleaks, die niet is geïnstalleerd): `git grep`
   op de boom en `git log --all -G<patroon>` over alle 1424 commits en
-  branches, op patronen voor OpenRouter/OpenAI-, Google (`AIza`), GitHub-,
+  branches, op patronen voor OpenAI/LiteLLM- (`sk-`), Google (`AIza`), GitHub-,
   AWS- en Slack-sleutels, privésleutelblokken en `sleutel/secret/token/
   wachtwoord = "waarde"`. **Geen treffers**; geen `.env`, `.pem`, `.p12`,
-  `.keystore` of `id_rsa` ooit in de historie. Alleen de naam
-  `OPENROUTER_API_KEY` komt voor (scripts lezen hem uit de omgeving, en
-  deze docs). Dit vervangt gitleaks niet: draai `gitleaks detect` nog
-  een keer vlak voor Public.
+  `.keystore` of `id_rsa` ooit in de historie. Alleen sleutelnamen als
+  `LITELLM_API_KEY` (en in oudere commits `OPENROUTER_API_KEY`) komen voor
+  (scripts lezen ze uit de omgeving, en deze docs). Dit vervangt gitleaks niet:
+  draai `gitleaks detect` nog een keer vlak voor Public.
 - **Auteursnamen:** alle commits hebben het noreply-adres; als weergavenaam
   staan "NatusPella" en "Alexander Buist" (de eigen echte naam van de
   eigenaar, nog in een deel van de historie). Beslissing voor de eigenaar of

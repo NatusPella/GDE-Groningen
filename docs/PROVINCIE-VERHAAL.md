@@ -384,7 +384,7 @@ trein naar Delfzijl"), met versneld meerijden en een gesprek.
 - **Per drop:** het script (de cutscènes, "Bel Rikus", outro's bij
   herhaling, de naamkaarten), een dialoogreview (zoals die van
   oktober 2026), de TTS-begroting (stemmen
-  via OpenRouter-credits), de verhaaltest uitgebreid en de save-fixtures.
+  via de LiteLLM-gateway), de verhaaltest uitgebreid en de save-fixtures.
 - **Schrijven kan vooruit:** een schrijf-agent kan de scripts van F4a al
   tijdens F1-F2 maken, zonder code.
 - **Nieuwe personages** gaan in `characters.js` (naamkaart, bio, quote) en

@@ -48,8 +48,8 @@ geen `node_modules` in git.
 | Geluidseffecten (motor, foley, ambience, UI) | gesynthetiseerd in `game/js/sfx/*.js` | eigen werk | ok |
 | Opnames van effecten (acht Freesound-bronnen in tien bestanden: autodeuren, portiergreep, bandenslip, handrembocht, remmen op grind, treindeur in open, piep en dicht) | `game/audio/sfx/` (bron en bewerking per bestand in `game/audio/sfx/manifest.json`) | Freesound, Creative Commons 0 (publiek domein); gekozen en gedownload met akkoord van de eigenaar op 24-10-2026; gemasterd met `scripts/audio/master_sfx.mjs` | ok (CC0, geen naamsvermelding nodig) |
 | Muziek: 34 G-Music-nummers, 15 scenario-loops, titelnummer `miles_past_the_city_square.mp3` | Google Gemini (volgens de eigenaar) | zie §4 | ok, met kanttekeningen |
-| Stemmen: ~3.100 clips in `game/audio/voicelines` en de vaste mappen (elke clip gelogd in een `tts.json`; telling en controle: `node scripts/audio_herkomst.mjs`, allemaal `google/gemini-3.8-flash-tts`, prebuilt stemmen zoals Orus en Callirrhoe; sinds 5 okt spreken ze Gronings, uit `scripts/gronings_spoken.json`, geschreven met Claude, de Friese personages en toeristen daargelaten) | Gemini TTS via OpenRouter | zie §4 | ok |
-| Vaste clips: `audio/npc`, `audio/police`, `audio/nieuws`, `audio/gmusic/jingles` | Gemini TTS via OpenRouter, `google/gemini-3.8-flash-tts` (`scripts/tts_barks_lines.mjs`, stemmen in `tts_cast.mjs` `CLIP_CAST`) | zie §4 | **opgelost** (3 okt): waren gemaakt met een previewmodel zonder log; nu opnieuw ingesproken en per map gelogd in `tts.json` |
+| Stemmen: ~3.100 clips in `game/audio/voicelines` en de vaste mappen (elke clip gelogd in een `tts.json`; telling en controle: `node scripts/audio_herkomst.mjs`, de meeste op `google/gemini-3.8-flash-tts` en de nieuwere op `gemini-3.8-flash-lite-tts`, prebuilt stemmen zoals Orus en Callirrhoe; sinds 5 okt spreken ze Gronings, uit `scripts/gronings_spoken.json`, geschreven met Claude, de Friese personages en toeristen daargelaten) | Gemini TTS via de LiteLLM-gateway (de clips van voor 6-11-2026 via OpenRouter) | zie §4 | ok |
+| Vaste clips: `audio/npc`, `audio/police`, `audio/nieuws`, `audio/gmusic/jingles` | Gemini TTS via de LiteLLM-gateway (deze clips via OpenRouter), `google/gemini-3.8-flash-tts` (`scripts/tts_barks_lines.mjs`, stemmen in `tts_cast.mjs` `CLIP_CAST`) | zie §4 | **opgelost** (3 okt): waren gemaakt met een previewmodel zonder log; nu opnieuw ingesproken en per map gelogd in `tts.json` |
 | App-icoon `desktop/resources/icon.svg/png` | eigen ontwerp (GDE-logo) met ingebedde subset van Big Shoulders Display | OFL staat inbedden toe | ok |
 
 ### Herkomst van geluid en muziek (stand 21 okt 2026, #62)
@@ -60,7 +60,7 @@ Er zijn drie soorten geluid in het spel, met elk een eigen herkomst:
 |---|---|---|---|
 | **Geluidseffecten**: motoren, voetstappen, foley, omgeving, interface, claxon, sirene | `game/js/sfx/*.js`, `game/js/audio.js` | in het spel zelf gesynthetiseerd (Web Audio: oscillatoren, ruis, filters), tijdens het spelen; op acht opnames na (zie hieronder) | **acht CC0-opnames** van Freesound in `game/audio/sfx/`, verder geen externe samples |
 | **Muziek**: 34 G-Music-nummers, 15 scenario-loops, titelnummer | `game/audio/gmusic`, `scenario`, `theme` | gemaakt met Google Gemini (AI), niet door de eigenaar gecomponeerd of gesynthetiseerd; zie §4 | n.v.t. (AI-output) |
-| **Stemmen**: ~3.100 regels plus vaste clips (`npc`, `police`, `nieuws`, jingles) | `game/audio/voicelines` e.a. | Gemini TTS via OpenRouter (`google/gemini-3.8-flash-tts`), per map gelogd in `tts.json` | n.v.t. (AI-output) |
+| **Stemmen**: ~3.100 regels plus vaste clips (`npc`, `police`, `nieuws`, jingles) | `game/audio/voicelines` e.a. | Gemini TTS via de LiteLLM-gateway (oudere clips via OpenRouter), `google/gemini-3.8-flash-tts` of `gemini-3.8-flash-lite-tts`, per map gelogd in `tts.json` | n.v.t. (AI-output) |
 
 Sinds 24 okt 2026 horen ook de korte stings (afteller, finish, winnaar, verliezer, Meedoen?, speler sluit aan, trein vertrekt,
 halte; `game/js/stings.js`) bij de geluidseffecten: procedureel in code gemaakt, geen opnames en geen AI-muziek.
@@ -113,7 +113,7 @@ een verzonnen café per plek (`horeca.js` `CAFE_NAMES`). Huisartsenposten bij
 respawn heten "Huisartsenpost <wijk>" (`add_police_stations.py`) en garages
 "Garage Knalpot <wijk>". Feitelijke kaartinformatie, laag risico (§6.3).
 
-## 4. Gegenereerde inhoud: Google Gemini en OpenRouter
+## 4. Gegenereerde inhoud: Google Gemini, OpenRouter en de LiteLLM-gateway
 
 ### Wat de voorwaarden zeggen
 
@@ -125,6 +125,15 @@ respawn heten "Huisartsenpost <wijk>" (`add_police_stations.py`) en garages
 | [Generative AI Additional Terms](https://policies.google.com/terms/generative-ai) (2023) | **Vervallen** sinds 22 mei 2024 (opgegaan in de Google ToS), tenzij je een zakelijke overeenkomst hebt. |
 | [Gemini Apps: muziek maken](https://support.google.com/gemini/answer/16901237) | Muziek via de Gemini-app (Lyria): 18+, tracks krijgen een onhoorbaar **SynthID**-watermerk. Google positioneert het vooral als persoonlijke expressie. |
 | [OpenRouter Terms](https://openrouter.ai/terms) (31 aug 2026) | Eigendom van output volgt de voorwaarden van het model ("Model Terms"); je moet die voorwaarden van Google ook naleven. OpenRouter voegt geen extra beperking toe. |
+
+De LiteLLM-gateway (sinds 6-11-2026) is een eigen doorgeefluik: de scripts
+sturen het Gemini-verzoek met een LiteLLM-sleutel naar
+`https://litellm.natuspella.nl/gemini/...`, de gateway zet haar eigen
+Google-sleutel erin en stuurt het verzoek ongewijzigd door naar Google AI
+Studio. Voor de voorwaarden is dat geen extra partij: de Google-voorwaarden
+blijven bepalend, de sleutel en de boekhouding zijn van de eigenaar. De
+OpenRouter-rij hierboven geldt alleen nog voor de clips die daar zijn
+ingesproken.
 
 ### Wat dit betekent voor een gratis spel
 
@@ -159,13 +168,14 @@ respawn heten "Huisartsenpost <wijk>" (`add_police_stations.py`) en garages
    Gemini-API-voorwaarden verbieden productiegebruik van previews niet
    expliciet; wel "experimental technology". Opnieuw inspreken met het
    GA-model maakt het netjes (zie §2).
-8. **Formulering in de licentie** (15 okt): `LICENSE-CONTENT.md` en
-   `NOTICE.md` bieden de stemmen en muziek aan onder CC BY-NC-SA 4.0
-   "voor zover er rechten op rusten", zeggen dat ze met Google Gemini (via
-   OpenRouter) zijn gemaakt en dat wie ze gebruikt zich ook aan de
-   voorwaarden van Google en OpenRouter houdt, voor zover die gelden. Zo
-   claimen we geen rechten die er misschien niet zijn. Een juridische check
-   is gedaan (#38; `docs/PUBLICEREN.md`).
+8. **Formulering in de licentie** (15 okt, bijgewerkt 6-11): `LICENSE-CONTENT.md`
+   en `NOTICE.md` bieden de stemmen en muziek aan onder CC BY-NC-SA 4.0
+   "voor zover er rechten op rusten", zeggen dat ze met Google Gemini zijn
+   gemaakt (de clips van voor 6-11-2026 via OpenRouter, daarna via de eigen
+   LiteLLM-gateway) en dat wie ze gebruikt zich ook aan de voorwaarden van
+   Google houdt, en voor die oudere clips aan die van OpenRouter, voor zover
+   die gelden. Zo claimen we geen rechten die er misschien niet zijn. Een
+   juridische check is gedaan (#38; `docs/PUBLICEREN.md`).
 
 ### 4.3 Muziekproduct vastleggen (invullen door de eigenaar, #62)
 
@@ -294,7 +304,8 @@ Aanvullend (15 okt):
   regel, vallen onder CC BY-NC-SA; de code en de interfaceteksten onder de
   GPL (`LICENSE-CONTENT.md#teksten-in-codebestanden`).
 - **AI-audio**: CC BY-NC-SA "voor zover er rechten op rusten", met
-  verwijzing naar de voorwaarden van Google en OpenRouter (§4, punt 8).
+  verwijzing naar de voorwaarden van Google (en voor de clips van voor
+  6-11-2026 OpenRouter) (§4, punt 8).
 - **Bijdragen**: bijdragers houden hun auteursrecht, maar geven NatusPella
   een eeuwigdurende, onherroepelijke licentie om hun bijdrage te gebruiken,
   onder een andere licentie uit te brengen en te verkopen (bijv. een

@@ -111,12 +111,15 @@ meegeleverd.
   Acht korte opnames van effecten in `game/audio/sfx/` (autodeuren, portiergreep, bandenslip, handrembocht, remmen op grind en een
   treindeur) komen van Freesound onder Creative Commons 0 (publiek domein); de bron per bestand staat in `game/audio/sfx/manifest.json`.
 - **Stemmen**: alle stemmen (`game/audio/voicelines`, `npc`, `police`,
-  `nieuws`, G-Music-jingles) zijn gemaakt met Google Gemini TTS
-  (`google/gemini-3.8-flash-tts`) via OpenRouter. Per map
-  legt `tts.json` vast hoe elke clip is gemaakt.
+  `nieuws`, G-Music-jingles) zijn gemaakt met Google Gemini TTS. De clips van
+  voor 6-11-2026 zijn via OpenRouter ingesproken (`google/gemini-3.8-flash-tts`);
+  sinds die datum lopen nieuwe opnames via de eigen LiteLLM-gateway, die het
+  verzoek doorstuurt naar Google AI Studio. Per map legt `tts.json` vast hoe
+  elke clip is gemaakt.
 - Muziek en stemmen staan onder CC BY-NC-SA 4.0 **voor zover er rechten
   op rusten**; wie ze gebruikt, houdt zich ook aan de voorwaarden van
-  Google (Gemini) en OpenRouter, voor zover die gelden. Zie
+  Google (Gemini) en, voor de clips van voor 6-11-2026, OpenRouter, voor zover
+  die gelden. Zie
   [LICENSE-CONTENT.md](LICENSE-CONTENT.md#door-ai-gemaakte-stemmen-en-muziek).
 - **Martinitoren-model** (`game/models/martinitoren.glb`): gemaakt met
   Claude Design (Anthropic).

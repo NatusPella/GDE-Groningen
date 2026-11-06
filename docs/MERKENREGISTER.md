@@ -58,8 +58,8 @@ De lijsten zijn een vangnet, geen uitputtende opsomming van wat er bestaat.
   (ODbL). In het spel zelf worden ketens vervangen (zie 2).
 - **Credits en licenties** noemen derden feitelijk: OpenStreetMap, 3DBAG
   (TU Delft/3DGI), three.js, Bebas Neue, Big Shoulders Display, Electron,
-  Google Gemini, OpenRouter en Claude Design. Dat is bronvermelding, geen
-  speltekst.
+  Google Gemini, OpenRouter, LiteLLM en Claude Design. Dat is bronvermelding,
+  geen speltekst.
 - **De disclaimer** noemt GTA, Rockstar Games en Take-Two Interactive om te
   zeggen dat er *geen* verband is. Dit staat op de allowlist.
 - **Platformnamen** (Windows, Mac) staan in de eindkaart van de trailer en in de

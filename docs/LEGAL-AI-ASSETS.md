@@ -6,12 +6,16 @@ bereiden. Voorwaarden veranderen; de Google-, Gemini- en OpenRouter-punten
 hieronder komen uit de samenvatting in `docs/LICENTIES.md` §4 (stand daarvan:
 Google ToS 30 juli 2026, Gemini API Additional Terms 28 april 2026, OpenRouter
 Terms 31 augustus 2026) en zijn voor deze notitie niet opnieuw woord voor woord
-gelezen. Lees de bronnen zelf vlak voor publicatie.
+gelezen. Lees de bronnen zelf vlak voor publicatie. De LiteLLM-gateway (sinds
+6-11-2026) is eigen infrastructuur en geen derde partij: die verandert aan de
+voorwaardenafweging niets, Google blijft bepalend.
 
 ## Situatie
 
 - ~3.100 stemclips (3.123 op 21 okt, elk in een `tts.json`; `node scripts/audio_herkomst.mjs` controleert dat): `google/gemini-3.8-flash-tts` via OpenRouter, vaste
-  prebuilt stemmen (geen kloon van een echt persoon).
+  prebuilt stemmen (geen kloon van een echt persoon). Sinds 6-11-2026 lopen
+  nieuwe opnames via de eigen LiteLLM-gateway naar Google AI Studio; de
+  bestaande clips zijn via OpenRouter ingesproken en blijven zo gelogd.
 - Muziek (20 G-Music-nummers, 2 loops, titelnummer): Google Gemini; welk
   product en abonnement is nog niet vastgelegd.
 - Het spel speelt vooraf gemaakte bestanden af; er wordt tijdens het spelen
@@ -36,7 +40,9 @@ gelezen. Lees de bronnen zelf vlak voor publicatie.
 Eigendom en gebruik van de output volgen de voorwaarden van het onderliggende
 model; OpenRouter voegt volgens `LICENTIES.md` geen extra beperking toe, maar je
 moet ook de voorwaarden van Google naleven. OpenRouter is dus een doorgeefluik;
-de Google-voorwaarden zijn bepalend.
+de Google-voorwaarden zijn bepalend. Dat geldt net zo voor de LiteLLM-gateway
+waar nieuwe opnames sinds 6-11-2026 langs gaan: ook dat is een doorgeefluik naar
+Google AI Studio, met dezelfde Google-voorwaarden.
 
 ## Auteursrecht op pure AI-output
 
@@ -84,7 +90,8 @@ houdbaar zolang de scheiding duidelijk blijft.
 
 1. Houd "voor zover er rechten op rusten" en de Gemini-vermelding aan.
 2. Leg vast: product (API of app), plan, datum, modelnaam en dat het ging om
-   prebuilt stemmen; bewaar `tts.json` en prompts.
+   prebuilt stemmen, en sinds 6-11-2026 de route (eigen LiteLLM-gateway naar
+   Google AI Studio); bewaar `tts.json` en prompts.
 3. Voeg geen live AI of nieuwe generatie toe zonder de voorwaarden opnieuw te lezen.
 4. Verkoop, advertenties of betaalde Steam-release botsen met de NC-claim en
    mogelijk met app-voorwaarden voor muziek: opnieuw beoordelen.
