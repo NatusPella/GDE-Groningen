@@ -58,21 +58,21 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Geen TTS gedraaid, geen netwerk ge
 | Met heropnamen (aanname x1,5 voor tonen en fouten) | | **1,43-2,18** |
 
 **Kosten tot 27-10: $0,184.** Er wordt opgenomen in rondes op \`gemini-3.8-flash-lite-tts\` (ADR 0019,
-#462). Stand na de opnameronde van 29-10 en het opruimen van de wachtrij (6-11): **744 van de 1.450
-verhaalregels hebben een stem en 706 zijn nog alleen tekst** (`node scripts/voice_coverage.mjs --quiet`).
-Daarvan staan **63 opdrachten klaar in de wachtrij** (`scripts/tts_lines.json`; `python
-scripts/tts_lines.py --dry-run` laat ze zien, samen ca. 197 s audio en ca. $0,03), wachten **155 regels
-op een stemkeuze** (de 17 sprekers die nog niet in `CAST` van `scripts/tts_lines_list.mjs` staan) en
-**451 op een Groningse spreektekst** (`scripts/gronings_spoken.json`); `node scripts/tts_lines_list.mjs`
-print die drie getallen. De wachtrij had 163 opdrachten; 100 waren al opgenomen en zijn eruit gehaald.
+#462). Stand na de opnameronde van 29-10, de reviewcommits van 6-11 en de stemkeuze van 6-11: **744
+van de 1.450 verhaalregels hebben een stem en 706 zijn nog alleen tekst**
+(`node scripts/voice_coverage.mjs --quiet`). Daarvan staan **67 clips klaar in de wachtrij**
+(63 verhaalregels + 2 hintclips + 2 korte uitroepen; `python scripts/tts_lines.py --dry-run` laat ze
+zien, samen ca. 204 s audio en ca. $0,03), wachten **0 regels op een stemkeuze** (de 17 sprekers
+hebben er een, zie `docs/verhaal/STEMKEUZE-VOORSTEL.md`) en **604 op een Groningse spreektekst**
+(`scripts/gronings_spoken.json`; voor 572 staat het concept in `docs/verhaal/DIALECT-CONCEPT.md`).
 De overige 37 tekstregels zijn stille appjes en sms'en (`channel: app-stil`), die hoeven geen opname.
 
-**Onzekerheid.** (1) De kostenmaat is een schatting uit één eerder bedrag; het script waarop die gebaseerd was kan meer regels hebben gehad dan de 975 die dit bestand in het dialoogformaat laat zien (het bestand noemt zelf ca. 2.508 gesproken regels). Als de maat op 2.508 regels is gebaseerd, ligt de prijs per teken ruwweg de helft lager. (2) Tarief, model (nu Gemini 3.8 via de LiteLLM-gateway) en eventuele regels langer dan nu kunnen de prijs verschuiven. (3) De nieuwe stemmen voor de bondgenoten kosten een stemkeuze en tests, niet veel geld. **Orde van grootte, voor later: één tot twee dollar voor het hele nieuwe verhaal.**
+**Onzekerheid.** (1) De kostenmaat is een schatting uit één eerder bedrag; het script waarop die gebaseerd was kan meer regels hebben gehad dan de 975 die dit bestand in het dialoogformaat laat zien (het bestand noemt zelf ca. 2.508 gesproken regels). Als de maat op 2.508 regels is gebaseerd, ligt de prijs per teken ruwweg de helft lager. (2) Tarief, model (nu Gemini 3.8 via de LiteLLM-gateway) en eventuele regels langer dan nu kunnen de prijs verschuiven. (3) De stemmen voor de bondgenoten zijn op 6-11-2026 op papier gekozen (nog niet beluisterd); de spreekteksten en opnames kosten nog tijd, geen grote bedragen. **Orde van grootte, voor later: één tot twee dollar voor het hele nieuwe verhaal.**
 
 ## 5. Wat later moet gebeuren (pas na een nieuw besluit van de eigenaar)
 
 1. Besluit of en wanneer er opgenomen wordt: alles, of eerst alleen akte 1 en 5.
-2. Stemkeuze voor de sprekers zonder stem in `CAST`; welke dat zijn en hoeveel regels het kost, print `node scripts/tts_lines_list.mjs` (nu 155 regels van 17 sprekers, zie §4 en §6).
+2. Spreekteksten: de stemkeuze is gedaan (6-11-2026, `docs/verhaal/STEMKEUZE-VOORSTEL.md`); de 604 regels zonder Groningse spreektekst wachten op het nalezen en samenvoegen van `docs/verhaal/DIALECT-CONCEPT.md` (zie §4 en §6).
 3. Ondertitels: de Friese regels van Jelle en Mem (`FY`), eventuele Groningse regels (`GRO`).
 4. Per regel een tag (`speech_metadata.style`) in het Nederlands, in de stijl van `storyarc.js`; nu staan de tags niet in `09`.
 5. `node scripts/voice_coverage.mjs --quiet` na het ingeven van de nieuwe regels in de code; pas dan weet je het exacte aantal.
@@ -81,23 +81,24 @@ De overige 37 tekstregels zijn stille appjes en sms'en (`channel: app-stil`), di
 
 Dit is de actuele stand van de pijplijn; de raming in §1-4 blijft historie. Nodig: Python met `ffmpeg` en `ffprobe` in het pad. De sleutel staat in `.env` (nooit lezen of printen, zie AGENTS.md); het is een virtuele LiteLLM-sleutel (`LITELLM_API_KEY=sk-...`), waarmee `gemini_tts.py` het verzoek via de LiteLLM-gateway naar Google AI Studio stuurt. Zonder sleutel werkt alleen de droogloop.
 
-0. **Controleer de route** (geen opname, behalve met `--smoke`): `python scripts/gemini_tts.py` toont de gateway, de gevonden sleutel zonder waarde, welk pad gebruikt wordt en de modellen die de gateway kan bereiken. `--smoke` neemt één clip van twee woorden op (ca. $0,0002) en schrijft niets. De gateway moet een Google AI Studio-sleutel hebben; die staat daar, niet in deze repo.
+0. **Controleer de route** (geen opname, behalve met `--smoke`): `python scripts/gemini_tts.py` toont de gateway, de gevonden sleutel zonder waarde, het pad en de modellen die de gateway kan bereiken. `--smoke` neemt één clip van twee woorden op (ca. $0,0002) en schrijft niets. De gateway moet het model `google/gemini-3.8-flash-lite-tts` hebben; hij rekent elke clip en meldt de prijs terug.
 
 1. **Lijst verversen** (schrijft `scripts/tts_lines.json`; neemt niets op, vraagt geen sleutel):
-   `node scripts/tts_lines_list.mjs` → nu 63 jobs, 0 re-recordings, 155 + 451 wachtenden.
+   `node scripts/tts_lines_list.mjs` → nu 67 jobs, 0 re-recordings, 0 + 604 wachtenden.
 2. **Droogloop** (geen sleutel, geen netwerk, schrijft geen clip en geen manifest):
-   `python scripts/tts_lines.py --dry-run` (ook `--dry`) → 63 opdrachten, 0 al ingesproken, 0 zonder
-   Groningse spreektekst; ca. 197 s audio en ca. $0,03 via `gemini-3.8-flash-lite-tts`.
+   `python scripts/tts_lines.py --dry-run` (ook `--dry`) → 67 opdrachten, 0 al ingesproken, 0 zonder
+   Groningse spreektekst; ca. 204 s audio en ca. $0,03 via `gemini-3.8-flash-lite-tts`.
 3. **Echte ronde binnen een budget:** `python scripts/tts_lines.py --budget 2.5` → stopt zodra de eigen
    meter (`gemini_tts.usage()`) het budget nadert; clips gaan naar de map van de opdracht
-   (`game/audio/voicelines/lines/` voor de huidige 63), waar `manifest.json` en `tts.json` worden
+   (`game/audio/voicelines/lines/` voor de huidige 67), waar `manifest.json` en `tts.json` worden
    bijgewerkt. Kleiner of een proef kan ook:
    `python scripts/tts_lines.py 12 --budget 0.5` (eerste 12) of `python scripts/tts_lines.py 12 --out proef`
    (wegwerpmap, raakt het spelmanifest niet).
 4. **Verhaaldata bijwerken:** `node scripts/build_story_data.mjs` → werkt `game/storydata/script.json` bij,
    zodat opgenomen regels niet meer `textOnly` zijn; `--check` faalt als het bestand verouderd is.
-5. **Controle:** `node scripts/voice_coverage.mjs --quiet` → moet slagen (nu 744/744 ok, 706 alleen tekst);
-   exitcode 1 betekent een ontbrekende opname of een Friese regel zonder Nederlandse ondertitel.
+5. **Controle:** `node scripts/voice_coverage.mjs --quiet` → moet slagen (nu 2.030/2.031: alleen de
+   nieuwe laadhint ontbreekt; die staat in #735 §1). Exitcode 1 betekent een ontbrekende opname of een
+   Friese regel zonder Nederlandse ondertitel.
 
 **Niet blind regenereren: banter, barks en sidejobs.** De opruimactie gold alleen `scripts/tts_lines.json` (de verhaalregels). `scripts/tts_banter.json`, `scripts/tts_barks.json` en `scripts/tts_sidejobs.json` en de manifesten in `game/audio/voicelines/{banter,jobs}` hebben hun eigen pijplijn; draai die generators niet "even" mee:
 

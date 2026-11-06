@@ -1,5 +1,31 @@
 [
  {
+  "key": "Student|Ik hou van jullie allemaal!",
+  "speaker": "Student",
+  "text": "Ik hou van jullie allemaal!",
+  "area": "M16.2",
+  "out": "lines",
+  "lang": "gro",
+  "voice": "Puck",
+  "who": "aangeschoten student in de kroeg, jong en uitbundig",
+  "tag": "opgewonden, luid",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; aangeschoten student in de kroeg, jong en uitbundig. Tone: opgewonden, luid.",
+  "file": "student/ik_hou_van_jullie_allemaal_9b1c42a0.mp3"
+ },
+ {
+  "key": "Kind in het publiek|Nee!",
+  "speaker": "Kind in het publiek",
+  "text": "Nee!",
+  "area": "M26.1",
+  "out": "lines",
+  "lang": "gro",
+  "voice": "Leda",
+  "who": "kind in het publiek op de Grote Markt, roept luid en dapper",
+  "tag": "opgewonden, luid",
+  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kind in het publiek op de Grote Markt, roept luid en dapper. Tone: opgewonden, luid.",
+  "file": "kind_in_het_publiek/nee_015b081c.mp3"
+ },
+ {
   "key": "Anita|Berend, dit is het logboek van Wiebelwerk. Twaalf augustus. Jelle nam de bal vijf dagen vóór ons.",
   "speaker": "Anita",
   "text": "Berend, dit is het logboek van Wiebelwerk. Twaalf augustus. Jelle nam de bal vijf dagen vóór ons.",
