@@ -817,5 +817,33 @@
   "tag": "ongeduldig, bazig",
   "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
   "file": "anita/zes_a69300f5.mp3"
+ },
+ {
+  "key": "Tammo|De weg hier wordt nog geladen. Even wachten…",
+  "speaker": "Tammo",
+  "text": "De weg hier wordt nog geladen. Even wachten…",
+  "area": "Hints (Tammo/Tessa)",
+  "out": "hints",
+  "lang": "gro",
+  "say": "De weg hier wordt nog geladen. Even wachten…",
+  "file": "tammo/de_weg_hier_wordt_nog_geladen_ev_e73587bd.mp3",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "droog, adviserend",
+  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, adviserend."
+ },
+ {
+  "key": "Anita|De weg hier wordt nog geladen. Even wachten…",
+  "speaker": "Anita",
+  "text": "De weg hier wordt nog geladen. Even wachten…",
+  "area": "Hints (Tammo/Tessa)",
+  "out": "hints",
+  "lang": "own",
+  "say": "De weg hier wordt nog geladen. Even wachten…",
+  "file": "anita/de_weg_hier_wordt_nog_geladen_ev_4e4c74fb.mp3",
+  "voice": "Callirrhoe",
+  "who": "Nederlandse vrouw, lacherig en ad rem",
+  "tag": "droog, adviserend",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend."
  }
 ]
