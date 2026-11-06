@@ -1,7 +1,7 @@
 // Shared by the TTS line lists (tts_lines_list, tts_banter_lines,
 // tts_sidejobs_lines): Tammo and Tessa's voices and the speech_metadata
 // style every job is voiced with (scripts/gemini_tts.py).
-// the model new clips are recorded with (AI Studio, straight from Google); TTS_MODELS[0]. The owner
+// the model new clips are recorded with (through the LiteLLM gateway); TTS_MODELS[0]. The owner
 // decided on 25-10 that lite is good enough and Flash is not used any more (ADR 0019, #462).
 const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 // every model a recording may have been made with (gemini_tts.ACCEPTED); a clip of the Flash era is

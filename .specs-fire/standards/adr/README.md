@@ -44,7 +44,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 
 | # | Gereserveerd voor | Door |
 |---|---|---|
-| — | (vrij; 0016 is gebruikt door `gde-light-sims`, 0017 door de taalregel, 0018 door de speleringang #500, 0019 door spraak #462, 0020 door 1+1=3 #492, 0021 door de verhaal- en mechaniclaag #470, 0022 door multiplayer first #528) | — |
+| — | (vrij; 0016 is gebruikt door `gde-light-sims`, 0017 door de taalregel, 0018 door de speleringang #500, 0019 door spraak #462, 0020 door 1+1=3 #492, 0021 door de verhaal- en mechaniclaag #470, 0022 door multiplayer first #528, 0024 door eenspeler-is-een-sessie, 0025 door spraak via LiteLLM #689) | — |
 
 ## Lijst
 
@@ -73,4 +73,5 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0021](0021-twee-lagen-verhaal-en-mechanic.md) | Twee lagen, één afspraak: het verhaal noemt de plek, de mechanic rekent | besloten |
 | [0022](0022-altijd-online-met-toestemming.md) | Altijd een online sessie, met toestemming bij de eerste start | besloten |
 | [0024](0024-eenspeler-is-een-sessie-van-een.md) | Eenspeler is een sessie van één | besloten |
+| [0025](0025-spraak-via-litellm.md) | Spraak via de LiteLLM-gateway, geen OpenRouter of losse Google-sleutel meer | besloten |
 

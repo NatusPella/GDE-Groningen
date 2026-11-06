@@ -1,6 +1,6 @@
 # 0019 - Spraak op Gemini Flash-Lite TTS, en nooit meer Flash
 
-- **Status:** besloten
+- **Status:** besloten (punt 4 vervangen door [0025](0025-spraak-via-litellm.md), 6-11-2026)
 - **Datum:** 2026-10-25
 - **Spec:** `.specs-fire/standards/publicatie.md` (herkomst van stemmen), `.specs-fire/standards/verhaal.md`
 

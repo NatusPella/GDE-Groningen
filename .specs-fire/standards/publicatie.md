@@ -177,7 +177,7 @@ merk of een andere game. De disclaimer staat in README, `NOTICE.md` en Over.
 Zichtbaarheid van de repo, GitHub Pages, posts, uploads, een
 geschiedenisherscrijving en een force push gebeuren alleen met akkoord van de
 eigenaar (constitutie 8). Geheimen blijven geheim: nooit `.env` lezen, printen of
-committen; de OpenRouter-sleutel is alleen voor de TTS-scripts.
+committen; de LiteLLM-sleutel (`LITELLM_API_KEY`) is alleen voor de TTS-scripts.
 
 ## Eigenaarsbesluiten die open staan
 

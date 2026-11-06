@@ -5,7 +5,7 @@
 # (logged with an accepted model, see gemini_tts.ACCEPTED) are skipped; clips are
 # loudness-matched to the story lines (-18 LUFS). Stops once the run's spend
 # nears the budget, metered by gemini_tts.usage() (#462).
-# Flash is never used again (ADR 0019); --provider openrouter still exists.
+# Every clip goes through the LiteLLM gateway (ADR 0025); Flash is never used again (ADR 0019).
 #   python3 scripts/tts_lines.py [max_jobs] [--budget 2.5]
 #   python3 scripts/tts_lines.py --dry-run             (only show what a run would record)
 #   python3 scripts/tts_lines.py 12 --out proef        (a listen, no manifest of the game)
@@ -30,13 +30,12 @@ args = [a for a in sys.argv[1:]]
 DRY = any(a in ('--dry', '--dry-run') for a in args)
 args = [a for a in args if a not in ('--dry', '--dry-run')]
 budget, OUT_DIR, JOBS = 2.5, None, os.path.join(REPO, 'scripts', 'tts_lines.json')
-for flag in ['--budget', '--provider', '--model', '--rpm', '--out', '--jobs']:
+for flag in ['--budget', '--model', '--rpm', '--out', '--jobs']:
     if flag in args:
         i = args.index(flag)
         if i + 1 >= len(args): raise SystemExit(f'{flag} needs a value')
         value = args[i + 1]; del args[i:i + 2]
         if flag == '--budget': budget = float(value)
-        elif flag == '--provider': configure(provider=value)
         elif flag == '--model': configure(model=value)
         elif flag == '--rpm': configure(rpm=float(value))
         elif flag == '--out': OUT_DIR = value  # a scratch folder for a listen (a proef, not a manifest)
@@ -173,7 +172,7 @@ with ThreadPoolExecutor(4) as ex:
             save_log(f'{VL}/{out}', logs[out])
         if stop:
             print('gestopt: ' + stop)
-            print(f'{len(lines) - b} regels blijven liggen; de teller van AI Studio reset vanzelf.')
+            print(f'{len(lines) - b} regels blijven liggen; de teller van Google AI Studio (achter de gateway) reset vanzelf.')
             break
 time.sleep(3)
 print(f'spent ${usage() - u0:.4f} via {gemini_tts.PROVIDER}')

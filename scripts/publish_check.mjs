@@ -19,7 +19,7 @@ const SELF = new Set(['scripts/publish_check.mjs', 'scripts/publish_check_test.m
 // Patronen worden uit stukjes opgebouwd, zodat dit bestand zichzelf niet raakt.
 const j = (...p) => p.join('');
 export const SECRET_PATTERNS = [
-  { name: 'OpenAI/OpenRouter-sleutel', re: new RegExp(j('\\bsk-(?:or-v1-|proj-)?[A-Za-z0-9_-]{', '32,}')) },
+  { name: 'OpenAI/LiteLLM-sleutel', re: new RegExp(j('\\bsk-(?:or-v1-|proj-)?[A-Za-z0-9_-]{', '32,}')) },
   { name: 'Google-sleutel', re: new RegExp(j('\\bAI', 'za[0-9A-Za-z_-]{35}\\b')) },
   { name: 'GitHub-token', re: new RegExp(j('\\bgh[pousr]', '_[A-Za-z0-9]{30,}\\b')) },
   { name: 'GitHub-token (fijn)', re: new RegExp(j('\\bgithub_', 'pat_[A-Za-z0-9_]{40,}')) },

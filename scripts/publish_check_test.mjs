@@ -10,11 +10,12 @@ const BS = String.fromCharCode(92);
 const j = (...p) => p.join('');
 
 ok(rules('const k = "' + j('sk-or-v1-', 'a'.repeat(40)) + '";').includes('geheim'), 'openrouter-sleutel');
+ok(rules('const k = "' + j('sk-', 'b'.repeat(40)) + '";').includes('geheim'), 'litellm-sleutel');
 ok(rules('x ' + j('AI', 'za', 'B'.repeat(35))).includes('geheim'), 'google-sleutel');
 ok(rules(j('ghp', '_', 'c'.repeat(36))).includes('geheim'), 'github-token');
 ok(rules(j('-----BEGIN ', 'RSA PRIVATE KEY-----')).includes('geheim'), 'privésleutel');
 ok(rules('api_key = "' + 'd'.repeat(24) + '"').includes('geheim'), 'api_key = waarde');
-ok(!rules('const key = process.env.OPENROUTER_API_KEY;').includes('geheim'), 'omgevingsvariabele is geen geheim');
+ok(!rules('const key = process.env.LITELLM_API_KEY;').includes('geheim'), 'omgevingsvariabele is geen geheim');
 ok(!scanText('a.js', j('sk-or-v1-', 'a'.repeat(40)))[0].detail.includes('aaaa'), 'waarde wordt nooit gemeld');
 
 ok(rules('mail jan@gmail.com graag').includes('e-mailadres'), 'e-mailadres');

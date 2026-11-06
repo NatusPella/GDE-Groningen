@@ -15,9 +15,11 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 // sleutelpatronen
 const fake = ['sk', '-or-v1-', 'a'.repeat(40)].join('');
 ok(scanSecrets(`const k = "${fake}";`).length >= 1, 'OpenRouter-vorm wordt gevangen');
+const fakeLite = ['sk', '-', 'b'.repeat(40)].join('');
+ok(scanSecrets(`const k = "${fakeLite}";`).length >= 1, 'LiteLLM-vorm wordt gevangen');
 ok(scanSecrets(['AKIA', 'ABCDEFGHIJKLMNOP'].join('')).length === 1, 'AWS-vorm');
 ok(scanSecrets(['-----BEGIN ', 'RSA PRIVATE KEY-----'].join('')).length === 1, 'privésleutelblok');
-ok(scanSecrets('const apiKey = process.env.OPENROUTER_API_KEY;').length === 0, 'variabelenaam is geen geheim');
+ok(scanSecrets('const apiKey = process.env.LITELLM_API_KEY;').length === 0, 'variabelenaam is geen geheim');
 ok(scanSecrets('Gewone speltekst: "Moi!" zegt Tammo.').length === 0, 'gewone tekst schoon');
 ok(scanSecrets('x\n' + fake).find((f) => f.line === 2), 'regelnummer klopt');
 
