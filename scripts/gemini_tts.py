@@ -266,6 +266,9 @@ def main(argv):
         print('de gateway geeft de modellenlijst niet vrij: controleer de sleutel, de pass-through /gemini/* '
               'en de Google-sleutel van de gateway.')
         return 1
+    except urllib.error.URLError as e:
+        print(f'modellen: gateway niet bereikbaar - {e.reason}')
+        return 1
     names = {str(m.get('name') or m.get('id') or '').split('/')[-1] for m in (data.get('models') or [])}
     print(f'modellen: {len(names)} bereikbaar via de gateway')
     if MODEL in names:
@@ -285,6 +288,9 @@ def main(argv):
     except urllib.error.HTTPError as e:
         raw = e.read().decode('utf-8', 'replace')[:300]
         print(f'smoke: HTTP {e.code} - {raw}')
+        return 1
+    except urllib.error.URLError as e:
+        print(f'smoke: gateway niet bereikbaar - {e.reason}')
         return 1
     secs = len(pcm) / 48000
     rate = AUDIO_TPS * PRICE[CURRENT] / 1e6
