@@ -127,13 +127,13 @@ respawn heten "Huisartsenpost <wijk>" (`add_police_stations.py`) en garages
 | [OpenRouter Terms](https://openrouter.ai/terms) (31 aug 2026) | Eigendom van output volgt de voorwaarden van het model ("Model Terms"); je moet die voorwaarden van Google ook naleven. OpenRouter voegt geen extra beperking toe. |
 
 De LiteLLM-gateway (sinds 6-11-2026) is een eigen doorgeefluik: de scripts
-sturen het Gemini-verzoek met een LiteLLM-sleutel naar
-`https://litellm.natuspella.nl/gemini/...`, de gateway zet haar eigen
-Google-sleutel erin en stuurt het verzoek ongewijzigd door naar Google AI
-Studio. Voor de voorwaarden is dat geen extra partij: de Google-voorwaarden
-blijven bepalend, de sleutel en de boekhouding zijn van de eigenaar. De
-OpenRouter-rij hierboven geldt alleen nog voor de clips die daar zijn
-ingesproken.
+sturen het Gemini-verzoek met een LiteLLM-sleutel en de modelalias
+`google/gemini-3.8-flash-lite-tts` naar
+`https://litellm.natuspella.nl/v1beta/interactions`, de gateway zet haar eigen
+Google-sleutel erin en stuurt het door naar de Gemini API van Google AI Studio.
+Voor de voorwaarden is dat geen extra partij: de Google-voorwaarden blijven
+bepalend, de sleutel en de boekhouding zijn van de eigenaar. De OpenRouter-rij
+hierboven geldt alleen nog voor de clips die daar zijn ingesproken.
 
 ### Wat dit betekent voor een gratis spel
 

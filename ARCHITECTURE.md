@@ -254,9 +254,10 @@ are trimmed and normalised to -18 LUFS, the level of the story lines; the
 run stops at `--budget`).
 
 All TTS scripts call Gemini 3.8 Flash-Lite TTS through `scripts/gemini_tts.py`,
-which posts the Interactions request to the owner's LiteLLM gateway over its
-Google AI Studio pass-through (so `speech_metadata.style` survives; the gateway
-holds the Google key, the repo uses `LITELLM_API_KEY` from `.env`). 3.8 reads the input
+which posts the Gemini Interactions request to the owner's LiteLLM gateway
+(model alias `google/gemini-3.8-flash-lite-tts`); `speech_metadata.style`
+survives and the gateway prices every call. The gateway holds the Google key,
+the repo uses `LITELLM_API_KEY` from `.env`. 3.8 reads the input
 verbatim, so the delivery goes in `speech_metadata.style`, built by
 `styleOf(who, tag, accent)` in `scripts/tts_cast.mjs`; that file also holds
 Tammo's and Tessa's voices for every pipeline.

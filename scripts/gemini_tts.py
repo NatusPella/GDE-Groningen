@@ -1,15 +1,17 @@
 # Shared Gemini 3.8 TTS call for the tts_*.py voice scripts, through the owner's LiteLLM gateway
-# (https://litellm.natuspella.nl). LiteLLM's Google AI Studio pass-through sends the request on
-# unchanged: replace https://generativelanguage.googleapis.com with <gateway>/gemini, so the
-# Interactions body below (including speech_metadata.style) is exactly what Google sees. The gateway
-# holds the Google key; this checkout only uses a LiteLLM virtual key, LITELLM_API_KEY in .env
-# (never printed). LITELLM_BASE_URL points at another gateway, e.g. a test one.
-# New clips are recorded with gemini-3.8-flash-lite-tts: the owner decided on 25-10 that lite is good
-# enough and that Flash is not used any more (ADR 0019, #462). Clips of the Flash era stay accepted,
-# so nothing is re-recorded by accident.
+# (https://litellm.natuspella.nl). The scripts post the Gemini Interactions request to LiteLLM's
+# /v1beta/interactions endpoint; the gateway sends it to the Gemini API with the Google key it holds,
+# so this checkout only needs a LiteLLM virtual key, LITELLM_API_KEY in .env (never printed).
+# LITELLM_BASE_URL points at another gateway, e.g. a test one. LiteLLM prices each call and returns
+# the amount in `x-litellm-response-cost`, so usage() meters the gateway's price where it is there.
+# New clips are recorded with the Gemini Flash-Lite TTS model behind the gateway alias
+# `google/gemini-3.8-flash-lite-tts`: the owner decided on 25-10 that lite is good enough and that
+# Flash is not used any more (ADR 0019, #462). Clips of the Flash era stay accepted, so nothing is
+# re-recorded by accident.
 # 3.8 reads `input` verbatim, so the delivery (character, emotion, accent) goes in
-# speech_metadata.style; it is not billed. Inline vocal tags like <sigh> or <short pause> may stay in
-# the text.
+# speech_metadata.style, and the gateway passes that on (6-11-2026 checked: a shouted and a whispered
+# style differed about nine times in loudness). Inline vocal tags like <sigh> or <short pause> may
+# stay in the text.
 #
 # What is spoken is Gronings: scripts/gronings_spoken.json maps each line as the
 # game shows it (the key text) to its spoken Gronings spelling; the subtitles
@@ -24,23 +26,22 @@
 # Check the route without recording anything: python scripts/gemini_tts.py [--smoke]
 #   prints the gateway, the key it found (never its value) and the models the gateway can reach;
 #   --smoke records one two-word clip, reports its length and estimated cost, and writes nothing.
-import base64, datetime, io, json, os, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, io, json, os, sys, threading, time, urllib.error, urllib.request
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # GDE_ENV points at a .env outside this checkout (an agent works in a worktree, the key lives in the
 # main clone); the file is read, never printed.
 ENV = os.environ.get('GDE_ENV') or next((p for p in [os.path.join(REPO, '.env'), os.path.join(REPO, '..', '..', '..', '.env')] if os.path.exists(p)), None)
 BASE_URL = (os.environ.get('LITELLM_BASE_URL') or 'https://litellm.natuspella.nl').rstrip('/')
-# LiteLLM pass-through: everything after /gemini goes to https://generativelanguage.googleapis.com
-# unchanged, with the gateway's Google key instead of ours.
-ENDPOINT = BASE_URL + '/gemini/v1beta/interactions'
-MODELS_ENDPOINT = BASE_URL + '/gemini/v1beta/models'
+# LiteLLM's native Interactions endpoint; the model in the body is the gateway's model alias.
+ENDPOINT = BASE_URL + '/v1beta/interactions'
+MODELS_ENDPOINT = BASE_URL + '/v1/models'
 PROVIDER = 'litellm'
-# the model new clips are recorded with; the gateway needs no model alias, it forwards this id
-MODEL = 'gemini-3.8-flash-lite-tts'
-# the models a recording may have been made with: a clip with one of these is never re-recorded, so
-# the 3011 clips of the Flash era and the Flash-Lite clips of the AI Studio era stay as they are
-ACCEPTED = (MODEL, 'google/' + MODEL, 'gemini-3.8-flash-tts', 'google/gemini-3.8-flash-tts')
+# the gateway alias new clips are recorded with (the gateway maps it to gemini-3.8-flash-lite-tts)
+MODEL = 'google/gemini-3.8-flash-lite-tts'
+# the aliases and names a recording may have been made with: a clip with one of these is never
+# re-recorded, so the 3011 clips of the Flash era and the Flash-Lite clips stay as they are
+ACCEPTED = ('google/gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-lite-tts', 'google/gemini-3.8-flash-tts', 'gemini-3.8-flash-tts')
 # never record with these again; the owner said so on 25-10 (ADR 0019)
 FLASH = ('gemini-3.8-flash-tts', 'google/gemini-3.8-flash-tts')
 # gemini-3.8 tts: 25 audio tokens per second; output price per 1M tokens through 31-12-2026
@@ -53,22 +54,26 @@ LANG = 'gro'
 # its time on 429s); 0 turns the throttle off. The limit sits upstream, behind the gateway.
 RPM = 10
 _RATE_LOCK, _LAST_CALL = threading.Lock(), [0.0]
-_SPENT = 0.0  # dollars this run is estimated to have spent
+_SPENT = 0.0  # dollars this run has spent: the gateway's price where returned, else ours
 _KEYS = {}
 _SPOKEN = None
-_QUERY_KEY = False  # a 401 flips the key to LiteLLM's ?key= form once, for pass-through routes
+
+
+def base_model(model=None):
+    """The Google model name behind a gateway alias, for the price table."""
+    return (model or CURRENT).split('/')[-1]
 
 
 def configure(model=None, rpm=None):
-    """Picks the model and the request rate for new clips (one run, one model)."""
+    """Picks the gateway model alias and the request rate for new clips (one run, one model)."""
     global CURRENT, RPM
     CURRENT = model or CURRENT
-    if CURRENT in FLASH:
+    if base_model() in FLASH:
         raise SystemExit(f'{CURRENT} is Flash: de eigenaar wil sinds 25-10 geen Flash meer (ADR 0019, #462). '
                          f'Gebruik {MODEL}, of vraag het eerst opnieuw.')
-    if CURRENT not in PRICE:
-        raise SystemExit(f'model {CURRENT!r} is not in gemini_tts.PRICE: de gateway stuurt de Google-modelnaam '
-                         f'door, dus gebruik {MODEL} of zet het model eerst in PRICE')
+    if base_model() not in PRICE:
+        raise SystemExit(f'model {CURRENT!r} has no Gemini TTS price: gebruik de gateway-alias {MODEL}, '
+                         f'of zet het model eerst in PRICE')
     if rpm is not None:
         RPM = rpm
 
@@ -107,27 +112,12 @@ def api_key():
 
 
 def _request(url, data=None, timeout=120):
-    """A gateway request: the virtual key in Authorization, with a one-time fallback to ?key=.
-
-    LiteLLM documents the query form for its pass-through routes; the header is the normal proxy
-    form and works for the rest. A 401 means the route did not accept the header, so we flip once.
-    """
-    global _QUERY_KEY
-    while True:
-        target, headers = url, {'Content-Type': 'application/json'}
-        if _QUERY_KEY:
-            target += ('&' if '?' in target else '?') + 'key=' + urllib.parse.quote(api_key(), safe='')
-        else:
-            headers['Authorization'] = f'Bearer {api_key()}'
-        req = urllib.request.Request(target, data=data, headers=headers, method='POST' if data is not None else 'GET')
-        try:
-            return urllib.request.urlopen(req, timeout=timeout)
-        except urllib.error.HTTPError as e:
-            if e.code == 401 and not _QUERY_KEY:
-                e.read()
-                _QUERY_KEY = True
-                continue
-            raise
+    """A gateway request with the LiteLLM virtual key in the Authorization header."""
+    req = urllib.request.Request(url, data=data, headers={
+        'Authorization': f'Bearer {api_key()}',
+        'Content-Type': 'application/json',
+    }, method='POST' if data is not None else 'GET')
+    return urllib.request.urlopen(req, timeout=timeout)
 
 
 def say_of(l):
@@ -144,8 +134,8 @@ def say_of(l):
 
 
 def usage():
-    """Dollars this run has spent, as estimated below; LiteLLM does not price the pass-through
-    Interactions route, so the gateway's spend total is not the guard. The --budget stop uses this."""
+    """Dollars this run has spent: LiteLLM's price per call where it returned one, else our
+    estimate. The --budget stop uses this."""
     return _SPENT
 
 
@@ -178,7 +168,7 @@ def speak(voice, text, style):
     try:
         _SPENT += float(cost)  # when LiteLLM does price the call, trust it
     except (TypeError, ValueError):
-        _SPENT += len(pcm) / 2 / 24000 * AUDIO_TPS / 1e6 * PRICE[CURRENT]
+        _SPENT += len(pcm) / 2 / 24000 * AUDIO_TPS / 1e6 * PRICE[base_model()]
     return pcm
 
 
@@ -247,7 +237,7 @@ def main(argv):
     """Shows what the gateway route sees; --smoke also records one short clip, writing nothing."""
     smoke = '--smoke' in argv
     print(f'gateway: {BASE_URL}')
-    print('pad: /gemini/v1beta/interactions (Google AI Studio pass-through: het verzoek gaat ongewijzigd naar Google)')
+    print("pad: /v1beta/interactions (LiteLLM's Interactions-endpoint; de gateway zet de Google-sleutel erin)")
     print(f'model: {CURRENT} via {PROVIDER}, {RPM:g} requests/min' if RPM else f'model: {CURRENT} via {PROVIDER}')
     try:
         key = api_key()
@@ -259,22 +249,22 @@ def main(argv):
     if not key.startswith('sk-'):
         print("sleutel: waarschuwing - een LiteLLM virtual key begint met 'sk-'")
     try:
-        data = _get_json(MODELS_ENDPOINT + '?pageSize=1000')
+        data = _get_json(MODELS_ENDPOINT)
     except urllib.error.HTTPError as e:
         raw = e.read().decode('utf-8', 'replace')[:300]
         print(f'modellen: HTTP {e.code} - {raw}')
-        print('de gateway geeft de modellenlijst niet vrij: controleer de sleutel, de pass-through /gemini/* '
-              'en de Google-sleutel van de gateway.')
+        print('de gateway geeft de modellenlijst niet vrij: controleer de LiteLLM-sleutel en het model in '
+              'de gateway.')
         return 1
     except urllib.error.URLError as e:
         print(f'modellen: gateway niet bereikbaar - {e.reason}')
         return 1
-    names = {str(m.get('name') or m.get('id') or '').split('/')[-1] for m in (data.get('models') or [])}
+    names = {str(m.get('id') or '') for m in (data.get('data') or [])}
     print(f'modellen: {len(names)} bereikbaar via de gateway')
     if MODEL in names:
         print(f'{MODEL}: gevonden')
     else:
-        print(f'{MODEL}: NIET in de eerste pagina van de modellenlijst')
+        print(f'{MODEL}: NIET in de modellenlijst')
         tts = sorted(n for n in names if 'tts' in n.lower())
         if tts:
             print('tts-modellen in de lijst: ' + ', '.join(tts))
@@ -283,6 +273,7 @@ def main(argv):
     if not smoke:
         print('klaar; --smoke neemt één clip van twee woorden op (kost ongeveer $0,0002)')
         return 0
+    before = usage()
     try:
         pcm = speak('Kore', 'Hallo.', '')
     except urllib.error.HTTPError as e:
@@ -293,10 +284,13 @@ def main(argv):
         print(f'smoke: gateway niet bereikbaar - {e.reason}')
         return 1
     secs = len(pcm) / 48000
-    rate = AUDIO_TPS * PRICE[CURRENT] / 1e6
-    print(f'smoke: {len(pcm)} bytes PCM ({secs:.2f} s), geschat ${secs * rate:.6f}; niets bewaard')
+    rate = AUDIO_TPS * PRICE[base_model()] / 1e6
+    print(f'smoke: {len(pcm)} bytes PCM ({secs:.2f} s), geschat ${secs * rate:.6f}, '
+          f'gateway zegt ${usage() - before:.6f}; niets bewaard')
     return 0
 
 
 if __name__ == '__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     raise SystemExit(main(sys.argv[1:]))
