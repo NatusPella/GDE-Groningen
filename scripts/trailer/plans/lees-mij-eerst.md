@@ -1,6 +1,11 @@
-# Uploadpakket 2: twee nieuwe trailers van GDE Groningen – Zomer vol misdaad
+# Uploadpakket 3: twee bijgewerkte trailers van GDE Groningen – Zomer vol misdaad
 
 Er is **niets geüpload, gepubliceerd of aangemaakt**. Alles hieronder is klaargezet; het uploaden doe jij (of geef akkoord).
+
+Deze versie is opnieuw opgenomen op de nieuwste main (versie 0.57.4, 6/7 november 2026): nieuwe menu's, de boerderij,
+de herziene Samen-spelen-hub, de fotomodus, golf met z'n tweeën en nieuwe verhaalclips. Omdat de Electron-binary op deze
+pc niet meer start, zijn de opnames via de Chrome-route gemaakt (`scripts/trailer/chrome_run.mjs`); de clipscripts, de
+vaste tijdstap en de montage zijn dezelfde. De oude pakketten (`GDE-uploadpakket`, `GDE-uploadpakket2`) zijn niet aangeraakt.
 
 ## Wat zit erin
 
@@ -11,7 +16,7 @@ Er is **niets geüpload, gepubliceerd of aangemaakt**. Alles hieronder is klaarg
 | `teksten/` | per video titel, beschrijving (met 18+-regel en hoofdstukken), tags en de instellingen voor YouTube |
 | `controle/` | luidheidsgrafieken, rapporten en de beeldbladen (één beeld per seconde) waarmee de trailers zijn nagekeken |
 
-De controle in woorden staat in `docs/TRAILER-CONTROLE.md` in de repo (branch `claude/trailer-nieuw`); de scripts om alles opnieuw te maken staan in `scripts/trailer/` (zie de README daar).
+De controle in woorden staat in `docs/TRAILER-CONTROLE.md` in de repo (branch `trailers-2026-11-06`); de scripts om alles opnieuw te maken staan in `scripts/trailer/` (zie de README daar, met de Chrome-route).
 
 ## Uploadplan (alles eerst Privé)
 

@@ -2,8 +2,8 @@
   "file": "gameplaytrailer",
   "video": "GDE-Groningen-gameplaytrailer-1080p60",
   "title": "GDE Groningen – Zomer vol misdaad | Gameplaytrailer",
-  "opening": "Rijd, vaar en vlieg door een open wereld in een low-poly Groningen: van de Grote Markt en de Martinitoren tot het Reitdiep en de dijk.",
-  "body": "Een open-wereldgame vol echte plekken en een eigen verhaal. Achtervolg of ontsnap met de Escapade, vaar over het water, vlieg over de stad, haal voertuigen uit je garage, verken de kaart en speel samen met een vriend. Alles in het Nederlands, met een flinke scheut Gronings.\n\nIn deze trailer (alles opgenomen in de game zelf, met cijfers uit de projectmeting): een stad die leeft, bussen, regen en nacht, een dijk bij zonsondergang, de nieuwe kaart, de garage met 3D-voorbeelden, Opgeslagen spellen en Samen spelen met twee spelers.",
+  "opening": "Rijd, vaar en vlieg door een open wereld in een low-poly Groningen: van de Grote Markt en de Martinitoren tot het Reitdiep, de dijk en je eigen akker bij Hoogkerk.",
+  "body": "Een open-wereldgame vol echte plekken en een eigen verhaal. Achtervolg of ontsnap met de Escapade, vaar over het water, vlieg over de stad, haal voertuigen uit je garage, verken de kaart en speel samen met een vriend. Alles in het Nederlands, met een flinke scheut Gronings.\n\nIn deze trailer (alles opgenomen in de game zelf, met cijfers uit de projectmeting): een stad die leeft, bussen, regen en nacht, een dijk bij zonsondergang, de nieuwe kaart, de garage, Opgeslagen spellen en Samen spelen met twee spelers. Nieuw sinds de vorige trailer: je eigen boerderij met percelen, teeltplan en dagprijs per gewas, golf (pitch & putt) met twee spelers om de beurt op één scherm, de fotomodus met vrije camera en filters, en de menu's Spullen en Loopbanen. Het samen-scherm is nieuw: drie stappen (waar speel je, met wie, starten).",
   "chapters": [
     [
       "hook",
@@ -14,20 +14,16 @@
       "Een hele provincie op de kaart"
     ],
     [
-      "boot",
-      "Varen, vliegen en de brug"
-    ],
-    [
       "kermis",
-      "Ook andere spellen: minigames"
+      "Minigames en golf met z'n tweeën"
     ],
     [
-      "garage",
-      "Garage, Opgeslagen spellen en Samen spelen"
+      "boerderij",
+      "Je eigen akker: percelen, teeltplan en dagprijs"
     ],
     [
-      "leven",
-      "Een levende stad, regen en nacht"
+      "samen-menu",
+      "Samen spelen, garage en je eigen menu's"
     ],
     [
       "finale",
@@ -50,6 +46,10 @@
     "indie game",
     "gameplay",
     "trailer",
+    "minigames",
+    "boerderij",
+    "golf",
+    "fotomodus",
     "samen spelen",
     "coöp",
     "Martinitoren",
