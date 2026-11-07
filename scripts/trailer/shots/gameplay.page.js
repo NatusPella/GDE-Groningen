@@ -15,43 +15,118 @@ function stand(c, { x, y, a = 0, clock = 17, weather = 'helder' }) {
 }
 
 // Een rit met een voertuig over een route, met voorrijden vóór de opname zodat het op snelheid is.
+// Geen bloed in de trailer: in de eerste opname van s01 lag er een aangereden burger met bloed op de route (de politie erachter
+// rijdt niet om voetgangers heen). clearPeds haalt voetgangers weg die op of vlak langs de route staan; tijdens de rit
+// gebeurt dat elke paar beelden opnieuw, want de bevolking wordt rond de speler bijgestreamd.
+function clearPeds(c, pts, width = 7) {
+  const w = c.world;
+  if (!w.pedestrians || !pts || !pts.length) return 0;
+  const near = (e) => {
+    for (const q of pts) if (Math.abs(q.x - e.x) < width && Math.abs(q.y - e.y) < width && Math.hypot(q.x - e.x, q.y - e.y) < width) return true;
+    return false;
+  };
+  const before = w.pedestrians.length;
+  w.pedestrians = w.pedestrians.filter((e) => e.state !== 'dead' && !near(e));
+  return before - w.pedestrians.length;
+}
+
+// Ruim de rijbaan langs de hele route vooraf vrij (auto's, geen boten/heli's): een stilstaande auto op de route kan de rit
+// klemmen en de sweep kijkt maar een stuk vooruit.
+function clearRouteCars(c, pts, width = 7) {
+  const w = c.world;
+  if (!w.vehicles || !pts || !pts.length) return 0;
+  const near = (e) => {
+    for (const q of pts) if (Math.abs(q.x - e.x) < width && Math.abs(q.y - e.y) < width && Math.hypot(q.x - e.x, q.y - e.y) < width) return true;
+    return false;
+  };
+  const before = w.vehicles.length;
+  w.vehicles = w.vehicles.filter((e) => e.driver === 'player' || e.isBoat || e.isHeli || !near(e));
+  return before - w.vehicles.length;
+}
+
 async function carRun(c, o) {
   await c.resetUi();
-  const { a, b, model = 'hero', clock = 17, weather = 'helder', dur = 3, top = 16, wanted = 0, lead = 3, name, rig, hud = false, hideHud = true, pts = null, grip = 5.5, via = null, noCam = false } = o;
+  const { a, b, model = 'hero', clock = 17, weather = 'helder', dur = 3, top = 16, wanted = 0, lead = 3, name, rig, hud = false, hideHud = true, pts = null, grip = 5.5, via = null, noCam = false, clearRoute = false } = o;
   const w = c.world;
+  const cine = c.M.cine;
   c.leave();
   c.releaseCam();
+  // Warming-up: een rijdende clip als állereerste van een opnamesessie valt in de net gestarte opening van het verhaal.
+  // Dan kan de wereld nog in een scène/paneel staan en komt een auto die klaarstaat niet van zijn plek: s01 stond in de
+  // sessies van 09:16 en 09:41 stil (speed 0,3/0,4) terwijl hij in de eerste sessie (na de g00-hook) gewoon reed.
+  // Daarom eerst een paar seconden virtuele tijd doorspelen en scènes wegklikken voordat we de auto klaarzetten.
+  for (let i = 0; i < 180; i++) {
+    if (cine.isCinematicActive && cine.isCinematicActive()) cine.skipAllCinematics();
+    await c.advance({ capture: false });
+  }
   c.clock(clock); c.weather(weather);
   let route = pts || c.route(a, b);
   if (via) route = [...c.route(a, via), ...c.route(via, b).slice(1)];
+  clearPeds(c, route, 7);
+  if (clearRoute) clearRouteCars(c, route, 7);
   const a0 = Math.atan2(route[1].y - route[0].y, route[1].x - route[0].x);
   c.calmPolice();
   c.clearArea(route[0].x, route[0].y, 30);
   const v = c.spawn(model, route[0].x, route[0].y, a0);
+  const v0 = { x: v.x, y: v.y };
   c.placePlayer(v.x + 3, v.y + 3);
   c.enter(v);
+  // Zit het spel nog in een scène (of op pauze), dan wordt de auto niet bestuurd; doorspelen en opnieuw instappen tot het
+  // loopt. Als laatste redmiddel de wereld uit pauze halen: zonder lopende wereld is er geen rijdende auto.
+  for (let i = 0; i < 300 && (w.paused || (cine.isCinematicActive && cine.isCinematicActive())); i++) {
+    if (cine.isCinematicActive && cine.isCinematicActive()) cine.skipAllCinematics();
+    c.enter(v);
+    await c.advance({ capture: false });
+  }
+  if (w.paused) w.paused = false;
   c.clearArea(v.x, v.y, 14, [v]);
   const drv = c.driver(route, { top, grip });
+  let maxSpeed = 0;
+  const speedTick = () => { const sp = Math.abs(v.speed || 0); if (sp > maxSpeed) maxSpeed = sp; };
   c.hud(hud);
   if (!noCam) c.camera(rig ? rig(v) : c.rig.chase(() => v), { hideHud });
   await c.settle({ label: name, frames: 25 });
-  for (let i = 0; i < lead * 60; i++) { drv.tick(); await c.advance({ capture: false }); if (i === 60) w.wanted = wanted; }
+  let pn = 0;
+  const pedTick = () => { if ((pn++ % 5) === 0) clearPeds(c, route, 6); };
+  // Een stilgevallen politieauto vóór de auto kan de rit blokkeren (de sweep laat politie staan): haal zo'n auto weg
+  // voordat de held erop klem rijdt. Alleen trage/stilstaande politie binnen 30 m recht vooruit, niet de auto's achter.
+  const policeAhead = () => {
+    if (!o.clearPolice) return;
+    const vv = c.player.inVehicle;
+    if (!vv) return;
+    const ca = Math.cos(vv.angle), sa = Math.sin(vv.angle);
+    w.vehicles = w.vehicles.filter((e) => {
+      if (!e.isPolice) return true;
+      const dx = e.x - vv.x, dy = e.y - vv.y, ahead = dx * ca + dy * sa, side = -dx * sa + dy * ca;
+      return !(ahead > 1 && ahead < 30 && Math.abs(side) < 4.5 && Math.abs(e.speed || 0) < 4);
+    });
+  };
+  const frameTick = () => { pedTick(); speedTick(); if (pn % 10 === 0) policeAhead(); };
+  for (let i = 0; i < lead * 60; i++) {
+    drv.tick(); frameTick(); await c.advance({ capture: false });
+    if (i === 60) w.wanted = wanted;
+    // Controle dat de auto echt rijdt: staat hij na 1,5 s nog stil, stop dan meteen met een duidelijke fout in plaats van
+    // een clip van een stilstaande auto op te nemen (dat gebeurde bij s01 twee keer).
+    if (i === 90 && Math.hypot(v.x - v0.x, v.y - v0.y) < 1.5) throw new Error('auto komt niet van zijn plek na 1,5 s (wereld geblokkeerd?)');
+  }
   if (o.thumb) {
     // miniatuur: een paar beelden verder, het logo erop, één PNG
-    for (let i = 0; i < (o.thumb.after || 60); i++) { drv.tick(); await c.advance({ capture: false }); }
+    for (let i = 0; i < (o.thumb.after || 60); i++) { drv.tick(); frameTick(); await c.advance({ capture: false }); }
     c.hud(false);
     await c.thumbOverlay({ pos: o.thumb.pos || 'links' });
-    for (let i = 0; i < 40; i++) { drv.tick(); await c.advance({ capture: false }); }
+    for (let i = 0; i < 40; i++) { drv.tick(); frameTick(); await c.advance({ capture: false }); }
     await c.png(o.thumb.name);
     c.clearOverlay(); drv.stop(); c.calmPolice();
     return { thumb: o.thumb.name };
   }
   await c.begin(name);
-  await c.play(dur, () => drv.tick());
+  await c.play(dur, () => { drv.tick(); frameTick(); });
   const r = await c.end();
   c.calmPolice();
   drv.stop();
-  return { ...r, speed: +v.speed.toFixed(1), remaining: Math.round(drv.remaining()) };
+  // speed = de hoogste snelheid tijdens de rit (bewijs dat de auto rijdt; de eindsnelheid in een bocht zegt minder),
+  // finalSpeed = de snelheid op het laatste beeld, moved = de afgelegde afstand in meters.
+  return { ...r, speed: +maxSpeed.toFixed(1), finalSpeed: +Math.abs(v.speed || 0).toFixed(1), moved: +Math.hypot(v.x - v0.x, v.y - v0.y).toFixed(1), remaining: Math.round(drv.remaining()) };
 }
 
 // Een scherm van het spel (pauzemenu, kaart, ...) opnemen: het scherm opent vóór de opname en krijgt de tijd om helemaal
@@ -84,17 +159,21 @@ shot('g00-hook', async (c) => {
   return c.end();
 });
 
-// S1 achtervolging in de binnenstad: vijf camerastandpunten in één opname (langs de route, politie erachter)
+// S1 achtervolging in de binnenstad: vijf camerastandpunten in één opname (langs de route, geen politie).
+// Fallback-opname 2 (6-11): de auto rijdt nu (speed 15,1; moved 72,5) en er is geen bloed, maar de lage camera's zaten in
+// de smalle straat deels in gevels (frame 20: halve beeld een muur; frame 210: bijna helemaal donkerrood, camera in
+// geometrie). Daarom staan alle vijf standpunten nu hoog (18-26 m, boven de daken), zoals de aerial-cut die in s12 wel
+// schoon was. Zelfde route/tijd; de montage gebruikt de eerste 5,3 s.
 shot('s01-chase', async (c) => {
   const BAR = 4 * BEAT;
   return carRun(c, {
-    name: 's01-chase', a: [300, 120], b: [900, 300], clock: 17.2, dur: 4 * BAR, top: 17, wanted: 3, lead: 7.6,
+    name: 's01-chase', a: [17, 300], b: [360, 160], clock: 17.2, dur: 4 * BAR, top: 22, grip: 8, wanted: 0, lead: 5, clearRoute: true,
     rig: (v) => c.cutCam([
-      [0, () => c.rig.chase(() => v, { dist: 8, height: 2.3, lag: 0.12, fov: 66 })],
-      [1 * BAR, () => c.rig.chase(() => v, { dist: -9, height: 1.5, lookAhead: -6, lag: 0.1, fov: 70, lookZ: 1.0 })],
-      [1.5 * BAR, () => c.rig.side(() => v, { dist: 6.5, height: 1.4, fov: 48, left: true, ahead: 2 })],
-      [2 * BAR, () => c.rig.chase(() => v, { dist: 15, height: 26, lookAhead: 3, lag: 0.3, fov: 52, lookZ: 0 })],
-      [3 * BAR, () => c.rig.chase(() => v, { dist: 10, height: 3.6, lag: 0.14, fov: 60 })],
+      [0, () => c.rig.chase(() => v, { dist: 16, height: 22, lookAhead: 7, lag: 0.25, fov: 56, lookZ: 0 })],
+      [1 * BAR, () => c.rig.chase(() => v, { dist: -13, height: 18, lookAhead: -8, lag: 0.2, fov: 54, lookZ: 0 })],
+      [1.5 * BAR, () => c.rig.side(() => v, { dist: 11, height: 17, fov: 52, ahead: 3, lookZ: 0 })],
+      [2 * BAR, () => c.rig.chase(() => v, { dist: 13, height: 24, lookAhead: 5, lag: 0.28, fov: 54, lookZ: 0 })],
+      [3 * BAR, () => c.rig.chase(() => v, { dist: 15, height: 26, lookAhead: 6, lag: 0.25, fov: 56, lookZ: 0 })],
     ]),
   });
 });
@@ -123,49 +202,65 @@ shot('s03-bus', async (c) => {
   return { ...r, bus: [Math.round(bus.x), Math.round(bus.y), +bus.speed.toFixed(1)] };
 });
 
-// S4 trekker langs het Reitdiep bij Garnwerd, gouden uur
-shot('s04-trekker', async (c) => carRun(c, { name: 's04-trekker', model: 'trekker', pts: c.roadPts(-4899, -9421, 400, [-4300, -9900]), clock: 18.4, dur: 2 * 4 * BEAT, top: 7, lead: 3, grip: 4,
-  rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.6, lag: 0.2, fov: 56 }) }));
+// Een landweg uit de gestreamde tegels. De provinciewegen zitten sinds de tegelstroom in de tegels en zijn er pas als de wereld
+// rond de speler geladen is; roadPts zoekt met map.nearestRoadPoint en gaf in de opname van 6-11 "geen weg bij -4899,-9421"
+// omdat de speler daar nog niet stond (de s04-aanroep berekende de route vóór het verplaatsen). Daarom eerst naar de plek,
+// laten streamen, en dan pas roadPts.
+async function countryRoadPts(c, x, y, len, toward) {
+  c.leave(); c.releaseCam(); c.hud(false);
+  c.placePlayer(x, y, 0);
+  await c.settle({ label: 'weg', frames: 60, max: 3600 });
+  return c.roadPts(x, y, len, toward);
+}
 
-// S5 snelle boot op het Reitdiep: een bestaande boot uit het spel, als speedboot gebouwd, vaart een stuk van het water
+// S4 trekker langs het Reitdiep bij Garnwerd, gouden uur
+shot('s04-trekker', async (c) => {
+  const pts = await countryRoadPts(c, -4899, -9421, 400, [-4300, -9900]);
+  return carRun(c, { name: 's04-trekker', model: 'trekker', pts, clock: 18.4, dur: 2 * 4 * BEAT, top: 7, lead: 3, grip: 4,
+    rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.6, lag: 0.2, fov: 56 }) });
+});
+
+// S5 snelle boot op het Reitdiep: een eigen speedboot uit de winkel op het water (niet meer het model van een bestaande
+// verkeersboot omzetten: daarmee bleef in de opname van 6-11 de oude romp achter en stond er een plat dek met banken in beeld).
+// De route komt uit het vaarnet (routing.planBoatTrip) en de camera volgt de boot.
 async function boatRun(c, o) {
   const { x, y, name, clock = 17.8, dur, rig, top = 14, minTrip = 220, lead = 2, weather = 'helder' } = o;
   const w = c.world;
   await c.resetUi();
   c.calmPolice(); c.leave(); c.releaseCam(); c.clock(clock); c.weather(weather); c.hud(false);
   c.placePlayer(x, y, 0);
-  for (let i = 0; i < 150; i++) await c.advance({ capture: false });
-  const cand = w.vehicles.filter((v) => v.isBoat && !v.isPolice).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-  if (!cand) throw new Error('geen boot bij ' + x + ',' + y);
-  const sd = await import('/js/shopdata.js');
-  cand.model = { ...sd.VEHICLE_STOCK[o.boat || 'speedboot'].model, color: sd.VEHICLE_STOCK[o.boat || 'speedboot'].color };
+  await c.settle({ label: name + '-water', frames: 40 }); // water en tegels rond de boot laden
+  const boat = o.boat || 'speedboot';
+  let v = null;
+  try { v = c.spawn(boat, x, y, 0, { onRoad: false }); } catch (e) { v = null; }
+  if (!v) throw new Error('geen plek op het water bij ' + x + ',' + y + ' voor ' + boat);
   const r = await import('/js/routing.js');
   const u = await import('/js/util.js');
   let trip = null;
   for (let R = minTrip; R <= minTrip + 200 && !trip; R += 40) {
     for (let k = 0; k < 24 && !trip; k++) {
-      const a = (k / 24) * Math.PI * 2, tx = cand.x + Math.cos(a) * R, ty = cand.y + Math.sin(a) * R;
+      const a = (k / 24) * Math.PI * 2, tx = v.x + Math.cos(a) * R, ty = v.y + Math.sin(a) * R;
       if (!u.isInWater(w.map, tx, ty)) continue;
-      const t = r.planBoatTrip(w.map, [cand.x, cand.y], [tx, ty], o.boat || 'speedboot');
+      const t = r.planBoatTrip(w.map, [v.x, v.y], [tx, ty], boat);
       if (t && t.length > minTrip * 0.8) trip = t;
     }
   }
   if (!trip) throw new Error('geen vaarroute');
   const pts = trip.pts.map((q) => ({ x: q[0], y: q[1] }));
-  w.vehicles = w.vehicles.filter((v) => v === cand || !(v.isBoat && Math.hypot(v.x - cand.x, v.y - cand.y) < 60));
-  c.placePlayer(cand.x, cand.y); c.enter(cand);
+  w.vehicles = w.vehicles.filter((e) => e === v || !(e.isBoat && Math.hypot(e.x - v.x, e.y - v.y) < 60));
+  c.placePlayer(v.x, v.y); c.enter(v);
   const drv = c.driver(pts, { top, grip: 3, look: 8, sweep: false });
-  c.camera(rig ? rig(cand) : c.rig.chase(() => cand, { dist: 9, height: 2.2, lag: 0.15, fov: 60 }));
+  c.camera(rig ? rig(v) : c.rig.chase(() => v, { dist: 9, height: 2.2, lag: 0.15, fov: 60 }));
   await c.settle({ label: name, frames: 25 });
   for (let i = 0; i < lead * 60; i++) { drv.tick(); await c.advance({ capture: false }); }
   await c.begin(name);
   await c.play(dur, () => drv.tick());
   const out = await c.end();
   drv.stop();
-  return { ...out, speed: +cand.speed.toFixed(1), remaining: Math.round(drv.remaining()), trip: Math.round(trip.length) };
+  return { ...out, speed: +v.speed.toFixed(1), remaining: Math.round(drv.remaining()), trip: Math.round(trip.length) };
 }
-shot('s05-boot', async (c) => boatRun(c, { name: 's05-boot', x: -5019, y: -9741, dur: 2 * 4 * BEAT, lead: 3, boat: 'rondvaartboot', top: 8,
-  rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 17, height: 5.5, lag: 0.15, fov: 58, lookZ: 0.5 })], [4 * BEAT, () => c.rig.side(() => v, { dist: 12, height: 1.4, fov: 46, ahead: 3, lookZ: 0.8, left: true })]]) }));
+shot('s05-boot', async (c) => boatRun(c, { name: 's05-boot', x: -5019, y: -9741, dur: 2 * 4 * BEAT, lead: 3, boat: 'speedboot', top: 12,
+  rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 13, height: 3.6, lag: 0.15, fov: 58, lookZ: 0.5 })], [4 * BEAT, () => c.rig.side(() => v, { dist: 9, height: 1.4, fov: 46, ahead: 3, lookZ: 0.8, left: true })]]) }));
 
 // S9 de collectie: een rij voertuigen op de Grote Markt, de camera loopt er langs (56 voertuigen in het spel)
 shot('s09-collectie', async (c) => {
@@ -199,11 +294,17 @@ async function heliRun(c, o) {
   const w = c.world, inp = c.M.inp;
   await c.resetUi();
   c.calmPolice(); c.leave(); c.releaseCam(); c.hud(false); c.clock(clock); c.weather(weather);
-  const pad = w.map.meta.helipad;
+  // De helipad zit sinds de POI-lagen (#314) in de tegels en niet meer in map.meta: skyprops.helipadInfo is de lezer
+  // (map.meta.helipad is alleen nog de terugval zonder tegelindex). Het oude `w.map.meta.helipad` is hier undefined.
+  const sp = await import('/js/skyprops.js');
+  const pad = sp.helipadInfo(w.map);
+  if (!pad) throw new Error('geen helipad');
   c.placePlayer(pad.x, pad.y, 0);
   for (let i = 0; i < 90; i++) await c.advance({ capture: false });
-  const v = c.M.shops.spawnStockVehicle(w, 'wiekenwubbo', pad.x, pad.y, pad.angle || 0, c.groundZ(pad.x, pad.y));
+  const v = c.M.shops.spawnStockVehicle(w, 'wiekenwubbo', pad.x, pad.y, pad.angle || 0);
   if (!v) throw new Error('geen heli');
+  // spawnStockVehicle zet een heli niet op hoogte: op het dek van de pad zetten, anders start hij in de straat
+  v.x = pad.x; v.y = pad.y; v.z = pad.deck; v.onGround = true; v.groundZ = pad.deck;
   c.enter(v);
   const keys = new Set();
   const hold = (k, on) => { if (on && !keys.has(k)) { inp.sendKey('keydown', k); keys.add(k); } else if (!on && keys.has(k)) { inp.sendKey('keyup', k); keys.delete(k); } };
@@ -223,8 +324,11 @@ async function heliRun(c, o) {
   for (const k of [...keys]) hold(k, false);
   return { ...r, pos: [Math.round(v.x), Math.round(v.y), Math.round(v.z || 0)], speed: +(v.speed || 0).toFixed(1) };
 }
-shot('s08-heli', async (c) => heliRun(c, { name: 's08-heli', to: { x: 214, y: 10 }, dur: 2 * 4 * BEAT, lead: 14,
-  rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 26, height: 9, lag: 0.3, fov: 56, lookZ: 0 })], [4 * BEAT, () => c.rig.side(() => v, { dist: 30, height: -2, fov: 46, ahead: 8, lookZ: 0, left: true })]]) }));
+// De heli vliegt op 52 m in plaats van 75 m: op 75 m zat de camera in de wolkenlaag en stond er een grote halftransparante
+// polygoon (wolk) over het beeld. De zijcamera komt nu na 2 tellen (0,89 s) in plaats van na 4, zodat de heli ook in de
+// eerste 6 tellen van de montage in beeld is.
+shot('s08-heli', async (c) => heliRun(c, { name: 's08-heli', to: { x: 214, y: 10 }, alt: 52, dur: 2 * 4 * BEAT, lead: 14,
+  rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 26, height: 9, lag: 0.3, fov: 56, lookZ: 0 })], [2 * BEAT, () => c.rig.side(() => v, { dist: 30, height: -2, fov: 46, ahead: 8, lookZ: 0, left: true })]]) }));
 
 // S11 de Vismarkt: fietsers, voetgangers en meeuwen, de camera glijdt op ooghoogte langs het plein
 shot('s11-leven', async (c) => {
@@ -253,7 +357,24 @@ shot('u07-prestaties', async (c) => {
 });
 shot('u08-verhaal', async (c) => {
   stand(c, { x: 130, y: 95, a: 0.5, clock: 17.6 });
-  return uiRun(c, { name: 'u08-verhaal', dur: 4 * BEAT, open: (pm) => pm.openPauseMenu('verhaal') });
+  // Verhaal > Opdrachten; 'telefoon' landt sinds #430 op Verhaal > Personages, dus de sub expliciet zetten
+  return uiRun(c, { name: 'u08-verhaal', dur: 4 * BEAT, open: (pm) => pm.openPauseMenu('verhaal', { sub: 'opdrachten' }) });
+});
+
+// U10 de boerderij (nieuw sinds 0.51/0.54): Loopbanen > Boerderij met de percelen, het teeltplan per perceel (uien erbij)
+// en de dagprijs per gewas. Puur een scherm van het spel; er is niets voor nodig in de wereld (een schone sessie toont
+// de standaardakker bij Hoogkerk). `openPauseMenu('boerderij')` landt rechtstreeks op het onderdeel (CHILD van Loopbanen).
+// 4 tellen (1,77 s) opnemen: de montage gebruikt 4 tellen, een kortere clip zou aan het eind zwart worden.
+shot('u10-boerderij', async (c) => {
+  stand(c, { x: 130, y: 95, a: 0.5, clock: 16.9 });
+  return uiRun(c, { name: 'u10-boerderij', dur: 4 * BEAT, open: (pm) => pm.openPauseMenu('boerderij') });
+});
+
+// U11 Spullen (nieuw: het menu heeft een categorie Eten en een gebruiksactie). Toont wat je bij je hebt en wat je
+// met Enter gebruikt; geen wereldactie nodig.
+shot('u11-spullen', async (c) => {
+  stand(c, { x: 130, y: 95, a: 0.5, clock: 16.9 });
+  return uiRun(c, { name: 'u11-spullen', dur: 3 * BEAT, open: (pm) => pm.openPauseMenu('spullen') });
 });
 
 // S06 nachtrit langs het water: andere route, neon en regen
@@ -263,8 +384,11 @@ shot('s06-nachtrit', async (c) => carRun(c, { name: 's06-nachtrit', a: [17, 300]
 // Miniaturen (1920x1080 PNG met het logo van het spel; thumbs.mjs maakt er 1280x720 van)
 shot('t-gp-a', async (c) => carRun(c, { name: 't-gp-a', a: [300, 120], b: [900, 300], clock: 17.3, top: 15, wanted: 2, lead: 8,
   rig: (v) => c.rig.chase(() => v, { dist: -8.5, height: 1.5, lookAhead: -6, lag: 0.1, fov: 62, lookZ: 1.0 }), thumb: { name: 't-gp-a', pos: 'rechts', after: 40 } }));
-shot('t-gp-b', async (c) => carRun(c, { name: 't-gp-b', model: 'trekker', pts: c.roadPts(-4899, -9421, 400, [-4300, -9900]), clock: 18.5, top: 7, lead: 3, grip: 4,
-  rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.6, lag: 0.2, fov: 56 }), thumb: { name: 't-gp-b', pos: 'links', after: 30 } }));
+shot('t-gp-b', async (c) => {
+  const pts = await countryRoadPts(c, -4899, -9421, 400, [-4300, -9900]);
+  return carRun(c, { name: 't-gp-b', model: 'trekker', pts, clock: 18.5, top: 7, lead: 3, grip: 4,
+    rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.6, lag: 0.2, fov: 56 }), thumb: { name: 't-gp-b', pos: 'links', after: 30 } });
+});
 
 // S12 slotachtervolging bij schemer
 shot('s12-finale', async (c) => {
@@ -276,7 +400,10 @@ shot('s12-finale', async (c) => {
       [0.5 * BAR, () => c.rig.chase(() => v, { dist: -8, height: 1.4, lookAhead: -6, lag: 0.1, fov: 72, lookZ: 1.0 })],
       [1.0 * BAR, () => c.rig.side(() => v, { dist: 6, height: 1.2, fov: 46, ahead: 2 })],
       [1.5 * BAR, () => c.rig.chase(() => v, { dist: 15, height: 24, lookAhead: 4, lag: 0.3, fov: 52, lookZ: 0 })],
-      [2.25 * BAR, () => c.rig.chase(() => v, { dist: 9, height: 3, lag: 0.12, fov: 64 })],
+      // De oude laatste cut (chase 9 m / 3 m hoog) dook in de opname van 6-11 dwars door een gevel: het laatste beeld was
+      // een donkerrode muur (frame 300 van 319). Nu een zijaanzicht met de auto en daarna een hoge pullback als slot.
+      [2.25 * BAR, () => c.rig.side(() => v, { dist: 6.5, height: 1.4, fov: 50, ahead: 2 })],
+      [2.6 * BAR, () => c.rig.chase(() => v, { dist: 15, height: 22, lookAhead: 5, lag: 0.28, fov: 54, lookZ: 0 })],
     ]),
   });
 });
@@ -336,8 +463,11 @@ shot('u04-opgeslagen', async (c) => {
 
 shot('u05-samen', async (c) => {
   stand(c, { x: 130, y: 95, a: 0.5, clock: 17.6 });
+  // Sinds 0.55 (#527) opent Samen spelen op de hub met drie stappen (waar speel je). De oude knop "Uitnodigen" bestaat
+  // daar niet meer: de hub zelf is het beeld. Eén klik op "Besloten spelen" toont stap 2 (alleen of met een kamercode)
+  // zonder netwerk te starten; een echte sessie openen zou toestemming vragen en de opname vertragen.
   return uiRun(c, { name: 'u05-samen', dur: 2 * 4 * BEAT, open: (pm) => pm.openPauseMenu('samen'),
-    cues: [[1.2, () => { const b = [...document.querySelectorAll('button')].find((x) => /uitnodigen/i.test(x.textContent)); if (b) b.click(); }]] });
+    cues: [[1.2, () => { const b = document.querySelector('[data-hub-keuze="besloten"]'); if (b) b.click(); }]] });
 });
 
 // C01 Samen spelen (alleen met ?coop, repl_boot.mjs --url-add=coop): twee spelers op één scherm lopen over de Grote Markt;
@@ -387,11 +517,24 @@ shot('s13-brug', async (c) => {
   c.placePlayer(b.x + b.ux * 60, b.y + b.uy * 60, 0);
   c.clearArea(b.x, b.y, 50);
   c.camera(c.rig.orbit({ x: b.x, y: b.y }, { r: 30, z: 7.5, a0: a0 - 0.35, sweep: 0.7, dur: 3.55, lookZ: 3, fov: 52 }));
+  // De brug gaat pas open als het dek vrij is (movablebridges.js spanBusy). In de opname van 6-11 bleef hij in 'clear' hangen
+  // (waited 2401, open 0): er stond steeds iets op het dek, waarschijnlijk een stilstaande voetganger. Daarom tijdens het
+  // wachten het dek vrijhouden: voetgangers en auto's die op de span staan gaan weg (boten en de speler niet).
+  const onSpan = (x, y, pad = 1) => {
+    const dx = x - b.ax, dy = y - b.ay;
+    const s = dx * b.ux + dy * b.uy, o = -dx * b.uy + dy * b.ux;
+    return s > -pad && s < b.len + pad && Math.abs(o) < b.half + pad;
+  };
+  const clearSpan = () => {
+    c.world.vehicles = c.world.vehicles.filter((v) => v.driver === 'player' || v.isBoat || !onSpan(v.x, v.y, v.halfLen || 2));
+    if (c.world.pedestrians) c.world.pedestrians = c.world.pedestrians.filter((p) => p.state === 'dead' || !onSpan(p.x, p.y, 0.5));
+  };
+  clearSpan();
   await c.settle({ label: 's13', frames: 40 });
-  for (let i = 0; b.state !== 'closed' && i < 3600; i++) await c.advance({ capture: false }); // een eerdere opening eerst laten afronden
+  for (let i = 0; b.state !== 'closed' && i < 3600; i++) { if (i % 10 === 0) clearSpan(); await c.advance({ capture: false }); } // een eerdere opening eerst laten afronden
   mb.requestOpening(b, null, true, false);
   let n = 0;
-  while (b.state !== 'opening' && n++ < 2400) await c.advance({ capture: false });
+  while (b.state !== 'opening' && n++ < 2400) { if (n % 5 === 0) clearSpan(); await c.advance({ capture: false }); }
   for (let i = 0; i < 20; i++) await c.advance({ capture: false });
   await c.begin('s13-brug');
   await c.play(3.55, null);
@@ -432,6 +575,14 @@ shot('u09-provincie', async (c) => {
   await c.settle({ label: 'u09', frames: 20 });
   pm.openPauseMenu('map');
   for (let i = 0; i < 50; i++) await c.advance({ capture: false });
+  // De kaart opent bij de eerste keer met het hulpvenster "Zo werkt de kaart" (kaartactieui.js) en een zoekbalk. Het
+  // hulpvenster dekte in de opname van 6-11 de hele linkerbovenhoek van de kaart af; sluiten met de eigen knop.
+  for (let tries = 0; tries < 3; tries++) {
+    const sluit = document.querySelector('[data-act="uitleg-sluit"]');
+    if (!sluit) break;
+    sluit.click();
+    for (let i = 0; i < 10; i++) await c.advance({ capture: false });
+  }
   // warme doorloop: alle tegels van elk niveau één keer geladen
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < Math.round(D * 60); i += 2) { mv.setMapView(...path(i / 60)); await c.advance({ capture: false }); if (i % 20 === 0) await c.sleep(40); }
@@ -474,7 +625,8 @@ async function streekRun(c, { name, lat, lon, hdg, z = 22, speed = 60, dur = 2, 
 }
 const STREKEN = {
   'k-eemshaven': { lat: 53.4395, lon: 6.835, hdg: 250, z: 30, ahead: 120 },
-  'k-delfzijl': { lat: 53.3303, lon: 6.9187, hdg: 200, z: 28, ahead: 110 },
+  // Delfzijl: noordwaarts over de haven en de Eems (hdl 200 vloog landinwaarts over een woonwijk; het label is "haven")
+  'k-delfzijl': { lat: 53.335, lon: 6.925, hdg: 20, z: 34, ahead: 150, speed: 50 },
   'k-dijk': { lat: 53.3769, lon: 6.4097, hdg: 280, z: 18, ahead: 90, side: 40 },
   'k-veenkolonie': { lat: 53.1067, lon: 6.8788, hdg: 150, z: 20, ahead: 90 },
   'k-bourtange': { lat: 53.0073, lon: 7.1917, hdg: 90, z: 22, ahead: 80 },
@@ -543,6 +695,55 @@ const MINI = {
   'm-kartbaan': { id: 'kartbaan', plan: [[0.0, 2.0, 'w']] },
 };
 for (const [k, v] of Object.entries(MINI)) shot(k, async (c) => miniRun(c, { name: k, ...v }));
+
+// U10 Golf met z'n tweeën (pass-and-play, #436/#437): Pitch & putt op de Concourslaan, op de eerste baan kies je met
+// [2] twee spelers; het bord toont "2 spelers: om de beurt, de verste bal slaat" en de HUD zegt wie er slaat. Daarna
+// de eerste slag met Spatie. Zelfde start als m-pitchputt (E bij de eerste tee), alleen met de keuze en een langere
+// opname zodat de wissel van beurt in beeld komt.
+shot('m-golfduo', async (c) => miniRun(c, { name: 'm-golfduo', id: 'pitchputt', dur: 4 * BEAT, pre: 2.2,
+  plan: [[0.05, 0.3, '2'], [1.1, 1.7, ' ']] }));
+
+// U12 de fotomodus (nieuw sinds 0.52, menu onder Foto's): de wereld staat stil, een vrije camera, filters, raster en
+// de fotobalk van het spel in beeld. Gestart via het pauzemenu (Foto's > Fotomodus starten) omdat de F8-luisteraar een
+// echte toets met e.key 'F8' wil en de clip-invoer een canonieke toets stuurt. De camera stijgt met Shift+Spatie boven
+// de Grote Markt, kantelt met de pijl omlaag, en de filterwissel (F) en het raster (G) staan erbij. Geen foto nemen:
+// dat schrijft een bestand en opent een download in de opname.
+shot('f-fotomodus', async (c) => {
+  stand(c, { x: 214, y: 60, a: 0.5, clock: 18.1 });
+  c.hud(false);
+  await c.settle({ label: 'f-fotomodus-pre', frames: 90, max: 3600 });
+  const pm = await import('/js/pausemenu.js');
+  pm.openPauseMenu('fotos');
+  for (let i = 0; i < 45; i++) await c.advance({ capture: false });
+  const start = document.querySelector('[data-foto-start]');
+  if (!start) throw new Error('geen knop Fotomodus starten');
+  start.click(); // fotoClick sluit het menu en start de fotomodus
+  for (let i = 0; i < 15; i++) await c.advance({ capture: false });
+  const inp = c.M.inp;
+  const hold = (k, on) => inp.sendKey(on ? 'keydown' : 'keyup', k);
+  await c.begin('f-fotomodus');
+  hold('shift', true); hold(' ', true); // sneller en omhoog
+  await c.play(2 * BEAT, null);
+  hold(' ', false); hold('shift', false);
+  hold('arrowdown', true); // iets omlaag kijken
+  await c.play(1 * BEAT, null);
+  hold('arrowdown', false);
+  await c.press('f'); // volgend filter
+  await c.press('g'); // raster aan
+  await c.play(3 * BEAT, null);
+  const r = await c.end();
+  await c.press('escape'); // fotomodus uit
+  await c.resetUi();
+  return r;
+});
+
+// Terugval voor f-fotomodus (NIET in de lijst; alleen opnemen als de echte fotomodus in de preview niet schoon start):
+// het paneel Foto's van het pauzemenu, zonder vrije camera of fotomodus. Zelfde stijl, eigen clipnaam. Let op: in een
+// schone sessie is de galerij leeg ("Nog geen foto's"), dus dit is een zwakkere kaart dan het echte fotomodus-beeld.
+shot('f-fotos-paneel', async (c) => {
+  stand(c, { x: 130, y: 95, a: 0.5, clock: 17.6 });
+  return uiRun(c, { name: 'f-fotos-paneel', dur: 3 * BEAT, open: (pm) => pm.openPauseMenu('fotos') });
+});
 
 // X1 een dag in vier seconden: de Grote Markt vanaf een vaste camera, de klok loopt van de vroege ochtend tot de late avond (verkeer, licht, lantaarns)
 shot('x-daguur', async (c) => {

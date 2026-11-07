@@ -51,6 +51,32 @@ slot los te laten) loopt een proef in een minuut.
 | `check_video.mjs`, `check_audio.mjs`, `contact*.mjs`, `pv.mjs` | controle en contactbladen |
 | `thumbs.mjs`, `kenburns.mjs` | miniaturen (1280x720) en zoom over een stilstaand beeld |
 
+## Opnemen zonder Electron (Chrome via DevTools-protocol)
+
+`chrome_run.mjs` doet dezelfde clipscripts in een gewone Chrome in plaats van Electron: het spel draait op een
+lokale HTTP-server met dezelfde vaste tijdstap en wacht op de wereld, elk beeld gaat als PNG/JPEG rechtstreeks naar
+ffmpeg (60 fps, H.264, crf 10) en `repeat` hergebruikt het laatste beeld. Nodig op machines waar de Electron-binary
+niet meer start (crash in Chromium-init); Chrome zelf werkt daar wel. De clipscripts en `lib/clip.page.js` blijven
+ongewijzigd: `window.gdeDesktop.clip` wordt door dit script beantwoord.
+
+```bash
+node scripts/trailer/chrome_run.mjs --shots=gameplay --out=<map buiten de repo> --game-dir=<gestagede game> \
+  [--only=a,b] [--preview] [--args=<captions.json>] [--url-add=coop] [--cap=png|jpeg] [--q=95] \
+  [--shot-timeout=420] [--diagnose] [--winsize=WxH] [--pos=0,0]
+```
+
+- Het venster moet zichtbaar op het primaire scherm staan (anders stopt `requestAnimationFrame`); houd het tijdens
+  een lange sessie op de voorgrond (bijv. met een klein PowerShell-hulpje dat `SetWindowPos(HWND_TOPMOST)` doet) en
+  minimaliseer het niet. `--headless` is er wel, maar traag (software-rendering).
+- De pagina liegt met `Emulation.setDeviceMetricsOverride` op precies W x H; `--winsize` is alleen het venster.
+- Chrome doet ~0,11 s per beeld (JPEG) of ~0,6 s (PNG); een PNG-beeld is alleen nodig voor miniaturen.
+- Het spel eindigt in Chrome op het titelscherm; het script wacht daarop en start het spel zoals `prepare()` dat doet
+  (`__menuStart('nieuw')`). Een lange pre-settle vóór een cutscene is nodig omdat `cinematics.js` een scène afkapt
+  als de wandklok na 20 s nog onder 2 s scènetijd staat (dat gebeurde bij de marktscène).
+- `--diagnose` drukt na `prepare()` de toestand af (rAF, pending, pauze) en neemt niets op: handig bij een hang.
+- Zelfde waarschuwing als bij Electron: één opname tegelijk, uitvoer nooit in de repo, en `ffmpeg` op het PATH of
+  `GDE_FFMPEG`.
+
 ## Valkuilen (uit de praktijk)
 
 - `repl_shot.mjs` laadt de bibliotheek niet opnieuw: na een wijziging in `lib/clip.page.js` eerst `repl_lib.mjs` (of `repl_boot.mjs`) draaien.

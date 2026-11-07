@@ -1,7 +1,7 @@
 {
  "name": "GDE-Groningen-gameplaytrailer-1080p60",
- "clipsDir": "~/gde-trailer-work/r2",
- "captionsDir": "~/gde-trailer-work/cap-gp",
+ "clipsDir": "~/gde-trailer-work-nov6/clips",
+ "captionsDir": "~/gde-trailer-work-nov6/cap-gp",
  "bpm": 135.469,
  "hook": 3.5433,
  "fadeIn": 0.35,
@@ -317,7 +317,7 @@
   },
   {
    "clip": "s08-heli.mp4",
-   "beats": 4,
+   "beats": 6,
    "label": "heli",
    "sfx": [
     [
@@ -396,6 +396,41 @@
    "label": "pitchputt"
   },
   {
+   "clip": "m-golfduo.mp4",
+   "beats": 4,
+   "label": "golfduo",
+   "sfx": [
+    [
+     "tick",
+     0.2,
+     -19
+    ]
+   ]
+  },
+  {
+   "clip": "u10-boerderij.mp4",
+   "beats": 4,
+   "label": "boerderij",
+   "cap": [
+    "JE EIGEN AKKER.",
+    "PERCELEN, TEELTPLAN EN DAGPRIJS",
+    0.2,
+    1.05
+   ],
+   "sfx": [
+    [
+     "scherm",
+     0,
+     -18
+    ],
+    [
+     "click",
+     1.1,
+     -17
+    ]
+   ]
+  },
+  {
    "clip": "u02-garage.mp4",
    "beats": 8,
    "label": "garage",
@@ -424,6 +459,23 @@
      "voertuigmodellen",
      "",
      ""
+    ]
+   ]
+  },
+  {
+   "clip": "u11-spullen.mp4",
+   "beats": 3,
+   "label": "spullen",
+   "sfx": [
+    [
+     "scherm",
+     0,
+     -18
+    ],
+    [
+     "click",
+     1,
+     -17
     ]
    ]
   },
@@ -527,6 +579,29 @@
      "meeuw",
      2.2,
      -18
+    ]
+   ]
+  },
+  {
+   "clip": "f-fotomodus.mp4",
+   "beats": 6,
+   "label": "fotomodus",
+   "cap": [
+    "MAAK JE EIGEN BEELD.",
+    "VRIJE CAMERA, FILTERS EN WEER",
+    0.2,
+    2.4
+   ],
+   "sfx": [
+    [
+     "scherm",
+     0,
+     -18
+    ],
+    [
+     "sluiter",
+     1.7,
+     -17
     ]
    ]
   },

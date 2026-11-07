@@ -1,7 +1,7 @@
 {
  "name": "GDE-Groningen-verhaaltrailer-1080p60",
- "clipsDir": "~/gde-trailer-work/r2",
- "captionsDir": "~/gde-trailer-work/cap-vh",
+ "clipsDir": "~/gde-trailer-work-nov6/clips",
+ "captionsDir": "~/gde-trailer-work-nov6/cap-vh",
  "bpm": 119.474,
  "hook": 0,
  "fadeIn": 0.3,
@@ -67,6 +67,7 @@
    "in": 2.3,
    "beats": 6,
    "label": "straat",
+   "noVoices": true,
    "sfx": [
     [
      "meeuw",
@@ -173,12 +174,12 @@
   {
    "clip": "v02-verhuisdag.mp4",
    "in": 0,
-   "beats": 13,
+   "beats": 14,
    "label": "verhuisdag"
   },
   {
    "clip": "v03-berend.mp4",
-   "in": 0.1,
+   "in": 0.2,
    "beats": 6,
    "label": "berend"
   },
@@ -190,7 +191,7 @@
   },
   {
    "clip": "v04-markt.mp4",
-   "in": 8.55,
+   "in": 1.05,
    "beats": 10,
    "label": "markt",
    "nums": [
@@ -205,15 +206,15 @@
    ]
   },
   {
-   "clip": "v04-markt.mp4",
-   "in": 26.4,
+   "clip": "v04-markt2.mp4",
+   "in": 1.13,
    "beats": 17,
    "label": "markt2"
   },
   {
    "clip": "v05b-politie.mp4",
    "in": 0,
-   "beats": 10,
+   "beats": 9,
    "label": "politie",
    "sfx": [
     [
