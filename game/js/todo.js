@@ -21,6 +21,7 @@ import { getHeliSpotsForRender, HELI_MEDAL_SCORES } from './helirun.js';
 import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { getPigeonSaveData } from './pigeonmode.js';
 import { activityMapIcons } from './activities.js';
+import { albumStand, dichtstbijzijndeOngezien } from './herkenningsalbum.js'; // #820: de herkenningspunten in de provincie
 import { LES_IDS, LESSEN } from './vliegschoolrules.js';
 import { isPostgameOpen, CHALLENGES } from './postgame.js';
 import { VARIANTEN, variantOpen, variantTekst } from './activiteitvariant.js'; // #673: variant met eigen record
@@ -330,8 +331,12 @@ function ommelandItems(world) {
   ];
 }
 
-function collectItems() {
+function collectItems(world) {
   const eggs = getSaveSet('eierballen').size, secrets = getSaveSet('geheimen').size;
+  const herkend = getSaveSet('herkenningspunten');
+  const album = albumStand(herkend);
+  const p = world ? hoofdspeler(world) : null;
+  const dichtbij = p ? dichtstbijzijndeOngezien(p.x, p.y, herkend) : null;
   return [
     { key: 'col:eieren', group: 'verzamelen', icon: 'eierbalTip', title: 'Eierballen zoeken', status: eggs >= EIERBAL_TOTAL ? 'klaar' : '',
       meta: 'Verstopt bij de bezienswaardigheden', medal: null, record: `${eggs} van ${EIERBAL_TOTAL} gevonden`, goal: null,
@@ -339,6 +344,12 @@ function collectItems() {
     { key: 'col:geheim', group: 'verzamelen', icon: 'landmark', title: 'Geheimpjes', status: secrets >= SECRETS_TOTAL ? 'klaar' : '',
       meta: 'Ergens in Grunn · we verklappen niks', medal: null, record: `${secrets} van ${SECRETS_TOTAL} gevonden`, goal: null,
       detail: { kicker: 'Verzamelen', text: 'Kleine dingen die je alleen vindt als je goed kijkt. Of als je op de verkeerde plek staat op het verkeerde moment.', rows: [] } },
+    // #820: het album van de provincie: kerken, molens, borgen, torens en meer.
+    { key: 'col:herkenningspunten', group: 'verzamelen', icon: 'landmark', title: 'Herkenningspunten',
+      status: album.gezien >= album.totaal ? 'klaar' : '', meta: 'Kerken, molens, borgen en meer in de hele provincie',
+      medal: null, record: `${album.gezien} van ${album.totaal} gezien`,
+      ...(dichtbij ? { x: dichtbij.x, y: dichtbij.y, goal: { kind: 'place', id: 'herkenningspunt', name: `Herkenningspunt: ${dichtbij.n}`, sub: dichtbij.soort, x: dichtbij.x, y: dichtbij.y } } : { goal: null }),
+      detail: { kicker: 'Verzamelen · de provincie', text: 'Kom binnen 70 m van een van de herkenningspunten: een kerk, molen, borg, toren of iets anders dat de kaart kent. Je teller staat per soort hieronder; je hoeft ze niet allemaal te hebben voor je verhaal.', rows: album.perSoort.map((s) => [s.label, `${s.gezien}/${s.totaal}`]) } },
   ];
 }
 
@@ -415,7 +426,7 @@ let worldRef = null;
 export function getTodoItems(world) {
   worldRef = world;
   const p = hoofdspeler(world);
-  const items = [...missionItems(world), ...minigameItems(world), ...jobItems(), ...ommelandItems(world), ...collectItems(), ...postgameItems(world)];
+  const items = [...missionItems(world), ...minigameItems(world), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world)];
   const st = storyStepItem(world);
   if (st) items.unshift(st);
   const goal = getGoal();
