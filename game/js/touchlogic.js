@@ -214,7 +214,7 @@ export function touchPlan(ctx) {
 // #502: de linkerknop van de ruit stond op 184 en kwam met een lang label ("Roer rechts") in portret tegen de
 // minimap aan; 170 houdt ook een label van elf letters vrij van de kaart (touch_situaties_test rekent dat op tien
 // schermen na).
-export const SPOTS_RIGHT = [[24, 110], [104, 40], [104, 180], [170, 110], [30, 240]];
+export const SPOTS_RIGHT = [[24, 110], [104, 40], [104, 180], [170, 110], [30, 180]];
 export const SPOTS_LEFT = [[24, 40], [24, 120], [124, 40], [124, 120]];
 export const BTN_H = 64;
 export const BTN_MIN_W = 64;

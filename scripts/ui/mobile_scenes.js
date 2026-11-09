@@ -55,7 +55,8 @@ function audit(name) {
   const W = innerWidth, H = innerHeight;
   const sa = ['Top', 'Right', 'Bottom', 'Left'].map((s) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-' + s.toLowerCase() + ':env(safe-area-inset-' + s.toLowerCase() + ',0px)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d)['padding' + s]) || 0; d.remove(); return v; });
   const tui = document.getElementById('touch-ui');
-  const btns = tui ? [...tui.querySelectorAll('.t-btn')].filter(visible).map((e) => ({ t: e.textContent.trim(), ...R(e) })) : [];
+  const btnLabel = (e) => e.getAttribute('aria-label') || e.textContent.trim();
+  const btns = tui ? [...tui.querySelectorAll('.t-btn')].filter(visible).map((e) => ({ t: btnLabel(e), ...R(e) })) : [];
   const issues = [];
   for (const b of btns) {
     if (b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H) issues.push('knop ' + b.t + ' valt buiten het scherm');
@@ -81,7 +82,10 @@ function audit(name) {
         inBlock.add(e);
       } else if (inBlock.has(e.parentElement)) inBlock.add(e);
       if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {
-        const fs = parseFloat(cs.fontSize) * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1);
+        if (!visible(e)) continue; // verborgen kaarten en sr-only tekst tellen niet mee
+        const cs2 = getComputedStyle(e);
+        if (cs2.clipPath && /inset\(50%\)/.test(cs2.clipPath)) continue;
+        const fs = parseFloat(cs2.fontSize) * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1);
         if (fs < 10.5) small.set(nameOf(e).slice(0, 40), Math.round(fs * 10) / 10);
       }
     }
@@ -216,6 +220,41 @@ if (want('album')) await guard('album', async () => {
   out.push({ name: 'album', found: true, text: (row.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 160) });
   await shot('album', 400);
   PM.closePauseMenu();
+});
+// #826: welke HUD-teksten zijn te klein en welke aanraakknoppen te klein/overlappend?
+if (want('mobieldebug')) await guard('mobieldebug', async () => {
+  teleport(...P(100, 77));
+  await settle();
+  const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+  const klein = [];
+  for (const e of document.querySelectorAll('#hud *')) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const fs = parseFloat(getComputedStyle(e).fontSize) * ui;
+    if (fs < 10.5) klein.push({ px: +fs.toFixed(1), tag: e.tagName, cls: String(e.className || ''), txt: e.textContent.trim().slice(0, 40), html: e.outerHTML.slice(0, 160) });
+  }
+  const knoppen = [...document.querySelectorAll('#touch-ui .t-btn')].filter(visible).map((e) => {
+    const r = e.getBoundingClientRect();
+    return { t: e.getAttribute('aria-label') || e.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left), y: Math.round(r.top), html: e.outerHTML.slice(0, 140) };
+  });
+  const paren = [];
+  for (let i = 0; i < knoppen.length; i++) for (let j = i + 1; j < knoppen.length; j++) if (hit(knoppen[i], knoppen[j])) paren.push([knoppen[i].t, knoppen[j].t]);
+  // HUD-blokken met hun rechthoek en welke knop eroverheen ligt
+  const hud = document.getElementById('hud');
+  const blokken = [];
+  if (hud) {
+    for (const e of hud.querySelectorAll('*')) {
+      if (!visible(e)) continue;
+      const cs = getComputedStyle(e);
+      const r = R(e);
+      if (!(cs.position === 'absolute' || cs.position === 'fixed')) continue;
+      if (!(e.textContent.trim() || e.querySelector('canvas,svg'))) continue;
+      if (r.w * r.h >= 0.6 * innerWidth * innerHeight) continue;
+      const naam = ((e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(' ').filter(Boolean).join('.') : '')) || e.tagName;
+      const boven = knoppen.filter((b) => hit({ x: r.x, y: r.y, w: r.w, h: r.h }, b)).map((b) => b.t || '?');
+      if (boven.length) blokken.push({ n: naam, x: r.x, y: r.y, w: r.w, h: r.h, boven });
+    }
+  }
+  out.push({ name: 'mobieldebug', ui, klein: klein.slice(0, 30), knoppen, paren, hudBotsingen: blokken.slice(0, 30) });
 });
 clearInterval(skipper);
 return JSON.stringify(out);

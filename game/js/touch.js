@@ -23,7 +23,7 @@ html.touch-play #touch-ui { display: block; }
 #touch-ui .t-btn { position: absolute; pointer-events: auto; touch-action: none; min-width: 64px; height: 64px; padding: 0 8px; box-sizing: border-box; border-radius: 32px; border: 2px solid rgba(240, 237, 228, 0.55);
   background: rgba(10, 19, 13, 0.5); color: #f0ede4; font: 17px 'Bebas Neue', 'Arial Narrow', Arial, sans-serif; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
 #touch-ui .t-btn.on { background: rgba(63, 201, 122, 0.75); color: #0c140e; }
-#touch-ui .t-more { right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); min-width: 48px; height: 48px; font-size: 15px; }
+#touch-ui .t-more { right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 78px); min-width: calc(48px / var(--t-scale, 1)); height: calc(48px / var(--t-scale, 1)); font-size: 15px; }
 #touch-ui .t-panel { position: absolute; right: calc(max(10px, env(safe-area-inset-right)) + 56px); top: max(10px, env(safe-area-inset-top)); display: none; flex-wrap: wrap; gap: 8px; max-width: 60%; justify-content: flex-end; pointer-events: auto; }
 #touch-ui .t-panel.open { display: flex; }
 #touch-ui .t-panel .t-btn { position: static; }
@@ -41,7 +41,7 @@ html.touch-portrait body:has(#hud .phonefeed .pf-card.on) #touch-ui .t-turn,
 html.touch-portrait body:has(#hud .ach-toast.on) #touch-ui .t-turn,
 html.touch-portrait body:has(#hud .hud-place.on) #touch-ui .t-turn,
 html.touch-portrait body:has(#pause-menu.visible) #touch-ui .t-turn { display: none; }
-#touch-ui .t-pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); min-width: 48px; height: 48px; border-radius: 24px; font-size: 20px; }
+#touch-ui .t-pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); min-width: calc(48px / var(--t-scale, 1)); height: calc(48px / var(--t-scale, 1)); border-radius: 50%; font-size: 20px; }
 /* every action button shows a HUD-style line icon above its Dutch label (#427) */
 #touch-ui .t-btn:not(.t-num) { flex-direction: column; gap: 1px; }
 #touch-ui .t-btn .t-ic { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -89,7 +89,7 @@ html.touch-device.touch-portrait #hud .pl-kick i { width: 42px; }
 /* De pause-rail is op een korte telefoon scrollbaar; een dunne scrollbar maakt dat zichtbaar. */
 html.touch-device #pause-menu .pm-inner.pm-game { scrollbar-width: thin; scrollbar-color: rgba(240, 237, 228, 0.35) transparent; }
 /* small HUD texts stay at 12 px on screen after the phone's HUD scale (0.62-0.8) */
-html.touch-device #hud :is(small, .hud-key, .ach-kicker, .ach-desc, .ach-pct, .pf-time, .pf-more, .nl-sub, .hud-mission-progress) { font-size: max(12px, calc(12px / var(--ui, 1))); }
+html.touch-device #hud :is(small, .hud-key, .ach-kicker, .ach-desc, .ach-pct, .pf-time, .pf-more, .nl-sub, .hud-mission-progress, .np-artist, .hud-weapon-text, .hud-race span, .hud-race b, .wp-secondary .wp-text b) { font-size: max(12px, calc(12px / var(--ui, 1))); }
 /* De pauzemenu heeft in portret een eigen smalle indeling (pausemenu.css). Geen
    "Draai je toestel"-banner meer: die bedekte juist de rail bovenaan (#805). */
 #touch-ui .t-left-btns, #touch-ui .t-right-btns { position: absolute; bottom: env(safe-area-inset-bottom); }
