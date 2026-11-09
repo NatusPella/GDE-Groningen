@@ -39,4 +39,10 @@ t('de medaille en het record gebruiken de stand', () => {
   assert.match(a, /function missionRecs\(\)/, 'de prestaties tellen een missie niet per stand dubbel');
 });
 
+t('sidejobs schalen hun loon met de stand', () => {
+  const s = lees('sidejobs.js');
+  assert.match(s, /cleanDifficulty\(getSettings\(\)\.difficulty\)/, 'de stand komt uit de instellingen');
+  assert.match(s, /scaleReward\(base, stand\)/, 'het rondebasisloon schaalt mee');
+});
+
 console.log(`difficulty_missies_test: ${n}/${n} ok`);
