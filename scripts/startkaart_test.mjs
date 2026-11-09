@@ -56,6 +56,9 @@ t('de samen-status komt uit het register van coopstatus.js', () => {
   assert.match(startkaartRegels('hoogvlieger').join(' | '), /Samen: nog niet samen/);
   assert.match(startkaartRegels('discgolf').join(' | '), /Samen: ja, met de groep/);
   assert.match(startkaartRegels('wandeling').join(' | '), /Samen: deels/);
+  // #811: bij een gedeelde activiteit staat de sociale beloning al op de kaart
+  assert.match(startkaartRegels('discgolf').join(' | '), /1\+1=3/);
+  assert.doesNotMatch(startkaartRegels('hoogvlieger').join(' | '), /1\+1=3/);
 });
 
 t('dezelfde gegevens gaan naar de kaart-hover en "Te doen"', () => {

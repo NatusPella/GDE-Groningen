@@ -6,6 +6,7 @@
 // Puur: geen three.js en geen DOM; hudcards.js tekent de kaart.
 import { showCard } from './hudcards.js';
 import { samenStatus, toelichtingVan } from './coopstatus.js';
+import { GROEPSBONUS_KORT } from './groepsbonus.js'; // #811: de sociale beloning staat ook op de kaart
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -160,7 +161,8 @@ export function startkaartRegels(id, { record = null } = {}) {
   if (s) {
     const woord = s === 'werkt' ? 'ja, met de groep' : s === 'deels' ? 'deels' : 'nog niet samen';
     const tol = toelichtingVan('activiteit', id);
-    regels.push(`Samen: ${woord}${tol ? ` — ${tol}` : ''}`);
+    const bonus = s === 'werkt' ? ` — ${GROEPSBONUS_KORT}` : ''; // #811: wat samen extra oplevert, vóór de start
+    regels.push(`Samen: ${woord}${tol ? ` — ${tol}` : ''}${bonus}`);
   }
   if (record) regels.push(`Record: ${record}`);
   return regels;

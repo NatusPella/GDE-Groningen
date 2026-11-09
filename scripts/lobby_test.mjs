@@ -61,6 +61,15 @@ t('één toestemming per sessie: na het akkoord vraagt geen enkele route het nog
   assert.equal(L.view(L.createLobby(APP)).consent, null);
   assert.equal(run(APP, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' }).step, 'toestemming', 'een nieuwe sessie begint weer bij de vraag');
 });
+t('de wachtkamer legt 1+1=3 uit vóór de start (#811)', () => {
+  const akkoord = run(APP, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' }, { t: 'akkoord' });
+  const wacht = L.view(L.reduce(akkoord, { t: 'code', code: 'K3J9D-8F2MN' }));
+  assert.match(wacht.lines.join(' | '), /1\+1=3/, 'op het uitnodigscherm');
+  const samen = L.view(L.reduce(L.reduce(akkoord, { t: 'code', code: 'K3J9D-8F2MN' }), { t: 'status', status: 'ok' }));
+  assert.match(samen.lines.join(' | '), /1\+1=3/, 'op het scherm waar de groep klaarstaat');
+  assert.match(samen.lines.join(' | '), /elke extra speler geeft iedereen 50% meer loon/, 'dezelfde uitleg als de bonus');
+});
+
 t('"Niet meer vragen" op dit apparaat: het vinkje bewaart de keuze, ook voor een volgende sessie (#526)', () => {
   const gevraagd = run(APP, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' });
   const gevinkt = L.reduce(gevraagd, { t: 'consent-vink', aan: true });
