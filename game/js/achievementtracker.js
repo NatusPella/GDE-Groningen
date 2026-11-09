@@ -16,6 +16,8 @@ import { getTrains, getLevelCrossings, TRAIN_TYPES } from './railway.js';
 import { countryWeight } from './countryfield.js';
 import { EIERBAL_FIND_PAY, EIERBAL_ALL_BONUS } from './economy.js';
 import { getMissionList, payMedalBonus } from './missionquery.js';
+import { cleanDifficulty, scaleTarget } from './difficulty.js'; // #800: missie-medailles per stand
+import { getSettings } from './settings.js';
 import { getScene } from './scene3d.js';
 import { makeNearMiss, nearMissBonus } from './gamefeel.js';
 import { chipPopup } from './stunthud.js';
@@ -430,10 +432,15 @@ function challengeMet(r) {
 
 function medalFor(r) {
   const g = MISSION_GOALS[r.index];
-  if (g.byPlace && Number.isFinite(r.racePos)) return r.racePos === 1 && r.damage <= SILVER_DAMAGE ? 3 : r.racePos <= 2 ? 2 : 1;
+  const mode = cleanDifficulty(getSettings().difficulty);
+  const gold = Math.round(scaleTarget(g.gold, mode, true));
+  const silver = Math.round(scaleTarget(g.silver, mode, true));
+  const goldDamage = Math.round(scaleTarget(GOLD_DAMAGE, mode, true));
+  const silverDamage = Math.round(scaleTarget(SILVER_DAMAGE, mode, true));
+  if (g.byPlace && Number.isFinite(r.racePos)) return r.racePos === 1 && r.damage <= silverDamage ? 3 : r.racePos <= 2 ? 2 : 1;
   const happy = (k) => !g.happy || (r.happiness ?? 0) >= g.happy[k];
-  if (r.elapsed <= g.gold && r.damage <= GOLD_DAMAGE && r.maxWanted <= g.wanted && happy(0)) return 3;
-  if (r.elapsed <= g.silver && r.damage <= SILVER_DAMAGE && happy(1)) return 2;
+  if (r.elapsed <= gold && r.damage <= goldDamage && r.maxWanted <= g.wanted && happy(0)) return 3;
+  if (r.elapsed <= silver && r.damage <= silverDamage && happy(1)) return 2;
   return 1;
 }
 
@@ -441,7 +448,8 @@ function finishRun(r, success) {
   if (!success || !MISSION_GOALS[r.index]) return null;
   r = { touches: 0, hard: 0, carTouches: 0, rivalTouches: 0, fatHits: 0, timeLeft: 0, ...r };
   const medal = medalFor(r);
-  const res = recordMissionResult(world, r.index, { time: r.elapsed, medal, extra: challengeMet(r) });
+  const difficulty = cleanDifficulty(getSettings().difficulty);
+  const res = recordMissionResult(world, r.index, { time: r.elapsed, medal, extra: challengeMet(r), difficulty });
   const bonus = world ? payMedalBonus(world, r.index, medal) : 0;
   if (res && world) {
     const bits = [`${MEDALS[medal]} · ${formatMissionTime(r.elapsed)}`];

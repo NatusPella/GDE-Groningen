@@ -2,6 +2,8 @@ import { SMS_SAY } from './smsvoice.js';
 import { pubStaticKey } from './pubstatic.js';
 import { dijkPrijs } from './ringrace.js';
 import { assistTime } from './assistlive.js';
+import { cleanDifficulty, scaleTimeLimit, scaleReward } from './difficulty.js'; // #800: tijd, medailles en loon per stand
+import { getSettings } from './settings.js';
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
 import { createMissionLanes } from './missionlanes.js';
 import { createMissionGates } from './missiongates.js';
@@ -1218,7 +1220,8 @@ function succeed(world, def) {
   const replay = chainState().completed.has(i);
   const volle = replay ? klusloon(def.reward) : def.reward;
   // #591: a heist stage the player skipped with O (skipHeistStage) pays half, like a story skip
-  const base = def.heist && chainState().heistSkip ? skipReward(volle) : volle;
+  const baseRaw = def.heist && chainState().heistSkip ? skipReward(volle) : volle;
+  const base = scaleReward(baseRaw, chainState().difficulty || cleanDifficulty(getSettings().difficulty)); // #800: loon per stand
   closeChoice();
   closeTiming();
   // choices that matter later in the story (M23's ally, read again in M26)
@@ -1486,7 +1489,9 @@ function startMission(world, def) {
   waarschuwVoorStart(world, 'missie', def.id, missieStatus(def)); // samen spelen: een melding als dit nog niet (helemaal) samen werkt; de start gaat door
   chainState().afoot = false;
   chainState().phase = 'active';
-  chainState().timeLeft = assistTime(def.timeLimit) ?? Infinity;
+  // #800: de stand wordt bij de start vastgezet; de tijdslimiet schaalt mee.
+  chainState().difficulty = cleanDifficulty(getSettings().difficulty);
+  chainState().timeLeft = scaleTimeLimit(assistTime(def.timeLimit) ?? Infinity, chainState().difficulty);
   chainState().wpIndex = 0;
   chainState().stopIndex = 0;
   chainState().stopT = 0;
@@ -2395,7 +2400,7 @@ function inWindow(def) {
 
 function stageProgressText(world, def) {
   const text = stageProgressBase(world, def);
-  return text && inWindow(def) ? `${text} · ${def.window.label} ${fmtTime(assistTime(def.window.secs) - chainState().windowT)}` : text;
+  return text && inWindow(def) ? `${text} · ${def.window.label} ${fmtTime(scaleTimeLimit(assistTime(def.window.secs), chainState().difficulty) - chainState().windowT)}` : text;
 }
 
 function stageProgressBase(world, def) {
@@ -3235,7 +3240,7 @@ function updateStages(dt, world, def) {
   if (inWindow(def) && !isCinematicActive() && !(def.heist && heistSendingBack())) {
     chainState().windowT += dt;
     const W = def.window;
-    const wSecs = assistTime(W.secs);
+    const wSecs = scaleTimeLimit(assistTime(W.secs), chainState().difficulty);
     // the first time it runs out the companion puts the cameras on repeat once more
     if (chainState().windowT > wSecs && W.extra && !chainState().windowExtended) {
       chainState().windowExtended = true;
