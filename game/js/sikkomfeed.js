@@ -1,6 +1,8 @@
 import { playSikkomLine } from './audio.js';
 import { syncPlayerWrecks } from './vehicle.js';
 import { isCinematicActive, sinceCinematic } from './cinematics.js';
+import { getStat } from './achievements.js'; // #812: het topsnelheidsrecord staat bij de prestaties
+import { soortVan, kopVoor, audioSleutel } from './kiekdoarregels.js'; // #812: pure keuze, hier alleen de cooldowns
 
 import { mayStart } from './narrative.js';
 const CHECK_INTERVAL = 0.5;
@@ -12,35 +14,9 @@ const lastKindAt = {};
 let seenLoad = 0;
 const NEWS_AFTER_SCENE = 12;
 
-const WANTED_UP = [
-  'KIEKDOAR MELDT: onrust in Grunn, politie massaal op pad',
-  'KIEKDOAR: gierende sirenes in het centrum, politie zit iemand op de hielen',
-];
-const WRECKED_UP = [
-  'KIEKDOAR: auto afgeschreven in het centrum, buurtbewoners verbijsterd',
-  'KIEKDOAR: wéér een auto afgeschreven in Groningen, garages wrijven in hun handen',
-];
-const COPKILL_UP = [
-  'KIEKDOAR: agent flink geschrokken tijdens dienst, korps in rep en roer',
-];
-const PEDKILL_UP = [
-  'KIEKDOAR: voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties',
-];
-const KILL_UP = [
-  'KIEKDOAR: opnieuw onrust in de straten, politie tast in het duister',
-];
-const MISSION_UP = [
-  'KIEKDOAR: mysterieuze klusjesman weer aan het werk in Groningen',
-];
-
 let checkTimer = 0;
 let lastToastAt = -Infinity;
 let prev = null;
-
-function pickIndexed(list) {
-  const i = Math.floor(Math.random() * list.length);
-  return [list[i], i];
-}
 
 // Only wrecks the player caused count (ambient traffic wrecks itself
 // constantly). A monotonic counter rather than a scan of world.vehicles,
@@ -54,6 +30,7 @@ function snapshot(world) {
     copKills: world.stats.copKills,
     missionsDone: world.stats.missionsDone,
     wrecked: world.stats.playerWrecks || 0,
+    topSpeed: getStat('topSpeed') || 0, // #812: een nieuw record is ook nieuws
   };
 }
 
@@ -86,22 +63,17 @@ export function updateSikkomFeed(dt, world) {
   }
 
   if (world.time - lastToastAt >= COOLDOWN) {
-    let msg = null, audioKey = null, kind = null;
-    if (cur.wanted > prev.wanted) { const [t, i] = pickIndexed(WANTED_UP); msg = t; audioKey = `wanted_up_${i + 1}`; kind = 'wanted'; }
-    else if (cur.wrecked > prev.wrecked) { const [t, i] = pickIndexed(WRECKED_UP); msg = t; audioKey = `wrecked_up_${i + 1}`; kind = 'wrecked'; }
-    else if (cur.copKills > prev.copKills) { msg = COPKILL_UP[0]; audioKey = 'copkill_up'; kind = 'copkill'; }
-    else if (cur.pedKills > prev.pedKills) { msg = PEDKILL_UP[0]; audioKey = 'pedkill_up'; kind = 'pedkill'; }
-    else if (cur.kills > prev.kills) { msg = KILL_UP[0]; audioKey = 'kill_up'; kind = 'kill'; }
-    else if (cur.missionsDone > prev.missionsDone) { msg = MISSION_UP[0]; audioKey = 'mission_up'; kind = 'mission'; }
-    if (msg && (world.time - (lastKindAt[kind] ?? -Infinity) < SAME_KIND_COOLDOWN || Math.random() > CHANCE)) msg = null;
-    // its voice plays right away: not over a cutscene, a story call or a subtitle (narrative.js)
-    if (msg && !mayStart('phone')) msg = null;
-
-    if (msg) {
-      lastKindAt[kind] = world.time;
-      world.phoneNotifications.push({ text: msg, duration: 4, voiced: true });
-      playSikkomLine(audioKey);
-      lastToastAt = world.time;
+    const soort = soortVan(prev, cur); // #812: ook ontsnappen en een nieuw snelheidsrecord
+    if (soort && world.time - (lastKindAt[soort] ?? -Infinity) >= SAME_KIND_COOLDOWN && Math.random() <= CHANCE) {
+      // its voice plays right away: not over a cutscene, a story call or a subtitle (narrative.js)
+      const kop = mayStart('phone') ? kopVoor(soort, cur.topSpeed) : null;
+      if (kop) {
+        const audioKey = audioSleutel(soort, kop.index); // escape en speed hebben geen opname
+        lastKindAt[soort] = world.time;
+        world.phoneNotifications.push({ text: kop.tekst, duration: 4, voiced: !!audioKey });
+        if (audioKey) playSikkomLine(audioKey);
+        lastToastAt = world.time;
+      }
     }
   }
 
