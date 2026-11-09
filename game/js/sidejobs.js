@@ -27,6 +27,8 @@ import { releaseVehicle, removeVehicle, removePed, euro, maakContextregister } f
 import { jobVoiceFor, sayJobLine, sayDuoJobLine } from './sidejobvoice.js';
 import { metGroepsbonus, bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js';
 import { beleidBijbaanfactor } from './beleidswinkel.js'; // #492: de bijbaansubsidie van deze speler (lokaal)
+import { cleanDifficulty, scaleReward } from './difficulty.js'; // #800: loon per moeilijkheidsstand
+import { getSettings } from './settings.js';
 import bezorger from './sidejob_bezorger.js';
 import krantenwijk from './sidejob_krantenwijk.js';
 import taxi from './sidejob_taxi.js';
@@ -453,7 +455,8 @@ function introLines(job) {
 function basisFor(c, base) {
   const lvlMul = SIDEJOB_PAY_MULT * (1 + SIDEJOB_LEVEL_BONUS * (c.level - 1));
   const streakMul = 1 + 0.06 * Math.min(c.streak, 10);
-  return Math.max(1, Math.round(base * lvlMul * streakMul * jobBonusHook.get() * beleidBijbaanfactor()));
+  const stand = cleanDifficulty(getSettings().difficulty); // #800: harder werk levert meer op, ontspannen minder
+  return Math.max(1, Math.round(scaleReward(base, stand) * lvlMul * streakMul * jobBonusHook.get() * beleidBijbaanfactor()));
 }
 function payFor(c, base) {
   return Math.max(1, loopbaanLoon(vakVanBaan(c.job.id), basisFor(c, base)));
