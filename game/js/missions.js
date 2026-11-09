@@ -39,7 +39,7 @@ import { startPigeonMode, stopPigeonMode, getPigeonFlight, summonDiveGull } from
 import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { MISSION_IDS, MISSION_STORY_ORDER, missionCode, STEPS, missionIndexOf } from './storyarc.js';
 import { requestRespawn } from './world.js';
-import { getMissionRecord, recordStat } from './achievements.js';
+import { getMissionRecord, recordStat, recordMissionFail, recordMissionDone } from './achievements.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { animateSkutsjeRig } from './models3d_vehicles.js';
 import { setMuseumCaseStolen } from './museum3d.js';
@@ -1210,6 +1210,7 @@ function consequenceAdjust(def) {
 
 function succeed(world, def) {
   const i = chainState().index;
+  recordMissionDone(world, i, def.label); // #829: succes-teller per missie
   const mee = gastStartMee(world); // een gast startte deze opdracht: alleen met zijn eigen J telt de gastheer mee (#452)
   // #664: een haalbare tijd is een medaille-eis, geen fail-state. Binnen de tijd komt de tag 'snel' bij de
   // keuzetags, zodat de uitslag hem als regel en bonus toont (def.tagRows/def.tagAdjust, net als een keuze).
@@ -1333,6 +1334,7 @@ function nextOpenMission(i) {
 function fail(world, def, reason) {
   const pretty = reason ? reason[0].toUpperCase() + reason.slice(1) : def.label;
   const i = chainState().index;
+  recordMissionFail(world, i, def.label); // #829: faalratio per missie voor de playtest
   const mee = gastStartMee(world); // een opdracht van een gast die de gastheer niet meespeelt: geen verhaalgevolg voor hem (#452)
   if (mee) playStoryFail(world, i, { reason: pretty, stats: failureStats(runStats(world, def)) });
   if (world.coopUitslag) world.coopUitslag(false, def.label, pretty); // samen spelen (#371): de gasten horen het
@@ -3800,6 +3802,9 @@ export const missionDebug = {
 
 // The 3D markers live in missionmarker3d.js (a leaf, so scene3d.js need not import this module).
 export { MARKER_COLOR_ACTIVE, buildMissionMarker3D, updateMissionMarker3D, buildWaypointDotMesh3D } from './missionmarker3d.js';
+
+
+
 
 
 

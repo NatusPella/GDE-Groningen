@@ -291,7 +291,7 @@ let toastUntil = 0;
 let toastTimer = 0;
 
 function blankLife() {
-  return { v: 1, unlocked: {}, stats: {}, sets: {}, missions: {}, missionModes: {}, challenges: {}, fresh: [] };
+  return { v: 1, unlocked: {}, stats: {}, sets: {}, missions: {}, missionModes: {}, missionTries: {}, challenges: {}, fresh: [] };
 }
 
 function fmtTime(s) {
@@ -311,7 +311,7 @@ function loadLife() {
     if (d.missions && typeof d.missions === 'object') {
       for (const [i, r] of Object.entries(d.missions)) {
         if (!MISSION_GOALS[i] || !r) continue;
-        life.missions[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0 };
+        life.missions[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)) , runs: r.runs | 0 };
       }
     }
     // #800: de records van de andere moeilijkheidsstanden; de standaardstand blijft in life.missions
@@ -323,12 +323,20 @@ function loadLife() {
         const uit = {};
         for (const [i, r] of Object.entries(bron)) {
           if (!MISSION_GOALS[i] || !r) continue;
-          uit[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0 };
+          uit[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)) , runs: r.runs | 0 };
         }
         life.missionModes[mode] = uit;
       }
     }
     if (Array.isArray(d.fresh)) life.fresh = d.fresh.filter((id) => life.unlocked[id]);
+    // #829: faal- en succes-teller per missie (alle missies, niet alleen de acht medaillemissies)
+    if (d.missionTries && typeof d.missionTries === 'object') {
+      for (const [i, r] of Object.entries(d.missionTries)) {
+        const idx = Number(i);
+        if (!Number.isInteger(idx) || idx < 0 || !r || typeof r !== 'object') continue;
+        life.missionTries[idx] = { fails: Math.max(0, r.fails | 0), done: Math.max(0, r.done | 0), label: typeof r.label === 'string' ? r.label.slice(0, 60) : '' };
+      }
+    }
     if (d.challenges && typeof d.challenges === 'object') {
       for (const [id, r] of Object.entries(d.challenges)) {
         if (!r || typeof r !== 'object') continue;
@@ -367,6 +375,12 @@ function mergeStored() {
       oud.medal = Math.max(oud.medal, r.medal);
       oud.runs = Math.max(oud.runs, r.runs);
     }
+  }
+  for (const [i, r] of Object.entries(other.missionTries || {})) {
+    const cur = life.missionTries[i] || (life.missionTries[i] = { fails: 0, done: 0, label: '' });
+    cur.fails = Math.max(cur.fails || 0, r.fails || 0);
+    cur.done = Math.max(cur.done || 0, r.done || 0);
+    if (r.label) cur.label = r.label;
   }
   for (const [id, r] of Object.entries(other.challenges || {})) {
     const cur = life.challenges[id];
@@ -569,6 +583,33 @@ export function getMissionRecord(i, mode = cleanDifficulty(getSettings().difficu
 // bij het terugkeren naar zijn eigen spel leest applyAchievementSaveData hem weer in.
 export const missieKlaarId = (i) => (MISSION_GOALS[i] ? `m${i + 1}_klaar` : null);
 
+// #829: faal- en succes-teller per missie voor de playtest. Bewust een eigen
+// map: MISSION_GOALS kent alleen de acht oude medaillemissies, en de nieuwe
+// verhaalmissies hebben ook een faalratio nodig. De teller gaat via de
+// prestatieset mee in de save; er is geen aparte opslagsleutel.
+function missionTriesFor(i, label) {
+  const key = String(i);
+  const r = life.missionTries[key] || (life.missionTries[key] = { fails: 0, done: 0, label: '' });
+  if (label) r.label = String(label).slice(0, 60);
+  return r;
+}
+
+export function recordMissionFail(w, i, label = '') {
+  if (!Number.isInteger(i) || i < 0 || gated()) return false;
+  if (w) world = w;
+  missionTriesFor(i, label).fails += 1;
+  markDirty(true);
+  return true;
+}
+
+export function recordMissionDone(w, i, label = '') {
+  if (!Number.isInteger(i) || i < 0 || gated()) return false;
+  if (w) world = w;
+  missionTriesFor(i, label).done += 1;
+  markDirty(true);
+  return true;
+}
+
 // result: { time, medal, extra } - returns what changed for the HUD message.
 export function recordMissionResult(w, i, result) {
   if (!MISSION_GOALS[i]) return null;
@@ -616,7 +657,14 @@ export function recordChallengeResult(w, id, { value, medal = 0, lower = false }
 // --- savegame ---------------------------------------------------------------
 
 export function getAchievementSaveData() {
-  return { eierballen: [...getSaveSet('eierballen')], geheimen: [...getSaveSet('geheimen')], unlocked: Object.keys(life.unlocked) };
+  const pack = (map) => Object.fromEntries(Object.entries(map).map(([i, r]) => [i, { best: r.best ?? null, medal: r.medal | 0 , runs: r.runs | 0 }]));
+  return {
+    eierballen: [...getSaveSet('eierballen')], geheimen: [...getSaveSet('geheimen')], unlocked: Object.keys(life.unlocked),
+    // #829: de missierecords met faalcounters gaan mee voor de playtest-export
+    missions: pack(life.missions),
+    missionModes: Object.fromEntries(Object.entries(life.missionModes).map(([mode, map]) => [mode, pack(map || {})])),
+    missionTries: Object.fromEntries(Object.entries(life.missionTries).map(([i, r]) => [i, { fails: r.fails | 0, done: r.done | 0, label: r.label || '' }])),
+  };
 }
 
 export function applyAchievementSaveData(d) {
@@ -627,6 +675,33 @@ export function applyAchievementSaveData(d) {
   let merged = false;
   if (Array.isArray(d.unlocked)) {
     for (const id of d.unlocked) if (BY_ID.has(id) && !life.unlocked[id]) { life.unlocked[id] = 1; merged = true; }
+  }
+  const mergeMap = (doel, bron) => {
+    if (!bron || typeof bron !== 'object') return;
+    for (const [i, r] of Object.entries(bron)) {
+      if (!MISSION_GOALS[i] || !r) continue;
+      const cur = doel[i] || (doel[i] = { best: null, medal: 0, runs: 0, fails: 0 });
+      if (Number.isFinite(r.best) && (cur.best == null || r.best < cur.best)) { cur.best = r.best; merged = true; }
+      const medal = Math.max(0, Math.min(3, r.medal | 0));
+      if (medal > cur.medal) { cur.medal = medal; merged = true; }
+      const runs = r.runs | 0;
+      if (runs > cur.runs) { cur.runs = runs; merged = true; }
+    }
+  };
+  mergeMap(life.missions, d.missions);
+  for (const [mode, map] of Object.entries(d.missionModes || {})) {
+    if (!DIFFICULTY_MODES.includes(mode) || mode === 'standaard') continue;
+    mergeMap(life.missionModes[mode] || (life.missionModes[mode] = {}), map);
+  }
+  for (const [i, r] of Object.entries(d.missionTries || {})) {
+    const idx = Number(i);
+    if (!Number.isInteger(idx) || idx < 0 || !r) continue;
+    const cur = life.missionTries[idx] || (life.missionTries[idx] = { fails: 0, done: 0, label: '' });
+    const fails = r.fails | 0;
+    if (fails > (cur.fails || 0)) { cur.fails = fails; merged = true; }
+    const done = r.done | 0;
+    if (done > (cur.done || 0)) { cur.done = done; merged = true; }
+    if (typeof r.label === 'string' && r.label) cur.label = r.label.slice(0, 60);
   }
   if (merged) markDirty(true);
 }
@@ -782,3 +857,5 @@ function showNextToast() {
     toastTimer = setTimeout(showNextToast, 450);
   }, Math.max(TOAST_S, 1.2 + 0.06 * (String(a.title).length + String(a.desc || '').length)) * 1000);
 }
+
+
