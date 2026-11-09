@@ -62,6 +62,9 @@ html.touch-device #touch-ui .t-btn { min-height: 0; }
 html.touch-device #hud .hud-top-right { right: calc(var(--hud-edge) + 128px / var(--ui, 1)); }
 html.touch-device #hud .hud-speedo, html.touch-device #hud .hud-heli { right: auto; left: 50%; transform: translateX(-50%); }
 html.touch-device #hud .hud-vehname, html.touch-device #hud .hud-race { right: calc(var(--hud-edge) + 120px / var(--ui, 1)); }
+/* #828: in landschap zitten de aanraakknoppen rechts op dezelfde hoogte; de voertuig-
+   en racekaart schuiven daarom verder naar links dan in portret. */
+html.touch-device:not(.touch-portrait) #hud .hud-vehname, html.touch-device:not(.touch-portrait) #hud .hud-race { right: calc(var(--hud-edge) + 240px / var(--ui, 1)); }
 /* the key-hint rows (Kaart, Radio, ...) lay under the right thumb: the buttons carry those labels; keyboard hints mean nothing, a map has a close button */
 html.touch-device #hud .hud-ctx { display: none; }
 /* the stunt evening's score card lay under the gas and horn buttons: it moves left of the button block */
@@ -97,7 +100,7 @@ html.touch-device #hud .hud-nowplaying small, html.touch-device #hud .hud-nowpla
 html.touch-device #hud .wp-text b { font-size: max(18px, calc(12px / var(--ui, 1))) !important; }
 html.touch-device:not(.touch-portrait) #hud .hud-place { left: 90px; right: 300px; }
 /* small HUD texts stay at 12 px on screen after the phone's HUD scale (0.62-0.8) */
-html.touch-device #hud :is(small, .hud-key, .ach-kicker, .ach-desc, .ach-pct, .pf-time, .pf-more, .nl-sub, .hud-mission-progress) { font-size: max(12px, calc(12px / var(--ui, 1))); }
+html.touch-device #hud :is(small, .hud-key, .ach-kicker, .ach-desc, .ach-pct, .pf-time, .pf-more, .nl-sub, .hud-mission-progress, .hud-weapon-text) { font-size: max(12px, calc(12px / var(--ui, 1))); }
 /* De pauzemenu heeft in portret een eigen smalle indeling (pausemenu.css). Geen
    "Draai je toestel"-banner meer: die bedekte juist de rail bovenaan (#805). */
 #touch-ui .t-left-btns, #touch-ui .t-right-btns { position: absolute; bottom: env(safe-area-inset-bottom); }
