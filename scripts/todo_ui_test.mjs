@@ -59,5 +59,15 @@ t('de opmaak ervoor staat in de menustijlen', () => {
   assert.match(css, /#pause-menu \.m-li \.td-ico \{/);
 });
 
+t('Overzicht heeft één blok met de drie progressielussen (#821)', () => {
+  const td = lees('todoui.js');
+  assert.match(td, /function voortgangHtml\(\)/, 'het blok heeft één functie');
+  assert.match(td, /loopbaanSamenvatting\(\)/, 'de loopbaan komt uit het loopbaansysteem');
+  assert.match(td, /getSideJobList\(\)/, 'de bijbanen komen uit de bijbanen');
+  assert.match(td, /getOverzicht\(\)[\s\S]{0,120}gebiedenSamenvatting/, 'Veroverd komt uit de gebieden');
+  assert.match(td, /disc\('progress', 'Je voortgang'/, 'het blok staat in Overzicht');
+  assert.match(td, /Drie lussen, drie soorten vooruitgang/, 'de zin onderscheidt de drie lussen');
+});
+
 if (process.exitCode) console.log(`todo_ui_test: ${n} tests, mislukt`);
 else console.log(`todo_ui_test: ${n}/${n} ok`);

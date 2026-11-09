@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - **De eierenmissie zegt nu dat je onder 30 km/u moet blijven, en waarschuwt als je te hard rijdt (#824).** De grens staat in de HUD naast de eierteller en in de intro; een korte uitschieter kost niet meteen de hele ronde, want de straf is iets milder.
 - **Trekkers en ander langzaam landverkeer gaan naar de kant als je van achteren veel sneller aankomt (#823).** Zo hoef je op een smalle polderweg niet tegen een stilstaande trekker te eindigen.
+- **Overzicht heeft nu één blok "Je voortgang" dat loopbaan, bijbanen en Veroverd in gewone taal naast elkaar zet (#821).** Je ziet wat elke lus belooft en wat de volgende stap is, zonder een vierde teller.
 - **De vluchtboot bij de museumkraak wijst nu de kant op met het meeste vrije water (#822).** Stond hij met zijn neus naar de kant, dan kon je alleen achteruit; nu kiest hij bij het spawnen de richting met de langste vrije vaart.
 
 ## [0.60.0] - 2026-11-09
