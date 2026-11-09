@@ -13,6 +13,8 @@ import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordSta
 import { loopbaanVerdien, loopbaanTel } from './loopbaanlive.js';
 import { medailleBedrag } from './medalrules.js';
 import { assistGate, assistTime } from './assistlive.js';
+import { cleanDifficulty, difficultyRecordKey, combinedTimeFactor } from './difficulty.js'; // #800: lessen per stand
+import { getSettings } from './settings.js';
 import { pointInPolygon, WATER_Y } from './util.js';
 import { waterAt } from './waterlevels.js';
 import { canvasTex } from './canvastex.js';
@@ -188,7 +190,9 @@ function makeEnv(w) {
 
 // --- records, medailles ---------------------------------------------------------------------------------------------------
 const recId = (id) => 'vlieg-' + id;
-const besteMedaille = (id) => { const r = getChallengeRecord(recId(id)); return r ? r.medal || 0 : 0; };
+// #800: per stand een eigen record; Standaard houdt de bestaande sleutel.
+const standRecId = (mode, id) => difficultyRecordKey(cleanDifficulty(mode || getSettings().difficulty), recId(id));
+const besteMedaille = (id, mode = null) => { const r = getChallengeRecord(standRecId(mode, id)); return r ? r.medal || 0 : 0; };
 function stand_van_zaken() {
   let gehaald = 0, goud = 0;
   for (const id of R.LES_IDS) { const m = besteMedaille(id); if (m > 0) gehaald++; if (m === 3) goud++; }
@@ -394,6 +398,7 @@ function startLes(w, id) {
   if (!baan) { w.addMessage('Deze les kan hier niet', 3); return false; }
   const v = maakKist(w, les, baan);
   const g = game;
+  g.mode = cleanDifficulty(getSettings().difficulty); // #800: de stand van deze les
   g.les = les; g.baan = baan; g.st = R.nieuweStaat(les, baan);
   g.v = v; g.fase = 'intro'; g.t = 0; g.hint = ''; g.flash = null; g.gehad = []; g.vorigOnGround = false;
   g.vorigeStrip = w.planeStrip || null;
@@ -447,11 +452,11 @@ function eindig(w, { afgebroken = false } = {}) {
   if (!g) return;
   if (g.fase === 'menu' || !g.les) { sluitAlles(w); return; }
   const les = g.les, baan = g.baan, st = g.st;
-  const uit = R.beoordeel(les, baan, st);
-  const eerder = besteMedaille(les.id);
+  const uit = R.beoordeel(les, baan, st, g.mode);
+  const eerder = besteMedaille(les.id, g.mode);
   let geld = 0, rec = null, betaal = null;
   if (!afgebroken) {
-    rec = recordChallengeResult(w, recId(les.id), { value: uit.punten, medal: uit.medaille });
+    rec = recordChallengeResult(w, standRecId(g.mode, les.id), { value: uit.punten, medal: uit.medaille });
     recordStat(w, 'vliegschoolLessen');
     const b = R.beloning(uit.medaille, eerder);
     betaal = b;
@@ -459,7 +464,7 @@ function eindig(w, { afgebroken = false } = {}) {
       geld = loopbaanVerdien(w, 'lucht', b.geld, { xp: b.xp, n: 1, uniek: 'vliegschool-' + les.id, rubriek: 'Overig inkomsten' });
       unlockAchievement(w, 'vlieg_geslaagd');
       if (uit.medaille === 3) unlockAchievement(w, 'vlieg_goud');
-      if (R.LES_IDS.every((x) => x === les.id ? true : besteMedaille(x) > 0)) unlockAchievement(w, 'vlieg_brevet');
+      if (R.LES_IDS.every((x) => x === les.id ? true : besteMedaille(x, g.mode) > 0)) unlockAchievement(w, 'vlieg_brevet');
     } else loopbaanTel(w, 'lucht', { n: 1, xp: 2 });
   }
   opruimen(w);
@@ -509,7 +514,7 @@ function tekenMenu() {
   const lessen = R.lessenVan(menu.kist);
   const les = lessen[menu.cursor] || lessen[0];
   const m = besteMedaille(les.id);
-  const r = getChallengeRecord(recId(les.id));
+  const r = getChallengeRecord(standRecId(null, les.id));
   board.set({
     row: `<span><b>${les.titel}</b> · ${les.kort}</span>${r && r.best != null ? `<span>Beste <b>${Math.round(r.best)}</b> punten</span>` : ''}${m ? `<span>${R.MEDAL_NAMEN[m]}</span>` : ''}`,
     // #622: korte cellen (nummer + stempel) zodat tien lessen op 1280x720 leesbaar blijven; het rapport staat ernaast.
@@ -579,7 +584,7 @@ function updateVlucht(w, dt) {
     if (g.t >= INTRO_S) { g.fase = 'vlieg'; g.t = 0; g.flash = null; if (v.isPlane) { v.plane.speed = s.speed; } }
     return;
   }
-  const assist = { widen: assistGate({ r: 1, lo: 0, hi: 0 }).r, timeK: assistTime(100) / 100 };
+  const assist = { widen: assistGate({ r: 1, lo: 0, hi: 0 }).r, timeK: combinedTimeFactor(g.mode, getSettings()) };
   if (!v.isPlane) { v.health = Math.max(v.health, SCHOOL_HEALTH - 150); g.hp0 = v.health; } // de school betaalt een stuk rotor
   if (v.isPlane && g.baan.gas && v.planeCtl) v.planeCtl.thr = Math.min(v.planeCtl.thr, g.baan.gas);
   p.update(dt, w);

@@ -239,7 +239,7 @@ function minigameItems(world) {
   mg('waterski', 'mg:waterski', 'waterski', 'Waterskiën bij het Grunopark', 'Grunopark · achter de boot · gratis', 'waterski', (v) => `Record ${Math.round(v).toLocaleString('nl-NL')} punten`, 'Minigame · Grunopark',
     'Achter de boot over het meer: zwaai om de boeien, spring over de golven en sla een salto of grab voor extra punten. Drie valpogingen.', [[1, '650 punten'], [2, '1.300 punten'], [3, '2.200 punten']]);
   {
-    const lessen = LES_IDS.map((id) => getChallengeRecord('vlieg-' + id));
+    const lessen = LES_IDS.map((id) => getChallengeRecord(standKey('vlieg-' + id)));
     // #682: de aantallen in de spelerstekst komen uit LESSEN, niet uit de hand;
     // de oude regel zei "zes met het vliegtuig en zeven met de helikopter" (13) naast "twintig lessen".
     const vliegtuigLessen = LESSEN.filter((l) => l.kist === 'vliegtuig').length;
@@ -252,13 +252,16 @@ function minigameItems(world) {
   }
   const heli = getHeliSpotsForRender();
   const best = getStat('heliBest');
-  const hr = getChallengeRecord('ballonjacht');
+  const hr = getChallengeRecord(standKey('ballonjacht'));
+  const heliMode = cleanDifficulty(getSettings().difficulty);
+  const heliZilver = Math.round(scaleTarget(HELI_MEDAL_SCORES[2], heliMode, false));
+  const heliGoud = Math.round(scaleTarget(HELI_MEDAL_SCORES[3], heliMode, false));
   const heliMedal = Math.max(hr ? hr.medal : 0, isUnlocked('ballonjacht_goud') ? 3 : 0,
-    best >= HELI_MEDAL_SCORES[2] ? 2 : 0, isUnlocked('ballonjacht') ? 1 : 0);
+    best >= heliZilver ? 2 : 0, isUnlocked('ballonjacht') ? 1 : 0);
   add({ key: 'mg:heli', playId: 'heli', icon: 'heli', title: 'Ballonjacht', meta: 'Traumaheli op het UMCG',
     medal: heliMedal, record: best ? `Topscore ${best.toLocaleString('nl-NL')}` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · UMCG', text: 'Met de traumaheli door de ringen, tegen de wind in, en dan stil hangen naast een ballon.', rows: [],
-      medals: [[1, 'Haal de ballon in'], [2, `${HELI_MEDAL_SCORES[2].toLocaleString('nl-NL')} punten`], [3, `${HELI_MEDAL_SCORES[3].toLocaleString('nl-NL')} punten`]] } }, heli);
+      medals: [[1, 'Haal de ballon in'], [2, `${heliZilver.toLocaleString('nl-NL')} punten`], [3, `${heliGoud.toLocaleString('nl-NL')} punten`]] } }, heli);
   const pigeon = getPigeonSpotsForRender();
   const pb = getPigeonSaveData().best;
   add({ key: 'mg:duif', playId: 'duif', icon: 'pigeon', title: 'Duivenmodus', meta: `${pigeon.length} duivenplekken · alleen Tammo`,
