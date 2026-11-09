@@ -67,7 +67,7 @@ export function buildAkte2Defs({ models = {} } = {}) {
       // church cellar in Usquert. Jelle shuts the road, so the wierdepaden it is: speed breaks eggs there (eggs.rough).
       type: 'stages',
       label: 'Heel aankomen is ook een kunst',
-      intro: ['Jelle Terpstra kocht alle eieren van het Hogeland, behalve die van Geesje. Oma\'s recept van 1953 heeft er zestig nodig.', 'Breng Geesjes laatste zes kratten, zestig eieren, heel naar de kerkkelder in Usquert. Rij rustig: elk ei telt.'],
+      intro: ['Jelle Terpstra kocht alle eieren van het Hogeland, behalve die van Geesje. Oma\'s recept van 1953 heeft er zestig nodig.', 'Breng Geesjes laatste zes kratten, zestig eieren, heel naar de kerkkelder in Usquert. Rij rustig: onder 30 km/u blijft elk ei heel.'],
       outro: 'Zestig eieren, alle heel. Vet en eieren zijn binnen: twee van vijf.',
       timeLimit: null,
       reward: 700,
@@ -78,7 +78,9 @@ export function buildAkte2Defs({ models = {} } = {}) {
       vehicleFail: { gone: 'Geesjes trekker is foetsie, met alle eieren', wrecked: 'de trekker ligt in de sloot, de eieren drijven', left: 'je liet de trekker met de eieren staan' },
       // #663: de rit is in twee stukken geknipt met een tussenstop, en de missie
       // faalt pas onder 38% (was 50%): eerst komt er nog een waarschuwing.
-      eggs: { from: 1, count: 60, failAt: 38, fail: 'meer dan de helft van de eieren is stuk. Laad opnieuw', rough: { speed: 8.5, per: 0.35 } },
+      // #824: de grens stond nergens in beeld. 8,5 m/s = ruim 30 km/u; de HUD noemt hem en bij te hard
+      // rijden komt er een waarschuwing. De straf is iets milder, zodat een korte uitschieter geen ronde kost.
+      eggs: { from: 1, count: 60, failAt: 38, fail: 'meer dan de helft van de eieren is stuk. Laad opnieuw', rough: { speed: 8.33, per: 0.25 } },
       lazyStart: true,
       // Warffum, Pastorieweg (OSM way Pastorieweg, 53.39185 N 6.56013 E)
       start: far(-638.9, -19173.8),

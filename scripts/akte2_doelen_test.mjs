@@ -64,6 +64,7 @@ const eieren = byId('eieren');
 ok(eieren.type === 'stages' && eieren.vehicle === 'car' && eieren.vehicleModel && eieren.lazyStart, 'eieren: a tractor mission that finds its road when it starts');
 ok(eieren.stages.map((q) => q.kind).join() === 'board,goto,goto,goto', 'eieren: board, wierdepaden, tussenstop, kerkkelder');
 ok(eieren.eggs.count === 60 && eieren.eggs.failAt === 38 && eieren.eggs.from === 1 && eieren.eggs.rough.per > 0, 'eieren: sixty eggs, fails under 38% (second chance), bumps break eggs');
+ok(Math.round(eieren.eggs.rough.speed * 3.6) === 30 && /onder 30 km\/u/.test(eieren.intro.join(' ')), 'eieren: de grens van 30 km/u staat in de intro (#824)');
 ok(/zestig eieren/.test(eieren.say) && /kerkkelder in Usquert/.test(eieren.stages[3].label), 'eieren: the goal is said aloud');
 ok(/tussenstop/i.test(eieren.stages[2].target.label) && eieren.stages[2].kind === 'goto', 'eieren: een tussenstop op de wierde halverwege (#663)');
 const e0 = eieren.start, e2 = { x: eieren.stages[3].target.at[0], y: eieren.stages[3].target.at[1] };

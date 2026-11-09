@@ -2501,7 +2501,7 @@ function enterStage(world, def, k) {
   if (st.kind === 'choice') enterChoice(S);
   if (st.kind === 'timing') enterTiming(S, st, choiceOn);
   if (st.kind === 'rit') enterRit(world, st, S);
-  if (def.eggs && k === def.eggs.from) { chainState().eggs = 100; chainState().eggWarn = 100; chainState().eggVeh = null; }
+  if (def.eggs && k === def.eggs.from) { chainState().eggs = 100; chainState().eggWarn = 100; chainState().eggVeh = null; chainState().eggFast = -Infinity; }
   chainState().stage = S;
   if (st.stars) { world.wanted = Math.max(world.wanted, st.stars); world.wantedDecayTimer = 0; }
   if (st.calm) { world.wanted = 0; world.wantedDecayTimer = 0; }
@@ -3041,7 +3041,9 @@ function updateFireworks(dt, world, def, st, S) {
 // def.eggs.count (M09: sixty eggs): the meter reads as eggs still whole
 function eggText(def) {
   const n = def.eggs.count;
-  return n ? `${Math.round(chainState().eggs / 100 * n)} van ${n} eieren heel` : `eiermeter ${Math.round(chainState().eggs)}%`;
+  const grens = def.eggs.rough ? Math.round(def.eggs.rough.speed * 3.6) : 0;
+  const ei = n ? `${Math.round(chainState().eggs / 100 * n)} van ${n} eieren heel` : `eiermeter ${Math.round(chainState().eggs)}%`;
+  return `${ei}${grens ? ` · onder ${grens} km/u` : ''}`; // #824: de grens staat in de HUD, niet alleen in de intro
 }
 
 function updateEggs(dt, world, def) {
@@ -3052,7 +3054,14 @@ function updateEggs(dt, world, def) {
     const decel = (chainState().eggPrev - sp) / dt;
     let loss = decel > 13 ? (decel - 13) * dt * 1.4 : 0;
     // M09: the wierdepaden are full of holes, so speed breaks eggs too
-    if (def.eggs.rough) loss += Math.max(0, sp - def.eggs.rough.speed) * def.eggs.rough.per * dt;
+    if (def.eggs.rough) {
+      loss += Math.max(0, sp - def.eggs.rough.speed) * def.eggs.rough.per * dt;
+      // #824: zeg het als de speler te hard rijdt, anders breken de eieren "zonder reden"
+      if (sp > def.eggs.rough.speed && world.time - (chainState().eggFast || -Infinity) > 4) {
+        chainState().eggFast = world.time;
+        world.addMessage(`Te hard: de eieren dansen achterin. Onder ${Math.round(def.eggs.rough.speed * 3.6)} km/u blijven.`, 3, { kind: 'gevaar', key: 'eieren-snelheid' });
+      }
+    }
     if (v.health < chainState().eggHp) loss += (chainState().eggHp - v.health) * 1.2;
     chainState().eggs = Math.max(0, chainState().eggs - loss);
   }
