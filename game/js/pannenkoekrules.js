@@ -5,6 +5,7 @@
 // pancake with a topping and lose patience; serve the plate that matches. Two
 // minutes; medals on points; a pancake that is not golden is worth half. Guests that leave unserved cost a few points.
 import { medalFrom } from './minigamekit.js';
+import { scaleTimeLimit } from './difficulty.js';
 
 export const PAN = { pans: 3, cookT: 6, goldenT: 2.2, burnT: 9.5, plateMax: 4, duration: 120, orderEvery: 7.5, patience: 24, maxGuests: 5 };
 export const TOPPINGS = [
@@ -15,11 +16,12 @@ export const TOPPINGS = [
 ];
 export const POINTS = { serve: 60, fast: 25, golden: 15, leave: -20, burnt: -10, raw: -5 };
 export const MEDAL_AT = [400, 700, 1000];
-export const pannenkoekMedal = (p) => medalFrom(p, MEDAL_AT);
+export const pannenkoekMedal = (p, mode = 'standaard') => medalFrom(p, MEDAL_AT, false, mode);
 
-export function createPan(rand) {
+// #800: de stand van de ronde zet de duur vast; standaard blijft twee minuten.
+export function createPan(rand, mode = 'standaard') {
   return {
-    t: 0, left: PAN.duration, rand, phase: 'run', points: 0, served: 0, left_: 0, burnt: 0, raw: 0, nextOrder: 1.5,
+    t: 0, left: scaleTimeLimit(PAN.duration, mode), mode, rand, phase: 'run', points: 0, served: 0, left_: 0, burnt: 0, raw: 0, nextOrder: 1.5,
     pans: Array.from({ length: PAN.pans }, () => ({ state: 'empty', age: 0 })),
     plate: [], guests: [], flash: null, golden: 0,
   };

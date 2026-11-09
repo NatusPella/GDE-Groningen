@@ -10,6 +10,7 @@ import { beleidMarktdag } from './beleidswinkel.js'; // #492: 'Altijd marktdag' 
 import { FJORD_UPGRADE_DAG, fjordDagomzet, fjordPassief } from './fjordcijfers.js';
 export { fjordDagomzet, fjordPassief } from './fjordcijfers.js';
 import { isToday } from './calendarday.js';
+import { scaleTarget, scaleTimeLimit } from './difficulty.js'; // #800: stand van deze uitdaging
 
 // The Fjord Frituur, after the story: drive the foodtruck (shops.js
 // 'fjordfrituur') to a busy spot, stop, open the hatch (E) and serve the
@@ -271,7 +272,7 @@ export const FJORD = {
     const b = run.spot.data.spot.busy(w);
     Object.assign(run.data, {
       truck: v, x0: v.x, y0: v.y, side: pickHatchSide(w.map, v), throttleT: 0, level: b.level * (has('bel') ? 1.25 : 1), label: b.label, where: run.spot.data.spot.name,
-      left: SHIFT_S + (has('neon') ? 20 : 0), spawnT: 1.2, queue: [], tray: [], served: 0, wrong: 0, lost: 0, earned: 0, flash: null, rushSaid: false,
+      left: scaleTimeLimit(SHIFT_S, run.difficulty) + (has('neon') ? 20 : 0), spawnT: 1.2, queue: [], tray: [], served: 0, wrong: 0, lost: 0, earned: 0, flash: null, rushSaid: false,
     });
     v.speed = 0;
     v.driftX = 0; v.driftY = 0;
@@ -406,14 +407,16 @@ function end(run, why, cut = false) {
   const w = run.world, d = run.data;
   const earned = d.earned;
   const clean = d.wrong === 0 && d.lost === 0;
-  const medal = d.served >= 8 && clean ? 3 : d.served >= 6 ? 2 : d.served >= 3 ? 1 : 0;
+  // #800: de drempels per geholpen gast schuiven mee met de stand
+  const [brons, zilver, goud] = [3, 6, 8].map((v) => Math.round(scaleTarget(v, run.difficulty, false)));
+  const medal = d.served >= goud && clean ? 3 : d.served >= zilver ? 2 : d.served >= brons ? 1 : 0;
   save.shifts++;
   save.earned += earned;
   save.best = Math.max(save.best, earned);
   if (earned > 0) recordStat(w, 'fjordEarned', earned);
   if (d.served >= 1) unlockAchievement(w, 'fjord_klaar');
   run.data.ended = true;
-  const good = !cut && d.served >= 3 && d.served >= d.wrong + d.lost;
+  const good = !cut && d.served >= brons && d.served >= d.wrong + d.lost;
   const bonus = good ? FJORD_SHIFT_BONUS[medal] : 0;
   if (!cut) duo(run, good ? 'good' : 'bad');
   finish(run, {

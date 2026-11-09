@@ -4,7 +4,7 @@
 // (the rope pulls you back), Space pops you over the wake for a jump when you
 // cross it, in the air A and D spin and E grabs the ski. Swing wide round the
 // buoys, keep the jumps clean, don't fall: three falls end the run.
-import { clamp } from './minigamekit.js';
+import { clamp, medalFrom } from './minigamekit.js';
 
 export const SKI = {
   len: 480, rope: 14, boatSpeed: 11, rampT: 4, halfWidth: 26,
@@ -14,7 +14,7 @@ export const SKI = {
 };
 // points: bronze, silver, gold
 export const MEDAL_AT = [650, 1300, 2200];
-export const skiMedal = (p) => (p >= MEDAL_AT[2] ? 3 : p >= MEDAL_AT[1] ? 2 : p >= MEDAL_AT[0] ? 1 : 0);
+export const skiMedal = (p, mode = 'standaard') => medalFrom(p, MEDAL_AT, false, mode);
 
 export const boatLat = (s) => SKI.swing * Math.sin(s / SKI.swingLen);
 

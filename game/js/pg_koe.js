@@ -15,6 +15,7 @@ import { playCinematic, isCinematicActive } from './cinematics.js';
 import { startCall } from './phonefeed.js';
 import { getChallengeRecord } from './achievements.js';
 import { KOE_LINES, KOE_WHO, KOE_CALL } from './ommelandlines.js';
+import { scaleTarget, scaleTimeLimit } from './difficulty.js'; // #800: stand van deze uitdaging
 
 // De Koe van Ome Jan (post-game, postgame.js challenge def): Durk and Douwe
 // have taken Ome Jan's prize cow Geertje to a barn a few fields away, to show
@@ -391,7 +392,7 @@ function deliver(run) {
   const d = run.data;
   d.stage = 'outro';
   const S = sites, el = d.elapsed;
-  const par = S.dist / 13 + S.dist / 8.2 + 25;
+  const par = scaleTarget(S.dist / 13 + S.dist / 8.2 + 25, run.difficulty, true);
   const medal = el <= par ? 3 : el <= par * 1.35 ? 2 : 1;
   const res = {
     success: true, medal, value: Math.round(el * 10) / 10, lower: true, title: 'GEERTJE IS THUIS',
@@ -426,7 +427,7 @@ export const KOE = {
   start(run) {
     const w = run.world;
     if (!ensureSites(w.map)) return 'Ome Jan is even niet thuis';
-    Object.assign(run.data, { stage: 'intro', tv: 0, elapsed: 0, rams: 0, ramCool: 0, stallUntil: 0, grab: 0, maxGrab: 0, lostT: 0, broken: false, queue: [], called: false, lastDuo: 0 });
+    Object.assign(run.data, { stage: 'intro', tv: 0, elapsed: 0, limit: scaleTimeLimit(LIMIT, run.difficulty), rams: 0, ramCool: 0, stallUntil: 0, grab: 0, maxGrab: 0, lostT: 0, broken: false, queue: [], called: false, lastDuo: 0 });
     setupHideout(run);
     current = run;
     run.ui.setSlot('<div class="pg-help">1. Rij naar de schuur van Durk en Douwe. 2. Maak Geertje los (E), ook vanuit de auto. 3. Rij haar naar het erf van Ome Jan: ze rent mee. Durk en Douwe zitten achter je aan in de trekker-limo. Rammen zet hem even stil, maar hoeft niet.</div>');
@@ -469,7 +470,7 @@ export const KOE = {
     for (let i = d.queue.length - 1; i >= 0; i--) {
       if ((d.queue[i][0] -= dt) <= 0) { sayKey(run, d.queue[i][1]); d.queue.splice(i, 1); }
     }
-    if (d.elapsed > LIMIT) { finish(run, { success: false, medal: 0, title: 'GEERTJE IS WEG', reason: 'Te lang onderweg. Durk en Douwe zijn met Geertje naar Friesland.', stats: [] }); return; }
+    if (d.elapsed > d.limit) { finish(run, { success: false, medal: 0, title: 'GEERTJE IS WEG', reason: 'Te lang onderweg. Durk en Douwe zijn met Geertje naar Friesland.', stats: [] }); return; }
     const H = sites.hide;
     const lx = p.inVehicle ? p.inVehicle.x : p.x, ly = p.inVehicle ? p.inVehicle.y : p.y;
     if (d.stage === 'drive') {

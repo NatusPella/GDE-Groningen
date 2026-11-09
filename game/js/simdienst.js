@@ -4,6 +4,7 @@
 // busride.js, arcadeplane.js en zeilvaren.js. Puur: geen THREE, geen DOM, geen wereld,
 // geen klok van buiten (de tijd komt mee in de stap). Tests: scripts/simdienst_test.mjs.
 import { medalFrom, clamp } from './minigamekit.js';
+import { scaleTimeLimit } from './difficulty.js'; // #800: tijd en medaille per stand
 
 export const MEDAILLES = ['geen medaille', 'Brons', 'Zilver', 'Goud'];
 export const MEDAILLE_AT = [55, 75, 92]; // punten voor brons, zilver en goud
@@ -21,8 +22,9 @@ export const DIENSTREGELS = {
 
 // Een dienst: halten (in volgorde) met een geplande aankomsttijd (due, seconden na de start).
 // Een halte mag zijn eigen stopR, stopV, stopS (seconden blijven liggen), wacht en vaart meegeven;
-// een eigen due gaat voor.
-export function maakDienst({ vervoer = 'bus', naam = null, halten = [], maxTijd = null, bonus = 0 } = {}) {
+// een eigen due gaat voor. `mode` (#800) zet de stand van deze dienst vast: de tijdslimiet schaalt
+// en de medaille gebruikt de drempels van die stand.
+export function maakDienst({ vervoer = 'bus', naam = null, halten = [], maxTijd = null, bonus = 0, mode = 'standaard' } = {}) {
   const regel = DIENSTREGELS[vervoer] || DIENSTREGELS.bus;
   let t = 0, prev = null;
   const lijst = halten.map((h) => {
@@ -39,7 +41,7 @@ export function maakDienst({ vervoer = 'bus', naam = null, halten = [], maxTijd 
   return {
     vervoer, naam: naam || regel.naam, halten: lijst, regels: regel, i: 0,
     t: 0, x: NaN, y: NaN, gehaald: 0, opTijd: 0, teHard: 0, gemist: [], inBereik: false,
-    klaar: false, afgebroken: false, mislukt: null, maxTijd, bonus,
+    klaar: false, afgebroken: false, mislukt: null, maxTijd: maxTijd != null ? scaleTimeLimit(maxTijd, mode) : maxTijd, mode, bonus,
   };
 }
 
@@ -136,8 +138,8 @@ export function dienstVoortgang(d) {
 // eigen medaille al heeft (de trein, machinistrules.js) geeft die mee als extra.medaille.
 export function uitslagUitPunten(vervoer, punten, extra = {}) {
   const p = clamp(Math.round(punten), 0, 100);
-  const { medaille: eigen, ...rest } = extra;
-  const medaille = eigen != null ? clamp(Math.round(eigen), 0, 3) : medalFrom(p, MEDAILLE_AT);
+  const { medaille: eigen, mode = 'standaard', ...rest } = extra;
+  const medaille = eigen != null ? clamp(Math.round(eigen), 0, 3) : medalFrom(p, MEDAILLE_AT, false, mode);
   return { vervoer, punten: p, medaille, medailleNaam: MEDAILLES[medaille], ...rest };
 }
 
@@ -151,6 +153,7 @@ export function dienstUitslag(d) {
   let punten = 55 * gehaaldDeel + 25 * opTijdDeel + 15 * veilig + (d.bonus || 0);
   if (d.afgebroken || d.mislukt) punten = Math.min(punten, 40);
   return uitslagUitPunten(d.vervoer, punten, {
+    mode: d.mode,
     naam: d.naam, gehaald: d.gehaald, totaal, opTijd: d.opTijd,
     punctueel: Math.round(opTijdDeel * 100), veilig: Math.round(veilig * 100),
     seconden: Math.round(d.t * 10) / 10, teHard: Math.round(d.teHard),

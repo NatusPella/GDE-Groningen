@@ -11,7 +11,7 @@ import { hoofdspeler } from './players.js';
 // mission (index), detail: { kicker, text, rows: [[label, value]], medals } }.
 import { wasHelped } from './assistlive.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, scaleTarget } from './difficulty.js'; // #800: medailledrempels in Te doen per stand
+import { cleanDifficulty, scaleTarget, difficultyRecordKey } from './difficulty.js'; // #800: stand en records in Te doen per stand
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
@@ -119,6 +119,9 @@ function medalRows(g, left) {
   ];
 }
 
+// #800: een recordregel in Te doen leest de sleutel van de stand die nu speelt, net als de ronde.
+const standKey = (id) => difficultyRecordKey(cleanDifficulty(getSettings().difficulty), id);
+
 // --- the catalogue ------------------------------------------------------------------------
 
 // #800: de drempels in Te doen volgen de gekozen stand; Standaard laat ze ongemoeid.
@@ -180,18 +183,18 @@ function minigameItems(world) {
       where: s ? s.name || placeName(world, s.x, s.y) : '' });
   };
   const padel = getPadelSpotsForRender();
-  const pr = getChallengeRecord('padel');
+  const pr = getChallengeRecord(standKey('padel'));
   add({ key: 'mg:padel', playId: 'padel', icon: 'padel', title: 'Padel', meta: `${padel.length} banen in de stad · eerst tot twee games`,
     medal: pr ? pr.medal : 0, record: pr && pr.best != null ? `Record ${pr.best} punten` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · overal in de stad', text: 'Een potje dubbel tegen de vaste spelers. Na afloop heb je je volle gezondheid terug en een poos Padelfit.', rows: [['Banen', String(padel.length)]] } }, padel);
   const acts = activityMapIcons(world);
   const carbid = acts.filter((a) => a.layer === 'carbid');
-  const cr = getChallengeRecord('carbid');
+  const cr = getChallengeRecord(standKey('carbid'));
   add({ key: 'mg:carbid', playId: 'carbid', icon: 'act-carbid', title: 'Carbid schieten', meta: `${carbid[0] ? carbid[0].name + ' · ' : ''}wacht tot de schemering`,
     medal: cr ? cr.medal : 0, record: cr && cr.best != null ? `Record ${cr.best} punten` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · in de polder', text: 'Melkbus, water, carbid en een flinke knal. Vijf schoten op balen, tonnen en de stroman.', rows: [] } }, carbid);
   const kermis = acts.filter((a) => a.layer === 'kermis');
-  const kr = getChallengeRecord('botsauto');
+  const kr = getChallengeRecord(standKey('botsauto'));
   add({ key: 'mg:botsauto', playId: 'kermis', icon: 'act-kermis', title: "Botsauto's", meta: 'Grote Markt · €3 · kermis 19:00–01:00',
     medal: kr ? kr.medal : 0, record: kr && kr.best != null ? `Record ${kr.best} punten` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · Grote Markt', text: 'Botsen tegen vijf rijders, Tammo of Tessa incluis. Van opzij en van achteren telt het dubbel.', rows: [] } }, kermis);
@@ -203,7 +206,7 @@ function minigameItems(world) {
       medals: DRIFT_MEDAL_AT.map((p, i) => [i + 1, `${p.toLocaleString('nl-NL')} punten`]) } }, drift);
   const mg = (layer, key, playId, title, meta, recId, fmt, kicker, text, medals) => {
     const list = acts.filter((a) => a.layer === layer);
-    const r = getChallengeRecord(recId);
+    const r = getChallengeRecord(standKey(recId));
     add({ key, playId, icon: 'act-' + layer, title, meta, medal: r ? r.medal : 0, record: r && r.best != null ? fmt(r.best) : 'Nog niet gespeeld',
       detail: { kicker, text, rows: [], ...(medals ? { medals } : {}) } }, list);
   };
@@ -218,8 +221,8 @@ function minigameItems(world) {
     'Drie ronden tegen drie rijders. Gas, rem en handrem: een lange drift geeft een versnelling. Eerste is goud, tweede zilver, derde brons.', [[1, 'derde'], [2, 'tweede'], [3, 'eerste']]);
   // #673: de variant na de hoogste medaille, met een eigen record en een eigen doel
   for (const v of VARIANTEN) {
-    const rec = getChallengeRecord(v.record);
-    if (!variantOpen(v, { unlocked: isUnlocked, record: getChallengeRecord })) continue;
+    const rec = getChallengeRecord(standKey(v.record));
+    if (!variantOpen(v, { unlocked: isUnlocked, record: (id) => getChallengeRecord(standKey(id)) })) continue;
     const stand = variantTekst(v, rec);
     add({ key: 'mg:variant:' + v.id, playId: v.playId, icon: v.icon, title: v.naam, meta: `Variant · ${stand.recordTekst}`,
       medal: stand.medaille, record: stand.recordTekst,

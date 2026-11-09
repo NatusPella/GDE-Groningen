@@ -5,11 +5,13 @@ import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordSta
 import { showCard } from './hudcards.js';
 import { iconDisc, activityBlock } from './activitykit.js';
 import { isShopOpen } from './shopui.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, fmtTime } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, fmtTime, medalThresholds } from './minigamekit.js';
 import { WANDEL_LINES } from './minigamelines3.js';
 import { registerQuitHook } from './busy.js';
 import { hoofdspeler } from './players.js';
 import { STAMPS, routePoints, routeLength, createWalk, stepWalk, averagePace, walkMedal, nextTarget, PACE_MEDAL_AT } from './wandelrules.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // Wandeling Winsum (the Pieterpad at Winsum): an activity that does NOT take
 // over the player. E at the first stamp post starts the walk; you walk (or
@@ -45,14 +47,14 @@ function finish(w, { quit = false } = {}) {
   if (quit) { w.addMessage('Wandeling gestopt', 2.5); return; }
   const s = r.s;
   const medal = walkMedal(s);
-  const rec = recordChallengeResult(w, 'wandeling', { value: s.t, medal, lower: true });
+  const rec = recordChallengeResult(w, difficultyRecordKey(r.difficulty, 'wandeling'), { value: s.t, medal, lower: true });
   recordStat(w, 'wandelingen');
   setStatMax(w, 'wandelAfstand', Math.round(s.dist));
   unlockAchievement(w, 'wandel_klaar');
   if (medal >= 3) unlockAchievement(w, 'wandel_goud');
   const stats = [['Tijd', fmtTime(s.t)], ['Afstand', `${(s.dist / 1000).toFixed(1).replace('.', ',')} km`], ['Tempo', `${averagePace(s).toFixed(1).replace('.', ',')} m/s`], ['Stempels', `${s.stamps.length}/${s.pts.length}`]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, PACE_MEDAL_AT, averagePace(s), { medal, eenheid: 'm/s', decimalen: 1 });
+  volgendeTredeRij(stats, medalThresholds(PACE_MEDAL_AT, r.difficulty), averagePace(s), { medal, eenheid: 'm/s', decimalen: 1 });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'SNELSTE WANDELAAR' : 'ALLE STEMPELS', reason: medal ? 'Gewandeld langs de dijk bij Winsum' : 'Loop een stuk sneller voor een medaille', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', 4.5);
@@ -62,7 +64,8 @@ function start(w) {
   if (run) return false;
   if (!board) board = createBoard('wandeling');
   board.show();
-  run = { s: createWalk(PTS), flash: null, hint: '' };
+  const difficulty = cleanDifficulty(getSettings().difficulty);
+  run = { difficulty, s: createWalk(PTS, difficulty), flash: null, hint: '' };
   // De wandeling neemt de speler niet over (active: false), maar een controller en de tastbare knoppen moeten
   // hem wel kunnen stoppen: de indeling 'minigame' zet B op Backspace. Zie gamepad.js en touchlogic.js.
   w.wandelingActief = true;
@@ -105,7 +108,7 @@ function glyph(ctx) {
 
 const near = (w) => !run && !hoofdspeler(w).inVehicle && !hoofdspeler(w).swimming && Math.hypot(hoofdspeler(w).x - START.x, hoofdspeler(w).y - START.y) < USE_RADIUS;
 const recText = () => {
-  const r = getChallengeRecord('wandeling');
+  const r = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'wandeling'));
   return r && r.best != null ? `Record: ${fmtTime(r.best)}${r.medal ? ' · ' + MEDALS[r.medal].toLowerCase() : ''}` : null;
 };
 

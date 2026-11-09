@@ -34,6 +34,8 @@ import { wedNodigUit, wedNuStarten } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
 import { hoofdspeler } from './players.js';
+import { cleanDifficulty, difficultyRecordKey, DIFFICULTY_MODES } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // The post-game: once the story's ending card has played (story.js, read
 // only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels
@@ -203,6 +205,18 @@ export function getPostgameSpotsForRender() {
 
 // --- prompts and starting -----------------------------------------------------
 
+// #800: de stand die nu speelt; een uitdaging zet hem bij de start vast.
+const stand = () => cleanDifficulty(getSettings().difficulty);
+// Het beste record over alle standen: voor de prestaties en de gids, die niet per ronde kijken.
+function bestMedal(id) {
+  let m = 0;
+  for (const mode of DIFFICULTY_MODES) {
+    const rec = getChallengeRecord(difficultyRecordKey(mode, id));
+    if (rec && rec.medal > m) m = rec.medal;
+  }
+  return m;
+}
+
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
   if (playerBusy(w, ['mission', 'activeRace']).busy) return 'Niet nu: maak eerst je missie af';
@@ -235,7 +249,7 @@ export function postgamePrompt(w) {
   const s = nearestSpot(w);
   if (!s) return null;
   const why = blockReason(w) || vehicleProblem(w, s);
-  const rec = getChallengeRecord(s.def.id);
+  const rec = getChallengeRecord(difficultyRecordKey(stand(), s.def.id));
   const medal = rec && rec.medal ? ` · jouw beste: ${MEDALS[rec.medal].toLowerCase()}` : '';
   return { id: 'pg-' + s.def.id + s.x, x: s.x, y: s.y, h: s.def.icon === 'fjord' ? 3 : 2.6, key: 'E', label: s.def.verb ? s.def.verb(s) : s.name, sub: why || (s.def.promptSub ? s.def.promptSub(s, w) : s.sub + medal), ring: true, dim: !!why };
 }
@@ -288,7 +302,7 @@ export function startWedstrijd(id, sc) {
 
 function startChallenge(s, sc = null) {
   const def = s.def;
-  const r = { def, spot: s, world, t: 0, data: {}, ui: ensureUi(), lastSay: -99, done: false };
+  const r = { def, spot: s, world, t: 0, data: {}, ui: ensureUi(), lastSay: -99, done: false, difficulty: stand() };
   let ok;
   try { ok = def.start(r, sc); } catch (e) { console.error('postgame start', def.id, e); ok = 'Er ging iets mis bij het klaarzetten'; }
   if (ok !== true) {
@@ -356,7 +370,7 @@ function finish(r, res) {
   const def = r.def;
   const w = world;
   let rec = null;
-  if (res.value != null && !res.aborted) rec = recordChallengeResult(w, def.id, { value: res.value, medal: res.medal | 0, lower: !!res.lower });
+  if (res.value != null && !res.aborted) rec = recordChallengeResult(w, difficultyRecordKey(r.difficulty, def.id), { value: res.value, medal: res.medal | 0, lower: !!res.lower });
   const medal = res.medal | 0;
   const prizeBase = res.reward != null ? res.reward : PRIZE[medal];
   const prize = loopbaanVerdien(w, vakVanUitdaging(def.id), prizeBase > 0 ? prizeBase : 0, res.aborted ? {} : { xp: 10 + medal * 4, n: 1, uniek: def.id }); // samen spelen (#365), loopbaan (#381)
@@ -398,10 +412,7 @@ function handOff(w, def) {
 }
 
 function checkJelleAll() {
-  const all = CHALLENGES.filter((d) => d.jelle).every((d) => {
-    const rec = getChallengeRecord(d.id);
-    return rec && rec.medal >= 2;
-  });
+  const all = CHALLENGES.filter((d) => d.jelle).every((d) => bestMedal(d.id) >= 2);
   if (all) unlockAchievement(world, 'jelle_alles');
 }
 
@@ -574,7 +585,7 @@ let guideSkip = new Set();
 let guideT = 0;
 
 function medalOf(id) {
-  const rec = getChallengeRecord(id);
+  const rec = getChallengeRecord(difficultyRecordKey(stand(), id));
   return rec && rec.medal ? rec.medal : 0;
 }
 
@@ -831,7 +842,7 @@ function postgameOffers(w = world) {
       continue;
     }
     seen.add(key);
-    const rec = getChallengeRecord(key);
+    const rec = getChallengeRecord(difficultyRecordKey(stand(), key));
     out.push({ id: key, name: s.def.name, blurb: s.def.blurb, x: s.x, y: s.y, dist: d, where: s.name, medal: rec && rec.medal ? MEDALS[rec.medal] : '' });
   }
   return out;
@@ -877,7 +888,7 @@ const debugApi = {
   win: () => { if (!run || !run.def.debugWin) return false; run.def.debugWin(run); return true; },
   abort: () => abortChallenge('Uitdaging afgebroken (debug)'),
   state: () => (run ? { id: run.def.id, t: Math.round(run.t * 10) / 10, data: run.def.debugState ? run.def.debugState(run) : null } : null),
-  record: (id) => getChallengeRecord(id),
+  record: (id) => getChallengeRecord(difficultyRecordKey(stand(), id)),
   stat: (k, n) => recordStat(world, k, n),
   save: getPostgameSave,
   progress: getChallengeProgress,

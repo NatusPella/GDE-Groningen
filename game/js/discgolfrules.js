@@ -233,4 +233,4 @@ export function cardTotals(card) {
   return { strokes, par, rel: strokes - par };
 }
 
-export const courseMedal = (rel) => medalFrom(rel, MEDAL_REL, true);
+export const courseMedal = (rel, mode = 'standaard') => medalFrom(rel, MEDAL_REL, true, mode);

@@ -11,9 +11,11 @@ import { spawnFxPuff } from './fx3d.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { WATER_Y } from './util.js';
 import { standActivity, recLine } from './standactivity.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, medalThresholds } from './minigamekit.js';
 import { SKI_LINES } from './minigamelines2.js';
 import { SKI, createSki, makeGates, stepSki, boatLat, skiMedal, finalScore, MEDAL_AT } from './skirules.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // Waterskibaan Grunopark: a boat tows you along a 480 m stretch of the lake
 // (the long straight of the Kardinge lake) on a 14 m rope. A and D lean you
@@ -248,8 +250,8 @@ function end(w, { quit = false } = {}) {
   if (quit) { w.addMessage('Waterskiën gestopt', 2.5); return; }
   const s = g.s;
   const score = finalScore(s);
-  const medal = skiMedal(score);
-  const rec = recordChallengeResult(w, 'waterski', { value: score, medal });
+  const medal = skiMedal(score, g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'waterski'), { value: score, medal });
   recordStat(w, 'skiRuns');
   setStatMax(w, 'skiBest', score);
   unlockAchievement(w, 'ski_klaar');
@@ -257,7 +259,7 @@ function end(w, { quit = false } = {}) {
   if (g.big) unlockAchievement(w, 'ski_sprong');
   const stats = [['Score', score.toLocaleString('nl-NL')], ['Boeien', `${s.gateHits}/${s.gates.length}`], ['Sprongen', String(s.jumps)], ['Gevallen', String(s.falls)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT, score, { medal, eenheid: 'punten', eenheid1: 'punt' });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_AT, g.difficulty), score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN HET MEER' : medal ? 'MOOIE RONDE' : 'NAT GEWORDEN', reason: medal ? `${score.toLocaleString('nl-NL')} punten achter de boot` : 'Leun uit voor de boeien en spring over de golven voor punten', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
@@ -313,7 +315,7 @@ function start(w) {
   ensureBoard();
   board.show();
   runs++;
-  game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createSki(), flash: null, cam: null, said: 0, sprayT: 0, heading: ROT, big: false, bumpAt: -9 };
+  game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createSki(), difficulty: cleanDifficulty(getSettings().difficulty), flash: null, cam: null, said: 0, sprayT: 0, heading: ROT, big: false, bumpAt: -9 };
   const side = FR.toW(-10, 6);
   w.companionHold = { x: side.x, y: side.y, face: ROT };
   built.gates.forEach((m) => m.material.color.setHex(0xff4a2a));
@@ -324,7 +326,7 @@ function start(w) {
 }
 
 function recText() {
-  const r = getChallengeRecord('waterski');
+  const r = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'waterski'));
   return r && r.best != null ? `Record: ${Math.round(r.best).toLocaleString('nl-NL')} punten${r.medal ? ' · ' + MEDALS[r.medal].toLowerCase() : ''}` : null;
 }
 

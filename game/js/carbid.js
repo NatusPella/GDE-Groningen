@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { toonStartkaart } from './startkaart.js';
-import { createBoard, mgThema } from './minigamekit.js';
+import { createBoard, mgThema, medalFrom, medalThresholds } from './minigamekit.js';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
@@ -19,6 +19,8 @@ import { ROELF_LOOK, HILJE_LOOK } from './storycast.js';
 import { rand } from './rng.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // Carbid schieten, the Groningen New Year's bang, on a meadow off the
 // Beijumerweg between Beijum and Zuidwolde. Boer Roelf and Hilje have a
@@ -227,7 +229,7 @@ function nearStand(w) {
 function prompt(w) {
   if (!nearStand(w)) return null;
   const why = activityBlock(w);
-  const rec = getChallengeRecord('carbid');
+  const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'carbid'));
   const sub = why || (rec && rec.best != null ? `Record: ${rec.best} punten${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : 'Vijf schoten met de melkbus van boer Roelf');
   return { id: 'carbid', x: STAND.x, y: STAND.y, h: 2.2, key: 'E', label: 'Carbid schieten', sub, ring: true, dim: !!why };
 }
@@ -265,6 +267,7 @@ function start(w) {
   game = {
     t: 0, shot: 0, score: 0, hits: 0, best: 0, phase: 'aim', phaseT: 0, yaw: 0, el: 0.5, water: 0, pouring: false,
     gas: 0, peak: 0, rise: 3, gasT: 0, wind: newWind(), lid: null, flash: null, lastSay: -9, cam: null, log: [],
+    difficulty: cleanDifficulty(getSettings().difficulty), // #800: de stand van deze ronde
     // the light stays as it is while you shoot
     clock: w.clock,
   };
@@ -540,8 +543,8 @@ function nextShot(w) {
   g.wind = newWind();
 }
 
-function medalOf(score) {
-  return score >= MEDAL_AT[3] ? 3 : score >= MEDAL_AT[2] ? 2 : score >= MEDAL_AT[1] ? 1 : 0;
+function medalOf(score, difficulty = 'standaard') {
+  return medalFrom(score, MEDAL_AT.slice(1), false, difficulty);
 }
 
 function end(w, { quit = false } = {}) {
@@ -554,15 +557,15 @@ function end(w, { quit = false } = {}) {
   if (board) board.hide();
   if (built) { built.ring.visible = false; placeLid(null); }
   if (quit) { w.addMessage('Carbid schieten gestopt', 2.5); return; }
-  const medal = medalOf(g.score);
-  const rec = recordChallengeResult(w, 'carbid', { value: g.score, medal });
+  const medal = medalOf(g.score, g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'carbid'), { value: g.score, medal });
   recordStat(w, 'carbidGames');
   unlockAchievement(w, 'carbid_klaar');
   if (medal >= 3) unlockAchievement(w, 'carbid_goud');
   const prize = loopbaanVerdien(w, 'buiten', PRIZE[medal] || 0, { xp: 12, n: 1, uniek: 'carbid' }); // samen spelen (#365), loopbaan (#381)
   const stats = [['Punten', String(g.score)], ['Raak', String(g.hits)], ['Verste schot', `${g.best} m`]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT.slice(1), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_AT.slice(1), g.difficulty), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal ? 'KNAL IN DE POLDER' : 'VEEL RUIS, WEINIG KNAL', reason: medal >= 2 ? 'Boer Roelf knikt. Dat is veel.' : '', reward: prize, stats });
   say(w, medal >= 2 ? 'Roelf' : 'Hilje', medal >= 2 ? 'endGood' : 'endPoor', true);
@@ -748,12 +751,12 @@ export const CARBID = {
   camera,
   icon: drawIcon,
   mapSub: () => {
-    const rec = getChallengeRecord('carbid');
+    const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'carbid'));
     return rec && rec.medal ? `Carbid schieten · record ${rec.best} punten (${MEDALS[rec.medal].toLowerCase()})` : 'Carbid schieten bij boer Roelf, bij schemer';
   },
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('carbid');
+    const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'carbid'));
     return { name: 'Carbid schieten', sub: `${rec && rec.medal ? 'record: ' + MEDALS[rec.medal].toLowerCase() : 'vijf knallen in de polder'}`, dist: d, x: STAND.x, y: STAND.y, play: 'carbid', where: 'het carbidveld van boer Roelf', hint: 'loop naar de melkbus en druk E' };
   },
   runs: () => runs,

@@ -3,7 +3,7 @@ import { volgendeTredeRij } from './medalrules.js';
 import { toonStartkaart } from './startkaart.js';
 import { recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { iconDisc, activityBlock } from './activitykit.js';
-import { createBoard, mgThema, key, fmtTime, stopPressed, windText, windDirection, gameUi } from './minigamekit.js';
+import { createBoard, mgThema, key, fmtTime, stopPressed, windText, windDirection, gameUi, medalThresholds } from './minigamekit.js';
 import { waterAt, waterPolyAt } from './waterlevels.js';
 import { buildingAt } from './tileplace.js';
 import { WATER_Y } from './util.js';
@@ -19,6 +19,8 @@ import { BOAT_KINDS } from './boattypes.js';
 import { hoofdspeler } from './players.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop } from './multiplayerwedstrijd.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // Zeilregatta (#197): een activiteit die de speler NIET overneemt. Zit je in een zeilboot bij een
 // jachthaven, dan start E de regatta: vier tonnen op open water, twee rondes, in volgorde ronden.
@@ -96,16 +98,16 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (r.online) { eindeBaan(w, r, uitslag); return; }
   if (quit) { w.addMessage('Regatta gestopt', 2.5); return; }
   // regattaMedaille: 1 = goud ... 3 = brons; MEDALS en de records tellen andersom (3 = goud)
-  const rr = r.reg, rm = regattaMedaille(rr), medal = rm ? 4 - rm : 0;
+  const rr = r.reg, rm = regattaMedaille(rr, r.difficulty), medal = rm ? 4 - rm : 0;
   if (medal === 3) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
-  const plas = !!r.plas, rec = recordChallengeResult(w, plas ? PLAS.record : 'regatta', { value: rr.tijd, medal, lower: true });
+  const plas = !!r.plas, rec = recordChallengeResult(w, difficultyRecordKey(r.difficulty, plas ? PLAS.record : 'regatta'), { value: rr.tijd, medal, lower: true });
   recordStat(w, 'regatta');
   const bel = plas ? plasBeloning(medal) : { geld: [0, 15, 25, 40][medal] || 0, xp: 18 + medal * 3 };
   const premie = loopbaanVerdien(w, 'race', bel.geld, { xp: bel.xp, n: 1, uniek: 'regatta', ...(plas ? { uniek: PLAS.record } : null) }); // loopbaan (#381)
   const plaats = speelPlaats(rr, hoofdspeler(w).x, hoofdspeler(w).y, r.bots);
   const stats = [['Plaats', plaatsTekst(plaats, r.bots.length + 1)], ['Tijd', fmtTime(rr.tijd)], ['Richttijd', fmtTime(rr.richttijd)], ['Tonnen', String(rr.gerond)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, [...REGATTA.medaille].reverse().map((f) => f * rr.richttijd), rr.tijd, { medal, lager: true, klok: true });
+  volgendeTredeRij(stats, medalThresholds([...REGATTA.medaille].reverse(), r.difficulty, true).map((f) => f * rr.richttijd), rr.tijd, { medal, lager: true, klok: true });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   gameUi.showBanner({ kind: medal ? 'pass' : 'fail', title: medal === 3 ? (plas ? 'WINNAAR OP DE HOORNSE PLAS' : 'WINNAAR VAN DE REGATTA') : medal ? 'MOOI GEVAREN' : 'UITGEVAREN', reason: medal ? 'Twee rondes langs alle tonnen' : 'Je was niet snel genoeg voor een medaille: let op de wind', reward: premie, stats });
 }
@@ -126,7 +128,7 @@ function start(w, sc = null) {
   meshes = buildMeshes(baan.tonnen, bots);
   // de baan kan een eind van de haven liggen (smal water, #384): de aanloop telt mee in de richttijd en de bots wachten er even mee
   const aanloop = Math.max(0, Math.hypot(baan.tonnen[0].x - hoofdspeler(w).x, baan.tonnen[0].y - hoofdspeler(w).y) - 25) / snelheid;
-  run = { reg: createRegatta(baan.tonnen, { rondes, richttijd: Math.round(richtTijd(baan.tonnen, rondes, snelheid) + aanloop) }), bots, baan, haven: near.m.name, flash: null, flashT: 0, aanloop, plas };
+  run = { reg: createRegatta(baan.tonnen, { rondes, richttijd: Math.round(richtTijd(baan.tonnen, rondes, snelheid) + aanloop) }), bots, baan, haven: near.m.name, flash: null, flashT: 0, aanloop, plas, difficulty: cleanDifficulty(getSettings().difficulty) };
   const tel = baan.tonnen.length === 5 ? 'vijf' : 'vier';
   toonStartkaart(w, 'regatta');
   return true;
@@ -166,7 +168,7 @@ function startBaan(w, sc, near, baan, plas, rondes, snelheid) {
   const bots = maakBots(baan.tonnen, plas ? PLAS.bots : 3);
   meshes = buildMeshes(baan.tonnen, bots);
   const eigen = deeln.find((p) => !p.slot) || deeln[0];
-  run = { online: true, deeln, baan, bots, haven: near.m.name, flash: null, flashT: 0, plas, af: 3.5, said: 99, reg: eigen.reg };
+  run = { online: true, deeln, baan, bots, haven: near.m.name, flash: null, flashT: 0, plas, af: 3.5, said: 99, reg: eigen.reg, difficulty: cleanDifficulty(getSettings().difficulty) };
   toonStartkaart(w, 'regatta'); // #678: dezelfde startkaart als de solo-regatta
   return true;
 }
@@ -313,7 +315,7 @@ function glyph(ctx) {
 }
 
 const recText = (plas = false) => {
-  const r = getChallengeRecord(plas ? PLAS.record : 'regatta');
+  const r = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), plas ? PLAS.record : 'regatta'));
   return r && r.best != null ? `Record: ${fmtTime(r.best)}${r.medal ? ' · ' + MEDALS[r.medal].toLowerCase() : ''}` : null;
 };
 

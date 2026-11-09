@@ -139,12 +139,12 @@ t('#816: negen attracties zetten de volgende trede in de uitslag', () => {
 t('#817: carillon, wandeling en regatta tonen hun eigen eenheid', () => {
   const car = bron('carillon.js');
   assert.match(car, /eenheidAchter: '%'/, 'carillon: procenten zonder spatie');
-  assert.match(car, /MEDAL_AT\.map\(\(grens\) => grens \* 100\)/, 'carillon: drempels en nauwkeurigheid maal honderd');
+  assert.match(car, /medalThresholds\(MEDAL_AT, g\.difficulty\)\.map\(\(grens\) => grens \* 100\)/, 'carillon: drempels en nauwkeurigheid maal honderd');
   const wandel = bron('wandeling.js');
-  assert.match(wandel, /PACE_MEDAL_AT, averagePace\(s\)/, 'wandeling: tempo in m/s');
+  assert.match(wandel, /medalThresholds\(PACE_MEDAL_AT, r\.difficulty\), averagePace\(s\)/, 'wandeling: tempo in m/s');
   assert.match(wandel, /eenheid: 'm\/s', decimalen: 1/, 'wandeling: één decimaal');
   const reg = bron('regatta.js');
-  assert.match(reg, /\[\.\.\.REGATTA\.medaille\]\.reverse\(\)\.map\(\(f\) => f \* rr\.richttijd\)/, 'regatta: omgekeerde factoren maal de richttijd');
+  assert.match(reg, /medalThresholds\(\[\.\.\.REGATTA\.medaille\]\.reverse\(\), r\.difficulty, true\)\.map\(\(f\) => f \* rr\.richttijd\)/, 'regatta: omgekeerde factoren maal de richttijd');
   assert.match(reg, /lager: true, klok: true/, 'regatta: lagere tijd is beter, als klok');
 });
 

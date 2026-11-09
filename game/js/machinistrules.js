@@ -3,6 +3,7 @@
 // timetable, the speed boards, the platform stop and the score. No THREE, no
 // DOM, so scripts/machinist_test.mjs can drive it headless.
 import { medalFrom, clamp } from './minigamekit.js';
+import { scaleTarget } from './difficulty.js'; // #800: medailledrempel en stand per dienst
 import { seinBeeld, seinRood } from './blokseinen.js';
 import { roostertijdOp } from './dienstregeling.js';
 
@@ -85,7 +86,7 @@ export function upcomingStops(stops, c, dir, range) {
 // A service: the timetable from the moment the player takes the train, or — with a `dienst` from
 // the roster (#492) — the halten and due times of that roster service, so the timetable comes from
 // the dienstregeling and not from the moment of boarding. Zonder dienst blijft de oude route werken.
-export function startService({ stops, c, dir, vmax, time, limit = 6, range, storingen = false, blokken = [], blokPunten = [], dienst = null }) {
+export function startService({ stops, c, dir, vmax, time, limit = 6, range, storingen = false, blokken = [], blokPunten = [], dienst = null, mode = 'standaard' }) {
   // de roostertijd op de plek van de trein: de due-tijden zijn de verschillen uit het rooster
   // (tussen de halten), zodat ze niet van het instapmoment of van deze trein afhangen
   const t0 = dienst ? roostertijdOp(dienst, c, dir) : null;
@@ -109,6 +110,8 @@ export function startService({ stops, c, dir, vmax, time, limit = 6, range, stor
   });
   return {
     plan, i: 0, vmax, dir, start: time, doorsUntil: 0, overStop: 0, ebStop: 0, ebHeld: false, moved: false,
+    // #800: de stand van deze dienst zet de medailledrempels vast
+    mode,
     limit: vmax, toStop: Infinity, finished: !plan.length, result: null, abandoned: false,
     // het rooster (#492): de dienst die je rijdt, of null (dan rekent de dienst vanaf het instapmoment)
     dienst: dienst || null,
@@ -160,7 +163,7 @@ function finish(svc) {
   const punct = pct('punct', 40), comfort = pct('comfort', 10);
   const veilig = clamp(100 - svc.safetyPen - Math.round(svc.plan.reduce((s, p) => s + (p.pen || 0), 0) / Math.max(1, n)), 0, 100);
   svc.result = {
-    score, medal: medalFrom(score, MEDAL_AT), stops: n, made: made.length, punct, comfort, veilig,
+    score, medal: medalFrom(score, MEDAL_AT, false, svc.mode), stops: n, made: made.length, punct, comfort, veilig,
     faults: svc.faults.length, faultless: !svc.abandoned && made.length === n && n > 0 && veilig === 100 && punct >= 90,
     avgErr: made.length ? made.reduce((s, p) => s + Math.abs(p.errM), 0) / made.length : 0,
     avgLate: made.length ? made.reduce((s, p) => s + Math.max(0, p.lateS), 0) / made.length : 0,
@@ -258,7 +261,7 @@ export function stepService(svc, dt, s) {
     svc.holdUntil = svc.doorsUntil;
     svc.served = st;
     svc.flash = `${st.name}: ${st.score} punten, ${st.alight} uit, ${st.board} in`;
-    svc.flashBad = st.score < MEDAL_AT[0];
+    svc.flashBad = st.score < scaleTarget(MEDAL_AT[0], svc.mode, false);
     svc.flashUntil = s.time + 5;
     ev.push({ kind: 'stopped', stop: st });
     next(svc, ev);
@@ -429,7 +432,7 @@ export function boardView(svc, s) {
   const open = doorsOpen(svc, s.time);
   const cells = svc.plan.map((p, i) => ({
     t: p.score == null ? (i === svc.i && !svc.finished ? '▶' : '·') : String(p.score),
-    cls: p.score == null ? (i === svc.i && !svc.finished ? 'now' : '') : p.score >= MEDAL_AT[0] ? 'ok' : 'bad',
+    cls: p.score == null ? (i === svc.i && !svc.finished ? 'now' : '') : p.score >= scaleTarget(MEDAL_AT[0], svc.mode, false) ? 'ok' : 'bad',
   }));
   if (!st) return { done: true, cells, flash: svc.flash, bad: svc.flashBad, result: svc.result, reizigers: svc.reizigers || 0, kaart: svc.kaart || 0 };
   const toStop = svc.toStop;
@@ -501,10 +504,12 @@ export function pasConducteur(keuze, optieId) {
 // De uitslag van de hele dienst in één medaille: op tijd, veilig en alle halten. Geen economiewijziging: de
 // bestaande payFor/MEDAL_AT blijven de beloning doen; dit is de samenvatting voor bord, melding en test.
 export const DIENST_MEDAILLES = ['Geen medaille', 'Brons', 'Zilver', 'Goud'];
-export function dienstMedaille({ gemiddelde = 0, halten = 0, opTijd = 0, veilig = 0, fouten = 0 } = {}) {
+export function dienstMedaille({ gemiddelde = 0, halten = 0, opTijd = 0, veilig = 0, fouten = 0, mode = 'standaard' } = {}) {
   const score = Math.max(0, Number(gemiddelde) || 0);
   const punten = Math.round(score * 0.5 + Math.min(100, opTijd || 0) * 0.25 + Math.min(100, veilig || 0) * 0.25 - (fouten | 0) * 5);
-  const index = punten >= 85 ? 3 : punten >= 65 ? 2 : punten >= 45 ? 1 : 0;
+  // #800: ook deze samenvatting schuift mee met de stand (hoger is beter)
+  const zilver = scaleTarget(65, mode, false), goud = scaleTarget(85, mode, false), brons = scaleTarget(45, mode, false);
+  const index = punten >= goud ? 3 : punten >= zilver ? 2 : punten >= brons ? 1 : 0;
   const tekst = index === 3 ? 'Goud: op tijd, veilig en alle halten.' : index === 2 ? 'Zilver: een nette dienst.' : index === 1 ? 'Brons: het reed, en dat telt.' : 'Geen medaille: volgende dienst beter.';
   return { punten, index, naam: DIENST_MEDAILLES[index], halten: halten | 0, tekst };
 }
