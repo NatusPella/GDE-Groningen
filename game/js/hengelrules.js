@@ -15,7 +15,7 @@ export const FISH = [
   { id: 'karper', name: 'Karper', kg: 4.0, share: 0.06, window: 0.55 },
 ];
 export const MEDAL_AT = [4, 7.5, 12];
-export const hengelMedal = (kg) => medalFrom(kg, MEDAL_AT);
+export const hengelMedal = (kg, mode = 'standaard') => medalFrom(kg, MEDAL_AT, false, mode);
 
 export function pickFish(rand) {
   let r = rand(), acc = 0;

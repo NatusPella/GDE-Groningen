@@ -58,6 +58,8 @@ import { showCard } from './hudcards.js';
 import { gameUi, mgThema, createBoard, key, stopPressed } from './minigamekit.js';
 import { toonStartkaart, startkaartRegel } from './startkaart.js';
 import { standaardTodo } from './activitytodo.js';
+import { cleanDifficulty } from './difficulty.js'; // #800: stand van de dienst
+import { getSettings } from './settings.js';
 import { activityBlock, iconDisc } from './activitykit.js';
 import { registerBusyProbe, registerQuitHook } from './busy.js';
 import { hoofdspeler } from './players.js';
@@ -144,9 +146,10 @@ function dienstActiviteit(cfg) {
     if (!cfg.inVoertuig(v)) { w.addMessage(cfg.stapIn, 3); return false; }
     const s = dichtbij(w, v);
     if (!s) { w.addMessage(cfg.geenPlek, 3); return false; }
-    const d = cfg.maak(w, v, s);
+    const mode = cleanDifficulty(getSettings().difficulty); // #800: de stand van deze dienst
+    const d = cfg.maak(w, v, mode);
     if (!d) { w.addMessage(cfg.geenRoute, 3); return false; }
-    run = { d, v, flash: '', flashT: 0, bad: false, klok: 0 };
+    run = { d, v, mode, flash: '', flashT: 0, bad: false, klok: 0 };
     if (!board) board = createBoard(mgThema(cfg.id) ? cfg.id : cfg.titel, cfg.accent); // een dienst met een thema (#453) haalt titel, kleur en icoon uit de tabel
     board.show();
     // #678: één standaard startkaart (doel, medailles, beloning, samen, record) voor elke dienst
@@ -322,10 +325,10 @@ const VLUCHTDIENST = dienstActiviteit({
   // Eén etappe per dienst, geen eindeloze route: de bestemming komt uit de velden die de wereld al
   // kent (Eelde en de gemeten velden). Vanaf een veld vlieg je terug naar Eelde; terugvliegen is
   // dus een nieuwe dienst.
-  maak: (w, v) => {
+  maak: (w, v, mode) => {
     const rit = vluchtTussenVelden(w.planeVelden || [], v.x, v.y, { thuis: 'eelde' });
     if (!rit) return null;
-    return margeVoorDienst(maakVluchtdienst(rit), 14);
+    return margeVoorDienst(maakVluchtdienst({ ...rit, mode }), 14);
   },
   stap: (d, v, dt) => vluchtStap(d, vliegtuigStaat(v), { dt }),
   stand: (d) => vluchtStand(d),
@@ -371,13 +374,13 @@ const VAARDIENST = dienstActiviteit({
   help: `${key('W')}${key('S')} gas en rem · ${key('A')}${key('D')} sturen · ${key('BACKSPACE')} stoppen`,
   kaartTitel: 'Rondvaart langs de kades',
   kaartBody: 'Vaar de drie kades in volgorde langs, leg bij elke kade aan (langzaam en stil) en blijf even liggen. Op tijd aankomen loont; te hard varen kost veiligheid. [Backspace] stopt.',
-  maak: (w, v) => {
+  maak: (w, v, mode) => {
     // the route over the waterway net (vaarnet.js) from where the boat lies, to a hub it can sail
     const net = getSharedNet();
     const trip = net ? pickTrip(net, v.x, v.y, v.angle, v, Math.random, 220, 2200) : null;
     const kades = trip && trip.pts ? kadesLangsRoute(trip.pts, 3) : [];
     if (kades.length < 2) return null;
-    return margeVoorDienst(maakVaardienst({ naam: 'Rondvaart', halten: kades }), 10);
+    return margeVoorDienst(maakVaardienst({ naam: 'Rondvaart', halten: kades, mode }), 10);
   },
   stap: (d, v, dt) => vaarStap(d, v, { dt }),
   stand: (d) => vaarStand(d),

@@ -10,10 +10,12 @@ import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordSta
 import { showCard } from './hudcards.js';
 import { isInWater, pointInPolygon } from './util.js';
 import { activityBlock, iconDisc } from './activitykit.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, windText, clamp, makeRng } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, windText, clamp, makeRng, medalThresholds } from './minigamekit.js';
 import { DISC_LINES } from './minigamelines.js';
 import { DISCEXT_LINES } from './minigamelines3.js';
 import { fullRound, roundMedal, ctpPoints, ctpRound, CTP, MEDAL_REL_18 } from './discgolfext.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { discgolfFx, pushFoley } from './sfx/minigamefoley.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostScore, wedGastScore, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
@@ -260,7 +262,7 @@ function nearStand(w) {
 }
 
 function recText() {
-  const rec = getChallengeRecord('discgolf');
+  const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'discgolf'));
   return rec && rec.best != null ? `Record: ${relText(rec.best)} t.o.v. par${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : null;
 }
 
@@ -304,7 +306,7 @@ function start(w, { force = false, online = null } = {}) {
   runs++;
   setCourse(BASE);
   game = {
-    mode: 'negen', pickMode: 0, ctp: null,
+    mode: 'negen', pickMode: 0, ctp: null, difficulty: cleanDifficulty(getSettings().difficulty),
     t: 0, hole: 0, strokes: 0, phase: 'aim', phaseT: 0, card: newCard(COURSE), lie: null, lastLie: null, yaw: 0, loft: 0.15, release: 0, disc: 'driver',
     charge: 0, charging: false, wind: newHoleWind(), flight: null, flash: null, cam: null, said: 0, trees: built.trees, rng: Math.random, online,
   };
@@ -550,8 +552,8 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (g.ctp) { endCtp(w, g); setCourse(BASE); return; }
   const t = cardTotals(g.card);
   const mode = MODES.find((m) => m.id === g.mode) || MODES[0];
-  const medal = g.mode === 'negen' ? courseMedal(t.rel) : roundMedal(t.rel, COURSE.length);
-  const rec = recordChallengeResult(w, mode.rec, { value: t.rel, medal, lower: true });
+  const medal = g.mode === 'negen' ? courseMedal(t.rel, g.difficulty) : roundMedal(t.rel, COURSE.length, g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, mode.rec), { value: t.rel, medal, lower: true });
   if (g.mode === 'achterkant') unlockAchievement(w, 'discgolf_achterkant');
   if (g.mode === 'achttien') unlockAchievement(w, 'discgolf_achttien');
   recordStat(w, 'discgolfRounds');
@@ -560,7 +562,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const stats = [['Worpen', String(t.strokes)], ['Par', String(t.par)], ['Score', relText(t.rel)]];
   if (g.card.aces) stats.push(['Aces', String(g.card.aces)]);
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, g.mode === 'achttien' ? MEDAL_REL_18 : MEDAL_REL, t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
+  volgendeTredeRij(stats, medalThresholds(g.mode === 'achttien' ? MEDAL_REL_18 : MEDAL_REL, g.difficulty, true), t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'ONDER PAR IN HET STADSPARK' : medal ? 'NETTE RONDE' : 'DE EENDEN HEBBEN GEWONNEN', reason: medal ? `${relText(t.rel)} t.o.v. par over ${COURSE.length === 9 ? 'negen' : COURSE.length} banen` : 'Probeer het nog eens: kijk naar de wind en de vlag', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
@@ -583,8 +585,8 @@ function eindeOnline(w, g, quit, extern, res) {
 }
 
 function endCtp(w, g) {
-  const r = ctpRound(g.ctp.dists.map((d) => (d == null ? NaN : d)));
-  const rec = recordChallengeResult(w, 'discgolf-dichtbij', { value: r.points, medal: r.medal });
+  const r = ctpRound(g.ctp.dists.map((d) => (d == null ? NaN : d)), g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'discgolf-dichtbij'), { value: r.points, medal: r.medal });
   recordStat(w, 'discgolfCtp');
   unlockAchievement(w, 'discgolf_klaar');
   if (r.medal >= 3) unlockAchievement(w, 'discgolf_dichtbij_goud');
@@ -784,7 +786,7 @@ export const DISCGOLF = {
   mapSub: () => recText() || 'Discgolf: negen banen in het Stadspark',
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('discgolf');
+    const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'discgolf'));
     return { name: 'Discgolf Stadspark', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'negen banen, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'discgolf', where: 'de eerste tee in het Stadspark', hint: 'loop naar de tee en druk E' };
   },
   runs: () => runs,

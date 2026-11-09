@@ -8,6 +8,7 @@ import { pushAudioEvent } from './pedgeom.js';
 import { pointInPolygon as inPoly, isInWater, clamp } from './util.js';
 import { finish, jelle } from './pghost.js';
 import { rand } from './rng.js';
+import { scaleTarget } from './difficulty.js'; // #800: stand van deze uitdaging
 
 // Fierljep-duel: Jelle sets a mark over a canal (fierljep.js poleVault), the
 // player gets three jumps with a timing minigame (run-up, the grab, the
@@ -108,6 +109,7 @@ export const FIERLJEP = {
     const n = { x: -s.dir.y, y: s.dir.x };
     Object.assign(run.data, {
       s, look, yaw, phase: 'jelle', attempt: 0, best: 0, jbest: 0, jumps: [], width: s.width, needle: 0, q: [], vault: null, wait: 0,
+      goldBonus: scaleTarget(GOLD_BONUS, run.difficulty, false),
       me: standing(look, s.runup.x, s.runup.y, yaw),
       jl: standing(JELLE_LOOK, s.runup.x + n.x * 2.4 - s.dir.x * 1.5, s.runup.y + n.y * 2.4 - s.dir.y * 1.5, yaw + 0.6),
     });
@@ -280,7 +282,7 @@ function end(run) {
   const d = run.data;
   const landed = d.best > 0;
   const won = landed && d.best > d.jbest;
-  const medal = !landed ? 0 : won ? (d.best - d.width - 2.2 >= GOLD_BONUS ? 3 : 2) : 1;
+  const medal = !landed ? 0 : won ? (d.best - d.width - 2.2 >= d.goldBonus ? 3 : 2) : 1;
   finish(run, {
     success: won, medal, value: landed ? d.best : undefined, lower: false,
     reason: won ? 'Verder dan Jelle! Hij meet het nog drie keer na.' : landed ? 'Jelle sprong verder. Hij doet alsof het niks is.' : `Drie keer plons. ${d.s.name[0].toUpperCase()}${d.s.name.slice(1)} kent je nu.`,

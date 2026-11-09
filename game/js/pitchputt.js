@@ -8,7 +8,7 @@ import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordSta
 import { showCard } from './hudcards.js';
 import { activityBlock, iconDisc } from './activitykit.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, clamp, makeRng } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, clamp, makeRng, medalThresholds } from './minigamekit.js';
 import { PUTT_LINES } from './minigamelines.js';
 import { WOLFIE, SIR, newEtiquette, beginHole as etqBegin, step as etqStep, holeDone as etqHoleDone, misser as etqMisser, einde as etqEinde, hallo as etqHallo, plan as etqPlan, aanDeBeurt as etqBeurt } from './golfetiquette.js';
 import { loadEchtePlekken, golfVenues, nearestOf } from './echteplekken.js';
@@ -22,6 +22,8 @@ import {
   GREEN_R, CUP_R, MAX_OVER_PAR, PITCH_MAX, MEDAL_REL,
 } from './puttinglogic.js';
 import { hoofdspeler } from './players.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // Pitch & putt on the real courses of the province (#174; at the Concourslaan without that data): six short holes laid out on the open
 // ground inside the Concours oval at the Stadspark (no pitch & putt course is
@@ -231,7 +233,7 @@ function nearStand(w) {
 }
 
 function recText() {
-  const rec = getChallengeRecord('pitchputt');
+  const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'pitchputt'));
   return rec && rec.best != null ? `Record: ${relText(rec.best)} t.o.v. par${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : null;
 }
 
@@ -270,7 +272,7 @@ function start(w, { force = false, online = null, venueId = null } = {}) {
   ensureBoard();
   board.show();
   runs++;
-  game = { t: 0, hole: 0, strokes: 0, phase: 'aim', phaseT: 0, card: newCard(HOLES), players: null, b: null, pi: 0, volgende: null, lie: null, yaw: 0, charge: 0, charging: false, anim: null, flash: null, cam: null, said: 0, bunker: false, rng: Math.random, etq: newEtiquette(), misserT: -99, online };
+  game = { t: 0, hole: 0, strokes: 0, phase: 'aim', phaseT: 0, card: newCard(HOLES), difficulty: cleanDifficulty(getSettings().difficulty), players: null, b: null, pi: 0, volgende: null, lie: null, yaw: 0, charge: 0, charging: false, anim: null, flash: null, cam: null, said: 0, bunker: false, rng: Math.random, etq: newEtiquette(), misserT: -99, online };
   etqQ = [];
   etqNext = { sir: 0, wolfie: 0 };
   zetSpelers(game, 1);
@@ -551,15 +553,15 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (quit) { w.addMessage('Pitch & putt gestopt', 2.5); return; }
   if (meerdere(g)) { eindeMeerdere(w, g); return; }
   const t = cardTotals(g.card);
-  const medal = courseMedal(t.rel);
-  const rec = recordChallengeResult(w, 'pitchputt', { value: t.rel, medal, lower: true });
+  const medal = courseMedal(t.rel, g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'pitchputt'), { value: t.rel, medal, lower: true });
   recordStat(w, 'pitchputtRounds');
   unlockAchievement(w, 'putt_klaar');
   if (medal >= 3) unlockAchievement(w, 'putt_goud');
   const stats = [['Slagen', String(t.strokes)], ['Par', String(t.par)], ['Score', relText(t.rel)]];
   if (g.card.aces) stats.push(['Hole-in-one', String(g.card.aces)]);
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_REL, t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_REL, g.difficulty, true), t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'ONDER PAR OP DE CONCOURSLAAN' : medal ? 'NETTE RONDE' : 'DE GREEN WON', reason: medal ? `${relText(t.rel)} t.o.v. par over zes banen` : 'Probeer het nog eens: lees de pijltjes op de green', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
@@ -869,7 +871,7 @@ export const PITCHPUTT = {
   ubbo(w) {
     focus(w);
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('pitchputt');
+    const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'pitchputt'));
     return { name: 'Pitch & putt', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'zes banen, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'pitchputt', where: `de eerste tee bij ${venue.plaats}`, hint: 'loop naar de tee en druk E' };
   },
   runs: () => runs,

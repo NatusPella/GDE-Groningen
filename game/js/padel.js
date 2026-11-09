@@ -20,6 +20,7 @@ import { SET_GAMES, scorePoint, pointCall, judgeServeHit, serveInBox, serveFault
 import { mgThema, sfeerVlakHtml } from './minigamekit.js';
 import { sfeerVan } from './activiteitensfeer.js';
 import { getSettings } from './settings.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
 import { loadEchtePlekken, padelDefs } from './echteplekken.js';
 import { tilesIn, withTiles } from './tileplace.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -482,7 +483,7 @@ export function padelPrompt(w) {
   const s = nearestSpot(w);
   if (!s) return null;
   const why = blockReason(w, s);
-  const rec = getChallengeRecord('padel');
+  const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'padel'));
   const sub = why || (storyTwins() ? 'Durk en Douwe staan al klaar' : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : 'Potje padel tegen Hinderk en Grietje');
   return { id: s.id, x: s.x, y: s.y, h: 2.4, key: 'E', label: 'Padel spelen', sub, ring: true, dim: !!why };
 }
@@ -564,7 +565,7 @@ function startMatch(w, s, { force = false } = {}) {
   const f = s.court.f;
   const mk = (lk, u, v, side, extra = {}) => ({ mesh: look(lk), u, v, hu: u, hv: v, side, swing: 0, speed: 0, ...extra });
   game = {
-    site: s, f, twins, t: 0, phase: 'intro', phaseT: INTRO_S, games: [0, 0], points: [0, 0], server: 0, serveSide: 1,
+    site: s, f, twins, t: 0, phase: 'intro', phaseT: INTRO_S, games: [0, 0], points: [0, 0], server: 0, serveSide: 1, difficulty: cleanDifficulty(getSettings().difficulty),
     rally: 0, bestRally: 0, pointsWon: 0, capped: false, lastWinner: -1, buffer: 0, lines, names, sayT: 0, lastSay: -9,
     me: mk(meLook, 1.5, -8, 0), mate: mk(mateLook, -2.2, -2.6, 0),
     opp: [mk(oppLooks[0], -2.3, 8, 1, { name: names[0] }), mk(oppLooks[1], 2.3, 8, 1, { name: names[1] })],
@@ -1056,7 +1057,7 @@ function endMatch(w, { quit = false } = {}) {
   matches++;
   const win = g.games[0] > g.games[1] || (g.games[0] === g.games[1] && g.lastWinner === 0);
   const medal = medalOf(g);
-  const rec = recordChallengeResult(w, 'padel', { value: g.pointsWon, medal });
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'padel'), { value: g.pointsWon, medal });
   recordStat(w, 'padelMatches');
   setStatMax(w, 'padelRally', g.bestRally);
   unlockAchievement(w, 'padel_klaar');
@@ -1132,7 +1133,7 @@ function startOnline(w, sim, site, online) {
   if (p.inVehicle && p.exitVehicle) p.exitVehicle(w.map, w);
   const f = site.court.f;
   const actors = sim.stoelen.map((s) => ({ mesh: look(lookVoor(s)), team: s.team }));
-  game = { online, sim, site, f, actors, t: 0, phase: 'online', flash: null, exitX: site.x, exitY: site.y };
+  game = { online, sim, site, f, actors, t: 0, phase: 'online', difficulty: cleanDifficulty(getSettings().difficulty), flash: null, exitX: site.x, exitY: site.y };
   game.ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), materials().ball);
   game.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.12, 14).rotateX(-Math.PI / 2), materials().shadow);
   game.ring = new THREE.Mesh(new THREE.RingGeometry(REACH - 0.12, REACH, 36).rotateX(-Math.PI / 2), materials().ring);

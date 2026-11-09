@@ -31,8 +31,8 @@ export function routeLength(pts = routePoints()) {
   return d;
 }
 
-export function createWalk(pts = routePoints()) {
-  return { pts, next: 0, stamps: [], t: 0, dist: 0, last: null, phase: 'walk', cheat: 0 };
+export function createWalk(pts = routePoints(), mode = 'standaard') {
+  return { pts, mode, next: 0, stamps: [], t: 0, dist: 0, last: null, phase: 'walk', cheat: 0 };
 }
 
 // pos: { x, y }; returns events
@@ -60,7 +60,7 @@ export const averagePace = (st) => (st.t > 0 ? st.dist / st.t : 0);
 // a pace is only worth a medal when most of the route was actually walked
 export function walkMedal(st, length = routeLength(st.pts)) {
   if (st.phase !== 'done' || st.dist < length * 0.8) return 0;
-  return medalFrom(averagePace(st), PACE_MEDAL_AT);
+  return medalFrom(averagePace(st), PACE_MEDAL_AT, false, st.mode || 'standaard');
 }
 
 // which stamp to head for, and how far (for the HUD arrow)

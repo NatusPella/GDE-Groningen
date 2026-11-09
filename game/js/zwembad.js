@@ -11,9 +11,11 @@ import { onthullingScene } from './uitjescene.js';
 import { spawnFxPuff } from './fx3d.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { standActivity, recLine } from './standactivity.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, fmtTime, clamp } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, fmtTime, clamp, medalThresholds } from './minigamekit.js';
 import { POOL_LINES } from './minigamelines2.js';
 import { POOL, SWIM, createSwim, stepSwim, diveMarker, swimMedal, MEDAL_AT } from './swimrules.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 
 // Zwembad Het Natte Papier (invented name) at the Papiermolenlaan: a small
 // outdoor pool with a 25 m lane. Four lengths after a dive from the block:
@@ -235,15 +237,15 @@ function end(w, { quit = false } = {}) {
   const s = g.s;
   if (s.phase !== 'done') return;
   const time = s.time;
-  const medal = swimMedal(time);
-  const rec = recordChallengeResult(w, 'zwembad', { value: time, medal, lower: true });
+  const medal = swimMedal(time, g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'zwembad'), { value: time, medal, lower: true });
   recordStat(w, 'zwemRuns');
   unlockAchievement(w, 'zwem_klaar');
   if (medal >= 3) unlockAchievement(w, 'zwem_goud');
   if (s.flips >= 3) unlockAchievement(w, 'zwem_keer');
   const stats = [['Tijd', fmtTime(time)], ['Keerpunten', `${s.flips}/${s.turns} perfect`], ['Slagen', String(s.strokes)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT, time, { medal, lager: true, klok: true });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_AT, g.difficulty), time, { medal, lager: true, klok: true });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'SNELSTE VAN HET ZWEMBAD' : medal ? 'MOOIE BANEN' : 'DROOG DOEKJE?', reason: medal ? `Honderd meter in ${fmtTime(time)}` : 'Houd een rustig ritme: A, D, A, D, ongeveer twee slagen per seconde', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
@@ -313,7 +315,7 @@ function start(w, { force = false, revealed = false } = {}) {
   ensureBoard();
   board.show();
   runs++;
-  game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createSwim(), flash: null, cam: null, said: 0, roll: 0, diveT: 1, flailAt: -9, outro: 0 };
+  game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createSwim(), difficulty: cleanDifficulty(getSettings().difficulty), flash: null, cam: null, said: 0, roll: 0, diveT: 1, flailAt: -9, outro: 0 };
   const side = FR.toW(-POOL.len / 2 - 2, POOL.width / 2 + 2);
   w.companionHold = { x: side.x, y: side.y, face: ROT };
   showCard(w, { kind: 'tip', kicker: 'Zwembad', title: 'Honderd meter', body: '[Spatie] duikt als de balk in het groen is, daarna [A] en [D] om en om, ongeveer twee slagen per seconde. [Spatie] vlak voor de muur is een keerpunt.', duration: 10, key: 'zwembad-help', voice: false });
@@ -323,7 +325,7 @@ function start(w, { force = false, revealed = false } = {}) {
 }
 
 function recText() {
-  return recLine(getChallengeRecord('zwembad'), fmtTime, MEDALS);
+  return recLine(getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'zwembad')), fmtTime, MEDALS);
 }
 
 export const ZWEMBAD = standActivity({

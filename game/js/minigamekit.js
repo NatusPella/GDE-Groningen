@@ -7,6 +7,7 @@ import { wgsToWorld } from './rdnew.js';
 import { GOLF_VORM } from './golficons.js';
 import { STOP_DIRECT, STOP_VRAAG, STOP_BEVESTIG, STOP_DOORGAAN, stopUitkomst } from './stopconventie.js';
 import { deviceText } from './touchui.js';
+import { scaleTarget, DIFFICULTY_DEFAULT } from './difficulty.js'; // #800: medailledrempels per stand
 
 // Scene, banner and card of the running game, set by activities.js: a minigame that imports them
 // itself would sit in the big import cycle through scene3d/cinematics/hudcards (#108).
@@ -29,10 +30,17 @@ export function frame(origin, rot = 0) {
   };
 }
 
+// De medailledrempels in de stand van deze ronde (#800): standaard laat ze precies staan.
+export function medalThresholds(at, mode = DIFFICULTY_DEFAULT, lower = false) {
+  return at.map((v) => scaleTarget(v, mode, lower));
+}
+
 // Medal 0..3 for a value against [bronze, silver, gold]; `lower`: smaller is better.
-export function medalFrom(value, at, lower = false) {
+// `mode` (#800) scales the thresholds with the difficulty; without it the old behaviour stays.
+export function medalFrom(value, at, lower = false, mode = DIFFICULTY_DEFAULT) {
+  const grens = medalThresholds(at, mode, lower);
   let m = 0;
-  for (let i = 0; i < at.length; i++) if (lower ? value <= at[i] : value >= at[i]) m = i + 1;
+  for (let i = 0; i < grens.length; i++) if (lower ? value <= grens[i] : value >= grens[i]) m = i + 1;
   return m;
 }
 

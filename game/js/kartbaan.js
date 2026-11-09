@@ -13,6 +13,8 @@ import { spawnFxPuff, spawnFxSpark } from './fx3d.js';
 import { ambientOut } from './audio.js';
 import { activityBlock, iconDisc } from './activitykit.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, fmtTime, angDiff, clamp } from './minigamekit.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 import { KART_LINES, KART_RIVALS } from './minigamelines.js';
 import {
   createKart, stepKart, updateProgress, collideKarts, aiInput, rankKarts, positionMedal, bestLap, pointAt, locate, KART, LAPS, RUNOFF,
@@ -311,7 +313,7 @@ function nearStand(w) {
 }
 
 function recText() {
-  const rec = getChallengeRecord('kart-race');
+  const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'kart-race'));
   return rec && rec.best != null ? `Record: ${fmtTime(rec.best)}${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : null;
 }
 
@@ -376,7 +378,7 @@ function start(w, { force = false, revealed = false } = {}) {
   board.show();
   runs++;
   const ghostRun = loadGhost(ghostStore(), 'kart-ulrum', KEYS.ghosts);
-  game = { ghostRun, rec: createRecorder(), t: 0, phase: 'grid', karts, raceT: 0, flash: null, cam: null, camA: karts[0].a, said: 0, lights: 0, result: null, finishAt: 0, hits: 0, outro: 0, lastLap: -1, boostFx: 0, exit: { ...STAND }, gapSay: 0 };
+  game = { ghostRun, rec: createRecorder(), t: 0, phase: 'grid', karts, raceT: 0, difficulty: cleanDifficulty(getSettings().difficulty), flash: null, cam: null, camA: karts[0].a, said: 0, lights: 0, result: null, finishAt: 0, hits: 0, outro: 0, lastLap: -1, boostFx: 0, exit: { ...STAND }, gapSay: 0 };
   syncKarts(w, 0);
   w.companionHold = { x: STAND.x + 2, y: STAND.y + 1, face: ROT };
   toonStartkaart(w, 'kartbaan');
@@ -409,7 +411,7 @@ function seatRiders(g) {
 }
 
 function beginOnline(w, g, kind) {
-  Object.assign(g, { online: kind, cam: null, camA: g.karts[0].a, flash: null, said: 0, gapSay: 0, boostFx: 0, ghostRun: null, rec: null, exit: { ...STAND }, finishAt: g.finishAt ?? 0 });
+  Object.assign(g, { online: kind, difficulty: cleanDifficulty(getSettings().difficulty), cam: null, camA: g.karts[0].a, flash: null, said: 0, gapSay: 0, boostFx: 0, ghostRun: null, rec: null, exit: { ...STAND }, finishAt: g.finishAt ?? 0 });
   seatRiders(g);
   w.cinematicHidePlayers = true;
   ensureBoard();
@@ -651,11 +653,11 @@ function end(w, { quit = false } = {}) {
   const lap = bestLap(me);
   let newBest = false;
   if (total != null) {
-    const rec = recordChallengeResult(w, 'kart-race', { value: total, medal, lower: true });
+    const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'kart-race'), { value: total, medal, lower: true });
     newBest = !!(rec && rec.newBest);
   }
   if (total != null && saveGhost(ghostStore(), 'kart-ulrum', finishGhost(g.rec, total), KEYS.ghosts)) w.addMessage('Je beste race is bewaard: de spookkart rijdt hem de volgende keer mee', 4);
-  if (lap != null) recordChallengeResult(w, 'kart-lap', { value: lap, medal: variantMedal(variantVan('kart-tijdattack'), lap), lower: true }); // #673: de tijdattack heeft een eigen medaille
+  if (lap != null) recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'kart-lap'), { value: lap, medal: variantMedal(variantVan('kart-tijdattack'), lap), lower: true }); // #673: de tijdattack heeft een eigen medaille
   recordStat(w, 'kartRaces');
   const xpRace = me.finished ? 16 - pos * 2 : 6;
   const premie = loopbaanVerdien(w, 'race', me.finished ? ([0, 30, 20, 12, 6][pos] || 0) : 0, { xp: xpRace, n: 1, uniek: 'kart' }); // loopbaan (#381)
@@ -888,7 +890,7 @@ export const KARTBAAN = {
   mapSub: () => recText() || 'Karten in Ulrum: drie ronden tegen drie rijders',
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('kart-race');
+    const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'kart-race'));
     return { name: 'Karten in Ulrum', sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : 'drie ronden, gratis', dist: d, x: STAND.x, y: STAND.y, play: 'kartbaan', where: 'de kartbaan in Ulrum', hint: 'loop naar de kassa en druk E' };
   },
   runs: () => runs,

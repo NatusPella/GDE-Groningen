@@ -133,7 +133,8 @@ export function checklist(p) {
 }
 
 // route: [{ x, y, naam?, z?, zMarge?, stopR?, stopV? }]; van en naar: { x, y, naam }.
-export function maakVluchtdienst({ van = null, naar = null, route = [], maxTijd = null } = {}) {
+// mode (#800): de moeilijkheidsstand van deze vlucht; de tijdslimiet en de medaille volgen hem.
+export function maakVluchtdienst({ van = null, naar = null, route = [], maxTijd = null, mode = 'standaard' } = {}) {
   if (!naar || !Number.isFinite(naar.x) || !Number.isFinite(naar.y)) throw new Error('een vlucht heeft een bestemming nodig');
   const halten = route.map((p, k) => ({
     x: p.x, y: p.y, z: p.z != null ? p.z : null, zMarge: p.zMarge != null ? p.zMarge : VLUCHT.hoogteMarge,
@@ -142,7 +143,7 @@ export function maakVluchtdienst({ van = null, naar = null, route = [], maxTijd 
   }));
   // Het veld telt pas als je er echt staat: stil en binnen veldR, hoe snel je er ook aan kwam.
   halten.push({ x: naar.x, y: naar.y, naam: naar.naam || 'Bestemming', stopR: naar.stopR != null ? naar.stopR : VLUCHT.veldR, stopV: Infinity, stil: true, wacht: 0 });
-  const d = maakDienst({ vervoer: 'vliegtuig', naam: `${(van && van.naam) || 'Vertrek'} – ${naar.naam || 'Bestemming'}`, halten, maxTijd });
+  const d = maakDienst({ vervoer: 'vliegtuig', naam: `${(van && van.naam) || 'Vertrek'} – ${naar.naam || 'Bestemming'}`, halten, maxTijd, mode });
   d.landing = null;
   d.checklist = null;
   d.checklistOk = false;

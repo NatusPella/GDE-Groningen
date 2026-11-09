@@ -13,6 +13,7 @@ import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, wedHostBaan, wedBaanStand } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { showBanner } from './cinematics.js';
+import { scaleTarget, scaleTimeLimit } from './difficulty.js'; // #800: stand van deze uitdaging
 
 // Elf Bruggenrace: one lap of the Diepenring from the Spilsluizen, under its
 // eleven bridges (the rondvaart route and checkpoints, rondvaartchase.js), in
@@ -167,7 +168,7 @@ export const BRUGGEN = {
     const len = cps[cps.length - 1].s - s0.s;
     Object.assign(run.data, {
       online, deeln, cps, jv, js: s0.s + 7, jspeed: 0, jfin: null, s0: s0.s, len,
-      gold: len / (JELLE_PACE * 1.07), elapsed: 0, go: false, count: COUNTDOWN, pos: deeln.length, said: 0,
+      gold: scaleTarget(len / (JELLE_PACE * 1.07), run.difficulty, true), limit: scaleTimeLimit(LIMIT, run.difficulty), elapsed: 0, go: false, count: COUNTDOWN, pos: deeln.length, said: 0,
     });
     run.ui.setSlot('<div class="pg-help">Onder elke brug door, in de goede volgorde. Jelle vaart de hele ring.</div>');
     return true;
@@ -227,13 +228,13 @@ export const BRUGGEN = {
     else if (run.t - run.lastSay > 24) jelle(run, d.pos === 1 ? 'behind' : 'lead');
     const ahead = Math.round(Math.abs(d.js - mijn.ps));
     run.ui.setRows([['Jelle', d.jfin != null ? 'is al binnen' : d.js - mijn.ps > 0 ? `${ahead} m voor` : `${ahead} m achter`], ['Bruggen', `${Math.min(d.cps.length, mijn.cp)}/${d.cps.length}`]]);
-    if (d.elapsed > LIMIT) finish(run, { success: false, medal: 0, reason: 'Te lang onderweg. Jelle heeft al koffie op.', stats: [] });
+    if (d.elapsed > d.limit) finish(run, { success: false, medal: 0, reason: 'Te lang onderweg. Jelle heeft al koffie op.', stats: [] });
   },
   hud(run) {
     const d = run.data;
     const mijn = d.deeln.find((p) => !p.slot) || null;
     const rec = getChallengeRecord('bruggen');
-    return { pos: d.go ? d.pos : null, total: d.online ? d.deeln.length : 2, elapsed: d.elapsed, timeLeft: Math.max(0, LIMIT - d.elapsed), cp: mijn ? Math.min(d.cps.length, mijn.cp + 1) : 0, cpTotal: d.cps.length, lap: null, laps: null, best: !d.online && rec && rec.best != null ? rec.best : null };
+    return { pos: d.go ? d.pos : null, total: d.online ? d.deeln.length : 2, elapsed: d.elapsed, timeLeft: Math.max(0, d.limit - d.elapsed), cp: mijn ? Math.min(d.cps.length, mijn.cp + 1) : 0, cpTotal: d.cps.length, lap: null, laps: null, best: !d.online && rec && rec.best != null ? rec.best : null };
   },
   stop(run) {
     const w = run.world, d = run.data;

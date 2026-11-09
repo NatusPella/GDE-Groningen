@@ -16,6 +16,8 @@ import { createRecorder, recordGhost, finishGhost, ghostAt, loadGhost, saveGhost
 import { showGhostCar } from './ghostmesh.js';
 import { KEYS } from './storagekeys.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit } from './difficulty.js'; // #800: stand, duur en records per stand
+import { getSettings } from './settings.js';
 
 const DRIFT_ZONES = [
   { id: 'oost', name: 'Rotonde Oost', x: 1997, y: 666, r: 78, spot: { x: 2016.3, y: 722.6 } },
@@ -64,7 +66,8 @@ function showChip(html, key) {
 }
 
 function best(zone) {
-  const r = getChallengeRecord('drift-' + zone.id);
+  const mode = cleanDifficulty(getSettings().difficulty);
+  const r = getChallengeRecord(difficultyRecordKey(mode, 'drift-' + zone.id));
   return r && r.best != null ? r : null;
 }
 
@@ -74,7 +77,8 @@ function ghostStore() {
 }
 
 function startRun(w, zone) {
-  run = { zone, score: 0, time: 0, rec: createRecorder(), ghost: loadGhost(ghostStore(), 'drift-' + zone.id, KEYS.ghosts) };
+  const mode = cleanDifficulty(getSettings().difficulty); // #800: de stand van deze run
+  run = { zone, mode, score: 0, time: 0, limit: scaleTimeLimit(MAX_RUN, mode), rec: createRecorder(), ghost: loadGhost(ghostStore(), 'drift-' + zone.id, KEYS.ghosts) };
   outside = 0;
   w.driftRun = zone.id;
   const rec = best(zone);
@@ -85,16 +89,16 @@ function finalize(w, why) {
   if (!run) return;
   let pts = run.score;
   if (drift.chain) { pts += Math.round(drift.cur); }
-  const zone = run.zone;
+  const zone = run.zone, mode = run.mode;
   const rec0 = run.rec;
   run = null;
   showGhostCar(null);
   w.driftRun = null;
   drift.cur = 0; drift.chain = false; drift.mult = 1; drift.t = 0; drift.flips = 0; drift.sign = 0; drift.active = false;
   if (pts < 50) return;
-  const id = 'drift-' + zone.id;
+  const id = difficultyRecordKey(mode, 'drift-' + zone.id);
   const prev = (getChallengeRecord(id) || {}).medal || 0;
-  const medal = driftMedal(pts, DRIFT_MEDAL_AT);
+  const medal = driftMedal(pts, DRIFT_MEDAL_AT, mode);
   const rec = recordChallengeResult(w, id, { value: pts, medal });
   const ghostSaved = saveGhost(ghostStore(), id, finishGhost(rec0, pts, { higher: true }), KEYS.ghosts);
   recordStat(w, 'driftRuns');
@@ -132,14 +136,14 @@ function tick(dt, w) {
     outside = here && here === run.zone ? 0 : outside + dt;
     if (activityBlock(w) || w.pendingRespawn) finalize(w, 'uit');
     else if (res.crashed && run.score + drift.cur < 1) finalize(w, 'crash');
-    else if (outside > EXIT_GRACE || run.time > MAX_RUN) finalize(w, 'tijd');
+    else if (outside > EXIT_GRACE || run.time > run.limit) finalize(w, 'tijd');
   } else if (!activityBlock(w)) {
     const z = zoneAt(v.x, v.y);
     if (z && Math.abs(v.speed) > 3) startRun(w, z);
   }
   const pts = Math.round((run ? run.score : 0) + (drift.chain ? drift.cur : 0));
   if (drift.chain || run) {
-    const left = run ? Math.max(0, Math.ceil(MAX_RUN - run.time)) : 0;
+    const left = run ? Math.max(0, Math.ceil(run.limit - run.time)) : 0;
     const mult = drift.chain ? drift.mult : 1;
     const key = `${pts}|${mult}|${left}|${drift.active ? 1 : 0}`;
     if (key !== chipKey) showChip(`<span class="dc-k">${run ? 'DRIFT · ' + run.zone.name : 'DRIFT'}</span><b class="dc-p">${pts.toLocaleString('nl-NL')}</b><span class="dc-m${drift.active ? ' on' : ''}">x${mult}</span>${run ? `<span class="dc-t">${left}s</span>` : ''}`, key);

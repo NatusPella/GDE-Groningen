@@ -6,6 +6,7 @@
 // longer the chain lasts and with every change of direction (a transition).
 // A short pause (GRACE) keeps the chain alive; after that the points are
 // banked. A crash throws the unbanked points away.
+import { scaleTarget } from './difficulty.js'; // #800: medailledrempels per stand
 
 export const DRIFT = {
   minSlip: 0.2, // rad (~11 degrees)
@@ -63,9 +64,10 @@ export function stepDrift(d, inp) {
 }
 
 // Medal 0..3 for a zone score.
-export function driftMedal(score, at) {
+// points for bronze, silver, gold against `at`; #800: `mode` schaalt de drempels met de stand.
+export function driftMedal(score, at, mode = 'standaard') {
   let m = 0;
-  for (let i = 0; i < at.length; i++) if (score >= at[i]) m = i + 1;
+  for (let i = 0; i < at.length; i++) if (score >= scaleTarget(at[i], mode, false)) m = i + 1;
   return m;
 }
 

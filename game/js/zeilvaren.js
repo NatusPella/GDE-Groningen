@@ -167,10 +167,10 @@ export const VAART = {
   vmax: 5.5,      // m/s: harder dan dit telt als te hard varen
 };
 
-// halten: [{ x, y, naam? }]; opties: naam van de dienst, maxTijd en een eigen kade.
-export function maakVaardienst({ halten = [], naam = 'Rondvaart', maxTijd = null, aanlegR = VAART.aanlegR, aanlegV = VAART.aanlegV, aanlegS = VAART.aanlegS } = {}) {
+// halten: [{ x, y, naam? }]; opties: naam van de dienst, maxTijd en een eigen kade. mode (#800): de stand van deze dienst.
+export function maakVaardienst({ halten = [], naam = 'Rondvaart', maxTijd = null, mode = 'standaard', aanlegR = VAART.aanlegR, aanlegV = VAART.aanlegV, aanlegS = VAART.aanlegS } = {}) {
   return maakDienst({
-    vervoer: 'schip', naam, maxTijd,
+    vervoer: 'schip', naam, maxTijd, mode,
     halten: halten.map((h) => ({
       ...h, stopR: h.stopR != null ? h.stopR : aanlegR, stopV: h.stopV != null ? h.stopV : aanlegV,
       stopS: h.stopS != null ? h.stopS : aanlegS, wacht: h.wacht != null ? h.wacht : 6,

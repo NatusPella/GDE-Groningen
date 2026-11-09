@@ -4,8 +4,10 @@ import { showBanner } from './cinematics.js';
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, setStatMax, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
 import { standActivity, recLine } from './standactivity.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, medalThresholds } from './minigamekit.js';
 import { CARILLON_LINES } from './minigamelines3.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { TOWER, CARILLON_STAND, BELL_KEYS, BELL_NAMES, TUNES, CARILLON, MEDAL_AT, createCarillon, stepCarillon, bellHz, carillonMedal, accuracy } from './carillonrules.js';
 
@@ -43,8 +45,8 @@ function end(w, { quit = false } = {}) {
   clearBubbles(w, 'carillon');
   if (quit) { w.addMessage('Klokkenspel gestopt', 2.5); return; }
   const s = g.s;
-  const medal = carillonMedal(s);
-  const rid = 'carillon-' + s.tune.id;
+  const medal = carillonMedal(s, g.difficulty);
+  const rid = difficultyRecordKey(g.difficulty, 'carillon-' + s.tune.id);
   const rec = recordChallengeResult(w, rid, { value: s.score, medal });
   recordStat(w, 'carillonTunes');
   setStatMax(w, 'carillonBest', s.score);
@@ -53,7 +55,7 @@ function end(w, { quit = false } = {}) {
   const pct = Math.round(accuracy(s) * 100);
   const stats = [['Deuntje', s.tune.name], ['Score', s.score.toLocaleString('nl-NL')], ['Nauwkeurig', `${pct}%`], ['Langste reeks', String(s.bestCombo)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT.map((grens) => grens * 100), accuracy(s) * 100, { medal, eenheidAchter: '%' });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_AT, g.difficulty).map((grens) => grens * 100), accuracy(s) * 100, { medal, eenheidAchter: '%' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'STADSBEIERAARD' : medal ? 'MOOI GESPEELD' : 'NOG EEN KEER', reason: medal ? `${s.tune.name} over de Grote Markt` : 'Let op de lichtgevende klok en sla op de tel', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', 4.5);
@@ -87,7 +89,7 @@ function updateHud() {
   if (!g || !board) return;
   if (g.phase === 'pick') {
     const t = TUNES[g.pick];
-    const r = getChallengeRecord('carillon-' + t.id);
+    const r = getChallengeRecord(difficultyRecordKey(g.difficulty, 'carillon-' + t.id));
     board.set({ row: `<span>Deuntje <b>${t.name}</b></span><span>${r && r.best != null ? 'Record ' + Math.round(r.best) : 'Nog geen record'}</span>`, flash: '', help: `${key('Q')}${key('E')} kiezen · ${key('SPATIE')} spelen · ${key('BACKSPACE')} stoppen` });
     return;
   }
@@ -116,14 +118,15 @@ function start(w) {
   if (p.inVehicle) p.exitVehicle(w.map, w);
   if (!board) board = createBoard('carillon');
   board.show();
-  game = { phase: 'pick', pick: 0, s: null, flash: null };
+  game = { phase: 'pick', pick: 0, s: null, flash: null, difficulty: cleanDifficulty(getSettings().difficulty) };
   showCard(w, { kind: 'tip', kicker: 'Carillon', title: 'Klokken in de Martinitoren', body: 'Kies een deuntje met [Q] en [E] en druk [Spatie]. Sla de lichtgevende klok aan op de tel: [A] [S] [D] [F] [J] [K] [L] [;].', duration: 11, key: 'carillon-help', voice: false });
   say(w, 'welcome');
   return true;
 }
 
 function recText() {
-  const rs = TUNES.map((t) => recLine(getChallengeRecord('carillon-' + t.id), (v) => `${Math.round(v)} punten`, MEDALS)).filter(Boolean);
+  const mode = cleanDifficulty(getSettings().difficulty);
+  const rs = TUNES.map((t) => recLine(getChallengeRecord(difficultyRecordKey(mode, 'carillon-' + t.id)), (v) => `${Math.round(v)} punten`, MEDALS)).filter(Boolean);
   return rs.length ? rs[0] : null;
 }
 

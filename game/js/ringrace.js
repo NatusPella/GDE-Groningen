@@ -24,6 +24,8 @@ import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop } from './multiplayerwedstrijd.js';
 import { CP_TOTAAL, stapPoort, meters, klaar as baanKlaar, gridRij, medailleVoorPlek, prijsVoorPlek, xpVoorPlek } from './ringbaan.js';
 import { medailleBedrag, volgendePlek } from './medalrules.js';
+import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit } from './difficulty.js'; // #800: stand, limiet en record per stand
+import { getSettings } from './settings.js';
 
 // De identiteitskleur staat in de ene accenttabel (#453, #618): geen eigen rood meer.
 const ACCENT = mgThema('ringrace').accent;
@@ -53,7 +55,8 @@ function startSolo(w) {
   const race = createRace(w, RING_ROUTE, RING_CHECKPOINTS, { topScale: 1.35, accelScale: 1.3, band: 320, jelle: true });
   if (!board) board = createBoard('ringrace');
   board.show();
-  run = { online: false, race, cp: 0, t: 0, gestopt: false };
+  const difficulty = cleanDifficulty(getSettings().difficulty);
+  run = { online: false, race, cp: 0, t: 0, gestopt: false, difficulty, limit: scaleTimeLimit(LIMIT, difficulty) };
   toonStartkaart(w, 'ringrace');
   return true;
 }
@@ -77,7 +80,7 @@ function tickSolo(dt, w) {
         r.flash = `POORT ${cp}/${CP_TOTAAL}`; r.flashT = 1.6;
       }
     }
-    if (r.t > LIMIT) { finish(w, { teLang: true }); return; }
+    if (r.t > r.limit) { finish(w, { teLang: true }); return; }
   }
   if ((hudT -= dt) <= 0) { hudT = 0.1; updateHud(w); }
 }
@@ -243,7 +246,7 @@ function finish(w, { quit = false, extern = false, teLang = false, uitslag = nul
   const plek = teLang ? 0 : (r.race.playerPos || 0);
   if (plek === 1) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
   const medal = medailleVoorPlek(plek);
-  const rec = teLang ? null : recordChallengeResult(w, 'ringrace', { value: r.t, medal, lower: true });
+  const rec = teLang ? null : recordChallengeResult(w, difficultyRecordKey(r.difficulty, 'ringrace'), { value: r.t, medal, lower: true });
   const geld = prijsVoorPlek(plek);
   const premie = loopbaanVerdien(w, 'race', geld, { xp: xpVoorPlek(plek || 5), n: 1, uniek: 'ringrace' }); // loopbaan (#381)
   const stats = [['Plaats', plek ? `${plek} van ${r.race.rivals.length + 1}` : 'niet gefinisht'], ['Tijd', fmt(r.t)]];
@@ -293,7 +296,7 @@ function glyph(ctx) {
   ctx.beginPath(); ctx.arc(1.9, 1.0, 0.8, 0, Math.PI * 2); ctx.fill();
 }
 
-const recTekst = () => { const r = getChallengeRecord('ringrace'); return r && r.best != null ? `Record: ${fmt(r.best)}` : null; };
+const recTekst = () => { const r = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'ringrace')); return r && r.best != null ? `Record: ${fmt(r.best)}` : null; };
 
 export const RINGRACE = {
   id: 'ringrace',
@@ -346,7 +349,7 @@ function start(w, sc = null) {
 // korte klok, de tijdslimiet en de beloning per plek bij (coopwedstrijdbaan.js).
 registreerWedstrijd('ringrace', {
   naam: NAAM, soort: 'baan', vak: 'race', minSpelers: 2,
-  opties: () => ({ cps: CP_TOTAAL, cpNaam: 'poorten', cap: LIMIT, naEerste: 180 }),
+  opties: () => ({ cps: CP_TOTAAL, cpNaam: 'poorten', cap: scaleTimeLimit(LIMIT, cleanDifficulty(getSettings().difficulty)), naEerste: 180 }),
   start: (w, sc) => start(w, sc),
   plek: () => ({ ...START }),
   // een gast die de wedstrijd aanvraagt (#452) moet bij de start van de ring staan

@@ -90,7 +90,7 @@ export function stepCarillon(st, presses, dt) {
 export function accuracy(st) {
   return (st.perfect + st.good * 0.6 + st.late * 0.25) / st.notes.length;
 }
-export const carillonMedal = (st) => medalFrom(accuracy(st) - st.wrong * 0.005, MEDAL_AT);
+export const carillonMedal = (st, mode = 'standaard') => medalFrom(accuracy(st) - st.wrong * 0.005, MEDAL_AT, false, mode);
 
 // A bot that plays the tune with a given skill 0..1 (for the test).
 export function botPresses(st, skill, rng) {

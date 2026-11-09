@@ -10,6 +10,7 @@ import { isInWater, boatDryPoints, clamp } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { finish, jelle, setTarget } from './pghost.js';
 import { weerWindVan } from './zeilrules.js';
+import { scaleTarget, scaleTimeLimit } from './difficulty.js'; // #800: stand van deze uitdaging
 
 // Skûtsje-sprint: two skûtsjes, no motors, from the Oosterhaven along the
 // southern Diepenring to the Hoge der A. Speed comes from the wind
@@ -229,6 +230,7 @@ export const SKUTSJE = {
     Object.assign(run.data, {
       boat, jv, cps, cp: 0, s0, s1, ps: s0, pi: null, js: s0 + 4, jspeed: 0, jlat: jb, jfin: null,
       trim: 30 * DEG, elapsed: 0, go: false, count: 3.5, pos: 2, lastPos: 2, offT: 0, said: 0, eff: 0, strike: 0,
+      limit: scaleTimeLimit(LIMIT, run.difficulty), goldMargin: scaleTarget(GOLD_MARGIN, run.difficulty, false),
     });
     return true;
   },
@@ -294,12 +296,12 @@ export const SKUTSJE = {
     const idealPct = (ideal / (85 * DEG)) * 100, curPct = (d.trim / (85 * DEG)) * 100;
     run.ui.setSlot(`<div class="pg-bar"><i style="left:${Math.max(0, idealPct - 9).toFixed(1)}%;width:18%"></i><i class="gold" style="left:${Math.max(0, idealPct - 3).toFixed(1)}%;width:6%"></i><u style="left:${curPct.toFixed(1)}%"></u></div>` +
       `<div class="pg-help"><kbd>Q</kbd> zeil aanhalen · <kbd>Z</kbd> zeil vieren${d.strike ? ' · mast gestreken voor de brug' : ''}${theta < 35 * DEG ? ' · je vaart pal tegen de wind in' : ''}</div>`);
-    if (d.elapsed > LIMIT) finish(run, { success: false, medal: 0, reason: 'Windstil? Te laat aan de Hoge der A.', stats: [] });
+    if (d.elapsed > d.limit) finish(run, { success: false, medal: 0, reason: 'Windstil? Te laat aan de Hoge der A.', stats: [] });
   },
   hud(run) {
     const d = run.data;
     const rec = getChallengeRecord('skutsje');
-    return { pos: d.go ? d.pos : null, total: 2, elapsed: d.elapsed, timeLeft: Math.max(0, LIMIT - d.elapsed), cp: Math.min(d.cps.length, d.cp + 1), cpTotal: d.cps.length, lap: null, laps: null, best: rec && rec.best != null ? rec.best : null };
+    return { pos: d.go ? d.pos : null, total: 2, elapsed: d.elapsed, timeLeft: Math.max(0, d.limit - d.elapsed), cp: Math.min(d.cps.length, d.cp + 1), cpTotal: d.cps.length, lap: null, laps: null, best: rec && rec.best != null ? rec.best : null };
   },
   stop(run) {
     const w = run.world, d = run.data;
@@ -377,7 +379,7 @@ function end(run) {
   const d = run.data;
   const won = d.jfin == null;
   const margin = won ? (d.s1 - d.js) / Math.max(2, d.jspeed) : 0;
-  const medal = won ? (margin >= GOLD_MARGIN ? 3 : 2) : 1;
+  const medal = won ? (margin >= d.goldMargin ? 3 : 2) : 1;
   finish(run, {
     success: won, medal, value: d.elapsed, lower: true,
     reason: won ? 'Eerder aan de Hoge der A dan Jelle. Met een Fries skûtsje, nog wel.' : 'Jelle was eerder aan de Hoge der A. Hij knoopt al zijn trossen vast.',

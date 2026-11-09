@@ -5,6 +5,7 @@
 // (BOOT_SOORTEN) en de logica die de vaarlaag en de HUD kunnen aanroepen.
 // Alles is zomer en zonder leed: omslaan betekent nat worden en opnieuw
 // beginnen. Tests: scripts/zeilrules_test.mjs.
+import { scaleTarget } from './difficulty.js'; // #800: medailledrempels per stand
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const TAU = Math.PI * 2;
@@ -179,9 +180,9 @@ export function stepRegatta(r, x, y, dt) {
   }
   return r;
 }
-export const regattaMedaille = (r) => {
+export const regattaMedaille = (r, mode = 'standaard') => {
   if (!r.klaar) return 0;
-  const f = r.tijd / r.richttijd, [g, z, b] = REGATTA.medaille;
+  const f = r.tijd / r.richttijd, [g, z, b] = REGATTA.medaille.map((x) => scaleTarget(x, mode, true));
   return f <= g ? 1 : f <= z ? 2 : f <= b ? 3 : 0;
 };
 export const regattaVoortgang = (r) => (r.klaar ? 1 : r.gerond / (r.tonnen.length * r.rondes));

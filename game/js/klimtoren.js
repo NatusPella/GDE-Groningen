@@ -10,9 +10,11 @@ import { onthullingScene } from './uitjescene.js';
 import { standActivity, recLine } from './standactivity.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostTijd, wedGastTijd, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
-import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, fmtTime, clamp } from './minigamekit.js';
+import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, fmtTime, clamp, medalThresholds } from './minigamekit.js';
 import { CLIMB_LINES } from './minigamelines2.js';
 import { WALL, ARMS, createClimb, startClimb, stepClimb, nextHold, makeHolds, climbMedal, MEDAL_AT } from './climbrules.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: stand en records per stand
+import { getSettings } from './settings.js';
 import { climbFx, pushFoley } from './sfx/minigamefoley.js';
 
 // Klimtoren Zernike: a 12 m climbing tower on open ground at the Zernike
@@ -182,15 +184,15 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const s = g.s;
   if (s.phase === 'top') {
     const time = s.time;
-    const medal = climbMedal(time);
-    const rec = recordChallengeResult(w, 'klimtoren', { value: time, medal, lower: true });
+    const medal = climbMedal(time, g.difficulty);
+    const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'klimtoren'), { value: time, medal, lower: true });
     recordStat(w, 'klimTops');
     unlockAchievement(w, 'klim_klaar');
     if (medal >= 3) unlockAchievement(w, 'klim_goud');
     if (s.falls === 0) unlockAchievement(w, 'klim_foutloos');
     const stats = [['Tijd', fmtTime(time)], ['Vallen', String(s.falls)], ['Hoogte', `${WALL.height} m`]];
     if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT, time, { medal, lager: true, klok: true });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_AT, g.difficulty), time, { medal, lager: true, klok: true });
     if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
     showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN DE KLIMTOREN' : 'BOVEN!', reason: s.falls ? `Met ${s.falls} ${s.falls === 1 ? 'val' : 'vallen'}, en toch bovenaan` : 'Zonder te vallen naar de top', reward: 0, stats });
     say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
@@ -296,7 +298,7 @@ function start(w, { online = null, revealed = false } = {}) {
   ensureBoard();
   board.show();
   runs++;
-  game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createClimb(holds), flash: null, cam: null, said: 0, online };
+  game = { t: 0, phase: 'intro', phaseT: INTRO_S, s: createClimb(holds), flash: null, cam: null, said: 0, online, difficulty: cleanDifficulty(getSettings().difficulty) };
   ensureHolds(game.s.holds);
   const side = FR.toW(7, 3);
   w.companionHold = { x: side.x, y: side.y, face: Math.PI };
@@ -308,7 +310,7 @@ function start(w, { online = null, revealed = false } = {}) {
 }
 
 function recText() {
-  return recLine(getChallengeRecord('klimtoren'), fmtTime, MEDALS);
+  return recLine(getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'klimtoren')), fmtTime, MEDALS);
 }
 
 // with guests in the session the climb is an invitation to everyone (Meedoen? J/N); pressing E again starts at once (#443)

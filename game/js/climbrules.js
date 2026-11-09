@@ -5,13 +5,13 @@
 // that hand lets go. Never let go with both hands. Gripping drains the arms,
 // a big hold rests them, Space chalks the hands once. A fall onto the mat
 // costs four seconds and a try; three falls end the climb. Medals by time.
-import { makeRng, clamp } from './minigamekit.js';
+import { makeRng, clamp, medalFrom } from './minigamekit.js';
 
 export const WALL = { height: 12, halfWidth: 1.6, rowGap: 0.6, reachT: 0.7, reachUp: 0.85, reachSide: 1.7, minUp: 0.25, tries: 3, penalty: 4 };
 export const ARMS = { both: 0.065, one: 0.16, rest: 0.07, chalk: 0.35, fallBelow: 0 };
 // seconds to the top: bronze, silver, gold
 export const MEDAL_AT = [80, 48, 30];
-export const climbMedal = (t) => (!Number.isFinite(t) ? 0 : t <= MEDAL_AT[2] ? 3 : t <= MEDAL_AT[1] ? 2 : t <= MEDAL_AT[0] ? 1 : 0);
+export const climbMedal = (t, mode = 'standaard') => (!Number.isFinite(t) ? 0 : medalFrom(t, MEDAL_AT, true, mode));
 
 const COLORS = [0xe8523a, 0xf0c030, 0x3a8fe0, 0x6cc070, 0xc060d0, 0xf08a30];
 

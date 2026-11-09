@@ -14,10 +14,12 @@ import { notifyPhone } from './phonefeed.js';
 import { spawnFxSpark } from './fx3d.js';
 import { addStaticCollider, addProp, removeProp } from './breakables.js';
 import { activityBlock, iconDisc } from './activitykit.js';
-import { easeStep, createBoard, mgThema } from './minigamekit.js';
+import { easeStep, createBoard, mgThema, medalFrom, medalThresholds } from './minigamekit.js';
 import { KERMIS_LINES, BOTS_BUMPED, BOTS_HIT, KERMIS_NEWS, KERMIS_TWINS } from './funlines.js';
 import { DURK_LOOK, DOUWE_LOOK } from './storycast.js';
 import { isToday } from './calendarday.js';
+import { cleanDifficulty, difficultyRecordKey, scaleTimeLimit } from './difficulty.js'; // #800: stand, ritduur en records per stand
+import { getSettings } from './settings.js';
 import { rand } from './rng.js';
 import { loopbaanKermisGratis } from './loopbaanlive.js'; // #674: een meester in een werkvak rijdt gratis
 import { KERMIS_TENT } from './roadaccess.js';
@@ -396,7 +398,7 @@ function blockReason(w) {
 function prompt(w) {
   if (!nearStand(w)) return null;
   const why = blockReason(w);
-  const rec = getChallengeRecord('botsauto');
+  const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'botsauto'));
   const sub = why || (storyRide(w) ? 'Gratis van Jan: Durk en Douwe rijden mee' : loopbaanKermisGratis() ? 'Gratis: je bent meester in een werkvak' : rec && rec.best != null ? `€${PRICE} · record: ${rec.best} punten${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : `€${PRICE} per ritje · ${kermisOn(w) ? 'kermisavond: dubbel prijzengeld' : 'botsen tegen Jan zijn vaste klanten'}`);
   return { id: 'botsauto', x: STAND.x, y: STAND.y, h: 2.2, key: 'E', label: "Botsauto's", sub, ring: true, dim: !!why };
 }
@@ -453,7 +455,8 @@ function start(w, { free = false, revealed = false } = {}) {
     car.byMeT = -9;
     placeCar(car);
   });
-  game = { t: 0, phase: 'intro', phaseT: 2.2, score: 0, hits: 0, combo: 0, comboT: 0, best: 0, flash: null, lastSay: -9, cam: null, bonus: kermisOn(w), exit: { ...STAND } };
+  const difficulty = cleanDifficulty(getSettings().difficulty);
+  game = { t: 0, phase: 'intro', phaseT: 2.2, score: 0, hits: 0, combo: 0, comboT: 0, best: 0, difficulty, rideS: scaleTimeLimit(RIDE_S, difficulty), flash: null, lastSay: -9, cam: null, bonus: kermisOn(w), exit: { ...STAND } };
   rides++;
   w.cinematicHidePlayers = true;
   if (built.roof) built.roof.visible = false;
@@ -578,7 +581,7 @@ function updateRide(w, dt) {
   const cars = built.cars;
   if (g.phase === 'intro') {
     g.phaseT -= dt;
-    if (g.phaseT <= 0) { g.phase = 'ride'; g.phaseT = RIDE_S; g.t = 0; pushAudioEvent(w, { kind: 'bell', x: K.x, y: K.y }); }
+    if (g.phaseT <= 0) { g.phase = 'ride'; g.phaseT = g.rideS; g.t = 0; pushAudioEvent(w, { kind: 'bell', x: K.x, y: K.y }); }
   } else if (g.phase === 'ride') {
     g.phaseT -= dt;
     if (g.phaseT < 12 && !g.lastCall) { g.lastCall = true; janSay(w, 'last'); }
@@ -610,8 +613,8 @@ function updateRide(w, dt) {
   p.x = mp.x; p.y = mp.y; p.angle = K.rot + me.a; p.speed = 0; p.moving = false;
 }
 
-function medalOf(score) {
-  return score >= MEDAL_AT[3] ? 3 : score >= MEDAL_AT[2] ? 2 : score >= MEDAL_AT[1] ? 1 : 0;
+function medalOf(score, difficulty = 'standaard') {
+  return medalFrom(score, MEDAL_AT.slice(1), false, difficulty);
 }
 
 function end(w, { quit = false } = {}) {
@@ -635,15 +638,15 @@ function end(w, { quit = false } = {}) {
   p.x = g.exit.x; p.y = g.exit.y; p.angle = K.rot;
   if (w.extraSpeakers) w.extraSpeakers = w.extraSpeakers.filter((e) => !e.kermis);
   if (quit) { w.addMessage("Botsauto's: eruit gestapt", 2.5); return; }
-  const medal = medalOf(g.score);
-  const rec = recordChallengeResult(w, 'botsauto', { value: g.score, medal });
+  const medal = medalOf(g.score, g.difficulty);
+  const rec = recordChallengeResult(w, difficultyRecordKey(g.difficulty, 'botsauto'), { value: g.score, medal });
   recordStat(w, 'botsautoRides');
   unlockAchievement(w, 'botsauto_klaar');
   if (medal >= 3) unlockAchievement(w, 'botsauto_goud');
   const prize = loopbaanVerdien(w, 'kermis', (PRIZE[medal] || 0) * (g.bonus ? 2 : 1), { xp: 12, n: 1, uniek: 'botsauto' }); // samen spelen (#365), loopbaan (#381)
   const stats = [['Punten', String(g.score)], ['Botsingen', String(g.hits)], ['Langste reeks', `${g.best}`]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT.slice(1), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
+  volgendeTredeRij(stats, medalThresholds(MEDAL_AT.slice(1), g.difficulty), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal ? 'KONING VAN DE BOTSAUTO\'S' : 'NOG EEN RONDJE?', reason: g.bonus && prize ? 'Kermisavond: dubbel prijzengeld' : '', reward: prize, stats });
 }
@@ -749,7 +752,7 @@ function updateHud() {
   const g = game;
   if (!board || !g) return;
   const k = (t) => `<span class="hud-key">${t}</span>`;
-  const left = g.phase === 'ride' ? Math.max(0, Math.ceil(g.phaseT)) : g.phase === 'intro' ? RIDE_S : 0;
+  const left = g.phase === 'ride' ? Math.max(0, Math.ceil(g.phaseT)) : g.phase === 'intro' ? g.rideS : 0;
   const row = `<span>Tijd <b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b></span><span>Punten <b>${g.score}</b></span><span>Reeks <b>${g.phase === 'ride' && g.t - g.comboT < 2.2 ? g.combo : 0}</b></span>`;
   const flash = g.flash ? g.flash.text : g.phase === 'intro' ? 'Wacht op de bel...' : g.phase === 'outro' ? 'Afstappen!' : '';
   const help = `${k('W')}${k('S')} gas / achteruit · ${k('A')}${k('D')} sturen · ${k('BACKSPACE')} uitstappen`;
@@ -798,7 +801,7 @@ export const KERMIS = {
   mapSub: (s, w) => (kermisOn(w) ? "Kermis! Botsauto's, reuzenrad en suikerspin" : "Botsauto's van kermisbaas Jan · 's avonds kermis"),
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('botsauto');
+    const rec = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'botsauto'));
     return { name: kermisOn(w) ? 'Kermis op de Grote Markt' : "Botsauto's op de Grote Markt", sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : `€${PRICE} per ritje`, dist: d, x: STAND.x, y: STAND.y, play: 'kermis', where: "de botsauto's", hint: 'loop naar de kassa en druk E' };
   },
   runs: () => rides,
