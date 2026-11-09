@@ -117,8 +117,8 @@ const druk = (w, k) => w.input.s.add(k);
 const geld = (s) => s.gs.map((g) => g.gw.money);
 
 // ------------------------------------------------------------------ het kader: de regels en de berichten
-t('de tabel: taxi, bezorger, krantenwijk, vracht, rondvaart, veerdienst en rechtbank met een rol en een hulptekst; een andere baan is niet gedeeld', () => {
-  assert.deepEqual(Object.keys(B.BIJBAAN_REGELS).sort(), ['bezorger', 'bietenoogst', 'cabaret', 'krantenwijk', 'loket', 'rechtbank', 'rondvaart', 'snackoverlast', 'taxi', 'tjalke', 'veerdienst', 'vracht']);
+t('de tabel: taxi, bezorger, krantenwijk, vracht, rondvaart, ontspannen rondvaart, veerdienst en rechtbank met een rol en een hulptekst; een andere baan is niet gedeeld', () => {
+  assert.deepEqual(Object.keys(B.BIJBAAN_REGELS).sort(), ['bezorger', 'bietenoogst', 'cabaret', 'krantenwijk', 'loket', 'rechtbank', 'rondvaart', 'rondvaarttour', 'snackoverlast', 'taxi', 'tjalke', 'veerdienst', 'vracht']);
   for (const [id, r] of Object.entries(B.BIJBAAN_REGELS)) assert.ok(r.rol.length > 3 && r.hulp.length > 20, id);
   assert.equal(B.bijbaanMetCoop('taxi'), true); assert.equal(B.bijbaanMetCoop('bus'), false); assert.equal(B.bijbaanMetCoop('constructor'), false);
   const alles = JSON.stringify(B.BIJBAAN_REGELS) + [B.BIJBAAN_TEKST.hostStart('A','B'), B.BIJBAAN_TEKST.laat('B'), B.BIJBAAN_TEKST.ja('B','h'), B.BIJBAAN_TEKST.gevraagd('B'), B.BIJBAAN_TEKST.bezig, B.BIJBAAN_TEKST.nee, B.BIJBAAN_TEKST.eindOk].join(' ');
@@ -189,9 +189,10 @@ t('taxi: de gast start zelf (E bij het startpunt): de host start de baan, de gas
   s.lopers.eind('ok'); s.step(1);
 });
 
-t('een baan die niet gedeeld wordt (streekbus) blijft bij de host: geen verzoek, en de beloning loopt via het oude delen', () => {
+t('een baan die niet gedeeld wordt (streekbus) blijft bij de host: geen verzoek, wel de eigen-plan-tip, en de beloning loopt via het oude delen', () => {
   const s = sessie(1); s.step(2); const lopers = nepBanen(s.hw); nepBanen(s.gs[0].gw, { spot: { id: 'bus', name: 'Streekbus' } });
-  assert.equal(B.bijbaanGastE(s.gs[0].gw), false, 'de gewone melding "Alleen bij wie het spel opende" blijft');
+  assert.equal(B.bijbaanGastE(s.gs[0].gw), true, 'de gast hoort waarom het niet kan en wat hij zelf kan');
+  assert.ok(tekstIn(s.gs[0].gw, /kan alleen bij wie het spel opende/), 'de melding noemt de opener');
   assert.equal(s.hw.coopBijbaanStart('bus', 'Streekbus', null), false);
   lopers.start('bus'); s.step(1); assert.ok(!(s.gs[0].gw.coopBijbaanGast && s.gs[0].gw.coopBijbaanGast.uitn), 'geen uitnodiging');
   let delen = 0; const oud = s.hw.coopDeel; s.hw.coopDeel = (...a) => { delen++; return oud(...a); };

@@ -14,6 +14,7 @@
 // De berichten zijn gewone JSON-gebeurtenissen (k 'bijbaan' van de host, k 'bijbaangast' van een gast): PROTO en CODEC_VERSION blijven 2.
 // Pure logica waar het kan (scripts/coop/bijbaan_test.mjs); de koppeling met het net staat onderaan, net als in multiplayerwedstrijd.js.
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js';
+import { EIGEN_PLAN_TEKST } from './coopstatus.js'; // #819: een gast bij een host-only baan leest wat hij wél kan
 import { lichaamVan } from './coopbestuur.js';
 import { verbondenGasten, spelerNaam } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './spelersregister.js';
@@ -35,6 +36,8 @@ export const BIJBAAN_REGELS = {
   vracht: { rol: 'bijrijder', hulp: 'Rijd mee in de truck van de chauffeur en help met E bij laden en lossen. De chauffeur rijdt.', positie: false, actie: true },
   // #683: drie banen waar een meespeler als passagier of tweede jurylid meedoet en de volle beloning deelt.
   rondvaart: { rol: 'passagier', hulp: 'Stap met E aan boord van de rondvaartboot en vaar mee; je hoort het verhaal en deelt de fooi.', positie: false, actie: false },
+  // #819: de ontspannen tour is hetzelfde bootrondje als de rondvaart, maar zonder tijdsdruk: een passagier kan gewoon aan boord.
+  rondvaarttour: { rol: 'passagier', hulp: 'Stap met E aan boord van de rondvaartboot en vaar het rustige rondje mee; je hoort Tammo en Tessa en deelt de fooi.', positie: false, actie: false },
   veerdienst: { rol: 'passagier', hulp: 'Stap met E aan boord van de veerboot en vaar mee; elke overtocht levert jou ook het volle loon op.', positie: false, actie: false },
   rechtbank: { rol: 'tweede jurylid', hulp: 'Zit in de jury: je ziet de zaak mee, deelt de vergoeding en één fout antwoord wordt door de jury vergeven.', positie: false, actie: false },
   // #683: de vijf banen uit het groeipad, elk met een eigen E-hulp (vanaf de grond of vanuit het voertuig).
@@ -501,7 +504,10 @@ export function bijbaanGastE(world) {
   if (!p || world.coopInVoertuig || !acties || !acties.spotBij) return false;
   const spot = acties.spotBij(p.x, p.y);
   if (!spot) return false;
-  if (!bijbaanMetCoop(spot.id)) return false; // een andere bijbaan: de gewone melding
+  if (!bijbaanMetCoop(spot.id)) { // #819: een host-only baan: zeg waarom én wat de gast intussen zelf kan
+    if (world.addMessage) world.addMessage(`Deze bijbaan kan alleen bij wie het spel opende. ${EIGEN_PLAN_TEKST}`, 7, { kind: 'tip', key: 'eigen-plan' });
+    return true;
+  }
   // Wie al meespeelt in een baan kan er geen tweede bij doen. Wie alleen een uitnodiging heeft of meekijkt (#492)
   // mag wel zijn eigen baan beginnen: hij laat die uitnodiging dan schieten.
   if (G && G.deelt) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.bezig, 3); return true; }
