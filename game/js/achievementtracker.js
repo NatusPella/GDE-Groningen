@@ -25,7 +25,9 @@ import { initLoopbaan, loopbaanOpStat, loopbaanKm, loopbaanTel, getProfiel } fro
 import { initGebieden, updateGebieden, gebiedenOpVondst, getOverzicht, bezoekPlek } from './gebiedenlive.js';
 import { probeerIntocht } from './intochten.js';
 import { maakBron } from './gebiedenbronnen.js';
+import { albumStand, dichtstbijzijnde } from './herkenningsalbum.js'; // #820
 
+let herkT = 0; // #820: hoe vaak we de herkenningspunten in de buurt bekijken
 const NEAR_MISS_SPEED = 12; // m/s: 50 km/u is 13,9 m/s, dus een gewone stadsweg valt binnen bereik
 // Dit is de vrije ruimte tussen de carrosserieen (gap hieronder), niet die tussen rijstrookmiddens.
 // Op een stadsweg liggen de hartlijnen 3,0-3,5 m uit elkaar en is een auto ~1,7-2,0 m breed: de
@@ -140,6 +142,23 @@ export function initAchievementTracker(w) {
   }
 }
 
+// #820: in de buurt van een nog niet gezien herkenningspunt (70 m) komt het
+// eenmalig in de set 'herkenningspunten' en meldt de HUD de stand van die soort.
+function trackHerkenningspunten(dt, w, p, pv) {
+  herkT -= dt;
+  if (herkT > 0) return;
+  herkT = 0.5;
+  const pos = pv || p;
+  if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+  const gezien = new Set((lifetimeSnapshot().sets || {}).herkenningspunten || []);
+  const pt = dichtstbijzijnde(pos.x, pos.y, { gezien, max: 70 });
+  if (!pt) return;
+  if (!recordUnique(w, 'herkenningspunten', pt.id)) return;
+  const stand = albumStand(new Set([...gezien, pt.id]));
+  const rij = stand.perSoort.find((r) => r.soort === pt.soort);
+  w.addMessage(`${pt.naam} gezien${rij ? ` · ${rij.gezien}/${rij.totaal} ${pt.soort}` : ''}`, 3, { kind: 'prestatie', key: 'herk-' + pt.id });
+}
+
 export function updateAchievementTracker(dt, w) {
   world = w;
   if (!document.body.classList.contains('game-started')) return;
@@ -159,6 +178,7 @@ export function updateAchievementTracker(dt, w) {
     trackBezoek(dt, w);
     syncGebiedStats(dt, w);
     updateEierballen(dt, w, p, pv);
+    trackHerkenningspunten(dt, w, p, pv);
   }
   if (eggGroup) eggGroup.visible = !w.pigeonMode;
   trackWorld(dt, w, p, pv);

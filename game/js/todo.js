@@ -14,7 +14,7 @@ import { getSettings } from './settings.js';
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
-import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, EIERBAL_TOTAL, getLifetimeStats } from './achievements.js';
+import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMissionTime, getStat, isUnlocked, getSaveSet, uniqueCount, EIERBAL_TOTAL, getLifetimeStats, lifetimeSnapshot } from './achievements.js';
 import { getSideJobOffers, getSideJobList } from './sidejobs.js';
 import { getPadelSpotsForRender } from './padel.js';
 import { getHeliSpotsForRender, HELI_MEDAL_SCORES } from './helirun.js';
@@ -31,6 +31,7 @@ import { SET_DONE, SET_EGGS } from './dorpsuitjes.js';
 import { VILLAGES, WORLD_END_TOTAL } from './ommelandlines.js';
 import { SET_VERZAMEL, SET_GEHEIM } from './regioleven.js';
 import { loadSeen } from './evenementen.js';
+import { albumStand, dichtstbijzijnde } from './herkenningsalbum.js'; // #820
 import { today as calendarDay } from './calendarday.js';
 import { getRoutes as getRailRoutes } from './railway.js';
 import { paspoort, hint80, treinPlan } from './ommelandpaspoort.js';
@@ -332,9 +333,28 @@ function ommelandItems(world) {
   ];
 }
 
+// #820: het herkenningspunten-album als rij in Verzamelen. Ontdekkingen staan
+// in de prestatieset (life), dus de teller is van deze speler en niet van de wereld.
+function herkenningsItem() {
+  const gezien = new Set((lifetimeSnapshot().sets || {}).herkenningspunten || []);
+  const stand = albumStand(gezien);
+  if (!stand.totaal) return null;
+  const p = worldRef ? hoofdspeler(worldRef) : null;
+  const open = p ? dichtstbijzijnde(p.x, p.y, { gezien }) : null;
+  const rows = stand.perSoort.filter((r) => r.totaal).map((r) => [r.soort.charAt(0).toUpperCase() + r.soort.slice(1), `${r.gezien}/${r.totaal}`]);
+  return {
+    key: 'col:herk', group: 'verzamelen', icon: 'landmark', title: 'Herkenningspunten',
+    status: stand.gezien >= stand.totaal ? 'klaar' : '',
+    meta: 'Kerken, molens en borgen · zoek ze zelf', medal: null, record: `${stand.gezien} van ${stand.totaal} gezien`,
+    goal: open ? { kind: 'place', id: 'herk-' + open.id, name: open.naam, sub: 'Herkenningspunt', x: open.x, y: open.y } : null,
+    detail: { kicker: 'Verzamelen', text: 'Rijd langs een kerk, molen, borg of ander benoemd punt: hij komt eenmalig in je album. Kies de rij voor een route naar het dichtstbijzijnde punt dat je nog niet zag.', rows },
+  };
+}
+
 function collectItems() {
   const eggs = getSaveSet('eierballen').size, secrets = getSaveSet('geheimen').size;
   return [
+    herkenningsItem(),
     { key: 'col:eieren', group: 'verzamelen', icon: 'eierbalTip', title: 'Eierballen zoeken', status: eggs >= EIERBAL_TOTAL ? 'klaar' : '',
       meta: 'Verstopt bij de bezienswaardigheden', medal: null, record: `${eggs} van ${EIERBAL_TOTAL} gevonden`, goal: null,
       detail: { kicker: 'Verzamelen', text: 'Overal in Grunn ligt een eierbal verstopt. Een tip nodig? De wandkaart thuis weet er een paar.', rows: [] } },

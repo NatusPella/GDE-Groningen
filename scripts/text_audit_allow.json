@@ -441,6 +441,30 @@
       "term": "klusjesman",
       "file": "kiekdoarregels",
       "why": "dezelfde grap als in radio.js en de oude sikkomfeed; de opname blijft, bij een heropname vervangen (docs/INCLUSIEVE-TAAL.md)"
+    },
+    {
+      "rule": "naam",
+      "term": "Maria ten Hemelopneming",
+      "file": "herkenningspunten.js",
+      "why": "naam van een bestaand kerkgebouw (echte gebouwen mogen); verschijnt als herkenningspunt in het album, geen personage"
+    },
+    {
+      "rule": "naam",
+      "term": "Maria ten Hemelopnemingkerk",
+      "file": "herkenningspunten.js",
+      "why": "naam van een bestaand kerkgebouw (echte gebouwen mogen); verschijnt als herkenningspunt in het album, geen personage"
+    },
+    {
+      "rule": "naam",
+      "term": "Anna Borema",
+      "file": "herkenningspunten.js",
+      "why": "naam van een bestaand kerkgebouw (echte gebouwen mogen); verschijnt als herkenningspunt in het album, geen personage"
+    },
+    {
+      "rule": "naam",
+      "term": "Johannes de Doper",
+      "file": "herkenningspunten.js",
+      "why": "naam van een bestaand kerkgebouw (echte gebouwen mogen); verschijnt als herkenningspunt in het album, geen personage"
     }
   ]
 }

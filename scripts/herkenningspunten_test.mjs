@@ -46,5 +46,14 @@ ok(ver === null, 'buiten de straal is er niets');
 ok(soortTotalen().length === HERKENNINGSPUNTEN_SOORTEN.length, 'soortTotalen volgt de vaste volgorde');
 ok(soortTotalen().reduce((n, [, c]) => n + c, 0) === 583, 'soortTotalen telt alle punten');
 
+// De koppeling in de code: tracker (70 m, eenmalig) en de Te-doen-rij.
+const trackerSrc = fs.readFileSync(new URL('../game/js/achievementtracker.js', import.meta.url), 'utf8');
+ok(/trackHerkenningspunten\(dt, w, p, pv\)/.test(trackerSrc), 'de tracker draait mee in de update');
+ok(/max: 70/.test(trackerSrc) && /recordUnique\(w, 'herkenningspunten'/.test(trackerSrc), 'tracker: 70 m en eenmalig via recordUnique');
+const todoSrc = fs.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8');
+ok(/herkenningsItem\(\)/.test(todoSrc) && /group: 'verzamelen'/.test(todoSrc) && /dichtstbijzijnde\(p\.x, p\.y/.test(todoSrc), 'Te doen: albumrij met teller en route');
+const docs = fs.readFileSync(new URL('../docs/HERKENNINGSPUNTEN.md', import.meta.url), 'utf8');
+ok(/583/.test(docs) && /recordUnique/.test(docs), 'docs noemen het totaal en de registratie');
+
 console.log(fails ? `${fails} FAIL` : 'herkenningspunten_test ok');
 process.exit(fails ? 1 : 0);

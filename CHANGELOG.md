@@ -9,13 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-## [0.60.0] - 2026-11-09
+- **Er is een herkenningspunten-album: rijd langs een kerk, molen, borg of ander benoemd punt en hij komt eenmalig in je album (#820).** Het telt 583 punten (353 kerken, 96 molens, 23 borgen en meer), staat in Te doen > Verzamelen met een teller per soort en een route naar het dichtstbijzijnde open punt, en ontdekkingen zijn per speler en lokaal.
 
-- **De stad wordt bij het starten gestreamd in plaats van in één keer opgebouwd.** De productiewereld is weer sparse; de benchmark op een schone machine zakt daardoor van 3,5 naar 2,9 GB JS-heap en wint enkele fps, terwijl de tests een dichte kaart blijven gebruiken.
-- **Minder lange frame-hitches als de ring en viaducten binnenstromen (#804).** De wegopbouw is per frame gecapt (4 wegen, 8 tijdens streamen) en respecteert de tijdslimiet ook voor koude wegen; de road-piek in de hitchprobe daalde van 0,9-1,7 s naar 0,27-0,84 s.
-- **Samen spelen legt 1+1=3 uit vóór de start (#811).** In de wachtkamer en op de startkaart staat één regel: elke extra speler geeft alle spelers 50% meer loon, tot 3×; de bedragen zijn ongewijzigd.
-- **De ontspannen rondvaart is een passagiersrol met gedeelde fooi, en een gast bij een bijbaan die alleen de speler die het spel opende kan doen krijgt de eigen-plan-tip (#819).**
-- **Moeilijkheid: Ontspannen, Standaard of Uitdagend in de instellingen, met de stand op de startkaart en per stand gescheiden records (#800).** Standaard is exact het oude gedrag; het skatepark volgt de stand al, de andere activiteiten volgen later.
+## [0.60.0] - 2026-11-09
 
 - **Te doen begint met "Begin hier": de telling en de drie dichtstbijzijnde dingen (#813).** Bovenaan staat hoeveel er nog te doen is en wat de eerstvolgende aanbeveling is; de drie dichtstbijzijnde missies, activiteiten of bijbanen zijn gewone, klikbare rijen. De keuze is een pure functie met een Node-test.
 - **Een mislukte missie zegt nu dat je niets verliest (#814).** In de faalbanner staat "Verlies: geen — je geld en voortgang blijven van jou", solo en in Samen spelen, zonder bedragen of verzekeringen.
@@ -3342,6 +3338,7 @@ De eerste versie: alles wat er tot de eerste desktop-release gebouwd is.
   volledig offline, standaard op volledig scherm.
 - Voor wie het liever zonder app doet: een ZIP met `START DE GAME.bat` die op
   Windows zelf Python regelt en de game in de browser opent.
+
 
 
 
