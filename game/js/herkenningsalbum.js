@@ -34,6 +34,10 @@ for (const p of PUNTEN) {
 
 const alsSet = (gezien) => (gezien instanceof Set ? gezien : new Set(Array.isArray(gezien) ? gezien : []));
 
+// De sleutel in de prestatieset: naam + plek. Twee kerken met dezelfde naam (er zijn er 583 punten
+// maar 490 unieke namen) blijven zo toch twee aparte vondsten.
+export const puntId = (p) => `${p.n}@${p.x},${p.y}`;
+
 // De punten binnen `r` meter van (x, y). Standaard de ontdekkingsstraal.
 export function puntBij(x, y, r = ZICHTBAAR_M) {
   const radius = Math.max(0, Number(r) || 0);
@@ -57,7 +61,7 @@ export function albumStand(gezien) {
   const per = new Map(SOORTEN.map((s) => [s.id, { ...s, gezien: 0 }]));
   let totaalGezien = 0;
   for (const p of PUNTEN) {
-    if (!set.has(p.n)) continue;
+    if (!set.has(puntId(p))) continue;
     totaalGezien++;
     const s = per.get(p.soort);
     if (s) s.gezien++;
@@ -70,7 +74,7 @@ export function dichtstbijzijndeOngezien(x, y, gezien) {
   const set = alsSet(gezien);
   let best = null, bd = Infinity;
   for (const p of PUNTEN) {
-    if (set.has(p.n)) continue;
+    if (set.has(puntId(p))) continue;
     const d = Math.hypot(p.x - x, p.y - y);
     if (d < bd) { bd = d; best = p; }
   }
@@ -84,6 +88,6 @@ export function herkenningsregel(punt, stand) {
   return `Herkenningspunt: ${punt.n}${s ? ` · ${s.gezien}/${s.totaal} ${s.label}` : ''}`;
 }
 
-export function isGezien(gezien, naam) {
-  return alsSet(gezien).has(String(naam || ''));
+export function isGezien(gezien, id) {
+  return alsSet(gezien).has(String(id || ''));
 }

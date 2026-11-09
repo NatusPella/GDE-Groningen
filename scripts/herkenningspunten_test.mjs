@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { HERKENNINGSPUNTEN, HERKENNINGSPUNT_SOORTEN } from '../game/js/herkenningspunten.js';
-import { puntBij, albumStand, dichtstbijzijndeOngezien, herkenningsregel, isGezien, SOORTEN, TOTAAL, ZICHTBAAR_M } from '../game/js/herkenningsalbum.js';
+import { puntBij, albumStand, dichtstbijzijndeOngezien, herkenningsregel, isGezien, puntId, SOORTEN, TOTAAL, ZICHTBAAR_M } from '../game/js/herkenningsalbum.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log(`ok ${naam}`); };
@@ -48,7 +48,7 @@ t('puntBij vindt alleen wat binnen de straal ligt', () => {
 
 t('de telling per soort en het totaal kloppen met de set', () => {
   const eerste = HERKENNINGSPUNTEN.slice(0, 5);
-  const gezien = new Set(eerste.map(([naam]) => naam));
+  const gezien = new Set(eerste.map(([naam, x, y, soort]) => puntId({ n: naam, x, y, soort })));
   const stand = albumStand(gezien);
   assert.equal(stand.gezien, 5);
   assert.equal(stand.totaal, TOTAAL);
@@ -59,18 +59,19 @@ t('de telling per soort en het totaal kloppen met de set', () => {
 });
 
 t('het dichtstbijzijnde open punt slaat geziene punten over', () => {
-  const a = { n: HERKENNINGSPUNTEN[0][0], x: HERKENNINGSPUNTEN[0][1], y: HERKENNINGSPUNTEN[0][2] };
+  const a = { n: HERKENNINGSPUNTEN[0][0], x: HERKENNINGSPUNTEN[0][1], y: HERKENNINGSPUNTEN[0][2], soort: HERKENNINGSPUNTEN[0][3] };
   const eerste = dichtstbijzijndeOngezien(a.x, a.y, []);
-  assert.ok(eerste && eerste.n === a.n, 'het dichtstbijzijnde punt is het punt zelf');
-  const tweede = dichtstbijzijndeOngezien(a.x, a.y, [a.n]);
-  assert.ok(tweede && tweede.n !== a.n);
-  assert.equal(isGezien([a.n], a.n), true);
-  assert.equal(isGezien(new Set(), a.n), false);
+  assert.ok(eerste && eerste.n === a.n && eerste.soort === a.soort, 'het dichtstbijzijnde punt is het punt zelf');
+  const tweede = dichtstbijzijndeOngezien(a.x, a.y, [puntId(a)]);
+  assert.ok(tweede && puntId(tweede) !== puntId(a));
+  assert.equal(isGezien([puntId(a)], puntId(a)), true);
+  assert.equal(isGezien(new Set(), puntId(a)), false);
+  assert.equal(puntId(a), `${a.n}@${a.x},${a.y}`);
 });
 
 t('de meldingsregel noemt de stand van de soort', () => {
   const p = puntBij(HERKENNINGSPUNTEN[0][1], HERKENNINGSPUNTEN[0][2], 1)[0];
-  const stand = albumStand([p.n]);
+  const stand = albumStand([puntId(p)]);
   assert.match(herkenningsregel(p, stand), /^Herkenningspunt: .+ · 1\/\d+ /);
   assert.equal(herkenningsregel(null, stand), '');
   assert.equal(ZICHTBAAR_M, 70);

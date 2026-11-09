@@ -24,7 +24,7 @@ De punten komen uit `game/landmarkkits.json`, dezelfde bron als de modellen van 
 ## Ontdekken en tellen
 
 - Kom je binnen **70 m** van een punt, dan telt het één keer mee. De tracker doet dat in de bestaande 0,5 s-ronde (`achievementtracker.js`), met een ruimtelijke index (`herkenningsalbum.js`) zodat niet elke frame alle 583 punten worden langslopen.
-- De vondst staat in de prestatieset `herkenningspunten` (opslagsleutel `gde-prestaties-v1`): per speler, save-compatibel, en zonder nieuwe opslagsleutel.
+- De vondst staat in de prestatieset `herkenningspunten` (opslagsleutel `gde-prestaties-v1`), met naam plus plek als sleutel: er zijn 583 punten maar 490 unieke namen, dus twee kerken met dezelfde naam tellen allebei. Per speler, save-compatibel en zonder nieuwe opslagsleutel.
 - Bij een vondst verschijnt één korte melding met de stand van die soort, bijvoorbeeld "Herkenningspunt: Martinitoren · 12/353 kerken". De melding is lokaal; er gaat niets over het net.
 - **Te doen › Verzamelen** heeft een rij **Herkenningspunten**: de totale stand, de stand per soort en een route naar het dichtstbijzijnde nog niet geziene punt. Kies je die route, dan werkt hij als elke andere plek (waypoint, "Op de kaart").
 

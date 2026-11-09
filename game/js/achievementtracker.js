@@ -14,7 +14,7 @@ import {
 import { vehicleContacts } from './vehicle.js';
 import { getTrains, getLevelCrossings, TRAIN_TYPES } from './railway.js';
 import { countryWeight } from './countryfield.js';
-import { puntBij, albumStand, herkenningsregel } from './herkenningsalbum.js'; // #820: de 583 herkenningspunten in de provincie
+import { puntBij, albumStand, herkenningsregel, puntId } from './herkenningsalbum.js'; // #820: de 583 herkenningspunten in de provincie
 import { EIERBAL_FIND_PAY, EIERBAL_ALL_BONUS } from './economy.js';
 import { getMissionList, payMedalBonus } from './missionquery.js';
 import { getScene } from './scene3d.js';
@@ -355,7 +355,7 @@ function trackWorld(dt, w, p, pv) {
     }
     // #820: dezelfde 70 m-regel voor het album met de kerken, molens en borgen van de provincie.
     for (const punt of puntBij(p.x, p.y)) {
-      if (!recordUnique(w, 'herkenningspunten', punt.n)) continue;
+      if (!recordUnique(w, 'herkenningspunten', puntId(punt))) continue;
       const stand = albumStand(getSaveSet('herkenningspunten'));
       w.addMessage(herkenningsregel(punt, stand), 4, { kind: 'prestatie', key: 'herkenningspunt' });
     }
