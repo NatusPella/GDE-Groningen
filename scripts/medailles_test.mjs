@@ -74,6 +74,11 @@ t('volgendeTrede: enkelvoud en decimalen (#816)', () => {
   assert.equal(r.tekst, 'nog 0,3 kg tot zilver');
   r = M.volgendeTrede([4, 7.5, 12], 7, { eenheid: 'kg', decimalen: 1 });
   assert.equal(r.tekst, 'nog 0,5 kg tot zilver');
+  // procenten zonder spatie (#817)
+  r = M.volgendeTrede([50, 75, 92], 80, { eenheidAchter: '%' });
+  assert.equal(r.tekst, 'nog 12% tot goud');
+  r = M.volgendeTrede([50, 75, 92], 70, { eenheidAchter: '%' });
+  assert.equal(r.tekst, 'nog 5% tot zilver');
 });
 
 t('volgendeTredeRij vult de uitslagstats, maar niet bij goud of een gek getal (#816)', () => {
@@ -113,7 +118,8 @@ t('de activiteiten tonen bedrag, punten en de volgende trede', () => {
   }
   for (const f of ['kartbaan.js', 'skatepark.js', 'ringrace.js']) assert.match(bron(f), /\['Volgende'/, f + ' noemt de volgende trede in de uitslag');
   // #816: dezelfde regel in de negen attracties met punten, kilo's of tijd
-  for (const f of ['discgolf.js', 'pitchputt.js', 'carbid.js', 'kermis.js', 'hengelen.js', 'klimtoren.js', 'zwembad.js', 'pannenkoek.js', 'waterski.js']) {
+  for (const f of ['discgolf.js', 'pitchputt.js', 'carbid.js', 'kermis.js', 'hengelen.js', 'klimtoren.js', 'zwembad.js', 'pannenkoek.js', 'waterski.js',
+    'carillon.js', 'wandeling.js', 'regatta.js']) {
     const src = bron(f);
     assert.match(src, /volgendeTredeRij\(/, f + ' voegt de volgende-trederegel toe');
     assert.match(src, /from '\.\/medalrules\.js'/, f + ' haalt de regel uit medalrules.js');

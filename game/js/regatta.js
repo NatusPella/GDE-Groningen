@@ -8,6 +8,7 @@ import { buildingAt } from './tileplace.js';
 import { WATER_Y } from './util.js';
 import { createRegatta, stepRegatta, regattaMedaille, regattaVoortgang, REGATTA, windHoek, windOp, besteTrim } from './zeilrules.js';
 import { windSnelheid } from './zeilvaren.js';
+import { volgendeTredeRij } from './medalrules.js'; // #817: de volgende medaille-trede in de uitslag
 import { kiesBaan, richtTijd } from './regattabaan.js';
 import { maakBots, stepBots, speelPlaats, plaatsTekst } from './regattabots.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -102,6 +103,7 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
   const premie = loopbaanVerdien(w, 'race', bel.geld, { xp: bel.xp, n: 1, uniek: 'regatta', ...(plas ? { uniek: PLAS.record } : null) }); // loopbaan (#381)
   const plaats = speelPlaats(rr, hoofdspeler(w).x, hoofdspeler(w).y, r.bots);
   const stats = [['Plaats', plaatsTekst(plaats, r.bots.length + 1)], ['Tijd', fmtTime(rr.tijd)], ['Richttijd', fmtTime(rr.richttijd)], ['Tonnen', String(rr.gerond)]];
+  volgendeTredeRij(stats, [...REGATTA.medaille].reverse().map((f) => f * rr.richttijd), rr.tijd, { medal, lager: true, klok: true });
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   gameUi.showBanner({ kind: medal ? 'pass' : 'fail', title: medal === 3 ? (plas ? 'WINNAAR OP DE HOORNSE PLAS' : 'WINNAAR VAN DE REGATTA') : medal ? 'MOOI GEVAREN' : 'UITGEVAREN', reason: medal ? 'Twee rondes langs alle tonnen' : 'Je was niet snel genoeg voor een medaille: let op de wind', reward: premie, stats });

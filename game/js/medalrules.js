@@ -67,7 +67,7 @@ export function klokTekst(sec) {
 // De eerstvolgende trede (#672): "nog 0:04 tot zilver". `drempels` zijn de grenzen van brons, zilver
 // en goud in de eenheid van de activiteit; `lager` betekent: hoe lager hoe beter (tijd, slagen).
 // Geeft { klaar, medal, nodig, tekst } of { onbekend: true } als de waarde geen getal is.
-export function volgendeTrede(drempels, waarde, { lager = false, eenheid = '', eenheid1 = '', decimalen = 0, klok = false } = {}) {
+export function volgendeTrede(drempels, waarde, { lager = false, eenheid = '', eenheid1 = '', eenheidAchter = '', decimalen = 0, klok = false } = {}) {
   const grenzen = Array.isArray(drempels) ? drempels : [];
   const w = Number(waarde);
   if (!Number.isFinite(w)) return { onbekend: true, klaar: false, tekst: '' };
@@ -83,7 +83,8 @@ export function volgendeTrede(drempels, waarde, { lager = false, eenheid = '', e
   const cijfers = Math.max(0, Math.floor(Number(decimalen) || 0));
   const getal = cijfers ? nodig.toLocaleString('nl-NL', { minimumFractionDigits: cijfers, maximumFractionDigits: cijfers }) : Math.round(nodig).toLocaleString('nl-NL');
   const woord = nodig === 1 && eenheid1 ? eenheid1 : eenheid;
-  const waardeTekst = klok ? klokTekst(nodig) : `${getal}${woord ? ` ${woord}` : ''}`;
+  const staart = woord ? ` ${woord}` : (eenheidAchter ? eenheidAchter : ''); // #817: "%" zonder spatie
+  const waardeTekst = klok ? klokTekst(nodig) : `${getal}${staart}`;
   return { klaar: false, medal: volgende.medal, nodig, tekst: `nog ${waardeTekst} tot ${MEDAILLES[volgende.medal].toLowerCase()}` };
 }
 
