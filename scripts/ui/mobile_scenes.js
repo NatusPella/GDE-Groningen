@@ -83,6 +83,7 @@ function audit(name) {
     for (const e of hud.querySelectorAll('*')) {
       if (!visible(e)) continue;
       const cs = getComputedStyle(e);
+      if (cs.clipPath && /inset\(50%\)/.test(cs.clipPath)) continue; // sr-only, geen zichtbare tekst
       const box = R(e);
       if ((cs.position === 'absolute' || cs.position === 'fixed') && box.w > 24 && box.h > 12 && box.w * box.h < 0.6 * W * H && !inBlock.has(e.parentElement) && (e.textContent.trim() || e.querySelector('canvas,svg') || e.tagName === 'CANVAS')) {
         blocks.push({ n: nameOf(e).slice(0, 48), ...box });

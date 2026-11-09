@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Op een telefoon in landschap schuift de voertuig-/racekaart links van de aanraakknoppen en is de wapentekst 12 px (#828).** De HUD-meting op 800×360 geeft geen overlap en geen kleine tekst meer; de audit telt verborgen schermlezertekst niet meer mee.
+
 ## [0.60.2] - 2026-11-09
 
 - **Moeilijkheid werkt nu ook buiten het skatepark: zwembad, klimtoren, carillon, hengelen, pannenkoekenschip, waterski en de fietsronde schalen hun tijdslimiet en medailles per stand, en verhaalmissies hun tijdslimiet, vensters en medaille-eisen (#800).** Standaard is exact het oude gedrag; records staan per stand apart en oude opgeslagen spellen blijven werken.
