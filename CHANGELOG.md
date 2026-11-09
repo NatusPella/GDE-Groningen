@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **De provincie moet je nu zelf ontdekken (#825).** Elke streek begint onbekend: op de kaart zie je van zo'n streek geen naam, geen streeklabel en geen activiteiten-iconen, maar de wereld, de wegen, het water, je eigen positie en de missies blijven gewoon staan en berijdbaar. Je ontdekt een streek door er zelf te komen of door het uitkijkpunt van die streek te gebruiken (E). Zijn alle missies van de streek klaar en alle uitkijkpunten gebruikt, dan komt er een stempel op de kaart en reis je op de kaart 10% sneller naar die streek. De ontdekking staat in je eigen profiel (gde-verkenning-v1), dus in Samen spelen ziet een gast zijn eigen onbekende streken en kan hij niets van de opener kapotmaken; de wereld en de punten zijn voor iedereen gelijk.
 - **De moeilijkheidsstand geldt nu voor de verhaalmissies en het sidejobloon (#800).** Tijdslimieten en -vensters, medaille- en schadedrempels, missieloon en het rondebasisloon van bijbanen schalen mee; records en medailles zijn per stand gescheiden. Standaard blijft precies het oude gedrag.
 - **De eierenmissie zegt nu dat je onder 30 km/u moet blijven, en waarschuwt als je te hard rijdt (#824).** De grens staat in de HUD naast de eierteller en in de intro; een korte uitschieter kost niet meteen de hele ronde, want de straf is iets milder.
 - **Trekkers en ander langzaam landverkeer gaan naar de kant als je van achteren veel sneller aankomt (#823).** Zo hoef je op een smalle polderweg niet tegen een stilstaande trekker te eindigen.
