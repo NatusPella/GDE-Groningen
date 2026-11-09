@@ -461,6 +461,7 @@ let root = null;
 let sheet = null;
 let open = false;
 let input = null;
+import { playerBusy } from './busy.js'; // #800: moeilijkheid wisselen alleen buiten een lopende missie/activiteit
 let world = null;
 let tab = HOME;
 // how the open section was reached: 'home' (inside the menu: Esc goes back
@@ -1409,6 +1410,11 @@ function pickerState(pk) {
 
 function stepPicker(pk, dir) {
   if (!pk) return;
+  // #800: de stand ligt vast zolang een missie, activiteit of bijbaan loopt; de knop doet dan niets.
+  if (pk.dataset.setting === 'difficulty' && world && playerBusy(world).busy) {
+    world.addMessage('Moeilijkheid wissel je buiten een missie of activiteit.', 3);
+    return;
+  }
   const { options, i } = pickerState(pk);
   const next = Math.min(options.length - 1, Math.max(0, i + dir));
   if (next === i) return;
