@@ -52,6 +52,9 @@ const args = ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--w
   // with other windows over this one Chromium would throttle it as occluded or backgrounded: a measuring run must not be slowed by that
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion', `--smoke-test=${path.join(OUT, name + '.png')}`,
   `--bench-eval=${path.join(HERE, 'hook.js')}`, `--perf-script=${scriptFile}`];
+// confined Windows sessions (and some CI images) cannot create the sandbox's profile;
+// an explicit opt-in keeps the default run sandboxed.
+if (process.env.GDE_NO_SANDBOX === '1') args.push('--no-sandbox');
 // a switch in the extra arguments replaces the default one of the same name (--window-size=1280x720 for a smaller window); the shell reads the first
 for (const x of extra) { const n = x.split('=')[0]; const i = args.findIndex((q, k) => k > 0 && q.split('=')[0] === n); if (i > 0) args.splice(i, 1); }
 args.push(...extra);
