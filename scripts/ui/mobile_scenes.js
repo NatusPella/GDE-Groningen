@@ -187,5 +187,21 @@ if (want('voortgang')) await guard('voortgang', async () => {
   await shot('voortgang', 400);
   PM.closePauseMenu();
 });
+// #809: met een controller (`pad-active`) is de focusring crème, niet groen.
+if (want('focusring')) await guard('focusring', async () => {
+  teleport(...P(100, 77));
+  PM.openPauseMenu('overzicht');
+  await sleep(1500);
+  document.documentElement.classList.add('pad-active');
+  const btn = document.querySelector('#pause-menu [data-action="resume"], #pause-menu button');
+  if (!btn) throw new Error('geen knop in het pauzemenu');
+  btn.focus();
+  await sleep(300);
+  const cs = getComputedStyle(btn);
+  out.push({ name: 'focusring', outline: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}`, focused: document.activeElement === btn, cream: cs.outlineColor === 'rgb(240, 237, 228)', green: cs.outlineColor === 'rgb(63, 201, 122)' });
+  await shot('focusring', 500);
+  document.documentElement.classList.remove('pad-active');
+  PM.closePauseMenu();
+});
 clearInterval(skipper);
 return JSON.stringify(out);
