@@ -15,8 +15,9 @@ export function missieRijen(save) {
     if (!r) continue;
     const fails = Math.max(0, r.fails | 0);
     const done = Math.max(0, r.done | 0);
+    const earned = Math.max(0, r.earned | 0);
     const pogingen = fails + done;
-    rows.push({ index: Number(i), label: r.label || `missie ${Number(i) + 1}`, fails, done, pogingen, failRatio: pogingen ? fails / pogingen : 0 });
+    rows.push({ index: Number(i), label: r.label || `missie ${Number(i) + 1}`, fails, done, earned, pogingen, failRatio: pogingen ? fails / pogingen : 0 });
   }
   return rows.sort((a, b) => b.failRatio - a.failRatio || b.pogingen - a.pogingen);
 }
@@ -26,3 +27,4 @@ export function financienRijen(save) {
   const map = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
   return { in: map(t.in), out: map(t.out) };
 }
+

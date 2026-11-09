@@ -39,7 +39,7 @@ import { startPigeonMode, stopPigeonMode, getPigeonFlight, summonDiveGull } from
 import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { MISSION_IDS, MISSION_STORY_ORDER, missionCode, STEPS, missionIndexOf } from './storyarc.js';
 import { requestRespawn } from './world.js';
-import { getMissionRecord, recordStat, recordMissionFail, recordMissionDone } from './achievements.js';
+import { getMissionRecord, recordStat, recordMissionFail, recordMissionDone, recordMissionEarned } from './achievements.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { animateSkutsjeRig } from './models3d_vehicles.js';
 import { setMuseumCaseStolen } from './museum3d.js';
@@ -1239,6 +1239,7 @@ function succeed(world, def) {
   const aantal = deeln.filter((s) => s !== 0).length + (mee ? 1 : 0);
   const reward = metGroepsbonus(rewardRuw, aantal);
   const bonus = reward - rewardRuw;
+  recordMissionEarned(world, i, def.label, reward); // #830: inkomsten per missie voor het playtestrapport
   const reason = def.type === 'boat' ? rondvaartOutro() : def.outro || def.label;
   // Tegen elkaar (#438): de buit van de kraak gaat naar wie het meest deed, niet gelijk over iedereen.
   // 'Samen' (en alleen) betaalt precies zoals voorheen; de gastheer krijgt in 'tegen' zijn eigen deel en
@@ -3802,6 +3803,7 @@ export const missionDebug = {
 
 // The 3D markers live in missionmarker3d.js (a leaf, so scene3d.js need not import this module).
 export { MARKER_COLOR_ACTIVE, buildMissionMarker3D, updateMissionMarker3D, buildWaypointDotMesh3D } from './missionmarker3d.js';
+
 
 
 

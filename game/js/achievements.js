@@ -334,7 +334,7 @@ function loadLife() {
       for (const [i, r] of Object.entries(d.missionTries)) {
         const idx = Number(i);
         if (!Number.isInteger(idx) || idx < 0 || !r || typeof r !== 'object') continue;
-        life.missionTries[idx] = { fails: Math.max(0, r.fails | 0), done: Math.max(0, r.done | 0), label: typeof r.label === 'string' ? r.label.slice(0, 60) : '' };
+        life.missionTries[idx] = { fails: Math.max(0, r.fails | 0), done: Math.max(0, r.done | 0), earned: Math.max(0, r.earned | 0), label: typeof r.label === 'string' ? r.label.slice(0, 60) : '' };
       }
     }
     if (d.challenges && typeof d.challenges === 'object') {
@@ -377,9 +377,10 @@ function mergeStored() {
     }
   }
   for (const [i, r] of Object.entries(other.missionTries || {})) {
-    const cur = life.missionTries[i] || (life.missionTries[i] = { fails: 0, done: 0, label: '' });
+    const cur = life.missionTries[i] || (life.missionTries[i] = { fails: 0, done: 0, earned: 0, label: '' });
     cur.fails = Math.max(cur.fails || 0, r.fails || 0);
     cur.done = Math.max(cur.done || 0, r.done || 0);
+    cur.earned = Math.max(cur.earned || 0, r.earned || 0);
     if (r.label) cur.label = r.label;
   }
   for (const [id, r] of Object.entries(other.challenges || {})) {
@@ -589,7 +590,7 @@ export const missieKlaarId = (i) => (MISSION_GOALS[i] ? `m${i + 1}_klaar` : null
 // prestatieset mee in de save; er is geen aparte opslagsleutel.
 function missionTriesFor(i, label) {
   const key = String(i);
-  const r = life.missionTries[key] || (life.missionTries[key] = { fails: 0, done: 0, label: '' });
+  const r = life.missionTries[key] || (life.missionTries[key] = { fails: 0, done: 0, earned: 0, label: '' });
   if (label) r.label = String(label).slice(0, 60);
   return r;
 }
@@ -606,6 +607,18 @@ export function recordMissionDone(w, i, label = '') {
   if (!Number.isInteger(i) || i < 0 || gated()) return false;
   if (w) world = w;
   missionTriesFor(i, label).done += 1;
+  markDirty(true);
+  return true;
+}
+
+// #830: wat een missie aan geld opbracht (voor het playtestrapport; de som
+// wordt niet dubbel geteld bij het laden van een save: max-merge).
+export function recordMissionEarned(w, i, label = '', amount = 0) {
+  if (!Number.isInteger(i) || i < 0 || gated()) return false;
+  const bedrag = Math.max(0, Math.round(Number(amount) || 0));
+  if (!bedrag) return false;
+  if (w) world = w;
+  missionTriesFor(i, label).earned = (missionTriesFor(i, label).earned || 0) + bedrag;
   markDirty(true);
   return true;
 }
@@ -663,7 +676,7 @@ export function getAchievementSaveData() {
     // #829: de missierecords met faalcounters gaan mee voor de playtest-export
     missions: pack(life.missions),
     missionModes: Object.fromEntries(Object.entries(life.missionModes).map(([mode, map]) => [mode, pack(map || {})])),
-    missionTries: Object.fromEntries(Object.entries(life.missionTries).map(([i, r]) => [i, { fails: r.fails | 0, done: r.done | 0, label: r.label || '' }])),
+    missionTries: Object.fromEntries(Object.entries(life.missionTries).map(([i, r]) => [i, { fails: r.fails | 0, done: r.done | 0, earned: r.earned | 0, label: r.label || '' }])),
   };
 }
 
@@ -696,11 +709,13 @@ export function applyAchievementSaveData(d) {
   for (const [i, r] of Object.entries(d.missionTries || {})) {
     const idx = Number(i);
     if (!Number.isInteger(idx) || idx < 0 || !r) continue;
-    const cur = life.missionTries[idx] || (life.missionTries[idx] = { fails: 0, done: 0, label: '' });
+    const cur = life.missionTries[idx] || (life.missionTries[idx] = { fails: 0, done: 0, earned: 0, label: '' });
     const fails = r.fails | 0;
     if (fails > (cur.fails || 0)) { cur.fails = fails; merged = true; }
     const done = r.done | 0;
     if (done > (cur.done || 0)) { cur.done = done; merged = true; }
+    const earned = r.earned | 0;
+    if (earned > (cur.earned || 0)) { cur.earned = earned; merged = true; }
     if (typeof r.label === 'string' && r.label) cur.label = r.label.slice(0, 60);
   }
   if (merged) markDirty(true);
@@ -857,5 +872,6 @@ function showNextToast() {
     toastTimer = setTimeout(showNextToast, 450);
   }, Math.max(TOAST_S, 1.2 + 0.06 * (String(a.title).length + String(a.desc || '').length)) * 1000);
 }
+
 
 

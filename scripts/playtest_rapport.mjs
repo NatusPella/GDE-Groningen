@@ -19,9 +19,9 @@ try {
 
 const rows = missieRijen(save);
 console.log(`Missies met minstens één poging: ${rows.length}`);
-console.log('faalratio  pogingen  fails  klaar  missie');
+console.log('faalratio  pogingen  fails  klaar   verdiend  missie');
 for (const r of rows) {
-  console.log(`${String(Math.round(r.failRatio * 100)).padStart(3)}%${' '.repeat(9)}${String(r.pogingen).padStart(4)}${String(r.fails).padStart(8)}${String(r.done).padStart(7)}  ${r.label}`);
+  console.log(`${String(Math.round(r.failRatio * 100)).padStart(3)}%${' '.repeat(9)}${String(r.pogingen).padStart(4)}${String(r.fails).padStart(8)}${String(r.done).padStart(7)}  €${String(r.earned).padStart(7)}  ${r.label}`);
 }
 
 const fin = financienRijen(save);
