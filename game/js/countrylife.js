@@ -250,7 +250,8 @@ function segDir(a) {
 function realPos(a) {
   const A = a.road.pts[a.si];
   const [ux, uy] = segDir(a);
-  const lat = a.road.oneway ? 0 : Math.min((a.road.width || 5) / 4, 2.2) * a.dir;
+  // #823: een langzame trekker voor een snellere speler gaat naar de kant, zodat je er langs kunt.
+  const lat = (a.road.oneway ? 0 : Math.min((a.road.width || 5) / 4, 2.2) * a.dir) + (a.shoulder || 0) * 1.2 * a.dir;
   return [A[0] + ux * a.t - uy * lat, A[1] + uy * a.t + ux * lat];
 }
 const realTypes = (kind) => (kind <= 3 ? ['car'] : kind === 7 ? ['car', 'cyclist', 'car'] : ['tractor', 'cyclist', 'car', 'car', 'tractor', 'cyclist', 'car', 'car', 'quad']);
@@ -361,7 +362,13 @@ function stepRealTraffic(a, dt, world) {
   }
   const rx = ox - wx, ry = oy - wy;
   const ahead = rx * hx + ry * hy, side = Math.abs(-rx * hy + ry * hx);
+  // #823: de speler komt van achteren veel sneller aan: de trekker gaat naar de kant en houdt in,
+  // zodat de speler er langs kan in plaats van tegen een onzichtbare muur te eindigen.
+  const wilPasseren = !!v && ahead < 0 && -ahead < 32 && side < 3.2 && Math.abs(v.speed) > a.speed + 4;
+  a.shoulder = (a.shoulder || 0) + ((wilPasseren ? 1 : 0) - (a.shoulder || 0)) * Math.min(1, dt * 1.5);
+  a.yield = wilPasseren;
   let want = a.vmax;
+  if (wilPasseren) want = Math.min(want, Math.max(2, a.vmax * 0.45));
   if (ahead > 0 && ahead < 18 && side < laneClear(a, v)) want = ahead < 6 ? 0 : a.vmax * (ahead - 6) / 12;
   a.speed += (want - a.speed) * Math.min(1, dt * (want < a.speed ? 3 : 0.8));
   let step = a.speed * dt;
