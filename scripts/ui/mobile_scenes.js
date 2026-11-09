@@ -203,5 +203,19 @@ if (want('focusring')) await guard('focusring', async () => {
   document.documentElement.classList.remove('pad-active');
   PM.closePauseMenu();
 });
+// #820: de albumrij in Te doen > Verzamelen, met zijn detail (per-soort-tellers).
+if (want('album')) await guard('album', async () => {
+  teleport(...P(100, 77));
+  await settle();
+  PM.openPauseMenu('todo');
+  for (let i = 0; i < 25 && !document.querySelector('#pause-menu .pm-panel:not([hidden])'); i++) await sleep(200);
+  const row = document.querySelector('[data-todo="col:herkenningspunten"]');
+  if (!row) throw new Error('geen herkenningspunten-rij in Te doen');
+  row.scrollIntoView({ block: 'center' });
+  await sleep(300);
+  out.push({ name: 'album', found: true, text: (row.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 160) });
+  await shot('album', 400);
+  PM.closePauseMenu();
+});
 clearInterval(skipper);
 return JSON.stringify(out);
