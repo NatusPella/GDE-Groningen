@@ -8,6 +8,7 @@ import { showCard } from './hudcards.js';
 import { samenStatus, toelichtingVan } from './coopstatus.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, DIFFICULTY } from './difficulty.js';
+import { laagVan } from './activiteitlaag.js'; // #800: de intrinsieke tweede laag naast de medaille
 import { GROEPSBONUS_KORT } from './groepsbonus.js'; // (#811) dezelfde 1+1=3-regel als de wachtkamer
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -160,6 +161,8 @@ export function startkaartRegels(id, { record = null, difficulty = null } = {}) 
   const regels = [`Stand: ${DIFFICULTY[mode].label}`]; // #800: de gekozen stand staat op elke startkaart
   if (k.medailles) regels.push(`Medailles: brons ${k.medailles[0]} · zilver ${k.medailles[1]} · goud ${k.medailles[2]}`);
   if (k.beloning) regels.push(`Beloning: ${k.beloning}`);
+  const laag = laagVan(id);
+  if (laag) regels.push(`Tweede laag: ${laag}`); // #800: wat er na de medaille nog te halen is, zonder nieuwe teller
   const s = samenStatus('activiteit', id);
   if (s) {
     const woord = s === 'werkt' ? 'ja, met de groep' : s === 'deels' ? 'deels' : 'nog niet samen';
