@@ -101,6 +101,7 @@ GDE is geen AAA-product en hoeft dat niet te zijn: één echte stad uit OpenStre
 | [#816](https://github.com/NatusPella/GDE-Groningen/issues/816) | Volgende medaille-trede in de uitslag van negen attracties | de goedkoopste herspeelprikkel ("nog 3 slagen tot zilver"); #672 was er wel, maar werd maar op drie plekken gebruikt |
 | [#817](https://github.com/NatusPella/GDE-Groningen/issues/817) | Zelfde regel voor carillon, wandeling en regatta | eigen eenheden: procenten, tempo in m/s en richttijd-factor |
 | [#818](https://github.com/NatusPella/GDE-Groningen/issues/818) | Kiekdoar meldt overvallen en gewonnen races | media die de daden van de speler benoemen (GTA IV-radio, GTA V-satire) |
+| [#819](https://github.com/NatusPella/GDE-Groningen/issues/819) | Ontspannen rondvaart als passagier samen; eigen-plan-tip bij host-only bijbanen | een gast moet altijd iets kunnen doen en nooit alleen "kan niet" lezen (freemode als sociaal systeem) |
 
 ---
 
