@@ -90,6 +90,16 @@ html.touch-device.touch-portrait #hud .pl-kick i { width: 42px; }
 html.touch-device #pause-menu .pm-inner.pm-game { scrollbar-width: thin; scrollbar-color: rgba(240, 237, 228, 0.35) transparent; }
 /* small HUD texts stay at 12 px on screen after the phone's HUD scale (0.62-0.8) */
 html.touch-device #hud :is(small, .hud-key, .ach-kicker, .ach-desc, .ach-pct, .pf-time, .pf-more, .nl-sub, .hud-mission-progress, .np-artist, .hud-weapon-text, .hud-race span, .hud-race b, .wp-secondary .wp-text b) { font-size: max(12px, calc(12px / var(--ui, 1))); }
+/* #826: de plaatsnaam is een tekststrip, geen volle breedte; laat hem om de tekst krimpen
+   zodat hij niet onder de bovenste knoppen uitkomt. De missiekaart krijgt op een smal
+   scherm een echte breedte (de oude formule werd negatief) en schuift boven de
+   aanraakknoppen. De prestatiekaart en de secundaire waypoint-hint blijven binnen beeld. */
+html.touch-device #hud .hud-place { left: 0; right: 0; width: fit-content; margin-left: auto; margin-right: auto; }
+html.touch-device #hud .hud-mission { max-width: calc(100vw / var(--ui, 1) - 40px); bottom: calc(var(--hud-g-floor, 225px) + 10px + 130px / var(--ui, 1)); }
+html.touch-device:not(.touch-portrait) #hud .hud-mission { bottom: calc(var(--hud-g-floor, 225px) + 10px + 60px / var(--ui, 1)); }
+html.touch-device #hud .ach-toast { bottom: calc(var(--mm-bottom, 46px) + var(--mm-size, 250px) + 14px + 180px / var(--ui, 1)); }
+html.touch-device:not(.touch-portrait) #hud .ach-toast { bottom: calc(var(--mm-bottom, 46px) + var(--mm-size, 250px) + 14px + 60px / var(--ui, 1)); }
+html.touch-device:not(.touch-portrait) #hud .hud-nowplaying { display: none; }
 /* De pauzemenu heeft in portret een eigen smalle indeling (pausemenu.css). Geen
    "Draai je toestel"-banner meer: die bedekte juist de rail bovenaan (#805). */
 #touch-ui .t-left-btns, #touch-ui .t-right-btns { position: absolute; bottom: env(safe-area-inset-bottom); }
@@ -372,3 +382,4 @@ export function initTouch(input, world, hooks = {}) {
   window.addEventListener('blur', releaseAll);
   return true;
 }
+

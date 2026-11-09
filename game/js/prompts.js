@@ -559,12 +559,12 @@ function placeWp(slot, c, primary, hold = null) {
     slot.w = 0;
   }
   slot.el.classList.toggle('dim', !!c.dim);
-  if (!slot.w) slot.w = slot.chip.offsetWidth + 40;
-  // screen px -> px inside the zoomed #hud
+  if (!slot.w) slot.w = slot.chip.offsetWidth;
+  // screen px -> px inside the zoomed #hud; +18 px is the chip's own offset from the anchor
   const ui = getUiScale();
   const w = slot.w * ui;
   const flip = slot.el.classList.contains('flip');
-  if (!flip && pos.sx + w > window.innerWidth - 12 * ui) slot.el.classList.add('flip');
+  if (!flip && pos.sx + (w + 18) * ui > window.innerWidth - 8 * ui) slot.el.classList.add('flip');
   else if (flip && pos.sx + w < window.innerWidth - 60 * ui) slot.el.classList.remove('flip');
   slot.el.style.transform = `translate3d(${(pos.sx / ui).toFixed(1)}px, ${(pos.sy / ui).toFixed(1)}px, 0)`;
   if (!slot.shown) {

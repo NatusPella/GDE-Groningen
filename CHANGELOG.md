@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- **Op een telefoon zijn de Pauze- en Meer-knop nu 48 px (minstens 44 px op het scherm), staat de resterende HUD-tekst op de 12-px-vloer en overlapt de Vuur-knop niet meer met Meer (#826, eerste deel).** De HUD-blokken op de onderrand en de nog buiten beeld vallende toast en waypoint-hint volgen in hetzelfde issue.
+- **Op een telefoon zijn de Pauze- en Meer-knop 48 px, staat alle HUD-tekst op de 12-px-vloer, overlappen knoppen en HUD-blokken elkaar niet meer en blijven de prestatiekaart en de waypoint-hint binnen beeld (#826).** De plaatsnaam krimpt om zijn tekst, de missiekaart krijgt op een smal scherm een echte breedte en schuift boven de aanraakknoppen; in landschap vervalt de radiokaart die onder Rennen lag.
 - **De controllerring is overal dezelfde crème ring en de Samen-spelen-pings volgen de kleurenblindpaletten (#809).** Geen groene controllerring meer; de pingkleuren komen uit `markerColors()`.
 
 ## [0.60.1] - 2026-11-09
