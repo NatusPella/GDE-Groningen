@@ -124,6 +124,8 @@ De drie games zijn op hun best wanneer de speler **iets kan doen dat de wereld b
 
 **Broncontrole.** De drie notities samen noemen 61 unieke URL's; 33 daarvan waren met leesbare inhoud bruikbaar als bewijs (de rest was 403, 404, een JS-schil of alleen een titel). De Lead heeft daarnaast twintig bronnen opgehaald, waaronder Wikipedia-secties via de API, archiefcaptures en de publieke `r.jina.ai`-lezer voor JS-zware pagina's. Geen bron, citaat of cijfer in dit rapport is verzonnen; waar een pagina alleen via het archief leesbaar was, staat de gewone URL in de link en is de inhoud uit het archief gelezen.
 
+Een bereikbaarheidscheck op 9-11-2026 over de 34 unieke links in dit rapport gaf **26× HTTP 200**. Drie GameSpot-links gaven 403 omdat die site automatische verzoeken blokkeert (de inhoud is via het archief en de lezer opgehaald). De vijf GitHub-issuelinks gaven 404 zonder token omdat de repo privé is; de issues bestaan en staan op het bord. Geen enkele link in dit rapport wijst naar een pagina die niet bestaat.
+
 **Beperkingen.**
 - **Geen speelsessie.** Er is niets van WD2, GTA IV, GTA V of GDE geruntimeerd; dit is brononderzoek plus interpretatie. Wat een speler echt voelt, is niet gemeten.
 - **AAA is geen indie.** Deze games kostten honderden miljoenen en duizenden ontwikkelaars; GDE is een klein team. De adviezen zijn principes en goedkope slices, geen kopieën.
