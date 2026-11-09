@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- **De moeilijkheidsstand geldt nu voor de verhaalmissies (#800).** Tijdslimieten en -vensters, medaille- en schadedrempels en het loon schalen mee; records en medailles zijn per stand gescheiden. Standaard blijft precies het oude gedrag.
+- **De moeilijkheidsstand geldt nu voor de verhaalmissies en het sidejobloon (#800).** Tijdslimieten en -vensters, medaille- en schadedrempels, missieloon en het rondebasisloon van bijbanen schalen mee; records en medailles zijn per stand gescheiden. Standaard blijft precies het oude gedrag.
 - **De eierenmissie zegt nu dat je onder 30 km/u moet blijven, en waarschuwt als je te hard rijdt (#824).** De grens staat in de HUD naast de eierteller en in de intro; een korte uitschieter kost niet meteen de hele ronde, want de straf is iets milder.
 - **Trekkers en ander langzaam landverkeer gaan naar de kant als je van achteren veel sneller aankomt (#823).** Zo hoef je op een smalle polderweg niet tegen een stilstaande trekker te eindigen.
 - **Overzicht heeft nu één blok "Je voortgang" dat loopbaan, bijbanen en Veroverd in gewone taal naast elkaar zet (#821).** Je ziet wat elke lus belooft en wat de volgende stap is, zonder een vierde teller.
