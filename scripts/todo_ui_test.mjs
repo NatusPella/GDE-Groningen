@@ -59,5 +59,17 @@ t('de opmaak ervoor staat in de menustijlen', () => {
   assert.match(css, /#pause-menu \.m-li \.td-ico \{/);
 });
 
+t('Overzicht heeft één inklapbaar blok "Je voortgang" met de drie lussen (#821)', () => {
+  const td = lees('todoui.js');
+  assert.match(td, /function voortgangHtml\(\)/, 'het blok heeft een eigen opbouwer');
+  assert.match(td, /disc\('progress', 'Je voortgang', 'Drie lussen naast elkaar'/, 'het blok is inklapbaar');
+  assert.match(td, /voortgangHtml\(\)/, 'het staat in het Overzicht');
+  assert.match(td, /loopbaanSamenvatting\(\)/, 'de loopbaan komt uit loopbaanlive');
+  assert.match(td, /getSideJobList\(\)/, 'de bijbanen komen uit sidejobs');
+  assert.match(td, /gebiedenSamenvatting\(ov\.profiel, ov\.ind\)/, 'Veroverd komt uit de gebieden');
+  assert.match(td, /Herhalen maakt één baan beter, variëren maakt je loopbaan breder, en alles in een gebied maakt je wijkheld/, 'de zin onderscheidt de drie lussen');
+  assert.ok(!/gde-.*voortgang|localStorage/.test(td.slice(td.indexOf('function voortgangHtml'), td.indexOf('// help:'))), 'geen nieuwe opslagsleutel');
+});
+
 if (process.exitCode) console.log(`todo_ui_test: ${n} tests, mislukt`);
 else console.log(`todo_ui_test: ${n}/${n} ok`);

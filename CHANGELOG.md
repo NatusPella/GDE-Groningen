@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Overzicht heeft één inklapbaar blok "Je voortgang": loopbaan, bijbanen en Veroverd naast elkaar in gewone taal (#821).** De getallen komen uit de bestaande systemen; er is geen nieuwe teller, balk of opslagsleutel. Eén zin maakt het verschil tussen de drie lussen duidelijk.
 - **Er is een herkenningspunten-album: rijd langs een kerk, molen, borg of ander benoemd punt en hij komt eenmalig in je album (#820).** Het telt 583 punten (353 kerken, 96 molens, 23 borgen en meer), staat in Te doen > Verzamelen met een teller per soort en een route naar het dichtstbijzijnde open punt, en ontdekkingen zijn per speler en lokaal.
 
 ## [0.60.0] - 2026-11-09

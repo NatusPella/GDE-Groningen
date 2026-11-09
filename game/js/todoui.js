@@ -18,6 +18,11 @@ import { fillBars, countTo } from './motion.js';
 import { placeShot } from './placeshot.js';
 import { todayInfo, todaySpecial, upcoming } from './calendarday.js';
 import { calIcon } from './calendar.js';
+import { loopbaanSamenvatting } from './loopbaanlive.js';
+import { VAK_IDS } from './loopbaan.js';
+import { getSideJobList } from './sidejobs.js';
+import { getOverzicht } from './gebiedenlive.js';
+import { samenvatting as gebiedenSamenvatting } from './gebieden.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PART_IDS = Object.keys(PARTS);
@@ -199,6 +204,27 @@ function tilesHtml(world, extra) {
     tile(ICON.pin, 'Gevonden', `${found}/${all}`, all ? Math.round((found / all) * 100) : 0, 'todo') + '</div>';
 }
 
+// #821: de drie progressielussen in gewone taal naast elkaar. De getallen komen
+// uit de systemen die ze al bijhouden; er is geen vierde balk en geen nieuwe
+// opslag. Loopbaan: breedte (vakken), bijbanen: diepte (niveau), Veroverd: afmaken.
+function voortgangHtml() {
+  const loop = loopbaanSamenvatting();
+  const banen = getSideJobList();
+  const niveau2 = banen.filter((b) => b.level >= 2).length;
+  const ov = getOverzicht();
+  const stand = ov ? gebiedenSamenvatting(ov.profiel, ov.ind) : null;
+  const titel = loop.hoogste && loop.hoogste.titel ? loop.hoogste.titel : 'nog geen titel';
+  const regel = (kop, tekst) => `<div class="m-li pm-row"><span class="nm"><span class="one">${esc(kop)}</span><span class="mut one">${esc(tekst)}</span></span></div>`;
+  const banenRijen = banen.map((b) => regel(b.name, `niveau ${b.level}${b.title ? ` · ${b.title}` : ''}`)).join('');
+  const inner = '<div class="ov-rows">' +
+    regel('Loopbaan', `${loop.aantal} van ${VAK_IDS.length} vakken gestart · hoogste titel: ${titel}`) +
+    regel('Bijbanen', `${niveau2} van ${banen.length} banen op niveau 2 of hoger`) +
+    regel('Veroverd', stand ? `${stand.voltooid} van ${stand.totaal} gebieden veroverd` : 'nog niet beschikbaar') +
+    '</div><p class="m-note">Herhalen maakt één baan beter, variëren maakt je loopbaan breder, en alles in een gebied maakt je wijkheld.</p>' +
+    (banen.length ? `<div class="m-gh"><span>Per baan</span></div><div class="ov-rows">${banenRijen}</div>` : '');
+  return disc('progress', 'Je voortgang', 'Drie lussen naast elkaar', inner);
+}
+
 // help: [[action, icon svg, label]] for the contextual buttons (pausemenu.js decides which)
 // extra: { play: seconds played, quick: html of the quick settings }
 export function renderOverview(el, world, help, extra = {}) {
@@ -220,7 +246,7 @@ export function renderOverview(el, world, help, extra = {}) {
       `<span class="m-bar"><i data-bar="ach-${esc(a.id)}" data-w="${Math.round((a.progress.cur / a.progress.goal) * 100)}"></i></span></span></button>`).join('')}</div>`
       : '<p class="m-note">Speel wat rond, dan komen ze vanzelf.</p>') +
     '</section></div><div class="ov-folds"><div class="m-rule"></div>' +
-    (extra.quick ? disc('quick', 'Snel instellen', 'Geluid en beweging', extra.quick) : '') + disc('help', 'Vastgelopen?', 'Naar huis of jezelf vrijzetten', helpHtml) + agendaHtml(world) + '</div>';
+    (extra.quick ? disc('quick', 'Snel instellen', 'Geluid en beweging', extra.quick) : '') + voortgangHtml() + disc('help', 'Vastgelopen?', 'Naar huis of jezelf vrijzetten', helpHtml) + agendaHtml(world) + '</div>';
   animateChanges(el);
 }
 
