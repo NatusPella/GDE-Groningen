@@ -4,6 +4,7 @@ import { createBoard, mgThema } from './minigamekit.js';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
+import { volgendeTredeRij } from './medalrules.js'; // #816: de volgende medaille-trede in de uitslag
 import { pushAudioEvent } from './pedgeom.js';
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
@@ -560,6 +561,7 @@ function end(w, { quit = false } = {}) {
   if (medal >= 3) unlockAchievement(w, 'carbid_goud');
   const prize = loopbaanVerdien(w, 'buiten', PRIZE[medal] || 0, { xp: 12, n: 1, uniek: 'carbid' }); // samen spelen (#365), loopbaan (#381)
   const stats = [['Punten', String(g.score)], ['Raak', String(g.hits)], ['Verste schot', `${g.best} m`]];
+  volgendeTredeRij(stats, MEDAL_AT.slice(1), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal ? 'KNAL IN DE POLDER' : 'VEEL RUIS, WEINIG KNAL', reason: medal >= 2 ? 'Boer Roelf knikt. Dat is veel.' : '', reward: prize, stats });

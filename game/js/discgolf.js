@@ -5,6 +5,7 @@ import { hoofdspeler } from './players.js';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
+import { volgendeTredeRij } from './medalrules.js'; // #816: de volgende medaille-trede in de uitslag
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
 import { isInWater, pointInPolygon } from './util.js';
@@ -12,13 +13,13 @@ import { activityBlock, iconDisc } from './activitykit.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, windText, clamp, makeRng } from './minigamekit.js';
 import { DISC_LINES } from './minigamelines.js';
 import { DISCEXT_LINES } from './minigamelines3.js';
-import { fullRound, roundMedal, ctpPoints, ctpRound, CTP } from './discgolfext.js';
+import { fullRound, roundMedal, ctpPoints, ctpRound, CTP, MEDAL_REL_18 } from './discgolfext.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { discgolfFx, pushFoley } from './sfx/minigamefoley.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostScore, wedGastScore, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
 import {
   courseHoles, simulateFlight, DISCS, DISC_ORDER, RELEASES, suggestDisc, newCard, finishHole, cardTotals, courseMedal, holeName, relText, powerForBasket,
-  MAX_OVER_PAR, CIRCLE_M,
+  MAX_OVER_PAR, CIRCLE_M, MEDAL_REL,
 } from './discgolfrules.js';
 
 // Discgolf in het Stadspark: nine holes on the meadows between the canal and
@@ -557,6 +558,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   unlockAchievement(w, 'discgolf_klaar');
   if (medal >= 3) unlockAchievement(w, 'discgolf_goud');
   const stats = [['Worpen', String(t.strokes)], ['Par', String(t.par)], ['Score', relText(t.rel)]];
+  volgendeTredeRij(stats, COURSE.length >= 18 ? MEDAL_REL_18 : MEDAL_REL, t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
   if (g.card.aces) stats.push(['Aces', String(g.card.aces)]);
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);

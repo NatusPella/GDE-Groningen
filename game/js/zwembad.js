@@ -4,6 +4,7 @@ import { canvasTex } from './canvastex.js';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
+import { volgendeTredeRij } from './medalrules.js'; // #816: de volgende medaille-trede in de uitslag
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
 import { onthullingScene } from './uitjescene.js';
@@ -241,6 +242,7 @@ function end(w, { quit = false } = {}) {
   if (medal >= 3) unlockAchievement(w, 'zwem_goud');
   if (s.flips >= 3) unlockAchievement(w, 'zwem_keer');
   const stats = [['Tijd', fmtTime(time)], ['Keerpunten', `${s.flips}/${s.turns} perfect`], ['Slagen', String(s.strokes)]];
+  volgendeTredeRij(stats, MEDAL_AT, time, { medal, lager: true, klok: true });
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'SNELSTE VAN HET ZWEMBAD' : medal ? 'MOOIE BANEN' : 'DROOG DOEKJE?', reason: medal ? `Honderd meter in ${fmtTime(time)}` : 'Houd een rustig ritme: A, D, A, D, ongeveer twee slagen per seconde', reward: 0, stats });

@@ -67,7 +67,7 @@ export function klokTekst(sec) {
 // De eerstvolgende trede (#672): "nog 0:04 tot zilver". `drempels` zijn de grenzen van brons, zilver
 // en goud in de eenheid van de activiteit; `lager` betekent: hoe lager hoe beter (tijd, slagen).
 // Geeft { klaar, medal, nodig, tekst } of { onbekend: true } als de waarde geen getal is.
-export function volgendeTrede(drempels, waarde, { lager = false, eenheid = '', klok = false } = {}) {
+export function volgendeTrede(drempels, waarde, { lager = false, eenheid = '', eenheid1 = '', decimalen = 0, klok = false } = {}) {
   const grenzen = Array.isArray(drempels) ? drempels : [];
   const w = Number(waarde);
   if (!Number.isFinite(w)) return { onbekend: true, klaar: false, tekst: '' };
@@ -80,7 +80,10 @@ export function volgendeTrede(drempels, waarde, { lager = false, eenheid = '', k
   }
   if (!volgende) return { klaar: true, medal: 3, nodig: 0, tekst: 'Alle drie de medailles gehaald.' };
   const nodig = Math.max(0, volgende.nodig);
-  const waardeTekst = klok ? klokTekst(nodig) : `${Math.round(nodig).toLocaleString('nl-NL')}${eenheid ? ` ${eenheid}` : ''}`;
+  const cijfers = Math.max(0, Math.floor(Number(decimalen) || 0));
+  const getal = cijfers ? nodig.toLocaleString('nl-NL', { minimumFractionDigits: cijfers, maximumFractionDigits: cijfers }) : Math.round(nodig).toLocaleString('nl-NL');
+  const woord = nodig === 1 && eenheid1 ? eenheid1 : eenheid;
+  const waardeTekst = klok ? klokTekst(nodig) : `${getal}${woord ? ` ${woord}` : ''}`;
   return { klaar: false, medal: volgende.medal, nodig, tekst: `nog ${waardeTekst} tot ${MEDAILLES[volgende.medal].toLowerCase()}` };
 }
 
@@ -96,4 +99,14 @@ export function volgendePlek(plek) {
 export function volgendeTredeTekst(drempels, waarde, opts = {}) {
   const r = volgendeTrede(drempels, waarde, opts);
   return r && r.tekst ? r.tekst : '';
+}
+
+// #816: de uitslagregel voor de attracties. Doet niets als de hoogste medaille al gehaald is of
+// als de waarde geen getal is, zodat elke uitslag dezelfde regel kan aanroepen.
+export function volgendeTredeRij(stats, drempels, waarde, opts = {}) {
+  if (!Array.isArray(stats) || Number(opts.medal) >= 3) return false;
+  const tekst = volgendeTredeTekst(drempels, waarde, opts);
+  if (!tekst) return false;
+  stats.push(['Volgende', tekst]);
+  return true;
 }

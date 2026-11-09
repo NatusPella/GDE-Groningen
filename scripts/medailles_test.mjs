@@ -63,6 +63,29 @@ t('volgendeTrede: lager is beter (tijd, slagen) en hoger is beter (punten)', () 
   assert.equal(M.volgendeTredeTekst([1, 2, 3], NaN), '');
 });
 
+t('volgendeTrede: enkelvoud en decimalen (#816)', () => {
+  // nog 1 slag tot zilver, niet "1 slagen"
+  let r = M.volgendeTrede([6, 1, -2], 2, { lager: true, eenheid: 'slagen', eenheid1: 'slag' });
+  assert.equal(r.nodig, 1); assert.equal(r.tekst, 'nog 1 slag tot zilver');
+  r = M.volgendeTrede([6, 1, -2], 4, { lager: true, eenheid: 'slagen', eenheid1: 'slag' });
+  assert.equal(r.tekst, 'nog 3 slagen tot zilver');
+  // kleine verschillen niet naar nul afronden
+  r = M.volgendeTrede([4, 7.5, 12], 7.2, { eenheid: 'kg', decimalen: 1 });
+  assert.equal(r.tekst, 'nog 0,3 kg tot zilver');
+  r = M.volgendeTrede([4, 7.5, 12], 7, { eenheid: 'kg', decimalen: 1 });
+  assert.equal(r.tekst, 'nog 0,5 kg tot zilver');
+});
+
+t('volgendeTredeRij vult de uitslagstats, maar niet bij goud of een gek getal (#816)', () => {
+  const stats = [];
+  assert.equal(M.volgendeTredeRij(stats, [400, 700, 1000], 550, { medal: 1, eenheid: 'punten' }), true);
+  assert.deepEqual(stats, [['Volgende', 'nog 150 punten tot zilver']]);
+  const klaar = [];
+  assert.equal(M.volgendeTredeRij(klaar, [400, 700, 1000], 1200, { medal: 3 }), false);
+  assert.deepEqual(klaar, []);
+  assert.equal(M.volgendeTredeRij([], [1, 2, 3], NaN), false);
+});
+
 t('volgendePlek: een klassering zegt de volgende plek', () => {
   assert.equal(M.volgendePlek(1).klaar, true);
   assert.equal(M.volgendePlek(2).tekst, 'nog 1 plek tot goud');
@@ -89,6 +112,12 @@ t('de activiteiten tonen bedrag, punten en de volgende trede', () => {
     assert.match(src, /medailleBedrag\('(activiteit|vliegschool)'/, f + ' noemt bedrag en punten bij de medaille');
   }
   for (const f of ['kartbaan.js', 'skatepark.js', 'ringrace.js']) assert.match(bron(f), /\['Volgende'/, f + ' noemt de volgende trede in de uitslag');
+  // #816: dezelfde regel in de negen attracties met punten, kilo's of tijd
+  for (const f of ['discgolf.js', 'pitchputt.js', 'carbid.js', 'kermis.js', 'hengelen.js', 'klimtoren.js', 'zwembad.js', 'pannenkoek.js', 'waterski.js']) {
+    const src = bron(f);
+    assert.match(src, /volgendeTredeRij\(/, f + ' voegt de volgende-trederegel toe');
+    assert.match(src, /from '\.\/medalrules\.js'/, f + ' haalt de regel uit medalrules.js');
+  }
 });
 console.log(`medailles_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

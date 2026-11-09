@@ -4,6 +4,7 @@ import { canvasTex } from './canvastex.js';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
+import { volgendeTredeRij } from './medalrules.js'; // #816: de volgende medaille-trede in de uitslag
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, setStatMax, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
 import { spawnFxPuff } from './fx3d.js';
@@ -255,6 +256,7 @@ function end(w, { quit = false } = {}) {
   if (medal >= 3) unlockAchievement(w, 'ski_goud');
   if (g.big) unlockAchievement(w, 'ski_sprong');
   const stats = [['Score', score.toLocaleString('nl-NL')], ['Boeien', `${s.gateHits}/${s.gates.length}`], ['Sprongen', String(s.jumps)], ['Gevallen', String(s.falls)]];
+  volgendeTredeRij(stats, MEDAL_AT, score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN HET MEER' : medal ? 'MOOIE RONDE' : 'NAT GEWORDEN', reason: medal ? `${score.toLocaleString('nl-NL')} punten achter de boot` : 'Leun uit voor de boeien en spring over de golven voor punten', reward: 0, stats });

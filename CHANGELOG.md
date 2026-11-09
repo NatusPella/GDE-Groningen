@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Na een attractie zegt de uitslag nu wat de volgende medaille-trede is, bijvoorbeeld "nog 3 slagen tot zilver" of "nog 0,3 kg tot zilver" (#816).** Dat geldt voor discgolf, pitch & putt, carbid, botsauto's, hengelen, de klimtoren, het zwembad, het pannenkoekenschip en waterskiën.
 - **Als je op de kaart een activiteit aanwijst, zie je nu ook de bronzen medaille-eis en wat het oplevert (#815).** Zo hoef je niet eerst het detail te openen om te weten of iets de moeite is.
 - **Als een missie mislukt, zegt de uitslag nu dat je niets verliest: je geld en voortgang blijven van jou (#814).** Dat geldt ook in Samen spelen.
 - **Te doen begint nu met "Begin hier": hoeveel er te doen is en de drie dichtstbijzijnde dingen (#813).** Zo zie je als nieuwe speler meteen waar je kunt beginnen in plaats van een lange lijst.

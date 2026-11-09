@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { showBanner } from './cinematics.js';
+import { volgendeTredeRij } from './medalrules.js'; // #816: de volgende medaille-trede in de uitslag
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, setStatMax, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
 import { standActivity, recLine } from './standactivity.js';
@@ -45,6 +46,7 @@ function end(w, { quit = false } = {}) {
   unlockAchievement(w, 'pannenkoek_klaar');
   if (medal >= 3) unlockAchievement(w, 'pannenkoek_goud');
   const stats = [['Punten', String(s.points)], ['Geserveerd', String(s.served)], ['Goudbruin', String(s.golden)], ['Verbrand', String(s.burnt)], ['Gasten weg', String(s.left_)]];
+  volgendeTredeRij(stats, MEDAL_AT, s.points, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KOK VAN HET SCHIP' : medal ? 'SMAKELIJK' : 'AANGEBRAND', reason: medal ? `${s.served} gasten blij gemaakt` : 'Draai de pannenkoek in het gouden venster en let op de toppings', reward: 0, stats });

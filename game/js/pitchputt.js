@@ -3,6 +3,7 @@ import { toonStartkaart } from './startkaart.js';
 import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
+import { volgendeTredeRij } from './medalrules.js'; // #816: de volgende medaille-trede in de uitslag
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { showCard } from './hudcards.js';
 import { activityBlock, iconDisc } from './activitykit.js';
@@ -18,7 +19,7 @@ import { golfRij, krachtTekst, scoreTabel, scoreCel, ensureGolfCss } from './gol
 import { nieuweBeurt, beginBaan, slaan, volgendeBaan, spelerStand, spelerIds, spelerNaam, spelerAantal, uitslag, MAX_SPELERS } from './golfbeurt.js';
 import {
   ppHoles, holesFromWorld, venueLayout, slopeAt, onGreen, inBunker, pitch, putt, straightPower, powerForCarry, finishHole, newCard, cardTotals, courseMedal, holeName, relText,
-  GREEN_R, CUP_R, MAX_OVER_PAR, PITCH_MAX,
+  GREEN_R, CUP_R, MAX_OVER_PAR, PITCH_MAX, MEDAL_REL,
 } from './puttinglogic.js';
 import { hoofdspeler } from './players.js';
 
@@ -556,6 +557,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   unlockAchievement(w, 'putt_klaar');
   if (medal >= 3) unlockAchievement(w, 'putt_goud');
   const stats = [['Slagen', String(t.strokes)], ['Par', String(t.par)], ['Score', relText(t.rel)]];
+  volgendeTredeRij(stats, MEDAL_REL, t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
   if (g.card.aces) stats.push(['Hole-in-one', String(g.card.aces)]);
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
