@@ -45,6 +45,13 @@ t('de medaille is een icoon plus het woord, geen tooltip', () => {
   assert.ok(!/title="/.test(dot), 'geen tooltip meer als enige aanwijzing');
 });
 
+t('Te doen begint met een telling en drie aanbevelingen (#813)', () => {
+  const td = lees('todoui.js');
+  assert.match(td, /beginHierHtml\(\)/, 'het blok wordt getekend');
+  assert.match(td, /beginHierRegel\(items, hoofdspeler\(worldNow\)\)/, 'de telling komt uit de pure regel');
+  assert.match(td, /beginHierItems\(items, hoofdspeler\(worldNow\), 3\)/, 'hooguit drie aanbevelingen');
+});
+
 t('de catalogus heeft een eigen taal: een pictogram per activiteit', () => {
   const td = lees('todoui.js');
   const r = td.slice(td.indexOf('function row(it, extra'), td.indexOf('// --- Overzicht'));

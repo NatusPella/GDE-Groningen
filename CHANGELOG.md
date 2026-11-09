@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Te doen begint nu met "Begin hier": hoeveel er te doen is en de drie dichtstbijzijnde dingen (#813).** Zo zie je als nieuwe speler meteen waar je kunt beginnen in plaats van een lange lijst.
 - **Kiekdoar meldt nu ook als je de politie kwijtraakt en als je een nieuw snelheidsrecord rijdt (#812).** De krant reageert daarmee op de momenten die je zelf het sterkst voelt; de melding blijft persoonlijk en er gaat niets over het net.
 - **Samen spelen legt nu vóór de start uit wat 1+1=3 oplevert: elke extra speler geeft iedereen 50% meer loon, tot 3× (#811).** De uitleg staat in de wachtkamer en op de startkaart van een gedeelde activiteit; aan de beloning zelf verandert niets.
 - **De eerste minuten in de stad haperen minder: het laadscherm zet de buurt rond je startpunt en de shaders alvast klaar.** Dat gebeurt ook als je een opgeslagen spel laadt, op de plek waar je opgeslagen stond, en de deuren in de Ommelanden en de kaartbeelden worden dan al klaargezet. Het laadscherm duurt daarvoor op een langzame computer iets langer; een test- of benchmarkrun slaat het voorladen over.

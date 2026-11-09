@@ -6,6 +6,7 @@ import { hoofdspeler } from './players.js';
 import { wasHelped } from './assistlive.js';
 import { getTodoItems, chooseTodo, mapIconUrl, placeName, GROUPS, STATUS_LABEL, buyFjordUpgrade, paspoortOverzicht } from './todo.js';
 import { activityTodoItems } from './activities.js';
+import { beginHierItems, beginHierRegel } from './beginhier.js'; // #813: begin hier met de drie dichtstbijzijnde dingen
 import { getStoryView, getStorySteps, getStoryJournal, requestCredits } from './story.js';
 import { PARTS, CLUES, WHY } from './storyarc.js';
 import { getAchievementView, getAchievementSummary, getSaveSet, EIERBAL_TOTAL, MEDALS } from './achievements.js';
@@ -310,6 +311,19 @@ function paspoortHtml() {
     `<span class="m-bar td-pbar"><i data-bar="om-paspoort" data-w="${p.pct}"></i></span>${hint}`;
 }
 
+// #813: de telling en de drie dichtstbijzijnde dingen bovenaan de volledige lijst. Alleen in het
+// overzicht (niet in een filter of detail), zodat het een startpunt blijft en geen tweede lijst wordt.
+function beginHierHtml() {
+  if (!worldNow || ui.near || ui.kind !== 'alles') return '';
+  const regel = beginHierRegel(items, hoofdspeler(worldNow));
+  if (!regel) return '';
+  const drie = beginHierItems(items, hoofdspeler(worldNow), 3);
+  return `<section class="td-next td-begin" aria-label="Begin hier"><span class="m-eb">Begin hier</span>` +
+    `<b class="td-next-t">${esc(regel)}</b>` +
+    '<p class="mut">Deze drie zijn het dichtstbij. Kies er een om hem als doel te zetten.</p>' +
+    `<div class="td-begin-rows">${drie.map((it) => row(it)).join('')}</div></section>`;
+}
+
 function allHtml() {
   const eigen = items.filter(isActiviteit);
   const counts = Object.fromEntries(SHOWN.map(([g]) => [g, eigen.filter((it) => it.group === g).length]));
@@ -337,7 +351,7 @@ function allHtml() {
     return `<div class="m-gh"><span>${label}</span><span>${rest > 0 || all ? `${list.length} · ` : ''}${sub}</span></div>${shown.map((it) => row(it)).join('')}` +
       (rest > 0 ? `<button type="button" class="m-more" data-grp-more="${g}">Nog ${rest} ${esc(label.toLowerCase())}</button>` : '');
   }).join('');
-  return filter + chips + ((ui.kind === 'alles' || ui.kind === 'ommeland') ? paspoortHtml() : '') + groups;
+  return filter + chips + beginHierHtml() + ((ui.kind === 'alles' || ui.kind === 'ommeland') ? paspoortHtml() : '') + groups;
 }
 
 // Eén vaste opmaak voor een feit, niet afhankelijk van de lengte van de tekst (#607): het
