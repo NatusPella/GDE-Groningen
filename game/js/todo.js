@@ -11,6 +11,7 @@ import { hoofdspeler } from './players.js';
 // mission (index), detail: { kicker, text, rows: [[label, value]], medals } }.
 import { wasHelped } from './assistlive.js';
 import { getSettings } from './settings.js';
+import { cleanDifficulty, scaleTarget } from './difficulty.js'; // #800: medailledrempels in Te doen per stand
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
@@ -120,6 +121,12 @@ function medalRows(g, left) {
 
 // --- the catalogue ------------------------------------------------------------------------
 
+// #800: de drempels in Te doen volgen de gekozen stand; Standaard laat ze ongemoeid.
+function scaledMissionGoal(g) {
+  const mode = cleanDifficulty(getSettings().difficulty);
+  return { ...g, gold: Math.round(scaleTarget(g.gold, mode, true)), silver: Math.round(scaleTarget(g.silver, mode, true)) };
+}
+
 function missionItems(world) {
   const steps = getStorySteps();
   const defs = getMissionDefs();
@@ -157,7 +164,7 @@ function missionItems(world) {
       detail: {
         kicker: [m.code, m.done ? 'klus' : 'missie', play && `speel als ${play}`].filter(Boolean).join(' · '),
         text: step && step.lead && (m.done || status === 'nu') ? step.lead : status === 'later' ? 'Dit deel van het verhaal komt later. Je kunt hem nu al spelen, maar dan hoor je dingen die nog niet gebeurd zijn.' : '',
-        rows, medals: g ? medalRows(g, left) : null,
+        rows, medals: g ? medalRows(scaledMissionGoal(g), left) : null,
       },
     };
   });

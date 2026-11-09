@@ -1303,7 +1303,7 @@ export function payMedalBonus(world, i, medal) {
   if (!d) return 0;
   const from = chainState().medalPaid[i] || 0;
   if (medal <= from) return 0;
-  const bonus = medalBonus(d.reward, from, medal);
+  const bonus = medalBonus(scaleReward(d.reward, chainState().difficulty || cleanDifficulty(getSettings().difficulty)), from, medal);
   chainState().medalPaid[i] = medal;
   if (bonus > 0) { noteMoney('Missies'); world.money += bonus; if (world.coopDeel) world.coopDeel(bonus); }
   return bonus;
@@ -1314,7 +1314,8 @@ export function medalBonusLeft(i) {
   const d = chainState() && chainState().defs[i];
   if (!d) return [];
   const out = [];
-  for (let m = (chainState().medalPaid[i] || 0) + 1; m <= 3; m++) out.push({ medal: m, amount: medalBonus(d.reward, m - 1, m) });
+  const reward = scaleReward(d.reward, chainState().difficulty || cleanDifficulty(getSettings().difficulty)); // #800: bonus volgt het loon
+  for (let m = (chainState().medalPaid[i] || 0) + 1; m <= 3; m++) out.push({ medal: m, amount: medalBonus(reward, m - 1, m) });
   return out;
 }
 

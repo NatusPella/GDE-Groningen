@@ -39,6 +39,22 @@ t('de medaille en het record gebruiken de stand', () => {
   assert.match(a, /function missionRecs\(\)/, 'de prestaties tellen een missie niet per stand dubbel');
 });
 
+t('de medaillebonus schaalt mee en de stand ligt vast tijdens een run', () => {
+  const m = lees('missions.js');
+  assert.match(m, /medalBonus\(scaleReward\(d\.reward/, 'de medaillebonus volgt het loon');
+  assert.match(m, /const reward = scaleReward\(d\.reward/, 'ook de nog te halen bonus volgt het loon');
+  const p = lees('pausemenu.js');
+  assert.match(p, /playerBusy\(world\)\.busy/, 'de knop controleert of er iets loopt');
+  assert.match(p, /Moeilijkheid wissel je buiten een missie of activiteit/, 'de speler krijgt uitleg');
+});
+
+t('de drempels in Te doen volgen de stand', () => {
+  const td = lees('todo.js');
+  assert.match(td, /function scaledMissionGoal\(g\)/, 'de missiedoelen worden geschaald');
+  assert.match(td, /scaleTarget\(g\.gold, mode, true\)/, 'de gouden drempel schaalt');
+  assert.match(td, /medalRows\(scaledMissionGoal\(g\), left\)/, 'de detailregel gebruikt de geschaalde drempels');
+});
+
 t('sidejobs schalen hun loon met de stand', () => {
   const s = lees('sidejobs.js');
   assert.match(s, /cleanDifficulty\(getSettings\(\)\.difficulty\)/, 'de stand komt uit de instellingen');
