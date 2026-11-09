@@ -2,7 +2,8 @@
 // momentopname. Test zonder world/DOM.
 //   node scripts/missionstats_test.mjs
 import assert from 'node:assert/strict';
-import { missionStats, fmtTime } from '../game/js/missionstats.js';
+import fs from 'node:fs';
+import { missionStats, fmtTime, GEEN_VERLIES } from '../game/js/missionstats.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log(`ok ${naam}`); };
@@ -30,5 +31,12 @@ t('rondvaart en stunt hebben hun eigen regels', () => {
 });
 
 t('zonder run geen regels', () => assert.deepEqual(missionStats({ type: 'x' }), []));
+
+t('de faalregel zegt dat je niets verliest (#814)', () => {
+  assert.deepEqual(GEEN_VERLIES, ['Verlies', 'Geen — je geld en voortgang blijven van jou']);
+  const bron = fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
+  assert.match(bron, /GEEN_VERLIES/, 'de faalwegen gebruiken dezelfde regel');
+  assert.match(bron, /\.\.\.runStats\(world, def\), GEEN_VERLIES/, 'de regel gaat mee in de faalstats');
+});
 
 console.log(`missionstats_test: ${n}/${n} ok`);

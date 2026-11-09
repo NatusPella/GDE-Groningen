@@ -2,7 +2,7 @@ import { SMS_SAY } from './smsvoice.js';
 import { pubStaticKey } from './pubstatic.js';
 import { dijkPrijs } from './ringrace.js';
 import { assistTime } from './assistlive.js';
-import { missionStats, fmtTime } from './missionstats.js';
+import { missionStats, fmtTime, GEEN_VERLIES } from './missionstats.js'; // #814: falen kost niets, en dat staat erbij
 import { createMissionLanes } from './missionlanes.js';
 import { createMissionGates } from './missiongates.js';
 import { dist, pointInPolygon, closestPointOnSegment, boatDryPoints, clamp, isInWater } from './util.js';
@@ -448,7 +448,7 @@ export function failActiveMission(world, reason, bannerReason, coopReden = '') {
   if (!chainState() || chainState().phase !== 'active') return false;
   const def = chainState().defs[chainState().index];
   const mee = gastStartMee(world); // keek de gastheer toe bij de opdracht van een gast, dan is dit niet zijn mislukking (#452)
-  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: runStats(world, def) }, false);
+  if (mee) playMissionFailed(world, { reason: bannerReason || reason, stats: [...runStats(world, def), GEEN_VERLIES] }, false);
   const i = chainState().index;
   if (world.coopUitslag) world.coopUitslag(false, def.label, coopReden || String(bannerReason || reason || '').toLowerCase()); // samen spelen (#371): ook knock-out, arrestatie en afbreken horen de gasten
   endInFailure(world, reason);
@@ -1328,7 +1328,7 @@ function fail(world, def, reason) {
   const pretty = reason ? reason[0].toUpperCase() + reason.slice(1) : def.label;
   const i = chainState().index;
   const mee = gastStartMee(world); // een opdracht van een gast die de gastheer niet meespeelt: geen verhaalgevolg voor hem (#452)
-  if (mee) playStoryFail(world, i, { reason: pretty, stats: runStats(world, def) });
+  if (mee) playStoryFail(world, i, { reason: pretty, stats: [...runStats(world, def), GEEN_VERLIES] }); // #814: zeg dat falen niets kost
   if (world.coopUitslag) world.coopUitslag(false, def.label, pretty); // samen spelen (#371): de gasten horen het
   endInFailure(world, `${def.label} mislukt${reason ? ' — ' + reason : ''}`);
   sluitGastStart(world, mee);

@@ -1,6 +1,9 @@
 // #497: de cijferregels van een missie zijn pure opmaak. De missieketen levert
 // de momentopname (run, kills, rondvaart/stunt/schade) via een host-naad; dit
 // bestand kent geen world, geen DOM en geen THREE.
+// #814: de faalbanner zegt dat falen niets kost. Eén bron, zodat elke faalweg dezelfde regel toont.
+export const GEEN_VERLIES = ['Verlies', 'Geen — je geld en voortgang blijven van jou'];
+
 export function fmtTime(s) {
   const t = Math.max(0, Math.round(s));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
