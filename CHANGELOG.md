@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Op een telefoon zijn de Pauze- en Meer-knop nu 48 px (minstens 44 px op het scherm), staat de resterende HUD-tekst op de 12-px-vloer en overlapt de Vuur-knop niet meer met Meer (#826, eerste deel).** De HUD-blokken op de onderrand en de nog buiten beeld vallende toast en waypoint-hint volgen in hetzelfde issue.
+- **De controllerring is overal dezelfde crème ring en de Samen-spelen-pings volgen de kleurenblindpaletten (#809).** Geen groene controllerring meer; de pingkleuren komen uit `markerColors()`.
+
 ## [0.60.1] - 2026-11-09
 
 - **Een trekker in het Ommeland stopt je niet meer zonder botsing (#823).** De onzichtbare contactdoos van de aanhangwagen stond op de trekker zelf in plaats van 6,4 m erachter; langsrijden in de andere baan en achter de trekker blijven nu vrij, de echte aanhanger stopt je nog wel.
