@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Herhaalmissies betalen naar inhoud: korte missies leveren minder klusloon op dan lange (#830).** Films, plannen en keuzes tellen niet mee en een getimede stap telt zwaarder; de lange verhaalmissies houden hun 50%, korte missies zakken naar de vloer van 25%. Zo is "herhaal de kortste missie" niet meer automatisch de beste geldroute.
 - **Op een telefoon in landschap schuift de voertuig-/racekaart links van de aanraakknoppen en is de wapentekst 12 px (#828).** De HUD-meting op 800×360 geeft geen overlap en geen kleine tekst meer; de audit telt verborgen schermlezertekst niet meer mee.
 
 ## [0.60.2] - 2026-11-09

@@ -499,8 +499,8 @@ export function getMissionList() {
   const w = worldRef;
   return chainState().defs.map((d, i) => ({
     index: i, id: d.id, code: missionCode(i), order: storyOrder(i), label: d.label, type: d.type, reward: d.reward, status: statusOf(i), skipped: !!hooks.skipped(i), start: { x: d.start.x, y: d.start.y },
-    samen: missieStatus(d), needs: w ? requirementText(w, d) : null, done: chainState().completed.has(i), klusloon: klusloon(d.reward), medalPaid: chainState().medalPaid[i] || 0,
-    pay: chainState().completed.has(i) ? klusloon(d.reward) : d.reward,
+    samen: missieStatus(d), needs: w ? requirementText(w, d) : null, done: chainState().completed.has(i), klusloon: klusloon(d.reward, d), medalPaid: chainState().medalPaid[i] || 0,
+    pay: chainState().completed.has(i) ? klusloon(d.reward, d) : d.reward,
   })).filter((m) => ARC_BUILT.has(m.index) || !!chainState().defs[m.index].side);
 }
 
@@ -1221,7 +1221,7 @@ function succeed(world, def) {
   stopTalk();
   // a replay pays the klusloon; the first pass the full reward
   const replay = chainState().completed.has(i);
-  const volle = replay ? klusloon(def.reward) : def.reward;
+  const volle = replay ? klusloon(def.reward, def) : def.reward;
   // #591: a heist stage the player skipped with O (skipHeistStage) pays half, like a story skip
   const base = def.heist && chainState().heistSkip ? skipReward(volle) : volle;
   closeChoice();
@@ -3800,5 +3800,6 @@ export const missionDebug = {
 
 // The 3D markers live in missionmarker3d.js (a leaf, so scene3d.js need not import this module).
 export { MARKER_COLOR_ACTIVE, buildMissionMarker3D, updateMissionMarker3D, buildWaypointDotMesh3D } from './missionmarker3d.js';
+
 
 
