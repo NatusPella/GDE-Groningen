@@ -13,6 +13,8 @@ import { dualHtml } from './subtitles.js';
 import { mayStart, noteToast } from './narrative.js';
 import { MISSION_IDS, RETIRED_MISSIONS } from './storyarc_basis.js';
 import { KEYS } from './storagekeys.js';
+import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800: medailles en records per stand
+import { getSettings } from './settings.js';
 import { iconSvg } from './achievementicons.js';
 import { isOverlayHeld } from './overlayhold.js';
 import { zones, P3 } from './hudrules.js';
@@ -307,9 +309,10 @@ function loadLife() {
     if (d.stats && typeof d.stats === 'object') for (const [k, v] of Object.entries(d.stats)) if (Number.isFinite(v)) life.stats[k] = v;
     if (d.sets && typeof d.sets === 'object') for (const [k, v] of Object.entries(d.sets)) if (Array.isArray(v)) life.sets[k] = v.filter((s) => typeof s === 'string');
     if (d.missions && typeof d.missions === 'object') {
-      for (const [i, r] of Object.entries(d.missions)) {
-        if (!MISSION_GOALS[i] || !r) continue;
-        life.missions[i] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0 };
+      for (const [key, r] of Object.entries(d.missions)) {
+        const i = missionIndexFromKey(key);
+        if (i == null || !MISSION_GOALS[i] || !r) continue;
+        life.missions[key] = { best: Number.isFinite(r.best) ? r.best : null, medal: Math.max(0, Math.min(3, r.medal | 0)), runs: r.runs | 0 };
       }
     }
     if (Array.isArray(d.fresh)) life.fresh = d.fresh.filter((id) => life.unlocked[id]);
@@ -414,8 +417,29 @@ function leesGebiedStand() {
 
 // --- progress --------------------------------------------------------------
 
+// Een opgeslagen missiesleutel is de index (Standaard) of `difficulty:<stand>:<index>`.
+function missionIndexFromKey(key) {
+  const s = String(key);
+  if (/^\d+$/.test(s)) return Number(s);
+  const m = /^difficulty:[^:]+:(\d+)$/.exec(s);
+  return m ? Number(m[1]) : null;
+}
+
+// De beste medaille per missie over alle standen heen, zodat een missie niet drie keer
+// meetelt in "zilver op elke missie" of "goud op elke missie".
+function missionRecs() {
+  const per = new Map();
+  for (const [key, r] of Object.entries(life.missions)) {
+    const i = missionIndexFromKey(key);
+    if (i == null) continue;
+    const cur = per.get(i);
+    if (!cur || (r.medal | 0) > (cur.medal | 0)) per.set(i, r);
+  }
+  return [...per.values()];
+}
+
 function derived(key) {
-  const recs = Object.values(life.missions);
+  const recs = missionRecs();
   if (key === 'missionsDone') return MISSION_GOALS.filter((g, i) => life.unlocked[`m${i + 1}_klaar`]).length;
   if (key === 'silverPlus') return recs.filter((r) => r.medal >= 2).length;
   if (key === 'goldCount') return recs.filter((r) => r.medal >= 3).length;
@@ -533,8 +557,9 @@ export function isAchievementFresh(id) {
 
 // --- missions ---------------------------------------------------------------
 
-export function getMissionRecord(i) {
-  return life.missions[i] || null;
+export function getMissionRecord(i, mode = null) {
+  const key = difficultyRecordKey(cleanDifficulty(mode || getSettings().difficulty), i);
+  return life.missions[key] || null;
 }
 
 // De prestatie van een opdracht die je meespeelde in de wereld van iemand anders (#429): alleen "klaar", zonder tijd,
@@ -545,13 +570,15 @@ export const missieKlaarId = (i) => (MISSION_GOALS[i] ? `m${i + 1}_klaar` : null
 // result: { time, medal, extra } - returns what changed for the HUD message.
 export function recordMissionResult(w, i, result) {
   if (!MISSION_GOALS[i]) return null;
-  const prev = life.missions[i] || { best: null, medal: 0, runs: 0 };
+  const mode = cleanDifficulty(result.difficulty || getSettings().difficulty);
+  const key = difficultyRecordKey(mode, i);
+  const prev = life.missions[key] || { best: null, medal: 0, runs: 0 };
   const rec = { ...prev, runs: prev.runs + 1 };
   const newBest = rec.best == null || result.time < rec.best;
   if (newBest) rec.best = Math.round(result.time * 10) / 10;
   const newMedal = result.medal > rec.medal;
   if (newMedal) rec.medal = result.medal;
-  life.missions[i] = rec;
+  life.missions[key] = rec;
   markDirty(true);
   const n = i + 1;
   unlockAchievement(w, `m${n}_klaar`);

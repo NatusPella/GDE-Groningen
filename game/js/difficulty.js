@@ -36,6 +36,13 @@ export function scaleTarget(value, mode, lowerBetter = true) {
   return lowerBetter ? value * f : value / f;
 }
 
+// Beloning: zwaarder werk levert meer op, ontspannen iets minder. Omgekeerd aan de medailledrempel
+// (target 1,25 op Ontspannen wordt 0,8× loon; 0,8 op Uitdagend wordt 1,25× loon).
+export function scaleReward(value, mode) {
+  if (!Number.isFinite(value)) return value;
+  return Math.round(value / difficultyFactors(mode).target);
+}
+
 // Een record-/medaillesleutel per stand. Standaard houdt de bestaande sleutel,
 // zodat bestaande records niet verdwijnen; de andere standen krijgen een prefix.
 export function difficultyRecordKey(mode, id) {
