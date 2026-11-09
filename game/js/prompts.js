@@ -37,6 +37,7 @@ import { WEAPONS, isMeleeWeapon, isRangedWeapon } from './combat.js';
 import { gameBusy } from './busy.js';
 import { aaiPrompt } from './aaien.js';
 import { kaartjesPrompt } from './kaartjescontrole.js';
+import { viewpointPrompt } from './explorationlive.js';
 import { makePromptClock } from './prompttick.js';
 
 const USES_KEY = KEYS.hintUses;
@@ -447,7 +448,8 @@ function findPrimary(world) {
   // aan de kant bij water en niets anders te doen: hengelen (#412)
   const vis = hengelVrijPrompt(world, false);
   if (vis) return vis;
-  return null;
+  // #825: helemaal onderaan, want de E-actie van een uitkijkpunt loopt in de wereld ook als laatste
+  return viewpointPrompt(world);
 }
 
 function inFront(world, x, y, f) {
