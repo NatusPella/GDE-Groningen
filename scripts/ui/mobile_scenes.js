@@ -175,5 +175,17 @@ if (want('trein')) await guard('trein', async () => {
   await shot('trein', 3000);
   key('keyup', 'w', 'KeyW');
 });
+// #821: het blok "Je voortgang" in Overzicht, uitgeklapt, op een telefoonscherm.
+if (want('voortgang')) await guard('voortgang', async () => {
+  teleport(...P(100, 77));
+  PM.openPauseMenu('overzicht');
+  await sleep(1800);
+  const fold = document.querySelector('[data-fold="voortgang"]');
+  if (!fold) throw new Error('de fold "Je voortgang" staat niet in Overzicht');
+  if (fold.getAttribute('aria-expanded') !== 'true') fold.click();
+  await sleep(800);
+  await shot('voortgang', 400);
+  PM.closePauseMenu();
+});
 clearInterval(skipper);
 return JSON.stringify(out);
