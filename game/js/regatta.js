@@ -102,6 +102,7 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
   const bel = plas ? plasBeloning(medal) : { geld: [0, 15, 25, 40][medal] || 0, xp: 18 + medal * 3 };
   const premie = loopbaanVerdien(w, 'race', bel.geld, { xp: bel.xp, n: 1, uniek: 'regatta', ...(plas ? { uniek: PLAS.record } : null) }); // loopbaan (#381)
   const plaats = speelPlaats(rr, hoofdspeler(w).x, hoofdspeler(w).y, r.bots);
+  if (plaats === 1) w.stats.racesWon = (w.stats.racesWon || 0) + 1; // #818: Kiekdoar ziet de racewinst
   const stats = [['Plaats', plaatsTekst(plaats, r.bots.length + 1)], ['Tijd', fmtTime(rr.tijd)], ['Richttijd', fmtTime(rr.richttijd)], ['Tonnen', String(rr.gerond)]];
   volgendeTredeRij(stats, [...REGATTA.medaille].reverse().map((f) => f * rr.richttijd), rr.tijd, { medal, lager: true, klok: true });
   if (medal) stats.push(['Medaille', MEDALS[medal]]);

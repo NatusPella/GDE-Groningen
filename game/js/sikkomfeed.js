@@ -31,6 +31,8 @@ function snapshot(world) {
     missionsDone: world.stats.missionsDone,
     wrecked: world.stats.playerWrecks || 0,
     topSpeed: getStat('topSpeed') || 0, // #812: een nieuw record is ook nieuws
+    heistsDone: world.stats.heistsDone || 0, // #818: een overval en een racewinst zijn ook nieuws
+    racesWon: world.stats.racesWon || 0,
   };
 }
 

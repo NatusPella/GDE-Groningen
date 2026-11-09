@@ -20,6 +20,14 @@ export const KOPPEN = {
     'KIEKDOAR: hardrijder gespot op de ringweg, {n} km/u',
     'KIEKDOAR: verkeersexpert verbaasd over {n} km/u in Grunn',
   ],
+  heist: [
+    'KIEKDOAR: grote slag in Grunn, de buit is nog niet geteld',
+    'KIEKDOAR: overval in de stad, getuigen praten over een gouden eierbal',
+  ],
+  race: [
+    'KIEKDOAR: het hele veld verslagen, de winnaar zegt dat het aan de wind lag',
+    'KIEKDOAR: weer een race gewonnen in Grunn, het publiek juicht',
+  ],
   wrecked: [
     'KIEKDOAR: auto afgeschreven in het centrum, buurtbewoners verbijsterd',
     'KIEKDOAR: wéér een auto afgeschreven in Groningen, garages wrijven in hun handen',
@@ -38,6 +46,8 @@ export function soortVan(prev, cur) {
   if (up('wanted')) return 'wanted';
   if (Number(cur.wanted) === 0 && Number(prev.wanted) >= 2) return 'escape';
   if (Number(cur.topSpeed) >= MIN_SNELHEID_KMU && up('topSpeed')) return 'speed';
+  if (up('heistsDone')) return 'heist';
+  if (up('racesWon')) return 'race';
   if (up('wrecked')) return 'wrecked';
   if (up('copKills')) return 'copkill';
   if (up('pedKills')) return 'pedkill';

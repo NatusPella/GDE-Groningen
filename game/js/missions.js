@@ -1254,6 +1254,7 @@ function succeed(world, def) {
   }
   if (mee) {
     world.stats.missionsDone++;
+    if (def.heist) world.stats.heistsDone = (world.stats.heistsDone || 0) + 1; // #818: Kiekdoar ziet de overval
     world.addMessage(`${def.label} geklaard! ${replay ? 'Klusloon ' : ''}+€${base}${tip ? ` en €${tip} fooi` : ''}${adj.text}${cons.text}`, 4);
     if (tegen) world.addMessage(`Tegen elkaar: jouw deel van de buit is €${hostDeel}${buit.winnaar === 0 ? ' — de grootste buit was van jou.' : '.'}`, 4);
     if (bonus > 0) {
