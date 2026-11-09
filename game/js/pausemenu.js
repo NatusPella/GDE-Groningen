@@ -6,6 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { getSettings, setSetting, resetSettings, QUALITY_PRESETS } from './settings.js';
+import { applyDifficulty } from './difficulty.js';
 import { logoHtml } from './logo.js';
 import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls } from './pausestate.js';
 import { PRESET_ORDER, presetLabel, describePreset, describeChanges, currentPreset, applyPreset, getBenchResult, dismissBenchBanner, GEAR_SVG } from './gfxprofile.js';
@@ -870,6 +871,7 @@ export function initPauseMenu(w) {
     const el = e.target;
     const value = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     setSetting(k, value);
+    if (k === 'moeilijkheid') applyDifficulty(value, setSetting); // #800: de stand zet de hulp-opties
     syncControls();
   });
   // the garage rebuilds its toolbar and the prestaties their category row on
@@ -1867,7 +1869,7 @@ function renderOverviewPanel() {
   const el = root.querySelector(OV_SUB);
   // de luidspreker met streep uit de HUD, met de toets erbij: wat dat teken betekent en hoe je het weer aanzet (#435)
   const stil = `<div class="m-li pm-row pm-mute">${rowName('Geluid', 'Staat het uit, dan staat dit teken linksboven')}<span class="pm-mutehint">${icon('mute')}<span class="m-kc">U</span></span></div>`;
-  const quick = `<div class="ov-quick">${slider('masterVolume', 'Hoofdvolume')}${slider('musicVolume', 'Muziek')}${slider('sfxVolume', 'Effecten')}${toggle('reduceMotion', 'Beweging beperken', 'Minder bewegende beelden en schermschudden')}${stil}</div>`;
+  const quick = `<div class="ov-quick">${picker('moeilijkheid', 'Moeilijkheid', [['ontspannen', 'Ontspannen'], ['standaard', 'Standaard'], ['uitdagend', 'Uitdagend']], 'Kiest de hulp en de uitdaging in één keer; de losse hulp-opties kun je daarna nog aanpassen')}${slider('masterVolume', 'Hoofdvolume')}${slider('musicVolume', 'Muziek')}${slider('sfxVolume', 'Effecten')}${toggle('reduceMotion', 'Beweging beperken', 'Minder bewegende beelden en schermschudden')}${stil}</div>`;
   try { renderOverview(el, world, helpButtons(), { play: getPlaySeconds(), quick, stop: stopInfo() }); syncControls(); } catch (err) { console.error('overzicht', err); }
   const r = getDiscoveredRatio();
   const s = getSaveSummary();

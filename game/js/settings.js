@@ -6,6 +6,7 @@ import { FLAGS } from './devflags.js';
 import { RAGE_CHOICES } from './roadragerules.js';
 import { SUBTITLE_CONTRASTS, TEXT_SIZES } from './a11ylogic.js';
 import { cleanHelpSetting } from './assist.js';
+import { DIFFICULTY_CHOICES } from './difficulty.js';
 import { READING_TIME_CHOICES } from './cardtime.js';
 import { deckDefaults, isSteamDeck } from './deck.js';
 import { VOLUME_KEYS, normalizeVolumes, volumeValue } from './sfx/volume.js';
@@ -106,6 +107,8 @@ const BASE_DEFAULTS = {
   helpDamage: 'normaal',
   helpGates: 'normaal',
   helpOffer: true,
+  // moeilijkheidsstand (#800): zet de hulp-opties in één keer; daarna los aanpasbaar
+  moeilijkheid: 'standaard',
   colorBlind: 'uit',
   // online-avatar voor Samen spelen (#455): de naam en kleur die anderen van
   // jou zien. Per apparaat bewaard, in de gewone instellingen; leeg = de naam
@@ -173,6 +176,7 @@ function load() {
     if (!SHIFT_CHOICES.includes(out.shiftMode)) out.shiftMode = DEFAULTS.shiftMode;
     if (!RAGE_CHOICES.includes(out.ruzie)) out.ruzie = DEFAULTS.ruzie;
     for (const k of ['helpTime', 'helpDamage', 'helpGates']) out[k] = cleanHelpSetting(k, out[k]);
+    if (!DIFFICULTY_CHOICES.includes(out.moeilijkheid)) out.moeilijkheid = DEFAULTS.moeilijkheid;
     if (!COLOR_BLIND_MODES.includes(out.colorBlind)) out.colorBlind = DEFAULTS.colorBlind;
     if (!PAD_LAYOUT_CHOICES.includes(out.padLayout)) out.padLayout = DEFAULTS.padLayout;
     if (!HINT_SOURCE_CHOICES.includes(out.hintSource)) out.hintSource = DEFAULTS.hintSource;
