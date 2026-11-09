@@ -103,6 +103,7 @@ GDE is geen AAA-product en hoeft dat niet te zijn: één echte stad uit OpenStre
 | [#818](https://github.com/NatusPella/GDE-Groningen/issues/818) | Kiekdoar meldt overvallen en gewonnen races | media die de daden van de speler benoemen (GTA IV-radio, GTA V-satire) |
 | [#819](https://github.com/NatusPella/GDE-Groningen/issues/819) | Ontspannen rondvaart als passagier samen; eigen-plan-tip bij host-only bijbanen | een gast moet altijd iets kunnen doen en nooit alleen "kan niet" lezen (freemode als sociaal systeem) |
 | [#820](https://github.com/NatusPella/GDE-Groningen/issues/820) | Herkenningspunten-album: 583 kerken, molens, borgen en torens in de provincie | dichtheid boven oppervlakte; de landmarks die er al staan een doel geven (#807, punt 74) |
+| [#821](https://github.com/NatusPella/GDE-Groningen/issues/821) | Eén blok "Je voortgang" met de drie lussen in gewone taal | progressie volgt gedrag; de speler moet de drie lussen kunnen onderscheiden (#800-slice) |
 
 ---
 
