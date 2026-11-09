@@ -62,6 +62,9 @@ try {
     fs.writeFileSync(script, `window.__shotsOnly = ${JSON.stringify(only)};\n` + fs.readFileSync(scenes, 'utf8'));
     const png = path.join(out, size + '.png');
     const args = ['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${Math.round(W * scale)}x${Math.round(H * scale)}`, `--emulate-view=${size}@${scale}`, '--emulate-mobile', '--touch', '--smoke-test=' + png, '--perf-script=' + script];
+    // confined Windows sessions (and some CI images) cannot create the sandbox's
+    // profile; an explicit opt-in keeps the default run sandboxed.
+    if (process.env.GDE_NO_SANDBOX === '1') args.push('--no-sandbox');
     console.log('==', size, '(schaal ' + scale.toFixed(2) + ')');
     const child = spawn(bin, args, { cwd: path.join(root, 'desktop'), env: { ...process.env, GDE_TEST_PROFILE: profile } });
     try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* niet erg */ }
