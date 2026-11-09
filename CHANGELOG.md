@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Overzicht heeft nu één blok "Je voortgang" dat loopbaan, bijbanen en Veroverd in gewone taal naast elkaar zet (#821).** Je ziet wat elke lus belooft en wat de volgende stap is, zonder een vierde teller.
 - **De provincie heeft nu een herkenningsalbum: kom binnen 70 m van een kerk, molen, borg of toren en hij telt mee (#820).** In Te doen zie je per soort hoeveel je er al zag, met een route naar het dichtstbijzijnde open punt; de teller staat in je eigen spel.
 - **De ontspannen rondvaart kun je nu samen varen: een gast stapt als passagier aan boord en deelt de fooi (#819).** En staat een gast bij een bijbaan die alleen de opener kan starten, dan leest hij waarom én wat hij intussen zelf kan doen.
 - **Kiekdoar meldt nu ook een geslaagde overval en een gewonnen kart-, ring- of zeilrace (#818).** De melding blijft persoonlijk en de tellers staan in je eigen save.

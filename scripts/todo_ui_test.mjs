@@ -52,6 +52,16 @@ t('Te doen begint met een telling en drie aanbevelingen (#813)', () => {
   assert.match(td, /beginHierItems\(items, hoofdspeler\(worldNow\), 3\)/, 'hooguit drie aanbevelingen');
 });
 
+t('Overzicht heeft één blok met de drie progressielussen (#821)', () => {
+  const td = lees('todoui.js');
+  assert.match(td, /function voortgangHtml\(\)/, 'het blok heeft één functie');
+  assert.match(td, /loopbaanSamenvatting\(\)/, 'de loopbaan komt uit het loopbaansysteem');
+  assert.match(td, /getSideJobList\(\)/, 'de bijbanen komen uit de bijbanen');
+  assert.match(td, /getOverzicht\(\)[\s\S]{0,120}gebiedenSamenvatting/, 'Veroverd komt uit de gebieden');
+  assert.match(td, /disc\('progress', 'Je voortgang'/, 'het blok staat in Overzicht');
+  assert.match(td, /Drie lussen, drie soorten vooruitgang/, 'de zin onderscheidt de drie lussen');
+});
+
 t('de catalogus heeft een eigen taal: een pictogram per activiteit', () => {
   const td = lees('todoui.js');
   const r = td.slice(td.indexOf('function row(it, extra'), td.indexOf('// --- Overzicht'));
