@@ -87,9 +87,9 @@
 
 GDE is geen AAA-product en hoeft dat niet te zijn: één echte stad uit OpenStreetMap, Gronings maatwerk, 30 verhaalmissies (29 volledig samen), 47 bijbanen, 26 activiteiten, 151 veroverbare plekken en Samen spelen met gelijkwaardige spelers ([README](../README.md); [docs/MULTIPLAYER-VISIE.md](MULTIPLAYER-VISIE.md); `docs/archief/review-activiteiten-2026-11-06/RAPPORT.md`).
 
-**Waar GDE al sterk staat.** Het verhaal en de toon; de Samen-spelen-regels (J/N, geen verlies, passive mode, hostwissel, 1+1=3); de echte Groninger wereld en de Intocht als afsluiting; de startkaart (#678), de complete catalogus (#677), de varianten na goud (#673), de volgende medaille-trede (#672), "samen kan" en het eigen plan (#684), de groepsbonus in de beloning (#685), de dynamische achtervolgingsmuziek en de heist-aanpak (sluipen of vermomd). Dat is precies de laag die deze drie games zo sterk maakt; het meeste is er dus al.
+**Waar GDE al sterk staat.** Het verhaal en de toon; de Samen-spelen-regels (J/N, geen verlies, passive mode, hostwissel, 1+1=3); de echte Groninger wereld en de Intocht als afsluiting; de startkaart (#678), de complete catalogus (#677), de varianten na goud (#673), de volgende medaille-trede (#672, sinds #816/#817 in alle attracties), "samen kan" en het eigen plan (#684), de groepsbonus in de beloning (#685), de dynamische achtervolgingsmuziek en de heist-aanpak (sluipen of vermomd). Dat is precies de laag die deze drie games zo sterk maakt; het meeste is er dus al.
 
-**Waar de research een concrete verbetering ziet.** Vijf dingen zijn nog niet af of niet zichtbaar genoeg; ze staan als issue op het bord:
+**Waar de research een concrete verbetering ziet.** Een aantal dingen was nog niet af of niet zichtbaar genoeg; ze zijn als issue opgepakt en uitgevoerd:
 
 | Issue | Wat | Waarom (onderzoek) |
 |---|---|---|
@@ -98,6 +98,9 @@ GDE is geen AAA-product en hoeft dat niet te zijn: één echte stad uit OpenStre
 | [#813](https://github.com/NatusPella/GDE-Groningen/issues/813) | "Begin hier": telling en de drie dichtstbijzijnde dingen in Te doen | eerste tien minuten en zichtbaarheid van wat er te doen is (NN/g, review) |
 | [#814](https://github.com/NatusPella/GDE-Groningen/issues/814) | Faalmelding zegt dat je niets verliest | vertrouwen: falen mag niets kosten (GTA V-checkpoints, WD2 "win or lose") |
 | [#815](https://github.com/NatusPella/GDE-Groningen/issues/815) | Kaart-hover noemt doel plus medaille-eis en beloning | recognition boven recall; de kaart moet zelf verklaren wat iets oplevert (NN/g, review) |
+| [#816](https://github.com/NatusPella/GDE-Groningen/issues/816) | Volgende medaille-trede in de uitslag van negen attracties | de goedkoopste herspeelprikkel ("nog 3 slagen tot zilver"); #672 was er wel, maar werd maar op drie plekken gebruikt |
+| [#817](https://github.com/NatusPella/GDE-Groningen/issues/817) | Zelfde regel voor carillon, wandeling en regatta | eigen eenheden: procenten, tempo in m/s en richttijd-factor |
+| [#818](https://github.com/NatusPella/GDE-Groningen/issues/818) | Kiekdoar meldt overvallen en gewonnen races | media die de daden van de speler benoemen (GTA IV-radio, GTA V-satire) |
 
 ---
 
