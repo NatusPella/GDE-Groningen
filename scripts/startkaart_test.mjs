@@ -69,6 +69,21 @@ t('dezelfde gegevens gaan naar de kaart-hover en "Te doen"', () => {
   assert.match(ACT, /export const ACTIVITEIT_IDS = LIST\.map/, 'de activiteitenlijst heeft één id-bron');
 });
 
+t('de kaart-hover noemt ook de bronzen drempel en de beloning (#815)', () => {
+  for (const id of ids) {
+    const regel = startkaartRegel(id);
+    assert.ok(regel.length <= S.STARTKAART_REGEL_MAX, `${id}: binnen het tekenbudget`);
+    assert.ok(!regel.endsWith(' ') && !regel.includes('  '), `${id}: geen losse spaties`);
+  }
+  assert.match(startkaartRegel('discgolf'), /brons 6 boven par/);
+  assert.match(startkaartRegel('discgolf'), /prijzengeld per plek/);
+  assert.match(startkaartRegel('hengelen'), /brons 4 kg/);
+  assert.match(startkaartRegel('hengelen'), /vangstgeld per vis/);
+  // een lange beloning wordt op een komma geknipt, niet midden in een woord
+  assert.match(startkaartRegel('kermis'), /€3 per ritje/);
+  assert.doesNotMatch(startkaartRegel('kermis'), /€5, €12/);
+});
+
 t('elke start toont de kaart: standactivity, de losse spellen en de diensten', () => {
   assert.match(lees('game/js/standactivity.js'), /toonStartkaart\(w, c\.id, \{ record: c\.recText/, 'standactivity toont de kaart met het record');
   assert.match(lees('game/js/activities.js'), /toonStartkaart\(w, cfg\.id\)/, 'de vlucht- en vaardienst tonen de kaart');

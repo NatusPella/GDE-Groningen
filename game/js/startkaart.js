@@ -201,9 +201,19 @@ export function startkaartRijen(id) {
   return rijen;
 }
 
-// Eén regel voor de kaart-hover en "Te doen": doel plus de eerste medaille-eis.
-export const startkaartRegel = (id) => {
+// Eén regel voor de kaart-hover en de zoekresultaten (#815): doel, de bronzen drempel en de
+// beloning, zolang het binnen het budget van de kaart-subregel past. We knippen alleen op hele
+// delen (nooit midden in een woord): eerst alles, dan zonder beloning, dan alleen het doel.
+export const STARTKAART_REGEL_MAX = 112;
+
+export function startkaartRegel(id) {
   const k = STARTKAART[id];
   if (!k) return '';
-  return `Doel: ${k.doel}`;
-};
+  const brons = k.medailles ? `brons ${k.medailles[0]}` : '';
+  const beloning = k.beloning ? String(k.beloning).split(/[,;]|\s+en\s+/)[0].trim() : '';
+  for (const delen of [[k.doel, brons, beloning], [k.doel, brons], [k.doel]]) {
+    const regel = 'Doel: ' + delen.filter(Boolean).join(' · ');
+    if (regel.length <= STARTKAART_REGEL_MAX) return regel;
+  }
+  return 'Doel: ' + k.doel;
+}

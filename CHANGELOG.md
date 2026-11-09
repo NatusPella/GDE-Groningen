@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Als je op de kaart een activiteit aanwijst, zie je nu ook de bronzen medaille-eis en wat het oplevert (#815).** Zo hoef je niet eerst het detail te openen om te weten of iets de moeite is.
 - **Als een missie mislukt, zegt de uitslag nu dat je niets verliest: je geld en voortgang blijven van jou (#814).** Dat geldt ook in Samen spelen.
 - **Te doen begint nu met "Begin hier": hoeveel er te doen is en de drie dichtstbijzijnde dingen (#813).** Zo zie je als nieuwe speler meteen waar je kunt beginnen in plaats van een lange lijst.
 - **Kiekdoar meldt nu ook als je de politie kwijtraakt en als je een nieuw snelheidsrecord rijdt (#812).** De krant reageert daarmee op de momenten die je zelf het sterkst voelt; de melding blijft persoonlijk en er gaat niets over het net.
