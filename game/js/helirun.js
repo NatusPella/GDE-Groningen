@@ -23,6 +23,7 @@ import { clamp } from './util.js';
 import * as P from './heliplan.js';
 import { storyLines } from './storytext.js';
 import { getSettings } from './settings.js';
+import { cleanDifficulty, difficultyRecordKey, scaleTarget, scaleTimeLimit } from './difficulty.js'; // #800: heli-run per stand
 import { keyWord, keyName, physicalKey } from './controls.js';
 import { playerBusy } from './busy.js';
 import { waarschuwVoorStart } from './coopstatus.js';
@@ -491,7 +492,9 @@ export function startHeliRun(opts = {}) {
   const pads = runPads(w);
   if (!pads.umcg) return false;
   const variant = VARIANTS[opts.variant] ? opts.variant : 'ballonjacht';
+  const mode = cleanDifficulty(getSettings().difficulty); // #800: de stand van deze run
   const V = { ...VARIANTS[variant] };
+  V.timeLimit = scaleTimeLimit(V.timeLimit, mode);
   const plan = P.makePlan(variant, pads);
   const st = P.newRunState();
   let startPad = pads.umcg;
@@ -521,7 +524,7 @@ export function startHeliRun(opts = {}) {
 
   const ringLeg = plan.legs.find((l) => l.kind === 'rings');
   run = {
-    V, variant, plan, st, pads, v, b, onFinish: opts.onFinish || null,
+    V, variant, mode, plan, st, pads, v, b, onFinish: opts.onFinish || null,
     phase: 'intro', t: 0, phaseT: 0, timeLeft: V.timeLimit || 0, elapsed: 0, score: 0, hits: 0, msgT: 0,
     ringsTotal: ringLeg ? ringLeg.rings.length : 0, tgt: null, legLabel: '', said: new Set(), faded: false,
     say: { queue: [], cur: null, t: 0, until: 0 }, startPad, cam: null,
@@ -563,8 +566,10 @@ function finish(success, why = '') {
   const timeBonus = success && r.V.timeLimit ? Math.round(Math.max(0, r.timeLeft) * TIME_SCORE) : 0;
   if (success) r.score += timeBonus;
   const score = Math.max(0, Math.round(r.score));
+  // #800: de score-drempels schuiven met de stand; een vangst is altijd minstens brons.
+  const doelen = MEDALS.map((v, m) => (m < 2 ? v : Math.round(scaleTarget(v, r.mode, false))));
   let medal = 0;
-  if (success) for (let m = 3; m >= 1; m--) if (score >= MEDALS[m]) { medal = m; break; }
+  if (success) for (let m = 3; m >= 1; m--) if (score >= doelen[m]) { medal = m; break; }
   if (success && !medal) medal = 1;
   r.result = {
     variant: r.variant, success, aborted: false, score, medal, medalName: MEDAL_NAMES[medal], rings: r.st.ringsHit,
@@ -586,7 +591,7 @@ function finish(success, why = '') {
     setStatMax(world, 'heliBest', score);
     unlockAchievement(world, 'ballonjacht');
     unlockAchievement(world, 'umcg_heli');
-    if (r.variant === 'ballonjacht') recordChallengeResult(world, 'ballonjacht', { value: score, medal });
+    if (r.variant === 'ballonjacht') recordChallengeResult(world, difficultyRecordKey(r.mode, 'ballonjacht'), { value: score, medal });
     if (medal === 3) unlockAchievement(world, 'ballonjacht_goud');
   }
 }

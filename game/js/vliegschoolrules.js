@@ -17,6 +17,7 @@
 // Alle teksten en namen zijn verzonnen (constitution 2); molens en plaatsen zijn echt.
 
 import * as B from './vliegbasis.js';
+import { scaleTarget } from './difficulty.js'; // #800: medailledrempels per stand
 
 export const MEDAL_NAMEN = ['', 'Brons', 'Zilver', 'Goud'];
 
@@ -270,7 +271,7 @@ export function stap(les, baan, st, c, dt, o = {}) {
   st.t += dt;
   if (c.crashed) { mislukt(st, ev, les.kist === 'heli' ? 'Hard neergekomen' : 'Neergestort'); st.p = { x: c.x, y: c.y, z: c.z, agl: c.agl }; return ev; }
   const prev = st.p;
-  const limiet = (baan.tijd || 240) * timeK;
+  const limiet = (baan.tijd || 240) * timeK; // timeK bevat sinds #800 ook de moeilijkheidsstand
   switch (baan.soort) {
     case 'ringen': {
       for (let guard = 0; guard < 4 && st.i < baan.ringen.length; guard++) {
@@ -403,10 +404,12 @@ function medalje(waarde, grenzen, lager = false) {
 }
 
 // { geslaagd, medaille 0..3, punten, regels: [[label, waarde]], titel }
-export function beoordeel(les, baan, st) {
+export function beoordeel(les, baan, st, mode = 'standaard') {
   const regels = [];
   let medaille = 0, punten = 0;
-  const g = les.grenzen;
+  // #800: de drempels schuiven met de stand; bij hoveren is een kortere tijd beter.
+  const lager = baan.soort === 'hoveren';
+  const g = les.grenzen.map((v) => scaleTarget(v, mode, lager));
   switch (baan.soort) {
     case 'ringen':
       medaille = medalje(st.goed, g);
