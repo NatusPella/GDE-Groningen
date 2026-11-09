@@ -25,6 +25,12 @@ ok(/\.hx-skipchip \{/.test(css) && /pointer: coarse[\s\S]*?hx-skipchip \{ min-he
 ok(/hx-pad/.test(css) && /pad\(\)/.test(js) && /key\('A'\)\}\$\{pad\(\)\}/.test(js), 'de kaarten en de skipchip hebben een pad-glyph');
 ok(!/roleEl\.style\.cssText/.test(js), 'de rolchip heeft geen inline stijl meer');
 
+// #822: de vluchtboot kiest de richting met het meeste vrije water, zodat hij niet met zijn neus
+// tegen een onzichtbare muur staat en je alleen achteruit kunt.
+ok(/function clearBoatRun\(map, x, y, a, max = 28\)/.test(heist), 'de vrije-vaartmeting staat in heist.js');
+ok(/const achter = clearBoatRun\(world\.map, m\.x, m\.y, m\.a \+ Math\.PI\)/.test(heist), 'beide richtingen worden gemeten');
+ok(/const a = achter > voor \? m\.a \+ Math\.PI : m\.a;/.test(heist), 'de boot wijst de kant met de meeste ruimte op');
+
 // De aanpakkeuze heeft een zichtbare terugweg: Esc of B, met de hint erbij.
 ok(/inp\.wasPressed\('escape'\) \|\| inp\.wasPressed\('b'\)/.test(heist), 'Esc of B gaat terug uit de aanpakkeuze');
 ok(/planChoosing\(false\)/.test(heist) && /planFocus\('island'\)/.test(heist), 'terug naar de bouwtekening');

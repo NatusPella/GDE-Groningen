@@ -1368,17 +1368,36 @@ function boatMooring(map) {
   return best;
 }
 
+const GETAWAY_PROBE = { model: { len: GETAWAY_BOAT.len, wid: GETAWAY_BOAT.wid } };
+
+// #822: hoeveel meter er in deze richting echt vrij water is. De mooring kiest al een richting
+// met ruimte, maar bij de museumkade kan de eerste meters een muur of brug zijn; dan wijst de boot
+// met zijn neus naar de kant en kun je alleen achteruit. Daarom kiezen we bij het spawnen de
+// richting met de meeste vrije vaart, ook als dat de andere kant op is.
+function clearBoatRun(map, x, y, a, max = 28) {
+  let run = 0;
+  for (let s = 2; s <= max; s += 2) {
+    const px = x + Math.cos(a) * s, py = y + Math.sin(a) * s;
+    if (boatDryPoints(map, GETAWAY_PROBE, px, py, a) > 0 || map.isOnBridge(px, py)) break;
+    run = s;
+  }
+  return run;
+}
+
 function spawnBoat(world) {
   if (H.boat && world.vehicles.includes(H.boat)) return H.boat;
   const m = boatMooring(world.map);
   if (!m) return null;
-  const v = new Vehicle(m.x, m.y, m.a, { ...GETAWAY_BOAT });
+  const voor = clearBoatRun(world.map, m.x, m.y, m.a);
+  const achter = clearBoatRun(world.map, m.x, m.y, m.a + Math.PI);
+  const a = achter > voor ? m.a + Math.PI : m.a;
+  const v = new Vehicle(m.x, m.y, a, { ...GETAWAY_BOAT });
   v.isBoat = true;
   v.missionCar = true;
   v.speed = 0;
   world.vehicles.push(v);
   H.boat = v;
-  H.path = { x: m.x, y: m.y, a: m.a, len: Math.max(20, m.run - 4) };
+  H.path = { x: m.x, y: m.y, a, len: Math.max(20, Math.max(voor, achter) - 4) };
   return v;
 }
 
