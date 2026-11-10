@@ -10,6 +10,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - **De opening is weer de gescripte scène van vóór 0.58: de lange trailer-montage speelt niet meer automatisch vooraan.** Die montage sprong langs een tiental plekken en veroorzaakte shader- en streamingpieken van seconden; de gescripte opening bij het nieuwe thuis draait weer vloeiend. De montagecode blijft beschikbaar (`playTrailerMontage`), maar niet in de standaardopening.
+- **De routegraaf wordt niet meer elke seconde herbouwd terwijl de wereld nog stroomt: hij wacht tot de wegen- en gebouwenlagen een seconde stil zijn, met een bovengrens van 4 s.** In een stilstaand profiel verdween de graafopbouw uit de top en zakte de gemiddelde frametijd van 37,6 naar 17,5 ms (p95 83 → 17 ms); de routekwaliteits- en ribbontests blijven groen (#804).
+
 
 ## [0.60.6] - 2026-11-11
 
