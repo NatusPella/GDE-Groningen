@@ -9,6 +9,15 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Het vliegtuiginstrumentenpaneel staat weer rechtsonder in beeld** (het stond in een verse sessie linksboven en deels buiten het scherm), de vlieg-HUD-teksten zijn op een telefoon leesbaar en het paneel wijkt voor de aanraakknoppen (#849, #850).
+- **De Kist Kees ziet er beter uit en is betrouwbaar te vinden:** geen vleugel meer door de cockpitkap, een lichtere cockpit, geen blobschaduw meer op vlieghoogte en de wielen raken de baan; de kist staat bij aanvang op Eelde en de rondvlucht is te starten (#851, #852, #853, #856).
+- **De openingsfilm is opgeknapt:** de camera klapt niet meer op Tessa's rug of de auto, Tessa zit aan tafel in plaats van met een stuurhouding, de matras blijft niet zweven en fietsers blijven op de wal en verdwijnen na hun pad (#858, #859, #860, #863).
+- **Cutscènes:** acteurs lopen niet meer door geparkeerde voertuigen, gedragen props hangen op hand-/heuphoogte en kermiskarren zijn geen volledige straatauto's meer (#861, #864).
+- **Geen water meer over gebouwen** die in het water staan, bij Meerstad en Blauwestad (#865).
+- **Weer en wegdek:** mist maakt verre beelden niet meer volledig wit en natte plekken lezen niet meer als olievlekken (#866).
+- **HUD en menu's:** de opdracht is leesbaar op een smal scherm, menu-, kaart- en telefoontekst is minimaal 12 px, de besturing-uitleg wordt niet meer met "…" afgekapt, in het vliegtuig staat "Kist Kees" met een vliegtuigicoon en straatpraat-bubbels blijven binnen beeld (#857, #867, #868, #869, #870).
+- **Samen spelen op een telefoon en met veel spelers werkt:** de hub en wachtkamer scrollen met vaste acties, ping- en naamlabels passen, de spelerslijst scrolt, de wachtkamer blijft overzichtelijk en de wedstrijdkaart dekt de HUD niet meer (#871, #872, #873, #874, #875).
+
 ## [0.60.8] - 2026-11-13
 
 - **De koude start is verder teruggebracht: het laadscherm rijdt nu een ruimere ring rond het startpunt voor (320 m i.p.v. 200 m) en tekent de warm-up-palette echt één keer onder beide lichtstanden.** Daardoor verdwijnen de eerste-draw-piek en de oude Canvas2D-kosten uit het koude pad; de JS-heap bij de start is meetbaar lager.
