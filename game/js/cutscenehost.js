@@ -319,12 +319,13 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   // scenestart (eenmalig, niet per frame) naar de dichtstbijzijnde berijdbare weg gesnapt en terug-
   // geprojecteerd; de verborgen inzittenden (cast `road: '<prop>'`) lopen dezelfde weg mee zodat de
   // volgcam blijft kloppen. Zonder wegdata of zonder `road`-props blijft de scène ongewijzigd.
-  let useDef = def, useScene = scene;
+  let useDef = def;
   if (!indoors && w && w.map) {
     try {
       const rd = roadPathDef(def, at, w.map);
-      if (rd) { useDef = rd; useScene = compileScene(rd, { lines: sceneLines, duration: sceneDur }); }
-    } catch (e) { console.error('cutscript road', e); useDef = def; useScene = scene; }
+      // de weg-gesnapte variant vervangt de scène; de rest van deze functie gebruikt `scene`
+      if (rd) { useDef = rd; scene = compileScene(rd, { lines: sceneLines, duration: sceneDur }); }
+    } catch (e) { console.error('cutscript road', e); useDef = def; }
   }
   let run = null, lastT = 0;
   // name cards (fx 'naam' { text, dur }): a character is introduced at the lower left (#159); a line's own `card`
@@ -339,16 +340,16 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   let lineCardNow = null;
   let cardNow = null;
   // the tiles round the camera's path are built ahead and held, so no shot cuts to the far LOD or a hole (#157, #20)
-  const prewarm = cine.prewarm || shotPoints(useScene, at, sceneDur);
+  const prewarm = cine.prewarm || shotPoints(scene, at, sceneDur);
   const cutId = replay ? 0 : cutHostId();
   const ok = playCinematic({
     priority: 4, pause: true, letterbox: true, skippable: true, hideHud: true, hidePlayers: true, mumble: true,
     prewarm,
-    ...cine, id: cine.id || useDef.id, duration: sceneDur, lines: sceneLines,
+    ...cine, id: cine.id || def.id, duration: sceneDur, lines: sceneLines,
     onStart() {
       if (cine.onStart) cine.onStart();
       try {
-        run = buildScriptRun(useDef, useScene, at, env, w);
+        run = buildScriptRun(useDef, scene, at, env, w);
         root.add(run.group);
         current = run;
         w.cinematicHidePlayers = true;
