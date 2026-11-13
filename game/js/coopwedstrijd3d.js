@@ -116,7 +116,7 @@ const CSS = `.wed-kaart{position:fixed;left:50%;top:calc(var(--hud-top, 20px) + 
 .wed-kaart b{display:block;font-size:12px;letter-spacing:3px;color:#f2b82a;text-transform:uppercase;margin-bottom:6px}
 .wed-kaart p{margin:2px 0;white-space:pre-wrap}.wed-kaart em{display:block;margin-top:8px;font-style:normal;font-size:14px;color:rgba(240,237,228,.8)}
 @media (max-height:560px){.wed-kaart{top:calc(var(--hud-top, 16px) + 6px);padding:9px 14px 8px;font-size:14px;line-height:1.35;max-height:calc(100vh - 40px);overflow:hidden}
-.wed-kaart b{font-size:11px;letter-spacing:2px;margin-bottom:3px}.wed-kaart em{font-size:13px;margin-top:5px}}`;
+.wed-kaart b{font-size:12px;letter-spacing:2px;margin-bottom:3px}.wed-kaart em{font-size:13px;margin-top:5px}}`;
 function tekenKaart(m) {
   if (typeof document === 'undefined') return;
   if (!m) { if (el) { el.hidden = true; laatste = ''; } return; }
