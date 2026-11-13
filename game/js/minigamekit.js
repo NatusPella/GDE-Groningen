@@ -92,7 +92,7 @@ import { vormStijl } from './carrieresfeer.js';
 
 const CSS = `
 #hud .mg-board[hidden] { display: none; }
-#hud .mg-board { position: absolute; top: var(--hud-top, 14px); left: 50%; transform: translateX(-50%); min-width: 360px; max-width: min(760px, calc(100vw / var(--ui, 1) - 2 * (var(--hud-edge, 46px) + 360px)), calc(100vw - 32px)); padding: 8px 18px 9px 12px; color: #f0ede4; text-shadow: var(--hud-shadow); pointer-events: none; z-index: 4;
+#hud .mg-board { position: absolute; top: var(--hud-top, 14px); left: 50%; transform: translateX(-50%); box-sizing: border-box; min-width: 360px; max-width: min(760px, calc(100vw / var(--ui, 1) - 2 * (var(--hud-edge, 46px) + 310px)), calc(100vw - 32px)); padding: 8px 18px 9px 12px; color: #f0ede4; text-shadow: var(--hud-shadow); pointer-events: none; z-index: 4;
   background: linear-gradient(90deg, rgba(12,20,14,0.9), rgba(24,34,28,0.66) 80%, rgba(24,34,28,0.2)); border-left: 3px solid var(--mg-acc, var(--mk-ok, #3fc97a)); }
 #hud .mg-board small { display: flex; align-items: center; gap: 6px; font-size: max(12px, calc(13px * var(--ui, 1))); letter-spacing: 3px; color: var(--mg-acc, var(--mk-ok, #3fc97a)); }
 #hud .mg-board .mg-ic { flex: none; }
@@ -122,6 +122,12 @@ const CSS = `
 /* #621: de rondvaart draagt de kadeband: het golfvlak links en een cream kadelijn onder */
 #hud .mg-board[data-sfeer="vaardienst"] { border-bottom: 2px solid var(--ink, #f0ede4); }
 @media (max-width: 480px) { #hud .mg-board[data-sfeer] { padding-left: 12px; } #hud .mg-board .mg-vorm { display: none; } }
+/* #854: op een telefoon liggen de klok/datum links van Pauze en Meer. Een gecentreerd
+   bord op de gewone hoogte schuift daar doorheen; het bord zakt op smalle liggende
+   schermen onder de zone C-rij en houdt de volle breedte tussen de randen. */
+@media (max-width: 900px) and (orientation: landscape) {
+  #hud .mg-board { left: 50%; transform: translateX(-50%); top: calc(var(--hud-top, 18px) + 170px); max-width: min(560px, calc(100vw - 2 * var(--hud-edge, 46px))); }
+}
 #hud .mg-board .mg-row { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; font-size: 20px; letter-spacing: 1px; }
 #hud .mg-board .mg-row b { font-weight: normal; color: var(--mk-mission, #e8c93a); font-size: 24px; }
 #hud .mg-board .mg-cells { display: flex; flex-wrap: wrap; gap: 3px; margin: 5px 0 2px; }
@@ -280,6 +286,20 @@ export function createBoard(title, accent) {
   root.hidden = true;
   root.innerHTML = `${vlak ? `<span class="mg-vorm" aria-hidden="true" style="${vlak}background-color:${TINT_RGBA[sfeer.tint]};background-repeat:repeat;"></span>` : ''}<small>${thema ? mgIcoon(thema.icoon) : ''}<span>${titel}</span>${sfeer ? `<em class="mg-sfeer">${sfeer.naam}</em>` : ''}</small>${sfeer ? `<b class="mg-watermark" aria-hidden="true">${sfeer.naam}</b>` : ''}<div class="mg-row"></div><div class="mg-cells" hidden></div><div class="mg-extra" hidden></div><div class="mg-meter" hidden><span class="mg-bar"><i></i><em></em></span><span class="mg-meter-t"></span></div><div class="mg-flash"></div><div class="mg-help"></div>`;
   (document.getElementById('hud') || document.body).appendChild(root);
+  // #854: op een korte telefoon (liggend) kan het bord niet op de gewone hoogte
+  // gecentreerd staan zonder zone C (klok/datum links van Pauze en Meer) te raken.
+  // De CSS-mediaregel bleek in de praktijk niet aan te slaan op dit bord; daarom
+  // hier de positie inline (wint van elke stylesheet): onder de zone C-rij,
+  // horizontaal gecentreerd en niet breder dan tussen de randen.
+  if (typeof window !== 'undefined' && window.innerWidth <= 1000 && window.innerHeight <= 520) {
+    const uiS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+    const hudEl = document.getElementById('hud');
+    const edge = (hudEl && parseFloat(getComputedStyle(hudEl).getPropertyValue('--hud-edge'))) || 46;
+    root.style.left = '50%';
+    root.style.transform = 'translateX(-50%)';
+    root.style.top = `${18 + 170}px`;
+    root.style.maxWidth = `${Math.min(560, window.innerWidth / uiS - 2 * edge)}px`;
+  }
   const q = (s) => root.querySelector(s);
   const el = { row: q('.mg-row'), cells: q('.mg-cells'), extra: q('.mg-extra'), meter: q('.mg-meter'), bar: q('.mg-meter i'), mark: q('.mg-meter em'), meterT: q('.mg-meter-t'), flash: q('.mg-flash'), help: q('.mg-help') };
   let last = '';

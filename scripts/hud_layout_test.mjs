@@ -163,5 +163,36 @@ for (const [mode, p] of Object.entries(PALETTES)) {
   ok(hides('body:has\\(#hud \\.hud-place\\.on\\)'), 'draaibanner wijkt voor de plaatsnaam');
 }
 
+// --- #849/#854/#855/#867/#868: regressiewachten voor de fixronde -------------
+// Het vliegtuigpaneel lag linksboven omdat de cockpit-CSS (later in de head,
+// zelfde specificiteit) `position: relative` op het paneel zette. Deze controles
+// houden de CSS-orde en de nieuwe reserveringen bij elkaar.
+{
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'game', 'js');
+  const cockpit = fs.readFileSync(path.join(dir, 'cockpit.js'), 'utf8');
+  const sheet = (cockpit.match(/COCKPIT_CSS = `([\s\S]*?)`/) || [])[1] || '';
+  const basis = (sheet.match(/#hud \.\$\{COCKPIT_CLASS\}\s*\{([^}]*)\}/) || [])[1] || '';
+  ok(sheet !== '', 'cockpit.js heeft de cockpit-CSS');
+  ok(!/position\s*:/.test(basis), 'cockpit-frame zet geen position (zou het absolute vliegpaneel overschrijven)', basis.trim());
+  const instr = fs.readFileSync(path.join(dir, 'instrumenten.js'), 'utf8');
+  ok(/#hud \.hud-instr\{position:absolute;right:var\(--hud-edge/.test(instr), 'vliegtuigpaneel staat absoluut aan de rechterrand');
+
+  const hud = css('hud_panel.css');
+  // #855: de ondertitel van de radio wijkt in de vlucht voor het paneel
+  ok(/body\.plane-flying #banter-sub, body\.plane-flying #radio-sub \{\s*bottom: calc\(500px \* var\(--ui, 1\)\) !important;/.test(hud), 'ondertitel zakt in de vlucht boven het vliegpaneel');
+  // #867: op smalle schermen is het doel breder (geen 160 px-reserve meer) en zakt het boven de straatkolom
+  ok(/@media \(max-width: 1320px\)[\s\S]*?#hud \.hud-mission \{\s*bottom: calc\(var\(--hud-edge\) \+ 150px\);\s*max-width: min\(calc\(58vw \/ var\(--ui, 1\)\), calc\(100vw \/ var\(--ui, 1\) - 2 \* \(var\(--hud-edge\) \+ var\(--mm-size\) \+ 16px\)\)\);/.test(hud), 'smalle schermen: doel-HUD breder en boven de straatkolom');
+  // #854: het vliegschoolbord houdt zone C vrij met een vaste reserve (en
+  // border-box, zodat de padding binnen de max-width valt)
+  const mg = fs.readFileSync(path.join(dir, 'minigamekit.js'), 'utf8');
+  ok(/box-sizing: border-box[^}]*max-width: min\(760px, calc\(100vw \/ var\(--ui, 1\) - 2 \* \(var\(--hud-edge, 46px\) \+ 310px\)\)/.test(mg), 'minigamebord reserveert zone C en rekent padding binnen de breedte');
+  ok(/@media \(max-width: 900px\) and \(orientation: landscape\) \{\s*#hud \.mg-board \{ left: 50%; transform: translateX\(-50%\); top: calc\(var\(--hud-top, 18px\) \+ 170px\); max-width: min\(560px, calc\(100vw - 2 \* var\(--hud-edge, 46px\)\)\); \}/.test(mg), 'smalle liggende schermen: bord onder de zone C-rij, tussen de randen');
+  const panel = fs.readFileSync(path.join(dir, 'hud_panel.js'), 'utf8');
+  ok(/'--hud-c-width'/.test(panel) && /'--hud-c-right'/.test(panel), 'hud_panel.js meet zone C voor het bord');
+  // #868: de menu-tekstvloer staat op .gm
+  ok(/--menu-min:\s*calc\(12px \/ var\(--mz\)\)/.test(css('menu.css')), 'menu-tekstvloer --menu-min staat op .gm');
+}
+
 if (fails) { console.log(`${fails} mislukt`); process.exit(1); }
 console.log(`hud_layout_test: ok (${SIZES.length} formaten, ${Object.keys(PALETTES).length} paletten)`);
+

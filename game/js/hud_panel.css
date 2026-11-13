@@ -654,3 +654,46 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 
 /* #802: de schermnarratie is alleen voor de schermlezer, niet zichtbaar */
 #hud .hud-narration { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* --- #867: het doel van zone G past op smalle schermen -------------------- */
+/* Op 1024x768 werd de doellijn 128 px breed (formule reserveerde minimap én
+   160 px zone H) en kapte de opdracht af; op 1280x800 schoof hij over de
+   straatkolom. Onder 1320 px zakt het doel boven de straatkolom en krijgt het
+   de breedte tussen de randen, met de minimap gereserveerd. Zodra je vliegt
+   staat het paneel van zone H rechtsonder: dan zakt het doel daar ook boven. */
+@media (max-width: 1320px) {
+  #hud .hud-mission {
+    bottom: calc(var(--hud-edge) + 150px);
+    max-width: min(calc(58vw / var(--ui, 1)), calc(100vw / var(--ui, 1) - 2 * (var(--hud-edge) + var(--mm-size) + 16px)));
+  }
+  body.plane-flying #hud .hud-mission { bottom: calc(var(--hud-edge) + 310px); }
+}
+/* Op een korte telefoon liggen de knoppen en de minimap hoger; het doel zakt
+   daar boven de aanraakknoppen (touch.js regelt de basis, dit is de vliegstand). */
+@media (max-height: 640px) and (max-width: 760px) {
+  body.plane-flying #hud .hud-mission { bottom: calc(var(--hud-edge) + 210px); }
+}
+
+/* --- #855: de radiocomerce-ondertitel wijkt voor het vliegpaneel ----------- */
+/* Het paneel van zone H staat rechtsonder en is (met de leesbare labels) ~290
+   HUD-px hoog; de ondertitel lag eroverheen en over de minimap. In de vlucht
+   zakt hij boven het paneel én boven het doel van zone G. */
+body.plane-flying #banter-sub, body.plane-flying #radio-sub {
+  bottom: calc(500px * var(--ui, 1)) !important;
+}
+@media (max-height: 640px) {
+  /* #877: op een korte telefoon is er in de vlucht geen strook meer over tussen
+     zone C, het doel, de hintregels en het paneel; een ondertitel die daar
+     tóch valt dekt de klok/datum af (35%). De radio speelt door en de
+     nowplaying-kaart noemt de zender, dus de tekst wijkt hier. */
+  body.plane-flying #banter-sub, body.plane-flying #radio-sub { display: none; }
+}
+/* Ook buiten de vlucht schoof de ondertitel op 1024-1366 over de straatkolom en
+   de minimap. Daar zakt hij boven die kolom en houdt hij de breedte tussen de
+   randen (de kolommen zijn samen 46 + 250 px aan de linkerkant). */
+@media (min-width: 761px) and (max-width: 1366px) and (min-height: 641px) {
+  #banter-sub, #radio-sub {
+    bottom: calc(200px * var(--ui, 1)) !important;
+    max-width: min(56vw, calc(100vw - 2 * (46px + 250px))) !important;
+  }
+}

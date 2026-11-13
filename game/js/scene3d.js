@@ -2586,9 +2586,14 @@ function syncSpeechBubbles(world) {
       // story characters (the companion, Jelle) carry their name: world.extraSpeakers speechName
       if (p.speechName) el.insertAdjacentHTML('afterbegin', speakerHtml(p.speechName).replace('class="spk"', 'class="spk bubble"'));
     }
+    // #870: de projectie kan buiten de viewport vallen (een voorbijganger net
+    // buiten beeld). Verberg een bel die er helemaal buiten staat en houd een
+    // half zichtbare bel met zijn echte maat binnen de randen.
+    const bw = el.offsetWidth || 140, bh = el.offsetHeight || 30;
+    if (scr.x < -bw / 2 || scr.x > window.innerWidth + bw / 2 || scr.y < -6 || scr.y > window.innerHeight + bh) { el.style.display = 'none'; continue; }
     el.style.display = 'block';
-    el.style.left = scr.x + 'px';
-    el.style.top = scr.y + 'px';
+    el.style.left = Math.max(bw / 2 + 4, Math.min(window.innerWidth - bw / 2 - 4, scr.x)) + 'px';
+    el.style.top = Math.max(bh + 4, Math.min(window.innerHeight - 4, scr.y)) + 'px';
   }
   for (const [p, el] of speechBubbleEls) {
     if (seen.has(p)) continue;

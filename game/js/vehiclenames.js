@@ -20,6 +20,9 @@ const NAMES = {
   motor: [['Wadden', 'Stormvogel']],
   boat: [['Sloep', 'Nait Soezen'], ['Sloep', 'Grachtengast']],
   heli: [['Rotor Roelf', 'Wieken Wubbo']],
+  // #857: het lesvliegtuig heet in het spel Kist Kees; zonder deze regel viel de
+  // voertuignaam terug op het generieke "Voertuig".
+  plane: [['', 'Kist Kees']],
 };
 const BOATS = {
   rondvaart: [['Rondvaartboot', 'Diepenring'], ['Rondvaartboot', 'Stadjer']],

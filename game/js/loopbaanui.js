@@ -48,7 +48,7 @@ const loopbaanIcoon = (naam, cls = 'pa-ico') => `<span class="${cls}"><svg viewB
 
 
 const CSS = `${SFEER_BAND_CSS}
-.lb-groep { margin: 14px 0 4px; font: 14px "Arial Narrow", Arial, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.55; }
+.lb-groep { margin: 14px 0 4px; font-family: "Arial Narrow", Arial, sans-serif; font-size: max(12px, calc(12px / var(--mz, 0.833))); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.55; }
 .lb-groep:first-child { margin-top: 0; }
 .lb-li { gap: 12px; }
 .lb-li .nm { min-width: 0; }

@@ -246,7 +246,7 @@ function injectStyles() {
       border: 1px solid ink(greenLight 0.35); border-radius: 4px; pointer-events: auto;
     }
     .mapview-legend h3 { margin: 0 2px; font-size: 24px; font-weight: normal; letter-spacing: 1px; color: ink(greenLight); }
-    .mapview-legend .hint { margin: 0 2px; font: 13px 'Arial Narrow', Arial, sans-serif; color: ink(cream 0.6); }
+    .mapview-legend .hint { margin: 0 2px; font: 13px 'Arial Narrow', Arial, sans-serif; font-size: max(13px, calc(12px / var(--mz, 0.833))); color: ink(cream 0.6); }
     .mapview-legend .mv-grp { border-radius: 10px; background: ink(white 0.035); border: 1px solid ink(white 0.08); }
     .mapview-legend .mv-grp-head { display: flex; justify-content: space-between; width: 100%; padding: 8px 12px; background: none; border: 0; cursor: pointer; font: 16px 'Bebas Neue', 'Arial Narrow', sans-serif; letter-spacing: 1px; color: ink(cream 0.62); }
     .mapview-legend .mv-grp-head:focus-visible { outline: 2px solid ink(cream); }
