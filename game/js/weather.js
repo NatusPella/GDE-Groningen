@@ -361,9 +361,15 @@ export function applyWeatherToScene3D(scene, renderer, world, dt, px, py, cam = 
   _mist.copy(MIST_COLOR).multiplyScalar(0.08 + 0.92 * base.daylight);
 
   if (scene.fog) {
+    // #866: mist 0,7 zette het zicht op ~50 m en maakte een hoog beeld helemaal
+    // wit. De mist blijft (kleur en sfeer ongewijzigd), maar met een zichtbodem:
+    // dichtbij nooit onder ~16 m en in de verte nooit onder ~150 m, zodat de
+    // wereld ook in dichte mist leesbaar blijft.
+    const fogBaseNear = lerp(base.fogNear, base.fogNear * 0.4, t);
+    const fogBaseFar = lerp(base.fogFar, base.fogFar * 0.45, t);
     scene.fog.color.copy(base.fog).lerp(_stormFog, moodT).lerp(_mist, mist).lerp(LIGHTNING_COLOR, flash * 0.5);
-    scene.fog.near = lerp(lerp(base.fogNear, base.fogNear * 0.4, t), 0, mist);
-    scene.fog.far = lerp(lerp(base.fogFar, base.fogFar * 0.45, t), 70, mist);
+    scene.fog.near = lerp(fogBaseNear, Math.max(16, fogBaseNear * 0.25), mist);
+    scene.fog.far = lerp(fogBaseFar, Math.max(150, fogBaseFar * 0.45), mist);
   }
   if (scene.background && scene.background.isColor) {
     scene.background.copy(base.fog).lerp(_stormFog, moodT).lerp(_mist, mist).lerp(LIGHTNING_COLOR, flash * 0.6);

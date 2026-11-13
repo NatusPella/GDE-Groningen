@@ -9,10 +9,13 @@ import { mulberry32 } from './rng.js';
 
 // Per quality level (settings.quality): how much of the rain pool is drawn,
 // how many puddles and how much wet shine the ground gets, how strong the mist is.
+// #866: de puddles stonden op 1 (hoog) en 0,7 (middel): op nat asfalt gaf dat
+// grote donkere vlekken die als olie of gaten lezen. Het natte wegdek blijft
+// (sheen), de vlekken zijn nu subtieler.
 export const QUALITY_LOOK = {
   laag: { rain: 0.45, puddles: 0, sheen: 0.5, mist: 0.8, flashes: 1 },
-  middel: { rain: 0.75, puddles: 0.7, sheen: 0.8, mist: 1, flashes: 2 },
-  hoog: { rain: 1, puddles: 1, sheen: 1, mist: 1, flashes: 3 },
+  middel: { rain: 0.75, puddles: 0.4, sheen: 0.8, mist: 1, flashes: 2 },
+  hoog: { rain: 1, puddles: 0.55, sheen: 1, mist: 1, flashes: 3 },
 };
 export const qualityLook = (q) => QUALITY_LOOK[q] || QUALITY_LOOK.hoog;
 
