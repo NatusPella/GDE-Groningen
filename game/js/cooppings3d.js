@@ -7,16 +7,26 @@ import { getScene } from './scene3d.js';
 const baken = new Map(); // id -> { group, beam, ring, label, kleur }
 const HOOGTE = 60;
 
+// (#872) Het label past zich aan de tekst aan: eerst het canvas breder (tot een grens), daarna het font
+// kleiner, zodat "Naam · Kom hier" met een naam van 16-24 tekens niet meer buiten de kaart valt. De
+// wereldmaat blijft gelijk: de sprite is 1,0 m hoog en de breedte volgt de canvasverhouding.
+const LABEL_HOOGTE = 72, LABEL_BASIS = 38, LABEL_MIN = 24, LABEL_MAX_BREEDTE = 900, LABEL_RAND = 24;
 function makeLabel(tekst, kleur) {
-  const c = document.createElement('canvas'); c.width = 384; c.height = 72;
+  const meet = document.createElement('canvas').getContext('2d');
+  const font = (px) => `bold ${px}px "Arial Narrow", Arial, sans-serif`;
+  meet.font = font(LABEL_BASIS);
+  let px = LABEL_BASIS;
+  while (meet.measureText(tekst).width + LABEL_RAND * 2 > LABEL_MAX_BREEDTE && px > LABEL_MIN) { px -= 2; meet.font = font(px); }
+  const breedte = Math.max(256, Math.ceil(meet.measureText(tekst).width + LABEL_RAND * 2));
+  const c = document.createElement('canvas'); c.width = breedte; c.height = LABEL_HOOGTE;
   const g = c.getContext('2d');
-  g.font = 'bold 38px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(8,16,10,0.72)'; g.fillRect(6, 6, 372, 60);
-  g.strokeStyle = kleur; g.lineWidth = 3; g.strokeRect(6, 6, 372, 60);
-  g.fillStyle = '#f0ede4'; g.fillText(tekst, 192, 38);
+  g.font = font(px); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(8,16,10,0.72)'; g.fillRect(6, 6, c.width - 12, LABEL_HOOGTE - 12);
+  g.strokeStyle = kleur; g.lineWidth = 3; g.strokeRect(6, 6, c.width - 12, LABEL_HOOGTE - 12);
+  g.fillStyle = '#f0ede4'; g.fillText(tekst, c.width / 2, 38);
   const tex = new THREE.CanvasTexture(c);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
-  spr.scale.set(5.4, 1.0, 1); spr.renderOrder = 20;
+  spr.scale.set(c.width / LABEL_HOOGTE, 1.0, 1); spr.renderOrder = 20;
   return spr;
 }
 

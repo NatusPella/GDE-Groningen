@@ -17,12 +17,24 @@ import { cutsceneSpeelt } from './coopcut.js';
 
 const meshes = new Map(); // plek -> { mesh, char, label, prev }
 
+// (#872) Het naamlabel past de tekst aan de vaste kaart aan: het font krimpt tot de naam binnen het
+// tekstvlak past en pas als dat niet lukt wordt de naam met een ellipsis ingekort. Zo blijven namen
+// tot 16 tekens leesbaar (en langere namen uit de spelerslijst, max. 24, vallen niet meer buiten de kaart).
+const LABEL_B = 256, LABEL_H = 64, LABEL_VLAK = 228;
 function makeLabel(spec) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const c = document.createElement('canvas'); c.width = LABEL_B; c.height = LABEL_H;
   const g = c.getContext('2d');
-  g.font = 'bold 34px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = 'rgba(8,16,10,0.65)'; g.fillRect(8, 8, 240, 48);
-  g.fillStyle = spec.kleur; g.fillText(spec.tekst, 128, 33);
+  const font = (px) => `bold ${px}px "Arial Narrow", Arial, sans-serif`;
+  let px = 34, tekst = String(spec.tekst || '?');
+  g.font = font(px);
+  while (g.measureText(tekst).width > LABEL_VLAK && px > 20) { px -= 1; g.font = font(px); }
+  if (g.measureText(tekst).width > LABEL_VLAK) { // nog te breed: inkorten met een ellipsis
+    while (tekst.length > 1 && g.measureText(tekst + '…').width > LABEL_VLAK) tekst = tekst.slice(0, -1);
+    tekst += '…';
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(8,16,10,0.65)'; g.fillRect(8, 8, LABEL_B - 16, 48);
+  g.fillStyle = spec.kleur; g.fillText(tekst, LABEL_B / 2, 33);
   const tex = new THREE.CanvasTexture(c);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
   spr.scale.set(1.8, 0.45, 1); spr.position.y = LABEL_Y; spr.renderOrder = 10;

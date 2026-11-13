@@ -62,11 +62,32 @@ const CSS = `
 .cs-eruit { grid-column: 2 / -1; justify-self: start; margin: 0 0 4px; padding: 3px 10px; border: 0; border-radius: 4px; background: rgba(255,90,79,0.28); color: inherit; font: inherit; cursor: pointer; } .cs-naar + .cs-eruit { grid-column: auto; }
 .cs-naar { grid-column: 2 / -1; justify-self: start; margin: 0 0 4px; padding: 3px 10px; border: 0; border-radius: 4px; background: rgba(240,237,228,0.14); color: inherit; font: inherit; cursor: pointer; }
 .cs-naar:hover, .cs-naar:focus-visible { background: rgba(63,201,122,0.35); outline: none; }
+/* #873: de lijst bij Tab scrolt nu in plaats van af te kappen; alleen de lijst zelf vangt de muis
+   (de rest van de overlay blijft doorklikbaar naar het spel). Op smalle schermen gaat de netstatus
+   naar een tweede regel en op lage schermen worden rijen en kop compacter. */
 #coop-spelers { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 700; width: min(560px, 62vw); max-height: calc(100vh - 124px); overflow: hidden; padding: 12px 16px 10px; background: rgba(12,20,14,0.88); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px rgba(240,237,228,0.14); pointer-events: none; }
+#coop-spelers .cs-lijst { max-height: calc(100vh - 196px); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgba(240,237,228,0.32) transparent; padding-right: 4px; }
+@media (max-width: 520px) {
+  #coop-spelers { width: calc(100vw - 16px); }
+  #coop-spelers .cs-rij { grid-template-columns: 18px minmax(54px, auto) 1fr; gap: 2px 8px; padding: 4px 0; }
+  #coop-spelers .cs-doet { font-size: 14px; }
+  #coop-spelers .cs-net { grid-column: 2 / -1; justify-self: start; font-size: 13px; }
+}
+@media (max-height: 460px) {
+  #coop-spelers { top: 48px; max-height: calc(100vh - 56px); padding: 8px 12px 6px; }
+  #coop-spelers h3 { font-size: 18px; margin-bottom: 2px; }
+  #coop-spelers .cs-lijst { font-size: 14px; max-height: calc(100vh - 108px); }
+  #coop-spelers .cs-rij { padding: 2px 0; }
+  #coop-spelers .cs-voet { display: none; }
+  .pm-spelers { padding: 10px 14px 14px; }
+  .pm-spelers .cs-lijst { font-size: 18px; }
+  .pm-spelers .cs-rij { padding: 3px 0; grid-template-columns: 24px minmax(90px, auto) 1fr auto; }
+  .pm-spelers .cs-eruit, .pm-spelers .cs-naar { min-height: 34px; font-size: 19px; padding: 0 10px; margin-bottom: 2px; }
+}
 #coop-spelers h3 { margin: 0 0 4px; font: normal 22px "Bebas Neue", "Arial Narrow", Arial, sans-serif; letter-spacing: 0.06em; }
 #coop-spelers .cs-voet { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(240,237,228,0.16); font: 14px "Arial Narrow", Arial, sans-serif; opacity: 0.8; }
 #coop-spelers .cs-voet b { padding: 0 5px; border-radius: 3px; background: rgba(240,237,228,0.18); }
-.pm-spelers { display: flex; flex-direction: column; gap: 14px; max-width: 952px; padding: 32px 64px 40px; overflow-y: auto; scrollbar-width: none; font-family: "Arial Narrow", Arial, sans-serif; color: var(--ink); }
+.pm-spelers { display: flex; flex-direction: column; gap: 14px; max-width: 952px; padding: 32px 64px 40px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(240,237,228,0.32) transparent; font-family: "Arial Narrow", Arial, sans-serif; color: var(--ink); }
 .pm-spelers .cs-lijst { font-size: 22px; } .pm-spelers .cs-rij { padding: 8px 0; grid-template-columns: 30px minmax(110px, auto) 1fr auto; } .pm-spelers .cs-vorm { font-size: 24px; }
 .pm-spelers p { margin: 0; max-width: 640px; font-size: 20px; line-height: 1.35; opacity: 0.85; }
 .pm-spelers .cs-pvp { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

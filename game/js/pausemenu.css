@@ -619,3 +619,71 @@ html.sub-box #pause-menu .pm-subtxt { background: rgba(0, 0, 0, 0.72); text-shad
 .coop-kleur-stip { font-size: 0.9em; }
 .coop-kleur-0 { color: #4fb3ff; } .coop-kleur-1 { color: #5bd6a0; } .coop-kleur-2 { color: #f2b134; } .coop-kleur-3 { color: #ff9a62; }
 .coop-kleur-4 { color: #ff7ab8; } .coop-kleur-5 { color: #b78cff; } .coop-kleur-6 { color: #e86a6a; } .coop-kleur-7 { color: #6fd3e0; }
+
+/* #874: de spelers van de sessie als chips (lobbyui.js, 'verbonden'): één scanbare rij in plaats van
+   een lange namenzin. Verbinding en de host staan er als klein label bij; kleur/vorm blijven erbuiten
+   (die horen bij de spelerslijst, niet bij deze regel). */
+.coop-spelers-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; max-width: 760px; }
+.coop-speler { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: rgba(240, 237, 228, 0.1); box-shadow: inset 0 0 0 1px rgba(240, 237, 228, 0.18); font: 17px 'Arial Narrow', Arial, sans-serif; }
+.coop-speler small { font-size: 14px; opacity: 0.7; }
+.coop-speler[data-host="1"] { box-shadow: inset 0 0 0 1px var(--g); }
+.coop-speler-lag { opacity: 0.8; }
+.coop-speler-weg { background: rgba(217, 63, 63, 0.16); text-decoration: line-through; }
+.coop-beheer-hint { margin: 0; font-size: 16px; opacity: 0.75; max-width: 640px; }
+
+/* #871: de acties van een Samen-scherm blijven bereikbaar terwijl je scrolt: de knoppenbalk plakt
+   onderaan en de kamercode bovenaan. De scrollbalk wordt zichtbaar (was scrollbar-width:none), zodat
+   een speler ziet dat er meer is op een klein scherm. */
+#pause-menu .pm-samen { scrollbar-width: thin; scrollbar-color: rgba(240, 237, 228, 0.32) transparent; }
+#pause-menu .pm-samen .coop-btns { position: sticky; bottom: 0; z-index: 2; margin-top: 4px; padding: 10px 0 6px; background: linear-gradient(180deg, rgba(12, 20, 14, 0), rgba(12, 20, 14, 0.96) 16px); }
+#pause-menu .pm-samen .coop-code { position: sticky; top: 0; z-index: 2; }
+#pause-menu .pm-samen .coop-profiel-vouw { margin: 4px 0; }
+#pause-menu .pm-samen .coop-profiel-vouw > summary { cursor: pointer; font: 20px 'Bebas Neue', 'Arial Narrow', Arial, sans-serif; letter-spacing: 0.05em; opacity: 0.9; }
+#pause-menu .pm-samen .coop-profiel-vouw[open] > summary { margin-bottom: 6px; }
+#pause-menu .pm-samen .coop-profiel-vouw > .coop-profiel { margin: 0; }
+
+/* #871: lage vensters (liggende telefoon, klein scherm): minder chrome, compactere hub en kortere
+   regels, zodat de keuzes en de primaire knoppen in beeld passen. */
+@media (max-height: 560px) {
+  #pause-menu .pm-sheet-head .pm-sheet-sub { display: none; }
+  #pause-menu .pm-sheet-titles .m-h1, #pause-menu .pm-sheet-titles .m-h2 { font-size: 30px; }
+  #pause-menu .pm-samen { padding: 8px 16px 10px; gap: 8px; }
+  #pause-menu .pm-samen p { font-size: 17px; line-height: 1.3; max-width: none; }
+  #pause-menu .pm-samen .coop-code { font-size: 20px; padding: 8px 12px; margin: 0; }
+  #pause-menu .pm-samen .coop-input { height: 44px; font-size: 20px; }
+  #pause-menu .pm-samen .m-bg, #pause-menu .pm-samen .m-bp, #pause-menu .pm-samen .coop-btn, #pause-menu .pm-samen .coop-wens { height: 42px; padding: 0 14px; font-size: 19px; }
+  #pause-menu .pm-samen .coop-btns, #pause-menu .pm-samen .coop-wensen { gap: 8px; margin-top: 6px; }
+  #pause-menu .pm-samen .coop-btns { padding-top: 8px; }
+  #pause-menu .pm-hub { gap: 6px; }
+  #pause-menu .pm-hub-stappen { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #pause-menu .pm-hub-teller { font-size: 15px; }
+  #pause-menu .pm-hub-keuzes { flex-direction: row; gap: 8px; }
+  #pause-menu .pm-hub-keuze { flex: 1 1 0; min-width: 0; padding: 8px 10px; gap: 2px; }
+  #pause-menu .pm-hub-kt { font-size: 19px; }
+  #pause-menu .pm-hub-keuze small { font-size: 13px; line-height: 1.25; }
+  #pause-menu .pm-hub-rijen li { font-size: 16px; }
+  #pause-menu .pm-hub-uitleg { font-size: 15px; line-height: 1.3; }
+  #pause-menu .pm-hub-knoppen { gap: 8px; }
+  #pause-menu .pm-samen .coop-profiel-hint, #pause-menu .pm-samen .coop-profiel .coop-kleuren { display: none; }
+  #pause-menu .coop-speler { padding: 2px 9px; font-size: 15px; }
+}
+
+/* #871: telefoon in portrait: één compacte tabrij per rij (horizontaal scrollen in plaats van
+   omklappen naar drie regels) en een kleinere sectiekop, zodat het onderdeel zelf ruimte houdt. */
+@media (max-width: 760px) and (orientation: portrait) {
+  #pause-menu .pm-sheet-head .pm-sheet-sub { display: none; }
+  #pause-menu .pm-sheet-titles .m-h1, #pause-menu .pm-sheet-titles .m-h2 { font-size: 28px; }
+  #pause-menu .pm-samen > .m-tabs .m-tab { height: 34px; font-size: 17px; padding: 0 8px; }
+  #pause-menu .pm-samen > .m-tabs .m-tablist { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #pause-menu .pm-game .m-tablist { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #pause-menu .pm-samen { padding: 10px 12px 12px; gap: 8px; }
+  #pause-menu .pm-samen p { font-size: 18px; line-height: 1.3; }
+}
+/* #871: op een laag venster de kop van het blad weglaten zolang Samen spelen open is: de eigen
+   tabrij zegt al waar je bent, en de ruimte is nodig voor de keuzes en de knoppen. */
+@media (max-height: 560px) {
+  #pause-menu .pm-sheet:has(.pm-samen:not([hidden])) .pm-sheet-head { display: none; }
+  #pause-menu .pm-samen > .m-tabs .m-tab { height: 32px; font-size: 18px; }
+}
+.coop-spelers-telling { margin: 0; font-size: 17px; opacity: 0.85; }
+

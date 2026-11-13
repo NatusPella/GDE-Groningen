@@ -109,9 +109,14 @@ function stingTik(world, kaart) {
 }
 
 let el = null, laatste = '';
-const CSS = `.wed-kaart{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:55;min-width:320px;max-width:min(560px,calc(100vw - 32px));padding:14px 20px 12px;border-radius:10px;background:rgba(12,20,14,.92);color:#f0ede4;border-left:4px solid #f2b82a;font:16px/1.45 'Arial Narrow', Arial, sans-serif;pointer-events:none}
+// (#875) De kaart staat onder de bovenste HUD-strook in plaats van op een vast deel van de hoogte
+// (top:18% zakte op lage schermen de HUD in). Op lage vensters is hij compacter, zodat hij niet
+// bijna het halve scherm vult.
+const CSS = `.wed-kaart{position:fixed;left:50%;top:calc(var(--hud-top, 20px) + 8px);transform:translateX(-50%);z-index:55;min-width:320px;max-width:min(560px,calc(100vw - 32px));padding:14px 20px 12px;border-radius:10px;background:rgba(12,20,14,.92);color:#f0ede4;border-left:4px solid #f2b82a;font:16px/1.45 'Arial Narrow', Arial, sans-serif;pointer-events:none}
 .wed-kaart b{display:block;font-size:12px;letter-spacing:3px;color:#f2b82a;text-transform:uppercase;margin-bottom:6px}
-.wed-kaart p{margin:2px 0;white-space:pre-wrap}.wed-kaart em{display:block;margin-top:8px;font-style:normal;font-size:14px;color:rgba(240,237,228,.8)}`;
+.wed-kaart p{margin:2px 0;white-space:pre-wrap}.wed-kaart em{display:block;margin-top:8px;font-style:normal;font-size:14px;color:rgba(240,237,228,.8)}
+@media (max-height:560px){.wed-kaart{top:calc(var(--hud-top, 16px) + 6px);padding:9px 14px 8px;font-size:14px;line-height:1.35;max-height:calc(100vh - 40px);overflow:hidden}
+.wed-kaart b{font-size:11px;letter-spacing:2px;margin-bottom:3px}.wed-kaart em{font-size:13px;margin-top:5px}}`;
 function tekenKaart(m) {
   if (typeof document === 'undefined') return;
   if (!m) { if (el) { el.hidden = true; laatste = ''; } return; }

@@ -166,18 +166,48 @@ export function mountLobby(root, hooks, opts = {}) {
     const toestemming = v.consent ? consentOnthoudenHtml(v.consent) : '';
     // het wachtwoordveld (#450): dezelfde stijl als het zoekveld (m-inp + ss-label), met de uitleg eronder
     const ww = v.wachtwoord ? `<div class="coop-wachtwoord-veld"><label class="m-inp coop-wachtwoord-label"><span class="ss-label">${esc(v.wachtwoord.label)}</span><input class="coop-wachtwoord" type="password" spellcheck="false" autocomplete="off" maxlength="${v.wachtwoord.maxLength}" placeholder="${esc(v.wachtwoord.placeholder)}" value="${esc(v.wachtwoord.value)}"></label><p class="coop-wachtwoord-hint mut">${esc(v.wachtwoord.hint)}</p></div>` : '';
+    // (#874) de spelers als chips in plaats van één lange namenzin, en in het pauzemenu geen rij
+    // "eruit zetten"-knoppen meer: dat beheer staat op het tabblad Spelers (coopspelersui.js).
+    // De regels en knoppen uit lobby.js blijven ongewijzigd; ze zijn de bron voor het wachtscherm in het spel.
+    // (#871) op een telefoon (portrait) of een laag scherm klapt het avatarblok dicht, zodat het codeveld
+    // en de knoppen meteen in beeld komen; één tik op de samenvatting opent het weer.
+    const klein = typeof innerWidth === 'number' && (innerHeight <= 560 || (innerWidth <= 760 && innerHeight > innerWidth));
+    const inMenu = !!(root.closest && root.closest('#pause-menu'));
+    const spelers = Array.isArray(v.spelers) && v.spelers.length > 1 ? v.spelers : null;
+    const chips = spelers ? `<ul class="coop-spelers-chips" aria-label="Spelers in deze sessie">${spelers.map((p) => `<li class="coop-speler${p.verbinding === 'lost' ? ' coop-speler-weg' : p.verbinding === 'lag' ? ' coop-speler-lag' : ''}"${p.slot === 0 ? ' data-host="1"' : ''}>${esc(p.naam || '?')}${p.slot === 0 ? ' <small>host</small>' : ''}${p.verbinding === 'lost' ? ' <small>· weg</small>' : p.verbinding === 'lag' ? ' <small>· hapert</small>' : ''}</li>`).join('')}</ul>` : '';
+    // de telling ("Spelers (4 van 8)") blijft als losse regel staan; de namen erachter worden chips
+    const telling = chips ? (v.lines.find((l) => /^Spelers \(\d+ van \d+\)/.test(l)) || '').match(/^Spelers \(\d+ van \d+\)/) : null;
+    const spelersBlok = chips ? (telling ? `<p class="coop-spelers-telling">${esc(telling[0])}.</p>` : '') + chips : '';
+    // de chips komen op de plek van de namenzin te staan, niet onderaan: een speler leest eerst wie er zijn
+    const regels = [];
+    let chipsGeplaatst = false;
+    for (const l of v.lines) {
+      if (spelersBlok && /^Spelers \(\d+ van \d+\)!?:/.test(l)) { if (!chipsGeplaatst) { regels.push(spelersBlok); chipsGeplaatst = true; } continue; }
+      regels.push(`<p>${esc(l)}</p>`);
+    }
+    if (spelersBlok && !chipsGeplaatst) regels.unshift(spelersBlok);
+    // de "eruit zetten"-knoppen horen in het pauzemenu bij het tabblad Spelers; in het wachtscherm
+    // in het spel (buiten het menu) blijven ze staan, want daar is dat tabblad niet bereikbaar
+    const beheerKnoppen = inMenu ? v.buttons.filter((b) => !String(b.act).startsWith('kick-')) : v.buttons;
+    const beheerHint = inMenu && chips && v.buttons.some((b) => String(b.act).startsWith('kick-')) ? '<p class="coop-beheer-hint">Spelers eruit zetten of het spel overdragen: open het tabblad Spelers.</p>' : '';
+    const profielBlok = klein && prof ? `<details class="coop-profiel-vouw"><summary>Je online-avatar</summary>${prof}</details>` : prof;
+    // (#871) op een klein scherm staan de figuurkeuzes na de knoppen: het kamercodeveld en "Verder"
+    // horen meteen in beeld; de figuur is optioneel en blijft eronder bereikbaar.
+    const wensenVoor = klein ? '' : wensen, wensenNa = klein ? wensen : '';
     root.innerHTML =
       `<h3 class="coop-title">${esc(v.title)}</h3>` +
-      v.lines.map((l) => `<p>${esc(l)}</p>`).join('') +
-      prof +
+      regels.join('') +
+      beheerHint +
+      profielBlok +
       toestemming +
       sessies +
       ww +
       (v.code ? `<pre class="coop-code" tabindex="0" aria-label="Jouw code">${esc(v.code)}</pre>` : '') +
       (v.input ? `<input class="coop-input" type="text" spellcheck="false" autocomplete="off" placeholder="${esc(v.input.placeholder)}"${v.input.maxLength ? ` maxlength="${v.input.maxLength}"` : ''} value="${esc(v.input.value || '')}">` : '') +
-      wensen +
+      wensenVoor +
       (v.error ? `<p class="coop-error" role="alert">${esc(v.error)}</p>` : '') +
-      `<div class="coop-btns">${v.buttons.map((b) => `<button type="button" class="${b.primary ? 'm-bp' : 'm-bg'} coop-btn" data-act="${b.act}"${b.disabled ? ' disabled aria-disabled="true"' : ''}><span class="ss-label">${esc(b.label)}</span></button>`).join('')}</div>`;
+      `<div class="coop-btns">${beheerKnoppen.map((b) => `<button type="button" class="${b.primary ? 'm-bp' : 'm-bg'} coop-btn" data-act="${b.act}"${b.disabled ? ' disabled aria-disabled="true"' : ''}><span class="ss-label">${esc(b.label)}</span></button>`).join('')}</div>` +
+      wensenNa;
     if (zoekFocus && root.querySelector) {
       const veld = root.querySelector('.coop-lijst-zoek');
       if (veld && veld.focus) {
