@@ -12,12 +12,14 @@ import { bestuurInvoer } from './coopgast.js';
 import { Vehicle } from './vehicle.js';
 import { isInWater } from './util.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
+import { levelShadow } from './shadowlevel.js';
 import { attachPlane, flyPlaneVehicle, idlePlane, makeStrip, planeStatus } from './planecontrol.js';
 import { veldBaan } from './arcadeplane.js';
 import { instrumentData, maakPaneel, zomerWind, UITLEG_INSTAPPEN } from './instrumenten.js';
 
 export const PLANE_MODEL = { name: 'plane', len: 8, wid: 10.6, maxSpeed: 70, accel: 14, brake: 10, turnRate: 1, color: '#e9e4d3' };
 const DEALER = { x: 1764.51, y: 9959.94 };   // Rotor Roelf op Eelde, zie shops.js
+const SPAWN_TERUG_M = 900;   // #856: binnen deze afstand van Eelde zet de attractie de Kist terug
 
 let strip = null;
 let plane = null;
@@ -26,6 +28,7 @@ let plekken = null;   // de gemeten velden (game/vliegplekken.json), voor de vlu
 let msgAt = -Infinity;
 let uitgelegd = null;
 let vlagVanMij = false;   // heeft deze module world.noLookBack gezet (Q is in de kist het roer)
+let kwijtSinds = -Infinity;   // #856: laatst gecontroleerd of de Kist nog in de wereld staat
 
 const groundOf = (map) => (x, y) => (map.groundHeightAt ? map.groundHeightAt(x, y, 0) : 0);
 
@@ -84,9 +87,12 @@ function laadPlekken(w) {
     .catch(() => {});
 }
 
-function initPlanes(w) {
-  strip = findStrip(w.map);
-  if (!strip) return;
+// Een Kist neerzetten op de strook. Bij de start één keer; raakt het toestel daarna zoek
+// (de verkeersopruiming haalde hem vroeger op als de speler ver weg was, #856), dan zet
+// updatePlanes hem terug zodra de speler weer bij Eelde is.
+function spawnKist(w) {
+  if (!strip) strip = findStrip(w.map);
+  if (!strip) return null;
   const gh = groundOf(w.map);
   const at = strip.point(30);
   const v = new Vehicle(at.x, at.y, strip.heading, { ...PLANE_MODEL });
@@ -97,6 +103,13 @@ function initPlanes(w) {
   w.vehicles.push(v);
   plane = v;
   w.planeStrip = strip;
+  return v;
+}
+
+function initPlanes(w) {
+  strip = findStrip(w.map);
+  if (!strip) return;
+  spawnKist(w);
   w.planeVelden = veldenVan();
   laadPlekken(w);
 }
@@ -135,6 +148,29 @@ function updatePlanes(dt, w) {
     if (v !== pv) idlePlane(v, dt, gh);
     const mesh = getVehicleMesh(v.id);
     if (mesh && mesh.userData.prop) mesh.userData.prop.rotation.x += dt * (6 + 60 * (v.throttle || 0)) * (v.wrecked ? 0 : 1);
+    // #852: de blobschaduw is een kind van de mesh en ging daardoor mee de lucht in; de
+    // heli legt hem al plat op de grond en laat hem met de hoogte vervagen
+    // (heliflight.js + shadowlevel.js). Het vliegtuig deed dat niet: de schaduw stond op
+    // wereld-y 90,02 bij 90 m hoogte en kantelde mee met pitch en roll.
+    const sh = mesh && mesh.userData.shadow;
+    if (sh && !v.wrecked) {
+      const alt = Math.max(0, v.z - (v.groundZ ?? v.z));
+      levelShadow(sh, mesh, alt - 0.03);
+      const k = Math.max(0, Math.min(1, 1 - alt / 60));
+      sh.visible = k > 0.05;
+      const f = 1 + (1 - k) * 0.4;   // verder weg: grotere, vagere vlek
+      sh.scale.set(v.model.len * 1.12 * f, 1, v.model.wid * 1.3 * f);
+    }
+  }
+  // #856: staat de Kist niet meer in de wereld (opgeruimd terwijl de speler ver weg was),
+  // zet hem terug zodra de speler weer bij Eelde in de buurt komt.
+  if ((!plane || !w.vehicles.includes(plane)) && w.time - kwijtSinds > 1.5) {
+    kwijtSinds = w.time;
+    const p = hoofdspeler(w);
+    if (p && Math.hypot(p.x - DEALER.x, p.y - DEALER.y) < SPAWN_TERUG_M) {
+      const v = spawnKist(w);
+      if (v) w.planeVelden = veldenVan();
+    }
   }
   if (pv && pv.isPlane && pv.plane && pv.plane.landing && w.time - msgAt > 3) {
     msgAt = w.time;

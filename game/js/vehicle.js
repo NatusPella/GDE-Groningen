@@ -840,7 +840,10 @@ export function manageTrafficPopulation(world, opts = {}) {
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
     if (v.road && !v.homeStored && v.driver !== 'player' && !v.missionCar && !v.isBoat && inPrivateGarage(map, v.x, v.y)) { vehicles.splice(i, 1); continue; }
-    if (v.driver === 'player' || v.isPolice || v.isHeroCar || v.missionCar || v.isBike || v.isBus || v.parked || v.homeStored || (v.isBoat && v.playerOwned)) continue;
+    // #856: een vliegtuig hoort hier niet opgeruimd te worden omdat de speler ver weg
+    // is: de Kist van planeflight staat op Eelde en verdween anders al bij de start (de
+    // intro-montage verplaatst de speler door de stad) uit world.vehicles.
+    if (v.driver === 'player' || v.isPolice || v.isHeroCar || v.missionCar || v.isPlane || v.isBike || v.isBus || v.parked || v.homeStored || (v.isBoat && v.playerOwned)) continue;
     // Wrecked cars have speed=0 forever and would otherwise almost never
     // reach the distance despawn, silently eating the traffic quota. A
     // vehicle stuck bouncing off the same dead end (isolated stub with no
