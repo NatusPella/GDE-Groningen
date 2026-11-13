@@ -536,7 +536,7 @@ const BEAT = 60 / 111;
 const BEAT0 = 0.331;
 
 // Seated at the kitchen table: feet on the floor, hands on the tabletop.
-const TABLE_SIT = { recline: 0.02, footX: 0.42, footY: -0.44, arms: 'wheel' };
+const TABLE_SIT = { recline: 0.02, footX: 0.42, footY: -0.44, arms: 'lap' }; // #859: geen stuurhouding aan tafel
 
 // The kitchen set is shared by several shots: built once, hidden between them.
 function useKitchen(r, at) {

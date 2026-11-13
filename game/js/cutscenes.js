@@ -27,10 +27,13 @@ const STREET_LIFE = {
     fiets2: { kind: 'fiets', at: [-34, -3.4, 0], face: 0 },
   },
   cues: [
-    { t: 0, prop: 'fiets1', path: [[-30, -4.2], [900, -4.2]], speed: 5 },
-    { t: 0, prop: 'fiets2', path: [[-34, -3.4], [900, -3.4]], speed: 5 },
-    { t: 0, actor: 'fietser', walk: [[900, -4.2]], speed: 5, ride: true },
-    { t: 0, actor: 'fietsster', walk: [[900, -3.4]], speed: 5, ride: true },
+    // #863: korte banen + verbergen na het pad (voor de terugvalact als de montage niet start)
+    { t: 0, prop: 'fiets1', path: [[-30, -4.2], [40, -4.2]], speed: 5 },
+    { t: 0, prop: 'fiets2', path: [[-34, -3.4], [40, -3.4]], speed: 5 },
+    { t: 0, actor: 'fietser', walk: [[40, -4.2]], speed: 5, ride: true },
+    { t: 0, actor: 'fietsster', walk: [[40, -3.4]], speed: 5, ride: true },
+    { t: 14.3, actor: 'fietser', hide: true }, { t: 14.3, prop: 'fiets1', hide: true },
+    { t: 15.1, actor: 'fietsster', hide: true }, { t: 15.1, prop: 'fiets2', hide: true },
     { t: 0, actor: 'buurvrouw', walk: [[-3, -6], [6, -5.2], [40, -5.2]], speed: 1.2 },
   ],
 };
@@ -201,8 +204,12 @@ const ACT_VERHUISDAG = {
     { t: 'L4+2.4', fx: 'sfx', kind: 'horn' },
   ],
   cues: [
-    { t: 0, prop: 'fiets1', path: [[-60, -4.2], [900, -4.2]], speed: 5 },
-    { t: 0, actor: 'fietser', walk: [[900, -4.2]], speed: 5, ride: true },
+    // #863: het pad stopt op 40 m (niet 900 m): verderop kruist het water en de bebouwing; daarna
+    // verdwijnen fietser en fiets in plaats van tientallen seconden stil te staan in rijpose
+    { t: 0, prop: 'fiets1', path: [[-60, -4.2], [40, -4.2]], speed: 5 },
+    { t: 0, actor: 'fietser', walk: [[40, -4.2]], speed: 5, ride: true },
+    { t: 20.2, actor: 'fietser', hide: true },
+    { t: 20.2, prop: 'fiets1', hide: true },
     { t: 0, actor: 'buurvrouw', walk: [[-3, -6], [6, -5.2], [40, -5.2]], speed: 1.2 },
     { t: 0, prop: 'escapade', bob: 0.008 },
     { t: 0, actor: 'tessa', carry: 'plan' },
@@ -226,6 +233,8 @@ const ACT_VERHUISDAG = {
     { t: 'L4+1.9', actor: 'tessa', hide: true },
     { t: 'L4+2.0', actor: 'tammo', hide: true },
     { t: 'L4+2.6', prop: 'escapade', path: [[8, 4.5, 0], [9.2, 10, 0], [13, 26, 0], [22, 62, 0]], speed: 4.5 },
+    // #860: de matras ligt op het dak en moet met de auto mee; zonder cue bleef hij zwevend achter
+    { t: 'L4+2.6', prop: 'matras', path: [[8, 4.5, 1.45], [9.2, 10, 1.45], [13, 26, 1.45], [22, 62, 1.45]], speed: 4.5 },
   ],
   shots: [
     // who and where: the street, the Escapade with the mattress on the roof

@@ -8,13 +8,18 @@
 //   M10.intro               Jelle's tractor-limo drives up, the golden case in his hand
 //   M11.intro / M11.outro   Klaas on the quay of Zoutkamp; at the end of the night Dijkstra's call
 
-// a rider crossing behind the scene (rider and bike are separate: the bike is a prop on the same path)
+// a rider crossing behind the scene (rider and bike are separate: the bike is a prop on the same path).
+// #863: na het pad verdwijnen rijder en fiets, zodat hij niet minutenlang stilstaat in rijpose.
 const rider = (id, look, from, to, t = 0, speed = 5.5) => {
   const face = Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI;
+  const end = t + Math.hypot(to[0] - from[0], to[1] - from[1]) / speed + 1.2;
   return {
     cast: { [id]: { key: look, at: [from[0], from[1]], face, anim: 'ride', bg: true } },
     props: { [id + 'f']: { kind: 'fiets', at: [from[0], from[1], 0], face } },
-    cues: [{ t, actor: id, walk: [to], speed, ride: true }, { t, prop: id + 'f', path: [from, to], speed }],
+    cues: [
+      { t, actor: id, walk: [to], speed, ride: true }, { t, prop: id + 'f', path: [from, to], speed },
+      { t: end, actor: id, hide: true }, { t: end, prop: id + 'f', hide: true },
+    ],
   };
 };
 const merge = (...parts) => ({

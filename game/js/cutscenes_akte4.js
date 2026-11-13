@@ -452,9 +452,11 @@ S['M22.2'] = {
 
 // M22.4 the barn at night: the two of them apologise beside the car, Tinus walks across the yard
 S['M22.4'] = {
-  cast: { tinus: { key: 'tinus', at: [9, 4], face: 200, anim: 'idle', bg: true, gest: ['look', 'nod'] } },
+  // #861: Tinus liep dwars door de geparkeerde trekker; hij start nu verder weg en loopt er met een
+  // boog omheen (t 0-6,25 s zat hij in de voetafdruk van de trekker).
+  cast: { tinus: { key: 'tinus', at: [11.6, 4.4], face: 200, anim: 'idle', bg: true, gest: ['look', 'nod'] } },
   props: { escapade: { kind: 'auto', at: [4.2, 0.2, 0], face: 90 }, trekker: { kind: 'trekker', at: [7.5, 3.2, 0], face: 150 } },
-  open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }, { t: 0, actor: 'tinus', walk: [[5.2, 2.4], [7, 1.2]], speed: 0.7 }],
+  open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }, { t: 0, actor: 'tinus', walk: [[11.4, 0.0], [7.0, 0.6]], speed: 0.7 }],
   beats: [
     { on: 'We hebben een wagen', actor: 'tessa', walk: [[2.6, -0.9]], speed: 0.8 },
     { on: 'We hebben een wagen', dt: 0.5, actor: 'tammo', walk: [[2.4, 0.5]], speed: 0.8 },
@@ -774,7 +776,9 @@ S['M26.4#7-14'] = {
     { on: 'Rook! Links', dt: 0.4, actor: 'durk', anim: 'cheer' },
     { on: 'Rook! Links', dt: 0.4, prop: 'vuurwerk', bob: 0.06 },
     { on: 'Mevrouw. U staat', actor: 'jelle', anim: 'point' },
-    { on: 'Mevrouw. U staat', dt: 2.4, actor: 'jelle', walk: [[8.8, -3.6]], speed: 0.9 },
+    // #861: Jelle liep door de limo heen; hij stapt nu eerst van de limo af en loopt er met een boog
+    // omheen naar de waterkant (t 11,75-15,5 s zat hij in de voetafdruk van de limo).
+    { on: 'Mevrouw. U staat', dt: 2.4, actor: 'jelle', walk: [[3.4, 0.8], [3.4, -3.8], [8.8, -4.4]], speed: 2.4 },
     { on: 'Mevrouw. U staat', dt: 2.6, prop: 'duif', path: [[6.2, -0.7], [8.4, -3.2]], speed: 1.2 },
     { on: '…Plons', actor: 'jelle', anim: 'sprong' },
     { on: '…Plons', dt: 0.5, actor: 'jelle', hide: true },

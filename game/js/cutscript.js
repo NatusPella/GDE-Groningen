@@ -21,7 +21,7 @@
 
 export const ACTOR_ANIMS = ['idle', 'walk', 'run', 'talk', 'wave', 'point', 'shrug', 'nod', 'shake', 'laugh', 'carry', 'lean', 'hips', 'phone', 'cheer', 'look', 'ride', 'zwem', 'klim', 'sprong'];
 import { propKindIssue, propFoot } from './cutscenemodels.js';
-export const PROP_KINDS = ['doos', 'tas', 'bestelbus', 'fiets', 'duif', 'radio', 'bord', 'koffer', 'bal', 'auto', 'matras', 'bakkie', 'automaat', 'aanhanger', 'trekker', 'politie', 'duiventil', 'zuil', 'klembord', 'briefje', 'kat'];
+export const PROP_KINDS = ['doos', 'tas', 'bestelbus', 'fiets', 'duif', 'radio', 'bord', 'koffer', 'bal', 'auto', 'matras', 'bakkie', 'automaat', 'aanhanger', 'trekker', 'politie', 'duiventil', 'zuil', 'klembord', 'briefje', 'kat', 'botsauto'];
 const VERBS = ['walk', 'anim', 'face', 'gaze', 'carry', 'drop', 'move', 'path', 'spin', 'bob', 'show', 'hide', 'sit'];
 export const SHOTS = ['cut', 'dolly', 'orbit', 'follow', 'close', 'reaction', 'ots', 'insert', 'tracking', 'crane', 'handheld'];
 // The host can scale or remove camera shake (a11y.js: Beweging beperken).
@@ -73,16 +73,19 @@ export function validateScene(def, opts = {}) {
     else { const bad = propKindIssue(p.kind); if (bad) err(`prop ${id}: ${bad}`); }
     if (!isVec(p.at, 2)) err(`prop ${id}: at moet [f, s, h?] zijn`);
   }
-  const timeOf = (spec, what) => {
+  const timeOf = (spec, what, allowLate = false) => {
     const t = resolveTime(spec, lines, duration);
     if (t == null || !isNum(t)) { err(`${what}: ongeldige tijd ${JSON.stringify(spec)}`); return null; }
-    if (t < 0 || (isNum(duration) && t > duration + 1e-6)) err(`${what}: tijd ${t.toFixed(2)} valt buiten de scène (0-${duration})`);
+    if (t < 0 || (isNum(duration) && t > duration + 1e-6 && !allowLate)) err(`${what}: tijd ${t.toFixed(2)} valt buiten de scène (0-${duration})`);
     return t;
   };
   const cues = def.cues || [];
   cues.forEach((c, i) => {
     const what = `cue ${i}`;
-    timeOf(c.t, what);
+    // een cue die alleen verbergt (hide) mag na het einde staan: de scène is dan toch al klaar
+    // (de fietsers/voertuigen van #863 krijgen zo'n cue, maar de sceneduur kan met stemmen korter zijn)
+    const hideOnly = c.hide === true && Object.keys(c).every((k) => ['t', 'actor', 'prop', 'hide'].includes(k));
+    timeOf(c.t, what, hideOnly);
     if (c.actor && !actors[c.actor]) err(`${what}: onbekende acteur ${c.actor}`);
     if (c.prop && !props[c.prop]) err(`${what}: onbekende prop ${c.prop}`);
     if (!c.actor && !c.prop) err(`${what}: geen acteur of prop`);
@@ -282,12 +285,14 @@ export function compileScene(def, opts = {}) {
     // put down: stays where the carrier stood
     const dr = drops.filter((d) => d.prop === id && d.t <= t + 1e-9).pop();
     if (dr) { const ap = actorPos(dr.actor, dr.t), af = actorFacing(dr.actor, dr.t); pos = [ap.f + Math.cos(af) * 0.5, ap.s + Math.sin(af) * 0.5, 0]; }
-    // carried: rides along with the actor's hands
+    // carried: rides along with the actor's hands (#864: dicht bij de handen, niet los voor de borst:
+    // kleine platte dingen op borsthoogte, tassen/dozen/koffers op heuphoogte van de drager)
     if (!raw) for (const [aid, ak] of Object.entries(track)) {
       const c = last([{ t: 0, v: null }, ...ak.carries], t);
       if (c.v === id) {
         const ap = actorPos(aid, t), af = actorFacing(aid, t);
-        pos = [ap.f + Math.cos(af) * 0.35, ap.s + Math.sin(af) * 0.35, 1.0];
+        const laag = props[id].kind === 'tas' || props[id].kind === 'koffer' || props[id].kind === 'doos' || props[id].kind === 'bal';
+        pos = [ap.f + Math.cos(af) * 0.3, ap.s + Math.sin(af) * 0.3, laag ? 0.9 : 0.98];
         a = af;
       }
     }
@@ -489,6 +494,31 @@ export function compileScene(def, opts = {}) {
         if (best) cam = { ...cam, x: best.x, y: best.y };
       }
     }
+    // #858: a camera that the wall guard moved and that ended up right on the subject (a back or a
+    // head filling the lens, C00.3) backs off along its own view axis to a normal shot distance, as
+    // long as that free spot is not in a wall or a vehicle. Deterministic: no previous-frame state.
+    if (!def.set) {
+      const intended = { x: P.x, y: P.y, z: z0 + pos.h };
+      const subj = { x: L.x, y: L.y, z: z0 + look.h };
+      const dSubj = Math.hypot(cam.x - subj.x, cam.y - subj.y, cam.z - subj.z);
+      const dWas = Math.hypot(intended.x - subj.x, intended.y - subj.y, intended.z - subj.z);
+      const moved = Math.hypot(cam.x - intended.x, cam.y - intended.y) + Math.abs(cam.z - intended.z);
+      const want = Math.min(2.6, dWas);
+      if (moved > 0.15 && dSubj < want - 0.05) {
+        let bx = cam.x - subj.x, by = cam.y - subj.y, bz = cam.z - subj.z;
+        const bl = Math.hypot(bx, by, bz) || 1;
+        bx /= bl; by /= bl; bz /= bl;
+        let best = null;
+        for (let k = 1; k <= 16 && !best; k++) {
+          const dd = dSubj + (want - dSubj) * (k / 16);
+          const c = { x: subj.x + bx * dd, y: subj.y + by * dd, z: subj.z + bz * dd };
+          if (env && env.solid && env.solid(c.x, c.y, c.z)) continue;
+          if (propBlocks(c.x, c.y)) continue;
+          best = c;
+        }
+        if (best) cam = best;
+      }
+    }
     return {
       position: cam, lookAt: { x: L.x, y: L.y, z: z0 + look.h },
       fov: sh.fov ?? 46, cut: u === 0 || (t - sh.t) < 1 / 30, shotIndex: i,
@@ -563,19 +593,32 @@ function fit(p, env) {
   return q ? { x: q.x, y: q.y } : p;
 }
 
-// A camera that sits in a wall is moved into free space: clamped, then pulled towards what it
-// looks at, then lifted over the roof. Returns {x, y, z}.
+// A camera that sits in a wall is moved into free space: first straight back along the view axis
+// (away from what it looks at, so the shot keeps its distance and the subject stays in frame; the old
+// order pulled it towards the subject, which put a back or a head in the lens in C00.3, #858), then to
+// the side, then over the roof. Returns {x, y, z}.
 export function fitCamera(pos, look, env) {
   if (!env) return pos;
   let p = pos;
   if (env.clamp) { const q = env.clamp(p.x, p.y, p.z, 'camera'); if (q) p = { x: q.x, y: q.y, z: q.z ?? p.z }; }
   if (env.solid && env.solid(p.x, p.y, p.z)) {
+    let dx = p.x - look.x, dy = p.y - look.y, d = Math.hypot(dx, dy);
+    if (d < 1e-6) { dx = 1; dy = 0; d = 1; }
+    dx /= d; dy /= d;
     let found = null;
-    for (let k = 1; k <= 8 && !found; k++) {
-      const u = k / 8 * 0.85;
-      const c = { x: p.x + (look.x - p.x) * u, y: p.y + (look.y - p.y) * u, z: p.z + (look.z - p.z) * u * 0.5 };
+    // 1. backwards along the view axis, slightly up as it goes: a wider shot instead of a close-up
+    for (let k = 1; k <= 14 && !found; k++) {
+      const c = { x: p.x + dx * k, y: p.y + dy * k, z: p.z + Math.min(3, k * 0.2) };
       if (!env.solid(c.x, c.y, c.z)) found = c;
     }
+    // 2. to the sides, keeping the height
+    for (let k = 2; k <= 12 && !found; k += 2) {
+      for (const s of [1, -1]) {
+        const c = { x: p.x - dy * s * k, y: p.y + dx * s * k, z: p.z };
+        if (!env.solid(c.x, c.y, c.z)) { found = c; break; }
+      }
+    }
+    // 3. over the roof: the old fallback, a flip a player notices
     if (!found) { found = { ...p }; for (let k = 0; k < 12 && env.solid(found.x, found.y, found.z); k++) found.z += 1.5; }
     p = found;
   }
@@ -672,8 +715,7 @@ function along3(pts, u) {
 
 // Map points the camera looks at (and stands at) along a compiled scene, a few per shot,
 // for playCinematic's prewarm / registerShots (#157, #20).
-export function shotPoints(scene, anchor, duration, step = 2) {
-  const out = [], seen = new Set();
+export function shotPoints(scene, anchor, duration, step = 2) {  const out = [], seen = new Set();
   const add = (v) => {
     if (!v || !Number.isFinite(v.x) || !Number.isFinite(v.y)) return;
     const k = Math.round(v.x / 25) + ',' + Math.round(v.y / 25);
@@ -686,4 +728,138 @@ export function shotPoints(scene, anchor, duration, step = 2) {
     }
   } catch (e) { /* a sample failure only means less prewarm */ }
   return out.slice(0, 24);
+}
+
+// --- road following for moving cutscene vehicles (#862) -----------------------------
+// A driving vehicle in a cutscene follows the road: its path is authored in the anchor frame
+// (f forward, s left), but at scene start it is replaced by a path along the nearest drivable road
+// (the road polyline of map.nearestRoadPoint, followed in the direction the scene authored). Cast
+// members with `road: '<prop id>'` (the hidden driver/passengers) get the same waypoints, so a follow
+// shot keeps aiming at the vehicle. Pure: the map only has to provide nearestRoadPoint(x, y, radius,
+// drivable) returning { x, y, road: { pts } }. Returns a new def (all cue arrays handled: cues, open,
+// beats) or null when there is nothing to snap. Computed once per scene, never per frame.
+function snapPiece(map, cur, dir, step, radius) {
+  const rp = map.nearestRoadPoint(cur.x, cur.y, radius, true);
+  if (!rp) return null;
+  return rp;
+}
+function followRoad(map, startW, heading, length, step, givenRoad) {
+  const rp = map.nearestRoadPoint(startW.x, startW.y, 60, true);
+  const road = (givenRoad && Array.isArray(givenRoad.pts) && givenRoad.pts.length >= 2) ? givenRoad : (rp && rp.road && Array.isArray(rp.road.pts) && rp.road.pts.length >= 2 ? rp.road : null);
+  if (!road) return null;
+  const pts = road.pts;
+  let best = { i: 0, t: 0, d: Infinity };
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const ax = pts[i][0], ay = pts[i][1], dx = pts[i + 1][0] - ax, dy = pts[i + 1][1] - ay;
+    const l2 = dx * dx + dy * dy || 1e-9;
+    const t = Math.max(0, Math.min(1, ((startW.x - ax) * dx + (startW.y - ay) * dy) / l2));
+    const d = Math.hypot(ax + dx * t - startW.x, ay + dy * t - startW.y);
+    if (d < best.d) best = { i, t, d };
+  }
+  if (best.d > 60) return null;
+  const at = (i, t) => ({ x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t });
+  const segDir = (i) => { const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1]; const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l, l }; };
+  let seg = best.i, tpos = best.t;
+  const d0 = segDir(seg);
+  const sign = (d0.x * heading.x + d0.y * heading.y) >= 0 ? 1 : -1;
+  const out = [at(seg, tpos)];
+  let travelled = 0;
+  for (let guard = 0; guard < 600 && travelled < length; guard++) {
+    const d = segDir(seg), segLen = d.l || 1;
+    const remain = sign > 0 ? (1 - tpos) * segLen : tpos * segLen;
+    if (remain < 1e-6) {
+      if (sign > 0) { if (seg + 1 >= pts.length - 1) break; seg++; tpos = 0; }
+      else { if (seg - 1 < 0) break; seg--; tpos = 1; }
+      continue;
+    }
+    const want = Math.min(step, length - travelled, remain);
+    travelled += want;
+    tpos += sign > 0 ? want / segLen : -want / segLen;
+    out.push(at(seg, Math.max(0, Math.min(1, tpos))));
+  }
+  return out.length >= 2 ? out : null;
+}export function roadPathDef(def, at, map, opts = {}) {
+  if (!def || !def.props || !map || typeof map.nearestRoadPoint !== 'function' || !at) return null;
+  const radius = opts.radius ?? 30, step = opts.step ?? 2.5;
+  const ids = Object.keys(def.props).filter((id) => def.props[id] && def.props[id].road);
+  if (!ids.length) return null;
+  const c = Math.cos(at.facing), sn = Math.sin(at.facing);
+  const toW = (f, s) => ({ x: at.x + f * c - s * sn, y: at.y + f * sn + s * c });
+  const toL = (x, y) => ({ f: (x - at.x) * c + (y - at.y) * sn, s: -(x - at.x) * sn + (y - at.y) * c });
+  const out = JSON.parse(JSON.stringify(def));
+  const arrays = ['cues', 'open', 'beats'].map((k) => out[k]).filter((a) => Array.isArray(a));
+  const local = {};
+  for (const id of ids) {
+    const baseH = (out.props[id].at && out.props[id].at[2]) || 0;
+    for (const arr of arrays) for (const q of arr) {
+      if (!q || q.prop !== id || !Array.isArray(q.path) || q.path.length < 2) continue;
+      const start = q.path[0];
+      const world = q.path.map((p) => toW(p[0], p[1]));
+      const h0 = q.path[0][2] ?? baseH;
+      let heading = { x: world[world.length - 1].x - world[0].x, y: world[world.length - 1].y - world[0].y };
+      const hl = Math.hypot(heading.x, heading.y) || 1; heading = { x: heading.x / hl, y: heading.y / hl };
+      let len = 0;
+      for (let i = 1; i < world.length; i++) len += Math.hypot(world[i].x - world[i - 1].x, world[i].y - world[i - 1].y);
+      // 1) volg de wegpolyline vanaf de start; 2) terugval: punt-voor-punt naar de dichtstbijzijnde weg
+      // Weg-volgen via de wegpolyline is optioneel (opts.follow): op het M02-startpunt bleek dat
+      // onbetrouwbaar (gesnapte politieauto in een gebouwvolume), standaard dus punt-voor-punt snappen.
+      let roadPts = null, onRoad = false;
+      if (opts.follow) {
+        const rpA0 = map.nearestRoadPoint(at.x, at.y, 60, true);
+        roadPts = rpA0 && rpA0.road ? followRoad(map, world[0], heading, len * 0.95, step, rpA0.road) : null;
+        onRoad = !!roadPts;
+        if (!roadPts) { roadPts = followRoad(map, world[0], heading, len * 0.95, step); onRoad = !!roadPts; }
+      }
+      if (!roadPts) {
+        // de weg volgen lukt niet (bv. een voetgangersstraat of een weg die buiten de zoekstraal valt):
+        // leg het pad tussen de dichtstbijzijnde berijdbare wegpunten van begin en eind, zodat het
+        // voertuig op de weg begint en eindigt (minimale veilige variant)
+        const rpA = map.nearestRoadPoint(world[0].x, world[0].y, 120, true);
+        const rpB = map.nearestRoadPoint(world[world.length - 1].x, world[world.length - 1].y, 120, true);
+        if (rpA && rpB && Math.hypot(rpA.x - rpB.x, rpA.y - rpB.y) > 5) {
+          roadPts = [];
+          const n = Math.max(2, Math.ceil(len / step));
+          for (let k = 1; k <= n; k++) roadPts.push({ x: rpA.x + (rpB.x - rpA.x) * k / n, y: rpA.y + (rpB.y - rpA.y) * k / n });
+        }
+      }
+      if (!roadPts) {
+        roadPts = [];
+        for (let i = 1; i < world.length; i++) {
+          const a = world[i - 1], b = world[i];
+          const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+          for (let k = 1; k <= n; k++) {
+            const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n;
+            const rp = map.nearestRoadPoint(x, y, radius, true);
+            roadPts.push(rp ? { x: rp.x, y: rp.y } : (roadPts[roadPts.length - 1] || a));
+          }
+        }
+      }
+      let pts = roadPts.map((r) => { const l = toL(r.x, r.y); return [+l.f.toFixed(2), +l.s.toFixed(2), h0]; });
+      if (!onRoad) pts = [[start[0], start[1], h0], ...pts];
+      // roadLen (m, optioneel): het voertuig stopt na die afstand langs de route (veilige variant voor
+      // een binnestadstraat waar de weg niet betrouwbaar te volgen is)
+      const maxLen = out.props[id].roadLen;
+      if (typeof maxLen === 'number' && maxLen > 0) {
+        let acc = 0; const keep = [pts[0]];
+        for (let i = 1; i < pts.length; i++) {
+          const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          if (acc + d > maxLen) break;
+          acc += d; keep.push(pts[i]);
+        }
+        pts = keep.length >= 2 ? keep : pts.slice(0, 2);
+      }
+      q.path = pts;
+      local[id] = pts;
+    }
+  }
+  for (const aid of Object.keys(out.actors || {})) {
+    const want = out.actors[aid] && out.actors[aid].road;
+    const pts = typeof want === 'string' ? local[want] : null;
+    if (!pts) continue;
+    for (const arr of arrays) {
+      const q = arr.find((x) => x && x.actor === aid && Array.isArray(x.walk));
+      if (q) { out.actors[aid].at = [pts[0][0], pts[0][1]]; q.walk = pts.slice(1).map((p) => [p[0], p[1]]); if (!q.walk.length) q.walk = [[pts[0][0] + 0.1, pts[0][1]]]; break; }
+    }
+  }
+  return out;
 }

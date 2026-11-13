@@ -32,15 +32,20 @@ const DUO = {
 const DUO_GEST = { tammo: ['talk', 'shrug', 'hips', 'talk', 'point'], tessa: ['talk', 'point', 'hips', 'talk', 'shrug'] };
 const NPC_GEST = ['talk', 'point', 'shrug', 'talk', 'hips'];
 
-// street life that crosses behind the scene (a cyclist, someone with a phone)
-const cyclist = (id, look, from, to, t = 0, speed = 4.5) => ({
-  cast: { [id]: { key: look, at: [from[0], from[1]], face: Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI, anim: 'ride', bg: true } },
-  props: { [id + 'f']: { kind: 'fiets', at: [from[0], from[1], 0], face: Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI } },
-  cues: [
-    { t, actor: id, walk: [to], speed, ride: true },
-    { t, prop: id + 'f', path: [from, to], speed },
-  ],
-});
+// street life that crosses behind the scene (a cyclist, someone with a phone). #863: na zijn pad
+// verdwijnt de fietser met fiets, zodat hij niet tientallen seconden stilstaat in rijpose.
+const cyclist = (id, look, from, to, t = 0, speed = 4.5) => {
+  const end = t + Math.hypot(to[0] - from[0], to[1] - from[1]) / speed + 1.2;
+  return {
+    cast: { [id]: { key: look, at: [from[0], from[1]], face: Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI, anim: 'ride', bg: true } },
+    props: { [id + 'f']: { kind: 'fiets', at: [from[0], from[1], 0], face: Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI } },
+    cues: [
+      { t, actor: id, walk: [to], speed, ride: true },
+      { t, prop: id + 'f', path: [from, to], speed },
+      { t: end, actor: id, hide: true }, { t: end, prop: id + 'f', hide: true },
+    ],
+  };
+};
 const passer = (id, look, from, to, t = 0, speed = 1.2, anim = 'idle') => ({
   cast: { [id]: { key: look, at: from, face: Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI, anim, bg: true } },
   cues: [{ t, actor: id, walk: [to], speed }],
@@ -156,16 +161,19 @@ Object.assign(SPECS, SPECS_AKTE2);
     duo: { tammo: { at: [-7.5, 2.4], face: 0, anim: 'idle' }, tessa: { at: [0.4, -0.2], face: 60, anim: 'shake' } },
     cast: {
       // Durk and Douwe sit in the cab (hidden, but they move with it, so the camera finds the voices)
-      durk: { key: 'durk', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true },
-      douwe: { key: 'douwe', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true },
+      durk: { key: 'durk', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true, road: 'trekker' },
+      douwe: { key: 'douwe', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true, road: 'trekker' },
       ...life.cast,
     },
     props: {
-      trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0 },
+      // #862: wegvolgen via roadPathDef (zie cutscenehost.js). De handmatige route langs s=0 bleek
+      // in de meting niet op de weg te liggen; daarom staat het oorspronkelijke pad terug en snapt
+      // roadPathDef het bij scenestart naar de dichtstbijzijnde berijdbare weg (punt-voor-punt).
+      trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0, road: true },
       automaat: { kind: 'automaat', at: [5.2, 3.4, 0], face: 270 },
       paal: { kind: 'bord', at: [5.9, 2.2, 0], face: 0 },
       escapade: { kind: 'auto', at: [-3.2, -4.4, 0], face: 80 },
-      politie: { kind: 'politie', at: [-60, -6, 0], face: 0 },
+      politie: { kind: 'politie', at: [-60, -6, 0], face: 0, road: true },
       ...life.props,
     },
     open: [
@@ -588,6 +596,8 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     const look = looks[c.key];
     if (!look) return null;
     actors[id] = { look, at: c.at, face: c.face ?? 180, anim: c.anim || 'idle', speaker: c.key === 'jelmer' ? [look.name, 'Streamer'] : [look.name], gaze: 'speaker' };
+    // #862: een verborgen inzittende met `road: '<prop>'` loopt met het wegvolgende voertuig mee
+    if (c.road) actors[id].road = c.road;
     meta[id] = { gest: c.gest || NPC_GEST, bg: !!c.bg, noauto: !!c.noauto };
   }
   const props = spec.props || {};

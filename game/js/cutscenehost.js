@@ -9,7 +9,7 @@ import { buildWildlifeMesh3D } from './wildlife.js';
 import { HERO_CAR_MODEL, TRACTOR_MODEL, POLICE_MODEL, TRAFFIC_MODELS } from './vehicle.js';
 import { carModel } from './trafficfleet.js';
 import { propSource } from './cutscenemodels.js';
-import { compileScene, fitAnchor, resolveTime, shotPoints } from './cutscript.js';
+import { compileScene, fitAnchor, resolveTime, shotPoints, roadPathDef } from './cutscript.js';
 import { roofAt } from './camerapath.js';
 import { animateActor, beginSceneActors } from './actoranim.js';
 import { showNameCard } from './namecard.js';
@@ -98,6 +98,12 @@ const PROP_MAKERS = {
   },
   zuil: () => { const g = new THREE.Group(); g.add(box(0.4, 1.25, 0.4, 0xb23a3a, 0.62), box(0.3, 0.2, 0.02, 0xe8d98a, 1.2, 0.0, 0.21), box(0.1, 0.06, 0.02, 0xf2f0ea, 0.9, 0.0, 0.21)); return g; },
   klembord: () => { const g = new THREE.Group(); g.add(box(0.3, 0.02, 0.4, 0x8a6a46, 0.01), box(0.26, 0.012, 0.34, 0xf2f0ea, 0.026)); return g; },
+  // een botsauto voor de kermis (#864): klein karretje met bumper-rand, geen volledige Escapade
+  botsauto: () => {
+    const g = new THREE.Group();
+    g.add(box(1.7, 0.26, 1.0, 0x222831, 0.17), box(1.35, 0.4, 0.85, 0xc4402c, 0.5), box(1.0, 0.34, 0.6, 0xe8e2d2, 0.82, -0.2), box(1.74, 0.14, 1.04, 0x2f5d9e, 0.3));
+    return g;
+  },
   // een los briefje (#740: het dankbriefje op de klomp): een vel papier met één geschreven regel
   briefje: () => { const g = new THREE.Group(); g.add(box(0.21, 0.012, 0.15, 0xf7f4e8, 0.01), box(0.15, 0.006, 0.014, 0x5b4a36, 0.017)); return g; },
 };
@@ -223,7 +229,8 @@ function buildScriptRun(def, scene, anchor, env = null, w = null) {
 let current = null;
 
 // Seated at a table (the kitchen): feet on the floor, hands on the tabletop; a gesture is a head or chest movement
-const TABLE_SIT = { recline: 0.02, footX: 0.42, footY: -0.44, arms: 'wheel' };
+// #859: 'lap' i.p.v. 'wheel' (stuurhouding): bij 'wheel' stonden de armen wijd naast de tafel.
+const TABLE_SIT = { recline: 0.02, footX: 0.42, footY: -0.44, arms: 'lap' };
 function seatedFrame(m, st, t) {
   const ud = m.userData;
   if (!ud.pelvis || !ud.head) return;
@@ -308,11 +315,22 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   const indoors = def.set === 'keuken';
   const env = envIn || (indoors ? kitchenEnv({ x: a.x, y: a.y, z: a.z || 0 }) : { solid: (x, y, z) => roofAt(w.map, x, y) > z - 0.2 });
   const at = indoors ? { ...a, facing: 0 } : fitAnchor(scene, a, env, fit || {});
+  // #862: een rijdend cutscene-voertuig volgt de weg. Het pad staat in het ankerframe, maar wordt bij
+  // scenestart (eenmalig, niet per frame) naar de dichtstbijzijnde berijdbare weg gesnapt en terug-
+  // geprojecteerd; de verborgen inzittenden (cast `road: '<prop>'`) lopen dezelfde weg mee zodat de
+  // volgcam blijft kloppen. Zonder wegdata of zonder `road`-props blijft de scène ongewijzigd.
+  let useDef = def, useScene = scene;
+  if (!indoors && w && w.map) {
+    try {
+      const rd = roadPathDef(def, at, w.map);
+      if (rd) { useDef = rd; useScene = compileScene(rd, { lines: sceneLines, duration: sceneDur }); }
+    } catch (e) { console.error('cutscript road', e); useDef = def; useScene = scene; }
+  }
   let run = null, lastT = 0;
   // name cards (fx 'naam' { text, dur }): a character is introduced at the lower left (#159); a line's own `card`
   // (missionstory.js, #711) counts too, so a guest's replay shows the same name card as the host.
   const cards = [
-    ...(def.fx || []).filter((f) => f.fx === 'naam').map((f) => ({ text: f.text, t0: resolveTime(f.t, sceneLines, sceneDur) ?? 0, dur: f.dur ?? 2.4 })),
+    ...(useDef.fx || []).filter((f) => f.fx === 'naam').map((f) => ({ text: f.text, t0: resolveTime(f.t, sceneLines, sceneDur) ?? 0, dur: f.dur ?? 2.4 })),
   ];
   // (#711) een gast ziet de naamkaarten die de gastheer bij zijn regie toont (missionstory.js speelt ze daar zelf af):
   // een regel met `card` (de sleutel uit storyarc.js CHARACTERS) komt mee in het pakket en verschijnt alleen bij de replay,
@@ -321,22 +339,22 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   let lineCardNow = null;
   let cardNow = null;
   // the tiles round the camera's path are built ahead and held, so no shot cuts to the far LOD or a hole (#157, #20)
-  const prewarm = cine.prewarm || shotPoints(scene, at, sceneDur);
+  const prewarm = cine.prewarm || shotPoints(useScene, at, sceneDur);
   const cutId = replay ? 0 : cutHostId();
   const ok = playCinematic({
     priority: 4, pause: true, letterbox: true, skippable: true, hideHud: true, hidePlayers: true, mumble: true,
     prewarm,
-    ...cine, id: cine.id || def.id, duration: sceneDur, lines: sceneLines,
+    ...cine, id: cine.id || useDef.id, duration: sceneDur, lines: sceneLines,
     onStart() {
       if (cine.onStart) cine.onStart();
       try {
-        run = buildScriptRun(def, scene, at, env, w);
+        run = buildScriptRun(useDef, useScene, at, env, w);
         root.add(run.group);
         current = run;
         w.cinematicHidePlayers = true;
         w.cinematicHideNav = true;
       } catch (e) {
-        console.error('cutscript', def.id, e);
+        console.error('cutscript', useDef.id, e);
         run = null;
       }
     },
