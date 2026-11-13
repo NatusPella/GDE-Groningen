@@ -66,7 +66,7 @@ zien dat een fix niet of niet volledig werkte, is een tweede fixronde gestart. S
 | #851 | vleugel door cockpitkap | **gefixt + gemeten**: overlap `false`; glas doorzichtiger; modelbeelden opnieuw |
 | #852 | blobschaduw op vlieghoogte | **gefixt + gemeten**: schaduw op wereld-y 0,03 (grond) en onzichtbaar hoog; heli idem (audit: `shots/audit2/vliegtuig/result.json`) |
 | #853 | vliegtuigwielen zweven | **gefixt + gemeten**: onderkant alle wielen 0,00 |
-| #854 | vliegschoolbord over zone C | **nog niet** (17% op 1280x720, 91-99% op 800x360) → ronde 2 |
+| #854 | vliegschoolbord over zone C | **gefixt + gemeten in ronde 2**: 0 overlap op 1280x720 (bord ≤542 px) en op 800x360 (bord onder zone C, ook 0 met linkerkolom/minimap); restpunt: bord kan in de lesmenu-fase nog over de doelregel vallen (niet in de vlucht) |
 | #855 | radio-ondertitel over paneel/kolom | **deels**: 1280x720 geen overlap meer; op 800x360 nog 35% over zone C → ronde 2 (#877) |
 | #856 | Kist Kees niet op Eelde | **gefixt + gemeten**: 1 toestel bij start, na weglopen en op Eelde (op de strook, instappen ok) — `shots/audit2/kist-herkans/result.json` |
 | #857 | "VOERTUIG" + auto-icoon in vliegtuig | **gefixt (code)**: "Kist Kees" + vliegtuigicoon; kaart is maar 4,5 s zichtbaar, niet apart in de auditbeelden |
@@ -74,10 +74,10 @@ zien dat een fix niet of niet volledig werkte, is een tweede fixronde gestart. S
 | #859 | keuken: stuurhouding | **gefixt + in beeld**: echte opening frame 024, armen langs het lichaam — `shots/audit2/opening/shots-opening-024.png` |
 | #860 | zwevende matras | **gefixt + gemeten**: afstand matras↔auto 0,00 m over de scène |
 | #861 | acteurs door geparkeerde voertuigen | **gefixt + gemeten**: actor-in-voertuig 0 monsters (was 26/16) |
-| #862 | cutscene-voertuigen niet over de weg | **nog niet effectief**: M02-trekker nog 43,2 m van de weg, politie nog in gebouw → ronde 2 |
+| #862 | cutscene-voertuigen niet over de weg | **gedeeltelijk (ronde 2)**: politie M02 nu max 2,8 m van de weg en `propInBuilding` 24 → **0**; trekker blijft op dit anker 43,2 m (weg snap werkt daar niet betrouwbaar; vervolg nodig) |
 | #863 | fietsers water/rijpose | **gefixt + gemeten**: paden 40 m + verbergen; C00.3-fietser verborgen vanaf 20,3 s |
 | #864 | zwevende props + kermisauto's | **deels**: botsauto's hebben eigen model, draaghoogte omlaag; props hangen nog niet aan de handen (vervolg) |
-| #865 | gebouwen in het water | **gefixt (runtime-mitigatie)**: Meerstad, Blauwestad én Eemshaven droog rond de voet (`shots/audit2/waterhuizen-herkans/*-a-hoog.png`, `shots/fixes/wereld-r2/run2/shots-huis-in-water-c-hoog.png`); onderliggende werelddata-fout blijft → aparte wereldbouw-taak |
+| #865 | gebouwen in het water | **gefixt (runtime-mitigatie)**: Meerstad, Blauwestad én Eemshaven droog rond de voet (`shots/audit2/waterhuizen-herkans/*-a-hoog.png`, `shots/fixes/wereld-r2/run2/shots-huis-in-water-c-hoog.png`); onderliggende werelddata-fout blijft → **#878** |
 | #866 | mist/olievlekken/bloed | **a+b gefixt + in beeld** (mist zichtbaar tot ~150 m, minder olie-achtige vlekken; `shots/audit2/weer2/`); c = bedoeld gore-decal-systeem, geen kapotte data (afweging/vervolg) |
 | #867 | doel-HUD 1024x768 | **gefixt + in beeld**: opdracht volledig leesbaar op 1024x768 |
 | #868 | tekst onder 12px | **gefixt (code/tests)**; Loopbanen-beeld toont de grotere regels |
@@ -88,9 +88,19 @@ zien dat een fix niet of niet volledig werkte, is een tweede fixronde gestart. S
 | #873 | spelerslijst Tab | **gefixt**: lijst scrollt; 800/360-metingen tonen alleen inhoud binnen de scrollcontainer |
 | #874 | wachtkamer veel spelers | **gefixt (code/beeld)**: namen als chips, geen 15 kick-knoppen meer in het menu |
 | #875 | wedstrijdkaart over HUD | **gefixt + gemeten**: 0 overlap in de audit |
-| #876 | paneel over toetshint-regels (nieuw uit audit) | **in ronde 2** |
-| #877 | aanraak-vlieg-HUD 800x360 (nieuw uit audit) | **in ronde 2** |
+| #876 | paneel over toetshint-regels (nieuw uit audit) | **gefixt + gemeten in ronde 2**: hintregels wijken boven het paneel (0 paren op 1280x720); voertuignaam verborgen in de vlucht |
+| #877 | aanraak-vlieg-HUD 800x360 (nieuw uit audit) | **grotendeels gefixt + gemeten in ronde 2**: geen overlap meer met zone C/linkerkolom/minimap, paneellabels ≥12 px, ondertitel wijkt in de vlucht (verborgen op korte schermen); restpunt: in de echte 800x360-vlucht overlapt het lesbord de **bovenkant van het instrumentenpaneel** (43%) |
 
+### Open restpunten na de fixrondes (eerlijk)
+
+Na ronde 1 en 2 is dit wat nog openstaat; alles is op het bord als issue (kolom Bugs/Review):
+
+- **#862 (gedeeltelijk):** de M02-politieauto is nu op de weg en eindigt niet meer in een gebouw, maar de **trekker** in dezelfde scène blijft op het gemeten anker 43,2 m van de weg (het anker ligt in voetgangersgebied en de generieke weg-snap levert daar wegvakken door gebouwen). Vervolg: wegvak-veto of vast startpunt per missie.
+- **#877 (restpunt):** op 800x360 is de aanraak-vlieg-HUD nu schoon op zone C, linkerkolom, minimap, radio en paneellabels, maar in de echte vlucht overlapt het vliegschoolbord de bovenkant van het instrumentenpaneel (43%). Er is op 360 px hoogte geen verticale strook tussen zone C en het paneel die groot genoeg is voor het huidige bord; vervolg: bord op korte schermen compacter maken (één regel) of het paneel tijdelijk verbergen tijdens de lesmenu-fase.
+- **#864 (gedeeltelijk):** kermiskarren hebben een eigen model en props hangen lager, maar gedragen props hangen nog niet aan de handen (generieke carry-positie).
+- **#878 (nieuw):** de werelddata-fout achter #865 (natte gebouwen, auditdrempel 0,1%) blijft staan; de runtime-mitigatie voorkomt alleen dat spelers water door gebouwen zien.
+- **#866c (afweging):** het "bloedtapijt" op de Hoendiep is het bedoelde gore-decalsysteem (splats bij voertuigtreffers), geen kapotte data; sneller laten vervagen is een ontwerpkeuze, geen bugfix.
+- **#850/#855 zijn dicht** omdat het hoofddefect weg is; de restpunten zitten in #877.
 De rest van dit document beschrijft de oorspronkelijke vondsten, bewijs en code-regels; de
 fixstatus hierboven is de stand na de fixrondes.
 Daarna in dit document: per domein alle vondsten met bewijs en code-regels, en een lijst met wat
