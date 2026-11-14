@@ -112,6 +112,7 @@ Tweede regressie-audit: de cutscene-sample op de gefixte build gaf vier nieuwe `
 over-the-shoulder-shots en ze zijn niet slechter dan vóór de fix; geen actie. De wereld-sweep met
 nieuw seed gaf geen nieuwe structurele fouten; de HUD-staten op 1366 gaven alleen de twee
 tekstvloer-restpunten die nu gefixt zijn.
+**Teststatus na ronde 3.** De volledige lichte selectie (`node scripts/run_tests.mjs`) gaf **867 geslaagd, 1 mislukt**: alleen `hamlet_traffic_test` ("traffic flows through the crossing") is rood. Dat is een tijdafhankelijke flake, geen codefout: dezelfde test faalt op hetzelfde moment op de **ongewijzigde main-checkout** (43 i.p.v. 69 auto's) en slaagde eerder op de dag wel. Alle domeintests van de gewijzigde code (HUD, cutscenes, Samen, wereldbouw-derive, voertuigen) zijn groen, `node --check` is schoon.
 ### Open restpunten na de fixrondes (eerlijk)
 
 Na ronde 1 en 2 is dit wat nog openstaat; alles is op het bord als issue (kolom Bugs/Review):
