@@ -743,6 +743,34 @@ function snapPiece(map, cur, dir, step, radius) {
   if (!rp) return null;
   return rp;
 }
+// punt-in-polygoon (ray casting) voor het gebouw-veto (#862)
+function inPoly(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function distToRoad(road, x, y) {
+  if (!road || !Array.isArray(road.pts)) return Infinity;
+  const pts = road.pts; let best = Infinity;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const ax = pts[i][0], ay = pts[i][1], dx = pts[i + 1][0] - ax, dy = pts[i + 1][1] - ay;
+    const l2 = dx * dx + dy * dy || 1e-9;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+    best = Math.min(best, Math.hypot(ax + dx * t - x, ay + dy * t - y));
+  }
+  return best;
+}
+// alle berijdbare wegvakken in de buurt, dichtstbij het anker eerst
+function roadCandidates(map, x, y, radius) {
+  const out = [];
+  if (typeof map.roadsNear === 'function') for (const r of map.roadsNear(x, y, radius) || []) out.push(r);
+  if (!out.length) { const rp = map.nearestRoadPoint(x, y, radius, true); if (rp && rp.road) out.push(rp.road); }
+  return out.filter((r) => r && Array.isArray(r.pts) && r.pts.length >= 2 && r.cat !== 'foot' && r.cat !== 'cycle')
+    .sort((a, b) => distToRoad(a, x, y) - distToRoad(b, x, y));
+}
 function followRoad(map, startW, heading, length, step, givenRoad) {
   const rp = map.nearestRoadPoint(startW.x, startW.y, 60, true);
   const road = (givenRoad && Array.isArray(givenRoad.pts) && givenRoad.pts.length >= 2) ? givenRoad : (rp && rp.road && Array.isArray(rp.road.pts) && rp.road.pts.length >= 2 ? rp.road : null);
@@ -778,7 +806,8 @@ function followRoad(map, startW, heading, length, step, givenRoad) {
     out.push(at(seg, Math.max(0, Math.min(1, tpos))));
   }
   return out.length >= 2 ? out : null;
-}export function roadPathDef(def, at, map, opts = {}) {
+}
+export function roadPathDef(def, at, map, opts = {}) {
   if (!def || !def.props || !map || typeof map.nearestRoadPoint !== 'function' || !at) return null;
   const radius = opts.radius ?? 30, step = opts.step ?? 2.5;
   const ids = Object.keys(def.props).filter((id) => def.props[id] && def.props[id].road);
@@ -800,15 +829,35 @@ function followRoad(map, startW, heading, length, step, givenRoad) {
       const hl = Math.hypot(heading.x, heading.y) || 1; heading = { x: heading.x / hl, y: heading.y / hl };
       let len = 0;
       for (let i = 1; i < world.length; i++) len += Math.hypot(world[i].x - world[i - 1].x, world[i].y - world[i - 1].y);
-      // 1) volg de wegpolyline vanaf de start; 2) terugval: punt-voor-punt naar de dichtstbijzijnde weg
-      // Weg-volgen via de wegpolyline is optioneel (opts.follow): op het M02-startpunt bleek dat
-      // onbetrouwbaar (gesnapte politieauto in een gebouwvolume), standaard dus punt-voor-punt snappen.
+      // #862: bij opts.follow volgen we een echt wegvak (wegpolyline) met een gebouw-veto;
+      // een wegvak waarvan een punt in een gebouwvoet valt wordt verworpen. Lukt dat niet, dan
+      // punt-voor-punt snappen, dan de lijn tussen de dichtstbijzijnde wegeinden.
+      const blocked = opts.blocked || ((x, y) => {
+        if (typeof map.buildingsNear !== 'function') return false;
+        for (const b of map.buildingsNear(x, y, 1) || []) {
+          if (!b || !b.pts) continue;
+          const bb = b.bounds;
+          if (bb && (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3])) continue;
+          if (inPoly(x, y, b.pts)) return true;
+        }
+        return false;
+      });
       let roadPts = null, onRoad = false;
       if (opts.follow) {
-        const rpA0 = map.nearestRoadPoint(at.x, at.y, 60, true);
-        roadPts = rpA0 && rpA0.road ? followRoad(map, world[0], heading, len * 0.95, step, rpA0.road) : null;
-        onRoad = !!roadPts;
-        if (!roadPts) { roadPts = followRoad(map, world[0], heading, len * 0.95, step); onRoad = !!roadPts; }
+        const cands = roadCandidates(map, at.x, at.y, opts.searchRadius ?? 120);
+        let bestRoad = null, bestScore = Infinity;
+        for (const road of cands.slice(0, 12)) {
+          const rp = followRoad(map, world[0], heading, len * 0.95, step, road);
+          if (!rp || rp.length < 2) continue;
+          const anchorDist = distToRoad(road, at.x, at.y);
+          if (anchorDist > 55) continue;
+          let bad = 0;
+          for (const p of rp) if (blocked(p.x, p.y)) bad++;
+          if (bad) continue;
+          const score = anchorDist + Math.abs(distToRoad(road, world[0].x, world[0].y) - 8) * 0.5;
+          if (score < bestScore) { bestScore = score; bestRoad = rp; }
+        }
+        if (bestRoad) { roadPts = bestRoad; onRoad = true; }
       }
       if (!roadPts) {
         // de weg volgen lukt niet (bv. een voetgangersstraat of een weg die buiten de zoekstraal valt):

@@ -161,15 +161,15 @@ Object.assign(SPECS, SPECS_AKTE2);
     duo: { tammo: { at: [-7.5, 2.4], face: 0, anim: 'idle' }, tessa: { at: [0.4, -0.2], face: 60, anim: 'shake' } },
     cast: {
       // Durk and Douwe sit in the cab (hidden, but they move with it, so the camera finds the voices)
-      durk: { key: 'durk', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true, road: 'trekker' },
-      douwe: { key: 'douwe', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true, road: 'trekker' },
+      durk: { key: 'durk', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true },
+      douwe: { key: 'douwe', at: [8.4, 3.4], face: 0, anim: 'idle', hidden: true, noauto: true },
       ...life.cast,
     },
     props: {
-      // #862: wegvolgen via roadPathDef (zie cutscenehost.js). De handmatige route langs s=0 bleek
-      // in de meting niet op de weg te liggen; daarom staat het oorspronkelijke pad terug en snapt
-      // roadPathDef het bij scenestart naar de dichtstbijzijnde berijdbare weg (punt-voor-punt).
-      trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0, road: true },
+      // #862: het trekkerpad is eenmalig met de echte werelddata en de landrouter (routing.js
+      // planLandRoute 'drive') langs de rijdbare weg gelegd in het ankerframe; de eerste 9 m is de
+      // parkeerplek naar de straat (Kleine Pelsterstraat), daarna staat elk punt op de weg.
+      trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0 },
       automaat: { kind: 'automaat', at: [5.2, 3.4, 0], face: 270 },
       paal: { kind: 'bord', at: [5.9, 2.2, 0], face: 0 },
       escapade: { kind: 'auto', at: [-3.2, -4.4, 0], face: 80 },
@@ -179,9 +179,9 @@ Object.assign(SPECS, SPECS_AKTE2);
     open: [
       { actor: 'durk', hide: true }, { actor: 'douwe', hide: true },
       // the tractor pulls away, the machine stays behind at the post
-      { t: 'L1+0.2', prop: 'trekker', path: [[8.4, 3.4], [90, 3.4]], speed: 3.2 },
-      { t: 'L1+0.2', actor: 'durk', walk: [[90, 3.4]], speed: 3.2 },
-      { t: 'L1+0.2', actor: 'douwe', walk: [[90, 3.4]], speed: 3.2 },
+      { t: 'L1+0.2', prop: 'trekker', path: [[8.4, 3.4], [0.03, -0.03], [-48.4, -0.03], [-51.67, 0.04]], speed: 3.2 },
+      { t: 'L1+0.2', actor: 'durk', walk: [[0.03, -0.03], [-48.4, -0.03], [-51.67, 0.04]], speed: 3.2 },
+      { t: 'L1+0.2', actor: 'douwe', walk: [[0.03, -0.03], [-48.4, -0.03], [-51.67, 0.04]], speed: 3.2 },
       ...life.cues,
     ],
     beats: [

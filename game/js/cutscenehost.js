@@ -1,7 +1,7 @@
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
-import { buildPersonMesh, seatPose, seatedY, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
+import { buildPersonMesh, seatPose, seatedY, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE, PERSON_RIG } from './models3d_people.js';
 import { buildKitchen } from './introkitchen3d.js';
 import { playCinematic, setNameCard, setCinematicRate, setCinematicTime } from './cinematics.js';
 import { buildVehicleMesh, releaseVehicleGeometries } from './models3d_vehicles.js';
@@ -37,6 +37,19 @@ const STEL = { tempo: setCinematicRate, tijd: setCinematicTime };
 const MATS = {};
 const mat = (c, o = {}) => (MATS[c + JSON.stringify(o)] ||= new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o }));
 
+// #864: de hand van een acteur (pols/palm) in wereldcoordinaten: het uiteinde van de onderarm aan
+// de elbow-bot. De mesh-matrices worden eerst bijgewerkt (de animatie is net gezet). Geeft null als
+// het personage geen armbotten heeft (dan blijft de oude carry-offset in cutscript.js gelden).
+const HAND_V = new THREE.Vector3();
+function handOf(mesh) {
+  const ud = mesh && mesh.userData;
+  const elbow = ud && (ud.elbowR || ud.elbowL);
+  if (!elbow) return null;
+  mesh.updateMatrixWorld(true);
+  HAND_V.set(0, -(PERSON_RIG.FOREARM || 0.25) * 1.25, 0);
+  elbow.localToWorld(HAND_V);
+  return HAND_V;
+}
 const SHADOW_GEO = new THREE.CircleGeometry(0.42, 16).rotateX(-Math.PI / 2);
 const SHADOW_MAT = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false });
 
@@ -214,6 +227,17 @@ function buildScriptRun(def, scene, anchor, env = null, w = null) {
         // a pigeon's wings (the world's mesh) beat while it moves
         if (m.userData.wings && st.h > 0.5) for (const w of m.userData.wings) w.rotation.x = -(w.userData.sign || 1) * (0.5 + Math.sin(t * 22) * 0.7);
       }
+      // #864: een gedragen prop volgt de hand van de drager (met de offset uit cutscript.js als terugval)
+      for (const [cid, sa] of Object.entries(s.actors)) {
+        if (!sa || !sa.carrying || sa.visible === false) continue;
+        const pm = props[sa.carrying], am = actors[cid];
+        if (!pm || !am || !am.visible) continue;
+        const hand = handOf(am);
+        if (!hand) continue;
+        const kind = def.props[sa.carrying] && def.props[sa.carrying].kind;
+        const laag = kind === 'koffer' || kind === 'tas' || kind === 'doos';
+        pm.position.set(hand.x, hand.y + (laag ? -0.08 : 0.03), hand.z);
+      }
       return s.camera;
     },
     dispose() {
@@ -322,7 +346,7 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   let useDef = def;
   if (!indoors && w && w.map) {
     try {
-      const rd = roadPathDef(def, at, w.map);
+      const rd = roadPathDef(def, at, w.map, { follow: true, blocked: (x, y) => roofAt(w.map, x, y) > 0.5 });
       // de weg-gesnapte variant vervangt de scène; de rest van deze functie gebruikt `scene`
       if (rd) { useDef = rd; scene = compileScene(rd, { lines: sceneLines, duration: sceneDur }); }
     } catch (e) { console.error('cutscript road', e); useDef = def; }
