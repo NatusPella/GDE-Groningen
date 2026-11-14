@@ -128,6 +128,14 @@ const CSS = `
 @media (max-width: 900px) and (orientation: landscape) {
   #hud .mg-board { left: 50%; transform: translateX(-50%); top: calc(var(--hud-top, 18px) + 170px); max-width: min(560px, calc(100vw - 2 * var(--hud-edge, 46px))); }
 }
+/* #877: op een korte telefoon (liggend) is er tussen zone C en het vliegpaneel maar
+   ~42 px; het bord wordt daar één regel (titel + voortgang), secundaire regels weg.
+   De positie zelf zet createBoard inline (de mediaregel bleek daar niet te grijpen). */
+@media (max-height: 460px) and (orientation: landscape) {
+  #hud .mg-board { padding: 4px 10px; }
+  #hud .mg-board :is(small, .mg-sfeer, .mg-watermark, .mg-cells, .mg-extra, .mg-meter, .mg-help) { display: none !important; }
+  #hud .mg-board .mg-row { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; line-height: 1.15; }
+}
 #hud .mg-board .mg-row { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; font-size: 20px; letter-spacing: 1px; }
 #hud .mg-board .mg-row b { font-weight: normal; color: var(--mk-mission, #e8c93a); font-size: 24px; }
 #hud .mg-board .mg-cells { display: flex; flex-wrap: wrap; gap: 3px; margin: 5px 0 2px; }
@@ -286,19 +294,30 @@ export function createBoard(title, accent) {
   root.hidden = true;
   root.innerHTML = `${vlak ? `<span class="mg-vorm" aria-hidden="true" style="${vlak}background-color:${TINT_RGBA[sfeer.tint]};background-repeat:repeat;"></span>` : ''}<small>${thema ? mgIcoon(thema.icoon) : ''}<span>${titel}</span>${sfeer ? `<em class="mg-sfeer">${sfeer.naam}</em>` : ''}</small>${sfeer ? `<b class="mg-watermark" aria-hidden="true">${sfeer.naam}</b>` : ''}<div class="mg-row"></div><div class="mg-cells" hidden></div><div class="mg-extra" hidden></div><div class="mg-meter" hidden><span class="mg-bar"><i></i><em></em></span><span class="mg-meter-t"></span></div><div class="mg-flash"></div><div class="mg-help"></div>`;
   (document.getElementById('hud') || document.body).appendChild(root);
-  // #854: op een korte telefoon (liggend) kan het bord niet op de gewone hoogte
+  // #854/#877: op een korte telefoon (liggend) kan het bord niet op de gewone hoogte
   // gecentreerd staan zonder zone C (klok/datum links van Pauze en Meer) te raken.
   // De CSS-mediaregel bleek in de praktijk niet aan te slaan op dit bord; daarom
-  // hier de positie inline (wint van elke stylesheet): onder de zone C-rij,
-  // horizontaal gecentreerd en niet breder dan tussen de randen.
+  // hier de positie én de compacte stand inline (wint van elke stylesheet):
+  // één regel tussen zone C (onderkant ~111 px) en de paneeltop (~153 px).
   if (typeof window !== 'undefined' && window.innerWidth <= 1000 && window.innerHeight <= 520) {
     const uiS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
     const hudEl = document.getElementById('hud');
     const edge = (hudEl && parseFloat(getComputedStyle(hudEl).getPropertyValue('--hud-edge'))) || 46;
     root.style.left = '50%';
     root.style.transform = 'translateX(-50%)';
-    root.style.top = `${18 + 170}px`;
+    root.style.top = '170px'; // net onder de zone C-rij, boven de paneeltop (153 px op 800x360)
     root.style.maxWidth = `${Math.min(560, window.innerWidth / uiS - 2 * edge)}px`;
+    root.style.padding = '4px 10px';
+    // secundaire regels weg: het bord houdt één regel (titel + korte voortgang) over
+    root.querySelectorAll('small, .mg-sfeer, .mg-watermark, .mg-cells, .mg-extra, .mg-meter, .mg-help')
+      .forEach((n) => { n.style.display = 'none'; });
+    const rij = root.querySelector('.mg-row');
+    if (rij) {
+      rij.style.flexWrap = 'nowrap';
+      rij.style.overflow = 'hidden';
+      rij.style.whiteSpace = 'nowrap';
+      rij.style.lineHeight = '1.15';
+    }
   }
   const q = (s) => root.querySelector(s);
   const el = { row: q('.mg-row'), cells: q('.mg-cells'), extra: q('.mg-extra'), meter: q('.mg-meter'), bar: q('.mg-meter i'), mark: q('.mg-meter em'), meterT: q('.mg-meter-t'), flash: q('.mg-flash'), help: q('.mg-help') };

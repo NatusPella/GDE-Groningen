@@ -187,6 +187,11 @@ for (const [mode, p] of Object.entries(PALETTES)) {
   const mg = fs.readFileSync(path.join(dir, 'minigamekit.js'), 'utf8');
   ok(/box-sizing: border-box[^}]*max-width: min\(760px, calc\(100vw \/ var\(--ui, 1\) - 2 \* \(var\(--hud-edge, 46px\) \+ 310px\)\)/.test(mg), 'minigamebord reserveert zone C en rekent padding binnen de breedte');
   ok(/@media \(max-width: 900px\) and \(orientation: landscape\) \{\s*#hud \.mg-board \{ left: 50%; transform: translateX\(-50%\); top: calc\(var\(--hud-top, 18px\) \+ 170px\); max-width: min\(560px, calc\(100vw - 2 \* var\(--hud-edge, 46px\)\)\); \}/.test(mg), 'smalle liggende schermen: bord onder de zone C-rij, tussen de randen');
+  // #877: op korte liggende schermen is het bord één regel en verbergt het de
+  // secundaire regels (anders raakt het de bovenkant van het vliegpaneel)
+  ok(/@media \(max-height: 460px\) and \(orientation: landscape\) \{[\s\S]*?\.mg-row \{ flex-wrap: nowrap; overflow: hidden; white-space: nowrap; line-height: 1\.15; \}/.test(mg), 'korte liggende schermen: lesbord compact (één regel)');
+  ok(/querySelectorAll\('small, \.mg-sfeer, \.mg-watermark, \.mg-cells, \.mg-extra, \.mg-meter, \.mg-help'\)/.test(mg), 'createBoard verbergt de secundaire bordregels op korte schermen');
+  ok(/root\.style\.top = '170px'/.test(mg), 'kort lesbord staat op top 170 HUD-px (onder zone C, boven het paneel)');
   const panel = fs.readFileSync(path.join(dir, 'hud_panel.js'), 'utf8');
   ok(/'--hud-c-width'/.test(panel) && /'--hud-c-right'/.test(panel), 'hud_panel.js meet zone C voor het bord');
   // #868: de menu-tekstvloer staat op .gm
