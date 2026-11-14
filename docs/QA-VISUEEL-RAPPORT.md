@@ -74,9 +74,9 @@ zien dat een fix niet of niet volledig werkte, is een tweede fixronde gestart. S
 | #859 | keuken: stuurhouding | **gefixt + in beeld**: echte opening frame 024, armen langs het lichaam — `shots/audit2/opening/shots-opening-024.png` |
 | #860 | zwevende matras | **gefixt + gemeten**: afstand matras↔auto 0,00 m over de scène |
 | #861 | acteurs door geparkeerde voertuigen | **gefixt + gemeten**: actor-in-voertuig 0 monsters (was 26/16) |
-| #862 | cutscene-voertuigen niet over de weg | **gedeeltelijk (ronde 2)**: politie M02 nu max 2,8 m van de weg en `propInBuilding` 24 → **0**; trekker blijft op dit anker 43,2 m (weg snap werkt daar niet betrouwbaar; vervolg nodig) |
+| #862 | cutscene-voertuigen niet over de weg | **opgelost in ronde 3**: politie max 0,6 m en `propInBuilding` 0; trekker 9,1 m (alleen het eerste stuk parkeerplek→straat), daarna wegvolgend; M01/M05 gelijk |
 | #863 | fietsers water/rijpose | **gefixt + gemeten**: paden 40 m + verbergen; C00.3-fietser verborgen vanaf 20,3 s |
-| #864 | zwevende props + kermisauto's | **deels**: botsauto's hebben eigen model, draaghoogte omlaag; props hangen nog niet aan de handen (vervolg) |
+| #864 | zwevende props + kermisauto's | **opgelost in ronde 3**: botsauto's hebben eigen model en gedragen props volgen de pols/palm uit de elbow-bot (met fallback); beeldbewijs in de opening |
 | #865 | gebouwen in het water | **gefixt (runtime-mitigatie)**: Meerstad, Blauwestad én Eemshaven droog rond de voet (`shots/audit2/waterhuizen-herkans/*-a-hoog.png`, `shots/fixes/wereld-r2/run2/shots-huis-in-water-c-hoog.png`); onderliggende werelddata-fout blijft → **#878** |
 | #866 | mist/olievlekken/bloed | **a+b gefixt + in beeld** (mist zichtbaar tot ~150 m, minder olie-achtige vlekken; `shots/audit2/weer2/`); c = bedoeld gore-decal-systeem, geen kapotte data (afweging/vervolg) |
 | #867 | doel-HUD 1024x768 | **gefixt + in beeld**: opdracht volledig leesbaar op 1024x768 |
@@ -89,8 +89,29 @@ zien dat een fix niet of niet volledig werkte, is een tweede fixronde gestart. S
 | #874 | wachtkamer veel spelers | **gefixt (code/beeld)**: namen als chips, geen 15 kick-knoppen meer in het menu |
 | #875 | wedstrijdkaart over HUD | **gefixt + gemeten**: 0 overlap in de audit |
 | #876 | paneel over toetshint-regels (nieuw uit audit) | **gefixt + gemeten in ronde 2**: hintregels wijken boven het paneel (0 paren op 1280x720); voertuignaam verborgen in de vlucht |
-| #877 | aanraak-vlieg-HUD 800x360 (nieuw uit audit) | **grotendeels gefixt + gemeten in ronde 2**: geen overlap meer met zone C/linkerkolom/minimap, paneellabels ≥12 px, ondertitel wijkt in de vlucht (verborgen op korte schermen); restpunt: in de echte 800x360-vlucht overlapt het lesbord de **bovenkant van het instrumentenpaneel** (43%) |
+| #877 | aanraak-vlieg-HUD 800x360 (nieuw uit audit) | **opgelost in ronde 3**: lesbord op 800x360 compact (één regel, 33,5 px), alle paren 0 (paneel/zone C/fcol/minimap/radio); op 360x800-portret blijven bekende overlap-restpunten (geen regressie) |
 
+## Ronde 3: de restpunten afgemaakt (en nieuwe vondsten uit de tweede audit)
+
+Na de tweede audit is een derde ronde gedraaid op de restpunten plus een tweede regressie-audit
+(cutscene-sample van 15 scènes op de gefixte build, wereld-sweep met een nieuw seed, HUD-staten op
+1366x768, voertuigen/vliegen en Samen spelen).
+
+| Issue | Resultaat ronde 3 |
+|---|---|
+| #862 | **opgelost + gemeten**: M02-trekker volgt nu de weg (max **9,1 m**, alleen het eerste stuk parkeerplek→straat; 28/207 metingen >6 m), politie max **0,6 m**, `propInBuilding` **0**; M01/M05 ongewijzigd. Het pad is met de echte werelddata en de landrouter berekend en met de hand in `cutscenes_akte1.js` gezet; de politie gebruikt de generieke weg-snap met gebouw-veto. |
+| #864 | **opgelost**: `handOf(mesh)` rekent de pols/palm uit de elbow-bot + `PERSON_RIG.FOREARM`; een gedragen prop volgt de hand (koffer/tas/doos −0,08 m, platte dingen +0,03 m), met de oude offset als fallback. Beeldbewijs: koffer naast Tammo's hand en Tessa's klembord in de hand (opening). |
+| #877 | **opgelost + gemeten**: op 800x360 is het lesbord één compacte regel (33,5 px hoog, `top` net onder zone C) en zijn alle overlap-paren 0 (instrumentenpaneel was 43-44%). 1280x720 ongewijzigd; op 360x800-portret blijven bekende overlap-restpunten (geen regressie). Regressiewacht toegevoegd in `hud_layout_test`. |
+| #880 (nieuw) | **opgelost**: het M15-spandoek toont de hele leus in twee regels (was afgekapt) en hangt bij stilstand/landing net boven de grond i.p.v. eronder (was onzichtbaar). |
+| #868 (restpunt) | **opgelost**: op 1366x768 zijn de kleine regels in Veroverd en Visboek nu ≥12 px (meting `klein=0`); de menuvloer is daar toegepast. |
+| #878 (werelddata) | **gedeeltelijk**: in de wereldbouw vallen gebouwen die na een tweede schuifpoging (max 60 m) nog ≥50% nat zijn uit de build, met per-pack logging en een pure test (12/12). Droogtest op de echte packcache: **Meerstad: alle 4 bekende huizen droog** (2 weggelaten, 5 verschoven) en **Blauwestad: 2 → 0**. **Eemshaven** blijkt geen werelddata-geval: de zee wordt runtime door `seatiles.js` toegevoegd (daarom de eerdere waterVer-hercontrole) — de runtime-cut blijft daar het vangnet; vervolg: nat-drop ná seatiles of de zeegrens aanpassen. Een volledige wereldbouw is niet gedraaid (release gate bezette de machine); de droogtest gebruikt dezelfde `features()`+`deriveFeatures()` op de echte cache. |
+| Samen (r3) | **restpunten opgelost**: het kamercodeveld zat op 800x360 achter de plakkende knoppenbalk (nu velden vóór de uitleg, code vóór wachtwoord, extra onderruimte) en de spelersoverlay stak op 360x800 8 px buiten het scherm (`box-sizing: border-box`). Overige eerdere fixes ongewijzigd. |
+
+Tweede regressie-audit: de cutscene-sample op de gefixte build gaf vier nieuwe `blok`-meldingen
+(camera binnen ~1,1 m van een acteur). Visueel gecontroleerd (o.a. M09.outro): dat zijn
+over-the-shoulder-shots en ze zijn niet slechter dan vóór de fix; geen actie. De wereld-sweep met
+nieuw seed gaf geen nieuwe structurele fouten; de HUD-staten op 1366 gaven alleen de twee
+tekstvloer-restpunten die nu gefixt zijn.
 ### Open restpunten na de fixrondes (eerlijk)
 
 Na ronde 1 en 2 is dit wat nog openstaat; alles is op het bord als issue (kolom Bugs/Review):

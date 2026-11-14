@@ -15,7 +15,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - **Cutscènes:** acteurs lopen niet meer door geparkeerde voertuigen, gedragen props hangen op hand-/heuphoogte en kermiskarren zijn geen volledige straatauto's meer (#861, #864).
 - **Geen water meer over gebouwen** die in het water staan, bij Meerstad en Blauwestad (#865).
 - **Weer en wegdek:** mist maakt verre beelden niet meer volledig wit en natte plekken lezen niet meer als olievlekken (#866).
-- **HUD en menu's:** de opdracht is leesbaar op een smal scherm, menu-, kaart- en telefoontekst is minimaal 12 px, de besturing-uitleg wordt niet meer met "…" afgekapt, in het vliegtuig staat "Kist Kees" met een vliegtuigicoon en straatpraat-bubbels blijven binnen beeld (#857, #867, #868, #869, #870).
+- **HUD en menu's:** de opdracht is leesbaar op een smal scherm, menu-, kaart- en telefoontekst is minimaal 12 px (ook in Veroverd en Visboek), de besturing-uitleg wordt niet meer met "…" afgekapt, in het vliegtuig staat "Kist Kees" met een vliegtuigicoon en straatpraat-bubbels blijven binnen beeld (#857, #867, #868, #869, #870).
+- **Vliegles op een telefoon:** het lesbord is in de vlucht één compacte regel geworden en overlapt het instrumentenpaneel niet meer; op 800x360 zijn bord, paneel, klok/datum, straatkolom en minimap nu volledig vrij van elkaar (#877).
+- **De trekker in de openingsmissie rijdt nu over de straat weg** in plaats van dwars door het veld en langs gebouwen; de politieauto zit op de weg en eindigt niet meer in een gebouw (#862).
+- **Gedragen spullen hangen nu aan de hand:** koffer, klembord en tassen volgen de pols van de drager in cutscènes in plaats van los voor de borst te zweven (#864).
+- **Het M15-spandoek is leesbaar en blijft boven de grond:** de hele leus staat in twee regels op het doek en na de landing zakt het doek niet meer door het maaiveld (#880).
+- **Samen spelen op een klein scherm:** het kamercodeveld staat niet meer achter de plakkende knoppenbalk en de spelersoverlay steekt niet meer buiten het scherm (#871, #873).
 - **Samen spelen op een telefoon en met veel spelers werkt:** de hub en wachtkamer scrollen met vaste acties, ping- en naamlabels passen, de spelerslijst scrolt, de wachtkamer blijft overzichtelijk en de wedstrijdkaart dekt de HUD niet meer (#871, #872, #873, #874, #875).
 
 ## [0.60.8] - 2026-11-13
