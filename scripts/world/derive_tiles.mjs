@@ -52,7 +52,7 @@ const CAR_WAYS = new Set(['major', 'normal', 'minor']);
 // Footprints in the water slid the shortest way onto dry land (25 m at most, steps of 0.5 m
 // over 16 directions), clear of other footprints, and beyond 12 m also clear of the car roads and rails;
 // none is dropped. Houseboats and landmarks stay. -> the number moved
-export function slideOutOfWater(feats, maxSlide = MAX_SLIDE) {
+export function slideOutOfWater(feats, maxSlide = MAX_SLIDE, minWet = WET_FRAC) {
   const water = feats.filter((f) => f.kind === 'water').map((f) => f.row);
   const blds = feats.filter((f) => f.kind === 'buildings').map((f) => f.row);
   if (!water.length || !blds.length) return 0;
@@ -92,7 +92,7 @@ export function slideOutOfWater(feats, maxSlide = MAX_SLIDE) {
   let moved = 0;
   for (const b of blds) {
     if (b.type === 'houseboat' || b.landmark || b.landmarkKind || b.landmarkPart || b.helipad || b.parts || landingStage(b.pts)) continue;
-    if (wetFraction(b.pts, wet) < WET_FRAC) continue;
+    if (wetFraction(b.pts, wet) < minWet) continue;
     const q = boundsOf(b);
     const others = grid.query(q[0] - maxSlide, q[1] - maxSlide, q[2] + maxSlide, q[3] + maxSlide).filter((o) => o !== b);
     const clear = (ox, oy) => !others.some((o) => {
@@ -139,6 +139,63 @@ export function floatStuckSheds(feats) {
     n++;
   }
   return n;
+}
+
+// #878: wat na het schuiven (25 m) en het houseboat-maken nog steeds grotendeels
+// in het water staat, is geen huis op de kant maar een fout in de bron (een flat
+// in het Woldmeer, een flat in de Eems, een hal in een vaart). Zo'n voet schuift
+// eerst nog één keer, tot 60 m; lukt dat niet, dan komt het gebouw niet in de
+// wereldbouw. Woonboten, moorings en landing stages blijven: die horen te drijven.
+// -> { rescued: verschoven in de tweede poging, dropped: weggelaten, kept: 20-50 % nat gebleven }
+export const HARD_WET = 0.5, RESCUE_SLIDE = 60;
+const WATER_KEEP_TYPES = new Set(['houseboat', 'mooring', 'pier', 'steiger']);
+export function rescueStuckWaterBuildings(feats, { maxWet = HARD_WET, maxSlide = RESCUE_SLIDE } = {}) {
+  const water = feats.filter((f) => f.kind === 'water').map((f) => f.row);
+  const bFeats = feats.filter((f) => f.kind === 'buildings');
+  if (!water.length || !bFeats.length) return { rescued: 0, dropped: 0, kept: 0 };
+  const rescued = slideOutOfWater(feats, maxSlide, maxWet);
+  const wet = waterIndex(water);
+  const drop = new Set();
+  let kept = 0;
+  for (const f of bFeats) {
+    const b = f.row;
+    if (!b.pts || b.pts.length < 3) continue;
+    if (WATER_KEEP_TYPES.has(b.type) || b.landmark || b.landmarkKind || b.landmarkPart || b.helipad || b.parts || landingStage(b.pts)) continue;
+    const frac = wetFraction(b.pts, wet);
+    if (frac >= maxWet) drop.add(f);
+    else if (frac >= WET_FRAC) kept++;
+  }
+  if (drop.size) {
+    const out = [];
+    for (const f of feats) if (!drop.has(f)) out.push(f);
+    feats.length = 0;
+    for (const f of out) feats.push(f);
+  }
+  return { rescued, dropped: drop.size, kept };
+}
+
+// Alleen opruimen (geen nieuwe schuifronde): na het schuiven van de
+// duidelijkheidspoort (clearFootprints) kan een voet net in het water zijn
+// geduwd; die valt hier alsnog weg. -> aantal weggelaten
+export function dropStillWetBuildings(feats, { maxWet = HARD_WET } = {}) {
+  const water = feats.filter((f) => f.kind === 'water').map((f) => f.row);
+  const bFeats = feats.filter((f) => f.kind === 'buildings');
+  if (!water.length || !bFeats.length) return 0;
+  const wet = waterIndex(water);
+  const drop = new Set();
+  for (const f of bFeats) {
+    const b = f.row;
+    if (!b.pts || b.pts.length < 3) continue;
+    if (WATER_KEEP_TYPES.has(b.type) || b.landmark || b.landmarkKind || b.landmarkPart || b.helipad || b.parts || landingStage(b.pts)) continue;
+    if (wetFraction(b.pts, wet) >= maxWet) drop.add(f);
+  }
+  if (drop.size) {
+    const out = [];
+    for (const f of feats) if (!drop.has(f)) out.push(f);
+    feats.length = 0;
+    for (const f of out) feats.push(f);
+  }
+  return drop.size;
 }
 
 // Water features that came from a waterway line (f.line) without a mapped width
@@ -317,17 +374,41 @@ export function deriveFeatures(feats, { clear = true, clip = true } = {}) {
   const bFeats = of('buildings'), rFeats = of('roads');
   const buildings = bFeats.map((f) => f.row);
   const roads = rFeats.map((f) => f.row);
-  const stats = { buildings: buildings.length, moved: 0, merged: 0, canopies: 0, lifted: 0, clipped: 0, trimmed: 0, afloat: 0, floated: 0 };
+  const stats = { buildings: buildings.length, moved: 0, merged: 0, canopies: 0, lifted: 0, clipped: 0, trimmed: 0, afloat: 0, floated: 0, wetRescued: 0, wetDropped: 0, wetKept: 0 };
   // (before the clearance: the footprints settle on dry land first, then keep off the roads)
   stats.trimmed = trimWaterways(feats);
   Object.assign(stats, { ditchCut: 0, ditchJoined: 0, ditchDropped: 0 });
   { const c = cutDitches(feats); stats.ditchCut = c.cut; stats.ditchJoined = c.joined; stats.ditchDropped = c.dropped; }
   stats.afloat = slideOutOfWater(feats);
   stats.floated = floatStuckSheds(feats);
+  // #878: wat hierna nog ≥50 % nat is en geen woonboot/mooring/landing stage is,
+  // schuift nog één keer (tot 60 m) of valt uit de wereldbouw. Zo komt een flat in
+  // het Woldmeer of de Eems niet meer in de tegels.
+  {
+    const r = rescueStuckWaterBuildings(feats);
+    stats.wetRescued = r.rescued;
+    stats.wetDropped = r.dropped;
+    stats.wetKept = r.kept;
+    if (r.dropped) {
+      bFeats.length = 0;
+      for (const f of feats) if (f.kind === 'buildings') bFeats.push(f);
+      buildings.length = 0;
+      for (const f of bFeats) buildings.push(f.row);
+    }
+  }
   if (clear && buildings.length && roads.length) {
     const was = buildings.map((b) => b.pts);
     clearFootprints({ roads, buildings });
     stats.moved = buildings.reduce((n, b, i) => n + (b.pts !== was[i] ? 1 : 0), 0);
+    // #878: de duidelijkheidspoort kan een voet net in het water hebben geduwd; die valt hier alsnog weg
+    const extra = dropStillWetBuildings(feats);
+    if (extra) {
+      stats.wetDropped += extra;
+      bFeats.length = 0;
+      for (const f of feats) if (f.kind === 'buildings') bFeats.push(f);
+      buildings.length = 0;
+      for (const f of bFeats) buildings.push(f.row);
+    }
   }
   const rowFeat = new Map(bFeats.map((f) => [f.row, f]));
   // (no height profiles yet: a bridge or tunnel carriageway does not run on the footprints under it)
@@ -366,3 +447,4 @@ export function deriveFeatures(feats, { clear = true, clip = true } = {}) {
   for (const f of roadFeats) out.push(f);
   return { feats: out, stats };
 }
+
