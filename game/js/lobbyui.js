@@ -194,16 +194,23 @@ export function mountLobby(root, hooks, opts = {}) {
     // (#871) op een klein scherm staan de figuurkeuzes na de knoppen: het kamercodeveld en "Verder"
     // horen meteen in beeld; de figuur is optioneel en blijft eronder bereikbaar.
     const wensenVoor = klein ? '' : wensen, wensenNa = klein ? wensen : '';
+    // (#871, ronde 3) op een klein scherm staat het invoerveld vóór het wachtwoordveld en de code:
+    // het kamercodeveld is de eerste actie en mag niet achter de plakkende knoppenbalk verdwijnen.
+    const codeVeld = v.code ? `<pre class="coop-code" tabindex="0" aria-label="Jouw code">${esc(v.code)}</pre>` : '';
+    const invoerVeld = v.input ? `<input class="coop-input" type="text" spellcheck="false" autocomplete="off" placeholder="${esc(v.input.placeholder)}"${v.input.maxLength ? ` maxlength="${v.input.maxLength}"` : ''} value="${esc(v.input.value || '')}">` : '';
+    const velden = klein ? invoerVeld + codeVeld + ww : ww + codeVeld + invoerVeld;
+    // (#871, ronde 3) het kamercodeveld is de eerste actie: op een klein scherm staat het vóór de
+    // uitleg, zodat het niet achter de plakkende knoppenbalk kan vallen.
+    const veldenEerst = klein && !!v.input;
     root.innerHTML =
       `<h3 class="coop-title">${esc(v.title)}</h3>` +
+      (veldenEerst ? velden : '') +
       regels.join('') +
       beheerHint +
       profielBlok +
       toestemming +
       sessies +
-      ww +
-      (v.code ? `<pre class="coop-code" tabindex="0" aria-label="Jouw code">${esc(v.code)}</pre>` : '') +
-      (v.input ? `<input class="coop-input" type="text" spellcheck="false" autocomplete="off" placeholder="${esc(v.input.placeholder)}"${v.input.maxLength ? ` maxlength="${v.input.maxLength}"` : ''} value="${esc(v.input.value || '')}">` : '') +
+      (veldenEerst ? '' : velden) +
       wensenVoor +
       (v.error ? `<p class="coop-error" role="alert">${esc(v.error)}</p>` : '') +
       `<div class="coop-btns">${beheerKnoppen.map((b) => `<button type="button" class="${b.primary ? 'm-bp' : 'm-bg'} coop-btn" data-act="${b.act}"${b.disabled ? ' disabled aria-disabled="true"' : ''}><span class="ss-label">${esc(b.label)}</span></button>`).join('')}</div>` +

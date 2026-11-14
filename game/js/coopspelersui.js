@@ -65,7 +65,7 @@ const CSS = `
 /* #873: de lijst bij Tab scrolt nu in plaats van af te kappen; alleen de lijst zelf vangt de muis
    (de rest van de overlay blijft doorklikbaar naar het spel). Op smalle schermen gaat de netstatus
    naar een tweede regel en op lage schermen worden rijen en kop compacter. */
-#coop-spelers { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 700; width: min(560px, 62vw); max-height: calc(100vh - 124px); overflow: hidden; padding: 12px 16px 10px; background: rgba(12,20,14,0.88); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px rgba(240,237,228,0.14); pointer-events: none; }
+#coop-spelers { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 700; box-sizing: border-box; width: min(560px, 62vw); max-height: calc(100vh - 124px); overflow: hidden; padding: 12px 16px 10px; background: rgba(12,20,14,0.88); color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 1px rgba(240,237,228,0.14); pointer-events: none; }
 #coop-spelers .cs-lijst { max-height: calc(100vh - 196px); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgba(240,237,228,0.32) transparent; padding-right: 4px; }
 @media (max-width: 520px) {
   #coop-spelers { width: calc(100vw - 16px); }
@@ -74,9 +74,9 @@ const CSS = `
   #coop-spelers .cs-net { grid-column: 2 / -1; justify-self: start; font-size: 13px; }
 }
 @media (max-height: 460px) {
-  #coop-spelers { top: 48px; max-height: calc(100vh - 56px); padding: 8px 12px 6px; }
+  #coop-spelers { top: 48px; max-height: calc(100vh - 64px); padding: 8px 12px 6px; }
   #coop-spelers h3 { font-size: 18px; margin-bottom: 2px; }
-  #coop-spelers .cs-lijst { font-size: 14px; max-height: calc(100vh - 108px); }
+  #coop-spelers .cs-lijst { font-size: 14px; max-height: calc(100vh - 116px); }
   #coop-spelers .cs-rij { padding: 2px 0; }
   #coop-spelers .cs-voet { display: none; }
   .pm-spelers { padding: 10px 14px 14px; }
@@ -113,6 +113,12 @@ const CSS = `
 .cs-kleuren button:focus-visible, .cs-profiel-naam:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .cs-profiel-fout { color: var(--redtx); }
 .cs-profiel-hint { font-size: 16px; opacity: 0.75; }
+@media (max-width: 760px) {
+  .pm-spelers { padding: 12px; }
+  .pm-spelers .cs-lijst { font-size: 18px; }
+  .pm-spelers .cs-rij { padding: 4px 0; grid-template-columns: 24px minmax(80px, auto) 1fr auto; }
+  .pm-spelers .cs-eruit, .pm-spelers .cs-naar { min-height: 34px; font-size: 19px; padding: 0 10px; margin-bottom: 2px; }
+}
 `;
 let stijl = false;
 function zorgVoorStijl() {
