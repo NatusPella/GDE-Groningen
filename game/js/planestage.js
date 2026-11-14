@@ -15,7 +15,7 @@ import { teamActor } from './stagegroep.js';
 import { assistGate } from './assistlive.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
-import { signBothSides } from './canvastex.js';
+import { signBothSides, fitText } from './canvastex.js';
 import { Vehicle } from './vehicle.js';
 import { attachPlane, makeStrip } from './planecontrol.js';
 import { PLANE_MODEL } from './planeflight.js';
@@ -43,8 +43,28 @@ function bannerMesh(text) {
   const g = c.getContext('2d');
   g.fillStyle = '#f4efe0'; g.fillRect(0, 0, 512, 96);
   g.strokeStyle = '#c8261e'; g.lineWidth = 8; g.strokeRect(4, 4, 504, 88);
-  g.fillStyle = '#c8261e'; g.font = 'bold 40px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 256, 50);
+  g.fillStyle = '#c8261e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  // (#880) de leus is te lang voor één regel op 512 px: splits in twee regels en laat
+  // fitText de grootte per regel terugschalen, zodat niets wordt afgekapt.
+  const woorden = String(text).split(/\s+/).filter(Boolean);
+  const regels = [];
+  if (woorden.length > 3) {
+    let beste = 1, besteVerschil = Infinity;
+    for (let k = 1; k < woorden.length; k++) {
+      const links = woorden.slice(0, k).join(' '), rechts = woorden.slice(k).join(' ');
+      const verschil = Math.abs(links.length - rechts.length);
+      if (verschil < besteVerschil) { besteVerschil = verschil; beste = k; }
+    }
+    regels.push(woorden.slice(0, beste).join(' '), woorden.slice(beste).join(' '));
+  } else {
+    regels.push(woorden.join(' '));
+  }
+  const hoogte = regels.length === 2 ? [35, 66] : [50];
+  const maat = regels.length === 2 ? 34 : 40;
+  regels.forEach((regel, i) => {
+    fitText(g, regel, 468, maat, 'bold', 'Arial', 18);
+    g.fillText(regel, 256, hoogte[i]);
+  });
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const m = signBothSides(16, 3, new THREE.MeshBasicMaterial({ map: tex }));
@@ -129,11 +149,14 @@ function setBanner(world, text) {
   scene.add(S0.banner);
 }
 
-function placeBanner(v) {
+function placeBanner(v, world) {
   const b = S0 && S0.banner;
   if (!b || !v) return;
   const back = 13;
-  b.position.set(v.x - Math.cos(v.angle) * back, v.z - 1.5, v.y - Math.sin(v.angle) * back);
+  const x = v.x - Math.cos(v.angle) * back, y = v.y - Math.sin(v.angle) * back;
+  // (#880) op de grond hing het doek onder maaiveld; klem het midden op grond + halve hoogte
+  const gh = world && world.map ? ground(world.map, x, y) : 0;
+  b.position.set(x, Math.max(v.z - 1.5, gh + 1.6), y);
   b.rotation.y = -v.angle;
 }
 
@@ -151,7 +174,7 @@ export function updatePlaneStage(dt, world, st, S) {
   }
   if (v.wrecked) return { fail: st.crashed || 'het vliegtuig is neergestort. Roelfien is niet blij' };
   if (!mine && st.kind === 'airgates') return v.plane && !v.plane.onGround ? null : { fail: st.left || 'je liet het vliegtuig staan' };
-  placeBanner(v);
+  placeBanner(v, world);
   if (st.kind === 'airgates') {
     const A = S.air;
     const g0 = st.gates[A.i];
