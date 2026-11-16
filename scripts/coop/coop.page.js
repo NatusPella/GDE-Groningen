@@ -62,6 +62,10 @@ async function act(name, ms = 8000) {
   await sleep(250);
 }
 const shot = (name) => { console.log('[capture] ' + name); };
+// Het scherm "Verbinding weg" en het overdrachtscherm zijn sinds #636 één overlaycomponent
+// (.cp-overlay, game/js/coopoverlay.js). De oude .coop-hold bestaat niet meer; een selector
+// daarop vond niets en liet herverbinden altijd time-outen.
+const COOP_HOLD = '.cp-overlay[data-cp-overlay]';
 // Escape zoals een speler (één toets via het invoercontract van de spelbot; key() zou window én document raken en dubbel tellen)
 const esc = async () => { if (window.__bot) await window.__bot.press('escape', 120); else key('Escape', 'Escape'); };
 const openSamen = async () => { // het pauzemenu, onderdeel Samen (zoals een speler)
@@ -96,7 +100,7 @@ function sampleNow(n) {
   const cine = document.getElementById('cine');
   return {
     fps: FPS.fps, gap: FPS.gapLast,
-    n, ph: state.phase, paused: !!x.paused, uiPaused: !!x.uiPaused, coopHold: !!x.coopHold, hold: !!document.querySelector('.coop-hold'), clock: x.time, uur: x.clock, slot: ses ? ses.slot : (net && net.role === 'host' ? 0 : -1),
+    n, ph: state.phase, paused: !!x.paused, uiPaused: !!x.uiPaused, coopHold: !!x.coopHold, hold: !!document.querySelector(COOP_HOLD), clock: x.time, uur: x.clock, slot: ses ? ses.slot : (net && net.role === 'host' ? 0 : -1),
     status: ses ? ses.status : (net && net.hub ? [...net.hub.sessions.entries()].map(([s, v]) => s + ':' + v.status).join(',') : null),
     inp: ses && ses.pendingInput ? [Math.round(ses.pendingInput.mx * 100) / 100, Math.round(ses.pendingInput.my * 100) / 100] : null,
     ids: net && net.hub ? [...net.hub.sessions.entries()].map(([s, v]) => s + ':' + (v.link && v.link.id)).join(',') : null,
@@ -394,7 +398,7 @@ const PHASES = {
     simulate({ cut: true });
     log('uitval', { begin: true, s });
     await sleep(s * 1000);
-    log('uitval-midden', { hold: !!document.querySelector('.coop-hold'), uiPaused: !!(W() || {}).coopHold, paused: !!(W() || {}).paused, status: net() && net().session ? net().session.status : null });
+    log('uitval-midden', { hold: !!document.querySelector(COOP_HOLD), uiPaused: !!(W() || {}).coopHold, paused: !!(W() || {}).paused, status: net() && net().session ? net().session.status : null });
     shot('uitval-hold');
     simulate({});
     log('uitval', { begin: false });
@@ -407,10 +411,10 @@ const PHASES = {
     // de fasen van gast en gastheer lopen niet gelijk (een rit duurt soms langer): wacht tot de speler echt als weg te boek staat (de gast sluit zijn verbinding 8 s)
     { const w0 = performance.now(); while (performance.now() - w0 < (s + 40) * 1000 && !(W().coopRoster || []).some((r) => r.slot === 1 && r.verbinding === 'lost')) await sleep(200); }
     await sleep(500);
-    log('uitval-host', { hold: !!document.querySelector('.coop-hold'), uiPaused: !!W().coopHold, paused: !!W().paused, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]) });
+    log('uitval-host', { hold: !!document.querySelector(COOP_HOLD), uiPaused: !!W().coopHold, paused: !!W().paused, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]) });
     shot('uitval-host-hold');
     await sleep(21000);
-    log('uitval-host-na', { hold: !!document.querySelector('.coop-hold'), uiPaused: !!W().coopHold, paused: !!W().paused, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]) });
+    log('uitval-host-na', { hold: !!document.querySelector(COOP_HOLD), uiPaused: !!W().coopHold, paused: !!W().paused, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]) });
   },
   // de verbinding van de gast gaat dicht (TCP weg): wachtscherm, 'Opnieuw verbinden', de code opnieuw invoeren, akkoord: zoals een speler
   async herverbind({ wie = 'gast' }) {
@@ -418,7 +422,7 @@ const PHASES = {
     const ses = net() && net().session;
     if (!ses) { log('herverbind-geen-sessie', {}); return; }
     ses.link.close();
-    const hold = () => document.querySelector('.coop-hold');
+    const hold = () => document.querySelector(COOP_HOLD);
     await until(hold, 20000, 'wachtscherm na het sluiten van de verbinding');
     log('herverbind-hold', { hold: true, paused: !!W().paused, coopHold: !!W().coopHold, status: ses.status });
     shot('herverbind-hold');
@@ -441,13 +445,13 @@ const PHASES = {
     const end = performance.now() + 24000;
     while (performance.now() < end) {
       const x = W();
-      if (document.querySelector('.coop-hold')) z.holdGezien = true;
+      if (document.querySelector(COOP_HOLD)) z.holdGezien = true;
       if (x.paused && x.coopHold) z.pauzeGezien = true;
       if ((x.coopRoster || []).some((r) => r.slot === 1 && r.verbinding === 'lost')) z.lostGezien = true;
       await sleep(200);
     }
-    log('herverbind-host', { ...z, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]), hold: !!document.querySelector('.coop-hold'), paused: !!W().paused });
-    log('herverbind-host-na', { hold: !!document.querySelector('.coop-hold'), paused: !!W().paused, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]) });
+    log('herverbind-host', { ...z, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]), hold: !!document.querySelector(COOP_HOLD), paused: !!W().paused });
+    log('herverbind-host-na', { hold: !!document.querySelector(COOP_HOLD), paused: !!W().paused, roster: (W().coopRoster || []).map((r) => [r.slot, r.verbinding]) });
   },
   // een afwijking op één gast: de snapshot klopt niet met de hash van de host
   async desync({ s = 25, wie = 'gast' }) {

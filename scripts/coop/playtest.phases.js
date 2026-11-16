@@ -305,7 +305,7 @@ window.__coopPhases = (c) => {
       }
       if (CFG.name !== 'gast2') { await sleep(25000); uitslag('kick', true, { rol: 'gast', wie: CFG.name, roster: (w.coopRoster || []).length }); return; }
       for (let i = 0; i < 60 && net(); i++) await sleep(500);
-      const eruit = !net(); shot('kick-gast2'); log('kick-gast2', { eruit, rol: W().coopRole || null, melding: (window.__ptMsgs || []).slice(-2), titel: document.querySelector('.coop-hold') ? 'hold' : '' });
+      const eruit = !net(); shot('kick-gast2'); log('kick-gast2', { eruit, rol: W().coopRole || null, melding: (window.__ptMsgs || []).slice(-2), titel: document.querySelector('.cp-overlay[data-cp-overlay]') ? 'hold' : '' }); // sinds #636 is het wachtscherm .cp-overlay
       await sleep(6000);
       // terug aansluiten met de code van de nieuwe host
       let code = null; for (let i = 0; i < 40 && !code; i++) { code = await haal('code'); await sleep(500); }
