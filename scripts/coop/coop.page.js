@@ -127,7 +127,9 @@ function sampleNow(n) {
     partners: (x.coopPartners || []).map((p) => [p.slot, p.naam, p.status, Math.round(p.x), Math.round(p.y)]),
     roster: x.coopRoster ? x.coopRoster.map((s) => [s.slot, s.char, s.verbinding]) : null, figuren: Object.keys(x.coopFigures || {}).length,
     sc: x.coopScene ? [x.coopScene.filmpje ? 1 : 0, x.coopScene.pauze ? 1 : 0, x.coopScene.regel ? x.coopScene.regel.tekst.slice(0, 40) : '', x.coopScene.keuze ? x.coopScene.keuze.opties.length : 0] : null, sceneEl: !!document.getElementById('coop-scene'),
-    verdiend: x.coopVerdiend || 0, ri: x.coop && x.coop.remoteInput ? [Math.round(x.coop.remoteInput.mx * 100) / 100, Math.round(x.coop.remoteInput.my * 100) / 100, x.coop.remoteInput.buttons | 0] : null,
+    verdiend: x.coopVerdiend || 0, // De invoer van de gast zoals de host die toepast: coopnet.js zet hem op het lichaam van de
+    // plek (fig.input, in stepFigures). world.coop.remoteInput bestaat niet meer.
+    ri: (() => { try { const f = x.coopFigures && x.coopFigures[1]; const m = f && f.input; return m ? [Math.round(m.mx * 100) / 100, Math.round(m.my * 100) / 100, m.buttons | 0] : null; } catch (e) { return null; } })(),
     hm: hm ? (hm.actief ? hm.label + ' | ' + (hm.stap || '') : '-') : null,
     weer: x.weatherState && x.weatherState.regions ? Object.entries(x.weatherState.regions).map(([id, r]) => id + ':' + r.kind + ':' + Math.round(r.rain * 100)).join(',') : null, wx: x.weather ? [x.weather.kind || '', Math.round((x.weather.intensity || 0) * 100)] : null, pm: (x.coopPingMarks || []).map((m) => m.tekst + '|' + m.naam).join(';'), voert: x.coopInVoertuig ? 1 : 0,
     hostMesh: x.coopHostMeshes || null, hostDbg: x.coopHostDbg || null, deuren: x.coopDeurenDbg ?? null, geluid: [x.coopHoornDbg || 0, x.coopSirenDbg || 0], extraDbg: x.coopExtraDbg || null, extra: x.coopExtraMeshes || null, extraB: x.coopExtraBytes || 0, extraS: x.coopExtra ? [x.coopExtra.voetgangers.size, x.coopExtra.uiterlijk.size, x.coopExtra.dieren.size, x.coopExtra.lichten.size, x.coopExtra.kapot.length] : null,
@@ -282,6 +284,11 @@ async function connect() {
     await sleep(1500);
     shot('spel-samen');
     setTimeout(() => { skip = false; }, 240000); // de montage kan tot ~170 s duren; ruim ervoor uit
+    // Terug het spel in. "Spel starten" opent het hek maar sluit het pauzemenu niet; zonder dit
+    // bleef world.paused de hele run waar (Tessa en de gast bewogen niet, touch kwam niet aan) en
+    // weigerde cinematics.js de Spatie als skip omdat er een menu openstond (cutsceneTakesSpace).
+    await closeMenu();
+    log('menu-dicht-na-start', { paused: !!W().paused, pauzemenu: !!document.querySelector('#pause-menu.visible') });
     return;
   }
   await closeMenu(); // terug het spel in
