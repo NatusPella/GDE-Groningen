@@ -1115,7 +1115,12 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateCinematics(dt, world);
     }
     else {
+        // Tijdens de opening is de telefoon verborgen en is alleen de filmklok nodig. updatePhone
+        // slaan we daar om prestatieredenen over (2ab3ab848), maar updateCinematics moet blijven
+        // lopen: anders staat de klok van de montage stil en werkt "Spatie vasthouden om over te
+        // slaan" niet meer, zodat de opening de speler (en de testbank) minutenlang ophoudt.
         if (!document.body.classList.contains('intro-montage')) updatePhone(dt, world);
+        else updateCinematics(dt, world);
         // Autosave tijdens de opening/cutscene uitstellen: de save-tik kostte anders 55-75 ms-frames in de film.
         if (!document.body.classList.contains('intro-montage') && !document.body.classList.contains('cine-hide-hud')) updateSaveGame(dt, world);
     }

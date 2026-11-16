@@ -45,5 +45,11 @@ const rp = blok(phone, 'function refreshPause() {', 'let phoneWasOpen');
 ok(/const hard = cinematicPausesGameplay\(\);/.test(rp), 'refreshPause leest cinematicPausesGameplay');
 ok(/world\.uiPaused = hard \|\|/.test(rp), 'en zet world.uiPaused daarop');
 
+// 5. de openingsmontage houdt de filmklok niet tegen (#regressie 2ab3ab848): updatePhone mag
+//    tijdens de montage overgeslagen worden voor de prestaties, maar updateCinematics moet
+//    blijven lopen, anders staat de klok stil en werkt "Spatie vasthouden om over te slaan" niet.
+const montageTak = blok(main, "if (!document.body.classList.contains('intro-montage')) updatePhone(dt, world);", 'Autosave tijdens de opening');
+ok(/else updateCinematics\(dt, world\);/.test(montageTak), 'de montage-tak roept updateCinematics zelf aan nu updatePhone overslaat');
+
 console.log(fails ? `cine_pause_test: ${fails} van ${n} mislukt` : `cine_pause_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);
