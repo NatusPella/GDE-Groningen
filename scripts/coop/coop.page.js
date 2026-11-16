@@ -473,7 +473,12 @@ const PHASES = {
     log('herverbind-code', { voorgevuld: veld.value === CFG.code });
     veld.value = CFG.code; veld.dispatchEvent(new Event('input', { bubbles: true }));
     await until(() => knop('koppel'), 5000, 'knop koppel'); knop('koppel').click(); await sleep(400);
-    await until(() => knop('akkoord'), 5000, 'toestemming bij het opnieuw verbinden'); shot('herverbind-toestemming'); knop('akkoord').click();
+    // Op het wachtscherm is de toestemming al gegeven (lobbyui.js zet consented bij start:'verbroken'),
+    // dus er komt geen akkoordknop. Alleen klikken als hij er is.
+    let heeftAkkoord = false;
+    for (let i = 0; i < 6 && !heeftAkkoord; i++) { heeftAkkoord = !!knop('akkoord'); if (!heeftAkkoord) await sleep(200); }
+    if (heeftAkkoord) { log('herverbind-toestemming', { knop: true }); shot('herverbind-toestemming'); knop('akkoord').click(); }
+    else log('herverbind-toestemming', { knop: false, reden: 'al gegeven op het wachtscherm' });
     await until(() => !hold(), 30000, 'wachtscherm sluit na het opnieuw verbinden');
     await sleep(1500);
     log('herverbind-klaar', { hold: !!hold(), paused: !!W().paused, status: ses.status, slot: ses.slot, coopNet: !!net() });

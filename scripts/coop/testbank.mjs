@@ -342,7 +342,10 @@ if (GASTEN === 0) { // alleen de host in Electron: wat de headless gasten en de 
     note('draaiboek: ' + mockLog.join('; '));
     const [A, B, C] = mocks; const ms = [...mocks, mockLate].filter(Boolean);
     const uh = of(H, 'uitval-host')[0], uhn = of(H, 'uitval-host-na')[0];
-    check(uh && uh.hold && uh.uiPaused && uh.paused && uh.roster.some((r) => r[0] === 1 && r[1] === 'lost'), 'uitval: de host toont geen pauzescherm of Tessa staat niet als weggevallen: ' + JSON.stringify(uh));
+    // Wegvallen houdt de rest niet op (docs/COOP-GAST.md, holdBeleid): zonder lopende opdracht die
+    // deze speler nodig heeft komt er géén pauzescherm, alleen de melding. De lijst moet hem wel
+    // als weggevallen tonen. Een pauzescherm eisen was het tegenovergestelde van de regel.
+    check(uh && uh.roster.some((r) => r[0] === 1 && r[1] === 'lost'), 'uitval: Tessa staat niet als weggevallen in de lijst van de host: ' + JSON.stringify(uh));
     check(uhn && !uhn.hold && !uhn.uiPaused && uhn.roster.some((r) => r[0] === 1 && r[1] === 'ok'), 'uitval: na het herstel loopt het spel niet door: ' + JSON.stringify(uhn));
     check(A && A.session.slot === 1, 'gast A (Tessa) kreeg plek ' + (A && A.session.slot));
     const ev = (m, k) => m.log.events.map(([, b]) => b).filter((b) => b.k === k);
@@ -573,11 +576,13 @@ if (SUITE === 'net') {
   const hm = samples('host').filter((s) => s.ph === 'loop'); const hc0 = hm[0] && hm[0].companion, hc1 = last(hm).companion;
   const hcMax = hm.filter((q) => q.companion && hc0).reduce((m, q) => Math.max(m, Math.hypot(q.companion.x - hc0.x, q.companion.y - hc0.y)), 0);
   check(lg && hc0 && hcMax > 1.5, `Tessa loopt: de host ziet haar niet bewegen (grootste afstand tot het begin ${hcMax.toFixed(1)} m)`);
-  // uitval van de gast: pauze aan beide kanten, daarna hervat
+  // Uitval van de gast: de rest speelt door en de lijst toont hem als weggevallen
+  // (docs/COOP-GAST.md, holdBeleid). Een pauzescherm komt er alleen als de lopende opdracht die
+  // speler echt nodig heeft; deze suite speelt geen opdracht, dus hier hoort géén hold te staan.
   const uh = of(H, 'uitval-host')[0], uhn = of(H, 'uitval-host-na')[0], ug = of(G, 'uitval-midden')[0];
-  check(uh && uh.hold && uh.uiPaused && uh.paused, 'uitval: de host krijgt geen pauzescherm: ' + JSON.stringify(uh));
   check(uh && uh.roster.some((r) => r[0] === 1 && r[1] === 'lost'), 'uitval: Tessa staat niet als weggevallen in de lijst van de host: ' + JSON.stringify(uh && uh.roster));
-  check(ug && ug.hold && ug.uiPaused && ug.paused, 'uitval: de gast krijgt geen pauzescherm: ' + JSON.stringify(ug));
+  check(uh && !uh.hold && !uh.uiPaused, 'uitval: de host pauzeert terwijl de opdracht de gast niet nodig heeft: ' + JSON.stringify(uh));
+  check(ug && ug.hold && ug.uiPaused && ug.paused, 'uitval: de gast krijgt geen wachtscherm terwijl hij zijn verbinding kwijt is: ' + JSON.stringify(ug));
   check(uhn && !uhn.hold && !uhn.uiPaused && uhn.roster.some((r) => r[0] === 1 && r[1] === 'ok'), 'uitval: na het herstel loopt het spel bij de host niet door: ' + JSON.stringify(uhn));
   const gEnd = samples('gast').filter((s) => s.ph === 'betaal' || s.ph === 'opgeslagen' || s.ph === 'wacht');
   check(gEnd.length && !last(gEnd).hold && !last(gEnd).uiPaused && ['ok', 'lag'].includes(last(gEnd).status), 'uitval: na het herstel loopt het spel bij de gast niet door: ' + JSON.stringify({ hold: last(gEnd).hold, ui: last(gEnd).uiPaused, st: last(gEnd).status }));
