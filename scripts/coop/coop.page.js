@@ -66,6 +66,14 @@ const shot = (name) => { console.log('[capture] ' + name); };
 // (.cp-overlay, game/js/coopoverlay.js). De oude .coop-hold bestaat niet meer; een selector
 // daarop vond niets en liet herverbinden altijd time-outen.
 const COOP_HOLD = '.cp-overlay[data-cp-overlay]';
+// Het filmpje/de cutscene: #cine krijgt de class 'active' (cinematics.js), niet 'on'. Op 'on'
+// wachten liet de skip-lussen hieronder nooit vuren, waardoor de openingsmontage (168 s,
+// letterbox, wereld gepauzeerd) nooit werd overgeslagen en elke netwerktest in een stilstaande
+// wereld draaide. isCinematicActive() is de echte API; de class blijft als terugval.
+const cineActive = () => {
+  const c = document.getElementById('cine');
+  return !!(c && c.classList.contains('active'));
+};
 // Escape zoals een speler (één toets via het invoercontract van de spelbot; key() zou window én document raken en dubbel tellen)
 const esc = async () => { if (window.__bot) await window.__bot.press('escape', 120); else key('Escape', 'Escape'); };
 const openSamen = async () => { // het pauzemenu, onderdeel Samen (zoals een speler)
@@ -117,7 +125,7 @@ function sampleNow(n) {
     hostEnt: x.coopHost ? [x.coopHost.voertuigen.length, x.coopHost.doelen.length, (x.coopHost.voetgangers || []).length] : null,
     vs: x.player && x.player.inVehicle ? [Math.round((x.player.inVehicle.speed || 0) * 10) / 10, x.player.inVehicle.wrecked ? 1 : 0, Math.round(x.player.inVehicle.health ?? -1), x.coopWielSlot ?? null] : null,
     veh: x.player && x.player.inVehicle ? 1 : 0, vehC: x.companion && x.companion.inVehicle ? 1 : 0, nVeh: (x.vehicles || []).length,
-    cutscene: !!(cine && cine.classList.contains('on')), camOver: !!x.cameraOverride, cutBezig: x.coopCutBezig ?? null, gate: !!(x.coopStartGateGezien),
+    cutscene: cineActive(), camOver: !!x.cameraOverride, cutBezig: x.coopCutBezig ?? null, gate: !!(x.coopStartGateGezien),
     cam3: x.cameraOverride && x.cameraOverride.position ? [Math.round(x.cameraOverride.position.x), Math.round(x.cameraOverride.position.y), Math.round(x.cameraOverride.position.z ?? 0)] : null,
     sub: cine && cine.querySelector('.cine-line') ? cine.querySelector('.cine-line').textContent.slice(0, 50) : '', letterbox: !!(cine && cine.classList.contains('letterbox')),
     story: window.__story && window.__story.mission ? (() => { try { const m = window.__story.mission(); return m && (m.phase || '') + ':' + (m.stage || ''); } catch (e) { return ''; } })() : '',
@@ -176,7 +184,7 @@ async function toLobby() {
     let skipping = !CFG.watchOpening;
     (async () => { // Spatie ingedrukt houden slaat een filmpje over
       while (skipping) {
-        if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip();
+        if (W() && (W().cameraOverride || cineActive())) await holdSkip();
         log('wacht-opening', { cam: !!(W() && W().cameraOverride), cine: document.getElementById('cine') ? document.getElementById('cine').className : '-', paused: !!(W() && W().paused) });
         await sleep(2500);
       }
@@ -189,10 +197,10 @@ async function toLobby() {
     // een nieuw spel begint met een opening (een filmpje van minuten, waarin je niet kunt aansluiten: canJoin). Op een drukke computer begint die pas na
     // enkele seconden, ver na het begin van dit script; wacht dus eerst tot het spel echt loopt en de opening is begonnen (of niet komt) en sla hem dan over
     for (let i = 0; i < 100 && !document.body.classList.contains('game-started'); i++) await sleep(300);
-    for (let i = 0; i < 50 && !(W().cameraOverride || W().pendingRespawn || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on'))); i++) await sleep(300);
+    for (let i = 0; i < 50 && !(W().cameraOverride || W().pendingRespawn || cineActive()); i++) await sleep(300);
     for (let i = 0; i < 25 && W().paused; i++) { key(' ', 'Space'); await sleep(700); }
     await sleep(1500);
-    for (let i = 0; i < 60 && (W().cameraOverride || W().pendingRespawn || document.getElementById('cine') && document.getElementById('cine').classList.contains('on')); i++) { if (i > 6 && i % 4 === 0) { try { window.__story.skip(true); } catch (e) { /* geen verhaal-API */ } } await holdSkip(); await sleep(300); }
+    for (let i = 0; i < 60 && (W().cameraOverride || W().pendingRespawn || cineActive()); i++) { if (i > 6 && i % 4 === 0) { try { window.__story.skip(true); } catch (e) { /* geen verhaal-API */ } } await holdSkip(); await sleep(300); }
     log('speelklaar', { cameraOverride: !!W().cameraOverride, respawn: !!W().pendingRespawn });
     await openSamen();
   }
@@ -255,7 +263,7 @@ async function connect() {
   if (gateKnop) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
     if (CFG.gateWachtMs) await sleep(CFG.gateWachtMs); // de gast leest 'Wacht tot ... het spel start' en het menu sluit pas bij het starten
     gateKnop.click(); log('spel-gestart', {});
-    let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
+    let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || cineActive())) await holdSkip(); await sleep(2500); } })();
     await until(() => !(W().paused), 60000, 'het spel loopt na Spel starten'); // op een drukke computer duurt het laadscherm van de opening soms lang
     await sleep(1500);
     shot('spel-samen');
@@ -1209,7 +1217,7 @@ const PHASES = {
   async opening({ s = 180, skip = false }) {
     const C = await imp('cinematics');
     const B = window.__bot;
-    const cineOn = () => { const c = document.getElementById('cine'); return !!(c && c.classList.contains('on')) || C.isCinematicActive(); };
+    const cineOn = () => cineActive() || C.isCinematicActive();
     const t0o = performance.now(); let eerste = null, gezien = 0, geprobeerd = false, overgeslagen = null;
     if (CFG.role === 'host') {
       // het hek: een tijd lang gebeurt er niets, ook al zijn alle spelers er
