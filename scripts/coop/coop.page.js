@@ -45,7 +45,16 @@ const netNow = () => ({ ws: NET.ws.length, rtc: NET.rtc, fetch: NET.fetch.length
 
 // de IP-route: welke verbindingen meldt het main-proces? (voor het nazoeken van dubbele of verdwenen gasten)
 try { if (window.gdeDesktop && window.gdeDesktop.coop) window.gdeDesktop.coop.onEvent((k, pl) => { if (k !== 'msg') log('ipc', { k, id: pl && pl.id, state: pl && pl.state }); }); } catch (e) { /* geen brug */ }
-const holdSkip = async (ms = 1400) => { const B = window.__bot; if (B) { B.down(' '); await sleep(ms); B.up(' '); } else { key(' ', 'Space'); await sleep(ms); } };
+// Spatie ingedrukt houden slaat een filmpje over (cinematics.js: SKIP_HOLD_S = 0.9 s ononderbroken).
+// De terugval hier stuurde keydown en keyup meteen achter elkaar, dus 0 ms vasthouden: zonder
+// window.__bot (geen ?autoplay) werd er dus nooit iets overgeslagen en bleef de openingsmontage staan.
+const holdSkip = async (ms = 1400) => {
+  const B = window.__bot;
+  if (B) { B.down(' '); await sleep(ms); B.up(' '); return; }
+  for (const t of [window, document]) t.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+  await sleep(ms);
+  for (const t of [window, document]) t.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space', bubbles: true }));
+};
 const W = () => window.__debug && window.__debug.world;
 const key = (k, code) => { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: k, code, bubbles: true })); } };
 const panel = () => document.querySelector('.pm-samen');
@@ -263,11 +272,16 @@ async function connect() {
   if (gateKnop) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
     if (CFG.gateWachtMs) await sleep(CFG.gateWachtMs); // de gast leest 'Wacht tot ... het spel start' en het menu sluit pas bij het starten
     gateKnop.click(); log('spel-gestart', {});
+    // De openingsmontage duurt ruim 160 s; de lus moet dus langer doorlopen dan de wachttijd
+    // hieronder, anders staat de wereld na 90 s alsnog stil terwijl de tests al lopen.
     let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || cineActive())) await holdSkip(); await sleep(2500); } })();
-    await until(() => !(W().paused), 60000, 'het spel loopt na Spel starten'); // op een drukke computer duurt het laadscherm van de opening soms lang
+    // Wacht tot de wereld echt loopt. Met de openingsmontage (pause:true) kan dat een minuut of
+    // twee duren; 60 s was te kort op een belaste machine en liet de tests in een stille wereld
+    // beginnen. De skip-lus hierboven slaat de montage intussen over.
+    await until(() => !(W().paused) && !cineActive(), 180000, 'het spel loopt na Spel starten');
     await sleep(1500);
     shot('spel-samen');
-    setTimeout(() => { skip = false; }, 90000);
+    setTimeout(() => { skip = false; }, 240000); // de montage kan tot ~170 s duren; ruim ervoor uit
     return;
   }
   await closeMenu(); // terug het spel in
