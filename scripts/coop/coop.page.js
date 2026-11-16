@@ -281,7 +281,11 @@ async function connect() {
       while (skip) {
         const w = W();
         const aan = !!(w && (w.cameraOverride || cineActive()));
-        if (aan) { pogingen++; await holdSkip(); log('montage-skip', { pogingen, cutscene: cineActive(), paused: !!(w && w.paused) }); }
+        if (aan) {
+          pogingen++;
+          log('montage-skip', { pogingen, cutscene: cineActive(), paused: !!(w && w.paused) });
+          await holdSkip();
+        }
         await sleep(1500);
       }
     })();

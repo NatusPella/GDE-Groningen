@@ -520,9 +520,14 @@ check(last(hs).me && last(hs).me.char === 'tammo', 'host speelt Tammo');
 // blijft Tessa zolang er geen tweede mens is; die staat niet op plek 1.
 const gMe = [...gs].reverse().find((q) => q.role === 'client' && q.me);
 check(gMe && !!gMe.me.char, `gast heeft een eigen personage (${gMe && gMe.me.char})`); // in eigen beeld de hoofdpersoon van zijn verhaal
-const hRij = last(hs) && (last(hs).roster || []).find((r) => r[0] === 1);
+// De laatste sample is die van ná stopHost: dan is de sessie weg en zijn roster en partners leeg.
+// Neem de laatste sample waarin de gastheer de lijst nog had (dezelfde reden als firstFull).
+const laatsteMet = (veld) => [...hs].reverse().find((q) => q[veld] && q[veld].length);
+const hsRij = laatsteMet('roster') || {};
+const hRij = (hsRij.roster || []).find((r) => r[0] === 1);
 check(!!hRij && !/^(tammo|anita)$/i.test(String(hRij[1] || '').trim()), `de gastheer ziet de gast als eigen figuur (${hRij && hRij[1]})`);
-const gZien = last(hs) && last(hs).partners && last(hs).partners.find((p) => p[0] !== 0);
+const hsPartners = laatsteMet('partners') || {};
+const gZien = (hsPartners.partners || []).find((p) => p[0] !== 0);
 check(!!gZien && !!String(gZien[1] || '').trim() && !/^(tammo|tessa|anita)$/i.test(String(gZien[1] || '').trim()), `de gastheer ziet de gast als zichzelf, niet als Tessa (${gZien && gZien[1]})`);
 check(last(hs).companion && last(hs).companion.char === 'anita', `de computermetgezel blijft Tessa (${last(hs).companion && last(hs).companion.char})`);
 check(gs.some((q) => q.role === 'client') && hs.some((q) => q.role === 'host'), 'rollen host/client');
