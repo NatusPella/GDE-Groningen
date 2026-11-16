@@ -51,5 +51,13 @@ ok(/world\.uiPaused = hard \|\|/.test(rp), 'en zet world.uiPaused daarop');
 const montageTak = blok(main, "if (!document.body.classList.contains('intro-montage')) updatePhone(dt, world);", 'Autosave tijdens de opening');
 ok(/else updateCinematics\(dt, world\);/.test(montageTak), 'de montage-tak roept updateCinematics zelf aan nu updatePhone overslaat');
 
+// 6. en de rest van de keten moet blijven staan: de klok loopt, de skip-hold telt op, en bij
+//    genoeg vasthouden eindigt de scène. Zakt één schakel weg, dan is overslaan weer stuk.
+ok(/active\.t \+= \(active\.realtime \? Math\.max\(dt, wallDt\) : dt\) \* \(active\.rate \?\? 1\);/.test(bron), 'updateCinematics zet de scèneklok vooruit');
+const hold = blok(bron, 'function updateSkipHold() {', 'function updateSubtitles');
+ok(/k >= 1 && active\.t > 0\.25/.test(hold) && /finish\(true\)/.test(hold), 'de skip-hold beëindigt de scène als je lang genoeg vasthoudt');
+ok(/skipHoldSince = active\.skippable \? performance\.now\(\) : null;/.test(bron), 'een Spatie op een skippable scène start de hold');
+ok(/active\.skippable && skipHoldSince != null/.test(hold), 'de hold telt alleen op een skippable scène');
+
 console.log(fails ? `cine_pause_test: ${fails} van ${n} mislukt` : `cine_pause_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);
