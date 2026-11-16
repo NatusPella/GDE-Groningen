@@ -276,7 +276,15 @@ async function connect() {
     gateKnop.click(); log('spel-gestart', {});
     // De openingsmontage duurt ruim 160 s; de lus moet dus langer doorlopen dan de wachttijd
     // hieronder, anders staat de wereld na 90 s alsnog stil terwijl de tests al lopen.
-    let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || cineActive())) await holdSkip(); await sleep(2500); } })();
+    let skip = true; (async () => {
+      let pogingen = 0;
+      while (skip) {
+        const w = W();
+        const aan = !!(w && (w.cameraOverride || cineActive()));
+        if (aan) { pogingen++; await holdSkip(); log('montage-skip', { pogingen, cutscene: cineActive(), paused: !!(w && w.paused) }); }
+        await sleep(1500);
+      }
+    })();
     // Wacht tot de wereld echt loopt. Met de openingsmontage (pause:true) kan dat een minuut of
     // twee duren; 60 s was te kort op een belaste machine en liet de tests in een stille wereld
     // beginnen. De skip-lus hierboven slaat de montage intussen over.
