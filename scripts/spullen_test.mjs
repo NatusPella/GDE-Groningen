@@ -86,4 +86,17 @@ t('#908: Spullen begint met een kop en telt per categorie mee', () => {
   assert.match(css, /#pause-menu \.sp-cat \.sp-cbar/);
 });
 
+// #985 punt 26: de categorie Upgrades gaf alleen een getal, waardoor pctVan null teruggaf en
+// de balk wegbleef. Elke categorieteller hoort "x van y" te zijn; dit bewaakt dat.
+t('elke categorieteller is "x van y", ook Upgrades', () => {
+  const src = lees('spullen.js');
+  assert.match(src, /counts\.upgrade = `\$\{ups\.length\} van \$\{upTotaal\}`/, 'Upgrades telt tegen een totaal');
+  assert.doesNotMatch(src, /counts\.upgrade = `\$\{ups\.length\}`;/, 'geen kaal getal meer');
+  // Het totaal komt uit de catalogus, niet uit de lijst die je al bezit.
+  assert.match(src, /const upTotaal = CAR_UPGRADES\.length \+/, 'het totaal telt de catalogus mee');
+  const tellers = [...src.matchAll(/counts\.\w+ = `\$\{[^}]+\} van \$\{[^}]+\}`/g)];
+  assert.ok(tellers.length >= 5, `minstens vijf categorieen met een teller, gevonden ${tellers.length}`);
+  assert.match(src, /const pctVan = /, 'de balk leest de teller');
+});
+
 console.log(`spullen_test: ${n}/${n} ok`);
