@@ -15,10 +15,12 @@ import { smsVoiceFor, SMS_SAY } from './smsvoice.js';
 import { NACHTSTREEK, KROLBRUG_FAULTS, COW_FEED, PLANTSOEN_NEWS, EVENT_DAYS } from './flavourlines.js';
 import { RADIO_HOST, RADIO_GRUNN, KERMIS_NEWS } from './funlines.js';
 import { STATION_NAME, programmeAt, normalizeRadio } from './musicpick.js';
+// #985 punt 33: de radio-stand (praatblokrotatie en gehoorde reclames) leeft in de opslag.
+import { KEYS } from './storagekeys.js';
 import { talkActive } from './storytalk.js';
 import { playerBusy } from './busy.js';
 import { radioMayTalk } from './speech.js';
-import { createAdState, noteBreak, planAdBlock, commitAdBlock, blockLines } from './radioads.js';
+import { createAdState, noteBreak, planAdBlock, commitAdBlock, blockLines, AD_HISTORY } from './radioads.js';
 import { showRadioSub, hideRadioSub } from './radiosub.js';
 
 // the recorded Kiekdoar headlines in audio/nieuws (text from its tts.json)
@@ -40,9 +42,25 @@ let on = true;
 // helirun zet de radio niet meer zelf aan (#502), dus dit volgt `on`.
 let playing = true;
 let prog = programmeAt(12);
-const R = { queue: [], nextAt: 0, rot: {}, played: 0, done: null, breakUntil: 0 };
+// #985 punt 33: de rotatie van de praatblokken en de reclamestaat begonnen elke sessie opnieuw,
+// terwijl de muziekgeschiedenis wél bewaard blijft (audio/radio.js). Daardoor hoorde je bij elke
+// start dezelfde presentatorregels en dezelfde eerste reclameregel. Nu staan ze in de opslag,
+// onder dezelfde sleutel als de muziekrotatie: één "wat hoorde ik al"-geschiedenis voor de radio.
+const RADIO_STAND_KEY = KEYS.radioStand;
+function leesRadioStand() {
+  try {
+    const d = JSON.parse(localStorage.getItem(RADIO_STAND_KEY) || 'null');
+    return d && typeof d === 'object' ? d : null;
+  } catch (e) { return null; }
+}
+const stand = leesRadioStand();
+const R = { queue: [], nextAt: 0, rot: { ...((stand && stand.rot) || {}) }, played: 0, done: null, breakUntil: 0 };
 // the adverts (radioads.js, #409): when the last block ran, how many breaks ago, which ones were heard
 const ADS = createAdState();
+if (stand && Array.isArray(stand.ads)) ADS.history = stand.ads.filter((x) => typeof x === 'string').slice(-AD_HISTORY);
+function bewaarRadioStand() {
+  try { localStorage.setItem(RADIO_STAND_KEY, JSON.stringify({ rot: R.rot, ads: ADS.history })); } catch (e) { /* privémodus */ }
+}
 let subOn = false;
 // tot wanneer de ondertitel van een opgenomen regel mag blijven staan (world.time, geen klok-timer:
 // een menu pauzeert de wereld en dan hoort de regel ook te blijven)
@@ -138,6 +156,7 @@ function startBreak(done) {
   const kinds = prog.talk;
   const i = R.rot[prog.id] || 0;
   R.rot[prog.id] = i + 1;
+  bewaarRadioStand();   // #985: de volgende sessie begint niet weer bij het eerste blok
   R.queue = segment(kinds[i % kinds.length], w);
   R.done = done;
   R.nextAt = w.time + 0.4;
@@ -194,6 +213,7 @@ function segment(kind, w) {
     const block = planAdBlock(ADS, { now: w.time, progId: prog.id });
     if (!block) return [host(pick(G.ads))];
     commitAdBlock(ADS, block, w.time);
+    bewaarRadioStand();   // #985: welke reclames je al hoorde
     return blockLines(block);
   }
   if (kind === 'traffic') { const t = pick(KROLBRUG_FAULTS); return [host(pick(G.traffic)), { speaker: 'Verkeersinformatie', text: t, voice: () => lineVoiceFor('Verkeersinformatie', t) }]; }

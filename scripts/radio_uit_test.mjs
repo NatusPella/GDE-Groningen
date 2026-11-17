@@ -16,7 +16,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createScenarioDirector, activityMusicKey } from '../game/js/scenariomusic.js';
 import { registerBusyProbe, playerBusy } from '../game/js/busy.js';
-import { createAdState } from '../game/js/radioads.js';
+import { KEYS } from '../game/js/storagekeys.js';   // #985: de radio-stand
+// #985 punt 33: de radio bewaart zijn stand; deze test geeft een eigen lege opslag mee.
+const memStorage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+import { createAdState, AD_HISTORY } from '../game/js/radioads.js';
 import { programmeAt, normalizeRadio, STATION_NAME } from '../game/js/musicpick.js';
 
 const AUDIO = new URL('../game/js/audio/scenario.js', import.meta.url);
@@ -164,7 +167,7 @@ for (const k of vehicleKeys) {
 // --- b. de echte updateRadio uit radio.js ----------------------------------
 // De importregels gaan eruit en de rest van het bestand draait in een
 // proefstand: window en document zijn nep, de audio-imports zijn tellers.
-function loadRadio({ document: doc } = {}) {
+function loadRadio({ document: doc, storage } = {}) {
   const body = radioSrc.replace(/^import[^;]*;[ \t]*$/gm, '').replace(/^export /gm, '');
   const setOnline = [], shown = [];
   const stubs = {
@@ -195,12 +198,15 @@ function loadRadio({ document: doc } = {}) {
     showRadioSub: (who, text) => shown.push(who + ': ' + text),
     hideRadioSub: () => {},
     createAdState,
+    AD_HISTORY,   // #985: de radio-stand bewaart niet meer dan dit
     programmeAt,
     normalizeRadio,
     STATION_NAME,
+    KEYS,   // #985: de radio-stand leest zijn sleutel hier
+    localStorage: storage || memStorage(),
   };
   const names = Object.keys(stubs);
-  const factory = new Function(...names, body + '\nreturn { updateRadio, radioKeyBlocked, setRadio, radioIsOn, radioPlaying: () => playing };');
+  const factory = new Function(...names, body + '\nreturn { updateRadio, radioKeyBlocked, setRadio, radioIsOn, radioPlaying: () => playing, radioStand: () => ({ rot: { ...R.rot }, ads: [...ADS.history] }) };');
   const api = factory(...names.map((k) => stubs[k]));
   api.setRadioOnCalls = setOnline;
   return api;
@@ -297,6 +303,22 @@ for (const [naam, flag] of [['helirun', { heliRun: {} }], ['minigame', { activit
   const w = makeWorld({ mission: { phase: 'active' }, storyContact: true });
   toggle(api, w);
   ok(api.radioIsOn() === false, 'tijdens een missie of een gesprek zet N de radio uit');
+}
+
+// #985 punt 33: de praatblokrotatie en de gehoorde reclames overleven een herstart, net als de
+// muziekgeschiedenis. Zonder dit hoorde je elke sessie dezelfde eerste regels en dezelfde reclame.
+{
+  const opslag = memStorage();
+  opslag.setItem(KEYS.radioStand, JSON.stringify({ rot: { ochtend: 3 }, ads: ['krol', 'fiets'] }));
+  const vorige = globalThis.localStorage;
+  globalThis.localStorage = opslag;
+  try {
+    const stand = loadRadio({ storage: opslag }).radioStand();
+    assert.equal(stand.rot.ochtend, 3, 'de praatblokrotatie begint niet opnieuw');
+    assert.deepEqual(stand.ads, ['krol', 'fiets'], 'de gehoorde reclames staan er weer');
+    n++;
+  } catch (e) { fails++; console.log('FAIL de radio-stand overleeft een herstart: ' + e.message); }
+  globalThis.localStorage = vorige;
 }
 
 console.log('radio_uit_test: ' + n + ' controles, ' + fails + ' mislukt');

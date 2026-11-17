@@ -43,6 +43,9 @@ export const BASE_KEYS = {
   wijkenSeen: 'gde-wijken-seen',
   wijkLinesRecent: 'gde-wijk-lines-recent',
   radioHistory: 'gde-radio-history',
+  // #985 punt 33: de rotatie van de praatblokken en de gehoorde reclames, apart van de
+  // muziekgeschiedenis (die is een lijst; dit is een object). Nieuwe sleutel, geen oude naam.
+  radioStand: 'gde-radio-stand-v1',
   fog: 'gde-fog',
   errorLog: 'gde-foutlog',
   snapshots: 'gde-snapshots',
