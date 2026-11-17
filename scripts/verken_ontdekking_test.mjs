@@ -242,6 +242,13 @@ const punten = uitkijkpunten(kits, MENU_PLEKKEN, STREKEN);
   ok(map.includes('if (onbekend(q.x, q.y)) continue') && map.includes('if (onbekend(e.x, e.y)) continue'), 'de kaart verbergt ook vondsten en overige spots (#834)');
   ok(map.includes('for (const sj of getSideJobSpotsForRender()) { if (isAreaHidden(sj.x, sj.y)) continue; entries.push'), 'de zoeklijst verbergt bijbanen van onbekende streken (#834)');
   ok(hud.includes("getSideJobSpotsForRender().filter((sj) => sichtbaar(sj.x, sj.y))"), 'de minikaart verbergt ook bijbanen (#834)');
+  // #985 punt 37: Te doen was de enige plek die de verkenlaag niet volgde: je zag ommelandse
+  // activiteiten met naam en afstand voordat je de streek ooit had gezien.
+  const todo = read('todo.js');
+  ok(todo.includes('isAreaHidden'), 'Te doen kent de verkenlaag');
+  ok(/function zichtbaar\(x, y\) \{[\s\S]{0,160}isAreaHidden\(x, y\)/.test(todo), 'Te doen heeft dezelfde zichtbaarheidsregel als de kaart');
+  ok(/for \(const q of list\) \{\s*if \(!zichtbaar\(q\.x, q\.y\)\) continue;/.test(todo), 'de dichtstbijzijnde-zoeker slaat onbekende streken over');
+  ok(todo.includes("import { isViewpointUsed, isAreaHidden } from './explorationlive.js'"), 'en haalt de regel uit dezelfde module als de kaart');
   const reis = read('reiskaart.js');
   ok(reis.includes('travelFactorFor(target.x, target.y)') && reis.includes('o.etaS = Math.round(o.etaS * voordeel)'), 'het reisvoordeel zit op de bestaande reisoptie (10% korter)');
   ok(reis.includes('streekvoordeel'), 'de reiziger ziet waar het voordeel vandaan komt');

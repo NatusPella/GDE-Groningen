@@ -36,7 +36,7 @@ import { getRoutes as getRailRoutes } from './railway.js';
 import { paspoort, hint80, treinPlan } from './ommelandpaspoort.js';
 import { getStationsForRender } from './stationtravel.js';
 import { DIEREN, SET_DIEREN, DIEREN_TOTAL } from './dierenregister.js'; // #844: dierenboek als verzamelrij
-import { isViewpointUsed } from './explorationlive.js'; // #844: het dichtstbijzijnde ongebruikte uitkijkpunt als rij
+import { isViewpointUsed, isAreaHidden } from './explorationlive.js'; // #844: het dichtstbijzijnde ongebruikte uitkijkpunt als rij; #985: onontdekte streken
 import { SECRETS_TOTAL } from './geheimen.js';
 import { HERKENNINGSPUNTEN, HERKENNINGSPUNTEN_TOTAAL } from './herkenningspunten.js';
 import { albumStand, dichtstbijzijndeOpen } from './herkenningsalbum.js';
@@ -110,9 +110,19 @@ export function placeName(world, x, y) {
   return wijk;
 }
 
+// #985 punt 37: de kaart en de zoeker verbergen activiteiten in een streek die je nog niet
+// ontdekte (mapview en hud_panel filteren met isAreaHidden), maar Te doen deed dat niet: je zag
+// ommelandse activiteiten met naam en afstand voordat je de streek ooit had gezien. Dezelfde
+// regel als de kaart, en zonder verkenprofiel (een test) verbergt hij niets.
+function zichtbaar(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return true;
+  try { return !isAreaHidden(x, y); } catch (e) { return true; }
+}
+
 function nearest(list, p) {
   let best = null, bd = Infinity;
   for (const q of list) {
+    if (!zichtbaar(q.x, q.y)) continue;   // #985 punt 37: geen plek in een onontdekte streek
     const d = Math.hypot(q.x - p.x, q.y - p.y);
     if (d < bd) { bd = d; best = q; }
   }
