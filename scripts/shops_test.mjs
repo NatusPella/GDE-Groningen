@@ -120,5 +120,22 @@ t('de hengelhoek staat in de Avondwinkel en aan de steiger, en een gast koopt er
 });
 
 opnieuw();
+// #985 punt 20: een eigen voertuig kon je nooit meer kwijt. Nu kan het, met een eerlijke prijs
+// en drie duidelijke uitzonderingen.
+const SH = await import('../game/js/shops.js');
+t('#985: de verkoopprijs volgt de nieuwprijs en de schade', () => {
+  assert.equal(SH.verkoopPrijs({ spec: { price: 2400 }, v: { health: 100 } }), 1320);
+  assert.ok(SH.verkoopPrijs({ spec: { price: 2400 }, v: { health: 40 } }) < 1320);
+  assert.equal(SH.verkoopPrijs({ spec: { price: 10 }, v: {} }), 25);
+  assert.equal(SH.verkoopPrijs(null), 0);
+  assert.equal(SH.verkoopPrijs({ spec: {} }), 0);
+});
+t('#985: niet alles mag weg', () => {
+  assert.equal(SH.magVerkopen({ hero: true }).ok, false, 'de Escapade blijft');
+  assert.equal(SH.magVerkopen({ spec: { price: 100 }, v: { driver: 'player' } }).ok, false);
+  assert.equal(SH.magVerkopen({ spec: { price: 100 }, v: { missionCar: true } }).ok, false);
+  assert.equal(SH.magVerkopen({ spec: { price: 100 }, v: {} }).ok, true);
+});
+
 console.log(`shops_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

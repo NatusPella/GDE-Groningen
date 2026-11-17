@@ -64,6 +64,7 @@ import {
   PAINTS,
   upgradeListForStock,
   REDELIVERY_FEE,
+  verkoopPrijs,   // #985 punt 20: wat de garage biedt
 } from './shops.js';
 import { VEHICLE_STOCK } from './shopdata.js';
 
@@ -477,6 +478,8 @@ function view(world, { id, hero, spec, color, upgrades, v, lost, key }) {
     price: hero ? 0 : spec.price,
     status: status.key, statusLabel: status.label, dist: status.dist ?? null, where,
     fee, feeLabel: fee ? `€${fee}` : 'gratis',
+    // #985 punt 20: wat de garage biedt als je hem verkoopt; 0 voor de Escapade (die blijft).
+    sellPrijs: hero ? 0 : verkoopPrijs({ spec, v }),
   };
 }
 

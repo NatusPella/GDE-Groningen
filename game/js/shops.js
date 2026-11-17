@@ -508,6 +508,39 @@ export function getOwnedEntries() {
   return state.vehicles;
 }
 
+// #985 punt 20: een eigen voertuig kon je nooit meer kwijt. Na twintig auto's was de garage
+// een archief en elke aankoop definitief. Deze functie verkoopt er een: het voertuig gaat uit de
+// wereld en uit de verzameling, en je krijgt een deel van de nieuwprijs terug. Upgrades en
+// schade tellen mee, zodat een afgetrapte auto minder opbrengt dan een gave.
+//
+// Wat NIET kan: de Escapade (die hoort bij het verhaal) en een auto waar je in zit of die in een
+// missie meedoet. Puur op de staat, zodat de garage en de test dezelfde regel hebben.
+export const VERKOOP_DEEL = 0.55;           // deel van de nieuwprijs dat je terugkrijgt
+export function verkoopPrijs(o) {
+  if (!o || !o.spec || !Number.isFinite(o.spec.price)) return 0;
+  const v = o.v;
+  const schade = v && Number.isFinite(v.health) ? Math.max(0.25, Math.min(1, v.health / 100)) : 1;
+  const pct = VERKOOP_DEEL * schade;
+  return Math.max(25, Math.round((o.spec.price * pct) / 5) * 5);
+}
+export function magVerkopen(o) {
+  if (!o || o.hero) return { ok: false, reden: 'De Escapade hoort bij het verhaal; die blijft.' };
+  const v = o.v;
+  if (v && (v.driver === 'player' || v.missionCar)) return { ok: false, reden: 'Stap eerst uit en stop de missie.' };
+  return { ok: true, reden: '' };
+}
+export function verkoopEigenVoertuig(world, key) {
+  const o = state.vehicles.find((x) => x.key === key);
+  if (!o) return { ok: false, text: 'Dat voertuig heb je niet' };
+  const mag = magVerkopen(o);
+  if (!mag.ok) return { ok: false, text: mag.reden };
+  const bedrag = verkoopPrijs(o);
+  if (o.v) removeFromWorld(world, o.v);
+  state.vehicles = state.vehicles.filter((x) => x.key !== key);
+  if (world) { world.money += bedrag; noteMoney('Verkoop'); }
+  return { ok: true, text: `${o.spec.label} verkocht voor €${bedrag.toLocaleString('nl-NL')}` };
+}
+
 // Every car you own, with its top speed (m/s) after upgrades: the Escapade first.
 export function ownedCarTops() {
   const top = (m, ups) => (ups || []).reduce((t, id) => t * ((CAR_UPGRADES.find((u) => u.id === id) || { mult: {} }).mult.maxSpeed || 1), m.maxSpeed);

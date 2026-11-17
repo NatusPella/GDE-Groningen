@@ -37,6 +37,7 @@ import { renderBoerderijPanel } from './boerderijui.js';
 import { unseenAchievementCount } from './achievements.js';
 import { renderGaragePanel, selectGarageVehicle, disposeGarageViewer, garageNaarWinkel, turnGarageViewer, deliverMagDoor, resetDeliverArm } from './garageui.js';
 import { deliverOwnedVehicle, locateOwnedVehicle, getGarageList } from './ownedvehicles.js';
+import { verkoopEigenVoertuig } from './shops.js';   // #985 punt 20: een eigen voertuig verkopen
 import { isShopOpen, closeShopMenu } from './shopui.js';
 import { benchmarkViaReload } from './trailerstate.js';
 import { radioIsOn, setRadio } from './radio.js';
@@ -1121,6 +1122,8 @@ export function initPauseMenu(w) {
     }
     const gf = e.target.closest('[data-garage-find]');
     if (gf) return garageFind(gf.dataset.garageFind);
+    const gsv = e.target.closest('[data-garage-sell]');
+    if (gsv) return garageSell(gsv.dataset.garageSell);
     const gs = e.target.closest('[data-garage-select]');
     if (gs) return selectGarageVehicle(garageEl(), gs.dataset.garageSelect);
     if (tab === 'fotos' && fotoClick(e, world, root.querySelector('[data-panel="fotos"] .pm-inner'), { close: () => closePauseMenu() })) return;
@@ -2137,6 +2140,22 @@ function garageFind(id) {
   world.addMessage(res.text, 3);
   showTab('map');
   setMapView(res.x, res.y, 3);
+}
+
+// #985 punt 20: verkopen vraagt één bevestiging, want het is onomkeerbaar en kost je de auto.
+let verkoopArm = null;
+function garageSell(id) {
+  const e = getGarageList(world).find((x) => x.id === id);
+  if (!e) return;
+  if (verkoopArm !== id) {
+    verkoopArm = id;
+    renderGaragePanel(garageEl(), world, `Weet je het zeker? Nog een keer drukken verkoopt je ${e.model} voor €${e.sellPrijs}`);
+    return;
+  }
+  verkoopArm = null;
+  const res = verkoopEigenVoertuig(world, e.key || id);
+  renderGaragePanel(garageEl(), world, res.text);
+  if (res.ok) world.addMessage(res.text, 3);
 }
 
 function errlogStatus(text) {
