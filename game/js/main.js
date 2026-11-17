@@ -79,7 +79,7 @@ import { updateOnboarding } from './onboarding.js';
 import { updateContextHints } from './contexthints.js';
 import { updatePractice } from './practice.js';
 import { initMotion } from './motion.js';
-import { initHud, updateHud } from './hud_panel.js';
+import { initHud, updateHud, setOpenKaart } from './hud_panel.js';
 import { initGarages, initCountryGarages, updateGarages, tryGarageInteract } from './garages.js';
 import { initParkeergarages, updateParkeergarages } from './parkeergarage.js';
 import { initHoreca, initCountryHoreca, updateHoreca, tryHorecaInteract } from './horeca.js';
@@ -829,6 +829,8 @@ async function boot() {
   initMotion();
   initStoryContact(world);
   initHud(world);
+  // #985 punt 17: een tik op de minimap opent de kaart (aanraak); de HUD kent het pauzemenu niet.
+  setOpenKaart(() => openPauseMenu('map'));
   initMapView(world);
   initPauseMenu(world);
   markLoad('world');

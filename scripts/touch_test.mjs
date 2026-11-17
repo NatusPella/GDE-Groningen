@@ -4,6 +4,7 @@ import { detectTouch, stickVector, knobOffset, lookDelta, stickKeys, touchPlan, 
 import { touchMode, touchLayout, touchMore, touchLabelForToken, TOUCH_CHOICES, defaultControlsSubtab } from '../game/js/touchlogic.js';
 import { pinchStep, leftButtonX, touchPlacement, touchRects, hudMinimap } from '../game/js/touchlogic.js';
 import { PAD_MAPS } from '../game/js/controls.js';
+import fs from 'node:fs';
 
 let fail = 0;
 const eq = (name, got, want) => {
@@ -146,6 +147,23 @@ if (!/name="viewport"[^>]*viewport-fit=cover/.test(html)) { fail++; console.log(
   eq('stuur zonder gas', inp.axis(), [0.7, 0]);
   inp.padAxis = [0, 0.5];
   eq('stick omlaag wint op zijn eigen as', inp.axis(), [0, 0.5]);
+}
+
+// #985 punt 17: op aanraak zat de kaart achter "Meer" (twee tikken) en was de minimap niet
+// aanklikbaar. De minimap is nu de knop: de HUD zet een haak, main.js vult hem met de kaart.
+{
+  const hud = fs.readFileSync(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8');
+  const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
+  const checks = [
+    ["de minimap heeft een klikhaak", /mmWrap\.addEventListener\('click'/.test(hud)],
+    ["alleen op aanraak", /classList\.contains\('touch-device'\)\)\s*return/.test(hud)],
+    ["de HUD kent het pauzemenu niet", !/from '\.\/pausemenu\.js'/.test(hud) && /setOpenKaart/.test(hud)],
+    ["main vult de haak met de kaart", /setOpenKaart\(\(\) => openPauseMenu\('map'\)\)/.test(main)],
+  ];
+  for (const [naam, goed] of checks) {
+    if (!goed) fail++;
+    console.log(`${goed ? 'ok  ' : 'FAIL'} ${naam}`);
+  }
 }
 
 console.log(fail ? `${fail} FAILED` : 'all ok');

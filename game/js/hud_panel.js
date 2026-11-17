@@ -140,6 +140,11 @@ const RPM_ARC = 'M30 160 A85 85 0 1 1 170 160';
 // the red zone starts at this share of the arc
 const RPM_RED_AT = 85;
 
+// #985 punt 17: een tik op de minimap opent de grote kaart. De HUD mag het pauzemenu niet
+// importeren (dat importeert de HUD al), dus main.js zet hier de functie die de kaart opent.
+let openKaartHaak = null;
+export function setOpenKaart(fn) { openKaartHaak = typeof fn === 'function' ? fn : null; }
+
 export function initHud(world) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -236,6 +241,17 @@ export function initHud(world) {
   mmWrap.className = 'hud-minimap-wrap';
   const mmCanvas = document.createElement('canvas');
   mmWrap.appendChild(mmCanvas);
+  // #985 punt 17: op aanraak zat de kaart achter het "Meer"-menu (twee tikken). De minimap is
+  // zelf de voor de hand liggende knop: één tik opent de grote kaart, net als M op een toetsenbord.
+  // Op een toetsenbord verandert er niets: daar is de kaart al één toets.
+  mmWrap.addEventListener('click', (e) => {
+    if (!document.documentElement.classList.contains('touch-device')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    // Via de haak die main.js zet: pausemenu.js importeren zou een cyclus geven (dat bestand
+    // importeert de HUD al). Zonder haak (een test, de startschermen) gebeurt er niets.
+    if (openKaartHaak) openKaartHaak();
+  });
   root.appendChild(mmWrap);
 
   const fcol = document.createElement('div');
