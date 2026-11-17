@@ -445,4 +445,14 @@ t('het wachtscherm belooft geen stilstand die er niet is (#985)', () => {
   assert.deepEqual(gast.buttons.map((b) => b.act), ['hervat', 'verbreek', 'diag']);
 });
 
+// #985 punt 28: dertig seconden "Even geduld" zonder voortgang voelt als een hang.
+t('#985: het verbindingsscherm zegt hoe lang het al duurt', () => {
+  const zonder = L.view({ ...L.createLobby(APP), step: 'verbinden' });
+  assert.equal(zonder.lines.length, 1, 'in de eerste seconden alleen de gewone regel');
+  const na = L.view({ ...L.createLobby(APP), step: 'verbinden', wachtSeconden: 7 });
+  assert.equal(na.lines.length, 2, 'daarna een tweede regel met de voortgang');
+  assert.match(na.lines[1], /Al 7 s bezig/, 'met het echte aantal seconden');
+  assert.match(na.lines[1], /na 30 s/, 'en wanneer het spel opgeeft (TIMEOUTS.connect)');
+  assert.deepEqual(na.buttons.map((b) => b.act), ['terug'], 'annuleren blijft');
+});
 console.log(`lobby_test: ${n}/${n} ok`);

@@ -15,6 +15,7 @@
 // kamercode, lijst, verbinden, herstel en hostwissel vragen het niet nog een keer (#526).
 
 import { REASON_TEXT } from './net/protocol.js';
+import { TIMEOUTS } from './net/netconfig.js';   // #985: de tijd waarna het verbinden opgeeft, in de tekst
 import { parseRoom } from './net/sigcrypto.js';
 import { parseCode } from './net/pairing.js';
 import { schoonNaam, filterEnSorteer, leeftijdTekst, leeftijdLang, LIJST, SORTERINGEN, SORTERING_LABEL } from './net/serverlijst.js';
@@ -130,6 +131,7 @@ export function classifyInput(text) {
 
 // caps: { direct (desktop-app), rtc (WebRTC beschikbaar), laatsteCode, start?: 'verbroken', rol?, startGate (de wachtkamer van een nieuw of geladen spel: het spel begint pas als wie het spel opende start), spelNaam (het opgeslagen spel van deze speler), consentSaved (dit apparaat koos "Niet meer vragen") }
 export function createLobby(caps = {}) {
+  // #985 punt 28: hoeveel seconden het verbinden al duurt; de UI zet dit en de view leest het.
   const favorieten = Array.isArray(caps.favorieten) ? caps.favorieten.filter((x) => typeof x === 'string').slice(-100) : [];
   // een apparaat dat "Niet meer vragen" koos, slaat het toestemmingsscherm over: ook de lijst uit het hoofdmenu opent meteen
   const consentSaved = !!caps.consentSaved;
@@ -145,6 +147,7 @@ export function createLobby(caps = {}) {
     profiel: { naam: String(caps.onlineNaam || '').slice(0, ONLINE_NAAM_MAX), kleur: profielKleur(caps.onlineKleur) }, profielFout: '',
     caps: { direct: !!caps.direct, rtc: caps.rtc !== false, laatsteCode: caps.laatsteCode || '', startGate: !!caps.startGate, spelNaam: String(caps.spelNaam || ''), lijst: !!caps.lijst, versie: String(caps.versie || ''), opslaan: !!caps.opslaan, favorieten },
     diag: null, terugNaar: caps.keuze === ROLES.GAST && caps.lijst ? 'gast-typt' : 'start', andereVersie: '',
+    wachtSeconden: null, // #985: hoe lang het verbinden al duurt (de UI telt; de view leest het)
     openbaar: !!(caps.openbaar && caps.openbaar.naam), openbaarNaam: caps.openbaar ? String(caps.openbaar.naam) : '', // alleen voor deze sessie (een nieuwe lobby is weer privé; het paneel leest het uit de hub)
     sessieId: caps.openbaar && caps.openbaar.id ? String(caps.openbaar.id) : '', // het vaste id van deze sessie (#450): dezelfde regel in de lijst, ook na een overname
     sessie: (caps.sessie && caps.sessie.id) ? { id: String(caps.sessie.id), naam: String(caps.sessie.naam || '') }
@@ -446,7 +449,19 @@ export function view(s) {
         buttons: [{ act: 'koppel', label: 'Verder', primary: true }, ...(s.caps.rtc ? [{ act: 'lijst', label: 'Openbare sessies' }] : []), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Terug' }],
       });
     case 'verbinden':
-      return V({ title: 'Verbinden…', lines: ['Even geduld. Dit duurt een paar seconden.'], buttons: [{ act: 'terug', label: 'Annuleren' }] });
+      // #985 punt 28: dertig seconden "Even geduld" zonder enige voortgang voelt als een hang. De
+      // tweede regel zegt hoe lang het al duurt en wanneer het spel opgeeft, zodat een speler weet
+      // dat er nog iets gebeurt (de UI zet `s.wachtSeconden`).
+      return V({
+        title: 'Verbinden…',
+        lines: [
+          'Even geduld. Dit duurt een paar seconden.',
+          ...(Number.isFinite(s.wachtSeconden) && s.wachtSeconden >= 3
+            ? [`Al ${s.wachtSeconden} s bezig. Lukt het niet, dan zegt het spel het na ${Math.round(TIMEOUTS.connect / 1000)} s en kun je het opnieuw proberen.`]
+            : []),
+        ],
+        buttons: [{ act: 'terug', label: 'Annuleren' }],
+      });
     case 'verbonden': {
       const lag = s.status === 'lag';
       const host = s.rol === ROLES.HOST;

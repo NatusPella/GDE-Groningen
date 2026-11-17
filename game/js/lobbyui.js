@@ -83,6 +83,22 @@ export function mountLobby(root, hooks, opts = {}) {
   // dezelfde kamercode, de gast voert die code zelf opnieuw in; beide met hetzelfde token, dus dezelfde plek. Een paar pogingen, daarna handmatig.
   let aankondiger = null, luis = null;
   let autoTimer = null, autoTries = 0;
+  // #985: de teller van het verbindingsscherm (seconden), en de interval die hem bijhoudt.
+  let wachtTimer = null, wachtSeconden = 0;
+  function startWachtTeller() {
+    stopWachtTeller();
+    wachtSeconden = 0;
+    const tik = () => {
+      wachtSeconden += 1;
+      if (state.step !== 'verbinden') { stopWachtTeller(); return; }
+      state = { ...state, wachtSeconden };
+      draw();
+    };
+    wachtTimer = setInterval(tik, 1000);
+  }
+  function stopWachtTeller() {
+    if (wachtTimer) { clearInterval(wachtTimer); wachtTimer = null; }
+  }
   const AUTO = { eerste: 3000, tussen: 20000, max: 5, ...(opts.auto || {}) };
   const AUTO_EERSTE = AUTO.eerste, AUTO_TUSSEN = AUTO.tussen, AUTO_MAX = AUTO.max;
   function planAuto(ms) {
@@ -115,6 +131,11 @@ export function mountLobby(root, hooks, opts = {}) {
     if (aankondiger && !state.openbaar) stopAankondiging(); // en een sessie staat alleen in de lijst zolang dit scherm hem openbaar houdt
     if (state.step === 'verbroken' && was !== 'verbroken') planAuto(AUTO_EERSTE);
     if (state.step === 'verbonden') autoTries = 0;
+    // #985 punt 28: de gast zag dertig seconden lang alleen "Even geduld" zonder enige voortgang.
+    // Deze teller voedt de tweede regel van het verbindingsscherm, zodat hij weet dat er nog iets
+    // gebeurt en wanneer het spel opgeeft. Stoppen zodra we niet meer verbinden.
+    if (state.step === 'verbinden' && was !== 'verbinden') startWachtTeller();
+    if (was === 'verbinden' && state.step !== 'verbinden') stopWachtTeller();
     if (LOGT[ev.t]) verbindingslog.add(LOGT[ev.t], ev.t === 'fout' ? ev.msg : ev.t === 'status' ? `${ev.status}${ev.reason ? ' (' + ev.reason + ')' : ''}` : ev.t === 'route' || ev.t === 'kies' ? String(ev.route || ev.rol) : ev.t === 'spelers' ? `${(ev.lijst || []).length} spelers` : '');
     draw();
   };
@@ -591,6 +612,7 @@ export function mountLobby(root, hooks, opts = {}) {
 
   function cleanup() {
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    stopWachtTeller();
     autoTries = AUTO_MAX; // na sluiten geen pogingen meer
     if (handle && handle.cancel) handle.cancel();
     handle = null; wacht = false;
