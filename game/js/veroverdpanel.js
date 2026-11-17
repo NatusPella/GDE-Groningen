@@ -68,11 +68,16 @@ function zetCss() {
 }
 
 // De rijen van de Beleidswinkel: één maatregel per rij, met prijs of "aangenomen".
-function beleidHtml() {
-  const offers = beleidOffers();
+function beleidHtml(world) {
+  // Het saldo erbij, zodat de speler kan zien of hij het kan betalen en de knop uitziet als
+  // het niet kan (#985 punt 21). Zonder wereld (een test) blijft het saldo weg.
+  const geld = world && Number.isFinite(world.money) ? world.money : null;
+  const offers = beleidOffers(geld);
   const rijen = offers.map((b) => `<div class="vo-rij"><b>${esc(b.naam)}</b><span>${esc(b.tekst)}</span>` +
-    (b.gekocht ? '<span class="mut">Aangenomen</span>' : `<button type="button" data-beleid="${esc(b.id)}">€${b.prijs} kopen</button>`) + '</div>').join('');
-  return `<section class="vo-beleid" aria-label="Beleidswinkel"><h3>Beleidswinkel</h3><p>Koop één keer een gemeentelijke maatregel die blijft: van lagere boetes tot een drukkere markt. Het is van jou, in je eigen opslag.</p>${rijen}</section>`;
+    (b.gekocht ? '<span class="mut">Aangenomen</span>'
+      : `<button type="button" data-beleid="${esc(b.id)}"${b.betaalbaar ? '' : ' disabled'}>€${b.prijs.toLocaleString('nl-NL')} kopen</button>`) + '</div>').join('');
+  const saldo = geld == null ? '' : `<p class="vo-saldo">Je hebt €${Math.round(geld).toLocaleString('nl-NL')}.</p>`;
+  return `<section class="vo-beleid" aria-label="Beleidswinkel"><h3>Beleidswinkel</h3><p>Koop één keer een gemeentelijke maatregel die blijft: van lagere boetes tot een drukkere markt. Het is van jou, in je eigen opslag.</p>${saldo}${rijen}</section>`;
 }
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -127,7 +132,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     // #906: de kop, de stand, de taken en de uitleg staan samen in één scrolvlak boven de lijst,
     // zodat de taken altijd in beeld beginnen (en op 720p niet onder de vouw verdwijnen).
     el.innerHTML = `<div class="vo-top">${hero}${stats}${volgende}${regel}</div>` +
-      `<div class="m-main"><div class="m-list pa-list lb-list">${g.lijst}</div><aside class="m-pane pa-pane lb-pane gb-pane" aria-live="polite">${g.pane}${beleidHtml()}</aside></div>`;
+      `<div class="m-main"><div class="m-list pa-list lb-list">${g.lijst}</div><aside class="m-pane pa-pane lb-pane gb-pane" aria-live="polite">${g.pane}${beleidHtml(world)}</aside></div>`;
     fillBars(el, bars);
   };
   teken();
@@ -138,7 +143,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     if (!id || id === gebied) return;
     gebied = id;
     for (const b of el.querySelectorAll('[data-gebied]')) { const aan = b.dataset.gebied === id; b.classList.toggle('sel', aan); b.toggleAttribute('aria-current', aan); }
-    el.querySelector('.lb-pane').innerHTML = kiesGebied(id) + beleidHtml();
+    el.querySelector('.lb-pane').innerHTML = kiesGebied(id) + beleidHtml(world);
     queueMicrotask(() => fillBars(el, bars));
   };
   el.addEventListener('click', (e) => {

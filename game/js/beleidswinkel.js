@@ -61,10 +61,16 @@ export const beleidBoetekorting = () => (beleidActief('flits') ? 0.25 : 0);
 export const beleidBijbaanfactor = () => (beleidActief('subsidie') ? 1.05 : 1);
 export const beleidMarktdag = () => beleidActief('markt');
 
-// De rijen voor de winkel (Veroverd > Beleidswinkel).
-export function beleidOffers() {
+// De rijen voor de winkel (Veroverd > Beleidswinkel). `geld` is het saldo van de speler:
+// zonder dat getal kon de knop nooit uitzien en kocht een speler met te weinig geld blind
+// (#985 punt 21). Zonder `geld` (een test, een oude aanroep) blijft de knop staan; de
+// aankoop zelf keurt het saldo alsnog.
+export function beleidOffers(geld = null) {
   const st = getBeleid();
-  return BELEID.map((b) => ({ ...b, gekocht: heeftBeleid(st, b.id), betaalbaar: true }));
+  return BELEID.map((b) => ({
+    ...b, gekocht: heeftBeleid(st, b.id),
+    betaalbaar: geld == null ? true : (Number(geld) || 0) >= b.prijs,
+  }));
 }
 // Koopt in de wereld: geld eraf en de stand erbij. De melding doet de aanroeper (het paneel), zodat
 // de winkel en een eventuele andere plek dezelfde tekst niet dubbel tonen.
@@ -73,8 +79,8 @@ export function koopBeleid(world, id) {
   if (!b) return 'Onbekend beleid';
   const st = getBeleid();
   if (heeftBeleid(st, id)) return 'Dat heb je al';
-  if (!world || (world.money || 0) < b.prijs) return `Te weinig geld: €${b.prijs}`;
-  if (!betaal(world, b.prijs)) return `Te weinig geld: €${b.prijs}`;
+  if (!world || (world.money || 0) < b.prijs) return `Te weinig geld: €${b.prijs.toLocaleString('nl-NL')}`;
+  if (!betaal(world, b.prijs)) return `Te weinig geld: €${b.prijs.toLocaleString('nl-NL')}`;
   staat = koopBeleidRegel(st, id).staat;
   bewaar();
   return `${b.naam} aangenomen! ${b.tekst}`;

@@ -107,9 +107,24 @@ t('de haken zitten in verkeer, bijbanen, de Fjord en de Veroverd-tab', () => {
   assert.match(verkeer, /Math\.round\(amount \* \(1 - beleidBoetekorting\(\)\)\)/);
   assert.match(baantjes, /beleidBijbaanfactor\(\)/);
   assert.match(fjord, /isToday\('markt', w\) \|\| beleidMarktdag\(\)/);
-  assert.match(veroverd, /beleidOffers\(\)/);
+  assert.match(veroverd, /beleidOffers\(geld\)/);
   assert.match(veroverd, /koopBeleid\(world/);
   assert.match(veroverd, /data-beleid=/);
+});
+
+// #985 punt 21: de knop was nooit uit te zetten (`betaalbaar: true` was hardgecodeerd) en het
+// saldo stond nergens in het paneel. Nu volgt `betaalbaar` het geld en tekent het paneel het saldo.
+t('de winkel weet wat je kunt betalen', () => {
+  initBeleid({ opslag: mem() });
+  const duur = Math.min(...BELEID.map((b) => b.prijs));
+  const rijk = beleidOffers(duur + 1000);
+  assert.ok(rijk.every((b) => b.betaalbaar === true), 'met genoeg geld is alles betaalbaar');
+  const arm = beleidOffers(duur - 1);
+  assert.ok(arm.every((b) => b.betaalbaar === false), 'met te weinig geld is niets betaalbaar');
+  // Zonder saldo (een oude aanroep) blijft de knop staan; de aankoop keurt het alsnog.
+  assert.ok(beleidOffers().every((b) => b.betaalbaar === true));
+  assert.match(read('veroverdpanel.js'), /disabled/);
+  assert.match(read('veroverdpanel.js'), /Je hebt €/);
 });
 
 console.log(`${n - fails}/${n} ok`);
