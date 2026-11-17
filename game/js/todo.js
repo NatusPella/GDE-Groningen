@@ -264,6 +264,10 @@ function minigameItems(world, acts = activityMapIcons(world)) {
   return out;
 }
 
+// Het loon als tekst: een band als de baan hem kent, anders één eerlijke regel. Niet `loonTekst`
+// heten: dat bestaat al in loopbaan.js (hier als L.loonTekst) en zou een lezer op het verkeerde been zetten.
+const baanloonTekst = (pay) => (pay ? `${euro(pay[0])}–${euro(pay[1])} per ronde` : 'Loopt uiteen; doe één ronde voor je eigen cijfers');
+
 function jobItems() {
   const best = new Map(getSideJobList().map((j) => [j.id, j]));
   return getSideJobOffers(worldRef).map((o) => {
@@ -271,10 +275,12 @@ function jobItems() {
     const fam = o.familieNaam || (j.familieNaam || 'Bijbaantje');
     return {
       key: 'job:' + o.id, group: o.familie === 'kantoorklus' ? 'kantoorklussen' : 'diensten', icon: 'sj-' + o.id, title: o.name, status: o.active ? 'nu' : '',
-      meta: `${fam} · niveau ${o.level} · ${o.title} · ${euro(o.pay[0])}–${euro(o.pay[1])} per ronde`, medal: null,
+      // #985 punt 23: zonder eigen cijfers of een schatting staat er geen bedrag maar een eerlijke
+      // regel; een verkeerd bedrag is erger dan geen bedrag.
+      meta: `${fam} · niveau ${o.level} · ${o.title} · ${baanloonTekst(o.pay)}`, medal: null,
       record: j.bestStreak ? `Record ${j.bestStreak} op rij` : j.rounds ? `${j.rounds} rondes gedaan` : 'Nog niet gedaan',
       x: o.x, y: o.y, goal: { kind: 'job', id: o.id, name: o.name, sub: fam, x: o.x, y: o.y }, stopJob: !!o.active,
-      detail: { kicker: fam, text: `${o.uitleg || ''}${o.uitleg ? ' ' : ''}${o.blurb}`, rows: [['Niveau', `${o.level} · ${o.title}`], ['Verdienen', `${euro(o.pay[0])}–${euro(o.pay[1])} per ronde`], ...(o.blocked ? [['Nu', o.blocked]] : [])] },
+      detail: { kicker: fam, text: `${o.uitleg || ''}${o.uitleg ? ' ' : ''}${o.blurb}`, rows: [['Niveau', `${o.level} · ${o.title}`], ['Verdienen', baanloonTekst(o.pay)], ...(o.blocked ? [['Nu', o.blocked]] : [])] },
     };
   });
 }

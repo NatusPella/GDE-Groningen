@@ -180,17 +180,23 @@ export function getSideJobList() {
 const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [38, 60], rechtbank: [60, 105], cabaret: [25, 85], vracht: [70, 130], loket: [52, 90], studiestaat: [62, 110], vigilantia: [56, 98], promotie: [58, 100], kamerkoning: [52, 92], wolkenhal: [58, 100], helix: [54, 92], niemeyer: [54, 94], bernard: [48, 84], energielabel: [54, 94], tjalke: [300, 400], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [44, 78] };
 
 // Phone job app: every job with pay, distance and why it can't start now.
+// #985 punt 23: zonder eigen cijfers en zonder schatting gaf dit "(€25–€60 per ronde" voor elke
+// baan die niet in PAY_GUESS staat: een bedrag dat nergens op sloeg. Liever geen getal dan een
+// verkeerd getal, dus `pay` is null en de telefoon zegt dat je één ronde moet doen.
 export function getSideJobOffers(w) {
   const p = hoofdspeler(w);
   const why = blockReason(w);
   return spots.map((s) => {
     const r = rec(s.job.id);
-    const [lo, hi] = r.rounds >= 2 ? [Math.round(r.earned / r.rounds * 0.75), Math.round(r.earned / r.rounds * 1.25)] : PAY_GUESS[s.job.id] || [25, 60];
+    const schatting = PAY_GUESS[s.job.id] || null;
+    const pay = r.rounds >= 2
+      ? [Math.round(r.earned / r.rounds * 0.75), Math.round(r.earned / r.rounds * 1.25)]
+      : schatting;
     const lvl = jobLevel(s.job.id);
     const pr = sidejobProfiel(s.job.id);
     return {
       id: s.job.id, name: s.job.name, blurb: s.job.blurb, x: s.x, y: s.y, level: lvl, title: levelTitle(lvl),
-      pay: [lo, Math.max(lo + 5, hi)], dist: dist(s.x, s.y, p.x, p.y), active: !!ctx && ctx.job === s.job,
+      pay: pay && [pay[0], Math.max(pay[0] + 5, pay[1])], dist: dist(s.x, s.y, p.x, p.y), active: !!ctx && ctx.job === s.job,
       blocked: ctx && ctx.job === s.job ? '' : why, familie: pr.familie, familieNaam: pr.familieNaam, sfeer: pr.sfeer, uitleg: pr.uitleg,
     };
   }).sort((a, b) => a.dist - b.dist);
