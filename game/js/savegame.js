@@ -668,15 +668,15 @@ function markSaveBroken(reason) {
   if (toastEl) {
     toastEl.innerHTML = BROKEN_SVG + '<span>Niet opgeslagen</span>';
     toastEl.classList.add('visible', 'hud-saved-broken');
-    toastEl.title = reason;
+    // De tooltip draagt de geruststelling, zodat de melding zelf binnen het HUD-budget blijft.
+    toastEl.title = `${reason}. Je spel blijft staan zolang dit venster open is.`;
   }
   // Het chipje blijft staan: geen aflopende timer zolang de opslag stuk is.
   toastTimer = 0;
   if (saveBroken) return;
   saveBroken = true;
   if (world && world.addMessage) {
-    world.addMessage(`Opslaan lukt niet (${reason}). Je spel blijft staan zolang je dit venster openhoudt; `
-      + 'maak ruimte vrij in je browseropslag en het gaat vanzelf weer.', 8, { key: 'save-broken', exact: true });
+    world.addMessage(`Opslaan lukt niet: ${reason}. Maak ruimte vrij in je browseropslag.`, 8, { key: 'save-broken', exact: true });
   }
 }
 const BROKEN_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 8v5M12 16.5v.5"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3.6 21 20H3z"/></svg>';

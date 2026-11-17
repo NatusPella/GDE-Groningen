@@ -175,6 +175,11 @@ export function decideHud(s = {}) {
     show.subtitle = !!s.subtitle;
     show.minimap = true;            // #638: zonder kaart moet je blind navigeren
     show.vehicle = !!s.inVehicle;   // en zonder snelheidsmeter blind rijden
+    // #985 punt 40: de klok alleen als er een tijd telt. Kermis, reuzenrad en carbid vragen om
+    // een tijdstip en een getimede missie om de resterende tijd; zonder die twee blijft de klok
+    // weg, want Minimaal belooft rust.
+    show.clock = !!(s.specialDay || s.timeGoal);
+    out.big.clock = !!(s.specialDay || s.timeGoal);
     show.cardA = p0Card;
     out.dimObjective = !!s.subtitle;
     out.count = countShown(show);

@@ -118,6 +118,13 @@ ok(d({ banner: true }).dimAll, 'a P0 banner dims the rest');
 const mm = d({ mode: 'minimaal', wanted: 2, objective: true, subtitle: true, armed: true, inVehicle: true, moneyAgo: 1, cardA: R.P3, hpFull: false });
 ok(mm.show.stars && mm.show.objective && mm.show.subtitle && mm.show.minimap && mm.show.vehicle && !mm.show.money && !mm.show.weapon && !mm.show.cardA, 'Minimaal: stars, objective, subtitles plus kaart en snelheidsmeter (#638)');
 ok(d({ mode: 'minimaal', cardA: R.P0 }).show.cardA, 'Minimaal keeps P0');
+// #985 punt 40: Minimaal hield de klok altijd weg, terwijl kermis, reuzenrad en carbid om een
+// tijdstip vragen en een getimede missie om de resterende tijd.
+ok(!d({ mode: 'minimaal' }).show.clock, 'Minimaal: zonder tijd geen klok (rust)');
+ok(d({ mode: 'minimaal', specialDay: 'Kermis' }).show.clock, 'Minimaal: een speciale dag toont de klok');
+ok(d({ mode: 'minimaal', timeGoal: true }).show.clock, 'Minimaal: een missietimer toont de klok');
+ok(d({ mode: 'minimaal', timeGoal: true }).big.clock, 'en dan groot, want de tijd telt');
+ok(d({ mode: 'slim' }).show.clock, 'Slim houdt de klok gewoon');
 // ceiling: at most 6 besides the minimap, P3 then clock then money go first
 const full = d({ wanted: 3, moneyAgo: 1, armed: true, hpFull: false, inVehicle: true, vehFull: false, keys: 2, objective: true, subtitle: true, cardA: R.P3, cardE: R.P3, gps: true, place: false });
 ok(full.count <= R.CEILING, 'ceiling of 6 holds, got ' + full.count);
