@@ -14,6 +14,8 @@ import { noteMoney } from './finance.js';
 import { loopbaanVerdien, loopbaanTel } from './loopbaanlive.js';
 import * as B from './boerderij.js';
 import * as PC from './percelen.js';
+// #985 punt 24: bedragen in meldingen met duizendscheiding, zoals de HUD ("€ 12.500").
+import { euro as geld } from './percelen.js';
 import * as M from './machines.js';
 import * as CT from './boerderijcontracten.js';
 import { dagVan } from './gewasmarkt.js';
@@ -189,7 +191,7 @@ function verwerkLevering(w, b, r) {
   }
   if (uit.kg > 0 || uit.afgerond.length || oud.verlopen.length) markeer();
   if (w && typeof w.addMessage === 'function') {
-    for (const c of uit.afgerond) w.addMessage(`Contract voldaan: ${contractTekst(c)} geleverd, bonus €${betaald}.`, 5, { kind: 'geld', key: 'contract-klaar-' + c.id });
+    for (const c of uit.afgerond) w.addMessage(`Contract voldaan: ${contractTekst(c)} geleverd, bonus ${geld(betaald)}.`, 5, { kind: 'geld', key: 'contract-klaar-' + c.id });
   }
   meldVerlopen(w, oud.verlopen);
   return { ...uit, verlopen: oud.verlopen, betaald };
@@ -234,8 +236,8 @@ export function zetBoerderijVoorTest(raw, st) {
 export const getBedrijf = () => getBoerderij().bedrijf;
 
 const HUUR_TEKST = {
-  betaald: (e) => `Huur betaald: €${e.bedrag}.`,
-  achterstand: (e) => `Je loopt achter met de huur van ${PC.perceelOfErf(e.soort, e.id).naam} (€${e.schuld} open). Betaal snel, anders gaat hij terug naar de verhuurder.`,
+  betaald: (e) => `Huur betaald: ${geld(e.bedrag)}.`,
+  achterstand: (e) => `Je loopt achter met de huur van ${PC.perceelOfErf(e.soort, e.id).naam} (${geld(e.schuld)} open). Betaal snel, anders gaat hij terug naar de verhuurder.`,
   terug: (e) => `${PC.perceelOfErf(e.soort, e.id).naam} is terug naar de verhuurder: te laat betaald.`,
 };
 
@@ -381,7 +383,7 @@ export function loonwerk(w, taak) {
   if (!m.ok) return m;
   const loon = M.loonwerkKosten(taak, PC.actiefPerceel(b.bedrijf).ha);
   const totaal = loon + m.kosten.totaal;
-  if ((w.money || 0) < totaal) return { ok: false, reden: `Je hebt €${totaal} nodig (loon €${loon}${m.kosten.totaal ? `, materiaal €${m.kosten.totaal}` : ''}).` };
+  if ((w.money || 0) < totaal) return { ok: false, reden: `Je hebt ${geld(totaal)} nodig (loon ${geld(loon)}${m.kosten.totaal ? `, materiaal ${geld(m.kosten.totaal)}` : ''}).` };
   noteMoney('Winkels'); w.money -= totaal;
   B.uitgaven(b, loon, 'loonwerk', b.veldVan);
   const uit = B.rondTaakAf(b, taak, M.LOONWERKER.kwaliteit, { vrij: true });
