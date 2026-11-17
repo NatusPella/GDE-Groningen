@@ -126,4 +126,26 @@ t('welkomstbericht (#592): de gast controleert de lijst net als het spelers-beri
   goed.lijst[0].avatar = { naam: 'Host', kleur: '#e86a6a' };
   assert.equal(P.leesWelkomstLijst(goed)[0].avatar.kleur, '#e86a6a', 'een geldige kleur blijft');
 });
+// #985 punt 27: twee spelers met dezelfde naam en kleur zijn in de lijst niet uit elkaar te
+// houden. maakUniek() past alleen de weergave aan; het profiel van de speler blijft ongemoeid.
+t('#985: dubbele namen en kleuren worden in de lijst uniek', () => {
+  const r = P.createRoster(4); P.wijsPlekToe(r); P.wijsPlekToe(r);
+  P.zetAvatar(r, 0, { naam: 'Sanne', kleur: '#4fb3ff' });
+  P.zetAvatar(r, 1, { naam: 'Sanne', kleur: '#4fb3ff' });
+  const l = P.lijst(r);
+  assert.equal(l[0].naam, 'Sanne', 'de eerste houdt zijn naam');
+  assert.equal(l[1].naam, 'Sanne (2)', 'de tweede krijgt zijn plek erbij');
+  assert.equal(l[0].kleur, '#4fb3ff');
+  assert.notEqual(l[1].kleur, l[0].kleur, 'de kleuren verschillen');
+  assert.equal(r.spelers.find((x) => x.slot === 1).avatar.naam, 'Sanne', 'het profiel zelf is niet aangepast');
+});
+t('#985: een eigen kleur blijft, ook buiten de vaste set', () => {
+  const r = P.createRoster(4); P.wijsPlekToe(r);
+  P.zetAvatar(r, 0, { naam: 'Bouwer', kleur: '#123456' });
+  assert.equal(P.lijst(r)[0].kleur, '#123456');
+});
+t('#985: een speler zonder naam krijgt een herkenbare naam', () => {
+  const r = P.createRoster(4); P.wijsPlekToe(r);
+  assert.ok(/\S/.test(P.lijst(r)[1].naam), 'geen lege naam in de lijst');
+});
 console.log(`coopplayers_test: ${n}/${n} ok`);

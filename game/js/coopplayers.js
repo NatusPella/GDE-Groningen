@@ -3,6 +3,7 @@
 // coöp-activiteiten, zonder een vaste verhaalrol op hun plek.
 // Pure logica: de lijst met spelers (roster), plekken, figuren en kleuren,
 // verwijderen, en wat er gebeurt als iemand wegvalt. Geen DOM, geen netwerk.
+import { maakUniek } from './coopidentiteit.js';   // #985 punt 27: unieke namen en kleuren in de lijst
 
 export const MIN_MAX = 4;   // de online modus laat minimaal 4 spelers toe
 export const ABS_MAX = 16;  // bovengrens van het protocol (plekken in de codec); in de praktijk bepaalt de verbinding van de host het
@@ -125,11 +126,14 @@ export function zetAvatar(r, slot, avatar = {}) {
 // Wat de ander ziet: naam, kleur, vorm per speler (de volgorde is de slotvolgorde).
 // Een eigen online-avatar gaat voor de naam en kleur van de figuur (#455).
 export function lijst(r) {
-  return [...r.spelers].sort((a, b) => a.slot - b.slot).map((s) => {
+  const rijen = [...r.spelers].sort((a, b) => a.slot - b.slot).map((s) => {
     const c = charInfo(s.char) || {};
     const av = s.avatar || {};
     return { slot: s.slot, char: av.char || s.char, naam: av.naam || c.naam || '?', kleur: av.kleur || c.kleur || '#cccccc', vorm: c.vorm || 'cirkel', rol: s.rol, verbinding: s.verbinding, hoofdrol: false, avatar: s.avatar || null };
   });
+  // #985 punt 27: twee keer "Sanne" in dezelfde lijst is niet te volgen; de weergave maakt namen
+  // en kleuren uniek (het profiel van de speler zelf blijft ongemoeid).
+  return maakUniek(rijen);
 }
 // Kort bericht met de lijst voor alle spelers (reliable event); de ontvanger controleert het.
 export const lijstEvent = (r) => ({ k: 'spelers', max: r.max, lijst: lijst(r).map(({ slot, char, rol, verbinding, avatar }) => ({ slot, char, rol, verbinding, ...(avatar ? { avatar } : {}) })) });

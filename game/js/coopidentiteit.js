@@ -31,3 +31,33 @@ export function kleurVoorSpeler(speler = {}) {
   const kleur = speler && (speler.kleur || (av && av.kleur));
   return isProfielKleur(kleur) ? String(kleur).toLowerCase() : identiteitsKleur(speler && speler.slot);
 }
+
+// #985 punt 27: twee spelers kunnen dezelfde naam en kleur kiezen, en in een lijst met twee keer
+// "Sanne" is niemand te volgen. Deze functie maakt de weergave uniek zonder iemands profiel aan te
+// passen: de eerste houdt zijn naam, een latere krijgt de plek erbij ("Sanne (2)"), en een dubbele
+// kleur schuift door naar de eerstvolgende vrije kleur van de vaste set. Puur, zodat de test hem
+// met een handmatige lijst kan naspelen.
+export function maakUniek(spelers = []) {
+  const namen = new Set();
+  const kleuren = new Set();
+  const uit = [];
+  // op plek sorteren: de volgorde waarin de spelers binnenkwamen bepaalt wie zijn naam houdt
+  for (const s of [...spelers].sort((a, b) => (a.slot | 0) - (b.slot | 0))) {
+    let naam = String((s && s.naam) || '').trim() || `Speler ${(s && s.slot | 0) + 1}`;
+    if (namen.has(naam.toLowerCase())) {
+      const nummer = (s && s.slot | 0) + 1;
+      naam = `${naam} (${nummer})`;
+    }
+    namen.add(naam.toLowerCase());
+    // Een eigen kleur blijft zoals hij is; alleen een botsing wijkt. Anders zou een bewust
+    // gekozen kleur buiten de vaste set stilzwijgend vervangen worden.
+    let kleur = (s && typeof s.kleur === 'string' && s.kleur) || kleurVoorSpeler(s);
+    if (kleuren.has(kleur)) {
+      const vrij = PROFIEL_KLEUREN.map((c) => c.hex).find((hex) => !kleuren.has(hex));
+      if (vrij) kleur = vrij;
+    }
+    kleuren.add(kleur);
+    uit.push({ ...s, naam, kleur });
+  }
+  return uit;
+}
