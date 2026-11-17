@@ -67,4 +67,10 @@ check('#985: het detail legt uit dat er geen tussenstand is', /Deze gaat in éé
 check('#985: en noemt de categorie erbij', /Het valt onder \$\{catLabel\}|\(catLabel\)/.test(ui) && /nogNietTekst\(catLabel\)/.test(achUi));
 check('#985: geen kale "Nog niet behaald." meer', !/'<p class="mut">Nog niet behaald\.<\/p>'/.test(ui));
 
+// #985 punt 44: met een niet-veilige cheat aan staat alles stil, maar het paneel zei daar niets
+// over. De speler zag zijn voortgang bevriezen zonder te weten waarom.
+check('#985: het Prestaties-paneel waarschuwt als een cheat de voortgang stilzet',
+  /achievementsGated\(\)/.test(achUi) && /Een cheat staat aan: prestaties en je loopbanen staan stil/.test(achUi));
+check('#985: de waarschuwing valt op', /\.pm-hero-warn/.test(fs.readFileSync(new URL('../game/js/pausemenu.css', import.meta.url), 'utf8')));
+
 process.exit(fail ? 1 : 0);

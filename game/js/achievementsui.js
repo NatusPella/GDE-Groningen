@@ -7,6 +7,7 @@ import { dualHtml } from './subtitles.js';
 import {
   getAchievementView, getAchievementSummary, getLifetimeStats, getMissionRecord, formatMissionTime,
   MISSION_GOALS, isRetiredMission, MEDALS, EIERBAL_TOTAL, WIJKEN_TOTAL, getStat, unseenAchievementCount, isAchievementFresh, markAchievementsSeen,
+  achievementsGated,   // #985 punt 44: staat een niet-veilige cheat aan?
 } from './achievements.js';
 import { SIDE_JOBS } from './sidejobs.js';
 import { getOverzicht } from './gebiedenlive.js';
@@ -242,9 +243,13 @@ function heroHtml(sum, near, verborgen) {
   const lead = klaar
     ? 'Alles gehaald. Grunn is van jou.'
     : `${teGaan} ${teGaan === 1 ? 'prestatie' : 'prestaties'} te gaan${near.length ? `, ${near.length} ${near.length === 1 ? 'is' : 'zijn'} dichtbij` : ''}. Prestaties blijven bewaard, ook bij een nieuw spel.`;
+  // #985 punt 44: met een niet-veilige cheat aan staat alles stil (achievements.js: de gate), maar
+  // het paneel zei daar niets over. Een speler zag zijn voortgang bevriezen zonder te weten waarom.
+  const gestopt = achievementsGated();
   return '<section class="pm-hero pa-hero" aria-label="Prestaties">' +
     `<div class="pm-hero-h"><span class="m-eb">Prestaties</span><span class="pm-badge" data-tone="${klaar ? 'ok' : 'warn'}">${Math.round(pct)}%</span></div>` +
     `<p class="pm-hero-lead">${esc(lead)}</p>` +
+    (gestopt ? '<p class="pm-hero-warn" data-tone="warn" role="status">Een cheat staat aan: prestaties en je loopbanen staan stil tot je hem uitzet. Wat je nu doet, telt niet mee.</p>' : '') +
     `<div class="pa-hero-bar"><span class="m-bar on"><i style="width:${pct.toFixed(1)}%"></i></span><span class="mut">${sum.done} van ${sum.total} behaald</span></div>` +
     '<div class="pm-stats pa-stats">' +
       `<span class="pm-stat" data-tone="accent"><b>${sum.done}</b><span>behaald</span></span>` +
