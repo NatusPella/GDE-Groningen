@@ -262,7 +262,12 @@ function collect(w) {
   }
   for (const u of fjordUpgradeOffers(w)) if (u.owned) ups.push({ key: 'u:fjord:' + u.id, title: u.name, sub: 'Fjord Frituur', desc: u.blurb, how: euro(u.price) });
   for (const u of ups) out.push({ ...u, cat: 'upgrade', icon: 'upgrade', link: u.sub === 'Fjord Frituur' ? null : ['garage', 'Naar Garage'] });
-  counts.upgrade = `${ups.length}`;
+  // "3 van 8", net als de andere categorieën: het totaal komt uit de catalogus van wat je
+  // bezit (de Escapade plus elk eigen voertuig plus de Fjord-upgrades), niet uit een getal in
+  // de UI. Zo loopt de teller mee zodra er een upgrade bij komt (#985 punt 26).
+  const upgradesVoor = (kind) => (kind === 'bike' ? BIKE_UPGRADES.length : kind === 'scooter' ? BIKE_UPGRADES.length + MOTO_UPGRADES.length : CAR_UPGRADES.length);
+  const upTotaal = CAR_UPGRADES.length + (shop.vehicles || []).reduce((n, v) => n + upgradesVoor(v.kind), 0) + fjordUpgradeOffers(w).length;
+  counts.upgrade = `${ups.length} van ${upTotaal}`;
   return { items: out, counts };
 }
 
