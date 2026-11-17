@@ -9,6 +9,7 @@ import { touchLabelForToken } from './touchlogic.js';
 import { cleanDifficulty, scaleTimeLimit } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
 import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning } from './eggspeed.js';
+import { timeWarning } from './missiontime.js';
 import { createMissionLanes } from './missionlanes.js';
 import { createMissionGates } from './missiongates.js';
 import { dist, pointInPolygon, closestPointOnSegment, boatDryPoints, clamp, isInWater } from './util.js';
@@ -1502,6 +1503,7 @@ function startMission(world, def) {
   chainState().afoot = false;
   chainState().phase = 'active';
   chainState().timeLeft = scaleTimeLimit(assistTime(def.timeLimit), cleanDifficulty(getSettings().difficulty)) ?? Infinity; // #800
+  chainState().timeWarn = Infinity; // #985: de tijdwaarschuwingen beginnen per missie opnieuw
   chainState().wpIndex = 0;
   chainState().stopIndex = 0;
   chainState().stopT = 0;
@@ -1937,6 +1939,13 @@ function updateMissionKern(dt, world) {
   trackRun(dt, world);
   // the clock starts at the race's GO, not while the grid waits
   if ((!chainState().race || chainState().race.phase === 'race') && !isCinematicActive()) chainState().timeLeft -= dt * (chainState().clockRate || 1);
+  // #985 punt 15: waarschuw bij 30 en 10 seconden. Zonder dit viel de klok van vol naar
+  // "tijd op" zonder dat een speler het zag aankomen; de HUD-klok alleen is te stil.
+  const tijdGrens = timeWarning(chainState().timeLeft, chainState().timeWarn ?? Infinity);
+  if (tijdGrens != null) {
+    chainState().timeWarn = tijdGrens;
+    world.addMessage(tijdGrens > 20 ? 'Nog 30 seconden.' : 'Nog 10 seconden. Schiet op.', 2.5, { kind: 'tip', key: 'missie-tijd' });
+  }
   if (chainState().timeLeft <= 0) {
     fail(world, def, def.timeUp ? def.timeUp : def.type === 'boat' ? 'tijd op. De toeristen missen hun trein naar Zwolle' : def.type === 'stunt' || chainState().stuntPhase ?'tijd op. Chat is al naar een kattenfilmpje' : 'tijd op. Zelfs de bus was sneller');
     syncPub(world);
