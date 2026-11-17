@@ -143,6 +143,13 @@ export function addShot(list, shot) {
 }
 export const removeShot = (list, id) => list.filter((s) => s.id !== id);
 
+// #985 punt 39: de galerij gooide de oudste foto stil weg bij 24. Deze regel zegt of dat gaat
+// gebeuren, zodat de melding het kan vertellen op het moment dat de speler de foto maakt. Puur.
+export function galleryWouldDrop(list, max = GALLERY.max) {
+  const eigen = (list || []).filter((s) => s && typeof s.id === 'string');
+  return eigen.length >= max ? (eigen[eigen.length - 1] || true) : null;
+}
+
 export function loadGallery(storage, key = GALLERY.key) {
   try {
     const raw = storage && storage.getItem(key);

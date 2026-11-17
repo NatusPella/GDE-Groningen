@@ -48,6 +48,10 @@ check('galerij begrensd, nieuwste eerst', list.length === F.GALLERY.max && list[
 list = F.addShot(list, mk(25));
 check('zelfde id komt vooraan en niet dubbel', list[0].id === 's25' && list.filter((s) => s.id === 's25').length === 1);
 check('verwijderen', F.removeShot(list, 's25').length === list.length - 1);
+// #985 punt 39: bij een volle galerij verdwijnt de oudste foto; dat moet de speler horen.
+check('een volle galerij meldt dat er een foto vervalt', !!F.galleryWouldDrop(list) && F.galleryWouldDrop(list).id === list[list.length - 1].id);
+check('een halfvolle galerij meldt niets', F.galleryWouldDrop(list.slice(0, 5)) === null);
+check('leeg meldt niets', F.galleryWouldDrop([]) === null);
 check('te grote thumb valt weg', mk(1, { thumb: 'data:image/jpeg;base64,' + 'A'.repeat(20000) }).thumb === '');
 check('kleine thumb blijft', mk(1, { thumb: 'data:image/jpeg;base64,AAAA' }).thumb.length > 0);
 check('geen javascript: als thumb', mk(1, { thumb: 'javascript:alert(1)' }).thumb === '');
@@ -104,6 +108,7 @@ check('de telling staat in de hero, niet als losse regel', !/foto-count/.test(fu
 check('geen "Meer opties"-vouw meer bij Foto\'s', !/data-fold="foto-uitleg"/.test(fu) && !/data-fold-body="foto-uitleg"/.test(fu));
 check('de uitleg staat open in een compacte strook', /foto-voet/.test(fu) && /foto-noot/.test(fu));
 check('de stijl woont bij de module, met de eigen id', /function zetFotoCss/.test(fu) && /style-fotos/.test(fu));
+check('een volle galerij zegt het bij de opgeslagen-regel', /De galerij was vol, dus de oudste foto is vervangen/.test(fu));
 
 console.log(bad ? `${bad} van ${n} mislukt` : `fotomodus_test ok (${n} checks)`);
 process.exit(bad ? 1 : 0);

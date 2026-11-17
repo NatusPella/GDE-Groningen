@@ -265,6 +265,9 @@ function takeShot(world) {
   const place = placeName(world);
   const file = F.shotFileName(place, counter);
   const shot = F.makeShot({ id: 'f' + counter, plaats: place, dagLabel: storyDate(world).long || '', hour: photo.p.hour, weather: photo.p.weather, filter: photo.p.filter, thumb, file });
+  // #985 punt 39: bij een volle galerij verdwijnt de oudste foto. Zeg dat, in plaats van hem
+  // stil weg te gooien; de teller in het pauzemenu alleen is te laat.
+  const valtWeg = F.galleryWouldDrop(list);
   F.saveGallery(st, F.addShot(list, shot));
   out.toBlob((blob) => {
     if (!blob) return;
@@ -274,7 +277,7 @@ function takeShot(world) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }, 'image/png');
-  say(`Opgeslagen als ${file}`);
+  say(valtWeg ? `Opgeslagen als ${file}. De galerij was vol, dus de oudste foto is vervangen.` : `Opgeslagen als ${file}`);
 }
 
 // --- pauzemenu: sectie Foto's ---------------------------------------------------------------
