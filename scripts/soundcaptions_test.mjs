@@ -5,6 +5,14 @@ const ok = (c, n, x) => { if (!c) { fails++; console.log('FAIL', n, x !== undefi
 ok(labelFor('weapon', 'shot') === 'schot' && labelFor('horn') === 'claxon', 'labels via soort en subsoort');
 ok(labelFor('door_open') === null, 'deurgeluid krijgt geen ondertitel');
 for (const [k, v] of Object.entries(SOUND_LABELS)) ok(/^[a-zà-ÿ' ]+$/.test(v), 'label in kleine letters, Nederlands: ' + k);
+// #985 punt 36: de trein, de brug, de kermis en de andere weggebruikers hadden geen ondertitel,
+// terwijl juist die dingen zijn die je niet ziet aankomen als je niets hoort.
+for (const k of ['train', 'trein_vertrek', 'brug', 'bridge', 'bridge_clunk', 'kermis', 'kermis_ding', 'car_pass', 'ambulance', 'police', 'step']) {
+  ok(labelFor(k) != null, 'ondertitel voor ' + k, labelFor(k));
+}
+ok(labelFor('fx', 'car_pass') === 'auto rijdt langs', 'een fx-soort werkt ook via de subsoort');
+// en de eigen motor blijft er expres buiten: anders kreeg je elke paar seconden een regel
+ok(labelFor('car') === null && labelFor('boat') === null && labelFor('bike') === null, 'je eigen voertuig krijgt geen ondertitel');
 const s = createCaptions();
 ok(pushCaption(s, 'horn', { now: 0 }) === '[claxon]', 'eerste claxon');
 ok(pushCaption(s, 'horn', { now: 1 }) === null, 'zelfde geluid binnen de wachttijd telt niet dubbel');

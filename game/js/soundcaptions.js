@@ -7,11 +7,30 @@
 import { getSettings } from './settings.js';
 
 // audio-event kind (of fx/wapen-subsoort) -> tekst
+//
+// #985 punt 36: hier stonden achttien soorten; de trein, de brug, deuren, de kermis en de
+// geluiden van ándere voertuigen ontbraken, terwijl juist die dingen zijn die je niet ziet
+// aankomen als je niets hoort. Wat er bewust NIET in staat: je eigen motor en je eigen
+// voetstappen. Die zouden elke paar seconden een regel opleveren voor iets wat je zelf doet.
 export const SOUND_LABELS = {
   bell: 'kerkklok', crossing_bell: 'overwegbel', train_horn: 'treinfluit', horn: 'claxon', shout: 'geschreeuw',
   alarm: 'alarm', whistle: 'fluitje', splash: 'plons', siren: 'sirene', explosion: 'explosie',
   shot: 'schot', swing: 'zwaai', coo: 'duif', caw: 'kraai', bell_note: 'klokkenspel', stall: 'motor slaat af',
   grind: 'versnellingsbak knarst', camera_shutter: 'camera', gore: 'vervelend geluid', bonk: 'bonk', reklametaxi: 'reclametaxi met megafoon',
+  // #985: de trein en de overweg
+  train: 'trein', trein_vertrek: 'trein vertrekt',
+  // #985: beweegbare bruggen
+  brug: 'brug', bridge: 'brug', bridge_clunk: 'bascule',
+  // #985: de aanloopstap bij fierljep (niet elke voetstap van de speler).
+  // Deuren blijven er bewust buiten: een eerdere ronde koos dat een deur die je zelf opendoet
+  // geen ondertitel hoort (soundcaptions_test.mjs legt dat vast), en daar is geen aanleiding
+  // om van af te wijken.
+  step: 'voetstappen',
+  // #985: de kermis
+  kermis: 'kermis', kermis_ding: 'kermis',
+  // #985: geluid van ándere weggebruikers, waaronder de hulpdiensten
+  car_pass: 'auto rijdt langs', taxi: 'taxi', police: 'politieauto', ambulance: 'ambulance', siren_pass: 'sirene langs',
+  tyre_screech: 'banden gieren', splash_big: 'plons',
 };
 
 const COOLDOWN_S = 2.2;
