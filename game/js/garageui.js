@@ -9,6 +9,7 @@ import { getGarageCatalog, whereText } from './ownedvehicles.js';
 import { createSharedPreview, renderSnapshot, cancelSnapshots } from './vehiclepreview.js';
 import { reducedMotion } from './motion.js';
 import { getShopsForRender, SHOP_TYPES } from './shops.js';
+import { bedragVraagtBevestiging } from './shoplist.js';
 import { setUserWaypoint } from './routing.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import {
@@ -168,7 +169,11 @@ function statusText(e) {
   return e.statusLabel || 'Van jou';
 }
 
+// #985 punt 25: de eerste druk op "Laten afleveren" bij een dure fee wapent de knop; de tweede
+// voert hem uit. `armId` is het voertuig dat nu wacht op bevestiging.
+let armId = null;
 function detailsHtml(e, msg) {
+  const armed = armId === e.id;
   const status = statusText(e);
   // WAAR gaat over de plek. De korte status staat al naast de titel; hier komt de
   // volledige plek (straat en afstand, of de winkel waar hij te koop staat). Zegt
@@ -189,8 +194,11 @@ function detailsHtml(e, msg) {
   const koop = garageSaleShop(e);
   // De knoppenrij is een eigen blok onder de gegevens (gar-acts), geen plakkerige voetregel:
   // anders schoof hij over de laatste regel van WAAR (review 0.62).
+  // #985 punt 25: een afleverfee kan hoog zijn (15% van de nieuwprijs, €5.700 bij een maaidorser)
+  // en ging met één klik weg terwijl de gewone winkel bij €1.000 al om een tweede druk vraagt.
+  // Dezelfde regel als shoplist.needsConfirm, in twee stappen: eerst de prijs, dan "Zeker?".
   const acts = koop ? `<div class="m-acts td-acts gar-acts"><button type="button" class="m-bp" data-garage-koop="${esc(koop)}">${PIN}Kopen</button></div>` : !e.owned ? '' : '<div class="m-acts td-acts gar-acts">' +
-    (e.status !== 'driving' ? `<button type="button" class="m-bp gar-go" data-garage-deliver="${esc(e.id)}">Laten afleveren${e.fee ? ` · ${esc(e.feeLabel)}` : ''}</button>` : '') +
+    (e.status !== 'driving' ? `<button type="button" class="m-bp gar-go" data-garage-deliver="${esc(e.id)}">${armed ? `Zeker? Nog eens: afleveren · ${esc(e.feeLabel)}` : `Laten afleveren${e.fee ? ` · ${esc(e.feeLabel)}` : ''}`}</button>` : '') +
     (e.status === 'near' || e.status === 'far' ? `<button type="button" class="m-bg" data-garage-find="${esc(e.id)}">${PIN}Waar staat hij?</button>` : '') + '</div>';
   const waarHtml = waar && waar.trim() ? secHtml('Waar', '', `<p class="gar-where">${waar}</p>`) : '';
   // Eerst wie en wat (titel, status, sfeerregel), dan de feiten (waar, cijfers,
@@ -222,6 +230,17 @@ export function garageNaarWinkel(world, type) {
   return { ok: true, text: `Route naar ${best.name || (SHOP_TYPES[type] || {}).chain || 'de winkel'} staat op de kaart.`, x: best.x, y: best.y };
 }
 
+// #985 punt 25: mag deze aflevering nu door? De eerste druk op een dure knop wapent hem; de
+// tweede voert hem uit. Geeft `true` als de aanroeper door mag, `false` als het paneel net
+// opnieuw getekend moet worden met de bevestigingsvraag.
+export function deliverMagDoor(e, money) {
+  if (!e || !bedragVraagtBevestiging(e.fee, money)) return true;
+  if (armId === e.id) { armId = null; return true; }
+  armId = e.id;
+  return false;
+}
+export function resetDeliverArm() { armId = null; }
+
 // Shows vehicle `id` in the viewer (pausemenu.js: a click or Enter on a
 // row). The stage and its preview stay: switching rows only swaps the model,
 // so the garage never builds a second renderer or a second canvas (#435).
@@ -230,6 +249,7 @@ export function selectGarageVehicle(el, id, msg = '') {
   const box = el.querySelector('.gar-viewer');
   if (!e || !box) return;
   selected = id;
+  if (armId && armId !== id) armId = null;   // een ander voertuig: de bevestiging van het vorige vervalt
   for (const c of el.querySelectorAll('.gar-card')) { const on = c.dataset.garageSelect === id; c.classList.toggle('sel', on); c.toggleAttribute('aria-current', on); }
   const stage = box.querySelector('.gar-stage');
   if (stage) {

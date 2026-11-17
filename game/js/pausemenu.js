@@ -34,8 +34,8 @@ import { renderLoopbaanPanel } from './loopbaanui.js';
 import { renderVisboekPanel } from './visboekui.js';
 import { renderBoerderijPanel } from './boerderijui.js';
 import { unseenAchievementCount } from './achievements.js';
-import { renderGaragePanel, selectGarageVehicle, disposeGarageViewer, garageNaarWinkel, turnGarageViewer } from './garageui.js';
-import { deliverOwnedVehicle, locateOwnedVehicle } from './ownedvehicles.js';
+import { renderGaragePanel, selectGarageVehicle, disposeGarageViewer, garageNaarWinkel, turnGarageViewer, deliverMagDoor, resetDeliverArm } from './garageui.js';
+import { deliverOwnedVehicle, locateOwnedVehicle, getGarageList } from './ownedvehicles.js';
 import { isShopOpen, closeShopMenu } from './shopui.js';
 import { benchmarkViaReload } from './trailerstate.js';
 import { radioIsOn, setRadio } from './radio.js';
@@ -2104,7 +2104,14 @@ function status(text) {
 const garageEl = () => root.querySelector('[data-panel="garage"] .pm-inner');
 
 function garageDeliver(id) {
+  // #985 punt 25: een dure afleverfee vraagt eerst een tweede druk, net als de winkel.
+  const e = getGarageList(world).find((x) => x.id === id);
+  if (e && !deliverMagDoor(e, world.money)) {
+    renderGaragePanel(garageEl(), world, `Weet je het zeker? Nog een keer drukken kost ${e.feeLabel}.`);
+    return;
+  }
   const res = deliverOwnedVehicle(world, id);
+  resetDeliverArm();
   if (res.ok) { setOpen(false); return; }
   renderGaragePanel(garageEl(), world, res.text);
 }

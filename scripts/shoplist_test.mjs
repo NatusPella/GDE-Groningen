@@ -2,7 +2,7 @@
 //   node scripts/shoplist_test.mjs
 import {
   itemIcon, itemStatus, shortfall, brokeMessage, refusalMessage, needsConfirm, buyLabel, shopTabs, tabSections, stepTab, keepTab,
-  flatItems, keepItem, shortPerk, ICON_IDS,
+  flatItems, keepItem, shortPerk, ICON_IDS, bedragVraagtBevestiging,
 } from '../game/js/shoplist.js';
 import { SHOP_ICONS, shopIconSvg } from '../game/js/shopicons.js';
 import { SHOP_KINDS } from '../game/js/winkelkit.js';
@@ -131,6 +131,15 @@ is(keepItem([items[0]], null), 'a', 'only disabled'); is(keepItem([], 'a'), null
 is(shortPerk({ desc: 'Betrouwbaar, handzaam. Luid genoeg' }), 'Betrouwbaar, handzaam', 'first sentence');
 is(shortPerk({ desc: 'x', effect: '+50 pantser' }), '+50 pantser', 'effect first');
 ok(shortPerk({ desc: 'a'.repeat(80) }).length <= 54, 'truncated');
+
+// #985 punt 25: de afleverfee van een eigen voertuig volgt dezelfde regel als de winkel; een
+// maaidorser kost 15% van de nieuwprijs (€5.700) en ging eerder met één druk weg.
+ok(bedragVraagtBevestiging(5700, 20000), 'een afleverfee van 5700 vraagt altijd om bevestiging');
+ok(bedragVraagtBevestiging(1000, 100000), 'duizend euro of meer vraagt het altijd');
+ok(!bedragVraagtBevestiging(299, 0), 'een klein bedrag niet');
+ok(bedragVraagtBevestiging(400, 700), 'meer dan de helft van je geld vraagt het ook');
+ok(!bedragVraagtBevestiging(400, 5000), 'een schijntje van je vermogen niet');
+ok(!bedragVraagtBevestiging(0, 100), 'gratis afleveren nooit');
 
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

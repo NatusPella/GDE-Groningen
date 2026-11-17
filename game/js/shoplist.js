@@ -98,6 +98,12 @@ export function needsConfirm(it, money = 0) {
   return !!it.confirmText || it.price >= CONFIRM_FROM || it.income >= CONFIRM_SELL_FROM
     || (it.price >= 300 && it.price > money * CONFIRM_SHARE);
 }
+// #985 punt 25: dezelfde regel voor een bedrag buiten de winkel (de afleverfee van een eigen
+// voertuig). Eén bron, zodat een dure knop overal om een tweede druk vraagt.
+export function bedragVraagtBevestiging(bedrag, money = 0) {
+  const n = Number(bedrag) || 0;
+  return n >= CONFIRM_FROM || (n >= CONFIRM_SELL_FROM && n > (Number(money) || 0) * CONFIRM_SHARE);
+}
 
 // Label of the one buy button.
 export function buyLabel(it, shopType, armed = false) {
