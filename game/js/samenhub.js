@@ -59,7 +59,12 @@ export function landStap({ loopt = false, pref = '' } = {}) {
 
 // De sessie zoals de hub hem leest. `net` is world.coopNet; de hub raakt coopnet.js zelf niet aan, zodat de
 // regels ook zonder wereld te testen zijn.
-export function sessieVan(net) {
+//
+// #985 punt 30: hier stond `net.kamerCode`, een veld dat nergens bestaat. De code zat daardoor altijd leeg,
+// zonder foutmelding; een volgende die de hub ermee wilde voeden, had een lege code gekregen. De echte
+// velden: een gast heeft `net.code` (coopnet.js zet hem bij het koppelen), een host heeft zijn kamer in
+// `world.coopWissel.rm.kamer` — die laatste komt binnen als `kamerCode`, zodat deze functie puur blijft.
+export function sessieVan(net, kamerCode = '') {
   if (!net) return null;
   const host = net.role === 'host';
   const roster = host && net.hub ? net.hub.roster : null;
@@ -68,7 +73,8 @@ export function sessieVan(net) {
     : (welkom && Array.isArray(welkom.lijst) ? welkom.lijst.length : 2);
   const max = host ? (roster && roster.max) || 0 : (welkom && welkom.max) || 0;
   const naam = net.openbaar && net.openbaar.naam ? String(net.openbaar.naam) : '';
-  return { rol: host ? 'host' : 'gast', spelers, max, code: String(net.kamerCode || ''), openbaar: !!naam, naam };
+  const code = String((host ? kamerCode : net.code) || '');
+  return { rol: host ? 'host' : 'gast', spelers, max, code, openbaar: !!naam, naam };
 }
 
 // Wat stap 1 toont: per keuze of hij nu kan en waarom (niet), plus waar de sessiekeuze op uitkomt. `gekeken` zegt

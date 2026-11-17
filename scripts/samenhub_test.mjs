@@ -14,6 +14,8 @@ const t = async (naam, f) => { await f(); n++; };
 
 const H = await import('../game/js/samenhub.js');
 const { STAP, STAPPEN, ACT, escapeStap, volgendeStap, vorigeStap, stapWaar, stapMetWie, stapStart, actieVan, sessieVan, hubView, landStap } = H;
+import { readFileSync as leesBestand } from 'node:fs';
+const leesBron = () => leesBestand(new URL('../game/js/samenhub.js', import.meta.url), 'utf8');
 
 await t('de hub heeft drie stappen, in de volgorde waarin een speler ze tegenkomt', () => {
   assert.deepEqual(STAPPEN.map((s) => s.id), ['waar', 'metwie', 'start']);
@@ -53,7 +55,7 @@ await t('stap 1: met toestemming en een opgehaalde lijst telt de hub de passende
 });
 
 await t('stap 1 met een lopende sessie: meedoen en hosten kunnen niet meer, besloten wel', () => {
-  const sessie = sessieVan({ role: 'host', kamerCode: 'ABC123', hub: { roster: { spelers: [1, 2], max: 8 } } });
+  const sessie = sessieVan({ role: 'host', hub: { roster: { spelers: [1, 2], max: 8 } } }, 'ABC123');
   const v = stapWaar({ sessie });
   assert.equal(v.keuzes.find((k) => k.act === ACT.MEEDOEN).kan, false);
   assert.equal(v.keuzes.find((k) => k.act === ACT.HOSTEN).kan, false);
@@ -62,9 +64,9 @@ await t('stap 1 met een lopende sessie: meedoen en hosten kunnen niet meer, besl
 
 await t('de sessie: rol, kamercode en aantal spelers komen uit coopNet, zonder coopnet.js aan te raken', () => {
   assert.equal(sessieVan(null), null);
-  const host = sessieVan({ role: 'host', kamerCode: 'K7', hub: { roster: { spelers: [1, 2, 3], max: 8 } } });
+  const host = sessieVan({ role: 'host', hub: { roster: { spelers: [1, 2, 3], max: 8 } } }, 'K7');
   assert.deepEqual(host, { rol: 'host', spelers: 3, max: 8, code: 'K7', openbaar: false, naam: '' });
-  const gast = sessieVan({ role: 'gast', kamerCode: 'K7', session: { welcome: { lijst: [1, 2], max: 4 } }, openbaar: { naam: 'Zomerrit' } });
+  const gast = sessieVan({ role: 'gast', code: 'K7', session: { welcome: { lijst: [1, 2], max: 4 } }, openbaar: { naam: 'Zomerrit' } });
   assert.equal(gast.rol, 'gast');
   assert.equal(gast.spelers, 2);
   assert.equal(gast.openbaar, true);
@@ -72,7 +74,7 @@ await t('de sessie: rol, kamercode en aantal spelers komen uit coopNet, zonder c
 });
 
 await t('stap 2: de kamercode en de spelers staan er; zonder sessie zegt de stap wat je eerst moet doen', () => {
-  const met = stapMetWie({ sessie: sessieVan({ role: 'host', kamerCode: 'K7', hub: { roster: { spelers: [1, 2], max: 8 } } }) });
+  const met = stapMetWie({ sessie: sessieVan({ role: 'host', hub: { roster: { spelers: [1, 2], max: 8 } } }, 'K7') });
   const tekst = met.rijen.map((r) => r.tekst).join(' | ');
   assert.match(tekst, /K7/);
   assert.match(tekst, /2 van 8 spelers/);
@@ -466,5 +468,17 @@ await t('een sessie van één (#554) wordt niet geadopteerd: geen kamercode en g
   assert.match(sp, /\.\.\.\(loopt \? \{ adopt: \{ code: loopt\.code, route: loopt\.route \}/,
     'de lobby krijgt alleen bij een echte sessie een kamercode/route (adopt) mee; zonder loopt blijft die weg');
   assert.doesNotMatch(sp, /Wacht op een medespeler/, 'dit paneel schrijft zelf geen wachtrijtekst');
+});
+// #985 punt 30: sessieVan las net.kamerCode, een veld dat nergens bestaat. De code was dus altijd
+// leeg, zonder fout. Nu komt hij uit de echte velden: net.code bij een gast, en de kamer van de
+// host als tweede argument.
+await t('#985: de kamercode komt uit de echte velden, niet uit een veld dat niet bestaat', () => {
+  const gast = sessieVan({ role: 'gast', code: 'K7', session: { welcome: { lijst: [1], max: 4 } } });
+  assert.equal(gast.code, 'K7', 'de gast leest net.code');
+  const host = sessieVan({ role: 'host', hub: { roster: { spelers: [1], max: 4 } } }, 'K7');
+  assert.equal(host.code, 'K7', 'de host krijgt de kamer mee');
+  const zonder = sessieVan({ role: 'host', hub: { roster: { spelers: [1], max: 4 } } });
+  assert.equal(zonder.code, '', 'zonder kamer een lege code, geen crash');
+  assert.ok(!/net\.kamerCode\s*[|)]/.test(leesBron()), 'het niet-bestaande veld wordt niet meer gelezen');
 });
 console.log(`samenhub_test: ${n} controles ok`);
