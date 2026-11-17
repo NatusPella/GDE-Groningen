@@ -14,6 +14,7 @@ import { lineVoiceFor, NARRATOR } from './linevoice.js';
 import { smsVoiceFor, SMS_SAY } from './smsvoice.js';
 import { NACHTSTREEK, KROLBRUG_FAULTS, COW_FEED, PLANTSOEN_NEWS, EVENT_DAYS } from './flavourlines.js';
 import { RADIO_HOST, RADIO_GRUNN, KERMIS_NEWS } from './funlines.js';
+import { pickFresh } from './radiopick.js';
 import { STATION_NAME, programmeAt, normalizeRadio } from './musicpick.js';
 // #985 punt 33: de radio-stand (praatblokrotatie en gehoorde reclames) leeft in de opslag.
 import { KEYS } from './storagekeys.js';
@@ -67,6 +68,10 @@ let subOn = false;
 let subUntil = 0;
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// #985 punt 32: per pool onthouden wat er het laatst langskwam, zodat nooit twee keer hetzelfde
+// achter elkaar klinkt. De pools zijn klein en groeien pas met een opnameronde.
+const laatstGekozen = new Map();
+const pickVers = (key, a) => pickFresh(a, key, laatstGekozen);
 
 export function radioIsOn() {
   return on;
@@ -204,27 +209,27 @@ function segment(kind, w) {
   const G = RADIO_GRUNN;
   const storm = !!(w.weather && w.weather.active && w.weather.intensity > 0.7);
   const wet = !!(w.weather && w.weather.active && w.weather.intensity > 0.15);
-  if (kind === 'ident') return [host(pick(G.ident))];
-  if (kind === 'news') return [host(pick(G.news)), news()];
+  if (kind === 'ident') return [host(pickVers('ident', G.ident))];
+  if (kind === 'news') return [host(pickVers('news', G.news)), news()];
   if (kind === 'clip') return [clip(pick(NEWS_CLIPS))];
-  if (kind === 'ad') return [host(pick(G.ads))];
+  if (kind === 'ad') return [host(pickVers('ads', G.ads))];
   if (kind === 'reclame') {
     // an advert block now and then (not at night, not twice in a row): without one the recorded advert goes out instead
     const block = planAdBlock(ADS, { now: w.time, progId: prog.id });
-    if (!block) return [host(pick(G.ads))];
+    if (!block) return [host(pickVers('ads', G.ads))];
     commitAdBlock(ADS, block, w.time);
     bewaarRadioStand();   // #985: welke reclames je al hoorde
     return blockLines(block);
   }
-  if (kind === 'traffic') { const t = pick(KROLBRUG_FAULTS); return [host(pick(G.traffic)), { speaker: 'Verkeersinformatie', text: t, voice: () => lineVoiceFor('Verkeersinformatie', t) }]; }
-  if (kind === 'weather') return storm ? [host(pick(G.weatherRain)), clip(STORM_CLIP)] : [host(pick(wet ? G.weatherRain : G.weatherSun))];
+  if (kind === 'traffic') { const t = pick(KROLBRUG_FAULTS); return [host(pickVers('traffic', G.traffic)), { speaker: 'Verkeersinformatie', text: t, voice: () => lineVoiceFor('Verkeersinformatie', t) }]; }
+  if (kind === 'weather') return storm ? [host(pickVers('weer-storm', G.weatherRain)), clip(STORM_CLIP)] : [host(pickVers(wet ? 'weer-nat' : 'weer-droog', wet ? G.weatherRain : G.weatherSun))];
   if (kind === 'cows') {
     const [cow, t] = pick(Object.values(COW_FEED).flat());
-    return [host(pick(G.cows)), { speaker: 'Koe ' + cow, text: t, voice: () => lineVoiceFor('Koe ' + cow, t) }];
+    return [host(pickVers('cows', G.cows)), { speaker: 'Koe ' + cow, text: t, voice: () => lineVoiceFor('Koe ' + cow, t) }];
   }
   // at night Rikus presents himself; by day Geesje passes him on
-  if (kind === 'rikus') return prog.id === 'nacht' ? [rikus()] : [host(pick(G.rikus)), rikus()];
-  return [host(pick(G.ident))];
+  if (kind === 'rikus') return prog.id === 'nacht' ? [rikus()] : [host(pickVers('rikus', G.rikus)), rikus()];
+  return [host(pickVers('ident', G.ident))];
 }
 
 function talk(w) {
