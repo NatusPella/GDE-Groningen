@@ -511,9 +511,15 @@ export function view(s) {
       const wie = host ? (s.holdNaam || 'De ander') : (s.holdNaam || openerNaam(s.spelers, true));
       return V({
         title: 'Verbinding weg',
+        // #985 punt 29: "het spel staat stil" was maar half waar. Dit scherm komt alleen als de
+        // lopende opdracht deze speler echt nodig heeft (holdBeleid: pauze), dus dan staat de
+        // wereld stil. Viel iemand weg zonder dat de opdracht hem nodig had, dan speelt de rest
+        // door en komt dit scherm niet; de melding in de wereld zegt het dan wel.
         lines: [
-          `${wie} is niet meer bereikbaar. Het spel staat stil tot jullie weer verbonden zijn.`,
-          host ? `Wil je niet wachten? Dan ${s.holdNaam ? 'verwijder je ' + s.holdNaam : 'speel je alleen verder'} en gaat het spel door.` : 'Voer de code opnieuw in, of stop met samen spelen; je komt terug waar je was.',
+          `${wie} is niet meer bereikbaar. De wereld staat stil tot jullie weer verbonden zijn.`,
+          host
+            ? `Wil je niet wachten? Dan ${s.holdNaam ? 'verwijder je ' + s.holdNaam : 'speel je alleen verder'} en gaat het spel door.`
+            : 'Voer de code opnieuw in; de wereld van de ander wacht op je. Of stop met samen spelen en speel verder waar je was.',
         ],
         buttons: [{ act: 'hervat', label: 'Opnieuw verbinden', primary: true }, { act: 'verbreek', label: host ? 'Niet wachten' : 'Stoppen' }, { act: 'diag', label: 'Verbinding testen' }],
       });

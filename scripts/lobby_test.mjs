@@ -431,4 +431,18 @@ t('#779: een kick of nieuwe kamer ongeldigt een aanbod dat nog onderweg is', () 
   assert.equal((src.match(/roomGen\+\+; \/\/ #779: een aanbod dat nog onderweg is/g) || []).length, 2, 'zowel een nieuwe kamer als de kamerrotatie na een kick ongeldigt het oude aanbod');
 });
 
+// #985 punt 29: het scherm "Verbinding weg" zei "het spel staat stil", maar de rest speelt door
+// zodra de opdracht de weggevallen speler niet nodig heeft (holdBeleid). De tekst moet kloppen
+// voor de rol die hem leest.
+t('het wachtscherm belooft geen stilstand die er niet is (#985)', () => {
+  const host = L.view({ ...L.createLobby(APP), step: 'verbroken', rol: 'host', holdNaam: 'Sanne', spelers: [{ slot: 0, naam: 'Tammo' }, { slot: 1, naam: 'Sanne' }] });
+  const gast = L.view({ ...L.createLobby(APP), step: 'verbroken', rol: 'gast', holdNaam: 'Tammo', spelers: [{ slot: 0, naam: 'Tammo' }] });
+  assert.equal(host.title, 'Verbinding weg');
+  assert.match(host.lines[0], /wereld staat stil/, 'de wereld, niet "het spel"');
+  assert.doesNotMatch(host.lines[0], /Het spel staat stil/, 'geen onjuiste belofte meer');
+  assert.match(host.lines[1], /verwijder je Sanne/, 'de host ziet wat hij kan doen');
+  assert.match(gast.lines[1], /wereld van de ander wacht op je/, 'de gast weet dat er gewacht wordt');
+  assert.deepEqual(gast.buttons.map((b) => b.act), ['hervat', 'verbreek', 'diag']);
+});
+
 console.log(`lobby_test: ${n}/${n} ok`);
