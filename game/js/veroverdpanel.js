@@ -10,6 +10,8 @@ import { fillBars } from './motion.js';
 import { setUserWaypoint, formatDistance } from './routing.js';
 import { hoofdspeler } from './players.js';
 import { beleidOffers, koopBeleid } from './beleidswinkel.js';
+import { strekenStand } from './explorationlive.js';
+import { TRAVEL_BONUS } from './verkenpunten.js';
 
 const bars = new Map();
 let cssAan = false;
@@ -112,7 +114,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
     const stats = `<div class="pm-stats vo-stats">` +
       `<span class="pm-stat" data-tone="accent"><b>${s.klaar}</b><span>van ${s.totaal} gebieden veroverd</span><span class="m-bar${s.klaar ? ' on' : ''}"><i data-bar="vo-gebieden" data-w="${s.pct}"></i></span></span>` +
       `<span class="pm-stat"><b>${s.kaartGedaan}</b><span>van ${s.kaartTotaal} buurten op de kaart verkend (${s.kaartPct}%)</span><span class="m-bar${s.kaartGedaan ? ' on' : ''}"><i data-bar="vo-kaart" data-w="${s.kaartPct}"></i></span></span>` +
-      volgendeStats(taken) + `</div>`;
+      volgendeStats(taken) + strekenStats() + `</div>`;
     // #906: de eerstvolgende taken staan direct in beeld als kaarten, met per kaart één actie:
     // een doel op de kaart zetten. De gegevens komen uit volgendeTaken(), dezelfde bron als "Te doen".
     const nogTitel = taken.length && Number.isFinite(taken[0].totaal)
@@ -131,7 +133,7 @@ export function renderVeroverdPanel(el, sluit = null, world = null) {
       'Eierballen, losse geheimen, postgame, lucht en dorpsuitjes tellen bewust niet mee; die staan in hun eigen lijst.</p></section>';
     // #906: de kop, de stand, de taken en de uitleg staan samen in één scrolvlak boven de lijst,
     // zodat de taken altijd in beeld beginnen (en op 720p niet onder de vouw verdwijnen).
-    el.innerHTML = `<div class="vo-top">${hero}${stats}${volgende}${regel}</div>` +
+    el.innerHTML = `<div class="vo-top">${hero}${stats}${volgende}${regel}${strekenUitleg()}</div>` +
       `<div class="m-main"><div class="m-list pa-list lb-list">${g.lijst}</div><aside class="m-pane pa-pane lb-pane gb-pane" aria-live="polite">${g.pane}${beleidHtml(world)}</aside></div>`;
     fillBars(el, bars);
   };
@@ -186,4 +188,24 @@ function volgendeStats(lijst) {
   const t = lijst[0];
   const nog = Math.max(0, (Number.isFinite(t.totaal) ? t.totaal : 0) - t.klaar);
   return `<span class="pm-stat"><b>${nog}</b><span>taken tot de titel van ${esc(t.gebied)}</span></span>`;
+}
+
+// #985 punt 41: de streken hadden een stempel en 25% reisvoordeel, maar nergens stond hoe ver je
+// was. Deze stat toont de telling en, in de uitleg eronder, per streek wat er nog open is.
+function strekenStats() {
+  let st = null;
+  try { st = strekenStand(); } catch (e) { return ''; }
+  if (!st || !st.totaal) return '';
+  return `<span class="pm-stat" data-tone="accent"><b>${st.klaar}</b><span>van ${st.totaal} streken verkend</span>` +
+    `<span class="m-bar${st.klaar ? ' on' : ''}"><i data-bar="vo-streken" data-w="${st.pct}"></i></span></span>`;
+}
+
+function strekenUitleg() {
+  let st = null;
+  try { st = strekenStand(); } catch (e) { return ''; }
+  if (!st || !st.totaal) return '';
+  const rijen = st.rijen.map((r) => `<li><span class="one">${esc(r.naam)}</span><span class="vo-soort-tel">${r.stempel ? 'stempel' : r.ontdekt ? 'ontdekt' : 'nog niet gezien'}</span></li>`).join('');
+  return `<section class="vo-streken" aria-label="Streken"><b>Streken</b>` +
+    `<p class="vo-regel">Elke streek met een stempel geeft ${Math.round(TRAVEL_BONUS * 100)}% reisvoordeel naar die streek. ` +
+    `${st.klaar} van ${st.totaal} heeft een stempel, ${st.gezien} heb je gezien.</p><ul class="vo-soorten">${rijen}</ul></section>`;
 }

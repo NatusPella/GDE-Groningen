@@ -16,6 +16,7 @@ import {
   areasFromVisits, awardAreaStamp, hasAreaStamp, areaLabels, travelFactor, isHiddenOnMap,
   areaName, areaForPoint,
 } from './verkenpunten.js';
+import { STREKEN } from './regioleven.js';   // #985: de namen en de telling van de acht streken
 
 const ENTRY_CHECK_S = 1;      // how often the player's own position is laid along the streken
 const VIEWPOINT_R = 22;       // metres from an uitkijkpunt where its E-action works
@@ -72,6 +73,21 @@ export const isViewpointUsed = (point) => !!point && usesPoint(getExplorationPro
 export const explorationLabels = () => areaLabels(getExplorationProfile());
 // reisvoordeel voor een bestemming: 1, of 1 - TRAVEL_BONUS voor een helemaal verkende streek
 export const travelFactorFor = (x, y) => travelFactor(getExplorationProfile(), x, y);
+
+// #985 punt 41: de stand van de streken als één telling ("3 van 8 verkend"), met per streek of
+// hij ontdekt is en of er een stempel op staat. De kaart toont alleen de ontdekte namen; dit is
+// wat het menu nodig heeft om te laten zien hoeveel er nog open is.
+// `profiel` is optioneel, zodat de test de regel zonder opslag kan naspelen.
+export function strekenStand(profiel = null) {
+  const p = profiel || getExplorationProfile();
+  const rijen = STREKEN.map((s) => ({
+    id: s.id, naam: s.name,
+    ontdekt: areaIsKnown(p, s.id),
+    stempel: hasAreaStamp(p, s.id),
+  }));
+  const klaar = rijen.filter((r) => r.stempel).length;
+  return { rijen, klaar, gezien: rijen.filter((r) => r.ontdekt).length, totaal: STREKEN.length, pct: STREKEN.length ? Math.round((klaar / STREKEN.length) * 100) : 0 };
+}
 
 // --- de tik langs de speler --------------------------------------------------
 

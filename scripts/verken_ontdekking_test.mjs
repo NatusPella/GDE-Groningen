@@ -273,5 +273,18 @@ const punten = uitkijkpunten(kits, MENU_PLEKKEN, STREKEN);
   ok(/Samen spelen|gast/i.test(unreleased), 'de Samen spelen-regel staat erbij');
 }
 
+// #985 punt 41: de stand van de streken was nergens zichtbaar: wel een stempel en reisvoordeel,
+// maar geen teller ("3 van 8 verkend"). De regel is puur en krijgt het profiel mee.
+const { strekenStand } = await import('../game/js/explorationlive.js');
+const leeg = strekenStand(newExplorationProfile());
+ok(leeg.totaal === STREKEN.length && leeg.klaar === 0 && leeg.gezien === 0, 'een nieuwe speler: 0 van 8 streken');
+ok(leeg.rijen.length === STREKEN.length && leeg.rijen.every((r) => r.naam && !r.ontdekt && !r.stempel), 'elke streek staat in de lijst, niets ontdekt');
+const half = strekenStand({ ...newExplorationProfile(), streken: ['eemsdelta', 'oldambt'], stempels: ['eemsdelta'] });
+ok(half.gezien === 2 && half.klaar === 1, 'twee gezien, een met stempel');
+ok(half.pct === Math.round((1 / STREKEN.length) * 100), 'het percentage telt alleen de stempels');
+ok(half.rijen.find((r) => r.id === 'eemsdelta').stempel && !half.rijen.find((r) => r.id === 'oldambt').stempel, 'per streek klopt de stand');
+const alle = strekenStand({ ...newExplorationProfile(), streken: STREKEN.map((s) => s.id), stempels: STREKEN.map((s) => s.id) });
+ok(alle.klaar === STREKEN.length && alle.pct === 100, 'alles verkend is 8 van 8 en 100%');
+
 console.log(fails ? `${fails} of ${n} verken-ontdekkingschecks failed` : `verken_ontdekking_test: ${n} checks ok (${punten.length} uitkijkpunten, ${STREKEN.length} streken)`);
 process.exit(fails ? 1 : 0);
