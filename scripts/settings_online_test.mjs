@@ -86,6 +86,19 @@ t('de nee blijft ook staan bij Standaard herstellen', async () => {
   assert.equal(S.getSettings().onlineMeedoen, false);
 });
 
+// Het hele online-profiel hoort bij die uitzondering, niet alleen de naam en de keuze:
+// zonder de kleur sprong je avatar terug naar blauw, en zonder de vink span het spel
+// opnieuw om toestemming terwijl het antwoord bewaard bleef (#QoL).
+t('het online-profiel blijft heel bij Standaard herstellen', async () => {
+  zetBestand({ onlineNaam: 'Sanne', onlineKleur: '#ff00aa', multiplayerConsentRemembered: true, uiScale: 1.4, v: 10 });
+  const S = await laad();
+  S.resetSettings();
+  assert.equal(S.getSettings().onlineNaam, 'Sanne', 'de naam blijft');
+  assert.equal(S.getSettings().onlineKleur, '#ff00aa', 'de kleur blijft');
+  assert.equal(S.getSettings().multiplayerConsentRemembered, true, 'het "niet meer vragen"-vinkje blijft');
+  assert.equal(S.getSettings().uiScale, 1, 'gewone instellingen gaan wel terug');
+});
+
 t('naar null terugzetten kan niet per ongeluk via een lege waarde', async () => {
   zetBestand({ onlineMeedoen: true, v: 10 });
   const S = await laad();
