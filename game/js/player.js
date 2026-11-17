@@ -41,6 +41,7 @@ import { seatedOf } from './occupants.js';
 import { bijInstapdeur, uitstapPunt, deurBijSpeler, deurNaam, openDeurVoor, openDeurVoorRol, trekPunt, TREK_BEREIK, TREK_SPEED } from './vehicledoors.js';
 import { ejectPassenger } from './pedestrians.js';
 import { isPassief } from './cooppvp.js';
+import { maakStuckStand, stepStuck, STUCK_TEKST } from './vehiclehint.js';   // #985 punt 46
 export { resolveBuildingCollisions };
 
 const BIKE_SPRINT_S = 2.5;
@@ -126,6 +127,7 @@ export class Player {
     this.climb = null;
     this.climbSpot = null;
     this.climbScanAt = 0;
+    this.stuck = maakStuckStand();   // #985 punt 46: gas geven zonder bewegen
   }
 
   update(dt, world) {
@@ -1063,6 +1065,13 @@ export class Player {
         v._copHeatT = 5;
         if (!v._copHint) { v._copHint = true; world.addMessage('Opgevoerde brommer: de politie let op je', 4, { kind: 'tip', key: 'moped-tuned' }); }
         reportCrime(world, 'tunedMoped', { vehicle: v });
+      }
+    }
+    // #985 punt 46: blijft de speler gas geven zonder te bewegen, dan zegt de HUD waar de uitweg
+    // zit ("Vastgelopen? Zet me vrij" in Overzicht). Eén keer per situatie, niet elke frame.
+    if (world && world.addMessage && v === this.inVehicle) {
+      if (stepStuck(this.stuck, { gas: throttle !== 0, speed: v.speed, dt })) {
+        world.addMessage(STUCK_TEKST, 6, { kind: 'tip', key: 'voertuig-vast' });
       }
     }
     v.gripK = world && !v.isBoat ? roadGrip(world, v.x, v.y, v.surface) * MODS.grip : 1;
