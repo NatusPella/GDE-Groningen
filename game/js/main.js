@@ -170,6 +170,7 @@ import { initSikkomFeed, updateSikkomFeed } from './sikkomfeed.js';
 import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { initLoading, setLoadProgress, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
+import { voorlaadTekst } from './loadlogic.js';   // #985 punt 31: wat er nog open is tijdens het voorladen
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
 import { initPigeonSpots, updatePigeonSpots, tryPigeonSpotInteract } from './pigeonspots.js';
 import { initSideJobs, updateSideJobs, trySideJobInteract } from './sidejobs.js';
@@ -362,6 +363,10 @@ function waitForStart(world, ready) {
     }, () => { readyDone = true; });
     else readyDone = true;
     let calm = 0, frames = 0, slowRun = 0, worst = 0;
+    // #985 punt 31: deze lus kan tot 25 seconden duren en stond al die tijd op dezelfde regel.
+    // Nu zegt hij elke seconde wat er nog open is (gebouwen, wegen, de achtergrondtaak), zodat
+    // de speler ziet dat er iets gebeurt en hoe ver het is.
+    let lastStatus = 0;
     while (performance.now() - t0 < START_WARM_MS) {
       const f0 = performance.now();
       try { tick(1 / 60); render(1 / 60); } catch (e) { console.warn('startgebied voorladen', e); break; }
@@ -373,6 +378,11 @@ function waitForStart(world, ready) {
       const open = sp.buildings + sp.roads + prewarmPending() + (readyDone ? 0 : 1);
       calm = open === 0 && slowRun === 0 ? calm + 1 : 0;
       if (calm >= START_WARM_CALM) break;
+      const nu = performance.now();
+      if (nu - lastStatus > 1000) {
+        lastStatus = nu;
+        setLoadingStatus(voorlaadTekst(sp, prewarmPending(), readyDone));
+      }
       await yieldToPaint();
     }
     // De montage komt meteen na het laadscherm en springt langs een tiental

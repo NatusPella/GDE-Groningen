@@ -92,3 +92,18 @@ export function buildLines(kind, lead, tips) {
   for (const t of tips) lines.push(['Wist je dat', t]);
   return lines;
 }
+
+// #985 punt 31: de regel onder het laadscherm tijdens het voorladen van het startgebied. De lus
+// kan tot 25 seconden duren; zonder deze tekst staat al die tijd dezelfde regel stil. Wat er
+// overblijft is concreet: gebouwen, wegen, en de achtergrondtaak (de Ommeland-indeling en de
+// kaartbeelden). Puur, zodat de test hem zonder wereld kan naspelen.
+export function voorlaadTekst(sp = {}, prewarm = 0, readyDone = true) {
+  const delen = [];
+  const b = Number(sp.buildings) || 0, r = Number(sp.roads) || 0, p = Number(prewarm) || 0;
+  if (b > 0) delen.push(`${b} ${b === 1 ? 'gebouw' : 'gebouwen'}`);
+  if (r > 0) delen.push(`${r} ${r === 1 ? 'weg' : 'wegen'}`);
+  if (p > 0) delen.push(`${p} ${p === 1 ? 'stuk' : 'stukken'} buurt`);
+  if (!readyDone) delen.push('de achtergrondkaart');
+  if (!delen.length) return 'De buurt rond je startpunt wordt klaargezet';
+  return `De buurt rond je startpunt wordt klaargezet: nog ${delen.join(', ')}`;
+}

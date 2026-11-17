@@ -1,5 +1,5 @@
 // Pure logic of the load screens (game/js/loadlogic.js):  node scripts/loadlogic_test.mjs
-import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending } from '../game/js/loadlogic.js';
+import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, voorlaadTekst } from '../game/js/loadlogic.js';
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 
@@ -110,5 +110,16 @@ ok(boot.includes('bt-pegi') && boot.includes('>18<') && !/bt-desc|Geweld|verzonn
 ok(!/blur\(/.test(html.slice(html.indexOf('#loading .bt-bg'), html.indexOf('#loading .bt-veil'))), 'boot picture is not blurred');
 ok(!/blur\(/.test(fs.readFileSync(new URL('../game/js/loadscreen.css', import.meta.url), 'utf8').split(/\r?\n/).filter((l) => /ls-bg/.test(l)).join('')), 'load picture is not blurred');
 ok(/pickImage\(world, place, mission\)\s*\{\s*if \(mission\) return missionPicture\(mission\)/.test(src), 'a mission picks its own picture');
+// #985 punt 31: de regel onder het laadscherm tijdens het voorladen zegt wat er nog open is.
+ok(voorlaadTekst({}, 0, true) === 'De buurt rond je startpunt wordt klaargezet', 'niets open: de gewone regel');
+{
+  const vol = voorlaadTekst({ buildings: 3, roads: 1 }, 5, false);
+  ok(/nog 3 gebouwen/.test(vol), 'de gebouwen');
+  ok(/1 weg/.test(vol), 'de wegen, in het enkelvoud');
+  ok(/5 stukken buurt/.test(vol), 'de prewarm');
+  ok(/de achtergrondkaart/.test(vol), 'de taak op de achtergrond');
+}
+ok(voorlaadTekst({ buildings: 1 }, 0, true) === 'De buurt rond je startpunt wordt klaargezet: nog 1 gebouw', 'enkelvoud');
+
 console.log(`${n - fails}/${n} loadlogic`);
 process.exit(fails ? 1 : 0);
