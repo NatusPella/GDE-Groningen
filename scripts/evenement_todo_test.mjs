@@ -58,4 +58,15 @@ t('de selectie pakt het eerste evenement en weet of het loopt', () => {
   assert.equal(kies([], 12), null);
 });
 
+// #985 punt 38: de agenda in het menu toonde alleen de kalenderdagen, niet de zomerevenementen.
+// Je kon dus niet vooruit plannen naar de kermis in Zuidbroek; die verscheen pas op de dag zelf.
+t('#985: de agenda noemt de komende zomerevenementen', () => {
+  const ui = fs.readFileSync(new URL('../game/js/todoui.js', import.meta.url), 'utf8');
+  assert.match(ui, /import \{ upcoming as upcomingEvents, KINDS \} from '\.\/evenementen\.js'/, 'de agenda leest de evenementen');
+  assert.match(ui, /upcomingEvents\(dagen, 4\)/, 'de komende vier evenementen');
+  assert.match(ui, /\(KINDS\[u\.ev\.kind\] \|\| \{\}\)\.icon \|\| 'vlag'/, 'elk evenement krijgt zijn eigen pictogram');
+  assert.match(ui, /feest\.join\(''\)/, 'ze staan in dezelfde lijst als de kalenderdagen');
+  assert.match(ui, /!sp && !list\.length && !feest\.length/, 'de lege melding houdt rekening met de evenementen');
+});
+
 console.log(`evenement_todo_test: ${n} controles ok`);

@@ -21,7 +21,8 @@ import { getOverzicht } from './gebiedenlive.js';
 import { samenvatting as gebiedenSamenvatting } from './gebieden.js';
 import { fillBars, countTo } from './motion.js';
 import { placeShot } from './placeshot.js';
-import { todayInfo, todaySpecial, upcoming } from './calendarday.js';
+import { todayInfo, todaySpecial, upcoming, today } from './calendarday.js';
+import { upcoming as upcomingEvents, KINDS } from './evenementen.js';
 import { calIcon } from './calendar.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -238,13 +239,18 @@ function heroHtml(world) {
     `${sv.canSkip ? `<button type="button" class="m-bt" data-story-skip>${esc(sv.skipLabel)}</button>` : ''}</div>${goalLine(world)}</article>`;
 }
 
-// Today and the coming special days (calendarday.js)
+// Today and the coming special days (calendarday.js), plus the summer events (evenementen.js).
+// #985 punt 38: de zomerevenementen stonden hier niet in, dus je kon niet vooruit plannen naar de
+// kermis in Zuidbroek; ze verschenen pas op de dag zelf in Te doen.
 function agendaHtml(world) {
   const t = todayInfo(world), sp = todaySpecial(world);
   const list = upcoming(world, 4).filter((u) => !sp || u.s.id !== sp.id);
   const item = (icon, name, when, on) => `<li${on ? ' data-on' : ''}>${calIcon(icon, 'ov-ag-ic')}<b>${esc(name)}</b><span class="mut">${esc(when)}</span></li>`;
-  const inner = `<ul class="ov-agenda">` + (sp ? item(sp.icon, sp.name, 'vandaag', true) : '') + list.map((u) => item(u.s.icon, u.s.name, u.label, false)).join('') +
-    (!sp && !list.length ? '<li><span class="mut">Geen bijzondere dagen meer. Het blijft zomer.</span></li>' : '') + '</ul>';
+  let dagen = null;
+  try { dagen = today(world); } catch (e) { dagen = null; }
+  const feest = dagen == null ? [] : upcomingEvents(dagen, 4).map((u) => item((KINDS[u.ev.kind] || {}).icon || 'vlag', u.ev.naam, u.label, false));
+  const inner = `<ul class="ov-agenda">` + (sp ? item(sp.icon, sp.name, 'vandaag', true) : '') + list.map((u) => item(u.s.icon, u.s.name, u.label, false)).join('') + feest.join('') +
+    (!sp && !list.length && !feest.length ? '<li><span class="mut">Geen bijzondere dagen meer. Het blijft zomer.</span></li>' : '') + '</ul>';
   return disc('agenda', 'Agenda', `${t.long} · ${t.nazomer ? 'de nazomer houdt aan' : `zomerdag ${t.n}`}`, inner);
 }
 
