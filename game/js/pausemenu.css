@@ -1156,7 +1156,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu.gm .m-bt.danger:hover { color: var(--ds-c-rood-tx); }
 #pause-menu.gm .m-chip[aria-checked="true"] { background: var(--ds-c-sel-vlak); color: var(--ds-c-ink-inkt); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-bord); }
 #pause-menu.gm .m-hint { color: var(--ds-c-ink-inkt); text-shadow: none; }
-#pause-menu.gm .m-kc, #pause-menu.gm .pm-ckeys .hud-key { background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); box-shadow: none; font-family: var(--ds-font-kop-v3); font-weight: 800; }
+#pause-menu.gm .m-kc, #pause-menu.gm .pm-ckeys .hud-key { background: var(--ds-c-wit); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-kop-v3); font-weight: 800; }
 #pause-menu.gm .m-kc.dark { background: transparent; color: var(--ds-c-ink-inkt); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-inkt); }
 /* schakelaar, schuif, invoer, balk */
 #pause-menu.gm .m-sw { background: var(--ds-c-papier-2); box-shadow: inset 0 0 0 var(--ds-lijn-dik) var(--ds-c-ink-inkt); }
