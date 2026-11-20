@@ -96,6 +96,19 @@ const CSS = `${SFEER_BAND_CSS}
 .lb-trap .ds-z-chip { min-height: 28px; }
 .lb-trap .ds-z-balk { grid-column: 2 / -1; }
 .lb-h3 { margin: 6px 0 0; }
+.lb-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 4px; font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); }
+.lb-crumbs b { font-weight: normal; color: var(--ink); }
+.lb-crumbs .lb-sep { opacity: 0.5; }
+.lb-hoofd { padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--g) 12%, transparent); box-shadow: inset 4px 0 0 var(--g), inset 0 0 0 1px color-mix(in srgb, var(--g) 35%, transparent); }
+.lb-hoofd.klaar { background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 4px 0 0 var(--line2); }
+.lb-hoofd p { margin: 4px 0; }
+.lb-hoofd .lb-hoofd-t { font-size: 22px; line-height: 1.25; }
+.lb-hoofd .lb-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.lb-samen { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
+.lb-samen .lb-chip { padding: 3px 12px; border-radius: 999px; font-size: max(14px, var(--menu-min, 14px)); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.lb-samen .lb-chip.ok { background: color-mix(in srgb, var(--g) 20%, transparent); }
+.lb-samen .lb-chip.slot { box-shadow: inset 0 0 0 1px var(--line2); }
+.lb-slot { margin: 2px 0 0; font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); }
 .lb-next { padding: 10px 14px 10px 16px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 3px 0 0 var(--g); }
 .lb-next.klaar { box-shadow: inset 3px 0 0 var(--line2); }
 .lb-next p { margin: 4px 0; }
@@ -232,7 +245,8 @@ function trapHtml(id, d, v) {
       const niv = i + 1;
       const cls = niv < d.niveau ? 'bereikt' : niv === d.niveau ? 'nu' : '';
       const plus = L.percentage(L.factorVoorNiveau(niv));
-      const chip = niv < d.niveau ? trapChip('succes', 'ok', 'Bereikt') : niv === d.niveau ? trapChip('selectie', 'nu', 'Nu') : trapChip('', 'nog', 'Nog niet');
+      const tekort = v ? Math.max(0, L.XP_DREMPELS[niv - 1] - v.xp) : 0;
+      const chip = niv < d.niveau ? trapChip('succes', 'ok', 'Bereikt') : niv === d.niveau ? trapChip('selectie', 'nu', 'Nu') : trapChip('', 'nog', tekort ? `Vergrendeld: nog ${nl(tekort)} punten` : 'Nog niet');
       const loon = plus ? `+${plus}% loon` : 'basisloon';
       // het huidige niveau draagt het streepje naar het volgende, met altijd een getal erbij
       const streep = niv === d.niveau && d.volgend && v
@@ -277,13 +291,27 @@ function detailHtml(profiel, id, w = null) {
     `<div class="lb-kpi"><span>${d.volgend ? `Nog tot ${esc(d.volgend)}` : 'Hoogste niveau'}</span><b>${d.volgend ? `${nl(d.nodig)}<small> punten</small>` : 'bereikt'}</b></div></div>`;
   // De volgorde is de leesorde: eerst wie je bent en waar je staat, dan de ladder, dan de ene volgende stap met de
   // startplek en de ene primaire knop, dan wat je hier doet; de langere uitleg en de gids komen pas daarna.
-  return `<div class="pm-pane-top">${sfeerBandHtml(id, { icoon: loopbaanIcoon(info.icoon, 'lb-sfeer-ico'), klein: groep })}<h2 class="m-h2 td-h2">${loopbaanIcoon(info.icoon, 'pa-ico big')}${esc(info.naam)}</h2></div>` +
+  const gedaan = banen.filter((b) => v.uniek.includes(b)).length;
+  const vergrendeld = info.titels.length - d.niveau;
+  const overzicht = `<div class="lb-samen" role="list" aria-label="Overzicht van dit vak"><span class="lb-chip${d.niveau > 1 ? ' ok' : ''}" role="listitem">Niveau ${d.niveau} van ${L.MAX_NIVEAU}</span>` +
+    `<span class="lb-chip${banen.length && gedaan === banen.length ? ' ok' : ''}" role="listitem">${banen.length ? `${gedaan} van ${banen.length} bezigheden gedaan` : 'Geen aparte bijbaan'}</span>` +
+    (vergrendeld > 0 ? `<span class="lb-chip slot" role="listitem">${vergrendeld} ${vergrendeld === 1 ? 'niveau' : 'niveaus'} nog vergrendeld</span>` : '<span class="lb-chip ok" role="listitem">Alles ontgrendeld</span>') + '</div>';
+  const waarGaat = stap && !stap.klaar && stap.waar && doelen.has(stap.waar)
+    ? `<button type="button" class="ds-z-knop lb-doel" data-todo-goal="job:${esc(stap.waar)}">Zet als doel</button>` : '';
+  const hoofd = L.isGestart(profiel, id)
+    ? `<section class="lb-hoofd${stap && stap.klaar ? ' klaar' : ''}" aria-label="Volgende stap"><p class="m-eb">Volgende stap</p>` +
+      (stap ? `<p class="lb-hoofd-t">${esc(stap.tekst)}</p>${!stap.klaar && waarTekst ? `<p class="mut">Waar: ${esc(waarTekst)}.</p>` : ''}` : '<p class="lb-hoofd-t">Hoogste niveau bereikt.</p>') +
+      (waarGaat ? `<p class="lb-link ds-zeef">${waarGaat}</p>` : '') + '</section>'
+    : '';
+  const kruimels = `<nav class="lb-crumbs" aria-label="Waar je bent"><span>Loopbanen</span><span class="lb-sep" aria-hidden="true">›</span><span>${esc(groep)}</span><span class="lb-sep" aria-hidden="true">›</span><b aria-current="page">${esc(info.naam)}</b></nav>`;
+  return kruimels + `<div class="pm-pane-top">${sfeerBandHtml(id, { icoon: loopbaanIcoon(info.icoon, 'lb-sfeer-ico'), klein: groep })}<h2 class="m-h2 td-h2">${loopbaanIcoon(info.icoon, 'pa-ico big')}${esc(info.naam)}</h2></div>` +
     `<div class="lb-kop"><p class="lb-titel"><b>${esc(d.titel)}</b> <span class="mut">· niveau ${d.niveau} van ${L.MAX_NIVEAU}</span></p><p class="mut">${esc(info.wat)}</p></div>` +
+    overzicht +
     // een vak dat je nog niet begon, opent met zijn ene knop (Loopbaan starten) boven de ladder: onder de ladder lag hij op 720p buiten beeld
-    (L.isGestart(profiel, id) ? '' : start) +
+    (L.isGestart(profiel, id) ? hoofd : start) +
     trap +
     kpi +
-    `<div class="lb-next${stap && stap.klaar ? ' klaar' : ''}">${stapHtml}<p class="mut">${doel}</p></div>` +
+    `<div class="lb-next${stap && stap.klaar ? ' klaar' : ''}">${L.isGestart(profiel, id) ? '' : stapHtml}<p class="mut">${doel}</p></div>` +
     (L.isGestart(profiel, id) ? start : '') +
     bezigheden +
     `<div class="lb-blok"><h3 class="m-eb lb-h3">Over dit vak</h3>` +
@@ -298,7 +326,7 @@ function bezighedenHtml(id, v, banen) {
   const volgende = banen.find((b) => !v.uniek.includes(b) && doelen.has(b)) || banen.find((b) => doelen.has(b));
   const rijen = banen.map((b) => {
     const klaar = v.uniek.includes(b);
-    const stand = klaar ? 'Gedaan' : doelen.has(b) ? 'Nu te kiezen' : 'Nog niet gedaan';
+    const stand = klaar ? 'Gedaan' : doelen.has(b) ? 'Nu te kiezen' : v.xp > 0 ? 'Nog niet gedaan, nu niet te kiezen' : 'Vergrendeld: begin eerst deze loopbaan';
     return `<li class="${klaar ? 'klaar' : ''}">${CHECK}<span class="lb-bz"><span>${esc(NAMEN.get(b) || b)}</span><span class="mut">${stand}</span></span>` +
       `${b === volgende ? '<span class="lb-volg">Volgende klus</span>' : ''}` +
       `${doelen.has(b) ? `<button type="button" class="m-bt lb-doel" data-todo-goal="job:${esc(b)}">Zet als doel</button>` : ''}</li>`;
