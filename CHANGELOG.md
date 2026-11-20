@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Loopbanen: een kruimelpad, een overzicht (niveau, bezigheden gedaan, wat nog vergrendeld is) en de volgende stap als hoofdactie bovenaan het vak; vergrendelde niveaus en bezigheden zeggen waarom.
+- Spullen: de groepen heten Werpspullen en Verzamelingen, Q en E wisselen de groep, aantallen staan op de kaart (×3), namen worden niet meer afgekapt, eten kun je met X weggooien en de acties tonen hun toets; een lege groep zegt waar je het vindt.
+
 ## [0.64.0] - 2026-11-20
 
 Samen spelen met vier, een nieuwe opening, een echte taxi en trein en een flinke ronde aankleding van de missies. Eerste build voor de speeltest met vier spelers.
