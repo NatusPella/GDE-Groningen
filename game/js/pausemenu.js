@@ -60,7 +60,7 @@ import { renderOverview, renderTodo, renderTodoStory, todoClick, todoFocus, todo
 import { isPlayAheadOpen } from './todo.js';
 import { renderVerhaal, verhaalClick, verhaalSummary, disposeVerhaalViewer, selectVerhaalCharacter } from './verhaalui.js';
 import { anyFresh } from './characters.js';
-import { renderSpullen, spullenClick, spullenFocus, spullenEnter, zetSpullenZoek, DELEN } from './spullen.js';
+import { renderSpullen, spullenClick, spullenFocus, spullenEnter, spullenWeggooi, zetSpullenZoek, DELEN } from './spullen.js';
 import { phoneClick, phoneUnread, characterForSender } from './phone.js';
 import { takeNoticeThread } from './phonefeed.js';
 import { getErrorLog, errorReport, clearErrorLog, onErrorLogChange } from './errorlog.js';
@@ -434,7 +434,7 @@ const HINTS = {
   todo: [[['↑', '↓'], 'kiezen'], [['Enter'], 'zet als doel'], [['Esc'], BACK, 'back']],
   map: [[['Klik'], 'plek kiezen'], [['Q', 'E'], 'onderdeel'], [['M'], 'sluiten', 'resume'], [['Esc'], BACK, 'back']],
   verhaal: [[['↑', '↓'], 'kiezen'], [['Enter'], 'kiezen of bellen'], [['Q', 'E'], 'tabblad'], [['Esc'], BACK, 'back']],
-  spullen: [[['↑', '↓'], 'kiezen'], [['Enter'], 'gebruiken'], [['Q', 'E'], 'onderdeel'], [['Esc'], BACK, 'back']],
+  spullen: [[['↑', '↓'], 'kiezen'], [['Enter'], 'gebruiken'], [['X'], 'weggooien'], [['Q', 'E'], 'groep'], [['Esc'], BACK, 'back']],
   garage: [[['↑', '↓'], 'kiezen'], [['Enter'], 'afleveren of kopen'], [['Q', 'E'], 'soort'], [['Esc'], BACK, 'back']],
   prestaties: [[['↑', '↓'], 'kiezen'], [['Enter'], 'openen'], [['Q', 'E'], 'weergave'], [['Esc'], BACK, 'back']],
   loopbaan: [[['↑', '↓'], 'kiezen'], [['Enter'], 'openen'], [['Q', 'E'], 'onderdeel'], [['Esc'], BACK, 'back']],
@@ -975,7 +975,7 @@ export function initPauseMenu(w) {
           <section data-panel="spullen" class="pm-panel pm-col pm-tabbed" hidden><div class="pm-inner pm-spullen">
             <div class="pm-spulbar"><label class="m-inp pm-csearch">${icon('search')}
               <input type="search" data-spul-search placeholder="Zoek in je spullen, bijv. fiets, kast of stempel" aria-label="Zoek in je spullen" autocomplete="off" spellcheck="false"></label>
-              <div class="pm-chips pm-spulchips" role="group" aria-label="Deel van je spullen">${DELEN.map(([id, label]) => `<button type="button" class="m-chip" data-spul-deel="${id}" aria-pressed="${id === 'alles'}">${label}</button>`).join('')}</div>
+              <div class="pm-chips pm-spulchips" role="tablist" aria-label="Deel van je spullen (Q en E wisselen)">${DELEN.map(([id, label]) => `<button type="button" role="tab" class="m-chip" data-spul-deel="${id}" aria-pressed="${id === 'alles'}" aria-selected="${id === 'alles'}">${label}</button>`).join('')}</div>
             </div>
             <div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div></section>
           <section data-panel="garage" class="pm-panel pm-col" hidden><div class="pm-inner pm-garage"></div></section>
@@ -1306,6 +1306,12 @@ function onKey(e) {
   if (k === 'Escape' || k === 'Backspace') {
     consume(e);
     goBack();
+  } else if (lower === 'x' && tab === 'spullen' && t && t.dataset && t.dataset.spul && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    // X op een kaart in Spullen: weggooien, als het kan (nu eten)
+    consume(e);
+    spullenWeggooi(activePanel(), t.dataset.spul, spullenApi);
+    const paneel = activePanel();
+    if (!paneel.contains(document.activeElement)) focusEl(paneel.querySelector('[data-spul]'));
   } else if (lower === 'm' && !prestart) {
     consume(e);
     if (tab === 'map') setOpen(false);

@@ -36,23 +36,26 @@ const ICON = {
 const SECTIONS = [
   ['geld', 'Geld'],
   ['wapens', 'Wapens'],
-  ['werp', 'Werpspul'],
+  ['werp', 'Werpspullen'],
   ['kleding', 'Kleding'],
   ['eten', 'Eten'],
   ['thuis', 'Thuis'],
-  ['kaart', 'Kaarten & verzamelingen'],
-  ['upgrade', 'Upgrades'],
+  ['kaart', 'Verzamelingen'],
+  ['upgrade', 'Uitrusting: upgrades'],
 ];
 
 // Wat er staat als een categorie nog leeg is: waar je het vindt (#435)
 const EMPTY = {
+  wapens: 'Nog geen wapens. Pang & Zo verkoopt ze; je vuisten heb je altijd bij je.',
+  kleding: 'Nog geen kleding. Stoer & Stads heeft een nieuw pak voor je.',
+  kaart: 'Nog niets verzameld. Kijk bij Te doen waar je mee kunt beginnen.',
   werp: 'Nog niets om te gooien. Pang & Zo verkoopt het.',
   eten: 'Nog niets te eten. De toonbank verkoopt snacks; wat je vangt, gaat mee naar huis.',
   thuis: 'Nog geen meubels. EIKEA heeft ze; thuis zet je ze neer.',
   upgrade: 'Nog geen upgrades. Knal & Kolder Tuning en Spaak & Band helpen je graag.',
 };
 // Categorieen die ook leeg zichtbaar blijven, zodat je weet dat ze bestaan
-const ALWAYS = new Set(['werp', 'eten', 'thuis', 'upgrade']);
+const ALWAYS = new Set(['wapens', 'werp', 'kleding', 'eten', 'thuis', 'upgrade']);
 
 // De delen van het scherm (#435): met een druk op de knop zie je alleen wat je
 // bij je hebt, wat thuis staat of wat je verzamelt.
@@ -65,7 +68,7 @@ const DEEL_VAN = { geld: 'geld', wapens: 'uitrusting', werp: 'uitrusting', kledi
 // gebruiken dezelfde voorraad en mogen daarvoor niet van dit menu afhangen. Hier zowel
 // importeren (dit bestand gebruikt eetVoorraad en eet zelf) als doorgeven, zodat het menu en
 // de tests dezelfde namen houden.
-import { eetVoorraad, eet } from './eten.js';
+import { eetVoorraad, eet, voegEtenToe } from './eten.js';
 export { eetWaar, eetVoorraad, etenSave, applyEtenSave, voegEtenToe, eet } from './eten.js';
 
 // Wat er in een kaartje staat, als één lap tekst om in te zoeken. De beschrijving en
@@ -158,6 +161,11 @@ const SP_CSS = `<style data-spul-css>
 #pause-menu .sp-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:20px;font-size:max(17px,var(--menu-min));line-height:1.35}
 #pause-menu .sp-lrow > span:first-child{color:var(--mut);flex:none}
 #pause-menu .sp-lv{color:var(--ink);text-align:right;overflow-wrap:anywhere}
+#pause-menu [data-panel="spullen"] .m-li .nm .one{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+#pause-menu .sp-n{flex:none;margin-left:auto;padding:2px 10px;border-radius:999px;font-family:'Bebas Neue','Arial Narrow',Arial,sans-serif;font-size:22px;letter-spacing:.04em;line-height:1.1;background:rgba(240,237,228,.10);color:var(--ink)}
+#pause-menu .sp-actie{display:inline-flex;align-items:center;gap:12px}
+#pause-menu .sp-kbd{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:5px;font:600 14px/1 sans-serif;background:rgba(12,20,14,.18);box-shadow:inset 0 0 0 1px currentColor;opacity:.85}
+#pause-menu .pm-spulchips .m-chip .sp-cn{margin-left:8px;opacity:.7}
 @media (max-width:1440px){#pause-menu .sp-facts{grid-template-columns:1fr}}
 </style>`;
 
@@ -234,7 +242,8 @@ function collect(w) {
       desc: e.how === 'Zelf gevangen' ? 'Zelf gevangen aan de waterkant. Opeten kan overal, ook hier in het menu.'
         : `Meegenomen van de ${e.how.toLowerCase()}. Opeten kan overal, ook hier in het menu.`,
       rows: [['Per stuk', `+${e.hp} gezondheid`], ['Jij nu', `${Math.round(w.health)} van 100`]],
-      act: { label: 'Opeten', run: () => eet(w, e.id) } });
+      aantal: e.aantal, act: { label: 'Opeten', run: () => eet(w, e.id) },
+      weg: { label: 'Weggooien', run: () => { voegEtenToe(w, e.id, -1); return `${e.label} weggegooid`; } } });
   }
 
   const nogStempels = Math.max(0, shop.stampCard - shop.stamps);
@@ -297,7 +306,7 @@ function overviewHtml(items, w) {
 function card(it) {
   return `<button type="button" class="m-li" data-spul="${esc(it.key)}"${sel === it.key ? ' aria-current="true"' : ''}>` +
     `${svg(it.icon)}<span class="nm"><span class="one">${esc(it.title)}</span><span class="mut one">${esc(it.sub || '')}</span></span>` +
-    `${it.side ? `<span class="t g">${esc(it.side)}</span>` : ''}</button>`;
+    `${it.aantal > 1 ? `<span class="sp-n" aria-label="${it.aantal} stuks">×${it.aantal}</span>` : ''}${it.side ? `<span class="t g">${esc(it.side)}</span>` : ''}</button>`;
 }
 
 // Het detailpaneel (#929): wat het item IS, waar het vandaan komt, wat je ermee kunt
@@ -317,7 +326,8 @@ function detailHtml() {
     : '';
   const ledger = it.ledger ? moneyLedgerHtml() : '';
   let btns = '';
-  if (it.act) btns += `<button type="button" class="m-bp" data-spul-act="${esc(it.key)}">${esc(it.act.label)}</button>`;
+  if (it.act) btns += `<button type="button" class="m-bp sp-actie" data-spul-act="${esc(it.key)}">${esc(it.act.label)}<kbd class="sp-kbd">Enter</kbd></button>`;
+  if (it.weg) btns += `<button type="button" class="m-bg sp-actie" data-spul-weg="${esc(it.key)}">${esc(it.weg.label)}<kbd class="sp-kbd">X</kbd></button>`;
   if (it.link) btns += `<button type="button" class="${it.act ? 'm-bg' : 'm-bp'}" data-goto="${it.link[0]}">${esc(it.link[1])}</button>`;
   const cat = (SECTIONS.find(([c]) => c === it.cat) || [, ''])[1];
   // Het geldkaartje links zegt het bedrag en "Contant" al; daar staat de kop gewoon
@@ -377,7 +387,15 @@ export function renderSpullen(panel, w) {
   // er precies één keer en niet in het detail (dat los hertekend wordt).
   list.innerHTML = SP_CSS + hero + (secties || `<p class="m-note sp-leeg" data-spul-leeg>Niks gevonden${zoek.trim() ? ` voor "${esc(zoek.trim())}"` : ''}. ${deel === 'alles' ? 'Probeer een ander woord.' : 'Kies Alles om alles te zien.'}</p>`);
   // de knoppen boven de lijst tonen de stand (#435)
-  for (const b of panel.querySelectorAll('[data-spul-deel]')) b.setAttribute('aria-pressed', String(b.dataset.spulDeel === deel));
+  for (const b of panel.querySelectorAll('[data-spul-deel]')) {
+    const aan = b.dataset.spulDeel === deel;
+    b.setAttribute('aria-pressed', String(aan));
+    b.setAttribute('aria-selected', String(aan));
+    const n = items.filter((it) => b.dataset.spulDeel === 'alles' || DEEL_VAN[it.cat] === b.dataset.spulDeel).length;
+    let c = b.querySelector('.sp-cn');
+    if (!c && typeof document !== 'undefined') { c = document.createElement('span'); c.className = 'sp-cn'; b.appendChild(c); }
+    if (c) c.textContent = String(n);
+  }
   const zoekveld = panel.querySelector('[data-spul-search]');
   if (zoekveld && zoekveld.value !== zoek) zoekveld.value = zoek;
   panel.querySelector('.td-detail').innerHTML = detailHtml();
@@ -420,6 +438,17 @@ export function spullenEnter(panel, key, a) {
   return true;
 }
 
+// Weggooien (X op een kaart of de knop in het detail): alleen bij wat je kunt missen, nu eten.
+export function spullenWeggooi(panel, key, a) {
+  const it = byKey.get(key);
+  if (!it || !it.weg) return false;
+  note = it.weg.run() || '';
+  const kaart = panel ? panel.querySelector(kaartSel(key)) : null;
+  if (a) a.rerender(kaart);
+  note = '';
+  return true;
+}
+
 export function spullenClick(e, w, panel, a) {
   const chip = e.target.closest('[data-spul-deel]');
   if (chip) { zetSpullenDeel(chip.dataset.spulDeel); a.rerender(); return true; }
@@ -431,6 +460,8 @@ export function spullenClick(e, w, panel, a) {
     note = ''; // net als bij Enter: de melding blijft in het paneel staan, niet in de staat
     return true;
   }
+  const weg = e.target.closest('[data-spul-weg]');
+  if (weg) { spullenWeggooi(panel, weg.dataset.spulWeg, a); return true; }
   const c = e.target.closest('[data-spul]');
   if (c) { spullenFocus(panel, c); return true; }
   return false;

@@ -86,4 +86,15 @@ t('#908: Spullen begint met een kop en telt per categorie mee', () => {
   assert.match(css, /#pause-menu \.sp-cat \.sp-cbar/);
 });
 
+t('menu 21-11: groepen met Q/E, aantallen, weggooien met toetshint en lege toestanden', () => {
+  const pm = lees('pausemenu.js'), sp = lees('spullen.js');
+  assert.match(pm, /role="tablist" aria-label="Deel van je spullen/, 'de groepen zijn een tablijst, dus Q en E wisselen ze');
+  assert.ok(pm.includes("[['Q', 'E'], 'groep']"), 'de voetregel noemt Q/E als groep');
+  assert.ok(pm.includes('spullenWeggooi(activePanel(), t.dataset.spul'), 'X gooit weg op een kaart');
+  assert.match(sp, /class="sp-n"/, 'een aantal staat op de kaart');
+  assert.match(sp, /sp-kbd/, 'de acties dragen een toetshint');
+  assert.match(sp, /'Werpspullen'/); assert.match(sp, /'Verzamelingen'/);
+  for (const c of ['wapens', 'werp', 'kleding', 'eten', 'thuis', 'upgrade']) assert.ok(sp.includes(`  ${c}: '`), 'lege toestand voor ' + c);
+});
+
 console.log(`spullen_test: ${n}/${n} ok`);
