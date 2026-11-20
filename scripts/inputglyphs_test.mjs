@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { keyGlyphName, keyGlyph, padGlyph, glyph, glyphNames, GLYPH_FAMILY } from '../game/js/inputglyphs.js';
+import { keyGlyphName, keyGlyph, padGlyph, padSlotGlyph, glyph, glyphNames, GLYPH_FAMILY } from '../game/js/inputglyphs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let fails = 0, n = 0;
@@ -20,6 +20,11 @@ ok(padGlyph('ps', 0).name === 'playstation_button_cross' && padGlyph('ps', 3).na
 ok(padGlyph('deck', 3).name === 'steamdeck_button_y', 'the Deck set maps Y');
 ok(padGlyph('nope', 0) === null && padGlyph('xbox', 99) === null && glyph('keys', 'nope') === null, 'unknown set, button or name gives null');
 ok(glyphNames('keys').some((k) => k.startsWith('mouse_')), 'the keys set has mouse glyphs');
+ok(padSlotGlyph('a', 'xbox', 'A').name === 'xbox_button_a' && padSlotGlyph('a', 'switch', 'B').name === 'xbox_button_b', 'face slots follow the label of the family (Switch: the bottom button is B)');
+ok(padSlotGlyph('b', 'ps', 'circle').name === 'playstation_button_circle' && padSlotGlyph('lt', 'ps').name === 'playstation_trigger_l2', 'the shape family names face buttons by shape and triggers L2/R2');
+ok(padSlotGlyph('rb', 'deck').name === 'steamdeck_button_r1' && padSlotGlyph('start', 'deck').name === 'steamdeck_button_options', 'the Deck set maps shoulders and Options');
+ok(padSlotGlyph('lstick', 'xbox').name === 'xbox_stick_l' && padSlotGlyph('rs', 'ps').name === 'playstation_stick_r_press' && padSlotGlyph('up', 'xbox').name === 'xbox_dpad_up', 'sticks, stick presses and the d-pad map');
+ok(padSlotGlyph('lb', 'switch') === null && padSlotGlyph('view', 'ps') === null && padSlotGlyph('a', 'nope') === null, 'a family without that glyph gives null and the caller keeps its own cap');
 for (const set of Object.keys(GLYPH_FAMILY)) {
   ok(glyphNames(set).length > 0, `set ${set} has glyphs`);
   const file = path.join(ROOT, 'game', 'fonts', 'input', `input-${set}.ttf`);

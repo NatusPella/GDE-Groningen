@@ -65,3 +65,33 @@ export function keyGlyph(code) {
 
 /** Glyph names of a set, for the gallery and the tests. */
 export function glyphNames(set) { return INPUT_GLYPHS[set] ? Object.keys(INPUT_GLYPHS[set]).filter((k) => !k.endsWith('_outline')) : []; }
+
+// ---- controller slots (the slot names of controls.js PAD_LAYOUTS) -> glyph ----
+const PAD_SET = Object.freeze({ xbox: 'xbox', ps: 'ps', deck: 'deck', switch: 'xbox' });
+const PAD_PREFIX = Object.freeze({ xbox: 'xbox', ps: 'playstation', deck: 'steamdeck' });
+const SHOULDER = Object.freeze({ lb: 'l1', rb: 'r1', lt: 'l2', rt: 'r2' });
+
+/**
+ * Glyph of a controller slot ('a', 'lb', 'rt', 'up', 'lstick', 'ls', 'view', 'start') for a controller family
+ * ('xbox' | 'ps' | 'switch' | 'deck'). `face` is the label of a face button in that family ('B', 'cross'), because on a Switch
+ * the bottom button is B. Returns { set, name, char, family, outline } or null when the family has no such glyph (the caller keeps its own cap).
+ */
+export function padSlotGlyph(slot, family = 'xbox', face = '') {
+  const set = PAD_SET[family];
+  if (!set) return null;
+  const pre = PAD_PREFIX[set];
+  let name = null;
+  if (['a', 'b', 'x', 'y'].includes(slot)) {
+    const t = String(face || slot).toLowerCase();
+    name = set === 'ps' ? `playstation_button_${t}` : `${pre}_button_${t}`;
+  } else if (SHOULDER[slot]) {
+    if (family === 'switch') return null;
+    name = set === 'ps' ? `playstation_trigger_${SHOULDER[slot]}` : set === 'deck' ? `steamdeck_button_${SHOULDER[slot]}` : `xbox_${slot}`;
+  } else if (['up', 'down', 'left', 'right'].includes(slot)) name = `${pre}_dpad_${slot}`;
+  else if (slot === 'lstick' || slot === 'rstick') name = `${pre}_stick_${slot[0]}`;
+  else if (slot === 'ls' || slot === 'rs') name = `${pre}_stick_${slot[0]}_press`;
+  else if (slot === 'dpad') name = `${pre}_dpad`;
+  else if (slot === 'view' && set !== 'ps') name = set === 'deck' ? 'steamdeck_button_view' : 'xbox_button_view';
+  else if (slot === 'start' && set !== 'ps') name = set === 'deck' ? 'steamdeck_button_options' : 'xbox_button_menu';
+  return name ? glyph(set, name) : null;
+}
