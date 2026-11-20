@@ -136,7 +136,7 @@ const SP_CSS = `<style data-spul-css>
 /* De lijst hoeft geen 600 px: de kaarten zijn kort (naam, stand, pictogram) en het detail
    heeft de ruimte nodig. 320 px laat op 1280x720 het detail genoeg over voor het kasboek;
    de lijst scrollt zelf. De marge ertussen is kleiner dan de standaard 48/64 px. */
-#pause-menu [data-panel="spullen"] .td-list{width:min(320px,40%);padding-right:32px}
+#pause-menu [data-panel="spullen"] .td-list{width:min(372px,42%);padding-right:24px}
 #pause-menu [data-panel="spullen"] .m-pane{padding-left:32px}
 @media (max-width:760px){#pause-menu [data-panel="spullen"] .td-list{width:auto;max-width:100%}}
 #pause-menu .sp-dhead{display:flex;align-items:center;gap:18px;min-width:0}
@@ -163,6 +163,8 @@ const SP_CSS = `<style data-spul-css>
 #pause-menu .sp-lv{color:var(--ink);text-align:right;overflow-wrap:anywhere}
 #pause-menu [data-panel="spullen"] .m-li .nm .one{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
 #pause-menu .sp-n{flex:none;margin-left:auto;padding:2px 10px;border-radius:999px;font-family:'Bebas Neue','Arial Narrow',Arial,sans-serif;font-size:22px;letter-spacing:.04em;line-height:1.1;background:rgba(240,237,228,.10);color:var(--ink)}
+#pause-menu [data-panel="spullen"] .sp-cat .sp-gh{overflow:visible;white-space:nowrap}
+#pause-menu [data-panel="spullen"] .sp-cat .sp-cbar{width:36px}
 #pause-menu .sp-actie{display:inline-flex;align-items:center;gap:12px}
 #pause-menu .sp-kbd{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 6px;border-radius:5px;font:600 14px/1 sans-serif;background:rgba(12,20,14,.18);box-shadow:inset 0 0 0 1px currentColor;opacity:.85}
 #pause-menu .pm-spulchips .m-chip .sp-cn{margin-left:8px;opacity:.7}
