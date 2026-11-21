@@ -525,7 +525,7 @@ function begin(world, n, W) {
     return true;
   }
   if (regel && regel.soort === 'live' && regel.live) {
-    const sim = regel.maak(deeln);
+    const sim = regel.maak(deeln, world);
     if (!sim || !(hostloos || regel.start(world, sim))) return af();
     sim.uit = regel.plek ? regel.plek(world) : null;
     W.lv = sim; W.nSt = 0; W.tSt = 0;
@@ -862,7 +862,16 @@ export function wedHandleHost(world, body) {
 export function wedGastStuur(world, a) {
   const n = world.coopNet, G = gastStaat(world);
   if (!n || n.role !== 'client' || !n.session || !leesGast({ k: 'wedgast', a })) return false;
-  if (a === 'ja' || a === 'nee') { if (!G.uitn) return false; G.uitn = null; }
+  if (a === 'ja' || a === 'nee') {
+    if (!G.uitn) return false;
+    if (a === 'ja') { // antwoordJa-haak (#1157): een wedstrijd mag met Meedoen J iets meesturen (voetbal: de ratings van de gast); het gaat vóór het antwoord, zodat de host het heeft als hij start
+      const ex = haakVan(G.uitn.id).antwoordJa;
+      let ev = null;
+      try { ev = ex ? ex(world) : null; } catch (e) { ev = null; }
+      if (ev && typeof ev === 'object') n.session.sendEvent(ev);
+    }
+    G.uitn = null;
+  }
   if (a === 'nogmaals') { if (!G.uitslag || G.nogmaals) return false; if ((WEDSTRIJDEN.get(G.id) || {}).geenHerhaling) return false; G.nogmaals = true; }
   return n.session.sendEvent({ k: 'wedgast', a });
 }

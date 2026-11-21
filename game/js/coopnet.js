@@ -58,6 +58,7 @@ import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers
 import { getSettings } from './settings.js';
 import { profielNaam, profielKleur } from './lobby.js';
 import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } from './multiplayerwedstrijd.js';
+import { storeGuestRatings } from './voetbalsamen.js';
 import { wedKaartTik } from './coopwedstrijd3d.js';
 import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
 import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent, passiefVanEvent, leesPassief, leesPassiefVan, pvpSchadeEvent, isPassief, pvpAanDeGang, PVP_TEKST } from './cooppvp.js'; // passieve stand en spelers tegen elkaar (#447)
@@ -1270,6 +1271,7 @@ export function handleEvent(world, body, van = 0) {
   const n = world.coopNet;
   switch (body.k) {
     case 'bezit': return bezitEvent(world, body, van); // claims van Bezit (bezitnet.js)
+    case 'vbr': return !!n && n.role === 'host' && van >= 1 && storeGuestRatings(world, van, body); // een gast meldt zijn voetbalratings voor Meedoen J (#1157, voetbalsamen.js): alleen de host luistert
     case 'wed': return wedHandleHost(world, body); // een wedstrijd tegen elkaar van de host: uitnodiging, start, stand, uitslag (#443, multiplayerwedstrijd.js)
     case 'bijbaan': return bijbaanHandleHost(world, body); // een bijbaan van de host: uitnodiging, doel, einde (#452, coopbijbaan.js)
     case 'bijbaangast': return bijbaanHandleGast(world, body, van); // een gast antwoordt, vraagt een bijbaan te starten of helpt (alleen de host luistert)

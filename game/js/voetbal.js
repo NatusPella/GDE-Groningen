@@ -13,7 +13,9 @@ import { keyTextHtml } from './keycap.js';
 import { createBoard, mgThema, bubble, clearBubbles, pick, stopPressed, easeCamera, clamp } from './minigamekit.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import * as CL from './voetbalcarrierelive.js';
-import { matchSetup, commentaryContext } from './voetbalcarriere.js';
+import { matchSetup, commentaryContext, divisionOfMyClub } from './voetbalcarriere.js';
+import { simFactors } from './voetbalplayers.js';
+import { ratingsEvent, guestBonusFor, clearGuestRatings, guestCareerExtra } from './voetbalsamen.js';
 import { pitchPlacement } from './voetbalparken.js';
 import { registerLauncher } from './voetbalcarriereui.js';
 import { formationList } from './voetbalrules.js';
@@ -845,6 +847,10 @@ function beloonLokaal(w, g, rij, jij = null) {
   recordStat(w, 'footballMatches');
   if (rij.plek === 1) unlockAchievement(w, 'voetbal_winst');
   if (r.eigen >= 3) unlockAchievement(w, 'voetbal_hattrick');
+  if (g.online === 'gast' && CL.hasCareer()) { // de host betaalt de gast al; zijn eigen carrière krijgt het verschil en de ervaring (60%), nooit competitiepunten (#1157)
+    const x = guestCareerExtra(rij, eigenKlasse(), voetbalBeloning({ plek: rij.plek, nul: /-0\b/.test(rij.tekst || '') }).geld);
+    if (x.geld > 0 || x.xp > 0) loopbaanVerdien(w, 'buiten', x.geld, { xp: x.xp, n: 0, deel: false });
+  }
   if (jij && jij.geld > 0) { loopbaanVerdien(w, 'buiten', jij.geld, { xp: jij.xp, n: 0, uniek: 'voetbal-samen', deel: false }); w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4); }
   else if (!g.online) { const b = voetbalBeloning({ plek: rij.plek, nul: /-0\b/.test(rij.tekst || '') }); if (b.geld > 0) { loopbaanVerdien(w, 'buiten', b.geld, { xp: b.xp, n: 0, deel: false }); w.addMessage(`Beloning: €${b.geld.toLocaleString('nl-NL')}`, 4); } }
   const stats = [['Stand', `${r.gf}-${r.ga}`], ['Jouw doelpunten', String(r.eigen)]];
@@ -865,11 +871,11 @@ function beloonLokaal(w, g, rij, jij = null) {
 
 registreerWedstrijd('voetbal', {
   naam: 'Voetbal Euroborg', soort: 'live', live: liveVoetbal, minSpelers: 2,
-  maak: (deeln) => {
+  maak: (deeln, w) => {
     uitnodiging = freshOptions({ ...leesOpslag(), modus: 'vriendschappelijk' }); // een competitie speel je alleen; samen is het een vriendschappelijke wedstrijd met de gekozen tactiek
-    return makeMatch(deeln.map((d) => ({ slot: d.slot, naam: d.naam, char: d.char, bonus: voetbalBonusVan() })), { duur: uitnodiging.duur, stand: uitnodiging.stand, seed: uitnodiging.seed, tegenstander: uitnodiging.tg, formaat: uitnodiging.formaat, vorming: uitnodiging.vorming, stijl: uitnodiging.stijl, regels: leesTv().regels, timings: TV_TIMINGS });
+    return makeMatch(deeln.map((d) => ({ slot: d.slot, naam: d.naam, char: d.char, bonus: (d.slot >= 1 && guestBonusFor(w, d.slot, eigenKlasse())) || voetbalBonusVan() })), { duur: uitnodiging.duur, stand: uitnodiging.stand, seed: uitnodiging.seed, tegenstander: uitnodiging.tg, formaat: uitnodiging.formaat, vorming: uitnodiging.vorming, stijl: uitnodiging.stijl, regels: leesTv().regels, timings: TV_TIMINGS });
   },
-  start: (w, sim) => launch(w, { online: 'host', force: true, sim }),
+  start: (w, sim) => { const ok = launch(w, { online: 'host', force: true, sim }); clearGuestRatings(w); return ok; }, // de ratings van de gasten gelden voor deze ene wedstrijd
   plek: () => ({ ...GATE }),
   extra: () => (uitnodiging ? { v: encodeKickoff(uitnodiging) } : null),
   eind: () => {},
@@ -886,7 +892,10 @@ export function decodeKickoff(v) {
     formaat, vorming: cleanFormation(formaat, d[4]), stijl: ({ v: 'verdedigend', e: 'evenwichtig', a: 'aanvallend' })[d[5]] || 'evenwichtig',
   };
 }
+// De klasse van deze speler in zijn eigen carrière (de host klemt de ratings van een gast hierop); zonder carrière het laagste niveau.
+const eigenKlasse = () => { try { return CL.hasCareer() ? divisionOfMyClub(CL.getCareer()) || 'talent' : 'talent'; } catch (e) { return 'talent'; } };
 zetWedGastHaken('voetbal', {
+  antwoordJa: () => (CL.hasCareer() ? ratingsEvent(simFactors(CL.getCareer().me)) : null), // Meedoen J: de gast meldt de ratings van zijn eigen carrière (de host klemt ze); zonder carrière speelt hij met de standaardbonus
   dichtbij: (w) => !game && !hoofdspeler(w).inVehicle && Math.hypot(hoofdspeler(w).x - GATE.x, hoofdspeler(w).y - GATE.y) < 3.4,
   spiegel: (st, mijn) => makeFootballMirror(st, mijn, decodeKickoff(st.v)),
   voerIn: voerInVoetbal,

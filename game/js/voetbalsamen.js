@@ -67,3 +67,36 @@ export function guestReward({ outcome = 'verlies', goals = 0, weg = false } = {}
 }
 // De ervaring van een gast voor zijn eigen carrière (zijn profiel, niet dat van de host): een vaste, kleine hoeveelheid (60%, zoals een uitgerekende wedstrijd), zodat meespelen nooit sneller groeit dan zelf spelen.
 export const guestXpFactor = 0.6;
+
+// --- de koppeling met het net (#1157): een gast meldt zijn ratings aan de host bij Meedoen? J, de host klemt ze op de klasse van zijn eigen carrière en gebruikt ze in de sim ---------------------------------------------
+// Het bericht is een gewone JSON-gebeurtenis ({ k: 'vbr', r: ratingblok }); een oude client kent de sleutel niet en negeert hem. Het ratingblok heeft slot 0 als vulling: de host kent de afzender uit het net, nooit uit het bericht.
+export const RATINGS_KIND = 'vbr';
+export const ratingsEvent = (f) => ({ k: RATINGS_KIND, r: encodeRatings([{ slot: 0, f: clampGuestFactors(f, 'europa') }]) });
+export function readRatingsEvent(body) {
+  if (!body || body.k !== RATINGS_KIND || typeof body.r !== 'string' || body.r.length > 24) return null;
+  const d = decodeRatings(body.r, 'europa');
+  return d.length === 1 ? d[0].f : null;
+}
+// De host bewaart de ratings per afzender (alleen een gast, en alleen het laatste bericht telt); geeft true als het bericht goed was.
+export function storeGuestRatings(world, van, body) {
+  const f = readRatingsEvent(body);
+  if (!world || !(van >= 1) || !f) return false;
+  (world.voetbalRatings || (world.voetbalRatings = {}))[van] = f;
+  return true;
+}
+// De sim-bonus van een gast, geklemd op de klasse van de host; null zonder bericht (dan blijft de standaardbonus).
+export function guestBonusFor(world, slot, level = 'talent') {
+  const f = world && world.voetbalRatings && world.voetbalRatings[slot];
+  return f ? clampGuestFactors(f, level) : null;
+}
+// Na de start telt wat er was niet meer (een volgende wedstrijd vraagt de gast opnieuw); een gast die wegvalt verliest zijn ratings.
+export function clearGuestRatings(world, slot = null) {
+  if (!world || !world.voetbalRatings) return;
+  if (slot == null) world.voetbalRatings = {}; else delete world.voetbalRatings[slot];
+}
+// De beloning die de gast boven de standaard-uitkeringsregel van de wedstrijd uit zijn eigen carrière krijgt: het verschil in geld en de ervaring met de vaste factor (60%); nooit competitiepunten.
+export function guestCareerExtra(rij, level = 'talent', alBetaald = 0) {
+  const outcome = rij && rij.plek === 1 ? 'winst' : rij && rij.plek === 3 ? 'gelijk' : 'verlies';
+  const r = guestReward({ outcome, goals: (rij && rij.tijd) | 0, weg: !!(rij && rij.weg) }, level);
+  return { geld: Math.max(0, r.geld - (alBetaald | 0)), xp: Math.round(r.xp * guestXpFactor) };
+}

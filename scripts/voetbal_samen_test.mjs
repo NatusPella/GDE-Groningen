@@ -1,7 +1,7 @@
 // Test van Samen spelen bij de voetbalcarrière (#1114): scripts/voetbal_samen_test.mjs. Puur; bewaakt ook dat het netwerkprotocol niets over voetbal zegt.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { clampGuestFactors, encodeRatings, decodeRatings, assignFigures, planTeams, dropOut, guestReward, capFactor, LEVEL_CAP, MAX_PER_TEAM, guestXpFactor } from '../game/js/voetbalsamen.js';
+import { clampGuestFactors, encodeRatings, decodeRatings, assignFigures, planTeams, dropOut, guestReward, capFactor, LEVEL_CAP, MAX_PER_TEAM, guestXpFactor, ratingsEvent, storeGuestRatings, guestBonusFor, clearGuestRatings, guestCareerExtra } from '../game/js/voetbalsamen.js';
 import { makeProtagonist, simFactors } from '../game/js/voetbalplayers.js';
 
 let n = 0;
@@ -59,6 +59,33 @@ t('de beloning van een gast: geld en ervaring, nooit competitiepunten of een con
   assert.ok(guestReward({ outcome: 'winst', goals: 99 }, 'talent').geld <= 30 + 15 + 1);
   assert.ok(guestXpFactor <= 0.6);
   assert.ok(LEVEL_CAP.talent < LEVEL_CAP.kroon);
+});
+t('#1157: het ratingbericht reist van gast naar host; de host klemt, bewaart per afzender en gooit het na de start weg', () => {
+  const ev = ratingsEvent({ sprint: 9, schot: 1.1, aanname: 1, verd: 1, uit: 1 });
+  assert.equal(ev.k, 'vbr'); assert.ok(ev.r.length <= 24);
+  const w = {};
+  assert.equal(storeGuestRatings(w, 0, ev), false, 'de host stuurt zichzelf niets');
+  assert.equal(storeGuestRatings(w, 2, { k: 'vbr', r: 'x'.repeat(40) }), false);
+  assert.equal(storeGuestRatings(w, 2, { k: 'vbr', r: 'onzin' }), false);
+  assert.equal(storeGuestRatings(w, 2, ev), true);
+  assert.ok(guestBonusFor(w, 2, 'talent').sprint <= capFactor('talent') + 1e-9, 'een opgevoerde sprint wordt geklemd');
+  assert.equal(guestBonusFor(w, 3, 'talent'), null);
+  clearGuestRatings(w, 2); assert.equal(guestBonusFor(w, 2), null);
+  storeGuestRatings(w, 1, ev); storeGuestRatings(w, 2, ev); clearGuestRatings(w); assert.equal(guestBonusFor(w, 1), null);
+});
+t('#1157: de eigen carrière van een gast krijgt het verschil en 60% ervaring, nooit competitiepunten', () => {
+  const x = guestCareerExtra({ plek: 1, tijd: 2 }, 'talent', 20);
+  assert.ok(x.geld > 0 && x.xp > 0);
+  assert.deepEqual(guestCareerExtra({ plek: 1, weg: true }, 'terp', 0), { geld: 0, xp: 0 });
+  assert.equal(guestCareerExtra({ plek: 2 }, 'talent', 999).geld, 0, 'nooit negatief');
+});
+t('#1157: de koppeling staat in coopnet (alleen host) en de antwoordJa-haak vóór het antwoord', () => {
+  const nt = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
+  assert.match(nt, /case 'vbr': return !!n && n\.role === 'host' && van >= 1 && storeGuestRatings\(/);
+  const mw = fs.readFileSync(new URL('../game/js/multiplayerwedstrijd.js', import.meta.url), 'utf8');
+  assert.ok(mw.indexOf('.antwoordJa') > 0 && mw.indexOf('.antwoordJa') < mw.indexOf("return n.session.sendEvent({ k: 'wedgast', a })"));
+  const vb = fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8');
+  assert.match(vb, /antwoordJa: \(\) =>/); assert.match(vb, /guestBonusFor\(w, d\.slot/);
 });
 t('het netwerkprotocol blijft ongewijzigd: geen woord voetbal in net/protocol.js en geen nieuwe berichtsoort', () => {
   const p = fs.readFileSync(new URL('../game/js/net/protocol.js', import.meta.url), 'utf8');
