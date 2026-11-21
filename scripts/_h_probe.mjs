@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import './node3d.mjs';
+const root = new URL('../game/world/', import.meta.url);
+const S = await import('../game/js/tilestore.js');
+const TW = await import('../game/js/tileworld.js');
+const PW = await import('../game/js/provinceworld.js');
+const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (o[f] = new Uint8Array(fs.readFileSync(new URL(f, root))))) : undefined) });
+const T = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'] });
+const map = T.world; PW.initProvince({ index: T.index, world: map });
+console.log('railRoutes', (map.railRoutes||[]).length, 'stations', (map.stations||[]).length, 'country', (map.countryStations||[]).length);
+const r = (map.railRoutes||[])[0]; console.log(r && Object.keys(r), r && r.stops && r.stops.length);
+console.log(Object.keys(map.meta||{}));
