@@ -229,3 +229,33 @@ Zie het issue "Voetbalcarrière: koppel voetbalsamen.js aan coopnet.js en regist
 | Echt samen spelen | testbank-suite `alles` en de pure tegenhanger `scripts/coop/all_systems_test.mjs` | sweep, zie [COOP-SWEEP-21-11.md](COOP-SWEEP-21-11.md) |
 
 Een nieuwe module of feature toevoegen: kies het systeem in het manifest waar hij bij hoort (of voeg een systeem toe met een Samen-regel in COOP-GAST.md of in het feature-doc), draai `node scripts/coop_coverage_audit.mjs --write` en zet `--update` pas na akkoord van de coördinator op de moduleslijst.
+
+## Scenario's tegen lagen (22-11)
+
+<!-- SCENARIOS:BEGIN (gegenereerd door scripts/coop_matrix_check.mjs --write; niet met de hand aanpassen) -->
+
+Scenario's tegen lagen (ok = bewezen door een test of testbankstap, deels = met een bekende beperking, nvt = niet van toepassing met reden, GAT = nog niet bewezen). Bron: scripts/coop_matrix.json; keuring: `node scripts/coop_matrix_check.mjs`.
+
+| scenario | net | hostwissel | wegvallen | aansluiten | bank |
+| --- | --- | --- | --- | --- | --- |
+| pings | ok | ok | ok | ok | ok |
+| zinnen | ok | ok | ok | ok | ok |
+| doel | ok | ok | ok | ok | ok |
+| bezit-claims | ok | ok | ok | ok | ok |
+| radio | deels | nvt | deels | deels | deels |
+| kleding | ok | ok | nvt | ok | ok |
+| tuning | ok | ok | ok | ok | deels |
+| interieur | ok | nvt | nvt | nvt | ok |
+| muggings | ok | ok | ok | nvt | ok |
+| voetbalcarriere | ok | GAT | ok | ok | deels |
+| overgangsscenes | ok | nvt | nvt | ok | nvt |
+
+- **Gat voetbalcarriere/hostwissel** (#1157): Een hostwissel tijdens een voetbalwedstrijd is niet in een test bewezen (de wedstrijd staat op de host).
+- **Deels radio/net**: De regel (puur, op de echte bezetting van een sessie) en dat er geen radiobericht over de lijn gaat; het bericht dat de keuze van de bestuurder naar de passagiers brengt is nog niet gebouwd (docs/COOP-GAST.md, Radiozenders).
+- **Deels radio/wegvallen**: Wie uitstapt of wegvalt neemt zijn stem mee (dropVote), puur bewezen; het voertuig houdt zijn zender.
+- **Deels radio/aansluiten**: Wie later instapt volgt de bestuurder en een dichte (geheime) zender valt terug op G-Music, puur bewezen; zonder bericht is er geen echte instap te bewijzen.
+- **Deels radio/bank**: Alleen dat elke speler zijn eigen zender houdt en dat er niets in de spelerslijst staat; samen in een voertuig luisteren is nog niet te bewijzen.
+- **Deels tuning/bank**: Het bericht loopt door de lezer van de host in elk venster; een echte levering van een eigen auto met tuning in andermans wereld doet de stap gastrit (suite gastacties) nog zonder tuning.
+- **Deels voetbalcarriere/bank**: Alleen dat de wedstrijd bij elk venster geregistreerd is en dat het ratingblok geldig is; een hele wedstrijd in echte vensters (uitnodiging, uitslag, beloning) is nog geen stap (suite wedstrijd doet de race).
+
+<!-- SCENARIOS:END -->

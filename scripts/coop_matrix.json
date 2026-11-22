@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "note": "Bron van scripts/coop_matrix_check.mjs (22-11). De matrix legt de scenario's van Samen spelen (rijen) tegen de lagen waarop ze bewezen moeten zijn (kolommen): net = een echte of geheugensessie zonder Electron (scripts/coop/*_test.mjs), hostwissel, wegvallen, aansluiten en bank = een testbankstap of suite voor de echte run met drie instanties (scripts/coop/testbank.mjs + coop.page.js; niet gedraaid door de agent). Elke cel is een test met bewijsregels ({ test, bewijst: [stukjes van een testtitel] }, optioneel deels met reden), niet van toepassing ({ nvt: reden }) of een gat ({ gat: reden, issue }). Een cel die niets zegt kan niet; een test of een titel die verdwijnt, een stap die niet meer bestaat of in het programma of de keuring ontbreekt, is een fout. feature verwijst naar een systeem in scripts/coop_coverage.json.",
+ "kolommen": ["net", "hostwissel", "wegvallen", "aansluiten", "bank"],
+ "scenarios": [
+  {
+   "id": "pings",
+   "naam": "Pings (7, 8, 9) en een ping op een gekozen kaartpunt",
+   "feature": "pings",
+   "cellen": {
+    "net": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["ping: een ping van een gast staat bij de host", "ping op een gekozen kaartpunt (pingGoal)", "ping van een geblokkeerde speler"] },
+    "hostwissel": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["hostwissel: vaste zinnen, dempen, ping"] },
+    "wegvallen": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["de host valt hard weg: de opvolger neemt over"] },
+    "aansluiten": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["wegvallen: een gast die weggaat laat zijn claims"] },
+    "bank": { "suite": "alles", "stap": "ping" }
+   }
+  },
+  {
+   "id": "zinnen",
+   "naam": "Vaste zinnen, emotes, dempen en blokkeren (opt-in)",
+   "feature": "zinnen",
+   "cellen": {
+    "net": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["vaste zinnen: zonder opt-in", "vaste zinnen: alleen een bekend id", "vaste zinnen: geblokkeerd en gedempt"] },
+    "hostwissel": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["hostwissel: vaste zinnen, dempen, ping"] },
+    "wegvallen": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["de host valt hard weg: de opvolger neemt over"] },
+    "aansluiten": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["wegvallen: een gast die weggaat laat zijn claims"] },
+    "bank": { "suite": "alles", "stap": "zinnen" }
+   }
+  },
+  {
+   "id": "doel",
+   "naam": "Een doel delen (met iedereen, of met de bestuurder en de passagiers)",
+   "feature": "pings",
+   "cellen": {
+    "net": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["doel delen met iedereen", "doel delen in een voertuig"] },
+    "hostwissel": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["hostwissel: vaste zinnen, dempen, ping, doel delen"] },
+    "wegvallen": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["de host valt hard weg: de opvolger neemt over en zinnen, pings, doel delen"] },
+    "aansluiten": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["wegvallen: een gast die weggaat laat zijn claims"] },
+    "bank": { "suite": "alles", "stap": "doel" }
+   }
+  },
+  {
+   "id": "bezit-claims",
+   "naam": "Bezit: claims op percelen en standplaatsen, meewerken",
+   "feature": "bezit",
+   "cellen": {
+    "net": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["bezit-claims: een claim van een gast komt bij de host", "bezit-claims: een gast die later aansluit"] },
+    "hostwissel": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["claims en een bezorgde auto met tuning werken via de nieuwe host"] },
+    "wegvallen": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["wegvallen: een gast die weggaat laat zijn claims", "de host valt hard weg"] },
+    "aansluiten": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["bezit-claims: een gast die later aansluit krijgt de claims van de sessie"] },
+    "bank": { "suite": "alles", "stap": "bezit" }
+   }
+  },
+  {
+   "id": "radio",
+   "naam": "Radio in een gedeeld voertuig (de bestuurder kiest, een passagier volgt of stemt)",
+   "feature": "dieren",
+   "cellen": {
+    "net": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["radio in een gedeeld voertuig"], "deels": "De regel (puur, op de echte bezetting van een sessie) en dat er geen radiobericht over de lijn gaat; het bericht dat de keuze van de bestuurder naar de passagiers brengt is nog niet gebouwd (docs/COOP-GAST.md, Radiozenders)." },
+    "hostwissel": { "nvt": "De zender is lokaal per speler (gde-radio-zender, alleen dit apparaat): er is geen sessiestaat die een hostwissel moet bewaren." },
+    "wegvallen": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["radio in een gedeeld voertuig"], "deels": "Wie uitstapt of wegvalt neemt zijn stem mee (dropVote), puur bewezen; het voertuig houdt zijn zender." },
+    "aansluiten": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["radio in een gedeeld voertuig"], "deels": "Wie later instapt volgt de bestuurder en een dichte (geheime) zender valt terug op G-Music, puur bewezen; zonder bericht is er geen echte instap te bewijzen." },
+    "bank": { "suite": "alles", "stap": "radio", "deels": "Alleen dat elke speler zijn eigen zender houdt en dat er niets in de spelerslijst staat; samen in een voertuig luisteren is nog niet te bewijzen." }
+   }
+  },
+  {
+   "id": "kleding",
+   "naam": "Kleding: de outfit-code in de spelerslijst",
+   "feature": "kleding",
+   "cellen": {
+    "net": { "test": "scripts/coop/uiterlijk_tcp_test.mjs", "bewijst": ["kleding: de outfitcode van een gast staat in de spelerslijst"] },
+    "hostwissel": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["kleding: de outfit-code staat na een hostwissel in de spelerslijst van iedereen"] },
+    "wegvallen": { "nvt": "Niets te herstellen: de code is een veld in de spelerslijst en verdwijnt met de speler (zie het manifest)." },
+    "aansluiten": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["bij een late aansluiter"] },
+    "bank": { "suite": "alles", "stap": "outfit" }
+   }
+  },
+  {
+   "id": "tuning",
+   "naam": "Tuning: een bezorgde auto met onderdelen en look",
+   "feature": "tuning",
+   "cellen": {
+    "net": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["tuning: een bezorgde auto komt met gesaneerde tuning bij de host; onzin in het bericht verandert niets"] },
+    "hostwissel": { "test": "scripts/coop/spelregels_hostwissel_test.mjs", "bewijst": ["een bezorgde auto met tuning werken via de nieuwe host"] },
+    "wegvallen": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["verlaten via het menu: de bezorgde auto van de gast gaat mee terug", "wegvallen zonder te groeten"] },
+    "aansluiten": { "test": "scripts/coop/spelregels_tcp_test.mjs", "bewijst": ["een late gast ziet de auto"] },
+    "bank": { "suite": "alles", "stap": "tuning", "deels": "Het bericht loopt door de lezer van de host in elk venster; een echte levering van een eigen auto met tuning in andermans wereld doet de stap gastrit (suite gastacties) nog zonder tuning." }
+   }
+  },
+  {
+   "id": "interieur",
+   "naam": "Interieurs: elke speler bouwt dezelfde kamer uit hetzelfde gebouw",
+   "feature": "interieurs",
+   "cellen": {
+    "net": { "test": "scripts/coop/uiterlijk_tcp_test.mjs", "bewijst": ["interieurs: host en gast bouwen dezelfde kamer"] },
+    "hostwissel": { "nvt": "Het interieur is een deterministische functie van het gebouw en heeft geen sessiestaat." },
+    "wegvallen": { "nvt": "Niets te herstellen: elke client bouwt zijn eigen kamer." },
+    "aansluiten": { "nvt": "Een late speler bouwt dezelfde kamer uit hetzelfde gebouw; er is niets om door te geven." },
+    "bank": { "suite": "alles", "stap": "interieur" }
+   }
+  },
+  {
+   "id": "muggings",
+   "naam": "Berovingen: lokaal tegen eigen geld, zonder geweld",
+   "feature": "muggings",
+   "cellen": {
+    "net": { "test": "scripts/coop/muggings_net_test.mjs", "bewijst": ["een gast wordt beroofd tegen zijn eigen geld"] },
+    "hostwissel": { "test": "scripts/coop/muggings_net_test.mjs", "bewijst": ["hostwissel: een gast die opener wordt"] },
+    "wegvallen": { "test": "scripts/coop/muggings_net_test.mjs", "bewijst": ["te laat: het geld blijft weg"] },
+    "aansluiten": { "nvt": "De staat is lokaal per speler en gaat niet over het net; wie later aansluit wordt los van de anderen beroofd." },
+    "bank": { "suite": "alles", "stap": "muggings" }
+   }
+  },
+  {
+   "id": "voetbalcarriere",
+   "naam": "Voetbalcarrière samen: ratings, team, beloning per speler",
+   "feature": "voetbalcarriere",
+   "cellen": {
+    "net": { "test": "scripts/coop/voetbalcarriere_tcp_test.mjs", "bewijst": ["de uitnodiging komt over TCP bij elke gast", "de host start met wie J zei"] },
+    "hostwissel": { "gat": "Een hostwissel tijdens een voetbalwedstrijd is niet in een test bewezen (de wedstrijd staat op de host).", "issue": "#1157" },
+    "wegvallen": { "test": "scripts/coop/voetbalcarriere_tcp_test.mjs", "bewijst": ["een gast die midden in de wedstrijd weggaat krijgt niets"] },
+    "aansluiten": { "test": "scripts/coop/voetbalcarriere_tcp_test.mjs", "bewijst": ["later aansluiten: een speler die na de start binnenkomt"] },
+    "bank": { "suite": "alles", "stap": "voetbal", "deels": "Alleen dat de wedstrijd bij elk venster geregistreerd is en dat het ratingblok geldig is; een hele wedstrijd in echte vensters (uitnodiging, uitslag, beloning) is nog geen stap (suite wedstrijd doet de race)." }
+   }
+  },
+  {
+   "id": "overgangsscenes",
+   "naam": "Overgangsscenes: nooit bij een meespeler of in een sessie",
+   "feature": "overgangsscenes",
+   "cellen": {
+    "net": { "test": "scripts/coop/overgangsscenes_samen_test.mjs", "bewijst": ["in een echte sessie (host en twee gasten) start er in twee minuten geen enkele scene"] },
+    "hostwissel": { "nvt": "Een scene speelt nooit in een sessie; er is geen staat om over te dragen (de vlag bridge:<id> staat in de eigen save)." },
+    "wegvallen": { "nvt": "Niets te herstellen: de poort en de vlag lezen de eigen progress." },
+    "aansluiten": { "test": "scripts/coop/overgangsscenes_samen_test.mjs", "bewijst": ["de regels: een meespeler en wie in een sessie speelt krijgt nooit een overgangsscene"] },
+    "bank": { "nvt": "Een scene speelt in een sessie niet en er is geen venster om te vergelijken; de pure en sessietest zijn het bewijs (zie de regel in docs/VERHAAL-ANALYSE-21-11.md)." }
+   }
+  }
+ ]
+}
