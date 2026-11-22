@@ -105,8 +105,21 @@ if (bestaat('game/js/bezit.js')) {
     assert.ok(B, 'bezitcoop laadt');
   });
 } else wacht('bezit (claim, meewerken)', 'epic-bezit-21-11');
-wacht('tuning (onderdelen in het bezorg-bericht)', 'issue #1158');
-wacht('waypoint delen', 'issue #1159');
+await t('tuning: het bezorg-bericht draagt de gesaneerde tuning (#1158); onzin valt weg en een ouder bericht blijft zoals het was', async () => {
+  const { bezorgEvent, leesBezorg, TUNING_VELD } = await import(pathToFileURL(path.join(ROOT, 'game/js/coopbezit.js')).href);
+  const { lookCode } = await import(pathToFileURL(path.join(ROOT, 'game/js/vehiclelook.js')).href);
+  const code = lookCode({ spoiler: 'wing', glow: '#6fd3e0' });
+  const ev = bezorgEvent({ id: 'hero', color: '#a11f1f', upgrades: [], dents: [], health: 90, tuning: { look: code, parts: { banden: 'b-race', verzonnen: 'x' } } }, 'iedereen');
+  const v = leesBezorg(JSON.parse(JSON.stringify(ev)));
+  assert.equal(TUNING_VELD, 'tuning'); assert.equal(v.tuning.look, code); assert.deepEqual(v.tuning.parts, { banden: 'b-race' });
+  assert.equal(leesBezorg({ ...ev, tuning: undefined }).tuning, null, 'een ouder bericht heeft geen tuning');
+});
+await t('ping op een gekozen kaartpunt (#1159): een gast wijst zijn doel aan en iedereen ziet de ster op dat punt', async () => {
+  await s.step(10); // de afkoeltijd van de vorige ping
+  assert.ok(N.pingGoal(g1, { x: 321, y: -123 }), 'het punt gaat het net op');
+  const klaar = await s.step(4, () => [hw, g2].every((w) => (w.coopPingMarks || []).some((m) => m.soort === 'doel' && Math.round(m.x) === 321)));
+  assert.ok(klaar, 'de host en gast 2 zien de ster op het gekozen punt');
+});
 
 console.log(`all_systems_test: ${n} ok, ${overgeslagen} wachten op een epic of issue`);
 process.exit(0);
