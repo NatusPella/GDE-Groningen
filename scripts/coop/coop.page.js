@@ -1466,10 +1466,43 @@ const PHASES = {
         if (CFG.name === wie) { C.setBody('tammo', 'breed'); C.setBody('anita', 'breed'); C.emitLocalOutfitChange(); }
         await sleep(s * 1000);
         uit({ codes: (W().coopRoster || []).map((r) => (r.avatar && r.avatar.outfit) || null), eigen: C.localOutfitCode ? C.localOutfitCode() : null });
-      } else if (stap === 'tuning') { // tuning: onderdelen van een eigen auto komen mee in het bezorg-bericht (#1158)
-        const T = await imp('tuningplan');
+      } else if (stap === 'tuning') { // tuning (#1158): een bezorgd voertuig draagt zijn gesaneerde tuning mee; elk venster loopt het bericht door dezelfde lezer als de host (leesBezorg)
+        const BZ = await imp('coopbezit'), LK = await imp('vehiclelook');
+        const code = LK.lookCode({ spoiler: 'wing', glow: '#6fd3e0' });
+        const ev = BZ.bezorgEvent({ id: 'hero', color: '#a11f1f', upgrades: [], dents: [], health: 90, tuning: { look: code, parts: { banden: 'b-race', verzonnen: 'x' } } }, 'iedereen');
+        const v = BZ.leesBezorg(JSON.parse(JSON.stringify(ev))); // zoals het over de lijn komt
+        const kapot = BZ.leesBezorg({ ...ev, tuning: { look: 'x'.repeat(500), parts: { banden: { x: 1 } } } });
         await sleep(s * 1000);
-        uit({ onderdelen: Array.isArray(T.PARTS) ? T.PARTS.length : 0, bezorgVeld: !!(await imp('coopbezit')).TUNING_VELD, skip: !(await imp('coopbezit')).TUNING_VELD, reden: 'wacht op #1158' });
+        uit({ veld: BZ.TUNING_VELD, behouden: { look: !!(v && v.tuning && v.tuning.look === code), onderdeel: !!(v && v.tuning && v.tuning.parts.banden === 'b-race') }, onzinWeg: !!(v && v.tuning && !('verzonnen' in v.tuning.parts) && kapot && kapot.tuning === null), vraagHaak: typeof W().coopBezitVraag === 'function' });
+      } else if (stap === 'radio') { // radio (ADR 0046): de zender is lokaal per speler; host en gast kiezen een andere, geen van beiden ziet er iets van bij de ander; de bestuurder-regel komt uit de echte bezetting
+        const R = await imp('radio'), RC = await imp('radiochannels'), GL = await imp('multiplayergoal');
+        const open = R.channelStatuses().filter((x) => x.status === 'open').map((x) => x.id);
+        const was = R.radioIsOn(), mijn = CFG.role === 'host' ? 'wierde' : CFG.name === wie ? 'nachtstreek' : null;
+        const gekozen = mijn && open.includes(mijn) ? R.selectChannel(mijn, { announce: false }) : null;
+        const eerder = R.currentChannel();
+        await sleep(s * 1000);
+        const lijst = W().coopRoster || [];
+        const bez = GL.occupancyOf(W());
+        const uitkomst = { open, gekozen, eerder, na: R.currentChannel(), geenRadioInLijst: !lijst.some((r) => Object.keys(r || {}).concat(Object.keys((r && r.avatar) || {})).some((k) => /radio|zender/i.test(k))), bestuurders: bez.filter((x) => x.bestuurder).map((x) => x.slot), volgt: RC.channelForPlayer({ driverChannel: eerder, follows: true, own: 'gmusic' }) === eerder };
+        if (gekozen && !was) R.setRadio(false, { announce: false });
+        uit(uitkomst);
+      } else if (stap === 'muggings') { // berovingen (#1160): wie wordt beroofd raakt zijn eigen geld kwijt; het geld van de anderen verandert niet (alleen een portemonnee op de kaart, geen dief)
+        const voor = w.money | 0; let mug = null, plek = null;
+        if (CFG.name === wie) { try { mug = !!(window.__muggings && window.__muggings.mug()); } catch (e) { mug = 'fout ' + e.message; } await sleep(800); plek = !!(window.__muggings && window.__muggings.state().guestSpot); }
+        await sleep(s * 1000);
+        uit({ voor, na: W().money | 0, mug, plek, beroofd: CFG.name === wie });
+      } else if (stap === 'voetbal') { // voetbalcarrière samen (#1157): de wedstrijd staat bij elke speler geregistreerd en wat een gast bij Meedoen J meestuurt is een geldig ratingblok
+        const VB = await imp('voetbal'), WD = await imp('multiplayerwedstrijd'), VS = await imp('voetbalsamen');
+        let blok = null; try { blok = String(VB.guestRatingsText() || ''); } catch (e) { blok = null; }
+        await sleep(s * 1000);
+        uit({ registreerd: WD.WEDSTRIJDEN.has('voetbal'), blok, blokGeldig: blok === null ? null : /^[0-9a-f.~]{0,60}$/.test(blok) && (blok === '' || VS.decodeRatings(blok).length > 0) });
+      } else if (stap === 'interieur') { // interieurs (epic Interieurs): host en gasten bouwen uit hetzelfde gebouw dezelfde kamer
+        const IR = await imp('interiorrules'), M = W().map;
+        const fnv = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
+        const bs = M && M.buildingsNear ? M.buildingsNear(-1287, -1066, 150).filter((b) => b && b.pts) : [];
+        const lijstB = bs.map((b) => ({ b, seed: IR.interiorSeed(b) })).sort((x, y) => x.seed - y.seed).slice(0, 6).map(({ b, seed }) => { let ok = null, hash = null; try { const pl = IR.planInterior(JSON.parse(JSON.stringify(b))); ok = !!pl.ok; hash = fnv(JSON.stringify(pl)); } catch (e) { ok = 'fout ' + e.message; } return { seed, ok, hash }; });
+        await sleep(s * 1000);
+        uit({ gebouwen: lijstB });
       } else if (stap === 'bezit') { // bezit: host en gast kopen verschillend, zien elkaars plekken, gast2 werkt mee in de wagen van de host (epic Bezit)
         let B = null; try { B = await imp('bezitnet'); } catch (e) { /* nog niet gemerged */ }
         if (!B) return uit({ skip: true, reden: 'bezitnet.js ontbreekt' });

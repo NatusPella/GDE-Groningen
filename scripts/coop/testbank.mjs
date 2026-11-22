@@ -21,6 +21,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { keurBezitStap } from './bezitstap_check.mjs';
 import { keurVenster } from './vensterstappen_check.mjs';
+import { keurSpelregelStappen, SPELREGEL_STAPPEN } from './spelregelstappen_check.mjs';
 
 process.env.GDE_COOP_TEST = '1'; // coopcore meldt dan welke verbindingen er komen (alleen 127.0.0.1)
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -105,8 +106,10 @@ const P = {
     [28, 'allesstap', { stap: 'outfit', s: 3 }], [34, 'allesstap', { stap: 'tuning', s: 3 }], [40, 'allesstap', { stap: 'bezit', s: 14 }],
     [58, 'gastwinkel', { s: 50 }],
     [114, 'gastbijbaan', { s: 50, wie: 'gast', id: 'krantenwijk', beloon: 150 }],
-    [170, 'filmpje', { s: 8 }], [178, 'allesstap', { stap: 'zinnen', wie: 'gast', s: 3 }], [182, 'allesstap', { stap: 'doel', wie: 'gast', s: 3 }], [186, 'allesstap', { stap: 'geld', s: 2 }], [192, 'opslagcheck', {}], [194, 'wacht', { s: 4 }],
-    ...(me === 'host' ? [[200, 'stopHost', {}]] : []),
+    [170, 'filmpje', { s: 8 }], [178, 'allesstap', { stap: 'zinnen', wie: 'gast', s: 3 }], [182, 'allesstap', { stap: 'doel', wie: 'gast', s: 3 }], [186, 'allesstap', { stap: 'geld', s: 2 }],
+    [190, 'allesstap', { stap: 'radio', wie: 'gast', s: 3 }], [196, 'allesstap', { stap: 'muggings', wie: 'gast', s: 4 }], [204, 'allesstap', { stap: 'voetbal', s: 2 }], [208, 'allesstap', { stap: 'interieur', s: 2 }], // 22-11: radio, berovingen, voetbalcarrière en interieurs (keuring: spelregelstappen_check.mjs)
+    [214, 'opslagcheck', {}], [216, 'wacht', { s: 4 }],
+    ...(me === 'host' ? [[222, 'stopHost', {}]] : []),
   ]])),
   touch: { host: [[0, 'kijk', { s: 16 }]], gast: [[0, 'touch', { s: 12 }]], gast2: [[0, 'wacht', { s: 16 }]] },
   // #1061: wat tot nu toe alleen puur of over TCP bewezen was, in echte vensters (keuring: vensterstappen_check.mjs). Elke suite los, of alles na elkaar in `venster` (host + 1 of 2 gasten, route direct)
@@ -784,8 +787,9 @@ if (SUITE === 'alles') {
   // snelle zinnen en een doel delen (#1159): de gast zegt iets en deelt zijn doel; de anderen zien het, de afzender krijgt geen voorstel van zichzelf
   for (const n of NAMES) { const e = e1(n, 'alles-zinnen'); check(!!e && !e.fout && (n === 'gast' ? e.regels.length === 0 : e.regels.length >= 1), `alles zinnen: ${n} zag ${e && e.regels ? e.regels.length : '?'} regels van de gast`); }
   for (const n of NAMES) { const e = e1(n, 'alles-doel'); check(!!e && !e.fout && (n === 'gast' ? !e.voorstel : e.voorstel), `alles doel: ${n} ${e && e.voorstel ? 'kreeg' : 'kreeg geen'} een voorstel van het doel van de gast`); }
-  for (const stap of ['outfit', 'tuning', 'bezit']) for (const n of NAMES) { const e = e1(n, 'alles-' + stap); if (!e) check(false, `alles ${stap}: ${n} logde niets`); else if (e.fout) check(false, `alles ${stap}: ${n} fout ${e.fout}`); else if (e.skip) note(`alles ${stap}: ${n} wacht (${e.reden})`); }
+  for (const stap of ['outfit', ...SPELREGEL_STAPPEN, 'bezit']) for (const n of NAMES) { const e = e1(n, 'alles-' + stap); if (!e) check(false, `alles ${stap}: ${n} logde niets`); else if (e.fout) check(false, `alles ${stap}: ${n} fout ${e.fout}`); else if (e.skip) note(`alles ${stap}: ${n} wacht (${e.reden})`); }
   { const E3 = {}; for (const n of NAMES) E3[n] = e1(n, 'alles-bezit') || null; for (const m of keurBezitStap(E3)) check(false, 'alles ' + m); }
+  { const L = {}; for (const stap of SPELREGEL_STAPPEN) { L[stap] = {}; for (const n of NAMES) L[stap][n] = e1(n, 'alles-' + stap) || null; } for (const m of keurSpelregelStappen(L)) check(false, 'alles ' + m); } // tuning, radio, muggings, voetbal en interieur (scripts/coop/spelregelstappen_check.mjs)
   // kleding (ronde 4): de gast koos postuur breed (outfit-code versie 3, vierde teken na het kapsel is 2); host en tweede gast zien die code in hun spelerslijst
   for (const n of NAMES) { const e = e1(n, 'alles-outfit'); if (n !== 'gast' && e && !e.skip && !e.fout) check((e.codes || []).some((c) => typeof c === 'string' && c[1] >= '3' && c[5] === '2'), `alles outfit: ${n} ziet de outfit-code van de gast (postuur breed) niet in de spelerslijst (${JSON.stringify(e.codes)})`); }
   for (const n of NAMES) { const o = e1(n, 'opslagcheck'); check(!!o && !o.gde2 && !o.ip, `alles privacy: ${n} bewaart een directe code of IP-adres`); }
