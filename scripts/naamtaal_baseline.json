@@ -1324,6 +1324,8 @@
     "scripts/coop_coverage_audit_test.mjs",
     "scripts/coop_lekken_test.mjs",
     "scripts/coop_licht_test.mjs",
+    "scripts/coop_matrix_check.mjs",
+    "scripts/coop_matrix_check_test.mjs",
     "scripts/coop_scenarios_test.mjs",
     "scripts/coop_tcp_test.mjs",
     "scripts/coop_test.mjs",
