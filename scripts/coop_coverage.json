@@ -138,17 +138,16 @@
    "wegval": "Niets te herstellen: de poort leest de eigen progress.",
    "test": [
     "scripts/unlockgate_test.mjs",
-    "scripts/storybridge_test.mjs"
+    "scripts/storybridge_test.mjs",
+    "scripts/coop/overgangsscenes_samen_test.mjs"
    ],
    "regel": {
     "doc": "docs/VERHAAL-ANALYSE-21-11.md",
     "zoek": "een gast mag een bijbaan of loopbaan alleen beginnen als hij hem zelf heeft ontgrendeld"
    },
-   "wachtOp": "epic-verhaal-21-11",
-   "status": "gat",
-   "prio": "middel",
-   "lead": "Verhaal",
-   "gat": "Bewijs met een pure test dat storybridgerun.js niets doet bij coopRole client en dat een gast niet in de overgangsscene van de host vastloopt."
+   "status": "OK",
+   "prio": "-",
+   "gefixt": "Fix 22-11: scripts/coop/overgangsscenes_samen_test.mjs bewijst dat een overgangsscene nooit start bij een meespeler (coopRole client) of in een sessie (host met gasten), dat storybridgerun.js niets over het net stuurt, niemand pauzeert en geen vlag zet, en dat een gast daardoor niet in de scene van de host vastloopt (echte updatefunctie op drie werelden in een echte sessie, met een solocontrole die hem wel start). Niet in beeld bekeken."
   },
   {
    "id": "recap",
@@ -412,7 +411,7 @@
    "status": "gat",
    "prio": "hoog",
    "lead": "Bezit",
-   "gat": "Lead Bezit meldt (epic-bezit-21-11): de sectie Bezit staat in COOP-GAST.md; scripts/bezitnet_test.mjs (12) bewijst met drie instanties over een nep-netwerk dat claims convergeren, aansluiten en wegvallen werken en dat de dagtik niet dubbel telt bij een terugspringende klok (hostwissel) en niet bij een gast draait; transport bezitnet.js over het JSON-kanaal k bezit. Open: de testbankstap bezit in de suite alles (bezitnet.handleBezit of ensureBezitNet gebruiken), sponsorpanden van het voetbal naar de Bezit-pandindex (parcelindex.createBuildingIndex), en na de merge de opslagsleutel gde-bezit-v1 (scope speler) in dit manifest indelen en de status op OK zetten."
+   "gat": "Lead Bezit meldt (epic-bezit-21-11): de sectie Bezit staat in COOP-GAST.md; scripts/bezitnet_test.mjs (12) bewijst met drie instanties over een nep-netwerk dat claims convergeren, aansluiten en wegvallen werken en dat de dagtik niet dubbel telt bij een terugspringende klok (hostwissel) en niet bij een gast draait; transport bezitnet.js over het JSON-kanaal k bezit. Sinds 22-11: de testbankstap bezit staat in de suite alles (bezitAlles in scripts/coop/coop.page.js, keuring bezitstap_check.mjs, mock-test bezitstap_test.mjs; nog niet met drie vensters gedraaid) en scripts/coop/spelregels_tcp_test.mjs en spelregels_hostwissel_test.mjs bewijzen de claims over echte verbindingen (eerste claim wint, late gast krijgt ze, wegvallen laat ze los, hostwissel en overname). Open: sponsorpanden van het voetbal naar de Bezit-pandindex (parcelindex.createBuildingIndex), en na de merge de opslagsleutel gde-bezit-v1 (scope speler) in dit manifest indelen en de status op OK zetten."
   },
   {
    "id": "voetbalcarriere",

@@ -194,7 +194,7 @@ try {
   });
 
   // ------------------------------------------------------------ tuning
-  await t('tuning: een bezorgde auto komt met gesaneerde tuning bij de host; onzin in het bericht verandert niets', async () => {
+  await t('tuning: een bezorgde auto komt met gesaneerde tuning bij de host; onzin in het bericht verandert niets; een late gast ziet de auto', async () => {
     const gemaakt = [];
     zetDeelHaken({
       spec: (id) => (id === 'hero' ? { kind: 'car', model: 'hero', label: 'Proefauto', color: '#a11f1f' } : null),
@@ -215,7 +215,9 @@ try {
     const vorig = gemaakt.length;
     assert.ok(vorig <= 2, 'de tweede kopie wordt geweigerd of zonder tuning gemaakt');
     if (vorig === 2) assert.equal(gemaakt[1].tuning, null);
-    // de eigenaar valt weg: zijn auto gaat mee terug
+    // wie later aansluit krijgt de bezorgde auto met de momentopname van de wereld van de host
+    const laat = await s.nieuweGast('sanne');
+    await until(() => ((laat.coopHost && laat.coopHost.voertuigen) || []).length >= 1, 8000, 'de late gast ziet de bezorgde auto');
   });
 
   // ------------------------------------------------------------ wegvallen en later aansluiten

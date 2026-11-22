@@ -22,7 +22,7 @@ const maakAuto = (lijst) => zetDeelHaken({
   maak: (w, gegevens, x, y) => { const v = { x, y, ...gegevens }; lijst.push(v); w.vehicles.push(v); return v; },
 });
 
-await t('hostwissel: vaste zinnen, dempen, ping, doel delen en claims werken via de nieuwe host; dempen blijft gelden', async () => {
+await t('hostwissel: vaste zinnen, dempen, ping, doel delen, claims en een bezorgde auto met tuning werken via de nieuwe host; dempen blijft gelden', async () => {
   const s = await startMem({ gasten: 3, wissel: true }); const { N, step, rol, slotVan } = s; const [g1, g2, g3] = s.gasten, hw = s.host;
   await step(3);
   const spoel = (sec) => { for (const w of s.werelden) w.time += sec; };
@@ -87,6 +87,9 @@ await t('wegvallen: een gast die weggaat laat zijn claims en zijn bezorgde auto 
   spoel(10);
   assert.equal(N.sendPing(laat, 5, 6, 'gevaar'), true);
   assert.ok(await step(6, () => [hw, g2, g3].every((w) => (w.coopPingMarks || []).some((m) => m.soort === 'gevaar' && Math.round(m.x) === 5))), 'zijn ping komt bij iedereen');
+  spoel(10);
+  assert.equal(N.shareGoal(laat, { x: 31, y: 41 }, 'iedereen'), true);
+  assert.ok(await step(6, () => N.goalProposal(hw) && N.goalProposal(g2) && N.goalProposal(g3)), 'de late speler deelt een doel met iedereen');
 });
 
 await t('de host valt hard weg: de opvolger neemt over en zinnen, pings, doel delen en claims werken meteen weer; een late speler sluit bij hem aan', async () => {
@@ -112,6 +115,30 @@ await t('de host valt hard weg: de opvolger neemt over en zinnen, pings, doel de
   assert.ok(await step(8, () => laat.bezitNet && laat.bezitNet.net.claims.has('p0000000000d1')), 'en kent de claims');
 });
 
+await t('kleding: de outfit-code staat na een hostwissel in de spelerslijst van iedereen en bij een late aansluiter; een nieuwe outfit na de wissel komt bij de nieuwe host en de anderen', async () => {
+  // de lokale kledingstaat is in dit proces gedeeld door alle spelers: elke speler meldt dezelfde code (breed) bij het aansluiten
+  const C = await import('../../game/js/clothing.js');
+  C.setBody('tammo', 'breed'); C.setBody('anita', 'breed');
+  const code = C.localOutfitCode();
+  assert.ok(code, 'een geldige code');
+  const s = await startMem({ gasten: 3, wissel: true }); const { step, slotVan } = s; const [g1, g2, g3] = s.gasten, hw = s.host;
+  await step(3);
+  const codes = (w) => (w.coopRoster || []).map((r) => (r.avatar && r.avatar.outfit) || null);
+  assert.ok(codes(hw).every((c) => c === code) && codes(hw).length === 4, 'voor de wissel: ' + codes(hw));
+  const nieuw = await s.geef(hw, slotVan(g2));
+  await step(4);
+  for (const [naam, w] of [['de nieuwe host', nieuw], ['de oude host', hw], ['gast 1', g1], ['gast 3', g3]]) assert.ok(codes(w).length === 4 && codes(w).every((c) => c === code), naam + ' ziet na de wissel alle codes: ' + codes(w));
+  const laat = s.laat('sanne', nieuw); await step(10, () => laat.coopNet && laat.coopNet.joined && (laat.coopRoster || []).length === 5);
+  assert.ok(codes(laat).length === 5 && codes(laat).filter((c) => c === code).length >= 4, 'de late aansluiter ziet de outfits in de lijst: ' + codes(laat));
+  // een gast kleedt zich om na de wissel: hij meldt het aan de nieuwe host en die zet het in de lijst voor iedereen
+  const nieuweCode = C.encodeOutfit({ body: 'smal' });
+  assert.notEqual(nieuweCode, code);
+  g1.coopNet.session.sendEvent({ k: 'outfit', o: nieuweCode });
+  const van = (w) => ((w.coopRoster || []).find((r) => r.slot === slotVan(g1)) || {}).avatar;
+  assert.ok(await step(10, () => (van(nieuw) || {}).outfit === nieuweCode && (van(g3) || {}).outfit === nieuweCode && (van(hw) || {}).outfit === nieuweCode), 'de nieuwe outfit staat bij de nieuwe host en de anderen: ' + JSON.stringify([van(nieuw), van(g3)]));
+  assert.equal((((nieuw.coopRoster || []).find((r) => r.slot === slotVan(g3)) || {}).avatar || {}).outfit, code, 'de outfit van een ander blijft zoals hij was');
+});
+
 S.setSetting('samenZinnen', false);
-console.log(`spelregels_hostwissel_test: ${n}/3 ok`);
+console.log(`spelregels_hostwissel_test: ${n}/4 ok`);
 process.exit(0);
