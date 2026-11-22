@@ -100,25 +100,55 @@ export async function startTcp({ gasten = 2, max = 4, wereld = {}, latency = 0 }
 
 // ---------------------------------------------------------------- geheugen
 // Een avond met een host en `gasten` gasten, 60 Hz, met een beetje vertraging. step(secs, klaar) tikt alles tot klaar() of de tijd om is.
-export async function startMem({ gasten = 2, max = 6, wereld = {}, snel = null } = {}) {
+// Met wissel: true kunnen host en gasten het spel overdragen (coophostwisselnet.js) met een nepkamer per speler, zoals in viersp_hostwissel_test.mjs:
+// geef(van, slot) biedt het spel aan, hostVan() geeft de wereld die nu host is.
+export async function startMem({ gasten = 2, max = 6, wereld = {}, snel = null, wissel = false } = {}) {
   const { N, createLink, INFO } = await laadNet();
-  const links = [];
+  const W = wissel ? await import('../../game/js/coophostwisselnet.js') : null;
+  const links = [], kamers = new Map(); let teller = 0, opv = 0;
   const hw = maakWereld({ money: 1000, ...wereld });
   N.startHost(hw, INFO, { seed: 5, max });
   const werelden = [hw];
-  const voegToe = (i, wens, host = hw) => {
+  const mkDeps = (i) => ({
+    info: () => INFO,
+    verbind: async (kamer) => { const k = kamers.get(kamer); if (!k) throw new Error('geen kamer'); const l = createLink({ latency: 0.04, jitter: 0.01, seed: 31 + links.length }); links.push(l); k.aanvaard(l.a); return l.b; },
+    maakKamer: () => 'OPVOLGER' + (++opv),
+    opKamer: async ({ aanvaard, kamer: gewenst }) => { const kamer = gewenst || 'KAMER' + (++teller); kamers.set(kamer, { aanvaard, door: i }); return { kamer, stop() { kamers.delete(kamer); } }; },
+    wacht: () => Promise.resolve(), pogingen: 4, rand: () => 0.31,
+    leesOpdracht: () => null, zetOpdracht: () => {}, leesKapot: () => [], zetKapot: () => {},
+  });
+  if (W) W.zetWisselDeps(hw, mkDeps(0));
+  let teller2 = 0;
+  const voegToe = (wens, host = hw) => {
+    const i = teller2++;
     const link = createLink({ latency: snel === i ? 0.004 : 0.04, jitter: 0.015, seed: 11 + i * 7 }); links.push(link);
     N.addGuest(host, link.a);
     const gw = maakWereld({ player: { x: 50 + i, y: 60, angle: 0, character: 'anita', vx: 0, vy: 0 }, money: 100 + i * 10, calendar: { day: 7 } });
     N.startClient(gw, link.b, INFO, { wens });
-    werelden.push(gw); return { gw, link };
+    if (W) W.zetWisselDeps(gw, mkDeps(i + 1));
+    werelden.push(gw); return gw;
   };
   const gws = [];
-  for (let i = 0; i < gasten; i++) gws.push(voegToe(i, ['bram', 'lotte', 'rik', 'sanne'][i]).gw);
+  for (let i = 0; i < gasten; i++) gws.push(voegToe(['bram', 'lotte', 'rik', 'sanne', 'tessa'][i]));
   const tick = () => { for (const w of werelden) { if (w.coopNet || w.coopWissel) N.tickCoopNet(w, 1 / 60); w.time += 1 / 60; } for (const l of links) l.advance(1 / 60); };
   const step = async (secs, klaar) => { const k = Math.round(60 * secs); for (let i = 0; i < k; i++) { tick(); if (i % 3 === 0) await new Promise((r) => setImmediate(r)); if (klaar && klaar()) return true; } return klaar ? !!klaar() : true; };
-  // een gast valt weg zonder te groeten: zijn lijn gaat dood en hij wordt niet meer getikt
-  const valWeg = (w) => { const i = werelden.indexOf(w); assert.ok(i > 0, 'een gast'); links[i - 1].cut(); werelden.splice(i, 1); links.splice(i - 1, 1); };
-  const laat = (wens) => { const x = voegToe(links.length, wens); gws.push(x.gw); return x.gw; };
-  return { N, host: hw, gasten: gws, werelden, links, step, valWeg, laat, INFO };
+  // een gast valt hard weg (zijn lijn gaat dood, hij wordt niet meer getikt); valWegHost laat alle lijnen sterven (de host valt weg)
+  const linkVan = (w) => links.find((l) => w.coopNet && w.coopNet.session && (l.b === w.coopNet.session.link || l.a === w.coopNet.session.link)) || null;
+  const valWeg = (w) => { const l = linkVan(w); assert.ok(l, 'een gast met een lijn'); l.cut(); const i = werelden.indexOf(w); assert.ok(i > 0, 'een wereld uit de sessie'); werelden.splice(i, 1); };
+  const valWegHost = (w) => { for (const l of links) l.cut(); const i = werelden.indexOf(w); assert.ok(i >= 0, 'een wereld uit de sessie'); werelden.splice(i, 1); };
+  const rol = (w) => (w.coopNet ? w.coopNet.role : null);
+  const hostVan = () => werelden.find((w) => rol(w) === 'host') || null;
+  const slotVan = (w) => (w.coopNet && w.coopNet.session ? w.coopNet.session.slot : 0);
+  const verbondenMet = (g, host) => g.coopNet && g.coopNet.role === 'client' && g.coopNet.joined && host.coopNet && host.coopNet.role === 'host' && host.coopNet.hub.sessions.size > 0;
+  // het spel overdragen van de huidige host aan de speler op deze plek; wacht tot iedereen bij de nieuwe host zit
+  const geef = async (van, slot) => {
+    const r = W.biedOver(van, slot); assert.ok(r.ok, 'bieden: ' + JSON.stringify(r));
+    const naar = werelden.find((x) => x.coopNet && x.coopNet.session && x.coopNet.session.slot === slot);
+    await step(1.5, () => naar.coopWisselUi && naar.coopWisselUi.vraag); naar.input.s.add('j');
+    const nieuwe = naar;
+    assert.ok(await step(40, () => rol(nieuwe) === 'host' && werelden.filter((x) => x !== nieuwe).every((x) => verbondenMet(x, nieuwe))), 'de wissel lukt: ' + werelden.map(rol));
+    await step(3);
+    return nieuwe;
+  };
+  return { N, W, host: hw, gasten: gws, werelden, links, kamers, step, valWeg, valWegHost, laat: voegToe, rol, hostVan, slotVan, verbondenMet, geef, INFO };
 }
