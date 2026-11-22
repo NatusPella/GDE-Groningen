@@ -1,7 +1,7 @@
 // Scene definitions for the hertest round (docs/HERTEST-22-11.md): one entry per issue with the label `hertest` or `wacht-beeld`.
 // Run by scripts/hertest_pack.mjs through scripts/ui_shots.mjs (desktop --perf-script body, ONE Electron per size, throwaway profile):
 //   node scripts/ui_shots.mjs --sizes=1920x1080 --scenes=scripts/ui/hertest_scenes.js --out=<dir> --only=1177,1141
-// Everything the page needs goes through console.log: '[capture] h<nr>-<name>' (a screenshot, <size>-h<nr>-<name>.png) and
+// Screenshots go through console.log '[capture] h<nr>-<name>' (<size>-h<nr>-<name>.png); the evidence goes through console.error (console.log of a scene is not in the Electron output) as
 // '[hertest] <json>' (the evidence of one scene: status, notes, metrics, shots). A scene that breaks never stops the rest.
 // Kinds: 'image' (setup + screenshots, optionally metrics), 'metric' (numbers/text only), 'question' (no scene: only a human can
 // judge it: sound, humour, feel, or play that needs a second window). Samen spelen: every scene runs locally in one game.
@@ -408,7 +408,7 @@ const draai = async () => {
     H.ev = ev; console.error('[hertest] scene ' + s.nr);
     try { await s.run(H); } catch (e) { ev.status = 'error'; ev.notes.push('FOUT: ' + (e && e.message)); }
     await H.close(); report.push(ev);
-    console.log('[hertest] ' + JSON.stringify(ev));
+    console.error('[hertest] ' + JSON.stringify(ev));
   };
   // 1. early scenes (the opening film): the game is already starting; no skipping yet
   const early = todo.filter((s) => s.early);
@@ -420,7 +420,7 @@ const draai = async () => {
       const ev = { nr: s.nr, size, status: 'ok', notes: [], metrics: {}, shots: [] };
       const H = { ...base, shot: async (name, wait = 1200) => { await sleep(wait); console.log('[capture] h' + s.nr + '-' + name); ev.shots.push(name); await sleep(700); }, meet: (k, v) => { ev.metrics[k] = v; }, note: (t) => ev.notes.push(String(t)) };
       try { await s.run(H); } catch (e) { ev.status = 'error'; ev.notes.push('FOUT: ' + (e && e.message)); }
-      report.push(ev); console.log('[hertest] ' + JSON.stringify(ev));
+      report.push(ev); console.error('[hertest] ' + JSON.stringify(ev));
       // a fresh game has one film: later early scenes of the same run see no film (noted by the scene itself)
     }
   }
@@ -464,6 +464,6 @@ const draai = async () => {
   H.key = key;
   for (const s of todo.filter((x) => !x.early)) await runScene(s, H);
   clearInterval(skipper); clearInterval(beat);
-  console.log('[hertest-klaar] ' + JSON.stringify(report.map((r) => r.nr + ':' + r.status)));
+  console.error('[hertest-klaar] ' + JSON.stringify(report.map((r) => r.nr + ':' + r.status)));
 };
 if (!globalThis.__HERTEST_DEFS_ONLY) await draai();

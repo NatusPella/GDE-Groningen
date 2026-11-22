@@ -41,7 +41,7 @@ export function planRun(scenes, only = []) {
 export function parseLog(text) {
   const out = [];
   for (const regel of String(text || '').split(/\r?\n/)) {
-    const m = regel.match(/\[hertest\] (\{.*\})\s*$/);
+    const m = regel.match(/\[hertest\] (\{.*\})(?: \([^)]*\))?\s*$/); // Electron voegt " (js/errorlog.js:142)" achter console.error toe
     if (!m) continue;
     try { const ev = JSON.parse(m[1]); if (ev && ev.nr) out.push(ev); } catch (e) { /* halve regel */ }
   }
