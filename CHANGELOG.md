@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 (De coördinator voegt deze regels bij 0.65.0.)
 
+- Doorgaan: een opgeslagen spel van buiten komt binnen in het appartement uit als het verhaal daar verdergaat (een avond thuis), zodat de scene niet speelt terwijl je buiten staat. De opening haalt je eerst netjes uit de flat en brengt je daarna, na Doorgaan, weer naar boven. Een scene in de woning start nooit zonder dat je erin staat. Samen spelen: lokaal per speler; een gast blijft bij wie het spel opende buiten.
 - Toetsenbordknop naast zoekvelden: een klik op Toetsenbord (kaart, Spullen, Prestaties, Samen spelen) maakte het hele scherm onzichtbaar of kapot, omdat de knop dezelfde klassenaam had als de staat van het schermtoetsenbord. De knop is nu klein, werkt met de muis en laat het veld met rust. Samen spelen: het toetsenbord is van de speler zelf (lokaal), niets gaat naar anderen.
 - Samen spelen: de eerste keuze (Meedoen of Open je spel) is twee grote kaarten met hun uitleg, en Toestemming intrekken staat achter Meer acties. Gasten en hosts zien dezelfde stappen als eerst.
 - Kaart: de voortgangsregel hangt onder het zoekveld in plaats van onder de titel, en de legenda staat boven de bronvermelding met lucht tot de rand.
