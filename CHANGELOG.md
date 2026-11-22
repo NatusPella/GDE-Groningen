@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 (De coördinator voegt deze regels bij 0.65.0.)
 
+- Jouw steiger: het water achter de flat in Paddepoel is een doodlopende vijver, waar je boot aan de kant bleef haperen en niets te varen was. De boten liggen nu aan een steiger op open water van de vaart ten noordwesten van Paddepoel, met ruim water rond de romp en een vaarroute naar de binnenstad en het Lauwersmeer; de marker op kaart en minikaart blijft stil staan.
 - Toetsenbordknop naast zoekvelden: een klik op Toetsenbord (kaart, Spullen, Prestaties, Samen spelen) maakte het hele scherm onzichtbaar of kapot, omdat de knop dezelfde klassenaam had als de staat van het schermtoetsenbord. De knop is nu klein, werkt met de muis en laat het veld met rust. Samen spelen: het toetsenbord is van de speler zelf (lokaal), niets gaat naar anderen.
 - Samen spelen: de eerste keuze (Meedoen of Open je spel) is twee grote kaarten met hun uitleg, en Toestemming intrekken staat achter Meer acties. Gasten en hosts zien dezelfde stappen als eerst.
 - Kaart: de voortgangsregel hangt onder het zoekveld in plaats van onder de titel, en de legenda staat boven de bronvermelding met lucht tot de rand.
