@@ -400,7 +400,9 @@
    "test": [
     "scripts/bezitcoop_test.mjs",
     "scripts/business_test.mjs",
-    "scripts/bezitnet_test.mjs"
+    "scripts/bezitnet_test.mjs",
+    "scripts/coop/spelregels_tcp_test.mjs",
+    "scripts/coop/spelregels_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -444,7 +446,8 @@
    "wegval": "De computer neemt over; het team wordt nooit leeg; geen instap halverwege.",
    "test": [
     "scripts/voetbal_samen_test.mjs",
-    "scripts/voetbal_carriere_test.mjs"
+    "scripts/voetbal_carriere_test.mjs",
+    "scripts/coop/voetbalcarriere_tcp_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -453,7 +456,7 @@
    "status": "gat",
    "prio": "middel",
    "issue": "#1157",
-   "gat": "Gekoppeld (#1157): de ratings van een gast reizen mee met Meedoen J en de host klemt ze (niveau van de wereld en klasse van de eigen carrière); de gast krijgt in zijn eigen carrière het verschil en 60% ervaring (guestCareerExtra). Open: sponsorpanden wachten op Bezit; uitwedstrijd als reis is niet gebouwd; de gastbeloning is niet in een venster bekeken."
+   "gat": "Gekoppeld (#1157): de ratings van een gast reizen mee met Meedoen J en de host klemt ze (niveau van de wereld en klasse van de eigen carrière); de gast krijgt in zijn eigen carrière het verschil en 60% ervaring (guestCareerExtra); scripts/coop/voetbalcarriere_tcp_test.mjs bewijst het over echte TCP-verbindingen (uitnodiging, ratingblok intact bij de maak van de host, wegvallen, beloning per speler, later aansluiten). Open: sponsorpanden wachten op Bezit; uitwedstrijd als reis is niet gebouwd; de gastbeloning is niet in een venster bekeken."
   },
   {
    "id": "voetbalwedstrijd",
@@ -610,23 +613,24 @@
     "kapperkeuze"
    ],
    "eigenaar": "speler",
-   "gast": "Eigen voertuigen en panden komen mee in de wereld van een ander (bezorgen en delen, #449): kleur, upgrades, deuken en lekke band reizen mee.",
+   "gast": "Eigen voertuigen en panden komen mee in de wereld van een ander (bezorgen en delen, #449): kleur, upgrades, deuken, lekke band en tuning (look-code en onderdelen) reizen mee; de host leest alles opnieuw.",
    "beloning": "Geen; kosten uit je eigen geld.",
    "wegval": "Een bezorgde kopie verdwijnt met zijn eigenaar; het origineel blijft in de eigen opslag.",
    "test": [
     "scripts/coopbezit_test.mjs",
     "scripts/tuningplan_test.mjs",
-    "scripts/garage_zone_test.mjs"
+    "scripts/garage_zone_test.mjs",
+    "scripts/coop/spelregels_tcp_test.mjs",
+    "scripts/coop/spelregels_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "## Eigen voertuigen meenemen en delen (#449)"
    },
-   "status": "gat",
-   "prio": "middel",
+   "status": "OK",
+   "prio": "-",
    "lead": "Tuning",
-   "issue": "#1158",
-   "gat": "De onderdelen van tuningplan.js (banden, uitlaat, stoel, verlichting, geluid; gde-tuning-v1) reizen niet mee in het bezorg-bericht (coopbezit.js kent alleen color, upgrades, health, dents, flat): een bezorgde auto verliest zijn tuning in andermans wereld. Voeg een gesaneerd tuning-veld toe (PROTO blijft) en een test."
+   "gefixt": "Fix 22-11: het bezorg-bericht draagt het gesaneerde veld tuning (look-code en onderdelen; TUNING_VELD in coopbezit.js, PROTO blijft); spelregels_tcp_test.mjs bewijst het over TCP (met onzin in het bericht) en spelregels_hostwissel_test.mjs na een hostwissel. Niet in beeld bekeken: de tuning in een venster van een ander (testbankstap tuning)."
   },
   {
    "id": "interieurs",
@@ -721,16 +725,17 @@
    "wegval": "Een ping vervalt vanzelf; niets te herstellen.",
    "test": [
     "scripts/coopspelers_test.mjs",
-    "scripts/coophostwisselwereld_test.mjs"
+    "scripts/coophostwisselwereld_test.mjs",
+    "scripts/coop/spelregels_tcp_test.mjs",
+    "scripts/coop/spelregels_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "**Pings, snelle zinnen en een doel delen (21-11"
    },
-   "status": "gat",
-   "prio": "middel",
-   "issue": "#1159",
-   "gat": "Een ping kan alleen met 7, 8 of 9 vanaf je eigen plek; geen ping op een gekozen kaartpunt en geen waypoint delen (ook niet voor de bijrijder in een auto). Een eigen test voor coopping.js ontbreekt."
+   "status": "OK",
+   "prio": "-",
+   "gefixt": "Fix 22-11: pingGoal (een ping op een gekozen kaartpunt, wiel Ping mijn doel) en shareGoal (een doel delen, ook met de bestuurder of navigator van een voertuig) staan in main; de test over echte TCP-verbindingen (spelregels_tcp_test.mjs) en over een hostwissel (spelregels_hostwissel_test.mjs) bewijst dat het baken, het blokkeren en het voorstel (J of N) bij de ontvangers aankomen. Niet in beeld bekeken: het wiel en de kaart."
   },
   {
    "id": "zinnen",
@@ -746,7 +751,9 @@
    "wegval": "Geen staat: wat gemist is blijft gemist. Dempen en blokkeren staan op naam in het geheugen en blijven na een hostwissel gelden; niets wordt opgeslagen.",
    "test": [
     "scripts/multiplayerphrases_test.mjs",
-    "scripts/playerstatus_test.mjs"
+    "scripts/playerstatus_test.mjs",
+    "scripts/coop/spelregels_tcp_test.mjs",
+    "scripts/coop/spelregels_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -772,7 +779,8 @@
     "routing",
     "gebieden*",
     "verkenpunten",
-    "explorationlive"
+    "explorationlive",
+    "airguidecard"
    ],
    "eigenaar": "speler",
    "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world).",
@@ -1104,7 +1112,8 @@
    "wegval": "Een gast die opener wordt (hostwissel) krijgt zijn portemonnee terug; wie wegvalt verliest niets blijvends.",
    "test": [
     "scripts/muggings_test.mjs",
-    "scripts/muggings_gast_test.mjs"
+    "scripts/muggings_gast_test.mjs",
+    "scripts/coop/muggings_net_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1197,7 +1206,8 @@
    "test": [
     "scripts/pigeon_sync_test.mjs",
     "scripts/dierenregister_test.mjs",
-    "scripts/evenementen_test.mjs"
+    "scripts/evenementen_test.mjs",
+    "scripts/coop/spelregels_tcp_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1357,7 +1367,8 @@
     "scripts/coophostwissel_test.mjs",
     "scripts/coophostwisselwereld_test.mjs",
     "scripts/coop/hostwissel_test.mjs",
-    "scripts/coop/viersp_hostwissel_test.mjs"
+    "scripts/coop/viersp_hostwissel_test.mjs",
+    "scripts/coop/spelregels_hostwissel_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
