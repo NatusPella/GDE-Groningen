@@ -57,7 +57,8 @@
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  setInterval(() => { const r = ren(); if (r && benchT0 && !benchT1) progAt.push([Math.round((performance.now() - benchT0) / 1000), (r.info.programs || []).length]); }, 1000);
+  // elke seconde: [s, programma's, cpuLevel, renderschaal, fog.near, fog.far] (de adaptieve terugval mag geen mist geven)
+  setInterval(() => { const r = ren(); if (r && benchT0 && !benchT1) { const d = window.__gfxDyn || {}; const f = window.__scene3d && window.__scene3d.scene.fog; progAt.push([Math.round((performance.now() - benchT0) / 1000), (r.info.programs || []).length, d.cpuLevel || 0, d.scale || 1, f ? Math.round(f.near) : -1, f ? Math.round(f.far) : -1]); } }, 1000);
   const shotAt = (t) => { let e = null; for (const x of enters) if (x[0] <= t) e = x; return e ? `${e[1]} ${e[2] || ''}`.trim() : '-'; };
   let tries = 0;
   let emitted = false;
