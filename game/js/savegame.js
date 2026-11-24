@@ -207,6 +207,8 @@ export function markLegacyCardSeen(n = activeSlot()) {
 // niets en zegt de aanroeper het: de save van het spel dat je speelt wordt niet stil gewist.
 export function startNewSlot(name) {
   if (!createSlot(null, name || newSlotName(takenNames(null)), 0, true)) return false;
+  // #1295: bij een nieuw spel wordt laatsteGoed geleegd, zodat de vorige save niet lekt
+  clearSafe();
   legacyCardSeen = false;
   bindSlot();
   return true;
@@ -277,7 +279,8 @@ export function currentSlot() {
 
 // 22-11: een module waarvan de save-functie struikelt blokkeert niet meer de hele save (saveveilig.js): dat veld valt terug op
 // de laatste goede waarde of het veld uit de vorige save op deze plek; de fout komt één keer per veld in het Foutrapport.
-const veilig = makeSafe({
+// #1295: clearSafe leegt laatsteGoed bij het laden van een nieuwe save, zodat de vorige save niet lekt
+const { veilig, clearSafe } = makeSafe({
   log: (t) => logError('error', t),
   terugval: (naam) => { const r = readSlot(null, saveTarget()); return r.data ? r.data[naam] : undefined; },
 });
@@ -362,7 +365,8 @@ export function saveGame(w = world, { toast = true, manual = false } = {}) {
   if (w.coopRole === 'client') return saveGuestEarnings(w);
   // een reisrit (reisrit3d.js) zet de speler elk beeld op de taxi of trein en rekent pas bij de aankomst af: een save halverwege
   // schreef een plek langs de route zonder dat het kaartje betaald was. De vorige save (voor de rit) blijft dan staan.
-  if (w.ritBezig) return true;
+  // #1295: return false zodat dirtyIn niet wordt gereset; de autosave probeert het opnieuw na de rit
+  if (w.ritBezig) return false;
   keepNewerSave();
   const target = saveTarget();
   // #784: stond er bij het begin van deze poging al een save op de plek? Alleen dan mag een latere
@@ -640,6 +644,8 @@ export const bewarenGeblokkeerd = () => bewarenUit;
 export function applySave(w, d) {
   if (!w || !d) return false;
   if (coopSessieLoopt(w)) return false;
+  // #1295: bij het laden van een andere save wordt laatsteGoed geleegd, zodat de vorige save niet lekt
+  clearSafe();
   const m = d.v !== VERSION && migrateSave(d);
   if (m) d = m.data;
   let voor = null;

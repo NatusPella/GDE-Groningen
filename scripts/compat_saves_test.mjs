@@ -353,8 +353,9 @@ ok(() => {
   // halverwege een rit staat de speler op de taxi, het kaartje is nog niet betaald
   Object.assign(w, { ritBezig: true, cinematicHidePlayers: true, challengeHoldPlayer: true, ritTaxi: { x: 9999, y: 9999 } });
   w.player.x = 4000; w.player.y = 4000; w.money = 450;
-  assert.equal(sla(w, { toast: false }), true, 'opslaan tijdens de rit meldt geen fout');
-  assert.equal(localStorage.getItem(KEY1), voor, 'maar schrijft de halve rit niet weg');
+  // #1295: tijdens een rit geeft saveGame false terug, zodat dirtyIn niet wordt gereset
+  assert.equal(sla(w, { toast: false }), false, 'opslaan tijdens de rit geeft false terug');
+  assert.equal(localStorage.getItem(KEY1), voor, 'en schrijft de halve rit niet weg');
   w.ritBezig = false;
   assert.equal(sla(w, { toast: false }), true);
   const na = lees();
