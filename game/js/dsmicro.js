@@ -104,7 +104,10 @@ export function applyTabLine(kader) {
   const actief = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
   if (actief < 0) return;
   const k = kader.getBoundingClientRect();
-  const { x, w } = tabLine(tabs.map((t) => t.getBoundingClientRect()), actief, k);
+  const zoom = kader.offsetWidth > 0 ? (k.width / kader.offsetWidth) || 1 : 1;
+  const raw = tabLine(tabs.map((t) => t.getBoundingClientRect()), actief, k);
+  const x = Math.round((raw.x / zoom) * 10) / 10;
+  const w = Math.round((raw.w / zoom) * 10) / 10;
   if (!(w > 0)) { kader.classList.remove('ds-m-tabs--aan'); delete kader.dataset.lijn; return; } // verborgen: niets te meten
   const line = kader.querySelector('.ds-m-tabs__lijn');
   const eerste = !kader.dataset.lijn;

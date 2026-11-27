@@ -34,7 +34,7 @@ const cut = (s, max) => {
 };
 
 // At most `max` words, the rest becomes an ellipsis: the same budget as the rest of the UI.
-import { isPauseMenuOpen } from './pausestate.js';
+import { isPauseMenuOpen, isShopOpenState, isTuningOpenState, isLoadScreenOpen } from './pausestate.js';
 import { hoofdspeler } from './players.js';
 import { planIntro, isSkipEvent } from './endcardimpact.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -207,6 +207,9 @@ let cssGeladen = false;
 let planner = null;
 let actief = null;       // the full-screen element on screen
 let randActief = null;   // the wanted tag on screen
+let randWegTimer = 0;    // timer voor verbergen van randActief
+let randUitTimer = 0;    // timer voor verwijderen van randActief
+const uiBlokkeertMoment = () => isPauseMenuOpen() || isShopOpenState() || isTuningOpenState() || isLoadScreenOpen() || (typeof document !== 'undefined' && !!document.getElementById('load-screen'));
 
 function ensureCss() {
   if (cssGeladen) return;
@@ -314,14 +317,21 @@ function toonNu(m, klaarCb) {
   }
   const stopImpact = m.vorm === 'band' ? startImpact(el, m) : null;
   requestAnimationFrame(() => el.classList.add('aan'));
-  if (m.vorm === 'rand') { if (randActief) randActief.remove(); randActief = el; } else actief = el;
+  if (m.vorm === 'rand') {
+    clearTimeout(randWegTimer);
+    clearTimeout(randUitTimer);
+    if (randActief) randActief.remove();
+    randActief = el;
+  } else actief = el;
   const weg = () => {
     if (stopImpact) stopImpact();
     el.classList.remove('aan');
     el.classList.add('uit');
-    setTimeout(() => { el.remove(); if (m.vorm === 'rand' ? randActief === el : actief === el) { if (m.vorm === 'rand') randActief = null; else actief = null; } klaarCb(); }, 450);
+    const ut = setTimeout(() => { el.remove(); if (m.vorm === 'rand' ? randActief === el : actief === el) { if (m.vorm === 'rand') randActief = null; else actief = null; } klaarCb(); }, 450);
+    if (m.vorm === 'rand') randUitTimer = ut;
   };
-  setTimeout(weg, m.ms);
+  const wt = setTimeout(weg, m.ms);
+  if (m.vorm === 'rand') randWegTimer = wt;
   return el;
 }
 
@@ -330,7 +340,7 @@ function toonNu(m, klaarCb) {
 export function showBigMoment(opts = {}) {
   if (typeof document === 'undefined') return null;
   if (!mayMomentTonen(opts)) return null;
-  if (isPauseMenuOpen()) return null; // a moment never sits over the pause menu; the old card stays as the fallback
+  if (uiBlokkeertMoment()) return null; // a moment never sits over the pause/shop/tuning/load overlay
   if (!planner) planner = maakPlanner();
   const m = bouwMoment(opts);
   const nu = performance.now();
@@ -350,9 +360,11 @@ export function showBigMoment(opts = {}) {
 
 function toonVolgende(m) {
   const klaar = m.__klaar || (() => {});
-  toonNu(m, () => {
+  const afronden = () => {
     klaar();
     const volgende = planner.klaar(performance.now());
     if (volgende.actie === 'toon') toonVolgende(volgende.moment);
-  });
+  };
+  if (uiBlokkeertMoment()) { afronden(); return; }
+  toonNu(m, afronden);
 }
