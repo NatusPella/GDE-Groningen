@@ -13,13 +13,13 @@ import { placeLabel } from './hud_panel.js';
 import { pictureHtml, missionPicture } from './loadscene.js';
 import { createGate, gateTick, fadeMs } from './loadgate.js';
 import { JUMP_M as JM, loadKind, stepProgress, startProgress, loadPending, loadStepAt, easeBar } from './loadlogic.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
 export const JUMP_M = JM;
 
 let css = false;
 let active = null;
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // The picture for a place: the open road in the country, the fair at night,
 // the harbours by the water, otherwise one of the city views by name. Only a

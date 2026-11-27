@@ -13,6 +13,7 @@ import { touchLabelForToken } from './touchlogic.js';
 import { getDevice, onDeviceChange } from './inputdevice.js';
 import { padSlotGlyph, inkAttr } from './inputglyphs.js';
 import { glyphHtml, BRACE_KEY_RE, BRACE_RUN_RE, groupKeyRuns, endKeyRuns, plainKeyText, keyLabelIcon, labelToken } from './keycap.js';
+import { escapeHtml } from './htmlescape.js';
 
 const SEL = '[data-gk], kbd, .hud-key, .m-kc';
 const orig = new WeakMap();
@@ -173,7 +174,7 @@ function sweepText(t) {
   if (!BRACE_KEY_RE.test(v)) return 0;
   BRACE_KEY_RE.lastIndex = 0;
   const span = document.createElement('span');
-  const esc = v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = escapeHtml(v);
   span.innerHTML = endKeyRuns(groupKeyRuns(esc, BRACE_RUN_RE).replace(BRACE_KEY_RE, (m, k) => glyphHtml(k)));
   t.replaceWith(...span.childNodes);
   return 1;

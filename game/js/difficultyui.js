@@ -8,8 +8,8 @@ import { DIFFICULTY_DEFAULT, cleanProfile, setActiveDifficulty, difficultySummar
 import {
   CARD_TEXT, OPTION_DEFS, OPTION_GROUPS, levelCards, levelKeyAction, optionsKeyAction, stepDraft, draftLabel, draftLevel, difficultyPlan, needsDifficultyCard,
 } from './difficultycard.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const helpHtml = (lijst) => `<p class="sk-hulp">${lijst.map((h) => `<span>${keyTextHtml(esc(h))}</span>`).join('')}</p>`;
 
 // De niveau-weergave: drie knoppen met een korte beschrijving en daaronder "Aanpassen".

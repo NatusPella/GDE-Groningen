@@ -18,9 +18,9 @@ import * as B from './voetbalclub_bezit.js';
 import { dsButtonKey } from './dsbutton.js';
 import { drillFor } from './voetbaltraining.js';
 import { voetbalOpen, voetbalHint } from './voetbalpoort.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
 export const TABS = [['vandaag', 'Vandaag'], ['selectie', 'Selectie'], ['kalender', 'Kalender'], ['stand', 'Stand'], ['training', 'Training']];
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const euro = (n) => `€${Math.round(n).toLocaleString('nl-NL')}`;
 const rij = (i) => `style="--ds-m-i:${Math.min(8, i)}"`;
 const chip = (tekst, soort = '') => `<span class="ds-z-chip${soort ? ` ds-z-chip--${soort}` : ''}">${esc(tekst)}</span>`;

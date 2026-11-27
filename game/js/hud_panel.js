@@ -1805,9 +1805,6 @@ function updateNowPlaying(dt, world) {
   if (npTimer > 0 && (zones.occupant('E') || isBusy(world))) { npTimer = 0; els.nowPlaying.classList.remove('on'); world.nowPlaying = null; }
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-}
 
 const C = {
   green: INK.green,
@@ -2635,6 +2632,7 @@ export function declutter(items, cellM) {
 import { forEachCashTarget } from './cashvan.js';
 import { gameBusy } from './busy.js';
 import { playerBusy } from './busy.js';
+import { escapeHtml } from './htmlescape.js';
 
 export function getHeroCar(world) {
   return world.vehicles.find((v) => v.isHeroCar && !v.wrecked) || null;

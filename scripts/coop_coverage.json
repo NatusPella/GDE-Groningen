@@ -1559,6 +1559,10 @@
   {
    "glob": "loadrollback",
    "reden": "Herstel van het laden op dit apparaat (terugval naar de vorige veilige stand); lokaal, geen spelstaat."
+  },
+  {
+   "glob": "htmlescape",
+   "reden": "Zuivere HTML-escape-hulpfunctie voor UI-sjablonen; geen spelstaat."
   }
  ],
  "opslag": {

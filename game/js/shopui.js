@@ -15,6 +15,7 @@ import {
   itemIcon, itemStatus, refusalMessage, needsConfirm as needsConfirmFor, buyLabel as buyLabelFor, shopTabs, tabSections, stepTab, keepTab,
   flatItems, keepItem, shortPerk,
 } from './shoplist.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
 let root = null;
 let world = null;
@@ -40,7 +41,6 @@ const CHIP_KLASSE = { ok: 'ds-z-chip--succes', no: 'ds-z-chip--probleem', mut: '
 const chipHtml = (st, extra = '') => `<span class="ds-z-chip ${CHIP_KLASSE[st.tone] || ''} sm-st ${st.tone}${extra}" data-st="${st.id}">${CHIP_ICOON[st.tone] || CHIP_ICOON.mut}${esc(st.label)}</span>`;
 const euroHeel = (n) => euro(Math.max(0, Math.floor(Number(n) || 0)));
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function isShopOpen() {
   return open;

@@ -3,6 +3,7 @@
 // game het pad indeelt, zodat een tester precies kan melden wat niet klopt.
 import { padInfo, PAD_LAYOUTS } from './controls.js';
 import { getSettings, setSetting } from './settings.js';
+import { escapeHtml } from './htmlescape.js';
 
 let root = null;
 let raf = 0;
@@ -61,7 +62,7 @@ export function openPadTest() {
     <h2 style="margin:0 0 8px">Controller testen</h2>
     <p class="pt-id" style="margin:0 0 4px"></p><p class="pt-info" style="margin:0 0 4px"></p><p class="pt-note" style="margin:0 0 8px;color:var(--ds-c-ink-geel)"></p>
     <p style="margin:0 0 6px">Staat er een andere letter op je onderste knop dan hieronder? Kies hoe je knoppen heten:</p>
-    <div class="pt-lay" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${LAYOUT_CHOICES.map(([v, t]) => `<button type="button" data-lay="${v}" style="padding:6px 12px">${t}</button>`).join('')}</div>
+    <div class="pt-lay" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${LAYOUT_CHOICES.map(([v, t]) => `<button type="button" data-lay="${escapeHtml(v)}" style="padding:6px 12px">${escapeHtml(t)}</button>`).join('')}</div>
     <p class="pt-last" style="margin:0 0 8px;min-height:1.4em"></p>
     <div class="pt-btns" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
     <p class="pt-axes" style="margin:0 0 12px;font-variant-numeric:tabular-nums"></p>

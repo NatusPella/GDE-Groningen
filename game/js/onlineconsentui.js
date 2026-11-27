@@ -7,8 +7,8 @@ import { ONLINE_NAAM_MAX } from './lobby.js';
 import { getSettings } from './settings.js';
 import { EERSTE_START, SCHAKELAAR, ONLINE_INSTELLING, kiesNaam, wijzigNaam, zetMeedoen } from './onlineconsent.js';
 import { magOnline } from './settings.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // De kaart "Je naam voor Samen spelen": een verplichte naam en het akkoord (vinkje met de IP-melding), één knop "Doorgaan".
 // Hij komt alleen als de speler iets met Samen spelen doet (launchchoice.js); `terug` voegt Terug toe (naar de keuze).

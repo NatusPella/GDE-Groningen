@@ -14,6 +14,7 @@ import { cellPropSpots, CLUTTER_CELL } from './cityprops.js';
 import { lineVoiceFor, NARRATOR } from './linevoice.js';
 import { dualHtml } from './subtitles.js';
 import { speakerHtml } from './speakers.js';
+import { escapeHtml } from './htmlescape.js';
 import { playStoryVoice, stopStoryVoice, setStoryScene } from './audio.js';
 import { buildRadioStudio } from './radiostudio.js';
 import { setThemeDuck, cueTheme } from './theme.js';
@@ -192,7 +193,7 @@ function setTag(tag) {
   if (key === ui.tagKey) return;
   ui.tagKey = key;
   if (!tag) { ui.lower.classList.remove('on'); return; }
-  ui.lower.innerHTML = `<div class="im-title">${tag.name}</div><div class="im-role">${tag.role}</div>`;
+  ui.lower.innerHTML = `<div class="im-title">${escapeHtml(tag.name)}</div><div class="im-role">${escapeHtml(tag.role)}</div>`;
   ui.lower.classList.remove('on');
   void ui.lower.offsetWidth;
   ui.lower.classList.add('on');
@@ -1551,7 +1552,7 @@ function enterShot(r, i) {
   if (shot.caption) {
     const [place, text] = shot.caption;
     const stamp = shot.stamp || (shot.clock != null ? clockText(shot.clock) : '');
-    ui.cap.innerHTML = `<small>${[stamp, place].filter(Boolean).join(' · ')}</small><span>${text}</span>`;
+    ui.cap.innerHTML = `<small>${escapeHtml([stamp, place].filter(Boolean).join(' · '))}</small><span>${escapeHtml(text)}</span>`;
   }
   if (shot.black) {
     ui.black.classList.add('on');

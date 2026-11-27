@@ -6,6 +6,7 @@ import { canvasTex as canvasTexture } from './canvastex.js';
 import { mulberry32 } from './rng.js';
 import { getScene, prewarmStreamAt, disposeObject } from './scene3d.js';
 import { speakerHtml } from './speakers.js';
+import { escapeHtml } from './htmlescape.js';
 import { getSettings, QUALITY_PRESETS, withTempSettings } from './settings.js';
 import { PRESET_ORDER, GFX_PRESETS, currentPreset, describePreset, presetLabel, applyPreset, setBenchResult, getBenchResult } from './gfxprofile.js';
 import { BENCH_ROUTE, playStats, shouldRemeasure, betterRun, ultraNote, benchMeasureAfter, frameStats, categoryStats, routeHitches, packRun, readLastRun, writeLastRun, heapMb, heapPeak } from './benchstats.js';
@@ -243,7 +244,7 @@ function showCard(cap, p = 0) {
   const key = cap ? cap.title + (cap.kicker || '') : '';
   if (key !== ui.cardKey) {
     ui.cardKey = key;
-    if (cap) ui.card.innerHTML = cap.html || `${cap.kicker ? `<div class="tr-kicker">${cap.kicker}</div>` : ''}<div class="tr-title${cap.small ? ' small' : ''}">${cap.title}</div>`;
+    if (cap) ui.card.innerHTML = cap.html || `${cap.kicker ? `<div class="tr-kicker">${escapeHtml(cap.kicker)}</div>` : ''}<div class="tr-title${cap.small ? ' small' : ''}">${escapeHtml(cap.title)}</div>`;
   }
   if (!cap) { ui.card.style.opacity = '0'; return; }
   const e = 1 - (1 - p) ** 3;
@@ -263,7 +264,7 @@ function showName(name, p = 0) {
   const key = name ? name.title : '';
   if (key !== ui.nameKey) {
     ui.nameKey = key;
-    if (name) ui.name.innerHTML = `<b>${name.title}</b><i>${name.line}</i>`;
+    if (name) ui.name.innerHTML = `<b>${name.title}</b><i>${escapeHtml(name.line)}</i>`;
   }
   if (!name) { ui.name.style.opacity = '0'; ui.freeze.style.opacity = '0'; return; }
   const e = 1 - (1 - clamp01(p / 0.25)) ** 3;
@@ -277,7 +278,7 @@ function setSub(line) {
   if (key === ui.subKey) return;
   ui.subKey = key;
   ui.sub.classList.toggle('on', !!line);
-  if (line) ui.sub.innerHTML = speakerHtml(line[2]) + line[3];
+  if (line) ui.sub.innerHTML = speakerHtml(line[2]) + escapeHtml(line[3]);
 }
 
 // --- sound -----------------------------------------------------------------------------

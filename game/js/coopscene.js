@@ -14,6 +14,7 @@ import { activeStage } from './missionquery.js';
 let isCinematicActive = () => false, cinematicState = () => null, talkState = () => ({ cur: null });
 import('./cinematics.js').then((m) => { isCinematicActive = m.isCinematicActive; cinematicState = m.cinematicState; }).catch(() => {});
 import('./storytalk.js').then((m) => { talkState = m.talkState; }).catch(() => {});
+import { escapeHtml as esc } from './htmlescape.js';
 
 const text = (el) => (el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '');
 
@@ -99,7 +100,6 @@ function paneelStand(world, keuze, meter = null, kicker = '', nr = null) {
 
 // De gast: de laag met de scène van de host. Alleen de DOM aanraken als de inhoud verandert.
 let el = null, last = '';
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // De balk van de timing van de gastheer, op dezelfde plaats als bij de gastheer (#525): de gast ziet waar de
 // streep staat en waar het groen is, dus hij kan op tijd drukken in plaats van te gokken.
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100)}%`;

@@ -22,8 +22,8 @@ import { controleStand, CONTROLE_MIN_NIVEAU } from './kaartjescontrole.js';
 import { getServiceMapState } from './machinist.js';
 import { sfeerBandHtml, SFEER_BAND_CSS } from './carrieresfeer.js';
 import { overzicht as modelOverzicht, hoofdActie, eisEnVerdiensten } from './careermodel.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nl = (n) => Math.round(n).toLocaleString('nl-NL');
 const CHECK = icoon('vinkje'); // F6: Phosphor via icons.js
 

@@ -26,6 +26,7 @@ import { climbFx, pushFoley } from './sfx/minigamefoley.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { klimHudModel, magnesiumPop, topPop, UITLEG_ID } from './klimstatus.js';
 import { maakSimKolom, zetSimKolom, KOLOM_HOOGTE } from './simkolom3d.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
 // Klimtoren Zernike: a 12 m climbing tower on open ground at the Zernike
 // campus. Hold A (left hand) and D (right hand) to reach and grip the next
@@ -282,7 +283,6 @@ function updateHud(w) {
   const height = s.ground ? 0 : Math.max(0, s.body + 1.15);
   // #620: de online stand is een tabel met tijd, hoogte en status per klimmer, geen rij stukjes tekst
   const online = g.online ? wedScoreRijen(w) : [];
-  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const stand = online.length ? `<table class="mg-stand"><thead><tr><th scope="col">#</th><th scope="col">Klimmer</th><th scope="col">Tijd</th><th scope="col">Stand</th></tr></thead><tbody>${online.map((r) => `<tr class="${r.weg ? 'weg' : ''}"><td>${online.indexOf(r) + 1}</td><th scope="row">${esc(r.naam)}</th><td>${r.banen === 1 ? fmtTime(r.slagen / 10) : '-'}</td><td>${r.banen === 1 ? 'boven' : r.banen === 2 ? 'niet boven' : 'bezig'}</td></tr>`).join('')}</tbody></table>` : '';
   const row = `<span>Tijd <b>${fmtTime(s.time)}</b></span><span>Hoogte <b>${height.toFixed(1).replace('.', ',')} m</b></span><span>Pogingen <b>${Math.max(0, WALL.tries - s.falls)}</b></span>`;
   const meter = { v: s.arms, text: 'arm', color: s.arms < 0.25 ? 'var(--mk-danger, #d93f3f)' : ACCENT }; // #620: geen tweede rood

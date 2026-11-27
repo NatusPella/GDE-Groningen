@@ -20,6 +20,7 @@ import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js
 import { padelHudModel, puntPop, UITLEG_ID } from './padelstatus.js';
 import { SET_GAMES, scorePoint, pointCall, judgeServeHit, serveInBox, serveFault, wallKind, judgeWall } from './padelrules.js';
 import { mgThema, sfeerVlakHtml } from './minigamekit.js';
+import { escapeHtml } from './htmlescape.js';
 import { sfeerVan } from './activiteitensfeer.js';
 import { getSettings } from './settings.js';
 import { loadEchtePlekken, padelDefs } from './echteplekken.js';
@@ -1244,7 +1245,7 @@ function updateHudOnline(w) {
   const key = [naam(mine), naam(other), sim.games, sim.points, sim.serveTeam, sim.phase === 'intro', flash, help, sim.capped].join('|');
   if (key === hud.key) return;
   hud.key = key;
-  hud.teams.innerHTML = `<span>${naam(mine)}${serve(mine)}</span><b>${sim.games[mine]}</b><i>${pointCall(sim.points, mine)}</i><span>${naam(other)}${serve(other)}</span><b>${sim.games[other]}</b><i>${pointCall(sim.points, other)}</i>`;
+  hud.teams.innerHTML = `<span>${escapeHtml(naam(mine))}${serve(mine)}</span><b>${sim.games[mine]}</b><i>${escapeHtml(pointCall(sim.points, mine))}</i><span>${escapeHtml(naam(other))}${serve(other)}</span><b>${sim.games[other]}</b><i>${escapeHtml(pointCall(sim.points, other))}</i>`;
   hud.flash.textContent = sim.capped && !flash ? 'Laatste punt' : flash;
   hud.flash.classList.toggle('them', !!flash && /voor/.test(flash) && !flash.includes(naam(mine)));
   hud.help.innerHTML = help;
@@ -1342,7 +1343,7 @@ function ensureHud() {
   root.dataset.sfeer = 'padel';
   if (sfeer) root.dataset.sfeerbord = sfeer.bordvorm;
   root.hidden = true;
-  root.innerHTML = `${sfeerVlakHtml('padel')}<div><small>PADEL${sfeer ? `<em class="mg-sfeer">${sfeer.naam}</em>` : ''}</small><div class="pb-teams"></div></div><div class="pb-side"><span class="pb-flash"></span><span class="pb-help"></span></div>`;
+  root.innerHTML = `${sfeerVlakHtml('padel')}<div><small>PADEL${sfeer ? `<em class="mg-sfeer">${escapeHtml(sfeer.naam)}</em>` : ''}</small><div class="pb-teams"></div></div><div class="pb-side"><span class="pb-flash"></span><span class="pb-help"></span></div>`;
   (document.getElementById('hud') || document.body).appendChild(root);
   hud = { root, teams: root.querySelector('.pb-teams'), flash: root.querySelector('.pb-flash'), help: root.querySelector('.pb-help'), key: '' };
   return hud;
@@ -1374,7 +1375,7 @@ function updateHud(w) {
   const key = [us, them, g.games, g.points, g.server, g.phase === 'intro', flash, help, g.lastWinner].join('|');
   if (key === hud.key) return;
   hud.key = key;
-  hud.teams.innerHTML = `<span>${us}${serve(0)}</span><b>${g.games[0]}</b><i>${callOf(g, 0)}</i><span>${them}${serve(1)}</span><b>${g.games[1]}</b><i>${callOf(g, 1)}</i>`;
+  hud.teams.innerHTML = `<span>${escapeHtml(us)}${serve(0)}</span><b>${g.games[0]}</b><i>${escapeHtml(callOf(g, 0))}</i><span>${escapeHtml(them)}${serve(1)}</span><b>${g.games[1]}</b><i>${escapeHtml(callOf(g, 1))}</i>`;
   hud.flash.textContent = flash;
   hud.flash.classList.toggle('them', !!g.flash && g.lastWinner === 1 && !g.flash.small);
   hud.help.innerHTML = help;

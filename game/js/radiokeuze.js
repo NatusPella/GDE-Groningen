@@ -4,8 +4,8 @@
 // In the game itself Shift+N is the next channel; the button below shows that key inside the button (key-in-button, DS3).
 import { glyphHtml } from './keycap.js';
 import { shortcutName } from './dsbutton.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // row: radio.js channelList(): { id, name, sub, dj, tracks, status: 'open' | 'soon', active }
 const ARIA_SHIFT = 'Shift'; // naam van de wijzigertoets in aria-keyshortcuts (geen spelertekst)

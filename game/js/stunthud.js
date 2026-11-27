@@ -7,6 +7,7 @@
 // #987: onder de score staat de puntenlegenda als regelwidget (parasol, kliko, reclamebord met hun punten),
 // zodat zonder zin duidelijk is wat punten oplevert.
 import { maakWidget } from './regelwidget.js';
+import { escapeHtml } from './htmlescape.js';
 
 const CSS = `
 #hud .stunt-hud { position: absolute; top: calc(var(--hud-tr-bottom) + 8px); right: var(--hud-edge, 46px); width: 232px; box-sizing: border-box;
@@ -119,7 +120,7 @@ export function showStuntHud(target, rules, opts) {
   state = { target, shown: -1, briefT: BRIEF_TIME, briefUp: false };
   e.target.textContent = String(target);
   e.brief.classList.remove('out');
-  e.brief.innerHTML = `<h3>Stuntavond: ${target} punten</h3>` +
+  e.brief.innerHTML = `<h3>Stuntavond: ${escapeHtml(target)} punten</h3>` +
     `<p>Rij over de Grote Markt en sloop spullen voor de tijd om is.</p>` +
     '<div class="sb-foot">Alles wat je omver rijdt telt. Mensen springen opzij en kosten niets.</div>';
   e.panel.hidden = false;

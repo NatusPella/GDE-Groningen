@@ -29,8 +29,8 @@ import { todayInfo, todaySpecial, upcoming, today as calendarToday } from './cal
 import { agendaRegels } from './agendaregels.js'; // #985: evenementen staan ook vooruit in de agenda
 import { calIcon } from './calendar.js';
 import { tijdStreep } from './todotijd.js'; // #980: het tijdstreepje van een evenement
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PART_IDS = Object.keys(PARTS);
 
 // Soort en Dichtbij blijven bewaard (#QoL): wie "Minigames" koos, begon na het sluiten van het

@@ -2,8 +2,8 @@
 // wachten op een speler, wegvallen en het spel overdragen. Eén surface met de menu-set
 // (.gm, .m-bp/.m-bg, tokens), één primaire knop en aria-modal; de aanroeper levert de
 // titel, de tekst en de knoppen. De HTML-functie is puur (testbaar zonder DOM).
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+import { escapeHtml as esc } from './htmlescape.js';
 export function overlayHtml({ title = '', text = '', buttons = [], label = '' } = {}) {
   const knoppen = (Array.isArray(buttons) ? buttons : []).map((b) => {
     if (!b || !b.action || !b.label) return '';

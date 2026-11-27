@@ -19,6 +19,7 @@ import { saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, c
 import { saveProgress } from './progress.js';
 import { stopCoopNet } from './coopnet.js';
 import { coopLoadTekst, coopActieTekst, COOP_LOAD_FAIL, COOP_ACTIE_FAIL, runCoopLoad, runCoopStop } from './cooploadrules.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
 const DESKTOP = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
@@ -35,7 +36,6 @@ export function isSaveSlotsOpen() {
   return !!rootEl;
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function dateText(ms) {
   if (!ms) return 'Nog niet opgeslagen';

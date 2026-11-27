@@ -6,8 +6,8 @@ import * as SL from './snacklive.js';
 import * as SN from './snackvan.js';
 import { PERMIT_DAYS } from './pitch.js';
 import { euro } from './geldtekst.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const sui = { msg: '', confirm: null };
 const STATUS_TEXT = { jij: 'van jou', usmem: 'van Usmem Snacks', medespeler: 'van een medespeler', vrij: 'vrij' };
 const btn = (act, text, extra = '', uit = false) => `<button type="button" class="m-bt" data-sn="${act}"${extra}${uit ? ' disabled' : ''}>${text}</button>`;

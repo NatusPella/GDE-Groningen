@@ -35,6 +35,7 @@ let mission = null;
 import('./missionstory.js').then((m) => { mission = m; }).catch(() => {});
 
 export const CONTACT_NAMES = SPEAKERS;
+import { escapeHtml as esc } from './htmlescape.js';
 const RING_S = 2.3;
 const QUIET_S = 1.6;
 
@@ -54,7 +55,6 @@ const queue = [];
 let cur = null;
 let quietT = 0;
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nameOf = (k) => CONTACT_NAMES[k] || k;
 
 function injectStyle() {

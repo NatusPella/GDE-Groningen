@@ -25,6 +25,7 @@ import { calmState, tikGetal } from './dsmicro.js';
 import { runNoticeTimer } from './melding.js'; // het gedeelde aflopende balkje van alle meldingen
 import { toClass } from './noticetiming.js';
 import { cleanDifficulty, DIFFICULTY_MODES } from './difficulty.js'; // #800: missierecords per stand
+import { escapeHtml as escHtml } from './htmlescape.js';
 
 const KEY = KEYS.achievements;
 const WRITE_DELAY_MS = 2500;
@@ -816,7 +817,6 @@ function ensureToast() {
   return toastEl;
 }
 
-const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function queueToast(a) {
   toastQueue.push(a);

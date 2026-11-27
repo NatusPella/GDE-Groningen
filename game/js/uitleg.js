@@ -8,8 +8,8 @@ import { physicalKey, keyName, tokenKey, padSlotFor } from './controls.js';
 import { getSettings } from './settings.js';
 import { KEYS } from './storagekeys.js';
 import { ANIMATIES, MAX_WOORDEN, uitlegDef } from './uitlegdata.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TOKEN = /\{([A-Z0-9]+)\}/g;
 export const woordenTelling = (t) => String(t || '').replace(TOKEN, '').split(/\s+/).filter(Boolean).length;
 

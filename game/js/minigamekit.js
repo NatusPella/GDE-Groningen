@@ -96,6 +96,7 @@ export function compactBoard(width, height) {
 // De sfeer van een activiteit (#595, #596): de gedeelde balk is de drager. Bordvorm, sfeernaam en tint
 // komen uit de ene sfeertabel; een bord zonder sfeer houdt de neutrale balk.
 import { sfeerVan } from './activiteitensfeer.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
 export const CSS = `
 #hud .mg-board[hidden] { display: none; }
@@ -498,7 +499,7 @@ export function stopPressed(input) {
 // at most a quarter second, so the camera glides on instead of jumping; the
 // same elapsed time gives the same pose on a fast and a slow screen (#436).
 // Tekst veilig in innerHTML (een naam van een medespeler in het bord): de naam is al gefilterd door de host, maar de veiligheid hangt niet aan andere bestanden (review 21-11).
-export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export { esc };
 
 export function easeStep(k, dt = 1 / 60) {
   const d = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.25) : 1 / 60;

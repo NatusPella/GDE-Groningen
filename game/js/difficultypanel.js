@@ -7,8 +7,8 @@ import {
   DIFFICULTY, DIFFICULTY_MODES, LEVEL_TEXT, OPTION_DEFS, OPTION_GROUPS, OPTIONS_NEXT_START,
   getDifficulty, setActiveOption, resetActiveOptions, optionDef,
 } from './difficulty.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export const DIFFICULTY_TAB_TEXT = Object.freeze({
   intro: 'Hoe pittig het is in dit spel. Het niveau stelt alle opties hieronder in; je kunt elke optie daarna zelf afwijkend zetten.',

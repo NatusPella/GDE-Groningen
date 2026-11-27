@@ -9,8 +9,8 @@ import { icoon } from './icons.js';
 import { dsButtonKey, knopToets, KNOP_TOETSEN } from './dsbutton.js';
 import { KAART_UITLEG, GAST_UITLEG, HIER_TITEL, HIER_HINT, legendaRegels } from './kaartactie.js';
 import { uitlegBlok as iconenBlok } from './uitleg.js';
+import { escapeHtml as esc } from './htmlescape.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const svg = (naam) => icoon(naam, { maat: 'l' });
 
 // de drie knoppen; stap: de actie die nu is uitgeklapt (reis of info)

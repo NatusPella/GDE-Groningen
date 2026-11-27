@@ -80,6 +80,7 @@ import { KEYS } from './storagekeys.js';
 import { renderFotoPanel, fotoClick, isPhotoMode } from './fotomodusui.js';
 import { gameProgress } from './progresslive.js';
 import { woordenVan, past } from './zoektekst.js';
+import { escapeHtml as esc } from './htmlescape.js';
 // Running inside the desktop app (desktop/preload.js): window mode + quit.
 const DESKTOP = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
@@ -533,7 +534,6 @@ export function pauseMenuCover() {
 }
 
 const started = () => document.body.classList.contains('game-started');
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // De rail zelf heeft geen knop Spelers (#377): het aantal spelers staat bij Spel, de lijst onder Samen spelen (#434).
 const sectionIds = () => (prestart ? PRESTART_SECTIONS : SECTIONS.map(([id]) => id));
 const sectionOf = (id) => SECTIONS.find(([s]) => s === id);
