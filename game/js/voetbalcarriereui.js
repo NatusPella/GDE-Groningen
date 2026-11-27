@@ -185,17 +185,31 @@ export function renderVoetbalPanel(el, w = null, close = null) {
   el.innerHTML = viewHtml(V.getCareer(), tab, envFor(wereld, progressFn()));
   if (!el.dataset.vbAan) {
     el.dataset.vbAan = '1';
-    el.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-vb]'); if (b) act(b.dataset.vb, b); });
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-vb]');
+      if (!b || (b.getAttribute && b.getAttribute('aria-disabled') === 'true')) return;
+      act(b.dataset.vb, b);
+    });
   }
 }
-function act(a) {
+function act(a, b) {
+  if (b && b.getAttribute && b.getAttribute('aria-disabled') === 'true') return;
   const c = V.getCareer();
   if (a.startsWith('tab:')) { tab = a.slice(4); }
   else if (a === 'start') V.createNew(wereld, envFor(wereld, progressFn()).char);
   else if (a.startsWith('focus:')) V.applyFocus(a.slice(6));
-  else if (a === 'train') { if (trainer && trainer(wereld, c.focus)) { if (sluit) sluit(); return; } V.trainNow(wereld, c.focus, 0.8); }
-  else if (a === 'train:snel') V.trainNow(wereld, c.focus, 0.8);
-  else if (a === 'sim') V.finishMatch(wereld, null);
+  else if (a === 'train') {
+    if (c.injury || !O.canTrain(c, c.day - c.seasonStart)) return;
+    if (trainer && trainer(wereld, c.focus)) { if (sluit) sluit(); return; }
+    V.trainNow(wereld, c.focus, 0.8);
+  } else if (a === 'train:snel') {
+    if (c.injury || !O.canTrain(c, c.day - c.seasonStart)) return;
+    V.trainNow(wereld, c.focus, 0.8);
+  } else if (a === 'sim') {
+    const m = C.nextMatch(c, V.getClub);
+    if (!m || (m.status !== 'open' && m.status !== 'missed')) return;
+    V.finishMatch(wereld, null);
+  }
   else if (a.startsWith('tactic:')) { const [, k, v] = a.split(':'); V.replaceCareer(C.withTactic(c, k === 'formation' ? { formation: v } : { style: v })); }
   else if (a.startsWith('sponsor:')) { const r = C.acceptSponsor(c, a.slice(8), V.getSponsorPandIndex(), V.clubPlace(c.club)); if (r.ok) V.replaceCareer(r.career); }
   else if (a.startsWith('share:buy:')) { const [, , club, share] = a.split(':'); V.buyShare(wereld, club, Number(share)); }
@@ -204,7 +218,11 @@ function act(a) {
   else if (a === 'offer:decline') V.replaceCareer(C.declineOffer(c));
   else if (a.startsWith('buy:')) { const r = C.managerBuy(c, a.slice(4), V.getClub); if (r.ok) V.replaceCareer(r.career); }
   else if (a.startsWith('sell:')) { const r = C.managerSell(c, a.slice(5), V.getClub); if (r.ok) V.replaceCareer(r.career); }
-  else if (a === 'play') { if (launcher && launcher(wereld)) { if (sluit) sluit(); return; } }
+  else if (a === 'play') {
+    const m = C.nextMatch(c, V.getClub);
+    if (!m || m.status !== 'open' || !m.canPlay) return;
+    if (launcher && launcher(wereld)) { if (sluit) sluit(); return; }
+  }
   renderVoetbalPanel(host);
 }
 export const voetbalBegonnen = () => C.hasCareer(V.getCareer());
