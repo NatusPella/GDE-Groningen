@@ -929,3 +929,20 @@ body.cine-hide-hud #story-skip { display: none; }
 
 /* #1078: een rand in de kleur van de route die de kaart uitlegt (geel = autoroute, paars = eigen doel); alleen een kleurvlak, de tekst blijft inkt op papier */
 #hud .hud-gps { box-shadow: inset 6px 0 0 var(--nav-doel, transparent), var(--hud-schaduw); }
+
+/* Tekstballon boven een 3D-spreker (billboards3d.js, #502): papier met inktrand op #hud */
+#hud .hud-speech-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: color-mix(in srgb, var(--ds-c-ink-papier) 92%, transparent);
+  border: var(--ds-lijn) solid color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent);
+  border-radius: 8px;
+  padding: 3px 9px;
+  color: var(--ds-c-ink-inkt);
+  font-family: var(--ds-font-zeef-kop);
+  font-weight: 700;
+  font-size: max(13px, var(--hud-min, 13px));
+  white-space: nowrap;
+  pointer-events: none;
+}

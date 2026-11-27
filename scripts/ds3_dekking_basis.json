@@ -582,17 +582,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/scene3d.js": {
-  "kleur": 3,
-  "glas": 0,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/sfx/menunav.js": {
   "kleur": 0,
   "glas": 2,
