@@ -10,6 +10,7 @@ import { speakBubble } from '../linevoice.js';
 const speechBubbleEls = new Map();
 const _bubbleSeen = new Set();
 const _projVec = new THREE.Vector3();
+const _scr = { x: 0, y: 0 };
 
 let cam = null;
 let renderer = null;
@@ -26,10 +27,9 @@ export function bindBillboardHost(h) {
 function projectToScreen(x, y, z, vw, vh) {
   _projVec.set(x, y, z).project(cam);
   if (_projVec.z > 1) return null; // behind the camera
-  return {
-    x: (_projVec.x * 0.5 + 0.5) * vw,
-    y: (1 - (_projVec.y * 0.5 + 0.5)) * vh,
-  };
+  _scr.x = (_projVec.x * 0.5 + 0.5) * vw;
+  _scr.y = (1 - (_projVec.y * 0.5 + 0.5)) * vh;
+  return _scr;
 }
 
 function speechBubbleEl() {
