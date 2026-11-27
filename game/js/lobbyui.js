@@ -673,6 +673,7 @@ export function mountLobby(root, hooks, opts = {}) {
   }
 
   function cleanup() {
+    ac.abort();
     hervatGen++;
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     stopVerbindTik();
@@ -791,12 +792,14 @@ export function mountLobby(root, hooks, opts = {}) {
 
   if (hub && (opts.start || opts.adopt)) { const prev = hub.onchange; hub.onchange = (r) => { if (prev) prev(r); onRoster(r); }; }
   if (session && (opts.start || opts.adopt)) watch(session); // wachtscherm van een gast: zodra de verbinding van zelf terugkomt (zelfde token), sluit het scherm
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : { signal: undefined, abort() {} };
+  const listenOpts = ac.signal ? { signal: ac.signal } : undefined;
   root.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-act]');
     if (b && root.contains(b)) act(b.dataset.act);
     const k = e.target.closest && e.target.closest('[data-kleur]');
     if (k && k.dataset && k.dataset.kleur && root.contains(k)) { set({ t: 'profiel', kleur: k.dataset.kleur }); bewaarProfiel(); } // een kleur meteen bewaren
-  });
+  }, listenOpts);
   root.addEventListener('input', (e) => { // tijdens het typen geen nieuwe tekening: anders raakt het veld zijn focus kwijt
     if (e.target && e.target.classList && e.target.classList.contains('coop-profiel-naam')) state = reduce(state, { t: 'profiel', naam: e.target.value });
     // het wachtwoord (#450): meteen bewaren en bij de gastheer meteen laten gelden voor de volgende kennismaking
@@ -814,12 +817,12 @@ export function mountLobby(root, hooks, opts = {}) {
     }
     // de lijst (#464): de waarde staat in de state, draw() zet de focus en de cursor terug
     else if (e.target && e.target.classList && e.target.classList.contains('coop-lijst-zoek')) { state = reduce(state, { t: 'lijst-zoek', tekst: e.target.value }); draw(); }
-  });
+  }, listenOpts);
   root.addEventListener('keydown', (e) => { // Enter drukt de gele hoofdknop als de focus niet op een knop of veld staat (de toetshint op de knop)
     if (e && e.key === 'Enter' && e.target && e.target.closest && !e.target.closest('button, input, textarea, select, summary, a')) {
       const b = root.querySelector('.coop-btn[data-primary="1"]:not([disabled])'); if (b) { e.preventDefault(); b.click(); }
     }
-  });
+  }, listenOpts);
   root.addEventListener('keydown', (e) => { // Escape wist het zoekveld; pijltjes gaan langs de sessies
     if (!e || !e.target) return;
     if (e.key === 'Escape' && e.target.classList && e.target.classList.contains('coop-lijst-zoek')) {
@@ -834,14 +837,14 @@ export function mountLobby(root, hooks, opts = {}) {
       const volgende = knoppen[i + (e.key === 'ArrowDown' ? 1 : -1)];
       if (volgende && volgende.focus) volgende.focus();
     }
-  });
+  }, listenOpts);
   root.addEventListener('change', (e) => {
     if (e.target && e.target.classList && e.target.classList.contains('coop-profiel-naam')) bewaarProfiel();
     // het wachtwoord (#450): na het typen de regel eronder bijwerken (open of op slot)
     else if (e.target && e.target.classList && e.target.classList.contains('coop-wachtwoord')) { state = reduce(state, { t: 'wachtwoord', tekst: e.target.value }); pasWachtwoordToe(); draw(); }
     // het vinkje "Niet meer vragen" (#526): de keuze geldt bij het akkoord en wordt dan op dit apparaat bewaard
     else if (e.target && e.target.classList && e.target.classList.contains('coop-consent-vink')) { state = reduce(state, { t: 'consent-vink', aan: !!e.target.checked }); draw(); }
-  });
+  }, listenOpts);
   if (hub) koppelAankondiging();
   if (hub) koppelKamerRotatie(); // #779: ook een lopende of overgedragen sessie laat de kamercode na een kick rouleren
   draw();
