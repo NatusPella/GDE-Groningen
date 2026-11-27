@@ -166,10 +166,10 @@ function mountHub(root, world, sluit) {
   const eerste = (root.classList && root.classList.contains('pm-samen-inner')) ? root : root.querySelector && root.querySelector('.pm-samen-inner');
   if (!eerste) return;
   closeSamenHub();
-  // lobbyui.js laat zijn klik-, toets- en invoerluisteraars op dit vak staan als de lobby sluit (close() ruimt de
-  // inhoud op, niet de luisteraars). De hub tekent in hetzelfde vak en draagt dezelfde data-act-namen als de lobby,
-  // zodat de co-op-testbank dezelfde knoppen blijft vinden; zonder maatregel zou de oude lobby die klikken ook
-  // afhandelen en over de hub heen tekenen. Een lege kloon op dezelfde plek heeft geen luisteraars.
+  // lobbyui.js ruimt zijn klik-, toets- en invoerluisteraars op dit vak bij close() via AbortController op.
+  // De hub tekent in hetzelfde vak en draagt dezelfde data-act-namen als de lobby, zodat de co-op-testbank
+  // dezelfde knoppen blijft vinden; een lege kloon op dezelfde plek garandeert een schoon vak zonder oude
+  // luisteraars (ook van eventuele andere mount-paden) voordat de hub erin tekent.
   let vak = eerste;
   if (eerste.cloneNode && eerste.parentNode && eerste.parentNode.replaceChild) {
     vak = eerste.cloneNode(false);

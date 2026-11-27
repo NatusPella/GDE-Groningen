@@ -673,7 +673,6 @@ export function mountLobby(root, hooks, opts = {}) {
   }
 
   function cleanup() {
-    ac.abort();
     hervatGen++;
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     stopVerbindTik();
@@ -851,5 +850,5 @@ export function mountLobby(root, hooks, opts = {}) {
   if (state.step === 'lijst') startLuisteren().catch((e) => set({ t: 'fout', msg: e.message })); // (#526) dit apparaat gaf al toestemming: de lijst opent meteen
   if (state.step === 'verbonden' && state.openbaar && hub) startAankondiging(); // een lopende openbare sessie staat weer in de lijst, met dezelfde regel (#450)
   if (state.step === 'verbroken') planAuto(AUTO_EERSTE);
-  return { event: set, state: () => state, close() { cleanup(); root.innerHTML = ''; } };
+  return { event: set, state: () => state, close() { ac.abort(); cleanup(); root.innerHTML = ''; } };
 }
