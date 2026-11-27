@@ -14,7 +14,9 @@ import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls } from './
 import { uitlegBlok, zetUitlegGlyph, startUitleg, resetUitlegNietMeer } from './uitleg.js';
 import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, getBenchResult, dismissBenchBanner, GEAR_SVG } from './gfxprofile.js';
 import { mountMapView, kaartUitlegSluiten, kaartReisPopupSluiten, kaartPlekkaartSluiten, kaartToets, setMapActive, setMapCloseHandler, setMapView, getDiscoveredRatio, setMapTeleport } from './mapview.js';
-import { mountOnlineInstelling } from './onlineconsentui.js';
+import { mountOnlineInstelling, isOnlineStartOpen } from './onlineconsentui.js';
+import { isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
+import { isTuningOpen, closeTuningWorkshop } from './tuningworkshopui.js';
 import { renderSamenPanel, requestOpenSamen, samenHubTerug } from './samenpanel.js';
 import { isSoloHost, stopSoloHost } from './coopsolo.js';
 import { renderVeroverdPanel } from './veroverdpanel.js';
@@ -57,7 +59,7 @@ import { mapControlList, stepMapControls, toggleMapControls } from './padmapnav.
 import { padGlyphInner } from './glyphs.js';
 import { icoon } from './icons.js';
 import { touchPlan, touchMore, defaultControlsSubtab } from './touchlogic.js';
-import { openPadTest } from './padtest.js';
+import { openPadTest, isPadTestOpen } from './padtest.js';
 import { isHelpOfferOpen } from './assistlive.js';
 import { isRecapOpen } from './recapstate.js';
 import { resetOnboarding } from './onboarding.js';
@@ -1236,7 +1238,11 @@ export function initPauseMenu(w) {
   window.addEventListener('keydown', onKey, true);
   // ?stil marks an automated test session, whose tab is often hidden
   if (!FLAGS.stil) {
-    document.addEventListener('visibilitychange', () => { if (document.hidden && started()) setOpen(true, HOME); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && started() && !isShopOpen() && !isTuningOpen() && !isSaveSlotsOpen() && !isPhotoMode() && !document.getElementById('load-screen')) {
+        setOpen(true, HOME);
+      }
+    });
   }
 }
 
@@ -1332,7 +1338,7 @@ function consume(e) {
 function onKey(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   // the play-ahead question (todo.js) has its own keys
-  if (isPlayAheadOpen() || isSaveSlotsOpen() || isHelpOfferOpen() || isRecapOpen()) return;
+  if (isPlayAheadOpen() || isSaveSlotsOpen() || isHelpOfferOpen() || isRecapOpen() || isTuningOpen() || isOnlineStartOpen() || isLaunchChoiceOpen() || isToestemmingOpen() || isPadTestOpen()) return;
   const k = e.key;
   const lower = k.length === 1 ? k.toLowerCase() : k;
   if (!open) {
@@ -2888,6 +2894,7 @@ function setOpen(value, name = HOME, how = 'direct') {
   open = value;
   setPauseMenuOpen(value);
   if (open && isShopOpen()) closeShopMenu();
+  if (open && isTuningOpen()) closeTuningWorkshop();
   // audio.js muffles the world and the radio behind the unfolded phone
   if (world) world.menuMuffle = open && !prestart;
   root.classList.toggle('visible', open);

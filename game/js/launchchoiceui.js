@@ -43,6 +43,8 @@ export function toestemmingHtml() {
 }
 
 let open = null; // één kaart tegelijk
+export const isLaunchChoiceOpen = () => !!open;
+export const isToestemmingOpen = () => !!(open && open.kind === 'toestemming');
 function backdrop() {
   const el = document.createElement('div');
   el.id = 'online-start';
@@ -84,7 +86,7 @@ export function openLaunchChoice({ index = 0 } = {}) {
     if (b) sluit(b.dataset.keuze);
   });
   knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => zet(i))); // de muis volgt de focus: de knop onder de muis is de gekozen knop
-  open = { promise, el };
+  open = { promise, el, kind: 'keuze' };
   zet(nu);
   return promise;
 }
@@ -93,6 +95,7 @@ export function openLaunchChoice({ index = 0 } = {}) {
 export function openToestemming({ zet = undefined } = {}) {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return Promise.resolve(false);
+  const prevFocus = document.activeElement;
   const el = backdrop();
   el.innerHTML = toestemmingHtml();
   let klaar = () => {};
@@ -101,6 +104,9 @@ export function openToestemming({ zet = undefined } = {}) {
     window.removeEventListener('keydown', onKey, true);
     open = null;
     try { el.remove(); } catch (e) { /* al weg */ }
+    if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus.isConnected !== false) {
+      try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* focus terugzetten mislukt */ }
+    }
     klaar(ok);
   };
   const vink = el.querySelector('.os-consent-vink');
@@ -115,6 +121,16 @@ export function openToestemming({ zet = undefined } = {}) {
     if (e.key === 'Escape' || e.key === 'Backspace') {
       if (e.target && e.target.closest && e.target.closest('input[type="text"]')) return;
       e.preventDefault(); e.stopPropagation(); sluit(false);
+      return;
+    }
+    if (e.key === 'Tab' && el.querySelectorAll) {
+      const velden = [...el.querySelectorAll('.os-consent-vink, .os-info summary, [data-geef], [data-terug]')];
+      if (!velden.length) return;
+      const nu = velden.indexOf(document.activeElement);
+      const volgende = velden[(nu + (e.shiftKey ? -1 : 1) + velden.length) % velden.length];
+      e.preventDefault();
+      e.stopPropagation();
+      if (volgende && typeof volgende.focus === 'function') volgende.focus();
     }
   }
   window.addEventListener('keydown', onKey, true);
@@ -123,7 +139,7 @@ export function openToestemming({ zet = undefined } = {}) {
     if (!t) return;
     if (t.hasAttribute('data-terug')) sluit(false); else geef();
   });
-  open = { promise, el };
+  open = { promise, el, kind: 'toestemming' };
   vink.focus();
   return promise;
 }

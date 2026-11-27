@@ -101,11 +101,13 @@ export function mountOnlineStart(root, { naam = '', onKies = () => {}, onTerug =
 }
 
 let bezig = null;
+export const isOnlineStartOpen = () => !!bezig;
 // De overlay boven het laadscherm; resolvet met de uitkomst van een geldige naam plus akkoord, of met null als de speler Terug koos
 // (alleen met `terug`). Er is geen time-out die hem zonder antwoord sluit.
 export function openOnlineStart({ naam = getSettings().onlineNaam, terug = false } = {}) {
   if (bezig) return bezig.promise;
   if (typeof document === 'undefined' || !document.body) return Promise.resolve(null);
+  const prevFocus = document.activeElement;
   const el = document.createElement('div');
   el.id = 'online-start';
   el.className = 'os-overlay';
@@ -115,6 +117,9 @@ export function openOnlineStart({ naam = getSettings().onlineNaam, terug = false
   const sluit = (res) => {
     if (bezig && bezig.el === el) bezig = null;
     try { el.remove(); } catch (e) { if (el.parentNode) el.parentNode.removeChild(el); }
+    if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus.isConnected !== false) {
+      try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* focus terugzetten mislukt */ }
+    }
     klaar(res);
   };
   mountOnlineStart(el, { naam, onKies: sluit, onTerug: terug ? () => sluit(null) : null });
