@@ -17,7 +17,7 @@ import { isHelpOfferOpen } from './assistlive.js';
 import { isRecapOpen } from './recapstate.js';
 import { zachtePauze } from './coopgroep.js';
 import { checkPhoneWhileMoving } from './trafficlaw.js';
-import { isPauseMenuOpen, isPhoneOpen, openPauseMenu, closePauseMenu } from './pausestate.js';
+import { isPauseMenuOpen, isPhoneOpen, openPauseMenu, closePauseMenu, isTuningOpenState, isPhotoModeOpen, isLoadScreenOpen, isReisRitPaused } from './pausestate.js';
 export { isPhoneOpen };
 import { setUserWaypoint } from './routing.js';
 import { storyFlag } from './storyquery.js';
@@ -363,7 +363,8 @@ function refreshPause() {
   world.uiHard = hard;
   zachtePauze(world, 'afspeelvooruit', isPlayAheadOpen());
   zachtePauze(world, 'hulpaanbod', isHelpOfferOpen());
-  world.uiPaused = hard || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen();
+  world.uiPaused = hard || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen()
+    || isTuningOpenState() || isPhotoModeOpen() || isLoadScreenOpen() || isReisRitPaused();
 }
 
 let phoneWasOpen = false;

@@ -14,6 +14,7 @@ import { pictureHtml, missionPicture } from './loadscene.js';
 import { createGate, gateTick, fadeMs } from './loadgate.js';
 import { JUMP_M as JM, loadKind, stepProgress, startProgress, loadPending, loadStepAt, easeBar } from './loadlogic.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { setLoadScreenOpen } from './pausestate.js';
 
 export const JUMP_M = JM;
 
@@ -92,6 +93,7 @@ export function startLoadScreen(world, opts = {}) {
   if (kind !== 'snel') prewarmStreamAt(x, y, 30);
   const wasPaused = !!world.uiPaused;
   world.uiPaused = true;
+  setLoadScreenOpen(true);
   zachtePauze(world, 'laden', true); // met meer spelers loopt de wereld door (#452)
   const fill = el.querySelector('.ls-bar i');
   const barEl = el.querySelector('.ls-bar');
@@ -109,6 +111,7 @@ export function startLoadScreen(world, opts = {}) {
   const finish = () => {
     if (ended) return;
     ended = true;
+    setLoadScreenOpen(false);
     world.uiPaused = wasPaused;
     zachtePauze(world, 'laden', false);
     const ms = fadeMs(reduced());

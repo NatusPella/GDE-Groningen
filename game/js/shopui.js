@@ -16,6 +16,7 @@ import {
   flatItems, keepItem, shortPerk,
 } from './shoplist.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { setShopOpenState } from './pausestate.js';
 
 let root = null;
 let world = null;
@@ -108,6 +109,7 @@ export function openShopMenu(w, s) {
   world = w;
   shop = s;
   open = true;
+  setShopOpenState(true);
   bought = false;
   storyBanner = null;
   storyDone = false;
@@ -134,6 +136,7 @@ export function openShopMenu(w, s) {
 export function closeShopMenu({ save = true } = {}) {
   if (!open) return;
   open = false;
+  setShopOpenState(false);
   finishScratch(false);
   setPreview(null);
   root.classList.remove('visible');

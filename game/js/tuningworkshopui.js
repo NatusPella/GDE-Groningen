@@ -19,6 +19,7 @@ import {
 } from './tuningdraft.js';
 import { tuneId, tuneKind, partsKindOf, readState, readBuilds, installState, saveBuild, deleteBuild } from './tuningbind.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { setTuningOpenState, isPhotoModeOpen, isLoadScreenOpen, isReisRitPaused } from './pausestate.js';
 
 // De pimp-werkplaats (epic Autotuning, #1155): een DS3-paneel (zeefdruk) met links de keuzes per tabblad en rechts
 // het 3D-voorbeeld van je eigen voertuig. Preview-eerst: elke keuze staat meteen op het voertuig, pas Installeren betaalt.
@@ -106,6 +107,7 @@ function openTuningWorkshop(w, v, s = {}) {
   if (world.input) world.input.reset();
   world.uiPaused = true;
   open = true;
+  setTuningOpenState(true);
   root.classList.add('visible');
   document.body.classList.add('shop-open');
   root.querySelector('.tm-tag').textContent = `${s.name || 'Garage'} · ${KIND_LABELS[kind] || ''} · Niveau ${garageLevel(s)} van ${MAX_LEVEL}`;
@@ -116,14 +118,18 @@ function openTuningWorkshop(w, v, s = {}) {
   return true;
 }
 
-function closeTuningWorkshop() {
+export function closeTuningWorkshop({ save = true } = {}) {
   if (!open) return;
   open = false;
+  setTuningOpenState(false);
   if (showroom) showroom.clear();
   root.classList.remove('visible');
   document.body.classList.remove('shop-open');
-  if (world) { world.uiPaused = false; if (world.input) world.input.reset(); }
-  if (world) saveGame(world);
+  if (world) {
+    world.uiPaused = isPhotoModeOpen() || isLoadScreenOpen() || isReisRitPaused();
+    if (world.input) world.input.reset();
+  }
+  if (save && world) saveGame(world);
   if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
 }
 

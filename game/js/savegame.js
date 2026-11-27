@@ -28,6 +28,7 @@ import { getCheatSave, applyCheatSave } from './cheats.js';
 import { laadMetTerugval, BEWAREN_UIT_TEKST } from './loadrollback.js'; // #1073
 import { noteRestore } from './placementurgency.js'; // #1052: vensters na een lading zijn urgent
 import { closeShopMenu } from './shopui.js';
+import { closeTuningWorkshop } from './tuningworkshopui.js';
 import { quitTrainDrive } from './traindrive.js';
 import { statsFromSave } from './world.js';
 import { getRadioSave, applyRadioSave } from './radio.js';
@@ -632,6 +633,7 @@ function applySaveRaw(w, d) {
     quitRunningActivities(w);
     // a shop menu (the village quiz is one) or a train drive would go on against the loaded state
     closeShopMenu({ save: false });
+    closeTuningWorkshop({ save: false });
     quitTrainDrive(w);
     w.cameraOverride = null;
     w.minigameUntil = 0;

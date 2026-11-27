@@ -19,3 +19,29 @@ const controls = { openPauseMenu: () => {}, closePauseMenu: () => {} };
 export function setPauseMenuControls(c) { Object.assign(controls, c); }
 export function openPauseMenu(...args) { return controls.openPauseMenu(...args); }
 export function closePauseMenu(...args) { return controls.closePauseMenu(...args); }
+
+// Extra scherm-/pauze-flags in dezelfde leaf-module zodat HUD/phone/cinematics zonder
+// importcycli kunnen controleren of een ander scherm pauze of HUD-verberging vasthoudt.
+let tuningOpen = false;
+export function setTuningOpenState(v) { tuningOpen = !!v; }
+export function isTuningOpenState() { return tuningOpen; }
+
+let shopOpen = false;
+export function setShopOpenState(v) { shopOpen = !!v; }
+export function isShopOpenState() { return shopOpen; }
+
+let photoModeOpen = false;
+export function setPhotoModeOpen(v) { photoModeOpen = !!v; }
+export function isPhotoModeOpen() { return photoModeOpen; }
+
+let loadScreenOpen = false;
+export function setLoadScreenOpen(v) { loadScreenOpen = !!v; }
+export function isLoadScreenOpen() { return loadScreenOpen; }
+
+let reisRitPaused = false;
+export function setReisRitPaused(v) { reisRitPaused = !!v; }
+export function isReisRitPaused() { return reisRitPaused; }
+
+let cineHudHidden = false;
+export function setCineHudHidden(v) { cineHudHidden = !!v; }
+export function isCineHudHidden() { return cineHudHidden; }

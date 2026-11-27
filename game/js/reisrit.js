@@ -10,6 +10,7 @@ import { treinReis } from './trainride.js';
 import { start3dRit } from './reisrit3d.js';
 import { perronZAt } from './perrons.js';
 import { noteOvGebruikt } from './ovhintlive.js';
+import { setReisRitPaused } from './pausestate.js';
 
 let active = null;
 
@@ -329,6 +330,7 @@ function oudeScene(world, optie, dest, plan) {
   // zoals het laadscherm: de wereld staat stil tijdens de scène
   const wasPaused = !!world.uiPaused;
   world.uiPaused = true;
+  setReisRitPaused(true);
   zachtePauze(world, 'reisrit', true); // met meer spelers loopt de wereld door; jij reist alleen zelf (#452)
   let skipKey = false;
   const down = (e) => { if (e.key === SKIP_KEY) { skipKey = true; e.preventDefault(); e.stopPropagation(); } };
@@ -346,6 +348,7 @@ function oudeScene(world, optie, dest, plan) {
       document.removeEventListener('keydown', down, true);
       document.removeEventListener('keyup', up, true);
       active = null;
+      setReisRitPaused(false);
       world.uiPaused = wasPaused;
       zachtePauze(world, 'reisrit', false);
       const a = aankomst(rit, dest, world.money);
