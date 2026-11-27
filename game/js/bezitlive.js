@@ -68,7 +68,7 @@ export function schrijfNu() {
   if (!vuil) return;
   const st = opslag();
   if (!st || !bezit) return;
-  try { CH.packForSave(bezit); st.setItem(KEYS.bezit, JSON.stringify(Z.serializeBezit(bezit))); vuil = false; } catch (e) { /* opslag vol of geblokkeerd: het bezit blijft in dit spel */ }
+  try { CH.packForSave(bezit); st.setItem(KEYS.bezit, JSON.stringify(Z.serializeBezit(bezit))); vuil = false; } catch (e) { devWarn('bezitlive', e); }
 }
 export function markeer() {
   vuil = true;
@@ -146,7 +146,7 @@ export const bezitClosedText = (branch = 'land') => branchClosedText(branch);
 
 // ---- kopen en verkopen ----
 export function koopPerceel(w, id) {
-  if (coopEnsure) { try { coopEnsure(w); } catch (e) { /* geen sessie */ } }   // Samen spelen: het transport van de claims staat klaar voor de koop
+  if (coopEnsure) { try { coopEnsure(w); } catch (e) { devWarn('bezitlive', e); } }   // Samen spelen: het transport van de claims staat klaar voor de koop
   if (!branchOpen('land')) return { ok: false, why: 'dicht', text: branchClosedText('land') };
   const o = parcelOffer(id);
   if (!o) return { ok: false, why: 'onbekend', text: 'Dit perceel is niet gevonden.' };
@@ -162,12 +162,12 @@ export function koopPerceel(w, id) {
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal, een gast hoort het niet)
   claimSend({ id, action: 'claim' });
   markeer();
-  try { achieve(w); } catch (e) { /* prestaties niet klaar */ }
-  try { deliverLine(w, onParcelBought(getBezit(), o.region, Math.floor(farm.uren / 24))); } catch (e) { /* geen regel */ }   // Tessa bij het eerste perceel per streek
+  try { achieve(w); } catch (e) { devWarn('bezitlive', e); }
+  try { deliverLine(w, onParcelBought(getBezit(), o.region, Math.floor(farm.uren / 24))); } catch (e) { devWarn('bezitlive', e); }   // Tessa bij het eerste perceel per streek
   return { ok: true, cost: o.price, name: o.name, text: `${o.name} is van jou voor ${euro(o.price)}.` };
 }
 export function verkoopPerceel(w, id) {
-  if (coopEnsure) { try { coopEnsure(w); } catch (e) { /* geen sessie */ } }
+  if (coopEnsure) { try { coopEnsure(w); } catch (e) { devWarn('bezitlive', e); } }
   const b = getBezit();
   const r = Z.sellParcel(b, id);
   if (!r.ok) return { ...r, text: r.why === 'start' ? 'Dit startperceel verkoop je niet.' : 'Dit perceel is niet van jou.' };
@@ -248,7 +248,7 @@ export function koopPand(w, osm) {
   noteMoney('Winkels'); w.money -= r.cost;
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal)
   markeer();
-  try { unlockAchievement(w, 'bz_winkel'); } catch (e) { /* prestaties niet klaar */ }
+  try { unlockAchievement(w, 'bz_winkel'); } catch (e) { devWarn('bezitlive', e); }
   return { ok: true, cost: r.cost, text: `Pand gekocht voor ${euro(r.cost)}.` };
 }
 export function verkoopPand(w, osm) {
@@ -290,7 +290,7 @@ export function huurArbeider(w, skill) {
   const r = hireWorker(getBezit(), skill, Math.floor(farm.uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ok: false, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'vol' ? 'Je hebt al zoveel personeel als kan.' : 'Aanstellen lukt nu niet.' };
   markeer();
-  try { deliverLine(w, onWorkerHired(getBezit(), Math.floor(farm.uren / 24))); } catch (e) { /* geen regel */ }
+  try { deliverLine(w, onWorkerHired(getBezit(), Math.floor(farm.uren / 24))); } catch (e) { devWarn('bezitlive', e); }
   return { ok: true, text: `${r.worker.name} is aangesteld.` };
 }
 export function ontslaArbeider(id) { const r = fireWorker(getBezit(), id); if (r && r.ok !== false) markeer(); return !!(r && r.ok !== false); }
@@ -368,7 +368,7 @@ function tickChains(w, farm, from, last, rows) {
     }
   }
   setMarket(market);
-  if (closed) { try { unlockAchievement(w, 'bz_keten'); } catch (e) { /* prestaties niet klaar */ } }
+  if (closed) { try { unlockAchievement(w, 'bz_keten'); } catch (e) { devWarn('bezitlive', e); } }
   return { bonus: Math.round(bonus), closed };
 }
 
@@ -542,7 +542,7 @@ function tickSnack(w, S, from, last, money) {
     if (S.own.spot && ownBiz) unlockAchievement(w, 'bz_snack_eerste');
     setStatMax(w, 'bzStandplaatsen', held);
     if (SN.goalStatus(S, { day: calToday() }).find((g) => g.id === 'usmem').done) unlockAchievement(w, 'bz_usmem');
-  } catch (e) { /* prestaties niet klaar */ }
+  } catch (e) { devWarn('bezitlive', e); }
   return { own: inc.own, passive: inc.passiveRaw, fixed: inc.fixed, lines: res.sum.lines };
 }
 
@@ -665,6 +665,7 @@ export function releaseLostSpot(w, key) {
 // Samen spelen aanzetten voor deze sessie: claims bijhouden en doorsturen via send(msg) (het transport staat in de netlaag, nog te koppelen aan een EXTRA-bericht).
 // Geeft { receive(w, msg), snapshot(), drop(id), stop() }; zonder sessie blijft alles in je eigen spel.
 import { createClaims } from './bezitcoop.js';
+import { devWarn } from './devwarn.js';
 export function attachCoop(w, selfId, name, color, send) {
   const claims = createClaims(selfId);
   setClaimLookup((id) => claims.lookup(id));

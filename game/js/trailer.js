@@ -49,6 +49,7 @@ import { trailerPhone } from './phone.js';
 import { KEYS, SESSION_KEYS } from './storagekeys.js';
 import { PLAN, PLAN_CUTS, SLICES } from './trailerplan.js';
 import { holdBackground } from './tilestream.js';
+import { devWarn } from './devwarn.js';
 
 // Trailer mode: "GDE Groningen - Een zomer in Grunn" (shot list in
 // docs/verhaal/E-trailer.md), one list of staged shots through Grunn, played
@@ -289,7 +290,7 @@ function setSub(line) {
 const SILENT = Q.stil;
 const voices = new Set();
 function audible() {
-  try { if (localStorage.getItem(KEYS.muted) === '1') return 0; } catch (e) { /* ignore */ }
+  try { if (localStorage.getItem(KEYS.muted) === '1') return 0; } catch (e) { devWarn('trailer', e); }
   const st = getSettings();
   return Math.min(1, (st.masterVolume ?? 1) * (st.voiceVolume ?? 1));
 }
@@ -342,7 +343,7 @@ function playSfx(kind) {
     }
     node.connect(g); g.connect(c.destination);
     src.start();
-  } catch (e) { /* no audio */ }
+  } catch (e) { devWarn('trailer', e); }
 }
 
 // --- shots ---------------------------------------------------------------------------
@@ -1682,7 +1683,7 @@ function buildShots(w) {
       hudPlayer(r, s.car);
       if (t > 0.7 && !s.open) { s.open = true; try { trailerPhone('ubbo'); } catch (e) { console.warn('trailer phone', e); } }
     },
-    exit() { try { trailerPhone(null); } catch (e) { /* ignore */ } },
+    exit() { try { trailerPhone(null); } catch (e) { devWarn('trailer', e); } },
     cam(u, t, s) { return followCam(s.car, lerp(7.2, 6.2, smooth(u)), 2.5, 58); },
   };
 
@@ -1804,7 +1805,7 @@ function kermisTick(w, dt, away = false) {
   try {
     if (away) KERMIS.tick(1, { ...w, clock: 12, paused: true, player: { x: 1e6, y: 1e6 } });
     else KERMIS.tick(dt, w);
-  } catch (e) { /* the kermis is decoration here */ }
+  } catch (e) { devWarn('trailer', e); }
 }
 
 // --- temporary actors ------------------------------------------------------------------
@@ -1876,12 +1877,12 @@ function clearShot(r) {
 // gedeelde personengeometrie van makeActor teruggeeft), instanced meshes via hun eigen dispose.
 function disposeTrailerProp(o) {
   if (!o) return;
-  try { o.removeFromParent(); } catch (e) { /* al weg */ }
-  if (o.isInstancedMesh) { try { o.dispose(); } catch (e) { /* al weg */ } return; }
+  try { o.removeFromParent(); } catch (e) { devWarn('trailer', e); }
+  if (o.isInstancedMesh) { try { o.dispose(); } catch (e) { devWarn('trailer', e); } return; }
   disposeObject(o);
 }
 function disposeTrailerProps() {
-  for (const o of trailerProps.values()) { try { disposeTrailerProp(o); } catch (e) { /* al weg */ } }
+  for (const o of trailerProps.values()) { try { disposeTrailerProp(o); } catch (e) { devWarn('trailer', e); } }
   trailerProps.clear();
 }
 
@@ -1959,7 +1960,7 @@ function endHudShot(r) {
   const kit = heliTrailerKit();
   if (kit.hud) kit.hud.root.hidden = true;
   document.body.classList.remove('trailer-heli');
-  try { trailerPhone(null); } catch (e) { /* ignore */ }
+  try { trailerPhone(null); } catch (e) { devWarn('trailer', e); }
 }
 
 // CSS animations and transitions in the HUD run on the trailer clock in a
@@ -2075,13 +2076,13 @@ function frame(r, dt, realMs) {
   ui.black.style.opacity = blackAt(r).toFixed(3);
   if (s.fadeOut && !r.state.streamed && st > s.dur - s.fadeOut + 0.45) { r.state.streamed = true; streamNext(r, i); }
   if (r.state.streamed) {
-    try { r.env.render(dt, 0); } catch (e) { /* ignore */ }
+    try { r.env.render(dt, 0); } catch (e) { devWarn('trailer', e); }
     return;
   }
   if (s.clockTo != null) setClock(w, lerp(s.clock, s.clockTo, u));
   if (!s.black && sdt > 0) {
     try { r.env.tick(sdt); } catch (e) { console.warn('trailer tick', e); }
-    try { updateSkyProps(sdt, w); } catch (e) { /* ignore */ }
+    try { updateSkyProps(sdt, w); } catch (e) { devWarn('trailer', e); }
   }
   if (s.tick && !frozen) { try { s.tick(r, r.state, st, sdt * k); } catch (e) { if (!r.warned) { r.warned = true; console.error('trailer shot', s.label, e && e.stack); } } }
 
@@ -2319,7 +2320,7 @@ export function runTrailer(world, { mode = 'opname', cut = 'vol', shot = null, f
       stopVoices();
       hidePigeonSpots(false);
       const last = r.shots[r.idx];
-      if (last && last.exit) { try { last.exit(r, r.state); } catch (e) { /* ignore */ } }
+      if (last && last.exit) { try { last.exit(r, r.state); } catch (e) { devWarn('trailer', e); } }
       clearShot(r);
       group.removeFromParent();
       r.light.removeFromParent();
@@ -2408,7 +2409,7 @@ export function runTrailer(world, { mode = 'opname', cut = 'vol', shot = null, f
       let n = 0;
       const step = () => {
         if (r.done) { res(); return; }
-        try { frame(r, 0, 16); } catch (e) { /* ignore */ }
+        try { frame(r, 0, 16); } catch (e) { devWarn('trailer', e); }
         ui.black.style.opacity = '1';
         if (++n < 60 || performance.now() - t0 < 2500) requestAnimationFrame(step); else res();
       };
