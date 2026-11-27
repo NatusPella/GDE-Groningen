@@ -15,7 +15,6 @@ import { noteMoney } from './finance.js';
 import * as G from './gebieden.js';
 import { wachtOpIntocht, MOMENT } from './wijkintocht.js';
 import { noteMoment } from './attention.js';
-import { hoofdspeler } from './players.js';
 
 const SCHRIJF_VERTRAGING_MS = 1500;
 const CACHE_MS = 5000;
@@ -159,7 +158,7 @@ export function opSleutel(w, sleutel) {
   if (geblokkeerd() || typeof sleutel !== 'string' || !sleutel) return [];
   const ind = getIndeling();
   if (!ind) return [];
-  const p = w && hoofdspeler(w);
+  const p = w && w.player;
   const id = G.kiesTaak(ind, sleutel, p ? p.x : NaN, p ? p.y : NaN);
   return id ? doeTaak(w, id) : [];
 }
@@ -184,13 +183,12 @@ export const intochtenOverzicht = () => { const ind = getIndeling(); return ind 
 // apparaat en telt in zijn eigen profiel, dus een gast telt zijn eigen buurten.
 let laatstePlek = null; // #990: waar de vorige meting was, om de buurten ertussen mee te tellen
 export function bezoekPlek(w) {
-  if (geblokkeerd() || !w || !hoofdspeler(w)) return null;
+  if (geblokkeerd() || !w || !w.player) return null;
   const ind = getIndeling();
   if (!ind) return null;
   const p = getProfiel();
   const voor = p.bezocht.slice();
-  const hp = hoofdspeler(w);
-  const x = hp.x, y = hp.y;
+  const x = w.player.x, y = w.player.y;
   const ids = G.bezoekRoute(p, ind, laatstePlek, x, y);
   laatstePlek = { x, y };
   if (!ids.length) return null;
