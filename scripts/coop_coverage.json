@@ -1567,6 +1567,14 @@
   {
    "glob": "devwarn",
    "reden": "Alleen ontwikkelwaarschuwingen in console; geen spelstaat en stil voor spelers."
+  },
+  {
+   "glob": "scene3d/billboards3d",
+   "reden": "Zuivere 3D-naar-DOM-projectie voor tekstballonnen boven voorbijgangers; geen spelstaat."
+  },
+  {
+   "glob": "audio/stingfx",
+   "reden": "Procedurele WebAudio-effecten op sting- en ui-bus zonder spelstaat."
   }
  ],
  "opslag": {

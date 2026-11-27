@@ -4,11 +4,8 @@ import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/b
 import { FLAGS, perfOff } from './devflags.js';
 import { sfxLinks } from './latehooks.js';
 import { MODS } from './cheatmods.js';
-import { setDualText } from './subtitles.js';
-import { bubblePlace, bubbleTransform } from './hudrules.js';
 import { gridItems } from './spatialgrid.js';
 import { terrainHoleRows } from './terraincache.js';
-import { speakerHtml } from './speakers.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const _camHits = [];
@@ -69,6 +66,7 @@ import { buildKissHeartMesh } from './scene3d/kissheart3d.js';
 import { FADE_STEPS, applyPedFade } from './scene3d/pedfade3d.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
+import { bindBillboardHost, syncSpeechBubbles } from './scene3d/billboards3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars } from './parkedcars.js';
@@ -121,7 +119,6 @@ import { beginWheels, addVehicleWheels, endWheels } from './wheelinstances3d.js'
 const NO_BATCH = FLAGS.nobatch;
 const NO_WHEEL_INSTANCES = NO_BATCH;
 const wheelFrustum = new THREE.Frustum(), wheelProj = new THREE.Matrix4();
-import { getUiScale } from './uiscale.js';
 import { hideWaymarkers3D } from './waymarkers3d.js';
 import { setMarkerCamera, setMarkerEnv, disposeWorldMarker3D } from './worldmarker3d.js'; // #1065
 import { OUTLINE_MAT } from './pixelart3d.js';
@@ -161,7 +158,6 @@ import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { countryRayHit } from './countrycam.js';
 import { probe } from './hitchprobe.js';
-import { speakBubble } from './linevoice.js';
 import { applyDrunkCamera } from './drunk.js';
 // #833: de eerste-persoonstand, de camera en het interieur staan in firstpersoncam.js
 import { fpSync, fpCamera, FP_VIEW, FP_HIDE, FP_CUT, FP_INCABIN, FP_TOGGLE } from './firstpersoncam.js';
@@ -318,8 +314,6 @@ export const getVehicleMesh = (id) => vehicleMeshes.get(id); // voor coopzitten3
 const doorAsk = new Map(); // voertuig -> deurvraag uit de in-/uitstapanimatie (vehicledoors3d.js)
 const pedMeshes = new Map();
 const wildlifeMeshes = new Map();
-const speechBubbleEls = new Map();
-let billboardRoot = null;
 let flitspaalBuilt = false;
 let horecaBuilt = false;
 let horecaPads = null, horecaBadges = null;
@@ -978,11 +972,10 @@ export function init3D(map) {
   playerMesh = buildPersonActor(TAMMO_APPEARANCE.shirt, TAMMO_APPEARANCE.skin, TAMMO_APPEARANCE);
   scene.add(playerMesh);
 
-  billboardRoot = document.getElementById('hud');
-
   postfx = createPostFX(renderer, scene, cam);
   bindPrewarmHost({ scene, renderer, cam, postfx, sun });
   bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir });
+  bindBillboardHost({ cam, renderer, pedMeshes });
   zetVrachtStencilProbe(() => postfx.hasStencil);
   initNightLights(scene);
   for (const b of gridItems(map.buildingGrid)) if (b.landmark) landmarkBuildings.push(b);
@@ -2318,7 +2311,7 @@ function syncActors(list, cache, builder, idOf, seen = new Set()) {
 // Peds never pop: they spawn out of sight (pedestrians.js asks world.pedView),
 // fade in/out with a screen-door dither, thin out towards DRAW_DIST, and
 // their meshes (~2 ms each) are built a few per frame instead of in bursts.
-const _wildlifeNear = [], _wildlifeSeen = new Set(), _pedSeen = new Set(), _bubbleSeen = new Set(), _fireSeen = new Set();
+const _wildlifeNear = [], _wildlifeSeen = new Set(), _pedSeen = new Set(), _fireSeen = new Set();
 const PED_FADE_TIME = 0.6;
 const PED_EDGE_FADE = 14;
 const PED_BUILD_BUDGET_MS = 2.5;
@@ -2513,98 +2506,7 @@ function syncPedestrianMeshes(world, player, animDt) {
   }
 }
 
-// --- DOM billboards (speech bubbles, etc.) -------------------------------
-// The 3D view has no 2D canvas to draw HTML-quality text/bubbles onto, so
-// these are plain positioned <div>s living in the existing #hud overlay
-// (already a full-viewport, pointer-events:none layer), reprojected to
-// screen space every frame from the same THREE.Camera the world renders
-// through - the standard cheap "billboard" trick for a handful of labels.
-const _projVec = new THREE.Vector3();
-// vw/vh: the viewport in HUD px, read once per frame by the caller (clientWidth after a style write forces a layout)
-function projectToScreen(x, y, z, vw, vh) {
-  _projVec.set(x, y, z).project(cam);
-  if (_projVec.z > 1) return null; // behind the camera
-  return {
-    x: (_projVec.x * 0.5 + 0.5) * vw,
-    y: (1 - (_projVec.y * 0.5 + 0.5)) * vh,
-  };
-}
-
-function speechBubbleEl() {
-  const el = document.createElement('div');
-  el.style.position = 'absolute';
-  el.style.left = '0';
-  el.style.top = '0';
-  el.style.transform = bubbleTransform(0, 0);
-  el.style.background = 'rgba(242,240,234,0.92)';
-  el.style.border = '1px solid rgba(20,20,22,0.6)';
-  el.style.borderRadius = '8px';
-  el.style.padding = '3px 9px';
-  el.style.color = '#20201e';
-  el.style.font = 'bold 13px "Arial Narrow", Arial, sans-serif';
-  // #868/#870: de bel hangt in de gezoomde HUD; op een telefoon werd 13 px daar
-  // 8,7 px. Dezelfde 12px-vloer als de rest van de HUD-tekst.
-  el.style.fontSize = 'max(13px, calc(13px / var(--ui, 1)))';
-  el.style.whiteSpace = 'nowrap';
-  el.style.pointerEvents = 'none';
-  billboardRoot.appendChild(el);
-  return el;
-}
-
-function syncSpeechBubbles(world) {
-  const seen = _bubbleSeen; seen.clear();
-  // world.extraSpeakers: short-lived lines from boat crews and swimmers,
-  // { x, y, h, speechText, speechUntil, follow? } (follow: a moving vehicle)
-  const extra = world.extraSpeakers;
-  if (extra) for (let i = extra.length - 1; i >= 0; i--) if (world.time >= extra[i].speechUntil) extra.splice(i, 1);
-  // the viewport in HUD px once per frame (not per bubble: a style write in between forced a layout for every read)
-  const peds = world.pedestrians, nPeds = peds.length, nExtra = extra ? extra.length : 0;
-  if (!speechBubbleEls.size) { let any = false; // #985: zonder bel in beeld geen clientWidth-lezing (dwingt een layout af)
-    for (let n = 0; n < nPeds + nExtra && !any; n++) { const q = n < nPeds ? peds[n] : extra[n - nPeds]; any = !!q.speechText && world.time < q.speechUntil; }
-    if (!any) { for (let n = 0; n < nPeds; n++) if (peds[n]._voicedText) peds[n]._voicedText = null; return; }
-  }
-  const ui = getUiScale();
-  const vw = renderer.domElement.clientWidth / ui, vh = renderer.domElement.clientHeight / ui;
-  for (let n = 0; n < nPeds + nExtra; n++) {
-    const p = n < nPeds ? peds[n] : extra[n - nPeds];
-    if (!p.speechText || world.time >= p.speechUntil) { if (p._voicedText) p._voicedText = null; continue; }
-    seen.add(p);
-    let el = speechBubbleEls.get(p);
-    if (!el) { el = speechBubbleEl(); speechBubbleEls.set(p, el); }
-    const src = p.follow || p;
-    // a new bubble speaks its recording (if any) in a voice matching the model
-    if (p._voicedText !== p.speechText) {
-      p._voicedText = p.speechText;
-      const ud = pedMeshes.get(p)?.userData;
-      if (ud) p.female = !!ud.female;
-      else if (p.female === undefined) p.female = Math.random() < 0.5;
-      speakBubble(p.speechText, p.female, { x: src.x, y: src.y });
-    }
-    const scr = projectToScreen(src.x, p.h ?? 2.1, src.y, vw, vh);
-    if (!scr) { el.style.display = 'none'; continue; }
-    if (el._text !== p.speechText) {
-      el._text = p.speechText;
-      setDualText(el, p.speechText);
-      el._bw = 0; // #870: een nieuwe regel kan een andere belmaat geven
-      // story characters (the companion, Jelle) carry their name: world.extraSpeakers speechName
-      if (p.speechName) el.insertAdjacentHTML('afterbegin', speakerHtml(p.speechName).replace('class="spk"', 'class="spk bubble"'));
-    }
-    // #870: een bel van een voorbijganger net buiten beeld viel buiten de viewport.
-    // Verberg hem dan en klem een half zichtbare bel met zijn echte maat binnen de
-    // randen (hudrules.js bubblePlace); de maat wordt alleen bij nieuwe tekst gemeten.
-    el.style.display = 'block';
-    if (!el._bw) { el._bw = el.offsetWidth || 140; el._bh = el.offsetHeight || 30; }
-    const placed = bubblePlace(scr, { w: el._bw, h: el._bh }, { w: vw, h: vh });
-    if (!placed) { el.style.display = 'none'; continue; }
-    const tf = bubbleTransform(placed.x, placed.y);
-    if (el._tf !== tf) { el._tf = tf; el.style.transform = tf; }
-  }
-  for (const [p, el] of speechBubbleEls) {
-    if (seen.has(p)) continue;
-    el.remove();
-    speechBubbleEls.delete(p);
-  }
-}
+// --- DOM billboards (speech bubbles): scene3d/billboards3d.js (#502) ---
 
 export function update3D(dt, world) {
   // animations freeze with gameplay (pause, cutscenes); the camera keeps using dt

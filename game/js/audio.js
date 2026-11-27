@@ -44,6 +44,8 @@ import { setWaterHost, updateSailing, updatePaddling, noMotor, sailPowered } fro
 import { setRadioDeps, loadGMusicManifest, updateGMusic, enqueueGmusicJingle, radioSleep, radioWake, radioUnlock, radioCtxStalled, radioWasSuspended, watchRadio, radioPoke, radioState, radioTrackEls, radioCurrentTrackEl, radioOn, radioProg } from './audio/radio.js';
 import { devWarn } from './devwarn.js';
 export { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackEls as radioTrackList, onRadioBreak, radioInBreak } from './audio/radio.js';
+import { setStingFxHost, playEndcardSound, playWhistle } from './audio/stingfx.js';
+export { playClueSting, playTextMumble, playRadioJingle, playEndcardSound as playEindkaartGeluid, playHeartbeat, playHeavyBreath, playGlassClink, playPhoneRing } from './audio/stingfx.js';
 
 // the camera comes from main.js (setAudioCamera): audio.js does not import scene3d.js (#108)
 let getCamera = () => null;
@@ -1499,43 +1501,6 @@ function updateChaseBark(world) {
   playPoliceBark(key, x, y);
 }
 
-// Story UI sounds (missionstory.js, storycontact.js): a soft rising sting
-// under a clue, and the ringtone of an incoming story call (two short
-// double rings, a phone in a pocket rather than the room).
-export function playClueSting() {
-  if (!ctx || muted || !stingBus) return;
-  [[659.25, 0, 0.9], [987.77, 0.11, 0.9], [1318.5, 0.22, 1.2]].forEach(([freq, delay, duration]) =>
-    playTone({ freq, type: 'sine', duration, gain: 0.05, delay, bus: stingBus, prio: 2 }));
-  playTone({ freq: 329.6, type: 'triangle', duration: 1.4, gain: 0.035, bus: stingBus, prio: 2 });
-}
-
-// A line without a recording (the new story's text-only lines): a soft mumble under the
-// subtitle, one voiced "syllable" per few letters over the line's reading time, higher for
-// Tessa and the radio, lower for Tammo. No speech, only a sound that the scene is talking.
-export function playTextMumble(who = '', text = '', dur = 2.5) {
-  if (!ctx || muted || !stingBus) return;
-  const n = Math.max(3, Math.min(14, Math.round(String(text).length / 4)));
-  const base = who === 'A' ? 235 : who === 'T' ? 118 : who === 'V' ? 160 : who === 'R' ? 205 : 150;
-  const step = Math.min(0.32, Math.max(0.12, (dur * 0.85) / n));
-  for (let i = 0; i < n; i++) {
-    const f = base * (0.9 + ((i * 7 + text.length) % 5) * 0.06);
-    playTone({ freq: f, freqEnd: f * 0.93, type: 'triangle', duration: step * 0.8, gain: 0.018, delay: i * step + (i % 4 === 3 ? 0.08 : 0), filterFreq: 900 + ((i * 3) % 4) * 220, bus: stingBus, prio: 2 });
-  }
-}
-
-// The jingle of a radio advert (radioads.js, #409): a short bright run of notes on the sting bus, 'start' going
-// up, 'tussen' between two adverts and 'end' coming down. No recording; the station voice is playTextMumble('R').
-export function playRadioJingle(kind = 'start') {
-  if (!ctx || muted || !stingBus) return;
-  const notes = kind === 'end' ? [[784, 0], [659.25, 0.12], [523.25, 0.24]]
-    : kind === 'tussen' ? [[659.25, 0], [880, 0.1]]
-      : [[523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.3], [783.99, 0.46], [1046.5, 0.56]];
-  for (const [f, d] of notes) {
-    playTone({ freq: f, type: 'square', duration: 0.16, gain: 0.028, delay: d, filterFreq: 2400, bus: stingBus, prio: 2 });
-    playTone({ freq: f * 2, type: 'sine', duration: 0.12, gain: 0.016, delay: d, bus: stingBus, prio: 2 });
-  }
-}
-
 // Korte stings (stings.js, procedureel, geen opname): een eigen gainknoop per sting, zodat een sting met hogere prioriteit
 // de lopende kan afbreken. Alleen voor jezelf, op de stingbus (dus onder het effectenvolume), niet bij pauze, menu of filmpje,
 // nooit twee tegelijk en met een korte afkoeling. De radio en de scenarioloop gaan er even zachter van (stingDuck).
@@ -1564,43 +1529,6 @@ function stingDuckMul(dt) {
   return 1 - 0.45 * stingDuck.level;
 }
 
-// De eindkaart met impact (bigmoment.js, endcardimpact.js): een whoosh bij het binnenkomen, een zware inslag, oplopende
-// tikjes bij de optellende beloning, een munt aan het eind, een klein sterrengeluid en een korte fanfare-stoot bij de glans.
-// Procedureel op de sting- en ui-bus (dus onder Effecten en de mute-knop), geen bestanden. Alleen voor jezelf: de kaart is
-// lokaal per speler. Bewust zonder melodie: de gewone missiesting speelt al op "geklaard!".
-export function playEindkaartGeluid(naam, i = 0) {
-  if (!ctx || muted || !stingBus) return;
-  const sting = { bus: stingBus, prio: 2 };
-  switch (naam) {
-    case 'whoosh':
-      if (uiFx('ui_endcard_whoosh')) break;   // SFX ronde 5: een opname (sfxmap.js), de synth blijft de terugval
-      playNoiseBurst({ duration: 0.24, freq: 500, freqEnd: 2600, q: 0.8, gain: 0.07, type: 'bandpass', ...sting });
-      break;
-    case 'inslag':
-      playTone({ freq: 110, freqEnd: 38, type: 'sine', duration: 0.38, gain: 0.3, ...sting });
-      playNoiseBurst({ duration: 0.12, freq: 900, freqEnd: 150, q: 0.6, gain: 0.12, type: 'lowpass', ...sting });
-      break;
-    case 'dof':
-      playTone({ freq: 90, freqEnd: 45, type: 'sine', duration: 0.3, gain: 0.2, ...sting });
-      break;
-    case 'tik':
-      playTone({ freq: 700 + Math.min(7, i) * 95, type: 'triangle', duration: 0.05, gain: 0.035, bus: uiBus || stingBus, prio: 2 });
-      break;
-    case 'munt':
-      [1318.5, 1760].forEach((f, k) => playTone({ freq: f, type: 'sine', duration: 0.16, gain: 0.06, delay: k * 0.06, ...sting }));
-      break;
-    case 'ster':
-      playTone({ freq: 520 + Math.min(4, i) * 110, type: 'triangle', duration: 0.12, gain: 0.05, ...sting });
-      playTone({ freq: 140, freqEnd: 70, type: 'sine', duration: 0.1, gain: 0.12, ...sting });
-      break;
-    case 'stempel':
-      [523.25, 783.99, 1046.5].forEach((f) => playTone({ freq: f, type: 'square', duration: 0.3, gain: 0.025, filterFreq: 2600, ...sting }));
-      playTone({ freq: 98, freqEnd: 55, type: 'sine', duration: 0.25, gain: 0.18, ...sting });
-      break;
-    default: break;
-  }
-}
-
 // De prestatie als moment (achievementunlock.js, wens 21-11): een korte slag bij de inslag van de kaart, tikjes van de teller en een
 // zachte glans. Aanvullend op de prestatie-sting (playPrestatieSting); de teller-tik en -munt zijn die van de eindkaart. De slag
 // is lichter dan de eindkaart-inslag en klinkt nooit samen met die: de prestatie wacht tot de eindkaart weg is (achievements.js).
@@ -1615,7 +1543,7 @@ export function playPrestatieMoment(naam, i = 0, goud = false) {
       break;
     case 'tik':
     case 'munt':
-      playEindkaartGeluid(naam, i);
+      playEndcardSound(naam, i);
       break;
     case 'glans':
       playTone({ freq: goud ? 2093 : 1568, type: 'sine', duration: 0.16, gain: 0.028, ...sting });
@@ -1630,48 +1558,6 @@ export function playTimeWarning(urgent = false) {
   const n = urgent ? 3 : 2, f = urgent ? 1318.5 : 987.8;
   for (let i = 0; i < n; i++) playTone({ freq: f, type: 'sine', duration: 0.08, gain: 0.035, delay: i * 0.14, bus: uiBus, prio: 2 });
   if (urgent) uiFx('klok_tik'); // ronde 4: een echte klok-tik onder de piepjes (alleen bij de laatste 10 s)
-}
-
-// One heartbeat when badly hurt (lowhealth.js): a low "lub-dub", louder the closer to death.
-export function playHeartbeat(strength = 0.5) {
-  if (!ctx || muted || !uiBus) return;
-  const g = 0.06 + 0.1 * Math.max(0, Math.min(1, strength));
-  playTone({ freq: 62, freqEnd: 42, type: 'sine', duration: 0.16, gain: g, bus: uiBus, prio: 2 });
-  playTone({ freq: 54, freqEnd: 38, type: 'sine', duration: 0.14, gain: g * 0.75, delay: 0.19, bus: uiBus, prio: 2 });
-}
-
-// Zwaar ademen als je bijna dood bent (lowhealth.js, #436): een korte ruisstoot die oploopt en afloopt, geen woorden.
-export function playHeavyBreath(strength = 0.5) {
-  if (!ctx || muted || !uiBus) return;
-  const s = Math.max(0, Math.min(1, strength));
-  playNoiseBurst({ duration: 0.5, freq: 520, freqEnd: 900, q: 0.7, gain: 0.035 + 0.05 * s, bus: uiBus, prio: 2 });
-  playNoiseBurst({ duration: 0.55, freq: 820, freqEnd: 420, q: 0.7, gain: 0.03 + 0.04 * s, delay: 0.62, bus: uiBus, prio: 2 });
-}
-
-// Two glasses touching (H11's toasts, missionstory.js playToast): a bright
-// ting with a short second ring, softer for small jenever glasses.
-export function playGlassClink(small = false) {
-  if (!ctx || muted || !stingBus) return;
-  const base = small ? 3300 : 2480;
-  for (const [f, g, d] of [[1, 0.045, 0.45], [1.51, 0.022, 0.3], [2.76, 0.012, 0.18]]) playTone({ freq: base * f, type: 'sine', duration: d, gain: g, bus: stingBus, prio: 2 });
-  playTone({ freq: base * 1.04, type: 'sine', duration: 0.25, gain: 0.018, delay: 0.07, bus: stingBus, prio: 2 });
-}
-
-// Tammo whistles up a pigeon (pigeonmode.js): a soft two-note "fuu-fiet".
-function playWhistle() {
-  if (!ctx || muted || !uiBus) return;
-  playTone({ freq: 1250, freqEnd: 1500, type: 'sine', duration: 0.2, gain: 0.05, bus: uiBus, prio: 2 });
-  playTone({ freq: 1700, freqEnd: 2350, type: 'sine', duration: 0.3, gain: 0.05, delay: 0.26, bus: uiBus, prio: 2 });
-}
-
-export function playPhoneRing(rings = 2) {
-  if (!ctx || muted || !uiBus) return;
-  for (let k = 0; k < rings; k++) {
-    for (const [d, f] of [[0, 1318.5], [0.16, 1174.7]]) {
-      playTone({ freq: f, type: 'square', duration: 0.12, gain: 0.03, delay: k * 1.1 + d, filterFreq: 2600, bus: uiBus, prio: 2 });
-      playTone({ freq: f * 2, type: 'sine', duration: 0.1, gain: 0.02, delay: k * 1.1 + d + 0.01, bus: uiBus, prio: 2 });
-    }
-  }
 }
 
 export function playSikkomLine(key) {
@@ -1889,6 +1775,7 @@ function buildGraph() {
   // hier de WebAudio-bouwstenen en de ruimtelijke uitgang, zodat het niets uit
   // audio.js importeert (dezelfde naad als de radio en de scenariomuziek).
   setWaterHost({ ready: () => !!ctx && !muted, playBuf, playNoiseBurst, playTone, spatialOut, distToListener });
+  setStingFxHost({ ready: () => !!ctx && !muted, stingBus: () => stingBus, uiBus: () => uiBus, playTone, playNoiseBurst });
   // de radio en de G-Music-machine in audio/radio.js krijgen hier de muziekbus,
   // de gainstand en de noodgrepen van de watchdog; zo importeert dat bestand
   // niets terug (zie de kop daar). De scenariomuziek blijft hier: de radio
