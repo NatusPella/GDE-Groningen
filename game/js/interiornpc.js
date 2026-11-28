@@ -21,7 +21,7 @@ export const ROLES = {
   receptionist: { top: 'blazer', shirt: 0x2a3f6a },
   medewerker: { top: 'blazer', shirt: null },
   bewoner: { top: 'cardigan' },
-  oma: { top: 'cardigan', glasses: true }, // 28-11: the grandmother in the armchair of a home
+  oma: { top: 'cardigan', glasses: true, female: true, hair: 0xd8d4cc }, // 28-11: the grandmother in the armchair of a home
   koster: { top: 'coat', shirt: 0x2a2a2e },
   bezoeker: {},
   loketmedewerker: { top: 'blazer', shirt: 0x2f4f8a },
@@ -73,12 +73,12 @@ function clothingRole(role, sub = null) {
 export function npcLook(role, seed, i, accent = 0x3f6ea8, sub = null) {
   const R = ROLES[role] || {};
   const h = (k) => hash2((seed % 100003) * 0.013 + k * 3.7, i * 1.31 + k * 0.77);
-  const female = h(1) < 0.5;
+  const female = R.female ?? h(1) < 0.5;
   const pick = (a, k) => a[Math.floor(h(k) * a.length)];
   const skin = pick(SKIN, 2);
   let shirt = R.shirtFrom === 'accent' ? accent : R.shirt != null ? R.shirt : pick(SHIRTS, 3);
   const opts = {
-    variant: female ? 'female' : 'male', hair: pick(HAIR, 4), hairStyle: female ? pick(STYLES_F, 5) : pick(STYLES_M, 5),
+    variant: female ? 'female' : 'male', hair: R.hair ?? pick(HAIR, 4), hairStyle: female ? pick(STYLES_F, 5) : pick(STYLES_M, 5),
     pants: pick(PANTS, 6), shoes: 0x2a1d14, seed: (seed + i * 97) % 9973,
   };
   // the outfit system dresses the person from the role pool (epic Kleding); the look of the role is the fallback

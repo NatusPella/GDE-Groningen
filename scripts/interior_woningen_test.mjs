@@ -98,6 +98,14 @@ ok(maxTri < 5000, 'een woning met details blijft ruim onder het driehoeksbudget'
 ok(['stove', 'piano', 'bootrack'].every((t) => ITEM_TYPES.includes(t) && B3.DRAWN_TYPES.includes(t)), 'fornuis, piano en laarzenrek zijn voorwerpen met een tekenaar');
 ok(KINDS.woning.roles.includes('oma') && KINDS.woning.roles.includes('boer') && ROLES.oma && CLOTHING_ROLE.oma && SCRIPTS.oma && SCRIPTS.oma.length >= 3, 'de oma heeft een rol, kleding en een schema');
 
+// de oma is altijd een oudere vrouw met grijs haar, op elk zaad
+{
+  const { npcLook } = await import('../game/js/interiornpc.js');
+  let alleen = true;
+  for (let i = 0; i < 50; i++) { const l = npcLook('oma', 1000 + i * 37, i); if (l.opts.variant !== 'female' || l.opts.hair !== 0xd8d4cc) alleen = false; }
+  ok(alleen, 'de oma is een vrouw met grijs haar');
+}
+
 // --- de teksten ---
 {
   const all = [...Object.values(HOME_LOOK_STYLE).flat(), ...Object.values(HOME_TALK).flat(), ...LOCKED_HOME];
