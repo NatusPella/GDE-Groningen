@@ -545,7 +545,7 @@ function updateHomeWait(step) {
   // staged in the flat (cutscenes.js flatScene), the plain scene as the fallback
   const pl = hoofdspeler(world);
   const stage = flatStage();
-  const ok = (lines.length > 2 && playScript(world, flatScene(scene && scene.clock != null ? 'avond' : 'wachten', lines), {
+  const ok = (lines.length > 2 && playScript(world, flatScene(scene && scene.variant ? scene.variant : scene && scene.clock != null ? 'avond' : 'wachten', lines), {
     lines, duration: cine.duration, anchor: stage ? stage.anchor : { x: pl.x, y: pl.y, facing: pl.angle || 0, z: pl.gz || 0 }, env: stage ? stage.env : null, cine,
   })) || playCinematic(cine);
   if (!ok) done();
@@ -1330,7 +1330,7 @@ export function initStory(w) {
   setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
-  Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, playLines: (id, from) => { if (!from && playStepScene(world, id, storyLines(id))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));
+  Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, playLines: (id, from) => { if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));
   setMeetHook(meet);
   applySwitchHook({ mag: (x) => !(isCinematicActive() || isMissionActive() || x.pigeonMode || x.pendingRespawn || hoofdspeler(x).ragdoll), toon: (x, tekst) => { flash(); x.addMessage(tekst, 3); } });
   // #986: is de opening de eerstvolgende film, dan slaat de spelstart zijn vlucht-in over (cinematics.js)
