@@ -441,7 +441,7 @@ HAYO: Ik lees voor, mevrouw. Ik oordeel niet. Hoort, hoort! [NIEUW]
 HAYO: Daar gaan Berts duiven weer. Ze lezen mee. [NIEUW]
 
 ## [h3-bert] Bert en zijn duiven – Stad, dak bij het station – te voet
-(regie: Naamkaart: BERT bij zijn eerste regel.)
+(regie: Naamkaart: DUIVENMELKER BERT bij zijn eerste regel.)
 (regie: namiddag. Een plat dak bij het Stationsplein met een duivenhok. Bert, een kleine oude man met een pet en een kijker om zijn nek, strooit zaad. De duiven landen zonder aarzelen op Tammo's schouders.)
 BERT: Daar is hij. De kleinzoon van mijn beste vriend. Bert, van de duiven. [NIEUW]
 TAMMO: Moi, Bert. Veldkamp stuurde ons. [NIEUW]

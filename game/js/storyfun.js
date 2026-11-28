@@ -26,6 +26,7 @@ import { flashScreen } from './postfx3d.js';
 import { makeHeli, HELI_MODEL, helipadById } from './heliflight.js';
 import { playCastScene } from './missionstory.js';
 import { sceneSpec } from './cutscenes_akte1.js';
+import { scenePlace } from './sceneplace.js';
 import { playCinematic, isCinematicActive } from './cinematics.js';
 import { isMissionActive } from './missionquery.js';
 import { isActivityActive } from './activities.js';
@@ -460,7 +461,9 @@ export function playStepScene(w, id, lines) {
   if (!w || !lines || !lines.length || !sceneSpec(id)) return false;
   const p = hoofdspeler(w);
   if (!p) return false;
-  try { return !!playCastScene(w, { at: { x: p.x, y: p.y }, lines, staging: id }); } catch (e) { return false; }
+  // een spec met `place` (sceneplace.js) staat op zijn eigen plek; zonder: waar de speler staat
+  const place = scenePlace(sceneSpec(id));
+  try { return !!playCastScene(w, place ? { at: place.at, lookTo: place.lookTo, fixed: true, lines, staging: id } : { at: { x: p.x, y: p.y }, lines, staging: id }); } catch (e) { return false; }
 }
 
 export function initStoryFun(w) {
