@@ -38,6 +38,7 @@ import { distToRing } from './shopbind.js';
 import { noteMoney } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
 import { playerBusy } from './busy.js';
+import { levelAt, floorLabel, levelsOf, shellTriangles, wantsShell, CAM_UP_SHARE } from './interiorfloors.js';
 import { isCinematicActive } from './cinematics.js';
 import { streamPlanner } from './streamplanner.js';
 import { chooseHomePropertySpawn, pandSpawnOk } from './spawnbinnen.js';
@@ -234,8 +235,29 @@ function installFloorHook(map) {
   if (sAt) map.surfaceAt = (x, y, st, ...rest) => { if (S.live.size && st) { const h = floorAt(x, y, st.z); if (h !== null) return { z: h, ribbon: null, kind: 'ground' }; } return sAt(x, y, st, ...rest); };
 }
 
+// What the follow camera must stay out of inside this pand: the whole mesh, except in a narrow hall (a terraced house with a stair),
+// where it is the shell of the floor you stand on (interiorfloors.js), so the camera does not hang against the stair and the furniture.
+const SHELL_MAT = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+function camOccluder(ls) {
+  try {
+    if (!wantsShell(ls.plan)) return ls.mesh;
+    const lvl = levelsOf(ls.plan) > 1 && ls.camLevel ? 1 : 0;
+    ls.camShells = ls.camShells || [];
+    if (!ls.camShells[lvl]) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(shellTriangles(ls.plan, ls.ground, lvl)), 3));
+      const m = new THREE.Mesh(g, SHELL_MAT);
+      m.userData.noBatch = true;
+      ls.camShells[lvl] = m;   // never added to the scene: only the camera raycast reads it
+    }
+    return ls.camShells[lvl];
+  } catch (e) { return ls.mesh; }
+}
+
 function drop(w, ls) {
   const scene = getScene();
+  if (ls.camShells) { for (const m of ls.camShells) if (m) m.geometry.dispose(); ls.camShells = null; }
+  if (S.inside === ls && w.interiorFloorLabel) w.interiorFloorLabel = '';
   if (ls.b.walk === ls.walk) ls.b.walk = null;
   if (S.inside === ls) { S.inside = null; emit({ type: 'leave', plan: ls.plan, b: ls.b }); }
   unregisterPortalBoxes(ls, ls.boxes);
@@ -359,6 +381,12 @@ function updateLive(w, ls, dt, p, onFoot) {
     if (op && ls.stairRel !== undefined && Math.abs(rel - ls.stairRel) > 0.004 && S.time - (ls.stairAt || -9) > 0.7) { ls.stairAt = S.time; sfxEvent(w, 'stairs_steps', p.x, p.y); }
     ls.stairRel = op ? rel : undefined;
   }
+  // the floor you are on (HUD, hud_panel.js): only a pand with more than one floor has something to tell
+  if (inside && levelsOf(plan) > 1) {
+    const rel = (p.gz || 0) + (p.z || 0) - ls.ground;
+    w.interiorFloorLabel = floorLabel(levelAt(plan, rel), levelsOf(plan));
+    ls.camLevel = levelAt(plan, rel, CAM_UP_SHARE);
+  } else if (S.inside === ls || inside) { if (w.interiorFloorLabel) w.interiorFloorLabel = ''; ls.camLevel = 0; }
   // who is inside
   if (inside && S.inside !== ls) {
     S.inside = ls; emit({ type: 'enter', plan, b: ls.b });
@@ -544,7 +572,7 @@ export function initInteriors(w) {
   if (!S.camSource) {
     S.camSource = true;
     // the camera collides with the walls and the ceiling of the room the player is in, so it stays inside
-    addCamTargetSource((px, py, list) => { if (S.inside) list.push(S.inside.mesh); });
+    addCamTargetSource((px, py, list) => { if (S.inside) list.push(camOccluder(S.inside)); });
   }
   // dying or being arrested puts the player elsewhere: drop() happens by distance on the next scan
 }
