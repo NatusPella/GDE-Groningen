@@ -18,6 +18,8 @@ import { speakerHtml } from './speakers.js';
 import { playStoryVoice, stopStoryVoice, setStoryScene } from './audio.js';
 import { buildRadioStudio } from './radiostudio.js';
 import { setThemeDuck, cueTheme } from './theme.js';
+import { beginCutMusic, endCutMusic } from './sfx/cutmusic.js';
+import { nextFilmLineIn } from './sfx/cutmix.js';
 import { sfxEvent } from './sfx/haken.js';
 import { scriptHeli } from './skyprops.js';
 import { buildPigeonBird, posePigeonBird } from './pigeonmode.js';
@@ -178,9 +180,8 @@ function setSub(line) {
   if (key === ui.subKey) return;
   ui.subKey = key;
   // a new line starts its recording; clearing the subtitle lets it finish.
-  // The theme dips under the voices and swells between them.
+  // The theme falls away under the voices (themeCue, every frame) and swells between them.
   if (line && line.voice) playStoryVoice(line.voice, { radio: !!line.radio });
-  setThemeDuck(!!line);
   ui.sub.classList.toggle('on', !!line);
   if (line) ui.sub.innerHTML = speakerHtml(line.who) + dualHtml(line.text, { gloss: true });
 }
@@ -1579,6 +1580,12 @@ function timeShots(shots) {
   return T;
 }
 
+// The opening theme has its own cue (sfx/cutmix.js THEME_CUE): away under a line, in the silences and on the title card it plays.
+function themeCue(r, i, st) {
+  const n = nextFilmLineIn(r.shots, r.starts, i, st);
+  setThemeDuck(n === 0, n);
+}
+
 function enterShot(r, i) {
   const prev = r.shots[r.idx];
   if (prev && prev.exit) prev.exit(r, r.state);
@@ -1622,7 +1629,7 @@ function enterShot(r, i) {
     if (!r.film && (!prev || !prev.black)) flash();
     sfx(w, 'whoosh', hoofdspeler(w).x, hoofdspeler(w).y);
   }
-  if (r.film && !r.themeOn && shot.filmId && shot.filmId === themeEntryShot()) { r.themeOn = true; cueTheme(0); }
+  if (r.film && !r.themeOn && shot.filmId && shot.filmId === themeEntryShot()) { r.themeOn = true; themeCue(r, i, 0); cueTheme(0); }
   ui.flare.classList.toggle('on', !!shot.flare);
   if (shot.flare) {
     ui.flare.style.setProperty('--fx', shot.flare.x + '%');
@@ -1690,6 +1697,7 @@ function frame(r, t) {
     ambient(r, dt, slow);
   }
   if (shot.tick && dtReal > 0) shot.tick(r, r.state, sv, dt);
+  themeCue(r, i, st);
   if (shot.timed.length) {
     const l = shot.timed.find((q) => st >= q.at && st < q.at + q.dur);
     setSub(l || null);
@@ -1750,6 +1758,7 @@ function cleanup(r, skipped) {
   stopStoryVoice();
   setStoryScene(false, 'intro');
   setThemeDuck(false);
+  endCutMusic();
   markIntroSeen();
   run = null;
   setIntroPlaying(false);
@@ -1838,6 +1847,8 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
   // from the top, so the cuts land on the song's beats
   // the film opens in silence (street sound, Rikus): its theme falls in on the first crane shot (MUSIC cue thema-in, see enterShot)
   if (!r.offset && !film) cueTheme(0);
+  // no radio, scenario loop or other game music under the film: its own theme is the music (no TTS over a song); it returns after the film
+  beginCutMusic({ id: 'intro', music: 'uit', lines: [], duration: total - r.offset });
   ui.root.classList.add('on');
   // de plekken wisselen in de film (de Grote Markt, de Oosterparkwijk, Paddepoel): de volgende plek warmt vooruit en een harde sprong
   // wacht onder zwart tot de buurt er staat (cutscenewarm.js, #1016). Tijd t van de cinematic = montagetijd min het beginpunt.
