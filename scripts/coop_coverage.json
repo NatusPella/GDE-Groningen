@@ -2214,6 +2214,10 @@
   {
    "glob": "sightingnotice",
    "reden": "Ontdekmeldingen (#1415): tekst-only melding bovenin beeld, lokaal per speler (wat jij ontdekt, zie jij); geen spelstaat en geen netwerk."
+  },
+  {
+   "glob": "flat_location",
+   "reden": "Vaste plek van de flat in Paddepoel (constante voor de verhaaldoelen): voor iedere speler gelijk, geen spelstaat en geen netwerk."
   }
  ],
  "opslag": {
