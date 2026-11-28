@@ -1,28 +1,28 @@
 // De boot- en laadfout van een bezoeker zonder WebGL is vriendelijk Nederlands (webcheck 28-11):
-// - game/js/bootfout.js: WebGL-fouten krijgen de uitleg, andere fouten houden hun eigen melding;
+// - game/js/bootfailure.js: WebGL-fouten krijgen de uitleg, andere fouten houden hun eigen melding;
 // - web/web.js (de loader van de webbouw) draait hier echt, in een vm met een nepbrowser: zonder WebGL staat de
 //   uitleg op het laadscherm en wordt het spel (js/main.js, 16 MB) niet geladen; met WebGL wordt het wel geladen.
-//   node scripts/bootfout_test.mjs
+//   node scripts/bootfailure_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { bootErrorText, WEBGL_MELDING } from '../game/js/bootfout.js';
+import { bootErrorText, WEBGL_MESSAGE } from '../game/js/bootfailure.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0;
 const ok = (fn, wat) => { n++; try { fn(); } catch (e) { console.log('FAIL ' + wat + ': ' + e.message); process.exitCode = 1; } };
 
 ok(() => {
-  assert.equal(bootErrorText(new Error('Error creating WebGL context.')), WEBGL_MELDING);
-  assert.equal(bootErrorText('THREE.WebGLRenderer: A WebGL context could not be created'), WEBGL_MELDING);
+  assert.equal(bootErrorText(new Error('Error creating WebGL context.')), WEBGL_MESSAGE);
+  assert.equal(bootErrorText('THREE.WebGLRenderer: A WebGL context could not be created'), WEBGL_MESSAGE);
   assert.equal(bootErrorText({ message: 'Het laden duurt te lang. Controleer je verbinding.' }), 'Het laden duurt te lang. Controleer je verbinding.');
   assert.equal(bootErrorText(null), '');
 }, 'bootErrorText');
 ok(() => {
-  assert.ok(!/[A-Za-z]*error|context|renderer/i.test(WEBGL_MELDING.replace('WebGL', '')), 'geen technisch Engels in de melding');
-  assert.ok(/hardwareversnelling/.test(WEBGL_MELDING) && /browser/.test(WEBGL_MELDING));
+  assert.ok(!/[A-Za-z]*error|context|renderer/i.test(WEBGL_MESSAGE.replace('WebGL', '')), 'geen technisch Engels in de melding');
+  assert.ok(/hardwareversnelling/.test(WEBGL_MESSAGE) && /browser/.test(WEBGL_MESSAGE));
 }, 'de melding is Nederlands en zegt wat te doen');
 
 // web.js in een nepbrowser
@@ -57,7 +57,7 @@ function draai(glBeschikbaar) {
 
 ok(() => {
   const r = draai(false);
-  assert.equal(r.status.textContent, WEBGL_MELDING, 'de uitleg staat op het laadscherm (web.js en bootfout.js zeggen hetzelfde)');
+  assert.equal(r.status.textContent, WEBGL_MESSAGE, 'de uitleg staat op het laadscherm (web.js en bootfailure.js zeggen hetzelfde)');
   assert.ok(r.status.classList.contains('error'), 'in de foutstand');
   assert.deepEqual(r.geladen, [], 'het spel wordt niet eens geladen');
 }, 'web.js zonder WebGL');
@@ -67,4 +67,4 @@ ok(() => {
   assert.ok(!r.status.classList.contains('error'));
 }, 'web.js met WebGL');
 
-console.log(`bootfout_test: ${process.exitCode ? 'FOUT' : n + '/' + n + ' ok'}`);
+console.log(`bootfailure_test: ${process.exitCode ? 'FOUT' : n + '/' + n + ' ok'}`);
