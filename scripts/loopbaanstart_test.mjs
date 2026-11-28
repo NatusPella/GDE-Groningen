@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import * as L from '../game/js/loopbaan.js';
 import * as Live from '../game/js/loopbaanlive.js';
+import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
 import { LOOPBAAN_STAPPEN, loopbanenBijStap, loopbaanStap, loopbanenTot, stapAfgeleidGedaan, nextStoryStep, passedBetweenSteps, BETWEEN_STEPS, STEP_BY_ID } from '../game/js/storyarc.js';
 
@@ -95,7 +96,7 @@ t('de verhaalstap telt als gedaan zodra zijn loopbanen begonnen zijn', () => {
   assert.equal(nextStoryStep(done, () => false).id, 'T2', 'een van de twee is niet genoeg');
   L.startVak(p, 'hengelen');
   assert.equal(stapAfgeleidGedaan(stap, (v) => L.isGestart(p, v)), true);
-  assert.equal(nextStoryStep(done, () => false).id, 'M11', 'beide begonnen: het verhaal gaat verder');
+  assert.equal(nextStoryStep(done, () => false).id, 'N6', 'beide begonnen: het verhaal gaat verder (hoofdstuklijn H4: eerst het water bij Klaas)');
   // de stap waar je op staat blijft staan: een loopbaan die je daar begint, haalt de stap niet onder je voeten weg
   assert.equal(stapAfgeleidGedaan(stap, () => true, 'T2'), false);
   assert.equal(stapAfgeleidGedaan(stap, () => true, 'M11'), true);
@@ -172,41 +173,43 @@ t('de twee tussenstukken (#845): bietenoogst na M10, kermisrit na M16, allebei s
   assert.deepEqual(a1.loopbanen, ['landbouw']); assert.deepEqual(a2.loopbanen, ['kermis']);
   assert.ok(a1.title && a1.lead && a1.lead[1].length > 20, 'A1: korte titel en een lead');
   assert.ok(a2.title && a2.lead && a2.lead[1].length > 20, 'A2: korte titel en een lead');
-  // de volgorde van de arc: A1 tussen M10 en T2, A2 tussen M16 en M17
-  assert.ok(i('M10') < i('A1') && i('A1') < i('T2'), 'A1 staat na M10 en voor T2');
+  // de volgorde van de arc: A1 tussen M10 en M11 (T2 staat sinds de hoofdstuklijn H4 vóór M10), A2 tussen M16 en M17
+  assert.ok(i('M10') < i('A1') && i('A1') < i('M11'), 'A1 staat na M10 en voor M11');
   assert.ok(i('M16') < i('A2') && i('A2') < i('M17'), 'A2 staat na M16 en voor M17');
   // de missie waar het vak in het verhaal opduikt houdt zijn tag (de poort van #431 blijft daar werken)
   assert.ok(STEPS[i('M10')].loopbanen.includes('landbouw')); assert.ok(STEPS[i('M16')].loopbanen.includes('kermis'));
 });
 
 t('een v:1-save van voor de tussenstappen springt niet terug en houdt ze open (#845)', () => {
-  const voor = (id) => new Set(STEPS.slice(0, STEPS.findIndex((s) => s.id === id)).map((s) => s.id).filter((x) => !BETWEEN_STEPS.includes(x)));
+  // een v:1-save staat in de oude volgorde (T2 achter A1, de voetbalstappen achter M19: scripts/lib/oude_volgorde.mjs)
+  const OUD = oudeVolgorde(STEPS);
+  const voor = (id) => new Set(OUD.slice(0, OUD.findIndex((s) => s.id === id)).map((s) => s.id).filter((x) => !BETWEEN_STEPS.includes(x)));
   const na = (id) => new Set([...voor(id), ...passedBetweenSteps(voor(id))]);
   const volgende = (done) => nextStoryStep((id) => done.has(id), () => false);
   // nog voor M10: geen enkel tussenstuk gepasseerd, de save blijft waar hij stond
   assert.deepEqual(passedBetweenSteps(voor('M10')), []);
-  assert.equal(volgende(voor('M10')).id, 'M10');
-  // net na M10 (de reis T2 was zijn volgende stap): A1 staat nog open, dus de speler krijgt de bietenoogst
+  assert.equal(volgende(voor('M10')).id, 'T2', 'T2 staat sinds H4 vóór M10: de bus naar Zoutkamp speelt eerst');
+  // net na M10 (de reis T2 was zijn volgende stap): A1 staat nog open, dus de speler krijgt de bietenoogst (na T2, dat nu eerder in de lijn staat)
   assert.deepEqual(passedBetweenSteps(voor('T2')), []);
-  assert.equal(volgende(voor('T2')).id, 'A1');
+  assert.equal(volgende(voor('T2')).id, 'T2');
   // voorbij A1 (hij stond bij M11): A1 telt als gedaan, A2 nog niet
-  assert.deepEqual(passedBetweenSteps(voor('M11')), ['A1']);
+  assert.deepEqual(passedBetweenSteps(voor('M11')), ['A1', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M11')).id, 'M11', 'geen terugspringen');
   // vlak voor A2 (hij stond bij M17): A1 gedaan, A2 nog open
-  assert.deepEqual(passedBetweenSteps(voor('M17')), ['A1']);
+  assert.deepEqual(passedBetweenSteps(voor('M17')), ['A1', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M17')).id, 'A2');
   // voorbij A2 (hij stond bij M18): allebei gedaan
-  assert.deepEqual(passedBetweenSteps(voor('M18')), ['A1', 'A2']);
+  assert.deepEqual(passedBetweenSteps(voor('M18')), ['A1', 'A2', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M18')).id, 'M18');
   // een lege save en een uitgespeelde save
   assert.deepEqual(passedBetweenSteps(new Set()), []);
   assert.deepEqual(passedBetweenSteps(new Set(STEPS.map((s) => s.id))), BETWEEN_STEPS);
   // een afgeleide loopbaanstap verderop in een oude save (getStorySave noteert die) sluit A1 niet: de save stond ervoor
   assert.deepEqual(passedBetweenSteps(new Set([...voor('M08'), 'T2'])), []);
-  // de voetbalstappen V1-V3 (#1179) volgen elkaar op: een save die bij T4 stond (na M19) krijgt ze alle drie, een save bij M20 telt ze alle drie als gedaan, bij M19 nog niet
-  assert.deepEqual(passedBetweenSteps(voor('M19')), ['A1', 'A2']);
-  assert.deepEqual(passedBetweenSteps(voor('T4')), ['A1', 'A2']);
-  assert.equal(volgende(na('T4')).id, 'V1');
+  // de voetbalstappen V1-V3 (#1179) volgen elkaar op en staan sinds H6 (28-11) vóór M11: een v:1-save die de oude plek van het tussenstuk voorbij is telt ze alle drie als gedaan (geen terugspringen naar H6)
+  assert.deepEqual(passedBetweenSteps(voor('M19')), ['A1', 'A2', 'V1', 'V2', 'V3']);
+  assert.deepEqual(passedBetweenSteps(voor('T4')), ['A1', 'A2', 'V1', 'V2', 'V3']);
+  assert.equal(volgende(na('T4')).id, 'T4', 'geen terugspringen naar de voetbalaanloop');
   assert.deepEqual(passedBetweenSteps(voor('M20')), ['A1', 'A2', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M20')).id, 'M20', 'geen terugspringen');
 });
