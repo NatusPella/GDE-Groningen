@@ -96,6 +96,7 @@
 // MISSION_IDS only ever grows at the end (storyarc.js): the appended defs are
 // NEW_MISSION_IDS below, in the order they were added.
 import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storyarc_basis.js';
+import { FLAT_AT } from './flatplek.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -299,7 +300,7 @@ export const STEPS = [
   A('W1', 'kop', 'Half drie', { type: 'home' }, { built: true, added: true, mootAfter: 'M03', scenes: ['W1'], lead: ['A', "Het ruikt naar olie in de flat, midden in de nacht. Even naar huis: ik wil je iets laten proeven."], homeScene: { id: 'W1', big: 'Half drie', clock: 2.5 } }),
   A('N2', 'kop', 'Een duif op de gang', { type: 'home' }, { built: true, mootAfter: 'N4', scenes: ['N2'], lead: ['T', 'Er zit een duif op de deurmat en een oude man op de gang. Terug naar de flat, even kijken.'], homeScene: { id: 'N2', big: 'Een duif op de gang', clock: 18.5 } }),
   // chapter line 28-11 (#1369 H2): the rival from the street and the officer who measures; both new steps, silent until the next recording round (docs/verhaal/TTS-NIEUW-28-11.md)
-  A('h2-scooters', 'kop', 'Scooters op de stoep', { type: 'reis', to: 'de flat in Paddepoel', at: [53.22961, 6.54585], r: 250, scene: 'h2-scooters' }, { built: true, added: true, mootAfter: 'N4', scenes: ['h2-scooters'], lead: ['T', 'Er staan scooters dwars over de stoep voor ons portiek, en een man in een neon gilet bemoeit zich ermee. Terug naar de flat.'] }),
+  A('h2-scooters', 'kop', 'Scooters op de stoep', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'h2-scooters' }, { built: true, added: true, mootAfter: 'N4', scenes: ['h2-scooters'], lead: ['T', 'Er staan scooters dwars over de stoep voor ons portiek, en een man in een neon gilet bemoeit zich ermee. Terug naar de flat.'] }),
   A('J1', 'kop', 'Post van de gemeente', { type: 'home' }, { built: true, scenes: ['J1'], lead: ['A', 'Er ligt een stapel brieven van de gemeente op de mat in Paddepoel, allemaal van één afzender. Even naar huis, kijken wie dat is.'], homeScene: { id: 'J1', big: 'Post van de gemeente', clock: 17.5 } }),
   A('h2-bon', 'kop', 'Een bon voor de Escapade', { type: 'reis', to: 'het politiebureau', at: [53.21569, 6.57254], r: 250, scene: 'h2-bon' }, { built: true, added: true, mootAfter: 'N4', scenes: ['h2-bon'], lead: ['A', 'Er zit een gele bon op de Escapade. Zes euro vijftig, te betalen aan de balie van het politiebureau.'] }),
   M('M02', 'kop', 'Even pinnen', 'pinautomaat', { built: true, reward: 400, loopbanen: ['klus'],
@@ -401,11 +402,11 @@ export const STEPS = [
   // --- H10 De stad reageert (28-11): Veendam, de dijk, de kermis, de flat, de Euroborg, de eerste bestelling
   A('J4', 'staart', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.10509, 6.87864], r: 300, scene: 'J4' }, { built: true, mootAfter: 'M18', scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),
   A('N9', 'staart', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, mootAfter: 'J5', scenes: ['N9'], lead: ['T', 'Rikus belde: de politie zoekt twee Stadjers in het zwart. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
-  A('h10-lamp', 'staart', 'Een lamp ophangen', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2405, 6.5335], r: 250, scene: 'h10-lamp' }, { built: true, added: true, scenes: ['h10-lamp'], lead: ['A', 'De flat is nog kaal. Ik heb een lamp gekocht. Kom naar huis, dan hangen we hem samen op.'] }),
-  A('N12', 'romp', 'De lijst op de koelkast', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2405, 6.5335], r: 250, scene: 'N12' }, { built: true, mootAfter: 'M13', lateMove: true, scenes: ['N12'], lead: ['T', 'Mijn schone sokken zijn op. De flat in Paddepoel, even langs, en dan weer verder.'] }),
+  A('h10-lamp', 'staart', 'Een lamp ophangen', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'h10-lamp' }, { built: true, added: true, scenes: ['h10-lamp'], lead: ['A', 'De flat is nog kaal. Ik heb een lamp gekocht. Kom naar huis, dan hangen we hem samen op.'] }),
+  A('N12', 'romp', 'De lijst op de koelkast', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'N12' }, { built: true, mootAfter: 'M13', lateMove: true, scenes: ['N12'], lead: ['T', 'Mijn schone sokken zijn op. De flat in Paddepoel, even langs, en dan weer verder.'] }),
   A('J6', 'staart', 'Beppe aan de deur', { type: 'home' }, { built: true, mootAfter: 'T4', scenes: ['J6'], lead: ['T', 'Beppe belde dat ze langskomt. Met soep. Het is nog maar dinsdag, maar ik ruim de flat vast op.'], homeScene: { id: 'J6', big: 'Beppe aan de deur', clock: 15.5 } }),
   A('h10-euroborg', 'staart', 'De openingswedstrijd', { type: 'reis', to: 'de Euroborg', at: [53.20526, 6.58856], r: 300, scene: 'h10-euroborg' }, { built: true, added: true, scenes: ['h10-euroborg'], lead: ['T', 'De Euroborg opent het seizoen en Tessa staat op links. Hilbrand van de krant wacht bij de spelerstunnel.'] }),
-  A('h10-bestelling', 'staart', 'De eerste bestelling', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2412, 6.5326], r: 250, scene: 'h10-bestelling' }, { built: true, added: true, scenes: ['h10-bestelling'], lead: ['T', 'Sander staat voor het portiek met zijn tablet. Hij zegt dat het over een bestelling gaat. Ik ben benieuwd.'] }),
+  A('h10-bestelling', 'staart', 'De eerste bestelling', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'h10-bestelling' }, { built: true, added: true, scenes: ['h10-bestelling'], lead: ['T', 'Sander staat voor het portiek met zijn tablet. Hij zegt dat het over een bestelling gaat. Ik ben benieuwd.'] }),
   // --- H11 tot en met H16 volgen in hun eigen bouwronde; M13 tot en met M19 staan hier tot dan op de oude plek
   // --- Akte 4: Zuidwaarts (Veenkoloniën en Westerwolde, zo 23 - wo 26 augustus) ----------
   // --- Akte 5: Ontzet (Westerkwartier en Stad, wo 26 - vr 28 augustus, epiloog 11 september) --
@@ -421,7 +422,7 @@ export const STEPS = [
   // chapter line 28-11 (#1380 H11): Mem's first apps: Tessa reads them in the flat and keeps it to herself (a small secret, no quarrel)
   A('h11-mem', 'romp', 'Appjes uit Friesland', { type: 'home' }, { built: true, added: true, player: 'anita', scenes: ['h11-mem'], lead: ['T', 'Ik ga slapen. Doe jij niet te laat, ik laat de lamp aan.'], homeScene: { id: 'h11-mem', big: 'Een appje uit Friesland', clock: 22.5, variant: 'mem' } }),
   // the Snackprijs registration moved here from M03 (H2 is the work permit now): Jelle stamps it himself, with a small sigh
-  A('h11-inschrijving', 'romp', 'Inschrijven voor de Snackprijs', { type: 'reis', to: 'het Loket bij de Grote Markt', at: [53.2190, 6.5664], r: 250, scene: 'h11-inschrijving' }, { built: true, added: true, scenes: ['h11-inschrijving'], lead: ['A', 'Het Loket neemt inschrijvingen voor de Snackprijs aan. Kom mee, voordat de rij er is.'] }),
+  A('h11-inschrijving', 'romp', 'Inschrijven voor de Snackprijs', { type: 'reis', to: 'het Loket bij de Grote Markt', at: [53.21893, 6.56652], r: 250, scene: 'h11-inschrijving' }, { built: true, added: true, scenes: ['h11-inschrijving'], lead: ['A', 'Het Loket neemt inschrijvingen voor de Snackprijs aan. Kom mee, voordat de rij er is.'] }),
   // chapter line 28-11 (#1381 H12): the bal under its cloth and the keeper who leaves; why they take it first
   A('h12-hoving', 'kop', 'De bal onder het doek', { type: 'reis', to: 'het Groninger Museum', at: [53.2126, 6.5742], r: 250, scene: 'h12-hoving' }, { built: true, added: true, scenes: ['h12-hoving'], lead: ['A', 'De Gouden Eierbal staat in het museum, en de bewaarder gaat op reis. Ik wil haar spreken voordat ze weg is.'] }),
   M('M04', 'kop', 'Kieken van boven', 'duifverkenning', { built: true, reward: 350,
@@ -469,7 +470,7 @@ export const STEPS = [
   M('M18', 'zuid', 'Wie draaide de camera\'s uit?', 'wiebelwerk', { built: true, reward: 600,
     story: { intro: ['M18.1'], outro: ['M18.4'], replay: ['M18.5'] }, scenes: ['M18.1', 'M18.2', 'M18.6', 'M18.7', 'M18.3', 'M18.4', 'M18.5'],
     lead: ['T', "Dan het bewijs. Grunn houdt ons voor de dieven; Wiebelwerk in de Stad beheert de museumcamera's. Het logboek van de dag vóór onze kraak moet laten zien dat Jelle de bal al had."] }),
-  A('J5', 'zuid', 'Een wielklem in Stadskanaal', { type: 'reis', to: 'Stadskanaal', at: [52.9890, 6.9500], r: 400, scene: 'J5' }, { built: true, scenes: ['J5'], lead: ['T', 'De Escapade staat in Stadskanaal en heeft een gele klem om een wiel. Ik wil weten wie dat heeft aangevraagd. Ik denk het te weten.'] }),
+  A('J5', 'zuid', 'Een wielklem in Stadskanaal', { type: 'reis', to: 'Stadskanaal', at: [52.98891, 6.94985], r: 400, scene: 'J5' }, { built: true, scenes: ['J5'], lead: ['T', 'De Escapade staat in Stadskanaal en heeft een gele klem om een wiel. Ik wil weten wie dat heeft aangevraagd. Ik denk het te weten.'] }),
   M('M19', 'zuid', 'Stoom', 'stoom', { built: true, reward: 800,
     story: { intro: ['M19.1'], outro: ['M19.3'], replay: ['M19.4'] }, scenes: ['M19.1', 'M19.2', 'M19.3', 'M19.4'],
     lead: ['A', 'Dan de jury: wie de jury koopt, hoeft niet te winnen. In Jelles stilstaande stoomtrein in Veendam zitten de laatste juryleden vast. Rij hem naar Wildervank.'] }),
@@ -508,7 +509,7 @@ export const STEPS = [
     story: { intro: ['M26.1', 'M26.2'], outro: ['M26.18', 'M26.7', 'M26.17', 'M26.8'], replay: ['M26.9'] }, scenes: ['M26.1', 'M26.2', 'M26.3', 'M26.14', 'M26.15', 'M26.16', 'M26.4', 'M26.5', 'M26.6', 'M26.10', 'M26.11', 'M26.12', 'M26.13', 'M26.18', 'M26.7', 'M26.17', 'M26.8', 'M26.9'],
     lead: ['A', 'De Grote Markt, het Gronings Ontzet. Win met de beste eierbal, hou de kraam heel en houd Jelle voor drie uur bij de notaris vandaan.'] }),
   A('F3', 'ontzet', 'Soep en eierbal', { type: 'reis', to: 'de Noorderhaven', at: [53.2250, 6.5610], r: 250, scene: 'F3' }, { built: true, added: true, scenes: ['F3'], lead: ['T', 'Oma Trijntje en Beppe in één keuken aan de Noorderhaven, met Mem erbij. Neem brood mee en blijf kalm.'] }),
-  A('F4', 'ontzet', 'Foar mem, achteraan de rij', { type: 'reis', to: 'de Vismarkt', at: [53.2196, 6.5688], r: 250, scene: 'F4' }, { built: true, added: true, scenes: ['F4'], lead: ['A', 'Ochtend bij de Vismarkt: het luik is open, de rij staat er al. En achteraan staat iemand die we kennen.'] }),
+  A('F4', 'ontzet', 'Foar mem, achteraan de rij', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F4' }, { built: true, added: true, scenes: ['F4'], lead: ['A', 'Ochtend bij de Vismarkt: het luik is open, de rij staat er al. En achteraan staat iemand die we kennen.'] }),
   A('F5', 'ontzet', 'Een avond voor twee', { type: 'reis', to: 'de kade aan de Noorderhaven', at: [53.2268, 6.5590], r: 250, scene: 'F5' }, { built: true, added: true, scenes: ['F5'], lead: ['T', 'Vanavond aan de Noorderhaven. Ik heb een deken en twee eierballen. Zeg maar niks.'] }),
   // the farewell (#1397): Beppe passes away after the slot; the funeral in Oudwoude is a cutscene only (oudwoude.js), the credits roll behind the epilogue
   A('h16-oudwoude', 'ontzet', 'Afscheid van Beppe', { type: 'afscheid', scene: 'h16-oudwoude' }, { built: true, added: true, scenes: ['h16-oudwoude', 'h16-oudwoude.2'],
@@ -531,7 +532,7 @@ export const STEPS = [
   M('M30', 'nazomer', 'Het proefbeleg', 'proefbeleg', { built: true, reward: 1500, loopbanen: ['golf'],
     story: { intro: ['M30.1'], outro: ['M30.6'], replay: ['M30.7'] }, scenes: ['M30.1', 'M30.2', 'M30.3', 'M30.4', 'M30.5', 'M30.6', 'M30.7'],
     lead: ['A', 'Het proefbeleg van Bourtange. Zeven vrienden, vier fronten en één bisschop die niet graag wint.'] }),
-  A('F6', 'nazomer', 'De kaart op het luik', { type: 'reis', to: 'de Vismarkt', at: [53.2196, 6.5688], r: 250, scene: 'F6' }, { built: true, added: true, scenes: ['F6'], lead: ['A', 'De Vismarkt, ochtend. Ik heb een kaart van de provincie en een stift. Wedstrijd.'] }),
+  A('F6', 'nazomer', 'De kaart op het luik', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F6' }, { built: true, added: true, scenes: ['F6'], lead: ['A', 'De Vismarkt, ochtend. Ik heb een kaart van de provincie en een stift. Wedstrijd.'] }),
 ];
 
 // what Tammo and Tessa are after, per part ("Wat weten we?")

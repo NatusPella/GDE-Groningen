@@ -12,6 +12,7 @@
 // op zijn eigen plek en hangt alleen van de spec af, dus een gast die de scène naspeelt ziet dezelfde plek.
 // Nog niet in beeld bekeken (geen Electron-run): zie het issue #1404 voor de stand.
 import { MORE_SPECS as S } from './cutscenes_akte1.js';
+import { FLAT_AT, FLAT_FACING } from './flatplek.js';
 
 const WIDE = (from, to, look, fov = 50, until = 1) => ({ from, to, look, fov, until });
 // een figurant die voorbijloopt (bg: geen spreker, nooit het kader in)
@@ -140,7 +141,7 @@ S.N3 = {
 S['h2-scooters'] = {
   closeGap: 1.3,
   fx: [{ t: 1.0, fx: 'naam', text: 'Sander Poelman', dur: 2.8 }],
-  place: { at: [53.22961, 6.54585], facing: 62 },
+  place: { at: FLAT_AT, facing: FLAT_FACING },
   fit: { radii: [3, 6, 9] },
   light: 'ochtend',
   coverage: 'ots',
