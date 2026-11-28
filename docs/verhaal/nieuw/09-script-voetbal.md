@@ -59,7 +59,7 @@ TAMMO: Schrijft u dat op? [NIEUW]
 DEVRIES: Ik schrijf zelden iets op. Dat is mijn methode. [NIEUW]
 
 ## [V3.5] Rang 5, Kapitein: de band – Stad, Groningen – te voet
-(regie: stille ondertitelpraat als Tessa aanvoerder wordt. Een mand met koeken.)
+(regie: stille ondertitelpraat als Tessa aanvoerder wordt. Een mand met koeken. Naamkaart: JAAP ROORDA, bakker, bij zijn eerste regel.)
 JAAP: Jaap Roorda, de bakker. Een kapitein krijgt koeken. Dat staat nergens, maar zo is het. [NIEUW]
 TESSA: Dank u. Ik draag de band nog even rustig. [NIEUW]
 JAAP: Rustig kan niet. Een band om je arm weegt meer dan hij lijkt. [NIEUW]
