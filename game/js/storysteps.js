@@ -179,7 +179,7 @@ export const STORY_STEPS = [
   s('M23', 16, 'stad', 'Leid de colonne naar de stad.', 'Iedereen die ze hielpen komt terug met een voertuig of hulp.', null, 'Iedereen helpt mee.', keep),
   s('M24', 16, 'stad', "Haal de Friese vlag van d'Olle Grieze.", 'De Torenwachter meldt het voor de derde keer.', null, "Er hangt iets Fries aan d'Olle Grieze.", keep),
   s('M25', 16, 'stad', 'Doe de proefronde van het recept met alle vijf.', 'Het bod viel tegen; het recept wordt echt.', null, 'Het recept is compleet.', keep),
-  s('M26', 16, 'stad', 'Bevrijd de stad bij het Gronings Ontzet.', 'Jelles ontknoping via zijn eigen verordening, voorgelezen door Hoofdagent Wolthuis; Oma Trijntje erkent Mem hardop; Kus! wordt weggelachen.', null, 'Mem en Oma Trijntje krijgen samen de standplaats; De Gerda komt op de kaart.', rewrite),
+  s('M26', 16, 'stad', 'Bevrijd de stad bij het Gronings Ontzet.', 'Jelles ontknoping via zijn eigen verordening, voorgelezen door Hoofdagent Wolthuis; Oma Trijntje erkent Mem hardop; het publiek roept om een kus en Tessa lacht het weg.', null, 'Mem en Oma Trijntje krijgen samen de standplaats; De Gerda komt op de kaart.', rewrite),
   s('F3', 16, 'stad', "Eet soep en eierbal bij de twee oma's.", "De twee oma's in één keuken; Beppe op het feest; De Gerda op de kaart.", null, 'De Gerda is de tweede eierbal.', keep),
   s('F4', 16, 'stad', 'Sta achteraan in de rij.', 'Jelle in de rij, zonnebril af.', null, 'Jelle hoort erbij.', keep),
   s('F5', 16, 'stad', 'Zit een avond voor twee aan de Noorderhaven.', 'De stille scène: het horloge in zijn pet, de handschoen terug, de vijf woorden, de koeienbel.', null, 'Ze zijn samen, en iedereen zag het al.', rewrite),
