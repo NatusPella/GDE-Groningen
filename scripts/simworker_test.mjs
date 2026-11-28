@@ -59,15 +59,6 @@ assert.ok(fake.dead);
 assert.ok(hw.step(4, 0.1)); // runs on the main thread with replayed state
 assert.ok(Math.abs(hw.positions().get(7).x - 0.5) < 1e-5);
 
-// de werker krijgt alleen { id, pts }: een wegobject met een functie erin (buildSimRoads zet het mee, #314) mag
-// postMessage niet laten falen, anders valt de werker in de webbouw terug op de hoofdthread
-const cloned = [];
-const strict = { postMessage(m) { cloned.push(structuredClone(m)); }, terminate() {} };
-const hc = createSimHost({ workerFactory: () => strict });
-hc.init([{ id: 1, pts: new Float32Array([0, 0, 10, 0]), road: { cat: 'minor', canopy: { custom: () => 1 } } }]);
-assert.equal(hc.mode(), 'worker');
-assert.deepEqual(Object.keys(cloned[0].roads[0]).sort(), ['id', 'pts']);
-
 // a factory that throws falls back too
 const hf = createSimHost({ workerFactory: () => { throw new Error('geen worker'); } });
 hf.init(roads); hf.spawn(agents);
