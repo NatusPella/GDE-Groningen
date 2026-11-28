@@ -50,6 +50,14 @@ export const DECOR_MAKERS = {
   // een koffer met hoeken, een greep en twee sloten
   koffer: () => grp(box(0.55, 0.38, 0.2, 0x3b4a6b), box(0.2, 0.04, 0.05, 0x222222, 0.4), box(0.04, 0.05, 0.22, 0xc9a227, 0.28, 0.2), box(0.04, 0.05, 0.22, 0xc9a227, 0.28, -0.2), box(0.56, 0.03, 0.21, 0x2a3550, 0.02)),
   // a bag with a flap, a buckle and a handle (a plain red block read as a placeholder up close, M03.2)
+  // een heteluchtballon (L2, de ballon van Us Mem Snacks): de oorsprong is de vloer van de open mand (0,9 m hoge rand, de figuren staan erin);
+  // de envelop hangt erboven met een rode band, vier kabels en een brander
+  luchtballon: () => {
+    const g = grp(box(1.5, 0.08, 1.3, 0xa27d4c, 0.04), box(1.5, 0.9, 0.06, 0xa27d4c, 0.5, 0, 0.62), box(1.5, 0.9, 0.06, 0xa27d4c, 0.5, 0, -0.62), box(0.06, 0.9, 1.3, 0xa27d4c, 0.5, 0.72, 0), box(0.06, 0.9, 1.3, 0xa27d4c, 0.5, -0.72, 0), box(1.56, 0.07, 1.36, 0x5c4328, 0.97), cyl(0.28, 0.4, 0x3a3c40, 2.7, 0, 0, 10, 0.32));
+    g.add(ball(4.4, 0xf2c230, 7.4, 0, 0, 1.22, 3), put(new THREE.Mesh(new THREE.CylinderGeometry(4.34, 4.34, 0.9, 20, 1, true), mat(0xc0392b, { side: THREE.DoubleSide })), 0, 7.4, 0));
+    for (const [x, z] of [[0.7, 0.6], [-0.7, 0.6], [0.7, -0.6], [-0.7, -0.6]]) g.add(box(0.03, 2.4, 0.03, 0x2b2620, 2.1, x * 1.4, z * 1.5));
+    return g;
+  },
   tas: () => grp(box(0.4, 0.3, 0.2, 0x9e3027), box(0.42, 0.1, 0.22, 0x7a231c, 0.27), box(0.06, 0.06, 0.02, 0xd8b45a, 0.2, 0.0, 0.11), box(0.22, 0.03, 0.03, 0x3a2a20, 0.34)),
   // een voetbal: witte bol met zes donkere vlakken (de bal van Jelle en Veendam)
   bal: () => {
@@ -290,6 +298,8 @@ export const DECOR_BUDGET = {
   goudbal: { tris: 600, mats: [2, 6], maxDim: 0.3 },
   kantoorwagen: { tris: 400, mats: [2, 8], maxDim: 6.0 },
   frituuraanhanger: { tris: 400, mats: [2, 8], maxDim: 4.2 },
+  // de ballon van Us Mem Snacks (L2): een envelop van bijna 11 m hoog boven een open mand; hij hangt altijd ver weg of boven de speler
+  luchtballon: { tris: 600, mats: [2, 8], maxDim: 13 },
 };
 // de props uit het register houden zich aan hun eigen norm (driehoeken; één vertexkleur-materiaal telt als één)
 for (const id of CUTSCENE_PROPS) DECOR_BUDGET[id] = { tris: PROP_REGISTER[id].norm.tris[1], mats: [1, 6], maxDim: 4.4 };
