@@ -102,3 +102,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0050](0050-gelicenseerde-modellen-en-animatiesets.md) | Gelicenseerde mensmodellen en animatiesets (CC0/CC-BY), geen Mixamo | besloten |
 | [0051](0051-een-animatie-state-machine-voor-elke-mens.md) | Eén animatie-state-machine voor elke mens (lagen, IK per state, vier bytes over het netwerk) | besloten |
 | [0052](0052-kleding-als-modulaire-delen-op-het-gedeelde-skelet.md) | Kleding als modulaire delen op het gedeelde skelet, één draw call per mens | besloten |
+| [0054](0054-claude-api-voor-ontwikkelcontrole.md) | Claude-API voor ontwikkelcontrole: eigen sleutel, harde grens, nooit in het spel | besloten |
