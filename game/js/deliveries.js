@@ -90,7 +90,8 @@ function settle(j, d, io) {
     try { g = io.give(d); } catch (e) { g = null; }
     if (!g) return { ok: false, delivered: 0, returned: 0, state: 'pending', reason: 'give-failed' };
     delivered = g.ok ? Math.min(d.amount, Math.max(0, Math.floor(g.amount) || 0)) : 0;
-    if (g.ok && g.duplicate !== true) { if (!guard(() => io.saveTarget())) return { ok: false, delivered, returned: 0, state: 'pending', reason: 'save-failed' }; }
+    // also for a duplicate: the first saveTarget may have failed, and writing the target again is idempotent
+    if (g.ok) { if (!guard(() => io.saveTarget())) return { ok: false, delivered, returned: 0, state: 'pending', reason: 'save-failed' }; }
     rest = d.amount - delivered;
     if (rest > 0) { j.pending[d.id] = { ...d, amount: rest, back: true }; }
   }
