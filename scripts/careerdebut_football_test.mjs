@@ -61,7 +61,7 @@ t('code, script en footballstory.js hebben dezelfde tekst (V1.1 tot V1.3)', () =
     assert.deepEqual(s.lines.map((l) => l.text), I.INVAL_PARTS[deel].map(([, x]) => x), `${id}: tekst`);
     const naam = { T: 'Tammo', A: 'Tessa', trainer: 'Eppo Rozema', albert: 'Albert Teuben' };
     assert.deepEqual(s.lines.map((l) => l.speaker), I.INVAL_PARTS[deel].map(([w]) => naam[w]), `${id}: sprekers`);
-    assert.ok(s.lines.every((l) => l.textOnly && l.tag === 'NIEUW'), `${id}: nog geen opname`);
+    assert.ok(s.lines.every((l) => (l.textOnly || l.rec) && l.tag === 'NIEUW'), `${id}: elke regel is ingesproken (stemronde 28-11) of bewust alleen tekst`);
   }
   // de data van de terugblik en van V1 volgt de scène
   for (const deel of ['avond', 'zondag']) assert.deepEqual(V.INVAL[deel].map((l) => l.tekst), I.INVAL_PARTS[deel].map(([, x]) => x), deel);

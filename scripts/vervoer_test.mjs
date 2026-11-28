@@ -78,7 +78,7 @@ t('de scènes bestaan, zijn kort en laten de bijfiguren zichzelf noemen', () => 
     assert.ok(sc && sc.step === id, `${id}: scène`);
     assert.ok(sc.lines.length + sc.regie.length <= 20, `${id}: kort genoeg`);
     assert.ok(sc.lines.every((l) => l.text.split(/\s+/).length <= 14), `${id}: elke beurt kort`);
-    assert.ok(sc.lines.every((l) => l.textOnly), `${id}: nog geen opname (stem komt in de TTS-ronde)`);
+    assert.ok(sc.lines.every((l) => l.textOnly || l.rec), `${id}: elke regel is ingesproken (stemronde 28-11) of bewust alleen tekst`);
   }
   const sp = (id) => new Set(scenes.get(id).lines.map((l) => l.speaker));
   assert.ok(sp('D1').has('Dries') && sp('D1').has('Mevrouw Wassink'), 'D1: Dries en mevrouw Wassink');

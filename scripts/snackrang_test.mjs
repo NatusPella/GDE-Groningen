@@ -100,7 +100,7 @@ t('de bron en de code zijn gelijk: de gesprekken in snackrankscenes.js zijn de s
     const sc = script.scenes.find((x) => x.id === 'S7' + (i + 1));
     assert.ok(sc, 'scène S7' + (i + 1) + ' ontbreekt: draai node scripts/build_story_data.mjs');
     assert.deepEqual(sc.lines.map((l) => [WIE[l.key], l.text]), m.regels, m.id);
-    assert.ok(sc.lines.every((l) => l.tag === 'NIEUW' && l.textOnly), 'nieuwe regels, geen opname (zie TTS-NIEUW-28-11.md)');
+    assert.ok(sc.lines.every((l) => l.tag === 'NIEUW' && (l.textOnly || l.rec)), 'nieuwe regels, ingesproken in de stemronde 28-11 (of alleen tekst)');
   });
 });
 t('live: een vergunning kopen is rang 2 (kaartje en haak, eenmaal); verkopen is rang 3; de haak krijgt het vak horeca', () => {
