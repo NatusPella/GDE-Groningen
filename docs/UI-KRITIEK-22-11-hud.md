@@ -1,7 +1,7 @@
 # UI-kritiek 22-11: HUD en in-wereld-UI
 
 Beoordeling van de schermen uit het kritiekharnas (branch `ui-kritiek-harnas-22-11`, uitvoer
-`C:\Users\abuis\gde-ui-critic-22-11\<scherm>_<720p|1080p|ui15>.jpg`, buiten de repo) op de patronen P1 tot en met P12 uit de
+`<thuismap>\gde-ui-critic-22-11\<scherm>_<720p|1080p|ui15>.jpg`, buiten de repo) op de patronen P1 tot en met P12 uit de
 eigenaar-feedback. Beoordeeld op 1080p, met `index.json` als tripwire-bron. Niets in gamecode gewijzigd.
 
 ## Eerlijk over de dekking

@@ -238,6 +238,7 @@ try {
   is(parseRealBrands('- **auto**: Tesla;'), [], 'register: zonder sectie 3 geen merken');
 
   // ---------------------------------------------------------------- auditLines
+  const audit1 = (teksten, file) => auditLines(teksten.map((text, i) => ({ file, line: i + 1, text })), []).findings;
   const regels = [
     { file: 'game/js/story.js', line: 2, text: "const tekst = 'Welkom in de Grunn';" },
     { file: 'game/js/story.js', line: 3, text: "const seizoen = 'sneeuw in de winter';" },
@@ -273,6 +274,13 @@ try {
   ok(Boolean(bijTitel(audit.findings, 'TODO')), 'audit: TODO is een nit');
   ok(Boolean(bijTitel(audit.findings, 'Echte merknaam')), 'audit: echte merknaam is belangrijk');
   ok(Boolean(bijTitel(audit.findings, 'buiten zijn bronbestand')), 'audit: let-op-naam buiten zijn bron is belangrijk');
+  {
+    // een thuispad met een gebruikersnaam is blokkerend, waar dan ook (AI-review 28-11); samengesteld zodat dit bestand zelf schoon blijft
+    const BS = String.fromCharCode(92), naam = ['ja', 'n'].join('');
+    const pad = audit1(['const e = "C:/Users/' + naam + '/GIT/x/electron.exe";', 'const m = "C:' + BS + 'Users' + BS + naam + BS + 'x";', 'const r = "/home/runner/work/x";', 'const o = "C:/Users/<thuismap>/x";'], 'scripts/qa/x.mjs');
+    ok(pad.filter((x) => x.titel === 'Thuispad met gebruikersnaam').length === 2 && pad.every((x) => x.ernst === 'blokkerend'), 'audit: thuispad met gebruikersnaam is blokkerend, runner en plaatsvervanger niet');
+    ok(audit1(['pad = "C:/Users/' + naam + '/x"'], 'docs/x.md').some((x) => x.titel === 'Thuispad met gebruikersnaam'), 'audit: ook in documentatie');
+  }
   ok(!audit.findings.some((f) => f.bestanden[0] === 'game/js/shopdata.js'), 'audit: let-op-naam in zijn eigen bronbestand telt niet');
   ok(!audit.findings.some((f) => f.bestanden[0].startsWith('scripts/')), 'audit: hulpmiddelen vallen buiten de tekstregels');
   ok(Boolean(audit.findings.find((f) => f.categorie === 'naamgeving')), 'audit: Nederlandse bestandsnaam in nieuw bestand');

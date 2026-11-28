@@ -2,7 +2,7 @@
 // game/js/animalmodels.js. Per animal: one merged skinned geometry (positions quantised to 16 bit, a material index per
 // vertex instead of separate materials, so one draw call), the bone tree with its rest pose and inverse bind matrices, and
 // only the clips the game plays (quaternions quantised to 16 bit, constant tracks that equal the rest pose dropped).
-// The source .glb files stay outside git (C:\Users\abuis\gde-assets\quaternius, see LICENTIE.txt there).
+// The source .glb files stay outside git (<map buiten git>/quaternius, see LICENTIE.txt there).
 //   node scripts/dieren_converteer.mjs <asset-root> [id,id,...]
 import './node3d.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';

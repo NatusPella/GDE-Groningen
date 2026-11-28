@@ -1,6 +1,6 @@
 # UI-fixes 22-11: winkels, garage en Land en bedrijf
 
-Naslag bij de issues #1232 tot en met #1261 (UI-kritiek, rapport `docs/UI-KRITIEK-22-11-winkels.md` op branch `ui-kritiek-winkels-22-11`). Branch `ui-fix-winkels-22-11`. Bewijs: voor-beelden in `C:\Users\abuis\gde-ui-critic-22-11\`, na-beelden in `C:\Users\abuis\gde-ui-fix-winkels-22-11\` (harnas `scripts/ui_critic/render.mjs`, headless Chrome op eigen PID; zie [UI-KRITIEK-HARNAS-22-11.md](UI-KRITIEK-HARNAS-22-11.md)). Alles is op harnasbeelden en met pure tests gecontroleerd; niets in de echte app of met een controller bekeken.
+Naslag bij de issues #1232 tot en met #1261 (UI-kritiek, rapport `docs/UI-KRITIEK-22-11-winkels.md` op branch `ui-kritiek-winkels-22-11`). Branch `ui-fix-winkels-22-11`. Bewijs: voor-beelden in `<thuismap>\gde-ui-critic-22-11\`, na-beelden in `<thuismap>\gde-ui-fix-winkels-22-11\` (harnas `scripts/ui_critic/render.mjs`, headless Chrome op eigen PID; zie [UI-KRITIEK-HARNAS-22-11.md](UI-KRITIEK-HARNAS-22-11.md)). Alles is op harnasbeelden en met pure tests gecontroleerd; niets in de echte app of met een controller bekeken.
 
 ## Opgelost
 

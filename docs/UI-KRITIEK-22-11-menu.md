@@ -2,7 +2,7 @@
 
 Fase Beoordelen van de UI-kritiekronde (harnas: [UI-KRITIEK-HARNAS-22-11.md](UI-KRITIEK-HARNAS-22-11.md) op branch `ui-kritiek-harnas-22-11`, nog niet gemerged). Deze pagina beoordeelt het pauzemenu: Spel (overzicht, samen, opslaan), Verhaal (opdrachten, personages), Activiteiten, Loopbanen (met Visboek en Voetbal), Kaart, Spullen, Garage, Boerderij (Land en bedrijf), Veroverd, Prestaties, Foto's, Over, Instellingen (alle tabs), Besturing en Cheats.
 
-Gebaseerd op de renders in `C:/Users/abuis/gde-ui-critic-22-11/` (`<scherm>_<720p|1080p|ui15>.jpg` en `index.json`). Alle 1080p-beelden van deze scope zijn bekeken; 720p en ui-schaal 1,5 steekproefsgewijs (Personages, Boerderij). De renders zijn statische DOM-beelden met de echte CSS en de echte UI-modules, geen Electron: **nog niet bekeken in het echte spel**.
+Gebaseerd op de renders in `<thuismap>/gde-ui-critic-22-11/` (`<scherm>_<720p|1080p|ui15>.jpg` en `index.json`). Alle 1080p-beelden van deze scope zijn bekeken; 720p en ui-schaal 1,5 steekproefsgewijs (Personages, Boerderij). De renders zijn statische DOM-beelden met de echte CSS en de echte UI-modules, geen Electron: **nog niet bekeken in het echte spel**.
 
 De patronen P1 tot en met P12 komen uit de eigenaar-feedback: P1 tekstmuren, P2 overlap of afkapping, P3 generiek beeld, P4 onduidelijke stappen, P5 vreemde lege elementen, P6 inconsistente werkwoorden, iconen, kleuren of tabstijl, P7 native scrollbalken en controls, P8 dubbele informatie, P9 debug of dev zichtbaar, P10 niet bereikbaar of foute toetsplaatjes, P11 pop-in of lege staten, P12 foute bron of tekstvorm.
 

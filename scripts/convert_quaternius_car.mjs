@@ -1,4 +1,4 @@
-// Zet de auto's uit het Quaternius-autopakket (CC0, door de eigenaar gedownload naar C:\Users\abuis\gde-assets\quaternius\cars\pack,
+// Zet de auto's uit het Quaternius-autopakket (CC0, door de eigenaar gedownload naar <map buiten git>/quaternius/cars/pack,
 // buiten git) om naar één kleine JS-module met per auto de carrosserie in onze assen (+x voor, +z rechts, y omhoog, op de grond, midden
 // op 0), gekwantiseerd op een millimeter, met per driehoek een rol (lak, glas, koplamp, achterlicht, zwart, grijs, onderkant). De wielen
 // gaan er niet in: die bouwt het spel zelf (draaien en sturen), alleen hun middelpunt en straal worden bewaard. Bij de politieauto
@@ -10,7 +10,8 @@ import path from 'node:path';
 const THREE = await import('three');
 const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 
-const map = process.argv[2] || 'C:/Users/abuis/gde-assets/quaternius/cars/pack/';
+const map = process.argv[2] || process.env.GDE_QUATERNIUS_CARS;
+if (!map) { console.error('Gebruik: node scripts/convert_quaternius_car.mjs <map met de glb-bestanden> [uitvoer]  (of zet GDE_QUATERNIUS_CARS)'); process.exit(1); }
 const uit = process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/, '$1'), '..', 'game', 'js', 'models', 'qcars.js');
 // sleutel = ons carType of uitvoering; lak = de materialen die de voertuigkleur krijgen; los = wat eruit gaat
 const AUTOS = [

@@ -158,7 +158,7 @@ async function runWorld(opts) {
 async function main() {
   const inv = inventory();
   const fouten = checkTable(inv);
-  const world = has('world') ? path.resolve(typeof arg('world') === 'string' ? arg('world') : path.join('C:/Users/abuis/GIT/GDE-Groningen/game/world')) : null;
+  const world = has('world') ? path.resolve(typeof arg('world') === 'string' ? arg('world') : path.join(ROOT, 'game', 'world')) : null;
   let res = null;
   if (world) {
     if (!fs.existsSync(path.join(world, 'index.json'))) console.log('SKIP geen game/world (--world=<map met index.json>)');

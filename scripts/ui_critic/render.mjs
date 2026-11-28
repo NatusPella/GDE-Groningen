@@ -14,7 +14,7 @@ import { pageHtml } from './pagina.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const gameDir = resolve(here, '..', '..', 'game');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
-const outDir = resolve(arg('out', 'C:\\Users\\abuis\\gde-ui-critic-22-11'));
+const outDir = resolve(arg('out', join(here, '..', '..', '.scr', 'ui-critic')));
 const only = arg('only', '') ? arg('only').split(',') : null;
 const cat = arg('cat', '');
 const match = arg('match', '') ? new RegExp(arg('match')) : null;
