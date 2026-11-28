@@ -187,3 +187,10 @@ Stress (`scripts/interior_stress_test.mjs`, node): een wandeling van 5 m/s door 
 - Het beheer van eigen panden is een contract: de Bezit-kant is nog niet gewired.
 - Interieur en raam komen overeen in kleur, vloer en meubelsoort; de exacte plaats van het meubel in het raam en dat in de hal zijn niet gelijk.
 - De kaartlaag toont alle winkels en voorzieningen (ze zijn altijd open); een pand dat te klein blijkt wordt pas van de kaart gehaald als je er in de buurt komt.
+
+### Binnen of buiten per plek en etage (28-11, museum)
+
+- **Open lucht in een voetafdruk.** Een voetafdruk (`b.pts`) is één omtrek, maar een complex als het Groninger Museum heeft er binnenplaatsen, brugdekken en dakterrassen in. `game/js/openair.js` (puur) kent daarvoor `b.openAreas` (open grond in de omtrek), `b.zones` (per paviljoen en etage: binnen, overdekt of buiten) en `room.zone` (een loopkamer met dak en open zijkanten is 'overdekt'). `zoneAt(b, x, y, hoogte)` geeft het antwoord; de gebruikers van de voetafdruk (`buildingAt`, `inBuildingAt`, `insideBuilding`, `inPassage`, de botsing) lezen `openAreas`.
+- **Museum.** `museumplan.js`: `MUSEUM_COURTS` (de twee binnenplaatsen met een vijver, geen paviljoen erover), `MUSEUM_LEVELS` (etages per paviljoen) en `zone: 'overdekt'` op de fietspassages noord en zuid (`museum3d.js`: rand van 1,1 m, geen lampen). Test: `scripts/museum_zones_test.mjs`; audit voor andere complexen: `scripts/world/open_parts_audit.mjs` (alleen het museum heeft `parts`).
+- **Beperking.** De interieurketen bouwt twee etages (`interiorfloors.js`). Een derde etage of hoger is voor het museum alleen een vlag per etage (`beyondChain`, de toren): geen kamers, geen trap. De etagetabel boven de begane grond volgt het model (hoogtes uit `landmarks3d.js`) en is een schatting.
+- **Niet gedekt.** Complexen zonder `parts` (Forum-plein, stations, markthal, parkeerdaken) hebben geen gegevens om open lucht uit af te leiden; `openAreas` kan er met een lijst per gebouw bij.
