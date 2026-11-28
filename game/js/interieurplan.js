@@ -70,6 +70,7 @@ export const INTERIEUREN = [];
     ],
     signs: [
       { room: 'foyer', a: 4, side: -1, y: 2.5, w: 4.4, lines: ['FORUM GRONINGEN', 'Foyer · Balie · Terras'], bg: '#27323a', fg: '#f4efe2' },
+      { room: 'foyer', a: -6, side: 1, y: 2.5, w: 4.4, lines: ['SINDS 2019 OPEN', 'Bieb, film en expo onder één dak'], bg: '#dfe6ea', fg: '#27323a' }, // 28-11: a fact
       { room: 'leeszaal', a: 0, side: -1, y: 2.5, w: 3.2, lines: ['LEESZAAL', 'Stilte alsjeblieft'], bg: '#3b2c1c', fg: '#f4efe2' },
       { room: 'filmzaal', a: 0, side: 1, y: 2.3, w: 3.2, lines: ['FILMZAAL', 'De Kiekdeuse'], bg: '#1c1a24', fg: '#f0c24e' },
       { room: 'expo', a: 0, side: 1, y: 2.5, w: 3.6, lines: ['EXPO', 'Zomer in Grunn'], bg: '#f1f1ee', fg: '#1c1c1c' },
@@ -106,6 +107,7 @@ export const INTERIEUREN = [];
     ],
     signs: [
       { room: 'torenhal', a: 0, side: -1, y: 2.6, w: 3.4, lines: ['MARTINIKERK', 'Open kerk · Stilte graag'], bg: '#2b2418', fg: '#f4efe2' },
+      { room: 'torenhal', a: 0, side: 1, y: 2.6, w: 3.4, lines: ['MARTINITOREN', 'Bijna honderd meter hoog'], bg: '#f4efe2', fg: '#2b2418' }, // 28-11: a fact
       { room: 'portaalZ', a: 0, side: -1, y: 3.1, w: 2.2, lines: ['INGANG', 'Zuidportaal'], bg: '#f4efe2', fg: '#1c1c1c' },
     ],
   });
@@ -220,6 +222,7 @@ export const INTERIEUREN = [];
     signs: [
       { room: 'stationshal', a: 0, side: 1, y: 6.4, w: 6, lines: ['HOOFDSTATION GRONINGEN', 'Loketten · Reisinformatie'], bg: '#1f2f4a', fg: '#f4efe2' },
       { room: 'wachtruimte', a: 0, side: -1, y: 3.4, w: 3.2, lines: ['WACHTRUIMTE', 'Trein vertraagd? Neem een kopje'], bg: '#27323a', fg: '#f4efe2' },
+      { room: 'stationshal', a: 0, side: -1, y: 6.4, w: 6, lines: ['HET STATIONSGEBOUW', 'Dateert uit 1896'], bg: '#f4efe2', fg: '#1f2f4a' }, // 28-11: a fact
       { room: 'kiosken', a: 0, side: -1, y: 3.4, w: 3.6, lines: ['KIOSKEN', 'Broodjes van Wiebelwerk'], bg: '#3b2c1c', fg: '#f0d79a' },
     ],
   });

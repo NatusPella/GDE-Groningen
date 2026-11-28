@@ -4,8 +4,9 @@
 // game (interiors.js, when the player comes near) and the coverage audit (scripts/interior_audit.mjs,
 // the whole province), so what the audit counts is what the game does.
 import { hash2 } from './rng.js';
-import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf } from './interiorkinds.js';
-import { frameOf, findHall, synthEntrance, WALL_T } from './interiorframe.js';
+import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf, STORY_BUILDINGS } from './interiorkinds.js';
+import { frameOf, findHall, synthEntrance, synthEntranceBest, WALL_T } from './interiorframe.js';
+import { allowsLandmark, infoFor } from './interiorplaces.js';
 import { generateLayout } from './interiorlayout.js';
 import { mulberry32 } from './rng.js';
 import { hasUpper, makeStairs, generateUpper, MIN_FLOOR_H } from './interiorupper.js';
@@ -44,7 +45,7 @@ export function ceilingOf(kind, entrance, sub = null) {
 // opts.spot: the kindOfFacility result of the place in this building; opts.owned: the player owns or rents it
 export function planInterior(b, opts = {}) {
   if (!b || !b.pts) return { ok: false, why: 'none' };
-  if (b.landmark || b.rooms || b.interior) return { ok: false, why: 'landmark' };
+  if (b.rooms || b.interior || (b.landmark && !allowsLandmark(b))) return { ok: false, why: 'landmark' };
   const ks = kindOfBuilding(b, opts.spot || null);
   if (!ks) return { ok: false, why: 'type' };
   const first = planKind(b, ks, opts);
@@ -60,7 +61,9 @@ export function planInterior(b, opts = {}) {
 function planKind(b, ks, opts) {
   // no door from the facade builder (churches, schools, halls with a roller door): the best edge gets one
   const sub = ks.sub || null, bij = ks.kind === 'garage' && SUB_HALL['garage:' + sub];
-  const en = b.entrance || (SYNTH_KINDS.has(ks.kind) || b.entrance === null ? synthEntrance(b, ks.kind === 'kerk', bij ? 2.2 : undefined) : null);
+  // 28-11: a made door of a church (kerk, kapel, gebedshuis) sits on the edge with the biggest hall; the others on the shortest or longest edge
+  const made = b.entrance || (SYNTH_KINDS.has(ks.kind) || b.entrance === null ? (ks.kind === 'kerk' ? synthEntranceBest(b, hallMinOf(ks.kind, sub), true) || synthEntrance(b, true) : synthEntrance(b, false, bij ? 2.2 : undefined)) : null);
+  const en = made;
   if (!en) return { ok: false, why: 'nodoor' };
   const K = KINDS[ks.kind];
   const ceiling = ceilingOf(ks.kind, en, sub);
@@ -72,6 +75,8 @@ function planKind(b, ks, opts) {
   const hall = findHall(b.pts, frame, { minW: small ? HOME_UNTYPED_MIN.w : min.w, minD: small ? HOME_UNTYPED_MIN.d : min.d, doorClear: DOOR_CLEAR });
   if (!hall) return { ok: false, why: 'small', kind: ks.kind };
   const seed = interiorSeed(b);
+  const openPlan = !!STORY_BUILDINGS[b.gid];
+  const info = infoFor(b, ks.kind, sub, seed); // 28-11: the text of the info board of a church, a town hall, a borg, a museum or a mill
   const door = { w: Math.max(DOOR_GAP, en.w + 0.2), h: Math.min(en.h, ceiling - 0.15) };
   const style = ks.kind === 'woning' && !sub ? homeStyleOf(b.type, hall.u1 - hall.u0) : null; // 28-11: rij, hoek, half, vrij, boerderij or huis (a home without a variant)
   let look = ks.kind === 'woning' || ks.kind === 'kantoor' ? homeLook(en.look, seed / 4294967296) : null;
@@ -82,17 +87,17 @@ function planKind(b, ks, opts) {
   if (opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
-      layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style });
+      layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan });
       height2 = Math.max(2.3, Math.min(floorH - 0.15, (en.depth || floorH * 2) - floorH - 0.15));
       upper = layout ? generateUpper({ kind: ks.kind, sub: ks.sub, seed, hall, door, height2, look }, layout, stairs) : null;
       if (!upper) { stairs = null; layout = null; }
     }
   }
-  if (!layout) layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style });
+  if (!layout) layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan });
   if (!layout) return { ok: false, why: 'layout', kind: ks.kind, sub: ks.sub, hall, door, height: ceiling };
   layout.upper = upper;
   return {
-    ok: true, kind: ks.kind, sub: ks.sub, style, seed, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
+    ok: true, kind: ks.kind, sub: ks.sub, style, seed, info, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
     doorC: en.c, windows: en.windows || [], doorColor: en.doorColor, frameColor: en.frameColor,
     levels: upper ? 2 : 1, stairs, floorH, height2, topY: upper ? floorH + height2 : ceiling,
   };

@@ -11,6 +11,7 @@ export const PROMPT = {
   kaartje: { label: 'Naar het loket', sub: 'Kaartje halen' },
   lezen: { label: 'Boeken inkijken', sub: 'Stil zijn graag' },
   rondkijken: { label: 'Rondkijken', sub: 'Gezellig ingericht' },
+  infobord: { label: 'Infobordje lezen', sub: 'Even bijlezen' }, // 28-11: kerken, raadhuizen, borgen, musea en molens
 };
 
 export const LOCKED_HOME = ['De deur zit op slot.', 'Niemand thuis. De deur blijft dicht.', 'Aanbellen helpt niet: er is niemand.', 'Op slot, en de gordijnen zijn dicht.'];
@@ -40,6 +41,10 @@ CLERK_SUB.sportschool = ['Een dagkaart? Dan mag u alles, behalve de gewichten di
 CLERK_SUB.gemeente = ['Heeft u een nummertje? Nee? Dan wordt het er een.', 'Het loket sluit zo. Het sluit altijd zo.', 'Een vergunning? Daarvoor moet u een formulier invullen dat u nog moet aanvragen.'];
 CLERK_SUB.werkplaats = ['Het kan, maar het kost wat.', 'Ruitenvloeistof zit in de aanbieding. De rest van de auto niet.', 'Dat geluid? Dat hoort zo, zeg ik altijd.'];
 CLERK_SUB.magazijn = ['Alleen voor leveranciers. Maar een rolletje tape kan er nog wel af.', 'De pallets staan waar ze staan. Vraag niet waarom.'];
+// 28-11 (alle kerken en belangrijke gebouwen): de balies van het raadhuis, de borg en de aula
+CLERK_SUB.raadhuis = ['Heeft u een nummertje? De raadzaal is achter de deur. Zachtjes lopen, de raad slaapt nog.', 'Vergaderen mag. Vergaderen over vergaderen ook.', 'De publieke tribune is vrij. Kaartjes zijn niet nodig, geduld wel.'];
+CLERK_SUB.borg = ['Welkom op de borg. De gracht is diep, de muren zijn dik en de rondleiding is rustig.', 'Niet op de stoelen zitten, ook niet als ze er uitnodigend uitzien.', 'De eetzaal is hiernaast. Het eten staat er niet meer, de tafel wel.'];
+CLERK_SUB.aula = ['De aula is open. Fluisteren mag, discussiëren ook, maar liever niet tegelijk.', 'Op de achterste bank zit altijd iemand die het al wist.'];
 export const clerkLine = (kind, seed, n = 0, sub = null) => { const l = CLERK_SUB[sub] || CLERK[kind] || CLERK.winkel; return l[Math.floor(((seed >>> 0) + n * 7) % l.length)]; };
 
 // walking around in a home: one line per look, by the seed
