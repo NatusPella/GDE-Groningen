@@ -154,7 +154,8 @@ export function encodeSnapshot(seq, tick, ackInput, snap) {
     v.setUint8(o++, clamp(Math.round(p.health ?? 100), 0, 255));
     v.setUint16(o, p.vehicle == null ? NO_VEHICLE : p.vehicle & 0xffff); o += 2;
     // de drie gereserveerde bytes (#434, zelfde wireversie: een oudere ontvanger slaat ze over): stoel in het voertuig, wapen in de hand, aanval
-    v.setUint8(o++, clamp(p.seat | 0, 0, 255)); v.setUint8(o++, clamp(p.weapon | 0, 0, 255)); v.setUint8(o++, clamp(p.attack | 0, 0, 255));
+    // bovenlijfactie (zwaaien, dragen, ...): bij een speler te voet is de stoelbyte vrij; bit 0x80 + het id (animstate.js UPPER). Een oudere ontvanger leest de stoel alleen bij inVeh en negeert dit.
+    v.setUint8(o++, !p.inVeh && (p.ub | 0) > 0 ? 0x80 | ((p.ub | 0) & 0x7f) : clamp(p.seat | 0, 0, 255)); v.setUint8(o++, clamp(p.weapon | 0, 0, 255)); v.setUint8(o++, clamp(p.attack | 0, 0, 255));
   }
   v.setUint8(playersAt, sentPlayers);
   const sh = snap.shared || {};
@@ -199,6 +200,7 @@ export function decodeSnapshot(buf, looksCache = null) {
       p.health = v.getUint8(o++);
       const veh = v.getUint16(o); o += 2; p.vehicle = veh === NO_VEHICLE ? null : veh;
       p.seat = v.getUint8(o++); p.weapon = v.getUint8(o++); p.attack = v.getUint8(o++);
+      if (!p.inVeh && (p.seat & 0x80)) { p.ub = p.seat & 0x7f; p.seat = 0; }   // bovenlijfactie van de zender (nieuwe zender); een oude laat bit 0x80 uit
       if (p.slot >= MAX_PLAYERS || !inWorld(p.x) || !inWorld(p.y) || !inWorld(p.z)) return null;
       players.push(p);
     }

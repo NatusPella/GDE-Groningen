@@ -98,6 +98,7 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
       const a = leesAanval(p.attack);
       if (a && (!b.coopAanvalActief || b.coopAanvalTeken !== a.teken)) b.coopFx = { type: a.type, swing: a.swing, start: world.time || 0 };
       b.coopAanvalActief = !!a; b.coopAanvalTeken = a ? a.teken : false;
+      b.coopUpper = p.ub | 0;   // de bovenlijfactie (zwaaien, dragen, ...); een oudere gastheer stuurt hem niet: dan 0
     }
     if (p.inVeh && p.vehicle != null) zitters.push({ slot: p.slot, char: b.char || b.character || 'tammo', voertuig: p.vehicle, stoel: p.seat | 0, bestuurder: !!p.driver });
     if (b.vx !== undefined) { b.vx = ok ? vx : 0; b.vy = ok ? vy : 0; }
