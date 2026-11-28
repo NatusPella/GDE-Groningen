@@ -15,7 +15,8 @@ ok(VAN_MILESTONES.every((m) => m.text.length > 20 && /[.]$/.test(m.text)), 'elke
 ok(milestoneFlagsFor('M08').join() === 'wagen:menu' && milestoneFlagsFor('M09').length === 0, 'een stap geeft precies zijn vlag');
 ok(milestoneFlagsForDone(new Set()).length === 0, 'een nieuw spel heeft niets');
 ok(milestoneFlagsForDone(new Set(['M00', 'M01'])).join() === 'wagen:idee', 'na de opening: alleen het idee');
-ok(milestoneFlagsForDone(new Set(['M10'])).join() === 'wagen:idee,wagen:menu', 'een sprong naar M10 geeft ook de eerdere mijlpalen');
+ok(milestoneFlagsForDone(new Set(['M10'])).join() === 'wagen:idee', 'een sprong naar M10 (H5) geeft alleen het idee: het menu (M08) komt pas in H11');
+ok(milestoneFlagsForDone(new Set(['M13'])).join() === 'wagen:idee,wagen:menu,wagen:stek', 'een sprong naar M13 geeft ook de eerdere mijlpalen');
 ok(milestoneFlagsForDone(['M30']).length === 8, 'het einde geeft ze allemaal');
 ok(vanStage(new Set(['wagen:idee', 'wagen:menu'])) === 2 && vanStage([]) === 0, 'vanStage telt');
 

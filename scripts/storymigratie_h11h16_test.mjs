@@ -87,8 +87,8 @@ for (let k = 0; k <= OUD.length; k++) {
     s = volgende(st);
   }
   if (!(s && s.end !== undefined)) vast++;
-  // alles wat de oude save nog niet had, is aan bod gekomen of telde als gedaan
-  for (const id of OUD.slice(k)) if (!st.done.has(id)) mist++;
+  // alles wat de oude save nog niet had in de stappen van het slot, is aan bod gekomen of telde als gedaan (N6 en de andere stappen van H4 tot en met H10 hebben hun eigen regels)
+  for (const id of OUD.slice(k)) if (LIJN.includes(id) && !st.done.has(id)) mist++;
 }
 ok(verloren === 0, 'een oude save raakt niets kwijt: elke gedane stap blijft gedaan', verloren);
 ok(vast === 0, 'elke oude save speelt door tot het einde zonder vast te lopen', vast);
@@ -101,7 +101,13 @@ ok(migreert('M03') === '', 'een oude save na M03 heeft van de lijn nog niets voo
 ok(migreert('M06') === 'h12-henk,h12-hoving', 'na M06 (de kraak) tellen het plan bij Henk en het bezoek aan mevrouw Hoving als gedaan: ze waren al voorbij');
 ok(migreert('M08') === 'h12-henk,h12-hoving', 'na M08 zijn de inschrijving en de appjes van Mem nog niet voorbij (de eerste stap erna is nog niet gedaan)');
 ok(migreert('N10').includes('h11-mem') && migreert('N10').includes('h11-inschrijving'), 'na N10 (een stap na M08 in de oude volgorde) zijn de appjes van Mem en de inschrijving voorbij');
-ok(!migreert('M12').includes('K3') && migreert('M13').includes('h13-bankje') === false && migreert('M14').includes('h13-bankje'), 'een activiteit blijft open tot een latere stap uit de oude volgorde gedaan is (K3 na M12, het bankje na M14)');
+ok(!migreert('M13').includes('K3') && !migreert('M14').includes('h13-bankje') && migreert('T3').includes('h13-bankje'), 'een activiteit blijft open tot een latere stap uit de oude volgorde gedaan is (K3 na M13, het bankje na T3)');
+{
+  // vooruit gespeeld: M14 is gehaald terwijl K3 (de nacht in het havenkantoor) nog openstond: K3 telt dan als gedaan (zoals de bestaande regel van storyarc.js)
+  const st = stand(OUD.indexOf('M13') + 1);
+  st.done.add('M14'); st.passed.add(missionIndexOf(STEP_BY_ID.get('M14').mission));
+  ok(chapterLineMigrate(st.done, [], st.mp).includes('K3'), 'een missie die vooruit gespeeld is maakt de activiteit ervoor moot (K3 na een vooruit gespeelde M14)');
+}
 ok(migreert('E').includes('h16-oudwoude') && migreert('E').includes('h15-brief'), 'een oude save aan het einde van het slot slaat het afscheid en de brief over (de oude herinnering geldt)');
 ok(!migreert('F5').includes('h16-oudwoude'), 'een oude save na de stille scène (F5) krijgt het afscheid in Oudwoude nog te spelen');
 {
@@ -113,7 +119,10 @@ ok(!migreert('F5').includes('h16-oudwoude'), 'een oude save na de stille scène 
 // --- geen geld, geen ontgrendeling, geen mijlpaalvlag door de nieuwe stappen
 {
   const tot = new Set(OUD.slice(0, OUD.indexOf('M20') + 1));
-  ok(milestoneFlagsForDone(new Set([...tot, ...NIEUW])).join() === milestoneFlagsForDone(tot).join(), 'de nieuwe stappen geven geen mijlpaalvlag');
+  const voorbij = NIEUW.filter((id) => legacyPos(id) < legacyPos('M20'));
+  ok(milestoneFlagsForDone(new Set([...tot, ...voorbij])).join() === milestoneFlagsForDone(tot).join(), 'de nieuwe stappen geven geen mijlpaalvlag');
+  ok(!milestoneFlagsForDone(new Set(OUD.slice(0, OUD.indexOf('M06') + 1))).includes('wagen:menu'), 'een oude save na M06 krijgt het menu van de wagen (M08) niet te vroeg, ook al staat M06 nu achter M08');
+  ok(milestoneFlagsForDone(new Set(OUD.slice(0, OUD.indexOf('M20') + 1))).includes('wagen:menu') && milestoneFlagsForDone(new Set(OUD.slice(0, OUD.indexOf('M20') + 1))).includes('wagen:stek'), 'een oude save na M20 heeft de mijlpalen van wat hij deed');
 }
 
 // --- de lijn zelf: de stappen van de oude volgorde die voor de nieuwe lijn bij elkaar horen
