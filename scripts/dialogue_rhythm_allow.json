@@ -8,6 +8,9 @@
  "S01": [
   "lang-scene"
  ],
+ "J1": [
+  "lang-scene"
+ ],
  "M03.2": [
   "lang-scene"
  ],
@@ -17,6 +20,9 @@
  "M08.3": [
   "lang-scene"
  ],
+ "N5": [
+  "lang-scene"
+ ],
  "M09.1": [
   "lang-scene"
  ],
@@ -24,6 +30,9 @@
   "lang-scene"
  ],
  "B2": [
+  "lang-scene"
+ ],
+ "Z1": [
   "lang-scene"
  ],
  "B3": [
@@ -59,10 +68,25 @@
  "M26.13": [
   "lang-scene"
  ],
+ "M26.17": [
+  "eenspreker"
+ ],
+ "F3": [
+  "lang-scene"
+ ],
  "M30.1": [
   "lang-scene"
  ],
- "Z1": [
+ "h12-hoving": [
+  "lang-scene"
+ ],
+ "h6-bord": [
+  "lang-scene"
+ ],
+ "h7-wijziging": [
+  "lang-scene"
+ ],
+ "h8-rubberboot": [
   "lang-scene"
  ]
 }
