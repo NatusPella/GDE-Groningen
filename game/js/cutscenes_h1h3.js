@@ -12,7 +12,7 @@
 // op zijn eigen plek en hangt alleen van de spec af, dus een gast die de scène naspeelt ziet dezelfde plek.
 // Nog niet in beeld bekeken (geen Electron-run): zie het issue #1404 voor de stand.
 import { MORE_SPECS as S } from './cutscenes_akte1.js';
-import { FLAT_AT, FLAT_FACING } from './flatplek.js';
+import { FLAT_AT, FLAT_FACING } from './flat_location.js';
 
 const WIDE = (from, to, look, fov = 50, until = 1) => ({ from, to, look, fov, until });
 // een figurant die voorbijloopt (bg: geen spreker, nooit het kader in)

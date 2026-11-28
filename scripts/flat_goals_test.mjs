@@ -1,6 +1,6 @@
 // Reisdoelen van de nieuwe stappen (#1430): elk doel van een 'reis'-stap ligt binnen 400 m van de plek waar zijn scène speelt (`place`),
-// niet in een gebouw en niet in water; alles wat "de flat" heet gebruikt de ene flatplek (game/js/flatplek.js) en ligt binnen 80 m van de
-// toren van home.js.   node scripts/flatdoelen_test.mjs   (zonder OSM-tegels draaien alleen de plekvergelijkingen)
+// niet in een gebouw en niet in water; alles wat "de flat" heet gebruikt de ene flatplek (game/js/flat_location.js) en ligt binnen 80 m van de
+// toren van home.js.   node scripts/flat_goals_test.mjs   (zonder OSM-tegels draaien alleen de plekvergelijkingen)
 import { provinceDir, loadAround, describe } from './plek_probe.mjs';
 import { sceneSpec } from '../game/js/cutscenes_akte1.js';
 import '../game/js/cutscenes_h1h3.js';
@@ -8,7 +8,7 @@ import '../game/js/cutscenes_h4h6.js';
 import '../game/js/cutscenes_h7h10.js';
 import '../game/js/cutscenes_h11h16.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
-import { FLAT_AT } from '../game/js/flatplek.js';
+import { FLAT_AT } from '../game/js/flat_location.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
 
 let n = 0, fails = 0;
@@ -38,5 +38,5 @@ for (const s of reis) {
     ok(!d.water, `${s.id}: doel niet in water`);
   }
 }
-console.log(`flatdoelen_test: ${n - fails}/${n} ok${kaart ? '' : ' (zonder kaart)'}`);
+console.log(`flat_goals_test: ${n - fails}/${n} ok${kaart ? '' : ' (zonder kaart)'}`);
 if (fails) process.exit(1);

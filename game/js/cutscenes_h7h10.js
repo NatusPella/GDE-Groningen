@@ -10,7 +10,7 @@
 // Samen spelen: een reisstap is per speler (#429); deze scène is lokaal en speelt voor wie het doel bereikt. Een gast ziet de scène alleen als hij
 // zelf bij het doel komt; niets gaat over het net en niets staat in een save (de stap zelf, zijn id en zijn volgorde blijven zoals ze waren).
 import { MORE_SPECS as S } from './cutscenes_akte1.js';
-import { FLAT_AT, FLAT_FACING } from './flatplek.js';
+import { FLAT_AT, FLAT_FACING } from './flat_location.js';
 
 const WIDE = (from, to, look, extra = {}) => ({ from, to, look, fov: 48, until: 1, ...extra });
 const CLOSE = (on, target, extra = {}) => ({ on, dt: 0, shot: 'close', target, dist: 1.2, side: 0.2, fov: 28, ...extra });
@@ -637,7 +637,7 @@ S['h10-euroborg'] = {
 // --- h10-bestelling De eerste bestelling: de ochtend na het stadsfeest, Sander met zijn tablet tussen zijn scooters voor het portiek ---
 S['h10-bestelling'] = {
   noEnd: true,
-  place: { at: FLAT_AT, facing: FLAT_FACING }, // de ene flatplek (flatplek.js, #1430): voor het portiek aan de Pleiadenlaan, de toren voor de camera
+  place: { at: FLAT_AT, facing: FLAT_FACING }, // de ene flatplek (flat_location.js, #1430): voor het portiek aan de Pleiadenlaan, de toren voor de camera
   coverage: 'ots',
   fit: FIT,
   light: 'ochtend',
