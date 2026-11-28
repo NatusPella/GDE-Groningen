@@ -2,7 +2,6 @@ import { hapticEvent } from './haptics.js';
 import { screenFx } from './postfx3d.js';
 import { kernCijfers } from './missionstats.js'; // 23-11: hoogstens drie cijfers onder de eindkaart
 import { gridItems } from './spatialgrid.js';
-import { isOverlayHeld } from './overlayhold.js';
 import { cutsceneTakesSpace } from './spacegate.js';
 import { setDualText } from './subtitles.js';
 import { subtitleMarkup } from './subtitleui.js';
@@ -32,14 +31,16 @@ import { cinematicLinks as links } from './latehooks.js';
 export function setCinematicLinks(l) { Object.assign(links, l); }
 import { KEYS } from './storagekeys.js';
 import { registerBusyProbe } from './busy.js';
-import { registerNoticeHold, enqueueNotice } from './notifyqueue.js';
+import { registerNoticeHold } from './notifyqueue.js';
 import { interiorEyePose } from './carinterior.js';
 import { toggleFirstPerson, setFirstPerson } from './firstperson.js';
 import { playerBusy } from './busy.js';
 import { hoofdspeler, isGast } from './players.js';
 import { districtAt } from './districtat.js';
 import { keyTextHtml } from './keycap.js';
-import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, momentVanGebied, rijdendVan } from './bigmoment.js';
+import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, rijdendVan } from './bigmoment.js';
+import { announceSighting } from './sightingnotice.js'; // the one discovery notice at the top of the screen (#1415)
+import { LANDMARK_LINES } from './placelines.js';
 import { gebiedIn, puntInGebied } from './grenzen.js';
 import { cinematicHang, poseIsFinite } from './cinelimit.js';
 import { reducedMotion } from './motion.js';
@@ -844,7 +845,7 @@ function checkOmmelanden(w) {
   if (aloft(w) || !mayInterrupt('ommelanden', w)) return;
   noteMoment('ommelanden');
   seen.add(OMMELANDEN);
-  showBigMoment({ ...momentVanGebied('Ommelanden', 'Koeien, sloten en een horizon. Heerlijk.'), rijdend: rijdendVan(w), gast: isGast(w), eigen: true });
+  announceSighting({ kind: 'outskirts', name: 'De Ommelanden', line: 'Koeien, sloten en een horizon. Heerlijk.' });
   playOmmelanden(w);
 }
 
@@ -892,7 +893,8 @@ function checkLandmarks(w) {
     if (aloft(w) || !mayInterrupt('landmark', w)) return;
     noteMoment('landmark');
     seen.add(lm.name);
-    playLandmark(w, lm);
+    // 28-11 (#1415): een bezienswaardigheid ontdekken is de ene ontdekmelding bovenin beeld, geen pauzerend filmpje meer (playLandmark blijft voor een gerichte film)
+    announceSighting({ kind: 'sight', name: lm.name, line: LANDMARK_LINES[lm.name] || 'Weer een stukje Grunn dat je nu kent.' });
     return;
   }
 }
@@ -1118,26 +1120,19 @@ function checkWijk(dt, w) {
   if (wijkQueued === p.name) return;
   wijkQueued = p.name;
   wijkCand = null;
-  enqueueNotice('area', {
-    key: 'wijk-' + p.name,
-    surface: 'area-card',
-    text: p.name,
-    duration: 6,
-    maxHold: 25,
+  // 28-11 (#1415): de nieuwe buurt is de ene ontdekmelding bovenin beeld (sightingnotice.js, een melding van de ene wachtrij): hij wacht op wat
+  // er staat en komt pas als niets het scherm heeft. De speler moet er bij het tonen nog staan, anders blijft de wijk ongezien.
+  const ok = showWijkCard(w, p, {
     ready: () => !active && !aloft(w) && mayInterrupt('wijk', w),
-    show: () => {
+    after: (shown) => {
       wijkQueued = null;
-      const nu = currentWijk(w);
-      if (!nu || nu.name !== p.name || wijkSeen.has(p.name)) return;
-      noteMoment('wijk');
-      // #734 (F6): pas als de kaart echt getoond kan worden de wijk als gezien
-      // markeren; anders blijft de kaart/film voorgoed weg.
-      if (showWijkCard(w, p)) markWijk(p);
+      if (shown) noteMoment('wijk');
+      // #734 (F6): pas als de melding echt getoond is (of al eerder getoond) de wijk als gezien markeren; anders blijft hij voorgoed weg.
+      markWijk(p);
     },
-    until: () => !(wijkCardEl && wijkCardEl.classList.contains('on')),
-    cut: () => { if (wijkCardEl) wijkCardEl.classList.remove('on'); },
     onDrop: () => { wijkQueued = null; },
   });
+  if (!ok) wijkQueued = null;
 }
 
 // The card's own area (#725): the real boundary (grenzen.json) around the wijk point, so a
@@ -1173,56 +1168,30 @@ export function wijkHighlights(w, name, max = 3) {
   return out.sort((a, b) => a.d2 - b.d2).map((o) => o.name).filter((n, i, a) => a.indexOf(n) === i).slice(0, max);
 }
 
-// The default for a new wijk: a short name card with Rikus's line spoken and
-// the wijk's highlights listed. #709/#925: the old flyover is gone for good and
-// discovering a wijk never starts a video; the conquest tour (#704) is the only
-// film per wijk, and it waits for a quiet moment far away from here.
-let wijkCardEl = null;
-let wijkCardT = 0;
-function showWijkCard(w, wijk, left = 30) {
+// The default for a new wijk (#1415, 28-11): the one discovery notice at the top of the screen (sightingnotice.js): the name, Rikus's
+// line and the wijk's highlights, text only, with the line spoken. #709/#925: the old flyover is gone for good and discovering a wijk
+// never starts a video; the conquest tour (#704) is the only film per wijk, and it waits for a quiet moment far away from here.
+// opt: { ready, after(shown), onDrop } (see announceSighting). Returns false when the player is no longer in that wijk.
+function showWijkCard(w, wijk, opt = {}) {
   if (typeof document === 'undefined') return false;
-  // #734 (F19): de kaart mag niet alsnog voor een oude wijk verschijnen als de
-  // speler intussen ergens anders staat (bijvoorbeeld na het sluiten van een
-  // resultaatkaart of keuzepaneel).
+  // #734 (F19): de melding mag niet alsnog voor een oude wijk verschijnen als de speler intussen ergens anders staat
   const hier = currentWijk(w);
   if (!hier || hier.name !== wijk.name) return false;
-  if (!wijkCardEl) {
-    const st = document.createElement('style');
-    st.textContent = `
-#wijk-card { position: fixed; left: max(6vw, calc((46px + 250px + 190px) * var(--ui, 1))); bottom: calc(11vh + 12vh); z-index: 17; pointer-events: none; color: var(--ds-c-creme); max-width: 44ch;
-  opacity: 0; transform: translateX(-28px); transition: opacity .35s, transform .6s cubic-bezier(.2,.7,.2,1); text-shadow: 0 2px 12px color-mix(in srgb, var(--ds-c-ink-inkt) 85%, transparent); } /* ds3-film: scene */
-#wijk-card.on { opacity: 1; transform: none; }
-#wijk-card .wc-kick { font-family: var(--ds-font-kop); font-size: 18px; letter-spacing: .2em; color: var(--ds-c-licht-groen); }
-#wijk-card .wc-name { font-family: var(--ds-font-kop); font-size: clamp(44px, 6vw, 84px); line-height: .9; letter-spacing: 1px; text-transform: uppercase; }
-#wijk-card .wc-name::after { content: ''; display: block; width: 120px; height: 4px; margin-top: 8px; background: var(--ds-c-licht-groen); }
-#wijk-card .wc-line { font-family: var(--ds-font-tekst); font-size: clamp(16px, 1.6vw, 22px); margin-top: 8px; }
-#wijk-card .wc-hi { font-family: var(--ds-font-tekst); font-size: clamp(14px, 1.3vw, 18px); margin-top: 8px; color: color-mix(in srgb, var(--ds-c-creme) 75%, transparent); }
-#wijk-card .wc-hi:empty { display: none; }
-`;
-    document.head.appendChild(st);
-    wijkCardEl = document.createElement('div');
-    wijkCardEl.id = 'wijk-card';
-    wijkCardEl.setAttribute('aria-live', 'polite');
-    wijkCardEl.innerHTML = '<div class="wc-kick">Nieuwe buurt</div><div class="wc-name"></div><div class="wc-line"></div><div class="wc-hi"></div>';
-    document.body.appendChild(wijkCardEl);
-  }
-  // onder de resultaatkaart of een keuzepaneel wacht de wijkkaart (#292), hooguit 12 s
-  if (left > 0 && isOverlayHeld('wijkkaart')) { clearTimeout(wijkCardT); wijkCardT = setTimeout(() => showWijkCard(w, wijk, left - 1), 400); return true; }
   const text = wijkLine(wijk.name);
   const hi = wijkHighlights(w, wijk.name);
-  wijkCardEl.querySelector('.wc-name').textContent = wijk.name;
-  wijkCardEl.querySelector('.wc-line').textContent = text;
-  wijkCardEl.querySelector('.wc-hi').textContent = hi.length ? 'Te zien: ' + hi.join(' · ') : '';
-  wijkCardEl.classList.remove('on');
-  void wijkCardEl.offsetWidth;
-  wijkCardEl.classList.add('on');
-  // #996: a first visit is a place-name stamp; the old card stays for its timing and the overlay hold, unseen
-  wijkCardEl.classList.toggle('bm-vervangen', !!showBigMoment({ ...momentVanGebied(wijk.name, text), rijdend: rijdendVan(w), gast: isGast(w), eigen: true }));
-  const v = lineVoiceFor('', text);
-  if (v) playStoryVoice(v.src, {});
-  clearTimeout(wijkCardT);
-  wijkCardT = setTimeout(() => wijkCardEl.classList.remove('on'), Math.max(5, (v ? v.dur : 0) + 1.5) * 1000);
-  return true;
+  const res = announceSighting({ kind: 'district', name: wijk.name, line: text, extra: hi.length ? 'Te zien: ' + hi.join(' · ') : '', key: wijk.name }, {
+    ready: opt.ready,
+    before: () => { const nu = currentWijk(w); return !!nu && nu.name === wijk.name && !(wijkSeen && wijkSeen.has(wijk.name)); },
+    after: (shown) => {
+      if (shown) {
+        const v = lineVoiceFor('', text);
+        if (v) playStoryVoice(v.src, {});
+      }
+      if (typeof opt.after === 'function') opt.after(shown);
+    },
+    onDrop: opt.onDrop,
+  });
+  return res !== 'invalid';
 }
 
 export { pathShot, roofAt, clearKeys, showWijkCard };

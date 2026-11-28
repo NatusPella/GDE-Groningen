@@ -18,7 +18,7 @@ import { poiLayerPlace } from './facilities.js';
 import { clearPigeonGuide } from './pigeonguide.js';
 import { glyphHtml } from './keycap.js';
 import { hideFirstPersonHands } from './firstpersonhands.js';
-import { pigeonParts, pigeonMaterial, pigeonShinyMaterial, mergePigeonGeometries, PIGEON_PIVOT } from './pigeonmodel.js';
+import { pigeonParts, pigeonMaterial, pigeonShinyMaterial, mergePigeonGeometries, PIGEON_PIVOT, PIGEON_WORLD_SCALE, GULL_WORLD_SCALE, PIGEON_CAM_SCALE } from './pigeonmodel.js';
 
 const LEVEL_H = 3.1;
 const G = 9.8;
@@ -28,7 +28,7 @@ const MIN_SPEED = 3;
 const MAX_SPEED = 24;
 const STALL_SPEED = 6;
 const WALL_STEP = 0.35;
-const PIGEON_SCALE = 1.5;
+const PIGEON_SCALE = PIGEON_WORLD_SCALE;   // #1413: was 1,5 (0,9 m, kniehoogte naast een mens)
 const PROXY_NEAR = 50;
 const PROXY_FAR = 85;
 const STORE_KEY = KEYS.pigeon;
@@ -383,7 +383,7 @@ function buildBird(kind = 'pigeon', tint = null) {
     legParts.push(leg);
   }
   body.add(legs);
-  root.scale.setScalar(kind === 'gull' ? 2.1 : PIGEON_SCALE);
+  root.scale.setScalar(kind === 'gull' ? GULL_WORLD_SCALE : PIGEON_SCALE);
   root.rotation.order = 'YZX';
   root.userData = { body, head, tail, wingL, wingR, legs, legParts, flap: Math.random() * 6, seed: Math.random() * 10 };
   return root;
@@ -1533,7 +1533,7 @@ export function updatePigeonCamera(dt, w) {
     fov = 55;
     cam.pos = { ...pos };
   } else {
-    const dist = flying ? 3.7 + P.speed * 0.13 : 2.5;
+    const dist = (flying ? 3.7 + P.speed * 0.13 : 2.5) * PIGEON_CAM_SCALE;
     let elev = clamp((flying ? 0.2 - P.pitch * 0.3 : 0.36) + cam.pitchOff, -0.15, 1.25);
     const offset = (e) => [fx - Math.cos(cam.yaw) * Math.cos(e) * dist, fy - Math.sin(cam.yaw) * Math.cos(e) * dist, fz + Math.sin(e) * dist];
     let [wx, wy, wz] = offset(elev);

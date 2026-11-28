@@ -659,7 +659,6 @@ function buildShots(w, film = false) {
       s.cam = clearSpot(map, gullCams.filter((q) => !roofAt(map, q.x, q.y)), P(vismarkt.x, vismarkt.y, 0.5), 5);
       s.birds = makeBirds(r.group, vismarkt.x + 1.5, vismarkt.y, 2.5, BIRDS, { avoid: 7 });
       s.gull = buildPigeonBird('gull');
-      s.gull.scale.multiplyScalar(2.2);
       s.snack = buildFrikandel();
       s.snack.position.set(0.24, 0.19, 0);
       s.gull.add(s.snack);
@@ -765,7 +764,6 @@ function buildShots(w, film = false) {
     minDur: 1.5, clock: 17.3, focus: museum,
     enter(r, s) {
       s.bird = buildPigeonBird('pigeon');
-      s.bird.scale.multiplyScalar(1.6);
       r.group.add(s.bird);
       s.a = 0.6;
       s.p = P(museum.x + Math.cos(s.a) * 40, museum.y + Math.sin(s.a) * 40, 20);

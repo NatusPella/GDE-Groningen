@@ -16,7 +16,8 @@ import {
   areasFromVisits, awardAreaStamp, hasAreaStamp, areaLabels, travelFactor, isHiddenOnMap,
   areaName, areaForPoint, strekenStand,
 } from './verkenpunten.js';
-import { announceAfterLoadScreen, flushLoadWait } from './loadwait.js';
+import { flushLoadWait } from './loadwait.js';
+import { announceSighting } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 
 const ENTRY_CHECK_S = 1;      // how often the player's own position is laid along the streken
 const VIEWPOINT_R = 22;       // metres from an uitkijkpunt where its E-action works
@@ -127,17 +128,14 @@ function refreshStamps(world) {
   const bonus = Math.round(TRAVEL_BONUS * 100);
   for (const area of fresh) {
     const name = areaName(area);
-    if (world && world.addMessage) {
-      announceAfterLoadScreen(() => world.addMessage(`Streekstempel: ${name} verkend. Op de kaart reis je er ${bonus}% sneller heen.`, 7, { kind: 'prestatie', kicker: 'Streek verkend', key: 'streekstempel-' + area }));
-    }
+    if (world) announceSighting({ kind: 'stamp', name, line: `Op de kaart reis je er ${bonus}% sneller heen.`, key: area });
   }
   return fresh;
 }
 
 function announceArea(world, area) {
-  if (!world || !world.addMessage) return;
-  const name = areaName(area);
-  announceAfterLoadScreen(() => world.addMessage(`Nieuwe streek: ${name}. De naam staat nu op je kaart.`, 5, { kind: 'prestatie', kicker: 'Verkend', key: 'streek-ontdekt-' + area }));
+  if (!world) return;
+  announceSighting({ kind: 'region', name: areaName(area), line: 'De naam staat nu op je kaart.', key: area });
 }
 
 // Per frame (regiolevenrt.js voor de opener, coopgastlokaal.js voor een gast): de eigen plek langs
@@ -211,10 +209,7 @@ export function tryViewpointInteract(world) {
   revealArea(own, point.streek, { point: viewpointKey(point) });
   if (!known) emitDiscovery(point.streek, point.x, point.y);
   persist();
-  if (world.addMessage) {
-    const name = point.streekNaam || areaName(point.streek);
-    world.addMessage(known ? `Uitkijkpunt gebruikt: ${name} was al bekend, dit punt telt nu mee.` : `Je kijkt uit over ${name}. De streek staat nu op je kaart.`, 5, { kind: 'prestatie', kicker: 'Uitkijkpunt', key: 'uitkijkpunt-' + point.streek });
-  }
+  announceSighting({ kind: 'viewpoint', name: point.streekNaam || areaName(point.streek), line: known ? 'Was al bekend, dit punt telt nu mee.' : 'De streek staat nu op je kaart.', key: viewpointKey(point) });
   refreshStamps(world);
   return true;
 }

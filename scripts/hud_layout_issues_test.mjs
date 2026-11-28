@@ -116,7 +116,7 @@ const near = (a, b, m = 0.01) => Math.abs(a - b) <= m;
   ok(/#hud \.hud-speech-bubble \{[^}]*font-size:\s*max\(13px, calc\(13px \/ var\(--ui, 1\)\)\)/.test(read('hud_panel.css')), '#870: straatpraatbellen houden 13 px op een telefoon');
   ok(/el\.className = 'hud-speech-bubble'/.test(scene), '#870: de bel krijgt zijn stijl uit hud_panel.css');
   ok(!/el\.style\.left = scr\.x/.test(scene), '#870: geen onbegrensde projectie meer');
-  ok(/@media \(max-width: 700px\) \{[\s\S]*?#name-card \{ left: 16px; right: 16px; max-width: calc\(100vw - 32px\); \}/.test(read('namecard.js')), '#870: naamkaart blijft op een telefoon binnen de randen');
+  ok(/@media \(max-width: 700px\) \{[\s\S]*?#name-card \{[^}]*max-width: calc\(100vw - 32px\)/.test(read('namecard.js')), '#870: naamkaart blijft op een telefoon binnen de randen (#1414: nu een lage derde in het midden)');
 }
 
 // --- #876: vliegtuigpaneel en toetshintregels ------------------------------

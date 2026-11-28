@@ -44,6 +44,7 @@ export const KINDS = Object.freeze({
   phone: { prio: 3, merge: false, expires: true },
   namecard: { prio: 3, merge: false, expires: true },
   area: { prio: 2, merge: true, expires: true },
+  sighted: { prio: 2, merge: false, expires: true }, // the one discovery notice (sightingnotice.js, #1415): a row, every discovery apart; `keep` for a first time
   discovery: { prio: 2, merge: true, expires: true },
   reveal: { prio: 2, merge: false, expires: true }, // de onthulling op de kaart: elke streek apart
   radio: { prio: 1, merge: true, expires: true },

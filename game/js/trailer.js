@@ -936,7 +936,6 @@ function buildShots(w) {
     enter(r, s) {
       s.bird = r.prop('pigeon', () => {
         const b = buildPigeonBird('pigeon');
-        b.scale.multiplyScalar(1.6);
         return b;
       });
     },

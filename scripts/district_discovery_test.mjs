@@ -16,7 +16,7 @@ const t = (naam, f) => { f(); n++; console.log(`ok ${naam}`); };
 t('de wijkkaart is de hele ontdekking: geen film of video', () => {
   const bron = lees('cinematics.js');
   const check = bron.slice(bron.indexOf('function checkWijk'), bron.indexOf('// The card\'s own area'));
-  assert.match(check, /showWijkCard\(w, p\)/, 'de kaart gaat af');
+  assert.match(check, /showWijkCard\(w, p, \{/, 'de melding gaat af');
   assert.ok(!/playCinematic|createElement\('video'\)|<video/.test(check), 'geen film of video in het ontdekkingspad');
   assert.match(bron, /#709\/#925: the old flyover is gone for good/);
 });

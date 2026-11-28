@@ -18,7 +18,7 @@ Duur "oud" is gelezen uit de broncode van de dag; niets hiervan is in beeld beke
 | Prestatietoast | `achievements.js` | max(4,2 s; 1,2 s + 0,06 s per teken); een korte variant 60 % | nee (de balk "x/y prestaties" in de kaart is voortgang, geen tijd) | 4, 6, 9 of 10 s | ja, bordgroen op de papieren DS3-kaart (#1175: inktrand, harde schaduw, icoon in een vak); houdt zijn moment (`ds-moment-stempel`) | E | `toastQueue`: volle kaart, dan korte, daarna één samenvatting (`achievementunlock.js`); wacht op zone E | wacht bij start tijdens film, menu en overlay; een lopende kaart stond niet stil in pauze (`setTimeout`), nu wel; hover houdt vast | P3 (`narrative` award); een groot moment gaat voor |
 | Telefoonmelding (Kiekdoar, bericht, geld) | `phonefeed.js` | 6 tot 13 s | ja, 7 s standaard in de inkt van de app | 6, 9 of 10 s | ja, bordgroen | A (bovenaan), een gesprek gaat voor | `notes`, hooguit 6, verhaal vooraan; "+N" naast de kaart | `!paused`, `held` en HUD zichtbaar (`pf-pauze`); de stem rekt de tijd (`adjustRemaining`) | P1 verhaal, P2 rest |
 | Radiokaart (zender · DJ, titel en artiest; #988) | `hud_panel.js` (`updateNowPlaying`) | 6,5 tot 10 s (`nowPlayingSeconds`) | nee | idem, de leestijd van de tekst | ja, bordgroen (`noticeBar`) | E (links onder de kaart) | wacht hooguit 30 s op een gesprek of prestatie, dan vervalt hij | pauze (de teller staat stil) | geen |
-| Naamkaart (eerste ontmoeting) | `namecard.js` | 3,4 s | nee | 4 s (kort) | ja, bordgroen; loopt ook tijdens de film waar hij bij hoort | links boven het midden | wacht hooguit 12 s onder een resultaatkaart | pauze en menu; film niet | `overlayhold` |
+| Naamkaart (eerste ontmoeting) | `namecard.js` | 3,4 s | nee | 4 s (kort) | ja, bordgroen; loopt ook tijdens de film waar hij bij hoort | lage derde in het midden (#1414, 28-11) | wacht hooguit 12 s onder een resultaatkaart | pauze en menu; film niet | `overlayhold` |
 | Menumelding (tijdens pauzemenu) | `menumelding.js` | 3,5 s | nee | 4 s (kort) | ja, bordgroen, elk element houdt zijn balkje tussen hertekeningen | onderin het menu | hooguit 3, dezelfde tekst ververst | het menu staat open; de tijd loopt gewoon | geen |
 | Foutkaart "Er ging iets mis" | `fouttoast.js` | blijft | nee | blijft | nee: kritiek | rechtsboven | een per sessie | sluit met Sluiten | n.v.t. |
 | Eindkaart en groot moment | `bigmoment.js`, `endcardimpact.js` | 1,8 tot 4,2 s (`ms` per soort) | nee | ongewijzigd | nee: eigen regie en overslaan | schermvullend of rand | `overlayhold` | eigen | P0 |
@@ -75,3 +75,23 @@ Eigenaarsbesluit 22-11: meldingen komen gebundeld en rustig. `game/js/notifyqueu
 - **Samen spelen.** Lokaal per speler: een gast en de opener hebben elk hun eigen wachtrij, er gaat niets over het net, en wie wegvalt of later aansluit begint met een lege rij. Test: `scripts/notifyqueue_test.mjs`.
 - **Audit.** `node scripts/meldingen_audit.mjs` laat zien welke code nog buiten de wachtrij om meldt (nu 0). Uitzonderingen met reden: een script-fout (blijft staan tot Sluiten), het eindscherm van een missie, de dood of opgepakt (groot-moment), de ondertitel (het gesprek zelf), de uitleg binnen een stuntactiviteit en het opslagchipje van 1,5 s. Test: `scripts/meldingen_audit_test.mjs`.
 - `loadwait.js` (ontdekkingsmeldingen wachten op het laadscherm) blijft als extra vangnet bij gebiedenlive en explorationlive; sinds de wachtrij is het dubbelop maar onschadelijk, want de kaart die het meldt loopt er toch langs.
+
+## Ontdekmeldingen: één stijl (28-11, #1415)
+
+Wens van de eigenaar: de tekst-only melding bovenin beeld is de fijnste (leidt niet af, mooi); alle ontdekkingen horen zo te komen. De bouwsteen is `game/js/sightingnotice.js` (puur: soorten, normalisering, duur, ontdubbeling; dun: de DOM). Het element is `.hud-place` in `hud_panel.js`, hetzelfde als de plaatsnaam: een kopje, de naam groot, een regel en een tweede regel, onder de doelbalk en de berichtkaart (`--hud-a-bottom`, `--hud-b-bottom`), zonder kader.
+
+| Ontdekking | Voorheen | Nu | Bron |
+|---|---|---|---|
+| Nieuwe buurt (wijkwissel) | wijkkaart linksonder met stempel "Moi!" (`bigmoment.js` vorm plaats) | soort `buurt`, de regel van Rikus en wat er te zien is | `cinematics.js` (`showWijkCard`) |
+| Nieuwe streek (Oldambt, Hunsingo...) | HUD-kaart "Verkend", gloed op de minimap, onthulling op de kaart | soort `streek`; de gloed blijft (geen slot), de onthulling op de kaart blijft (`mapview.js`) | `explorationlive.js` |
+| Uitkijkpunt | HUD-kaart "Uitkijkpunt" | soort `uitkijkpunt` | `explorationlive.js` |
+| Streekstempel (alles verkend) | HUD-kaart "Streek verkend" | soort `streekstempel` | `explorationlive.js` |
+| Nieuwe woonplaats of gemeente | HUD-kaart "Nieuw gebied" | soort `gebied` | `gebiedenlive.js` |
+| Bezienswaardigheid (landmark) | pauzerend filmpje "Ontdekt" (`playLandmark`, blijft beschikbaar voor een gerichte film) | soort `bezienswaardigheid` | `cinematics.js` (`checkLandmarks`) |
+| Buiten de stad (De Ommelanden) | stempel "Moi!" | soort `ommelanden` (de film erna blijft) | `cinematics.js` |
+| Dorp, plaats en landmark in de buurt | de plaatsnaam | soorten `dorp` en `plek`, nu door dezelfde wachtrij | `hud_panel.js` |
+| Nieuw voertuig | HUD-kaart "Garage" | soort `garage` | `ownedvehicles.js` |
+
+Blijft zoals het was, met reden: de buurtnaam onder de minimap (`hud-district`) is een stand, geen melding; de onthulling op de kaart (`mapview.js`, de kaart is open); het groot moment bij een missie, opgepakt of gezocht (`bigmoment.js`, eigen regie); de naamkaart van een personage (zie #1414, hoort bij het gesprek of de film).
+
+Regels: één wachtrij (soort `ontdek`, prio 2), een rij bij meer meldingen (een tegelijk, minstens 4 s tussen twee), niet tijdens laadscherm, cutscene, gesprek, open menu of resultaatkaart (de holds van `notifyqueue.js`), een eerste ontdekking vervalt niet (`keep`), een plaatsnaam wel; dezelfde plek binnen 10 minuten krijgt geen tweede melding, ook niet via een tweede bron (`plek` en `bezienswaardigheid` delen een sleutel); 4,6 tot 7 s met zachte fade (`--pl-dur`); Nederlandse tekst, hooguit 40 tekens naam en 110 regel. De buurt wordt pas als gezien gemarkeerd als de melding echt getoond is (`na(getoond)`). De HUD-regels (`hudrules.js`, zone B, `place`) tellen de melding als de plaatsnaam. Samen spelen: lokaal per speler, niets over het net. Test: `scripts/sightingnotice_test.mjs`.
