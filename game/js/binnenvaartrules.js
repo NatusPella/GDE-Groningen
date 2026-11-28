@@ -190,8 +190,8 @@ export const ROLLEN = Object.freeze(['stuurman', 'dekhulp', 'gids']);
 export const GIDS_FOOI = 20;
 export const ROL_TEKST = Object.freeze({
   stuurman: 'Je staat aan het roer: je vaart.',
-  dekhulp: 'Je bent dekhulp: druk bij de kade op E om te helpen bij het laden en lossen.',
-  gids: 'Je bent gids: druk tijdens het varen op E om iets te vertellen; dat levert een extra fooi op.',
+  dekhulp: 'Je bent dekhulp: druk bij de kade op {E} om te helpen bij het laden en lossen.',
+  gids: 'Je bent gids: druk tijdens het varen op {E} om iets te vertellen; dat levert een extra fooi op.',
   bemanning: 'Je vaart mee als bemanning.',
 });
 // plek (slot) -> rol. `deelnemers` zijn de plekken die meedoen, in de volgorde waarin ze zich meldden (de stuurman mag erbij staan of niet): de eerste is

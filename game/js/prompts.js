@@ -725,7 +725,7 @@ function contextRows(world, primary) {
     else rows.push(tut('shoot', ['LMB'], 'Schieten', 'Je schiet waar de camera kijkt'));
     rows.push(tut('weapon', ['1-4'], 'Wapen', '1 slaan, 2 pistolen, 3 geweren, 4 knallers; nog eens drukken wisselt, of {WHEEL}'));
   } else if (isMeleeWeapon(world.weapon)) {
-    rows.push(tut('punch', ['LMB'], 'Slaan', 'Klik om te slaan'));
+    rows.push(tut('punch', ['LMB'], 'Slaan', '{LMB} om te slaan'));
   }
   rows.push(tut('map', ['M'], 'Kaart', 'Zet een bestemming', true));
   rows.push(tut('pause', ['ESC'], 'Telefoon', 'Bellen, berichten, te doen, kaart en instellingen', true));
