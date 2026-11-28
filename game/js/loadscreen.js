@@ -131,7 +131,7 @@ export function startLoadScreen(world, opts = {}) {
     if (kind === 'save') noticeQueue.drop(['discovery', 'area', 'sighted', 'reveal', 'hint']);
     res();
   };
-  let tickGemeld = false;
+  let tickGemeld = false, readyGemeld = false;
   const step = () => {
     // #770: is het scherm van de pagina gehaald, dan rondt de lus af: alleen stoppen liet de
     // done-promise hangen en de wereld (en de wachters erop) voor altijd wachten.
@@ -147,7 +147,7 @@ export function startLoadScreen(world, opts = {}) {
     try { binnen = hl ? hl.tick(Math.max(0, Math.min(0.25, (now - lastT) / 1000))) : 0; } catch (e) { binnen = 0; if (!tickGemeld) { tickGemeld = true; console.warn('loadscreen: homeLaad.tick gooide, het scherm wacht er niet op', e); } } // review 22-11: een gooiende tick houdt de laadpauze niet vast
     // #1354: het scherm wacht ook op shaders en texturen, het verre LOD en de bevolking rond de plek (tileready.js), met de bestaande maximumtijd
     let extra = 0;
-    try { const rc = readyCounts(world); extra = rc.gpu + rc.lod + rc.population; } catch (e) { extra = 0; }
+    try { const rc = readyCounts(world); extra = rc.gpu + rc.lod + rc.population; } catch (e) { extra = 0; if (!readyGemeld) { readyGemeld = true; console.warn('loadscreen: readyCounts gooide, het scherm wacht er niet op', e); } }
     prog = stepProgress(prog, loadPending(st, tiles, prewarmPending(), binnen, extra), (now - t0) / 1000, kind);
     // één doorlopende balk: zacht naar het doel, nooit terug, nooit voorbij 100 % voor het klaar is
     shownBar = prog.done ? 1 : easeBar(shownBar, prog.bar, now - lastT);

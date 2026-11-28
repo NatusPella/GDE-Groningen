@@ -21,7 +21,7 @@ export const INVAL_TITLE = 'De invalbeurt';
 export const INVAL_KICKER = STORY_VILLAGE_CLUB;
 
 // Sprekersleutels: 'T' Tammo, 'A' Tessa (intern anita), 'trainer' Eppo (missionstory.js NPC), 'albert' Albert Teuben (idem).
-export const INVAL_SPEAKER_NAME = { T: 'Tammo', A: 'Anita', trainer: 'Trainer Eppo', albert: 'Albert Teuben' };
+export const INVAL_SPEAKER_NAME = { T: 'Tammo', A: 'Tessa', trainer: 'Trainer Eppo', albert: 'Albert Teuben' };
 
 // De drie delen als [wie, tekst, { ov }]; dezelfde regels als scènes V1.1 (avond), V1.2 (zondag) en V1.3 (clubhuis) van 09-script-voetbal.md.
 export const INVAL_PARTS = {

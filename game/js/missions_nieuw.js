@@ -122,7 +122,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
         {
           kind: 'hold', set: 'loket', target: loket('rij', 'Het Loket: werkbewijs'), radius: 6, time: 4,
           ticks: ['Formulier 14-B, de stempel en honderdvijftig euro contant.', 'Gestempeld. Nummer 4117 is klaar.'],
-          label: 'Haal het werkbewijs bij de balie', say: 'Alles bij elkaar: nu inschrijven, honderdvijftig euro contant.', pay: 150, paid: 'Leges werkbewijs', payShort: ' Tessa legt de rest bij.',
+          label: 'Haal het werkbewijs bij de balie', say: 'Alles bij elkaar: nu het werkbewijs, honderdvijftig euro contant.', pay: 150, paid: 'Leges werkbewijs', payShort: ' Tessa legt de rest bij.',
         },
       ],
     },
