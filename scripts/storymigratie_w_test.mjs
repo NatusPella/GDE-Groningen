@@ -15,8 +15,8 @@ const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json
 const scenes = new Map(script.scenes.map((s) => [s.id, s]));
 
 ok(W.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'W1 en W2 zijn toegevoegde stappen');
-ok((() => { const m = STEPS.filter((s) => s.kind === 'mission').map((s) => s.id); const lijn = ['M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30']; return m.length === 30 && m.slice(0, 4).join() === 'M01,M02,M03,M05' && m.slice(-lijn.length).join() === lijn.join(); })(), 'de dertig missies staan in de volgorde van de hoofdstuklijn (28-11): H1 tot en met H3 eerst, H11 tot en met H16 en het slot achteraan');
-ok(idx('W1') < idx('N4') && idx('N4') < idx('M03') && idx('J2') < idx('W2') && idx('W2') < idx('T3'), 'de stappen staan op hun invoegpunt');
+{ const m = STEPS.filter((s) => s.kind === 'mission').map((s) => s.id); const lijn = ['M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30']; ok(m.length === 30 && m.slice(0, 4).join() === 'M01,M02,M03,M05' && m.slice(-lijn.length).join() === lijn.join(), 'de dertig missies staan in de volgorde van de hoofdstuklijn (28-11): H1 tot en met H3 eerst, H11 tot en met H16 en het slot achteraan'); }
+ok(idx('W1') < idx('N4') && idx('N4') < idx('M03') && idx('J2') < idx('W2') && idx('W2') < idx('M16'), 'de stappen staan op hun invoegpunt');
 ok(W.every((id) => { const s = STEPS[idx(id)]; return s.kind === 'activity' && s.built && s.added === true && !s.reward && !s.cost && !s.unlocks && s.scenes.includes(id); }), 'elke nieuwe stap is een activiteit met een scène, zonder beloning, kosten of vlag');
 ok(STEPS[idx('W1')].goal.type === 'home' && STEPS[idx('W1')].homeScene.id === 'W1' && STEPS[idx('W1')].homeScene.clock === 2.5, 'W1 speelt thuis om half drie');
 ok(STEPS[idx('W2')].goal.type === 'reis' && STEPS[idx('W2')].goal.scene === 'W2' && STEPS[idx('W2')].goal.r >= 250, 'W2 speelt zijn scène bij aankomst op een reisdoel');

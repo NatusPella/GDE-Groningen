@@ -50,8 +50,8 @@ t('v:1 voorbij A1 (bij M11): A1 gaat dicht, A2 nog niet; geen terugspringen', ()
 t('v:1 vlak vóór A2 (bij M17): A1 dicht, A2 nog open', () => {
   applyStorySave(v1(voor('M17')));
   assert.equal(done().has('A1'), true);
-  assert.equal(done().has('A2'), false, 'A2 nog open: de kermisrit komt nog');
-  assert.equal(storyApi.current().id, 'A2');
+  assert.equal(done().has('A2'), false, 'A2 nog open: de kermisrit komt nog (bij M16 in H13)');
+  assert.equal(storyApi.current().id, 'J4', 'de volgende stap in de nieuwe volgorde (H10)');
 });
 
 t('v:1 na M16/bij M18: beide tussenstappen dicht en de save blijft bij M18', () => {

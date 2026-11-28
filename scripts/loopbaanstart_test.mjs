@@ -175,8 +175,7 @@ t('de twee tussenstukken (#845): bietenoogst na M10, kermisrit na M16, allebei s
   assert.ok(a2.title && a2.lead && a2.lead[1].length > 20, 'A2: korte titel en een lead');
   // de volgorde van de arc: A1 tussen M10 en M11 (T2 staat sinds de hoofdstuklijn H4 vóór M10), A2 tussen M16 en M17
   assert.ok(i('M10') < i('A1') && i('A1') < i('M11'), 'A1 staat na M10 en voor M11');
-  // M16 staat sinds H13 (28-11) achter de loopbaanstappen van H4 tot en met H10: A2 staat na M15 en voor J3/L1, M16 volgt in H13
-  assert.ok(i('M15') < i('A2') && i('A2') < i('M16'), 'A2 staat na M15 en voor M16');
+  assert.ok(i('M16') < i('A2') && i('A2') < i('M17'), 'A2 staat na M16 en voor M17 (de kermisrit blijft bij M16, ook sinds H13)');
   // de missie waar het vak in het verhaal opduikt houdt zijn tag (de poort van #431 blijft daar werken)
   assert.ok(STEPS[i('M10')].loopbanen.includes('landbouw')); assert.ok(STEPS[i('M16')].loopbanen.includes('kermis'));
 });
@@ -198,7 +197,7 @@ t('een v:1-save van voor de tussenstappen springt niet terug en houdt ze open (#
   assert.equal(volgende(na('M11')).id, 'h6-bord', 'geen terugspringen: wel de nieuwe stap van H6, die hij nog niet kent');
   // vlak voor A2 (hij stond bij M17): A1 gedaan, A2 nog open
   assert.deepEqual(passedBetweenSteps(voor('M17')), ['A1', 'V1', 'V2', 'V3']);
-  assert.equal(volgende(na('M17')).id, 'A2');
+  assert.equal(volgende(na('M17')).id, 'J4', 'de volgende stap in de nieuwe volgorde (H10); de kermisrit A2 staat bij M16 in H13 en blijft open');
   // voorbij A2 (hij stond bij M18): allebei gedaan
   assert.deepEqual(passedBetweenSteps(voor('M18')), ['A1', 'A2', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M18')).id, 'N9', 'geen terugspringen: de volgende stap in de nieuwe volgorde (M18 staat in H14)');

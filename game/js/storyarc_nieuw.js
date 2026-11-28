@@ -91,6 +91,7 @@
 //   passedFrom                 (between-step, BETWEEN_STEPS) a v:1 save counts it as passed once its next step is this one or later (storyarc.js passedBetweenSteps)
 //   mootBoth                   (moved step) ids that together prove an old save was past it, when one of them now stands in front of it (N6: T2 done and M10 passed)
 //   mootNot                    ids that do not count for mootAfter: steps that stand behind the moved step now but stood in front of it in the old order (OUD_VOOR below)
+//                              `lateMove: true` (N12, H10): a step that jumped far ahead in the arc is no evidence for the steps it jumped over; storyarc.js stepDone skips it
 //   silent                     phone texts of the step are never read aloud
 // MISSION_IDS only ever grows at the end (storyarc.js): the appended defs are
 // NEW_MISSION_IDS below, in the order they were added.
@@ -186,7 +187,7 @@ export const PARTS = {
       ['Eemshaven', 'Aan de Eems. Jelle vliegt met zijn koopboek in een ballon, en zijn voorraad vaart weg met een schip.'],
     ],
     card: [['Tessa', 'Akte 3 volgt.'], ['Tammo', 'Aan de Eems.'], ['Roelfien', 'Vlieg laag en houd de molen rechts. De rest komt vanzelf.']] },
-  zuid: { title: 'Akte 4: Zuidwaarts', name: 'Zuidwaarts', date: '22 augustus', open: true, end: 'Einde van akte 4', textOnly: true,
+  zuid: { title: 'Akte 4: Zuidwaarts', name: 'Zuidwaarts', date: '24 augustus', open: true, end: 'Einde van akte 4', textOnly: true,
     recap: [
       ['Oldambt', 'Eerder in GDE. Jelle probeert de jury, de haven en het graan te regelen met papier en trucs.'],
       ['Kermis', 'Een dijk, een kus, en daarna zei niemand er iets over.'],
@@ -266,7 +267,7 @@ export const BRIDGES = [
   { id: 'O1', after: 'M01', via: 'flat', scene: 'O1' },   // het kaartje van de eerste studieweek, de luiken van de wagen; kondigt Beppe aan (H1: na M01, voor de soep van N3)
   { id: 'O2', after: 'M05', via: 'phone', scene: 'O2' },  // Rikus belt Tammo: de jeugdvriend, "sinds de Kiezelweek" (H3: M05 komt nu voor M04)
   { id: 'O3', after: 'M06', via: 'car', scene: 'O3' },    // na de kraak: eerlijk winnen, Oma's 1953
-  { id: 'O4', after: 'M08', via: 'car', scene: 'O4' },    // Mem belt Tessa (1): de jas (H11, na het recept; de appjes van h11-mem volgen)
+  { id: 'O4', after: 'M08', via: 'car', scene: 'O4' },    // Mem belt Tessa (1): de jas
   { id: 'O5', after: 'M10', via: 'phone', scene: 'O5' },  // Mem belt Tessa (2): "Straks"
   { id: 'O6', after: 'M13', via: 'phone', scene: 'O6' },  // Jelle biedt op Oma's recept (de wagen bestaat dan nog niet)
   { id: 'O7', after: 'M16', via: 'car', scene: 'O7' },    // "Over zaterdag"
@@ -363,17 +364,17 @@ export const STEPS = [
     lead: ['T', 'Een sponsor wil een rondje geven voor het team. Haal bij de avondwinkel iets te drinken voor iedereen.'],
     done: ['T', 'Bedankt. De selectie vindt je nu al aardig. Dat is jouw werk, ik draag alleen de tassen.'] }),
   A('N11', 'romp', 'Een bezorgrondje bij Bedum', { type: 'reis', to: 'Bedum', at: [53.3000, 6.6000], r: 400, scene: 'N11' }, { built: true, scenes: ['N11'], lead: ['A', 'Een bezorgdienst zoekt een rijder voor een rondje pakketten bij Bedum. Jij rijdt, ik lees de lijst. Dat gaat goed, zeg ik nu alvast.'] }),
-  A('N12', 'romp', 'De lijst op de koelkast', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2405, 6.5335], r: 250, scene: 'N12' }, { built: true, scenes: ['N12'], lead: ['T', 'Mijn schone sokken zijn op. De flat in Paddepoel, even langs, en dan weer verder.'] }),
-  A('N7', 'romp', 'De streekbus naar Winsum', { type: 'reis', to: 'Winsum', at: [53.33302, 6.51598], r: 400, scene: 'N7' }, { built: true, scenes: ['N7'], lead: ['A', 'Een ritje met de streekbus naar Winsum, om te zien wat dat is: chauffeur zijn. Jij mag de halte kiezen.'] }),
+  A('N7', 'romp', 'De streekbus naar Winsum', { type: 'reis', to: 'Winsum', at: [53.33302, 6.51598], r: 400, scene: 'N7' }, { built: true, mootAfter: 'M11', scenes: ['N7'], lead: ['A', 'Een ritje met de streekbus naar Winsum, om te zien wat dat is: chauffeur zijn. Jij mag de halte kiezen.'] }),
   // Vervoer (28-11, #1375): de chauffeur valt weg. Activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS);
   // D2 opent de loopbaan (flag 'vervoer'), de eerste dienst is de bestaande lijndienst van Noorderspoor (sidejob_lijn.js).
-  A('D1', 'romp', 'De laatste bus naar huis', { type: 'reis', to: 'het busstation', at: [53.2108, 6.5648], r: 300, scene: 'D1' }, { built: true, added: true, scenes: ['D1'],
+  A('D1', 'romp', 'De laatste bus naar huis', { type: 'reis', to: 'het busstation', at: [53.2108, 6.5648], r: 300, scene: 'D1' }, { built: true, mootAfter: 'M11', added: true, scenes: ['D1'],
     lead: ['A', 'De laatste streekbus naar Winsum vertrekt bij het busstation. De chauffeur groet iedereen die instapt. Meerijden?'] }),
-  A('D2', 'romp', 'Dries ligt op de bank', { type: 'reis', to: 'de bushalte in Winsum', at: [53.33302, 6.51598], r: 400, scene: 'D2' }, { built: true, added: true, scenes: ['D2'], unlocks: 'vervoer',
+  A('D2', 'romp', 'Dries ligt op de bank', { type: 'reis', to: 'de bushalte in Winsum', at: [53.33302, 6.51598], r: 400, scene: 'D2' }, { built: true, mootAfter: 'M11', added: true, scenes: ['D2'], unlocks: 'vervoer',
     lead: ['A', 'De centrale belde: de bus van Dries staat klaar bij de halte in Winsum. Ik doe het rooster, jij stuurt.'] }),
-  A('D3', 'romp', 'Een stoptrein met Jochem', { type: 'reis', to: 'perron 1 van Station Groningen', at: [53.2106, 6.5642], r: 250, scene: 'D3' }, { built: true, added: true, scenes: ['D3'],
+  A('h7-wijziging', 'romp', 'Een tijdelijke wijziging', { type: 'reis', to: 'de bushalte in Winsum', at: [53.33302, 6.51598], r: 400, scene: 'h7-wijziging' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-wijziging'], lead: ['A', 'Er hangt een geel bord bij de halte in Winsum: een wijziging van de dienstregeling. Even kijken wie dat heeft opgehangen.'] }),
+  A('D3', 'romp', 'Een stoptrein met Jochem', { type: 'reis', to: 'perron 1 van Station Groningen', at: [53.2106, 6.5642], r: 250, scene: 'D3' }, { built: true, mootAfter: 'M11', added: true, scenes: ['D3'],
     lead: ['A', 'De stationschef zoekt een invaller voor de trein. Perron 1. Ik ga mee als conducteur.'] }),
-  A('K2', 'romp', 'De kade in de ochtend', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'K2' }, { built: true, added: true, scenes: ['K2'], lead: ['T', 'Ik zit op de kade in Zoutkamp. Ik heb koffie. Twee. Kom maar als je wakker bent.'] }),
+  A('K2', 'romp', 'De kade in de ochtend', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'K2' }, { built: true, mootAfter: 'M12', added: true, scenes: ['K2'], lead: ['T', 'Ik zit op de kade in Zoutkamp. Ik heb koffie. Twee. Kom maar als je wakker bent.'] }),
   // Water (28-11, #1376): een schipper valt weg. Twee sporen van één loopbaan: de rondvaart in de stad (Z1) en de binnenvaart door de provincie (Z2, Z3).
   // Activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS); Z1 zet de vlag 'water' en Z2 de vlag 'binnenvaart':
   // wie ze niet heeft (een oude save, een gast) krijgt de terugblik van boatcareer.js. De eerste klus is de bestaande rondvaart; vanaf Kapitein vaart De Drie Zusters.
@@ -383,30 +384,33 @@ export const STEPS = [
     lead: ['T', 'Wiebes vriend Lammert heeft een binnenvaartschip aan het Van Starkenborghkanaal. Hij zoekt een week een schipper. Ik zei: misschien.'] }),
   A('Z3', 'romp', 'Wachten bij de sluis', { type: 'reis', to: 'de sluis bij Zoutkamp', at: [53.3340, 6.2940], r: 300, scene: 'Z3' }, { built: true, added: true, scenes: ['Z3'],
     lead: ['A', 'Lammert zegt dat je een sluis niet zonder Dina door komt. Ze zit in het sluiswachtershuisje bij Zoutkamp en wacht. Dat doet ze goed.'] }),
+  A('h8-rubberboot', 'romp', 'Stuurboord en bakboord', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'h8-rubberboot' }, { built: true, added: true, scenes: ['h8-rubberboot'], lead: ['T', 'Klaas vindt dat we na gisteren eerst moeten leren sturen. Zoutkamp, zijn rubberboot, vroeg in de ochtend.'] }),
+  // --- H9 De lucht (28-11): de traumaheli, de ballon, het graan
 
-  // --- Akte 3: Aan de Eems (Eemsdelta en Oldambt, vr 21 - zo 23 augustus) ----------------
   M('M12', 'staart', 'Het staat niet in het rooster', 'traumaduif', { built: true, reward: 1200, loopbanen: ['lucht'],
     story: { intro: ['M12.1'], outro: ['M12.4'], replay: ['M12.5'] }, scenes: ['M12.1', 'M12.2', 'M12.3', 'M12.4', 'M12.5'],
     lead: ['A', 'Dokter Dijkstra wacht in Lauwersoog met een heli. Eerst eten voor de nachtdienst, dan naar Jelles ballon boven de Dollard, voor het koopboek.'] }),
   M('M15', 'staart', 'Laag over het graan', 'graan', { built: true, reward: 900,
     story: { intro: ['M15.1'], outro: ['M15.3', 'M15.5', 'M15.6'], replay: ['M15.4'] }, scenes: ['M15.1', 'M15.2', 'M15.3', 'M15.5', 'M15.6', 'M15.4'],
     lead: ['A', 'Roelfien wacht bij haar graanveld bij Midwolda. Haar vliegtuig sleept al twintig jaar een spandoek voor de kermis.'] }),
-  // #845: a between-step at the end of act 3: one free bumper-car ride on the Grote Markt (Kermis) before act 4.
-  A('A2', 'staart', 'De kermisrit', { type: 'kermis' }, { built: true, loopbanen: ['kermis'],
-    lead: ['A', "De kermis in Stad staat nog op de Grote Markt. Eén ritje in de botsauto's, dan rijden we door naar het zuiden."] }),
-
   // Lucht (28-11, #1377): de ballon als eigen verhaalstuk na de heli (M12) en het vliegtuig (M15). Activiteiten zonder beloning met migratie voor oude saves.
-  A('L1', 'staart', 'De wind heeft een mening', { type: 'reis', to: 'de weide naast het vliegveld van Eelde', at: [53.1345, 6.59], r: 400, scene: 'L1' }, { built: true, added: true, scenes: ['L1'], unlocks: 'ballon',
+  A('L1', 'staart', 'De wind heeft een mening', { type: 'reis', to: 'de weide naast het vliegveld van Eelde', at: [53.1345, 6.59], r: 400, scene: 'L1' }, { built: true, mootAfter: 'M17', added: true, scenes: ['L1'], unlocks: 'ballon',
     lead: ['A', 'Dokter Dijkstra zegt dat bij het vliegveld van Eelde een ballonvaarder staat die uitlegt hoe je meevaart met de wind. Zondagochtend, windstil.'] }),
-  A('L2', 'staart', 'Boven de Dollard', { type: 'reis', to: 'de Dollarddijk bij Termunten', at: [53.301, 7.052], r: 400, scene: 'L2' }, { built: true, added: true, scenes: ['L2'],
+  A('L2', 'staart', 'Boven de Dollard', { type: 'reis', to: 'de Dollarddijk bij Termunten', at: [53.301, 7.052], r: 400, scene: 'L2' }, { built: true, mootAfter: 'M17', added: true, scenes: ['L2'],
     lead: ['T', 'Er staat een tweede ballon bij de Dollard. Jelle hangt er ergens boven, heeft Dijkstra gezegd. Ik wil weten hoe hoog dat is.'] }),
+  // --- H10 De stad reageert (28-11): Veendam, de dijk, de kermis, de flat, de Euroborg, de eerste bestelling
+  A('J4', 'staart', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.1060, 6.8790], r: 300, scene: 'J4' }, { built: true, mootAfter: 'M18', scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),
+  A('N9', 'staart', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, mootAfter: 'J5', scenes: ['N9'], lead: ['T', 'Rikus belde: de politie zoekt twee Stadjers in het zwart. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
+  A('h10-lamp', 'staart', 'Een lamp ophangen', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2405, 6.5335], r: 250, scene: 'h10-lamp' }, { built: true, added: true, scenes: ['h10-lamp'], lead: ['A', 'De flat is nog kaal. Ik heb een lamp gekocht. Kom naar huis, dan hangen we hem samen op.'] }),
+  A('N12', 'romp', 'De lijst op de koelkast', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2405, 6.5335], r: 250, scene: 'N12' }, { built: true, mootAfter: 'M13', lateMove: true, scenes: ['N12'], lead: ['T', 'Mijn schone sokken zijn op. De flat in Paddepoel, even langs, en dan weer verder.'] }),
+  A('J6', 'staart', 'Beppe aan de deur', { type: 'home' }, { built: true, mootAfter: 'T4', scenes: ['J6'], lead: ['T', 'Beppe belde dat ze langskomt. Met soep. Het is nog maar dinsdag, maar ik ruim de flat vast op.'], homeScene: { id: 'J6', big: 'Beppe aan de deur', clock: 15.5 } }),
+  A('h10-euroborg', 'staart', 'De openingswedstrijd', { type: 'reis', to: 'de Euroborg', at: [53.2063, 6.5876], r: 300, scene: 'h10-euroborg' }, { built: true, added: true, scenes: ['h10-euroborg'], lead: ['T', 'De Euroborg opent het seizoen en Tessa staat op links. Hilbrand van de krant wacht bij de spelerstunnel.'] }),
+  A('h10-bestelling', 'staart', 'De eerste bestelling', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2412, 6.5326], r: 250, scene: 'h10-bestelling' }, { built: true, added: true, scenes: ['h10-bestelling'], lead: ['T', 'Sander staat voor het portiek met zijn tablet. Hij zegt dat het over een bestelling gaat. Ik ben benieuwd.'] }),
+  // --- H11 tot en met H16 volgen in hun eigen bouwronde; M13 tot en met M19 staan hier tot dan op de oude plek
   // --- Akte 4: Zuidwaarts (Veenkoloniën en Westerwolde, zo 23 - wo 26 augustus) ----------
-  A('J4', 'zuid', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.1060, 6.8790], r: 300, scene: 'J4' }, { built: true, scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),
-  A('N9', 'zuid', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, scenes: ['N9'], lead: ['T', 'Rikus belde: de politie zoekt twee Stadjers in het zwart. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
-  A('J6', 'zuid', 'Beppe aan de deur', { type: 'home' }, { built: true, scenes: ['J6'], lead: ['T', 'Beppe belde dat ze langskomt. Met soep. Het is nog maar dinsdag, maar ik ruim de flat vast op.'], homeScene: { id: 'J6', big: 'Beppe aan de deur', clock: 15.5 } }),
   // --- Akte 5: Ontzet (Westerkwartier en Stad, wo 26 - vr 28 augustus, epiloog 11 september) --
 
-  // --- Het slot: H11 tot en met H16 (28-11, #1380 tot en met #1387): het recept, de bal, de provincie rond, zuidwaarts, de wagen, het Ontzet en het afscheid ---------
+  // --- Het slot: H11 tot en met H16 (28-11, #1386 en #1387, #1397): het recept, de bal, de provincie rond, zuidwaarts, de wagen, het Ontzet en het afscheid ---------
   // Oude saves lezen deze stappen in de volgorde van de vorige release (storylegacy.js, scripts/storymigratie_h11h16_test.mjs); de stappen zelf blijven met hun id in de saves.
   M('M07', 'romp', 'Al het vet van Grunn', 'vetgekaapt', { built: true, reward: 950, loopbanen: ['vracht'],
     story: { intro: ['M07.1'], outro: ['M07.3'], replay: ['M07.5'] }, scenes: ['M07.1', 'M07.2', 'M07.3', 'M07.4', 'M07.5'],
@@ -456,6 +460,9 @@ export const STEPS = [
   M('M16', 'staart', 'Nog eentje dan', 'kroegentocht', { built: true, reward: 600, loopbanen: ['kermis'],
     story: { intro: ['M16.1'], outro: ['M16.3', 'M16.4', 'M16.5', 'M16.6'], replay: ['M16.7'] }, scenes: ['M16.1', 'M16.2', 'M16.3', 'M16.4', 'M16.5', 'M16.6', 'M16.7'],
     lead: ['T', 'Durk en Douwe weten waar Jelle heen gaat. Volg ze langs Geerts drie tenten op de kermis in Winschoten, tot ze moe zijn.'] }),
+  // #845: a between-step at the end of act 3: one free bumper-car ride on the Grote Markt (Kermis) before act 4.
+  A('A2', 'staart', 'De kermisrit', { type: 'kermis' }, { built: true, loopbanen: ['kermis'],
+    lead: ['A', "De kermis in Stad staat nog op de Grote Markt. Eén ritje in de botsauto's, dan rijden we door naar het zuiden."] }),
   M('M17', 'zuid', 'Open, dicht', 'bruggen', { built: true, reward: 700,
     story: { intro: ['M17.1'], outro: ['M17.3', 'M17.5'], replay: ['M17.4'] }, scenes: ['M17.1', 'M17.2', 'M17.3', 'M17.5', 'M17.4'],
     lead: ['A', 'Eerst de mosterd. Wubbo bedient elf bruggen in Veendam: vaar voor Jelles mosterdschip uit, dan sluit hij de bruggen achter je.'] }),

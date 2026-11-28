@@ -7,6 +7,10 @@ export function isMapOpen() { return mapOpen; }
 let open = false;
 export function setPauseMenuOpen(v) { open = !!v; }
 export function isPauseMenuOpen() { return open; }
+// Wat het menu boven het hoofdmenu toont (openPauseMenu met prestart): alleen Instellingen (met Besturing eronder). Spel hoort er niet bij: elk tabblad ervan is voor een lopend spel, dus de rail gaf een leeg paneel en een fout (28-11).
+export const PRESTART_SECTIONS = ['settings', 'controls'];
+// De keuzekaarten (hoofdmenu, Hoe wil je spelen?) houden de toetsen voor zichzelf, behalve Instellingen die het hoofdmenu zelf opent (prestart): anders waren Escape, pijlen en Q/E daar dood en kwam je er alleen met de muis uit (28-11).
+export const keuzekaartBlokkeertMenu = (keuzekaartOpen, prestart) => !!keuzekaartOpen && !prestart;
 // The unfolded phone is the pause menu on its Verhaal section (the Telefoon tab became
 // Verhaal › Personages, #151): B goes back a level there and an open menu on that tab counts
 // as the phone in the hand (a fine while driving). pausemenu.js reports the tab.

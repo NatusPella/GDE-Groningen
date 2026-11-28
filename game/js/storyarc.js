@@ -77,6 +77,7 @@ export function stepDone(k, doneId, missionPassed) {
     if (step.mootBoth && step.mootBoth.every((id) => { const q = STEPS.find((x) => x.id === id); return !!q && (doneId(q.id) || passed(q)); })) return true;
     for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) {
       if (step.mootNot && step.mootNot.includes(STEPS[j].id)) continue;
+      if (STEPS[j].lateMove) continue;   // `lateMove` (storyarc_nieuw.js): a step that jumped far ahead in the arc (N12, H10) is no evidence for the steps it jumped over
       if (!isAdded(step) && STEPS[j].kind !== 'mission') continue;   // a step that is not an added one is made moot by a passed mission only, as before
       if (!(doneId(STEPS[j].id) || passed(STEPS[j]))) continue;
       // a step that the chapter line of H11 to H16 moved to the back counts by its place in the old order (storylegacy.js): from `mootAfter` on when the step names one,

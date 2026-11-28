@@ -444,12 +444,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - woensdagmiddag. Een bezorgdienst zoekt een rijder voor een rondje met twaalf pakketten en één kaart zonder straatnamen. Tammo rijdt de bestelbus; Tessa zit naast hem met de lijst op haar knie.
   - praat: Tessa, Tammo
 
-**Sequentie N12: De lijst op de koelkast** (activiteit; speler-protagonist Tammo)
-
-- **N12** BINNEN – STAD, PADDEPOEL – AVOND · De lijst op de koelkast · cutscene of gespeeld in de missie
-  - woensdagavond. Ze halen schone sokken uit de flat. Op de koelkast hangt de lijst met twee kolommen. Tessa pakt een stift en schrijft er een derde bij: WIE KAN WAT.
-  - praat: Tessa, Tammo
-
 **Sequentie N7: De streekbus naar Winsum** (activiteit; speler-protagonist Tammo)
 
 - **N7** BINNEN – HOGELAND, WINSUM – OCHTEND · De streekbus naar Winsum · cutscene of gespeeld in de missie
@@ -467,6 +461,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **D2** BINNEN – HOGELAND, WINSUM, DE BUSHALTE – OCHTEND · Dries ligt op de bank · cutscene of gespeeld in de missie
   - vroege ochtend. Bij de halte in Winsum staat de bus van Dries stil, de koffiekan nog op het dashboard. Tammo's telefoon gaat. Naamkaart: ANNEMARIE, DISPATCHER, op de telefoon. Gameplay: de eerste dienst als invaller: de 
   - praat: Annemarie, Tammo, Tessa
+
+**Sequentie h7-wijziging: Een tijdelijke wijziging** (activiteit; speler-protagonist Tammo)
+
+- **h7-wijziging** BINNEN – HOGELAND, WINSUM, DE BUSHALTE – MIDDAG · Een tijdelijke wijziging · cutscene of gespeeld in de missie
+  - middag, na de eerste dienst. De bus staat stil bij de halte in Winsum. Jelle staat op een opstapje met een emmer lijm en een geel bord: TIJDELIJKE WIJZIGING. Hij draagt zijn zonnebril. Mevrouw Wassink wacht met haar bood
+  - praat: Jelle Terpstra, Tessa, Mevrouw Wassink, Tammo, Dries
 
 **Sequentie D3: Een stoptrein met Jochem** (activiteit; speler-protagonist Tammo)
 
@@ -499,6 +499,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Dina, Tammo, De loods, Tessa, Jelle Terpstra
 - **R3.0** BUITEN – STAD – DAG · Nachtstreek, vrijdagochtend · radio
   - praat: Rikus, Jelle Terpstra
+
+**Sequentie h8-rubberboot: Stuurboord en bakboord** (activiteit; speler-protagonist Tammo)
+
+- **h8-rubberboot** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · Stuurboord en bakboord · cutscene of gespeeld in de missie
+  - vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en 
+  - praat: Kapitein Klaas, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie N12: De lijst op de koelkast** (activiteit; speler-protagonist Tammo)
+
+- **N12** BINNEN – STAD, PADDEPOEL – AVOND · De lijst op de koelkast · cutscene of gespeeld in de missie
+  - woensdagavond. Ze halen schone sokken uit de flat. Op de koelkast hangt de lijst met twee kolommen. Tessa pakt een stift en schrijft er een derde bij: WIE KAN WAT.
+  - praat: Tessa, Tammo
 
 **Sequentie M07: Al het vet van Grunn** (missie vetgekaapt; speler-protagonist Tammo)
 
@@ -623,9 +635,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M15.4** BUITEN – OLDAMBT, WINSCHOTEN – DAG · Laag over het graan: herhaling · replay
   - praat: Roelfien
 
-**Sequentie A2: De kermisrit** (activiteit; speler-protagonist Tammo)
-
-
 **Sequentie L1: De wind heeft een mening** (activiteit; speler-protagonist Tammo)
 
 - **L1** BUITEN – WESTERKWARTIER, EELDE, DE WEIDE NAAST HET VLIEGVELD – OCHTEND · De wind heeft een mening · cutscene of gespeeld in de missie
@@ -637,6 +646,42 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **L2** BUITEN – OLDAMBT, DE DOLLARDDIJK BIJ TERMUNTEN – OCHTEND · Boven de Dollard · cutscene of gespeeld in de missie
   - zondagochtend, later. Op de dijk aan de Dollard staat een ballonmand klaar. In de verte, boven het water, hangt een gele ballon met op de zijkant US MEM SNACKS. Een kleine figuur zwaait vanuit de mand met een hoed: Jelle
   - praat: Jelle Terpstra, Tammo, Tessa
+
+**Sequentie J4: Een dubbele date in Veendam** (activiteit; speler-protagonist Tammo)
+
+- **J4** BUITEN – VEENKOLONIËN, VEENDAM, EEN TERRAS AAN HET OOSTERDIEP – DAG · Een dubbele date in Veendam · cutscene of gespeeld in de missie
+  - maandag, lunchtijd. Een terras aan het Oosterdiep met een kaars in een glas. Femke zit al, haar keeperstas onder de stoel. Naamkaart FEMKE. Rikus komt aanlopen met zijn koptelefoon om zijn nek.
+  - praat: Tessa, Femke, Tammo, Rikus
+
+**Sequentie N9: Nacht op een dijk** (activiteit; speler-protagonist Tammo)
+
+- **N9** BINNEN – OLDAMBT, DE DIJK BIJ DE DOLLARD – NACHT · Nacht op een dijk · cutscene of gespeeld in de missie
+  - maandagnacht, na de dag van de camera's in Veendam. De politie zoekt twee Stadjers in het zwart, dus Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen 
+  - praat: Rikus, Tessa, Tammo
+
+**Sequentie h10-lamp: Een lamp ophangen** (activiteit; speler-protagonist Tammo)
+
+- **h10-lamp** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Een lamp ophangen · cutscene of gespeeld in de missie
+  - avond. De woonkamer is nog kaal. Tessa staat op een krukje en schroeft een lamp aan het plafond, Tammo reikt de schroeven aan. De radio staat aan. Aan de koelkast hangt het kaartje van de eerste Kiezelweek, en nieuw: een
+  - praat: Rikus, Tessa, Tammo, Meneer Veldkamp
+
+**Sequentie J6: Beppe aan de deur** (activiteit; speler-protagonist Tammo)
+
+- **J6** BINNEN – STAD, PADDEPOEL, DE FLAT – MIDDAG · Beppe aan de deur · cutscene of gespeeld in de missie
+  - dinsdagmiddag, de flat. Er wordt aangebeld. Beppe staat in de deur met een pan soep in een handdoek, haar jas aan, in augustus.
+  - praat: Beppe, Tessa, Tammo, Oma Trijntje
+
+**Sequentie h10-euroborg: De openingswedstrijd** (activiteit; speler-protagonist Tammo)
+
+- **h10-euroborg** BUITEN – STAD, DE EUROBORG – AVOND · De openingswedstrijd · cutscene of gespeeld in de missie
+  - avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Tammo houdt Tessa's tas vast. Gamep
+  - praat: Hilbrand, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie h10-bestelling: De eerste bestelling** (activiteit; speler-protagonist Tammo)
+
+- **h10-bestelling** BUITEN – STAD, PADDEPOEL, VOOR HET PORTIEK – OCHTEND · De eerste bestelling · cutscene of gespeeld in de missie
+  - de ochtend na het stadsfeest. Sander Poelman staat voor het portiek, tussen zijn scooters, met een tablet. Tammo komt met twee bekers koffie naar buiten, Tessa met een lijst.
+  - praat: Sander Poelman, Tessa, Tammo
 
 **Sequentie M13: Het containerlabyrint** (missie containers; speler-protagonist Tammo)
 
@@ -747,25 +792,10 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - nacht, terug van de kermis. Tammo stuurt, Tessa kijkt naar buiten. Een tijd lang zegt niemand iets.
   - praat: Tammo, Tessa
 
+**Sequentie A2: De kermisrit** (activiteit; speler-protagonist Tammo)
+
+
 ### Akte 4: Zuidwaarts
-
-**Sequentie J4: Een dubbele date in Veendam** (activiteit; speler-protagonist Tammo)
-
-- **J4** BUITEN – VEENKOLONIËN, VEENDAM, EEN TERRAS AAN HET OOSTERDIEP – DAG · Een dubbele date in Veendam · cutscene of gespeeld in de missie
-  - maandag, lunchtijd. Een terras aan het Oosterdiep met een kaars in een glas. Femke zit al, haar keeperstas onder de stoel. Naamkaart FEMKE. Rikus komt aanlopen met zijn koptelefoon om zijn nek.
-  - praat: Tessa, Femke, Tammo, Rikus
-
-**Sequentie N9: Nacht op een dijk** (activiteit; speler-protagonist Tammo)
-
-- **N9** BINNEN – OLDAMBT, DE DIJK BIJ DE DOLLARD – NACHT · Nacht op een dijk · cutscene of gespeeld in de missie
-  - maandagnacht, na de dag van de camera's in Veendam. De politie zoekt twee Stadjers in het zwart, dus Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen 
-  - praat: Rikus, Tessa, Tammo
-
-**Sequentie J6: Beppe aan de deur** (activiteit; speler-protagonist Tammo)
-
-- **J6** BINNEN – STAD, PADDEPOEL, DE FLAT – MIDDAG · Beppe aan de deur · cutscene of gespeeld in de missie
-  - dinsdagmiddag, de flat. Er wordt aangebeld. Beppe staat in de deur met een pan soep in een handdoek, haar jas aan, in augustus.
-  - praat: Beppe, Tessa, Tammo, Oma Trijntje
 
 **Sequentie M17: Open, dicht** (missie bruggen; speler-protagonist Tammo)
 
@@ -1219,18 +1249,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 51 | 51 | 34 | 33 | 44 | 21 |
-| Tammo | 51 | 49 | 35 | 32 | 36 | 23 |
-| Jelle Terpstra | 5 | 12 | 12 | 8 | 15 | 4 |
-| Rikus | 10 | 4 | 4 | 7 | 11 | 4 |
+| Tessa | 51 | 56 | 34 | 33 | 44 | 21 |
+| Tammo | 51 | 54 | 35 | 32 | 36 | 23 |
+| Jelle Terpstra | 5 | 15 | 12 | 8 | 15 | 4 |
+| Rikus | 10 | 5 | 4 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 14 | 11 | 8 |
 | Oma Trijntje | 1 | 4 | 1 | 5 | 10 | 1 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
 | Sjabbe | 7 |  | 1 | 1 | 3 | 1 |
+| Kapitein Klaas |  | 9 |  | 1 | 1 | 2 |
 | Geesje |  | 5 |  | 1 | 3 | 3 |
-| Kapitein Klaas |  | 8 |  | 1 | 1 | 2 |
 | Willemien |  |  |  |  |  | 12 |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
@@ -1239,11 +1269,11 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
+| Meneer Veldkamp | 3 | 2 |  |  |  | 1 |
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Jurylid |  |  | 1 | 2 | 3 |  |
 | Accountmanager |  |  |  | 6 |  |  |
-| Meneer Veldkamp | 3 | 1 |  |  |  | 1 |
 | Albert Teuben |  | 1 |  |  |  | 4 |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
@@ -1255,22 +1285,22 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Sjoerd | 3 |  |  |  |  |  |
 | Eppo Rozema |  |  |  |  |  | 3 |
 | Terrasgast | 2 |  |  |  |  |  |
+| Sander Poelman | 1 | 1 |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
 | Boer |  | 1 |  |  |  | 1 |
 | Buschauffeur |  | 2 |  |  |  |  |
 | Anneke |  |  | 1 |  | 1 |  |
+| Hilbrand |  | 1 |  |  |  | 1 |
 | Mevrouw De Vries-Jansen |  |  |  |  |  | 2 |
+| Dries |  | 2 |  |  |  |  |
+| Mevrouw Wassink |  | 2 |  |  |  |  |
 | Deurwaarder |  |  | 1 | 1 |  |  |
 | Geert |  |  | 2 |  |  |  |
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
-| Sander Poelman | 1 |  |  |  |  |  |
 | Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
-| Hilbrand |  |  |  |  |  | 1 |
 | Jaap Roorda |  |  |  |  |  | 1 |
-| Dries |  | 1 |  |  |  |  |
-| Mevrouw Wassink |  | 1 |  |  |  |  |
 | Annemarie |  | 1 |  |  |  |  |
 | Jochem Luiken |  | 1 |  |  |  |  |
 | Wiebe Hazenberg |  | 1 |  |  |  |  |

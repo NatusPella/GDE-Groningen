@@ -18,7 +18,7 @@ const idx = (id) => STEPS.findIndex((s) => s.id === id);
 const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
 
 const NIEUW = ['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude'];
-const LIJN = ['M07', 'M08', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'M04', 'h12-henk', 'M06', 'M11', 'M13', 'K3', 'M14', 'J2', 'W2', 'h13-bankje', 'T3', 'M16', 'M17', 'M18', 'J5', 'M19', 'h14-perron', 'T4', 'M20', 'M21',
+const LIJN = ['M07', 'M08', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'M04', 'h12-henk', 'M06', 'M11', 'M13', 'K3', 'M14', 'J2', 'W2', 'h13-bankje', 'T3', 'M16', 'A2', 'M17', 'M18', 'J5', 'M19', 'h14-perron', 'T4', 'M20', 'M21',
   'F1', 'M22', 'h15-horloge', 'h15-jas', 'h15-brief', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'h16-oudwoude', 'E'];
 
 // --- de volgorde van de lijn

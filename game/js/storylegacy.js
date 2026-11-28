@@ -39,7 +39,7 @@ export const LEGACY_ANCHOR = {
 // the new steps of H11 to H16 and the slot
 export const LEGACY_SCAN = new Set(['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude']);
 
-export const LEGACY_MOVED = new Set([...LEGACY_SCAN, 'K3', 'J2', 'W2', 'T3', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', 'M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'E']);
+export const LEGACY_MOVED = new Set([...LEGACY_SCAN, 'K3', 'J2', 'W2', 'T3', 'A2', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', 'M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'E']);
 
 const POS = new Map(LEGACY_ORDER.map((id, i) => [id, i]));
 export function legacyPos(id) {

@@ -61,7 +61,7 @@ const STEP_DATES = {
   // (#1380 tot en met #1387: M07 en M08 staan sinds H11 en M04 en M06 sinds H12 achter de loopbaanstappen, M11 en M13 tot en met M16 in H13). De dagen lopen met de volgorde van STEPS mee:
   // een interne dagtelling voor zon en evenementen, de speler ziet geen datum.
   'M00': 14, 'M01': 14, 'M02': 15, 'M03': 15, 'M05': 16, 'T1': 18, 'M09': 19, 'T2': 20, 'M10': 20,
-  'M12': 21, 'M15': 22,
+  'M12': 21, 'M15': 21,
   'M07': 22, 'M08': 22, 'M04': 22, 'M06': 22, 'M11': 22, 'M13': 22, 'M14': 22, 'T3': 22, 'M16': 22,   // H11 tot en met H13: één dag, de dag van de kermis in Winschoten (M16)
   'M17': 24, 'M18': 24, 'M19': 24, 'T4': 25, 'M20': 25, 'M21': 25,
   'F1': 26, 'M22': 26, 'F2': 27, 'M23': 27, 'M24': 27, 'M25': 27, 'M26': 28,
