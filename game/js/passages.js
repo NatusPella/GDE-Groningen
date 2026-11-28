@@ -3,6 +3,7 @@
 // checks treat them as open ground, models3d_buildings.js cuts the opening).
 import { closestPointOnSegment, pointInPolygon, polygonBounds } from './util.js';
 import { rectDist } from './museumplan.js';
+import { openAreaAt } from './openair.js';
 
 // A way that enters a footprint and leaves it again is a building passage
 // when OSM maps it as one (tunnel=building_passage, covered, arcades), when
@@ -303,6 +304,8 @@ export function roomAt(b, x, y, slack = 0, who = 'walker') {
 
 export function inPassage(map, b, x, y, slack = 0, who = 'walker') {
   if (b.rooms && roomAt(b, x, y, slack, who)) return true;
+  // open air inside the outline (the museum's courts, openair.js): not under the building
+  if (b.openAreas && openAreaAt(b, x, y)) return true;
   const passages = passagesOf(map, b);
   if (!passages.length) return false;
   const c = nearestCorridor(passages, x, y);

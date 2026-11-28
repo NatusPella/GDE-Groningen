@@ -8,6 +8,7 @@
 // map: het spel (TileWorld) of een kaartvorm { roadsNear, buildingsNear, waterNear } (audit).
 // Leaf: geen THREE, geen DOM.
 import { closestPointOnSegment, pointInPolygon, polygonBounds } from './util.js';
+import { openAreaAt } from './openair.js';
 
 // Zoom van een weg vanaf zijn middellijn waarbinnen we zoeken (breedste rijbaan plus een berm).
 const REACH = 12;
@@ -44,6 +45,7 @@ export function inBuildingAt(map, x, y, margin = 0) {
     if (!b.pts || b.pts.length < 3) continue;
     const q = b.bounds || (b.bounds = polygonBounds(b.pts));
     if (x < q[0] - margin || x > q[2] + margin || y < q[1] - margin || y > q[3] + margin) continue;
+    if (b.openAreas && openAreaAt(b, x, y, margin)) continue; // a court inside the outline is open air
     if (pointInPolygon(x, y, b.pts)) return true;
     if (margin > 0 && distToOutline(b.pts, x, y) <= margin) return true;
   }

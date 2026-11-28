@@ -13,6 +13,7 @@ import { resolveElevWalls } from './elevation.js';
 import { pushOutOfWaterObstacles } from './waterindex.js';
 import { passagesOf, nearestCorridor, inPassage } from './passages.js';
 import { rectDist, clampToRect, inDoorway } from './museumplan.js';
+import { nearestOpenEdge } from './openair.js';
 
 export { passagesOf, inPassage };
 
@@ -60,9 +61,20 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
         const cp = closestPointOnSegment(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
         if (cp.dist2 < bestDist2) { bestDist2 = cp.dist2; bestX = cp.x; bestY = cp.y; bestI = i; }
       }
-      const d = Math.sqrt(bestDist2);
+      let d = Math.sqrt(bestDist2);
       const inside = pointInPolygon(x, y, pts);
       if (!inside && d >= radius) continue;
+      // open air inside the outline (the museum's courts, openair.js): a walker there is held off the court's own walls and is
+      // not a building case at all; in the solid ring around a court the court's edge is a way out like the outline is
+      let court = null;
+      if (b.openAreas && inside && !(b.rooms && b.rooms.some((r) => !r.shut && rectDist(r, x, y) < 0))) {
+        const oe = nearestOpenEdge(b, x, y, radius + 6);
+        if (oe && oe.inside) {
+          if (oe.d < radius && oe.d > 1e-6) { x = oe.x + (x - oe.x) / oe.d * radius; y = oe.y + (y - oe.y) / oe.d * radius; }
+          continue;
+        }
+        court = oe;
+      }
       if (b.rooms) {
         // walkable rooms (the museum): free well inside one, else held in the
         // one it is most inside; walking in from outside through a doorway
@@ -89,6 +101,7 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
           if (c.d < c.hw) continue;
         }
       }
+      if (court && court.d < d) { bestX = court.x; bestY = court.y; d = court.d; } // the court's edge is nearer than the outline: out through it
       let ox, oy;
       if (d > 1e-6) {
         ox = (x - bestX) / d;
