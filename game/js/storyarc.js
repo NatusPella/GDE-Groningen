@@ -7,6 +7,11 @@
 import * as NIEUW from './storyarc_nieuw.js';
 import { MISSION_IDS as BASIS_MISSION_IDS, RETIRED_STEPS as BASIS_RETIRED_STEPS } from './storyarc_basis.js';
 import { START_MONEY } from './economy.js';
+import { LEGACY_SCAN, legacyPos, legacyOk } from './storylegacy.js';
+
+// The flag of a save that was made with the chapter line (28-11): its steps are in the order of STEPS. A save without it comes from the
+// release before; chapterLineMigrate reads that one in the old order once (scripts/storymigratie_h11h16_test.mjs). New games start with the flag.
+export const CHAPTER_LINE_FLAG = 'hoofdstuklijn';
 
 // kept for the modules that ask which story a save or a handshake belongs to (there is only one now)
 export const ARC_ID = 'nieuw';
@@ -65,8 +70,9 @@ export function stepDone(k, doneId, missionPassed) {
   if (step.kind === 'mission') return passed(step);
   // de nieuwe stappen N1 tot en met N8 (ronde 4): een oude save die verder is, heeft ze nooit gezien en speelt ze niet meer (ADDED_STEPS hieronder)
   // `mootAfter` (chapter line 28-11): a step that moved in the arc is only made moot by what followed it in the story an old save knows
-  if (isAdded(step)) { for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) if (doneId(STEPS[j].id) || passed(STEPS[j])) return true; return false; }
-  for (let j = k + 1; j < STEPS.length; j++) if (STEPS[j].kind === 'mission' && passed(STEPS[j])) return true;
+  // a mission that came before this step in the old order (and now stands behind it) never makes it moot (legacyOk)
+  if (isAdded(step)) { for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) if ((doneId(STEPS[j].id) || passed(STEPS[j])) && legacyOk(step.id, STEPS[j].id)) return true; return false; }
+  for (let j = k + 1; j < STEPS.length; j++) if (STEPS[j].kind === 'mission' && passed(STEPS[j]) && legacyOk(step.id, STEPS[j].id)) return true;
   return false;
 }
 
@@ -91,6 +97,24 @@ export function nextStoryStep(doneId, missionPassed, cardSeen, skip = null) {
     if (!stepDone(k, doneId, missionPassed)) return s;
   }
   return { end: lastPart, next: null, finale: true };
+}
+
+// An old save (without CHAPTER_LINE_FLAG) is read once in the order of the release before the chapter line (storylegacy.js): the moved and new
+// steps of H11 to H16 and the slot that save had already passed (a step that came after them in the old order is done) are returned, to be
+// added to its done set. In the order of the new line the same rule would close the steps of a player who walks the new order, so it only
+// runs for a save without the flag. `flags` is the save's flag list (or a Set); the second part of the answer is what to add.
+export function chapterLineMigrate(done, flags, missionPassed = () => false) {
+  const has = (c, id) => (c instanceof Set ? c.has(id) : Array.isArray(c) && c.includes(id));
+  if (has(flags, CHAPTER_LINE_FLAG)) return [];
+  const passedStep = (q) => has(done, q.id) || (q.kind === 'mission' && missionIndexOf(q.mission) >= 0 && missionPassed(missionIndexOf(q.mission)));
+  const out = [];
+  for (const step of STEPS) {
+    if (!LEGACY_SCAN.has(step.id) || has(done, step.id)) continue;
+    const px = legacyPos(step.id);
+    if (px == null) continue;
+    if (STEPS.some((q) => q !== step && legacyPos(q.id) != null && legacyPos(q.id) > px && (isAdded(step) ? passedStep(q) : q.kind === 'mission' && passedStep(q)))) out.push(step.id);
+  }
+  return out;
 }
 
 // The between-steps of #845 were added to the arc after the first story save format (v:1), so that save's done set

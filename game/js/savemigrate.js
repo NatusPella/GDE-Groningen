@@ -10,7 +10,7 @@
 // - Never change a released migration: add the next one and raise the version.
 // - Pure (no DOM, no three.js): node scripts/save_migration_test.mjs runs the
 //   fixtures in scripts/fixtures/saves/ through it.
-import { RETIRED_STEPS, STEP_BY_ID, MISSION_IDS, nextStoryStep, passedBetweenSteps } from './storyarc.js';
+import { RETIRED_STEPS, STEP_BY_ID, MISSION_IDS, nextStoryStep, passedBetweenSteps, chapterLineMigrate } from './storyarc.js';
 import { normalizeRadio } from './musicpick.js';
 import { cheatUnlocksFromSave, cheatsOpenFromSave, RETIRED_CHEATS } from './cheatlist.js';
 import { dayForSavedStep } from './calendar.js';
@@ -192,6 +192,7 @@ export function savedStoryStep(d) {
   const passed = new Set(isObj(d.missions) && Array.isArray(d.missions.completed) ? d.missions.completed.filter((i) => Number.isInteger(i) && i >= 0 && i < MISSION_IDS.length) : []);
   // a v:1 save predates the between-steps (#845): close the ones it had passed, so the day is that of the step it stood on
   if (st && st.v === 1) for (const id of passedBetweenSteps(done, (i) => passed.has(i))) done.add(id);
+  if (st) for (const id of chapterLineMigrate(done, st.flags, (i) => passed.has(i))) done.add(id); // een save van vóór de hoofdstuklijn (28-11)
   return nextStoryStep((id) => done.has(id), (i) => passed.has(i));
 }
 

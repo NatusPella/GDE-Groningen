@@ -138,60 +138,6 @@
   {
    "label": "humor-review",
    "sensitive": false,
-   "chosen": 1,
-   "id": "HE-06",
-   "scene": "F5",
-   "speaker": "TESSA",
-   "context": "De kade aan de Noorderhaven. Tammo zegt dat hij het hier het liefst wil, met haar erbij. Tessa telt de woorden, een knipoog naar de vijf woorden van de Grote Markt.",
-   "shot": "twee-shot op het luik, Tessa telt op haar vingers",
-   "variants": [
-    "Dat waren er vier. Eén te weinig.",
-    "Vier woorden. Op de Grote Markt waren het er vijf.",
-    "Vier. Rikus zou trots zijn.",
-    "Vier woorden. Ik neem ze alle vier."
-   ],
-   "neutral": "Dat was mooi.",
-   "panel": {
-    "votes": [
-     1,
-     2,
-     3
-    ],
-    "reason": "Vijf naar vier is een daling: Tessa telt precies.",
-    "certainty": "laag",
-    "tiebreak": 1
-   }
-  },
-  {
-   "label": "humor-review",
-   "sensitive": false,
-   "chosen": 2,
-   "id": "HE-07",
-   "scene": "F5",
-   "speaker": "TAMMO",
-   "context": "De kade, na Tessa's vraag of ze nu een stel zijn. Tammo verwijst naar Berends tellen van de kus op de Grote Markt als bewijs.",
-   "shot": "close-up Tammo, ernstig, met een eierbal in de hand",
-   "variants": [
-    "Berend telde elf seconden. Dat is officieel.",
-    "Elf seconden, door Berend genoteerd. Dat telt als stel.",
-    "Berend telde elf seconden en een duif telde mee. Dat is officieel.",
-    "Elf seconden. Berend telde. Ik raakte de tel kwijt."
-   ],
-   "neutral": "Ja.",
-   "panel": {
-    "votes": [
-     1,
-     2,
-     3
-    ],
-    "reason": "De duif telt mee: past bij zijn volgers.",
-    "certainty": "laag",
-    "tiebreak": 2
-   }
-  },
-  {
-   "label": "humor-review",
-   "sensitive": false,
    "chosen": 3,
    "id": "HE-08",
    "scene": "F6",

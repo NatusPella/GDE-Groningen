@@ -26,7 +26,6 @@ import { buildPersonMesh } from './models3d_people.js';
 import { BEPPE_LOOK } from './storycast.js';
 import { visitUnlocked, reachedAct } from './beppe_visit_rules.js';
 import { MARK, arcPhase, nudgeDue, echoDue } from './beppe_boog_rules.js';
-import { NEWS } from './beppe_boog_texts.js';
 import { INVITE } from './beppe_visit_texts.js';
 
 const GRACE_S = 4;
@@ -83,12 +82,10 @@ export function arcTick(w, now = (typeof performance !== 'undefined' ? performan
     showCard(w, { kind: 'tip', kicker: 'Beppe', title: INVITE.card.title, body: INVITE.card.body, duration: 8, key: 'beppe-uitnodiging', voice: false });
     return;
   }
-  // the death point passed while playing: the quiet news, once
-  if (st.phase === 'herinnering' && seen !== 'herinnering' && now - firstAt > GRACE_S * 1000 && !m.has(MARK.news)) {
+  // the death point passed while playing (the farewell in Oudwoude): the cutscene told the news itself, so only the mark is set
+  if (st.phase === 'herinnering' && seen !== 'herinnering' && !m.has(MARK.news)) {
     mark(w, MARK.news);
     seen = 'herinnering';
-    w.phoneNotifications.push({ from: NEWS.from, text: NEWS.text, duration: 12 });
-    showCard(w, { kind: 'tip', kicker: NEWS.card.kicker, title: NEWS.card.title, body: NEWS.card.body, duration: 12, key: 'beppe-nieuws', voice: false, important: true });
     return;
   }
   const nudge = nudgeDue(st.snap, m, st.phase);

@@ -91,6 +91,7 @@ export const SPEAKER_TABLE = {
   HILBRAND: sp('hilbrand', 'Hilbrand'),
   DEVRIES: sp('devries', 'Mevrouw De Vries-Jansen'),
   JAAP: sp('jaap', 'Jaap Roorda'),
+  // hoofdstuk 11 tot en met 16 en het slot (09-script-h11h16.md): geen opnames; nieuwe sprekers komen hier
   // Deel 4 (09-script-akte6.md): no recordings
   WILLEMIEN: sp('willemien', 'Willemien'),
   BUURVROUW: sp('buurvrouw', 'Buurvrouw'),
@@ -171,10 +172,10 @@ function applyHumor(scenes) {
 }
 
 export function parseScripts() {
-  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal)\.md$/.test(f)).sort();
+  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h11h16)\.md$/.test(f)).sort();
   const scenes = [];
   for (const f of files) {
-    const act = f === '09-script-voetbal.md' ? 6 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
+    const act = f === '09-script-voetbal.md' ? 6 : f === '09-script-h11h16.md' ? 5 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
     let scene = null;
     for (const raw of fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/)) {
       const h = raw.match(/^## \[([^\]]+)\] (.*)$/);

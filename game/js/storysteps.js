@@ -20,8 +20,9 @@
 // Multiplayer (Samen spelen): the world belongs to whoever opened the game; the step progress and the reward are per
 // player (#429); a guest plays along without the story conversations of another player and a moved mission never
 // blocks a guest at another stage (the gate works per player). Careers are always open to joiners.
-// Saves: the live order is untouched, so no save migration is needed in this round. A step that moves in the live
-// story later gets the ADDED_STEPS / passedBetweenSteps treatment of storyarc.js and a test in the same commit.
+// Saves: a step that moves in the live story gets the ADDED_STEPS / passedBetweenSteps treatment of storyarc.js and a test in the same
+// commit. H11 to H16 and the slot are live since 28-11 (#1380 to #1387); old saves are read in the order of the release before the
+// chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
@@ -126,15 +127,15 @@ export const STORY_STEPS = [
   s('J6', 10, 'westerkwartier', 'Bezoek Beppe aan de deur.', 'Beppe leeft nog: soep, de foto uit de Kiezelweek, hint 5.', null, 'Beppe is er altijd voor hen.', { decision: 'keep', voice: 'recorded', note: 'licht herschreven: Beppe leeft nog' }),
   s('h10-bestelling', 10, 'stad', 'Neem de eerste bestelling van Sander aan.', 'Sander plaatst een bestelling; de stad wint het stadsfeest.', null, 'De stad kent hen en de snackwagen komt dichterbij.', {}),
 
-  // ---- H11 Het recept
-  s('M07', 11, 'stad', 'Haal al het vet van Grunn bij elkaar.', 'Vet is een ingrediënt van Oma\'s recept.', null, 'Het recept heeft vijf ingrediënten uit hun eigen loopbanen.', move),
+  // ---- H11 Het recept (live sinds 28-11, #1380: het recept, de eerste appjes van Mem en de inschrijving voor de Snackprijs, die van M03 hierheen kwam)
+  s('M07', 11, 'stad', 'Haal al het vet van Grunn bij elkaar.', "Vet is een ingrediënt van Oma's recept.", null, 'Het recept heeft vijf ingrediënten uit hun eigen loopbanen.', move),
   s('M08', 11, 'stad', 'Haal het recept op bij Oma Trijntje.', 'Oma: Wat jullie de hele zomer droegen, is mijn recept.', null, 'Het recept is het hart van de snackwagen.', move),
-  s('h11-mem', 11, 'stad', 'Lees de eerste appjes van Mem op Tessa\'s telefoon.', 'Mem appt Tessa voor het eerst; Tessa verzwijgt het, geen ruzie.', 'Mem', 'Mem is Jelles oma en geen vijand.', {}),
+  s('h11-mem', 11, 'stad', "Lees de eerste appjes van Mem op Tessa's telefoon.", 'Mem appt Tessa voor het eerst; Tessa verzwijgt het, geen ruzie.', 'Mem', 'Mem is Jelles oma en geen vijand.', {}),
   s('h11-inschrijving', 11, 'stad', 'Schrijf in voor de Snackprijs.', 'Jelle stempelt zelf hun inschrijving met een kleine zucht.', null, 'De Snackprijs nadert en Jelle zit achter het loket.', {}),
 
-  // ---- H12 De bal
-  s('h12-hoving', 12, 'stad', 'Bezoek mevrouw Hoving in het museum.', 'De Gouden Eierbal staat in het museum; zij zit de jury voor.', 'Mevrouw Hoving', 'De Gouden Eierbal is te zien in het museum.', {}),
-  s('M04', 12, 'stad', 'Kijk van boven naar het museum.', 'Kieken van boven: Bert is al bekend; de bal-lijn begint pas als je Oma\'s 1953 kent.', null, 'Het museum is van boven te bekijken.', move),
+  // ---- H12 De bal (live: de bal onder het doek, het plan bij Henk en de kraak, de slotmotor; de kraak zelf blijft zoals hij was)
+  s('h12-hoving', 12, 'stad', 'Bezoek mevrouw Hoving in het museum.', 'De Gouden Eierbal staat in het museum; wie hem bewaart, tekent de uitslag, en zij gaat op reis.', 'Mevrouw Hoving', 'De Gouden Eierbal is te zien in het museum.', {}),
+  s('M04', 12, 'stad', 'Kijk van boven naar het museum.', "Kieken van boven: Bert is al bekend; de bal-lijn begint pas als je Oma's 1953 kent.", null, 'Het museum is van boven te bekijken.', move),
   s('h12-henk', 12, 'stad', 'Bouw met Henk Pol het plan.', 'Henk bouwt het plan; Tammo houdt de ladder, Tessa de plattegrond.', 'Henk Pol', 'Het plan heeft een ladder en een plattegrond.', {}),
   s('M06', 12, 'stad', 'Kraak het museum.', 'De vitrine is al leeg: Tige tank! - J.; Joost komt drie minuten te laat voor het alarm.', 'Joost Ensing', 'Jelle heeft de bal echt.', move),
 
@@ -145,32 +146,38 @@ export const STORY_STEPS = [
   s('M14', 13, 'oldambt', 'Houd de deurwaarder tegen bij zonsopgang op de dijk.', 'Jelles papier in actie.', null, 'Jelles papier is een wapen.', keep),
   s('J2', 13, 'oldambt', 'Lever een envelop af in Appingedam.', 'Jelles papier.', null, 'Jelle koopt en betaalt met papier.', keep),
   s('W2', 13, 'oldambt', 'Zoek het havenhuis voor later.', 'Een plek voor later in de haven.', null, 'Een havenhuis is een eigen plek.', keep),
+  s('h13-bankje', 13, 'westerkwartier', "Drink thee op Beppe's bankje.", 'Beppe, alleen tegen Tammo: Zeg het niet te laat, jonge. Licht, zonder drama.', null, 'Beppe wacht op iets wat Tammo nog niet zegt.', {}),
   s('T3', 13, 'oldambt', 'Neem de trein naar Winschoten.', 'Past bij de kermis.', null, 'Winschoten heeft een kermis.', move),
-  s('M16', 13, 'oldambt', 'Doe nog eentje dan op de kermis in Winschoten.', 'De kus in de botsauto wordt een bijna; Jelle zonnebril op met een brief in drievoud.', 'Geert', 'Jelle haat hen niet maar bestudeert hen.', rewrite),
+  s('M16', 13, 'oldambt', 'Doe nog eentje dan op de kermis in Winschoten.', 'De kus in de botsauto wordt een bijna (de kermisexploitant stuurt hen eruit); Jelle haat hen niet maar bestudeert hen.', 'Geert', 'Jelle haat hen niet maar bestudeert hen.', rewrite),
 
   // ---- H14 Zuidwaarts
   s('M17', 14, 'veenkolonien', 'Open en dicht de elf bruggen voor Wubbo.', 'De mosterd is een ingrediënt.', 'Wubbo', 'Bruggen openen is een vak.', keep),
-  s('M18', 14, 'westerwolde', 'Zoek wie de camera\'s uitdraaide.', 'Het logboek; consistent met de kraak in H12.', null, 'Het logboek helpt hen.', keep),
+  s('M18', 14, 'westerwolde', "Zoek wie de camera's uitdraaide.", 'Het logboek; consistent met de kraak in H12.', null, 'Het logboek helpt hen.', keep),
   s('J5', 14, 'veenkolonien', 'Haal de Escapade uit de wielklem in Stadskanaal.', 'Jelles papier in actie.', null, 'De Escapade zat in de klem.', keep),
   s('M19', 14, 'westerwolde', 'Rij mee met de stoomtrein voor de jury.', 'Stoomtrein als decor.', null, 'De jury is onderweg.', keep),
+  s('h14-perron', 14, 'veenkolonien', 'Loop naar het perron in Veendam.', 'De stilte-beat: ze reizen elk een andere kant op en missen elkaar op één minuut; een kaartje van een koe, een raamgebaar, geen ruzie.', null, 'Ze missen elkaar maar praten er niet over.', {}),
   s('T4', 14, 'westerwolde', 'Neem de bus naar Bourtange.', 'Tinus en Berend.', 'Tinus', 'Bourtange is de plek van het Beleg.', keep),
   s('M20', 14, 'westerwolde', 'Neem deel aan het Beleg van Bourtange.', 'Mem komt in beeld; de bal is terug; Jelle zegt: Ja, mem.', null, 'Mem is geen vijand.', keep),
   s('M21', 14, 'westerwolde', 'Haal de Escapade terug zonder ruzie.', 'Praktisch uit elkaar en de stilte wordt getoond op het perron.', null, 'Ze missen elkaar maar praten er niet over.', rewrite),
 
   // ---- H15 De wagen
   s('F1', 15, 'westerkwartier', 'Vind een wagen langs de weg.', 'De vondst; Tinus en zijn schuur.', null, 'Er staat een wagen.', keep),
-  s('M22', 15, 'westerkwartier', 'Laat Henk het luik in de wagen bouwen.', 'De naam Tam & Tes; Tammo pandt zijn opa\'s horloge bij Sjabbe.', null, 'De wagen heet Tam & Tes en is van hen.', keep),
+  s('M22', 15, 'westerkwartier', 'Laat Henk het luik in de wagen bouwen.', "De naam Tam & Tes; Tammo pandt zijn opa's horloge bij Sjabbe.", null, 'De wagen heet Tam & Tes en is van hen.', keep),
+  s('h15-horloge', 15, 'stad', "Koop het horloge van Tammo's opa terug.", "Tessa koopt het horloge stiekem terug bij Sjabbe (voorwerp 4); het ligt later in zijn pet.", null, 'Tessa zorgt voor wat Tammo opofferde.', {}),
+  s('h15-jas', 15, 'westerkwartier', 'Hoor Beppe over haar nieuwe jas.', 'Beppe, alleen tegen Tammo: een jas voor een feest (hint 7).', null, 'Beppe komt naar een feest.', {}),
+  s('h15-brief', 15, 'stad', 'Lees de brief van de Commissie in de flat.', 'Jelle schrijft aan de heer en mevrouw Wierenga-Mulder: hij denkt dat ze getrouwd zijn; bezwaartermijn zes weken, helaas drie dagen.', null, 'Jelle denkt dat ze getrouwd zijn.', {}),
   s('F2', 15, 'westerkwartier', 'Maak de eerste bak in de loods in Hoogkerk.', 'Alles uit de loopbanen komt terug.', null, 'De wagen is van hen; de standplaats nog niet.', keep),
 
-  // ---- H16 Het Ontzet
+  // ---- H16 Het Ontzet (de actie, het feest met Jelles ontknoping uit zijn eigen verordening, de stille scène, het afscheid; daarna de aftiteling)
   s('M23', 16, 'stad', 'Leid de colonne naar de stad.', 'Iedereen die ze hielpen komt terug met een voertuig of hulp.', null, 'Iedereen helpt mee.', keep),
-  s('M24', 16, 'stad', 'Haal de Friese vlag van d\'Olle Grieze.', 'De Torenwachter meldt het voor de derde keer.', null, 'Er hangt iets Fries aan d\'Olle Grieze.', keep),
+  s('M24', 16, 'stad', "Haal de Friese vlag van d'Olle Grieze.", 'De Torenwachter meldt het voor de derde keer.', null, "Er hangt iets Fries aan d'Olle Grieze.", keep),
   s('M25', 16, 'stad', 'Doe de proefronde van het recept met alle vijf.', 'Het bod viel tegen; het recept wordt echt.', null, 'Het recept is compleet.', keep),
-  s('M26', 16, 'stad', 'Bevrijd de stad bij het Gronings Ontzet.', 'Jelles ontknoping via zijn eigen verordening; Oma Trijntje erkent Mem.', null, 'Mem en Oma Trijntje krijgen samen de standplaats.', rewrite),
-  s('F3', 16, 'stad', 'Eet soep en eierbal bij de twee oma\'s.', 'De twee oma\'s in één keuken; Beppe op het feest.', null, 'De Gerda is de tweede eierbal.', keep),
+  s('M26', 16, 'stad', 'Bevrijd de stad bij het Gronings Ontzet.', 'Jelles ontknoping via zijn eigen verordening, voorgelezen door Hoofdagent Wolthuis; Oma Trijntje erkent Mem hardop; Kus! wordt weggelachen.', null, 'Mem en Oma Trijntje krijgen samen de standplaats; De Gerda komt op de kaart.', rewrite),
+  s('F3', 16, 'stad', "Eet soep en eierbal bij de twee oma's.", "De twee oma's in één keuken; Beppe op het feest; De Gerda op de kaart.", null, 'De Gerda is de tweede eierbal.', keep),
   s('F4', 16, 'stad', 'Sta achteraan in de rij.', 'Jelle in de rij, zonnebril af.', null, 'Jelle hoort erbij.', keep),
-  s('F5', 16, 'stad', 'Zit een avond voor twee aan de Noorderhaven.', 'De stille scène: weinig woorden, haar hand in zijn zak met de handschoen.', null, 'Ze hoeven het niet uit te leggen.', rewrite),
-  s('E', 16, 'westerkwartier', 'Neem afscheid van Beppe in Oudwoude.', 'Beppe overlijdt na het Ontzet; de begrafenis in Oudwoude en de aftiteling.', null, 'Houd elkaar vast.', { decision: 'rewrite', voice: 'silent', note: 'aanvullen: Beppe\'s overlijden, de aftiteling' }),
+  s('F5', 16, 'stad', 'Zit een avond voor twee aan de Noorderhaven.', 'De stille scène: het horloge in zijn pet, de handschoen terug, de vijf woorden, de koeienbel.', null, 'Ze zijn samen, en iedereen zag het al.', rewrite),
+  s('h16-oudwoude', 16, 'provincie', 'Neem afscheid van Beppe in Oudwoude.', "Beppe overlijdt in de nacht na het Ontzet; de begrafenis in Oudwoude is alleen een scène (geen speelbaar gebied); Tammo en Tessa houden elkaars hand vast; na de aftiteling valt Jelles brief op de mat.", null, 'Houd elkaar vast.', { decision: 'rewrite', voice: 'silent', note: "nieuw live (28-11, #1397): vervangt het overlijden na M06; savemigratie via LEGACY_ANCHOR" }),
+  s('E', 16, 'stad', 'Kijk naar de epiloog en de aftiteling.', 'De epiloog, de aftiteling met de cijfers van de speler en een korte muzikale finale; daarna loopt de wereld door.', null, 'Er is altijd nog iets te doen.', { decision: 'rewrite', voice: 'silent', note: 'de aftiteling rolt achter de epiloog (28-11)' }),
 
   // ---- Nazomer: vrije speeltijd na het slot
   s('M27', 'nazomer', 'stad', 'Pak in voor de verhuizing.', 'Vrije speeltijd; Willemien in Loppersum.', null, 'Het slot is geweest, er is nog genoeg te doen.', keep),

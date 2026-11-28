@@ -74,7 +74,10 @@ const missions = STEPS.filter((s) => s.kind === 'mission');
 // 26 missions of the five acts and the four of Deel 4 (M27-M30, after the epilogue E)
 // the chapter line (28-11) moves M04 behind M05 (H3 before H12): the thirty missions are still M01-M30, in the order of the line
 ok(missions.length === 30 && missions.map((s) => s.id).sort().join() === [...Array(30)].map((_, i) => 'M' + String(i + 1).padStart(2, '0')).join(), '30 main missions, M01-M30');
-ok(missions.map((s) => s.id).slice(0, 6).join() === 'M01,M02,M03,M05,M04,M06' && missions.slice(6).every((s, i) => s.id === 'M' + String(i + 7).padStart(2, '0')), 'the missions follow the chapter line: M05 before M04 until the next chapters move them');
+// H11 to H16 and the slot (28-11, #1380 to #1387): their missions stand in the order of the line, behind everything of H1 to H10, and M27-M30 close the list
+const lineOrder = ['M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30'];
+const missionIds = missions.map((s) => s.id);
+ok(missionIds.slice(0, 3).join() === 'M01,M02,M03' && missionIds.indexOf('M05') === 3 && missionIds.slice(-lineOrder.length).join() === lineOrder.join(), 'the missions follow the chapter line: H1 to H3 first, then H4 to H10, then H11 to H16 and the slot in the order of the line');
 ok(STEPS.filter((s) => /^T\d$/.test(s.id)).length === 5 && STEPS[0].id === 'M00' && STEPS.filter((s) => s.part === 'ontzet').pop().id === 'E' && STEPS[STEPS.length - 1].id === 'F6' && STEPS[STEPS.length - 2].id === 'M30', 'five travel beats, the opening first, the epilogue last of the five acts and Deel 4 after it');
 for (const m of missions) {
   const sc = scenes.filter((q) => q.step === m.id && /^M\d\d\.\d$/.test(q.id));

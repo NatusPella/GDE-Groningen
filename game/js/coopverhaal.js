@@ -8,7 +8,7 @@
 //  2. Is zijn eigen verhaal nog niet bij die stap, dan mag hij meedoen: zijn verhaal springt mee. De stappen ertussen tellen
 //     als overgeslagen (zoals "Sla deze stap over": dezelfde vlaggen, kaarten en uitbetaling), met een spoilerwaarschuwing
 //     en een J/N-bevestiging vooraf.
-import { STEPS, STEP_BY_ID, PARTS, missionIndexOf, missionCode, stepDone, nextStoryStep, stepAvailable, passedBetweenSteps } from './storyarc.js';
+import { STEPS, STEP_BY_ID, PARTS, missionIndexOf, missionCode, stepDone, nextStoryStep, stepAvailable, passedBetweenSteps, chapterLineMigrate } from './storyarc.js';
 
 // een overgeslagen verhaalmissie betaalt dit deel van zijn beloning, op 5 euro (zoals story.js skipCurrent)
 export const SPRONG_DEEL = 0.5;
@@ -37,6 +37,7 @@ function stand(data) {
   const missies = new Set(lijst(m.completed).filter(Number.isInteger));
   const done = new Set(lijst(s.done).filter((id) => STEP_BY_ID.has(id)));
   if (s.v !== 2) for (const id of passedBetweenSteps(done, (i) => missies.has(i))) done.add(id);
+  for (const id of chapterLineMigrate(done, lijst(s.flags), (i) => missies.has(i))) done.add(id); // een save van vóór de hoofdstuklijn (28-11)
   const kaarten = new Set(lijst(s.cards).filter((k) => PARTS[k]));
   return { done, missies, kaarten };
 }
@@ -90,6 +91,7 @@ export function pasVerhaalToe(data, stapId) {
   const completed = new Set(lijst(m0.completed).filter(Number.isInteger));
   // een v:1-save van vóór de tussenstappen: wat hij al voorbij was telt als gedaan (#845)
   if (s0.v !== 2) for (const id of passedBetweenSteps(done, (i) => completed.has(i))) done.add(id);
+  for (const id of chapterLineMigrate(done, flags, (i) => completed.has(i))) done.add(id); // een save van vóór de hoofdstuklijn (28-11)
   const seen = new Set(lijst(m0.seen).filter(Number.isInteger));
   let bonus = 0;
   const missies = [];

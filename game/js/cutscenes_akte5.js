@@ -104,6 +104,9 @@ S.F3 = {
     { on: 'It smakket', actor: 'beppe', anim: 'nod' },
     { on: 'Moi. Het is soep', actor: 'trijntje', anim: 'nod' },
     { on: 'Dat is het menu', actor: 'tessa', anim: 'laugh' },
+    { on: 'En een tweede eierbal', actor: 'tessa', anim: 'point' },
+    { on: 'Dat heb ik jou geleerd', actor: 'mem', anim: 'nod' },
+    { on: 'Naast de mijne', actor: 'trijntje', anim: 'hips' },
   ],
   shots: [CLOSE('Ik ben het niemandsland', 'tammo', { dist: 1.2 }), CLOSE('It smakket', 'beppe', { dist: 1.3 })],
   wide: WIDE([-3.8, 2.4, 2.6], [-2.2, 1.6, 2.1], 'mid:beppe,trijntje@1.2'),
@@ -144,13 +147,13 @@ S.F4 = {
   wide: { from: [-0.4, 1.4, 2.8], to: [1.0, 0.8, 2.4], look: 'mid:tessa,jelle@1.3', fov: 62, until: 1 },
 };
 
-// --- F5 Een avond voor twee: zoet en komisch, het lijstje in de zak van Tammo, twee kratten aan de kade, de duif draait rondjes ---
+// --- F5 Een avond voor twee: de stille scène (28-11): het horloge in zijn pet, de handschoen terug, de vijf woorden, de koeienbel; twee kratten aan de kade, de duif draait rondjes ---
 S.F5 = {
   // regieronde #1325: ze zitten naast elkaar met de rug naar de wagen; elke camera staat aan hun voorkant (de oude dekking stond tussen
   // hen en de wagen: achterhoofden en een wagen die het kader vulde). Avondlicht, warmer vanaf "Zijn we nu een stel".
   coverage: 'front', front: { f: 1.5, h: 1.15, lookH: 1.1, fov: 30 },
   light: 'avond-buiten',
-  lights: [{ on: 'Zijn we nu een stel', light: 'warm-intiem' }],
+  lights: [{ on: 'Ik wil bij jou blijven', light: 'warm-intiem' }],
   duo: { tammo: { at: [3.4, -0.3], face: 180, anim: 'idle', sit: 0.4 }, tessa: { at: [3.4, 0.6], face: 180, anim: 'idle', sit: 0.4 } },
   cast: {},
   props: {
@@ -164,21 +167,19 @@ S.F5 = {
   beats: [
     { on: 'Is dit een afspraak', actor: 'tessa', anim: 'look' },
     { on: 'Het is een gelegenheid', actor: 'tammo', anim: 'shrug' },
-    { on: 'Er hangt een lijstje', actor: 'tessa', anim: 'point' },
-    { on: 'Eten. Wandelen', actor: 'tammo', anim: 'talk' },
-    { on: 'Zeggen dat ik je leuk vind', actor: 'tammo', anim: 'shrug' },
-    { on: 'Waar zet ik mijn hand', actor: 'tessa', anim: 'lean' },
-    { on: 'Hier. Dat is goed', actor: 'tammo', anim: 'nod' },
-    { on: 'Zijn we nu een stel', actor: 'tessa', anim: 'look' },
-    { on: 'Berend telde elf seconden', actor: 'tammo', anim: 'laugh' },
-    { on: 'Hier. Met jou erbij', actor: 'tammo', anim: 'nod' },
-    { on: 'Vier woorden', actor: 'tessa', anim: 'laugh' },
+    { on: 'Het loopt vijf minuten voor', actor: 'tessa', anim: 'point' },
+    { on: 'De goede minuten', actor: 'tammo', anim: 'nod' },
+    { on: 'Je handschoen', actor: 'tammo', anim: 'point' },
+    { on: 'Die zat al een zomer', actor: 'tessa', anim: 'nod' },
+    { on: 'Ik wil bij jou blijven', actor: 'tammo', anim: 'nod' },
+    { on: 'Vijf woorden', actor: 'tessa', anim: 'laugh' },
+    { on: 'Kon veel minder', actor: 'tessa', anim: 'lean' },
   ],
   shots: [
-    { on: 'Zijn we nu een stel', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
+    { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
     // ze zitten (kop op ca. 1,1 m): een gewone close mikt te hoog, dus eigen standpunten met een kijkhoogte
-    { on: 'Hier. Met jou erbij', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },
-    { on: 'Vier woorden', dt: 0.1, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
+    { on: 'Vijf woorden', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },
+    { on: 'Kon veel minder', dt: 0.1, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
   ],
   wide: WIDE([-0.8, 0.4, 1.9], [0.4, 0.2, 1.5], 'mid:tammo,tessa@0.9'),
 };

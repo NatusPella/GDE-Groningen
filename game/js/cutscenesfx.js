@@ -327,8 +327,8 @@ S['story-M26.intro'] = { amb: 'stad', cues: [] };
 S['story-M26.outro'] = {
   amb: 'stad',
   cues: [
-    // the market claps after the kiss
-    { on: 'Dat duurde elf seconden', id: 'ev:applause', strength: 0.9 },
+    // the market claps and laughs once Kus! has been waved away
+    { on: 'Ik tel pas', id: 'ev:applause', strength: 0.9 },
   ],
 };
 S['story-M26.4#7-14'] = {

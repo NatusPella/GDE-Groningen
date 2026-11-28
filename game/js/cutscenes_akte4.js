@@ -437,12 +437,12 @@ S['M26.intro'] = {
   wide: WIDE([-5.5, 4.5, 3.4], [-3.5, 3.2, 2.5], 'mid:berend,tessa@1'),
 };
 S['M26.outro'] = {
-  // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); de vijf woorden, de kus warm, Jelle 's avonds
+  // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); Kus! weggelachen (de vijf woorden zijn naar de stille scène F5 verhuisd, 28-11), Jelle 's avonds
   coverage: 'ots',
-  lights: [{ on: '…Ik heb geen woorden meer', light: 'warm-intiem' }, { on: 'Moai dien, Grinzers', light: 'avond-buiten' }],
+  lights: [{ on: 'Moai dien, Grinzers', light: 'avond-buiten' }],
   cast: {
     rikus: { key: 'rikus', at: [4.4, 2], face: 190, anim: 'idle', bg: true, gest: ['talk', 'point'] },
-    // WP6: Berend telt de kus hardop in de menigte
+    // Berend houdt zijn hand stil: hij telt pas als het gebeurt
     berend: { key: 'berend', at: [5.8, -2.2], face: 190, anim: 'idle', bg: true, gest: ['point', 'nod'] },
   },
   props: {},
@@ -450,31 +450,17 @@ S['M26.outro'] = {
   beats: [
     { on: 0, dt: 0.4, actor: 'rikus', walk: [[3.2, 1.6]], speed: 0.8 },
     { on: 'We schakelen over', actor: 'rikus', anim: 'point' },
-    { on: 'Tammo. Iedereen luistert', actor: 'tessa', anim: 'nod' },
-    { on: '…Woist ja wel', actor: 'tammo', face: 'actor:tessa' },
-    { on: 'Dat telt', actor: 'tessa', anim: 'nod' },
-    { on: 'Ik wil bij jou blijven', actor: 'tammo', anim: 'nod' },
-    { on: 'Vijf woorden', actor: 'tessa', anim: 'laugh' },
-    { on: 'Mien jong', actor: 'tessa', anim: 'hips' },
+    { on: 'Kus!', actor: 'kind', anim: 'cheer' },
+    { on: 'Straks', actor: 'tessa', anim: 'laugh' },
+    { on: 'Kon minder', actor: 'tammo', anim: 'shrug' },
     { on: 'Kon veel minder', actor: 'tessa', anim: 'laugh' },
-    // de kus (M26.17): Tessa stapt naar hem toe, trekt hem aan zijn jas en ze leunen in elkaar; de markt klapt pas daarna
-    { on: 'Kon veel minder', dt: 1.0, actor: 'tessa', walk: [[0, 0.15]], speed: 0.9 },
-    { on: 'Kon veel minder', dt: 1.2, actor: 'tammo', face: 'actor:tessa' },
-    { on: 'Kon veel minder', dt: 2.0, actor: 'tessa', anim: 'lean' },
-    { on: 'Kon veel minder', dt: 2.0, actor: 'tammo', anim: 'lean' },
-    { on: '…Ik heb geen woorden meer', actor: 'tammo', anim: 'shake' },
-    { on: 'Dat duurde elf seconden', actor: 'berend', anim: 'point' },
-    { on: 'Dat duurde elf seconden', dt: 0.3, actor: 'rikus', anim: 'cheer' },
+    { on: 'Ik tel pas', actor: 'berend', anim: 'point' },
+    { on: 'Ik tel pas', dt: 0.6, actor: 'rikus', anim: 'cheer' },
   ],
-  // sleutelscène (de vijf woorden en de kus): close-ups, een reactieshot op Tessa na de zin die ertoe doet en een trage ronde om de kus
+  // een luchtige scène: de menigte roept, zij lacht het weg
   shots: [
-    // #1325: de eerste twee als strakke over-de-schouder (de ander blijft half in beeld: geen spreker buiten beeld bij de wissel)
-    { on: 'Tammo. Iedereen luistert', dt: 0.2, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.5, side: -0.5, fov: 30 },
-    { on: '…Woist ja wel', dt: 0.2, shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.4, side: 0.5, fov: 28 },
-    { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.2, side: -0.35, fov: 24 }, // de vijf woorden: een echte close-up, van voren
-    { on: 'Dat bedoelde ik ook', dt: 0.15, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.3, side: -0.45, fov: 24 },
-    { on: 'Kon veel minder', dt: 1.3, shot: 'dolly', from: [-3.0, 1.9, 1.4], to: [-2.0, 0.9, 1.5], look: 'mid:tammo,tessa@1.45', fov: 38 },
-    { on: '…Ik heb geen woorden meer', dt: 0.2, shot: 'close', target: 'tammo', dist: 1.4, side: -0.35, fov: 28 }, // na de kus: zijn gezicht
+    { on: 'Straks', dt: 0.1, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.4, side: -0.45, fov: 28 },
+    { on: 'Kon veel minder', dt: 0.1, shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.4, side: 0.45, fov: 28 },
   ],
   wide: WIDE([-4.8, 3.4, 2.8], [-2.8, 2.6, 2.1], 'mid:tammo,tessa@1'),
 };
@@ -755,6 +741,8 @@ const JURY_CAST = () => ({
   mem: { key: 'mem', at: [2.2, -1.4], face: 170, anim: 'idle', gest: ['hips', 'nod', 'talk'] },
   trijntje: { key: 'trijntje', at: [1.6, -2.6], face: 160, anim: 'idle', gest: ['talk', 'shrug'] },
   jelle: { key: 'jelle', at: [3.6, -0.6], face: 180, anim: 'idle', gest: ['hips', 'shake', 'shrug'] },
+  hilda: { key: 'hilda', at: [4.0, -1.8], face: 170, anim: 'idle', gest: ['point', 'talk', 'nod'] },
+  hayo: { key: 'hayo', at: [5.2, 0.2], face: 185, anim: 'idle', gest: ['talk', 'point'] },
   jurylid: { key: 'jurylid', at: [4.2, 1.0], face: 190, anim: 'idle', bg: true, gest: ['nod', 'talk'] },
   jury2: { key: 'jurylid', at: [4.6, 2.4], face: 190, anim: 'idle', bg: true, gest: ['nod'] },
   jury3: { key: 'jurylid', at: [4.4, -2.2], face: 170, anim: 'idle', bg: true, gest: ['nod'] },
@@ -814,7 +802,14 @@ S['M26.13'] = {
   beats: [
     { on: 'Gerda. Jouw eierbal', actor: 'trijntje', anim: 'point' },
     { on: 'Trijntje. Dat duurde', actor: 'mem', anim: 'laugh' },
-    { on: 'Zie je?', actor: 'mem', walk: [[1.8, -2.0]], speed: 0.8 },
+    { on: 'Ik hoef geen prijs', actor: 'mem', walk: [[1.8, -2.0]], speed: 0.8 },
+    { on: 'Bezwaar. Mijn Verordening', actor: 'jelle', anim: 'point' },
+    { on: 'Ik heb alle stukken gelezen', actor: 'hilda', anim: 'point' },
+    { on: 'Artikel zes', actor: 'hilda', anim: 'talk' },
+    { on: 'Samen', actor: 'tammo', anim: 'nod' },
+    { on: 'Er ligt nog iets', actor: 'jelle', anim: 'shrug' },
+    { on: 'Een besluit van de voorzitter', actor: 'hayo', anim: 'talk' },
+    { on: 'Helaas drie dagen', actor: 'jelle', anim: 'shrug' },
     { on: 'Hij praat Gronings', actor: 'tammo', anim: 'point' },
     { on: 'Dan is het ernstig', actor: 'tessa', anim: 'laugh' },
     { on: 'De standplaats op de Vismarkt', actor: 'tessa', anim: 'cheer' },

@@ -492,7 +492,7 @@ const STORY = [
     // 18: M03 Het Loket (new story; the lines are the script's, see entryFor)
     npc: 'loketbediende', outroPose: 'hips', ask: 0, textOnly: true,
     intro: [['N', 'Nummer 4117 aan loket A.']],
-    outro: [['N', 'Gefeliciteerd. U bent ingeschreven voor de Noordelijke Snackprijs.']],
+    outro: [['N', 'Gefeliciteerd. U mag officieel werken.']],
     replay: [['N', 'Weer bij ons? Loket B is nog steeds Loket C.']],
     fail: [['A', 'Dicht. Om twaalf uur sloot het loket.'], ['T', 'Loket B was Loket C.']],
   },

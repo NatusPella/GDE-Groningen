@@ -7,7 +7,7 @@
 // Tammo and Tessa trade places at its start, behind a short fade. After the
 // built story the last step's character stays.
 
-import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, nextStoryStep, passedBetweenSteps, FINALE_PART } from './storyarc.js';
+import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
 import { makeTick } from './tickbudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
@@ -60,8 +60,11 @@ import { refreshDayNight } from './daynight.js';
 import { getTrainTripCount, getStationsForRender } from './stationtravel.js';
 import { getEierballen } from './achievementtracker.js';
 import { queueFjordReveal, getChallengeProgress, isChallengeActive } from './postgame.js';
-import { isUnlocked } from './achievements.js';
-import { endingProgress, creditsDue, endingLeftText } from './ending.js';
+import { isUnlocked, getStat } from './achievements.js';
+import { gatherCreditsStats, creditsStatRows } from './creditsstats.js';
+import { shotNames } from './oudwoudescene.js';
+import { registerMusicProbe } from './scenariomusic.js';
+import { endingProgress, creditsDue, endingLeftText, creditsMoment, aftitelingDue } from './ending.js';
 import { getPadelMatchCount, getPadelSpotsForRender } from './padel.js';
 import { FUN_GOALS, initStoryFun, updateStoryFun, storyFunDone, storyFunBusy, hideoutStep, hideoutChoices, playStepScene } from './storyfun.js';
 import { EIKEA_GOALS, updateStoryEikea, waiveEikea, initStoryEikea } from './storyeikea.js';
@@ -69,7 +72,7 @@ import { THIRD_PARTY_CARDS } from './credits.js';
 import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
-import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene } from './storytext.js';
+import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
 import { openingBlockers, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
 import { updateStoryTalk, stopTalk, playTalk } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
@@ -85,6 +88,14 @@ import { hoofdspeler } from './players.js';
 let studioMod = null, sceneMod = null;
 import('./radiostudio.js').then((m) => { studioMod = m; }).catch(() => {});
 import('./scene3d.js').then((m) => { sceneMod = m; }).catch(() => {});
+// The set of the farewell in Oudwoude (oudwoude.js, three.js from the CDN) and, for the credits' own numbers, the play time and the snack van;
+// lazy like the studio, and only in the browser, so Node checks can import this file.
+let oudMod = null, saveMod = null, bezitMod = null;
+import('./oudwoude.js').then((m) => { oudMod = m; }).catch(() => {});
+if (typeof window !== 'undefined') {
+  import('./savegame.js').then((m) => { saveMod = m; }).catch(() => {});
+  import('./bezitlive.js').then((m) => { bezitMod = m; }).catch(() => {});
+}
 
 function openStudio() {
   const scene = sceneMod && sceneMod.getScene && sceneMod.getScene();
@@ -119,7 +130,8 @@ let rt = freshRuntime();
 
 function freshState() {
   // gate: de ontgrendelpoort (unlockgate.js, #1131); undefined = een oude save, alles open (migratieregel)
-  return { done: new Set(), skipped: new Set(), fails: {}, waived: new Set(), voorschot: new Set(), cards: new Set(), flags: new Set(), gate: undefined };
+  // flags: a new game is made with the chapter line (storyarc.js CHAPTER_LINE_FLAG); only an older save lacks it and is read in the old order once
+  return { done: new Set(), skipped: new Set(), fails: {}, waived: new Set(), voorschot: new Set(), cards: new Set(), flags: new Set([CHAPTER_LINE_FLAG]), gate: undefined };
 }
 
 function freshRuntime() {
@@ -283,6 +295,21 @@ const GOALS = {
   // the step is done as soon as the finale's mission has been told
   epilogue: {
     met: () => !isMissionActive() && !isCinematicActive() && sinceCinematic() > 1 && !narrativeBusy() && !world.pigeonMode && !world.pendingRespawn,
+    place: () => null,
+  },
+  // h16-oudwoude (#1397): the farewell of Beppe, a cutscene only (oudwoude.js, a closed set; no playable area). It plays once it is calm; the step
+  // is done when it ran out or was skipped. Without the set (the module did not load) the same lines play over the orbit of the city.
+  afscheid: {
+    begin: (st, b) => { b.phase = 'wacht'; },
+    met: (st, b) => {
+      if (b.phase === 'klaar') return true;
+      if (b.phase === 'speelt') return false;
+      const calm = !isMissionActive() && !isCinematicActive() && sinceCinematic() > 1 && !narrativeBusy() && !world.pigeonMode && !world.pendingRespawn;
+      if (!calm || !storyDataReady()) return false;
+      if (playAfscheid(st, b)) b.phase = 'speelt';
+      else if (world.time - rt.enteredAt > 600) b.phase = 'klaar'; // the scene can never block the story: after ten minutes of trying, the step passes
+      return false;
+    },
     place: () => null,
   },
   egg: {
@@ -700,6 +727,10 @@ const TERUGBLIK = [
   ['Elf seconden', 'Berend telde mee'],
   ['Soep met een eierbal', 'Grunn en Fryslân aan één tafel'],
   ['De duiven', 'stonden weer in de rij'],
+  // de aftiteling van het slot (28-11): grappen uit het hele verhaal, elk met een herkomst in het script (scripts/akte5_slot_test.mjs)
+  ['Goud', 'zei Berend. Trede twee van de ladder'],
+  ['Zes weken', 'bezwaartermijn. Helaas drie dagen'],
+  ['Eén duif', 'wilde alleen naar Tammo'],
 ];
 
 const FINALE_SPOT = [160.64, 68.15];
@@ -798,7 +829,7 @@ function playFinale(part) {
   const orbit = finaleShot(0);
   const ok = playCinematic({
     id: 'story-card', priority: 2, duration: at + 0.6, pause: true, letterbox: true, skippable: true, hideHud: true,
-    kicker: 'Epiloog · september', title: 'Alles voor één eierbal', cardFor: 3, lines,
+    kicker: 'Epiloog', title: 'Alles voor één eierbal', cardFor: 3, lines,
     onStart: () => { studio = openStudio(); },
     onEnd: () => { if (studio) studio.dispose(); studio = null; },
     // lines are timed to their recordings, so attachVoices keeps these times
@@ -818,6 +849,8 @@ function playFinale(part) {
   // then the snackwagen comes out from under its sheet and Tessa drives off in it
   queueFjordReveal(world);
   state.cards.add(part);
+  // the credits roll right behind the epilogue, once (28-11): the numbers, the look back and the scene after them; the old 'everything done' moment is now a short closing card
+  if (aftitelingDue({ aftiteling: state.flags.has('aftiteling') }) && playCredits()) state.flags.add('aftiteling');
   const left = endingLeftText(getEnding());
   phone(SERIES, left
     ? `Het verhaal is uit, Grunn nog niet. Nog ${left} te gaan, dan pas mag de aftiteling. Alles staat in het menu onder Activiteiten.`
@@ -842,12 +875,12 @@ function getEnding() {
 }
 
 export function getStoryEnding() {
-  return { ...getEnding(), credits: state.flags.has('credits') };
+  return { ...getEnding(), credits: state.flags.has('credits') || state.flags.has('aftiteling') };
 }
 
 // "Aftiteling bekijken" in the pause menu: plays once the menu has closed.
 export function requestCredits() {
-  if (!state.flags.has('credits')) return false;
+  if (!state.flags.has('credits') && !state.flags.has('aftiteling')) return false;
   rt.creditsPending = true;
   return true;
 }
@@ -867,18 +900,103 @@ function creditShot(k) {
   };
 }
 
+// The scenes of the script with their lines, for the numbers of the credits (storytext.js allScenes).
+const creditScenes = () => (typeof allScenes === 'function' ? allScenes() : []);
+
+// The numbers of this save for the credits: local only, never sent (creditsstats.js). A counter that is missing drops its line.
+function creditStatCards() {
+  let snack = null;
+  try { snack = bezitMod && bezitMod.snackState ? bezitMod.snackState() : null; } catch (e) { snack = null; }
+  let seconds = 0;
+  try { seconds = saveMod && saveMod.getPlaySeconds ? saveMod.getPlaySeconds() : 0; } catch (e) { seconds = 0; }
+  return creditsStatRows(gatherCreditsStats({ playSeconds: seconds, getStat, jobs: getSideJobList(), snack, scenes: creditScenes(), stepDone: (id) => state.done.has(id) }));
+}
+
+// The lines of a script scene, timed to be read: { lines: [{ speaker, text, at, dur }], end }.
+function timedScene(id, at = 2.6) {
+  const sc = storyScene(id);
+  if (!sc) return null;
+  const lines = sc.lines.filter((l) => l.channel !== 'app-stil').map((l) => {
+    const v = lineVoiceFor(l.speaker, l.text);
+    const dur = !v ? readingTime(l.text) : Math.max(v.dur + 0.3, 1.6);
+    const out = { speaker: l.manner ? `${l.speaker} (${l.manner})` : l.speaker, text: l.text, at, dur };
+    at += dur + 0.3;
+    return out;
+  });
+  return { lines, end: at };
+}
+
+// h16-oudwoude: the farewell of Beppe as a cutscene in the closed set of Oudwoude (oudwoude.js); false when it cannot start (try again later).
+function playAfscheid(step, b) {
+  const t = timedScene(step.goal.scene || 'h16-oudwoude');
+  if (!t || !t.lines.length) return false;
+  const p = hoofdspeler(world);
+  const names = shotNames(t.lines.map((l) => ({ speaker: l.speaker })));
+  const orbit = finaleShot(12);
+  let set = null, prev = '';
+  return playCinematic({
+    id: 'story-afscheid', priority: 2, duration: t.end + 3.6, pause: true, letterbox: true, skippable: true, hideHud: true,
+    kicker: 'Oudwoude', title: 'Afscheid van Beppe', cardFor: 2.4, lines: t.lines,
+    onStart: () => {
+      rt.afscheidOn = true;
+      const scene = sceneMod && sceneMod.getScene && sceneMod.getScene();
+      if (oudMod && scene) { try { set = oudMod.buildOudwoude(p.x, p.y); scene.add(set.group); } catch (e) { set = null; console.error('oudwoude', e); } }
+    },
+    onEnd: () => {
+      rt.afscheidOn = false;
+      if (set) { try { set.dispose(); } catch (e) { /* opruimen mag nooit falen */ } set = null; }
+      b.phase = 'klaar';
+    },
+    shot: (u, tt) => {
+      if (!set) return orbit(u, tt);
+      let k = t.lines.findIndex((l) => tt < l.at + l.dur + 0.25);
+      if (k < 0) k = t.lines.length - 1;
+      const l = t.lines[k];
+      set.tick(tt, t.end + 0.4);
+      const pose = set.shot(names[k], Math.max(0, Math.min(1, (tt - l.at + 1) / (l.dur + 1.6))));
+      pose.cut = names[k] !== prev;
+      prev = names[k];
+      return pose;
+    },
+  });
+}
+
+// The music of the two slot moments (scenariomusic.js): the warm loop under the farewell, the finale loop under the credits.
+registerMusicProbe('afscheid', () => !!rt.afscheidOn);
+registerMusicProbe('aftiteling', () => !!rt.creditsOn);
+
 function playCredits() {
   const q = (spec) => playCinematic({ id: 'story-credits', priority: 2, pause: true, letterbox: true, skippable: true, hideHud: true, queue: true, ...spec });
-  const ok = q({ duration: 5, big: 'Alles voor één eierbal', kicker: GAME_TITLE, shot: finaleShot(40) });
+  const ok = q({ duration: 5, big: 'Alles voor één eierbal', kicker: GAME_TITLE, shot: finaleShot(40), onStart: () => { rt.creditsOn = true; } });
   if (!ok) return false;
-  // de terugblik van het verhaal-eind (korte grappen), dan de namen
+  // de terugblik van het verhaal-eind (korte grappen), de cijfers van deze speler (alleen lokaal), dan de namen
   TERUGBLIK.forEach(([big, role], k) => q({ duration: 3.2, kicker: role, title: big, cardFor: 3.2, shot: creditShot(k + 2) }));
-  const lang = (CREDITS.length + TERUGBLIK.length) * 3.2;
+  let stats = [];
+  try { stats = creditStatCards(); } catch (e) { stats = []; }
+  stats.forEach(([big, role], k) => q({ duration: 3.4, kicker: role, title: big, cardFor: 3.4, shot: creditShot(k + 1) }));
+  const lang = (CREDITS.length + TERUGBLIK.length + stats.length) * 3.2;
   CREDITS.forEach(([name, role], k) => q({ duration: 3.2, kicker: role, title: name, cardFor: 3.2, shot: creditShot(k) }));
   q({ duration: 4.5, logo: true, shot: finaleShot(46 + lang) });
   q({ duration: 4, big: 'Einde', kicker: 'Grunn is van jou', shot: finaleShot(50.5 + lang) });
   playDedication(q, 54.5 + lang);
+  queueNaCredits(q, 76 + lang);
   return true;
+}
+
+// The scene after the credits (h16-nacredits): Jelle's letter on the mat of the flat in Paddepoel. A slow orbit around the flat with the lines
+// as subtitles; the credits' music stops with the last card.
+function queueNaCredits(q, t0) {
+  const t = timedScene('h16-oudwoude.2', 2.4);
+  const home = getHomeForRender()[0];
+  const orbit = finaleShot(t0);
+  const flat = (u, tt) => {
+    if (!home) return orbit(u, tt);
+    const a = 0.9 + tt * 0.07;
+    return { position: { x: home.x + Math.cos(a) * 16, y: home.y + Math.sin(a) * 16, z: 38 }, lookAt: { x: home.x, y: home.y, z: 33 }, fov: 46 };
+  };
+  const end = () => { rt.creditsOn = false; };
+  if (!t || !t.lines.length) { q({ duration: 0.5, onEnd: end }); return; }
+  q({ duration: t.end + 2.4, kicker: 'Na de aftiteling', title: 'Post', cardFor: 2.2, lines: t.lines, shot: flat, onEnd: end });
 }
 
 // #832: a quiet dedication after the ending. There are no recordings, so the
@@ -901,6 +1019,11 @@ function playDedication(q, t0) {
   q({ duration: 4.5, big: R.closing.fries, kicker: R.closing.nl, shot: finaleShot(t0 + 17.5) });
 }
 
+// The short closing image of the 'everything done' moment, now that the credits have rolled behind the epilogue.
+function playSlotbeeld() {
+  return playCinematic({ id: 'story-slotbeeld', priority: 2, duration: 6, pause: true, letterbox: true, skippable: true, hideHud: true, big: 'Alles gedaan', kicker: 'Grunn is van jou', shot: finaleShot(120) });
+}
+
 function updateCredits(dt, w) {
   const busy = isMissionActive() || isChallengeActive() || isCinematicActive() || narrativeBusy() || w.pigeonMode || w.pendingRespawn || isBannerUp();
   if (busy) return;
@@ -910,7 +1033,15 @@ function updateCredits(dt, w) {
   }
   if ((rt.endingT = (rt.endingT || 0) - dt) > 0) return;
   rt.endingT = 1;
-  if (!creditsDue(getEnding(), { seen: state.flags.has('credits') })) return;
+  const moment = creditsMoment(getEnding(), { seen: state.flags.has('credits'), aftiteling: state.flags.has('aftiteling') });
+  if (!moment) return;
+  // the credits rolled right behind the epilogue (flag 'aftiteling'): this moment is a short closing card; a save from before keeps the old behaviour
+  if (moment === 'slotbeeld') {
+    if (!playSlotbeeld()) return;
+    state.flags.add('credits');
+    phone(SERIES, 'Alles gedaan. Echt alles. Grunn is van jou. De aftiteling staat nog steeds bij Overzicht.', 8);
+    return;
+  }
   if (!playCredits()) return;
   state.flags.add('credits');
   phone(SERIES, 'Alles gedaan. Echt alles. Grunn is van jou. Klap je telefoon open: de aftiteling staat bij Overzicht.', 8);
@@ -1383,12 +1514,15 @@ export function applyStorySave(d) {
   // a v:1 save predates A1/A2: close a between-step only when that save had already passed it, so a player who
   // stood before it still gets the side activity (#845)
   if (d.v === 1) done.push(...passedBetweenSteps(done, isMissionCompleted));
+  // a save from before the chapter line (28-11) is read in the old order once: the moved and new steps it had passed count as done
+  done.push(...chapterLineMigrate(done, d.flags, isMissionCompleted));
   state.done = new Set(done);
   state.skipped = new Set(ids(d.skipped));
   state.voorschot = new Set(ids(d.voorschot));
   state.waived = new Set((Array.isArray(d.waived) ? d.waived : []).filter((k) => typeof k === 'string'));
   state.cards = new Set((Array.isArray(d.cards) ? d.cards : []).filter((k) => PARTS[k]));
   state.flags = new Set((Array.isArray(d.flags) ? d.flags : []).filter((k) => typeof k === 'string'));
+  state.flags.add(CHAPTER_LINE_FLAG);
   for (const fl of milestoneFlagsForDone(state.done)) state.flags.add(fl);   // een oude save krijgt de mijlpalen van wat hij al deed (#1136)
   for (const [id, n] of Object.entries(d.fails || {})) if (STEP_BY_ID.has(id) && Number.isFinite(n)) state.fails[id] = Math.min(99, Math.max(0, Math.floor(n))); // verfijning 22-11: een kapotte save mag geen negatief of absurd aantal mislukkingen geven
   // no frame with the old save's kisses (player.js runs before updateStory)

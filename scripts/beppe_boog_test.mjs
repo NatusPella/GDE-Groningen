@@ -25,12 +25,13 @@ const set = (...ids) => new Set(ids);
 const visits = (k) => Array.from({ length: k }, (_, i) => MARK.visit(i + 1));
 
 // --- de plekken in de verhaalketen -------------------------------------------------------------------
-ok(idx(STEP.unlock) >= 0 && idx(STEP.nudge1) > idx(STEP.unlock) && idx(STEP.death) > idx(STEP.nudge1) && idx(STEP.deathFallback) > idx(STEP.death), 'ontgrendelen < wenk < overlijden < terugvaloptie, in de volgorde van het verhaal');
-ok(STEPS[idx(STEP.death)].part === 'kop' && STEPS[idx(STEP.deathFallback)].part === 'romp', 'het overlijden valt op het eind van akte 1 (M06), de terugvaloptie in akte 2 (M08)');
-ok(idx(STEP.death) - idx(STEP.unlock) >= 4, 'een paar missies tussen de uitnodiging en het overlijden', String(idx(STEP.death) - idx(STEP.unlock)));
-ok(ECHOES.every((e) => idx(e.step) > idx(STEP.deathFallback)), 'de echo\'s komen na het overlijden in het verhaal');
+// 28-11 (#1397): Beppe leeft door tot het slot; het overlijden valt op de stap h16-oudwoude (de begrafenis in Oudwoude, alleen een scène)
+ok(idx(STEP.unlock) >= 0 && idx(STEP.nudge1) > idx(STEP.unlock) && idx(STEP.nudge2) > idx(STEP.nudge1) && idx(STEP.death) > idx(STEP.nudge2), 'ontgrendelen < wenk < tweede wenk < overlijden, in de volgorde van het verhaal');
+ok(STEP.death === 'h16-oudwoude' && STEPS[idx(STEP.death)].goal.type === 'afscheid' && STEPS[idx(STEP.death) - 1].id === 'F5' && STEPS[idx(STEP.death) + 1].id === 'E', 'het overlijden valt na de stille scène (F5) en voor de epiloog (E), niet meer na M06');
+ok(STEPS[idx(STEP.death)].part === 'ontzet', 'het overlijden hoort bij het slot');
+ok(ECHOES.every((e) => idx(e.step) > idx(STEP.death)), 'de echo\'s komen na het overlijden in het verhaal');
 
-ok(MAX_ALIVE_VISITS === 3, 'Beppe is er voor twee of drie bezoeken');
+ok(MAX_ALIVE_VISITS === 3, 'het aantal bezoekmerken dat voor de begroeting telt is ongewijzigd (ze is er nu tot het slot, niet meer voor twee of drie bezoeken)');
 // --- de fase ------------------------------------------------------------------------------------------------
 {
   const none = { done: [], completed: [] };
@@ -38,18 +39,15 @@ ok(MAX_ALIVE_VISITS === 3, 'Beppe is er voor twee of drie bezoeken');
   ok(arcPhase(snapTo('M00'), set()) === 'dicht', 'na de opening: dicht');
   ok(arcPhase(snapTo('M01'), set()) === 'levend', 'na M01: Beppe leeft, het huis is open');
   ok(arcPhase(snapTo('M05'), set()) === 'levend', 'M05: levend');
-  ok(arcPhase(snapTo('M06'), set()) === 'levend', 'M06 klaar maar nooit bij haar geweest: ze leeft nog (ze sterft niet voor je haar kent)');
-  ok(arcPhase(snapTo('M06'), set(MARK.first, ...visits(1))) === 'levend', 'M06 klaar en één keer geweest: nog levend (niet meteen na de eerste ontmoeting)');
-  ok(arcPhase(snapTo('M06'), set(MARK.first, ...visits(2))) === 'herinnering', 'M06 klaar, kennismaking en twee bezoeken: de herinnering');
-  ok(arcPhase(snapTo('M03'), set(MARK.first, ...visits(3))) === 'levend', 'voor M04 sterft ze niet, hoe vaak je ook komt');
-  ok(arcPhase(snapTo('M04'), set(MARK.first, ...visits(2))) === 'levend', 'M04 met twee bezoeken: nog levend');
-  ok(arcPhase(snapTo('M04'), set(MARK.first, ...visits(3))) === 'herinnering', 'drie bezoeken (de ontmoeting en twee korte) en M04: het afscheid komt, ze blijft niet eindeloos');
-  ok(arcPhase(snapTo('M05'), set(MARK.first, ...visits(1))) === 'levend', 'na één bezoek nooit meteen het afscheid');
-  ok(arcPhase(snapTo('M07'), set(MARK.first, ...visits(2))) === 'herinnering', 'M07: met twee bezoeken de herinnering');
-  ok(arcPhase(snapTo('M08'), set()) === 'herinnering', 'M08 klaar zonder ooit te komen: het verhaal moet door, de herinnering');
-  ok(arcPhase(snapTo('M20'), set()) === 'herinnering' && arcPhase(snapTo('E'), set()) === 'herinnering', 'een save ver in het verhaal: direct de herinnering');
+  ok(arcPhase(snapTo('M06'), set()) === 'levend', 'M06 klaar maar nooit bij haar geweest: ze leeft nog');
+  ok(arcPhase(snapTo('M06'), set(MARK.first, ...visits(2))) === 'levend', 'M06 klaar, kennismaking en twee bezoeken: ze leeft nog (het overlijden is naar het slot verhuisd)');
+  ok(arcPhase(snapTo('M04'), set(MARK.first, ...visits(MAX_VISIT_MARKS))) === 'levend', 'hoe vaak je ook komt: nog levend');
+  ok(arcPhase(snapTo('M20'), set(MARK.first, ...visits(3))) === 'levend' && arcPhase(snapTo('M26'), set()) === 'levend' && arcPhase(snapTo('F5'), set()) === 'levend', 'tot en met de stille scène (F5) leeft ze, wat er ook gebeurde');
+  ok(arcPhase(snapTo('h16-oudwoude'), set()) === 'herinnering', 'na het afscheid in Oudwoude: de herinnering');
+  ok(arcPhase(snapTo('E'), set()) === 'herinnering' && arcPhase(snapTo('M27'), set()) === 'herinnering', 'in de epiloog en de nazomer: de herinnering');
   // een oude save: geen merken, ver voorbij het overlijden
-  ok(arcPhase({ done: ['M00', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09'], completed: [] }, undefined) === 'herinnering', 'een bestaande save voorbij het overlijden: herinnering, zonder migratie');
+  ok(arcPhase({ done: ['M00', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09'], completed: [] }, undefined) === 'levend', 'een oude save die na M06 al in de herinnering zat (de oude regel) leeft nu weer tot het slot');
+  ok(arcPhase({ done: ['M26', 'F3', 'F4', 'F5', 'E', 'M27'], completed: [] }, set(MARK.first, MARK.news, MARK.farewell)) === 'herinnering', 'een save voorbij het slot met de merken van de oude herinnering: de herinnering (geen tweede nieuws, geen tweede afscheid)');
   ok(arcPhase({ done: ['M00', 'M01', 'M02'], completed: [] }, undefined) === 'levend', 'een bestaande save tussen uitnodiging en overlijden: de levende variant');
   ok(arcPhase({ done: ['M00'], completed: [] }, undefined) === 'dicht', 'een bestaande save voor M01: dicht');
   // de fase wordt nooit minder: elke verhaalstap verder geeft dezelfde of een latere fase
@@ -82,11 +80,11 @@ ok(MAX_ALIVE_VISITS === 3, 'Beppe is er voor twee of drie bezoeken');
   ok(nudgeDue(snapTo('M06'), set(MARK.nudge(1), ...visits(2)), 'levend') === null, 'wie twee keer was heeft geen wenk nodig');
   ok(nudgeDue(snapTo('M06'), set(), 'herinnering') === null && nudgeDue(snapTo('M06'), set(), 'dicht') === null, 'alleen terwijl ze leeft');
   // de echo's
-  ok(echoDue(snapTo('M08'), set(), 'herinnering') === null, 'geen echo voor zijn stap');
-  const e1 = echoDue(snapTo('M09'), set(), 'herinnering');
-  ok(e1 && e1.id === 'e-m09', 'de eerste echo na M09');
-  ok(echoDue(snapTo('M09'), set(MARK.echo('e-m09')), 'herinnering') === null, 'een echo komt één keer');
-  ok(echoDue(snapTo('M09'), set(), 'levend') === null, 'geen echo terwijl ze leeft');
+  ok(echoDue(snapTo('E'), set(), 'herinnering') === null, 'geen echo voor zijn stap');
+  const e1 = echoDue(snapTo('M27'), set(), 'herinnering');
+  ok(e1 && e1.id === 'e-m09', 'de eerste echo in de nazomer (M27)');
+  ok(echoDue(snapTo('M27'), set(MARK.echo('e-m09')), 'herinnering') === null, 'een echo komt één keer');
+  ok(echoDue(snapTo('M27'), set(), 'levend') === null, 'geen echo terwijl ze leeft');
   ok(ECHOES.length <= 3, 'zeer sporadisch: hooguit drie echo\'s in het hele verhaal');
 }
 

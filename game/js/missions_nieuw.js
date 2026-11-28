@@ -62,14 +62,14 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       // M03 Het Loket: a queue puzzle on foot. Jelle bought the queue, so from his scene on the clock runs faster.
       type: 'stages',
       label: 'Het Loket',
-      intro: ['Het Loket in het Stadhuis aan de Grote Markt: om twaalf uur sluit de inschrijving voor de Noordelijke Snackprijs, en het loket neemt alleen contant.', 'De rij staat binnen in de hal. Trek een wachtnummer, haal formulier 7B en de stempel, en schrijf in. Voor twaalf uur.'],
-      outro: 'Ingeschreven voor de Noordelijke Snackprijs. Jelle wil de Gouden Eierbal: pak hem eerst. Nieuw doel: naar Bert op het Stationsplein.',
+      intro: ['Het Loket in het Stadhuis aan de Grote Markt: om twaalf uur sluit het loket, en het loket neemt alleen contant. Zonder werkbewijs mag niemand officieel werken.', 'De rij staat binnen in de hal. Trek een wachtnummer, haal formulier 14-B en de stempel, en haal je werkbewijs op. Voor twaalf uur.'],
+      outro: 'Het werkbewijs is gestempeld: jullie mogen officieel werken. Nieuw doel: de Grote Markt, daar hoor je wat de stad doet.',
       // #664: geen ruime fail-timer meer; binnen een minuut is de medaille-eis (tag 'snel').
       timeLimit: null,
       medalTime: 180, // de klok loopt ook tijdens de gesprekken (ca. twee minuten); 1:00 haalde niemand
       tagRows: { snel: ['Medaille', 'Binnen 3:00: het Loket op tijd'] },
       tagAdjust: { snel: 40 },
-      costRow: ['Inschrijfgeld', '-€150, contant betaald'],
+      costRow: ['Leges werkbewijs', '-€150, contant betaald'],
       reward: 0,
       onFoot: true,
       aaa: true, // AAA akte 1: een voltooide stap klinkt
@@ -84,10 +84,10 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
           label: 'Wacht in de rij tot je nummer komt', say: 'Blijf in de rij staan tot 4117 wordt omgeroepen.',
           // AAA akte 1: de vier delen van het loket in één regel, en dat het wachten vanzelf gaat
           kaart: {
-            doel: 'Schrijf in voor de Noordelijke Snackprijs',
+            doel: 'Haal het werkbewijs bij het loket',
             druk: 'binnen drie minuten geeft een medaille',
             regels: [
-              { type: 'stappen', inv: { label: 'Het loket', klaar: 0, stappen: [{ icoon: 'klok', label: 'Wacht in de rij' }, { icoon: 'pakje', label: 'Formulier 7B' }, { icoon: 'hand', label: 'Stempel' }, { icoon: 'pakje', label: 'Inschrijven' }] }, na: 3, duur: 8 },
+              { type: 'stappen', inv: { label: 'Het loket', klaar: 0, stappen: [{ icoon: 'klok', label: 'Wacht in de rij' }, { icoon: 'pakje', label: 'Formulier 14-B' }, { icoon: 'hand', label: 'Stempel' }, { icoon: 'pakje', label: 'Werkbewijs' }] }, na: 3, duur: 8 },
             ],
           },
         },
@@ -98,12 +98,12 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
         {
           // #962: de twee loketbezoeken zijn korte keuzes aan de balie, geen puzzel
           // met een afloop; een verkeerd antwoord is een gemeentegrap, geen mislukking.
-          kind: 'choice', set: 'loket', kicker: 'Loket A', label: 'Haal formulier 7B bij loket A',
+          kind: 'choice', set: 'loket', kicker: 'Loket A', label: 'Haal formulier 14-B bij loket A',
           talk: { ids: ['M03.3'], from: 0, to: 4, delay: 1.2 },
           rounds: [
             { who: 'Loketbediende', text: 'Welk formulier had u nodig?', options: [
-              { label: 'Formulier 7B, in drievoud.', reply: 'In drievoud. Niet vouwen, dat staat er niet voor niets.' },
-              { label: 'Formulier 7B, maar dan gevouwen.', reply: 'Gevouwen? Dan is het formulier 7C. Dat bestaat niet.' },
+              { label: 'Formulier 14-B, in drievoud.', reply: 'In drievoud. Niet vouwen, dat staat er niet voor niets.' },
+              { label: 'Formulier 14-B, maar dan gevouwen.', reply: 'Gevouwen? Dan is het formulier 14-C. Dat bestaat niet.' },
               { label: 'Het formulier van de fiets.', reply: 'Dat is loket B. Loket B is vandaag loket A.' },
             ] },
           ],
@@ -120,9 +120,9 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
           ],
         },
         {
-          kind: 'hold', set: 'loket', target: loket('rij', 'Het Loket: inschrijven'), radius: 6, time: 4,
-          ticks: ['Formulier 7B, de stempel en honderdvijftig euro contant.', 'Ingeschreven. Nummer 4117 is klaar.'],
-          label: 'Schrijf in bij de balie', say: 'Alles bij elkaar: nu inschrijven, honderdvijftig euro contant.', pay: 150, paid: 'Inschrijving Noordelijke Snackprijs', payShort: ' Tessa legt de rest bij.',
+          kind: 'hold', set: 'loket', target: loket('rij', 'Het Loket: werkbewijs'), radius: 6, time: 4,
+          ticks: ['Formulier 14-B, de stempel en honderdvijftig euro contant.', 'Gestempeld. Nummer 4117 is klaar.'],
+          label: 'Haal het werkbewijs bij de balie', say: 'Alles bij elkaar: nu het werkbewijs, honderdvijftig euro contant.', pay: 150, paid: 'Leges werkbewijs', payShort: ' Tessa legt de rest bij.',
         },
       ],
     },
@@ -131,8 +131,8 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       type: 'deliver',
       label: 'Nul krassen, vijftienhonderd punten',
       triggerRadius: 6,
-      intro: ['Je hebt uiterlijk morgen honderdvijftig euro nodig voor de inschrijving van de Noordelijke Snackprijs. Een streamer betaalt honderdvijftig voor stunts. Berend Bos betaalt vijftig voor zijn bakkie.', 'Doel: haal vijftienhonderd stuntpunten op de Grote Markt. Parasols en kliko\'s geven punten; krassen kosten je geld. Breng het bakkie daarna heel naar het Boterdiep.'],
-      outro: 'Honderdvijftig op de pas, vijftig van Berend. Nieuw doel: morgenochtend pinnen en inschrijven bij Het Loket.',
+      intro: ['Je hebt uiterlijk morgen honderdvijftig euro nodig voor het werkbewijs bij Het Loket. Een streamer betaalt honderdvijftig voor stunts. Berend Bos betaalt vijftig voor zijn bakkie.', 'Doel: haal vijftienhonderd stuntpunten op de Grote Markt. Parasols en kliko\'s geven punten; krassen kosten je geld. Breng het bakkie daarna heel naar het Boterdiep.'],
+      outro: 'Honderdvijftig op de pas, vijftig van Berend. Nieuw doel: morgenochtend pinnen en het werkbewijs halen bij Het Loket.',
       timeLimit: 240,
       timeUp: 'tijd op. Jelmers chat is al naar een kattenfilmpje en Berend wacht nog',
       vehicleFail: { gone: 'Berends bakkie is foetsie', wrecked: 'Berends bakkie is afgeschreven. Hij telde nul krassen, nu telt hij niks meer', left: 'je liet Berends bakkie staan. Hij telde nul krassen, geen parkeerbonnen' },

@@ -1,0 +1,41 @@
+// The step order of the release before the chapter line (28-11), for old saves. The chapter line moves steps to other places in
+// storyarc_nieuw.js STEPS; a save that was made in the old order still has to be read in that order: what it already passed may not
+// come back as something to play, and what it still had ahead of it may not be skipped because a moved mission now stands behind it.
+// storyarc.js stepDone asks this module. Pure data, no imports.
+//
+// LEGACY_ORDER   every step id of that release, in its order (append-only: it describes a release that is out)
+// LEGACY_ANCHOR  a step that did not exist then: [legacy step, offset], read as "it would have stood right there" (offset -0.5 is
+//                just before the step, +0.5 just behind it); only the steps of H11 to H16 and the slot are listed here
+// LEGACY_SCAN    the steps whose passing is read purely in the legacy order, wherever they stand in the new one (the moved activities and
+//                the new steps of H11 to H16 and the slot). Other steps keep the array rule of storyarc.js (with `mootAfter`), but a mission
+//                that came earlier in the old order never makes them moot (legacyOk).
+// scripts/storymigratie_h11h16_test.mjs
+export const LEGACY_ORDER = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'T1', 'M09', 'N5', 'K1', 'M10', 'A1', 'N11', 'N12', 'N6', 'N7', 'T2', 'M11', 'K2', 'M12', 'J1', 'M13', 'K3', 'M14', 'J2', 'W2', 'T3', 'M15', 'M16', 'A2', 'J3', 'M17', 'J4', 'M18', 'N9', 'J5', 'M19', 'J6', 'V1', 'V2', 'V3', 'T4', 'M20', 'M21', 'F1', 'M22', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'E', 'M27', 'M28', 'M29', 'T5', 'M30', 'F6'];
+
+export const LEGACY_ANCHOR = {
+  'h11-mem': ['M08', 0.5],
+  'h11-inschrijving': ['M08', 0.6],
+  'h12-hoving': ['M04', -0.5],
+  'h12-henk': ['M06', -0.5],
+  'h13-bankje': ['W2', 0.5],
+  'h14-perron': ['M19', 0.5],
+  'h15-horloge': ['M22', 0.5],
+  'h15-jas': ['M22', 0.6],
+  'h15-brief': ['M22', 0.7],
+  'h16-oudwoude': ['F5', 0.5],
+};
+
+// the moved activities of H11 to H16 (they exist in the old order) and the new steps (they have an anchor)
+export const LEGACY_SCAN = new Set(['K3', 'J2', 'W2', 'T3', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', ...Object.keys(LEGACY_ANCHOR)]);
+
+const POS = new Map(LEGACY_ORDER.map((id, i) => [id, i]));
+export function legacyPos(id) {
+  if (POS.has(id)) return POS.get(id);
+  const a = LEGACY_ANCHOR[id];
+  return a && POS.has(a[0]) ? POS.get(a[0]) + a[1] : null;
+}
+// Did step b come after step a in the old order? Unknown (a new step without an anchor): yes, the array rule decides.
+export function legacyOk(a, b) {
+  const pa = legacyPos(a), pb = legacyPos(b);
+  return pa == null || pb == null || pb > pa;
+}

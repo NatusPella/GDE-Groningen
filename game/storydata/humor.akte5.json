@@ -104,31 +104,6 @@
   {
    "label": "humor-review",
    "sensitive": false,
-   "chosen": "neutral",
-   "panel": {
-    "votes": [
-     "neutral",
-     "neutral",
-     1
-    ],
-    "reason": "Droog tellen zonder uitleg, voedt de latere callback.",
-    "certainty": "laag"
-   },
-   "id": "H5-05",
-   "scene": "M26.17",
-   "speaker": "BEREND",
-   "context": "De Grote Markt, na de kus. Berend telt alles; deze keer de seconden van de kus, en hij zegt het hardop in de stilte.",
-   "shot": "halve close Berend in zijn bisschopsmantel, mond half open, dan terug naar het paar",
-   "variants": [
-    "Elf seconden. Ik tel alleen.",
-    "Elf seconden. Ik zeg verder niks.",
-    "Dat waren er elf. Ik tel maar."
-   ],
-   "neutral": "Dat duurde elf seconden."
-  },
-  {
-   "label": "humor-review",
-   "sensitive": false,
    "chosen": 0,
    "panel": {
     "votes": [
@@ -142,12 +117,12 @@
    "id": "H5-06",
    "scene": "E1",
    "speaker": "TAMMO",
-   "context": "Vismarkt, twee weken later. Berend heeft de foto van de kus laten inlijsten en op de achterkant geschreven hoe lang het duurde.",
+   "context": "Vismarkt, een tijd later. Berend heeft de foto laten inlijsten en op de achterkant geschreven wat Tessa op de Grote Markt zei: straks.",
    "shot": "insert van de foto in het luik, dan halve close Tammo die de achterkant voorleest",
    "variants": [
-    "Op de achterkant staat: elf seconden.",
-    "Hij heeft er op de achterkant elf seconden bij gezet.",
-    "Achterop staat: elf seconden. Met een potlood."
+    "Op de achterkant staat: straks. Met een vinkje.",
+    "Achterop staat: straks. Het vinkje is met potlood.",
+    "Achterop staat één woord: straks. Met een vinkje."
    ],
    "neutral": "Hij heeft de foto mooi laten inlijsten."
   },

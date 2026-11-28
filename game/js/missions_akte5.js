@@ -145,6 +145,8 @@ export function buildAkte5Defs({ map, walk, drive }) {
 
 // How act 5 stages the defs it shares with the old arc (called at the end of applyNieuw).
 const JURY = [{ key: 'berend', pose: 'hips', at: [3.0, 1.5] }, { key: 'mem', pose: 'hips', at: [2.2, -1.4] }, { key: 'trijntje', pose: 'arms', at: [1.6, -2.6] }, { key: 'jelle', pose: 'hips', at: [3.6, -0.6] }, { key: 'jurylid', pose: 'arms', at: [4.2, 1.0] }];
+// de uitslag (28-11): Hoofdagent Wolthuis leest Jelles verordening voor, Hayo Prins de omroeper leest zijn laatste besluit voor
+const JURY_UITSLAG = [...JURY, { key: 'hilda', pose: 'arms', at: [4.0, -1.8] }, { key: 'hayo', pose: 'hips', at: [5.2, 0.2] }];
 
 export function applyAkte5(list) {
   const by = (label) => list.find((d) => d.label === label);
@@ -289,7 +291,7 @@ export function applyAkte5(list) {
       {
         kind: 'scene', label: 'De uitslag', target: stalls, kicker: 'Gronings Ontzet', script: { ids: ['M26.13'] },
         big: 'Gronings Ontzet: het plein klapt.', // het slot van het verhaal: na de scène blijft dit grote beeld hangen (orbitcamera, missions.js)
-        cast: JURY,
+        cast: JURY_UITSLAG,
       },
     ];
   }

@@ -128,7 +128,7 @@ export const MEMORY_UI = {
 // Now and then, very rarely, the two of them remember her in a small thing: one
 // text per step, once per save, after that step is done (never before it).
 export const ECHOES = [
-  { id: 'e-m09', step: 'M09', from: 'Tammo', text: 'Beppe had hier iets over gezegd. Ik weet niet meer wat. Iets met eten.' },
-  { id: 'e-m16', step: 'M16', from: 'Tessa', text: 'Ik heb vandaag soep gemaakt. Het was niet als bij Beppe. Maar het was soep.' },
-  { id: 'e-m24', step: 'M24', from: 'Tammo', text: 'Als beppe dit zag, zei ze dat we moeten eten. Dus ik denk dat we moeten eten.' },
+  { id: 'e-m09', step: 'M27', from: 'Tammo', text: 'Beppe had hier iets over gezegd. Ik weet niet meer wat. Iets met eten.' },
+  { id: 'e-m16', step: 'M28', from: 'Tessa', text: 'Ik heb vandaag soep gemaakt. Het was niet als bij Beppe. Maar het was soep.' },
+  { id: 'e-m24', step: 'M29', from: 'Tammo', text: 'Als beppe dit zag, zei ze dat we moeten eten. Dus ik denk dat we moeten eten.' },
 ];

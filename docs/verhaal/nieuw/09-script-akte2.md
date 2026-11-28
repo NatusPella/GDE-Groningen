@@ -89,6 +89,7 @@ TESSA: Terpstra? Van Jelle? [BEHOUDEN]
 OMA TRIJNTJE: Haar kleinzoon, zeker. Ik heb het nooit gezegd. {pause=0.8} [NIEUW]
 (regie: Oma kijkt naar de foto aan de muur. Niemand zegt iets.)
 OMA TRIJNTJE: Zeventig jaar trots. Dat is lang voor iets wat in één zin past. [NIEUW]
+OMA TRIJNTJE: Wat jullie de hele zomer droegen, is mijn recept. [NIEUW]
 OMA TRIJNTJE: Het recept van 1953 had vijf dingen van vijf vrienden. Vet, eieren, zout, meel en mosterd. [NIEUW]
 TESSA: Dan doen we mee, ook als Jelle de rest opkoopt. {ov=0.3} [NIEUW]
 OMA TRIJNTJE: Eerst Geesje, in Warffum. Zij heeft de eieren. Zeg dat ik je stuur. [NIEUW]

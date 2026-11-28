@@ -8,13 +8,11 @@
 //   first visit     the first time you go in: Beppe, Tammo and Tessa (the scene
 //                   FIRST_VISIT); Tessa meets her. Marks 'eerste'.
 //   M03 / M06       a text nudge when you have not been (twice at most).
-//   death           derived: she is there for two or three visits. M06 is done AND you
-//                   have been in twice (the meeting plus one return), or M04 is done AND
-//                   you have been in three times, or M08 is done whatever happened (the
-//                   story must go on). She never dies right after the first meeting. It is a
-//                   function of the story state and the marks, never stored.
-//   news            once, when the death point is passed while you play, and
-//                   you are outside the house: a text from Tante Aaltje.
+//   death           derived, and only after the slot (28-11, #1397): she lives, with her hints, until the step
+//                   h16-oudwoude (the farewell in Oudwoude, a cutscene) is done. It is a function of the story
+//                   state, never stored. A save that was in the memory phase after M06 (the old rule) is alive
+//                   again until it reaches the slot.
+//   news            the farewell cutscene itself tells it (Tante Aaltje reads her note): the mark is set silently.
 //   farewell        the first visit afterwards: the empty house (FAREWELL_SCENE).
 //   memory          after that: the house stays open as a memory.
 // A save that is already past the death point is simply in the memory phase: no
@@ -26,7 +24,7 @@ import {
   FIRST_VISIT, GREETING, GOODBYE, MEMORY, ECHOES, NUDGE,
 } from './beppe_boog_texts.js';
 
-export const STEP = { unlock: 'M01', nudge1: 'M03', death: 'M06', deathEarly: 'M04', deathFallback: 'M08' };
+export const STEP = { unlock: 'M01', nudge1: 'M03', nudge2: 'M06', death: 'h16-oudwoude' };
 export const MARK = { set: 'beppe', first: 'eerste', news: 'nieuws', farewell: 'afscheid', echo: (id) => `echo:${id}`, nudge: (n) => `wenk:${n}`, visit: (n) => `bezoek${n}` };
 export const MAX_VISIT_MARKS = 4;
 export const MAX_ALIVE_VISITS = 3;
@@ -54,12 +52,8 @@ export const nextVisitMark = (marks) => (visitsDone(marks) < MAX_VISIT_MARKS ? M
 // 'dicht' | 'levend' | 'herinnering'
 export function arcPhase(snap, marks) {
   if (!visitUnlocked(snap)) return 'dicht';
-  // she is there for two or three visits (the meeting with Tessa, one or two short ones), then comes the farewell
-  const v = visitsDone(marks);
-  const dead = reached(snap, STEP.deathFallback)
-    || (reached(snap, STEP.death) && has(marks, MARK.first) && v >= 2)
-    || (reached(snap, STEP.deathEarly) && has(marks, MARK.first) && v >= MAX_ALIVE_VISITS);
-  return dead ? 'herinnering' : 'levend';
+  // she lives, with her hints, until the farewell of the slot has played
+  return reached(snap, STEP.death) ? 'herinnering' : 'levend';
 }
 
 // Which scene plays when the player goes in now: 'eerste' (the first visit),
@@ -75,7 +69,7 @@ export function nudgeDue(snap, marks, phase) {
   if (phase !== 'levend') return null;
   const v = visitsDone(marks);
   if (v === 0 && reached(snap, STEP.nudge1) && !has(marks, MARK.nudge(1))) return { key: MARK.nudge(1), ...NUDGE.first };
-  if (v < 2 && reached(snap, STEP.death) && !has(marks, MARK.nudge(2))) return { key: MARK.nudge(2), ...NUDGE.second };
+  if (v < 2 && reached(snap, STEP.nudge2) && !has(marks, MARK.nudge(2))) return { key: MARK.nudge(2), ...NUDGE.second };
   return null;
 }
 
