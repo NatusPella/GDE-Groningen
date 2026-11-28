@@ -55,7 +55,7 @@ const world = {
   map: {
     meta: { landmarks: [{ name: 'Martinitoren', x: 213.81, y: 9.9 }] },
     registerShots: (shots, o) => { lijn.push(['pin', shots[0].at, o.radius, o.token]); return Promise.resolve(1); },
-    releaseShots: () => lijn.push(['vrij']),
+    releaseShots: (t) => lijn.push(['vrij', t]),
   },
   player: { x: 4000, y: -2500, character: 'tammo' },
   clock: 14.5, weather: { active: true, kind: 'rain', intensity: 0.8 }, cameraOverride: null, menuCam: false,
@@ -101,7 +101,7 @@ ok(!menuAchtergrondActief(), 'na de keuze loopt er niets meer');
 eq([lichtKlok[0], lichtKlok.at(-1)], [MENU_UUR, 14.5], 'het licht wordt bij het begin op de ochtend gezet en na de keuze teruggezet');
 ok(world.cameraOverride === null && world.menuCam === false && world.clock === 14.5 && world.weather.kind === 'rain', 'camera, klok en weer zijn terug');
 ok(world.player.x === 4000 && world.player.y === -2500, 'de speler staat weer waar hij stond (de save of het begin)');
-ok(lijn.at(-1)[0] === 'vrij', 'de vastgehouden tegels zijn weer vrij');
+ok(lijn.at(-1)[0] === 'vrij' && lijn.at(-1)[1] === 'menu', 'de vastgehouden tegels zijn weer vrij, alleen die van het menu');
 ok(!klassen.has('hm-3d') && !klassen.has('hm-3d-klaar'), 'de klassen zijn weg');
 const r0 = renders; for (let i = 0; i < 20; i++) stap(33);
 ok(renders === r0 && rafs.filter(Boolean).length === 0, 'geen lus meer na stop (geen lek)');

@@ -7,6 +7,7 @@
 // Puur en testbaar: menuPose (de baan), menuAchtergrondPlan (wanneer wat). De rest is de dunne laag met de wereld en de DOM.
 import { hoofdspeler } from './players.js';
 import { isPauseMenuOpen } from './pausestate.js';
+import { devWarn } from './devwarn.js';
 
 export const TOREN = Object.freeze({ x: 213.81, y: 9.9 }); // de Martinitoren (Grote Markt), zelfde punt als de openingsfilm
 export const MENU_UUR = 4.8; // gouden ochtend (spelklok, zon ~17 graden): warm licht en lange schaduwen, de zomerzon komt hier vroeg op
@@ -123,7 +124,7 @@ export function startMenuAchtergrond(world, env = {}) {
     cancelAnimationFrame(st.raf);
     sluitKlasse();
     zetTerug();
-    try { if (map.releaseShots) map.releaseShots(); } catch (e) { /* niet erg */ }
+    try { if (map.releaseShots) map.releaseShots('menu'); } catch (e) { devWarn('menuachtergrond.releaseShots', e); }
     if (actief === st) actief = null;
   };
   actief = st;

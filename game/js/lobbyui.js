@@ -724,7 +724,6 @@ export function mountLobby(root, hooks, opts = {}) {
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     stopVerbindTik();
     stopStartTik();
-    while (restores.length) restores.pop()();
     autoTries = AUTO_MAX; // na sluiten geen pogingen meer
     annuleerWachtend(); // #983: het paneel wordt opnieuw getekend terwijl de sessie doorloopt; een verbonden speler (bij een volle sessie is de laatste handle er een) blijft verbonden
     handle = null; wacht = false;
@@ -965,6 +964,6 @@ export function mountLobby(root, hooks, opts = {}) {
       return true;
     },
     wizard: () => ({ ...wz, stap: wizStep(state, wz) }),
-    close() { closed = true; ac.abort(); cleanup(); root.innerHTML = ''; }, // alleen hier de luisteraars afbreken: cleanup() draait ook bij Terug en Verbreken, waar het scherm blijft
+    close() { closed = true; ac.abort(); cleanup(); while (restores.length) restores.pop()(); root.innerHTML = ''; }, // alleen hier de luisteraars afbreken: cleanup() draait ook bij Terug en Verbreken, waar het scherm blijft
   };
 }
