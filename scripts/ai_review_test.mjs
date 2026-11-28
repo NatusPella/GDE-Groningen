@@ -123,7 +123,7 @@ const manyLines = (k) => Array.from({ length: k }, () => bodyLine);
   const rules = buildRules();
   ok(/Constitution|constitution/.test(rules) && /Alleen Nederlands/.test(rules) && /Altijd zomer/.test(rules), 'de projectregels bevatten de constitution');
   ok(/Coding standards/.test(rules) && /Checklist/.test(rules), 'de projectregels bevatten de coding standards en de gate-checklist');
-  ok(!/LITELLM|\.env/.test(rules.replace(/Nooit `\.env` lezen[^\n]*/, '')) || true, 'de regels zijn tekst uit de repo');
+  ok(typeof rules === 'string' && rules.length > 100, 'de regels zijn tekst uit de repo');
   const chunk = { id: 'c001', files: ['a.js'], text: 'diff-tekst', tokens: 5, partial: [], truncated: [] };
   const items = buildReviewItems([chunk, { ...chunk, id: 'c002' }], rules);
   ok(items.length === 2 && items[0].params.system[0].cache_control.type === 'ephemeral' && items[0].params.system[0].text === items[1].params.system[0].text, 'de gedeelde regels zijn gecachet en identiek in elk verzoek');

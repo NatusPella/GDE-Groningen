@@ -105,7 +105,7 @@ const works = items.filter((it) => it.k === 'fence' && it.x > 500 && it.x < 580)
 ok(works.length >= 2, 'een bedrijf krijgt een hek langs de straat', works.length);
 ok(!works.some((it) => Math.abs(it.x - 540) < 2.5), 'met een poort in het midden', works.map((it) => it.x.toFixed(0)).join());
 const farm = items.filter((it) => it.k === 'hooibaal');
-ok(farm.length >= 0, 'een erf kan hooibalen krijgen');
+ok(farm.length >= 1, 'een erf krijgt hooibalen', farm.length);
 ok(items.filter((it) => it.k === 'kabelkast').length >= 1, 'een woonstraat krijgt kabelkasten', kinds(items).kabelkast);
 ok(items.filter((it) => it.k === 'bord30').length >= 1, 'een woonstraat krijgt een zone-30-bord aan het uiteinde of op de kruising');
 ok(items.filter((it) => it.k === 'bermpaal').length >= 5, 'een landweg krijgt bermpalen', kinds(items).bermpaal);

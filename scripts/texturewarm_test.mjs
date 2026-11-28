@@ -42,7 +42,7 @@ ok(!tw3.ready(mesh(done)), 'een nieuwe versie (needsUpdate) moet opnieuw omhoog'
 // een upload die faalt blokkeert de wachtrij niet
 const bad = tex(); const tw4 = createTextureWarm({ ...env, upload: () => { throw new Error('gl'); } });
 tw4.enqueue(mesh(bad));
-ok(tw4.step(5) === 0 && tw4.pending() === 0 || tw4.pending() === 0, 'een mislukte upload valt uit de wachtrij (de eerste draw meldt het zelf)');
+const st4 = tw4.step(5); ok(st4 === 0 && tw4.pending() === 0, 'een mislukte upload valt uit de wachtrij (de eerste draw meldt het zelf)');
 // een texture die na de upload nooit "klaar" blijkt (de nepgpu onthoudt hem niet): na drie pogingen houdt hij niets meer tegen
 const stuck = tex(); const tw5 = createTextureWarm({ ...env, upload: () => {} });
 let k = 0; while (!tw5.ready(mesh(stuck)) && k < 10) { tw5.step(5); k++; }

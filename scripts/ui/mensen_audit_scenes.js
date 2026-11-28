@@ -27,7 +27,6 @@ await (async () => {
     w.devInvuln = true; D.input.canLock = () => false; if (document.pointerLockElement) document.exitPointerLock();
     const { P } = await imp('worldframe'); const DN = await imp('daynight'); const FP = await imp('firstperson');
     const VH = await imp('vehicle'); const MP = await imp('modularpeople'); const S3 = await imp('scene3d'); const TF = await imp('trafficfleet');
-    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
     const fix = () => { w.clock = 14; w.weather = { active: false, timer: 1e9, kind: 'helder', peak: 0, intensity: 0, wet: 0, overcast: 0, mist: 0, windAngle: 0.9, elapsed: 0, duration: Infinity }; if (DN.refreshDayNight) DN.refreshDayNight(w); };
     const gh = (x, y) => (map.groundHeightAt ? map.groundHeightAt(x, y, 0) || 0 : 0);
     let pose = null;

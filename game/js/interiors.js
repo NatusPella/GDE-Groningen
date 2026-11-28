@@ -11,6 +11,7 @@
 // see each other. People in the interior are local decor, standing in the same places (deterministic), not synced; the counter,
 // the purchase and the progress are the local player's own (#429). A guest runs this too: it needs no host.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { devWarn } from './devwarn.js';
 import { hoofdspeler } from './players.js';
 import { getScene, addCamTargetSource, disposeObject } from './scene3d.js';
 import { registerPortalBoxes, unregisterPortalBoxes, updatePortals } from './portalcut3d.js';
@@ -252,7 +253,7 @@ function camOccluder(ls) {
       ls.camShells[lvl] = m;   // never added to the scene: only the camera raycast reads it
     }
     return ls.camShells[lvl];
-  } catch (e) { return ls.mesh; }
+  } catch (e) { devWarn('interiors.camOccluder', e); return ls.mesh; }
 }
 
 function drop(w, ls) {

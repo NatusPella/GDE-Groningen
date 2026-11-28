@@ -90,7 +90,7 @@ ok(na('M10', ['T2', 'N6']) === 'A1', 'daarna de bietenoogst (A1): de koffie bij 
   ok(['K1', 'N5', 'J3', ...NIEUW.filter((x) => x !== 'h6-bord')].every((id) => stepDone(idx(id), (x) => st.done.has(x), st.mp)), 'een save voorbij M10 heeft K1, N5, J3 en de nieuwe stappen van H4 en H5 als gedaan');
 }
 ok(na('A1', ['T2', 'N6']) === 'V1', 'een oude save na A1 krijgt de voetbalaanloop nog (V1 stond toen achter M19, nu direct na A1)');
-ok(na('M11') === 'M12' || na('M11') === 'K2' || na('M11') === 'N11' || na('M11') !== 'V1', 'een oude save voorbij M11 telt de voetbalaanloop (V1 tot en met V3) als gedaan', na('M11'));
+ok(!['V1', 'V2', 'V3', 'h6-bord'].includes(na('M11')), 'een oude save voorbij M11 telt de voetbalaanloop (V1 tot en met V3) als gedaan', na('M11'));
 ok(!['V1', 'V2', 'V3', 'h6-bord', 'J3'].includes(na('M18')), 'een oude save na M18 wordt niet teruggestuurd naar H5 of H6', na('M18'));
 
 // J3 telt voor een save voorbij het nieuwe invoegpunt (M10) als gedaan: een oude save die hem nog voor zich had (stond bij M16) speelt hem niet meer (zonder beloning)

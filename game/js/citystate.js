@@ -113,7 +113,6 @@ export function checkStad(raw, ctx = {}) {
   return { state: st, aangekondigd, zichtbaar };
 }
 
-const isZichtbaar = (raw, id) => id in readStad(raw).doorgevoerd;
 // Wat de wereld nu moet tonen: de dressing van alle doorgevoerde veranderingen (thuisstanden apart via thuisStand).
 export function zichtbareDressing(raw) {
   const st = readStad(raw);
@@ -150,7 +149,6 @@ export function thuisProps(stand) {
 let huidig = emptyStad();
 export const getStadSave = () => JSON.parse(JSON.stringify(huidig));
 export function loadStadSave(raw) { huidig = readStad(raw); return huidig; }
-const stadNu = () => huidig;
 // Voor de speler-eigen aanroep (na een stap, een reis of een dagwissel): werkt de lokale stand bij en geeft de meldingen.
 export function runStadCheck(ctx) {
   const r = checkStad(huidig, ctx);

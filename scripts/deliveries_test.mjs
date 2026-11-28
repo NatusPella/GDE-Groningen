@@ -154,6 +154,12 @@ t('a target write that failed once is written again at resume (duplicate answer)
   assert.equal(after.src.stock + after.dst.stock, 500); assert.deepEqual(after.src.j.pending, {});
 });
 
+t('the journal counter is kept up to 1e9, not cut at the amount limit (no id is handed out twice)', () => {
+  assert.equal(DL.normalizeJournal({ seq: 5e6 }).seq, 5e6); assert.equal(DL.normalizeJournal({ seq: 5e12 }).seq, 1e9); assert.equal(DL.normalizeJournal({ seq: -3 }).seq, 0); assert.equal(DL.normalizeJournal({ seq: 'x' }).seq, 0);
+  const j = DL.normalizeJournal({ seq: 2e6 }), d = DL.makeDelivery(j, { from: FROM, to: TO, good: 'zand', amount: 5 });
+  assert.match(d.id, /:lev:2000001$/);
+});
+
 t('too many pending deliveries are refused instead of piling up', () => {
   const disk = fresh(1e5), mem = load(disk), io = ioOn(mem, disk, { left: 999 });
   io.give = () => { throw new Error('dicht'); };
