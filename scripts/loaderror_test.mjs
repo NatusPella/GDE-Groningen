@@ -1,14 +1,14 @@
 // De boot- en laadfout van een bezoeker zonder WebGL is vriendelijk Nederlands (webcheck 28-11):
-// - game/js/bootfailure.js: WebGL-fouten krijgen de uitleg, andere fouten houden hun eigen melding;
+// - game/js/loaderror.js: WebGL-fouten krijgen de uitleg, andere fouten houden hun eigen melding;
 // - web/web.js (de loader van de webbouw) draait hier echt, in een vm met een nepbrowser: zonder WebGL staat de
 //   uitleg op het laadscherm en wordt het spel (js/main.js, 16 MB) niet geladen; met WebGL wordt het wel geladen.
-//   node scripts/bootfailure_test.mjs
+//   node scripts/loaderror_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { bootErrorText, WEBGL_MESSAGE } from '../game/js/bootfailure.js';
+import { bootErrorText, WEBGL_MESSAGE } from '../game/js/loaderror.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0;
@@ -57,7 +57,7 @@ function draai(glBeschikbaar) {
 
 ok(() => {
   const r = draai(false);
-  assert.equal(r.status.textContent, WEBGL_MESSAGE, 'de uitleg staat op het laadscherm (web.js en bootfailure.js zeggen hetzelfde)');
+  assert.equal(r.status.textContent, WEBGL_MESSAGE, 'de uitleg staat op het laadscherm (web.js en loaderror.js zeggen hetzelfde)');
   assert.ok(r.status.classList.contains('error'), 'in de foutstand');
   assert.deepEqual(r.geladen, [], 'het spel wordt niet eens geladen');
 }, 'web.js zonder WebGL');
@@ -67,4 +67,4 @@ ok(() => {
   assert.ok(!r.status.classList.contains('error'));
 }, 'web.js met WebGL');
 
-console.log(`bootfailure_test: ${process.exitCode ? 'FOUT' : n + '/' + n + ' ok'}`);
+console.log(`loaderror_test: ${process.exitCode ? 'FOUT' : n + '/' + n + ' ok'}`);
