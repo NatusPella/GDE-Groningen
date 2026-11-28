@@ -39,6 +39,7 @@ import { villageStroll } from './dorpsuitjes.js';
 import { refreshDayNight } from './daynight.js';
 import { playerBusy } from './busy.js';
 import { hoofdspeler } from './players.js';
+import { wgsToWorld } from './rdnew.js';
 
 const MEET_R = 9;
 const HIDEOUT_R = 14;
@@ -457,10 +458,22 @@ export const FUN_GOALS = {
 // speler staat (mensen lopen, props, camera) in plaats van de gewone praatscène. false zonder regie of als de opbouw faalt: dan praat
 // story.js de regels gewoon uit (nooit een vastgelopen stap). Samen spelen: een stap is per speler, deze scène is lokaal.
 export function playStepScene(w, id, lines) {
-  if (!w || !lines || !lines.length || !sceneSpec(id)) return false;
+  const spec = id && lines && lines.length ? sceneSpec(id) : null;
+  if (!w || !spec) return false;
   const p = hoofdspeler(w);
   if (!p) return false;
-  try { return !!playCastScene(w, { at: { x: p.x, y: p.y }, lines, staging: id }); } catch (e) { return false; }
+  // een vaste scèneplek (spec.place, gecontroleerd tegen de kaart): de scène staat op het plein of aan de weg en niet waar de speler toevallig
+  // binnen de aankomststraal stond; ligt de plek ver weg (een gast, een sprong), dan speelt hij waar de speler staat
+  const place = scenePlace(spec, p);
+  try { return !!playCastScene(w, { at: place ? { x: place.x, y: place.y } : { x: p.x, y: p.y }, facing: place && place.facing != null ? place.facing : null, lines, staging: id }); } catch (e) { return false; }
+}
+
+// De vaste plek van een scène in wereldcoördinaten ({ x, y, facing }), of null zonder plek of als de speler er te ver van staat (> 700 m).
+export function scenePlace(spec, p) {
+  if (!spec || !spec.place || !Array.isArray(spec.place.at)) return null;
+  const [x, y] = wgsToWorld(spec.place.at[0], spec.place.at[1]);
+  if (!(Math.hypot(x - p.x, y - p.y) <= 700)) return null;
+  return { x, y, facing: typeof spec.place.facing === 'number' ? spec.place.facing * Math.PI / 180 : null };
 }
 
 export function initStoryFun(w) {

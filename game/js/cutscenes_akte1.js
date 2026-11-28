@@ -12,6 +12,8 @@
 //   shots   [{ on, ...shot }]   hand-made camera shots on a line (the rest is covered automatically)
 //   fx      [{ on, dt, fx: 'sfx', kind: 'splash' }]   host effects on a line (cutscenehost.js)
 //   wide    a first establishing shot { from, to, look, fov, until: <line index> }
+//   earlyTurn seconds before a line the listeners already turn to its speaker (an over-the-shoulder camera stands behind the listener's facing: no drift over the axis)
+//   closeGap seconds the shot before the closing frame lasts at least (standard 1.0; 1.25 keeps it above the 1.2 s of CS-C14)
 //   solo    true: Tessa on her own (Tammo is elsewhere): he is hidden and gets no coverage (M21)
 //   manual  true: no automatic coverage after the forced `shots` (a camera that follows a moving car)
 //   direct  { lines: [{ on, emotion, kind, to, humor }], wide? }   OPT-IN: the camera coverage comes from the direction engine (cutdirector.js) instead of the automatic coverage
@@ -690,10 +692,13 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     cues.push({ t: tspec(i), actor: me, anim });
     // #1146 (R-21): the speaker turns to the one he answers (the last other speaker), so nobody talks with his back to the listener
     const answers = lines.slice(0, i).reverse().map((q) => speakerActor(q.speaker)).find((a) => a && a !== me) || lines.slice(i + 1).map((q) => speakerActor(q.speaker)).find((a) => a && a !== me);
-    if (answers && turned[me] !== answers) { turned[me] = answers; cues.push({ t: tspec(i, 0.05), actor: me, face: 'actor:' + answers }); }
+    // spec.earlyTurn (s): listeners turn to the next speaker that long before his line, so the over-the-shoulder camera (which stands behind
+    // the listener's facing) is already where it stays and does not drift over the axis while the body turns
+    const early = i > 0 ? -(spec.earlyTurn || 0) : 0;
+    if (answers && turned[me] !== answers) { turned[me] = answers; cues.push({ t: tspec(i, early + 0.05), actor: me, face: 'actor:' + answers }); }
     for (const o of primary) {
       if (o === me) continue;
-      cues.push({ t: tspec(i), actor: o, face: 'actor:' + me });
+      cues.push({ t: tspec(i, early), actor: o, face: 'actor:' + me });
       cues.push({ t: tspec(i, 0.15), actor: o, anim: i % 2 ? 'nod' : 'idle' });
     }
   });
@@ -825,9 +830,9 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   const wend = spec.wide ? { shot: 'dolly', from: [spec.wide.to[0] + 0.5, spec.wide.to[1], Math.max(spec.wide.to[2] + 0.3, 3.3)], to: [spec.wide.to[0] + 2.2, spec.wide.to[1] * 0.9, Math.max(spec.wide.to[2] + 1.2, 4.0)], look: zakKijk(wendLook), fov: spec.wide.fov || 48 } : null;
   const lastLine = lines[lines.length - 1];
   if (wend && !spec.manual && lastLine.dur > 1.6) {
-    // the closing frame comes at least a second after the shot before it (#1146: no flicker on the last line)
+    // the closing frame comes at least a second (spec.closeGap: 1.25 keeps the shot before it above the 1.2 s of CS-C14) after the shot before it (#1146: no flicker on the last line)
     const prevAt = shots.reduce((m, q) => Math.max(m, typeof q.t === 'number' ? q.t : (m2 => (m2 && lines[+m2[1]] ? lines[+m2[1]].at + (m2[2] ? +m2[2] : 0) : 0))(/^L([0-9]+)([+-][0-9.]+)?$/.exec(q.t))), 0);
-    shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + 1.0 - lastLine.at) * 100) / 100)), ...wend });
+    shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + (spec.closeGap ?? 1.0) - lastLine.at) * 100) / 100)), ...wend });
   }
   if (spec.cuts && spec.cuts.length) { const tn = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; }; shots.sort((x, y) => tn(x.t) - tn(y.t)); for (let i = shots.length - 1; i > 0; i--) if (tn(shots[i].t) - tn(shots[i - 1].t) < 0.05) shots.splice(i - 1, 1); }
   splitLongShots(shots, lines, endT, (i, near) => {

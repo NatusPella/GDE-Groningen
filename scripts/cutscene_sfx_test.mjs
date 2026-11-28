@@ -15,6 +15,7 @@ import '../game/js/cutscenes_akte3.js';
 import '../game/js/cutscenes_akte4.js';
 import '../game/js/cutscenes_akte5.js';
 import '../game/js/cutscenes_akte6.js';
+import '../game/js/cutscenes_h4h6.js';
 import { OPENING_ACTS, END_CARD } from '../game/js/cutscenes.js';
 import { VIGNETTEN } from '../game/js/terugkeerscenes.js';
 
@@ -59,7 +60,7 @@ const playable = [
   ...VIGNETTEN.map((v) => 'terugkeer-' + v.id),
 ];
 for (const id of playable) ok(!!sceneSfx(id), id + ': staat in cutscenesfx.js');
-for (const id of Object.keys(CUT_SFX)) ok(playable.includes(id) || ['story-avond', 'story-wachten'].includes(id), id + ': is een scene die de game speelt');
+for (const id of Object.keys(CUT_SFX)) ok(playable.includes(id) || ['story-avond', 'story-wachten', 'story-mand'].includes(id), id + ': is een scene die de game speelt');
 for (const g of GATEN) ok(!!sceneSfx(g.scene) && typeof g.wat === 'string' && g.wat.length > 10, 'gat beschreven: ' + g.scene);
 
 // 3. zichtbare geluidsmomenten hebben hun cue (de regels die een spec of def zelf laat zien)

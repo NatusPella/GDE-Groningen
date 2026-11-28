@@ -412,6 +412,21 @@ const FLAT_VARIANTS = {
       { t: 'L9', shot: 'dolly', from: [-0.58, -1.64, 1.5], to: [-0.07, -1.15, 1.5], look: 'speaker', fov: 32 },
     ],
   },
+  // h5-mand (28-11): een mand soep voor de deur, Veldkamp met zijn duif, Beppe belt Tammo (niet Tessa), de autosleutel naast het bord
+  mand: {
+    props: {
+      soep: { kind: 'soepketel', at: [1.8, -1.9, 0.9] },
+      bord1: { kind: 'pan', at: [1.4, -1.2, 0.9] },
+      bord2: { kind: 'pan', at: [1.4, -2.4, 0.9] },
+      duif: { kind: 'duif', at: [3.0, 0.55, 1.4], face: 190, hidden: true },
+      radio: { kind: 'radio', at: [-2.4, 2.6, 0.5], face: 330 },
+    },
+    open: [{ prop: 'radio', bob: 0.01 }, { actor: 'tessa', face: 'prop:soep' }, { t: 'L0+3.8', prop: 'duif', show: true }],
+    phone: 'tammo',
+    spots: { tammo: [[1.6, 1.2], [0.4, 2.2], [2.0, -0.6]], tessa: [[1.0, -1.2], [1.8, -2.2], [-0.4, -2.4]] },
+    gestures: { tammo: ['talk', 'shrug', 'look', 'hips'], tessa: ['talk', 'point', 'lean', 'hips'] },
+    finale: [],
+  },
   // a quiet evening: the radio, a ball from the freezer, bedtime
   avond: {
     props: { radio: { kind: 'radio', at: [-2.4, 2.6, 0.5], face: 330 }, bal: { kind: 'bal', at: [1.4, -2.4, 0.9] } },
@@ -464,10 +479,11 @@ export function flatScene(variant, lines) {
       cues.push({ t, actor: 'tessa', face: 'actor:' + vid });
       cues.push({ t, actor: 'tammo', face: 'actor:' + vid });
     } else if (l.speaker && l.speaker !== 'Rikus') {
-      // a voice on the phone (Henk, Sjabbe, Bert, the Torenwachter): Tessa holds it, Tammo leans in to listen
-      cues.push({ t, actor: 'tessa', anim: 'phone' });
-      cues.push({ t, actor: 'tammo', face: 'actor:tessa' });
-      cues.push({ t: `${t}+0.5`, actor: 'tammo', anim: i % 2 ? 'look' : 'nod' });
+      // a voice on the phone (Henk, Sjabbe, Bert, the Torenwachter): Tessa holds it, Tammo leans in to listen (a variant can give the phone to Tammo)
+      const holder = V.phone || 'tessa', other2 = holder === 'tessa' ? 'tammo' : 'tessa';
+      cues.push({ t, actor: holder, anim: 'phone' });
+      cues.push({ t, actor: other2, face: 'actor:' + holder });
+      cues.push({ t: `${t}+0.5`, actor: other2, anim: i % 2 ? 'look' : 'nod' });
     }
     // every fourth line someone crosses the room, and looks back at the other
     if (i % 4 === 3) {
