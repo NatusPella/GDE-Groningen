@@ -538,6 +538,7 @@ function updateHomeWait(step) {
   const cine = {
     id: 'story-wait', priority: 2, duration: lines.length ? at + 0.4 : 3.6, pause: true, letterbox: true, skippable: true, hideHud: true,
     big: (scene && scene.big) || (night ? 'Wachten tot het donker is…' : ''),
+    bigFor: lines.length ? 2.2 : null, // the title goes away as the first line starts (#1405)
     lines,
     onStart: () => { if (scene && scene.clock != null) setClock(scene.clock); },
     onEnd: done,

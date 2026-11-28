@@ -129,5 +129,20 @@ ok(/no-rpm/.test(hcss) && /no-gears/.test(hcss), 'fiets, scooter en boot tonen a
   ok(/projectToScreen\(src\.x, bubbleBase\(src, world\.map\) \+ \(p\.h \?\? 2\.1\), src\.y, vw, vh\)/.test(s3), 'scene3d.js zet de bel op de grond van de spreker plus p.h');
 }
 
+// #1412: achter de eindkaart ligt de overslaanknop rechtsonder, naast de uitslagrij (links vanaf 133 px, tot ca. 64% breed op 720p)
+{
+  const css = fs.readFileSync(path.join(ROOT, 'game/js/hud_panel.css'), 'utf8');
+  const r = /body\.bm-eindkaart #story-skip \{ left: auto; right: max\(([\d.]+)vw, (\d+)px\);[^}]*max-width: min\((\d+)vw, (\d+)px\)/.exec(css);
+  ok(!!r, 'hud_panel.css: de overslaanknop heeft een eigen plek achter de eindkaart');
+  if (r) for (const [W, H] of [[1280, 720], [1366, 768], [1920, 1080]]) {
+    const breed = Math.min(Number(r[3]) / 100 * W, Number(r[4]));
+    const rechts = W - Math.max(Number(r[1]) / 100 * W, Number(r[2]));
+    const links = rechts - breed;
+    const rijRechts = 0.64 * W; // de resultaatrij (Tijd, Verlies, Beloning) eindigt op 720p op 817 van 1280
+    ok(links >= rijRechts, `${W}x${H}: de knop begint (${Math.round(links)}) rechts van de uitslagrij (${Math.round(rijRechts)})`);
+    ok(rechts <= W - 24, `${W}x${H}: de knop blijft binnen het venster`);
+  }
+}
+
 console.log(`overlap_fixes_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
