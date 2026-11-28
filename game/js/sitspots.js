@@ -26,6 +26,7 @@ export const SIT_HEAL_PER_S = 1.0;   // gezondheid per seconde in rust
 export const SIT_HURT_BLOCK_S = 8;   // zo kort geleden pijn gehad: dan zit je niet (net uit een gevecht)
 export const SIT_BEAT_S = 3;         // zie terraceseats.js ZIT_LEVEND_S
 export const SIT_WARP = 20;          // T: de klok loopt zo veel keer zo snel (alleen alleen, nooit in Samen spelen: tijd is van iedereen)
+export const SIT_AWAY = 2.5;         // m: verder dan dit van zijn plek is hij verplaatst door iets anders (laden, teleport): dan staat hij daar op
 export const SEAT_TAKEN_R = 0.5;     // m: iemand die zit binnen deze afstand houdt de plek bezet
 
 export const SEAT_H = { bench: 0.46, terrace: 0.46, chair: 0.46, stool: 0.68, sofa: 0.44, pew: 0.45 };
@@ -203,13 +204,13 @@ export function standSpot(seat, isFree) {
   return { x: seat.x, y: seat.y };
 }
 
-export function stopSit(w, b, isFree = () => true) {
+// keepPos: laat het lichaam waar het is (iets anders verplaatste hem: laden, een teleport, een respawn)
+export function stopSit(w, b, isFree = () => true, keepPos = false) {
   const z = b && b.zit;
   if (!z) return null;
   const seat = z.seat;
   if (seat) {
-    const spot = standSpot(seat, isFree);
-    b.x = spot.x; b.y = spot.y;
+    if (!keepPos) { const spot = standSpot(seat, isFree); b.x = spot.x; b.y = spot.y; }
     if (seat.release) seat.release(b);
     if (seat.by === b) seat.by = null;
   }
@@ -225,6 +226,8 @@ export function stepSit(w, b, dt, mv, o = {}) {
   if (!z || z.remote) return false;
   const now = Number(w.time) || 0;
   z.beat = now; zetZitKlok(now);
+  // iets anders zette hem ergens neer (laden, een teleport, een respawn): dan staat hij daar op, niet teruggetrokken naar de plek
+  if (Math.hypot(b.x - z.x, b.y - z.y) > SIT_AWAY) { stopSit(w, b, o.isFree, true); return false; }
   const hp = Number.isFinite(mv.health) ? mv.health : null;
   const hurt = hp != null && z.hp != null && hp < z.hp - 0.5;
   if (hp != null) z.hp = hp;

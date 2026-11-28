@@ -188,6 +188,16 @@ S.clearOutdoorSeats(); S.registerOutdoorSeats('1,1', S.seatsOfCell(items, [slotT
   w.time += S.SIT_HURT_BLOCK_S + 1; ok(S.sitBlock(w, p) === null, 'na een tijdje wel weer');
 }
 
+// ---- iets anders verplaatst je (laden, teleport): je staat daar op, je wordt niet teruggetrokken
+{
+  const w = maakWereld({ player: { x: 10, y: 20, vx: 0, vy: 0, angle: 0, gz: 0, z: 0 } });
+  const p = w.player;
+  S.startSit(w, p, S.nearestFreeSeat(w, p));
+  p.x = 300; p.y = 300; A.updateSit(1 / 60, w);
+  ok(!p.zit && p.x === 300 && p.y === 300 && p.sofaSeat === null, 'na een teleport sta je op de nieuwe plek');
+  ok(S.nearestFreeSeat(w, { x: 10, y: 20, slot: 9 }), 'en de plek is weer vrij');
+}
+
 // ---- verboden toestanden: geen zitten tijdens gevecht, achtervolging, missie, voertuig, water, pauze
 {
   const base = () => maakWereld({ player: { x: 10, y: 20, vx: 0, vy: 0, angle: 0, gz: 0, z: 0 } });
