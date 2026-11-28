@@ -137,9 +137,9 @@ export const NPC = {
   albert: { name: 'Albert Teuben', shirt: 0x7a3a3a, skin: SKIN.woodMid, variant: 'male', seed: 6132, look: { age: 'old' } },
   // de voetbalcarrière in het script (#1374): de verslaggever van de krant, de trainer onder zijn volledige naam (zelfde gezicht als 'trainer') en de manager van de club
   hilbrand: { name: 'Hilbrand', shirt: 0x2f5d3a, skin: SKIN.woodLight, variant: 'male', seed: 6143 },
-  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
+  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130, look: { age: 'old' } },
   jaap: { name: 'Jaap Roorda', shirt: 0xe8e6e0, skin: SKIN.woodMid, variant: 'male', seed: 6145, look: { build: 'heavy' } },
-  devries: { name: 'Mevrouw De Vries-Jansen', shirt: 0x5a3a6e, skin: SKIN.woodLight, variant: 'female', seed: 6144, hairStyle: 'bun', look: { age: 'old' } },
+  devries: { name: 'Mevrouw De Vries-Jansen', shirt: 0x5a3a6e, skin: SKIN.woodLight, variant: 'female', seed: 6144, hairStyle: 'bun' },
 };
 
 // Display name for a story speaker key (T, A, V or an NPC key); missions.js
