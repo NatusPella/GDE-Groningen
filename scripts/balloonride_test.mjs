@@ -161,6 +161,26 @@ const boardAt = (w) => { w.tap('e'); return R.tryBalloonBoard(w); };
   ok(!c.onGround && !c.opWater, 'opnieuw branden tilt hem weer op');
 }
 
+// 5b) landing op water met een lege tank (gate 0.67): de brander doet niets meer en E werkt niet; "Vastgelopen? Zet me vrij" (safety.js unstuck) zet de rit met geweld stop
+{
+  const water = { pts: [[-1e5, -1e5], [1e5, -1e5], [1e5, 1e5], [-1e5, 1e5]] };
+  const w = start(nepWereld({ water: null }));
+  boardAt(w);
+  const c = w.balloonRide.craft;
+  w.hold(' '); tik(w, 20); w.hold(' ', false);
+  w.map.waterNear = () => [water];
+  w.hold('shift'); for (let t = 0; t < 400 && !c.onGround; t += 0.1) tik(w, 0.1);
+  w.hold('shift', false);
+  ok(c.onGround && c.opWater, 'geland op water');
+  c.flight.fuel = 0;
+  w.hold(' '); tik(w, 20); w.hold(' ', false);
+  ok(c.onGround && c.opWater, 'met een lege tank tilt branden hem niet meer op');
+  w.tap('e'); tik(w, 0.1);
+  ok(w.balloonRide, 'E doet op het water niets');
+  ok(R.stopBalloonRide(w, { force: true }) && !w.balloonRide, 'stopBalloonRide met force (de noodknop) beeindigt de rit toch');
+  ok(!w.player.inVehicle && c.driver === null, 'de speler zit niet meer in de mand en de mand heeft geen piloot');
+}
+
 // 6) Samen spelen: een gast zit als passagier mee, de piloot valt weg
 {
   const w = start(nepWereld());

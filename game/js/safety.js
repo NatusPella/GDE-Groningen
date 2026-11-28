@@ -9,6 +9,7 @@ import { isPhoneOpen, isPauseMenuOpen, isMapOpen } from './pausestate.js';
 import { failActiveMission, cancelActiveMission } from './missions.js';
 import { isMissionActive } from './missionquery.js';
 import { respawnPlayer } from './world.js';
+import { stopBalloonRide } from './balloonride.js';
 import { respawnFade } from './respawn.js';
 import { playerBusy } from './busy.js';
 import { REST_S, hangendeTeken, restMelding, telRest } from './scenerest.js';
@@ -137,6 +138,8 @@ function clearSceneLeftovers(w) {
 function unstuck(w = world) {
   if (!w || w.pendingRespawn) return false;
   if (w.pigeonMode && w.pigeonActions) w.pigeonActions.stop();
+  // een ballonrit op water met een lege tank kent geen uitweg (E werkt daar niet, de brander is stil): de noodknop stapt met geweld uit (gate 0.67)
+  if (w.balloonRide) stopBalloonRide(w, { force: true });
   clearTransient(w);
   const p = hoofdspeler(w);
   const map = w.map;
