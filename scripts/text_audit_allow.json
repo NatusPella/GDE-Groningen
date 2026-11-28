@@ -3,6 +3,12 @@
   "allow": [
     {
       "rule": "naam",
+      "file": "cutscenes_h4h6",
+      "term": "Femke van der Meer",
+      "why": "naamkaart van de verzonnen keeper Femke van der Meer uit de voetbalcarrière (#1374, bijbel 28-11), in de regie van H6; geen echte persoon (scripts/football_story_test.mjs bewaakt de verboden woorden)."
+    },
+    {
+      "rule": "naam",
       "file": "footballstory",
       "why": "verhaaldata van de voetbalcarrière (#1374, bijbel 28-11): de volledige namen zijn bewust verzonnen voor verzonnen bijfiguren (Albert Teuben, Eppo Rozema, Remco Zwart, Femke van der Meer, Jaap Roorda, Jan Kleibijter); echte personen komen er niet in. scripts/football_story_test.mjs bewaakt de verboden woorden."
     },

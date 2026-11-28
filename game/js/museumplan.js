@@ -48,8 +48,8 @@ export const MUSEUM_COURTS = [
 const lvl = (y0, y1, zone, why = '', extra = {}) => ({ y0, y1, zone, why, ...extra });
 export const MUSEUM_LEVELS = {
   lucci: [lvl(0, 6, ZONE.BINNEN, 'het bakstenen paviljoen van Lucchi'), lvl(6, 99, ZONE.BUITEN, 'dak van het baksteenpaviljoen onder de schijf')],
-  starck: [lvl(6, 13.5, ZONE.BINNEN, 'de aluminium schijf van Starck, glazen band: een gesloten zaal'), lvl(13.5, 99, ZONE.BUITEN, 'dak van de schijf')],
-  entrance: [lvl(0, 5, ZONE.BINNEN, 'entreegebouw van Mendini; de fietspassages zijn overdekt (kamerzone)'), lvl(5, 99, ZONE.BUITEN, 'plat dak')],
+  starck: [lvl(6, 13.5, ZONE.BINNEN, 'de aluminium schijf, glazen band: een gesloten zaal'), lvl(13.5, 99, ZONE.BUITEN, 'dak van de schijf')],
+  entrance: [lvl(0, 5, ZONE.BINNEN, 'het entreegebouw; de fietspassages zijn overdekt (kamerzone)'), lvl(5, 99, ZONE.BUITEN, 'plat dak')],
   wingN: [lvl(0, 5.5, ZONE.BINNEN, 'noordvleugel, zaal 1'), lvl(5.5, 11.5, ZONE.BINNEN, 'noordvleugel, bovenzalen (schatting)'), lvl(11.5, 99, ZONE.BUITEN, 'dak')],
   wingS: [lvl(0, 5.5, ZONE.BINNEN, 'zuidvleugel, zaal 3'), lvl(5.5, 11.5, ZONE.BINNEN, 'zuidvleugel, bovenzalen (schatting)'), lvl(11.5, 99, ZONE.BUITEN, 'dak')],
   tower: [
@@ -59,8 +59,8 @@ export const MUSEUM_LEVELS = {
     lvl(30, 99, ZONE.BUITEN, 'bovenkant van de toren'),
   ],
   bridge: [lvl(0, 4.4, ZONE.OVERDEKT, 'overdekte loopbrug boven het water tussen toren en paviljoen'), lvl(4.4, 99, ZONE.BUITEN, 'dak van de brug')],
-  mendini: [lvl(0, 8, ZONE.BINNEN, 'het oostelijke paviljoen van Mendini'), lvl(8, 99, ZONE.BUITEN, 'het stalen dek (terras) boven het paviljoen')],
-  coop: [lvl(8, 14, ZONE.BUITEN, 'de stalen en glazen scherven van Coop Himmelb(l)au: open constructie, geen kamer')],
+  mendini: [lvl(0, 8, ZONE.BINNEN, 'het oostelijke paviljoen'), lvl(8, 99, ZONE.BUITEN, 'het stalen dek (terras) boven het paviljoen')],
+  coop: [lvl(8, 14, ZONE.BUITEN, 'de stalen en glazen scherven: open constructie, geen kamer')],
 };
 
 export const MUSEUM_CASE = { x: 86.64, y: 819.62 };
