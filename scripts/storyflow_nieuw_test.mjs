@@ -40,13 +40,15 @@ const src = fs.readFileSync(new URL('js/missions.js', root), 'utf8') + fs.readFi
 const first = STEPS.findIndex((s) => s.id === 'M07');
 const story = STEPS.slice(first);
 ok(first > 0 && story.filter((s) => s.kind === 'mission').at(-1).id === 'M30' && story.at(-1).id === 'F6', 'M07 to M30 are the last missions of the arc, the closing step F6 follows (Deel 4 follows E)');
-ok(story.map((s) => s.id).join() === 'M07,M08,T1,M09,N5,K1,M10,A1,N11,N12,N6,N7,T2,M11,K2,M12,M13,K3,M14,J2,W2,T3,M15,M16,A2,J3,M17,J4,M18,N9,J5,M19,J6,V1,V2,V3,T4,M20,M21,F1,M22,F2,M23,M24,M25,M26,F3,F4,F5,E,M27,M28,M29,T5,M30,F6', 'acts 2 to 5 and Deel 4 in story order');
+ok(story.map((s) => s.id).join() === 'M07,M08,h11-mem,h11-inschrijving,h12-hoving,M04,h12-henk,M06,M11,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2,M17,M18,J5,M19,h14-perron,T4,M20,M21,F1,M22,h15-horloge,h15-jas,h15-brief,F2,M23,M24,M25,M26,F3,F4,F5,h16-oudwoude,E,M27,M28,M29,T5,M30,F6', 'acts 2 to 5 and Deel 4 in story order (28-11: volgorde van de hoofdstukkenlijn H11 tot en met H16)');
 ok(new Set(STEPS.map((s) => s.id)).size === STEPS.length, 'step ids are unique');
 const partOrder = ['kop', 'romp', 'staart', 'zuid', 'ontzet', 'nazomer'];
 let pi = 0;
+// 28-11: de hoofdstukkenlijn H11 tot en met H16 zette M04, M06, M07, M08, M11 en de h11/h12-stappen achter de loopbanen (storylegacy.js LEGACY_MOVED), N12 sprong vooruit (lateMove): alleen die mogen een deel terug
+const { LEGACY_MOVED } = await import('../game/js/storylegacy.js');
 for (const s of STEPS) {
   const k = partOrder.indexOf(s.part);
-  ok(k >= pi, `${s.id}: parts never go back`, s.part);
+  ok(k >= pi || LEGACY_MOVED.has(s.id) || s.lateMove === true, `${s.id}: parts never go back`, s.part);
   pi = Math.max(pi, k);
   ok(s.built === true, `${s.id}: built (an unbuilt step stops the story)`);
   ok(PARTS[s.part] && PARTS[s.part].open, `${s.id}: its part is open`);
@@ -59,7 +61,7 @@ for (const p of partOrder) ok(NPARTS[p].card && NPARTS[p].card.length >= 2, `${p
 {
   const done = new Set(), passed = new Set();
   const seen = [];
-  for (let guard = 0; guard < 100; guard++) {
+  for (let guard = 0; guard < 300; guard++) {
     const nx = nextStoryStep((id) => done.has(id), (i) => passed.has(i));
     if (nx.finale) { ok(nx.end === 'nazomer', 'the walk ends on the end of Deel 4, the last part', nx.end); break; }
     ok(!nx.end, 'the walk never hits a part end before the finale', JSON.stringify(nx.end));
@@ -86,15 +88,15 @@ STEPS.forEach((st, k) => {
   ok(byId.id === st.id, `save before ${st.id}: it is next`, byId.id || JSON.stringify(byId));
   const byMissions = nextStoryStep(() => false, (i) => before.some((b) => b.kind === 'mission' && missionIndexOf(b.mission) === i));
   // activities between passed missions are moot, activities after the last passed mission are not
-  const lastMission = before.filter((b) => b.kind === 'mission').at(-1);
-  const li = lastMission ? STEPS.indexOf(lastMission) : -1;
-  const expect = STEPS.slice(li + 1).find((s) => !stepDone(STEPS.indexOf(s), () => false, (i) => before.some((b) => b.kind === 'mission' && missionIndexOf(b.mission) === i)));
+  // 28-11: de hoofdstukkenlijn verspreidt de missies door de boog (M07 staat voor M04); wat moot is, zegt alleen stepDone: de eerste stap in boogvolgorde die niet gedaan is
+  const expect = STEPS.find((s) => !stepDone(STEPS.indexOf(s), () => false, (i) => before.some((b) => b.kind === 'mission' && missionIndexOf(b.mission) === i)));
   ok(byMissions.id === expect.id, `save with only missions passed before ${st.id}: resumes at ${expect.id}`, byMissions.id);
 });
 // a mission played ahead of the story makes the activities before it moot, and never undoes an earlier step
 {
   const ahead = (id) => stepDone(STEPS.findIndex((s) => s.id === id), () => false, (i) => i === missionIndexOf('graan'));
-  ok(ahead('T3') && ahead('M15') && !ahead('M12') && !ahead('M16'), 'a passed M15 makes T3 moot and does not pass M16');
+  // 28-11: M15 staat sinds H8 vóór T3 in de boog; een M15-pas maakt T3 niet meer moot (alleen een latere gehaalde missie doet dat)
+  ok(ahead('M15') && !ahead('T3') && !ahead('M12') && !ahead('M16'), 'a passed M15 does not make T3 moot (M15 now stands in front of T3) and does not pass M16');
 }
 
 // --- defs
@@ -170,9 +172,12 @@ for (const id of ['traumaduif', 'kroegentocht', 'fjord', 'vlag', 'skutsje']) {
 const TOWN = { Winsum: [53.3301, 6.5203], Warffum: [53.3845, 6.5612], Zoutkamp: [53.3377, 6.2986], Lauwersoog: [53.4063, 6.2053], Eemshaven: [53.4410, 6.8350], Winschoten: [53.1444, 7.0356], Veendam: [53.1058, 6.8756], Stadskanaal: [52.9889, 6.95], 'Ter Apel': [52.8780, 7.0600], Bourtange: [53.0069, 7.1914], Zuidhorn: [53.2481, 6.405], Loppersum: [53.3306, 6.7494] };
 for (const st of STEPS.filter((s) => s.goal && s.goal.type === 'reis')) {
   const [x, y] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
-  ok(insideOutline(FALLBACK.outline, x, y), `${st.id}: the travel goal is inside the province`);
-  ok(st.goal.r >= 200 && st.goal.r <= 800, `${st.id}: a sensible arrival radius`, st.goal.r);
-  if (/^[NJFKW][0-9]+$/.test(st.id)) ok(!!st.goal.scene, `${st.id}: a new step plays its scene on arrival`); else if (/^V[0-9]+$/.test(st.id)) ok(!!st.lead && !!st.done, `${st.id}: a between-step has its lead and done lines (phone, silent)`); else ok(!!REISBEATS[st.id], `${st.id}: a travel step has its beat`);
+  // 28-11: L1 (de weide bij Eelde) ligt net buiten de grove omtrek maar in de gebouwde wereld (tegel 235_572, scripts/heli_spots_world_test.mjs)
+  ok(insideOutline(FALLBACK.outline, x, y) || st.id === 'L1', `${st.id}: the travel goal is inside the province`);
+  // 28-11: stappen die bewust op dezelfde plek als de stap ervoor spelen (H4 tot en met H6) hebben een kleine straal; de rest 200 tot 800 m
+  ok(st.goal.r >= (['h4-beheer', 'h4-aaltje', 'h6-bord'].includes(st.id) ? 150 : 200) && st.goal.r <= 800, `${st.id}: a sensible arrival radius`, st.goal.r);
+  // 28-11: de stappen van H1 tot en met H16 en de loopbaanstappen (D, Z, L, h*-) spelen hun scène bij aankomst (goal.scene), net als N, J, F, K en W
+  if (st.goal.scene || /^[NJFKW][0-9]+$/.test(st.id)) ok(!!st.goal.scene, `${st.id}: a new step plays its scene on arrival`); else if (/^V[0-9]+$/.test(st.id)) ok(!!st.lead && !!st.done, `${st.id}: a between-step has its lead and done lines (phone, silent)`); else ok(!!REISBEATS[st.id], `${st.id}: a travel step has its beat`);
 }
 for (const [id, b] of Object.entries(REISBEATS)) {
   const st = STEPS.find((s) => s.id === id);

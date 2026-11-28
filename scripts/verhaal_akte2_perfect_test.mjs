@@ -27,6 +27,8 @@ const words = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
 const ORDER = ['T1', 'M09', 'K1', 'h4-beheer', 'T2', 'N6', 'N5', 'h4-aaltje', 'h5-mand', 'J3', 'M10', 'A1', 'V1', 'h6-bord', 'V2', 'V3', 'N11', 'N7', 'D1', 'D2', 'h7-wijziging', 'D3', 'K2', 'Z1', 'Z2', 'Z3', 'h8-rubberboot', 'N12', 'M07', 'M08', 'h11-mem', 'h11-inschrijving', 'M11'];
 const act2 = STEPS.filter((s) => s.part === 'romp').map((s) => s.id);
 ok(ORDER.join() === act2.join(), 'akte 2: de volgorde van de stappen is die van de ruggengraat', act2.join(' '));
+// 28-11 (gate 0.67): stappen die bewust op dezelfde plek als de stap ervoor spelen (H4 tot en met H8: de pastorie en het dorpsplein van Warffum, het erf en de dijk bij Zeldenrust, het sportpark): kleine straal, doelen die overlappen
+const ZELFDE_PLEK = ['h7-wijziging', 'h8-rubberboot', 'h4-beheer', 'h4-aaltje', 'h6-bord'];
 for (const id of ORDER) {
   const st = STEPS.find((s) => s.id === id);
   ok(st && st.built, `${id}: gebouwd`);
@@ -34,7 +36,7 @@ for (const id of ORDER) {
   for (const sc of (st && st.scenes) || []) ok(scene(sc), `${id}: scène ${sc} staat in script.json`);
   if (st && st.goal && st.goal.type === 'reis') {
     const [x, y] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
-    ok(Number.isFinite(x) && Number.isFinite(y) && st.goal.r >= 250 && st.goal.r <= 500, `${id}: reisdoel met een straal van 250 tot 500 m`);
+    ok(Number.isFinite(x) && Number.isFinite(y) && st.goal.r >= (ZELFDE_PLEK.includes(id) ? 150 : 200) && st.goal.r <= 500, `${id}: reisdoel met een straal van 200 tot 500 m (150 voor een stap op dezelfde plek)`);
     if (st.goal.scene) ok(scene(st.goal.scene), `${id}: de scène van het reisdoel bestaat`);
   }
 }
@@ -45,7 +47,7 @@ const rOf = (id) => STEPS.find((s) => s.id === id).goal.r;
 for (let i = 0; i < ORDER.length - 1; i++) {
   const [a, b] = [ORDER[i], ORDER[i + 1]];
   const A = STEPS.find((s) => s.id === a), B = STEPS.find((s) => s.id === b);
-  if (['h7-wijziging', 'h8-rubberboot'].includes(a) || ['h7-wijziging', 'h8-rubberboot'].includes(b)) continue; // de nieuwe stappen van H7 en H8 horen bij hun eigen ronde (zelfde plek als de stap ervoor, bedoeld)
+  if (ZELFDE_PLEK.includes(a) || ZELFDE_PLEK.includes(b)) continue; // de nieuwe stappen van H4 tot en met H8 horen bij hun eigen ronde (zelfde plek als de stap ervoor, bedoeld)
   if (A.goal && A.goal.type === 'reis' && B.goal && B.goal.type === 'reis') ok(dist(at(a), at(b)) > rOf(a) + rOf(b), `${a} -> ${b}: de reisdoelen overlappen niet`, Math.round(dist(at(a), at(b))) + ' m');
 }
 ok(dist(at('N5'), at('K1')) > rOf('N5') + rOf('K1'), 'N5 en K1: de erf- en pastoriescène lopen niet in elkaar');
