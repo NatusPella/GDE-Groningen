@@ -10,6 +10,7 @@ import * as S from './loopbaansamen.js';
 
 export const RATE_BURST = 20;
 export const RATE_PER_S = 2;
+export const LID_WACHT_S = S.UITNODIGING_S + 10;   // zo lang wacht een lid dat ja zei op het welkom van de eigenaar
 const klok = (w) => (w && Number.isFinite(w.time) ? w.time : 0);
 const naamVan = (w, slot) => { const r = Array.isArray(w.coopRoster) ? w.coopRoster.find((x) => x && x.slot === slot) : null; return String((r && (r.naam || r.name)) || `Speler ${slot}`).slice(0, 24); };
 const eigenSlot = (w) => (w.coopNet && w.coopNet.role === 'client' && w.coopNet.session ? w.coopNet.session.slot : 0);
@@ -30,6 +31,7 @@ function stuur(w, to, body) {
 export function crewUitnodigen(w, soort, naam, slots = null) {
   if (!koppel(w) || !S.SOORTEN[soort]) return null;
   const eigen = eigenSlot(w);
+  if (w.crew && !S.isOpgeheven(w.crew) && w.crew.soort !== soort) crewStop(w);   // een gezelschap van een andere soort vervangt het oude: de leden horen eerst dat het oude eindigt
   const c = w.crew && !S.isOpgeheven(w.crew) && w.crew.soort === soort ? w.crew : S.maakCrew({ id: `c${eigen}${(w.crewTeller = (w.crewTeller || 0) + 1)}`, soort, eigenaar: eigen, naam });
   if (!c) return null;
   w.crew = c;
@@ -70,7 +72,7 @@ export function crewAntwoord(w, ja) {
   if (!u) return false;
   w.crewUitnodiging = null;
   stuur(w, u.eigenaar, { a: 'antwoord', crew: u.crew, ja: ja === true });
-  if (ja === true) w.crewLid = { crew: u.crew, eigenaar: u.eigenaar, soort: u.soort, naam: u.naam, status: 'wacht' };
+  if (ja === true) w.crewLid = { crew: u.crew, eigenaar: u.eigenaar, soort: u.soort, naam: u.naam, status: 'wacht', sinds: klok(w) };
   return true;
 }
 // Een lid gaat zelf weg uit het gezelschap.
@@ -95,6 +97,8 @@ function boekUitkering(w, id, geld, soort) {
 export function crewTik(w, dt = 0) {
   const nu = klok(w);
   if (w.crew) S.tik(w.crew, nu);
+  const l = w.crewLid;
+  if (l && l.status === 'wacht' && nu - (Number.isFinite(l.sinds) ? l.sinds : nu) >= LID_WACHT_S) w.crewLid = null;   // de eigenaar antwoordde nooit: het lid blijft niet eeuwig in 'wacht'
   const u = w.crewUitnodiging;
   if (!u) return;
   if (nu - u.sinds >= S.UITNODIGING_S) { w.crewUitnodiging = null; return; }   // geen antwoord is nee: de eigenaar laat de vraag zelf ook verlopen
@@ -140,9 +144,9 @@ function verwerk(w, b) {
     }
     case 'antwoord': { // alleen de eigenaar van dit gezelschap luistert
       const c = w.crew;
-      if (!c || c.id !== b.crew) return true;
-      const st = S.antwoord(c, from, b.ja === true);
+      const st = c && c.id === b.crew ? S.antwoord(c, from, b.ja === true) : null;
       if (st === 'mee' || st === 'later') stuur(w, from, { a: 'welkom', crew: c.id, status: st });
+      else if (b.ja === true) stuur(w, from, { a: 'stop', crew: b.crew });   // een late of onbekende ja: het lid mag niet in 'wacht' blijven hangen
       return true;
     }
     case 'welkom': {
