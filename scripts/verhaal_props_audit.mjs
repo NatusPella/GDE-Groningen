@@ -21,7 +21,7 @@ export const ID_SOORT = {
   aktetas: 'aktetas', vesten: 'hesjes', cont: 'container', tank: 'tankwagen', limo: 'limo', escapade: 'auto', bakkie: 'bakkie',
   trekker: 'trekker', politie: 'politie', koe: 'koe', kat: 'kat', duif: 'duif', duiventil: 'duiventil', botsauto: 'botsauto',
   briefje: 'briefje', radio: 'radio', zuil: 'zuil', automaat: 'automaat', fiets: 'fiets', klembord: 'klembord', matras: 'matras', bal: 'bal',
-  bus: ['bestelbus', 'snackwagen'],
+  bus: ['bestelbus', 'snackwagen', 'streekbus'],
 };
 
 const rectHit = (px, py, c) => { // punt (f, s) in de gedraaide rechthoek van een prop (c.f, c.s, c.len, c.wid, c.face in graden)

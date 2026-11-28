@@ -77,7 +77,7 @@ import { noteMoney } from './finance.js';
 import { storedLookOf, loadLooks } from './vehiclelookstore.js';
 import { lookCode } from './vehiclelook.js';
 import { loadTuning, sanitizeTuning } from './tuningplan.js';
-import { enqueueNotice } from './notifyqueue.js'; // 'Nieuw voertuig ontdekt' pas na het laadscherm (22-11)
+import { announceSighting } from './sightingnotice.js'; // 'Nieuw voertuig' is de ene ontdekmelding bovenin beeld, pas na het laadscherm (#1415)
 import { setKnownContext, knownRecord, markKnown } from './garageknown.js';
 import { KEYS } from './storagekeys.js'; // de uiterlijk-tuning op de garagekaarten (epic Autotuning, #1155)
 const DELIVERY_COOLDOWN = 30;
@@ -644,8 +644,8 @@ setKnownContext({
   onNew: (key, world) => {
     const spec = VEHICLE_STOCK[key];
     if (!world || !spec) return;
-    const tekst = `Nieuw voertuig ontdekt: ${nameOf(spec, null).label}`;
-    enqueueNotice('discovery', { key: 'garage-ontdekt-' + key, text: tekst, duration: 4, show: () => world.addMessage(tekst, 4, { kind: 'tip', kicker: 'Garage', key: 'garage-ontdekt-' + key }) });
+    // 28-11 (#1415): een nieuw voertuig is dezelfde ontdekmelding bovenin beeld als een nieuwe plek
+    announceSighting({ kind: 'garage', name: nameOf(spec, null).label, line: 'Je ziet hem nu terug in de garage.', key });
   },
 });
 

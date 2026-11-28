@@ -87,7 +87,8 @@ export function bouwMoment(opts = {}) {
   const titel = cut(opts.titel, 40);
   // a new area is named by its place: the big print is the place, the exclamation is the small label
   const kop = titel || d.kop;
-  const lang = kop.length > 16; // #1217: een missienaam als titel is langer dan een uitroep: kleinere letter, geen afgebroken woorden
+  // #1217: een missienaam als titel is langer dan een uitroep: kleinere letter, geen afgebroken woorden; een plaatsnaam staat op de smalle kaart (460 px op 1280 breed) en is al bij 11 letters lang (Concordiabuurt brak middenin af)
+  const lang = kop.length > (d.vorm === 'plaats' ? 10 : 16);
   const regelNl = klemWoorden(opts.regelNl || d.regelNl);
   // #1332: de kaart zelf toont bij mislukt nooit een beloning, ook niet als een aanroeper er een meegeeft (niet alleen momentVanBanner)
   const beloningIn = soort === 'mislukt' ? 0 : opts.beloning;

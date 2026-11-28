@@ -1,6 +1,7 @@
 // Ligt een punt in een gebouwvoetafdruk? Zuiver (alleen util.js): de router (routing.js) en de 3D-routelijn
 // (pathlane.js) delen dezelfde toets, zonder dat de scene routing.js hoeft te importeren (#108).
 import { pointInPolygon } from './util.js';
+import { openAreaAt } from './openair.js';
 
 // Ligt (x, y) in een gebouw? (De wereldbouw kent de footprints; een poort of
 // passage is voor de botsing open, maar voor de route telt elk gebouw: een lijn
@@ -17,14 +18,14 @@ export function insideBuilding(map, x, y) {
       const b = cells[i];
       const bb = b.bounds;
       if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue;
-      if (pointInPolygon(x, y, b.pts)) return true;
+      if (pointInPolygon(x, y, b.pts) && !(b.openAreas && openAreaAt(b, x, y))) return true;
     }
     return false;
   }
   for (const b of map.buildingsNear(x, y, 1)) {
     const [minx, miny, maxx, maxy] = b.bounds;
     if (x < minx || x > maxx || y < miny || y > maxy) continue;
-    if (pointInPolygon(x, y, b.pts)) return true;
+    if (pointInPolygon(x, y, b.pts) && !(b.openAreas && openAreaAt(b, x, y))) return true;
   }
   return false;
 }

@@ -4,7 +4,7 @@
 // game's style; geometry and material are shared.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, vcMaterial, markShared, composeMatrix } from './pixelart3d.js';
-import { modularHoldPose } from './modularpeople.js';
+import { modularCarry } from './modularpeople.js';
 
 let mat = null;
 const geos = new Map();
@@ -38,7 +38,7 @@ const CARRY = {
     },
   },
   matras: {
-    pos: [0, 2.0, 0], arms: 'up',
+    pos: [0, 1.94, 0], arms: 'up',   // de armen reiken tot ca. 1,85 m (palm): de matras ligt erop, niet 10 cm erboven
     build(B) {
       B.box(0, 0, 0, 1.9, 0.16, 0.9, 0xe8e4da);
       B.box(0, 0.002, 0, 0.12, 0.17, 0.92, 0x4a6fa8);
@@ -56,7 +56,7 @@ const CARRY = {
     },
   },
   eend: {
-    pos: [0.4, 0.86, 0], arms: 'front',
+    pos: [0.4, 0.86, 0], arms: 'front', grip: [0.4, 0.86, 0.12],   // de eend is smal: de handen aan zijn flanken
     build(B) {
       B.box(0, 0, 0, 0.3, 0.2, 0.2, 0xf2ead0);
       B.box(0.14, 0.18, 0, 0.12, 0.16, 0.12, 0xf2ead0);
@@ -96,7 +96,7 @@ const CARRY = {
 export function carryPose(mesh, kind) {
   const spec = CARRY[kind];
   const ud = mesh.userData;
-  if (spec && spec.arms && ud.qRig) { modularHoldPose(mesh, spec.arms === 'up' ? 'up' : 'front'); return; }   // modulaire mens (ADR 0050)
+  if (spec && spec.arms && ud.qRig) { modularCarry(mesh, spec.arms === 'up' ? 'up' : 'front', spec.grip); return; }   // modulaire mens (ADR 0050): bovenlijflaag carry, mengt in en uit
   if (!spec || !spec.arms || !ud.armL) return;
   if (spec.arms === 'up') {
     ud.armL.rotation.set(-0.15, 0, 2.75);

@@ -84,20 +84,89 @@ export function findHall(ring, f, opts = {}) {
 // roller door): the middle of the best edge of the ring, in the same shape as b.entrance. The interior cuts the opening
 // and hangs its own leaf there. `gable`: the shortest long-enough edge (a church), else the longest edge.
 export function synthEntrance(b, gable = false, minLen = null) {
-  const R = openRing(b.pts);
-  if (R.length < 3) return null;
+  const R0 = openRing(b.pts);
+  if (R0.length < 3) return null;
+  // a round or curved building (an apse, a mill) has a ring of 1 m edges: the second try is the ring with its curves straightened to chords
+  for (const R of [R0, simplifyRing(R0, SIMPLIFY_TOL)]) {
+    if (R.length < 3) continue;
+    const sign = ringSign(R);
+    let best = null;
+    for (let i = 0; i < R.length; i++) {
+      const e = edgeOf(R, i, sign);
+      if (e.len < (minLen || (gable ? 4 : 3.5))) continue;
+      if (!best || (gable ? e.len < best.len : e.len > best.len)) best = e;
+    }
+    if (best) return doorOnEdge(b, best, gable, minLen);
+  }
+  return null;
+}
+
+export const SIMPLIFY_TOL = 0.4;
+// Douglas-Peucker on a closed ring (open form in, open form out): the ring is cut at vertex 0 and the vertex farthest from it, each half is simplified.
+export function simplifyRing(R, tol) {
+  const n = R.length;
+  if (n < 5) return R;
+  let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = Math.hypot(R[i][0] - R[0][0], R[i][1] - R[0][1]); if (d > fd) { fd = d; far = i; } }
+  const half = (a, b) => {
+    const pts = [];
+    for (let i = a; i !== b; i = (i + 1) % n) pts.push(R[i]);
+    pts.push(R[b]);
+    const keep = new Array(pts.length).fill(false);
+    keep[0] = keep[pts.length - 1] = true;
+    const stack = [[0, pts.length - 1]];
+    while (stack.length) {
+      const [i0, i1] = stack.pop();
+      const A = pts[i0], B = pts[i1], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1e-9;
+      let m = -1, md = tol;
+      for (let i = i0 + 1; i < i1; i++) { const d = Math.abs((pts[i][0] - A[0]) * dy - (pts[i][1] - A[1]) * dx) / L; if (d > md) { md = d; m = i; } }
+      if (m >= 0) { keep[m] = true; stack.push([i0, m], [m, i1]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  };
+  const h1 = half(0, far), h2 = half(far, 0);
+  return h1.concat(h2.slice(1, -1));
+}
+
+const ringSign = (R) => {
   let a2 = 0;
   for (let i = 0; i < R.length; i++) { const p = R[i], q = R[(i + 1) % R.length]; a2 += p[0] * q[1] - q[0] * p[1]; }
-  const sign = a2 >= 0 ? 1 : -1;
-  let best = null;
-  for (let i = 0; i < R.length; i++) {
-    const p = R[i], q = R[(i + 1) % R.length];
-    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
-    if (len < (minLen || (gable ? 4 : 3.5))) continue;
-    if (!best || (gable ? len < best.len : len > best.len)) best = { ax: p[0], ay: p[1], tx: dx / len, ty: dy / len, nx: sign * dy / len, ny: -sign * dx / len, len };
-  }
-  if (!best) return null;
+  return a2 >= 0 ? 1 : -1;
+};
+const edgeOf = (R, i, sign) => {
+  const p = R[i], q = R[(i + 1) % R.length];
+  const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+  return { ax: p[0], ay: p[1], tx: dx / len, ty: dy / len, nx: sign * dy / len, ny: -sign * dx / len, len };
+};
+function doorOnEdge(b, best, gable, minLen) {
   const depth = Math.max(2.4, (b.h || 1) * 3);
   const floors = gable || minLen ? 1 : Math.min(14, Math.max(1, Math.round(depth / 3)));
   return { ...best, c: best.len / 2, w: gable ? 1.6 : minLen ? 1.0 : 1.4, h: gable ? Math.min(3.0, depth - 0.5) : Math.min(minLen ? 2.1 : 2.3, depth / floors - 0.65), shop: false, floorH: depth / floors, floors, depth, look: null, archetype: gable ? 'church' : 'public', doorColor: 0x4a3322, frameColor: 0x3a2a1c, windows: [], synth: true };
+}
+
+// 28-11 (wish "alle kerken"): the door of a church on its gable: the SHORTEST edge that gives a hall of min.w x min.d (a church has its entrance in the west gable,
+// with the nave running away from it). A church ring has jogs of 4 m (a porch, a transept end) where the hall behind the door was too small and 102 of 247
+// churches stayed shut: those edges are skipped. Every edge of 3.5 m and more is tried with the door in the middle; an edge whose hall is much smaller than the
+// best one (under half) is skipped too, so a church never gets a door in a niche. null when no edge gives a hall. Pure and deterministic from the ring alone.
+export function synthEntranceBest(b, min, gable = true) {
+  const R0 = openRing(b.pts);
+  if (R0.length < 3) return null;
+  const found = [];
+  // the real edges first, then the chords of the straightened ring (a round apse has no long edge of its own)
+  for (const R of [R0, simplifyRing(R0, SIMPLIFY_TOL)]) {
+    if (R.length < 3) continue;
+    const sign = ringSign(R);
+    for (let i = 0; i < R.length; i++) {
+      const e = edgeOf(R, i, sign);
+      if (e.len < 3.5) continue;
+      const en = doorOnEdge(b, e, gable, null);
+      const h = findHall(b.pts, frameOf(en, en.c), { minW: min.w, minD: min.d, doorClear: 0.7 });
+      if (h) found.push({ e, area: (h.u1 - h.u0) * (h.v1 - h.v0) });
+    }
+  }
+  if (!found.length) return null;
+  const top = Math.max(...found.map((f) => f.area));
+  const pool = found.filter((f) => f.area >= top * 0.5);
+  pool.sort((a, c) => a.e.len - c.e.len || c.area - a.area);
+  return doorOnEdge(b, pool[0].e, gable, null);
 }

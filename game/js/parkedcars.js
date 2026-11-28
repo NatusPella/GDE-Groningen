@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { leadFor, aheadPoint, modeOf } from './tileready.js';
 import { vehicleHooks } from './vehiclehooks.js';
 import { Vehicle, MODELS, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
 import { pointInPolygon, closestPointOnSegment, inMapWater } from './util.js';
@@ -29,6 +30,17 @@ import { monumentTrafficAllowed } from './heritagearea.js';
 const CELL = 64;
 const SPAWN_R = 135;
 const DESPAWN_R = 165;
+// #1410: de geparkeerde auto's moeten er staan vóór ze in beeld komen. scene3d tekent ze binnen de detailring (viewdist.js
+// detailDistanceFor: 140 tot 170 m, als vierkant), maar ze werden maar binnen 135 m in een cirkel gezet: de auto's tussen 135 en 170 m
+// verschenen dus in beeld. De straal volgt nu de detailring plus een marge (setParkedRadius), met een ondergrens van de oude waarden.
+const SPAWN_MARGIN = 12;
+let spawnR = SPAWN_R;
+let despawnR = DESPAWN_R;
+export function setParkedRadius(detailDist) {
+  spawnR = Math.max(SPAWN_R, (Number.isFinite(detailDist) ? detailDist : 0) + SPAWN_MARGIN);
+  despawnR = spawnR + (DESPAWN_R - SPAWN_R);
+}
+export const parkedRadius = () => ({ spawn: spawnR, despawn: despawnR });
 const MAX_ACTIVE = 60;
 const SLOT_GAP = 6.4;
 const END_CLEAR = 7; // m kept free at each segment end (junctions, bends)
@@ -325,7 +337,20 @@ function fociVan(world) {
   const f = world.coopFoci;
   if (f && f.length) return f;
   const p = world.streamFocus || hoofdspeler(world);
-  return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? [p] : [];
+  if (!(p && Number.isFinite(p.x) && Number.isFinite(p.y))) return [];
+  const h = hoofdspeler(world);
+  const voor = world.cameraOverride ? null : vooruitFocus(h); // in een filmpje kijkt de camera vooruit, niet de speler
+  return voor ? [p, voor] : [p];
+}
+// vooruitbouw (#1410): wie rijdt, krijgt er een punt in de rijrichting bij (tileready.js leadFor: 4 s vooruit, met een bovengrens),
+// zodat de auto's langs de weg er staan voor je ze nadert; stilstaand, te voet of bij een lage snelheid is er geen extra punt.
+export function vooruitFocus(p) {
+  const v = p && p.inVehicle;
+  if (!v || v.parked || !Number.isFinite(v.speed) || !Number.isFinite(v.angle) || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+  const { lead } = leadFor(modeOf(p), Math.abs(v.speed));
+  if (lead < 12) return null;
+  const richting = v.speed < 0 ? -1 : 1; // achteruit rijden kijkt achteruit
+  return aheadPoint(p.x, p.y, Math.cos(v.angle) * richting, Math.sin(v.angle) * richting, lead);
 }
 function dichtstbij(foci, x, y) {
   let d = Infinity;
@@ -406,8 +431,8 @@ function spawnInto(world, st) {
   if (!foci.length) return;
   const cand = [], gezien = new Set();
   for (const p of foci) {
-    const gx0 = Math.floor((p.x - SPAWN_R) / CELL), gx1 = Math.floor((p.x + SPAWN_R) / CELL);
-    const gy0 = Math.floor((p.y - SPAWN_R) / CELL), gy1 = Math.floor((p.y + SPAWN_R) / CELL);
+    const gx0 = Math.floor((p.x - spawnR) / CELL), gx1 = Math.floor((p.x + spawnR) / CELL);
+    const gy0 = Math.floor((p.y - spawnR) / CELL), gy1 = Math.floor((p.y + spawnR) / CELL);
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gy = gy0; gy <= gy1; gy++) {
         const slots = st.cells.get(gx + ',' + gy);
@@ -415,7 +440,7 @@ function spawnInto(world, st) {
         for (const s of slots) {
           if (s.v || s.taken || s.blocked || gezien.has(s)) continue;
           const d = dichtstbij(foci, s.x, s.y);
-          if (d < SPAWN_R) { gezien.add(s); cand.push([d, s]); }
+          if (d < spawnR) { gezien.add(s); cand.push([d, s]); }
         }
       }
     }
@@ -457,7 +482,7 @@ export function manageParkedCars(world) {
       continue;
     }
     const blocked = v.health >= 100 && propBlocked(slot.x, slot.y, slot.angle, slot.model);
-    if (blocked || dichtstbij(foci, v.x, v.y) > DESPAWN_R) {
+    if (blocked || dichtstbij(foci, v.x, v.y) > despawnR) {
       dropCar(world, st, v);
       if (blocked) slot.blocked = true;
     }
@@ -465,8 +490,8 @@ export function manageParkedCars(world) {
 
   const want = new Map(); // cel -> afstand tot de dichtstbijzijnde speler
   for (const p of foci) {
-    const gx0 = Math.floor((p.x - SPAWN_R) / CELL), gx1 = Math.floor((p.x + SPAWN_R) / CELL);
-    const gy0 = Math.floor((p.y - SPAWN_R) / CELL), gy1 = Math.floor((p.y + SPAWN_R) / CELL);
+    const gx0 = Math.floor((p.x - spawnR) / CELL), gx1 = Math.floor((p.x + spawnR) / CELL);
+    const gy0 = Math.floor((p.y - spawnR) / CELL), gy1 = Math.floor((p.y + spawnR) / CELL);
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gy = gy0; gy <= gy1; gy++) {
         const key = gx + ',' + gy;
@@ -481,7 +506,7 @@ export function manageParkedCars(world) {
     for (const [key, slots] of st.cells) {
       if (slots.some((s) => s.v)) continue;
       const [gx, gy] = key.split(',').map(Number);
-      if (dichtstbij(foci, (gx + 0.5) * CELL, (gy + 0.5) * CELL) > DESPAWN_R * 2) st.cells.delete(key);
+      if (dichtstbij(foci, (gx + 0.5) * CELL, (gy + 0.5) * CELL) > despawnR * 2) st.cells.delete(key);
     }
   }
   st.dirty = true;

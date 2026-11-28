@@ -44,6 +44,7 @@ import { renderAimReticle } from './aimassist.js';
 import { WEAPONS, isMeleeWeapon, isRangedWeapon } from './combat.js';
 import { gameBusy } from './busy.js';
 import { aaiPrompt } from './aaien.js';
+import { sitPrompt } from './sitactions.js'; // zitten (#1400)
 import { kaartjesPrompt } from './kaartjescontrole.js';
 import { viewpointPrompt } from './explorationlive.js';
 import { wrakduikPrompt } from './wrakduikenlive.js'; // #839
@@ -306,6 +307,8 @@ function findPrimary(world) {
   if (isInsideHome()) return homePrompt(world);
   // a mission stage's own prompt (heist.js: the distraction, the pickpocket)
   if (world.missionPrompt && !p.inVehicle) return world.missionPrompt;
+  const opstaan = sitPrompt(world, true); // wie zit, hoort alleen 'Opstaan' (#1400)
+  if (opstaan) return opstaan;
   const train = trainPrompt(world);
   if (train) return train;
   const job = sideJobPrompt(world);
@@ -356,6 +359,8 @@ function findPrimary(world) {
   if (act) return act;
   const aai = aaiPrompt(world);
   if (aai) return aai;
+  const zit = sitPrompt(world); // een vrije zitplek dichtbij (#1400)
+  if (zit) return zit;
   const dorp = ommelandPrompt(world);
   if (dorp) return dorp;
   // het eerbetoonbankje (#832): de twee bankjes aan de westgrens
@@ -725,7 +730,7 @@ function contextRows(world, primary) {
     else rows.push(tut('shoot', ['LMB'], 'Schieten', 'Je schiet waar de camera kijkt'));
     rows.push(tut('weapon', ['1-4'], 'Wapen', '1 slaan, 2 pistolen, 3 geweren, 4 knallers; nog eens drukken wisselt, of {WHEEL}'));
   } else if (isMeleeWeapon(world.weapon)) {
-    rows.push(tut('punch', ['LMB'], 'Slaan', 'Klik om te slaan'));
+    rows.push(tut('punch', ['LMB'], 'Slaan', '{LMB} om te slaan'));
   }
   rows.push(tut('map', ['M'], 'Kaart', 'Zet een bestemming', true));
   rows.push(tut('pause', ['ESC'], 'Telefoon', 'Bellen, berichten, te doen, kaart en instellingen', true));

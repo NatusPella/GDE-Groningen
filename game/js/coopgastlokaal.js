@@ -7,7 +7,8 @@ import { hoofdspeler } from './players.js';
 import { tryShopInteract } from './shops.js';
 import { tryMachineInteract } from './snackautomaat.js';
 import { tryHorecaInteract } from './horeca.js';
-import { gastGebruik, gastBus, gastTrein } from './coopnet.js';
+import { gastGebruik, gastBus, gastTrein, gastZit } from './coopnet.js';
+import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
 import { isShopOpen } from './shopui.js';
 import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets } from './coopgast.js';
@@ -76,12 +77,15 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen
   if (gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
   if (!e) { tryShopInteract(world); return false; } // R: lak en tuning (een melding)
+  if (gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
   if (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world)) return true;
   if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
   if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
   if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
   if (tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
   if (tryViewpointInteract(world)) { input.consume('e'); input.consume('f'); return true; } // #825: een uitkijkpunt onthult de streek
+  const zit = gastZitKeuze(world); // een vrije zitplek dichtbij: de gastheer zet hem erop, als niemand er al zit (#1400)
+  if (zit) { input.consume('e'); input.consume('f'); return gastZit(world, zit); }
   input.consume('e');
   input.consume('f');
   return gastGebruik(world);

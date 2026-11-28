@@ -202,6 +202,7 @@ import { initSikkomFeed, updateSikkomFeed } from './sikkomfeed.js';
 import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld } from './loadlogic.js';
+import { bootErrorText } from './loaderror.js';
 import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
 import { initPigeonSpots, updatePigeonSpots, tryPigeonSpotInteract } from './pigeonspots.js';
@@ -225,6 +226,7 @@ import { INTERIOR_KIND, assignInteriorHooks } from './interiors.js'; // echt bin
 import { registerSponsorPanden, linkCareer } from './sponsorpanden.js'; // sponsorpanden van het voetbal in de Bezit-pandindex
 import { installBezitInterior } from './bezitinterior.js'; // het beheer van je eigen pand aan de toonbank (#1102)
 import { tryAaien, updateAaien } from './aaien.js';
+import { SIT_KIND, SIT_KIND_STAND } from './sitplay.js'; // zitten op stoelen, banken en bankjes (#1400)
 import { tryControle, updateControle } from './kaartjescontrole.js';
 import { registerActivityKind, initActivityKinds, interactActivityKinds, tickActivityKinds } from './activityhub.js';
 import { tryTrainInteract, updateTrainDriving } from './traindrive.js';
@@ -326,6 +328,8 @@ registerActivityKind({ id: 'ommeland', initPhase: 'early', init: initOmmelandFun
 registerActivityKind(BEPPE_KIND); // het eerbetoonbankje aan de westgrens (#832)
 registerActivityKind(INTERIOR_KIND); // panden die je te voet kunt betreden: winkels, cafés, huizen, kerken ... (#1150)
 registerActivityKind({ id: 'aaien', slot: 'uitje', interact: tryAaien, tickPhase: 'world', tick: updateAaien });
+registerActivityKind(SIT_KIND_STAND); // opstaan gaat vóór elke andere E-handeling (#1400)
+registerActivityKind(SIT_KIND); // gaan zitten, na de winkels en voertuigen
 registerActivityKind({ id: 'kaartjes', slot: 'uitje', interact: tryControle, tickPhase: 'world', tick: updateControle });
 
 // More life on the water: small paddle and pedal craft make up most of the
@@ -661,8 +665,8 @@ function waitForStart(world, ready) {
     // the compile step is the first fifth of the bar; the rest is the link wait, where the
     // programs that are ready against all of them are the real progress (opdracht 21-11)
     setBootStep('shaders', 0.2);
-    const shaderTotal = programsTotal();
-    const shaderVoortgang = () => { const n = programsPending(); setBootStep('shaders', Math.min(0.97, 0.2 + 0.77 * (shaderTotal ? 1 - n / shaderTotal : 1))); return n; };
+    const shaderTotal = programsTotal(getRenderer());
+    const shaderVoortgang = () => { const n = programsPending(getRenderer()); setBootStep('shaders', Math.min(0.97, 0.2 + 0.77 * (shaderTotal ? 1 - n / shaderTotal : 1))); return n; };
     if (metFilm) {
       const tLicht = performance.now();
       while (performance.now() - tLicht < FILM_LICHT_MS && shaderVoortgang() > 0) await yieldToPaint();
@@ -1625,7 +1629,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
 boot().catch((err) => {
   // #749: ook een afgebroken boot krijgt de zichtbare fout met de herlaadknop
   stopBootWatchdog();
-  showBootFailure(err && err.message ? err.message : String(err));
+  showBootFailure(bootErrorText(err));
   console.error(err);
 });
 

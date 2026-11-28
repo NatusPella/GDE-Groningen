@@ -12,8 +12,18 @@
 //   shots   [{ on, ...shot }]   hand-made camera shots on a line (the rest is covered automatically)
 //   fx      [{ on, dt, fx: 'sfx', kind: 'splash' }]   host effects on a line (cutscenehost.js)
 //   wide    a first establishing shot { from, to, look, fov, until: <line index> }
+//   earlyTurn seconds before a line the listeners already turn to its speaker (an over-the-shoulder camera stands behind the listener's facing: no drift over the axis)
+//   closeGap seconds the shot before the closing frame lasts at least (standard 1.0; 1.25 keeps it above the 1.2 s of CS-C14)
 //   solo    true: Tessa on her own (Tammo is elsewhere): he is hidden and gets no coverage (M21)
 //   manual  true: no automatic coverage after the forced `shots` (a camera that follows a moving car)
+//   otsSplit true: a long line of a voice that is not in the scene is split in a tight and a wide over-the-shoulder of the same pair (no cut in front of the pair)
+//   noEnd   true: no closing crane shot on the last line (a short last line would leave the shot before it 1 s in view, CS-C14)
+//   place   { at: [lat, lon], facing }: ONE fixed scene place on the real map (road, square, quay) where a travel step plays (storyfun.js playStepScene);
+//           facing in degrees, the world angle of the scene (0 = +x, 90 = +y which is south); the scene plays there while the player is within 700 m, otherwise where the player stands
+//   lift    metres: the whole scene hangs that high above the ground (a scene in a balloon, L2)
+//   stemmen speakers that are heard but not in the scene on purpose (a voice from far away): the test of cutscenes_h7h10.js lets them be
+//   free    [{ t: <seconds | 'L0-2.2'>, shot: ..., }]   hand-made shots at their own time (cutscenes_h11h16.js h14-perron: action before the first line)
+//   lead, tail   (storyfun.js playStepScene) silent seconds before the first and after the last line of a travel step's scene
 //   direct  { lines: [{ on, emotion, kind, to, humor }], wide? }   OPT-IN: the camera coverage comes from the direction engine (cutdirector.js) instead of the automatic coverage
 //   align   'road': the scene stands on the nearest road, +f along it (a car that drives through the scene, missionstory.js alignToRoad)
 //   light   the light of the whole scene (#1323, shotlight.js): a preset name ('gouden-uur', 'avond-binnen', 'warm-intiem', 'spanning',
@@ -338,6 +348,8 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M03.outro'] = {
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
+    // releasecheck 28-11: de tegenshot van L12 aan dezelfde kant van de as als L11 (de loketbediende staat voor Jelle, de as sprong)
+    shotFix: [{ t: 'L12', shot: 'ots', from: 'loketbediende', target: 'tessa', dist: 1.7, side: 0.55, fov: 34 }],
     set: 'loket',
     cast: {
       loketbediende: { key: 'loketbediende', at: [4.8, 0], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips'] },
@@ -406,6 +418,8 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M04.outro'] = {
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
+    // releasecheck 28-11: bij de twee lange regels bedekte de ondertitel een kwart van de spreker (CS-R04); iets verder weg en breder
+    shotFix: [{ t: 'L2+3.66', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: -0.8, fov: 38 }, { t: 'L9+3.98', shot: 'ots', from: 'tessa', target: 'tammo', dist: 2.4, side: 0.8, fov: 38 }],
     cast: {
       bert: { key: 'bert', at: [3.8, 0.9], face: 190, anim: 'idle', gest: ['hips', 'talk'] },
       ...life.cast,
@@ -690,10 +704,13 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     cues.push({ t: tspec(i), actor: me, anim });
     // #1146 (R-21): the speaker turns to the one he answers (the last other speaker), so nobody talks with his back to the listener
     const answers = lines.slice(0, i).reverse().map((q) => speakerActor(q.speaker)).find((a) => a && a !== me) || lines.slice(i + 1).map((q) => speakerActor(q.speaker)).find((a) => a && a !== me);
-    if (answers && turned[me] !== answers) { turned[me] = answers; cues.push({ t: tspec(i, 0.05), actor: me, face: 'actor:' + answers }); }
+    // spec.earlyTurn (s): listeners turn to the next speaker that long before his line, so the over-the-shoulder camera (which stands behind
+    // the listener's facing) is already where it stays and does not drift over the axis while the body turns
+    const early = i > 0 ? -(spec.earlyTurn || 0) : 0;
+    if (answers && turned[me] !== answers) { turned[me] = answers; cues.push({ t: tspec(i, early + 0.05), actor: me, face: 'actor:' + answers }); }
     for (const o of primary) {
       if (o === me) continue;
-      cues.push({ t: tspec(i), actor: o, face: 'actor:' + me });
+      cues.push({ t: tspec(i, early), actor: o, face: 'actor:' + me });
       cues.push({ t: tspec(i, 0.15), actor: o, anim: i % 2 ? 'nod' : 'idle' });
     }
   });
@@ -809,6 +826,9 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     for (let i = shots.length - 1; i >= 0; i--) { const n = num(shots[i].t); if (n > 0.01 && n >= t0 - 0.05 && n < t0 + owned) shots.splice(i, 1); }
     shots.push(...placeTemplate(tpl, params, tspec(idx, dt || 0)));
   }
+  // `free`: hand-made shots with their own time ('L0-2.2' = 2.2 s before line 0, or seconds), for a scene whose action runs outside the lines
+  // (h14-perron: a long silent run-up before the first line; `shots` holds one shot per line, so it cannot say this)
+  for (const q of spec.free || []) shots.push({ ...q });
   {
     const num2 = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; };
     shots.sort((a, b) => num2(a.t) - num2(b.t));
@@ -824,16 +844,18 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   // akte-1-scènes met een assprong aan de verkeerde kant van het duo.
   const wend = spec.wide ? { shot: 'dolly', from: [spec.wide.to[0] + 0.5, spec.wide.to[1], Math.max(spec.wide.to[2] + 0.3, 3.3)], to: [spec.wide.to[0] + 2.2, spec.wide.to[1] * 0.9, Math.max(spec.wide.to[2] + 1.2, 4.0)], look: zakKijk(wendLook), fov: spec.wide.fov || 48 } : null;
   const lastLine = lines[lines.length - 1];
-  if (wend && !spec.manual && lastLine.dur > 1.6) {
-    // the closing frame comes at least a second after the shot before it (#1146: no flicker on the last line)
+  if (wend && !spec.manual && !spec.noEnd && lastLine.dur > 1.6) {
+    // the closing frame comes at least a second (spec.closeGap: 1.25 keeps the shot before it above the 1.2 s of CS-C14) after the shot before it (#1146: no flicker on the last line)
     const prevAt = shots.reduce((m, q) => Math.max(m, typeof q.t === 'number' ? q.t : (m2 => (m2 && lines[+m2[1]] ? lines[+m2[1]].at + (m2[2] ? +m2[2] : 0) : 0))(/^L([0-9]+)([+-][0-9.]+)?$/.exec(q.t))), 0);
-    shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + 1.0 - lastLine.at) * 100) / 100)), ...wend });
+    shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + (spec.closeGap ?? 1.0) - lastLine.at) * 100) / 100)), ...wend });
   }
   if (spec.cuts && spec.cuts.length) { const tn = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; }; shots.sort((x, y) => tn(x.t) - tn(y.t)); for (let i = shots.length - 1; i > 0; i--) if (tn(shots[i].t) - tn(shots[i - 1].t) < 0.05) shots.splice(i - 1, 1); }
   splitLongShots(shots, lines, endT, (i, near) => {
     const me = speakerActor(lines[i].speaker);
     const pos = (q) => (q && (q.at || q.from)) || null;
     const apart = (c) => near.every((q) => { const a = pos(q), b = pos(c); return !a || !b || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.6; });
+    // otsSplit (opt-in): a long line of a voice that is not in the scene (radio, phone) keeps the shot's own pair and side, tight then wide
+    if (me == null && spec.otsSplit && near[0] && near[0].shot === 'ots') { const { t, on, dt, ...o } = near[0]; return o.dist >= 2.5 ? { ...o, dist: 1.7, side: Math.sign(o.side) * 0.55, fov: 34 } : { ...o, dist: 2.7, side: Math.sign(o.side) * 1.0, fov: 42 }; }
     if (me == null) { const offs = [[3.6, 0.6, 1.7], [3.2, -0.7, 1.6], [4.0, 0.1, 2.0], [4.4, -1.2, 2.3]].map((at) => ({ shot: 'cut', at, look: 'mid:tammo,tessa@1.3', fov: 40 })); return offs.find(apart) || offs[3]; }
     // #1325: in ots-coverage a long line gets a wider over-the-shoulder on the same side (no axis jump, no jump cut)
     if (spec.coverage === 'ots') { const o = otsShot(i, me); if (o) return { ...o, dist: 2.7, side: Math.sign(o.side) * 1.0, fov: 42 }; }

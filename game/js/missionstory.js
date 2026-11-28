@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
+import { modularUpper } from './modularpeople.js';
 import { HABBO_PALETTE } from './pixelart3d.js';
 import { playCinematic, roofAt, showBanner } from './cinematics.js';
 import { isInWater, WATER_Y } from './util.js';
@@ -27,7 +28,11 @@ import { STORY_AKTE6 } from './missionstory_akte6.js';
 import './cutscenes_akte3.js';
 import './cutscenes_akte4.js';
 import './cutscenes_akte5.js';
+import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
+import './cutscenes_h7h10.js';
+import './cutscenes_h1h3.js';
+import './cutscenes_h11h16.js';
 import { hoofdspeler } from './players.js';
 import { handheldOffset } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
@@ -113,9 +118,9 @@ export const NPC = {
   daan: { name: 'Daan', shirt: 0xb8b8d8, skin: SKIN.woodMid, variant: 'male', seed: 6121 },
   stien: { name: 'Stien', shirt: 0xd8d4c8, skin: SKIN.woodLight, variant: 'female', seed: 6122, hairStyle: 'bun', look: { age: 'old' } },
   // vervoer (28-11, #1375): de chauffeur, de vaste klant en de stationschef (Annemarie is alleen een stem)
-  dries: { name: 'Dries', shirt: 0x2e5d8a, skin: SKIN.woodLight, variant: 'male', seed: 6140, look: { age: 'old' } },
-  wassink: { name: 'Mevrouw Wassink', shirt: 0x8a6a7a, skin: SKIN.woodLight, variant: 'female', seed: 6141, hairStyle: 'bun', look: { age: 'old' } },
-  jochem: { name: 'Jochem Luiken', shirt: 0x34506e, skin: SKIN.woodMid, variant: 'male', seed: 6142 },
+  dries: { name: 'Dries', shirt: 0x2e5d8a, skin: SKIN.woodLight, variant: 'male', seed: 6144, look: { age: 'old' } },
+  wassink: { name: 'Mevrouw Wassink', shirt: 0x8a6a7a, skin: SKIN.woodLight, variant: 'female', seed: 6145, hairStyle: 'bun', look: { age: 'old' } },
+  jochem: { name: 'Jochem Luiken', shirt: 0x34506e, skin: SKIN.woodMid, variant: 'male', seed: 6146 },
   // lucht (28-11, #1377): de ballonvaarder van Eelde
   gerlof: { name: 'Gerlof Hamminga', shirt: 0xc7872f, skin: SKIN.woodLight, variant: 'male', seed: 6143, look: { age: 'old' } },
   // water (28-11, #1376): de schipper die wegvalt, de gids-student, de binnenvaartmentor en de sluiswachter (de loods is alleen een stem)
@@ -135,6 +140,11 @@ export const NPC = {
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },
   // de invalbeurt (careerdebut_football.js, #1374): de voorzitter van De Hoekers, met sjaal en ledenlijst
   albert: { name: 'Albert Teuben', shirt: 0x7a3a3a, skin: SKIN.woodMid, variant: 'male', seed: 6132, look: { age: 'old' } },
+  // de voetbalcarrière in het script (#1374): de verslaggever van de krant, de trainer onder zijn volledige naam (zelfde gezicht als 'trainer') en de manager van de club
+  hilbrand: { name: 'Hilbrand', shirt: 0x2f5d3a, skin: SKIN.woodLight, variant: 'male', seed: 6143 },
+  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130, look: { age: 'old' } },
+  jaap: { name: 'Jaap Roorda', shirt: 0xe8e6e0, skin: SKIN.woodMid, variant: 'male', seed: 6145, look: { build: 'heavy' } },
+  devries: { name: 'Mevrouw De Vries-Jansen', shirt: 0x5a3a6e, skin: SKIN.woodLight, variant: 'female', seed: 6144, hairStyle: 'bun' },
 };
 
 // Display name for a story speaker key (T, A, V or an NPC key); missions.js
@@ -668,8 +678,11 @@ function resetLimbs(ud) {
   ud.chest.rotation.set(0, 0, 0);
 }
 
+// Modulaire acteurs: de houdingen met een bovenlijfactie (animstate.js) lopen via de laag; de rest van deze tabel stuurt alleen het eigen lichaam.
+const POSE_UPPER = { wave: 'wave', phone: 'phone' };
 function applyPose(m, pose, t, talking) {
   const ud = m.userData;
+  if (ud.qRig && POSE_UPPER[pose]) modularUpper(m, POSE_UPPER[pose]);
   const arm = (a, e, z, ez, x = 0) => { a.rotation.set(x, 0, z); if (e) e.rotation.z = ez; };
   if (pose === 'point') arm(ud.armR, ud.elbowR, 1.45, 0.1, -0.15);
   else if (pose === 'hips') { arm(ud.armL, ud.elbowL, 0.3, 1.5, 0.55); arm(ud.armR, ud.elbowR, 0.3, 1.5, -0.55); }
@@ -1849,7 +1862,7 @@ export function playVaultScene(w, { at, lines = [], landing = 'Moai! Oant sjen, 
 // the first `shotFor` seconds (the whole scene when 0), else the camera
 // follows the speaker. big: a card after the talk, over the same set.
 // lead: seconds before the first line (a silent beat for the shot).
-export function playCastScene(w, { at, facing = null, lines = [], cast = [], props = [], kicker = '', title = '', big = '', lead = 0.6, shot = null, shotFor = 0, shotLines = 0, shotAll = false, deck = null, lookTo = null, poses = null, update = null, solo = false, staging = null } = {}) {
+export function playCastScene(w, { at, facing = null, lines = [], cast = [], props = [], kicker = '', title = '', big = '', lead = 0.6, shot = null, shotFor = 0, shotLines = 0, shotAll = false, deck = null, lookTo = null, poses = null, update = null, solo = false, staging = null, tail = 0 } = {}) {
   if (run) return false;
   // the new story's stage scenes with a staging (cutscenes_akte1.js): the direction language; the rest below
   // a hand-made camera (`shot`) that lasts for the first lines only (shotFor, shotLines: the falling flag, M24.3) is a shotOverride of the staging
@@ -1857,9 +1870,11 @@ export function playCastScene(w, { at, facing = null, lines = [], cast = [], pro
   if (staging && !deck && !solo && (!big || shot) && (!shot || shotFor || shotLines || shotAll) && !cast.some((e) => e && e.water)) {
     const anchor0 = hoofdspeler(w).inVehicle ? onFootAnchor(w) : freeSpot(w, at.x, at.y);
     const tlS = timeline(lines, null, lead);
+    if (tail > 0) tlS.total += tail; // een stille uitloop (de trein rijdt weg, h14-perron)
     const until = shotLines && tlS.lines[shotLines - 1] ? tlS.lines[shotLines - 1].at + tlS.lines[shotLines - 1].dur : shotFor;
     const staged = playStaged(w, staging, tlS, {
       anchor: anchor0, facing: facing != null ? facing : facingTowards(w, anchor0, lookTo), kicker, title, cardFor: 2.5, update,
+      z: (sceneSpec(staging) || {}).lift || 0, // een scène in de lucht (L2): het anker hangt zo hoog boven de grond
       shotOverride: shot && until ? (t) => (t < until ? shot(clamp01(t / until), t) : null) : shot && shotAll ? (t) => shot(clamp01(t / tlS.total), t) : null,
     });
     if (staged) {

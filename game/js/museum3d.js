@@ -13,6 +13,7 @@ import { registerPortalBoxes, registerInterior } from './portalcut3d.js';
 
 export const G_SOLID = 0, G_LAMP = 1;
 const SHOW_RADIUS = 95;
+export const PARAPET = 1.1; // m: the rail of a roofed room with open sides
 
 export const interiorMat = vcMaterial({ side: THREE.DoubleSide, emissive: 0x2e2a24, emissiveIntensity: 1 });
 export const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1d6 });
@@ -53,6 +54,9 @@ export function roomShell(B, b, r, i, rooms = MUSEUM_ROOMS) {
   const [A, Bc, Cc, D] = [at(r, -r.hl, -r.hw, 0), at(r, r.hl, -r.hw, 0), at(r, r.hl, r.hw, 0), at(r, -r.hl, r.hw, 0)];
   const fy = 0.03 + i * 0.004;
   const lift = (p, y) => [p[0], y, p[2]];
+  // a roofed room with open sides (zone 'overdekt': the bridge decks of the cycle path) keeps a parapet, not walls up to the ceiling,
+  // and gets daylight instead of lamps (openair.js)
+  const wallTop = r.zone === 'overdekt' ? Math.min(PARAPET, r.h) : r.h;
   B.quadOut(lift(A, fy), lift(Bc, fy), lift(Cc, fy), lift(D, fy), [0, 1, 0], st.floor, G_SOLID);
   B.quadOut(lift(A, r.h), lift(Bc, r.h), lift(Cc, r.h), lift(D, r.h), [0, -1, 0], st.ceil, G_SOLID);
   // walls along the four edges, open where another room or the outside continues
@@ -65,8 +69,8 @@ export function roomShell(B, b, r, i, rooms = MUSEUM_ROOMS) {
       if (t1 - t0 < 1e-3 || kind === 'outside') return;
       const p0a = a0 + (a1 - a0) * t0, p0c = c0 + (c1 - c0) * t0, p1a = a0 + (a1 - a0) * t1, p1c = c0 + (c1 - c0) * t1;
       const y0 = kind === 'wall' ? 0 : kind;
-      if (y0 >= r.h - 0.01) return;
-      B.quadOut(at(r, p0a, p0c, y0), at(r, p1a, p1c, y0), at(r, p1a, p1c, r.h), at(r, p0a, p0c, r.h), inward, st.wall, G_SOLID);
+      if (y0 >= wallTop - 0.01) return;
+      B.quadOut(at(r, p0a, p0c, y0), at(r, p1a, p1c, y0), at(r, p1a, p1c, wallTop), at(r, p0a, p0c, wallTop), inward, st.wall, G_SOLID);
       if (kind === 'wall') B.quadOut(at(r, p0a, p0c, 0), at(r, p1a, p1c, 0), at(r, p1a, p1c, 0.12), at(r, p0a, p0c, 0.12), inward, 0x3a3632, G_SOLID);
     };
     for (let k = 0; k <= n; k++) {
@@ -85,6 +89,7 @@ export function roomShell(B, b, r, i, rooms = MUSEUM_ROOMS) {
   // a church ceiling (style.balken: interieurplan.js, #340): dark wood with cross beams and a ridge beam, and brass
   // chandeliers with candle flames instead of the office panels
   if (st.balken) { kerkPlafond(B, r); return; }
+  if (r.zone === 'overdekt') return; // daylight under the roof: no lamp panels
   // light panels
   const nx = Math.max(1, Math.floor((r.hl * 2) / 3.6)), nz = Math.max(1, Math.floor((r.hw * 2) / 3.6));
   for (let ix = 0; ix < nx; ix++) {

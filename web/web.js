@@ -181,8 +181,18 @@
     if (sw.controller) await Promise.race([reg.update().catch(() => {}), timeout(2500)]);
     if (!sw.controller || reg.installing || reg.waiting) await Promise.race([controlled, timeout(8000)]);
   }
+  // Zonder WebGL start het spel nooit: zeg dat meteen in het Nederlands, in plaats van eerst 16 MB te laden en
+  // dan "Error creating WebGL context" te tonen (webcheck 28-11). Dezelfde tekst staat in game/js/loaderror.js.
+  const WEBGL_MESSAGE = 'Je browser kan geen 3D-beeld maken (WebGL). Zet hardwareversnelling aan of probeer een andere browser.';
+  function webglOk() {
+    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+  }
   function start() {
     const s = status();
+    if (!webglOk()) {
+      if (s) { s.textContent = WEBGL_MESSAGE; s.classList.add('error'); }
+      return;
+    }
     if (s) s.textContent = 'Grunn laden…';
     import('./js/main.js').catch((e) => {
       const st = status();

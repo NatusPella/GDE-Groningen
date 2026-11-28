@@ -20,7 +20,7 @@ import { buildVehicleMesh, releaseVehicleGeometries } from './models3d_vehicles.
 import { treeBlocksPoint } from './greenery.js';
 import { buildWildlifeMesh3D } from './wildlife.js';
 import { HERO_CAR_MODEL, TRACTOR_MODEL, POLICE_MODEL, FOODTRUCK_MODEL, TRAFFIC_MODELS } from './vehicle.js';
-import { carModel } from './trafficfleet.js';
+import { carModel, MIDIBUS_MODEL } from './trafficfleet.js';
 import { propSource, TABLE_SIT, CARRY_LOW } from './cutscenemodels.js';
 import { DECOR_MAKERS, shadowDisc } from './storyprops.js';
 import { compileScene, fitAnchor, resolveTime, shotPoints, roadPathDef } from './cutscript.js';
@@ -135,6 +135,7 @@ let propVehicleN = 0;
 function vehicleModel(src) {
   if (src.model) return { ...src.model };
   if (src.vehicle === 'foodtruck') return { ...FOODTRUCK_MODEL };
+  if (src.vehicle === 'midibus') return { ...MIDIBUS_MODEL }; // de streekbus van Dries (H7): de buurtbus van de wereld
   const base = src.vehicle === 'escort' ? HERO_CAR_MODEL
     : src.vehicle === 'tractor' ? TRACTOR_MODEL
       : src.vehicle === 'police' ? POLICE_MODEL

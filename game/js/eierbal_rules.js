@@ -1,7 +1,7 @@
 // The eierbal from the flat's fridge (#1344): pure rules, so a test can prove
 // what E does. Nothing happens silently: you eat (and see the gain) or you are
 // told why not.
-export const EIERBAL_HEAL = 100; // health is refilled to the max
+const EIERBAL_HEAL = 100; // health is refilled to the max
 
 // state: { health, armor, now, lastAt, cooldown, perkArmor, armorCap }
 // perkArmor = armour the Vetpot adds (0 without the fryer upgrade).

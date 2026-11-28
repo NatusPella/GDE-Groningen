@@ -136,7 +136,7 @@ function shadeHex2(hex, f) {
 }
 
 // Een bootsraam: een lijst met een ruit (groep 1), een kolom en een dwarsstijl in het midden.
-export function windowFrame(B, x, y, z, w, h, color, K, side = 1) {
+function windowFrame(B, x, y, z, w, h, color, K, side = 1) {
   const { GLASS, G_GLASS } = K;
   B.box(x, y, z, w, h, 0.02, GLASS, G_GLASS);
   for (const dy of [h / 2, -h / 2]) B.box(x, y + dy, z + side * 0.004, w + 0.04, 0.03, 0.03, color);

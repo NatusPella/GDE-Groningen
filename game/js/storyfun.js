@@ -26,6 +26,7 @@ import { flashScreen } from './postfx3d.js';
 import { makeHeli, HELI_MODEL, helipadById } from './heliflight.js';
 import { playCastScene } from './missionstory.js';
 import { sceneSpec } from './cutscenes_akte1.js';
+import { beppeSpots } from './beppe_garden.js';
 import { playCinematic, isCinematicActive } from './cinematics.js';
 import { isMissionActive } from './missionquery.js';
 import { isActivityActive } from './activities.js';
@@ -39,6 +40,7 @@ import { villageStroll } from './dorpsuitjes.js';
 import { refreshDayNight } from './daynight.js';
 import { playerBusy } from './busy.js';
 import { hoofdspeler } from './players.js';
+import { wgsToWorld } from './rdnew.js';
 
 const MEET_R = 9;
 const HIDEOUT_R = 14;
@@ -457,10 +459,33 @@ export const FUN_GOALS = {
 // speler staat (mensen lopen, props, camera) in plaats van de gewone praatscène. false zonder regie of als de opbouw faalt: dan praat
 // story.js de regels gewoon uit (nooit een vastgelopen stap). Samen spelen: een stap is per speler, deze scène is lokaal.
 export function playStepScene(w, id, lines) {
-  if (!w || !lines || !lines.length || !sceneSpec(id)) return false;
+  const spec = id && lines && lines.length ? sceneSpec(id) : null;
+  if (!w || !spec) return false;
   const p = hoofdspeler(w);
   if (!p) return false;
-  try { return !!playCastScene(w, { at: { x: p.x, y: p.y }, lines, staging: id }); } catch (e) { return false; }
+  // een vaste scèneplek (spec.place, gecontroleerd tegen de kaart): de scène staat op het plein of aan de weg en niet waar de speler toevallig
+  // binnen de aankomststraal stond; ligt de plek ver weg (een gast, een sprong), dan speelt hij waar de speler staat
+  // `lead` en `tail` zijn stille seconden voor en na de regels (h14-perron)
+  let spots = {};
+  if (spec.place && spec.place.spot) { try { spots = Object.fromEntries(beppeSpots().map((q) => [q.id, q])); } catch (e) { spots = {}; } }
+  const place = scenePlace(spec, p, spots);
+  const stil = { ...(spec.lead != null ? { lead: spec.lead } : {}), ...(spec.tail ? { tail: spec.tail } : {}) };
+  try { return !!playCastScene(w, { at: place ? { x: place.x, y: place.y } : { x: p.x, y: p.y }, facing: place && place.facing != null ? place.facing : null, lines, staging: id, ...stil }); } catch (e) { return false; }
+}
+
+// De vaste plek van een scène in wereldcoördinaten ({ x, y, facing }), of null zonder plek of als de speler er te ver van staat (> 700 m).
+// place: { at: [lat, lon], facing } (facing in graden, de wereldhoek); met `spot` bepaalt het spel de plek zelf (spots: { naam: { x, y, a } },
+// bv. het tuinbankje van Beppe) en gelden at en facing als terugval. Zonder p (een test) geldt geen afstandsgrens.
+export function scenePlace(spec, p, spots = {}) {
+  const pl = spec && spec.place;
+  if (!pl) return null;
+  const s = pl.spot ? spots[pl.spot] : null;
+  let x, y, facing;
+  if (s && Number.isFinite(s.x) && Number.isFinite(s.y)) { x = s.x; y = s.y; facing = Number.isFinite(s.a) ? s.a : null; }
+  else if (Array.isArray(pl.at)) { [x, y] = wgsToWorld(pl.at[0], pl.at[1]); facing = typeof pl.facing === 'number' ? pl.facing * Math.PI / 180 : null; }
+  else return null;
+  if (p && !(Math.hypot(x - p.x, y - p.y) <= 700)) return null;
+  return { x, y, facing };
 }
 
 export function initStoryFun(w) {

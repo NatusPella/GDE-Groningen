@@ -10,14 +10,14 @@
 export const DAG_S = 1440;            // een speldag in echte seconden (daynight.js DAY_LENGTH_S)
 export const ZICHT_M = 800;           // m: binnen deze afstand van de speler bestaat de trein
 export const V_MAX = 30;              // m/s: nooit sneller dan dit
-export const VERSNELLING = 0.8;       // m/s2 optrekken en remmen
+const VERSNELLING = 0.8;       // m/s2 optrekken en remmen
 export const HALTE_MIN = 30, HALTE_MAX = 60;   // s stilstaan op een halte
 
 // de spelklok (uren) in echte seconden binnen de dag
 export const klokNaSeconden = (uren) => ((((uren || 0) * 3600) / 60) % DAG_S + DAG_S) % DAG_S;
 
 // kleine, vaste hasj (FNV-1a) naar [0, 1)
-export function hasj01(tekst) {
+function hasj01(tekst) {
   let h = 2166136261;
   for (let i = 0; i < tekst.length; i++) { h ^= tekst.charCodeAt(i); h = Math.imul(h, 16777619); }
   h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
@@ -30,7 +30,7 @@ export function ritTijd(d, vmax = V_MAX, a = VERSNELLING) {
   return d >= 2 * dAcc ? (2 * vmax) / a + (d - 2 * dAcc) / vmax : 2 * Math.sqrt(d / a);
 }
 // afstand en snelheid na tau seconden van een rit van d meter (remmen is het spiegelbeeld van optrekken)
-export function ritStand(tau, d, vmax = V_MAX, a = VERSNELLING) {
+function ritStand(tau, d, vmax = V_MAX, a = VERSNELLING) {
   const T = ritTijd(d, vmax, a);
   if (tau <= 0) return { x: 0, v: 0 };
   if (tau >= T) return { x: d, v: 0 };

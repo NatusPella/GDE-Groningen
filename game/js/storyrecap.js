@@ -15,8 +15,8 @@
 // passes his own done set and gets a recap that fits him; nothing is sent over the network and nothing is saved (the
 // recap is derived every time, so it can never contradict the progress). See the coupling note in docs/STORYRECAP.md.
 
-export const RECAP_WHO_MAX = 5;      // at most this many "wie is wie" lines on one card
-export const DIARY_NO_DATE = true;   // never a date in the recap or the diary (#1396)
+const RECAP_WHO_MAX = 5;      // at most this many "wie is wie" lines on one card
+const DIARY_NO_DATE = true;   // never a date in the recap or the diary (#1396)
 
 const FIRST_NAME_MIN = 4;
 // First names that are too common or too short to recognise a character by on their own.

@@ -42,6 +42,7 @@ export const SCRIPTS = {
   reiziger: [S('wachten', 'seat', 'sit', 12, 28), S('vertrektijden', 'board', null, 4, 9), S('kaartje', 'machine', null, 4, 7), S('slenteren', 'wander', null, 1, 2)],
   monteur: [S('sleutelen', 'work', 'crouch', 8, 15), S('gereedschap', 'work', null, 3, 6), S('onder de auto', 'work', 'crouch', 8, 14), S('slenteren', 'wander', null, 1, 2)],
   bewoner: [S('tv kijken', 'seat', 'sit', 20, 45, AN), S('koken', 'work', 'vendor', 10, 20, DN), S('lezen', 'seat', 'phone', 15, 30), S('slenteren', 'wander', null, 1, 3)],
+  oma: [S('in de stoel', 'seat', 'sit', 30, 70), S('theedrinken', 'seat', 'phone', 10, 25), S('kijken', 'seat', 'sit', 10, 25)],
   student: [S('studeren', 'seat', 'phone', 25, 55, DN), S('koken', 'work', 'vendor', 8, 16, DN), S('gamen', 'seat', 'sit', 20, 45, AN), S('lezen', 'seat', 'phone', 15, 30), S('slenteren', 'wander', null, 1, 3)],
   sporter: [S('hardlopen', 'machine', null, 20, 40), S('gewichten heffen', 'lift', 'crouch', 8, 14), S('uitrusten', 'seat', 'sit', 8, 16), S('water drinken', 'machine', null, 3, 6), S('slenteren', 'wander', null, 1, 2)],
   arts: [S('rondgang', 'wander', null, 2, 5), S('dossier', 'shelf', null, 4, 8), S('overleg', 'home', 'phone', 4, 8), S('handen wassen', 'machine', null, 3, 5)],
@@ -54,6 +55,7 @@ export const SCRIPTS = {
   apotheker: [S('recept klaarmaken', 'home', 'vendor', 6, 12), S('schap aanvullen', 'shelf', 'crouch', 4, 8), S('wachten', 'home', null, 3, 6), S('bellen', 'home', 'phone', 4, 7)],
   hotelgast: [S('zitten', 'seat', 'sit', 20, 45), S('lezen', 'seat', 'phone', 15, 30), S('folders bekijken', 'board', null, 4, 8), S('slenteren', 'wander', null, 1, 3)],
   boer: [S('voeren', 'shelf', 'crouch', 6, 12), S('hooi verplaatsen', 'work', 'crouch', 5, 10), S('gereedschap', 'work', null, 3, 6), S('slenteren', 'wander', null, 1, 3)],
+  molenaar: [S('graan malen', 'work', 'vendor', 8, 14), S('zakken verplaatsen', 'shelf', 'crouch', 5, 10), S('wieken bekijken', 'wander', null, 3, 6), S('gereedschap', 'work', null, 3, 6)],
   trainer: [S('begeleiden', 'machine', null, 6, 12), S('aanwijzen', 'lift', null, 4, 8), S('slenteren', 'wander', null, 1, 3), S('pauze', 'seat', 'sit', 8, 16)],
 };
 const FALLBACK = [S('rondkijken', 'shelf', null, 3, 7), S('slenteren', 'wander', null, 1, 3)];

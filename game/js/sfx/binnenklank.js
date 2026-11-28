@@ -29,6 +29,11 @@ const SUB_TONES = {
   kapel: { crowd: 0, room: 0.1, musicHz: 800 },
   gebedshuis: { crowd: 0, room: 0.12, musicHz: 1000 },
   magazijn: { crowd: 0, room: 0.28, machine: 0.12 },
+  // 28-11: de aula, het raadhuis, de borg en de molen
+  aula: { crowd: 0.03, room: 0.14, musicHz: 1400 },
+  raadhuis: { crowd: 0.03, room: 0.2, musicHz: 2000 },
+  borg: { crowd: 0.02, room: 0.12, musicHz: 1200 },
+  molen: { crowd: 0, room: 0.22, machine: 0.06, musicHz: 2400 },
 };
 
 export const OUTDOOR_MUSIC_HZ = 20000;

@@ -10,6 +10,7 @@ import { SUBTITLE_LAYERS, SUBTITLE_SELECTORS, hiddenSubtitles } from './subtitle
 // hoe elke overlay in de DOM te herkennen is (zichtbaar = aanwezig)
 const SELECTORS = {
   resultaat: '#cine .cine-banner:not([hidden])',
+  filmkaart: '#cine.active.has-card, #cine.active.has-big', // een kaart van de film (kop, missietitel of groot woord) staat in beeld (#1407)
   keuze: '#hud .cw-panel:not([hidden])',
   duelbalk: '#hud .mg-board:not([hidden])',
   naamkaart: '#name-card.on',

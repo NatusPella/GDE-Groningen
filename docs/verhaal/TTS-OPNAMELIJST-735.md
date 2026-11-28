@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/tts_opnamelijst.mjs` uit `game/storydata/script.json`, `scripts/tts_lines.json`, `scripts/gronings_spoken.json` en `scripts/tts_cast.mjs`. Niet met de hand aanpassen; draai `node scripts/tts_opnamelijst.mjs --check` om te zien of deze lijst achterloopt.
 
-**Stand van deze bronnen:** 0 clips staan klaar in de wachtrij (`scripts/tts_lines.json`), 0 verhaalregels wachten nog (0 op een stemkeuze, 0 op een Groningse spreektekst). Samen **0 regels/clips**. De 37 bewust stille appjes (`channel: app-stil`) staan er niet op.
+**Stand van deze bronnen:** 1 clips staan klaar in de wachtrij (`scripts/tts_lines.json`), 0 verhaalregels wachten nog (0 op een stemkeuze, 0 op een Groningse spreektekst). Samen **1 regels/clips**. De 37 bewust stille appjes (`channel: app-stil`) staan er niet op.
 
 > Het issue #735 noemt 670 regels/671 clips (stand 6-11-2026). De scripts zijn de bron: inmiddels zijn er regels bijgekomen of opgenomen, dus deze lijst telt wat de code nu zegt. Zie "Verschil met #735" onderaan.
 
@@ -17,8 +17,9 @@ Gegenereerd door `node scripts/tts_opnamelijst.mjs` uit `game/storydata/script.j
 
 | # | Bron (scène) | Stem | Bestandsnaam | Commando |
 |---|---|---|---|---|
+| 1 | M08.3 | Tammo (Orus) | `lines/tammo/wat_dan_oma_95bef082.mp3` | `python3 scripts/tts_lines.py` · zie jsonl #1 |
 
-De wachtrij heeft 0 clips (0 manifest(en): ).
+De wachtrij heeft 1 clips (1 manifest(en): lines).
 
 ## 2. Wacht op een Groningse spreektekst of stemkeuze
 
@@ -40,4 +41,4 @@ De nieuwe laadhint `"De weg hier wordt nog geladen. Even wachten…"` staat bewu
 
 ## 5. Verschil met #735
 
-Het issue telt 670 regels/671 clips (67 klaar + 604 wachtend, plus de laadhint van 2 clips). De huidige bronnen geven 0 regels/clips: 0 klaar + 0 wachtend. Dat verschil komt doordat `script.json`, `gronings_spoken.json` en de opnames sinds 6-11 zijn bijgewerkt; deze lijst volgt de code, niet het issue.
+Het issue telt 670 regels/671 clips (67 klaar + 604 wachtend, plus de laadhint van 2 clips). De huidige bronnen geven 1 regels/clips: 1 klaar + 0 wachtend. Dat verschil komt doordat `script.json`, `gronings_spoken.json` en de opnames sinds 6-11 zijn bijgewerkt; deze lijst volgt de code, niet het issue.

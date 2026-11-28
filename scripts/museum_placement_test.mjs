@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const { pointInPolygon } = await import('../game/js/util.js');
 const { MUSEUM_ROOMS, rectCorners, attachMuseumPlan } = await import('../game/js/museumplan.js');
 const { resolveBuildingCollisions } = await import('../game/js/collision.js');
+const { openAreaAt } = await import('../game/js/openair.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { loadStadData } = await import('./lib/loadworld.mjs');
@@ -76,7 +77,7 @@ ok(!!museum.rooms && museum.rooms.length === MUSEUM_ROOMS.length, 'museum has it
 let pushed = 0, probes = 0;
 for (let x = fb[0]; x <= fb[2]; x += 2) {
   for (let y = fb[1]; y <= fb[3]; y += 2) {
-    if (!pointInPolygon(x, y, fp)) continue;
+    if (!pointInPolygon(x, y, fp) || openAreaAt(museum, x, y)) continue; // the two courts are open air (museum_zones_test.mjs)
     if (MUSEUM_ROOMS.some((r) => Math.abs((x - r.cx) * r.ux + (y - r.cy) * r.uy) < r.hl + 1 && Math.abs(-(x - r.cx) * r.uy + (y - r.cy) * r.ux) < r.hw + 1)) continue;
     probes++;
     const [nx, ny] = resolveBuildingCollisions(x, y, 0.4, map);

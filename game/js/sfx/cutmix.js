@@ -23,6 +23,11 @@ export const FLOOR_DB = -60;      // 'uit' en de bodem van de glijbaan
 export const DENSE_SPEECH = 0.4;  // deel van de scène met stem waarboven 'uit' de standaard is
 export const LINE_MAX_DB = -12;   // de toets: in een regel mag de muziek nooit boven dit niveau (t.o.v. normaal) klinken
 export const STING_PAD_S = 0.2;   // een sting houdt zoveel afstand van een regel
+// Het openingsnummer (theme.js, de openingsfilm) heeft een eigen cue: onder een regel valt het weg (40 dB, niet meer hoorbaar), in de
+// stiltes en bij de titelkaart speelt het, en een regel die binnen `look` seconden volgt houdt het al weg (geen aanloop die midden in
+// een zin wordt afgeknipt).
+export const THEME_CUE = { duck: 40, attack: ATTACK_S, release: 1.0, hold: 0.5, look: 1.0 };
+export const THEME_LINE_MAX_DB = -30; // de toets: onder een regel hoogstens dit niveau t.o.v. het gewone themaniveau
 
 export const normMusicMode = (m) => (MUSIC_MODES.includes(m) ? m : null);
 export const dbToGain = (db) => (!Number.isFinite(db) || db <= FLOOR_DB + 1 ? 0 : Math.pow(10, db / 20));
@@ -73,6 +78,20 @@ export function autoMusicMode(lines, duration) {
 // de stand van een scène: de opgave in de scène-data (def.music), anders de tabel van de regie (table[def.id]), anders automatisch
 export function sceneMusicMode(def, lines, duration, table = null) {
   return normMusicMode(def && def.music) || normMusicMode(table && def && table[def.id]) || autoMusicMode(lines, duration);
+}
+
+// Seconden tot de volgende stemregel van de openingsfilm (0 als er nu een klinkt): in dit shot en in het eerstvolgende shot met regels.
+// shots[i].timed = [{ at, dur }] (tijden binnen het shot), starts[i] = begin van het shot in de film, st = tijd binnen shot i.
+export function nextFilmLineIn(shots, starts, i, st) {
+  const here = (shots[i] && shots[i].timed) || [];
+  if (here.some((q) => st >= q.at && st < q.at + q.dur)) return 0;
+  const q = here.find((x) => x.at > st);
+  if (q) return q.at - st;
+  for (let j = i + 1; j < shots.length; j++) {
+    const t = shots[j].timed;
+    if (t && t.length) return starts[j] + t[0].at - (starts[i] + st);
+  }
+  return Infinity;
 }
 
 // een sting mag alleen in een stilte: niet in een regel, en op STING_PAD_S afstand ervan

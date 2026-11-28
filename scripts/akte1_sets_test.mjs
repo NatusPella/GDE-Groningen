@@ -149,7 +149,8 @@ const homeBron = bron('home3d.js');
 const flatBody = homeBron.slice(homeBron.indexOf('export function buildFlat3D'), homeBron.indexOf('export function setFlatFacade'));
 ok('flat: meubels uit het register', /FLAT_DRESSING/.test(flatBody) && /interiorProp\(/.test(flatBody));
 ok('flat: geen bank, bed, kast of tafel meer als doos', !/M\.sofa|M\.duvet|M\.fridge|wardrobe/.test(flatBody));
-ok('flat: geen zwevende lampvlakken boven de kamers', !/M\.lamp/.test(flatBody));
+// M.lampOn is de lamp boven de voordeur (9d5fcde72), geen lampvlak boven een kamer; alleen M.lamp (het zwevende vlak) is verboden
+ok('flat: geen zwevende lampvlakken boven de kamers', !/M\.lamp(?![A-Za-z])/.test(flatBody));
 ok('flat: licht per kamer (geleend van de nachtrig)', (flatBody.match(/adoptSetLight/g) || []).length >= 1);
 // tv, frituurpan en radio: echte props uit het propregister (de packs hebben ze niet), geen dozen meer
 ok('flat: tv en frituurpan uit het propregister', ['tv', 'frituurpan'].every((id) => FLAT_DRESSING.some((e) => e.id === id && e.prop)) && /registeredProp\(/.test(flatBody) && !/M\.tvScreen|M\.oil/.test(flatBody));

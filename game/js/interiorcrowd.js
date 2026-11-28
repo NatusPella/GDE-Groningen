@@ -54,6 +54,11 @@ const CURVES = {
   'garage:kas': [[0, 0], [7, 0.1], [9, 0.8], [14, 0.6], [17, 0.3], [19, 0], [24, 0]],
   'woning:appartement': [[0, 0.4], [6, 0.3], [8, 0.2], [12, 0.2], [17, 0.6], [19, 0.9], [22, 0.9], [24, 0.4]],
   'garage:magazijn': [[0, 0.05], [6, 0.3], [8, 1], [12, 0.8], [14, 1], [17, 0.6], [19, 0.1], [24, 0.05]],
+  // 28-11 (alle kerken en belangrijke gebouwen): de aula, het raadhuis, de borg en de molen
+  'publiek:aula': [[0, 0], [8, 0.2], [10, 0.8], [13, 1], [16, 0.7], [18, 0.2], [24, 0]],
+  'publiek:raadhuis': [[0, 0.05], [8, 0.3], [9.5, 1], [12, 0.7], [15, 0.8], [17, 0.3], [20, 0.5], [22, 0.1], [24, 0.05]],
+  'publiek:borg': [[0, 0], [9.5, 0.1], [11, 0.7], [14, 1], [16, 0.8], [17.5, 0.1], [24, 0]],
+  'garage:molen': [[0, 0], [8, 0.2], [10, 0.8], [14, 1], [17, 0.6], [18, 0.1], [24, 0]],
 };
 export const crowdCurves = () => CURVES;
 
@@ -68,7 +73,7 @@ export function crowdAt(kind, sub, hour) {
 }
 
 // the roles that are always there (staff and whoever is being served: they do not come and go with the crowd)
-export const ALWAYS_THERE = new Set(['winkelier', 'barman', 'receptionist', 'loketmedewerker', 'baliemedewerker', 'bibliothecaris', 'monteur', 'kapper', 'bakker', 'knipklant', 'koster', 'serveerster', 'trainer', 'agent', 'apotheker']);
+export const ALWAYS_THERE = new Set(['winkelier', 'barman', 'receptionist', 'loketmedewerker', 'baliemedewerker', 'bibliothecaris', 'monteur', 'kapper', 'bakker', 'knipklant', 'koster', 'serveerster', 'trainer', 'agent', 'apotheker', 'molenaar']);
 
 // the rank (0..1) of person i of a building: stable, the same on every client
 export const rankOf = (seed, i) => hash2((seed % 100003) * 0.0071 + 5.3, i * 2.17 + 0.9);

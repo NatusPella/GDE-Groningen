@@ -73,7 +73,7 @@ import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, pr
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
-import { sleepingParkedCars } from './parkedcars.js';
+import { sleepingParkedCars, setParkedRadius } from './parkedcars.js';
 import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
@@ -122,7 +122,8 @@ let viewCtx = 'stad';
 import { glanceAt, shareFeet } from './gait.js';
 import { lifeTier } from './actorlife.js';
 import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js';
-import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase } from './modularpeople.js';
+import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper } from './modularpeople.js';
+import { encodeUpper } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
@@ -291,6 +292,8 @@ const PITCH_LOOK_MAX_DEG = 60;
 const LOOK_UP_FROM_DEG = 10;
 const LOOK_UP_LIFT = 1.7;
 let followPitch = DEFAULT_PITCH;
+let sitCam = 0; // 0..1: wie zit (#1400) ziet de camera een tikje lager en dichterbij; lokaal per speler, zonder bericht
+const SIT_CAM_ZOOM = 0.2, SIT_CAM_DROP = 0.28;
 let lookPitchTarget = followPitch;
 let lookYaw = 0;
 let lookYawIdle = 0;
@@ -1145,6 +1148,7 @@ function applyViewSettings(st, key) {
 function applyViewDistance(st) {
   viewDist = Math.round(viewDistanceFor(st.drawDistance, dynamicScale(), cpuLevel(), viewCtx) * gpuRamp()); // gpuherstel.js: na contextverlies groeit de afstand terug
   DRAW_DIST = detailDistanceFor(st.quality, viewDist, cpuLevel());
+  setParkedRadius(DRAW_DIST); // #1410: de geparkeerde auto's staan er al vóór de detailring (parkedcars.js)
   cam.far = parseFarFlag(FLAGS.far) ?? Math.max(DRAW_DIST * 1.4, viewDist * 1.4, landmarkDist() * 1.1); // ?far=<m>: testvlag (#917)
   const fog = fogRange(viewDist, DRAW_DIST);
   lightBase.fogNear = fog.near;
@@ -3429,6 +3433,7 @@ export function update3D(dt, world) {
       const gun = isRangedWeapon(world.weapon) && Number.isFinite(world.ammo[world.weapon]) ? world.weapon : null;
       const aiming = gun && !world.paused && (world.input.mouse.down || world.input.mouse.rightDown) ? gun : null;
       applyAttackPose(playerMesh, getCombatEffect(), world.time, aiming);
+      player.coopUpper = playerMesh.userData.qSM ? encodeUpper(playerMesh.userData.qSM) : 0;   // de bovenlijfactie gaat mee in het snapshot (coopnet.js spelerRecord)
       applyHitReaction(playerMesh, player.hitReact, world.time, player.angle);
     }
   }
@@ -3508,6 +3513,7 @@ export function update3D(dt, world) {
         animatePersonWalk(companionMesh, Math.hypot(comp.vx, comp.vy), animDt);
         if (comp.sofaSeat != null) { seatPose(companionMesh); companionMesh.position.y = seatedY(companionMesh, (comp.gz || 0) + comp.sofaSeat); }
         if (comp.carrying) carryOverlay(companionMesh);
+        if (comp.coopUpper !== undefined && companionMesh.userData.qRig) modularRemoteUpper(companionMesh, comp.coopUpper | 0);   // de bovenlijfactie van de gastheer (zwaaien, dragen, ...)
         if (world.coopRole === 'client' || comp.coopWapen !== undefined || comp.coopFx) { // het wapen en de aanval van de gastheer (bij een gast) of van de gast die Tessa bestuurt (bij de host), zoals een voetganger ze heeft (#434)
           setHeldWeapon(companionMesh, comp.coopWapen || null);
           if (comp.coopWapen || comp.coopFx) applyAttackPose(companionMesh, comp.coopFx, world.time, null);
@@ -3590,8 +3596,9 @@ export function update3D(dt, world) {
     const rig = vehicleCamRig(veh), camScale = rig.scale;
     // samen spelen (#95): de eerste twee spelers delen één camera op het midden tussen hen (coop.js sharedCamera)
     const share = !camVeh && world.coopCam ? world.coopCam : null;
-    const radius = orbitRadius * camScale * (share ? share.zoom : 1);
-    const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye, eyeZ = share ? share.y : player.y;
+    sitCam += ((player.zit && !camVeh ? 1 : 0) - sitCam) * Math.min(1, dt * 3); // zacht erin en eruit
+    const radius = orbitRadius * camScale * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
+    const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
     const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: followPitch, radius });
     let desiredX = pose.x;
@@ -3714,7 +3721,7 @@ export function update3D(dt, world) {
     lastPx = player.x; lastPy = player.y;
     cam.position.copy(camBase);
     const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - followPitch) * radius * LOOK_UP_LIFT;
-    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
+    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3 - SIT_CAM_DROP * sitCam) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
     followPose.position.x = camBase.x; followPose.position.y = camBase.z; followPose.position.z = camBase.y;
     followPose.lookAt.x = lookX; followPose.lookAt.y = lookZ; followPose.lookAt.z = lookY;
     followPose.at = performance.now();
@@ -3871,7 +3878,7 @@ export function readyCounts(world) {
     tilesMissing: () => (m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, READY_TILE_R)).length : 0),
     tileQueue: () => (m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, READY_TILE_R) : 0),
     buildings: () => streamStat.b, roads: () => streamStat.r, prewarm: prewarmPending, countryside: countrysideQueued,
-    programs: programsPending, compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
+    programs: () => programsPending(renderer), compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
     far: () => (farLod && farLod.stats ? farLod.stats.queued : 0),
     rigsWaiting: () => (modularWaiting() ? 1 : 0),
     peopleMissing: () => { let n = 0; if (lastPedRange > 0) for (const p of world.pedestrians) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },

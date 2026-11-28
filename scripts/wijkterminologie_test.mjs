@@ -23,7 +23,7 @@ const ui = lees('game/js/achievementsui.js');
 ok(/'Buurten', `\$\{st\.wijken\}\/\$\{WIJKEN_TOTAL\}`/.test(ui), 'het overzicht toont "Buurten" met de 66 punten');
 
 const cine = lees('game/js/cinematics.js');
-ok(/wc-kick">Nieuwe buurt</.test(cine), 'het kaartje bij een nieuw punt zegt "Nieuwe buurt"');
+ok(/district: \{ kick: 'Nieuwe buurt'/.test(fs.readFileSync(new URL('../game/js/sightingnotice.js', import.meta.url), 'utf8')) && /kind: 'district'/.test(cine), 'de melding bij een nieuw punt zegt "Nieuwe buurt" (sightingnotice.js)');
 
 const gebieden = lees('docs/GEBIEDEN.md');
 ok(/Terminologie \(#716\)/.test(gebieden) && /66 buurtpunten/.test(gebieden), 'docs/GEBIEDEN.md legt de twee lagen uit');

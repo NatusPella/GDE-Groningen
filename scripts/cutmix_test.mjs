@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import * as M from '../game/js/sfx/cutmix.js';
 import { speechDuckFactor } from '../game/js/sfx/mixplan.js';
 import { SCENE_MUSIC } from '../game/js/sfx/cutmuziek.js';
+import { timeline, SEQUENCE } from '../game/js/openingfilm.js';
 import { loadUnits } from './lib/cutscene_data.mjs';
 
 let fails = 0, n = 0;
@@ -73,6 +74,49 @@ for (const u of units) {
 }
 ok(rows.filter((x) => x.mode === 'uit').length >= units.length * 0.8, 'de dialoogscènes zijn bijna allemaal uit (geen melodie onder gesprek)', JSON.stringify(rows.filter((x) => x.mode !== 'uit').map((x) => x.id)));
 
+
+// 2b. het openingsnummer in de openingsfilm (eigen cue: niet onder een regel, wel in de stiltes en bij de titelkaart)
+{
+  const tl = timeline();
+  const lines = tl.flatMap((r) => r.lines.map((l) => ({ at: r.t + l.at, dur: l.dur })));
+  const total = tl[tl.length - 1].t + tl[tl.length - 1].dur;
+  ok(lines.length >= 25, 'de openingsfilm heeft de regels van C00.1 tot C00.3', String(lines.length));
+  const sim = M.simulateMix(lines, total, 'vol', { opts: M.THEME_CUE, tail: 4 });
+  ok(sim.inLineMax <= M.THEME_LINE_MAX_DB, 'openingsnummer: onder een regel hoogstens ' + M.THEME_LINE_MAX_DB + ' dB', sim.inLineMax.toFixed(1));
+  ok(sim.pumps === 0, 'openingsnummer pompt niet tussen twee regels');
+  const oud = M.legacyDb('theme', true);
+  ok(oud > M.THEME_LINE_MAX_DB, 'het oude thema (-8 dB onder een regel) faalde deze toets', oud.toFixed(1));
+  // de titelkaart: de stilte vóór en na geeft het nummer ruimte, het speelt dan op volle sterkte
+  const titel = tl.find((r) => r.id === 'c1-titel');
+  const tt = sim.samples.filter((x) => x.t >= titel.t + 1 && x.t < titel.t + titel.dur - 0.2);
+  ok(tt.length > 50 && Math.min(...tt.map((x) => x.db)) > -1, 'openingsnummer: bij de titelkaart speelt het op volle sterkte', String(Math.min(...tt.map((x) => x.db))));
+  // in elke stilte van minstens 3 s (buiten de uitloop) is het nummer terug op volle sterkte
+  const w = sim.windows;
+  let stilte = 0;
+  for (let k = 0; k < w.length - 1; k++) {
+    const g = w[k + 1].from - w[k].to;
+    if (g < 4) continue;
+    const mid = sim.samples.find((x) => x.t >= w[k].to + 0.5 + 1.0 + 0.2);
+    stilte++;
+    ok(mid && mid.db > -1, 'openingsnummer: in een stilte van ' + g.toFixed(1) + ' s is het terug', String(mid && mid.db));
+  }
+  ok(stilte >= 2, 'er zijn stiltes waarin het nummer speelt', String(stilte));
+  // in het begin van het thema (thema-in onder de regel van Rikus) begint het niet op volle sterkte
+  const markt = tl.find((r) => r.id === 'c1-markt');
+  const lijst = SEQUENCE.map((q) => ({ timed: (tl.find((r) => r.id === q.id) || { lines: [] }).lines })), starts = tl.map((r) => r.t);
+  ok(M.nextFilmLineIn(lijst, starts, tl.findIndex((r) => r.id === 'c1-markt'), 0) < M.THEME_CUE.look, 'thema-in: een regel volgt binnen de aanloop', String(markt.lines[0].at));
+  const mix = M.createCutMix('vol', { ...M.THEME_CUE, startDb: -M.THEME_CUE.duck });
+  let db = 0;
+  for (let t = 0; t < 0.5; t += 0.02) db = mix.step(false, 0.02, 0.5 - t);
+  ok(db <= -M.THEME_CUE.duck + 0.01, 'thema-in: het nummer valt niet in onder een regel die er al aan komt', String(db));
+  // de scène-aanloop over de grens van twee shots (c1-fietsen -> c1-meeuw -> ... -> c2-bank): Infinity alleen na de laatste regel
+  const iLast = tl.findIndex((r) => r.id === 'c3-geld');
+  ok(M.nextFilmLineIn(lijst, starts, iLast + 1, 1) === Infinity, 'na de laatste regel komt er niets meer');
+  const iT = tl.findIndex((r) => r.id === 'c1-titel');
+  const nx = M.nextFilmLineIn(lijst, starts, iT, 0.5);
+  ok(nx > 10 && nx < 30, 'vanaf de titelkaart kijkt de aanloop vooruit naar de eerste regel in de keuken', String(nx));
+}
+
 // 3. de bedrading
 const radio = read('audio/radio.js'), scen = read('audio/scenario.js'), theme = read('theme.js'), cine = read('cinematics.js'), audio = read('audio.js');
 const host = read('cutscenehost.js'), mis = read('missionstory.js'), cm = read('sfx/cutmusic.js');
@@ -92,6 +136,11 @@ ok(/v\.node\.connect\(voiceBus\)/.test(px), 'de verhaalstem gaat rechtstreeks na
 const amb = (1 - 0.5) * speechDuckFactor('omgeving', 1);
 ok(amb < 1 && 20 * Math.log10(amb) > -20, 'de omgeving onder een stem blijft hoorbaar (boven -20 dB)', (20 * Math.log10(amb)).toFixed(1));
 for (const c of ['voetstap', 'deur', 'dier', 'voertuig']) ok(speechDuckFactor(c, 1) < 1 && speechDuckFactor(c, 1) >= 0.4, `${c} blijft hoorbaar onder een stem`);
+
+const im = read('intromontage.js');
+ok(im.includes('themeCue(r, i, st);') && im.includes('nextFilmLineIn(r.shots, r.starts, i, st)') && im.includes('setThemeDuck(n === 0, n)'), 'de openingsfilm stuurt het thema per beeld met de aanloop');
+ok(im.includes("beginCutMusic({ id: 'intro', music: 'uit'") && im.includes('endCutMusic();'), 'de openingsfilm houdt radio en scenarioloop uit tot het eind');
+ok(theme.includes('THEME_CUE') && theme.includes('setThemeDuck(on, nextIn'), 'theme.js volgt THEME_CUE met aanloop');
 
 console.log(`cutmix_test: ${n} controles, ${fails} fouten, ${units.length} scènes doorgerekend`);
 process.exit(fails ? 1 : 0);

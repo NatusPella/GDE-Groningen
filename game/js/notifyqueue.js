@@ -44,6 +44,7 @@ export const KINDS = Object.freeze({
   phone: { prio: 3, merge: false, expires: true },
   namecard: { prio: 3, merge: false, expires: true },
   area: { prio: 2, merge: true, expires: true },
+  sighted: { prio: 2, merge: false, expires: true }, // the one discovery notice (sightingnotice.js, #1415): a row, every discovery apart; `keep` for a first time
   discovery: { prio: 2, merge: true, expires: true },
   reveal: { prio: 2, merge: false, expires: true }, // de onthulling op de kaart: elke streek apart
   radio: { prio: 1, merge: true, expires: true },
@@ -294,7 +295,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
 // De ene wachtrij van dit spel (per apparaat, dus per speler). Zelf aangedreven: elke 250 ms een tik met de echte tijd.
 export const noticeQueue = createNoticeQueue();
 export const enqueueNotice = (kind, m) => noticeQueue.push(kind, m);
-export const dismissNotice = () => noticeQueue.dismiss();
+const dismissNotice = () => noticeQueue.dismiss();
 
 let timer = null;
 let gamepadHeld = false;

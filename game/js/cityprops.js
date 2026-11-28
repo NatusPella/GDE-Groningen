@@ -19,7 +19,8 @@ import { decorateScenePed } from './streetlife.js';
 import { pannenkoekenschipGeometry } from './pannenkoekenschip.js';
 import { dayState } from './daynight.js';
 import { readClock, terraceShare } from './dailyrhythm.js';
-import { registerTerraceSlots, unregisterTerraceSlots, claimLive } from './terraceseats.js';
+import { registerTerraceSlots, unregisterTerraceSlots, claimLive, zitterLive } from './terraceseats.js';
+import { registerOutdoorSeats, unregisterOutdoorSeats, seatsOfCell } from './sitspots.js'; // de bankjes en terrasstoelen als zitplek voor de speler (#1400)
 import { applyInteriorCut } from './interiorcut3d.js';
 import { propGeometry, fietsenrekGeometry } from './propmodels3d.js'; // bank, afvalbak en fietsenrek: het ene register (propregister.js)
 
@@ -736,6 +737,7 @@ function buildCellMeshes(cell) {
   cell.props = [];
   cell.active = true;
   registerTerraceSlots(cell.cx + ',' + cell.cy, cell.slots);   // voorbijgangers mogen op een vrije terrasstoel (terraceseats.js)
+  registerOutdoorSeats(cell.cx + ',' + cell.cy, seatsOfCell(cell.items, cell.slots, isPropBroken, propKey)); // en de speler en zijn medespelers op een bankje of stoel (sitspots.js, #1400)
   const token = cell.buildToken = (cell.buildToken || 0) + 1;
   // near: the merge of the cell at the player's feet goes before one far behind
   // (geojobs.js queue), and at speed the cells ahead come first (#247)
@@ -782,6 +784,7 @@ function dropCell(cell) {
   cell.mesh = cell.marketMesh = null;
   cell.active = false;
   unregisterTerraceSlots(cell.cx + ',' + cell.cy);
+  unregisterOutdoorSeats(cell.cx + ',' + cell.cy);
   for (const s of cell.slots) removeSlotPed(s);
 }
 
@@ -803,7 +806,7 @@ let terraceNow = 0.4;
 function slotWanted(slot, night) {
   if (slot.propKey && isPropBroken(slot.propKey)) return false;
   if (slot.kind === 'vendor') return !night;
-  if (slot.kind === 'terrace') return slot.occ < terraceNow && !claimLive(slot);
+  if (slot.kind === 'terrace') return slot.occ < terraceNow && !claimLive(slot) && !zitterLive(slot); // wie zelf op de stoel zit, krijgt geen scènefiguur erbij (#1400)
   if (slot.kind === 'fisher' || slot.kind === 'seller' || slot.kind === 'magnet') return !night;
   return true;
 }

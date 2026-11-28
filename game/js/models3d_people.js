@@ -4,7 +4,7 @@ import { hash2 } from './rng.js';
 import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
-import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood } from './modularpeople.js';
+import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld } from './modularpeople.js';
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
 import { buildHairStyle } from './models3d_hair.js';
@@ -1853,6 +1853,7 @@ export function blendSeatPose(mesh, spec, k, t = 0) {
 // body has (seated, swimming, walking). k fades it in and out.
 export function waveOverlay(mesh, t, k = 1) {
   const ud = mesh.userData;
+  if (ud.qRig) { if (k > 0) modularUpper(mesh, 'wave'); return; }   // modulaire mens: de zwaaiclip als bovenlijflaag (animstate.js), mengt zelf in en uit
   if (!ud.armR || k <= 0) return;
   const sway = Math.sin(t * 9);
   const z = ud.armR.rotation.z + (2.75 - ud.armR.rotation.z) * k;
@@ -1884,7 +1885,7 @@ export function juichOverlay(mesh, t, links, rechts, spring, k = 1) {
 // Arms forward under a load (side-job boxes).
 export function carryOverlay(mesh) {
   const ud = mesh.userData;
-  if (ud.qRig) { modularHoldPose(mesh, 'front'); return; }
+  if (ud.qRig) { modularCarry(mesh, 'front'); return; }   // bovenlijflaag 'carry': mengt in en uit, past op lopen en rennen
   if (!ud.armL) return;
   setArm(ud.armL, ud.elbowL, 0.75, 1.15, 0.12);
   setArm(ud.armR, ud.elbowR, 0.75, 1.15, -0.12);
@@ -2217,17 +2218,53 @@ export function applyAttackPose(mesh, fx, now, aiming = null) {
 }
 
 // Aanvallen op een modulaire mens (modularpeople.js modularAttackPose): dezelfde tijden als hierboven, de bewegingen uit de UAL-clips.
-function modularAttack(mesh, ud, fx, now, aiming) {
+// Richten is een bovenlijflaag (prio 5, animstate.js): de pistoolhouding mengt in 0,12 s over lopen, rennen of stilstaan en uit in 0,2 s.
+// Een schot en een slag zijn korte clips over die laag. Daarna: de tweede hand naar de voorste greep van een tweehandig wapen en de loop
+// waterpas bij het richten (de clip houdt het pistool net te hoog).
+const _gw = new THREE.Vector3(), _gt = new THREE.Vector3(), _gl = new THREE.Vector3(), _gi = new THREE.Matrix4();
+const FOREGRIP = 0.45, ARM_REACH = 0.46;   // deel van de afstand greep-loopmond waar de steunhand komt, en hoe ver de linkerhand kan reiken vanaf de schouder (m, gemeten)
+// De voorste greep: op 45% van de loop, maar niet verder dan de linkerhand van de schouder reikt (een uitgestrekte rechterarm houdt het wapen
+// ver weg): dan het verste punt dat nog binnen bereik ligt. Wereldpunt in out.
+const _gs = new THREE.Vector3(), _g0 = new THREE.Vector3(), _g1 = new THREE.Vector3();
+export function foregripPoint(mesh, ud, gun, out) {
+  ud.muzzle.getWorldPosition(_g1); gun.getWorldPosition(_g0);
+  ud.qBones[ud.qIdxBy.UpperArmL].getWorldPosition(_gs);
+  const reach = ARM_REACH * (mesh.scale.y || 1);
+  for (let k = FOREGRIP; k > 0.02; k -= 0.05) {
+    out.lerpVectors(_g0, _g1, k);
+    if (out.distanceTo(_gs) <= reach) return out;
+  }
+  out.lerpVectors(_g0, _g1, 0.02);
+  return out.distanceTo(_gs) <= reach + 0.08 ? out : null;   // de greep hangt te ver van de schouder (een stok op de heup): de steunhand blijft vrij
+}
+export function modularAttack(mesh, ud, fx, now, aiming) {
   const spec = ud.gunKey ? GUN_SPECS[ud.gunKey] : null;
   const gun = spec && ud.guns ? ud.guns[ud.gunKey] : null;
   const shot = fx && (fx.type === 'muzzle' || fx.type === 'squirt');
-  if (gun) gun.rotation.z = (aiming || (shot && now - fx.start < AIM_HOLD_S)) && !spec.melee ? 0 : spec.rest ?? 0.95;
   const dt = fx && fx.start !== undefined ? now - fx.start : -1;
+  const firing = shot && dt >= 0 && dt < AIM_HOLD_S;
+  const level = (aiming || firing) && spec && !spec.melee;
+  if (gun) gun.rotation.z = level ? 0 : spec.rest ?? 0.95;
   const swing = fx && dt >= 0 && (fx.type === 'throw' ? 'throw' : fx.type === 'melee' && fx.swing !== 'jab' ? fx.swing : null);
-  if (swing && SWING_S[swing] && dt < SWING_S[swing]) { modularAttackPose(mesh, 'cross', dt / SWING_S[swing]); return; }
-  if (fx && fx.type === 'melee' && dt >= 0 && dt < PUNCH_S) { modularAttackPose(mesh, fx.side > 0 ? 'cross' : 'jab', dt / PUNCH_S); return; }
-  if (shot && dt >= 0 && dt < AIM_HOLD_S) { modularAttackPose(mesh, 'shoot', dt / AIM_HOLD_S, aiming ? 1 : 1 - smoothstep(AIM_HOLD_S - 0.2, AIM_HOLD_S, dt)); return; }
-  if (aiming) modularAttackPose(mesh, 'aim', 0, 1);
+  let swinging = false;
+  if (swing && SWING_S[swing] && dt < SWING_S[swing]) { modularAttackPose(mesh, 'cross', dt / SWING_S[swing]); swinging = true; }
+  else if (fx && fx.type === 'melee' && dt >= 0 && dt < PUNCH_S) { modularAttackPose(mesh, fx.side > 0 ? 'cross' : 'jab', dt / PUNCH_S); swinging = true; }
+  else if (firing) modularAttackPose(mesh, 'shoot', dt / AIM_HOLD_S, aiming ? 1 : 1 - smoothstep(AIM_HOLD_S - 0.2, AIM_HOLD_S, dt));
+  if (aiming && !swinging) modularUpper(mesh, 'aim');
+  if (!gun || !ud.muzzle) return;
+  mesh.updateMatrixWorld(true);
+  // loop waterpas: de hoek van loop (greep naar loopmond) boven of onder het horizontale vlak van de mens, tegengedraaid
+  if (level) {
+    gun.getWorldPosition(_gw); ud.muzzle.getWorldPosition(_gt);
+    _gl.subVectors(_gt, _gw).applyMatrix4(_gi.copy(mesh.matrixWorld).setPosition(0, 0, 0).invert());
+    const pitch = Math.atan2(_gl.y, Math.hypot(_gl.x, _gl.z));
+    gun.rotation.z = Math.max(-0.5, Math.min(0.5, -pitch));
+    gun.updateMatrixWorld(true);
+  }
+  // tweehandig (jachtgeweer, uzi, polsstok): de andere hand naar de voorste greep, zolang het wapen omhoog is of zwaait
+  if (spec.two && (level || swinging || spec.melee)) {
+    if (foregripPoint(mesh, ud, gun, _gw)) modularReachWorld(mesh, 'L', _gw, 1, [0, -1, 0.6]);
+  }
 }
 
 // Hit reaction for someone shot but still standing: the torso snaps away

@@ -14,7 +14,7 @@ export const MENU_FPS_S = 1 / 30; // 30 beelden per seconde is genoeg achter een
 export const MENU_FPS_VOL_S = 1 / 20; // een groot paneel (Instellingen, Opgeslagen spellen) dekt bijna alles af
 export const KLAAR_MAX_S = 9; // zo lang wacht de luchtfoto hoogstens op de eerste tegels; daarna toont de wereld wat er is
 export const KLAAR_RUST_BEELDEN = 12; // zoveel beelden achter elkaar zonder wachtend gebouw of weg telt als "de eerste tegels zijn er"
-export const ACHTERGROND_STRAAL_M = 200; // het stuk stad dat gehouden wordt: klein, de rest van de provincie blijft uit beeld
+const ACHTERGROND_STRAAL_M = 200; // het stuk stad dat gehouden wordt: klein, de rest van de provincie blijft uit beeld
 
 // De baan: een cirkel rond de toren met een zachte ademhaling in straal en hoogte, een volle ronde in ~5 minuten. De camera kijkt iets
 // opzij van de toren, zodat de toren rechts van het menu staat. t in seconden, hoek0 de beginhoek.
@@ -133,4 +133,4 @@ export function startMenuAchtergrond(world, env = {}) {
 export const stopMenuAchtergrond = () => { if (actief) actief.stop(); };
 export const menuAchtergrondActief = () => !!actief;
 // voor de proefruns: hoeveel beelden de achtergrond tekende en of de stad al voor de luchtfoto staat
-export const menuAchtergrondStand = () => (actief ? { beelden: actief.beelden, klaar: actief.klaar, t: actief.t } : null);
+const menuAchtergrondStand = () => (actief ? { beelden: actief.beelden, klaar: actief.klaar, t: actief.t } : null);

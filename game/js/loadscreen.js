@@ -128,7 +128,7 @@ export function startLoadScreen(world, opts = {}) {
     setTimeout(() => { el.remove(); release(); }, ms);
     active = null;
     // een savegame laden: wat er tijdens het laden als 'nieuw' voorbijkwam is niet nieuw; alleen echte ontdekkingen na het laden tellen
-    if (kind === 'save') noticeQueue.drop(['discovery', 'area', 'reveal', 'hint']);
+    if (kind === 'save') noticeQueue.drop(['discovery', 'area', 'sighted', 'reveal', 'hint']);
     res();
   };
   let tickGemeld = false;

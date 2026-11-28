@@ -42,14 +42,114 @@ const registerProp = (id) => () => {
   return g;
 };
 
+// de letters van een bord in de scène (3D-textuur, geen UI): kleur als getal, lettertype van de sticker
+const css = (n) => '#' + n.toString(16).padStart(6, '0');
+const BORDFONT = (px) => `700 ${px}px sans-serif`;
 export const DECOR_MAKERS = {
   ...Object.fromEntries(CUTSCENE_PROPS.map((id) => [id, registerProp(id)])),
+  // --- regie H1 tot H3 (28-11, #1404): de voorwerpen die de reisscènes van het eerste uur noemen en die eerst ontbraken ---
+  // een kraam op de Vismarkt: schraagtafel, vier palen met een gestreepte luifel, kratten met vis en een emmer bloemen
+  marktkraam: () => {
+    const g = grp(box(0.8, 0.76, 1.8, 0x8a6a46, 0.38), box(1.0, 0.05, 2.0, 0xd8d2c4, 0.79));
+    for (const z of [-0.95, 0.95]) g.add(box(0.06, 2.2, 0.06, 0x5b4630, 1.1, -0.45, z), box(0.06, 1.9, 0.06, 0x5b4630, 0.95, 0.45, z));
+    for (let i = 0; i < 5; i++) g.add(tilt(box(1.3, 0.05, 0.4, i % 2 ? 0xf2f0ea : 0xc8442c, 2.1, 0, -0.8 + i * 0.4), 0, 0, -0.14));
+    for (const z of [-0.55, 0.15]) g.add(box(0.4, 0.12, 0.5, 0x8a6a46, 0.86, 0.1, z), box(0.34, 0.04, 0.44, 0xa8b8c4, 0.94, 0.1, z));
+    g.add(cyl(0.13, 0.3, 0x5a8fb0, 0.97, 0.15, 0.7, 8, 0.15), ball(0.08, 0xe8c030, 1.18, 0.15, 0.7));
+    return g;
+  },
+  // het bord VRIJE STANDPLAATS (h1-vismarkt): paal, wit bord met rode kop en de echte tekst (3D-textuur, zoals de sticker)
+  standplaatsbord: () => {
+    const g = grp(box(0.07, 2.0, 0.07, 0x666666, 1.0), box(0.04, 0.7, 1.0, 0xf2f0ea, 1.85), box(0.045, 0.12, 1.04, 0xc8261e, 2.14), box(0.05, 0.04, 1.06, 0x3c3f45, 1.5));
+    if (typeof document !== 'undefined') {
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 128;
+      const c = cv.getContext('2d');
+      c.fillStyle = css(0xf2f0ea); c.fillRect(0, 0, 256, 128);
+      c.fillStyle = css(0x20232a); c.font = BORDFONT(34); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('VRIJE', 128, 40); c.fillText('STANDPLAATS', 128, 86);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+      m.rotation.y = Math.PI / 2; m.position.set(0.026, 1.8, 0);
+      g.add(m);
+    }
+    return g;
+  },
+  // de pui van Pand & Poen (N1): drie treden, een deur in een kozijn en een bord erboven met de naam van de zaak
+  winkelpui: () => {
+    const g = grp(box(0.9, 0.18, 2.0, 0xb8b2a6, 0.09, 0.9), box(0.6, 0.36, 1.8, 0xb8b2a6, 0.18, 0.6), box(0.3, 0.54, 1.6, 0xb8b2a6, 0.27, 0.35));
+    g.add(box(0.2, 2.5, 2.6, 0xa89a82, 1.45, -0.05), box(0.06, 2.0, 0.9, 0x3a4a5a, 1.55, 0.05), box(0.08, 2.1, 0.07, 0x5b4630, 1.6, 0.07, 0.5), box(0.08, 2.1, 0.07, 0x5b4630, 1.6, 0.07, -0.5), box(0.08, 0.07, 1.1, 0x5b4630, 2.62, 0.07));
+    g.add(box(0.14, 0.45, 2.2, 0x23303f, 3.05, 0.04));
+    if (typeof document !== 'undefined') {
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 56;
+      const c = cv.getContext('2d');
+      c.fillStyle = css(0x23303f); c.fillRect(0, 0, 256, 56);
+      c.fillStyle = css(0xe8d8a8); c.font = BORDFONT(32); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('PAND & POEN', 128, 30);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+      m.rotation.y = Math.PI / 2; m.position.set(0.115, 3.05, 0);
+      g.add(m);
+    }
+    return g;
+  },
+  // een kopieermachine op een steekkar: kast met klep, glasplaat, papierlade en paneel; twee rails en twee wielen
+  kopieermachine: () => {
+    const g = grp(box(0.7, 0.7, 0.9, 0xd8d4c8, 0.75), box(0.72, 0.07, 0.94, 0x8a8f98, 1.14), box(0.5, 0.01, 0.7, 0x9fc4d0, 1.18, 0, 0), box(0.04, 0.12, 0.3, 0x3a3d44, 1.0, 0.37, 0), box(0.3, 0.05, 0.5, 0x3a3d44, 0.55, 0.45, 0), box(0.05, 0.08, 0.22, 0x2f5d9e, 1.0, 0.36, -0.28));
+    for (const z of [-0.3, 0.3]) g.add(box(0.04, 1.55, 0.04, 0x6a6f78, 0.78, -0.4, z), tilt(cyl(0.11, 0.05, 0x222222, 0.11, -0.2, z * 1.3, 10), Math.PI / 2, 0, 0));
+    g.add(box(0.28, 0.03, 0.8, 0x6a6f78, 0.38, -0.2, 0));
+    return g;
+  },
+  // een deelscooter in neon-oranje: voetplank, stuurkolom met stuur, accukast en twee wielen
+  scooter: () => {
+    const g = grp(box(0.9, 0.05, 0.2, 0xff6a1a, 0.2), box(0.25, 0.28, 0.18, 0xff8a3a, 0.36, -0.35), box(0.05, 0.85, 0.05, 0x333840, 0.62, 0.5), box(0.05, 0.05, 0.46, 0x15181c, 1.04, 0.5), box(0.1, 0.04, 0.12, 0xf2f0ea, 0.84, 0.5));
+    for (const x of [-0.5, 0.52]) g.add(tilt(cyl(0.11, 0.05, 0x15181c, 0.11, x, 0, 10), Math.PI / 2, 0, 0));
+    return g;
+  },
+  // de balie van het politiebureau: houten front met blauwe band, blad, belletje en een stempelkussen
+  balie: () => {
+    const g = grp(box(0.6, 1.0, 2.4, 0x6b5a46, 0.5), box(0.72, 0.05, 2.5, 0xd8d2c4, 1.03), box(0.62, 0.12, 2.42, 0x2a4a8a, 0.78));
+    g.add(cyl(0.07, 0.03, 0xc9a227, 1.075, 0.12, 0.5, 10), ball(0.035, 0xc9a227, 1.12, 0.12, 0.5), box(0.14, 0.02, 0.1, 0x2a3a5a, 1.07, 0.1, -0.2), box(0.2, 0.01, 0.15, 0xf7f4e8, 1.065, 0.05, -0.6));
+    return g;
+  },
+  // de koperen bel van de omroeper: houten handvat en een uitlopende klok met klepel
+  omroepbel: () => grp(cyl(0.022, 0.16, 0x6b4a2e, 0.08), cyl(0.07, 0.12, 0xc9a227, 0.22, 0, 0, 12, 0.03), cyl(0.075, 0.015, 0xb8901e, 0.155, 0, 0, 12), ball(0.018, 0x3a2a14, 0.15)),
+  // een terrastafel met twee stoelen en een parasol
+  terrastafel: () => {
+    const g = grp(cyl(0.4, 0.04, 0xe8e3d6, 0.75, 0, 0, 12), cyl(0.04, 0.72, 0x3c3f45, 0.36), cyl(0.2, 0.03, 0x3c3f45, 0.015, 0, 0, 10), cyl(0.03, 2.3, 0xa8a8a8, 1.15, 0, 0, 6), cyl(1.15, 0.3, 0xc8442c, 2.3, 0, 0, 10, 0.05));
+    for (const z of [-0.65, 0.65]) g.add(box(0.4, 0.04, 0.4, 0x8a6a46, 0.45, 0, z), box(0.04, 0.45, 0.4, 0x8a6a46, 0.7, z > 0 ? 0 : 0, z + (z > 0 ? 0.2 : -0.2)), box(0.03, 0.45, 0.03, 0x3c3f45, 0.22, 0.17, z + 0.17), box(0.03, 0.45, 0.03, 0x3c3f45, 0.22, -0.17, z - 0.17));
+    return g;
+  },
+  // het blad met vier glazen (N10): ronde plaat met een rand en vier glazen
+  dienblad: () => {
+    const g = grp(cyl(0.2, 0.015, 0xb8bcc4, 0.008, 0, 0, 14), cyl(0.205, 0.02, 0x8a8f98, 0.012, 0, 0, 14));
+    for (const [x, z] of [[0.08, 0.08], [-0.08, 0.08], [0.08, -0.08], [-0.08, -0.08]]) g.add(cyl(0.03, 0.11, 0xcfe8ee, 0.075, x, z, 8, 0.036));
+    return g;
+  },
+  // de tablet van Sander (h2-scooters): zwart kader, blauw scherm
+  tablet: () => grp(box(0.17, 0.012, 0.24, 0x15181c, 0.006), box(0.15, 0.013, 0.21, 0x8ec6e8, 0.006)),
+  // het huisje van Beppe (N3): muren, zadeldak met gevels, deur met kozijn, twee ramen, schoorsteen en een rij laarsjes bij de deur
+  boerenhuisje: () => {
+    const g = grp(box(4.4, 2.6, 5.8, 0xd8c9a8, 1.3), box(0.08, 2.0, 0.92, 0x7a3a2a, 1.0, 2.24, 0), box(0.1, 2.1, 0.07, 0xf2f0ea, 1.05, 2.25, 0.5), box(0.1, 2.1, 0.07, 0xf2f0ea, 1.05, 2.25, -0.5), box(0.1, 0.07, 1.07, 0xf2f0ea, 2.07, 2.25, 0));
+    for (const z of [-1.9, 1.9]) g.add(box(0.08, 0.9, 0.8, 0xaee0d8, 1.5, 2.23, z), box(0.1, 0.07, 0.9, 0xf2f0ea, 1.98, 2.24, z), box(0.1, 0.07, 0.9, 0xf2f0ea, 1.02, 2.24, z));
+    g.add(tilt(box(2.75, 0.12, 6.2, 0x8a3a2a, 3.38, -1.1), 0, 0, 0.62), tilt(box(2.75, 0.12, 6.2, 0x8a3a2a, 3.38, 1.1), 0, 0, -0.62));
+    for (const z of [-2.9, 2.9]) g.add(box(3.6, 0.5, 0.06, 0xd8c9a8, 2.85, 0, z), box(2.4, 0.5, 0.06, 0xd8c9a8, 3.35, 0, z), box(1.2, 0.5, 0.06, 0xd8c9a8, 3.85, 0, z));
+    g.add(box(0.5, 1.2, 0.5, 0x8a5a3a, 4.1, -1.2, 1.8));
+    for (let k = 0; k < 4; k++) g.add(box(0.12, 0.28, 0.1, 0x2f4a66, 0.16, 2.5, 1.0 + k * 0.2), box(0.16, 0.04, 0.12, 0x15181c, 0.02, 2.52, 1.0 + k * 0.2));
+    return g;
+  },
   // een matras met een bies en een kussen (de verhuisbeats van de opening)
   matras: () => grp(box(1.9, 0.2, 1.0, 0x6b8fb8, 0.1), box(1.9, 0.02, 0.05, 0xe8e3d6, 0.21), box(1.94, 0.04, 1.04, 0x4c6f96, 0.04), box(0.4, 0.1, 0.55, 0xf2efe6, 0.25, -0.7)),
   doos: () => grp(box(0.5, 0.38, 0.4, 0xb98d56), box(0.52, 0.04, 0.12, 0xe8d3a8, 0.38)),
   // een koffer met hoeken, een greep en twee sloten
   koffer: () => grp(box(0.55, 0.38, 0.2, 0x3b4a6b), box(0.2, 0.04, 0.05, 0x222222, 0.4), box(0.04, 0.05, 0.22, 0xc9a227, 0.28, 0.2), box(0.04, 0.05, 0.22, 0xc9a227, 0.28, -0.2), box(0.56, 0.03, 0.21, 0x2a3550, 0.02)),
   // a bag with a flap, a buckle and a handle (a plain red block read as a placeholder up close, M03.2)
+  // een heteluchtballon (L2, de ballon van Us Mem Snacks): de oorsprong is de vloer van de open mand (0,9 m hoge rand, de figuren staan erin);
+  // de envelop hangt erboven met een rode band, vier kabels en een brander
+  luchtballon: () => {
+    const g = grp(box(1.5, 0.08, 1.3, 0xa27d4c, 0.04), box(1.5, 0.9, 0.06, 0xa27d4c, 0.5, 0, 0.62), box(1.5, 0.9, 0.06, 0xa27d4c, 0.5, 0, -0.62), box(0.06, 0.9, 1.3, 0xa27d4c, 0.5, 0.72, 0), box(0.06, 0.9, 1.3, 0xa27d4c, 0.5, -0.72, 0), box(1.56, 0.07, 1.36, 0x5c4328, 0.97), cyl(0.28, 0.4, 0x3a3c40, 2.7, 0, 0, 10, 0.32));
+    g.add(ball(4.4, 0xf2c230, 7.4, 0, 0, 1.22, 3), put(new THREE.Mesh(new THREE.CylinderGeometry(4.34, 4.34, 0.9, 20, 1, true), mat(0xc0392b, { side: THREE.DoubleSide })), 0, 7.4, 0));
+    for (const [x, z] of [[0.7, 0.6], [-0.7, 0.6], [0.7, -0.6], [-0.7, -0.6]]) g.add(box(0.03, 2.4, 0.03, 0x2b2620, 2.1, x * 1.4, z * 1.5));
+    return g;
+  },
   tas: () => grp(box(0.4, 0.3, 0.2, 0x9e3027), box(0.42, 0.1, 0.22, 0x7a231c, 0.27), box(0.06, 0.06, 0.02, 0xd8b45a, 0.2, 0.0, 0.11), box(0.22, 0.03, 0.03, 0x3a2a20, 0.34)),
   // een voetbal: witte bol met zes donkere vlakken (de bal van Jelle en Veendam)
   bal: () => {
@@ -244,6 +344,67 @@ export const DECOR_MAKERS = {
     g.add(m);
     return g;
   },
+  // --- regie H11 tot H16 (28-11, #1404, #1406): de voorwerpen die de scènes van het slot noemen en die eerst ontbraken ---
+  // de koepel van de Gouden Eierbal (h12-hoving): een stenen voetstuk met een glazen koepel, een doek eroverheen en een koord
+  vitrinedoek: () => grp(
+    box(0.7, 0.9, 0.7, 0xb8b2a6), box(0.78, 0.06, 0.78, 0x8a857a, 0.93),
+    cyl(0.3, 0.55, 0xd9e6ea, 1.22, 0, 0, 12, 0.2, 0),
+    cyl(0.34, 0.5, 0x7a1f2b, 1.25, 0, 0, 12, 0.24), box(0.04, 0.5, 0.04, 0x7a1f2b, 1.5, 0.18, 0.1),
+    cyl(0.3, 0.025, 0xc9a227, 1.0, 0, 0, 12),
+  ),
+  // het horloge van Tammo's opa: een zakhorloge met een ketting op een kussentje (h15-horloge, F5)
+  zakhorloge: () => grp(
+    cyl(0.032, 0.012, 0xc9a227, 0.01, 0, 0, 14), cyl(0.026, 0.004, 0xf2efe6, 0.017, 0, 0, 14),
+    box(0.004, 0.003, 0.02, 0x222222, 0.02, 0.007, 0), box(0.003, 0.003, 0.014, 0x222222, 0.02, 0, 0.006),
+    cyl(0.007, 0.012, 0xc9a227, 0.014, -0.036, 0, 8), tilt(cyl(0.012, 0.003, 0xc9a227, 0.014, -0.05, 0, 8), Math.PI / 2),
+    box(0.1, 0.002, 0.003, 0xb88a2a, 0.006, -0.1, 0.01),
+  ),
+  // één wollen handschoen (F5): vier vingers, een duim en een manchet, plat op een kist
+  handschoen: () => grp(
+    box(0.1, 0.02, 0.09, 0x3f6f8a, 0.012), box(0.07, 0.018, 0.02, 0x3f6f8a, 0.012, 0.085, 0.032), box(0.07, 0.018, 0.02, 0x3f6f8a, 0.012, 0.09, 0.008),
+    box(0.07, 0.018, 0.02, 0x3f6f8a, 0.012, 0.085, -0.016), box(0.06, 0.018, 0.018, 0x3f6f8a, 0.012, 0.075, -0.04), box(0.05, 0.018, 0.02, 0x3f6f8a, 0.012, 0.0, 0.07),
+    box(0.03, 0.026, 0.1, 0xe8e3d6, 0.014, -0.065),
+  ),
+  // de koeienbel uit het dorp (F5): koperen klok met een leren riem en een klepel
+  koeienbel: () => grp(
+    cyl(0.07, 0.11, 0xb8862a, 0.07, 0, 0, 10, 0.045), cyl(0.07, 0.012, 0x8a6a1e, 0.014, 0, 0, 10),
+    box(0.012, 0.09, 0.14, 0x6b4a2e, 0.17), ball(0.02, 0x3a2a14, 0.025),
+  ),
+  // een kop thee op een schoteltje (h13-bankje): wit servies met een dampend rood bandje
+  theekop: () => grp(
+    cyl(0.07, 0.01, 0xf2efe6, 0.006, 0, 0, 12), cyl(0.045, 0.065, 0xf2efe6, 0.042, 0, 0, 10, 0.055), cyl(0.04, 0.008, 0x8a4a1e, 0.074, 0, 0, 10),
+    box(0.012, 0.03, 0.02, 0xf2efe6, 0.05, 0.062), cyl(0.047, 0.01, 0xb4492f, 0.06, 0, 0, 10),
+  ),
+  // een houten trap-ladder (h12-henk): twee zijliggers met zes sporten, schuin tegen iets aan
+  ladder: () => {
+    const g = grp(box(0.05, 2.4, 0.05, 0x8a6a3a, 1.2, 0, -0.22), box(0.05, 2.4, 0.05, 0x8a6a3a, 1.2, 0, 0.22));
+    for (let k = 0; k < 7; k++) g.add(box(0.04, 0.04, 0.44, 0x6b4f2a, 0.3 + k * 0.33));
+    g.rotation.z = -0.22;
+    return g;
+  },
+  // het krijtbord van Henk (h12-henk): een schoolbord op een ezel met de plattegrond van het museum in krijt
+  krijtbord: () => {
+    const g = grp(box(0.06, 1.0, 1.5, 0x2c3a34, 1.15), box(0.07, 0.05, 1.56, 0x8a6a3a, 0.64), box(0.07, 0.05, 1.56, 0x8a6a3a, 1.68), box(0.07, 1.1, 0.05, 0x8a6a3a, 1.16, 0, 0.78), box(0.07, 1.1, 0.05, 0x8a6a3a, 1.16, 0, -0.78), box(0.05, 1.1, 0.05, 0x6b4f2a, 0.55, -0.25, 0.5), box(0.05, 1.1, 0.05, 0x6b4f2a, 0.55, -0.25, -0.5));
+    g.add(box(0.07, 0.03, 0.6, 0xf2efe6, 1.15, 0.01, 0.1), box(0.07, 0.5, 0.03, 0xf2efe6, 1.15, 0.01, -0.2), box(0.07, 0.03, 0.4, 0xf2efe6, 1.3, 0.01, 0.5), box(0.07, 0.25, 0.03, 0xe8c030, 1.1, 0.01, 0.4));
+    return g;
+  },
+  // de kraam van Sjabbe in de Herestraat (h15-horloge): een toonbank met een luifel, een kist met spullen en een bordje PAND
+  pandkraam: () => {
+    const g = grp(box(0.9, 0.95, 2.0, 0x6b5a46, 0.475), box(1.0, 0.05, 2.1, 0xd8d2c4, 0.97), box(0.06, 2.3, 0.06, 0x5b4630, 1.15, -0.4, -1.0), box(0.06, 2.3, 0.06, 0x5b4630, 1.15, -0.4, 1.0));
+    for (let i = 0; i < 4; i++) g.add(tilt(box(1.1, 0.05, 0.55, i % 2 ? 0xf2f0ea : 0x2a5a8a, 2.28, 0.05, -0.85 + i * 0.57), 0, 0, -0.1));
+    g.add(box(0.3, 0.18, 0.4, 0xb98d56, 1.1, 0.0, 0.5), box(0.2, 0.06, 0.3, 0x8a8f98, 1.04, 0.1, -0.5), box(0.04, 0.2, 0.7, 0x23303f, 2.0, 0.55, 0));
+    return g;
+  },
+  // een stoptrein van opzij (h14-perron): twee wagens aaneen met een open deur in het midden; de vloer ligt op perronhoogte
+  stoptrein: () => {
+    const g = grp(box(18, 0.16, 2.9, 0x3a3f4a, 0.92), box(18, 0.6, 2.9, 0x23303f, 0.3));
+    for (const z of [-1.45, 1.45]) {
+      for (const [x0, x1] of [[-9, -0.9], [0.9, 9]]) g.add(box(x1 - x0, 1.0, 0.1, 0xf2f0ea, 1.5, (x0 + x1) / 2, z), box(x1 - x0, 0.55, 0.1, 0x2a5a8a, 2.55, (x0 + x1) / 2, z), box(x1 - x0, 0.7, 0.1, 0x9fc4d0, 2.1, (x0 + x1) / 2, z));
+      g.add(box(0.08, 2.1, 0.12, 0xd8d2c4, 2.0, -0.9, z), box(0.08, 2.1, 0.12, 0xd8d2c4, 2.0, 0.9, z));
+    }
+    g.add(box(18, 0.1, 3.0, 0x6a6f78, 3.52), box(0.1, 2.6, 2.8, 0x23303f, 2.2, 9.0), box(0.1, 2.6, 2.8, 0x23303f, 2.2, -9.0));
+    return g;
+  },
 };
 export const DECOR_KIND_LIST = Object.keys(DECOR_MAKERS);
 
@@ -290,6 +451,30 @@ export const DECOR_BUDGET = {
   goudbal: { tris: 600, mats: [2, 6], maxDim: 0.3 },
   kantoorwagen: { tris: 400, mats: [2, 8], maxDim: 6.0 },
   frituuraanhanger: { tris: 400, mats: [2, 8], maxDim: 4.2 },
+  // de ballon van Us Mem Snacks (L2): een envelop van bijna 11 m hoog boven een open mand; hij hangt altijd ver weg of boven de speler
+  luchtballon: { tris: 600, mats: [2, 8], maxDim: 13 },
+  // regie H1 tot H3 (28-11)
+  marktkraam: { tris: 400, mats: [2, 8], maxDim: 2.4 },
+  standplaatsbord: { tris: 400, mats: [2, 8], maxDim: 2.4 },
+  winkelpui: { tris: 400, mats: [2, 8], maxDim: 3.6 },
+  kopieermachine: { tris: 400, mats: [2, 8], maxDim: 1.7 },
+  scooter: { tris: 400, mats: [2, 8], maxDim: 1.3 },
+  balie: { tris: 400, mats: [2, 8], maxDim: 2.6 },
+  omroepbel: { tris: 400, mats: [2, 8], maxDim: 0.4 },
+  terrastafel: { tris: 400, mats: [2, 8], maxDim: 2.5 },
+  dienblad: { tris: 400, mats: [2, 8], maxDim: 0.5 },
+  tablet: { tris: 400, mats: [2, 8], maxDim: 0.3 },
+  boerenhuisje: { tris: 800, mats: [2, 8], maxDim: 6.4 },
+  // regie H11 tot H16 (28-11)
+  vitrinedoek: { tris: 400, mats: [2, 8], maxDim: 1.9 },
+  zakhorloge: { tris: 400, mats: [2, 8], maxDim: 0.3 },
+  handschoen: { tris: 400, mats: [2, 8], maxDim: 0.3 },
+  koeienbel: { tris: 400, mats: [2, 8], maxDim: 0.3 },
+  theekop: { tris: 400, mats: [2, 8], maxDim: 0.3 },
+  ladder: { tris: 400, mats: [2, 8], maxDim: 2.6 },
+  krijtbord: { tris: 400, mats: [2, 8], maxDim: 1.8 },
+  pandkraam: { tris: 400, mats: [2, 8], maxDim: 2.6 },
+  stoptrein: { tris: 500, mats: [2, 8], maxDim: 19 },
 };
 // de props uit het register houden zich aan hun eigen norm (driehoeken; één vertexkleur-materiaal telt als één)
 for (const id of CUTSCENE_PROPS) DECOR_BUDGET[id] = { tris: PROP_REGISTER[id].norm.tris[1], mats: [1, 6], maxDim: 4.4 };

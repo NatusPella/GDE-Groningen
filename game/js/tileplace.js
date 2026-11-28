@@ -5,6 +5,7 @@
 // fixed ahead of the player (a shop door, a village's uitje) asks for its tiles
 // first (withTiles) and then runs on what is resident.
 import { pointInPolygon, closestPointOnSegment, nearestOnRoadList } from './util.js';
+import { openAreaAt } from './openair.js';
 import { BG_DRAIN_MAX_MS, BG_PUMP_MS, backgroundHeld, createDrainPump, joinQueues } from './tilestream.js';
 import { streamPlanner } from './streamplanner.js';
 import { urgencyModeFor } from './placementurgency.js';
@@ -49,6 +50,7 @@ export function buildingAt(map, x, y, m = 0) {
   for (const b of map.buildingsNear(x, y, m + 1)) {
     const q = b.bounds;
     if (!q || x < q[0] - m || x > q[2] + m || y < q[1] - m || y > q[3] + m) continue;
+    if (b.openAreas && openAreaAt(b, x, y, m)) continue; // a court inside the outline is open air (openair.js)
     if (m <= 0 ? pointInPolygon(x, y, b.pts) : polyDist(x, y, b.pts) <= m) return b;
   }
   return null;

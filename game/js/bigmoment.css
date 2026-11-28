@@ -58,6 +58,9 @@
 .bm-gebied { left: 50%; top: 24vh; transform: translateX(-50%); } /* #985: in de vrije middenzone D, niet over de doelkaart en de minikaart onderin */
 .bm-kaart { position: relative; box-sizing: border-box; min-width: min(640px, max(340px, calc(100vw - 820px))); max-width: min(92vw, max(340px, calc(100vw - 820px))); display: flex; flex-direction: column; gap: 10px; padding: 22px 34px 26px; background: var(--ds-c-ink-papier); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard-bord); transform: rotate(calc(var(--ds-schuin) * -1)); }
 .bm-kaart .bm-kop { font-size: clamp(48px, 7vw, 110px); color: var(--ds-c-ink-bord); }
+/* een lange plaatsnaam (Bisschopskwartier, 17 letters; bm-kop.lang) past op een smalle kaart (1280 breed: 460 px) zonder middenin het woord af te breken (speeltest eerste uur 28-11) */
+.bm-kaart .bm-kop.lang { font-size: clamp(30px, 3.4vw, 72px); overflow-wrap: normal; hyphens: manual; }
+.bm-compact .bm-kaart .bm-kop.lang { font-size: clamp(22px, 2.6vw, 44px); }
 .bm-zegel { position: absolute; top: 16px; right: 18px; width: 64px; height: 76px; display: grid; place-items: center; border: 3px solid var(--ds-c-ink-inkt); background-color: var(--ds-c-ink-papier); color: var(--ds-c-ink-bord); }
 .bm-zegel svg { width: 40px; height: 40px; }
 

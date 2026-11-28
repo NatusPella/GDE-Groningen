@@ -149,11 +149,13 @@ export function decideVoice(kind, now, voicedAt) {
 // A full-screen card (the mission result, the choice panel) and a duel bar hold
 // back the small things that would lie under or over them. Higher rank wins;
 // equal ranks never hold each other.
-export const OVERLAY_RANK = { scherm: 6, resultaat: 5, keuze: 4, duelbalk: 3, prestatie: 2, wijkkaart: 1.5, naamkaart: 1, locatie: 1 };
+export const OVERLAY_RANK = { scherm: 6, resultaat: 5, filmkaart: 4.5, keuze: 4, duelbalk: 3, prestatie: 2, wijkkaart: 1.5, naamkaart: 1, locatie: 1 };
 export const OVERLAY_HOLDS = {
   // een schermvullend scherm (pauzemenu, kaart, tuningwerkplaats): geen plaatsstempel of naamkaart eroverheen (review 22-11)
   scherm: ['wijkkaart', 'naamkaart', 'locatie'],
   resultaat: ['wijkkaart', 'naamkaart', 'locatie', 'prestatie', 'duelbalk'],
+  // de titel- of missiekaart van een film (#cine): de plaatsstempel, de wijkkaart en de naamkaart wachten tot de kaart weg is (#1407)
+  filmkaart: ['wijkkaart', 'naamkaart', 'locatie'],
   keuze: ['wijkkaart', 'naamkaart', 'locatie', 'prestatie'],
   duelbalk: ['prestatie', 'locatie', 'wijkkaart'],
   // the wijkkaart (big district name, bottom left) and the naamkaart share a spot: one at a time (#292)
@@ -312,10 +314,10 @@ export const SURFACES = {
   ondertitel: { files: ['cinematics.js', 'storytalk.js', 'subtitles.js', 'radiosub.js'], zone: 'G', p: P1, gates: [['narrative', 'sub-cine']] },
   scene: { files: ['cinematics.js', 'intromontage.js', 'respawn.js', 'reisrit.js', 'reisrit3d.js'], gates: [['narrative', 'scene']] },
   moment: { files: ['cinematics.js'], gates: [['moment', 'wijk'], ['moment', 'landmark'], ['moment', 'ommelanden'], ['moment', 'veroverd'], ['moment', 'crash'], ['moment', 'wanted5']] },
-  banner: { files: ['cinematics.js'], zone: 'D', p: P0, gates: [['overlay', 'resultaat'], ['narrative', 'scene']] },
+  banner: { files: ['cinematics.js'], zone: 'D', p: P0, gates: [['overlay', 'resultaat'], ['overlay', 'filmkaart'], ['narrative', 'scene']] },
   grotemomenten: { files: ['bigmoment.js'], zone: 'D', p: P0, gates: [['overlay', 'resultaat'], ['narrative', 'scene']] },
   naamkaart: { files: ['namecard.js'], gates: [['overlay', 'naamkaart']] },
-  plaatsnaam: { files: ['hud_panel.js'], zone: 'B', p: P3, gates: [['overlay', 'locatie']] },
+  plaatsnaam: { files: ['hud_panel.js', 'sightingnotice.js'], zone: 'B', p: P3, gates: [['overlay', 'locatie']] },
   wijkkaart: { files: ['cinematics.js'], zone: 'B', p: P3, gates: [['overlay', 'wijkkaart']] },
   keuze: { files: ['choicepanel.js'], zone: 'B', p: P1, gates: [['overlay', 'keuze']] },
   bord: { files: ['minigamekit.js', 'golfhud.js'], zone: 'B', p: P1, gates: [['overlay', 'duelbalk']] },
@@ -338,7 +340,7 @@ export const SURFACES = {
   activiteit: { files: ['stunthud.js', 'heistui.js', 'casework.js', 'bakeround.js', 'carbid.js', 'dorpsuitjes.js', 'kermis.js', 'padel.js', 'pigeonmode.js', 'pigeonguide.js', 'postgame.js', 'uitjepaneel.js', 'reuzenrad.js', 'rondvaartchase.js', 'stationtravel.js'], zone: 'C', p: P1, own: 'het paneel van de activiteit zelf; de activiteit bepaalt wanneer, playerBusy houdt de rest weg' },
   boerderijhud: { files: ['farmhud.js'], zone: 'C', p: P2, own: 'de strook onderin tijdens het werk met je trekker of maaidorser (klus, voortgang, snelheid, diesel, lading); alleen zolang je in een machine van je boerderij zit, geen eigen planner (#985)' },
   simhud: { files: ['simhud.js'], zone: 'C', p: P2, own: 'de strook onderin tijdens een light sim (hengelen, krantenwijk): stappen, meter, cijfers, wat nu en een opspringend getal; alleen zolang de sim loopt, geen eigen planner (#985, #980)' },
-  voertuighud: { files: ['heliflight.js', 'helirun.js', 'planeflight.js', 'instrumenten.js', 'busboard3d.js', 'busbestuurhud.js', 'cockpit.js', 'treincabine.js'], zone: 'H', p: P2, own: 'vervangt de snelheidsmeter zolang je vliegt (body.heli-flying) of een trein bestuurt (body.tc-on)' },
+  voertuighud: { files: ['heliflight.js', 'helirun.js', 'planeflight.js', 'instrumenten.js', 'busboard3d.js', 'busbestuurhud.js', 'cockpit.js', 'treincabine.js', 'balloonride3d.js'], zone: 'H', p: P2, own: 'vervangt de snelheidsmeter zolang je vliegt (body.heli-flying) of een trein bestuurt (body.tc-on)' },
   samen: { files: ['coophud.js', 'coophold.js', 'coopscene.js', 'partnerhud.js', 'coopspelersui.js', 'multiplayerhostwisselui.js', 'coopwedstrijd3d.js'], p: P2, own: 'de uitnodiging Meedoen? en de uitslag van een race of golfronde tegen elkaar (coopwedstrijd3d.js, alleen zolang er een wedstrijd is), de spelerslijst (alleen bij Tab en in het pauzemenu, nooit permanent) en de fade bij samen spelen, en het meekijklaagje van een gast op de scene van de host (coopscene.js, volgt wat de host toont); geen eigen planner' },
   menu: { files: ['pausemenu.js', 'menumelding.js', 'veroverdpanel.js', 'beleidswinkel.js', 'mapview.js', 'phone.js', 'todoui.js', 'garageui.js', 'spullen.js', 'shopui.js', 'verhaalui.js', 'profileoverlay.js', 'loopbaanui.js', 'boerderijui.js', 'farmcards.js', 'visboekui.js', 'startscreen.js', 'furniture.js', 'gfxprofile.js', 'samenkeuze.js', 'textfield.js', 'achievementsui.js', 'cheatsui.js', 'fotomodusui.js'], own: 'de speler opent het zelf; het is modaal en de rest wacht. Prestaties, Cheats en de fotomodus zetten hun eigen opmaak op (zetCss in elk bestand) maar zijn panelen van ditzelfde menu, dus ze staan hier en niet als eigen surface' },
   diagnose: { files: ['gpudiag.js'], zone: 'B', p: P1, own: 'het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer' },

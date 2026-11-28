@@ -49,3 +49,10 @@ assert.ok(!mayStartOverlay('wijkkaart', ['scherm']) && mayStartOverlay('prestati
   assert.ok(h(['duelbalk', 'wijkkaart']).includes('wijkkaart'), 'en houdt de stempel tegen');
 }
 console.log('overlayrules_test ok');
+
+// #1407: een kaart van de film (kop, missietitel, groot woord) houdt de plaatsstempel, de wijkkaart, de naamkaart en de plaatsnaam tegen
+assert.deepEqual(h(['filmkaart', 'wijkkaart', 'naamkaart', 'locatie']), ['locatie', 'naamkaart', 'wijkkaart'], 'de plaatskaart wacht tot de missiekaart weg is');
+assert.ok(!mayStartOverlay('wijkkaart', ['filmkaart']) && mayStartOverlay('wijkkaart', []), 'de plaatskaart begint pas als de filmkaart weg is');
+assert.deepEqual(h(['filmkaart', 'prestatie']), [], 'een prestatie staat elders en blijft staan');
+assert.deepEqual(h(['resultaat', 'filmkaart']), [], 'de resultaatkaart en de filmkaart houden elkaar niet tegen');
+console.log('overlayrules filmkaart ok');

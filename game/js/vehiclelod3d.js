@@ -49,6 +49,13 @@ function eenvoudigWiel(w, parentInv) {
   const tris = [];
   const p = cyl.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i += 3) tris.push({ pts: [0, 1, 2].map((k) => { v.fromBufferAttribute(p, i + k).applyMatrix4(m); return [v.x, v.y, v.z]; }), rgb: [0.012, 0.012, 0.013], group: 0 });
+  // een lichte velgschijf op beide zijden (28-11 audit: op 70 m was het wiel een zwarte schijf en sprong de velg er bij 14 m ineens in;
+  // de band moet op niveau 1 al een velg tonen): 8 driehoeken per kant, de wielas is z
+  for (const kant of [1, -1]) {
+    const disc = new THREE.CircleGeometry(r * 0.62, 8).rotateY(kant > 0 ? 0 : Math.PI).translate(0, 0, kant * 0.112).toNonIndexed();
+    const dp = disc.attributes.position;
+    for (let i = 0; i < dp.count; i += 3) tris.push({ pts: [0, 1, 2].map((k) => { v.fromBufferAttribute(dp, i + k).applyMatrix4(m); return [v.x, v.y, v.z]; }), rgb: [0.3, 0.31, 0.33], group: 0 });
+  }
   return tris;
 }
 function silhouet(tris, kleur) {

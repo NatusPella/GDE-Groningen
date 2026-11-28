@@ -20,6 +20,7 @@ export const PROP_SOURCES = {
   // #1121: de snackwagen, de vettankwagen en de trekker-limo zijn echte wereldmodellen, geen bestelbus of trekker als stand-in
   snackwagen: { vehicle: 'foodtruck', model: { name: 'foodtruck', len: 5.4, wid: 2.1, color: 0x2f6fb0 } },
   tankwagen: { vehicle: 'truck', model: { name: 'truck', tank: true, livery: 'usmemvet', len: 8.5, wid: 2.5, color: 0x1d4f9c } },
+  streekbus: { vehicle: 'midibus' },               // de laatste bus van Dries (H7): de midibus van de wereld (trafficfleet.js MIDIBUS_MODEL)
   limo: { vehicle: 'trekkerlimo', model: { name: 'trekkerlimo', len: 5.6, wid: 2.0, color: 0x141414 } },
   // dieren komen uit het dierenregister (#193): elk dier met een cutscene-soort
   ...Object.fromEntries(DIEREN.filter((d) => d.cutscene).map((d) => [d.cutscene, { animal: d.kind, dier: d.id }])),
@@ -35,7 +36,9 @@ export const DECOR_KINDS = [
   'jas', 'aktetas', 'hesjes', 'container', 'scherm', 'prikbord', 'broodtrommel', 'kantoorwagen',
   'frituuraanhanger', 'friteuse', 'deken', 'soepketel', 'mosterdpot', 'kaart', 'hek',
   ...CUTSCENE_PROPS, // het register van de gedeelde props (propregister.js): bank, afvalbak, fietsenrek, bushokje, paaltje
-  'pinautomaat', 'goudbal', 'polsstok', 'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker',
+  'pinautomaat', 'goudbal', 'polsstok', 'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker', 'luchtballon',
+  'marktkraam', 'standplaatsbord', 'winkelpui', 'kopieermachine', 'scooter', 'balie', 'omroepbel', 'terrastafel', 'dienblad', 'tablet', 'boerenhuisje', // regie H1 tot H3
+  'vitrinedoek', 'zakhorloge', 'handschoen', 'koeienbel', 'theekop', 'ladder', 'krijtbord', 'pandkraam', 'stoptrein', // regie H11 tot H16
 ];
 
 // De kwaliteitsnorm voor elk voorwerp in een cutscene (eigenaar, 23-11): nieuwe voorwerpen mogen, maar alleen in de gedeelde bibliotheek
@@ -59,7 +62,7 @@ export const PLACEHOLDER_KINDS = ['aanhanger'];
 export const TABLE_SIT = { recline: 0.02, footX: 0.42, footY: -0.44, arms: 'lap' };
 
 export const VEHICLE_MODEL_NAMES = [
-  'escort', 'van', 'tractor', 'police', 'bike', 'foodtruck', 'truck', 'trekkerlimo',
+  'escort', 'van', 'tractor', 'police', 'bike', 'foodtruck', 'truck', 'trekkerlimo', 'midibus',
 ];
 export const ANIMAL_KINDS = DIEREN.filter((d) => d.cutscene).map((d) => d.kind);
 
@@ -83,6 +86,7 @@ export const PROP_FOOT = {
   snackwagen: [5.4, 2.1, 3.3],
   tankwagen: [8.5, 2.5, 3.2],
   limo: [5.6, 2.0, 2.2],
+  streekbus: [8.4, 2.3, 3.0],
   container: [3.1, 2.5, 2.7],
   scherm: [0.4, 0.9, 1.7],
   statief: [0.6, 0.6, 1.6],
@@ -91,6 +95,20 @@ export const PROP_FOOT = {
   bank: [0.75, 0.96, 1.7],
   bushokje: [4.2, 2.76, 1.8],
   fietsenrek: [0.15, 0.47, 2.9],
+  // regie H1 tot H3: [lengte, breedte, hoogte], +x voor
+  marktkraam: [1.0, 2.0, 2.3],
+  standplaatsbord: [0.1, 1.0, 2.2],
+  winkelpui: [1.0, 2.6, 3.3],
+  kopieermachine: [0.9, 0.9, 1.6],
+  scooter: [1.0, 0.5, 1.1],
+  balie: [0.8, 2.5, 1.2],
+  terrastafel: [1.4, 2.0, 2.5],
+  boerenhuisje: [4.6, 6.0, 4.4],
+  // regie H11 tot H16: [lengte, breedte, hoogte], +x voor
+  vitrinedoek: [0.8, 0.8, 1.6],
+  krijtbord: [0.4, 1.6, 1.7],
+  pandkraam: [0.9, 2.0, 1.0], // alleen de toonbank: de luifel hangt boven ooghoogte van de camera
+  stoptrein: [18, 0.4, 3.6], // alleen de middenlijn van de wagens: wie in de deur staat, staat niet in de trein
 };
 export const propFoot = (kind) => PROP_FOOT[kind] || null;
 

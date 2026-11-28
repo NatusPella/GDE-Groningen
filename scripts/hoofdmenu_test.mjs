@@ -54,7 +54,7 @@ eq([ladenPlan(0).actie, ladenPlan(NaN).actie, ladenPlan('2').actie], ['geen', 'g
 eq(samenKeuzePlan({ aantal: 0 }), { actie: 'nieuw' }, 'zonder enig spel is Nieuw spel de keuze, ook voor een gast');
 eq(samenKeuzePlan({ aantal: 0, rol: 'gast' }).actie, 'nieuw', 'gast zonder plek: Nieuw als standaard');
 const sk = samenKeuzePlan({ aantal: 3, rol: 'host' });
-ok(sk.actie === 'kies' && sk.titel === 'Kies welke wereld je host', 'host: de wereld die je host');
+ok(sk.actie === 'kies' && sk.titel === 'Kies in welke wereld de anderen meespelen', 'host: de wereld die je host');
 ok(samenKeuzePlan({ aantal: 3, rol: 'gast' }).titel === 'Kies je eigen spel' && samenKeuzePlan({ aantal: 2, rol: 'lijst' }).titel === 'Kies je eigen spel', 'gast: je eigen spel');
 ok(/niets overschreven/.test(sk.hint) && /eigen geld/.test(sk.hint), 'de hint zegt wat er gebeurt en dat er niets wordt overschreven');
 eq(samenGekozen(2), { soort: 'plek', actie: 'stay', n: 2 }, 'een gekozen plek blijft de plek van de boot');

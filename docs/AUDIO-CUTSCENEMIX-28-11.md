@@ -67,11 +67,38 @@ De HTML-pagina met de grafieken (voor en na, plus de berekening over de scèneda
 `node scripts/qa/cutmix_rapport.mjs --out=<map> --meting=<map1>,<map2>,<map3>` (gegenereerd, niet in git). In deze runs speelde geen scenarioloop
 (`scenario: null`, de radio was de bron). Dit is de regeling (de gain waarmee de bus speelt), niet gehoord.
 
+## De openingsfilm en het openingsnummer (28-11, bug van de eigenaar)
+
+Eigenaar: "Het openingsnummer / de radio moet misschien niet tegelijk spelen met TTS in cutscenes." Gemeten met
+`node scripts/qa/opening_geluid_live.mjs` (Electron, `--audio-graph`, `--mute-audio`; de film in echte tijd, elke 100 ms het niveau van het
+nummer, de gain van de muziekbus, stem en ondertitel) en `opening_geluid_rapport.mjs` (HTML met de grafiek voor en na).
+
+| in de openingsfilm | voor (origin/main) | na |
+| --- | --- | --- |
+| openingsnummer onder een stem of ondertitel | -14 dB (gem. -14, tot -4,9 dB bij de aanloop) | -40 dB (niet hoorbaar), nooit boven -30 dB in 817 metingen |
+| openingsnummer in de stiltes | 0 tot -14 dB (gem. -5) | 0 dB na 1,5 s stilte, anders onderweg terug (gem. -16: veel stem in de film) |
+| titelkaart (c1-titel) | 0 dB | 0 dB |
+| muziekbus (radio en scenarioloop) | 0,85 de hele film, ook onder de stemmen als het nummer afloopt (na 124 s) | 0 (stand uit) vanaf de start; terug na de film |
+
+De radio kon dus in de opening onder de stemmen beginnen zodra het nummer was afgelopen (ca. 2 minuten in de film, bij de keuken en de
+verhuisdag, 72 procent van de film klinkt een stem). Dat is hersteld met de stand `uit` voor de hele film (`intromontage.js`
+`beginCutMusic`/`endCutMusic`): in de film is het eigen nummer de muziek.
+
+Regels (alles pure code in `sfx/cutmix.js`, `THEME_CUE`, getest in `scripts/cutmix_test.mjs` over de echte tijdlijn van `openingfilm.js`):
+- onder een regel valt het nummer 40 dB weg (aanval 150 ms), in de stilte komt het in 1 s terug na 0,5 s vasthouden;
+- een regel die binnen 1 s volgt houdt het al weg (`nextFilmLineIn`, kijkt ook over de shotgrens): het nummer valt in de eerste kraanopname dus niet
+  in onder Rikus, maar na zijn regel; geen aanloop die midden in een zin wordt afgeknipt;
+- de titelkaart ligt in een stilte: het nummer speelt er op volle sterkte. De cue `titel-sting` in `openingfilm.js` is nog een regie-aantekening
+  zonder geluid (geen nieuwe muziek in deze ronde).
+
+Een autoradio die doorloopt in een andere cutscene met stem volgt de cutscenemix hierboven (uit in een dialoogscène, anders 16 dB lager onder
+een regel); dat is eerder per scène gemeten (M05.intro, F2, M02.intro) en niet opnieuw. Samen spelen: elke speler rekent het zelf uit zijn eigen film.
+
 ## Wat niet kon
 
 - Er zijn geen luidsprekers: er is niets beluisterd. Of 16 dB genoeg is en of de terugkeer prettig valt weten we alleen uit de getallen;
   de eigenaar of een playtester moet de eerste scènes met geluid horen. Eén knop om te schuiven: `DUCK_DB`, `LAAG_DB`, `HOLD_S` in `cutmix.js`.
 - De muziek zelf is niet vervangen door een rustig bed (drone of pad): er is er geen geleverd (zie `docs/MUZIEK-TE-VRAGEN.md`). Daarom is `uit`
   de standaard voor dialoogscènes en zijn de stiltes de enige plek voor melodie.
-- De openingsfilm (`intromontage.js`) heeft zijn eigen montage met het thema op de beat; alleen de duik is gladder gemaakt, de regie van die
-  film is niet aangeraakt.
+- Ook de openingsfilm is niet beluisterd: de metingen zijn de regeling (volume van het nummer en gain van de bus). De regie van de film zelf
+  (shots, volgorde) is niet aangeraakt. Of de radio na 124 s echt een nummer speelde is niet gemeten (alleen de bus stond open).

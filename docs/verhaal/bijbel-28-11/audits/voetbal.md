@@ -182,7 +182,7 @@ V10 (S, beeldronde) ◄── na V2 en V3, coördinator
 - **Samen:** evenement, gezamenlijk; beloning per speler.
 
 ### V10: Beeldronde en verificatie (S, coördinator)
-- **Doel:** acceptatie 1 van #1374: de bestaande carrière in beeld (de lijst in `VOETBAL-CARRIERE-VERIFICATIE-21-11.md` r31 tot 46), daarna de nieuwe scènes uit V2 en V3.
+- **Doel:** acceptatie 1 van #1374: de bestaande carrière in beeld (de lijst in `VOETBAL-CARRIERE-VERIFICATIE-21-11.md` r31 tot 46), daarna de nieuwe scènes van de stappen V2 en V3.
 - **Wie:** de coördinator met Electron (agents hebben geen Electron en lopen er niet in). Wegwerpprofiel, één instantie, daarna `--story-test`.
 - **Bewijs:** beelden op 1280x720, 1280x800 en 4K; vastleggen wat niet is gezien.
 

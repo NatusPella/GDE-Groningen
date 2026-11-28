@@ -18,6 +18,12 @@ export const PIGEON_LOD = Object.freeze({
 });
 
 // Draaipunten van de groepen (lichaamsframe); de vleugel- en pootwaarden gelden voor zijde +1, zijde -1 spiegelt z.
+// #1413: maten van de duif en de meeuw in de wereld. Het model is 0,6 m van snavel tot staart; een stadsduif is ca. 0,33 tot 0,45 m, een meeuw ca. 0,6 m.
+// Eén plek voor de schaal van de speelbare duif, de duiven op de voerplek en in cutscenes, zodat geen enkele duif naast een mens van 1,75 m een reus is.
+export const PIGEON_MODEL_LENGTH = 0.6;
+export const PIGEON_WORLD_SCALE = 0.7;   // speelbare duif, zwerm en cutscene-duif: 0,42 m
+export const GULL_WORLD_SCALE = 1.0;     // meeuw van het duivenmodel: 0,6 m
+export const PIGEON_CAM_SCALE = 0.75;    // de camera van de speelbare duif komt mee naar binnen
 export const PIGEON_PIVOT = Object.freeze({
   head: [0.19, 0.115, 0], tail: [-0.15, 0.012, 0], wing: [0.035, 0.055, 0.055], wingOut: [0, 0, 0.19], legs: [0.02, -0.075, 0], leg: [0, 0, 0.03],
 });

@@ -3,6 +3,7 @@
 // one resolver; no scene. The layouts that fill a kind are in interiorlayout.js, the shop colours
 // come from the winkelkit (winkelkit.js) so the inside matches the shop window (interiorglass.js).
 import { WINKEL, SHOP_KINDS } from './winkelkit.js';
+import { placeOf, PLACE_LABELS } from './interiorplaces.js';
 
 // minW / minD: the smallest hall (m) worth walking into; h: ceiling height range (m);
 // open: always null (businesses never close, owner decision 21-11); ambience: inside sound bed
@@ -11,12 +12,12 @@ export const KINDS = {
   winkel:      { label: 'Winkel', minW: 3.2, minD: 3.5, h: [2.6, 3.4], open: null, ambience: 'winkel', roles: ['winkelier', 'klant'] },
   horeca:      { label: 'Horeca', minW: 4, minD: 5, h: [2.7, 3.6], open: null, ambience: 'horeca', roles: ['barman', 'gast'] },
   kantoor:     { label: 'Kantoor', minW: 4, minD: 5, h: [2.6, 3.2], open: null, ambience: 'kantoor', roles: ['receptionist', 'medewerker'] },
-  woning:      { label: 'Woning', minW: 2.6, minD: 3.2, h: [2.5, 2.9], open: null, ambience: 'woning', roles: ['bewoner', 'student'] },
+  woning:      { label: 'Woning', minW: 2.6, minD: 3.2, h: [2.5, 2.9], open: null, ambience: 'woning', roles: ['bewoner', 'student', 'oma', 'boer'] },
   kerk:        { label: 'Kerk', minW: 6, minD: 8, h: [6, 9], open: null, ambience: 'kerk', roles: ['koster', 'bezoeker'] },
   station:     { label: 'Stationshal', minW: 6, minD: 6, h: [4, 6], open: null, ambience: 'station', roles: ['loketmedewerker', 'reiziger'] },
   bibliotheek: { label: 'Bibliotheek', minW: 6, minD: 6, h: [3, 4], open: null, ambience: 'bibliotheek', roles: ['bibliothecaris', 'lezer'] },
-  garage:      { label: 'Garage', minW: 5, minD: 6, h: [3.2, 4.5], open: null, ambience: 'garage', roles: ['monteur', 'boer'] },
-  publiek:     { label: 'Publiek gebouw', minW: 5, minD: 5, h: [2.8, 3.6], open: null, ambience: 'kantoor', roles: ['baliemedewerker', 'medewerker', 'bezoeker', 'sporter', 'trainer', 'arts', 'leraar', 'leerling', 'suppoost', 'museumbezoeker', 'filmbezoeker', 'agent', 'apotheker', 'hotelgast'] },
+  garage:      { label: 'Garage', minW: 5, minD: 6, h: [3.2, 4.5], open: null, ambience: 'garage', roles: ['monteur', 'boer', 'molenaar'] },
+  publiek:     { label: 'Publiek gebouw', minW: 5, minD: 5, h: [2.8, 3.6], open: null, ambience: 'kantoor', roles: ['baliemedewerker', 'medewerker', 'bezoeker', 'sporter', 'trainer', 'arts', 'leraar', 'leerling', 'suppoost', 'museumbezoeker', 'filmbezoeker', 'agent', 'apotheker', 'hotelgast', 'student'] },
 };
 export const KIND_IDS = Object.keys(KINDS);
 
@@ -32,14 +33,24 @@ export const SUB_HALL = {
   'garage:kas': { minW: 3.0, minD: 3.0, ceil: 2.6 },
   'woning:appartement': { minW: 4, minD: 6 },
 };
+// 28-11 (wish "alle kerken en belangrijke gebouwen"): variants with their own smallest hall that are NOT bijgebouwen (no fixed ceiling, and the door may be made:
+// planReady keeps waiting for the facade only for the SUB_HALL ones). A village church of 5 m wide is a chapel (3.4 x 4.5 m) instead of a shut door.
+export const SUB_HALL_MIN = {
+  'kerk:kapel': { minW: 3.4, minD: 4.5 },
+  'kerk:gebedshuis': { minW: 4, minD: 5 },
+  'garage:molen': { minW: 3.0, minD: 3.0 },
+  'publiek:aula': { minW: 6, minD: 8 },
+  'publiek:raadhuis': { minW: 6, minD: 7 },
+  'publiek:borg': { minW: 5, minD: 6 },
+};
 // the smallest hall of a kind (and its variant)
-export const hallMinOf = (kind, sub) => { const s = SUB_HALL[kind + ':' + sub]; const K = KINDS[kind]; return { w: s ? s.minW : K.minW, d: s ? s.minD : K.minD }; };
+export const hallMinOf = (kind, sub) => { const s = SUB_HALL[kind + ':' + sub] || SUB_HALL_MIN[kind + ':' + sub]; const K = KINDS[kind]; return { w: s ? s.minW : K.minW, d: s ? s.minD : K.minD }; };
 export const BIJGEBOUW_SUBS = ['schuur', 'box', 'stal', 'kas'];
 const BIJGEBOUW_LABELS = { schuur: 'Schuur', box: 'Garagebox', stal: 'Stal', kas: 'Kas' };
 
 // publiek variants (a counter hall with its own props)
-export const PUBLIEK_VARIANTS = ['gemeente', 'politie', 'apotheek', 'ziekenhuis', 'school', 'hotel', 'sportschool', 'museum', 'bioscoop'];
-export const PUBLIEK_LABELS = { gemeente: 'Gemeentehuis', politie: 'Politiebureau', apotheek: 'Apotheek', ziekenhuis: 'Ziekenhuis', school: 'School', hotel: 'Hotel', sportschool: 'Sportschool', museum: 'Museum', bioscoop: 'Bioscoop' };
+export const PUBLIEK_VARIANTS = ['gemeente', 'politie', 'apotheek', 'ziekenhuis', 'school', 'hotel', 'sportschool', 'museum', 'bioscoop', 'aula', 'raadhuis', 'borg'];
+export const PUBLIEK_LABELS = { gemeente: 'Gemeentehuis', politie: 'Politiebureau', apotheek: 'Apotheek', ziekenhuis: 'Ziekenhuis', school: 'School', hotel: 'Hotel', sportschool: 'Sportschool', museum: 'Museum', bioscoop: 'Bioscoop', aula: PLACE_LABELS.aula, raadhuis: PLACE_LABELS.raadhuis, borg: PLACE_LABELS.borg };
 
 // Owner decision (21-11): shops, cafes, offices and every other business are ALWAYS open. Only the homes of other people are shut.
 export const HORECA_TYPES = ['cafe', 'kroeg', 'restaurant'];
@@ -71,7 +82,7 @@ const PUBLIEK_BY_TYPE = { civic: 'gemeente', public: 'gemeente', government: 'ge
 // r7: de schuren, stallen, kassen en boothuizen zijn eruit (nu variant van garage); wat hier blijft heeft echt geen kamer: dak, carport, ruine, bouwplaats,
 // silo, toren, tent, toilet, wachthuisje, caravan, woonboot, kiosk, tank, duiventil, bunker, molen, tribune, gemaal, transformatorhuisje.
 export const NOT_ENTERABLE = new Set(['roof', 'carport', 'ruins', 'construction', 'silo', 'water_tower', 'guardhouse', 'static_caravan', 'houseboat', 'tent', 'toilets', 'kiosk',
-  'storage_tank', 'dugout', 'dovecote', 'bunker', 'windmill', 'bell_tower', 'tower', 'tech_cab', 'transformer_tower',
+  'storage_tank', 'dugout', 'dovecote', 'bunker', 'bell_tower', 'tower', 'tech_cab', 'transformer_tower',
   'gazebo', 'railway_car', 'grandstand', 'dock', 'poldergemaal', 'pumping_station', 'pavilion']);
 // the reason a type stays shut (audit and docs). SMALL_WHY: a type that is enterable but whose hall in this building is below MIN_USABLE (a shed, a box,
 // a greenhouse, a narrow house) stays shut with the 'small' reason of interiorrules.js (WHY.small); there is no separate door logic: the door stays a picture.
@@ -79,7 +90,7 @@ export const SMALL_WHY = 'binnenmaat kleiner dan 3 x 3 m: geen kamer om in te st
 export const NOT_ENTERABLE_WHY = {
   roof: 'alleen een dak', carport: 'open, geen wanden', ruins: 'ruine', construction: 'bouwplaats', silo: 'opslag zonder kamer', water_tower: 'toren zonder kamer', guardhouse: 'wachthuisje van een paar vierkante meter',
   static_caravan: 'caravan', houseboat: 'woonboot: ligt op het water', tent: 'tent', toilets: 'toiletgebouwtje', kiosk: 'kiosk te klein voor een hal', storage_tank: 'tank', dugout: 'dug-out', dovecote: 'duiventil', bunker: 'bunker, dicht',
-  windmill: 'molen, eigen interieur nodig', bell_tower: 'klokkentoren', tower: 'toren', tech_cab: 'techniekkastje', transformer_tower: 'transformatorhuisje', gazebo: 'prieel, open', railway_car: 'wagon', grandstand: 'tribune, open', dock: 'kade', poldergemaal: 'gemaal, machines', pumping_station: 'gemaal, machines', pavilion: 'open paviljoen',
+  bell_tower: 'klokkentoren', tower: 'toren', tech_cab: 'techniekkastje', transformer_tower: 'transformatorhuisje', gazebo: 'prieel, open', railway_car: 'wagon', grandstand: 'tribune, open', dock: 'kade', poldergemaal: 'gemaal, machines', pumping_station: 'gemaal, machines', pavilion: 'open paviljoen',
 };
 
 // a facility (FAC.all row: kind + wk) to an interior kind, for the buildings with a real place in them
@@ -112,9 +123,12 @@ export const STORY_BUILDINGS = { 20095387: { kind: 'kantoor', sub: null, place: 
 // then the facility in it, then the OSM building type. { kind, sub } or null.
 // `spot`: the kindOfFacility result for the facility inside it, if any.
 export function kindOfBuilding(b, spot = null) {
-  if (!b || b.landmark || b.rooms || b.interior) return null;
+  if (!b || b.rooms || b.interior) return null;
+  const named = placeOf(b); // 28-11: a named place (church by name, town hall, borg, museum, mill) has its own kind; only these may be a landmark
+  if (b.landmark && !(named && named.landmark)) return null;
   const story = STORY_BUILDINGS[b.gid]; // r8: a building the story put a place in is that kind, whatever its shop front or type says
   if (story) return { kind: story.kind, sub: story.sub };
+  if (named) return { kind: named.kind, sub: named.sub };
   const t = b.type || 'yes';
   if (NOT_ENTERABLE.has(t)) return null;
   const sf = b.shopFront;
@@ -160,6 +174,7 @@ export function fallbackKinds(b, primary) {
   if (!primary || b.landmark || b.rooms || b.interior) return [];
   const t = b.type || 'yes';
   const list = (sub) => (sub === 'schuur' ? [{ kind: 'garage', sub }] : [{ kind: 'garage', sub }, { kind: 'garage', sub: 'schuur' }]); // a box that does not fit is still a shed
+  if (primary.kind === 'kerk' && !primary.sub) return [{ kind: 'kerk', sub: 'kapel' }]; // 28-11: a village church that is too small for a nave is a chapel inside
   if (primary.kind === 'woning' && t === 'yes') return list(bijgebouwSub(b));
   if (primary.kind === 'garage' && (primary.sub === 'magazijn' || primary.sub === null) && (t !== 'yes' || ringArea(b.pts) < 100)) return list(BIJGEBOUW_BY_TYPE[t] || (t === 'yes' ? bijgebouwSub(b) : 'schuur'));
   return [];
@@ -168,10 +183,30 @@ export function fallbackKinds(b, primary) {
 // Businesses never close (owner decision): there is no opening hour that keeps the player out.
 export const isOpen = () => true;
 
-// Private homes: most doors are locked. A deterministic share stands open (the "open huis"), a
-// player-owned or rented home always (Bezit, Homebase: ownedOpen). seed in 0..1.
-export const HOME_OPEN_SHARE = 0.22;
+// Private homes: a deterministic share stands open (the "open huis"), the rest has a locked door ("niemand thuis"); a
+// player-owned or rented home is always open (Bezit, Homebase: ownedOpen). seed in 0..1.
+// 28-11 (#1162, wish "meer huizen enterable"): was 0.22. The audit showed a home with a room (91% of the typed houses) was shut on 78% of the
+// doors, so only about one house in five could be entered. 0.85 leaves a few locked doors, so a street still has a bit of "niemand thuis".
+export const HOME_OPEN_SHARE = 0.85;
 export function homeOpen(seed01, owned = false) { return owned || seed01 < HOME_OPEN_SHARE; }
+
+// 28-11: the kind of home inside, from the OSM type and (for the plain 'house') the width of the hall: the same on every client, no neighbours needed.
+//   rij       terraced: a narrow hall (under 5 m): a long thin house, a bike in the passage
+//   hoek      a wider terraced house (5 to 6.2 m): one more room beside the living room
+//   half      semidetached (two under one roof)
+//   vrij      detached, villa, bungalow, chalet, or a house of 7.5 m and wider: a study or a piano
+//   boerderij farm: a living kitchen with a stove, boots by the door
+//   huis      the rest (a small apartment building or a dormitory too: a wide hall there is no detached house)
+export const HOME_STYLES = ['rij', 'hoek', 'half', 'vrij', 'boerderij', 'huis'];
+const HOME_STYLE_BY_TYPE = { apartments: 'huis', dormitory: 'huis', terrace: 'rij', semidetached_house: 'half', detached: 'vrij', villa: 'vrij', bungalow: 'vrij', chalet: 'vrij', farm: 'boerderij' };
+export function homeStyleOf(type, hallW) {
+  const t = HOME_STYLE_BY_TYPE[type || 'yes'];
+  if (t) return t;
+  if (!(hallW > 0)) return 'huis';
+  if (hallW < 5) return 'rij';
+  if (hallW < 6.2) return 'hoek';
+  return hallW >= 7.5 ? 'vrij' : 'huis';
+}
 
 export const labelOf = (kind, sub) => {
   if (kind === 'winkel' && WINKEL[sub]) return WINKEL[sub].label;
@@ -179,6 +214,7 @@ export const labelOf = (kind, sub) => {
   if (kind === 'kerk' && sub === 'kapel') return 'Kapel';
   if (kind === 'kerk' && sub === 'gebedshuis') return 'Gebedshuis';
   if (kind === 'garage' && BIJGEBOUW_LABELS[sub]) return BIJGEBOUW_LABELS[sub];
+  if (kind === 'garage' && sub === 'molen') return PLACE_LABELS.molen;
   if (kind === 'woning' && sub === 'appartement') return 'Appartementencomplex';
   return (KINDS[kind] || { label: 'Gebouw' }).label;
 };

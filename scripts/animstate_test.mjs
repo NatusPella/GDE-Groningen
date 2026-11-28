@@ -71,8 +71,8 @@ for (const s of ['idle', 'locomotion', 'sprint', 'start', 'stop', 'turn', 'jump'
   A.setUpperLayer(sm, 'phone');
   run(sm, P(), 0.1); A.layerWeights(sm, L);
   ok(L.upper > 0.2 && L.upper < 0.6, `bovenlijf mengt in (${L.upper.toFixed(2)})`);
-  run(sm, P(), 0.3); A.layerWeights(sm, L);
-  ok(L.upper === 1 && L.lips === 1 && L.look === 1, 'na 0,25 s volledig, lipsync en blik aan');
+  run(sm, P(), 0.5); A.layerWeights(sm, L);
+  ok(L.upper === 1 && L.lips === 1 && L.look === 1, 'na de mengtijd van de actie (0,45 s) volledig, lipsync en blik aan');
   sm.tier = 1; A.layerWeights(sm, L); ok(L.lips === 0 && L.look === 1, 'middel: geen lipsync, wel blik');
   sm.tier = 2; A.layerWeights(sm, L); ok(L.upper === 0 && L.breath === 0 && L.look === 0, 'ver: alleen de basislaag');
   const s2 = A.createAnimState(); A.setUpperLayer(s2, 'carry'); run(s2, P({ water: true }), 1); A.layerWeights(s2, L);
@@ -118,6 +118,54 @@ for (const s of ['idle', 'locomotion', 'sprint', 'start', 'stop', 'turn', 'jump'
   const sm = A.createAnimState();
   for (let i = 0; i < 100; i++) A.stepAnimState(sm, P({ speed: NaN, dir: Infinity }), NaN);
   ok(Number.isFinite(sm.k) && Number.isFinite(sm.t) && A.stateName(sm) === 'idle', 'NaN en oneindig: blijft eindig');
+}
+
+// ---- bovenlijflagen: combinaties van een bovenlijfactie met een basisbeweging (docs/ANIMATIE-LAGEN.md) -------------------------------
+{
+  const L = {};
+  // elke actie heeft een prio, fades en bestaat in UPPER; de eerste ids blijven zoals ze waren (netwerk)
+  for (const [name, a] of Object.entries(A.UPPER_ACTIONS)) ok(A.UPPER.includes(name) && a.prio >= 0 && a.fadeIn >= 0.1 && a.fadeOut >= 0.1 && /^R?L?$/.test(a.hands), `actie ${name}: bestaat, prio en fades`);
+  ok(A.UPPER.slice(0, 6).join() === 'none,carry,phone,talk,gesture,wave', 'de eerste zes lagen-id blijven staan');
+  // de kleine set: lopen+telefoneren, lopen+drinken/eten, rennen+richten, staan+zwaaien, lopen+dragen
+  const combos = [['locomotion', 'phone'], ['locomotion', 'drink'], ['locomotion', 'eat'], ['sprint', 'aim'], ['idle', 'wave'], ['locomotion', 'carry'], ['sprint', 'carry'], ['locomotion', 'bag'], ['sit', 'phone'], ['sit', 'drink']];
+  for (const [base, act] of combos) ok(A.upperAllowed(act, base), `${base} + ${act} mag`);
+  for (const [base, act] of [['swim', 'carry'], ['fall', 'phone'], ['drive', 'wave'], ['sprint', 'phone'], ['knockdown', 'aim'], ['enter', 'drink']]) ok(!A.upperAllowed(act, base), `${base} + ${act} mag niet`);
+  // mengt in met de eigen duur van de actie, zonder sprong in het gewicht
+  const sm = A.createAnimState();
+  run(sm, P({ speed: 1.4 }), 1);
+  ok(A.requestUpper(sm, 'phone'), 'lopen: telefoneren aangevraagd');
+  let last = 0, maxJump = 0;
+  for (let t = 0; t < 0.6; t += 1 / 60) { A.stepAnimState(sm, P({ speed: 1.4 }), 1 / 60); A.layerWeights(sm, L); maxJump = Math.max(maxJump, Math.abs(L.upper - last)); last = L.upper; }
+  ok(L.upper === 1 && maxJump < 0.1, `telefoneren mengt in 0,45 s zonder sprong (grootste stap ${maxJump.toFixed(3)})`);
+  // prioriteit: richten wint van dragen, dragen en telefoneren verdringen het richten niet; gelijke prio: de nieuwste wint
+  ok(A.requestUpper(sm, 'carry') && A.UPPER[sm.upper] === 'carry', 'dragen (prio 4) verdringt telefoneren (prio 2)');
+  ok(!A.requestUpper(sm, 'phone') && A.UPPER[sm.upper] === 'carry', 'telefoneren verdringt dragen niet');
+  ok(A.requestUpper(sm, 'aim') && A.UPPER[sm.upper] === 'aim', 'richten (prio 5) verdringt dragen');
+  ok(!A.requestUpper(sm, 'carry') && !A.requestUpper(sm, 'wave'), 'tijdens het richten komt niets anders erdoor');
+  ok(A.requestUpper(sm, 'aim') && A.UPPER[sm.upper] === 'aim', 'dezelfde actie vernieuwt alleen');
+  A.releaseUpper(sm, 'carry'); ok(A.UPPER[sm.upper] === 'aim', 'releaseUpper met een andere naam laat de actie staan');
+  A.releaseUpper(sm); ok(sm.upper === 0, 'releaseUpper zet de laag uit');
+  A.requestUpper(sm, 'drink'); ok(A.requestUpper(sm, 'eat') && A.UPPER[sm.upper] === 'eat', 'gelijke prio: de nieuwste wint');
+  // een lease loopt af als de beller stopt
+  const s2 = A.createAnimState(); run(s2, P({ speed: 1.4 }), 1);
+  A.requestUpper(s2, 'wave', 0.15);
+  run(s2, P({ speed: 1.4 }), 0.1); ok(s2.upper !== 0, 'binnen de lease blijft de laag');
+  run(s2, P({ speed: 1.4 }), 0.2); ok(s2.upper === 0, 'na de lease valt de laag weg');
+  A.layerWeights(s2, L); run(s2, P({ speed: 1.4 }), 0.6); A.layerWeights(s2, L); ok(L.upper === 0 && L.upperPrev === 0, 'uitgefaded: geen gewicht meer');
+  // wie rent terwijl hij belt: de laag past niet meer op sprint en valt weg (bij de wissel, met zijn fadeOut)
+  const s3 = A.createAnimState(); run(s3, P({ speed: 1.4 }), 1); A.requestUpper(s3, 'phone');
+  run(s3, P({ speed: 8 }), 1.5);
+  ok(A.stateName(s3) === 'sprint' && s3.upper === 0, 'rennen: telefoneren valt weg');
+  // zwemmen en vallen: elke laag weg
+  const s4 = A.createAnimState(); run(s4, P({ speed: 1.4 }), 1); A.requestUpper(s4, 'carry');
+  run(s4, P({ water: true }), 1); ok(s4.upper === 0 && !A.requestUpper(s4, 'carry'), 'zwemmen: dragen weg en niet aan te vragen');
+  // ver weg: geen laag
+  const s5 = A.createAnimState(); A.requestUpper(s5, 'wave'); s5.tier = 2; run(s5, P(), 0.5); A.layerWeights(s5, L); ok(L.upper === 0 && L.upperPrev === 0, 'ver weg: de basislaag alleen');
+  // netwerk: encodeer en pas toe, onbekend id, laag die niet past
+  const a = A.createAnimState(); run(a, P(), 0.5); A.requestUpper(a, 'wave');
+  const id = A.encodeUpper(a), b = A.createAnimState(); run(b, P(), 0.5);
+  ok(id === A.UPPER.indexOf('wave') && A.applyRemoteUpper(b, id) && A.UPPER[b.upper] === 'wave', 'laag gaat als één byte over en wordt toegepast');
+  ok(A.encodeUpper(A.createAnimState()) === 0 && A.upperName(0) === null && A.upperName(200) === null, 'geen laag = 0, onbekend id = niets');
 }
 
 console.log(fails ? `${fails} van ${n} FAILED` : `animstate: alle ${n} checks groen`);

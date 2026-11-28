@@ -197,6 +197,8 @@ ok(/\.bm-band > \.bm-klein \{ margin-bottom: var\(--ds-s-2\); \}/.test(css), 'he
   const f = bouwMoment(momentVanBanner({ kind: 'fail', title: 'Sikkom.', reason: 'Geleend van de Friezen', reward: 300, missie: 'Geleend van de Friezen' }));
   ok(f.kop === 'Geleend van de Friezen' && f.klein === STANDAARD.mislukt.klein && f.regelNl === STANDAARD.mislukt.regelNl && f.beloning === '', 'mislukt: geen naam twee keer, geen beloning', JSON.stringify(f));
   ok(bouwMoment(momentVanBanner({ kind: 'fail', title: 'Sikkom.' })).lang === false, 'een korte uitroep blijft groot');
+  // speeltest eerste uur 28-11: de plaatskaart van Bisschopskwartier brak op 1280 breed middenin het woord af; de lange plaatsnaam krijgt de kleinere letter (bigmoment.css .bm-kaart .bm-kop.lang)
+  ok(bouwMoment(momentVanGebied('Bisschopskwartier', 'Moi.')).lang === true && bouwMoment(momentVanGebied('Concordiabuurt', 'Moi.')).lang === true && bouwMoment(momentVanGebied('A-kwartier', 'Moi.')).lang === false, 'een lange plaatsnaam (Bisschopskwartier, Concordiabuurt) is lang, een korte (A-kwartier) niet');
   const ms = fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
   ok(/stats, reason, missie: def\.label \}\);/.test(ms) && /failureStats\(runStats\(world, def\)\), missie: def\.label \}/.test(ms), 'missions.js geeft de missienaam mee bij geslaagd en mislukt');
 }

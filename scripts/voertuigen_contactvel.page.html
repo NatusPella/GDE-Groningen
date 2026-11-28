@@ -1,0 +1,245 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Voertuigen: contactvel (headless Chrome, echte bouwers, geen spel)</title>
+<style>html,body{margin:0;background:#17301f}canvas{display:block}</style>
+<script>
+  // De wortel van de repo en de vendor-cache komen uit de query (?root=file:///...&vendor=file:///...): de driver zet ze.
+  const q = new URLSearchParams(location.search);
+  const root = q.get('root'), vendor = q.get('vendor');
+  const T = vendor + 'three@0.160.0/';
+  document.write('<script type="importmap">' + JSON.stringify({ imports: { 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js': T + 'build/three.module.js', three: T + 'build/three.module.js', 'three/addons/': T + 'examples/jsm/', 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/': T + 'examples/jsm/' } }) + '<\/script>');
+</script>
+<body>
+<script>
+  const toon = (t) => { const d = document.createElement('pre'); d.style.cssText = 'position:fixed;top:0;left:0;color:#fff;background:#900;margin:0;padding:8px;font:14px monospace;white-space:pre-wrap;z-index:9'; d.textContent = t; document.body.appendChild(d); document.title = 'FOUT'; };
+  window.addEventListener('error', (e) => toon('FOUT: ' + e.message));
+  window.addEventListener('unhandledrejection', (e) => toon('FOUT: ' + (e.reason && e.reason.stack || e.reason)));
+</script>
+<script type="module">
+  // Contactvel van alle voertuigtypen (28-11, #voertuigen-audit). Hash/query: ?sheet=<naam>. De driver (scripts/voertuigen_contactvel.mjs)
+  // roept window.neem() aan en haalt de PNG (1920x1080, 4x3 cellen van 480x360) op. De voertuigen komen uit de echte bouwers
+  // (buildVehicleMesh), de mensen uit de modulaire rigs, de deuren uit syncVehicleDoors, het LOD uit zetLodAfstand en de wielen
+  // uit wheelinstances3d: dezelfde keten als het spel, maar zonder wereld, weer en lichtinstellingen van het spel.
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const M = await import(root + 'game/js/models3d_vehicles.js');
+  const { buildVehicleMesh, setHorseMeshBuilder } = M;
+  const V = await import(root + 'game/js/vehicle.js');
+  const { BOAT_KINDS } = await import(root + 'game/js/boattypes.js');
+  const { zetLodAfstand } = await import(root + 'game/js/vehiclelod3d.js');
+  const { syncVehicleDoors } = await import(root + 'game/js/vehicledoors3d.js');
+  const S = await import(root + 'game/js/seating3d.js');
+  const AI = await import(root + 'game/js/autointerieur.js'); // registreert het stuur voor de zittende mens
+  const CB = await import(root + 'game/js/cabin3d.js');
+  const MP = await import(root + 'game/js/modularpeople.js');
+  const WI = await import(root + 'game/js/wheelinstances3d.js');
+  const CI = await import(root + 'game/js/carinterior.js');
+  const { MOTORBIKE_MODELS } = await import(root + 'game/js/motomodels.js');
+  const R3 = await import(root + 'game/js/railway3d.js');
+  await MP.loadModularPeople(root + 'game/models/mensen/');
+
+  const sheetNaam = q.get('sheet') || 'auto-buiten';
+  const car = (name, len, wid, color, extra = {}) => ({ model: { name, len, wid, color, ...(extra.model || {}) }, ...(extra.v || {}) });
+  const BIKE = (extra = {}) => ({ model: { name: 'bike', len: 1.75, wid: 0.5, color: '#1c1c1c', rider: '#2f5c8a', ...extra }, isBike: true });
+  const SCO = (extra = {}, vx = {}) => ({ model: { name: 'scooter', len: 1.1, wid: 0.4, color: '#e8e6e0', rider: '#7a2e2e', ...extra }, isScooter: true, ...vx });
+  const BOAT = (k) => ({ model: { ...BOAT_KINDS[k] }, isBoat: true });
+  const BUSM = { name: 'bus', len: 11.2, wid: 2.55, trailer: V.BUS_TRAILER, color: '#132a44', stripe: '#3fc6d4', accent: '#e8e6de' };
+  const SPECS = {
+    escapade: { model: { ...V.HERO_CAR_MODEL }, isHeroCar: true },
+    hatch: car('hatch', 3.8, 1.7, '#c7c9cc'), hatch2: car('hatch', 3.8, 1.7, '#23262a'),
+    sedan: car('sedan', 4.3, 1.8, '#5a7392'), sedan2: car('sedan', 4.3, 1.8, '#a3473f'),
+    wagon: car('wagon', 4.5, 1.8, '#6e937c'), suv: car('suv', 4.7, 1.95, '#4a4d52'),
+    sport: car('sport', 4.1, 1.85, '#b93a32'), taxi: car('taxi', 4.6, 1.8, '#e8c52a'),
+    cashvan: car('cashvan', 5.2, 2.0, '#d9d9d9'), police: { ...car('police', 4.3, 1.8, '#1c1c1c'), isPolice: true },
+    roest: car('sedan', 4.3, 1.8, '#8a5a3c', { model: { rusty: true } }), ev: car('hatch', 3.8, 1.7, '#dfe6ea', { model: { electric: true } }),
+    tokkie: car('hatch', 3.8, 1.7, '#d98a4e', { model: { tokkie: true } }),
+    van: car('van', 5, 2, '#d9d9d9'), van2: car('van', 5, 2, '#d98a4e'),
+    ambulance: { ...car('van', 5.6, 2.0, '#f1d21c'), isAmbulance: true },
+    truck: car('truck', 8.5, 2.5, '#e8e6e0'), tank: car('truck', 8.5, 2.5, '#1d4f9c', { model: { tank: true, livery: 'usmemvet' } }),
+    trekkerlimo: car('trekkerlimo', 5.6, 2.0, '#2b2d31'),
+    tractor: car('tractor', 4.3, 2.3, '#3f7d3a'), trekkerklein: car('tractor', 3.9, 2.1, '#c8782a'), quad: car('quad', 2.1, 1.2, '#b8322a'),
+    maaidorser: car('maaidorser', 7.4, 3.3, '#c43d2b'), laadmachine: car('laadmachine', 3.4, 1.8, '#e0a92b'),
+    foodtruck: car('foodtruck', 5.4, 2.1, '#2f6fb0'),
+    bus: { model: { ...BUSM }, isBus: true }, midibus: { model: { name: 'midibus', len: 8, wid: 2.4, color: '#0f3a4a', stripe: '#3fc6d4', accent: '#e8e6de' }, isBus: true },
+    fiets: BIKE(), fiets2: BIKE({ color: '#7a2e2e', rider: '#c9a227', len: 1.9, wid: 0.55 }), fatbike: BIKE({ fat: true, len: 1.95, wid: 0.62, color: '#20221f', rider: '#8a3a1f' }),
+    race: BIKE({ stijl: 'race', color: '#c94b3a' }), mtb: BIKE({ stijl: 'mtb', color: '#2f5a8f' }), ebike: BIKE({ stijl: 'ebike', color: '#33464f' }), bakfiets: BIKE({ stijl: 'bak', len: 2.55, wid: 0.9, color: '#3a4a3a' }),
+    bezorgfiets: BIKE({ delivery: true, color: '#2a8fb0' }), deelfiets: BIKE({ share: true, color: '#c94b3a' }), oudefiets: BIKE({ old: true, color: '#6a4a2a' }),
+    step: SCO(), step2: SCO({ color: '#c94b3a' }), bromfiets: SCO({ moped: true, len: 1.7, wid: 0.62, color: '#e6e1d6', rider: '#2f5c8a' }),
+    motorsport: SCO({ ...MOTORBIKE_MODELS.sport }), motornaked: SCO({ ...MOTORBIKE_MODELS.naked }), motoroud: SCO({ ...MOTORBIKE_MODELS.old }),
+    sloep: BOAT('sloep'), sloepGrijs: BOAT('sloepGrijs'), rondvaart: BOAT('rondvaart'), kano: BOAT('kano'), kajak: BOAT('kajak'), waterfiets: BOAT('waterfiets'),
+    rubberboot: BOAT('rubberboot'), dinghy: BOAT('dinghy'), sup: BOAT('sup'), skiff: BOAT('skiff'), acht: BOAT('acht'), roeiboot: BOAT('roeiboot'), zeilboot: BOAT('zeilboot'),
+    skutsje: BOAT('skutsje'), spits: BOAT('spits'), kempenaar: BOAT('kempenaar'), sleper: BOAT('zeeSleper'), zeeVracht: BOAT('zeeVracht'), zeeContainer: BOAT('zeeContainer'), zeeTanker: BOAT('zeeTanker'),
+    heli: { model: { name: 'heli', len: 9, wid: 2.4, color: '#e8e6e0' }, isHeli: true }, politieheli: { model: { name: 'heli', len: 9, wid: 2.4, color: '#1c1c1c' }, isHeli: true, isPolice: true },
+    plane: { model: { name: 'plane', len: 7, wid: 10.6, color: '#e9e4d3' }, isPlane: true },
+  };
+  const TREINEN = {
+    gtw: { label: 'Stoptrein', height: 3.75, doubleDeck: false, front: 'gtw', body: 0xf2f4f3, stripe: 0xe36a1d, door: 0xe36a1d, nose: 0xe36a1d, accent: 0x3a2a1a, segments: [{ len: 17.5, kind: 'car', cab: 1 }] },
+    virm: { label: 'Intercity', height: 4.7, doubleDeck: true, front: 'virm', body: 0xefe6c8, stripe: 0x1f5a3a, door: 0x1f5a3a, nose: 0x1f5a3a, accent: 0xe36a1d, segments: [{ len: 26.5, kind: 'car', cab: 1 }] },
+  };
+
+  // --- de cellen per blad: [label, voertuig, weergave, opties] ---
+  const A = (l, s, w, o = {}) => [l, s, w, o];
+  const alleAutos = ['escapade', 'hatch', 'hatch2', 'sedan', 'sedan2', 'wagon', 'suv', 'sport', 'taxi', 'cashvan', 'police', 'roest', 'ev', 'tokkie', 'van', 'van2', 'ambulance'];
+  const SHEETS = {};
+  const per = (lijst, w, o) => lijst.map((k) => A(k + ' ' + w, k, w, o));
+  SHEETS['auto-schuin'] = per(alleAutos.slice(0, 12), 'q34');
+  SHEETS['auto-schuin2'] = per(alleAutos.slice(12).concat(['foodtruck', 'truck', 'tank', 'trekkerlimo', 'tractor', 'trekkerklein', 'quad']), 'q34');
+  SHEETS['auto-achter'] = per(alleAutos.slice(0, 12), 'rear');
+  SHEETS['auto-achter2'] = per(alleAutos.slice(12).concat(['foodtruck', 'truck', 'tank', 'trekkerlimo', 'tractor', 'trekkerklein', 'quad']), 'rear');
+  SHEETS['auto-voor'] = per(alleAutos.slice(0, 12), 'front');
+  SHEETS['auto-voor2'] = per(alleAutos.slice(12).concat(['foodtruck', 'truck', 'tank', 'trekkerlimo', 'tractor', 'trekkerklein', 'quad']), 'front');
+  SHEETS['auto-zij'] = per(alleAutos.slice(0, 12), 'side');
+  SHEETS['auto-zij2'] = per(alleAutos.slice(12).concat(['foodtruck', 'truck', 'tank', 'trekkerlimo', 'tractor', 'trekkerklein', 'quad']), 'side');
+  SHEETS['groot'] = ['bus', 'midibus', 'maaidorser', 'laadmachine'].flatMap((k) => [A(k + ' q34', k, 'q34'), A(k + ' rear', k, 'rear'), A(k + ' side', k, 'side')]);
+  SHEETS['twee-wielers'] = ['fiets', 'fiets2', 'fatbike', 'race', 'mtb', 'ebike', 'bakfiets', 'bezorgfiets', 'deelfiets', 'oudefiets', 'step', 'step2'].map((k) => A(k, k, 'q34', { occ: 1 }));
+  SHEETS['twee-wielers2'] = ['bromfiets', 'motorsport', 'motornaked', 'motoroud'].flatMap((k) => [A(k + ' q34', k, 'q34', { occ: 1 }), A(k + ' rear', k, 'rear', { occ: 1 }), A(k + ' side', k, 'side', { occ: 1 })]);
+  SHEETS['boten'] = ['sloep', 'sloepGrijs', 'rondvaart', 'kano', 'kajak', 'waterfiets', 'rubberboot', 'dinghy', 'sup', 'skiff', 'roeiboot', 'zeilboot'].map((k) => A(k, k, 'q34', { occ: 2 }));
+  SHEETS['boten2'] = ['acht', 'skutsje', 'spits', 'kempenaar', 'sleper', 'zeeVracht', 'zeeContainer', 'zeeTanker', 'sloep', 'rondvaart', 'rubberboot', 'waterfiets'].map((k, i) => A(k + (i > 7 ? ' rear' : ''), k, i > 7 ? 'rear' : 'q34'));
+  SHEETS['lucht-trein'] = [A('heli q34', 'heli', 'q34', { occ: 2 }), A('heli side', 'heli', 'side'), A('heli rear', 'heli', 'rear'), A('politieheli', 'politieheli', 'q34'),
+    A('vliegtuig q34', 'plane', 'q34', { occ: 2 }), A('vliegtuig side', 'plane', 'side'), A('vliegtuig front', 'plane', 'front'), A('vliegtuig rear', 'plane', 'rear'),
+    A('stoptrein q34', 'trein:gtw', 'q34'), A('stoptrein front', 'trein:gtw', 'front'), A('intercity q34', 'trein:virm', 'q34'), A('intercity front', 'trein:virm', 'front')];
+  // bestuurders en passagiers, deuren dicht: van buiten door het zijraam en van boven
+  const mensenAutos = ['hatch', 'sedan', 'wagon', 'suv', 'sport', 'taxi', 'escapade', 'police', 'van', 'ambulance', 'foodtruck', 'truck'];
+  SHEETS['mensen-zij'] = mensenAutos.map((k) => A(k + ' zij+mensen', k, 'side', { occ: 'vol' }));
+  SHEETS['mensen-boven'] = mensenAutos.map((k) => A(k + ' boven+mensen', k, 'top', { occ: 'vol' }));
+  SHEETS['mensen-open'] = mensenAutos.map((k) => A(k + ' deuren open', k, 'open', { occ: 'vol', doors: true }));
+  SHEETS['mensen-cab'] = mensenAutos.map((k) => A(k + ' uit de stoel', k, 'cab', { occ: 'bijrijder', doors: true }));
+  const mensenOverig = ['tractor', 'trekkerklein', 'quad', 'trekkerlimo', 'tank', 'maaidorser', 'laadmachine', 'bus', 'midibus', 'cashvan', 'sedan2', 'van2'];
+  SHEETS['mensen-overig-zij'] = mensenOverig.map((k) => A(k + ' zij+mensen', k, 'side', { occ: 'vol' }));
+  SHEETS['mensen-overig-open'] = mensenOverig.map((k) => A(k + ' deuren open', k, 'open', { occ: 'vol', doors: true }));
+  SHEETS['mensen-overig-cab'] = mensenOverig.map((k) => A(k + ' uit de stoel', k, 'cab', { occ: 'bijrijder', doors: true }));
+  // LOD en wielen: niveau 0 (5 m), 1 (70 m) en 2 (170 m) op dezelfde camera
+  const lodLijst = ['hatch', 'sedan', 'wagon', 'suv', 'sport', 'van', 'ambulance', 'truck', 'foodtruck', 'tractor', 'bus', 'escapade', 'police', 'taxi', 'quad', 'maaidorser'];
+  SHEETS['lod'] = lodLijst.slice(0, 4).flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]).slice(0, 12);
+  SHEETS['lod-a'] = ['hatch', 'sedan', 'wagon', 'suv'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
+  SHEETS['lod-b'] = ['sport', 'van', 'ambulance', 'truck'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
+  SHEETS['lod-c'] = ['foodtruck', 'tractor', 'bus', 'escapade'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
+  SHEETS['lod-d'] = ['police', 'taxi', 'quad', 'maaidorser'].flatMap((k) => [A(k + ' L0', k, 'q34'), A(k + ' L1', k, 'q34', { lod: 70 }), A(k + ' L2', k, 'q34', { lod: 170 })]);
+  SHEETS['wielen'] = ['hatch', 'sedan', 'suv', 'van', 'truck', 'bus', 'tractor', 'escapade', 'fiets', 'bromfiets', 'quad', 'maaidorser'].map((k) => A(k + ' wielen', k, 'wheel', { wielen: true }));
+  // nacht en schade
+  SHEETS['nacht'] = ['hatch', 'sedan', 'suv', 'van', 'taxi', 'police', 'ambulance', 'truck', 'bus', 'escapade', 'foodtruck', 'tractor'].map((k) => A(k + ' nacht', k, 'q34', { nacht: true, occ: 1 }));
+  SHEETS['nacht-rear'] = ['hatch', 'sedan', 'suv', 'van', 'taxi', 'police', 'ambulance', 'truck', 'bus', 'escapade', 'foodtruck', 'tractor'].map((k) => A(k + ' nacht', k, 'rear', { nacht: true }));
+  SHEETS['schade'] = ['hatch', 'sedan', 'suv', 'van', 'truck', 'bus'].flatMap((k) => [A(k + ' deuken', k, 'q34', { schade: 'deuk' }), A(k + ' wrak', k, 'q34', { schade: 'wrak' })]);
+  SHEETS['schade2'] = ['sport', 'taxi', 'police', 'ambulance', 'escapade', 'foodtruck'].flatMap((k) => [A(k + ' deuken', k, 'q34', { schade: 'deuk' }), A(k + ' wrak', k, 'q34', { schade: 'wrak' })]);
+  SHEETS['schade3'] = ['tractor', 'quad', 'fiets', 'bromfiets', 'sloep', 'rondvaart'].flatMap((k) => [A(k + ' deuken', k, 'q34', { schade: 'deuk' }), A(k + ' wrak', k, 'q34', { schade: 'wrak' })]);
+
+  const CELLEN = SHEETS[sheetNaam];
+  if (!CELLEN) throw new Error('onbekend blad ' + sheetNaam);
+  const W = 1920, H = 1080, KOL = 4, RIJ = 3, CW = W / KOL, CH = H / RIJ;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(CW, CH); renderer.setPixelRatio(1);
+  const uit = document.createElement('canvas'); uit.width = W; uit.height = H;
+  document.body.appendChild(uit);
+  const ctx = uit.getContext('2d');
+  let teller = 800, wielRoot = null; // wheelinstances3d.js hangt zijn wortel aan de eerste scène: elke cel hangt hem om
+  const rapport = [];
+  const open = (m, v, rollen) => { for (let k = 0; k < 40; k++) for (const rol of rollen) for (const side of [1, -1]) syncVehicleDoors(m, v, 0.05, { rol, open: true, side }); };
+
+  function bouw(sleutel, o) {
+    if (sleutel.startsWith('trein:')) {
+      const cfg = TREINEN[sleutel.slice(6)];
+      const g = R3.buildCar(cfg, cfg.segments[0]);
+      const grp = new THREE.Group(); grp.add(g);
+      return { v: { id: teller++, model: { len: cfg.segments[0].len, wid: 3 } }, mesh: grp, trein: true };
+    }
+    const v = { id: teller++, health: o.schade === 'deuk' ? 35 : 100, wrecked: o.schade === 'wrak', x: 0, y: 0, angle: 0, speed: 0, ...JSON.parse(JSON.stringify(SPECS[sleutel])) };
+    if (v.model.name === 'bus' && !v.model.trailer && sleutel === 'bus') v.model.trailer = V.BUS_TRAILER;
+    if (SPECS[sleutel].isHeroCar) v.isHeroCar = true;
+    const mesh = buildVehicleMesh(v);
+    return { v, mesh };
+  }
+
+  function weergave(w, box, lang) {
+    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    const R = Math.max(s.x, s.z, s.y * 1.3) * 0.5;
+    const d = R / Math.tan((34 / 2) * Math.PI / 180) * 0.82 + R * 0.25;
+    const hoog = c.y + s.y * 0.1;
+    const VIEWS = {
+      q34: [c.x + d * 0.62, c.y + d * 0.30, c.z + d * 0.72, c.x, c.y - s.y * 0.05, c.z],
+      q34r: [c.x - d * 0.62, c.y + d * 0.30, c.z - d * 0.72, c.x, c.y - s.y * 0.05, c.z],
+      front: [c.x + d, hoog, c.z + d * 0.05, c.x, c.y, c.z],
+      rear: [c.x - d, hoog + s.y * 0.1, c.z + d * 0.05, c.x, c.y, c.z],
+      side: [c.x, hoog, c.z + d, c.x, c.y, c.z],
+      top: [c.x + s.x * 0.05, c.y + d * 1.05, c.z + s.z * 0.15, c.x, c.y, c.z],
+      open: [c.x + d * 0.25, c.y + d * 0.55, c.z + d * 0.85, c.x, c.y, c.z],
+      wheel: [c.x + s.x * 0.25, s.y * 0.12 + box.min.y + 0.4, box.max.z + Math.max(2.2, s.x * 0.35), c.x + s.x * 0.2, box.min.y + 0.35, c.z + s.z * 0.2],
+    };
+    return VIEWS[w];
+  }
+
+  async function cel(i, [label, sleutel, w, o]) {
+    const sc = new THREE.Scene();
+    const nacht = !!o.nacht;
+    sc.background = new THREE.Color(nacht ? 0x0a1020 : (sleutel.match(/^(sloep|rondvaart|kano|kajak|waterfiets|rubber|dinghy|sup|skiff|acht|roeiboot|zeilboot|skutsje|spits|kempenaar|sleper|zee)/) ? 0xbfe3f2 : 0xbfe3f2));
+    sc.add(new THREE.HemisphereLight(nacht ? 0x3a4a78 : 0xf4f2ec, 0x2a3a2e, nacht ? 0.5 : 1.7));
+    const sun = new THREE.DirectionalLight(nacht ? 0x8aa0d0 : 0xffffff, nacht ? 0.4 : 2.4); sun.position.set(4, 8, 5); sc.add(sun);
+    const water = /^(sloep|rondvaart|kano|kajak|waterfiets|rubber|dinghy|sup|skiff|acht|roeiboot|zeilboot|skutsje|spits|kempenaar|sleper|zee)/.test(sleutel);
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshLambertMaterial({ color: water ? 0x2b5566 : 0x6b7a66 }));
+    gr.rotation.x = -Math.PI / 2; sc.add(gr);
+    let b;
+    try { b = bouw(sleutel, o); } catch (e) { rapport.push({ i, label, fout: String(e && e.stack || e).slice(0, 300) }); return; }
+    const { v, mesh } = b;
+    sc.add(mesh);
+    if (o.schade === 'deuk') { try { for (const [lx, lz, st] of [[1.5, 0.6, 7], [-1.2, -0.8, 6], [0.3, 0.9, 5], [1.9, -0.3, 8]]) { v.dentLog = v.dentLog || []; v.dentLog.push({ lx, lz, strength: st }); M.applyVehicleDamage(mesh, v, lx * (v.model.len / 4), lz * (v.model.wid / 1.8), st); } } catch (e) { rapport.push({ i, label, waarschuwing: 'schade: ' + e.message }); } }
+    const personen = [];
+    if (o.occ && !b.trein && !v.isBike && !v.isScooter) { // fietsen en scooters hebben hun eigen rijder in het model
+      const aantal = o.occ === 'vol' ? (v.isBus ? 4 : v.isBike || v.isScooter ? 1 : 3) : o.occ === 'bijrijder' ? 1 : o.occ; // 'bijrijder': de bestuurder zit er, de camera zit op de plek van de bijrijder
+      for (let k = 0; k < aantal; k++) {
+        if (o.occ === 'bijrijder' && k === 0) { /* de bestuurder zit er ook, de camera kijkt vanaf de bijrijder */ }
+        try {
+          const seat = S.vehicleSeatAt(v, k);
+          const p = MP.buildModularPerson(100 + i * 7 + k, { female: k % 2 === 1, nominal: true });
+          sc.add(p);
+          mesh.updateMatrixWorld(true);
+          for (let t = 0; t < 40; t++) S.placeSeated(p, mesh, v, seat, t / 60);
+          personen.push(p);
+        } catch (e) { rapport.push({ i, label, waarschuwing: 'mens ' + k + ': ' + String(e.message).slice(0, 120) }); }
+      }
+    }
+    if (o.doors || o.occ === 'bijrijder') { open(mesh, v, ['bestuurder', 'bijrijder', 'achter']); try { CI.updateCarInterior(mesh, v, true); } catch (e) { /* geen interieur voor deze soort */ } }
+    // de cabine en het stuur zoals het spel ze per frame bij auto's dichtbij zet (syncCabins en syncAutoStuur): zonder deze stap
+    // staan er alleen het eenvoudige interieur en handen zonder stuur
+    if (!b.trein && !v.isBike && !v.isScooter && !v.isBoat && !v.isHeli && !v.isPlane && !o.lod) {
+      try { const mp = new Map([[v.id, mesh]]), wd = { vehicles: [v] }; CB.syncCabins(wd, mp, v.x, v.y); AI.syncAutoStuur(wd, mp, v.x, v.y, 0.016); } catch (e) { rapport.push({ i, label, waarschuwing: 'cabine: ' + String(e.message).slice(0, 120) }); }
+    }
+    if (o.lod) zetLodAfstand(mesh, o.lod);
+    // de wielen zoals het spel ze tekent: één instantiemesh per wielgeometrie (wheelinstances3d.js), voor elk afstandsniveau
+    mesh.updateMatrixWorld(true);
+    try { WI.beginWheels(sc); if (!wielRoot) wielRoot = sc.children.find((c) => c.name === 'wheel-instances'); else sc.add(wielRoot); WI.addVehicleWheels(mesh, null); WI.endWheels(); } catch (e) { rapport.push({ i, label, waarschuwing: 'wielen: ' + e.message }); }
+    mesh.updateMatrixWorld(true);
+    // maat: de romp met de wielen (zonder de mensen, die staan er los naast)
+    const box = new THREE.Box3();
+    mesh.traverse((x) => { if (x.isMesh && x.visible && !x.userData.person && x.geometry && x.geometry.attributes.position) box.expandByObject(x); });
+    if (box.isEmpty()) box.set(new THREE.Vector3(-2, 0, -1), new THREE.Vector3(2, 1.5, 1));
+    mesh.position.y = -box.min.y > 0.3 ? 0 : 0; // het voertuig staat op zijn eigen nul
+    const eye = weergave(w === 'cab' ? 'q34' : w, box);
+    const cam = new THREE.PerspectiveCamera(34, CW / CH, 0.05, 800);
+    if (w === 'cab') {
+      const seat = S.vehicleSeat(v, false);
+      const sx = seat.x, sy = seat.y + 0.75, sz = seat.z;
+      cam.fov = 78;
+      cam.position.set(sx - 0.1, sy, sz); // het hoofd van de bijrijder: kijkt naar de bestuurder en voorruit
+      cam.lookAt(sx + 0.9, sy - 0.1, sz - 0.9 * Math.sign(seat.z || 1) * 0.8);
+      const tris0 = 0;
+    } else {
+      cam.position.set(eye[0], eye[1], eye[2]);
+      cam.lookAt(eye[3], eye[4], eye[5]);
+    }
+    cam.updateProjectionMatrix();
+    renderer.render(sc, cam);
+    const px = (i % KOL) * CW, py = Math.floor(i / KOL) * CH;
+    ctx.drawImage(renderer.domElement, px, py);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(px, py, CW, 22);
+    ctx.fillStyle = '#fff'; ctx.font = '15px monospace'; ctx.fillText(label, px + 6, py + 16);
+    let tris = 0;
+    mesh.traverse((x) => { if (x.isMesh && x.visible && x.geometry && !x.userData.person) { const g = x.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+    rapport.push({ i, label, tris: Math.round(tris), maat: box.getSize(new THREE.Vector3()).toArray().map((n) => +n.toFixed(2)), wielen: (mesh.userData.wheels || []).length, personen: personen.length });
+    // opruimen: niets laten staan dat de volgende cel stoort
+    for (const p of personen) sc.remove(p);
+    sc.remove(mesh);
+  }
+
+  for (let i = 0; i < CELLEN.length; i++) await cel(i, CELLEN[i]);
+  window.rapport = rapport;
+  window.neem = () => uit.toDataURL('image/png');
+  document.title = 'klaar:' + sheetNaam;
+</script>

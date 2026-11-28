@@ -227,10 +227,14 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
       chunks.delete(key);
     }
   }
-  const until = performance.now() + BUILD_BUDGET_MS;
+  // #1410: de dichtstbijzijnde brokken eerst (de auto's die je het eerst ziet), en met meer dan twee openstaande brokken
+  // een ruimer budget (tot 2x, alleen zolang er iets openstaat): rijden op snelheid vraagt dat de straat voor je klaar is
+  const open = [];
+  for (const [key, c] of chunks) if (c.dirty) open.push([chunkAfstand(key, player), c]);
+  open.sort((a, b) => a[0] - b[0]);
+  const until = performance.now() + bakeBudget(open.length);
   let protoBuilt = false;
-  for (const c of chunks.values()) {
-    if (!c.dirty) continue;
+  for (const [, c] of open) {
     if (!c.job) c.job = bakeJob(c, buildActor);
     while (performance.now() < until) {
       const step = c.job.next();
@@ -240,4 +244,13 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
     }
     if (performance.now() >= until) break;
   }
+}
+
+// De afstand van het midden van een brok (sleutel 'x,y' van keyOf) tot de speler.
+function chunkAfstand(key, player) {
+  const i = key.indexOf(',');
+  return Math.hypot((Number(key.slice(0, i)) + 0.5) * CHUNK - player.x, (Number(key.slice(i + 1)) + 0.5) * CHUNK - player.y);
+}
+export function bakeBudget(openChunks) {
+  return BUILD_BUDGET_MS * (1 + Math.min(1, Math.max(0, openChunks - 2) / 4));
 }

@@ -117,6 +117,29 @@ const CAST = {
   Anneke: { voice: 'Achernar', who: 'de moeder van Tessa, nuchtere Groningse boerin bij Siddeburen, warm en stellig', pool: ['warm, nuchter', 'plagend, liefdevol', 'stellig, zacht'], accent: GRO_ACCENT },
   Stien: { voice: 'Vindemiatrix', who: 'vrouw van zeventig met een frituurwagen onder brug elf, bedrijvig en droog', pool: ['droog, vakkundig', 'bedrijvig, plagend', 'nuchter, warm'], accent: GRO_ACCENT },
   Lieke: { voice: 'Leda', who: 'het zusje van Tessa, tien jaar, in een gele regenjas, brutaal en helder', pool: ['kind, helder', 'brutaal, nieuwsgierig'], accent: GRO_ACCENT },
+  // Stemronde 28-11 (docs/verhaal/STEMRONDE-28-11.md): de sprekers van de nieuwe verhaallijn kregen een stem uit
+  // scripts/stemkaarten.json (de zeven hoofdfiguren en hun kring). Wie geen blad heeft, kreeg een stem op papier
+  // uit de rolbeschrijving in de bijbel. Niets is beluisterd door een mens. Groningse sprekers wachten op een
+  // spreektekst (scripts/gronings_spoken.json) en staan in de controlelijst voor een kenner.
+  'Sander Poelman': { voice: 'Puck', who: 'jonge Nederlandse verkoper van deelscooters, 27, snel, zelfverzekerd en vlot', pool: ['snel, zelfverzekerd', 'vlot, verkoperig', 'zelfverzekerd, vlot'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'Hoofdagent Wolthuis': { voice: 'Kore', who: 'precieze Nederlandse hoofdagente van 54, plechtig en droog, citeert artikelnummers', pool: ['precies, plechtig', 'droog, ambtelijk', 'plechtig, droog'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  Annemarie: { voice: 'Despina', who: 'korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk', pool: ['kort, zorgzaam', 'zakelijk, vriendelijk', 'zorgzaam, kortaf'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'Jochem Luiken': { voice: 'Rasalgethi', who: 'strakke, vriendelijke stationschef van 49, zakelijk', pool: ['strak, vriendelijk', 'zakelijk, vriendelijk', 'strak, zakelijk'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'Tante Aaltje': { voice: 'Achernar', who: 'Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief', pool: ['rustig, zorgzaam', 'zorgzaam, administratief', 'rustig, administratief'], accent: 'spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk)' },
+  Noor: { voice: 'Autonoe', who: 'jonge Nederlandse gidsstudente, enthousiast en vlot', pool: ['enthousiast, vlot', 'vrolijk, snel'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'De loods': { voice: 'Achird', who: 'loods van Lauwersoog die over de marifoon praat, rustig en zakelijk', pool: ['rustig, door de marifoon', 'zakelijk, door de marifoon'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'De notaris': { voice: 'Algenib', who: 'notaris in Warffum van rond de zestig, formeel en bedachtzaam', pool: ['formeel, bedachtzaam', 'zakelijk, vriendelijk'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'Mevrouw De Vries-Jansen': { voice: 'Vindemiatrix', who: 'precieze Nederlandse scoute van De Stadjers, begin zestig, droog en zuinig met woorden', pool: ['droog, zuinig', 'precies, vriendelijk'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'Hayo Prins': { voice: 'Algenib', who: 'Groningse stadsomroeper van 58, plechtig, luid en trots', pool: ['plechtig, luid', 'trots, plechtig', 'luid, trots'], accent: GRO_ACCENT },
+  'Oom Hindrik': { voice: 'Enceladus', who: 'oude Groningse boer van 74, praat plat Gronings, stellig en serieus', pool: ['stellig, serieus', 'samenzweerderig, stellig'], accent: GRO_ACCENT },
+  Dries: { voice: 'Sadaltager', who: 'gemoedelijke Groningse buschauffeur van 63, joviaal en kletsend', pool: ['gemoedelijk, joviaal', 'joviaal, kletsend'], accent: GRO_ACCENT },
+  'Mevrouw Wassink': { voice: 'Erinome', who: 'opgewekte oude Groningse vrouw in de bus, kletserig', pool: ['opgewekt, kletserig', 'plagend, opgewekt'], accent: GRO_ACCENT },
+  'Wiebe Hazenberg': { voice: 'Alnilam', who: 'Groningse rondvaartschipper van 58, boos, luid en tegeltjeswijs', pool: ['boos, luid', 'tegeltjeswijs, luid'], accent: GRO_ACCENT },
+  Dina: { voice: 'Laomedeia', who: 'kalme, nuchtere Groningse sluiswachter van rond de veertig', pool: ['kalm, nuchter', 'nuchter, droog'], accent: GRO_ACCENT },
+  'Gerlof Hamminga': { voice: 'Iapetus', who: 'oude Groningse ballonvaarder, rustig en bedachtzaam', pool: ['rustig, bedachtzaam', 'droog, vertellend'], accent: GRO_ACCENT },
+  'Albert Teuben': { voice: 'Umbriel', who: 'Groningse voorzitter van een dorpsvoetbalclub, bestuurlijk en volhardend', pool: ['bestuurlijk, volhardend', 'droog, trots'], accent: GRO_ACCENT },
+  'Eppo Rozema': { voice: 'Alnilam', who: 'oude Groningse voetbaltrainer van 68, geduldig, uitleggend en droog', pool: ['geduldig, uitleggend', 'droog, uitleggend'], accent: GRO_ACCENT },
+  'Jaap Roorda': { voice: 'Zubenelgenubi', who: 'Groningse bakker van middelbare leeftijd, joviaal en stellig', pool: ['joviaal, stellig', 'stellig, warm'], accent: GRO_ACCENT },
   Buurvrouw: { voice: 'Despina', who: 'buurvrouw die voor twintig kookt, hartelijk en kletserig', pool: ['hartelijk, kletserig', 'nuchter, gastvrij'], accent: GRO_ACCENT },
 };
 const MALE = ['Charon', 'Puck', 'Iapetus', 'Umbriel', 'Alnilam', 'Rasalgethi', 'Enceladus', 'Schedar', 'Sadaltager', 'Zubenelgenubi'];

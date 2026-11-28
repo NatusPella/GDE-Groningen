@@ -102,6 +102,12 @@
       "file": "cutscenemodels.js",
       "ctx": "geen NaN en geen overlappende vlakken",
       "why": "PROP_NORM is de kwaliteitsnorm voor bouwers van cutscene-props (cutscenes-visueel 23-11): ontwikkelaarstekst voor de assetaudit, komt niet als speltekst in beeld"
+    },
+    {
+      "rule": "eenheid",
+      "file": "ragdollmodular.js",
+      "term": "Foot",
+      "why": "botnaam van het skelet (UpperLeg/LowerLeg/Foot), geen eenheid en niet zichtbaar voor de speler"
     }
   ]
 }

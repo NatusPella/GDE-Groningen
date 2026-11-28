@@ -14,7 +14,7 @@ const src = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- edgefade: met patch een discard in de fragmentshader, met off=true geen patch en geen uniform ---
-const frag = (mat) => { const sh = { uniforms: {}, fragmentShader: 'void main() {\n}' }; mat.onBeforeCompile(sh, {}); return sh; };
+const frag = (mat) => { const sh = { uniforms: {}, vertexShader: 'void main() {\n#include <project_vertex>\n}', fragmentShader: 'void main() {\n}' }; mat.onBeforeCompile(sh, {}); return sh; };
 const on = applyEdgeFade(new THREE.MeshLambertMaterial(), 10, 20);
 ok(frag(on).fragmentShader.includes('discard'), 'gepatcht materiaal bevat een discard');
 ok(on.userData.edgeFade && on.customProgramCacheKey().includes('edgefade'), 'gepatcht materiaal heeft uniform en programmasleutel');

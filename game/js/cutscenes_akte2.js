@@ -57,9 +57,9 @@ export const SPECS_AKTE2 = {};
       { on: 'Eén klomp voor een stad', actor: 'tammo', face: 'actor:tessa' },
       { on: 'Zonder vet bakt', actor: 'tessa', anim: 'point' },
       { on: 'En de bal?', actor: 'tammo', face: 'actor:tessa' },
-      { on: 'Die zijn we kwijt', actor: 'tessa', face: 'actor:tammo' },
-      { on: 'Die zijn we kwijt', dt: 0.3, actor: 'tessa', anim: 'shrug' },
-      { on: 'Die zijn we kwijt', dt: 1.8, actor: 'pan3', anim: 'shake' },
+      { on: 'Die staat onder een doek', actor: 'tessa', face: 'actor:tammo' },
+      { on: 'Die staat onder een doek', dt: 0.3, actor: 'tessa', anim: 'shrug' },
+      { on: 'Die staat onder een doek', dt: 1.8, actor: 'pan3', anim: 'shake' },
       // the plan: peek round the wall, then creep towards the tyres
       { on: 'Banden stuk', actor: 'tessa', anim: 'point' },
       { on: 'Banden stuk', dt: 0.3, actor: 'tessa', face: 'prop:wacht1' },
@@ -248,23 +248,24 @@ export const SPECS_AKTE2 = {};
   SPECS_AKTE2['M10.intro'] = {
     // regieronde #1325: Jelle komt aan; tegenspraak van voren over de schouder, Durk loopt om de neus van de limo heen; hard zijlicht
     // H5 (28-11): Jelle blijft bij het achterraam en overhandigt zijn brief; Durk en Douwe stappen uit en staan bij de neus van de limo
+    // (releasecheck 28-11: Jelle staat aan de zuidkant van de limo, vrij van de romp, zodat de camera hem niet door de limo heen filmt, CS-C12)
     coverage: 'ots',
     light: 'spanning',
     // de drie stappen aan de zijkant van de limo uit (de deuren), niet midden uit de romp (de limo ligt op x 5,8 tot 11,4, y 3 tot 5)
     cast: {
-      jelle: { key: 'jelle', at: [7.4, 5.3], face: 200, anim: 'walk', gest: ['talk', 'hips', 'point', 'shrug'], carry: 'koffer' },
-      durk: { key: 'durk', at: [6.4, 5.5], face: 200, anim: 'walk', gest: ['idle', 'shrug'] },
+      jelle: { key: 'jelle', at: [8.0, 2.3], face: 190, anim: 'walk', gest: ['talk', 'hips', 'point', 'shrug'], carry: 'koffer' },
+      durk: { key: 'durk', at: [6.6, 2.6], face: 200, anim: 'walk', gest: ['idle', 'shrug'] },
       douwe: { key: 'douwe', at: [7.4, 2.7], face: 200, anim: 'walk', gest: ['idle', 'shrug'] },
     },
     props: {
       limo: { kind: 'limo', at: [8.6, 4.0, 0], face: 180 },
-      koffer: { kind: 'koffer', at: [7.4, 5.3, 0.9], face: 0 },
+      koffer: { kind: 'koffer', at: [8.0, 2.3, 0.9], face: 0 },
     },
     // #741: Durk en Douwe zaten in M02 achter de kast; hun eerste zichtbare optreden is hier (M10.1).
     fx: [{ t: 2.2, fx: 'naam', text: 'Durk & Douwe', dur: 2.8 }],
     open: [
       // Durk and Douwe out of the limo; Jelle stays at the rear window
-      { actor: 'durk', walk: [[5.0, 5.7], [4.8, 1.8]], speed: 1.1 },
+      { actor: 'durk', walk: [[5.2, 3.0], [4.8, 1.8]], speed: 1.1 },
       { actor: 'douwe', walk: [[4.9, -1.0]], speed: 1.1 },
       { actor: 'tessa', face: 'actor:jelle' },
     ],

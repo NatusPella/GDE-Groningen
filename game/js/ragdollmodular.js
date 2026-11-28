@@ -49,7 +49,7 @@ function basis(up, side, out) {
 }
 
 // De botten op hun rust (pose van het pack): het vaste vertrekpunt van elke frame, zodat de pose nooit van een clip afhangt.
-export function restBones(ud) {
+function restBones(ud) {
   const rb = ud.qRig.man.bones;
   for (let i = 0; i < ud.qBones.length; i++) { ud.qBones[i].position.fromArray(rb[i].pos); ud.qBones[i].quaternion.fromArray(rb[i].quat); }
 }

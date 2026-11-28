@@ -29,7 +29,8 @@ ok(loadScreenOpen(doc([])) === false, 'niets in beeld');
 // de haken
 for (const f of ['gebiedenlive', 'explorationlive']) {
   const s = fs.readFileSync(new URL(`../game/js/${f}.js`, import.meta.url), 'utf8');
-  ok(/announceAfterLoadScreen\(/.test(s) && /flushLoadWait\(\)/.test(s), f + ': melding wacht op het laadscherm en wordt gespoeld');
+  // 28-11 (#1415): de ontdekmelding loopt door de ene wachtrij, en die houdt zelf vast tijdens het laadscherm (hold loading); flushLoadWait blijft als vangnet
+  ok(/announceSighting\(/.test(s) && /flushLoadWait\(\)/.test(s), f + ': melding loopt via de ontdekmelding (wacht op het laadscherm) en wordt gespoeld');
   ok(!/^\s*(w|world)\.addMessage\(.*(Nieuw gebied|Nieuwe streek|Streekstempel)/m.test(s), f + ': geen directe ontdekkingsmelding');
 }
 console.log(fails ? `loadwait_test: ${fails} FAIL` : `loadwait_test: ok (${n} controles)`);
