@@ -294,7 +294,7 @@ export const STEPS = [
     scenes: ['M01.1', 'M01.2', 'M01.3', 'M01.4', 'M01.5', 'M01.6', 'M01.7'],
     lead: ['A', 'Honderdvijftig euro verdienen: Berend wacht bij het Martinikerkhof met zijn bakkie. Nul krassen, hè.'] }),
   A('N1', 'kop', 'Een klus voor Sjabbe', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'N1' }, { built: true, mootAfter: 'N4', scenes: ['N1'], lead: ['A', 'Sjabbe heeft een klus: een kopieermachine de trap op. Dertig euro, en ik vraag niks. De Herestraat, deze middag.'] }),
-  A('N3', 'kop', 'Soep bij Beppe', { type: 'reis', to: "Beppe's huis", at: [53.24174, 6.49410], r: 350, scene: 'N3' }, { built: true, mootAfter: 'N4', scenes: ['N3'], lead: ['T', 'Mijn Friese oma Beppe belde: of Tessa meekomt voor soep. Naar haar huis aan de westrand van de stad. Eerst eten, dan praten.'] }),
+  A('N3', 'kop', 'Soep bij Beppe', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'N3' }, { built: true, mootAfter: 'N4', scenes: ['N3'], lead: ['T', 'Mijn Friese oma Beppe belde: of Tessa meekomt voor soep. Naar haar huis aan de westrand van de stad. Eerst eten, dan praten.'] }),
   // W1 (#1124): het frietmoment om half drie dat de opening mist
   A('W1', 'kop', 'Half drie', { type: 'home' }, { built: true, added: true, mootAfter: 'M03', scenes: ['W1'], lead: ['A', "Het ruikt naar olie in de flat, midden in de nacht. Even naar huis: ik wil je iets laten proeven."], homeScene: { id: 'W1', big: 'Half drie', clock: 2.5 } }),
   A('N2', 'kop', 'Een duif op de gang', { type: 'home' }, { built: true, mootAfter: 'N4', scenes: ['N2'], lead: ['T', 'Er zit een duif op de deurmat en een oude man op de gang. Terug naar de flat, even kijken.'], homeScene: { id: 'N2', big: 'Een duif op de gang', clock: 18.5 } }),
@@ -311,7 +311,7 @@ export const STEPS = [
     lead: ['A', 'Het Loket bij de Grote Markt. Open tot twaalf uur, contant.'] }),
   // chapter line 28-11 (#1369 H3): the city as a third main character: the town crier, Bert on his roof, the flashback to the Kiezelweek
   A('h3-omroeper', 'kop', 'De omroeper', { type: 'reis', to: 'de Grote Markt', at: [53.21788, 6.56614], r: 200, scene: 'h3-omroeper' }, { built: true, added: true, scenes: ['h3-omroeper'], lead: ['T', 'Op de Grote Markt klinkt een bel: de stadsomroeper leest iets voor. Luister mee.'] }),
-  A('h3-bert', 'kop', 'Bert en zijn duiven', { type: 'reis', to: 'het dak bij het station', at: [53.21173, 6.56444], r: 250, scene: 'h3-bert' }, { built: true, added: true, scenes: ['h3-bert'], lead: ['T', 'Veldkamp noemde Bert, de duivenman. Zijn dak ligt bij het station. Even langs.'] }),
+  A('h3-bert', 'kop', 'Bert en zijn duiven', { type: 'reis', to: 'het dak bij het station', at: [53.21137, 6.56394], r: 250, scene: 'h3-bert' }, { built: true, added: true, scenes: ['h3-bert'], lead: ['T', 'Veldkamp noemde Bert, de duivenman. Zijn dak ligt bij het station. Even langs.'] }),
   M('M05', 'kop', 'Wind tegen, beide kanten op', 'kei', { built: true, reward: 550, loopbanen: ['padel'],
     story: { intro: ['M05.1'], outro: ['M05.3'], replay: ['M05.4'] }, scenes: ['M05.1', 'M05.2', 'M05.3', 'M05.4'],
     lead: ['A', 'Sjoerd wacht bij het Academiegebouw. Het is een fietsrace: een eigen fiets heb je nodig, de fietsenwinkel staat op je kaart.'] }),

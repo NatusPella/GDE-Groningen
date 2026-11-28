@@ -22,11 +22,20 @@ const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_mo
 if (!fs.existsSync(path.join(game, 'index.html')) || !fs.existsSync(electron)) { console.log('SKIP cutscene_wereld_audit: geen gestagede game of geen Electron (GDE_GAME_DIR, ELECTRON_EXE)'); process.exit(0); }
 const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const spots = Object.entries(PLEKKEN).map(([naam, ll]) => { if (!ll) return { naam, x: 200.8, y: 45.4, a: 0.3 }; const [x, y] = wgsToWorld(ll[0], ll[1]); return { naam, x, y, a: 0.3 }; });
+// --eigen: elke cutscene alleen op zijn eigen vaste plek (spec.place, sceneplace.js; regie H1 tot H3, #1406): de camera's op de plek waar de scène echt speelt
+const eigen = !!arg('eigen');
+const ownSpots = (id) => {
+  const { scenePlace } = ownPlace;
+  const pl = scenePlace(ownPlace.sceneSpec(id));
+  if (!pl) return spots;
+  return [{ naam: 'eigen plek', x: pl.at.x, y: pl.at.y, a: pl.lookTo ? Math.atan2(pl.lookTo.y - pl.at.y, pl.lookTo.x - pl.at.x) : 0 }];
+};
+const ownPlace = eigen ? { scenePlace: (await import('../../game/js/sceneplace.js')).scenePlace, sceneSpec: (await (async () => { await import('../../game/js/cutscenes_h1h3.js'); return import('../../game/js/cutscenes_akte1.js'); })()).sceneSpec } : {};
 const uit = path.resolve(String(arg('uit', path.join(ROOT, '.scr', 'wa'))));
 fs.mkdirSync(uit, { recursive: true });
 const { profile, tmp } = runner.prepareRunDir(uit);
 const script = path.join(uit, '_page.js');
-fs.writeFileSync(script, `window.__wa = ${JSON.stringify({ items: ids.map((id) => ({ id, spots })), step: 0.1 })};\n` + fs.readFileSync(path.join(ROOT, 'scripts', 'qa', 'cutscene_wereld_audit.page.js'), 'utf8'));
+fs.writeFileSync(script, `window.__wa = ${JSON.stringify({ items: ids.map((id) => ({ id, spots: eigen ? ownSpots(id) : spots })), step: 0.1 })};\n` + fs.readFileSync(path.join(ROOT, 'scripts', 'qa', 'cutscene_wereld_audit.page.js'), 'utf8'));
 const env = runner.electronEnv({ profile, tmp, gameDir: game, extra: { GDE_NO_THROTTLE: '1' } });
 const res = await runner.runElectron({ electron, cwd: path.join(ROOT, 'desktop'), env, out: uit, slot: { label: 'wereld-audit', waitMin: 0.1, maxOthers: 1, pollMs: 2000 }, timeoutMin: 12,
   args: ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1280x720', `--smoke-test=${path.join(uit, 's.png')}`, `--perf-script=${script}`] });

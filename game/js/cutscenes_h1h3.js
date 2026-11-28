@@ -53,10 +53,12 @@ S['h1-vismarkt'] = {
   ],
   shots: [
     // de radiostem is een spreker zonder lichaam: de camera staat op de radio, niet op een leeg stuk plein
+    // de radio in beeld terwijl Rikus praat (de lange eerste regel krijgt zo geen leeg tussenbeeld)
+    { on: 0, dt: 3.9, shot: 'cut', at: [1.6, 3.7, 1.5], look: 'prop:radio@0.9', fov: 32 },
     { on: 2, shot: 'cut', at: [2.8, -1.9, 1.55], look: 'tessa@1.5', fov: 34 },
   ],
   // het eerste beeld laat de radio, het bord en de kramen zien (de stem van Rikus is een radio in beeld), van opzij: de gezichten van het paar
-  wide: WIDE([1.4, -6.4, 3.0], [2.4, -5.4, 2.5], 'mid:radio,bord@1.1', 50, 2),
+  wide: WIDE([-1.2, -5.8, 3.4], [0.8, -5.0, 3.0], 'mid:radio,bord@1.1', 50, 2),
 };
 
 // --- H1 Een klus voor Sjabbe: de Herestraat, de steekkar met de kopieermachine, de trap van Pand & Poen ---------------
@@ -94,10 +96,10 @@ S.N1 = {
 };
 
 // --- H1 Soep bij Beppe: het huisje, de laarsjes bij de deur, de soepketel in de tuin ---------------------------------------
-// Op de berm van de Zijlvesterweg (open land, geen gevel binnen 40 m); het huisje staat er in de scène bij, want de kaart heeft er geen.
+// Op de berm van de Zijlvesterweg, de weg achter ons, kijkend het weiland in (geen gevel binnen 100 m); het huisje staat er in de scène bij, want de kaart heeft er geen.
 S.N3 = {
   fx: [{ t: 1.0, fx: 'naam', text: 'Beppe', dur: 2.8 }],
-  place: { at: [53.24174, 6.49410], look: [53.24215, 6.49410] },
+  place: { at: [53.24027, 6.49470], look: [53.24027, 6.49420] },
   fit: { radii: [3, 6, 9] },
   light: 'dag',
   coverage: 'ots',
@@ -175,8 +177,9 @@ S['h2-scooters'] = {
     { on: 12, actor: 'tammo', face: 'actor:tessa' },
     { on: 13, actor: 'veldkamp', anim: 'nod' },
   ],
-  shots: [{ on: 0, shot: 'cut', at: [3.6, 2.4, 1.7], look: 'veldkamp@1.55', fov: 32 }],
-  wide: WIDE([-4.6, 4.8, 3.2], [-2.6, 3.6, 2.6], 'mid:sander,sc3@1.1'),
+  shots: [],
+  // Veldkamp spreekt de eerste regel: het eerste beeld laat hem en Sander met de scooters zien
+  wide: WIDE([-3.0, -4.4, 3.0], [-1.0, -3.4, 2.5], 'mid:veldkamp,sander@1.4'),
 };
 
 // --- H2 Een bon voor de Escapade: de Rademarkt voor het politiebureau, de balie, het belletje, de kaart vol speldjes -----
@@ -260,10 +263,10 @@ S['h3-omroeper'] = {
 };
 
 // --- H3 Bert en zijn duiven: het Stationsplein, het duivenhok, het zaad, de duiven op Tammo's schouders -------------------
-// Open grond voor het station (60 m van de gevels); het duivenhok staat ernaast, Bert strooit zaad. Het dak zelf is er niet: hij staat op de grond.
+// Het voorplein van het station (30 m van de gevels, niet aan het water); het duivenhok staat ernaast, Bert strooit zaad. Het dak zelf is er niet: hij staat op de grond.
 S['h3-bert'] = {
   fx: [{ t: 1.0, fx: 'naam', text: 'Bert, de duivenmelker', dur: 2.8 }],
-  place: { at: [53.21173, 6.56444], look: [53.21093, 6.56402] },
+  place: { at: [53.21137, 6.56394], look: [53.21093, 6.56402] },
   fit: { radii: [3, 6, 9] },
   light: 'gouden-uur',
   coverage: 'ots',
@@ -345,8 +348,8 @@ S['h3-kiezelweek'] = {
     jaar4: { key: 'jelmer', at: [-0.1, -3.3], face: 0, anim: 'idle', bg: true },
     trijntje: { key: 'trijntje', at: [7.0, -3.2], face: 175, anim: 'idle', carry: 'trommel', gest: ['talk', 'point'] },
   },
-  props: { tekentas: { kind: 'tas', at: [0, -0.6, 0.6] }, trommel: { kind: 'broodtrommel', at: [7.0, -3.2, 1.0] } },
-  open: [{ actor: 'trijntje', hide: true }, { actor: 'tessa', carry: 'tekentas' }],
+  props: { trommel: { kind: 'broodtrommel', at: [7.0, -3.2, 1.0] } },
+  open: [{ actor: 'trijntje', hide: true }],
   beats: [
     // het startschot: Tammo rent een halve seconde te vroeg, iedereen lacht, hij blijft staan
     { on: 0, dt: 0.2, actor: 'tammo', walk: [[3.4, 0.6]], speed: 3.4 },
