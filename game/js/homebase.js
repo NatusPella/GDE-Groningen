@@ -20,9 +20,9 @@ export const DEFAULT_HOME = 'paddepoel';
 const BASE = [
   { id: 'paddepoel', name: 'De flat in Paddepoel', kind: 'flat', fromStep: 'M00', until: 'M07', interior: 'flat-standaard', anchor: { spot: 'flat' }, neighbours: ['veldkamp'], sleeps: true, closet: true, garage: true,
     why: 'Huisgenoten sinds 14 augustus: elfde verdieping, een garage voor de Escapade.', hint: 'Je flat in Paddepoel.' },
-  { id: 'oma_noorderhaven', name: 'Oma Trijntjes logeerkamer', kind: 'kamer', fromStep: 'M07', until: 'M12', interior: 'kamer-oma', anchor: { mission: 'fatbike' }, neighbours: ['trijntje'], sleeps: true, closet: false, garage: false,
+  { id: 'oma_noorderhaven', name: 'Oma Trijntjes logeerkamer', kind: 'kamer', fromStep: 'M07', until: 'M13', interior: 'kamer-oma', anchor: { mission: 'fatbike' }, neighbours: ['trijntje'], sleeps: true, closet: false, garage: false,
     why: 'Akte 2: ze logeren bij Oma aan de Noorderhaven terwijl het recept van 1953 wordt gered.', hint: 'Een logeerkamer bij Oma Trijntje.' },
-  { id: 'havenkantoor', name: 'Lammerts havenkantoor', kind: 'kantoor', fromStep: 'M12', until: 'M17', interior: 'kantoor-haven', anchor: { mission: 'containers' }, neighbours: ['lammert'], sleeps: true, closet: false, garage: false,
+  { id: 'havenkantoor', name: 'Lammerts havenkantoor', kind: 'kantoor', fromStep: 'M13', until: 'M17', interior: 'kantoor-haven', anchor: { mission: 'containers' }, neighbours: ['lammert'], sleeps: true, closet: false, garage: false,
     why: 'Akte 3: twee bedden in een havenkantoor aan de Eems (de grap van Lammert); hun eerste eigen stek.', hint: 'Het havenkantoor in de Eemshaven.' },
   { id: 'schuur_tinus', name: "Tinus' schuur", kind: 'schuur', fromStep: 'M17', until: 'M23', interior: 'schuur-tinus', anchor: { mission: 'luik' }, neighbours: ['tinus', 'henk'], sleeps: true, closet: false, garage: true,
     why: 'Akte 4 en het begin van akte 5: slapen in de schuur bij Zuidhorn, waar de Escapade een luik krijgt.', hint: "De schuur van Tinus bij Zuidhorn." },

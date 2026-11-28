@@ -32,13 +32,14 @@ ok(activeHome(undefined, 'M01').id === 'paddepoel', 'een oude save op M01 woont 
 
 // het verhaal verhuist mee
 let st = readHomeState(null);
-let r = moveWithStory(st, 'M06', 'M07');
-ok(r.moved && r.from === 'paddepoel' && r.to === 'oma_noorderhaven', 'na M06 verhuist het duo naar Oma');
+// de verhaalvolgorde van H11 tot en met H16 zet M07 na h10-bestelling en M12 ver vóór M07: het havenkantoor begint daarom bij M13 (vlak voor K3)
+let r = moveWithStory(st, 'h10-bestelling', 'M07');
+ok(r.moved && r.from === 'paddepoel' && r.to === 'oma_noorderhaven', 'na h10-bestelling verhuist het duo naar Oma (M07)');
 st = r.state;
 r = moveWithStory(st, 'M07', 'M08');
 ok(!r.moved, 'binnen één akte verhuist niemand');
-r = moveWithStory(st, 'M11', 'M12');
-ok(r.moved && r.to === 'havenkantoor', 'na akte 2 naar het havenkantoor');
+r = moveWithStory(st, 'M11', 'M13');
+ok(r.moved && r.to === 'havenkantoor', 'na M11 naar het havenkantoor (M13)');
 ok(r.state.unlocked.includes('paddepoel') && r.state.unlocked.includes('oma_noorderhaven') && r.state.unlocked.includes('havenkantoor'), 'elk gezien thuis komt open en blijft open');
 const keten = ['M06', 'M11', 'M16', 'M22', 'M26'].reduce((acc, s, i, a) => { const next = STEPS[STEPS.findIndex((x) => x.id === s) + 1].id; const m = moveWithStory(acc.state, i ? a[i - 1] : 'M01', next); return { state: m.state, n: acc.n + (m.moved ? 1 : 0) }; }, { state: readHomeState(null), n: 0 });
 ok(keten.n >= 3, 'minstens drie verhuizingen over de aktes', keten.n);
