@@ -20,6 +20,7 @@ import { saveProgress } from './progress.js';
 import { stopCoopNet } from './coopnet.js';
 import { coopLoadTekst, coopActieTekst, COOP_LOAD_FAIL, COOP_ACTIE_FAIL, runCoopLoad, runCoopStop } from './cooploadrules.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { isTextFieldMenuOpen, closeTextFieldMenu } from './textfield.js';
 
 const DESKTOP = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
@@ -297,7 +298,7 @@ export function openSaveSlots(opts = {}) {
     const slot = n || sel;
     const cur = S.listSlots().find((s) => s.n === slot);
     if (act === 'close') { close(); return; }
-    if (act === 'back') { const m = over && over.n; const nf = over && over.kind === 'newfull'; over = null; render(nf ? { newcard: true } : { more: m }); return; }
+    if (act === 'back') { const m = over && over.n; const nf = over && (over.kind === 'newfull' || (over.kind === 'coop-actie' && over.act === 'new')); over = null; render(nf ? { newcard: true } : { more: m }); return; }
     if (act === 'new-ask') { over = { n: 0, kind: 'newfull' }; render(); return; }
     // #492 slices 1-2: een nieuw spel tijdens een echte sessie vraagt eerst om bevestiging; daarna
     // stopt de sessie, wordt de voortgang bewaard en pas dan begint het nieuwe spel (dezelfde
@@ -538,6 +539,7 @@ export function openSaveSlots(opts = {}) {
   const onKey = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if (k === 'Escape' && isTextFieldMenuOpen()) { e.preventDefault(); e.stopPropagation(); closeTextFieldMenu(); return; }
     const inInput = e.target && e.target.tagName === 'INPUT' && e.target.dataset.input !== undefined;
     if (k === 'Escape' || k === 'Backspace' && !inInput) {
       e.preventDefault(); e.stopPropagation();
@@ -560,7 +562,17 @@ export function openSaveSlots(opts = {}) {
     }
     // the menu key / M open the '…' of the chosen card
     if ((k === 'ContextMenu' || k === 'm' || k === 'M') && !over) { e.preventDefault(); e.stopPropagation(); doAction('more', 0, sel); return; }
-    if (k === 'Tab') { e.stopPropagation(); return; }
+    if (k === 'Tab') {
+      const scope = rootEl.querySelector('.ssl-over') || rootEl;
+      const list = [...scope.querySelectorAll('button:not(:disabled), input:not([hidden]):not(:disabled)')];
+      if (list.length) {
+        const i = list.indexOf(document.activeElement);
+        const next = list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length];
+        if (next && next.focus) next.focus({ preventScroll: true });
+      }
+      e.preventDefault(); e.stopPropagation();
+      return;
+    }
     // Enter / Space click the focused button natively; keep the keys from the menus below
     e.stopPropagation();
   };

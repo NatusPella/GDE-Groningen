@@ -936,6 +936,7 @@ async function boot() {
   initStoryContact(world);
   initHud(world);
   initMapView(world);
+  initTextFields(); // vóór initPauseMenu zodat Escape eerst het contextmenu van het tekstveld sluit (#95)
   initPauseMenu(world);
   markLoad('world');
   setBootStep('systemen', 0.7);
@@ -948,7 +949,6 @@ async function boot() {
   input.latchOk = () => !menuOpen() && !world.uiPaused && !world.paused && !(hoofdspeler(world) && hoofdspeler(world).inVehicle);
   initInputDevice();
   initPadKeyboard();
-  initTextFields(); // alle toetsen, plakken en een rechtermuismenu in tekstvelden (#95)
   initGamepad(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen(), phoneOpen: isPhoneOpen, pauseOpen: isPauseMenuOpen, mapOpen: () => isMapOpen() });
   initTouch(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen() });
   document.addEventListener('pointerlockchange', () => {

@@ -20,6 +20,7 @@ import {
 import { tuneId, tuneKind, partsKindOf, readState, readBuilds, installState, saveBuild, deleteBuild } from './tuningbind.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { setTuningOpenState, isPhotoModeOpen, isLoadScreenOpen, isReisRitPaused } from './pausestate.js';
+import { isTextFieldMenuOpen, closeTextFieldMenu } from './textfield.js';
 
 // De pimp-werkplaats (epic Autotuning, #1155): een DS3-paneel (zeefdruk) met links de keuzes per tabblad en rechts
 // het 3D-voorbeeld van je eigen voertuig. Preview-eerst: elke keuze staat meteen op het voertuig, pas Installeren betaalt.
@@ -464,6 +465,7 @@ function tryClose() {
 function onKey(e) {
   if (!open) return;
   if (e.metaKey || e.ctrlKey) return;
+  if (isTextFieldMenuOpen() && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeTextFieldMenu(); return; }
   const k = e.key, lower = k.length === 1 ? k.toLowerCase() : k;
   const inText = e.target && e.target.classList && e.target.classList.contains('tm-plate');
   if (inText) { // tekstveld: alles is typen, behalve Enter en Esc

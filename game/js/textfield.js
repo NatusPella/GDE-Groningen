@@ -44,6 +44,8 @@ async function copyFrom(el, cut) {
 const selectAll = (el) => { try { el.select(); } catch (e) { try { el.setSelectionRange(0, el.value.length); } catch (er) { /* niets te selecteren */ } } };
 
 let menu = null;
+export const isTextFieldMenuOpen = () => !!menu;
+export const closeTextFieldMenu = closeMenu;
 function closeMenu() { if (menu) { menu.remove(); menu = null; } }
 function showMenu(el, x, y) {
   closeMenu();
@@ -93,6 +95,6 @@ export function initTextFields() {
     showMenu(e.target, e.clientX, e.clientY);
   }, true);
   window.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target)) closeMenu(); }, true);
-  window.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { e.stopImmediatePropagation(); closeMenu(); } }, true);
+  window.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeMenu(); } }, true);
   window.addEventListener('blur', closeMenu);
 }

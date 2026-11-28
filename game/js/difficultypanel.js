@@ -84,7 +84,7 @@ export function stepDifficultyPicker(pk, dir) {
 // De knop "Terug naar het niveau". Geeft true als hij de klik afhandelde.
 export function handleDifficultyClick(target) {
   const btn = target && target.closest ? target.closest('[data-diff-reset]') : null;
-  if (!btn) return false;
+  if (!btn || (btn.getAttribute && btn.getAttribute('aria-disabled') === 'true')) return false;
   resetActiveOptions();
   return true;
 }
