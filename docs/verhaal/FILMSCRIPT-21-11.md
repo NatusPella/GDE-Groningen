@@ -411,7 +411,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h6-bord: Geen bord langs de weg** (activiteit; speler-protagonist Tammo)
 
 - **h6-bord** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – AVOND · Geen bord langs de weg · cutscene of gespeeld in de missie
-  - een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Tessa heeft schoenen met nog stickers; Tammo houdt ha
+  - een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Naamkaart: ALBERT TEUBEN, voorzitter van De Hoekers, 
   - praat: Albert Teuben, Hayo Prins, Tessa, Tammo
 
 **Sequentie V2: De eerste training** (activiteit; speler-protagonist Tessa)
@@ -432,7 +432,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - stille ondertitelpraat na de eerste uitwedstrijd langs de Waddenkust. Een vrouw met een kladblok en een paraplu die ze niet nodig heeft.
   - praat: Mevrouw De Vries-Jansen, Tammo
 - **V3.5** BUITEN – STAD, GRONINGEN – DAG · Rang 5, Kapitein: de band · cutscene of gespeeld in de missie
-  - stille ondertitelpraat als Tessa aanvoerder wordt. Een mand met koeken.
+  - stille ondertitelpraat als Tessa aanvoerder wordt. Een mand met koeken. Naamkaart: JAAP ROORDA, bakker, bij zijn eerste regel.
   - praat: Jaap Roorda, Tessa
 - **V3.6** BUITEN – STAD, EUROBORG – AVOND · Rang 6, Trainer en Manager: de Euroborg · cutscene of gespeeld in de missie
   - stille ondertitelpraat bij de ingang van de Euroborg, het veld licht groen in de avondzon.
@@ -674,7 +674,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h10-euroborg: De openingswedstrijd** (activiteit; speler-protagonist Tammo)
 
 - **h10-euroborg** BUITEN – STAD, DE EUROBORG – AVOND · De openingswedstrijd · cutscene of gespeeld in de missie
-  - avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Tammo houdt Tessa's tas vast. Gamep
+  - avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Naamkaart: HILBRAND, verslaggever v
   - praat: Hilbrand, Tessa, Tammo, Jelle Terpstra
 
 **Sequentie h10-bestelling: De eerste bestelling** (activiteit; speler-protagonist Tammo)
