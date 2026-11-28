@@ -185,3 +185,35 @@ Alles hierboven: geen enkel nieuw interieur is in het spel gezien. Voor de herte
 - **Wiebelwerk:** zie docs/CUTSCENE-INTERIEURS-22-11.md sectie 6 (gid 20095387, Laan Corpus den Hoorn 200).
 - **Tests:** `scripts/interieur_r8_test.mjs` (1.159 controles, met game/world ook het echte pand), bijgewerkt: `interieur_r7_test.mjs`, `realsets_test.mjs` (ongewijzigd groen), `akte4_test.mjs`.
 - **Nog niet in beeld bekeken:** alle nieuwe vulling, de hal van Wiebelwerk, schuren net boven de drempel (3,6 x 3,6 m: is dat prettig?).
+
+## Ronde 9 (28-11): meer huizen betreedbaar (#1357)
+
+Wens van de eigenaar: "Kunnen we ook meer huizen enterable maken?"
+
+**Wat de audit liet zien.** Tot nu toe telde de audit een woning als betreedbaar zodra ze een kamer had (91% van de huizen met een type), maar `doorState` hield 78% van die voordeuren dicht (`HOME_OPEN_SHARE` was 0,22, het "open huis"). Een speler kon dus ongeveer één woning op de vijf in. De audit telt het slot nu mee: `node scripts/interieur_dekking_audit.mjs --world=<map> [--index=index.json] --gebied=Paddepoel,Winsum` (alleen die woonplaatsen of buurten, allemaal gemeten, met per gebied woningen met een kamer, daarvan open, en de reden dat de rest geen kamer heeft). De stad zelf (Paddepoel, Binnenstad) staat alleen in `index.json`, de dorpen in `index-provincie.json`.
+
+| Gebied (alle panden gemeten) | Woningen met een kamer | Open, voor | Open, na | Woningen zonder kamer (reden) |
+| --- | --- | --- | --- | --- |
+| Paddepoel | 1.742 | 386 (22%) | 1.499 (86%) | 1.361 (hal te klein: 1.355) |
+| Binnenstad | 1.347 | 295 (22%) | 1.155 (86%) | 661 (hal te klein: 630) |
+| Winsum | 2.980 | 622 (21%) | 2.547 (85%) | 1.425 (hal te klein: 1.417) |
+| Zuidbroek | 1.876 | 420 (22%) | 1.599 (85%) | 1.082 (hal te klein: 1.071) |
+| Warffum | 1.248 | 263 (21%) | 1.085 (87%) | 497 (hal te klein: 491) |
+
+Wat het meeste dicht houdt is dus niet de deur, het buurpand of een collider maar de maat van de hal: vooral panden zonder OSM-type (schuurtjes, bijgebouwen: in de stad 34% betreedbaar) en kleine schuren en garageboxen (onder de drempel van 3 x 3 m, r8). Een huis met een type is in de stad voor 88% een kamer. Een "geen deur in de gevel" is zeldzaam (25 van 11.488 panden in de dorpen, 29 van 8.079 in de stad). Dat de drempel van 3 x 3 m en de woningdrempel van 2,6 x 3,2 m blijven staan is een bewuste keuze (zie r8): meer panden betreedbaar maken door kleinere kamers is geen verbetering.
+
+**Wat er veranderd is.**
+
+- `HOME_OPEN_SHARE` 0,22 naar 0,85: van de woningen met een kamer staat nu 85% open, 15% blijft "niemand thuis" (zaad van het pand, op elke client gelijk). Eigen woningen (Bezit, Homebase) blijven altijd open.
+- **Soort woning** (`homeStyleOf` in `interiorkinds.js`, uit het OSM-type en de breedte van de hal): `rij` (terrace, of een huis met een hal smaller dan 5 m), `hoek` (5 tot 6,2 m), `half` (semidetached_house), `vrij` (detached, villa, bungalow, chalet, of een hal van 7,5 m en breder), `boerderij` (farm), `huis` (de rest, ook appartementengebouwen en studentenhuizen). Het plan krijgt `style`, de indeling ook. De ligging (hoek of tussen twee huizen) is niet gebruikt: dat hangt af van welke buren geladen zijn en zou per client verschillen (ADR 0049). Een "hoekwoning" is dus een breder rijtjeshuis, geen echte hoekwoning.
+- **Eigen details per soort** (nieuwe voorwerpen `stove`, `piano`, `bootrack` in `interiorlayout.js` en `interiorbuild3d.js`): rij en hoek een fiets en een laarzenrek, hoek een werkhoek met bureau, half en vrij een piano, vrij ook een werkkamer, boerderij een kachel, laarzenrek en emmer. Alles gaat via `add()`, dat `null` geeft als iets niet past: een kleine hal krijgt gewoon minder. De extra willekeurige trekkingen komen na het oude recept, dus bestaande indelingen verschuiven niet.
+- **Bewoners:** de kans op een bewoner is 65% (was 50%); soms een oma in een stoel (nieuwe rol `oma`, met uiterlijk, kleding en schema), in een boerderij de boer bij de kachel. Kijk je rond (E, `rondkijken`): bij een oneven tel zegt de bewoner iets (`HOME_TALK`), anders vertelt de kamer wat voor huis het is (`HOME_LOOK_STYLE`). Alle regels zijn verzonnen en Nederlands, zonder namen.
+- **Niet gedaan:** woonboot (`houseboat` blijft dicht: het pand ligt op het water en heeft geen vaste vloer; vraagt een eigen vloerhoogte), een echte hoekwoning (zie boven), een achterdeur of tweede trap.
+
+**Prestatie.** Lui bouwen (24 m) en vrijgeven (34 m), hooguit twee tegelijk en het driehoeksbudget zijn niet veranderd. De zwaarste woning met details haalt 1.296 driehoeken (gemeten in `scripts/interior_woningen_test.mjs`; het harde budget is 12.000, de hele matrix houdt de zwaarste variant op 9.942 van de bibliotheek). Frametijd in het echte spel is niet apart gemeten.
+
+**Samen spelen.** Iedereen lokaal; zie `docs/COOP-GAST.md` ("Interieurs: meer huizen betreedbaar").
+
+**Tests.** `scripts/interior_woningen_test.mjs` (aandeel open, soort per bouwtype en breedte, details per soort, determinisme host en gast, geen twee dezelfde kamers, bewoners, driehoeksbudget, teksten), `scripts/interieur_dekking_test.mjs` (woningen per gebied met het slot), de bestaande interieur-, matrix-, budget-, pandtypen- en stresstests blijven groen.
+
+**In beeld gezien (Electron, 28-11, `scripts/ui/meerhuizen_scenes.js`, beelden in `.scr`, niet in git):** zie het issue. Nog niet bekeken: de boerderij, de piano en de kachel in een echt pand, de oma in de stoel in een echt pand, en de dorpen.
