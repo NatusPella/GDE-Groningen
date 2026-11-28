@@ -515,7 +515,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie M07: Al het vet van Grunn** (missie vetgekaapt; speler-protagonist Tammo)
 
 - **M07.1** BINNEN – STAD, BORNHOLMSTRAAT – OCHTEND · Al het vet van Grunn: intro · cutscene of gespeeld in de missie
-  - dinsdag 18 augustus, ochtend, na een dag onderduiken. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen "Us Mem Vet" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers:
+  - dinsdag 18 augustus, ochtend. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen "Us Mem Vet" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers: US MEM SNACKS, EXCLUSIE
   - praat: Jelle Terpstra, Tammo, Tessa
 - **M07.2** BINNEN – STAD, NAAR DE OOSTERPOORT – DAG · Al het vet van Grunn: onderweg · cutscene of gespeeld in de missie
   - halverwege staat de Europaweg vol hekken. Een bord: EVENEMENT, WEG AFGESLOTEN.
@@ -655,8 +655,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie N9: Nacht op een dijk** (activiteit; speler-protagonist Tammo)
 
-- **N9** BINNEN – OLDAMBT, DE DIJK BIJ DE DOLLARD – NACHT · Nacht op een dijk · cutscene of gespeeld in de missie
-  - maandagnacht, na de dag van de camera's in Veendam. De politie zoekt twee Stadjers in het zwart, dus Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen 
+- **N9** BUITEN – OLDAMBT, DE DIJK BIJ DE DOLLARD – NACHT · Nacht op een dijk · cutscene of gespeeld in de missie
+  - maandagnacht. Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen lichtje in de verte, alleen sterren. Tessa ligt achterin op een matras, Tammo naast haa
   - praat: Rikus, Tessa, Tammo
 
 **Sequentie h10-lamp: Een lamp ophangen** (activiteit; speler-protagonist Tammo)

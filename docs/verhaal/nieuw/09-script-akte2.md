@@ -9,12 +9,12 @@ RIKUS (radio): Dit is erger dan de fietstunnel. [BEHOUDEN]
 RIKUS (radio): Storingsbericht: de Krolbrug is in storing. [BEHOUDEN]
 
 ## [M07.1] Al het vet van Grunn: intro – Stad, Bornholmstraat – tankwagen
-(regie: dinsdag 18 augustus, ochtend, na een dag onderduiken. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen "Us Mem Vet" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers: US MEM SNACKS, EXCLUSIEF LEVERANCIER. De hele stad staat in de rij met lege pannen. Gameplay: banden van de bewakingswagens doorsteken, de tankwagen kapen en naar de Oosterpoort rijden. Tessa's telefoon gaat: Jelle weet dat ze er zijn, ze staan op zijn camera.)
+(regie: dinsdag 18 augustus, ochtend. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen "Us Mem Vet" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers: US MEM SNACKS, EXCLUSIEF LEVERANCIER. De hele stad staat in de rij met lege pannen. Gameplay: banden van de bewakingswagens doorsteken, de tankwagen kapen en naar de Oosterpoort rijden. Tessa's telefoon gaat: Jelle weet dat ze er zijn, ze staan op zijn camera.)
 JELLE (telefoon): Mevrouw. Het vet van Grunn is van mij. Ik koop het voor één klomp. [NIEUW]
 TAMMO: Regels, vergunningen, trucs. [NIEUW]
 TESSA: Zonder vet bakt niemand een eierbal. Ook Oma niet. [NIEUW]
 TAMMO: En de bal? [NIEUW]
-TESSA: Die zijn we kwijt. Het vet nog niet. [NIEUW]
+TESSA: Die staat onder een doek in het museum. Het vet niet. [NIEUW]
 TESSA: Banden stuk, tankwagen pakken, naar de Oosterpoort. [BEHOUDEN]
 TAMMO: En de Krolbrug? [BEHOUDEN]
 TESSA: Zie je. Daar kun je op rekenen. [BEHOUDEN]
@@ -62,7 +62,7 @@ OMA TRIJNTJE (radio): De twee die het niet zeggen. Je weet best wie. [BEHOUDEN]
 
 ## [M08.1] Fatbikes tellen niet als fiets: intro – Stad, Oude Ebbingestraat – te voet
 (regie: dinsdag 18 augustus, middag. Oma Trijntje belt Tammo. Naamkaart OMA TRIJNTJE bij de eerste keer dat ze in beeld is, in haar kamer. Gameplay: te voet door een stroom fatbikes, elke aanraking kost een tel.)
-OMA TRIJNTJE (telefoon): Tammo, met je oma. Kom naar de Noorderhaven. Wil je eerlijk winnen, dan heb je mijn recept nodig. [NIEUW]
+OMA TRIJNTJE (telefoon): Tammo, met Oma Trijntje. Kom naar de Noorderhaven. Wil je eerlijk winnen, dan heb je mijn recept nodig. [NIEUW]
 TAMMO: Fatbikes tellen niet als fiets, oma. [BEHOUDEN]
 OMA TRIJNTJE (telefoon): Loop jij daar heelhuids doorheen, jong, dan vertel ik je iets over die bal. [BEHOUDEN]
 OMA TRIJNTJE (telefoon): Zeg dat maar tegen hen. Lopen, jong. [BEHOUDEN]
@@ -123,7 +123,7 @@ TESSA: Jij weet niet hoe lang ze dat al zegt. [NIEUW]
 
 ## [N5] De boerderij in Warffum – Hogeland, Warffum – te voet
 (regie: woensdagochtend. Hoeve Zeldenrust op de dijk: een bord aan het hek, kippen, een koe die niet weg wil. Tammo draagt een mand eieren van Beppe. Tessa loopt het erf op alsof ze er nooit is weggegaan. Tegen het hek leunt een oude man in pet en laarzen; aan de overkant tilt een buurman melkbussen.)
-TESSA: Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat Beppe me meenam. [NIEUW]
+TESSA: Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat ik acht was. [NIEUW]
 TAMMO: Dat wist ik niet. [NIEUW]
 TESSA: Je vroeg nooit naar mijn jeugd. Alleen of er internet was. [NIEUW]
 TAMMO: Wie staat daar bij het hek? [NIEUW]
@@ -287,7 +287,7 @@ GEESJE: Behalve de mijne. Mijn kippen hebben geen contract. [NIEUW]
 TESSA: Mijn vader had kippen. Ik sorteerde eieren voor ik kon lezen. [NIEUW]
 TAMMO: Vijf jaar. En dat zeg je nu pas? [NIEUW]
 TESSA: Je vroeg niet naar de kippen. [NIEUW]
-GEESJE: Zijn oma, Gerda, belt Trijntje elk jaar op haar verjaardag. {pause=0.7} [NIEUW]
+GEESJE: Jelles oma, Gerda, belt Trijntje elk jaar op haar verjaardag. {pause=0.7} [NIEUW]
 GEESJE: Ze zeggen dan allebei niks. [NIEUW]
 GEESJE: Jullie brengen ze heel naar de kerkkelder in Usquert. Daar is het koel, en daar komt Jelle niet. [NIEUW]
 TESSA: Heel, Tammo. Niet rap. Heel. [NIEUW]
@@ -549,7 +549,7 @@ APP RIKUS→TAMMO (stil): Je moet naar Warffum. Oma heeft het gezegd. [NIEUW]
 APP TESSA→TAMMO (stil): Oma slaapt in mijn bed. Haar kamer wordt geschilderd. [NIEUW]
 APP TAMMO→TESSA (stil): Dan neem ik de bank. [NIEUW]
 APP TESSA→TAMMO (stil): Het is mijn bed, dus ik neem de bank. [NIEUW]
-APP TAMMO→TESSA (stil): Het is mijn oma, dus ik. [NIEUW]
+APP TAMMO→TESSA (stil): Het is jouw oma, dus ik ben gast. [NIEUW]
 APP TESSA→TAMMO (stil): Dan allebei, met een deken ertussen. [NIEUW]
 APP TAMMO→TESSA (stil): Ik haal de dekens. Twee. [NIEUW]
 APP MEM→TESSA (stil): Famke. Is de jongen al je man? Ik vraag voor een vriendin. [NIEUW]

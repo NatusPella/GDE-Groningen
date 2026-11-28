@@ -885,3 +885,41 @@ Hoort bij de hoofdstuklijn H11 tot en met H16 en het slot. Gegenereerd uit `game
 | Spreker | Regel | Stem |
 |---|---|---|
 | Tammo | Op de achterkant staat: straks. Met een vinkje. | bestaande stem |
+
+## Koude lezer 28-11: gewijzigde en nieuwe regels
+
+Door de koude-lezerronde genoteerd (zie [KOUDE-LEZER-28-11.md](KOUDE-LEZER-28-11.md)), niet ingesproken: er is geen audio gegenereerd. De regels hieronder zijn tekst, tot de TTS-ronde ze opneemt (`textOnly`). Een regel met "had opname" had waarschijnlijk een clip met de oude tekst (de bouwtelling meldt 17 verloren opnames; de tabel markeert voorzichtig): die clip hoort niet meer bij deze tekst en moet opnieuw worden opgenomen. Ook het Gronings in `scripts/gronings_spoken.json` (regel "Tammo, met je oma") moet bij de opname worden bijgewerkt.
+
+| Scène | Spreker | Kanaal | Tekst | Status |
+|---|---|---|---|---|
+| C00.3 | Tessa | stem | Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. En eerst moeten we officieel mogen werken: een werkbewijs van het Loket, morgen voor twaalf uur. | herschreven, had opname |
+| M02.3 | Tessa | stem | Contant. Het Loket gaat om tien uur open. Eerst een werkbewijs, dan de inschrijving. | herschreven, had opname |
+| M03.1 | Tessa | stem | Eén formulier, één stempel, en we mogen officieel werken. Voor twaalf uur. Hoe moeilijk kan dat zijn? | herschreven, had opname |
+| M03.2 | Bewaarder | stem | Tot na het Ontzet, het stadsfeest waar de Snackprijs wordt uitgereikt. Alleen Berend Bos bedankte, want hij heeft een bakkie. | herschreven, had opname |
+| M03.4 | Tessa | stem | En de inschrijving voor de Snackprijs? | nieuw |
+| M03.4 | Loketbediende | stem | Die opent later. Het bord hangt er nog niet. | nieuw |
+| M03.4 | Tessa | stem | Dan bewaren we het geld. Nu de Grote Markt: daar hoor je wat de stad doet. | herschreven, had opname |
+| J1 | Tessa | stem | Zeven brieven, voor T. Wierenga en T. Mulder. Allemaal van de gemeente. Allemaal van vanochtend. | herschreven, had opname |
+| J1 | Tammo | stem | Wierenga, dat ben ik. | nieuw |
+| J1 | Tessa | stem | Onderaan elke brief staat zijn eigen Verordening Eerste Aanvraag: wie het eerst aanvraagt, gaat voor. | nieuw |
+| J1 | Tammo | stem | Dan zijn wij te laat. | nieuw |
+| R1.1 | Jelle | radio | Jelle Terpstra, Us Mem Snacks. Mijn methode heet plakjes, als salami: elke dag één, tot alles van mij is. | herschreven, had opname |
+| M01.6 | Tessa | stem | Goud, Tammo. Trede twee van zijn complimentenladder. Van Berend is dat een medaille. | herschreven, had opname |
+| h8-rubberboot | Kapitein Klaas | stem | Bij het hengelen werd zij groen. Vandaag leer je sturen. | nieuw (tekst) |
+| h8-rubberboot | Kapitein Klaas | stem | Aanlegtouw van mijn eigen boot. Geef je pols maar. | nieuw (tekst) |
+| M04.3 | Tessa | stem | Pompeblêden, de blaadjes uit de Friese vlag. Een Fries. En hij telt die alarmen alsof ze van hem zijn. | herschreven, had opname |
+| M07.1 | Tessa | stem | Die staat onder een doek in het museum. Het vet niet. | herschreven, had opname |
+| M08.1 | Oma Trijntje | telefoon | Tammo, met Oma Trijntje. Kom naar de Noorderhaven. Wil je eerlijk winnen, dan heb je mijn recept nodig. | herschreven, had opname (ook Gronings bijwerken; `cutscenes_akte2.js` is al aangepast) |
+| N5 | Tessa | stem | Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat ik acht was. | herschreven, had opname |
+| M09.1 | Geesje | stem | Jelles oma, Gerda, belt Trijntje elk jaar op haar verjaardag. | herschreven, had opname |
+| M12.4 | Tessa | stem | Elk plakje is iets wat hij wil kopen. Plakje vijf: de haven. Container 4471, in de Eemshaven. | herschreven, had opname |
+| O6 | Jelle | telefoon | Alles is te koop, mevrouw. Mijn bank wil omzet. Mijn oma wil een eierbal. Ik lever allebei. | herschreven, had opname |
+| O6 | Tammo | stem | Het is niet van ons. Het is van Oma. | herschreven, had opname |
+| M18.4 | Mem | telefoon | Famke. Dinsdag naar Bourtange, naar het Beleg van Berend. Jelle komt ook. | herschreven, had opname |
+| J5 | Jelle | stem | Ja, de bank. Omzet. Ja, de bank. | herschreven, had opname |
+| M22.2 | Sjabbe | telefoon | Tammo belde vannacht, via Henk. Hij pandde het horloge van zijn opa, bij mij. Dat betaalt het luik. Ik heb niks gevraagd. | herschreven, had opname |
+| M25.3 | Tessa | stem | Tammo pandde het horloge van zijn opa voor één luik. Jij biedt tien frietwagens. | herschreven, had opname |
+| h4-aaltje | Beppe | telefoon | Jonge. Je tante heeft jullie naast elkaar gezet. Ik heb het haar gevraagd. | nieuw (tekst) |
+| h16-oudwoude | Beppe | herinnering | Je tante zet jullie naast elkaar. Ik heb het haar gevraagd. | nieuw (tekst) |
+
+Stil (geen stem): A2.2 (Tammo naar Tessa) "Het is jouw oma, dus ik ben gast." en h14-perron (Tessa naar Tammo) "Te laat. Berend wacht in Ter Apel. Kom.". Op het perron zegt Tammo daarna (stem, nieuw): "Ter Apel."

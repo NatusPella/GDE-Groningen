@@ -32,7 +32,7 @@ TANTE AALTJE: Natuurlijk. [NIEUW]
 TESSA: De bel hangt. Hij hangt precies goed. [NIEUW]
 TANTE AALTJE: Hindrik zei dat jij hem zou ophangen. Hij had gelijk. [NIEUW]
 (regie: Tammo's telefoon trilt: Beppe. Tessa loopt met Aaltje mee naar de keuken om thee bij te vullen. Tammo neemt op, zacht.)
-BEPPE (telefoon): Jonge. Je tante heeft jullie op één bank gezet. Ik heb het haar gevraagd. [NIEUW]
+BEPPE (telefoon): Jonge. Je tante heeft jullie naast elkaar gezet. Ik heb het haar gevraagd. [NIEUW]
 TAMMO: Beppe. [NIEUW]
 BEPPE (telefoon): Wat? Ik vroeg om stoelen. [NIEUW]
 TAMMO: Het zijn stoelen. [NIEUW]

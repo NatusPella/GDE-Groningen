@@ -39,7 +39,7 @@ TESSA: Kom. Werk. [BEHOUDEN]
 (regie: dag. De House of Groningen, elf hoog. De Escapade met een matras op het dak en een lekke band.)
 TAMMO: Elf hoog. Met een lift. Ik voel me rijk. [BEHOUDEN]
 TESSA: Je bent niet rijk, Tammo. Je bent huisgenoot. [BEHOUDEN]
-TESSA: Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant, uiterlijk morgen om twaalf uur. [NIEUW]
+TESSA: Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. En eerst moeten we officieel mogen werken: een werkbewijs van het Loket, morgen voor twaalf uur. [NIEUW]
 TAMMO: Honderdvijftig euro. Vandaag. [NIEUW]
 TESSA: Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band. [NIEUW]
 TESSA: Dus we lenen een bakkie. Rijden, niet praten. [NIEUW]
@@ -123,7 +123,7 @@ TESSA: Op mijn pas. Die pin ik morgenochtend, dan gaan we naar het Loket. [NIEUW
 ## [M01.6] Nul krassen, vijftienhonderd punten: outro – Stad, Boterdiep – Berends bakkie
 (regie: Berend loopt om het bakkie heen.)
 BEREND: …Goud. [BEHOUDEN]
-TESSA: Goud, Tammo. Van Berend is dat een medaille. [NIEUW]
+TESSA: Goud, Tammo. Trede twee van zijn complimentenladder. Van Berend is dat een medaille. [NIEUW]
 BEREND: Overdrijf niet. Er was hier trouwens al een Fries die mijn bakkie wilde kopen. Contant, uit een klomp. Een blauw colbert, in augustus. [BEHOUDEN]
 TAMMO: Wat moet een Fries met jouw bakkie? [BEHOUDEN]
 BEREND: Ik zei nee, want nul krassen. Hier, jullie vijftig euro, voor de rit. …Moi. [NIEUW]
@@ -219,7 +219,7 @@ SJABBE: Alles wat met frituren te maken heeft. En hij vroeg waar het museum alar
 TESSA: Het museum. De Gouden Eierbal, de wisselprijs. {ov=0.3} [NIEUW]
 SJABBE: Achttien karaat. Ik vraag niks. Ik zeg alleen: wie hem eerst heeft, heeft hem. [BEHOUDEN]
 (regie: Tessa pint bij de automaat naast de winkel honderdvijftig euro.)
-TESSA: Contant. Het Loket gaat om tien uur open. Nu hoeven we alleen nog in te schrijven. [NIEUW]
+TESSA: Contant. Het Loket gaat om tien uur open. Eerst een werkbewijs, dan de inschrijving. [NIEUW]
 
 ## [M02.4] Even pinnen: herhaling – Stad, Pand & Poen – Escapade
 SJABBE: Weer een automaat? Dit wordt een gewoonte. Een goede. [BEHOUDEN]
@@ -284,12 +284,15 @@ VELDKAMP: Zo. [NIEUW]
 
 ## [J1] Post van de gemeente – Stad, Paddepoel, de flat – te voet
 (regie: middag, de flat in Paddepoel. Op de mat ligt een stapel brieven van de gemeente, bijna een bouwpakket. Tessa sorteert, Tammo zet thee.)
-TESSA: Zeven brieven. Allemaal van de gemeente. Allemaal van vanochtend. [NIEUW]
+TESSA: Zeven brieven, voor T. Wierenga en T. Mulder. Allemaal van de gemeente. Allemaal van vanochtend. [NIEUW]
+TAMMO: Wierenga, dat ben ik. [NIEUW]
 TAMMO: Dat is veel aandacht. [NIEUW]
 TESSA: Eén afzender: J. Terpstra, voorzitter van de Commissie Standplaatsen Noord. Die van het bord op de Vismarkt. [NIEUW]
 TESSA: "Bezwaar tegen uw parkeervergunning, ingediend door J. Terpstra." [NIEUW]
 TAMMO: Wij hebben nog geen bezwaar. [NIEUW]
 TESSA: Dat is het probleem. Hij was eerder. [NIEUW]
+TESSA: Onderaan elke brief staat zijn eigen Verordening Eerste Aanvraag: wie het eerst aanvraagt, gaat voor. [NIEUW]
+TAMMO: Dan zijn wij te laat. [NIEUW]
 (regie: onderop de stapel ligt een formulier. Tammo vult zijn naam in en kijkt naar het tweede vak: partner, huisgenoot of overig.)
 TAMMO: Wat ben jij? Partner, huisgenoot of overig. [NIEUW]
 TESSA: Wat jij wil. [NIEUW]
@@ -350,7 +353,7 @@ TESSA: Iemand die het kleine lettertje leest. Voor de lol. [NIEUW]
 (regie: bewijsmoment, relatie-bijbel 3: Tessa leest het naamplaatje van de loketbediende en groet haar bij haar naam. Tammo kijkt even naar zijn schoenen en glimlacht.)
 (regie: ochtend, tien uur. Een wachtruimte met nummerautomaat, een scherm dat 4093 toont, een bord "Loket B is vandaag Loket C". Gameplay: een wachtrijpuzzel met een klok: nummer trekken, formulier halen, stempel halen, voor twaalf uur.)
 (regie: naamkaart voor de loketbediende in beeld: Loketbediende, Loket C.)
-TESSA: Eén formulier, één stempel, en we mogen officieel werken. Twaalf uur, contant. Hoe moeilijk kan dat zijn? [NIEUW]
+TESSA: Eén formulier, één stempel, en we mogen officieel werken. Voor twaalf uur. Hoe moeilijk kan dat zijn? [NIEUW]
 LOKETBEDIENDE: Nummer 4117 aan loket A. Op het scherm staat 4093. [NIEUW]
 TAMMO: Vierentwintig mensen voor ons. [NIEUW]
 TESSA: Ik haal het formulier, jij pakt de stempels. [NIEUW]
@@ -384,7 +387,7 @@ BEWAARDER: Ik bewaar de Gouden Eierbal, de wisselprijs van de Snackprijs, al sin
 LOKETBEDIENDE: Is zij er niet, dan zit Berend Bos voor. Jurylid sinds 1982. [NIEUW]
 BEWAARDER: Maar ik ben er straks niet. Meneer Terpstra nodigde mij en de vier andere juryleden uit voor een treinreis. {ov=0.4} [NIEUW]
 LOKETBEDIENDE: Met volpension. [NIEUW]
-BEWAARDER: Tot na het Ontzet. Alleen Berend Bos bedankte, want hij heeft een bakkie. [NIEUW]
+BEWAARDER: Tot na het Ontzet, het stadsfeest waar de Snackprijs wordt uitgereikt. Alleen Berend Bos bedankte, want hij heeft een bakkie. [NIEUW]
 BEWAARDER: Een bijzonder aardige man, meneer Terpstra. {pause=0.8} [NIEUW]
 TAMMO: Bijzonder. [NIEUW]
 TESSA: En wie let dan op de bal? [NIEUW]
@@ -411,14 +414,16 @@ JELLE: Ja. [NIEUW]
 LOKETBEDIENDE: Gefeliciteerd. U mag officieel werken. De rest regelt u zelf. [NIEUW]
 TESSA: Wij mogen officieel werken. [NIEUW]
 TAMMO: Dat voelt vreemd. [NIEUW]
-TESSA: Nu de Grote Markt: daar hoor je wat de stad doet. [NIEUW]
+TESSA: En de inschrijving voor de Snackprijs? [NIEUW]
+LOKETBEDIENDE: Die opent later. Het bord hangt er nog niet. [NIEUW]
+TESSA: Dan bewaren we het geld. Nu de Grote Markt: daar hoor je wat de stad doet. [NIEUW]
 
 ## [M03.5] Het Loket: herhaling – Stad, Het Loket – te voet
 LOKETBEDIENDE: Weer bij ons? Loket B is nog steeds Loket C. [NIEUW]
 
 ## [R1.1] Nachtstreek, zaterdagavond – Stad – radio
 RIKUS (radio): Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt. Ik zeg niks. [NIEUW]
-JELLE (radio): Jelle Terpstra, Us Mem Snacks. U kent mij van de plakjes: elke dag één, tot alles van mij is. [NIEUW]
+JELLE (radio): Jelle Terpstra, Us Mem Snacks. Mijn methode heet plakjes, als salami: elke dag één, tot alles van mij is. [NIEUW]
 RIKUS (radio): Dat is een duidelijk plan. Ik draai een plaat. [NIEUW]
 
 ## [h3-omroeper] De omroeper op de Grote Markt – Stad, Grote Markt – te voet
@@ -532,7 +537,7 @@ TESSA (telefoon): Hij geeft bewaker twee een eierbal. Dat is zijn koekje. [NIEUW
 ## [M04.3] Kieken van boven: outro – Stad, Stationsplein – te voet
 TESSA: Drie camera's, twee bewakers, en een stroomkast achter de fietsenstalling. [BEHOUDEN]
 TAMMO: En die trekker-limo. Vlaggetjes met rode blaadjes. [NIEUW]
-TESSA: Pompeblêden. Een Fries. En hij telt die alarmen alsof ze van hem zijn. [NIEUW]
+TESSA: Pompeblêden, de blaadjes uit de Friese vlag. Een Fries. En hij telt die alarmen alsof ze van hem zijn. [NIEUW]
 TAMMO: Hoe weet jij wat pompeblêden zijn? [BEHOUDEN]
 TESSA: Dat weet je gewoon. [BEHOUDEN]
 TAMMO: Dat weet niemand. Behalve Friezen. [BEHOUDEN]

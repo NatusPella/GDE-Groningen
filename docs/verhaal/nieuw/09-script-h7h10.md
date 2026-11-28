@@ -29,7 +29,7 @@ DRIES (telefoon): Dat zeggen ze allemaal. [NIEUW]
 
 ## [h8-rubberboot] Stuurboord en bakboord – Waddenkust, Zoutkamp, de haven – rubberboot
 (regie: vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en zijn zonnebril. Gameplay: een rondje varen in Klaas' rubberboot en aanleggen waar het mag.)
-KAPITEIN KLAAS: Gisteren zat je een uur vast op een zandplaat. Vandaag leer je sturen. [NIEUW]
+KAPITEIN KLAAS: Bij het hengelen werd zij groen. Vandaag leer je sturen. [NIEUW]
 KAPITEIN KLAAS: Stuurboord is rechts. Bakboord is links. Meer hoef je niet te weten. [NIEUW]
 TESSA: En als ik ze verwissel? [NIEUW]
 KAPITEIN KLAAS: Dan vaar je een mooie boog. [NIEUW]
@@ -43,7 +43,7 @@ JELLE: Twaalf meter verderop, bij de prullenbak. [NIEUW]
 TAMMO: Daar ligt een eend. [NIEUW]
 JELLE: De eend heeft een vergunning. [NIEUW]
 (regie: Jelle drukt een stempel op zijn klembord en loopt door. Klaas laat de boot zacht tegen de kade glijden en pakt een stuk rood-blauw touw uit zijn zak.)
-KAPITEIN KLAAS: Aanlegtouw van mijn skûtsje. Geef je pols maar. [NIEUW]
+KAPITEIN KLAAS: Aanlegtouw van mijn eigen boot. Geef je pols maar. [NIEUW]
 TESSA: Waarom? [NIEUW]
 KAPITEIN KLAAS: Wie een knoop draagt, valt niet in het water. [NIEUW]
 TESSA: Dat is bijgeloof. [NIEUW]

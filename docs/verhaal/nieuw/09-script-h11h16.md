@@ -83,8 +83,8 @@ BEPPE: Dat weet je zelf. Drink je thee. [NIEUW]
 TAMMO: Tessa! [NIEUW]
 (regie: hij blijft staan. Zij legt haar hand tegen het raam. Hij legt de zijne omhoog. Dan is de trein weg.)
 APP TAMMO→TESSA (stil): Hier. Ik ben hier. [NIEUW]
-APP TESSA→TAMMO (stil): Te laat. Morgen. [NIEUW]
-TAMMO: Morgen. [NIEUW]
+APP TESSA→TAMMO (stil): Te laat. Berend wacht in Ter Apel. Kom. [NIEUW]
+TAMMO: Ter Apel. [NIEUW]
 
 ## [h15-horloge] Een horloge terug – Stad, de Herestraat – te voet
 (regie: middag, bij de kraam van Sjabbe in de Herestraat. Tessa legt een stapeltje contant geld op de toonbank. Tammo is er niet bij.)
@@ -120,9 +120,9 @@ TANTE AALTJE: "Houd elkaar vast. – B." [NIEUW]
 OMA TRIJNTJE: Ik kende haar één middag. Eén keuken, twee oma's. Dat was genoeg. [NIEUW]
 MEM: Ze kookte zoals ze zweeg. Veel, en zonder te zeggen waarom. [NIEUW]
 JELLE: Ik blijf hier staan. Dit is niet mijn kerk. [NIEUW]
-(regie: Jelle zet zijn zonnebril af en houdt hem in zijn hand. Daarna is het stil. Tammo en Tessa staan naast elkaar bij de esdoorn en houden elkaars hand vast. Een montage van herinneringen, zonder beeld van leed: de soeppan, de tuin met duiven, één bank voor twee.)
+(regie: Jelle zet zijn zonnebril af en houdt hem in zijn hand. Daarna is het stil. Tammo en Tessa staan naast elkaar bij de esdoorn en houden elkaars hand vast. Een montage van herinneringen, zonder beeld van leed: de soeppan, de tuin met duiven, twee stoelen naast elkaar.)
 BEPPE (herinnering): Zij kijkt naar jou zoals jij naar de duiven kijkt. [NIEUW]
-BEPPE (herinnering): Je tante zet jullie op één bank. Ik heb het haar gevraagd. [NIEUW]
+BEPPE (herinnering): Je tante zet jullie naast elkaar. Ik heb het haar gevraagd. [NIEUW]
 BEPPE (herinnering): Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos. [NIEUW]
 TESSA: Ze wilde dit. Dat wij samen zijn. Ze wist het eerder dan wij. [NIEUW]
 TAMMO: Dag, beppe. [NIEUW]

@@ -160,7 +160,7 @@ TESSA: Een webbureau. [NIEUW]
 TAMMO: Dan is het niet Wiebelwerk. [NIEUW]
 TESSA: Dan is het Jelle, en iemand van binnen. [NIEUW]
 (regie: Tessa's telefoon gaat. Ze kijkt wie het is en draait zich een stap van Tammo weg.)
-MEM (telefoon): Famke. Dinsdag naar Bourtange, voor het Beleg. Jelle komt ook. [NIEUW]
+MEM (telefoon): Famke. Dinsdag naar Bourtange, naar het Beleg van Berend. Jelle komt ook. [NIEUW]
 TESSA (telefoon): Ik kom. [NIEUW]
 MEM (telefoon): Doe je jas aan. [NIEUW]
 TAMMO: Mem weer? Wat zei ze? [NIEUW]
@@ -181,7 +181,7 @@ TESSA: Geprint. [NIEUW]
 RIKUS (telefoon): Bewaar het. En trek morgen iets kleurigs aan. [NIEUW]
 
 ## [N9] Nacht op een dijk – Oldambt, de dijk bij de Dollard – Rikus' busje
-(regie: maandagnacht, na de dag van de camera's in Veendam. De politie zoekt twee Stadjers in het zwart, dus Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen lichtje in de verte, alleen sterren. Tessa ligt achterin op een matras, Tammo naast haar met zijn handen onder zijn hoofd. De radio staat zacht.)
+(regie: maandagnacht. Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen lichtje in de verte, alleen sterren. Tessa ligt achterin op een matras, Tammo naast haar met zijn handen onder zijn hoofd. De radio staat zacht.)
 RIKUS (radio): Moi, Nachtstreek. Voor wie vannacht niet thuis slaapt: de sterren zijn gratis. [NIEUW]
 TESSA: Dat daar is de Grote Beer. [NIEUW]
 TAMMO: Dat is een vliegtuig. [NIEUW]
@@ -208,7 +208,7 @@ TAMMO: Wij hebben er drie. [NIEUW]
 TESSA: Brief vier. Ik heb ze allemaal gelezen. [NIEUW]
 DEURWAARDER: Mevrouw heeft gelijk. Ik haal hem eraf. [NIEUW]
 (regie: Jelles telefoon gaat. Hij kijkt naar het scherm en draait zich half af.)
-JELLE: Ja, moeder. Omzet. Ja, moeder. [NIEUW]
+JELLE: Ja, de bank. Omzet. Ja, de bank. [NIEUW]
 (regie: Douwe geeft Jelle zonder een woord een broodtrommel. Jelle klapt hem open: een eierbal in een servet, nog warm.)
 JELLE: ...Ze houdt hem altijd warm. [NIEUW]
 TAMMO: Je kijkt raar. [NIEUW]

@@ -571,11 +571,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant, uiterlijk morgen om twaalf uur.",
+     "text": "Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. En eerst moeten we officieel mogen werken: een werkbewijs van het Loket, morgen voor twaalf uur.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -1236,11 +1235,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Goud, Tammo. Van Berend is dat een medaille.",
+     "text": "Goud, Tammo. Trede twee van zijn complimentenladder. Van Berend is dat een medaille.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -2025,11 +2023,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Contant. Het Loket gaat om tien uur open. Nu hoeven we alleen nog in te schrijven.",
+     "text": "Contant. Het Loket gaat om tien uur open. Eerst een werkbewijs, dan de inschrijving.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]
@@ -2493,12 +2490,19 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Zeven brieven. Allemaal van de gemeente. Allemaal van vanochtend.",
+     "text": "Zeven brieven, voor T. Wierenga en T. Mulder. Allemaal van de gemeente. Allemaal van vanochtend.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wierenga, dat ben ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -2547,6 +2551,23 @@
      "textOnly": false,
      "rec": "lines",
      "voice": "Anita"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Onderaan elke brief staat zijn eigen Verordening Eerste Aanvraag: wie het eerst aanvraagt, gaat voor.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dan zijn wij te laat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -2966,7 +2987,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Eén formulier, één stempel, en we mogen officieel werken. Twaalf uur, contant. Hoe moeilijk kan dat zijn?",
+     "text": "Eén formulier, één stempel, en we mogen officieel werken. Voor twaalf uur. Hoe moeilijk kan dat zijn?",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -3246,11 +3267,10 @@
     {
      "speaker": "Mevrouw Hoving",
      "key": "bewaarder",
-     "text": "Tot na het Ontzet. Alleen Berend Bos bedankte, want hij heeft een bakkie.",
+     "text": "Tot na het Ontzet, het stadsfeest waar de Snackprijs wordt uitgereikt. Alleen Berend Bos bedankte, want hij heeft een bakkie.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Mevrouw Hoving",
@@ -3467,7 +3487,24 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Nu de Grote Markt: daar hoor je wat de stad doet.",
+     "text": "En de inschrijving voor de Snackprijs?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Loketbediende",
+     "key": "loketbediende",
+     "text": "Die opent later. Het bord hangt er nog niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan bewaren we het geld. Nu de Grote Markt: daar hoor je wat de stad doet.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -3522,11 +3559,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "Jelle Terpstra, Us Mem Snacks. U kent mij van de plakjes: elke dag één, tot alles van mij is.",
+     "text": "Jelle Terpstra, Us Mem Snacks. Mijn methode heet plakjes, als salami: elke dag één, tot alles van mij is.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Rikus",
@@ -4324,11 +4360,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Pompeblêden. Een Fries. En hij telt die alarmen alsof ze van hem zijn.",
+     "text": "Pompeblêden, de blaadjes uit de Friese vlag. Een Fries. En hij telt die alarmen alsof ze van hem zijn.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -6212,7 +6247,7 @@
    "kind": "intro",
    "gameplay": "banden van de bewakingswagens doorsteken, de tankwagen kapen en naar de Oosterpoort rijden. Tessa's telefoon gaat: Jelle weet dat ze er zijn, ze staan op zijn camera.",
    "regie": [
-    "dinsdag 18 augustus, ochtend, na een dag onderduiken. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen \"Us Mem Vet\" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers: US MEM SNACKS, EXCLUSIEF LEVERANCIER. De hele stad staat in de rij met lege pannen. Gameplay: banden van de bewakingswagens doorsteken, de tankwagen kapen en naar de Oosterpoort rijden. Tessa's telefoon gaat: Jelle weet dat ze er zijn, ze staan op zijn camera."
+    "dinsdag 18 augustus, ochtend. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen \"Us Mem Vet\" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers: US MEM SNACKS, EXCLUSIEF LEVERANCIER. De hele stad staat in de rij met lege pannen. Gameplay: banden van de bewakingswagens doorsteken, de tankwagen kapen en naar de Oosterpoort rijden. Tessa's telefoon gaat: Jelle weet dat ze er zijn, ze staan op zijn camera."
    ],
    "lines": [
     {
@@ -6257,11 +6292,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Die zijn we kwijt. Het vet nog niet.",
+     "text": "Die staat onder een doek in het museum. Het vet niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -6639,11 +6673,10 @@
     {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
-     "text": "Tammo, met je oma. Kom naar de Noorderhaven. Wil je eerlijk winnen, dan heb je mijn recept nodig.",
+     "text": "Tammo, met Oma Trijntje. Kom naar de Noorderhaven. Wil je eerlijk winnen, dan heb je mijn recept nodig.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -7147,7 +7180,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat Beppe me meenam.",
+     "text": "Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat ik acht was.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -8372,14 +8405,13 @@
     {
      "speaker": "Geesje",
      "key": "geesje",
-     "text": "Zijn oma, Gerda, belt Trijntje elk jaar op haar verjaardag.",
+     "text": "Jelles oma, Gerda, belt Trijntje elk jaar op haar verjaardag.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
+     "textOnly": true,
      "form": {
       "pause": 0.7
-     },
-     "rec": "lines"
+     }
     },
     {
      "speaker": "Geesje",
@@ -10594,7 +10626,7 @@
      "speaker": "Tammo",
      "from": "TAMMO",
      "to": "TESSA",
-     "text": "Het is mijn oma, dus ik.",
+     "text": "Het is jouw oma, dus ik ben gast.",
      "tag": "NIEUW",
      "channel": "app-stil",
      "textOnly": true,
@@ -11795,11 +11827,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Plakje vijf: de haven. Vannacht, Eemshaven, container 4471.",
+     "text": "Elk plakje is iets wat hij wil kopen. Plakje vijf: de haven. Container 4471, in de Eemshaven.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -12329,11 +12360,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "Alles is te koop, mevrouw. Mijn moeder wil omzet. Mijn oma wil een eierbal. Ik lever allebei.",
+     "text": "Alles is te koop, mevrouw. Mijn bank wil omzet. Mijn oma wil een eierbal. Ik lever allebei.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Jelle Terpstra",
@@ -12348,11 +12378,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Het is niet eens van ons. Het is van mijn oma.",
+     "text": "Het is niet van ons. Het is van Oma.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -16625,11 +16654,10 @@
     {
      "speaker": "Mem Terpstra",
      "key": "mem",
-     "text": "Famke. Dinsdag naar Bourtange, voor het Beleg. Jelle komt ook.",
+     "text": "Famke. Dinsdag naar Bourtange, naar het Beleg van Berend. Jelle komt ook.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -16798,7 +16826,7 @@
    "step": "N9",
    "kind": "key",
    "regie": [
-    "maandagnacht, na de dag van de camera's in Veendam. De politie zoekt twee Stadjers in het zwart, dus Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen lichtje in de verte, alleen sterren. Tessa ligt achterin op een matras, Tammo naast haar met zijn handen onder zijn hoofd. De radio staat zacht.",
+    "maandagnacht. Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen lichtje in de verte, alleen sterren. Tessa ligt achterin op een matras, Tammo naast haar met zijn handen onder zijn hoofd. De radio staat zacht.",
     "ze wijst. Hij kijkt naar haar vinger, niet naar de lucht.",
     "een lange stilte. Ze draait haar hoofd. Er is nog maar een hand tussen hun gezichten. Buiten klinkt zacht gemekker: een schaap staat in de open achterdeur, kauwend, en kijkt van de een naar de ander.",
     "allebei lachen. Het schaap loopt weg met de sok. Het moment is voorbij en geen van beiden zegt er iets over."
@@ -17006,11 +17034,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "Ja, moeder. Omzet. Ja, moeder.",
+     "text": "Ja, de bank. Omzet. Ja, de bank.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Jelle Terpstra",
@@ -19836,11 +19863,10 @@
     {
      "speaker": "Sjabbe",
      "key": "sjabbe",
-     "text": "Tammo belde vannacht, via Henk. Hij verkocht het horloge van zijn opa, via Bert. Dat betaalt het luik. Ik heb niks gevraagd.",
+     "text": "Tammo belde vannacht, via Henk. Hij pandde het horloge van zijn opa, bij mij. Dat betaalt het luik. Ik heb niks gevraagd.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -21547,11 +21573,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Tammo verkocht het horloge van zijn opa voor één luik. Jij biedt tien frietwagens.",
+     "text": "Tammo pandde het horloge van zijn opa voor één luik. Jij biedt tien frietwagens.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -27164,7 +27189,7 @@
      "speaker": "Tessa",
      "from": "TESSA",
      "to": "TAMMO",
-     "text": "Te laat. Morgen.",
+     "text": "Te laat. Berend wacht in Ter Apel. Kom.",
      "tag": "NIEUW",
      "channel": "app-stil",
      "textOnly": true,
@@ -27173,7 +27198,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Morgen.",
+     "text": "Ter Apel.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -27360,7 +27385,7 @@
    "kind": "key",
    "regie": [
     "alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen een steen met bloemen aan de voet van de esdoorn. Naamkaart: TANTE AALTJE, de dochter van Beppe. Tante Aaltje houdt een briefje vast. Oma Trijntje en Mem staan bij het hek. Jelle blijft voor de kerk staan.",
-    "Jelle zet zijn zonnebril af en houdt hem in zijn hand. Daarna is het stil. Tammo en Tessa staan naast elkaar bij de esdoorn en houden elkaars hand vast. Een montage van herinneringen, zonder beeld van leed: de soeppan, de tuin met duiven, één bank voor twee.",
+    "Jelle zet zijn zonnebril af en houdt hem in zijn hand. Daarna is het stil. Tammo en Tessa staan naast elkaar bij de esdoorn en houden elkaars hand vast. Een montage van herinneringen, zonder beeld van leed: de soeppan, de tuin met duiven, twee stoelen naast elkaar.",
     "Tessa knijpt in zijn hand. De camera blijft op hun handen. Een duif landt op de muur."
    ],
    "lines": [
@@ -27424,7 +27449,7 @@
     {
      "speaker": "Beppe",
      "key": "beppe",
-     "text": "Je tante zet jullie op één bank. Ik heb het haar gevraagd.",
+     "text": "Je tante zet jullie naast elkaar. Ik heb het haar gevraagd.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -27713,7 +27738,7 @@
     {
      "speaker": "Beppe",
      "key": "beppe",
-     "text": "Jonge. Je tante heeft jullie op één bank gezet. Ik heb het haar gevraagd.",
+     "text": "Jonge. Je tante heeft jullie naast elkaar gezet. Ik heb het haar gevraagd.",
      "tag": "NIEUW",
      "channel": "telefoon",
      "textOnly": true
@@ -28304,7 +28329,7 @@
     {
      "speaker": "Kapitein Klaas",
      "key": "klaas",
-     "text": "Gisteren zat je een uur vast op een zandplaat. Vandaag leer je sturen.",
+     "text": "Bij het hengelen werd zij groen. Vandaag leer je sturen.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -28411,7 +28436,7 @@
     {
      "speaker": "Kapitein Klaas",
      "key": "klaas",
-     "text": "Aanlegtouw van mijn skûtsje. Geef je pols maar.",
+     "text": "Aanlegtouw van mijn eigen boot. Geef je pols maar.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true

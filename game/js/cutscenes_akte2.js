@@ -115,8 +115,8 @@ export const SPECS_AKTE2 = {};
     props: { ...life.props },
     open: [{ actor: 'tessa', face: 'actor:tammo' }, ...life.cues],
     beats: [
-      { on: 'Tammo, met je oma', actor: 'tessa', anim: 'point' },
-      { on: 'Tammo, met je oma', dt: 0.3, actor: 'tessa', face: 'prop:fb1f' },
+      { on: 'Tammo, met Oma Trijntje', actor: 'tessa', anim: 'point' },
+      { on: 'Tammo, met Oma Trijntje', dt: 0.3, actor: 'tessa', face: 'prop:fb1f' },
       { on: 'Fatbikes tellen niet', actor: 'tammo', anim: 'shrug' },
       { on: 'Loop jij daar', actor: 'tammo', anim: 'phone' },
       { on: 'Loop jij daar', dt: 0.4, actor: 'tessa', anim: 'laugh' },
