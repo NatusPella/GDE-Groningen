@@ -202,6 +202,7 @@ import { initSikkomFeed, updateSikkomFeed } from './sikkomfeed.js';
 import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld } from './loadlogic.js';
+import { bootErrorText } from './loaderror.js';
 import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
 import { initPigeonSpots, updatePigeonSpots, tryPigeonSpotInteract } from './pigeonspots.js';
@@ -1625,7 +1626,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
 boot().catch((err) => {
   // #749: ook een afgebroken boot krijgt de zichtbare fout met de herlaadknop
   stopBootWatchdog();
-  showBootFailure(err && err.message ? err.message : String(err));
+  showBootFailure(bootErrorText(err));
   console.error(err);
 });
 

@@ -64,7 +64,9 @@ export function createSimHost(opts = {}) {
   }
 
   return {
-    init(roads, seed = 1) { journal = []; send({ type: MSG.INIT, seed, roads }); },
+    // Alleen { id, pts }: buildSimRoads geeft ook het echte wegobject mee (voor roadOf), en dat is niet te klonen
+    // (een luifel met een functie gaf een DataCloneError, waarna de werker stilletjes op de hoofdthread draaide).
+    init(roads, seed = 1) { journal = []; send({ type: MSG.INIT, seed, roads: roads.map((r) => ({ id: r.id, pts: r.pts })) }); },
     spawn(agents) { send({ type: MSG.SPAWN, agents }); },
     despawn(ids) { send({ type: MSG.DESPAWN, ids }); },
     // Asks for one step; skipped (and counted) while the previous one is still out.
