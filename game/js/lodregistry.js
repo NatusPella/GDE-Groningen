@@ -26,7 +26,7 @@ export const LOD_KINDS = {
   building: { lod: { grenzen: [170], band: 14 }, minCut: [0.5], wie: 'gebouwen: detail tot de detailring, daarna de verre laag (farlod.js); nog geen dither-overgang' },
   person: { lod: { grenzen: [25, 60], band: 5, weg: 140 }, minCut: [0.35, 0.6], wie: 'personen (agent personages): lodForSkinned' },
   animal: { lod: { grenzen: [25, 70], band: 6, weg: 160 }, minCut: [0.35, 0.6], wie: 'dieren (agent dieren): lodForSkinned of makeLodInstanced' },
-  vehicle: { lod: { grenzen: [35, 90], band: 8, weg: 450 }, minCut: [0.35, 0.6], wie: 'auto\'s, bussen, de vet-truck (agent voertuigen): DitherLOD (lod3d.js) of makeLodObject' },
+  vehicle: { lod: { grenzen: [42, 100], band: 8, weg: 450 }, minCut: [0.35, 0.6], wie: 'auto\'s, bussen, de vet-truck (agent voertuigen): DitherLOD (lod3d.js) of makeLodObject' },
   interior: { lod: { grenzen: [10, 22], band: 3, weg: 40 }, minCut: [0.35, 0.6], wie: 'interieurprops (agent interieur): makeLodInstanced' },
 };
 // voor de audit en de afstandsfuncties: heeft de soort een weg-afstand (verdwijnt het model voorbij de laatste afstand)?
