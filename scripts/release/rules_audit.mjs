@@ -35,7 +35,7 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CONTENT = /^(?:game|web)\//;
 const GAME_JS = /^game\/js\/.+\.(?:m?js|cjs)$/;
 const CODE_FILE = /\.(?:m?js|cjs|ts|py|sh|bat|ps1|json|ya?ml)$/i;
-const TOOLING = /^(?:scripts\/|\.github\/)/;
+const TOOLING = /^(?:scripts\/|\.github\/|docs\/reviews\/)/;
 const TEST_FILE = /(?:^|\/)[^/]*_test\.(?:mjs|cjs|js)$/;
 const isTooling = (file) => TOOLING.test(file) || TEST_FILE.test(file);
 
