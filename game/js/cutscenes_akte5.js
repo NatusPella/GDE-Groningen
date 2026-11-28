@@ -179,7 +179,7 @@ S.F5 = {
     { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
     // ze zitten (kop op ca. 1,1 m): een gewone close mikt te hoog, dus eigen standpunten met een kijkhoogte
     { on: 'Vijf woorden', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },
-    { on: 'Kon veel minder', dt: 0.1, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
+    { on: 'Kon veel minder', dt: -0.2, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
   ],
   wide: WIDE([-0.8, 0.4, 1.9], [0.4, 0.2, 1.5], 'mid:tammo,tessa@0.9'),
 };

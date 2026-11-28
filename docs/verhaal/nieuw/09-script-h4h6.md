@@ -58,7 +58,7 @@ TAMMO: Zonder kras. [NIEUW]
 TESSA: Zonder kras. [NIEUW]
 
 ## [h6-bord] Geen bord langs de weg – Hogeland, Warffum, het sportpark van De Hoekers – te voet
-(regie: een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Tessa heeft schoenen met nog stickers; Tammo houdt haar tas vast. Hayo komt aanfietsen met zijn bakfiets en de megafoon.)
+(regie: een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Naamkaart: ALBERT TEUBEN, voorzitter van De Hoekers, bij zijn eerste regel. Tessa heeft schoenen met nog stickers; Tammo houdt haar tas vast. Hayo komt aanfietsen met zijn bakfiets en de megafoon.)
 ALBERT: Dit bord komt langs de weg. DE HOEKERS, WELKOM. Dan weet iedereen waar we spelen. [NIEUW]
 HAYO: Hoort, hoort! Besluit zestien van de Commissie Standplaatsen Noord. [NIEUW]
 HAYO: Geen bord langs de weg voor De Hoekers. [NIEUW]

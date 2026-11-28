@@ -127,7 +127,7 @@ function startRide(w, c) {
   if (p) { p.vx = 0; p.vy = 0; p.inVehicle = null; }
   c.maxZ = c.flight.z; c.startX = c.x; c.startY = c.y; c.airT = 0;
   syncBodies(w, c);
-  w.addMessage('In de ballon: {SPACE} brandt en stijgt, {SHIFT} opent de klep en daalt. {E} stapt uit zodra je op de grond staat. Sturen doet de wind.', 6, { kind: 'tip', key: 'ballon-keys' });
+  w.addMessage('Ballon: {SPACE} stijgt, {SHIFT} daalt, {E} stapt uit op de grond. De wind stuurt.', 6, { kind: 'tip', key: 'ballon-keys' });
 }
 
 // Het lichaam van de speler en zijn metgezel hangen in de mand.

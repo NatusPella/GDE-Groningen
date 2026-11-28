@@ -123,7 +123,7 @@ TAMMO: Elf hoog. Met een lift. Ik voel me rijk. [BEHOUDEN]
 TESSA: Je bent niet rijk, Tammo. Je bent huisgenoot. [BEHOUDEN] *(grap, stilte)*
 
 (regie: **c3-geld.** Shot/reverse bij de auto, Tammo met een verhuisdoos; op "een lekke band" een close-up op de band; de kicker op Tessa, dan Tammo's reactie.)
-TESSA: Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant, uiterlijk morgen om twaalf uur. [NIEUW]
+TESSA: Eerst geld. Meedoen aan de wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. Eerst een werkbewijs van het stadsloket, morgen voor twaalf uur. [NIEUW]
 TAMMO: Honderdvijftig euro. Vandaag. [NIEUW]
 TESSA: Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band. [NIEUW]
 TESSA: Dus we lenen een bakkie. Rijden, niet praten. [NIEUW]

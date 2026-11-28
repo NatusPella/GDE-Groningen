@@ -108,6 +108,12 @@
       "regel": "CS-T04",
       "reden": "Vijf sprekers in het Loket: de wachtrij met Jelle, de bewaarder van de wisselprijs en de loketbediende is de grap van de scène (de rij is gekocht). Jelle praat alleen in de eerste helft, de loketbediende en Mevrouw Hoving pas na zijn vertrek. Splitsen in twee scènes vraagt een nieuwe snee in de missie.",
       "akkoord": "agent akte1-eindniveau-23-11 (23-11), ter goedkeuring van de coördinator; nog niet door de eigenaar gezien"
+    },
+    {
+      "cutscene": "M03.outro",
+      "regel": "CS-T04",
+      "reden": "Vier sprekers aan het loket: de loketbediende geeft de uitslag, Jelle stempelt zijn werkbewijs zelf (H2, bijbel 28-11: zijn eerste korte ontmoeting met Tammo en Tessa), Tessa en Tammo reageren. De loketbediende praat in twee regels, Jelle in vier; splitsen in twee scènes vraagt een nieuwe snee in de missie.",
+      "akkoord": "agent releasecheck-28-11 (28-11), volgt de bijbel; nog niet door de eigenaar gezien"
     }
   ]
 }

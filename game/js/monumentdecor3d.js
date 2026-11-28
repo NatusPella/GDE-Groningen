@@ -108,9 +108,9 @@ function dropFloor(e) {
   e.vloer = null;
 }
 
-export function disposeMonumentDecor() {
+function disposeMonumentDecor() {
   for (const e of live.values()) { disposeMissionDressing(e.set); dropFloor(e); }
   live.clear();
 }
 
-export const monumentDecorLive = () => live.size;
+const monumentDecorLive = () => live.size;

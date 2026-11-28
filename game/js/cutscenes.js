@@ -269,7 +269,8 @@ const ACT_VERHUISDAG = {
     { t: 'L0+0.4', shot: 'follow', target: 'tammo', dist: 3.0, side: 0.9, h: 1.6, fov: 42 },
     { t: 'L1', shot: 'cut', at: [3.4, -3.8, 1.5], look: 'mid:tammo,tessa@1.3', fov: 42 },
     { t: 'L2', shot: 'dolly', from: [4.5, -0.2, 1.7], to: [5.8, 1.2, 1.35], look: 'tessa@1.2', fov: 30 },
-    { t: 'L2+3.5', shot: 'cut', at: [5.0, 0.4, 1.5], look: 'tessa@1.1', fov: 34 },
+    // releasecheck 28-11: Tessa's regel is langer geworden (11,8 s); een stilstaand shot mag niet langer dan de grens, dus een trage dolly
+    { t: 'L2+3.5', shot: 'dolly', from: [5.0, 0.4, 1.5], to: [5.4, 0.9, 1.45], look: 'tessa@1.1', fov: 34 },
     { t: 'L3', shot: 'cut', at: [7.2, -2.8, 1.5], look: 'tammo@1.2', fov: 26 },
     { t: 'L4', shot: 'cut', at: [3.9, 3.6, 1.5], look: 'tessa@1.2', fov: 28 },
     // tijdens L5 blijft de camera bij Tessa (L4: dezelfde plek); pas na haar regel de Escapade die wegrijdt
@@ -282,7 +283,7 @@ export const OPENING_ACTS = [ACT_TRAILER, ACT_KEUKEN, ACT_VERHUISDAG];
 // the story line each act starts at (C00.1: 0-2, C00.2: 3-24, C00.3: 25-30) and the silence around it
 const ACT_SPLIT = [0, 3, 25, Infinity];
 const ACT_LEAD = [1.2, 1.0, 1.0];
-const ACT_TAIL = [2.6, 4.2, 4.6];
+const ACT_TAIL = [2.6, 4.2, 5.6];
 
 // #662: het eerste speelbare moment moet onder de drie minuten blijven. De
 // keukenscene (C00.2) was 111 s; de regels die alleen de grap dragen en niet het

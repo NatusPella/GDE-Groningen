@@ -62,9 +62,9 @@ export function samenKeuzePlan({ aantal = 0, rol = 'host' } = {}) {
   return {
     actie: 'kies',
     eyebrow: 'Samen spelen',
-    titel: gast ? 'Kies je eigen spel' : 'Kies welke wereld je host',
+    titel: gast ? 'Kies je eigen spel' : 'Kies in welke wereld de anderen meespelen',
     loadLabel: 'Dit spel gebruiken',
-    hint: 'Host je? Dan spelen de anderen mee in de wereld die je hier kiest. Doe je mee met een code? Dan bewaart dit spel jouw eigen geld, voortgang en kleding. Er wordt niets overschreven: een nieuw spel krijgt een lege plek.',
+    hint: 'Open je het spel? Dan spelen de anderen mee in de wereld die je hier kiest. Doe je mee met een code? Dan bewaart dit spel jouw eigen geld, voortgang en kleding. Er wordt niets overschreven: een nieuw spel krijgt een lege plek.',
   };
 }
 

@@ -3878,7 +3878,7 @@ export function readyCounts(world) {
     tilesMissing: () => (m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, READY_TILE_R)).length : 0),
     tileQueue: () => (m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, READY_TILE_R) : 0),
     buildings: () => streamStat.b, roads: () => streamStat.r, prewarm: prewarmPending, countryside: countrysideQueued,
-    programs: programsPending, compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
+    programs: () => programsPending(renderer), compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
     far: () => (farLod && farLod.stats ? farLod.stats.queued : 0),
     rigsWaiting: () => (modularWaiting() ? 1 : 0),
     peopleMissing: () => { let n = 0; if (lastPedRange > 0) for (const p of world.pedestrians) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },

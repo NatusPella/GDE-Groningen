@@ -69,7 +69,7 @@ TAMMO: Dat is de lamp. [NIEUW]
 TESSA: Ja. Dat is de lamp. [NIEUW]
 
 ## [h10-euroborg] De openingswedstrijd – Stad, de Euroborg – te voet
-(regie: avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Tammo houdt Tessa's tas vast. Gameplay: de speler ziet de scène; de wedstrijd zelf volgt in de loopbaan voetbal.)
+(regie: avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Naamkaart: HILBRAND, verslaggever van de krant, bij zijn eerste regel. Tammo houdt Tessa's tas vast. Gameplay: de speler ziet de scène; de wedstrijd zelf volgt in de loopbaan voetbal.)
 HILBRAND: Hilbrand, van de krant. De Euroborg zit vol, Tessa. Jij staat op links. [NIEUW]
 TESSA: Ik zie alleen de bal. [NIEUW]
 HILBRAND: Ze zeggen dat je ook naar de lijn kijkt. [NIEUW]

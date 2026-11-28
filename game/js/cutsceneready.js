@@ -10,6 +10,7 @@
 //   env.now() ms; env.counts(regions) -> tellers per niveau (readysensors.js collectReady, plus de tegels rond elk gebied); env.warm(region);
 //   env.fade(k, ms) naar zwart (1) of terug (0); env.flags({ loading }) geeft het streamen het laadbudget onder zwart; env.schedule(fn) = volgende frame.
 import { shotRegions, createCutsceneGate, CUT } from './tileready.js';
+import { devWarn } from './devwarn.js';
 
 // De camerastanden en acteursplekken uit de bestaande scènedata (cutscript.js compileScene: .sample(t, anchor) -> { camera, actors }); één per seconde,
 // hoogstens maxN. Geen eigen scènedata nodig: dit leest alleen uit.
@@ -29,7 +30,7 @@ export function posesFromScene(scene, anchor, duration, { stepS = 1, maxN = 120 
       const actors = s.actors ? Object.values(s.actors).filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.y)).map((a) => ({ x: a.x, y: a.y })) : [];
       out.push({ position: c.position, lookAt: c.lookAt, actors });
     }
-  } catch (e) { /* een samplefout betekent alleen minder gebieden */ }
+  } catch (e) { devWarn('cutsceneready', e); /* een samplefout betekent alleen minder gebieden */ }
   return out;
 }
 
@@ -38,20 +39,20 @@ export function ensureCutsceneReady(poses, { env, shot = false, p = CUT, black =
   const cg = createCutsceneGate({ shot, p });
   let cancelled = false, blackOn = false, loadingOn = false, settled = false, res;
   const promise = new Promise((r) => { res = r; });
-  const setLoading = (on) => { if (loadingOn !== on) { loadingOn = on; try { env.flags && env.flags({ loading: on }); } catch (e) { /* alleen een vlag */ } } };
+  const setLoading = (on) => { if (loadingOn !== on) { loadingOn = on; try { env.flags && env.flags({ loading: on }); } catch (e) { devWarn('cutsceneready', e); /* alleen een vlag */ } } };
   const finish = (out) => {
     if (settled) return;
     settled = true;
     setLoading(false);
-    if (blackOn) { blackOn = false; try { env.fade && env.fade(0, p.fadeInMs ?? 260); } catch (e) { /* geen DOM */ } }
+    if (blackOn) { blackOn = false; try { env.fade && env.fade(0, p.fadeInMs ?? 260); } catch (e) { devWarn('cutsceneready', e); /* geen DOM */ } }
     res(out);
   };
-  for (const g of regions) { try { env.warm && env.warm(g); } catch (e) { /* vooruit-warm is een hulpmiddel */ } }
+  for (const g of regions) { try { env.warm && env.warm(g); } catch (e) { devWarn('cutsceneready', e); /* vooruit-warm is een hulpmiddel */ } }
   const tick = () => {
     if (cancelled || settled) return;
     let r;
     try { r = cg.tick(env.now(), env.counts(regions)); } catch (e) { finish({ ready: false, timedOut: true, waitedMs: 0, text: '', black: false, error: String(e && e.message || e) }); return; }
-    if (black && r.black && !blackOn && !r.done) { blackOn = true; try { env.fade && env.fade(1, p.fadeOutMs ?? 240); } catch (e) { /* geen DOM */ } }
+    if (black && r.black && !blackOn && !r.done) { blackOn = true; try { env.fade && env.fade(1, p.fadeOutMs ?? 240); } catch (e) { devWarn('cutsceneready', e); /* geen DOM */ } }
     if (r.black && !r.done) setLoading(true); // onder zwart wordt niet getekend: het streamen mag het laadbudget
     if (r.done) { finish({ ready: r.phase === 'ready', timedOut: r.phase === 'timeout', waitedMs: r.waitedMs, text: r.text || '', black: blackOn || r.black }); return; }
     env.schedule(tick);

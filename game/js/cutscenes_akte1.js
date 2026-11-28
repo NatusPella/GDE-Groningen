@@ -340,6 +340,8 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M03.outro'] = {
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
+    // releasecheck 28-11: de tegenshot van L12 aan dezelfde kant van de as als L11 (de loketbediende staat voor Jelle, de as sprong)
+    shotFix: [{ t: 'L12', shot: 'ots', from: 'loketbediende', target: 'tessa', dist: 1.7, side: 0.55, fov: 34 }],
     set: 'loket',
     cast: {
       loketbediende: { key: 'loketbediende', at: [4.8, 0], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips'] },
@@ -408,6 +410,8 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M04.outro'] = {
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
+    // releasecheck 28-11: bij de twee lange regels bedekte de ondertitel een kwart van de spreker (CS-R04); iets verder weg en breder
+    shotFix: [{ t: 'L2+3.66', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: -0.8, fov: 38 }, { t: 'L9+3.98', shot: 'ots', from: 'tessa', target: 'tammo', dist: 2.4, side: 0.8, fov: 38 }],
     cast: {
       bert: { key: 'bert', at: [3.8, 0.9], face: 190, anim: 'idle', gest: ['hips', 'talk'] },
       ...life.cast,

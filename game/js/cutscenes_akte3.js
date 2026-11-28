@@ -49,7 +49,7 @@ S['M12.outro'] = {
     { on: 'Je praatte de hele tijd', actor: 'tessa', anim: 'laugh' },
     { on: 'Ik had hoogtevrees', actor: 'tammo', anim: 'shrug' },
     { on: '…Hij was mooi', actor: 'tammo', anim: 'nod' },
-    { on: 'Plakje vijf', actor: 'tessa', anim: 'look' },
+    { on: 'Elk plakje is iets wat hij wil kopen', dt: 2.4, actor: 'tessa', anim: 'look' },
     { on: 'Wat zit erin', actor: 'tammo', face: 'actor:tessa' },
     { on: 'En het laatste plakje', actor: 'tammo', anim: 'point' },
     { on: 'De bewaarder', actor: 'tessa', anim: 'shrug' },

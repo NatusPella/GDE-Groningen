@@ -39,7 +39,7 @@ TESSA: Kom. Werk. [BEHOUDEN]
 (regie: dag. De House of Groningen, elf hoog. De Escapade met een matras op het dak en een lekke band.)
 TAMMO: Elf hoog. Met een lift. Ik voel me rijk. [BEHOUDEN]
 TESSA: Je bent niet rijk, Tammo. Je bent huisgenoot. [BEHOUDEN]
-TESSA: Eerst geld. Meedoen aan de Noordelijke Snackprijs kost honderdvijftig euro, contant. En eerst een werkbewijs van het Loket, morgen voor twaalf uur. [NIEUW]
+TESSA: Eerst geld. Meedoen aan de wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. Eerst een werkbewijs van het stadsloket, morgen voor twaalf uur. [NIEUW]
 TAMMO: Honderdvijftig euro. Vandaag. [NIEUW]
 TESSA: Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band. [NIEUW]
 TESSA: Dus we lenen een bakkie. Rijden, niet praten. [NIEUW]
@@ -123,7 +123,7 @@ TESSA: Op mijn pas. Die pin ik morgenochtend, dan gaan we naar het Loket. [NIEUW
 ## [M01.6] Nul krassen, vijftienhonderd punten: outro – Stad, Boterdiep – Berends bakkie
 (regie: Berend loopt om het bakkie heen.)
 BEREND: …Goud. [BEHOUDEN]
-TESSA: Goud, Tammo. Trede twee van zijn complimentenladder. Van Berend is dat een medaille. [NIEUW]
+TESSA: Goud, Tammo. Van Berend is dat een medaille. [NIEUW]
 BEREND: Overdrijf niet. Er was hier trouwens al een Fries die mijn bakkie wilde kopen. Contant, uit een klomp. Een blauw colbert, in augustus. [BEHOUDEN]
 TAMMO: Wat moet een Fries met jouw bakkie? [BEHOUDEN]
 BEREND: Ik zei nee, want nul krassen. Hier, jullie vijftig euro, voor de rit. …Moi. [NIEUW]

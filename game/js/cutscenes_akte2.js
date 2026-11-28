@@ -57,9 +57,9 @@ export const SPECS_AKTE2 = {};
       { on: 'Eén klomp voor een stad', actor: 'tammo', face: 'actor:tessa' },
       { on: 'Zonder vet bakt', actor: 'tessa', anim: 'point' },
       { on: 'En de bal?', actor: 'tammo', face: 'actor:tessa' },
-      { on: 'Die zijn we kwijt', actor: 'tessa', face: 'actor:tammo' },
-      { on: 'Die zijn we kwijt', dt: 0.3, actor: 'tessa', anim: 'shrug' },
-      { on: 'Die zijn we kwijt', dt: 1.8, actor: 'pan3', anim: 'shake' },
+      { on: 'Die staat onder een doek', actor: 'tessa', face: 'actor:tammo' },
+      { on: 'Die staat onder een doek', dt: 0.3, actor: 'tessa', anim: 'shrug' },
+      { on: 'Die staat onder een doek', dt: 1.8, actor: 'pan3', anim: 'shake' },
       // the plan: peek round the wall, then creep towards the tyres
       { on: 'Banden stuk', actor: 'tessa', anim: 'point' },
       { on: 'Banden stuk', dt: 0.3, actor: 'tessa', face: 'prop:wacht1' },
@@ -248,6 +248,7 @@ export const SPECS_AKTE2 = {};
   SPECS_AKTE2['M10.intro'] = {
     // regieronde #1325: Jelle komt aan; tegenspraak van voren over de schouder, Durk loopt om de neus van de limo heen; hard zijlicht
     // H5 (28-11): Jelle blijft bij het achterraam en overhandigt zijn brief; Durk en Douwe stappen uit en staan bij de neus van de limo
+    // (releasecheck 28-11: Jelle staat aan de zuidkant van de limo, vrij van de romp, zodat de camera hem niet door de limo heen filmt, CS-C12)
     coverage: 'ots',
     light: 'spanning',
     // de drie stappen aan de zijkant van de limo uit (de deuren), niet midden uit de romp (de limo ligt op x 5,8 tot 11,4, y 3 tot 5)

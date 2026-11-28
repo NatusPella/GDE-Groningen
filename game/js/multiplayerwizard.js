@@ -83,7 +83,7 @@ export function wizTerug(lobby, wz) {
 }
 
 // Na een Terug uit stap 3 (de lobby valt dan op zijn beginscherm) wil de speler stap 2 terug, niet de keuze.
-export const naTerugRol = (lobbyVoor) => (lobbyVoor && lobbyVoor.rol) || null;
+const naTerugRol = (lobbyVoor) => (lobbyVoor && lobbyVoor.rol) || null;
 
 // Wat de wizard zelf van de staat bewaart.
 export function reduceWizard(wz, ev) {

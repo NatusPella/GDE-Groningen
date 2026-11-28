@@ -571,7 +571,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Eerst geld. Meedoen aan de Noordelijke Snackprijs kost honderdvijftig euro, contant. En eerst een werkbewijs van het Loket, morgen voor twaalf uur.",
+     "text": "Eerst geld. Meedoen aan de wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. Eerst een werkbewijs van het stadsloket, morgen voor twaalf uur.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -1235,10 +1235,11 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Goud, Tammo. Trede twee van zijn complimentenladder. Van Berend is dat een medaille.",
+     "text": "Goud, Tammo. Van Berend is dat een medaille.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -6890,6 +6891,14 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat dan, oma?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Oma Trijntje",
@@ -27912,7 +27921,7 @@
    "step": "h6-bord",
    "kind": "key",
    "regie": [
-    "een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Tessa heeft schoenen met nog stickers; Tammo houdt haar tas vast. Hayo komt aanfietsen met zijn bakfiets en de megafoon.",
+    "een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Naamkaart: ALBERT TEUBEN, voorzitter van De Hoekers, bij zijn eerste regel. Tessa heeft schoenen met nog stickers; Tammo houdt haar tas vast. Hayo komt aanfietsen met zijn bakfiets en de megafoon.",
     "Hayo rinkelt en fietst weg. Albert hangt het bord aan het hek. Tessa zoekt haar tas en Tammo houdt hem al omhoog."
    ],
    "lines": [
@@ -28612,7 +28621,7 @@
    "kind": "key",
    "gameplay": "de speler ziet de scène; de wedstrijd zelf volgt in de loopbaan voetbal.",
    "regie": [
-    "avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Tammo houdt Tessa's tas vast. Gameplay: de speler ziet de scène; de wedstrijd zelf volgt in de loopbaan voetbal.",
+    "avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Naamkaart: HILBRAND, verslaggever van de krant, bij zijn eerste regel. Tammo houdt Tessa's tas vast. Gameplay: de speler ziet de scène; de wedstrijd zelf volgt in de loopbaan voetbal.",
     "een lint wordt doorgeknipt. Jelle staat onder het grote bord, zonnebril op, met een schaar en een stempel.",
     "de wedstrijd is uren later voorbij. Tessa heeft twee keer gescoord. De tribunes zingen, Tammo houdt de tas vast en weet niet wat hij met zijn handen moet."
    ],
@@ -29225,7 +29234,7 @@
    "step": "V3",
    "kind": "key",
    "regie": [
-    "stille ondertitelpraat als Tessa aanvoerder wordt. Een mand met koeken."
+    "stille ondertitelpraat als Tessa aanvoerder wordt. Een mand met koeken. Naamkaart: JAAP ROORDA, bakker, bij zijn eerste regel."
    ],
    "lines": [
     {

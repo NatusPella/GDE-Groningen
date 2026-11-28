@@ -30,7 +30,7 @@ const FALLBACK = {
   voetbal_sting_winst: ['voetbal_club', 'voetbal_rustig'],
 };
 
-export const footballTrackAvailable = (key, list = FOOTBALL_AVAILABLE) => list.includes(key);
+const footballTrackAvailable = (key, list = FOOTBALL_AVAILABLE) => list.includes(key);
 export function pickAvailable(key, list = FOOTBALL_AVAILABLE) {
   if (!key) return null;
   if (list.includes(key)) return key;

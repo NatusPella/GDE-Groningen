@@ -294,7 +294,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
 // De ene wachtrij van dit spel (per apparaat, dus per speler). Zelf aangedreven: elke 250 ms een tik met de echte tijd.
 export const noticeQueue = createNoticeQueue();
 export const enqueueNotice = (kind, m) => noticeQueue.push(kind, m);
-export const dismissNotice = () => noticeQueue.dismiss();
+const dismissNotice = () => noticeQueue.dismiss();
 
 let timer = null;
 let gamepadHeld = false;

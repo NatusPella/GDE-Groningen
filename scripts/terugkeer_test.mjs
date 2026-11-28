@@ -11,7 +11,9 @@ let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 
 // --- fasen ---------------------------------------------------------------------------------------------------------
-ok(terugkeerFase('M00') === 1 && terugkeerFase('M01') === 1 && terugkeerFase('M11') === 1, 'akte 1 en 2 zijn fase 1 (huisgenoten)');
+// de stappen staan sinds de hoofdstukkenlijn (28-11) niet meer per akte: M11 komt pas in H12, ruim na M12 (H8/H9); de fase volgt de volgorde van STEPS
+ok(terugkeerFase('M00') === 1 && terugkeerFase('M01') === 1 && terugkeerFase('h8-rubberboot') === 1, 'het begin tot en met H8 is fase 1 (huisgenoten)');
+ok(terugkeerFase('M11') === 2 && terugkeerFase('M06') === 2, 'M06 en M11 staan in de nieuwe volgorde na M12: fase 2 (vrienden)');
 ok(terugkeerFase('M12') === 2 && terugkeerFase('M16') === 2 && terugkeerFase('A2') === 2 && terugkeerFase('M22') === 2, 'M12 tot en met M22 is fase 2 (vrienden)');
 ok(terugkeerFase('M23') === 3 && terugkeerFase('M26') === 3 && terugkeerFase('E') === 3, 'na de knuffel (M23) tot en met het slot is fase 3 (relatie)');
 ok(terugkeerFase('M27') === 4 && terugkeerFase('M30') === 4, 'nazomer is fase 4 (na het slot)');

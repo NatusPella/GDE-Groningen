@@ -665,8 +665,8 @@ function waitForStart(world, ready) {
     // the compile step is the first fifth of the bar; the rest is the link wait, where the
     // programs that are ready against all of them are the real progress (opdracht 21-11)
     setBootStep('shaders', 0.2);
-    const shaderTotal = programsTotal();
-    const shaderVoortgang = () => { const n = programsPending(); setBootStep('shaders', Math.min(0.97, 0.2 + 0.77 * (shaderTotal ? 1 - n / shaderTotal : 1))); return n; };
+    const shaderTotal = programsTotal(getRenderer());
+    const shaderVoortgang = () => { const n = programsPending(getRenderer()); setBootStep('shaders', Math.min(0.97, 0.2 + 0.77 * (shaderTotal ? 1 - n / shaderTotal : 1))); return n; };
     if (metFilm) {
       const tLicht = performance.now();
       while (performance.now() - tLicht < FILM_LICHT_MS && shaderVoortgang() > 0) await yieldToPaint();

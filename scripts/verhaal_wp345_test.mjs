@@ -28,7 +28,7 @@ ok(['O4', 'O5'].every((id) => lines(id).some((l) => l.speaker === 'Mem Terpstra'
 ok(scene.get('O4').act === 2 && scene.get('O5').act === 2, 'WP3: de telefoontjes van Mem zijn overgangsscènes in akte 2');
 ok(/koe/.test(text('N5')) && /melken/.test(text('N5')) && said('N5', 'Tessa', /erf/), 'WP3: N5 toont het thuis van Tessa (het erf, de koe, melken) en de verbazing van Tammo');
 ok(said('M09.1', 'Tessa', /kippen|eieren/) && /Dat wist ik niet|pas nu/.test(text('M09.1') + text('N5')), 'WP3: M09.1 en N5 laten Tammo ontdekken dat Tessa boerendochter is');
-ok(scene.get('K1') && said('K1', 'Geesje', /land/) && idx('K1') > idx('N5') && idx('K1') < idx('M10'), 'WP3: K1 opent het land achter de pastorie (Landbouw en de boerderij) met Geesje');
+ok(scene.get('K1') && said('K1', 'Geesje', /land/) && idx('K1') < idx('N5') && idx('K1') < idx('M10'), 'WP3: K1 opent het land achter de pastorie (Landbouw en de boerderij) met Geesje, in H4 vóór het erf van N5 (hoofdstukkenlijn 28-11)');
 ok(said('M11.5', 'Tessa', /Melkweg/) && said('M11.6', 'Tessa', /Je kijkt naar mij/) && said('M11.6', 'Tessa', /Kijk naar de sterren/), 'WP3: de sterren (M11.5 en M11.6) hebben een duidelijke romantische reactie van Tessa');
 ok(scene.get('K2') && said('K2', 'Tessa', /Ik zag je kijken/) && said('K2', 'Tammo', /al lang/) && idx('K2') > idx('M11') && idx('K2') < idx('M12'), 'WP3: K2 geeft de regel van Tammo dat hij het al lang wist, op de ochtend na de sterren');
 ok(/Droomsequens/.test(text('T2')) && lines('T2').some((l) => /droomde over verkeer/.test(l.text)), 'WP3: de dagdroom in T2 staat als regie en tekst (de 3D-regie ervan is nog open, zie WP-STAND)');
@@ -63,7 +63,7 @@ ok(lines('M21.2').some((l) => l.speaker === 'Mem Terpstra' && l.channel === 'tel
 ok(lines('A4.1').some((l) => l.speaker === 'Mem' && /Nog vier dagen/.test(l.text)) && lines('O5').some((l) => l.speaker === 'Mem Terpstra'), 'WP5: de lijn van Mem is vooraf duidelijk (O5, A4.1)');
 ok(said('M19.3', 'Berend Bos', /Vanavond/) && said('M19.3', 'Berend Bos', /notaris/) && said('M19.3', 'Tessa', /Berend/), 'WP5: de juryregel komt in beurten met Berend (M19.3)');
 ok(said('M21.4', 'Geesje', /./) && said('M21.4', 'Kapitein Klaas', /./) && said('M21.4', 'Tammo', /niet goed/), 'WP5: M21.4 is een ruzie tussen twee vrienden (Geesje en Klaas) en Tammo faalt, geen rollenlijst');
-ok(['V1', 'V2', 'V3'].every((id) => idx(id) > idx('M19') && idx(id) < idx('M20')) && lines('R4.0b').some((l) => /keeper/.test(l.text)), 'WP5: de voetbal-aanloop is een beat (Femke belt Rikus, V1 tot en met V3)');
+ok(idx('V1') < idx('V2') && idx('V2') < idx('V3') && idx('V3') < idx('M19') && lines('R4.0b').some((l) => /keeper/.test(l.text)), 'WP5: de voetbal-aanloop is een beat (Femke belt Rikus, V1 tot en met V3, sinds de hoofdstukkenlijn in H6 ruim vóór M19)');
 ok(/dorpsteam/.test(text('B4')) && /Veendam/.test(text('B4')), 'WP5: een autogesprek over Veendam en het dorpsteam (B4)');
 ok(!/zaterdag/i.test(text('M17.1')) && said('O7', 'Tammo', /zaterdag/i), 'WP5: M17.1 wordt niet meer onderbroken door Even over zaterdag (dat staat in O7)');
 
