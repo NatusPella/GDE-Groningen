@@ -4,16 +4,11 @@
  "violations": [
   "M02|henk|noemt",
   "M07|snackbar|spreekt",
-  "M08|klaas|noemt",
   "M09|mem|noemt",
   "M10|henk|noemt",
-  "M10|klaas|noemt",
   "M10|mem|spreekt",
   "M12|dijkstra|spreekt",
   "M15|geert|noemt",
-  "N6|klaas|spreekt",
-  "T1|geesje|noemt",
-  "T2|klaas|noemt",
   "W1|snackbar|spreekt"
  ]
 }

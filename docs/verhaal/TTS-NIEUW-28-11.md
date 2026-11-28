@@ -397,3 +397,127 @@ Stap `W1`, Stad, Paddepoel, elfde verdieping. Bestaande scène, regels aangepast
 ## Friese regels
 
 Twee regels van Beppe en de radio zijn Fries en hebben een Nederlandse ondertitel in `game/js/subtitles.js` (FY) en, voor Beppe, een uitspraakmarkering (`FY_UITSPRAAK`): "Jim binne freonen." en "Foar mem." De spelling en de uitspraakmarkering zijn nog niet door een Friese moedertaalspreker gecontroleerd (zie de open punten van `docs/verhaal/PERFECT-STAND-22-11-akte2.md`).
+
+# Hoofdstuk 4 tot en met 6: nieuwe en herschreven regels (28-11, #1371 #1372 #1385 #1386)
+
+Hoort bij de hoofdstuklijn H4 (het eerste Noorden), H5 (het erf) en H6 (het veld). Bron: `docs/verhaal/nieuw/09-script-h4h6.md` (nieuwe scènes) en `docs/verhaal/nieuw/09-script-akte2.md` (M10 herschreven). **Er is geen audio gegenereerd**: alle regels hieronder blijven stil (tekst met ondertitel) tot de volgende opnameronde; `scripts/voice_coverage.mjs` telt ze als "alleen tekst (vrijgesteld)". Geen nieuwe stemmen nodig: Hayo Prins (omroeper, stem uit H3), Geesje, Tante Aaltje, Beppe, Veldkamp, Albert, Femke, Jelle, Durk en Douwe hebben al een stemvoorstel in hun dossier. Nog open: een stemkeuze voor Femke (de keeper, energiek en gehaast, "een dag te laat") en een smaakronde over de grappen van het dorpsplein en het bord (een bordvergunning die op een bord wacht).
+
+Rangmoment-regels (`V3.2` tot en met `V3.6`) en de invalbeurt (`V1.1` tot en met `V1.3`) staan al op de lijst van de voetbalbouw (#1374); de notaris en Ypie (`N5.2`) horen bij #1373.
+
+### h4-beheer: Een besluit op het dorpsplein
+
+Stap `h4-beheer`, Hogeland, het dorpsplein van Warffum. Nieuwe scène (Jelle-omroep, #1386).
+
+| Spreker | Regel | Soort | Stem |
+|---|---|---|---|
+| Hayo Prins | Hoort, hoort! Mededeling van de Commissie Standplaatsen Noord. | nieuw | bestaande stem |
+| Tammo | De omroeper van de Grote Markt. | nieuw | bestaande stem |
+| Hayo Prins | Het besluit reist. Dus ik reis mee. Dat is de dienst. | nieuw | bestaande stem |
+| Hayo Prins | Besluit veertien: het Warffum-gebied wordt in beheer genomen. | nieuw | bestaande stem |
+| Tessa | In beheer van wie? | nieuw | bestaande stem |
+| Hayo Prins | Dat staat in besluit vijftien. Dat volgt. | nieuw | bestaande stem |
+| Geesje | Mijn pastorie stond hier al voor er een Commissie was. | nieuw | bestaande stem |
+| Hayo Prins | Het besluit is ondertekend: J. Terpstra, voorzitter. In viervoud. | nieuw | bestaande stem |
+| Tessa | Dezelfde Terpstra van de brief. Hij schrijft overal. | nieuw | bestaande stem |
+| Geesje | Dan heeft hij hier ook al een bonnetje gestuurd. Voor de kippen. | nieuw | bestaande stem |
+| Tammo | Kippen hebben een bon? | nieuw | bestaande stem |
+| Geesje | Mijn kippen hebben geen contract. Dat zei ik al. | nieuw | bestaande stem |
+
+### h4-aaltje: Twee stoelen op de dijk
+
+Stap `h4-aaltje`, Hogeland, de dijk bij hoeve Zeldenrust. Nieuwe scène (Tammo en Tessa: de stoelen en Beppe's eerste hint, #1385).
+
+| Spreker | Regel | Soort | Stem |
+|---|---|---|---|
+| Tante Aaltje | Gaan jullie zitten. Op deze stoelen. Dat staat vast. Dat staat vast. | nieuw | bestaande stem |
+| Tammo | Twee stoelen. Vlak naast elkaar. | nieuw | bestaande stem |
+| Tante Aaltje | Dat leek me gezellig. Jullie zien er goed uit. | nieuw | bestaande stem |
+| Tammo | We zijn collega's. | nieuw | bestaande stem |
+| Tante Aaltje | Natuurlijk. | nieuw | bestaande stem |
+| Tessa | De bel hangt. Hij hangt precies goed. | nieuw | bestaande stem |
+| Tante Aaltje | Hindrik zei dat jij hem zou ophangen. Hij had gelijk. | nieuw | bestaande stem |
+| Beppe | Jonge. Je tante heeft jullie op één bank gezet. Ik heb het haar gevraagd. | nieuw | bestaande stem |
+| Tammo | Beppe. | nieuw | bestaande stem |
+| Beppe | Wat? Ik vroeg om stoelen. | nieuw | bestaande stem |
+| Tammo | Het zijn stoelen. | nieuw | bestaande stem |
+| Beppe | Zeg het maar niet tegen haar. Eet je goed? | nieuw | bestaande stem |
+
+### h5-mand: Een mand soep voor de deur
+
+Stap `h5-mand`, Stad, Paddepoel, de flat. Nieuwe scène (soep van Beppe, hint 3, de sleutel van de Escapade, #1385).
+
+| Spreker | Regel | Soort | Stem |
+|---|---|---|---|
+| Meneer Veldkamp | Er stond een mand voor jullie deur. Een vrouw met een Fries accent. Ik heb hem bewaakt. | nieuw | bestaande stem |
+| Tessa | Soep. En een briefje: voor de eerste avond als boeren. | nieuw | bestaande stem |
+| Tammo | Beppe heeft de koeien gehoord. | nieuw | bestaande stem |
+| Tessa | Beppe hoort alles. | nieuw | bestaande stem |
+| Meneer Veldkamp | Ik heb er niet van geproefd. De duif wel. | nieuw | bestaande stem |
+| Beppe | Jonge. Zij past op een erf. Jij ook, als zij erbij is. | nieuw | bestaande stem |
+| Tammo | Eet u zelf wel? | nieuw | bestaande stem |
+| Beppe | Ik eet. Jij praat. | nieuw | bestaande stem |
+| Tessa | Zaterdag brengen we de eieren van de hoeve naar de markt, met de Escapade. | nieuw | bestaande stem |
+| Tammo | Ik rijd. | nieuw | bestaande stem |
+| Tessa | Jij rijdt altijd. Dit keer rijd ik. | nieuw | bestaande stem |
+| Tammo | Zonder kras. | nieuw | bestaande stem |
+| Tessa | Zonder kras. | nieuw | bestaande stem |
+
+### M10.1: Een trekker-limo op de wierde: intro
+
+Stap `M10`, Hogeland, Usquert, de kerk. Herschreven scène (Jelle vanuit het limoraam, Durk en Douwe aan het stuur, #1386); `M10.4` is één regel aangepast ("Hij heeft een brief. Wij hebben eieren.").
+
+| Spreker | Regel | Soort | Stem |
+|---|---|---|---|
+| Jelle Terpstra | Goedemiddag. Een brief voor wie in het Warffum-gebied verblijft. In viervoud. | herschreven | bestaande stem |
+| Tessa | Wij wonen in Paddepoel. | herschreven | bestaande stem |
+| Jelle Terpstra | Besluit veertien: Warffum is in beheer. Wie hier eieren draagt, staat dus in mijn beheer. | herschreven | bestaande stem |
+| Tammo | Wie zijn die twee? | herschreven | bestaande stem |
+| Jelle Terpstra | Mijn chauffeurs, Durk en Douwe Oosting. Zij zeggen weinig. | herschreven | bestaande stem |
+| Durk | …Hè. | herschreven | bestaande stem |
+| Jelle Terpstra | Tekent u voor ontvangst? Dan rijden wij door. | herschreven | bestaande stem |
+| Tessa | En als ik niet teken? | herschreven | bestaande stem |
+| Jelle Terpstra | Dan rijden wij mee. Durk, volg de quad. | herschreven | bestaande stem |
+| Tessa | Uithuizen heeft een sloot, en een limo heeft geen vleugels. Op de quad, Tammo. Nu. | herschreven | bestaande stem |
+
+### h6-bord: Geen bord langs de weg
+
+Stap `h6-bord`, Hogeland, het sportpark van De Hoekers in Warffum. Nieuwe scène (Jelle-omroep over een bord, #1386).
+
+| Spreker | Regel | Soort | Stem |
+|---|---|---|---|
+| Albert Teuben | Dit bord komt langs de weg. DE HOEKERS, WELKOM. Dan weet iedereen waar we spelen. | nieuw | bestaande stem |
+| Hayo Prins | Hoort, hoort! Besluit zestien van de Commissie Standplaatsen Noord. | nieuw | bestaande stem |
+| Hayo Prins | Geen bord langs de weg voor De Hoekers. | nieuw | bestaande stem |
+| Albert Teuben | Waarom niet? | nieuw | bestaande stem |
+| Hayo Prins | Het bord zou afleiden van het bord van de Commissie. Dat bord hangt er nog niet. | nieuw | bestaande stem |
+| Tessa | Dan hangt het er over een maand. | nieuw | bestaande stem |
+| Hayo Prins | Het bord van de Commissie wacht op een bordvergunning. Die wacht op een bord. | nieuw | bestaande stem |
+| Tammo | Dat is een cirkel. | nieuw | bestaande stem |
+| Hayo Prins | Dat is een procedure. | nieuw | bestaande stem |
+| Albert Teuben | Dan hang ik het aan ons eigen hek. | nieuw | bestaande stem |
+| Hayo Prins | Dat mag. Bezwaartermijn: zes weken. | nieuw | bestaande stem |
+| Tessa | En de afzender is... | nieuw | bestaande stem |
+| Hayo Prins | J. Terpstra, voorzitter. Altijd. | nieuw | bestaande stem |
+| Tessa | Mijn tas. | nieuw | bestaande stem |
+| Tammo | Ik hou hem vast. | nieuw | bestaande stem |
+
+### V2: De eerste training
+
+Stap `V2`, Veenkoloniën, het sportpark in Veendam. Nieuwe scène (Femke de keeper, de ladder naar de Euroborg).
+
+| Spreker | Regel | Soort | Stem |
+|---|---|---|---|
+| Femke | Sorry, sorry! Is er al gefloten? | nieuw | bestaande stem |
+| Tessa | Femke? Femke van het dorpsteam? | nieuw | bestaande stem |
+| Femke | Tessa! Jij stond links en ik erachter. Jij vergat steeds terug te lopen. | nieuw | bestaande stem |
+| Tammo | Wie is dit? | nieuw | bestaande stem |
+| Tessa | Femke, mijn keeper van vroeger. Ze komt altijd een dag te laat. | nieuw | bestaande stem |
+| Femke | Een uur. Een dag is overdreven. | nieuw | bestaande stem |
+| Femke | Hier begint de ladder: eerst het dorp, dan Veendam, dan een streekclub. | nieuw | bestaande stem |
+| Femke | Helemaal bovenaan staat de Euroborg. Daar spelen ze in een echt stadion. | nieuw | bestaande stem |
+| Tessa | En jij staat nog steeds in het doel? | nieuw | bestaande stem |
+| Femke | Tot ik te laat ben. Dan staat de bal erin. | nieuw | bestaande stem |
+| Femke | Drie keer! Wie is dat, Tessa? | nieuw | bestaande stem |
+| Tessa | Dat is Tammo. Hij houdt mijn tas vast. | nieuw | bestaande stem |
+| Femke | Een goede tas. | nieuw | bestaande stem |
+

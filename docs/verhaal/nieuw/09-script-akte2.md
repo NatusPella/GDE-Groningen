@@ -328,16 +328,16 @@ DOUWE: …Hè. [BEHOUDEN]
 GEESJE: Weer eieren? De kippen sturen een kaartje. [NIEUW]
 
 ## [M10.1] Een trekker-limo op de wierde: intro – Hogeland, Usquert, de kerk – quad
-(regie: woensdag 19 augustus, middag. Een zwarte trekker-limo rijdt het erf op, met vlaggetjes. Jelle stapt uit met een gouden koffer in zijn hand, Durk en Douwe achter hem. Gameplay: met een quad over wierdepaden en door een kerktuin, de limo van je afhouden.)
-JELLE: Goedemiddag. Ik ben hier niet voor de eieren. Ik ben hier voor u. [NIEUW]
-JELLE: U bent in het museum geweest. Mijn bewaker heeft beelden. {pause=0.5} [NIEUW]
-JELLE: Die verdwijnen als u Grunn en de Snackprijs verlaat. Dat is mijn voorstel. [NIEUW]
-TESSA: Het kaartje in de vitrine. Dat wist jij. [NIEUW]
-JELLE: Bewaker twee belde mij vooraf. De alarmen telde ik voor de gezelligheid. [NIEUW]
-TESSA: En de bal? [NIEUW]
-JELLE: Die is hier. In deze koffer. Mijn juristen willen dat ik hem bij me draag. [NIEUW]
-TAMMO: Je hebt hem dus echt. [NIEUW]
-JELLE: Juridisch gezegd: ja. Durk, Douwe, pak ze. [NIEUW]
+(regie: donderdag, middag. Op het erf van de wierdekerk in Usquert rolt een zwarte trekker-limo met vlaggetjes langzaam voorbij. Voorin zitten twee grote mannen in rode hoodies en blauw-witte mutsen: Durk en Douwe Oosting; ze stappen uit en blijven bij de neus van de limo staan. Het achterraam zakt: Jelle leunt eruit, zonnebril op, met een gouden koffer op schoot. Gameplay: met een quad over wierdepaden en door een kerktuin, de limo van je afhouden.)
+JELLE: Goedemiddag. Een brief voor wie in het Warffum-gebied verblijft. In viervoud. [NIEUW]
+TESSA: Wij wonen in Paddepoel. [NIEUW]
+JELLE: Besluit veertien: Warffum is in beheer. Wie hier eieren draagt, staat dus in mijn beheer. [NIEUW]
+TAMMO: Wie zijn die twee? [NIEUW]
+JELLE: Mijn chauffeurs, Durk en Douwe Oosting. Zij zeggen weinig. [NIEUW]
+DURK: …Hè. [NIEUW]
+JELLE: Tekent u voor ontvangst? Dan rijden wij door. [NIEUW]
+TESSA: En als ik niet teken? [NIEUW]
+JELLE: Dan rijden wij mee. Durk, volg de quad. [NIEUW]
 TESSA: Uithuizen heeft een sloot, en een limo heeft geen vleugels. Op de quad, Tammo. Nu. [NIEUW]
 
 ## [M10.2] Een trekker-limo op de wierde: de achtervolging – Hogeland, Usquert naar Uithuizen – quad
@@ -362,13 +362,13 @@ JELLE: Oant sjen! [BEHOUDEN]
 (regie: hij belandt in de sloot en houdt de koffer boven water. Durk en Douwe waden erheen en pakken hem aan.)
 DOUWE: …Plons. [NIEUW]
 
-## [M10.4] Autogesprek: hij heeft hem echt – Hogeland, bushalte Uithuizen – te voet
+## [M10.4] Autogesprek: een brief in viervoud – Hogeland, bushalte Uithuizen – te voet
 TESSA: Hij kijkt eerst of de koffer droog is. Dan pas of hij zelf nat is. [NIEUW]
 TAMMO: Dat is een prioriteit. [NIEUW]
 TESSA: Dat is liefde of een contract. [NIEUW]
 TAMMO: Bij hem is dat hetzelfde. [NIEUW]
 TAMMO: Of hij is dom. [NIEUW]
-TESSA: Hij heeft de bal. Wij hebben de eieren. [NIEUW]
+TESSA: Hij heeft een brief. Wij hebben eieren. [NIEUW]
 APP OMA→TESSA (stil): Zoutkamp. Kapitein Klaas. Zeg dat ik je stuur. [NIEUW]
 APP MEM→TESSA (stil): Jij zat elke zomer bij mij aan tafel, famke. Help mij nu. – M. [NIEUW]
 APP MEM→TESSA (stil): Is mijn jongen droog? Zeg niks tegen Tammo. – M. [NIEUW]

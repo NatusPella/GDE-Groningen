@@ -81,13 +81,15 @@ export const STORY_STEPS = [
   s('T1', 4, 'hogeland', 'Neem de trein naar Warffum.', 'De eerste treinreis; Tessa wordt stil.', null, 'De provincie is groter dan de stad.', keep),
   s('M09', 4, 'hogeland', 'Breng de eieren van Geesje heel aan.', 'Eieren als zaadje van het recept, nog zonder uitleg.', 'Geesje', 'Eieren van het land zijn waardevol.', keep),
   s('K1', 4, 'hogeland', 'Loop over het land achter de pastorie.', 'Geesje en haar land: een rustige verkenning.', null, 'Het Noorden is wijd en rustig.', keep),
+  s('h4-beheer', 4, 'hogeland', 'Luister op het dorpsplein van Warffum naar de omroeper.', 'Hayo leest een besluit van de Commissie voor: het Warffum-gebied komt in beheer; ondertekend door J. Terpstra, in viervoud. Geesje beklaagt zich over de kippen.', null, 'De Commissie Standplaatsen Noord besluit ook buiten de stad, en Jelle Terpstra tekent.', {}),
   s('T2', 4, 'waddenkust', 'Neem de streekbus naar Zoutkamp.', 'De bus brengt hen naar de kust.', null, 'Met de bus kom je overal in de provincie.', { ...keep, unlocks: 'bus' }),
   s('N6', 4, 'waddenkust', 'Hengel een dag op het water bij Klaas.', 'Een rustige dag aan het water; Klaas leert hen hengelen.', 'Klaas', 'Hengelen is een rustig vak aan het water.', { ...keep, unlocks: 'hengelen' }),
   s('N5', 4, 'waddenkust', 'Bezoek hoeve Zeldenrust bij Oom Hindrik op de Waddendijk.', 'Tessa melkt, Tammo valt in de sloot; Oom Hindrik wijst naar de dijk: Doar achter is niks meer.', 'Oom Hindrik', 'Oom Hindrik heeft een hoeve en zoekt een nieuwe boer.', rewrite),
-  s('h4-aaltje', 4, 'waddenkust', 'Luister naar Tante Aaltje aan het eind van de dag.', 'Oom Hindrik gaat naar Huize Waddenzicht; Tante Aaltje zet hen op één bank: Jullie zien er goed uit.', 'Tante Aaltje', 'De provincie is open en Oom Hindriks erf zoekt een nieuwe boer.', { unlocks: 'provincie' }),
+  s('h4-aaltje', 4, 'waddenkust', 'Ga naar het erf: Tante Aaltje heeft stoelen neergezet.', 'Oom Hindrik is naar Huize Waddenzicht; Tante Aaltje zet twee stoelen op één bank (Jullie zien er goed uit. We zijn collega\'s. Natuurlijk.) en Beppe belt Tammo, die ontkent.', 'Tante Aaltje', 'De provincie is open en Oom Hindriks erf zoekt een nieuwe boer.', { unlocks: 'provincie' }),
 
   // ---- H5 Het erf (boer)
   s('h5-notaris', 5, 'hogeland', 'Hoor bij de notaris de akte van de schenking.', 'Oom Hindrik schenkt de hoeve aan Tammo en Tessa die zijn koeien begreep; hij overlijdt niet.', 'de notaris', 'De hoeve is van hen.', {}),
+  s('h5-mand', 5, 'stad', 'Ga naar huis: er staat een mand soep voor de deur.', 'Beppe stuurt soep voor de eerste avond als boeren; hint 3 aan Tammo (Zij past op een erf. Jij ook, als zij erbij is.); Tammo geeft Tessa de sleutel van de Escapade voor de markt (vertrouwenstaak 1).', null, 'Tammo vertrouwt Tessa de Escapade toe, en Beppe weet meer dan ze zegt.', {}),
   s('J3', 5, 'hogeland', 'Drink koffie bij Tessa\'s ouders in Siddeburen.', 'Tessa\'s wortels: ze komt van het platteland.', null, 'Tessa komt van een boerenfamilie.', move),
   s('h5-ypie', 5, 'hogeland', 'Help buurboer Ypie Boekema met de melkronde.', 'Ypie melkt al een week mee; de buurt helpt.', 'Ypie Boekema', 'Buren op het platteland helpen elkaar.', {}),
   s('M10', 5, 'hogeland', 'Zie hoe de zwarte trekker-limo het erf op en af rijdt.', 'Jelle overhandigt zelf een brief (Warffum in beheer) vanuit het limoraam; Durk en Douwe zitten aan het stuur.', 'Durk en Douwe', 'De zwarte limo is van Jelle, en de Commissie heeft Warffum in beheer.', { ...rewrite, unlocks: 'jelle' }),
@@ -96,6 +98,7 @@ export const STORY_STEPS = [
   // ---- H6 Het veld (voetbal)
   s('h6-invaller', 6, 'hogeland', 'Val in bij VV De Hoek op zondag.', 'De linksbuiten van de dorpsclub ligt eruit; Eppo vraagt Tessa en de ploeg heeft haar nodig.', 'Eppo Rozema', 'Voetbal begint met een dorpsclub; Tessa kan voetballen.', {}),
   s('V1', 6, 'hogeland', 'Haal voetbalschoenen en papieren voor Tessa.', 'Tammo regelt schoenen en papieren; de handschoen blijft in zijn jaszak.', null, 'Tammo steunt Tessa vanaf de lijn.', { ...rewrite, unlocks: 'voetbal' }),
+  s('h6-bord', 6, 'hogeland', 'Ga naar het sportpark van De Hoekers voor het bord.', 'Hayo leest besluit zestien voor: geen bord langs de weg voor De Hoekers (het bord van de Commissie hangt er nog niet); Albert hangt het aan het eigen hek; Tammo houdt Tessa\'s tas vast.', 'Albert Teuben', 'De Commissie bemoeit zich met een dorpsclub, en een bord mag aan het eigen hek.', {}),
   s('V2', 6, 'veenkolonien', 'Train voor het eerst in Veendam.', 'De eerste ladderstap; Femke, de keeper, kent Tessa van het dorpsteam.', 'Femke', 'Voetbal is een ladder van dorp naar Euroborg.', rewrite),
   s('V3', 6, 'veenkolonien', 'Speel de eerste wedstrijd.', 'De eerste wedstrijd: het is jouw avond.', null, 'Voetbal heeft een eigen ladder, teams en seizoenen.', rewrite),
 
