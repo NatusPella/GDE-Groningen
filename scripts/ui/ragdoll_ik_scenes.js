@@ -172,7 +172,7 @@ await (async () => {
     }
 
     if (SET === 'ik') {
-      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+      const THREE = await import('three'); // via de import map van de pagina: dezelfde THREE als het spel en geen extern verzoek (gate 0.67)
       const mat = new THREE.MeshLambertMaterial({ color: 0xb9b2a4 });
       const objs = [];
       // een trap van 4 treden (18 cm hoog, 45 cm diep) en een helling van 20 graden, naast elkaar langs de z-as

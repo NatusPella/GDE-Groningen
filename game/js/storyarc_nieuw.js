@@ -455,7 +455,7 @@ export const STEPS = [
   // verhaalwerkpakketten-gaten (22-11, #1124 #1139): W1 en W2, activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS)
   A('W2', 'staart', 'Verkocht, zegt het bord', { type: 'reis', to: 'het havenhuis in Delfzijl', at: [53.3330, 6.9180], r: 400, scene: 'W2' }, { built: true, added: true, scenes: ['W2'], lead: ['A', 'Aan de kade in Delfzijl staat een havenhuis te koop. Durk hangt er een nieuw bord op. Wie een pand wil beheren, moet eerst lezen wat er op het papier staat.'] }),
   // Beppe's bench (hint 6, #1397): light, no drama; she lives until the slot
-  A('h13-bankje', 'staart', "Beppe's bankje", { type: 'reis', to: "Beppe's huis", at: [53.2340, 6.4900], r: 350, scene: 'h13-bankje' }, { built: true, added: true, scenes: ['h13-bankje'], lead: ['T', 'Beppe belde: of we langskomen voor thee. Het is rustig in de tuin, zegt ze.'] }),
+  A('h13-bankje', 'staart', "Beppe's bankje", { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h13-bankje' }, { built: true, added: true, scenes: ['h13-bankje'], lead: ['T', 'Beppe belde: of we langskomen voor thee. Het is rustig in de tuin, zegt ze.'] }),
   A('T3', 'staart', 'De trein naar Winschoten', { type: 'reis', to: 'Winschoten', at: [53.1444, 7.0356], r: 400, scene: 'T3', from: 4 }, { built: true, scenes: ['T3'],
     lead: ['A', 'Van Delfzijl met de trein naar Winschoten. Jelle geeft de juryleden daar op de kermis een proeverij.'] }),
   M('M16', 'staart', 'Nog eentje dan', 'kroegentocht', { built: true, reward: 600, loopbanen: ['kermis'],
@@ -492,8 +492,8 @@ export const STEPS = [
     story: { intro: ['M22.1'], outro: null, replay: ['M22.5'] }, scenes: ['M22.1', 'M22.2', 'M22.3', 'M22.4', 'M22.5'],
     lead: ['T', "Tinus' schuur bij Zuidhorn. Henk bouwt een luik in de Escapade: dan is het de snackwagen. Eerst de modder in, om de as te testen."] }),
   // H15: Tessa buys his grandfather's watch back in secret (object 4; it ends up in his cap in the quiet scene F5)
-  A('h15-horloge', 'ontzet', 'Een horloge terug', { type: 'reis', to: 'de Herestraat', at: [53.2150, 6.5620], r: 250, scene: 'h15-horloge' }, { built: true, added: true, player: 'anita', scenes: ['h15-horloge'], lead: ['T', 'Ik ben even bij Henk. Ik heb het luik betaald met iets van mijn opa. Zeg het niet.'] }),
-  A('h15-jas', 'ontzet', 'Een nieuwe jas', { type: 'reis', to: "Beppe's huis", at: [53.2340, 6.4900], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', 'Ik ga mee naar Beppe, maar zij wil jou even alleen spreken. Ik blijf zolang bij de duiven.'] }),
+  A('h15-horloge', 'ontzet', 'Een horloge terug', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'h15-horloge' }, { built: true, added: true, player: 'anita', scenes: ['h15-horloge'], lead: ['T', 'Ik ben even bij Henk. Ik heb het luik betaald met iets van mijn opa. Zeg het niet.'] }),
+  A('h15-jas', 'ontzet', 'Een nieuwe jas', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', 'Ik ga mee naar Beppe, maar zij wil jou even alleen spreken. Ik blijf zolang bij de duiven.'] }),
   A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5, variant: 'brief' } }),
   A('F2', 'ontzet', 'De eerste bak', { type: 'reis', to: 'een loods in Hoogkerk', at: [53.2158, 6.4850], r: 450, scene: 'F2' }, { built: true, added: true, scenes: ['F2'], lead: ['T', "Het luik zit erin. Nu de eerste bak: een loods in Hoogkerk, een friteuse en Oma's beslag. Jij bakt, ik sleutel."] }),
   M('M23', 'ontzet', 'De colonne', 'colonne', { built: true, reward: 500,

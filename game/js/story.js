@@ -854,7 +854,7 @@ function playFinale(part) {
   if (aftitelingDue({ aftiteling: state.flags.has('aftiteling') }) && playCredits()) state.flags.add('aftiteling');
   const left = endingLeftText(getEnding());
   phone(SERIES, left
-    ? `Het verhaal is uit, Grunn nog niet. Nog ${left} te gaan, dan pas mag de aftiteling. Alles staat in het menu onder Activiteiten.`
+    ? `Het verhaal is uit, Grunn nog niet. Nog ${left} te gaan voor het slotbeeld. Alles staat in het menu onder Activiteiten.`
     : 'Het verhaal is uit. Grunn blijft van jou: alle missies staan in het menu onder Activiteiten.', 9);
   return true;
 }
