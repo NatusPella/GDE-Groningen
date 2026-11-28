@@ -10,6 +10,7 @@ import { bestuurdersLijst } from './coopbestuur.js';
 import { isCinematicActive } from './cinematics.js';
 import { buildPersonMesh, animatePersonWalk, setHeldWeapon, applyAttackPose } from './models3d_people.js';
 import { shareFeet } from './gait.js';
+import { modularRemoteUpper } from './modularpeople.js';
 import { avatarVan, avatarLook, avatarLabel } from './coopspeler.js';
 import { ruimMeshOp } from './coopruim.js';
 import { syncBezig, hasBezigMeshes } from './coopbezig3d.js';
@@ -75,6 +76,7 @@ export function syncFigures(world, dt) {
     if (f.coopWapen !== undefined || f.coopFx) { // het wapen in zijn hand en zijn slag of schot (een gast met een wapen, coopwapen.js, #434)
       try { setHeldWeapon(e.mesh, f.coopWapen || null); if (f.coopWapen || f.coopFx) applyAttackPose(e.mesh, f.coopFx, world.time, null); } catch (er) { /* zonder wapen */ }
     }
+    if (f.coopUpper !== undefined && e.mesh.userData.qRig) { try { modularRemoteUpper(e.mesh, f.coopUpper | 0); } catch (er) { /* zonder bovenlijflaag */ } }   // zwaaien, dragen, ...: de bovenlijfactie van de ander (Samen spelen, bovenlijflagen)
     e.prev = { x: f.x, y: f.y };
   }
   // bij de gastheer: de extra spelers in zijn voertuig zitten op hun stoel in zijn model (bij een gast doet coopentities3d.js dit voor iedereen, #434)

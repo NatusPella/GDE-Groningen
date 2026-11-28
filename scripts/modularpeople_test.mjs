@@ -164,6 +164,9 @@ for (const female of [false, true]) {
   for (let f = 0; f < 3; f++) P.animatePersonWalk(m, 0, 1 / 60);
   ok(ud.qGrip, 'met een wapen blijft de hand dicht (ook bij lopen)');
   P.applyAttackPose(m, null, 10, 'pistol');
+  P.animatePersonWalk(m, 0, 1 / 60);
+  ok(wr('WristR').y < 1.1, 'richten mengt in (de eerste frame staat de pols nog laag, geen sprong)');
+  for (let f = 0; f < 24; f++) { P.animatePersonWalk(m, 0, 1 / 60); P.applyAttackPose(m, null, 10, 'pistol'); }
   const aim = wr('WristR'), tip = ud.muzzle.getWorldPosition(new THREE.Vector3());
   ok(aim.y > 1.25 && aim.x > rest.x + 0.25 && tip.x > aim.x, `richten: pols naar voren en omhoog (${aim.x.toFixed(2)}, ${aim.y.toFixed(2)}), de loop wijst vooruit (${tip.x.toFixed(2)})`);
   for (let f = 0; f < 2; f++) P.animatePersonWalk(m, 0, 1 / 60);
@@ -174,7 +177,8 @@ for (const female of [false, true]) {
   ok(!ud.guns.pistol.visible, 'wapen weg');
   P.animatePersonWalk(m, 0, 1 / 60);
   ok(!ud.qGrip, 'zonder wapen gaat de hand weer open');
-  P.carryOverlay(m);
+  for (let f = 0; f < 60; f++) { P.animatePersonWalk(m, 0, 1 / 60); P.carryOverlay(m); }   // een laag: mengt in, en pas als de lease van het richten voorbij is
+  P.animatePersonWalk(m, 0, 1 / 60);
   const L = wr('WristL'), R = wr('WristR');
   ok(L.x > 0.25 && R.x > 0.25 && L.y > 0.85 && R.y > 0.85 && L.z < 0 && R.z > 0, `dragen: beide handen voor de borst (L ${L.x.toFixed(2)},${L.y.toFixed(2)} R ${R.x.toFixed(2)},${R.y.toFixed(2)})`);
 }

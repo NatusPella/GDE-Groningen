@@ -39,7 +39,24 @@ export const STATES = {
 };
 export const STATE_IDS = Object.keys(STATES);            // volgorde = netwerk-id; alleen achteraan toevoegen
 // Bovenlijflagen (met een botmasker: borst, armen, nek en hoofd; benen en heup blijven van de basislaag).
-export const UPPER = ['none', 'carry', 'phone', 'talk', 'gesture', 'wave'];
+// De volgorde is het netwerk-id van de laag (zie encodeUpper): alleen achteraan toevoegen.
+export const UPPER = ['none', 'carry', 'phone', 'talk', 'gesture', 'wave', 'drink', 'eat', 'aim', 'bag'];
+// Per bovenlijfactie (docs/ANIMATIE-LAGEN.md): prio (hoger wint), fadeIn en fadeOut in seconden, hands (welke handen: 'R', 'L' of 'RL'),
+// bases = de toestanden waarop de actie mag meedraaien (zonder bases: de toestanden met layers.upper). Een actie die op de nieuwe
+// toestand niet past (zwemmen, vallen, instappen) valt weg met haar eigen fadeOut. Eén actie tegelijk: de hoogste prio wint, bij gelijke
+// prio de nieuwste.
+const MOVING = ['idle', 'locomotion', 'sprint', 'start', 'stop', 'turn', 'land'];
+export const UPPER_ACTIONS = {
+  carry: { prio: 4, fadeIn: 0.4, fadeOut: 0.4, hands: 'RL', bases: [...MOVING, 'sit'] },
+  phone: { prio: 2, fadeIn: 0.45, fadeOut: 0.45, hands: 'R', bases: ['idle', 'locomotion', 'start', 'stop', 'turn', 'sit'] },
+  talk: { prio: 0, fadeIn: 0.25, fadeOut: 0.25, hands: 'RL' },
+  gesture: { prio: 1, fadeIn: 0.25, fadeOut: 0.25, hands: 'RL' },
+  wave: { prio: 3, fadeIn: 0.2, fadeOut: 0.3, hands: 'R', bases: ['idle', 'locomotion', 'start', 'stop', 'turn', 'sit'] },
+  drink: { prio: 3, fadeIn: 0.5, fadeOut: 0.5, hands: 'R', bases: ['idle', 'locomotion', 'start', 'stop', 'turn', 'sit'] },
+  eat: { prio: 3, fadeIn: 0.5, fadeOut: 0.5, hands: 'R', bases: ['idle', 'locomotion', 'start', 'stop', 'turn', 'sit'] },
+  aim: { prio: 5, fadeIn: 0.12, fadeOut: 0.2, hands: 'RL', bases: MOVING },
+  bag: { prio: 1, fadeIn: 0.4, fadeOut: 0.4, hands: 'R', bases: MOVING },
+};
 export const UPPER_MASK = ['Abdomen', 'Torso', 'Chest', 'Neck', 'Head', 'ShoulderL', 'UpperArmL', 'LowerArmL', 'WristL', 'ShoulderR', 'UpperArmR', 'LowerArmR', 'WristR'];
 
 // ---- overgangen ------------------------------------------------------------------------------------
@@ -112,7 +129,7 @@ export function createAnimState(state = 'idle') {
   return {
     s: IDX[state] ?? 0, prev: IDX[state] ?? 0, k: 1, fade: 0,   // k: 0..1 van vorige naar huidige
     t: 0, nt: 0, done: false,                                    // seconden in de state, genormaliseerde tijd (0..1)
-    inVehicle: false, upper: 0, upperW: 0, upperPrev: 0,
+    inVehicle: false, upper: 0, upperW: 1, upperPrev: 0, upperDur: 0.25, upperLease: Infinity,
     speed: 0, dir: 0, tier: 0, acc: 0, skip: 0,
     blend: { idle: 1, walk: 0, run: 0, sprint: 0 },
   };
@@ -147,14 +164,16 @@ export function stepAnimState(sm, p, dt) {
   sm.done = !st.loop && sm.t >= (st.dur || 1);
   if (sm.fade > 0) sm.k = Math.min(1, sm.k + d / sm.fade); else sm.k = 1;
   speedBlend(sm.speed, sm.blend);
-  // het bovenlijf mengt met zijn eigen duur (0,25 s)
-  sm.upperW = Math.min(1, sm.upperW + d / 0.25);
+  // het bovenlijf mengt met de eigen duur van de actie (UPPER_ACTIONS); een lease (requestUpper met lease) loopt af als de beller stopt
+  sm.upperW = Math.min(1, sm.upperW + d / sm.upperDur);
+  if (sm.upper && (sm.upperLease -= d) <= 0) switchUpper(sm, 0);
   const list = BY_FROM[sm.s];
   for (let i = 0; i < list.length; i++) {
     const t = list[i];
     if (!t.when(p, sm)) continue;
     sm.prev = sm.s; sm.s = t.to; sm.fade = t.fade; sm.k = t.fade > 0 ? 0 : 1;
     sm.t = 0; sm.nt = 0; sm.done = false;
+    if (sm.upper && !upperAllowed(UPPER[sm.upper], STATE_IDS[sm.s])) switchUpper(sm, 0);   // past niet op de nieuwe toestand: weg met de eigen fadeOut
     if (t.to === IDX.drive || t.to === IDX.ride) sm.inVehicle = true;
     else if (t.to === IDX.exit || t.to === IDX.idle || t.to === IDX.knockdown || t.to === IDX.swim) sm.inVehicle = false;
     return true;
@@ -162,18 +181,49 @@ export function stepAnimState(sm, p, dt) {
   return false;
 }
 
-// Bovenlijflaag: carry, phone, talk, gesture of wave (of 'none'); mengt in 0,25 s. Alleen waar de huidige state het toestaat.
-export function setUpperLayer(sm, name) {
-  const i = Math.max(0, UPPER.indexOf(name));
+// Mag deze bovenlijfactie op deze toestand? (de lijst van de actie, anders de toestanden met layers.upper)
+export function upperAllowed(name, stateName) {
+  const a = UPPER_ACTIONS[name];
+  if (!a) return name === 'none';
+  if (a.bases) return a.bases.includes(stateName);
+  return !!(STATES[stateName] && STATES[stateName].layers.upper);
+}
+function switchUpper(sm, i) {
   if (i === sm.upper) return;
-  sm.upperPrev = sm.upper; sm.upper = i; sm.upperW = 0;
+  sm.upperPrev = sm.upper; sm.upper = i; sm.upperW = 0; sm.upperLease = Infinity;
+  const a = UPPER_ACTIONS[UPPER[i || sm.upperPrev]];
+  sm.upperDur = a ? Math.max(0.05, i ? a.fadeIn : a.fadeOut) : 0.25;
+}
+// Bovenlijflaag: carry, phone, talk, gesture, wave, drink, eat, aim of bag (of 'none'); mengt met de duur van de actie. Zonder controle op
+// toestand of prioriteit (de ruwe schakelaar, voor tests en de netwerk-ontvanger); gameplay gebruikt requestUpper.
+export function setUpperLayer(sm, name) {
+  switchUpper(sm, Math.max(0, UPPER.indexOf(name)));
+}
+// Vraag een bovenlijfactie aan met de prioriteitsregel: geweigerd (false) als de toestand haar niet toelaat of als een actie met een
+// hogere prio loopt; dezelfde actie vernieuwt alleen de lease. lease = seconden dat de aanvraag leeft zonder verversing (een beller die
+// elk beeld aanvraagt geeft 0,15; zonder lease blijft de actie tot releaseUpper).
+export function requestUpper(sm, name, lease = Infinity) {
+  const i = UPPER.indexOf(name), a = UPPER_ACTIONS[name];
+  if (i <= 0 || !a || !upperAllowed(name, STATE_IDS[sm.s])) return false;
+  if (i === sm.upper) { sm.upperLease = lease; return true; }
+  const cur = UPPER_ACTIONS[UPPER[sm.upper]];
+  if (cur && cur.prio > a.prio) return false;
+  switchUpper(sm, i);
+  sm.upperLease = lease;
+  return true;
+}
+export function releaseUpper(sm, name = null) {
+  if (!sm.upper || (name && UPPER[sm.upper] !== name)) return false;
+  switchUpper(sm, 0);
+  return true;
 }
 
-// Gewichten van de lagen nu (out: { upper, breath, look, lips, blink }): 0 als de state de laag niet toestaat, ver weg (tier 2) alles 0.
+// Gewichten van de lagen nu (out: { upper, upperPrev, breath, look, lips, blink }): upper = de huidige actie (sm.upper), upperPrev = de
+// vorige die nog uitfaadt; 0 als de toestand de laag niet toestaat, ver weg (tier 2) alles 0.
 export function layerWeights(sm, out) {
-  const st = STATES[STATE_IDS[sm.s]], L = st.layers, far = sm.tier >= 2;
-  const up = sm.upper ? sm.upperW : 1 - sm.upperW;
-  out.upper = far || !L.upper || !sm.upper ? (sm.upperPrev && L.upper && !far ? 1 - sm.upperW : 0) : up;
+  const st = STATES[STATE_IDS[sm.s]], L = st.layers, far = sm.tier >= 2, sn = STATE_IDS[sm.s];
+  out.upper = !far && sm.upper && upperAllowed(UPPER[sm.upper], sn) ? sm.upperW : 0;
+  out.upperPrev = !far && sm.upperPrev && sm.upperW < 1 && upperAllowed(UPPER[sm.upperPrev], sn) ? 1 - sm.upperW : 0;
   out.breath = !far && L.breath ? 1 : 0;
   out.look = !far && sm.tier < 2 && L.look ? 1 : 0;
   out.lips = !far && sm.tier === 0 && L.lips ? 1 : 0;
@@ -210,5 +260,22 @@ export function applyRemoteAnimState(sm, bytes) {
   }
   const diff = Math.abs(nt - sm.nt);
   if (Math.min(diff, 1 - diff) > 0.25) sm.nt = nt;
+  return true;
+}
+
+// Bovenlijfactie over het netwerk (Samen spelen): één byte, het id uit UPPER (0 = geen). De zender zet hem in de ongebruikte
+// stoelbyte van de speler te voet (net/codec.js, bit 0x80); een oudere ontvanger leest de stoel alleen bij een speler in een voertuig.
+export const encodeUpper = (sm) => (sm.upper > 0 && sm.upper < UPPER.length ? sm.upper : 0);
+export const upperName = (id) => (id > 0 && id < UPPER.length ? UPPER[id] : null);
+// Zet een ontvangen actie op een lokale machine (zonder de prioriteitsregel: de ander heeft haar al gekozen, wel met de
+// toestandscontrole); een onbekend id (een nieuwere zender) of 0 laat de actie vervallen. De lease laat haar vanzelf aflopen als de
+// pakketten wegvallen.
+export function applyRemoteUpper(sm, id, lease = 0.6) {
+  const name = upperName(id | 0);
+  if (!name) return releaseUpper(sm);
+  if (!upperAllowed(name, STATE_IDS[sm.s])) return false;
+  const i = UPPER.indexOf(name);
+  if (i !== sm.upper) switchUpper(sm, i);
+  sm.upperLease = lease;
   return true;
 }

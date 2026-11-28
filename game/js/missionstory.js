@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
+import { modularUpper } from './modularpeople.js';
 import { HABBO_PALETTE } from './pixelart3d.js';
 import { playCinematic, roofAt, showBanner } from './cinematics.js';
 import { isInWater, WATER_Y } from './util.js';
@@ -668,8 +669,11 @@ function resetLimbs(ud) {
   ud.chest.rotation.set(0, 0, 0);
 }
 
+// Modulaire acteurs: de houdingen met een bovenlijfactie (animstate.js) lopen via de laag; de rest van deze tabel stuurt alleen het eigen lichaam.
+const POSE_UPPER = { wave: 'wave', phone: 'phone' };
 function applyPose(m, pose, t, talking) {
   const ud = m.userData;
+  if (ud.qRig && POSE_UPPER[pose]) modularUpper(m, POSE_UPPER[pose]);
   const arm = (a, e, z, ez, x = 0) => { a.rotation.set(x, 0, z); if (e) e.rotation.z = ez; };
   if (pose === 'point') arm(ud.armR, ud.elbowR, 1.45, 0.1, -0.15);
   else if (pose === 'hips') { arm(ud.armL, ud.elbowL, 0.3, 1.5, 0.55); arm(ud.armR, ud.elbowR, 0.3, 1.5, -0.55); }

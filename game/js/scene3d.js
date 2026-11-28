@@ -122,7 +122,8 @@ let viewCtx = 'stad';
 import { glanceAt, shareFeet } from './gait.js';
 import { lifeTier } from './actorlife.js';
 import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js';
-import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase } from './modularpeople.js';
+import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper } from './modularpeople.js';
+import { encodeUpper } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
@@ -3429,6 +3430,7 @@ export function update3D(dt, world) {
       const gun = isRangedWeapon(world.weapon) && Number.isFinite(world.ammo[world.weapon]) ? world.weapon : null;
       const aiming = gun && !world.paused && (world.input.mouse.down || world.input.mouse.rightDown) ? gun : null;
       applyAttackPose(playerMesh, getCombatEffect(), world.time, aiming);
+      player.coopUpper = playerMesh.userData.qSM ? encodeUpper(playerMesh.userData.qSM) : 0;   // de bovenlijfactie gaat mee in het snapshot (coopnet.js spelerRecord)
       applyHitReaction(playerMesh, player.hitReact, world.time, player.angle);
     }
   }
@@ -3508,6 +3510,7 @@ export function update3D(dt, world) {
         animatePersonWalk(companionMesh, Math.hypot(comp.vx, comp.vy), animDt);
         if (comp.sofaSeat != null) { seatPose(companionMesh); companionMesh.position.y = seatedY(companionMesh, (comp.gz || 0) + comp.sofaSeat); }
         if (comp.carrying) carryOverlay(companionMesh);
+        if (comp.coopUpper !== undefined && companionMesh.userData.qRig) modularRemoteUpper(companionMesh, comp.coopUpper | 0);   // de bovenlijfactie van de gastheer (zwaaien, dragen, ...)
         if (world.coopRole === 'client' || comp.coopWapen !== undefined || comp.coopFx) { // het wapen en de aanval van de gastheer (bij een gast) of van de gast die Tessa bestuurt (bij de host), zoals een voetganger ze heeft (#434)
           setHeldWeapon(companionMesh, comp.coopWapen || null);
           if (comp.coopWapen || comp.coopFx) applyAttackPose(companionMesh, comp.coopFx, world.time, null);

@@ -158,7 +158,8 @@ export function spelerRecord(world, b, slot) {
   const q = posOf(b), veh = b.inVehicle || b.inVeh;
   const vo = veh && typeof veh === 'object' ? veh : null, inV = !!veh;
   const r = { slot, x: q.x, y: q.y, z: b.z || 0, angle: q.angle || 0, alive: slot === 0 ? !world.pendingRespawn : true, inVeh: inV, driver: (slot === 0 && inV) || bestuurt(b), run: false, health: gezondheidVan(slot === 0 ? world.health : b.health), down: ligtNeer(b) || !!b.coopDown,
-    vehicle: vo ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0 };
+    vehicle: vo ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0 };
+  if (slot === 0 && !inV && !(b.swimming || b.vault)) r.ub = (b.coopUpper | 0) & 0x7f;   // bovenlijfactie van de gastheer (zwaaien, dragen, ...), zie net/codec.js
   if (slot === 0 && !inV && !(b.swimming || b.vault)) { // wat de gastheer in de hand heeft en zijn laatste aanval: de gast tekent het op de figuur van de gastheer
     r.weapon = wapenCode(world.weapon);
     const fx = getCombatEffect(), a = world.coopAanval || (world.coopAanval = { start: null, teller: 0 });

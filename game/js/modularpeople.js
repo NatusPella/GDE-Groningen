@@ -9,7 +9,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { crossfade, footPlant, wheelGrip, STEER_TURN } from './actorlife.js';
-import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK } from './animstate.js';
+import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper } from './animstate.js';
 import { blinkAmount } from './gait.js';
 import { lookFromAppearance } from './modularlooks.js';
 import { BODY_TYPES } from './clothinghair.js';
@@ -687,6 +687,7 @@ export function buildModularPerson(seed, opts = {}) {
   ud.lookSeed = seed;
   ud.animOffset = hashf(seed, 9) * 100;
   ud.female = look.rig === 'vrouw';
+  ud.qLeft = hashf(seed, 17) < 0.1;   // linkshandig (1 op 10): telefoon, drinken, eten en tas gaan in de linkerhand
   ud.qIdle = rig.clips[hashf(seed, 30) < 0.5 ? 'Idle' : 'Idle_Neutral'] ? (hashf(seed, 30) < 0.5 ? 'Idle' : 'Idle_Neutral') : 'Idle';
   ud.qState = { t: hashf(seed, 31) * 10, phase: hashf(seed, 32), walk: 0, run: 0, gaze: 0 };
   ud.qSM = createAnimState('idle');   // de gedeelde state-machine (animstate.js, ADR 0051)
@@ -918,6 +919,9 @@ export function animateModular(mesh, speed, dt) {
     ud.qBones[ud.qIdx.neck].quaternion.premultiply(_qa.setFromAxisAngle(_axis.fromArray(ax.Neck), -st.gaze * 0.4));
     ud.qBones[ud.qIdx.head].quaternion.premultiply(_qa.setFromAxisAngle(_axis.fromArray(ax.Head), -st.gaze * 0.6));
   }
+  // bovenlijflaag (zwaaien, richten, dragen, telefoneren, drinken, ...) als laatste: de IK leest de pose van romp en hoofd hierboven
+  if (ud.qLod === 0 && (sm.upper || sm.upperPrev)) applyUpperLayers(mesh, ud, rig, sm, step);
+  else if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; }
 }
 
 // ---- voeten op de grond --------------------------------------------------------------------------
@@ -965,7 +969,7 @@ function ikTo(up, lo, end, target) {
 const _ka = new THREE.Vector3(), _kk = new THREE.Vector3(), _kd = new THREE.Vector3(), _kx = new THREE.Vector3();
 // Draai een lid om de as van zijn begin naar zijn doel tot het gewricht (knie, elleboog) zo goed mogelijk de kant (x, y, z in de assen
 // van de mens) op wijst. Het doel blijft staan.
-function poleTo(mesh, up, lo, endWorld, x, y, z) {
+function poleTo(mesh, up, lo, endWorld, x, y, z, gain = 1) {
   up.getWorldPosition(_ka); lo.getWorldPosition(_kk);
   const axis = _kx.subVectors(endWorld, _ka).normalize();
   _kk.sub(_ka); _kk.addScaledVector(axis, -_kk.dot(axis));
@@ -974,7 +978,7 @@ function poleTo(mesh, up, lo, endWorld, x, y, z) {
   if (_kk.lengthSq() < 1e-8 || _kd.lengthSq() < 1e-8) return;
   _kk.normalize(); _kd.normalize();
   const ang = Math.atan2(_iu.crossVectors(_kk, _kd).dot(axis), _kk.dot(_kd));
-  rotateWorld(up, _iq.setFromAxisAngle(axis, ang));
+  rotateWorld(up, _iq.setFromAxisAngle(axis, ang * gain));   // gain < 1: de elleboogdraai mengt mee met een laag die inmengt (geen sprong)
 }
 function kneeOut(mesh, up, lo, footWorld, side) {
   up.getWorldPosition(_ka); lo.getWorldPosition(_kk);
@@ -1383,21 +1387,24 @@ setModularActorHook(animateModularActor);
 // de houder schaalt dat terug, zodat een wapen zijn eigen maat houdt (en met de lengte van de mens meeschaalt), en draait een halve
 // slag om z: dan is -y van de houder de richting van de vingers en +x voor, net als de onderarm van het eigen model.
 const _sp3 = new THREE.Vector3(), _sq3 = new THREE.Quaternion(), _ss = new THREE.Vector3();
-export function modularHandSocket(mesh) {
+// side 'L': de linkerhand krijgt dezelfde assen (+x voor, -y naar de vingers, +z naar rechts): de botten van links staan gespiegeld,
+// dus een halve slag om x in plaats van om z (gemeten op beide rigs, scripts/handheld_test.mjs).
+export function modularHandSocket(mesh, side = 'R') {
   const ud = mesh && mesh.userData;
   if (!ud || !ud.qRig) return null;
-  if (ud.qSocketR) return ud.qSocketR;
+  const left = side === 'L';
+  if (left ? ud.qSocketL : ud.qSocketR) return left ? ud.qSocketL : ud.qSocketR;
   // aan de onderarm, op de pols: de loop volgt de onderarm (zoals bij het eigen model), niet de knik van de pols in de clip
-  const lo = ud.qBones[ud.qIdxBy.LowerArmR], wr = ud.qBones[ud.qIdxBy.WristR];
+  const lo = ud.qBones[ud.qIdxBy[left ? 'LowerArmL' : 'LowerArmR']], wr = ud.qBones[ud.qIdxBy[left ? 'WristL' : 'WristR']];
   mesh.updateMatrixWorld(true);
   lo.matrixWorld.decompose(_sp3, _sq3, _ss);
   const sock = new THREE.Object3D();
-  sock.name = 'handR';
+  sock.name = left ? 'handL' : 'handR';
   sock.scale.setScalar(mesh.scale.x / _ss.x);
   sock.position.copy(wr.position);
-  sock.rotation.z = Math.PI;
+  if (left) sock.rotation.x = Math.PI; else sock.rotation.z = Math.PI;
   lo.add(sock);
-  ud.qSocketR = sock;
+  if (left) ud.qSocketL = sock; else ud.qSocketR = sock;
   return sock;
 }
 // Een houder op een willekeurig bot (zonder draaiing), met dezelfde maat-regel als de handhouder: 1 eenheid = 1 m van de gewone mens.
@@ -1489,8 +1496,8 @@ export function modularAttackPose(mesh, kind, u, w = 1) {
 // Dragen (streetlife3d.js carryPose, models3d_people.js carryOverlay): beide handen naar de last. 'front' een bank, plant of doos voor
 // de borst; 'up' een matras boven het hoofd; 'low' een tas of krat laag voor de buik. Hand en elleboog met de IK van het zitten.
 const HOLD_AT = { front: [0.42, 1.02, 0.2], up: [0.08, 1.98, 0.24], low: [0.3, 0.86, 0.18] };
-export function modularHoldPose(mesh, mode = 'front') {
-  const ud = mesh && mesh.userData, at = HOLD_AT[mode];
+export function modularHoldPose(mesh, mode = 'front', w = 1, grip = null) {
+  const ud = mesh && mesh.userData, at = grip || HOLD_AT[mode];
   if (!ud || !ud.qRig || !at) return false;
   const B = ud.qBones, bn = (n) => B[ud.qIdxBy[n]];
   mesh.updateMatrixWorld(true);
@@ -1502,8 +1509,9 @@ export function modularHoldPose(mesh, mode = 'front') {
       wr.getWorldPosition(_ft);
       _tg.copy(_c0);
       if (it) { lo.getWorldPosition(_bv); _ax1.subVectors(_ft, _bv).normalize(); _tg.addScaledVector(_ax1, -HAND_PALM * s); }
+      if (w < 1) _tg.lerpVectors(_ft, _tg, w);   // een laag die inmengt: een deel van de weg van de hand van de clip naar de last
       ikTo(up, lo, _ft, _tg);
-      poleTo(mesh, up, lo, _tg, 0, -1, (k ? 1 : -1) * 0.6);
+      poleTo(mesh, up, lo, _tg, 0, -1, (k ? 1 : -1) * 0.6, w);
     }
   }
   mesh.updateMatrixWorld(true);
@@ -1518,19 +1526,133 @@ const _rw = new THREE.Vector3();
 export function modularReach(mesh, side, at, w = 1, pole = [0, -1, 0.6]) {
   const ud = mesh && mesh.userData;
   if (!ud || !ud.qRig || !(w > 0)) return false;
+  mesh.localToWorld(_c0.set(at[0], at[1], at[2]));
+  return reachFromC0(mesh, side, w, pole);
+}
+// Zelfde, met een punt in de wereld (de voorste greep van een tweehandig wapen, een punt op een voorwerp dat beweegt).
+export function modularReachWorld(mesh, side, world, w = 1, pole = [0, -1, 0.6]) {
+  const ud = mesh && mesh.userData;
+  if (!ud || !ud.qRig || !(w > 0)) return false;
+  _c0.copy(world);
+  return reachFromC0(mesh, side, w, pole);
+}
+function reachFromC0(mesh, side, w, pole) {
+  const ud = mesh.userData;
   const B = ud.qBones, bn = (n) => B[ud.qIdxBy[n]];
   const up = bn('UpperArm' + side), lo = bn('LowerArm' + side), wr = bn('Wrist' + side), k = side === 'R' ? 1 : -1;
-  mesh.localToWorld(_c0.set(at[0], at[1], at[2]));
   for (let it = 0; it < 2; it++) {
     wr.getWorldPosition(_ft);
     _tg.copy(_c0);
     if (it) { lo.getWorldPosition(_bv); _ax1.subVectors(_ft, _bv).normalize(); _tg.addScaledVector(_ax1, -HAND_PALM * (mesh.scale.y || 1)); }
     if (w < 1) _tg.lerpVectors(_ft, _tg, w);
     ikTo(up, lo, _ft, _tg);
-    poleTo(mesh, up, lo, _tg, pole[0], pole[1], k * Math.abs(pole[2]));
+    poleTo(mesh, up, lo, _tg, pole[0], pole[1], k * Math.abs(pole[2]), w);
   }
   mesh.updateMatrixWorld(true);
   return true;
+}
+
+// ---- bovenlijflagen: een actie van het bovenlijf op de basisbeweging (ADR 0051, docs/ANIMATIE-LAGEN.md) ---------------------------------
+// De basis (lopen, rennen, zitten, ...) komt van de state-machine; hierop komt één bovenlijfactie met een botmasker en een eigen
+// menging: een clip over het masker (zwaaien, richten) of een IK-houding van een hand met een voorwerp (telefoneren, drinken, eten, een tas,
+// een last dragen). animstate.js legt vast welke actie op welke basis mag, de prioriteit en de fade-tijden; hier staat de pose.
+// Elke aanvraag is een lease: wie elk beeld vraagt (carryPose, waveOverlay) houdt de actie aan, stopt hij, dan loopt ze met haar fadeOut uit.
+export function modularUpper(mesh, name, lease = 0.15) {
+  const ud = mesh && mesh.userData;
+  return !!(ud && ud.qSM && requestUpper(ud.qSM, name, lease));
+}
+export function modularUpperRelease(mesh, name = null) {
+  const ud = mesh && mesh.userData;
+  return !!(ud && ud.qSM && releaseUpper(ud.qSM, name));
+}
+export const modularUpperName = (mesh) => (mesh && mesh.userData && mesh.userData.qSM ? UPPER[mesh.userData.qSM.upper] : 'none');
+// Samen spelen: de actie van een medespeler (id uit het snapshot, animstate.js encodeUpper) op zijn figuur; 0 laat haar vervallen.
+export function modularRemoteUpper(mesh, id) {
+  const ud = mesh && mesh.userData;
+  return !!(ud && ud.qSM && applyRemoteUpper(ud.qSM, id));
+}
+// Hoe de last gedragen wordt (streetlife3d.js CARRY): 'front', 'up' of 'low'.
+export function modularCarry(mesh, mode = 'front', at = null) {
+  const ud = mesh && mesh.userData;
+  if (!ud || !ud.qRig) return false;
+  ud.qCarry = HOLD_AT[mode] ? mode : 'front';
+  ud.qCarryAt = at;   // eigen greeppunt van het voorwerp (x, y, z in de assen van de mens), anders dat van de stand
+  return modularUpper(mesh, 'carry');
+}
+
+// de voorwerpen van de lagen (klein, gedeeld; per mens één exemplaar dat aan de hand wordt gezet)
+const UP_PHONE = markShared(new THREE.BoxGeometry(0.068, 0.145, 0.019)), UP_PHONE_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, emissive: 0x33506a, emissiveIntensity: 0.6 }));
+const UP_GLASS = markShared(new THREE.CylinderGeometry(0.034, 0.028, 0.12, 8)), UP_GLASS_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xe0a83a, roughness: 0.35 }));
+const UP_SNACK = markShared(new THREE.CylinderGeometry(0.02, 0.02, 0.13, 6).rotateZ(Math.PI / 2)), UP_SNACK_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xb9742d, roughness: 0.8 }));
+const UP_BAG = markShared(new THREE.BoxGeometry(0.1, 0.27, 0.22).translate(0, -0.15, 0)), UP_BAG_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x2f7d4f, roughness: 0.8 }));
+const UP_PROPS = { phone: [UP_PHONE, UP_PHONE_MAT], drink: [UP_GLASS, UP_GLASS_MAT], eat: [UP_SNACK, UP_SNACK_MAT], bag: [UP_BAG, UP_BAG_MAT] };
+function upperProp(ud, name) {
+  const key = 'up-' + name, props = ud.qProps || (ud.qProps = {});
+  let m = props[key];
+  if (!m) { const [g, mat] = UP_PROPS[name]; m = new THREE.Mesh(g, mat); props[key] = m; }
+  m.visible = true;
+  return m;
+}
+function upperPropsOff(ud) { if (ud.qProps) for (const k in ud.qProps) if (k.startsWith('up-')) ud.qProps[k].visible = false; }
+
+// Doelen van de hand in de assen van de mens (x voor, y omhoog, z naar rechts voor de rechterhand; links spiegelt z).
+const UP_LOW = [0.12, 0.86, 0.2], UP_MOUTH = [0.2, 1.5, 0.07], UP_EAR = [0.07, 1.57, 0.13], UP_BAGHAND = [0.05, 0.72, 0.22];
+const _uw = new THREE.Vector3(), _ua = [0, 0, 0];
+const sstep = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+function handAt(side, at, out) { out[0] = at[0]; out[1] = at[1]; out[2] = side === 'L' ? -at[2] : at[2]; return out; }
+// Een voorwerp in de hand `side` van de mens, rechtop in de assen van de mens (modularPlaceProp), met de handpalm als oorsprong.
+function holdUp(mesh, ud, name, side, extra, rot) {
+  const prop = upperProp(ud, name);
+  if (side === 'L') { extra = [extra[0], extra[1], -extra[2]]; rot = [-rot[0], -rot[1], rot[2]]; }
+  modularPlaceProp(mesh, prop, 'Wrist' + side, modularHandPoint(mesh, side, _uw, extra), rot);
+}
+const upperClock = (ud) => ud.qUpT || 0;
+// Past één actie toe met gewicht w (0..1). De basispose staat er al; mesh.updateMatrixWorld is gedaan.
+function applyUpperAction(mesh, ud, rig, name, w) {
+  const side = ud.qLeft ? 'L' : 'R', t = upperClock(ud), pole = [0, -1, 0.9];
+  switch (name) {
+    case 'wave': overlayModularClip(mesh, 'Wave', (t / (rig.clips.Wave ? rig.clips.Wave.dur : 1)) % 1, w); break;
+    case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); break; }
+    case 'talk': case 'gesture': talkGestures(ud, rig, t, w); break;
+    case 'carry': modularHoldPose(mesh, ud.qCarry || 'front', w, ud.qCarryAt); break;
+    case 'bag': {
+      modularReach(mesh, side, handAt(side, UP_BAGHAND, _ua), w, pole);
+      holdUp(mesh, ud, 'bag', side, [0, 0.02, 0], [0, 0, 0]);
+      break;
+    }
+    case 'phone': {
+      // lopend of staand bellen: de telefoon bij het oor, het hoofd een beetje schuin
+      modularReach(mesh, side, handAt(side, UP_EAR, _ua), w, pole);
+      holdUp(mesh, ud, 'phone', side, [0, 0, 0.03], [0, 0, 0.12]);
+      modularTurn(mesh, 'Head', 0.05 * w);
+      break;
+    }
+    case 'drink': case 'eat': {
+      // 4 s per ronde: omhoog (0 tot 0,8 s), nippen of happen (tot 2,2 s), omlaag (tot 3 s), rust
+      const c = t % 4, up = sstep(0, 0.8, c) * (1 - sstep(2.2, 3, c)), sip = sstep(0.8, 1.3, c) * (1 - sstep(1.9, 2.2, c));
+      const at = [UP_LOW[0] + (UP_MOUTH[0] - UP_LOW[0]) * up, UP_LOW[1] + (UP_MOUTH[1] - UP_LOW[1]) * up, UP_LOW[2] + (UP_MOUTH[2] - UP_LOW[2]) * up];
+      modularReach(mesh, side, handAt(side, at, _ua), w, pole);
+      if (name === 'drink') holdUp(mesh, ud, 'drink', side, [0, 0.02, 0], [0, 0, 0.9 * sip * up]);   // het glas kantelt naar het gezicht
+      else holdUp(mesh, ud, 'eat', side, [0, 0.03, 0], [0, 0, 0.3 + 0.5 * up]);
+      modularTurn(mesh, 'Head', -0.06 * sip * w);
+      break;
+    }
+    default: break;
+  }
+}
+const _lw = { upper: 0, upperPrev: 0, breath: 0, look: 0, lips: 0, blink: 0 };
+function applyUpperLayers(mesh, ud, rig, sm, step) {
+  if (sm.upper !== ud.qUpId) { ud.qUpId = sm.upper; if (sm.upper) ud.qUpT = 0; }   // bij uitfaden loopt de klok van de vorige door
+  ud.qUpT = (ud.qUpT || 0) + step;
+  layerWeights(sm, _lw);
+  if (_lw.upper <= 0.002 && _lw.upperPrev <= 0.002) { if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; } return; }
+  upperPropsOff(ud);
+  ud.qUpOn = true;
+  mesh.updateMatrixWorld(true);
+  // het gewicht zacht (smoothstep): de hand begint rustig en komt rustig aan, ook bij een lange weg van de heup naar het oor
+  if (_lw.upperPrev > 0.002) applyUpperAction(mesh, ud, rig, UPPER[sm.upperPrev], _lw.upperPrev * _lw.upperPrev * (3 - 2 * _lw.upperPrev));
+  if (_lw.upper > 0.002) applyUpperAction(mesh, ud, rig, UPPER[sm.upper], _lw.upper * _lw.upper * (3 - 2 * _lw.upper));
+  mesh.updateMatrixWorld(true);
 }
 
 // Eerste-persoonhanden (firstpersonhands.js) op het nieuwe model: de onderarm met de gesloten hand (grijpvariant) van een look als vaste
