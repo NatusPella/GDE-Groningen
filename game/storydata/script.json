@@ -6893,6 +6893,14 @@
      "rec": "lines"
     },
     {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat dan, oma?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
      "text": "Wat jullie de hele zomer droegen, is mijn recept.",
