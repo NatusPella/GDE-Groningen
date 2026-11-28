@@ -32,6 +32,12 @@ t('de prijs ligt boven de markt, het aanbod noemt het merk en alleen de goederen
   assert.doesNotMatch(JSON.stringify(a), /graan/);
 });
 
+t('zonder winkelboek verkopen: er verdwijnt niets van het erf (AI-review 28-11)', () => {
+  const bd = metHoeve(), voor = bd.opslag[PC.SCHENK_ERF].aardappelen;
+  for (const st of [null, undefined, 5]) { const r = HW.verkoopInWinkel(bd, st, 5, 3, 'aardappelen', 100); assert.equal(r.ok, false); }
+  assert.equal(bd.opslag[PC.SCHENK_ERF].aardappelen, voor);
+});
+
 t('verkopen haalt van het erf af, telt per speldag en een nieuwe dag begint opnieuw', () => {
   const bd = metHoeve(), st = HW.nieuweHofwinkel();
   const r = HW.verkoopInWinkel(bd, st, 5, 3, 'aardappelen', 100);

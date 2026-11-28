@@ -37,6 +37,7 @@ export function winkelAanbod(bd, st, dag, niveau) {
 
 // Verkoop kg van een goed in de winkel. Haalt het van het erf af en telt het bij wat vandaag verkocht is. Geeft { ok, kg, bedrag } of { ok: false, reden }.
 export function verkoopInWinkel(bd, st, dag, niveau, gewas, kg) {
+  if (!st || typeof st !== 'object') return { ok: false, reden: 'De winkel kan nu niet verkopen.' };   // before anything leaves the farm yard: st is written after haalUit
   const o = winkelOpen(bd, niveau);
   if (!o.open) return { ok: false, reden: o.reden };
   if (!HOFWINKEL.goederen.includes(gewas)) return { ok: false, reden: 'Dat verkoopt de winkel niet.' };

@@ -9,6 +9,7 @@
 // ander kan dat niet (boerderijui.js verbergt de loonwerker-leverknop voor een gast). De bonus van een contract is van de eigen boerderij
 // en gaat niet naar de gasten van de sessie (deel: false); de gewone verkoop deelt zoals alle verdiensten.
 
+import { devWarn } from './devwarn.js';
 import { KEYS } from './storagekeys.js';
 import { noteMoney } from './finance.js';
 import { euro } from './geldtekst.js';
@@ -301,12 +302,12 @@ function bedrijfActie(r) {
 
 // De rangeis (boerrang.js, #1373): wat vanaf een hogere rang van Landbouw te koop of te huur is, alleen voor wie de hoeve kreeg. Geeft null (open) of { eis, titel, nu, tekst }.
 export function rangSlotVoor(soort, id) {
-  try { return rangSlot({ niveau: niveauVoorVak(getLoopbaanProfiel(), VAK), hoeve: PC.heeftHoeve(getBedrijf()) }, soort, id); } catch (e) { return null; }
+  try { return rangSlot({ niveau: niveauVoorVak(getLoopbaanProfiel(), VAK), hoeve: PC.heeftHoeve(getBedrijf()) }, soort, id); } catch (e) { devWarn('boerderij.rangSlotVoor', e); return null; }
 }
 // Waar staat deze speler op de ladder van de boer? { niveau, titel, volgende: { niveau, titel, opent } | null, hoeve }; voor een regel in het scherm.
 export function rangStand() {
   let niveau = 1;
-  try { niveau = niveauVoorVak(getLoopbaanProfiel(), VAK); } catch (e) { niveau = 1; }
+  try { niveau = niveauVoorVak(getLoopbaanProfiel(), VAK); } catch (e) { devWarn('boerderij.rangStand', e); niveau = 1; }
   return { niveau, titel: rangTitel(niveau), volgende: volgendeRang(niveau), hoeve: PC.heeftHoeve(getBedrijf()) };
 }
 // De Bietencampagne (boerderijcontracten.CAMPAGNE) is er alleen voor de Bietenbaron van Oldambt (niveau 6) die de hoeve kreeg.
