@@ -534,6 +534,26 @@ Stap `V2`, Veenkoloniën, het sportpark in Veendam. Nieuwe scène (Femke de keep
 | Tessa | Dat is Tammo. Hij houdt mijn tas vast. | nieuw | bestaande stem |
 | Femke | Een goede tas. | nieuw | bestaande stem |
 
+# Hoofdstuk 7 tot en met 10: nieuwe regels (28-11, #1371, #1372, #1375, #1376, #1377, #1385, #1386)
+
+Bron: `docs/verhaal/nieuw/09-script-h7h10.md` (scènes `h7-wijziging`, `h8-rubberboot`, `h10-lamp`, `h10-euroborg`, `h10-bestelling`) plus drie regels in `N11` (`09-script-akte2.md`: Tammo en Tessa bij het vat vet en de zak mosterd). **Er is geen audio gegenereerd**: alle regels zijn `[NIEUW]` en alleen tekst met ondertitel tot de volgende opnameronde.
+
+**Geen nieuwe stemmen nodig.** Elke spreker bestaat al: Tammo, Tessa, Jelle (drie korte ontmoetingen, bureaucratisch en komisch), Mevrouw Wassink en Dries (telefoon), Kapitein Klaas, Rikus (radio), Meneer Veldkamp, Hilbrand en Sander Poelman. Alleen de regels ontbreken:
+
+| Scène | Regels | Wie spreekt |
+|---|---|---|
+| `h7-wijziging` | 16 | Jelle, Mevrouw Wassink, Tammo, Tessa, Dries (telefoon) |
+| `h8-rubberboot` | 19 | Kapitein Klaas, Tessa, Tammo, Jelle |
+| `h10-lamp` | 11 | Rikus (radio), Tessa, Tammo, Veldkamp |
+| `h10-euroborg` | 14 | Hilbrand, Tessa, Tammo, Jelle |
+| `h10-bestelling` | 12 | Sander, Tessa, Tammo |
+
+Regie voor de opname: Jelle in al zijn scènes droog en plechtig, nooit dreigend (de bezwaartermijn is de grap); Tammo kort en zacht; Tessa standaard Nederlands; Klaas bedaard, in twee zinnen klaar.
+
+## Nog te doen vóór opname
+
+1. Smaakronde van de eigenaar over de grappen (de eend met een vergunning, "tachtig jaar tijdelijk", "Dat is de lamp").
+2. Een luisterronde na de opname: de scènes worden korter met stem.
 ## Water (#1376)
 
 Nieuwe stemmen (voorstel, keuze bij de TTS-ronde): Noor (vlotte jonge vrouw, gids-student, standaard Nederlands), Schipper Lammert (oude, droge Groningse schipper, vertellend; de dossierstem Iapetus was voor het vorige Ommeland-cameo), Dina (rustige sluiswachter, Gronings niveau 1, traag), de loods (kalme man over een marifoon, standaard Nederlands). Wiebe Hazenberg heeft al de stem Alnilam (boze schipper met megafoon uit de rondvaartachtervolging); hij praat hier zachter. Tjalling (droge, bedachtzame havenmeester, Gronings niveau 1) komt alleen in een rangmoment. De dossiers staan in `game/js/characterdossiers_bible.js` en `characterdossiers_minor.js`.

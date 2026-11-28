@@ -179,10 +179,10 @@ function applyHumor(scenes) {
 }
 
 export function parseScripts() {
-  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6)\.md$/.test(f)).sort();
+  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10)\.md$/.test(f)).sort();
   const scenes = [];
   for (const f of files) {
-    const act = f === '09-script-voetbal.md' ? 6 : f === '09-script-h4h6.md' ? 2 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
+    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
     let scene = null;
     for (const raw of fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/)) {
       const h = raw.match(/^## \[([^\]]+)\] (.*)$/);
