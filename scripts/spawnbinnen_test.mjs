@@ -179,7 +179,7 @@ ok(k({ situatie: 'naar-huis', interieurKlaar: false }).plek === 'buiten', 'een i
   const ls = fs.readFileSync(new URL('../game/js/loadscreen.js', import.meta.url), 'utf8');
   ok(/startBinnen: true/.test(set), 'Start binnen (thuis) staat standaard aan');
   ok(/toggle\('startBinnen', 'Start binnen \(thuis\)'/.test(menu), 'de schakelaar staat in Instellingen > Spel');
-  ok(/world\.homeLaad/.test(ls) && /loadPending\(st, tiles, prewarmPending\(\), binnen\)/.test(ls), 'het laadscherm wacht op het interieur');
+  ok(/world\.homeLaad/.test(ls) && /loadPending\(st, tiles, prewarmPending\(\), binnen(?:, extra)?\)/.test(ls), 'het laadscherm wacht op het interieur');
   // de openingsfilm blijft zoals hij was: hij eindigt bij de deur (homeSpawnPoint) en raakt de binnenspawn niet
   const story = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
   ok(/homeSpawnPoint\(\)/.test(story) && !/spawnInFlat/.test(story), 'de opening speelt voor de deur en raakt de flatbouw niet');
