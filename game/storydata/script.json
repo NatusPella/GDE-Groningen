@@ -571,7 +571,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. En eerst moeten we officieel mogen werken: een werkbewijs van het Loket, morgen voor twaalf uur.",
+     "text": "Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. En eerst moeten we officieel mogen werken: een werkbewijs van het stadsloket, morgen voor twaalf uur.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -1235,10 +1235,11 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Goud, Tammo. Trede twee van zijn complimentenladder. Van Berend is dat een medaille.",
+     "text": "Goud, Tammo. Van Berend is dat een medaille.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
