@@ -127,6 +127,14 @@
    "tekst": "Ik vroeg niks.",
    "reden": "bewuste terugkeer van een kenmerkende zin in de Jelle-, K- en N-stappen (verhaalrondes 21-11); maximaal twee scènes",
    "maxKeer": 2
+  },
+  {
+   "tekst": "Zij kijkt naar jou zoals jij naar de duiven kijkt.",
+   "reden": "Beppes eerste hint (N3, H1) komt terug als herinnering bij het afscheid in Oudwoude (h16-oudwoude): de hints landen daar"
+  },
+  {
+   "tekst": "Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos.",
+   "reden": "Beppes zesde hint (h13-bankje, H13) komt terug als herinnering bij het afscheid in Oudwoude (h16-oudwoude)"
   }
  ],
  "alternatief": [
@@ -160,6 +168,11 @@
    "a": "Voor mem.",
    "b": "Foar mem.",
    "reden": "de vlag citeert het kaartje"
+  },
+  {
+   "a": "Hij denkt dat wij getrouwd zijn.",
+   "b": "Hij denkt dat we getrouwd zijn.",
+   "reden": "de brief aan de heer en mevrouw Wierenga-Mulder (h15-brief) komt terug na de aftiteling (h16-oudwoude.2): de grap wordt herhaald met het echte slotbeeld"
   }
  ],
  "plafond": {
