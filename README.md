@@ -98,7 +98,7 @@ Een levende stad met markten, grachten en avondlicht, en de weidse kust van de p
 
 Tammo en Tessa in de eigen scènes van het spel, met regie, licht en ondertitels.
 
-<img src="docs/screenshots/cutscene-tessa-sterren.webp" alt="Tessa: "Je kijkt naar mij, Tammo. De sterren zijn daar."" width="49%">
+<img src="docs/screenshots/cutscene-tessa-sterren.webp" alt="Tessa: &quot;Je kijkt naar mij, Tammo. De sterren zijn daar.&quot;" width="49%">
 <img src="docs/screenshots/cutscene-tammo-en-tessa.webp" alt="Tammo en Tessa bij het fietsbord" width="49%">
 
 ### Menu's die je snapt
