@@ -337,7 +337,7 @@ function apartmentRecipe(p) {
   p.palette = palette;
 }
 
-// 28-11 (#1357, "meer huizen enterable"): a home is not the same room twice. By type (p.style, from interiorkinds.js homeStyleOf) the home gets its
+// 28-11 (#1162, "meer huizen enterable"): a home is not the same room twice. By type (p.style, from interiorkinds.js homeStyleOf) the home gets its
 // own details: a bike and boots in a terraced house, a work corner in a wider one, a piano in a semidetached or detached house, a stove and boots
 // in a farm; and a second resident now and then (a grandmother in an armchair, a farmer by the stove). Everything uses add(), which returns null when
 // it does not fit, so a small hall just gets fewer extras. Random draws come after the old recipe: the old layout does not shift.

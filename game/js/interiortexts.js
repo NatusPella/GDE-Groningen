@@ -44,7 +44,7 @@ export const clerkLine = (kind, seed, n = 0, sub = null) => { const l = CLERK_SU
 
 // walking around in a home: one line per look, by the seed
 export const HOME_LOOK = ['Een gezellige kamer met te veel kussens.', 'Er staat een plant die het goed doet. Of nep is.', 'Op de kast staat een foto van een geit met een bos bloemen.', 'Het ruikt hier naar koffie en kruidkoek.', 'De bank heeft een kuil met een vorm: die van iemand die hier vaak zit.'];
-// 28-11 (#1357): a home has the mood of its type, and the resident says something when you look around (invented people, no real names).
+// 28-11 (#1162): a home has the mood of its type, and the resident says something when you look around (invented people, no real names).
 export const HOME_LOOK_STYLE = {
   rij: ['Een smal rijtjeshuis: alles staat dicht op elkaar, en juist daarom is het gezellig.', 'In de gang staat een fiets. In een rijtjeshuis staat altijd een fiets in de gang.', 'Aan de muur hangt een afvalkalender. Van vorig jaar, maar met liefde bijgehouden.'],
   hoek: ['Een hoekhuis: een raam extra, en dus ook een extra stapel post.', 'De thuiswerkhoek: een bureau, een stapel mappen en een koude kop koffie.'],

@@ -1,4 +1,4 @@
-// Meer huizen betreedbaar (#1357, 28-11): een straat met huizen waarvan de voordeur voorheen op slot zat (zaad tussen 22% en 85%) en de kamer erachter,
+// Meer huizen betreedbaar (#1162, 28-11): een straat met huizen waarvan de voordeur voorheen op slot zat (zaad tussen 22% en 85%) en de kamer erachter,
 // per soort woning. Een scriptbody voor desktop --perf-script (via ui_shots.mjs):
 //   node scripts/ui_shots.mjs --sizes=1920x1080,1280x720 --scenes=scripts/ui/meerhuizen_scenes.js --only=voordeur,kamer --out=<map> --timeout=900
 // 'voordeur': de speler bij de deur, camera in de straat (open deur of de melding "op slot"); 'kamer': de speler in de hal, twee camerastanden.

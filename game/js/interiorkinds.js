@@ -170,7 +170,7 @@ export const isOpen = () => true;
 
 // Private homes: a deterministic share stands open (the "open huis"), the rest has a locked door ("niemand thuis"); a
 // player-owned or rented home is always open (Bezit, Homebase: ownedOpen). seed in 0..1.
-// 28-11 (#1357, wish "meer huizen enterable"): was 0.22. The audit showed a home with a room (91% of the typed houses) was shut on 78% of the
+// 28-11 (#1162, wish "meer huizen enterable"): was 0.22. The audit showed a home with a room (91% of the typed houses) was shut on 78% of the
 // doors, so only about one house in five could be entered. 0.85 leaves a few locked doors, so a street still has a bit of "niemand thuis".
 export const HOME_OPEN_SHARE = 0.85;
 export function homeOpen(seed01, owned = false) { return owned || seed01 < HOME_OPEN_SHARE; }

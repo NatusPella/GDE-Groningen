@@ -164,7 +164,7 @@ export function phases(records, agg, recipes = recipeTable()) {
 const pad = (s, n) => String(s).padEnd(n), lpad = (s, n) => String(s).padStart(n);
 const lst = (o) => Object.entries(o).map(([k, v]) => k + ' ' + v).join(', ');
 
-// 28-11 (#1357, "meer huizen betreedbaar"): `ok` zegt dat een pand een kamer heeft; een woning met een dichte voordeur (doorState, het "slot") is
+// 28-11 (#1162, "meer huizen betreedbaar"): `ok` zegt dat een pand een kamer heeft; een woning met een dichte voordeur (doorState, het "slot") is
 // toch niet te betreden. Per gebied: woningen met een kamer, daarvan open, en de woningen zonder kamer met hun reden.
 // records: { type, kind, ok, why, open, gebied }
 const HOME_TYPES = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'bungalow', 'residential', 'farm', 'villa', 'chalet', 'yes']);

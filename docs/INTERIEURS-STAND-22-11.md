@@ -186,7 +186,7 @@ Alles hierboven: geen enkel nieuw interieur is in het spel gezien. Voor de herte
 - **Tests:** `scripts/interieur_r8_test.mjs` (1.159 controles, met game/world ook het echte pand), bijgewerkt: `interieur_r7_test.mjs`, `realsets_test.mjs` (ongewijzigd groen), `akte4_test.mjs`.
 - **Nog niet in beeld bekeken:** alle nieuwe vulling, de hal van Wiebelwerk, schuren net boven de drempel (3,6 x 3,6 m: is dat prettig?).
 
-## Ronde 9 (28-11): meer huizen betreedbaar (#1357)
+## Ronde 9 (28-11): meer huizen betreedbaar (#1162)
 
 Wens van de eigenaar: "Kunnen we ook meer huizen enterable maken?"
 

@@ -1,4 +1,4 @@
-// Meer huizen betreedbaar (#1357, wens van de eigenaar 28-11): het aandeel open woningen, de soort woning per bouwtype (rij, hoek, half, vrij,
+// Meer huizen betreedbaar (#1162, wens van de eigenaar 28-11): het aandeel open woningen, de soort woning per bouwtype (rij, hoek, half, vrij,
 // boerderij), de eigen details en bewoners per soort, deterministisch per pand, binnen het prestatiebudget, en de teksten.
 // Puur, geen wereld; THREE via de vendor-cache voor de driehoeken. Draai: node scripts/interior_woningen_test.mjs
 import './node3d.mjs';
