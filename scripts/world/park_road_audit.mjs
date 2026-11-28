@@ -52,10 +52,10 @@ export async function auditParks(worldDir, plekkenFile) {
 async function main() {
   const args = process.argv.slice(2);
   const wi = args.indexOf('--world');
-  const worldDir = wi >= 0 ? args[wi + 1] : worldDir();
-  const plekkenFile = fs.existsSync(path.join(ROOT, 'game/streekplekken.json')) ? path.join(ROOT, 'game/streekplekken.json') : path.join(worldDir, '../streekplekken.json');
-  if (!fs.existsSync(path.join(worldDir, 'index-provincie.json')) || !fs.existsSync(plekkenFile)) { console.log('SKIP geen tegels of streekplekken.json'); return; }
-  const r = await auditParks(worldDir, plekkenFile);
+  const wereld = wi >= 0 ? args[wi + 1] : worldDir();
+  const plekkenFile = fs.existsSync(path.join(ROOT, 'game/streekplekken.json')) ? path.join(ROOT, 'game/streekplekken.json') : path.join(wereld, '../streekplekken.json');
+  if (!fs.existsSync(path.join(wereld, 'index-provincie.json')) || !fs.existsSync(plekkenFile)) { console.log('SKIP geen tegels of streekplekken.json'); return; }
+  const r = await auditParks(wereld, plekkenFile);
   if (args.includes('--json')) console.log(JSON.stringify(r));
   else {
     console.log(`${r.parks} parken met tegels; ${r.parksHit} met kit op een rijbaan`);
