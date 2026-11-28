@@ -16,6 +16,12 @@
 //   closeGap seconds the shot before the closing frame lasts at least (standard 1.0; 1.25 keeps it above the 1.2 s of CS-C14)
 //   solo    true: Tessa on her own (Tammo is elsewhere): he is hidden and gets no coverage (M21)
 //   manual  true: no automatic coverage after the forced `shots` (a camera that follows a moving car)
+//   otsSplit true: a long line of a voice that is not in the scene is split in a tight and a wide over-the-shoulder of the same pair (no cut in front of the pair)
+//   noEnd   true: no closing crane shot on the last line (a short last line would leave the shot before it 1 s in view, CS-C14)
+//   place   { at: [lat, lon], facing }: ONE fixed scene place on the real map (road, square, quay) where a travel step plays (storyfun.js playStepScene);
+//           facing in degrees, the world angle of the scene (0 = +x, 90 = +y which is south); the scene plays there while the player is within 700 m, otherwise where the player stands
+//   lift    metres: the whole scene hangs that high above the ground (a scene in a balloon, L2)
+//   stemmen speakers that are heard but not in the scene on purpose (a voice from far away): the test of cutscenes_h7h10.js lets them be
 //   direct  { lines: [{ on, emotion, kind, to, humor }], wide? }   OPT-IN: the camera coverage comes from the direction engine (cutdirector.js) instead of the automatic coverage
 //   align   'road': the scene stands on the nearest road, +f along it (a car that drives through the scene, missionstory.js alignToRoad)
 //   light   the light of the whole scene (#1323, shotlight.js): a preset name ('gouden-uur', 'avond-binnen', 'warm-intiem', 'spanning',
@@ -833,7 +839,7 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   // akte-1-scènes met een assprong aan de verkeerde kant van het duo.
   const wend = spec.wide ? { shot: 'dolly', from: [spec.wide.to[0] + 0.5, spec.wide.to[1], Math.max(spec.wide.to[2] + 0.3, 3.3)], to: [spec.wide.to[0] + 2.2, spec.wide.to[1] * 0.9, Math.max(spec.wide.to[2] + 1.2, 4.0)], look: zakKijk(wendLook), fov: spec.wide.fov || 48 } : null;
   const lastLine = lines[lines.length - 1];
-  if (wend && !spec.manual && lastLine.dur > 1.6) {
+  if (wend && !spec.manual && !spec.noEnd && lastLine.dur > 1.6) {
     // the closing frame comes at least a second (spec.closeGap: 1.25 keeps the shot before it above the 1.2 s of CS-C14) after the shot before it (#1146: no flicker on the last line)
     const prevAt = shots.reduce((m, q) => Math.max(m, typeof q.t === 'number' ? q.t : (m2 => (m2 && lines[+m2[1]] ? lines[+m2[1]].at + (m2[2] ? +m2[2] : 0) : 0))(/^L([0-9]+)([+-][0-9.]+)?$/.exec(q.t))), 0);
     shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + (spec.closeGap ?? 1.0) - lastLine.at) * 100) / 100)), ...wend });
@@ -843,6 +849,8 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     const me = speakerActor(lines[i].speaker);
     const pos = (q) => (q && (q.at || q.from)) || null;
     const apart = (c) => near.every((q) => { const a = pos(q), b = pos(c); return !a || !b || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.6; });
+    // otsSplit (opt-in): a long line of a voice that is not in the scene (radio, phone) keeps the shot's own pair and side, tight then wide
+    if (me == null && spec.otsSplit && near[0] && near[0].shot === 'ots') { const { t, on, dt, ...o } = near[0]; return o.dist >= 2.5 ? { ...o, dist: 1.7, side: Math.sign(o.side) * 0.55, fov: 34 } : { ...o, dist: 2.7, side: Math.sign(o.side) * 1.0, fov: 42 }; }
     if (me == null) { const offs = [[3.6, 0.6, 1.7], [3.2, -0.7, 1.6], [4.0, 0.1, 2.0], [4.4, -1.2, 2.3]].map((at) => ({ shot: 'cut', at, look: 'mid:tammo,tessa@1.3', fov: 40 })); return offs.find(apart) || offs[3]; }
     // #1325: in ots-coverage a long line gets a wider over-the-shoulder on the same side (no axis jump, no jump cut)
     if (spec.coverage === 'ots') { const o = otsShot(i, me); if (o) return { ...o, dist: 2.7, side: Math.sign(o.side) * 1.0, fov: 42 }; }
