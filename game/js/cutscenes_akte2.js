@@ -57,9 +57,9 @@ export const SPECS_AKTE2 = {};
       { on: 'Eén klomp voor een stad', actor: 'tammo', face: 'actor:tessa' },
       { on: 'Zonder vet bakt', actor: 'tessa', anim: 'point' },
       { on: 'En de bal?', actor: 'tammo', face: 'actor:tessa' },
-      { on: 'Die zijn we kwijt', actor: 'tessa', face: 'actor:tammo' },
-      { on: 'Die zijn we kwijt', dt: 0.3, actor: 'tessa', anim: 'shrug' },
-      { on: 'Die zijn we kwijt', dt: 1.8, actor: 'pan3', anim: 'shake' },
+      { on: 'Die staat onder een doek', actor: 'tessa', face: 'actor:tammo' },
+      { on: 'Die staat onder een doek', dt: 0.3, actor: 'tessa', anim: 'shrug' },
+      { on: 'Die staat onder een doek', dt: 1.8, actor: 'pan3', anim: 'shake' },
       // the plan: peek round the wall, then creep towards the tyres
       { on: 'Banden stuk', actor: 'tessa', anim: 'point' },
       { on: 'Banden stuk', dt: 0.3, actor: 'tessa', face: 'prop:wacht1' },
