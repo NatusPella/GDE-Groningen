@@ -81,7 +81,8 @@
     "unlockgate*",
     "storymultiplayer",
     "fatbikedodge",
-    "chaserlook"
+    "chaserlook",
+    "airstory"
    ],
    "eigenaar": "wereld",
    "gast": "Meedoen? (J of N); wie J zegt loopt mee, anderen kijken. Stappen met rekwisieten bij de host zijn deels.",
@@ -112,7 +113,11 @@
     "coopcut",
     "coopscene",
     "reisbeats",
-    "openingfilm"
+    "openingfilm",
+    "camguard",
+    "introwater",
+    "oudwoude",
+    "oudwoudescene"
    ],
    "eigenaar": "wereld",
    "gast": "Scenes met een scriptbeschrijving gaan als data naar de gast en spelen lokaal na; host-only momenten krijgen een regel tekst.",
@@ -229,7 +234,8 @@
     "home3d",
     "thuis3d",
     "safehuis*",
-    "beppe_*"
+    "beppe_*",
+    "eierbal_rules"
    ],
    "eigenaar": "wereld",
    "gast": "Het huis en het safehuis staan in de wereld van wie het spel opende; een gast kan er niet slapen of opslaan voor zichzelf, onderduiken is een gezamenlijke keuze (J of N).",
@@ -464,7 +470,11 @@
     "bietenrules",
     "machines",
     "landbouw*",
-    "karakterbonus"
+    "karakterbonus",
+    "boerrang",
+    "boerstory",
+    "boerstoryrun",
+    "herdchores"
    ],
    "eigenaar": "speler",
    "gast": "Eigen akker in het pauzemenu; de klus op het land speel je als lokale minigame (boerderijgast.js).",
@@ -684,7 +694,8 @@
     "achievementgeluid",
     "achievementunlock",
     "achievementtracker",
-    "medalrules"
+    "medalrules",
+    "creditsstats"
    ],
    "eigenaar": "speler",
    "gast": "Eigen prestaties (GAST_VELDEN prestaties); een gast kan er in andermans wereld een verdienen.",
@@ -839,7 +850,8 @@
     "airguide",
     "airguide*",
     "airprofile",
-    "sailline"
+    "sailline",
+    "balloonride"
    ],
    "eigenaar": "wereld",
    "gast": "E bij een vrij voertuig: je stapt in als bestuurder of bijrijder; Y geeft het stuur; schade en politie zijn van de bestuurder. De luchtroute-HUD (airguide, airguidecard) en de vaarlijn zijn lokaal per speler: elke speler ziet zijn eigen route, er gaat niets over het net. De radiozender in een gedeeld voertuig kiest de bestuurder (radiogroup.js).",
@@ -1010,7 +1022,8 @@
     "flitspaal*",
     "trafficlaw",
     "signalement",
-    "crime"
+    "crime",
+    "meleecrime"
    ],
    "eigenaar": "wereld",
    "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau.",
@@ -1056,7 +1069,8 @@
     "perron*",
     "coopbus",
     "cooptrein",
-    "buscoop"
+    "buscoop",
+    "ambienttrains"
    ],
    "eigenaar": "wereld",
    "gast": "Een gast rijdt mee als passagier of conducteur; het vertrekbord is lokaal en leest een openbare feed; een dienst starten is voor wie E drukt.",
@@ -1301,7 +1315,8 @@
     "terraceseats",
     "trafficreact",
     "streetevents",
-    "streeteventlive"
+    "streeteventlive",
+    "citystate"
    ],
    "eigenaar": "wereld",
    "gast": "Dezelfde voetgangers, auto's en scènes van de host via de snapshot (plek, toetervlag, tekstballon), de losgebroken hond in de dierenlijst en de kraam, ijscokar of gitaarkoffer als tijdelijke rekwisieten; houdingen (zitten, bellen, praten) en het gebaar achter het stuur tekent alleen de host.",
@@ -2138,6 +2153,30 @@
   {
    "glob": "hoofdmenu",
    "reden": "Het Spel-menu is lokaal per speler: eigen geld, eigen opslag, eigen verhaal (ontwerp Spel-UI 24-11, hoofdstuk 8)."
+  },
+  {
+   "glob": "ragdollmodular",
+   "reden": "Alleen beeld: de ragdoll volgt de botten van het eigen model op elke client; geen spelstaat."
+  },
+  {
+   "glob": "readysensors",
+   "reden": "Lokale laadmeting van de eigen streaming (tegel-klaar); geen spelstaat."
+  },
+  {
+   "glob": "shaderview",
+   "reden": "Alleen beeld: shaderpatch voor de afstand tot de camera."
+  },
+  {
+   "glob": "texturewarm",
+   "reden": "Alleen beeld: texturen vooraf naar de GPU van dit apparaat."
+  },
+  {
+   "glob": "towkinematics",
+   "reden": "Alleen beeld: de kinematica van de aanhanger bij \"Even pinnen\" (geen botsvorm, geen spelstaat)."
+  },
+  {
+   "glob": "towtrailer",
+   "reden": "Alleen beeld: de aanhanger met pinautomaat achter het missievoertuig; geen botsvorm en geen spelstaat."
   }
  ],
  "opslag": {
