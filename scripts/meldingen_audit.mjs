@@ -19,6 +19,7 @@ const read = (f) => fs.readFileSync(path.join(JS, f), 'utf8').replace(/\r\n/g, '
 export const EXEMPT_TYPES = Object.freeze({
   fout: 'kritiek: een script-fout blijft staan tot de speler Sluiten kiest; geen spelmelding',
   'groot-moment': 'het eindscherm van een missie, de dood of opgepakt: schermvullend en zelf de blokkade voor alle andere meldingen',
+  filmmoment: 'de banner en de film van cinematics.js hebben eigen regie; de nieuwe buurt loopt sinds 28-11 via de ontdekmelding',
   ondertitel: 'de ondertitel is het gesprek zelf (de hold dialogue), geen melding',
   'stunt-uitleg': 'uitleg van de activiteit die het scherm al heeft overgenomen (de activiteit bepaalt wanneer)',
   opgeslagen: 'statuschip van 1,5 s zonder tekst om te lezen (het opslagicoon); geen melding',
@@ -35,7 +36,7 @@ export const EXEMPT_FILES = Object.freeze({
   'subtitles.js': 'zie ondertitel',
   'stunthud.js': 'zie stunt-uitleg',
   'savegame.js': 'zie opgeslagen',
-  'cinematics.js': 'het mission-resultaat (showBanner) hoort bij groot-moment; de wijkkaart loopt wel via de wachtrij',
+  'cinematics.js': 'het mission-resultaat (showBanner) hoort bij groot-moment; de nieuwe buurt loopt via de ontdekmelding (ontdekmelding.js, de wachtrij)',
 });
 
 // Weergavefuncties per bronbestand: alleen binnen een enqueueNotice(...)-aanroep of in de eigen functie.
@@ -43,7 +44,7 @@ export const SINKS = Object.freeze({
   'hudcards.js': ['placeCard'],
   'phonefeed.js': ['showNote'],
   'namecard.js': ['display'],
-  'cinematics.js': ['showWijkCard'],
+  'ontdekmelding.js': ['toon'],
   'hud_panel.js': ['restartClass(els.nowPlaying'],
   'menumelding.js': ['voegToe(rij'],
 });
@@ -141,8 +142,9 @@ export function audit() {
     else { how = 'BUITEN DE WACHTRIJ'; findings.push({ soort: 'type', wat: `${t.id} (${t.bestand}) meldt buiten de wachtrij om` }); }
     typeRows.push({ id: t.id, bestand: t.bestand, how });
   }
-  // het wijkkaart-type zit in cinematics.js dat hierboven als uitzondering voor het resultaat staat: het moet wel in de wachtrij
-  if (!isQueued(read('cinematics.js'))) findings.push({ soort: 'type', wat: 'cinematics.js: de wijkkaart loopt niet via de wachtrij' });
+  // de nieuwe buurt (cinematics.js) meldt via de ontdekmelding; de bron zelf moet in de wachtrij staan
+  if (!isQueued(read('ontdekmelding.js'))) findings.push({ soort: 'type', wat: 'ontdekmelding.js: de ontdekmelding loopt niet via de wachtrij' });
+  if (!/meldOntdekking\(/.test(read('cinematics.js'))) findings.push({ soort: 'type', wat: 'cinematics.js: de nieuwe buurt loopt niet via de ontdekmelding' });
 
   // 2. bestanden die een melding tekenen
   const drawers = files.filter((f) => /ds-melding|\bnoticeBar\(|\brunNoticeTimer\(/.test(read(f)));

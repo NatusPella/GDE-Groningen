@@ -15,7 +15,8 @@ import { noteMoney } from './finance.js';
 import * as G from './gebieden.js';
 import { wachtOpIntocht, MOMENT } from './wijkintocht.js';
 import { noteMoment } from './attention.js';
-import { announceAfterLoadScreen, flushLoadWait } from './loadwait.js';
+import { flushLoadWait } from './loadwait.js';
+import { meldOntdekking } from './ontdekmelding.js'; // de ene ontdekmelding bovenin beeld (#1415)
 
 const SCHRIJF_VERTRAGING_MS = 1500;
 const CACHE_MS = 5000;
@@ -206,9 +207,8 @@ function meldNieuwGebied(w, ind, voor, ids) {
   const g = G.nieuwGebied(ind, voor, ids);
   if (!g) return;
   const k = G.kaartVerkend(getProfiel(), ind);
-  const tekst = `${g.naam} staat nu op je kaart (${k.gedaan} van ${k.totaal} buurten verkend)`;
-  // 22-11: pas na het laadscherm; de bezoekmarkering staat al, alleen de melding wacht
-  announceAfterLoadScreen(() => w.addMessage(tekst, 5, { kind: 'prestatie', kicker: 'Nieuw gebied', key: 'gebied-ontdekt-' + g.id }));
+  // 28-11 (#1415): de ene ontdekmelding bovenin beeld (wacht zelf op het laadscherm); de bezoekmarkering staat al, alleen de melding wacht
+  meldOntdekking({ soort: 'gebied', naam: g.naam, regel: `Staat nu op je kaart: ${k.gedaan} van ${k.totaal} buurten verkend`, key: g.id });
 }
 
 // Elke paar seconden (achievementtracker.js): de missies die klaar zijn in deze save tellen mee.

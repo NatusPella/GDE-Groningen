@@ -74,6 +74,7 @@ import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, nav
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
 import { enqueueNotice, runNoticeQueue } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
+import { koppelOntdekking, meldOntdekking, ontdekAan } from './ontdekmelding.js'; // de ene ontdekmelding bovenin beeld (#1415)
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
@@ -86,7 +87,7 @@ import { sterTeken } from './a11ylogic.js';
 import { drawMissionGlyph } from './missionicons.js';
 import { drawMapGlyph, phosphorPaden } from './mapglyphs.js';
 import { miniWind, windSterkte, windPijlHoek, windTekst } from './windmini.js';
-import { decideHud, zones, hudNow, cardYields, vehnameBottom, P3, PLACE_SHOW, DEFER_MAX, GPS_NEAR, nowPlayingSeconds, storySubLine } from './hudrules.js';
+import { decideHud, zones, hudNow, cardYields, vehnameBottom, P3, DEFER_MAX, GPS_NEAR, nowPlayingSeconds, storySubLine } from './hudrules.js';
 import { goalTitle, travelMode } from './goaltext.js';
 import { vehicleKind, speedoLook, meterLevel, hudEdge, distanceOwner, vehicleLabelOwner } from './hudlook.js';
 import { nextTurn, turnText, etaText, dichtstbijDoel } from './hudgps.js';
@@ -238,8 +239,10 @@ export function initHud(world) {
   const place = document.createElement('div');
   place.className = 'hud-place';
   place.setAttribute('aria-live', 'polite');
-  place.innerHTML = '<div class="pl-kick"><i></i><span></span><i></i></div><b class="pl-name"></b><span class="pl-line"></span>';
+  place.innerHTML = '<div class="pl-kick"><i></i><span></span><i></i></div><b class="pl-name"></b><span class="pl-line"></span><span class="pl-extra"></span>';
   root.appendChild(place);
+  // #1415: dit element is de ene plek voor elke ontdekking en plaatsnaam (ontdekmelding.js zet de tekst erin)
+  koppelOntdekking({ el: place, kick: place.querySelector('.pl-kick span'), naam: place.querySelector('.pl-name'), regel: place.querySelector('.pl-line'), extra: place.querySelector('.pl-extra'), voorlezen: (t) => announce(t) });
 
   // zone G: the objective, one at a time, over the subtitles
   const mission = document.createElement('div');
@@ -307,6 +310,7 @@ export function initHud(world) {
     enqueueNotice('discovery', {
       key: 'minimap-ontdek',
       text: 'Je ontdekt een nieuwe streek',
+      duration: 0, // #1415: de gloed op de minimap is geen tekst en neemt het slot niet in: de naam komt als ontdekmelding bovenin beeld
       show: () => {
         mmWrap.classList.add('ontdek');
         clearTimeout(ontdekT);
@@ -407,9 +411,6 @@ export function initHud(world) {
     gpsTimer: gps.querySelector('.gps-timer b'),
     gpsKey: '',
     place,
-    placeKick: place.querySelector('.pl-kick span'),
-    placeName: place.querySelector('.pl-name'),
-    placeLine: place.querySelector('.pl-line'),
     mission,
     vehName,
     missionLabel: mission.querySelector('.hud-mission-label'),
@@ -920,7 +921,7 @@ function updateVisibility(dt, world) {
     hpFull: hp >= 99.5 && !(world.armor > 0 && world.armor < 100), hpAgo: now - S.hpAt, hpLow: hp < 30,
     stamFull: st == null || st >= 0.995, stamAgo: now - S.stAt,
     inVehicle: !!v, vehFull: vehHp == null || vehHp >= 99.5, vehAgo: now - S.vehAt,
-    timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: placeState.on,
+    timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: ontdekAan(),
     specialDay: !!els.clockSpecial, timeGoal: !!gpsState.timer,
     objective: !els.mission.hidden, subtitle: !!(sub && sub.style.opacity === '1'),
     cardA: card ? card.prio : null, cardE: cardE ? cardE.prio : null,
@@ -1034,7 +1035,7 @@ function updateLocation(dt, world) {
 
 // --- zone B: a new place, big for a moment ---------------------------------------
 
-const placeState = { on: false, t: 0, shown: new Map(), last: '', lastAt: -Infinity, pendingAt: 0, pending: null };
+const placeState = { shown: new Map(), last: '', lastAt: -Infinity, pendingAt: 0, pending: null };
 const PLACE_GAP = 20;
 const PLACE_AGAIN = 600;
 const LANDMARK_R = 55;
@@ -1044,7 +1045,7 @@ function placeCandidate(world) {
   const p = hoofdspeler(world);
   for (const l of world.map.meta.landmarks || []) {
     if (Math.abs(l.x - p.x) > LANDMARK_R || Math.abs(l.y - p.y) > LANDMARK_R) continue;
-    if (Math.hypot(l.x - p.x, l.y - p.y) <= LANDMARK_R) return { key: 'lm:' + l.name, kick: locWhere.district || 'Grunn', name: l.name, line: LANDMARK_LINES[l.name] || '' };
+    if (Math.hypot(l.x - p.x, l.y - p.y) <= LANDMARK_R) return { key: 'lm:' + l.name, soort: 'plek', kick: locWhere.district || 'Grunn', name: l.name, line: LANDMARK_LINES[l.name] || '' };
   }
   const d = locWhere.district;
   if (!d) return null;
@@ -1052,8 +1053,8 @@ function placeCandidate(world) {
     if (d === 'Ommeland') return null;
     const v = VILLAGES[d];
     const rn = locWhere.region && locWhere.region !== 'groningen' ? REGIONS[locWhere.region].name : '';
-    if (rn) return { key: 'v:' + d, kick: rn === d ? '' : rn, name: d, line: v && v.teaser ? v.teaser : townTeaser(d) };
-    return { key: 'v:' + d, kick: v && v.gro ? `Ommeland · ${v.gro}` : 'Ommeland', name: d, line: v && v.teaser ? v.teaser : '' };
+    if (rn) return { key: 'v:' + d, soort: 'dorp', kick: rn === d ? '' : rn, name: d, line: v && v.teaser ? v.teaser : townTeaser(d) };
+    return { key: 'v:' + d, soort: 'dorp', kick: v && v.gro ? `Ommeland · ${v.gro}` : 'Ommeland', name: d, line: v && v.teaser ? v.teaser : '' };
   }
   // #993: een stadswijk staat al als label onder de minimap; een eigen kaart ernaast zou de naam dubbel tonen
   return null;
@@ -1061,10 +1062,6 @@ function placeCandidate(world) {
 
 function updatePlace(dt, world) {
   const now = nowS();
-  if (placeState.on) {
-    placeState.t -= dt;
-    if (placeState.t <= 0) { placeState.on = false; els.place.classList.remove('on'); }
-  }
   if ((placeScanT -= dt) > 0) return;
   placeScanT = 0.5;
   const c = placeCandidate(world);
@@ -1084,14 +1081,8 @@ function updatePlace(dt, world) {
   placeState.pending = null;
   placeState.lastAt = now;
   placeState.shown.set(c.key, now);
-  placeState.on = true;
-  placeState.t = PLACE_SHOW + 0.6;
-  setText(els.placeKick, c.kick);
-  setText(els.placeName, c.name);
-  setText(els.placeLine, c.line);
-  // #802: de plaatsnaam een keer voorlezen
-  announce(c.kick ? `${c.kick}. ${c.name}` : c.name);
-  restartClass(els.place, 'on', () => placeState.on);
+  // #1415: de plaatsnaam is dezelfde melding als elke ontdekking (ontdekmelding.js: een rij, een timing, voorlezen voor #802)
+  meldOntdekking({ soort: c.soort, kick: c.kick, naam: c.name, regel: c.line });
 }
 
 // --- zone B: the GPS card ---------------------------------------------------------
