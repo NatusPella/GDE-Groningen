@@ -12,7 +12,7 @@ Geen Electron en geen build nodig. Het harnas start een eigen headless Chrome of
 browserproces aan en sluit zijn eigen proces op PID.
 
 ```
-node scripts/ui_critic/render.mjs                       # alle schermen naar C:\Users\abuis\gde-ui-critic-22-11
+node scripts/ui_critic/render.mjs                       # alle schermen naar <thuismap>\gde-ui-critic-22-11
 node scripts/ui_critic/render.mjs --out=<map>           # andere uitvoermap
 node scripts/ui_critic/render.mjs --cat=hud             # een categorie: menu, kaarten, hud, winkels
 node scripts/ui_critic/render.mjs --only=pauze-spel,startscherm
@@ -78,7 +78,7 @@ met nepdata bouwt. Voeg een veld toe aan `makeWorld()` als een paneel iets mist.
 
 ## Stand van de eerste run (22-11)
 
-78 schermen gerenderd, 0 mislukt, op drie resoluties (234 JPEG's) in `C:\Users\abuis\gde-ui-critic-22-11` (54 menu, 16 kaarten,
+78 schermen gerenderd, 0 mislukt, op drie resoluties (234 JPEG's) in `<thuismap>\gde-ui-critic-22-11` (54 menu, 16 kaarten,
 4 hud, 4 winkels). Tripwire-totalen over alle resoluties: overlap 146, afgekapt 143, tekstmassa 32, leeg 214, scrollbar 0,
 klein 0, contrast 320, buitenKader 5, codeTekst 12, zonderFocus 162. Dit zijn aanwijzingen, geen bevestigde fouten; de
 `codeTekst`-meldingen komen deels uit de nepdata (bijvoorbeeld een veld dat de nepwereld niet kent) en moeten in het beeld

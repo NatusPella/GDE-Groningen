@@ -257,6 +257,7 @@ let actief = null;       // the full-screen element on screen
 let randWegTimer = 0;    // timer voor het verbergen van randActief
 let randUitTimer = 0;    // timer voor het verwijderen van randActief
 let randActief = null;   // the wanted tag on screen
+let randKlaar = null;    // the done callback of randActief: a tag that is replaced must still finish its promise
 
 function ensureCss() {
   if (cssGeladen) return;
@@ -372,14 +373,18 @@ function toonNu(m, klaarCb) {
   }
   const stopImpact = m.vorm === 'band' ? startImpact(el, m) : null;
   requestAnimationFrame(() => el.classList.add('aan'));
-  if (m.vorm === 'rand') { clearTimeout(randWegTimer); clearTimeout(randUitTimer); if (randActief) randActief.remove(); randActief = el; } else actief = el;
+  if (m.vorm === 'rand') {
+    clearTimeout(randWegTimer); clearTimeout(randUitTimer); if (randActief) randActief.remove(); randActief = el;
+    const vorige = randKlaar; randKlaar = klaarCb;
+    if (vorige) vorige();   // the replaced tag never gets its own timeout: finish it now (its callback only resolves its promise)
+  } else actief = el;
   // de missie is voorbij: doelbalk en sleutelhints wijken achter de eindkaart (#1188, #1189)
   if (m.schermvullend) document.body.classList.add('bm-eindkaart');
   const weg = () => {
     if (stopImpact) stopImpact();
     el.classList.remove('aan');
     el.classList.add('uit');
-    const ut = setTimeout(() => { el.remove(); if (m.vorm === 'rand' ? randActief === el : actief === el) { if (m.vorm === 'rand') randActief = null; else actief = null; } if (m.schermvullend && !actief) document.body.classList.remove('bm-eindkaart'); klaarCb(); }, 450);
+    const ut = setTimeout(() => { el.remove(); if (m.vorm === 'rand' ? randActief === el : actief === el) { if (m.vorm === 'rand') randActief = null; else actief = null; } if (m.schermvullend && !actief) document.body.classList.remove('bm-eindkaart'); if (m.vorm === 'rand' && randKlaar === klaarCb) randKlaar = null; klaarCb(); }, 450);
     if (m.vorm === 'rand') randUitTimer = ut;
   };
   const wt = setTimeout(weg, m.ms);

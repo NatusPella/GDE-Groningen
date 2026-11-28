@@ -28,7 +28,7 @@ ok(JSON.stringify(nummers) === JSON.stringify([...VERWACHT].sort((a, b) => a - b
 const bron = fs.readFileSync(SCENES_FILE, 'utf8');
 const geteld = [...bron.matchAll(/^(?:image|metric|question)\((\d+),/gm)].map((m) => Number(m[1]));
 ok(geteld.length === new Set(geteld).size, 'geen issuenummer wordt twee keer gedefinieerd', geteld.filter((x, i) => geteld.indexOf(x) !== i));
-ok(!/\.claude|C:\\\\Users/.test(bron), 'geen vaste paden van de eigen machine in de scenes');
+ok(!new RegExp('\\.claude|C:\\\\\\\\' + 'Users').test(bron), 'geen vaste paden van de eigen machine in de scenes');
 for (const s of Object.values(scenes)) {
   const wie = '#' + s.nr;
   ok(Number(s.nr) > 0 && scenes[s.nr] === s, wie + ' het nummer klopt met de sleutel');

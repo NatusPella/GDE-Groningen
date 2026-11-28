@@ -68,7 +68,7 @@
   const gap = set === 'boot' ? 12 : gapV || 7;
   let GLTF = null;
   if (set === 'hyb') GLTF = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')).GLTFLoader;
-  const glbs = await Promise.all(specs.map((s) => (s.glb ? new Promise((res) => new GLTF().load('file:///C:/Users/abuis/gde-assets/quaternius/cars/pack/' + s.glb, (g) => res(g.scene), undefined, () => res(null))) : null)));
+  const glbs = await Promise.all(specs.map((s) => (s.glb ? new Promise((res) => new GLTF().load('file:///<thuismap>/gde-assets/quaternius/cars/pack/' + s.glb, (g) => res(g.scene), undefined, () => res(null))) : null)));
   specs.forEach((s, i) => {
     const v = { id: 700 + i, health: 100, ...s };
     let m;

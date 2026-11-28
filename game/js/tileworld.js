@@ -753,7 +753,9 @@ export class TileWorld extends GameMap {
     return Promise.all([...this._shotKeys].map((k) => this.store.request(k, { priority: -1000, token: this._shotToken }))).then(() => { this.tileQueue.run(1e9); return this._shotKeys.size; });
   }
   shotsReady() { return !this._shotKeys || this.store.missing([...this._shotKeys]).length === 0; }
-  releaseShots() {
+  // `token`: release only the registration of that token ('menu' for the main menu background); without one everything goes, as before.
+  releaseShots(token) {
+    if (token && !(this._shotToken && this._shotToken.startsWith(token + ':'))) return;   // someone else holds the shots now: not ours to let go
     if (this._shotKeys) for (const k of this._shotKeys) this.store.unpin(k);
     // De shots zijn klaar of de scène stopt: hun lopende reads hoeven niet meer (#588).
     if (this._shotToken && this.store.cancel) this.store.cancel(this._shotToken);

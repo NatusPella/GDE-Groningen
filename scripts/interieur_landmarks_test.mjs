@@ -137,6 +137,13 @@ ok(!isMill({ type: 'house', name: 'Molenaarswoning', pts: rect(8, 8).concat([[0,
   ok(JSON.stringify(a.layout) === JSON.stringify(c.layout) && a.info === c.info && JSON.stringify(a.hall) === JSON.stringify(c.hall) && JSON.stringify(a.frame) === JSON.stringify(c.frame), 'twee keer hetzelfde plan (host en gast)');
 }
 
+// --- the general keys of the registry say nothing that is tied to one place or to a date (AI review 28-11: the 'Stadhuis' fact was wrong) ---
+{
+  const GENERAL = ['Stadhuis', 'Raadhuis', 'Gemeentehuis', 'Gerechtsgebouw', 'Provinciehuis'];
+  for (const k of GENERAL) ok(!/1[0-9]{3}|Grote Markt|Groningen/.test(PLACES[k].fact), 'de algemene sleutel ' + k + ' noemt geen plaats of jaartal', PLACES[k].fact);
+  ok(!/1945|oude raadhuis/.test(PLACES.Stadhuis.fact), 'het stadhuis-infobord zegt niets over 1945');
+}
+
 // --- the summary of the audit ---
 {
   const s = summarize([{ cand: 'kerk', ok: true, kind: 'kerk' }, { cand: 'kerk', ok: false, why: 'small' }, { cand: 'kerk', legacy: true, ok: true }]);

@@ -116,18 +116,16 @@ export function detailForTile({ x0, y0, size = 1000, roads = [], buildings = [],
   };
   const isStreet = (r) => r.cat !== 'cycle' && STREET_TYPES.has(r.type) && !r.tunnel;
   const buildingGap = (x, y, reach = 3) => {
-    const c = bg.get(cell(Math.floor(x / RG), Math.floor(y / RG)));
     let best = Infinity;
-    // een gebouw kan de cel delen met buurcellen: kijk ook in de acht buren als het punt dicht bij een celrand ligt
-    const cells = [c];
-    const fx = x / RG - Math.floor(x / RG), fy = y / RG - Math.floor(y / RG), m = reach / RG;
-    if (fx < m) cells.push(bg.get(cell(Math.floor(x / RG) - 1, Math.floor(y / RG))));
-    if (fx > 1 - m) cells.push(bg.get(cell(Math.floor(x / RG) + 1, Math.floor(y / RG))));
-    if (fy < m) cells.push(bg.get(cell(Math.floor(x / RG), Math.floor(y / RG) - 1)));
-    if (fy > 1 - m) cells.push(bg.get(cell(Math.floor(x / RG), Math.floor(y / RG) + 1)));
-    for (const list of cells) {
+    // een gebouw staat in elke cel die zijn bounds raken: kijk in alle cellen binnen `reach` van het punt (ook diagonaal en meer dan een cel verder) en ontdubbel
+    const gx0 = Math.floor((x - reach) / RG), gx1 = Math.floor((x + reach) / RG), gy0 = Math.floor((y - reach) / RG), gy1 = Math.floor((y + reach) / RG);
+    const seenB = new Set();
+    for (let gx = gx0; gx <= gx1; gx++) for (let gy = gy0; gy <= gy1; gy++) {
+      const list = bg.get(cell(gx, gy));
       if (!list) continue;
       for (const b of list) {
+        if (seenB.has(b)) continue;
+        seenB.add(b);
         const q = b.bounds;
         if (x < q[0] - reach || x > q[2] + reach || y < q[1] - reach || y > q[3] + reach) continue;
         if (pointInPolygon(x, y, b.pts)) return 0;

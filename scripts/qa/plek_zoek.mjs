@@ -15,7 +15,7 @@ const mPerLon = (lat) => 111320 * Math.cos((lat * Math.PI) / 180);
 const WEG = new Set(['residential', 'service', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street', 'pedestrian', 'footway', 'path', 'track', 'cycleway', 'road', 'trunk']);
 
 export function osmDir() {
-  const cand = [process.env.GDE_OSM_DIR, path.join(HERE, '..', '..', 'data', 'cache', 'province'), 'C:/Users/abuis/GIT/GDE-Groningen/data/cache/province'].filter(Boolean);
+  const cand = [process.env.GDE_OSM_DIR, path.join(HERE, '..', '..', 'data', 'cache', 'province')].filter(Boolean);
   return cand.find((d) => fs.existsSync(d)) || null;
 }
 

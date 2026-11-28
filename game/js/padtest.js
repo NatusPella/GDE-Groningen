@@ -3,7 +3,6 @@
 // game het pad indeelt, zodat een tester precies kan melden wat niet klopt.
 import { padInfo, PAD_LAYOUTS } from './controls.js';
 import { getSettings, setSetting } from './settings.js';
-import { devWarn } from './devwarn.js';
 
 let root = null;
 let raf = 0;

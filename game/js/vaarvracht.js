@@ -71,7 +71,8 @@ export function maakAanbod(seed, van = THUIS, niveau = 1) {
   const ritten = overtochten().filter((o) => o.van === van && goederenTussen(o.van, o.naar).length);
   if (!ritten.length) return [];
   const uit = [];
-  for (let i = 0; i < AANBOD_AANTAL; i++) {
+  const ids = new Set();
+  for (let i = 0; i < AANBOD_AANTAL * 4 && uit.length < AANBOD_AANTAL; i++) {   // a combination of trip and good that came up twice (same id: paid once) is skipped
     const rit = ritten[(s + i + lvl - 1) % ritten.length];
     const goederen = goederenTussen(rit.van, rit.naar);
     const good = goederen[(s >>> (i * 4 + 3)) % goederen.length];
@@ -80,8 +81,11 @@ export function maakAanbod(seed, van = THUIS, niveau = 1) {
     const aantal = lo + (hash32(s + i * 977) % (hi - lo + 1));   // ton voor kg-goederen, anders stuks
     const hoeveelheid = GOODS[good].unit === 'kg' ? aantal * 1000 : aantal;
     const km = Math.round(clamp(getal(rit.lengte) / 1000, 0, KM_MAX) * 100) / 100;
+    const id = leveringId(seed, rit.van, rit.naar, good);
+    if (ids.has(id)) continue;
+    ids.add(id);
     uit.push({
-      id: leveringId(seed, rit.van, rit.naar, good),
+      id,
       overtocht: rit.id, van: rit.van, naar: rit.naar,
       good, hoeveelheid, eenheid: GOODS[good].unit,
       klantVan: KADEKLANTEN[rit.van].klant, klantNaar: KADEKLANTEN[rit.naar].klant,

@@ -509,12 +509,13 @@ export function stopPressed(input) {
       kies(b.dataset.do === 'stop' ? 'enter' : ' ');
     });
     const onKey = (e) => {
-      if (e.key === 'Tab' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // only Tab is taken (the dialog is modal); the arrow keys go on to the game, which keeps running under the question (a player who steers with the arrows keeps the steering)
+      if (e.key === 'Tab') {
         const btns = [...el.querySelectorAll('button[data-do]')];
         if (!btns.length) return;
         e.preventDefault(); e.stopPropagation();
         const i = btns.indexOf(document.activeElement);
-        const dir = (e.key === 'Tab' && e.shiftKey) || e.key === 'ArrowLeft' ? -1 : 1;
+        const dir = e.shiftKey ? -1 : 1;
         btns[i < 0 ? 0 : (i + dir + btns.length) % btns.length].focus({ preventScroll: true });
         return;
       }

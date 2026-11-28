@@ -48,7 +48,7 @@ const BORG = 'Een borg is een groot, versterkt huis met een gracht, gebouwd door
 export const PLACES = {
   Academiegebouw: { kind: 'publiek', sub: 'aula', landmark: true, fact: 'Het Academiegebouw is het hoofdgebouw van de universiteit, die in 1614 is opgericht. Na een brand in 1906 is het gebouw herbouwd.' },
   Provinciehuis: { kind: 'publiek', sub: 'raadhuis', fact: 'In het provinciehuis vergaderen de Provinciale Staten, de gekozen volksvertegenwoordiging van de provincie.' },
-  Stadhuis: { kind: 'publiek', sub: 'raadhuis', fact: 'In het stadhuis vergadert de gemeenteraad. Het oude raadhuis aan de Grote Markt ging in april 1945 verloren.' },
+  Stadhuis: { kind: 'publiek', sub: 'raadhuis', fact: 'In een stadhuis vergadert de gemeenteraad. Veel stadhuizen zijn ook de plek waar stellen trouwen.' },
   Gerechtsgebouw: { kind: 'publiek', sub: 'raadhuis', fact: 'In een gerechtsgebouw spreekt de rechter recht. De zittingen zijn bijna altijd openbaar.' },
   Raadhuis: { kind: 'publiek', sub: 'raadhuis', fact: 'Een raadhuis is het huis van de gemeenteraad en van het gemeentebestuur.' },
   Gemeentehuis: { kind: 'publiek', sub: 'raadhuis', fact: 'In het gemeentehuis regelt het gemeentebestuur zaken als paspoorten, vergunningen en de afvalkalender.' },

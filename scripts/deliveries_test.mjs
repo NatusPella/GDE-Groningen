@@ -142,6 +142,24 @@ t('a target that cannot be written: the delivery stays pending and arrives (once
   assert.equal(mem.src.stock + mem.dst.stock, 500); assert.equal(mem.dst.stock, 500);
 });
 
+t('a target write that failed once is written again at resume (duplicate answer), so the goods survive a reload', () => {
+  const disk = fresh(500), mem = load(disk), io = ioOn(mem, disk, { left: 99 });
+  const real = io.saveTarget; let broken = true;
+  io.saveTarget = () => { if (broken) throw new Error('weg'); real(); };
+  assert.equal(DL.transfer(mem.src.j, request(mem, 500), io).state, 'pending');
+  broken = false;
+  assert.equal(DL.resume(mem.src.j, io).length, 1);
+  const after = load(disk);
+  assert.equal(after.dst.stock, 500, 'the target disk has the goods after a reload');
+  assert.equal(after.src.stock + after.dst.stock, 500); assert.deepEqual(after.src.j.pending, {});
+});
+
+t('the journal counter is kept up to 1e9, not cut at the amount limit (no id is handed out twice)', () => {
+  assert.equal(DL.normalizeJournal({ seq: 5e6 }).seq, 5e6); assert.equal(DL.normalizeJournal({ seq: 5e12 }).seq, 1e9); assert.equal(DL.normalizeJournal({ seq: -3 }).seq, 0); assert.equal(DL.normalizeJournal({ seq: 'x' }).seq, 0);
+  const j = DL.normalizeJournal({ seq: 2e6 }), d = DL.makeDelivery(j, { from: FROM, to: TO, good: 'zand', amount: 5 });
+  assert.match(d.id, /:lev:2000001$/);
+});
+
 t('too many pending deliveries are refused instead of piling up', () => {
   const disk = fresh(1e5), mem = load(disk), io = ioOn(mem, disk, { left: 999 });
   io.give = () => { throw new Error('dicht'); };

@@ -1,7 +1,7 @@
 # Licenties van 3D-modellen van derden
 
 Stand 23-11-2026. Alleen modellen die (omgezet) in de repo staan; de originele packs blijven buiten git
-(`C:\Users\abuis\gde-assets\...`, alleen voor de ontwikkeling).
+(`<thuismap>\gde-assets\...`, alleen voor de ontwikkeling).
 
 | Model in de repo | Bron | Licentie | Auteur (handle) | Gebruik |
 |---|---|---|---|---|

@@ -43,7 +43,6 @@ t('geen tweede keer: elke levering heeft een eigen id; opnieuw laden van beide o
   assert.equal(inWagen('aardappelen'), 500); assert.equal(ligt('aardappelen'), 500);
   L.initBezit({ opslag: st }); BL.initBoerderij({ opslag: st });
   assert.equal(inWagen('aardappelen'), 500); assert.equal(ligt('aardappelen'), 500);
-  assert.deepEqual(SL.resumeFarmDeliveries ? [] : [], []);
   assert.equal(BL.getBoerderij().deliveries.done.length, 2);
 });
 

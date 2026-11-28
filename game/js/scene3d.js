@@ -3873,16 +3873,17 @@ const READY_TILE_R = 400, READY_POP_R = 70;
 let lastPedRange = 0;
 export function readyCounts(world) {
   const m = world && world.map, pl = hoofdspeler(world), f = (world && world.streamFocus) || pl;
-  const fx = f.x, fy = f.y;
+  const hasFocus = !!f && Number.isFinite(f.x) && Number.isFinite(f.y);   // early in the boot (or in a probe) there may be no player and no stream focus yet: nothing near it to wait for
+  const fx = hasFocus ? f.x : 0, fy = hasFocus ? f.y : 0;
   return collectReady({
-    tilesMissing: () => (m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, READY_TILE_R)).length : 0),
-    tileQueue: () => (m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, READY_TILE_R) : 0),
+    tilesMissing: () => (hasFocus && m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, READY_TILE_R)).length : 0),
+    tileQueue: () => (hasFocus && m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, READY_TILE_R) : 0),
     buildings: () => streamStat.b, roads: () => streamStat.r, prewarm: prewarmPending, countryside: countrysideQueued,
     programs: () => programsPending(renderer), compileQueue: () => compileQueue.size, linkPending: () => linkPending.size, textures: () => texWarm.pending(),
     far: () => (farLod && farLod.stats ? farLod.stats.queued : 0),
     rigsWaiting: () => (modularWaiting() ? 1 : 0),
-    peopleMissing: () => { let n = 0; if (lastPedRange > 0) for (const p of world.pedestrians) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },
-    vehiclesMissing: () => { let n = 0; for (const v of world.vehicles) if (!vehicleMeshes.has(v.id) && Math.hypot(v.x - fx, v.y - fy) < Math.min(DRAW_DIST, READY_POP_R * 1.7)) n++; return n; },
+    peopleMissing: () => { let n = 0; if (hasFocus && lastPedRange > 0) for (const p of world.pedestrians || []) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },
+    vehiclesMissing: () => { let n = 0; if (hasFocus) for (const v of world.vehicles || []) if (!vehicleMeshes.has(v.id) && Math.hypot(v.x - fx, v.y - fy) < Math.min(DRAW_DIST, READY_POP_R * 1.7)) n++; return n; },
     parkedPending,
   });
 }

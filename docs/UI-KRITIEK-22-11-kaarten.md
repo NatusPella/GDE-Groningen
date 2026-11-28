@@ -1,7 +1,7 @@
 # UI-kritiek 22-11: kaarten, overlays en Samen-flow
 
 Beoordeling van de schermen uit het UI-kritiekharnas (branch `ui-kritiek-harnas-22-11`, beelden in
-`C:\Users\abuis\gde-ui-critic-22-11\<scherm>_<720p|1080p|ui15>.jpg`, tripwires in `index.json`).
+`<thuismap>\gde-ui-critic-22-11\<scherm>_<720p|1080p|ui15>.jpg`, tripwires in `index.json`).
 Scope: startkeuze, naamkaart, toestemming, moeilijkheid, oude-saves-kaart, laadscherm, afsluit-bevestiging, meldingen,
 Meedoen/Samen-flow, lobby, opgeslagen spellen, benchmark, kaartkaarten (bigmoment, kaartuitleg, reispopup, foutmelding, heist).
 Patronen P1 t/m P12 volgens de feedback van de eigenaar. Alle 1080p-beelden zijn bekeken; 720p en ui15 steekproefsgewijs.

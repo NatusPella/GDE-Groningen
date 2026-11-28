@@ -50,7 +50,8 @@ export const newJournal = () => ({ seq: 0, pending: {}, done: [] });
 export function normalizeJournal(raw) {
   const j = newJournal();
   if (!raw || typeof raw !== 'object') return j;
-  j.seq = Math.min(1e9, whole(raw.seq) || 0);
+  const seq = Math.floor(Number(raw.seq));   // not whole(): that stops at MAX_AMOUNT (1e6), which would hand out an id twice
+  j.seq = Number.isFinite(seq) && seq > 0 ? Math.min(1e9, seq) : 0;
   if (raw.pending && typeof raw.pending === 'object') {
     for (const id of Object.keys(raw.pending).slice(0, PENDING_MAX)) { const d = normalizeDelivery({ ...raw.pending[id], id }); if (d) j.pending[id] = d; }
   }
@@ -90,7 +91,8 @@ function settle(j, d, io) {
     try { g = io.give(d); } catch (e) { g = null; }
     if (!g) return { ok: false, delivered: 0, returned: 0, state: 'pending', reason: 'give-failed' };
     delivered = g.ok ? Math.min(d.amount, Math.max(0, Math.floor(g.amount) || 0)) : 0;
-    if (g.ok && g.duplicate !== true) { if (!guard(() => io.saveTarget())) return { ok: false, delivered, returned: 0, state: 'pending', reason: 'save-failed' }; }
+    // also for a duplicate: the first saveTarget may have failed, and writing the target again is idempotent
+    if (g.ok) { if (!guard(() => io.saveTarget())) return { ok: false, delivered, returned: 0, state: 'pending', reason: 'save-failed' }; }
     rest = d.amount - delivered;
     if (rest > 0) { j.pending[d.id] = { ...d, amount: rest, back: true }; }
   }

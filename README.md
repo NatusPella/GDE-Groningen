@@ -23,9 +23,9 @@
 </p>
 
 Een open-wereldkomedie in een low-poly **Groningen**: de echte provincie, echte straten en plekken, verzonnen
-mensen en een veel te groot aantal slechte beslissingen. Het begon als een experiment om Groningen als 2D-GTA te
+mensen en een veel te groot aantal slechte beslissingen. Het begon als een experiment om Groningen als 2D-misdaadspel te
 maken, en groeide uit tot een volledig 3D-spel waarin je de héle provincie kunt rondrijden. Wachten op een
-open-wereldspel voor de pc? Of een zomer lang Farming Simulator, Train Simulator of Bus Simulator spelen, maar dan in
+open-wereldspel voor de pc? Of een zomer lang een landbouw-, trein- of bussimulator spelen, maar dan in
 Groningen? Dat kan hier. Altijd zomer, gratis, zonder account.
 
 ## Het verhaal

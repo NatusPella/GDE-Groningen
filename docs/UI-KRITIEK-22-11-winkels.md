@@ -1,6 +1,6 @@
 # UI-kritiek 22-11: winkels, balies en bezit
 
-Beoordeling van de harnasbeelden (branch `ui-kritiek-harnas-22-11`, beelden in `C:\Users\abuis\gde-ui-critic-22-11\`) voor winkels, Spullen, Garage, Land en bedrijf en de standplaats- en te-koopkaarten. Patronen P1 tot en met P12 komen uit de eigenaar-feedback. Alles is bekeken op 1080p; 720p alleen waar vermeld. Geen gamecode gewijzigd.
+Beoordeling van de harnasbeelden (branch `ui-kritiek-harnas-22-11`, beelden in `<thuismap>\gde-ui-critic-22-11\`) voor winkels, Spullen, Garage, Land en bedrijf en de standplaats- en te-koopkaarten. Patronen P1 tot en met P12 komen uit de eigenaar-feedback. Alles is bekeken op 1080p; 720p alleen waar vermeld. Geen gamecode gewijzigd.
 
 Bekeken: `winkel-snackbar`, `winkel-kleding`, `winkel-wapens`, `winkel-voertuigen`, `pauze-spullen`, `pauze-garage`, `pauze-boerderij-*` (overzicht, boerderij, bedrijven, tekoop, snack, club), `kaart-pitch`, `kaart-tekoop`.
 

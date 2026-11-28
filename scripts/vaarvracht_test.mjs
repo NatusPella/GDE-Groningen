@@ -123,4 +123,13 @@ t('de tekst voor het scherm noemt de hoeveelheid, het goed, de klant en het tari
   assert.ok(Object.values(GOODS).length >= Object.keys(V.GOEDEREN).length);
 });
 
+t('een aanbod heeft nooit twee keer dezelfde leverings-id (AI-review 28-11)', () => {
+  for (const van of KADES) for (let seed = 0; seed < 300; seed++) for (const lvl of [1, 2, 3]) {
+    const a = V.maakAanbod(seed, van, lvl);
+    if (!a.length) continue;
+    assert.equal(new Set(a.map((c) => c.id)).size, a.length, `${van} seed ${seed}: dubbele id`);
+    assert.ok(a.length >= 1 && a.length <= V.AANBOD_AANTAL, `${van} seed ${seed}: aanbod`);
+  }
+});
+
 console.log(`vaarvracht_test: ${n} groepen ok`);

@@ -12,7 +12,7 @@ const label = arg('label', 'na');
 const pageFile = arg('page', path.join(ROOT, 'scripts', 'qa', 'opening_film_beelden.page.js'));
 const runner = require('../lib/electronrunner.cjs');
 const game = process.env.GDE_GAME_DIR || path.join(ROOT, 'desktop', 'build', 'game');
-const electron = process.env.ELECTRON_EXE || 'C:/Users/abuis/GIT/GDE-Groningen/desktop/node_modules/electron/dist/electron.exe';
+const electron = runner.findElectron(ROOT);
 const out = path.join(ROOT, '.scr', 'film', label);
 fs.rmSync(out, { recursive: true, force: true });
 const { profile, tmp } = runner.prepareRunDir(out);

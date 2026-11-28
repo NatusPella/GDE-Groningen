@@ -28,7 +28,7 @@ const osm = scanText('data/horeca_raw.json', '"email":"info@cafe.nl"');
 ok(osm.length === 1 && osm[0].level === 'WARN', 'OSM-data geeft WARN, geen FAIL');
 
 ok(rules('pad: C:'+BS+'Users'+BS+'jan'+BS+'GIT').includes('thuispad'), 'windows-thuispad');
-ok(rules('pad: /Users/jan/Documents').includes('thuispad'), 'mac-thuispad');
+ok(rules('pad: ' + '/Us' + 'ers/jan/Documents').includes('thuispad'), 'mac-thuispad');
 ok(!rules('pad: C:'+BS+'Users'+BS+'Public'+BS+'x').includes('thuispad'), 'Public is toegestaan');
 ok(!rules('(night/home/eikea goal)').includes('thuispad'), 'relatief pad is geen thuismap');
 ok(!rules('pad: /home/runner/work').includes('thuispad'), 'runner is toegestaan');

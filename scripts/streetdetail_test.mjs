@@ -105,12 +105,25 @@ const works = items.filter((it) => it.k === 'fence' && it.x > 500 && it.x < 580)
 ok(works.length >= 2, 'een bedrijf krijgt een hek langs de straat', works.length);
 ok(!works.some((it) => Math.abs(it.x - 540) < 2.5), 'met een poort in het midden', works.map((it) => it.x.toFixed(0)).join());
 const farm = items.filter((it) => it.k === 'hooibaal');
-ok(farm.length >= 0, 'een erf kan hooibalen krijgen');
+ok(farm.length >= 1, 'een erf krijgt hooibalen', farm.length);
 ok(items.filter((it) => it.k === 'kabelkast').length >= 1, 'een woonstraat krijgt kabelkasten', kinds(items).kabelkast);
 ok(items.filter((it) => it.k === 'bord30').length >= 1, 'een woonstraat krijgt een zone-30-bord aan het uiteinde of op de kruising');
 ok(items.filter((it) => it.k === 'bermpaal').length >= 5, 'een landweg krijgt bermpalen', kinds(items).bermpaal);
 ok(items.filter((it) => it.k === 'rietpol').length >= 2, 'een sloot of vijver krijgt riet', kinds(items).rietpol);
 ok(items.filter((it) => it.k === 'bermpaal' && it.y > 190 && it.y < 215).length === 0, 'geen bermpalen in de bebouwde kom');
+
+// bermpalen staan nooit binnen 40 m van een gebouw, ook niet als dat gebouw in een diagonale cel of meer dan een cel (24 m) verder staat (AI-review 28-11)
+{
+  const roads = [{ pts: line(100, 900, 1000, 40), type: 'unclassified', cat: 'normal', width: 5 }];
+  const buildings = [];
+  for (let i = 0; i < 13; i++) buildings.push({ pts: rect(130 + i * 60, 1030 + (i % 3) * 3, 6, 6), h: 2, bounds: null });
+  const far = detailForTile({ x0: 0, y0: 0, size: 1000, roads, buildings: [], water: [], rails: [] });
+  const near = detailForTile({ x0: 0, y0: 0, size: 1000, roads, buildings, water: [], rails: [] });
+  const paal = near.filter((it) => it.k === 'bermpaal');
+  const gap = (it) => Math.min(...buildings.map((b) => { const q = b.pts; return Math.hypot(Math.max(q[0][0] - it.x, 0, it.x - q[1][0]), Math.max(q[0][1] - it.y, 0, it.y - q[2][1])); }));
+  ok(far.filter((it) => it.k === 'bermpaal').length >= 5, 'zonder gebouwen krijgt de landweg bermpalen', kinds(far).bermpaal);
+  ok(paal.every((it) => gap(it) >= 40 - 5), 'geen bermpaal binnen 40 m van een gebouw (ook diagonaal)', paal.map((it) => gap(it).toFixed(1)).join());
+}
 
 // het budget: het aantal items per woonhuis blijft binnen de maat
 const huizen = m.buildings.filter((b) => b.h <= 3).length;

@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { devWarn } from './devwarn.js';
 import { buildPersonMesh, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { NPC } from './missionstory.js';
 import { animateActor } from './actoranim.js';
@@ -159,7 +160,7 @@ export function buildOudwoude(x = 0, y = 0) {
     const dt = Math.max(0, Math.min(0.1, t - last));
     last = t;
     for (const [key, m] of Object.entries(people)) {
-      try { animateActor(m, { anim: 'idle', dt, t, speaking: false }); } catch (e) { /* een figuur zonder skelet blijft staan */ }
+      try { animateActor(m, { anim: 'idle', dt, t, speaking: false }); } catch (e) { devWarn('oudwoude.animateActor', e); /* een figuur zonder skelet blijft staan */ }
       const ud = m.userData || {};
       if (key === 'tammo' && ud.armR) ud.armR.rotation.z = Math.min(ud.armR.rotation.z, 0) - 0.08;
       if (key === 'anita' && ud.armL) ud.armL.rotation.z = Math.max(ud.armL.rotation.z, 0) + 0.08;

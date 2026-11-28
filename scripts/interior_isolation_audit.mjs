@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d = null) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const cands = [arg('world'), path.join(ROOT, 'game/world'), 'C:/Users/abuis/GIT/GDE-Groningen/game/world'].filter(Boolean);
+const cands = [arg('world'), path.join(ROOT, 'game/world')].filter(Boolean);
 const WORLD = cands.map((c) => path.resolve(c)).find((c) => fs.existsSync(path.join(c, 'index-provincie.json')));
 if (!WORLD) { console.log('SKIP geen game/world met de provinciegegevens (--world=<map>)'); process.exit(0); }
 const MAX_TILES = Number(arg('tiles', 1e9));

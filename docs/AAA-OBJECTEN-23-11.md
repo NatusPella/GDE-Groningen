@@ -119,7 +119,7 @@ coördinator keurde dat af; zie de herziening hieronder.
 ### Herziening: de basisvorm in plaats van details
 
 De modellen van het pakket waren op 23-11 niet te downloaden (rate limit van de opslagdienst, zie
-`C:\Users\abuis\gde-assets\quaternius\INDEX.md`); de profielen hieronder komen dus uit de renders op de packpagina, niet uit hun
+`<thuismap>\gde-assets\quaternius\INDEX.md`); de profielen hieronder komen dus uit de renders op de packpagina, niet uit hun
 bestanden. Weggehaald: de afronding in twee stappen en de wielkastlijsten (veel driehoeken, weinig zichtbaar). Nieuw, alleen voor de
 moderne personenauto's (de 'boxy' Escapade en de bestelbus houden hun hoekige vorm, de bus krijgt alleen de lichte versmalling):
 - ronde neus (twee extra punten), bolle motorkap (een kruin halverwege), ronde kont (twee extra punten), lampen iets lager;
@@ -138,7 +138,7 @@ Niet in het spel bekeken.
 
 ### Proef: hybride auto (hun romp, onze functies)
 
-Het pakket stond later wel klaar (`C:\Users\abuis\gde-assets\quaternius\cars\pack`, 7 glb, CC0, door de eigenaar gedownload). De
+Het pakket stond later wel klaar (`<thuismap>\gde-assets\quaternius\cars\pack`, 7 glb, CC0, door de eigenaar gedownload). De
 coördinator vond het bijschaven van onze bouwer nog steeds een kleine stap en vroeg een proef met hun carrosserie als basis.
 - `scripts/convert_quaternius_car.mjs` zet `Car.glb` om naar een kleine module (eerst `qcar_sedan.js`, nu `qcars.js`): alleen de carrosserie,
   in onze assen, op een millimeter, met per hoekpunt een rol (lak, glas, koplamp, achterlicht, zwart, grijs, onderkant); de

@@ -1,7 +1,7 @@
 // Measures .glb models straight from their glTF JSON (no 3D library needed): triangles, primitives (draw calls), materials,
 // bones per skin, and every animation clip with its name and length in seconds.
 //   node scripts/glb_meting.mjs <file-or-folder> [...] [--json]
-// Only reads the files; models from outside the repo (e.g. C:\Users\...\gde-assets) are passed as paths, nothing is executed.
+// Only reads the files; models from outside the repo (e.g. a gde-assets folder in your home directory) are passed as paths, nothing is executed.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 

@@ -28,6 +28,7 @@ import { checkDesignLine, checkDs3Line, checkKeyLine, designCandidates, stripCom
 import { telBestand, SOORTEN as DS3_SOORTEN } from '../lib/ds3_regels.mjs';
 import { nederlandseNaam } from '../naamtaal_check.mjs';
 import { parseRegister } from '../merkenregister_check.mjs';
+import { HOME_PATH_RE } from '../publish_check.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -338,7 +339,7 @@ export function auditLines(addedLines = [], addedFiles = [], options = {}) {
   const sensitive = options.sensitive || [];
   const perRegel = {
     kleur: 0, typografie: 0, fontgrootte: 0, important: 0,
-    grunn: 0, winter: 0, merken: 0, netwerk: 0, env: 0, opslagsleutel: 0, todo: 0, bestandsnaam: 0,
+    grunn: 0, winter: 0, merken: 0, netwerk: 0, env: 0, opslagsleutel: 0, todo: 0, bestandsnaam: 0, thuispad: 0,
   };
   const gezien = new Set();
   const vrij = options.removedLines ? nettoVrij(addedLines, options.removedLines) : new Map();
@@ -463,6 +464,17 @@ export function auditLines(addedLines = [], addedFiles = [], options = {}) {
           fix: 'Haal de .env-verwijzing weg; gebruik geen sleutel in de spelcode.',
         }), 'env');
       }
+    }
+
+    // Persoonsgegevens: een thuispad met een gebruikersnaam (C:/Users/<naam>, /Users/<naam>, /home/<naam>) hoort nergens in de repo (constitutie 4; AI-review 28-11).
+    if (HOME_PATH_RE.test(text)) {
+      perRegel.thuispad += 1;
+      voegToe(finding({
+        file, line, text, ernst: 'blokkerend', categorie: 'persoonsgegevens',
+        titel: 'Thuispad met gebruikersnaam',
+        beschrijving: 'Een absoluut pad met de gebruikersnaam van een ontwikkelaar staat in de publieke repo (AGENTS.md constitutie 4: geen echte persoonsgegevens) en werkt op geen enkele andere machine.',
+        fix: 'Gebruik een pad relatief aan de repo, een omgevingsvariabele (GDE_*) of een plaatsvervanger als <thuismap>.',
+      }), 'thuispad');
     }
 
     // Opslagsleutel: aparte pass (zie auditStorage) om const-verwijzingen te kunnen volgen.
@@ -607,7 +619,7 @@ function printSamenvatting({ bron, telling, findings, streng, uitMap }) {
   console.log('  per regel bekeken: '
     + `kleur ${p.kleur}, lettertype ${p.typografie}, lettergrootte ${p.fontgrootte}, !important ${p.important}, `
     + `'de Grunn' ${p.grunn}, winter ${p.winter}, merken ${p.merken}, netwerk ${p.netwerk}, `
-    + `.env ${p.env}, opslagsleutel ${p.opslagsleutel}, TODO ${p.todo}, bestandsnaam ${p.bestandsnaam}`);
+    + `.env ${p.env}, opslagsleutel ${p.opslagsleutel}, TODO ${p.todo}, bestandsnaam ${p.bestandsnaam}, thuispad ${p.thuispad}`);
   console.log(`  bevindingen: ${telling.blokkerend} blokkerend, ${telling.belangrijk} belangrijk, ${telling.nit} nit`
     + (streng ? ' (--streng)' : ''));
   const blokkades = findings.filter((f) => f.ernst === 'blokkerend');

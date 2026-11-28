@@ -1,6 +1,6 @@
 # Hertest 22-11: nieuwe visuele problemen uit de beoordeling
 
-Bron: `oordeel_totaal.json` van de hertest van 22-11 (55 beoordeelde issues, 149 beschrijvingen onder `nieuweProblemen`). Beelden staan buiten de repo in `C:\Users\abuis\gde-hertest-22-11\hertest-run\beelden\`. De beschrijvingen zijn van reviewers; waar het beeld is nagekeken (915, 953, 996, 1007, 1036, 1057, 1081, 1171) staat dat erbij. De rest is nog niet bekeken.
+Bron: `oordeel_totaal.json` van de hertest van 22-11 (55 beoordeelde issues, 149 beschrijvingen onder `nieuweProblemen`). Beelden staan buiten de repo in `<thuismap>\gde-hertest-22-11\hertest-run\beelden\`. De beschrijvingen zijn van reviewers; waar het beeld is nagekeken (915, 953, 996, 1007, 1036, 1057, 1081, 1171) staat dat erbij. De rest is nog niet bekeken.
 
 Samengevat: 149 beschrijvingen zijn gebundeld tot 42 clusters. 17 clusters kregen een nieuw issue (#1187 t/m #1203), 25 clusters kregen een comment met beeldbewijs op een bestaand open issue.
 

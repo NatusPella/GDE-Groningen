@@ -331,7 +331,11 @@ function vehicleQuat(vehMesh, v, out) {
 // Geeft true als de fietser is gezet. Een procedurele fietser (legL/legR) trapt via updateVehicleWheelSpin (riderLegs).
 export function syncBikeRiderPedals(mesh, v, t = 0) {
   const ud = mesh.userData;
-  const rider = ud.riderFig || ud.riderMesh || (ud.npcRider === undefined ? (ud.npcRider = mesh.children.find((c) => c.userData && c.userData.qRig) || null) : ud.npcRider);
+  let rider = ud.riderFig || ud.riderMesh;
+  if (!rider) {   // an NPC bike: the rider may come (or be replaced) after the first look, so look again when the remembered one is gone or no longer on the bike
+    rider = ud.npcRider;
+    if (!rider || rider.parent !== mesh) rider = ud.npcRider = mesh.children.find((c) => c.userData && c.userData.qRig) || null;
+  }
   if (!rider || !rider.userData.qRig || !rider.visible || rider.parent !== mesh || !v || !v.isBike) return false;
   ud.vehicleRef = v;
   placeSeatedLocal(rider, vehicleSeat(v, true), t);

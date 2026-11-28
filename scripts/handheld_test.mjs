@@ -74,7 +74,7 @@ for (const [rig, female, seed] of [['man', false, 1001], ['vrouw', true, 4242]])
     for (const mode of ['richten', 'schieten']) {
       frame(m, 30, 0, () => P.applyAttackPose(m, mode === 'schieten' ? { type: 'muzzle', start: 1.0, weapon: key } : null, mode === 'schieten' ? 1.2 : 5, true));
       const g = ud.guns[key], gp = g.getWorldPosition(V()), tp = ud.muzzle.getWorldPosition(V());
-      const dir = tp.clone().sub(gp).transformDirection(V().set(0, 0, 0).length() ? m.matrixWorld : m.matrixWorld);
+      const dir = tp.clone().sub(gp).transformDirection(m.matrixWorld);
       const local = tp.clone().sub(gp); local.applyMatrix4(new THREE.Matrix4().copy(m.matrixWorld).setPosition(0, 0, 0).invert()); local.normalize();
       ok(Math.abs(local.y) < 0.08 && local.x > 0.95, `${rig} ${key} ${mode}: de loop wijst waterpas vooruit (hoek ${local.y.toFixed(2)}, vooruit ${local.x.toFixed(2)})`);
       const d = near(handVerts(m, 'R'), gp);

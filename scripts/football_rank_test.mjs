@@ -123,7 +123,9 @@ t('Samen spelen: elke speler heeft zijn eigen voortgang; een mislukte haak raakt
   assert.equal(b.gezien.size, 0);
   const kapot = { omhoog() { throw new Error('boem'); } };
   const r = F.feedFootballRank(opRang(c, 2), kapot);
-  assert.equal(r.fired, 0); assert.equal(r.career.flags.rankSeen, 2, 'een fout in de haak stopt het spel niet');
+  assert.equal(r.fired, 0); assert.equal(r.career.flags.rankSeen, 1, 'een fout in de haak stopt het spel niet en laat de vlag staan');
+  const heel = F.feedFootballRank(r.career, speler().hook);   // een volgende voeding met een werkende haak speelt het moment alsnog
+  assert.equal(heel.fired > 0, true, 'het moment van deze rang is niet verloren'); assert.equal(heel.career.flags.rankSeen, 2);
 });
 t('de echte haak van loopbaanlive: het gezien-zijn staat in het eigen profiel en overleeft laden', () => {
   const opslag = nepOpslag();

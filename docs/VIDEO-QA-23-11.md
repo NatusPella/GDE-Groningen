@@ -2,7 +2,7 @@
 
 **Status: deels.** De opname van 15 minuten is niet af. Er is een schone video van **1:30** (2.700 beelden van 1920x1080 @30 fps) en telemetrie tot 2:30 (4.500 beelden). Daarna is de opname gestopt, om twee redenen die buiten de code liggen: de machine was overbelast (CPU 100%, 1,4 GB van 16 GB vrij, vijf Electron-instanties van andere agents) en C: kwam onder de 45 GB-drempel van de coördinator (44 GB, door andere schrijvers). Het stoppen met een kill liet het tweede segment zonder index achter: verloren (daarom schrijft de opnametool nu fragmenten, zie "Opnieuw draaien"). Alles hieronder gaat dus over de eerste 1:30 en wat de telemetrie over 2:30 zegt. De bevindingen na 1:30 (missies, rijden, minigames) ontbreken. **Niet bekeken:** alles na 2:30, geluid (de opname heeft geen audio), de tutorialprompts na M01-begin, de eerste echte missie.
 
-- Video (buiten git): `C:\Users\abuis\gde-videoqa\video-qa-23-11\seg01.mp4` (27 MB, H.264 crf 21)
+- Video (buiten git): `<thuismap>\gde-videoqa\video-qa-23-11\seg01.mp4` (27 MB, H.264 crf 21)
 - Pagina met de belangrijkste beelden (één bestand, afbeeldingen ingebed): [VIDEO-QA-23-11.html](VIDEO-QA-23-11.html)
 - Gereedschap: `scripts/videoqa/` (zie onderaan)
 

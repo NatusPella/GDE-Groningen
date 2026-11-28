@@ -242,5 +242,37 @@ t('berichten van een oude of slechte afzender doen niets: onbekend soort, zonder
   s.einde();
 });
 
+t('een late ja (de vraag van de eigenaar is al verlopen): het lid krijgt stop en blijft niet in wacht hangen', () => {
+  const s = sessie(1); const [g1] = s.gw;
+  CN.crewUitnodigen(s.hw, 'club', 'Vv Terpzicht'); s.stap(1);
+  assert.ok(g1.crewUitnodiging);
+  g1.crewUitnodiging.sinds += 15;                                          // de klok van de gast loopt achter: zijn vraag staat nog open als die van de eigenaar verlopen is
+  s.stap(S.UITNODIGING_S); assert.equal(s.hw.crew.leden[slotVan(g1)].status, 'nee', 'de eigenaar liet de vraag verlopen'); assert.ok(g1.crewUitnodiging, 'de gast ziet de vraag nog');
+  g1.input.s.add('j'); s.stap(2);
+  assert.ok(!g1.crewLid, 'geen crewLid in wacht: de eigenaar stuurde stop');
+  assert.ok(!g1.crewUitnodiging);
+  CN.crewStop(s.hw); CN.crewUitnodigen(s.hw, 'club', 'Vv Terpzicht'); s.stap(1);
+  assert.ok(g1.crewUitnodiging, 'een nieuwe uitnodiging wordt niet meer geweigerd'); s.einde();
+});
+
+t('een lid in wacht zonder antwoord van de eigenaar vervalt na een tijd', () => {
+  const w = { time: 100, crewLid: { crew: 'c0', eigenaar: 0, soort: 'club', naam: 'x', status: 'wacht', sinds: 100 } };
+  CN.crewTik(w, 0.016); assert.ok(w.crewLid);
+  w.time = 100 + CN.LID_WACHT_S + 1; CN.crewTik(w, 0.016); assert.equal(w.crewLid, null);
+  const m = { time: 500, crewLid: { crew: 'c0', eigenaar: 0, soort: 'club', naam: 'x', status: 'mee', sinds: 100 } };
+  CN.crewTik(m, 0.016); assert.ok(m.crewLid, 'een lid dat meedoet blijft');
+});
+
+t('een nieuw gezelschap van een andere soort: de leden van het oude horen stop en kunnen opnieuw meedoen', () => {
+  const s = sessie(1); const [g1] = s.gw;
+  CN.crewUitnodigen(s.hw, 'club', 'Vv Terpzicht'); s.stap(1); g1.input.s.add('j'); s.stap(1);
+  assert.equal(g1.crewLid.soort, 'club'); const oud = s.hw.crew.id;
+  CN.crewUitnodigen(s.hw, 'erf', 'De Zonnehoek'); s.stap(1);
+  assert.notEqual(s.hw.crew.id, oud); assert.equal(s.hw.crew.soort, 'erf');
+  assert.ok(!g1.crewLid || g1.crewLid.crew !== oud, 'het oude lidmaatschap is weg');
+  assert.ok(g1.crewUitnodiging && g1.crewUitnodiging.soort === 'erf', 'de gast kan op de nieuwe vraag ingaan');
+  s.einde();
+});
+
 console.log(`loopbaansamen_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

@@ -1,6 +1,6 @@
 # Is het hele verhaal doorspeelbaar? (22-11, #1121)
 
-Uitvoeringsopdracht van de coordinator: `zorg dat je als speler het hele nieuwe verhaal kunt spelen/ervaren`, van de opening tot en met de epiloog en de aftitels, in Alleen en in Samen spelen. Dit document is het bewijs; het is naslag, de bron is de code. Bewijs (logs, rapporten) staat buiten de repo in `C:\Users\abuis\gde-verhaaltest-22-11\` (zie onderaan).
+Uitvoeringsopdracht van de coordinator: `zorg dat je als speler het hele nieuwe verhaal kunt spelen/ervaren`, van de opening tot en met de epiloog en de aftitels, in Alleen en in Samen spelen. Dit document is het bewijs; het is naslag, de bron is de code. Bewijs (logs, rapporten) staat buiten de repo in `<thuismap>\gde-verhaaltest-22-11\` (zie onderaan).
 
 ## Samenvatting
 
@@ -170,4 +170,4 @@ Niet gedaan in deze ronde (tijdsbesteding voor de release): de testbank-run met 
 
 ## Bewijs
 
-`C:\Users\abuis\gde-verhaaltest-22-11\`: `keten-eindrun\` (report.json, tabel, audit.json, log), `bot-akte1\` (report.md, result.json van de bot), `story-test-basis\` (de gewone verhaaltest met de fouten F2 tot en met F6, voor de fix), `coop1.log` (de mislukte testbankrun).
+`<thuismap>\gde-verhaaltest-22-11\`: `keten-eindrun\` (report.json, tabel, audit.json, log), `bot-akte1\` (report.md, result.json van de bot), `story-test-basis\` (de gewone verhaaltest met de fouten F2 tot en met F6, voor de fix), `coop1.log` (de mislukte testbankrun).
