@@ -33,6 +33,7 @@ const res = await runner.runElectron({ electron, cwd: path.join(ROOT, 'desktop')
 runner.removeProfile(profile);
 let out = {};
 try { out = JSON.parse(res.perfScript || '{}').out || {}; } catch (e) { console.log('FAIL: resultaat onleesbaar: ' + e.message); process.exit(1); }
+if (!res.perfScript || !Object.keys(out).length) { console.log(`FAIL: Electron gaf geen resultaat (code ${res.code}); de audit is niet uitgevoerd`); process.exit(1); }
 fs.writeFileSync(path.join(uit, 'resultaat.json'), JSON.stringify(out, null, 1));
 let fout = 0;
 console.log('cutscene'.padEnd(26) + 'plek'.padEnd(16) + 'voor: in/door/wand'.padEnd(22) + 'na de bescherming: in/door/wand');

@@ -82,10 +82,9 @@ await (async () => {
     }
     note('rays', hits);
     rc.setFromCamera(new T3.Vector2((828 / 1280) * 2 - 1, -(392 / 720) * 2 + 1), cam3);
-    const ch = rc.intersectObject(kand[7], false)[0];
+    const ch = kand[7] ? rc.intersectObject(kand[7], false)[0] : null;
     if (ch) { const g = kand[7].geometry, p = g.attributes.position; const v = [ch.face.a, ch.face.b, ch.face.c].map((i) => [p.getX(i), p.getY(i), p.getZ(i)].map((q) => +q.toFixed(3))); note('cabine-driehoek', { v, normaal: ch.face.normal.toArray().map((q) => +q.toFixed(2)), parentPos: kand[7].parent && kand[7].parent.position.toArray(), meshPos: kand[7].position.toArray(), meshRot: kand[7].rotation.toArray().slice(0, 3), vehAngle: vh.angle, tris: g.index ? g.index.count / 3 : p.count / 3 }); }
     for (let i = 0; i < kand.length; i++) { const o = kand[i]; if (!o.visible) continue; o.visible = false; await shot('patch-zonder-' + i, 200); o.visible = true; }
-    note('instap', rolls);
     note('fouten', fout.slice(0, 10));
   } catch (e) { console.error('[p2] FOUT ' + (e && e.stack || e)); }
   console.log('[p2] klaar');
