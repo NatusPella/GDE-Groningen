@@ -14,6 +14,8 @@
 //   wide    a first establishing shot { from, to, look, fov, until: <line index> }
 //   solo    true: Tessa on her own (Tammo is elsewhere): he is hidden and gets no coverage (M21)
 //   manual  true: no automatic coverage after the forced `shots` (a camera that follows a moving car)
+//   free    [{ t: <seconds | 'L0-2.2'>, shot: ..., }]   hand-made shots at their own time (cutscenes_h11h16.js h14-perron: action before the first line)
+//   lead, tail   (storyfun.js playStepScene) silent seconds before the first and after the last line of a travel step's scene; place: see scenespot.js
 //   direct  { lines: [{ on, emotion, kind, to, humor }], wide? }   OPT-IN: the camera coverage comes from the direction engine (cutdirector.js) instead of the automatic coverage
 //   align   'road': the scene stands on the nearest road, +f along it (a car that drives through the scene, missionstory.js alignToRoad)
 //   light   the light of the whole scene (#1323, shotlight.js): a preset name ('gouden-uur', 'avond-binnen', 'warm-intiem', 'spanning',
@@ -809,6 +811,9 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     for (let i = shots.length - 1; i >= 0; i--) { const n = num(shots[i].t); if (n > 0.01 && n >= t0 - 0.05 && n < t0 + owned) shots.splice(i, 1); }
     shots.push(...placeTemplate(tpl, params, tspec(idx, dt || 0)));
   }
+  // `free`: hand-made shots with their own time ('L0-2.2' = 2.2 s before line 0, or seconds), for a scene whose action runs outside the lines
+  // (h14-perron: a long silent run-up before the first line; `shots` holds one shot per line, so it cannot say this)
+  for (const q of spec.free || []) shots.push({ ...q });
   {
     const num2 = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; };
     shots.sort((a, b) => num2(a.t) - num2(b.t));

@@ -162,14 +162,21 @@ S.F5 = {
     krat2: { kind: 'doos', at: [3.4, 0.6, 0], face: 0 },
     deken: { kind: 'deken', at: [3.0, 0.15, 0], face: 0 },
     duif: { kind: 'duif', at: [7.4, -4.6, 3.0], face: 0 },
+    // regie H11 tot H16 (28-11): de voorwerpen van de stille scène: het horloge van zijn opa, de handschoen en de koeienbel van de wagen
+    horloge: { kind: 'zakhorloge', at: [3.4, 0.1, 0.45] },
+    handschoen: { kind: 'handschoen', at: [3.3, -0.3, 0.45] },
+    koeienbel: { kind: 'koeienbel', at: [6.7, -3.6, 1.35], face: 90, hidden: true },
   },
-  open: [],
+  open: [{ actor: 'tammo', carry: 'horloge' }, { actor: 'tessa', face: 'actor:tammo' }],
   beats: [
     { on: 'Is dit een afspraak', actor: 'tessa', anim: 'look' },
+    { on: 'Het loopt vijf minuten voor', dt: 0.6, actor: 'tammo', drop: 'horloge' },
     { on: 'Het is een gelegenheid', actor: 'tammo', anim: 'shrug' },
     { on: 'Het loopt vijf minuten voor', actor: 'tessa', anim: 'point' },
     { on: 'De goede minuten', actor: 'tammo', anim: 'nod' },
     { on: 'Je handschoen', actor: 'tammo', anim: 'point' },
+    { on: 'Die zat al een zomer', dt: 0.3, actor: 'tessa', carry: 'handschoen' },
+    { on: 'Mien jong', dt: 0.2, prop: 'koeienbel', show: true },
     { on: 'Die zat al een zomer', actor: 'tessa', anim: 'nod' },
     { on: 'Ik wil bij jou blijven', actor: 'tammo', anim: 'nod' },
     { on: 'Vijf woorden', actor: 'tessa', anim: 'laugh' },
@@ -179,7 +186,7 @@ S.F5 = {
     { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
     // ze zitten (kop op ca. 1,1 m): een gewone close mikt te hoog, dus eigen standpunten met een kijkhoogte
     { on: 'Vijf woorden', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },
-    { on: 'Kon veel minder', dt: 0.1, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
+    { on: 'Kon veel minder', dt: -0.9, shot: 'cut', at: [1.9, 1.0, 1.15], look: 'tessa@1.1', fov: 30 },
   ],
   wide: WIDE([-0.8, 0.4, 1.9], [0.4, 0.2, 1.5], 'mid:tammo,tessa@0.9'),
 };

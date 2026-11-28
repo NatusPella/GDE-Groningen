@@ -419,7 +419,7 @@ export const STEPS = [
     story: { intro: ['M08.1'], outro: ['M08.3'], replay: ['M08.5'] }, scenes: ['M08.1', 'M08.2', 'M08.3', 'M08.4', 'M08.5'],
     lead: ['T', 'Oma Trijntje belde: eerlijk winnen kan alleen met haar recept van 1953. Loop te voet door de fatbikes in de Oude Ebbingestraat naar de Noorderhaven.'] }),
   // chapter line 28-11 (#1380 H11): Mem's first apps: Tessa reads them in the flat and keeps it to herself (a small secret, no quarrel)
-  A('h11-mem', 'romp', 'Appjes uit Friesland', { type: 'home' }, { built: true, added: true, player: 'anita', scenes: ['h11-mem'], lead: ['T', 'Ik ga slapen. Doe jij niet te laat, ik laat de lamp aan.'], homeScene: { id: 'h11-mem', big: 'Een appje uit Friesland', clock: 22.5 } }),
+  A('h11-mem', 'romp', 'Appjes uit Friesland', { type: 'home' }, { built: true, added: true, player: 'anita', scenes: ['h11-mem'], lead: ['T', 'Ik ga slapen. Doe jij niet te laat, ik laat de lamp aan.'], homeScene: { id: 'h11-mem', big: 'Een appje uit Friesland', clock: 22.5, variant: 'mem' } }),
   // the Snackprijs registration moved here from M03 (H2 is the work permit now): Jelle stamps it himself, with a small sigh
   A('h11-inschrijving', 'romp', 'Inschrijven voor de Snackprijs', { type: 'reis', to: 'het Loket bij de Grote Markt', at: [53.2190, 6.5664], r: 250, scene: 'h11-inschrijving' }, { built: true, added: true, scenes: ['h11-inschrijving'], lead: ['A', 'Het Loket neemt inschrijvingen voor de Snackprijs aan. Kom mee, voordat de rij er is.'] }),
   // chapter line 28-11 (#1381 H12): the bal under its cloth and the keeper who leaves; why they take it first
@@ -493,7 +493,7 @@ export const STEPS = [
   // H15: Tessa buys his grandfather's watch back in secret (object 4; it ends up in his cap in the quiet scene F5)
   A('h15-horloge', 'ontzet', 'Een horloge terug', { type: 'reis', to: 'de Herestraat', at: [53.2150, 6.5620], r: 250, scene: 'h15-horloge' }, { built: true, added: true, player: 'anita', scenes: ['h15-horloge'], lead: ['T', 'Ik ben even bij Henk. Ik heb het luik betaald met iets van mijn opa. Zeg het niet.'] }),
   A('h15-jas', 'ontzet', 'Een nieuwe jas', { type: 'reis', to: "Beppe's huis", at: [53.2340, 6.4900], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', 'Ik ga mee naar Beppe, maar zij wil jou even alleen spreken. Ik blijf zolang bij de duiven.'] }),
-  A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5 } }),
+  A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5, variant: 'brief' } }),
   A('F2', 'ontzet', 'De eerste bak', { type: 'reis', to: 'een loods in Hoogkerk', at: [53.2158, 6.4850], r: 450, scene: 'F2' }, { built: true, added: true, scenes: ['F2'], lead: ['T', "Het luik zit erin. Nu de eerste bak: een loods in Hoogkerk, een friteuse en Oma's beslag. Jij bakt, ik sleutel."] }),
   M('M23', 'ontzet', 'De colonne', 'colonne', { built: true, reward: 500,
     story: { intro: ['M23.1'], outro: ['M23.4'], replay: ['M23.5'] }, scenes: ['M23.1', 'M23.6', 'M23.7', 'M23.8', 'M23.2', 'M23.3', 'M23.4', 'M23.5'],

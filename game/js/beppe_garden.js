@@ -804,7 +804,7 @@ export function beppeSpots() {
     { id: 'bankje', name: 'laatste bankje van Grunn', x: site.bench.x, y: site.bench.y },
     { id: 'kollum', name: 'Kollum-bordje', x: site.sign.x, y: site.sign.y },
     { id: 'huis', name: "Beppes huis", x: site.house.x, y: site.house.y },
-    { id: 'tuinbankje', name: 'tuinbankje', x: site.gardenBench.x, y: site.gardenBench.y },
+    { id: 'tuinbankje', name: 'tuinbankje', x: site.gardenBench.x, y: site.gardenBench.y, a: site.gardenBench.a }, // a: waar de bank op uitkijkt (scenespot.js: de scènes h13-bankje en h15-jas)
   ];
 }
 

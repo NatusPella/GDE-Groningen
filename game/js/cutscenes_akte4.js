@@ -473,8 +473,13 @@ S['M26.outro'] = {
   ],
   // een luchtige scène: de menigte roept, zij lacht het weg
   shots: [
+    // regie H11 tot H16 (28-11): Oma Trijntje en Jelle praten, dus van voren (ze staan met hun gezicht naar de wagen; de dekking filmde hun achterhoofd)
+    { on: 'Tam & Tes mag erop staan', dt: 0.1, shot: 'close', target: 'trijntje', dist: 1.45, side: 0.3, fov: 30 },
+    { on: 'De standplaatsen houd ik', dt: 0.1, shot: 'close', target: 'jelle', dist: 1.45, side: 0.3, fov: 30 },
     { on: 'Kon minder', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.25, side: -0.35, fov: 26 },
-    { on: 'Kon veel minder', dt: 0.1, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.4, side: -0.45, fov: 28 },
+    { on: 'Kon veel minder', dt: 0.1, shot: 'close', target: 'tessa', dist: 1.4, side: 0.3, fov: 28 },
+    // het telefoontje van Jelle: Tessa praat terug, dus ze staat in beeld (CS-R03)
+    { on: 'Wij komen. Met de frituur', dt: 0.1, shot: 'close', target: 'tessa', dist: 1.35, side: -0.3, fov: 28 },
   ],
   wide: WIDE([-4.8, 3.4, 2.8], [-2.8, 2.6, 2.1], 'mid:tammo,tessa@1'),
 };

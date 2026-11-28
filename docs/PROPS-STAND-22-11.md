@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 68 figuren in de NPC-tabel. Fouten: 4, waarschuwingen: 3.
+Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 68 figuren in de NPC-tabel. Fouten: 5, waarschuwingen: 3.
 
 ## Decor (storyprops.js)
 
@@ -33,6 +33,7 @@ Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 6
 | frituuraanhanger | decor | 176 | 400 | 8 | 4.1 x 1.68 x 2.325 | 1 |
 | gehoorkap | decor | 368 | 480 | 1 | 0.1 x 0.207 x 0.31 | 0 |
 | goudbal | decor | 372 | 600 | 2 | 0.254 x 0.235 x 0.254 | 0 |
+| handschoen | decor | 84 | 400 | 2 | 0.205 x 0.026 x 0.13 | 0 |
 | hek | decor | 48 | 400 | 2 | 2.5 x 1.1 x 0.1 | 1 |
 | hesjes | decor | 48 | 400 | 2 | 0.5 x 0.2 x 0.4 | 1 |
 | hooibaal | decor | 1012 | 1200 | 1 | 1.361 x 1.412 x 1.239 | 0 |
@@ -44,10 +45,13 @@ Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 6
 | kiosk | decor | 48 | 300 | 4 | 3.02 x 2.42 x 2.4 | 0 |
 | klembord | decor | 60 | 400 | 4 | 0.3 x 0.055 x 0.4 | 6 |
 | klomp | decor | 128 | 400 | 3 | 0.38 x 0.128 x 0.12 | 5 |
+| koeienbel | decor | 172 | 400 | 4 | 0.133 x 0.21 x 0.14 | 0 |
 | koelbox | decor | 36 | 400 | 3 | 0.62 x 0.415 x 0.42 | 1 |
 | koffer | decor | 60 | 400 | 4 | 0.56 x 0.42 x 0.22 | 4 |
 | koffietafel | decor | 960 | 1200 | 1 | 0.704 x 1.118 x 1.322 | 0 |
 | krat | decor | 228 | 400 | 3 | 0.51 x 0.26 x 0.34 | 6 |
+| krijtbord | decor | 132 | 400 | 5 | 0.32 x 1.71 x 1.61 | 0 |
+| ladder | decor | 108 | 400 | 2 | 0.573 x 2.353 x 0.49 | 0 |
 | lontstok | decor | 164 | 260 | 1 | 2.055 x 0.072 x 0.07 | 0 |
 | map | decor | 48 | 400 | 4 | 0.326 x 0.032 x 0.27 | 2 |
 | matras | decor | 48 | 300 | 4 | 1.94 x 0.3 x 1.04 | 1 |
@@ -55,6 +59,7 @@ Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 6
 | mosterdpot | decor | 92 | 400 | 3 | 0.2 x 0.175 x 0.2 | 1 |
 | paaltje | decor | 160 | 260 | 1 | 0.23 x 0.93 x 0.23 | 0 |
 | pan | decor | 200 | 400 | 3 | 0.41 x 0.315 x 0.5 | 3 |
+| pandkraam | decor | 132 | 400 | 8 | 1.1 x 2.36 x 2.26 | 0 |
 | pinautomaat | decor | 200 | 400 | 7 | 3.105 x 2.07 x 1.68 | 0 |
 | pinpas | decor | 36 | 400 | 3 | 0.12 x 0.008 x 0.075 | 1 |
 | polsstok | decor | 48 | 400 | 2 | 0.09 x 1 x 0.104 | 0 |
@@ -65,11 +70,15 @@ Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 6
 | statief | decor | 200 | 400 | 4 | 0.524 x 1.541 x 0.6 | 1 |
 | stempel | decor | 168 | 400 | 4 | 0.18 x 0.19 x 0.26 | 2 |
 | sticker | decor | 14 | 400 | 2 | 1.56 x 0.62 x 0.006 | 0 |
+| stoptrein | decor | 252 | 500 | 7 | 18.1 x 3.57 x 3.02 | 0 |
 | tas | decor | 48 | 400 | 4 | 0.42 x 0.355 x 0.23 | 2 |
+| theekop | decor | 180 | 400 | 3 | 0.14 x 0.077 x 0.14 | 0 |
 | vetvat | decor | 324 | 480 | 1 | 0.57 x 0.9 x 0.584 | 4 |
+| vitrinedoek | decor | 180 | 400 | 5 | 0.78 x 1.75 x 0.78 | 0 |
 | vuurwerk | decor | 150 | 400 | 3 | 0.52 x 0.675 x 0.36 | 1 |
 | weidehek | decor | 214 | 320 | 1 | 0.18 x 1.43 x 4.22 | 0 |
 | wijnglas | decor | 80 | 400 | 2 | 0.058 x 0.12 x 0.061 | 0 |
+| zakhorloge | decor | 212 | 400 | 4 | 0.181 x 0.024 x 0.064 | 0 |
 | zuil | decor | 36 | 400 | 3 | 0.4 x 1.305 x 0.42 | 1 |
 
 ## Voertuigen en dieren uit de wereld
@@ -83,9 +92,9 @@ Telling: 102 scènes, 163 props, 51 soorten in gebruik, 27 aankledingsplannen, 6
 | fiets | voertuig (wereld) |  |  |  | 1.9 x 0.7 x 1.15 | 12 |
 | kat | dier (wereld) |  |  |  |  | 4 |
 | koe | dier (wereld) |  |  |  |  | 0 |
-| limo | voertuig (wereld) | 8912 |  |  | 5.84 x 2.667 x 2.24 | 6 |
+| limo | voertuig (wereld) | 9040 |  |  | 5.84 x 2.667 x 2.24 | 6 |
 | politie | voertuig (wereld) |  |  |  | 4.8 x 1.95 x 1.75 | 1 |
-| snackwagen | voertuig (wereld) | 8936 |  |  | 5.719 x 2.964 x 3.268 | 5 |
+| snackwagen | voertuig (wereld) | 8976 |  |  | 5.719 x 2.964 x 3.268 | 5 |
 | tankwagen | voertuig (wereld) | 5350 |  |  | 8.667 x 3.28 x 3.11 | 2 |
 | trekker | voertuig (wereld) |  |  |  | 4.5 x 2.4 x 3 | 4 |
 
@@ -138,5 +147,5 @@ Cutscene-sets in gebruik: loket (3), kantoor (5), omakeuken (4), serverkamer (1)
 - Het prikbord (N8, de vijf vrienden) bestaat nu als model, maar er is nog geen scène-spec die hem neerzet (N8 is een gesprek zonder cutscene-spec).
 - Niets hiervan is in beeld gezien (geen Electron in deze ronde): vorm, schaal en kleur zijn alleen gemeten, niet gekeken.
 
-Soorten zonder scène-gebruik (model bestaat, geen spec zet ze neer): bal, bank, afvalbak, fietsenrek, bushokje, paaltje, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, pinautomaat, goudbal, polsstok, bierglas, jeneverglas, wijnglas, kiosk, sticker, koe.
+Soorten zonder scène-gebruik (model bestaat, geen spec zet ze neer): bal, bank, afvalbak, fietsenrek, bushokje, paaltje, melkbus, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, koffietafel, hooibaal, weidehek, pinautomaat, goudbal, polsstok, bierglas, jeneverglas, wijnglas, kiosk, sticker, vitrinedoek, zakhorloge, handschoen, koeienbel, theekop, ladder, krijtbord, pandkraam, stoptrein, koe.
 

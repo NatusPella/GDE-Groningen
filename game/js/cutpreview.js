@@ -15,6 +15,7 @@ import './cutscenes_akte3.js';
 import './cutscenes_akte4.js';
 import './cutscenes_akte5.js';
 import './cutscenes_akte6.js';
+import './cutscenes_h11h16.js';
 import { OPENING_ACTS, openingActs, END_CARD, flatScene } from './cutscenes.js';
 import { INTOCHTEN, tourKeys } from './wijkintocht.js';
 import { pathShot } from './camerapath.js';
@@ -86,9 +87,9 @@ export function npcNamesFromSource(src) {
 
 // The lines of script scenes the way missionstory.js times them without recordings:
 // reading time, 0.6 s lead, 0.1 s between. Returns { lines, total }.
-export function linesOf(script, ids, looks = {}, slice = null) {
+export function linesOf(script, ids, looks = {}, slice = null, { lead = 0.6, tail = 0 } = {}) {
   const out = [];
-  let t = 0.6;
+  let t = lead;
   for (const id of ids) {
     const sc = script.scenes.find((s) => s.id === id);
     if (!sc) continue;
@@ -99,7 +100,7 @@ export function linesOf(script, ids, looks = {}, slice = null) {
       t += dur + 0.1;
     }
   }
-  return { lines: out, total: t + 0.3 };
+  return { lines: out, total: t + 0.3 + tail };
 }
 
 // The lines of an evening at home the way story.js (story-wait) and storyeikea.js (story-eikea) time them without
@@ -213,7 +214,9 @@ export function buildCatalog({ script, npcSource = '', looks = null }) {
     const ids = sceneIdsFor(key);
     const missing = missingCast(key, L);
     const sl = sliceOf(key);
-    const { lines, total } = linesOf(script, ids, L, sl ? [sl.from, sl.to] : null);
+    // een spec met `lead` en `tail` (stille seconden voor en na de regels, storyfun.js playStepScene) duurt in het spel net zo lang
+    const sp = SPECS[key] || MORE_SPECS[key] || {};
+    const { lines, total } = linesOf(script, ids, L, sl ? [sl.from, sl.to] : null, { lead: sp.lead != null ? sp.lead : 0.6, tail: sp.tail || 0 });
     if (!ids.length || !lines.length) {
       // #723: een scène zonder eigen dialoog (een mime- of split-scène zoals M16.dijk, die zijn regie
       // van een andere scène leent) is geen fout in de preview maar een waarschuwing: er is wel regie,

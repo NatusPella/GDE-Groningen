@@ -29,6 +29,7 @@ import './cutscenes_akte3.js';
 import './cutscenes_akte4.js';
 import './cutscenes_akte5.js';
 import './cutscenes_akte6.js';
+import './cutscenes_h11h16.js';
 import { hoofdspeler } from './players.js';
 import { handheldOffset } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
@@ -1853,14 +1854,16 @@ export function playVaultScene(w, { at, lines = [], landing = 'Moai! Oant sjen, 
 // the first `shotFor` seconds (the whole scene when 0), else the camera
 // follows the speaker. big: a card after the talk, over the same set.
 // lead: seconds before the first line (a silent beat for the shot).
-export function playCastScene(w, { at, facing = null, lines = [], cast = [], props = [], kicker = '', title = '', big = '', lead = 0.6, shot = null, shotFor = 0, shotLines = 0, shotAll = false, deck = null, lookTo = null, poses = null, update = null, solo = false, staging = null } = {}) {
+export function playCastScene(w, { at, facing = null, lines = [], cast = [], props = [], kicker = '', title = '', big = '', lead = 0.6, shot = null, shotFor = 0, shotLines = 0, shotAll = false, deck = null, lookTo = null, poses = null, update = null, solo = false, staging = null, fixed = false, tail = 0 } = {}) {
   if (run) return false;
   // the new story's stage scenes with a staging (cutscenes_akte1.js): the direction language; the rest below
   // a hand-made camera (`shot`) that lasts for the first lines only (shotFor, shotLines: the falling flag, M24.3) is a shotOverride of the staging
   // (shotAll: the hand-made camera is the whole scene, the reveal of the case in M06.3: the staging then only brings the people and the voices)
   if (staging && !deck && !solo && (!big || shot) && (!shot || shotFor || shotLines || shotAll) && !cast.some((e) => e && e.water)) {
-    const anchor0 = hoofdspeler(w).inVehicle ? onFootAnchor(w) : freeSpot(w, at.x, at.y);
+    // fixed: een scène met een eigen plek (storyfun.js playStepScene, spec.place) staat daar, ook als de speler in een auto aankomt
+    const anchor0 = hoofdspeler(w).inVehicle && !fixed ? onFootAnchor(w) : freeSpot(w, at.x, at.y);
     const tlS = timeline(lines, null, lead);
+    if (tail > 0) tlS.total += tail; // een stille uitloop (de trein rijdt weg, h14-perron)
     const until = shotLines && tlS.lines[shotLines - 1] ? tlS.lines[shotLines - 1].at + tlS.lines[shotLines - 1].dur : shotFor;
     const staged = playStaged(w, staging, tlS, {
       anchor: anchor0, facing: facing != null ? facing : facingTowards(w, anchor0, lookTo), kicker, title, cardFor: 2.5, update,

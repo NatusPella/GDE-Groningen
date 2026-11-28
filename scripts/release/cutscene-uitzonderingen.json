@@ -108,6 +108,18 @@
       "regel": "CS-T04",
       "reden": "Vijf sprekers in het Loket: de wachtrij met Jelle, de bewaarder van de wisselprijs en de loketbediende is de grap van de scène (de rij is gekocht). Jelle praat alleen in de eerste helft, de loketbediende en Mevrouw Hoving pas na zijn vertrek. Splitsen in twee scènes vraagt een nieuwe snee in de missie.",
       "akkoord": "agent akte1-eindniveau-23-11 (23-11), ter goedkeuring van de coördinator; nog niet door de eigenaar gezien"
+    },
+    {
+      "cutscene": "h14-perron",
+      "regel": "CS-C12",
+      "reden": "Het perron ligt langs de zijkant van de trein: elke camera op het perron kijkt tegen die zijkant aan. Dat is het beeld van de scène (Tessa in de deur, de trein die optrekt); een standpunt aan de andere kant van de trein bestaat niet.",
+      "akkoord": "regie H11 tot H16 (voorstel van de agent bij #1404 en #1406, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "h11-inschrijving",
+      "regel": "CS-T04",
+      "reden": "Het Loket is één plek met één gesprek van 13 regels: de loketbediende en Jelle zitten samen achter het glas en zijn de twee kanten van dezelfde balie; een van beide weglaten breekt de grap van de zucht en de stempel.",
+      "akkoord": "regie H11 tot H16 (voorstel van de agent bij #1404 en #1406, nog niet door de eigenaar gezien)"
     }
   ]
 }

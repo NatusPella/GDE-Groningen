@@ -26,6 +26,8 @@ import { flashScreen } from './postfx3d.js';
 import { makeHeli, HELI_MODEL, helipadById } from './heliflight.js';
 import { playCastScene } from './missionstory.js';
 import { sceneSpec } from './cutscenes_akte1.js';
+import { scenePlace } from './scenespot.js';
+import { beppeSpots } from './beppe_garden.js';
 import { playCinematic, isCinematicActive } from './cinematics.js';
 import { isMissionActive } from './missionquery.js';
 import { isActivityActive } from './activities.js';
@@ -457,10 +459,17 @@ export const FUN_GOALS = {
 // speler staat (mensen lopen, props, camera) in plaats van de gewone praatscène. false zonder regie of als de opbouw faalt: dan praat
 // story.js de regels gewoon uit (nooit een vastgelopen stap). Samen spelen: een stap is per speler, deze scène is lokaal.
 export function playStepScene(w, id, lines) {
-  if (!w || !lines || !lines.length || !sceneSpec(id)) return false;
+  const spec = lines && lines.length ? sceneSpec(id) : null;
+  if (!w || !spec) return false;
   const p = hoofdspeler(w);
   if (!p) return false;
-  try { return !!playCastScene(w, { at: { x: p.x, y: p.y }, lines, staging: id }); } catch (e) { return false; }
+  // een spec met `place` (scenespot.js) staat op zijn eigen, op de kaart gecontroleerde plek en niet waar de speler toevallig stond binnen
+  // de aankomststraal; `lead` en `tail` zijn stille seconden voor en na de regels (h14-perron)
+  let place = null;
+  try { place = scenePlace(spec, spec.place && spec.place.spot ? Object.fromEntries(beppeSpots().map((q) => [q.id, q])) : {}); } catch (e) { place = null; }
+  if (place && Math.hypot(place.x - p.x, place.y - p.y) > 900) place = null; // een sprong of een gast ver van de plek: de scène speelt waar de speler staat
+  const stil = { ...(spec.lead != null ? { lead: spec.lead } : {}), ...(spec.tail ? { tail: spec.tail } : {}) };
+  try { return !!playCastScene(w, place ? { at: { x: place.x, y: place.y }, facing: place.facing, fixed: true, lines, staging: id, ...stil } : { at: { x: p.x, y: p.y }, lines, staging: id, ...stil }); } catch (e) { return false; }
 }
 
 export function initStoryFun(w) {

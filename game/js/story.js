@@ -545,7 +545,7 @@ function updateHomeWait(step) {
   // staged in the flat (cutscenes.js flatScene), the plain scene as the fallback
   const pl = hoofdspeler(world);
   const stage = flatStage();
-  const ok = (lines.length > 2 && playScript(world, flatScene(scene && scene.clock != null ? 'avond' : 'wachten', lines), {
+  const ok = (lines.length > 2 && playScript(world, flatScene((scene && scene.variant) || (scene && scene.clock != null ? 'avond' : 'wachten'), lines), {
     lines, duration: cine.duration, anchor: stage ? stage.anchor : { x: pl.x, y: pl.y, facing: pl.angle || 0, z: pl.gz || 0 }, env: stage ? stage.env : null, cine,
   })) || playCinematic(cine);
   if (!ok) done();
