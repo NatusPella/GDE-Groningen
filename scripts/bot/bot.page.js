@@ -802,6 +802,15 @@ let ticks = 0;
 const problems = B.validate();
 if (problems.length) B.log('schema', { problems });
 B.log('start', { part: PART, maxGameS: MAX_GAME });
+// --save=<fixture> (28-11, doorspeeltest): na de opening wordt een oude save (scripts/fixtures/saves) over het nieuwe spel gelegd met de echte applySave,
+// en de bot speelt vanaf de stap die de save als eerste open heeft verder. Geen sprong en geen cheat: de verhaalstand komt uit de save.
+if (CFG.saveData) {
+  for (let i = 0; i < 40 && B.status().story.id === 'M00'; i++) { if (B.status().blocking.cinematic) await holdSkip(); await sleep(500); }
+  const SG = await imp('savegame');
+  const okSave = SG.applySave(window.__debug.world, JSON.parse(JSON.stringify(CFG.saveData)));
+  B.log('setup', { what: 'save', ok: !!okSave, naam: CFG.saveNaam || '', stap: B.status().story.id });
+  await sleep(2500);
+}
 // --from=<stap>: de run begint bij die stap en speelt vanaf daar door (continu, dus met reisbeats en overgangen)
 if (CFG.from) {
   const okFrom = window.__story.jump(CFG.from);
