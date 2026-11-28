@@ -106,6 +106,9 @@ for (const [kind, sub] of kinds) {
         const ang = k / 16 * Math.PI * 2, du = Math.cos(ang), dv = Math.sin(ang);
         const [ex, ez] = toWorld(plan.frame, eyeU, eyeV), [wx, wz] = toWorld(plan.frame, eyeU + du, eyeV + dv);
         const o = [ex, y0 + 1.7, ez], d = [wx - ex, 0.35, wz - ez], l = Math.hypot(...d); d[0] /= l; d[1] /= l; d[2] /= l;
+        // a straal door het deurgat (beneden) mag naar buiten: de camera volgt je door de deur, net als het echte net dat toelaat
+        const tf = (plan.hall.v0 - 0.05 - eyeV) / dv, cu = eyeU + du * tf;
+        if (!lvl && dv < 0 && Math.abs(cu) < plan.door.w / 2 + 0.1 && 1.7 + 0.35 * tf < plan.door.h) continue;
         const s = nearest(o, d, a, 60), t = nearest(o, d, old, 60);
         stats.shellRays++;
         ok(s < 60, `${tag}/${lvl}: een straal uit de hal vindt de huls`, JSON.stringify([H, ceil, ang]));

@@ -47,6 +47,16 @@ export function shellTriangles(plan, ground, level) {
   const out = [];
   const P = (u, v, y) => { const [x, z] = toWorld(frame, u, v); return [x, y, z]; };
   const quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const m = SHELL_MARGIN;
+  // the front wall keeps the doorway open like the real mesh does: a camera that follows you through the door must not snap in
+  const g = (plan.door && plan.door.w ? plan.door.w / 2 : 0.6) + 0.1, dh = plan.door && plan.door.h ? plan.door.h : 2.1, fv = hall.v0 - m;
+  const front = () => {
+    const U0 = hall.u0 - m, U1 = hall.u1 + m;
+    if (level > 0) { quad(P(U0, fv, y0), P(U1, fv, y0), P(U1, fv, y1), P(U0, fv, y1)); return; } // upstairs the front wall is closed
+    quad(P(U0, fv, y0), P(-g, fv, y0), P(-g, fv, y1), P(U0, fv, y1));
+    quad(P(g, fv, y0), P(U1, fv, y0), P(U1, fv, y1), P(g, fv, y1));
+    if (ground + dh < y1) quad(P(-g, fv, ground + dh), P(g, fv, ground + dh), P(g, fv, y1), P(-g, fv, y1));
+  };
   const wall = (u0, u1, v0, v1) => {
     if (u1 - u0 < 1e-3 && v1 - v0 < 1e-3) return;
     quad(P(u0, v0, y0), P(u1, v0, y0), P(u1, v0, y1), P(u0, v0, y1));
@@ -54,9 +64,11 @@ export function shellTriangles(plan, ground, level) {
     quad(P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1));
     quad(P(u1, v0, y0), P(u1, v1, y0), P(u1, v1, y1), P(u1, v0, y1));
   };
-  const m = SHELL_MARGIN;
-  // outer walls: four planes just outside the hall rectangle
-  wall(hall.u0 - m, hall.u1 + m, hall.v0 - m, hall.v1 + m);
+  // outer walls: the back and the two sides just outside the hall rectangle, and the front wall with its doorway
+  wall(hall.u0 - m, hall.u1 + m, hall.v1 + m, hall.v1 + m);
+  wall(hall.u0 - m, hall.u0 - m, hall.v0 - m, hall.v1 + m);
+  wall(hall.u1 + m, hall.u1 + m, hall.v0 - m, hall.v1 + m);
+  front();
   // ceiling, closed over the whole hall and out to the outer walls (no crack for a ray to slip through)
   quad(P(hall.u0 - m, hall.v0 - m, y1), P(hall.u1 + m, hall.v0 - m, y1), P(hall.u1 + m, hall.v1 + m, y1), P(hall.u0 - m, hall.v1 + m, y1));
   for (const w of L.walls || []) wall(w.u0, w.u1, w.v0, w.v1);
