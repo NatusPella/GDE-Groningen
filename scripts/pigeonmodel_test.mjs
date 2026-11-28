@@ -298,5 +298,19 @@ t('#1413: de duif uit buildPigeonBird is een stadsduif van 0,3 tot 0,5 m en de m
   assert.ok(M.PIGEON_WORLD_SCALE * M.PIGEON_MODEL_LENGTH < 0.5, 'de duif is geen 0,9 m');
 });
 
+t('#1413: elk niveau van de duif (hi, mid, far) is even lang: een LOD-wissel laat hem niet groeien of krimpen', () => {
+  const lengtes = ['hi', 'mid', 'far'].map((lod) => {
+    const g = M.pigeonMerged(lod, {}, { wings: 'folded' });
+    g.computeBoundingBox();
+    return g.boundingBox.getSize(new THREE.Vector3()).x;
+  });
+  for (const l of lengtes) assert.ok(Math.abs(l - M.PIGEON_MODEL_LENGTH) < 0.05, `niveau ${l.toFixed(2)} m, model ${M.PIGEON_MODEL_LENGTH} m`);
+  for (const lod of ['mid', 'far']) {
+    const m = W.buildPigeonMesh3D(0, lod);
+    const bx = new THREE.Box3().setFromObject(m);
+    assert.ok(bx.getSize(new THREE.Vector3()).x < 0.5, `de duif in de wereld (${lod}) is geen 0,9 m`);
+  }
+});
+
 console.log(`\npigeonmodel_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

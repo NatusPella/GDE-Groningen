@@ -75,3 +75,23 @@ Eigenaarsbesluit 22-11: meldingen komen gebundeld en rustig. `game/js/notifyqueu
 - **Samen spelen.** Lokaal per speler: een gast en de opener hebben elk hun eigen wachtrij, er gaat niets over het net, en wie wegvalt of later aansluit begint met een lege rij. Test: `scripts/notifyqueue_test.mjs`.
 - **Audit.** `node scripts/meldingen_audit.mjs` laat zien welke code nog buiten de wachtrij om meldt (nu 0). Uitzonderingen met reden: een script-fout (blijft staan tot Sluiten), het eindscherm van een missie, de dood of opgepakt (groot-moment), de ondertitel (het gesprek zelf), de uitleg binnen een stuntactiviteit en het opslagchipje van 1,5 s. Test: `scripts/meldingen_audit_test.mjs`.
 - `loadwait.js` (ontdekkingsmeldingen wachten op het laadscherm) blijft als extra vangnet bij gebiedenlive en explorationlive; sinds de wachtrij is het dubbelop maar onschadelijk, want de kaart die het meldt loopt er toch langs.
+
+## Ontdekmeldingen: één stijl (28-11, #1415)
+
+Wens van de eigenaar: de tekst-only melding bovenin beeld is de fijnste (leidt niet af, mooi); alle ontdekkingen horen zo te komen. De bouwsteen is `game/js/discoverynotice.js` (puur: soorten, normalisering, duur, ontdubbeling; dun: de DOM). Het element is `.hud-place` in `hud_panel.js`, hetzelfde als de plaatsnaam: een kopje, de naam groot, een regel en een tweede regel, onder de doelbalk en de berichtkaart (`--hud-a-bottom`, `--hud-b-bottom`), zonder kader.
+
+| Ontdekking | Voorheen | Nu | Bron |
+|---|---|---|---|
+| Nieuwe buurt (wijkwissel) | wijkkaart linksonder met stempel "Moi!" (`bigmoment.js` vorm plaats) | soort `buurt`, de regel van Rikus en wat er te zien is | `cinematics.js` (`showWijkCard`) |
+| Nieuwe streek (Oldambt, Hunsingo...) | HUD-kaart "Verkend", gloed op de minimap, onthulling op de kaart | soort `streek`; de gloed blijft (geen slot), de onthulling op de kaart blijft (`mapview.js`) | `explorationlive.js` |
+| Uitkijkpunt | HUD-kaart "Uitkijkpunt" | soort `uitkijkpunt` | `explorationlive.js` |
+| Streekstempel (alles verkend) | HUD-kaart "Streek verkend" | soort `streekstempel` | `explorationlive.js` |
+| Nieuwe woonplaats of gemeente | HUD-kaart "Nieuw gebied" | soort `gebied` | `gebiedenlive.js` |
+| Bezienswaardigheid (landmark) | pauzerend filmpje "Ontdekt" (`playLandmark`, blijft beschikbaar voor een gerichte film) | soort `bezienswaardigheid` | `cinematics.js` (`checkLandmarks`) |
+| Buiten de stad (De Ommelanden) | stempel "Moi!" | soort `ommelanden` (de film erna blijft) | `cinematics.js` |
+| Dorp, plaats en landmark in de buurt | de plaatsnaam | soorten `dorp` en `plek`, nu door dezelfde wachtrij | `hud_panel.js` |
+| Nieuw voertuig | HUD-kaart "Garage" | soort `garage` | `ownedvehicles.js` |
+
+Blijft zoals het was, met reden: de buurtnaam onder de minimap (`hud-district`) is een stand, geen melding; de onthulling op de kaart (`mapview.js`, de kaart is open); het groot moment bij een missie, opgepakt of gezocht (`bigmoment.js`, eigen regie); de naamkaart van een personage (zie #1414, hoort bij het gesprek of de film).
+
+Regels: één wachtrij (soort `ontdek`, prio 2), een rij bij meer meldingen (een tegelijk, minstens 4 s tussen twee), niet tijdens laadscherm, cutscene, gesprek, open menu of resultaatkaart (de holds van `notifyqueue.js`), een eerste ontdekking vervalt niet (`keep`), een plaatsnaam wel; dezelfde plek binnen 10 minuten krijgt geen tweede melding, ook niet via een tweede bron (`plek` en `bezienswaardigheid` delen een sleutel); 4,6 tot 7 s met zachte fade (`--pl-dur`); Nederlandse tekst, hooguit 40 tekens naam en 110 regel. De buurt wordt pas als gezien gemarkeerd als de melding echt getoond is (`na(getoond)`). De HUD-regels (`hudrules.js`, zone B, `place`) tellen de melding als de plaatsnaam. Samen spelen: lokaal per speler, niets over het net. Test: `scripts/discoverynotice_test.mjs`.

@@ -17,7 +17,7 @@ import {
   areaName, areaForPoint, strekenStand,
 } from './verkenpunten.js';
 import { flushLoadWait } from './loadwait.js';
-import { meldOntdekking } from './ontdekmelding.js'; // de ene ontdekmelding bovenin beeld (#1415)
+import { announceDiscovery } from './discoverynotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 
 const ENTRY_CHECK_S = 1;      // how often the player's own position is laid along the streken
 const VIEWPOINT_R = 22;       // metres from an uitkijkpunt where its E-action works
@@ -128,14 +128,14 @@ function refreshStamps(world) {
   const bonus = Math.round(TRAVEL_BONUS * 100);
   for (const area of fresh) {
     const name = areaName(area);
-    if (world) meldOntdekking({ soort: 'streekstempel', naam: name, regel: `Op de kaart reis je er ${bonus}% sneller heen.`, key: area });
+    if (world) announceDiscovery({ kind: 'stamp', name, line: `Op de kaart reis je er ${bonus}% sneller heen.`, key: area });
   }
   return fresh;
 }
 
 function announceArea(world, area) {
   if (!world) return;
-  meldOntdekking({ soort: 'streek', naam: areaName(area), regel: 'De naam staat nu op je kaart.', key: area });
+  announceDiscovery({ kind: 'region', name: areaName(area), line: 'De naam staat nu op je kaart.', key: area });
 }
 
 // Per frame (regiolevenrt.js voor de opener, coopgastlokaal.js voor een gast): de eigen plek langs
@@ -209,7 +209,7 @@ export function tryViewpointInteract(world) {
   revealArea(own, point.streek, { point: viewpointKey(point) });
   if (!known) emitDiscovery(point.streek, point.x, point.y);
   persist();
-  meldOntdekking({ soort: 'uitkijkpunt', naam: point.streekNaam || areaName(point.streek), regel: known ? 'Was al bekend, dit punt telt nu mee.' : 'De streek staat nu op je kaart.', key: viewpointKey(point) });
+  announceDiscovery({ kind: 'viewpoint', name: point.streekNaam || areaName(point.streek), line: known ? 'Was al bekend, dit punt telt nu mee.' : 'De streek staat nu op je kaart.', key: viewpointKey(point) });
   refreshStamps(world);
   return true;
 }

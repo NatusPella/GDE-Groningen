@@ -74,7 +74,7 @@ import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, nav
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
 import { enqueueNotice, runNoticeQueue } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
-import { koppelOntdekking, meldOntdekking, ontdekAan } from './ontdekmelding.js'; // de ene ontdekmelding bovenin beeld (#1415)
+import { bindDiscovery, announceDiscovery, discoveryShowing } from './discoverynotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
@@ -241,8 +241,8 @@ export function initHud(world) {
   place.setAttribute('aria-live', 'polite');
   place.innerHTML = '<div class="pl-kick"><i></i><span></span><i></i></div><b class="pl-name"></b><span class="pl-line"></span><span class="pl-extra"></span>';
   root.appendChild(place);
-  // #1415: dit element is de ene plek voor elke ontdekking en plaatsnaam (ontdekmelding.js zet de tekst erin)
-  koppelOntdekking({ el: place, kick: place.querySelector('.pl-kick span'), naam: place.querySelector('.pl-name'), regel: place.querySelector('.pl-line'), extra: place.querySelector('.pl-extra'), voorlezen: (t) => announce(t) });
+  // #1415: this element is the one spot for every discovery and place name (discoverynotice.js puts the text in)
+  bindDiscovery({ el: place, kick: place.querySelector('.pl-kick span'), name: place.querySelector('.pl-name'), line: place.querySelector('.pl-line'), extra: place.querySelector('.pl-extra'), speak: (t) => announce(t), visible: discoveryCanShow });
 
   // zone G: the objective, one at a time, over the subtitles
   const mission = document.createElement('div');
@@ -909,7 +909,7 @@ function updateVisibility(dt, world) {
   const sub = document.getElementById('banter-sub');
   const card = zones.occupant('A');
   const cardE = zones.occupant('E');
-  const d = decideHud({
+  const hs = {
     mode: getSettings().hudMode,
     hidden: !(b.contains('game-started') || b.contains('trailer-hud')) || b.contains('cine-hide-hud') || mapOpen,
     banner: isBannerUp(),
@@ -921,12 +921,15 @@ function updateVisibility(dt, world) {
     hpFull: hp >= 99.5 && !(world.armor > 0 && world.armor < 100), hpAgo: now - S.hpAt, hpLow: hp < 30,
     stamFull: st == null || st >= 0.995, stamAgo: now - S.stAt,
     inVehicle: !!v, vehFull: vehHp == null || vehHp >= 99.5, vehAgo: now - S.vehAt,
-    timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: ontdekAan(),
+    timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: discoveryShowing(),
     specialDay: !!els.clockSpecial, timeGoal: !!gpsState.timer,
     objective: !els.mission.hidden, subtitle: !!(sub && sub.style.opacity === '1'),
     cardA: card ? card.prio : null, cardE: cardE ? cardE.prio : null,
     keys: hintCount(),
-  });
+  };
+  const d = decideHud(hs);
+  // #1415: een ontdekking wacht tot de HUD de plaatsnaam ook echt toont (niet onder een route, klok, filmpje of kaart); in de stand Minimaal toont hij niets
+  lastHudState = hs;
   const vis = d.show;
   for (const [key, el, pick] of VIS_ELS()) {
     const on = !!pick(vis);
@@ -1035,6 +1038,8 @@ function updateLocation(dt, world) {
 
 // --- zone B: a new place, big for a moment ---------------------------------------
 
+let lastHudState = null; // #1415: de HUD-stand van het laatste beeld: mag een ontdekking nu in beeld? (de HUD-regels beslissen, op aanvraag)
+const discoveryCanShow = () => !lastHudState || lastHudState.mode === 'minimaal' || decideHud({ ...lastHudState, place: true }).show.place;
 const placeState = { shown: new Map(), last: '', lastAt: -Infinity, pendingAt: 0, pending: null };
 const PLACE_GAP = 20;
 const PLACE_AGAIN = 600;
@@ -1045,7 +1050,7 @@ function placeCandidate(world) {
   const p = hoofdspeler(world);
   for (const l of world.map.meta.landmarks || []) {
     if (Math.abs(l.x - p.x) > LANDMARK_R || Math.abs(l.y - p.y) > LANDMARK_R) continue;
-    if (Math.hypot(l.x - p.x, l.y - p.y) <= LANDMARK_R) return { key: 'lm:' + l.name, soort: 'plek', kick: locWhere.district || 'Grunn', name: l.name, line: LANDMARK_LINES[l.name] || '' };
+    if (Math.hypot(l.x - p.x, l.y - p.y) <= LANDMARK_R) return { key: 'lm:' + l.name, kind: 'place', kick: locWhere.district || 'Grunn', name: l.name, line: LANDMARK_LINES[l.name] || '' };
   }
   const d = locWhere.district;
   if (!d) return null;
@@ -1053,8 +1058,8 @@ function placeCandidate(world) {
     if (d === 'Ommeland') return null;
     const v = VILLAGES[d];
     const rn = locWhere.region && locWhere.region !== 'groningen' ? REGIONS[locWhere.region].name : '';
-    if (rn) return { key: 'v:' + d, soort: 'dorp', kick: rn === d ? '' : rn, name: d, line: v && v.teaser ? v.teaser : townTeaser(d) };
-    return { key: 'v:' + d, soort: 'dorp', kick: v && v.gro ? `Ommeland · ${v.gro}` : 'Ommeland', name: d, line: v && v.teaser ? v.teaser : '' };
+    if (rn) return { key: 'v:' + d, kind: 'village', kick: rn === d ? '' : rn, name: d, line: v && v.teaser ? v.teaser : townTeaser(d) };
+    return { key: 'v:' + d, kind: 'village', kick: v && v.gro ? `Ommeland · ${v.gro}` : 'Ommeland', name: d, line: v && v.teaser ? v.teaser : '' };
   }
   // #993: een stadswijk staat al als label onder de minimap; een eigen kaart ernaast zou de naam dubbel tonen
   return null;
@@ -1081,8 +1086,8 @@ function updatePlace(dt, world) {
   placeState.pending = null;
   placeState.lastAt = now;
   placeState.shown.set(c.key, now);
-  // #1415: de plaatsnaam is dezelfde melding als elke ontdekking (ontdekmelding.js: een rij, een timing, voorlezen voor #802)
-  meldOntdekking({ soort: c.soort, kick: c.kick, naam: c.name, regel: c.line });
+  // #1415: the place name is the same notice as every discovery (discoverynotice.js: one row, one timing, read aloud for #802)
+  announceDiscovery({ kind: c.kind, kick: c.kick, name: c.name, line: c.line });
 }
 
 // --- zone B: the GPS card ---------------------------------------------------------

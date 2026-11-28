@@ -346,7 +346,7 @@ sink('game/js/achievements.js', /enqueueNotice\('achievement'/, 'de prestatietoa
 sink('game/js/phonefeed.js', /enqueueNotice\('phone'/, 'telefoonmeldingen lopen via de wachtrij');
 sink('game/js/namecard.js', /enqueueNotice\('namecard'/, 'de naamkaart loopt via de wachtrij');
 sink('game/js/menumelding.js', /enqueueNotice\('menu'/, 'de menumelding loopt via de wachtrij');
-sink('game/js/ontdekmelding.js', /enqueueNotice\('ontdek'/, 'de ontdekmelding (nieuwe buurt, streek, plek) loopt via de wachtrij');
+sink('game/js/discoverynotice.js', /enqueueNotice\('discovered'/, 'de ontdekmelding (nieuwe buurt, streek, plek) loopt via de wachtrij');
 sink('game/js/attention.js', /noticeQueue\.shown\(\)/, 'filmmomenten wachten op een melding in beeld');
 sink('game/js/attention.js', /noticeHeld\(\['dialogue', 'mission'\]\)\) return false;/, 'wijkkaart en filmmomenten wachten op de holds');
 const ls = read('game/js/loadscreen.js');

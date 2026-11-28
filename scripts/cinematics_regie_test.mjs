@@ -11,8 +11,8 @@ const bron = (p) => fs.readFileSync(new URL(`../game/js/${p}`, import.meta.url),
 const cin = bron('cinematics.js');
 
 t('F6: de wijk wordt pas na een gelukte kaart als gezien gemarkeerd', () => {
-  // 28-11 (#1415): de nieuwe buurt is de ene ontdekmelding (ontdekmelding.js, de meldingenwachtrij); de markering volgt pas in na(), dus op de gelukte melding
-  assert.match(cin, /const ok = showWijkCard\(w, p, \{[\s\S]*?na: \(getoond\) => \{[\s\S]*?markWijk\(p\);/);
+  // 28-11 (#1415): de nieuwe buurt is de ene ontdekmelding (discoverynotice.js, de meldingenwachtrij); de markering volgt pas in after(), dus op de gelukte melding
+  assert.match(cin, /const ok = showWijkCard\(w, p, \{[\s\S]*?after: \(shown\) => \{[\s\S]*?markWijk\(p\);/);
 });
 
 t('F8: finish, begin en skipAll resetten de skip-hold', () => {
