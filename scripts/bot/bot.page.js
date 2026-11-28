@@ -218,6 +218,7 @@ function plan(s, mode, tgt) {
   }
   follower = new L.PathFollower(line, { reach: mode === 'drive' ? 7 : 2.5 });
   B.log('route', { mode, planned: !!pts, src, points: line.length, to: [Math.round(tgt.x), Math.round(tgt.y)] });
+  mem.routeOk = !!pts;
 }
 
 // what stands in the lane of a car at `me` that is chasing `tgt`: walkers, cyclists and moving traffic within 30 m (not the car it chases)
@@ -1044,9 +1045,23 @@ while (true) {
       continue;
     }
   }
+  // doorspeeltest 28-11: na een thuisstap staat de speler nog in de flat en het volgende doel ligt buiten (h2-scooters: 1,6 km). Een mens loopt naar de deur en drukt E
+  // (prompt 'home-door' = leaveFlat); de bot gebruikt dezelfde functie, gelogd als 'thuis-uit' (geen cheat: dezelfde handeling).
+  if (!s.mission.active && !s.blocking.cinematic && !s.blocking.talk && !s.blocking.banner && !s.blocking.pauseMenu && s.target && s.target.distance > 40 && window.__home && window.__home.state && s.t - (mem.thuisUitT ?? -99) > 6) {
+    let binnen = false; try { binnen = !!window.__home.state().inside; } catch (e) { /* geen thuis */ }
+    if (binnen) { mem.thuisUitT = s.t; B.log('thuis-uit', { stap: s.story.id, afstand: s.target.distance }); B.stick(0, 0); window.__home.leave(); await sleep(2500); continue; }
+  }
+  // --reis-tp (doorspeeltest 28-11): een verhaaldoel verder dan 2,5 km (de provincie is 20 km breed) wordt niet uren gereden. Is er een route naar gepland (bewijs dat het doel te
+  // bereiken is), dan doet de bot wat de speler met Reis erheen doet: naar het doel. Gelogd als 'reis-teleport', eenmaal per stap; de laatste meters spelen gewoon.
+  if (CFG.reisTp && !s.mission.active && !s.blocking.cinematic && !s.blocking.talk && !s.blocking.banner && !s.blocking.pauseMenu && s.target && s.target.distance > 2500 && mem.routeOk && mem.reisTpKey !== s.story.id) {
+    let binnen = false; try { binnen = !!(window.__home && window.__home.state().inside); } catch (e) { /* geen thuis */ }
+    if (!binnen) { mem.reisTpKey = s.story.id; B.log('reis-teleport', { stap: s.story.id, afstand: Math.round(s.target.distance), voertuig: s.player.vehicle ? s.player.vehicle.kind : 'te voet' }); B.stick(0, 0); window.__story.teleport(); await sleep(3000); continue; }
+  }
   // a home step (N2, W1, J1, J6): the guide stands at the lobby door of the tower; out of the car, then E ("Naar binnen") and the lift takes you up.
   // 23-11: herkend aan guide.goal (story.js); de naam is sinds stepdoel.js een zin ('Ga naar de duif op de gang thuis'), niet meer 'Thuis'
-  if (!s.mission.active && guide && (guide.goal === 'home' || guide.goal === 'night' || guide.name === 'Thuis') && s.target && s.target.distance < 4 && !s.blocking.cinematic && !s.blocking.banner && !s.blocking.talk && !s.blocking.pauseMenu && !s.blocking.paused && !s.blocking.respawn && !s.blocking.loading && !s.blocking.shop && (s.t - (mem.thuisT ?? -9)) > 2.5) {
+  if (!s.mission.active && guide && (guide.goal === 'home' || guide.goal === 'night' || guide.name === 'Thuis') && s.target && s.target.distance < 4 && !s.blocking.cinematic && !s.blocking.banner && !s.blocking.talk && !s.blocking.pauseMenu && !s.blocking.paused && !s.blocking.respawn && !s.blocking.loading && !s.blocking.shop && (s.t - (mem.thuisT ?? -9)) > 2.5 && ((mem.thuisN || {})[s.story.id] || 0) < 8) {
+    mem.thuisN = mem.thuisN || {}; mem.thuisN[s.story.id] = (mem.thuisN[s.story.id] || 0) + 1;   // doorspeeltest 28-11: na 8 keer E bij de lobbydeur geeft de bot het aan de cheat-ladder (anders eindeloos)
+    if ([1, 4, 8].includes(mem.thuisN[s.story.id])) shot(`${s.story.id}-thuis${mem.thuisN[s.story.id]}`);
     mem.thuisT = s.t;
     B.log('thuis', { stap: s.story.id, afstand: s.target.distance, voertuig: !!s.player.vehicle });
     B.stick(0, 0);
