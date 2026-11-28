@@ -455,6 +455,29 @@
       "term": "Windows",
       "file": "pausemenu.js",
       "why": "uitleg bij de waarschuwing voor de ingebouwde videokaart (Instellingen > Beeld > Diagnose): de naam van het besturingssysteem, geen reclame (0.64.1)"
+    },
+    {
+      "rule": "naam",
+      "term": "Albert Teuben",
+      "why": "verzonnen voorzitter van De Hoekers (voetbalcarrière, #1374, bijbel 28-11); geen echte persoon"
+    },
+    {
+      "rule": "naam",
+      "term": "Henk Pol",
+      "why": "verzonnen zwager van Berend, bouwt het plan voor de Gouden Eierbal (hoofdstuk 12, bijbel 28-11); geen echte persoon"
+    },
+    {
+      "rule": "naam",
+      "term": "Trijntje Mulder-Boelens",
+      "why": "verzonnen personage in het script (bijbel 28-11); geen echte persoon",
+      "file": "script.json"
+    },
+    {
+      "rule": "inclusief",
+      "term": "Dames en heren",
+      "file": "script.json",
+      "ctx": "links ziet u niks",
+      "why": "Wiebe zegt het als rondvaartgids, de vaste aanhef van een gids is hier de grap (Grunn: links niks, rechts niks); personagetaal, geen aanspreekvorm van het spel zelf"
     }
   ]
 }
