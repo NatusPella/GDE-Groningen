@@ -160,7 +160,7 @@ ok(VAN_MILESTONES.every((m, i) => i === 0 || idxOf(m.step) >= idxOf(VAN_MILESTON
   ok(VAN_MILESTONES.every((m) => milestoneFlagsFor(m.step).includes(m.flag)), 'D8 milestoneFlagsFor geeft de vlag van elke mijlpaal');
 }
 {
-  const settable = new Set([...unlocks.map((u) => u.flag), ...VAN_FLAGS, ...ROMANCE_FLAGS, 'credits']);
+  const settable = new Set([...unlocks.map((u) => u.flag), ...VAN_FLAGS, ...ROMANCE_FLAGS, 'credits', 'aftiteling']);
   const prefixes = ['met:', 'recap:', 'bridge:', 'keuze:', 'onderduik:', 'reis:', 'romantiek:'];
   const dir = path.join(ROOT, 'game', 'js');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));

@@ -49,6 +49,8 @@ if (typeof fetch === 'function' && BASE) {
 }
 
 export const scene = (id) => byId.get(id) || null;
+// all scenes of the script (the credits count what the player did, creditsstats.js)
+export const allScenes = () => (data ? data.scenes : []);
 
 if (typeof window !== 'undefined') {
   window.__storytext = {

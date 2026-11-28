@@ -236,7 +236,7 @@ export function ketenInvoer(G, defs = null, klusloon = null) {
   return {
     steps: A.STEPS, parts: A.PARTS, nextStep: A.nextStoryStep, missionIndexOf: A.missionIndexOf, goalTypes: G.goalTypes,
     bridges: A.BRIDGES, reisbeats: REISBEATS, stepDay: CAL.STEP_DAY, milestones: MS.VAN_MILESTONES, romance: RO.ROMANCE_CHOICES,
-    flagReads: G.flagReads, flagFamilies: ['keuze:', 'bridge:', 'recap:', 'met:', 'onderduik:', 'credits'],
+    flagReads: G.flagReads, flagFamilies: ['keuze:', 'bridge:', 'recap:', 'met:', 'onderduik:', 'credits', 'aftiteling'],
     scenesById: G.scenesById, unitOfScene: G.unitOfScene, defs, finalePart: A.FINALE_PART, gateWorlds: GATE.gateWorlds(),
     reqObtainable: G.obtainable, klusloon,
   };

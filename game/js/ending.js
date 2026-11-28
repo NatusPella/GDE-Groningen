@@ -37,3 +37,14 @@ export function endingLeftText(progress) {
   if (!parts.length) return '';
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} en ${parts[parts.length - 1]}`;
 }
+
+// 28-11: the credits roll right behind the epilogue, once (flag 'aftiteling', story.js playFinale). The 'everything done' moment above then
+// only shows a short closing card; a save that has not seen those credits (it was past the epilogue before this change, or the flag is
+// missing) keeps the full credits at that moment, as before. Returns 'volledig', 'slotbeeld' or null (not due).
+export function creditsMoment(progress, { seen = false, busy = false, aftiteling = false } = {}) {
+  if (!creditsDue(progress, { seen, busy })) return null;
+  return aftiteling ? 'slotbeeld' : 'volledig';
+}
+
+// The credits behind the epilogue: only the first time the finale card plays; the card itself plays once per save (story.js cards).
+export const aftitelingDue = ({ aftiteling = false } = {}) => !aftiteling;
