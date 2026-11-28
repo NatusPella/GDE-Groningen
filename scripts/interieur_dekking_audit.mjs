@@ -38,7 +38,7 @@ export const KNOWN_TYPES = [
   'garage', 'garages', 'service', 'industrial', 'warehouse', 'factory', 'workshop',
   'civic', 'public', 'government', 'hospital', 'school', 'hotel', 'university', 'college', 'kindergarten', 'sports_centre', 'sports_hall', 'fitness_centre', 'museum', 'cinema',
   'farm', 'villa', 'chalet', 'hangar', 'riding_hall', 'data_center', 'religious', 'monastery', 'mosque', 'synagogue', 'temple',
-  'shed', 'outbuilding', 'hut', 'cabin', 'boathouse', 'barn', 'farm_auxiliary', 'cowshed', 'stable', 'livestock', 'sty', 'agricultural', 'greenhouse', // r7: bijgebouwen met een kamer
+  'shed', 'outbuilding', 'hut', 'cabin', 'boathouse', 'barn', 'farm_auxiliary', 'cowshed', 'stable', 'livestock', 'sty', 'agricultural', 'greenhouse', 'windmill', // r7: bijgebouwen met een kamer (28-11: de molen ook)
   'yes', ...NOT_ENTERABLE,
 ];
 

@@ -125,6 +125,13 @@ export class Plan {
     this.items = this.items.filter((it) => !it.solid || !(boxesMeet(rectOf(it), c) || wallsNow.some((w) => boxesMeet(rectOf(it), w))));
   }
 
+  // a plain wall without a doorway (the doorways of a corridor are made by partition)
+  wall(axis, at, from, to, h = this.height) {
+    if (to - from < 0.05) return;
+    const t = PART_T / 2;
+    this.walls.push(axis === 'u' ? { u0: from, u1: to, v0: at - t, v1: at + t, h } : { u0: at - t, u1: at + t, v0: from, v1: to, h });
+  }
+
   npcAt(role, u, v, face, pose = 'stand', extra = {}) { this.npc.push({ role, u, v, face, pose, ...extra }); }
   useAt(id, u, v, r = 1.1, extra = {}) { this.use.push({ id, u, v, r, ...extra }); }
 }
@@ -288,6 +295,10 @@ function horecaRecipe(p, sub) {
 
 function officeRecipe(p) {
   const H = p.hall, W = p.W, D = p.D;
+  if (hasCorridorRoom(p, { W: 14, D: 16 })) {
+    const w = corridorWing(p);
+    if (w) return officeCorridor(p, w);
+  }
   // reception: a desk near the entrance
   const ru = H.u0 + W * (0.3 + p.rnd() * 0.4);
   const rec = p.add('counter', ru, H.v0 + 2.2, Math.min(3, W - 1.6), 0.7, FACE.DOOR, { h: 1.1, color: 0x3a4a5a }, H);
@@ -453,6 +464,9 @@ function churchRecipe(p, sub) {
     p.add('pew', mid + aisle / 2 + blockW / 2, v, blockW, 0.7, FACE.BACK, { h: 0.9 });
   }
   for (let i = 0; i < 3; i++) p.add('candle', H.u0 + 0.5, H.v0 + 3 + i * 3, 0.3, 0.3, FACE.E, { h: 1.3, glow: true });
+  // 28-11: a wide nave has two rows of pillars (the arcade) against the side walls and a lectern by the choir
+  if (W >= 11) for (let v = H.v0 + 3.6; v < H.v1 - 4.6; v += 3.4) for (const u of [H.u0 + 0.7, H.u1 - 0.7]) p.add('pillar', u, v, 0.55, 0.55, FACE.DOOR, { h: p.height });
+  if (W >= 8) p.add('desk', mid - aisle / 2 - 0.9, H.v1 - 2.2, 0.8, 0.6, FACE.E, { h: 1.15, color: 0x5a3f2a });
   p.npcAt('koster', mid + 1.4, H.v1 - 2.6, FACE.DOOR, 'stand');
   scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 70)), 'sit');
   p.useAt('kaars', H.u0 + 1.2, H.v0 + 3, 1.2, { face: FACE.W });
@@ -582,6 +596,7 @@ function garageRecipe(p, sub) {
   if (sub === 'stal') return barnRecipe(p);
   if (sub === 'kas') return greenhouseRecipe(p);
   if (sub === 'magazijn') return warehouseRecipe(p);
+  if (sub === 'molen') return millRecipe(p);
   const H = p.hall, W = p.W, D = p.D;
   const lu = H.u0 + W * 0.5;
   p.add('carlift', lu, H.v0 + D * 0.55, 2.4, 4.4, FACE.DOOR, { h: 1.6, color: [0x2f6fb8, 0xc2423a, 0xe0e0dc, 0x3a3c3e][Math.floor(p.rnd() * 4)] });
@@ -601,6 +616,9 @@ function publicRecipe(p, sub) {
   if (sub === 'ziekenhuis') return hospitalRecipe(p, sub);
   if (sub === 'museum') return museumRecipe(p, sub);
   if (sub === 'bioscoop') return cinemaRecipe(p, sub);
+  if (sub === 'aula') return aulaRecipe(p, sub);
+  if (sub === 'raadhuis') return townHallRecipe(p, sub);
+  if (sub === 'borg') return borgRecipe(p, sub);
   const H = p.hall, W = p.W, D = p.D;
   const n = Math.max(1, Math.min(3, Math.floor((W - 1) / 2.6)));
   const clerk = sub === 'apotheek' ? 'apotheker' : 'baliemedewerker';
@@ -634,10 +652,174 @@ function backRoom(p, depth, id, role, doorAtFrac = 0.5, doorW = 1.1) {
   return room;
 }
 
+// --- 28-11 (owner: "gangen in grote gebouwen"): a corridor with doors to rooms on both sides --------------------------------------------------------------
+// A school, a hospital or an office with a big hall (11 x 14 m and more; an office 14 x 16 m) is not one big room: behind the entrance lobby a corridor of 2 m runs to the back
+// wall, with a doorway of 0.95 m every 3.4 to 6.5 m into a room on the left and the right (a classroom, a ward, an office). A stair (when the building has a
+// second floor) stands at the end of the corridor, in its own stairwell: the rooms of that side stop in front of it. Returns null when the hall cannot hold it (the
+// recipe then keeps its older one-room layout). Pure and deterministic: only the hall and the plan's own random stream.
+export const CORRIDOR_MIN = { W: 11, D: 14 };
+export const hasCorridorRoom = (p, min = CORRIDOR_MIN) => !p.openPlan && p.W >= min.W && p.D >= min.D;
+
+function corridorWing(p, o = {}) {
+  const H = p.hall;
+  const cw = o.corridorW || 2.0, minRoomW = o.minRoomW || 3.0, roomD = o.roomD || 4.2;
+  const vStart = H.v0 + (o.lobbyD || 3.6);
+  const lo = H.u0 + minRoomW + cw / 2 + PART_T, hi = H.u1 - minRoomW - cw / 2 - PART_T;
+  if (lo > hi || H.v1 - vStart < 2 * 3.4) return null;
+  const cu = Math.min(hi, Math.max(lo, 0));
+  const wl = cu - cw / 2, wr = cu + cw / 2;
+  const st = p.stairs;
+  // first decide the rooms, only then build walls: a hall that cannot hold two rooms stays as it was
+  const sides = [];
+  for (const side of [-1, 1]) {
+    const stairHere = st && ((st.side === 'left') === (side < 0));
+    const vEnd = stairHere ? Math.min(H.v1, st.vBot - 1.0) : H.v1; // the stairwell is open to the corridor end
+    const n = Math.min(o.maxPerSide || 4, Math.floor((vEnd - vStart) / roomD));
+    if (n >= 1) sides.push({ side, vEnd, n });
+  }
+  if (sides.reduce((s, x) => s + x.n, 0) < 2) return null;
+  const rooms = [];
+  for (const { side, vEnd, n } of sides) {
+    const wallU = side < 0 ? wl : wr;
+    const step = (vEnd - vStart) / n;
+    for (let k = 0; k < n; k++) {
+      const a = vStart + k * step, b = vStart + (k + 1) * step;
+      p.partition('v', wallU, a, b, (a + b) / 2, 0.95);
+      if (k > 0) p.wall('u', a, side < 0 ? H.u0 : wr, side < 0 ? wl : H.u1);
+      rooms.push({ side, k, n, u0: side < 0 ? H.u0 : wr + PART_T / 2, u1: side < 0 ? wl - PART_T / 2 : H.u1, v0: a + (k > 0 ? PART_T / 2 : 0), v1: b - (k < n - 1 || vEnd < H.v1 ? PART_T / 2 : 0) });
+    }
+    if (vEnd < H.v1) p.wall('u', vEnd, side < 0 ? H.u0 : wr, side < 0 ? wl : H.u1);
+  }
+  p.noFill = true; // the big-hall stamps (interiorfill.js) would put desks and beds in the corridor
+  return { cu, wl, wr, vStart, rooms, lobby: { ...H, v1: vStart }, corridor: { u0: wl + PART_T / 2, u1: wr - PART_T / 2, v0: vStart, v1: H.v1 } };
+}
+
+// just inside the doorway of a corridor room (the corridor wall is on the u1 side of a left room, on the u0 side of a right one)
+const doorAt = (r) => ({ u: r.side < 0 ? r.u1 - 0.7 : r.u0 + 0.7, v: (r.v0 + r.v1) / 2 });
+
+// the end of the corridor: a bench under a window, a plant
+function corridorEnd(p, w) {
+  const H = p.hall;
+  if (p.stairs) return;
+  p.add('bench', w.cu, H.v1 - 0.4, 1.6, 0.45, FACE.DOOR, { h: 0.45 });
+  p.add('plant', w.wl + 0.45, H.v1 - 0.5, 0.5, 0.5, FACE.DOOR, { h: 1.1 });
+}
+
+// a classroom or, every other room, a staff room; the board hangs on the outer wall, the desks face it
+function fillClassroom(p, r, i) {
+  const left = r.side < 0, rw = r.u1 - r.u0, rd = r.v1 - r.v0, midV = (r.v0 + r.v1) / 2;
+  const area = { u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1 };
+  if (i % 2 === 1) {
+    p.rooms.push({ id: 'docentenkamer', role: 'werken', ...area, at: doorAt(r) });
+    const t = p.add('table', (r.u0 + r.u1) / 2, midV, Math.min(1.8, rw - 1.4), 0.9, FACE.DOOR, { h: 0.75 }, area);
+    if (t) for (const dv of [-0.7, 0.7]) for (const du of [-0.5, 0.5]) p.add('chair', t.u + du, t.v + dv, 0.45, 0.45, dv < 0 ? FACE.BACK : FACE.DOOR, { h: 0.9 }, area);
+    p.add('cabinet', left ? r.u0 + 0.3 : r.u1 - 0.3, midV, 1.2, 0.5, left ? FACE.E : FACE.W, { h: 1.8 }, area);
+    p.add('coffee', left ? r.u0 + 0.4 : r.u1 - 0.4, r.v1 - 0.5, 0.6, 0.5, left ? FACE.E : FACE.W, { h: 1.3 }, area);
+    return;
+  }
+  p.rooms.push({ id: 'klaslokaal', role: 'leren', ...area, at: doorAt(r) });
+  p.add('board', left ? r.u0 + 0.05 : r.u1 - 0.05, midV, Math.min(3.2, rd - 0.8), 0.1, left ? FACE.E : FACE.W, { h: 1.1, y0: 1.0, solid: false, color: 0x2c4a3c }, area);
+  const dirFace = left ? FACE.W : FACE.E, sgn = left ? 1 : -1;
+  const rows = Math.max(1, Math.min(3, Math.floor((rd - 1.2) / 1.3))); // an aisle of 0.6 m on both sides: the teacher at the board must be reachable
+  const cols = Math.max(1, Math.min(2, Math.floor((rw - 2.0) / 1.3)));
+  const seats = [];
+  for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) {
+    const u = (left ? r.u0 + 1.9 : r.u1 - 1.9) + sgn * c * 1.3, v = midV + (q - (rows - 1) / 2) * 1.3;
+    const d = p.add('desk', u, v, 1.2, 0.6, dirFace, { h: 0.74 }, area);
+    if (!d) continue;
+    const ch = p.add('chair', u + sgn * 0.65, v, 0.45, 0.45, dirFace, { h: 0.85 }, area);
+    if (ch) seats.push(ch);
+  }
+  p.npcAt('leraar', left ? r.u0 + 0.95 : r.u1 - 0.95, midV, left ? FACE.E : FACE.W, 'stand');
+  seats.filter((_, k) => k % 2 === 0).slice(0, 3).forEach((c, k) => p.npcAt('leerling', c.u, c.v, c.face, 'sit', { seat: k }));
+}
+
+// a patient room (a bed, a cabinet, a sink) or, every third, a consulting room (a desk, two chairs, a couch)
+function fillWard(p, r, i) {
+  const left = r.side < 0, midV = (r.v0 + r.v1) / 2, rw = r.u1 - r.u0;
+  const area = { u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1 };
+  if (i % 3 === 2) {
+    p.rooms.push({ id: 'behandelkamer', role: 'behandelen', ...area, at: doorAt(r) });
+    p.add('desk', (r.u0 + r.u1) / 2, r.v1 - 0.8, 1.4, 0.7, FACE.DOOR, { h: 0.75 }, area);
+    p.add('chair', (r.u0 + r.u1) / 2, r.v1 - 1.5, 0.45, 0.45, FACE.BACK, { h: 0.9 }, area);
+    p.add('bed', left ? r.u0 + 1.0 : r.u1 - 1.0, r.v0 + 1.2, 1.9, 0.8, left ? FACE.E : FACE.W, { h: 0.55, color: 0xe8eef2 }, area);
+    p.add('sink', left ? r.u0 + 0.35 : r.u1 - 0.35, r.v1 - 0.4, 0.5, 0.5, left ? FACE.E : FACE.W, { h: 0.9, tag: 'handen wassen' }, area);
+    if (i % 2 === 0) p.npcAt('arts', (r.u0 + r.u1) / 2, midV, FACE.DOOR, 'stand');
+    return;
+  }
+  p.rooms.push({ id: 'afdeling', role: 'verplegen', ...area, at: doorAt(r) });
+  for (let k = 0; k < Math.min(2, Math.floor((rw - 0.6) / 1.4)); k++) {
+    p.add('bed', (left ? r.u0 + 1.0 : r.u1 - 1.0) + (left ? 1 : -1) * k * 0, midV + (k - 0.5) * 1.5, 2.0, 0.95, left ? FACE.E : FACE.W, { h: 0.6, color: 0xe8eef2 }, area);
+  }
+  p.add('cabinet', left ? r.u1 - 0.3 : r.u0 + 0.3, midV, 0.8, 0.45, left ? FACE.W : FACE.E, { h: 0.7 }, area);
+  p.add('sink', left ? r.u0 + 0.35 : r.u1 - 0.35, r.v1 - 0.4, 0.5, 0.5, left ? FACE.E : FACE.W, { h: 0.9, tag: 'handen wassen' }, area);
+}
+
+// an office (a desk, a chair, a cabinet, a plant) or, every fourth, a meeting room (a table and chairs)
+function fillOffice(p, r, i) {
+  const left = r.side < 0, midV = (r.v0 + r.v1) / 2;
+  const area = { u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1 };
+  if (i % 4 === 3) {
+    p.rooms.push({ id: 'vergaderkamer', role: 'vergaderen', ...area, at: doorAt(r) });
+    const t = p.add('table', (r.u0 + r.u1) / 2, midV, Math.min(3.0, r.u1 - r.u0 - 1.4), 1.1, FACE.DOOR, { h: 0.75 }, area);
+    if (t) for (const dv of [-0.85, 0.85]) for (const du of [-0.9, 0.9]) p.add('chair', t.u + du, t.v + dv, 0.45, 0.45, dv < 0 ? FACE.BACK : FACE.DOOR, { h: 0.9 }, area);
+    return;
+  }
+  p.rooms.push({ id: 'kantoorkamer', role: 'werken', ...area, at: doorAt(r) });
+  const du = (r.u0 + r.u1) / 2;
+  const d = p.add('desk', du, midV + 0.3, 1.6, 0.8, FACE.DOOR, { h: 0.75 }, area);
+  const c = d ? p.add('chair', du, midV + 1.05, 0.5, 0.5, FACE.BACK, { h: 0.9 }, area) : null;
+  p.add('cabinet', left ? r.u0 + 0.3 : r.u1 - 0.3, r.v1 - 1.0, 1.2, 0.5, left ? FACE.E : FACE.W, { h: 1.9 }, area);
+  p.add('plant', left ? r.u1 - 0.4 : r.u0 + 0.4, r.v1 - 0.5, 0.5, 0.5, FACE.DOOR, { h: 1.1 }, area);
+  if (c && i % 2 === 0) p.npcAt('medewerker', c.u, c.v, c.face, 'sit', { seat: i });
+}
+
+function schoolCorridor(p, sub, w) {
+  const H = p.hall, W = p.W;
+  const cu = H.u0 + Math.min(2.2, W / 3);
+  const desk = p.add('counter', cu, H.v0 + 2.0, Math.min(2.2, W - 2), 0.7, FACE.DOOR, { h: 1.1, color: 0x6a5a48 }, w.lobby);
+  if (desk) { p.npcAt('baliemedewerker', cu, H.v0 + 2.0 + 0.35 + 0.45, FACE.DOOR, 'stand'); p.useAt('balie', cu, H.v0 + 2.0 - 0.35 - 0.8, 1.4, { face: FACE.BACK, target: sub }); }
+  p.run(w.lobby, 'right', 'locker', 0.5, 0.5, H.v0 + 1.2, w.vStart - 0.2, { h: 1.9 }, 0.02);
+  for (const r of w.rooms) fillClassroom(p, r, r.k);
+  corridorEnd(p, w);
+  p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.1 });
+  p.palette = { wall: 0xece6d6, floor: 0x8a9a88, floorPattern: 1, accent: 0x3a7a4a, ceil: 0xf4f4ee };
+}
+
+function hospitalCorridor(p, sub, w) {
+  const H = p.hall, W = p.W, mid = H.u0 + W / 2;
+  const desk = p.add('counter', mid, H.v0 + 2.0, Math.min(2.6, W - 2), 0.7, FACE.DOOR, { h: 1.1, color: 0x2e9a8a }, w.lobby);
+  if (desk) { p.npcAt('baliemedewerker', mid, H.v0 + 2.0 + 0.35 + 0.45, FACE.DOOR, 'stand'); p.useAt('balie', mid, H.v0 + 2.0 - 0.35 - 0.8, 1.4, { face: FACE.BACK, target: sub }); }
+  p.add('coffee', H.u0 + 0.4, H.v0 + 1.0, 0.6, 0.5, FACE.E, { h: 1.3 }, w.lobby);
+  p.run(w.lobby, 'right', 'bench', 1.8, 0.45, H.v0 + 1.2, w.vStart - 0.2, { h: 0.45, color: 0x2e9a8a }, 0.3);
+  for (const r of w.rooms) fillWard(p, r, r.k);
+  corridorEnd(p, w);
+  scatterPeople(p, 'bezoeker', 1, 'sit');
+  p.palette = { wall: 0xe8f0f2, floor: 0xb8c8cc, floorPattern: 1, accent: 0x2e9a8a, ceil: 0xf6f8f8 };
+}
+
+function officeCorridor(p, w) {
+  const H = p.hall, W = p.W;
+  const ru = H.u0 + W * (0.3 + p.rnd() * 0.4);
+  const rec = p.add('counter', ru, H.v0 + 2.0, Math.min(3, W - 1.6), 0.7, FACE.DOOR, { h: 1.1, color: 0x3a4a5a }, w.lobby);
+  if (rec) { p.npcAt('receptionist', ru, H.v0 + 2.0 + 0.35 + 0.4, FACE.DOOR, 'stand'); p.useAt('balie', ru, H.v0 + 2.0 - 0.35 - 0.8, 1.4, { face: FACE.BACK }); }
+  for (const r of w.rooms) fillOffice(p, r, r.k + (r.side < 0 ? 0 : 1));
+  p.add('copier', w.cu, H.v0 + 0.6, 0.8, 0.7, FACE.DOOR, { h: 1.1 }, w.lobby);
+  corridorEnd(p, w);
+  p.add('plant', H.u0 + 0.5, H.v0 + 0.6, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
+  p.add('plant', H.u1 - 0.5, H.v0 + 0.6, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
+  p.palette = { wall: 0xe2e5e9, floor: 0x5a6068, floorPattern: 1, accent: 0x3a6ad8, ceil: 0xf4f5f7 };
+}
+
 // A school (round 5): an entrance hall with a desk and lockers, a classroom at the back with rows of desks facing the board, a teacher and pupils.
 function classroomRecipe(p, sub) {
   const H = p.hall, W = p.W, D = p.D;
   const mid = H.u0 + W / 2;
+  // 28-11: a big school (a university building too) has a corridor with classrooms and staff rooms on both sides
+  if (hasCorridorRoom(p)) {
+    const w = corridorWing(p);
+    if (w) return schoolCorridor(p, sub, w);
+  }
   const dv = H.v0 + 2.2, cu = H.u0 + Math.min(2.2, W / 3);
   const desk = p.add('counter', cu, dv, Math.min(2.2, W - 2), 0.7, FACE.DOOR, { h: 1.1, color: 0x6a5a48 }, H);
   if (desk) { p.npcAt('baliemedewerker', cu, dv + 0.35 + 0.45, FACE.DOOR, 'stand'); p.useAt('balie', cu, dv - 0.35 - 0.8, 1.4, { face: FACE.BACK, target: sub }); }
@@ -665,6 +847,10 @@ function classroomRecipe(p, sub) {
 function hospitalRecipe(p, sub) {
   const H = p.hall, W = p.W, D = p.D;
   const mid = H.u0 + W / 2;
+  if (hasCorridorRoom(p)) {
+    const w = corridorWing(p);
+    if (w) return hospitalCorridor(p, sub, w);
+  }
   const dv = H.v0 + 2.4, cw = Math.min(2.6, W - 2);
   const desk = p.add('counter', mid, dv, cw, 0.7, FACE.DOOR, { h: 1.1, color: 0x2e9a8a }, H);
   if (desk) { p.npcAt('baliemedewerker', mid, dv + 0.35 + 0.45, FACE.DOOR, 'stand'); p.useAt('balie', mid, dv - 0.35 - 0.8, 1.4, { face: FACE.BACK, target: sub }); }
@@ -736,6 +922,139 @@ function cinemaRecipe(p, sub) {
   }
   rows.filter((_, i) => i % 3 === 1).slice(0, 4).forEach((r, i) => p.npcAt('filmbezoeker', r.u, r.v, FACE.BACK, 'sit', { seat: i }));
   p.palette = { wall: 0x4a2a30, floor: 0x3a2428, floorPattern: 1, accent: 0x7a1e2a, ceil: 0x2a1c20, lamp: { color: 0xffd9a0, pendant: false } };
+}
+
+// --- 28-11 (wish "alle kerken en belangrijke gebouwen"): the aula of the university, the town halls, the borgs and the mills ----------------------------------
+// The aula of the Academiegebouw: rows of benches in two blocks with a middle aisle facing a lectern with two flags, portraits along the side walls, pillars in a
+// wide hall; a beadle (suppoost) by the door, students on the benches.
+function aulaRecipe(p) {
+  const H = p.hall, W = p.W, D = p.D;
+  const mid = H.u0 + W / 2, aisle = 1.4;
+  p.add('desk', mid, H.v1 - 1.5, Math.min(3.0, W - 2), 1.0, FACE.DOOR, { h: 1.05, color: 0x4a2f1c });
+  p.add('flag', H.u0 + 1.0, H.v1 - 0.7, 0.2, 0.2, FACE.E, { h: 2.6 });
+  p.add('flag', H.u1 - 1.0, H.v1 - 0.7, 0.2, 0.2, FACE.W, { h: 2.6 });
+  const blockW = Math.min(4.4, (W - aisle - 1.8) / 2);
+  const rows = [];
+  for (let v = H.v0 + 3.0; v < H.v1 - 3.6; v += 1.15) {
+    for (const side of [-1, 1]) { const it = p.add('pew', mid + side * (aisle / 2 + blockW / 2), v, blockW, 0.65, FACE.BACK, { h: 0.95, color: 0x5a3a2a }); if (it) rows.push(it); }
+  }
+  if (W >= 12) for (let v = H.v0 + 4.2; v < H.v1 - 4.6; v += 4.6) for (const u of [H.u0 + 0.7, H.u1 - 0.7]) p.add('pillar', u, v, 0.6, 0.6, FACE.DOOR, { h: p.height });
+  const art = (side, from, to, step) => { for (let a = from; a < to; a += step) p.onWall(H, side, 'painting', a, 0.8 + p.rnd() * 0.5, 0.04, { h: 0.9 + p.rnd() * 0.4, y0: 1.3, solid: false, color: POSTER_COLORS[Math.floor(p.rnd() * POSTER_COLORS.length)] }); };
+  art('left', H.v0 + 3.0, H.v1 - 1.0, 2.2);
+  art('right', H.v0 + 3.0, H.v1 - 1.0, 2.2);
+  p.npcAt('suppoost', H.u1 - 0.9, H.v0 + 1.0, FACE.BACK, 'stand');
+  rows.filter((_, i) => i % 3 === 1).slice(0, 4).forEach((r, i) => p.npcAt('student', r.u, r.v, FACE.BACK, 'sit', { seat: i }));
+  scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 60)), 'stand');
+  p.palette = { wall: 0xe9e3d3, floor: 0x7a5a3c, floorPattern: 0, accent: 0x6a1f2a, ceil: 0xf2eee2, lamp: { color: 0xffedc8, pendant: true } };
+}
+
+// A town hall, a provincial house or a court (a variant of the counter hall): an entrance hall with two counters and benches, and behind a wall with a doorway the
+// council chamber: a long table on the chairman's side, tables along both sides with chairs, flags, a public gallery with a bench. A hall that is not deep enough
+// has the chamber at the back without a wall.
+function townHallRecipe(p, sub) {
+  const H = p.hall, W = p.W, D = p.D;
+  const mid = H.u0 + W / 2;
+  const room = backRoom(p, Math.min(7.2, D - 4.6), 'raadzaal', 'vergaderen', 0.5, 1.6);
+  const fv1 = room ? room.v0 - PART_T / 2 : H.v0 + Math.max(3.4, Math.min(4.6, D * 0.42));
+  const front = { ...H, v1: fv1 };
+  const cham = room ? { u0: room.u0, u1: room.u1, v0: room.v0, v1: room.v1 } : { ...H, v0: fv1 + 0.2 };
+  const cu = W >= 8 ? [H.u0 + W * 0.2, H.u0 + W * 0.8] : [H.u0 + W * 0.25];
+  cu.forEach((u, i) => {
+    const cv = Math.max(fv1 - 1.9, H.v0 + 1.7);
+    const c = p.add('counter', u, cv, Math.min(2.2, W * 0.3), 0.7, FACE.DOOR, { h: 1.1, color: 0x6a5a48 }, front);
+    if (c) { p.npcAt('baliemedewerker', u, cv + 0.35 + 0.45, FACE.DOOR, 'stand'); if (i === 0) p.useAt('balie', u, cv - 0.35 - 0.8, 1.4, { face: FACE.BACK, target: sub }); }
+  });
+  p.run(front, 'left', 'bench', 1.8, 0.45, H.v0 + 2.2, fv1 - 2.6, { h: 0.45 }, 0.3);
+  p.run(front, 'right', 'bench', 1.8, 0.45, H.v0 + 2.2, fv1 - 2.6, { h: 0.45 }, 0.3);
+  p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
+  // the chamber
+  const tw = Math.min(6.4, W - 4);
+  const chair = p.add('table', mid, cham.v1 - 1.2, tw, 0.9, FACE.DOOR, { h: 0.78, color: 0x5a3f2a }, cham);
+  if (chair) for (let k = -1; k <= 1; k++) p.add('chair', mid + k * Math.min(1.4, tw / 3), cham.v1 - 1.2 + 0.75, 0.45, 0.45, FACE.DOOR, { h: 0.95 }, cham);
+  for (const side of [-1, 1]) {
+    const su = side < 0 ? cham.u0 + 1.6 : cham.u1 - 1.6;
+    const len = Math.max(2, Math.min(5.0, cham.v1 - cham.v0 - 4.2));
+    const sv = cham.v0 + 1.6 + len / 2;
+    const t = p.add('table', su, sv, len, 0.8, FACE.E, { h: 0.76, color: 0x6a4a30 }, cham);
+    if (t) for (let k = 0; k < 3; k++) p.add('chair', su - side * 0.7, sv - len / 3 + k * len / 3, 0.45, 0.45, side < 0 ? FACE.W : FACE.E, { h: 0.9 }, cham);
+  }
+  p.add('flag', cham.u0 + 0.6, cham.v1 - 0.6, 0.2, 0.2, FACE.E, { h: 2.4 }, cham);
+  p.add('flag', cham.u1 - 0.6, cham.v1 - 0.6, 0.2, 0.2, FACE.W, { h: 2.4 }, cham);
+  const gal = p.add('bench', mid, cham.v0 + 1.0, Math.min(2.4, W * 0.3), 0.5, FACE.BACK, { h: 0.45 }, cham);
+  if (gal) p.npcAt('bezoeker', gal.u, gal.v, FACE.BACK, 'sit');
+  p.npcAt('medewerker', mid, cham.v1 - 2.6, FACE.DOOR, 'stand');
+  scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 50)), 'stand');
+  p.palette = { wall: 0xe6e0d0, floor: 0x7a6a58, floorPattern: 1, accent: 0x2a3f6a, ceil: 0xf2efe6, lamp: { color: 0xf4f4ee, pendant: false } };
+}
+
+// A borg (the fortified manor houses of the Ommelanden: Menkemaborg, Fraeylemaborg, Verhildersum ...): an entrance hall with a ticket desk, a guide, display cases, a
+// runner and portraits; behind a wall with a doorway the dining hall with a long table, chairs, a cabinet and candles on stands.
+function borgRecipe(p, sub) {
+  const H = p.hall, W = p.W, D = p.D;
+  const mid = H.u0 + W / 2;
+  const room = backRoom(p, Math.min(6.4, D - 4.4), 'eetzaal', 'eten', 0.5, 1.4);
+  const fv1 = room ? room.v0 - PART_T / 2 : H.v1;
+  const front = { ...H, v1: fv1 };
+  let right = true, cu = H.u1 - 1.2;
+  let desk = p.add('counter', cu, H.v0 + 2.0, 1.8, 0.6, FACE.W, { h: 1.05, color: 0x4a2f1c }, front);
+  if (!desk) { right = false; cu = H.u0 + 1.2; desk = p.add('counter', cu, H.v0 + 2.0, 1.8, 0.6, FACE.E, { h: 1.05, color: 0x4a2f1c }, front); }
+  if (desk) { p.npcAt('baliemedewerker', right ? H.u1 - 0.45 : H.u0 + 0.45, H.v0 + 2.0, right ? FACE.W : FACE.E, 'stand'); p.useAt('balie', right ? cu - 0.3 - 0.8 : cu + 0.3 + 0.8, H.v0 + 2.0, 1.4, { face: right ? FACE.E : FACE.W, target: sub }); }
+  p.add('rug', mid, H.v0 + (fv1 - H.v0) * 0.55, 1.6, Math.max(2, fv1 - H.v0 - 3), FACE.DOOR, { h: 0.02, solid: false, color: 0x7a2f2a, tag: 'loper' });
+  for (let v = H.v0 + 3.4; v < fv1 - 1.4; v += 2.6) for (const f of [0.22, 0.78]) p.add('showcase', H.u0 + W * f, v, Math.min(1.2, W * 0.16), 0.7, FACE.DOOR, { h: 1.1, glass: true, color: 0x5a4a3a }, front);
+  const art = (side, from, to, step) => { for (let a = from; a < to; a += step) p.onWall(H, side, 'painting', a, 0.8 + p.rnd() * 0.5, 0.04, { h: 0.9 + p.rnd() * 0.4, y0: 1.2, solid: false, color: POSTER_COLORS[Math.floor(p.rnd() * POSTER_COLORS.length)] }); };
+  art('left', H.v0 + 3.0, fv1 - 0.8, 2.2);
+  art('right', H.v0 + 3.4, fv1 - 0.8, 2.2);
+  if (room) {
+    const tw = Math.min(5.4, W - 3);
+    const t = p.add('table', mid, room.v0 + (room.v1 - room.v0) * 0.55, tw, 1.0, FACE.DOOR, { h: 0.78, color: 0x5a3f2a }, room);
+    if (t) for (let k = 0; k < 4; k++) for (const dv of [-0.8, 0.8]) p.add('chair', t.u - tw / 2 + 0.7 + k * (tw - 1.4) / 3, t.v + dv, 0.45, 0.45, dv < 0 ? FACE.BACK : FACE.DOOR, { h: 0.95 }, room);
+    p.run(room, 'back', 'cabinet', 1.2, 0.5, room.u0 + 0.6, room.u1 - 0.6, { h: 1.9, color: 0x4a2f1c }, 0.5, 0.3);
+    for (const u of [room.u0 + 0.5, room.u1 - 0.5]) p.add('candle', u, room.v0 + 0.8, 0.3, 0.3, u < mid ? FACE.E : FACE.W, { h: 1.4, glow: true }, room);
+  } else {
+    p.add('table', mid, H.v1 - 2.0, Math.min(4.0, W - 3), 1.0, FACE.DOOR, { h: 0.78, color: 0x5a3f2a }, front);
+  }
+  p.add('bench', mid, fv1 - 1.0, Math.min(1.8, W * 0.3), 0.5, FACE.DOOR, { h: 0.45 }, front);
+  if (W >= 9) { p.add('pillar', H.u0 + W * 0.25, H.v0 + (fv1 - H.v0) * 0.5, 0.6, 0.6, FACE.DOOR, { h: p.height }, front); p.add('pillar', H.u0 + W * 0.75, H.v0 + (fv1 - H.v0) * 0.5, 0.6, 0.6, FACE.DOOR, { h: p.height }, front); }
+  scatterPeople(p, 'suppoost', 1, 'stand');
+  scatterPeople(p, 'museumbezoeker', Math.min(3, Math.max(1, Math.floor(W * D / 30))), 'stand');
+  p.palette = { wall: 0xd9cdb4, floor: 0x5a4030, floorPattern: 1, accent: 0x7a2f2a, ceil: 0xe6dcc6, lamp: { color: 0xffe3b0, pendant: true } };
+}
+
+// A windmill: the millstones in the middle of the floor, sacks of grain and a barrel against the walls, a workbench; the miller works at the stones.
+function millRecipe(p) {
+  const H = p.hall, W = p.W, D = p.D;
+  const mid = H.u0 + W / 2;
+  const sw = Math.min(1.8, Math.max(1.0, Math.min(W, D - 2.2) - 1.2));
+  const stones = p.add('machine', mid, H.v0 + D * 0.58, sw, sw, FACE.DOOR, { h: 1.0, color: 0x8c8a84 });
+  p.run(H, 'back', 'crate', 0.7, 0.5, H.u0 + 0.3, H.u1 - 0.3, { h: 0.6, color: 0xcdb98a }, 0.05);
+  p.run(H, 'left', 'crate', 0.7, 0.5, H.v0 + 2.0, H.v1 - 0.9, { h: 0.6, color: 0xc2ac7c }, 0.05);
+  p.run(H, 'right', 'crate', 0.7, 0.5, H.v0 + 2.0, H.v1 - 0.9, { h: 0.6, color: 0xd2c08e }, 0.05);
+  p.add('barrel', H.u0 + 0.5, H.v0 + 1.0, 0.6, 0.6, FACE.DOOR, { h: 0.9, color: 0x6a4a2e });
+  const wb = p.add('workbench', H.u1 - 0.9, H.v0 + 1.0, 1.4, 0.6, FACE.DOOR, { h: 0.9 });
+  p.run(H, 'back', 'shelf', 1.0, 0.4, H.u0 + 0.3, H.u1 - 0.3, { h: 1.9, color: 0x8a6a42 }, 0.1, 0.4);
+  if (stones) p.npcAt('molenaar', stones.u, stones.v - sw / 2 - 0.55, FACE.BACK, 'stand');
+  else if (wb) p.npcAt('molenaar', wb.u, wb.v + 0.8, FACE.BACK, 'stand');
+  p.palette = { wall: 0xb89a6a, floor: 0x7a5a3a, floorPattern: 0, accent: 0x8a2a2a, ceil: 0x9a7a4a, lamp: { color: 0xffe0a8, pendant: true } };
+}
+
+// The info board of a place with a text of its own (interiorlandmarks.js infoFor): a notice board on a wall and a spot in front of it that says the text (interiors.js 'infobord').
+// It takes the first wall spot that is free; no spot, no board (the text is not essential).
+function addInfoBoard(p) {
+  const H = p.hall;
+  for (const side of ['left', 'right', 'back']) {
+    for (let k = 0; k < 6; k++) {
+      const along = side === 'back' ? H.u0 + 1.4 + k * 1.6 : H.v0 + 2.3 + k * 1.2;
+      if (side === 'back' ? along > H.u1 - 1.0 : along > H.v1 - 1.0) break;
+      const standU = side === 'left' ? H.u0 + 0.95 : side === 'right' ? H.u1 - 0.95 : along;
+      const standV = side === 'back' ? H.v1 - 0.95 : along;
+      const body = { u0: standU - 0.3, u1: standU + 0.3, v0: standV - 0.3, v1: standV + 0.3 };
+      if (!p.fits(body)) continue;
+      const it = p.onWall(H, side, 'noticeboard', along, 1.2, 0.04, { h: 0.9, y0: 1.25, solid: false, tag: 'infobord', color: 0xf2efe6 });
+      if (!it) continue;
+      p.useAt('infobord', standU, standV, 1.0, { face: side === 'left' ? FACE.W : side === 'right' ? FACE.E : FACE.DOOR });
+      return;
+    }
+  }
 }
 
 // A chapel (round 5): a small altar room, one block of pews with a middle aisle, candles on both sides, one person praying.
@@ -922,6 +1241,9 @@ export function decorate(p, kind) {
 }
 const LAMPS = { winkel: { color: 0xfff1d6, pendant: false }, horeca: { color: 0xffd9a0, pendant: true }, kantoor: { color: 0xe8f4ff, pendant: false }, woning: { color: 0xffe6b0, pendant: true }, kerk: { color: 0xffe3b0, pendant: true }, station: { color: 0xf4f6ff, pendant: false }, bibliotheek: { color: 0xfff0c8, pendant: true }, garage: { color: 0xeaf2ff, pendant: false }, publiek: { color: 0xf4f4ee, pendant: false } };
 
+// The point of a room that must be reachable: its centre, or `at` (a room of a corridor is full of desks in the middle; its doorway must be free).
+const roomPoint = (r) => (r.at ? { u: r.at.u, v: r.at.v } : { u: (r.u0 + r.u1) / 2, v: (r.v0 + r.v1) / 2 });
+
 // What is wrong with a layout (empty = valid): items out of the hall, in the doorway, unreachable spots.
 export function validateLayout(L, startAt = null) {
   const bad = [];
@@ -942,7 +1264,7 @@ export function validateLayout(L, startAt = null) {
   for (const s of spots) if (s.pose !== 'sit' && !STAFF.has(s.role) && !reachableAt(res, s.u, s.v, s.r || 0.8)) bad.push(`${s.what} niet bereikbaar op (${s.u.toFixed(1)}, ${s.v.toFixed(1)})`);
   for (const w of L.walls) if (w.u0 < H.u0 - 0.2 || w.u1 > H.u1 + 0.2 || w.v0 < H.v0 - 0.2 || w.v1 > H.v1 + 0.2) bad.push('wand buiten de hal');
   // rooms: every room must hold a reachable cell
-  for (const r of L.rooms) { const c = { u: (r.u0 + r.u1) / 2, v: (r.v0 + r.v1) / 2 }; if (!reachableAt(res, c.u, c.v, Math.min(1.2, (r.u1 - r.u0) / 2, (r.v1 - r.v0) / 2))) bad.push(`kamer ${r.id} niet bereikbaar`); }
+  for (const r of L.rooms) { const c = roomPoint(r); if (!reachableAt(res, c.u, c.v, Math.min(1.2, (r.u1 - r.u0) / 2, (r.v1 - r.v0) / 2))) bad.push(`kamer ${r.id} niet bereikbaar`); }
   return bad;
 }
 
@@ -953,7 +1275,7 @@ function unreachable(L, startAt = null) {
   const res = reachable(L, walkGrid(L), startAt), out = [];
   L.npc.forEach((n, i) => { if (n.pose !== 'sit' && !STAFF.has(n.role) && !reachableAt(res, n.u, n.v, 0.5)) out.push({ kind: 'npc', i, u: n.u, v: n.v }); });
   L.use.forEach((s, i) => { if (!reachableAt(res, s.u, s.v, s.r || 0.8)) out.push({ kind: 'use', i, u: s.u, v: s.v }); });
-  for (const r of L.rooms) { const u = (r.u0 + r.u1) / 2, v = (r.v0 + r.v1) / 2; if (!reachableAt(res, u, v, Math.min(1.2, (r.u1 - r.u0) / 2, (r.v1 - r.v0) / 2))) out.push({ kind: 'room', u, v }); }
+  for (const r of L.rooms) { const { u, v } = roomPoint(r); if (!reachableAt(res, u, v, Math.min(1.2, (r.u1 - r.u0) / 2, (r.v1 - r.v0) / 2))) out.push({ kind: 'room', u, v }); }
   return out;
 }
 
@@ -992,10 +1314,12 @@ export function generateLayout(spec) {
     p.stairs = st;
     p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
     p.look = spec.look || null;
+    p.openPlan = !!spec.openPlan; // the story building (Wiebelwerk) keeps its open-plan office: the cutscenes of M18 need the free floor
     p.pickFabric = spec.look && spec.look.fabric != null ? spec.look.fabric : FABRIC[Math.floor(p.rnd() * FABRIC.length)];
     p.pickFabric2 = FABRIC[Math.floor(p.rnd() * FABRIC.length)];
     recipe(p, spec.sub);
-    if (!spec.noFill) fillBigHall(p, spec.kind, spec.sub); // r8: a hall of 20 m and more gets furniture and figurants that fit its function
+    if (!spec.noFill && !p.noFill) fillBigHall(p, spec.kind, spec.sub); // r8: a hall of 20 m and more gets furniture and figurants that fit its function
+    if (spec.info) addInfoBoard(p);
     decorate(p, spec.kind);
     if (p.palette && p.palette.lamp && (spec.kind === 'winkel' || spec.kind === 'woning') && p.rnd() < 0.5) p.palette.lamp = { ...p.palette.lamp, pendant: !p.palette.lamp.pendant }; // varied from the seed
     lampGrid(p);

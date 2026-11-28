@@ -29,7 +29,9 @@ ok(by('yes (3 m)').kind === 'woning' && by('yes (8 m)').kind === 'kantoor', 'yes
 ok(by('farm').kind === 'woning' && by('villa').kind === 'woning' && by('chalet').kind === 'woning', 'een boerderij, villa en chalet zijn woningen');
 ok(by('hangar').sub === 'magazijn' && by('riding_hall').kind === 'garage' && by('data_center').kind === 'kantoor', 'hangaar en manege zijn een magazijn, een rekencentrum een kantoor');
 for (const t of ['mosque', 'synagogue', 'monastery', 'religious', 'temple']) ok(by(t).kind === 'kerk' && by(t).sub === 'gebedshuis', t + ' is een gebedshuis');
-for (const t of ['construction', 'storage_tank', 'bunker', 'windmill', 'tower', 'poldergemaal']) ok(by(t) && !by(t).betreedbaar, t + ' is bewust niet betreedbaar');
+for (const t of ['construction', 'storage_tank', 'bunker', 'tower', 'poldergemaal']) ok(by(t) && !by(t).betreedbaar, t + ' is bewust niet betreedbaar');
+// 28-11 (alle kerken en belangrijke gebouwen): een molen is wel betreedbaar (maalstenen, zakken graan, een molenaar)
+ok(by('windmill').kind === 'garage' && by('windmill').sub === 'molen', 'een windmolen is een molen');
 for (const k of KIND_IDS) ok(types.some((r) => r.kind === k) || k === 'winkel' || k === 'horeca', 'soort ' + k + ' komt uit een bouwtype (winkel en horeca uit de plek)');
 
 // --- de recepten ---

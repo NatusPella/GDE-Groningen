@@ -34,15 +34,15 @@ const hall = (k) => ({ w: Math.round(SET_DIMS[k].w * 0.7 * 10) / 10, d: Math.rou
 
 export const REAL_SETS = {
   kantoor: {
-    label: 'Kantoor van Wiebelwerk (M18)', status: 'echt', kinds: [{ kind: 'kantoor' }, { kind: 'publiek', sub: 'gemeente' }], r: 90, minHall: hall('kantoor'),
+    label: 'Kantoor van Wiebelwerk (M18)', status: 'echt', kinds: [{ kind: 'kantoor' }, { kind: 'publiek', sub: 'gemeente' }, { kind: 'publiek', sub: 'raadhuis' }], r: 90, minHall: hall('kantoor'),
     fixed: [{ place: 'wiebelwerk', at: [-121.7, 3054.3], gid: 20095387, c: [-109, 3059.5] }],
   },
   serverkamer: {
-    label: 'Serverkamer van Wiebelwerk (M18.3)', status: 'echt', kinds: [{ kind: 'kantoor' }, { kind: 'publiek', sub: 'gemeente' }], r: 90, minHall: hall('serverkamer'),
+    label: 'Serverkamer van Wiebelwerk (M18.3)', status: 'echt', kinds: [{ kind: 'kantoor' }, { kind: 'publiek', sub: 'gemeente' }, { kind: 'publiek', sub: 'raadhuis' }], r: 90, minHall: hall('serverkamer'),
     fixed: [{ place: 'wiebelwerkServers', at: [-124.9, 3048.0], gid: 20095387, c: [-109, 3059.5] }],
   },
   loket: {
-    label: 'Het Loket in het Stadhuis (M03)', status: 'echt', kinds: [{ kind: 'publiek', sub: 'gemeente' }, { kind: 'kantoor' }], r: 90, minHall: hall('loket'),
+    label: 'Het Loket in het Stadhuis (M03)', status: 'echt', kinds: [{ kind: 'publiek', sub: 'gemeente' }, { kind: 'publiek', sub: 'raadhuis' }, { kind: 'kantoor' }], r: 90, minHall: hall('loket'),
     // het Stadhuis zelf is een bezienswaardigheid met een eigen gebouw (geen interieur): het Loket speelt in het naastgelegen gemeentepand
     fixed: [{ place: 'stadhuis', at: [108, 108], gid: 26523, c: [132.2, 107.8] }],
   },

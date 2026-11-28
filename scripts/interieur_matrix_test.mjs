@@ -29,7 +29,7 @@ ok(rows.every((r) => !r.zonderKleding.length), 'elke rol heeft een kledingpool',
 ok(rows.every((r) => r.eigenDrukte), 'elke variant heeft een eigen drukte per uur', rows.filter((r) => !r.eigenDrukte).map(key).join());
 ok(rows.filter((r) => r.use.includes('balie')).every((r) => r.eigenBalieregels), 'elke balie heeft regels die bij de variant passen', rows.filter((r) => r.use.includes('balie') && !r.eigenBalieregels).map(key).join());
 // wat er aan een balie te koop is: de desk-varianten verkopen iets; wie niets verkoopt staat bewust in deze lijst
-const NIETS_TE_KOOP = new Set(['kantoor', 'woning', 'woning/studentenkamer', 'kerk', 'kerk/kapel', 'kerk/gebedshuis', 'station', 'bibliotheek', 'publiek/gemeente', 'publiek/politie', 'publiek/ziekenhuis', 'publiek/school', 'woning/appartement', 'garage/schuur', 'garage/box', 'garage/stal', 'garage/kas']);
+const NIETS_TE_KOOP = new Set(['kantoor', 'woning', 'woning/studentenkamer', 'kerk', 'kerk/kapel', 'kerk/gebedshuis', 'station', 'bibliotheek', 'publiek/gemeente', 'publiek/politie', 'publiek/ziekenhuis', 'publiek/school', 'woning/appartement', 'publiek/aula', 'publiek/raadhuis', 'publiek/borg', 'garage/molen', 'garage/schuur', 'garage/box', 'garage/stal', 'garage/kas']);
 for (const r of rows) {
   const k = key(r);
   if (NIETS_TE_KOOP.has(k)) ok(!r.koop, k + ': bewust niets te koop');
