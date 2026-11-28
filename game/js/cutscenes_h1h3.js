@@ -406,5 +406,41 @@ S.N8 = {
   wide: WIDE([6.6, 4.8, 3.0], [5.4, 4.0, 2.5], 'mid:tessa,trijntje@1.3'),
 };
 
+// --- H2 Een eerste ronde: het stationsplein, de taxi, de formulieren, het klusbord; Jelle belt (een stem aan de telefoon) ---------------
+// Op het voorplein van het station (20 m van de gevels, het stationsgebouw voor ons). De Escapade is de taxi; Jelle is een telefoonstem:
+// Tessa houdt de telefoon aan haar oor, de camera blijft op haar (geen spreker zonder beeld).
+S.N4 = {
+  place: { at: [53.21126, 6.56400], look: [53.21093, 6.56402] },
+  fit: { radii: [3, 6, 9] },
+  light: 'ochtend',
+  coverage: 'ots',
+  cast: {},
+  props: {
+    taxi: { kind: 'auto', at: [4.8, -3.4, 0], face: 100 },
+    klusbord: { kind: 'prikbord', at: [5.4, 3.6, 0], face: 200 },
+    formulieren: { kind: 'map', at: [0, -0.6, 1.0] },
+  },
+  open: [{ actor: 'tessa', face: 'prop:taxi' }, { actor: 'tammo', face: 'prop:taxi' }],
+  beats: [
+    { on: 0, actor: 'tessa', anim: 'point' },
+    { on: 1, actor: 'tammo', anim: 'shrug' },
+    { on: 2, actor: 'tessa', anim: 'hips' },
+    { on: 3, actor: 'tessa', carry: 'formulieren' },
+    { on: 3, dt: 0.3, actor: 'tessa', face: 'actor:tammo' },
+    { on: 4, actor: 'tammo', anim: 'lean' },
+    // Jelle belt: Tessa neemt op en de rest is zijn stem
+    { on: 5, dt: -0.4, actor: 'tessa', anim: 'phone' },
+    { on: 6, actor: 'tessa', anim: 'shrug' },
+    { on: 7, dt: 1.0, actor: 'tessa', anim: 'phone' },
+    { on: 8, actor: 'tammo', anim: 'shake' },
+    { on: 9, actor: 'tessa', anim: 'hips' },
+  ],
+  shots: [
+    { on: 5, dt: 0.1, shot: 'close', target: 'tessa', dist: 1.3, side: 0.3, fov: 28 },
+    { on: 7, dt: 0.1, shot: 'close', target: 'tessa', dist: 1.3, side: 0.3, fov: 28 },
+  ],
+  wide: WIDE([5.8, -4.6, 3.0], [4.6, -3.8, 2.5], 'mid:tessa,tammo@1.3'),
+};
+
 // de ids van de scènes van dit bestand (scripts/regie_plekken_test.mjs en scripts/cutscenes_h1h3_test.mjs lezen ze)
-export const H1H3_SCENES = ['h1-vismarkt', 'N1', 'N3', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'N10', 'h3-kiezelweek', 'N8'];
+export const H1H3_SCENES = ['h1-vismarkt', 'N1', 'N3', 'h2-scooters', 'h2-bon', 'N4', 'h3-omroeper', 'h3-bert', 'N10', 'h3-kiezelweek', 'N8'];
