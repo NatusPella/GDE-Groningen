@@ -53,7 +53,7 @@ export const LEGENDA = [
 // hier niet in staat moet een eigen combinatie van vorm, kleur en glyph hebben (kaart_ds3_test).
 export const FAMILIES = [
   ['livebus', 'roosterbus'], ['sj-taxi', 'sj-taxinacht'], ['sj-bus', 'sj-lijn', 'sj-schoolrit', 'sj-museumbus'],
-  ['sj-rondvaart', 'sj-rondvaarttour', 'sj-tjalke', 'sj-veerdienst', 'sj-zeeschipwad', 'sj-zeeschipeems'],
+  ['sj-rondvaart', 'sj-rondvaarttour', 'sj-tjalke', 'sj-veerdienst', 'sj-zeeschipwad', 'sj-zeeschipeems', 'sj-binnenvaart'],
   ['sj-helix', 'sj-niemeyer', 'sj-vandermeden'], ['sj-bernard', 'sj-berging', 'sj-bernardrit'], ['sj-suikerbieten', 'sj-bietenoogst'],
 ];
 
