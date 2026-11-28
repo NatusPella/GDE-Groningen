@@ -22,7 +22,7 @@ ok(STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).join() === BLOK, 'H4 t
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id)), 'de vier nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.scenes.includes(id) && s.lead && s.lead[1].length > 20 && s.mootAfter; }), 'elke nieuwe stap is een activiteit met een scène en een lead, zonder beloning, kosten of vlag, met mootAfter');
 ok(NIEUW.filter((id) => STEP_BY_ID.get(id).goal.type === 'reis').every((id) => STEP_BY_ID.get(id).goal.scene === id) && STEP_BY_ID.get('h5-mand').goal.type === 'home' && STEP_BY_ID.get('h5-mand').homeScene.id === 'h5-mand', 'de nieuwe stappen spelen hun scène bij aankomst (h5-mand in de flat)');
-ok(NIEUW.every((id) => { const sc = sceneOf(id); return sc && sc.step === id && sc.lines.length >= 9 && sc.lines.every((l) => l.textOnly); }), 'elke nieuwe stap heeft zijn scène in script.json (bron: 09-script-h4h6.md), nog zonder opname');
+ok(NIEUW.every((id) => { const sc = sceneOf(id); return sc && sc.step === id && sc.lines.length >= 9; }), 'elke nieuwe stap heeft zijn scène in script.json (bron: 09-script-h4h6.md)');
 ok(sceneOf('V2') && sceneOf('V2').step === 'V2' && STEP_BY_ID.get('V2').scenes.includes('V2') && STEP_BY_ID.get('V2').goal.scene === 'V2', 'V2 (de eerste training) speelt zijn scène bij aankomst in Veendam');
 ok(['T1', 'K1', 'T2', 'N6', 'N5', 'J3', 'A1', 'V1', 'V2', 'V3', ...NIEUW].every((id) => STEP_BY_ID.get(id).mootAfter && idx(STEP_BY_ID.get(id).mootAfter) > idx(id)), 'de verplaatste en nieuwe stappen kennen hun mootAfter, een latere stap');
 // Tammo kort (hooguit 8 woorden), geen datum in de nieuwe scènes
