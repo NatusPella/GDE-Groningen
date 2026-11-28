@@ -44,6 +44,7 @@ import { renderAimReticle } from './aimassist.js';
 import { WEAPONS, isMeleeWeapon, isRangedWeapon } from './combat.js';
 import { gameBusy } from './busy.js';
 import { aaiPrompt } from './aaien.js';
+import { sitPrompt } from './sitactions.js'; // zitten (#1400)
 import { kaartjesPrompt } from './kaartjescontrole.js';
 import { viewpointPrompt } from './explorationlive.js';
 import { wrakduikPrompt } from './wrakduikenlive.js'; // #839
@@ -306,6 +307,8 @@ function findPrimary(world) {
   if (isInsideHome()) return homePrompt(world);
   // a mission stage's own prompt (heist.js: the distraction, the pickpocket)
   if (world.missionPrompt && !p.inVehicle) return world.missionPrompt;
+  const opstaan = sitPrompt(world, true); // wie zit, hoort alleen 'Opstaan' (#1400)
+  if (opstaan) return opstaan;
   const train = trainPrompt(world);
   if (train) return train;
   const job = sideJobPrompt(world);
@@ -356,6 +359,8 @@ function findPrimary(world) {
   if (act) return act;
   const aai = aaiPrompt(world);
   if (aai) return aai;
+  const zit = sitPrompt(world); // een vrije zitplek dichtbij (#1400)
+  if (zit) return zit;
   const dorp = ommelandPrompt(world);
   if (dorp) return dorp;
   // het eerbetoonbankje (#832): de twee bankjes aan de westgrens

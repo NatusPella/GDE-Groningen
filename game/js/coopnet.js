@@ -26,7 +26,7 @@ import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndru
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
-import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO } from './coopspeler.js';
+import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO, KNOP_SPRING } from './coopspeler.js'; import { figureSit, stepSit, sitRecord } from './sitspots.js'; // zitten op stoelen, banken en bankjes (#1400)
 import { getCombatEffect } from './combateffect.js';
 import { wapenVan, wapenVerwerk, wapenWeg, wapenAllesWeg, wapenTick, gastWapenWeg } from './coopwapen.js';
 import { voertuigId, verzamelEntiteiten, leesEntiteiten, missieBericht, leesMissieBericht, missieTekst, sceneBericht, leesSceneBericht, sceneLeeg, filmpjeTekst } from './coopworld.js';
@@ -158,8 +158,8 @@ export function spelerRecord(world, b, slot) {
   const q = posOf(b), veh = b.inVehicle || b.inVeh;
   const vo = veh && typeof veh === 'object' ? veh : null, inV = !!veh;
   const r = { slot, x: q.x, y: q.y, z: b.z || 0, angle: q.angle || 0, alive: slot === 0 ? !world.pendingRespawn : true, inVeh: inV, driver: (slot === 0 && inV) || bestuurt(b), run: false, health: gezondheidVan(slot === 0 ? world.health : b.health), down: ligtNeer(b) || !!b.coopDown,
-    vehicle: vo ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0 };
-  if (slot === 0 && !inV && !(b.swimming || b.vault)) r.ub = (b.coopUpper | 0) & 0x7f;   // bovenlijfactie van de gastheer (zwaaien, dragen, ...), zie net/codec.js
+    vehicle: vo ? voertuigId(vo, 0) : null, crouch: !inV && !!b.crouching, seat: slot === 0 || bestuurt(b) ? 0 : (b.stoel | 0) || (slot === 1 ? 1 : 2), weapon: 0, attack: 0, ub: 0, ...sitRecord(b) }; // sit/sitH: wie op een bankje of stoel zit (#1400)
+  if (slot === 0 && !inV && !r.sit && !(b.swimming || b.vault)) r.ub = (b.coopUpper | 0) & 0x7f;   // bovenlijfactie van de gastheer (zwaaien, dragen, ...), zie net/codec.js; wie zit heeft er geen
   if (slot === 0 && !inV && !(b.swimming || b.vault)) { // wat de gastheer in de hand heeft en zijn laatste aanval: de gast tekent het op de figuur van de gastheer
     r.weapon = wapenCode(world.weapon);
     const fx = getCombatEffect(), a = world.coopAanval || (world.coopAanval = { start: null, teller: 0 });
@@ -570,6 +570,7 @@ export function stepFigures(world, dt) {
     if (fig.coopWedstrijd) { fig.vx = 0; fig.vy = 0; continue; } // hij rijdt een race tegen de anderen: zijn lichaam staat stil bij zijn kart (multiplayerwedstrijd.js, #443)
     if (world.coopHold) { fig.vx = 0; fig.vy = 0; continue; } // een wachtscherm bij wegvallen pauzeert voor iedereen (#388); sinds #516 geldt dat ook voor plek 1
     if (fig.wacht) { fig.vx = 0; fig.vy = 0; continue; } // de wereld rond hem wordt nog geladen (bandFiguren, #429)
+    if (fig.zit && stapZit(world, fig, dt)) continue; // hij zit op een bankje of stoel (#1400): vast op zijn plek tot hij beweegt of springt
     if (!fig.input) { fig.vx *= Math.max(0, 1 - 10 * dt); fig.vy *= Math.max(0, 1 - 10 * dt); continue; }
     const m = fig.input;
     const len = Math.hypot(m.mx, m.my), sx = len > 1 ? 1 / len : 1;
@@ -582,6 +583,14 @@ export function stepFigures(world, dt) {
   }
   bandFiguren(world, dt);
   bandMetgezel(world, dt);
+}
+
+// Een gast die zit (#1400): zijn invoer laat hem opstaan zodra hij beweegt of springt; verder rust hij uit. Dezelfde regels als voor de gastheer (sitspots.js stepSit).
+function stapZit(world, fig, dt) {
+  const m = fig.input || {};
+  const vrij = (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true);
+  const heal = (n) => { if (Number.isFinite(fig.health) && fig.health < 100) fig.health = Math.min(100, fig.health + n); };
+  return stepSit(world, fig, dt, { ax: m.mx || 0, ay: m.my || 0, jump: !!((m.buttons | 0) & KNOP_SPRING), stand: false, health: Number.isFinite(fig.health) ? fig.health : null }, { gast: true, isFree: vrij, heal });
 }
 
 // Pauzeert de gastheer (pauzemenu, kaart, winkel), dan stond de wereld stil en de speler van Tessa met hem: updateGameplay stapt haar niet.
@@ -615,6 +624,11 @@ function figUit(world, fig) {
   fig.vx = 0; fig.vy = 0;
 }
 // E van de 3e of 4e speler: instappen als de gastheer in een voertuig zit met een vrije plek dichtbij, of uitstappen als het bijna stilstaat
+// De gast vraagt de gastheer om te gaan zitten ('zit') of op te staan ('op'): sitplay.js gastZitKeuze kiest wat E nu betekent (#1400).
+export function gastZit(world, a) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent({ k: 'zit', a: a === 'op' ? 'op' : 'zit' });
+}
 export function figGebruik(world, slot) {
   const fig = figures(world)[slot]; if (!fig) return false;
   const meld = (t) => { if (world.coopMeld) world.coopMeld(slot, t); };
@@ -1553,6 +1567,11 @@ export function handleEvent(world, body, van = 0) {
       return gebruikGast(world, van);
     }
     case 'gebruik': return !!n && n.role === 'host' && van >= 1 && ((typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
+    case 'zit': { // E van een gast bij een bankje of stoel (#1400): de gastheer beslist, met zijn eigen register en bezetting; een nieuw bericht, een oude gastheer kent het niet en negeert het
+      if (!n || n.role !== 'host' || van < 1) return false;
+      const fig = figures(world)[van];
+      return figureSit(world, fig, body.a === 'op' ? 'op' : 'zit', { isFree: (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true), meld: (t) => { if (world.coopMeld) world.coopMeld(van, t); } });
+    }
     case 'bus': return !!n && n.role === 'host' && van >= 1 && (body.a === 'deur' || body.a === 'valideer') && busCoopActie(world, van, body.a); // O en E van een medespeler in de bus (#444)
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
     case 'bezorg': return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); // een gast brengt zijn eigen voertuig mee (#449)

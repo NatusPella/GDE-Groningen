@@ -377,6 +377,20 @@ function itemsNear(x, y, r) {
   return out;
 }
 
+// De bankjes van de kaart binnen r van (x, y), alleen uit de tegels die al gebouwd zijn (zitten, sitspots.js #1400): geen opbouw, geen
+// extra draw call. { x, y, a (de hoek van het meubel zoals put() hem tekent), key }; de voorkant van de bank kijkt naar a + 90 graden.
+export function furnitureBenchesNear(x, y, r) {
+  if (!map) return [];
+  const [i0, j0] = tileIndexOf(x - r, y - r), [i1, j1] = tileIndexOf(x + r, y + r);
+  const out = [];
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const t = tiles.get(`${i},${j}`);
+    if (!t) continue;
+    for (const it of t.items) if (it.k === 'bench' && Math.abs(it.x - x) < r && Math.abs(it.y - y) < r) out.push({ x: it.x, y: it.y, a: it.a || 0, key: it.key });
+  }
+  return out;
+}
+
 export function initStreetFurniture3D(sceneRef, mapRef) {
   scene = sceneRef;
   map = mapRef;

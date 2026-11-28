@@ -292,6 +292,8 @@ const PITCH_LOOK_MAX_DEG = 60;
 const LOOK_UP_FROM_DEG = 10;
 const LOOK_UP_LIFT = 1.7;
 let followPitch = DEFAULT_PITCH;
+let sitCam = 0; // 0..1: wie zit (#1400) ziet de camera een tikje lager en dichterbij; lokaal per speler, zonder bericht
+const SIT_CAM_ZOOM = 0.2, SIT_CAM_DROP = 0.28;
 let lookPitchTarget = followPitch;
 let lookYaw = 0;
 let lookYawIdle = 0;
@@ -3594,8 +3596,9 @@ export function update3D(dt, world) {
     const rig = vehicleCamRig(veh), camScale = rig.scale;
     // samen spelen (#95): de eerste twee spelers delen één camera op het midden tussen hen (coop.js sharedCamera)
     const share = !camVeh && world.coopCam ? world.coopCam : null;
-    const radius = orbitRadius * camScale * (share ? share.zoom : 1);
-    const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye, eyeZ = share ? share.y : player.y;
+    sitCam += ((player.zit && !camVeh ? 1 : 0) - sitCam) * Math.min(1, dt * 3); // zacht erin en eruit
+    const radius = orbitRadius * camScale * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
+    const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
     const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: followPitch, radius });
     let desiredX = pose.x;
@@ -3718,7 +3721,7 @@ export function update3D(dt, world) {
     lastPx = player.x; lastPy = player.y;
     cam.position.copy(camBase);
     const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - followPitch) * radius * LOOK_UP_LIFT;
-    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
+    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3 - SIT_CAM_DROP * sitCam) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
     followPose.position.x = camBase.x; followPose.position.y = camBase.z; followPose.position.z = camBase.y;
     followPose.lookAt.x = lookX; followPose.lookAt.y = lookZ; followPose.lookAt.z = lookY;
     followPose.at = performance.now();
