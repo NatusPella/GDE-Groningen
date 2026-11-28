@@ -43,6 +43,7 @@ ok(HOME_OPEN_SHARE >= 0.7 && HOME_OPEN_SHARE < 1, 'de meeste woningen staan open
 ok(homeStyleOf('terrace', 7) === 'rij' && homeStyleOf('semidetached_house', 5) === 'half' && homeStyleOf('detached', 5) === 'vrij', 'terrace, semidetached en detached');
 ok(homeStyleOf('villa', 5) === 'vrij' && homeStyleOf('bungalow', 5) === 'vrij' && homeStyleOf('farm', 10) === 'boerderij', 'villa, bungalow en boerderij');
 ok(homeStyleOf('house', 4.2) === 'rij' && homeStyleOf('house', 5.6) === 'hoek' && homeStyleOf('house', 6.8) === 'huis' && homeStyleOf('house', 8.2) === 'vrij', 'een gewoon huis: de breedte van de hal bepaalt rij, hoek, huis of vrij');
+ok(homeStyleOf('apartments', 9) === 'huis' && homeStyleOf('dormitory', 4) === 'huis', 'een appartementengebouw is geen vrijstaand huis, hoe breed de hal ook is');
 ok(HOME_STYLES.every((s) => HOME_LOOK_STYLE[s]), 'elke soort woning heeft zijn eigen sfeerregels');
 
 // --- plannen per bouwtype: soort, geldigheid, details, bewoners, determinisme ---

@@ -181,9 +181,9 @@ export function homeOpen(seed01, owned = false) { return owned || seed01 < HOME_
 //   half      semidetached (two under one roof)
 //   vrij      detached, villa, bungalow, chalet, or a house of 7.5 m and wider: a study or a piano
 //   boerderij farm: a living kitchen with a stove, boots by the door
-//   huis      the rest
+//   huis      the rest (a small apartment building or a dormitory too: a wide hall there is no detached house)
 export const HOME_STYLES = ['rij', 'hoek', 'half', 'vrij', 'boerderij', 'huis'];
-const HOME_STYLE_BY_TYPE = { terrace: 'rij', semidetached_house: 'half', detached: 'vrij', villa: 'vrij', bungalow: 'vrij', chalet: 'vrij', farm: 'boerderij' };
+const HOME_STYLE_BY_TYPE = { apartments: 'huis', dormitory: 'huis', terrace: 'rij', semidetached_house: 'half', detached: 'vrij', villa: 'vrij', bungalow: 'vrij', chalet: 'vrij', farm: 'boerderij' };
 export function homeStyleOf(type, hallW) {
   const t = HOME_STYLE_BY_TYPE[type || 'yes'];
   if (t) return t;
