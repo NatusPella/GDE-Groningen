@@ -411,7 +411,7 @@ Stap `W1`, Stad, Paddepoel, elfde verdieping. Bestaande scène, regels aangepast
 
 Twee regels van Beppe en de radio zijn Fries en hebben een Nederlandse ondertitel in `game/js/subtitles.js` (FY) en, voor Beppe, een uitspraakmarkering (`FY_UITSPRAAK`): "Jim binne freonen." en "Foar mem." De spelling en de uitspraakmarkering zijn nog niet door een Friese moedertaalspreker gecontroleerd (zie de open punten van `docs/verhaal/PERFECT-STAND-22-11-akte2.md`).
 
-# Hoofdstuk 4 tot en met 6: nieuwe en herschreven regels (28-11, #1371 #1372 #1385 #1386)
+# Hoofdstuk 4 tot en met 6: nieuwe en herschreven regels (28-11, #1382 #1373 #1374 #1385 #1386)
 
 Hoort bij de hoofdstuklijn H4 (het eerste Noorden), H5 (het erf) en H6 (het veld). Bron: `docs/verhaal/nieuw/09-script-h4h6.md` (nieuwe scènes) en `docs/verhaal/nieuw/09-script-akte2.md` (M10 herschreven). **Er is geen audio gegenereerd**: alle regels hieronder blijven stil (tekst met ondertitel) tot de volgende opnameronde; `scripts/voice_coverage.mjs` telt ze als "alleen tekst (vrijgesteld)". Geen nieuwe stemmen nodig: Hayo Prins (omroeper, stem uit H3), Geesje, Tante Aaltje, Beppe, Veldkamp, Albert, Femke, Jelle, Durk en Douwe hebben al een stemvoorstel in hun dossier. Nog open: een stemkeuze voor Femke (de keeper, energiek en gehaast, "een dag te laat") en een smaakronde over de grappen van het dorpsplein en het bord (een bordvergunning die op een bord wacht).
 

@@ -36,7 +36,7 @@ ok(huidige('M13', ['J3', 'V1', 'h6-bord', 'V2', 'V3']).id !== 'J1' && huidige('M
 const OUDVOOR = ['J3', 'V1', 'h6-bord', 'V2', 'V3'];
 ok(huidige('M14', OUDVOOR).id === 'J2', 'een oude save na M14 krijgt de envelop in Appingedam (J2)', huidige('M14', OUDVOOR).id);
 ok(huidige('T3', OUDVOOR).id === 'M15', 'voorbij T3 geen herhaling van J2', huidige('T3', OUDVOOR).id);
-ok(huidige('A2').id === 'M17' && stepDone(idx('J3'), (x) => saveTot('A2').done.has(x), saveTot('A2').mp), 'een oude save na de kermisrit (A2) heeft de koffie bij de ouders van Tessa (J3, nu in H5 vóór M10) als gedaan', huidige('A2').id);
+ok(huidige('A2').id === 'L1' && stepDone(idx('J3'), (x) => saveTot('A2').done.has(x), saveTot('A2').mp), 'een oude save na de kermisrit (A2) heeft de koffie bij de ouders van Tessa (J3, nu in H5 vóór M10) als gedaan (de luchtstappen L1 en L2 volgen)', huidige('A2').id);
 ok(huidige('M17', OUDVOOR).id === 'J4', 'na M17 volgt de dubbele date (J4)', huidige('M17', OUDVOOR).id);
 ok(huidige('M18', OUDVOOR).id === 'N9' && stepDone(idx('N9'), (x) => saveTot('N9').done.has(x), saveTot('N9').mp) && huidige('N9', OUDVOOR).id === 'J5', 'na M18 volgt eerst de nacht op een dijk (N9), daarna de wielklem (J5)', huidige('M18', OUDVOOR).id);
 ok(huidige('M19', OUDVOOR).id === 'J6', 'na M19 volgt Beppe aan de deur (J6)', huidige('M19', OUDVOOR).id);

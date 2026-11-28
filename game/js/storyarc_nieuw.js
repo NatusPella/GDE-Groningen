@@ -341,7 +341,7 @@ export const STEPS = [
     lead: ['A', 'Geesje in Warffum heeft de laatste eieren van het Hogeland. Eieren ken ik van thuis: jij rijdt, ik zeg hoe.'] }),
   // WP-pakket-aanvulling (21-11, #1126 #1127): K1 tot en met K3, activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS)
   A('K1', 'romp', 'Het land achter de pastorie', { type: 'reis', to: 'de pastorie in Warffum', at: [53.39185, 6.56013], r: 300, scene: 'K1' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['K1'], lead: ['A', 'Geesje belde: er ligt iets achter de pastorie dat ze mij wil laten zien. Het ruikt naar kippen. Naar Warffum, dus.'] }),
-  // chapter line 28-11 (#1371 H4 to H6, #1386 #1385): a decision of the Commission read out in Warffum, the chairs on the erf (Beppe's first hint), the soup basket and the key of the Escapade (H5), the sign that may not hang (H6).
+  // chapter line 28-11 (#1382 H4 to H6, #1386 #1385): a decision of the Commission read out in Warffum, the chairs on the erf (Beppe's first hint), the soup basket and the key of the Escapade (H5), the sign that may not hang (H6).
   // Added steps without reward: an old save counts them as passed from `mootAfter` on (storyarc.js stepDone); silent until the next recording round (docs/verhaal/TTS-NIEUW-28-11.md).
   A('h4-beheer', 'romp', 'Een besluit op het dorpsplein', { type: 'reis', to: 'het dorpsplein van Warffum', at: [53.3905, 6.5700], r: 250, scene: 'h4-beheer' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h4-beheer'],
     lead: ['T', 'Geesje belde: de omroeper van de Grote Markt staat met een bakfiets en een megafoon op het dorpsplein van Warffum. Hij leest iets voor. Luister mee.'] }),

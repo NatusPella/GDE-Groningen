@@ -1,4 +1,4 @@
-// Migratie van de hoofdstuklijn H4 tot en met H6 (28-11, #1371 #1372, #1385 #1386): T1, M09, K1, T2, N6 en N5 staan nu bij elkaar in H4, J3, M10 en A1 in H5 en de voetbalaanloop V1 tot en met V3 in H6,
+// Migratie van de hoofdstuklijn H4 tot en met H6 (28-11, #1382 #1373 #1374, #1385 #1386): T1, M09, K1, T2, N6 en N5 staan nu bij elkaar in H4, J3, M10 en A1 in H5 en de voetbalaanloop V1 tot en met V3 in H6,
 // met vier nieuwe stappen (h4-beheer, h4-aaltje, h5-mand, h6-bord). Een oude save raakt niets kwijt, loopt nooit vast en speelt niets opnieuw: wat hij nog voor zich had speelt hij, wat hij voorbij
 // was telt als gedaan (zonder beloning, kosten of vlag). De regels staan in storyarc.js stepDone (mootAfter, mootNot, mootBoth) en passedBetweenSteps (passedFrom).
 // node scripts/storymigratie_h4h6_test.mjs
