@@ -31,7 +31,7 @@ const scenes = new Set(script.scenes.map((s) => s.id));
 const inProvince = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > -30000 && p.x < 48000 && p.y > -32000 && p.y < 14000;
 
 const act3 = STEPS.filter((s) => s.part === 'staart');
-ok(act3.map((s) => s.id).join() === 'M12,J1,M13,K3,M14,J2,W2,T3,M15,M16,A2,J3', 'act 3 steps in order (met de kermis-tussenstap A2 en de Jelle-stappen J1 tot J3 en de verhaalstap K3)');
+ok(act3.map((s) => s.id).join() === 'M12,M15,L1,L2,J4,N9,h10-lamp,J6,h10-euroborg,h10-bestelling,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2', 'act 3 steps in order (volgorde van H7 tot en met H16: M12 en M15 vooraan, M13 en K3 na het Ontzet-voorspel, T3 en de kermis-tussenstap A2 achteraan)');
 for (const s of act3.filter((q) => q.kind === 'mission' && q.built)) {
   const id = s.mission;
   ok(MISSION_IDS.includes(id), `${s.id}: ${id} is in MISSION_IDS`);
@@ -121,7 +121,8 @@ if (m16.built) {
   const a = fixture(['M12', 'M13'], ['traumaduif', 'containers']);
   ok(a('M12') && a('M13') && !a('M14') && !a('T3') && !a('M15') && !a('M16'), 'save after M13: M14 is next');
   const b = fixture(['M12', 'M13', 'M14', 'M15'], ['traumaduif', 'containers', 'dijk', 'graan']);
-  ok(b('T3') && b('M15') && !b('M16'), 'save after M15: the train beat is moot, M16 is next');
+  // 28-11 (gate 0.67): M15 staat sinds H8 vóór T3 in de boog; een M15-pas maakt T3 dus niet meer overbodig (alleen een latere stap doet dat), M16 blijft de volgende
+  ok(b('M15') && !b('T3') && !b('M16'), 'save after M15: M15 done, the train beat T3 still ahead (M15 now stands in front of it), M16 is not done');
   const c = fixture([], ['traumaduif', 'containers', 'dijk', 'graan', 'kroegentocht']);
   ok(c('M12') && c('M13') && c('M14') && c('M15') && c('M16') && c('T3'), 'passed missions alone mark act 3 done');
   ok(['traumaduif', 'containers', 'dijk', 'graan', 'kroegentocht'].every((m) => missionIndexOf(m) >= 0), 'the mission ids of act 3 are in MISSION_IDS');
