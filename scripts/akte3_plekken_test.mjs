@@ -30,7 +30,7 @@ const inPoly = (p, g) => { let c = false; for (let i = 0, j = g.length - 1; i < 
 const segDist = (p, a, b) => { const ky = mPerLon(p[0]); const ax = (a[1] - p[1]) * ky, ay = (a[0] - p[0]) * mPerLat, bx = (b[1] - p[1]) * ky, by = (b[0] - p[0]) * mPerLat; const dx = bx - ax, dy = by - ay; const l = dx * dx + dy * dy; const t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0; return Math.hypot(ax + t * dx, ay + t * dy); };
 const WEG = new Set(['residential', 'service', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street', 'pedestrian', 'footway', 'path', 'track', 'cycleway', 'road', 'trunk']);
 
-const res = doelen.map((d) => ({ ...d, gebouw: 0, water: 0, weg: Infinity }));
+const res = doelen.map((d) => ({ ...d, gebouw: 0, water: 0, weg: Infinity, dicht: Infinity }));
 for (const f of fs.readdirSync(dir).filter((x) => /^c-?\d+_-?\d+\.json\.gz$/.test(x))) {
   const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, f))));
   for (const e of j.elements) {
@@ -40,6 +40,8 @@ for (const f of fs.readdirSync(dir).filter((x) => /^c-?\d+_-?\d+\.json\.gz$/.tes
       const p = [r.lat, r.lon];
       // een lange weg begint soms ver weg: kijk naar alle punten, niet alleen naar het eerste
       if (!e.g.some((q) => Math.abs(q[0] - r.lat) < 0.02 && Math.abs(q[1] - r.lon) < 0.03)) continue;
+      // dekking: ligt er wel kaartdata rond het doel? Zonder dekking (een ontbrekende tegel, zoals bij Eelde) zegt een grote wegafstand niets
+      for (const q of e.g) r.dicht = Math.min(r.dicht, dist(p, q));
       if (t.building && e.g.length > 3 && inPoly(p, e.g)) r.gebouw++;
       if ((t.natural === 'water' || t.waterway === 'riverbank' || t.landuse === 'reservoir') && e.g.length > 3 && inPoly(p, e.g)) r.water++;
       if (WEG.has(t.highway)) for (let i = 1; i < e.g.length; i++) r.weg = Math.min(r.weg, segDist(p, e.g[i - 1], e.g[i]));
@@ -49,7 +51,10 @@ for (const f of fs.readdirSync(dir).filter((x) => /^c-?\d+_-?\d+\.json\.gz$/.tes
 for (const r of res) {
   ok(r.gebouw === 0, `${r.id} ${r.naam}: niet in een gebouw`);
   ok(r.water === 0, `${r.id} ${r.naam}: niet in water`);
-  if (!r.vlieg) ok(r.weg <= Math.max(80, r.r), `${r.id} ${r.naam}: een weg of pad binnen bereik`, `${Math.round(r.weg)} m`);
+  // 28-11 (gate 0.67): geen OSM-data binnen 500 m (L1 bij Eelde: de tegel ontbreekt, zie cutscenes_h7h10.js S.L1) is niet te toetsen en telt niet als fout
+  const geenDekking = r.dicht > 500;
+  if (geenDekking) console.log(`  ${r.id}: geen kaartdata binnen 500 m, wegcontrole overgeslagen`);
+  if (!r.vlieg && !geenDekking) ok(r.weg <= Math.max(80, r.r), `${r.id} ${r.naam}: een weg of pad binnen bereik`, `${Math.round(r.weg)} m`);
   if (r.voertuig) ok(r.weg <= 15, `${r.id} ${r.naam}: de auto staat op de weg`, `${Math.round(r.weg)} m`);
   console.log(`  ${r.id.padEnd(9)} ${String(r.naam).padEnd(32)} weg ${Number.isFinite(r.weg) ? Math.round(r.weg) + ' m' : 'geen'}, gebouw ${r.gebouw}, water ${r.water}, straal ${r.r}`);
 }
