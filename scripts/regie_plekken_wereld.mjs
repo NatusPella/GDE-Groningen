@@ -10,7 +10,7 @@ const { sceneSpec } = await import('../game/js/cutscenes_akte1.js');
 const { H1H3_SCENES } = await import('../game/js/cutscenes_h1h3.js');
 const data = await loadStadData({ extras: true });
 const map = new GameMap(data);
-const only = (process.argv[2] || '').split(',').filter(Boolean);
+const only = (process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '').split(',').filter(Boolean);
 const distToBuilding = (b, x, y) => {
   const pts = b.pts || b.poly || b.points || b.p;
   if (!pts) return NaN;
@@ -23,6 +23,30 @@ const distToBuilding = (b, x, y) => {
   }
   return best;
 };
+// --zoek=lat,lon[,straal,vrij,bomen,wegmax]: open plekken (geen gevel binnen `vrij` m, weg binnen 6 m) rond een punt, dichtstbij eerst
+const zoek = (process.argv.find((a) => a.startsWith('--zoek=')) || '').slice(7).split(',').map(Number);
+if (zoek.length >= 2 && Number.isFinite(zoek[0])) {
+  const [zx, zy] = wgsToWorld(zoek[0], zoek[1]);
+  const R = zoek[2] || 40, V = zoek[3] || 9;
+  const rows = [];
+  for (let dx = -R; dx <= R; dx += 3) for (let dy = -R; dy <= R; dy += 3) {
+    const x = zx + dx, y = zy + dy;
+    if (Math.hypot(dx, dy) > R) continue;
+    const d = map.buildingsNear(x, y, V + 2).map((b) => distToBuilding(b, x, y)).filter(Number.isFinite);
+    if (d.some((v) => v < V)) continue;
+    const rd = map.nearestRoadPoint(x, y, 14, false);
+    if (zoek[5] && (!rd || Math.hypot(rd.x - x, rd.y - y) > zoek[5])) continue; // wegmax alleen als gevraagd (nearestRoadPoint mist wegen van de tegelwereld)
+    // bomen: geen stam binnen `bomen` m (een stam voor de lens verstopt de spreker)
+    const T = zoek[4] || 0;
+    if (T && map.treesNear(x, y, T).some((t) => Math.hypot((t.x ?? t[0]) - x, (t.y ?? t[1]) - y) < T)) continue;
+    rows.push({ x, y, d: Math.hypot(dx, dy) });
+  }
+  rows.sort((a, b) => a.d - b.d);
+  const { worldToWgs } = await import('../game/js/rdnew.js');
+  for (const r of rows.slice(0, 15)) { const [la, lo] = worldToWgs(r.x, r.y); console.log(`${la.toFixed(5)} ${lo.toFixed(5)}  ${r.d.toFixed(0)} m van het zoekpunt`); }
+  console.log(rows.length + ' open plekken');
+  process.exit(0);
+}
 for (const id of H1H3_SCENES.filter((s) => !only.length || only.includes(s))) {
   const pl = sceneSpec(id).place;
   const [x, y] = pl.at ? wgsToWorld(pl.at[0], pl.at[1]) : pl.xy;

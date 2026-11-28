@@ -183,10 +183,10 @@ S['h2-scooters'] = {
 };
 
 // --- H2 Een bon voor de Escapade: de Rademarkt voor het politiebureau, de balie, het belletje, de kaart vol speldjes -----
-// Open plein (25 m van de gevels) voor het politiebureau; er is geen binnenset voor het bureau, dus de balie staat buiten in de ingang.
+// Op het plein voor het politiebureau, 10 m van de gevel (de eerste plek lag 3 m ervan: een muur achter Hilda); er is geen binnenset voor het bureau, dus de balie staat buiten.
 S['h2-bon'] = {
   fx: [{ t: 1.0, fx: 'naam', text: 'Hoofdagent Wolthuis', dur: 2.8 }],
-  place: { at: [53.21562, 6.57244], look: [53.21551, 6.57232] },
+  place: { at: [53.21569, 6.57254], look: [53.21551, 6.57232] },
   fit: { radii: [3, 6, 9] },
   light: 'dag',
   coverage: 'ots',
