@@ -228,7 +228,7 @@ S.N5 = {
     hek: { kind: 'hek', at: [5.9, 2.4, 0], face: 90 },
     bord: { kind: 'bord', at: [6.0, 4.0, 0], face: 180 },
     koe: { kind: 'koe', at: [4.4, -3.4, 0], face: 160 },
-    bus: { kind: 'melkbus', at: [3.4, 4.2, 0], face: 0 },
+    melkbus: { kind: 'melkbus', at: [3.4, 4.2, 0], face: 0 },
     krat: { kind: 'krat', at: [0, 0.7, 0.9] },
     auto: { kind: 'bestelbus', at: [14.0, -8.2, 0], face: 170 },
     map: { kind: 'map', at: [7.4, -2.6, 1.0] },
