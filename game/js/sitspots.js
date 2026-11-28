@@ -18,6 +18,7 @@
 import { playerBusy, BUSY_ALL } from './busy.js';
 import { hoofdspeler } from './players.js'; // het eigen lichaam via de leesbare ingang (#500)
 import { seatFree, zitterLive, zetZitKlok } from './terraceseats.js';
+import { devWarn } from './devwarn.js';
 
 export const SIT_REACH = 1.7;        // m: zo dichtbij moet je staan om te kunnen zitten (de gastheer rekent voor een gast met een beetje speling)
 export const SIT_GUEST_SLACK = 0.6;  // m: extra afstand voor een gast, voor de vertraging van zijn positie
@@ -64,7 +65,7 @@ export function seatsNear(x, y, r, ctx = null) {
       if (dx * dx + dy * dy <= r2) out.push(s);
     }
   }
-  for (const fn of providers) { try { const l = fn(x, y, r, ctx); if (l) for (const s of l) out.push(s); } catch (e) { /* een aanbieder die faalt laat de rest staan */ } }
+  for (const fn of providers) { try { const l = fn(x, y, r, ctx); if (l) for (const s of l) out.push(s); } catch (e) { devWarn('sitspots.aanbieder', e); /* een aanbieder die faalt laat de rest staan */ } }
   return out;
 }
 

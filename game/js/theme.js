@@ -40,8 +40,6 @@ export function setThemeDuck(on, nextIn = Infinity) {
   nextLineIn = Number.isFinite(nextIn) ? nextIn : Infinity;
   if (el && state === 'playing') { themeMixStep(); el.volume = targetVolume(); }
 }
-// the glide state, for the measurement
-export const themeCueDb = () => themeMix.state.db;
 
 // The element's volume comes from the same place as the mix (sfx/volume.js):
 // master 0.55 x music 0.85, then the saved sliders (#461).

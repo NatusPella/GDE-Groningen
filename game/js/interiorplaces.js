@@ -88,7 +88,7 @@ export const CHURCH_FACTS = [
   'De provincie Groningen heeft veel historische orgels, vaak al eeuwen oud en nog altijd in gebruik.',
   'Een koster zorgt dat de kerk open en schoon is en dat de klok op tijd luidt.',
 ];
-export const PRAYER_FACTS = {
+const PRAYER_FACTS = {
   gebedshuis: ['Een gebedshuis is een plek om tot rust te komen. Iedereen die respectvol binnenkomt, is welkom om rond te kijken.'],
   kapel: ['Een kapel is een kleine kerk. Hier past een stille groep, en meer dan een rij banken is niet nodig.'],
 };
