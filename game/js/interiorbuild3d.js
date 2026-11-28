@@ -415,6 +415,22 @@ const DRAW = {
   noticeboard(x) { const y0 = x.it.y0 ?? 1.2; x.bx(-x.w / 2, x.w / 2, -x.d / 2, -x.d / 2 + 0.04, y0, y0 + x.h, 0xb88a52); for (let i = 0; i < 5; i++) x.bx(-x.w / 2 + 0.1 + i * (x.w - 0.2) / 5, -x.w / 2 + 0.1 + (i + 0.7) * (x.w - 0.2) / 5, -x.d / 2 + 0.04, -x.d / 2 + 0.045, y0 + 0.15 + (i % 2) * 0.3, y0 + 0.5 + (i % 2) * 0.3, [0xf2efe6, 0xe8c24a, 0xd8423a, 0x3a6ad8, 0xe8e0cc][i]); },
   coffee(x) { x.bx(-x.w / 2, x.w / 2, -x.d / 2, x.d / 2, 0, 0.9, 0x6a6f73); x.bx(-x.w / 2 + 0.05, x.w / 2 - 0.05, -x.d / 2, x.d / 2, 0.9, x.h, 0x2c2f33); x.bx(-0.1, 0.1, x.d / 2, x.d / 2 + 0.02, 1.0, 1.15, 0xd8423a, G_LAMP); },
   newsrack(x) { const { w, h } = x, a = w / 2; x.bx(-a, a, -0.15, 0.15, 0, h, 0x4a4d50); for (let i = 0; i < 4; i++) x.bx(-a + 0.03, a - 0.03, 0.15, 0.2, 0.4 + i * 0.3, 0.65 + i * 0.3, [0xf2efe6, 0xe8c24a, 0xc23f78, 0x3a6ad8][i], G_SOLID, true); },
+  stove(x) {
+    const a = x.w / 2, c = x.d / 2;
+    x.bx(-a, a, -c, c, 0, 0.9, 0x2a2b2e); x.bx(-a - 0.02, a + 0.02, -c - 0.02, c + 0.02, 0.9, 0.95, 0x3a3a3e);
+    x.bx(-0.05, 0.05, -0.05, 0.05, 0.95, 1.9, 0x3a3a3e); x.bx(-0.14, 0.14, c, c + 0.02, 0.3, 0.55, 0xff9a3a, G_LAMP);
+  },
+  piano(x) {
+    const a = x.w / 2, c = x.d / 2;
+    x.bx(-a, a, -c, c - 0.12, 0.15, 1.2, 0x1f1f24); x.bx(-a + 0.04, a - 0.04, c - 0.12, c, 0.7, 0.76, WHITE); x.bx(-a + 0.04, a - 0.04, c - 0.06, c, 0.76, 0.8, 0x1f1f24);
+    for (const [p, s] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) x.bx(p * (a - 0.06) - 0.04, p * (a - 0.06) + 0.04, s * (c - 0.06) - 0.04, s * (c - 0.06) + 0.04, 0, 0.15, DARK);
+  },
+  bootrack(x) {
+    const a = x.w / 2, c = x.d / 2;
+    x.bx(-a, a, -c, c, 0, 0.05, WOOD_D);
+    const n = Math.max(2, Math.round(x.w / 0.25));
+    for (let i = 0; i < n; i++) x.bx(-a + 0.04 + i * ((x.w - 0.08) / n), -a + 0.04 + (i + 0.7) * ((x.w - 0.08) / n), -c + 0.03, c - 0.03, 0.05, 0.3 + (i % 2) * 0.1, [0x2a3a2a, 0x6a4a2e, 0x1f1f24][i % 3], G_SOLID, true);
+  },
   dartboard(x) { const y0 = x.it.y0 ?? 1.6; x.bx(-0.25, 0.25, -x.d / 2, -x.d / 2 + 0.03, y0, y0 + 0.5, 0x16151c); x.bx(-0.16, 0.16, -x.d / 2 + 0.03, -x.d / 2 + 0.04, y0 + 0.09, y0 + 0.41, 0xc2423a); x.bx(-0.06, 0.06, -x.d / 2 + 0.04, -x.d / 2 + 0.05, y0 + 0.19, y0 + 0.31, 0x2f6a3a); },
 };
 

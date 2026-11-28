@@ -11,7 +11,7 @@ export const KINDS = {
   winkel:      { label: 'Winkel', minW: 3.2, minD: 3.5, h: [2.6, 3.4], open: null, ambience: 'winkel', roles: ['winkelier', 'klant'] },
   horeca:      { label: 'Horeca', minW: 4, minD: 5, h: [2.7, 3.6], open: null, ambience: 'horeca', roles: ['barman', 'gast'] },
   kantoor:     { label: 'Kantoor', minW: 4, minD: 5, h: [2.6, 3.2], open: null, ambience: 'kantoor', roles: ['receptionist', 'medewerker'] },
-  woning:      { label: 'Woning', minW: 2.6, minD: 3.2, h: [2.5, 2.9], open: null, ambience: 'woning', roles: ['bewoner', 'student'] },
+  woning:      { label: 'Woning', minW: 2.6, minD: 3.2, h: [2.5, 2.9], open: null, ambience: 'woning', roles: ['bewoner', 'student', 'oma', 'boer'] },
   kerk:        { label: 'Kerk', minW: 6, minD: 8, h: [6, 9], open: null, ambience: 'kerk', roles: ['koster', 'bezoeker'] },
   station:     { label: 'Stationshal', minW: 6, minD: 6, h: [4, 6], open: null, ambience: 'station', roles: ['loketmedewerker', 'reiziger'] },
   bibliotheek: { label: 'Bibliotheek', minW: 6, minD: 6, h: [3, 4], open: null, ambience: 'bibliotheek', roles: ['bibliothecaris', 'lezer'] },
@@ -168,10 +168,30 @@ export function fallbackKinds(b, primary) {
 // Businesses never close (owner decision): there is no opening hour that keeps the player out.
 export const isOpen = () => true;
 
-// Private homes: most doors are locked. A deterministic share stands open (the "open huis"), a
-// player-owned or rented home always (Bezit, Homebase: ownedOpen). seed in 0..1.
-export const HOME_OPEN_SHARE = 0.22;
+// Private homes: a deterministic share stands open (the "open huis"), the rest has a locked door ("niemand thuis"); a
+// player-owned or rented home is always open (Bezit, Homebase: ownedOpen). seed in 0..1.
+// 28-11 (#1357, wish "meer huizen enterable"): was 0.22. The audit showed a home with a room (91% of the typed houses) was shut on 78% of the
+// doors, so only about one house in five could be entered. 0.85 leaves a few locked doors, so a street still has a bit of "niemand thuis".
+export const HOME_OPEN_SHARE = 0.85;
 export function homeOpen(seed01, owned = false) { return owned || seed01 < HOME_OPEN_SHARE; }
+
+// 28-11: the kind of home inside, from the OSM type and (for the plain 'house') the width of the hall: the same on every client, no neighbours needed.
+//   rij       terraced: a narrow hall (under 5 m): a long thin house, a bike in the passage
+//   hoek      a wider terraced house (5 to 6.2 m): one more room beside the living room
+//   half      semidetached (two under one roof)
+//   vrij      detached, villa, bungalow, chalet, or a house of 7.5 m and wider: a study or a piano
+//   boerderij farm: a living kitchen with a stove, boots by the door
+//   huis      the rest
+export const HOME_STYLES = ['rij', 'hoek', 'half', 'vrij', 'boerderij', 'huis'];
+const HOME_STYLE_BY_TYPE = { terrace: 'rij', semidetached_house: 'half', detached: 'vrij', villa: 'vrij', bungalow: 'vrij', chalet: 'vrij', farm: 'boerderij' };
+export function homeStyleOf(type, hallW) {
+  const t = HOME_STYLE_BY_TYPE[type || 'yes'];
+  if (t) return t;
+  if (!(hallW > 0)) return 'huis';
+  if (hallW < 5) return 'rij';
+  if (hallW < 6.2) return 'hoek';
+  return hallW >= 7.5 ? 'vrij' : 'huis';
+}
 
 export const labelOf = (kind, sub) => {
   if (kind === 'winkel' && WINKEL[sub]) return WINKEL[sub].label;

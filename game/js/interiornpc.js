@@ -21,6 +21,7 @@ export const ROLES = {
   receptionist: { top: 'blazer', shirt: 0x2a3f6a },
   medewerker: { top: 'blazer', shirt: null },
   bewoner: { top: 'cardigan' },
+  oma: { top: 'cardigan', glasses: true }, // 28-11: the grandmother in the armchair of a home
   koster: { top: 'coat', shirt: 0x2a2a2e },
   bezoeker: {},
   loketmedewerker: { top: 'blazer', shirt: 0x2f4f8a },
@@ -56,7 +57,7 @@ export function assignRoleOutfit(fn) { provider = typeof fn === 'function' ? fn 
 // the café type) can refine it: a baker wears the baker's pool.
 export const CLOTHING_ROLE = {
   serveerster: 'winkelier', winkelier: 'winkelier', klant: 'voetganger', barman: 'winkelier', gast: 'voetganger', receptionist: 'zakenman', medewerker: 'zakenman',
-  bewoner: 'voetganger', koster: 'zakenman', bezoeker: 'voetganger', loketmedewerker: 'zakenman', reiziger: 'toerist', bibliothecaris: 'winkelier',
+  bewoner: 'voetganger', oma: 'voetganger', koster: 'zakenman', bezoeker: 'voetganger', loketmedewerker: 'zakenman', reiziger: 'toerist', bibliothecaris: 'winkelier',
   lezer: 'student', monteur: 'bouwvakker', baliemedewerker: 'zakenman',
   kapper: 'winkelier', knipklant: 'voetganger', bakker: 'bakker', student: 'student', sporter: 'sporter', trainer: 'sporter',
   arts: 'zakenman', leraar: 'zakenman', leerling: 'student', suppoost: 'zakenman', museumbezoeker: 'toerist', filmbezoeker: 'voetganger',

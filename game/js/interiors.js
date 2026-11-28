@@ -30,7 +30,7 @@ import { crowdAt, phaseOf, presentAt } from './interiorcrowd.js';
 import { sightSpans, seenThrough } from './interiorsight.js';
 import { buildPersonMesh, animatePersonWalk, registerPoseSource, unregisterPoseSource } from './models3d_people.js';
 import { FAC } from './facilities.js';
-import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, FITTING, HAIRCUT, CHURCH_CANDLE, TICKET_LINES, LEZEN, BOUGHT, TOO_POOR, NOT_FOR_SALE } from './interiortexts.js';
+import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, CHURCH_CANDLE, TICKET_LINES, LEZEN, BOUGHT, TOO_POOR, NOT_FOR_SALE } from './interiortexts.js';
 import { productFor, buyProduct, DESK_SUBS } from './interiorbuy.js';
 import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter } from './shops.js';
 import { setHorecaInteriorCheck } from './horeca.js';
@@ -514,10 +514,13 @@ function useSpot(w, hit) {
     case 'kaars': say(w, CHURCH_CANDLE[n % CHURCH_CANDLE.length]); return true;
     case 'kaartje': say(w, TICKET_LINES[n % TICKET_LINES.length]); return true;
     case 'lezen': say(w, LEZEN[n % LEZEN.length]); return true;
-    case 'rondkijken': say(w, HOME_LOOK[(seed + n) % HOME_LOOK.length]); return true;
+    case 'rondkijken': say(w, homeLine(plan.style, residentOf(plan), seed, n)); return true;
     default: return false;
   }
 }
+
+// who lives here: the first resident of the layout (grandmother, farmer or resident), for what is said when you look around
+const residentOf = (plan) => { const q = plan.layout && plan.layout.npc.find((n) => n.role === 'oma' || n.role === 'boer' || n.role === 'bewoner'); return q ? q.role : null; };
 
 export function tryInteriorInteract(w) {
   if (!w || !w.input || !S.inside || !ready(w)) return false;

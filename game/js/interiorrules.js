@@ -4,7 +4,7 @@
 // game (interiors.js, when the player comes near) and the coverage audit (scripts/interior_audit.mjs,
 // the whole province), so what the audit counts is what the game does.
 import { hash2 } from './rng.js';
-import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, labelOf } from './interiorkinds.js';
+import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf } from './interiorkinds.js';
 import { frameOf, findHall, synthEntrance, WALL_T } from './interiorframe.js';
 import { generateLayout } from './interiorlayout.js';
 import { mulberry32 } from './rng.js';
@@ -73,6 +73,7 @@ function planKind(b, ks, opts) {
   if (!hall) return { ok: false, why: 'small', kind: ks.kind };
   const seed = interiorSeed(b);
   const door = { w: Math.max(DOOR_GAP, en.w + 0.2), h: Math.min(en.h, ceiling - 0.15) };
+  const style = ks.kind === 'woning' && !sub ? homeStyleOf(b.type, hall.u1 - hall.u0) : null; // 28-11: rij, hoek, half, vrij, boerderij or huis (a home without a variant)
   let look = ks.kind === 'woning' || ks.kind === 'kantoor' ? homeLook(en.look, seed / 4294967296) : null;
   if (look && opts.style) look = { ...look, ...opts.style, accent: opts.style.accent ?? opts.style.fabric ?? look.accent }; // Homebase: the colours of a home you live in
   // a second floor where the building has one and the kind can use it (woningen, kantoren, hotels, winkels met een etage)
@@ -81,17 +82,17 @@ function planKind(b, ks, opts) {
   if (opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
-      layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs });
+      layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style });
       height2 = Math.max(2.3, Math.min(floorH - 0.15, (en.depth || floorH * 2) - floorH - 0.15));
       upper = layout ? generateUpper({ kind: ks.kind, sub: ks.sub, seed, hall, door, height2, look }, layout, stairs) : null;
       if (!upper) { stairs = null; layout = null; }
     }
   }
-  if (!layout) layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look });
+  if (!layout) layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style });
   if (!layout) return { ok: false, why: 'layout', kind: ks.kind, sub: ks.sub, hall, door, height: ceiling };
   layout.upper = upper;
   return {
-    ok: true, kind: ks.kind, sub: ks.sub, seed, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
+    ok: true, kind: ks.kind, sub: ks.sub, style, seed, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
     doorC: en.c, windows: en.windows || [], doorColor: en.doorColor, frameColor: en.frameColor,
     levels: upper ? 2 : 1, stairs, floorH, height2, topY: upper ? floorH + height2 : ceiling,
   };

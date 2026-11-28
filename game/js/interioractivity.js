@@ -42,6 +42,7 @@ export const SCRIPTS = {
   reiziger: [S('wachten', 'seat', 'sit', 12, 28), S('vertrektijden', 'board', null, 4, 9), S('kaartje', 'machine', null, 4, 7), S('slenteren', 'wander', null, 1, 2)],
   monteur: [S('sleutelen', 'work', 'crouch', 8, 15), S('gereedschap', 'work', null, 3, 6), S('onder de auto', 'work', 'crouch', 8, 14), S('slenteren', 'wander', null, 1, 2)],
   bewoner: [S('tv kijken', 'seat', 'sit', 20, 45, AN), S('koken', 'work', 'vendor', 10, 20, DN), S('lezen', 'seat', 'phone', 15, 30), S('slenteren', 'wander', null, 1, 3)],
+  oma: [S('in de stoel', 'seat', 'sit', 30, 70), S('theedrinken', 'seat', 'phone', 10, 25), S('kijken', 'seat', 'sit', 10, 25)],
   student: [S('studeren', 'seat', 'phone', 25, 55, DN), S('koken', 'work', 'vendor', 8, 16, DN), S('gamen', 'seat', 'sit', 20, 45, AN), S('lezen', 'seat', 'phone', 15, 30), S('slenteren', 'wander', null, 1, 3)],
   sporter: [S('hardlopen', 'machine', null, 20, 40), S('gewichten heffen', 'lift', 'crouch', 8, 14), S('uitrusten', 'seat', 'sit', 8, 16), S('water drinken', 'machine', null, 3, 6), S('slenteren', 'wander', null, 1, 2)],
   arts: [S('rondgang', 'wander', null, 2, 5), S('dossier', 'shelf', null, 4, 8), S('overleg', 'home', 'phone', 4, 8), S('handen wassen', 'machine', null, 3, 5)],

@@ -44,6 +44,28 @@ export const clerkLine = (kind, seed, n = 0, sub = null) => { const l = CLERK_SU
 
 // walking around in a home: one line per look, by the seed
 export const HOME_LOOK = ['Een gezellige kamer met te veel kussens.', 'Er staat een plant die het goed doet. Of nep is.', 'Op de kast staat een foto van een geit met een bos bloemen.', 'Het ruikt hier naar koffie en kruidkoek.', 'De bank heeft een kuil met een vorm: die van iemand die hier vaak zit.'];
+// 28-11 (#1357): a home has the mood of its type, and the resident says something when you look around (invented people, no real names).
+export const HOME_LOOK_STYLE = {
+  rij: ['Een smal rijtjeshuis: alles staat dicht op elkaar, en juist daarom is het gezellig.', 'In de gang staat een fiets. In een rijtjeshuis staat altijd een fiets in de gang.', 'Aan de muur hangt een afvalkalender. Van vorig jaar, maar met liefde bijgehouden.'],
+  hoek: ['Een hoekhuis: een raam extra, en dus ook een extra stapel post.', 'De thuiswerkhoek: een bureau, een stapel mappen en een koude kop koffie.'],
+  half: ['Dit huis deelt een muur met de buren. Je hoort zachtjes piano, maar niet van wie.', 'Twee onder een kap: één dak, twee huizen en een gezamenlijke mening over de heg.'],
+  vrij: ['Een vrijstaand huis met ruimte voor een piano en een eigen mening.', 'Door het raam zie je een tuin met een trampoline die niemand meer gebruikt.', 'In de werkkamer hangt een kaart van de provincie vol punaises.'],
+  boerderij: ['De kachel is uit, het is zomer, maar de ketel staat nog warm.', 'Bij de deur staan laarzen met modder van de laatste maaibeurt.', 'In de woonkeuken ruikt het naar koffie, hooi en iets met kruidkoek.'],
+  huis: ['Een doorsnee woonkamer, met net iets meer kussens dan nodig.'],
+};
+export const HOME_TALK = {
+  oma: ['"Ga zitten, kind. Of blijf staan, dat mag ook."', '"Koffie? Er is koek. Er is altijd koek."', '"Vroeger liet je de deur open staan. Dat doe ik nog steeds."', '"Je lijkt op iemand, maar ik weet niet meer wie."'],
+  boer: ['"De koeien staan er goed bij. Het gras ook, voor wie het ziet."', '"Laarzen uit bij de deur. Dat geldt ook voor de burgemeester."', '"Een kop koffie? Hij is sterk, maar de koeien zijn erger."'],
+  bewoner: ['"Rondkijken mag hoor, de deur stond toch al open."', '"Wij zijn hier net komen wonen. Of de buren zijn verhuisd, dat weet ik niet meer."', '"Gezellig, hè? Dat vinden wij ook."', '"Als je een kussen ziet dat je mooi vindt: dat is van de kat."'],
+};
+// the line of the spot "rondkijken" in a home: the mood of the type, and now and then (odd n) what the resident says. Pure.
+export function homeLine(style, residentRole, seed, n = 0) {
+  const talk = residentRole && HOME_TALK[residentRole];
+  if (talk && n % 2 === 1) return talk[((seed >>> 0) + n) % talk.length];
+  const own = HOME_LOOK_STYLE[style] || [];
+  const pool = own.length ? own.concat(HOME_LOOK) : HOME_LOOK;
+  return pool[((seed >>> 0) + n) % pool.length];
+}
 export const CHURCH_CANDLE = ['Je steekt een kaarsje aan. Het is even stil.', 'Een kaarsje voor wie het nodig heeft.'];
 export const TICKET_LINES = ['Het loket zegt: pin maar, kaartjes zijn er vanaf de volgende missie.', 'Een kaartje naar nergens, die bestaat niet. Het loket probeert het toch.'];
 export const LEZEN = ['Je bladert door een boek over de geschiedenis van het veen. Het blijft bij bladeren.', 'Een stripboek over een geit die burgemeester wordt. Je leest de eerste pagina.', 'Een kookboek met alleen aardappelen. Op elke pagina.'];
