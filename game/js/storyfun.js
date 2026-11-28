@@ -39,6 +39,7 @@ import { villageStroll } from './dorpsuitjes.js';
 import { refreshDayNight } from './daynight.js';
 import { playerBusy } from './busy.js';
 import { hoofdspeler } from './players.js';
+import { wgsToWorld } from './rdnew.js';
 
 const MEET_R = 9;
 const HIDEOUT_R = 14;
@@ -460,7 +461,20 @@ export function playStepScene(w, id, lines) {
   if (!w || !lines || !lines.length || !sceneSpec(id)) return false;
   const p = hoofdspeler(w);
   if (!p) return false;
-  try { return !!playCastScene(w, { at: { x: p.x, y: p.y }, lines, staging: id }); } catch (e) { return false; }
+  // een vaste scèneplek (spec.place, #1404): de scène speelt op een gekozen, gecontroleerde plek van de kaart (een weg of plein, niet in een
+  // veld, een steeg of een gebouw) en kijkt langs `heading` (graden van het noorden, met de klok mee; de scène draait zelf weg van muren),
+  // niet waar de speler toevallig staat binnen de straal van het doel. Zonder place: waar de speler staat.
+  const place = sceneSpec(id).place;
+  let at = { x: p.x, y: p.y }, lookTo = null;
+  if (place && Number.isFinite(place.lat) && Number.isFinite(place.lon)) {
+    const [x, y] = wgsToWorld(place.lat, place.lon);
+    at = { x, y };
+    if (Number.isFinite(place.heading)) {
+      const h = (place.heading * Math.PI) / 180;
+      lookTo = { x: x + Math.sin(h) * 20, y: y - Math.cos(h) * 20 }; // wereld-y wijst naar het zuiden
+    }
+  }
+  try { return !!playCastScene(w, { at, lookTo, lines, staging: id }); } catch (e) { return false; }
 }
 
 export function initStoryFun(w) {

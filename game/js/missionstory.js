@@ -29,6 +29,7 @@ import './cutscenes_akte3.js';
 import './cutscenes_akte4.js';
 import './cutscenes_akte5.js';
 import './cutscenes_akte6.js';
+import './cutscenes_h7h10.js';
 import { hoofdspeler } from './players.js';
 import { handheldOffset } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
@@ -114,9 +115,9 @@ export const NPC = {
   daan: { name: 'Daan', shirt: 0xb8b8d8, skin: SKIN.woodMid, variant: 'male', seed: 6121 },
   stien: { name: 'Stien', shirt: 0xd8d4c8, skin: SKIN.woodLight, variant: 'female', seed: 6122, hairStyle: 'bun', look: { age: 'old' } },
   // vervoer (28-11, #1375): de chauffeur, de vaste klant en de stationschef (Annemarie is alleen een stem)
-  dries: { name: 'Dries', shirt: 0x2e5d8a, skin: SKIN.woodLight, variant: 'male', seed: 6140, look: { age: 'old' } },
-  wassink: { name: 'Mevrouw Wassink', shirt: 0x8a6a7a, skin: SKIN.woodLight, variant: 'female', seed: 6141, hairStyle: 'bun', look: { age: 'old' } },
-  jochem: { name: 'Jochem Luiken', shirt: 0x34506e, skin: SKIN.woodMid, variant: 'male', seed: 6142 },
+  dries: { name: 'Dries', shirt: 0x2e5d8a, skin: SKIN.woodLight, variant: 'male', seed: 6144, look: { age: 'old' } },
+  wassink: { name: 'Mevrouw Wassink', shirt: 0x8a6a7a, skin: SKIN.woodLight, variant: 'female', seed: 6145, hairStyle: 'bun', look: { age: 'old' } },
+  jochem: { name: 'Jochem Luiken', shirt: 0x34506e, skin: SKIN.woodMid, variant: 'male', seed: 6146 },
   // lucht (28-11, #1377): de ballonvaarder van Eelde
   gerlof: { name: 'Gerlof Hamminga', shirt: 0xc7872f, skin: SKIN.woodLight, variant: 'male', seed: 6143, look: { age: 'old' } },
   // water (28-11, #1376): de schipper die wegvalt, de gids-student, de binnenvaartmentor en de sluiswachter (de loods is alleen een stem)
@@ -136,6 +137,8 @@ export const NPC = {
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },
   // de invalbeurt (careerdebut_football.js, #1374): de voorzitter van De Hoekers, met sjaal en ledenlijst
   albert: { name: 'Albert Teuben', shirt: 0x7a3a3a, skin: SKIN.woodMid, variant: 'male', seed: 6132, look: { age: 'old' } },
+  // de openingswedstrijd (h10-euroborg, 28-11): de verslaggever van de krant, met notitieboekje (zonder kledingtabel: een grijs jasje)
+  hilbrand: { name: 'Hilbrand', shirt: 0x6a6f78, skin: SKIN.woodLight, variant: 'male', seed: 6160 },
 };
 
 // Display name for a story speaker key (T, A, V or an NPC key); missions.js
@@ -1864,6 +1867,7 @@ export function playCastScene(w, { at, facing = null, lines = [], cast = [], pro
     const until = shotLines && tlS.lines[shotLines - 1] ? tlS.lines[shotLines - 1].at + tlS.lines[shotLines - 1].dur : shotFor;
     const staged = playStaged(w, staging, tlS, {
       anchor: anchor0, facing: facing != null ? facing : facingTowards(w, anchor0, lookTo), kicker, title, cardFor: 2.5, update,
+      z: (sceneSpec(staging) || {}).lift || 0, // een scène in de lucht (L2): het anker hangt zo hoog boven de grond
       shotOverride: shot && until ? (t) => (t < until ? shot(clamp01(t / until), t) : null) : shot && shotAll ? (t) => shot(clamp01(t / tlS.total), t) : null,
     });
     if (staged) {

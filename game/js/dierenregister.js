@@ -34,7 +34,7 @@ export const DIEREN = [
     model: { module: 'wildlife', fn: 'buildSheepMesh3D', args: [] },
     maat: { schoft: 0.7 },
     boek: 'Houdt de dijk kort en heeft overal een mening over.',
-    kopen: { prijs: 220, houden: 'erf' }, cutscene: null,
+    kopen: { prijs: 220, houden: 'erf' }, cutscene: 'schaap', // het schaap van N9 en L2 (cutscenes_h7h10.js)
     upgrades: [
       { id: 'verzorgen', label: 'Verzorgen', prijs: 18, effect: 'Dikkere wol' },
       { id: 'scheren', label: 'Laten scheren', prijs: 12, effect: 'Wol om te verkopen' },
