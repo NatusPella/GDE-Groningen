@@ -2210,6 +2210,10 @@
   {
    "glob": "openair",
    "reden": "Open lucht per gebouw (museum, #1150): pure kaartclassificatie uit de kaartdata, voor iedere speler gelijk en deterministisch; geen spelstaat en geen netwerk."
+  },
+  {
+   "glob": "sightingnotice",
+   "reden": "Ontdekmeldingen (#1415): tekst-only melding bovenin beeld, lokaal per speler (wat jij ontdekt, zie jij); geen spelstaat en geen netwerk."
   }
  ],
  "opslag": {
