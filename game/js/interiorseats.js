@@ -3,9 +3,9 @@
 // en jij pakt nooit de stoel waar al iemand zit. De recepten van de interieurs veranderen niet: dit leest alleen de ankers.
 // Pure koppeling (geen three.js): de lijst levende interieurs komt van interiors.js (liveInteriorList), de rest is meetkunde.
 import { makeStage } from './interioractivity.js';
-import { walkGrid, reachable } from './interiorlayout.js';
+import { walkGrid, reachable, footprint } from './interiorlayout.js';
 import { toWorld, dirToWorld } from './interiorframe.js';
-import { SEAT_H, anyBodySittingAt } from './sitspots.js';
+import { SEAT_H, MAX_SPAN, anyBodySittingAt } from './sitspots.js';
 
 const KIND = { chair: 'chair', stool: 'stool', bench: 'bench', sofa: 'sofa', pew: 'pew' };
 
@@ -27,10 +27,14 @@ export function interiorSeatsOf(ls, x, y, r, ctx = null) {
     const [sx, sy] = toWorld(f, a.u, a.v);
     if (Math.abs(sx - x) > r || Math.abs(sy - y) > r) continue;
     const [wx, wy] = dirToWorld(f, a.hu, a.hv);
-    const [ax, ay] = toWorld(f, a.ap.u, a.ap.v);
+    const [apx, apy] = toWorld(f, a.ap.u, a.ap.v);
     const kind = KIND[it.type];
+    // een lange zitplek (kerkbank, bank): je zit waar je bij staat; de breedte loopt dwars op de kijkrichting
+    const fp = footprint(it), width = Math.abs(a.hu) > 0 ? fp.sv : fp.su;
+    const [ax, ay] = dirToWorld(f, -a.hv, a.hu);
+    const span = Math.min(MAX_SPAN, Math.max(0, width / 2 - 0.35));
     out.push({
-      id: `i:${ls.b && ls.b.id != null ? ls.b.id : Math.round(f.ox) + '_' + Math.round(f.oy)}:${a.key}`, kind, x: sx, y: sy, angle: Math.atan2(wy, wx), h: SEAT_H[kind], ap: { x: ax, y: ay },
+      id: `i:${ls.b && ls.b.id != null ? ls.b.id : Math.round(f.ox) + '_' + Math.round(f.oy)}:${a.key}`, kind, x: sx, y: sy, angle: Math.atan2(wy, wx), h: SEAT_H[kind], ap: { x: apx, y: apy }, span, ax, ay,
       // de bezetting van het pand zelf: een wandelaar die er zit of heen loopt, of een speler die hier zit
       taken: (w) => {
         const v = st.taken.get(a.key);

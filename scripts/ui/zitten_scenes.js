@@ -24,7 +24,7 @@ const PM = await imp('pausemenu'); const DN = await imp('daynight');
 const SS = await imp('sitspots'); const IN = await imp('interiors'); const PARK = await imp('parkplekken'); const BUSY = await imp('busy');
 const FACM = await imp('facilities'); const KD = await imp('interiorkinds');
 const gh = (x, y) => (map.groundHeightAt ? map.groundHeightAt(x, y, 0) || 0 : 0);
-const fix = () => { w.clock = 14; w.wanted = 0; w.health = 62; w.weather = { active: false, timer: 1e9, kind: 'helder', peak: 0, intensity: 0, wet: 0, overcast: 0, mist: 0, windAngle: 0.9, elapsed: 0, duration: Infinity }; if (DN.refreshDayNight) DN.refreshDayNight(w); };
+const fix = () => { w.clock = 14; w.wanted = 0; w.weather = { active: false, timer: 1e9, kind: 'helder', peak: 0, intensity: 0, wet: 0, overcast: 0, mist: 0, windAngle: 0.9, elapsed: 0, duration: Infinity }; if (DN.refreshDayNight) DN.refreshDayNight(w); };
 const houd = setInterval(fix, 400);
 let cur = null;
 const report = [];
@@ -56,6 +56,7 @@ const zitOp = async (seat, ev) => {
   const a = seat.ap || { x: seat.x - Math.cos(seat.angle) * 0.9, y: seat.y - Math.sin(seat.angle) * 0.9 };
   p.x = a.x; p.y = a.y; p.vx = p.vy = 0; p.gz = gh(a.x, a.y); p.angle = Math.atan2(seat.y - a.y, seat.x - a.x);
   await sleep(1500); p.x = a.x; p.y = a.y; p.angle = Math.atan2(seat.y - a.y, seat.x - a.x);
+  w.sitHurtAt = null; w.sitHp = null; // een gezondheid die de scene zelf zet is geen gevecht
   const PR = await imp('sitactions');
   ev.tip = PR.sitPrompt(w) ? PR.sitPrompt(w).label : null;
   ev.blok = SS.sitBlock(w, p); ev.bezig = BUSY.playerBusy(w).why; ev.hp = w.health;

@@ -27,6 +27,7 @@ export const SIT_HURT_BLOCK_S = 8;   // zo kort geleden pijn gehad: dan zit je n
 export const SIT_BEAT_S = 3;         // zie terraceseats.js ZIT_LEVEND_S
 export const SIT_WARP = 20;          // T: de klok loopt zo veel keer zo snel (alleen alleen, nooit in Samen spelen: tijd is van iedereen)
 export const SIT_AWAY = 2.5;         // m: verder dan dit van zijn plek is hij verplaatst door iets anders (laden, teleport): dan staat hij daar op
+export const MAX_SPAN = 6;           // m: de halve lengte van de langste zitplek (een lange kerkbank), voor het zoeken in de buurt
 export const SEAT_TAKEN_R = 0.5;     // m: iemand die zit binnen deze afstand houdt de plek bezet
 
 export const SEAT_H = { bench: 0.46, terrace: 0.46, chair: 0.46, stool: 0.68, sofa: 0.44, pew: 0.45 };
@@ -156,11 +157,22 @@ export function sitBlock(w, b, o = {}) {
   return null;
 }
 
+// Een lange zitplek (een kerkbank, een bank, span = de halve lengte minus een rand, langs de as (ax, ay)): je zit op het punt dat het dichtst bij
+// je ligt, niet in het midden. De afgeleide plek erft alles van het origineel (bezetting, vrijgeven) behalve de aanloop (die hoort bij het midden).
+function pointOn(s, b) {
+  if (!(s.span > 0)) return s;
+  const t = Math.max(-s.span, Math.min(s.span, (b.x - s.x) * s.ax + (b.y - s.y) * s.ay));
+  if (Math.abs(t) < 1e-6) return s;
+  const d = Object.create(s);
+  d.x = s.x + s.ax * t; d.y = s.y + s.ay * t; d.ap = null;
+  return d;
+}
+
 // De dichtstbijzijnde vrije, hele zitplek binnen bereik, of null. `ctx` gaat naar de aanbieders (de wereld, het lichaam).
 export function nearestFreeSeat(w, b, reach = SIT_REACH, o = {}) {
   let best = null, bd = reach * reach;
-  for (const s of seatsNear(b.x, b.y, reach + 0.2, { w, b })) {
-    const dx = s.x - b.x, dy = s.y - b.y, d2 = dx * dx + dy * dy;
+  for (const s0 of seatsNear(b.x, b.y, reach + MAX_SPAN + 0.2, { w, b })) {
+    const s = pointOn(s0, b), dx = s.x - b.x, dy = s.y - b.y, d2 = dx * dx + dy * dy;
     if (d2 > bd || (s.broken && s.broken())) continue;
     if (seatBusy(w, s, b, o.hoofd)) continue;
     bd = d2; best = s;
@@ -171,8 +183,8 @@ export function nearestFreeSeat(w, b, reach = SIT_REACH, o = {}) {
 // Ook als er niets vrij is: is er een bezette plek dichtbij (voor een melding)?
 export function nearestSeatAny(w, b, reach = SIT_REACH) {
   let best = null, bd = reach * reach;
-  for (const s of seatsNear(b.x, b.y, reach + 0.2, { w, b })) {
-    const dx = s.x - b.x, dy = s.y - b.y, d2 = dx * dx + dy * dy;
+  for (const s0 of seatsNear(b.x, b.y, reach + MAX_SPAN + 0.2, { w, b })) {
+    const s = pointOn(s0, b), dx = s.x - b.x, dy = s.y - b.y, d2 = dx * dx + dy * dy;
     if (d2 > bd || (s.broken && s.broken())) continue;
     bd = d2; best = s;
   }

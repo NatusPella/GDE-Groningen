@@ -323,6 +323,23 @@ S.clearOutdoorSeats(); S.registerOutdoorSeats('1,1', S.seatsOfCell(items, [slotT
   taken.set('i1', 'speler'); w.player.x = 500;
   ok(S.nearestFreeSeat({ ...w, player: { x: 101, y: 201 }, coopFigures: {} }, { x: 101, y: 201 }, 3), 'een bezetting door een speler die er niet meer zit, vervalt');
   ok(!taken.has('i1'), 'opgeruimd');
+  // een lange kerkbank: je zit waar je bij staat, niet in het midden
+  {
+    const taken2 = new Map();
+    const pew = { at: 'seat', u: 2, v: 3, ap: { u: 2, v: 2 }, hu: 0, hv: 1, sit: true, key: 'p1', item: { type: 'pew', face: 2, w: 4, d: 0.7, u: 2, v: 3 } };
+    const lp = { plan: { frame, layout: {} }, ground: 0, grid: true, reach: true, stage: { anchors: { seat: [pew] }, taken: taken2 }, walk: { resolve: () => true } };
+    S.clearSeatProviders(); S.registerSeatProvider(interiorSeatProvider(() => [lp]));
+    const wp = maakWereld({ player: { x: 104.5, y: 202.3, vx: 0, vy: 0, angle: 0, gz: 0, z: 0 } });
+    const sp = S.nearestFreeSeat(wp, wp.player);
+    ok(sp && sp.kind === 'pew', 'een kerkbank is te pakken vanaf het uiteinde, ook als het midden te ver weg is');
+    near(sp.x, 103.65, 1e-6, 'je zit op het punt dat het dichtst bij je ligt (met een rand van 0,35 m)'); near(sp.y, 203, 1e-6);
+    ok(sp.ap === null, 'de aanloop van het midden geldt dan niet; opstaan zoekt een vrije plek ernaast');
+    S.startSit(wp, wp.player, sp);
+    eq(taken2.get('p1'), 'speler', 'de hele bank is bezet voor de wandelaars van het pand');
+    wp.player.x = 102.2; S.stepSit(wp, wp.player, 0.1, { ax: 0, ay: 0 }, {}); near(wp.player.x, 103.65, 1e-6, 'en je zit vast op die plek');
+    S.stopSit(wp, wp.player, () => true); ok(!taken2.has('p1'), 'opstaan geeft hem vrij');
+    S.clearSeatProviders();
+  }
   // op de bovenverdieping geen zitplek beneden
   const prov2 = interiorSeatProvider(() => [{ ...ls, ground: 0 }]);
   eq(prov2(101, 201, 4, { b: { gz: 3.2 } }).length, 0, 'op de verdieping niet');
