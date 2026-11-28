@@ -67,6 +67,7 @@ import { getSettings } from './settings.js';
 import { eierbalPlan } from './eierbal_rules.js';
 import { deliverFurniture, furnitureSkip, attachFurniture3D, leaveFurniture, furnitureSolids, furnitureStockSolids, furnitureBedUses, furnitureUses, furnitureFocus, furniturePrompt, useFurniture, updateFurniture, updateFurnitureInside, companionSeat, furnitureSlept, fridgeCooldown, fridgePerk, fridgeArmorPlan } from './furniture.js';
 import { playerBusy } from './busy.js';
+import { lobbyRadius, deurGaatVoor } from './lobbydeur.js';
 import { groepAkkoord } from './coopgroep.js';
 import { zetDeelHaken } from './coopbezit.js';
 import { getIndeling } from './gebiedenlive.js';
@@ -1189,6 +1190,18 @@ export function applyHomeOnLoad(w, d) {
   else if (r === 'mislukt') { binnenWacht.staat = 'terugval'; binnenWacht.reden = 'mislukt'; }
 }
 
+// Gaat E bij de lobbydeur eerst naar binnen, ook als er een voertuig naast je staat? (player.js interact; #1431)
+export function lobbyDoorFirst(w) {
+  if (!home || busy || inside) return false;
+  const p = hoofdspeler(w);
+  if (!p || p.inVehicle || p.swimming) return false;
+  if (canEnter(w)) return false; // de deur kan nu niet: dan blijft het voertuig voorgaan
+  return deurGaatVoor({ afstand: Math.hypot(p.x - home.lobby.use[0], p.y - home.lobby.use[1]), thuisStap: verhaalThuisNu(), opVoet: true });
+}
+function verhaalThuisNu() {
+  try { return !!(verhaalThuisBron && verhaalThuisBron()); } catch (e) { return false; }
+}
+
 export function setVerhaalThuisBron(fn) { verhaalThuisBron = typeof fn === 'function' ? fn : null; }
 
 // The opening (story.js playOpening) is staged at the lobby and in a closed set: someone who loaded a save and stands upstairs steps
@@ -1291,7 +1304,7 @@ export function homePrompt(w) {
     return { id: 'home-' + k, x: u.s.x, y: u.s.y, h: FLOOR_TOP + 1.3, key: 'E', label, sub, ring: true };
   }
   const L = home.lobby;
-  if (Math.hypot(p.x - L.use[0], p.y - L.use[1]) < 1.8) {
+  if (Math.hypot(p.x - L.use[0], p.y - L.use[1]) < lobbyRadius(verhaalThuisNu())) {
     const why = canEnter(w);
     return { id: 'home-lobby', x: L.x, y: L.y, h: 2.4, key: 'E', label: 'Naar binnen', sub: why || 'Met de lift naar jullie flat', ring: true, dim: !!why };
   }

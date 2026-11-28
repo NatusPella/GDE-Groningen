@@ -29,7 +29,7 @@ import { lowWallAhead } from './elevation.js';
 import { drunkMove, drunkSteer } from './drunk.js';
 import { vaultDecision, vehicleHeight, roofSpot, onRoof, ledgeOfSolid, ledgeOfProp, ledgeSpot, onLedge, localToWorld, worldToLocal as worldToLocalV, standable, PERCH_SLIP_SPEED, PERCH_RIDE_MAX, perchThrown, perchCarryVelocity } from './vaultkit.js';
 
-import { inHomeFlat } from './home.js';
+import { inHomeFlat, lobbyDoorFirst } from './home.js';
 import { flyHeli, heliExitBlock } from './heliflight.js';
 import { flyPlane } from './planeflight.js';
 import { planeExitBlock } from './planecontrol.js';
@@ -928,6 +928,7 @@ export class Player {
   // One press of E: the nearest free vehicle (driving traffic included - its
   // driver gets yanked out) or a parked bike/scooter prop, whichever is closer.
   interact(world) {
+    if (lobbyDoorFirst(world)) return; // de deur van het portiek gaat voor (home.js tryHomeInteract, #1431)
     const v = findEnterableVehicle(this.x, this.y, this.sameLevel(world.vehicles));
     const pr = findRideableProp(this.x, this.y);
     if (pr && (!v || pr.dist < distToVehicleBody(v, this.x, this.y))) {
