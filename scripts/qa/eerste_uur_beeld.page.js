@@ -133,7 +133,7 @@ await stap('N1', 'reis', { at: [53.2150, 6.5620] });
 await stap('N3', 'reis', { at: [53.2340, 6.4900] });
 await stap('W1', 'thuis');
 await stap('N2', 'thuis');
-await stap('h2-scooters', 'reis', { at: [53.2412, 6.5326] });
+await stap('h2-scooters', 'reis', { at: [53.22961, 6.54585] });
 await stap('J1', 'thuis');
 await stap('h2-bon', 'reis', { at: [53.2180, 6.5710] });
 await stap('N4', 'reis', { at: [53.2108, 6.5658] });
