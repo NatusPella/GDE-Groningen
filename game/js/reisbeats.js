@@ -24,6 +24,8 @@ export const REISBEATS = {
   M13: { act: 3, from: 'Lauwersoog', to: 'Eemshaven', length: 43000, ride: 'lift', scene: 'M13.1' },
   // M16 ends at the Oldambtmeer, M17 starts at the Oosterdiep in Veendam (about 20 km)
   M17: { act: 4, from: 'Winschoten', to: 'Veendam', length: 20000, ride: 'lift' },
+  // 28-11: sinds de hoofdstukkenlijn volgt M18 (de camera's van Wiebelwerk in de Stad) direct op M17 in Veendam: ongeveer 24 km
+  M18: { act: 4, from: 'Veendam', to: 'Groningen', length: 24400, ride: 'lift' },
   // Wildervank to Bourtange by way of Ter Apel (about 45 km): the beat sits on the step that ends at Bourtange
   T4: { act: 4, from: 'Wildervank', to: 'Bourtange', length: 45000, ride: 'bus', scene: 'T4.1' },
   M21: { act: 4, from: 'Bourtange', to: 'Zuidhorn', length: 65000, ride: 'lift' },
