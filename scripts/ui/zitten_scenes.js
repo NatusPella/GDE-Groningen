@@ -21,7 +21,8 @@ const D = window.__debug; const w = D.world; const p = w.player; const map = w.m
 w.devInvuln = true; D.input.canLock = () => false; if (document.pointerLockElement) document.exitPointerLock();
 { const ss0 = document.querySelector('#start-screen'); if (ss0) ss0.style.display = 'none'; }
 const PM = await imp('pausemenu'); const DN = await imp('daynight');
-const SS = await imp('sitspots'); const IN = await imp('interiors'); const PARK = await imp('parkplekken');
+const SS = await imp('sitspots'); const IN = await imp('interiors'); const PARK = await imp('parkplekken'); const BUSY = await imp('busy');
+const FACM = await imp('facilities'); const KD = await imp('interiorkinds');
 const gh = (x, y) => (map.groundHeightAt ? map.groundHeightAt(x, y, 0) || 0 : 0);
 const fix = () => { w.clock = 14; w.wanted = 0; w.health = 62; w.weather = { active: false, timer: 1e9, kind: 'helder', peak: 0, intensity: 0, wet: 0, overcast: 0, mist: 0, windAngle: 0.9, elapsed: 0, duration: Infinity }; if (DN.refreshDayNight) DN.refreshDayNight(w); };
 const houd = setInterval(fix, 400);
@@ -57,6 +58,7 @@ const zitOp = async (seat, ev) => {
   await sleep(1500); p.x = a.x; p.y = a.y; p.angle = Math.atan2(seat.y - a.y, seat.x - a.x);
   const PR = await imp('sitactions');
   ev.tip = PR.sitPrompt(w) ? PR.sitPrompt(w).label : null;
+  ev.blok = SS.sitBlock(w, p); ev.bezig = BUSY.playerBusy(w).why; ev.hp = w.health;
   tap('e', 'KeyE');
   await sleep(1800);
   ev.zit = !!p.zit; ev.soort = p.zit && p.zit.kind; ev.gezondheid = Math.round(w.health);
@@ -78,19 +80,23 @@ await scene('bankje', async (ev) => {
   await shot('opgestaan', 1200);
 });
 
-const pandKiezen = async (pred, bij) => {
-  await jump(bij[0], bij[1], 5000);
+const CENTRUM = [-19, 15];
+// een pand met een plan: eerst erheen (de tegels en gevels laden), dan het pand dat het dichtst bij (x, y) ligt en voldoet
+const pandBij = async (x, y, pred, ev) => {
+  await jump(x, y, 5000);
   let near = [];
-  for (let t = 0; t < 12; t++) { near = map.buildingsNear(bij[0], bij[1], 220); if (near.filter((b) => b.entrance !== undefined).length > 20) break; await sleep(1500); }
-  near = near.slice().sort((a, c) => Math.hypot(a.pts[0][0] - bij[0], a.pts[0][1] - bij[1]) - Math.hypot(c.pts[0][0] - bij[0], c.pts[0][1] - bij[1]));
+  for (let t = 0; t < 12; t++) { near = map.buildingsNear(x, y, 80); if (near.filter((b) => b.entrance !== undefined).length > 5) break; await sleep(1500); }
+  near = near.slice().sort((a, c) => Math.hypot(a.pts[0][0] - x, a.pts[0][1] - y) - Math.hypot(c.pts[0][0] - x, c.pts[0][1] - y));
+  const kinds = {};
   for (const b of near) {
     const rec = IN.planForScene(b); const plan = rec && rec.ok ? rec.plan : null;
-    if (plan && pred(plan)) return { b, plan };
+    if (plan) kinds[plan.kind + '/' + (plan.sub || '')] = (kinds[plan.kind + '/' + (plan.sub || '')] || 0) + 1;
+    if (plan && pred(plan)) { ev.kinds = kinds; return { b, plan }; }
   }
+  ev.kinds = kinds; ev.nabij = near.length;
   return null;
 };
-const binnenZitten = async (ev, pred, bij, soorten) => {
-  const hit = await pandKiezen(pred, bij);
+const binnenZitten = async (ev, hit, soorten) => {
   if (!hit) { ev.ok = false; ev.fout = 'geen pand'; return; }
   const sp = IN.binnenplekInPand(w, hit.b);
   if (!sp) { ev.ok = false; ev.fout = 'geen plek binnen'; return; }
@@ -104,14 +110,25 @@ const binnenZitten = async (ev, pred, bij, soorten) => {
   seats.sort((a, c) => Math.hypot(a.x - sp.x, a.y - sp.y) - Math.hypot(c.x - sp.x, c.y - sp.y));
   await zitOp(seats[0], ev);
 };
-const CENTRUM = [-19, 15];
 await scene('cafe', async (ev) => {
-  await binnenZitten(ev, (pl) => pl.kind === 'horeca' && ['cafe', 'kroeg', 'restaurant', 'eetcafe'].includes(pl.sub || ''), CENTRUM, ['chair', 'stool', 'sofa', 'bench']);
+  // een café of kroeg uit de faciliteiten, het dichtst bij het centrum
+  const rij = FACM.FAC.all.map((f) => ({ f, k: KD.kindOfFacility(f) })).filter((o) => o.k && o.k.kind === 'horeca' && ['cafe', 'kroeg'].includes(o.k.sub) && Number.isFinite(o.f.x))
+    .sort((a, c) => Math.hypot(a.f.x - CENTRUM[0], a.f.y - CENTRUM[1]) - Math.hypot(c.f.x - CENTRUM[0], c.f.y - CENTRUM[1]));
+  ev.kandidaten = rij.length;
+  let hit = null;
+  for (const o of rij.slice(0, 6)) { hit = await pandBij(o.f.x, o.f.y, (pl) => pl.kind === 'horeca' && (pl.layout.items || []).some((i) => ['chair', 'stool', 'bench', 'sofa'].includes(i.type)), ev); if (hit) { ev.naam = o.f.name || ''; break; } }
+  await binnenZitten(ev, hit, ['chair', 'stool', 'sofa', 'bench']);
   await shot('zit', 2500);
   await standUp(); ev.opgestaan = !p.zit;
 });
 await scene('kerk', async (ev) => {
-  await binnenZitten(ev, (pl) => pl.kind === 'kerk', CENTRUM, ['pew', 'bench', 'chair']);
+  // een kerk (een gebouw van het type church/cathedral/chapel) het dichtst bij het centrum
+  const kerken = map.buildingsNear(CENTRUM[0], CENTRUM[1], 900).filter((b) => /church|cathedral|chapel/.test(b.type || '') && b.pts && b.pts[0])
+    .sort((a, c) => Math.hypot(a.pts[0][0] - CENTRUM[0], a.pts[0][1] - CENTRUM[1]) - Math.hypot(c.pts[0][0] - CENTRUM[0], c.pts[0][1] - CENTRUM[1]));
+  ev.kerken = kerken.length;
+  let hit = null;
+  for (const b of kerken.slice(0, 5)) { hit = await pandBij(b.pts[0][0], b.pts[0][1], (pl) => pl.kind === 'kerk' && (pl.layout.items || []).some((i) => i.type === 'pew'), ev); if (hit) break; }
+  await binnenZitten(ev, hit, ['pew', 'bench', 'chair']);
   await shot('zit', 2500);
   await standUp(); ev.opgestaan = !p.zit;
 });

@@ -16,7 +16,8 @@ import { liveInteriorList } from './interiors.js';
 import { interiorSeatProvider } from './interiorseats.js';
 import { updateDayNight } from './daynight.js';
 import { isPadActive } from './gamepad.js';
-import { registerSeatProvider, benchSeats } from './sitspots.js';
+import { registerSeatProvider, benchSeats, setMissionCalm } from './sitspots.js';
+import { activeStage } from './missions.js';
 import { setSitEnv, tryStandUp, trySit, updateSit } from './sitactions.js';
 
 const WALK_OPTS = { byPlayer: true, noWalls: true };
@@ -31,6 +32,11 @@ function freeFor(w, b) {
   };
 }
 
+// een missiestap waarin je alleen ergens heen loopt (geen tijdslimiet, geen klok, geen bewaking): daarbij mag je even gaan zitten
+setMissionCalm((w) => {
+  const st = activeStage();
+  return !!st && st.kind === 'goto' && !st.limit && !st.watch && !st.post && !st.distract && !st.fireworks && !(w.mission && w.mission.timeLeft != null);
+});
 setSitEnv({ freeFor, warp: (w, dt) => updateDayNight(dt, w), padActive: () => isPadActive() });
 // de bankjes van de kaart: pas op het moment van kijken, uit de al gebouwde tegels (geen kopie, geen draw call)
 registerSeatProvider((x, y, r) => furnitureBenchesNear(x, y, r + 1).flatMap((m) => benchSeats(m.x, m.y, (m.a || 0) + Math.PI / 2, m.key || '', m.key ? () => isPropBroken(m.key) : null)));

@@ -215,6 +215,13 @@ S.clearOutdoorSeats(); S.registerOutdoorSeats('1,1', S.seatsOfCell(items, [slotT
   geen('in de lucht', (w) => { w.player.z = 1; }, 'lucht');
   geen('filmpje', (w) => { w.cinematicHidePlayers = true; }, 'bezig');
   { const w = base(); w.time = 100; S.trackHurt(w, 100); w.time = 101; S.trackHurt(w, 80); eq(S.sitBlock(w, w.player), 'pijn', 'net geraakt'); }
+  // een rustige missiestap (alleen ergens heen lopen, geen klok) belet het zitten niet; een stap met klok of een andere soort wel
+  { const wm = base(); wm.mission = { phase: 'active', timeLeft: null };
+    S.setMissionCalm(() => true); ok(!S.sitBlock(wm, wm.player), 'een rustige missiestap: zitten mag'); ok(!!A.sitPrompt(wm), 'met toetstip');
+    wm.mission.timeLeft = 90; S.setMissionCalm((ww) => ww.mission.timeLeft == null); eq(S.sitBlock(wm, wm.player), 'missionPhase', 'met een klok: niet');
+    wm.mission.timeLeft = null; wm.wanted = 1; eq(S.sitBlock(wm, wm.player), 'druk', 'met sterren niet, ook niet in een rustige stap');
+    wm.wanted = 0; wm.sideJob = { active: true }; eq(S.sitBlock(wm, wm.player), 'sideJob', 'een bijbaan blijft altijd een reden');
+    S.setMissionCalm(null); wm.sideJob = null; eq(S.sitBlock(wm, wm.player), 'missionPhase', 'zonder koppeling geldt elke missie'); }
   // wie zit en een achtervolging krijgt, staat op
   const w = base(); const p = w.player; S.startSit(w, p, S.nearestFreeSeat(w, p));
   w.wanted = 1; A.updateSit(1 / 60, w); ok(!p.zit, 'sterren tijdens het zitten: je staat op');

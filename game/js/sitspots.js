@@ -15,7 +15,7 @@
 // ruimt zichzelf op als iemand wegvalt (zijn lichaam verdwijnt, dan zit er niemand meer).
 // Samen spelen: de gastheer beslist (de zitplekken bij zijn wereld, één verzoek tegelijk), maar dat is geen hostprivilege: een gast zit
 // precies zo als de host; zie figureSit en stepSit, en coopnet.js (event 'zit', veld `sit` in het spelerrecord van het snapshot).
-import { playerBusy } from './busy.js';
+import { playerBusy, BUSY_ALL } from './busy.js';
 import { hoofdspeler } from './players.js'; // het eigen lichaam via de leesbare ingang (#500)
 import { seatFree, zitterLive, zetZitKlok } from './terraceseats.js';
 
@@ -134,6 +134,12 @@ export function seatBusy(w, seat, who = null, hoofd = null) {
 
 // ---------------------------------------------------------------- mag je zitten?
 
+// Een missie die rustig loopt (een stap waarin je alleen ergens heen loopt, zonder klok, achtervolging of bewaking) belet het zitten niet:
+// anders kon je het hele begin van het verhaal niet even gaan zitten. sitplay.js legt de vraag aan missions.js; zonder koppeling geldt elke missie.
+let missionCalm = () => false;
+export function setMissionCalm(fn) { missionCalm = typeof fn === 'function' ? fn : () => false; }
+const BUSY_NO_MISSION = BUSY_ALL.filter((r) => r !== 'missionPhase' && r !== 'mission');
+
 // Waarom dit lichaam nu niet kan zitten (een korte sleutel), of null. Dezelfde regels voor de speler en voor een gast.
 export function sitBlock(w, b, o = {}) {
   if (!w || !b) return 'geen';
@@ -146,7 +152,7 @@ export function sitBlock(w, b, o = {}) {
   if ((w.wanted || 0) > 0) return 'druk';
   if (w.time != null && w.sitHurtAt != null && w.time - w.sitHurtAt < SIT_HURT_BLOCK_S && b === (o.hoofd || hoofdspeler(w))) return 'pijn';
   if (o.gast) { if (w.coopHold || b.wacht) return 'bezig'; }
-  else { const busy = playerBusy(w); if (busy.busy) return busy.why; }
+  else { const busy = playerBusy(w, w.mission && w.mission.phase === 'active' && missionCalm(w) ? BUSY_NO_MISSION : BUSY_ALL); if (busy.busy) return busy.why; }
   return null;
 }
 
