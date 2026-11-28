@@ -104,7 +104,8 @@ S['h12-hoving'] = {
     { on: 'Ik zeg niks', dt: 0.4, actor: 'bewaarder', walk: [[7.2, -2.6]], speed: 0.7 },
   ],
   shots: [
-    { on: 'De Gouden Eierbal staat', dt: 1.6, shot: 'insert', target: 'prop:vitrine', dist: 1.5, fov: 34 },
+    // de koepel onder het doek in beeld terwijl zij erover vertelt: zij en de koepel samen (zij blijft in beeld)
+    { on: 'De Gouden Eierbal staat', dt: 1.6, shot: 'cut', at: [1.6, -2.6, 1.55], look: 'mid:bewaarder,vitrine@1.1', fov: 40 },
     CLOSE('Op reis, met de trein', 'bewaarder', { dist: 1.3 }),
     CLOSE('Mijn opa stond', 'tammo', { dist: 1.2, fov: 26, side: -0.3 }),
   ],
@@ -407,7 +408,7 @@ S.J5 = {
   },
   props: {
     autootje: { kind: 'auto', at: [1.8, 4.6, 0], face: 0 },
-    limo: { kind: 'limo', at: [10.5, -5.0, 0], face: 150 },
+    limo: { kind: 'limo', at: [14.0, -7.5, 0], face: 120 },
     map: { kind: 'klembord', at: [3.8, -0.2, 1.1] },
     trommel: { kind: 'broodtrommel', at: [8.4, -2.9, 1.0], hidden: true },
   },
