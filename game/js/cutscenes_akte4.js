@@ -444,12 +444,26 @@ S['M26.outro'] = {
     rikus: { key: 'rikus', at: [4.4, 2], face: 190, anim: 'idle', bg: true, gest: ['talk', 'point'] },
     // Berend houdt zijn hand stil: hij telt pas als het gebeurt
     berend: { key: 'berend', at: [5.8, -2.2], face: 190, anim: 'idle', bg: true, gest: ['point', 'nod'] },
+    // de jury staat er nog (M26.18): Oma Trijntje, Mem en Jelle bij de kraam
+    mem: { key: 'mem', at: [2.2, -1.4], face: 170, anim: 'idle', gest: ['hips', 'nod'] },
+    trijntje: { key: 'trijntje', at: [1.6, -2.6], face: 160, anim: 'idle', gest: ['talk', 'shrug'] },
+    jelle: { key: 'jelle', at: [3.6, -0.6], face: 180, anim: 'idle', gest: ['hips', 'shrug'] },
+    // iemand uit het publiek roept 'Kus!'
+    kind: { key: 'kind', at: [6.4, -3.4], face: 170, anim: 'idle', bg: true, gest: ['cheer'] },
   },
   props: {},
   open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }],
   beats: [
     { on: 0, dt: 0.4, actor: 'rikus', walk: [[3.2, 1.6]], speed: 0.8 },
     { on: 'We schakelen over', actor: 'rikus', anim: 'point' },
+    { on: 'De Snackprijs gaat naar Grunn', actor: 'berend', anim: 'point' },
+    { on: 'De standplaats op de Vismarkt', actor: 'berend', anim: 'point' },
+    { on: 'Tam & Tes mag erop staan', actor: 'trijntje', anim: 'hips' },
+    { on: 'Dan weet ik wat er op de kaart komt', actor: 'tessa', anim: 'point' },
+    { on: 'De bal gaat terug', actor: 'mem', anim: 'nod' },
+    { on: 'En na afloop', actor: 'berend', anim: 'point' },
+    { on: 'De standplaatsen houd ik', actor: 'jelle', anim: 'hips' },
+    { on: 'Dat is mijn kleinzoon', actor: 'mem', anim: 'nod' },
     { on: 'Kus!', actor: 'kind', anim: 'cheer' },
     { on: 'Straks', actor: 'tessa', anim: 'laugh' },
     { on: 'Kon minder', actor: 'tammo', anim: 'shrug' },
@@ -459,8 +473,8 @@ S['M26.outro'] = {
   ],
   // een luchtige scène: de menigte roept, zij lacht het weg
   shots: [
-    { on: 'Straks', dt: 0.1, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.4, side: -0.45, fov: 28 },
-    { on: 'Kon veel minder', dt: 0.1, shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.4, side: 0.45, fov: 28 },
+    { on: 'Kon minder', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.25, side: -0.35, fov: 26 },
+    { on: 'Kon veel minder', dt: 0.1, shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.4, side: -0.45, fov: 28 },
   ],
   wide: WIDE([-4.8, 3.4, 2.8], [-2.8, 2.6, 2.1], 'mid:tammo,tessa@1'),
 };
@@ -795,27 +809,26 @@ S['M26.12'] = vote([
   { on: 'Tam & Tes. Drie van de vijf', actor: 'tammo', anim: 'nod' },
   { on: 'Drie tegen twee', actor: 'jelle', anim: 'shrug' },
 ]);
+// de uitslag (de ontknoping uit Jelles eigen verordening, 28-11) is lang: zonder de figuranten blijft het pakket voor gasten onder de netmaat (coopcut.js CUT_MAX_CHARS);
+// het slot van de uitslag (M26.18) speelt in de uitloop (S['M26.outro'])
+const UITSLAG_CAST = () => { const c = JURY_CAST(); for (const k of ['jury2', 'jury3', 'kind', 'rikus', 'jurylid']) delete c[k]; return c; };
+// regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); de uitslag
 S['M26.13'] = {
-  // regieronde #1325: de sprekers van voren over de schouder van wie ze aanspreken (geen achterhoofd, geen as-sprong); de uitslag
   coverage: 'ots',
-  cast: JURY_CAST(), props: {}, open: juryOpen,
+  cast: UITSLAG_CAST(), props: {}, open: juryOpen,
   beats: [
-    { on: 'Gerda. Jouw eierbal', actor: 'trijntje', anim: 'point' },
-    { on: 'Trijntje. Dat duurde', actor: 'mem', anim: 'laugh' },
-    { on: 'Ik hoef geen prijs', actor: 'mem', walk: [[1.8, -2.0]], speed: 0.8 },
     { on: 'Bezwaar. Mijn Verordening', actor: 'jelle', anim: 'point' },
     { on: 'Ik heb alle stukken gelezen', actor: 'hilda', anim: 'point' },
     { on: 'Artikel zes', actor: 'hilda', anim: 'talk' },
     { on: 'Samen', actor: 'tammo', anim: 'nod' },
     { on: 'Er ligt nog iets', actor: 'jelle', anim: 'shrug' },
+    { on: 'Gerda. Jouw eierbal', actor: 'trijntje', anim: 'point' },
+    { on: 'Trijntje. Dat duurde', actor: 'mem', anim: 'laugh' },
+    { on: 'Ik hoef geen prijs', actor: 'mem', walk: [[1.8, -2.0]], speed: 0.8 },
     { on: 'Een besluit van de voorzitter', actor: 'hayo', anim: 'talk' },
     { on: 'Helaas drie dagen', actor: 'jelle', anim: 'shrug' },
     { on: 'Hij praat Gronings', actor: 'tammo', anim: 'point' },
     { on: 'Dan is het ernstig', actor: 'tessa', anim: 'laugh' },
-    { on: 'De standplaats op de Vismarkt', actor: 'tessa', anim: 'cheer' },
-    { on: 'En na afloop', actor: 'berend', anim: 'point' },
-    { on: 'De standplaatsen houd ik', actor: 'jelle', anim: 'hips' },
-    { on: 'Dat is mijn kleinzoon', actor: 'mem', anim: 'nod' },
   ],
   shots: [], wide: JURY_WIDE,
 };

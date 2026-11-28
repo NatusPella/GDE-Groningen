@@ -21,7 +21,7 @@ function saveVoor(id, extra = {}) {
   const prior = STEPS.slice(0, k);
   const completed = prior.filter((s) => s.kind === 'mission').map((s) => missionIndexOf(s.mission));
   const kaarten = PARTS[STEPS[k].part].after ? [PARTS[STEPS[k].part].after] : [];
-  return { v: 1, money: 300, story: { v: 1, done: prior.map((s) => s.id), skipped: [], fails: {}, waived: [], voorschot: [], cards: kaarten, flags: prior.filter((s) => s.unlocks).map((s) => s.unlocks) }, missions: { index: completed.length ? Math.max(...completed) : 0, completed, seen: completed, medals: {} }, ...extra };
+  return { v: 1, money: 300, story: { v: 1, done: prior.map((s) => s.id), skipped: [], fails: {}, waived: [], voorschot: [], cards: kaarten, flags: ['hoofdstuklijn', ...prior.filter((s) => s.unlocks).map((s) => s.unlocks)] }, missions: { index: completed.length ? Math.max(...completed) : 0, completed, seen: completed, medals: {} }, ...extra };
 }
 const stapDone = (save, id) => { const k = STEPS.findIndex((s) => s.id === id); const d = new Set(save.story.done), c = new Set(save.missions.completed); return stepDone(k, (i) => d.has(i), (i) => c.has(i)); };
 // een échte v:1-save van vóór de tussenstappen (#845): de done-set kent A1/A2 nog niet
@@ -29,7 +29,7 @@ function saveV1(id, extra = {}) {
   const s = saveVoor(id, extra);
   // de stappen van toen, in de oude volgorde (T2 achter A1, de voetbalstappen achter M19: scripts/lib/oude_volgorde.mjs)
   const OUD = oudeVolgorde(STEPS), prior = OUD.slice(0, OUD.findIndex((q) => q.id === id));
-  s.story = { ...s.story, v: 1, done: prior.map((q) => q.id).filter((x) => !BETWEEN_STEPS.includes(x)) };
+  s.story = { ...s.story, v: 1, done: prior.map((q) => q.id).filter((x) => !BETWEEN_STEPS.includes(x)), flags: s.story.flags.filter((f) => f !== 'hoofdstuklijn') }; // een save van vóór de hoofdstuklijn kent de vlag niet
   s.missions = { ...s.missions, completed: prior.filter((q) => q.kind === 'mission').map((q) => missionIndexOf(q.mission)) };
   return s;
 }
@@ -38,7 +38,7 @@ const volgende = (save) => { const d = new Set(save.story.done), c = new Set(sav
 t('status: al gedaan, de stap waar je nu bent, of vooruit; onbekend of zonder spel is geen verhaal', () => {
   assert.equal(V.verhaalStatus(saveVoor('M06'), 'M06'), 'normaal');
   assert.equal(V.verhaalStatus(saveVoor('M02'), 'M06'), 'vooruit');
-  assert.equal(V.verhaalStatus(saveVoor('M07'), 'M06'), 'gedaan');
+  assert.equal(V.verhaalStatus(saveVoor('M11'), 'M06'), 'gedaan', 'M06 staat sinds H12 achter H11: de save vóór M11 heeft hem gedaan');
   assert.equal(V.verhaalStatus(saveVoor('M02'), 'M02'), 'normaal');
   assert.equal(V.verhaalStatus({}, 'M01'), 'vooruit', 'M00 (de opening) is er nog niet: de eerste missie springt mee');
   assert.equal(V.verhaalStatus({ money: 5 }, 'nietbestaand'), null);
@@ -48,44 +48,44 @@ t('status: al gedaan, de stap waar je nu bent, of vooruit; onbekend of zonder sp
 });
 
 t('dezelfde stand: de stap telt als gedaan, niets wordt overgeslagen, geen extra geld', () => {
-  const was = saveVoor('M06'); const kopie = klon(was);
-  const r = V.pasVerhaalToe(was, 'M06');
+  const was = saveVoor('M05'); const kopie = klon(was);
+  const r = V.pasVerhaalToe(was, 'M05');
   assert.deepEqual(was, kopie, 'de invoer blijft zoals hij was');
   assert.equal(r.status, 'normaal'); assert.deepEqual(r.overgeslagen, []); assert.equal(r.bonus, 0);
-  assert.ok(stapDone(r.save, 'M06')); assert.ok(r.save.missions.completed.includes(missionIndexOf('M06')));
-  assert.deepEqual(r.missies, [missionIndexOf('M06')], 'de missie-index voor zijn eigen prestaties (#429)');
-  assert.equal(volgende(r.save).id, 'M07');
+  assert.ok(stapDone(r.save, 'M05')); assert.ok(r.save.missions.completed.includes(missionIndexOf('M05')));
+  assert.deepEqual(r.missies, [missionIndexOf('M05')], 'de missie-index voor zijn eigen prestaties (#429)');
+  assert.equal(volgende(r.save).id, 'N10');
   assert.equal(r.save.money, 300, 'het geld is niet aan de verhaalstap: het deel van de beloning komt apart');
   assert.deepEqual(r.save.story.skipped, []);
-  assert.equal(V.pasVerhaalToe(r.save, 'M06'), null, 'dubbel toepassen verandert niets (idempotent)');
+  assert.equal(V.pasVerhaalToe(r.save, 'M05'), null, 'dubbel toepassen verandert niets (idempotent)');
 });
 
 t('al gedaan: niets te schrijven, de gast krijgt alleen de beloning', () => {
-  assert.equal(V.pasVerhaalToe(saveVoor('M08'), 'M06'), null);
-  assert.equal(V.pasVerhaalToe(saveVoor('M06'), 'onzin'), null);
-  assert.equal(V.pasVerhaalToe(null, 'M06'), null);
+  assert.equal(V.pasVerhaalToe(saveVoor('N10'), 'M05'), null);
+  assert.equal(V.pasVerhaalToe(saveVoor('M05'), 'onzin'), null);
+  assert.equal(V.pasVerhaalToe(null, 'M05'), null);
 });
 
 t('vooruit: de stappen ertussen zijn overgeslagen met een deel van het geld, de vlaggen en kaarten kloppen', () => {
   const was = saveVoor('M02'); const kopie = klon(was);
-  const r = V.pasVerhaalToe(was, 'M06');
+  const r = V.pasVerhaalToe(was, 'M05');
   assert.deepEqual(was, kopie);
   assert.equal(r.status, 'vooruit'); const alleenMissies = (l) => l.filter((id) => /^M[0-9]/.test(id)); // de tussenstappen N, T, A, J, F en V staan er ook tussen en zijn ook overgeslagen
-  assert.deepEqual(alleenMissies(r.overgeslagen), ['M02', 'M03', 'M05', 'M04']);
-  assert.deepEqual(alleenMissies(r.save.story.skipped), ['M02', 'M03', 'M05', 'M04'], 'overgeslagen, de opdracht zelf niet');
-  const loon = STEP_BY_ID.get('M02').reward + STEP_BY_ID.get('M03').reward + STEP_BY_ID.get('M04').reward + STEP_BY_ID.get('M05').reward;
+  assert.deepEqual(alleenMissies(r.overgeslagen), ['M02', 'M03']);
+  assert.deepEqual(alleenMissies(r.save.story.skipped), ['M02', 'M03'], 'overgeslagen, de opdracht zelf niet');
+  const loon = STEP_BY_ID.get('M02').reward + STEP_BY_ID.get('M03').reward;
   assert.ok(r.bonus > 0 && r.bonus <= loon / 2 + 20 && r.bonus % 5 === 0, 'de helft van de beloningen, op 5');
-  assert.deepEqual(r.missies, ['M02', 'M03', 'M05', 'M04', 'M06'].map(missionIndexOf), 'ook de overgeslagen missies zijn voor zijn eigen prestaties');
-  for (const id of ['M02', 'M03', 'M04', 'M05', 'M06']) assert.ok(stapDone(r.save, id), id);
-  assert.equal(volgende(r.save).id, 'M07');
-  assert.ok(r.save.missions.index === missionIndexOf('M07'), 'de volgende missie is de eerstvolgende open');
+  assert.deepEqual(r.missies, ['M02', 'M03', 'M05'].map(missionIndexOf), 'ook de overgeslagen missies zijn voor zijn eigen prestaties');
+  for (const id of ['M02', 'M03', 'M05']) assert.ok(stapDone(r.save, id), id);
+  assert.equal(volgende(r.save).id, 'N10');
+  assert.ok(r.save.missions.index === missionIndexOf('M09'), 'de volgende missie is de eerstvolgende open');
   const k = klon(r.save); assert.deepEqual(k, r.save, 'alles is gewone JSON');
 });
 
 t('een sprong vanuit een leeg spel (alleen de opening nog) en over een deelgrens: eindkaart en vlaggen mee', () => {
-  const r = V.pasVerhaalToe({}, 'M09');
+  const r = V.pasVerhaalToe({}, 'M11');
   assert.ok(r && r.save.story.flags.includes('zitmoi'), 'M08 zet de vlag zitmoi, ook als hij is overgeslagen');
-  assert.ok(stapDone(r.save, 'M00') && stapDone(r.save, 'T1') && stapDone(r.save, 'M09'));
+  assert.ok(stapDone(r.save, 'M00') && stapDone(r.save, 'T1') && stapDone(r.save, 'M11'));
   const nazomer = STEPS.find((s) => PARTS[s.part].after && stepAvailable(s));
   if (nazomer) { const q = V.pasVerhaalToe({}, nazomer.id); assert.ok(q.save.story.cards.includes(PARTS[nazomer.part].after), 'de eindkaart van het deel ervoor staat als gespeeld'); assert.ok(volgende(q.save).id !== PARTS[nazomer.part].after); }
 });
@@ -222,7 +222,7 @@ t('host plus twee gasten: dezelfde stand telt mee, wie nog niet zover is bevesti
   assert.equal(hw.coopNet.meedoen.keuze[2], 'ja'); assert.equal(b.coopMeedoenJa, 'M06');
   gelukt(hw); step(1);
   assert.ok(stapDone(a.save, 'M06') && a.save.story.skipped.length === 0, 'A: gedaan, niets overgeslagen');
-  assert.ok(stapDone(b.save, 'M06') && b.save.story.skipped.filter((id) => /^M[0-9]/.test(id)).join() === 'M02,M03,M05,M04', 'B: meegesprongen, tussenliggende stappen overgeslagen');
+  assert.ok(stapDone(b.save, 'M06') && b.save.story.skipped.filter((id) => /^M[0-9]/.test(id)).join() === STEPS.slice(STEPS.findIndex((q) => q.id === 'M02'), STEPS.findIndex((q) => q.id === 'M06')).filter((q) => q.kind === 'mission').map((q) => q.id).join(), 'B: meegesprongen, tussenliggende stappen overgeslagen (M06 staat sinds H12 achter H4 tot en met H11)');
   assert.ok(b.money > 0 && a.money > 0, 'beloning (deel) en voor B ook het geld van de overgeslagen missies');
   assert.ok(b.messages.some((m) => /meegesprongen naar Museumkraak\. [0-9]+ stappen ervoor zijn overgeslagen/.test(m)));
   assert.ok(a.messages.some((m) => /staat nu ook in jouw eigen verhaal als gedaan/.test(m)));
@@ -232,7 +232,7 @@ t('host plus twee gasten: dezelfde stand telt mee, wie nog niet zover is bevesti
 });
 
 t('wie nee zegt, een spoiler niet bevestigt of nooit werd gevraagd, krijgt geen verhaalstap; wie hem al deed alleen de beloning', () => {
-  const { hw, gs, step } = avond([saveVoor('M02'), saveVoor('M02'), saveVoor('M08')]);
+  const { hw, gs, step } = avond([saveVoor('M02'), saveVoor('M02'), saveVoor('M11')]);
   const [b, c, d] = [gs[0].gw, gs[1].gw, gs[2].gw];
   startM06(hw); step(1);
   druk(b, 'n'); druk(d, 'j'); step(1); // c zwijgt

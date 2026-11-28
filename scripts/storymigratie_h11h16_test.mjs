@@ -9,7 +9,7 @@
 // node scripts/storymigratie_h11h16_test.mjs
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, chapterLineMigrate, CHAPTER_LINE_FLAG } from '../game/js/storyarc.js';
-import { LEGACY_ORDER, LEGACY_ANCHOR, LEGACY_SCAN, legacyPos } from '../game/js/storylegacy.js';
+import { LEGACY_ORDER, LEGACY_ANCHOR, LEGACY_SCAN, LEGACY_MOVED, legacyPos } from '../game/js/storylegacy.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 
 let n = 0, fails = 0;
@@ -26,7 +26,7 @@ const LIJN = ['M07', 'M08', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'M04', 
   const a = idx(LIJN[0]);
   ok(a >= 0 && STEPS.slice(a, a + LIJN.length).map((s) => s.id).join() === LIJN.join(), 'H11 tot en met H16 en het slot staan aaneen in de volgorde van de hoofdstuklijn');
   ok(STEPS.slice(a + LIJN.length).map((s) => s.id).join() === 'M27,M28,M29,T5,M30,F6', 'de nazomer volgt direct op het slot');
-  ok(LIJN.every((id) => STEP_BY_ID.get(id).part === 'ontzet'), 'de stappen van het slot horen bij het laatste deel');
+  ok(LIJN.filter((id) => !NIEUW.includes(id)).every((id) => STEP_BY_ID.get(id).part), 'elke stap van het slot houdt zijn deel (de kaarten en de recap per deel blijven kloppen)');
   ok(new Set(STEPS.map((s) => s.id)).size === STEPS.length, 'geen stap staat twee keer');
 }
 // --- de nieuwe stappen
@@ -35,7 +35,7 @@ ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activi
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return ['reis', 'home', 'afscheid'].includes(s.goal.type) && s.scenes.includes(id) && script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 4); }), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-h11h16.md)');
 ok(NIEUW.filter((id) => STEP_BY_ID.get(id).goal.type !== 'afscheid').every((id) => STEP_BY_ID.get(id).lead && STEP_BY_ID.get(id).lead[1].length > 20), 'de stappen met een doel op de kaart hebben een lead');
 ok(NIEUW.every((id) => LEGACY_ANCHOR[id] && LEGACY_SCAN.has(id) && legacyPos(id) != null), 'elke nieuwe stap heeft een plek in de oude volgorde (storylegacy.js)');
-ok(['K3', 'J2', 'W2', 'T3', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5'].every((id) => LEGACY_SCAN.has(id) && LEGACY_ORDER.includes(id)), 'de verplaatste activiteiten worden in de oude volgorde gelezen');
+ok(['K3', 'J2', 'W2', 'T3', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5'].every((id) => LEGACY_MOVED.has(id) && LEGACY_ORDER.includes(id)), 'de verplaatste activiteiten staan in de oude volgorde en een verplaatste stap maakt een eerdere nooit moot');
 ok(LEGACY_ORDER.every((id) => id === 'J1' || STEP_BY_ID.has(id)), 'elke stap van de oude volgorde bestaat nog (J1 staat in H2)');
 ok(STEPS.every((s) => !s.mootAfter || idx(s.mootAfter) > idx(s.id)), 'mootAfter wijst nog steeds naar een latere stap');
 ok(STEP_BY_ID.get('h16-oudwoude').scenes.includes('h16-oudwoude.2') && script.scenes.some((q) => q.id === 'h16-oudwoude.2' && q.step === 'h16-oudwoude'), 'de scène na de aftiteling hoort bij het afscheid');
@@ -103,17 +103,17 @@ ok(migreert('M08') === 'h12-henk,h12-hoving', 'na M08 zijn de inschrijving en de
 ok(migreert('N10').includes('h11-mem') && migreert('N10').includes('h11-inschrijving'), 'na N10 (een stap na M08 in de oude volgorde) zijn de appjes van Mem en de inschrijving voorbij');
 ok(!migreert('M13').includes('K3') && !migreert('M14').includes('h13-bankje') && migreert('T3').includes('h13-bankje'), 'een activiteit blijft open tot een latere stap uit de oude volgorde gedaan is (K3 na M13, het bankje na T3)');
 {
-  // vooruit gespeeld: M14 is gehaald terwijl K3 (de nacht in het havenkantoor) nog openstond: K3 telt dan als gedaan (zoals de bestaande regel van storyarc.js)
+  // vooruit gespeeld: M14 is gehaald terwijl K3 (de nacht in het havenkantoor) nog openstond: K3 telt dan als gedaan (de bestaande regel van storyarc.js stepDone)
   const st = stand(OUD.indexOf('M13') + 1);
   st.done.add('M14'); st.passed.add(missionIndexOf(STEP_BY_ID.get('M14').mission));
-  ok(chapterLineMigrate(st.done, [], st.mp).includes('K3'), 'een missie die vooruit gespeeld is maakt de activiteit ervoor moot (K3 na een vooruit gespeelde M14)');
+  ok(stepDone(idx('K3'), (x) => st.done.has(x), st.mp), 'een missie die vooruit gespeeld is maakt de activiteit ervoor moot (K3 na een vooruit gespeelde M14)');
 }
 ok(migreert('E').includes('h16-oudwoude') && migreert('E').includes('h15-brief'), 'een oude save aan het einde van het slot slaat het afscheid en de brief over (de oude herinnering geldt)');
 ok(!migreert('F5').includes('h16-oudwoude'), 'een oude save na de stille scène (F5) krijgt het afscheid in Oudwoude nog te spelen');
 {
   const st = lezen(stand(OUD.indexOf('M12') + 1));
   const nx = volgende(st);
-  ok(nx.id === 'J1' || nx.id === 'M13', 'een oude save na M12 gaat gewoon door met zijn volgende stap (J1 of M13)', nx.id);
+  ok(!st.done.has(nx.id) && !NIEUW.includes(nx.id), 'een oude save na M12 gaat gewoon door met een stap die hij nog niet deed (de volgende in de nieuwe volgorde)', nx.id);
 }
 
 // --- geen geld, geen ontgrendeling, geen mijlpaalvlag door de nieuwe stappen

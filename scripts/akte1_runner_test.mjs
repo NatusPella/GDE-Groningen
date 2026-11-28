@@ -171,7 +171,7 @@ t('M03: de stappen van het Loket klinken, het wachten heeft een kaart en de teks
   const idx = M.getMissionDefs().findIndex((d) => d.label === 'Het Loket');
   const def = M.getMissionDefs()[idx];
   assert.ok(def.aaa && def.stages[1].kaart && def.stages[1].kaart.regels.length === 1, 'de kaart staat op het wachten');
-  assert.match(def.intro[1], /wachtnummer, haal formulier 7B/, 'de herschreven openingstekst (#987) is intact');
+  assert.match(def.intro[1], /wachtnummer, haal formulier 14-B/, 'de herschreven openingstekst (#987) is intact');
   assert.equal(M.missionDebug.start(w, idx), true);
   tik(w, 1); naarDoel(w); tik(w, 2);
   assert.ok(stappen(w) >= 1, 'de eerste stap (naar de hal) klinkt');

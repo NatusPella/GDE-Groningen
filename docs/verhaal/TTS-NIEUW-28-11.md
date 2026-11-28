@@ -638,3 +638,230 @@ Rang 4 heeft twee vormen: wie Z2 speelde krijgt alleen de regels hieronder; wie 
 | 6 | Wiebe | Ik sta aan de wal en ik schreeuw niet. Dit is een uitzondering. |
 | 6 | Tammo | Dat was bijna een gedicht. |
 | 6 | Wiebe | Zeg dat tegen niemand. |
+
+# Hoofdstuk 11 tot en met 16 en het slot: nieuwe en herschreven regels (28-11, #1380 tot en met #1387, #1397)
+
+Hoort bij de hoofdstuklijn H11 tot en met H16 en het slot. Gegenereerd uit `game/storydata/script.json` (bron: `docs/verhaal/nieuw/09-script-h11h16.md` en de herschreven scènes in `09-script-akte1.md` en `09-script-akte5.md`). **Er is geen audio gegenereerd**: alle regels hieronder blijven stil (tekst met ondertitel) tot de volgende opnameronde; `scripts/voice_coverage.mjs` telt ze als "alleen tekst (vrijgesteld)". Er zijn geen nieuwe sprekers: alle sprekers hebben al een stem of een plek op de lijst hierboven, behalve Beppe (zie hieronder). Regels die al een opname hadden en op een nieuwe plek staan (de grap van de opa in H12, "Ik wil bij jou blijven" in de stille scène) klinken dus wel en staan niet in de tabellen.
+
+**Nog te doen vóór opname:** (1) Beppe krijgt in #1397 een eigen stem (stemkaart en proefzin): haar regels in `h13-bankje`, `h15-jas` en de herinneringen in het afscheid zijn nu stil. (2) Tante Aaltje leest in het afscheid een briefje voor: de stem van de hoeve-ronde volstaat. (3) De muzikale finale van de aftiteling gebruikt bestaande muziek; een eigen stuk is een latere muziekronde (docs/verhaal/MUZIEKLIJST-21-11.md).
+
+## Nieuwe scènes
+
+### h11-mem: Appjes uit Friesland
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tessa | Gerda Terpstra, de oma van Jelle. Ze appt mij elke avond. | bestaande stem (Anita) |
+| Tammo | Tessa? Wie appt er zo laat? | bestaande stem |
+| Tessa | De oma van Jelle. Ze vraagt of we eten. | bestaande stem (Anita) |
+| Tammo | Zeg haar dat we eten. | bestaande stem |
+| Tessa | Dat heb ik gezegd. | bestaande stem (Anita) |
+| Tessa | De rest zeg ik morgen. Of overmorgen. | bestaande stem (Anita) |
+
+### h11-inschrijving: De Snackprijs: inschrijven
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Loketbediende | Inschrijving voor de Noordelijke Snackprijs. Eén eierbal, één formulier, één wagen. | bestaande stem |
+| Tessa | Een wagen hebben we nog niet. | bestaande stem (Anita) |
+| Loketbediende | Zonder wagen vervalt uw inschrijving. Dat staat onderaan, klein. | bestaande stem |
+| Tammo | Klein gedrukt telt ook. | bestaande stem |
+| Jelle Terpstra | De voorzitter van de Commissie stempelt de inschrijvingen zelf. Het is een eer. | bestaande stem |
+| Jelle Terpstra | Ingeschreven. Voor mijn… voor de Commissie. | bestaande stem |
+| Tessa | Hij zucht. | bestaande stem (Anita) |
+| Tammo | Dat deed hij nog niet. | bestaande stem |
+| Jelle Terpstra | Bezwaar tegen uw inschrijving kan. Het formulier ligt in een andere stad. | bestaande stem |
+| Loketbediende | Gefeliciteerd. U doet mee aan de Snackprijs. | bestaande stem |
+| Tammo | We hebben een auto. | bestaande stem |
+| Tessa | Zonder luik. | bestaande stem (Anita) |
+
+### h12-hoving: De bal onder het doek
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Mevrouw Hoving | De Gouden Eierbal staat onder dat doek. De uitslag van de Snackprijs valt op het Gronings Ontzet, het feest van de stad. | bestaande stem |
+| Tessa | Wie let er op de bal als u weg bent? | bestaande stem (Anita) |
+| Mevrouw Hoving | Het alarm. En de bewaker. Maar bewaker twee eet graag een koekje. | bestaande stem |
+| Tammo | Waar gaat u heen? | bestaande stem |
+| Mevrouw Hoving | Op reis, met de trein van meneer Terpstra. Met volpension. | bestaande stem |
+| Mevrouw Hoving | Wie de bal bewaart, tekent de uitslag. Dat geldt ook voor wie hem pakt. | bestaande stem |
+| Tessa | Dus wie hem steelt, wint. | bestaande stem (Anita) |
+| Mevrouw Hoving | Ik zei niets over stelen. | bestaande stem |
+| Tammo | Wij bewaken hem. | bestaande stem |
+| Tessa | Na het Ontzet brengen we hem terug. | bestaande stem (Anita) |
+
+### h12-henk: Het plan bij Garage Knalpot
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Henk | Henk Pol. Garage Knalpot. Ik ben de zwager van Berend, van de jury. | bestaande stem |
+| Henk | Jullie willen een bal pakken die niet van jullie is. Ik vraag niet waarom. | bestaande stem |
+| Tessa | Wij nemen hem mee om hem te bewaren. | bestaande stem (Anita) |
+| Henk | Dat is een mooie zin. Zeg hem ook tegen de politie. | bestaande stem |
+| Henk | Jij houdt de ladder. Zij leest de plattegrond. | bestaande stem |
+| Tammo | Ik houd de ladder. | bestaande stem |
+| Tessa | Ik lees de plattegrond. | bestaande stem (Anita) |
+| Henk | Zo ken ik jullie. Eén koekje. | bestaande stem |
+| Henk | En ik zet een zender in jullie auto. Voor als hij ooit gejat wordt. | bestaande stem |
+
+### h13-bankje: Beppe's bankje
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Beppe | Ga zitten, jonge. De duiven lopen niet weg. | nieuwe stem nodig (#1397) |
+| Tammo | Hoe gaat het, beppe? | bestaande stem |
+| Beppe | Goed. Ik word oud, dat is alles. | nieuwe stem nodig (#1397) |
+| Beppe | Kijk naar haar. Ze praat tegen de duiven. | nieuwe stem nodig (#1397) |
+| Tammo | Dat doet ze vaker. | bestaande stem |
+| Beppe | Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos. | nieuwe stem nodig (#1397) |
+| Tammo | Wat moet ik zeggen? | bestaande stem |
+| Beppe | Dat weet je zelf. Drink je thee. | nieuwe stem nodig (#1397) |
+
+### h14-perron: Het perron
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tammo | Tessa! | bestaande stem |
+| Tammo | Morgen. | bestaande stem |
+
+### h15-horloge: Een horloge terug
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Sjabbe | Het horloge van Tammo's opa. Gepand voor het luik. Ik heb niks gevraagd. | bestaande stem |
+| Tessa | Wat kost het om het terug te krijgen? | bestaande stem (Anita) |
+| Sjabbe | Wat het luik kostte. Plus een koekje van Henk. | bestaande stem |
+| Tessa | Zeg het hem niet. | bestaande stem (Anita) |
+| Sjabbe | Ik zeg nooit iets. Dat is mijn vak. | bestaande stem |
+
+### h15-jas: Een nieuwe jas
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Beppe | Ik heb een jas gekocht, jonge. Voor een feest. | nieuwe stem nodig (#1397) |
+| Tammo | Staat mooi. Welk feest? | bestaande stem |
+| Beppe | Dat zeg ik niet. Zeg het maar niet. | nieuwe stem nodig (#1397) |
+| Tammo | Waar is het feest? | bestaande stem |
+| Beppe | Waar jullie zijn. Ik kom op de bus. | nieuwe stem nodig (#1397) |
+
+### h15-brief: Post voor de heer en mevrouw
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tessa | "Aan de heer en mevrouw Wierenga-Mulder." | bestaande stem (Anita) |
+| Tessa | "Uw wagen staat zonder vergunning op een plek zonder naam. Bezwaartermijn: zes weken. Helaas drie dagen." | bestaande stem (Anita) |
+| Tammo | Hij denkt dat wij getrouwd zijn. | bestaande stem |
+| Tessa | Het is netjes geschreven. | bestaande stem (Anita) |
+
+### h16-oudwoude: Afscheid van Beppe
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tante Aaltje | Dit is Oudwoude, waar mijn moeder naar school ging. Hier wilde ze liggen. Dat staat vast. Dat staat vast. | bestaande stem |
+| Tante Aaltje | Ze ging 's nachts, rustig, met de soeppan nog warm. Dit lag op haar tafel. | bestaande stem |
+| Tante Aaltje | "Houd elkaar vast. – B." | bestaande stem |
+| Oma Trijntje | Ik kende haar één middag. Eén keuken, twee oma's. Dat was genoeg. | bestaande stem |
+| Mem Terpstra | Ze kookte zoals ze zweeg. Veel, en zonder te zeggen waarom. | bestaande stem |
+| Jelle Terpstra | Ik blijf hier staan. Dit is niet mijn kerk. | bestaande stem |
+| Beppe | Zij kijkt naar jou zoals jij naar de duiven kijkt. | nieuwe stem nodig (#1397) |
+| Beppe | Je tante zet jullie op één bank. Ik heb het haar gevraagd. | nieuwe stem nodig (#1397) |
+| Beppe | Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos. | nieuwe stem nodig (#1397) |
+| Tessa | Ze wilde dit. Dat wij samen zijn. Ze wist het eerder dan wij. | bestaande stem (Anita) |
+| Tammo | Dag, beppe. | bestaande stem |
+
+### h16-oudwoude.2: Na de aftiteling: post
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Jelle Terpstra | Aan de heer en mevrouw Wierenga-Mulder. Onderwerp: Gefeliciteerd. Bezwaartermijn: zes weken. Helaas drie dagen. | bestaande stem |
+| Mem Terpstra | Kom koffie. – M. | bestaande stem |
+| Tessa | Wierenga-Mulder. | bestaande stem (Anita) |
+| Tammo | Hij denkt dat we getrouwd zijn. | bestaande stem |
+| Tessa | Zes weken. | bestaande stem (Anita) |
+| Tammo | Of drie dagen. | bestaande stem |
+
+## Herschreven scènes (alleen de regels zonder opname)
+
+### M03.4: Het Loket: outro
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Loketbediende | Uw formulier 14-B ligt bij de voorzitter. Hij stempelt het zelf. Twee minuten. | bestaande stem |
+| Jelle Terpstra | Werkbewijs. In drievoud. Gestempeld. | bestaande stem |
+| Tessa | U staat aan onze kant van het loket. | bestaande stem (Anita) |
+| Jelle Terpstra | Ik sta aan alle kanten van alle loketten. Dat heet voorzitter zijn. | bestaande stem |
+| Jelle Terpstra | Bezwaar: zes weken. Helaas drie dagen. | bestaande stem |
+| Tammo | Zes weken of drie dagen? | bestaande stem |
+| Jelle Terpstra | Ja. | bestaande stem |
+| Loketbediende | Gefeliciteerd. U mag officieel werken. De rest regelt u zelf. | bestaande stem |
+| Tessa | Wij mogen officieel werken. | bestaande stem (Anita) |
+| Tammo | Dat voelt vreemd. | bestaande stem |
+| Tessa | Nu de Grote Markt: daar hoor je wat de stad doet. | bestaande stem (Anita) |
+
+### M26.13: Ontzet, net als in 1672: de uitslag
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Berend Bos | De jury is klaar. De Snackprijs gaat naar Tam & Tes. | bestaande stem |
+| Jelle Terpstra | Bezwaar. Mijn Verordening Eerste Aanvraag: de oudste aanvraag gaat voor. | bestaande stem |
+| Tessa | Welke aanvraag is dan de oudste? | bestaande stem (Anita) |
+| Hoofdagent Wolthuis | Ik heb alle stukken gelezen. Dat is mijn vak. | bestaande stem |
+| Hoofdagent Wolthuis | De oudste aanvraag voor een standplaats op de Vismarkt komt uit 1953. Twee aanvragen, dezelfde dag. | bestaande stem |
+| Hoofdagent Wolthuis | Eén van Trijntje Mulder-Boelens. Eén van Gerda Terpstra. | bestaande stem |
+| Jelle Terpstra | Dat is mijn oma. | bestaande stem |
+| Hoofdagent Wolthuis | Artikel zes, door de voorzitter zelf ondertekend: bij gelijke aanvragen werken de aanvragers samen op één standplaats. | bestaande stem |
+| Jelle Terpstra | Er ligt nog iets. Een Verzoek tot herziening 1953. Ik diende het drie jaar geleden in. | bestaande stem |
+| Hoofdagent Wolthuis | Het ligt onbehandeld op uw eigen bureau, meneer Terpstra. | bestaande stem |
+| Mem Terpstra | Wat staat erin, jonge? | bestaande stem |
+| Jelle Terpstra | Het originele juryformulier. Mijn oma scoorde hoger dan Trijntje. Het werd pas na de uitslag opgeteld. | bestaande stem |
+| Jelle Terpstra | De herziening vraagt de handtekening van de winnares. Ik durfde het haar niet te vragen. | bestaande stem |
+| Mem Terpstra | Ik hoef geen prijs. Ik hoef dat jij het zegt. | bestaande stem |
+| Oma Trijntje | Zo. Dat is gezegd. | bestaande stem |
+| Hayo Prins | Een besluit van de voorzitter van de Commissie: het Verzoek 1953 is toegewezen. Bezwaartermijn: zes weken. | bestaande stem |
+| Jelle Terpstra | Helaas drie dagen. | bestaande stem |
+
+### M26.18: Ontzet, net als in 1672: de standplaats
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Berend Bos | De Snackprijs gaat naar Grunn. Op het bordje in het museum komt een tweede naam: Gerda Terpstra, 1953. | bestaande stem |
+| Berend Bos | De standplaats op de Vismarkt is van de oudste aanvraag: van Trijntje en Gerda samen. | bestaande stem |
+| Oma Trijntje | Tam & Tes mag erop staan. Op onze plek. | bestaande stem |
+| Tessa | Dan weet ik wat er op de kaart komt. Oma's recept. En De Gerda, de eierbal van Mem Terpstra. | bestaande stem (Anita) |
+| Berend Bos | En na afloop ga ik naar de politie, over het museum. Ik was belegeraar, geen getuige. Nu wel. | bestaande stem |
+
+### M26.7: Ontzet, net als in 1672: Kus!
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Kind in het publiek | Kus! | bestaande stem (Kind) |
+| Tessa | Straks. | bestaande stem (Anita) |
+
+### M26.17: Ontzet, net als in 1672: de peiling
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Berend Bos | Ik tel pas als het gebeurt. | bestaande stem |
+
+### F3: Soep en eierbal
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tessa | En een tweede eierbal op de kaart van de wagen: De Gerda, naar Mem Terpstra. | bestaande stem (Anita) |
+| Mem Terpstra | Dat heb ik jou geleerd, famke. In Ljouwert, naast mijn fornuis. | bestaande stem |
+| Oma Trijntje | Naast de mijne. Dat mag. | bestaande stem |
+
+### F5: Een avond voor twee
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tessa | Het loopt vijf minuten voor. | bestaande stem (Anita) |
+| Tammo | De goede minuten. | bestaande stem |
+| Tammo | Je handschoen. | bestaande stem |
+| Tessa | Die zat al een zomer in je zak. | bestaande stem (Anita) |
+
+### E1: Epiloog
+
+| Spreker | Regel | Stem |
+|---|---|---|
+| Tammo | Op de achterkant staat: straks. Met een vinkje. | bestaande stem |

@@ -20,7 +20,7 @@ const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json
 const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek'];
 
 // --- de nieuwe volgorde van het begin
-ok(STEPS.slice(0, 23).map((s) => s.id).join() === 'M00,h1-vismarkt,M01,N1,N3,W1,N2,h2-scooters,J1,h2-bon,M02,N4,M03,h3-omroeper,h3-bert,M05,N10,h3-kiezelweek,N8,M04,M06,M07,M08', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 volgen tot H12 nog direct erna)');
+ok(STEPS.slice(0, 19).map((s) => s.id).join() === 'M00,h1-vismarkt,M01,N1,N3,W1,N2,h2-scooters,J1,h2-bon,M02,N4,M03,h3-omroeper,h3-bert,M05,N10,h3-kiezelweek,N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de zes nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20; }), 'elke nieuwe stap is een reisactiviteit met een scène en een lead, zonder beloning, kosten of vlag');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 7)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-akte1.md)');
@@ -31,7 +31,7 @@ ok(['N1', 'N3', 'N2', 'N10', 'N8', 'W1', 'h2-scooters', 'h2-bon', 'h3-kiezelweek
 const VERPLAATST = ['M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'J1'];
 const KOP_OUD = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8'];
 // de stappen van de hoofdstuklijn H4 tot en met H6 (28-11, storymigratie_h4h6_test) bestonden in een save van vóór H1 tot en met H3 nog niet; T2 en V1 tot en met V3 staan in de oude volgorde elders (scripts/lib/oude_volgorde.mjs)
-const NIEUW_H4H6 = ['h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord'];
+const NIEUW_H4H6 = ['h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude'];
 const REST = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !NIEUW.includes(id) && !NIEUW_H4H6.includes(id) && !VERPLAATST.includes(id) && id !== 'M00' && id !== 'M01');
 const OUD = [...KOP_OUD, ...REST];
 OUD.splice(OUD.indexOf('M13'), 0, 'J1'); // J1 stond tussen M12 en M13
@@ -86,7 +86,7 @@ const VERWACHT = [
   ['T1', 'M09', 'voorbij T1 geen N10, N8 of Kiezelweek meer: de stappen tellen als gedaan'],
 ];
 for (const [laatste, verwacht, naam] of VERWACHT) ok(na(laatste) === verwacht, naam, `${laatste} -> ${na(laatste)}`);
-ok(volgende(stand(OUD.indexOf('M13') )).id === 'M13' && !stepDone(idx('J1'), (x) => stand(OUD.indexOf('M13')).done.has(x), stand(OUD.indexOf('M13')).mp) === false, 'J1 is naar H2 verhuisd: een oude save voorbij M12 heeft hem als gedaan (geen herhaling, geen blokkade)');
+ok(volgende(stand(OUD.indexOf('M13'))).id !== 'J1' && stepDone(idx('J1'), (x) => stand(OUD.indexOf('M13')).done.has(x), stand(OUD.indexOf('M13')).mp), 'J1 is naar H2 verhuisd: een oude save voorbij M12 heeft hem als gedaan (geen herhaling, geen blokkade)');
 ok(volgende(stand(OUD.indexOf('M01') + 1)).id === 'N1' && !stepDone(idx('J1'), (x) => stand(OUD.indexOf('M01') + 1).done.has(x), stand(OUD.indexOf('M01') + 1).mp), 'een oude save na M01 speelt J1 nog in H2');
 
 // 3. een missie die vooruit gespeeld is (de speler pakte M05 al in de wereld) maakt de activiteiten ervoor moot (de bestaande regel van storyarc.js stepDone); M03 blijft zelf open

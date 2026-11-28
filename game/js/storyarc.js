@@ -7,7 +7,7 @@
 import * as NIEUW from './storyarc_nieuw.js';
 import { MISSION_IDS as BASIS_MISSION_IDS, RETIRED_STEPS as BASIS_RETIRED_STEPS } from './storyarc_basis.js';
 import { START_MONEY } from './economy.js';
-import { LEGACY_SCAN, legacyPos, legacyOk } from './storylegacy.js';
+import { LEGACY_ORDER, LEGACY_SCAN, LEGACY_MOVED, legacyPos, legacyOk } from './storylegacy.js';
 
 // The flag of a save that was made with the chapter line (28-11): its steps are in the order of STEPS. A save without it comes from the
 // release before; chapterLineMigrate reads that one in the old order once (scripts/storymigratie_h11h16_test.mjs). New games start with the flag.
@@ -78,7 +78,11 @@ export function stepDone(k, doneId, missionPassed) {
     for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) {
       if (step.mootNot && step.mootNot.includes(STEPS[j].id)) continue;
       if (!isAdded(step) && STEPS[j].kind !== 'mission') continue;   // a step that is not an added one is made moot by a passed mission only, as before
-      if ((doneId(STEPS[j].id) || passed(STEPS[j])) && legacyOk(step.id, STEPS[j].id)) return true; // a step that came before this one in the old order (and now stands behind it) never makes it moot (storylegacy.js)
+      if (!(doneId(STEPS[j].id) || passed(STEPS[j]))) continue;
+      // a step that the chapter line of H11 to H16 moved to the back counts by its place in the old order (storylegacy.js): from `mootAfter` on when the step names one,
+      // else only when it came after this step (M08 done says nothing about N10, which an old save still had ahead of it)
+      if (step.mootAfter && LEGACY_MOVED.has(STEPS[j].id) && legacyPos(step.mootAfter) != null && legacyPos(STEPS[j].id) != null) { if (legacyPos(STEPS[j].id) >= legacyPos(step.mootAfter)) return true; continue; }
+      if (legacyOk(step.id, STEPS[j].id)) return true;
     }
     return false;
   }
@@ -116,7 +120,8 @@ export function nextStoryStep(doneId, missionPassed, cardSeen, skip = null) {
 export function chapterLineMigrate(done, flags, missionPassed = () => false) {
   const has = (c, id) => (c instanceof Set ? c.has(id) : Array.isArray(c) && c.includes(id));
   if (has(flags, CHAPTER_LINE_FLAG)) return [];
-  const passedStep = (q) => has(done, q.id) || (q.kind === 'mission' && missionIndexOf(q.mission) >= 0 && missionPassed(missionIndexOf(q.mission)));
+  // a between-step that a v:1 save got closed (passedBetweenSteps) is no progress of the player: it says nothing about what he passed
+  const passedStep = (q) => (!BETWEEN_STEPS.includes(q.id) && has(done, q.id)) || (q.kind === 'mission' && missionIndexOf(q.mission) >= 0 && missionPassed(missionIndexOf(q.mission)));
   const out = [];
   for (const step of STEPS) {
     if (!LEGACY_SCAN.has(step.id) || has(done, step.id)) continue;
@@ -137,9 +142,14 @@ export function chapterLineMigrate(done, flags, missionPassed = () => false) {
 export const ADDED_STEPS = STEPS.filter(isAdded).map((s) => s.id);
 export function passedBetweenSteps(done, missionPassed = () => false) {
   const have = (id) => (done instanceof Set ? done.has(id) : done.includes(id));
-  const old = nextStoryStep(have, missionPassed, () => false, new Set([...BETWEEN_STEPS, ...ADDED_STEPS]));
-  const oldSteps = STEPS.filter((s) => !ADDED_STEPS.includes(s.id));
-  const next = old && !old.end ? oldSteps.findIndex((s) => s.id === old.id) : oldSteps.length;
+  // a v:1 save is read in the order of the release before the chapter line (storylegacy.js LEGACY_ORDER), not in the order of STEPS: the chapter line
+  // moved missions (M07 to M26) behind the loopbanen, which would close or keep open the wrong between-steps
+  const oldSteps = LEGACY_ORDER.map((id) => STEP_BY_ID.get(id)).filter((s) => s && !ADDED_STEPS.includes(s.id));
+  const passedOld = (q) => have(q.id) || (q.kind === 'mission' && missionIndexOf(q.mission) >= 0 && missionPassed(missionIndexOf(q.mission)));
+  const lastMission = oldSteps.reduce((m, q, i) => (q.kind === 'mission' && passedOld(q) ? i : m), -1);
+  // the first step of the old order this save has not passed (a between-step does not count; an activity before a passed mission is moot)
+  let next = oldSteps.findIndex((q, i) => !BETWEEN_STEPS.includes(q.id) && !passedOld(q) && (q.kind === 'mission' || i > lastMission));
+  if (next < 0) next = oldSteps.length;
   return BETWEEN_STEPS.filter((id) => {
     const k = oldSteps.findIndex((s) => s.id === id);
     if (k < 0) return false;

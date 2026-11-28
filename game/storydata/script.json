@@ -23202,7 +23202,21 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
-    },
+    }
+   ]
+  },
+  {
+   "id": "M26.18",
+   "title": "Ontzet, net als in 1672: de standplaats",
+   "act": 5,
+   "region": "Stad, Grote Markt",
+   "vehicle": "te voet",
+   "step": "M26",
+   "kind": "key",
+   "regie": [
+    "de uitslag, de hele Markt luistert. Berend leest de jury voor, Oma Trijntje en Mem staan naast elkaar, Jelle houdt zijn zonnebril in zijn hand."
+   ],
+   "lines": [
     {
      "speaker": "Berend Bos",
      "key": "berend",
@@ -26558,20 +26572,20 @@
   {
    "id": "h11-mem",
    "title": "Appjes uit Friesland",
-   "act": 5,
+   "act": 2,
    "region": "Stad, Paddepoel, de flat",
    "vehicle": "te voet",
    "step": "h11-mem",
    "kind": "key",
    "regie": [
-    "avond, de flat op de elfde verdieping. Tammo slaapt al, onder zijn deur brandt nog een lamp. Tessa zit op de rand van de bank met haar telefoon. Op het scherm een grijs profielplaatje met een rode sjaal: MEM."
+    "avond, de flat op de elfde verdieping. Tammo ligt al in zijn kamer, onder zijn deur brandt nog een lamp. Tessa zit op de rand van de bank met haar telefoon. Op het scherm een grijs profielplaatje met een rode sjaal: MEM."
    ],
    "lines": [
     {
      "speaker": "Mem",
      "from": "MEM",
      "to": "TESSA",
-     "text": "Pas op dysels, famke. – M.",
+     "text": "Pas op dysels, famke. Jelle weet niet dat ik jou schrijf. – M.",
      "tag": "NIEUW",
      "channel": "app-stil",
      "textOnly": true,
@@ -26581,7 +26595,7 @@
      "speaker": "Mem",
      "from": "MEM",
      "to": "TESSA",
-     "text": "Eet je goed? En de jongen? Zeg dat hij eet. Heb je een jas? – M.",
+     "text": "Eet je goed? En de jongen? Heb je een jas? – M.",
      "tag": "NIEUW",
      "channel": "app-stil",
      "textOnly": true,
@@ -26590,16 +26604,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Mem. Gerda Terpstra, de oma van Jelle. Ik logeerde elke zomer naast haar, in Ljouwert.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Ze appt mij, niet hem. En ze maakt zich zorgen om míj.",
+     "text": "Gerda Terpstra, de oma van Jelle. Ze appt mij elke avond.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -26616,7 +26621,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Niemand. Een buurvrouw van vroeger.",
+     "text": "De oma van Jelle. Ze vraagt of we eten.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -26625,7 +26630,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Slaap lekker.",
+     "text": "Zeg haar dat we eten.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -26633,7 +26638,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Slaap lekker.",
+     "text": "Dat heb ik gezegd.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -26652,7 +26657,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Morgen zeg ik het hem. Of overmorgen.",
+     "text": "De rest zeg ik morgen. Of overmorgen.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -26663,14 +26668,14 @@
   {
    "id": "h11-inschrijving",
    "title": "De Snackprijs: inschrijven",
-   "act": 5,
+   "act": 2,
    "region": "Stad, het Loket bij de Grote Markt",
    "vehicle": "te voet",
    "step": "h11-inschrijving",
    "kind": "key",
    "regie": [
     "ochtend. Het Loket. Boven het glas hangt een nieuw bord: INSCHRIJVING NOORDELIJKE SNACKPRIJS. De loketbediende zit achter het glas, naast haar op een te grote stoel Jelle met zijn zonnebril. Hij houdt een stempel boven het kussen.",
-    "Jelle zucht, kort en diep. Hij stempelt. De stempel doet klap. Hij kijkt even naar de klok."
+    "Jelle zucht, een lange zucht. Hij stempelt, de stempel doet klap en hij kijkt even naar de klok."
    ],
    "lines": [
     {
@@ -26768,7 +26773,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "We hebben een Escapade.",
+     "text": "We hebben een auto.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -26787,7 +26792,7 @@
   {
    "id": "h12-hoving",
    "title": "De bal onder het doek",
-   "act": 5,
+   "act": 1,
    "region": "Stad, Groninger Museum",
    "vehicle": "te voet",
    "step": "h12-hoving",
@@ -26942,7 +26947,7 @@
   {
    "id": "h12-henk",
    "title": "Het plan bij Garage Knalpot",
-   "act": 5,
+   "act": 1,
    "region": "Stad, Garage Knalpot",
    "vehicle": "te voet",
    "step": "h12-henk",
@@ -27020,7 +27025,7 @@
     {
      "speaker": "Henk",
      "key": "henk",
-     "text": "En ik zet een zender in de Escapade. Voor als hij ooit gejat wordt.",
+     "text": "En ik zet een zender in jullie auto. Voor als hij ooit gejat wordt.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -27030,7 +27035,7 @@
   {
    "id": "h13-bankje",
    "title": "Beppe's bankje",
-   "act": 5,
+   "act": 3,
    "region": "Westerkwartier, Beppe's tuin",
    "vehicle": "te voet",
    "step": "h13-bankje",
@@ -27109,7 +27114,7 @@
   {
    "id": "h14-perron",
    "title": "Het perron",
-   "act": 5,
+   "act": 4,
    "region": "Veendam, Station Veendam",
    "vehicle": "te voet",
    "step": "h14-perron",
@@ -27331,7 +27336,7 @@
    "id": "h16-oudwoude",
    "title": "Afscheid van Beppe",
    "act": 5,
-   "region": "Oudwoude, het kerkje en de begraafplaats",
+   "region": "Oudwoude, de begraafplaats",
    "vehicle": "geen voertuig",
    "step": "h16-oudwoude",
    "kind": "key",

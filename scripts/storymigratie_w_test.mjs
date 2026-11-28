@@ -4,6 +4,7 @@
 // Zelfde techniek als storymigratie_k_test. node scripts/storymigratie_w_test.mjs
 import fs from 'node:fs';
 import { STEPS, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf } from '../game/js/storyarc.js';
+import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 
 let n = 0, fails = 0;
@@ -14,13 +15,13 @@ const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json
 const scenes = new Map(script.scenes.map((s) => [s.id, s]));
 
 ok(W.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'W1 en W2 zijn toegevoegde stappen');
-ok(STEPS.filter((s) => s.kind === 'mission').map((s) => s.id).join() === ['M01', 'M02', 'M03', 'M05', 'M04', ...[...Array(25)].map((_, i) => 'M' + String(i + 6).padStart(2, '0'))].join(), 'de dertig missies staan in de volgorde van de hoofdstuklijn (28-11: M05 staat voor M04, de rest ongewijzigd)');
-ok(idx('W1') < idx('N4') && idx('N4') < idx('M03') && idx('J2') < idx('W2') && idx('W2') < idx('M15'), 'de stappen staan op hun invoegpunt');
+ok((() => { const m = STEPS.filter((s) => s.kind === 'mission').map((s) => s.id); const lijn = ['M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30']; return m.length === 30 && m.slice(0, 4).join() === 'M01,M02,M03,M05' && m.slice(-lijn.length).join() === lijn.join(); })(), 'de dertig missies staan in de volgorde van de hoofdstuklijn (28-11): H1 tot en met H3 eerst, H11 tot en met H16 en het slot achteraan');
+ok(idx('W1') < idx('N4') && idx('N4') < idx('M03') && idx('J2') < idx('W2') && idx('W2') < idx('T3'), 'de stappen staan op hun invoegpunt');
 ok(W.every((id) => { const s = STEPS[idx(id)]; return s.kind === 'activity' && s.built && s.added === true && !s.reward && !s.cost && !s.unlocks && s.scenes.includes(id); }), 'elke nieuwe stap is een activiteit met een scène, zonder beloning, kosten of vlag');
 ok(STEPS[idx('W1')].goal.type === 'home' && STEPS[idx('W1')].homeScene.id === 'W1' && STEPS[idx('W1')].homeScene.clock === 2.5, 'W1 speelt thuis om half drie');
 ok(STEPS[idx('W2')].goal.type === 'reis' && STEPS[idx('W2')].goal.scene === 'W2' && STEPS[idx('W2')].goal.r >= 250, 'W2 speelt zijn scène bij aankomst op een reisdoel');
 ok(W.every((id) => STEPS[idx(id)].lead && STEPS[idx(id)].lead[1].length > 20), 'elke stap heeft een lead');
-ok(STEPS[idx('W1')].part === 'kop' && STEPS[idx('W2')].part === 'staart', 'W1 hoort bij akte 1, W2 bij akte 3');
+ok(STEPS[idx('W1')].part === 'kop' && STEPS[idx('W2')].part === 'staart', 'W1 hoort bij akte 1, W2 bij akte 3 (de stap staat sinds H13 achteraan, het deel blijft)');
 
 for (const id of W) {
   const sc = scenes.get(id);
@@ -34,7 +35,7 @@ ok(sprekers('W1').size === 2 && sprekers('W2').has('Durk') && sprekers('W2').has
 ok(scenes.get('W1').lines.some((l) => /thuis met wielen/i.test(l.text)) && scenes.get('W1').lines.some((l) => /Jij bakt/.test(l.text)), 'W1: het motief, Tessa bakt en Tammo rijdt');
 ok(scenes.get('W2').lines.some((l) => /Jelle koopt, wij beheren/.test(l.text)) && scenes.get('W2').lines.some((l) => /drievoud/.test(l.text)), 'W2: Jelle koopt het pand, het formulier in drievoud is zijn eigen wapen');
 
-const OUD = STEPS.filter((s) => !W.includes(s.id));
+const OUD = oudeVolgorde(STEPS).filter((s) => !W.includes(s.id));
 const saveTot = (laatste) => {
   const k = OUD.findIndex((s) => s.id === laatste);
   const done = new Set(OUD.slice(0, k + 1).map((s) => s.id));
@@ -44,7 +45,7 @@ const saveTot = (laatste) => {
 const huidige = (laatste) => { const s = saveTot(laatste); return nextStoryStep((id) => s.done.has(id), s.mp, () => false); };
 ok(huidige('N4').id === 'W1', 'een oude save na N4 krijgt Half drie (W1) te spelen', huidige('N4').id);
 ok(huidige('M03').id !== 'W1', 'een oude save voorbij M03 herhaalt W1 niet', huidige('M03').id);
-ok(huidige('J2').id === 'W2', 'een oude save na J2 krijgt het bord in Delfzijl (W2) te spelen', huidige('J2').id);
+ok(huidige('J2').id === 'M15' && !saveTot('J2').done.has('W2'), 'een oude save na J2 krijgt het bord in Delfzijl (W2) nog te spelen (hij staat in H13; M15 in H9 komt eerst)', huidige('J2').id);
 ok(huidige('M15').id !== 'W2', 'een oude save voorbij M15 herhaalt W2 niet', huidige('M15').id);
 const s21 = saveTot('M21');
 ok(W.every((id) => stepDone(idx(id), (x) => s21.done.has(x), s21.mp)), 'een save voorbij M21 heeft alle W-stappen als gedaan (geen blokkade)');

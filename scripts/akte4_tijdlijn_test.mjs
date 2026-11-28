@@ -8,7 +8,9 @@ let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log(`FAIL ${m}`); } };
 const DAG = { maandag: 1, dinsdag: 2, woensdag: 3 };
 const DEEL = [[/lunchtijd/, 2], [/vroege avond|late middag/, 4], [/middag/, 3], [/ochtend|vroege ochtend/, 1], [/avond/, 5], [/nacht/, 6]];
-const zuid = STEPS.filter((s) => s.part === 'zuid' && s.scenes && s.scenes.length);
+// de regie van de scènes volgt de dagen van het oorspronkelijke verhaal: de stappen staan sinds de hoofdstuklijn (28-11) in een andere volgorde, dus lezen we ze in de volgorde van storylegacy.js
+const { legacyPos } = await import('../game/js/storylegacy.js');
+const zuid = STEPS.filter((s) => s.part === 'zuid' && s.scenes && s.scenes.length && legacyPos(s.id) != null).sort((a, b) => legacyPos(a.id) - legacyPos(b.id));
 let last = 0, lastId = '';
 let gelezen = 0;
 for (const st of zuid) {

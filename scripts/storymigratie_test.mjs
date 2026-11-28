@@ -12,9 +12,9 @@ const idx = (id) => STEPS.findIndex((s) => s.id === id);
 ok([...ADDED_STEPS].filter((id) => /^N/.test(id)).sort((a, b) => a.slice(1) - b.slice(1)).join() === 'N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12', 'twaalf nieuwe stappen N');
 ok([...ADDED_STEPS].filter((id) => /^J/.test(id)).sort().join() === 'J1,J2,J3,J4,J5,J6', 'zes nieuwe stappen J (Jelle en de romantiek)');
 ok(ADDED_STEPS.filter((id) => /^F/.test(id)).join() === 'F1,F2,F3,F4,F5,F6', 'zes slotstappen F1 tot en met F6 (verhaal-eind)');
-ok(STEPS.filter((s) => s.kind === 'mission').map((s) => s.id).join() === ['M01', 'M02', 'M03', 'M05', 'M04', ...[...Array(25)].map((_, i) => 'M' + String(i + 6).padStart(2, '0'))].join(), 'de dertig missies staan in de volgorde van de hoofdstuklijn (28-11: M05 staat voor M04, de rest ongewijzigd)');
+ok((() => { const m = STEPS.filter((s) => s.kind === 'mission').map((s) => s.id); const lijn = ['M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30']; return m.length === 30 && m.slice(0, 4).join() === 'M01,M02,M03,M05' && m.slice(-lijn.length).join() === lijn.join(); })(), 'de dertig missies staan in de volgorde van de hoofdstuklijn (28-11): H1 tot en met H3 eerst, H11 tot en met H16 en het slot achteraan');
 // hoofdstuklijn 28-11: N1 tot en met W1 staan voor M02 (H1 voor H2), N10 en N8 in H3 voor M04 en M06
-ok(idx('N1') < idx('M02') && idx('M02') < idx('N4') && idx('N4') < idx('M03') && idx('M05') < idx('N10') && idx('N8') < idx('M04') && idx('N8') < idx('T1') && idx('N5') < idx('M10') && idx('T2') < idx('N6') && idx('N6') < idx('N5') && idx('N10') < idx('N8') && idx('A1') < idx('N11') && idx('N11') < idx('N12') && idx('N6') < idx('N11') && idx('M18') < idx('N9') && idx('N9') < idx('M19'), 'de stappen staan op hun invoegpunt (N9 in akte 4, N10 tot en met N12 in akte 2)');
+ok(idx('N1') < idx('M02') && idx('M02') < idx('N4') && idx('N4') < idx('M03') && idx('M05') < idx('N10') && idx('N8') < idx('M04') && idx('N8') < idx('T1') && idx('N5') < idx('M10') && idx('T2') < idx('N6') && idx('N6') < idx('N5') && idx('N10') < idx('N8') && idx('A1') < idx('N11') && idx('N11') < idx('N12') && idx('N6') < idx('N11') && idx('N9') < idx('M18'), 'de stappen staan op hun invoegpunt (N9 in H10, N10 tot en met N12 in H7)');
 ok(ADDED_STEPS.every((id) => { const s = STEPS.find((x) => x.id === id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && (!s.unlocks || ['D2', 'L1', 'Z1', 'Z2'].includes(id)); }), 'elke nieuwe stap is een activiteit zonder beloning, kosten of vlag (alleen D2 zet de vlag vervoer, L1 de vlag ballon en Z1 en Z2 de vlaggen water en binnenvaart: een oude save heeft ze niet, dus krijgt de terugblik, vervoer.js, airstory.js en boatcareer.js)');
 
 // een save van vóór de epic: alleen de oude stappen gedaan
@@ -51,7 +51,7 @@ ok(huidige('M30') && huidige('M30').id === 'F6', 'een uitgespeelde oude save kri
 // de slotstappen F1 tot en met F5
 ok(idx('M21') < idx('F1') && idx('F1') < idx('M22') && idx('M22') < idx('F2') && idx('F2') < idx('M23') && idx('M26') < idx('F3') && idx('F3') < idx('F4') && idx('F4') < idx('F5') && idx('F5') < idx('E') && idx('M30') < idx('F6'), 'F1 tot en met F6 staan op hun invoegpunt');
 ok(huidige('M21').id === 'F1', 'een oude save vóór M22 krijgt de ontdekking van de wagen (F1) te spelen', huidige('M21').id);
-ok(huidige('M22').id === 'F2' && huidige('M23').id === 'M24', 'voorbij M22 komt F2 nog, voorbij M23 niet meer', `${huidige('M22').id} ${huidige('M23').id}`);
+ok(huidige('M22').id === 'h15-horloge' && huidige('M23').id === 'M24', 'voorbij M22 komt F2 nog, voorbij M23 niet meer', `${huidige('M22').id} ${huidige('M23').id}`);
 ok(huidige('M26').id === 'F3', 'een oude save die M26 net haalde krijgt de verzoening en de avond (F3 tot en met F5) nog te spelen', huidige('M26').id);
 ok(!/^F/.test(String(huidige('E').id)), 'voorbij E geen herhaling van F3 tot en met F5', String(huidige('E').id));
 ok(milestoneFlagsForDone(new Set(['M00', 'F1'])).join() === 'wagen:idee,wagen:menu,wagen:stek,wagen:team' && !milestoneFlagsForDone(new Set(['M21', 'F1'])).includes('wagen:naam'), 'F1 geeft geen wagen-vlag: de naam komt pas met het luik (M22)');
@@ -61,7 +61,7 @@ ok(huidige('M18').id === 'N9', 'een oude save na M18 (de voetbalaanloop van H6 s
 ok(huidige('M19').id === 'J6' && huidige('M17').id === 'J4', 'voorbij M19 geen herhaling van N9 (de volgende is J6 van Jelle), vóór M18 volgt J4', `${huidige('M19').id} ${huidige('M17').id}`);
 const s19 = saveTot('M19');
 ok(stepDone(idx('N9'), (x) => s19.done.has(x), s19.mp), 'N9 telt als gedaan voor een save voorbij M19 (geen blokkade)');
-ok(milestoneFlagsForDone(new Set(['M00', 'N10', 'N11', 'N12'])).join() === 'wagen:idee,wagen:menu' && milestoneFlagsForDone(new Set(['M00', 'N9'])).join() === 'wagen:idee,wagen:menu,wagen:stek', 'N9 en N10 tot en met N12 geven alleen de vlaggen van de missies ervoor (menu na M08, stek na M13), nooit een eigen vlag');
+ok(milestoneFlagsForDone(new Set(['M00', 'N10', 'N11', 'N12'])).join() === 'wagen:idee' && milestoneFlagsForDone(new Set(['M00', 'N9'])).join() === 'wagen:idee', 'N9 en N10 tot en met N12 geven alleen de vlaggen van de stappen ervoor (het menu M08 en de stek M13 staan sinds H11 en H13 erachter), nooit een eigen vlag');
 
 // geen dubbele beloning: de mijlpaalvlaggen en het tussenstuk reageren niet op de nieuwe stappen
 ok(milestoneFlagsForDone(new Set(['M00', 'N1', 'N2'])).join() === 'wagen:idee', 'de nieuwe stappen geven geen wagen-vlaggen');

@@ -454,6 +454,9 @@ JELLE: …Valt mie nait of. [BEHOUDEN]
 TAMMO: Hij praat Gronings. [BEHOUDEN]
 TESSA: Dan is het ernstig. [BEHOUDEN]
 JELLE: Better as ús. Net fertelle. [BEHOUDEN]
+
+## [M26.18] Ontzet, net als in 1672: de standplaats – Stad, Grote Markt – te voet
+(regie: de uitslag, de hele Markt luistert. Berend leest de jury voor, Oma Trijntje en Mem staan naast elkaar, Jelle houdt zijn zonnebril in zijn hand.)
 BEREND: De Snackprijs gaat naar Grunn. Op het bordje in het museum komt een tweede naam: Gerda Terpstra, 1953. [NIEUW]
 BEREND: De standplaats op de Vismarkt is van de oudste aanvraag: van Trijntje en Gerda samen. [NIEUW]
 OMA TRIJNTJE: Tam & Tes mag erop staan. Op onze plek. [NIEUW]

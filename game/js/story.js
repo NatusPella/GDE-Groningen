@@ -724,7 +724,7 @@ const TERUGBLIK = [
   ['De Krolbrug', 'stond open. Niemand weet waarom'],
   ['Het horloge van opa', 'liep vijf minuten voor. De goede minuten'],
   ['Eén koekje', 'Henk zei niks'],
-  ['Elf seconden', 'Berend telde mee'],
+  ['Straks', 'met een vinkje'],
   ['Soep met een eierbal', 'Grunn en Fryslân aan één tafel'],
   ['De duiven', 'stonden weer in de rij'],
   // de aftiteling van het slot (28-11): grappen uit het hele verhaal, elk met een herkomst in het script (scripts/akte5_slot_test.mjs)
@@ -1039,7 +1039,7 @@ function updateCredits(dt, w) {
   if (moment === 'slotbeeld') {
     if (!playSlotbeeld()) return;
     state.flags.add('credits');
-    phone(SERIES, 'Alles gedaan. Echt alles. Grunn is van jou. De aftiteling staat nog steeds bij Overzicht.', 8);
+    phone(SERIES, 'Alles gedaan. Echt alles. Grunn is van jou. Klap je telefoon open: de aftiteling staat bij Overzicht.', 8);
     return;
   }
   if (!playCredits()) return;

@@ -5,14 +5,25 @@
 //
 // LEGACY_ORDER   every step id of that release, in its order (append-only: it describes a release that is out)
 // LEGACY_ANCHOR  a step that did not exist then: [legacy step, offset], read as "it would have stood right there" (offset -0.5 is
-//                just before the step, +0.5 just behind it); only the steps of H11 to H16 and the slot are listed here
-// LEGACY_SCAN    the steps whose passing is read purely in the legacy order, wherever they stand in the new one (the moved activities and
-//                the new steps of H11 to H16 and the slot). Other steps keep the array rule of storyarc.js (with `mootAfter`), but a mission
-//                that came earlier in the old order never makes them moot (legacyOk).
+//                just before the step, +0.5 just behind it); the new steps of H1 to H3 (they decide against the moved steps) and of H11 to H16 and the slot
+// LEGACY_SCAN    the steps whose passing is read purely in the legacy order, once, when an old save is loaded (storyarc.js chapterLineMigrate): the
+//                new steps of H11 to H16 and the slot (an old save never saw them). The moved activities (K3, J2, ...) need nothing: an old save has them in
+//                its done list, and for a mission played ahead the array rule of stepDone (with legacyOk) decides.
+// LEGACY_MOVED   every step that the chapter line of H11 to H16 moved to the back (the missions M07 to M26, their activities and the new steps). Other
+//                steps keep the array rule of storyarc.js (with `mootAfter`), but a moved step that came earlier in the old order and now stands behind
+//                them never makes them moot (legacyOk): M08 done says nothing about N10, which an old save still had ahead of it.
 // scripts/storymigratie_h11h16_test.mjs
 export const LEGACY_ORDER = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'T1', 'M09', 'N5', 'K1', 'M10', 'A1', 'N11', 'N12', 'N6', 'N7', 'T2', 'M11', 'K2', 'M12', 'J1', 'M13', 'K3', 'M14', 'J2', 'W2', 'T3', 'M15', 'M16', 'A2', 'J3', 'M17', 'J4', 'M18', 'N9', 'J5', 'M19', 'J6', 'V1', 'V2', 'V3', 'T4', 'M20', 'M21', 'F1', 'M22', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'E', 'M27', 'M28', 'M29', 'T5', 'M30', 'F6'];
 
 export const LEGACY_ANCHOR = {
+  // H1 to H3 (#1368 #1369 #1370): new steps; a moved step (M04 and further) may make them moot when it stood behind them in the old order
+  'h1-vismarkt': ['M00', 0.5],
+  'h2-scooters': ['N2', 0.5],
+  'h2-bon': ['N4', 0.5],
+  'h3-omroeper': ['M03', 0.5],
+  'h3-bert': ['M03', 0.6],
+  'h3-kiezelweek': ['N10', 0.5],
+  // H11 to H16 and the slot (#1380 to #1387, #1397)
   'h11-mem': ['M08', 0.5],
   'h11-inschrijving': ['M08', 0.6],
   'h12-hoving': ['M04', -0.5],
@@ -25,8 +36,10 @@ export const LEGACY_ANCHOR = {
   'h16-oudwoude': ['F5', 0.5],
 };
 
-// the moved activities of H11 to H16 (they exist in the old order) and the new steps (they have an anchor)
-export const LEGACY_SCAN = new Set(['K3', 'J2', 'W2', 'T3', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', ...Object.keys(LEGACY_ANCHOR)]);
+// the new steps of H11 to H16 and the slot
+export const LEGACY_SCAN = new Set(['h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude']);
+
+export const LEGACY_MOVED = new Set([...LEGACY_SCAN, 'K3', 'J2', 'W2', 'T3', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', 'M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'E']);
 
 const POS = new Map(LEGACY_ORDER.map((id, i) => [id, i]));
 export function legacyPos(id) {
@@ -34,8 +47,10 @@ export function legacyPos(id) {
   const a = LEGACY_ANCHOR[id];
   return a && POS.has(a[0]) ? POS.get(a[0]) + a[1] : null;
 }
-// Did step b come after step a in the old order? Unknown (a new step without an anchor): yes, the array rule decides.
+// May step b make step a moot? A step the chapter line did not move to the back: yes, the array rule decides. A moved step: only if it came after a
+// in the old order (an unknown position: yes).
 export function legacyOk(a, b) {
+  if (!LEGACY_MOVED.has(b)) return true;
   const pa = legacyPos(a), pb = legacyPos(b);
   return pa == null || pb == null || pb > pa;
 }

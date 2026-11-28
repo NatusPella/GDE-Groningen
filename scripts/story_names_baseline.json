@@ -3,11 +3,9 @@
  "order": "bible",
  "violations": [
   "M02|henk|noemt",
-  "M07|snackbar|spreekt",
   "M09|mem|noemt",
   "M10|henk|noemt",
   "M10|mem|spreekt",
-  "M15|geert|noemt",
-  "W1|snackbar|spreekt"
+  "M15|geert|noemt"
  ]
 }

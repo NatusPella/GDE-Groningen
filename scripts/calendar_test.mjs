@@ -49,9 +49,9 @@ if (NEW) {
   ok(ok2.open !== false && ok2.from === day(8, 22) && ok2.to === day(8, 23) && weekdayOf(ok2.from) === 6, 'kermis in Winschoten: za 22 - zo 23 augustus');
   const bl = SPECIAL_DAYS.find((s) => s.id === 'beleg');
   ok(bl && bl.from === day(8, 25) && weekdayOf(bl.from) === 2 && STEP_DAY.get('M20') === bl.from, 'Beleg van Bourtange: dinsdag 25 augustus, M20 plays then');
-  ok(SPECIAL_DAYS.find((s) => s.id === 'noorderzon').from === day(8, 20) && STEP_DAY.get('M11') === day(8, 20), 'the Plantsoenfestijn opens do 20 augustus');
+  ok(SPECIAL_DAYS.find((s) => s.id === 'noorderzon').from === day(8, 20) && STEP_DAY.get('M11') >= day(8, 20) && STEP_DAY.get('M11') <= SPECIAL_DAYS.find((s) => s.id === 'noorderzon').to, 'the Plantsoenfestijn opens do 20 augustus and M11 (H13) plays during it');
   ok(STEP_DAY.get('M03') === day(8, 15) && weekdayOf(STEP_DAY.get('M03')) === 6, 'het Loket: zaterdag 15 augustus');
-  ok(STEP_DAY.get('M06') === day(8, 17) && STEP_DAY.get('E') === EPILOGUE_DAY, 'the kraak is on maandag 17, the epilogue on vr 11 september');
+  ok(STEP_DAY.get('M06') === day(8, 22) && STEP_DAY.get('E') === EPILOGUE_DAY, 'the kraak (H12) is on za 22 augustus, the epilogue on vr 11 september');
   ok(isSpecial('kermis', STEP_DAY.get('M16')) || STEP_DAY.get('M16') === day(8, 22), 'M16 is on za 22 augustus');
 // #935: de dagafsluiting hoort bij de laatste missie van de kalenderdag
 ok(isLastMissionOfDay('M17') === false && isLastMissionOfDay('M19') === true, 'M19 sluit de dag van M17-M19 af');

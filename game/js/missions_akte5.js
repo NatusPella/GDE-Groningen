@@ -288,6 +288,7 @@ export function applyAkte5(list) {
         kind: 'scene', label: 'De stemming', target: stalls, kicker: 'Gronings Ontzet', script: { ids: ['M26.11'] },
         scriptTier: { top: ['M26.10'], goed: ['M26.11'], mager: ['M26.12'] }, cast: JURY,
       },
+      // de uitslag (28-11): eerst de ontknoping uit Jelles eigen verordening (Hoofdagent Wolthuis leest voor), dan het besluit van de voorzitter (Hayo Prins); het slot van de uitslag (M26.18) speelt in de uitloop
       {
         kind: 'scene', label: 'De uitslag', target: stalls, kicker: 'Gronings Ontzet', script: { ids: ['M26.13'] },
         big: 'Gronings Ontzet: het plein klapt.', // het slot van het verhaal: na de scène blijft dit grote beeld hangen (orbitcamera, missions.js)

@@ -13,9 +13,9 @@ import { legacyOk } from './storylegacy.js';
 // stap = de stap waarna de mijlpaal geldt; `akte` hoort bij de ruggengraat (docs/verhaal/RUGGENGRAAT.md)
 export const VAN_MILESTONES = [
   { flag: 'wagen:idee', step: 'M00', akte: 'kop', text: 'Tessa tekent een wagen op een bierviltje. Nog geen plan, nog geen naam: een idee dat ze zelf niet durft te geloven.' },
-  { flag: 'wagen:menu', step: 'M08', akte: 'ontzet', text: "Oma Trijntjes recept van 1953: vet, eieren, zout, meel en mosterd zijn het eerste menu." },
-  { flag: 'wagen:stek', step: 'M13', akte: 'ontzet', text: "Lammerts kade en de kermis: de eerste plekken waar een wagen zou kunnen staan." },
-  { flag: 'wagen:team', step: 'M20', akte: 'ontzet', text: 'Berend, Tinus en Wubbo helpen: er is een team voor wat ze samen gaan doen.' },
+  { flag: 'wagen:menu', step: 'M08', akte: 'romp', text: "Oma Trijntjes recept van 1953: vet, eieren, zout, meel en mosterd zijn het eerste menu." },
+  { flag: 'wagen:stek', step: 'M13', akte: 'staart', text: "Lammerts kade en de kermis: de eerste plekken waar een wagen zou kunnen staan." },
+  { flag: 'wagen:team', step: 'M20', akte: 'zuid', text: 'Berend, Tinus en Wubbo helpen: er is een team voor wat ze samen gaan doen.' },
   { flag: 'wagen:naam', step: 'M22', akte: 'ontzet', text: 'Het luik zit erin: de Escapade is een snackwagen en heet Tam & Tes (de ontdekking na het herstel).' },
   { flag: 'wagen:standplaats', step: 'M26', akte: 'ontzet', text: 'Een luik en een standplaats op de Vismarkt.' },
   { flag: 'wagen:gerda', step: 'F4', akte: 'ontzet', text: 'Oma Trijntje erkent dat de eierbal van Mem beter was: De Gerda komt naast het recept van Oma Trijntje op de kaart (#1378).' },

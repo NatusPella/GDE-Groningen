@@ -18,11 +18,14 @@ for (const t of texts) ok(sched.some((a) => a.text === t), 'delivered: ' + t.sli
 for (const a of sched) ok(ids.has(a.step) && (a.at === 'start' || a.at === 'after'), 'valid step and moment', a.step + ' ' + a.at);
 
 // the order of Mem's countdown follows the story: acht, zeven, zes, vier
-const at = (t) => { const i = sched.findIndex((a) => a.text.startsWith(t)); return i < 0 ? -1 : STEPS.findIndex((s) => s.id === sched[i].step); };
+// de appjes hangen aan scènes van het oorspronkelijke verhaal: de stappen staan sinds de hoofdstuklijn (28-11) in een andere volgorde, dus lezen we ze in de volgorde van storylegacy.js
+const { legacyPos } = await import('../game/js/storylegacy.js');
+const pos = (id) => { const p = legacyPos(id); return p == null ? STEPS.findIndex((s) => s.id === id) : p; };
+const at = (t) => { const i = sched.findIndex((a) => a.text.startsWith(t)); return i < 0 ? -1 : pos(sched[i].step); };
 const order = ['Nog acht dagen', 'Nog zeven dagen', 'Nog zes dagen', 'Nog vier dagen'].map(at);
 ok(order.every((v, i) => v >= 0 && (i === 0 || v >= order[i - 1])), 'Mem countdown arrives in order', order.join(','));
-ok(at('Nog vier dagen') < STEPS.findIndex((s) => s.id === 'M20'), 'the Bourtange invitation arrives before the Beleg (M20)');
-ok(at('Je moet naar Warffum') < STEPS.findIndex((s) => s.id === 'M09'), 'Warffum is announced before M09');
+ok(at('Nog vier dagen') < pos('M20'), 'the Bourtange invitation arrives before the Beleg (M20)');
+ok(at('Je moet naar Warffum') < pos('M09'), 'Warffum is announced before M09');
 ok(at('Ik ben bij het Loket') < STEPS.findIndex((s) => s.id === 'M03'), 'the Loket text arrives before Tammo is in M03');
 // akte 4 (WP5): Mems tip over Bourtange (M18.4) en over de trein bij Zuidhorn (M21.2) zijn hoorbaar, geen stil appje meer
 const spoken = (id, re) => data.scenes.find((s) => s.id === id).lines.some((l) => l.channel === 'telefoon' && l.key === 'mem' && re.test(l.text));

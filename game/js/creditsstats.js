@@ -37,7 +37,7 @@ export function formatPlayTime(sec) {
 // De regels, in volgorde van de aftiteling: [titel groot, kicker klein]. Elke regel heeft een eigen droge toevoeging.
 const DEFS = [
   { key: 'playSeconds', row: (v) => [formatPlayTime(v), 'gespeeld. Je hoefde niet te rennen'] },
-  { key: 'drivenM', row: (v) => [`${nl(v / 1000)} km`, 'gereden. De Escapade rijdt nauwelijks, zeiden ze'] },
+  { key: 'drivenM', row: (v) => [`${nl(v / 1000)} km`, 'gereden. De rode auto rijdt nauwelijks, zeiden ze'] },
   { key: 'harvest', row: (v) => [`${nl(v)} ${v === 1 ? 'oogstronde' : 'oogstrondes'}`, 'bieten en melk. Op de hoeve vraagt niemand naar je cijfers'] },
   { key: 'sail', row: (v) => [`${nl(v)} ${v === 1 ? 'vaarbeurt' : 'vaarbeurten'}`, 'over het water. Wiebe schreeuwde mee vanaf de wal'] },
   { key: 'matches', row: (v) => [`${nl(v)} ${v === 1 ? 'wedstrijd' : 'wedstrijden'}`, 'gespeeld. Het suikerklontje bleef in de kast'] },

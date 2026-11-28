@@ -24,6 +24,12 @@ const textOf = (d) => flat(d).join(' | ');
 const stepAct = new Map();
 const stepOrder = [];
 for (const sc of script.scenes) if (!stepAct.has(sc.step)) { stepAct.set(sc.step, sc.act); stepOrder.push(sc.step); }
+// de speelvolgorde is die van de hoofdstuklijn (scripts/story_steps_nieuw.json), niet die van de bestanden van het script: de stappen van H11 tot en met H16 staan in een eigen bestand
+{
+  const lijst = Object.values(JSON.parse(read('scripts/story_steps_nieuw.json')).chapters).flat().filter((id) => stepAct.has(id));
+  const rest = stepOrder.filter((id) => !lijst.includes(id));
+  stepOrder.length = 0; stepOrder.push(...lijst, ...rest);
+}
 const actOf = (step) => (step === 'E' ? 5 : stepAct.get(step));
 const speaking = new Map(); // script key -> { first, last } as step indices
 for (const sc of script.scenes) for (const l of sc.lines || []) {

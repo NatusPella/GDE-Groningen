@@ -360,7 +360,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       { on: 'Dat voelt vreemd', actor: 'tammo', anim: 'shrug' },
       { on: 'Nu de Grote Markt', actor: 'tessa', anim: 'point' },
     ],
-    shots: [{ on: 8, shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.6, side: 0.5, fov: 32 }],
+    shots: [{ on: 9, shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.6, side: 0.5, fov: 32 }],
     // akte 1 op eindniveau (23-11, cutscene-lint CS-R03): het slotbeeld komt nog tijdens Tessa's lange regel; het kijkt op haar
     wide: { from: [-3.4, 3.0, 2.9], to: [-1.8, 2.4, 2.4], look: 'mid:loketbediende,tessa@1.3', endLook: 'tessa@1.4', fov: 50, until: 1 },
   };

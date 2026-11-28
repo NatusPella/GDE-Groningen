@@ -9,7 +9,7 @@ const A = await import('../game/js/storyarc.js');
 const { oudeVolgorde } = await import('./lib/oude_volgorde.mjs');
 
 let n = 0, fails = 0;
-const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
+const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n').filter(Boolean).slice(0, 5).join(' / ')); } };
 
 const idx = (id) => A.STEPS.findIndex((s) => s.id === id);
 // een v:1-save van vóór de tussenstappen: de stappen van toen, dus zonder A1/A2
@@ -42,7 +42,9 @@ t('v:1 voorbij A1 (bij M11): A1 gaat dicht, A2 nog niet; geen terugspringen', ()
   applyStorySave(v1(voor('M11')));
   assert.equal(done().has('A1'), true, 'A1 voorbij: dicht');
   assert.equal(done().has('A2'), false);
-  assert.equal(storyApi.current().id, 'M11');
+  // M11 (Geleend van de Friezen) staat sinds H11 tot en met H16 in H13: een oude save gaat eerst door met wat in de nieuwe volgorde voor hem ligt
+  assert.equal(done().has('M11'), false, 'M11 is nog niet gedaan');
+  assert.equal(storyApi.current().id, 'h6-bord', 'de volgende stap in de nieuwe volgorde (de nieuwe stap van H6)');
 });
 
 t('v:1 vlak vóór A2 (bij M17): A1 dicht, A2 nog open', () => {
@@ -56,13 +58,14 @@ t('v:1 na M16/bij M18: beide tussenstappen dicht en de save blijft bij M18', () 
   applyStorySave(v1(voor('M18')));
   assert.equal(done().has('A1'), true, 'A1 dicht');
   assert.equal(done().has('A2'), true, 'A2 dicht');
-  assert.equal(storyApi.current().id, 'M18');
+  assert.equal(done().has('M18'), false, 'M18 is nog niet gedaan');
+  assert.equal(storyApi.current().id, 'N9', 'de volgende stap in de nieuwe volgorde (de nacht op een dijk, H10); M18 staat in H14');
 });
 
 t('v:2 wordt niet gemigreerd en laadt op dezelfde plek', () => {
   // een echte v:2-save heeft A1/A2 zelf al of niet; hier mist A1/A2 opzettelijk en de latere missie maakt A1 moot
   applyStorySave(v2(voor('M18'), { skipped: ['M05'], fails: { M03: 2 }, cards: ['kop'], flags: ['met:berend'] }));
-  assert.equal(storyApi.current().id, 'M18');
+  assert.equal(storyApi.current().id, 'N9');
   const s = getStorySave();
   assert.equal(s.v, 2);
   assert.deepEqual(s.skipped, ['M05'], 'bestaande velden blijven');
@@ -72,7 +75,7 @@ t('v:2 wordt niet gemigreerd en laadt op dezelfde plek', () => {
   // heen en terug: dezelfde done-set, dezelfde stap
   applyStorySave(JSON.parse(JSON.stringify(s)));
   assert.deepEqual([...done()].sort(), [...s.done].sort());
-  assert.equal(storyApi.current().id, 'M18');
+  assert.equal(storyApi.current().id, 'N9');
 });
 
 t('een onbekende of kapotte save wordt genegeerd', () => {

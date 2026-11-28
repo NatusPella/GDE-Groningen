@@ -6,17 +6,16 @@
 
 
 ## [h11-mem] Appjes uit Friesland – Stad, Paddepoel, de flat – te voet
-(regie: avond, de flat op de elfde verdieping. Tammo slaapt al, onder zijn deur brandt nog een lamp. Tessa zit op de rand van de bank met haar telefoon. Op het scherm een grijs profielplaatje met een rode sjaal: MEM.)
-APP MEM→TESSA (stil): Pas op dysels, famke. – M. [NIEUW]
-APP MEM→TESSA (stil): Eet je goed? En de jongen? Zeg dat hij eet. Heb je een jas? – M. [NIEUW]
-TESSA: Mem. Gerda Terpstra, de oma van Jelle. Ik logeerde elke zomer naast haar, in Ljouwert. [NIEUW]
-TESSA: Ze appt mij, niet hem. En ze maakt zich zorgen om míj. [NIEUW]
+(regie: avond, de flat op de elfde verdieping. Tammo ligt al in zijn kamer, onder zijn deur brandt nog een lamp. Tessa zit op de rand van de bank met haar telefoon. Op het scherm een grijs profielplaatje met een rode sjaal: MEM.)
+APP MEM→TESSA (stil): Pas op dysels, famke. Jelle weet niet dat ik jou schrijf. – M. [NIEUW]
+APP MEM→TESSA (stil): Eet je goed? En de jongen? Heb je een jas? – M. [NIEUW]
+TESSA: Gerda Terpstra, de oma van Jelle. Ze appt mij elke avond. [NIEUW]
 TAMMO: Tessa? Wie appt er zo laat? [NIEUW]
-TESSA: Niemand. Een buurvrouw van vroeger. [NIEUW]
-TAMMO: Slaap lekker. [NIEUW]
-TESSA: Slaap lekker. [NIEUW]
+TESSA: De oma van Jelle. Ze vraagt of we eten. [NIEUW]
+TAMMO: Zeg haar dat we eten. [NIEUW]
+TESSA: Dat heb ik gezegd. [NIEUW]
 APP TESSA→MEM (stil): Het gaat goed. Wij eten. En ja, een jas. [NIEUW]
-TESSA: Morgen zeg ik het hem. Of overmorgen. [NIEUW]
+TESSA: De rest zeg ik morgen. Of overmorgen. [NIEUW]
 
 ## [h11-inschrijving] De Snackprijs: inschrijven – Stad, het Loket bij de Grote Markt – te voet
 (regie: ochtend. Het Loket. Boven het glas hangt een nieuw bord: INSCHRIJVING NOORDELIJKE SNACKPRIJS. De loketbediende zit achter het glas, naast haar op een te grote stoel Jelle met zijn zonnebril. Hij houdt een stempel boven het kussen.)
@@ -25,14 +24,14 @@ TESSA: Een wagen hebben we nog niet. [NIEUW]
 LOKETBEDIENDE: Zonder wagen vervalt uw inschrijving. Dat staat onderaan, klein. [NIEUW]
 TAMMO: Klein gedrukt telt ook. [NIEUW]
 JELLE: De voorzitter van de Commissie stempelt de inschrijvingen zelf. Het is een eer. [NIEUW]
-(regie: Jelle zucht, kort en diep. Hij stempelt. De stempel doet klap. Hij kijkt even naar de klok.)
+(regie: Jelle zucht, een lange zucht. Hij stempelt, de stempel doet klap en hij kijkt even naar de klok.)
 JELLE: Ingeschreven. Voor mijn… voor de Commissie. [NIEUW]
 TESSA: Hij zucht. [NIEUW]
 TAMMO: Dat deed hij nog niet. [NIEUW]
 JELLE: Bezwaar tegen uw inschrijving kan. Het formulier ligt in een andere stad. [NIEUW]
 LOKETBEDIENDE: Gefeliciteerd. U doet mee aan de Snackprijs. [NIEUW]
 TESSA: Wij zijn ingeschreven. Nu nog een wagen. [NIEUW]
-TAMMO: We hebben een Escapade. [NIEUW]
+TAMMO: We hebben een auto. [NIEUW]
 TESSA: Zonder luik. [NIEUW]
 
 ## [h12-hoving] De bal onder het doek – Stad, Groninger Museum – te voet
@@ -65,7 +64,7 @@ HENK: Jij houdt de ladder. Zij leest de plattegrond. [NIEUW]
 TAMMO: Ik houd de ladder. [NIEUW]
 TESSA: Ik lees de plattegrond. [NIEUW]
 HENK: Zo ken ik jullie. Eén koekje. [NIEUW]
-HENK: En ik zet een zender in de Escapade. Voor als hij ooit gejat wordt. [NIEUW]
+HENK: En ik zet een zender in jullie auto. Voor als hij ooit gejat wordt. [NIEUW]
 
 ## [h13-bankje] Beppe's bankje – Westerkwartier, Beppe's tuin – te voet
 (regie: late middag in Beppe's tuin aan de westrand. Op een houten bankje onder de appelboom zit Beppe met een kop thee. Tessa loopt naar de duiventil. Tammo blijft bij de bank staan.)
@@ -113,7 +112,7 @@ TESSA: Het is netjes geschreven. [NIEUW]
 TAMMO: Kon minder. [NIEUW]
 (regie: Tessa kijkt hem even aan. Ze zegt niets en vouwt de brief dicht.)
 
-## [h16-oudwoude] Afscheid van Beppe – Oudwoude, het kerkje en de begraafplaats – geen voertuig
+## [h16-oudwoude] Afscheid van Beppe – Oudwoude, de begraafplaats – geen voertuig
 (regie: alleen een scène, geen speelbaar gebied: een afgesloten set met een lage kerkhofmuur, een esdoorn, een wit kerkje en een bordje Oudwoude. Zachte middag, zomerlicht, geen regen. Er wordt niets getoond dat leed is: alleen een steen met bloemen aan de voet van de esdoorn. Naamkaart: TANTE AALTJE, de dochter van Beppe. Tante Aaltje houdt een briefje vast. Oma Trijntje en Mem staan bij het hek. Jelle blijft voor de kerk staan.)
 TANTE AALTJE: Dit is Oudwoude, waar mijn moeder naar school ging. Hier wilde ze liggen. Dat staat vast. Dat staat vast. [NIEUW]
 TANTE AALTJE: Ze ging 's nachts, rustig, met de soeppan nog warm. Dit lag op haar tafel. [NIEUW]

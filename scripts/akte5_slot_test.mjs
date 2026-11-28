@@ -149,15 +149,13 @@ ok(!earlier('M22').some((s) => /TAM & TES/i.test(blob(s))), 'Tam & Tes staat pas
 ok(!earlier('M27').some((s) => /Willemien/.test(blob(s))), 'Willemien is pas voorgesteld in M27 en wordt daarvoor niet bij naam genoemd');
 ok(/Eén koekje/.test(textOf('M22.2')) && /Tam\. Tes\./.test(textOf('M22.2')), 'Henk merkt de naam op en de grap wordt niet uitgelegd (M22.2)');
 const wordsOf = (t) => t.replace(/[.,!?…]/g, ' ').split(/\s+/).filter(Boolean).length;
-ok(wordsOf('Ik wil bij jou blijven') === 5 && /Ik wil bij jou blijven\./.test(textOf('M26.7')), 'de vijf woorden van M26.7 zijn er vijf');
+ok(wordsOf('Ik wil bij jou blijven') === 5 && /Ik wil bij jou blijven\./.test(textOf('F5')), 'de vijf woorden staan in de stille scène (F5) en zijn er vijf');
 {
   const f5 = scene('F5').lines;
-  const at = f5.findIndex((l) => /^Wat wil jij eigenlijk/.test(l.text));
-  const wish = f5[at + 1].text, counted = f5[at + 2].text;
-  const NUM = { een: 1, twee: 2, drie: 3, vier: 4, vijf: 5 };
-  const tel = /Dat waren er (\w+)/.exec(counted) || /^(\w+) woorden/i.exec(counted); // de humorwinnaar mag ook als "Vier woorden. ..." tellen
-  const said = NUM[((tel || [])[1] || '').toLowerCase()];
-  ok(said === wordsOf(wish), 'F5: Tessa telt wat Tammo echt zei', wish + ' / ' + counted);
+  const at = f5.findIndex((l) => /^Ik wil bij jou blijven/.test(l.text));
+  ok(at >= 0 && f5[at].speaker === 'Tammo' && /^Vijf woorden/.test(f5[at + 2].text), 'F5: Tammo zegt zijn vijf woorden en Tessa telt ze (vijf)', f5[at + 2] && f5[at + 2].text);
+  ok(f5.length <= 16 && f5.filter((l) => l.speaker === 'Tammo').every((l) => wordsOf(l.text) <= 8), 'F5: de stille scène is kort en Tammo zegt hoogstens acht woorden per beurt');
+  ok(/vijf minuten voor/i.test(textOf('F5')) && /handschoen/i.test(textOf('F5')), 'F5: het horloge (dat vijf minuten voorloopt) en de handschoen terug');
 }
 ok(/Gerda Terpstra/.test(textOf('M26.13')) && /Mem/.test(textOf('F4')) && /1953/.test(textOf('F4')), 'Jelle: de doorslag is zijn oma Mem (M26.13, F4), nooit geweld');
 ok(!slot.some((id) => /\b(slaan|slaat|sloeg|bloed)\b/i.test(textOf(id))), 'satire zonder leed: geen geweld in het slot');
@@ -171,7 +169,7 @@ const tb = /const TERUGBLIK = \[([\s\S]*?)\n\];/.exec(story);
 ok(tb, 'TERUGBLIK staat in story.js');
 const pairs = tb ? [...tb[1].matchAll(/\[\x27([^\x27]+)\x27, \x27([^\x27]+)\x27\]/g)].map((m) => [m[1], m[2]]) : [];
 ok(pairs.length === 11, 'elf terugblikgrappen (acht van het slot, drie van de aftiteling van 28-11)', String(pairs.length));
-const TRACE = [['F1', 'viltje'], [null, 'stoep met een overeenkomst'], ['E2', 'Krolbrug'], ['M22.2', 'vijf minuten voor'], ['M22.2', 'Eén koekje'], ['F5', 'elf seconden'], ['F3', 'soep met een eierbal'], ['E1', 'duiven staan weer in de rij'], ['M01.6', 'Goud'], ['M03.4', 'Helaas drie dagen'], ['M06.0', 'Hij wil naar Tammo']];
+const TRACE = [['F1', 'viltje'], [null, 'stoep met een overeenkomst'], ['E2', 'Krolbrug'], ['M22.2', 'vijf minuten voor'], ['M22.2', 'Eén koekje'], ['E1', 'met een vinkje'], ['F3', 'soep met een eierbal'], ['E1', 'duiven staan weer in de rij'], ['M01.6', 'Goud'], ['M03.4', 'Helaas drie dagen'], ['M06.0', 'Hij wil naar Tammo']];
 ok(pairs.length === TRACE.length, 'elke terugblikgrap heeft een herkomst in het script');
 TRACE.forEach(([sid, frag], k) => {
   const t = (sid ? textOf(sid) : data.scenes.map(blob).join(' ')).toLowerCase();

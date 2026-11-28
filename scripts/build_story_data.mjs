@@ -192,7 +192,10 @@ export function parseScripts() {
         const vehicle = parts.length >= 3 ? parts.pop() : '';
         const region = parts.length >= 2 ? parts.pop() : '';
         const title = parts.join(' – ');
-        scene = { id: h[1], act, file: f, title, region, vehicle, step: stepOf(h[1]), kind: kindOf(h[1], title), regie: [], lines: [] };
+        // 09-script-h11h16.md: de akte van een scène is die van het oorspronkelijke verhaal waar zijn stap bij hoort (H11 akte 2, H12 akte 1, H13 akte 3, H14 akte 4, H15 en H16 akte 5)
+        const hm = f === '09-script-h11h16.md' ? /^h(\d+)-/.exec(h[1]) : null;
+        const sceneAct = hm ? ({ 11: 2, 12: 1, 13: 3, 14: 4, 15: 5, 16: 5 }[Number(hm[1])] || act) : act;
+        scene = { id: h[1], act: sceneAct, file: f, title, region, vehicle, step: stepOf(h[1]), kind: kindOf(h[1], title), regie: [], lines: [] };
         scenes.push(scene);
         continue;
       }
