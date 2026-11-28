@@ -74,7 +74,7 @@ export const LINES = [
   // moving day
   L('L40', 'T', 'Elf hoog. Met een lift. Ik voel me rijk.', 'behouden', 'C00.3', { kind: 'line', emotion: 'joy', tag: 'droog, trots, met een verhuisdoos in zijn armen' }),
   L('L41', 'A', 'Je bent niet rijk, Tammo. Je bent huisgenoot.', 'behouden', 'C00.3', { kind: 'punch', emotion: 'neutral', humor: true, tag: 'plagend, warm, net te snel' }),
-  L('L42', 'A', 'Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant, uiterlijk morgen om twaalf uur.', 'nieuw', 'C00.3', { kind: 'line', emotion: 'neutral', tag: 'zakelijk, helder' }),
+  L('L42', 'A', 'Eerst geld. Meedoen aan de Noordelijke Snackprijs kost honderdvijftig euro, contant. En eerst een werkbewijs van het Loket, morgen voor twaalf uur.', 'nieuw', 'C00.3', { kind: 'line', emotion: 'neutral', tag: 'zakelijk, helder' }),
   L('L43', 'T', 'Honderdvijftig euro. Vandaag.', 'nieuw', 'C00.3', { kind: 'line', emotion: 'shock', tag: 'droog, geschrokken' }),
   L('L44', 'A', 'Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band.', 'nieuw', 'C00.3', { kind: 'line', emotion: 'neutral', tag: 'nuchter, een beetje moedeloos' }),
   L('L45', 'A', 'Dus we lenen een bakkie. Rijden, niet praten.', 'nieuw', 'C00.3', { kind: 'punch', emotion: 'neutral', humor: true, tag: 'beslist, snel' }),

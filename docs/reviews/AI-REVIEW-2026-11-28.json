@@ -1,0 +1,2821 @@
+{
+ "range": "v0.66.0..origin/main",
+ "commit": "f68925c602e54e98b1cfaaffc6669ab6cadd661d",
+ "date": "2026-11-28",
+ "model": "claude-opus-5-5",
+ "verifyModel": "claude-fable-5-2",
+ "chunks": [
+  {
+   "id": "c001",
+   "files": [
+    ".github/workflows/pages-deploy.yml",
+    ".gitignore",
+    ".specs-fire/standards/adr/0043-parodienamen-voor-voetbalclubs.md",
+    ".specs-fire/standards/adr/0054-claude-api-voor-ontwikkelcontrole.md",
+    ".specs-fire/standards/adr/README.md",
+    ".specs-fire/standards/mechanica.md",
+    ".specs-fire/standards/publicatie.md",
+    ".specs-fire/standards/verhaal.md",
+    ".specs-fire/standards/wereld.md",
+    "AGENTS.md",
+    "desktop/httpcache.cjs",
+    "desktop/main.js",
+    "game/js/achievements.js",
+    "game/js/achievementsui.js",
+    "game/js/achievementtracker.js",
+    "game/js/actionradialui.js",
+    "game/js/airguide.js",
+    "game/js/airstory.js",
+    "game/js/ambienttrains.js",
+    "game/js/assistlive.js",
+    "game/js/audio.js",
+    "game/js/audio/radio.js",
+    "game/js/audio/scenario.js",
+    "game/js/autointerieur.js",
+    "game/js/balloonflight.js"
+   ],
+   "tokens": 29701
+  },
+  {
+   "id": "c002",
+   "files": [
+    "game/js/balloonride.js",
+    "game/js/balloonride3d.js",
+    "game/js/beleidswinkel.js",
+    "game/js/benchmarkui.js",
+    "game/js/beppe_boog_rules.js",
+    "game/js/beppe_boog_texts.js",
+    "game/js/beppe_boog.js",
+    "game/js/beppe_garden.js",
+    "game/js/bezit.js",
+    "game/js/bezitbedrijven.js",
+    "game/js/bezitframe.js",
+    "game/js/bezitgate.js",
+    "game/js/bezitkaart.js",
+    "game/js/bezitkoop.js",
+    "game/js/bezitlive.js",
+    "game/js/bezitoverzicht.js",
+    "game/js/bezitplaat.js",
+    "game/js/bezitui.js",
+    "game/js/bezitvelden.js",
+    "game/js/bigmoment.js",
+    "game/js/binnenvaartrules.js"
+   ],
+   "tokens": 26560
+  },
+  {
+   "id": "c003",
+   "files": [
+    "game/js/boatcareer.js",
+    "game/js/boattypes.js",
+    "game/js/boerderij.js",
+    "game/js/boerderijcontracten.js",
+    "game/js/boerderijlive.js",
+    "game/js/boerderijui.js",
+    "game/js/boerrang.js",
+    "game/js/boerstory.js",
+    "game/js/boerstoryrun.js",
+    "game/js/busbestuurhud.js",
+    "game/js/busboard.js",
+    "game/js/busy.js",
+    "game/js/cabin3d.js",
+    "game/js/calendar.js",
+    "game/js/camguard.js",
+    "game/js/cardlines.js"
+   ],
+   "tokens": 28988
+  }
+ ],
+ "skipped": [
+  {
+   "path": "CHANGELOG.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/ANTIGRAVITY-AFSTEMMING-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/AUDIO-BUDGET-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/AUDIO-CUTSCENEMIX-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/BEPPE-HUIS-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/BOERDERIJ.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/CARRIERESCENES-22-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/COOP-DEKKING-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/COOP-GAST.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/INTERIEURS-STAND-22-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/LOOPBAAN.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/ONTWIKKELEN.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/OV-MISSIES-20-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/PROPS-STAND-22-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/RANKMOMENTS.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/README.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/STORYRECAP.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/VERHAAL-SYNOPSIS-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/VERHAALCANON-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/VOETBAL-CARRIERE-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/antigravity/STAND.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-24-11/voertuigen/pagina.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/na-sedan-5m.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/na-tractor-5m.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/na-van-5m.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/voor-sedan-5m.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/voor-tractor-5m.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/fietsen-banden/voor-van-5m.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/cmp-quad.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/escort-rood-voor.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/hatch-rood-voor.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/hatch-wit-zij.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/sedan-wit-zij.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/sport-rood-zij.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/suv-rood-zij.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/suv-wit-voor.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/taxi-wit-zij.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/wagon-rood-voor.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/hybriden-cabine/wagon-wit-zij.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/intro/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-25-11/intro/na-boot.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/intro/voor-boot.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/na-explosie.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/na-klap.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/na-staart-tammo.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/na-staart-tessa.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/tammo-na-achter.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/tammo-voor-achter.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/tessa-na-achter.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/tessa-na-voor.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/tessa-na-zij.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/tessa-voor-achter.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-25-11/ragdoll/voor-klap.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/data.json",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M01.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M01.intro/k08.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M01.intro/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M02.intro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M02.intro/k05.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M02.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.2/k08.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.2/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.2/k11.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.intro/k01.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.intro/k10.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.outro/k04.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.outro/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M03.outro/k12.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M04.intro/k00.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M04.intro/k03.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/foto/M04.intro/k04.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k20.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k21.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M01.intro/k22.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M02.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k20.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k21.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k22.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k23.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.2/k24.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M03.outro/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/na/schets/M04.intro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/data.json",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/foto/M02.intro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/foto/M02.intro/k05.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/foto/M02.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/foto/M04.intro/k00.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/foto/M04.intro/k03.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/foto/M04.intro/k04.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M02.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/probe/schets/M04.intro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/data.json",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.3/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.3/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.3/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.5/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.5/k05.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.5/k08.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.intro/k08.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.intro/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.outro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.outro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M01.outro/k10.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M02.intro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M02.intro/k05.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M02.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M02.outro/k03.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M02.outro/k10.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M02.outro/k15.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.2/k08.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.2/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.2/k11.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.intro/k01.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.intro/k10.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.outro/k04.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.outro/k09.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M03.outro/k12.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M04.intro/k00.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M04.intro/k03.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M04.intro/k04.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M04.outro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M04.outro/k03.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M04.outro/k07.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M05.intro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M05.intro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M05.intro/k10.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M05.outro/k02.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M05.outro/k06.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/M05.outro/k08.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/story-opening-keuken/k18.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/story-opening-keuken/k19.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/story-opening-keuken/k31.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/story-opening-verhuisdag/k00.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/story-opening-verhuisdag/k03.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/foto/story-opening-verhuisdag/k04.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.3/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.5/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k20.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k21.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.intro/k22.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M01.outro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M02.outro/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k20.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k21.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k22.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k23.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.2/k24.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M03.outro/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.intro/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M04.outro/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.intro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/M05.outro/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k09.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k10.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k11.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k12.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k13.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k14.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k15.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k16.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k17.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k18.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k19.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k20.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k21.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k22.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k23.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k24.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k25.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k26.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k27.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k28.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k29.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k30.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k31.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-keuken/k32.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k00.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k01.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k02.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k03.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k04.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k05.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k06.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k07.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/eerste-halfuur/runs/voor/schets/story-opening-verhuisdag/k08.svg",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/lint-voor-na.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-daken-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-duiven-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-duiven-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-fietsen-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-fietsen-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-markt-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-meeuw-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-meeuw-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-plein-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-plein-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-titel-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c1-titel-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-bank-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-bank-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-huur-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-huur-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-plan-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-plan-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-thuis-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-thuis-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-wagen-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c2-wagen-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c3-geld-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c3-geld-55.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c3-geld-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c3-toren-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c3-toren-55.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/na/film-c3-toren-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-deur-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-deur-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-duiven-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-duiven-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-fietsen-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-fietsen-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-markt-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-markt-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-meeuw-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-meeuw-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-schouder-40.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c1-schouder-85.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-bank-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-bank-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-huur-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-huur-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-plan-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-plan-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-thuis-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-thuis-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-wagen-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c2-wagen-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c3-geld-35.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/regie/opening/voor/film-c3-geld-80.jpg",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/index.html",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-a7-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-a7-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-cdrive-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-cdrive-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-dorp-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-dorp-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-foot-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-foot-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-heli-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-na-heli-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-a7-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-a7-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-cdrive-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-cdrive-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-dorp-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-dorp-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-foot-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-foot-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-heli-2.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/beeld-28-11/tegelklaar/shots-voor-heli-5.png",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/ontwerp/spel-ui-24-11/hm3d_licht.js",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/ontwerp/spel-ui-24-11/hm3d_scenes.js",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/personages.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/screenshots/boeren-akker-bieten.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/boeren-trekker-ploegen.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/bus-gelede-stadsbus.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/bus-lijndienst.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/carbidschieten-erf.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/carbidschieten-knal.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/cutscene-tammo-en-tessa.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/cutscene-tessa-sterren.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/fietsen-kade-woonboten.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/fietsen-schuitendiep.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/heist-bouwtekening.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/heli-martinitoren.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/karten-rondje.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/kermis-reuzenrad.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/mensen-van-grunn.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/menu-club.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/menu-instellingen.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/menu-land-en-bedrijf.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/menu-loopbanen.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/menu-overzicht.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/menu-spullen.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/padel.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/samen-kiezen.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/stad-grote-markt-kermis.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/stad-markt-nacht.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/taxi-station.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/trein-station-perron.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/varen-gracht-museum.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/varen-rondvaartboot.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/voetbal-wedstrijd.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/screenshots/winkel-kleding.webp",
+   "reason": "binair"
+  },
+  {
+   "path": "docs/verhaal/FILMSCRIPT-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/KOUDE-LEZER-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/OPENING-FILMSCRIPT-21-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/README.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/STEMKAARTEN-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/TTS-HEROPNAME-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/TTS-NIEUW-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/00-feedback-lessen.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/01-verhaal-en-personages.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/02-loopbanen.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/03-wereld-en-bouwplan.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/audits/boer-snackwagen.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/audits/vervoer-water-lucht.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/bijbel-28-11/audits/voetbal.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-akte1.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-akte2.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-akte3.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-akte4.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-akte5.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-akte7.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-h11h16.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-h4h6.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-h7h10.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/verhaal/nieuw/09-script-voetbal.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/wereld/STRAATDETAIL-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/wereld/STRAATDETAIL-REFERENTIES-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  },
+  {
+   "path": "docs/wereld/TEGEL-KLAAR-28-11.md",
+   "reason": "uitgesloten (assets, data, docs)"
+  }
+ ],
+ "findings": [
+  {
+   "bestand": "game/js/airstory.js",
+   "regel": 76,
+   "ernst": "nit",
+   "aspect": "rules",
+   "categorie": "merken/instellingen",
+   "titel": "Echte instelling (UMCG) als werkgever van een verzonnen personage",
+   "uitleg": "Het nieuwe rangmoment noemt het UMCG als werkgever van Dokter Dijkstra. Het UMCG is een echte organisatie en niet alleen een gebouw. Constitution 2 staat echte gebouwen en plaatsen toe, maar geen echte bedrijven. Een verzonnen personage dat 'traumaarts van het UMCG' is, verbindt de echte instelling met speltekst (spoedritten, nachtdiensten). Dat is twijfelachtig, ook als de naam elders in het verhaal al voorkomt.",
+   "bewijs": [
+    "76: ['Dokter Dijkstra', 'Dijkstra, traumaarts van het UMCG. Ik hoorde dat je kunt vliegen. Voortaan vlieg je mee als hulp bij de heli.'],"
+   ],
+   "voorstel": "Gebruik een plaatsaanduiding zonder instellingsnaam, bijvoorbeeld 'traumaarts in de stad' of 'van de traumaheli', of laat de tekstronde of de eigenaar bevestigen dat de naam UMCG mag.",
+   "id": "f01",
+   "chunk": "c001",
+   "verificatie": "onzeker",
+   "verificatieReden": "De regel met 'traumaarts van het UMCG' staat in de diff, maar constitution 2 staat echte plaatsen en gebouwen toe en het UMCG is ook een gebouw. Of de naam als instelling al canon is (M12 met Dijkstra) en zo is goedgekeurd, staat buiten deze diff.",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/airguide.js",
+   "regel": 30,
+   "ernst": "nit",
+   "aspect": "multiplayer",
+   "categorie": "multiplayer",
+   "titel": "Wereldvlag balloonRide maakt elke speler een luchtvaartuig",
+   "uitleg": "isAirCraft(world, p) geeft nu true voor elke speler p zodra world.balloonRide aan staat, of p nu in de ballon zit of niet. Bij Samen spelen krijgt een speler die op de grond loopt of fietst dan de luchtroute (rechte lijn) in plaats van de grondroute, zolang iemand anders een ballonrit doet. Het voertuigpad (v.isBalloon) dekt per speler al de passagier en de bestuurder.",
+   "bewijs": [
+    "30:   if (world && (world.pigeonMode || world.heliRun || world.balloonRide)) return true;",
+    "32:   return !!(v && (v.isHeli || v.isPlane || v.isBalloon));"
+   ],
+   "voorstel": "Laat de wereldvlag weg en vertrouw op p.inVehicle.isBalloon, of maak de ballonrit een veld per speler (bijvoorbeeld p.balloonRide).",
+   "id": "f02",
+   "chunk": "c001",
+   "verificatie": "onzeker",
+   "verificatieReden": "De nieuwe vlag world.balloonRide volgt het bestaande patroon van world.pigeonMode en world.heliRun op dezelfde regel. Of de vlag per client lokaal is en of isAirCraft ooit voor een andere speler dan de lokale wordt aangeroepen, staat in code buiten deze diff (vehicle_balloon.js, de aanroepers).",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/assistlive.js",
+   "regel": 68,
+   "ernst": "nit",
+   "aspect": "correctness",
+   "categorie": "invoer",
+   "titel": "Ctrl/Alt/Meta-toetsen lekken nu door naar het spel terwijl het dialoog open is",
+   "uitleg": "Vroeger slikte de capture-listener elke toets zolang het hulpaanbod open stond. Nu keert hij bij een modifier vroeg terug, zonder preventDefault en zonder stopPropagation. Een Ctrl- of Alt-combinatie, of Alt als losse toets, bereikt daardoor de spel-handlers achter het modale dialoog. Het spel kan dan bijvoorbeeld een actie uitvoeren terwijl de speler een keuze moet maken.",
+   "bewijs": [
+    "68:     if (e.metaKey || e.ctrlKey || e.altKey) return;",
+    "70:     e.stopImmediatePropagation();"
+   ],
+   "voorstel": "Laat de modifiers door naar de browser (geen preventDefault), maar stop wel de propagatie naar het spel, of beperk de uitzondering tot de echte browsersneltoetsen.",
+   "id": "f03",
+   "chunk": "c001",
+   "verificatie": "onzeker",
+   "verificatieReden": "De vroege return bij een modifier slaat preventDefault en stopImmediatePropagation inderdaad over, maar de regel is bewust toegevoegd en lijkt bedoeld om systeem- en browsersneltoetsen door te laten. Of spel-handlers op Ctrl of Alt reageren terwijl het dialoog open is (bijvoorbeeld via busy.js), is in deze diff niet te zien.",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/balloonride.js",
+   "regel": 237,
+   "ernst": "nit",
+   "aspect": "correctness",
+   "categorie": "correctheid",
+   "titel": "Landing van een andere mand wordt afgerekend op de rit van de speler",
+   "uitleg": "Tijdens een rit stapt updateBalloonRide ook alle andere manden die in de lucht zijn en geeft hun gebeurtenissen aan handleEvents (regel 237). Bij een 'geland' van zo'n mand roept handleEvents afrekenen(w, o) aan. afrekenen leest echter w.balloonRide (regel 188), en dat is de rit van de speler in een andere mand. Een mand zonder piloot, bijvoorbeeld na balloonPilotLeft, die genoeg luchttijd, hoogte en afstand heeft, levert zo loon en XP op voor een vlucht die de speler niet maakte. Daarna zet regel 205 de vlag rewarded van de eigen rit weer op false. De speler krijgt bovendien 'Zachte landing'-meldingen voor een mand waar hij niet in zit.",
+   "bewijs": [
+    "237:   for (const o of w.balloonCrafts) if (o !== c && (!o.onGround)) handleEvents(w, o, stepCraft(w, o, dt, { burn: false, vent: false }));",
+    "188:   const r = w.balloonRide;",
+    "202:       const bedrag = e.hard ? 0 : afrekenen(w, c);",
+    "205:       c.airT = 0; c.maxZ = 0; c.startX = c.x; c.startY = c.y; if (w.balloonRide) w.balloonRide.rewarded = false;"
+   ],
+   "voorstel": "Reken alleen af en toon de landingsmeldingen alleen als c === w.balloonRide.craft. Doe dat bijvoorbeeld met een vlag 'eigen' als parameter van handleEvents, of met een check in afrekenen. De reset van rewarded hoort dan ook alleen bij de eigen mand.",
+   "id": "f04",
+   "chunk": "c002",
+   "verificatie": "bevestigd",
+   "verificatieReden": "afrekenen (regel 188-193) leest w.balloonRide zonder te controleren dat r.craft de gelande mand is, dus regel 237 kan de landing van een andere mand uitbetalen en melden. Binnen deze diff raakt een mand alleen via balloonPilotLeft (regel 270) zonder rit in de lucht en moet de speler daarna nog vóór de landing in een tweede mand stappen; dat is zeldzaam en de luchttijd is grotendeels zelf gevlogen, dus verlaagd naar nit.",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/balloonride.js",
+   "regel": 223,
+   "ernst": "nit",
+   "aspect": "correctness",
+   "categorie": "correctheid",
+   "titel": "Landingsmelding voor een lege mand terwijl de speler niet meevaart",
+   "uitleg": "updateBalloonCrafts stapt elke zwevende mand zonder rit, bijvoorbeeld de mand die na balloonPilotLeft zelf landt, en geeft de gebeurtenissen aan handleEvents. Daar verschijnt 'Zachte landing. Dat noemen ze meevaren.' of een watermelding, ook als de speler al lang uit die mand is.",
+   "bewijs": [
+    "223:     if (!c.onGround || (c.visual && c.visual.burn > 0.01)) { const ev = stepCraft(w, c, dt, { burn: false, vent: false }); handleEvents(w, c, ev); }",
+    "203:       w.addMessage(e.hard ? 'Harde landing. Je staat, maar de mand heeft een mening.' : 'Zachte landing. Dat noemen ze meevaren.', 4, { kind: 'tip', key: 'ballon-geland' });"
+   ],
+   "voorstel": "Toon de meldingen in handleEvents alleen voor de mand van de lopende rit, of voor een mand met een (gast)passagier.",
+   "id": "f05",
+   "chunk": "c002",
+   "verificatie": "bevestigd",
+   "verificatieReden": "Regel 223 geeft de gebeurtenissen van een mand zonder piloot ongefilterd aan handleEvents, dat op regel 201 en 203 altijd een melding toont; er is geen controle of de speler in die mand zit. Het blijft bij een overbodige of misplaatste tip (bijvoorbeeld 'Brand op en zoek land' voor een lege mand).",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/balloonride.js",
+   "regel": 193,
+   "ernst": "nit",
+   "aspect": "multiplayer",
+   "categorie": "multiplayer",
+   "titel": "Beloning zonder deel: true, anders dan het commentaar over Samen spelen belooft",
+   "uitleg": "Volgens het kopcommentaar krijgt een gast zijn eigen loon via loopbaanVerdien met deel: true. De enige aanroep van verdien geeft dat veld niet mee. Als de gastkant niet ergens anders wordt afgehandeld, krijgt de passagier geen of geen gedeeld loon.",
+   "bewijs": [
+    "13: // loon en punten via loopbaanVerdien (deel: true). Valt de piloot weg (pilotWeg), dan landt de ballon zacht met de gast aan boord.",
+    "193:   const bedrag = verdien(w, 'lucht', REWARD.basis, { xp: REWARD.xp, n: 1, uniek: 'ballon:' + (c.siteKey || c.id), rubriek: 'Overig inkomsten' });"
+   ],
+   "voorstel": "Geef deel: true mee als er passagiers zijn, of pas het commentaar aan en leg vast waar de gast zijn beloning krijgt.",
+   "id": "f06",
+   "chunk": "c002",
+   "verificatie": "onzeker",
+   "verificatieReden": "De aanroep op regel 193 geeft inderdaad geen deel: true mee, maar of de gast daardoor loon misloopt hangt af van loopbaanVerdien en de gastafhandeling in vehicle_balloon.js, die buiten deze diff staan.",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/bigmoment.js",
+   "regel": 374,
+   "ernst": "nit",
+   "aspect": "correctness",
+   "categorie": "correctheid",
+   "titel": "Vervangen rand-tag roept zijn klaarCb nooit meer aan",
+   "uitleg": "Komt er een nieuwe 'rand' terwijl de vorige nog op het scherm staat, dan wist de nieuwe code de timers van de vorige (randWegTimer en randUitTimer) en haalt het element weg. De afsluiting van de vorige liep via weg() en de timer van 450 ms, en roept klaarCb() aan. Die callback vuurt nu nooit meer voor de vervangen tag. Vóór deze wijziging liep hij wel, omdat de timers bleven staan. Wacht de planner op klaarCb om het volgende moment te tonen, dan kan de wachtrij vastlopen.",
+   "bewijs": [
+    "374:   if (m.vorm === 'rand') { clearTimeout(randWegTimer); clearTimeout(randUitTimer); if (randActief) randActief.remove(); randActief = el; } else actief = el;",
+    "381:     const ut = setTimeout(() => { el.remove(); if (m.vorm === 'rand' ? randActief === el : actief === el) { if (m.vorm === 'rand') randActief = null; else actief = null; } if (m.schermvullend && !actief) document.body.classList.remove('bm-eindkaart'); klaarCb(); }, 450);"
+   ],
+   "voorstel": "Bewaar ook de klaarCb van de actieve rand-tag en roep die aan wanneer je zijn timers wist, of laat alleen het verwijderen vervallen en laat klaarCb wel lopen.",
+   "id": "f07",
+   "chunk": "c002",
+   "verificatie": "onzeker",
+   "verificatieReden": "De diff laat zien dat regel 374 de weg- en uit-timer van de vervangen rand wist, zodat diens klaarCb niet meer vuurt, waar dat vóór de wijziging wel gebeurde. Of de wachtrij daardoor vastloopt hangt af van de aanroeper van toonNu en de planner, die niet in de diff staan; dat rand-tags elkaar konden vervangen suggereert dat ze niet achter klaarCb in de rij staan.",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/boerderijcontracten.js",
+   "regel": 94,
+   "ernst": "nit",
+   "aspect": "correctness",
+   "categorie": "correctheid",
+   "titel": "Bietencampagne verschijnt pas op de volgende speldag na het openen van de rang",
+   "uitleg": "`ververs` maakt het aanbod alleen opnieuw als de dag wisselt of het aanbod leeg is (regel 94). Het aanbod wordt elders zonder `opties` gebouwd: in `leeg`/`normaliseer` bij het laden (boerderij.js regel 131 roept `CT.normaliseer(d.contracten, dagVan(b.uren))` aan zonder campagne). Twee gevallen gaan daardoor mis. Een Bietenbaron die op een campagnedag (d % 7 === 0) een save laadt, of op die dag niveau 6 of de hoeve krijgt, ziet de campagnevracht niet. De `{ campagne: campagneOpen() }` in boerderijlive.js verandert het bestaande aanbod niet, omdat `state.dag === d` en het aanbod niet leeg is. Op die campagnedag ziet hij hem dan helemaal niet. Of `normaliseer` een opgeslagen aanbod bewaart, valt buiten deze chunk.",
+   "bewijs": [
+    "94:   if (state.dag === d && Array.isArray(state.aanbod) && state.aanbod.length) return false;",
+    "80:   if (opties && opties.campagne && d > 0 && d % CAMPAGNE.periode === 0) lijst.push(campagneContract(d, z));"
+   ],
+   "voorstel": "Laat `ververs` ook het aanbod verversen als het campagnecontract ontbreekt terwijl `opties.campagne` waar is en het een campagnedag is. Of geef de campagneoptie ook door aan `normaliseer`/`leeg`.",
+   "id": "f08",
+   "chunk": "c003",
+   "verificatie": "bevestigd",
+   "verificatieReden": "De guard in `ververs` (regel 94) geeft `false` terug zodra `state.dag === d` en het aanbod niet leeg is, dus `{ campagne: campagneOpen() }` uit boerderijlive.js voegt op een lopende campagnedag niets meer toe als de rang of de hoeve pas die dag opent. Het laadgeval hangt af van `CT.normaliseer` buiten de diff; het blijft een zeldzaam randgeval (één dag op zeven), dus nit.",
+   "weerlegd": false
+  },
+  {
+   "bestand": "game/js/boerderijlive.js",
+   "regel": 304,
+   "ernst": "nit",
+   "aspect": "correctness",
+   "categorie": "fouten",
+   "titel": "Lege catch in rangSlotVoor en rangStand verbergt fouten zonder spoor",
+   "uitleg": "Als `niveauVoorVak` of `getLoopbaanProfiel` faalt, geeft `rangSlotVoor` stil `null` terug. Dat betekent 'open': de rangeis valt dan zonder melding weg en de speler kan alles kopen. `rangStand` valt op dezelfde manier stil terug op niveau 1. De standaard vraagt bij een onverwachte fout een log met context, ook als het spel speelbaar blijft.",
+   "bewijs": [
+    "304:   try { return rangSlot({ niveau: niveauVoorVak(getLoopbaanProfiel(), VAK), hoeve: PC.heeftHoeve(getBedrijf()) }, soort, id); } catch (e) { return null; }",
+    "309:   try { niveau = niveauVoorVak(getLoopbaanProfiel(), VAK); } catch (e) { niveau = 1; }"
+   ],
+   "voorstel": "Voeg in beide catches een `console.warn('[boerderij] rangeis', e)` toe en houd de huidige terugval.",
+   "id": "f09",
+   "chunk": "c003",
+   "verificatie": "bevestigd",
+   "verificatieReden": "Beide catches (regel 304 en 309) slikken de fout zonder `console.warn` en vallen terug op 'open' of niveau 1; de diff bevat geen log of guard die dat spoor alsnog geeft. Het spel blijft speelbaar en de terugval past bij de migratieregel 'altijd beschikbaar', dus het blijft een nit.",
+   "weerlegd": false
+  }
+ ],
+ "failed": [],
+ "verdictFailures": [],
+ "dropped": 0,
+ "costUsd": 1.1307565
+}

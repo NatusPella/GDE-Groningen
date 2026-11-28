@@ -39,7 +39,7 @@ TESSA: Kom. Werk. [BEHOUDEN]
 (regie: dag. De House of Groningen, elf hoog. De Escapade met een matras op het dak en een lekke band.)
 TAMMO: Elf hoog. Met een lift. Ik voel me rijk. [BEHOUDEN]
 TESSA: Je bent niet rijk, Tammo. Je bent huisgenoot. [BEHOUDEN]
-TESSA: Eerst geld. Meedoen aan die wedstrijd, de Noordelijke Snackprijs, kost honderdvijftig euro, contant. En eerst moeten we officieel mogen werken: een werkbewijs van het Loket, morgen voor twaalf uur. [NIEUW]
+TESSA: Eerst geld. Meedoen aan de Noordelijke Snackprijs kost honderdvijftig euro, contant. En eerst een werkbewijs van het Loket, morgen voor twaalf uur. [NIEUW]
 TAMMO: Honderdvijftig euro. Vandaag. [NIEUW]
 TESSA: Een streamer betaalt honderdvijftig euro voor stunts. Alleen heeft de Escapade een lekke band. [NIEUW]
 TESSA: Dus we lenen een bakkie. Rijden, niet praten. [NIEUW]

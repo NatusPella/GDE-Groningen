@@ -119,7 +119,7 @@ assert.ok(im.includes('TITLE.tagline'));
 assert.equal(themeEntryShot(), 'c1-markt');
 assert.ok(SEQUENCE.findIndex((s) => s.id === themeEntryShot()) > SEQUENCE.findIndex((s) => s.id === 'c1-zwart'), 'het thema valt na de koude opening');
 assert.ok(im.includes('if (!r.offset && !film) cueTheme(0);'), 'de film start zijn thema niet bij het openen');
-assert.ok(im.includes('if (r.film && !r.themeOn && shot.filmId && shot.filmId === themeEntryShot()) { r.themeOn = true; cueTheme(0); }'), 'het thema valt in op de thema-in-shot, één keer');
+assert.ok(im.includes('if (r.film && !r.themeOn && shot.filmId && shot.filmId === themeEntryShot()) { r.themeOn = true; themeCue(r, i, 0); cueTheme(0); }'), 'het thema valt in op de thema-in-shot, één keer');
 assert.ok(im.includes('return { filmId: id, minDur: e.minDur'), 'elke filmshot kent zijn id uit de reeks');
 // de engine-regels van een shot komen uit de reeks
 assert.deepEqual(engineLines('c2-bank').map((l) => l[0]), ['T', 'A']);
