@@ -52,7 +52,7 @@ export function creditsStatRows(stats) {
   const out = [];
   for (const d of DEFS) {
     const v = num(s[d.key]);
-    if (v > 0 && !(d.key === 'playSeconds' && v < 60)) out.push(d.row(v));
+    if (v > 0 && !(d.key === 'playSeconds' && v < 60) && !(d.key === 'drivenM' && v < 500)) out.push(d.row(v));
   }
   return out;
 }

@@ -34,6 +34,9 @@ ok(creditsStatRows({}).length === 0 && creditsStatRows(null).length === 0, 'zond
 const half = creditsStatRows({ playSeconds: 30, drivenM: 0, sold: 3, konMinder: NaN, matches: -2 });
 ok(half.length === 1 && /3 porties/.test(half[0][0]), 'een regel zonder echte teller valt weg (minder dan een minuut, nul, NaN, negatief)', JSON.stringify(half));
 
+const kort = creditsStatRows({ drivenM: 300 }), net = creditsStatRows({ drivenM: 500 });
+ok(kort.length === 0 && net.length === 1 && /1 km/.test(net[0][0]), 'minder dan een halve kilometer rijden geeft geen "0 km gereden"', JSON.stringify([kort, net]));
+
 // --- bronnen verzamelen
 const g = gatherCreditsStats({
   playSeconds: 7200, getStat: (k) => ({ driven: 5000, footballMatches: 2, trainTrips: 1 }[k] || 0), jobs,

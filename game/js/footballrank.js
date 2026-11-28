@@ -12,6 +12,7 @@
 // ziet het moment van een ander niet, en wie wegvalt of later aansluit verliest of mist niets: het moment speelt bij de eigen volgende stijging.
 import { registerRankMoment, registerRankKind } from './rankmoments.js';
 import { storyRank } from './footballstory.js';
+import { devWarn } from './devwarn.js';
 
 export const FOOTBALL_KIND = 'voetbal';
 export const RANK_SEEN_FLAG = 'rankSeen';        // een getal in de carrièrevlaggen: de hoogste rang waarvoor de haak al gevoed is
@@ -71,6 +72,9 @@ export function feedFootballRank(career, hook, w = null) {
   if (had === null) return { career: { ...career, flags: { ...flags, [RANK_SEEN_FLAG]: naar } }, fired: 0 };       // stil: een profiel van voor deze haak
   if (naar <= had) return { career, fired: 0 };
   let fired = 0;
-  try { fired = hook.omhoog(w, { vak: FOOTBALL_KIND, van: had, naar }) | 0; } catch (e) { fired = 0; }
+  try { fired = hook.omhoog(w, { vak: FOOTBALL_KIND, van: had, naar }) | 0; } catch (e) {
+    devWarn('footballrank.omhoog', e);
+    return { career, fired: 0 };   // the flag stays on `had`: the moment of this rank can play at the next feeding
+  }
   return { career: { ...career, flags: { ...flags, [RANK_SEEN_FLAG]: naar } }, fired };
 }
