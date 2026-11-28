@@ -6,14 +6,15 @@ Gedaan op branch `releasecheck-28-11` vanaf origin/main (e78f58489), in een scho
 
 | | Voor | Na |
 |---|---|---|
-| Lichte fase (`test_all --fase=licht`) | 1604 geslaagd, 43 mislukt, 129 niet gedraaid | 7 van de 43 nog rood (zie "Wat open staat"); de rest is los opnieuw gedraaid en groen |
+| Lichte fase (`test_all --fase=licht`) | 1604 geslaagd, 43 mislukt, 129 niet gedraaid | zie de CI-selectie hieronder |
+| CI-selectie (`run_tests.mjs`, op een tussenstand van de boom) | n.v.t. | 1638 geslaagd, 11 mislukt, 129 overgeslagen (wereld); daarna 5 daarvan gerepareerd en los groen (dead_code, character_consistency, filmscript, hud_kleuren, ds_versies); **6 blijven rood**: cutscene_lint (+ test), ai_tells_scan, dialogue_rhythm, homebase, verhaal_wp345 |
 | `rules_audit --from=v0.66.0` | 1 blokkerend, 76 belangrijk | 0 blokkerend, 76 belangrijk |
 | `secrets_scan` | 0 treffers | 0 treffers |
 | `spec_check` | 0 fouten | 0 fouten |
 | `import_cycles_test` | rood (programwarm.js en scene3d.js) | groen, 0 cyclusgroepen |
 | `node --check` op de 538 JS-bestanden die sinds v0.66.0 veranderden | 0 fout (module-check in de lichte fase: 4355 bestanden) | idem; de 14 "fouten" van een kale `--check` zijn CDP-snippets onder `scripts/qa`, `scripts/ui` en `docs/ontwerp`, geen modules |
 
-Eerlijk over de meting: de tweede volledige lichte run is na ruim een uur afgebroken omdat de machine zwaar belast was (andere processen met Electron); in plaats daarvan is elke eerder rode test, en de tests bij de aangeraakte modules, los opnieuw gedraaid. Een volledige groene lichte run is dus niet gezien. De coördinator draait hem bij de releasegate.
+Eerlijk over de meting: de tweede volledige lichte run is na ruim een uur afgebroken omdat de machine zwaar belast was (andere processen met Electron). Daarvoor in de plaats draaide de CI-selectie één keer volledig (ruim een uur); wat daarin rood was is gerepareerd en los opnieuw gedraaid, en de eerder rode tests plus die bij aangeraakte modules zijn los opnieuw gedraaid. Een volledige groene run na de laatste commit is dus niet gezien; de coördinator draait die bij de releasegate.
 
 ## Alle rode tests, met oorzaak en uitkomst
 
@@ -25,6 +26,9 @@ Soort: **echt** = raakt spelers, **verouderd** = de test of data liep achter op 
 | coop_coverage_audit (+ test) | 21 nieuwe modules in geen systeem ingedeeld, matrix niet gelijk | verouderd | gerepareerd, matrix herschreven |
 | world_eigenaar | menuachtergrond.js schrijft klok, weer, camera en menuCam; `__startEnv` nieuw | verouderd (bewust ontwerp, zet alles terug) | register en basislijn met reden bijgewerkt |
 | cutscene_lint (+ test) | M10.intro (15x camera door de limo), M03.outro (as-sprong), F5 (shot van 1,0 s), M26.outro (achterhoofd) | echt (regie) | eerste drie gerepareerd; **M26.outro blijft rood** |
+| dead_code (drempel) | 113 ongebruikte exports tegen drempel 99 | verouderd (nieuwe modules) | 22 interne constanten en dode hulpfuncties niet meer geëxporteerd; drempel naar 91 |
+| character_consistency | de nieuwe NPC-figuren Eppo (68) en De Vries-Jansen (52) kregen eerst een verkeerde leeftijd | echt (klein, eigen fout) | leeftijden volgen het personageblad |
+| filmscript, hud_kleuren, ds_versies | filmscript niet opnieuw geëxporteerd; balloonride3d.js niet in de HUD-kleurenaudit; "uit V2" viel onder het ui-patroon | verouderd | opnieuw geëxporteerd, geregistreerd, tekst aangepast |
 | ai_tells_scan | tellers boven de baseline (zeven kenmerken, bv. "niet X maar Y" 24 tegen 19, drietal 86 tegen 77) door de vele nieuwe verhaaltekst | echt (stijl), geen speler-blokkade | **open**: tekst moet herschreven of baseline met akkoord van de eigenaar |
 | akte1_regie | M03.outro vierde spreker, M04.outro ondertitel over de spreker (2x) | echt (regie) | gerepareerd (uitzondering met reden, shots verder weg) |
 | akte1_sets | regex zag de deurlamp `M.lampOn` als zwevend lampvlak | verouderd | test aangescherpt, gerepareerd |
