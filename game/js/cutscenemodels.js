@@ -37,6 +37,7 @@ export const DECOR_KINDS = [
   'frituuraanhanger', 'friteuse', 'deken', 'soepketel', 'mosterdpot', 'kaart', 'hek',
   ...CUTSCENE_PROPS, // het register van de gedeelde props (propregister.js): bank, afvalbak, fietsenrek, bushokje, paaltje
   'pinautomaat', 'goudbal', 'polsstok', 'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker', 'luchtballon',
+  'marktkraam', 'standplaatsbord', 'winkelpui', 'kopieermachine', 'scooter', 'balie', 'omroepbel', 'terrastafel', 'dienblad', 'tablet', 'boerenhuisje', // regie H1 tot H3
 ];
 
 // De kwaliteitsnorm voor elk voorwerp in een cutscene (eigenaar, 23-11): nieuwe voorwerpen mogen, maar alleen in de gedeelde bibliotheek
@@ -93,6 +94,15 @@ export const PROP_FOOT = {
   bank: [0.75, 0.96, 1.7],
   bushokje: [4.2, 2.76, 1.8],
   fietsenrek: [0.15, 0.47, 2.9],
+  // regie H1 tot H3: [lengte, breedte, hoogte], +x voor
+  marktkraam: [1.0, 2.0, 2.3],
+  standplaatsbord: [0.1, 1.0, 2.2],
+  winkelpui: [1.0, 2.6, 3.3],
+  kopieermachine: [0.9, 0.9, 1.6],
+  scooter: [1.0, 0.5, 1.1],
+  balie: [0.8, 2.5, 1.2],
+  terrastafel: [1.4, 2.0, 2.5],
+  boerenhuisje: [4.6, 6.0, 4.4],
 };
 export const propFoot = (kind) => PROP_FOOT[kind] || null;
 

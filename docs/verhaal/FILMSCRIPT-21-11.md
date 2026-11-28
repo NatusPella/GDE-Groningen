@@ -203,7 +203,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3-bert: Bert en zijn duiven** (activiteit; speler-protagonist Tammo)
 
 - **h3-bert** BUITEN – STAD, DAK BIJ HET STATION – DAG · Bert en zijn duiven · cutscene of gespeeld in de missie
-  - Naamkaart: BERT bij zijn eerste regel.
+  - Naamkaart: DUIVENMELKER BERT bij zijn eerste regel.
   - praat: Duivenmelker Bert, Tammo, Tessa
 
 **Sequentie M05: Wind tegen, beide kanten op** (missie kei; speler-protagonist Tammo)
