@@ -270,7 +270,7 @@ const ACT_VERHUISDAG = {
     { t: 'L1', shot: 'cut', at: [3.4, -3.8, 1.5], look: 'mid:tammo,tessa@1.3', fov: 42 },
     { t: 'L2', shot: 'dolly', from: [4.5, -0.2, 1.7], to: [5.8, 1.2, 1.35], look: 'tessa@1.2', fov: 30 },
     // releasecheck 28-11: Tessa's regel is langer geworden (11,8 s); een stilstaand shot mag niet langer dan de grens, dus een trage dolly
-    { t: 'L2+3.5', shot: 'dolly', from: [5.0, 0.4, 1.5], to: [5.4, 0.9, 1.45], look: 'tessa@1.1', fov: 34 },
+    { t: 'L2+3.5', shot: 'dolly', from: [5.0, 0.4, 1.5], to: [5.4, 0.9, 1.45], look: 'tessa@1.3', fov: 36 },
     { t: 'L3', shot: 'cut', at: [7.2, -2.8, 1.5], look: 'tammo@1.2', fov: 26 },
     { t: 'L4', shot: 'cut', at: [3.9, 3.6, 1.5], look: 'tessa@1.2', fov: 28 },
     // tijdens L5 blijft de camera bij Tessa (L4: dezelfde plek); pas na haar regel de Escapade die wegrijdt

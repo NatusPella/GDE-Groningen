@@ -126,6 +126,12 @@
       "regel": "CS-T04",
       "reden": "Het Loket is één plek met één gesprek van 13 regels: de loketbediende en Jelle zitten samen achter het glas en zijn de twee kanten van dezelfde balie; een van beide weglaten breekt de grap van de zucht en de stempel.",
       "akkoord": "regie H11 tot H16 (voorstel van de agent bij #1404 en #1406, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "M08.outro",
+      "regel": "CS-C06",
+      "reden": "Oma Trijntje loopt tijdens het gesprek door de kamer en de automatische regie wisselt twee keer van kant (de omkering van schouder naar tegenschot rond 20 s en 36 s); dit zijn twee nits, geen vastlopers, en de scène is na de koude-lezerronde 28-11 alleen in tekst gewijzigd. Herregisseren met vaste cameraplekken staat voor na 0.67.",
+      "akkoord": "releasegate 0.67 (voorstel van de gate-runner, nog niet door de eigenaar gezien)"
     }
   ]
 }
