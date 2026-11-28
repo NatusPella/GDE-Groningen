@@ -1201,12 +1201,20 @@ function hybridBody(key, L, W, paint, doorName, police) {
     const over = new Set([...rest, ...Object.values(vlak).flat()].flatMap((t) => t.v.map((p) => `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)},${Math.round(p[2] * 1000)}`)));
     const randOver = (rd) => [rd[0], rd[1]].every((p) => over.has(`${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)},${Math.round(p[2] * 1000)}`));
     randen.splice(0, randen.length, ...randen.filter(randOver));
+    // De kentekenplaten van hun romp (rol 'grijs': een plat blok van 4 driehoeken in de bumper) zijn geel zoals op onze eigen
+    // auto's en bestelbussen (28-11 audit: grijze blokken voor en achter). Alleen echte platen: smal (minder dan 41% van de halve
+    // breedte), aan het uiteinde van de auto; de Escapade heeft zijn eigen plaat (escapadeKarakter), voor zit de plaat alleen bij de sedan, hatch en taxi (bij de
+    // SUV, sport- en politieauto is het grijs daar een bumperlip of luchtinlaat).
+    const PLAAT_VOOR = key === 'sedan' || key === 'hatch' || key === 'taxi';
+    const isPlaat = (t) => t.r === 5 && key !== 'escapade' && t.v.every((p) => Math.abs(p[2]) < hw * 0.41)
+      && (t.v.every((p) => p[0] < -hl + 0.3) || (PLAAT_VOOR && t.v.every((p) => p[0] > hl - 0.3)));
+    const kl = (t) => (isPlaat(t) ? PLATE : kleur[t.r]);
     const f0 = vcount();
-    for (const t of rest) if (isVoor(t)) B.tri(t.v[0], t.v[1], t.v[2], kleur[t.r], groep[t.r]);
+    for (const t of rest) if (isVoor(t)) B.tri(t.v[0], t.v[1], t.v[2], kl(t), groep[t.r]);
     const f1 = vcount();
-    for (const t of rest) if (!isVoor(t) && isAchter(t)) B.tri(t.v[0], t.v[1], t.v[2], kleur[t.r], groep[t.r]);
+    for (const t of rest) if (!isVoor(t) && isAchter(t)) B.tri(t.v[0], t.v[1], t.v[2], kl(t), groep[t.r]);
     const r1 = vcount();
-    for (const t of rest) if (!isVoor(t) && !isAchter(t)) B.tri(t.v[0], t.v[1], t.v[2], kleur[t.r], groep[t.r]);
+    for (const t of rest) if (!isVoor(t) && !isAchter(t)) B.tri(t.v[0], t.v[1], t.v[2], kl(t), groep[t.r]);
     // de rand van de opening in de romp (stijlen en dorpel met diepte); de rand van de deur gaat mee met het deurblad (hieronder)
     const randQuad = (Bx, [a, b, uit, diepte, side, kl]) => {
       const a2 = [a[0], a[1], a[2] - side * diepte], b2 = [b[0], b[1], b[2] - side * diepte];

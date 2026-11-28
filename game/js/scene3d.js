@@ -73,7 +73,7 @@ import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, pr
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
-import { sleepingParkedCars } from './parkedcars.js';
+import { sleepingParkedCars, setParkedRadius } from './parkedcars.js';
 import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
@@ -1145,6 +1145,7 @@ function applyViewSettings(st, key) {
 function applyViewDistance(st) {
   viewDist = Math.round(viewDistanceFor(st.drawDistance, dynamicScale(), cpuLevel(), viewCtx) * gpuRamp()); // gpuherstel.js: na contextverlies groeit de afstand terug
   DRAW_DIST = detailDistanceFor(st.quality, viewDist, cpuLevel());
+  setParkedRadius(DRAW_DIST); // #1410: de geparkeerde auto's staan er al vóór de detailring (parkedcars.js)
   cam.far = parseFarFlag(FLAGS.far) ?? Math.max(DRAW_DIST * 1.4, viewDist * 1.4, landmarkDist() * 1.1); // ?far=<m>: testvlag (#917)
   const fog = fogRange(viewDist, DRAW_DIST);
   lightBase.fogNear = fog.near;
