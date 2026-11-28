@@ -86,16 +86,16 @@ for (const c of CASES) {
   ok(sigs[c.style].size >= SEEDS * 0.8, `${c.style}: geen twee dezelfde kamers (${sigs[c.style].size} van ${SEEDS})`);
 }
 ok(peopleHomes / homesTotal > 0.6, 'de meeste woningen hebben een bewoner', `${peopleHomes}/${homesTotal}`);
-ok(grandmas > 10 && farmers > 5, 'een oma in de stoel en een boer bij de kachel komen voor', `oma ${grandmas}, boer ${farmers}`);
+ok(grandmas > 10 && farmers > 5, 'een oma in de stoel en een boer bij het fornuis komen voor', `oma ${grandmas}, boer ${farmers}`);
 ok(maxTri < 5000, 'een woning met details blijft ruim onder het driehoeksbudget', String(maxTri));
 // de soorten verschillen echt van elkaar
 {
   const itemsOf = (st) => new Set(CASES.filter((c) => c.style === st).flatMap((c) => { const p = mk(c.type, c.w, c.d, 5); return p.ok ? p.layout.items.map((i) => i.type) : []; }));
-  ok(itemsOf('boerderij').has('stove') && !itemsOf('rij').has('stove'), 'alleen een boerderij heeft een kachel');
+  ok(itemsOf('boerderij').has('stove') && !itemsOf('rij').has('stove'), 'alleen een boerderij heeft een fornuis');
 }
 
 // --- de nieuwe voorwerpen en rollen zijn compleet ---
-ok(['stove', 'piano', 'bootrack'].every((t) => ITEM_TYPES.includes(t) && B3.DRAWN_TYPES.includes(t)), 'kachel, piano en laarzenrek zijn voorwerpen met een tekenaar');
+ok(['stove', 'piano', 'bootrack'].every((t) => ITEM_TYPES.includes(t) && B3.DRAWN_TYPES.includes(t)), 'fornuis, piano en laarzenrek zijn voorwerpen met een tekenaar');
 ok(KINDS.woning.roles.includes('oma') && KINDS.woning.roles.includes('boer') && ROLES.oma && CLOTHING_ROLE.oma && SCRIPTS.oma && SCRIPTS.oma.length >= 3, 'de oma heeft een rol, kleding en een schema');
 
 // --- de teksten ---

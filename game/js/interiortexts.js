@@ -50,7 +50,7 @@ export const HOME_LOOK_STYLE = {
   hoek: ['Een hoekhuis: een raam extra, en dus ook een extra stapel post.', 'De thuiswerkhoek: een bureau, een stapel mappen en een koude kop koffie.'],
   half: ['Dit huis deelt een muur met de buren. Je hoort zachtjes piano, maar niet van wie.', 'Twee onder een kap: één dak, twee huizen en een gezamenlijke mening over de heg.'],
   vrij: ['Een vrijstaand huis met ruimte voor een piano en een eigen mening.', 'Door het raam zie je een tuin met een trampoline die niemand meer gebruikt.', 'In de werkkamer hangt een kaart van de provincie vol punaises.'],
-  boerderij: ['De kachel is uit, het is zomer, maar de ketel staat nog warm.', 'Bij de deur staan laarzen met modder van de laatste maaibeurt.', 'In de woonkeuken ruikt het naar koffie, hooi en iets met kruidkoek.'],
+  boerderij: ['Op het fornuis staat een ketel die nooit helemaal koud wordt.', 'Bij de deur staan laarzen met modder van de laatste maaibeurt.', 'In de woonkeuken ruikt het naar koffie, hooi en iets met kruidkoek.'],
   huis: ['Een doorsnee woonkamer, met net iets meer kussens dan nodig.'],
 };
 export const HOME_TALK = {
