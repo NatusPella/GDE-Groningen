@@ -298,6 +298,8 @@ export const DECOR_BUDGET = {
   goudbal: { tris: 600, mats: [2, 6], maxDim: 0.3 },
   kantoorwagen: { tris: 400, mats: [2, 8], maxDim: 6.0 },
   frituuraanhanger: { tris: 400, mats: [2, 8], maxDim: 4.2 },
+  // de ballon van Us Mem Snacks (L2): een envelop van bijna 11 m hoog boven een open mand; hij hangt altijd ver weg of boven de speler
+  luchtballon: { tris: 600, mats: [2, 8], maxDim: 13 },
 };
 // de props uit het register houden zich aan hun eigen norm (driehoeken; één vertexkleur-materiaal telt als één)
 for (const id of CUTSCENE_PROPS) DECOR_BUDGET[id] = { tris: PROP_REGISTER[id].norm.tris[1], mats: [1, 6], maxDim: 4.4 };
