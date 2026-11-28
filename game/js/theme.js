@@ -2,7 +2,7 @@ import { getSettings, onSettingsChange } from './settings.js';
 import { KEYS } from './storagekeys.js';
 import { FLAGS } from './devflags.js';
 import { themeGain } from './sfx/volume.js';
-import { createCutMix } from './sfx/cutmix.js';
+import { createCutMix, THEME_CUE } from './sfx/cutmix.js';
 
 // The GDE theme song: silent on the title screen (that one sounds like the
 // city, audio.js setMenuAudio), starts with Doorgaan / Nieuw spel, plays once
@@ -22,21 +22,26 @@ function mutedNow() {
   try { return localStorage.getItem(MUTE_STORAGE_KEY) === '1'; } catch (e) { return false; }
 }
 
-// ducked under spoken dialogue (the opening montage)
-// Zacht en trager terug in plaats van een sprong (sfx/cutmix.js): 14 dB omlaag in 0,15 s, na de regel 0,5 s vast en dan in 0,6 s terug.
+// Under a spoken line of the opening montage the theme falls away (sfx/cutmix.js THEME_CUE: 40 dB, not heard under the voice); it plays in
+// the silences and on the title card, and stays away when a line follows within THEME_CUE.look seconds. No click: 150 ms down, 1 s back.
 let ducked = false;
-const themeMix = createCutMix('vol', { duck: 14, hold: 0.5, startDb: 0 });
+let nextLineIn = Infinity;
+const themeMix = createCutMix('vol', { ...THEME_CUE, startDb: 0 });
 let themeMixAt = 0;
 function themeMixStep() {
   const now = performance.now();
   const dt = themeMixAt ? (now - themeMixAt) / 1000 : 0;
   themeMixAt = now;
-  themeMix.step(ducked, dt);
+  themeMix.step(ducked, dt, nextLineIn);
 }
-export function setThemeDuck(on) {
+// on: a line speaks now; nextIn: seconds until the next line of the film (Infinity when none)
+export function setThemeDuck(on, nextIn = Infinity) {
   ducked = !!on;
+  nextLineIn = Number.isFinite(nextIn) ? nextIn : Infinity;
   if (el && state === 'playing') { themeMixStep(); el.volume = targetVolume(); }
 }
+// the glide state, for the measurement
+export const themeCueDb = () => themeMix.state.db;
 
 // The element's volume comes from the same place as the mix (sfx/volume.js):
 // master 0.55 x music 0.85, then the saved sliders (#461).
@@ -95,6 +100,8 @@ export function cueTheme(at = 0) {
   if (!el || state === 'done' || SILENT_MODE) return false;
   try { el.currentTime = at; } catch (e) { return false; }
   el.loop = false;
+  // the song falls in under a line that speaks (almost) now: start away from the voice, not at full level and then cut
+  if (ducked || nextLineIn < THEME_CUE.look) themeMix.state.db = -THEME_CUE.duck;
   wanted = true;
   tryStart();
   return true;
