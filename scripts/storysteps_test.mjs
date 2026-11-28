@@ -21,7 +21,7 @@ const words = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
 
 // --- the list
 const main = STORY_STEPS.filter((x) => x.ch !== 'nazomer');
-ok(main.length >= 60 && main.length <= 100, 'between 60 and 100 steps in the main line', main.length);
+ok(main.length >= 60 && main.length <= 110, 'between 60 and 110 steps in the main line', main.length);
 const ids = STORY_STEPS.map((x) => x.id);
 ok(new Set(ids).size === ids.length, 'unique ids', ids.filter((x, i) => ids.indexOf(x) !== i).join(','));
 let rank = 0;

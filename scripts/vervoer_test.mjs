@@ -40,8 +40,8 @@ t('D1 tot en met D3 zijn toegevoegde activiteiten op een reisdoel met hun eigen 
     assert.ok(s.lead && s.lead[1].length > 20, `${id}: een lead`);
   }
 });
-t('de stappen staan na N7 en vóór T2, en D2 opent vervoer', () => {
-  assert.ok(idx('N7') < idx('D1') && idx('D1') < idx('D2') && idx('D2') < idx('D3') && idx('D3') < idx('T2'));
+t('de stappen staan na N7 en vóór M11 (T2 staat sinds H4 vóór M10), en D2 opent vervoer', () => {
+  assert.ok(idx('N7') < idx('D1') && idx('D1') < idx('D2') && idx('D2') < idx('D3') && idx('D3') < idx('M11'));
   assert.equal(STEPS[idx('D2')].unlocks, V.VERVOER_VLAG);
   assert.ok(!STEPS[idx('D1')].unlocks && !STEPS[idx('D3')].unlocks, 'alleen D2 zet de vlag');
 });

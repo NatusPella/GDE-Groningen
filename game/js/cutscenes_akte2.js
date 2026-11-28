@@ -247,6 +247,7 @@ export const SPECS_AKTE2 = {};
 {
   SPECS_AKTE2['M10.intro'] = {
     // regieronde #1325: Jelle komt aan; tegenspraak van voren over de schouder, Durk loopt om de neus van de limo heen; hard zijlicht
+    // H5 (28-11): Jelle blijft bij het achterraam en overhandigt zijn brief; Durk en Douwe stappen uit en staan bij de neus van de limo
     coverage: 'ots',
     light: 'spanning',
     // de drie stappen aan de zijkant van de limo uit (de deuren), niet midden uit de romp (de limo ligt op x 5,8 tot 11,4, y 3 tot 5)
@@ -262,23 +263,22 @@ export const SPECS_AKTE2 = {};
     // #741: Durk en Douwe zaten in M02 achter de kast; hun eerste zichtbare optreden is hier (M10.1).
     fx: [{ t: 2.2, fx: 'naam', text: 'Durk & Douwe', dur: 2.8 }],
     open: [
-      // out of the limo, to the pair
-      { actor: 'jelle', walk: [[5.2, 5.4], [3.4, 0.4]], speed: 1.1 },
+      // Durk and Douwe out of the limo; Jelle stays at the rear window
       { actor: 'durk', walk: [[5.0, 5.7], [4.8, 1.8]], speed: 1.1 },
       { actor: 'douwe', walk: [[4.9, -1.0]], speed: 1.1 },
       { actor: 'tessa', face: 'actor:jelle' },
     ],
     beats: [
       { on: 'Goedemiddag', actor: 'jelle', anim: 'hips' },
-      { on: 'U bent in het museum', actor: 'jelle', anim: 'point' },
-      { on: 'En de bal?', actor: 'tessa', anim: 'hips' },
-      { on: 'Die is hier', actor: 'jelle', anim: 'point' },
-      { on: 'Die is hier', dt: 1.4, actor: 'jelle', face: 'prop:koffer' },
-      { on: 'Je hebt hem dus echt', actor: 'tammo', anim: 'shake' },
-      { on: 'Juridisch gezegd', actor: 'jelle', anim: 'shrug' },
-      { on: 'Juridisch gezegd', dt: 1.6, actor: 'jelle', anim: 'point' },
-      { on: 'Juridisch gezegd', dt: 1.6, actor: 'durk', walk: [[2.4, 1.4]], speed: 1.6 },
-      { on: 'Juridisch gezegd', dt: 1.6, actor: 'douwe', walk: [[2.5, -0.8]], speed: 1.6 },
+      { on: 'Wij wonen in Paddepoel', actor: 'tessa', anim: 'shrug' },
+      { on: 'Besluit veertien', actor: 'jelle', anim: 'point' },
+      { on: 'Wie zijn die twee', actor: 'tammo', anim: 'shake' },
+      { on: 'Mijn chauffeurs', actor: 'jelle', anim: 'point' },
+      { on: 'Tekent u voor ontvangst', actor: 'jelle', anim: 'hips' },
+      { on: 'En als ik niet teken', actor: 'tessa', anim: 'hips' },
+      { on: 'Dan rijden wij mee', actor: 'jelle', anim: 'point' },
+      { on: 'Dan rijden wij mee', dt: 1.2, actor: 'durk', walk: [[2.4, 1.4]], speed: 1.6 },
+      { on: 'Dan rijden wij mee', dt: 1.2, actor: 'douwe', walk: [[2.5, -0.8]], speed: 1.6 },
       { on: 'Uithuizen heeft een sloot', actor: 'tessa', anim: 'point' },
       { on: 'Uithuizen heeft een sloot', dt: 0.3, actor: 'tessa', walk: [[-2.4, -1.4]], speed: 2.8 },
       { on: 'Uithuizen heeft een sloot', dt: 0.3, actor: 'tammo', walk: [[-2.2, 0.8]], speed: 2.8 },

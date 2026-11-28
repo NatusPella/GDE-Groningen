@@ -88,6 +88,9 @@
 //                              before the chapter line (28-11), where the arc order was different. Without it a later mission that moved
 //                              behind the activity (M02, M04, M06, M07, M08) would close an activity the old save still had ahead of it.
 //                              storyarc.js stepDone counts a passed step from `mootAfter` onwards; scripts/storymigratie_eerste_uur_test.mjs
+//   passedFrom                 (between-step, BETWEEN_STEPS) a v:1 save counts it as passed once its next step is this one or later (storyarc.js passedBetweenSteps)
+//   mootBoth                   (moved step) ids that together prove an old save was past it, when one of them now stands in front of it (N6: T2 done and M10 passed)
+//   mootNot                    ids that do not count for mootAfter: steps that stand behind the moved step now but stood in front of it in the old order (OUD_VOOR below)
 //   silent                     phone texts of the step are never read aloud
 // MISSION_IDS only ever grows at the end (storyarc.js): the appended defs are
 // NEW_MISSION_IDS below, in the order they were added.
@@ -105,6 +108,10 @@ export const SPEAKERS = {
   student: 'Student', boer: 'Boer', kind: 'Kind in het publiek',
   // vervoer (28-11, #1375)
   dries: 'Dries', annemarie: 'Annemarie', wassink: 'Mevrouw Wassink', jochem: 'Jochem Luiken',
+  // lucht (28-11, #1377)
+  gerlof: 'Gerlof Hamminga',
+  // water (28-11, #1376): de schipper die wegvalt, de gids-student, de binnenvaartmentor, de sluiswachter en de loods (alleen een stem)
+  wiebe: 'Wiebe Hazenberg', noor: 'Noor', schipperlammert: 'Schipper Lammert', dina: 'Dina', loods: 'De loods',
   willemien: 'Willemien', buurvrouw: 'Buurvrouw',
   boer_hindrik: 'Oom Hindrik', tante_aaltje: 'Tante Aaltje', notaris: 'De notaris', // de laatste drie: hoeve Zeldenrust (#1373)
   // inspiratiepakket (21-11)
@@ -271,6 +278,8 @@ export const BRIDGES = [
   { id: 'O12', after: 'M30', via: 'flat', scene: 'O12', extra: [{ if: 'romantiek:kaartje-hangt', line: ['Tessa', 'Het kaartje hangt er nog.'] }, { if: 'romantiek:kaartje-zak', line: ['Tammo', 'Het kaartje zit nog in mijn zak.'] }] },
 ];
 
+// steps that stood in front of the H4 to H6 block in the old order but stand behind it once their chapters (H11, H12) are built: they say nothing about an old save passing the block (storyarc.js stepDone, mootNot)
+const OUD_VOOR = ['M04', 'M06', 'M07', 'M08'];
 const M = (id, part, title, def, o = {}) => ({ id, part, kind: 'mission', mission: def, title, built: false, silent: true, ...o });
 const A = (id, part, title, goal, o = {}) => ({ id, part, kind: 'activity', title, goal, built: false, silent: true, ...o });
 
@@ -310,25 +319,51 @@ export const STEPS = [
   A('N8', 'kop', 'Een avond bij Oma', { type: 'reis', to: 'de Noorderhaven', at: [53.2250, 6.5610], r: 250, scene: 'N8' }, { built: true, mootAfter: 'T1', scenes: ['N8'], lead: ['T', 'Oma Trijntje heeft een logeerkamer voor ons en een prikbord vol namen. Terug naar de Noorderhaven.'] }),
   // --- Akte 2: Het Noorden is groot (Stad, Hogeland, Waddenzee, di 18 - do 20 augustus) -----
   // travel steps: the goal is the place (storyreis.js); the lines of the trip itself are the travel beat's (reisbeats.js)
-  A('T1', 'romp', 'De trein naar Warffum', { type: 'reis', to: 'Warffum', at: [53.3903, 6.5667], r: 400, scene: 'T1', from: 4 }, { built: true, loopbanen: ['trein'], scenes: ['T1'],
-    lead: ['A', 'Met de trein naar Warffum. Daar begint het Hogeland, en Geesje woont in de pastorie.'] }),
+  A('T1', 'romp', 'De trein naar Warffum', { type: 'reis', to: 'Warffum', at: [53.3903, 6.5667], r: 400, scene: 'T1', from: 4 }, { built: true, mootAfter: 'M09', mootNot: OUD_VOOR, loopbanen: ['trein'], scenes: ['T1'],
+    lead: ['A', "Met de trein naar Warffum. Daar begint het Hogeland, en Oma's oude schoolvriendin Geesje woont in de pastorie."] }),
   M('M09', 'romp', 'Heel aankomen is ook een kunst', 'eieren', { built: true, reward: 700, loopbanen: ['horeca'],
     story: { intro: ['M09.1'], outro: ['M09.4'], replay: ['M09.5'] }, scenes: ['M09.1', 'M09.2', 'M09.3', 'M09.4', 'M09.5'],
     lead: ['A', 'Geesje in Warffum heeft de laatste eieren van het Hogeland. Eieren ken ik van thuis: jij rijdt, ik zeg hoe.'] }),
-  A('N5', 'romp', 'De boerderij in Warffum', { type: 'reis', to: 'het erf bij Warffum', at: [53.39508, 6.54032], r: 500, scene: 'N5' }, { built: true, scenes: ['N5', 'N5.2'], lead: ['A', 'Ik wil je iets laten zien: het erf waar ik melken leerde, bij Warffum. Neem je hand mee, en geen angst.'] }),
   // WP-pakket-aanvulling (21-11, #1126 #1127): K1 tot en met K3, activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS)
-  A('K1', 'romp', 'Het land achter de pastorie', { type: 'reis', to: 'de pastorie in Warffum', at: [53.39185, 6.56013], r: 300, scene: 'K1' }, { built: true, added: true, scenes: ['K1'], lead: ['A', 'Geesje belde: er ligt iets achter de pastorie dat ze mij wil laten zien. Het ruikt naar kippen. Naar Warffum, dus.'] }),
+  A('K1', 'romp', 'Het land achter de pastorie', { type: 'reis', to: 'de pastorie in Warffum', at: [53.39185, 6.56013], r: 300, scene: 'K1' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['K1'], lead: ['A', 'Geesje belde: er ligt iets achter de pastorie dat ze mij wil laten zien. Het ruikt naar kippen. Naar Warffum, dus.'] }),
+  // chapter line 28-11 (#1382 H4 to H6, #1386 #1385): a decision of the Commission read out in Warffum, the chairs on the erf (Beppe's first hint), the soup basket and the key of the Escapade (H5), the sign that may not hang (H6).
+  // Added steps without reward: an old save counts them as passed from `mootAfter` on (storyarc.js stepDone); silent until the next recording round (docs/verhaal/TTS-NIEUW-28-11.md).
+  A('h4-beheer', 'romp', 'Een besluit op het dorpsplein', { type: 'reis', to: 'het dorpsplein van Warffum', at: [53.3905, 6.5700], r: 250, scene: 'h4-beheer' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h4-beheer'],
+    lead: ['T', 'Geesje belde: de omroeper van de Grote Markt staat met een bakfiets en een megafoon op het dorpsplein van Warffum. Hij leest iets voor. Luister mee.'] }),
+  A('T2', 'romp', 'De streekbus naar Zoutkamp', { type: 'reis', to: 'Zoutkamp', at: [53.3377, 6.2986], r: 400 }, { built: true, mootAfter: 'M11', mootNot: OUD_VOOR, loopbanen: ['bus', 'hengelen'], scenes: ['T2'],
+    lead: ['A', 'Mijn oma Trijntje kent een schipper in Zoutkamp, Kapitein Klaas. Met de streekbus, overstappen in Winsum. Daarna is er alleen nog water.'] }),
+  A('N6', 'romp', 'Een dag op het water', { type: 'reis', to: 'Noordpolderzijl', at: [53.4130, 6.5810], r: 400, scene: 'N6' }, { built: true, mootAfter: 'N7', mootBoth: ['T2', 'M10'], mootNot: OUD_VOOR, scenes: ['N6'], lead: ['T', 'Klaas, de schipper uit Zoutkamp, heeft twee hengels en een emmer. Noordpolderzijl. Praat tegen het water, zegt hij.'] }),
+  A('N5', 'romp', 'De boerderij in Warffum', { type: 'reis', to: 'het erf bij Warffum', at: [53.39508, 6.54032], r: 500, scene: 'N5' }, { built: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['N5', 'N5.2'], lead: ['A', 'Ik wil je iets laten zien: het erf waar ik melken leerde, bij Warffum. Neem je hand mee, en geen angst.'] }),
+  A('h4-aaltje', 'romp', 'Twee stoelen op het erf', { type: 'reis', to: 'de dijk bij hoeve Zeldenrust', at: [53.4030, 6.5403], r: 250, scene: 'h4-aaltje' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h4-aaltje'],
+    lead: ['A', 'Tante Aaltje zette thee op de dijk achter het erf van Zeldenrust, nu Hindrik weg is. Ze zei dat ze stoelen had neergezet. Even langs.'] }),
+  A('h5-mand', 'romp', 'Een mand soep voor de deur', { type: 'home' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-mand'],
+    lead: ['A', 'Meneer Veldkamp belde: er staat een mand voor onze deur in Paddepoel, met een briefje. Even naar huis.'], homeScene: { id: 'h5-mand', big: 'Een mand soep voor de deur', clock: 18.5 } }),
+  A('J3', 'romp', "Koffie bij Tessa's ouders", { type: 'reis', to: 'het erf bij Siddeburen', at: [53.2430, 6.8660], r: 500, scene: 'J3' }, { built: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['J3'], lead: ['T', "Tessa's moeder wil mij zien. Zondag, koffie, het erf bij Siddeburen. Tessa zegt dat het meevalt. Haar stem zegt iets anders."] }),
   M('M10', 'romp', 'Een trekker-limo op de wierde', 'wierde', { built: true, reward: 900, unlocks: 'jelle', loopbanen: ['landbouw'],
     // the sloot scene (M10.3) is a stage of the mission itself; the talk in the car after it (M10.4) is a banter exchange
     story: { intro: ['M10.1'], outro: null }, scenes: ['M10.1', 'M10.2', 'M10.3', 'M10.4', 'M10.5'],
     lead: ['T', 'Een zwarte trekker met vlaggetjes rijdt het erf van de kerk op. Dat is Jelle.'] }),
   // #845: a between-step (the alternation mission <-> side activity): one round of the Landbouw side job before
   // the story goes on; silent, so no TTS, and the existing skip offers to pass it.
-  A('A1', 'romp', 'De bietenoogst bij Hoogkerk', { type: 'sideJob', job: 'bietenoogst' }, { built: true, loopbanen: ['landbouw'],
+  A('A1', 'romp', 'De bietenoogst bij Hoogkerk', { type: 'sideJob', job: 'bietenoogst' }, { built: true, mootAfter: 'M11', mootNot: OUD_VOOR, passedFrom: 'M11', loopbanen: ['landbouw'],
     lead: ['A', 'De bieten moeten van het land. Akkerbouw Zonnehoek zoekt bij Hoogkerk een rooier: vier rijen, één trekker. Dit werk ken ik van thuis.'] }),
+  // Voetbalverhaallijn (V1-V3, #1179, epic #1106): Tessa is de ster, Tammo helpt haar shinen (de papieren, de schoenen, de sponsor). Alleen bestaande doeltypes (shop, reis);
+  // geen stem (silent: telefoonregels). Samen spelen: een verhaalstap is per speler (eigen voortgang, #429): elke speler loopt hem in zijn eigen spel; de wereld van de host hoeft er niets voor te doen.
+  // Het is geen voorwaarde voor de carrière: voetbalpoort.js opent de carrière al in akte 4; deze stappen geven de reden en de eerste aanloop. Hernoemen of weghalen kan niet: de id's staan in saves (BETWEEN_STEPS).
+  // De scènes V1.1 tot V1.3 (de invalbeurt) speelt careerdebut_football.js bij de start van de carrière, V3.2 tot V3.6 (de rangmomenten) footballrank.js; de stap speelt ze niet zelf (09-script-voetbal.md).
+  A('V1', 'romp', 'Schoenen voor de ster', { type: 'shop', shop: 'kleding' }, { built: true, mootAfter: 'M11', mootNot: OUD_VOOR, passedFrom: 'M11', player: 'anita', scenes: ['V1.1', 'V1.2', 'V1.3'],
+    lead: ['T', 'De Hoekers, de dorpsclub in Warffum, zoeken een linksbuiten: trainer Eppo vroeg mij en ik gaf jou op. Koop schoenen en een shirt, ik betaal.'],
+    done: ['T', 'Dat staat je. Echt. Het dorpsteam vergat je nooit, en Veendam vergeet je ook niet.'] }),
+  A('h6-bord', 'romp', 'Geen bord langs de weg', { type: 'reis', to: 'het sportpark van De Hoekers', at: [53.3920, 6.5700], r: 250, scene: 'h6-bord' }, { built: true, added: true, mootAfter: 'M11', mootNot: OUD_VOOR, scenes: ['h6-bord'],
+    lead: ['T', 'Albert Teuben, de voorzitter van De Hoekers, wil een bord ophangen bij het sportpark in Warffum. Hij vroeg of wij willen kijken. Tessa, neem je schoenen mee.'] }),
+  A('V2', 'romp', 'De eerste training', { type: 'reis', to: 'Veendam', at: [53.1058, 6.8756], r: 500, scene: 'V2' }, { built: true, mootAfter: 'M11', mootNot: OUD_VOOR, passedFrom: 'M11', player: 'anita', scenes: ['V2'],
+    lead: ['T', 'Vanavond is de training in Veendam, de eerste stap boven het dorp. Ga maar vast, ik regel de papieren. Jij hoeft alleen te schitteren.'],
+    done: ['T', 'Drie keer raak, zegt de trainer. Hij zei het alsof hij het niet geloofde. Ik heb er een foto van.'] }),
+  A('V3', 'romp', 'Het is jouw avond', { type: 'shop', shop: 'super' }, { built: true, mootAfter: 'M11', mootNot: OUD_VOOR, passedFrom: 'M11', player: 'anita', scenes: ['V3.2', 'V3.3', 'V3.4', 'V3.5', 'V3.6'],
+    lead: ['T', 'Een sponsor wil een rondje geven voor het team. Haal bij de avondwinkel iets te drinken voor iedereen.'],
+    done: ['T', 'Bedankt. De selectie vindt je nu al aardig. Dat is jouw werk, ik draag alleen de tassen.'] }),
   A('N11', 'romp', 'Een bezorgrondje bij Bedum', { type: 'reis', to: 'Bedum', at: [53.3000, 6.6000], r: 400, scene: 'N11' }, { built: true, scenes: ['N11'], lead: ['A', 'Een bezorgdienst zoekt een rijder voor een rondje pakketten bij Bedum. Jij rijdt, ik lees de lijst. Dat gaat goed, zeg ik nu alvast.'] }),
   A('N12', 'romp', 'De lijst op de koelkast', { type: 'reis', to: 'de flat in Paddepoel', at: [53.2405, 6.5335], r: 250, scene: 'N12' }, { built: true, scenes: ['N12'], lead: ['T', 'Mijn schone sokken zijn op. De flat in Paddepoel, even langs, en dan weer verder.'] }),
-  A('N6', 'romp', 'Een dag op het water', { type: 'reis', to: 'Noordpolderzijl', at: [53.4130, 6.5810], r: 400, scene: 'N6' }, { built: true, scenes: ['N6'], lead: ['T', 'Klaas heeft twee hengels en een emmer. Noordpolderzijl. Praat tegen het water, zegt hij.'] }),
   A('N7', 'romp', 'De streekbus naar Winsum', { type: 'reis', to: 'Winsum', at: [53.33302, 6.51598], r: 400, scene: 'N7' }, { built: true, scenes: ['N7'], lead: ['A', 'Een ritje met de streekbus naar Winsum, om te zien wat dat is: chauffeur zijn. Jij mag de halte kiezen.'] }),
   // Vervoer (28-11, #1375): de chauffeur valt weg. Activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS);
   // D2 opent de loopbaan (flag 'vervoer'), de eerste dienst is de bestaande lijndienst van Noorderspoor (sidejob_lijn.js).
@@ -338,9 +373,16 @@ export const STEPS = [
     lead: ['A', 'De centrale belde: de bus van Dries staat klaar bij de halte in Winsum. Ik doe het rooster, jij stuurt.'] }),
   A('D3', 'romp', 'Een stoptrein met Jochem', { type: 'reis', to: 'perron 1 van Station Groningen', at: [53.2106, 6.5642], r: 250, scene: 'D3' }, { built: true, added: true, scenes: ['D3'],
     lead: ['A', 'De stationschef zoekt een invaller voor de trein. Perron 1. Ik ga mee als conducteur.'] }),
-  A('T2', 'romp', 'De streekbus naar Zoutkamp', { type: 'reis', to: 'Zoutkamp', at: [53.3377, 6.2986], r: 400 }, { built: true, loopbanen: ['bus', 'hengelen'], scenes: ['T2'],
-    lead: ['A', 'Oma stuurt ons naar Kapitein Klaas in Zoutkamp: met de streekbus, overstappen in Winsum. Daarna is er alleen nog water.'] }),
   A('K2', 'romp', 'De kade in de ochtend', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'K2' }, { built: true, added: true, scenes: ['K2'], lead: ['T', 'Ik zit op de kade in Zoutkamp. Ik heb koffie. Twee. Kom maar als je wakker bent.'] }),
+  // Water (28-11, #1376): een schipper valt weg. Twee sporen van één loopbaan: de rondvaart in de stad (Z1) en de binnenvaart door de provincie (Z2, Z3).
+  // Activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS); Z1 zet de vlag 'water' en Z2 de vlag 'binnenvaart':
+  // wie ze niet heeft (een oude save, een gast) krijgt de terugblik van boatcareer.js. De eerste klus is de bestaande rondvaart; vanaf Kapitein vaart De Drie Zusters.
+  A('Z1', 'romp', 'Wiebe valt uit', { type: 'reis', to: 'de rondvaartsteiger bij de Diepenring', at: [53.2126, 6.5671], r: 300, scene: 'Z1' }, { built: true, added: true, scenes: ['Z1'], unlocks: 'water',
+    lead: ['A', 'Wiebe Hazenberg vaart de rondvaart op de Diepenring, maar vandaag zit hij op de steiger. Noor zegt dat er veertig toeristen komen. Kom je?'] }),
+  A('Z2', 'romp', 'De Drie Zusters', { type: 'reis', to: 'de kade bij het Rustpunt', at: [53.2397, 6.5664], r: 300, scene: 'Z2' }, { built: true, added: true, scenes: ['Z2'], unlocks: 'binnenvaart',
+    lead: ['T', 'Wiebes vriend Lammert heeft een binnenvaartschip aan het Van Starkenborghkanaal. Hij zoekt een week een schipper. Ik zei: misschien.'] }),
+  A('Z3', 'romp', 'Wachten bij de sluis', { type: 'reis', to: 'de sluis bij Zoutkamp', at: [53.3340, 6.2940], r: 300, scene: 'Z3' }, { built: true, added: true, scenes: ['Z3'],
+    lead: ['A', 'Lammert zegt dat je een sluis niet zonder Dina door komt. Ze zit in het sluiswachtershuisje bij Zoutkamp en wacht. Dat doet ze goed.'] }),
 
   // --- Akte 3: Aan de Eems (Eemsdelta en Oldambt, vr 21 - zo 23 augustus) ----------------
   M('M12', 'staart', 'Het staat niet in het rooster', 'traumaduif', { built: true, reward: 1200, loopbanen: ['lucht'],
@@ -353,24 +395,15 @@ export const STEPS = [
   A('A2', 'staart', 'De kermisrit', { type: 'kermis' }, { built: true, loopbanen: ['kermis'],
     lead: ['A', "De kermis in Stad staat nog op de Grote Markt. Eén ritje in de botsauto's, dan rijden we door naar het zuiden."] }),
 
-  A('J3', 'staart', "Koffie bij Tessa's ouders", { type: 'reis', to: 'het erf bij Siddeburen', at: [53.2430, 6.8660], r: 500, scene: 'J3' }, { built: true, scenes: ['J3'], lead: ['T', "Tessa's moeder wil mij zien. Zondag, koffie, het erf bij Siddeburen. Tessa zegt dat het meevalt. Haar stem zegt iets anders."] }),
+  // Lucht (28-11, #1377): de ballon als eigen verhaalstuk na de heli (M12) en het vliegtuig (M15). Activiteiten zonder beloning met migratie voor oude saves.
+  A('L1', 'staart', 'De wind heeft een mening', { type: 'reis', to: 'de weide naast het vliegveld van Eelde', at: [53.1345, 6.59], r: 400, scene: 'L1' }, { built: true, added: true, scenes: ['L1'], unlocks: 'ballon',
+    lead: ['A', 'Dokter Dijkstra zegt dat bij het vliegveld van Eelde een ballonvaarder staat die uitlegt hoe je meevaart met de wind. Zondagochtend, windstil.'] }),
+  A('L2', 'staart', 'Boven de Dollard', { type: 'reis', to: 'de Dollarddijk bij Termunten', at: [53.301, 7.052], r: 400, scene: 'L2' }, { built: true, added: true, scenes: ['L2'],
+    lead: ['T', 'Er staat een tweede ballon bij de Dollard. Jelle hangt er ergens boven, heeft Dijkstra gezegd. Ik wil weten hoe hoog dat is.'] }),
   // --- Akte 4: Zuidwaarts (Veenkoloniën en Westerwolde, zo 23 - wo 26 augustus) ----------
   A('J4', 'zuid', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.1060, 6.8790], r: 300, scene: 'J4' }, { built: true, scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),
   A('N9', 'zuid', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, scenes: ['N9'], lead: ['T', 'Rikus belde: de politie zoekt twee Stadjers in het zwart. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
   A('J6', 'zuid', 'Beppe aan de deur', { type: 'home' }, { built: true, scenes: ['J6'], lead: ['T', 'Beppe belde dat ze langskomt. Met soep. Het is nog maar dinsdag, maar ik ruim de flat vast op.'], homeScene: { id: 'J6', big: 'Beppe aan de deur', clock: 15.5 } }),
-  // Voetbalverhaallijn (V1-V3, #1179, epic #1106): Tessa is de ster, Tammo helpt haar shinen (de papieren, de schoenen, de sponsor). Alleen bestaande doeltypes (shop, reis);
-  // geen stem (silent: telefoonregels). Samen spelen: een verhaalstap is per speler (eigen voortgang, #429): elke speler loopt hem in zijn eigen spel; de wereld van de host hoeft er niets voor te doen.
-  // Het is geen voorwaarde voor de carrière: voetbalpoort.js opent de carrière al in akte 4; deze stappen geven de reden en de eerste aanloop. Hernoemen of weghalen kan niet: de id's staan in saves (BETWEEN_STEPS).
-  // De scènes V1.1 tot V1.3 (de invalbeurt) speelt careerdebut_football.js bij de start van de carrière, V3.2 tot V3.6 (de rangmomenten) footballrank.js; de stap speelt ze niet zelf (09-script-voetbal.md).
-  A('V1', 'zuid', 'Schoenen voor de ster', { type: 'shop', shop: 'kleding' }, { built: true, player: 'anita', scenes: ['V1.1', 'V1.2', 'V1.3'],
-    lead: ['T', 'De club in Veendam zoekt spelers en ik heb je opgegeven. Je hebt schoenen en een shirt nodig. Ik betaal de eerste maat.'],
-    done: ['T', 'Dat staat je. Echt. Het dorpsteam vergat je nooit, en Veendam vergeet je ook niet.'] }),
-  A('V2', 'zuid', 'De eerste training', { type: 'reis', to: 'Veendam', at: [53.1058, 6.8756], r: 700 }, { built: true, player: 'anita',
-    lead: ['T', 'Vanavond is de training in Veendam. Ga maar vast, ik regel de papieren. Jij hoeft alleen te schitteren.'],
-    done: ['T', 'Drie keer raak, zegt de trainer. Hij zei het alsof hij het niet geloofde. Ik heb er een foto van.'] }),
-  A('V3', 'zuid', 'Het is jouw avond', { type: 'shop', shop: 'super' }, { built: true, player: 'anita', scenes: ['V3.2', 'V3.3', 'V3.4', 'V3.5', 'V3.6'],
-    lead: ['T', 'Een sponsor wil een rondje geven voor het team. Haal bij de avondwinkel iets te drinken voor iedereen.'],
-    done: ['T', 'Bedankt. De selectie vindt je nu al aardig. Dat is jouw werk, ik draag alleen de tassen.'] }),
   // --- Akte 5: Ontzet (Westerkwartier en Stad, wo 26 - vr 28 augustus, epiloog 11 september) --
 
   // --- Het slot: H11 tot en met H16 (28-11, #1380 tot en met #1387): het recept, de bal, de provincie rond, zuidwaarts, de wagen, het Ontzet en het afscheid ---------

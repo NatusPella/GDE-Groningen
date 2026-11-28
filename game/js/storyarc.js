@@ -70,8 +70,18 @@ export function stepDone(k, doneId, missionPassed) {
   if (step.kind === 'mission') return passed(step);
   // de nieuwe stappen N1 tot en met N8 (ronde 4): een oude save die verder is, heeft ze nooit gezien en speelt ze niet meer (ADDED_STEPS hieronder)
   // `mootAfter` (chapter line 28-11): a step that moved in the arc is only made moot by what followed it in the story an old save knows
-  // a mission that came before this step in the old order (and now stands behind it) never makes it moot (legacyOk)
-  if (isAdded(step)) { for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) if ((doneId(STEPS[j].id) || passed(STEPS[j])) && legacyOk(step.id, STEPS[j].id)) return true; return false; }
+  // A moved step that is not an added one (T1, T2, V1, A1, ...) carries `mootAfter` too (chapter line H4 to H6, 28-11); `mootNot` lists steps that now stand behind it but were in front of it in the old order (M04, M06, M07, M08
+  // until their chapters): they say nothing about whether an old save had passed it.
+  if (isAdded(step) || step.mootAfter) {
+    // `mootBoth`: step ids that together prove an old save was past this step, where one of them now stands in front of it (N6 behind T2: T2 done and M10 passed)
+    if (step.mootBoth && step.mootBoth.every((id) => { const q = STEPS.find((x) => x.id === id); return !!q && (doneId(q.id) || passed(q)); })) return true;
+    for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) {
+      if (step.mootNot && step.mootNot.includes(STEPS[j].id)) continue;
+      if (!isAdded(step) && STEPS[j].kind !== 'mission') continue;   // a step that is not an added one is made moot by a passed mission only, as before
+      if ((doneId(STEPS[j].id) || passed(STEPS[j])) && legacyOk(step.id, STEPS[j].id)) return true; // a step that came before this one in the old order (and now stands behind it) never makes it moot (storylegacy.js)
+    }
+    return false;
+  }
   for (let j = k + 1; j < STEPS.length; j++) if (STEPS[j].kind === 'mission' && passed(STEPS[j]) && legacyOk(step.id, STEPS[j].id)) return true;
   return false;
 }
@@ -135,6 +145,10 @@ export function passedBetweenSteps(done, missionPassed = () => false) {
     if (k < 0) return false;
     let f = k + 1;                    // the first step after this between-step that is not itself a between-step (V1-V3 follow each other)
     while (f < oldSteps.length && BETWEEN_STEPS.includes(oldSteps[f].id)) f++;      // in the old order too: k and next are indexes in oldSteps, so f must be as well (indexes in STEPS drift by the added steps)
+    const own = STEPS.find((q) => q.id === id);
+    // a between-step that moved (28-11, H4 to H6: T2 now stands in front of A1, V1 to V3 in front of M11) closes from the step named in `passedFrom` on, as the old save stood there
+    const from = own && own.passedFrom ? oldSteps.findIndex((q) => q.id === own.passedFrom) : -1;
+    if (from >= 0) return next >= from;
     return next > f; // the old next step lies past the step that follows this between-step
   });
 }

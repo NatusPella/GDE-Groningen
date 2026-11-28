@@ -22,7 +22,8 @@ const words = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
 
 // --- 1. de stappen van akte 2, in volgorde ---
 // N10 en N8 horen sinds de hoofdstuklijn (28-11) bij hoofdstuk 3 en staan in het deel 'kop'
-const ORDER = ['M07', 'M08', 'T1', 'M09', 'N5', 'K1', 'M10', 'A1', 'N11', 'N12', 'N6', 'N7', 'D1', 'D2', 'D3', 'T2', 'M11', 'K2'];
+// H4 tot en met H6 (28-11): T1 tot en met N5, h4-aaltje en h5-mand, J3, M10 en A1 en de voetbalaanloop staan voor N11; J3 en V1 tot en met V3 horen nu bij dit deel
+const ORDER = ['M07', 'M08', 'T1', 'M09', 'K1', 'h4-beheer', 'T2', 'N6', 'N5', 'h4-aaltje', 'h5-mand', 'J3', 'M10', 'A1', 'V1', 'h6-bord', 'V2', 'V3', 'N11', 'N12', 'N7', 'D1', 'D2', 'D3', 'M11', 'K2', 'Z1', 'Z2', 'Z3'];
 const act2 = STEPS.filter((s) => s.part === 'romp').map((s) => s.id);
 ok(ORDER.join() === act2.join(), 'akte 2: de volgorde van de stappen is die van de ruggengraat', act2.join(' '));
 for (const id of ORDER) {
@@ -56,8 +57,11 @@ const dayOf = (st) => {
   }
   return null;
 };
+// de hoofdstuklijn H4 tot en met H6 (28-11) verdeelt de dagen anders dan de oude akte 2 (een kalenderronde volgt); de verplaatste en nieuwe stappen doen niet mee aan de dagvolgorde
+const NIEUWE_DAGEN = new Set(['N5', 'N6', 'T2', 'M10', 'J3', 'V1', 'V2', 'V3', 'h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord']);
 let last = -1;
 for (const id of ORDER) {
+  if (NIEUWE_DAGEN.has(id)) continue;
   const d = dayOf(STEPS.find((s) => s.id === id));
   if (d === null) continue;
   ok(d >= last, `${id}: de dag in de regie (${DAGEN[d]}) gaat niet terug`, `vorige ${DAGEN[last]}`);

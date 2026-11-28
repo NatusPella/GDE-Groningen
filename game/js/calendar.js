@@ -58,7 +58,7 @@ export function formatDay(n) {
 // the epilogue E is on vrijdag 11 september (EPILOGUE_DAY).
 const STEP_DATES = {
   'M00': 14, 'M01': 14, 'M02': 15, 'M03': 15, 'M04': 16, 'M05': 16, 'M06': 17,
-  'M07': 18, 'M08': 18, 'T1': 18, 'M09': 19, 'M10': 19, 'T2': 20, 'M11': 20,
+  'M07': 18, 'M08': 18, 'T1': 18, 'M09': 19, 'T2': 20, 'M10': 20, 'M11': 20,   // H4 tot en met H6 (28-11): T2 en M10 staan in de volgorde van de hoofdstuklijn, M10 is op donderdag zodat de dagen niet teruglopen
   'M12': 21, 'M13': 21, 'M14': 22, 'T3': 22, 'M15': 22, 'M16': 22,
   'M17': 24, 'M18': 24, 'M19': 24, 'T4': 25, 'M20': 25, 'M21': 25,
   'F1': 26, 'M22': 26, 'F2': 27, 'M23': 27, 'M24': 27, 'M25': 27, 'M26': 28,

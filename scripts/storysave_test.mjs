@@ -6,13 +6,16 @@ import assert from 'node:assert/strict';
 import './node3d.mjs';
 const { applyStorySave, getStorySave, storyApi } = await import('../game/js/story.js');
 const A = await import('../game/js/storyarc.js');
+const { oudeVolgorde } = await import('./lib/oude_volgorde.mjs');
 
 let n = 0, fails = 0;
 const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
 
 const idx = (id) => A.STEPS.findIndex((s) => s.id === id);
 // een v:1-save van vóór de tussenstappen: de stappen van toen, dus zonder A1/A2
-const voor = (id) => A.STEPS.slice(0, idx(id)).map((s) => s.id).filter((x) => !A.BETWEEN_STEPS.includes(x));
+// een v:1-save staat in de oude volgorde (T2 achter A1, de voetbalstappen achter M19: scripts/lib/oude_volgorde.mjs)
+const OUD = oudeVolgorde(A.STEPS);
+const voor = (id) => OUD.slice(0, OUD.findIndex((s) => s.id === id)).map((s) => s.id).filter((x) => !A.BETWEEN_STEPS.includes(x));
 const v1 = (done, extra = {}) => ({ v: 1, done, skipped: [], fails: {}, waived: [], voorschot: [], cards: [], flags: [], ...extra });
 const v2 = (done, extra = {}) => ({ ...v1(done), v: 2, ...extra });
 const done = () => new Set(getStorySave().done);
@@ -26,13 +29,13 @@ t('v:1 vóór M10: de tussenstappen staan nog open en de save blijft bij M10', (
   applyStorySave(v1(voor('M10')));
   assert.equal(done().has('A1'), false, 'A1 nog open');
   assert.equal(done().has('A2'), false, 'A2 nog open');
-  assert.equal(storyApi.current().id, 'M10');
+  assert.equal(storyApi.current().id, 'T2', 'T2 staat sinds H4 vóór M10: de bus naar Zoutkamp speelt eerst');
 });
 
 t('v:1 net na M10: de speler krijgt de bietenoogst (A1 blijft open)', () => {
   applyStorySave(v1(voor('T2')));
   assert.equal(done().has('A1'), false, 'A1 nog open: het tussenstuk komt nog');
-  assert.equal(storyApi.current().id, 'A1');
+  assert.equal(storyApi.current().id, 'T2', 'eerst de bus naar Zoutkamp (H4), dan de bietenoogst');
 });
 
 t('v:1 voorbij A1 (bij M11): A1 gaat dicht, A2 nog niet; geen terugspringen', () => {

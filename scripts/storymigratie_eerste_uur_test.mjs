@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
+import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -23,16 +24,18 @@ ok(STEPS.slice(0, 23).map((s) => s.id).join() === 'M00,h1-vismarkt,M01,N1,N3,W1,
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de zes nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20; }), 'elke nieuwe stap is een reisactiviteit met een scène en een lead, zonder beloning, kosten of vlag');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 7)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-akte1.md)');
-ok(STEPS.every((s) => !s.mootAfter || (idx(s.mootAfter) > idx(s.id) && ADDED_STEPS.includes(s.id))), 'mootAfter staat alleen op een toegevoegde stap en wijst naar een latere stap');
+ok(STEPS.every((s) => !s.mootAfter || (idx(s.mootAfter) > idx(s.id) && (ADDED_STEPS.includes(s.id) || s.kind === 'activity'))), 'mootAfter staat alleen op een toegevoegde stap of een verplaatste activiteit (H4 tot en met H6) en wijst naar een latere stap');
 ok(['N1', 'N3', 'N2', 'N10', 'N8', 'W1', 'h2-scooters', 'h2-bon', 'h3-kiezelweek'].every((id) => STEP_BY_ID.get(id).mootAfter), 'de verplaatste of nieuwe activiteiten kennen hun mootAfter');
 
 // --- een oude save: de oude volgorde (vóór de hoofdstuklijn), met de rest van het verhaal zoals het was
 const VERPLAATST = ['M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'J1'];
 const KOP_OUD = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8'];
-const REST = STEPS.map((s) => s.id).filter((id) => !NIEUW.includes(id) && !VERPLAATST.includes(id) && id !== 'M00' && id !== 'M01');
+// de stappen van de hoofdstuklijn H4 tot en met H6 (28-11, storymigratie_h4h6_test) bestonden in een save van vóór H1 tot en met H3 nog niet; T2 en V1 tot en met V3 staan in de oude volgorde elders (scripts/lib/oude_volgorde.mjs)
+const NIEUW_H4H6 = ['h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord'];
+const REST = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !NIEUW.includes(id) && !NIEUW_H4H6.includes(id) && !VERPLAATST.includes(id) && id !== 'M00' && id !== 'M01');
 const OUD = [...KOP_OUD, ...REST];
 OUD.splice(OUD.indexOf('M13'), 0, 'J1'); // J1 stond tussen M12 en M13
-ok(OUD.length === STEPS.length - NIEUW.length && new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)), 'de oude volgorde bevat elke oude stap precies één keer', OUD.length);
+ok(OUD.length === STEPS.length - NIEUW.length - NIEUW_H4H6.length && new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)), 'de oude volgorde bevat elke oude stap precies één keer', OUD.length);
 
 const stand = (k) => {
   const done = new Set(OUD.slice(0, k));
@@ -106,7 +109,7 @@ for (const laatste of ['M01', 'M03', 'M05', 'N8', 'M08']) {
 }
 {
   const st = stand(OUD.indexOf('M11') + 1);
-  ok(passedBetweenSteps(st.done, st.mp).join() === 'A1', 'en voorbij M11 sluit hij nog steeds alleen A1 (de volgorde van het tussenstuk is niet veranderd)', passedBetweenSteps(st.done, st.mp).join());
+  ok(passedBetweenSteps(st.done, st.mp).join() === 'A1,V1,V2,V3', 'en voorbij M11 sluit hij A1 en de voetbalaanloop V1 tot en met V3 (die staan sinds H6 vóór M11)', passedBetweenSteps(st.done, st.mp).join());
 }
 
 console.log(fails ? `${fails} van ${n} controles mislukt` : `storymigratie_eerste_uur_test: ${n} controles ok`);

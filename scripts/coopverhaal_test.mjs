@@ -9,6 +9,7 @@ import * as N from '../game/js/coopnet.js';
 import { registerGastVerhaal, registerGastBoek } from '../game/js/savehook.js';
 import { STEPS, STEP_BY_ID, PARTS, MISSION_IDS, missionIndexOf, stepDone, nextStoryStep, stepAvailable, BETWEEN_STEPS } from '../game/js/storyarc.js';
 import { KEYS, BASE_KEYS } from '../game/js/storagekeys.js';
+import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -26,7 +27,10 @@ const stapDone = (save, id) => { const k = STEPS.findIndex((s) => s.id === id); 
 // een échte v:1-save van vóór de tussenstappen (#845): de done-set kent A1/A2 nog niet
 function saveV1(id, extra = {}) {
   const s = saveVoor(id, extra);
-  s.story = { ...s.story, v: 1, done: s.story.done.filter((x) => !BETWEEN_STEPS.includes(x)) };
+  // de stappen van toen, in de oude volgorde (T2 achter A1, de voetbalstappen achter M19: scripts/lib/oude_volgorde.mjs)
+  const OUD = oudeVolgorde(STEPS), prior = OUD.slice(0, OUD.findIndex((q) => q.id === id));
+  s.story = { ...s.story, v: 1, done: prior.map((q) => q.id).filter((x) => !BETWEEN_STEPS.includes(x)) };
+  s.missions = { ...s.missions, completed: prior.filter((q) => q.kind === 'mission').map((q) => missionIndexOf(q.mission)) };
   return s;
 }
 const volgende = (save) => { const d = new Set(save.story.done), c = new Set(save.missions.completed), kk = new Set(save.story.cards); return nextStoryStep((i) => d.has(i), (i) => c.has(i), (p) => kk.has(p)); };
@@ -114,7 +118,7 @@ t('elke stap als doel, vanuit elke eigen stand: het verhaal blijft een heel pad 
         vorige = nk; stappen++;
         cur.story.done.push(nx.id); if (nx.unlocks) cur.story.flags.push(nx.unlocks);
         if (nx.kind === 'mission') cur.missions.completed.push(missionIndexOf(nx.mission));
-        assert.ok(stappen < 80, 'geen eindeloze lus');
+        assert.ok(stappen < STEPS.length + 5, 'geen eindeloze lus');
       }
       assert.equal(V.pasVerhaalToe(r.save, doel.id), null, 'idempotent');
     }
@@ -135,7 +139,7 @@ t('bestaande saves breken niet: ontbrekende of rare velden, de coöp-sleutels en
 
 t('#845: een gast met een v:1-save van vóór de tussenstappen verliest zijn verhaal niet en springt niet terug', () => {
   // nog vóór A1 (de reis T2 was zijn volgende stap): hij doet het tussenstuk gewoon mee
-  assert.equal(V.verhaalStatus(saveV1('T2'), 'A1'), 'normaal', 'vóór A1: het tussenstuk staat nog open');
+  assert.equal(V.verhaalStatus(saveV1('T2'), 'A1'), 'vooruit', 'vóór A1: het tussenstuk staat nog open (T2 staat sinds H4 vóór M10: eerst de bus naar Zoutkamp)');
   // A1 al voorbij (hij stond bij M11): geen terugspringen, het telt als gedaan
   assert.equal(V.verhaalStatus(saveV1('M11'), 'A1'), 'gedaan', 'A1 al voorbij: geen terugspringen');
   assert.equal(V.pasVerhaalToe(saveV1('M11'), 'A1'), null, 'A1 al voorbij: alleen de beloning');
