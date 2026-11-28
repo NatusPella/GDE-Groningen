@@ -16,7 +16,7 @@ import * as G from './gebieden.js';
 import { wachtOpIntocht, MOMENT } from './wijkintocht.js';
 import { noteMoment } from './attention.js';
 import { flushLoadWait } from './loadwait.js';
-import { announceDiscovery } from './discoverynotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
+import { announceSighting } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 
 const SCHRIJF_VERTRAGING_MS = 1500;
 const CACHE_MS = 5000;
@@ -208,7 +208,7 @@ function meldNieuwGebied(w, ind, voor, ids) {
   if (!g) return;
   const k = G.kaartVerkend(getProfiel(), ind);
   // 28-11 (#1415): de ene ontdekmelding bovenin beeld (wacht zelf op het laadscherm); de bezoekmarkering staat al, alleen de melding wacht
-  announceDiscovery({ kind: 'area', name: g.naam, line: `Staat nu op je kaart: ${k.gedaan} van ${k.totaal} buurten verkend`, key: g.id });
+  announceSighting({ kind: 'area', name: g.naam, line: `Staat nu op je kaart: ${k.gedaan} van ${k.totaal} buurten verkend`, key: g.id });
 }
 
 // Elke paar seconden (achievementtracker.js): de missies die klaar zijn in deze save tellen mee.

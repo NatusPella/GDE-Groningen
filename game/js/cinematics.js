@@ -39,7 +39,7 @@ import { hoofdspeler, isGast } from './players.js';
 import { districtAt } from './districtat.js';
 import { keyTextHtml } from './keycap.js';
 import { setEindkaartGeluid, showBigMoment, momentVanBanner, momentVanWanted, momentVanOpgepakt, rijdendVan } from './bigmoment.js';
-import { announceDiscovery } from './discoverynotice.js'; // the one discovery notice at the top of the screen (#1415)
+import { announceSighting } from './sightingnotice.js'; // the one discovery notice at the top of the screen (#1415)
 import { LANDMARK_LINES } from './placelines.js';
 import { gebiedIn, puntInGebied } from './grenzen.js';
 import { cinematicHang, poseIsFinite } from './cinelimit.js';
@@ -845,7 +845,7 @@ function checkOmmelanden(w) {
   if (aloft(w) || !mayInterrupt('ommelanden', w)) return;
   noteMoment('ommelanden');
   seen.add(OMMELANDEN);
-  announceDiscovery({ kind: 'outskirts', name: 'De Ommelanden', line: 'Koeien, sloten en een horizon. Heerlijk.' });
+  announceSighting({ kind: 'outskirts', name: 'De Ommelanden', line: 'Koeien, sloten en een horizon. Heerlijk.' });
   playOmmelanden(w);
 }
 
@@ -894,7 +894,7 @@ function checkLandmarks(w) {
     noteMoment('landmark');
     seen.add(lm.name);
     // 28-11 (#1415): een bezienswaardigheid ontdekken is de ene ontdekmelding bovenin beeld, geen pauzerend filmpje meer (playLandmark blijft voor een gerichte film)
-    announceDiscovery({ kind: 'sight', name: lm.name, line: LANDMARK_LINES[lm.name] || 'Weer een stukje Grunn dat je nu kent.' });
+    announceSighting({ kind: 'sight', name: lm.name, line: LANDMARK_LINES[lm.name] || 'Weer een stukje Grunn dat je nu kent.' });
     return;
   }
 }
@@ -1120,7 +1120,7 @@ function checkWijk(dt, w) {
   if (wijkQueued === p.name) return;
   wijkQueued = p.name;
   wijkCand = null;
-  // 28-11 (#1415): de nieuwe buurt is de ene ontdekmelding bovenin beeld (discoverynotice.js, een melding van de ene wachtrij): hij wacht op wat
+  // 28-11 (#1415): de nieuwe buurt is de ene ontdekmelding bovenin beeld (sightingnotice.js, een melding van de ene wachtrij): hij wacht op wat
   // er staat en komt pas als niets het scherm heeft. De speler moet er bij het tonen nog staan, anders blijft de wijk ongezien.
   const ok = showWijkCard(w, p, {
     ready: () => !active && !aloft(w) && mayInterrupt('wijk', w),
@@ -1168,10 +1168,10 @@ export function wijkHighlights(w, name, max = 3) {
   return out.sort((a, b) => a.d2 - b.d2).map((o) => o.name).filter((n, i, a) => a.indexOf(n) === i).slice(0, max);
 }
 
-// The default for a new wijk (#1415, 28-11): the one discovery notice at the top of the screen (discoverynotice.js): the name, Rikus's
+// The default for a new wijk (#1415, 28-11): the one discovery notice at the top of the screen (sightingnotice.js): the name, Rikus's
 // line and the wijk's highlights, text only, with the line spoken. #709/#925: the old flyover is gone for good and discovering a wijk
 // never starts a video; the conquest tour (#704) is the only film per wijk, and it waits for a quiet moment far away from here.
-// opt: { ready, after(shown), onDrop } (see announceDiscovery). Returns false when the player is no longer in that wijk.
+// opt: { ready, after(shown), onDrop } (see announceSighting). Returns false when the player is no longer in that wijk.
 function showWijkCard(w, wijk, opt = {}) {
   if (typeof document === 'undefined') return false;
   // #734 (F19): de melding mag niet alsnog voor een oude wijk verschijnen als de speler intussen ergens anders staat
@@ -1179,7 +1179,7 @@ function showWijkCard(w, wijk, opt = {}) {
   if (!hier || hier.name !== wijk.name) return false;
   const text = wijkLine(wijk.name);
   const hi = wijkHighlights(w, wijk.name);
-  const res = announceDiscovery({ kind: 'district', name: wijk.name, line: text, extra: hi.length ? 'Te zien: ' + hi.join(' · ') : '', key: wijk.name }, {
+  const res = announceSighting({ kind: 'district', name: wijk.name, line: text, extra: hi.length ? 'Te zien: ' + hi.join(' · ') : '', key: wijk.name }, {
     ready: opt.ready,
     before: () => { const nu = currentWijk(w); return !!nu && nu.name === wijk.name && !(wijkSeen && wijkSeen.has(wijk.name)); },
     after: (shown) => {

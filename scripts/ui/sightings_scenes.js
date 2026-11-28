@@ -14,7 +14,7 @@ for (let i = 0; i < 40 && !document.body.classList.contains('game-started'); i++
 }
 const D = window.__debug; const w = D.world; const p = w.player; const map = w.map;
 const cine = await imp('cinematics');
-const ONTDEK = await imp('discoverynotice');
+const ONTDEK = await imp('sightingnotice');
 const NQ = await imp('notifyqueue');
 const NC = await imp('namecard');
 const SA = await imp('storyarc');
@@ -81,29 +81,29 @@ if (want('ontdek')) {
     { kind: 'outskirts', name: 'De Ommelanden', line: 'Koeien, sloten en een horizon. Heerlijk.' },
   ];
   for (const s of soorten) {
-    NQ.noticeQueue.reset(); ONTDEK.resetDiscovery();
-    ONTDEK.announceDiscovery(s);
+    NQ.noticeQueue.reset(); ONTDEK.resetSighting();
+    ONTDEK.announceSighting(s);
     await sleep(1700);
-    info.push(`ontdek ${s.kind}: aan ${ONTDEK.discoveryShowing()} plaats ${JSON.stringify(rect('#hud .hud-place'))} naam ${JSON.stringify(rect('#hud .pl-name'))} doelbalk ${JSON.stringify(rect('#hud .hud-mission:not([hidden])'))}`);
+    info.push(`ontdek ${s.kind}: aan ${ONTDEK.sightingShowing()} plaats ${JSON.stringify(rect('#hud .hud-place'))} naam ${JSON.stringify(rect('#hud .pl-name'))} doelbalk ${JSON.stringify(rect('#hud .hud-mission:not([hidden])'))}`);
     await shot('ontdek-' + s.kind, 100);
     NQ.dismissNotice();
     await sleep(500);
   }
   // een rij: drie tegelijk; ze komen na elkaar, niet door elkaar
-  NQ.noticeQueue.reset(); ONTDEK.resetDiscovery();
-  ONTDEK.announceDiscovery({ kind: 'region', name: 'Hogeland', line: 'De naam staat nu op je kaart.' });
-  ONTDEK.announceDiscovery({ kind: 'area', name: 'Ten Boer', line: 'Staat nu op je kaart.' });
-  ONTDEK.announceDiscovery({ kind: 'district', name: 'Oosterpark', line: 'Een buurt met een park en een prachtig verleden.' });
+  NQ.noticeQueue.reset(); ONTDEK.resetSighting();
+  ONTDEK.announceSighting({ kind: 'region', name: 'Hogeland', line: 'De naam staat nu op je kaart.' });
+  ONTDEK.announceSighting({ kind: 'area', name: 'Ten Boer', line: 'Staat nu op je kaart.' });
+  ONTDEK.announceSighting({ kind: 'district', name: 'Oosterpark', line: 'Een buurt met een park en een prachtig verleden.' });
   const rij = [];
   for (let i = 0; i < 40; i++) {
-    const naam = document.querySelector('#hud .pl-name') && ONTDEK.discoveryShowing() ? document.querySelector('#hud .pl-name').textContent : '';
+    const naam = document.querySelector('#hud .pl-name') && ONTDEK.sightingShowing() ? document.querySelector('#hud .pl-name').textContent : '';
     if (naam && rij[rij.length - 1] !== naam) rij.push(naam);
     await sleep(500);
   }
   info.push('rij ' + JSON.stringify(rij) + ' wachtrij ' + JSON.stringify(NQ.noticeQueue.state()));
   // dubbel: dezelfde plek twee keer geeft een melding
-  NQ.noticeQueue.reset(); ONTDEK.resetDiscovery();
-  info.push('dubbel ' + [ONTDEK.announceDiscovery({ kind: 'place', name: 'Grote Markt' }), ONTDEK.announceDiscovery({ kind: 'sight', name: 'Grote Markt' })].join(','));
+  NQ.noticeQueue.reset(); ONTDEK.resetSighting();
+  info.push('dubbel ' + [ONTDEK.announceSighting({ kind: 'place', name: 'Grote Markt' }), ONTDEK.announceSighting({ kind: 'sight', name: 'Grote Markt' })].join(','));
 }
 
 if (want('duif')) {

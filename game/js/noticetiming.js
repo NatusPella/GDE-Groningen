@@ -122,7 +122,7 @@ export const NOTICE_TYPES = Object.freeze([
   { id: 'fout', bestand: 'fouttoast.js', balk: false, reden: 'kritiek: blijft staan tot de speler Sluiten kiest' },
   { id: 'groot-moment', bestand: 'bigmoment.js', balk: false, reden: 'eigen regie van de eindkaart en het grote moment (eigen duur en overslaan)' },
   { id: 'filmmoment', bestand: 'cinematics.js', balk: false, reden: 'filmisch moment met eigen regie (banner, film); geen kaart. De nieuwe buurt en bezienswaardigheid zijn sinds 28-11 de ontdekmelding (#1415)' },
-  { id: 'ontdekmelding', bestand: 'discoverynotice.js', balk: false, reden: 'tekst bovenin beeld zonder kader of kaart (zoals de plaatsnaam): het zacht in- en uitfaden is de klok, een balkje zou de rust verstoren (#1415)' },
+  { id: 'ontdekmelding', bestand: 'sightingnotice.js', balk: false, reden: 'tekst bovenin beeld zonder kader of kaart (zoals de plaatsnaam): het zacht in- en uitfaden is de klok, een balkje zou de rust verstoren (#1415)' },
   { id: 'ondertitel', bestand: 'subtitles.js', balk: false, reden: 'dialoog-ondertitel: duur is de lengte van de gesproken regel' },
   { id: 'laadscherm', bestand: 'loadscreen.js', balk: false, reden: 'geen melding: het laadscherm blijft tot het laden klaar is' },
   { id: 'stunt-uitleg', bestand: 'stunthud.js', balk: false, reden: 'uitleg van de activiteit zelf (briefT in de stunt); de activiteit bepaalt wanneer; vervolg: balk toevoegen' },

@@ -74,7 +74,7 @@ import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, nav
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
 import { enqueueNotice, runNoticeQueue } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
-import { bindDiscovery, announceDiscovery, discoveryShowing } from './discoverynotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
+import { bindSighting, announceSighting, sightingShowing } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
@@ -241,8 +241,8 @@ export function initHud(world) {
   place.setAttribute('aria-live', 'polite');
   place.innerHTML = '<div class="pl-kick"><i></i><span></span><i></i></div><b class="pl-name"></b><span class="pl-line"></span><span class="pl-extra"></span>';
   root.appendChild(place);
-  // #1415: this element is the one spot for every discovery and place name (discoverynotice.js puts the text in)
-  bindDiscovery({ el: place, kick: place.querySelector('.pl-kick span'), name: place.querySelector('.pl-name'), line: place.querySelector('.pl-line'), extra: place.querySelector('.pl-extra'), speak: (t) => announce(t), visible: discoveryCanShow });
+  // #1415: this element is the one spot for every discovery and place name (sightingnotice.js puts the text in)
+  bindSighting({ el: place, kick: place.querySelector('.pl-kick span'), name: place.querySelector('.pl-name'), line: place.querySelector('.pl-line'), extra: place.querySelector('.pl-extra'), speak: (t) => announce(t), visible: sightingCanShow });
 
   // zone G: the objective, one at a time, over the subtitles
   const mission = document.createElement('div');
@@ -921,7 +921,7 @@ function updateVisibility(dt, world) {
     hpFull: hp >= 99.5 && !(world.armor > 0 && world.armor < 100), hpAgo: now - S.hpAt, hpLow: hp < 30,
     stamFull: st == null || st >= 0.995, stamAgo: now - S.stAt,
     inVehicle: !!v, vehFull: vehHp == null || vehHp >= 99.5, vehAgo: now - S.vehAt,
-    timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: discoveryShowing(),
+    timer: !!gpsState.timer, gps: !!(gpsState.turn || gpsState.card), place: sightingShowing(),
     specialDay: !!els.clockSpecial, timeGoal: !!gpsState.timer,
     objective: !els.mission.hidden, subtitle: !!(sub && sub.style.opacity === '1'),
     cardA: card ? card.prio : null, cardE: cardE ? cardE.prio : null,
@@ -1039,7 +1039,7 @@ function updateLocation(dt, world) {
 // --- zone B: a new place, big for a moment ---------------------------------------
 
 let lastHudState = null; // #1415: de HUD-stand van het laatste beeld: mag een ontdekking nu in beeld? (de HUD-regels beslissen, op aanvraag)
-const discoveryCanShow = () => !lastHudState || lastHudState.mode === 'minimaal' || decideHud({ ...lastHudState, place: true }).show.place;
+const sightingCanShow = () => !lastHudState || lastHudState.mode === 'minimaal' || decideHud({ ...lastHudState, place: true }).show.place;
 const placeState = { shown: new Map(), last: '', lastAt: -Infinity, pendingAt: 0, pending: null };
 const PLACE_GAP = 20;
 const PLACE_AGAIN = 600;
@@ -1086,8 +1086,8 @@ function updatePlace(dt, world) {
   placeState.pending = null;
   placeState.lastAt = now;
   placeState.shown.set(c.key, now);
-  // #1415: the place name is the same notice as every discovery (discoverynotice.js: one row, one timing, read aloud for #802)
-  announceDiscovery({ kind: c.kind, kick: c.kick, name: c.name, line: c.line });
+  // #1415: the place name is the same notice as every discovery (sightingnotice.js: one row, one timing, read aloud for #802)
+  announceSighting({ kind: c.kind, kick: c.kick, name: c.name, line: c.line });
 }
 
 // --- zone B: the GPS card ---------------------------------------------------------

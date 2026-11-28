@@ -36,7 +36,7 @@ export const EXEMPT_FILES = Object.freeze({
   'subtitles.js': 'zie ondertitel',
   'stunthud.js': 'zie stunt-uitleg',
   'savegame.js': 'zie opgeslagen',
-  'cinematics.js': 'het mission-resultaat (showBanner) hoort bij groot-moment; de nieuwe buurt loopt via de ontdekmelding (discoverynotice.js, de wachtrij)',
+  'cinematics.js': 'het mission-resultaat (showBanner) hoort bij groot-moment; de nieuwe buurt loopt via de ontdekmelding (sightingnotice.js, de wachtrij)',
 });
 
 // Weergavefuncties per bronbestand: alleen binnen een enqueueNotice(...)-aanroep of in de eigen functie.
@@ -44,7 +44,7 @@ export const SINKS = Object.freeze({
   'hudcards.js': ['placeCard'],
   'phonefeed.js': ['showNote'],
   'namecard.js': ['display'],
-  'discoverynotice.js': ['display'],
+  'sightingnotice.js': ['display'],
   'hud_panel.js': ['restartClass(els.nowPlaying'],
   'menumelding.js': ['voegToe(rij'],
 });
@@ -143,8 +143,8 @@ export function audit() {
     typeRows.push({ id: t.id, bestand: t.bestand, how });
   }
   // de nieuwe buurt (cinematics.js) meldt via de ontdekmelding; de bron zelf moet in de wachtrij staan
-  if (!isQueued(read('discoverynotice.js'))) findings.push({ soort: 'type', wat: 'discoverynotice.js: de ontdekmelding loopt niet via de wachtrij' });
-  if (!/announceDiscovery\(/.test(read('cinematics.js'))) findings.push({ soort: 'type', wat: 'cinematics.js: de nieuwe buurt loopt niet via de ontdekmelding' });
+  if (!isQueued(read('sightingnotice.js'))) findings.push({ soort: 'type', wat: 'sightingnotice.js: de ontdekmelding loopt niet via de wachtrij' });
+  if (!/announceSighting\(/.test(read('cinematics.js'))) findings.push({ soort: 'type', wat: 'cinematics.js: de nieuwe buurt loopt niet via de ontdekmelding' });
 
   // 2. bestanden die een melding tekenen
   const drawers = files.filter((f) => /ds-melding|\bnoticeBar\(|\brunNoticeTimer\(/.test(read(f)));

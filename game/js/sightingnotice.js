@@ -5,20 +5,20 @@
 // Before, every discovery had its own way: a district card at the lower left with a "Moi!" stamp (cinematics.js, bigmoment.js), HUD cards
 // "Nieuw gebied", "Verkend" and "Garage" (gebiedenlive.js, explorationlive.js, ownedvehicles.js), a pausing film "Ontdekt" for a sight
 // and the place name itself. They all come through here now:
-//   - one queue (notifyqueue.js, kind 'discovered'): a row when there are several, never during loading, a cutscene, a conversation, an
+//   - one queue (notifyqueue.js, kind 'sighted'): a row when there are several, never during loading, a cutscene, a conversation, an
 //     open menu or a result card; a running mission holds first discoveries (they do not expire);
-//   - one timing: 4.6 to 7 s (discoveryDuration), with a soft fade in and out (hud_panel.css);
+//   - one timing: 4.6 to 7 s (sightingDuration), with a soft fade in and out (hud_panel.css);
 //   - de-duplication: the same place within ten minutes gets one notice, also when two sources report it;
 //   - Dutch text, a short line at most; local to the player (Samen spelen: a guest and the opener each see their own discoveries, nothing
 //     goes over the net, whoever joins late or drops starts with an empty row).
-// The pure half (kinds, makeDiscovery, discoveryDuration, makeDiscoveryMemory) has no DOM; the thin DOM half puts the text in the element
-// hud_panel.js registers (bindDiscovery). Tests: scripts/discoverynotice_test.mjs.
+// The pure half (kinds, makeSighting, sightingDuration, makeSightingMemory) has no DOM; the thin DOM half puts the text in the element
+// hud_panel.js registers (bindSighting). Tests: scripts/sightingnotice_test.mjs.
 import { enqueueNotice } from './notifyqueue.js';
 import { isOverlayHeld } from './overlayhold.js';
 
 // kind -> kick: the small heading (Dutch, shown to the player); group: de-duplication group; keep: a first time that must not expire when
 // the row is long or the player is busy for a while.
-export const DISCOVERY_KINDS = Object.freeze({
+export const SIGHTING_KINDS = Object.freeze({
   district: { kick: 'Nieuwe buurt', group: 'place', keep: true },
   region: { kick: 'Nieuwe streek', group: 'place', keep: true },
   area: { kick: 'Nieuw gebied', group: 'place', keep: true },
@@ -31,9 +31,9 @@ export const DISCOVERY_KINDS = Object.freeze({
   garage: { kick: 'Nieuw voertuig', group: 'garage', keep: true },
 });
 
-export const DISCOVERY_MIN_S = 4.6;     // fade in, the text, fade out (the CSS animation hud-place runs as long)
-export const DISCOVERY_MAX_S = 7;       // a long line does not stay longer than this
-export const DISCOVERY_REPEAT_S = 600;  // the same place (same group) not again within ten minutes
+export const SIGHTING_MIN_S = 4.6;     // fade in, the text, fade out (the CSS animation hud-place runs as long)
+export const SIGHTING_MAX_S = 7;       // a long line does not stay longer than this
+export const SIGHTING_REPEAT_S = 600;  // the same place (same group) not again within ten minutes
 export const MAX_NAME = 40;
 export const MAX_LINE = 110;
 export const MAX_EXTRA = 70;
@@ -45,9 +45,9 @@ const clip = (s, max) => {
 
 // The normalised discovery, or null when there is nothing to announce (no name or an unknown kind).
 // inv: { kind, name, line?, extra?, kick?, key? }. kick overrides the heading of the kind (a place names its district).
-export function makeDiscovery(inv) {
+export function makeSighting(inv) {
   if (!inv || typeof inv !== 'object') return null;
-  const def = DISCOVERY_KINDS[inv.kind];
+  const def = SIGHTING_KINDS[inv.kind];
   const name = clip(inv.name, MAX_NAME);
   if (!def || !name) return null;
   const kick = inv.kick === '' ? '' : clip(inv.kick || def.kick, 28);
@@ -58,18 +58,18 @@ export function makeDiscovery(inv) {
 }
 
 // How long the notice stays: 2 s plus the characters of name, line and extra at 15 per second, between 4.6 and 7 s.
-export function discoveryDuration(m) {
-  if (!m) return DISCOVERY_MIN_S;
+export function sightingDuration(m) {
+  if (!m) return SIGHTING_MIN_S;
   const chars = (m.name || '').length + (m.line || '').length + (m.extra || '').length;
   const s = 2 + chars / 15;
-  return Math.round(Math.min(DISCOVERY_MAX_S, Math.max(DISCOVERY_MIN_S, s)) * 10) / 10;
+  return Math.round(Math.min(SIGHTING_MAX_S, Math.max(SIGHTING_MIN_S, s)) * 10) / 10;
 }
 
 // The sentence for a screen reader: the kick and the name (the line under it is the explanation).
-export const discoverySpeech = (m) => (m ? (m.kick ? `${m.kick}. ${m.name}` : m.name) : '');
+export const sightingSpeech = (m) => (m ? (m.kick ? `${m.kick}. ${m.name}` : m.name) : '');
 
 // What has been announced already: per group and key the time of the last announcement. Pure: the clock comes from outside (seconds).
-export function makeDiscoveryMemory(window = DISCOVERY_REPEAT_S) {
+export function makeSightingMemory(window = SIGHTING_REPEAT_S) {
   const seen = new Map();
   return {
     // already announced inside the window?
@@ -85,21 +85,21 @@ export function makeDiscoveryMemory(window = DISCOVERY_REPEAT_S) {
 }
 
 // --- the DOM half ------------------------------------------------------------------------------------------------------------------
-const memory = makeDiscoveryMemory();
+const memory = makeSightingMemory();
 const nowS = () => (typeof performance !== 'undefined' && performance.now ? performance.now() / 1000 : Date.now() / 1000);
 let els = null;      // { el, kick, name, line, extra, speak?, visible?() } (visible: the HUD rules allow the place name now)
 let showing = false;
 let hideT = 0;
 
 // hud_panel.js registers the element of the place name: the one spot where discoveries appear.
-export function bindDiscovery(e) {
+export function bindSighting(e) {
   els = e || null;
   showing = false;
   clearTimeout(hideT);
 }
 
 // Is a discovery on screen? (The HUD rules count it as the place name, zone B.)
-export const discoveryShowing = () => showing;
+export const sightingShowing = () => showing;
 
 const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 
@@ -117,7 +117,7 @@ function display(m, more) {
   setText(els.line, m.line);
   // a row that was folded says there were more: "en 2 meer"
   setText(els.extra, more > 0 ? [m.extra, `en ${more} meer`].filter(Boolean).join(' · ') : m.extra);
-  const dur = discoveryDuration(m);
+  const dur = sightingDuration(m);
   if (el.style && el.style.setProperty) el.style.setProperty('--pl-dur', `${dur}s`);
   showing = true;
   el.classList.remove('on');
@@ -125,7 +125,7 @@ function display(m, more) {
   else el.classList.add('on');
   clearTimeout(hideT);
   hideT = setTimeout(hide, dur * 1000 + 100);
-  if (els.speak) { try { els.speak(discoverySpeech(m)); } catch (e) { /* no screen reader is no disaster */ } }
+  if (els.speak) { try { els.speak(sightingSpeech(m)); } catch (e) { /* no screen reader is no disaster */ } }
   return true;
 }
 
@@ -133,16 +133,16 @@ function display(m, more) {
 // applicable, the notice lapses quietly and onDrop follows), after?(shown): void (the source marks as seen now: shown is true when it really
 // appeared, false when the same place was announced already), onDrop?(): the notice lapsed without being shown }.
 // Returns 'invalid', 'repeated' or the queue's answer ('shown', 'waiting', 'merged').
-export function announceDiscovery(inv, opt = {}) {
-  const m = makeDiscovery(inv);
+export function announceSighting(inv, opt = {}) {
+  const m = makeSighting(inv);
   if (!m) return 'invalid';
   const call = (fn, ...a) => { if (typeof fn === 'function') { try { fn(...a); } catch (e) { /* the source cleans up itself */ } } };
   if (memory.repeated(m, nowS())) { call(opt.after, false); return 'repeated'; }
-  return enqueueNotice('discovered', {
+  return enqueueNotice('sighted', {
     key: m.key,
-    surface: 'discovered',
+    surface: 'sighted',
     text: `${m.name} ${m.line}`,
-    duration: discoveryDuration(m),
+    duration: sightingDuration(m),
     keep: m.keep,
     ready: () => !isOverlayHeld('locatie') && (!els || typeof els.visible !== 'function' || els.visible()) && (typeof opt.ready === 'function' ? opt.ready() : true),
     show: (it) => {
@@ -160,4 +160,4 @@ export function announceDiscovery(inv, opt = {}) {
 }
 
 // For tests and a new game: forget everything.
-export function resetDiscovery() { memory.forget(); hide(); }
+export function resetSighting() { memory.forget(); hide(); }
