@@ -50,7 +50,7 @@ Wat er mis was, gemeten per kerk (`scripts/interieur_landmarks_audit.mjs`):
 | `publiek/museum` | vier musea uit het register | de bestaande museumindeling met een eigen infobordje |
 | `garage/molen` | windmolens en molens op naam | maalstenen in het midden, zakken graan langs de muren, ton, werkbank, een molenaar (nieuwe rol met schema en kleding) |
 
-**Het infobordje** (`interiorlandmarks.js`, gebruik-spot `infobord`, "Infobordje lezen"): een bord aan de wand en een plek ervoor; E leest een waar, controleerbaar feit voor (het register heeft per plek een tekst; elke kerk, kapel en molen kiest uit een paar algemene feiten, op het pandzaad). De teksten zeggen niets over personen en niets grappigs over geloof; een synagoge en een moskee hebben een eigen respectvolle tekst. Een nieuwe plek zonder tekst krijgt geen bord.
+**Het infobordje** (`interiorplaces.js`, gebruik-spot `infobord`, "Infobordje lezen"): een bord aan de wand en een plek ervoor; E leest een waar, controleerbaar feit voor (het register heeft per plek een tekst; elke kerk, kapel en molen kiest uit een paar algemene feiten, op het pandzaad). De teksten zeggen niets over personen en niets grappigs over geloof; een synagoge en een moskee hebben een eigen respectvolle tekst. Een nieuwe plek zonder tekst krijgt geen bord.
 
 Feiten in het register (`PLACES`) zijn algemeen gehouden en niet bij een bron nagezocht buiten de kaartdata en algemene kennis: oprichting van de universiteit (1614), brand van 1906, het oude raadhuis dat in april 1945 verloor, Bourtange als vesting uit 1593, de borgen als versterkte huizen met een gracht. Een controle door de coördinator of de eigenaar is verstandig voor die jaartallen.
 

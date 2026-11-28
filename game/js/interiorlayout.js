@@ -1037,7 +1037,7 @@ function millRecipe(p) {
   p.palette = { wall: 0xb89a6a, floor: 0x7a5a3a, floorPattern: 0, accent: 0x8a2a2a, ceil: 0x9a7a4a, lamp: { color: 0xffe0a8, pendant: true } };
 }
 
-// The info board of a place with a text of its own (interiorlandmarks.js infoFor): a notice board on a wall and a spot in front of it that says the text (interiors.js 'infobord').
+// The info board of a place with a text of its own (interiorplaces.js infoFor): a notice board on a wall and a spot in front of it that says the text (interiors.js 'infobord').
 // It takes the first wall spot that is free; no spot, no board (the text is not essential).
 function addInfoBoard(p) {
   const H = p.hall;

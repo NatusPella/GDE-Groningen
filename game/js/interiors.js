@@ -512,7 +512,7 @@ function useSpot(w, hit) {
       return true;
     }
     case 'kaars': say(w, CHURCH_CANDLE[n % CHURCH_CANDLE.length]); return true;
-    case 'infobord': say(w, plan.info || NOT_FOR_SALE); return true; // 28-11: the text of the info board (interiorlandmarks.js)
+    case 'infobord': say(w, plan.info || NOT_FOR_SALE); return true; // 28-11: the text of the info board (interiorplaces.js)
     case 'kaartje': say(w, TICKET_LINES[n % TICKET_LINES.length]); return true;
     case 'lezen': say(w, LEZEN[n % LEZEN.length]); return true;
     case 'rondkijken': say(w, homeLine(plan.style, residentOf(plan), seed, n)); return true;

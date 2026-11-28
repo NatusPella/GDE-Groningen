@@ -6,7 +6,7 @@
 import { hash2 } from './rng.js';
 import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf, STORY_BUILDINGS } from './interiorkinds.js';
 import { frameOf, findHall, synthEntrance, synthEntranceBest, WALL_T } from './interiorframe.js';
-import { allowsLandmark, infoFor } from './interiorlandmarks.js';
+import { allowsLandmark, infoFor } from './interiorplaces.js';
 import { generateLayout } from './interiorlayout.js';
 import { mulberry32 } from './rng.js';
 import { hasUpper, makeStairs, generateUpper, MIN_FLOOR_H } from './interiorupper.js';

@@ -3,7 +3,7 @@
 // one resolver; no scene. The layouts that fill a kind are in interiorlayout.js, the shop colours
 // come from the winkelkit (winkelkit.js) so the inside matches the shop window (interiorglass.js).
 import { WINKEL, SHOP_KINDS } from './winkelkit.js';
-import { placeOf, PLACE_LABELS } from './interiorlandmarks.js';
+import { placeOf, PLACE_LABELS } from './interiorplaces.js';
 
 // minW / minD: the smallest hall (m) worth walking into; h: ceiling height range (m);
 // open: always null (businesses never close, owner decision 21-11); ambience: inside sound bed

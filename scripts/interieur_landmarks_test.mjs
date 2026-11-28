@@ -2,7 +2,7 @@
 // Pure, on synthetic rings and the registry: the name rules (a church that OSM calls 'yes'), the made door of a church on the edge with the biggest hall (a porch
 // of 4 m no longer decides), a round apse, the chapel inside a small village church, the landmark gate (Academiegebouw yes, Groninger Museum no), the registry
 // texts, the info board that can be reached, mills, determinism (Samen spelen: the same plan on host and guest), and that the older hand-made plans stay as they were.
-import { prayerByName, isMill, placeOf, PLACES, infoFor, CHURCH_FACTS, MILL_FACTS } from '../game/js/interiorlandmarks.js';
+import { prayerByName, isMill, placeOf, PLACES, infoFor, CHURCH_FACTS, MILL_FACTS } from '../game/js/interiorplaces.js';
 import { kindOfBuilding, PUBLIEK_VARIANTS, labelOf } from '../game/js/interiorkinds.js';
 import { planInterior } from '../game/js/interiorrules.js';
 import { synthEntrance, synthEntranceBest, simplifyRing, findHall, frameOf } from '../game/js/interiorframe.js';
