@@ -45,8 +45,10 @@ let overlayAan = true;
 const rafs = [];
 globalThis.requestAnimationFrame = (f) => { rafs.push(f); return rafs.length; };
 globalThis.cancelAnimationFrame = (id) => { rafs[id - 1] = null; };
+const docKlassen = new Set(); // <html>: 'reduce-motion' zet Beweging beperken aan (motion.js)
 globalThis.document = {
   hidden: false,
+  documentElement: { classList: { contains: (k) => docKlassen.has(k) } },
   body: { classList: { add: (k) => klassen.add(k), remove: (k) => klassen.delete(k), contains: (k) => klassen.has(k) } },
   getElementById: (id) => (id === 'online-start' && overlayAan ? overlay : null),
 };
@@ -91,6 +93,9 @@ const rustVoor = renders; for (let i = 0; i < 20; i++) stap(33);
 ok(renders === rustVoor && !klassen.has('hm-3d'), 'zonder menu geen beelden en het laadscherm is weer zichtbaar');
 overlayAan = true; for (let i = 0; i < 10; i++) stap(33);
 ok(renders > rustVoor && klassen.has('hm-3d'), 'terug in het menu: weer de stad');
+// Beweging beperken: de camera blijft staan, het beeld wordt nog wel getekend (gate 0.67)
+{ docKlassen.add('reduce-motion'); const p0 = JSON.stringify(world.cameraOverride && world.cameraOverride.position); const r1 = renders; for (let i = 0; i < 40; i++) stap(33); const p1 = JSON.stringify(world.cameraOverride && world.cameraOverride.position);
+  ok(renders > r1 && p0 === p1, 'met Beweging beperken blijft de menucamera staan en wordt er wel getekend'); docKlassen.delete('reduce-motion'); const r2 = renders; for (let i = 0; i < 40; i++) stap(33); ok(JSON.stringify(world.cameraOverride.position) !== p1, 'zonder Beweging beperken beweegt de camera weer'); void r2; }
 // een verborgen venster tekent niet
 document.hidden = true; const h0 = renders; for (let i = 0; i < 20; i++) stap(33); document.hidden = false;
 ok(renders === h0, 'een verborgen venster tekent niet');

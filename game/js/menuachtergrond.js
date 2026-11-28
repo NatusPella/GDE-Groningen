@@ -8,6 +8,7 @@
 import { hoofdspeler } from './players.js';
 import { isPauseMenuOpen } from './pausestate.js';
 import { devWarn } from './devwarn.js';
+import { reducedMotion } from './motion.js';
 
 export const TOREN = Object.freeze({ x: 213.81, y: 9.9 }); // de Martinitoren (Grote Markt), zelfde punt als de openingsfilm
 export const MENU_UUR = 4.8; // gouden ochtend (spelklok, zon ~17 graden): warm licht en lange schaduwen, de zomerzon komt hier vroeg op
@@ -107,7 +108,8 @@ export function startMenuAchtergrond(world, env = {}) {
     if (st.acc < plan.interval) return;
     const stap = Math.min(0.1, st.acc);
     st.acc = 0;
-    st.t += stap;
+    // Beweging beperken (instelling of besturingssysteem): de camera blijft op de beginstand staan, het beeld wordt wel getekend (gate 0.67, ux-review)
+    st.t += reducedMotion() ? 0 : stap;
     world.cameraOverride = { ...menuPose(st.t, hoek0, toren), cut: true, bron: 'hoofdmenu' };
     try { if (env.tick) env.tick(stap); } catch (e) { console.error('hoofdmenu-achtergrond tick', e); }
     try { env.render(stap); st.beelden++; } catch (e) { console.error('hoofdmenu-achtergrond render', e); }
