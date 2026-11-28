@@ -397,3 +397,26 @@ Stap `W1`, Stad, Paddepoel, elfde verdieping. Bestaande scène, regels aangepast
 ## Friese regels
 
 Twee regels van Beppe en de radio zijn Fries en hebben een Nederlandse ondertitel in `game/js/subtitles.js` (FY) en, voor Beppe, een uitspraakmarkering (`FY_UITSPRAAK`): "Jim binne freonen." en "Foar mem." De spelling en de uitspraakmarkering zijn nog niet door een Friese moedertaalspreker gecontroleerd (zie de open punten van `docs/verhaal/PERFECT-STAND-22-11-akte2.md`).
+
+# Hoofdstuk 7 tot en met 10: nieuwe regels (28-11, #1371, #1372, #1375, #1376, #1377, #1385, #1386)
+
+Bron: `docs/verhaal/nieuw/09-script-h7h10.md` (scènes `h7-wijziging`, `h8-rubberboot`, `h9-ballon`, `h10-lamp`, `h10-euroborg`, `h10-bestelling`) plus drie regels in `N11` (`09-script-akte2.md`: Tammo en Tessa bij het vat vet en de zak mosterd). **Er is geen audio gegenereerd**: alle regels zijn `[NIEUW]` en alleen tekst met ondertitel tot de volgende opnameronde.
+
+**Geen nieuwe stemmen nodig.** Elke spreker bestaat al: Tammo, Tessa, Jelle (drie korte ontmoetingen, bureaucratisch en komisch), Mevrouw Wassink en Dries (telefoon), Kapitein Klaas, Dokter Dijkstra, Rikus (radio), Meneer Veldkamp, Hilbrand en Sander Poelman. Alleen de regels ontbreken:
+
+| Scène | Regels | Wie spreekt |
+|---|---|---|
+| `h7-wijziging` | 16 | Jelle, Mevrouw Wassink, Tammo, Tessa, Dries (telefoon) |
+| `h8-rubberboot` | 19 | Kapitein Klaas, Tessa, Tammo, Jelle |
+| `h9-ballon` | 16 | Dokter Dijkstra, Tammo, Tessa |
+| `h10-lamp` | 11 | Rikus (radio), Tessa, Tammo, Veldkamp |
+| `h10-euroborg` | 14 | Hilbrand, Tessa, Tammo, Jelle |
+| `h10-bestelling` | 12 | Sander, Tessa, Tammo |
+
+Regie voor de opname: Jelle in al zijn scènes droog en plechtig, nooit dreigend (de bezwaartermijn is de grap); Tammo kort en zacht; Tessa standaard Nederlands; Dijkstra rustig, op haar vrije dag; Klaas bedaard, in twee zinnen klaar.
+
+## Nog te doen vóór opname
+
+1. Smaakronde van de eigenaar over de grappen (de eend met een vergunning, "tachtig jaar tijdelijk", het schaap, "Dat is de lamp").
+2. Dijkstra staat in het dossier met eerste stap M11 (haar introductie staat in M11.8, een scène die in de hoofdstuklijn pas in H13 komt): de bouw van H13 (M11) moet haar introductie naar M12 verplaatsen; tot dan staat `h9-ballon|dijkstra|spreekt` als bekende overtreding in `scripts/story_names_baseline.json`.
+3. Een luisterronde na de opname: de scènes worden korter met stem.

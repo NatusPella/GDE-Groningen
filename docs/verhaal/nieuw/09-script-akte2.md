@@ -180,6 +180,9 @@ TAMMO: En jij? [NIEUW]
 TESSA: Ik kan geen kaart lezen. Wel een weiland. [NIEUW]
 TAMMO: Twaalf pakketten, tien minuten te vroeg. [NIEUW]
 TESSA: Ik heb elf koeien geteld. [NIEUW]
+(regie: het laatste adres is een erf zonder naam. Een vrouw in een schort neemt twee dingen aan: een vat vet en een zak mosterd. Tammo draagt ze naar binnen, zonder te weten waarvoor.)
+TAMMO: Een vat vet. Een zak mosterd. Voor wie? [NIEUW]
+TESSA: Niemand zegt het. Wel stipt voor twaalven. [NIEUW]
 
 ## [N12] De lijst op de koelkast – Stad, Paddepoel – flat
 (regie: woensdagavond. Ze halen schone sokken uit de flat. Op de koelkast hangt de lijst met twee kolommen. Tessa pakt een stift en schrijft er een derde bij: WIE KAN WAT.)

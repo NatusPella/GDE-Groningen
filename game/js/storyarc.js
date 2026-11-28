@@ -65,7 +65,8 @@ export function stepDone(k, doneId, missionPassed) {
   if (step.kind === 'mission') return passed(step);
   // de nieuwe stappen N1 tot en met N8 (ronde 4): een oude save die verder is, heeft ze nooit gezien en speelt ze niet meer (ADDED_STEPS hieronder)
   // `mootAfter` (chapter line 28-11): a step that moved in the arc is only made moot by what followed it in the story an old save knows
-  if (isAdded(step)) { for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) if (doneId(STEPS[j].id) || passed(STEPS[j])) return true; return false; }
+  // `lateMove` (storyarc_nieuw.js): a step that jumped far ahead in the arc (N12, H10) is no evidence for the steps it jumped over: an old save has it done from where it stood early
+  if (isAdded(step)) { for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) if (!STEPS[j].lateMove && (doneId(STEPS[j].id) || passed(STEPS[j]))) return true; return false; }
   for (let j = k + 1; j < STEPS.length; j++) if (STEPS[j].kind === 'mission' && passed(STEPS[j])) return true;
   return false;
 }

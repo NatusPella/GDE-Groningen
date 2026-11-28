@@ -217,7 +217,7 @@ export const STORY = [
     voice: 'Enceladus', voiceTag: "oude Groningse schipper, schor",
     look: "schippersmuts, trui, pijp", outfitRole: NA, outfitByAct: fixed("vast: eigen NPC-look (klaas)"),
     arc: { 1: "n.v.t.", 2: "geeft hun een rubberboot en een skûtsje (M11)", 3: "n.v.t.", 4: "n.v.t.", 5: "in de colonne", 6: "n.v.t." },
-    firstStep: 'M11', lastStep: 'M30', introducedBy: "Oma Trijntje", storyRole: "geeft het water; de Melkweg-scène", needsFromDuo: "n.v.t.",
+    firstStep: 'N6', lastStep: 'M30', introducedBy: "Oma Trijntje", storyRole: "geeft het water; de Melkweg-scène", needsFromDuo: "n.v.t.",
     mapLink: "Noorderhaven, Diepenring", minigames: ["Vissen en water-loopbaan", "rondvaart"], canonNotes: "Bron: dertig jaar fietsen vissen, rubberboot en skûtsje. Achternaam en woonboot zijn voorstel.", sensitive: "n.v.t.",
     canon: ['work', 'traits', 'tagline', 'habits', 'dialect', 'rhythm', 'phrases', 'voice', 'voiceTag', 'arc', 'firstStep', 'lastStep', 'introducedBy', 'storyRole', 'mapLink', 'minigames', 'canonNotes'],
   }),
