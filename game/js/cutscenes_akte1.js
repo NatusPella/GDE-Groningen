@@ -338,6 +338,8 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M03.outro'] = {
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
+    // releasecheck 28-11: de tegenshot van L12 aan dezelfde kant van de as als L11 (de loketbediende staat voor Jelle, de as sprong)
+    shotFix: [{ t: 'L12', shot: 'ots', from: 'loketbediende', target: 'tessa', dist: 1.7, side: 0.55, fov: 34 }],
     set: 'loket',
     cast: {
       loketbediende: { key: 'loketbediende', at: [4.8, 0], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips'] },
