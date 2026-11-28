@@ -464,14 +464,32 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
 - **K2** BUITEN – HOGELAND, ZOUTKAMP, DE HAVEN – OCHTEND · De kade in de ochtend · cutscene of gespeeld in de missie
   - vrijdag, bij zonsopgang. Mist boven het water van de haven van Zoutkamp. Tammo zit op een bolder met twee bekers koffie uit de bus, al sinds half zes. Tessa komt aanlopen in haar jas, haar haren nog nat.
   - praat: Tessa, Tammo
-- **R3.0** BUITEN – STAD – DAG · Nachtstreek, vrijdagochtend · radio
-  - praat: Rikus, Jelle Terpstra
 
 **Sequentie h8-rubberboot: Stuurboord en bakboord** (activiteit; speler-protagonist Tammo)
 
 - **h8-rubberboot** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · Stuurboord en bakboord · cutscene of gespeeld in de missie
   - vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en 
   - praat: Kapitein Klaas, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie Z1: Wiebe valt uit** (activiteit; speler-protagonist Tammo)
+
+- **Z1** BINNEN – STAD, DE RONDVAARTSTEIGER BIJ DE DIEPENRING – OCHTEND · Wiebe valt uit · cutscene of gespeeld in de missie
+  - een zonnige ochtend aan het water van de Diepenring. In het stuurhuis van de rondvaartboot hangt een rode pet aan een haak, naast het roer ligt een logboek met een koordje. Wiebe zit op een bolder, zijn been op een krat,
+  - praat: Wiebe Hazenberg, Tammo, Tessa, Noor
+
+**Sequentie Z2: De Drie Zusters** (activiteit; speler-protagonist Tammo)
+
+- **Z2** BUITEN – WESTERKWARTIER, DE KADE BIJ HET RUSTPUNT – OCHTEND · De Drie Zusters · cutscene of gespeeld in de missie
+  - een paar dagen later, ochtend. Aan de kade bij het Rustpunt, aan het Van Starkenborghkanaal, ligt een zwarte spits met een rode rand en drie potten geraniums op de boeg. Op de kade staan kratten met labels. Op een klapst
+  - praat: Schipper Lammert, Tessa, Tammo
+
+**Sequentie Z3: Wachten bij de sluis** (activiteit; speler-protagonist Tammo)
+
+- **Z3** BINNEN – WADDENKUST, ZOUTKAMP, DE SLUIS – AVOND · Wachten bij de sluis · cutscene of gespeeld in de missie
+  - avond, het licht gaat zacht naar goud. Bij de sluis van Zoutkamp staat een houten huisje met een thermoskan op de vensterbank en een marifoon ernaast. Een vrouw in een regenjas zit op een stoel, haar pet naar achteren. N
+  - praat: Dina, Tammo, De loods, Tessa, Jelle Terpstra
+- **R3.0** BUITEN – STAD – DAG · Nachtstreek, vrijdagochtend · radio
+  - praat: Rikus, Jelle Terpstra
 
 **Sequentie N12: De lijst op de koelkast** (activiteit; speler-protagonist Tammo)
 
@@ -497,12 +515,6 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
 - **M12.5** BUITEN – WADDENKUST, EEMSHAVEN, HELIDEK – DAG · Het staat niet in het rooster: herhaling · replay
   - praat: Dokter Dijkstra
 
-**Sequentie h9-ballon: De ballon boven de Dollard** (activiteit; speler-protagonist Tammo)
-
-- **h9-ballon** BUITEN – OLDAMBT, BOVEN DE DOLLARD – MIDDAG · De ballon boven de Dollard · cutscene of gespeeld in de missie
-  - late middag, geen wind. Dokter Dijkstra heeft ook een ballonbrevet: haar rustdag. De mand zweeft boven de Dollard, het wad glanst, de dijk is een potloodlijn. Tessa bladert in de kaart, Tammo houdt de rand vast. Gameplay
-  - praat: Dokter Dijkstra, Tammo, Tessa
-
 **Sequentie M15: Laag over het graan** (missie graan; speler-protagonist Tammo)
 
 - **M15.1** BUITEN – OLDAMBT, ROELFIENS BOERDERIJ BIJ MIDWOLDA – MIDDAG · Laag over het graan: intro · cutscene of gespeeld in de missie
@@ -521,6 +533,18 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
   - praat: Daan, Tessa, Tammo
 - **M15.4** BUITEN – OLDAMBT, WINSCHOTEN – DAG · Laag over het graan: herhaling · replay
   - praat: Roelfien
+
+**Sequentie L1: De wind heeft een mening** (activiteit; speler-protagonist Tammo)
+
+- **L1** BUITEN – WESTERKWARTIER, EELDE, DE WEIDE NAAST HET VLIEGVELD – OCHTEND · De wind heeft een mening · cutscene of gespeeld in de missie
+  - zondagochtend, bijna windstil. Op de weide naast het vliegveld van Eelde, bij Vliegschool De Windwijzer, staat een ballonmand met een half gevulde ballon. Naamkaart: GERLOF HAMMINGA, BALLONVAARDER, bij zijn eerste regel.
+  - praat: Gerlof Hamminga, Tammo, Tessa
+
+**Sequentie L2: Boven de Dollard** (activiteit; speler-protagonist Tammo)
+
+- **L2** BUITEN – OLDAMBT, DE DOLLARDDIJK BIJ TERMUNTEN – OCHTEND · Boven de Dollard · cutscene of gespeeld in de missie
+  - zondagochtend, later. Op de dijk aan de Dollard staat een ballonmand klaar. In de verte, boven het water, hangt een gele ballon met op de zijkant US MEM SNACKS. Een kleine figuur zwaait vanuit de mand met een hoed: Jelle
+  - praat: Jelle Terpstra, Tammo, Tessa
 
 **Sequentie J4: Een dubbele date in Veendam** (activiteit; speler-protagonist Tammo)
 
@@ -1121,9 +1145,9 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 49 | 47 | 32 | 33 | 39 | 21 |
-| Tammo | 49 | 45 | 32 | 31 | 33 | 23 |
-| Jelle Terpstra | 5 | 13 | 11 | 8 | 12 | 4 |
+| Tessa | 49 | 49 | 34 | 33 | 39 | 21 |
+| Tammo | 49 | 47 | 34 | 31 | 33 | 23 |
+| Jelle Terpstra | 5 | 14 | 12 | 8 | 12 | 4 |
 | Rikus | 10 | 5 | 4 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 14 | 10 | 8 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
@@ -1139,8 +1163,8 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 1 |  |  | 3 | 3 |  |
-| Dokter Dijkstra |  | 2 | 5 |  |  |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
+| Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Jurylid |  |  | 1 | 2 | 3 |  |
 | Accountmanager |  |  |  | 6 |  |  |
 | Meneer Veldkamp | 3 | 1 |  |  |  | 1 |
@@ -1174,8 +1198,14 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
 | Annemarie |  | 1 |  |  |  |  |
 | Jochem Luiken |  | 1 |  |  |  |  |
 | Kustwachter |  | 1 |  |  |  |  |
+| Wiebe Hazenberg |  | 1 |  |  |  |  |
+| Noor |  | 1 |  |  |  |  |
+| Schipper Lammert |  | 1 |  |  |  |  |
+| Dina |  | 1 |  |  |  |  |
+| De loods |  | 1 |  |  |  |  |
 | Rotor Roelf |  |  | 1 |  |  |  |
 | Daan |  |  | 1 |  |  |  |
+| Gerlof Hamminga |  |  | 1 |  |  |  |
 | Student |  |  | 1 |  |  |  |
 | Kermisexploitant |  |  | 1 |  |  |  |
 | Stien |  |  |  | 1 |  |  |

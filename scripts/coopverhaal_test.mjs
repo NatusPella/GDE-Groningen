@@ -114,7 +114,7 @@ t('elke stap als doel, vanuit elke eigen stand: het verhaal blijft een heel pad 
         vorige = nk; stappen++;
         cur.story.done.push(nx.id); if (nx.unlocks) cur.story.flags.push(nx.unlocks);
         if (nx.kind === 'mission') cur.missions.completed.push(missionIndexOf(nx.mission));
-        assert.ok(stappen < 80, 'geen eindeloze lus');
+        assert.ok(stappen < STEPS.length, 'geen eindeloze lus');
       }
       assert.equal(V.pasVerhaalToe(r.save, doel.id), null, 'idempotent');
     }

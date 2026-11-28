@@ -1,10 +1,10 @@
 # 09 · Script H7 tot en met H10: de dienst, het water, de lucht en de stad reageert
 
 > **Formaat:** zelfde strikte indeling als [09-script-akte1.md](09-script-akte1.md) (kopregel `## [ID] Titel – regio/plaats – voertuig`, `(regie: ...)`, `SPREKER: tekst [TAG]`). Hoort bij de hoofdstuklijn van de bijbel 28-11 (deel 01 §4.3 en §5, vervoer #1375, water #1376, lucht #1377, stadsreactie #1371, thuis groeit mee #1372, middenboog #1385, Jelle-ontmoetingen #1386). Geen opnames: alles is `[NIEUW]` en alleen tekst tot de TTS-ronde (zie [TTS-NIEUW-28-11.md](../TTS-NIEUW-28-11.md)).
-> **Scènes:** `h7-wijziging` (H7, na N7), `h8-rubberboot` (H8, na K2), `h9-ballon` (H9, na M15), `h10-lamp`, `h10-euroborg` en `h10-bestelling` (H10). De bestaande stappen N7, N11, D1 tot en met D3, K2, M12, M15, J4, N9, A2, N12 en J6 staan in de andere scriptbestanden en zijn alleen verplaatst (N11 kreeg drie regels voor het recept, zaadje 3).
-> **Bijfiguren:** elke scène heeft een bijfiguur die de speler al kent (Mevrouw Wassink en Dries uit D1, Kapitein Klaas uit N6, Dokter Dijkstra uit M12, Meneer Veldkamp en Rikus, Hilbrand uit de rangmomenten van voetbal, Sander Poelman uit H2). Geen nieuwe naam: elke naam is al ingeleid.
-> **Jelle:** drie korte ontmoetingen (H7 bij de halte, H8 op de kade, H10 bij zijn bord naast de Euroborg), bureaucratisch en komisch, nooit dreigend. In H9 zwaait hij alleen vanuit zijn ballon.
-> **Tammo en Tessa (middenboog, geen ruzie):** Tessa maakt het rooster en zet haar nummer erop (D2), hij draagt een tas (H7), stuurboord en bakboord als vertrouwenstaak en het rood-blauwe touwtje (H8), de ballon als eerste bijna (H9), de lamp en de foto als eerste wij-moment (H10), Sander ziet het (H10). Nooit een bekentenis, nooit een keuze van de speler.
+> **Scènes:** `h7-wijziging` (H7, na D2), `h8-rubberboot` (H8, na K2), `h10-lamp`, `h10-euroborg` en `h10-bestelling` (H10). De bestaande stappen N7, N11, D1 tot en met D3, K2, M12, M15, J4, N9, A2, N12 en J6 staan in de andere scriptbestanden en zijn alleen verplaatst (N11 kreeg drie regels voor het recept, zaadje 3).
+> **Bijfiguren:** elke scène heeft een bijfiguur die de speler al kent (Mevrouw Wassink en Dries uit D1, Kapitein Klaas uit N6, Meneer Veldkamp en Rikus, Hilbrand uit de rangmomenten van voetbal, Sander Poelman uit H2). Geen nieuwe naam: elke naam is al ingeleid.
+> **Jelle:** drie korte ontmoetingen (H7 bij de halte, H8 op de kade, H10 bij zijn bord naast de Euroborg), bureaucratisch en komisch, nooit dreigend. In H9 zwaait hij alleen vanuit zijn ballon (scène L2 van de lucht-loopbaan, #1377).
+> **Tammo en Tessa (middenboog, geen ruzie):** Tessa maakt het rooster en zet haar nummer erop (D2), hij draagt een tas (H7), stuurboord en bakboord als vertrouwenstaak en het rood-blauwe touwtje (H8), de lamp en de foto als eerste wij-moment (H10), Sander ziet het (H10). Nooit een bekentenis, nooit een keuze van de speler.
 > **Samen spelen:** zie `docs/COOP-GAST.md`. Kort: de scènes zijn verhaalstappen en dus per speler (eigen voortgang, #429); de wereld blijft van wie het spel opende, een gast speelt ze in zijn eigen spel, wie later aansluit slaat ze over als zijn eigen voortgang verder is, en er is geen beloning of voortgang voor een ander.
 
 ## [h7-wijziging] Een tijdelijke wijziging – Hogeland, Winsum, de bushalte – streekbus
@@ -51,28 +51,6 @@ KAPITEIN KLAAS: Het is vissersleer. Het werkt altijd. [NIEUW]
 (regie: Klaas knoopt het touwtje om haar pols. Tammo kijkt ernaar en kijkt dan snel naar het water.)
 TESSA: Hij zit goed. [NIEUW]
 TAMMO: Dat is de bedoeling. [NIEUW]
-
-## [h9-ballon] De ballon boven de Dollard – Oldambt, boven de Dollard – ballon
-(regie: late middag, geen wind. Dokter Dijkstra heeft ook een ballonbrevet: haar rustdag. De mand zweeft boven de Dollard, het wad glanst, de dijk is een potloodlijn. Tessa bladert in de kaart, Tammo houdt de rand vast. Gameplay: een rustige vlucht, zonder doel.)
-DOKTER DIJKSTRA: Een ballon is een heli zonder haast. Zes minuten stijgen, de rest is kijken. [NIEUW]
-TAMMO: Ik kijk naar de mand. [NIEUW]
-TESSA: Kijk naar de Dollard, Tammo. Hij ligt er mooi bij. [NIEUW]
-(regie: ver weg hangt een gele ballon met een vlag: US MEM SNACKS. Jelle staat in de mand en zwaait met zijn klembord.)
-TESSA: Is dat Jelle? [NIEUW]
-DOKTER DIJKSTRA: Hij zwaait met een klembord. Hij zwaait nooit zonder. [NIEUW]
-TAMMO: Zwaai niet terug. [NIEUW]
-TESSA: Ik zwaai terug. [NIEUW]
-(regie: ze zwaait. Stilte, hoog boven het wad. Haar hand ligt naast de zijne op de rand van de mand.)
-TESSA: Tammo. Als ik iets zou willen zeggen... [NIEUW]
-TAMMO: Dan hoor ik het. [NIEUW]
-DOKTER DIJKSTRA: Schaap! Op het veld! Brander uit, we dalen. [NIEUW]
-TAMMO: Een schaap? [NIEUW]
-TESSA: Het staat midden op het landingsveld. [NIEUW]
-DOKTER DIJKSTRA: Ballonvaren is wachten. De wind beslist, het schaap ook. [NIEUW]
-(regie: de mand zakt langzaam tot boven het gras. Het schaap kijkt omhoog en eet door.)
-TAMMO: Wat wilde je zeggen? [NIEUW]
-TESSA: Dat het uitzicht mooi is. [NIEUW]
-TAMMO: Dat kan ik zien. [NIEUW]
 
 ## [h10-lamp] Een lamp ophangen – Stad, Paddepoel, de flat – flat
 (regie: avond. De woonkamer is nog kaal. Tessa staat op een krukje en schroeft een lamp aan het plafond, Tammo reikt de schroeven aan. De radio staat aan. Aan de koelkast hangt het kaartje van de eerste Kiezelweek, en nieuw: een foto uit Beppe's keuken, met hen allebei erop.)
