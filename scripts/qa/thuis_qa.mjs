@@ -1,7 +1,7 @@
 // Thuis in beeld en in beweging (#1335, #1343): één Electron (wegwerpprofiel) draait thuis_<page>.page.js (garage: loop en rij de
 // privégarage in en uit; flat: de gevel en het interieur). Via de veilige runner (scripts/lib/electronrunner.cjs: slot, --no-sandbox,
 // profiel en TEMP in de uitvoermap, alleen het eigen kind stoppen).
-//   node scripts/qa/thuis_qa.mjs --out=<map binnen de worktree> [--page=garage|flat] [--settle=9000] [--game-dir=<stage>]
+//   node scripts/qa/thuis_qa.mjs --out=<map binnen de worktree> [--page=garage|flat|poort] [--settle=9000] [--size=1920x1080] [--game-dir=<stage>]
 // Uitvoer: <out>/shots-*.png, thuis_<page>.json, run.log, electron.log.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ const gameDir = path.resolve(arg('game-dir', process.env.GDE_GAME_DIR || path.jo
 if (!fs.existsSync(path.join(gameDir, 'index.html'))) { log(`geen gestagede game in ${gameDir}`); process.exit(2); }
 const script = path.join(out, '_page.js');
 fs.writeFileSync(script, `window.__tq = ${JSON.stringify({ settle: Number(arg('settle', 9000)) })};\n` + fs.readFileSync(path.join(HERE, `thuis_${page}.page.js`), 'utf8'));
-const args = ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1600x900',
+const args = ['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${arg("size", "1600x900")}`,
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
   `--smoke-test=${path.join(out, 'shots.png')}`, `--perf-script=${script}`];
 const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NO_THROTTLE: '1' } });
