@@ -10,7 +10,7 @@
 //   - de nieuwe stappen geven geen geld, geen ontgrendeling en geen mijlpaalvlag
 // node scripts/storymigratie_h7h10_test.mjs
 import fs from 'node:fs';
-import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
+import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps, chapterLineMigrate } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 
 let n = 0, fails = 0;
@@ -22,14 +22,14 @@ const NIEUW = ['h7-wijziging', 'h8-rubberboot', 'h10-lamp', 'h10-euroborg', 'h10
 
 // de volgorde van de stappen in de laatste uitgebrachte versie (v0.66.0, vóór de hoofdstuklijn; J1 stond tussen M12 en M13): daar komen de oude saves vandaan
 const OUD = 'M00 M01 M02 N1 N2 N3 N4 W1 M03 M04 M05 M06 M07 M08 N10 N8 T1 M09 N5 K1 M10 A1 N11 N12 N6 N7 T2 M11 K2 M12 J1 M13 K3 M14 J2 W2 T3 M15 M16 A2 J3 M17 J4 M18 N9 J5 M19 J6 V1 V2 V3 T4 M20 M21 F1 M22 F2 M23 M24 M25 M26 F3 F4 F5 E M27 M28 M29 T5 M30 F6'.split(' ');
-ok(new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)) && STEPS.filter((s) => !OUD.includes(s.id)).map((s) => s.id).sort().join() === ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord', 'D1', 'D2', 'D3', 'Z1', 'Z2', 'Z3', 'L1', 'L2', ...NIEUW].sort().join(), 'elke stap van de uitgebrachte versie bestaat nog, precies één keer; nieuw sinds toen zijn alleen de stappen van H1 tot en met H3 en H4 tot en met H6, de vervoersstappen D1 tot en met D3, de stappen van water (Z1 tot en met Z3) en lucht (L1, L2) en de vijf van deze ronde');
+ok(new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)) && STEPS.filter((s) => !OUD.includes(s.id)).map((s) => s.id).sort().join() === ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord', 'D1', 'D2', 'D3', 'Z1', 'Z2', 'Z3', 'L1', 'L2', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude', ...NIEUW].sort().join(), 'elke stap van de uitgebrachte versie bestaat nog, precies één keer; nieuw sinds toen zijn alleen de stappen van H1 tot en met H3 en H4 tot en met H6, de vervoersstappen D1 tot en met D3, de stappen van water (Z1 tot en met Z3) en lucht (L1, L2) en de vijf van deze ronde');
 
 // --- de nieuwe volgorde van H7 tot en met H10
 const rij = STEPS.map((s) => s.id);
 const stuk = (van, tot) => rij.slice(rij.indexOf(van), rij.indexOf(tot) + 1).join();
-ok(stuk('V3', 'L2') === 'V3,N11,N7,D1,D2,h7-wijziging,D3,M11,K2,Z1,Z2,Z3,h8-rubberboot,M12,M15,L1,L2', 'H7, H8 en H9 staan in hun volgorde (N6 en T2 staan sinds H4 tot en met H6 in H4; de dienst volgt N11 en N7, de stuurles in de rubberboot volgt de stappen van water na K2, de ballon L1 en L2 volgt M15)', stuk('V3', 'L2'));
+ok(stuk('V3', 'L2') === 'V3,N11,N7,D1,D2,h7-wijziging,D3,K2,Z1,Z2,Z3,h8-rubberboot,M12,M15,L1,L2', 'H7, H8 en H9 staan in hun volgorde (N6 en T2 staan sinds H4 tot en met H6 in H4; de dienst volgt N11 en N7, de stuurles in de rubberboot volgt de stappen van water na K2, de ballon L1 en L2 volgt M15)', stuk('V3', 'L2'));
 ok(stuk('J4', 'h10-bestelling') === 'J4,N9,h10-lamp,N12,J6,h10-euroborg,h10-bestelling', 'H10 staat in zijn volgorde (de kermisrit A2 blijft bij M16: het v:1-tussenstuk)', stuk('J4', 'h10-bestelling'));
-ok(stuk('M13', 'M19') === 'M13,K3,M14,J2,W2,T3,M16,A2,M17,M18,J5,M19', 'M13 tot en met M19 volgen daarna in hun oude onderlinge volgorde', stuk('M13', 'M19'));
+ok(stuk('M13', 'M19') === 'M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2,M17,M18,J5,M19', 'M13 tot en met M19 volgen daarna in hun oude onderlinge volgorde', stuk('M13', 'M19'));
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de vijf nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 2; }), 'de nieuwe stappen zijn reisstappen zonder beloning, kosten of ontgrendeling, met een lead');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 10)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-h7h10.md)');
@@ -39,6 +39,7 @@ ok(['N7', 'D1', 'D2', 'D3', 'h7-wijziging'].every((id) => STEP_BY_ID.get(id).moo
 const stand = (k) => {
   const done = new Set(OUD.slice(0, k));
   const passed = new Set([...done].map((id) => STEP_BY_ID.get(id)).filter((s) => s.kind === 'mission').map((s) => missionIndexOf(s.mission)));
+  for (const id of chapterLineMigrate(done, [], (i) => passed.has(i))) done.add(id); // een oude save wordt bij het laden één keer in de oude volgorde gelezen (storyarc.js chapterLineMigrate, H11 tot en met H16)
   return { done, mp: (i) => passed.has(i), passed };
 };
 const volgende = (st) => nextStoryStep((id) => st.done.has(id), st.mp, () => true);
@@ -92,14 +93,14 @@ for (const [laatste, verwacht, naam] of VERWACHT) ok(na(laatste) === verwacht, n
   const st = stand(OUD.indexOf('N7') + 1);
   const gezien = [];
   for (let q = volgende(st), g = 0; q && q.id !== 'K2' && g++ < 20; q = volgende(st)) { gezien.push(q.id); voltooi(st, q); }
-  ok(gezien.join() === 'T2,V1,h6-bord,V2,V3,D1,D2,h7-wijziging,D3,M11', 'een save na N7 speelt T2, de voetbalaanloop, de dienst en M11 in die volgorde', gezien.join());
+  ok(gezien.join() === 'T2,V1,h6-bord,V2,V3,D1,D2,h7-wijziging,D3', 'een save na N7 speelt T2, de voetbalaanloop, de dienst en M11 in die volgorde', gezien.join());
 }
 
 // 3. een missie die vooruit gespeeld is (de speler pakte M12 al in de wereld) maakt de activiteiten ervoor moot; M12 zelf is gedaan
 {
   const st = stand(OUD.indexOf('N6') + 1);
   voltooi(st, STEP_BY_ID.get('M12'));
-  ok(volgende(st).id === 'M11', 'M12 vooruit gespeeld: de activiteiten ervoor (N7, D1 tot en met D3, de wijziging, T2) tellen als moot, M11 blijft de volgende missie', volgende(st).id);
+  ok(volgende(st).id === 'M15' && !st.done.has('M11'), 'M12 vooruit gespeeld: de activiteiten ervoor (N7, D1 tot en met D3, de wijziging, T2) tellen als moot, M11 blijft open (hij staat sinds H13 achteraan; M15 in H9 is de volgende)', volgende(st).id);
 }
 
 // 4. geen geld, geen ontgrendeling, geen mijlpaalvlag door de nieuwe stappen

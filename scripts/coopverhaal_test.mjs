@@ -144,7 +144,7 @@ t('#845: een gast met een v:1-save van vóór de tussenstappen verliest zijn ver
   assert.equal(V.verhaalStatus(saveV1('M11'), 'A1'), 'gedaan', 'A1 al voorbij: geen terugspringen');
   assert.equal(V.pasVerhaalToe(saveV1('M11'), 'A1'), null, 'A1 al voorbij: alleen de beloning');
   // vlak vóór A2 (hij stond bij M17) en A2 al voorbij (bij M18)
-  assert.equal(V.verhaalStatus(saveV1('M17'), 'A2'), 'normaal', 'vóór A2: het tussenstuk staat nog open');
+  assert.equal(V.verhaalStatus(saveV1('M17'), 'A2'), 'vooruit', 'vóór A2: het tussenstuk staat nog open (de volgende stap is J4 in H10; A2 staat bij M16 in H13)');
   assert.equal(V.verhaalStatus(saveV1('M18'), 'A2'), 'gedaan', 'A2 al voorbij: geen terugspringen');
   // schrijven zet de gast-save op v:2, met de gepasseerde tussenstappen in done; daarna is het idempotent
   const r = V.pasVerhaalToe(saveV1('M18'), 'M19');

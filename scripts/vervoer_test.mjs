@@ -47,7 +47,7 @@ t('de stappen staan na N7 en vóór M11 (T2 staat sinds H4 vóór M10), en D2 op
 });
 t('de dertig missies staan in de volgorde van de hoofdstuklijn (M05 voor M04, 28-11)', () => {
   const m = STEPS.filter((s) => s.kind === 'mission').map((s) => s.id).join();
-  assert.ok(m.startsWith('M01,M02,M03,M05,M04,M06') && m.split(',').length === 30, 'de eerste missies staan in de volgorde van de hoofdstuklijn; latere hoofdstukken verplaatsen er meer');
+  assert.ok(m.startsWith('M01,M02,M03,M05') && m.split(',').length === 30 && m.endsWith('M07,M08,M04,M06,M11,M13,M14,M16,M17,M18,M19,M20,M21,M22,M23,M24,M25,M26,M27,M28,M29,M30'), 'H1 tot en met H3 eerst, H11 tot en met H16 en het slot achteraan');
 });
 
 // een save van vóór deze ronde: alle stappen behalve D1 tot en met D3

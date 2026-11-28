@@ -41,6 +41,13 @@ export const LEGACY_SCAN = new Set(['h11-mem', 'h11-inschrijving', 'h12-hoving',
 
 export const LEGACY_MOVED = new Set([...LEGACY_SCAN, 'K3', 'J2', 'W2', 'T3', 'A2', 'J5', 'T4', 'F1', 'F2', 'F3', 'F4', 'F5', 'M07', 'M08', 'M04', 'M06', 'M11', 'M13', 'M14', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26', 'E']);
 
+// PREMOVE_ORDER   the order of STEPS just before H11 to H16 moved to the back (origin/main of 28-11 after H1 to H10): the order in which the
+//                other chapters designed their `mootAfter`, `mootNot` and `lateMove`. A moved step may only make a step of those chapters moot if it stood behind it
+//                there (legacyOk in storyarc.js).
+export const PREMOVE_ORDER = ['M00', 'h1-vismarkt', 'M01', 'N1', 'N3', 'W1', 'N2', 'h2-scooters', 'J1', 'h2-bon', 'M02', 'N4', 'M03', 'h3-omroeper', 'h3-bert', 'M05', 'N10', 'h3-kiezelweek', 'N8', 'M04', 'M06', 'M07', 'M08', 'T1', 'M09', 'K1', 'h4-beheer', 'T2', 'N6', 'N5', 'h4-aaltje', 'h5-mand', 'J3', 'M10', 'A1', 'V1', 'h6-bord', 'V2', 'V3', 'N11', 'N7', 'D1', 'D2', 'h7-wijziging', 'D3', 'M11', 'K2', 'Z1', 'Z2', 'Z3', 'h8-rubberboot', 'M12', 'M15', 'L1', 'L2', 'J4', 'N9', 'h10-lamp', 'N12', 'J6', 'h10-euroborg', 'h10-bestelling', 'M13', 'K3', 'M14', 'J2', 'W2', 'T3', 'M16', 'A2', 'M17', 'M18', 'J5', 'M19', 'T4', 'M20', 'M21', 'F1', 'M22', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'E', 'M27', 'M28', 'M29', 'T5', 'M30', 'F6'];
+const PRE = new Map(PREMOVE_ORDER.map((id, i) => [id, i]));
+export const premovePos = (id) => (PRE.has(id) ? PRE.get(id) : null);
+
 const POS = new Map(LEGACY_ORDER.map((id, i) => [id, i]));
 export function legacyPos(id) {
   if (POS.has(id)) return POS.get(id);

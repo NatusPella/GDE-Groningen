@@ -7,7 +7,7 @@
 import * as NIEUW from './storyarc_nieuw.js';
 import { MISSION_IDS as BASIS_MISSION_IDS, RETIRED_STEPS as BASIS_RETIRED_STEPS } from './storyarc_basis.js';
 import { START_MONEY } from './economy.js';
-import { LEGACY_ORDER, LEGACY_SCAN, LEGACY_MOVED, legacyPos, legacyOk } from './storylegacy.js';
+import { LEGACY_ORDER, LEGACY_SCAN, LEGACY_MOVED, legacyPos, premovePos } from './storylegacy.js';
 
 // The flag of a save that was made with the chapter line (28-11): its steps are in the order of STEPS. A save without it comes from the
 // release before; chapterLineMigrate reads that one in the old order once (scripts/storymigratie_h11h16_test.mjs). New games start with the flag.
@@ -62,6 +62,14 @@ export function missionIndexOf(id) {
 // Een toegevoegde stap: N1 tot en met N8 (ronde 4) of een stap met `added: true` (de slotstappen F1 tot en met F6, verhaal-eind): zonder beloning, met migratie.
 const isAdded = (s) => s.added === true || /^[NJ]\d+$/.test(s.id);
 // where counting a passed step starts for an added activity: right behind it, or at its `mootAfter` step (storyarc_nieuw.js)
+// May a step b that the chapter line of H11 to H16 moved to the back (M07 to M26 and the steps that went with them) make step a moot? Only if it stood behind a in the arc just
+// before that move (storylegacy.js PREMOVE_ORDER): the other chapters designed their `mootAfter`, `mootNot` and `lateMove` against that order. A step b that did not move: yes.
+function legacyOk(a, b) {
+  if (!LEGACY_MOVED.has(b)) return true;
+  const ia = premovePos(a), ib = premovePos(b);
+  if (ib == null) return false;                  // a new step of H11 to H16 (it has no place in that order) is no evidence of progress for any other step
+  return ia == null || ib > ia;
+}
 const mootFrom = (s) => { if (!s.mootAfter) return 0; const i = STEPS.findIndex((q) => q.id === s.mootAfter); return i < 0 ? 0 : i; };
 export function stepDone(k, doneId, missionPassed) {
   const passed = (s) => doneId(s.id) || (s.kind === 'mission' && missionIndexOf(s.mission) >= 0 && missionPassed(missionIndexOf(s.mission)));
@@ -75,15 +83,25 @@ export function stepDone(k, doneId, missionPassed) {
   if (isAdded(step) || step.mootAfter) {
     // `mootBoth`: step ids that together prove an old save was past this step, where one of them now stands in front of it (N6 behind T2: T2 done and M10 passed)
     if (step.mootBoth && step.mootBoth.every((id) => { const q = STEPS.find((x) => x.id === id); return !!q && (doneId(q.id) || passed(q)); })) return true;
-    for (let j = Math.max(k + 1, mootFrom(step)); j < STEPS.length; j++) {
+    // `mootAfter` names a step that H11 to H16 moved to the back (M11, M13 ...): the steps from it on are then the ones that came after it in the old order (a moved step by its
+    // place in storylegacy.js LEGACY_ORDER, any other step by its place in PREMOVE_ORDER, the order the other chapters designed their mootAfter against)
+    const ankerVerplaatst = !!step.mootAfter && LEGACY_MOVED.has(step.mootAfter) && legacyPos(step.mootAfter) != null;
+    for (let j = Math.max(k + 1, ankerVerplaatst ? 0 : mootFrom(step)); j < STEPS.length; j++) {
       if (step.mootNot && step.mootNot.includes(STEPS[j].id)) continue;
       if (STEPS[j].lateMove) continue;   // `lateMove` (storyarc_nieuw.js): a step that jumped far ahead in the arc (N12, H10) is no evidence for the steps it jumped over
       if (!isAdded(step) && STEPS[j].kind !== 'mission') continue;   // a step that is not an added one is made moot by a passed mission only, as before
       if (!(doneId(STEPS[j].id) || passed(STEPS[j]))) continue;
-      // a step that the chapter line of H11 to H16 moved to the back counts by its place in the old order (storylegacy.js): from `mootAfter` on when the step names one,
-      // else only when it came after this step (M08 done says nothing about N10, which an old save still had ahead of it)
-      if (step.mootAfter && LEGACY_MOVED.has(STEPS[j].id) && legacyPos(step.mootAfter) != null && legacyPos(STEPS[j].id) != null) { if (legacyPos(STEPS[j].id) >= legacyPos(step.mootAfter)) return true; continue; }
-      if (legacyOk(step.id, STEPS[j].id)) return true;
+      const q = STEPS[j].id;
+      if (ankerVerplaatst) {
+        const moved = LEGACY_MOVED.has(q);
+        const pq = moved ? legacyPos(q) : premovePos(q), pa = moved ? legacyPos(step.mootAfter) : premovePos(step.mootAfter);
+        if (pq == null || pa == null ? !moved : pq >= pa) return true;
+        continue;
+      }
+      // a step that the chapter line moved to the back counts by its place in the old order: from `mootAfter` on when the step names one, else only when it stood behind this step
+      // (M08 done says nothing about N10, which an old save still had ahead of it)
+      if (step.mootAfter && LEGACY_MOVED.has(q) && legacyPos(step.mootAfter) != null && legacyPos(q) != null) { if (legacyPos(q) >= legacyPos(step.mootAfter)) return true; continue; }
+      if (legacyOk(step.id, q)) return true;
     }
     return false;
   }

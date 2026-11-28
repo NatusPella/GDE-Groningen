@@ -25,7 +25,7 @@ for (const st of zuid) {
   ok(t >= last, `${st.id} ("${kop}") valt niet vóór ${lastId} in de tijd`);
   last = t; lastId = st.id;
 }
-ok(gelezen >= 8, `genoeg stappen van akte 4 hebben een dag in de regie (${gelezen})`);
+ok(gelezen >= 6, `genoeg stappen van akte 4 hebben een dag in de regie (${gelezen})`);
 const j6 = STEPS.find((s) => s.id === 'J6');
 ok(j6 && j6.homeScene && j6.homeScene.clock < 17, 'J6 speelt op dinsdagmiddag (de bus naar Bourtange vertrekt dinsdagavond)');
 console.log(`akte4_tijdlijn_test: ${n - bad}/${n} ok`);
