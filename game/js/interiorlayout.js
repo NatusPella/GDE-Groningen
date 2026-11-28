@@ -27,6 +27,7 @@ export const ITEM_TYPES = [
   'tvwall', 'showcase', 'cabinet', 'table', 'chair', 'stool', 'plant', 'crate', 'poster', 'desk', 'sofa', 'tv', 'bed', 'wardrobe',
   'kitchen', 'rug', 'floorlamp', 'pew', 'altar', 'pulpit', 'candle', 'organ', 'board', 'pillar', 'machine', 'bookcase', 'carlift',
   'tyres', 'barrel', 'toolwall', 'taps', 'coatrack', 'cubicle', 'copier', 'locker', 'flag', 'trolley', 'dartboard', 'bar', 'clock', 'painting', 'noticeboard', 'coffee', 'newsrack',
+  'stove', 'piano', 'bootrack', // 28-11: the details of a home by type (farm, detached, terraced)
 ];
 
 // sizes of the footprint on the floor: face 0/2 look along v (width along u), 1/3 look along u
@@ -336,6 +337,46 @@ function apartmentRecipe(p) {
   p.palette = palette;
 }
 
+// 28-11 (#1162, "meer huizen enterable"): a home is not the same room twice. By type (p.style, from interiorkinds.js homeStyleOf) the home gets its
+// own details: a bike and boots in a terraced house, a work corner in a wider one, a piano in a semidetached or detached house, a stove and boots
+// in a farm; and a second resident now and then (a grandmother in an armchair, a farmer by the stove). Everything uses add(), which returns null when
+// it does not fit, so a small hall just gets fewer extras. Random draws come after the old recipe: the old layout does not shift.
+const BIKE_COLORS = [0xc2423a, 0x2f6fb8, 0x4f9a52, 0xd8a43a];
+// the first of these places that fits: [area, side, along (a function of the area)] along a wall
+const firstFit = (p, type, w, d, props, spots) => { for (const [area, side, along] of spots) { const it = p.onWall(area, side, type, along(area), w, d, props); if (it) return it; } return null; };
+const alongV = (k) => (a) => a.v0 + k, alongU = (f) => (a) => a.u0 + (a.u1 - a.u0) * f;
+function homeStyleExtras(p, living, kitchen) {
+  const st = p.style;
+  if (!st) return;
+  const H = p.hall, away = kitchen || living;
+  if (st === 'rij' || st === 'hoek') {
+    p.onWall(living, 'left', 'bike', living.v0 + 1.5, 1.5, 0.45, { h: 0.95, color: BIKE_COLORS[Math.floor(p.rnd() * BIKE_COLORS.length)] });
+    p.onWall(H, 'right', 'bootrack', H.v0 + 1.35, 0.8, 0.3, { h: 0.45 });
+  }
+  if (st === 'hoek') { // a work corner beside the living room
+    const d = firstFit(p, 'desk', 1.2, 0.6, { h: 0.75 }, [[living, 'right', alongV(2.3)], [living, 'left', alongV(2.6)], [living, 'right', alongV(1.7)], [away, 'right', alongV(1.4)], [away, 'left', alongV(1.4)]]);
+    if (d) p.add('chair', d.u + (d.face === FACE.W ? -0.65 : 0.65), d.v, 0.42, 0.42, d.face === FACE.W ? FACE.E : FACE.W, { h: 0.9 }, d.v >= living.v1 ? away : living);
+  }
+  if (st === 'half' || st === 'vrij') p.onWall(living, st === 'half' ? 'right' : 'left', 'piano', living.v0 + 3.6, 1.4, 0.6, { h: 1.2 }) || p.onWall(away, 'back', 'piano', away.u0 + 1.5, 1.4, 0.6, { h: 1.2 });
+  if (st === 'vrij') {
+    const d = firstFit(p, 'desk', 1.3, 0.65, { h: 0.75 }, [[away, 'right', alongV(1.6)], [away, 'left', alongV(1.6)], [living, 'right', alongV(2.3)], [living, 'left', alongV(2.8)], [away, 'right', alongV(2.8)]]);
+    if (d) p.add('chair', d.u + (d.face === FACE.W ? -0.7 : 0.7), d.v, 0.42, 0.42, d.face === FACE.W ? FACE.E : FACE.W, { h: 0.9 }, d.v >= living.v1 ? away : living);
+    p.add('plant', H.u1 - 0.45, H.v1 - 0.5, 0.6, 0.6, FACE.W, { h: 1.2 }, away);
+  }
+  if (st === 'boerderij') {
+    const stove = firstFit(p, 'stove', 0.6, 0.6, { h: 1.0 }, [0.5, 0.8, 0.2, 0.65, 0.35, 0.92, 0.08].map((f) => [away, 'back', alongU(f)]).concat([[living, 'right', alongV(2.4)], [living, 'left', alongV(2.4)]]));
+    p.onWall(H, 'right', 'bootrack', H.v0 + 1.35, 0.9, 0.3, { h: 0.45 });
+    p.onWall(living, 'left', 'bucket', living.v0 + 1.2, 0.4, 0.4, { h: 0.65, color: 0xc8943c });
+    if (stove && p.chance(0.8)) p.npcAt('boer', stove.u + (stove.face === FACE.W ? -0.9 : stove.face === FACE.E ? 0.9 : 0.9), stove.v - (stove.face === FACE.DOOR ? 0.8 : 0), FACE.BACK, 'stand');
+  }
+  // an armchair beside the wall with a grandmother in it now and then (not in a farm: there the farmer stands)
+  if (st !== 'boerderij' && p.chance(0.45)) {
+    for (const [u, v, face] of [[H.u1 - 0.75, living.v0 + 1.7, FACE.W], [H.u0 + 0.75, living.v0 + 1.7, FACE.E]]) {
+      if (p.add('chair', u, v, 0.5, 0.5, face, { h: 0.9 }, living)) { p.npcAt('oma', u, v, face, 'sit'); break; }
+    }
+  }
+}
+
 function homeRecipe(p, sub) {
   if (sub === 'studentenkamer') return studentRecipe(p);
   if (sub === 'appartement') return apartmentRecipe(p);
@@ -387,10 +428,11 @@ function homeRecipe(p, sub) {
       p.add('wardrobe', bz.u0 + 0.8, bz.v1 - 0.4, 1.4, 0.55, FACE.DOOR, { h: 2.1 }, bz);
       p.add('cabinet', bz.u1 - 0.3, bz.v0 + 0.9, 0.5, 0.4, FACE.W, { h: 0.5 }, bz);
     }
-    if (p.chance(0.5)) p.npcAt('bewoner', area.u0 + W * 0.3, area.v0 + 1.0, FACE.BACK, 'stand');
-  } else if (p.chance(0.5)) {
+    if (p.chance(0.65)) p.npcAt('bewoner', area.u0 + W * 0.3, area.v0 + 1.0, FACE.BACK, 'stand');
+  } else if (p.chance(0.65)) {
     p.npcAt('bewoner', tvU, bv - 2.6, FACE.BACK, 'sit');
   }
+  homeStyleExtras(p, living, back ? { ...H, v0: living.v1 + PART_T } : null);
   p.useAt('rondkijken', H.u0 + W / 2, H.v0 + 2.0, 1.4, { face: FACE.BACK });
   p.palette = { wall: look.wall ?? 0xe8dcc4, floor: look.floor ?? 0x9a7448, floorPattern: 0, accent: look.accent ?? 0x8a3a3a, ceil: 0xf4f0e8 };
 }
@@ -948,6 +990,7 @@ export function generateLayout(spec) {
     const reserved = st ? [{ u0: -spec.door.w / 2 - 0.5, u1: spec.door.w / 2 + 0.5, v0: spec.hall.v0 - 0.5, v1: spec.hall.v0 + DOOR_CLEAR_D }, { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - 1.0, v1: st.vTop }] : null;
     const p = new Plan(spec.hall, spec.door, mulberry32((spec.seed >>> 0) ^ 0x9e3779b9), spec.height, density, reserved);
     p.stairs = st;
+    p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
     p.look = spec.look || null;
     p.pickFabric = spec.look && spec.look.fabric != null ? spec.look.fabric : FABRIC[Math.floor(p.rnd() * FABRIC.length)];
     p.pickFabric2 = FABRIC[Math.floor(p.rnd() * FABRIC.length)];
@@ -958,7 +1001,7 @@ export function generateLayout(spec) {
     lampGrid(p);
     if (st) p.useAt('trap', (st.u0 + st.u1) / 2, st.vBot - 0.5, 0.45); // the foot of the stair must be reachable
     const L = {
-      v: 1, kind: spec.kind, sub: spec.sub || null, seed: spec.seed >>> 0, hall: p.hall, door: p.door, height: p.height,
+      v: 1, kind: spec.kind, sub: spec.sub || null, style: p.style, seed: spec.seed >>> 0, hall: p.hall, door: p.door, height: p.height,
       items: p.items, walls: p.walls, openings: p.openings, rooms: p.rooms, npc: p.npc, use: p.use, lamps: p.lamps,
       palette: p.palette, density, stairs: st, rails: st ? [{ u0: st.inner - 0.03, u1: st.inner + 0.03, v0: st.vBot, v1: st.vRamp, h: 1.0 }] : [],
     };

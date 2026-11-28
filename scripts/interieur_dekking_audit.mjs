@@ -15,7 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { KINDS, KIND_IDS, NOT_ENTERABLE, NOT_ENTERABLE_WHY, BIJGEBOUW_SUBS, HOME_OPEN_SHARE, kindOfBuilding } from '../game/js/interiorkinds.js';
-import { planInterior } from '../game/js/interiorrules.js';
+import { planInterior, doorState } from '../game/js/interiorrules.js';
+import { ontvouw, puntInGebied } from '../game/js/grenzen.js';
 import { SHOP_KINDS } from '../game/js/winkelkit.js';
 import { mulberry32 } from '../game/js/rng.js';
 import { building, subsFor } from './interior_fixtures.mjs';
@@ -162,6 +163,28 @@ export function phases(records, agg, recipes = recipeTable()) {
 
 const pad = (s, n) => String(s).padEnd(n), lpad = (s, n) => String(s).padStart(n);
 const lst = (o) => Object.entries(o).map(([k, v]) => k + ' ' + v).join(', ');
+
+// 28-11 (#1162, "meer huizen betreedbaar"): `ok` zegt dat een pand een kamer heeft; een woning met een dichte voordeur (doorState, het "slot") is
+// toch niet te betreden. Per gebied: woningen met een kamer, daarvan open, en de woningen zonder kamer met hun reden.
+// records: { type, kind, ok, why, open, gebied }
+const HOME_TYPES = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'bungalow', 'residential', 'farm', 'villa', 'chalet', 'yes']);
+export function homeAccess(records, byKey = (r) => r.gebied || 'overal') {
+  const out = {};
+  for (const r of records) {
+    const k = byKey(r);
+    const g = out[k] || (out[k] = { gebied: k, panden: 0, woningenMetKamer: 0, woningenOpen: 0, woningenNiet: 0, anderBetreedbaar: 0, why: {} });
+    g.panden++;
+    if (r.ok && r.kind === 'woning') { g.woningenMetKamer++; if (r.open) g.woningenOpen++; }
+    else if (r.ok) g.anderBetreedbaar++;
+    else if (HOME_TYPES.has(r.type)) { g.woningenNiet++; g.why[r.why] = (g.why[r.why] || 0) + 1; }
+  }
+  return Object.values(out).sort((a, b) => b.panden - a.panden);
+}
+export function renderHomeAccess(rows) {
+  const out = [pad('gebied', 22) + lpad('panden', 8) + lpad('woning+kamer', 14) + lpad('open', 8) + lpad('open %', 8) + lpad('geen kamer', 12) + lpad('ander bet.', 12) + '  redenen (geen kamer)'];
+  for (const g of rows) out.push(pad(g.gebied, 22) + lpad(g.panden, 8) + lpad(g.woningenMetKamer, 14) + lpad(g.woningenOpen, 8) + lpad(g.woningenMetKamer ? Math.round(g.woningenOpen / g.woningenMetKamer * 1000) / 10 : 0, 8) + lpad(g.woningenNiet, 12) + lpad(g.anderBetreedbaar, 12) + '  ' + lst(g.why));
+  return out.join('\n');
+}
 export function render(agg, ph, recipes) {
   const out = [];
   out.push(agg.panden + ' panden, geschat betreedbaar ' + agg.geschatBetreedbaar + ' (' + agg.aandeel + '%)');
@@ -194,7 +217,7 @@ async function runWorld(opts) {
   const Fac = await import('../game/js/facilities.js');
   const { setShopSpots, spotsFrom } = await import('../game/js/shopspots.js');
   const G = await import('../game/js/gdt.js');
-  const index = JSON.parse(fs.readFileSync(path.join(opts.world, 'index-provincie.json'), 'utf8'));
+  const index = JSON.parse(fs.readFileSync(path.join(opts.world, opts.indexFile || 'index-provincie.json'), 'utf8'));
   const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'game', f), 'utf8'));
   const meta = readJson('stad.json').meta;
   Fac.setExtraBuiltWorld((x, y) => { const [i, j] = G.tileIndexOf(x, y); const t = index.tiles[G.tileKey(i, j)]; return !!t && !!(t.flags & 4); });
@@ -204,6 +227,16 @@ async function runWorld(opts) {
   setShopSpots(spotsFrom(Fac.FAC.all));
   const spotIdx = makeSpotIndex(Fac.FAC.all);
   const inCity = (x, y) => { const b = meta.bounds; return !!b && x > b[0] && x < b[2] && y > b[1] && y < b[3]; };
+  // 28-11: --gebied=Winsum,Paddepoel: alleen panden in die woonplaatsen of buurten (op naam; een buurt begint met de naam), allemaal gemeten
+  const gr = ontvouw(readJson('grenzen.json'));
+  const wanted = (opts.gebied || []).map((x) => x.toLowerCase());
+  const areas = [];
+  if (gr && wanted.length) for (const w of wanted) {
+    const hit = gr.woonplaatsen.filter((g) => g.naam.toLowerCase() === w);
+    for (const g of (hit.length ? hit : gr.buurten.filter((g) => g.naam.toLowerCase().startsWith(w)))) areas.push({ label: hit.length ? g.naam : w, g });
+  }
+  if (wanted.length && !areas.length) throw new Error('geen gebied gevonden voor: ' + opts.gebied.join(', '));
+  const areaOf = (x, y) => { for (const a of areas) if (puntInGebied(a.g, x, y)) return a.label; return null; };
   const keys = Object.keys(index.tiles).slice(0, opts.tiles);
   const totals = {}, records = [], seen = new Set();
   let cnt = 0;
@@ -218,6 +251,8 @@ async function runWorld(opts) {
         const tot = totals[type] || (totals[type] = { all: 0, poi: 0 });
         tot.all++;
         if (!b.pts || b.pts.length < 4) continue;
+        const gebied = areas.length ? areaOf(b.pts[0][0], b.pts[0][1]) : null;
+        if (areas.length && !gebied) continue;
         const poi = !!spotFor(spotIdx, b.pts, null, 6);
         if (poi) tot.poi++;
         if (!poi && cnt++ % opts.sample !== 0) continue;
@@ -225,7 +260,7 @@ async function runWorld(opts) {
         const en = b.entrance;
         const spot = en ? spotFor(spotIdx, b.pts, en, 4) : null;
         const p = planInterior(b, { spot });
-        records.push({ type, poi, ok: p.ok, why: p.ok ? '' : p.why, kind: p.kind || null, sub: p.sub || null, city: inCity(b.pts[0][0], b.pts[0][1]), levels: p.ok ? p.levels : 0 });
+        records.push({ type, poi, ok: p.ok, why: p.ok ? '' : p.why, kind: p.kind || null, sub: p.sub || null, city: inCity(b.pts[0][0], b.pts[0][1]), levels: p.ok ? p.levels : 0, open: p.ok ? doorState(p, 12, false).open : false, gebied });
         b._geo3dParts = null;
       }
     }
@@ -252,12 +287,14 @@ async function main() {
   if (has('matrix')) { const m = variantMatrix(); console.log(json ? JSON.stringify(m, null, 1) : renderMatrix(m)); return; }
   const world = path.resolve(arg('world', path.join(ROOT, 'game/world')));
   if (!fs.existsSync(path.join(world, 'index-provincie.json'))) { console.log('SKIP geen game/world met de provinciegegevens (--world=<map>); --typen draait zonder wereld'); return; }
-  const res = await runWorld({ world, sample: Math.max(1, Number(arg('sample', 15))), tiles: Number(arg('tiles', 1e9)) });
+  const gebied = arg('gebied') ? arg('gebied').split(',').map((x) => x.trim()).filter(Boolean) : [];
+  const res = await runWorld({ world, sample: Math.max(1, Number(arg('sample', gebied.length ? 1 : 15))), tiles: Number(arg('tiles', 1e9)), gebied, indexFile: arg('index') || undefined });
   const agg = aggregate(res.records, res.totals), recipes = recipeTable(), ph = phases(res.records, agg, recipes);
-  const full = { ...agg, fasen: ph, recepten: recipes, gemeten: res.records.length, seconden: res.seconden };
+  const toegang = homeAccess(res.records), totaalToegang = homeAccess(res.records, () => 'totaal')[0];
+  const full = { ...agg, fasen: ph, recepten: recipes, gemeten: res.records.length, seconden: res.seconden, woningToegang: toegang, woningToegangTotaal: totaalToegang };
   if (arg('out')) fs.writeFileSync(path.resolve(arg('out')), JSON.stringify(full, null, 1));
   if (json) console.log(JSON.stringify(full, null, 1));
-  else console.log(render(agg, ph, recipes) + '\n(' + res.records.length + ' panden gemeten in ' + res.seconden + ' s)');
+  else console.log(render(agg, ph, recipes) + '\n\nwoningen per gebied (open = de voordeur staat open, doorState):\n' + renderHomeAccess(gebied.length && toegang.length > 1 ? toegang.concat([totaalToegang]) : [totaalToegang]) + '\n(' + res.records.length + ' panden gemeten in ' + res.seconden + ' s)');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

@@ -4,8 +4,8 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { typeTable, recipeTable, aggregate, phases, render, KNOWN_TYPES } from './interieur_dekking_audit.mjs';
-import { KIND_IDS, NOT_ENTERABLE, PUBLIEK_VARIANTS } from '../game/js/interiorkinds.js';
+import { typeTable, recipeTable, aggregate, phases, render, KNOWN_TYPES, homeAccess, renderHomeAccess } from './interieur_dekking_audit.mjs';
+import { KIND_IDS, NOT_ENTERABLE, PUBLIEK_VARIANTS, HOME_OPEN_SHARE } from '../game/js/interiorkinds.js';
 import { subsFor } from './interior_fixtures.mjs';
 import { planInterior } from '../game/js/interiorrules.js';
 import { building } from './interior_fixtures.mjs';
@@ -84,9 +84,22 @@ const ph = phases(recs, agg, rec);
 ok(ph.fase1.betreedbaar === 90 + 7, 'fase 1: winkels en kerken', String(ph.fase1.betreedbaar));
 ok(ph.fase1.poiBetreedbaar === 97 && ph.fase1.poiNiet === 13, 'fase 1: panden met een plek, wel en niet', JSON.stringify([ph.fase1.poiBetreedbaar, ph.fase1.poiNiet]));
 ok(ph.fase2.metRecept === ph.fase2.varianten && ph.fase2.zonderRecept.length === 0, 'fase 2: alle varianten hebben een recept');
-ok(ph.fase3.betreedbaar === 600 && ph.fase3.openHuis === Math.round(600 * 0.22), 'fase 3: woningen en open huis', JSON.stringify(ph.fase3));
+ok(ph.fase3.betreedbaar === 600 && ph.fase3.openHuis === Math.round(600 * HOME_OPEN_SHARE), 'fase 3: woningen en open huis', JSON.stringify(ph.fase3));
 ok(ph.fase3.metEtage === 200, 'fase 3: etages opgeschaald (20 van 100 gemeten woningen is 200 van 1000)', String(ph.fase3.metEtage));
 ok(ph.fase4.stadBetreedbaar > 0 && ph.fase4.buitenBetreedbaar > 0 && ph.fase4.buitenAandeel > 0 && ph.fase4.buitenAandeel <= 100, 'fase 4: stad en buiten de stad', JSON.stringify(ph.fase4));
+
+// --- woningen per gebied (28-11): een pand met een kamer maar een dichte voordeur telt niet als betreedbaar ---
+{
+  const r = [];
+  for (let i = 0; i < 10; i++) r.push({ type: 'house', ok: true, kind: 'woning', open: i < 8, gebied: 'Winsum' });
+  for (let i = 0; i < 4; i++) r.push({ type: 'house', ok: false, why: 'small', kind: null, open: false, gebied: 'Winsum' });
+  r.push({ type: 'retail', ok: true, kind: 'winkel', open: true, gebied: 'Winsum' }, { type: 'shed', ok: false, why: 'small', gebied: 'Winsum' });
+  r.push({ type: 'house', ok: true, kind: 'woning', open: false, gebied: 'Warffum' });
+  const rows = homeAccess(r), w = rows.find((x) => x.gebied === 'Winsum');
+  ok(w.woningenMetKamer === 10 && w.woningenOpen === 8 && w.woningenNiet === 4 && w.anderBetreedbaar === 1 && w.why.small === 4, 'woningen per gebied: kamer, open, geen kamer en waarom', JSON.stringify(w));
+  ok(rows.length === 2 && homeAccess(r, () => 'totaal')[0].panden === 17, 'per gebied en in totaal');
+  ok(/Winsum/.test(renderHomeAccess(rows)) && /open %/.test(renderHomeAccess(rows)), 'de uitvoer noemt gebied en aandeel open');
+}
 
 // --- de uitvoer ---
 const text = render(agg, ph, rec);
