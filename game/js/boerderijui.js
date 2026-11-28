@@ -326,7 +326,7 @@ function kuddeBlok() {
   if (!k) return '';
   const kop = `<p class="lb-titel"><b>Kudde van de hoeve</b> <span class="mut">· ${nl(k.n)} ${esc(k.naam.toLowerCase())} op Weide Zeldenrust${k.sick > 0 ? ' · ziek: bel de dierenarts in Bezit' : ''}</span></p>`;
   const knoppen = dierklusAanbod(k.id).map((a) => `<button type="button" class="m-bt" data-pc="dierklus" data-id="${k.id}" data-klus="${a.id}"${a.gedaan ? ' disabled' : ''}>${a.gedaan ? esc(a.naam) + ': gedaan' : esc(a.naam)}</button>`).join(' ');
-  return kop + `<div class="bd-rij"><span class="bd-naam"><span class="mut">Voer en melk de koeien zelf: een beetje meer melk en ervaring in Landbouw. Het hoeft niet; de kudde leeft ook zonder.</span></span><span class="bd-acties">${knoppen}</span></div>`;
+  return kop + `<div class="bd-rij"><span class="bd-naam"><span class="mut">Verzorg de kudde zelf: een beetje meer opbrengst en ervaring in Landbouw. Het hoeft niet; de kudde leeft ook zonder.</span></span><span class="bd-acties">${knoppen}</span></div>`;
 }
 function erf(b, geld) {
   const bd = b.bedrijf;
