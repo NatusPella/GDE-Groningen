@@ -185,7 +185,12 @@
   // dan "Error creating WebGL context" te tonen (webcheck 28-11). Dezelfde tekst staat in game/js/loaderror.js.
   const WEBGL_MESSAGE = 'Je browser kan geen 3D-beeld maken (WebGL). Zet hardwareversnelling aan of probeer een andere browser.';
   function webglOk() {
-    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+    try {
+      const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+      const lose = gl && gl.getExtension && gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();   // the probe context must not count against the browser's limit of live contexts
+      return !!gl;
+    } catch (e) { return false; }
   }
   function start() {
     const s = status();
