@@ -35,7 +35,7 @@ export const BIBLE = [
     mapLink: "Grote Markt, Vismarkt-poort", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw, voorstel. Oude rivaal van de torenwachter (die meldt, hij roept om).", canon: [] }),
   // ---- boer (H5) ----
   card({
-    ...NEW, id: 'notaris', speakerKey: 'notaris', tier: 'cameo', name: "Notaris Brinkman", nick: "de notaris", aliases: ["de notaris"], age: 61, pronoun: 'hij',
+    ...NEW, id: 'notaris', speakerKey: 'notaris', tier: 'cameo', name: "De notaris", nick: "de notaris", aliases: ["de notaris"], age: 61, pronoun: 'hij',
     homePlace: "Warffum", homeAddress: "boven het notariskantoor (verzonnen)", household: "alleen, met een klok die te hard tikt", homeByAct: stays("altijd Warffum"),
     origin: "Hogeland", work: "notaris; leest akten voor, ook als niemand luistert", employer: "eigen kantoor (verzonnen)",
     hobbies: ["akten", "stempels", "de klok"], traits: ["plechtig", "precies", "vriendelijk"], tagline: "Een handtekening hier, en hier.",
