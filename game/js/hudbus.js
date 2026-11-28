@@ -149,11 +149,13 @@ export function decideVoice(kind, now, voicedAt) {
 // A full-screen card (the mission result, the choice panel) and a duel bar hold
 // back the small things that would lie under or over them. Higher rank wins;
 // equal ranks never hold each other.
-export const OVERLAY_RANK = { scherm: 6, resultaat: 5, keuze: 4, duelbalk: 3, prestatie: 2, wijkkaart: 1.5, naamkaart: 1, locatie: 1 };
+export const OVERLAY_RANK = { scherm: 6, resultaat: 5, filmkaart: 4.5, keuze: 4, duelbalk: 3, prestatie: 2, wijkkaart: 1.5, naamkaart: 1, locatie: 1 };
 export const OVERLAY_HOLDS = {
   // een schermvullend scherm (pauzemenu, kaart, tuningwerkplaats): geen plaatsstempel of naamkaart eroverheen (review 22-11)
   scherm: ['wijkkaart', 'naamkaart', 'locatie'],
   resultaat: ['wijkkaart', 'naamkaart', 'locatie', 'prestatie', 'duelbalk'],
+  // de titel- of missiekaart van een film (#cine): de plaatsstempel, de wijkkaart en de naamkaart wachten tot de kaart weg is (#1407)
+  filmkaart: ['wijkkaart', 'naamkaart', 'locatie'],
   keuze: ['wijkkaart', 'naamkaart', 'locatie', 'prestatie'],
   duelbalk: ['prestatie', 'locatie', 'wijkkaart'],
   // the wijkkaart (big district name, bottom left) and the naamkaart share a spot: one at a time (#292)
@@ -312,7 +314,7 @@ export const SURFACES = {
   ondertitel: { files: ['cinematics.js', 'storytalk.js', 'subtitles.js', 'radiosub.js'], zone: 'G', p: P1, gates: [['narrative', 'sub-cine']] },
   scene: { files: ['cinematics.js', 'intromontage.js', 'respawn.js', 'reisrit.js', 'reisrit3d.js'], gates: [['narrative', 'scene']] },
   moment: { files: ['cinematics.js'], gates: [['moment', 'wijk'], ['moment', 'landmark'], ['moment', 'ommelanden'], ['moment', 'veroverd'], ['moment', 'crash'], ['moment', 'wanted5']] },
-  banner: { files: ['cinematics.js'], zone: 'D', p: P0, gates: [['overlay', 'resultaat'], ['narrative', 'scene']] },
+  banner: { files: ['cinematics.js'], zone: 'D', p: P0, gates: [['overlay', 'resultaat'], ['overlay', 'filmkaart'], ['narrative', 'scene']] },
   grotemomenten: { files: ['bigmoment.js'], zone: 'D', p: P0, gates: [['overlay', 'resultaat'], ['narrative', 'scene']] },
   naamkaart: { files: ['namecard.js'], gates: [['overlay', 'naamkaart']] },
   plaatsnaam: { files: ['hud_panel.js'], zone: 'B', p: P3, gates: [['overlay', 'locatie']] },

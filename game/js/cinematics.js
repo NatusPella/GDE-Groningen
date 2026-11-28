@@ -619,6 +619,8 @@ function updateSubtitles() {
   const lines = active.lines;
   clockCutMusic(active.t);
   if (active.cardFor != null && active.t > active.cardFor) els.root.classList.remove('has-card');
+  // a scene title that only opens the scene (#1405): it fades out after bigFor seconds instead of staying over the faces
+  if (active.bigFor != null && active.t > active.bigFor) els.root.classList.remove('has-big');
   if (!lines || !lines.length) return;
   const idx = subtitleIndex(lines, active.t, active.duration, els.lineIndex);
   if (idx === els.lineIndex) return;
