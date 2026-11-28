@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 142 scènes, 352 props, 78 soorten in gebruik, 27 aankledingsplannen, 72 figuren in de NPC-tabel. Fouten: 1, waarschuwingen: 4.
+Telling: 153 scènes, 385 props, 87 soorten in gebruik, 27 aankledingsplannen, 72 figuren in de NPC-tabel. Fouten: 1, waarschuwingen: 4.
 
 ## Decor (storyprops.js)
 
@@ -17,15 +17,15 @@ Telling: 142 scènes, 352 props, 78 soorten in gebruik, 27 aankledingsplannen, 7
 | bierglas | decor | 80 | 400 | 2 | 0.074 x 0.164 x 0.078 | 2 |
 | bierviltje | decor | 112 | 400 | 2 | 0.097 x 0.009 x 0.1 | 3 |
 | boerenhuisje | decor | 336 | 800 | 8 | 4.854 x 4.7 x 6.2 | 1 |
-| bord | decor | 36 | 400 | 3 | 0.74 x 1.545 x 0.05 | 17 |
+| bord | decor | 36 | 400 | 3 | 0.74 x 1.545 x 0.05 | 19 |
 | botsauto | decor | 48 | 300 | 4 | 1.74 x 0.95 x 1.04 | 2 |
-| briefje | decor | 24 | 400 | 2 | 0.21 x 0.016 x 0.15 | 10 |
-| broodtrommel | decor | 36 | 400 | 3 | 0.29 x 0.145 x 0.195 | 2 |
+| briefje | decor | 24 | 400 | 2 | 0.21 x 0.016 x 0.15 | 12 |
+| broodtrommel | decor | 36 | 400 | 3 | 0.29 x 0.145 x 0.195 | 3 |
 | busdeksel | decor | 340 | 420 | 1 | 0.23 x 0.111 x 0.236 | 0 |
 | bushokje | decor | 514 | 900 | 1 | 4.14 x 2.76 x 1.76 | 2 |
 | carbidbok | decor | 276 | 400 | 1 | 0.646 x 0.555 x 0.549 | 0 |
 | carbidspul | decor | 514 | 650 | 1 | 0.526 x 0.425 x 0.324 | 0 |
-| container | decor | 204 | 600 | 4 | 3.1 x 2.72 x 2.5 | 5 |
+| container | decor | 204 | 600 | 4 | 3.1 x 2.72 x 2.5 | 6 |
 | deken | decor | 48 | 400 | 2 | 1.3 x 0.032 x 0.9 | 3 |
 | dienblad | decor | 240 | 400 | 3 | 0.4 x 0.129 x 0.41 | 1 |
 | doos | decor | 24 | 400 | 2 | 0.52 x 0.4 x 0.4 | 17 |
@@ -36,6 +36,7 @@ Telling: 142 scènes, 352 props, 78 soorten in gebruik, 27 aankledingsplannen, 7
 | frituuraanhanger | decor | 176 | 400 | 8 | 4.1 x 1.68 x 2.325 | 1 |
 | gehoorkap | decor | 368 | 480 | 1 | 0.1 x 0.207 x 0.31 | 0 |
 | goudbal | decor | 372 | 600 | 2 | 0.254 x 0.235 x 0.254 | 0 |
+| handschoen | decor | 84 | 400 | 2 | 0.205 x 0.026 x 0.13 | 1 |
 | hek | decor | 48 | 400 | 2 | 2.5 x 1.1 x 0.1 | 10 |
 | hesjes | decor | 48 | 400 | 2 | 0.5 x 0.2 x 0.4 | 2 |
 | hooibaal | decor | 1012 | 1200 | 1 | 1.361 x 1.412 x 1.239 | 2 |
@@ -47,55 +48,63 @@ Telling: 142 scènes, 352 props, 78 soorten in gebruik, 27 aankledingsplannen, 7
 | kiosk | decor | 48 | 300 | 4 | 3.02 x 2.42 x 2.4 | 0 |
 | klembord | decor | 60 | 400 | 4 | 0.3 x 0.055 x 0.4 | 11 |
 | klomp | decor | 128 | 400 | 3 | 0.38 x 0.128 x 0.12 | 5 |
+| koeienbel | decor | 172 | 400 | 4 | 0.133 x 0.21 x 0.14 | 1 |
 | koelbox | decor | 36 | 400 | 3 | 0.62 x 0.415 x 0.42 | 1 |
-| koffer | decor | 60 | 400 | 4 | 0.56 x 0.42 x 0.22 | 5 |
+| koffer | decor | 60 | 400 | 4 | 0.56 x 0.42 x 0.22 | 6 |
 | koffietafel | decor | 960 | 1200 | 1 | 0.704 x 1.118 x 1.322 | 4 |
 | kopieermachine | decor | 188 | 400 | 7 | 1.02 x 1.555 x 0.94 | 1 |
 | krat | decor | 228 | 400 | 3 | 0.51 x 0.26 x 0.34 | 35 |
+| krijtbord | decor | 132 | 400 | 5 | 0.32 x 1.71 x 1.61 | 1 |
+| ladder | decor | 108 | 400 | 2 | 0.573 x 2.353 x 0.49 | 2 |
 | lontstok | decor | 164 | 260 | 1 | 2.055 x 0.072 x 0.07 | 0 |
 | luchtballon | decor | 520 | 600 | 6 | 8.8 x 12.768 x 8.8 | 2 |
-| map | decor | 48 | 400 | 4 | 0.326 x 0.032 x 0.27 | 10 |
+| map | decor | 48 | 400 | 4 | 0.326 x 0.032 x 0.27 | 14 |
 | marktkraam | decor | 292 | 400 | 8 | 1.294 x 2.215 x 2 | 2 |
-| matras | decor | 48 | 300 | 4 | 1.94 x 0.3 x 1.04 | 2 |
+| matras | decor | 48 | 300 | 4 | 1.94 x 0.3 x 1.04 | 4 |
 | melkbus | decor | 824 | 1000 | 1 | 0.68 x 0.372 x 0.336 | 2 |
 | mosterdpot | decor | 92 | 400 | 3 | 0.2 x 0.175 x 0.2 | 2 |
 | omroepbel | decor | 208 | 400 | 4 | 0.15 x 0.28 x 0.15 | 1 |
 | paaltje | decor | 160 | 260 | 1 | 0.23 x 0.93 x 0.23 | 5 |
 | pan | decor | 200 | 400 | 3 | 0.41 x 0.315 x 0.5 | 4 |
+| pandkraam | decor | 132 | 400 | 8 | 1.1 x 2.36 x 2.26 | 1 |
 | pinautomaat | decor | 200 | 400 | 7 | 3.105 x 2.07 x 1.68 | 0 |
-| pinpas | decor | 36 | 400 | 3 | 0.12 x 0.008 x 0.075 | 1 |
+| pinpas | decor | 36 | 400 | 3 | 0.12 x 0.008 x 0.075 | 2 |
 | polsstok | decor | 48 | 400 | 2 | 0.09 x 1 x 0.104 | 0 |
 | prikbord | decor | 168 | 400 | 6 | 0.072 x 1.385 x 1.04 | 6 |
-| radio | decor | 36 | 400 | 3 | 0.4 x 0.5 x 0.16 | 8 |
+| radio | decor | 36 | 400 | 3 | 0.4 x 0.5 x 0.16 | 9 |
 | scherm | decor | 60 | 400 | 4 | 0.3 x 1.61 x 0.9 | 3 |
 | scooter | decor | 140 | 400 | 5 | 1.229 x 1.065 x 0.46 | 6 |
 | soepketel | decor | 120 | 400 | 3 | 0.56 x 0.355 x 0.46 | 3 |
 | standplaatsbord | decor | 50 | 400 | 5 | 0.07 x 2.2 x 1.06 | 1 |
 | statief | decor | 200 | 400 | 4 | 0.524 x 1.541 x 0.6 | 1 |
-| stempel | decor | 168 | 400 | 4 | 0.18 x 0.19 x 0.26 | 6 |
+| stempel | decor | 168 | 400 | 4 | 0.18 x 0.19 x 0.26 | 7 |
 | sticker | decor | 14 | 400 | 2 | 1.56 x 0.62 x 0.006 | 0 |
+| stoptrein | decor | 252 | 500 | 7 | 18.1 x 3.57 x 3.02 | 1 |
 | tablet | decor | 24 | 400 | 2 | 0.17 x 0.013 x 0.24 | 1 |
 | tas | decor | 48 | 400 | 4 | 0.42 x 0.355 x 0.23 | 9 |
 | terrastafel | decor | 280 | 400 | 5 | 2.187 x 2.455 x 2.3 | 3 |
+| theekop | decor | 180 | 400 | 3 | 0.14 x 0.077 x 0.14 | 1 |
 | vetvat | decor | 324 | 480 | 1 | 0.57 x 0.9 x 0.584 | 5 |
+| vitrinedoek | decor | 180 | 400 | 5 | 0.78 x 1.75 x 0.78 | 1 |
 | vuurwerk | decor | 150 | 400 | 3 | 0.52 x 0.675 x 0.36 | 1 |
 | weidehek | decor | 214 | 320 | 1 | 0.18 x 1.43 x 4.22 | 2 |
 | wijnglas | decor | 80 | 400 | 2 | 0.058 x 0.12 x 0.061 | 2 |
 | winkelpui | decor | 110 | 400 | 6 | 1.5 x 3.275 x 2.6 | 1 |
+| zakhorloge | decor | 212 | 400 | 4 | 0.181 x 0.024 x 0.064 | 2 |
 | zuil | decor | 36 | 400 | 3 | 0.4 x 1.305 x 0.42 | 1 |
 
 ## Voertuigen en dieren uit de wereld
 
 | Soort | Bron | Driehoeken | Budget | Materialen | Afmeting (m) | Gebruik |
 |---|---|---|---|---|---|---|
-| auto | voertuig (wereld) |  |  |  | 4.7 x 1.95 x 1.75 | 16 |
+| auto | voertuig (wereld) |  |  |  | 4.7 x 1.95 x 1.75 | 19 |
 | bakkie | voertuig (wereld) |  |  |  | 5.4 x 2.1 x 2.5 | 3 |
 | bestelbus | voertuig (wereld) |  |  |  | 5.4 x 2.1 x 2.5 | 6 |
-| duif | dier (wereld) |  |  |  |  | 19 |
+| duif | dier (wereld) |  |  |  |  | 21 |
 | fiets | voertuig (wereld) |  |  |  | 1.9 x 0.7 x 1.15 | 17 |
 | kat | dier (wereld) |  |  |  |  | 4 |
 | koe | dier (wereld) |  |  |  |  | 4 |
-| limo | voertuig (wereld) | 9040 |  |  | 5.84 x 2.667 x 2.24 | 6 |
+| limo | voertuig (wereld) | 9040 |  |  | 5.84 x 2.667 x 2.24 | 7 |
 | politie | voertuig (wereld) |  |  |  | 4.8 x 1.95 x 1.75 | 1 |
 | schaap | dier (wereld) |  |  |  |  | 2 |
 | snackwagen | voertuig (wereld) | 8976 |  |  | 5.719 x 2.964 x 3.268 | 5 |
@@ -134,7 +143,7 @@ Telling: 142 scènes, 352 props, 78 soorten in gebruik, 27 aankledingsplannen, 7
 
 ## Sets
 
-Cutscene-sets in gebruik: loket (3), kantoor (6), omakeuken (4), serverkamer (1), woonkamer (2). Stap-sets in de missies: kantoor (1), serverkamer (1), kruitkelder (3), omakeuken (1), woonkamer (3), loket (4). Elke naam staat in `STAGE_SETS` of is de keuken van de opening.
+Cutscene-sets in gebruik: loket (4), kantoor (7), omakeuken (4), serverkamer (1), woonkamer (2). Stap-sets in de missies: kantoor (1), serverkamer (1), kruitkelder (3), omakeuken (1), woonkamer (3), loket (4). Elke naam staat in `STAGE_SETS` of is de keuken van de opening.
 
 ## Gefixt in deze ronde
 

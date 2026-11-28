@@ -443,6 +443,47 @@ const FLAT_VARIANTS = {
   },
 };
 
+// Twee avonden van de slotlijn (28-11, regie H11 tot H16): de plekken zijn in de maten van de flat (flatplan.js) omgerekend naar de scène:
+// f = x - 3,4 en s = z - 2,8 (het anker van flatStage staat op (3,4; 2,8) en kijkt langs de lange as van de flat).
+FLAT_VARIANTS.mem = {
+  // h11-mem: Tessa zit op de rand van de bank met haar telefoon (de appjes van Mem); Tammo komt vanuit zijn kamer en de gang de woonkamer in
+  props: {},
+  open: [{ actor: 'tessa', sit: true }, { actor: 'tessa', anim: 'phone' }, { actor: 'tessa', face: 270 }],
+  spots: { tammo: [[1.4, 4.6]], tessa: [[-0.3, 1.15]] },
+  faces: { tammo: 120, tessa: 270 },
+  still: true,
+  gestures: { tammo: ['talk', 'shrug', 'look', 'nod'], tessa: ['talk', 'phone', 'look', 'talk'] },
+  finale: [{ t: 'end', actor: 'tessa', anim: 'look' }],
+  // Tammo loopt van zijn kamer door de deuropening naar de gang en de woonkamer; hij staat achter de bank bij Tessa's schouder
+  extra: () => [{ t: 0.4, actor: 'tammo', walk: [[0.0, 4.0], [-1.4, 3.2], [-1.7, 2.4], [-0.5, 2.1]], speed: 1.1 }, { t: 'L4', actor: 'tessa', anim: 'typen' }],
+  shots: () => [
+    { t: 0, shot: 'dolly', from: [1.6, -0.6, 1.35], to: [1.2, -0.2, 1.3], look: 'tessa@1.0', fov: 34 },
+    { t: 'L1', shot: 'cut', at: [2.2, 0.5, 1.5], look: 'tammo@1.5', fov: 40 },
+    { t: 'L2', shot: 'cut', at: [1.5, -0.5, 1.25], look: 'tessa@1.0', fov: 28 },
+    { t: 'L3', shot: 'cut', at: [-2.2, 0.4, 1.55], look: 'tammo@1.5', fov: 36 },
+    { t: 'L4', shot: 'dolly', from: [1.8, -0.9, 1.3], to: [1.4, -0.4, 1.25], look: 'tessa@1.0', fov: 30 },
+    { t: 'L5', shot: 'cut', at: [-2.2, 0.3, 1.7], look: 'mid:tammo,tessa@1.2', fov: 46 },
+  ],
+};
+FLAT_VARIANTS.brief = {
+  // h15-brief: Tessa leest de brief van de Commissie aan de keukentafel, Tammo kijkt over haar schouder
+  props: { brief: { kind: 'briefje', at: [4.6, 0.6, 0.78] } },
+  open: [{ actor: 'tessa', sit: true }, { actor: 'tessa', face: 0 }, { actor: 'tessa', carry: 'brief' }],
+  spots: { tammo: [[3.8, 1.5]], tessa: [[4.0, 0.6]] },
+  faces: { tammo: 312, tessa: 0 },
+  still: true,
+  gestures: { tammo: ['talk', 'shrug', 'look', 'nod'], tessa: ['look', 'talk', 'shrug', 'nod'] },
+  finale: [{ t: 'end', actor: 'tessa', face: 'actor:tammo' }, { t: 'end', actor: 'tessa', anim: 'look' }, { t: 'end', prop: 'brief', hide: true }],
+  extra: () => [],
+  shots: () => [
+    { t: 0, shot: 'dolly', from: [3.0, -0.8, 1.5], to: [3.3, -0.5, 1.45], look: 'tessa@1.1', fov: 34 },
+    { t: 'L1', shot: 'cut', at: [3.0, -0.9, 1.5], look: 'tessa@1.1', fov: 32 },
+    { t: 'L2', shot: 'cut', at: [4.8, -0.9, 1.6], look: 'tammo@1.5', fov: 32 },
+    { t: 'L3', shot: 'cut', at: [3.0, -0.8, 1.5], look: 'tessa@1.1', fov: 30 },
+    { t: 'L4', shot: 'cut', at: [4.8, -0.8, 1.6], look: 'tammo@1.5', fov: 28 },
+  ],
+};
+
 const WHO_ACTOR = { Tammo: 'tammo', Anita: 'tessa', Tessa: 'tessa' };
 // iemand die in persoon op bezoek komt (geen stem aan de telefoon): hij loopt binnen op de regel voor zijn eerste regel
 const FLAT_VISITORS = { 'Meneer Veldkamp': { id: 'veldkamp', look: 'veldkamp', from: [9, 0.2], to: [3.0, 0.2] } };
@@ -452,8 +493,8 @@ export function flatScene(variant, lines) {
   const n = lines.length;
   const sp = V.spots;
   const actors = {
-    tammo: { look: 'tammo', at: sp.tammo[0], face: 200, anim: V.gestures.tammo[3], speaker: 'Tammo', gaze: 'speaker' },
-    tessa: { look: 'anita', at: sp.tessa[0], face: 160, anim: 'look', speaker: ['Anita', 'Tessa'], gaze: 'speaker' },
+    tammo: { look: 'tammo', at: sp.tammo[0], face: V.faces ? V.faces.tammo : 200, anim: V.gestures.tammo[3], speaker: 'Tammo', gaze: 'speaker' },
+    tessa: { look: 'anita', at: sp.tessa[0], face: V.faces ? V.faces.tessa : 160, anim: 'look', speaker: ['Anita', 'Tessa'], gaze: 'speaker' },
   };
   const cues = [], shots = [];
   const visitors = {};
@@ -487,14 +528,15 @@ export function flatScene(variant, lines) {
       cues.push({ t: `${t}+0.5`, actor: other2, anim: i % 2 ? 'look' : 'nod' });
     }
     // every fourth line someone crosses the room, and looks back at the other
-    if (i % 4 === 3) {
+    if (!V.still && i % 4 === 3) {
       const who = i % 8 === 3 ? 'tessa' : 'tammo';
       const next = ++at[who] % sp[who].length;
       cues.push({ t: `${t}+0.4`, actor: who, walk: [sp[who][next]], speed: 1.3 });
       cues.push({ t: `${t}+0.4`, actor: who === 'tessa' ? 'tammo' : 'tessa', face: 'actor:' + who });
     }
   });
-  if (n) for (const f of V.finale) cues.push({ t: `L${n - 1}`, ...f });
+  if (V.extra) cues.push(...V.extra(lines));
+  if (n) for (const f of V.finale) cues.push({ ...f, t: f.t === 'end' ? 'end' : `L${n - 1}` });
   // establishing shot, then a different frame with every line
   shots.push({ t: 0, shot: 'orbit', target: 'mid:tammo,tessa@1.2', radius: 5, start: 120, sweep: 50, h0: 2.2, h1: 1.8, look: 'mid:tammo,tessa@1.2', fov: 46 });
   lines.forEach((l, i) => {
@@ -506,6 +548,7 @@ export function flatScene(variant, lines) {
       default: shots.push({ t, shot: 'cut', at: [-1.4, 1.8, 1.45], look: 'speaker', fov: 30 });
     }
   });
+  if (V.shots) shots.splice(0, shots.length, ...V.shots(lines).filter((q) => typeof q.t !== 'string' || !/^L(d+)/.test(q.t) || +/^L(d+)/.exec(q.t)[1] < n));
   if (V.shotFix) applyShotFix(shots, V.shotFix);
   return { id: 'story-' + variant, actors, props: V.props, cues, shots };
 }

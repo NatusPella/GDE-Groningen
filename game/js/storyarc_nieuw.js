@@ -48,8 +48,8 @@
 //   scene    { kicker, lines, cast, props }: (activity) a short cutscene where the step is done
 //            (storyfun.js); lines [who, text, { tag, clue }], who 'T' | 'A' | a missionstory.js NPC key
 //   dock     { kicker, lines }: (eikea goal) the scene at EIKEA's loading dock (storyeikea.js)
-//   homeScene { big, clock, lines }: (night/home/eikea goal) a short scene a moment after the player is up in
-//            the flat (story.js updateHomeWait); clock: the hour it plays at; lines [who, text, { tag }]
+//   homeScene { big, clock, variant, lines }: (night/home/eikea goal) a short scene a moment after the player is up in
+//            the flat (story.js updateHomeWait); clock: the hour it plays at; variant: 'mem' | 'brief' (cutscenes.js FLAT_VARIANTS); lines [who, text, { tag }]
 //   meet     the same, played once when the player reaches the step's starting spot
 //            (Rotor Roelf by his demo heli for a flight goal; Durk & Douwe at the court for padel)
 //   loopbanen ['bus', 'hengelen']: the loopbanen (loopbaan.js VAKKEN) the story points at here (#431). This is
@@ -419,7 +419,7 @@ export const STEPS = [
     story: { intro: ['M08.1'], outro: ['M08.3'], replay: ['M08.5'] }, scenes: ['M08.1', 'M08.2', 'M08.3', 'M08.4', 'M08.5'],
     lead: ['T', 'Oma Trijntje belde: eerlijk winnen kan alleen met haar recept van 1953. Loop te voet door de fatbikes in de Oude Ebbingestraat naar de Noorderhaven.'] }),
   // chapter line 28-11 (#1380 H11): Mem's first apps: Tessa reads them in the flat and keeps it to herself (a small secret, no quarrel)
-  A('h11-mem', 'romp', 'Appjes uit Friesland', { type: 'home' }, { built: true, added: true, player: 'anita', scenes: ['h11-mem'], lead: ['T', 'Ik ga slapen. Doe jij niet te laat, ik laat de lamp aan.'], homeScene: { id: 'h11-mem', big: 'Een appje uit Friesland', clock: 22.5 } }),
+  A('h11-mem', 'romp', 'Appjes uit Friesland', { type: 'home' }, { built: true, added: true, player: 'anita', scenes: ['h11-mem'], lead: ['T', 'Ik ga slapen. Doe jij niet te laat, ik laat de lamp aan.'], homeScene: { id: 'h11-mem', big: 'Een appje uit Friesland', clock: 22.5, variant: 'mem' } }),
   // the Snackprijs registration moved here from M03 (H2 is the work permit now): Jelle stamps it himself, with a small sigh
   A('h11-inschrijving', 'romp', 'Inschrijven voor de Snackprijs', { type: 'reis', to: 'het Loket bij de Grote Markt', at: [53.2190, 6.5664], r: 250, scene: 'h11-inschrijving' }, { built: true, added: true, scenes: ['h11-inschrijving'], lead: ['A', 'Het Loket neemt inschrijvingen voor de Snackprijs aan. Kom mee, voordat de rij er is.'] }),
   // chapter line 28-11 (#1381 H12): the bal under its cloth and the keeper who leaves; why they take it first
@@ -474,7 +474,7 @@ export const STEPS = [
     story: { intro: ['M19.1'], outro: ['M19.3'], replay: ['M19.4'] }, scenes: ['M19.1', 'M19.2', 'M19.3', 'M19.4'],
     lead: ['A', 'Dan de jury: wie de jury koopt, hoeft niet te winnen. In Jelles stilstaande stoomtrein in Veendam zitten de laatste juryleden vast. Rij hem naar Wildervank.'] }),
   // the platform (#1383 H14): they go different ways and miss each other by a minute; no quarrel, a card with a cow and a gesture at the window
-  A('h14-perron', 'zuid', 'Het perron', { type: 'reis', to: 'Station Veendam', at: [53.1054, 6.8795], r: 250, scene: 'h14-perron' }, { built: true, added: true, scenes: ['h14-perron'], lead: ['T', 'De stoomtrein is klaar. Ik loop nog even langs het station in Veendam.'] }),
+  A('h14-perron', 'zuid', 'Het perron', { type: 'reis', to: 'Station Veendam', at: [53.105, 6.8863], r: 250, scene: 'h14-perron' }, { built: true, added: true, scenes: ['h14-perron'], lead: ['T', 'De stoomtrein is klaar. Ik loop nog even langs het station in Veendam.'] }),
   // the bus to Bourtange: the goal is the place (storyreis.js, akte 2's travel steps); the trip talk is the beat's (reisbeats.js)
   A('T4', 'zuid', 'De bus naar Bourtange', { type: 'reis', to: 'Vesting Bourtange', at: [53.0069, 7.1914], r: 350, scene: 'T4.3', from: 0 }, { built: true, scenes: ['T4.1', 'T4.2', 'T4.3', 'T4.4'],
     lead: ['T', 'Jelle komt met zijn mannen naar het Beleg van Bourtange. Berend heeft veertig man, vijftien kartonnen kanonnen en een bus. Hij wacht in het bos bij Ter Apel.'] }),
@@ -493,7 +493,7 @@ export const STEPS = [
   // H15: Tessa buys his grandfather's watch back in secret (object 4; it ends up in his cap in the quiet scene F5)
   A('h15-horloge', 'ontzet', 'Een horloge terug', { type: 'reis', to: 'de Herestraat', at: [53.2150, 6.5620], r: 250, scene: 'h15-horloge' }, { built: true, added: true, player: 'anita', scenes: ['h15-horloge'], lead: ['T', 'Ik ben even bij Henk. Ik heb het luik betaald met iets van mijn opa. Zeg het niet.'] }),
   A('h15-jas', 'ontzet', 'Een nieuwe jas', { type: 'reis', to: "Beppe's huis", at: [53.2340, 6.4900], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', 'Ik ga mee naar Beppe, maar zij wil jou even alleen spreken. Ik blijf zolang bij de duiven.'] }),
-  A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5 } }),
+  A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5, variant: 'brief' } }),
   A('F2', 'ontzet', 'De eerste bak', { type: 'reis', to: 'een loods in Hoogkerk', at: [53.2158, 6.4850], r: 450, scene: 'F2' }, { built: true, added: true, scenes: ['F2'], lead: ['T', "Het luik zit erin. Nu de eerste bak: een loods in Hoogkerk, een friteuse en Oma's beslag. Jij bakt, ik sleutel."] }),
   M('M23', 'ontzet', 'De colonne', 'colonne', { built: true, reward: 500,
     story: { intro: ['M23.1'], outro: ['M23.4'], replay: ['M23.5'] }, scenes: ['M23.1', 'M23.6', 'M23.7', 'M23.8', 'M23.2', 'M23.3', 'M23.4', 'M23.5'],

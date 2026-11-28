@@ -114,6 +114,18 @@
       "regel": "CS-T04",
       "reden": "Vier sprekers aan het loket: de loketbediende geeft de uitslag, Jelle stempelt zijn werkbewijs zelf (H2, bijbel 28-11: zijn eerste korte ontmoeting met Tammo en Tessa), Tessa en Tammo reageren. De loketbediende praat in twee regels, Jelle in vier; splitsen in twee scènes vraagt een nieuwe snee in de missie.",
       "akkoord": "agent releasecheck-28-11 (28-11), volgt de bijbel; nog niet door de eigenaar gezien"
+    },
+    {
+      "cutscene": "h14-perron",
+      "regel": "CS-C12",
+      "reden": "Het perron ligt langs de zijkant van de trein: elke camera op het perron kijkt tegen die zijkant aan. Dat is het beeld van de scène (Tessa in de deur, de trein die optrekt); een standpunt aan de andere kant van de trein bestaat niet.",
+      "akkoord": "regie H11 tot H16 (voorstel van de agent bij #1404 en #1406, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "h11-inschrijving",
+      "regel": "CS-T04",
+      "reden": "Het Loket is één plek met één gesprek van 13 regels: de loketbediende en Jelle zitten samen achter het glas en zijn de twee kanten van dezelfde balie; een van beide weglaten breekt de grap van de zucht en de stempel.",
+      "akkoord": "regie H11 tot H16 (voorstel van de agent bij #1404 en #1406, nog niet door de eigenaar gezien)"
     }
   ]
 }
