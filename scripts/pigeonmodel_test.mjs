@@ -282,5 +282,21 @@ t('#1195: een landende duif vlak boven de grond helt niet om en cirkelt niet ein
   assert.match(w, /a\.landT > 6 && a\.z < PIGEON_STAND_Y \+ 0\.8/, 'na zes seconden laag rondvliegen landt hij gewoon');
 });
 
+// #1413: geen duif of meeuw is een reus naast een mens (1,75 m): de speelbare duif, de zwerm, cutscene-duiven en de meeuw.
+t('#1413: de duif uit buildPigeonBird is een stadsduif van 0,3 tot 0,5 m en de meeuw ca. 0,6 m', () => {
+  const lengte = (kind) => {
+    const g = P.buildPigeonBird(kind, null);
+    g.updateMatrixWorld(true);
+    const b = new THREE.Box3();
+    for (const o of [g.userData.body.children[0], g.userData.head, g.userData.tail]) b.expandByObject(o);
+    return b.getSize(new THREE.Vector3()).x;
+  };
+  const duif = lengte('pigeon'), meeuw = lengte('gull');
+  assert.ok(duif > 0.3 && duif < 0.5, `speelbare duif ${duif.toFixed(2)} m`);
+  assert.ok(meeuw > 0.5 && meeuw < 0.8, `meeuw ${meeuw.toFixed(2)} m`);
+  assert.ok(meeuw / duif > 1.3 && meeuw / duif < 2.2, `de meeuw is groter dan de duif, maar geen reus (${(meeuw / duif).toFixed(2)})`);
+  assert.ok(M.PIGEON_WORLD_SCALE * M.PIGEON_MODEL_LENGTH < 0.5, 'de duif is geen 0,9 m');
+});
+
 console.log(`\npigeonmodel_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
