@@ -93,6 +93,7 @@ export const livePlanOf = (b) => { const ls = S.live.get(b); return ls ? ls.plan
 
 export const insideInterior = () => (S.inside ? { b: S.inside.b, plan: S.inside.plan, kind: S.inside.plan.kind, sub: S.inside.plan.sub } : null);
 export const liveInteriors = () => S.live.size;
+export const liveInteriorList = () => [...S.live.values()]; // de levende interieurs voor de zitplekken (interiorseats.js, #1400)
 export const interiorStats = () => ({ live: S.live.size, triangles: [...S.live.values()].reduce((n, l) => n + l.triangles, 0), npcs: [...S.live.values()].reduce((n, l) => n + l.npcs.length, 0), inside: !!S.inside });
 
 const hourOf = (w) => ((w.clock % 24) + 24) % 24;

@@ -24,9 +24,25 @@ export function claimLive(slot) {
   return p.state !== 'dead' && !p._entered && !!S && S.slot === slot;
 }
 
+// Een speler of gast die op deze stoel zit (sitspots.js, #1400): slot.zitter is zijn lichaam. De stoel is dan bezet voor wandelaars
+// en scènefiguren. Een zitter die verdween (een gast die wegviel) houdt de stoel niet vast: zijn lichaam moet nog zitten en een teken
+// van leven hebben gegeven in de laatste ZIT_LEVEND_S seconden speltijd (de klok staat stil in een pauze, dus een pauze telt niet mee).
+export const ZIT_LEVEND_S = 3;
+let zitNu = 0;
+export function zetZitKlok(t) { if (Number.isFinite(t)) zitNu = t; }
+export function zitterLive(slot) {
+  const b = slot && slot.zitter;
+  if (!b) return false;
+  const z = b.zit;
+  if (z && z.slot === slot && zitNu - (z.beat || 0) < ZIT_LEVEND_S) return true;
+  slot.zitter = null;
+  return false;
+}
+
 export function seatFree(slot, isBroken = null) {
   if (!slot || slot.kind !== 'terrace') return false;
   if (slot.ped) return false;
+  if (zitterLive(slot)) return false;
   if (claimLive(slot)) return false;
   if (slot.claim) slot.claim = null;
   return !(isBroken && slot.propKey && isBroken(slot.propKey));

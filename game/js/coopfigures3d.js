@@ -8,7 +8,7 @@ import { getScene, getVehicleMesh } from './scene3d.js';
 import { syncZitters, aantalZitters } from './coopzitten3d.js';
 import { bestuurdersLijst } from './coopbestuur.js';
 import { isCinematicActive } from './cinematics.js';
-import { buildPersonMesh, animatePersonWalk, setHeldWeapon, applyAttackPose } from './models3d_people.js';
+import { buildPersonMesh, animatePersonWalk, setHeldWeapon, applyAttackPose, seatPose, seatedY } from './models3d_people.js';
 import { shareFeet } from './gait.js';
 import { avatarVan, avatarLook, avatarLabel } from './coopspeler.js';
 import { ruimMeshOp } from './coopruim.js';
@@ -71,6 +71,7 @@ export function syncFigures(world, dt) {
       const ws = walkSpeed(e.prev, f, dt);
       animatePersonWalk(e.mesh, ws, dt);
       shareFeet(f, e.mesh.userData, world.time || 0); f.footRun = ws > 4.5; // het hielcontact voor sfx/foley.js: je hoort je medespelers lopen (gait.js)
+      if (f.sofaSeat != null) { seatPose(e.mesh); e.mesh.position.y = seatedY(e.mesh, (f.gz || 0) + f.sofaSeat); } // een medespeler op een bankje of stoel zit in zijn zit-houding (sitspots.js, #1400)
     }
     if (f.coopWapen !== undefined || f.coopFx) { // het wapen in zijn hand en zijn slag of schot (een gast met een wapen, coopwapen.js, #434)
       try { setHeldWeapon(e.mesh, f.coopWapen || null); if (f.coopWapen || f.coopFx) applyAttackPose(e.mesh, f.coopFx, world.time, null); } catch (er) { /* zonder wapen */ }

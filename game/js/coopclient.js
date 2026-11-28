@@ -9,6 +9,7 @@ import { hoofdspeler } from './players.js';
 // - een client toont de toestand van de host (posities, wanted) en stuurt alleen invoer; geld en spullen blijven eigen.
 
 import { knoppen, wapenNaam, leesAanval, avatarVan } from './coopspeler.js';
+import { applySitRecord } from './sitspots.js'; // wie op een bankje of stoel zit (#1400)
 import { eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
 
 // 'host' = plek 0, 'client' = plek 1 (zoals voor er meer spelers waren), een getal is de plek zelf
@@ -87,6 +88,7 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
     b.x = p.x; b.y = p.y; b.angle = p.angle;
     if (b !== hoofdspeler(world)) b.coopVoertuig = !!p.inVeh; // wie in een voertuig zit, tekenen we niet los: coopzitten3d.js zet hem op zijn stoel in het voertuig (#372, #434)
     b.z = !p.inVeh && Number.isFinite(p.z) ? p.z : 0; b.crouching = !!p.crouch && !p.inVeh; // springen en bukken (#434)
+    applySitRecord(b, p); // zitten (#1400): het veld `sit` van het snapshot; een oude gastheer stuurt het niet en dan staat iedereen gewoon
     if (b !== hoofdspeler(world)) { // wat de gastheer van JOUW lichaam weet is niet leidend voor je eigen scherm; een ander lichaam wel (#369)
       if (Number.isFinite(p.health)) b.health = Math.max(0, Math.min(255, Math.round(p.health)));
       const neer = !!p.down;
