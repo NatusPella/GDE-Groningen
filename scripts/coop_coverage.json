@@ -1832,6 +1832,30 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "zitten",
+   "naam": "Zitten op bankjes, stoelen en banken",
+   "groep": "Wereld",
+   "modules": [
+    "sitspots*",
+    "sitactions*",
+    "sitplay*",
+    "interiorseats*"
+   ],
+   "eigenaar": "speler",
+   "gast": "Elke speler zit lokaal op zijn eigen plek en ziet een medespeler in zijn zit-houding (veld sit in het spelerrecord van het snapshot, zithoogte in de stoelbyte). Een gast vraagt het de gastheer (event zit); de gastheer zet zijn figuur op de plek als niemand er zit en laat hem opstaan zodra hij beweegt. Een oudere versie laat de zitter staan.",
+   "beloning": "Geen beloning en geen voortgang: alleen langzaam gezondheid terug in rust, voor wie zit. T (de tijd laten verstrijken) bestaat alleen als je alleen speelt, want tijd is van iedereen.",
+   "wegval": "Een gast die wegvalt laat zijn plek los (de bezetting volgt de lichamen, een terrasstoel laat een stille zitter na 3 s speltijd los); wie later aansluit leest de zit-vlag uit het eerstvolgende snapshot. Niets te herstellen en een hostwissel verandert niets.",
+   "test": [
+    "scripts/zitten_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Zitten op bankjes en stoelen"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

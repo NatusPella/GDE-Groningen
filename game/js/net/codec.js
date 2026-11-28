@@ -55,7 +55,7 @@ export function decodeInput(buf) {
 }
 
 // --- snapshot: host -> client ---
-// snap: { players:[{slot,x,y,z,angle,alive,inVeh,driver,run,crouch,down,health,vehicle,seat,weapon,attack}],
+// snap: { players:[{slot,x,y,z,angle,alive,inVeh,driver,run,crouch,down,sit,sitH,health,vehicle,seat,weapon,attack}],
 //         shared:{money,wanted,clock}, mission:{stage,state,present}, entities:[{id,kind,x,z,angle}], looks:[...] }
 // Een voertuig-entiteit (kind < VEH_KINDS) heeft er een dynamische staat achter: vlaggen u8, snelheid i8 (0,5 m/s),
 // sturen i8, bij FL_HASZ de hoogte i16 (0,1 m) en bij een heli de rotor u8. Het uiterlijk (model, kleur, schade) staat
@@ -150,12 +150,17 @@ export function encodeSnapshot(seq, tick, ackInput, snap) {
     v.setUint8(o++, p.slot & 0xff);
     v.setFloat32(o, p.x); o += 4; v.setFloat32(o, p.y); o += 4; v.setFloat32(o, p.z || 0); o += 4;
     v.setUint16(o, quantAngle(p.angle || 0)); o += 2;
-    v.setUint8(o++, (p.alive ? 1 : 0) | (p.inVeh ? 2 : 0) | (p.driver ? 4 : 0) | (p.run ? 8 : 0) | (p.crouch ? 16 : 0) | (p.down ? 32 : 0));
+    v.setUint8(o++, (p.alive ? 1 : 0) | (p.inVeh ? 2 : 0) | (p.driver ? 4 : 0) | (p.run ? 8 : 0) | (p.crouch ? 16 : 0) | (p.down ? 32 : 0) | (p.sit && !p.inVeh ? 64 : 0));
     v.setUint8(o++, clamp(Math.round(p.health ?? 100), 0, 255));
     v.setUint16(o, p.vehicle == null ? NO_VEHICLE : p.vehicle & 0xffff); o += 2;
     // de drie gereserveerde bytes (#434, zelfde wireversie: een oudere ontvanger slaat ze over): stoel in het voertuig, wapen in de hand, aanval
-    // bovenlijfactie (zwaaien, dragen, ...): bij een speler te voet is de stoelbyte vrij; bit 0x80 + het id (animstate.js UPPER). Een oudere ontvanger leest de stoel alleen bij inVeh en negeert dit.
-    v.setUint8(o++, !p.inVeh && (p.ub | 0) > 0 ? 0x80 | ((p.ub | 0) & 0x7f) : clamp(p.seat | 0, 0, 255)); v.setUint8(o++, clamp(p.weapon | 0, 0, 255)); v.setUint8(o++, clamp(p.attack | 0, 0, 255));
+    // Bitindeling van de stoelbyte (de eerste van de drie gereserveerde bytes). Oudere ontvangers lezen hem alleen bij inVeh en negeren de rest:
+    //   in een voertuig (flag 2)         : de stoel 0..255 (ongewijzigd, #434)
+    //   te voet, flag 64 (zit, #1400)    : de zithoogte in cm, 1..127 (bit 0x80 blijft dus uit)
+    //   te voet, geen flag 64, bit 0x80  : bovenlijfactie (zwaaien, dragen, ...): 0x80 | id 1..127 (animstate.js UPPER)
+    //   te voet, anders                  : 0
+    // Zitten en een bovenlijfactie sluiten elkaar uit: wie zit, stuurt geen laag-actie (ub); de ontvanger zet ub dan op 0.
+    v.setUint8(o++, p.inVeh ? clamp(p.seat | 0, 0, 255) : p.sit ? clamp(Math.round((Number(p.sitH) || 0.46) * 100), 1, 127) : (p.ub | 0) > 0 ? 0x80 | ((p.ub | 0) & 0x7f) : clamp(p.seat | 0, 0, 127)); v.setUint8(o++, clamp(p.weapon | 0, 0, 255)); v.setUint8(o++, clamp(p.attack | 0, 0, 255));
   }
   v.setUint8(playersAt, sentPlayers);
   const sh = snap.shared || {};
@@ -197,10 +202,13 @@ export function decodeSnapshot(buf, looksCache = null) {
       p.angle = dequantAngle(v.getUint16(o)); o += 2;
       const f = v.getUint8(o++);
       p.alive = !!(f & 1); p.inVeh = !!(f & 2); p.driver = !!(f & 4); p.run = !!(f & 8); p.crouch = !!(f & 16); p.down = !!(f & 32); // bit 32: achterover maar niet dood (#369); een oude zender laat hem 0
+      p.sit = !!(f & 64) && !p.inVeh; // bit 64: zit op een bankje of stoel (#1400); een oude zender laat hem 0
       p.health = v.getUint8(o++);
       const veh = v.getUint16(o); o += 2; p.vehicle = veh === NO_VEHICLE ? null : veh;
       p.seat = v.getUint8(o++); p.weapon = v.getUint8(o++); p.attack = v.getUint8(o++);
-      if (!p.inVeh && (p.seat & 0x80)) { p.ub = p.seat & 0x7f; p.seat = 0; }   // bovenlijfactie van de zender (nieuwe zender); een oude laat bit 0x80 uit
+      if (p.inVeh) { /* de stoel blijft zoals hij is */ }
+      else if (p.sit) { p.sitH = (p.seat & 0x7f) / 100; p.seat = 0; p.ub = 0; } // de zithoogte (m), geen stoel; zitten sluit een bovenlijfactie uit
+      else if (p.seat & 0x80) { p.ub = p.seat & 0x7f; p.seat = 0; }   // bovenlijfactie van de zender (nieuwe zender); een oude laat bit 0x80 uit
       if (p.slot >= MAX_PLAYERS || !inWorld(p.x) || !inWorld(p.y) || !inWorld(p.z)) return null;
       players.push(p);
     }

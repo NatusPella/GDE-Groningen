@@ -17,7 +17,7 @@ export const KEY_ACTIONS = [
   ['.', 'Rijden, handmatig schakelen: een versnelling hoger', 'beweging'],
   [',', 'Rijden, handmatig schakelen: een versnelling lager', 'beweging'],
   ['j', 'Rijden, handmatig met koppeling: koppeling indrukken', 'beweging'],
-  ['e', 'Instappen (ook vanuit het water in een boot), praten, gebruiken; duif: pikken; vliegtuig: roer rechts', 'actie'],
+  ['e', 'Instappen (ook vanuit het water in een boot), praten, gebruiken, gaan zitten op een bankje of stoel en weer opstaan; duif: pikken; vliegtuig: roer rechts', 'actie'],
   ['f', 'Instappen (tweede toets); duif: poepen', 'actie'],
   ['k', 'Kusje', 'actie'],
   ['6', 'Andere kleren, de volgende outfit uit je kast (Outfit 1 tot 5); te voet en in een voertuig, niet in een menu of minigame', 'actie'],
