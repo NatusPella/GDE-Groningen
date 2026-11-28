@@ -213,7 +213,7 @@ function zorgVoorKnop(world, zichtbaar, aantal = 0) {
   if (!knop) {
     knop = document.createElement('div');
     knop.id = 'coop-spelers-knop'; knop.className = 'cs-hint';
-    knop.addEventListener('click', (e) => { if (!knop.classList.contains('cs-klik')) return; e.preventDefault(); e.stopPropagation(); vast = !vast; viaKlik = vast; updateSpelersOverlay(world); });
+    knop.addEventListener('click', (e) => { if (!knop.classList.contains('cs-klik')) return; e.preventDefault(); e.stopPropagation(); vast = !vast; viaKlik = vast; updateSpelersOverlay(muteWorld || world); });
     knop.addEventListener('keydown', (e) => { if (knop.classList.contains('cs-klik') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); knop.click(); } });
     const hud = document.getElementById('hud');
     (hud || document.body).appendChild(knop);
@@ -274,12 +274,16 @@ function profielHtml(world) {
     (profielFout ? `<p class="cs-profiel-fout" role="alert">${esc(profielFout)}</p>` : '') +
     `<p class="cs-profiel-hint">Je staat standaard op passief: medespelers kunnen je geen schade doen, en alleen als jij en de ander die stand allebei uitzetten, kunnen jullie elkaar raken. ${echteSessie(world) ? 'Je nieuwe naam en kleur gelden zodra je opnieuw meedoet.' : 'Het spel bewaart je naam en kleur op dit apparaat.'}</p></div>`;
 }
+let panelWorld = null, panelSluit = () => {};
 export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
   if (!root) return;
+  panelWorld = world;
+  panelSluit = sluit;
   muteWorld = world;
   zorgVoorStijl();
   root.classList.add('pm-spelers');
   const teken = () => {
+    const world = panelWorld;
     if (!root.isConnected || root.closest('[hidden]')) {
       if (timer) { clearInterval(timer); timer = null; }
       // "Zeker weten?" hoort bij deze keer: het paneel ging dicht, dus een volgende opening begint
@@ -316,38 +320,45 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
   };
   if (!root.dataset.gebonden) {
     root.dataset.gebonden = '1';
+    const refocus = (sel) => {
+      const f = (sel && root.querySelector(sel)) || root.querySelector('button, input');
+      if (f && f.focus) f.focus({ preventScroll: true });
+    };
     root.addEventListener('change', (e) => { // het naamveld: pas bij verlaten filteren en bewaren
       if (e.target && e.target.matches && e.target.matches('.cs-profiel-naam')) {
         const r = profielNaam(e.target.value);
         profielFout = r.ok ? '' : r.reason;
         if (r.ok) setSetting('onlineNaam', r.naam);
         root.dataset.klaar = ''; teken();
+        refocus('.cs-profiel-naam');
       }
     });
     root.addEventListener('click', (e) => {
+      const world = panelWorld;
+      const sluitNu = panelSluit || sluit;
       const kk = e.target.closest('[data-kleur]');
-      if (kk) { profielFout = ''; setSetting('onlineKleur', profielKleur(kk.getAttribute('data-kleur'))); root.dataset.klaar = ''; teken(); return; }
+      if (kk) { const hex = kk.getAttribute('data-kleur'); profielFout = ''; setSetting('onlineKleur', profielKleur(hex)); root.dataset.klaar = ''; teken(); refocus(`[data-kleur="${profielKleur(hex)}"]`); return; }
       const p = e.target.closest('[data-ping]');
-      if (p && hoofdspeler(world)) { if (pingGebaar(world, p.getAttribute('data-ping'))) sluit(); return; }
+      if (p && hoofdspeler(world)) { if (pingGebaar(world, p.getAttribute('data-ping'))) sluitNu(); return; }
       const sk = e.target.closest('[data-stand]');
-      if (sk) { setPlayerMuteState(world, +sk.getAttribute('data-slot'), sk.getAttribute('data-stand')); root.dataset.klaar = ''; teken(); return; } // dempen of blokkeren, een tweede keer terugzetten (#1159)
+      if (sk) { const slot = +sk.getAttribute('data-slot'), stand = sk.getAttribute('data-stand'); setPlayerMuteState(world, slot, stand); root.dataset.klaar = ''; teken(); refocus(`[data-stand="${stand}"][data-slot="${slot}"]`); return; } // dempen of blokkeren, een tweede keer terugzetten (#1159)
       const ps = e.target.closest('[data-passief]');
-      if (ps) { zetPassiefGebaar(world, ps.getAttribute('data-passief') === '1'); root.dataset.klaar = ''; teken(); return; } // omschakelen met afkoeling; de gast ziet de stand zodra de host antwoordt (#447)
-      if (e.target.closest('[data-eruit-nee]')) { bevestig = null; root.dataset.klaar = ''; teken(); return; }
+      if (ps) { zetPassiefGebaar(world, ps.getAttribute('data-passief') === '1'); root.dataset.klaar = ''; teken(); refocus('[data-passief]'); return; } // omschakelen met afkoeling; de gast ziet de stand zodra de host antwoordt (#447)
+      if (e.target.closest('[data-eruit-nee]')) { bevestig = null; root.dataset.klaar = ''; teken(); refocus('button'); return; }
       const k = e.target.closest('[data-eruit]');
       if (k) { // twee keer klikken: eerst vragen, dan eruit zetten (#434)
         const slot = +k.getAttribute('data-eruit'), r = (world.coopSpelers || []).find((x) => x.slot === slot);
-        if (bevestig !== slot) { bevestig = slot; root.dataset.klaar = ''; teken(); return; }
+        if (bevestig !== slot) { bevestig = slot; root.dataset.klaar = ''; teken(); refocus(`[data-eruit="${slot}"]`); return; }
         bevestig = null; root.dataset.klaar = '';
         if (r && removeGuest(world, slot) && world.addMessage) world.addMessage(eruitGezetTekst(r), 4);
-        teken(); return;
+        teken(); refocus(`[data-eruit="${slot}"]`); return;
       }
       const geef = e.target.closest('[data-geef]');
-      if (geef) { if (biedOver(world, +geef.getAttribute('data-geef')).ok) sluit(); return; } // #439: het spel overdragen; bij een reden blijft het menu staan (de melding staat al in beeld)
+      if (geef) { if (biedOver(world, +geef.getAttribute('data-geef')).ok) sluitNu(); return; } // #439: het spel overdragen; bij een reden blijft het menu staan (de melding staat al in beeld)
       const n = e.target.closest('[data-naar]');
       if (n) {
         const r = (world.coopSpelers || []).find((x) => x.slot === +n.getAttribute('data-naar'));
-        if (r && r.x != null) { setUserWaypoint(r.x, r.y, r.naam); if (world.addMessage) world.addMessage(`Route naar ${r.naam} staat op de kaart.`, 3); sluit(); }
+        if (r && r.x != null) { setUserWaypoint(r.x, r.y, r.naam); if (world.addMessage) world.addMessage(`Route naar ${r.naam} staat op de kaart.`, 3); sluitNu(); }
       }
     });
   }

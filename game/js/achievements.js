@@ -25,6 +25,7 @@ import { calmState, tikGetal } from './dsmicro.js';
 import { runNoticeTimer } from './melding.js'; // het gedeelde aflopende balkje van alle meldingen
 import { toClass } from './noticetiming.js';
 import { cleanDifficulty, DIFFICULTY_MODES } from './difficulty.js'; // #800: missierecords per stand
+import { isShopOpenState, isTuningOpenState, isLoadScreenOpen } from './pausestate.js';
 import { escapeHtml as escHtml } from './htmlescape.js';
 
 const KEY = KEYS.achievements;
@@ -775,7 +776,7 @@ body.mg-on #hud .ach-toast { top: auto; bottom: max(calc(13vh / var(--ui, 1)), 1
 #hud .ach-toast .ach-txt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 #hud .ach-toast .ach-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-1) var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kaart-eyebrow); letter-spacing: var(--ds-ls-kaart-eyebrow); text-transform: uppercase; color: var(--ds-c-inkt-zacht); }
 #hud .ach-toast .ach-title { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kaart-titel); line-height: var(--ds-lh-kaart-kop); letter-spacing: var(--ds-ls-label); color: var(--ds-c-ink-inkt); text-shadow: none; }
-#hud .ach-toast .ach-title .nl-sub { font-size: 0.55em; letter-spacing: 0.5px; text-transform: none; }
+#hud .ach-toast .ach-title .nl-sub { font-size: max(13px, var(--hud-min, 13px), 0.62em); letter-spacing: 0.5px; text-transform: none; }
 #hud .ach-toast .ach-desc { font: 400 var(--ds-t-kaart-body)/var(--ds-lh-kaart-tekst) var(--ds-font-zeef-tekst); letter-spacing: 0; color: var(--ds-c-inkt-zacht); }
 #hud .ach-toast .ach-pct { font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: var(--ds-t-kaart-hulp); letter-spacing: 0; text-transform: none; }
 #hud .ach-toast .ach-zeld { display: inline-block; padding: 0 var(--ds-s-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil, 999px); background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-size: var(--ds-t-kaart-hulp); letter-spacing: 0.06em; }
@@ -827,6 +828,7 @@ function queueToast(a) {
 function toastBlocked() {
   const b = document.body;
   if (!b.classList.contains('game-started') || b.classList.contains('cine-hide-hud')) return true;
+  if (isShopOpenState() || isTuningOpenState() || isLoadScreenOpen() || !!document.getElementById('load-screen')) return true;
   // narrative.js: held during cutscenes and story calls, a beat apart from other toasts
   if (!mayStart('award')) return true;
   // de resultaatkaart, een keuzepaneel of een duelbalk gaat voor (#239): de prestatie staat in de wachtrij
@@ -843,6 +845,7 @@ function showNextToast() {
   const el = ensureToast();
   if (el && toastQueue.length && toastBlocked()) {
     toastUntil = 1;
+    if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(showNextToast, 500);
     return;
   }

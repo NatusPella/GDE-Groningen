@@ -84,6 +84,8 @@ export function initPhoneFeed(w) {
   if (!w.phoneHistory) w.phoneHistory = [];
   injectStyle();
   root = document.getElementById('hud');
+  if (!root) return;
+  if (stack && stack.parentNode) stack.remove();
   stack = document.createElement('div');
   stack.className = 'phonefeed';
   stack.setAttribute('aria-live', 'polite');
