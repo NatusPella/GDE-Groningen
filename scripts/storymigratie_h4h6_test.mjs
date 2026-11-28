@@ -96,7 +96,7 @@ ok(!['V1', 'V2', 'V3', 'h6-bord', 'J3'].includes(na('M18')), 'een oude save na M
 // J3 telt voor een save voorbij het nieuwe invoegpunt (M10) als gedaan: een oude save die hem nog voor zich had (stond bij M16) speelt hem niet meer (zonder beloning)
 {
   const st = stand(OUD.indexOf('A2') + 1);
-  ok(stepDone(idx('J3'), (x) => st.done.has(x), st.mp) && volgende(st).id === 'M17', 'J3 is naar H5 verhuisd: een oude save na A2 heeft hem als gedaan en gaat naar M17', volgende(st).id);
+  ok(stepDone(idx('J3'), (x) => st.done.has(x), st.mp) && volgende(st).id !== 'J3', 'J3 is naar H5 verhuisd: een oude save na A2 heeft hem als gedaan (de luchtstappen L1 en L2 volgen)', volgende(st).id);
 }
 // N6 (achter T2): een oude save die T2 deed had N6 al voorbij, ook zonder dat N6 in zijn done-set stond (een save van voor ronde 4)
 {

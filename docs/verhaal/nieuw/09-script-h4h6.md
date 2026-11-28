@@ -50,10 +50,10 @@ BEPPE (telefoon): Jonge. Zij past op een erf. Jij ook, als zij erbij is. [NIEUW]
 TAMMO: Eet u zelf wel? [NIEUW]
 BEPPE (telefoon): Ik eet. Jij praat. [NIEUW]
 (regie: hij komt terug. Tessa heeft twee borden neergezet en kijkt naar de planning aan de koelkast.)
-TESSA: Zaterdag brengen we de eieren van de hoeve naar de markt, met de Escapade. [NIEUW]
+TESSA: Zaterdag brengen we de eieren van de hoeve naar de markt, met de rode auto. [NIEUW]
 TAMMO: Ik rijd. [NIEUW]
 TESSA: Jij rijdt altijd. Dit keer rijd ik. [NIEUW]
-(regie: Tammo kijkt naar de sleutel van de Escapade in zijn hand. Dan naar haar. Hij legt hem naast haar bord.)
+(regie: Tammo kijkt naar de autosleutel in zijn hand. Dan naar haar. Hij legt hem naast haar bord.)
 TAMMO: Zonder kras. [NIEUW]
 TESSA: Zonder kras. [NIEUW]
 

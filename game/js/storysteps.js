@@ -89,7 +89,7 @@ export const STORY_STEPS = [
 
   // ---- H5 Het erf (boer)
   s('h5-notaris', 5, 'hogeland', 'Hoor bij de notaris de akte van de schenking.', 'Oom Hindrik schenkt de hoeve aan Tammo en Tessa die zijn koeien begreep; hij overlijdt niet.', 'de notaris', 'De hoeve is van hen.', {}),
-  s('h5-mand', 5, 'stad', 'Ga naar huis: er staat een mand soep voor de deur.', 'Beppe stuurt soep voor de eerste avond als boeren; hint 3 aan Tammo (Zij past op een erf. Jij ook, als zij erbij is.); Tammo geeft Tessa de sleutel van de Escapade voor de markt (vertrouwenstaak 1).', null, 'Tammo vertrouwt Tessa de Escapade toe, en Beppe weet meer dan ze zegt.', {}),
+  s('h5-mand', 5, 'stad', 'Ga naar huis: er staat een mand soep voor de deur.', 'Beppe stuurt soep voor de eerste avond als boeren; hint 3 aan Tammo (Zij past op een erf. Jij ook, als zij erbij is.); Tammo geeft Tessa de autosleutel voor de markt (vertrouwenstaak 1).', null, 'Tammo vertrouwt Tessa de rode auto toe, en Beppe weet meer dan ze zegt.', {}),
   s('J3', 5, 'hogeland', 'Drink koffie bij Tessa\'s ouders in Siddeburen.', 'Tessa\'s wortels: ze komt van het platteland.', null, 'Tessa komt van een boerenfamilie.', move),
   s('h5-ypie', 5, 'hogeland', 'Help buurboer Ypie Boekema met de melkronde.', 'Ypie melkt al een week mee; de buurt helpt.', 'Ypie Boekema', 'Buren op het platteland helpen elkaar.', {}),
   s('M10', 5, 'hogeland', 'Zie hoe de zwarte trekker-limo het erf op en af rijdt.', 'Jelle overhandigt zelf een brief (Warffum in beheer) vanuit het limoraam; Durk en Douwe zitten aan het stuur.', 'Durk en Douwe', 'De zwarte limo is van Jelle, en de Commissie heeft Warffum in beheer.', { ...rewrite, unlocks: 'jelle' }),

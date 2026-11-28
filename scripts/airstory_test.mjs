@@ -44,8 +44,8 @@ t('L1 en L2 zijn toegevoegde activiteiten op een reisdoel met hun eigen scène, 
   assert.equal(STEPS[idx('L1')].unlocks, A.BALLON_VLAG, 'L1 zet de vlag ballon');
   assert.ok(!STEPS[idx('L2')].unlocks);
 });
-t('de stappen staan na M15 en vóór het koffiebezoek J3, en de missies blijven dertig', () => {
-  assert.ok(idx('M15') < idx('L1') && idx('L1') < idx('L2') && idx('L2') < idx('J3'));
+t('de stappen staan na M15 en vóór M17 (het koffiebezoek J3 staat sinds H5 eerder), en de missies blijven dertig', () => {
+  assert.ok(idx('M15') < idx('L1') && idx('L1') < idx('L2') && idx('L2') < idx('M17'));
   const m = STEPS.filter((s) => s.kind === 'mission').map((s) => s.id).join();
   assert.equal(m.split(',').length, 30, 'geen missie erbij of weg');
   assert.ok(!m.split(',').some((id) => id.startsWith('L')), 'L1 en L2 zijn activiteiten, geen missies');
