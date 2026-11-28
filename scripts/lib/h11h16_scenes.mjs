@@ -14,7 +14,28 @@ export const H11H16_SCENES = [
   { stap: 'h14-perron', key: 'h14-perron', scene: 'h14-perron' },
   { stap: 'h15-horloge', key: 'h15-horloge', scene: 'h15-horloge' },
   { stap: 'h15-jas', key: 'h15-jas', scene: 'h15-jas' },
+  // de bestaande reisstappen van H13 en H14 die nog als kale ondertitels speelden
+  { stap: 'K3', key: 'K3', scene: 'K3' },
+  { stap: 'J2', key: 'J2', scene: 'J2' },
+  { stap: 'W2', key: 'W2', scene: 'W2' },
+  { stap: 'J5', key: 'J5', scene: 'J5' },
 ];
+
+// De avonden in de flat (story.js homeScene, cutscenes.js flatScene): de variant en de scène
+export const THUISAVONDEN = [
+  { stap: 'h11-mem', variant: 'mem', scene: 'h11-mem' },
+  { stap: 'h15-brief', variant: 'brief', scene: 'h15-brief' },
+];
+
+// Stappen die bewust geen eigen regie hebben: een gesprek tijdens de rit of onder het spelen (de regels staan als talk in de missie, of de
+// stap is een reis in een trein of bus waarvan de montage zelf de beelden levert). Elke reden is een zin.
+export const RIT_OF_STIL = {
+  T3: 'De trein naar Winschoten: de regels spelen tijdens het meerijden, de reismontage (storytravel.js) levert de beelden.',
+  T4: 'De bus naar Bourtange: vier scènes tijdens het meerijden; de busrit is de montage, Tinus stapt in de bus (naamkaart in de scène).',
+  T5: 'De weg naar Bourtange in de nazomer: de regels spelen tijdens de rit; de vesting zelf krijgt zijn regie in M30.',
+  E: 'De epiloog en de aftiteling zijn een filmreeks over de Grote Markt (story.js playFinale en playCredits); E1 tot en met E3 zijn de regels van de kaart en de radio.',
+  'h16-oudwoude': 'Het afscheid is een eigen afgesloten set met eigen camerastanden (oudwoude.js, oudwoudescene.js); scripts/oudwoudescene_test.mjs bewaakt hem.',
+};
 
 const lees = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 let cache = null;

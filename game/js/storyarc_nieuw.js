@@ -48,8 +48,8 @@
 //   scene    { kicker, lines, cast, props }: (activity) a short cutscene where the step is done
 //            (storyfun.js); lines [who, text, { tag, clue }], who 'T' | 'A' | a missionstory.js NPC key
 //   dock     { kicker, lines }: (eikea goal) the scene at EIKEA's loading dock (storyeikea.js)
-//   homeScene { big, clock, lines }: (night/home/eikea goal) a short scene a moment after the player is up in
-//            the flat (story.js updateHomeWait); clock: the hour it plays at; lines [who, text, { tag }]
+//   homeScene { big, clock, variant, lines }: (night/home/eikea goal) a short scene a moment after the player is up in
+//            the flat (story.js updateHomeWait); clock: the hour it plays at; variant: 'mem' | 'brief' (cutscenes.js FLAT_VARIANTS); lines [who, text, { tag }]
 //   meet     the same, played once when the player reaches the step's starting spot
 //            (Rotor Roelf by his demo heli for a flight goal; Durk & Douwe at the court for padel)
 //   loopbanen ['bus', 'hengelen']: the loopbanen (loopbaan.js VAKKEN) the story points at here (#431). This is
@@ -474,7 +474,7 @@ export const STEPS = [
     story: { intro: ['M19.1'], outro: ['M19.3'], replay: ['M19.4'] }, scenes: ['M19.1', 'M19.2', 'M19.3', 'M19.4'],
     lead: ['A', 'Dan de jury: wie de jury koopt, hoeft niet te winnen. In Jelles stilstaande stoomtrein in Veendam zitten de laatste juryleden vast. Rij hem naar Wildervank.'] }),
   // the platform (#1383 H14): they go different ways and miss each other by a minute; no quarrel, a card with a cow and a gesture at the window
-  A('h14-perron', 'zuid', 'Het perron', { type: 'reis', to: 'Station Veendam', at: [53.1054, 6.8795], r: 250, scene: 'h14-perron' }, { built: true, added: true, scenes: ['h14-perron'], lead: ['T', 'De stoomtrein is klaar. Ik loop nog even langs het station in Veendam.'] }),
+  A('h14-perron', 'zuid', 'Het perron', { type: 'reis', to: 'Station Veendam', at: [53.105, 6.8863], r: 250, scene: 'h14-perron' }, { built: true, added: true, scenes: ['h14-perron'], lead: ['T', 'De stoomtrein is klaar. Ik loop nog even langs het station in Veendam.'] }),
   // the bus to Bourtange: the goal is the place (storyreis.js, akte 2's travel steps); the trip talk is the beat's (reisbeats.js)
   A('T4', 'zuid', 'De bus naar Bourtange', { type: 'reis', to: 'Vesting Bourtange', at: [53.0069, 7.1914], r: 350, scene: 'T4.3', from: 0 }, { built: true, scenes: ['T4.1', 'T4.2', 'T4.3', 'T4.4'],
     lead: ['T', 'Jelle komt met zijn mannen naar het Beleg van Bourtange. Berend heeft veertig man, vijftien kartonnen kanonnen en een bus. Hij wacht in het bos bij Ter Apel.'] }),

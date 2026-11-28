@@ -68,7 +68,7 @@ S['h12-hoving'] = {
   coverage: 'ots',
   light: 'avond-buiten',
   lights: [{ on: 'Mijn opa stond', light: 'warm-intiem' }],
-  place: { at: [53.2126, 6.5742], lat: 53.2126, lon: 6.5742, heading: 0 },
+  place: { at: [53.2126, 6.5742], lat: 53.2126, lon: 6.5742, heading: 90 },
   lead: 1.2,
   duo: { tammo: { at: [0.4, 0.7], face: 0, anim: 'idle' }, tessa: { at: [0.4, -0.7], face: 0, anim: 'idle' } },
   cast: {
@@ -115,7 +115,7 @@ S['h12-hoving'] = {
 S['h12-henk'] = {
   coverage: 'ots',
   light: 'avond-buiten',
-  place: { at: [53.173, 6.605], lat: 53.173, lon: 6.605, heading: 0 },
+  place: { at: [53.17282, 6.60485], lat: 53.17282, lon: 6.60485, heading: 180 },
   duo: { tammo: { at: [0.6, 1.0], face: 10, anim: 'idle' }, tessa: { at: [0.6, -0.8], face: 350, anim: 'idle' } },
   cast: {
     henk: { key: 'henk', at: [3.6, 0.1], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips', 'shrug'] },
@@ -124,7 +124,7 @@ S['h12-henk'] = {
     bord: { kind: 'krijtbord', at: [4.8, 1.8, 0], face: 215 },
     ladder: { kind: 'ladder', at: [1.8, 2.0, 0], face: 0 },
     plattegrond: { kind: 'map', at: [0.6, -0.8, 1.0], hidden: true },
-    escapade: { kind: 'auto', at: [-1.6, -5.6, 0], face: 70 },
+    autootje: { kind: 'auto', at: [-1.6, -5.6, 0], face: 70 },
     zender: { kind: 'radio', at: [3.0, 0.4, 1.0], hidden: true },
   },
   open: [{ actor: 'tessa', carry: 'plattegrond' }, { actor: 'tammo', face: 'prop:ladder' }, { actor: 'henk', face: 'actor:tammo' }],
@@ -139,7 +139,7 @@ S['h12-henk'] = {
     { on: 'Ik lees de plattegrond', actor: 'tessa', face: 'prop:bord' },
     { on: 'Ik lees de plattegrond', dt: 0.4, actor: 'tessa', anim: 'look' },
     { on: 'Zo ken ik jullie', actor: 'henk', anim: 'laugh' },
-    { on: 'En ik zet een zender', actor: 'henk', face: 'prop:escapade' },
+    { on: 'En ik zet een zender', actor: 'henk', face: 'prop:autootje' },
     { on: 'En ik zet een zender', dt: 0.3, actor: 'henk', anim: 'point' },
     { on: 'En ik zet een zender', dt: 0.3, prop: 'zender', show: true },
   ],
@@ -194,7 +194,8 @@ S['h13-bankje'] = {
 S['h14-perron'] = {
   manual: true,
   light: 'avond-buiten',
-  place: { at: [53.1054, 6.8795], lat: 53.1054, lon: 6.8795, heading: 0 },
+  // het perron van Station Veendam: het spoor ligt 3,6 m rechts van het anker en loopt langs +f (kompaskoers 33); de trein rijdt naar -f weg
+  place: { at: [53.105, 6.88627], lat: 53.105, lon: 6.88627, heading: 33 },
   lead: 5.5,
   tail: 4.5,
   duo: { tammo: { at: [-9.0, 0.9], face: 0, anim: 'run' }, tessa: { at: [1.2, 1.95], face: 270, anim: 'idle' } },
@@ -235,7 +236,7 @@ S['h14-perron'] = {
 S['h15-horloge'] = {
   coverage: 'ots',
   solo: true,
-  place: { at: [53.215, 6.562], lat: 53.215, lon: 6.562, heading: 0 },
+  place: { at: [53.215, 6.562], lat: 53.215, lon: 6.562, heading: 180 },
   duo: { tessa: { at: [1.9, -0.3], face: 0, anim: 'idle' } },
   cast: {
     sjabbe: { key: 'sjabbe', at: [3.6, 0.2], face: 180, anim: 'idle', gest: ['talk', 'hips', 'shrug'] },
@@ -328,7 +329,7 @@ S.K3 = {
 // J2 Een envelop in Appingedam: de brug over het Damsterdiep, Lammert met de envelop van Jelle, Durk en Douwe; Tammo met een duif op zijn schouder
 S.J2 = {
   coverage: 'ots',
-  place: { at: [53.32, 6.858], lat: 53.32, lon: 6.858, heading: 90 },
+  place: { at: [53.32018, 6.85801], lat: 53.32018, lon: 6.85801, heading: 180 },
   duo: { tammo: { at: [0.4, 0.8], face: 0, anim: 'idle' }, tessa: { at: [0.4, -0.7], face: 0, anim: 'idle' } },
   cast: {
     lammert: { key: 'lammert', at: [3.6, 0.3], face: 180, anim: 'idle', gest: ['talk', 'hips', 'shrug', 'point'] },
@@ -365,7 +366,7 @@ S.J2 = {
 // W2 Verkocht, zegt het bord: het vervallen havenhuis in Delfzijl, Durk met het nieuwe bord (de ladder staat naast hem), Douwe houdt hem vast
 S.W2 = {
   coverage: 'ots',
-  place: { at: [53.333, 6.918], lat: 53.333, lon: 6.918, heading: 90 },
+  place: { at: [53.333, 6.918], lat: 53.333, lon: 6.918, heading: 270 },
   duo: { tammo: { at: [0.4, 0.8], face: 0, anim: 'idle' }, tessa: { at: [0.4, -0.7], face: 0, anim: 'phone' } },
   cast: {
     durk: { key: 'durk', at: [3.6, 1.2], face: 190, anim: 'idle', gest: ['talk', 'point', 'hips'] },
@@ -396,7 +397,7 @@ S.W2 = {
 // J5 Een wielklem in Stadskanaal: de Escapade met een gele klem, Jelle met de deurwaarder, Durk en Douwe bij de limo, de eierbal in het broodtrommeltje
 S.J5 = {
   coverage: 'ots',
-  place: { at: [52.989, 6.95], lat: 52.989, lon: 6.95, heading: 90 },
+  place: { at: [52.98891, 6.95], lat: 52.98891, lon: 6.95, heading: 270 },
   duo: { tammo: { at: [1.0, 2.7], face: 90, anim: 'idle' }, tessa: { at: [0.4, -0.8], face: 0, anim: 'idle' } },
   cast: {
     jelle: { key: 'jelle', at: [3.8, -0.2], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips', 'shake'], carry: 'map' },
@@ -405,12 +406,12 @@ S.J5 = {
     douwe: { key: 'douwe', at: [8.6, -2.6], face: 175, anim: 'idle', bg: true, gest: ['look', 'nod'] },
   },
   props: {
-    escapade: { kind: 'auto', at: [1.8, 4.6, 0], face: 0 },
+    autootje: { kind: 'auto', at: [1.8, 4.6, 0], face: 0 },
     limo: { kind: 'limo', at: [10.5, -5.0, 0], face: 150 },
     map: { kind: 'klembord', at: [3.8, -0.2, 1.1] },
     trommel: { kind: 'broodtrommel', at: [8.4, -2.9, 1.0], hidden: true },
   },
-  open: [{ actor: 'jelle', carry: 'map' }, { actor: 'tessa', face: 'actor:jelle' }, { actor: 'tammo', face: 'prop:escapade' }],
+  open: [{ actor: 'jelle', carry: 'map' }, { actor: 'tessa', face: 'actor:jelle' }, { actor: 'tammo', face: 'prop:autootje' }],
   beats: [
     { on: 'Mevrouw. De klem', actor: 'jelle', anim: 'point' },
     { on: 'Mevrouw. De klem', actor: 'tammo', anim: 'hurken' },
