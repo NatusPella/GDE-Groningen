@@ -73,7 +73,7 @@ export function luchtTerugblikTalk(vak, { gezien = false } = {}) {
 // Elk personage stelt zich in zijn eerste regel zelf voor: de speler kan de rang halen zonder M12, M15 of L1 gespeeld te hebben (een gast, een oude save).
 export const MOMENTEN = {
   2: [
-    ['Dokter Dijkstra', 'Dijkstra, traumaarts van het UMCG. Ik hoorde dat je kunt vliegen. Voortaan vlieg je mee als hulp bij de heli.'],
+    ['Dokter Dijkstra', 'Dijkstra, traumaarts van het Noorderziekenhuis. Ik hoorde dat je kunt vliegen. Voortaan vlieg je mee als hulp bij de heli.'],
     ['Tammo', 'Mag ik de lier?'],
     ['Dokter Dijkstra', 'Nee. Wel het broodje voor mijn nachtdienst.'],
   ],
