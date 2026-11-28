@@ -12,7 +12,7 @@
 // wegvalt en later aansluit houdt zijn eigen stand in zijn eigen save: geen dubbele aankondiging, want `aangekondigd` is de boekhouding.
 import { STEPS } from './storyarc.js';
 
-export const STAD_VERSIE = 1;
+const STAD_VERSIE = 1;
 export const MAX_AANKONDIGING_PER_KEER = 2; // nooit een stortvloed aan berichten tegelijk; de rest volgt bij de volgende check
 const MAX_IDS = 200;
 
@@ -57,7 +57,7 @@ export const THUISSTANDEN = [
   { stand: 4, id: 'thuis_verzameling', naam: 'Thuis als verzameling', props: ['fotomuur', 'briefjes', 'voorwerpenplank', 'stoel_stille_scene'], bezoekbaar: true },
 ];
 
-export const emptyStad = () => ({ v: STAD_VERSIE, aangekondigd: {}, doorgevoerd: {} });
+const emptyStad = () => ({ v: STAD_VERSIE, aangekondigd: {}, doorgevoerd: {} });
 
 const dagGetal = (x) => (Number.isFinite(x) ? Math.max(0, Math.min(9999, Math.floor(x))) : 0);
 function leesMap(m) {
@@ -113,7 +113,7 @@ export function checkStad(raw, ctx = {}) {
   return { state: st, aangekondigd, zichtbaar };
 }
 
-export const isZichtbaar = (raw, id) => id in readStad(raw).doorgevoerd;
+const isZichtbaar = (raw, id) => id in readStad(raw).doorgevoerd;
 // Wat de wereld nu moet tonen: de dressing van alle doorgevoerde veranderingen (thuisstanden apart via thuisStand).
 export function zichtbareDressing(raw) {
   const st = readStad(raw);
@@ -150,7 +150,7 @@ export function thuisProps(stand) {
 let huidig = emptyStad();
 export const getStadSave = () => JSON.parse(JSON.stringify(huidig));
 export function loadStadSave(raw) { huidig = readStad(raw); return huidig; }
-export const stadNu = () => huidig;
+const stadNu = () => huidig;
 // Voor de speler-eigen aanroep (na een stap, een reis of een dagwissel): werkt de lokale stand bij en geeft de meldingen.
 export function runStadCheck(ctx) {
   const r = checkStad(huidig, ctx);

@@ -6,8 +6,8 @@ import * as VK from './footballkit.js';
 import { storyLookKey } from './clothing.js';
 
 let on = false, introAan = false;
-export const kitIsActive = () => on;
-export const gateKitOn = () => introAan;
+const kitIsActive = () => on;
+const gateKitOn = () => introAan;
 
 // mode: 'wedstrijd' | 'training' | 'intro'; kind: 'league' | 'cup' | 'europe' (de Waddenbeker is topniveau)
 export function kitOn(w, { mode = 'wedstrijd', kind = 'league', neutraal = false } = {}) {

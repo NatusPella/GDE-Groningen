@@ -30,7 +30,7 @@ function pleinTexture() {
   pleinTex.wrapS = pleinTex.wrapT = THREE.RepeatWrapping;
   return pleinTex;
 }
-function buildPleinFloor(area, map) {
+export function buildPleinFloor(area, map) {
   const p = area && area.plein;
   if (!p) return null;
   const geo = new THREE.CircleGeometry(p.radius, 56);
@@ -108,9 +108,9 @@ function dropFloor(e) {
   e.vloer = null;
 }
 
-export function disposeMonumentDecor() {
+function disposeMonumentDecor() {
   for (const e of live.values()) { disposeMissionDressing(e.set); dropFloor(e); }
   live.clear();
 }
 
-export const monumentDecorLive = () => live.size;
+const monumentDecorLive = () => live.size;

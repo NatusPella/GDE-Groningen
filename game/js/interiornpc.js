@@ -49,7 +49,7 @@ export const ROLES = {
 
 let provider = null;
 // fn(role, seed) -> an opts object for buildPersonMesh (the outfit of epic Kleding) or null for the default
-export function assignRoleOutfit(fn) { provider = typeof fn === 'function' ? fn : null; }
+function assignRoleOutfit(fn) { provider = typeof fn === 'function' ? fn : null; }
 
 // who stands in place `i` of building seed `seed`: { shirt, skin, opts } for buildPersonMesh(shirt, skin, opts)
 // The role pool of the outfit system (clothingdata.js ROLE_POOLS) that dresses each role of an interior; 'sub' (the shop type or
