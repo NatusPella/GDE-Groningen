@@ -27,14 +27,14 @@ ok(new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)) && 
 // --- de nieuwe volgorde van H7 tot en met H10
 const rij = STEPS.map((s) => s.id);
 const stuk = (van, tot) => rij.slice(rij.indexOf(van), rij.indexOf(tot) + 1).join();
-ok(stuk('A1', 'N6') === 'A1,N11,N6' && stuk('N6', 'L2') === 'N6,N7,D1,D2,h7-wijziging,D3,T2,M11,K2,h8-rubberboot,Z1,Z2,Z3,M12,M15,L1,L2', 'H7, H8 en H9 staan in hun volgorde (N11 en N6 houden hun oude volgorde, de stuurles in de rubberboot volgt K2, de ballon L1 en L2 volgt M15)', stuk('N6', 'L2'));
+ok(stuk('A1', 'N6') === 'A1,N11,N6' && stuk('N6', 'L2') === 'N6,N7,D1,D2,h7-wijziging,D3,T2,M11,K2,Z1,Z2,Z3,h8-rubberboot,M12,M15,L1,L2', 'H7, H8 en H9 staan in hun volgorde (N11 en N6 houden hun oude volgorde, de stuurles in de rubberboot volgt de stappen van water na K2, de ballon L1 en L2 volgt M15)', stuk('N6', 'L2'));
 ok(stuk('J4', 'h10-bestelling') === 'J4,N9,h10-lamp,N12,J6,h10-euroborg,h10-bestelling', 'H10 staat in zijn volgorde (de kermisrit A2 blijft bij M16: het v:1-tussenstuk)', stuk('J4', 'h10-bestelling'));
 ok(stuk('M13', 'M19') === 'M13,K3,M14,J2,W2,T3,M16,A2,J3,M17,M18,J5,M19', 'M13 tot en met M19 volgen daarna in hun oude onderlinge volgorde', stuk('M13', 'M19'));
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de vijf nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 2; }), 'de nieuwe stappen zijn reisstappen zonder beloning, kosten of ontgrendeling, met een lead');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 10)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-h7h10.md)');
 ok(STEPS.every((s) => !s.mootAfter || (idx(s.mootAfter) > idx(s.id) && ADDED_STEPS.includes(s.id))), 'mootAfter staat alleen op een toegevoegde stap en wijst naar een latere stap');
-ok(['N7', 'D1', 'D2', 'D3', 'h7-wijziging'].every((id) => STEP_BY_ID.get(id).mootAfter === 'T2') && STEP_BY_ID.get('K2').mootAfter === 'M12' && STEP_BY_ID.get('J4').mootAfter === 'M18' && STEP_BY_ID.get('N9').mootAfter === 'J5' && STEP_BY_ID.get('J6').mootAfter === 'V1' && STEP_BY_ID.get('N12').mootAfter === 'M13' && STEP_BY_ID.get('N12').lateMove === true, 'de verplaatste activiteiten kennen hun mootAfter (de uitgebrachte opvolger), N12 is een lateMove');
+ok(['N7', 'D1', 'D2', 'D3', 'h7-wijziging'].every((id) => STEP_BY_ID.get(id).mootAfter === 'T2') && STEP_BY_ID.get('K2').mootAfter === 'M12' && STEP_BY_ID.get('J4').mootAfter === 'M18' && STEP_BY_ID.get('N9').mootAfter === 'J5' && STEP_BY_ID.get('J6').mootAfter === 'V1' && STEP_BY_ID.get('N12').mootAfter === 'M13' && STEP_BY_ID.get('N12').lateMove === true && ['L1', 'L2'].every((id) => STEP_BY_ID.get(id).mootAfter === 'J3'), 'de verplaatste activiteiten kennen hun mootAfter (de uitgebrachte opvolger), N12 is een lateMove');
 
 const stand = (k) => {
   const done = new Set(OUD.slice(0, k));
@@ -74,10 +74,10 @@ const VERWACHT = [
   ['N7', 'D1', 'na N7 de dienst bij Dries (nieuw: D1, D2, de wijziging en D3 komen daarna)'],
   ['T2', 'M11', 'een save na T2 (de bus naar Zoutkamp) telt de vervoersstappen en de wijziging als gedaan en krijgt M11'],
   ['M11', 'K2', 'na M11 de kade (K2)'],
-  ['K2', 'h8-rubberboot', 'na K2 de stuurles in de rubberboot (nieuw, J1 stond in de uitgebrachte volgorde hierna)'],
+  ['K2', 'Z1', 'na K2 de stappen van water (Z1 tot en met Z3), dan de stuurles in de rubberboot (nieuw)'],
   ['M12', 'M15', 'na M12 het graan (M15); de ballon (L1, L2) volgt daarna'],
   ['M13', 'M15', 'een save die M13 al deed krijgt M15 nog te spelen (de lucht staat vóór H13): een missie die hij nog niet haalde'],
-  ['M15', 'J4', 'na M15 de dubbele date (J4) die hij nog voor zich had'],
+  ['M15', 'L1', 'na M15 de ballon (L1, L2 van Lucht), dan de dubbele date (J4) die hij nog voor zich had'],
   ['M17', 'J4', 'een oude save na M17 krijgt de dubbele date (J4) nog: hij stond in de oude volgorde achter M17'],
   ['M18', 'N9', 'na M18 de nacht op een dijk (N9) die nog voor hem lag'],
   ['N9', 'J6', 'na N9 Beppe aan de deur (J6); de lamp en de wielklem tellen niet meer (M13 tot en met M18 zijn gedaan)'],

@@ -371,7 +371,6 @@ export const STEPS = [
     scenes: ['M11.1', 'M11.2', 'M11.3', 'M11.4', 'M11.5', 'M11.6', 'M11.7', 'M11.8'],
     lead: ['A', 'Jelles skûtsje vaart naar Lauwersoog, met een gouden bal in de kist. Klaas leent je een snelle boot, tot de sluizen.'] }),
   A('K2', 'romp', 'De kade in de ochtend', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'K2' }, { built: true, mootAfter: 'M12', added: true, scenes: ['K2'], lead: ['T', 'Ik zit op de kade in Zoutkamp. Ik heb koffie. Twee. Kom maar als je wakker bent.'] }),
-  A('h8-rubberboot', 'romp', 'Stuurboord en bakboord', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'h8-rubberboot' }, { built: true, added: true, scenes: ['h8-rubberboot'], lead: ['T', 'Klaas vindt dat we na gisteren eerst moeten leren sturen. Zoutkamp, zijn rubberboot, vroeg in de ochtend.'] }),
   // Water (28-11, #1376): een schipper valt weg. Twee sporen van één loopbaan: de rondvaart in de stad (Z1) en de binnenvaart door de provincie (Z2, Z3).
   // Activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS); Z1 zet de vlag 'water' en Z2 de vlag 'binnenvaart':
   // wie ze niet heeft (een oude save, een gast) krijgt de terugblik van boatcareer.js. De eerste klus is de bestaande rondvaart; vanaf Kapitein vaart De Drie Zusters.
@@ -381,6 +380,7 @@ export const STEPS = [
     lead: ['T', 'Wiebes vriend Lammert heeft een binnenvaartschip aan het Van Starkenborghkanaal. Hij zoekt een week een schipper. Ik zei: misschien.'] }),
   A('Z3', 'romp', 'Wachten bij de sluis', { type: 'reis', to: 'de sluis bij Zoutkamp', at: [53.3340, 6.2940], r: 300, scene: 'Z3' }, { built: true, added: true, scenes: ['Z3'],
     lead: ['A', 'Lammert zegt dat je een sluis niet zonder Dina door komt. Ze zit in het sluiswachtershuisje bij Zoutkamp en wacht. Dat doet ze goed.'] }),
+  A('h8-rubberboot', 'romp', 'Stuurboord en bakboord', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'h8-rubberboot' }, { built: true, added: true, scenes: ['h8-rubberboot'], lead: ['T', 'Klaas vindt dat we na gisteren eerst moeten leren sturen. Zoutkamp, zijn rubberboot, vroeg in de ochtend.'] }),
   // --- H9 De lucht (28-11): de traumaheli, de ballon, het graan
 
   M('M12', 'staart', 'Het staat niet in het rooster', 'traumaduif', { built: true, reward: 1200, loopbanen: ['lucht'],
@@ -390,9 +390,9 @@ export const STEPS = [
     story: { intro: ['M15.1'], outro: ['M15.3', 'M15.5', 'M15.6'], replay: ['M15.4'] }, scenes: ['M15.1', 'M15.2', 'M15.3', 'M15.5', 'M15.6', 'M15.4'],
     lead: ['A', 'Roelfien wacht bij haar graanveld bij Midwolda. Haar vliegtuig sleept al twintig jaar een spandoek voor de kermis.'] }),
   // Lucht (28-11, #1377): de ballon als eigen verhaalstuk na de heli (M12) en het vliegtuig (M15). Activiteiten zonder beloning met migratie voor oude saves.
-  A('L1', 'staart', 'De wind heeft een mening', { type: 'reis', to: 'de weide naast het vliegveld van Eelde', at: [53.1345, 6.59], r: 400, scene: 'L1' }, { built: true, added: true, scenes: ['L1'], unlocks: 'ballon',
+  A('L1', 'staart', 'De wind heeft een mening', { type: 'reis', to: 'de weide naast het vliegveld van Eelde', at: [53.1345, 6.59], r: 400, scene: 'L1' }, { built: true, mootAfter: 'J3', added: true, scenes: ['L1'], unlocks: 'ballon',
     lead: ['A', 'Dokter Dijkstra zegt dat bij het vliegveld van Eelde een ballonvaarder staat die uitlegt hoe je meevaart met de wind. Zondagochtend, windstil.'] }),
-  A('L2', 'staart', 'Boven de Dollard', { type: 'reis', to: 'de Dollarddijk bij Termunten', at: [53.301, 7.052], r: 400, scene: 'L2' }, { built: true, added: true, scenes: ['L2'],
+  A('L2', 'staart', 'Boven de Dollard', { type: 'reis', to: 'de Dollarddijk bij Termunten', at: [53.301, 7.052], r: 400, scene: 'L2' }, { built: true, mootAfter: 'J3', added: true, scenes: ['L2'],
     lead: ['T', 'Er staat een tweede ballon bij de Dollard. Jelle hangt er ergens boven, heeft Dijkstra gezegd. Ik wil weten hoe hoog dat is.'] }),
   // --- H10 De stad reageert (28-11): Veendam, de dijk, de kermis, de flat, de Euroborg, de eerste bestelling
   A('J4', 'staart', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.1060, 6.8790], r: 300, scene: 'J4' }, { built: true, mootAfter: 'M18', scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),

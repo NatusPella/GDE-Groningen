@@ -465,12 +465,6 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
   - vrijdag, bij zonsopgang. Mist boven het water van de haven van Zoutkamp. Tammo zit op een bolder met twee bekers koffie uit de bus, al sinds half zes. Tessa komt aanlopen in haar jas, haar haren nog nat.
   - praat: Tessa, Tammo
 
-**Sequentie h8-rubberboot: Stuurboord en bakboord** (activiteit; speler-protagonist Tammo)
-
-- **h8-rubberboot** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · Stuurboord en bakboord · cutscene of gespeeld in de missie
-  - vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en 
-  - praat: Kapitein Klaas, Tessa, Tammo, Jelle Terpstra
-
 **Sequentie Z1: Wiebe valt uit** (activiteit; speler-protagonist Tammo)
 
 - **Z1** BINNEN – STAD, DE RONDVAARTSTEIGER BIJ DE DIEPENRING – OCHTEND · Wiebe valt uit · cutscene of gespeeld in de missie
@@ -490,6 +484,12 @@ De hoofdstukken H1 tot en met H3 zijn het nieuwe begin (bijbel 28-11); de aktes 
   - praat: Dina, Tammo, De loods, Tessa, Jelle Terpstra
 - **R3.0** BUITEN – STAD – DAG · Nachtstreek, vrijdagochtend · radio
   - praat: Rikus, Jelle Terpstra
+
+**Sequentie h8-rubberboot: Stuurboord en bakboord** (activiteit; speler-protagonist Tammo)
+
+- **h8-rubberboot** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · Stuurboord en bakboord · cutscene of gespeeld in de missie
+  - vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en 
+  - praat: Kapitein Klaas, Tessa, Tammo, Jelle Terpstra
 
 **Sequentie N12: De lijst op de koelkast** (activiteit; speler-protagonist Tammo)
 
