@@ -1807,6 +1807,20 @@
       "max": 2,
       "reden": "voegt de figuranten van een straatgebeurtenis toe en ruimt ze weer op; pedestrians.js bezit de lijst en de lus",
       "issue": "#1059"
+    },
+    {
+      "veld": "cameraOverride",
+      "bestand": "game/js/menuachtergrond.js",
+      "max": 2,
+      "reden": "de levende achtergrond van het hoofdmenu legt een eigen cameraroute (bron hoofdmenu) en geeft hem vrij zodra de startvraag klaar is; main.js ruimt op. Alleen in het hoofdmenu, nooit tijdens het spel.",
+      "issue": "#1357"
+    },
+    {
+      "veld": "clock",
+      "bestand": "game/js/menuachtergrond.js",
+      "max": 2,
+      "reden": "zet de klok tijdelijk op een gouden ochtend voor de menuachtergrond en zet de bewaarde klok terug zodra het menu klaar is; alleen in het hoofdmenu, nooit tijdens het spel.",
+      "issue": "#1357"
     }
   ]
 }
