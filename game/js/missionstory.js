@@ -28,6 +28,7 @@ import { STORY_AKTE6 } from './missionstory_akte6.js';
 import './cutscenes_akte3.js';
 import './cutscenes_akte4.js';
 import './cutscenes_akte5.js';
+import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
 import { hoofdspeler } from './players.js';
 import { handheldOffset } from './a11ylogic.js';

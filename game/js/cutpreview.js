@@ -14,6 +14,7 @@ import './cutscenes_akte2.js';
 import './cutscenes_akte3.js';
 import './cutscenes_akte4.js';
 import './cutscenes_akte5.js';
+import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
 import { OPENING_ACTS, openingActs, END_CARD, flatScene } from './cutscenes.js';
 import { INTOCHTEN, tourKeys } from './wijkintocht.js';

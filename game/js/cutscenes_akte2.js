@@ -252,19 +252,19 @@ export const SPECS_AKTE2 = {};
     light: 'spanning',
     // de drie stappen aan de zijkant van de limo uit (de deuren), niet midden uit de romp (de limo ligt op x 5,8 tot 11,4, y 3 tot 5)
     cast: {
-      jelle: { key: 'jelle', at: [7.4, 5.3], face: 200, anim: 'walk', gest: ['talk', 'hips', 'point', 'shrug'], carry: 'koffer' },
-      durk: { key: 'durk', at: [6.4, 5.5], face: 200, anim: 'walk', gest: ['idle', 'shrug'] },
+      jelle: { key: 'jelle', at: [8.0, 2.3], face: 190, anim: 'walk', gest: ['talk', 'hips', 'point', 'shrug'], carry: 'koffer' },
+      durk: { key: 'durk', at: [6.6, 2.6], face: 200, anim: 'walk', gest: ['idle', 'shrug'] },
       douwe: { key: 'douwe', at: [7.4, 2.7], face: 200, anim: 'walk', gest: ['idle', 'shrug'] },
     },
     props: {
       limo: { kind: 'limo', at: [8.6, 4.0, 0], face: 180 },
-      koffer: { kind: 'koffer', at: [7.4, 5.3, 0.9], face: 0 },
+      koffer: { kind: 'koffer', at: [8.0, 2.3, 0.9], face: 0 },
     },
     // #741: Durk en Douwe zaten in M02 achter de kast; hun eerste zichtbare optreden is hier (M10.1).
     fx: [{ t: 2.2, fx: 'naam', text: 'Durk & Douwe', dur: 2.8 }],
     open: [
       // Durk and Douwe out of the limo; Jelle stays at the rear window
-      { actor: 'durk', walk: [[5.0, 5.7], [4.8, 1.8]], speed: 1.1 },
+      { actor: 'durk', walk: [[5.2, 3.0], [4.8, 1.8]], speed: 1.1 },
       { actor: 'douwe', walk: [[4.9, -1.0]], speed: 1.1 },
       { actor: 'tessa', face: 'actor:jelle' },
     ],

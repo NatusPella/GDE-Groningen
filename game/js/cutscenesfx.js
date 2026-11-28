@@ -374,6 +374,18 @@ S['story-F4'] = { amb: 'stad', cues: [] };
 S['story-F5'] = { amb: 'water', cues: [] };
 S['story-F6'] = { amb: 'stad', cues: [] };
 
+// ===== H4 tot en met H6 (cutscenes_h4h6.js) =====
+S['story-T1@4'] = { amb: 'dorp', cues: [] };
+S['story-K1'] = { amb: 'ommeland', cues: [] };
+S['story-h4-beheer'] = { amb: 'dorp', cues: [] };
+S['story-N6'] = { amb: 'water', cues: [] };
+S['story-N5'] = { amb: 'ommeland', cues: [] };
+S['story-N5.2'] = { amb: 'binnen:kantoor', cues: [] };
+S['story-h4-aaltje'] = { amb: 'ommeland', cues: [] };
+S['story-J3'] = { amb: 'ommeland', cues: [] };
+S['story-h6-bord'] = { amb: 'dorp', cues: [] };
+S['story-V2'] = { amb: 'stad', cues: [] };
+
 // ===== act 6 (cutscenes_akte6.js) =====
 S['story-M27.intro'] = { amb: 'binnen:woning', cues: [] };
 S['story-M27.2'] = { amb: 'binnen:woning', cues: [{ t: 1.6, id: 'sfx:cat_meow', at: [3.6, -1.2] }] };
@@ -406,6 +418,7 @@ S['terugkeer-f3-kopje'].cues.push({ t: 'L0', id: 'stap:binnen', n: 2, every: 0.6
 // ===== flat scenes and the end card (cutscenes.js) =====
 S['story-avond'] = { amb: 'binnen:woning', cues: [] };
 S['story-wachten'] = { amb: 'binnen:woning', cues: [] };
+S['story-mand'] = { amb: 'binnen:woning', cues: [] };
 S['story-card'] = { amb: 'stad', cues: [] };
 
 // What the game has no sound for (so a scene stays silent there): noted for the next sound round, never filled with a made-up source.
