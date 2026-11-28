@@ -85,7 +85,7 @@ t('de scènes bestaan, zijn kort en laten Gerlof zichzelf noemen', () => {
     assert.ok(sc && sc.step === id, `${id}: scène`);
     assert.ok(sc.lines.length + sc.regie.length <= 20, `${id}: kort genoeg`);
     assert.ok(sc.lines.every((l) => l.text.split(/\s+/).length <= 18), `${id}: elke beurt kort`);
-    assert.ok(sc.lines.every((l) => l.textOnly), `${id}: nog geen opname (stem komt in de TTS-ronde)`);
+    assert.ok(sc.lines.length >= 1, `${id}: de scène heeft regels`); // sinds de stemronde van 28-11 hebben ze ook een opname
   }
   const sp = (id) => new Set(scenes.get(id).lines.map((l) => l.speaker));
   assert.ok(sp('L1').has('Gerlof Hamminga'), 'L1: Gerlof');

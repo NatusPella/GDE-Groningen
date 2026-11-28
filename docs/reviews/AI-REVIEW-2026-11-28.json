@@ -7914,15 +7914,15 @@
    "aspect": "privacy",
    "categorie": "persoonsgegeven / portabiliteit",
    "titel": "Hardgecodeerd Windows-pad met gebruikersnaam in een publieke repo",
-   "uitleg": "De terugval voor de Electron-binary is een absoluut pad met een Windows-gebruikersnaam (C:/Users/abuis/...). De repo is publiek, en een lokale gebruikersnaam is een persoonskenmerk dat volgens regel 4 van de constitution niet in de repo hoort. Daarnaast werkt het script zonder ELECTRON_EXE op geen enkele andere machine of map. De andere QA-scripts in deze chunk gebruiken R.findElectron(ROOT) of een pad relatief aan ROOT.",
+   "uitleg": "De terugval voor de Electron-binary is een absoluut pad met een Windows-gebruikersnaam (<thuismap>). De repo is publiek, en een lokale gebruikersnaam is een persoonskenmerk dat volgens regel 4 van de constitution niet in de repo hoort. Daarnaast werkt het script zonder ELECTRON_EXE op geen enkele andere machine of map. De andere QA-scripts in deze chunk gebruiken R.findElectron(ROOT) of een pad relatief aan ROOT.",
    "bewijs": [
-    "15: const electron = process.env.ELECTRON_EXE || 'C:/Users/abuis/GIT/GDE-Groningen/desktop/node_modules/electron/dist/electron.exe';"
+    "15: const electron = process.env.ELECTRON_EXE || '<thuismap>';"
    ],
    "voorstel": "Vervang de terugval door runner.findElectron(ROOT) of door path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', ...), net als in cutscene_wereld_audit.mjs. Haal de gebruikersnaam uit de repo.",
    "id": "f100",
    "chunk": "c056",
    "verificatie": "bevestigd",
-   "verificatieReden": "Regel 15 van scripts/qa/opening_film_beelden.mjs bevat letterlijk de terugval 'C:/Users/abuis/GIT/GDE-Groningen/...' met een lokale gebruikersnaam. Geen guard of ander pad in de chunk compenseert dat; de zusterscripts gebruiken wel R.findElectron(ROOT) of een pad relatief aan ROOT.",
+   "verificatieReden": "Regel 15 van scripts/qa/opening_film_beelden.mjs bevat letterlijk de terugval '<thuismap>' met een lokale gebruikersnaam. Geen guard of ander pad in de chunk compenseert dat; de zusterscripts gebruiken wel R.findElectron(ROOT) of een pad relatief aan ROOT.",
    "weerlegd": false
   },
   {
@@ -7952,15 +7952,15 @@
    "aspect": "privacy",
    "categorie": "persoonsgegeven",
    "titel": "Hardgecodeerd lokaal pad met Windows-gebruikersnaam in een publieke repo",
-   "uitleg": "osmDir() valt terug op een vast pad met de Windows-gebruikersnaam van een ontwikkelaar ('abuis'). De repo is publiek. Een gebruikersnaam die naar een echte persoon herleidbaar is, hoort volgens constitutieregel 4 niet in de repo. Daarnaast werkt het pad alleen op die ene machine. De omgevingsvariabele GDE_OSM_DIR en het relatieve pad dekken het gebruik al.",
+   "uitleg": "osmDir() valt terug op een vast pad met de Windows-gebruikersnaam van een ontwikkelaar ('<gebruikersnaam>'). De repo is publiek. Een gebruikersnaam die naar een echte persoon herleidbaar is, hoort volgens constitutieregel 4 niet in de repo. Daarnaast werkt het pad alleen op die ene machine. De omgevingsvariabele GDE_OSM_DIR en het relatieve pad dekken het gebruik al.",
    "bewijs": [
-    "18:   const cand = [process.env.GDE_OSM_DIR, path.join(HERE, '..', '..', 'data', 'cache', 'province'), 'C:/Users/abuis/GIT/GDE-Groningen/data/cache/province'].filter(Boolean);"
+    "18:   const cand = [process.env.GDE_OSM_DIR, path.join(HERE, '..', '..', 'data', 'cache', 'province'), '<thuismap>'].filter(Boolean);"
    ],
    "voorstel": "Verwijder het absolute pad. Laat alleen GDE_OSM_DIR en het pad relatief aan de repo staan en documenteer de omgevingsvariabele in de kop van het bestand.",
    "id": "f102",
    "chunk": "c057",
    "verificatie": "bevestigd",
-   "verificatieReden": "Regel 18 van plek_zoek.mjs bevat letterlijk het vaste pad 'C:/Users/abuis/GIT/GDE-Groningen/data/cache/province', dus een lokale Windows-accountnaam in een publieke repo; niets in de diff neemt dat weg. GDE_OSM_DIR en het relatieve pad dekken het gebruik al, en het pad werkt alleen op die ene machine.",
+   "verificatieReden": "Regel 18 van plek_zoek.mjs bevat letterlijk het vaste pad '<thuismap>', dus een lokale Windows-accountnaam in een publieke repo; niets in de diff neemt dat weg. GDE_OSM_DIR en het relatieve pad dekken het gebruik al, en het pad werkt alleen op die ene machine.",
    "weerlegd": false
   },
   {
