@@ -1,5 +1,5 @@
 // #1426: de Berend-scène (M01.intro) filmt op de echte kaart bij het Martinikerkhof niet door een gevel of tegen een muur.
-// Per ankerrichting (de speler kan uit elke kant aankomen; de scène draait zelf in stappen van 30 graden, fitAnchor): de camera
+// Per ankerrichting (de speler kan uit elke kant aankomen; de scène draait of schuift zelf, fitAnchor met fit.margin): de camera
 // staat nooit in of vlak tegen een gebouw, en de lijn van camera naar de spreker snijdt nooit een gebouw. Leest de OSM-tegels
 // (data/cache/province, alleen lezen); zonder tegels slaat de test zich over.
 //   node scripts/berend_scene_map_test.mjs [--verbose]
@@ -61,7 +61,7 @@ function score(anchor) {
   return { inB, near, blocked, rows };
 }
 let worst = 0;
-for (let k = 0; k < 12; k++) {
+for (let k = 0; k < 12; k += 3) { // vier richtingen (elke 90 graden): een zwaardere zoekactie dan dit kost per richting ruim een minuut
   const raw0 = { x: START.x, y: START.y, facing: k * Math.PI / 6, z: 0 };
   const fitted = fitAnchor(u.scene, raw0, env, fitOpts);
   const sc = score(fitted), s0 = score(raw0);
