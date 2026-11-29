@@ -21,6 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DEFAULT_CAP, estimateRun, openClient, parseArgs } from './run.mjs';
 import { formatUsd } from './pricing.mjs';
 import { scrub } from './keys.mjs';
+import { chunkCacheKey, createCache, stripRunFields } from './reviewcache.mjs';
 import {
   DEFAULT_CHUNK_TOKENS, DEFAULT_EXCLUDE, applyVerdict, chunkFiles, filterFiles, parseDiff, parseReview, parseVerdicts, toGateFinding,
 } from './diffsplit.mjs';
@@ -29,6 +30,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const DEFAULT_ASPECTS = ['correctness', 'rules', 'multiplayer', 'privacy', 'perf'];
 export const REVIEW_MODEL = 'claude-opus-5-5';
 export const VERIFY_MODEL = 'claude-fable-5-2';
+export const DEFAULT_CACHE_DIR = 'scripts/ai/cache';
 
 // ---------------------------------------------------------------- prompts
 
@@ -133,17 +135,30 @@ export function buildVerifyItems(chunkFindings, rules, { model = VERIFY_MODEL, m
 // Runs pass 1 (review) and pass 2 (verification) with an object that has runAll() (the real client
 // or a test double). Returns everything the report needs.
 export async function reviewChunks(client, chunks, rules, opts = {}) {
-  const { batch = true, concurrency = 4, verify = true, model = REVIEW_MODEL, verifyModel = VERIFY_MODEL, log = () => {} } = opts;
+  const { batch = true, concurrency = 4, verify = true, model = REVIEW_MODEL, verifyModel = VERIFY_MODEL, log = () => {}, cache = null } = opts;
   const failed = [];
   let cost = 0;
 
-  log(`Pass 1: ${chunks.length} chunks reviewen met ${model} (${batch ? 'batch' : 'direct'})...`);
-  const first = await client.runAll(buildReviewItems(chunks, rules, { model }), { batch, concurrency });
-  const findings = [];
+  // Cache: a chunk with the same diff text, models and instructions is not reviewed again.
+  const keyOf = (c) => chunkCacheKey(c, { model, verifyModel, verify, reviewRole: REVIEW_ROLE, verifyRole: VERIFY_ROLE, rules });
+  const keys = new Map();
+  const hits = new Map();
+  const todo = [];
+  for (const c of chunks) {
+    const key = cache ? keyOf(c) : null;
+    keys.set(c.id, key);
+    const hit = key && cache.get(key);
+    if (hit) hits.set(c.id, hit); else todo.push(c);
+  }
+  if (cache) log(`Cache: ${hits.size} van ${chunks.length} chunks al beoordeeld, ${todo.length} nieuw.`);
+
+  log(`Pass 1: ${todo.length} chunks reviewen met ${model} (${batch ? 'batch' : 'direct'})...`);
+  const first = todo.length ? await client.runAll(buildReviewItems(todo, rules, { model }), { batch, concurrency }) : new Map();
+  const fresh = new Map(); // chunk id -> { findings, review }
   const withFindings = [];
   let dropped = 0;
   let seq = 0;
-  for (const c of chunks) {
+  for (const c of todo) {
     const r = first.get(c.id);
     if (!r || !r.ok) { failed.push({ chunk: c.id, files: c.files, reden: (r && r.error) || 'geen antwoord' }); continue; }
     cost += r.costUsd || 0;
@@ -154,26 +169,52 @@ export async function reviewChunks(client, chunks, rules, opts = {}) {
     }
     dropped += parsed.dropped;
     const list = parsed.findings.map((f) => ({ ...f, id: `f${String(++seq).padStart(2, '0')}`, chunk: c.id }));
-    findings.push(...list);
+    fresh.set(c.id, { findings: list, review: { text: r.text, costUsd: r.costUsd || 0, stopReason: r.stopReason || null }, dropped: parsed.dropped });
     if (list.length) withFindings.push({ chunk: c, findings: list });
   }
 
-  let verdictFailures = [];
+  const verdictFailures = [];
   const verdicts = new Map();
+  const verifyText = new Map(); // chunk id -> { text, costUsd }
+  const verifyFailed = new Set();
   if (verify && withFindings.length) {
     log(`Pass 2: ${withFindings.length} chunks met bevindingen verifiëren met ${verifyModel}...`);
     const second = await client.runAll(buildVerifyItems(withFindings, rules, { model: verifyModel }), { batch, concurrency });
     for (const { chunk } of withFindings) {
       const r = second.get(`v-${chunk.id}`);
-      if (!r || !r.ok) { verdictFailures.push({ chunk: chunk.id, reden: (r && r.error) || 'geen antwoord' }); continue; }
+      if (!r || !r.ok) { verdictFailures.push({ chunk: chunk.id, reden: (r && r.error) || 'geen antwoord' }); verifyFailed.add(chunk.id); continue; }
       cost += r.costUsd || 0;
       const parsed = parseVerdicts(r.text);
-      if (!parsed.ok) { verdictFailures.push({ chunk: chunk.id, reden: parsed.error }); continue; }
+      if (!parsed.ok) { verdictFailures.push({ chunk: chunk.id, reden: parsed.error }); verifyFailed.add(chunk.id); continue; }
+      verifyText.set(chunk.id, { text: r.text, costUsd: r.costUsd || 0 });
       for (const [id, v] of parsed.verdicts) verdicts.set(id, v);
     }
   }
-  const final = findings.map((f) => applyVerdict(f, verify ? verdicts.get(f.id) : null));
-  return { findings: final, failed, verdictFailures, dropped, costUsd: cost };
+
+  // Merge in chunk order, number the findings, and store the fresh chunks in the cache.
+  const final = [];
+  let n = 0;
+  const number = (f, chunkId) => ({ ...f, id: `f${String(++n).padStart(2, '0')}`, chunk: chunkId });
+  for (const c of chunks) {
+    if (hits.has(c.id)) {
+      for (const f of hits.get(c.id).findings) final.push(number(f, c.id));
+      continue;
+    }
+    const got = fresh.get(c.id);
+    if (!got) continue;
+    const done = got.findings.map((f) => applyVerdict(f, verify ? verdicts.get(f.id) : null));
+    const numbered = done.map((f) => number(stripRunFields(f), c.id));
+    final.push(...numbered);
+    const complete = !verify || !got.findings.length || !verifyFailed.has(c.id);
+    if (cache && complete) {
+      cache.put(keys.get(c.id), {
+        chunkFiles: c.files, model, verifyModel: verify ? verifyModel : null,
+        review: got.review, verify: verifyText.get(c.id) || null,
+        findings: numbered.map(stripRunFields),
+      });
+    }
+  }
+  return { findings: final, failed, verdictFailures, dropped, costUsd: cost, cached: hits.size, reviewed: fresh.size };
 }
 
 // ---------------------------------------------------------------- output
@@ -236,6 +277,35 @@ export function renderMarkdown({ range, commit, date, model, verifyModel, chunkC
   return `${lines.join('\n')}\n`;
 }
 
+// ---------------------------------------------------------------- cache import
+
+// Fills the cache from the saved result of an earlier run (AI-REVIEW-<datum>.json): the raw answers
+// of that run were not saved, but its chunks and final findings were. `oldChunks` are the chunks of
+// the same range, cut again with the same settings; a chunk only counts when its id and files match
+// the saved one, so a changed chunking never fills the cache with the wrong findings.
+export function importEntries(saved, oldChunks, { rules, model = saved.model, verifyModel = saved.verifyModel, verify = true } = {}) {
+  const entries = [];
+  const skipped = [];
+  for (const sc of saved.chunks || []) {
+    const c = oldChunks.find((x) => x.id === sc.id);
+    if (!c || JSON.stringify(c.files) !== JSON.stringify(sc.files)) { skipped.push(sc.id); continue; }
+    if ((saved.failed || []).some((f) => f.chunk === sc.id) || (saved.verdictFailures || []).some((f) => f.chunk === sc.id)) { skipped.push(sc.id); continue; }
+    const mine = (saved.findings || []).filter((f) => f.chunk === sc.id).map(stripRunFields);
+    const key = chunkCacheKey(c, { model, verifyModel, verify, reviewRole: REVIEW_ROLE, verifyRole: VERIFY_ROLE, rules });
+    const plain = mine.map(({ verificatie, verificatieReden, weerlegd, ...f }) => f);
+    entries.push({
+      key,
+      entry: {
+        chunkFiles: c.files, model, verifyModel: verify ? verifyModel : null, imported: true,
+        review: { text: '```json\n' + JSON.stringify({ bevindingen: plain }) + '\n```', costUsd: 0, stopReason: 'end_turn' },
+        verify: null,
+        findings: mine,
+      },
+    });
+  }
+  return { entries, skipped };
+}
+
 // ---------------------------------------------------------------- git
 
 function git(args) {
@@ -273,11 +343,29 @@ async function main() {
   if (args['max-chunks']) chunks = chunks.slice(0, Number(args['max-chunks']));
   const reviewed = [...new Set(chunks.flatMap((c) => c.files))].sort();
   const rules = buildRules();
+  const cache = args['no-cache'] ? null : createCache({ dir: path.resolve(ROOT, String(args['cache-dir'] || DEFAULT_CACHE_DIR)) });
 
-  const items = buildReviewItems(chunks, rules, { model });
+  if (args['cache-import']) {
+    const saved = JSON.parse(fs.readFileSync(path.resolve(String(args['cache-import'])), 'utf8'));
+    const oldRange = `${saved.range.split('..')[0]}..${saved.commit}`;
+    const oldParsed = parseDiff(git(['diff', '--no-color', '--no-ext-diff', '-U3', oldRange]));
+    const oldKept = filterFiles(oldParsed, { exclude: [...DEFAULT_EXCLUDE, ...(args.exclude ? toRe(String(args.exclude)) : [])], include: args.include ? toRe(String(args.include)) : undefined }).kept;
+    const oldChunks = chunkFiles(oldKept, { targetTokens: Number(args['chunk-tokens']) || DEFAULT_CHUNK_TOKENS });
+    const { entries, skipped: nope } = importEntries(saved, oldChunks, { rules, model, verifyModel, verify });
+    if (!args.dry && cache) for (const { key, entry } of entries) cache.put(key, entry);
+    console.log(`Cache-import van ${oldRange}: ${entries.length} chunks ${args.dry ? 'zouden worden ' : ''}overgenomen, ${nope.length} overgeslagen${nope.length ? ` (${nope.join(', ')})` : ''}.`);
+    return;
+  }
+
+  // Chunks the cache already holds cost nothing: only the rest is estimated.
+  const keyOf = (c) => chunkCacheKey(c, { model, verifyModel, verify, reviewRole: REVIEW_ROLE, verifyRole: VERIFY_ROLE, rules });
+  const toReview = cache ? chunks.filter((c) => !cache.get(keyOf(c))) : chunks;
+  if (cache) console.log(`Cache ${path.relative(ROOT, cache.dir)}: ${chunks.length - toReview.length} van ${chunks.length} chunks al beoordeeld (zelfde diff, modellen en instructies), ${toReview.length} nieuw.`);
+
+  const items = buildReviewItems(toReview, rules, { model });
   const est1 = estimateRun(items, { batch, expectedOutput: 2500 });
   // Verification: assume half the chunks have findings, each needs the chunk again plus the findings.
-  const half = chunks.filter((_, i) => i % 2 === 0).map((chunk) => ({ chunk, findings: [{ id: 'f01', bestand: 'x', regel: 1, ernst: 'nit', titel: 'x', uitleg: 'x'.repeat(2400), bewijs: [] }] }));
+  const half = toReview.filter((_, i) => i % 2 === 0).map((chunk) => ({ chunk, findings: [{ id: 'f01', bestand: 'x', regel: 1, ernst: 'nit', titel: 'x', uitleg: 'x'.repeat(2400), bewijs: [] }] }));
   const est2 = verify ? estimateRun(buildVerifyItems(half, rules, { model: verifyModel }), { batch, expectedOutput: 1200 }) : { requests: 0, inputTokens: 0, expectedUsd: 0, worstUsd: 0 };
   const expected = est1.expectedUsd + est2.expectedUsd;
   const worst = est1.worstUsd + est2.worstUsd;
@@ -289,16 +377,20 @@ async function main() {
   if (args.dry) { console.log('Droge run: er is niets aangeroepen en niets geschreven.'); return; }
 
   const client = openClient({ cap, concurrency: Number(args.concurrency) || 4, label: `review ${range}`, log: console.log });
-  const result = await reviewChunks(client, chunks, rules, { batch, concurrency: Number(args.concurrency) || 4, verify, model, verifyModel, log: console.log });
+  const result = await reviewChunks(client, chunks, rules, { batch, concurrency: Number(args.concurrency) || 4, verify, model, verifyModel, log: console.log, cache });
 
   const outDir = path.resolve(ROOT, String(args['out-dir'] || 'docs/reviews'));
   fs.mkdirSync(outDir, { recursive: true });
-  const complete = !result.failed.length && !chunks.some((c) => c.truncated.length) && !args['max-chunks'];
+  // A truncated data table (e.g. --allow-truncated=gronings_spoken) is named in the note instead of blocking the evidence.
+  const okTruncated = args['allow-truncated'] ? toRe(String(args['allow-truncated'])) : [];
+  const hardTruncated = chunks.flatMap((c) => c.truncated).filter((f) => !okTruncated.some((re) => re.test(f)));
+  const softTruncated = [...new Set(chunks.flatMap((c) => c.truncated).filter((f) => okTruncated.some((re) => re.test(f))))];
+  const complete = !result.failed.length && !hardTruncated.length && !args['max-chunks'];
   const gateDir = path.resolve(ROOT, String(args['gate-dir'] || path.join('docs', 'reviews', `ai-${date}`)));
   const reviewer = `claude-api ${model}${verify ? ` + ${verifyModel}` : ''}`.slice(0, 80);
   if (complete) {
     fs.mkdirSync(gateDir, { recursive: true });
-    const note = `AI-review van alleen de diff ${range}; geen runtime, geen testrun; tegenlezing: ${verify ? verifyModel : 'uit'}.`;
+    const note = `AI-review van alleen de diff ${range}; geen runtime, geen testrun; tegenlezing: ${verify ? verifyModel : 'uit'}.${softTruncated.length ? ` Ingekort (databestand): ${softTruncated.join(', ')}.` : ''}${result.cached ? ` ${result.cached} van ${chunks.length} chunks uit de cache (zelfde diff, modellen en instructies).` : ''}`;
     for (const rep of buildGateReports({ findings: result.findings, aspects, files: reviewed, commit, reviewer, note })) {
       fs.writeFileSync(path.join(gateDir, `${rep.onderwerp}.json`), `${JSON.stringify(rep, null, 1)}\n`);
     }

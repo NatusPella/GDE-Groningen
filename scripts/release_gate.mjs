@@ -432,7 +432,7 @@ function main() {
     const v = verifyGate(gate, {
       commit,
       allowReleaseCommit: flag('allow-release-commit'),
-      filesSinds: flag('allow-release-commit') && gate.commit && gate.commit !== commit ? changedBetween(gate.commit, commit) : null,
+      filesSinds: gate.commit && gate.commit !== commit ? changedBetween(gate.commit, commit) : null,
     });
     // Laatste stap vóór release.sh: de eigenaar-review met 20 screenshots (scripts/release/ownerreview.mjs, docs/RELEASEGATE.md).
     let bewijs = null;

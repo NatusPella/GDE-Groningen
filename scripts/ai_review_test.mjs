@@ -1,12 +1,15 @@
 // AI-review van een diff (ADR 0054): splitsen in chunks, parser, tegenlezing, en dat het bewijs voor de
 // releasegate door scripts/release/findings.mjs wordt geaccepteerd. Nep-fetch, geen netwerk, geen sleutel.
 //   node scripts/ai_review_test.mjs
+import fs from 'node:fs';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { annotateHunk, applyVerdict, chunkFiles, extractJson, filterFiles, parseDiff, parseReview, parseVerdicts, toGateFinding } from './ai/diffsplit.mjs';
-import { buildGateReports, buildRules, buildReviewItems, buildVerifyItems, renderMarkdown, reviewChunks } from './ai/review_diff.mjs';
+import { buildGateReports, buildRules, importEntries, buildReviewItems, buildVerifyItems, renderMarkdown, reviewChunks } from './ai/review_diff.mjs';
 import { createClient, createLedger } from './ai/run.mjs';
+import { createCache } from './ai/reviewcache.mjs';
 import { triage, validateFinding, validateReport } from './release/findings.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -166,6 +169,72 @@ const manyLines = (k) => Array.from({ length: k }, () => bodyLine);
   const md = renderMarkdown({ range: 'v1..v2', commit: 'b'.repeat(40), date: '2026-11-28', model: 'claude-opus-5-5', verifyModel: 'claude-fable-5-2', chunkCount: 3, files: ['a.js'], skipped: [], result: res, aspects: ['correctness'], gateWritten: false, gateDir: 'x', spent: ledger.total(), cap: 120 });
   ok(/^# AI-review v1\.\.v2/.test(md) && /## Niet compleet/.test(md) && /Chunk c002 niet beoordeeld/.test(md) && /Weerlegd door de tegenlezer/.test(md), 'het Nederlandse rapport meldt wat niet compleet is en wat weerlegd is');
   ok(/NIET geschreven/.test(md) && !/sk-ant-/.test(md), 'zonder complete review staat er geen gate-bewijs, en geen sleutel in het rapport');
+}
+
+// ---------------------------------------------------------------- chunk-cache (tweede run betaalt alleen gewijzigde chunks)
+{
+  const mk = (id, text) => ({ id, files: [`game/js/${id}.js`], text, tokens: 10, partial: [], truncated: [] });
+  const reviewAnswer = (b) => '```json\n' + JSON.stringify({ bevindingen: b }) + '\n```';
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(body);
+    const text = body.messages[0].content[0].text;
+    let out;
+    if (/WEERLEGGEN/.test(body.system[1].text)) out = '```json\n{"oordelen":[{"id":"f01","oordeel":"bevestigd","reden":"klopt","ernst":"belangrijk"}]}\n```';
+    else if (/diff A/.test(text)) out = reviewAnswer([{ bestand: 'game/js/A.js', regel: 3, ernst: 'belangrijk', aspect: 'correctness', categorie: 'correctheid', titel: 'Fout A', uitleg: 'Uitleg A', bewijs: ['3: x'] }]);
+    else out = reviewAnswer([]);
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ content: [{ type: 'text', text: out }], usage: { input_tokens: 5000, output_tokens: 800 }, stop_reason: 'end_turn' }), text: async () => '' };
+  };
+  const ledger = createLedger({ memory: true });
+  const client = createClient({ key: FAKE, fetchImpl, ledger, cap: 120, sleep: async () => {} });
+  const cache = createCache();
+  const opts = { batch: false, concurrency: 2, verify: true, cache };
+  const chunks1 = [mk('c001', 'diff A'), mk('c002', 'diff B')];
+  const r1 = await reviewChunks(client, chunks1, 'regels', opts);
+  const callsNa1 = calls.length;
+  const kosten1 = ledger.total();
+  ok(r1.cached === 0 && r1.reviewed === 2 && cache.size() === 2 && callsNa1 === 3, 'eerste run: alles nieuw, 2 reviews en 1 tegenlezing, beide chunks in de cache', `${callsNa1}`);
+  // Tweede run, dezelfde chunks: geen enkele aanroep en geen kosten.
+  const r2 = await reviewChunks(client, chunks1, 'regels', opts);
+  ok(r2.cached === 2 && calls.length === callsNa1 && ledger.total() === kosten1 && r2.costUsd === 0, 'cache-treffer: geen aanroep en geen kosten');
+  ok(r2.findings.length === 1 && r2.findings[0].titel === 'Fout A' && r2.findings[0].verificatie === 'bevestigd' && r2.findings[0].id === 'f01' && r2.findings[0].chunk === 'c001', 'een treffer geeft dezelfde bevindingen terug, opnieuw genummerd');
+  // Derde run: B gewijzigd, A gelijk: alleen B opnieuw.
+  const r3 = await reviewChunks(client, [mk('c001', 'diff A'), mk('c002', 'diff B2'), mk('c003', 'diff C')], 'regels', opts);
+  ok(r3.cached === 1 && r3.reviewed === 2 && calls.length === callsNa1 + 2, 'cache-miss: alleen de gewijzigde en nieuwe chunk worden beoordeeld', `${calls.length - callsNa1}`);
+  // Andere instructies (regels) of ander model: alles opnieuw.
+  const r4 = await reviewChunks(client, chunks1, 'andere regels', opts);
+  ok(r4.cached === 0, 'andere projectregels maken de cache ongeldig');
+  const r5 = await reviewChunks(client, chunks1, 'regels', { ...opts, model: 'claude-sonnet-5-5' });
+  ok(r5.cached === 0, 'een ander model maakt de cache ongeldig');
+  // Mislukt antwoord komt niet in de cache.
+  const kapot = createCache();
+  const clientKapot = createClient({ key: FAKE, fetchImpl: async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ content: [{ type: 'text', text: 'geen json' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' }), text: async () => '' }), ledger: createLedger({ memory: true }), cap: 120, sleep: async () => {} });
+  const r6 = await reviewChunks(clientKapot, [mk('c001', 'diff A')], 'regels', { ...opts, cache: kapot });
+  ok(r6.failed.length === 1 && kapot.size() === 0, 'een onleesbaar antwoord wordt niet gecachet');
+  // Schijf: geen sleutel in de bestanden, en een nieuwe cache leest ze terug.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-aicache-'));
+  const disk = createCache({ dir });
+  await reviewChunks(client, chunks1, 'regels', { ...opts, cache: disk });
+  const files = fs.readdirSync(dir);
+  ok(files.length === 2 && files.every((f) => !fs.readFileSync(path.join(dir, f), 'utf8').includes(FAKE) && !/sk-ant-/.test(fs.readFileSync(path.join(dir, f), 'utf8'))), 'de cachebestanden bevatten geen API-sleutel');
+  const again = createCache({ dir });
+  const r7 = await reviewChunks(client, chunks1, 'regels', { ...opts, cache: again });
+  ok(r7.cached === 2, 'een verse cache leest de bestanden van schijf');
+  let geweigerd = false;
+  try { disk.put('x', { findings: [], review: { text: `leak ${FAKE}` } }); } catch { geweigerd = true; }
+  ok(geweigerd, 'de cache weigert tekst die op een sleutel lijkt');
+  fs.rmSync(dir, { recursive: true, force: true });
+  // Import van een eerder opgeslagen run.
+  const saved = { range: 'v1..HEAD', commit: 'x', model: 'claude-opus-5-5', verifyModel: 'claude-fable-5-2', chunks: [{ id: 'c001', files: ['game/js/c001.js'] }, { id: 'c002', files: ['game/js/anders.js'] }],
+    findings: [{ id: 'f01', chunk: 'c001', bestand: 'game/js/c001.js', regel: 1, ernst: 'nit', aspect: 'perf', categorie: 'p', titel: 'T', uitleg: 'U', bewijs: [], voorstel: '', verificatie: 'bevestigd', weerlegd: false }], failed: [], verdictFailures: [] };
+  const imp = importEntries(saved, chunks1, { rules: 'regels' });
+  ok(imp.entries.length === 1 && imp.skipped.join() === 'c002', 'import neemt alleen chunks over met dezelfde id en bestanden');
+  const impCache = createCache();
+  impCache.put(imp.entries[0].key, imp.entries[0].entry);
+  const calls0 = calls.length;
+  const r8 = await reviewChunks(client, [mk('c001', chunks1[0].text)], 'regels', { ...opts, cache: impCache });
+  ok(r8.cached === 1 && calls.length === calls0 && r8.findings[0].titel === 'T', 'een geïmporteerde chunk geeft een treffer zonder aanroep');
 }
 
 // ---------------------------------------------------------------- droge run via de CLI

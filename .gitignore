@@ -94,3 +94,4 @@ tmp_r7/
 # cost ledger of the Claude API tooling (scripts/ai, ADR 0054): local, no key in it
 scripts/ai/ledger.json
 scripts/ai/ledger.json.tmp
+scripts/ai/cache/

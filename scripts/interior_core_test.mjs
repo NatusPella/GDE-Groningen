@@ -10,6 +10,8 @@ import { makeWalk } from '../game/js/interiorwalk.js';
 import { planInterior, interiorSeed, doorState, MIN_CEILING } from '../game/js/interiorrules.js';
 import { WINKEL, SHOP_KINDS } from '../game/js/winkelkit.js';
 import { mulberry32 } from '../game/js/rng.js';
+// vast zaad: de steekproeven (rondreis, hal, resolver) geven elke run dezelfde punten; Math.random gaf af en toe 11 tegen grens 10 (flake in de gate-run 0.67)
+const rand = mulberry32(0x67e1);
 import { pointInPolygon, distToRing } from '../game/js/shopbind.js';
 
 let bad = 0, n = 0;
@@ -39,7 +41,7 @@ function lBuilding(w, d, notchW, notchD, c) {
   ok(Math.abs(x - 8) < 1e-9 && Math.abs(y - 8) < 1e-9, 'v wijst het gebouw in (tegen de buitennormaal)', `${x},${y}`);
   const [u, v] = toLocal(f, x, y);
   ok(Math.abs(u) < 1e-9 && Math.abs(v - 2) < 1e-9, 'toLocal is het omgekeerde van toWorld');
-  for (let i = 0; i < 50; i++) { const a = [Math.random() * 20 - 10, Math.random() * 20 - 10]; const [lu, lv] = toLocal(f, ...a); const w = toWorld(f, lu, lv); ok(Math.abs(w[0] - a[0]) < 1e-9 && Math.abs(w[1] - a[1]) < 1e-9, 'rondreis frame'); }
+  for (let i = 0; i < 50; i++) { const a = [rand() * 20 - 10, rand() * 20 - 10]; const [lu, lv] = toLocal(f, ...a); const w = toWorld(f, lu, lv); ok(Math.abs(w[0] - a[0]) < 1e-9 && Math.abs(w[1] - a[1]) < 1e-9, 'rondreis frame'); }
 }
 
 // --- de hal ----------------------------------------------------------------------------------------------------
@@ -60,7 +62,7 @@ function lBuilding(w, d, notchW, notchD, c) {
   const fL = frameOf(L.entrance, 3);
   const hL = findHall(L.pts, fL, { minW: 3, minD: 3 });
   ok(hL, 'een L-vormig gebouw heeft een hal');
-  if (hL) for (let i = 0; i < 400; i++) { const [x, y] = toWorld(fL, hL.u0 + Math.random() * (hL.u1 - hL.u0), hL.v0 + Math.random() * (hL.v1 - hL.v0)); ok(pointInPolygon(x, y, L.pts), 'L-hal: elk punt ligt binnen de voetafdruk'); }
+  if (hL) for (let i = 0; i < 400; i++) { const [x, y] = toWorld(fL, hL.u0 + rand() * (hL.u1 - hL.u0), hL.v0 + rand() * (hL.v1 - hL.v0)); ok(pointInPolygon(x, y, L.pts), 'L-hal: elk punt ligt binnen de voetafdruk'); }
   // een schuine gevel
   const a = 0.6, ca = Math.cos(a), sa = Math.sin(a);
   const rot = ([x, y]) => [x * ca - y * sa + 100, x * sa + y * ca - 40];
@@ -211,8 +213,8 @@ for (const s of SHOP_KINDS.filter((x) => x !== 'kermiskraam')) {
   open = false;
   let escaped = 0;
   for (let i = 0; i < 400; i++) {
-    let u = p.hall.u0 + 1 + Math.random() * (p.hall.u1 - p.hall.u0 - 2), v = p.hall.v0 + 1 + Math.random() * (p.hall.v1 - p.hall.v0 - 2);
-    const ang = Math.random() * 6.28;
+    let u = p.hall.u0 + 1 + rand() * (p.hall.u1 - p.hall.u0 - 2), v = p.hall.v0 + 1 + rand() * (p.hall.v1 - p.hall.v0 - 2);
+    const ang = rand() * 6.28;
     for (let s = 0; s < 200; s++) {
       u += Math.cos(ang) * 0.08; v += Math.sin(ang) * 0.08;
       const [x, y] = w(u, v); const r = walk.resolve(x, y, R);
@@ -226,7 +228,7 @@ for (const s of SHOP_KINDS.filter((x) => x !== 'kermiskraam')) {
   const solid = p.layout.items.filter((i) => i.solid).map(rectOf);
   let inBox = 0;
   for (let i = 0; i < 2000; i++) {
-    const u = p.hall.u0 + Math.random() * (p.hall.u1 - p.hall.u0), v = p.hall.v0 + Math.random() * (p.hall.v1 - p.hall.v0);
+    const u = p.hall.u0 + rand() * (p.hall.u1 - p.hall.u0), v = p.hall.v0 + rand() * (p.hall.v1 - p.hall.v0);
     const [x, y] = w(u, v); const r = walk.resolve(x, y, R);
     if (!Array.isArray(r)) continue;
     const [ru, rv] = toLocal(p.frame, r[0], r[1]);

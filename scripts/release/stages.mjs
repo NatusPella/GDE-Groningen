@@ -159,6 +159,11 @@ export function mergeVerdict(uitslagen, opts = {}) {
 
 // De versiecommit van release.sh raakt alleen deze bestanden; de gate mag daarom op de
 // code-commit ervoor zijn gedaan (de review blijft op de code staan).
+// Bestanden die het gate-bewijs niet raken en dus ook in de strikte controle (zonder
+// --allow-release-commit) na de gate-run mogen veranderen: het gate-rapportdocument, de
+// bewijsbestanden van de eigenaar-review en van de beeldregressie, en de changelog. Geen
+// code, geen data en geen versies. Zo kan de coordinator het rapport committen zonder de gate te herhalen.
+const GATE_NEUTRAL = /^(docs\/RELEASEGATE-[^/]+\.md|release\/owner-review\.json|release\/beeldregressie-bekeken\.json|CHANGELOG\.md)$/;
 const RELEASE_METADATA = /^(CHANGELOG\.md|desktop\/package\.json|desktop\/package-lock\.json|android\/package\.json|android\/package-lock\.json)$/;
 
 /**
@@ -174,11 +179,12 @@ export function verifyGate(gate, opts = {}) {
   if (Number(gate.schema) !== 1) problemen.push('onbekend schema in het gate-rapport');
   const commit = opts.commit ? String(opts.commit) : null;
   const sinds = Array.isArray(opts.filesSinds) ? opts.filesSinds.map(normaliseer) : null;
-  const alleenReleaseMeta = Boolean(opts.allowReleaseCommit && sinds && sinds.length > 0 && sinds.every((f) => RELEASE_METADATA.test(f)));
+  const alleenNeutraal = Boolean(sinds && sinds.length > 0 && sinds.every((f) => GATE_NEUTRAL.test(f)));
+  const alleenReleaseMeta = alleenNeutraal || Boolean(opts.allowReleaseCommit && sinds && sinds.length > 0 && sinds.every((f) => RELEASE_METADATA.test(f)));
   if (!commit) problemen.push('geen commit opgegeven om tegen te verifiëren');
   else if (!gate.commit) problemen.push('het gate-rapport noemt geen commit');
   else if (gate.commit !== commit) {
-    if (alleenReleaseMeta) waarschuwingen.push(`de gate is op ${gate.commit.slice(0, 10)} gedaan; sindsdien zijn alleen release-metadata-bestanden gewijzigd (${sinds.length})`);
+    if (alleenReleaseMeta) waarschuwingen.push(`de gate is op ${gate.commit.slice(0, 10)} gedaan; sindsdien zijn alleen ${alleenNeutraal ? 'gate-rapport- en documentatiebestanden' : 'release-metadata-bestanden'} gewijzigd (${sinds.length}: ${sinds.slice(0, 4).join(', ')})`);
     else problemen.push(`het gate-rapport is van commit ${String(gate.commit).slice(0, 10)}, HEAD is ${commit.slice(0, 10)}: opnieuw draaien`);
   }
   const vereist = requiredStages(gate.plan);

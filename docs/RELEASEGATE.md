@@ -232,6 +232,8 @@ de review moet wél op de code-commit staan. Zonder groen bewijs bouwt het scrip
 gate groen, dan slaat `release.sh` de losse `run_tests`-stap over: die zit al in de fase static
 en dubbel draaien kost alleen tijd.
 
+**Het gate-rapport committen na de run.** Het gate-bewijs is aan de commit gebonden waarop de gate draaide. Commits daarna maken het ongeldig, behalve als ze alleen gate-neutrale bestanden raken: `docs/RELEASEGATE-*.md` (het rapportdocument), `release/owner-review.json`, `release/beeldregressie-bekeken.json` en `CHANGELOG.md`. Dat geldt ook voor de strikte controle zonder `--allow-release-commit` (`GATE_NEUTRAL` in `scripts/release/stages.mjs`); `--verify` meldt het als waarschuwing met de bestandsnamen. Een commit die ook maar één ander bestand raakt (code, data, `docs/README.md`, versiebestanden zonder de uitzondering van de versiecommit) maakt het bewijs ongeldig, en de review moet altijd op de gate-commit staan. Getest in `scripts/release_gate_test.mjs`.
+
 Nooduitgang voor een hotfix door de eigenaar: `GDE_RELEASE_SKIP_GATE=1`. Dat staat luid in de
 uitvoer en laat het rapport "niet gedraaid" zien; het is geen stille optie. De bestaande
 nooduitgang voor de tests (`GDE_RELEASE_SKIP_TESTS=1`) blijft apart bestaan.

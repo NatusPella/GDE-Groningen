@@ -115,6 +115,18 @@ ok(!leegSinds.ok, 'zonder gewijzigde bestanden is de uitzondering niet geldig');
 const reviewOud = verifyGate(bouwGate({ commit: 'abcdef1234567890', review: { status: 'groen', commit: '1111111111111111' } }), { commit: 'fedcba0987654321', allowReleaseCommit: true, filesSinds: ['CHANGELOG.md'] });
 ok(!reviewOud.ok, 'de review moet op de code-commit staan, niet op een andere commit');
 
+// Het gate-rapportdocument en de bewijsbestanden van de eigenaar mogen ook in de strikte controle
+// (zonder --allow-release-commit) na de gate-run worden gecommit; code, data en versies niet.
+const strikt = (filesSinds) => verifyGate(versieGate, { commit: 'fedcba0987654321', filesSinds });
+const rapportDoc = strikt(['docs/RELEASEGATE-0.67-28-11.md']);
+ok(rapportDoc.ok && rapportDoc.waarschuwingen.some((w) => /gate-rapport/.test(w)), 'alleen het gate-rapportdocument sinds de gate: strikt toegestaan', rapportDoc.problemen);
+ok(strikt(['docs/RELEASEGATE-0.67-28-11.md', 'release/owner-review.json', 'release/beeldregressie-bekeken.json', 'CHANGELOG.md']).ok, 'rapport, bewijsbestanden en changelog zijn gate-neutraal');
+ok(!strikt(['docs/RELEASEGATE-0.67-28-11.md', 'game/js/menu.js']).ok, 'rapport plus een codewijziging is niet toegestaan');
+ok(!strikt(['docs/RELEASEGATE.md/../../game/js/x.js']).ok && !strikt(['docs/README.md']).ok && !strikt(['desktop/package.json']).ok, 'andere docs en versiebestanden vragen de uitzondering van de versiecommit (strikt: niet)');
+ok(!verifyGate(versieGate, { commit: 'fedcba0987654321', filesSinds: [] }).ok, 'zonder gewijzigde bestanden blijft een andere commit ongeldig');
+const reviewNeutraalOud = verifyGate(bouwGate({ commit: 'abcdef1234567890', review: { status: 'groen', commit: '1111111111111111' } }), { commit: 'fedcba0987654321', filesSinds: ['docs/RELEASEGATE-0.67-28-11.md'] });
+ok(!reviewNeutraalOud.ok, 'ook bij een rapportcommit moet de review op de gate-commit staan');
+
 // ---------------------------------------------------------------- verslag
 const gate = bouwGate({ gestart: '2026-11-13T10:00:00Z', vanaf: 'v0.60.7', duurSecs: 42, out: 'C:/tmp/run', review: { status: 'groen', commit: 'abcdef1234567890' }, stageNamen: true });
 const md = schrijfVerslag(gate);
