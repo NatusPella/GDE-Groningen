@@ -180,9 +180,9 @@ function buildAtlas() {
   [x, y, w, h] = R.b1;
   g.fillStyle = '#ffffff';
   g.beginPath(); g.moveTo(x + w / 2, y + 1); g.lineTo(x + w - 1, y + h / 2); g.lineTo(x + w / 2, y + h - 1); g.lineTo(x + 1, y + h / 2); g.closePath(); g.fill();
-  g.fillStyle = '#1b1b1b';
+  g.fillStyle = '#1b1d22';
   g.beginPath(); g.moveTo(x + w / 2, y + 7); g.lineTo(x + w - 7, y + h / 2); g.lineTo(x + w / 2, y + h - 7); g.lineTo(x + 7, y + h / 2); g.closePath(); g.fill();
-  g.fillStyle = '#f2c200';
+  g.fillStyle = '#f9c80e';
   g.beginPath(); g.moveTo(x + w / 2, y + 11); g.lineTo(x + w - 11, y + h / 2); g.lineTo(x + w / 2, y + h - 11); g.lineTo(x + 11, y + h / 2); g.closePath(); g.fill();
   // D1: roundabout, three white arrows on blue
   [x, y, w, h] = R.d1;
@@ -818,6 +818,19 @@ function row(ctx, geos, kind, cx, cy, tx, ty, n, spacing, angle, r, opts) {
   return true;
 }
 
+// Where the B1 boards of one junction stand: on every arm of a road with right of way that can be entered, 9 m before the
+// carriageway of the giving-way road, on the right kerb of the traffic that arrives (arm direction u points away from the node).
+export function priorityBoardSpots(yv) {
+  const out = [];
+  const half = (yv.road.width || 6) / 2;
+  for (const o of yv.node.arms) {
+    if (!o.enter || o.road === yv.road || o.rank < 2 || o.rank <= yv.rank || o.road.roundabout) continue;
+    const off = (o.road.width || 6) / 2 + (hasSidewalk(o.road) ? 0.9 : 0.5);
+    out.push({ x: yv.node.x + o.ux * (half + 9) + o.uy * off, y: yv.node.y + o.uy * (half + 9) - o.ux * off, angle: Math.atan2(o.uy, o.ux), road: o.road, arm: o });
+  }
+  return out;
+}
+
 let yieldCells = null;
 function yieldsInCell(map, cx0, cy0, CELL) {
   if (!yieldCells || yieldCells.map !== map || yieldCells.cell !== CELL) {
@@ -1127,14 +1140,11 @@ export function generateClutter(ctx) {
     // B1 (priority road) in front of the junction on the road that has the right of way, once per node
     if (yv.roundabout || b1Done.has(yv.node)) continue;
     b1Done.add(yv.node);
-    for (const o of yv.node.arms) {
-      if (!o.enter || o.road === yv.road || o.rank < 2 || o.rank <= yv.rank || o.road.roundabout) continue;
-      const oHalf = (o.road.width || 6) / 2;
-      const bx = yv.node.x + o.ux * (half + 9) + o.uy * (oHalf + (hasSidewalk(o.road) ? 0.9 : 0.5));
-      const by = yv.node.y + o.uy * (half + 9) - o.ux * (oHalf + (hasSidewalk(o.road) ? 0.9 : 0.5));
+    for (const sp of priorityBoardSpots(yv)) {
+      const { x: bx, y: by } = sp;
       if (solid(map, bx, by) || !clear(bx, by, 0.25) || (map.offStreetLevel && map.offStreetLevel(bx, by))) continue;
       take(bx, by, 0.25);
-      items.push(item(P.b1, 'signpost', bx, by, Math.atan2(o.uy, o.ux)));
+      items.push(item(P.b1, 'signpost', bx, by, sp.angle));
     }
   }
 

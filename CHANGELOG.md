@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Wegmeubilair meer zoals in Nederland: de overwegpalen hebben een kap boven elk rood knipperlicht, een belkast met toeter en een rode band; stoplichten hebben een witte band om de paal en een kap met zijwangen om elke lens; op voorrangswegen staat bij een voorrangskruising het gele ruitbord (voorrangsweg), voor het verkeer dat aankomt, rechts naast de rijbaan. De overwegtoestand volgt de wereldtreinen en de borden en lichten zijn wereldfeiten: bij Samen spelen zien host en gast hetzelfde, zonder nieuwe voortgang of beloning per speler.
 - Het containerlabyrint (M13) begint niet meer in het weiland: het startpunt, container 4471 en Lammert liggen nu op de verharding van de Eemshaven, binnen 40 m van de havenkraan (voorheen 80 tot 85 m, op gras achter de kaderweg). Het containerveld is compacter (22 x 18 m) en past op de strook tussen water en kaderweg. De plek is een feit van de wereld van wie het spel opende: een gast ziet dezelfde terminal en loopt dezelfde route, de voortgang en de beloning blijven per speler.
 
 - Nachtramen: verlichte ramen blijven branden als je dichterbij komt (voorbij ca. 100 m viel het raam in het detailgebouw weg tegenover de verre laag), met dezelfde sterkte in alle afstanden en zonder pixelige puntjes of geflikker in de verte: de verre ramen gaan eerder over in een zachte gemiddelde gloed. Samen spelen: lokaal beeld, elke speler ziet zijn eigen ramen.
