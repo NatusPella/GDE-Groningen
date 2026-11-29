@@ -2,7 +2,7 @@
 // stewards langs het veld, een scorebord met stand en tijd (canvas, emissive), lichtmasten (emissive, geen PointLights), rookbommen en vuurwerk bij een doelpunt
 // (twee Points met vaste plafonds), kraampjes buiten en supporters die op een wedstrijddag naar het stadion lopen. De beslissingen staan puur in stadiumcrowd.js
 // (aantallen per gelegenheid en kwaliteit, reacties, golf), de toestand en het geluid in stadiumlive.js. Alleen in de buurt actief: verder dan NEAR_M staat er niets,
-// tussen ACTIVE_M en NEAR_M staat het publiek stil, binnen ACTIVE_M beweegt het. Een zachte deining voor een kwart van de figuren per beeld; bij een doelpunt of de golf alles op 20 Hz.
+// tussen ACTIVE_M en NEAR_M staat het publiek stil, binnen ACTIVE_M beweegt het. Een zachte deining voor een kwart van de figuren om het derde beeld; bij een doelpunt of de golf alles op 20 Hz.
 // Samen spelen: puur beeld uit klok + zaad (gelijk voor iedereen); de reactie volgt het wedstrijdevent dat elke machine zelf ziet.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { STADIUM, ROLE, SKIN, NEAR_M, ACTIVE_M, occupants, capFor, fireworkCapFor, particleAt, FX_LIFE, REACT, poseOf, reactionBusy, boardLines, walkersFor, walkerAt,
@@ -37,11 +37,11 @@ function merge(list) {
 }
 export function figureGeometries() {
   return {
-    torso: merge([box(0.46, 0.56, 0.28, 0, 0.82, 0), box(0.54, 0.14, 0.3, 0, 1.04, 0)]),
+    torso: box(0.5, 0.64, 0.28, 0, 0.8, 0),
     head: box(0.22, 0.24, 0.22, 0, 1.28, 0.02),
     legs: merge([box(0.36, 0.16, 0.5, 0, 0.18, 0.22, 0x2b3544), box(0.32, 0.46, 0.16, 0, -0.05, 0.46, 0x2b3544)]),
     arms: merge([box(0.1, 0.5, 0.1, -0.29, -0.25, 0), box(0.1, 0.5, 0.1, 0.29, -0.25, 0)]),
-    scarf: merge([box(0.3, 0.1, 0.34, 0, 1.06, 0.01, 0xf2f2ee), box(0.12, 0.38, 0.04, 0.07, 0.84, 0.16, 0x1f8a4c), box(0.12, 0.1, 0.045, 0.07, 0.8, 0.16, 0xf2f2ee)]),
+    scarf: merge([box(0.3, 0.1, 0.34, 0, 1.06, 0.01, 0xf2f2ee), box(0.12, 0.38, 0.04, 0.07, 0.84, 0.16, 0x1f8a4c)]),
   };
 }
 export const FIGURE_TRIANGLES = () => Object.values(figureGeometries()).reduce((n, g) => n + g.index.count / 3, 0);
@@ -259,7 +259,8 @@ export function updateStadium3D(scene, world, dt, quality = 'hoog') {
     for (let i = 0; i < nF; i++) writeFigure(s, i, now);
     for (let i = 0; i < s.vst; i++) writeFigure(s, o.nFans + i, now);
   } else {
-    // zachte deining: een kwart van de figuren per beeld (s.phase loopt 0..3)
+    // zachte deining: een kwart van de figuren, om het derde beeld (s.phase loopt 0..3): elke figuur ververst ongeveer 5 keer per seconde, genoeg voor een lichte wiegbeweging
+    s.tickN = (s.tickN || 0) + 1; if (s.tickN % 3) return;
     s.phase = (s.phase + 1) & 3;
     for (let i = s.phase; i < nF; i += 4) writeFigure(s, i, now);
   }
