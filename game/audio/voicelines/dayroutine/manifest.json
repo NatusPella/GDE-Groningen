@@ -10,5 +10,453 @@
 "Anita|Hij heet Gisteren. Hij blijft.": {
 "src": "Anita_1c064827.mp3",
 "dur": 3.12
+},
+"Anita|Koffie staat op het fornuis. Niet aanraken, ik ben nog niet wakker.": {
+"src": "Anita_5ab74149.mp3",
+"dur": 3.6
+},
+"Tammo|Je bent al een uur bezig met het rooster op de koelkast.": {
+"src": "Tammo_79be4c24.mp3",
+"dur": 3.23
+},
+"Anita|Dat is plannen. Plannen telt niet als wakker.": {
+"src": "Anita_c650233a.mp3",
+"dur": 2.71
+},
+"Tammo|De rode auto heeft weer een zachte band. Hij zucht, hoor je dat?": {
+"src": "Tammo_7db4f4f5.mp3",
+"dur": 4.37
+},
+"Anita|Dat is de pomp. Jij pompt, ik hou hem vast en kijk streng.": {
+"src": "Anita_b1e5eee5.mp3",
+"dur": 4.39
+},
+"Tammo|Streng kijken helpt niet.": {
+"src": "Tammo_76188bd5.mp3",
+"dur": 1.64
+},
+"Anita|Het helpt mij.": {
+"src": "Anita_1fee34e6.mp3",
+"dur": 1.73
+},
+"Anita|Pas, sleutels, telefoon. Zeg ze hardop.": {
+"src": "Anita_0a75a68a.mp3",
+"dur": 3.48
+},
+"Tammo|Pas, sleutels, telefoon.": {
+"src": "Tammo_da09afe8.mp3",
+"dur": 3.16
+},
+"Anita|En nu nog eens, voor het geval de automaat luistert.": {
+"src": "Anita_e706b2eb.mp3",
+"dur": 2.99
+},
+"Tammo|Hoor je dat? Die bel op de Grote Markt, dwars door het raam.": {
+"src": "Tammo_71e04c21.mp3",
+"dur": 3.8
+},
+"Anita|De stadsomroeper begint vroeg. Hij leest vandaag vast het weer voor.": {
+"src": "Anita_5799aff9.mp3",
+"dur": 4.02
+},
+"Tammo|Het is altijd zomer.": {
+"src": "Tammo_87c1631d.mp3",
+"dur": 1.98
+},
+"Anita|Daarom is het zo goed nieuws.": {
+"src": "Anita_81baac67.mp3",
+"dur": 1.92
+},
+"Anita|Oma Trijntje heeft gebeld. Ze vroeg of we al gegeten hadden.": {
+"src": "Anita_35ff175a.mp3",
+"dur": 3.33
+},
+"Anita|Dat zei ik ook. Ze zei: dan is het hoog tijd.": {
+"src": "Anita_579272fb.mp3",
+"dur": 4.32
+},
+"Tammo|Er ligt nog een ei van Geesje op het aanrecht. Een heel ei, zonder barst.": {
+"src": "Tammo_a478f2c3.mp3",
+"dur": 4.62
+},
+"Anita|Dat is een wonder. Laat het liggen, ik wil het een naam geven.": {
+"src": "Anita_b16bb517.mp3",
+"dur": 3.06
+},
+"Tammo|Je geeft alles een naam.": {
+"src": "Tammo_e6366229.mp3",
+"dur": 1.26
+},
+"Anita|Dit heet Heel.": {
+"src": "Anita_b174dbc4.mp3",
+"dur": 2.22
+},
+"Anita|Je ruikt nog naar suiker en frituurvet.": {
+"src": "Anita_c22830de.mp3",
+"dur": 3.36
+},
+"Tammo|Jij hebt nog een pluche beer onder je arm.": {
+"src": "Tammo_2667d1d9.mp3",
+"dur": 2.08
+},
+"Meneer Veldkamp|Moi. Mijn duiven vliegen weer naar jou toe.": {
+"src": "Meneer_Veldkamp_e324ea4d.mp3",
+"dur": 2.27
+},
+"Tammo|Ik heb niets gedaan.": {
+"src": "Tammo_3ee74223.mp3",
+"dur": 1.1
+},
+"Meneer Veldkamp|Dat zeggen ze allemaal. Ze kiezen zelf, jongen.": {
+"src": "Meneer_Veldkamp_744757ba.mp3",
+"dur": 2.7
+},
+"Berend Bos|Gips jeukt.": {
+"src": "Berend_Bos_9d18d00c.mp3",
+"dur": 1.01
+},
+"Anita|Dat hoor je vaker.": {
+"src": "Anita_b77e89b4.mp3",
+"dur": 2.28
+},
+"Berend Bos|Niemand zegt erbij dat het ook nog drie weken jeukt.": {
+"src": "Berend_Bos_2006bb49.mp3",
+"dur": 2.56
+},
+"Rikus|Het weer in Grunn: zon, een beetje wind en een meeuw met plannen.": {
+"src": "Rikus_60e8c578.mp3",
+"dur": 4.59
+},
+"Rikus|Neem je fiets mee. Houd je frikandel vast.": {
+"src": "Rikus_1f85f3c0.mp3",
+"dur": 2.6
+},
+"Duivenmelker Bert|Er is er één vandaag niet teruggekomen. Hij had een afspraak, zeg ik.": {
+"src": "Duivenmelker_Bert_29aa38e8.mp3",
+"dur": 3.0
+},
+"Tammo|Met wie?": {
+"src": "Tammo_1959a2f6.mp3",
+"dur": 0.68
+},
+"Duivenmelker Bert|Dat vertelt hij mij niet. Dat vertelt hij alleen de wind.": {
+"src": "Duivenmelker_Bert_b3ced759.mp3",
+"dur": 3.51
+},
+"Sjoerd|Wie zei dat wind tegen ook een voordeel kan zijn?": {
+"src": "Sjoerd_d97b3bec.mp3",
+"dur": 3.0
+},
+"Anita|Jij. Gisteren. Zeven keer.": {
+"src": "Anita_99974a0e.mp3",
+"dur": 3.56
+},
+"Sjoerd|Dan was het nog waar ook.": {
+"src": "Sjoerd_d1bda763.mp3",
+"dur": 1.54
+},
+"Chauffeur Dries Oltmans|Mevrouw Wassink wil weten of de koffiekan ook mee mag naar Winsum.": {
+"src": "Chauffeur_Dries_Oltmans_9009cc8f.mp3",
+"dur": 3.51
+},
+"Mevrouw Wassink|Niet de kan. De koffie.": {
+"src": "Mevrouw_Wassink_51b67c9c.mp3",
+"dur": 1.72
+},
+"Chauffeur Dries Oltmans|Dat is een andere discussie.": {
+"src": "Chauffeur_Dries_Oltmans_10610ea7.mp3",
+"dur": 1.41
+},
+"Oma Trijntje|Kind, je loopt te snel. De stad loopt weg als je rent.": {
+"src": "Oma_Trijntje_354f0f2f.mp3",
+"dur": 3.83
+},
+"Anita|Hij blijft staan, Oma.": {
+"src": "Anita_3bdef90f.mp3",
+"dur": 3.33
+},
+"Oma Trijntje|Dat zeggen ze ook van de Martinitoren, en toch heb ik hem een keer zien wiebelen.": {
+"src": "Oma_Trijntje_df94d2b2.mp3",
+"dur": 4.03
+},
+"Meneer Veldkamp|Kun je een zakje graan van de kiosk naar mijn galerij brengen? Mijn knie zegt nee.": {
+"src": "Meneer_Veldkamp_e41ea188.mp3",
+"dur": 4.85
+},
+"Meneer Veldkamp|Het is dichtbij, en ik betaal met een glimlach en vijftien euro.": {
+"src": "Meneer_Veldkamp_cffed94f.mp3",
+"dur": 4.08
+},
+"Duivenmelker Bert|Een ring voor de poot van een jonge duif. Hij ligt bij het loket bij het station. Haal je hem voor me?": {
+"src": "Duivenmelker_Bert_e945dad5.mp3",
+"dur": 5.48
+},
+"Duivenmelker Bert|Niet bukken met je hoofd omhoog. Hij laat zich niet vangen door haast.": {
+"src": "Duivenmelker_Bert_0c85e193.mp3",
+"dur": 4.2
+},
+"Sjoerd|Mijn bandenplakset ligt bij de fietsenwinkel. Neem je hem mee naar het Academiegebouw? Ik sta daar klaar met een lekke band.": {
+"src": "Sjoerd_a34ff376.mp3",
+"dur": 6.27
+},
+"Sjoerd|Je ziet me wel. Ik ben degene die wijst.": {
+"src": "Sjoerd_c263e898.mp3",
+"dur": 2.7
+},
+"Oma Trijntje|Ik heb de sleutel van de schuur bij de buurvrouw laten liggen. Haal je hem, schat?": {
+"src": "Oma_Trijntje_6d2b87a1.mp3",
+"dur": 3.75
+},
+"Oma Trijntje|Vraag niet waarom hij daar ligt. Dat is een verhaal van veertig jaar.": {
+"src": "Oma_Trijntje_52c87560.mp3",
+"dur": 3.89
+},
+"Geesje|Een doos eieren, op de fiets of in de auto, naar het kerkplein. Als ze heel blijven geef ik je extra.": {
+"src": "Geesje_d7bf1119.mp3",
+"dur": 5.98
+},
+"Geesje|Blijven ze niet heel, dan is het een omelet. Ook goed.": {
+"src": "Geesje_757898e2.mp3",
+"dur": 3.26
+},
+"Chauffeur Dries Oltmans|Mijn koffiekan staat nog bij de halte. Brengen? Liefst vóór de laatste bus.": {
+"src": "Chauffeur_Dries_Oltmans_be834494.mp3",
+"dur": 4.42
+},
+"Chauffeur Dries Oltmans|Mijn rug zegt: ga zitten. De bus zegt: rijden. Ik luister naar niemand.": {
+"src": "Chauffeur_Dries_Oltmans_40ba321d.mp3",
+"dur": 5.55
+},
+"Tammo|Dat noem ik gezellig.": {
+"src": "Tammo_a5f49d83.mp3",
+"dur": 1.23
+},
+"Anita|Dat noem ik huur.": {
+"src": "Anita_229e3a25.mp3",
+"dur": 1.44
+},
+"Anita|We tellen het nog een keer. Voor de zekerheid.": {
+"src": "Anita_e9f8cbd3.mp3",
+"dur": 2.94
+},
+"Tammo|Het is meer geworden.": {
+"src": "Tammo_4f2e3dc9.mp3",
+"dur": 1.03
+},
+"Anita|Dat zeg ik nooit hardop. Dan schrikt het.": {
+"src": "Anita_af30b7a0.mp3",
+"dur": 2.97
+},
+"Tammo|Waar is die foto van de Kiezelweek? Met die pen.": {
+"src": "Tammo_5c37eab9.mp3",
+"dur": 3.24
+},
+"Anita|In de la. Onder de autopapieren.": {
+"src": "Anita_57e67477.mp3",
+"dur": 2.79
+},
+"Tammo|Je weet altijd waar het ligt.": {
+"src": "Tammo_832485da.mp3",
+"dur": 1.71
+},
+"Anita|Jij weet niet eens waar de la ligt.": {
+"src": "Anita_f1616e0e.mp3",
+"dur": 3.8
+},
+"Anita|Oma heeft ons op het prikbord gezet. Twee keer.": {
+"src": "Anita_bf109096.mp3",
+"dur": 3.11
+},
+"Tammo|Waarom twee keer?": {
+"src": "Tammo_e2f51ff0.mp3",
+"dur": 1.13
+},
+"Anita|Eén keer als gasten en één keer als familie, zegt ze. Ze lacht erbij.": {
+"src": "Anita_b585ff8a.mp3",
+"dur": 4.77
+},
+"Tammo|Van hier zie je de lampjes van de kermis nog.": {
+"src": "Tammo_f8b0b75d.mp3",
+"dur": 2.46
+},
+"Anita|Ze zijn eigenlijk al uit. Dit is de herinnering.": {
+"src": "Anita_7b3f4f8c.mp3",
+"dur": 4.01
+},
+"Tammo|Dan is het een mooie herinnering.": {
+"src": "Tammo_66e07c8d.mp3",
+"dur": 1.98
+},
+"Anita|Hoor je de laatste trein? Dat is half elf.": {
+"src": "Anita_832edf6d.mp3",
+"dur": 3.01
+},
+"Tammo|Je kent het hele spoor.": {
+"src": "Tammo_c543d496.mp3",
+"dur": 1.4
+},
+"Anita|Het is het enige dat altijd op tijd komt.": {
+"src": "Anita_4a8fe878.mp3",
+"dur": 2.64
+},
+"Anita|Kijk. Een wagen met een luik, en daar staat een rij mensen.": {
+"src": "Anita_69b83b15.mp3",
+"dur": 3.91
+},
+"Tammo|Dat is een bierviltje.": {
+"src": "Tammo_8bfbd8b7.mp3",
+"dur": 1.1
+},
+"Anita|Dit is een tekening.": {
+"src": "Anita_bac3866c.mp3",
+"dur": 3.46
+},
+"Tammo|Waarom staat er een rij?": {
+"src": "Tammo_4b995c53.mp3",
+"dur": 1.31
+},
+"Anita|Omdat het smaakt. Meer plan heb ik niet.": {
+"src": "Anita_dbd189ce.mp3",
+"dur": 2.38
+},
+"Tammo|Prima. Dan hang ik hem op.": {
+"src": "Tammo_8b895e3f.mp3",
+"dur": 1.43
+},
+"Tammo|Hij rijdt niet, hij heeft een bui.": {
+"src": "Tammo_ac93d74e.mp3",
+"dur": 1.98
+},
+"Anita|Hij heeft een gat.": {
+"src": "Anita_9c9a3ca6.mp3",
+"dur": 1.22
+},
+"Tammo|Dat is precies hetzelfde.": {
+"src": "Tammo_197fec08.mp3",
+"dur": 1.28
+},
+"Anita|Ik heb een pomp. Ik haal de pomp. Jij blijft hier staan en kijkt verdrietig.": {
+"src": "Anita_afe54c2f.mp3",
+"dur": 4.43
+},
+"Tammo|Dat kan ik.": {
+"src": "Tammo_630b1293.mp3",
+"dur": 0.79
+},
+"Beppe|Roeren, jong. Niet kijken, roeren.": {
+"src": "Beppe_b7a24a1a.mp3",
+"dur": 2.67
+},
+"Tammo|Wat zit er in?": {
+"src": "Tammo_1fcc99aa.mp3",
+"dur": 0.85
+},
+"Beppe|Tijd. En een beetje selderij.": {
+"src": "Beppe_40abeb3c.mp3",
+"dur": 1.92
+},
+"Tammo|En het geheim?": {
+"src": "Tammo_c3a0b38c.mp3",
+"dur": 1.01
+},
+"Beppe|Dat is dat ik het nooit opschrijf.": {
+"src": "Beppe_829e17ca.mp3",
+"dur": 2.11
+},
+"Tammo|Dan onthoud ik het.": {
+"src": "Tammo_ac03719c.mp3",
+"dur": 0.91
+},
+"Beppe|Dat is het geheim.": {
+"src": "Beppe_0fe392fc.mp3",
+"dur": 1.21
+},
+"Tammo|Mijn pen.": {
+"src": "Tammo_9087cc36.mp3",
+"dur": 0.68
+},
+"Anita|Onze pen.": {
+"src": "Anita_a522af48.mp3",
+"dur": 1.29
+},
+"Tammo|Het is mijn pen, het zit mijn naam op.": {
+"src": "Tammo_5202f514.mp3",
+"dur": 2.2
+},
+"Anita|Dan zet ik de mijne erbij.": {
+"src": "Anita_3010282a.mp3",
+"dur": 3.16
+},
+"Tammo|Dat is een slecht plan.": {
+"src": "Tammo_240e038d.mp3",
+"dur": 1.4
+},
+"Anita|Dat is precies waarom het werkt.": {
+"src": "Anita_6a0608c7.mp3",
+"dur": 3.16
+},
+"Meneer Veldkamp|Opa, waarom kijkt Bert altijd omhoog?": {
+"src": "Meneer_Veldkamp_fe01cdba.mp3",
+"dur": 3.12
+},
+"Duivenmelker Bert|Omdat ze daar zijn, jongen.": {
+"src": "Duivenmelker_Bert_b67e4f85.mp3",
+"dur": 1.77
+},
+"Meneer Veldkamp|Wie?": {
+"src": "Meneer_Veldkamp_261740cc.mp3",
+"dur": 0.47
+},
+"Duivenmelker Bert|Iedereen die ooit is weggegaan, en toch terugkomt.": {
+"src": "Duivenmelker_Bert_162065ff.mp3",
+"dur": 3.85
+},
+"Meneer Veldkamp|Dat zijn duiven.": {
+"src": "Meneer_Veldkamp_36ff4348.mp3",
+"dur": 1.38
+},
+"Duivenmelker Bert|Dat zeg ik ook.": {
+"src": "Duivenmelker_Bert_5f6f7266.mp3",
+"dur": 1.0
+},
+"Oma Trijntje|Schrijf maar, kind. Iedereen die ooit binnenkwam komt erop.": {
+"src": "Oma_Trijntje_ed424d8f.mp3",
+"dur": 4.49
+},
+"Anita|Ook de postbode?": {
+"src": "Anita_00b6cec1.mp3",
+"dur": 1.59
+},
+"Oma Trijntje|Vooral de postbode.": {
+"src": "Oma_Trijntje_e0289317.mp3",
+"dur": 1.44
+},
+"Anita|Waarom?": {
+"src": "Anita_8674fca6.mp3",
+"dur": 1.37
+},
+"Oma Trijntje|Die weet wie wel en wie niet thuis is. Dat noem ik een vriend.": {
+"src": "Oma_Trijntje_5a2a1870.mp3",
+"dur": 3.84
+},
+"Chauffeur Dries Oltmans|Goedenavond. Dries Oltmans. Eerste rit.": {
+"src": "Chauffeur_Dries_Oltmans_5958b037.mp3",
+"dur": 2.68
+},
+"Mevrouw Wassink|Rij maar rustig. Ik heb nog niets te doen.": {
+"src": "Mevrouw_Wassink_e444069d.mp3",
+"dur": 2.7
+},
+"Chauffeur Dries Oltmans|Dan rijden we twee uur.": {
+"src": "Chauffeur_Dries_Oltmans_abce0e05.mp3",
+"dur": 1.55
+},
+"Meneer Veldkamp|Bert zegt dat jij zijn duiven kent. Ik heb niets gezegd.": {
+"src": "Meneer_Veldkamp_40dc19e9.mp3",
+"dur": 3.19
+},
+"een buschauffeur|Moi, collega. Je rijdt netjes.": {
+"src": "een_buschauffeur_d70a45a6.mp3",
+"dur": 2.67
 }
 }
