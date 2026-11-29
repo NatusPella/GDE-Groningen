@@ -24,7 +24,7 @@ import { startTheme, stopTheme } from './theme.js';
 import { COW_LOADING } from './flavourlines.js';
 import { MENU_FRAME_S, getRenderer, streamPending } from './scene3d.js';
 import { makeMenuGate, GATE } from './menuready.js';
-import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue } from './gfxprofile.js';
+import { isAdvisorSampling, startGfxAdvisor, applyPreset, isDefaultGfx, firstRunMeasureDue, readAdvice, writeAdvice, presetLabel, measureAutoPreset, autoGfxValue } from './gfxprofile.js';
 import { setSetting } from './settings.js';
 import { ABOUT_HTML } from './credits.js';
 import { startLoadScreen } from './loadscreen.js';
@@ -602,7 +602,7 @@ function runBootScreen(world, opts, pending = null) {
     // first gets a short graphics measurement; everything else starts at once. A benchmark that was
     // asked for (--benchmark, or Instellingen > Beeld via a reload) runs first, on this same world.
     // --gfx-advice (FLAGS.gfxadvies): de automatische meting ook in een testrun (wegwerpprofiel), om hem in Electron te controleren
-    const firstRun = !save && (!AUTO || FLAGS.gfxadvies) && !FLAGS.autoplay && !document.hidden && isDefaultGfx() && !readAdvice();
+    const firstRun = (!AUTO || FLAGS.gfxadvies) && !FLAGS.autoplay && !document.hidden && firstRunMeasureDue({ hasSave: !!save, isDefault: isDefaultGfx(), advice: readAdvice() });
     const begin = () => {
       if (firstRun) benchmarkFirstRun(opts, () => startNew());
       else if (save) continueGame(); else startNew();

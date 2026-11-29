@@ -16,7 +16,7 @@ import { difficultyTabHtml, difficultyPaneHtml, syncDifficultyTab, stepDifficult
 import { logoHtml } from './logo.js';
 import { setPauseMenuOpen, setPauseMenuTabState, setPauseMenuControls, PRESTART_SECTIONS, keuzekaartBlokkeertMenu } from './pausestate.js';
 import { uitlegBlok, zetUitlegGlyph, startUitleg, resetUitlegNietMeer } from './uitleg.js';
-import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel } from './gfxprofile.js';
+import { PRESET_ORDER, presetLabel, PRESET_HINTS, describePreset, describeChanges, currentPreset, applyPreset, noteGfxChoiceByPlayer, getBenchResult, dismissBenchBanner, GEAR_SVG, measureAutoPreset, autoGfxNote, autoGfxLabel } from './gfxprofile.js';
 import { mountMapView, kaartUitlegSluiten, kaartReisPopupSluiten, kaartPlekkaartSluiten, kaartToets, setMapActive, setMapCloseHandler, setMapView, getDiscoveredRatio, setMapTeleport } from './mapview.js';
 import { mountOnlineInstelling, isOnlineStartOpen } from './onlineconsentui.js';
 import { isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
@@ -1165,7 +1165,7 @@ export function initPauseMenu(w) {
     const fold = e.target.closest('[data-fold]');
     if (fold) { toggleFold(fold); return; }
     const pb = e.target.closest('[data-preset-btn]');
-    if (pb) { applyPreset(pb.dataset.presetBtn); syncControls(); return; } // de voorinstellingen zijn knoppen (#435)
+    if (pb) { applyPreset(pb.dataset.presetBtn); noteGfxChoiceByPlayer(); syncControls(); return; } // de voorinstellingen zijn knoppen (#435)
     if (e.target.closest('[data-diff-reset]')) { const t = e.target; changeWithGroup(world, { type: 'reset' }, () => { handleDifficultyClick(t); syncControls(); }); return; } // wereldopties: akkoord van de groep (difficultyvote.js)
     const pick = e.target.closest('[data-pick]');
     if (pick) { stepPicker(pick.closest('.m-pk'), Number(pick.dataset.pick)); return; }
@@ -1236,6 +1236,7 @@ export function initPauseMenu(w) {
     const el = e.target;
     const value = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     setSetting(k, value);
+    noteGfxChoiceByPlayer(k);
     syncControls();
   });
   // the garage rebuilds its toolbar and the prestaties their category row on
@@ -2016,6 +2017,7 @@ function stepPicker(pk, dir) {
   if (next === i) return;
   if (pk.dataset.setting === 'difficulty') { const naar = options[next][0]; changeWithGroup(world, { type: 'level', naar }, () => { setSetting('difficulty', naar); syncControls(); }); return; } // het niveau raakt de wereld: akkoord van de groep
   setSetting(pk.dataset.setting, options[next][0]);
+  noteGfxChoiceByPlayer(pk.dataset.setting);
   syncControls();
 }
 
@@ -2422,6 +2424,7 @@ function runAction(a) {
   } else if (a === 'reset-tab-go') {
     const sub = pref.sub.settings || 'video';
     const oud = resetSettingsKeys(TAB_KEYS[sub] || []);
+    for (const k of Object.keys(oud)) noteGfxChoiceByPlayer(k); // een herstel is ook een keuze
     resetBackup = Object.keys(oud).length ? oud : null;
     syncControls();
     root.querySelector('[data-reset-confirm]').hidden = true;
