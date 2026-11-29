@@ -166,6 +166,37 @@ for (const [i, heading] of [0.4, 2.5, -1.2, 5.0, 1.0, 3.9].entries()) {
   ok(w.plane.flaps === 0 && w.plane.gear === true, 'K en G veranderen niets in de ontspannen modus');
 }
 
+// ---- het gestel gaat vanzelf in en uit (planegear.js autoGear), alleen als weergavevlag v.gear ---------------------------------------
+{
+  const v = {}; attachPlane(v, 0, 0, 0, 0);
+  const keys = new Set(['w']);
+  let ingetrokken = null, flip = 0, prev = v.gear, hoogteBijIn = null;
+  for (let t = 0; t < 40; t += dt) {
+    flyPlaneVehicle(v, dt, (k) => keys.has(k), flat, () => true, null, true);
+    if (v.gear !== prev) { flip++; prev = v.gear; if (!v.gear && ingetrokken === null) { ingetrokken = t; hoogteBijIn = v.plane.z; } }
+  }
+  ok(v.gear === false && flip === 1, `na het opstijgen trekt het gestel vanzelf in (een keer, ${flip} wissel)`);
+  ok(hoogteBijIn > 9 && hoogteBijIn < 40, `en niet voor ~10 m hoogte (${hoogteBijIn && hoogteBijIn.toFixed(1)} m)`);
+  ok(v.plane.gear === true, 'het vlieggedrag zelf (p.gear) blijft ongewijzigd');
+  // het geluid en de animatie lezen dezelfde vlag: een wisseling in de lucht is een geluid-event en de mesh volgt
+  const { gearEvent } = await import('../game/js/sfx/aircraftmap.js');
+  const { updatePlaneGear } = await import('../game/js/planegear.js');
+  ok(gearEvent(true, false, true), 'de wisseling van v.gear in de lucht speelt het gestelgeluid');
+  const m = { userData: { gearUnits: [{ rotation: { x: 0, z: 0 }, userData: { kind: 'nose', side: 1, inner: { visible: true } } }] } };
+  for (let i = 0; i < 70; i++) updatePlaneGear(m, v, dt);
+  ok(m.userData.gearT === 1, 'de animatie loopt mee naar ingetrokken');
+  // nadering: laag en langzaam, gas eraf: het gestel klapt weer uit
+  v.plane.z = 20; v.plane.speed = PLANE.stall * 1.1; v.plane.onGround = false; v.plane.vz = 0;
+  flyPlaneVehicle(v, dt, () => false, flat, () => true, null, true);
+  ok(v.gear === true, 'bij de nadering (laag en langzaam) is het gestel weer uit');
+  for (let i = 0; i < 70; i++) updatePlaneGear(m, v, dt);
+  ok(m.userData.gearT === 0, 'en de animatie klapt de poten weer uit');
+  // Pittig: de G-toets blijft het enige wat het gestel bedient
+  const w = {}; attachPlane(w, 0, 0, 0, 0);
+  for (let t = 0; t < 40; t += dt) flyPlaneVehicle(w, dt, (k) => k === 'w', flat, () => true, null, false);
+  ok(w.gear === true, 'zonder hulp trekt het gestel niet vanzelf in');
+}
+
 // ---- de landingshulp ------------------------------------------------------------------------------------------------------------------
 {
   const strip = makeStrip({ x: 1000, y: 0, heading: 0, length: 500, width: 30 });
