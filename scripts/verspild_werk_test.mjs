@@ -46,5 +46,13 @@ t('spikestrips3d: een mat erbij en weer weg tekent en ruimt nog steeds', () => {
   assert.equal(removed.length, 1, 'mat opgeruimd');
 });
 
+t('main.js: de film-stand (intro-montage, cine-hide-hud, cineQuiet) wordt per beeld een keer uitgerekend voor de tegelstroom', () => {
+  const m = bron('main.js');
+  const uitdrukking = /document\.body\.classList\.contains\('intro-montage'\) \|\| document\.body\.classList\.contains\('cine-hide-hud'\) \|\| \(world\.cineQuiet/g;
+  // een keer in de beeldlus (cineNu) en een keer in de houdersonde van setHoldProbe, die zijn eigen sleutel heeft
+  assert.ok((m.match(uitdrukking) || []).length <= 2, 'de uitdrukking staat niet voor de derde keer in main.js');
+  assert.match(m, /const cine = cineNu;/, 'cine hergebruikt cineNu');
+});
+
 console.log(fails ? `verspild_werk_test: ${fails} van ${n} mislukt` : `verspild_werk_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

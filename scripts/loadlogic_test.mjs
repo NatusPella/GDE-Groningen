@@ -1,5 +1,5 @@
 // Pure logic of the load screens (game/js/loadlogic.js):  node scripts/loadlogic_test.mjs
-import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, LOAD_STEPS, loadStepAt } from '../game/js/loadlogic.js';
+import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, LOAD_STEPS, loadStepAt, warmPlan } from '../game/js/loadlogic.js';
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 
@@ -181,6 +181,14 @@ ok(LOAD_STEPS.every((s, i) => s.label.length > 8 && (i === 0 || s.from > LOAD_ST
   const css = fs.readFileSync(new URL('../game/js/loadscreen.css', import.meta.url), 'utf8');
   const sceneSrc = fs.readFileSync(new URL('../game/js/loadscene.js', import.meta.url), 'utf8');
   ok(!/ls-tip/.test(src + sceneSrc + css) && ((src + sceneSrc).match(/class="ls-step[ "]/g) || []).length === 1, 'het laadscherm heeft één statusregel en geen tipregel');
+}
+// #1292 punt 5: de korte hop warmt de bestemming voor (kleine ring), een lange sprong en een save de volle ring
+{
+  const sn = warmPlan('snel'), tr = warmPlan('travel'), sv = warmPlan('save');
+  ok(sn.secs > 0 && Number.isFinite(sn.radius) && sn.radius >= 30 && sn.radius < 110, 'snel warmt een kleine ring voor', JSON.stringify(sn));
+  ok(tr.radius === undefined && sv.radius === undefined && tr.secs >= sn.secs, 'travel en save houden de volle ring', JSON.stringify(tr));
+  const src = fs.readFileSync(new URL('../game/js/loadscreen.js', import.meta.url), 'utf8');
+  ok(!/kind !== 'snel'\) prewarmStreamAt/.test(src) && (src.match(/warmPlan\(kind\)/g) || []).length === 2, 'het laadscherm warmt bij elke soort, ook bij een tweede sprong');
 }
 console.log(`${n - fails}/${n} loadlogic`);
 process.exit(fails ? 1 : 0);

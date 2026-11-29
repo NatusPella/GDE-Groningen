@@ -14,7 +14,7 @@ import { loadScreenHtml, missionPicture } from './loadscene.js';
 import { createGate, gateTick, fadeMs, wachtOpGastheer } from './loadgate.js';
 import { openerNaam } from './coopplayers.js';
 import { registerNoticeHold, noticeQueue } from './notifyqueue.js';
-import { JUMP_M as JM, loadKind, stepProgress, startProgress, loadPending, loadStepAt, easeBar, setLoadHold, retargetProgress } from './loadlogic.js';
+import { JUMP_M as JM, loadKind, stepProgress, startProgress, loadPending, loadStepAt, easeBar, setLoadHold, retargetProgress, warmPlan } from './loadlogic.js';
 
 export const JUMP_M = JM;
 
@@ -92,7 +92,7 @@ export function startLoadScreen(world, opts = {}) {
   // aankomt en het voorwerk daarvan kwamen pas daarna, zodat de wereld na het
   // laadscherm nog seconden traag bleef. De straal is de boot van de prewarm-lus
   // (PREWARM_R, 110 m) met een lange looptijd: het scherm dekt de eerste frames.
-  if (kind !== 'snel') prewarmStreamAt(x, y, 30);
+  { const w = warmPlan(kind); prewarmStreamAt(x, y, w.secs, w.radius); } // #1292 punt 5: ook de korte hop warmt een kleine ring
   const wasPaused = !!world.uiPaused;
   world.uiPaused = true;
   setLoadHold(world, 'laadscherm', true); // phone.js refreshPause keeps uiPaused on while this hold stands
@@ -169,7 +169,7 @@ export function startLoadScreen(world, opts = {}) {
   // a second jump while the screen is up: warm the new place and wait for it (watchJumps)
   const retarget = (nx, ny) => {
     if (ended) return;
-    if (kind !== 'snel') prewarmStreamAt(nx, ny, 30);
+    { const w = warmPlan(kind); prewarmStreamAt(nx, ny, w.secs, w.radius); }
     prog = retargetProgress(prog);
     t0 = performance.now();
   };
