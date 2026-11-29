@@ -93,6 +93,12 @@ export const SPEAKER_TABLE = {
   SANDER: sp('sander', 'Sander Poelman'),
   'HOOFDAGENT WOLTHUIS': sp('hilda', 'Hoofdagent Wolthuis'),
   HAYO: sp('hayo', 'Hayo Prins'),
+  // de stad als derde hoofdpersoon (gebied stad, #1383, 29-11): geen opnames (docs/verhaal/TTS-NIEUW-29-11-stad.md)
+  KOOS: sp('koos', 'Koos Zijlema'),
+  HIDDE: sp('hidde', 'Hidde Stelling'),
+  FLORIS: sp('floris', 'Floris Veltman'),
+  BOELENS: sp('boelens', 'Mevrouw Boelens'),
+  WIERSMA: sp('wiersma', 'Mevrouw Wiersma'),
   // voetbal (09-script-voetbal.md, #1374): geen opnames
   ALBERT: sp('albert', 'Albert Teuben'),
   EPPO: sp('eppo', 'Eppo Rozema'),

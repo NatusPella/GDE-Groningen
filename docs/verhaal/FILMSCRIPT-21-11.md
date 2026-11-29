@@ -206,6 +206,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - Naamkaart: DUIVENMELKER BERT bij zijn eerste regel.
   - praat: Duivenmelker Bert, Tammo, Tessa
 
+**Sequentie h3-koos: De visboer van de Vismarkt** (activiteit; speler-protagonist Tammo)
+
+- **h3-koos** BUITEN – STAD, VISMARKT – DAG · De visboer van de Vismarkt · cutscene of gespeeld in de missie
+  - Naamkaart: KOOS ZIJLEMA bij zijn eerste regel.
+  - praat: Tessa, Koos Zijlema, Tammo
+
 **Sequentie M05: Wind tegen, beide kanten op** (missie kei; speler-protagonist Tammo)
 
 - **M05.1** BINNEN – STAD, ACADEMIEGEBOUW – MIDDAG · Wind tegen, beide kanten op: intro · cutscene of gespeeld in de missie
@@ -224,6 +230,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **R1.2** BUITEN – STAD – DAG · Nachtstreek, zondagavond · radio
   - praat: Rikus
 
+**Sequentie h3-fiets: Hidde en de kromme trapper** (activiteit; speler-protagonist Tammo)
+
+- **h3-fiets** BUITEN – STAD, RADEMARKT – DAG · De fietsenmaker aan de Rademarkt · cutscene of gespeeld in de missie
+  - Naamkaart: HIDDE STELLING bij zijn eerste regel.
+  - praat: Tammo, Hidde Stelling, Tessa
+
 **Sequentie N10: Een middag op het terras** (activiteit; speler-protagonist Tammo)
 
 - **N10** BUITEN – STAD, GROTE MARKT – MIDDAG · Een middag op het terras · cutscene of gespeeld in de missie
@@ -235,6 +247,24 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h3-kiezelweek** BUITEN – STAD, ACADEMIEGEBOUW – DAG · De Kiezelweek, vijf jaar geleden · cutscene of gespeeld in de missie
   - flashback. Tekst in de hoek van het beeld: VIJF JAAR GELEDEN. Warm licht, de eerste dag van de Kiezelweek, een introductieweek voor eerstejaars. Op de trap van het Academiegebouw staat een rij nieuwe studenten met een st
   - praat: Tammo, Tessa
+
+**Sequentie h3-borrel: De borrelcommissie** (activiteit; speler-protagonist Tammo)
+
+- **h3-borrel** BUITEN – STAD, EBBINGEKWARTIER – DAG · De borrelcommissie · cutscene of gespeeld in de missie
+  - Naamkaart: FLORIS VELTMAN bij zijn eerste regel.
+  - praat: Tessa, Floris Veltman, Tammo
+
+**Sequentie h3-concierge: Het prikbord van de Oosterpoort** (activiteit; speler-protagonist Tammo)
+
+- **h3-concierge** BUITEN – STAD, DE OOSTERPOORT – DAG · Het prikbord van de Oosterpoort · cutscene of gespeeld in de missie
+  - Naamkaart: MEVROUW BOELENS bij haar eerste regel.
+  - praat: Tammo, Mevrouw Boelens, Tessa
+
+**Sequentie h3-plantsoen: Een deken in het Noorderplantsoen** (activiteit; speler-protagonist Tammo)
+
+- **h3-plantsoen** BUITEN – STAD, NOORDERPLANTSOEN – DAG · Een deken in het Noorderplantsoen · cutscene of gespeeld in de missie
+  - Naamkaart: MEVROUW WIERSMA bij haar eerste regel.
+  - praat: Tessa, Tammo, Mevrouw Wiersma
 
 **Sequentie N8: Een avond bij Oma** (activiteit; speler-protagonist Tammo)
 
@@ -1249,8 +1279,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 51 | 56 | 34 | 33 | 44 | 21 |
-| Tammo | 51 | 54 | 35 | 32 | 36 | 23 |
+| Tessa | 56 | 56 | 34 | 33 | 44 | 21 |
+| Tammo | 56 | 54 | 35 | 32 | 36 | 23 |
 | Jelle Terpstra | 5 | 15 | 12 | 8 | 15 | 4 |
 | Rikus | 10 | 5 | 4 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 14 | 11 | 8 |
@@ -1298,6 +1328,11 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Geert |  |  | 2 |  |  |  |
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
+| Koos Zijlema | 1 |  |  |  |  |  |
+| Hidde Stelling | 1 |  |  |  |  |  |
+| Floris Veltman | 1 |  |  |  |  |  |
+| Mevrouw Boelens | 1 |  |  |  |  |  |
+| Mevrouw Wiersma | 1 |  |  |  |  |  |
 | Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
 | Jaap Roorda |  |  |  |  |  | 1 |

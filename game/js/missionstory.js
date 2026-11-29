@@ -138,6 +138,12 @@ export const NPC = {
   // hoofdstuklijn 28-11 (H2 en H3, bijbel 01 2.2): de rivaal in het neon gilet, de hoofdagent met het te grote petje, de omroeper in rood en wit
   sander: { name: 'Sander Poelman', shirt: 0xff6a1a, skin: SKIN.woodLight, variant: 'male', seed: 6140 },
   hilda: { name: 'Hoofdagent Wolthuis', shirt: 0x1f3a6e, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
+  // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
+  koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6160, look: { build: 'heavy' } },
+  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
+  floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
+  boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6163, hairStyle: 'bun', look: { age: 'old' } },
+  wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6164, look: { age: 'old' } },
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },
   // de invalbeurt (careerdebut_football.js, #1374): de voorzitter van De Hoekers, met sjaal en ledenlijst
   albert: { name: 'Albert Teuben', shirt: 0x7a3a3a, skin: SKIN.woodMid, variant: 'male', seed: 6132, look: { age: 'old' } },

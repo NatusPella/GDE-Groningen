@@ -457,5 +457,171 @@ S.N4 = {
   wide: WIDE([5.8, -4.6, 3.0], [4.6, -3.8, 2.5], 'mid:tessa,tammo@1.3'),
 };
 
+// --- gebied stad (#1383, 29-11): vijf gewone dagen in de stad, elk met één nieuw bijfiguur ---------------------------------------
+// Koos Zijlema, de visboer van de Vismarkt: alles weten en niets zeggen; de brief van de Commissie onder de weegschaal.
+S['h3-koos'] = {
+  fx: [{ t: 1.0, fx: 'naam', text: 'Koos Zijlema, visboer', dur: 2.8 }],
+  place: { at: [53.21743, 6.56552], facing: -51 },
+  fit: { radii: [3, 6, 9] },
+  light: 'dag',
+  coverage: 'ots',
+  cast: {
+    koos: { key: 'koos', at: [4.4, 0.0], face: 180, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
+  },
+  props: {
+    kraam: { kind: 'marktkraam', at: [5.4, 2.8, 0], face: 180 },
+    prijzen: { kind: 'krijtbord', at: [5.0, -2.2, 0], face: 180 },
+    krat: { kind: 'krat', at: [3.7, 1.7, 0], face: 200 },
+    brief: { kind: 'briefje', at: [4.2, 0.3, 1.1], hidden: true },
+  },
+  open: [{ actor: 'koos', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:koos' }, { actor: 'tammo', face: 'actor:koos' }],
+  beats: [
+    { on: 1, actor: 'koos', anim: 'talk' },
+    { on: 3, actor: 'koos', anim: 'shrug' },
+    { on: 4, actor: 'tessa', anim: 'hips' },
+    // hij tilt de weegschaal op: de brief van de Commissie met de stempel
+    { on: 5, dt: 1.4, prop: 'brief', show: true },
+    { on: 6, actor: 'koos', anim: 'point' },
+    { on: 7, actor: 'tammo', anim: 'point' },
+    { on: 8, actor: 'koos', anim: 'shrug' },
+    { on: 9, actor: 'tessa', anim: 'hips' },
+    { on: 10, actor: 'koos', anim: 'nod' },
+  ],
+  shots: [],
+  wide: WIDE([-4.2, 4.2, 3.0], [-2.6, 3.2, 2.4], 'mid:koos,tessa@1.3'),
+};
+
+// Hidde Stelling, de fietsenmaker aan de Rademarkt: een fiets is een gesprek met de weg; wijst naar het fietsendepot.
+S['h3-fiets'] = {
+  fx: [{ t: 1.0, fx: 'naam', text: 'Hidde Stelling, fietsenmaker', dur: 2.8 }],
+  place: { at: [53.21538, 6.57192], facing: 90 },
+  fit: { radii: [3, 6, 9] },
+  light: 'dag',
+  coverage: 'ots',
+  cast: {
+    hidde: { key: 'hidde', at: [3.8, 0.3], face: 185, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
+  },
+  props: {
+    fiets: { kind: 'fiets', at: [3.0, -1.7, 0], face: 90 },
+    rek: { kind: 'fietsenrek', at: [5.2, 2.6, 0], face: 180 },
+    krat: { kind: 'krat', at: [4.6, -2.4, 0], face: 160 },
+  },
+  open: [{ actor: 'hidde', face: 'prop:fiets' }, { actor: 'tessa', face: 'prop:fiets' }, { actor: 'tammo', face: 'actor:hidde' }],
+  beats: [
+    { on: 0, actor: 'tammo', anim: 'point' },
+    { on: 1, actor: 'hidde', face: 'actor:tessa' },
+    { on: 1, dt: 0.3, actor: 'hidde', anim: 'talk' },
+    { on: 2, actor: 'tessa', anim: 'shrug' },
+    { on: 3, actor: 'hidde', anim: 'shrug' },
+    { on: 4, actor: 'hidde', face: 'prop:fiets' },
+    { on: 4, dt: 0.3, actor: 'hidde', anim: 'point' },
+    { on: 5, actor: 'tammo', anim: 'nod' },
+    { on: 6, actor: 'hidde', face: 'actor:tammo' },
+    { on: 8, actor: 'hidde', anim: 'point' },
+  ],
+  shots: [],
+  wide: WIDE([-4.2, 4.6, 3.0], [-2.6, 3.4, 2.4], 'mid:hidde,tessa@1.3'),
+};
+
+// Floris Veltman, voorzitter van de borrelcommissie: een vergadertafel op de stoep, een agenda voor een borrel.
+S['h3-borrel'] = {
+  fx: [{ t: 1.0, fx: 'naam', text: 'Floris Veltman, borrelcommissie', dur: 2.8 }],
+  place: { at: [53.22348, 6.55808], facing: 20 },
+  fit: { radii: [3, 6, 9] },
+  light: 'gouden-uur',
+  coverage: 'ots',
+  cast: {
+    floris: { key: 'floris', at: [4.4, 0.0], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips', 'talk', 'nod'] },
+    notulist: { key: 'student', at: [5.2, 1.4], face: 200, anim: 'idle', bg: true },
+  },
+  props: {
+    tafel: { kind: 'koffietafel', at: [3.5, 0.0, 0], face: 180 },
+    map: { kind: 'klembord', at: [3.5, 0.5, 0.78] },
+    krat: { kind: 'krat', at: [4.8, -2.0, 0], face: 160 },
+  },
+  open: [{ actor: 'floris', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:floris' }, { actor: 'tammo', face: 'actor:floris' }, { actor: 'notulist', face: 'actor:floris' }],
+  beats: [
+    { on: 1, actor: 'floris', anim: 'talk' },
+    { on: 2, actor: 'tammo', anim: 'shrug' },
+    { on: 3, actor: 'floris', anim: 'point' },
+    { on: 5, actor: 'floris', anim: 'hips' },
+    { on: 6, actor: 'tessa', anim: 'nod' },
+    { on: 7, actor: 'tammo', anim: 'nod' },
+    { on: 7, dt: 1.2, actor: 'tessa', face: 'actor:tammo' },
+    { on: 8, actor: 'floris', anim: 'point' },
+    { on: 9, actor: 'tammo', anim: 'shake' },
+    { on: 10, actor: 'tessa', anim: 'shrug' },
+  ],
+  shots: [],
+  wide: WIDE([-4.4, 4.4, 3.0], [-2.8, 3.4, 2.4], 'mid:floris,tessa@1.3'),
+};
+
+// Mevrouw Boelens, conciërge van de Oosterpoort: het prikbord, de stempel, de orde; het affiche van Us Mem Snacks hangt er al.
+S['h3-concierge'] = {
+  fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Boelens, conciërge', dur: 2.8 }],
+  place: { at: [53.21299, 6.57626], facing: 150 },
+  fit: { radii: [3, 6, 9] },
+  light: 'avond-buiten',
+  coverage: 'ots',
+  cast: {
+    boelens: { key: 'boelens', at: [3.8, 0.4], face: 185, anim: 'idle', carry: 'stempel', gest: ['talk', 'point', 'hips', 'talk', 'shrug'] },
+  },
+  props: {
+    bord: { kind: 'prikbord', at: [5.0, 0.0, 0], face: 180 },
+    stempel: { kind: 'stempel', at: [3.8, 0.4, 1.1] },
+    affiche1: { kind: 'briefje', at: [4.9, -0.9, 1.4], face: 180 },
+    affiche2: { kind: 'briefje', at: [4.9, 0.9, 1.4], face: 180, hidden: true },
+  },
+  open: [{ actor: 'boelens', carry: 'stempel' }, { actor: 'boelens', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:boelens' }, { actor: 'tammo', face: 'actor:boelens' }],
+  beats: [
+    { on: 1, actor: 'boelens', anim: 'hips' },
+    { on: 3, actor: 'boelens', anim: 'point' },
+    // ze stempelt het affiche zonder te kijken, het glanzende affiche van Us Mem Snacks hangt al
+    { on: 4, actor: 'tammo', face: 'prop:affiche1' },
+    { on: 4, dt: 0.2, actor: 'tammo', anim: 'point' },
+    { on: 5, actor: 'boelens', anim: 'talk' },
+    { on: 7, actor: 'boelens', anim: 'point' },
+    { on: 7, dt: 2.0, prop: 'affiche2', show: true },
+    { on: 8, actor: 'tessa', anim: 'nod' },
+    { on: 9, actor: 'boelens', anim: 'hips' },
+  ],
+  shots: [],
+  wide: WIDE([-4.4, -4.4, 3.0], [-2.8, -3.4, 2.4], 'mid:boelens,tessa@1.3'),
+};
+
+// Mevrouw Wiersma, de buurvrouw met het vergrootglas: een deken in het Noorderplantsoen, twee bakjes friet, een meting in centimeters.
+S['h3-plantsoen'] = {
+  fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Wiersma, buurvrouw', dur: 2.8 }],
+  place: { at: [53.22680, 6.55858], facing: 200 },
+  fit: { radii: [3, 6, 9] },
+  light: 'gouden-uur',
+  coverage: 'ots',
+  cast: {
+    wiersma: { key: 'wiersma', at: [2.8, 3.2], face: 235, anim: 'idle', gest: ['talk', 'point', 'nod', 'talk'] },
+  },
+  props: {
+    deken: { kind: 'deken', at: [0.0, 0.0, 0], face: 0 },
+    bank: { kind: 'bank', at: [2.4, 3.9, 0], face: 200 },
+  },
+  open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }, { actor: 'wiersma', face: 'actor:tessa' }],
+  beats: [
+    { on: 0, actor: 'tessa', anim: 'talk' },
+    { on: 1, actor: 'tammo', anim: 'nod' },
+    { on: 2, actor: 'tessa', anim: 'shrug' },
+    { on: 4, actor: 'tessa', face: 'actor:wiersma' },
+    { on: 4, dt: 0.3, actor: 'tessa', anim: 'point' },
+    { on: 5, actor: 'tammo', face: 'actor:wiersma' },
+    { on: 6, actor: 'wiersma', anim: 'point' },
+    { on: 7, actor: 'tammo', anim: 'shrug' },
+    { on: 8, actor: 'wiersma', anim: 'talk' },
+    { on: 9, actor: 'tessa', anim: 'laugh' },
+    { on: 10, actor: 'wiersma', anim: 'nod' },
+    { on: 11, actor: 'tammo', face: 'actor:tessa' },
+    { on: 12, actor: 'tessa', anim: 'look' },
+  ],
+  shots: [],
+  wide: WIDE([-4.6, -2.0, 2.6], [-3.2, -1.2, 2.1], 'mid:tessa,tammo@1.0'),
+};
+
 // de ids van de scènes van dit bestand (scripts/regie_plekken_test.mjs en scripts/cutscenes_h1h3_test.mjs lezen ze)
-export const H1H3_SCENES = ['h1-vismarkt', 'N1', 'N3', 'h2-scooters', 'h2-bon', 'N4', 'h3-omroeper', 'h3-bert', 'N10', 'h3-kiezelweek', 'N8'];
+export const H1H3_SCENES = ['h1-vismarkt', 'N1', 'N3', 'h2-scooters', 'h2-bon', 'N4', 'h3-omroeper', 'h3-bert', 'N10', 'h3-kiezelweek', 'N8', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen'];
