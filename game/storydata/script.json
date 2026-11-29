@@ -11013,7 +11013,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Gisteren op de zandplaat zei je niks.",
+     "text": "Gisteren zei je bijna niks.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -11023,7 +11023,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Ik zei: groter dan een vlek.",
+     "text": "Ik zei genoeg.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,

@@ -1,1 +1,28 @@
-[]
+[
+ {
+  "key": "Anita|Gisteren zei je bijna niks.",
+  "speaker": "Anita",
+  "text": "Gisteren zei je bijna niks.",
+  "area": "K2",
+  "out": "lines",
+  "lang": "own",
+  "voice": "Callirrhoe",
+  "who": "Nederlandse vrouw, lacherig en ad rem",
+  "tag": "ongeduldig, bazig",
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+  "file": "anita/gisteren_zei_je_bijna_niks_54bc3ac6.mp3"
+ },
+ {
+  "key": "Tammo|Ik zei genoeg.",
+  "speaker": "Tammo",
+  "text": "Ik zei genoeg.",
+  "area": "K2",
+  "out": "lines",
+  "lang": "gro",
+  "voice": "Orus",
+  "who": "dry, deadpan man in his thirties",
+  "tag": "sarcastisch, zuchtend",
+  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+  "file": "tammo/ik_zei_genoeg_95ba89a9.mp3"
+ }
+]
