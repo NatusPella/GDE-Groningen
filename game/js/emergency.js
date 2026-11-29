@@ -85,7 +85,7 @@ export function updateEmergency(dt, world) {
   const p = hoofdspeler(world);
   const pv = p.inVehicle;
   const input = world.input;
-  if (input && input.wasPressed('l') && pv && pv.driver === 'player') {
+  if (input && input.wasPressed('l') && pv && pv.driver === 'player' && !pv.isPlane && !pv.isHeli) { // aircraft: L is the landing light (aircraftlightctl.js)
     if (canSiren(pv)) {
       pv.sirenOn = !pv.sirenOn;
       world.addMessage(pv.sirenOn ? 'Zwaailicht en sirene aan: opzij, opzij!' : 'Zwaailicht en sirene uit', 2.5, { key: 'siren' });
