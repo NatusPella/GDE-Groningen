@@ -30,7 +30,7 @@ import { densify, hullShellRich, boatFinish, outboardRich } from './vehicle_boat
 import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSteerParts, mopedGripSpec, scooterWheelRich } from './vehicle_scooter.js';
 import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheelRich, bikeCrankParts, bikeGripSpec, bikeStijlNaam, bikeLean, bikeHipX, bikeHipY, bikeExtras, BIKE_BB } from './vehicle_bike.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel } from './vehicle_farm.js';
-import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler } from './vehicle/indicatoranchors.js';
+import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
 
 // Low-poly vehicles. Group origin = vehicle centre at ground level (y=0),
@@ -3157,7 +3157,8 @@ function indicatorAnchors(mesh, v) {
   const skipBase = (o) => wheels.includes(o) || own.includes(o) || (typeof o.name === 'string' && o.name.startsWith('lod')) || o === mesh.userData.riderMesh;
   if (cls === 'bicycle' || cls === 'scooter' || cls === 'motorbike') {
     const tris = bodyTriangles(mesh, (o) => skipBase(o) || (o.isGroup && !o.isMesh));
-    return solveTwoWheeler(tris, cls, mesh.userData.riderGrip).map((a) => ({ ...a, parent: mesh }));
+    const two = solveTwoWheeler(tris, cls, mesh.userData.riderGrip);
+    return (two.length ? two : fallbackAnchors(cls, v.model)).map((a) => ({ ...a, parent: mesh }));
   }
   const out = [];
   const front = bodyTriangles(mesh, (o) => skipBase(o) || o === rear);
@@ -3165,7 +3166,7 @@ function indicatorAnchors(mesh, v) {
   if (rear) { // de gelede bus: de achterlichten zitten aan het achterste deel dat meedraait
     for (const a of solveEnd(bodyTriangles(rear, skipBase), cls, -1) || []) out.push({ ...a, parent: rear });
   } else for (const a of solveEnd(front, cls, -1) || []) out.push({ ...a, parent: mesh });
-  return out;
+  return out.length ? out : fallbackAnchors(cls, v.model).map((a) => ({ ...a, parent: mesh }));
 }
 export function updateIndicatorLamps(mesh, v, time) {
   let lamps = mesh.userData.indLamps;

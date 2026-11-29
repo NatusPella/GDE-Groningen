@@ -146,3 +146,22 @@ export function solveTwoWheeler(tris, cls, grip) {
   if (ty > -Infinity) for (const side of [-1, 1]) out.push({ x: minX - 0.005, y: ty - 0.04, z: side * Math.max(0.05, Math.min(tz, 0.16)), side, end: -1, maat: spec });
   return out;
 }
+
+// Terugval zonder meetbare romp (een leeg of nog niet gebouwd model): op de botsmaat van het model, zoals vóór de meting.
+export function fallbackAnchors(cls, model) {
+  const m = model || {};
+  const len = m.len || 4, wid = m.wid || 1.7;
+  const out = [];
+  if (cls === 'bicycle') {
+    for (const side of [-1, 1]) out.push({ x: 0.22, y: 1.02, z: side * 0.3, side, end: 1, maat: INDICATOR_TWO_WHEELER.bicycle });
+  } else if (cls === 'scooter' || cls === 'motorbike') {
+    for (const side of [-1, 1]) {
+      out.push({ x: len * 0.3, y: 0.95, z: side * 0.3, side, end: 1, maat: INDICATOR_TWO_WHEELER.maat });
+      out.push({ x: -len / 2 + 0.1, y: 0.7, z: side * 0.12, side, end: -1, maat: INDICATOR_TWO_WHEELER.maat });
+    }
+  } else {
+    const spec = INDICATOR_CLASSES[cls] || INDICATOR_CLASSES.car;
+    for (const side of [-1, 1]) for (const end of [1, -1]) out.push({ x: end * (len / 2 + 0.01), y: spec.y[end > 0 ? 0 : 1], z: side * (wid / 2 - 0.16), side, end, maat: spec.maat });
+  }
+  return out;
+}
