@@ -15,10 +15,7 @@ body.plane-flying #hud .hud-airdmg.on,body.heli-flying #hud .hud-airdmg.on{displ
 #hud .hud-airdmg .ah-body,#hud .hud-airdmg .ah-wing,#hud .hud-airdmg .ah-tail,#hud .hud-airdmg .ah-boom{fill:color-mix(in srgb, var(--ds-c-creme) 14%, transparent);stroke:color-mix(in srgb, var(--ds-c-creme) 40%, transparent);stroke-width:1}
 #hud .hud-airdmg circle{stroke:color-mix(in srgb, var(--ds-c-inkt) 70%, transparent);stroke-width:1.5}
 #hud .hud-airdmg circle.heel{fill:var(--mk-ok)}#hud .hud-airdmg circle.geel{fill:var(--ds-c-geel)}#hud .hud-airdmg circle.rood{fill:var(--ds-c-rood)}#hud .hud-airdmg circle.weg{fill:var(--ds-c-rood);stroke:var(--ds-c-creme)}
-#hud .hud-airdmg circle.rood,#hud .hud-airdmg circle.weg{animation:ahPuls 1.2s ease-in-out infinite}
-@keyframes ahPuls{50%{opacity:.55}}
-#hud .hud-airdmg .ah-tekst{display:block;margin-top:2px;font-size:13px;line-height:1.25}
-@media (prefers-reduced-motion: reduce){#hud .hud-airdmg circle{animation:none!important}}`;
+#hud .hud-airdmg .ah-tekst{display:block;margin-top:2px;font-size:13px;line-height:1.25}`;
 
 let el = null, sig = '';
 
@@ -35,6 +32,7 @@ function build() {
   d.className = 'hud-airdmg';
   d.setAttribute('role', 'status');
   d.setAttribute('aria-live', 'polite');
+  // ds3-uitzondering: een schemaplaatje van het toestel met gekleurde zones is een diagram, geen icoon uit icons.js
   d.innerHTML = '<svg viewBox="0 0 100 60" aria-hidden="true"></svg><span class="ah-tekst"></span>';
   hud.appendChild(d);
   return d;
