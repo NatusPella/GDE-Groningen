@@ -136,5 +136,11 @@ ok('de kaart zet en haalt tr-result-open weg', /classList\.add\('tr-result-open'
   const { formatReport } = await import('../game/js/gpudiag.js');
   ok('formatReport toont de routestrook', /Routestrook \(waakhond\): geen herstel nodig/.test(formatReport({ routeStrook: 'geen herstel nodig' })));
 }
+{
+  const { settingsLine } = await import('../game/js/gpudiag.js');
+  const regel = settingsLine({ quality: 'hoog', shadows: true, drawDistance: 'normaal', resolution: 1, autoResolution: true, zuinig: false });
+  ok('instellingenregel toont echte waarden', /quality=hoog shadows=true drawDistance=normaal resolution=1 autoResolution=true zuinig=false/.test(regel), regel);
+  ok('instellingenregel heeft nooit undefined', !/undefined/.test(settingsLine({})) && !/undefined/.test(settingsLine(null)));
+}
 console.log(fail ? `${fail} FAILED` : 'all ok');
 process.exit(fail ? 1 : 0);
