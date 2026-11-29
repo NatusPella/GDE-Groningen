@@ -18,6 +18,7 @@ import { SMS_SAY } from './smsvoice.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, addNavBadgeHider } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
+import { markerBaseY } from './beacon_base.js'; // 29-11: een baken op het water staat op het water, niet 2,3 m erboven
 import { isMissionActive, getActiveRace } from './missionquery.js';
 import { isCinematicActive, playMissionIntro, showBanner } from './cinematics.js';
 import { isShopOpen } from './shopui.js';
@@ -1020,7 +1021,7 @@ function updateBeacon(w) {
   const m = pub.active ? pub.marker : null;
   beacon.visible = !!m && navVisible;
   if (m) {
-    beacon.position.set(m.x, 0, m.y);
+    beacon.position.set(m.x, markerBaseY(w.map, m.x, m.y), m.y);
     const t = w.time;
     updateWorldMarker3D(beacon, t);
   }
@@ -1034,7 +1035,7 @@ function updateBeacon(w) {
   for (let i = 0; i < dotMeshes.length; i++) {
     const d = dotMeshes[i], p = dots[i];
     d.visible = !!p && navVisible;
-    if (p) d.position.set(p.x, (p.h ?? 2.2) + Math.sin(w.time * 3 + i) * 0.12, p.y);
+    if (p) d.position.set(p.x, markerBaseY(w.map, p.x, p.y) + (p.h ?? 2.2) + Math.sin(w.time * 3 + i) * 0.12, p.y);
   }
 }
 

@@ -2488,6 +2488,10 @@
   {
    "glob": "fieldsite",
    "reden": "Akkerplek (29-11): pure geometrie die kiest waar het werkveld van een perceel ligt, tegen de kaart van het eigen apparaat; geen wereldstate en geen netwerkbericht (de gekozen plek staat in de boerderij van de speler zelf)."
+  },
+  {
+   "glob": "beacon_base",
+   "reden": "Waypoints op het water (29-11): pure hoogteregel van een baken boven water (wateroppervlak) en de minimale straal van een doel; puur beeld en controle, geen state en geen netwerkbericht. Elke speler tekent zijn eigen baken lokaal op de wereldpositie van het doel."
   }
  ],
  "opslag": {

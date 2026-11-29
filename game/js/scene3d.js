@@ -175,6 +175,7 @@ import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
 import { surfaceLift, surfaceLiftAt, waterSurfaceAt } from './waterlevels.js';
+import { markerBaseY } from './beacon_base.js'; // 29-11: ringen en bakens op het water staan op het water
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
 import { TREE_DRAW_DIST, TREE_SLACK_M, treeNearRadius, impostorFrom } from './treelod.js';
@@ -3351,7 +3352,7 @@ export function update3D(dt, world) {
       missionMarkerMesh = buildMissionMarker3D();
       scene.add(missionMarkerMesh);
     }
-    missionMarkerMesh.position.set(world.mission.marker.x, world.mission.marker.z || 0, world.mission.marker.y);
+    missionMarkerMesh.position.set(world.mission.marker.x, markerBaseY(world.map, world.mission.marker.x, world.mission.marker.y, world.mission.marker.z), world.mission.marker.y);
     updateMissionMarker3D(missionMarkerMesh, world.time, world.mission.phase);
   } else if (missionMarkerMesh) {
     scene.remove(missionMarkerMesh);
@@ -3371,7 +3372,7 @@ export function update3D(dt, world) {
       missionWaypointDotMeshes.clear();
       world.mission.remainingWaypoints.forEach((wp, i) => {
         const mesh = buildWaypointDotMesh3D();
-        mesh.position.set(wp.x, 0.4 + (wp.z || 0), wp.y);
+        mesh.position.set(wp.x, 0.4 + markerBaseY(world.map, wp.x, wp.y, wp.z), wp.y);
         scene.add(mesh);
         missionWaypointDotMeshes.set(i, mesh);
       });

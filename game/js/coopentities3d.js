@@ -15,6 +15,7 @@ import { syncVehicleDoors } from './vehicledoors3d.js';
 import { standVers, MISC_DEUREN, leesDeuren, gastDoelen } from './coopextra.js';
 import { doelMarker } from './coopmissie.js';
 import { buildWorldMarker3D, setWorldMarkerKind, updateWorldMarker3D, disposeWorldMarker3D } from './worldmarker3d.js';
+import { markerBaseY } from './beacon_base.js';
 import { WATER_Y } from './util.js';
 import { surfaceLiftAt } from './waterlevels.js';
 import { gladBoot, kiesEigenBoot, deiningBoot, bootBlijft } from './coopboot.js';
@@ -45,6 +46,8 @@ const mat = (c) => (MATS[c] ||= new THREE.MeshStandardMaterial({ color: c, rough
 const grondY = (world, x, y) => {
   try { return world.map && world.map.groundHeightAt && world.map.elev && world.map.elev.has ? world.map.groundHeightAt(x, y) : 0; } catch (e) { return 0; }
 };
+// De hoogte waarop een baken staat: op het water het wateroppervlak (29-11), anders de grond.
+const bakenY = (world, x, y) => { const w = markerBaseY(world.map, x, y); return w < 0 ? w : grondY(world, x, y); };
 // Staat dit doel bij een garage of pomp? Een gast heeft dezelfde kaart als de host, dus de garages van de kaart
 // (meta.garages en meta.fuel) staan ook bij hem; zo krijgt de spuitdienst van een opdracht het garageteken.
 function bijGarage(world, x, y, m) {
@@ -324,7 +327,7 @@ export function syncHostEntities(world, dt = 1 / 60) {
     if (!doelBaken) { doelBaken = buildWorldMarker3D('goal'); scene.add(doelBaken); }
     doelBaken.visible = true;
     setWorldMarkerKind(doelBaken, dm.soort); // 'goal', of 'garage' bij de spuitdienst
-    doelBaken.position.set(dm.x, grondY(world, dm.x, dm.y), dm.y);
+    doelBaken.position.set(dm.x, bakenY(world, dm.x, dm.y), dm.y);
     updateWorldMarker3D(doelBaken, klok);
   } else if (doelBaken) doelBaken.visible = false;
   // het beginpunt van de volgende opdracht van wie het spel opende: dezelfde gele marker die de gastheer ziet, en pas
@@ -337,7 +340,7 @@ export function syncHostEntities(world, dt = 1 / 60) {
   if (startBaken) {
     startBaken.visible = !!start;
     if (start) {
-      startBaken.position.set(start.x, grondY(world, start.x, start.y), start.y);
+      startBaken.position.set(start.x, bakenY(world, start.x, start.y), start.y);
       updateWorldMarker3D(startBaken, klok);
       const p = hoofdspeler(world);
       if (p && Math.hypot(start.x - p.x, start.y - p.y) < 25 && world.time - startHint > 40 && world.addMessage) { startHint = world.time; world.addMessage(startHintTekst(), 5); }

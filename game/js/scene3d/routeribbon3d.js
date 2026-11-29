@@ -15,6 +15,7 @@ import { SIDEWALK_EXTRA } from '../roadsurface.js';
 import { ribbonAlpha, routeOffRoad } from '../routeribbon.js';
 import { ribbonFault, needsAlphaFloor, noteRibbonRepair, RIBBON_ALPHA_FLOOR } from '../pathribbonwatch.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from '../worldmarker3d.js';
+import { markerBaseY } from '../beacon_base.js';
 import { updateWaymarkers3D, routeColor } from '../waymarkers3d.js';
 import { isAirCraft } from '../airguide.js';
 import { keepRight, resamplePath } from '../pathlane.js';
@@ -216,7 +217,7 @@ export function updateRouteRibbon3D(dt, world) {
       scene.add(waypointBeacon);
     }
     waypointBeacon.visible = true;
-    waypointBeacon.position.set(wp.x, wp.z || 0, wp.y);
+    waypointBeacon.position.set(wp.x, markerBaseY(world.map, wp.x, wp.y, wp.z), wp.y);
     updateWorldMarker3D(waypointBeacon, performance.now() / 1000);
   } else if (waypointBeacon) {
     waypointBeacon.visible = false;
