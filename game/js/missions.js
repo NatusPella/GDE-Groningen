@@ -32,6 +32,7 @@ import { startHeliRun, isHeliRunActive, abortHeliRun, getHeliSpotsForRender } fr
 import { createSearchlight } from './searchlight.js';
 import { sweepAngle, inBeam, stepExposure } from './searchlightlogic.js';
 import { helipadById } from './heliflight.js';
+import { boardBlockers, readyMissionVehicle } from './missionvehicleguard.js';
 import { enterPlaneStage, updatePlaneStage, planeStageProgress, disposePlaneStage, releasePlaneStage, debugCompletePlaneStage, tryBoardPlane } from './planestage.js';
 import { spawnFxPuff, spawnFxSpark } from './fx3d.js';
 import { Pedestrian } from './pedestrians.js';
@@ -2017,6 +2018,12 @@ function updateMissionKern(dt, world) {
     return;
   }
 
+  // vangnet (29-11): een missievoertuig waar nog niemand in zat en dat een spookbestuurder of een uitgeschakelde stand heeft, is niet instapbaar
+  const mv = chainState().vehicle;
+  if (mv && mv.missionCar && !mv.isBoat && !chainState().boarded && !mv.wrecked && world.vehicles.includes(mv) && !groepsActeurs(world).some((a) => a.inVehicle === mv)) {
+    const blok = boardBlockers(mv);
+    if (blok.includes('spookbestuurder') || blok.includes('uitgeschakeld')) readyMissionVehicle(mv);
+  }
   const problem = def.type === 'deliver' || def.type === 'boat' ? vehicleProblem(world, def)
     : def.type === 'stages' ? stageVehicleProblem(world, def) : raceCarProblem();
   if (problem) {

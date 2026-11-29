@@ -21,8 +21,13 @@ import { attachPlane, makeStrip } from './planecontrol.js';
 import { PLANE_MODEL } from './planeflight.js';
 import { meldKaart } from './regelkaart.js';
 import { stingen } from './sfx/stingen.js';
+import { readyMissionVehicle, dropStaleTwins, guardMissionVehicle } from './missionvehicleguard.js';
 
 let S0 = null;   // { plane, strip, prevStrip, group, banner }
+// Het vliegtuig van Roelfien overleeft een mislukte poging (releasePlaneStage zet S0 op null): de volgende poging pakt
+// hetzelfde toestel terug en zet het schoon op de strook, in plaats van er een kopie naast te maken (melding 29-11).
+let LAST_PLANE = null;
+const PLANE_TAG = 'roelfienPlane';
 
 const ground = (map, x, y) => (map.groundHeightAt ? map.groundHeightAt(x, y, 0) : 0);
 
@@ -104,13 +109,7 @@ function ensure(world, st) {
 // Zet hem klaar om in te stappen voordat de stage begint.
 export function readyToBoard(v) {
   if (!v) return null;
-  v.driver = null;
-  v.disabled = false;
-  v.parked = false;
-  v.wrecked = false;
-  v.sinking = null;
-  v.health = 100;
-  return v;
+  return readyMissionVehicle(v);
 }
 
 // #940: de eerste stap van de missie is instappen. Als een andere laag de E
@@ -128,26 +127,45 @@ export function tryBoardPlane(world) {
   return p.inVehicle === v;
 }
 
-// Roelfien's plane on the strip: a new one, or the old one put back after a failed run.
+// Roelfien's plane on the strip: the one from an earlier attempt put back clean, or a new one when it is gone or a wreck.
+// Never two: every other plane with the tag leaves the world (a copy of an earlier attempt could be a wreck or a ghost seat).
 function placePlane(world) {
   const s = S0.strip;
   const at = s.point(30);
   const gz = ground(world.map, at.x, at.y);
-  let v = S0.plane;
-  if (!v || v.wrecked || !world.vehicles.includes(v)) {
+  let v = S0.plane || LAST_PLANE;
+  if (!v || v.wrecked || v.sinking || !world.vehicles.includes(v)) v = null;
+  if (v) {
+    // een speler die nog in het toestel van de vorige poging zit (stoel nooit vrijgegeven): eerst eruit
+    const p = hoofdspeler(world);
+    if (p && p.inVehicle === v) { try { p.exitVehicle(world.map, world); } catch (e) { p.inVehicle = null; } }
+  } else {
     v = new Vehicle(at.x, at.y, s.heading, { ...PLANE_MODEL });
     v.isPlane = true;
-    v.missionCar = true;
     v.playerOwned = false;
     v.name = 'Roelfiens gewasspuiter';
-    v.groundZ = gz;
     world.vehicles.push(v);
-    S0.plane = v;
   }
+  v[PLANE_TAG] = true;
+  v.missionCar = true;
+  v.groundZ = gz;
+  S0.plane = LAST_PLANE = v;
+  dropStaleTwins(world.vehicles, v, PLANE_TAG);
   readyToBoard(v); // #940: ook een disabled of bezet vliegtuig is weer instapbaar
   attachPlane(v, at.x, at.y, gz, s.heading);
   v.speed = 0;
   return v;
+}
+
+// Het vangnet voor de instapstap: is het toestel weg, een wrak, geblokkeerd of van de strook af gedreven
+// (en niemand zit erin), dan staat het hier meteen weer klaar.
+function guardPlane(world, st) {
+  const at = S0.strip.point(30);
+  const p = teamActor(world, S0.plane, (a) => a.inVehicle === S0.plane) || hoofdspeler(world);
+  const r = guardMissionVehicle({ v: S0.plane, vehicles: world.vehicles, home: at, actor: p });
+  if (r.action === 'ok') return false;
+  placePlane(world);
+  return true;
 }
 
 export function enterPlaneStage(world, st, S) {
@@ -210,6 +228,7 @@ export function updatePlaneStage(dt, world, st, S) {
   const mine = p.inVehicle === v;
   if (st.kind === 'plane') {
     if (mine) return 'next';
+    if (guardPlane(world, st)) return null;
     S.target = { x: v.x, y: v.y, label: st.label };
     return null;
   }
@@ -297,6 +316,7 @@ export function releasePlaneStage(world) {
   if (!S0) return;
   disposePlaneStage(world);
   if (S0.plane) S0.plane.missionCar = false;
+  S0.plane = null; // LAST_PLANE blijft: de volgende poging pakt hem terug
   world.planeStrip = S0.prevStrip;
   S0 = null;
 }
