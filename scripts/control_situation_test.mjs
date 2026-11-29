@@ -20,7 +20,7 @@ function rit({ filtered, flicker }) {
   const f = createSituationFilter();
   const log = [];
   let t = 0, last = null;
-  const step = (ms) => { for (let e = 0; e < ms; e += frame) { t += frame; const s = f.update(raw(w), t, isDrivingTrain(w)); const used = filtered ? s : raw(w); if (used !== last) { log.push({ t, s: used }); last = used; } } };
+  const step = (ms) => { for (let e = 0; e < ms; e += frame) { t += frame; const s = f.update(raw(w), t, (c) => (c === "train" ? isDrivingTrain(w) : true)); const used = filtered ? s : raw(w); if (used !== last) { log.push({ t, s: used }); last = used; } } };
   step(500);
   w.trainDriving = { v: 0 }; step(2000);                    // instappen
   if (flicker) { w.menu = true; step(frame); w.menu = false; step(500); } // een recap- of hulpoverlay van één frame

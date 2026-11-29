@@ -15,16 +15,31 @@ export const PAD_QUIET_MS = 1000;   // zo lang na de laatste pad-invoer telt een
 
 export const isDrivingTrain = (w) => !!(w && w.trainDriving);
 
+// Situaties van een activiteit die de speler zelf gestart heeft en die tot het einde dezelfde indeling houden (voetbal, 29-11,
+// melding eigenaar: de controls gingen steeds heen en weer). Een overlay die een frame opflikkert zet ze niet om.
+export const STICKY_CTX = Object.freeze(['train', 'voetbal', 'klokken', 'pannenkoek', 'klimtoren', 'minigame', 'foodtruck']);
+// Loopt de activiteit van deze situatie nog? Zo niet, dan is er geen reden meer om de indeling vast te houden (direct loslaten).
+export function ctxAlive(w, c) {
+  if (!w) return false;
+  if (c === 'train') return !!w.trainDriving;
+  if (c === 'voetbal') return !!(w.voetbalGame || w.activityGame === 'voetbal');
+  if (c === 'klokken' || c === 'pannenkoek' || c === 'klimtoren') return !!w.activityGame;
+  if (c === 'foodtruck') return !!(w.challenge && w.challenge.id === 'fjord');
+  return true;
+}
+
 export function createSituationFilter({ settleMs = SETTLE_MS, menuMs = SETTLE_MENU_MS } = {}) {
   let cur = null, pending = null, since = 0, switches = 0;
-  const involvesTrain = (a, b) => a === 'train' || b === 'train';
+  const sticky = (c) => STICKY_CTX.includes(c);
   return {
     // raw: de situatie zoals context() hem nu kiest; now: ms. Geeft de situatie die gebruikt wordt.
-    // driving: bestuurt de speler nu een trein (isDrivingTrain)? Zo niet, dan is er geen reden meer om de treinindeling vast te houden.
-    update(raw, now, driving = true) {
+    // alive: draait de activiteit van de huidige situatie nog (ctxAlive)? Zo niet, dan gaat de indeling direct weg. Een boolean geldt voor de trein.
+    update(raw, now, alive = true) {
       if (cur === null) { cur = raw; return cur; }
       if (raw === cur) { pending = null; return cur; }
-      if (!involvesTrain(raw, cur) || raw === 'train' || (cur === 'train' && !driving)) { cur = raw; pending = null; switches++; return cur; }
+      const gone = typeof alive === 'function' ? !alive(cur) : (cur === 'train' && !alive);
+      // alleen het verlaten van een vastgehouden indeling wacht; erin gaan, eruit na het einde van de activiteit en gewone situaties niet
+      if (!sticky(cur) || gone) { cur = raw; pending = null; switches++; return cur; }
       if (pending !== raw) { pending = raw; since = now; }
       const need = raw === 'menu' || raw === 'osk' || raw === 'uit' ? menuMs : settleMs;
       if (now - since >= need) { cur = raw; pending = null; switches++; }
@@ -44,4 +59,20 @@ export function createDeviceGate({ quietMs = PAD_QUIET_MS } = {}) {
     // mag deze invoer van het toetsenbord het pad van het scherm halen?
     allowKeyboard(now, { soft = false } = {}) { return !soft || now - padAt >= quietMs; },
   };
+}
+
+// Wat een pad nu doet (29-11): press = een knop of trekker is in; stick = een stick buiten de dode zone (ook een rustige looppas, die de
+// oude drempel van 0,45 miste); moved = een as is sinds de vorige peiling echt veranderd. Een stick die vast op 0,6 blijft hangen
+// (drift, ruis) is wel 'stick' maar nooit 'moved': hij mag het pad niet steeds opnieuw activeren nadat een toets het wegzette.
+export function padSignal(buttons, axes, prevAxes, { dead = 0.2, strong = 0.45, delta = 0.08 } = {}) {
+  let press = false, stick = false, strongStick = false, moved = false;
+  for (const b of buttons || []) if (b && (b.pressed || b.value > 0.3)) { press = true; break; }
+  for (let i = 0; i + 1 < (axes || []).length && i < 4; i += 2) {
+    const m = Math.hypot(axes[i], axes[i + 1]);
+    if (m >= dead) stick = true;
+    if (m > strong) strongStick = true;
+  }
+  if (!prevAxes) moved = true;
+  else for (let i = 0; i < axes.length; i++) if (Math.abs(axes[i] - (prevAxes[i] || 0)) > delta) { moved = true; break; }
+  return { press, stick, strongStick, moved, busy: press || stick, wake: press || (strongStick && moved) };
 }
