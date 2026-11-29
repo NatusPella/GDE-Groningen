@@ -2577,6 +2577,10 @@
    "scope": "apparaat",
    "reden": "Voorkeur voor de duur van een wedstrijd."
   },
+  "loopbaankeuze": {
+   "scope": "speler",
+   "reden": "Wat deze speler bij elk loopbaanmoment koos (verder, dieper of later; career_choice_save.js): per speler, nooit in een savegame en nooit over het net; een gast kiest voor zichzelf."
+  },
   "reputatie": {
    "scope": "speler",
    "reden": "Lichte reputatie per speler (reputation.js, #1135), nooit in een savegame en nooit over het net; een gast heeft zijn eigen."

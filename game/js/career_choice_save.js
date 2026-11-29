@@ -1,6 +1,6 @@
 // Loopbaan-keuzemomenten: opslag per speler (#1393, 29-11).
 //
-// Sleutel: gde-loopbaan-keuze-v1 (per speler, niet in de savegame)
+// Sleutel: KEYS.loopbaankeuze (per speler, niet in de savegame)
 // Structuur:
 //   v: versie (1)
 //   keuzes: { [momentKey]: { keuze, gekozenOp, voltooid } }
@@ -8,10 +8,11 @@
 //
 // Tolerante migratie: oude profielen laden zonder dit veld, alles blijft werken.
 
+import { KEYS } from './storagekeys.js';
 import { CAREER_CHOICE_VERSION } from './career_choice_data.js';
 import { momentKey } from './career_choice.js';
 
-const STORAGE_KEY = 'gde-loopbaan-keuze-v1';
+const STORAGE_KEY = KEYS.loopbaankeuze;
 
 // Vers profiel
 export function freshCareerChoiceProfile() {
