@@ -38,7 +38,7 @@ ok('geen fetch of XMLHttpRequest in het scriptje', !/fetch\s*\(|XMLHttpRequest|s
 const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 ok('precies één klein inline script, alleen voor het platform (navigator.userAgent)', scripts.length === 1 && /navigator\.userAgent/.test(scripts[0][1]) && scripts[0][1].length < 900);
 ok('alle externe links hebben noopener', [...page.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)].every((m) => /noopener/.test(m[0])));
-ok('geen vaste merknamen buiten de platformen', !/steam(?!\s*deck)|google|apple(?!\s*silicon)|microsoft|play store|app store/i.test(page));
+ok('geen vaste merknamen buiten de platformen', !/steam|google|apple|microsoft|play store|app store/i.test(page));
 // de linkdoelen buiten github.com zijn er niet
 const hosts = new Set([...page.matchAll(/href="https?:\/\/([^/"]+)/g)].map((m) => m[1]));
 ok('alle externe links wijzen naar github.com', [...hosts].every((h) => h === 'github.com'), [...hosts].join(','));
