@@ -2,15 +2,15 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Download GDE Groningen – Windows, macOS, Linux en Android</title>
+<title>GDE Groningen – Zomer vol misdaad: speel in je browser of download</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e6b3c">
-<!-- SEO-tags (canonical, Open Graph, Twitter-kaart) worden door web/build.mjs ingevuld uit web/seo.mjs -->
+<!-- Dit is de keuzepagina op de root van de Pages-site (besluit eigenaar 29-11): het spel zelf staat onder play/. SEO-tags (canonical, Open Graph, Twitter-kaart) worden door web/build.mjs ingevuld uit web/seo.mjs -->
 <!--GDE_SEO-->
-<link rel="icon" href="../img/icons/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="../img/icons/favicon-32.png">
-<link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="../js/ds-tokens.css">
+<link rel="icon" href="play/img/icons/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="play/img/icons/favicon-32.png">
+<link rel="stylesheet" href="play/fonts/fonts.css">
+<link rel="stylesheet" href="play/js/ds-tokens.css">
 <style>
   /* Statische downloadpagina in de huisstijl (DESIGN_SYSTEM.md): papier, inkt, bordgroen en kentekengeel. Geen externe bronnen, geen script nodig. */
   *, *::before, *::after { box-sizing: border-box; }
@@ -27,6 +27,7 @@
   h1, h2 { font-family: var(--ds-font-kop); font-weight: 400; line-height: 1.05; letter-spacing: var(--ds-ls-kop); margin: 0 0 .4em; }
   h1 { font-size: clamp(2.4rem, 7vw, 3.8rem); }
   h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  .dl-verder-tekst { margin-left: 8px; color: var(--ds-c-inkt-zacht, #4d483c); }
   .dl-lead { font-size: 1.15rem; max-width: 38em; margin: 0 0 18px; }
   .dl-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; margin-bottom: 30px; }
   .dl-hero img { width: 100%; height: auto; display: block; border: 3px solid var(--ds-c-inkt, #1d1b17); box-shadow: 6px 6px 0 var(--ds-c-inkt, #1d1b17); background: var(--ds-c-papier-2, #ebe2cb); }
@@ -62,9 +63,9 @@
 </head>
 <body>
 <header class="dl-kop">
-  <a class="dl-logo" href="../"><b>GDE</b> Groningen</a>
+  <a class="dl-logo" href="play/"><b>GDE</b> Groningen</a>
   <nav aria-label="Snel naar">
-    <a href="../">Speel nu</a>
+    <a href="play/">Speel nu</a>
     <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout</a>
   </nav>
 </header>
@@ -73,9 +74,10 @@
     <div>
       <h1>Speel in je browser of download de app</h1>
       <p class="dl-lead"><strong>GDE Groningen – Zomer vol misdaad</strong> is een gratis open-wereld-komedie in een low-poly Groningen, 18+ en zonder account. Het is hetzelfde spel, op twee manieren.</p>
-      <p><a class="dl-knop" href="../">Speel nu in je browser</a></p>
+      <p id="verder" hidden><a class="dl-knop" href="play/">Verder spelen</a> <span class="dl-verder-tekst">Je opgeslagen spel staat klaar.</span></p>
+      <p><a class="dl-knop" href="play/">Speel nu in je browser</a></p>
     </div>
-    <img src="../og-image.jpg" width="1200" height="630" alt="De Grote Markt in Groningen met kermis, in low-poly beeld, in de zomer">
+    <img src="og-image.jpg" width="1200" height="630" alt="De Grote Markt in Groningen met kermis, in low-poly beeld, in de zomer">
   </div>
 
   <div class="dl-twee">
@@ -88,7 +90,7 @@
         <li class="dl-min">Laadt trager en gebruikt je browsergeheugen.</li>
         <li class="dl-min">In een browser zonder Opus-ondersteuning (Safari voor versie 18.4) is er geen geluid.</li>
       </ul>
-      <a class="dl-knop dl-knop--stil" href="../">Speel nu</a>
+      <a class="dl-knop dl-knop--stil" href="play/">Speel nu</a>
     </section>
     <section class="dl-kaart" aria-labelledby="h-app">
       <h2 id="h-app">Download de volledige versie</h2>
@@ -144,14 +146,14 @@
   </section>
 
   <footer class="dl-voet">
-    <a href="../">Speel nu in je browser</a>
+    <a href="play/">Speel nu in je browser</a>
     <a href="https://github.com/NatusPella/GDE-Groningen/issues/new/choose" rel="noopener noreferrer">Meld een fout of idee</a>
     <a href="https://github.com/NatusPella/GDE-Groningen/releases" rel="noopener noreferrer">Alle versies</a>
     <span>Gratis, 18+, alleen Nederlands. Een fan-parodie met verzonnen personages en bedrijven.</span>
   </footer>
 </main>
 <script>
-  /* Optioneel: markeert het platform van de bezoeker, zodat de passende knop bovenaan staat. Zonder script staat alles gewoon onder elkaar. */
+  /* Optioneel, alleen lezen: markeert het platform van de bezoeker en toont Verder spelen als er op dit apparaat (zelfde origin als het spel) een opgeslagen spel is. Er wordt niets opgeslagen of verstuurd. Zonder script staat alles gewoon onder elkaar. */
   (function () {
     var ua = navigator.userAgent || '', p = '';
     if (/Android/i.test(ua)) p = 'android';
@@ -159,6 +161,11 @@
     else if (/Macintosh|Mac OS X/i.test(ua) && !(navigator.maxTouchPoints > 1)) p = 'macos';
     else if (/Linux|X11|CrOS/i.test(ua)) p = 'linux';
     if (p) document.documentElement.setAttribute('data-platform', p);
+    try {
+      var keys = ['gde-save-v1-nieuw', 'gde-save-v1'];
+      for (var i = 2; i <= 8; i++) keys.push('gde-save-slot-' + i + '-nieuw');
+      for (var k = 0; k < keys.length; k++) if (localStorage.getItem(keys[k]) !== null) { document.getElementById('verder').hidden = false; break; }
+    } catch (e) { /* opslag geblokkeerd: geen knop */ }
   })();
 </script>
 </body>

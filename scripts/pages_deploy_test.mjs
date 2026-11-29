@@ -31,7 +31,9 @@ ok(!/data\/cache|extract_province|game\/world/.test(wf.replace(/^#.*$/gm, '')), 
 ok(!/secrets\.|LITELLM|OPENROUTER|\.env/.test(wf), 'geen geheimen');
 ok(/GDE_WEB_OPUS_ONLY/.test(wf) && /ffmpeg/.test(wf) && /actions\/cache@v4/.test(wf) && /web\/\.cache\/opus/.test(wf), 'Opus: ffmpeg en cache');
 ok(/pages_site_check\.mjs/.test(wf) && /web_shell_test\.mjs/.test(wf), 'controle van de webbuild');
-ok(/play/.test(wf) && /website\/build\.mjs/.test(wf), 'spel onder /play/, marketing in de root');
+ok(/GDE_PLAY_PATH: play/.test(wf) && /website\/build\.mjs/.test(wf), 'spel onder /play/ (GDE_PLAY_PATH), keuzepagina in de root');
+ok(!/http-equiv="refresh"/.test(wf.replace(/^#.*$/gm, '')), 'geen doorverwijzing van /play/ naar de root meer (het spel staat er echt)');
+ok(/mkdir -p "\$RUNNER_TEMP\/site"/.test(wf) && !/site\/play"/.test(wf), 'de site wordt uit web-dist samengesteld zonder eigen play-map');
 ok(/timeout-minutes:/.test(jobBlock('build')) && /timeout-minutes:/.test(jobBlock('deploy')), 'time-outs');
 
 // pages_site_check op een kleine nepmap
@@ -40,7 +42,6 @@ const put = (p, s) => { fs.mkdirSync(path.dirname(path.join(tmp, p)), { recursiv
 try {
   put('index.html', '<script src="web.js"></script><link href="fonts/a.css">');
   put('sw.js', "const CACHE = 'gde-1';"); put('web.js', 'x'); put('stad.json', '{}'); put('world/index.json', '{}');
-  put('download/index.html', '<a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>'); put('og-image.jpg', 'x'); put('robots.txt', 'x'); put('sitemap.xml', '<loc>https://x/download/</loc>');
   put('audio/index.json', JSON.stringify({ packs: ['audio/packs/a.pack'], files: {}, music: {}, opusOnly: true })); put('audio/packs/a.pack', 'x');
   ok(checkSite(tmp, { opusOnly: true }).problems.length === 0, 'goede map: geen problemen');
   put('audio/x.mp3', 'x');
@@ -54,6 +55,32 @@ try {
   ok(checkSite(tmp).problems.some((p) => /plaatshouder/.test(p)), 'ongestempelde sw.js wordt afgekeurd');
   fs.rmSync(path.join(tmp, 'world'), { recursive: true });
   ok(checkSite(tmp).problems.some((p) => /world\/index\.json/.test(p)), 'ontbrekende wereld wordt afgekeurd');
+
+  // de samengestelde site (sinds 29-11): keuzepagina op de root, het spel onder play/
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-pagessite-'));
+  try {
+    fs.cpSync(tmp, path.join(site, 'play'), { recursive: true });
+    const root = (p, s) => fs.writeFileSync(path.join(site, p), s);
+    root('index.html', '<a href="play/">Speel nu</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">Windows</a>');
+    root('og-image.jpg', 'x'); root('robots.txt', 'x'); root('sw.js', 'self.addEventListener("install", () => {});');
+    root('sitemap.xml', '<loc>https://x/</loc><loc>https://x/play/</loc>');
+    fs.writeFileSync(path.join(site, 'play', 'sw.js'), "const CACHE = 'gde-1';");
+    fs.mkdirSync(path.join(site, 'play', 'world'), { recursive: true }); fs.writeFileSync(path.join(site, 'play', 'world', 'index.json'), '{}');
+    fs.writeFileSync(path.join(site, 'play', 'index.html'), '<link rel="canonical" href="https://x/play/"><script src="web.js"></script>');
+    ok(checkSite(site, { opusOnly: true }).problems.length === 0, 'goede samengestelde site: geen problemen ' + checkSite(site, { opusOnly: true }).problems.join('; '));
+    root('index.html', '<script src="web.js"></script>');
+    ok(checkSite(site).problems.some((p) => /keuzepagina/.test(p)), 'een root met het spel erop (zonder keuzepagina) wordt afgekeurd');
+    root('index.html', '<a href="play/">x</a><a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>');
+    root('sitemap.xml', '<loc>https://x/</loc>');
+    ok(checkSite(site).problems.some((p) => /sitemap/.test(p)), 'een sitemap zonder het spel wordt afgekeurd');
+    root('sitemap.xml', '<loc>https://x/</loc><loc>https://x/play/</loc>');
+    root('sw.js', 'self.addEventListener("fetch", () => {});');
+    ok(checkSite(site).problems.some((p) => /root\/sw\.js/.test(p)), 'een root-worker die nog cachet wordt afgekeurd');
+    root('sw.js', 'x'); fs.rmSync(path.join(site, 'robots.txt'));
+    ok(checkSite(site).problems.some((p) => /root\/robots\.txt/.test(p)), 'ontbrekende robots.txt wordt afgekeurd');
+    fs.writeFileSync(path.join(site, 'play', 'index.html'), '<script src="web.js"></script>');
+    ok(checkSite(site).problems.some((p) => /canonical/.test(p)), 'een spel zonder canonical wordt afgekeurd');
+  } finally { fs.rmSync(site, { recursive: true, force: true }); }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 
 console.log(`pages_deploy_test: ${fails ? fails + ' FAIL van ' + n : 'ok (' + n + ')'}`);

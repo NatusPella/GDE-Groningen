@@ -12,15 +12,15 @@
 > affiliated with any game publisher.
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/"><img src="docs/screenshots/stad-grote-markt-kermis.webp" alt="De Grote Markt in Groningen met kermis en reuzenrad, in de avondzon" width="100%"></a>
+  <a href="https://natuspella.github.io/GDE-Groningen/play/"><img src="docs/screenshots/stad-grote-markt-kermis.webp" alt="De Grote Markt in Groningen met kermis en reuzenrad, in de avondzon" width="100%"></a>
 </p>
 
 <h2 align="center">Een zomer in Grunn. Kon minder.</h2>
 
-<p align="center"><b>Speel in je browser of download:</b> <a href="https://natuspella.github.io/GDE-Groningen/">speel nu</a> of <a href="https://natuspella.github.io/GDE-Groningen/download/">download de volledige versie</a> (Windows, macOS, Linux, Android: sneller laden, offline en Samen spelen).</p>
+<p align="center"><b>Speel in je browser of download:</b> <a href="https://natuspella.github.io/GDE-Groningen/play/">speel nu</a> of <a href="https://natuspella.github.io/GDE-Groningen/">download de volledige versie</a> (Windows, macOS, Linux, Android: sneller laden, offline en Samen spelen).</p>
 
 <p align="center">
-  <a href="https://natuspella.github.io/GDE-Groningen/"><b>🎮 Speel nu in je browser</b></a> ·
+  <a href="https://natuspella.github.io/GDE-Groningen/play/"><b>🎮 Speel nu in je browser</b></a> ·
   <a href="../../releases/latest"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
   <a href="../../issues/new/choose"><b>🐞 Fout of idee? Meld het</b></a>
 </p>
@@ -136,7 +136,7 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 
 | Waar je naartoe wilt | Waar je moet zijn |
 |---|---|
-| **Direct spelen in je browser** | [natuspella.github.io/GDE-Groningen](https://natuspella.github.io/GDE-Groningen/) |
+| **Direct spelen in je browser** | [natuspella.github.io/GDE-Groningen](https://natuspella.github.io/GDE-Groningen/play/) |
 | **Installeren, besturing, samen spelen of een probleem oplossen** | [spelersgids](docs/SPELERSGIDS.md) |
 | **De nieuwste build downloaden** | [releases](../../releases/latest) |
 | **Wat er in het spel zit (spelersgids)** | [docs/SPELERSGIDS.md](docs/SPELERSGIDS.md) |
@@ -149,12 +149,12 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 GDE Groningen is een gratis hobbyproject in ontwikkeling. Het verhaal is helemaal uit te
 spelen, maar er komen nog functies en missies bij, er zitten ruwe randen aan en vóór 1.0
 kan een savegame nog breken. Elke versie is een pre-release. Je kunt het spel ook direct in je
-browser spelen via [GitHub Pages](https://natuspella.github.io/GDE-Groningen/). Het spel is **18+** (geweld, bloed en gokken met spelgeld; zie
+browser spelen via [GitHub Pages](https://natuspella.github.io/GDE-Groningen/play/). Het spel is **18+** (geweld, bloed en gokken met spelgeld; zie
 [docs/LEEFTIJD.md](docs/LEEFTIJD.md)).
 
 ## Downloads
 
-Op de [downloadpagina](https://natuspella.github.io/GDE-Groningen/download/) staat de uitleg en een knop per platform; ze wijzen naar de nieuwste release (zie [docs/DOWNLOADPAGINA-29-11.md](docs/DOWNLOADPAGINA-29-11.md)).
+Op de [keuzepagina](https://natuspella.github.io/GDE-Groningen/) staat de uitleg en een knop per platform; ze wijzen naar de nieuwste release (zie [docs/DOWNLOADPAGINA-29-11.md](docs/DOWNLOADPAGINA-29-11.md)).
 
 Pak de nieuwste pre-release bij de [releases](../../releases/latest). De builds zijn niet
 ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op de
@@ -172,7 +172,7 @@ broncode bouwen kan ook: zie [docs/ONTWIKKELEN.md](docs/ONTWIKKELEN.md).
 
 ## Documentatie, hulp en dit project
 
-- **Spelen:** [in je browser](https://natuspella.github.io/GDE-Groningen/),
+- **Spelen:** [in je browser](https://natuspella.github.io/GDE-Groningen/play/),
   [perskit](docs/PERSKIT.md) en [social/website-teksten](docs/SOCIAL-EN-WEBSITE.md).
 - **Hulp:** de [spelersgids](docs/SPELERSGIDS.md), de [speelgids voor vier spelers](docs/SPEELGIDS-VIER-SPELERS.md)
   en [problemen melden](../../issues).
