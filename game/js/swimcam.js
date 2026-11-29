@@ -10,9 +10,44 @@
 
 import { WATER_Y } from './util.js';
 
-// Mesh-origin height that keeps the head just above the surface at a given forward lean, with a gentle bob (was player.js).
+// De hoogte (z) van een zwemmer: de waterlijn zelf (waterspiegel plus lift van een eigen peil), met een zacht deinen.
+// Waar het figuur ten opzichte van die lijn hangt staat in swimMeshY (de zwemclip van de modulaire mens heeft zijn eigen oorsprong op
+// de waterlijn; het procedurele figuur staat rechtop en hangt dieper). Voor 29-11 stond hier de mesh-oorsprong van het
+// procedurele figuur (-1,5 m), ook voor de modulaire mens: de zwemclip ligt al plat en het hoofd zat dan 1,2 tot 1,6 m onder water.
 export function swimDepth(tilt, time, phase = 0, lift = 0) {
-  return WATER_Y + lift + 0.1 - 1.6 * Math.cos(tilt) + Math.sin(time * 2.4 + phase) * 0.04;
+  return WATER_Y + lift + Math.sin(time * 2.4 + phase) * 0.04;
+}
+
+// De mesh van een zwemmer ten opzichte van de waterlijn (z). clip = de modulaire mens (ud.qRig): zijn clip UAL_Swim_Idle_Loop (verticaal
+// watertrappelen, hoofd 0,18 tot 0,45 m boven de oorsprong) en UAL_Swim_Fwd_Loop (plat, rug op -0,03, hoofd -0,23 tot 0,05) is
+// bij de oorsprong gemeten. In rust hangt de oorsprong op de waterlijn (schouders in het water, hoofd en nek erboven), onderweg
+// 0,22 m erboven: het hoofd en de rug steken dan boven de spiegel uit, de buik ligt in het water. Het procedurele figuur is
+// rechtop en leunt voorover (tilt): zijn oorsprong hangt 1,6 m cos(tilt) lager, zodat het hoofd net boven het water blijft.
+export const SWIM_CLIP_REST = -0.02;
+export const SWIM_CLIP_MOVING = 0.22;
+export const SWIM_TILT_REST = -0.25;     // rad: de voorovergeleunde stand van het procedurele figuur in rust en onderweg
+export const SWIM_TILT_MOVE = -0.85;
+// hoe ver de zwemmer onderweg is, 0..1, uit de kanteling (die zacht tussen rust en onderweg loopt)
+export const swimMoveBlend = (tilt) => clamp((Math.abs(tilt || 0) - Math.abs(SWIM_TILT_REST)) / (Math.abs(SWIM_TILT_MOVE) - Math.abs(SWIM_TILT_REST)), 0, 1);
+export function swimMeshOffset(clip, tilt) {
+  return clip ? SWIM_CLIP_REST + (SWIM_CLIP_MOVING - SWIM_CLIP_REST) * swimMoveBlend(tilt) : 0.1 - 1.6 * Math.cos(tilt || 0);
+}
+// de mesh-hoogte en -kanteling van een zwemmer: z is de waterlijn (swimDepth); bij het uit het water klimmen (water 'climb') staan de voeten op z, die van de waterlijn naar de kade loopt
+export function swimMeshPose(z, tilt, clip, water) {
+  return { y: z + (water === 'climb' ? 0 : swimMeshOffset(clip, tilt)), tilt: clip ? 0 : tilt || 0 };
+}
+
+// Een zwemmer van een ander (Samen spelen): alleen z en de plek komen binnen, de kanteling en de zwemstand rekent de ontvanger zelf uit.
+// Een zwemmer staat op de waterlijn (swimDepth, onder de straat), een wadende op -0,32 en een springer erboven.
+export const REMOTE_SWIM_Z = -0.6;
+export function stepRemoteSwim(b, { z, inWater, speed = 0, dt = 0 }) {
+  const swimming = !!inWater && Number.isFinite(z) && z < REMOTE_SWIM_Z;
+  const was = b.swimming === true;
+  b.swimming = swimming;
+  if (!swimming) { b.swimTilt = 0; return false; }
+  const cur = was && Number.isFinite(b.swimTilt) ? b.swimTilt : SWIM_TILT_REST, target = speed > 0.3 ? SWIM_TILT_MOVE : SWIM_TILT_REST;
+  b.swimTilt = cur + (target - cur) * Math.min(1, Math.max(0, dt) * 4);
+  return swimming;
 }
 
 export const SWIM_CAM = {

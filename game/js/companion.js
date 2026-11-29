@@ -10,6 +10,7 @@ import { doorsFor, deurVoorRol, openDeurVoor, DEUR_STAP, DEUR_BEREIK } from './v
 import { BOARD, boardTarget, boardPhase } from './companionboard.js';
 import { resolveRailings } from './bridgerails.js';
 import { waterClearance } from './waterindex.js';
+import { surfaceLiftAt } from './waterlevels.js';
 import { passagesOf } from './collision.js';
 
 import { coopStep } from './coopglue.js';
@@ -265,7 +266,7 @@ function updateCompanionWater(c, p, dt, world) {
   }
   c.stuckT = stuck ? (c.stuckT || 0) + dt : 0;
   if (c.stuckT > SWIM_STUCK_TIME && !p.swimming) { teleportNearPlayer(c, p, map); return; }
-  c.z += (swimDepth(c.swimTilt, world.time, 1.3) - c.z) * Math.min(1, dt * 5);
+  c.z += (swimDepth(c.swimTilt, world.time, 1.3, surfaceLiftAt(map, c.x, c.y)) - c.z) * Math.min(1, dt * 5);
 }
 
 function clearIdle(c) {
