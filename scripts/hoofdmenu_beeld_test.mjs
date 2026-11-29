@@ -55,7 +55,8 @@ function meanLuma(png, x0, y0, x1, y1) {
 }
 
 const base = pathToFileURL(path.join(root, 'game') + path.sep).href;
-const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8');
+// zonder main.js: alleen de stijlbladen en de markup tellen, het spel zelf hoeft niet te booten (dat scheelt per beeld ruim 10 s)
+const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8').replace('<script type="module" src="js/main.js"></script>', '');
 const { hoofdmenuHtml } = await import(pathToFileURL(path.join(root, 'game', 'js', 'launchchoiceui.js')).href);
 const { menuItems } = await import(pathToFileURL(path.join(root, 'game', 'js', 'hoofdmenu.js')).href);
 const { versionLabel } = await import(pathToFileURL(path.join(root, 'game', 'js', 'menumodels.js')).href);
@@ -65,8 +66,9 @@ const ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails
 
 // toestand: 'foto' = de luchtfoto (het begin); 'fallback' = foto niet te laden (trage of mislukte webbouw); 'wereld' = de levende stad
 // (hier een stand-in: de hm-3d-klaar-klasse met een heldere vlakte achter de pagina, want de WebGL-wereld hoort bij Electron-runs)
-function run({ naam, w, h, dpr = 1, staat = 'foto', items = menuItems({ heeftSave: false, desktop: false, aantal: 0 }) }) {
-  let css = fs.readFileSync(path.join(root, 'game', 'js', 'ds-spel.css'), 'utf8');
+const VOOR = arg('voor', '');
+function run({ naam, w, h, dpr = 1, staat = 'foto', css: cssFile = '', items = menuItems({ heeftSave: false, desktop: false, aantal: 0 }) }) {
+  let css = fs.readFileSync(cssFile || path.join(root, 'game', 'js', 'ds-spel.css'), 'utf8');
   css = css.split("url('../img/").join(`url('${base}img/`); // het stijlblad staat hier inline: de relatieve paden worden absoluut
   if (staat === 'fallback') css = css.split('luchtfoto.jpg').join('bestaat-niet.jpg');
   const markup = hoofdmenuHtml({ items, summary: null, thumb: '', versie: versionLabel('0.66.0', true) });
@@ -93,6 +95,10 @@ setTimeout(() => {
   return { meta, png: fs.existsSync(png) ? readPng(fs.readFileSync(png)) : null, pad: png };
 }
 
+if (VOOR) { // alleen beelden maken van het oude stijlblad (git show origin/main:game/js/ds-spel.css > bestand), geen controles
+  for (const [naam, w, h, staat] of [['voor-1920-foto-mist', 1920, 1080, 'fallback'], ['voor-1920', 1920, 1080, 'foto'], ['voor-1280', 1280, 720, 'foto'], ['voor-telefoon', 390, 844, 'foto']]) console.log(run({ naam, w, h, staat, css: path.resolve(VOOR) }).pad);
+  process.exit(0);
+}
 const formaten = [
   { naam: 'desktop-1920', w: 1920, h: 1080, maxBreed: 0.4 },
   { naam: 'desktop-1920-dpr2', w: 1920, h: 1080, dpr: 2, maxBreed: 0.4 },
