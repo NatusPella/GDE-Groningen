@@ -1,4 +1,15 @@
 {
+"Anita|Hij heet Gisteren. Hij blijft.": {
+"src": "Anita_1c064827.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Hij heet Gisteren. Hij blijft.",
+"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm en half wakker, droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Anita|Raam open. De stad klinkt als een grote kamer waar iedereen tegelijk zacht praat.": {
 "src": "Anita_35c98a2e.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -7,6 +18,17 @@
 "voice": "Callirrhoe",
 "input": "Raam open. De stad klinkt als een grote kamer waar iedereen tegelijk zacht praat.",
 "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: zacht, rustig, gezellig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Mevrouw Wassink|Dat is dan de bedoeling.": {
+"src": "Mevrouw_Wassink_f26151d8.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Dat is dan de bedoeling.",
+"style": "herinnering, iets zachter en dichterbij",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 }
