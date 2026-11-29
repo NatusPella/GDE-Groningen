@@ -130,7 +130,7 @@ function stepOf(id) {
   if ((m = /^([NJFKWDVLZ])(\d+)(?:\.|$)/.exec(id))) return m[1] + m[2];
   if (/^C00\./.test(id)) return 'M00';
   // new steps of the chapter line (28-11): h<chapter>-<name>[.k] -> h<chapter>-<name>
-  if ((m = /^(h\d+-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1];
+  if ((m = /^(h\d+x?-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1];
   if (/^E\d$/.test(id)) return 'E';
   return null;
 }
@@ -180,10 +180,10 @@ function applyHumor(scenes) {
 }
 
 export function parseScripts() {
-  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16)\.md$/.test(f)).sort();
+  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16|u40-loopbanen)\.md$/.test(f)).sort();
   const scenes = [];
   for (const f of files) {
-    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
+    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : f === '09-script-u40-loopbanen.md' ? 2 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
     let scene = null;
     for (const raw of fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/)) {
       const h = raw.match(/^## \[([^\]]+)\] (.*)$/);

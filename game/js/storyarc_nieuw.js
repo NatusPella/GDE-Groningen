@@ -97,6 +97,7 @@
 // NEW_MISSION_IDS below, in the order they were added.
 import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storyarc_basis.js';
 import { FLAT_AT } from './flat_location.js';
+import { LOOPBAAN_BLOKKEN } from './storyarc_loopbanen.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -534,6 +535,9 @@ export const STEPS = [
     lead: ['A', 'Het proefbeleg van Bourtange. Zeven vrienden, vier fronten en één bisschop die niet graag wint.'] }),
   A('F6', 'nazomer', 'De kaart op het luik', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F6' }, { built: true, added: true, scenes: ['F6'], lead: ['A', 'De Vismarkt, ochtend. Ik heb een kaart van de provincie en een stift. Wedstrijd.'] }),
 ];
+
+// De loopbaanhoofdstukken H6, H7, H8 en H10 als speelbare diensten (storyarc_loopbanen.js): elk blok komt achter zijn bestaande stap.
+for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
 // what Tammo and Tessa are after, per part ("Wat weten we?")
 export const WHY = {

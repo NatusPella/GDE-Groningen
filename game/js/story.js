@@ -78,7 +78,8 @@ import { updateStoryTalk, stopTalk, playTalk } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
-import { makeReisGoals } from './storyreis.js';
+import { makeReisGoals, reisPlace } from './storyreis.js';
+import { getVoetbalTelling } from './voetbaltelling.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
 import { isLastMissionOfDay } from './calendar.js';
@@ -219,6 +220,15 @@ const jobIds = (st) => (Array.isArray(st.goal.job) ? st.goal.job : [st.goal.job]
 const jobRounds = (st) => getSideJobList().filter((x) => jobIds(st).includes(x.id)).reduce((n, j) => n + (j.rounds || 0), 0);
 const eggsFound = () => getEierballen().filter((e) => e.found).length;
 
+// het aantal rondes, treinritten, wedstrijden of trainingen dat een dienst telt (GOALS.dienst)
+function dienstTelling(st) {
+  const t = st.goal.telling;
+  if (t === 'wedstrijd' || t === 'training') return getVoetbalTelling()[t];
+  if (t === 'trein') return getTrainTripCount();
+  return jobRounds(st);
+}
+function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }
+
 const GOALS = {
   // goal.buy: only buying one of those items counts (goal.have: or walking in
   // while already owning that weapon); without it, walking in is enough
@@ -263,6 +273,38 @@ const GOALS = {
     begin: (st, b) => { b.matches = getPadelMatchCount(); },
     met: (st, b) => getPadelMatchCount() > (b.matches ?? Infinity),
     place: () => nearest(getPadelSpotsForRender(), hoofdspeler(world)),
+  },
+  // Loopbaanhoofdstukken (H6, H7, H8, H10; docs/verhaal/nieuw/09-script-u40-loopbanen.md): een dienst. Eerst naar de plek (st.goal.at, de scene
+  // st.goal.scene speelt bij aankomst), dan `n` rondes van de bijbaan `job` (of `n` treinritten, wedstrijden of trainingen: goal.telling),
+  // dan het rangmoment (st.goal.rang, een scene) en de stap is af. De teller begint bij aankomst: rondes van daarvoor tellen niet mee.
+  // Samen spelen: de stap is per speler (#429); de rondes tellen in de eigen bijbaan van deze speler.
+  dienst: {
+    begin: (st, b) => { b.phase = 'reis'; b.base = 0; },
+    met: (st, b) => {
+      const sp = hoofdspeler(world);
+      if (!sp) return false;
+      const g = st.goal;
+      const busy = isMissionActive() || isCinematicActive() || narrativeBusy() || !!world.pigeonMode || !!world.pendingRespawn;
+      if (b.phase === 'reis') {
+        const p = sp.inVehicle || sp;
+        const d = reisPlace(st);
+        if (Math.hypot(p.x - d.x, p.y - d.y) > (g.r || 300)) return false;
+        b.phase = 'werk'; b.base = dienstTelling(st);
+        if (g.scene) dienstScene(g.scene);
+        return false;
+      }
+      if (b.phase === 'werk') {
+        if (dienstTelling(st) - b.base < (g.n || 1)) return false;
+        b.phase = 'klaar';
+        if (g.rang && !busy) dienstScene(g.rang);
+        return false;
+      }
+      return !busy;
+    },
+    place: (st, b) => {
+      if (b && b.phase === 'werk' && !st.goal.telling && st.goal.job) { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); if (j) return sideJobPlek(j); }
+      return reisPlace(st);
+    },
   },
   // M00 (new arc): the opening scenes of the script (C00.1-C00.3) play once, as a cutscene over the new home
   opening: {

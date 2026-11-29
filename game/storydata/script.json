@@ -29384,6 +29384,2482 @@
    ]
   },
   {
+   "id": "h6x-training",
+   "title": "Drie keer trainen",
+   "act": 2,
+   "region": "Veenkoloniën, Veendam, het sportpark",
+   "vehicle": "te voet",
+   "step": "h6x-training",
+   "kind": "key",
+   "gameplay": "drie trainingen in de voetbalcarrière.",
+   "regie": [
+    "avond, het sportpark in Veendam. Eppo staat met een net ballen en een fluitje. Tessa heeft haar nieuwe schoenen aan, Tammo houdt de bidons vast. Gameplay: drie trainingen in de voetbalcarrière."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Drie trainingen. Eerst de basis, dan het plezier.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het plezier mag ook eerst.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Het plezier komt vanzelf, als je bal niet in de sloot ligt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik houd de bidons.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dat is een rol. Daar ben ik blij mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat moet ik doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Passen, schieten, lopen. In die volgorde, soms door elkaar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-training.2",
+   "title": "Drie keer trainen: afrekening",
+   "act": 2,
+   "region": "Veenkoloniën, Veendam, het sportpark",
+   "vehicle": "te voet",
+   "step": "h6x-training",
+   "kind": "key",
+   "regie": [
+    "de zon zakt achter de tribune. De ballen liggen verspreid. Eppo veegt zijn voorhoofd af."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Drie trainingen. Je rechterbeen is beter dan je linkerbeen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik speel links.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dan kom je nog veel tegen. Tot vrijdag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ze was goed. Zeg dat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Ze was goed. Ik zeg het alleen niet hardop.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-folders",
+   "title": "Folders voor de sponsor",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "krantenfiets",
+   "step": "h6x-folders",
+   "kind": "key",
+   "regie": [
+    "ochtend. Albert Teuben staat bij het hek van het sportpark met een stapel folders en een doos met sleutelhangers. Tessa draagt haar clubjas."
+   ],
+   "lines": [
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "De sponsor wil zijn folders in elke brievenbus van Warffum. Gratis, voor de club.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat staat erop?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Alles voor de voetbalvereniging. En de actie van de week.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Drie rondes. Hoeveel brievenbussen is dat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Genoeg om je naam te kennen. De mijne ken je al.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En de nieuwe shirts?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Die komen als de brievenbussen leeg zijn.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-folders.2",
+   "title": "Folders voor de sponsor: afrekening",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "krantenfiets",
+   "step": "h6x-folders",
+   "kind": "key",
+   "regie": [
+    "het hek van het sportpark. Albert telt de laatste folders."
+   ],
+   "lines": [
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Alle brievenbussen. Zelfs de brievenbus van de bakker, die wil niets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij nam er een. Voor het vuur.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Dan staan we in zijn kachel. Beter dan in zijn prullenbak.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Zijn de shirts er?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Besteld. Voor jou in maat Tessa.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-oefenduel",
+   "title": "Het eerste oefenduel",
+   "act": 2,
+   "region": "Veenkoloniën, Veendam, het sportpark",
+   "vehicle": "te voet",
+   "step": "h6x-oefenduel",
+   "kind": "key",
+   "gameplay": "één wedstrijd in de voetbalcarrière.",
+   "regie": [
+    "zaterdagmiddag, volle zon. De tegenstander warmt op in rood. Eppo heeft een bord met de opstelling, Hilbrand staat langs de lijn met zijn schrift. Gameplay: één wedstrijd in de voetbalcarrière."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Opstelling. Tessa links. Dat is alles wat ik zeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Ik schrijf het op. Ik schrijf alles op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat schrijf je dan?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Wat ik ervan vind. Pas na afloop.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Succes. Ik sta bij de bidons.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Het is maar een oefenduel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zeg je altijd voor een duel dat telt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h6x-oefenduel.2",
+   "title": "Het eerste oefenduel: afrekening",
+   "act": 2,
+   "region": "Veenkoloniën, Veendam, het sportpark",
+   "vehicle": "te voet",
+   "step": "h6x-oefenduel",
+   "kind": "key",
+   "regie": [
+    "na het laatste fluitsignaal. Eppo geeft haar een handdruk, Hilbrand klapt zijn schrift dicht."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Jij loopt als iemand die niet weet dat ze snel is. Houd dat zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Ik schrijf: een talent, nog niet bewust.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Mag ik het lezen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Nee. Dan word je bewust.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Je was goed. Gewoon. Dat wilde ik zeggen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-kantine",
+   "title": "Soep voor de kantine",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "bakfiets",
+   "step": "h6x-kantine",
+   "kind": "key",
+   "regie": [
+    "na de training. Albert staat voor de kantinedeur met een lege pan. Tammo heeft een rugzak vol potten soep. Het ruikt naar selderij."
+   ],
+   "lines": [
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "De kantine heeft geen keuken. De club heeft honger.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dus fietsen wij de soep.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Drie rondes, van de keuken van Keukenchef Zoep naar het hek. Warm.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waarom doet niemand anders dit?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Jullie hebben een bakfiets. Ik heb een hond.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is geen antwoord.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Het is wel de waarheid.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-kantine.2",
+   "title": "Soep voor de kantine: afrekening",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "bakfiets",
+   "step": "h6x-kantine",
+   "kind": "key",
+   "regie": [
+    "de kantinetafels, vol bakken. Albert deelt lepels uit."
+   ],
+   "lines": [
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Warm. Allemaal. Zelfs de laatste pan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "De selderij was Tammo's idee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Het was een ongeluk. Het ging goed.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Dat zijn de beste ideeën. De rest kost geld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-bekerduel",
+   "title": "Het bekerduel",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6x-bekerduel",
+   "kind": "key",
+   "gameplay": "twee wedstrijden in de voetbalcarrière.",
+   "regie": [
+    "avond, de lichten staan aan. Het sportpark zit vol: de hele straat is gekomen met klapstoelen. Eppo heeft zijn jas dichtgeknoopt. Hilbrand staat met zijn schrift achter het doel. Gameplay: twee wedstrijden in de voetbalcarrière."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "De beker. Twee wedstrijden, dan weten we waar we staan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Heel Warffum is er. Ook de bakker.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik ben nerveus.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Jij bent nooit nerveus.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zeg ik tegen mezelf. Het helpt niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Ik zit achter het doel. Als je me ziet, kijk dan niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6x-bekerduel.2",
+   "title": "Het bekerduel: afrekening",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6x-bekerduel",
+   "kind": "key",
+   "regie": [
+    "na de tweede wedstrijd. Het publiek zingt. Eppo zet zijn pet af. Hilbrand heeft zijn schrift opengeslagen."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Twee wedstrijden. Je bent geen invaller meer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "De Hoekers hebben een linksbuiten. Dat staat in het clubblad.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Ik schrijf: ze verdient een groter veld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Veendam.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Dat was het veld waar ik aan dacht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dan gaan we daarheen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-lijn",
+   "title": "Een volle lijndienst",
+   "act": 2,
+   "region": "Hogeland, Winsum, de halte",
+   "vehicle": "streekbus",
+   "step": "h7x-lijn",
+   "kind": "key",
+   "gameplay": "drie lijnritten met de streekbus.",
+   "regie": [
+    "ochtend. Annemarie staat bij de halte met een rooster op een klembord. Dries zit op de bank met zijn koffiekan, zijn rug nog stijf. Mevrouw Wassink wacht met haar boodschappentas. Gameplay: drie lijnritten met de streekbus."
+   ],
+   "lines": [
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Drie ritten op de lijn Winsum. Op tijd, met alle haltes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Je mag mijn stoel. Hij weet de weg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En als het druk is?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Dan zeg je goedemorgen tegen iedereen. Dat helpt altijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wassink",
+     "key": "wassink",
+     "text": "Ik zit voorin. Dat zit ik al dertig jaar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik draag uw tas.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Mevrouw Wassink",
+     "key": "wassink",
+     "text": "De jongen blijft een goed hart houden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-lijn.2",
+   "title": "Een volle lijndienst: afrekening",
+   "act": 2,
+   "region": "Hogeland, Winsum, de halte",
+   "vehicle": "streekbus",
+   "step": "h7x-lijn",
+   "kind": "key",
+   "regie": [
+    "de bus staat stil bij de halte. Annemarie vinkt het rooster af."
+   ],
+   "lines": [
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Drie ritten, alle haltes, geen minuut te laat. Bijna.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Bijna is bij de bus een groot woord.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Je bent geen haltewachter meer. Je bent invalchauffeur.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Staat dat ergens?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Nu wel. Op het rooster.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-schoolrit",
+   "title": "De zomerschool",
+   "act": 2,
+   "region": "Westerkwartier, het busstation",
+   "vehicle": "bus",
+   "step": "h7x-schoolrit",
+   "kind": "key",
+   "gameplay": "drie ritten met de schoolbus.",
+   "regie": [
+    "middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de schoolbus."
+   ],
+   "lines": [
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Drie ritten met de zomerschool. Alle kinderen mee, geen kind kwijt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hoeveel zijn het?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Meer dan je denkt. Minder dan je vreest.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik draag de rugzakken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Dat zijn er achtentwintig. Veel plezier.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Rijd rustig, zegt Dries.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Dries zegt dat bij alles. Ook bij zijn eigen bus.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-schoolrit.2",
+   "title": "De zomerschool: afrekening",
+   "act": 2,
+   "region": "Westerkwartier, het busstation",
+   "vehicle": "bus",
+   "step": "h7x-schoolrit",
+   "kind": "key",
+   "regie": [
+    "de bus leegt zich. Een juf telt de kinderen, Annemarie telt de rugzakken."
+   ],
+   "lines": [
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Achtentwintig kinderen, achtentwintig rugzakken. Eén zonnehoed te veel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Die is van mij. Ik had hem op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Je rijdt stil, je remt zacht. Dat noemen wij lijnchauffeur.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is een goed woord.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h7x-nachttaxi",
+   "title": "Een taxi in de nacht",
+   "act": 2,
+   "region": "Stad, het busstation",
+   "vehicle": "taxi",
+   "step": "h7x-nachttaxi",
+   "kind": "key",
+   "gameplay": "drie nachtritten met de taxi.",
+   "regie": [
+    "laat, de straatlantaarns branden. Annemarie belt vanuit de centrale. Mevrouw Wassink staat met haar tas bij de taxi, ze heeft haar goede jas aan. Gameplay: drie nachtritten met de taxi."
+   ],
+   "lines": [
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Drie nachtritten. De eerste is mevrouw Wassink.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wassink",
+     "key": "wassink",
+     "text": "Ik ga naar mijn zus. Ze slaapt nooit voor twaalven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waar woont ze?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Wassink",
+     "key": "wassink",
+     "text": "Aan de overkant van de stad. Dat is ver genoeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik zet uw tas achterin.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wassink",
+     "key": "wassink",
+     "text": "Hij weet het al. Het is een goede jongen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-nachttaxi.2",
+   "title": "Een taxi in de nacht: afrekening",
+   "act": 2,
+   "region": "Stad, het busstation",
+   "vehicle": "taxi",
+   "step": "h7x-nachttaxi",
+   "kind": "key",
+   "regie": [
+    "dezelfde plek, de taxi staat stil. Annemarie belt nog een keer."
+   ],
+   "lines": [
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Drie ritten, niemand gemist. Wassink belde dat ze goed is aangekomen.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ze gaf drie euro fooi.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Dat is veel voor Wassink. Je bent nachtrijder.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat klinkt als een film.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-spoor",
+   "title": "Met Jochem op het perron",
+   "act": 2,
+   "region": "Stad, Station Groningen, perron 1",
+   "vehicle": "trein",
+   "step": "h7x-spoor",
+   "kind": "key",
+   "gameplay": "twee treinritten.",
+   "regie": [
+    "ochtend. Jochem Luiken staat op perron 1 met een petje en een klembord. Tessa heeft een kaartje in haar hand. Gameplay: twee treinritten."
+   ],
+   "lines": [
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Twee ritten. Kijk wat er in de trein gebeurt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat moet ik zien?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Of iedereen een plek heeft. En of ze weten waar ze naartoe gaan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wij weten het zelf niet altijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Dan heb je het goed gezien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En de dienstregeling?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Die klopt. Soms.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-spoor.2",
+   "title": "Met Jochem op het perron: afrekening",
+   "act": 2,
+   "region": "Stad, Station Groningen, perron 1",
+   "vehicle": "trein",
+   "step": "h7x-spoor",
+   "kind": "key",
+   "regie": [
+    "perron 1, de trein is net vertrokken. Jochem schrijft iets op zijn klembord."
+   ],
+   "lines": [
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Twee ritten. Je keek uit het raam en zag de koeien niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik keek naar Tammo die uit het raam keek.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Dan zie je meer dan ik. Je bent kaartjesknipper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Is dat een rang?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jochem Luiken",
+     "key": "jochem",
+     "text": "Het is een knipper. Dat is genoeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-dienstrooster",
+   "title": "De sleutel van Dries",
+   "act": 2,
+   "region": "Hogeland, Winsum, de halte",
+   "vehicle": "streekbus",
+   "step": "h7x-dienstrooster",
+   "kind": "key",
+   "gameplay": "vier lijnritten met de streekbus.",
+   "regie": [
+    "late middag. Dries staat bij de halte zonder zijn koffiekan, zijn rug rechter dan eerst. Annemarie heeft een sleutel aan een lint. Gameplay: vier lijnritten met de streekbus."
+   ],
+   "lines": [
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Ik loop weer. Ik loop nog niet ver.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Vier ritten, de laatste van de week. Dan is de kantine van de dienst aan jullie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat is er met de sleutel?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Hij is van de kantine. Er staat een koffieautomaat die ik zelf heb neergezet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Die is bijna stuk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Hij is wat hij is. Zo ben ik ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7x-dienstrooster.2",
+   "title": "De sleutel van Dries: afrekening",
+   "act": 2,
+   "region": "Hogeland, Winsum, de halte",
+   "vehicle": "streekbus",
+   "step": "h7x-dienstrooster",
+   "kind": "key",
+   "regie": [
+    "de bus staat stil, de zon zakt. Dries geeft Tessa de sleutel."
+   ],
+   "lines": [
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Vier ritten, nul klachten. Dat heb ik in dertig jaar twee keer gehaald.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Je bent dienstroosterheld. Het staat al op het rooster.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik hang de sleutel aan de bus. Daar hoort hij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Dries",
+     "key": "dries",
+     "text": "Dan komt hij nooit meer weg. Goed zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-rondvaart",
+   "title": "De rondvaart op volle toeren",
+   "act": 2,
+   "region": "Stad, de Diepenring, de steiger",
+   "vehicle": "rondvaartboot",
+   "step": "h8x-rondvaart",
+   "kind": "key",
+   "gameplay": "drie rondvaartrondes.",
+   "regie": [
+    "ochtend. Noor staat op de steiger met een stapel kaartjes en een zonnehoed. Wiebe zit op een bankje met zijn been omhoog en een megafoon op schoot. Gameplay: drie rondvaartrondes."
+   ],
+   "lines": [
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Drie volle boten. De eerste vertrekt over tien minuten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wiebe Hazenberg",
+     "key": "wiebe",
+     "text": "Je moet de brug laag nemen. En lachen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Lachen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wiebe Hazenberg",
+     "key": "wiebe",
+     "text": "Toeristen willen een schipper die lacht. Ook bij een brug.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik draag de reddingsvesten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Ik vertel over de geschiedenis. Als je stuurt, vertel ik. Als je knalt, bid ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-rondvaart.2",
+   "title": "De rondvaart op volle toeren: afrekening",
+   "act": 2,
+   "region": "Stad, de Diepenring, de steiger",
+   "vehicle": "rondvaartboot",
+   "step": "h8x-rondvaart",
+   "kind": "key",
+   "regie": [
+    "de steiger, de laatste toeristen stappen uit. Noor telt de kaartjes, Wiebe klapt."
+   ],
+   "lines": [
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Drie boten, drie keer vol. Een toerist gaf me een ansichtkaart.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wiebe Hazenberg",
+     "key": "wiebe",
+     "text": "Van mij. Ik had hem in mijn zak.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je lachte bij de brug.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wiebe Hazenberg",
+     "key": "wiebe",
+     "text": "Ik zag het vanaf de kant. Je bent roeier, bijna schipper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Is dat veel?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wiebe Hazenberg",
+     "key": "wiebe",
+     "text": "Dat is genoeg om te zeggen dat je het hebt gedaan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-tour",
+   "title": "De lange tour",
+   "act": 2,
+   "region": "Stad, de Diepenring, de steiger",
+   "vehicle": "rondvaartboot",
+   "step": "h8x-tour",
+   "kind": "key",
+   "gameplay": "drie rondes van de lange tour.",
+   "regie": [
+    "middag, hogere zon. Noor houdt een dik boek met bruggen omhoog. Een groep toeristen met paraplu's tegen de zon wacht op de steiger. Gameplay: drie rondes van de lange tour."
+   ],
+   "lines": [
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "De lange tour. Elke brug heeft een verhaal. Ik heb ze allemaal opgeschreven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hoeveel bruggen zijn het?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Eenentwintig. Met drie die niet bestaan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hoe weet je dat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Een mevrouw uit Zwolle wees ze aan. Ze had gelijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan sturen wij er omheen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h8x-tour.2",
+   "title": "De lange tour: afrekening",
+   "act": 2,
+   "region": "Stad, de Diepenring, de steiger",
+   "vehicle": "rondvaartboot",
+   "step": "h8x-tour",
+   "kind": "key",
+   "regie": [
+    "de boot ligt stil, een toerist stapt uit met een dikke zonnehoed. Noor sluit haar boek."
+   ],
+   "lines": [
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Drie keer de lange tour. Ik ken nu ook de bruggen die niet bestaan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je vertelde ze met een gezicht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Ik moet geloofwaardig zijn. De mevrouw uit Zwolle luisterde mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ze gaf een fooi.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Noor",
+     "key": "noor",
+     "text": "Voor het geloofwaardige. Jullie zijn schippers.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-veer",
+   "title": "De veerdienst",
+   "act": 2,
+   "region": "Waddenkust, Zoutkamp, de haven",
+   "vehicle": "veerboot",
+   "step": "h8x-veer",
+   "kind": "key",
+   "gameplay": "drie veerdiensten.",
+   "regie": [
+    "ochtend, gladde zee. Klaas staat op de kade met een thermoskan en een stapel kaartjes. De veerboot ligt klaar, een rij fietsers wacht. Gameplay: drie veerdiensten."
+   ],
+   "lines": [
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Een veerdienst. Makkelijker dan sturen met een rubberboot.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Echt?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Nee. Maar je mag het geloven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat doe ik?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Je telt fietsen. Meer dan twintig is te veel. Minder dan vijf is een verlies.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is veel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Het water is er al. Dat scheelt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-veer.2",
+   "title": "De veerdienst: afrekening",
+   "act": 2,
+   "region": "Waddenkust, Zoutkamp, de haven",
+   "vehicle": "veerboot",
+   "step": "h8x-veer",
+   "kind": "key",
+   "regie": [
+    "de veerboot ligt langs de kade. Klaas telt de kaartjes."
+   ],
+   "lines": [
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Drie keer over, alle fietsen heel. Dat is een schipper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik was bijna een fiets kwijt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Bijna is niet kwijt. Bijna is ervaring.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij is blij. Zie je het?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Ik ben nooit blij. Ik ben tevreden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-wad",
+   "title": "Een zeeschip naar het Wad",
+   "act": 2,
+   "region": "Waddenkust, Lauwersoog, de zeehaven",
+   "vehicle": "zeeschip",
+   "step": "h8x-wad",
+   "kind": "key",
+   "gameplay": "twee tochten met het zeeschip naar de Waddenzee.",
+   "regie": [
+    "vroege ochtend, mist boven het water. Klaas staat op de kade naast een groot zeeschip. De loods praat via de marifoon. Gameplay: twee tochten met het zeeschip naar de Waddenzee."
+   ],
+   "lines": [
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Dit schip is groter dan de rubberboot. Veel groter.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "De loods",
+     "key": "loods",
+     "text": "Loods voor de Lauwerszee. Wie vaart er?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "manner": "marifoon"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij. De nieuwe schipper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "De loods",
+     "key": "loods",
+     "text": "Dan zeg ik het kort. Houd je aan het vaarwater.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "manner": "marifoon"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is kort.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Dat is genoeg. Meer weet ik zelf ook niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-wad.2",
+   "title": "Een zeeschip naar het Wad: afrekening",
+   "act": 2,
+   "region": "Waddenkust, Lauwersoog, de zeehaven",
+   "vehicle": "zeeschip",
+   "step": "h8x-wad",
+   "kind": "key",
+   "regie": [
+    "de haven, het schip ligt stil. De mist is weg, de zon schijnt op het water."
+   ],
+   "lines": [
+    {
+     "speaker": "De loods",
+     "key": "loods",
+     "text": "Twee tochten. Geen zandplaat geraakt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "manner": "marifoon"
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Dat is een kapitein. Hoor je dat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij zei het niet zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Hij zei het met zijn stem. Dat is hetzelfde.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mag ik nu de koffie?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Kapitein Klaas",
+     "key": "klaas",
+     "text": "Nee. Die is voor de kapitein.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-binnenvaart",
+   "title": "Drie vrachten door de sluis",
+   "act": 2,
+   "region": "Waddenkust, Zoutkamp, de sluis",
+   "vehicle": "binnenvaartschip",
+   "step": "h8x-binnenvaart",
+   "kind": "key",
+   "gameplay": "drie vrachten met het binnenvaartschip.",
+   "regie": [
+    "ochtend. De sluis bij Zoutkamp staat open. Dina zit in het sluiswachtershuisje met een rooster, Lammert staat op het dek van De Drie Zusters met een zak graan. Gameplay: drie vrachten met het binnenvaartschip."
+   ],
+   "lines": [
+    {
+     "speaker": "Schipper Lammert",
+     "key": "schipperlammert",
+     "text": "Drie vrachten. De sluis, de kisten, de zakken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Je moet er om negen uur zijn. Niet om tien over negen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waarom niet?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Dan staat de sluis dicht. En dan is het tien over twaalf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is een wiskundig probleem.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Het is een sluis.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h8x-binnenvaart.2",
+   "title": "Drie vrachten door de sluis: afrekening",
+   "act": 2,
+   "region": "Waddenkust, Zoutkamp, de sluis",
+   "vehicle": "binnenvaartschip",
+   "step": "h8x-binnenvaart",
+   "kind": "key",
+   "regie": [
+    "de sluis, De Drie Zusters ligt veilig aan de kade. Dina steekt haar duim op vanuit het huisje."
+   ],
+   "lines": [
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Drie keer om negen uur. Dat heb ik zelden gezien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Schipper Lammert",
+     "key": "schipperlammert",
+     "text": "Je vaart goed. Je bent bijna een kapitein.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Bijna?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Schipper Lammert",
+     "key": "schipperlammert",
+     "text": "Een kapitein komt nooit te laat. Jij was twee minuten te vroeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is een rare kritiek.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Het is een compliment. Hij kan het alleen niet zeggen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-bieten",
+   "title": "Bieten voor Tante Aaltje",
+   "act": 2,
+   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "vehicle": "trekker",
+   "step": "h10x-bieten",
+   "kind": "key",
+   "gameplay": "drie rondes bietenoogst.",
+   "regie": [
+    "warme ochtend. Tante Aaltje staat bij de schuur met een theepot en twee stoelen. Op het veld liggen de bieten in rijen. Gameplay: drie rondes bietenoogst."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Bieten. Drie rondes, en ze liggen hier voor het weer omslaat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het weer slaat nooit om. Het is zomer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dat zeg ik ook. Maar de bieten luisteren niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat doe ik?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Je pakt thee. Je zet hem neer. Je drinkt hem op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is zijn rol?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Elke boerderij heeft er een.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-bieten.2",
+   "title": "Bieten voor Tante Aaltje: afrekening",
+   "act": 2,
+   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "vehicle": "trekker",
+   "step": "h10x-bieten",
+   "kind": "key",
+   "regie": [
+    "het erf, de bieten liggen in de kar. Tante Aaltje schenkt een tweede kop in."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Drie rondes. Geen bietje vergeten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik zag er een achterblijven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Die is voor de mus. Hij heeft ook honger.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De thee is op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dan heb je goed gewerkt. Dat noem ik boer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-balen",
+   "title": "Balen op de wagen",
+   "act": 2,
+   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "vehicle": "trekker",
+   "step": "h10x-balen",
+   "kind": "key",
+   "gameplay": "drie baalritten.",
+   "regie": [
+    "late ochtend. Op het erf liggen de strobalen in een rij langs het hek. De trekker staat klaar met een wagen. Tante Aaltje wijst naar de schuur. Gameplay: drie baalritten."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Die balen moeten naar de schuur. Drie ritten, droog, voor het regent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het regent niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dat zegt de man op de radio ook. Ik geloof hem niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hoe zwaar zijn die balen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Zwaarder dan je denkt. Lichter dan je vreest.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zeggen ze hier van alles.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h10x-balen.2",
+   "title": "Balen op de wagen: afrekening",
+   "act": 2,
+   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "vehicle": "trekker",
+   "step": "h10x-balen",
+   "kind": "key",
+   "regie": [
+    "de schuur, de balen liggen in rijen. Tante Aaltje sluit de deur."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Droog. Alles. Het mag nu regenen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het regent niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dan hebben we mazzel gehad. En een trekker.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik heb stro in mijn schoenen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dat is de bedoeling. Dan weet je dat je er was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-boerderij",
+   "title": "Een dag op het erf",
+   "act": 2,
+   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "vehicle": "boerderij",
+   "step": "h10x-boerderij",
+   "kind": "key",
+   "gameplay": "drie rondes boerenwerk.",
+   "regie": [
+    "middag. Tessa's moeder staat achter het keukenraam met een kop thee. Op het erf wacht het werk: koeien, kippen, een kar. Tante Aaltje staat met haar handen in haar zij. Gameplay: drie rondes boerenwerk."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Je moeder wil zien wat jij kunt op het erf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ze kijkt al.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Ze kijkt altijd. Dat is haar werk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat moeten we doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Drie rondes. Melken, voeren, de kippen. Niet door elkaar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik heb het met de ogen dicht gedaan. Als kind.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Doe het nu met de ogen open.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-boerderij.2",
+   "title": "Een dag op het erf: afrekening",
+   "act": 2,
+   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "vehicle": "boerderij",
+   "step": "h10x-boerderij",
+   "kind": "key",
+   "regie": [
+    "het erf bij het keukenraam. Tessa's moeder heft haar kop thee een stukje op."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Je moeder knikte. Dat is meer dan bij je vader.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ze knikte naar Tammo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Naar mij?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Naar de emmer die je droeg. Maar dat telt ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het is een begin.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h10x-stand",
+   "title": "De stand naast de Euroborg",
+   "act": 2,
+   "region": "Stad, de Euroborg",
+   "vehicle": "snackstand",
+   "step": "h10x-stand",
+   "kind": "key",
+   "gameplay": "drie rondes de rij in goede banen leiden.",
+   "regie": [
+    "middag, hete zon. Naast de Euroborg staat een rij mensen voor een stand met een bord: Us Mem Snacks, bureaucratisch gestempeld. Sander staat achter de balie, Jelle ernaast met zijn zonnebril en klembord. Gameplay: drie rondes de rij in goede banen leiden."
+   ],
+   "lines": [
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "Een stand naast de Euroborg. Mijn eerste.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Er hangt een bord. Er is een stempel. Er is een vergunning. Er is een rij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat is het probleem?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "De rij is langer dan de vergunning.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dan maken we de rij korter.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "Dat noem ik klantvriendelijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-stand.2",
+   "title": "De stand naast de Euroborg: afrekening",
+   "act": 2,
+   "region": "Stad, de Euroborg",
+   "vehicle": "snackstand",
+   "step": "h10x-stand",
+   "kind": "key",
+   "regie": [
+    "de stand, de rij is kleiner. Jelle zet een stempel op zijn klembord."
+   ],
+   "lines": [
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Drie rondes. De rij is binnen de vergunning gebleven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "Ik had verwacht dat het erger zou gaan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Dat verwachtte ik ook. Ik ben teleurgesteld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je klinkt blij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Dat is een professionele stem.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-feest",
+   "title": "Het stadsfeest",
+   "act": 2,
+   "region": "Stad, de Euroborg",
+   "vehicle": "feesttent",
+   "step": "h10x-feest",
+   "kind": "key",
+   "gameplay": "drie rondes schenken op het stadsfeest.",
+   "regie": [
+    "avond, de hele plaats loopt uit naar de Euroborg. Een feesttent met lichtjes, een mobiele bar, studenten in zomerkleren. Sander staat met een tray, Hilbrand slentert langs met zijn schrift. Gameplay: drie rondes schenken op het stadsfeest."
+   ],
+   "lines": [
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "De studenten zoeken schenkers. Drie rondes. Ik noem het netwerken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En we krijgen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "Fooi. En verhalen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Ik schrijf het ook op. Voor de krant.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Welke krant?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Mijn eigen. Het schrift.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h10x-feest.2",
+   "title": "Het stadsfeest: afrekening",
+   "act": 2,
+   "region": "Stad, de Euroborg",
+   "vehicle": "feesttent",
+   "step": "h10x-feest",
+   "kind": "key",
+   "regie": [
+    "de tent, bijna leeg. De lichtjes flikkeren, een student slaapt op een stoel."
+   ],
+   "lines": [
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "Drie rondes. Niemand viel in de vijver.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Ik schrijf: een goede avond. Zonder drama.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is nieuw voor ons.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sander Poelman",
+     "key": "sander",
+     "text": "Dan moeten we dat vaker doen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Drie rondes was genoeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "V1.1",
    "title": "De invalbeurt: de trainingsavond",
    "act": 6,
