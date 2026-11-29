@@ -10,7 +10,7 @@
 
 import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
 import { U40_DOEL } from './u40_kennismaking_data.js';
-import { DIEPTE_DOEL } from './storyarc_depth_service_water.js';
+import { DIEPTE_DOEL } from './storyarc_depth_service_ships.js';
 
 export const MAX_DOEL = 44;
 

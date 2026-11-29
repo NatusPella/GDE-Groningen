@@ -1,4 +1,4 @@
-// Migratie en vorm van de 15 extra stappen van H7, H8 en H15 (verhaaldiepte, 29-11, game/js/storyarc_depth_service_water.js).
+// Migratie en vorm van de 15 extra stappen van H7, H8 en H15 (verhaaldiepte, 29-11, game/js/storyarc_depth_service_ships.js).
 // Wat hier vastligt (zelfde regels als scripts/storymigratie_wadden_test.mjs en storymigratie_hogeland_test.mjs; geen bestaande stapvolgorde verandert):
 //   - elke stap is een toegevoegde activiteit (ADDED_STEPS) zonder beloning, kosten, ontgrendeling of mijlpaalvlag; een reisstap heeft zijn scène in
 //     script.json, een bijbaanstap een bestaande bijbaan en een aantal rondes (goal.rounds)
