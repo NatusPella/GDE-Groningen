@@ -787,11 +787,12 @@ export function fitCamera(pos, look, env) {
 
 // The anchor, turned in steps of 30 degrees (the smallest turn that is clean), so that no actor, prop or
 // camera of the scene stands inside a building. Without env.solid the anchor stays.
+// opts.margin (metres, default 0) also counts a camera that close to a solid as bad (a facade filling the frame, #1426).
 // opts.radii (metres, closest first) is for a scene that may play anywhere (the opening: nobody stands in it, #321):
 // when no turn is clean, the anchor moves to the closest free ground (opts.ground(x, y) -> true) where one is, turned
 // in 60-degree steps. The camera guard lifts a camera inside a building over its roof (scene3d.js), which looks like
 // a flip: straight up 70 m and down at the street. A scene that starts beside a tower has no clean turn.
-function anchorScore(scene, a, env, step = 0.6) {
+function anchorScore(scene, a, env, step = 0.6, margin = 0) {
   let bad = 0;
   for (let t = 0; t <= scene.duration; t += step) {
     const s = scene.sample(t, a);
@@ -799,6 +800,8 @@ function anchorScore(scene, a, env, step = 0.6) {
     for (const o of Object.values(s.props)) if (o.visible && env.solid(o.x, o.y, o.h + 0.4)) bad += 1;
     const c = s.camera.position;
     if (env.solid(c.x, c.y, c.z)) bad += 1;
+    // #1426 (opts.margin, m): a camera hard against a facade fills half the frame with a grey wall: as bad as one inside it
+    else if (margin > 0 && (env.solid(c.x + margin, c.y, c.z) || env.solid(c.x - margin, c.y, c.z) || env.solid(c.x, c.y + margin, c.z) || env.solid(c.x, c.y - margin, c.z))) bad += 1;
     // #955: a camera in a tree weighs as much as a camera in a wall: the anchor turns or
     // moves to free ground instead of starting the scene inside a crown
     if (env.tree && env.tree(c.x, c.y, c.z)) bad += 3;
@@ -808,7 +811,7 @@ function anchorScore(scene, a, env, step = 0.6) {
 
 export function fitAnchor(scene, anchor, env, opts = {}) {
   if (!env || !env.solid || env.clamp) return anchor;
-  const score = (a, step) => anchorScore(scene, a, env, step);
+  const score = (a, step) => anchorScore(scene, a, env, step, opts.margin || 0);
   let best = anchor, bestScore = score(anchor);
   for (const k of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
     if (bestScore === 0) break;

@@ -117,6 +117,8 @@ Object.assign(SPECS, SPECS_AKTE2);
       { t: 'L16', shot: 'cut', at: [4.8, 2.2, 1.8], look: 'mid:tammo,tessa@1.3', fov: 40 }, // integratie 0.66: aan dezelfde kant als L15 en L17 (4.6/1.6 sprong over de as)
       { t: 'L19', shot: 'cut', at: [3.6, 2.9, 1.7], look: 'mid:tammo,tessa@1.3', fov: 40 },
     ],
+    // #1426: het Martinikerkhof is smal (gevel op 4 m): de scène draait of schuift naar vrije grond als een camera tegen een gevel zou staan
+    fit: { radii: [3, 5, 8], margin: 0.6 },
     // R-13: Berend krijgt een naamkaart bij zijn eerste verschijning (#1124, #1138)
     fx: [{ t: 1.0, fx: 'naam', text: 'Berend Bos, Bommen Berend', dur: 2.8 }],
     cast: {

@@ -13,7 +13,7 @@
   "CS-V05",
   "CS-V06"
  ],
- "totaal": 158,
+ "totaal": 156,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
@@ -49,7 +49,6 @@
    "M22.4": 2,
    "M26.4#7-14": 1,
    "M30.intro": 1,
-   "story-eikea": 2,
    "story-opening-verhuisdag": 2
   },
   "CS-C13": {
