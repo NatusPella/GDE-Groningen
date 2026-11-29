@@ -59,4 +59,15 @@ t('niveau van detail: dichtbij elke frame, verder af steeds minder vaak, en elke
   for (const lvl of [0, 1, 2]) for (let i = 0; i < 22; i++) { let c = 0; for (let f = 0; f < 120; f++) if (Q.updatesNow(lvl, i, f)) c++; assert.ok(c >= [120, 60, 30][lvl] - 1, `lvl ${lvl} i ${i}: ${c}`); }
   let per = 0; for (let i = 0; i < 22; i++) if (Q.updatesNow(2, i, 7)) per++; assert.ok(per > 0 && per < 22, 'de beurten zijn verspreid');
 });
+t('vrije trap: de muur staat tussen bal en doel op de goede afstand, de boog gaat over de muur naar het doel, ver weg geen hulp', () => {
+  for (const k of Object.keys(FORMATEN)) {
+    const F = FORMATEN[k], x = 4, y = F.L / 2 - (k === 'groot' ? 22 : 12), a = P.freeKickAid(x, y, 0, F);
+    assert.ok(a, `${k}: hulp`); assert.equal(a.verdedigendTeam, 1);
+    for (const m of a.muur) { assert.ok(Math.abs(Math.hypot(m.x - x, m.y - y) - a.afstand) < 1.0, 'afstand'); assert.ok(m.y > y, 'tussen bal en doel'); assert.ok(Math.abs(m.x) < F.B / 2); }
+    const l = a.punten[a.punten.length - 1]; assert.ok(Math.abs(l.y - F.L / 2) < 1e-9 && Math.abs(l.x) <= F.DOEL_B / 2, 'eindigt in het doel');
+    assert.ok(Math.max(...a.punten.map((p) => p.z)) > 1.7 && a.punten.every((p) => p.z >= 0), 'boog over de muur');
+    assert.equal(P.freeKickAid(0, -F.L / 2 + 1, 0, F), null, 'te ver weg'); assert.equal(P.freeKickAid(0, F.L / 2 - 2, 0, F), null, 'te dichtbij');
+    assert.ok(P.freeKickAid(x, -y, 1, F).punten[14].y < 0, 'team 1 valt aan naar -y');
+  }
+});
 console.log(`footballpitch_test: ${n} groepen ok`);

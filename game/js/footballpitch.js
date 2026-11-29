@@ -58,3 +58,22 @@ export function grassPlan(level = 'amateur', { kunst = false, seed = 1 } = {}) {
 
 // Een punt op een boog (voor de tekenaar en de test).
 export const arcPoint = (arc, a) => ({ x: arc.x + Math.cos(a) * arc.r, y: arc.y + Math.sin(a) * arc.r });
+
+// --- de vrije trap: de muur en de aanwijsboog ---------------------------------------------------------------------------------------
+
+// Bij een vrije trap dicht bij het doel staat een muur van de verdedigers op `afstand` van de bal, op de lijn bal-doel; de aanwijsboog loopt over de muur naar het doel (een
+// zachte bocht, pijl op het eind). team = het team dat de trap neemt (team 0 valt aan naar +y). Geeft null als de trap te ver van het doel ligt (geen muur) of binnen het strafgebied.
+export function freeKickAid(x, y, team, F) {
+  const goalY = team === 0 ? F.L / 2 : -F.L / 2, groot = F.n >= 11;
+  const dx = -x, dy = goalY - y, d = Math.hypot(dx, dy);
+  if (d > F.L * 0.45 || d < (groot ? 12 : 6)) return null;
+  const ux = dx / d, uy = dy / d, afstand = groot ? 9.15 : 4, n = groot ? 4 : 3, px = -uy, py = ux;
+  const muur = [];
+  for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 0.6; muur.push({ x: x + ux * afstand + px * o, y: y + uy * afstand + py * o }); }
+  // de boog: een kwadratische bezier van de bal over de muur (2,7 m hoog) naar de hoek van het doel, met een zijwaartse bocht
+  const bocht = (x >= 0 ? -1 : 1) * Math.min(2.2, d * 0.1), end = { x: Math.max(-F.DOEL_B / 2 + 0.4, Math.min(F.DOEL_B / 2 - 0.4, x * 0.3)), y: goalY, z: 1.1 };
+  const c = { x: x + ux * d * 0.5 + px * bocht * 1.6, y: y + uy * d * 0.5 + py * bocht * 1.6, z: 3.1 }, a = { x, y, z: 0.2 };
+  const punten = [];
+  for (let i = 0; i <= 14; i++) { const t = i / 14, u = 1 - t; punten.push({ x: u * u * a.x + 2 * u * t * c.x + t * t * end.x, y: u * u * a.y + 2 * u * t * c.y + t * t * end.y, z: u * u * a.z + 2 * u * t * c.z + t * t * end.z }); }
+  return { muur, afstand, punten, goalY, verdedigendTeam: 1 - team };
+}
