@@ -149,7 +149,7 @@ Plek: Lucht, Eelde. Kanaal: stem (geen telefoon of radio).
 | dlx-windwijzer#03 | Gerlof Hamminga | Ik leer ze luisteren. Het vliegen komt vanzelf. | bestaande stem, rustig, vriendelijk |
 | dlx-windwijzer#04 | Tammo | Luisteren naar wat? | droog, kort, bestaande stem |
 | dlx-windwijzer#05 | Gerlof Hamminga | Naar de wind. Naar je heli. Naar Dijkstra, als ze iets zegt. | bestaande stem, rustig, vriendelijk |
-| dlx-windwijzer#06 | Gerlof Hamminga | Het brevet gaat in stappen. Eerst de basis, dan de spoedvluchten, dan de rondvluchten, dan het spandoek. Als je dat kunt, mag je zeggen dat je piloot bent. | bestaande stem, rustig, vriendelijk |
+| dlx-windwijzer#06 | Gerlof Hamminga | Het brevet gaat in stappen: eerst de basis, dan spoedvluchten, rondvluchten en het spandoek. Wie dat kan, mag zich piloot noemen. | bestaande stem, rustig, vriendelijk |
 | dlx-windwijzer#07 | Tessa | En wie van ons gaat dat doen? | helder, standaard Nederlands, bestaande stem |
 | dlx-windwijzer#08 | Gerlof Hamminga | Wie het wil. De lucht is van wie het leert. | bestaande stem, rustig, vriendelijk |
 
@@ -168,4 +168,4 @@ Plek: Lucht, Eelde. Kanaal: stem (geen telefoon of radio).
 
 ## Totaal
 
-92 regels, 3852 tekens, ca. 257 seconden gesproken tekst (15 tekens per seconde). Daarvan de regels van Wijkagent Bolhuis en Agent Joost hebben een nieuwe stem nodig; de rest gebruikt bestaande stemmen. Na de opnameronde: `node scripts/build_story_data.mjs`, de spraakdekking-baseline terugzetten en `node scripts/voice_coverage.mjs --quiet`.
+92 regels, 3826 tekens, ca. 255 seconden gesproken tekst (15 tekens per seconde). Daarvan de regels van Wijkagent Bolhuis en Agent Joost hebben een nieuwe stem nodig; de rest gebruikt bestaande stemmen. Na de opnameronde: `node scripts/build_story_data.mjs`, de spraakdekking-baseline terugzetten en `node scripts/voice_coverage.mjs --quiet`.

@@ -124,7 +124,7 @@ GERLOF: Ik leer ze luisteren. Het vliegen komt vanzelf. [NIEUW]
 TAMMO: Luisteren naar wat? [NIEUW]
 GERLOF: Naar de wind. Naar je heli. Naar Dijkstra, als ze iets zegt. [NIEUW]
 (regie: Hij wijst naar de windzak, die slap hangt, en dan naar de verte, waar een helikopter op een dek staat.)
-GERLOF: Het brevet gaat in stappen. Eerst de basis, dan de spoedvluchten, dan de rondvluchten, dan het spandoek. Als je dat kunt, mag je zeggen dat je piloot bent. [NIEUW]
+GERLOF: Het brevet gaat in stappen: eerst de basis, dan spoedvluchten, rondvluchten en het spandoek. Wie dat kan, mag zich piloot noemen. [NIEUW]
 TESSA: En wie van ons gaat dat doen? [NIEUW]
 GERLOF: Wie het wil. De lucht is van wie het leert. [NIEUW]
 
