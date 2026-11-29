@@ -298,7 +298,9 @@ async function main() {
   }
 
   // 5. version stamp (shown in the main menu)
-  fs.writeFileSync(path.join(OUT, 'js', 'version.js'), `export const VERSION = '${version}';\n`);
+  // BUILD_DEV (display only, VERSION stays the release number for saves and Samen spelen): an untagged commit that release.sh did not build is a development build
+  const releaseBuild = process.env.GDE_RELEASE_BUILD === '1' || /^refs\/tags\//.test(process.env.GITHUB_REF || '') || spawnSync('git', ['describe', '--tags', '--exact-match', 'HEAD'], { cwd: HERE, stdio: 'ignore' }).status === 0;
+  fs.writeFileSync(path.join(OUT, 'js', 'version.js'), `export const VERSION = '${version}';\nexport const BUILD_DEV = ${!releaseBuild};\n`);
 
   // 5a. modulepreload-hints voor de gewone modules (zoals web/build.mjs, #757): de ~1000 modules gaan in één
   // parallelle golf i.p.v. via de ontdekkingswaterfall van losse imports

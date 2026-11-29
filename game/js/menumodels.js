@@ -131,4 +131,5 @@ export function achWhen(at, now, tzOffsetMin, fmtDate) {
 }
 
 // The version line of the menu: shown once, in the pause menu. A development build has no number.
-export const versionLabel = (v) => (v && v !== 'dev' ? 'GDE Groningen v' + String(v).replace(/^v/i, '') : 'GDE Groningen · ontwikkelversie');
+// dev: a build from an untagged commit (BUILD_DEV in version.js) is shown as such, so v0.66.0 never claims to be the release when main is further.
+export const versionLabel = (v, dev = false) => (v && v !== 'dev' ? 'GDE Groningen v' + String(v).replace(/^v/i, '') + (dev ? ' · ontwikkelbouw' : '') : 'GDE Groningen · ontwikkelversie');

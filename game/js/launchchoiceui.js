@@ -144,7 +144,7 @@ export async function openHoofdmenu({ index = 0 } = {}) {
   const thumb = summary ? readThumb(null, summary.slot) : '';
   const el = backdrop();
   el.classList.add('sp-hm');
-  el.innerHTML = hoofdmenuHtml({ items, summary, thumb, versie: MM.versionLabel(VV.VERSION) });
+  el.innerHTML = hoofdmenuHtml({ items, summary, thumb, versie: MM.versionLabel(VV.VERSION, VV.BUILD_DEV) });
   const knoppen = [...el.querySelectorAll('[data-hm]')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
   const melding = el.querySelector('[data-hm-melding]');
   let nu = startFocus(items, getSettings().startKeuze);
