@@ -15,6 +15,7 @@ import '../game/js/cutscenes_akte3.js';
 import '../game/js/cutscenes_akte4.js';
 import '../game/js/cutscenes_akte5.js';
 import '../game/js/cutscenes_akte6.js';
+import '../game/js/cutscenes_h1h3.js';
 import '../game/js/cutscenes_h4h6.js';
 import { OPENING_ACTS, END_CARD } from '../game/js/cutscenes.js';
 import { VIGNETTEN } from '../game/js/terugkeerscenes.js';

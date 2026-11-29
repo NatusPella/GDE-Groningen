@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Geluid in het eerste halfuur: twee stemclips klonken te lang of te kort in het gesprek (de duur in het manifest klopte niet met de opname, bij "Er komt een politieauto aan. Instappen." en "Gips."), en de opname van Jelle bij "Met papier." was ruim 4 dB zachter dan de rest. De reisscènes van H1 tot en met H3 hebben nu hun stadsgeluid en voetstappen in de regie.
 - Radiozenders: in het menu stonden alle zenders op Binnenkort, ook als ze er wel waren. De zenderlijst komt nu uit het nummermanifest zelf en niet meer uit de afspeelelementen die pas na het opstarten van het geluid bestaan; een zender die je buiten een voertuig kiest blijft bewaard en speelt zodra je instapt (#1432). Samen spelen: lokaal, niets verandert voor medespelers.
 - De kaarten voor Samen spelen ("Je naam voor Samen spelen" en de akkoordkaart) zijn veel korter: één zin bij de schakelaar, één geruststellende regel (wij slaan niets op, sessies zijn standaard privé) en "Wie ziet wat?" als uitklapper met de volledige uitleg. Je akkoord wordt precies hetzelfde bewaard. Samen spelen: een lokaal scherm, niets over het netwerk.
 
