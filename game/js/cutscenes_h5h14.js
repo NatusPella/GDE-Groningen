@@ -121,7 +121,7 @@ S['h5-loonwerker'] = {
 
 // --- h5-oogstfeest: het erf van Zeldenrust met de feesttent in aanbouw en de bietenkoningin ---
 S['h5-oogstfeest'] = {
-  place: { at: [53.3956, 6.5425], facing: 90 },
+  place: { at: [53.3956, 6.54205], facing: 90 },
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
@@ -158,7 +158,7 @@ S['h5-oogstfeest'] = {
 
 // --- h6-scheids: het veld van De Hoekers, de scheidsrechter, het scorebord dat nooit klopt ---
 S['h6-scheids'] = {
-  place: { at: [53.3929, 6.5560], facing: 0 },
+  place: { at: [53.39254, 6.55614], facing: 0 },
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
@@ -235,7 +235,7 @@ S['h6-cafe'] = {
 
 // --- h7-toren: het plein bij de scheve toren van Bedum, een boete aan het hek ---
 S['h7-toren'] = {
-  place: { at: [53.3000, 6.6010], facing: 0 },
+  place: { at: [53.29982, 6.60114], facing: 0 },
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
