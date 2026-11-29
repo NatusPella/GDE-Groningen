@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { STEPS } from '../game/js/storyarc.js';
 import { STORY_STEPS, CHAPTER_KEYS, chapterOf } from '../game/js/storysteps.js';
-import { tableProblems, goalProblems, sceneSecondsByStep, chapterTotals, summarizeStory, prefixOf, chapterFromId, estimateStep } from './lib/playtime_model.mjs';
+import { CHAIN_STEPS } from '../game/js/career_chains_data.js';
+import { summarizeTracks, tableProblems, goalProblems, sceneSecondsByStep, chapterTotals, summarizeStory, prefixOf, chapterFromId, estimateStep } from './lib/playtime_model.mjs';
 import { loadLive } from './lib/playtime_live.mjs';
 import { COUNTS, extraContent } from './lib/playtime_extra.mjs';
 
@@ -32,6 +33,18 @@ t('een stap van een andere agent (voorvoegsel h6x-, h13y-) telt automatisch mee 
   assert.equal(prefixOf('h13y-bankje'), 'h13y'); assert.equal(prefixOf('h5-mand'), null); assert.equal(chapterFromId('h13y-bankje'), 13);
   assert.equal(summarizeStory({ a: { ch: 1, live: true, min: 60, typ: 40 * 60, max: 90 * 60 } }).ok, true);
   assert.equal(summarizeStory({ a: { ch: 1, live: true, min: 60, typ: 39 * 60, max: 90 * 60 } }).ok, false, 'onder 40 uur typisch is rood');
+});
+
+t('elke u40-stap heeft een rol (hoofdlijn of keten) en de uren splitsen in hoofdlijn, verdieping en totaal', () => {
+  const s = summarizeTracks(rows, CHAIN_STEPS);
+  const u40 = STEPS.filter((x) => /^h(3x|4y|5y|6x|7x|8x|9y|10x|11y|12y|13y|14y|15y|16y)-/.test(x.id));
+  assert.deepEqual(u40.filter((x) => !CHAIN_STEPS[x.id]).map((x) => x.id), [], 'een u40-stap zonder rol in career_chains_data.js');
+  assert.equal(s.hoofdlijn.steps + s.verdieping.steps, summarizeStory(rows).main.steps);
+  assert.equal(Math.round((s.hoofdlijn.typ + s.verdieping.typ) * 10) / 10, s.totaal.typ);
+  assert.equal(s.totaal.typ, summarizeStory(rows).main.typ);
+  assert.ok(Object.values(s.perLoopbaan).reduce((x, v) => x + v.steps, 0) === s.verdieping.steps, 'elke ketenstap staat bij een loopbaan of rubriek');
+  const twee = summarizeTracks({ a: { ch: 1, live: true, min: 1, typ: 60, max: 90 }, b: { ch: 1, live: true, min: 1, typ: 30, max: 40 } }, { b: { rol: 'keten', loopbaan: 'boer' } });
+  assert.equal(twee.hoofdlijn.typ, 1); assert.equal(twee.verdieping.typ, 0.5); assert.equal(twee.perLoopbaan.boer.typ, 0.5); assert.equal(twee.totaal.typ, 1.5);
 });
 
 t('een bijbaanstap met rondes duurt rondes keer een bijbaanronde', () => {

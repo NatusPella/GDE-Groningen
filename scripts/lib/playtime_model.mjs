@@ -284,3 +284,25 @@ export function targetGaps(milestones, start = 0) {
   const gaps = []; for (let i = 1; i < pts.length; i++) gaps.push(Math.round((pts[i] - pts[i - 1]) * 10) / 10);
   return { gaps, maxGap: Math.max(...gaps) };
 }
+
+// ---- hoofdlijn, loopbaanverdieping en totaal (#1393, 29-11): welke stappen horen bij de keten van een loopbaan (game/js/career_chains_data.js)
+// hoofdlijn   = alle live stappen van H1 tot en met H16 behalve de ketenstappen (het verhaal uitspelen zonder 'dieper' te kiezen)
+// verdieping  = de ketenstappen, in totaal en per loopbaan of rubriek (loopbanen, bedrijven, bezig)
+// totaal      = alles samen: het 40-uurdoel (summarizeStory.main) blijft daar op gelden
+export function summarizeTracks(rows, chainSteps) {
+  const zero = () => ({ steps: 0, min: 0, typ: 0, max: 0 });
+  const add = (a, r) => { a.steps++; a.min += r.min; a.typ += r.typ; a.max += r.max; };
+  const hoofd = zero(), diep = zero(), per = {};
+  for (const [id, r] of Object.entries(rows)) {
+    if (!r.live || r.ch === 'nazomer') continue;
+    const c = chainSteps[id];
+    if (c && c.rol === 'keten') { add(diep, r); add(per[c.loopbaan] || (per[c.loopbaan] = zero()), r); } else add(hoofd, r);
+  }
+  const fin = (a) => ({ steps: a.steps, min: hrs1(a.min), typ: hrs1(a.typ), max: hrs1(a.max) });
+  const perLoopbaan = {};
+  for (const k of Object.keys(per)) perLoopbaan[k] = fin(per[k]);
+  const all = { steps: hoofd.steps + diep.steps, min: hrs1(hoofd.min + diep.min), typ: hrs1(hoofd.typ + diep.typ), max: hrs1(hoofd.max + diep.max) };
+  return { hoofdlijn: fin(hoofd), verdieping: fin(diep), perLoopbaan, totaal: all };
+}
+// de tabel zonder de ketenstappen: wat een speler speelt die nergens 'dieper' koos (voor de mijlpalen en de hoofdlijnuren)
+export const rowsWithoutChains = (rows, chainSteps) => Object.fromEntries(Object.entries(rows).filter(([id]) => !(chainSteps[id] && chainSteps[id].rol === 'keten')));

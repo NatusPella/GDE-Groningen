@@ -5,7 +5,8 @@ import './node3d.mjs';
 import assert from 'node:assert/strict';
 import { PACE_MILESTONES, PACE_MAX_GAP_HOURS } from '../game/js/story_pace.js';
 import { AREAS } from '../game/js/storysteps.js';
-import { milestoneGaps, targetGaps } from './lib/playtime_model.mjs';
+import { milestoneGaps, targetGaps, rowsWithoutChains } from './lib/playtime_model.mjs';
+import { CHAIN_STEPS } from '../game/js/career_chains_data.js';
 import { loadLive } from './lib/playtime_live.mjs';
 
 let n = 0, fails = 0;
@@ -28,6 +29,17 @@ t('de mijlpalen volgens het model (live stappen, typisch) hebben geen gat van me
   assert.ok(g.maxGap <= PACE_MAX_GAP_HOURS, `gat van ${g.maxGap} uur tussen twee mijlpalen (uren: ${g.hours.map((h) => h.uur).join(', ')}; totaal ${g.total})`);
   const uren = g.hours.map((h) => h.uur);
   for (let i = 1; i < uren.length; i++) assert.ok(uren[i] >= uren[i - 1], `mijlpaal ${g.hours[i].id} staat vóór ${g.hours[i - 1].id} in het verhaal`);
+});
+
+t('de hoofdlijn (zonder ketenstappen) heeft geen gat van meer dan 3,5 uur tussen de mijlpalen die erbij horen, en een mijlpaal met keten ligt op een ketenstap van die loopbaan', () => {
+  for (const m of PACE_MILESTONES) {
+    const c = CHAIN_STEPS[m.step];
+    if (m.keten) assert.ok(c && c.rol === 'keten' && c.loopbaan === m.keten, `mijlpaal ${m.id}: stap ${m.step} is geen ketenstap van ${m.keten}`);
+    else assert.ok(!c || c.rol === 'hoofdlijn', `mijlpaal ${m.id}: stap ${m.step} is een ketenstap, zet keten: '${c && c.loopbaan}' erbij`);
+  }
+  const g = milestoneGaps(rowsWithoutChains(table, CHAIN_STEPS), PACE_MILESTONES.filter((m) => !m.keten));
+  assert.ok(g.maxGap <= PACE_MAX_GAP_HOURS, `hoofdlijn: gat van ${g.maxGap} uur (${g.gaps.join(', ')})`);
+  assert.ok(g.total >= 20, `de hoofdlijn is ${g.total} uur: minstens 20`);
 });
 
 t('een gat boven 3,5 uur wordt gezien (de bewaking zelf)', () => {

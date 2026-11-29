@@ -7,7 +7,7 @@
 // Tammo and Tessa trade places at its start, behind a short fade. After the
 // built story the last step's character stays.
 
-import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
+import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
 import { makeTick } from './tickbudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
@@ -42,6 +42,7 @@ import { shouldShowCareerChoice, handleCareerChoice, momentKey } from './career_
 import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
+import { registerChainHost } from './career_chains.js';
 import { JUMP_M } from './loadlogic.js';
 import { buildingAt, withTiles } from './tileplace.js';
 import { waterAt } from './waterlevels.js';
@@ -1418,7 +1419,7 @@ function onPassed(w, i) {
   const k = STEPS.findIndex((s) => s.kind === 'mission' && missionIdx(s) === i);
   for (let j = 0; j < k; j++) {
     const s = STEPS[j];
-    if (s.kind === 'activity' && stepAvailable(s) && !state.done.has(s.id)) markDone(s, { quiet: true });
+    if (s.kind === 'activity' && stepAvailable(s) && !state.done.has(s.id) && !chainExempt(s.id)) markDone(s, { quiet: true });
   }
   for (const s of STEPS) {
     if (s.kind === 'mission' && missionIdx(s) === i && !state.done.has(s.id)) markDone(s);
@@ -1456,6 +1457,7 @@ export function initStory(w) {
   world = w;
   setVerhaalThuisBron(() => stepPlaysAtHome(currentStep())); // spawnbinnen.js: Doorgaan bij een stap die thuis speelt komt boven uit
   setValidityContext(validityNow);
+  registerChainHost({ isDone: (id) => state.done.has(id) }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
   setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
@@ -1767,7 +1769,7 @@ export function storyMissionAhead(i) {
 
 export function getStoryView() {
   const step = rt.cur || currentStep();
-  const avail = STEPS.filter(stepAvailable);
+  const avail = STEPS.filter((s) => stepAvailable(s) && !chainHeld(s));
   const done = avail.filter((s) => isDone(s, STEPS.indexOf(s))).length;
   if (!step || step.end) {
     const ending = step && step.finale ? getStoryEnding() : null;
