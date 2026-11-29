@@ -4,7 +4,7 @@
 // startBlock(w, soort) en toont de Nederlandse reden; dezelfde tabel stond eerder in acht kopieën (sidejobs, activitykit,
 // helirun, stationtravel, postgame, dorpsuitjes, pigeonspots, safehuizen) en liep uiteen.
 //
-// Puur op de busy-vlaggen (busy.js), zonder DOM of three: scripts/startslot_test.mjs loopt elke combinatie na.
+// Puur op de busy-vlaggen (busy.js), zonder DOM of three: scripts/startgate_test.mjs loopt elke combinatie na.
 //
 // Samen spelen: de wereld is van de host. Een gast (owner > 0) wordt tegengehouden door een lopende missie of race van de
 // groep en door zijn EIGEN lopende baan of activiteit (eigenBezig, aangeleverd door de aanroeper); de baan of minigame van

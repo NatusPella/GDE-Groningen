@@ -9,7 +9,7 @@ import { startPigeonMode, isPigeonActive, addPigeonLoft, buildPigeonBird, posePi
 // de maat van een duif op de voerplek t.o.v. het model (0,6 m van snavel tot staart): 0,64 geeft een stadsduif van ca. 0,38 m (#1195)
 export const GROUND_PIGEON_SCALE = 0.64;
 import { isInWater } from './util.js';
-import { startReden } from './startslot.js';
+import { startReden } from './startgate.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 
 // Places in the city where Tammo, the duivenfluisteraar, can steer a pigeon:
@@ -194,7 +194,7 @@ export function initPigeonSpots(w) {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  return startReden(w, 'heli'); // startslot.js
+  return startReden(w, 'heli'); // startgate.js
 }
 
 function nearestSpot(w) {

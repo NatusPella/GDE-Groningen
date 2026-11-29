@@ -15,7 +15,7 @@ import { pointAt } from './busroutes.js';
 import { isShopOpen, openShopMenu, closeShopMenu } from './shopui.js';
 import { shopIconUrl } from './shopicon.js';
 import { busShiftBlock, startBusDienstBijHalte } from './sidejobs.js';
-import { startBlock, breekAf } from './startslot.js';
+import { startBlock, breekAf } from './startgate.js';
 import { isCinematicActive } from './cinematics.js';
 import { haltesNabij, dichtsteHalte, halteOpties, haltePrompt, HALTE_ZIEN_R } from './ovmissie.js';
 import { accentVan } from './sidejobprofiel.js';
@@ -207,7 +207,7 @@ function interact(world) {
   input.consume('f');
   const why = busShiftBlock(world);
   if (why) {
-    // startslot.js: loopt er een dienst of activiteit, dan stopt een tweede E binnen 4 s die en gaat het menu open; een missie niet
+    // startgate.js: loopt er een dienst of activiteit, dan stopt een tweede E binnen 4 s die en gaat het menu open; een missie niet
     const b = startBlock(world, 'ov');
     if (b.aanbod && stopVraag && world.time < stopVraag.tot && stopVraag.id === b.houder) {
       stopVraag = null;

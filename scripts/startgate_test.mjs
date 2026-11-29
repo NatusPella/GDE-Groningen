@@ -1,9 +1,9 @@
-// Het ene startslot (game/js/startslot.js): elke combinatie van wat er loopt en wat er probeert te starten (matrix), dat nooit
+// Het ene startgate (game/js/startgate.js): elke combinatie van wat er loopt en wat er probeert te starten (matrix), dat nooit
 // twee exclusieve dingen tegelijk lopen, dat de melding klopt, dat een gast per speler wordt beoordeeld en dat alle starters
 // (bijbaan, busdienst bij een halte, minigame, ov, heli, missie) het slot gebruiken.
-//   node scripts/startslot_test.mjs
+//   node scripts/startgate_test.mjs
 import fs from 'node:fs';
-import { SLOT_HOUDERS, SLOT_SOORTEN, SLOT_STARTERS, startBlock, startReden, slotHouder, breekAf, registerSlotStop } from '../game/js/startslot.js';
+import { SLOT_HOUDERS, SLOT_SOORTEN, SLOT_STARTERS, startBlock, startReden, slotHouder, breekAf, registerSlotStop } from '../game/js/startgate.js';
 import { registerBusyProbe } from '../game/js/busy.js';
 
 let bad = 0, n = 0;
@@ -109,7 +109,7 @@ ok(!breekAf(wereld('heli'), 'heli') && !breekAf(wereld('uitdaging'), 'uitdaging'
 const bron = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
 const GEBRUIKERS = { 'sidejobs.js': "startReden(w, 'bijbaan')", 'activitykit.js': "startReden(w, 'minigame')", 'helirun.js': "startReden(w, 'heli')", 'stationtravel.js': "startReden(w, 'ov')",
   'postgame.js': "startReden(w, 'uitdaging')", 'dorpsuitjes.js': "startReden(w, 'vrij')", 'pigeonspots.js': "startReden(w, 'heli')", 'missions.js': "startBlock(world, 'missie')", 'bushalte.js': "startBlock(world, 'ov')" };
-for (const [f, regel] of Object.entries(GEBRUIKERS)) ok(bron(f).includes(regel), `${f} gebruikt het startslot`, regel);
+for (const [f, regel] of Object.entries(GEBRUIKERS)) ok(bron(f).includes(regel), `${f} gebruikt het startgate`, regel);
 // de busdienst bij de halte en het overnemen van een bus gaan allebei door blockReason van sidejobs.js
 const sj = bron('sidejobs.js');
 ok(/export function startBusDienstBijHalte[\s\S]{0,200}blockReason\(w\)/.test(sj) && /export function startBusShift[\s\S]{0,200}blockReason\(w\)/.test(sj), 'busdienst bij een halte en bus overnemen gaan door dezelfde blokkade');
@@ -118,5 +118,5 @@ for (const f of ['sidejobs.js', 'activitykit.js', 'helirun.js', 'stationtravel.j
   ok(!/playerBusy\(w, \['mission', 'activeRace'/.test(bron(f)), `${f} heeft geen eigen missie-lijst meer`);
 }
 
-console.log(bad ? `startslot_test: ${bad} van ${n} fout` : `startslot_test: ${n} controles ok`);
+console.log(bad ? `startgate_test: ${bad} van ${n} fout` : `startgate_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);

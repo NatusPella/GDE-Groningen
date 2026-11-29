@@ -115,7 +115,7 @@ import {
 } from './missioncheckpoint.js';
 import { placeParty } from './storytravel.js';
 import { respawnFade } from './respawn.js';
-import { startBlock } from './startslot.js';
+import { startBlock } from './startgate.js';
 import { noteMoney } from './finance.js';
 import { lateInstapVoor } from './coopmeedoen.js';
 import { gastheerMee, gastheerVraagTik } from './coopmissie.js';
@@ -1842,7 +1842,7 @@ export function retryBeschikbaar() {
 export function herstartBlokkade(world) {
   if (!world) return 'Even wachten.';
   if (isCinematicActive() || world.pendingRespawn) return 'Even wachten: er loopt een filmpje of je komt net terug.';
-  const slot = startBlock(world, 'missie'); // startslot.js
+  const slot = startBlock(world, 'missie'); // startgate.js
   if (!slot.ok) return slot.houder === 'bijbaan' ? 'Rond eerst je bijbaan af.' : slot.houder === 'activiteit' ? 'Rond eerst je activiteit af.' : slot.reden;
   return '';
 }
@@ -1996,7 +1996,7 @@ function updateMissionKern(dt, world) {
     else if (!chainState().armed && d < R && chainState().waitFor && startWaitChanged(world, def, chainState().waitFor)) chainState().armed = true;
     if (d < R && chainState().armed) {
       // a running bijbaantje (sidejobs.js) first has to be finished or stopped
-      const slot = startBlock(world, 'missie'); // startslot.js: één regel voor wat een missiestart tegenhoudt
+      const slot = startBlock(world, 'missie'); // startgate.js: één regel voor wat een missiestart tegenhoudt
       if (!slot.ok) {
         chainState().armed = false;
         if (slot.houder === 'bijbaan') world.addMessage('Eerst je bijbaantje afmaken of stoppen ({ESC} > Spel)', 3);
