@@ -466,13 +466,13 @@ S['h3-koos'] = {
   light: 'dag',
   coverage: 'ots',
   cast: {
-    koos: { key: 'koos', at: [5.0, 0.0], face: 180, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
+    koos: { key: 'koos', at: [4.4, 0.0], face: 180, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
   },
   props: {
-    kraam: { kind: 'marktkraam', at: [4.0, 0.0, 0], face: 180 },
-    prijzen: { kind: 'krijtbord', at: [4.2, -1.9, 0], face: 180 },
+    kraam: { kind: 'marktkraam', at: [5.4, 2.8, 0], face: 180 },
+    prijzen: { kind: 'krijtbord', at: [5.0, -2.2, 0], face: 180 },
     krat: { kind: 'krat', at: [3.7, 1.7, 0], face: 200 },
-    brief: { kind: 'briefje', at: [4.0, 0.3, 1.0], hidden: true },
+    brief: { kind: 'briefje', at: [4.2, 0.3, 1.1], hidden: true },
   },
   open: [{ actor: 'koos', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:koos' }, { actor: 'tammo', face: 'actor:koos' }],
   beats: [
@@ -564,7 +564,7 @@ S['h3-concierge'] = {
   light: 'avond-buiten',
   coverage: 'ots',
   cast: {
-    boelens: { key: 'boelens', at: [3.8, 0.4], face: 185, anim: 'idle', carry: 'stempel', gest: ['talk', 'point', 'hips', 'talk', 'nod'] },
+    boelens: { key: 'boelens', at: [3.8, 0.4], face: 185, anim: 'idle', carry: 'stempel', gest: ['talk', 'point', 'hips', 'talk', 'shrug'] },
   },
   props: {
     bord: { kind: 'prikbord', at: [5.0, 0.0, 0], face: 180 },
