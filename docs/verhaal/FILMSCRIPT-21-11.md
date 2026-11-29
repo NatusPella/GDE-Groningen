@@ -744,6 +744,33 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - middag op het plein bij de scheve toren van Bedum. Aan het hek van de toren hangt een geel bord met een formulier en een stempel. Naamkaart: JANTINA, voorzitter van het torencomité, bij haar eerste regel. Een stevige vro
   - praat: Jantina, Tessa, Tammo
 
+**Sequentie d7x-wassink: De laatste bus voor mevrouw Wassink** (activiteit; speler-protagonist Tammo)
+
+- **d7x-wassink** BINNEN – HOGELAND, WINSUM, DE BUSHALTE – MIDDAG · De laatste bus voor mevrouw Wassink · cutscene of gespeeld in de missie
+  - late middag. Bij de halte in Winsum staat de streekbus met open deuren. Dries zit achter het stuur met zijn koffiekan. Mevrouw Wassink staat op het trottoir met een tas vol bloemen en kijkt op haar horloge.
+  - praat: Mevrouw Wassink, Dries, Tessa, Tammo
+
+**Sequentie d7x-wassinkrit: Op tijd in Baflo** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie d7x-megafoon: Een stem op de Diepenring** (activiteit; speler-protagonist Tammo)
+
+- **d7x-megafoon** BUITEN – STAD, DE RONDVAARTSTEIGER BIJ DE DIEPENRING – OCHTEND · Een stem op de Diepenring · cutscene of gespeeld in de missie
+  - ochtend. Een rondvaartboot ligt aan de steiger, twee passagiers staan op de kade. Op het dek staat een man in een schippersjas en een rode muts met een megafoon in zijn hand. Hij praat tegen de hele Diepenring.
+  - praat: Wiebe Hazenberg, Tessa, Tammo
+
+**Sequentie d7x-koffie: De koffiekan van Dries** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie d7x-rooster: Een goed koppel op de lijn** (activiteit; speler-protagonist Tammo)
+
+- **d7x-rooster** BINNEN – STAD, HET BUSSTATION – OCHTEND · Een goed koppel op de lijn · cutscene of gespeeld in de missie
+  - ochtend. Op het busstation hangt een groot rooster aan de wand, vol potloodstrepen. Annemarie staat ervoor met een gum. Tessa heeft een pen in haar hand.
+  - praat: Annemarie, Tessa, Tammo
+
+**Sequentie d7x-noodlijn: Het nieuwe rooster rijden** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie D3: Een stoptrein met Jochem** (activiteit; speler-protagonist Tammo)
 
 - **D3** BINNEN – STAD, STATION GRONINGEN, PERRON 1 – OCHTEND · Een stoptrein met Jochem · cutscene of gespeeld in de missie
@@ -807,11 +834,26 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - een zonnige ochtend aan het water van de Diepenring. In het stuurhuis van de rondvaartboot hangt een rode pet aan een haak, naast het roer ligt een logboek met een koordje. Wiebe zit op een bolder, zijn been op een krat,
   - praat: Wiebe Hazenberg, Tammo, Tessa, Noor
 
+**Sequentie d8x-heup: Wiebe's kruk en de megafoon** (activiteit; speler-protagonist Tammo)
+
+- **d8x-heup** BUITEN – STAD, DE RONDVAARTSTEIGER BIJ DE DIEPENRING – MIDDAG · Wiebe's kruk en de megafoon · cutscene of gespeeld in de missie
+  - middag. Wiebe zit op de bank aan de steiger met een kruk naast zich en een zakje ijs op zijn heup. Op zijn schoot ligt de megafoon. Tammo en Tessa staan voor hem.
+  - praat: Wiebe Hazenberg, Tessa, Tammo
+
 **Sequentie Z2: De Drie Zusters** (activiteit; speler-protagonist Tammo)
 
 - **Z2** BUITEN – WESTERKWARTIER, DE KADE BIJ HET RUSTPUNT – OCHTEND · De Drie Zusters · cutscene of gespeeld in de missie
   - een paar dagen later, ochtend. Aan de kade bij het Rustpunt, aan het Van Starkenborghkanaal, ligt een zwarte spits met een rode rand en drie potten geraniums op de boeg. Op de kade staan kratten met labels. Op een klapst
   - praat: Schipper Lammert, Tessa, Tammo
+
+**Sequentie d8x-eerstevaart: De eerste vaart met de Drie Zusters** (activiteit; speler-protagonist Tammo)
+
+- **d8x-eerstevaart** BINNEN – STAD, DE KADE BIJ HET RUSTPUNT – OCHTEND · De eerste vaart met de Drie Zusters · cutscene of gespeeld in de missie
+  - vroege ochtend. Schipper Lammert staat op het voordek van de Drie Zusters en gooit een touw naar de kade. Het schip ligt rustig in het water van het Van Starkenborghkanaal. Tammo en Tessa staan op de kade.
+  - praat: Schipper Lammert, Tessa, Tammo
+
+**Sequentie d8x-vaart: Twee vrachten door de sluis** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie Z3: Wachten bij de sluis** (activiteit; speler-protagonist Tammo)
 
@@ -821,11 +863,20 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **R3.0** BUITEN – STAD – DAG · Nachtstreek, vrijdagochtend · radio
   - praat: Rikus, Jelle Terpstra
 
+**Sequentie d8x-reitdiep: Het Reitdiep verkennen** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie h8-rubberboot: Stuurboord en bakboord** (activiteit; speler-protagonist Tammo)
 
 - **h8-rubberboot** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · Stuurboord en bakboord · cutscene of gespeeld in de missie
   - vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en 
   - praat: Kapitein Klaas, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie d8x-touwtje: Een touwtje bij de sluis** (activiteit; speler-protagonist Tammo)
+
+- **d8x-touwtje** BINNEN – WADDENKUST, ZOUTKAMP, DE SLUIS – AVOND · Een touwtje bij de sluis · cutscene of gespeeld in de missie
+  - avond. Dina zit op de rand van het sluiswachtershuisje met een bol rood en blauw touw. Het schip ligt in de sluis. Tammo staat verderop en bindt een knoop in de landvast.
+  - praat: Dina, Tessa, Tammo
 
 **Sequentie h8x-rondvaart: De rondvaart op volle toeren** (activiteit; speler-protagonist Tammo)
 
@@ -1510,6 +1561,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M22.5** BUITEN – WESTERKWARTIER, TINUS' SCHUUR – DAG · Een luik erin: herhaling · replay
   - praat: Henk
 
+**Sequentie d15x-pand: Een horloge in de la** (activiteit; speler-protagonist Tammo)
+
+- **d15x-pand** BUITEN – STAD, DE HERESTRAAT – MIDDAG · Een horloge in de la · cutscene of gespeeld in de missie
+  - middag, bij de kraam van Sjabbe in de Herestraat. Tammo legt een horloge op de toonbank. Het glas is gebarsten, de band is versleten, maar het tikt. Sjabbe tilt het op met twee vingers.
+  - praat: Sjabbe, Tammo
+
 **Sequentie h15-horloge: Een horloge terug** (activiteit; speler-protagonist Tessa)
 
 - **h15-horloge** BUITEN – STAD, DE HERESTRAAT – MIDDAG · Een horloge terug · cutscene of gespeeld in de missie
@@ -1534,6 +1591,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - avond. Op de mat in de flat ligt een brief met een rode stempel. Tessa leest hem aan de keukentafel, Tammo kijkt over haar schouder.
   - praat: Tessa, Tammo
 
+**Sequentie d15x-tamtes: Tam en Tes** (activiteit; speler-protagonist Tammo)
+
+- **d15x-tamtes** BUITEN – WESTERKWARTIER, EEN LOODS IN HOOGKERK – OCHTEND · Tam en Tes · cutscene of gespeeld in de missie
+  - ochtend. In de loods in Hoogkerk staat de Escapade met het luik open. Henk zit op een krat met een kwast en een bord. Op het bord staat een witte naam, half af.
+  - praat: Henk, Tessa, Tammo
+
 **Sequentie h15y-loket: Bezwaar bij het Loket** (activiteit; speler-protagonist Tammo)
 
 
@@ -1551,6 +1614,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **F2** BUITEN – STAD, HOOGKERK, EEN LOODS – DAG · De eerste bak · cutscene of gespeeld in de missie
   - donderdag 27 augustus, vroeg. Een loods in Hoogkerk, buiten ruikt het naar suiker. De wagen staat op blokken. Tammo ligt eronder met een zaklamp, Tessa staat bij de friteuse met Oma's schort.
   - praat: Tammo, Tessa
+
+**Sequentie d15x-eerstebak: De eerste bak** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie d15x-proefdag: Een proefdag met de wagen** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie M23: De colonne** (missie colonne; speler-protagonist Tammo)
 
@@ -1828,8 +1897,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 66 | 109 | 44 | 35 | 44 | 21 |
-| Tammo | 66 | 104 | 45 | 34 | 36 | 23 |
+| Tessa | 66 | 115 | 44 | 35 | 45 | 21 |
+| Tammo | 66 | 110 | 45 | 34 | 38 | 23 |
 | Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
@@ -1838,42 +1907,42 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
-| Sjabbe | 8 |  | 1 | 1 | 3 | 1 |
+| Sjabbe | 8 |  | 1 | 1 | 4 | 1 |
 | Geesje |  | 7 |  | 1 | 3 | 3 |
 | Albert Teuben |  | 9 |  |  |  | 4 |
 | Willemien |  |  |  |  |  | 12 |
 | Beppe | 3 | 3 | 1 | 1 | 3 |  |
 | Tante Aaltje |  | 10 |  |  | 1 |  |
 | Eppo Rozema |  | 8 |  |  |  | 3 |
+| Henk | 3 |  |  | 3 | 4 |  |
+| Annemarie |  | 10 |  |  |  |  |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
-| Henk | 3 |  |  | 3 | 3 |  |
-| Annemarie |  | 9 |  |  |  |  |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Hilbrand |  | 7 |  |  |  | 1 |
 | Meneer Veldkamp | 4 | 2 |  |  |  | 1 |
+| Dries |  | 7 |  |  |  |  |
 | Jurylid |  | 1 | 1 | 2 | 3 |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
 | Sander Poelman | 1 | 5 |  |  |  |  |
 | Loketbediende | 5 | 1 |  |  |  |  |
-| Dries |  | 6 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Accountmanager |  |  |  | 6 |  |  |
 | Hayo Prins | 1 | 3 |  |  | 1 |  |
+| Mevrouw Wassink |  | 5 |  |  |  |  |
+| Wiebe Hazenberg |  | 5 |  |  |  |  |
 | Noor |  | 5 |  |  |  |  |
+| Dina |  | 4 | 1 |  |  |  |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
 | Mevrouw Hoving | 2 | 1 |  | 1 |  |  |
 | Sjoerd | 4 |  |  |  |  |  |
 | Femke |  | 1 |  | 1 |  | 2 |
-| Mevrouw Wassink |  | 4 |  |  |  |  |
-| Dina |  | 3 | 1 |  |  |  |
+| Schipper Lammert |  | 4 |  |  |  |  |
 | De loods |  | 3 | 1 |  |  |  |
 | Snackbarhouder |  | 3 |  |  |  |  |
 | Jochem Luiken |  | 3 |  |  |  |  |
-| Wiebe Hazenberg |  | 3 |  |  |  |  |
-| Schipper Lammert |  | 3 |  |  |  |  |
 | Hettie |  |  | 3 |  |  |  |
 | Terrasgast | 2 |  |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
