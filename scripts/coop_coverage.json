@@ -802,7 +802,6 @@
     "bootinterieur*",
     "businterieur*",
     "treininterieur",
-    "trainpassengers",
     "binnenset",
     "realset*",
     "roomspec",
@@ -1933,463 +1932,800 @@
   }
  ],
  "nietCoopRelevant": [
-  { "glob": "controlsituation", "reden": "Treinbediening (29-11): pure ontdendering van de lokale besturingssituatie en invoerbron van dit apparaat; geen wereldstate en geen netwerkbericht, een gast ziet er niets van." },
-  { "glob": "marketprops", "reden": "Terrasstel en marktwaren van de Grote Markt (29-11): puur beeld in de eigen scene, vaste geometrie zonder state; de plekken volgen uit cityprops.js (zaad en kaart), dus elke speler ziet hetzelfde." },
-  { "glob": "modelquality", "reden": "Alleen getallen voor de kwaliteitsnorm van modellen (driehoeksminima); geen runtime-state en geen net." },
-  { "glob": "flightview", "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht." },
+  {
+   "glob": "controlsituation",
+   "reden": "Treinbediening (29-11): pure ontdendering van de lokale besturingssituatie en invoerbron van dit apparaat; geen wereldstate en geen netwerkbericht, een gast ziet er niets van."
+  },
+  {
+   "glob": "flightview",
+   "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht."
+  },
+  {
    "glob": "fansjaal",
    "reden": "Groen-witte sjaals voor voorbijgangers op wedstrijddagen (29-11): puur beeld. De kans volgt uit het zaad van de voorbijganger, de kalenderdag, het uur en de plek (geen Math.random, geen netwerk), dus host en gast rekenen hetzelfde uit en er gaat niets over het net. Geen state in een save; wie wegvalt of later aansluit ziet gewoon de huidige dag."
+  },
+  {
    "glob": "aircraftlights",
    "reden": "Vliegtuiglichten (29-11): pure regels, lokaal afgeleid uit wat het voertuig al heeft (bezet, gas, rotor, hoogte, snelheid, schadezones, nacht). Een gast ziet dezelfde lichten op het toestel van een ander zonder nieuw bericht; niets in een save."
+  },
+  {
    "glob": "aircraftlights3d",
    "reden": "Tekent de vliegtuiglichten als sprites op het model van elk toestel in de eigen scène; geen state, geen net."
+  },
+  {
    "glob": "aircraftlightctl",
    "reden": "De L-toets en het lampje op de HUD van de eigen vlucht (hoofdspeler); de handmatige landingslichtstand is lokaal en wordt niet gedeeld, de automatische regel wel (lokaal afgeleid)."
+  },
+  {
    "glob": "atc",
    "reden": "Luchtverkeersleiding (29-11): de toren praat alleen met de speler van dit apparaat tijdens zijn eigen vlucht (hoofdspeler), als gesproken regel of ondertitel. Geen state in een save, geen netwerkbericht; elke vliegende speler hoort zijn eigen toren. De heli- en vliegtuigmissie van de opener blijft van de wereld, de gast hoort alleen zijn eigen vlucht."
+  },
+  {
    "glob": "atccontext",
    "reden": "Pure leesstap van de vlucht van de speler van dit apparaat (vliegtuig, heli, ballon) naar de planner; niets gaat over het net."
+  },
+  {
    "glob": "atcflow",
    "reden": "Pure planner van de torenregels per speler: een eigen toestand per apparaat, niet bewaard en niet gedeeld."
+  },
+  {
    "glob": "atcdata",
    "reden": "Pure regels van de toren en de verkeersinformatie; elke speler heeft dezelfde tekst en hoort zijn eigen melding."
-  { "glob": "airring", "reden": "Pure plaatsing van de ringen langs de luchtroute: een lokaal hulpmiddel per speler, aan het doel van zijn eigen route; niets gaat over het net." },
-  { "glob": "altmarker", "reden": "Pure hoogtemarkering (doelhoogte, verschil, kleur) voor het volgende waypoint van de eigen route; lokaal per speler, een gast ziet zijn eigen verschil tot hetzelfde waypoint van de missie van de opener." },
+  },
+  {
+   "glob": "airring",
+   "reden": "Pure plaatsing van de ringen langs de luchtroute: een lokaal hulpmiddel per speler, aan het doel van zijn eigen route; niets gaat over het net."
+  },
+  {
+   "glob": "altmarker",
+   "reden": "Pure hoogtemarkering (doelhoogte, verschil, kleur) voor het volgende waypoint van de eigen route; lokaal per speler, een gast ziet zijn eigen verschil tot hetzelfde waypoint van de missie van de opener."
+  },
+  {
    "glob": "planeassist",
    "reden": "Pure regels voor de ontspannen vliegmodus (welke stand hulp geeft, de landingshulp, de uitleg van drie stappen, de cockpitdata): de kist wordt op het toestel van de host gesimuleerd (planeflight.js) en een gast stuurt zijn toetsen mee (coopgast.js bestuurInvoer), dus host en gast vliegen met dezelfde regels; de uitleg en de hulpregels zijn lokaal per speler en niets gaat over het net."
+  },
+  {
    "glob": "planecockpit",
    "reden": "Alleen weergave: het minimale vliegpaneel tekent de data van planeassist.js voor de eigen speler; geen toestand, beloning of bericht over het net."
-  { "glob": "football_count", "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)." },
+  },
+  {
+   "glob": "football_count",
+   "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)."
+  },
+  {
    "glob": "hintregistry",
    "reden": "Pure weergave van welke hints een scherm toont per invoersoort: lokaal per speler en apparaat, niets gaat over het net."
+  },
+  {
    "glob": "u40_kennismaking_data",
    "reden": "Pure stapgegevens van de kennismakingsdagen (40-uurbrief): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan en herkenningspunten staan in het eigen album; niets gaat over het net."
+  },
+  {
    "glob": "cutscenes_u40_kennismaking",
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
+  },
+  {
    "glob": "roadsignrules",
    "reden": "Pure plaatsregel (roadsignrules.js) voor snelheids-, verboden-in-te-rijden-, eenrichtings- en zebraborden uit de kaartdata: een wereldfeit, voor host en gast gelijk (zelfde kaart, zelfde regel); geen toestand, beloning of bericht."
+  },
+  {
    "glob": "boardfocus",
    "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
+  },
+  {
    "glob": "boardfocusrun",
    "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
+  },
+  {
    "glob": "litpanes",
    "reden": "Pure getallen en patroonregel van het ramenlicht in de nacht: alleen beeld, elke client tekent zijn eigen ramen uit zijn eigen tijdstip."
+  },
+  {
    "glob": "companionboard",
    "reden": "Pure route- en fasenregels van de metgezel die instapt (geen state buiten de metgezel, geen netwerkbericht): de metgezel is een wereldfiguur van wie het spel opende; gasten zien hem instappen via de bestaande NPC-toestand."
+  },
+  {
    "glob": "story_pace",
    "reden": "Pure mijlpaaldata (40-uurbrief 29-11, #1391): lijst van mijlpalen met doeluur en beloning, geen state en geen netwerkbericht; de voortgang is per speler (#429) en wie later aansluit krijgt de mijlpaal op zijn eigen stap, niemand krijgt iets voor een ander"
+  },
+  {
    "glob": "story_pay",
    "reden": "Pure lijst met bedragen per verhaalactiviteit (#1391): story.js markDone betaalt een eigen stap op de eigen portemonnee van de speler die hem afrondt; een overgeslagen stap of een gast die niet meedoet krijgt niets, niemand betaalt voor een ander"
+  },
+  {
    "glob": "parcelambience",
    "reden": "Pure ontwerp- en tijdfuncties van het decor op niet-gekochte percelen (#1438): alles volgt uit perceel-id, omtrek en speltijd (kalenderdag en wereldklok), zonder state, opslag of bericht. Host en gast rekenen hetzelfde uit en zien hetzelfde; gekochte percelen volgen de bezitregels per speler (isOwned) en krijgen nooit decor."
+  },
+  {
    "glob": "parcelambiencelive",
    "reden": "Koppeling van het landelijke decor aan het spel (#1438): leest de Bezit-index, het eigen bezit, de wereldklok en de tegels en stuurt alleen lokale beelden en vee aan; geen netwerkbericht en geen opslag. Elke speler ziet het decor van percelen die hij zelf niet bezit."
+  },
+  {
    "glob": "eatery*",
    "reden": "Wereldlaag van vaste data (game/horecazaken.json, uit OSM): uithangbord, luifel, ramen en terras bij elke echte horecaplek rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk. Wat je er koopt blijft in horeca.js (per speler)."
+  },
+  {
    "glob": "horecanamen",
    "reden": "Pure naamregister van 64 verzonnen horecanamen: geen state en geen netwerkbericht; dezelfde plek geeft bij elke speler dezelfde naam."
+  },
+  {
    "glob": "horecazaken",
    "reden": "Pure laad- en zoekkant van de horecazaken (game/horecazaken.json): vaste wereldgegevens en de naam bij een bestelplek; geen state en geen netwerkbericht, bij elke speler gelijk."
+  },
+  {
    "glob": "soccerfield*",
    "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
+  },
+  {
    "glob": "vehicle_identity",
    "reden": "Pure modeldata van de verhaalvoertuigen (Berends bakkie, Escapade, Jelles limo, vettruck, snackwagen, streekbus): één bron voor scène en wereld, geen state, geen netwerkbericht; de voertuigstaat (kleur, look) is al wat de gast ontvangt, elke speler ziet zijn eigen scène met zijn eigen Escapade-lak."
+  },
+  {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
+  },
+  {
    "glob": "swimcam",
    "reden": "Pure camerawiskunde van de lokale volgcam van een zwemmer (anker, minimale hoogte boven water): geen spelstaat, geen netwerk; elke speler heeft zijn eigen camera en de zwempositie komt uit het gewone snapshot."
+  },
+  {
    "glob": "stuntscore",
    "reden": "Pure telregels van de stuntavond (geen state buiten de run): stuntavond.js leest de rijders van de groep, dus punten gelden voor de avond van wie meedoet; de gast rijdt mee in de wereld van wie het spel opende en krijgt de beloning en voortgang per speler via de missieketen."
+  },
+  {
    "glob": "webcount",
    "reden": "Anonieme paginatelling van de webversie (ADR 0055): een pixelverzoek per paginalading van de bezoeker zelf, buiten de sessie; geen spelstaat, geen netwerkbericht, elke speler beslist lokaal via zijn eigen instelling."
+  },
+  {
    "glob": "*3d",
    "reden": "Alleen beeld: elke client bouwt zijn eigen meshes."
+  },
+  {
    "glob": "models3d_*",
    "reden": "Alleen beeld."
+  },
+  {
    "glob": "ds-*",
    "reden": "Designsysteem: stijl, geen spelstaat."
+  },
+  {
    "glob": "osk*",
    "reden": "Schermtoetsenbord (#1011): lokale invoer in het eigen veld, geen spelstaat en geen netwerk; elke speler vult zijn eigen veld op zijn eigen scherm."
+  },
+  {
    "glob": "onscreenkeyboard",
    "reden": "Schermtoetsenbord (#1011): lokale invoer in het eigen veld, geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "ds*",
    "reden": "Designsysteem."
+  },
+  {
    "glob": "perf*",
    "reden": "Prestatiemeting."
+  },
+  {
    "glob": "dsmicro",
    "reden": "Designsysteem."
+  },
+  {
    "glob": "listnav",
    "reden": "Navigatie in een lijst: toetsenbord en pad."
+  },
+  {
    "glob": "dsbutton",
    "reden": "Designsysteem."
+  },
+  {
    "glob": "minimapheat",
    "reden": "Alleen beeld op de kaart."
+  },
+  {
    "glob": "characterdossiers*",
    "reden": "Alleen tekst en data voor de personagekaart (Verhaal > Personages); lokaal per speler, geen spelstaat."
+  },
+  {
    "glob": "benchmark*",
    "reden": "Prestatiemeting van dit apparaat (benchmark en advies); lokaal, geen spelstaat."
+  },
+  {
    "glob": "benchsettle",
    "reden": "Wacht na een benchmark tot het spel weer rustig staat (eigen save terug); lokaal, geen spelstaat."
+  },
+  {
    "glob": "clipwrite",
    "reden": "Tekst naar het klembord van dit apparaat; lokaal, niets over het net."
+  },
+  {
    "glob": "downloadlink",
    "reden": "Een link naar de downloadpagina die de speler zelf aanklikt, alleen in de webversie; lokaal per speler, geen spelstaat, niets over het netwerk van het spel."
+  },
+  {
    "glob": "reportlink",
    "reden": "Een link die de speler zelf aanklikt en die in zijn eigen browser opent; lokaal per speler, geen spelstaat, niets over het netwerk van het spel (ADR 0056)."
+  },
+  {
    "glob": "goal_compass",
    "reden": "Alleen het kompas naar het doel in het Overzicht; lokaal beeld, rekent uit positie en doel van de eigen speler."
+  },
+  {
    "glob": "goaltext",
    "reden": "Alleen de opmaak van de doeltekst in de HUD; lokaal beeld, de doelen zelf zijn van de speler."
+  },
+  {
    "glob": "buildinghit",
    "reden": "Zuivere geometrietoets (punt in gebouwvoetafdruk) voor routering; geen spelstaat."
+  },
+  {
    "glob": "pathlane",
    "reden": "Tekent de routelijn in de wereld van de eigen speler (beeld); de route is lokaal per speler."
+  },
+  {
    "glob": "holdlatch",
    "reden": "Zuivere vasthoudtoets voor een knop (toegankelijkheid): lokaal bij de speler, geen spelstaat."
+  },
+  {
    "glob": "loadrollback",
    "reden": "Herstel van het laden op dit apparaat (terugval naar de vorige veilige stand); lokaal, geen spelstaat."
+  },
+  {
    "glob": "htmlescape",
    "reden": "Zuivere HTML-escape-hulpfunctie voor UI-sjablonen; geen spelstaat."
+  },
+  {
    "glob": "devwarn",
    "reden": "Alleen ontwikkelwaarschuwingen in de console; geen spelstaat en stil voor spelers."
+  },
+  {
    "glob": "quitconfirmui",
    "reden": "Bevestiging bij afsluiten in het eigen venster van de speler; lokaal beeld, geen spelstaat."
+  },
+  {
    "glob": "airguidecard",
    "reden": "De luchtroute-kaart in de HUD van de eigen speler (beeld); de route is lokaal."
+  },
+  {
    "glob": "visibletimer",
    "reden": "Zuivere timer voor zichtbaarheid van een element op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "legacysave*",
    "reden": "De keuze bij een spel uit een oude versie (doorgaan of opnieuw) op dit apparaat; eigen opslag van de speler, niet gedeeld."
+  },
+  {
    "glob": "actionradial*",
    "reden": "Het acties-wiel voor controller en toetsenbord op dit apparaat; invoer en beeld, geen spelstaat."
+  },
+  {
    "glob": "focusbehoud",
    "reden": "Bewaart de toetsenbordfocus in een menu op dit apparaat; lokaal."
+  },
+  {
    "glob": "mapsignals",
    "reden": "De betekenis van de rand, het pling en de pijlen rond de minikaart (register, tekst en legenda): puur en lokaal per speler, geen netwerkverkeer; een gast en de opener zien elk hun eigen ontdekkingen, tekst en eerste-keer-uitleg (de uitleg-opslag van dit apparaat)."
+  },
+  {
    "glob": "notifydirector",
    "reden": "Het ritme van de meldingen op dit apparaat (categorieen, tussentijden, logboek): per speler lokaal, geen netwerkverkeer; de instelling Meldingen is van de speler zelf."
+  },
+  {
    "glob": "notifyqueue",
    "reden": "De meldingenwachtrij op dit apparaat: per speler lokaal, geen netwerkverkeer; een gast en de opener houden elk hun eigen rij."
+  },
+  {
    "glob": "paneuv",
    "reden": "Berekening voor de weergave van een paneel; lokaal beeld."
+  },
+  {
    "glob": "birdbake",
    "reden": "Alleen beeld: gebakken vogelmeshes, elke client bouwt ze zelf."
+  },
+  {
    "glob": "compileplanner",
    "reden": "Laadscherm-compilatie van shaders op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "launchcompile",
    "reden": "Laadscherm-compilatie op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "edgeclasses",
    "reden": "Wereldgeometrie uit de kaartdata (randen rond percelen); bij elke speler identiek en niet te veranderen."
+  },
+  {
    "glob": "endcardimpact",
    "reden": "Alleen de planning van het beeld van de eindkaart; lokaal beeld en geluid."
+  },
+  {
    "glob": "finitesweep",
    "reden": "Veiligheidsopruiming van niet-eindige posities in de wereld van wie het spel opende; gasten simuleren geen verkeer."
+  },
+  {
    "glob": "placementurgency",
    "reden": "Prestatieregel voor het plaatsen van tegels op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "treelod",
    "reden": "Afstandsregels voor de overgang tussen boomniveaus op dit apparaat; geen spelstaat, de bomen zelf komen uit de wereldkaart."
+  },
+  {
    "glob": "treelodplan",
    "reden": "Lijstregels voor de boomniveaus op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "popinrules",
    "reden": "Prestatieregel tegen pop-in op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "propfilter",
    "reden": "Wegcheck van kit-props uit de kaartdata; wereldgeometrie, bij elke speler identiek."
+  },
+  {
    "glob": "ammorules",
    "reden": "Munitieregels van de eigen speler (rekenregels); lokaal, geen gedeelde spelstaat."
+  },
+  {
    "glob": "harvestnotice",
    "reden": "Melding bij een oogst voor de eigen speler (beeld)."
+  },
+  {
    "glob": "holdingreport",
    "reden": "Rapportweergave van het eigen bezit; per speler, beeld."
+  },
+  {
    "glob": "opslaglezen",
    "reden": "Leest de eigen opslag veilig in; lokaal."
+  },
+  {
    "glob": "personagedossier",
    "reden": "Personagekaart in het verhaalmenu (tekst); lokaal per speler."
+  },
+  {
    "glob": "heritagearea",
    "reden": "Vaste gebiedsgegevens (monumentzone) uit de wereld; elke client rekent hetzelfde, geen eigen toestand."
+  },
+  {
    "glob": "monumentdecor",
    "reden": "Alleen beeld: elke client bouwt zijn eigen decor."
+  },
+  {
    "glob": "carbidintro",
    "reden": "Alleen beeld (carbidschieten 24-11): de vier shots van de intro op het erf; de scene zelf reist als scenepakket."
+  },
+  {
    "glob": "carbidset",
    "reden": "Alleen beeld (carbidschieten 24-11): de inrichting van het erf van boer Roelf voor intro en trailer; elke client bouwt zijn eigen set."
+  },
+  {
    "glob": "shotlight",
    "reden": "Alleen beeld (regie #1323): het licht per shot in een cutscene, lokaal bij wie de scène ziet; de scène zelf reist als scenepakket."
+  },
+  {
    "glob": "flatgeluid",
    "reden": "Alleen geluid (akte 1, #1306): de kamertoon en de koelkast in de flat, lokaal bij wie in de flat staat; niets over het net."
+  },
+  {
    "glob": "buildingfade",
    "reden": "Alleen beeld (perf-ultra 23-11): de dither-overgang tussen een detailgebouw en de verre laag, per client; geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "facadefront",
    "reden": "Alleen beeld (AI-tells beeld 23-11): de voorgevel van winkelpanden (deur, pui, markies); elke client bouwt zijn eigen gevels."
+  },
+  {
    "glob": "qcars",
    "reden": "Alleen beeld (objecten 23-11): de rompen van de hybride auto's (Quaternius, CC0) als modeldata; elke client bouwt zijn eigen auto's."
+  },
+  {
    "glob": "propregister",
    "reden": "Alleen beeld (objecten 23-11): het register van propmodellen voor wereld en cutscenes; elke client bouwt zijn eigen props."
+  },
+  {
    "glob": "landfeel",
    "reden": "Game feel (juice 23-11): stof, camerazakking en haptiek bij landingen, lokaal in ieders eigen spel; niets over het net."
+  },
+  {
    "glob": "onboardinglogic",
    "reden": "Zuivere regels voor de eerste-keerhints van de eigen speler; lokaal, niets om te delen."
+  },
+  {
    "glob": "enginesputter",
    "reden": "Lokaal geluid van het voertuig dat jij bestuurt; pure regels zonder gedeelde toestand."
+  },
+  {
    "glob": "pedgreet",
    "reden": "Sfeer van de passanten in het eigen spel; een gast ziet de zwaai via de bestaande groetvlag."
+  },
+  {
    "glob": "pedhorn",
    "reden": "Passanten reageren op de claxon van de bestuurder in het eigen spel; lokaal."
+  },
+  {
    "glob": "footballmusic",
    "reden": "Fasemuziek tijdens voetbal; een lokale instelling en lokaal geluid per speler."
+  },
+  {
    "glob": "firststeps",
    "reden": "Zuivere regels van de eerste tien minuten (toetsregel wijkt na oefenen, herinnering bij afdwalen) voor de eigen speler; per apparaat en per sessie, niets om te delen."
+  },
+  {
    "glob": "settingsrules",
    "reden": "Zuivere regels voor het instellingenscherm (welke wijzigingen, afhankelijkheden, waarschuwingen); instellingen zijn lokaal per speler."
+  },
+  {
    "glob": "savediag",
    "reden": "Diagnose van het opgeslagen spel op dit apparaat; lokaal."
+  },
+  {
    "glob": "saveveilig",
    "reden": "Veilig schrijven van de eigen opslag op dit apparaat; lokaal."
+  },
+  {
    "glob": "meshlod",
    "reden": "Alleen beeld: mesh-LOD per client, geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "fishmodels",
    "reden": "Alleen beeld: het model van een vis (de vangst in de hand, de vissen van het visboek) bouwt elke speler zelf; geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "actorlife",
    "reden": "Alleen beeld: procedurele IK, lipsync en blik op de eigen meshes van elke client."
+  },
+  {
    "glob": "animstate",
    "reden": "Alleen beeld: de animatietoestand rekent elke client zelf uit uit de spelstaat (snelheid, voertuig, water); de 4-byte-codering is voor later en reist nu niet mee."
+  },
+  {
    "glob": "modularlooks",
    "reden": "Alleen beeld: de look volgt deterministisch uit de bestaande kledingkeuze (avatar.outfit), dus een gast ziet dezelfde mens."
+  },
+  {
    "glob": "modularpeople",
    "reden": "Alleen beeld: elke client bouwt en animeert zijn eigen modulaire mensen."
+  },
+  {
    "glob": "lodregistry",
    "reden": "Alleen beeld: LOD-afstanden per client."
+  },
+  {
    "glob": "lodlevels",
    "reden": "Alleen beeld: LOD-afstanden per client."
+  },
+  {
    "glob": "modularwear",
    "reden": "Alleen beeld: kledingdelen (politiepet, uniformdetails) volgen uit de look; elke client bouwt ze zelf."
+  },
+  {
    "glob": "spelbevestig",
    "reden": "Het Spel-menu is lokaal per speler: eigen geld, eigen opslag, eigen verhaal (ontwerp Spel-UI 24-11, hoofdstuk 8)."
+  },
+  {
    "glob": "spelstatus",
    "reden": "Het Spel-menu is lokaal per speler: eigen geld, eigen opslag, eigen verhaal (ontwerp Spel-UI 24-11, hoofdstuk 8)."
+  },
+  {
    "glob": "hoofdmenu",
    "reden": "Het Spel-menu is lokaal per speler: eigen geld, eigen opslag, eigen verhaal (ontwerp Spel-UI 24-11, hoofdstuk 8)."
+  },
+  {
    "glob": "ragdollmodular",
    "reden": "Alleen beeld: de ragdoll volgt de botten van het eigen model op elke client; geen spelstaat."
+  },
+  {
    "glob": "ragdollrest",
    "reden": "Alleen beeld: elke client laat een liggend lichaam op zijn eigen ondergrond rusten; geen spelstaat."
+  },
+  {
    "glob": "readysensors",
    "reden": "Lokale laadmeting van de eigen streaming (tegel-klaar); geen spelstaat."
+  },
+  {
    "glob": "shaderview",
    "reden": "Alleen beeld: shaderpatch voor de afstand tot de camera."
+  },
+  {
    "glob": "texturewarm",
    "reden": "Alleen beeld: texturen vooraf naar de GPU van dit apparaat."
+  },
+  {
    "glob": "towkinematics",
    "reden": "Alleen beeld: de kinematica van de aanhanger bij \"Even pinnen\" (geen botsvorm, geen spelstaat)."
+  },
+  {
    "glob": "missionvehicleguard",
    "reden": "Pure regels voor het missievoertuig (instapbaar na doodgaan en opnieuw proberen): geen netwerkbericht en geen eigen staat; het voertuig is van de wereld van wie de missie opende en een gast heeft zijn eigen respawn."
+  },
+  {
    "glob": "towtrailer",
    "reden": "Alleen beeld: de aanhanger met pinautomaat achter het missievoertuig; geen botsvorm en geen spelstaat."
+  },
+  {
    "glob": "loaderror",
    "reden": "Laadfout in de webloader (#1425-reeks, webcheck): een vriendelijke Nederlandse melding bij een mislukte start, lokaal, geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "openair",
    "reden": "Open lucht per gebouw (museum, #1150): pure kaartclassificatie uit de kaartdata, voor iedere speler gelijk en deterministisch; geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "sightingnotice",
    "reden": "Ontdekmeldingen (#1415): tekst-only melding bovenin beeld, lokaal per speler (wat jij ontdekt, zie jij); geen spelstaat en geen netwerk."
+  },
+  {
    "glob": "flat_location",
    "reden": "Vaste plek van de flat in Paddepoel (constante voor de verhaaldoelen): voor iedere speler gelijk, geen spelstaat en geen netwerk."
+  },
+  {
+   "glob": "marketprops",
+   "reden": "Terrasstel en marktwaren van de Grote Markt (29-11): puur beeld in de eigen scene, vaste geometrie zonder state; de plekken volgen uit cityprops.js (zaad en kaart), dus elke speler ziet hetzelfde."
+  },
+  {
+   "glob": "modelquality",
+   "reden": "Alleen getallen voor de kwaliteitsnorm van modellen (driehoeksminima); geen runtime-state en geen net."
   }
  ],
  "opslag": {
   "serverlijstVerborgen": {
    "scope": "apparaat",
    "reden": "Welke openbare sessies je meldde, alleen op dit apparaat."
+  },
   "serverlijstFavorieten": {
    "scope": "apparaat",
    "reden": "Sterren op dit apparaat."
+  },
   "save": {
    "scope": "wereld",
    "reden": "De savegame zelf: het spel van wie het opende; wat een gast verdient gaat in zijn eigen savegame (GAST_VELDEN)."
+  },
   "settings": {
    "scope": "apparaat",
    "reden": "Instellingen per apparaat."
+  },
   "saveSlots": {
    "scope": "wereld",
    "reden": "De lijst met savegames."
+  },
   "achievements": {
    "scope": "speler",
    "reden": "Prestaties van deze speler."
+  },
   "saveBackup": {
    "scope": "wereld",
    "reden": "Herstelkopie van de savegame."
+  },
   "menu": {
    "scope": "apparaat",
    "reden": "Menu-voorkeuren."
+  },
   "todoFilter": {
    "scope": "apparaat",
    "reden": "Filter van Te doen."
+  },
   "pigeon": {
    "scope": "speler",
    "reden": "Duifvoortgang van deze speler."
+  },
   "flavour": {
    "scope": "apparaat",
    "reden": "Welke sfeerregels je zag."
+  },
   "banter": {
    "scope": "apparaat",
    "reden": "Welke ondertitel-banter je zag."
+  },
   "lastVersion": {
    "scope": "apparaat",
    "reden": "Laatst gespeelde versie."
+  },
   "gfxAdvice": {
    "scope": "apparaat",
    "reden": "Grafisch advies."
+  },
   "audioGlitch": {
    "scope": "apparaat",
    "reden": "Diagnose van geluidsonderbrekingen."
+  },
   "muted": {
    "scope": "apparaat",
    "reden": "Geluid uit."
+  },
   "introSeen": {
    "scope": "apparaat",
    "reden": "Intro gezien."
+  },
   "onboarding": {
    "scope": "apparaat",
    "reden": "Uitleg gezien."
+  },
   "hintUses": {
    "scope": "apparaat",
    "reden": "Hoe vaak een hint werd gebruikt."
+  },
   "mapLayers": {
    "scope": "apparaat",
    "reden": "Kaartlagen."
+  },
   "wijkenSeen": {
    "scope": "speler",
    "reden": "Welke wijken deze speler zag."
+  },
   "wijkLinesRecent": {
    "scope": "apparaat",
    "reden": "Recente wijkregels."
+  },
   "radioHistory": {
    "scope": "apparaat",
    "reden": "Radiogeschiedenis."
+  },
   "radioChannel": {
    "scope": "apparaat",
    "reden": "Gekozen radiozender."
+  },
   "radioTalk": {
    "scope": "apparaat",
    "reden": "Radiopraat."
+  },
   "fog": {
    "scope": "apparaat",
    "reden": "Mistvoorkeur."
+  },
   "errorLog": {
    "scope": "apparaat",
    "reden": "Foutlog."
+  },
   "snapshots": {
    "scope": "apparaat",
    "reden": "Cache."
+  },
   "placeshots": {
    "scope": "apparaat",
    "reden": "Cache."
+  },
   "ghosts": {
    "scope": "speler",
    "reden": "Eigen spookritten."
+  },
   "snackChain": {
    "scope": "speler",
    "reden": "Eigen snackketen."
+  },
   "hintsGezien": {
    "scope": "apparaat",
    "reden": "Hints gezien."
+  },
   "uitlegNietMeer": {
    "scope": "apparaat",
    "reden": "Uitleg niet meer tonen."
+  },
   "oefenronde": {
    "scope": "apparaat",
    "reden": "Oefenronde klaar."
+  },
   "gallery": {
    "scope": "apparaat",
    "reden": "Fotogalerij."
+  },
   "eventsSeen": {
    "scope": "apparaat",
    "reden": "Evenementen gezien."
+  },
   "downloadUitnodiging": {
    "scope": "apparaat",
    "reden": "Vlag dat de uitnodiging om de app te downloaden in het hoofdmenu van de webversie is weggeklikt; geen spelstaat."
+  },
   "menuPlekken": {
    "scope": "apparaat",
    "reden": "Menuachtergronden gezien."
+  },
   "coopSession": {
    "scope": "apparaat",
    "reden": "Laatste modus en verbindingscode; geen verhaal."
+  },
   "nieuwVerhaal": {
    "scope": "apparaat",
    "reden": "Oude sleutel, niets leest hem."
+  },
   "oudGemigreerd": {
    "scope": "apparaat",
    "reden": "Migratievlag."
+  },
   "benchmarkLast": {
    "scope": "apparaat",
    "reden": "Laatste benchmark."
+  },
   "tuning": {
    "scope": "speler",
    "reden": "Onderdelen per voertuig van deze speler; nooit in een savegame."
+  },
   "dieren": {
    "scope": "speler",
    "reden": "Dieren van deze speler."
+  },
   "hudSeen": {
    "scope": "apparaat",
    "reden": "HUD-uitleg gezien."
+  },
   "ovHint": {
    "scope": "apparaat",
    "reden": "OV-hint, nooit in een savegame."
+  },
   "help": {
    "scope": "speler",
    "reden": "Stappen met hulp van deze speler."
+  },
   "loopbaan": {
    "scope": "speler",
    "reden": "Loopbaan per speler."
+  },
   "beleid": {
    "scope": "speler",
    "reden": "Gemeentebeleid per speler."
+  },
   "visboek": {
    "scope": "speler",
    "reden": "Visboek per speler."
+  },
   "hengeltuig": {
    "scope": "speler",
    "reden": "Hengeltuig per speler."
+  },
   "boerderij": {
    "scope": "speler",
    "reden": "Boerderij per speler."
+  },
   "boerderijUitleg": {
    "scope": "apparaat",
    "reden": "Uitleg gezien."
+  },
   "simUitleg": {
    "scope": "apparaat",
    "reden": "Uitleg gezien."
+  },
   "voetbal": {
    "scope": "apparaat",
    "reden": "Voorkeur voor de duur van een wedstrijd."
+  },
   "loopbaankeuze": {
    "scope": "speler",
    "reden": "Wat deze speler bij elk loopbaanmoment koos (verder, dieper of later; career_choice_save.js): per speler, nooit in een savegame en nooit over het net; een gast kiest voor zichzelf."
+  },
   "reputatie": {
    "scope": "speler",
    "reden": "Lichte reputatie per speler (reputation.js, #1135), nooit in een savegame en nooit over het net; een gast heeft zijn eigen."
+  },
   "voetbalCarriere": {
    "scope": "speler",
    "reden": "Voetbalcarrière per speler, nooit in een savegame."
+  },
   "terugkeer": {
    "scope": "apparaat",
    "reden": "Terugkeerscene gezien."
+  },
   "recap": {
    "scope": "apparaat",
    "reden": "Recapkaart: nooit in een savegame."
+  },
   "gebieden": {
    "scope": "speler",
    "reden": "Gebieden per speler."
+  },
   "exploration": {
    "scope": "speler",
    "reden": "Verkenning per speler."
+  },
   "tuningLook": {
    "scope": "speler",
    "reden": "Het uiterlijk dat deze speler aan een eigen voertuig gaf; per speler (#429), nooit in een savegame, niet gedeeld."
+  },
   "bezit": {
    "scope": "speler",
    "reden": "Percelen en panden van deze speler (#1097); per speler (#429), nooit in een savegame."
+  },
   "garageOntdekt": {
    "scope": "speler",
    "reden": "Welke voertuigen deze speler kent voor de garage (22-11); per speler (#429), nooit in een savegame, niet gedeeld."
+  },
   "saveScope": {
    "scope": "speler",
    "reden": "Welke save de bewaarde voortgang (prestaties, kaart, gebieden, garage, bezit) nu hoort; per speler en per apparaat, nooit over het net (savescope.js)."
