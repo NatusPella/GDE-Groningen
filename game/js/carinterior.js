@@ -161,7 +161,7 @@ function buildWheelGeometry(seat, len, wid, klasse, romp, naam = '') {
   // The old interior put the ring in a turn group (rotation.y = PI/2) that spun about z;
   // baking the PI/2 turn and spinning the mesh about x is the same rotation.
   const axle = composeMatrix(0, 0, 0, 0, Math.PI / 2, 0);
-  B.geo(new THREE.TorusGeometry(w.r, 0.022, 6, 14), axle, DARK);
+  B.geo(new THREE.TorusGeometry(w.r, 0.024, 6, 14), axle, SEAT); // lichter dan het dashboard (DARK): anders las de ring als één zwarte massa
   B.box(0, 0, 0, w.r * 1.8, 0.03, 0.03, GREY, 0, 0, Math.PI / 2, 0);
   B.geo(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 8), axle.clone().multiply(composeMatrix(0, 0, 0, Math.PI / 2, 0, 0)), TRIM);
   return markShared(B.build());
