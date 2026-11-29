@@ -24,14 +24,14 @@ const ok = (v, wat, detail) => { if (!v) { console.log('FAIL ' + wat + (detail ?
 
 // 1. De bron van de service worker.
 const sw = read('web/sw.js');
-for (const ph of ['__GDE_CACHE__', '__GDE_SHELL__']) ok(sw.includes(ph), 'sw.js heeft de plaatshouder ' + ph);
+for (const ph of ['__GDE_CACHE__', '__GDE_PRECACHE__']) ok(sw.includes(ph), 'sw.js heeft de plaatshouder ' + ph);
 ok(/caches\.open\(CACHE\)/.test(sw), 'sw.js opent de cache');
 ok(/caches\.delete/.test(sw), 'sw.js ruimt de oude cache op');
 ok(/self\.addEventListener\('fetch'/.test(sw), 'sw.js heeft een fetch-handler');
 
 // 2. De build stempelt ze ook echt: de cache- en shellnaam in sw.js, de clipgroottes in web.js.
 const build = read('web/build.mjs');
-for (const ph of ['__GDE_CACHE__', '__GDE_SHELL__', '__GDE_SIZES__']) ok(build.includes(ph), 'build.mjs vult ' + ph + ' in');
+for (const ph of ['__GDE_CACHE__', '__GDE_PRECACHE__', '__GDE_SIZES__']) ok(build.includes(ph), 'build.mjs vult ' + ph + ' in');
 ok(/desktop['"],\s*['"]build\.mjs/.test(build), 'build.mjs gebruikt de desktop-staging als bron');
 ok(/index\.html/.test(build), 'build.mjs herschrijft index.html');
 

@@ -251,6 +251,7 @@ function brandRegex(term) {
 
 // Bestanden die echte diensten bij naam noemen als bronvermelding of privacyverklaring (eerlijkheid gaat voor), niet als spelfictie.
 export const MERKEN_BESTAND_OK = {
+  'web/build.mjs': 'bouwscript van de webversie: de plaatshouders (__GDE_*__) en pad/optie-namen zijn geen speltekst; de woorden die het merkenregister raakt zijn technische namen (platformnamen op de downloadpagina staan in web/start/index.html en zijn platformnamen, geen merken in speltekst)',
   'game/js/credits.js': 'credits en privacyverklaring noemen de echte diensten (jsDelivr, Google Fonts, STUN) bij naam; dat is een bronvermelding, geen speltekst',
 };
 

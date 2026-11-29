@@ -9,7 +9,7 @@ const CACHE = '__GDE_CACHE__';
 const SCOPE = self.registration.scope;
 
 // what the page loads before this worker controls it on the first visit
-const SHELL = __GDE_SHELL__;
+const SHELL = __GDE_PRECACHE__;
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

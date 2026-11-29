@@ -182,7 +182,7 @@ async function main() {
   const shell = shellFiles(files.map(rel));
   // ADR 0055: the code of the anonymous page count comes from GDE_COUNTER_CODE (GitHub variable); empty or invalid = no counting
   const counterCode = cleanCounterCode(process.env.GDE_COUNTER_CODE || '');
-  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY)).split('__GDE_HOME__').join(JSON.stringify(PLAY ? '../' : ''));
+  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_PRECACHE__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY)).split('__GDE_HOME__').join(JSON.stringify(PLAY ? '../' : ''));
   fs.writeFileSync(path.join(OUT, 'web.js'), stamp(fs.readFileSync(path.join(HERE, 'web.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)
