@@ -34,6 +34,20 @@ ok(schoon(NaN, 0) === 0 && schoon(Infinity, 3) === 3 && schoon('x', 1) === 1 && 
   r.volg('x', o); o.onended(); ok(r.stand().lussen === 0 && oud === 1, 'onended-terugval houdt de oude handler');
 }
 
+// een bed stoppen en opnieuw starten terwijl de audiocontext gepauzeerd is ('ended' komt dan niet): nooit twee van dezelfde
+{
+  const r = createNoiseRegistry();
+  const bron = () => { const x = fakeSrc(); x.gestopt = 0; x.stop = () => { x.gestopt++; }; return x; };
+  for (let i = 0; i < 5; i++) {   // vijf keer weg en terug, zonder ooit een 'ended'
+    const a = bron(); r.volg('bed:city', a, { max: 1 }); a.stop();
+  }
+  ok(r.stand().stapeling === 0 && r.stand().lussen === 0 && r.stand().piek['bed:city'] === 1, 'stop telt direct als einde, ook zonder ended', JSON.stringify(r.stand()));
+  const b = bron(); r.volg('bed:wind', b); b.stop(); b.eind();
+  ok(r.stand().perNaam['bed:wind'] === undefined && r.stand().gestopt === 6, 'stop plus ended telt een keer');
+  const c = bron(); r.volg('bed:x', c); c.stop(5);   // een gepland einde blijft tot ended meetellen
+  ok(r.stand().perNaam['bed:x'] === 1, 'gepland stoppen telt pas bij ended'); c.eind();
+}
+
 // bewaak en controleer: een open ruisstem die uit hoort te zijn
 {
   let gefixt = [];
