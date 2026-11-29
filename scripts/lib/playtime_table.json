@@ -464,7 +464,7 @@
    "travel": 2,
    "action": 0.7,
    "min": 1.5,
-   "typ": 4.2,
+   "typ": 4.1,
    "max": 11.2,
    "note": "",
    "dist": 908
@@ -542,7 +542,7 @@
    "travel": 3.7,
    "action": 0.7,
    "min": 2.3,
-   "typ": 5.9,
+   "typ": 5.8,
    "max": 15,
    "note": "",
    "dist": 1685
@@ -720,12 +720,12 @@
    "ch": 4,
    "kind": "activiteit",
    "live": true,
-   "scene": 2.6,
+   "scene": 2.7,
    "travel": 8.2,
    "action": 0.7,
    "min": 4.4,
-   "typ": 12.4,
-   "max": 27.5,
+   "typ": 12.5,
+   "max": 27.6,
    "note": "",
    "dist": 5068
   },
@@ -746,12 +746,12 @@
    "ch": 4,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.8,
+   "scene": 0.7,
    "travel": 3,
    "action": 0.7,
    "min": 2,
    "typ": 5.4,
-   "max": 13.7,
+   "max": 13.6,
    "note": "",
    "dist": 1352
   },
@@ -776,8 +776,8 @@
    "travel": 0.1,
    "action": 0.7,
    "min": 0.7,
-   "typ": 2.6,
-   "max": 6.5,
+   "typ": 2.5,
+   "max": 6.4,
    "note": "",
    "dist": 46
   },
@@ -980,12 +980,12 @@
    "ch": 6,
    "kind": "activiteit",
    "live": true,
-   "scene": 1.8,
+   "scene": 1.9,
    "travel": 0,
    "action": 3,
    "min": 1.6,
-   "typ": 6.3,
-   "max": 16.3,
+   "typ": 6.4,
+   "max": 16.5,
    "note": "",
    "dist": 0
   },
@@ -1075,7 +1075,7 @@
    "travel": 6.4,
    "action": 11,
    "min": 6.8,
-   "typ": 19.3,
+   "typ": 19.2,
    "max": 44,
    "note": "",
    "dist": 37727
@@ -1197,18 +1197,96 @@
    "note": "",
    "dist": 6745
   },
+  "d7x-wassink": {
+   "ch": 7,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.7,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 2,
+   "typ": 8.7,
+   "max": 20.6,
+   "note": "",
+   "dist": 6745
+  },
+  "d7x-wassinkrit": {
+   "ch": 7,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 16.5,
+   "min": 9.3,
+   "typ": 22.5,
+   "max": 53,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 3 rondes",
+   "dist": 0
+  },
+  "d7x-megafoon": {
+   "ch": 7,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.7,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 2,
+   "typ": 8.8,
+   "max": 20.7,
+   "note": "",
+   "dist": 13830
+  },
+  "d7x-koffie": {
+   "ch": 7,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 16.5,
+   "min": 9.3,
+   "typ": 22.5,
+   "max": 53,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 3 rondes",
+   "dist": 0
+  },
+  "d7x-rooster": {
+   "ch": 7,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 0.6,
+   "action": 0.7,
+   "min": 0.9,
+   "typ": 2.8,
+   "max": 8.1,
+   "note": "",
+   "dist": 252
+  },
+  "d7x-noodlijn": {
+   "ch": 7,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 11,
+   "min": 6.8,
+   "typ": 17,
+   "max": 40.5,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 2 rondes",
+   "dist": 0
+  },
   "D3": {
    "ch": 7,
    "kind": "activiteit",
    "live": true,
    "scene": 0.5,
-   "travel": 6.4,
+   "travel": 0.1,
    "action": 0.7,
-   "min": 2,
-   "typ": 8.6,
-   "max": 20.5,
+   "min": 0.7,
+   "typ": 2.3,
+   "max": 6.2,
    "note": "",
-   "dist": 10189
+   "dist": 47
   },
   "h7x-spoor": {
    "ch": 7,
@@ -1266,12 +1344,12 @@
    "ch": 7,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.8,
+   "scene": 1,
    "travel": 0,
    "action": 20,
    "min": 10.5,
-   "typ": 21.8,
-   "max": 45.6,
+   "typ": 22,
+   "max": 45.8,
    "note": "",
    "dist": 0
   },
@@ -1301,6 +1379,19 @@
    "note": "",
    "dist": 22687
   },
+  "d8x-heup": {
+   "ch": 8,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 0,
+   "action": 0.7,
+   "min": 0.6,
+   "typ": 2.3,
+   "max": 5.6,
+   "note": "",
+   "dist": 0
+  },
   "Z2": {
    "ch": 8,
    "kind": "activiteit",
@@ -1314,6 +1405,32 @@
    "note": "",
    "dist": 3022
   },
+  "d8x-eerstevaart": {
+   "ch": 8,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 0,
+   "action": 0.7,
+   "min": 0.6,
+   "typ": 2.3,
+   "max": 5.6,
+   "note": "",
+   "dist": 0
+  },
+  "d8x-vaart": {
+   "ch": 8,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 11,
+   "min": 6.8,
+   "typ": 17,
+   "max": 40.5,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 2 rondes",
+   "dist": 0
+  },
   "Z3": {
    "ch": 8,
    "kind": "activiteit",
@@ -1325,7 +1442,20 @@
    "typ": 9.6,
    "max": 21.6,
    "note": "",
-   "dist": 21097
+   "dist": 21105
+  },
+  "d8x-reitdiep": {
+   "ch": 8,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 2.5,
+   "action": 7.3,
+   "min": 4.3,
+   "typ": 10.8,
+   "max": 27.2,
+   "note": "4 nieuwe herkenningspunten binnen 9 km (ca. 110 s per punt, lopen of fietsen)",
+   "dist": 0
   },
   "h8-rubberboot": {
    "ch": 8,
@@ -1338,7 +1468,20 @@
    "typ": 4,
    "max": 10,
    "note": "",
-   "dist": 517
+   "dist": 523
+  },
+  "d8x-touwtje": {
+   "ch": 8,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 1.1,
+   "action": 0.7,
+   "min": 1.1,
+   "typ": 3.4,
+   "max": 9.4,
+   "note": "",
+   "dist": 523
   },
   "h8x-rondvaart": {
    "ch": 8,
@@ -1351,7 +1494,7 @@
    "typ": 23.3,
    "max": 50.3,
    "note": "",
-   "dist": 22687
+   "dist": 22754
   },
   "h8x-tour": {
    "ch": 8,
@@ -1401,9 +1544,9 @@
    "action": 27,
    "min": 16,
    "typ": 30,
-   "max": 64,
+   "max": 64.1,
    "note": "",
-   "dist": 517
+   "dist": 523
   },
   "M12": {
    "ch": 9,
@@ -1416,7 +1559,7 @@
    "typ": 11.9,
    "max": 31.2,
    "note": "",
-   "dist": 9756
+   "dist": 9751
   },
   "M15": {
    "ch": 9,
@@ -1669,12 +1812,12 @@
    "ch": 10,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.6,
+   "scene": 0.7,
    "travel": 6.4,
    "action": 0.7,
    "min": 2,
-   "typ": 8.6,
-   "max": 20.6,
+   "typ": 8.8,
+   "max": 20.7,
    "note": "",
    "dist": 46264
   },
@@ -2072,7 +2215,7 @@
    "ch": 12,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.7,
+   "scene": 0.8,
    "travel": 0,
    "action": 0.7,
    "min": 0.6,
@@ -2471,18 +2614,31 @@
    "note": "",
    "dist": 418
   },
+  "d15x-pand": {
+   "ch": 15,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 2,
+   "typ": 8.6,
+   "max": 20.6,
+   "note": "",
+   "dist": 11287
+  },
   "h15-horloge": {
    "ch": 15,
    "kind": "activiteit",
    "live": true,
    "scene": 0.3,
-   "travel": 6.4,
+   "travel": 0,
    "action": 0.7,
-   "min": 2,
-   "typ": 8.4,
-   "max": 20.2,
+   "min": 0.6,
+   "typ": 2,
+   "max": 5.2,
    "note": "",
-   "dist": 11287
+   "dist": 0
   },
   "h15y-geld": {
    "ch": 15,
@@ -2535,6 +2691,19 @@
    "max": 24,
    "note": "",
    "dist": 3616
+  },
+  "d15x-tamtes": {
+   "ch": 15,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.5,
+   "travel": 7,
+   "action": 0.7,
+   "min": 4.1,
+   "typ": 9.2,
+   "max": 22.5,
+   "note": "",
+   "dist": 4345
   },
   "h15y-loket": {
    "ch": 15,
@@ -2593,13 +2762,39 @@
    "kind": "activiteit",
    "live": true,
    "scene": 0.6,
-   "travel": 7,
+   "travel": 0,
    "action": 0.7,
-   "min": 4.1,
-   "typ": 9.3,
-   "max": 22.6,
+   "min": 0.6,
+   "typ": 2.3,
+   "max": 5.6,
    "note": "",
-   "dist": 4345
+   "dist": 0
+  },
+  "d15x-eerstebak": {
+   "ch": 15,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 16.5,
+   "min": 9.3,
+   "typ": 22.5,
+   "max": 53,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 3 rondes",
+   "dist": 0
+  },
+  "d15x-proefdag": {
+   "ch": 15,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 22,
+   "min": 11.8,
+   "typ": 28,
+   "max": 65.5,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 4 rondes",
+   "dist": 0
   },
   "M23": {
    "ch": 16,

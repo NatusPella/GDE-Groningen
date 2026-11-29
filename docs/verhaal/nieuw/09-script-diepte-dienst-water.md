@@ -44,7 +44,7 @@ TAMMO: Dan nemen we toch op. [NIEUW]
 ANNEMARIE: Dat is nu het beste rooster dat ik ooit heb gehad. [NIEUW]
 
 ## [d8x-heup] Wiebe's kruk en de megafoon – Stad, de rondvaartsteiger bij de Diepenring – rondvaartboot
-(regie: middag. Wiebe zit op de bank aan de steiger met een kruk naast zich en een zakje ijs op zijn heup. Op zijn schoot ligt de megafoon. Tammo en Tessa staan voor hem.)
+(regie: middag. Wiebe zit op de bank aan de steiger met een kruk naast zich en een koelzakje op zijn heup. Op zijn schoot ligt de megafoon. Tammo en Tessa staan voor hem.)
 WIEBE: Een schipper aan de wal is een boei die kan praten. [NIEUW]
 TESSA: Hoe gaat het met je heup? [NIEUW]
 WIEBE: Dat zegt de dokter niet. Dat zeg ik niet. Dat schreeuw ik ook niet. [NIEUW]

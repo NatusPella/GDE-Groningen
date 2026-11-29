@@ -48,7 +48,7 @@ export const DIEPTE_BLOKKEN = {
   // H8 Het water: Wiebe's heup en de megafoon, de eerste vaart, het Reitdiep, het touwtje
   Z1: [
     A('d8x-heup', 'romp', "Wiebe's kruk en de megafoon", place(STEIGER, 'd8x-heup'), { ...H8, scenes: ['d8x-heup'],
-      lead: ['T', 'Wiebe zit sinds gisteren op de bank aan de steiger. Hij heeft een kruk, een zakje ijs en een mening. Even langs.'] }),
+      lead: ['T', 'Wiebe zit sinds gisteren op de bank aan de steiger. Hij heeft een kruk, een koelzakje en een mening. Even langs.'] }),
   ],
   Z2: [
     A('d8x-eerstevaart', 'romp', 'De eerste vaart met de Drie Zusters', place(RUSTPUNT, 'd8x-eerstevaart'), { ...H8, scenes: ['d8x-eerstevaart'],

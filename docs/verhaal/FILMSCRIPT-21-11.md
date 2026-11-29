@@ -837,7 +837,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie d8x-heup: Wiebe's kruk en de megafoon** (activiteit; speler-protagonist Tammo)
 
 - **d8x-heup** BUITEN – STAD, DE RONDVAARTSTEIGER BIJ DE DIEPENRING – MIDDAG · Wiebe's kruk en de megafoon · cutscene of gespeeld in de missie
-  - middag. Wiebe zit op de bank aan de steiger met een kruk naast zich en een zakje ijs op zijn heup. Op zijn schoot ligt de megafoon. Tammo en Tessa staan voor hem.
+  - middag. Wiebe zit op de bank aan de steiger met een kruk naast zich en een koelzakje op zijn heup. Op zijn schoot ligt de megafoon. Tammo en Tessa staan voor hem.
   - praat: Wiebe Hazenberg, Tessa, Tammo
 
 **Sequentie Z2: De Drie Zusters** (activiteit; speler-protagonist Tammo)
