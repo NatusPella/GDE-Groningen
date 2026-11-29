@@ -32,6 +32,7 @@ import { KITCHEN, buildKitchen, buildAtmTrailer, buildWetBike, buildFrikandel, b
 import { logoHtml } from './logo.js';
 import { PARTS, partNumber } from './storyarc.js';
 import { homeSpawnPoint } from './home.js';
+import { hidePigeonSpots } from './pigeonspots.js'; // the blue pigeon-spot badges hung in the trees of the film (29-11)
 import { DECOR_MAKERS, shadowDisc, disposeModel } from './storyprops.js';
 import { jumpsFromStops, stopsFromStart } from './cutscenewarm.js';
 import { KEYS } from './storagekeys.js';
@@ -1778,6 +1779,7 @@ function cleanup(r, skipped) {
   for (const m of [r.tammo, r.anita]) if (m) disposeObject(m);
   document.body.classList.remove('im-frozen');
   try { restoreHome(r); } catch (e) { console.error('intro home', e); }
+  try { hidePigeonSpots(false); } catch (e) { /* no spots */ }
   if (ui) {
     ui.root.classList.remove('on');
     if (skipped) {
@@ -1878,7 +1880,7 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
   };
   run = r;
   w.cinemaLean = true;
-  if (film) w.cinematicHideNav = true; // no collectible or navigation marker floats in the film (a pigeon icon hung in a tree in c1-fietsen, 29-11); restoreHome gives it back at the swoop
+  if (film) { w.cinematicHideNav = true; try { hidePigeonSpots(true); } catch (e) { /* no spots yet */ } } // no marker floats in the film (a pigeon-spot badge hung in a tree in c1-fietsen, 29-11); restoreHome and cleanup give them back
   setIntroPlaying(true);
   document.body.classList.add('intro-montage');
   setCinematicBatches(true); // nieuwe batches gespreid compileren/tonen tijdens de film

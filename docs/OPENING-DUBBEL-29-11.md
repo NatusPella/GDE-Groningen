@@ -66,4 +66,11 @@ Gemeten na de wijziging (`.scr/opening-dubbel/na2`): de film speelt tot en met `
 ## Niet gezien of niet gemeten
 
 - De stemmen zelf zijn niet beluisterd: de meetomgeving heeft geen echt audioapparaat, het `ended`-event van de opnames kwam niet binnen. Gemeten is dat elke regel start en welke start faalt.
-- Zie de beeldbevindingen per shot hieronder en in `.scr/opening-dubbel/index.html`.
+- Beelden: `.scr/opening-dubbel/index.html` (21 shots, 1920x1080 begin/midden/einde; 1280x720 per shot in voor/ en na3/). Niet bij alle shots alle drie de beelden bekeken; c2-raam niet beoordeeld (het meetgereedschap toonde c2-kom).
+
+## Beeldbevindingen (Haiku-scan $0,02 en eigen blik)
+
+1. Naamkaart (TAMMO, TESSA) en onderschriften plakten tegen de linkerrand: `#intro-montage > div:not(.ds-sub)` (inset 0) won van `.im-lower`/`.im-cap` (left 6vw). Opgelost met `> div.im-lower`/`> div.im-cap`; bewezen in od-naam.
+2. De zweefvlucht (`c3-zweef`, nooit eerder gezien) werkt nu; eerste versie had de camera in de toren, nu kiest hij de eerste vrije kant.
+3. Een blauwe pigeon-spot-badge hing in de bomen van c1-fietsen en c1-meeuw; nu verborgen tijdens de film, bewezen in .scr/film/od-duif.
+4. Open (niet opgelost): Tammo van achteren in de keuken (c2-plan, c2-thuis) toont haarlokken als spikes; de voordeur van de woontoren in c3-toren en c3-geld is een witte vlakke plaat zonder textuur en het bord Voordeur zit deels achter het afdak; c1-titel, c2-wagen, c2-huur, c1-daken, c1-deur alleen op beginbeeld gezien.
