@@ -7,14 +7,14 @@ const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
 
 // terugkerende speler: Doorgaan is de held
 let it = menuItems({ heeftSave: true, desktop: true, aantal: 5 });
-eq(it.map((x) => x.id), ['doorgaan', 'nieuw', 'laden', 'samen', 'instellingen', 'afsluiten'], 'rijen met een save in de app');
+eq(it.map((x) => x.id), ['doorgaan', 'nieuw', 'laden', 'samen', 'instellingen', 'afsluiten', 'melden'], 'rijen met een save in de app');
 ok(it[0].held && !it[1].held, 'alleen de eerste rij is de held');
 ok(it.find((x) => x.id === 'laden').meta === '5 spellen', 'het aantal spellen staat bij Opgeslagen spellen');
 eq(menuItems({ heeftSave: true, aantal: 1 }).find((x) => x.id === 'laden').meta, '1 spel', 'enkelvoud');
 // nieuwe speler: geen Doorgaan en geen Laden (geen uitgeschakelde rijen), Nieuw spel is de held
 it = menuItems({ heeftSave: false, desktop: false });
-eq(it.map((x) => x.id), ['nieuw', 'samen', 'instellingen'], 'rijen zonder save en zonder app');
-eq(menuItems({ heeftSave: false, aantal: 2 }).map((x) => x.id), ['nieuw', 'laden', 'samen', 'instellingen'], 'een lege actieve plek met oudere spellen houdt Opgeslagen spellen');
+eq(it.map((x) => x.id), ['nieuw', 'samen', 'instellingen', 'melden'], 'rijen zonder save en zonder app');
+eq(menuItems({ heeftSave: false, aantal: 2 }).map((x) => x.id), ['nieuw', 'laden', 'samen', 'instellingen', 'melden'], 'een lege actieve plek met oudere spellen houdt Opgeslagen spellen');
 ok(it[0].held && it[0].label === 'Nieuw spel', 'Nieuw spel is de held zonder save');
 ok(!it.some((x) => x.id === 'afsluiten'), 'Afsluiten alleen in de app');
 
