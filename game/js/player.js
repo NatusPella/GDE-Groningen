@@ -1,3 +1,4 @@
+import { swimDepth } from './swimcam.js';
 import { closestPointOnSegment, normalizeAngle, pointInPolygon, isInWater, inMapWater, WATER_Y, clamp } from './util.js';
 import { heeftAutoPortier } from './sfx/samples.js';
 import { wallAhead, solidAhead } from './countrywalls.js';
@@ -1310,9 +1311,7 @@ export function stopVehicle(v) {
 
 // Mesh-origin height that keeps the head just above the surface at a given
 // forward lean, with a gentle bob.
-export function swimDepth(tilt, time, phase = 0, lift = 0) {
-  return WATER_Y + lift + 0.1 - 1.6 * Math.cos(tilt) + Math.sin(time * 2.4 + phase) * 0.04;
-}
+export { swimDepth }; // staat in swimcam.js (puur, zonder THREE) zodat de zwemcamera-test hem kan laden
 
 const CLIMB_DIRS = 16;
 // Nearest dry, walkable spot along the waterline within reach, preferring
