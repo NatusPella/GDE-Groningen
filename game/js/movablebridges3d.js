@@ -60,6 +60,23 @@ function buildLeaf(L, h, wide, plain = true) {
   return m;
 }
 
+// Sutherland-Hodgman against the line x = at, keeping the side sign * (x - at) >= 0; vertex attributes are interpolated.
+function clipPolyX(poly, at, sign) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const dp = sign * (p.x - at), dq = sign * (q.x - at);
+    if (dp >= 0) out.push(p);
+    if ((dp >= 0) !== (dq >= 0)) {
+      const k = dp / (dp - dq), r = {};
+      for (const key of Object.keys(p)) r[key] = p[key] + (q[key] - p[key]) * k;
+      r.x = at;
+      out.push(r);
+    }
+  }
+  return out;
+}
+
 // The road's paint (lane lines, edge lines, arrows: roadsurface.js markings, in
 // world coordinates along the road) cut to one leaf and put in the leaf's frame,
 // so it turns, lifts and slides with the deck instead of staying behind when the
@@ -77,14 +94,25 @@ export function leafMarkings(pos, uv, b, s0, L, dir, lift = 0.03, low = undefine
   const out = { pos: [], nrm: [], uv: [] };
   for (let t = 0; t + 2 < pos.length / 3; t += 3) {
     const f = [frame(t), frame(t + 1), frame(t + 2)];
-    const cx = (f[0][0] + f[1][0] + f[2][0]) / 3;
-    if (cx < 0 || cx >= L) continue;
     // paint from a way beside the movable one stays on the deck too, not beside it
     if (half !== Infinity && f.some((q) => Math.abs(q[1]) > half + 0.05)) continue;
-    for (let k = 0; k < 3; k++) {
-      out.pos.push(f[k][0], pos[(t + k) * 3 + 1] - low + lift, f[k][1]);
-      if (nrm) { const nx = nrm[(t + k) * 3], nz = nrm[(t + k) * 3 + 2]; const [fx, fz] = dir > 0 ? [nx * b.ux + nz * b.uy, -nx * b.uy + nz * b.ux] : [-(nx * b.ux + nz * b.uy), nx * b.uy - nz * b.ux]; out.nrm.push(fx, nrm[(t + k) * 3 + 1], fz); } else out.nrm.push(0, 1, 0);
-      out.uv.push(uv[(t + k) * 2], uv[(t + k) * 2 + 1]);
+    // A road triangle can be as long as the whole span (a bridge way of two points is one strip), so it is cut to
+    // the leaf (x in 0..L) instead of going whole to the leaf its centre is over: otherwise a 37 m triangle turns with
+    // one half of a double bascule, or a triangle's tail sticks out past the leaf's end, and the deck opens warped.
+    let poly = [0, 1, 2].map((k) => {
+      const nx = nrm ? nrm[(t + k) * 3] : 0, nz = nrm ? nrm[(t + k) * 3 + 2] : 0;
+      const [fx, fz] = !nrm ? [0, 0] : dir > 0 ? [nx * b.ux + nz * b.uy, -nx * b.uy + nz * b.ux] : [-(nx * b.ux + nz * b.uy), nx * b.uy - nz * b.ux];
+      return { x: f[k][0], z: f[k][1], y: pos[(t + k) * 3 + 1] - low + lift, nx: fx, ny: nrm ? nrm[(t + k) * 3 + 1] : 1, nz: fz, u: uv[(t + k) * 2], v: uv[(t + k) * 2 + 1] };
+    });
+    poly = clipPolyX(clipPolyX(poly, 0, 1), L, -1);
+    for (let k = 1; k + 1 < poly.length; k++) {
+      const tri = [poly[0], poly[k], poly[k + 1]];
+      if (Math.abs((tri[1].x - tri[0].x) * (tri[2].z - tri[0].z) - (tri[2].x - tri[0].x) * (tri[1].z - tri[0].z)) < 1e-9) continue;
+      for (const q of tri) {
+        out.pos.push(q.x, q.y, q.z);
+        if (nrm) out.nrm.push(q.nx, q.ny, q.nz); else out.nrm.push(0, 1, 0);
+        out.uv.push(q.u, q.v);
+      }
     }
   }
   return out;
