@@ -38,7 +38,7 @@ t('een bestand mag zich vrijstellen met een reden', () => {
 
 t('helirun geeft de lichtzuil en de lier per run vrij, niet de gedeelde ringen', () => {
   const s = lees('game/js/helirun.js');
-  assert.ok(/for \(const o of \[r\.beacon, r\.hanger\]\) if \(o\) \{ try \{ disposeObject\(o\)/.test(s));
+  assert.ok(/for \(const o of \[r\.beacon, r\.zone, r\.hanger\]\) if \(o\) \{ try \{ disposeObject\(o\)/.test(s));
   assert.ok(!/disposeObject\(r\.rings\)/.test(s));
 });
 
