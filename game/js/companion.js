@@ -6,7 +6,8 @@ import { resolveBuildingCollisions, findExitSpot, stopVehicle, EXIT_RIGHT_FIRST,
 import { findProps } from './breakables.js';
 import { pushCircleOutOfVehicle } from './vehicle.js';
 import { aanrijdingTelt, spelerAchterStuur } from './metgezelregels.js';
-import { doorsFor, deurVoorRol, DEUR_STAP, DEUR_BEREIK } from './vehicledoors.js';
+import { doorsFor, deurVoorRol, openDeurVoor, DEUR_STAP, DEUR_BEREIK } from './vehicledoors.js';
+import { BOARD, boardTarget, boardPhase } from './companionboard.js';
 import { resolveRailings } from './bridgerails.js';
 import { waterClearance } from './waterindex.js';
 import { passagesOf } from './collision.js';
@@ -26,7 +27,6 @@ const FOLLOW_DIST = 3.2;
 const ARRIVE_SLACK = 1.1;
 const CATCH_UP_SPEED = 7.0;
 const BOARD_DIST = 3;
-const BOARD_WAIT = 1.5; // s naast de auto zonder de deur te halen: dan toch instappen
 
 // Het instappunt van de bijrijder in wereldcoördinaten (net buiten de deur), of null zonder logische deur.
 export function passengerDoorPoint(v) {
@@ -37,6 +37,8 @@ export function passengerDoorPoint(v) {
   const c = Math.cos(v.angle || 0), s = Math.sin(v.angle || 0);
   return { x: v.x + c * px - s * pz, y: v.y + s * px + c * pz };
 }
+// boarding progress per companion (kept out of the companion object: it holds a vehicle reference)
+const boardState = new WeakMap();
 const DEAD_DURATION = 5;
 const RADIUS = 0.35;
 const TELEPORT_DIST = 60;
@@ -772,6 +774,7 @@ function stepCompanion(dt, world) {
   const p = hoofdspeler(world);
   c.character = p.character === 'tammo' ? 'anita' : 'tammo';
   clearIdle(c);
+  if (!p.inVehicle) boardState.delete(c);
 
   if (c.state === 'dead') {
     if (world.time >= c.deadUntil) respawnCompanion(world);
@@ -814,22 +817,40 @@ function stepCompanion(dt, world) {
     const airAway = (v.isHeli || v.isPlane) && (!v.onGround || Math.abs((v.z || 0) - (c.gz || 0)) > 2.5);
     if (airAway) { c.vx = 0; c.vy = 0; return; }
     const canRide = !v.sinking && !v.riderOff;
-    // een auto met deuren: naar de bijrijdersdeur lopen, niet naar het midden (video-QA 23-11: de metgezel liep
-    // dwars door de carrosserie); de carrosserie duwt hem onderweg opzij. Haalt hij de deur niet, dan stapt hij
-    // na BOARD_WAIT s naast de auto toch in, zoals vroeger.
+    // een auto met deuren: naar de bijrijdersdeur lopen, om de carrosserie heen (companionboard.js), kort stilstaan terwijl
+    // de deur opengaat en dan instappen (seating3d.js trackSeat tekent het zitten). Na BOARD.TIMEOUT s stapt hij zonder
+    // verder lopen in; een bezette of onbruikbare plek laat hem bij de deur wachten in plaats van tegen de auto op te lopen.
     const deur = v.isBoat ? null : passengerDoorPoint(v);
+    let st = boardState.get(c);
+    if (!st || st.v !== v) { st = { v, t: 0, door: 0, end: 0, run: dist(c.x, c.y, v.x, v.y) / CATCH_UP_SPEED }; boardState.set(c, st); }
     const near = dist(c.x, c.y, v.x, v.y) < (v.isBoat ? BOARD_DIST + 2.5 : BOARD_DIST);
-    c.boardWait = near ? (c.boardWait || 0) + dt : 0;
-    const atDoor = deur ? dist(c.x, c.y, deur.x, deur.y) < DEUR_BEREIK || c.boardWait > BOARD_WAIT : near;
-    if (canRide && !v.passenger && atDoor) {
+    if (!canRide || (v.passenger && v.passenger !== 'companion')) {
+      st.t += dt;
+      if (dist(c.x, c.y, v.x, v.y) > TELEPORT_DIST) { teleportNearPlayer(c, p, world.map); return; }
+      if (st.t > BOARD.TIMEOUT + st.run || !deur) { c.vx = 0; c.vy = 0; return; }
+      const tg = boardTarget(c, v, deur, st);
+      seekTowards(c, tg.x, tg.y, CATCH_UP_SPEED, dt, world.map);
+      return;
+    }
+    const tgt = deur ? boardTarget(c, v, deur, st) : { x: v.x, y: v.y, direct: true };
+    const atDoor = deur ? tgt.direct && dist(c.x, c.y, deur.x, deur.y) < DEUR_BEREIK : near;
+    const phase = boardPhase(st, { atDoor, dt, moving: Math.abs(v.speed || 0) > 0.8, nearVehicle: dist(c.x, c.y, deur ? deur.x : v.x, deur ? deur.y : v.y) < BOARD.NEAR_MOVING });
+    if (phase === 'in') {
       c.inVehicle = v;
       v.passenger = 'companion';
       c.vx = 0;
       c.vy = 0;
-      c.boardWait = 0;
+      boardState.delete(c);
       return;
     }
-    seekTowards(c, deur ? deur.x : v.x, deur ? deur.y : v.y, CATCH_UP_SPEED, dt, world.map);
+    if (phase === 'door') {
+      c.vx = 0;
+      c.vy = 0;
+      c.angle = turnToward(c.angle, Math.atan2(v.y - c.y, v.x - c.x), FACE_RATE * dt);
+      openDeurVoor(v, 'bijrijder', 2.5);
+      return;
+    }
+    seekTowards(c, tgt.x, tgt.y, CATCH_UP_SPEED, dt, world.map);
     if (deur) {
       const push = pushCircleOutOfVehicle(c.x, c.y, c.radius || RADIUS, v);
       if (push) [c.x, c.y] = resolveBuildingCollisions(push.x, push.y, c.radius || RADIUS, world.map);
