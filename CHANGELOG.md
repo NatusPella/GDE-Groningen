@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Soep bij Beppe: de scène staat niet meer in een straatboom (de stam vulde de beelden en Tessa stond erin). Een stam of kroon tussen de filmcamera en het onderwerp verdwijnt nu in elke scène.
+- Cutscènes: de pakket- en winkelbadges (winkeldeuren, bijbaanplekken) hangen niet meer in beeld tijdens een scène, zoals bij Berend op het Martinikerkhof.
+- De Vismarkt: de radio van Rikus staat nu in beeld als hij praat, de straat is helderder (geen schemerlicht meer) en Sjabbe staat bij de trap in het midden van het beeld.
+
 - Radiozenders: in het menu stonden alle zenders op Binnenkort, ook als ze er wel waren. De zenderlijst komt nu uit het nummermanifest zelf en niet meer uit de afspeelelementen die pas na het opstarten van het geluid bestaan; een zender die je buiten een voertuig kiest blijft bewaard en speelt zodra je instapt (#1432). Samen spelen: lokaal, niets verandert voor medespelers.
 - De kaarten voor Samen spelen ("Je naam voor Samen spelen" en de akkoordkaart) zijn veel korter: één zin bij de schakelaar, één geruststellende regel (wij slaan niets op, sessies zijn standaard privé) en "Wie ziet wat?" als uitklapper met de volledige uitleg. Je akkoord wordt precies hetzelfde bewaard. Samen spelen: een lokaal scherm, niets over het netwerk.
 
