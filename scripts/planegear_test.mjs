@@ -1,5 +1,6 @@
 // Landingsgestel (planegear.js): de v.gear-vlag stuurt de poten en wielen, met een korte overgang.
 import assert from 'node:assert';
+import './node3d.mjs';
 import { readFileSync } from 'node:fs';
 import { GEAR_S, gearTarget, stepGear, gearPose, wheelSpinRate, autoGear, poseGearUnits, updatePlaneGear } from '../game/js/planegear.js';
 import { gearEvent } from '../game/js/sfx/aircraftmap.js';
@@ -78,4 +79,20 @@ assert.ok(voertuigStaat({ flat: true, speed: 1 }).fl & FL_FLAT, 'lekke band blij
 // 8. de mesh bouwt de eenheden en de scène en de gast sturen ze aan (bronnen)
 const src = (f) => readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
 assert.ok(/gearUnits/.test(src('plane3d.js')) && /updatePlaneGear\(mesh, v, animDt\)/.test(src('scene3d.js')) && /updatePlaneGear\(m,/.test(src('coopentities3d.js')));
+// 9. het echte model: 6 eenheden (3 heel, 3 gesplitst), ingetrokken is geen wiel zichtbaar, uit staan de wielen op de baan
+{
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const { buildPlaneMesh } = await import('../game/js/plane3d.js');
+  const kist = buildPlaneMesh({ model: { color: '#e9e4d3' } });
+  assert.strictEqual(kist.userData.gearUnits.length, 6);
+  const wheelVisible = () => { let n = 0; kist.updateMatrixWorld(true); kist.traverse((o) => { if (o.geometry && o.geometry.type === 'CylinderGeometry') { let vis = true; for (let q = o; q; q = q.parent) if (q.visible === false) vis = false; if (vis) n++; } }); return n; };
+  updatePlaneGear(kist, { gear: true, speed: 0, onGround: true }, 1 / 60);
+  assert.strictEqual(wheelVisible(), 3, 'uit: drie wielen zichtbaar (heel toestel)');
+  for (let i = 0; i < 70; i++) updatePlaneGear(kist, { gear: false, speed: 50, onGround: false }, 1 / 60);
+  assert.strictEqual(wheelVisible(), 0, 'in: geen wiel zichtbaar');
+  assert.ok(new THREE.Box3().setFromObject(kist.userData.parts.wholeGear[0]).min.y > 0.4, 'de ingetrokken poot hangt hoog in de romp');
+  for (let i = 0; i < 70; i++) updatePlaneGear(kist, { gear: true, speed: 0, onGround: true }, 1 / 60);
+  assert.strictEqual(wheelVisible(), 3);
+  assert.ok(Math.abs(new THREE.Box3().setFromObject(kist).min.y) < 1e-6, 'uitgeklapt: wielen op y = 0');
+}
 console.log('planegear_test ok');

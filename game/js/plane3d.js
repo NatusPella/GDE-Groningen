@@ -85,7 +85,7 @@ export function buildPlaneMesh(v) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, legLen, 0.06), dark);
     leg.position.set(0, -legLen / 2, 0);
     const spin = new THREE.Group();
-    spin.position.set(0, -legLen, wheelZ);
+    spin.position.set(0, -legLen - (kind === 'tail' ? 0.02 : 0), wheelZ); // het staartwiel hangt 2 cm onder de poot (zoals voorheen)
     const w = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 8), dark);
     w.rotation.x = Math.PI / 2;
     spin.add(w);
