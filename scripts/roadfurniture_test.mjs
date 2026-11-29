@@ -128,6 +128,7 @@ else {
     if (Math.abs(rel) < half - 0.05) onRoad++;
   }
   // links alleen als rechts geblokkeerd is door een andere rijbaan (een middenberm, een brede kruising): hooguit 2 procent
+  console.log('  links van de rijrichting (niet-eenrichting): ' + wrongSide);
   ok(wrongSide <= poles.length * 0.02, 'stoplichtpalen staan rechts van de rijrichting (links hooguit 2 procent, alleen waar rechts geblokkeerd is)', wrongSide + ' van ' + poles.length);
   ok(onRoad === 0, 'geen stoplichtpaal op de eigen rijbaan', String(onRoad));
   // B1 (voorrangsweg): rechts van het aankomende verkeer, naast de rijbaan, op elke voorrangsweg bij een voorrangskruising
