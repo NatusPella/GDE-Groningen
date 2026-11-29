@@ -1,16 +1,12 @@
 // Shared helpers for the activities (activities.js): no imports of the
 // activities themselves, so carbid.js, kermis.js and geheimen.js can use
 // them without an import cycle.
-import { playerBusy } from './busy.js';
+import { gateWhy } from './playergate.js';
 
 // Why a minigame can't start now, or null.
 export function activityBlock(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  if (playerBusy(w, ['mission', 'activeRace']).busy) return 'Niet nu: maak eerst je missie af';
-  if (playerBusy(w, ['sideJob']).busy) return 'Niet nu: je bent aan het werk';
-  if (playerBusy(w, ['challenge']).busy) return 'Niet nu: eerst die uitdaging';
-  if (playerBusy(w, ['padel']).busy) return 'Niet nu';
-  return null;
+  return gateWhy(w, 'minigame'); // playergate.js
 }
 
 // #955: the vehicle a service (flight, boat) lets the player step into from the ground: a free one, and never a mission's own

@@ -2468,6 +2468,10 @@
   {
    "glob": "headphones",
    "reden": "Koptelefoon op een hoofd (29-11): puur beeld van een personage in een cutscene, de radiostudio van Rikus. Wordt lokaal op de eigen mens gebouwd uit zijn gemeten hoofd; geen state in een save en geen netwerkbericht, een gast ziet dezelfde cutscene in zijn eigen spel."
+  },
+  {
+   "glob": "playergate",
+   "reden": "Startslot (29-11): pure regel die uit de busy-vlaggen van dit spel afleidt of een missie, bijbaan, minigame of dienst mag starten. Geen state, geen opslag en geen netwerkbericht; een gast wordt per speler beoordeeld (groepsmissie en eigen baan), de baan of minigame van een ander houdt hem niet tegen."
   }
  ],
  "opslag": {
