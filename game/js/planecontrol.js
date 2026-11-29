@@ -110,6 +110,15 @@ export function makeStrip({ x, y, heading, length = 520, width = 34 }) {
   };
 }
 
+// De wenk tijdens de start op de grond (29-11): wat nu te doen, met de snelheid waarbij hij loskomt (kleppen tellen mee, zoals in stepPlane).
+// Zo ziet de speler de rotatiesnelheid en weet hij dat hij de volle baan mag gebruiken in plaats van te vroeg of te laat te trekken.
+export function startWenk(p) {
+  const kmh = Math.ceil((PLANE.liftoff - PLANE.flapStep * (p.flaps || 0)) * 3.6);
+  if (p.speed < 1) return `Gas met {W}: gebruik de volle baan en trek bij ${kmh} km/u op met {SPACE}`;
+  if (p.speed * 3.6 < kmh) return `Vol gas tot ${kmh} km/u, trek dan op met {SPACE}`;
+  return 'Nu optrekken met {SPACE}';
+}
+
 export function planeStatus(v) {
   const p = v.plane;
   if (!p) return null;
@@ -117,8 +126,7 @@ export function planeStatus(v) {
   let state = '';
   if (p.crashed || v.wrecked) state = 'Neergestort';
   else if (p.stalled) state = 'Overtrek! Neus omlaag, gas erbij';
-  else if (p.onGround && p.speed < 1) state = 'Gas met {W}, trek bij 30 m/s op met {SPACE}';
-  else if (p.onGround) state = `Rotatie vanaf ${PLANE.liftoff} m/s`;
+  else if (p.onGround) state = startWenk(p);
   else if (p.z - (v.groundZ ?? 0) < 40 && p.vz < -PLANE.landVz) state = 'Te snel zakken!';
   const laag = p.z - (v.groundZ ?? 0) < 60;
   if (!state && !p.onGround && p.gear === false && laag && p.speed < PLANE.stall * 1.8) state = 'Landingsgestel uit met {G}!';
