@@ -1,6 +1,6 @@
 // Meetrondes voor de vier door een tester gemelde bugs (#321 intro-camera, #326 voiceover, #329 titelkaart bij grote
 // gebouwen, #328 muis vastzetten). Eén Electron (slot uit gde-locks, wegwerpprofiel, BelowNormal), sluit zelf af.
-//   node scripts/qa/tester_bugs.mjs --check=intro|audio|caption|lock|achtervolging|cutnabij|pad|padscreens|padhints|padalles|radioads [--out=<map>] [--max=150] [--seed=<n>]
+//   node scripts/qa/tester_bugs.mjs --check=intro|audio|caption|lock|achtervolging|cutnabij|pad|padscreens|padhints|padalles|radioads|shaders [--out=<map>] [--max=150] [--seed=<n>]
 // Omgeving: GDE_GAME_DIR=<map>\game (met backslashes) voor een gestagede build, ELECTRON_EXE=<pad> als
 // desktop/node_modules ontbreekt. Het slot wordt altijd vrijgegeven. De page-scripts heten tester_<check>.page.js.
 // Bij --check=achtervolging (#117) komt daar de audiotap van scripts/qa/audiotap.js bij: het niveau en elk geluid van de cutscene met de politieauto (M02.intro).
@@ -40,19 +40,21 @@ const release = () => { if (slot) { try { fs.rmdirSync(slot); } catch { /* weg *
 process.on('exit', release);
 process.on('SIGINT', () => { release(); process.exit(130); });
 
-const profile = `gde-test-tb-${process.pid}`;
+const profile = path.resolve(process.env.GDE_PROFILE_BASE || os.tmpdir(), `gde-test-tb-${process.pid}`); // GDE_PROFILE_BASE: absolute map als %TEMP% niet schrijfbaar is
 const pageFile = path.join(HERE, `tester_${CHECK}.page.js`);
 const script = path.join(OUT, '_page.js');
 fs.writeFileSync(script, `window.__tb = ${JSON.stringify({ maxS: MAX, seed: Number(arg('seed', 1)), every: Number(arg('every', 1500)), deel: arg('deel', undefined), ...JSON.parse(arg('opts', '{}')) })};\n` + fs.readFileSync(pageFile, 'utf8'));
 const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron');
 const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_MENU_TEST: '1' };
+if (CHECK === 'shaders') delete env.GDE_MENU_TEST; // gewone start (laadscherm met voorwarmen), zoals een speler
 delete env.ELECTRON_RUN_AS_NODE;
 
+fs.mkdirSync(profile, { recursive: true });
 await takeSlot();
 let out = '';
 try {
-  const child = spawn(electron, ['.', '--no-sandbox', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1600x900',
-    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(CHECK === 'audio' || CHECK === 'achtervolging' || CHECK === 'radioads' ? ['--audio-graph'] : []), ...(CHECK === 'achtervolging' ? [`--bench-eval=${path.join(HERE, 'audiotap.js')}`] : [])], { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
+  const child = spawn(electron, ['.', '--no-sandbox', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${CHECK === 'shaders' ? '960x540' : '1600x900'}`,
+    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(CHECK === 'audio' || CHECK === 'achtervolging' || CHECK === 'radioads' ? ['--audio-graph'] : []), ...(CHECK === 'shaders' ? ['--url-flags=warm', '--enable-logging=stderr'] : []), ...(CHECK === 'achtervolging' ? [`--bench-eval=${path.join(HERE, 'audiotap.js')}`] : [])], { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten */ }
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
@@ -62,7 +64,7 @@ try {
   console.log('electron klaar, exit', code);
 } finally {
   release();
-  fs.rmSync(path.join(os.tmpdir(), profile), { recursive: true, force: true });
+  fs.rmSync(profile, { recursive: true, force: true });
 }
 fs.writeFileSync(path.join(OUT, 'run.log'), out);
 const lines = out.split('\n');
