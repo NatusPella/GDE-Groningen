@@ -579,7 +579,8 @@ export function flatScene(variant, lines) {
   lines.forEach((l, i) => {
     const t = `L${i}`;
     switch (i % 4) {
-      case 0: shots.push({ t, shot: 'cut', at: [-1.2, 0.2, 1.7], look: WHO_ACTOR[l.speaker] ? 'mid:tammo,tessa@1.2' : FLAT_VISITORS[l.speaker] ? 'speaker' : 'tessa@1.5', fov: WHO_ACTOR[l.speaker] ? 64 : 34 }); break;
+      // de groothoek van 64 graden en een camera vlak bij Tammo rekten hem uit (J1, 29-11): iets verder weg en 52 graden
+      case 0: shots.push({ t, shot: 'cut', at: WHO_ACTOR[l.speaker] ? [-1.8, 0.2, 1.8] : [-1.2, 0.2, 1.7], look: WHO_ACTOR[l.speaker] ? 'mid:tammo,tessa@1.2' : FLAT_VISITORS[l.speaker] ? 'speaker' : 'tessa@1.5', fov: WHO_ACTOR[l.speaker] ? 52 : 34 }); break;
       case 1: shots.push({ t, shot: 'dolly', from: [3.3, -0.4, 1.5], to: [2.6, -0.3, 1.5], look: 'speaker', fov: 32 }); break;
       case 2: shots.push({ t, shot: 'orbit', target: 'mid:tammo,tessa@1.2', radius: 4.2, start: 250, sweep: -40, h0: 1.5, h1: 1.9, look: 'speaker', fov: 40 }); break;
       // Tammo staat met zijn rug naar de camera op [-1,4; 1,8] (beeld J1, 29-11): zijn regels komen van vóór hem
