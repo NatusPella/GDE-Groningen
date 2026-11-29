@@ -427,3 +427,4 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BUGTRIAGE-29-11-wereld-spoor-verkeer.md](<BUGTRIAGE-29-11-wereld-spoor-verkeer.md>) | Bugtriage 29-11, cluster wereld, spoor en verkeer: per issue opgelost-bewezen, open of niet gezien. |
 | [BUGTRIAGE-29-11-voertuigen-personages.md](<BUGTRIAGE-29-11-voertuigen-personages.md>) | Bugtriage 29-11, cluster voertuigen en personages: per issue opgelost-bewezen, gerepareerd of open, met testbewijs. |
 | [BUGTRIAGE-29-11-ui-thuis.md](<BUGTRIAGE-29-11-ui-thuis.md>) | Bugtriage 29-11, cluster ui-thuis: per issue (#1425, #1412, #1407, #1405, #1228, #1189, #1178, #1075, #1141, #1344, #1343, #1060, #1068) opgelost-bewezen, open of niet te beoordelen, met het testbewijs. |
+| [BUGTRIAGE-29-11-ui.md](<BUGTRIAGE-29-11-ui.md>) | Bugtriage 29-11, cluster ui (instellingen, radio, hoofdmenu, jachtissues, toetsplaatjes, kaartontdekking, holle tests): per issue oordeel met testbewijs. |

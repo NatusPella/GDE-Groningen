@@ -1,5 +1,5 @@
 // #1073: een mislukte lading laat de wereld niet half geladen en de autosave schrijft niets over.
-// laadMetTerugval is puur; de bedrading in savegame.js (three via CDN, niet in Node te laden) toetsen we op de bron.
+// laadMetTerugval is puur; het gedrag van de bedrading (oude stand terug, bewaren uit, weer aan) staat in load_rollback_behavior_test.mjs (echte applySave en saveGame); de regex-checks hieronder blijven als bedradingsregel.
 //   node scripts/laadterugval_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
