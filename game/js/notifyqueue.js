@@ -15,6 +15,8 @@
 // phonefeed.js, namecard.js, hud_panel.js, mapview.js en menumelding.js; scripts/meldingen_audit.mjs bewaakt dat niets er omheen meldt.
 // Test: scripts/notifyqueue_test.mjs.
 import { noticeDuration, makeTimer, precedence } from './noticetiming.js';
+import { createDirector, validLevel } from './notifydirector.js';
+import { getSettings } from './settings.js';
 
 export const MAX_AGE_S = 20;
 export const MAX_WAITING = 4;      // meer dan dit wacht niet: het laagste vouwt samen tot "en N meer"
@@ -44,7 +46,7 @@ export const KINDS = Object.freeze({
   phone: { prio: 3, merge: false, expires: true },
   namecard: { prio: 3, merge: false, expires: true },
   area: { prio: 2, merge: true, expires: true },
-  sighted: { prio: 2, merge: false, expires: true }, // the one discovery notice (sightingnotice.js, #1415): a row, every discovery apart; `keep` for a first time
+  sighted: { prio: 2, merge: false, expires: true, collapse: true }, // the one discovery notice (sightingnotice.js, #1415): a row, every discovery apart; `keep` for a first time
   discovery: { prio: 2, merge: true, expires: true },
   reveal: { prio: 2, merge: false, expires: true }, // de onthulling op de kaart: elke streek apart
   radio: { prio: 1, merge: true, expires: true },
@@ -83,8 +85,8 @@ export const noticeHeld = (ignore = []) => noticeHeldBy(ignore).length > 0;
 export function ignoreFor(kind, extra = []) {
   const def = KINDS[kind] || {};
   const out = [...extra];
-  if (def.urgent) out.push('dialogue', MISSIE_HOLD);
-  if (def.mission) out.push('mission', 'dialogue', MISSIE_HOLD);
+  if (def.urgent) out.push('dialogue', MISSIE_HOLD, 'intensity');
+  if (def.mission) out.push('mission', 'dialogue', MISSIE_HOLD, 'intensity');
   return out;
 }
 
@@ -97,7 +99,8 @@ export const moreLabel = (n) => `en ${n} meer`;
 export const MISSIE_HOLD = 'missie-actief';
 
 // opties: held(ignore) => namen die vasthouden (standaard het register), maxAge (s), maxWaiting.
-export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, maxWaiting = MAX_WAITING, maxTotal = MAX_TOTAL, minGap = MIN_GAP_S, maxCollapse = MAX_COLLAPSE } = {}) {
+// director (notifydirector.js): het ritme per categorie en het logboek van gemiste meldingen; zonder director gedraagt de rij zich zoals voorheen.
+export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, maxWaiting = MAX_WAITING, maxTotal = MAX_TOTAL, minGap = MIN_GAP_S, maxCollapse = MAX_COLLAPSE, director = null } = {}) {
   let waiting = [];
   let active = null; // { item, timer, held (s) }
   let counter = 0;
@@ -112,16 +115,21 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
   const kindDef = (it) => KINDS[it.kind] || { prio: 0 };
   // nooit verloren: prestaties en wat `keep` zegt, behalve soorten die `soft` zijn (tips: een late tip is geen uitleg meer)
   const neverLost = (it) => { const d = kindDef(it); return d.expires === false || (!!it.keep && !d.soft); };
-  const gapOk = (it) => rankOf(it) >= PROTECT_PRIO || sinceShow >= minGap;
+  const gapOk = (it) => rankOf(it) >= PROTECT_PRIO || (sinceShow >= minGap && (!director || director.mayShow(it)));
+  // hoe lang een wachtende melding mag wachten: de bron, anders de categorie van de director, anders MAX_AGE_S
+  const ageLimit = (it) => (Number.isFinite(it.maxAge) ? it.maxAge : director ? director.ageLimit(it) : maxAge);
   const order = (a, b) => precedence({ prio: rankOf(a), at: a.at }, { prio: rankOf(b), at: b.at });
 
   function release() { active = null; }
   // een wachtende melding valt weg (vervallen, samengevouwen, gedropt): de bron mag opruimen
-  function dropped(it) { if (typeof it.onDrop === 'function') { try { it.onDrop(it); } catch (e) { /* een kapotte melding houdt de rij niet op */ } } }
+  function dropped(it, reason) {
+    if (director && reason) director.missed(it, reason);
+    if (typeof it.onDrop === 'function') { try { it.onDrop(it); } catch (e) { /* een kapotte melding houdt de rij niet op */ } } }
 
   function show(it) {
     stat.shown++;
     sinceShow = 0;
+    if (director) director.shown(it);
     const more = folded; folded = 0;
     it.more = more;
     const slot = it.duration > 0 || typeof it.until === 'function';
@@ -153,7 +161,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       if (!cand) return;
       waiting = waiting.filter((w) => w !== cand);
       folded += cand.count; stat.folded += cand.count;
-      dropped(cand);
+      dropped(cand, 'samengevoegd');
     }
   }
 
@@ -167,7 +175,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       waiting = waiting.filter((w) => w !== cand);
       stat.capped++;
       folded += cand.count; stat.folded += cand.count;
-      dropped(cand);
+      dropped(cand, 'verlopen');
     }
   }
 
@@ -199,6 +207,11 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       const def = KINDS[kind] || { prio: 0, merge: false, expires: true };
       const it = { ...m, kind, key: m.key || m.text || kind, ignore: ignoreFor(kind, m.ignore || []), at: ++counter, age: 0, count: 1, prio: m.prio };
       it.duration = Number.isFinite(m.duration) ? m.duration : noticeDuration({ tekst: m.text || '' });
+      if (director) {
+        it.category = director.categoryOf(it);
+        // het niveau (Instellingen > Meldingen) laat deze soort niet toe: naar het logboek, tenzij de rij hem nooit verliest
+        if (director.suppressed(it, neverLost(it))) { director.missed(it, 'onderdrukt'); if (typeof it.onDrop === 'function') { try { it.onDrop(it); } catch (e) { /* idem */ } } return 'dropped'; }
+      }
       // dezelfde sleutel ververst wat wacht (geen stapeling)
       const same = waiting.findIndex((w) => w.kind === kind && w.key === it.key);
       if (same >= 0) { it.count = waiting[same].count; waiting[same] = it; stat.merged++; return 'merged'; }
@@ -234,9 +247,10 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       const dt = Number.isFinite(dtS) && dtS > 0 ? dtS : 0;
       for (const it of waiting) it.age += dt;
       sinceShow += dt;
+      if (director) director.tick(dt);
       const before = waiting.length;
-      const gone = waiting.filter((it) => !neverLost(it) && it.age > (Number.isFinite(it.maxAge) ? it.maxAge : maxAge));
-      if (gone.length) { waiting = waiting.filter((it) => !gone.includes(it)); for (const it of gone) dropped(it); }
+      const gone = waiting.filter((it) => !neverLost(it) && it.age > ageLimit(it));
+      if (gone.length) { waiting = waiting.filter((it) => !gone.includes(it)); for (const it of gone) dropped(it, 'verlopen'); }
       stat.expired += before - waiting.length;
       if (active) {
         const it = active.item;
@@ -279,7 +293,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
     shown() { return !!active; },
     has(kind) { return (!!active && (!kind || active.item.kind === kind)) || waiting.some((w) => !kind || w.kind === kind); },
     busy() { return !!active || waiting.length > 0; },
-    reset() { waiting = []; active = null; counter = 0; folded = 0; sinceShow = Infinity; },
+    reset() { if (director) director.reset(); waiting = []; active = null; counter = 0; folded = 0; sinceShow = Infinity; },
     state() {
       return {
         waiting: waiting.map((w) => ({ kind: w.kind, key: w.key, count: w.count, age: w.age })),
@@ -293,7 +307,12 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
 }
 
 // De ene wachtrij van dit spel (per apparaat, dus per speler). Zelf aangedreven: elke 250 ms een tik met de echte tijd.
-export const noticeQueue = createNoticeQueue();
+// Het niveau komt uit Instellingen > Hints & uitleg > Meldingen (standaard Normaal) en geldt direct.
+const levelSetting = () => { try { return validLevel(getSettings().notifyLevel); } catch (e) { return 'normaal'; } };
+export const noticeDirector = createDirector({ levelOf: levelSetting });
+export const noticeQueue = createNoticeQueue({ director: noticeDirector });
+// Het logboek Gemiste meldingen (de laatste 30, nieuwste eerst): { at, kind, category, text, reason }
+export const missedNotices = () => noticeDirector.getLog();
 export const enqueueNotice = (kind, m) => noticeQueue.push(kind, m);
 const dismissNotice = () => noticeQueue.dismiss();
 
