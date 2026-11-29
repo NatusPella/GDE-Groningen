@@ -8,7 +8,8 @@ import { knockDown, isKnockedDown } from './ragdoll.js';
 import { requestRespawn } from './world.js';
 import { hoofdspeler } from './players.js';
 import { teamActor, groepsActeurs } from './stagegroep.js';
-import { createDodge, wavesDue, waveBikes, passTick, noteDodge, noteHit, segmentStart, tempoTick, extraWave, halfwayDue, hudLine, DODGE_HINT, DODGE } from './fatbikedodge.js';
+import { createDodge, wavesDueFor, waveBikes, passTick, noteDodge, noteHit, segmentStart, tempoTick, extraWave, halfwayDue, hudLine, DODGE_HINT, DODGE } from './fatbikedodge.js';
+import { FLOW, planRide, createStream, streamTick } from './fatbikeroute.js';
 
 const BIKE_TOUCH_RADIUS = 1.15;
 const BIKE_HIT_GRACE = 2.5;
@@ -59,17 +60,18 @@ function laneProject(g, x, y) {
   return { s: best.s, lat: (x - q.x) * q.nx + (y - q.y) * q.ny };
 }
 
-function spawnLaneBike(world, def, dir, s0 = null, spec = null) {
-  const g = laneGeom(def);
+function spawnLaneBike(world, def, dir, s0 = null, spec = null, ride = null) {
+  const g = ride ? ride.g : laneGeom(def);
   const eigen = hoofdspeler(world); // de speler van dit apparaat: de baan voedt zich rond hem
   const fat = spec ? spec.fat : Math.random() < LANE_FAT_SHARE;
   // a long lane (H12) feeds bikes in around the player instead of only at its ends
-  const pl = s0 == null && g.len > 220 ? laneProject(g, eigen.x, eigen.y).s : null;
+  const pl = !ride && s0 == null && g.len > 220 ? laneProject(g, eigen.x, eigen.y).s : null;
   const s = s0 ?? (pl != null ? clamp(pl + dir * -(45 + Math.random() * 30), 0, g.len) : dir > 0 ? 0 : g.len);
   const q = laneAt(g, s);
-  // never out of thin air on top of the player
-  if (dist(q.x, q.y, eigen.x, eigen.y) < 12) return null;
-  const lat = spec ? spec.lat : (Math.random() * 2 - 1) * LANE_HALF;
+  // never out of thin air on top of the player (a ride was planned at a fair distance from its player already, fatbikeroute.js)
+  if (!ride && dist(q.x, q.y, eigen.x, eigen.y) < 12) return null;
+  const hw = ride ? ride.hw : LANE_HALF;
+  const lat = spec ? clamp(spec.lat * (hw / LANE_HALF), -hw, hw) : (Math.random() * 2 - 1) * hw;
   const x = q.x + q.nx * lat, y = q.y + q.ny * lat;
   if (isInsideBuilding(world.map, x, y)) return null;
   const ang = q.a + (dir < 0 ? Math.PI : 0);
@@ -85,9 +87,9 @@ function spawnLaneBike(world, def, dir, s0 = null, spec = null) {
   v.driver = 'mission';
   v.road = null;
   v.missionFatbike = true;
-  v.speed = spec ? spec.speed : fat ? 6.5 + Math.random() * 2 : 4.2 + Math.random() * 1.8;
+  v.speed = spec ? spec.speed * (ride && ride.hw < FLOW.narrowHw ? 0.85 : 1) : fat ? 6.5 + Math.random() * 2 : 4.2 + Math.random() * 1.8;
   world.vehicles.push(v);
-  const b = { v, s, dir, lat, latT: spec && spec.latT != null ? spec.latT : lat, speed: v.speed, fat, decided: !!spec, weaveAt: world.time + 1 + Math.random() * 2, rec: {}, cross: !!(spec && spec.cross) };
+  const b = { v, s, dir, lat, g: ride ? ride.g : null, hw, latT: spec && spec.latT != null ? clamp(spec.latT * (hw / LANE_HALF), -hw, hw) : lat, speed: v.speed, fat, decided: !!(spec && (spec.cross || !ride)), weaveAt: world.time + 1 + Math.random() * 2, rec: {}, cross: !!(spec && spec.cross) };
   state().bikes.push(b);
   return b;
 }
@@ -104,6 +106,8 @@ function startLane(world, def) {
   state().dodge = def.dodge ? createDodge(g.len, def.dodgeSeed || 808) : null;
   state().dodgeDef = def.dodge ? def : null;
   if (state().dodge) world.addMessage(DODGE_HINT, 5, { key: 'fat-uitleg' });
+  state().stream = {}; // per speler te voet een eigen stroom (fatbikeroute.js), zodat wegblijven van de baan niet helpt
+  if (state().dodge) return; // de fietsen komen op de weg waar de speler loopt, niet op de vaste baan
   for (let s = 10, dir = -1; s < Math.min(g.len, 120); s += 11 + Math.random() * 6, dir = -dir) {
     const q = laneAt(g, s);
     if (dist(q.x, q.y, p.x, p.y) > 12) spawnLaneBike(world, def, dir, s);
@@ -145,26 +149,73 @@ function meldAanActeur(world, a, tekst, secs, opts, gastWacht = 1.5) {
 // Sleutel van een meespeler voor de tellers: de host (dit apparaat) of de slot van een gast.
 const dodgeKey = (a) => (a && a.gast ? 'g' + a.slot : 'host');
 
-// AAA M08: golven, ontweek-teller en tempo. De voortgang is die van de verste meespeler te voet (de groep loopt de baan samen).
+// De fietsen die nu bij een speler in de buurt rijden (voor het maximum per speler).
+function bikesNear(a) {
+  let n = 0;
+  for (const b of state().bikes) if (!b.v.wrecked && Math.abs(b.v.x - a.x) < FLOW.nearR && Math.abs(b.v.y - a.y) < FLOW.nearR) n++;
+  return n;
+}
+
+// De richting waarin de speler moet lopen: naar het volgende nog niet gelezen punt van de baan, anders naar het einde.
+function headingOf(a, def) {
+  const t = laneTarget(def, state().notesSaid);
+  return { x: t.x - a.x, y: t.y - a.y };
+}
+
+const dodgeRng = () => Math.random();
+
+// Een fiets voor deze speler op de weg waar hij loopt (fatbikeroute.js): buiten beeld, met genoeg tijd om te reageren.
+// kind: 'ahead' (tegemoet) of 'behind' (van achteren), want: gewenste afstand langs de weg. Geeft de fiets of null.
+function spawnForActor(world, def, a, kind, want, spec) {
+  const map = world.map;
+  const groep = groepsActeurs(world).filter((o) => o !== a && !o.inVehicle);
+  const speed = spec ? spec.speed : 7;
+  const ride = planRide(map, a, {
+    side: kind, want, speed, heading: headingOf(a, def), others: groep,
+    blocked: (x, y) => isInsideBuilding(map, x, y),
+  });
+  if (!ride) return null;
+  const b = spawnLaneBike(world, def, ride.dir, ride.s, spec, ride);
+  if (b) {
+    b.owner = dodgeKey(a);
+    // de waarschuwing: een fietsbel vanaf de plek waar de fiets aankomt (ruimtelijk, dus je hoort uit welke kant)
+    const st = state(), at = st.bellAt || (st.bellAt = {});
+    if (world.time >= (at[b.owner] || 0)) {
+      at[b.owner] = world.time + 2.5;
+      (world.audioEvents || (world.audioEvents = [])).push({ kind: 'bell', x: b.v.x, y: b.v.y });
+      if (kind === 'behind') meldAanActeur(world, a, 'Fatbike van achteren! Stap opzij.', 1.8, { key: 'fat-achter' });
+    }
+  }
+  return b;
+}
+
+// AAA M08: golven, ontweek-teller en tempo. Elke speler te voet heeft zijn eigen voortgang langs de baan, zijn eigen golven en zijn
+// eigen stroom: de fietsen komen aan op de weg waar hij loopt, ook als hij van de baan afwijkt (Samen spelen: per speler, #429).
 function updateDodge(dt, world, def, g) {
   const d = state().dodge;
   const groep = groepsActeurs(world).filter((a) => !a.inVehicle);
   if (!groep.length) return;
-  let sMax = 0;
+  let sMax = 0, voorste = groep[0];
   for (const a of groep) {
+    const k = dodgeKey(a);
     const pl = laneProject(g, a.x, a.y);
-    sMax = Math.max(sMax, pl.s);
-    if (tempoTick(d, dodgeKey(a), dt, pl.s) === 'prikkel') {
+    if (pl.s >= sMax) { sMax = pl.s; voorste = a; }
+    if (tempoTick(d, k, dt, pl.s) === 'prikkel') {
       world.addMessage('De colonne loopt door. Niet blijven staan!', 2.6, { key: 'fat-tempo' });
-      for (const sp of waveBikes(d, extraWave(d))) spawnLaneBike(world, def, sp.dir, clamp(pl.s + sp.sOffset, 0, g.len), sp);
+      for (const sp of waveBikes(d, extraWave(d))) spawnForActor(world, def, a, 'behind', Math.abs(sp.sOffset), sp);
     }
-  }
-  for (const w of wavesDue(d, sMax)) {
-    for (const sp of waveBikes(d, w, LANE_HALF)) spawnLaneBike(world, def, sp.dir, clamp(sMax + sp.sOffset, 0, g.len), sp);
+    for (const w of wavesDueFor(d, k, pl.s)) {
+      for (const sp of waveBikes(d, w, LANE_HALF)) spawnForActor(world, def, a, sp.sOffset >= 0 ? 'ahead' : 'behind', Math.abs(sp.sOffset), sp);
+    }
+    // de losse stroom tussen de golven door
+    const strm = state().stream || (state().stream = {});
+    const st = strm[k] || (strm[k] = createStream());
+    const tick = streamTick(st, dt, pl.s / Math.max(1, g.len), bikesNear(a), dodgeRng);
+    if (tick) spawnForActor(world, def, a, tick.side, tick.want, null);
   }
   const beat = halfwayDue(d, sMax);
   if (beat) {
-    const kop = spawnLaneBike(world, def, -1, clamp(sMax + 40, 0, g.len), { fat: true, lat: 0, latT: null, speed: 7, cross: false });
+    const kop = spawnForActor(world, def, voorste, 'ahead', 40, { fat: true, lat: 0, latT: null, speed: 7, cross: false });
     const wie = kop ? kop.v : null;
     if (wie) (world.extraSpeakers || (world.extraSpeakers = [])).push({ x: wie.x, y: wie.y, h: 2.2, follow: wie, speechText: beat.tekst, speechUntil: world.time + beat.secs });
     world.addMessage(`${beat.wie}: ${beat.tekst}`, beat.secs, { kind: 'missie' });
@@ -189,7 +240,7 @@ function updateLaneBikes(dt, world, def) {
   const dodge = state().dodge;
   if (dodge) updateDodge(dt, world, def, g);
   state().laneT -= dt;
-  if (state().laneT <= 0 && state().bikes.length < LANE_MAX_BIKES) {
+  if (!dodge && state().laneT <= 0 && state().bikes.length < LANE_MAX_BIKES) {
     state().laneT = LANE_SPAWN_EVERY * (dodge ? 2.4 : 1) * (0.6 + Math.random() * 0.8); // met golven is de losse stroom rustiger
     spawnLaneBike(world, def, state().laneDir);
     state().laneDir = -state().laneDir;
@@ -200,29 +251,31 @@ function updateLaneBikes(dt, world, def) {
     // Samen spelen (#525): elke fiets kiest de dichtstbijzijnde meespeler te voet als doel,
     // zodat een gast ook wordt aangereden en niet alleen wie het spel opende.
     const doel = teamActor(world, v, (a) => !a.inVehicle) || p;
-    const pl = laneProject(g, doel.x, doel.y);
+    const gb = b.g || g, hw = b.hw || LANE_HALF;
+    const pl = laneProject(gb, doel.x, doel.y);
     const ahead = (pl.s - b.s) * b.dir;
-    if (!b.decided && ahead > 0 && ahead < 13 && Math.abs(pl.lat) < LANE_HALF + 1.5) {
+    if (!b.decided && ahead > 0 && ahead < 13 && Math.abs(pl.lat) < hw + 1.5) {
       b.decided = true;
-      const aim = Math.random() < (b.fat ? 0.35 : 0.1);
-      b.latT = aim ? clamp(pl.lat + (Math.random() - 0.5) * 0.6, -LANE_HALF, LANE_HALF)
-        : clamp(pl.lat + (pl.lat > b.lat ? -1.6 : 1.6), -LANE_HALF, LANE_HALF);
+      const aim = Math.random() < (b.g ? (b.fat ? 0.55 : 0.2) : (b.fat ? 0.35 : 0.1)); // op een eigen rit richt hij vaker op de speler: wegstappen moet, maar kan altijd
+      b.latT = aim ? clamp(pl.lat + (Math.random() - 0.5) * 0.6, -hw, hw)
+        : clamp(pl.lat + (pl.lat > b.lat ? -1.6 : 1.6), -hw, hw);
     } else if (!b.decided && world.time > b.weaveAt) {
       b.weaveAt = world.time + 1.2 + Math.random() * 2.2;
-      b.latT = clamp(b.lat + (Math.random() - 0.5) * 2.4, -LANE_HALF, LANE_HALF);
+      b.latT = clamp(b.lat + (Math.random() - 0.5) * 2.4, -hw, hw);
     }
     const rate = b.cross ? 1.9 : b.fat ? 1.3 : 1.2;
     const dl = clamp(b.latT - b.lat, -rate * dt, rate * dt);
     b.lat += dl;
     b.speed = Math.min(b.speed + dt * 1.5, v.model.fat ? 8.5 : 6.2);
     b.s += b.dir * b.speed * dt;
-    if (b.s < -3 || b.s > g.len + 3 || (g.len > 220 && Math.abs(b.s - pl.s) > 110)) {
+    // een fiets op een eigen rit verdwijnt aan het eind van zijn pad of als hij te ver van zijn speler is; een rit eindigt nooit in beeld
+    if (b.s < -3 || b.s > gb.len + 3 || (b.g ? dist(v.x, v.y, doel.x, doel.y) > FLOW.despawnDist : g.len > 220 && Math.abs(b.s - pl.s) > 110)) {
       const i = world.vehicles.indexOf(v);
       if (i >= 0) world.vehicles.splice(i, 1);
       state().bikes.splice(k, 1);
       continue;
     }
-    const q = laneAt(g, b.s);
+    const q = laneAt(gb, b.s);
     let x = q.x + q.nx * b.lat, y = q.y + q.ny * b.lat;
     if (isInsideBuilding(world.map, x, y)) { b.lat *= 0.7; b.latT = b.lat; x = q.x + q.nx * b.lat; y = q.y + q.ny * b.lat; }
     v.x = x; v.y = y;

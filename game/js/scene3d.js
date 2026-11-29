@@ -45,6 +45,7 @@ import { syncAutoStuur } from './autointerieur.js';
 import { syncVoertuigBediening } from './voertuigbediening.js';
 import { syncHaltefiguren } from './haltefiguren3d.js';
 import { seatedOf } from './occupants.js';
+import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
@@ -3156,7 +3157,8 @@ export function update3D(dt, world) {
       } else updateVehicleWheelSpin(mesh, v.speed, animDt, v.steer || 0);
       if (v.flat || mesh.userData.flatIdx >= 0) applyFlatTire(mesh, v);
       // fietsers van anderen trappen mee (#1337): alleen dichtbij, de modulaire mens kost per beeld een IK-ronde
-      if (v.isBike && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && Math.hypot(v.x - player.x, v.y - player.y) < 45) syncBikeRiderPedals(mesh, v, world.time);
+      // de fatbikes van de missie (fatbikerider.js) trappen op elke afstand en ook het eerste beeld: nooit een rijder in T-houding
+      if (v.isBike && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && needsRiderSync(v, Math.hypot(v.x - player.x, v.y - player.y))) { if (v.missionFatbike) ensureRiderPosed(mesh, v, world.time, syncBikeRiderPedals); else syncBikeRiderPedals(mesh, v, world.time); }
       if (v.isBoat) {
         animateBoat(mesh, v, world, animDt);
         crewCtx.dist = Math.hypot(v.x - player.x, v.y - player.y);
