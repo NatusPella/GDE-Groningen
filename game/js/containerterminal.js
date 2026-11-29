@@ -12,7 +12,7 @@
 let T = null;
 import { getScene } from './scene3d.js';
 import { addStaticCollider } from './breakables.js';
-import { M13_CRANE, M13_CONTAINER, CONTAINER_STACKS, CABLE_REELS } from './containerplan.js';
+import { M13_CRANE, M13_CONTAINER, CONTAINER_STACKS, CABLE_REELS, M13_FIELD_SIZE, M13_CRANE_FLOOR_SIZE } from './containerplan.js';
 import { propGeometry } from './propmodels3d.js';
 import { VOERTUIG_REGISTER } from './propregister.js';
 import { buildVehicleMesh } from './models3d_vehicles.js';
@@ -113,14 +113,11 @@ function verharding(g, cx, cy, w, d, rand = 3) {
 // Het decor van de loskade, als offsets van de containerplek en de kraan (meters; binnen de verharding, het pad van de kade naar
 // container 4471 aan de +y-kant blijft vrij).
 const DECOR_CONTAINERS = [
-  { dx: -8, dy: -9, lengte: 12.2, kleur: '#7a8c3a', stapel: 0 },
-  { dx: -8, dy: -9, lengte: 12.2, kleur: '#8f2f2a', stapel: 1 },
-  { dx: 6.5, dy: -9, lengte: 6.1, kleur: '#c99a3a', stapel: 0 },
-  { dx: 14.5, dy: -9, lengte: 6.1, kleur: '#23428a', stapel: 0 },
-  { dx: 14.5, dy: -9, lengte: 6.1, kleur: '#d8d4cc', stapel: 1 },
-  { dx: -17, dy: 9, lengte: 6.1, kleur: '#2f5a3f', stapel: 0 },
+  { dx: -4.4, dy: -7.3, lengte: 12.2, kleur: '#7a8c3a', stapel: 0 },
+  { dx: -4.4, dy: -7.3, lengte: 12.2, kleur: '#8f2f2a', stapel: 1 },
+  { dx: 5.6, dy: -7.3, lengte: 6.1, kleur: '#c99a3a', stapel: 0 },
 ];
-const LICHTMASTEN = [[-21, -11.5], [21, -11.5], [-21, 11.5], [21, 11.5]];
+const LICHTMASTEN = [[-10.2, -5.4], [10.2, -5.4], [-10.2, 6.8], [10.2, 6.8]];
 
 function decor(g) {
   const k = M13_CONTAINER, c = M13_CRANE;
@@ -128,21 +125,21 @@ function decor(g) {
   for (const [dx, dy] of LICHTMASTEN) { prop(g, 'lichtmast', k.x + dx, k.y + dy, 0); addStaticCollider('lichtmast', k.x + dx, k.y + dy, 0.5, 0, 0, false, 10); }
   for (const [dx, dy] of [[5.5, 6], [-5.5, -6]]) { prop(g, 'lichtmast', c.x + dx, c.y + dy, 0); addStaticCollider('lichtmast', c.x + dx, c.y + dy, 0.5, 0, 0, false, 10); }
   // hekken langs de achterkant (-y) en de oostkant (+x) van het containerveld; de kade- en de wegkant blijven open
-  for (let i = 0; i < 13; i++) {
-    const x = k.x - 21 + i * 3.5, y = k.y - 12.8;
+  for (let i = 0; i < 7; i++) {
+    const x = k.x - 10.5 + i * 3.5, y = k.y - 9;
     prop(g, 'havenhek', x, y, Math.PI / 2);
     addStaticCollider('hek', x, y, 0.2, 1.75, 0, false, 2);
   }
-  for (let i = 0; i < 7; i++) {
-    const x = k.x + 22.8, y = k.y - 10.5 + i * 3.5;
+  for (let i = 0; i < 5; i++) {
+    const x = k.x + 11.4, y = k.y - 7 + i * 3.5;
     prop(g, 'havenhek', x, y, 0);
     addStaticCollider('hek', x, y, 0.2, 1.75, Math.PI / 2, false, 2);
   }
   // de heftruck bij de stapel, met de vorken naar de containers; de vrachtwagen wacht op zijn lading
-  prop(g, 'heftruck', k.x + 4, k.y + 7.6, -Math.PI / 2);
-  addStaticCollider('heftruck', k.x + 4, k.y + 7.6, 0.7, 1.4, Math.PI / 2, false, 2.2);
+  prop(g, 'heftruck', k.x + 8.4, k.y + 3.2, -Math.PI / 2);
+  addStaticCollider('heftruck', k.x + 8.4, k.y + 3.2, 0.7, 1.4, Math.PI / 2, false, 2.2);
   const truck = buildVehicleMesh({ id: 'm13-vrachtwagen', model: { ...VOERTUIG_REGISTER.truck.model }, health: 100 });
-  const tx = k.x + 3, ty = k.y + 10.9;
+  const tx = k.x - 8.4, ty = k.y + 0.5;
   truck.position.set(tx, hoogte(tx, ty), ty);
   truck.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   g.add(truck);
@@ -163,9 +160,9 @@ export function placeContainerTerminal(world, THREE) {
   hoogte = map && map.surfaceAt ? (x, y) => { st.z = 0; st.ribbon = null; const r = map.surfaceAt(x, y, st); return r && Number.isFinite(r.z) ? r.z : 0; } : () => 0;
   const root = new T.Group();
   root.name = 'containerterminal';
-  // de verharding onder het containerveld (46 x 26 m) en de kadevloer onder de kraan (16 x 14 m)
-  verharding(root, M13_CONTAINER.x, M13_CONTAINER.y, 46, 26);
-  verharding(root, M13_CRANE.x, M13_CRANE.y, 16, 14);
+  // de verharding onder het containerveld en de kadevloer onder de kraan (maten uit containerplan.js, getoetst aan de tegels)
+  verharding(root, M13_CONTAINER.x, M13_CONTAINER.y, ...M13_FIELD_SIZE);
+  verharding(root, M13_CRANE.x, M13_CRANE.y, ...M13_CRANE_FLOOR_SIZE);
   for (const c of CONTAINER_STACKS) stapel(root, c);
   kraan(root);
   for (const r of CABLE_REELS) kabelhaspel(root, r);
