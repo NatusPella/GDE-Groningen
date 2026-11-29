@@ -240,7 +240,8 @@ const GOALS = {
   },
   sideJob: {
     begin: (st, b) => { b.rounds = jobRounds(st); },
-    met: (st, b) => jobRounds(st) > (b.rounds ?? Infinity),
+    // goal.n (u40, 29-11): how many rounds the step asks for (default 1, as before)
+    met: (st, b) => jobRounds(st) >= (b.rounds ?? Infinity) + Math.max(1, st.goal.n || 1),
     place: (st) => { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); return j ? sideJobPlek(j) : null; },
   },
   // waiting for the dark happens at home; a step with a homeScene (k-nacht) plays it first

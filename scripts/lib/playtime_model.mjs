@@ -116,12 +116,16 @@ export function estimateStep(step, ctx) {
     const t = g && g.type;
     const d = ctx.prev && here ? Math.hypot(here.x - ctx.prev.x, here.y - ctx.prev.y) : 0;
     if (t === 'reis' || t === 'home' || t === 'shop' || t === 'sideJob' || t === 'kermis') { travelMin = travelSeconds(d, 'min'); travelTyp = travelSeconds(d, 'typ'); travelMax = travelSeconds(d, 'max'); }
+    // een bijbaanstap heeft geen vaste plek in de dump (de speler gaat naar de dichtstbijzijnde startplek van de baan): 1 / 3 / 7 minuten erheen
+    if (t === 'sideJob' && !here) { travelMin = 60; travelTyp = 180; travelMax = 420; note = 'bijbaanstap: reistijd naar de startplek geschat'; }
     // een treinreis (goal.from: de stap is een reisbeat): lopen naar het station, wachten, rijden, lopen
     if (g && g.type === 'reis' && /^T\d$/.test(step.id)) {
       travelMin = 150; travelTyp = 420; travelMax = 900; // lopen naar het station, de rit (met SPATIE te skippen) en het laatste stuk
       note = 'treinreis: station, wachten en rijden';
     }
     act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
+    // goal.n (u40, 29-11): een stap kan meerdere rondes van dezelfde bijbaan vragen; elke ronde telt voluit, plus 20 s tussen de rondes (terug naar de startplek)
+    if (t === 'sideJob' && g.n > 1) act = act.map((x) => x * g.n + (g.n - 1) * 20);
   }
   const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
   const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;
