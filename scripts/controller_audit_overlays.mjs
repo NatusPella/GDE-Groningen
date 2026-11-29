@@ -306,7 +306,7 @@ const BRON = [
   { id: 'mg-penalty', titel: 'Penalty\'s: HUD en toetsen', soort: 'minigame', files: ['penalty.js', 'penaltystatus.js'] },
   { id: 'mg-training', titel: 'Voetbaltraining: HUD en toetsen', soort: 'minigame', files: ['voetbaltraining.js', 'voetbaltrainingrun.js'], ctx: 'voetbal' },
   { id: 'voetbal-tv', titel: 'Voetbalwedstrijd: tv-UI, pauze- en rustscherm', soort: 'melding', files: ['voetbaltvlayer.js', 'voetbalpresentatie.js'] },
-  { id: 'mg-voetbal', titel: 'Voetbalwedstrijd: toetsen en stoppen', soort: 'minigame', files: ['voetbal.js', 'voetbalrules.js'], ctx: 'voetbal', viaPagina: ['5', '6', '7', '8'], ctxExtra: 'minigame' },
+  { id: 'mg-voetbal', titel: 'Voetbalwedstrijd: toetsen en stoppen', soort: 'minigame', files: ['voetbal.js', 'voetbalrules.js'], ctx: 'voetbal', ctxExtra: 'minigame' },
 ];
 
 // Regels die over alle schermen gaan: platte sneltoetsen in knoplabels en de LB/RB-route naar tabbladen in kaarten.

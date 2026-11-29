@@ -49,7 +49,7 @@ ok(/<button[^>]*data-cp-action="ja"[^>]*aria-keyshortcuts="J"[^>]*><span class="
 ok(!/aria-keyshortcuts[^>]*data-cp-action="nee"|data-cp-action="nee"[^>]*aria-keyshortcuts/.test(h), 'een knop zonder toets krijgt geen sneltoetskenmerk');
 ok(!/\((J|N)\)/.test(read('game/js/multiplayerhostwisselui.js')), 'het overnemen-scherm heeft geen platte "(J)" en "(N)" meer');
 const vb = read('game/js/voetbal.js');
-ok(/panel\.pagina/.test(vb) && /\{E\} tweede pagina/.test(vb), 'het voetbal-keuzescherm heeft een tweede pagina voor de opties 5 tot 8 (E/Y)');
+ok(/maakStartUi\(/.test(vb) && /AANPASROWS/.test(read('game/js/footballstartflow.js')), 'het voetbal-keuzescherm is de startflow: alle opties staan als rijen in Aanpassen, bereikbaar met stick en D-pad (geen tweede pagina meer)');
 ok(/tikHanden\(\)/.test(read('game/js/klimtoren.js')) && /tikHand/.test(read('game/js/klimtoren.js')), 'de klimtoren heeft een tik-alternatief voor A en D tegelijk vasthouden (tikStand)');
 const nu = read('game/js/onlineconsentui.js') + read('game/js/launchchoiceui.js');
 ok((nu.match(/bewaarFocus\(\)/g) || []).length >= 2, 'de naamkaart en de toestemmingskaart geven de focus terug');
