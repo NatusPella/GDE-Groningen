@@ -1875,6 +1875,29 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "gewonedagen",
+   "naam": "Gewone dagen, flashbacks en stadsreacties (#1370, #1371)",
+   "groep": "Verhaal",
+   "modules": [
+    "dayroutine",
+    "cityday"
+   ],
+   "eigenaar": "speler",
+   "gast": "Per speler lokaal: een gewone dag, flashback of aankondiging speelt in het eigen spel van wie hem ziet. Een gast ziet de wereld-dressing van wie het spel opende en krijgt zijn eigen fragmenten in zijn eigen spel.",
+   "beloning": "Geen of klein per speler: een verzoekje noemt een bedrag voor de eigen speler; niets wordt gedeeld.",
+   "wegval": "Niets te herstellen: gedaan staat in de eigen save (veld dagen en stad); wie later aansluit of terugkomt krijgt geen fragment dubbel.",
+   "test": [
+    "scripts/dayroutine_test.mjs",
+    "scripts/citystate_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/GEWONE-DAGEN-29-11.md",
+    "zoek": "## Samen spelen"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

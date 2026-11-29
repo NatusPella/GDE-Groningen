@@ -40,6 +40,7 @@ naslag: de bron, de scripts, de opnames en de verslagen. Bij verschil wint de sp
 
 - [STEMKEUZE-VOORSTEL.md](STEMKEUZE-VOORSTEL.md): welke stem bij welk personage (voorstel).
 - [TTS-NIEUW-28-11.md](TTS-NIEUW-28-11.md): de nieuwe en herschreven regels van hoofdstuk 1 tot en met 3, stil tot de volgende stemronde (lijst voor de opnameronde).
+- [TTS-NIEUW-29-11-gewone-dagen.md](TTS-NIEUW-29-11-gewone-dagen.md): de nieuwe regels van de gewone dagen, flashbacks en stadsreacties (114 regels), stil tot de stemronde.
 - [STEMKAARTEN-28-11.md](STEMKAARTEN-28-11.md): stemkaarten en proefzinnen per personageblad van de verhaalbijbel (data, afleiding, test).
 - [TESSA-NEDERLANDS.md](TESSA-NEDERLANDS.md): hoe Tessa praat (naslag).
 - [DIALECT-NALEZING.md](DIALECT-NALEZING.md) en het gegenereerde

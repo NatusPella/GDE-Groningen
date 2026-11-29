@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 54 systemen: 50 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 49 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 55 systemen: 51 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 49 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -104,6 +104,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Moeilijkheid (niveau per speler en voor de wereld) | gedeeld, gesynct | De wereld (politie en verkeer) is een gezamenlijke keuze, geen hostrecht: een wijziging vraagt akkoord van de groep (J of N, geen antwoord is nee); een gast kan geen stemming starten en vraagt het wie het spel opende. Een gast kiest zelf hoe pittig zijn eigen deel is (schade, rij-assist, quicktime-events, hints, tijd en medailles, beloning, boete). | Per speler volgens het eigen niveau; niemand krijgt een lagere beloning door het niveau van een ander. | Valt iemand weg of sluit hij later aan: het wereldniveau blijft dat van wie het spel opende; het eigen niveau reist mee met de speler. | nee | `difficulty_test`, `difficulty_integration_test`, `difficulty_profile_test`, `difficultycard_test`, `difficultyvote_test`, `missie_haalbaarheid_test` | OK |
 | **Wereld** | | | | | | | |
 | Zitten op bankjes, stoelen en banken | per speler | Elke speler zit lokaal op zijn eigen plek en ziet een medespeler in zijn zit-houding (veld sit in het spelerrecord van het snapshot, zithoogte in de stoelbyte). Een gast vraagt het de gastheer (event zit); de gastheer zet zijn figuur op de plek als niemand er zit en laat hem opstaan zodra hij beweegt. Een oudere versie laat de zitter staan. | Geen beloning en geen voortgang: alleen langzaam gezondheid terug in rust, voor wie zit. T (de tijd laten verstrijken) bestaat alleen als je alleen speelt, want tijd is van iedereen. | Een gast die wegvalt laat zijn plek los (de bezetting volgt de lichamen, een terrasstoel laat een stille zitter na 3 s speltijd los); wie later aansluit leest de zit-vlag uit het eerstvolgende snapshot. Niets te herstellen en een hostwissel verandert niets. | nee | `zitten_test` | OK |
+| **Verhaal** | | | | | | | |
+| Gewone dagen, flashbacks en stadsreacties (#1370, #1371) | per speler | Per speler lokaal: een gewone dag, flashback of aankondiging speelt in het eigen spel van wie hem ziet. Een gast ziet de wereld-dressing van wie het spel opende en krijgt zijn eigen fragmenten in zijn eigen spel. | Geen of klein per speler: een verzoekje noemt een bedrag voor de eigen speler; niets wordt gedeeld. | Niets te herstellen: gedaan staat in de eigen save (veld dagen en stad); wie later aansluit of terugkomt krijgt geen fragment dubbel. | nee | `dayroutine_test`, `citystate_test` | OK |
 
 ### Gaten
 

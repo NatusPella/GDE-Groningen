@@ -59,7 +59,7 @@ ok(JSON.stringify(st) === invoer, 'de invoerstand blijft ongemoeid');
 r = checkStad(null, { stapId: 'M30', niveaus: { taxi: 6 }, dag: 5, moment: 'normaal' });
 ok(r.aangekondigd.length === MAX_AANKONDIGING_PER_KEER, 'hoogstens twee aankondigingen per keer');
 let alles = r.state;
-for (let i = 1; i <= 10; i++) alles = checkStad(alles, { stapId: 'M30', niveaus: { taxi: 6 }, dag: 5 + i, moment: 'dagwissel' }).state;
+for (let i = 1; i <= 24; i++) alles = checkStad(alles, { stapId: 'M30', niveaus: { taxi: 6, bezorg: 6, bus: 6 }, dag: 5 + i, moment: 'dagwissel' }).state;
 ok(VERANDERINGEN.every((v) => v.id in alles.doorgevoerd), 'na genoeg dagen is alles aangekondigd en doorgevoerd');
 const terug = checkStad(alles, { stapId: 'M00', niveaus: {}, dag: 30, moment: 'dagwissel' });
 ok(JSON.stringify(terug.state) === JSON.stringify(alles) && thuisStand(terug.state) === 4, 'een lagere stap of rang draait niets terug');
@@ -86,7 +86,7 @@ ok(Object.keys(a.aangekondigd).length > 0 && Object.keys(b.aangekondigd).length 
 // de lokale stand en de save
 loadStadSave(undefined);
 ok(Object.keys(getStadSave().aangekondigd).length === 0, 'een nieuw spel start leeg');
-runStadCheck({ stapId: 'M02', dag: 1, moment: 'normaal' });
+for (let i = 0; i < 6; i++) runStadCheck({ stapId: 'M02', dag: 1, moment: 'normaal' }); // de aankondigingen komen met hoogstens twee per keer
 const bewaard = getStadSave();
 ok(bewaard.aangekondigd.bankje_flatplein === 1, 'de lokale stand wordt bijgewerkt en bewaard');
 loadStadSave(JSON.parse(JSON.stringify(bewaard)));
