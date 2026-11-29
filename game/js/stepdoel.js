@@ -8,9 +8,12 @@
 // Samen spelen: de verhaalstap is van wie het spel opende; een gast ziet het doel niet in zijn eigen balk (de gastkaart
 // krijgt de doelen via het EXTRA-bericht). Niets hiervan wordt opgeslagen.
 
+import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
+
 export const MAX_DOEL = 44;
 
 export const STEP_DOEL = Object.freeze({
+  ...LOOPBAAN_DOEL,
   'h1-vismarkt': 'Loop naar de Vismarkt',
   M01: 'Praat met Berend bij het Martinikerkhof',
   'h2-scooters': 'Ga naar de scooters voor het portiek',

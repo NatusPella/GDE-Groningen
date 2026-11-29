@@ -238,15 +238,15 @@ KAPITEIN KLAAS: Ik ben nooit blij. Ik ben tevreden. [NIEUW]
 ## [h8x-wad] Een zeeschip naar het Wad – Waddenkust, Lauwersoog, de zeehaven – zeeschip
 (regie: vroege ochtend, mist boven het water. Klaas staat op de kade naast een groot zeeschip. De loods praat via de marifoon. Gameplay: twee tochten met het zeeschip naar de Waddenzee.)
 KAPITEIN KLAAS: Dit schip is groter dan de rubberboot. Veel groter. [NIEUW]
-LOODS (marifoon): Loods voor de Lauwerszee. Wie vaart er? [NIEUW]
+LOODS (radio): Loods voor de Lauwerszee. Wie vaart er? [NIEUW]
 TESSA: Wij. De nieuwe schipper. [NIEUW]
-LOODS (marifoon): Dan zeg ik het kort. Houd je aan het vaarwater. [NIEUW]
+LOODS (radio): Dan zeg ik het kort. Houd je aan het vaarwater. [NIEUW]
 TAMMO: Dat is kort. [NIEUW]
 KAPITEIN KLAAS: Dat is genoeg. Meer weet ik zelf ook niet. [NIEUW]
 
 ## [h8x-wad.2] Een zeeschip naar het Wad: afrekening – Waddenkust, Lauwersoog, de zeehaven – zeeschip
 (regie: de haven, het schip ligt stil. De mist is weg, de zon schijnt op het water.)
-LOODS (marifoon): Twee tochten. Geen zandplaat geraakt. [NIEUW]
+LOODS (radio): Twee tochten. Geen zandplaat geraakt. [NIEUW]
 KAPITEIN KLAAS: Dat is een kapitein. Hoor je dat? [NIEUW]
 TESSA: Hij zei het niet zo. [NIEUW]
 KAPITEIN KLAAS: Hij zei het met zijn stem. Dat is hetzelfde. [NIEUW]

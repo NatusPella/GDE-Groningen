@@ -31013,9 +31013,8 @@
      "key": "loods",
      "text": "Loods voor de Lauwerszee. Wie vaart er?",
      "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "manner": "marifoon"
+     "channel": "radio",
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -31031,9 +31030,8 @@
      "key": "loods",
      "text": "Dan zeg ik het kort. Houd je aan het vaarwater.",
      "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "manner": "marifoon"
+     "channel": "radio",
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -31070,9 +31068,8 @@
      "key": "loods",
      "text": "Twee tochten. Geen zandplaat geraakt.",
      "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "manner": "marifoon"
+     "channel": "radio",
+     "textOnly": true
     },
     {
      "speaker": "Kapitein Klaas",

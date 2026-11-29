@@ -24,6 +24,8 @@
 // commit. H11 to H16 and the slot are live since 28-11 (#1380 to #1387); old saves are read in the order of the release before the
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
+import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
+
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
 export const CHAPTERS = {
@@ -194,6 +196,12 @@ export const STORY_STEPS = [
   s('M30', 'nazomer', 'westerwolde', 'Speel het proefbeleg.', 'Golf-loopbaan; het Beleg als feest.', null, 'Het Beleg is een feest.', keep),
   s('F6', 'nazomer', 'stad', 'Hang de kaart op het luik.', 'Endgame: de standplaatsenkaart.', null, 'De standplaatsenkaart groeit.', keep),
 ];
+
+// De twintig loopbaandiensten van H6, H7, H8 en H10 (storysteps_loopbanen.js): elk blok achter de laatste stap van zijn hoofdstuk.
+for (const blok of Object.values(PLAN_BLOKKEN)) {
+  const last = STORY_STEPS.map((x) => x.ch).lastIndexOf(blok[0].ch);
+  STORY_STEPS.splice(last + 1, 0, ...blok);
+}
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

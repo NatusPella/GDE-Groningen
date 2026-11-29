@@ -31,10 +31,10 @@ export const LOOPBAAN_BLOKKEN = {
   V3: [
     D('h6x-training', 'romp', 'Drie keer trainen', G(VEENDAM, 'h6x-training', { telling: 'training', n: 3 }), { mootAfter: 'M11', player: 'anita',
       lead: ['T', 'Eppo wil drie trainingen van je, in Veendam. Eerst de basis, zegt hij, dan pas het plezier.'] }),
-    D('h6x-folders', 'romp', 'Folders voor de sponsor', G(WARFFUM, 'h6x-folders', { job: 'krantenwijk', n: 3 }), { mootAfter: 'M11',
-      lead: ['T', 'Albert Teuben wil folders van de sponsor in de brievenbussen van Warffum. Drie rondes, zegt hij, en de kantine krijgt nieuwe shirts.'] }),
     D('h6x-oefenduel', 'romp', 'Het eerste oefenduel', G(VEENDAM, 'h6x-oefenduel', { telling: 'wedstrijd', n: 1 }), { mootAfter: 'M11', player: 'anita',
       lead: ['T', 'Zaterdag is het oefenduel, Veendam uit. Eppo zet jou op links. Speel de wedstrijd, het is maar een oefenduel.'] }),
+    D('h6x-folders', 'romp', 'Folders voor de sponsor', G(WARFFUM, 'h6x-folders', { job: 'krantenwijk', n: 3 }), { mootAfter: 'M11',
+      lead: ['T', 'Albert Teuben wil folders van de sponsor in de brievenbussen van Warffum. Drie rondes, zegt hij, en de kantine krijgt nieuwe shirts.'] }),
     D('h6x-kantine', 'romp', 'Soep voor de kantine', G(WARFFUM, 'h6x-kantine', { job: 'fietssoep', n: 3 }), { mootAfter: 'M11',
       lead: ['T', 'Na de training wil het hele team soep. De kantine van De Hoekers heeft geen keuken, dus wij fietsen. Drie rondes.'] }),
     D('h6x-bekerduel', 'romp', 'Het bekerduel', G(WARFFUM, 'h6x-bekerduel', { telling: 'wedstrijd', n: 2 }), { mootAfter: 'M11', player: 'anita',
@@ -42,14 +42,14 @@ export const LOOPBAAN_BLOKKEN = {
   ],
   // H7 De dienst: vervoer
   D3: [
-    D('h7x-lijn', 'romp', 'Een volle lijndienst', G(WINSUM, 'h7x-lijn', { job: 'lijn', n: 3 }), { mootAfter: 'M11',
-      lead: ['A', 'Annemarie heeft het rooster volgeschreven: drie ritten op de lijn Winsum. Dries kijkt mee vanaf de bank.'] }),
+    D('h7x-spoor', 'romp', 'Met Jochem op het perron', G(PERRON, 'h7x-spoor', { telling: 'trein', n: 2 }), { mootAfter: 'M11',
+      lead: ['A', 'Jochem Luiken wil dat je twee ritten per trein maakt en zegt wat je ziet. Hij wacht op perron 1.'] }),
     D('h7x-schoolrit', 'romp', 'De zomerschool', G(BUSSTATION, 'h7x-schoolrit', { job: 'schoolrit', n: 3 }), { mootAfter: 'M11',
       lead: ['A', 'Annemarie: de zomerschool heeft een bus tekort. Drie ritten met kinderen en tassen. Neem de koffie van Dries mee.'] }),
     D('h7x-nachttaxi', 'romp', 'Een taxi in de nacht', G(BUSSTATION, 'h7x-nachttaxi', { job: 'taxinacht', n: 3 }), { mootAfter: 'M11',
       lead: ['A', 'De centrale heeft drie nachtritten, en niemand die ze wil. Mevrouw Wassink wil als eerste mee.'] }),
-    D('h7x-spoor', 'romp', 'Met Jochem op het perron', G(PERRON, 'h7x-spoor', { telling: 'trein', n: 2 }), { mootAfter: 'M11',
-      lead: ['A', 'Jochem Luiken wil dat je twee ritten per trein maakt en zegt wat je ziet. Hij wacht op perron 1.'] }),
+    D('h7x-lijn', 'romp', 'Een volle lijndienst', G(WINSUM, 'h7x-lijn', { job: 'lijn', n: 3 }), { mootAfter: 'M11',
+      lead: ['A', 'Annemarie heeft het rooster volgeschreven: drie ritten op de lijn Winsum. Dries kijkt mee vanaf de bank.'] }),
     D('h7x-dienstrooster', 'romp', 'De sleutel van Dries', G(WINSUM, 'h7x-dienstrooster', { job: 'lijn', n: 4 }), { mootAfter: 'M11',
       lead: ['A', 'Dries is weer op de been en wil dat je de laatste vier ritten van de week rijdt. Dan geeft hij je de sleutel van de kantine.'] }),
   ],
@@ -83,3 +83,27 @@ export const LOOPBAAN_BLOKKEN = {
 
 // de ids in volgorde, voor tests en de duurtabel
 export const LOOPBAAN_IDS = Object.values(LOOPBAAN_BLOKKEN).flat().map((s) => s.id);
+
+// het korte doel per stap voor de doelbalk (stepdoel.js): een werkwoordelijke zin van hoogstens 44 tekens
+export const LOOPBAAN_DOEL = {
+  'h6x-training': 'Doe drie trainingen in Veendam',
+  'h6x-folders': 'Doe drie rondes folders in Warffum',
+  'h6x-oefenduel': 'Doe het oefenduel in Veendam',
+  'h6x-kantine': 'Fiets drie rondes soep naar de kantine',
+  'h6x-bekerduel': 'Doe twee bekerwedstrijden in Warffum',
+  'h7x-lijn': 'Rijd drie ritten op de lijn Winsum',
+  'h7x-schoolrit': 'Rijd drie ritten voor de zomerschool',
+  'h7x-nachttaxi': 'Rijd drie nachtritten met de taxi',
+  'h7x-spoor': 'Maak twee treinritten met Jochem',
+  'h7x-dienstrooster': 'Rijd vier ritten voor Dries',
+  'h8x-rondvaart': 'Vaar drie rondvaarten op de Diepenring',
+  'h8x-tour': 'Vaar drie keer de lange tour met Noor',
+  'h8x-veer': 'Vaar drie keer met de veerdienst',
+  'h8x-wad': 'Vaar twee keer naar de Waddenzee',
+  'h8x-binnenvaart': 'Vaar drie vrachten door de sluis',
+  'h10x-bieten': 'Doe drie rondes bieten bij Siddeburen',
+  'h10x-balen': 'Rijd drie ritten balen naar de schuur',
+  'h10x-boerderij': 'Doe drie rondes boerenwerk op het erf',
+  'h10x-stand': 'Doe drie rondes bij de stand bij de Euroborg',
+  'h10x-feest': 'Doe drie rondes schenken op het stadsfeest',
+};

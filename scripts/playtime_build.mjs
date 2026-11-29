@@ -34,7 +34,7 @@ const missions = read('scripts/lib/playtime_missions.json');
 const posOf = (step) => {
   if (step.kind === 'mission') { const m = missions[step.mission]; return m && m.start ? { x: m.start.x, y: m.start.y } : null; }
   const g = step.goal || {};
-  if (g.type === 'reis' && g.at) { const [x, y] = wgsToWorld(g.at[0], g.at[1]); return { x, y }; }
+  if ((g.type === 'reis' || g.type === 'dienst') && g.at) { const [x, y] = wgsToWorld(g.at[0], g.at[1]); return { x, y }; }
   if (g.type === 'home') { const [x, y] = wgsToWorld(FLAT_AT[0], FLAT_AT[1]); return { x, y }; }
   return null;
 };

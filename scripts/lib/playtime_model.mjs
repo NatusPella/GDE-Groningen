@@ -85,6 +85,20 @@ const GOAL_ACTION = {
   epilogue: [180, 270, 420],     // de aftiteling met de cijfers van de speler (ca. 3 min)
 };
 
+// De loopbaandiensten (goal.type 'dienst', game/js/storyarc_loopbanen.js): `n` rondes van een bijbaan, treinritten, wedstrijden of trainingen.
+// Seconden per stuk [snel, typisch, traag]. Bron: de ronde van de bijbaan uit scripts/loopbaan_balans_test.mjs (bus en bezorger 1,7 min, bietenoogst
+// 3,5 min, eigen boerderij 10 min, een horecadienst 8 min) plus 30 procent voor het terugkomen op de startplek, de afrekening en het wachten op de
+// volgende klant; de tochten over water zijn langer (veerdienst, zeeschip en binnenvaart varen een echte route). Een wedstrijd van de carrière is een
+// helft van twee keer vijf minuten met menu's en een training een korte oefening (voetbaltrainingrun.js). Een treinrit is lopen naar het station,
+// instappen en de rit zelf (SPATIE slaat hem over, dus de snelle speler doet er twee minuten over).
+export const DIENST_EENHEID = {
+  krantenwijk: [100, 220, 400], fietssoep: [100, 220, 400], balenrit: [120, 260, 450], schoolrit: [120, 260, 450], lijn: [150, 300, 500], taxinacht: [120, 260, 450],
+  bietenoogst: [150, 270, 480], boerderij: [360, 780, 1200], snackoverlast: [150, 330, 540], studentenfeest: [180, 360, 600],
+  rondvaart: [150, 300, 500], rondvaarttour: [240, 480, 780], veerdienst: [180, 360, 600], zeeschipwad: [300, 540, 840], binnenvaart: [300, 540, 900],
+  wedstrijd: [420, 780, 1200], training: [90, 200, 360], trein: [120, 300, 540],
+};
+const dienstSec = (g) => { const u = DIENST_EENHEID[g.telling || g.job] || [150, 330, 600]; return u.map((x) => x * (g.n || 1)); };
+
 export function estimateStep(step, ctx) {
   const g = step.goal || null;
   const scene = ctx.sceneSec[step.id] || 0;
@@ -115,13 +129,13 @@ export function estimateStep(step, ctx) {
   } else {
     const t = g && g.type;
     const d = ctx.prev && here ? Math.hypot(here.x - ctx.prev.x, here.y - ctx.prev.y) : 0;
-    if (t === 'reis' || t === 'home' || t === 'shop' || t === 'sideJob' || t === 'kermis') { travelMin = travelSeconds(d, 'min'); travelTyp = travelSeconds(d, 'typ'); travelMax = travelSeconds(d, 'max'); }
+    if (t === 'reis' || t === 'home' || t === 'shop' || t === 'sideJob' || t === 'kermis' || t === 'dienst') { travelMin = travelSeconds(d, 'min'); travelTyp = travelSeconds(d, 'typ'); travelMax = travelSeconds(d, 'max'); }
     // een treinreis (goal.from: de stap is een reisbeat): lopen naar het station, wachten, rijden, lopen
     if (g && g.type === 'reis' && /^T\d$/.test(step.id)) {
       travelMin = 150; travelTyp = 420; travelMax = 900; // lopen naar het station, de rit (met SPATIE te skippen) en het laatste stuk
       note = 'treinreis: station, wachten en rijden';
     }
-    act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
+    act = t === 'dienst' ? dienstSec(g) : (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
   }
   const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
   const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;
