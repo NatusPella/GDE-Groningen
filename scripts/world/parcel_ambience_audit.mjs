@@ -109,7 +109,7 @@ export function auditWindow(out, index, key, ix) {
       for (const day of [3, 4, 5, 6]) for (const hr of [8, 10, 12, 14, 16, 18]) { const st = A.plotState(q, A.worldHours(day, hr)); if (st.work) { const w = A.workerPose(q, d.a, st.f); add('farmerPoses'); check(w.x, w.y, 'boer'); } }
     }
     for (const [x, y] of d.shrubs) check(x, y, 'struik');
-    for (const h of d.herds) { add('animals', h.n); for (const [x, y] of [[h.x, h.y], [h.rect[0], h.rect[1]], [h.rect[2], h.rect[3]], [h.rect[0], h.rect[3]], [h.rect[2], h.rect[1]]]) check(x, y, 'vee'); }
+    for (const h of d.herds) { add('animals', h.n); for (const [x, y] of [[h.x, h.y], [h.rect[0], h.rect[1]], [h.rect[2], h.rect[3]], [h.rect[0], h.rect[3]], [h.rect[2], h.rect[1]]]) check(x, y, 'vee'); if (h.trough) check(h.trough[0], h.trough[1], 'vee'); }
     const trk = A.parkedTractor(d); if (trk && d.plots.some((q) => q.key === trk.plot)) { add('tractors'); check(trk.x, trk.y, 'trekker'); }
   }
   void tH0;

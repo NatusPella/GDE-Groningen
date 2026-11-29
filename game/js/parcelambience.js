@@ -94,7 +94,7 @@ export function herdWeights(streek, { ha, len, wid }) {
   delete w.herdChance;
   const small = ha <= 4, big = ha > 8, dike = wid <= 36 && len >= wid * 4;
   for (const k of ['horse', 'pony', 'donkey', 'alpaca']) if (w[k]) w[k] *= small ? 3 : big ? 0.2 : 1;
-  if (dike) for (const k of KIND_ORDER) if (w[k]) w[k] *= k === 'sheep' ? 6 : 0.25;
+  if (dike) for (const k of KIND_ORDER) if (w[k]) w[k] *= k === 'sheep' ? 6 : 0.1;
   return w;
 }
 export function pickHerdKind(w, roll) {

@@ -980,7 +980,7 @@ export function fleeDirection(a, dx, dy, clear = null) {
   return [dx / l, dy / l];
 }
 
-function simAnimal(a, dt, th, time, world) {
+export function simAnimal(a, dt, th, time, world) {
   if (a.dead) return;
   const K = KINDS[a.kind];
   const clear = spotClearFor(a.kind);
@@ -1084,7 +1084,7 @@ function lerpAngle(a, b, t) {
 }
 
 // Een knal: het dier rent een paar seconden weg in een willekeurige richting (nooit de weg op: fleeDirection kijkt naar de grond).
-function scareByThunder(a) {
+export function scareByThunder(a) {
   if (a.flee > 0.5) return;
   a.flee = 2.5 + Math.random() * 2;
   const ang = Math.random() * Math.PI * 2;
