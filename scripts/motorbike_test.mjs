@@ -158,5 +158,21 @@ function lean(assist, speed, secs = 3) {
   check('a car does not lean or wheelie', c.roll === 0 && !c.pitch);
 }
 
+// #1418: the sport rider sits on the seat, behind the tank, with the hands on the clip-ons (not through tank and fairing)
+{
+  const v = bike(MOTORBIKE_MODELS.sport);
+  const mesh = buildVehicleMesh(v);
+  mesh.updateMatrixWorld(true);
+  const rider = mesh.children.find((c) => c.userData && c.userData.legL);
+  const ud = rider.userData;
+  const at = (o, y = 0) => { const p = o.position.clone().set(0, y, 0); o.localToWorld(p); mesh.worldToLocal(p); return p; };
+  const hip = at(ud.pelvis), chest = at(ud.chest), hand = at(ud.elbowL, -0.32);
+  check('sport rider hip sits on the seat', hip.x > -0.45 && hip.x < -0.15 && hip.y > 0.84 && hip.y < 0.97, JSON.stringify(hip));
+  // tank (x -0.08..0.4, y 0.72..0.93) and fairing (x 0.27..0.77, y 0.58..0.94)
+  const inBox = (p, x0, x1, y0, y1) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
+  check('sport rider chest is not inside the tank or fairing', !inBox(chest, -0.08, 0.4, 0.72, 0.93) && !inBox(chest, 0.27, 0.77, 0.58, 0.94), JSON.stringify(chest));
+  check('sport rider hands reach the clip-ons', Math.hypot(hand.x - 0.44, hand.y - 0.97, hand.z - 0.25) < 0.12, JSON.stringify(hand));
+}
+
 if (bad) process.exit(1);
 console.log('motorbikes: all passed');

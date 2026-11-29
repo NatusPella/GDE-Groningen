@@ -675,7 +675,7 @@ function assembleCar(type, L, W, paint, { police = false, ambulance = false, wre
   addRealDoors(group, body, geo.userData.gaten || [], doorName, L, W, color, P, type);
   if (geo.userData.knip) koppelDeurgaten(group, body, geo);
   voegInterieurToe(group, body, geo);
-  if (P.van) group.userData.lodMax = ambulance ? 1500 : doorName === 'foodtruck' ? 1500 : 1300; // niveau 1 (vehiclelod3d.js): bovengrens, het model is zwaar
+  if (P.van) group.userData.lodMax = ambulance ? 2600 : doorName === 'foodtruck' ? 1500 : 2600; // niveau 1 (vehiclelod3d.js): bovengrens, het model is zwaar
   const wW = P.van ? 0.27 : WHEEL_W; // de bus (24-11): een dikker wiel met bolle flank, velg en spaken (vehicle_kit.js)
   const wgeo = P.van ? cached(`wheel2|${wheelR}|${wW}`, () => richWheelGeometry(wheelR, wW, VAN_K)) : carWheelGeometry(wheelR, wW);
   const wheels = [];
@@ -1389,7 +1389,7 @@ function buildHybridCar(v, key, paint) {
   const body = new THREE.Mesh(geo, mats);
   group.add(body);
   group.userData.body = body;
-  if (key === 'wagon') group.userData.lodMax = 1300;
+  if (key === 'wagon') group.userData.lodMax = 2600;
   group.userData.hybride = key;
   group.userData.deurZ = geo.userData.deurZ;
   group.userData.deurPanelen = geo.userData.deurPanelen;
@@ -2725,7 +2725,8 @@ function buildMopedMesh(v) {
 
 const MOTO_SPEC = {
   // het achterwiel van een sportmotor is breder en groter dan het voorwiel (rr, rtire; #436)
-  sport: { r: 0.3, tire: 0.1, rr: 0.34, rtire: 0.13, fx: 0.7, rx: -0.68, seat: { x: -0.3, y: 0.8, lean: -0.5, arm: 1.2, leg: 1.25 } },
+  // seat.x/y are the figure's origin at foot level, which the lean swings about: for the sport bike the hip lands on the seat (about -0.3, 0.9), the chest behind the tank and the hands on the clip-ons (#1418)
+  sport: { r: 0.3, tire: 0.1, rr: 0.34, rtire: 0.13, fx: 0.7, rx: -0.68, seat: { x: -0.7, y: 0.98, lean: -0.45, arm: 1.2, leg: 1.25 } },
   naked: { r: 0.31, tire: 0.09, fx: 0.7, rx: -0.68, seat: { x: -0.3, y: 0.82, lean: -0.2, arm: 0.95, leg: 1.2 } },
   old: { r: 0.33, tire: 0.06, fx: 0.72, rx: -0.7, seat: { x: -0.28, y: 0.84, lean: -0.05, arm: 0.85, leg: 1.15 } },
   moped: { r: 0.24, tire: 0.06, fx: 0.55, rx: -0.52, seat: { x: -0.2, y: 0.78, lean: -0.04, arm: 0.9, leg: 1.2 } },
