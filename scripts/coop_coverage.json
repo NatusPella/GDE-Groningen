@@ -1904,6 +1904,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "voetbalveld*",
+   "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
+  },
+  {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
   },

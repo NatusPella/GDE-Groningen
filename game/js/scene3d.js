@@ -174,6 +174,7 @@ import { treeDims, treeColor, crownBump, crownShade, SPECIES, TREE_FLAG } from '
 import { buildCanopies, streamCanopies } from './canopies3d.js';
 import { buildPerrons3D } from './perrons3d.js';
 import { initGrass, updateGrass, grassFarColor, grassFarRank } from './grass.js';
+import { initVeldLaag, updateVeldLaag } from './voetbalveld3d.js';
 import { updateCountryside, countrysideQueued } from './countryside.js';
 import { createTextureWarm } from './texturewarm.js'; // #1354: texturen vooraf naar de GPU, binnen een tijdbudget
 import { collectReady } from './readysensors.js';
@@ -1102,6 +1103,7 @@ export function init3D(map) {
   const perrons = buildPerrons3D(map);
   if (perrons) scene.add(perrons);
   initGrass(scene, map, { polyGeometry: (poly) => poly._geoFlat || (poly._geoFlat = buildPolyGeometry(poly.pts)) });
+  initVeldLaag(scene, map);
   onSettingsChange(applyViewSettings);
   resize3D();
   window.addEventListener('resize', resize3D);
@@ -2994,6 +2996,8 @@ export function update3D(dt, world) {
   updatePortals(focus.x, focus.y);
   updateGrass(dt, world, cam, DRAW_DIST);
   probe.mark('3d:grass');
+  updateVeldLaag(dt, focus);
+  probe.mark('3d:velden');
   if (!waterIdle(world, focus.x, focus.y)) {
     syncWater(waterNearDrawn(world.map, focus.x, focus.y, Math.max(DRAW_DIST, viewDist)), waterMeshes, WATER_Y, world.map, focus.x, focus.y);
   }

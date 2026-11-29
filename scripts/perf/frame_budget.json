@@ -12,7 +12,7 @@
     "peds":     { "match": ["peds", "t-voetgangers*"], "avgMs": 3, "maxMs": 60 },
     "world":    { "match": ["wildlife", "systems", "police+collide", "combat", "t-dieren*", "t-spoor*"], "avgMs": 7, "maxMs": 250 },
     "hud":      { "match": ["hud*", "mapfollow", "phone+save"], "avgMs": 7, "maxMs": 80 },
-    "streaming": { "match": ["3d:buildings", "3d:farlod", "3d:grass", "3d:roads:*", "3d:water", "3d:rail+country", "3d:trees", "3d:props+wildlife", "3d:prewarm"], "avgMs": 12, "maxMs": 1200 },
+    "streaming": { "match": ["3d:buildings", "3d:farlod", "3d:grass", "3d:velden", "3d:roads:*", "3d:water", "3d:rail+country", "3d:trees", "3d:props+wildlife", "3d:prewarm"], "avgMs": 12, "maxMs": 1200 },
     "actors3d": { "match": ["3d:vehicles", "3d:vehfx", "3d:peds", "3d:players", "3d:markers+combat", "3d:lights", "3d:camera", "3d:tod+weather", "3d:env"], "avgMs": 10, "maxMs": 120 },
     "props":    { "match": ["cp-*", "br-*", "cityprops", "road-*", "roads-*", "roadnet-*", "populate-pre*", "player", "story", "audio", "fx+gore", "t-voor", "t-audio*"], "avgMs": 4, "maxMs": 60 }
   }
