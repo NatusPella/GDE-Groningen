@@ -37,6 +37,12 @@ export function createNoiseRegistry({ onFix = () => {} } = {}) {
       if (n > max) { st.stapeling++; st.laatste = `stapeling ${naam}: ${n} tegelijk (max ${max})`; }
       let klaar = false;
       const eind = () => { if (!klaar) { klaar = true; release(naam); } };
+      // 'ended' komt niet zolang de audiocontext gepauzeerd is (de browser pauzeert hem): stop() en start() in die tijd telde dan
+      // twee levende lussen terwijl de oude al stil was. Een stop zonder (of met verstreken) tijdstip telt daarom direct als einde.
+      if (src && typeof src.stop === 'function') {
+        const stop = src.stop;
+        src.stop = function (when, ...rest) { const r = stop.call(this, when, ...rest); if (!(when > 0)) eind(); return r; };
+      }
       if (src && typeof src.addEventListener === 'function') src.addEventListener('ended', eind);
       else if (src) { const vorige = src.onended; src.onended = (e) => { eind(); if (vorige) vorige.call(src, e); }; }
       return src;
