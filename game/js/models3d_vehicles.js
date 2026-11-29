@@ -3299,6 +3299,19 @@ export function boatHullProfile(kind, L, W) {
   return p;
 }
 
+// Half-width of the hull at local x (0 outside the hull); the wake foam keeps out of it (boatwakemask.js).
+export function boatHullHalfWidth(kind, L, W, x) {
+  const key = 'hw|' + kind + '|' + L + '|' + W;
+  let st = hullProfiles.get(key);
+  if (!st) {
+    const S = HULL_SHAPES[kind];
+    st = S ? hullStations(L, W, S) : [{ x: -L / 2, hw: W / 2 }, { x: L / 2, hw: W / 2 }];
+    hullProfiles.set(key, st);
+  }
+  if (x < st[0].x - 1e-6 || x > st[st.length - 1].x + 1e-6) return 0;
+  return hullAt(st, x).hw;
+}
+
 function hullStations(L, W, S) {
   const hl = L / 2;
   return S.ts.map((t) => {
