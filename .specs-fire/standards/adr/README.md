@@ -96,3 +96,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0045](0045-autotuning-een-systeem-voor-alle-voertuigen.md) | Autotuning: één uiterlijk-systeem voor alle voertuigen, als overlay | aangenomen |
 | [0044](0044-interieurs-in-het-pand-zelf.md) | Interieurs in het pand zelf, lui gebouwd (geen teleport) | besloten |
 | [0045](0045-pages-webversie-wereld-uit-release-opus-only.md) | Pages-webversie: wereld uit de release, alleen Opus, onder /play/ | besloten |
+| [0046](0046-geweld-en-bloed-buiten-pvp.md) | Geweld en bloed buiten PvP, achter een schakelaar | besloten |

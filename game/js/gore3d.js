@@ -8,6 +8,7 @@ import { markShared } from './pixelart3d.js';
 import { spawnFxPuff } from './fx3d.js';
 import { inPassage } from './collision.js';
 import { rand } from './rng.js';
+import { isMinorPed, GORE_QUEUE_MAX, GORE_LIFE_MAX } from './vehiclehit.js';
 
 // Carmageddon-style gore behind the "Bloed en ledematen" setting: people hit
 // hard enough burst into chunky body parts, blood sprays and splats on the
@@ -24,9 +25,9 @@ const SPLAT_MAX = 150;
 const POOL_MAX = 24;
 const CAR_MAX = 48;
 const CAR_PER_VEHICLE = 8;
-const SPLAT_LIFE = 45;
-const POOL_LIFE = 70;
-const CAR_LIFE = 90;
+const SPLAT_LIFE = Math.min(30, GORE_LIFE_MAX);
+const POOL_LIFE = GORE_LIFE_MAX;
+const CAR_LIFE = GORE_LIFE_MAX;
 const FADE = 8;
 const GRAVITY = 9.8;
 // Ground decal layers stop at -10/-40 (blob shadows), so blood gets its own slot above them.
@@ -45,6 +46,8 @@ let frame = 0;
 let splatSoundT = 0;
 const queue = [];
 const bleeders = [];
+// at most GORE_QUEUE_MAX events wait for the next frame: the oldest go first
+function enqueue(e) { if (queue.length >= GORE_QUEUE_MAX) queue.shift(); queue.push(e); }
 
 
 function goreOn() {
@@ -71,14 +74,14 @@ function sfx(world, kind, x, y, strength) {
 // Bursts a person into pieces. Returns false when gore is off, in which case
 // the caller keeps its normal ragdoll. vx/vy: game-plane launch velocity.
 export function splatterPed(ped, world, o = {}) {
-  if (!goreOn() || ped.gibbed) return false;
+  if (!goreOn() || ped.gibbed || isMinorPed(ped)) return false;
   ped.gibbed = true;
   ped.ragdoll = null;
   ped.knockVX = 0;
   ped.knockVY = 0;
   ped._diedAt = world.time;
   ped.deadUntil = Math.min(ped.deadUntil ?? Infinity, world.time + 1.5);
-  queue.push({ kind: 'gib', x: ped.x, y: ped.y, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz ?? 4, vehicle: o.vehicle || null, pal: paletteOf(ped), blast: !!o.blast });
+  enqueue({ kind: 'gib', x: ped.x, y: ped.y, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz ?? 4, vehicle: o.vehicle || null, pal: paletteOf(ped), blast: !!o.blast });
   sfx(world, 'gore', ped.x, ped.y, 1);
   return true;
 }
@@ -86,17 +89,17 @@ export function splatterPed(ped, world, o = {}) {
 // A body that bleeds out: a pool grows under it once the ragdoll settles.
 export function bleedPed(ped, world, o = {}) {
   ped._diedAt = world.time;
-  if (!goreOn() || ped.gibbed) return;
+  if (!goreOn() || ped.gibbed || isMinorPed(ped)) return;
   if (bleeders.length > 16) bleeders.shift();
   bleeders.push({ ped, t0: world.time, size: o.size ?? 1 });
-  if (o.vehicle) queue.push({ kind: 'car', vehicle: o.vehicle, n: 1 + (Math.random() < 0.6 ? 1 : 0), x: ped.x, y: ped.y });
+  if (o.vehicle) enqueue({ kind: 'car', vehicle: o.vehicle, n: 1 + (Math.random() < 0.6 ? 1 : 0), x: ped.x, y: ped.y });
   if (o.spray) bloodSpray(world, ped.x, ped.y, o.spray.dx || 0, o.spray.dy || 0, o.spray.k ?? 0.5);
 }
 
 // Short burst of droplets at (x, y), thrown along (dx, dy); k 0..1.
 export function bloodSpray(world, x, y, dx, dy, k = 0.4, h = 1.15) {
   if (!goreOn()) return;
-  queue.push({ kind: 'spray', x, y, dx, dy, k, h });
+  enqueue({ kind: 'spray', x, y, dx, dy, k, h });
 }
 
 // An animal run over. burst: it comes apart like a pedestrian does (small
@@ -105,7 +108,7 @@ export function bloodSpray(world, x, y, dx, dy, k = 0.4, h = 1.15) {
 // false when gore is off.
 export function splatterAnimal(world, x, y, o = {}) {
   if (!goreOn()) return false;
-  queue.push({ kind: 'animal', x, y, vx: o.vx || 0, vy: o.vy || 0, size: o.size ?? 0.5, cols: o.cols || [0x6b5a48], vehicle: o.vehicle || null, burst: !!o.burst });
+  enqueue({ kind: 'animal', x, y, vx: o.vx || 0, vy: o.vy || 0, size: o.size ?? 0.5, cols: o.cols || [0x6b5a48], vehicle: o.vehicle || null, burst: !!o.burst });
   sfx(world, o.burst ? 'gore' : 'gore_splat', x, y, Math.min(1, 0.4 + (o.size ?? 0.5) * 0.4));
   return true;
 }
