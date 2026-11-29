@@ -154,7 +154,6 @@ const RAW = [
   // hals
   ['sjaal', 'neck', 'scarf', 'Dunne sjaal', 18, 'g', R('buiten chic'), R('mosterd rood blauw grijs bos roest'), 'Luchtig katoen. Ook op de fiets over het Hogeland'],
   ['nekdoek', 'neck', 'scarf', 'Nekdoek', 10, 'g', R('straat werk'), R('rood blauw wit zwart'), 'Veegt het zweet en de zorgen weg'],
-  ['stadssjaal', 'neck', 'scarf', 'Stadssjaal', 14, 'b', R('straat sport feest'), R('groenwit'), 'Groen en wit gestreept, in dun katoen. De kleuren van de stad, voor op een wedstrijddag'],
   ['strandsjaal', 'neck', 'scarf', 'Strandsjaal', 16, 'b', R('strand feest'), R('turquoise knalroze geel mint'), 'Zo licht dat hij bijna zweeft'],
   // sieraad
   ['ketting', 'jewel', 'chain', 'Dunne ketting', 25, 'b', R('chic strand'), R('mosterd lichtgrijs'), 'Goud of zilver. Niemand vraagt of het echt is'],
@@ -216,6 +215,8 @@ const RAW = [
   ['veiligheidsjas', 'outer', 'jacket', 'Veiligheidsjas', 0, 'u', [], R('oranje geel'), 'Opvallend op de bouwplaats', true],
   ['schort', 'top', 'tee', 'Schort', 0, 'u', [], R('wit creme bruin'), 'Voor de bakkerij en het slagersblok', true],
   ...KIT_RAW,
+  // nieuwe stukken altijd achteraan: de volgorde bepaalt de outfit-code (saves en online-synchronisatie)
+  ['stadssjaal', 'neck', 'scarf', 'Stadssjaal', 14, 'b', R('straat sport feest'), R('groenwit'), 'Groen en wit gestreept, in dun katoen. De kleuren van de stad, voor op een wedstrijddag'],
 ];
 
 // de voetbalkleding als groep: de kast en de winkel tonen ze onder Sport (clothingpanel.js)

@@ -18,9 +18,10 @@ const t = (name, fn) => tests.push([name, fn]);
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const KIT_IDS = [...D.SPORT_IDS];
 
-t('de catalogus: 25 voetbalstukken achteraan, de oude 67 en het palet onaangeroerd, elk stuk geldig', () => {
+t('de catalogus: 25 voetbalstukken achteraan, de oude 67 en het palet onaangeroerd, elk stuk geldig, de stadssjaal als laatste', () => {
   assert.equal(KIT_IDS.length, 25);
-  assert.equal(D.ITEMS.length, 92);
+  assert.equal(D.ITEMS.length, 93);
+  assert.equal(D.ITEM_INDEX.stadssjaal, 92, 'nieuwe stukken staan achteraan: de stadssjaal na de voetbalstukken');
   assert.equal(sha(D.ITEMS.slice(0, 67).map((i) => i.id).join(',')), '49830dbafc854dd1', 'de volgorde van de oude stukken is vast (outfit-code)');
   assert.equal(sha(D.PALETTE_IDS.slice(0, 39).join(',')), 'ce0c86d255c618c9', 'het palet is append-only');
   for (const id of KIT_IDS) assert.ok(D.ITEM_INDEX[id] >= 67, `${id} staat achteraan`);
@@ -64,6 +65,8 @@ t('outfit-code v3: oude codes blijven kloppen, nieuwe stukken ronden af, de leng
     for (const [slot, piece] of Object.entries(k.worn)) assert.equal(back[slot], piece, `${slot} komt terug (${level}/${variant}/${role}/${mode})`);
   }
   // een code van een nieuwere build met een stuk dat deze build niet kent: dat stuk valt weg, de rest blijft
+  const sjaal = C.encodeOutfit({ ...D.DEFAULT_WORN.tammo, hair: 'short.naturel', body: 'breed', neck: 'stadssjaal.groenwit' });
+  assert.equal(C.decodeOutfit(sjaal).neck, 'stadssjaal.groenwit', 'het nieuwe stuk ronde af');
   const toekomst = tammo + '2z00';
   assert.equal(C.decodeOutfit(toekomst).outer, 'jack.blauw');
 });
