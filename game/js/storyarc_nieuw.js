@@ -67,6 +67,7 @@
 //                                     (an array routes to the nearest of several types)
 //   { type: 'pigeon', spot, score }   poop score >= score in one flight (spot: pigeonspots.js id)
 //   { type: 'sideJob', job }          one more round of that side job (sidejobs.js id, or an array: any of them)
+//     + rounds                        this many finished rounds instead of one (storyarc_u40_h4h11h12.js: market stall, milk run, taxi ...)
 //   { type: 'night' }                 wait at home until it's dark (with a homeScene: until that scene played)
 //   { type: 'home' }                  go home and up to the flat: the step's homeScene plays there
 //   { type: 'eikea' }                 drive to EIKEA, three boxes on the roof, bring them home, up to the flat (storyeikea.js)
@@ -98,6 +99,7 @@
 // NEW_MISSION_IDS below, in the order they were added.
 import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storyarc_basis.js';
 import { FLAT_AT } from './flat_location.js';
+import { h4Steps, h11Steps, h12Steps } from './storyarc_u40_h4h11h12.js';
 import { u40Steps } from './u40_kennismaking_data.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
@@ -122,6 +124,8 @@ export const SPEAKERS = {
   boer_hindrik: 'Oom Hindrik', tante_aaltje: 'Tante Aaltje', notaris: 'De notaris', // de laatste drie: hoeve Zeldenrust (#1373)
   // Hogeland en Veenkoloniën (29-11, #1382): negen bijfiguren van het gebied
   ypie: 'Ypie Boekema', foppe: 'Boer Foppe', eelko: 'Eelko', mintje: 'Mintje', marten: 'Marten', harmke: 'Harmke', jantina: 'Jantina', jurrien: 'Jurrien', gea: 'Gea',
+  // 40-uurbrief (29-11, H12): de bewaker van het museum (een functie, geen naam)
+  bewaker: 'De bewaker',
   // inspiratiepakket (21-11)
   veldkamp: 'Meneer Veldkamp', anneke: 'Anneke', lieke: 'Lieke', daan: 'Daan', stien: 'Stien',
   // hoofdstuklijn 28-11 (H2 en H3)
@@ -297,6 +301,7 @@ export const BRIDGES = [
 const OUD_VOOR = ['M04', 'M06', 'M07', 'M08'];
 const M = (id, part, title, def, o = {}) => ({ id, part, kind: 'mission', mission: def, title, built: false, silent: true, ...o });
 const A = (id, part, title, goal, o = {}) => ({ id, part, kind: 'activity', title, goal, built: false, silent: true, ...o });
+const H12 = h12Steps(A);
 
 export const STEPS = [
   // --- Akte 1: Moi, Grunn (Stad, vr 14 - ma 17 augustus) ---------------------------------
@@ -359,6 +364,7 @@ export const STEPS = [
   A('N5', 'romp', 'De boerderij in Warffum', { type: 'reis', to: 'het erf bij Warffum', at: [53.39508, 6.54032], r: 250, scene: 'N5' }, { built: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['N5', 'N5.2'], lead: ['A', 'Ik wil je iets laten zien: het erf waar ik melken leerde, bij Warffum. Neem je hand mee, en geen angst.'] }),
   A('h4-aaltje', 'romp', 'Twee stoelen op het erf', { type: 'reis', to: 'de dijk bij hoeve Zeldenrust', at: [53.39587, 6.54158], r: 150, scene: 'h4-aaltje' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h4-aaltje'],
     lead: ['A', 'Tante Aaltje zette thee op de dijk achter het erf van Zeldenrust, nu Hindrik weg is. Ze zei dat ze stoelen had neergezet. Even langs.'] }),
+  ...h4Steps(A, OUD_VOOR), // 40-uurbrief (29-11): markt, melk, soep en eieren rond Warffum (storyarc_u40_h4h11h12.js)
   A('h5-mand', 'romp', 'Een mand soep voor de deur', { type: 'home' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-mand'],
     lead: ['A', 'Meneer Veldkamp belde: er staat een mand voor onze deur in Paddepoel, met een briefje. Even naar huis.'], homeScene: { id: 'h5-mand', big: 'Een mand soep voor de deur', clock: 18.5, variant: 'mand' } }),
   A('J3', 'romp', "Koffie bij Tessa's ouders", { type: 'reis', to: 'het erf bij Siddeburen', at: [53.24336, 6.86586], r: 200, scene: 'J3' }, { built: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['J3'], lead: ['T', "Tessa's moeder wil mij zien. Zondag, koffie, het erf bij Siddeburen. Tessa zegt dat het meevalt. Haar stem zegt iets anders."] }),
@@ -475,12 +481,16 @@ export const STEPS = [
   A('h11-mem', 'romp', 'Appjes uit Friesland', { type: 'home' }, { built: true, added: true, player: 'anita', scenes: ['h11-mem'], lead: ['T', 'Ik ga slapen. Doe jij niet te laat, ik laat de lamp aan.'], homeScene: { id: 'h11-mem', big: 'Een appje uit Friesland', clock: 22.5, variant: 'mem' } }),
   // the Snackprijs registration moved here from M03 (H2 is the work permit now): Jelle stamps it himself, with a small sigh
   A('h11-inschrijving', 'romp', 'Inschrijven voor de Snackprijs', { type: 'reis', to: 'het Loket bij de Grote Markt', at: [53.21893, 6.56652], r: 250, scene: 'h11-inschrijving' }, { built: true, added: true, scenes: ['h11-inschrijving'], lead: ['A', 'Het Loket neemt inschrijvingen voor de Snackprijs aan. Kom mee, voordat de rij er is.'] }),
+  ...h11Steps(A), // 40-uurbrief (29-11): ingrediëntenplan, proeverij, jury en Jelle's vergunningen (storyarc_u40_h4h11h12.js)
   // chapter line 28-11 (#1381 H12): the bal under its cloth and the keeper who leaves; why they take it first
   A('h12-hoving', 'kop', 'De bal onder het doek', { type: 'reis', to: 'het Groninger Museum', at: [53.2126, 6.5742], r: 250, scene: 'h12-hoving' }, { built: true, added: true, scenes: ['h12-hoving'], lead: ['A', 'De Gouden Eierbal staat in het museum, en de bewaarder gaat op reis. Ik wil haar spreken voordat ze weg is.'] }),
+  ...H12.naHoving,
   M('M04', 'kop', 'Kieken van boven', 'duifverkenning', { built: true, reward: 350,
     story: { intro: ['M04.1'], outro: ['M04.3'], replay: ['M04.4'] }, scenes: ['M04.1', 'M04.2', 'M04.3', 'M04.4', 'M04.5'],
     lead: ['T', 'Naar Bert op het Stationsplein: een duif fotografeert het museum.'] }),
+  ...H12.naKieken,
   A('h12-henk', 'kop', 'Het plan bij Garage Knalpot', { type: 'reis', to: 'Garage Knalpot in Haren', at: [53.1730, 6.6050], r: 450, scene: 'h12-henk' }, { built: true, added: true, scenes: ['h12-henk'], lead: ['T', 'Berends zwager heeft een garage en een krijtbord. Hij helpt ons met het plan. Naar Haren.'] }),
+  ...H12.naHenk,
   M('M06', 'kop', 'Het museum stond er al zo', 'museumkraak', { built: true, reward: 550, loopbanen: ['taxi'],
     // Henk's call while they wait (M06.0) plays at home; the escape and the radio are stage scenes of the mission (missions.js)
     homeScene: { id: 'M06.0', big: 'Wachten tot middernacht…' },

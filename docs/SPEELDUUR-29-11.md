@@ -390,6 +390,20 @@ Dit rapport voegt niets spelerzichtbaars toe. De modelkeuzes volgen het bestaand
 - `scripts/lib/playtime_table.json`: de duurtabel per stap (`node scripts/playtime_build.mjs --write`).
 - `scripts/playtime_table_test.mjs`: de test (nieuwe stap zonder duur is rood).
 
+## Aanvulling 29-11 (40-uurbrief): H4, H11 en H12 met speelbare stappen
+
+Gebouwd door de agent van H4, H11 en H12 (branch u40-h4h11h12-29-11): 21 nieuwe stappen met de voorvoegsels h4y-, h11y- en h12y- (bron: `game/js/storyarc_u40_h4h11h12.js`, scènes in `docs/verhaal/nieuw/09-script-u40-h4h11h12.md`). Acht zijn korte reisscènes (2 tot 3 minuten), dertien zijn **bijbaanblokken**: de stap is klaar na een aantal voltooide rondes van een bestaande bijbaan (`goal.rounds`, `story.js` GOALS.sideJob). Het model telt per ronde de bestaande ronde-tijd van een bijbaan (150 / 330 / 600 s, `GOAL_ACTION.sideJob`, 3,5 tot 5,5 minuten uit `loopbaan_balans_test.mjs`) keer het aantal rondes, plus de weg naar de startplek van de baan (60 / 240 / 540 s; de stap heeft geen vaste plek, de dichtstbijzijnde baan van die soort telt). De mislukfactor 1,3 zit er niet in: een bijbaanronde kent geen herstart van de stap.
+
+| Hoofdstuk | Voor (typisch, min) | Na (typisch, min) | Erbij (typisch, uur) |
+|---|---|---|---|
+| H4 Het eerste Noorden | 63,8 | 138,7 | 1,3 |
+| H11 Het recept | 37,8 | 181,6 | 2,4 |
+| H12 De bal | 45,1 | 140,7 | 1,6 |
+| **Samen** | 146,7 | 461,0 | **5,2** |
+
+Het hele verhaal volgens het model na het samenvoegen met de andere 40-uurbranches: typisch 32,4 uur hoofdlijn (minimum 12,3, maximum 66,5). De rijen per stap staan in `scripts/lib/playtime_table.json` (draai `node scripts/playtime_build.mjs` voor de tabellen); de tabellen hierboven zijn van de eerste meting en niet opnieuw geplakt.
+
+Onzekerheden van dit blok: de rondetijden zijn ramingen uit het loopbaanmodel, niet uit een speeltest; een speler die een bijbaan al vaak deed is sneller, een speler die de baan nog moet vinden trager (de maximumkolom). De bijbaanrondes betalen hun gewone loon (circa 25 tot 100 euro per ronde, 33 rondes samen): dat valt binnen het vrije inkomen van het model en geeft geen nieuwe geldbron buiten de bijbanen; de stappen zelf geven geen beloning.
 ## Kennismaking: speelbare dagen erbij (40-uurbrief, stappen h3x-, 29-11)
 
 Na h3-plantsoen en voor N8 staan 25 nieuwe stappen (bron `game/js/u40_kennismaking_data.js`, tests `scripts/regie_u40_test.mjs`, `scripts/storymigratie_eerste_uur_test.mjs`): acht kennismakingsscènes van bekende figuren, elk gevolgd door een bijbaanstap met meerdere rondes (`goal.rounds`), twee potjes padel (`goal.n`), twee verstopte eierballen en vijf verkenningsopdrachten (`goal.type landmarks`: nieuwe herkenningspunten binnen een straal). Het model telt per ronde 3,5 min (bezorgbanen) of 1,8 min (keuzewerk), per padelpotje 6 min en per herkenningspunt 110 s, met reistijd naar de startplek (zie `scripts/lib/playtime_model.mjs`). Het volledige model staat na deze ronde op 25,9 uur typisch voor het hoofdverhaal (de 16,9 uur hierboven is de stand van de eerste meting; daartussen kwamen ook de Hogeland-, Wadden- en stadsstappen van andere agents); deze ronde zelf telt **5,8 uur typisch (2,8 minimum, 11,7 maximum)**.

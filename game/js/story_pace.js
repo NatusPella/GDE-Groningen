@@ -27,7 +27,7 @@ export const PACE_MILESTONES = [
   { id: 'de-opening', step: 'h10-euroborg', uur: 19.5, naam: 'De openingswedstrijd', beloning: { soort: 'rang', id: 'horeca', rang: 2, tekst: 'Rang 2 voor horeca: de stad weet nu wie er bij de Euroborg staat.' } },
   { id: 'het-erf-draait', step: 'h10x-boerderij', uur: 21.9, naam: 'Het erf draait', beloning: { soort: 'rang', id: 'landbouw', rang: 3, tekst: 'Rang 3 voor landbouw: het erf bij Siddeburen kent je werk.' } },
   { id: 'de-stad-reageert', step: 'h10x-feest', uur: 22.5, naam: 'De stad reageert', beloning: { soort: 'rang', id: 'taxi', rang: 3, tekst: 'Rang 3 voor de taxi: de stad kent je.' } },
-  { id: 'het-recept', step: 'h11-inschrijving', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
+  { id: 'het-recept', step: 'h11y-vergunning', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
   { id: 'de-bal', step: 'M06', uur: 27.5, naam: 'De bal', beloning: { soort: 'perceel', id: 'sauwerd-weide', tekst: 'Het goedkoopste vaste perceel komt te koop.' } },
   { id: 'de-provincie-rond', step: 'M16', uur: 30, naam: 'De provincie rond', beloning: { soort: 'voertuig', id: 'wervelwind', tekst: 'De Wervelwind, de snelle auto.' } },
   { id: 'zuidwaarts', step: 'M21', uur: 32.5, naam: 'Zuidwaarts', beloning: { soort: 'kaart', id: 'westerwolde', tekst: 'Westerwolde op de kaart, na het Beleg.' } },

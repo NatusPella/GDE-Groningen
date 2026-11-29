@@ -377,6 +377,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - avond, de hal van het museum is gesloten voor het publiek. Op een voetstuk staat een glazen koepel met een doek eromheen. Mevrouw Hoving, klein en oud, met hoed en gouden speldje, sluit een koffer. Naamkaart: MEVROUW HOV
   - praat: Mevrouw Hoving, Tessa, Tammo
 
+**Sequentie h12y-bus: De museumbus van mevrouw Hoving** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie M04: Kieken van boven** (missie duifverkenning; speler-protagonist Tammo)
 
 - **M04.1** BUITEN – STAD, STATIONSPLEIN – OCHTEND · Kieken van boven: intro · cutscene of gespeeld in de missie
@@ -392,11 +395,32 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M04.5** BUITEN – STAD – DAG · Autogesprek: daarna zien we wel · autogesprek
   - praat: Tammo, Tessa
 
+**Sequentie h12y-bewaking: Bewaker twee en het koekje** (activiteit; speler-protagonist Tammo)
+
+- **h12y-bewaking** BINNEN – STAD, HET GRONINGER MUSEUM – AVOND · Bewaker twee en het koekje · cutscene of gespeeld in de missie
+  - avond. Voor het museum staat een bewaker met een zaklamp. Een bord zegt: MUSEUM GESLOTEN, GOUDEN EIERBAL BINNEN. Bert fotografeert de gevel met zijn telefoon.
+  - praat: De bewaker, Tessa, Tammo
+
 **Sequentie h12-henk: Het plan bij Garage Knalpot** (activiteit; speler-protagonist Tammo)
 
 - **h12-henk** BINNEN – STAD, GARAGE KNALPOT – AVOND · Het plan bij Garage Knalpot · cutscene of gespeeld in de missie
   - avond. Garage Knalpot. Een man in een overall met een koekje in zijn hand staat voor een bord met een krijttekening: de plattegrond van het museum. Naamkaart: HENK POL, Garage Knalpot. Tammo houdt een ladder vast, Tessa 
   - praat: Henk, Tessa, Tammo
+
+**Sequentie h12y-omroep: Rikus leest voor** (activiteit; speler-protagonist Tammo)
+
+- **h12y-omroep** BUITEN – HAREN, GARAGE KNALPOT – AVOND · Rikus leest voor · cutscene of gespeeld in de missie
+  - avond. In de garage staat een radio op een krat. Henk zet het geluid harder. Rikus praat door de speaker, tussen de reclame van Us Mem Snacks.
+  - praat: Rikus, Jelle Terpstra, Henk, Tessa, Tammo
+
+**Sequentie h12y-wolkenhal: De slagboom van de Wolkenhal** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h12y-route: De route oefenen** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h12y-oogtv: Live bij Radio Noordkust** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie M06: Het museum stond er al zo** (missie museumkraak; speler-protagonist Tammo)
 
@@ -491,6 +515,27 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h4-aaltje** BUITEN – HOGELAND, WARFFUM, DE DIJK BIJ HOEVE ZELDENRUST – AVOND · Twee stoelen op de dijk · cutscene of gespeeld in de missie
   - avond op de dijk achter het erf van hoeve Zeldenrust, waar Oom Hindrik naar wees. Hij is naar Huize Waddenzicht en de koeien zijn gemolken. Tante Aaltje zet twee stoelen vlak naast elkaar op het gras, met een kop thee er
   - praat: Tante Aaltje, Tammo, Tessa, Beppe
+
+**Sequentie h4y-markt: De boerenmarkt van Warffum** (activiteit; speler-protagonist Tammo)
+
+- **h4y-markt** BUITEN – HOGELAND, WARFFUM, HET DORPSPLEIN – MIDDAG · De boerenmarkt van Warffum · cutscene of gespeeld in de missie
+  - middag. Op het dorpsplein van Warffum staat een kraam met kaas, bessen en een weegschaal. Tante Aaltje zet de bakjes recht. Aan een paal hangt een briefje met een stempel.
+  - praat: Tante Aaltje, Tessa, Tammo
+
+**Sequentie h4y-kraam: Wegen voor Tante Aaltje** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h4y-eieren: De eieren van Geesje** (activiteit; speler-protagonist Tammo)
+
+- **h4y-eieren** BUITEN – HOGELAND, WARFFUM, DE PASTORIE – OCHTEND · De eieren van Geesje · cutscene of gespeeld in de missie
+  - ochtend. Voor de pastorie van Warffum staan kratten eieren in rijen. Geesje houdt een ei tegen het licht. Op een bord staat in krijt: EIEREN, NIET AANRAKEN, NIET TELLEN.
+  - praat: Geesje, Tessa, Tammo
+
+**Sequentie h4y-melk: Melk voor het dorp** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h4y-soep: Soep voor de buren** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie h5-mand: Een mand soep voor de deur** (activiteit; speler-protagonist Tammo)
 
@@ -883,6 +928,48 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h11-inschrijving** BINNEN – STAD, HET LOKET BIJ DE GROTE MARKT – OCHTEND · De Snackprijs: inschrijven · cutscene of gespeeld in de missie
   - ochtend. Het Loket. Boven het glas hangt een nieuw bord: INSCHRIJVING NOORDELIJKE SNACKPRIJS. De loketbediende zit achter het glas, naast haar op een te grote stoel Jelle met zijn zonnebril. Hij houdt een stempel boven h
   - praat: Loketbediende, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie h11y-plan: Het ingrediëntenplan** (activiteit; speler-protagonist Tammo)
+
+- **h11y-plan** BUITEN – STAD, NOORDERHAVEN, OMA TRIJNTJE'S KADE – AVOND · Het ingrediëntenplan · cutscene of gespeeld in de missie
+  - avond. Aan de Noorderhaven staat een tafel met een groot vel papier. Oma Trijntje heeft vijf namen opgeschreven en bij elke naam een ding getekend: een ei, een zak, een zout, een pot en een pan. Een vlag hangt slap in de
+  - praat: Oma Trijntje, Tessa, Tammo
+
+**Sequentie h11y-meel: Meel van Roelfien** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h11y-zout: Zout van Klaas** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h11y-mosterd: Mosterd per schip** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h11y-proef: De proefbak bij Beppe** (activiteit; speler-protagonist Tammo)
+
+- **h11y-proef** BUITEN – STAD, DE WESTRAND, BEPPE'S KEUKEN – MIDDAG · De proefbak bij Beppe · cutscene of gespeeld in de missie
+  - middag. In Beppe's tuin staat een tafel met vier schaaltjes eierballen, elk met een nummer. Beppe, Oma Trijntje en Geesje zitten achter een lijst met strepen. Een pot mosterd staat in het midden.
+  - praat: Beppe, Oma Trijntje, Tammo, Geesje, Tessa
+
+**Sequentie h11y-koken: Oefenen bij de robotkok** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h11y-serveren: Serveren op het studentenfeest** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h11y-jury: De jurylijst** (activiteit; speler-protagonist Tammo)
+
+- **h11y-jury** BUITEN – STAD, HET LOKET BIJ DE GROTE MARKT – OCHTEND · De jurylijst · cutscene of gespeeld in de missie
+  - ochtend. Voor het Loket bij de Grote Markt staat mevrouw Hoving met een gouden speld en een lijst. Een jurylid met een klembord staat naast haar. Op het glas zit een rooster met punten.
+  - praat: Mevrouw Hoving, Jurylid, Tessa, Tammo
+
+**Sequentie h11y-brief: Een besluit voor de bakkers** (activiteit; speler-protagonist Tammo)
+
+- **h11y-brief** BUITEN – STAD, DE GROTE MARKT, DE OMROEPER – MIDDAG · Een besluit voor de bakkers · cutscene of gespeeld in de missie
+  - middag. Op de Grote Markt luidt Hayo Prins de bel. Hij houdt een brief met een groot zegel omhoog. Een groepje voorbijgangers blijft staan.
+  - praat: Hayo Prins, Tessa, Tammo
+
+**Sequentie h11y-vergunning: Stempels bij het Loket** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie M11: Geleend van de Friezen** (missie skutsje; speler-protagonist Tammo)
 
@@ -1741,49 +1828,49 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 64 | 103 | 44 | 35 | 44 | 21 |
-| Tammo | 64 | 98 | 45 | 34 | 36 | 23 |
-| Jelle Terpstra | 5 | 17 | 12 | 8 | 15 | 4 |
-| Rikus | 10 | 5 | 5 | 7 | 11 | 4 |
+| Tessa | 66 | 109 | 44 | 35 | 44 | 21 |
+| Tammo | 66 | 104 | 45 | 34 | 36 | 23 |
+| Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
+| Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
-| Oma Trijntje | 1 | 4 | 1 | 5 | 10 | 1 |
+| Oma Trijntje | 1 | 6 | 1 | 5 | 10 | 1 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
 | Sjabbe | 8 |  | 1 | 1 | 3 | 1 |
+| Geesje |  | 7 |  | 1 | 3 | 3 |
 | Albert Teuben |  | 9 |  |  |  | 4 |
-| Geesje |  | 5 |  | 1 | 3 | 3 |
 | Willemien |  |  |  |  |  | 12 |
+| Beppe | 3 | 3 | 1 | 1 | 3 |  |
+| Tante Aaltje |  | 10 |  |  | 1 |  |
 | Eppo Rozema |  | 8 |  |  |  | 3 |
-| Beppe | 3 | 2 | 1 | 1 | 3 |  |
-| Tante Aaltje |  | 9 |  |  | 1 |  |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
+| Henk | 3 |  |  | 3 | 3 |  |
 | Annemarie |  | 9 |  |  |  |  |
 | Lammert |  |  | 6 |  | 1 | 2 |
-| Henk | 2 |  |  | 3 | 3 |  |
 | Hilbrand |  | 7 |  |  |  | 1 |
 | Meneer Veldkamp | 4 | 2 |  |  |  | 1 |
+| Jurylid |  | 1 | 1 | 2 | 3 |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
 | Sander Poelman | 1 | 5 |  |  |  |  |
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dries |  | 6 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
-| Jurylid |  |  | 1 | 2 | 3 |  |
 | Accountmanager |  |  |  | 6 |  |  |
+| Hayo Prins | 1 | 3 |  |  | 1 |  |
 | Noor |  | 5 |  |  |  |  |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
-| Hayo Prins | 1 | 2 |  |  | 1 |  |
+| Mevrouw Hoving | 2 | 1 |  | 1 |  |  |
 | Sjoerd | 4 |  |  |  |  |  |
 | Femke |  | 1 |  | 1 |  | 2 |
 | Mevrouw Wassink |  | 4 |  |  |  |  |
 | Dina |  | 3 | 1 |  |  |  |
 | De loods |  | 3 | 1 |  |  |  |
 | Snackbarhouder |  | 3 |  |  |  |  |
-| Mevrouw Hoving | 2 |  |  | 1 |  |  |
 | Jochem Luiken |  | 3 |  |  |  |  |
 | Wiebe Hazenberg |  | 3 |  |  |  |  |
 | Schipper Lammert |  | 3 |  |  |  |  |
@@ -1804,6 +1891,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
 | Hidde Stelling | 1 |  |  |  |  |  |
+| De bewaker | 1 |  |  |  |  |  |
 | Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
 | Ypie Boekema |  | 1 |  |  |  |  |
