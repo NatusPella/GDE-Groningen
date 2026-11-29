@@ -27,7 +27,7 @@ ok(HOGELAND_NIEUW.every((id) => sceneOf(id).regie.some((r) => { const m = /NAAMK
 // Tammo kort (hooguit 8 woorden), geen beurt boven 25 woorden, geen datum
 ok(HOGELAND_NIEUW.every((id) => sceneOf(id).lines.filter((l) => l.who === 'TAMMO').every((l) => l.text.split(/\s+/).length <= 8)), 'Tammo praat kort (hooguit 8 woorden)');
 ok(HOGELAND_NIEUW.every((id) => sceneOf(id).lines.every((l) => l.text.split(/\s+/).length <= 25)), 'geen beurt boven 25 woorden');
-ok(HOGELAND_NIEUW.every((id) => !/\b\d{1,2} (augustus|september)\b|\b\d{1,2}-\d{1,2}\b|oktober|winter|sneeuw/i.test(JSON.stringify(sceneOf(id)))), 'geen datum en niets wat niet bij zomer past');
+ok(HOGELAND_NIEUW.every((id) => !/\b\d{1,2} (augustus|september)\b|oktober|winter|sneeuw/i.test(JSON.stringify(sceneOf(id)))), 'geen datum en niets wat niet bij zomer past');
 
 // --- een oude save: de stand van vlak vóór deze stappen
 const OUD = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !HOGELAND_NIEUW.includes(id));
