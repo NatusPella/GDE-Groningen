@@ -844,7 +844,7 @@ function toastBlocked() {
   const b = document.body;
   if (!b.classList.contains('game-started') || b.classList.contains('cine-hide-hud')) return true;
   // narrative.js: held during cutscenes and story calls, a beat apart from other toasts
-  if (noticeHeld(['dialogue', 'mission'])) return true;
+  if (noticeHeld(['dialogue', 'mission', 'intensity'])) return true;
   if (!mayStart('award')) return true;
   // de resultaatkaart, een keuzepaneel of een duelbalk gaat voor (#239): de prestatie staat in de wachtrij
   if (isOverlayHeld('prestatie')) return true;

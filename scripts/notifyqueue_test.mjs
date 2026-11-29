@@ -341,14 +341,14 @@ ok(/enqueueNotice\('reveal'/.test(mv) && /ignore: \['screen'\]/.test(mv), 'de ka
 }
 const hc = read('game/js/hudcards.js');
 ok(/enqueueNotice\(kindForCard\(/.test(hc) && /placeCard\(card\)/.test(hc), 'HUD-kaarten lopen via de wachtrij');
-ok(/noticeHeld\(\['screen', 'cutscene', 'dialogue', 'mission'\]\)/.test(hc), 'HUD-kaarten wachten op laadscherm en opstart (de interne bevriezing)');
+ok(/noticeHeld\(\['screen', 'cutscene', 'dialogue', 'mission', 'intensity']\)/.test(hc), 'HUD-kaarten wachten op laadscherm en opstart (de interne bevriezing)');
 sink('game/js/achievements.js', /enqueueNotice\('achievement'/, 'de prestatietoast loopt via de wachtrij');
 sink('game/js/phonefeed.js', /enqueueNotice\('phone'/, 'telefoonmeldingen lopen via de wachtrij');
 sink('game/js/namecard.js', /enqueueNotice\('namecard'/, 'de naamkaart loopt via de wachtrij');
 sink('game/js/menumelding.js', /enqueueNotice\('menu'/, 'de menumelding loopt via de wachtrij');
 sink('game/js/sightingnotice.js', /enqueueNotice\('sighted'/, 'de ontdekmelding (nieuwe buurt, streek, plek) loopt via de wachtrij');
 sink('game/js/attention.js', /noticeQueue\.shown\(\)/, 'filmmomenten wachten op een melding in beeld');
-sink('game/js/attention.js', /noticeHeld\(\['dialogue', 'mission'\]\)\) return false;/, 'wijkkaart en filmmomenten wachten op de holds');
+sink('game/js/attention.js', /noticeHeld\(\['dialogue', 'mission', 'intensity']\)\) return false;/, 'wijkkaart en filmmomenten wachten op de holds');
 const ls = read('game/js/loadscreen.js');
 ok(ls.includes("registerNoticeHold('loading'") && ls.includes("registerNoticeHold('startup'") && /kind === 'save'\) noticeQueue\.drop/.test(ls), 'het laadscherm houdt vast en laat bij een save de oude ontdekkingen vallen');
 sink('game/js/cinematics.js', /registerNoticeHold\('cutscene'/, 'een cutscene houdt vast');
