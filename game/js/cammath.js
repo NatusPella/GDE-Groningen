@@ -83,3 +83,16 @@ export function vehicleCamRig(v) {
   // de baan minstens zo ver als het dak hoog is (roof / 1,5), de pivot op 80% van de daklijn, het kijkpunt tot 3 m vooruit
   return { scale: Math.max(scale, roof / 1.5), eye: Math.max(eye, roof * 0.8), ahead: Math.min(3, (roof - CAR_ROOF_REF) * 1.2) };
 }
+
+// De volgcamera draait mee met de koers van het voertuig. Een vliegtuig bocht rustiger in beeld (29-11, "het vliegtuig is te verwarrend"):
+// de camera volgt trager (3 per seconde, een auto 5) en blijft hooguit 0,45 rad (26 graden) achter op de koers, dus de kist blijft
+// bij een scherpe bocht in beeld zonder dat het beeld meekantelt. De camera rolt nooit mee; alleen de koers telt.
+export const PLANE_CAM_RATE = 3;
+export const PLANE_CAM_MAX_LAG = 0.45;
+export function followYawStep(delta, dt, v = null) {
+  if (!(v && v.isPlane)) return delta * Math.min(1, dt * 5);
+  const step = delta * Math.min(1, dt * PLANE_CAM_RATE);
+  const rest = delta - step;
+  // blijft het verschil na de stap groter dan de grens, dan haalt hij het meteen in tot de grens
+  return Math.abs(rest) > PLANE_CAM_MAX_LAG ? delta - Math.sign(rest) * PLANE_CAM_MAX_LAG : step;
+}
