@@ -136,6 +136,34 @@ S['story-M03.2'] = {
     { on: 'Foar mem', dt: -0.4, id: 'sfx:door_interior_open', at: [-4.5, 0.8] },
   ],
 };
+// ===== de reisscènes van H1 tot en met H3 (cutscenes_h1h3.js, regie 28-11): buiten, het geluid van de stad blijft staan =====
+S['story-h1-vismarkt'] = {
+  amb: 'stad',
+  cues: [
+    // Tammo loopt een stap door en komt terug (beats on 0 en on 3): stappen op de klinkers van de Vismarkt
+    { on: 0, dt: 0.8, id: 'stap:klinkers', n: 2, every: 0.55, at: [2.5, 0.8] },
+    { on: 3, dt: -0.3, id: 'stap:klinkers', n: 2, every: 0.5, at: [1.0, 0.8] },
+  ],
+};
+S['story-h2-scooters'] = {
+  amb: 'stad',
+  cues: [
+    // Sander loopt naar de laatste scooter (beat on 10)
+    { on: 10, dt: 0.2, id: 'stap:klinkers', n: 3, every: 0.55, at: [5, 1] },
+  ],
+};
+S['story-h3-omroeper'] = {
+  amb: 'stad',
+  cues: [],
+};
+S['story-N1'] = { amb: 'stad', cues: [] }; // Herestraat
+S['story-N3'] = { amb: 'stad', cues: [] }; // de tuin van Beppe in de stad
+S['story-h2-bon'] = { amb: 'stad', cues: [] }; // de Rademarkt
+S['story-N4'] = { amb: 'stad', cues: [] }; // het Stationsplein
+S['story-h3-bert'] = { amb: 'stad', cues: [] }; // het Stationsplein
+S['story-N10'] = { amb: 'stad', cues: [] }; // de Grote Markt
+S['story-h3-kiezelweek'] = { amb: 'stad', cues: [] }; // de startlijn bij het Academiegebouw
+S['story-N8'] = { amb: 'haven', cues: [] }; // de kade van de Noorderhaven
 S['story-M04.intro'] = {
   amb: 'stad',
   cues: [
@@ -423,6 +451,8 @@ S['story-card'] = { amb: 'stad', cues: [] };
 
 // What the game has no sound for (so a scene stays silent there): noted for the next sound round, never filled with a made-up source.
 export const GATEN = [
+  { scene: 'story-h2-scooters', wat: 'Sander rijdt weg op een scooter (geen scooterpassage in de sfx; het motorgeluid van een scooter bestaat alleen als werklet onder een bestuurd voertuig)' },
+  { scene: 'story-h3-omroeper', wat: 'de handbel van de stadsomroeper en het opvliegen van de duiven (geen handbel- en geen vleugelgeluid in de sfx; coo is het enige duivengeluid)' },
   { scene: 'story-opening-verhuisdag', wat: 'Tammo zet de koffer neer (geen geluid van een koffer of tas die neergezet wordt)' },
   { scene: 'story-opening-keuken', wat: 'twee koffiekopjes op tafel (geen geluid van servies)' },
   { scene: 'story-M01.intro', wat: 'Berend legt zijn kladblok neer (geen papier- of klembordgeluid in de wereld; ui_page_turn is een menuklank)' },
