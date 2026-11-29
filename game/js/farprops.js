@@ -61,7 +61,7 @@ export function farPropsIn(x0, y0, x1, y1) {
 }
 
 // The nacelle light: a camera-facing additive glow, one instanced draw for all
-// turbines, no PointLight. It is pulled in along the view ray like the rest and
+// turbines, no real light source. It is pulled in along the view ray like the rest and
 // keeps a minimum angular size, so it stays a red dot far past the fog.
 function lightMaterial() {
   const f = (x) => x.toFixed(4);
