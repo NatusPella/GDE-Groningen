@@ -1,5 +1,5 @@
 // Verhaaldiepte H1 (Verhuisdag), H2 (De straat) en H4 (Het eerste Noorden), 29-11 (docs/VERHAAL-DIEPTE-PLAN-29-11.md): 24 extra SPEELBARE stappen met
-// de voorvoegsels h1x-, h2x- en h4x-. Acht daarvan zijn korte reisscènes (docs/verhaal/nieuw/09-script-diepte-begin.md, regie in cutscenes_diepte_begin.js),
+// de voorvoegsels h1x-, h2x- en h4x-. Acht daarvan zijn korte reisscènes (docs/verhaal/nieuw/09-script-diepte-begin.md, regie in cutscenes_depth_start.js),
 // zes zijn bijbaanblokken (goal sideJob met `rounds`: de speler speelt de rondes), zes zijn verkenningen (goal landmarks: n nieuwe herkenningspunten
 // binnen r m van een plek). Eén gegevensbron voor alle lagen, zodat de gedeelde bestanden klein blijven: de stappen (storyarc_nieuw.js), het plan
 // (storysteps.js), het doel in de balk (stepdoel.js) en de migratieankers (storylegacy.js). Pure data, zonder imports: ook Node-veilig.

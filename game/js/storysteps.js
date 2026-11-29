@@ -26,7 +26,7 @@
 
 import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
 import { u40Plan } from './u40_kennismaking_data.js';
-import { diepteBeginPlan } from './diepte_begin_data.js';
+import { diepteBeginPlan } from './depth_start_data.js';
 
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
@@ -60,7 +60,7 @@ export const STORY_STEPS = [
   // ---- H1 Verhuisdag (het eerste uur: opening, eerste overwinning, eerste bijbaan, eerste verkenning buiten de stad)
   s('M00', 1, 'stad', 'Verhuis de spullen van het studentenhuis naar de flat in Paddepoel.', 'De opening: Tammo en Tessa plagen elkaar bij de verhuizing en op de radio van Rikus klinkt Nachtstreek.', 'Rikus', 'Tammo en Tessa zijn net afgestudeerd en werkloos; de Escapade is hun enige bezit.', { ...keep, note: 'de opening zelf blijft zoals hij is (vaste film); radiospot en bord staan in h1-vismarkt' }),
   s('h1-vismarkt', 1, 'stad', 'Loop met Tessa over de Vismarkt naar het Martinikerkhof.', 'Een grap van drie seconden: een radiospot van Us Mem Snacks en een bord Vrije standplaats op de Vismarkt; Tessa zou daar wel willen staan.', null, 'Er gaat een Fries snackbedrijf rond (Us Mem Snacks) en op de Vismarkt hangt een bord Vrije standplaats, aan te vragen bij een Commissie.', {}),
-  ...diepteBeginPlan(s, 'h1x-flat'), // verhaaldiepte 29-11 (diepte_begin_data.js)
+  ...diepteBeginPlan(s, 'h1x-flat'), // verhaaldiepte 29-11 (depth_start_data.js)
   s('M01', 1, 'stad', 'Rij voor Berend zijn bakkie door de stad zonder een kras.', 'De eerste kleine overwinning en de eerste euro\'s; Berend vertelt over een Fries in een blauw colbert die contant een bakkie wilde kopen.', 'Berend', 'Rijden loont, en een onbekende Fries wil ergens contant mee betalen.', keep),
   ...diepteBeginPlan(s, 'h1x-bakkie', 'h1x-bakkierit'),
   s('N1', 1, 'stad', 'Draag de kopieermachine de trap op voor Sjabbe.', 'De eerste bijbaan: klussen, dertig euro en een man die niets vraagt.', 'Sjabbe', 'Een klus levert geld op; Sjabbe is iemand die je kunt vragen.', { ...keep, unlocks: 'klussen' }),

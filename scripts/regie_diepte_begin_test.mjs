@@ -1,4 +1,4 @@
-// De regie van de scènes van de verhaaldiepte H1, H2 en H4 (game/js/cutscenes_diepte_begin.js, 29-11):
+// De regie van de scènes van de verhaaldiepte H1, H2 en H4 (game/js/cutscenes_depth_start.js, 29-11):
 //   node scripts/regie_diepte_begin_test.mjs
 // Zuiver, zonder spel. Wat dit bewaakt: elke nieuwe of herschreven reisstap van H4, H11 of H12 heeft een scène (geen kale
 // ondertitelregels); elke beat en shot vindt zijn regel, de scène bouwt, valideert en samplet; wie in de tekst spreekt staat in beeld
@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { compileScene, validateScene } from '../game/js/cutscript.js';
 import { MORE_SPECS as SPECS, missionScene } from '../game/js/cutscenes_akte1.js';
-import '../game/js/cutscenes_diepte_begin.js';
+import '../game/js/cutscenes_depth_start.js';
 import { propKindIssue } from '../game/js/cutscenemodels.js';
 import { PROP_KINDS } from '../game/js/cutscript.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
@@ -53,7 +53,7 @@ for (const id of IDS) {
   if (!st) continue;
   ok(st.goal.type === 'reis' && st.goal.scene === id, id + ' is een reisstap met zijn eigen scène', `${st.goal.type}/${st.goal.scene}`);
   ok(scene(id) && scene(id).lines.length >= 8, id + ' heeft een scène met regels in script.json');
-  ok(SPECS[id], id + ' heeft een regie (cutscenes_diepte_begin.js)');
+  ok(SPECS[id], id + ' heeft een regie (cutscenes_depth_start.js)');
 }
 
 // --- de regie op de echte regels ------------------------------------------------------------------------------------------------

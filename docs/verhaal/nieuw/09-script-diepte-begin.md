@@ -1,7 +1,7 @@
 # 09 · Script H1, H2 en H4 verdiept: de eerste dagen en het eerste Noorden (29-11)
 
 > **Formaat:** zelfde strikte indeling als [09-script-akte1.md](09-script-akte1.md) (kopregel `## [ID] Titel – regio/plaats – voertuig`, `(regie: ...)`, `SPREKER: tekst [TAG]`). Hoort bij de hoofdstukken H1 (Verhuisdag), H2 (De straat) en H4 (Het eerste Noorden) uit de verhaalbijbel 28-11 (`bijbel-28-11/01-verhaal-en-personages.md`) en het plan in `docs/VERHAAL-DIEPTE-PLAN-29-11.md`.
-> **Opzet:** acht korte scènes (reisstappen) die elk een speelbaar blok inleiden of afsluiten. Het spelen zelf zijn bijbaanrondes die de stappen eisen (`goal.rounds`: bezorgen voor Sjabbe, het bakkie van Berend, het fietsdepot, taxiproefritten, de boerderijronde) en verkenningen met herkenningspunten (`goal.landmarks`): de polder rond Beppe, de stempelroute van Hoofdagent Wolthuis, Paddepoel met de duif van Veldkamp, de wierde en de dorpen Warffum en Usquert. Stap-id's hebben het voorvoegsel `h1x-`, `h2x-` en `h4x-` (gegevens in `game/js/diepte_begin_data.js`).
+> **Opzet:** acht korte scènes (reisstappen) die elk een speelbaar blok inleiden of afsluiten. Het spelen zelf zijn bijbaanrondes die de stappen eisen (`goal.rounds`: bezorgen voor Sjabbe, het bakkie van Berend, het fietsdepot, taxiproefritten, de boerderijronde) en verkenningen met herkenningspunten (`goal.landmarks`): de polder rond Beppe, de stempelroute van Hoofdagent Wolthuis, Paddepoel met de duif van Veldkamp, de wierde en de dorpen Warffum en Usquert. Stap-id's hebben het voorvoegsel `h1x-`, `h2x-` en `h4x-` (gegevens in `game/js/depth_start_data.js`).
 > **Motieven:** de pot mosterd en het kaartje van de Kiezelweek aan de koelkast (H1), de stempel en het getal zes (H2), de koeienbel van Oom Hindrik (H4; hij komt terug in H16).
 > **Spelregels van de tekst:** elke naam eerst inleiden of al bekend; Tammo hoogstens acht woorden per beurt; geen beurt boven ca. 25 woorden; altijd zomer; geen echte merken of personen. Alles is `[NIEUW]` en alleen tekst tot de stemronde (zie [TTS-NIEUW-29-11-diepte-begin.md](../TTS-NIEUW-29-11-diepte-begin.md)).
 > **Samen spelen:** de scènes zijn reisstappen en dus per speler (eigen voortgang, #429). De bijbaanrondes en herkenningspunten zijn die van de speler die ze speelt: een gast die meedoet als helper telt zijn eigen rondes en zijn eigen album en krijgt zijn eigen beloning; wie wegvalt of later aansluit houdt wat hij al verdiende. De wereld van de host verandert er niet door. Zie `docs/COOP-GAST.md`.
@@ -33,8 +33,8 @@ BEREND: Rij zoals je met je oma rijdt. Dan komt er niets stuk. [NIEUW]
 TAMMO: Dat doen wij. [NIEUW]
 
 ## [h2x-stempel] De stempelkaart – Stad, het politiebureau – te voet
-(regie: ochtend. Voor het politiebureau staat Hoofdagent Wolthuis met een stempelkaart in haar hand. Op de kaart staan vier lege vakjes. Tessa houdt de betaalde bon van de Escapade vast.)
-HOOFDAGENT WOLTHUIS: Uw bon is betaald. De Escapade is dus vrij. [NIEUW]
+(regie: ochtend. Voor het politiebureau staat Hoofdagent Wolthuis met een stempelkaart in haar hand. Op de kaart staan vier lege vakjes. Tessa houdt de betaalde bon van de auto vast.)
+HOOFDAGENT WOLTHUIS: Uw bon is betaald. De auto is dus vrij. [NIEUW]
 TESSA: Dank u. Waarom staat u dan weer buiten? [NIEUW]
 HOOFDAGENT WOLTHUIS: Omdat de wijkronde vandaag een stempelronde is. Vier stempels, vier plekken. Wie ze haalt, houdt de stad in orde. [NIEUW]
 TAMMO: Wij? [NIEUW]

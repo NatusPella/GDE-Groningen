@@ -27780,14 +27780,14 @@
    "step": "h2x-stempel",
    "kind": "key",
    "regie": [
-    "ochtend. Voor het politiebureau staat Hoofdagent Wolthuis met een stempelkaart in haar hand. Op de kaart staan vier lege vakjes. Tessa houdt de betaalde bon van de Escapade vast.",
+    "ochtend. Voor het politiebureau staat Hoofdagent Wolthuis met een stempelkaart in haar hand. Op de kaart staan vier lege vakjes. Tessa houdt de betaalde bon van de auto vast.",
     "Wolthuis drukt de stempel voor de eerste keer op de kaart en geeft hem aan Tessa. De stempel laat een perfecte afdruk achter."
    ],
    "lines": [
     {
      "speaker": "Hoofdagent Wolthuis",
      "key": "hilda",
-     "text": "Uw bon is betaald. De Escapade is dus vrij.",
+     "text": "Uw bon is betaald. De auto is dus vrij.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true

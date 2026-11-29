@@ -1,5 +1,5 @@
 // De regie van de scènes van de verhaaldiepte H1, H2 en H4 (29-11): h1x-flat, h1x-bakkie, h2x-stempel, h2x-duif, h2x-loket, h4x-melken, h4x-dijk
-// en h4x-bel (docs/verhaal/nieuw/09-script-diepte-begin.md, gegevens in diepte_begin_data.js). Zelfde formaat als cutscenes_u40_h4h11h12.js: vaste plek
+// en h4x-bel (docs/verhaal/nieuw/09-script-diepte-begin.md, gegevens in depth_start_data.js). Zelfde formaat als cutscenes_u40_h4h11h12.js: vaste plek
 // `place` ({ at, facing }) op een plek die in eerdere scènes al tegen de OSM-tegels is gecontroleerd (de flat, de Vismarkt, het politiebureau, het
 // Loket, het erf en de dijk bij Zeldenrust), mensen met plek en richting, props uit het register, een camera die de spreker van voren toont.
 // Maten zijn lokaal aan de plek: f vooruit (langs `facing`), s links (m). scripts/regie_diepte_begin_test.mjs toetst de plekken en bewaakt dat elke
