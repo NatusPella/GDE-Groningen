@@ -58,6 +58,7 @@ CHALK_LINES.forEach((_, i) => { R['chalk' + i] = [512 + i * 104, 256, 100, 150];
 R.b6 = [8, 164, 96, 88];
 R.d1 = [112, 164, 88, 88];
 R.bus = [206, 176, 46, 46];
+R.b1 = [256, 176, 80, 80];
 const FLYERS = [
   { bg: '#e8c93a', fg: '#1b1b1b', a: 'FEEST', b: 'Vera' },
   { bg: '#d0457a', fg: '#ffffff', a: 'KAMER', b: 'gezocht' },
@@ -175,6 +176,14 @@ function buildAtlas() {
   g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + w - 2, y + 2); g.lineTo(x + w / 2, y + h - 2); g.closePath(); g.fill();
   g.fillStyle = '#ffffff';
   g.beginPath(); g.moveTo(x + 16, y + 11); g.lineTo(x + w - 16, y + 11); g.lineTo(x + w / 2, y + h - 22); g.closePath(); g.fill();
+  // B1: priority road. Yellow diamond, white edge, black line (RVV 1990 bord B1).
+  [x, y, w, h] = R.b1;
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.moveTo(x + w / 2, y + 1); g.lineTo(x + w - 1, y + h / 2); g.lineTo(x + w / 2, y + h - 1); g.lineTo(x + 1, y + h / 2); g.closePath(); g.fill();
+  g.fillStyle = '#1b1b1b';
+  g.beginPath(); g.moveTo(x + w / 2, y + 7); g.lineTo(x + w - 7, y + h / 2); g.lineTo(x + w / 2, y + h - 7); g.lineTo(x + 7, y + h / 2); g.closePath(); g.fill();
+  g.fillStyle = '#f2c200';
+  g.beginPath(); g.moveTo(x + w / 2, y + 11); g.lineTo(x + w - 11, y + h / 2); g.lineTo(x + w / 2, y + h - 11); g.lineTo(x + 11, y + h / 2); g.closePath(); g.fill();
   // D1: roundabout, three white arrows on blue
   [x, y, w, h] = R.d1;
   g.fillStyle = '#1f4f9a'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2 - 1, 0, Math.PI * 2); g.fill();
@@ -477,6 +486,7 @@ function buildShapedSign(region, pts, w, h, top) {
 }
 
 const TRI_DOWN = [[-1, 1], [1, 1], [0, -1]];
+const DIAMOND = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const OCTAGON = Array.from({ length: 12 }, (_, k) => [Math.cos(k * Math.PI / 6), Math.sin(k * Math.PI / 6)]);
 
 // --- small litter (merged into the cell mesh, no props) -------------------------
@@ -618,6 +628,7 @@ export function initClutter() {
     railing: buildRailing(),
     b6: buildShapedSign('b6', TRI_DOWN, 0.75, 0.66, 2.1),
     d1: buildShapedSign('d1', OCTAGON, 0.6, 0.6, 2.75),
+    b1: buildShapedSign('b1', DIAMOND, 0.7, 0.7, 2.3),
     busSign: buildPoleSign('bus', 0.5, 0.5, 2.3),
     butts: [3, 5, 8, 12].map((n, i) => buildButts(n, i + 1)),
     cans: [0x2f7a3a, 0xb9bcbf, 0xb3211c, 0xd9b21b, 0x2a4f8a].flatMap((c) => [buildCan(c, true), buildCan(c, false)]),
@@ -630,6 +641,9 @@ export function initClutter() {
   };
   return atlas;
 }
+
+// the prototypes (for the overview page .scr/wegmeubilair and the sign tests)
+export const clutterProtos = () => P;
 
 // --- placement ----------------------------------------------------------------
 
@@ -1098,6 +1112,7 @@ export function generateClutter(ctx) {
 
   // B6 (give way) at every arm that gives way, D1 above it at a roundabout;
   // the same arms carry the haaientanden (roadsurface.js).
+  const b1Done = new Set();
   for (const yv of yieldsInCell(map, cx0, cy0, CELL)) {
     const half = (yv.road.width || 6) / 2;
     const rx = yv.uy, ry = -yv.ux;
@@ -1109,6 +1124,18 @@ export function generateClutter(ctx) {
     const face = Math.atan2(yv.uy, yv.ux);
     items.push(item(P.b6, 'signpost', x, y, face));
     if (yv.roundabout) items.push(item(P.d1, null, x, y, face));
+    // B1 (priority road) in front of the junction on the road that has the right of way, once per node
+    if (yv.roundabout || b1Done.has(yv.node)) continue;
+    b1Done.add(yv.node);
+    for (const o of yv.node.arms) {
+      if (!o.enter || o.road === yv.road || o.rank < 2 || o.rank <= yv.rank || o.road.roundabout) continue;
+      const oHalf = (o.road.width || 6) / 2;
+      const bx = yv.node.x + o.ux * (half + 9) + o.uy * (oHalf + (hasSidewalk(o.road) ? 0.9 : 0.5));
+      const by = yv.node.y + o.uy * (half + 9) - o.ux * (oHalf + (hasSidewalk(o.road) ? 0.9 : 0.5));
+      if (solid(map, bx, by) || !clear(bx, by, 0.25) || (map.offStreetLevel && map.offStreetLevel(bx, by))) continue;
+      take(bx, by, 0.25);
+      items.push(item(P.b1, 'signpost', bx, by, Math.atan2(o.uy, o.ux)));
+    }
   }
 
   // Bus lane signs where a bus lane or busway starts.

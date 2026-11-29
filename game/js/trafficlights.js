@@ -702,6 +702,9 @@ export function setTrafficLightGlow(k) {
 // Head geometry in local space: the controlled traffic drives along +X, so
 // the lenses face -X, toward it.
 const POLE_GEO = new THREE.CylinderGeometry(0.07, 0.08, 3.0, 8).translate(0, 1.5, 0);
+// de witte band om de paal (Nederlandse praktijk: zichtbaar in het donker en in de zon), net onder de kast
+const BAND_GEO = new THREE.CylinderGeometry(0.088, 0.088, 0.3, 8).translate(0, 2.55, 0);
+const BAND_MAT = new THREE.MeshLambertMaterial({ color: 0xeeeeea });
 const HOUSING_GEO = new THREE.BoxGeometry(0.28, 1.0, 0.34).translate(0, 3.35, 0);
 const PLATE_GEO = new THREE.BoxGeometry(0.03, 1.22, 0.56).translate(0.155, 3.35, 0);
 const LAMP_GEOS = LAMP_ORDER.map((_, i) => new THREE.CircleGeometry(0.115, 14).rotateY(-Math.PI / 2).translate(-0.145, 3.66 - i * 0.31, 0));
@@ -766,7 +769,7 @@ function buildInstanced(scene) {
     return m;
   };
   instanced = {
-    parts: [mk(POLE_GEO, POLE_MAT), mk(HOUSING_GEO, HOUSING_MAT), mk(PLATE_GEO, HOUSING_MAT), mk(VISOR_GEO, HOUSING_MAT)],
+    parts: [mk(POLE_GEO, POLE_MAT), mk(HOUSING_GEO, HOUSING_MAT), mk(PLATE_GEO, HOUSING_MAT), mk(VISOR_GEO, HOUSING_MAT), mk(BAND_GEO, BAND_MAT)],
     lamps: LAMP_GEOS.map((g) => mk(g, LAMP_MAT)),
     arrowParts: [mk(ARROW_HOUSING_GEO, HOUSING_MAT), mk(ARROW_LAMP_GEO, ARROW_LAMP_MAT)],
     marks: [0, 1].map((k) => mk(arrowGeometry(k), MARK_MAT, turnArrows.filter((a) => a.kind === k).length)),
@@ -883,6 +886,7 @@ export function buildTrafficLightMesh3D() {
   group.add(new THREE.Mesh(HOUSING_GEO, HOUSING_MAT));
   group.add(new THREE.Mesh(PLATE_GEO, HOUSING_MAT));
   group.add(new THREE.Mesh(VISOR_GEO, HOUSING_MAT));
+  group.add(new THREE.Mesh(BAND_GEO, BAND_MAT));
   const lamps = {};
   LAMP_ORDER.forEach((phase, i) => {
     const lamp = new THREE.Mesh(LAMP_GEOS[i], LAMP_OFF[phase]);
