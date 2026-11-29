@@ -12,7 +12,7 @@ export const PLANNEN_AKTE12 = {
   // M02: bij Pand & Poen staat het bord buiten en Sjabbe wacht in de deuropening met twee klanten die doen alsof ze kijken
   pandenpoen: {
     props: [
-      { kind: 'banner', along: 12, side: 0, a: 0, title: 'PAND & POEN', sub: 'Inkoop en verkoop, zonder vragen' },
+      { kind: 'banner', along: 12, side: 0, a: 0, facade: true, title: 'PAND & POEN', sub: 'Inkoop en verkoop, zonder vragen' },
       { kind: 'kist', along: 8, side: -8.5, a: 0.3 }, { kind: 'kist', along: 9.4, side: -9.2, a: -0.2 },
       { kind: 'ton', along: 7, side: 8.8, a: 0 }, { kind: 'vaandel', along: 12, side: -6, a: 0 },
     ],

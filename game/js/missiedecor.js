@@ -16,6 +16,7 @@ import { canvasTex, signBothSides } from './canvastex.js';
 import { hoofdspeler } from './players.js';
 import { buildProp as buildWachtProp } from './wachtprops.js';
 import { isInWater, pointInPolygon } from './util.js';
+import { nearestFacade } from './facadesnap.js';
 import { crowdSpecToWorld, seedFromKey } from './crowdplan.js';
 import { buildCrowd, updateCrowd, disposeCrowd } from './crowd.js';
 
@@ -370,10 +371,16 @@ export function buildMissionDressing(world, kind, at, targetScene = null) {
     if (p.kind === 'banner') {
       const tex = bannerTex(p.title, p.sub);
       const b = signBothSides(4.2, 1.55, new THREE.MeshBasicMaterial({ map: tex }));
-      const q = spot(p.along, p.side) || { x: at.x + ux * p.along + nx * p.side, y: at.y + uy * p.along + ny * p.side }; // het bord blijft altijd staan
+      let q = spot(p.along, p.side) || { x: at.x + ux * p.along + nx * p.side, y: at.y + uy * p.along + ny * p.side }; // het bord blijft altijd staan
+      let ang = a;
+      // (29-11) een bord van een zaak (`facade`) hangt tegen de gevel van het doel, naar de straat gekeerd, niet 12 m voor de speler in de straat
+      if (p.facade && map) {
+        const g = nearestFacade(map, at.x, at.y, { radius: 30, minEdge: 4.6 });
+        if (g) { q = { x: g.x + g.nx * 0.12, y: g.y + g.ny * 0.12 }; ang = g.angle; }
+      }
       const x = q.x, y = q.y;
       b.position.set(x, ground(x, y) + 2.9, y);
-      b.rotation.y = -a + Math.PI / 2;
+      b.rotation.y = -ang + Math.PI / 2;
       group.add(b);
       props.push({ mesh: b, tex });
       continue;

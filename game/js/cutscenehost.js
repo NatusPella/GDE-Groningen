@@ -24,6 +24,7 @@ import { carModel, MIDIBUS_MODEL } from './trafficfleet.js';
 import { propSource, TABLE_SIT } from './cutscenemodels.js';
 import { applyCarry } from './cutscenegrip.js';
 import { DECOR_MAKERS, shadowDisc } from './storyprops.js';
+import { facadeSnapDef } from './facadesnap.js';
 import { compileScene, fitAnchor, resolveTime, shotPoints, roadPathDef } from './cutscript.js';
 import { posesFromScene } from './cutsceneready.js'; // #1354: de camerastanden en acteursplekken voor de poort van tegel-klaar
 import { jumpsFromScene } from './cutscenewarm.js';
@@ -587,9 +588,19 @@ export function playScript(w, def, { lines, duration, anchor, cine = {}, env: en
   // in het ankerframe. De scene wordt één keer bij de start omgezet (niet per frame); de gasten
   // krijgen dezelfde definitie en zetten die met hun eigen kaart opnieuw om.
   let useDef = def, useScene = scene;
+  // een pui of ander decor met een rug staat tegen de echte gevel bij de plek van de scène (facadesnap.js), met de voorkant naar de straat
+  if (!indoors && !real && w && w.map) {
+    try {
+      const gevel = facadeSnapDef(def, at, w.map);
+      if (gevel) { useDef = gevel; useScene = compileScene(gevel, { lines: sceneLines, duration: sceneDur }); }
+    } catch (e) {
+      console.error('cutscript facade', e);
+      useDef = def; useScene = scene;
+    }
+  }
   if (!indoors && w && w.map) {
     try {
-      const routed = roadPathDef(def, at, w.map, { duration: sceneDur });
+      const routed = roadPathDef(useDef, at, w.map, { duration: sceneDur });
       if (routed) {
         useDef = routed;
         useScene = compileScene(routed, { lines: sceneLines, duration: sceneDur });
