@@ -8,6 +8,7 @@
 import { loadLive } from './lib/playtime_live.mjs';
 import { summarizeStory, summarizeTracks, rowsWithoutChains, chapterTotals, CHAPTER_ORDER, prefixOf, milestoneGaps } from './lib/playtime_model.mjs';
 import { CHAIN_STEPS, CHAIN_LOOPBANEN } from '../game/js/career_chains_data.js';
+import { HOOFDLIJN_STREEF_UUR, trafficLight } from './lib/playtime_targets.mjs';
 
 const { table } = loadLive();
 const sum = summarizeStory(table);
@@ -19,7 +20,7 @@ const gapsHoofd = milestoneGaps(rowsWithoutChains(table, CHAIN_STEPS), paceMiles
 
 if (process.argv.includes('--json')) { console.log(JSON.stringify({ ...sum, tracks, chapters: totals, gaps: gaps && { max: gaps.maxGap, list: gaps.gaps } }, null, 1)); process.exit(0); }
 
-const RED = process.stdout.isTTY ? '\x1b[31m' : '', GREEN = process.stdout.isTTY ? '\x1b[32m' : '', OFF = process.stdout.isTTY ? '\x1b[0m' : '';
+const RED = process.stdout.isTTY ? '\x1b[31m' : '', GREEN = process.stdout.isTTY ? '\x1b[32m' : '', YELLOW = process.stdout.isTTY ? '\x1b[33m' : '', OFF = process.stdout.isTTY ? '\x1b[0m' : '';
 const f = (x) => String(x).replace('.', ',').padStart(5);
 const lines = [];
 lines.push('Speelduur van het verhaal (model, uren)', '');
@@ -39,7 +40,12 @@ lines.push('Per hoofdstuk (typisch, uur): ' + CHAPTER_ORDER.filter((c) => c !== 
 if (gaps) lines.push(`Mijlpalen: ${paceMilestones.length}; grootste gat ${gaps.maxGap.toString().replace('.', ',')} uur (grens 3,5).`);
 if (gapsHoofd) lines.push(`Mijlpalen in de hoofdlijn: grootste gat ${gapsHoofd.maxGap.toString().replace('.', ',')} uur (grens 3,5).`);
 const dev = sum.deviation;
-const verdict = `Doel ${sum.target} uur typisch voor alles samen; nu ${sum.main.typ} uur: ${dev >= 0 ? '+' : ''}${dev} uur (${sum.ok ? 'GROEN' : 'ROOD'}). Hoofdlijn ${tracks.hoofdlijn.typ} uur (streef 20), verdieping ${tracks.verdieping.typ} uur.`;
-console.log(lines.join('\n') + '\n' + (sum.ok ? GREEN : RED) + verdict + OFF);
+const verdict = `Doel ${sum.target} uur typisch voor alles samen; nu ${sum.main.typ} uur: ${dev >= 0 ? '+' : ''}${dev} uur (${sum.ok ? 'GROEN' : 'ROOD'}). Verdieping ${tracks.verdieping.typ} uur.`;
+// streefwaarde van de eigenaar (29-11): de hoofdlijn alleen minstens 30 uur typisch; rood/geel/groen, geen exitcode
+const hl = trafficLight(tracks.hoofdlijn.typ, HOOFDLIJN_STREEF_UUR);
+const hlGap = Math.round((tracks.hoofdlijn.typ - HOOFDLIJN_STREEF_UUR) * 10) / 10;
+const verdictHoofd = `Streef hoofdlijn alleen minstens ${HOOFDLIJN_STREEF_UUR} uur typisch; nu ${tracks.hoofdlijn.typ} uur: ${hlGap >= 0 ? '+' : ''}${hlGap} uur (${hl}; geel vanaf 80 procent; alleen een streefwaarde, geen exitcode).`;
+const hlColor = hl === 'GROEN' ? GREEN : hl === 'GEEL' ? YELLOW : RED;
+console.log(lines.join('\n') + '\n' + (sum.ok ? GREEN : RED) + verdict + OFF + '\n' + hlColor + verdictHoofd + OFF);
 void prefixOf;
 process.exit(sum.ok || process.argv.includes('--no-fail') ? 0 : 1);
