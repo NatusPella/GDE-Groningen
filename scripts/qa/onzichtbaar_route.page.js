@@ -7,6 +7,13 @@
 // window.__oz = { route: [[x, y], ...] | null, from: [x, y], to: [x, y], speed, radius, settle, opts }.
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const tapKey = (k, code) => { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: k, code, bubbles: true })); } };
+// Nieuw spel starten zoals de speler (GDE_MENU_TEST laat het startscherm staan; zonder start draait alleen de aantrekkelijke vlucht
+// en volgt het streamen die camera, niet de speler)
+for (let i = 0; i < 240 && !(window.__debug && window.__debug.world); i++) await sleep(500);
+const ss = document.getElementById('start-screen');
+for (let i = 0; i < 120 && !document.body.classList.contains('game-started'); i++) {
+  if (ss && ss.classList.contains('visible') && window.__menuStart) { window.__menuStart('nieuw'); await sleep(2500); } else await sleep(500);
+}
 for (let i = 0; i < 300 && !document.body.classList.contains('game-started'); i++) await sleep(500);
 for (let i = 0; i < 25 && window.__debug && window.__debug.world && window.__debug.world.paused; i++) { tapKey(' ', 'Space'); await sleep(700); }
 const D = window.__debug; const w = D.world; const p = w.player; const map = w.map;
@@ -69,6 +76,8 @@ pts.push(route[route.length - 1]);
 const R = CFG.radius || 0.45;
 const bid = (b) => (b.gid != null ? b.gid : (b.bag || b.osm || '?'));
 const info = (b) => ({ gid: bid(b), name: b.name || null, type: b.type || null, h: b.h, hm: b.hm, landmark: !!b.landmark, dropped: !!b.dropped, walk: !!b.walk, rooms: !!b.rooms, bounds: b.bounds.map((v) => Math.round(v)) });
+// NB: gebouwen in een statische batch (staticbatch3d.js) zijn met een straal niet te raken; de detailmesh bestaat dan wel in de kaart. Een botser telt
+// daarom pas als onzichtbaar zonder detailmesh EN zonder straalraak.
 // pixelproef: een straal vanaf de speler (ooghoogte) naar het dichtstbijzijnde stuk wand; raakt hij iets zichtbaars (detailmesh, batch,
 // verre laag) tot een meter voorbij de wand, dan staat er iets getekend op de plek waar de speler wordt tegengehouden
 const THREE = S3.THREE;
@@ -119,6 +128,7 @@ const t0 = performance.now();
 const tStart = t0;
 // loop het pad aan loopsnelheid (m/s): per frame de afstand voor die frame
 let idx = 0, acc = 0, lastAudit = -99;
+const cover = [];
 const audited = new Map(); // gid -> { info, ok, none, sample }
 const auditAt = (q) => {
   const near = map.buildingsNear(q[0], q[1], CFG.auditR || 40).filter((b) => !audited.has(String(bid(b))) && !b.dropped);
@@ -163,10 +173,15 @@ const walkDone = new Promise((res) => {
         let h = hits.get(key);
         if (!h) { h = { ...info(b), n: 0, at: [Math.round(q[0]), Math.round(q[1])], detail: 0, far: 0, none: 0, t: Math.round(now - tStart) }; hits.set(key, h); }
         h.n++;
-        if (h.n === 1 || h.n % 30 === 0) { const s = shown(b, q); if (s.ray === false) { h.none++; if (!h.sample) h.sample = { at: [Math.round(q[0]), Math.round(q[1])], ...s }; } else h.seenOk = (h.seenOk || 0) + 1; h.lastShown = s; }
+        if (h.n === 1 || h.n % 30 === 0) { const s = shown(b, q); if (s.ray === false && !s.mesh) { h.none++; if (!h.sample) h.sample = { at: [Math.round(q[0]), Math.round(q[1])], ...s }; } else h.seenOk = (h.seenOk || 0) + 1; h.lastShown = s; }
       }
     }
-    if (CFG.audit && idx - lastAudit >= 40) { lastAudit = idx; auditAt(q); }
+    if (CFG.audit && idx - lastAudit >= 40) {
+      lastAudit = idx; auditAt(q);
+      const nb = map.buildingsNear(q[0], q[1], 40);
+      cover.push({ i: idx, at: [Math.round(q[0]), Math.round(q[1])], near: nb.length, mesh: nb.filter((b) => S3.buildingHas(b)).length, detailR: Math.round(S3.dists().buildingDetailR), speed: +S3.dists().speed.toFixed(1) });
+      if (CFG.shots && cover.length % 3 === 1) console.log('[capture] route-' + String(cover.length).padStart(2, '0'));
+    }
     if (idx >= pts.length - 1) res(); else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -192,5 +207,6 @@ return JSON.stringify({
   frames: dts.length, p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: dts.length ? Math.round(dts[dts.length - 1]) : 0,
   hitchCount: hitches.length, hitches: hitches.slice(0, 80),
   blockers: list.length, invisible: list.filter((h) => h.none > 0).map((h) => ({ ...h })), hidden: list.filter((h) => h.lastShown && h.lastShown.hidden).length,
-  allBlockers: list, audited: aud.length, auditMiss: aud.filter((a) => !a.ok),
+  allBlockers: list, cover, audited: aud.length, auditMiss: aud.filter((a) => !a.ok && !a.hasMesh), // geen detailmesh en geen raak: verdacht (een gebatcht gebouw heeft wel een mesh maar geen raakbare geometrie)
+  noMeshSeen: aud.filter((a) => !a.hasMesh).length,
 });
