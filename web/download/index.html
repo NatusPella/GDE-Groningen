@@ -15,16 +15,16 @@
   /* Statische downloadpagina in de huisstijl (DESIGN_SYSTEM.md): papier, inkt, bordgroen en kentekengeel. Geen externe bronnen, geen script nodig. */
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--ds-c-papier, #f5efe0); color: var(--ds-c-inkt, #1d1b17); font: 18px/1.5 'Atkinson Hyperlegible', 'Arial Narrow', Arial, sans-serif; }
+  body { margin: 0; background: var(--ds-c-papier, #f5efe0); color: var(--ds-c-inkt, #1d1b17); font-family: var(--ds-font-zeef-tekst); font-size: 18px; line-height: 1.5; }
   a { color: var(--ds-c-bord, #0e6b3c); }
   a:focus-visible, .dl-knop:focus-visible { outline: 3px solid var(--ds-c-inkt, #1d1b17); outline-offset: 3px; }
   .dl-kop { background: var(--ds-c-bord, #0e6b3c); color: var(--ds-c-wit, #fff); padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .dl-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ds-c-wit, #fff); text-decoration: none; font-family: 'Big Shoulders Display', 'Bebas Neue', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: .02em; text-transform: uppercase; }
+  .dl-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ds-c-wit, #fff); text-decoration: none; font-family: var(--ds-font-logo); font-weight: 800; font-size: 28px; letter-spacing: .02em; text-transform: uppercase; }
   .dl-logo b { background: var(--ds-c-geel, #f9c80e); color: var(--ds-c-inkt, #1d1b17); padding: 0 8px; border: 2px solid var(--ds-c-inkt, #1d1b17); }
   .dl-kop nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
   .dl-kop nav a { color: var(--ds-c-wit, #fff); }
   main { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
-  h1, h2 { font-family: 'Bebas Neue', 'Arial Narrow', Arial, sans-serif; font-weight: 400; line-height: 1.05; letter-spacing: .02em; margin: 0 0 .4em; }
+  h1, h2 { font-family: var(--ds-font-kop); font-weight: 400; line-height: 1.05; letter-spacing: var(--ds-ls-kop); margin: 0 0 .4em; }
   h1 { font-size: clamp(2.4rem, 7vw, 3.8rem); }
   h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
   .dl-lead { font-size: 1.15rem; max-width: 38em; margin: 0 0 18px; }
@@ -113,11 +113,11 @@
       </div>
       <div class="dl-pf pf-macos">
         <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">macOS</a>
-        <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-mac.dmg</code>. Eén bestand voor Apple Silicon en Intel.<small>Open de dmg en sleep het spel naar je map Programma’s.</small></p>
+        <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-mac.dmg</code>. Eén bestand voor Macs met een M-chip en met Intel.<small>Open de dmg en sleep het spel naar je map Programma’s.</small></p>
       </div>
       <div class="dl-pf pf-linux">
         <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Linux</a>
-        <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-linux.AppImage</code> of <code>…-linux.tar.gz</code>.<small>Ook voor de Steam Deck. 64-bit (x64).</small></p>
+        <p><span class="dl-jouw">Voor jouw apparaat</span>Zoek <code>…-linux.AppImage</code> of <code>…-linux.tar.gz</code>.<small>Ook voor Linux-handhelds. 64-bit (x64).</small></p>
       </div>
       <div class="dl-pf pf-android">
         <a class="dl-knop" href="https://github.com/NatusPella/GDE-Groningen/releases/latest" rel="noopener noreferrer">Android</a>
@@ -136,7 +136,7 @@
   <section aria-labelledby="h-eisen">
     <h2 id="h-eisen">Systeemeisen</h2>
     <ul>
-      <li><strong>Besturingssysteem:</strong> Windows 64-bit, macOS (Apple Silicon of Intel), Linux 64-bit of Android 7.0 en nieuwer.</li>
+      <li><strong>Besturingssysteem:</strong> Windows 64-bit, macOS (M-chip of Intel), Linux 64-bit of Android 7.0 en nieuwer.</li>
       <li><strong>Beeld:</strong> een videokaart die 3D aankan (in de browser: WebGL). Zet hardwareversnelling aan als het spel geen 3D kan maken.</li>
       <li><strong>Geheugen:</strong> het spel gebruikt veel geheugen (gemeten ruim 1 tot 3 GB) voor een groot, gedetailleerd gebied. Een nieuwere computer of telefoon loopt prettiger.</li>
       <li><strong>Let op:</strong> er is nog geen vaste minimumlijst; het spel is nog niet op elk apparaat getest.</li>
