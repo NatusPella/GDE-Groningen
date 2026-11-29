@@ -30,6 +30,7 @@
 //   lead     [who, text]: phone message when the step becomes the next one (who: 'T'/'A' or a name)
 //   say      [who, text]: (activity) what the companion says out loud when the step starts
 //   done     [who, text]: phone message when an activity is done (ties it back to the plot)
+//   noSkip   (storyskip.js, 29-11) true: this step can never be skipped (the very last step of the story)
 //   waive    what skipping a requirement step hands out (shops.js grantStoryItem) or 'night'
 //   after    [[from, text], ...]: phone messages after the mission is passed (or skipped)
 //   unlocks  story flag set after the step (e.g. 'jelle' adds Jelle to the phone contacts)
@@ -580,7 +581,7 @@ export const STEPS = [
   M('M30', 'nazomer', 'Het proefbeleg', 'proefbeleg', { built: true, reward: 1500, loopbanen: ['golf'],
     story: { intro: ['M30.1'], outro: ['M30.6'], replay: ['M30.7'] }, scenes: ['M30.1', 'M30.2', 'M30.3', 'M30.4', 'M30.5', 'M30.6', 'M30.7'],
     lead: ['A', 'Het proefbeleg van Bourtange. Zeven vrienden, vier fronten en één bisschop die niet graag wint.'] }),
-  A('F6', 'nazomer', 'De kaart op het luik', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F6' }, { built: true, added: true, scenes: ['F6'], lead: ['A', 'De Vismarkt, ochtend. Ik heb een kaart van de provincie en een stift. Wedstrijd.'] }),
+  A('F6', 'nazomer', 'De kaart op het luik', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F6' }, { built: true, added: true, noSkip: true, scenes: ['F6'], lead: ['A', 'De Vismarkt, ochtend. Ik heb een kaart van de provincie en een stift. Wedstrijd.'] }),
 ];
 
 // what Tammo and Tessa are after, per part ("Wat weten we?")

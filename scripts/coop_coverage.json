@@ -148,7 +148,7 @@
     "unlockgate"
    ],
    "eigenaar": "speler",
-   "gast": "Een overgangsscene is van wie het spel opende; een gast ziet de ondertitels mee. De ontgrendelpoort telt per speler.",
+   "gast": "Een overgangsscene is van wie het spel opende; een gast ziet de ondertitels mee. De ontgrendelpoort telt per speler. Een missie of stap overslaan (storyskip) raakt alleen het eigen verhaal van wie het doet; een gast in de missie van de gastheer stapt eerst uit.",
    "beloning": "Geen; een gast verliest niets.",
    "wegval": "Niets te herstellen: de poort leest de eigen progress.",
    "test": [
