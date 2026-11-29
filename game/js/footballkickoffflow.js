@@ -1,6 +1,6 @@
 // De start van een voetbalwedstrijd als korte stappenflow (29-11, melding eigenaar: "De UI voor de start is niet te volgen").
-// Puur: geen DOM, geen opslag, geen three.js (scripts/football_start_test.mjs). Dit bestand beslist WAT er na elke druk gebeurt en WAT er op elk scherm staat;
-// footballstartui.js tekent het en voetbal.js bedraadt het.
+// Puur: geen DOM, geen opslag, geen three.js (scripts/football_kickoff_test.mjs). Dit bestand beslist WAT er na elke druk gebeurt en WAT er op elk scherm staat;
+// footballkickoffui.js tekent het en voetbal.js bedraadt het.
 //
 // De flow (solo, vanaf de spelerspoort):
 //   kaart  ->  [uitleg, alleen de eerste keer]  ->  aftrap (de opstelling met een Doorgaan-toets, dan het aftellen 3-2-1, dan de aftrap)

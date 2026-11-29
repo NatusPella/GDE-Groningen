@@ -1,11 +1,11 @@
 // De start van een voetbalwedstrijd (29-11): de stappenflow is kort, heeft geen dode einden, back en doorgaan werken overal, elk scherm blijft binnen zijn tekstlimiet,
 // alles is met toetsenbord, controller en aanraking te bedienen, en het aftellen volgt de klok zonder dubbele sprongen.
-//   node scripts/football_start_test.mjs
+//   node scripts/football_kickoff_test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as F from '../game/js/footballstartflow.js';
-import { schermHtml, hulpbalkHtml, aftelHtml } from '../game/js/footballstartui.js';
+import * as F from '../game/js/footballkickoffflow.js';
+import { schermHtml, hulpbalkHtml, aftelHtml } from '../game/js/footballkickoffui.js';
 import { UITLEG } from '../game/js/voetbalstatus.js';
 import { resolveAction } from '../game/js/hintregistry.js';
 import { STIJLEN, FORMATEN, formationNames, TEAMS } from '../game/js/voetbalrules.js';
@@ -134,7 +134,7 @@ kort(uk.titel, L.titel, 'uitlegtitel'); kort(uk.vraag, L.vraag, 'uitlegvraag');
 ok(uk.knoppen.length === 2 && uk.knoppen[0].primair, 'de automatische uitleg heeft Aftrap en Terug');
 ok(F.uitlegKaartModel(UITLEG, false).knoppen.length === 1, 'de opgeroepen uitleg heeft alleen Begrepen');
 // geen echte merken of clubs in de teksten van de flow
-const alleTeksten = read('game/js/footballstartflow.js') + read('game/js/footballstartui.js');
+const alleTeksten = read('game/js/footballkickoffflow.js') + read('game/js/footballkickoffui.js');
 ok(!/FC Groningen|Euroborg stadion|Ajax|Feyenoord|PSV|FIFA|UEFA/i.test(alleTeksten.replace(/Euroborg/g, '')), 'geen echte clubs of merken in de flowteksten');
 
 // ---------- 3. toetsen, cursor en focusbaarheid (controller_nav-stijl) ----------
@@ -211,15 +211,15 @@ ok(F.springNaar('intro', 0.04, 7, 9) === null && F.springNaar('spel', 3, 9, 9) =
 }
 
 // ---------- 5. de bedrading en de stijl ----------
-const vb = read('game/js/voetbal.js'), css = read('game/js/footballstart.css'), idx = read('game/index.html');
+const vb = read('game/js/voetbal.js'), css = read('game/js/footballkickoff.css'), idx = read('game/index.html');
 ok(/maakStartUi\(/.test(vb) && /viaKaart: true/.test(vb) && /startStand\(/.test(vb) && /springNaar\(/.test(vb), 'voetbal.js start de flow en het aftellen');
 ok(/toonStartkaart\(w, 'voetbal', \{ record: recText\(\) \}\)/.test(vb) && /!viaKaart/.test(vb), 'de oude startkaart komt niet over de opstelling als je via de kaart start');
-ok(/footballstart\.css/.test(idx), 'index.html laadt footballstart.css');
-ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'footballstart.css gebruikt geen kleur buiten de tokens');
-ok(!/font-size:\s*\d+px/.test(css), 'footballstart.css gebruikt alleen tekstgroottes uit de tokens');
+ok(/footballkickoff.css/.test(idx), 'index.html laadt footballkickoff.css');
+ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'footballkickoff.css gebruikt geen kleur buiten de tokens');
+ok(!/font-size:\s*\d+px/.test(css), 'footballkickoff.css gebruikt alleen tekstgroottes uit de tokens');
 ok(/min-height: var\(--ds-hoogte-knop\)|ds-z-knop/.test(css + schermHtml(F.kaartModel(v0, ctx))), 'de knoppen zijn .ds-z-knop (minstens aanraakgrootte)');
 ok(/@media \(max-width: 640px\)/.test(css) && /prefers-reduced-motion/.test(css), 'er is een kleine-schermen- en een rustige-beweging-regel');
-ok(!/coop|Samen spelen|multiplayer/i.test(read('game/js/footballstartflow.js').replace(/\/\/[^\n]*/g, '')), 'de flow zelf kent geen netwerk: wat een gast ziet bepaalt voetbal.js');
+ok(!/coop|Samen spelen|multiplayer/i.test(read('game/js/footballkickoffflow.js').replace(/\/\/[^\n]*/g, '')), 'de flow zelf kent geen netwerk: wat een gast ziet bepaalt voetbal.js');
 ok(FORMATEN.klein.n === 5 && FORMATEN.groot.n === 11, 'de formaten zijn 5 en 11 tegen');
 
 console.log(`${n} controles, ${fails} fout${fails === 1 ? '' : 'en'}`);

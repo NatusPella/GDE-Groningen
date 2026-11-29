@@ -41,8 +41,8 @@ import {
   makeMatch, tikWedstrijd, zetTactiek, verlaatVoetbal, uitslagVoetbal, medailleUitRij, liveVoetbal, makeFootballMirror, voerInVoetbal, tikVoetbalSpiegel,
 } from './voetbalmatch.js';
 import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, UITLEG, toetsGroepenHtml } from './voetbalstatus.js';
-import { maakStartUi, makeCountdown } from './footballstartui.js';   // de start als korte stappenflow (29-11): kaart, aanpassen, uitleg, opstelling, aftellen
-import { startStand, springNaar } from './footballstartflow.js';
+import { maakStartUi, makeCountdown } from './footballkickoffui.js';   // de start als korte stappenflow (29-11): kaart, aanpassen, uitleg, opstelling, aftellen
+import { startStand, springNaar } from './footballkickoffflow.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
 import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling, herhalingShot, nextMode, MODE_NAMES } from './voetbalregie.js';
 import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
@@ -374,7 +374,7 @@ function interact(w) {
   return true;
 }
 
-// --- het keuzescherm (solo): de startflow (footballstartflow.js, footballstartui.js) ------------------------------------------------------------------------------
+// --- het keuzescherm (solo): de startflow (footballkickoffflow.js, footballkickoffui.js) ------------------------------------------------------------------------------
 // De wedstrijdkaart met één hoofdknop (Aftrap), Aanpassen voor wie iets anders wil (één vraag per scherm; de keuze blijft staan op dit apparaat) en, de eerste keer, de uitleg van de besturing.
 // Het oude keuzescherm (acht opties op twee pagina's in de HUD-regel) is hiermee vervangen.
 function startContext(v) {
@@ -582,7 +582,7 @@ function updateGame(w, dt) {
   if (w.input.wasPressed('3')) { w.input.consume('3'); const tv = leesTv(); tv.camera = nextMode(g.regie.modus); g.regie.modus = tv.camera; schrijfTv(tv); g.cam = null; w.addMessage(MODE_NAMES[tv.camera], 2.5); }
   if (g.faseVorig !== g.sim.fase) { g.faseVorig = g.sim.fase; g.faseSinds = 0; } else g.faseSinds += dt;
   g.sindsSprong = (g.sindsSprong == null ? 9 : g.sindsSprong) + dt;
-  if (!g.online && (w.input.wasPressed('f') || w.input.wasPressed(' '))) { // de opstelling slaat naar het aftellen, het aftellen naar de aftrap, de rust en het einde meteen door (footballstartflow.js springNaar)
+  if (!g.online && (w.input.wasPressed('f') || w.input.wasPressed(' '))) { // de opstelling slaat naar het aftellen, het aftellen naar de aftrap, de rust en het einde meteen door (footballkickoffflow.js springNaar)
     const fs = g.sim.fase, sprong = fs === 'intro' ? springNaar(fs, g.sim.faseT, g.faseSinds, g.sindsSprong) : null;
     if (sprong != null) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, sprong); g.sindsSprong = 0; }
     else if ((fs === 'rust' || fs === 'eind') && magOverslaan(fs, g.faseSinds)) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, 0.05); }
@@ -664,7 +664,7 @@ function tvTik(w, dt) {
   if (sim.fase === 'eind' && g.eindT < 0) g.eindT = g.t;
   if (sim.fase === 'eind' && !g.mvpGezegd && g.t - g.eindT > 3.5 && !sim.spiegel) { g.mvpGezegd = true; const mvp = matchMvp(sim); if (mvp) commentMvp(g.com, mvp.naam); }
   let paneel = null, hint = null;
-  // de start: eerst de opstelling, dan 3, 2, 1 en "Aftrap!" (footballstartflow.js startStand); een gast ziet de opstelling en de aftrap, het aftellen volgt de klok van de host niet
+  // de start: eerst de opstelling, dan 3, 2, 1 en "Aftrap!" (footballkickoffflow.js startStand); een gast ziet de opstelling en de aftrap, het aftellen volgt de klok van de host niet
   const tel = g.online === 'gast' ? null : startStand(sim.fase, sim.faseT, g.faseSinds || 0), telNu = !!tel && tel.soort === 'tel';
   if (telNu) g.telGezien = true;
   if (sim.fase === 'spel') g.aftrapGetoond = true;

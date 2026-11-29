@@ -1,11 +1,11 @@
 // De schermen van de voetbalstart (29-11): de wedstrijdkaart, de lijst Aanpassen, de keuzeschermen en de uitleg van de besturing, plus het grote aftellen.
-// De HTML komt uit pure functies (scripts/football_start_test.mjs); wat een druk doet staat in footballstartflow.js. Alleen ds-tokens en .ds-z-componenten
-// (footballstart.css). Toetsplaatjes zijn {TOKEN}s: keycap.js maakt er een toets van en glyphs.js zet er op een controller zijn knop voor in (data-pad-ctx
+// De HTML komt uit pure functies (scripts/football_kickoff_test.mjs); wat een druk doet staat in footballkickoffflow.js. Alleen ds-tokens en .ds-z-componenten
+// (footballkickoff.css). Toetsplaatjes zijn {TOKEN}s: keycap.js maakt er een toets van en glyphs.js zet er op een controller zijn knop voor in (data-pad-ctx
 // zegt in welke situatie: de hulpbalk hoort bij het keuzescherm ('minigame'), de uitleg bij de wedstrijd ('voetbal')).
 import { keyTextHtml } from './keycap.js';
 import { uitlegModel, uitlegHtml } from './uitleg.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { stap, nieuweFlow, kaartModel, aanpasModel, keuzeModel, uitlegKaartModel, pasKeuzeToe, cursorLijst, cursorStart, toetsNaarActie, actieVan, TOETSEN } from './footballstartflow.js';
+import { stap, nieuweFlow, kaartModel, aanpasModel, keuzeModel, uitlegKaartModel, pasKeuzeToe, cursorLijst, cursorStart, toetsNaarActie, actieVan, TOETSEN } from './footballkickoffflow.js';
 
 export const STARTSITUATIE = 'minigame';   // de besturing van het pad zolang het keuzescherm open staat (w.minigameUntil)
 

@@ -1,4 +1,4 @@
-/* De start van een voetbalwedstrijd (footballstartui.js, footballstartflow.js; 29-11): één kaart per stap boven een gedempte wereld, en het grote aftellen.
+/* De start van een voetbalwedstrijd (footballkickoffui.js, footballkickoffflow.js; 29-11): één kaart per stap boven een gedempte wereld, en het grote aftellen.
    Alleen ds-tokens en .ds-z-componenten; klassen met het voorvoegsel vbs-. Een scherm = één vraag, grote letters, de hoofdknop eerst en altijd even groot. */
 .vbs { position: fixed; inset: 0; z-index: 7000; display: grid; place-items: center; padding: var(--ds-s-4); overflow-y: auto; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
 .vbs-kaart.ds-z-kaart { width: min(calc(var(--ds-s-8) * 9), 100%); gap: var(--ds-s-4); padding: 0 0 var(--ds-s-4); }
@@ -38,7 +38,7 @@
 .vbs-hulp { margin: 0; padding: 0 var(--ds-s-5); font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); text-align: center; }
 /* het aftellen: groot en in het midden, boven de wereld, zonder iets te vangen */
 .vbs-aftellen { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
-.vbs-tel { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-moment-getal); line-height: 1; color: var(--ds-c-creme); text-shadow: var(--ds-misdruk), 0 var(--ds-s-1) 0 color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); animation: vbs-pop 0.9s var(--ds-ease) both; }
+.vbs-tel { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-moment-getal); line-height: 1; color: var(--ds-c-creme); text-shadow: var(--ds-misdruk), 0 var(--ds-s-1) 0 color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); animation: vbs-pop 0.9s var(--ds-ease) both; } /* ds3-dwell: verblijf, het getal blijft bijna een seconde staan */
 .vbs-tel--aftrap { font-size: calc(var(--ds-t-moment-getal) * 0.6); color: var(--ds-c-licht-groen); }
 @keyframes vbs-pop { 0% { opacity: 0; transform: scale(1.7); } 25% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: scale(0.92); } }
 @media (prefers-reduced-motion: reduce) { .vbs-tel { animation: none; } }
