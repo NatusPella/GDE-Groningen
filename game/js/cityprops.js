@@ -23,6 +23,7 @@ import { readClock, terraceShare } from './dailyrhythm.js';
 import { registerTerraceSlots, unregisterTerraceSlots, claimLive, zitterLive } from './terraceseats.js';
 import { registerOutdoorSeats, unregisterOutdoorSeats, seatsOfCell } from './sitspots.js'; // de bankjes en terrasstoelen als zitplek voor de speler (#1400)
 import { applyInteriorCut } from './interiorcut3d.js';
+import { terraceChairGeometry, terraceTableGeometry, terraceParasolGeometry, addStallWares } from './marketprops.js'; // terrasstel en marktwaren met de vorm die je op 3 m verwacht (29-11)
 import { propGeometry, fietsenrekGeometry } from './propmodels3d.js'; // bank, afvalbak en fietsenrek: het ene register (propregister.js)
 
 // Ambient city life: benches, bins, bike racks, café terraces, market stalls,
@@ -110,37 +111,10 @@ function buildOmafiets(color) {
 
 function buildRackRail(n) { return fietsenrekGeometry(n); }
 
-function buildTable() {
-  const B = new GeoBuilder(1);
-  B.geo(new THREE.CylinderGeometry(0.36, 0.36, 0.035, 10), composeMatrix(0, 0.73, 0), 0xd8d4cc);
-  B.geo(tubeGeometry([0, 0, 0], [0, 0.72, 0], 0.03), null, 0x2b2f2a);
-  B.geo(new THREE.CylinderGeometry(0.22, 0.24, 0.03, 8), composeMatrix(0, 0.015, 0), 0x2b2f2a);
-  B.geo(new THREE.CylinderGeometry(0.04, 0.035, 0.12, 6), composeMatrix(0.1, 0.81, 0.05), 0xe8e2d0);
-  return B.build();
-}
-
-function buildChair(color) {
-  const B = new GeoBuilder(1);
-  B.box(0, 0.45, 0, 0.4, 0.04, 0.4, color);
-  B.box(0.2, 0.68, 0, 0.04, 0.42, 0.38, color);
-  for (const [dx, dz] of [[0.17, 0.17], [-0.17, 0.17], [0.17, -0.17], [-0.17, -0.17]]) {
-    B.geo(tubeGeometry([dx, 0, dz], [dx, 0.44, dz], 0.015, 0.015, 4), null, 0x2b2f2a);
-  }
-  return B.build();
-}
-
-function buildParasol(color) {
-  const B = new GeoBuilder(1);
-  B.geo(tubeGeometry([0, 0, 0], [0, 2.35, 0], 0.035), null, 0xd8d4cc);
-  B.geo(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 8), composeMatrix(0, 0.04, 0), 0x3a3b3f);
-  B.geo(new THREE.ConeGeometry(1.5, 0.45, 8, 1, true), composeMatrix(0, 2.2, 0), color);
-  B.geo(new THREE.CylinderGeometry(1.5, 1.5, 0.14, 8, 1, true), composeMatrix(0, 1.92, 0), color);
-  return B.build();
-}
-
+const buildTable = terraceTableGeometry, buildChair = terraceChairGeometry, buildParasol = terraceParasolGeometry;
 const PRODUCE = [0xb8352a, 0x6f9a3a, 0xd98a2b, 0xe0c24a, 0x7a3b5a, 0x9ab84a, 0xc9a07a];
 
-function buildStall(stripe, seed) {
+function buildStall(stripe, seed, ware = 0) {
   const rng = new SeededRng(seed);
   const B = new GeoBuilder(1);
   const W = 2.8, D = 1.9, H = 2.25;
@@ -155,7 +129,8 @@ function buildStall(stripe, seed) {
   B.box(D / 2 + 0.17, H - 0.42, 0, 0.02, 0.3, W + 0.02, stripe);
   B.box(0.45, 0.45, 0, 0.8, 0.9, W - 0.1, 0x6e4a2f);
   B.box(0.45, 0.91, 0, 0.84, 0.02, W - 0.05, 0xd6cab0);
-  for (let i = 0; i < 6; i++) {
+  if (ware > 0) addStallWares(B, ware, rng, W);
+  else for (let i = 0; i < 6; i++) {
     const z = -W / 2 + 0.3 + (i % 3) * 0.95 + rng.range(-0.05, 0.05);
     const x = i < 3 ? 0.65 : 0.25;
     const c = PRODUCE[Math.floor(rng.next() * PRODUCE.length)];
@@ -194,6 +169,8 @@ function buildFenceSection() {
   return B.build();
 }
 
+// De prototypes van de stadsprops (grote markt, terrassen, rekken), voor de kwaliteitsaudit en de beeldpagina (29-11).
+export function cityPropProtos() { if (!protos) initProtos(); return protos; }
 function initProtos() {
   const bikeColors = [0x1e1e1e, 0x1e1e1e, 0x23324a, 0x2f4a3a, 0x5a2a24, 0x3a3b3f];
   protos = {
@@ -204,7 +181,7 @@ function initProtos() {
     table: buildTable(),
     chairs: [0x2f4a3a, 0x6b2a24, 0x23324a].map(buildChair),
     parasols: [0xe6e1d6, 0x8f2f2a, 0x2f5a3f, 0xc99a3a].map(buildParasol),
-    stalls: [0x8f2f2a, 0x2f5a3f, 0x23428a, 0xc99a3a].map((c, i) => buildStall(c, 17 + i * 31)),
+    stalls: [0x8f2f2a, 0x2f5a3f, 0x23428a, 0xc99a3a].map((c, i) => buildStall(c, 17 + i * 31, i)),   // groente, kaas, vis, bloemen
     sunkenBike: buildSunkenBike(),
     vangrail: buildGuardrail(),
     hek: buildFenceSection(),

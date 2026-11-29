@@ -8,7 +8,7 @@ import {
 } from './countryfield.js';
 import { SkinBuilder, vcMaterial, tubeGeometry, loftGeometry, markShared, composeMatrix } from './pixelart3d.js';
 import { buildChickenMesh3D, buildCowMesh3D, buildSheepMesh3D, sheepVariantOf, buildDuckMesh3D, buildGooseMesh3D, animateWildlifeMesh3D, runOverAnimal, poseDeadAnimal, zetBlik, withLods, gooseBodyY } from './wildlife.js';
-import { buildAnimalModel, preloadAnimalModels } from './animalmodels.js';
+import { buildAnimalModel, preloadAnimalModels, animalModelReady, PASTURE_MODEL_IDS } from './animalmodels.js';
 import { distToVehicleBody } from './vehicle.js';
 import * as M3 from './countrymodels.js';
 import {
@@ -199,7 +199,25 @@ const KINDS = {
 // Dieren zonder instanced variant (klein, of van een model dat pas laadt): alleen als huid, dus binnen SKIN_R.
 const SKIN_ONLY = new Set(['chicken', 'alpaca']);
 
+// 29-11 (kwaliteit): koeien en paarden zijn de Quaternius-modellen (animalmodels.js: ca. 2200 driehoeken met kop, oren, hoeven en
+// vacht, clipanimatie) zodra die geladen zijn; tot dan en voor de eigen soorten (schaap, kip, eend, gans) de eigen bouw. De sleutel
+// begint met 'P:' voor een pakketmodel. De ezel (variant HORSE_DONKEY) is het ezelmodel, de pony (HORSE_PONY) het paard op 0,72,
+// de grijze paarden het witte paard. De eigen koe- en paardbouw blijft voor de rest van het spel (politiepaard, melkminigame, erf).
+const PACK_PONY_SCALE = 0.72;
+let packsAsked = false;
+function packOf(a) {
+  let id = null;
+  if (a.kind === 'cow') id = 'koe';
+  else if (a.kind === 'horse') id = a.variant === HORSE_DONKEY ? 'ezel' : (a.variant === 2 || a.variant === 7) ? 'paard_wit' : 'paard';
+  if (!id) return null;
+  if (!packsAsked) { packsAsked = true; preloadAnimalModels([...PASTURE_MODEL_IDS, 'ezel']); }
+  return animalModelReady(id) ? { id, scale: a.kind === 'horse' && a.variant === HORSE_PONY ? PACK_PONY_SCALE : 1 } : null;
+}
+const packKey = (p) => `P:${p.id}:${p.scale}`;
+
 function animalKey(a) {
+  const pk = packOf(a);
+  if (pk) return packKey(pk);
   if (a.kind === 'cow') return (a.variant === 'red' ? 'cowred' : 'cow') + (Math.floor(a.bobSeed * 1000) % 4);
   if (a.kind === 'horse') return 'horse' + a.variant;
   if (a.kind === 'chicken') return 'chicken' + a.variant;
@@ -208,6 +226,8 @@ function animalKey(a) {
 }
 
 function buildAnimalMesh(a) {
+  const pk = packOf(a);
+  if (pk) { const g = buildAnimalModel(pk.id); g.scale.setScalar(pk.scale); return g; }
   switch (a.kind) {
     case 'cow': return buildCowMesh3D(a.bobSeed, a.variant === 'red');
     case 'sheep': return buildSheepMesh3D(sheepVariantOf(a.bobSeed));
@@ -220,6 +240,17 @@ function buildAnimalMesh(a) {
 }
 
 function templateGeometry(key) {
+  if (key.startsWith('P:')) {
+    const [, id, sc] = key.split(':');
+    const g = buildAnimalModel(id);
+    let mat = null;
+    g.traverse((o) => { if (o.isSkinnedMesh && !mat) mat = o.material; });
+    // de kudde ver weg: LOD 1 in de rusthouding, met de normalisatie (draai, maat, voeten op de grond) in de hoekpunten gebakken
+    const inner = g.userData.inner;
+    inner.updateMatrix();
+    const geo = markShared(g.userData.lod.geos[1].clone().applyMatrix4(inner.matrix));
+    return { geo, mat, scale: +sc };
+  }
   const probe = { kind: 'cow', variant: null, bobSeed: 0 };
   if (key.startsWith('cowred')) Object.assign(probe, { variant: 'red', bobSeed: (+key.slice(6)) / 1000 });
   else if (key.startsWith('cow')) probe.bobSeed = (+key.slice(3)) / 1000;
@@ -909,6 +940,7 @@ function makePool(geo, mat, cap, shadow) {
   return mesh;
 }
 
+export { templateGeometry as herdTemplateGeometry };   // voor de beeldpagina en de kwaliteitstest
 function herdPool(key) {
   let p = S.herdPools.get(key);
   if (!p) {

@@ -2382,6 +2382,7 @@ export function animateWildlifeMesh3D(mesh, a, time) {
 function animateKind(mesh, a, time) {
   const ud = mesh.userData;
   if (a.dead) { poseDeadAnimal(mesh, a); return; }
+  if (ud.animalModel) { animateAnimalModel(mesh, a, time); return; }   // een pakketmodel (ook koe en paard op de weide, countryside.js)
   switch (a.kind) {
     case 'seagull': animateSeagull(mesh, a, time); return;
     case 'pigeon': animatePigeon(mesh, a, time); return;
