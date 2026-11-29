@@ -535,7 +535,8 @@
     "jellebaas",
     "chaintrucks*",
     "sponsorpanden",
-    "parcelcare"
+    "parcelcare",
+    "parceloutline"
    ],
    "eigenaar": "speler",
    "gast": "Eigen bezit in de eigen progress; medespelers zien jouw percelen als gekleurde omtrek met naam (ID-verzameling); een gast kan op andermans perceel meewerken voor loon.",
