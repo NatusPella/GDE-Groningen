@@ -37,6 +37,8 @@ import { groepAkkoord, meerSpelers } from './coopgroep.js';
 import { coopLoadTekst, coopActieTekst, COOP_LOAD_FAIL, COOP_ACTIE_FAIL, runCoopLoad, runCoopStop } from './cooploadrules.js';
 import { getClockText } from './clocktext.js';
 import { openCardLog } from './hudcards.js';
+import { missedNotices } from './notifyqueue.js';
+import { missedNoticeLines } from './notifydirector.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { VERSION, BUILD_DEV } from './version.js';
 import { loadChangelogVersions, allVersionsHtml, overBodyHtml, newsOnStart, CREDITS_HTML, LICENSES_HTML } from './over.js';
@@ -877,8 +879,10 @@ ${keyReuseHtml()}
       ${toggle('uitlegIconen', 'Uitleg met iconen en animatie', 'Korte stappen met een toets of icoon en een kleine animatie in plaats van een lap tekst; uit is de oude tekstuitleg')}
       ${picker('qteStand', 'Quicktime-events', [['makkelijk', 'Makkelijk'], ['normaal', 'Normaal'], ['overslaan', 'Overslaan']], 'Makkelijk: langere tijd, minder drukken en een poging extra. Overslaan: het verhaal gaat meteen door. Per speler')}
       ${picker('readingTime', 'Leestijd van uitleg', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['geen', 'Geen timer']], 'Hoe lang tip- en uitlegkaarten blijven staan; bij "geen timer" wacht een uitlegkaart op een klik of {ENTER}')}
+      ${picker('notifyLevel', 'Meldingen', [['veel', 'Veel'], ['normaal', 'Normaal'], ['weinig', 'Weinig'], ['belangrijk', 'Alleen belangrijk']], 'Hoeveel meldingen er tijdens het spelen in beeld komen; ze komen gespreid. Gevaar en politie komen altijd. Wat je mist staat in het logboek')}
       <div class="m-gh"><span>Terugkijken</span></div>
       <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="m-bg" data-card-log>Openen</button></div>
+      <details class="pm-errfold" data-missed-fold><summary>Gemiste meldingen <span class="mut" data-missed-count></span></summary><ol class="pm-errlog" data-missed-notices></ol></details>
       <div class="m-li pm-row">${rowName('Uitleg opnieuw tonen', 'Alle uitlegkaarten, contexthints en geleerde toetshints beginnen weer als nieuw')}<button type="button" class="m-bg" data-hints-reset>Opnieuw</button></div>`, `${pane('Hints & uitleg', 'Hulp in beeld', '<p>Toetshints en korte tips voor nieuwe spelers. Je kunt ze altijd uitzetten.</p>')}`)}
     ${tab('online', `<div class="pm-online" data-online-instelling></div>`, `${pane('Samen spelen', 'Je naam en je akkoord', '<p>Alleen bij Samen spelen gaat er iets naar buiten. Hier pas je je naam aan (andere spelers zien hem) of trek je je akkoord in; bij Samen spelen vraagt het spel er dan opnieuw om.</p>')}`)}
     ${tab('a11y', `
@@ -2573,6 +2577,17 @@ function renderErrorLog() {
 }
 onErrorLogChange(() => renderErrorLog());
 
+// Pauze > Instellingen > Hints & uitleg: de laatste 30 meldingen die je niet gekregen hebt (te laat, of uit door de instelling Meldingen).
+function renderMissedNotices() {
+  const list = root && root.querySelector('[data-missed-notices]');
+  if (!list) return;
+  const lines = missedNoticeLines(missedNotices());
+  const count = root.querySelector('[data-missed-count]');
+  if (count) count.textContent = lines.length ? `(${lines.length})` : '';
+  list.textContent = '';
+  for (const l of lines.length ? lines : ['Niets gemist.']) { const li = document.createElement('li'); li.textContent = l; if (!lines.length) li.className = 'none'; list.appendChild(li); }
+}
+
 function showSubtab(of, name) {
   const subs = subsOf(of);
   if (SUB_ALIAS[of] && SUB_ALIAS[of][name]) name = SUB_ALIAS[of][name];
@@ -3151,6 +3166,7 @@ function setOpen(value, name = HOME, how = 'direct') {
   }
   open = value;
   setPauseMenuOpen(value);
+  if (open) renderMissedNotices();
   if (open && isShopOpen()) closeShopMenu();
   // audio.js muffles the world and the radio behind the unfolded phone
   if (world) world.menuMuffle = open && !prestart;

@@ -62,7 +62,7 @@ export function updateCityDay(dt, w) {
   if (!cd || isGast(w)) return;
   if (cd.queue.length) {
     cd.t += dt;
-    while (cd.queue.length && cd.queue[0].at <= cd.t) { const q = cd.queue.shift(); w.addMessage(q.text, REGEL_S, { kind: 'tip', kicker: q.kicker }); }
+    while (cd.queue.length && cd.queue[0].at <= cd.t) { const q = cd.queue.shift(); w.addMessage(q.text, REGEL_S, { kind: 'tip', kicker: q.kicker, category: 'informational' }); }
     if (!cd.queue.length) cd.t = 0;
     return;
   }

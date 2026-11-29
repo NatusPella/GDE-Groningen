@@ -124,4 +124,12 @@ export function createDirector({ levelOf = () => DEFAULT_LEVEL, logMax = LOG_MAX
 
 // Dutch label of a reason in the log
 export const REASON_LABEL = Object.freeze({ verlopen: 'te laat', onderdrukt: 'uit door de instelling', samengevoegd: 'samengevoegd', afgekapt: 'vervangen' });
-export const LEVEL_LABEL = Object.freeze({ veel: 'Veel', normaal: 'Normaal', weinig: 'Weinig', belangrijk: 'Alleen belangrijk' });
+
+// The lines of the log for the menu: "Tekst (reden)", newest first, at most 30. Pure, so the test needs no DOM.
+export function missedNoticeLines(log) {
+  return (Array.isArray(log) ? log : []).slice(0, LOG_MAX).map((e) => {
+    const t = String(e.text || '').replace(/s+/g, ' ').trim();
+    const why = REASON_LABEL[e.reason];
+    return why ? `${t} (${why})` : t;
+  }).filter(Boolean);
+}

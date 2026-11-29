@@ -73,7 +73,7 @@ import { storyWaiting, missionOnMap, getGoal } from './goal.js';
 import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, navColor, NAV_ROL, GLYPH } from './navtarget.js';
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
-import { enqueueNotice, runNoticeQueue } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
+import { enqueueNotice, runNoticeQueue, registerNoticeHold } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
 import { bindSighting, announceSighting, sightingShowing } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
@@ -866,6 +866,8 @@ function sense(dt, world) {
   }
 }
 
+// Een hoog-intensief moment (achtervolging, gevecht, race, uitdaging): geen niet-kritieke melding (notifydirector.js); gevaar, politie en missie gaan door.
+registerNoticeHold('intensity', () => hudNow.busy);
 const isBusy = (world) => world.wanted > 0 || nowS() - S.fightAt < 5 || !!(world.mission && world.mission.phase === 'active' && world.mission.raceHud) || !!world.challengeHud;
 const isDialogue = () => document.body.classList.contains('hud-call-on') || heldBack();
 

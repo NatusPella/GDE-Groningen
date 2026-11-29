@@ -197,7 +197,7 @@ function fromMessage(text, dur, opts = {}) {
   const c = classify(text, opts);
   if (!c) return;
   if (!opts.exact && menuMelding(text)) return; // pauzemenu of kaart open: de melding staat direct in beeld, niet pas na Escape (#435)
-  showCard(world, { ...c, text, duration: dur, key: opts.key || text, say: opts.say, kicker: opts.kicker, important: opts.important, missie: opts.missie });
+  showCard(world, { ...c, text, duration: dur, key: opts.key || text, say: opts.say, kicker: opts.kicker, important: opts.important, missie: opts.missie, category: opts.category });
 }
 
 // spec: { kind, title, body | text, bodyHtml, duration, key, icon, kicker, voice: false }
@@ -226,6 +226,7 @@ function cardNotice(card) {
   return {
     key,
     surface: 'card',
+    category: card.spec.category, // de bron mag zijn categorie zelf zeggen (stadsnieuws: informatief), anders volgt ze de soort (notifydirector.js)
     text: card.text,
     duration: card.secs,
     // tips vervallen na TIP_WAIT s wachten (ook de belangrijke: TIP_WAIT_KEEP); `keep` telt voor een tip niet (notifyqueue: soft)
