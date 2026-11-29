@@ -2,6 +2,7 @@ import { vcMaterial } from './pixelart3d.js';
 import { onSettingsChange } from './settings.js';
 import { shaderTable, SHOP_KINDS } from './winkelkit.js';
 
+import { GLASS_FAR_LIT_GAIN } from './windowglow.js';
 import { PANE_HOME, PANE_GROUND, PANE_SHOP, PANE_OFFICE, paneUV } from './paneuv.js';
 
 // Window glass with interior mapping: every pane shows a fake room (ray/box
@@ -540,6 +541,9 @@ vec3 igInterior(IgPane q, vec3 N, vec3 V, float dist, out float fres) {
     fE += DAY * dayI * (0.12 + 0.5 * exp(-D * 0.5)) * 0.8;
     fE += vec3(0.003, 0.0035, 0.005) + vec3(0.030, 0.032, 0.045) * night * (1.0 - lit) * (0.45 + 0.55 * exp(-D * 0.6));
     flatCol = (shop ? tone * tone : wallC) * fE * 0.75 + lampCol * lampI * 0.12;
+    // a lit pane keeps glowing as strongly as the far LOD's window (farlod.js) once the room is gone: before, it fell to a dim tone and the
+    // windows vanished in the 100 to 150 m where the detail building takes over from the far copy (windowglow.js, one source for both)
+    flatCol += lampCol * lit * ${GLASS_FAR_LIT_GAIN.toFixed(3)};
     if (igFar >= 1.0) return flatCol;
   }
   vec3 b0 = vec3(-RW * 0.5, fY, 0.0), b1 = vec3(RW * 0.5, cY, D);

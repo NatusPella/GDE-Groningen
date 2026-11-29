@@ -8,6 +8,8 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+
+- Nachtramen: verlichte ramen blijven branden als je dichterbij komt (voorbij ca. 100 m viel het raam in het detailgebouw weg tegenover de verre laag), met dezelfde sterkte in alle afstanden en zonder pixelige puntjes of geflikker in de verte: de verre ramen gaan eerder over in een zachte gemiddelde gloed. Samen spelen: lokaal beeld, elke speler ziet zijn eigen ramen.
 - De controller trilt veel zachter in helikopter en vliegtuig: een rustige basistrilling die met de rotortoeren meegaat, korte pieken bij een klap, schade of schot, nooit meer dan één trilling per tiende seconde en een bovengrens voor alles bij elkaar. De trilling stopt direct bij pauze, filmpje, uitstappen of als het venster de focus verliest, en "Sterkte van het trillen" schaalt alles. Samen spelen: lokaal per speler, er gaat niets over het netwerk.
 - Reizen vanaf de kaart is voorzichtiger en eerlijker. Tijdens een missie, een filmpje, met de politie achter je, vanaf het water of in een helikopter kun je niet meer met de taxi of het OV weg: het reisvenster zegt waarom en "Reis nu" blijft uit (net als bij de kaartsprong). Ligt de dichtstbijzijnde straat meer dan 150 m van je bestemming, dan staat dat vooraf in het venster en zet de taxi je op die straat af, niet ergens in het veld. Samen spelen: lokaal per speler, een gast reist nog steeds alleen zijn eigen figuur.
 
