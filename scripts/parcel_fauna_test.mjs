@@ -114,8 +114,13 @@ const rect = (cx, cy, w, h, a) => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h 
   const amb = T.createAmbience({ scene, getIndex: () => fake, isOwned: (id) => own.has(id), groundAt: () => 0, blocked: () => false, busy: () => false, reduced: () => true,
     makeAnimal: (kind, variant, x, y) => ({ kind, variant, x, y, size: 1 }), addAnimals: (l) => { added.push(...l); return true; }, removeAnimals: (l) => { for (const a of l) removed.push(a); } });
   const view = { x: 1500, y: 2300, day: 5, clock: 12 };
-  for (let i = 0; i < 40; i++) amb.update(3, view);
+  const budget = JSON.parse(fs.readFileSync(new URL('./perf/frame_budget.json', import.meta.url), 'utf8')).systems.ambience;
+  const ms = [];
+  for (let i = 0; i < 40; i++) { const t0 = performance.now(); amb.update(3, view); ms.push(performance.now() - t0); }
   const st = amb.stats();
+  // een tik per 2,5 s (150 beelden): het gemiddelde per beeld is de duur van een tik gedeeld door 150; het langste beeld is de eerste tik (ontwerpen)
+  ok(Math.max(...ms) < budget.maxMs, `het langste beeld blijft onder het budget (${Math.max(...ms).toFixed(1)} ms van ${budget.maxMs})`);
+  ok(ms.reduce((a, b) => a + b, 0) / ms.length / 150 < budget.avgMs, `gemiddeld per beeld onder het budget (${(ms.reduce((a, b) => a + b, 0) / ms.length / 150).toFixed(3)} ms van ${budget.avgMs})`);
   ok(added.length > 0 && added.length <= T.ANIMAL_CAP, `het aantal dieren is begrensd (${added.length} van ten hoogste ${T.ANIMAL_CAP})`);
   ok(added.every((a) => a.ambient === true && a.size > 0.3), 'alle dieren van de landelijkheid zijn sfeer (nooit stuk door een auto)');
   const young = added.filter((a) => a.follow);

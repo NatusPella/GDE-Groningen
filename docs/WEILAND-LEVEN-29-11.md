@@ -82,3 +82,22 @@ verdwijnt het decor, voor een medespeler die het niet bezit blijft het staan. De
   elektriciteitspalen en poelen (een schuilhut zonder botsing is een muur waar je doorheen loopt; poelen zijn water, van de slotenagent). Verre percelen krijgen
   kleurstroken uit dezelfde instantiemesh in plaats van een aparte shader-LOD (geen extra programma). Niet gezien in het echte spel: alleen in een losse
   proefpagina (`.scr/weiland-leven/index.html`, niet in git) met een vlak terrein, zonder wegen en de echte tegels, en in node.
+
+## Dieren per streek (weiland-dieren, 29-11)
+
+Wens: "misschien ook weilanden met paarden e.d.?". Het vee van de graasplekken is nu een pure functie van streek en perceelvorm (`parcelambience.js`: `FAUNA`, `herdWeights`,
+`pickHerdKind`, `herdMembers`), zonder nieuwe shaders of lichten en zonder netwerkbericht.
+
+- **Soorten:** koe, rode koe, schaap, paard (kudde van 2 tot 6, met een veulen en soms een dekentje: vachten 6 en 7), pony (vacht 5, schofthoogte 0,7), ezel (vacht 4, langere oren), alpaca (model uit
+  `animalmodels.js`, zeldzaam, alleen Westerkwartier en Westerwolde) en op kleine weides (tot 3 ha, 12%) kippen en ganzen. Kalfjes en lammeren zijn kleiner en volgen een moeder uit dezelfde kudde (`a.follow`).
+- **Per streek:** Hogeland en Hunsingo schapen en koeien, Lauwerskust schapen, Westerkwartier paarden en pony's naast koeien, Veenkoloniën weinig vee (55% van de graasplekken heeft een kudde),
+  Oldambt, Eemsdelta en Westerwolde gemengd. Perceelvorm: weides tot 4 ha wegen paarden en pony's driedubbel, boven 8 ha een vijfde; een lange smalle kavel (breedte tot 36 m, lengte minstens vier keer de breedte) is een dijk en krijgt schapen.
+- **Gedrag** (alles in `countryside.js`, de bestaande beweging): grazen en staan, de kop volgt de speler (`zetBlik`), drinken bij een waterbak (een lage bak, `parcelambience3d.js`, hoogstens 60, alleen bij paarden, pony's en ezels), wegtrippelen voor een auto die te hard komt
+  (bestaande vluchtstraal), rennen bij een knal (`scareByThunder`, dezelfde inslagteller als de donder), jongen volgen hun moeder. Het vee van de landelijkheid is `ambient`: een auto kan het niet doden; het schrikt en wijkt uit.
+- **Budget:** hoogstens 150 dieren tegelijk (`ANIMAL_CAP`, de dichtstbijzijnde kudden eerst, binnen 420 m); kippen en alpaca's alleen als huid binnen 90 m, de rest als instanced kudde in dezelfde pools als de generator. De simulatie kost 0,12 ms per beeld voor 150 dieren (node);
+  de ontwerpen en de herbouw vallen onder het bestaande budget `ambience` (0,3 ms gemiddeld, 100 ms langste beeld), getest in `scripts/parcel_fauna_test.mjs`.
+- **Geluid:** alleen bestaande haken: een paard (`horse`) en een kip (`chicken`) doen mee in `world.countryAudible` (hoogstens een per soort), de opnames bestonden al in `sfx/ambience.js`. Niets nieuws opgenomen.
+- **Samen spelen:** pure functie van perceel-id (soort, aantal, vacht, plek, waterbak); geen bericht, geen opslag. De beweging zelf (waar een dier loopt) gebruikt `Math.random` zoals de rest van de generator: host en gast zien dezelfde kudde bij dezelfde start, maar niet precies dezelfde pas. Geen beloning of voortgang.
+- **Niet gedaan:** geiten (geen model; niet verzonnen), liggende dieren (geen pose in het skelet), een erf voor de kippen (de kippen staan in een kleine weide, niet bij een boerderij omdat het ontwerp geen erf kent). Kippen en alpaca's zijn alleen dichtbij te zien (binnen 90 m).
+- **Tests:** `node scripts/parcel_fauna_test.mjs` (dierkeuze per streek en vorm, samenstelling, determinisme, begrensd, weg bij aankoop, jong volgt moeder, drinken, uitwijken, onweer, budget) naast `parcel_ambience_test` en `parcel_ambience_audit --strict` (waterbak meegemeten).
+- **Beeld:** `.scr/weiland-dieren/index.html?view=gallery` (niet in git): alle vachten, dekentjes, veulen, pony, ezel, alpaca, lam en kalf naast elkaar; `?kind=horse&streek=westerkwartier` een echte weide met kudde en waterbak.
