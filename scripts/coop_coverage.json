@@ -635,6 +635,7 @@
     "voetbalextrarules",
     "voetbalpresentatie",
     "voetbalregie",
+    "footballcam",
     "voetbaltvlayer",
     "voetbalpubliek",
     "voetbalfiguren"
@@ -645,6 +646,7 @@
    "wegval": "De computer neemt over; wie wegvalt telt niet mee.",
    "test": [
     "scripts/coopwedstrijd_voetbal_test.mjs",
+    "scripts/footballcam_test.mjs",
     "scripts/voetbal_rook_test.mjs",
     "scripts/voetbal_shirt_test.mjs",
     "scripts/voetbal_publiek_test.mjs",

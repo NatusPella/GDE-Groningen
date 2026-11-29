@@ -6,6 +6,7 @@
 import { clockText } from './voetbalrules.js';
 import { statistiekenVan, matchMvp, speelMinuut, cleanRules } from './voetbalextrarules.js';
 import { cleanModus } from './voetbalregie.js';
+import { cleanView, viewVanModus, DEFAULT_VIEW } from './footballcam.js';
 import { crestSvg } from './voetbalwapen.js';
 import { knopToets } from './dsbutton.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -16,7 +17,9 @@ export function leesTvVoorkeur(raw) {
   let d = null;
   try { d = JSON.parse(raw || 'null'); } catch (e) { d = null; }
   const tv = d && typeof d === 'object' && d.tv && typeof d.tv === 'object' ? d.tv : {};
-  return { camera: cleanModus(tv.camera), regels: cleanRules(tv.regels) };
+  // view: de gekozen camera (footballcam.js); een oude voorkeur zonder view (alleen een eigen keuze, niet de oude standaard 'auto') blijft zoals ze was
+  const view = tv.view ? cleanView(tv.view) : tv.camera && tv.camera !== 'auto' ? viewVanModus(cleanModus(tv.camera)) : DEFAULT_VIEW;
+  return { camera: cleanModus(tv.camera), view, regels: cleanRules(tv.regels) };
 }
 
 export const hex = (n) => `#${((Number.isFinite(n) ? n : 0) >>> 0).toString(16).padStart(6, '0').slice(-6)}`;

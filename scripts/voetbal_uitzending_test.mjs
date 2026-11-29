@@ -263,7 +263,7 @@ t('regie: de standaard wisselt alleen bij een dode bal; speler nooit; tv ook bij
   assert.equal(shotsVan('auto', m), 'speler'); assert.equal(shotsVan('speler', m), 'speler'); assert.equal(shotsVan('tv', m), 'zijlijn'); assert.equal(shotsVan('hoog', m), 'hoog');
   m.fase = 'goal'; m.faseT = 3.2 - 0.5; assert.equal(shotsVan('auto', m), 'doel'); m.faseT = 3.2 - 2; assert.equal(shotsVan('auto', m), 'viering'); assert.equal(shotsVan('speler', m), 'speler');
   m.fase = 'spel';
-  setupResume(m, 'strafschop', 0, 0, 0); assert.equal(shotsVan('auto', m), 'doel');
+  setupResume(m, 'strafschop', 0, 0, 0); assert.equal(shotsVan('auto', m), 'strafschop');
   setupResume(m, 'hoek', 0, 20, 40); assert.equal(shotsVan('auto', m), 'hoek'); assert.equal(shotsVan('speler', m), 'speler');
   m.fase = 'spel'; m.hervat = null;
   assert.equal(shotsVan('auto', m, [{ type: 'kaart', kleur: 'geel', team: 1, speler: 14 }]), 'kaart');
@@ -360,8 +360,8 @@ t('presentatie: een gast haalt gebeurtenissen uit het verschil tussen twee momen
   assert.deepEqual(guestEvents(a, a), []);
 });
 t('presentatie: de voorkeur voor camera en regels herstelt zich van onzin', () => {
-  assert.deepEqual(leesTvVoorkeur(null), { camera: 'auto', regels: DEFAULT_RULES });
-  assert.deepEqual(leesTvVoorkeur('geen json'), { camera: 'auto', regels: DEFAULT_RULES });
+  assert.deepEqual(leesTvVoorkeur(null), { camera: 'auto', view: 'tv', regels: DEFAULT_RULES });
+  assert.deepEqual(leesTvVoorkeur('geen json'), { camera: 'auto', view: 'tv', regels: DEFAULT_RULES });
   const v = leesTvVoorkeur(JSON.stringify({ tv: { camera: 'tv', regels: { kaarten: false, onzin: 1 } } }));
   assert.equal(v.camera, 'tv'); assert.equal(v.regels.kaarten, false); assert.equal(v.regels.blessures, true);
   assert.equal(leesTvVoorkeur(JSON.stringify({ tv: { camera: 5 } })).camera, 'auto');
