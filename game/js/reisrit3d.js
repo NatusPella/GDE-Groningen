@@ -10,7 +10,7 @@ import { hoofdspeler } from './players.js';
 import { playCinematic, skipCinematic } from './cinematics.js';
 import { cinematicLinks } from './latehooks.js';
 import { Vehicle } from './vehicle.js';
-import { carModel, applyFleetFlags } from './trafficfleet.js';
+import { carModel, applyFleetFlags, MIDIBUS_MODEL } from './trafficfleet.js';
 import { cineDrive } from './cinedrive.js';
 import { taxiBedrag, perronPlek } from './ritcabine.js';
 import { planDriveRoute, insideBuilding } from './routing.js';
@@ -21,6 +21,8 @@ import { klokSprongMag } from './coopgroep.js';
 import { refreshDayNight } from './daynight.js';
 import { padButtonIndex, playerPad } from './glyphs.js';
 import { getSettings, setSetting } from './settings.js';
+import { roofAt } from './camerapath.js';
+import { treeBlocksPoint } from './greenery.js';
 import * as P from './ritpad.js';
 
 let lopend = null;
@@ -36,6 +38,37 @@ const schoon = (pts) => {
   return out;
 };
 const zHoogte = (map, x, y) => (map && map.spawnZ ? map.spawnZ(x, y) : 0);
+// Wat de buitencamera niet in mag: een gebouw (tot zijn dak) of een boom. Zelfde toets als de camerawacht van de cutscenes (camguard.js).
+const camBlocked = (map) => (x, y, z) => {
+  if (!map || typeof map.buildingsNear !== 'function') return false;
+  if (roofAt(map, x, y) > z - 0.2) return true;
+  if (typeof map.treesNear === 'function') for (const t of map.treesNear(x, y, 12)) if (treeBlocksPoint(t, x, y, z, 0.35)) return true;
+  return false;
+};
+// De buitencamera van de rit met zijn eigen toestand: schuift snel naar het voertuig toe als er een muur staat en groeit langzaam terug.
+function maakBuitenCam(maat) {
+  let nu = 1, laatst = 0;
+  return (w, v, kies, t) => {
+    const dt = Math.max(0, Math.min(0.2, t - laatst)); laatst = t;
+    const { pose, nabij } = P.kiesBuitenCamera(camBlocked(w.map), v, kies, maat);
+    if (nabij === 0 || kies === 'boven') { nu = 1; return pose; }
+    nu = nabij < nu ? nabij : Math.min(nabij, nu + 0.6 * dt);
+    return P.ritBuitenCamera(v, kies, maat, nu);
+  };
+}
+// Stilstaande voertuigen die de ritwagen raakt (een geparkeerde auto op de rechterbaan) tekent de scène niet: de rit negeert botsingen, dus de auto verdwijnt liever dan dat de taxi erdoorheen rijdt.
+function verbergStilstaand(w, v, lijst) {
+  const hoek = v.angle || 0, c = Math.cos(hoek), sn = Math.sin(hoek);
+  for (const u of w.vehicles) {
+    if (!u || u === v || !u.model || u.isBoat || u.cineTemp || u.missionCar || u.isHeroCar || u.playerOwned || u.ghost || u.hideInScene) continue;
+    const dx = u.x - v.x, dy = u.y - v.y;
+    if (dx * dx + dy * dy > 400) continue;
+    const lx = dx * c + dy * sn, ly = -dx * sn + dy * c;
+    if (Math.abs(lx) < v.model.len / 2 + u.model.len / 2 + 0.6 && Math.abs(ly) < v.model.wid / 2 + u.model.wid / 2 + 0.4) { u.hideInScene = true; lijst.add(u); }
+  }
+  for (const u of lijst) if (!u.hideInScene || Math.hypot(u.x - v.x, u.y - v.y) > 40) { u.hideInScene = false; lijst.delete(u); }
+}
+const wisVerborgen = (lijst) => { for (const u of lijst) u.hideInScene = false; lijst.clear(); };
 const voorspel = (x, y, secs = 8) => { try { cinematicLinks.prewarmStreamAt(x, y, secs); } catch (e) { /* streamen is een hulpmiddel */ } };
 
 // ---- de taxi ---------------------------------------------------------------------------------------------
@@ -50,11 +83,21 @@ function bouwTaxi(world, optie, dest) {
   const pad = rr.pad;
   if (rr.schendingen > 0) console.warn(`reisrit3d: ${rr.schendingen} punten van het ritpad liggen in een gebouw (data)`);
   const plan = P.ritTijdplan(pad.len, { mode: 'taxi', etaS: optie.etaS });
-  const baan = (s) => P.rechterBaan(pad.at(s));
+  // de baan schuift naar het midden van de weg als een hoek van de taxi in een gevel zou staan, zacht (1,5 m/s) zodat er geen schok in zit
+  const binnenPand = (x, y) => insideBuilding(world.map, x, y);
+  let baanNu = null, baanT = 0;
+  const baan = (s, t = null) => {
+    const q = pad.at(s), doel = P.baanAfstand(binnenPand, q, 4.6, 1.8);
+    const dt = t == null ? 0 : Math.max(0, Math.min(0.2, t - baanT));
+    if (t != null) baanT = t;
+    baanNu = baanNu == null || t == null ? doel : baanNu + Math.max(-1.5 * dt, Math.min(1.5 * dt, doel - baanNu));
+    return P.rechterBaan(q, baanNu);
+  };
   const meter = (s) => taxiBedrag(s, { totaalM: plan.lengthM, prijs: optie.price });
   let v = null, lastS = 0, lastT = 0, gezien = '';
   const dyn = P.maakDynamiek();
   const sluitStart = () => baan(Math.max(0, pad.len - plan.dcM));
+  const buitenCam = maakBuitenCam(1), weg = new Set();
   return {
     plan, padInfo: { schendingen: rr.schendingen, mix: rr.mix, beginBinnen: rr.begin, eindBinnen: rr.eind },
     prewarm: plan.kort ? [pad.at(0), pad.at(pad.len)] : [pad.at(0), pad.at(pad.len - plan.dcM), pad.at(pad.len)],
@@ -80,7 +123,7 @@ function bouwTaxi(world, optie, dest) {
       lastT = t;
       const spring = Math.abs(stand.s - lastS) > 40;
       lastS = stand.s;
-      const q = baan(stand.s);
+      const q = baan(stand.s, t);
       if (spring) voorspel(q.x, q.y);
       cineDrive(v, w.map, q, stand.v, dt, spring ? zHoogte(w.map, q.x, q.y) : null);
       // de verborgen speler rijdt mee: voertuigmeshes worden rond de speler getekend, en na de tijdsprong stond de taxi kilometers
@@ -92,10 +135,12 @@ function bouwTaxi(world, optie, dest) {
       const d = spring ? dyn.stand() : dyn.stap(v.angle, stand.v, dt); // een tijdsprong telt niet als bocht of schok
       w.ritStuur = d.stuur;
       w.ritBuiten = cam !== 'cabine'; // een buitencamera toont het model van de taxi en niet de cabine (ritcabine3d.js)
-      if (w.ritBuiten) return { ...P.ritBuitenCamera(v, cam), cut: true };
+      verbergStilstaand(w, v, weg);
+      if (w.ritBuiten) return { ...buitenCam(w, v, cam, t), cut: true };
       return { ...P.taxiCamera(P.taxiOog(v), t, 30, { ...d, v: stand.v }), cut: true };
     },
     einde(w) {
+      wisVerborgen(weg);
       if (v && w) pushAudioEvent(w, { kind: 'door_open', x: v.x, y: v.y, auto: true }); // uitstappen
       if (v) { const i = w.vehicles.indexOf(v); if (i >= 0) w.vehicles.splice(i, 1); }
       v = null;
@@ -107,12 +152,78 @@ function bouwTaxi(world, optie, dest) {
   };
 }
 
+// ---- de bus ---------------------------------------------------------------------------------------------
+// De bus rijdt het echte buslijnpad (de stukken van de lijn uit de OV-gegevens, ovopties.js busTrip) van instaphalte naar
+// uitstaphalte, rechts op de weg, en stopt kort bij de tussenhalten die in het echte begin of einde van de rit liggen.
+// Een overstap rijdt door: de twee lijnstukken liggen aan elkaar bij de overstaphalte.
+
+function bouwBus(world, optie) {
+  const ruw = [];
+  for (const l of optie.legs || []) if (l && l.kind === 'bus') for (const p of l.pts || []) ruw.push(p);
+  const pts = schoon(ruw);
+  if (!P.ritKanEcht('bus', { pad: pts })) return null;
+  const rr = ritRoute(pts, { binnen: (x, y) => insideBuilding(world.map, x, y) });
+  const pad = rr.pad;
+  const som = (optie.legs || []).filter((l) => l && l.kind === 'bus').reduce((n, l) => n + (l.length || 0), 0) || pad.len;
+  const plan = P.metHaltes(P.ritTijdplan(pad.len, { mode: 'bus', etaS: optie.etaS }), P.haltesVanLegs(optie.legs, 'bus', pad.len / som));
+  const binnenPand = (x, y) => insideBuilding(world.map, x, y);
+  let baanNu = null, baanT = 0;
+  const baan = (s, t = null) => {
+    const q = pad.at(s), doel = Math.min(1.6, P.baanAfstand(binnenPand, q, MIDIBUS_MODEL.len, MIDIBUS_MODEL.wid, [1.6, 1.0, 0.5, 0]));
+    const dt = t == null ? 0 : Math.max(0, Math.min(0.2, t - baanT));
+    if (t != null) baanT = t;
+    baanNu = baanNu == null || t == null ? doel : baanNu + Math.max(-1.5 * dt, Math.min(1.5 * dt, doel - baanNu));
+    return P.rechterBaan(q, baanNu);
+  };
+  let v = null, lastS = 0, lastT = 0, gezien = '';
+  const dyn = P.maakDynamiek();
+  const sluitStart = () => baan(Math.max(0, pad.len - plan.dcM));
+  const buitenCam = maakBuitenCam(1.9), weg = new Set();
+  return {
+    plan, padInfo: { schendingen: rr.schendingen, mix: rr.mix },
+    prewarm: plan.kort ? [pad.at(0), pad.at(pad.len)] : [pad.at(0), pad.at(pad.len - plan.dcM), pad.at(pad.len)],
+    begin(w) {
+      const q = baan(0);
+      try { const rp = []; for (let s = 0; s <= pad.len; s += 250) { const a = pad.at(s); rp.push([a.x, a.y]); } if (w.map && w.map.warmRoute) w.map.warmRoute(rp); } catch (e) { /* vooruitladen is een hulpmiddel */ }
+      v = new Vehicle(q.x, q.y, q.a, { ...MIDIBUS_MODEL });
+      Object.assign(v, { road: null, plan: [], driver: 'cine', cineTemp: true, missionCar: true, ghost: true, z: zHoogte(w.map, q.x, q.y) });
+      w.vehicles.push(v);
+      cineDrive(v, w.map, q, 0, 0, v.z);
+      const hp = hoofdspeler(w);
+      hp.x = v.x; hp.y = v.y; hp.gz = v.z || 0;
+    },
+    stap(w, stand, t, cam = 'cabine') {
+      const dt = Math.max(0, Math.min(0.1, t - lastT));
+      lastT = t;
+      const spring = Math.abs(stand.s - lastS) > 40;
+      lastS = stand.s;
+      const q = baan(stand.s, t);
+      if (spring) voorspel(q.x, q.y);
+      cineDrive(v, w.map, q, stand.v, dt, spring ? zHoogte(w.map, q.x, q.y) : null);
+      const hp = hoofdspeler(w);
+      hp.x = v.x; hp.y = v.y; hp.gz = v.z || 0;
+      if (stand.fase === 'sprong' && gezien !== 'sprong') { gezien = 'sprong'; const c = sluitStart(); voorspel(c.x, c.y, 10); }
+      w.ritBuiten = false;
+      verbergStilstaand(w, v, weg);
+      if (cam !== 'cabine') return { ...buitenCam(w, v, cam, t), cut: true };
+      return { ...P.busRaamCamera(v, t, stand.v), cut: true };
+    },
+    halteTekst: (naam) => `Halte ${naam}`,
+    einde(w) {
+      wisVerborgen(weg);
+      if (v) { const i = w.vehicles.indexOf(v); if (i >= 0) w.vehicles.splice(i, 1); }
+      v = null;
+      if (w) w.ritBuiten = false;
+    },
+  };
+}
+
 // ---- de trein --------------------------------------------------------------------------------------------
 
 function bouwTrein(world, optie) {
   const stukken = P.treinStukken(optie.legs, getSpoorRoutes());
   if (!P.ritKanEcht('trein', { stukken })) return null;
-  const plan = P.ritTijdplan(stukken.lengthM, { mode: 'trein', etaS: optie.etaS });
+  const plan = P.metHaltes(P.ritTijdplan(stukken.lengthM, { mode: 'trein', etaS: optie.etaS }), P.haltesVanLegs(optie.legs, 'train'));
   if (plan.kort ? !stukken.enkel : (stukken.A.len < plan.daM + 20 || stukken.C.len < plan.dcM + 20)) return null;
   let trein = null, stuk = null;
   const zet = (w, nieuw, c) => {
@@ -152,6 +263,7 @@ function bouwTrein(world, optie) {
       const legs = (optie.legs || []).filter((l) => l && l.kind === 'train');
       return perronPlek(w.map && w.map.perrons, [x, y], { naam: legs.length ? legs[legs.length - 1].to : '' });
     },
+    halteTekst: (naam) => `Station ${naam}`,
     stap(w, stand, tijd, cam = 'cabine') {
       const k = plek(stand);
       const t = zet(w, k.stuk, k.c);
@@ -204,9 +316,9 @@ function bouwHud(titel, bestemming) {
 // uitliep, geskipt werd of afbrak: { skipped, terugval }.
 export function start3dRit(world, optie, plan, dest) {
   if (lopend || !world || !world.map || typeof document === 'undefined') return null;
-  if (plan.mode !== 'taxi' && plan.mode !== 'trein') return null;
+  if (plan.mode !== 'taxi' && plan.mode !== 'trein' && plan.mode !== 'bus') return null;
   let regie;
-  try { regie = plan.mode === 'taxi' ? bouwTaxi(world, optie, dest) : bouwTrein(world, optie, dest); } catch (e) { console.warn('reisrit3d: bouwen', e); return null; }
+  try { regie = plan.mode === 'taxi' ? bouwTaxi(world, optie, dest) : plan.mode === 'bus' ? bouwBus(world, optie) : bouwTrein(world, optie, dest); } catch (e) { console.warn('reisrit3d: bouwen', e); return null; }
   if (!regie) return null;
   const tp = regie.plan;
   const klokMag = klokSprongMag(world);
@@ -214,7 +326,7 @@ export function start3dRit(world, optie, plan, dest) {
     fout: null, skip: false, klaar: false, t: 0, laatstePose: null,
     cam: P.geldigeRitCamera(getSettings().ritCamera), klok0: world.clock, gezond0: world.health, hold0: !!world.challengeHoldPlayer,
   };
-  const hud = bouwHud(optie.label || (plan.mode === 'trein' ? 'Met de trein' : 'Met de taxi'), dest && dest.name);
+  const hud = bouwHud(optie.label || (plan.mode === 'trein' ? 'Met de trein' : plan.mode === 'bus' ? 'Met de bus' : 'Met de taxi'), dest && dest.name);
   const q = (s) => hud.querySelector(s);
   document.body.appendChild(hud);
   const zwart = q('.rr3-zwart');
@@ -279,7 +391,14 @@ export function start3dRit(world, optie, plan, dest) {
           const camKnop = pad && pad.buttons[padButtonIndex('y')];
           if (camKnop && camKnop.pressed && !staat.camGedrukt) zetCam(P.volgendeRitCamera(staat.cam));
           staat.camGedrukt = !!(camKnop && camKnop.pressed);
-          const stand = P.ritStand(tp, t);
+          const stand = P.ritStandMetHaltes(tp, t);
+          if (stand.halte !== staat.halte) {
+            staat.halte = stand.halte;
+            if (stand.halte && regie.halteTekst) {
+              world.addMessage(regie.halteTekst(stand.halte), 3, { kind: 'reis' });
+              if (regie.deurPlek) pushAudioEvent(world, { kind: 'door_open', ...regie.deurPlek(), auto: true });
+            }
+          }
           const pose = regie.stap(w, stand, t, staat.cam);
           if (klokMag && typeof staat.klok0 === 'number') { w.clock = (staat.klok0 + stand.minuten / 60) % 24; refreshDayNight(w); }
           if (!staat.skip) {
@@ -292,7 +411,8 @@ export function start3dRit(world, optie, plan, dest) {
           q('.rr3-sprong').style.opacity = sprong ? '1' : '0';
           if (sprong) {
             q('.rr3-tekst').textContent = P.sprongTekstVoor(stand, klokMag);
-            q('.rr3-klok').textContent = klokMag && typeof staat.klok0 === 'number' ? P.klokLabel(staat.klok0 + stand.minuten / 60) : '';
+            const via = stand.sprongHalte && regie.halteTekst ? regie.halteTekst(stand.sprongHalte) : '';
+            q('.rr3-klok').textContent = [klokMag && typeof staat.klok0 === 'number' ? P.klokLabel(staat.klok0 + stand.minuten / 60) : '', via].filter(Boolean).join(' · ');
           }
           const rest = Math.max(0, Math.round(tp.clockMin - stand.minuten));
           q('.rr3-rest').textContent = stand.fase === 'aankomst' ? `Aangekomen${dest && dest.name ? ` in ${dest.name}` : ''}` : `Naar ${(dest && dest.name) || 'je bestemming'} · nog ± ${Math.max(1, rest)} min`;

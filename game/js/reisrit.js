@@ -302,7 +302,7 @@ export function startMeerijden(world, optie, dest) {
     return Promise.resolve({ aangekomen: false });
   }
   if (plan.mode === 'taxi' || plan.mode === 'trein' || plan.mode === 'bus') noteOvGebruikt(); // de lichte hint (#1091) zwijgt voor wie het OV of de taxi al pakt
-  if (plan.mode === 'taxi' || plan.mode === 'trein') {
+  if (plan.mode === 'taxi' || plan.mode === 'trein' || plan.mode === 'bus') {
     const laadTeller = world.loadCount || 0;
     let echt = null;
     try { echt = start3dRit(world, optie, plan, dest); } catch (e) { console.warn('reisrit: echte rit', e); }

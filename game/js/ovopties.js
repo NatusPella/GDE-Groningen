@@ -107,7 +107,11 @@ export function busTrip(lines, a, b, opts = {}) {
     const na = stopName(l, r.a), nb = stopName(l, r.b);
     const color = busColor(l.ref || l.id);
     const name = l.name || lineName(l.ref);
-    legs.push({ kind: 'bus', pts, length: polyLen(pts), label: `${name}: ${na} > ${nb}`, line: name, color, from: na, to: nb });
+    // de tussenhaltes van dit stuk (naam en afstand vanaf de instaphalte): de rit stopt er kort (ritpad.js)
+    const haltes = [];
+    for (let i = Math.min(r.a, r.b) + 1; i < Math.max(r.a, r.b); i++) haltes.push({ name: stopName(l, i), d: Math.abs(l.stops[i].s - sa.s) });
+    haltes.sort((p, q) => p.d - q.d);
+    legs.push({ kind: 'bus', pts, length: polyLen(pts), label: `${name}: ${na} > ${nb}`, line: name, color, from: na, to: nb, haltes });
     used.push({ name, ref: l.ref || '', color, kind: 'bus' });
     if (k === 0) stops.push({ kind: 'instap', name: na, x: sa.x, y: sa.y });
     if (k < best.runs.length - 1) { stops.push({ kind: 'overstap', name: nb, x: sb.x, y: sb.y }); changes.push(nb); }
