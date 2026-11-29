@@ -16,6 +16,7 @@ import { createLeakWatch, formatLeakBlock, collectLeakCounts, installLeakProbes,
 import { programWatch } from './programwatch.js';
 import { getRouteRibbonStats, formatRibbonStats } from './pathribbonwatch.js'; // #1036
 import { devWarn } from './devwarn.js';
+import { getSettings } from './settings.js';
 
 const SOFTWARE_RE = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic|warp\b/i;
 // A GPU that shares the processor's memory: Intel UHD/Iris/HD, the AMD "Radeon(TM) Graphics" and the 3-digit-M Radeons
@@ -258,6 +259,13 @@ function softwareProbe() {
   } catch (e) { return false; }
 }
 
+// De instellingenregel uit de levende stand (niet uit localStorage: die is leeg zolang de speler niets wijzigde).
+const SETTINGS_REPORT_KEYS = ['quality', 'shadows', 'drawDistance', 'resolution', 'autoResolution', 'zuinig'];
+export function settingsLine(st) {
+  const o = st || {};
+  return SETTINGS_REPORT_KEYS.map((k) => `${k}=${o[k] === undefined || o[k] === null ? '-' : o[k]}`).join(' ');
+}
+
 // everything of the report as data; takes about 3 seconds (the rest measurement)
 export async function collectTechInfo({ nowMs = 3000 } = {}) {
   const nav = typeof navigator !== 'undefined' ? navigator : {};
@@ -271,10 +279,7 @@ export async function collectTechInfo({ nowMs = 3000 } = {}) {
   if (s && s.renderer && s.renderer.domElement) info.canvas = `${s.renderer.domElement.width}x${s.renderer.domElement.height}`;
   info.visible = typeof document !== 'undefined' ? !document.hidden : undefined;
   info.focused = typeof document !== 'undefined' && document.hasFocus ? document.hasFocus() : undefined;
-  try {
-    const st = JSON.parse(localStorage.getItem('gde-settings') || '{}');
-    info.settings = ['quality', 'shadows', 'drawDistance', 'resolution', 'autoResolution', 'zuinig'].map((k) => `${k}=${st[k]}`).join(' ');
-  } catch (e) { info.settings = '-'; }
+  try { info.settings = settingsLine(getSettings()); } catch (e) { info.settings = '-'; }
   const cur = currentPreset();
   info.preset = cur ? presetLabel(cur) : '';
   info.dyn = `schaal ${dynamicScale()}, cpuLevel ${cpuLevel()}`;
