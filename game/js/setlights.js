@@ -57,7 +57,7 @@ export function syncSetLights(scene, pool, list = proxies) {
     const pl = pool[pool.length - 1 - k++];
     const ud = pl.userData;
     if (!ud.setOrig) ud.setOrig = { c: pl.color.clone(), d: pl.distance, e: pl.decay };
-    ud.lamp = null;
+    ud.item = null; ud.k = 0; ud.out = false;
     pl.color.copy(p.color);
     pl.distance = p.distance;
     pl.decay = p.decay;

@@ -8,6 +8,7 @@ import { hash2 as hash } from './rng.js';
 import { SpatialGrid, gridItems } from './spatialgrid.js';
 import { koplampenFactor } from './weerlook.js';
 import { syncSetLights } from './setlights.js';
+import { stepLightSlots, lampEdgeFade } from './nightrules.js';
 import { monumentFurnitureAllowed } from './heritagearea.js';
 import { applyInteriorCut } from './interiorcut3d.js';
 
@@ -205,7 +206,7 @@ export function setNightLightQuality(level) {
   while (pointLights.length < nPoint) {
     const l = new THREE.PointLight(LAMP_COLOR, 0, 22, 1.7);
     l.visible = rigOn;
-    l.userData.lamp = null;
+    l.userData.item = null; l.userData.k = 0; l.userData.out = false;
     pointLights.push(l);
     scene.add(l);
   }
@@ -213,11 +214,12 @@ export function setNightLightQuality(level) {
   while (spotLights.length < nSpot) {
     const s = new THREE.SpotLight(0xfff1dc, 0, 34, 0.55, 0.65, 1.4);
     s.visible = rigOn;
+    s.userData.item = null; s.userData.k = 0; s.userData.out = false;
     spotLights.push(s);
     scene.add(s);
     scene.add(s.target);
   }
-  for (const l of pointLights) l.userData.lamp = null;
+  for (const l of pointLights) { l.userData.item = null; l.userData.k = 0; }
   const nPolice = level === 'hoog' ? 3 : level === 'middel' ? 2 : 1;
   while (policeLights.length > nPolice) scene.remove(policeLights.pop());
   while (policeLights.length < nPolice) {
@@ -431,7 +433,7 @@ function breakLamp(l) {
   headMesh.setMatrixAt(i, _m);
   poolMesh.setMatrixAt(i, _m);
   poleMesh.instanceMatrix.needsUpdate = headMesh.instanceMatrix.needsUpdate = poolMesh.instanceMatrix.needsUpdate = true;
-  for (const pl of pointLights) if (pl.userData.lamp === l) { pl.userData.lamp = null; pl.intensity = 0; }
+  for (const pl of pointLights) if (pl.userData.item === l) { pl.userData.item = null; pl.userData.k = 0; pl.intensity = 0; }
 }
 
 function rebuildVisible(world, px, py) {
@@ -460,6 +462,7 @@ function rebuildVisible(world, px, py) {
   for (const l of propLamps) removeProp(l.prop);
   propLamps = [];
   visible.forEach((l, i) => {
+    l.edge = Math.max(Math.abs(l.x - px), Math.abs(l.y - py)) > LAMP_VIEW - 12 - 48 - 12;
     _q.setFromAxisAngle(_up, -l.angle);
     // a taller pole lifts its head with it; the pool spreads wider
     _m.compose(_p.set(l.x, 0, l.y), _q, _s.set(1, l.hs || 1, 1));
@@ -472,6 +475,7 @@ function rebuildVisible(world, px, py) {
   poleMesh.count = headMesh.count = poolMesh.count = visible.length;
   poleMesh.instanceMatrix.needsUpdate = headMesh.instanceMatrix.needsUpdate = poolMesh.instanceMatrix.needsUpdate = true;
   lastNight = -1;
+  curPx = px; curPy = py;
 }
 
 function smoothstep(a, b, x) {
@@ -479,27 +483,53 @@ function smoothstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
+function setLampColor(i, l, poolK, fade) {
+  const on = l.on * fade;
+  _c.setRGB(0.55, 0.55, 0.52).lerp(_c2.copy(LAMP_COLOR).multiplyScalar(9), on);
+  headMesh.setColorAt(i, _c);
+  _c.copy(LAMP_COLOR).multiplyScalar(on * poolK);
+  poolMesh.setColorAt(i, _c);
+}
+
 function updateLampColors(night, wet) {
   const poolK = 0.3 * (1 + wet * 0.8);
+  curPoolK = poolK;
   for (let i = 0; i < visible.length; i++) {
     const l = visible[i];
     if (l.broken) continue;
     l.on = smoothstep(l.threshold, l.threshold + 0.06, night);
-    _c.setRGB(0.55, 0.55, 0.52).lerp(_c2.copy(LAMP_COLOR).multiplyScalar(9), l.on);
-    headMesh.setColorAt(i, _c);
-    _c.copy(LAMP_COLOR).multiplyScalar(l.on * poolK);
-    poolMesh.setColorAt(i, _c);
+    setLampColor(i, l, poolK, l.edge ? lampEdgeFade(Math.max(Math.abs(l.x - curPx), Math.abs(l.y - curPy))) : 1);
   }
   if (headMesh.instanceColor) headMesh.instanceColor.needsUpdate = true;
   if (poolMesh.instanceColor) poolMesh.instanceColor.needsUpdate = true;
   poolMesh.visible = night > 0.05;
 }
+
+// Avondartefacten 29-11: de lampen aan de rand van het zicht gaan zacht aan (lampEdgeFade) in plaats van als felle koppen (negenvoudige
+// gloed, geen mist) op 150 m te verschijnen als de lijst wordt herbouwd; alleen de randlampen worden elk beeld bijgewerkt, bij nacht.
+let curPoolK = 0.3, curPx = 0, curPy = 0;
+function updateEdgeLamps(px, py, night) {
+  curPx = px; curPy = py;
+  if (night <= 0.05) return;
+  let any = false;
+  for (let i = 0; i < visible.length; i++) {
+    const l = visible[i];
+    if (!l.edge || l.broken || l.on <= 0) continue;
+    setLampColor(i, l, curPoolK, lampEdgeFade(Math.max(Math.abs(l.x - px), Math.abs(l.y - py))));
+    any = true;
+  }
+  if (any) {
+    if (headMesh.instanceColor) headMesh.instanceColor.needsUpdate = true;
+    if (poolMesh.instanceColor) poolMesh.instanceColor.needsUpdate = true;
+  }
+}
 const _c2 = new THREE.Color();
 
 // #658: hergebruikte lijsten en objecten i.p.v. een nieuwe array + Set per frame
+// Avondartefacten 29-11: de toewijzing loopt via stepLightSlots (nightrules.js): hysterese en een zachte wissel, geen springende lichtpoel.
 const _lampNear = [], _lampPool = [], _lampKeep = [];
 let _lampPoolI = 0;
-function updateRealLampLights(px, py) {
+function updateRealLampLights(px, py, dt) {
   if (!pointLights.length) return;
   _lampNear.length = 0; _lampKeep.length = 0; _lampPoolI = 0;
   for (const l of visible) {
@@ -507,27 +537,19 @@ function updateRealLampLights(px, py) {
     const d = Math.hypot(l.lx - px, l.ly - py);
     if (d < LAMP_REAL_RANGE) {
       let e = _lampPool[_lampPoolI];
-      if (!e) e = _lampPool[_lampPoolI] = { l: null, d: 0 };
-      _lampPoolI++; e.l = l; e.d = d; _lampNear.push(e);
+      if (!e) e = _lampPool[_lampPoolI] = { it: null, d: 0, e: 0 };
+      _lampPoolI++; e.it = l; e.d = d; _lampNear.push(e);
     }
   }
-  _lampNear.sort((a, b) => a.d - b.d);
-  for (let i = 0; i < _lampNear.length && i < pointLights.length; i++) _lampKeep.push(_lampNear[i].l);
+  _lampKeep.length = 0;
+  for (const pl of pointLights) _lampKeep.push(pl.userData);
+  stepLightSlots(_lampKeep, _lampNear, dt);
   for (const light of pointLights) {
-    if (light.userData.lamp && !_lampKeep.includes(light.userData.lamp)) light.userData.lamp = null;
-  }
-  for (let i = 0; i < _lampNear.length && i < pointLights.length; i++) {
-    const n = _lampNear[i];
-    if (pointLights.some((pl) => pl.userData.lamp === n.l)) continue;
-    const free = pointLights.find((pl) => !pl.userData.lamp);
-    if (free) free.userData.lamp = n.l;
-  }
-  for (const light of pointLights) {
-    const l = light.userData.lamp;
-    if (!l) { light.intensity = 0; continue; }
+    const ud = light.userData, l = ud.item;
+    if (!l || ud.k <= 0) { light.intensity = 0; continue; }
     const d = Math.hypot(l.lx - px, l.ly - py);
     light.position.set(l.lx, HEAD_Y * (l.hs || 1) - 0.25, l.ly);
-    light.intensity = LAMP_REAL_I * l.on * (1 - smoothstep(LAMP_REAL_RANGE * 0.65, LAMP_REAL_RANGE, d));
+    light.intensity = LAMP_REAL_I * l.on * ud.k * (1 - smoothstep(LAMP_REAL_RANGE * 0.65, LAMP_REAL_RANGE, d));
   }
 }
 
@@ -556,6 +578,8 @@ function vehicleLightsOn(v) {
 
 export const UNLIT_LAMP = 0.32;
 
+const _spotSlots = [];
+let lastDt = 1 / 60;
 function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
   const glow = 1 + lightsOn * 5;
   let n = 0;
@@ -585,18 +609,21 @@ function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
     _m.compose(_p.set(v.x - ca * (len * 0.5 + 0.5), z - sp * (len * 0.5 + 0.5) + 0.06, v.y - sa * (len * 0.5 + 0.5)), _q, _s.set(two ? 1 : 1.8, 1, two ? 0.8 : wid * 1.3));
     tailMesh.setMatrixAt(n, _m);
     n++;
-    if (!two || v.driver === 'player') cand.push({ v, d: v.driver === 'player' ? -1 : d });
+    if (!two || v.driver === 'player') cand.push({ it: v, d: v.driver === 'player' ? -1 : d, e: 0 });
   }
   if (n || coneMesh.count) coneMesh.instanceMatrix.needsUpdate = tailMesh.instanceMatrix.needsUpdate = true;
   coneMesh.count = tailMesh.count = n;
   coneMesh.material.color.setRGB(1, 0.93, 0.8).multiplyScalar(0.38 * lightsOn);
   tailMesh.material.color.setRGB(1, 0.16, 0.1).multiplyScalar(0.45 * lightsOn);
 
-  cand.sort((a, b) => a.d - b.d);
-  spotLights.forEach((s, i) => {
-    const c = cand[i];
-    if (!c || lightsOn < 0.02) { s.intensity = 0; return; }
-    const v = c.v;
+  // de twee echte koplampen volgen de dichtstbijzijnde auto's met hysterese en een zachte wissel (nightrules.js stepLightSlots):
+  // zonder die sprong de kegel elke keer dat twee auto's van rang wisselden naar de andere auto
+  _spotSlots.length = 0;
+  for (const s of spotLights) _spotSlots.push(s.userData);
+  stepLightSlots(_spotSlots, cand, lastDt);
+  for (const s of spotLights) {
+    const ud = s.userData, v = ud.item;
+    if (!v || ud.k <= 0 || lightsOn < 0.02) { s.intensity = 0; continue; }
     const pitch = v.pitch || 0, z = v.z || 0;
     const ca = Math.cos(v.angle) * Math.cos(pitch), sa = Math.sin(v.angle) * Math.cos(pitch), sp = Math.sin(pitch);
     const front = v.model.len * 0.5;
@@ -605,12 +632,13 @@ function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
     const zicht = v.tuning && v.tuning.zicht > 0 ? v.tuning.zicht : 1;
     s.target.position.set(v.x + ca * (front + 14 * zicht), z + sp * (front + 14 * zicht), v.y + sa * (front + 14 * zicht));
     s.distance = 34 * zicht;
-    s.intensity = SPOT_I * lightsOn * (v.isBike || v.isScooter ? 0.4 : 1) * zicht;
-  });
+    s.intensity = SPOT_I * lightsOn * ud.k * (v.isBike || v.isScooter ? 0.4 : 1) * zicht;
+  }
 }
 
 export function updateNightLights(world, vehicleMeshes, px, py, night, wet, dt = 1 / 60) {
   if (!poleMesh) return;
+  lastDt = dt;
   updateMuzzleLight(dt, night);
   if (Math.hypot(px - lastBuildX, py - lastBuildY) > 12) {
     lastBuildX = px; lastBuildY = py;
@@ -621,7 +649,8 @@ export function updateNightLights(world, vehicleMeshes, px, py, night, wet, dt =
     lastWet = wet;
     updateLampColors(night, wet);
   }
-  updateRealLampLights(px, py);
+  updateEdgeLamps(px, py, night);
+  updateRealLampLights(px, py, dt);
   syncSetLights(scene, pointLights);
   const wr = world.weather;
   updateVehicleLights(world, vehicleMeshes, px, py, koplampenFactor(night, wr && wr.active ? wr.intensity || 0 : 0, wr ? wr.mist || 0 : 0));

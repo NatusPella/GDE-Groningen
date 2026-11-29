@@ -64,6 +64,7 @@ const GradeShader = {
       c = mix(c, softLight(c, vec3(0.0, 0.588, 0.667)), 0.18 * (1.0 - smoothstep(0.0, 0.45, t)));
       return mix(c, softLight(c, vec3(1.0, 0.502, 0.157)), 0.18 * smoothstep(0.45, 1.0, t));
     }
+    const float STREAK_TAP_MAX = 1.5; // see the speed streaks below
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       // drunk.js: a drifting double image, slightly smeared
@@ -78,8 +79,11 @@ const GradeShader = {
         vec2 dir = (vec2(0.5) - vUv) * vec2(uAspect, 1.0);
         float edge = smoothstep(0.28, 0.9, length(dir));
         vec2 stp = (vec2(0.5) - vUv) * (0.035 * uStreak * edge);
-        vec3 sm = texture2D(tDiffuse, vUv + stp).rgb + texture2D(tDiffuse, vUv + stp * 2.0).rgb + texture2D(tDiffuse, vUv + stp * 3.0).rgb;
-        c = mix(c, (c + sm) * 0.25, 0.85 * min(1.0, edge * 1.2));
+        vec3 cap = vec3(STREAK_TAP_MAX);
+        vec3 sm = min(texture2D(tDiffuse, vUv + stp).rgb, cap) + min(texture2D(tDiffuse, vUv + stp * 2.0).rgb, cap) + min(texture2D(tDiffuse, vUv + stp * 3.0).rgb, cap);
+        float w = 0.85 * min(1.0, edge * 1.2);
+        vec3 cc = min(c, cap), over = c - cc;
+        c = mix(cc, (cc + sm) * 0.25, w) + over * (1.0 - 0.75 * w);
       }
       #ifdef USE_BLOOM
       // what UnrealBloomPass's additive (SRC_ALPHA, ONE) blend pass would add
