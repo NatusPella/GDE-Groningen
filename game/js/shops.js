@@ -126,7 +126,8 @@ export const VEHICLE_UNLOCKS = {
   pinautomaat: { text: 'Klaar missie "Even pinnen"', ok: () => missionDone('pinautomaat') },
   fatbike: { text: 'Klaar missie "Fatbike-terreur": de buurtzorg bedankt je', ok: () => missionDone('fatbike') },
   vetgekaapt: { text: 'Klaar missie "Al het vet van Grunn"', ok: () => missionDone('vetgekaapt') },
-  ringweg: { text: 'Win de ringweg-race van Jelle', ok: () => missionDone('ringweg') },
+  // 29-11: de ringwegmissie is gepensioneerd en werd nooit meer gehaald; de limo komt nu uit De colonne (M23). Wie de oude missie al won, houdt hem.
+  ringweg: { text: 'Klaar missie "De colonne": Jelles limo is van jou', ok: () => missionDone('colonne') || missionDone('ringweg') },
   // world.postgame (postgame.js): the story's ending was played, also after skipping the finale
   ontzet: { text: 'Speel het verhaal uit: Gronings Ontzet', ok: () => missionDone('ontzet') || !!(worldRef && worldRef.postgame) },
   buschauffeur: { text: 'Haal niveau 2 als buschauffeur (lijn 3)', ok: () => jobLevel('bus') >= 2 },
@@ -1509,7 +1510,7 @@ function stockItem(world, key, sp, shop) {
   };
 }
 
-function vehicleSections(world, type, shop) {
+export function vehicleSections(world, type, shop) {
   const stock = Object.entries(VEHICLE_STOCK).filter(([, sp]) => sp.shop === type);
   const sections = [];
   const used = new Set();

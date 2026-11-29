@@ -73,11 +73,13 @@ export function stockKeyOf(v) {
 
 // ---- de toestand van dit apparaat (per speler) -------------------------------------------------------------------------------------------
 
-const ctx = { store: null, key: 'garage-ontdekt', valid: () => true, owned: () => [], onNew: null };
+const ctx = { store: null, key: 'garage-ontdekt', valid: () => true, owned: () => [], onNew: null, keyOf: null };
 let cache = null;
 
 // store/key/valid/owned/onNew komen van buiten (ownedvehicles.js): zo blijft deze module puur en testbaar.
-//   owned() geeft de sleutels van wat je bezit; onNew(key, world) meldt een nieuw ontdekt voertuig.
+//   owned() geeft de sleutels van wat je bezit; onNew(key, world) meldt een nieuw ontdekt voertuig;
+//   keyOf(v) geeft de winkelsleutel van een voertuig uit het verkeer dat nooit uit de winkel kwam (29-11: een Eemshaven Raket die je
+//   uit het verkeer pakt, hoort ook in de garage als ontdekt).
 export function setKnownContext(o = {}) {
   Object.assign(ctx, o);
   cache = null;
@@ -104,7 +106,8 @@ export function knownRecord() {
 // De speler van dit apparaat zit in `v` (bestuurder of passagier). Geeft de sleutel als het voor het eerst was, anders null.
 export function noteSeated(v, world = null, lichaam = null) {
   if (world && lichaam && lichaam !== hoofdspeler(world)) return null; // een gast of metgezel telt niet voor deze speler
-  const key = stockKeyOf(v);
+  let key = stockKeyOf(v);
+  if (!key && ctx.keyOf) { try { key = ctx.keyOf(v); } catch (e) { key = null; } }
   if (!key || key === HERO || !ctx.valid(key)) return null;
   const rec = record();
   if (isKnown(rec, key)) return null;
