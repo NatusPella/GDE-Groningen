@@ -8254,6 +8254,14 @@
      "rec": "lines"
     },
     {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Er ligt ook een brief van Hindrik bij. Hij is kort: \"De koeien weten het al.\"",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
      "speaker": "De notaris",
      "key": "notaris",
      "text": "Een handtekening hier, en hier.",
@@ -17055,6 +17063,22 @@
      "textOnly": false,
      "humor": "HJ-05",
      "rec": "lines"
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Het is toch een dubbele date, Rikus?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Het is een dubbele friet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Rikus",
@@ -31152,7 +31176,8 @@
      "text": "Moi, jongens. Ik sta hier sinds de Commissie het erf in beheer nam. Verkopen mag nog, zegt het briefje.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -31160,7 +31185,8 @@
      "text": "Wat staat er nog meer op dat briefje?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31185,7 +31211,8 @@
      "text": "Dat kan, als iemand wil wegen. Mijn handen doen het niet meer zo snel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -31193,7 +31220,8 @@
      "text": "Wij wegen wel. Wat moet erop?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31249,7 +31277,8 @@
      "text": "Allebei, eigenlijk. Oma Trijntje zegt dat het goede eieren zijn.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31290,7 +31319,8 @@
      "text": "Hoe weet je dat het ei goed is?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31330,7 +31360,8 @@
      "text": "Het recept van 1953.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31435,7 +31466,8 @@
      "text": "Hij kijkt schuldig. Nummer twee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Beppe",
@@ -31443,7 +31475,8 @@
      "text": "Nummer twee heeft een knapperig korstje, maar de vulling mist moed.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Geesje",
@@ -31556,7 +31589,8 @@
      "text": "Dan oefenen we op de studenten.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     }
    ]
@@ -31596,7 +31630,8 @@
      "text": "Drie stempels. Dat is opzet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31638,7 +31673,8 @@
      "text": "Dan stempelen wij zelf. Een hele rij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     }
    ]
@@ -31768,7 +31804,8 @@
      "text": "Dit is Jelle Terpstra. De bal is bij mij. En de Snackprijs is dus van Us Mem Snacks.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Henk",
@@ -31872,7 +31909,8 @@
      "text": "En wat krijgen we ervoor?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31903,7 +31941,8 @@
      "text": "Tessa, de soep is klaar en mijn benen zeggen nee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -31936,7 +31975,8 @@
      "text": "Dan rij je als een Fries met een volle kan. Langzaam en trots.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -31944,7 +31984,8 @@
      "text": "Hoeveel adressen zijn het?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32088,7 +32129,8 @@
      "text": "Wij letten op.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32160,7 +32202,8 @@
      "text": "Het meeste?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32232,7 +32275,8 @@
      "text": "Wat krijgen we ervoor?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32296,7 +32340,8 @@
      "text": "Nee. Maar jullie kunnen de bewoners helpen kiezen wat ze eerst doen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -32313,7 +32358,8 @@
      "text": "Dat is een baan. Dank jullie wel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },
@@ -32343,7 +32389,8 @@
      "text": "Heeft u het gekocht?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32449,7 +32496,8 @@
      "text": "Wat moet ik doen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32543,7 +32591,8 @@
      "text": "Wat staat erop?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32576,7 +32625,8 @@
      "text": "En de nieuwe shirts?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -32751,7 +32801,8 @@
      "text": "Mag ik het lezen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -33566,6 +33617,31 @@
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Het rooster hangt klaar. Wie zet ik als noodnummer?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Tessa.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik heb niks gezegd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
     }
    ]
   },
@@ -35067,6 +35143,22 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Op het formulier staat al wat jij bent: \"regelaar achter de spits\".",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is een functie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Albert Teuben",

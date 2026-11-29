@@ -23,7 +23,7 @@ ok(/flash\(\); \/\/ zwarte doof/.test(story), 'finale: zwarte doof over de spron
 
 // #745: de stage van de aanroeper blijft in missionstory staan (replay/vrije missie speelt de korte variant).
 ok(!/\n  stage = i;\n/.test(msrc) && !/opts = \{ \.\.\.opts, stage: i \};/.test(msrc), 'missionstory: stage wordt niet meer op i gezet');
-ok(/export function playStoryIntro\(w, i, \{ stage = i,/.test(msrc) && /export function playStoryOutro\(w, i, opts = \{\}\) \{/.test(msrc), 'missionstory: stage-parameter blijft bestaan');
+ok(/function playStoryIntroNow\(w, i, \{ stage = i,/.test(msrc) && /export function playStoryOutro\(w, i, opts = \{\}\) \{/.test(msrc), 'missionstory: stage-parameter blijft bestaan');
 
 // #737: de M16-outro is gesplitst; het tweede deel speelt op de dijk met een eigen anker en dagdeel.
 ok(/split: \{ at: 'In de botsauto mocht ik niet', key: 'M16\.dijk'/.test(akte3), 'M16: de knip en de dijkspec staan in de regie');
