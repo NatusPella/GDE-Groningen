@@ -9,7 +9,6 @@ import { padSlotFor, padWheelFor } from './controls.js';
 import { touchLabelForToken } from './touchlogic.js';
 
 export const DEVICES = ['kb', 'pad', 'touch'];
-export const PAD_FAMILIES = ['xbox', 'ps', 'switch'];
 // prioriteit: lager is belangrijker. De drie hoofdacties (skip, bevestigen, terug) vallen nooit weg.
 export const PRIO = Object.freeze({ skip: 0, confirm: 1, back: 2, choose: 3, extra: 4, info: 5 });
 export const MUST_KEEP = Object.freeze(['skip', 'confirm', 'back']);
@@ -19,7 +18,7 @@ const A = (role, token, label, prio = PRIO[role] ?? PRIO.extra) => ({ role, toke
 const SKIP = A('skip', 'SPATIE', 'overslaan');
 const OK = (label = 'ok') => A('confirm', 'ENTER', label);
 const TERUG = (label = 'terug') => A('back', 'ESC', label);
-const KIES = A('choose', 'WASD', 'kiezen');
+const KIES = A('choose', 'WASD', 'bladeren');
 
 // id -> { ctx: de situatie van het pad (controls.js PAD_MAPS), touchCtx: de aanraaksituatie, actions, skippable }
 export const SCREENS = Object.freeze({

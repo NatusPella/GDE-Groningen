@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCREENS, DEVICES, PAD_FAMILIES, MUST_KEEP, MIN_FONT_PX, hintsFor, fitHints } from '../game/js/hintregistry.js';
+import { SCREENS, DEVICES, MUST_KEEP, MIN_FONT_PX, hintsFor, fitHints } from '../game/js/hintregistry.js';
 import { PAD_MAPS, padSlotFor, nintendoSwap, physicalButton, padFamily } from '../game/js/controls.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,7 +49,8 @@ ok(/classList\.contains\('show-skip'\)/.test(gamepad), 'de film-indeling hangt a
 const cine = read('game/js/cinematics.js');
 ok(/classList\.toggle\('show-skip', !!active\.skippable/.test(cine), 'cinematics.js zet show-skip bij elke skippable scène');
 // Nintendo-wissel: de glyph is de knop die de speler indrukt, in elke familie
-for (const fam of PAD_FAMILIES) {
+const PAD_IDS = ['Xbox 360 Controller', '054c-0ce6 Wireless Controller', 'Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)'];
+for (const fam of PAD_IDS.map(padFamily)) {
   const phys = nintendoSwap(physicalButton({}, 'a'), fam);
   ok(typeof phys === 'string' && phys.length > 0, `${fam}: de skip-knop (A) heeft een fysieke knop`, phys);
 }
