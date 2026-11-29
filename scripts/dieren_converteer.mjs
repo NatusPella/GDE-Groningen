@@ -25,6 +25,10 @@ export const ANIMALS = {
   wolf: { src: U('Wolf.glb'), len: 1.45, clips: { ...WILD, low: 'Idle_2_HeadLow', attack: 'Attack' } },
   ezel: { src: U('Donkey.glb'), len: 1.8, clips: { ...WILD, low: 'Idle_Headlow', attack: 'Attack_Kick' } },
   alpaca: { src: U('Alpaca.glb'), len: 1.6, clips: { ...WILD, low: 'Idle_Headlow' } },
+  // 29-11 (kwaliteit): koe en paarden uit hetzelfde pack, vervangen de eigen primitievenmodellen (1450 en 1180 driehoeken, geen gezicht) op weides en erven
+  koe: { src: U('Cow.glb'), len: 2.4, kleur: { Main: 0x232326, Light: 0xe9e5d9, Muzzle: 0xc99f94, Hooves: 0x2c2c2e, Horns: 0xd9d2ba }, clips: { ...WILD, low: 'Idle_Headlow', attack: 'Attack_Kick' } },
+  paard: { src: U('Horse.glb'), len: 2.5, clips: { ...WILD, low: 'Idle_Headlow', attack: 'Attack_Kick' } },
+  paard_wit: { src: U('White Horse.glb'), maatVan: 'paard', len: 2.5, clips: { ...WILD, low: 'Idle_Headlow', attack: 'Attack_Kick' } },
   varken: { src: F('Pig.glb'), len: 1.3, clips: { idle: 'Idle', hit: 'Jump' } },
   // the fish book (visdata.js): pack fish as a base, recoloured to Groningen species by material role (Main, Light, Fins, Dark),
   // scaled to the real length in visdata.js (lengte). Pike and eel have no fitting base: they are our own (fishmodels.js).
@@ -185,7 +189,7 @@ for (const [id, A] of Object.entries(ANIMALS)) {
   };
   // the real size: build the model as the game does, measure the shoulder height (scripts/lib/diermaat.mjs) and scale it to
   // the register's maat.schoft (the length above only gave the first guess)
-  const maat = A.fish ? { lengte: VIS.soort(A.fish).lengte } : REG.dierById(id).maat;
+  const maat = A.fish ? { lengte: VIS.soort(A.fish).lengte } : REG.dierById(A.maatVan || id).maat;
   AM.primeAnimalModel(id, data);
   const m0 = measureAnimal(AM.buildAnimalModel(id));
   const k = maat && maat.schoft ? maat.schoft / m0.schoft : maat && maat.lengte ? maat.lengte / m0.lengte : 1;
