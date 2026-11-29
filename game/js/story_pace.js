@@ -22,7 +22,7 @@ export const PACE_MILESTONES = [
   { id: 'de-lucht', step: 'L2', uur: 20, naam: 'De lucht', beloning: { soort: 'kaart', id: 'waddenkust', tekst: 'De Waddenkust op de kaart, vanuit de lucht gezien.' } },
   { id: 'de-kust', step: 'h9-vogelhut', uur: 21.25, naam: 'De kust', beloning: { soort: 'rang', id: 'water', rang: 2, tekst: 'Rang 2 voor het water: wie wacht op het getij kent de kust.' } },
   { id: 'de-stad-reageert', step: 'h10-bestelling', uur: 22.5, naam: 'De stad reageert', beloning: { soort: 'rang', id: 'taxi', rang: 3, tekst: 'Rang 3 voor de taxi: de stad kent je.' } },
-  { id: 'het-recept', step: 'h11-inschrijving', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
+  { id: 'het-recept', step: 'h11y-vergunning', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
   { id: 'de-bal', step: 'M06', uur: 27.5, naam: 'De bal', beloning: { soort: 'perceel', id: 'sauwerd-weide', tekst: 'Het goedkoopste vaste perceel komt te koop.' } },
   { id: 'de-provincie-rond', step: 'M16', uur: 30, naam: 'De provincie rond', beloning: { soort: 'voertuig', id: 'wervelwind', tekst: 'De Wervelwind, de snelle auto.' } },
   { id: 'zuidwaarts', step: 'M21', uur: 32.5, naam: 'Zuidwaarts', beloning: { soort: 'kaart', id: 'westerwolde', tekst: 'Westerwolde op de kaart, na het Beleg.' } },

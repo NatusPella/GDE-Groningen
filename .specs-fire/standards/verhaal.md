@@ -187,7 +187,7 @@ Een cutscene gebruikt **alleen de echte assets en systemen van het spel**, nooit
   Tessa's bestaande clips zijn ook nog Gronings.
 - **Nog open:** `docs/personages.md` gebruikt verderop nog de oude H-nummering voor
   verhaalstappen (H4, H10, H13, H16, H18). De vertaling is één tabel: `STEP_ALIAS`
-  (`game/js/storyarc_nieuw.js:140-144`) zegt H4 → M04, H10 → M24, H13 → M11, H16 → M21
+  (`game/js/storyarc_nieuw.js:144-148`) zegt H4 → M04, H10 → M24, H13 → M11, H16 → M21
   en H18 → M26. De kus is M16 (`docs/verhaal/nieuw/09-script-akte3.md:201`; canon
   `docs/verhaal/nieuw/03-akte3.md:141` noemt hem "was H11"), dus `docs/personages.md:275`
   zet de kus ten onrechte op H13; volgens de tabel hoort H13 bij M11, de kustmissie.

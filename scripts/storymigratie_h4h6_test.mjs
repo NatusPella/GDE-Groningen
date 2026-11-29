@@ -34,10 +34,10 @@ ok([...NIEUW, 'V2'].every((id) => !/\b\d{1,2} (augustus|september)\b|\b\d{1,2}-\
 // --- een oude save: de oude volgorde, zonder de stappen die er toen nog niet waren
 const VERPLAATST_H1H3 = ['M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'J1'];
 const KOP_OUD = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8'];
-const REST = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !NIEUW_H1H3.includes(id) && !NIEUW.includes(id) && !VERPLAATST_H1H3.includes(id) && id !== 'M00' && id !== 'M01');
+const REST = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !NIEUW_H1H3.includes(id) && !NIEUW.includes(id) && !VERPLAATST_H1H3.includes(id) && !/^h(4|11|12)y-/.test(id) && id !== 'M00' && id !== 'M01');
 const OUD = [...KOP_OUD, ...REST];
 OUD.splice(OUD.indexOf('M13'), 0, 'J1');
-ok(OUD.length === STEPS.length - NIEUW_H1H3.length - NIEUW.length && new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)), 'de oude volgorde bevat elke oude stap precies één keer', OUD.length);
+ok(OUD.length === STEPS.length - NIEUW_H1H3.length - NIEUW.length - STEPS.filter((s) => /^h(4|11|12)y-/.test(s.id)).length && new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)), 'de oude volgorde bevat elke oude stap precies één keer', OUD.length);
 ok(OUD.indexOf('T2') > OUD.indexOf('A1') && OUD.indexOf('V1') > OUD.indexOf('M19') && OUD.indexOf('N5') < OUD.indexOf('K1'), 'de oude volgorde is die van vóór H4 tot en met H6 (T2 achter A1, V1 achter M19, N5 vóór K1)');
 
 const stand = (k) => {

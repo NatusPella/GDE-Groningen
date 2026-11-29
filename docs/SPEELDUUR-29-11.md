@@ -362,11 +362,11 @@ Gebouwd door de agent van H4, H11 en H12 (branch u40-h4h11h12-29-11): 21 nieuwe 
 
 | Hoofdstuk | Voor (typisch, min) | Na (typisch, min) | Erbij (typisch, uur) |
 |---|---|---|---|
-| H4 Het eerste Noorden | 63,8 | 135,7 | 1,2 |
-| H11 Het recept | 37,8 | 175,6 | 2,3 |
-| H12 De bal | 45,1 | 136,7 | 1,5 |
-| **Samen** | 146,7 | 448,0 | **5,0** |
+| H4 Het eerste Noorden | 63,8 | 138,7 | 1,3 |
+| H11 Het recept | 37,8 | 181,6 | 2,4 |
+| H12 De bal | 45,1 | 140,7 | 1,6 |
+| **Samen** | 146,7 | 461,0 | **5,2** |
 
-Het hele verhaal volgens het model: typisch 24,3 uur hoofdlijn (was 19,3 in de tabel van origin/main bij de start van dit werk), minimum 8,9 en maximum 51,3 uur; met nazomer 25,2 uur. De rijen per stap staan in `scripts/lib/playtime_table.json` (draai `node scripts/playtime_build.mjs` voor de tabellen); de tabellen hierboven zijn van de eerste meting en niet opnieuw geplakt.
+Het hele verhaal volgens het model na het samenvoegen met de andere 40-uurbranches: typisch 32,4 uur hoofdlijn (minimum 12,3, maximum 66,5). De rijen per stap staan in `scripts/lib/playtime_table.json` (draai `node scripts/playtime_build.mjs` voor de tabellen); de tabellen hierboven zijn van de eerste meting en niet opnieuw geplakt.
 
 Onzekerheden van dit blok: de rondetijden zijn ramingen uit het loopbaanmodel, niet uit een speeltest; een speler die een bijbaan al vaak deed is sneller, een speler die de baan nog moet vinden trager (de maximumkolom). De bijbaanrondes betalen hun gewone loon (circa 25 tot 100 euro per ronde, 33 rondes samen): dat valt binnen het vrije inkomen van het model en geeft geen nieuwe geldbron buiten de bijbanen; de stappen zelf geven geen beloning.
