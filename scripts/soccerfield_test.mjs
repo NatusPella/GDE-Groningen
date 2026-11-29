@@ -1,11 +1,11 @@
 // Test van de voetbalvelden (29-11): de indeling van een veld, de kleinste omhullende rechthoek, de samengevoegde geometrie en de LOD.
-// Gedrag, geen bronregex: de uitkomsten van de pure modules (voetbalveldgeo.js, voetbalveldmesh.js) en het aanvullingsbestand game/voetbalvelden.json.
+// Gedrag, geen bronregex: de uitkomsten van de pure modules (soccerfieldgeo.js, soccerfieldmesh.js) en het aanvullingsbestand game/voetbalvelden.json.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { veldIndeling, veldMaten, veldSoort, naarWereld, veldHoeken, maaiStrepen, lodVan, VELD_LOD } from '../game/js/voetbalveldgeo.js';
-import { bouwVeldLagen } from '../game/js/voetbalveldmesh.js';
+import { veldIndeling, veldMaten, veldSoort, naarWereld, veldHoeken, maaiStrepen, lodVan, VELD_LOD } from '../game/js/soccerfieldgeo.js';
+import { bouwVeldLagen } from '../game/js/soccerfieldmesh.js';
 import { pitchPlacement } from '../game/js/voetbalparken.js';
-import { minRect } from './world/build_voetbalvelden.mjs';
+import { minRect } from './world/build_soccerfields.mjs';
 
 let n = 0;
 const t = (naam, f) => { try { f(); n++; } catch (e) { console.error('FAIL', naam); throw e; } };
@@ -100,4 +100,4 @@ t('de wedstrijd valt op het getekende veld: pitchPlacement pakt het veld binnen 
   assert.deepEqual([pitchPlacement(park).x, pitchPlacement(park).angle], [100, 0.1]);
   assert.equal(pitchPlacement(park, undefined, []).x, 100);
 });
-console.log(`voetbalveld_test: ${n} testen OK`);
+console.log(`soccerfield_test: ${n} testen OK`);

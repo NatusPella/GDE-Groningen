@@ -1904,7 +1904,15 @@
  ],
  "nietCoopRelevant": [
   {
-   "glob": "voetbalveld*",
+   "glob": "horecazaak*",
+   "reden": "Wereldlaag van vaste data (game/horecazaken.json, uit OSM): uithangbord, luifel, ramen en terras bij elke echte horecaplek rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk. Wat je er koopt blijft in horeca.js (per speler)."
+  },
+  {
+   "glob": "horecanamen",
+   "reden": "Pure naamregister van 64 verzonnen horecanamen: geen state en geen netwerkbericht; dezelfde plek geeft bij elke speler dezelfde naam."
+  },
+  {
+   "glob": "soccerfield*",
    "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
   },
   {

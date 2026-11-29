@@ -1,7 +1,7 @@
 // De geometrie van de voetbalvelden als platte arrays (geen THREE, geen DOM): maaistrepen, witte lijnen, doelen, hoekvlaggen,
-// wisselbanken en afrastering, samengevoegd per laag zodat alle velden samen drie tekencalls kosten (voetbalveld3d.js maakt er meshes van).
+// wisselbanken en afrastering, samengevoegd per laag zodat alle velden samen drie tekencalls kosten (soccerfield3d.js maakt er meshes van).
 // Lagen: turf (strepen en lijnen, op de grond), props (paaltjes, vlaggen, banken, hek; ondoorzichtig) en net (doornetten; doorzichtig).
-import { veldIndeling, naarWereld, maaiStrepen, lodVan, LINE_W } from './voetbalveldgeo.js';
+import { veldIndeling, naarWereld, maaiStrepen, lodVan, LINE_W } from './soccerfieldgeo.js';
 
 const KLEUR = {
   gras: [[0.31, 0.49, 0.21], [0.36, 0.55, 0.25]],       // twee maaistrepen

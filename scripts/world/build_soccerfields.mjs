@@ -1,8 +1,8 @@
 // Bouwt game/voetbalvelden.json: elk voetbalveld van de provincie (OSM leisure=pitch met sport=soccer of football) als een rechthoek
 // (middelpunt, lengte, breedte, lengteas) in het RD-New-spelframe, zodat het spel er lijnen, doelen en maaistrepen op kan tekenen
-// (game/js/voetbalveld3d.js; wens van de eigenaar 29-11). Een dun aanvullingsbestand naast de tegels: de wereld wordt niet opnieuw gebouwd.
+// (game/js/soccerfield3d.js; wens van de eigenaar 29-11). Een dun aanvullingsbestand naast de tegels: de wereld wordt niet opnieuw gebouwd.
 //
-//   node scripts/world/build_voetbalvelden.mjs [--packs=data/cache/province] [--world=<wereldmap>] [--uit=game/voetbalvelden.json] [--check]
+//   node scripts/world/build_soccerfields.mjs [--packs=data/cache/province] [--world=<wereldmap>] [--uit=game/voetbalvelden.json] [--check]
 //
 // Alleen geometrie (geen clubnamen). De rechthoek is de kleinste omhullende rechthoek van de polygoon, ingekort (tot 60%) als de
 // lijnen anders over een gebouw of een weg zouden lopen (de tegels van --world; zonder wereld geen inkorting).

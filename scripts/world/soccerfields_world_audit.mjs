@@ -1,8 +1,8 @@
 // Audit van de voetbalvelden in de echte wereld (29-11): heeft elk voetbalveld van de provincie lijnen en doelen, klopt maat en oriëntatie,
 // en ligt het veld netjes in het terrein (niet over een gebouw of weg, wel op groen)? Telt voor (de wereldtegels kennen alleen een groenvlak
-// `pitch`, zonder sport, lijnen of doelen) en na (game/voetbalvelden.json met de indeling van voetbalveldgeo.js).
+// `pitch`, zonder sport, lijnen of doelen) en na (game/voetbalvelden.json met de indeling van soccerfieldgeo.js).
 //
-//   node scripts/world/voetbalvelden_wereld_audit.mjs [--world=<map>] [--packs=data/cache/province] [--json=pad] [--strict]
+//   node scripts/world/soccerfields_world_audit.mjs [--world=<map>] [--packs=data/cache/province] [--json=pad] [--strict]
 //
 // --strict: afwijkingen worden een fout (exitcode 1): velden zonder doelen of lijnen, een lijn buiten het veld, een veld dat over een gebouw of weg
 // ligt buiten de gedocumenteerde uitzonderingen (MAX_CONFLICT).
@@ -12,7 +12,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { findWorld } from '../lib/worldlocator.mjs';
 import { loadWorld, pointInPoly, distToBuilding, distToRoad } from '../lib/worldtiles.mjs';
-import { veldIndeling, naarWereld, veldHoeken } from '../../game/js/voetbalveldgeo.js';
+import { veldIndeling, naarWereld, veldHoeken } from '../../game/js/soccerfieldgeo.js';
 import { wgsToWorld } from '../../game/js/rdnew.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');

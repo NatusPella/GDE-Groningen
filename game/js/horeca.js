@@ -5,6 +5,8 @@ import { recordUnique } from './achievements.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { noteMoney } from './finance.js';
 import { pushAudioEvent } from './pedgeom.js';
+import { horecaNaamBij } from './horecazaken.js';
+import { kiesNaam, naamVan } from './horecanamen.js';
 
 const TRIGGER_RADIUS = 4;
 const USE_COOLDOWN = 60;
@@ -12,7 +14,7 @@ const MIN_SPEND = 12;
 const MAX_SPEND = 35;
 const HEAL_AMOUNT = 15;
 const TOAST_DURATION = 3.2;
-const COUNTRY_SPACING = 250;
+const COUNTRY_SPACING = 45;    // alleen dezelfde zaak telt als dubbel: elke echte horecaplek in de provincie heeft een bestelplek (was 250 m)
 const SP_SPACING = 90; // the real cafés of shopplaces.json (#175)
 
 let spots = [];
@@ -33,7 +35,7 @@ export function initHoreca(world) {
     }
   }
   syncHorecaMeta(map, places);
-  spots = places.map((h) => ({ x: h.x, y: h.y, name: cafeName(h), osmName: h.name, lastUsed: -Infinity }));
+  spots = places.map((h) => spotOf(h.x, h.y, { osmName: h.name }));
 }
 
 // The street-side point of every café in the list of the map too: the order of the POI rows is the order of the list
@@ -70,21 +72,21 @@ export function initCountryHoreca(world) {
     if (!d) continue;
     const h = { x: d.x, y: d.y };
     // ook buiten de stad een verzonnen naam: `f.own` is de naam uit OSM en die mag nooit in beeld (#488)
-    spots.push({ x: d.x, y: d.y, name: cafeName(h), osmName: `${f.place} ${Math.round(f.x)},${Math.round(f.y)}`, place: f.place, lastUsed: -Infinity });
+    spots.push(spotOf(d.x, d.y, { osmName: `${f.place} ${Math.round(f.x)},${Math.round(f.y)}`, place: f.place }));
   }
 }
 
 // What you order and read about happens in a made-up café, the same one
 // every time for this spot (no real business names).
-const CAFE_NAMES = [
-  'Café De Lallende Koe', "Kroeg 't Scheve Toorntje", 'Eetcafé De Vette Klomp', 'Café Kon Minder',
-  'Café De Natte Fiets', 'Bar Moi & Proost', "Café 't Kolde Bakkie", 'Café De Dikke Duif',
-  'Eetcafé De Zatte Eierbal', "Café 't Lekke Bandje", 'Café De Stoere Stadjer', "Bar 't Natte Peerd",
-  'Eetcafé Mien Bakkie', 'Café De Wiebelkruk', 'Nachtcafé De Uil van Half Vier', "Café 't Kniepertje",
-];
+// (het register staat in horecanamen.js; de zaak in de wereld, horecazaak3d.js, draagt dezelfde naam)
 function cafeName(h) {
-  const k = Math.abs(Math.round(h.x * 7 + h.y * 13));
-  return CAFE_NAMES[k % CAFE_NAMES.length];
+  return horecaNaamBij(h.x, h.y) || naamVan(kiesNaam('cafe', h.x, h.y));
+}
+// Een bestelplek: de naam volgt de zaak in de wereld en wordt pas gekozen als hij nodig is (het bestand met de zaken laadt na de start).
+function spotOf(x, y, rest) {
+  const s = { x, y, ...rest, lastUsed: -Infinity };
+  Object.defineProperty(s, 'name', { get: () => cafeName(s), enumerable: true });
+  return s;
 }
 
 const TOASTS = [

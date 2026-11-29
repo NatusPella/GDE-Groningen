@@ -77,7 +77,7 @@ export function gevelVoor(plek, world, lib) {
     }
     const t = Math.max(0, Math.min(1, ((plek.x - ax) * (bx - ax) + (plek.y - ay) * (by - ay)) / (l * l)));
     const px = ax + (bx - ax) * t, py = ay + (by - ay) * t, dp = Math.hypot(plek.x - px, plek.y - py);
-    const score = dp + (sd < STRAAT_M ? sd * 0.6 : 60) + (l < 5 ? 8 : 0);
+    const score = dp + (dp > 20 ? dp * 2 : 0) + (sd < STRAAT_M ? sd * 0.6 : 60) + (l < 5 ? 8 : 0);
     if (!best || score < best.score) best = { score, ax, ay, bx, by, l, nx, ny, t, sd };
   }
   if (!best) return null;
@@ -106,12 +106,13 @@ async function main() {
   const zaken = [], stat = { bron: plekken.length, metPand: 0, vrijstaand: 0, aanStraat: 0 }, bezet = new Map();
   for (const p of plekken.sort((a, b) => a.x - b.x || a.y - b.y)) {
     const soort = soortUitBron(p.bron, p.x, p.y), si = SOORTEN.indexOf(soort);
-    // dezelfde naam komt niet twee keer voor binnen ca. 400 m
-    const key = Math.floor(p.x / 400) + ',' + Math.floor(p.y / 400), buurt = new Set();
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const nm of bezet.get((Math.floor(p.x / 400) + i) + ',' + (Math.floor(p.y / 400) + j)) || []) buurt.add(nm);
+    // dezelfde naam komt niet twee keer voor binnen ca. 150 m
+    const key = Math.floor(p.x / 150) + ',' + Math.floor(p.y / 150), buurt = new Set();
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const nm of bezet.get((Math.floor(p.x / 150) + i) + ',' + (Math.floor(p.y / 150) + j)) || []) buurt.add(nm);
     const naam = kiesNaam(soort, p.x, p.y, buurt);
     (bezet.get(key) || bezet.set(key, []).get(key)).push(naam);
-    const g = gevelVoor(p, world, WT);
+    let g = gevelVoor(p, world, WT);
+    if (g && Math.hypot(g.x - p.x, g.y - p.y) > 28) g = null;   // een deur te ver van de plek: dan een paviljoen op de plek zelf
     if (g) { stat.metPand++; if (g.straat) stat.aanStraat++; zaken.push([r1(g.x), r1(g.y), Math.round(g.a * 100) / 100, r1(g.w), si, naam, 1]); }
     else { stat.vrijstaand++; zaken.push([r1(p.x), r1(p.y), Math.round(richtingNaarStraat(p, world, WT) * 100) / 100, 6, si, naam, 0]); }
   }

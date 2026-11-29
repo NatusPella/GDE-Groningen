@@ -19,7 +19,7 @@ import { loopbaanVerdien } from './loopbaanlive.js';
 import * as CL from './voetbalcarrierelive.js';
 import { matchSetup, commentaryContext, nextMatch, divisionOfMyClub } from './voetbalcarriere.js';
 import { pitchPlacement } from './voetbalparken.js';
-import { voetbalveldenLijst, zetVeldUitsluiting } from './voetbalveld3d.js';
+import { voetbalveldenLijst, zetVeldUitsluiting } from './soccerfield3d.js';
 import { registerLauncher, registerCoachLauncher } from './voetbalcarriereui.js';
 import { coachSetup, makeCoachMatch, coachTactic, coachMelding, coachResult } from './voetbalcoach.js';
 import { formationList } from './voetbalrules.js';

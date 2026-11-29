@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { bouwVeldLagen } from './voetbalveldmesh.js';
-import { VELD_LOD } from './voetbalveldgeo.js';
+import { bouwVeldLagen } from './soccerfieldmesh.js';
+import { VELD_LOD } from './soccerfieldgeo.js';
 
-// Alle voetbalvelden van de provincie (game/voetbalvelden.json, scripts/world/build_voetbalvelden.mjs) als herkenbare velden: maaistrepen en
+// Alle voetbalvelden van de provincie (game/voetbalvelden.json, scripts/world/build_soccerfields.mjs) als herkenbare velden: maaistrepen en
 // witte lijnen vanaf 450 m, doelen met net, hoekvlaggen, wisselbanken en hek vanaf 170 m. Drie meshes voor alle velden samen
 // (turf, props, net): een tekencall per laag, de geometrie wordt opnieuw gebouwd als het zicht 30 m is opgeschoven. Geen eigen verlichting.
 // Samen spelen: een wereldlaag, bij elke speler lokaal gelijk (vaste data, geen toestand).

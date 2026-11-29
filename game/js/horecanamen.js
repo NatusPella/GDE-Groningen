@@ -3,7 +3,7 @@
 // de plaat met uithangborden in horecazaak3d.js volgt dezelfde volgorde) en een deterministische keuze per plek. Geen echte merken, bedrijven
 // of personen (constitution 2): de namen zijn grappen over Groningen, geen ketens. Een zaak heet nooit naar de naam in de kaartdata.
 
-export const SOORTEN = ['cafe', 'restaurant', 'snack', 'ijs'];
+export const SOORTEN = ['cafe', 'restaurant', 'snack', 'salon'];
 
 export const NAMEN = [
   // cafe: 0 tot 23
@@ -17,10 +17,10 @@ export const NAMEN = [
   // snack: 44 tot 57
   'Snackbar De Knapperige Kip', "Snackbar 't Hete Vet", 'Snackbar De Dubbele Friet', 'Snackbar De Gouden Frikandel', 'Snackbar Het Vette Hoekje', 'Frietkot De Zoute Zak', 'Snackbar Mayo & Meer', 'Snackbar De Rappe Rol',
   "Snackbar 't Krokante Hoekje", 'Snackbar De Schone Schaal', 'Snackbar Hap Hap Hoera', 'Friethuis De Gele Gloed', 'Snackbar De Kroketkoning', 'Snackbar De Late Friet',
-  // ijs: 58 tot 63
+  // salon (ijs): 58 tot 63
   'IJssalon De Koude Koe', "IJssalon 't Zoete Zomertje", 'IJssalon De Natte Lik', 'IJssalon Hoorntje Hoger', 'IJssalon De Zachte Bol', 'IJssalon De Zomerse Schep',
 ];
-const BEREIK = { cafe: [0, 24], restaurant: [24, 44], snack: [44, 58], ijs: [58, 64] };
+const BEREIK = { cafe: [0, 24], restaurant: [24, 44], snack: [44, 58], salon: [58, 64] };
 export const soortVan = (idx) => SOORTEN.find((s) => idx >= BEREIK[s][0] && idx < BEREIK[s][1]) || 'cafe';
 
 const mix = (n) => { let h = Math.imul((n | 0) ^ 0x9e3779b9, 2246822519) >>> 0; h ^= h >>> 15; h = Math.imul(h, 3266489917) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
@@ -30,7 +30,7 @@ export const plekHash = (x, y) => mix(mix(Math.round(x)) + mix(Math.round(y) + 7
 // De soort zaak uit het soort plek in de bron: 'horeca' (kroeg, café of restaurant: de kaartdata zegt niet welk) wordt café of restaurant naar de plek.
 export function soortUitBron(bron, x, y) {
   if (/fast|snack|kiosk|frit|friet/.test(bron)) return 'snack';
-  if (/ijs|ice/.test(bron)) return 'ijs';
+  if (/salon|ice/.test(bron)) return 'salon';
   if (/restaurant|eet|lunch/.test(bron)) return 'restaurant';
   if (/kroeg|cafe|bar|pub|bier/.test(bron)) return 'cafe';
   return plekHash(x, y) % 5 < 3 ? 'cafe' : 'restaurant';
