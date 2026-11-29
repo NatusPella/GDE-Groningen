@@ -61,7 +61,10 @@ import { refreshDayNight } from './daynight.js';
 import { getTrainTripCount, getStationsForRender } from './stationtravel.js';
 import { getEierballen } from './achievementtracker.js';
 import { queueFjordReveal, getChallengeProgress, isChallengeActive } from './postgame.js';
-import { isUnlocked, getStat } from './achievements.js';
+import { isUnlocked, getStat, hasUnique } from './achievements.js';
+import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
+import { wgsToWorld } from './rdnew.js';
+import { vakVanBaan } from './loopbaan.js';
 import { gatherCreditsStats, creditsStatRows } from './creditsstats.js';
 import { shotNames } from './oudwoudescene.js';
 import { registerMusicProbe } from './scenariomusic.js';
@@ -219,6 +222,11 @@ const jobIds = (st) => (Array.isArray(st.goal.job) ? st.goal.job : [st.goal.job]
 const jobRounds = (st) => getSideJobList().filter((x) => jobIds(st).includes(x.id)).reduce((n, j) => n + (j.rounds || 0), 0);
 const eggsFound = () => getEierballen().filter((e) => e.found).length;
 
+const landmarksIn = (st) => {
+  const [cx, cy] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
+  return HERKENNINGSPUNTEN.filter((p) => Math.hypot(p.x - cx, p.y - cy) <= st.goal.r);
+};
+
 const GOALS = {
   // goal.buy: only buying one of those items counts (goal.have: or walking in
   // while already owning that weapon); without it, walking in is enough
@@ -261,7 +269,7 @@ const GOALS = {
   },
   padel: {
     begin: (st, b) => { b.matches = getPadelMatchCount(); },
-    met: (st, b) => getPadelMatchCount() > (b.matches ?? Infinity),
+    met: (st, b) => getPadelMatchCount() >= (b.matches ?? Infinity) + Math.max(1, Math.floor(st.goal.rounds || 1)),
     place: () => nearest(getPadelSpotsForRender(), hoofdspeler(world)),
   },
   // M00 (new arc): the opening scenes of the script (C00.1-C00.3) play once, as a cutscene over the new home
@@ -313,6 +321,12 @@ const GOALS = {
       return false;
     },
     place: () => null,
+  },
+  // verkenning (40-uurbrief 29-11): n nieuwe herkenningspunten binnen r m van het midden van de stap; zijn er minder dan n over, dan telt wat er nog te zien was
+  landmarks: {
+    begin: (st, b) => { b.lm = landmarksIn(st).filter((p) => !hasUnique('herkenningspunten', p.id)).map((p) => p.id); b.need = Math.min(st.goal.n || 1, b.lm.length); },
+    met: (st, b) => !b.lm || b.lm.filter((id) => hasUnique('herkenningspunten', id)).length >= (b.need ?? 1),
+    place: (st) => nearest(landmarksIn(st).filter((p) => !hasUnique('herkenningspunten', p.id)), hoofdspeler(world)),
   },
   egg: {
     begin: (st, b) => { b.eggs = eggsFound(); },
@@ -1530,7 +1544,9 @@ export function storyGateProgress() {
   const gate = state.gate || (state.done.size === 0 && (!c || c.part === 'kop') ? newGate() : undefined);
   return progressFrom({ stepId: c && !c.end ? c.id : null, ended: !!(c && c.end && c.finale), gate, begun: (id) => isLoopbaanGestart(id) });
 }
-export const storyWorldOpen = (id) => worldOpen(id, storyGateProgress());
+// Een proeverij (40-uurbrief 29-11): zolang de huidige stap een bijbaan van dit vak vraagt (goal.proeverij), staat dat vak open; daarna blijft de baan open omdat hij gespeeld is.
+const proeverijOpen = (vak) => { const st = rt.cur; return !!st && !st.end && !!st.goal && st.goal.type === 'sideJob' && !!st.goal.proeverij && jobIds(st).some((j) => vakVanBaan(j) === vak); };
+export const storyWorldOpen = (id) => worldOpen(id, storyGateProgress()) || proeverijOpen(id);
 export const storyGateHint = (id) => gateHint(id, storyGateProgress());
 
 // Without story data (a save from before 0.5.0) the progress follows from

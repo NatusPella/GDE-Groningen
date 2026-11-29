@@ -3,7 +3,7 @@
   "chapters": {
     "H1": ["M00", "h1-vismarkt", "M01", "N1", "N3", "W1"],
     "H2": ["N2", "h2-scooters", "J1", "h2-bon", "M02", "N4", "M03"],
-    "H3": ["h3-omroeper", "h3-bert", "h3-koos", "M05", "h3-fiets", "N10", "h3-kiezelweek", "h3-borrel", "h3-concierge", "h3-plantsoen", "N8"],
+    "H3": ["h3-omroeper", "h3-bert", "h3-koos", "M05", "h3-fiets", "N10", "h3-kiezelweek", "h3-borrel", "h3-concierge", "h3-plantsoen", "h3x-pakketten", "h3x-bezorgdag", "h3x-padel", "h3x-soep", "h3x-soepronde", "h3x-verkencentrum", "h3x-dobbe", "h3x-viskist", "h3x-eierbal", "h3x-krant", "h3x-krantenwijk", "h3x-verkennoord", "h3x-verhuizing", "h3x-verhuisbus", "h3x-verkenoost", "h3x-balie", "h3x-studiebalie", "h3x-eierbal2", "h3x-kamerkoning", "h3x-kamerdienst", "h3x-verkenzuid", "h3x-label", "h3x-labelwerk", "h3x-verkenwest", "h3x-verkenpad", "N8"],
     "H4": ["T1", "M09", "K1", "h4-beheer", "T2", "N6", "N5", "h4-aaltje"],
     "H5": ["h5-mand", "J3", "h5-ypie", "h5-weer", "M10", "A1", "h5-loonwerker", "h5-oogstfeest", "h5y-wieden", "h5y-hooi", "h5y-bieten", "h5y-kraam", "h5y-erf"],
     "H6": ["V1", "h6-bord", "h6-scheids", "V2", "V3", "h6-cafe"],
@@ -19,5 +19,5 @@
     "H16": ["M23", "M24", "h16y-suiker", "M25", "h16y-school", "M26", "F3", "F4", "F5", "h16-oudwoude", "E"],
     "Nazomer": ["M27", "M28", "M29", "T5", "M30", "F6"]
   },
-  "planned": ["V1", "V2", "V3", "A1", "A2"]
+  "planned": ["V1", "V2", "V3", "A1", "A2", "h3x-bezorgdag", "h3x-padel", "h3x-soepronde", "h3x-verkencentrum", "h3x-viskist", "h3x-eierbal", "h3x-krantenwijk", "h3x-verkennoord", "h3x-verhuisbus", "h3x-verkenoost", "h3x-studiebalie", "h3x-eierbal2", "h3x-kamerdienst", "h3x-verkenzuid", "h3x-labelwerk", "h3x-verkenwest", "h3x-verkenpad"]
 }

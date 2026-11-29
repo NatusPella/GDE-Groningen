@@ -41,6 +41,7 @@ export function sceneSecondsByStep(script, voiceOf) {
 // De kaart (Reis erheen) laat een speler met trein, bus of taxi springen en de rit is te skippen (stationtravel.js): een snelle speler
 // is dan in 3,5 minuten overal, een typische speler rijdt een deel zelf en reist een deel; wie wandelt of dwaalt doet er langer over.
 export const FAST_TRAVEL_S = 210, FAST_TRAVEL_TYP_S = 420;
+import { PAIRS as U40_PAIRS, ROUND_SEC as U40_ROUND_SEC } from '../../game/js/u40_kennismaking_data.js';
 const legSec = (d, kind) => {
   const dd = Math.max(0, d) * ROUTE_FACTOR;
   if (kind === 'min') return d > FAR_METERS ? Math.min(FAST_TRAVEL_S, dd / SPEED.min.vehicle) : dd / SPEED.min.vehicle;
@@ -82,6 +83,9 @@ const GOAL_ACTION = {
   sideJob: [150, 330, 600],      // een ronde van de bijbaan (bietenoogst 3,5 min, loopbaan_balans_test.mjs)
   shop: [60, 180, 420],          // naar binnen, kiezen, afrekenen (storyshop.js)
   kermis: [120, 240, 420],       // een rit in de botsauto's met Durk en Douwe
+  landmarks: [300, 660, 1200],  // kennismaking (40-uurbrief): n nieuwe herkenningspunten; de eigenlijke raming volgt per stap (n x 110 s)
+  egg: [120, 420, 900],          // een verstopte eierbal zoeken
+  padel: [240, 360, 600],        // een potje padel (rounds potjes)
   afscheid: [20, 60, 120],
   epilogue: [180, 270, 420],     // de aftiteling met de cijfers van de speler (ca. 3 min)
 };
@@ -132,6 +136,14 @@ export function estimateStep(step, ctx) {
     act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
     // een bijbaanstap met `goal.rounds` (story.js, goal sideJob) vraagt dat aantal rondes achter elkaar; elke ronde is een gewone bijbaanronde
     if (t === 'sideJob') { const n = Math.max(1, Math.floor(g.rounds || 1)); act = act.map((x) => x * n); if (n > 1) note = (note ? note + '; ' : '') + n + ' rondes'; }
+    // kennismaking (40-uurbrief 29-11): keuzewerk heeft kortere rondes; padel, eierballen en herkenningspunten
+    if (t === 'sideJob' && g.rounds > 1) {
+      const kind = (U40_PAIRS.find((p) => p.dienst.id === step.id) || { dienst: { ronde: 'dienst' } }).dienst.ronde;
+      if (kind === 'keuze') act = U40_ROUND_SEC.keuze.map((x) => x * g.rounds + 40);
+    }
+    if (t === 'padel') { act = [240, 360, 600].map((x) => x * (g.rounds || 1)); note = `${g.rounds || 1} potjes padel van ca. 6 minuten`; travelMin += 40; travelTyp += 150; travelMax += 360; }
+    if (t === 'egg') { act = [120, 420, 900]; note = 'een verstopte eierbal zoeken (de kaart toont de dichtstbijzijnde)'; travelMin += 40; travelTyp += 150; travelMax += 360; }
+    if (t === 'landmarks') { act = [50, 110, 200].map((x) => x * g.n); note = `${g.n} nieuwe herkenningspunten binnen ${Math.round(g.r / 100) / 10} km (ca. 110 s per punt, lopen of fietsen)`; travelMin += 40; travelTyp += 150; travelMax += 360; }
   }
   const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
   const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;

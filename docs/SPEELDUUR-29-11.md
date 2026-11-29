@@ -355,3 +355,36 @@ Dit rapport voegt niets spelerzichtbaars toe. De modelkeuzes volgen het bestaand
 - `scripts/lib/playtime_missions.json`: de missiegegevens uit de echte kaart (`scripts/playtime_extract.mjs`, vraagt `data/cache/province`).
 - `scripts/lib/playtime_table.json`: de duurtabel per stap (`node scripts/playtime_build.mjs --write`).
 - `scripts/playtime_table_test.mjs`: de test (nieuwe stap zonder duur is rood).
+
+## Kennismaking: speelbare dagen erbij (40-uurbrief, stappen h3x-, 29-11)
+
+Na h3-plantsoen en voor N8 staan 25 nieuwe stappen (bron `game/js/u40_kennismaking_data.js`, tests `scripts/regie_u40_test.mjs`, `scripts/storymigratie_eerste_uur_test.mjs`): acht kennismakingsscènes van bekende figuren, elk gevolgd door een bijbaanstap met meerdere rondes (`goal.rounds`), twee potjes padel (`goal.n`), twee verstopte eierballen en vijf verkenningsopdrachten (`goal.type landmarks`: nieuwe herkenningspunten binnen een straal). Het model telt per ronde 3,5 min (bezorgbanen) of 1,8 min (keuzewerk), per padelpotje 6 min en per herkenningspunt 110 s, met reistijd naar de startplek (zie `scripts/lib/playtime_model.mjs`). Het volledige model staat na deze ronde op 25,9 uur typisch voor het hoofdverhaal (de 16,9 uur hierboven is de stand van de eerste meting; daartussen kwamen ook de Hogeland-, Wadden- en stadsstappen van andere agents); deze ronde zelf telt **5,8 uur typisch (2,8 minimum, 11,7 maximum)**.
+
+| Stap | Soort | Min | Typisch | Max | Opmerking |
+|---|---|---|---|---|---|
+| h3x-pakketten | activiteit | 2 | 4.8 | 10.4 | scène en korte reis |
+| h3x-bezorgdag | activiteit | 11.7 | 21.7 | 44.2 | 5 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-padel | activiteit | 9 | 15.5 | 28.5 | 2 potjes padel van ca. 6 minuten |
+| h3x-soep | activiteit | 1.4 | 3.7 | 8.3 | scène en korte reis |
+| h3x-soepronde | activiteit | 11.7 | 21.7 | 44.2 | 5 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-verkencentrum | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 1.9 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-dobbe | activiteit | 1.1 | 3.1 | 7.3 | scène en korte reis |
+| h3x-viskist | activiteit | 11.7 | 21.7 | 44.2 | 5 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-eierbal | activiteit | 3 | 10.5 | 23.5 | een verstopte eierbal zoeken (de kaart toont de dichtstbijzijnde) |
+| h3x-krant | activiteit | 1.8 | 4.3 | 9.5 | scène en korte reis |
+| h3x-krantenwijk | activiteit | 9.7 | 18.2 | 37.2 | 4 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-verkennoord | activiteit | 7.7 | 18.2 | 35.2 | 8 nieuwe herkenningspunten binnen 1.5 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-verhuizing | activiteit | 1.5 | 3.9 | 8.7 | scène en korte reis |
+| h3x-verhuisbus | activiteit | 9.7 | 18.2 | 37.2 | 4 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-verkenoost | activiteit | 7.7 | 18.2 | 35.2 | 8 nieuwe herkenningspunten binnen 1.7 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-balie | activiteit | 1.7 | 4.3 | 9.4 | scène en korte reis |
+| h3x-studiebalie | activiteit | 8.7 | 15.2 | 31.2 | 6 rondes van 110 s (typisch), de baan staat op de kaart |
+| h3x-eierbal2 | activiteit | 3 | 10.5 | 23.5 | een verstopte eierbal zoeken (de kaart toont de dichtstbijzijnde) |
+| h3x-kamerkoning | activiteit | 2.3 | 5.4 | 11.5 | scène en korte reis |
+| h3x-kamerdienst | activiteit | 8.7 | 15.2 | 31.2 | 6 rondes van 110 s (typisch), de baan staat op de kaart |
+| h3x-verkenzuid | activiteit | 7.7 | 18.2 | 35.2 | 8 nieuwe herkenningspunten binnen 1.8 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-label | activiteit | 1.5 | 3.7 | 8.5 | scène en korte reis |
+| h3x-labelwerk | activiteit | 8.7 | 15.2 | 31.2 | 6 rondes van 110 s (typisch), de baan staat op de kaart |
+| h3x-verkenwest | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 2.9 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-verkenpad | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 3.1 km (ca. 110 s per punt, lopen of fietsen) |
+| **Som (25 stappen)** | | 165.0 (2.8 u) | 347.9 (5.8 u) | 700.8 (11.7 u) | |

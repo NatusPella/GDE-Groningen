@@ -266,6 +266,105 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - Naamkaart: MEVROUW WIERSMA bij haar eerste regel.
   - praat: Tessa, Tammo, Mevrouw Wiersma
 
+**Sequentie h3x-pakketten: Vier bestellingen en geen bezorger** (activiteit; speler-protagonist Tammo)
+
+- **h3x-pakketten** BUITEN – STAD, DE HERESTRAAT – DAG · Vier bestellingen en geen bezorger · cutscene of gespeeld in de missie
+  - overdag. Sjabbe, klusjesman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Sjabbe, Tessa, Tammo
+
+**Sequentie h3x-bezorgdag: Een dag bezorgen** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-padel: Een potje padel met Sjoerd** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-soep: Soep per fiets** (activiteit; speler-protagonist Tammo)
+
+- **h3x-soep** BUITEN – STAD, DE NOORDERHAVEN – DAG · Soep per fiets · cutscene of gespeeld in de missie
+  - overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Beppe, Tessa, Tammo
+
+**Sequentie h3x-soepronde: De soepronde** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkencentrum: De bordjes van het centrum** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-dobbe: Dobbe is ziek, of doet alsof** (activiteit; speler-protagonist Tammo)
+
+- **h3x-dobbe** BUITEN – STAD, DE VISMARKT – DAG · Dobbe is ziek, of doet alsof · cutscene of gespeeld in de missie
+  - overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Koos Zijlema, Tessa, Tammo
+
+**Sequentie h3x-viskist: De koelkist van Dobbe** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-eierbal: Een eierbal in het wild** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-krant: De wijkkrant moet de deur uit** (activiteit; speler-protagonist Tammo)
+
+- **h3x-krant** BUITEN – STAD, HET NOORDERPLANTSOEN – DAG · De wijkkrant moet de deur uit · cutscene of gespeeld in de missie
+  - overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Meneer Veldkamp, Tessa, Tammo
+
+**Sequentie h3x-krantenwijk: De wijkkrant** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkennoord: Rond het Noorderplantsoen** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verhuizing: Studenten die moeten verhuizen** (activiteit; speler-protagonist Tammo)
+
+- **h3x-verhuizing** BUITEN – STAD, HET ACADEMIEGEBOUW – DAG · Studenten die moeten verhuizen · cutscene of gespeeld in de missie
+  - overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Sjoerd, Tessa, Tammo
+
+**Sequentie h3x-verhuisbus: De verhuisbus** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenoost: De oostkant van de stad** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-balie: De balie van het studieloket** (activiteit; speler-protagonist Tammo)
+
+- **h3x-balie** BUITEN – STAD, DE OOSTERPOORT – DAG · De balie van het studieloket · cutscene of gespeeld in de missie
+  - overdag. Mevrouw Boelens, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Mevrouw Boelens, Tessa, Tammo
+
+**Sequentie h3x-studiebalie: Achter de balie** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-eierbal2: Nog een eierbal in het wild** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-kamerkoning: De studentenflat Kamerkoning** (activiteit; speler-protagonist Tammo)
+
+- **h3x-kamerkoning** BUITEN – STAD, HET EBBINGEKWARTIER – DAG · De studentenflat Kamerkoning · cutscene of gespeeld in de missie
+  - overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Floris Veltman, Tessa, Tammo
+
+**Sequentie h3x-kamerdienst: Een dag in Kamerkoning** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenzuid: Zuidwaarts, de ring rond** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-label: De labelverkoper aan de deur** (activiteit; speler-protagonist Tammo)
+
+- **h3x-label** BUITEN – STAD, DE GROTE MARKT – DAG · De labelverkoper aan de deur · cutscene of gespeeld in de missie
+  - overdag. Mevrouw Wiersma, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Mevrouw Wiersma, Tessa, Tammo
+
+**Sequentie h3x-labelwerk: De praatjes van Labelwerk** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenwest: De westkant en de singel** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenpad: Langs Paddepoel en verder** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie N8: Een avond bij Oma** (activiteit; speler-protagonist Tammo)
 
 - **N8** BUITEN – STAD, NOORDERHAVEN – DAG · Een avond bij Oma · cutscene of gespeeld in de missie
@@ -449,6 +548,21 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h5-oogstfeest** BUITEN – HOGELAND, WARFFUM, HET ERF VAN ZELDENRUST – MIDDAG · De bietenkoningin · cutscene of gespeeld in de missie
   - late middag op het erf van Zeldenrust. Op het gras staat een lange tent in aanbouw met tafels onder een bord OOGSTFEEST. Naamkaart: MINTJE, de bietenkoningin, bij haar eerste regel. Een kleine vrouw van eenentachtig met 
   - praat: Mintje, Tessa, Tammo
+
+**Sequentie h5y-wieden: Onkruid tot de hekken** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h5y-hooi: Hooi voor Foppe** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h5y-bieten: De bieten van Mintje** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h5y-kraam: Een kraam op de boerenmarkt** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h5y-erf: Een middag het erf runnen** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie V1: Schoenen voor de ster** (activiteit; speler-protagonist Tessa)
 
@@ -779,6 +893,24 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - nacht, helder. Bij de vogelkijkhut aan het Lauwersmeer is het stil. Tessa en Tammo zitten naast elkaar op de bank in de hut, met een kaart tussen hen in en een thermoskan. Op de achtergrond klinkt zacht de radio van Riku
   - praat: Rikus, Tessa, Tammo
 
+**Sequentie h9y-veer: De overtocht van Hettie** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h9y-loods: Een kustvaarder bij Lauwersoog** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h9y-strand: Strandwacht aan de Dollard** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h9y-eems: Een zeeschip in de Eemshaven** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h9y-binnen: Door de sluis met een binnenvaarder** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h9y-rondvaart: Gasten voor de laatste zomerrondvaart** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie J4: Een dubbele date in Veendam** (activiteit; speler-protagonist Tammo)
 
 - **J4** BUITEN – VEENKOLONIËN, VEENDAM, EEN TERRAS AAN HET OOSTERDIEP – DAG · Een dubbele date in Veendam · cutscene of gespeeld in de missie
@@ -862,6 +994,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - zaterdagmiddag. Op de brug over het Damsterdiep, onder de hangende balkons. Lammert staat bij zijn auto met een dikke envelop. Durk staat stijf naast hem, Douwe iets verder, met een tas. Op Tammo's schouder zit een duif.
   - praat: Lammert, Tessa, Durk, Douwe, Tammo
 
+**Sequentie h13y-balen: Balen voor Hooiland** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie W2: Verkocht, zegt het bord** (activiteit; speler-protagonist Tammo)
 
 - **W2** BUITEN – EEMSDELTA, DELFZIJL, HET HAVENHUIS AAN DE KADE – MIDDAG · Verkocht, zegt het bord · cutscene of gespeeld in de missie
@@ -883,6 +1018,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 - **T3** BINNEN – EEMSDELTA, DELFZIJL NAAR WINSCHOTEN – DAG · De trein naar Winschoten · travel
   - praat: Tammo, Tessa
+
+**Sequentie h13y-kermis: De draaimolen draait door** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie M16: Nog eentje dan** (missie kroegentocht; speler-protagonist Tammo)
 
@@ -946,6 +1084,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M17.4** BUITEN – VEENKOLONIËN, VEENDAM – DAG · Open, dicht: herhaling · replay
   - praat: Wubbo
 
+**Sequentie h14y-brug: Een dienst aan het Damsterdiep** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie M18: Wie draaide de camera's uit?** (missie wiebelwerk; speler-protagonist Tammo)
 
 - **M18.1** BINNEN – DE STAD, HOORNSE MEER, WIEBELWERK – MIDDAG · Wie draaide de camera's uit?: intro · cutscene of gespeeld in de missie
@@ -970,6 +1111,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **O8** BUITEN – VEENKOLONIËN, VEENDAM – AVOND · Bewaar het · overgangsscène (BRIDGES)
   - avond. Het logboek van Wiebelwerk ligt geprint op de motorkap. Tammo's telefoon gaat: Rikus.
   - praat: Rikus, Tammo, Tessa
+
+**Sequentie h14y-melk: De melk blijft koud** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie J5: Een wielklem in Stadskanaal** (activiteit; speler-protagonist Tammo)
 
@@ -1105,17 +1249,35 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - middag, bij de kraam van Sjabbe in de Herestraat. Tessa legt een stapeltje contant geld op de toonbank. Tammo is er niet bij.
   - praat: Sjabbe, Tessa
 
+**Sequentie h15y-geld: Geld voor Henk** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie h15-jas: Een nieuwe jas** (activiteit; speler-protagonist Tammo)
 
 - **h15-jas** BUITEN – WESTERKWARTIER, BEPPE'S TUIN – MIDDAG · Een nieuwe jas · cutscene of gespeeld in de missie
   - middag in Beppe's tuin. Tessa staat verderop bij de duiven, buiten gehoor. Beppe draagt een donkerblauwe jas met een knoopje te veel. Ze draait er langzaam in rond.
   - praat: Beppe, Tammo
 
+**Sequentie h15y-stoelen: Stoelen voor Beppe** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie h15-brief: Post voor de heer en mevrouw** (activiteit; speler-protagonist Tammo)
 
 - **h15-brief** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Post voor de heer en mevrouw · cutscene of gespeeld in de missie
   - avond. Op de mat in de flat ligt een brief met een rode stempel. Tessa leest hem aan de keukentafel, Tammo kijkt over haar schouder.
   - praat: Tessa, Tammo
+
+**Sequentie h15y-loket: Bezwaar bij het Loket** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h15y-zitting: De bode van de rechtbank** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h15y-uitnodigingen: Uitnodigingen voor het feest** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h15y-nachttaxi: Terug van het feest** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie F2: De eerste bak** (activiteit; speler-protagonist Tammo)
 
@@ -1169,6 +1331,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Tessa, Tammo
 - **A5.1** BUITEN – STAD – DAG · Appjes donderdagavond (stil, geen stem) · appjes
 
+**Sequentie h16y-suiker: De laatste bieten** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie M25: Het bod viel tegen** (missie bod; speler-protagonist Tammo)
 
 - **M25.1** BINNEN – STAD, OMA'S KEUKEN AAN DE NOORDERHAVEN – NACHT · Het bod viel tegen: intro · cutscene of gespeeld in de missie
@@ -1188,6 +1353,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M25.6** BINNEN – STAD, NOORDERHAVEN, OMA'S KEUKEN – NACHT · Het bod viel tegen: het familiediner · cutscene of gespeeld in de missie
   - donderdagnacht, laat. Er wordt gebeld. In Oma's keuken staan Tessa's moeder, haar vader met een mand eieren en een meisje van tien in een gele regenjas. Naamkaart: ANNEKE. Naamkaart: LIEKE. Tessa's vader zegt niets en ki
   - praat: Anneke, Tessa, Oma Trijntje, Lieke, Tammo
+
+**Sequentie h16y-school: Alle kinderen naar het Ontzet** (activiteit; speler-protagonist Tammo)
+
 
 **Sequentie M26: Ontzet, net als in 1672** (missie ontzet; speler-protagonist Tammo)
 
@@ -1393,8 +1561,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 56 | 63 | 44 | 35 | 44 | 21 |
-| Tammo | 56 | 61 | 45 | 34 | 36 | 23 |
+| Tessa | 64 | 63 | 44 | 35 | 44 | 21 |
+| Tammo | 64 | 61 | 45 | 34 | 36 | 23 |
 | Jelle Terpstra | 5 | 15 | 12 | 8 | 15 | 4 |
 | Rikus | 10 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
@@ -1402,19 +1570,19 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
-| Sjabbe | 7 |  | 1 | 1 | 3 | 1 |
+| Sjabbe | 8 |  | 1 | 1 | 3 | 1 |
 | Kapitein Klaas |  | 9 |  | 1 | 1 | 2 |
 | Geesje |  | 5 |  | 1 | 3 | 3 |
 | Willemien |  |  |  |  |  | 12 |
+| Beppe | 3 | 2 | 1 | 1 | 3 |  |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
-| Beppe | 2 | 2 | 1 | 1 | 3 |  |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |
+| Meneer Veldkamp | 4 | 2 |  |  |  | 1 |
 | Albert Teuben |  | 3 |  |  |  | 4 |
 | Roelfien |  |  | 4 |  | 1 | 2 |
-| Meneer Veldkamp | 3 | 2 |  |  |  | 1 |
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Jurylid |  |  | 1 | 2 | 3 |  |
@@ -1423,15 +1591,19 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
 | Hayo Prins | 1 | 2 |  |  | 1 |  |
+| Sjoerd | 4 |  |  |  |  |  |
 | Tante Aaltje |  | 3 |  |  | 1 |  |
 | Femke |  | 1 |  | 1 |  | 2 |
 | Snackbarhouder |  | 3 |  |  |  |  |
 | Mevrouw Hoving | 2 |  |  | 1 |  |  |
-| Sjoerd | 3 |  |  |  |  |  |
 | Hettie |  |  | 3 |  |  |  |
 | Terrasgast | 2 |  |  |  |  |  |
 | Sander Poelman | 1 | 1 |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
+| Koos Zijlema | 2 |  |  |  |  |  |
+| Floris Veltman | 2 |  |  |  |  |  |
+| Mevrouw Boelens | 2 |  |  |  |  |  |
+| Mevrouw Wiersma | 2 |  |  |  |  |  |
 | Boer |  | 1 |  |  |  | 1 |
 | Buschauffeur |  | 2 |  |  |  |  |
 | Anneke |  |  | 1 |  | 1 |  |
@@ -1446,11 +1618,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Geert |  |  | 2 |  |  |  |
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
-| Koos Zijlema | 1 |  |  |  |  |  |
 | Hidde Stelling | 1 |  |  |  |  |  |
-| Floris Veltman | 1 |  |  |  |  |  |
-| Mevrouw Boelens | 1 |  |  |  |  |  |
-| Mevrouw Wiersma | 1 |  |  |  |  |  |
 | Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
 | Ypie Boekema |  | 1 |  |  |  |  |
