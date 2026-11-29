@@ -9,7 +9,8 @@
 //               richting van de plek) op de rijbaan of niet. Hier zat de oorzaak: stad_container (6,1 x 2,4 m) stond met
 //               zijn lange kant naar de weg en stak 1,5 m de rijbaan op.
 //   kitParts    onderdelen van waterplekken en streekplekken na de filters van het spel (propfilter.js)
-//   buildings   gebouwen die na misplacedBuilding nog met een flink deel van hun omtrek over de rijbaan liggen (kaartdata)
+//   buildings   gebouwen die na misplacedBuilding nog met een flink deel van hun omtrek over de rijbaan liggen: tinyBuildingsOnRoad
+//               (tot 40 m2, moet 0) en buildingsOverRoad (rapport: huizen en hallen die de kaart zo tekent)
 //   landmarks   landmarkkits op de rijbaan
 //
 // Een rijbaan: wegen op maaiveld van de autoklassen (geen brug, geen tunnel), breedte uit de tegel.
@@ -30,9 +31,9 @@ const TP = await import('../../game/js/tileplace.js');
 const PF = await import('../../game/js/propfilter.js');
 const WP = await import('../../game/js/waterplekken.js');
 const SK = await import('../../game/js/streekplekken.js');
-const { CAR_ROAD_CATS } = await import('../../game/js/pedgeom.js');
+const { ringArea } = await import('../../game/js/buildingcap.js');
 
-export const ZERO = ['townPropsOnRoad', 'kitPartsOnRoad', 'landmarksOnRoad'];
+export const ZERO = ['townPropsOnRoad', 'kitPartsOnRoad', 'landmarksOnRoad', 'tinyBuildingsOnRoad'];
 // "Delfzijl en omgeving": het venster van de melding (wereld-xy in m)
 export const DELFZIJL_WINDOW = [20500, -15500, 26500, -10500];
 export const inWindow = (x, y, w = DELFZIJL_WINDOW) => x >= w[0] && x <= w[2] && y >= w[1] && y <= w[3];
@@ -112,9 +113,10 @@ export async function runBlocks(out) {
     let n = 0, all = 0;
     for (let i = 0; i < b.pts.length; i++) {
       const a = b.pts[i], c = b.pts[(i + 1) % b.pts.length];
-      for (let k = 0; k < 4; k++) { all++; if (J.onRoad(a[0] + ((c[0] - a[0]) * k) / 4, a[1] + ((c[1] - a[1]) * k) / 4, -0.5)) n++; }
+      for (let k = 0; k < 4; k++) { all++; if (PF.onGroundRoad(M, a[0] + ((c[0] - a[0]) * k) / 4, a[1] + ((c[1] - a[1]) * k) / 4, -0.5)) n++; }
     }
     tot('buildings');
+    if (!b.name && !b.landmark && n / all >= PF.MISPLACED_TINY_SHARE && ringArea(b.pts) <= PF.MISPLACED_TINY_AREA) add('tinyBuildingsOnRoad', { type: b.type, x: Math.round(b.pts[0][0]), y: Math.round(b.pts[0][1]), share: +(n / all).toFixed(2) });
     if (n / all >= 0.25) add('buildingsOverRoad', { type: b.type, name: b.name || null, x: Math.round(b.pts[0][0]), y: Math.round(b.pts[0][1]), share: +(n / all).toFixed(2) });
   }
   // D. landmarkkits

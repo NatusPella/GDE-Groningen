@@ -1,0 +1,64 @@
+// Blokken op de rijbaan (melding 29-11, Delfzijl): de voetafdruk van een stadsrekwisiet, de kerbplek en het kleine gebouw op het asfalt.
+//   node scripts/road_blocks_test.mjs
+// Puur deel (altijd) en het echte deel over de gebouwde tegels van Delfzijl en de provincie (SKIP zonder wereld).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PROP_FOOTPRINT, footprintPoints, footprintClear, kerbSpot, roadside } from '../game/js/stadsplan.js';
+import { misplacedBuilding } from '../game/js/propfilter.js';
+import { findWorld } from './lib/worldlocator.mjs';
+
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
+
+// een rechte weg langs de x-as, 6 m breed
+const road = { pts: [[-200, 0], [200, 0]], width: 6, type: 'residential', cat: 'normal' };
+const map = { roadsNear: () => [road], buildingsNear: () => [], waterNear: () => [] };
+const dep = { roadKind: () => 7, openGround: () => true, waterGap: () => -99 };
+
+// 1. de container (6,1 m lang) staat nooit op de weg, uit welke hoek en van welke kant ook
+for (const [px, py] of [[0, 20], [37, -15], [-80, 8], [120, -3]]) {
+  const q = kerbSpot(map, px, py, { kind: 'container' }, dep);
+  ok(!!q, `kerbplek voor container bij ${px},${py}`);
+  if (!q) continue;
+  for (const [x, y] of footprintPoints(q, PROP_FOOTPRINT.container)) ok(Math.abs(y) >= 3 + 0.2, `container-punt ${x.toFixed(1)},${y.toFixed(1)} ligt op de rijbaan`);
+}
+// 2. de oude stand (lange kant naar de weg) wordt afgekeurd
+const along = PROP_FOOTPRINT.container;
+ok(along[1] > along[0], 'de container ligt met zijn lengte (lokaal z) langs de weg');
+ok(footprintClear({ x: 0, y: 4.6, a: -Math.PI / 2 }, 'container', [road]), 'op 1,6 m van de rand past de container naast de weg');
+const oldHalf = [3.05, 1.2];
+const spot = { x: 0, y: 4.6, a: -Math.PI / 2 };
+ok(footprintPoints(spot, oldHalf).some(([, y]) => Math.abs(y) < 3), 'de oude voetafdruk (lange kant naar de weg) stak de rijbaan op');
+// 3. een tweede weg vlak naast de plek telt ook (voorheen alleen de dichtstbijzijnde weg)
+const cross = { pts: [[0, -50], [0, 50]], width: 5, cat: 'normal' };
+ok(!footprintClear({ x: 0, y: 4.6, a: -Math.PI / 2 }, 'bolder', [road, cross]), 'een bolder op een dwarsweg valt af');
+ok(footprintClear({ x: 30, y: 4.6, a: -Math.PI / 2 }, 'bolder', [road, cross]), 'een bolder ver van de dwarsweg mag');
+// 4. een voetpad telt niet als rijbaan
+ok(footprintClear({ x: 0, y: 4.6, a: -Math.PI / 2 }, 'bolder', [{ pts: [[-5, 4.6], [5, 4.6]], width: 2, cat: 'foot' }]), 'een voetpad is geen rijbaan');
+// 5. roadside geeft de kijkhoek door aan de toets
+let seen = null; roadside(10, 20, [road], (x, y, a) => { seen = a; return true; });
+ok(seen !== null && Math.abs(Math.abs(seen) - Math.PI / 2) < 1e-6, 'roadside geeft de hoek naar de weg door');
+
+// 6. een klein gebouw met een kwart van de omtrek op de rijbaan vervalt; een groot gebouw of een benoemd gebouw niet
+const sq = (cx, cy, w, h) => [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]];
+const bm = { roadsNear: () => [{ ...road, bounds: [-200, -3, 200, 3] }], buildingsNear: () => [], waterNear: () => [] };
+ok(misplacedBuilding(bm, { pts: sq(0, 3.4, 4, 2.4), type: 'yes' }) === 'weg', 'klein gebouw half op de weg vervalt');
+ok(misplacedBuilding(bm, { pts: sq(0, 6.5, 4, 3), type: 'yes' }) === null, 'klein gebouw naast de weg blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 6.3, 12, 8), type: 'house' }) === null, 'een huis van 96 m2 met een hoek op de weg blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 3.4, 4, 2.4), type: 'yes', name: 'Pomphuis' }) === null, 'een benoemd gebouw blijft');
+
+// 7. de echte wereld: geen rekwisiet, kitonderdeel, landmark of klein gebouw op de rijbaan (Delfzijl en de provincie)
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = findWorld(ROOT);
+if (!out) console.log('SKIP wereldcontrole: geen game/world met de provinciegegevens');
+else {
+  const B = await import('./world/road_blocks_audit.mjs');
+  const R = await B.runBlocks(out);
+  for (const k of B.ZERO) ok((R.counts[k] || 0) === 0, `${k}: ${R.counts[k] || 0} (moet 0 zijn) ${JSON.stringify((R.rows[k] || []).slice(0, 3))}`);
+  ok((R.total.townProps || 0) >= 100, `er zijn rekwisieten opgelost (${R.total.townProps})`);
+  const delfzijl = (R.rows.townPropsOnRoad || []).filter((r) => B.inWindow(r.x, r.y));
+  ok(delfzijl.length === 0, 'Delfzijl: geen container op de weg');
+}
+if (fails) { console.log(fails + ' mislukt'); process.exit(1); }
+console.log('road_blocks_test: ok');
