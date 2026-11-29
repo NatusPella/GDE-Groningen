@@ -2463,6 +2463,10 @@
   {
    "glob": "modelquality",
    "reden": "Alleen getallen voor de kwaliteitsnorm van modellen (driehoeksminima); geen runtime-state en geen net."
+  },
+  {
+   "glob": "headphones",
+   "reden": "Koptelefoon op een hoofd (29-11): puur beeld van een personage in een cutscene, de radiostudio van Rikus. Wordt lokaal op de eigen mens gebouwd uit zijn gemeten hoofd; geen state in een save en geen netwerkbericht, een gast ziet dezelfde cutscene in zijn eigen spel."
   }
  ],
  "opslag": {
