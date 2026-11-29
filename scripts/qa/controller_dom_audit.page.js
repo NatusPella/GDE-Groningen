@@ -96,6 +96,8 @@ let kaartGemeten = 0;
 async function sluitDialogen(id) {
   // een kaart die vanzelf opent (toestemming, naamkaart, melding) is zelf een scherm: eerst meten, dan met B weg
   for (let i = 0; i < 3; i++) {
+    // een naamveld opent het schermtoetsenbord vanzelf: dat is de bedoelde eerste invoer; View sluit het en laat de kaart eronder zien
+    for (let k = 0; k < 4 && document.documentElement.classList.contains('osk-open'); k++) { oskGezien++; await press('view'); await sleep(200); }
     const d = dialogen().pop(); if (!d) return;
     const kop = (d.querySelector('h1, h2, h3, [class*="titel"], [class*="title"]') || d).textContent.replace(/s+/g, ' ').trim().slice(0, 30);
     kaartGemeten++;
