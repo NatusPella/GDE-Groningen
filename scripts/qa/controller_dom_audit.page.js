@@ -10,8 +10,8 @@ navigator.getGamepads = () => [{ index: 0, id: 'Xbox 360 Controller (STANDARD GA
 window.dispatchEvent(new Event('gamepadconnected'));
 // de pad wordt per animatiebeeld gelezen (gamepad.js poll): houd elke druk minstens twee beelden vast, anders mist een trage render hem
 const frames = (n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-const press = async (name) => { pad.buttons[IDX[name]] = 1; await frames(3); pad.buttons[IDX[name]] = 0; await frames(3); };
-const stick = async (dx, dy) => { pad.axes[0] = dx; pad.axes[1] = dy; await frames(3); pad.axes[0] = 0; pad.axes[1] = 0; await frames(3); };
+const press = async (name) => { pad.buttons[IDX[name]] = 1; await frames(2); pad.buttons[IDX[name]] = 0; await frames(2); };
+const stick = async (dx, dy) => { pad.axes[0] = dx; pad.axes[1] = dy; await frames(2); pad.axes[0] = 0; pad.axes[1] = 0; await frames(2); };
 await press('a', 80); // activeert de pad (eerste druk)
 
 const root = () => document.getElementById('pause-menu');
@@ -67,7 +67,7 @@ async function verken(scope, nTarget) {
   for (const d of ['down', 'right', 'up', 'left']) {
     if (d !== 'down' && gezien.size >= nTarget) break; // alles al bereikt: de overige richtingen zijn overbodig
     let stil = 0;
-    for (let i = 0; i < stappen && stil < 14; i++) { const n0 = gezien.size; await press(d, 35); note(); stil = gezien.size === n0 ? stil + 1 : 0; if (gezien.size >= nTarget + 2 && i > nTarget) break; }
+    for (let i = 0; i < stappen && stil < 6; i++) { const n0 = gezien.size; await press(d, 35); note(); stil = gezien.size === n0 ? stil + 1 : 0; if (gezien.size >= nTarget + 2 && i > nTarget) break; }
   }
   // en nog eens met de linkerstick (omlaag), om de stickroute te bewijzen
   for (let i = 0; i < Math.min(6, nTarget); i++) { await stick(0, 1, 70); note(); }
@@ -116,5 +116,11 @@ async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
     if (laatste && laatste.bereikbaar <= 1) laatste.diag = { html: document.documentElement.className, ctx: document.documentElement.dataset.padCtx, actief: document.activeElement && nm(document.activeElement), pm: !!document.querySelector('#pause-menu') };
   } catch (e) { uit.schermen.push({ id, fout: String((e && e.stack) || e).slice(0, 400) }); }
 }
-window.__audit = { oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
+// de wereld tekenen kost in een software-GL honderden ms per beeld en de pad wordt per beeld gelezen: een bijna lege drawing buffer maakt elke druk goedkoop
+async function lichtRender() {
+  const S3 = await import('/js/scene3d.js');
+  const zet = () => { try { S3.getRenderer().setPixelRatio(0.05); document.querySelectorAll('canvas').forEach((c) => { if (!c.closest('#pause-menu')) c.style.visibility = 'hidden'; }); } catch { /* nog geen renderer */ } };
+  zet(); setInterval(zet, 700);
+}
+window.__audit = { lichtRender, oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
 return 'klaar';

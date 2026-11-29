@@ -20,6 +20,7 @@ uit.gestart = document.body.classList.contains('game-started');
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 for (let i = 0; i < 20 && w.paused; i++) { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space', bubbles: true })); } await sleep(500); }
 await sleep(3000);
+await window.__audit.lichtRender();
 w.devInvuln = true;
 window.__debug.input.canLock = () => false;
 // 3. het pauzemenu: alle onderdelen en alle tabbladen
