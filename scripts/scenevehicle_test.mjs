@@ -1,10 +1,10 @@
 // Het voertuig na een scène (29-11): na de intro zit de speler in het missievoertuig, het oude voertuig staat geparkeerd,
 // een gast hangt niet in het oude voertuig, een stap zonder regel doet niets, een vervangende scène telt niet.
-//   node scripts/scenevoertuig_test.mjs
+//   node scripts/scenevehicle_test.mjs
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const V = await import(pathToFileURL(path.join(ROOT, 'game/js/scenevoertuig.js')).href);
+const V = await import(pathToFileURL(path.join(ROOT, 'game/js/scenevehicle.js')).href);
 const S = await import(pathToFileURL(path.join(ROOT, 'game/js/storyarc_nieuw.js')).href);
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info ? ` (${info})` : ''}`); } };
@@ -49,5 +49,5 @@ for (const [stap, regels] of Object.entries(V.NA_SCENE)) {
 // geen regel: oude stappen en saves doen niets
 ok(V.regelVoor('M02') === null && V.regelVoor('onbekend') === null, 'een stap zonder regel doet niets');
 V.armNaScene(null); ok(V.wachtOpScene() === false, 'zonder regel wacht er niets');
-console.log(fails ? `scenevoertuig_test: ${fails} van ${n} mislukt` : `scenevoertuig_test: ${n}/${n} ok`);
+console.log(fails ? `scenevehicle_test: ${fails} van ${n} mislukt` : `scenevehicle_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);

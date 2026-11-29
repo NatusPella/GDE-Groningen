@@ -102,7 +102,7 @@ import { teamActor, doelStand, groepKlaar, groepsActeurs, WACHT_OP_ANDEREN } fro
 import { postenBegin, postenTik, postenWaypoints } from './missionposts.js'; // Samen spelen (#983): posten tegelijk bezetten (M30)
 import { registreerWedstrijd, wedNodigUit, wedHostBaan, wedBaanStand } from './multiplayerwedstrijd.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos, gastLichamen, bestuurUitstappen, bestuurderVan } from './coopbestuur.js';
-import { regelVoor, armNaScene, zetSceneVoertuigHaken } from './scenevoertuig.js';
+import { regelVoor, armNaScene, zetSceneVoertuigHaken } from './scenevehicle.js';
 import { zetGroepWarpHaken, warpGasten } from './groepwarp.js';
 import { neemBakeDruk, neemVaultDruk, vergeetBakeDruk } from './coopgast.js'; // de toets van een gast bij de bakronde en de polsstok (#525)
 // a radio fragment of a stage that never got played within ten minutes is moot (refs #171; not tied to the mission: the clue in it must not be lost)
@@ -381,7 +381,7 @@ function startGroepMissie(world, i, van) {
   return true;
 }
 
-// scenevoertuig.js: hoe het voertuig na een scène wisselt (alleen de gastheer-wereld; een gast stapt uit het oude voertuig)
+// scenevehicle.js: hoe het voertuig na een scène wisselt (alleen de gastheer-wereld; een gast stapt uit het oude voertuig)
 zetSceneVoertuigHaken({
   speler: (w) => hoofdspeler(w),
   metgezel: (w) => w.companion || null,
@@ -1589,7 +1589,7 @@ function startMission(world, def) {
   const title = def.label;
   const objective = chainState().vehicle || def.dest || (def.waypoints && def.waypoints[0]) || def.start;
   const shown = playStoryIntro(world, i, { stage: storyStage(i), short: chainState().seen.has(i), kicker, title, target: objective });
-  // scenevoertuig.js: na de intro zit de speler in het voertuig van de missie (Berends bakkie), zijn oude voertuig blijft geparkeerd
+  // scenevehicle.js: na de intro zit de speler in het voertuig van de missie (Berends bakkie), zijn oude voertuig blijft geparkeerd
   const naRegel = shown ? regelVoor(missionCode(i), 'intro') : null;
   armNaScene(null);
   if (naRegel) armNaScene(naRegel, (w) => ({ huidig: hoofdspeler(w).inVehicle || null, missie: chainState().vehicle || null }));

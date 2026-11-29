@@ -109,7 +109,8 @@
    "modules": [
     "cut*",
     "cinematics",
-    "scenevoertuig",
+    "scenevehicle",
+    "facadesnap",
     "cine*",
     "coopcut",
     "coopscene",
