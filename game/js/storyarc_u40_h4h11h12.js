@@ -23,8 +23,8 @@ export function h4Steps(A, OUD_VOOR) {
       done: ['A', 'Aaltje zei dat we mogen blijven eten. Een stuk kaas, een emmer bessen en een compliment over je handen.'] })),
     A('h4y-eieren', 'romp', 'De eieren van Geesje', reis('de pastorie in Warffum', [53.39185, 6.56013], 150, 'h4y-eieren'), o({ scenes: ['h4y-eieren'],
       lead: ['T', 'Geesje belde: haar eieren staan klaar, maar de melk moet eerst weg. Even langs de pastorie.'] })),
-    A('h4y-melk', 'romp', 'Melk voor het dorp', side('melkrit', 2), o({
-      lead: ['A', 'Geesje zegt dat de melkfabriek een chauffeur zoekt. Twee ritten met de tankwagen: melk ophalen en op tijd afleveren.'],
+    A('h4y-melk', 'romp', 'Melk voor het dorp', side('melkrit', 3), o({
+      lead: ['A', 'Geesje zegt dat de melkfabriek een chauffeur zoekt. Drie ritten met de tankwagen: melk ophalen en op tijd afleveren.'],
       done: ['T', 'De melk staat in de fabriek en het dorp heeft weer boter. Geesje stuurt een mand eieren mee.'] })),
     A('h4y-soep', 'romp', 'Soep voor de buren', side('fietssoep', 3), o({
       lead: ['A', 'Sinds het besluit koken de buren voor elkaar. De soepkeuken Zoep zoekt een koerier met een fiets: drie rondes, zonder knoeien.'],
@@ -38,8 +38,8 @@ export function h11Steps(A) {
   return [
     A('h11y-plan', 'romp', 'Het ingrediëntenplan', reis('de Noorderhaven', [53.21987, 6.55875], 250, 'h11y-plan'), o({ scenes: ['h11y-plan'],
       lead: ['A', 'Oma Trijntje heeft een plan getekend voor de Snackprijs: vijf dingen van vijf vrienden. Kom naar de Noorderhaven.'] })),
-    A('h11y-meel', 'romp', 'Meel van Roelfien', side('balenrit', 2), o({
-      lead: ['T', 'Oma: het meel komt van Roelfien, maar die heeft eerst balen te vervoeren. Twee rondes bij Loonbedrijf Hooiland met de trekker.'],
+    A('h11y-meel', 'romp', 'Meel van Roelfien', side('balenrit', 3), o({
+      lead: ['T', 'Oma: het meel komt van Roelfien, maar die heeft eerst balen te vervoeren. Drie rondes bij Loonbedrijf Hooiland met de trekker.'],
       done: ['A', 'Roelfien gaf een zak grof meel mee. Dat is het derde ding op Oma\'s lijst.'] })),
     A('h11y-zout', 'romp', 'Zout van Klaas', side('veerdienst', 2), o({
       lead: ['A', 'Kapitein Klaas heeft het zout, maar eerst moet er een veer varen. Twee overtochten bij Veerdienst Lauwers: op tijd, netjes aanleggen.'],

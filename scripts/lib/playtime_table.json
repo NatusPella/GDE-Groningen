@@ -462,11 +462,11 @@
    "live": true,
    "scene": 0,
    "travel": 4,
-   "action": 11,
-   "min": 6.3,
-   "typ": 16,
-   "max": 31.5,
-   "note": "2 rondes: 2 x een bijbaanronde plus de weg naar de startplek",
+   "action": 16.5,
+   "min": 8.8,
+   "typ": 21.5,
+   "max": 41.5,
+   "note": "3 rondes: 3 x een bijbaanronde plus de weg naar de startplek",
    "dist": 0
   },
   "h4y-soep": {
@@ -1164,11 +1164,11 @@
    "live": true,
    "scene": 0,
    "travel": 4,
-   "action": 11,
-   "min": 6.3,
-   "typ": 16,
-   "max": 31.5,
-   "note": "2 rondes: 2 x een bijbaanronde plus de weg naar de startplek",
+   "action": 16.5,
+   "min": 8.8,
+   "typ": 21.5,
+   "max": 41.5,
+   "note": "3 rondes: 3 x een bijbaanronde plus de weg naar de startplek",
    "dist": 0
   },
   "h11y-zout": {

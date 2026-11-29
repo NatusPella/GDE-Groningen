@@ -332,3 +332,18 @@ Dit rapport voegt niets spelerzichtbaars toe. De modelkeuzes volgen het bestaand
 - `scripts/lib/playtime_missions.json`: de missiegegevens uit de echte kaart (`scripts/playtime_extract.mjs`, vraagt `data/cache/province`).
 - `scripts/lib/playtime_table.json`: de duurtabel per stap (`node scripts/playtime_build.mjs --write`).
 - `scripts/playtime_table_test.mjs`: de test (nieuwe stap zonder duur is rood).
+
+## Aanvulling 29-11 (40-uurbrief): H4, H11 en H12 met speelbare stappen
+
+Gebouwd door de agent van H4, H11 en H12 (branch u40-h4h11h12-29-11): 21 nieuwe stappen met de voorvoegsels h4y-, h11y- en h12y- (bron: `game/js/storyarc_u40_h4h11h12.js`, scènes in `docs/verhaal/nieuw/09-script-u40-h4h11h12.md`). Acht zijn korte reisscènes (2 tot 3 minuten), dertien zijn **bijbaanblokken**: de stap is klaar na een aantal voltooide rondes van een bestaande bijbaan (`goal.rounds`, `story.js` GOALS.sideJob). Het model telt per ronde de bestaande ronde-tijd van een bijbaan (150 / 330 / 600 s, `GOAL_ACTION.sideJob`, 3,5 tot 5,5 minuten uit `loopbaan_balans_test.mjs`) keer het aantal rondes, plus de weg naar de startplek van de baan (60 / 240 / 540 s; de stap heeft geen vaste plek, de dichtstbijzijnde baan van die soort telt). De mislukfactor 1,3 zit er niet in: een bijbaanronde kent geen herstart van de stap.
+
+| Hoofdstuk | Voor (typisch, min) | Na (typisch, min) | Erbij (typisch, uur) |
+|---|---|---|---|
+| H4 Het eerste Noorden | 63,8 | 135,7 | 1,2 |
+| H11 Het recept | 37,8 | 175,6 | 2,3 |
+| H12 De bal | 45,1 | 136,7 | 1,5 |
+| **Samen** | 146,7 | 448,0 | **5,0** |
+
+Het hele verhaal volgens het model: typisch 24,3 uur hoofdlijn (was 19,3 in de tabel van origin/main bij de start van dit werk), minimum 8,9 en maximum 51,3 uur; met nazomer 25,2 uur. De rijen per stap staan in `scripts/lib/playtime_table.json` (draai `node scripts/playtime_build.mjs` voor de tabellen); de tabellen hierboven zijn van de eerste meting en niet opnieuw geplakt.
+
+Onzekerheden van dit blok: de rondetijden zijn ramingen uit het loopbaanmodel, niet uit een speeltest; een speler die een bijbaan al vaak deed is sneller, een speler die de baan nog moet vinden trager (de maximumkolom). De bijbaanrondes betalen hun gewone loon (circa 25 tot 100 euro per ronde, 33 rondes samen): dat valt binnen het vrije inkomen van het model en geeft geen nieuwe geldbron buiten de bijbanen; de stappen zelf geven geen beloning.

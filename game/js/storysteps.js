@@ -95,7 +95,7 @@ export const STORY_STEPS = [
   s("h4y-markt", 4, "hogeland", "Loop naar de boerenmarkt op het dorpsplein van Warffum.", "Tante Aaltje staat met een kraam op het plein en kan hulp bij het wegen gebruiken; het besluit eist alles per gram.", null, "Wie in Warffum verkoopt, moet op de gram wegen.", {}),
   s("h4y-kraam", 4, "hogeland", "Weeg drie rondes af bij de boerenmarktkraam.", "Speelblok: kaas, aardappelen en bessen wegen op de gram (bijbaan Boerenmarktkraam).", null, "Tante Aaltje vertrouwt jullie met haar kraam.", {}),
   s("h4y-eieren", 4, "hogeland", "Ga naar Geesje bij de pastorie.", "Geesje laat haar eieren zien en zegt dat eerst de melk weg moet en de buren soep koken.", null, "Geesjes eieren zijn de beste van het Hogeland.", {}),
-  s("h4y-melk", 4, "hogeland", "Rij twee melkritten met de tankwagen.", "Speelblok: melk ophalen en op tijd afleveren (bijbaan Melkrijder).", null, "De melk van het dorp komt aan.", {}),
+  s("h4y-melk", 4, "hogeland", "Rij drie melkritten met de tankwagen.", "Speelblok: melk ophalen en op tijd afleveren (bijbaan Melkrijder).", null, "De melk van het dorp komt aan.", {}),
   s("h4y-soep", 4, "hogeland", "Breng drie rondes soep rond per fiets.", "Speelblok: soep rondbrengen zonder te knoeien (bijbaan Soepkoerier Zoep).", null, "Na het besluit koken de buren voor elkaar.", {}),
 
   // ---- H5 Het erf (boer)
@@ -167,7 +167,7 @@ export const STORY_STEPS = [
   s('h11-mem', 11, 'stad', "Lees de eerste appjes van Mem op Tessa's telefoon.", 'Mem appt Tessa voor het eerst; Tessa verzwijgt het, geen ruzie.', 'Mem', 'Mem is Jelles oma en geen vijand.', {}),
   s('h11-inschrijving', 11, 'stad', 'Schrijf in voor de Snackprijs.', 'Jelle stempelt zelf hun inschrijving met een kleine zucht.', null, 'De Snackprijs nadert en Jelle zit achter het loket.', {}),
   s("h11y-plan", 11, "stad", "Ga naar Oma Trijntje aan de Noorderhaven.", "Oma legt het ingrediëntenplan uit: eieren, meel, zout, mosterd en vet, elk van een vriend; Jelle koopt alles op wat in een zak zit.", null, "Het recept komt van vijf ingrediënten van vijf vrienden.", {}),
-  s("h11y-meel", 11, "oldambt", "Rij twee rondes balen voor het meel van Roelfien.", "Speelblok: hooibalen vervoeren zonder verlies (bijbaan Balenrit).", null, "Het meel van Roelfien is binnen.", {}),
+  s("h11y-meel", 11, "oldambt", "Rij drie rondes balen voor het meel van Roelfien.", "Speelblok: hooibalen vervoeren zonder verlies (bijbaan Balenrit).", null, "Het meel van Roelfien is binnen.", {}),
   s("h11y-zout", 11, "waddenkust", "Vaar twee keer met het veer voor het zout van Klaas.", "Speelblok: op tijd overvaren en netjes aanleggen (bijbaan Veerdienst Lauwers).", null, "Het zout van Klaas is binnen.", {}),
   s("h11y-mosterd", 11, "westerkwartier", "Vaar twee keer met het binnenvaartschip voor de mosterd.", "Speelblok: een schip van kade naar kade brengen (bijbaan De Drie Zusters).", null, "Alle vijf de ingrediënten zijn binnen, de mosterd over water.", {}),
   s("h11y-proef", 11, "stad", "Ga naar Beppe voor de proefbak.", "Een blinde proeverij: Beppe, Oma en Geesje proeven vier schaaltjes eierballen.", null, "Oefenen tot je smaakt wat je bedoelt.", {}),
