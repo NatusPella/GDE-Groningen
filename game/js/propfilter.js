@@ -215,6 +215,27 @@ export const MISPLACED_MAX_AREA = 150;
 // of het gebouw is iets verschoven. Zo'n gebouw vervalt ook.
 export const MISPLACED_TINY_AREA = 40;
 export const MISPLACED_TINY_SHARE = 0.25;
+// Een woonhuis of schuur tot 150 m2 waarvan een vijfde of meer van het grondvlak op de rijbaan ligt (Stadskanaal, melding 29-11: "een vierkant huis
+// midden op de weg"): het pand staat op het einde van een zandweg of een parkeerpad dat de kaart er dwars doorheen trekt. Een pand met een
+// doorgang (passages) is een poort en blijft: daar loopt de weg er echt doorheen.
+export const MISPLACED_SMALL_AREA = 150;
+export const MISPLACED_SMALL_SHARE = 0.2;
+// Een groter pand zonder naam, landmark of doorgang met 30% of meer van zijn grondvlak op de rijbaan is een kaartfout (een hal van de
+// kaart zonder gemeten hoogte over een parkeerstraat, een bedrijfspand over een erfweg): ook dat vervalt. Eerst de goedkope omtrekcontrole.
+export const MISPLACED_BIG_SHARE = 0.3;
+// Het aandeel van het grondvlak (raster van 1 m) dat op een rijbaan op maaiveld ligt. De omtrek zegt hier te weinig: de voorgevel van een
+// rijtjeshuis ligt vaak op de rand van een te breed getekende straat (4% van het vlak, maar 25% van de omtrek), een zandweg onder een huis
+// niet.
+function areaOnRoad(map, P, step = 1) {
+  const q = polygonBounds(P);
+  let n = 0, hit = 0;
+  for (let x = q[0] + step / 2; x < q[2]; x += step) for (let y = q[1] + step / 2; y < q[3]; y += step) {
+    if (!pointInPolygon(x, y, P)) continue;
+    n++;
+    if (onGroundRoad(map, x, y, 0)) hit++;
+  }
+  return n ? hit / n : 0;
+}
 function outlineOnRoad(map, P) {
   let n = 0, all = 0;
   for (let i = 0; i < P.length; i++) {
@@ -235,5 +256,7 @@ export function misplacedBuilding(map, b) {
   if (waterDistance(map, f.x, f.y, 0.5) === 0) return 'water';
   if (f.area <= MISPLACED_MAX_AREA && onGroundRoad(map, f.x, f.y, 0)) return 'weg';
   if (f.area <= MISPLACED_TINY_AREA && outlineOnRoad(map, b.pts) >= MISPLACED_TINY_SHARE) return 'weg';
+  if (f.area <= MISPLACED_SMALL_AREA && !(b.passages && b.passages.length) && areaOnRoad(map, b.pts) >= MISPLACED_SMALL_SHARE) return 'weg';
+  if (f.area > MISPLACED_SMALL_AREA && !(b.passages && b.passages.length) && outlineOnRoad(map, b.pts) >= 0.1 && areaOnRoad(map, b.pts, f.area > 600 ? 2 : 1) >= MISPLACED_BIG_SHARE) return 'weg';
   return null;
 }
