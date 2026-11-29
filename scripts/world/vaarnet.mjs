@@ -24,6 +24,7 @@ import { worldToWgs } from '../../game/js/rdnew.js';
 import { createWaterIndex } from '../../game/js/waterindex.js';
 import { outsideDist } from '../../game/js/worldedge.js';
 import { laadHuizen } from '../lib/huizenindex.mjs';
+import { worldDirUrl } from '../lib/worldlocator.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const CELL = 5;
@@ -202,7 +203,7 @@ function fillObs(R, pts, n) {
 // houseboats: de woonboten en de gebouwen van de provincietegels sluiten hun cellen (alleen de route van het vaarnet, vaarnet_graph.mjs: de
 // audit en de gaten van vaarnet_fixes.json blijven wat ze waren). gameWater: het raster van het spel zelf (vaarnet_graph.mjs): alleen water waar een polygon of een gatenstuk van het spel
 // water heeft; het verbreden en dichten hieronder maakt anders water van land waar een romp niet door kan (#343)
-export async function buildRaster({ worldDir, city = true, fixesOn = !process.argv.includes('--no-fixes'), gatenOn = !process.argv.includes('--fixes'), gameWater = false, houseboats = false } = {}) {
+export async function buildRaster({ worldDir = worldDirUrl(), city = true, fixesOn = !process.argv.includes('--no-fixes'), gatenOn = !process.argv.includes('--fixes'), gameWater = false, houseboats = false } = {}) {
   const P = loadProvinceVaar(worldDir);
   const cityMap = city ? await (await import('../lib/loadworld.mjs')).loadCityData({ extras: false }) : { water: [], roads: [], meta: {} };
   const water = [...P.water, ...cityMap.water.map((w) => ({ ...w, tile: 'stad', lock: false }))];
