@@ -43,7 +43,13 @@ export function drawMissionLayerIcon(ctx, kind, s) {
       ctx.moveTo(-2.4 * s, -3 * s); ctx.lineTo(-2.4 * s, 3 * s); ctx.moveTo(2.4 * s, -3 * s); ctx.lineTo(2.4 * s, 3 * s); ctx.moveTo(-2.4 * s, 0); ctx.lineTo(2.4 * s, 0);
       ctx.lineWidth = Math.max(1.6, 1.3 * s); ctx.stroke();
       return;
-    case 'mm-brug': // a bridge: the deck on two piers with the arch under it (an arch alone reads as a bump)
+    case 'mm-brug-open': // a movable bridge that is open: the two leaves stand up, the water is free between the piers
+      ctx.lineWidth = Math.max(1.4, 1.2 * s);
+      ctx.moveTo(-3.6 * s, 3 * s); ctx.lineTo(-3.6 * s, 0.4 * s); ctx.lineTo(-2.2 * s, -3.4 * s);
+      ctx.moveTo(3.6 * s, 3 * s); ctx.lineTo(3.6 * s, 0.4 * s); ctx.lineTo(2.2 * s, -3.4 * s);
+      ctx.stroke();
+      return;
+    case 'mm-brug': // a movable bridge, shut: the deck on two piers with the arch under it (an arch alone reads as a bump)
       ctx.lineWidth = Math.max(1.4, 1.2 * s);
       ctx.moveTo(-3.8 * s, -1.4 * s); ctx.lineTo(3.8 * s, -1.4 * s);
       ctx.moveTo(-3.4 * s, 3.2 * s); ctx.lineTo(-3.4 * s, -1.4 * s);

@@ -20,12 +20,12 @@ import { gridItems } from './spatialgrid.js';
 // pass with no deck over them): which is why the leaf only rises when the span is empty. No scene here: movablebridges3d.js draws the
 // leaves, barriers and lights from the state exported below.
 
-import { airDraftOf, passesUnder, BRIDGE_DECK_T, BOEZEM_Y } from './waterlevels.js';
+import { airDraftOf, passesUnder, BRIDGE_DECK_T, BOEZEM_Y, waterAt, clearanceOver } from './waterlevels.js';
 
 export const BRIDGE_TIMING = { WARN_S: 4, BOOMS_S: 4, CLEAR_HINT_S: 6, CLEAR_ABORT_S: 40, RETRY_S: 25, MOVE_S: 9, HOLD_S: 14 };
 // how far in front of the bridge a skipper's horn counts, and a boat that
 // asked keeps it open
-const HORN_REACH = 45;
+const HORN_REACH = 60;
 const WAIT_REACH = 35;
 // barriers stand this far beyond the span's ends
 const BOOM_OUT = 3;
@@ -34,8 +34,10 @@ const BOOM_OUT = 3;
 // by itself, timed so the leaf is up when the boat arrives. The trigger is the
 // boat's time to the deck against the time the bridge needs to open.
 export const AUTO = {
-  MARGIN_S: 3,        // extra seconds of lead on top of the opening time
-  REACH: 260,         // a boat further than this (m) from the deck is not looked at
+  MARGIN_S: 5,        // extra seconds of lead on top of the opening time (a boat still speeds up; a big ship's bow is ahead of its middle)
+  REACH: 260,         // a boat further than this (m) from the deck is not looked at (across the water; headingReach for a bend or a skew span)
+  HEADING_REACH: 380, // a boat that heads for the span (its course crosses the deck) is looked at from this far (m)
+  HEADING_MIN_COS: 0.05, // a course this close to parallel with the span never crosses it
   LATERAL_PAD: 6,     // the boat is in the channel when within the span plus this
   MIN_SPEED: 0.6,     // below this (m/s) a boat counts as lying still
   STILL_REACH: 45,    // a boat lying still this close asks for it (like a horn)
@@ -48,9 +50,39 @@ export const AUTO = {
 };
 // the clearance under a closed city bridge, as waterlevels.bridgeClearance gives it
 const STREET_CLEAR = 0 - BRIDGE_DECK_T - BOEZEM_Y;
-export function boatNeedsOpening(v) {
-  return !passesUnder(airDraftOf(v), STREET_CLEAR);
+// b (optional): the bridge it is about; its measured clearance (b.clear, from the water and the deck under it: a low deck over a
+// high canal level, a lift bridge that stands high) counts instead of the street-level assumption.
+export function boatNeedsOpening(v, b = null) {
+  return !passesUnder(airDraftOf(v), b && Number.isFinite(b.clear) ? b.clear : STREET_CLEAR);
 }
+// The closed deck's free height over the water at the span's middle (waterlevels.clearanceOver), measured once per bridge while it
+// is closed; undefined where there is no water under it (the street-level clearance then holds).
+export function measureClearance(b, map) {
+  if (!map || !map.roadsNear || b.r._open) return undefined;
+  let best = Infinity;
+  for (const off of [-b.len / 4, 0, b.len / 4]) {
+    const x = b.x + b.ux * off, y = b.y + b.uy * off;
+    const w = waterAt(map, x, y);
+    if (!w) continue;
+    best = Math.min(best, clearanceOver(map, x, y, w.level));
+  }
+  return Number.isFinite(best) ? best : undefined;
+}
+// Where the boat's course crosses the span's centre line: { d: metres along the course to the line, s: where on the span (0 = middle),
+// dEdge: metres to the deck's near edge, sp: its speed }, or null (lying still, parallel, or the span lies behind it).
+export function courseAtSpan(b, v) {
+  const sp = Math.abs(v.speed || 0);
+  if (sp < AUTO.MIN_SPEED || v.angle === undefined) return null;
+  const dir = (v.speed || 0) < 0 ? -1 : 1, hx = Math.cos(v.angle) * dir, hy = Math.sin(v.angle) * dir;
+  const nx = -b.uy, ny = b.ux;
+  const dn = hx * nx + hy * ny;
+  if (Math.abs(dn) < AUTO.HEADING_MIN_COS) return null;
+  const d = -((v.x - b.x) * nx + (v.y - b.y) * ny) / dn;
+  if (d < -Math.max(2, b.half) / Math.abs(dn)) return null;
+  const s = (v.x + hx * d - b.x) * b.ux + (v.y + hy * d - b.y) * b.uy;
+  return { d, s, dEdge: d - Math.max(2, b.half) / Math.abs(dn), sp };
+}
+const bowOf = (v) => Math.min(60, ((v.model && v.model.len) || 0) / 2);
 // Seconds a bridge needs from the request until the leaf is up
 export function openingLead() {
   const T = BRIDGE_TIMING;
@@ -81,12 +113,16 @@ export function boatPassed(b, v, from) {
 // the channel, or it lies still close by.
 export function boatTriggers(b, v) {
   const f = boatFrame(b, v);
+  // a boat that heads for the span from the side, round a bend or over a skew crossing is not "in the channel" yet across
+  // the water: its course crosses the deck, and the time to the deck (bow first) is what counts
+  const c = courseAtSpan(b, v);
+  if (c && Math.abs(c.s) <= b.len / 2 + AUTO.LATERAL_PAD && c.dEdge <= AUTO.HEADING_REACH && (c.dEdge - bowOf(v)) / c.sp <= openingLead() + AUTO.MARGIN_S) return true;
   if (Math.abs(f.s) > b.len / 2 + AUTO.LATERAL_PAD) return false;
   if (f.w > AUTO.REACH) return false;
   if (f.w <= 0) return true; // on the span's line already
   if (Math.abs(v.speed || 0) < AUTO.MIN_SPEED) return f.w < AUTO.STILL_REACH;
   if (f.vw <= 0) return false; // sailing away
-  return f.w / f.vw <= openingLead() + AUTO.MARGIN_S;
+  return (f.w - bowOf(v)) / f.vw <= openingLead() + AUTO.MARGIN_S;
 }
 
 let bridges = [];
@@ -270,8 +306,20 @@ export function bridgeAhead(x, y, reach = HORN_REACH) {
 }
 
 // The player's horn in a boat: the bridge ahead opens.
+// A skipper who sails at the span from the side (a bend, a skew crossing) is in front of it too: the span his course crosses
+// within HORN_COURSE_REACH counts as ahead.
+const HORN_COURSE_REACH = 160;
 export function hornAt(x, y, boat = null) {
-  const b = bridgeAhead(x, y);
+  let b = bridgeAhead(x, y);
+  if (!b && boat && boat.angle !== undefined) {
+    let bd = HORN_COURSE_REACH;
+    // the horn is sounded under way or lying still: a boat that lies still looks along its bow
+    const v = { x, y, angle: boat.angle, speed: Math.max(AUTO.MIN_SPEED + 0.01, Math.abs(boat.speed || 0)) };
+    for (const q of bridges) {
+      const c = courseAtSpan(q, v);
+      if (c && Math.abs(c.s) <= q.len / 2 + AUTO.LATERAL_PAD + 2 && c.dEdge < bd) { bd = Math.max(0, c.dEdge); b = q; }
+    }
+  }
   if (b) requestOpening(b, boat);
   return b;
 }
@@ -395,6 +443,43 @@ function clearHint(b, world) {
   world.addMessage('Van de brug af: hij moet open', 3, { kind: 'tip' });
 }
 
+// Seconds from now until the leaf is up (0 when it is), by the state; null for a bridge that is not opening
+export function secondsToOpen(b) {
+  const T = BRIDGE_TIMING;
+  switch (b.state) {
+    case 'warn': return Math.max(0, T.WARN_S - b.t) + T.BOOMS_S + T.MOVE_S;
+    case 'booms': return Math.max(0, T.BOOMS_S - b.t) + T.MOVE_S;
+    case 'clear': return T.MOVE_S;
+    case 'opening': return Math.max(0, T.MOVE_S - b.t);
+    case 'open': return 0;
+    default: return null;
+  }
+}
+// What the skipper of the player's boat is told while a bridge is on his course (a soft hint, no sound of its own):
+//   - a bridge that is opening for him: "Brug opent over 8 s" (counted down every 4 s), then "Brug open" (hintNear);
+//   - a bridge he fits under: "Hoog genoeg: je kunt eronderdoor", once per approach.
+// null when there is nothing to say. Pure: the caller passes the boat and the seconds the bridge itself keeps.
+export const HINT_COURSE_REACH = 150;
+export function boatBridgeHint(b, boat) {
+  if (!boat || !b || !boat.isBoat) return null;
+  const c = courseAtSpan(b, boat);
+  if (!c || Math.abs(c.s) > b.len / 2 + AUTO.LATERAL_PAD || c.dEdge > HINT_COURSE_REACH) return null;
+  if (b.state === 'closed' && !boatNeedsOpening(boat, b)) return { key: 'high', text: 'Hoog genoeg: je kunt eronderdoor' };
+  const t = secondsToOpen(b);
+  if (t === null || t <= 0 || !(b.boats.has(boat) || b.waitFor === boat)) return null;
+  return { key: 'wait' + Math.floor(t / 4), text: `Brug opent over ${Math.max(1, Math.round(t))} s` };
+}
+function boatHintNear(b, world) {
+  const p = world && hoofdspeler(world);
+  const boat = p && p.inVehicle && p.inVehicle.isBoat ? p.inVehicle : null;
+  if (!boat || !world.addMessage) return;
+  const h = boatBridgeHint(b, boat);
+  if (!h) { if (b._boatHint && !courseAtSpan(b, boat)) b._boatHint = null; return; }
+  if (b._boatHint === h.key) return;
+  b._boatHint = h.key;
+  world.addMessage(h.text, 3, { kind: 'tip' });
+}
+
 function hintNear(b, world) {
   const p = world && hoofdspeler(world);
   if (!p || !world.addMessage) return;
@@ -410,11 +495,13 @@ export function updateMovableBridges(dt, world) {
   pruneClock += dt;
   if (pruneClock > 2 && world && world.map && world.map.roadsNear) { pruneClock = 0; pruneMovableBridges(world.map); }
   for (const b of bridges) {
+    // what the closed deck really clears here (once, while it is shut): the opening rule and the hints use it
+    if (b.clear === undefined && world && world.map && b.state === 'closed') b.clear = measureClearance(b, world.map) ?? null;
     // a boat that does not fit under the closed bridge makes it open, timed to
     // arrive as the leaf is up (a horn, hornAt, still works by hand)
     if (world) {
       for (const v of world.vehicles || []) {
-        if (!v.isBoat || v.wrecked || v.sinking || (v.needsOpening ? !v.needsOpening(b) : !boatNeedsOpening(v))) continue;
+        if (!v.isBoat || v.wrecked || v.sinking || (v.needsOpening ? !v.needsOpening(b) : !boatNeedsOpening(v, b))) continue;
         if (b.passed.size && b.passed.has(v)) {
           if (Math.hypot(v.x - b.x, v.y - b.y) > AUTO.STILL_REACH + AUTO.PASSED_FREE_M) b.passed.delete(v);
           else if (Math.abs(v.speed || 0) < AUTO.MIN_SPEED) continue;
@@ -427,6 +514,7 @@ export function updateMovableBridges(dt, world) {
       }
     }
     stepBridge(b, dt, world);
+    boatHintNear(b, world);
     if (b.state === 'clear') clearHint(b, world);
     else b._clearHint = -1;
     // one hint per bridge per change (a request may have set `warn` before this step)
