@@ -50,6 +50,7 @@ export function nearestStrip(p, strips) {
 }
 
 export const GUIDE_RANGE = 3000;   // m: verder weg is er geen landingshulp
+export const FIX = 700;             // m: het nadringspunt ligt zo ver voor de drempel, op de verlengde middenlijn
 export const GLIDE = 0.075;        // helling van het glijpad (ca. 4 graden)
 
 // De landingshulp: waar de baan ligt (bearing in rad, positief is rechts van de neus), het glijpad en wat de speler nu moet doen.
@@ -58,14 +59,27 @@ export function landingGuide(p, groundZ, strips, range = GUIDE_RANGE) {
   if (!p || p.onGround || p.crashed) return null;
   const s = nearestStrip(p, strips);
   if (!s) return null;
-  const c = Math.cos(s.heading || 0), sn = Math.sin(s.heading || 0);
-  const tx = s.x + c * s.length * 0.25, ty = s.y + sn * s.length * 0.25;   // het aanvliegpunt: kwart baan
+  // Aan welk eind van de baan landt hij: aan het eind waar hij vandaan komt. dir is de landingsrichting, T de drempel.
+  const h0 = s.heading || 0;
+  const c0 = Math.cos(h0), s0 = Math.sin(h0);
+  const alongP = (p.x - s.x) * c0 + (p.y - s.y) * s0;
+  const fwd = alongP < s.length / 2;
+  const dir = fwd ? h0 : h0 + Math.PI;
+  const c = Math.cos(dir), sn = Math.sin(dir);
+  const Tx = fwd ? s.x : s.x + c0 * s.length, Ty = fwd ? s.y : s.y + s0 * s.length;
+  const a = (p.x - Tx) * c + (p.y - Ty) * sn, cross = -(p.x - Tx) * sn + (p.y - Ty) * c;
+  const aimX = Tx + c * s.length * 0.25, aimY = Ty + sn * s.length * 0.25;   // het aanvliegpunt: kwart baan
+  const fixX = Tx - c * FIX, fixY = Ty - sn * FIX;                             // het punt waar de laatste nadering begint
+  // op de laatste nadering (rechtuit en dicht bij de middenlijn) vlieg je naar het aanvliegpunt; anders eerst naar het nadringspunt
+  const inTrechter = a < s.length * 0.5 && Math.abs(cross) < 60 + Math.max(0, -a) * 0.12 && Math.abs(wrap(p.heading - dir)) < 0.45;
+  const naFix = Math.hypot(fixX - p.x, fixY - p.y) < 250;
+  const [tx, ty] = inTrechter || naFix ? [aimX, aimY] : [fixX, fixY];
   const dx = tx - p.x, dy = ty - p.y;
-  const dist = Math.hypot(dx, dy);
+  const dist = inTrechter || naFix ? Math.hypot(dx, dy) : Math.hypot(dx, dy) + FIX;   // de afstand tot de baan, via het nadringspunt
   if (dist > range) return null;
   const bearing = wrap(Math.atan2(dy, dx) - p.heading);
   const agl = Math.max(0, p.z - (Number.isFinite(groundZ) ? groundZ : 0));
-  const ideal = clamp(dist * GLIDE, 0, 170);
+  const ideal = clamp((inTrechter || naFix ? dist : Math.hypot(dx, dy) + FIX) * GLIDE, 0, 170);
   const dh = agl - ideal;
   // landt hij vanuit de verkeerde kant? de baan heeft geen voorkeur, dus de hulp vliegt gewoon naar het aanvliegpunt
   let hint, level = 'ok';

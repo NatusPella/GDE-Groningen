@@ -50,6 +50,7 @@ export const ASSIST = {
   flareAgl: 14,        // m: onder deze hoogte boven de baan wordt het zakken gedempt
   flareSink: 1.2,      // m/s zinkgang bij de grond
   flareGrad: 0.4,      // extra toegestane zinkgang per meter hoogte
+  landThrottle: 0.35,  // gas op of onder dit deel boven de baan en laag: de speler wil landen, de kist zakt zelf
   landSoftFactor: 1.15,
   bumpUp: 5,           // m/s omhoog na een stuiter
   bumpAgl: 6,          // m boven de grond na een stuiter
@@ -99,8 +100,9 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
     // Op de baan is er geen rolhoek: het neuswiel volgt het roer (Q/E) én A/D, zodat taxien
     // precies zo blijft als het was (A/D gaf hier vroeger via yaw al dezelfde uitslag).
     p.heading += clamp((inp.yaw ?? 0) + (inp.roll ?? 0), -1, 1) * 0.5 * Math.min(1, p.speed / 8) * dt;
-    const trek = (inp.pitch ?? 0) > 0.1 && p.speed + head >= liftoffV;
-    const vanzelf = !!as && thr > 0.4 && p.speed + head >= liftoffV + as.autoLift;
+    const trek = (inp.pitch ?? 0) > 0.1 && p.speed + head >= liftoffV && !(as && p.noLift > 0);
+    if (p.noLift > 0) p.noLift -= dt;
+    const vanzelf = !!as && !(p.noLift > 0) && thr > 0.4 && p.speed + head >= liftoffV + as.autoLift;
     if ((p.speed + head >= rotateV && trek) || vanzelf) {
       p.onGround = false;
       p.vz = 3;
@@ -126,7 +128,12 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
     p.stalled = false;
     let target = Math.sin(p.pitch) * p.speed * 0.6 - (1 - grip) * 2.5;
     // landingshulp: boven de baan met het gestel uit wordt het zakken gedempt, hoe lager hoe zachter
-    if (p.gear && agl < as.flareAgl && onRunway(p.x, p.y)) target = Math.max(target, -(as.flareSink + Math.max(0, agl) * as.flareGrad));
+    // en met het gas teruggenomen (de speler wil landen) zakt de kist zelf zacht naar de baan
+    if (p.gear && agl < as.flareAgl && onRunway(p.x, p.y)) {
+      const zak = -(as.flareSink + Math.max(0, agl) * as.flareGrad);
+      if ((inp.throttle ?? 0) <= as.landThrottle) target = Math.min(target, zak * 0.8);
+      target = Math.max(target, zak);
+    }
     p.vz += (target - p.vz) * Math.min(1, 1.6 * dt);
     p.z += p.vz * dt;
     if (p.z > spec.ceiling) { p.z = spec.ceiling; p.vz = Math.min(p.vz, 0); }
@@ -158,6 +165,7 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
     if (onRunway(p.x, p.y)) {
       const zacht = sink < spec.landVz && p.speed <= stallV * spec.landSpeed * as.landSoftFactor && p.pitch > -0.3;
       p.onGround = true; p.z = g; p.vz = 0; p.pitch = 0; p.roll = 0; p.stalled = false; p.climbOut = false;
+      p.noLift = 3;   // net geland: niet meteen weer vanzelf van de baan (een rolpartij met gas)
       p.landing = zacht ? 'zacht' : 'hard';
     } else {
       p.z = g + as.bumpAgl; p.vz = as.bumpUp; p.pitch = Math.max(p.pitch, 0.1); p.roll *= 0.3;
