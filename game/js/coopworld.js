@@ -143,7 +143,7 @@ export function verzamelEntiteiten(world, bij, { radius = RADIUS, max = MAX_ENTI
 }
 
 // ----------------------------------------------------------- staat en uiterlijk van een voertuig (#428)
-export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor']; // alleen achteraan aanvullen
+export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
 export const BOOT_SOORTEN = Object.keys(BOAT_KINDS); // idem: de volgorde in boattypes.js is de code
 const UV = { police: 1, bus: 2, bike: 4, scooter: 8, boat: 16, heli: 32, plane: 64, ambulance: 128, taxi: 256, hero: 512, fat: 1024, moped: 2048, rusty: 4096, electric: 8192, tokkie: 16384, tank: 32768 };
 const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old'];

@@ -52,7 +52,7 @@ import { inHomeFlat } from './home.js';
 import { BLOCK, ROAD_IN, ROAD_W, edgeDistance, edgeRoad } from './countryfield.js';
 import { inProvinceData } from './provinceworld.js';
 import { pushOutOfPlan } from './countryplan.js';
-import { vehicleDisplayName } from './vehiclenames.js';
+import { vehicleDisplayName, vehicleDisplayLabel } from './vehiclenames.js';
 import {
   getOwnedEntries,
   getHeroLook,
@@ -635,12 +635,25 @@ export function getGarageCatalog(world) {
   return markKnown([...owned, ...rest], knownRecord());
 }
 
+// Een auto uit het verkeer heeft geen winkelsleutel, maar wel de naam van zijn winkelmodel (vehiclenames.js: "Eemshaven Raket"). Wie hem
+// pakt, ontdekt dat model. Alleen koopmodellen: wat je vrijspeelt (politie, ambulance, tankwagen, limo) verdien je, dat pak je niet.
+let labelSleutel = null;
+function verkeersSleutel(v) {
+  if (!v || v.isHeroCar || v.isPolice || v.isAmbulance || (v.model && v.model.tank)) return null;
+  if (!labelSleutel) {
+    labelSleutel = new Map();
+    for (const [key, spec] of Object.entries(VEHICLE_STOCK)) if (!spec.unlock && !labelSleutel.has(spec.label)) labelSleutel.set(spec.label, key);
+  }
+  return labelSleutel.get(vehicleDisplayLabel(v)) || null;
+}
+
 // Ontdekte voertuigen (garageknown.js): de opslag, wat je bezit en de melding bij de eerste keer instappen. Per speler, los van de save.
 setKnownContext({
   store: typeof localStorage !== 'undefined' ? localStorage : null,
   key: KEYS.garageOntdekt,
   valid: (k) => !!VEHICLE_STOCK[k],
   owned: () => getOwnedEntries().map((o) => o.key),
+  keyOf: verkeersSleutel,
   onNew: (key, world) => {
     const spec = VEHICLE_STOCK[key];
     if (!world || !spec) return;
