@@ -15,6 +15,7 @@ export const MENU_UUR = 4.8; // gouden ochtend (spelklok, zon ~17 graden): warm 
 export const MENU_FPS_S = 1 / 30; // 30 beelden per seconde is genoeg achter een menu
 export const MENU_FPS_VOL_S = 1 / 20; // een groot paneel (Instellingen, Opgeslagen spellen) dekt bijna alles af
 export const KLAAR_MAX_S = 9; // zo lang wacht de luchtfoto hoogstens op de eerste tegels; daarna toont de wereld wat er is
+export const KLAAR_HARD_S = 30; // zonder binnengekomen tegels (trage verbinding, de webbouw laadt 16 MB) blijft de luchtfoto zo lang staan: nooit een lege wereld vol hemel en gras
 export const KLAAR_RUST_BEELDEN = 12; // zoveel beelden achter elkaar zonder wachtend gebouw of weg telt als "de eerste tegels zijn er"
 const ACHTERGROND_STRAAL_M = 200; // het stuk stad dat gehouden wordt: klein, de rest van de provincie blijft uit beeld
 
@@ -35,9 +36,10 @@ const ZIJ_M = 38;
 
 // Wat de laag nu doet. aan: het hoofdmenu staat op het scherm; klaar: de eerste tegels waren er al; rust: opeenvolgende beelden zonder werk;
 // sinds: seconden sinds het menu verscheen; tegelsIn: de gehouden tegels zijn binnen; paneel: een groot paneel dekt het beeld.
-export function menuAchtergrondPlan({ aan = false, klaar = false, rust = 0, sinds = 0, tegelsIn = false, paneel = false, verborgen = false } = {}) {
+export function menuAchtergrondPlan({ aan = false, klaar = false, rust = 0, sinds = 0, tegelsIn = false, paneel = false, verborgen = false, mislukt = false } = {}) {
   if (!aan || verborgen) return { teken: false, wereld: aan && klaar, interval: MENU_FPS_S };
-  const nuKlaar = klaar || (tegelsIn && rust >= KLAAR_RUST_BEELDEN) || sinds >= KLAAR_MAX_S;
+  // mislukt: de tegels rond de toren konden niet komen; de luchtfoto blijft dan staan in plaats van een lege wereld
+  const nuKlaar = !mislukt && (klaar || (tegelsIn && rust >= KLAAR_RUST_BEELDEN) || (tegelsIn && sinds >= KLAAR_MAX_S) || sinds >= KLAAR_HARD_S);
   return { teken: true, wereld: nuKlaar, interval: paneel ? MENU_FPS_VOL_S : MENU_FPS_S };
 }
 
@@ -57,14 +59,14 @@ export function startMenuAchtergrond(world, env = {}) {
   const homeWeather = world.weather;
   const toren = (() => { const l = ((map.meta && map.meta.landmarks) || []).find((x) => x && x.name === 'Martinitoren' && Number.isFinite(x.x) && Number.isFinite(x.y)); return l ? { x: l.x, y: l.y } : TOREN; })();
   const hoek0 = Math.random() * Math.PI * 2;
-  const st = { stop: null, raf: 0, t: 0, last: 0, acc: 0, aanSinds: 0, klaar: false, rust: 0, tegelsIn: false, gestart: false, weg: false, beelden: 0 };
+  const st = { mislukt: false, stop: null, raf: 0, t: 0, last: 0, acc: 0, aanSinds: 0, klaar: false, rust: 0, tegelsIn: false, gestart: false, weg: false, beelden: 0 };
   const body = document.body;
   const sluitKlasse = () => { body.classList.remove('hm-3d'); body.classList.remove('hm-3d-klaar'); };
 
   // de tegels rond de toren worden gevraagd en vastgehouden terwijl het menu er nog niet is: het boot-werk gaat gewoon door
   try {
-    Promise.resolve(map.registerShots([{ at: [toren.x, toren.y] }], { radius: ACHTERGROND_STRAAL_M, token: 'menu' })).then(() => { st.tegelsIn = true; }, () => { st.tegelsIn = true; });
-  } catch (e) { st.tegelsIn = true; }
+    Promise.resolve(map.registerShots([{ at: [toren.x, toren.y] }], { radius: ACHTERGROND_STRAAL_M, token: 'menu' })).then(() => { st.tegelsIn = true; }, () => { st.mislukt = true; });
+  } catch (e) { st.mislukt = true; }
 
   // het licht (zon, hemel, mist) volgt world.dayNight, en dat wordt alleen door de klok van de spellus en deze aanroep bijgewerkt
   const vernieuwLicht = () => { try { if (env.licht) env.licht(world); } catch (e) { /* het licht blijft dan zoals het was */ } };
@@ -97,7 +99,7 @@ export function startMenuAchtergrond(world, env = {}) {
     const aan = !!(ov && ov.classList.contains('sp-hm'));
     const paneel = aan && (!!document.getElementById('saveslots') || isPauseMenuOpen());
     const verborgen = document.hidden;
-    const plan = menuAchtergrondPlan({ aan, klaar: st.klaar, rust: st.rust, sinds: st.aanSinds, tegelsIn: st.tegelsIn, paneel, verborgen });
+    const plan = menuAchtergrondPlan({ aan, klaar: st.klaar, rust: st.rust, sinds: st.aanSinds, tegelsIn: st.tegelsIn, paneel, verborgen, mislukt: st.mislukt });
     // het menu is weg (de kaarten van Samen spelen): de luchtfoto/laadscherm keert terug en er wordt niets getekend
     if (!aan) { st.aanSinds = 0; body.classList.remove('hm-3d'); return; }
     if (!plan.teken) return;

@@ -108,6 +108,7 @@ if [ "${GDE_RELEASE_SKIP_GATE:-}" != "1" ]; then
 fi
 
 echo "Building GDE Groningen $VERSION ..."
+export GDE_RELEASE_BUILD=1 # the stage stamps this as a release build (no 'ontwikkelbouw' in the menu)
 rm -rf dist
 # a macOS dmg can only be built on a Mac: on Windows (Git Bash) this release is Windows-only
 # and the dmg is added later from a Mac (`gh release upload`)
