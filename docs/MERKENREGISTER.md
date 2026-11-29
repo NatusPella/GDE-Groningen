@@ -146,6 +146,7 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Grunneger Gokje | kraskaart | `game/js/shops.js` | niets | ok |
 | Duivenkraslot | kraskaart | `game/js/shops.js` | niets | ok |
 | Zomerzoet | ijssalon | `game/js/vrachtmarkt.js` | niets | ok |
+| De Noorderlichters | verzonnen stadsclub in de Euroborg; fans dragen een groen-wit gestreepte sjaal (stadskleuren, geen embleem) | `game/js/fansjaal.js` | geen echte clubnaam, logo of wapen; de echte stadsclub wordt nergens genoemd | ok |
 | Dorpshuis Noord | verzonnen stichting (Herstelploeg, bijbaan) | `game/js/stadmissies.js` | geen echte instantie; geen gaswinning meer (eigenaar-besluit 21-11) | ok |
 | Wiebelwerk | het Wiebelwerk-universum | `game/js/interieurplan.js` | niets | ok |
 | Us Mem Vet | bedrijf/winkel | `game/js/missions_defs.js` | niets | ok |
