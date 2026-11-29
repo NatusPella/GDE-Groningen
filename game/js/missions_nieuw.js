@@ -43,7 +43,13 @@ const DIJK_START = spotAt(53.39008, 6.87444);
 
 // M15: the grass strip of Roelfien near Midwolda (Oldambt), pointing at the kermis of Winschoten, and a spot relative to that kermis
 const kermisAt = (dx, dy) => { const p = spotAt(53.1444, 7.0356, dx, dy); return { x: p.x, y: p.y }; };
-const AIRSTRIP_SPEC = (() => { const a = spotAt(53.1990, 7.0150), k = spotAt(53.1444, 7.0356); return { x: a.x, y: a.y, heading: Math.atan2(k.y - a.y, k.x - a.x), length: 520 }; })();
+// 29-11 (melding eigenaar: "de vliegtuigmissie richting op een sloot, je moet meer ruimte hebben om op te stijgen"): op de tegels ligt een
+// sloot 150 m na het begin van de oude strook, dus het toestel had 120 m aanloop terwijl een gewone start ca. 250 m nodig heeft (planeclear.js,
+// scripts/world/plane_start_audit.mjs). De strook begint nu AIRSTRIP_AANLOOP m eerder, op vrij gras achter de oude start; de poort bij de paal
+// en de rest van de route blijven waar ze waren (AIRSTRIP_OUD).
+export const AIRSTRIP_AANLOOP = 200;
+const AIRSTRIP_OUD = (() => { const a = spotAt(53.1990, 7.0150), k = spotAt(53.1444, 7.0356); return { x: a.x, y: a.y, heading: Math.atan2(k.y - a.y, k.x - a.x), length: 520 }; })();
+export const AIRSTRIP_SPEC = { x: AIRSTRIP_OUD.x - Math.cos(AIRSTRIP_OUD.heading) * AIRSTRIP_AANLOOP, y: AIRSTRIP_OUD.y - Math.sin(AIRSTRIP_OUD.heading) * AIRSTRIP_AANLOOP, heading: AIRSTRIP_OUD.heading, length: AIRSTRIP_OUD.length + AIRSTRIP_AANLOOP };
 const AIRSTRIP = makeStrip(AIRSTRIP_SPEC);
 
 // The def pieces: walk(x, y) / drive(x, y) are missions.js's road spots.
@@ -238,7 +244,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
           high: 'te hoog: niemand ziet het spandoek', low: 'te laag: het spandoek en de wielen zitten in het graan', wide: 'de poort gemist: zo ziet de kermis het spandoek niet',
           crashed: 'het vliegtuig is neergestort. Roelfien is niet blij', talk: { ids: ['M15.2'], delay: 6 },
           gates: [
-            { ...AIRSTRIP.point(430), r: 30, lo: 3, hi: 24, banner: true, label: 'De paal met het spandoek', say: 'Spandoek opgepikt! Laag blijven, naar de kermis.' },
+            { ...AIRSTRIP.point(AIRSTRIP_AANLOOP + 430), r: 30, lo: 3, hi: 24, banner: true, label: 'De paal met het spandoek', say: 'Spandoek opgepikt! Laag blijven, naar de kermis.' },
             { ...kermisAt(-120, -420), r: 45, lo: 15, hi: 75, label: 'Over de molen, hou hem rechts' },
             { ...kermisAt(-40, -60), r: 40, lo: 14, hi: 48, label: 'Over de kermis', say: 'Ze lezen het! Door de rij kramen.' },
             { ...kermisAt(70, 70), r: 40, lo: 14, hi: 48, label: 'Door de rij kramen' },
