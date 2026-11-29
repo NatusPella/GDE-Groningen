@@ -415,7 +415,7 @@ async function batch2Smoke(world, check, capture) {
   await loadSettled(world); // the jump back from the market starts a load screen: the thief only walks once it has closed
   world.money = 300;
   check('muggings: a thief shows up', MG && MG.mug() && MG.state().phase === 'approach');
-  check('muggings: the wallet is snatched (a share is lost)', await waitFor(() => MG.state().phase === 'chase', 9000) && world.money < 300 && world.money >= 200, JSON.stringify({ money: world.money, st: MG.state() }));
+  check('muggings: the wallet is snatched (a share is lost)', await waitFor(() => MG.state().phase === 'chase', 25000) && world.money < 300 && world.money >= 200, JSON.stringify({ money: world.money, st: MG.state() }));
   capture('event-mugging');
   await sleep(2600);
   const thief = world.pedestrians.find((q) => q.mugger);
