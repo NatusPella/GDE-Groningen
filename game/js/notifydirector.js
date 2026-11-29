@@ -9,8 +9,9 @@
 //                informational discovery, achievement, city news, vehicle, outfit, normal tips: a gap of 20 s (Normaal)
 //                ambience     radio, phone side talk: a gap of 60 s (Normaal)
 //                system       menu notice, name card, map reveal: they live in their own context (pause menu, a film), outside the rhythm
-//   rhythm       per category a minimum gap since the last one of that category, and a global limit of notices per minute for
-//                informational and ambience (important ones count along but are never held by the limit)
+//   rhythm       a minimum gap between any two non-critical notices (Normaal 10 s, so at most one in view and one per 10 s), per category a
+//                minimum gap since the last one of that category, and a global limit of non-critical notices per minute; important ones win
+//                the free place first (priority), a mission card (queue prio 7) is never held by the rhythm
 //   spreading    a notice that may not come yet waits (and a different category may pass it); one that waits longer than its
 //                age limit lapses and goes to the log "Gemiste meldingen" (the last 30), so nothing is lost silently
 //   setting      Instellingen > Hints & uitleg > Meldingen: Veel, Normaal (default), Weinig, Alleen belangrijk
@@ -22,13 +23,13 @@ const DEFAULT_LEVEL = 'normaal';
 const LOG_MAX = 30;
 const RATE_WINDOW_S = 60;
 
-// per level: gap (s, per category since the last one of that category), perMinute (informational + ambience), age (s, how long a
+// per level: gap (s: `any` since the last non-critical notice of any category, and per category since the last one of that category), perMinute (informational + ambience), age (s, how long a
 // waiting notice may wait before it lapses), allow (the categories that come at all; the rest goes to the log).
 export const PROFILES = Object.freeze({
-  veel: { gap: { important: 3, informational: 10, ambience: 30 }, perMinute: 7, age: { important: 60, informational: 45, ambience: 30 }, allow: ['critical', 'important', 'informational', 'ambience', 'system'] },
-  normaal: { gap: { important: 5, informational: 20, ambience: 60 }, perMinute: 4, age: { important: 60, informational: 30, ambience: 20 }, allow: ['critical', 'important', 'informational', 'ambience', 'system'] },
-  weinig: { gap: { important: 8, informational: 40, ambience: 120 }, perMinute: 2, age: { important: 60, informational: 30, ambience: 15 }, allow: ['critical', 'important', 'informational', 'system'] },
-  belangrijk: { gap: { important: 8, informational: 60, ambience: 120 }, perMinute: 1, age: { important: 60, informational: 30, ambience: 10 }, allow: ['critical', 'important', 'system'] },
+  veel: { gap: { any: 6, important: 3, informational: 10, ambience: 30 }, perMinute: 7, age: { important: 60, informational: 45, ambience: 30 }, allow: ['critical', 'important', 'informational', 'ambience', 'system'] },
+  normaal: { gap: { any: 10, important: 5, informational: 20, ambience: 60 }, perMinute: 4, age: { important: 60, informational: 30, ambience: 20 }, allow: ['critical', 'important', 'informational', 'ambience', 'system'] },
+  weinig: { gap: { any: 15, important: 8, informational: 40, ambience: 120 }, perMinute: 2, age: { important: 60, informational: 30, ambience: 15 }, allow: ['critical', 'important', 'informational', 'system'] },
+  belangrijk: { gap: { any: 15, important: 8, informational: 60, ambience: 120 }, perMinute: 1, age: { important: 60, informational: 30, ambience: 10 }, allow: ['critical', 'important', 'system'] },
 });
 
 // The category of a queue kind (KINDS of notifyqueue.js). A source may say so itself with `category`.
@@ -56,7 +57,7 @@ export const validLevel = (v) => (LEVELS.includes(v) ? v : DEFAULT_LEVEL);
 // levelOf: () => level (the setting; read at every question, so a change in Instellingen counts at once).
 export function createDirector({ levelOf = () => DEFAULT_LEVEL, logMax = LOG_MAX } = {}) {
   let t = 0;                          // seconds since the start (the queue ticks it)
-  const last = {};                    // category -> time of the last notice shown
+  const last = {};                    // category -> time of the last notice shown (and `any`: of any non-critical one)
   let recent = [];                    // times of the shown notices that count for the limit (important, informational, ambience)
   let log = [];                       // newest first: { at, kind, category, text, reason }
   let seq = 0;
@@ -83,7 +84,7 @@ export function createDirector({ levelOf = () => DEFAULT_LEVEL, logMax = LOG_MAX
       if (cat === 'critical' || cat === 'system') return true;
       const p = profile();
       const since = t - (last[cat] === undefined ? -Infinity : last[cat]);
-      const ok = since >= (p.gap[cat] || 0) && (cat === 'important' || (prune(), recent.length < p.perMinute));
+      const ok = since >= (p.gap[cat] || 0) && t - (last.any === undefined ? -Infinity : last.any) >= p.gap.any && (prune(), recent.length < p.perMinute);
 
       return ok;
     },
@@ -99,7 +100,7 @@ export function createDirector({ levelOf = () => DEFAULT_LEVEL, logMax = LOG_MAX
       const cat = it.category || categoryOf(it);
       stat.shown++;
       if (cat === 'critical' || cat === 'system') return;
-      last[cat] = t;
+      last[cat] = last.any = t;
       recent.push(t);
     },
 

@@ -157,7 +157,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
   // Te veel wachtend: het laagste (dan het nieuwste) vouwt samen, behalve wat nooit verloren mag gaan.
   function fold() {
     while (waiting.length > maxWaiting) {
-      const cand = waiting.filter((w) => !neverLost(w)).sort(order).pop();
+      const cand = waiting.filter((w) => !neverLost(w) && rankOf(w) < PROTECT_PRIO).sort(order).pop(); // gevaar, politie, wanted en missie vouwen nooit weg
       if (!cand) return;
       waiting = waiting.filter((w) => w !== cand);
       folded += cand.count; stat.folded += cand.count;
