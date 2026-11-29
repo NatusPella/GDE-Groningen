@@ -6,7 +6,9 @@ import { wgsToWorld } from './rdnew.js';
 import { INK, inkA } from './mapstyle.js';
 import { veldStatus, KAART_STIJL, GROEI_STANDEN, watNu, machinePlekken, afnemerPlekken } from './farmstatus.js';
 import { iconInner } from './icons.js';
-import { getBezit } from './bezitlive.js';
+import { getBezit, getIndexNow, ensureIndex } from './bezitlive.js';
+import { bezitVersion } from './bezitmarker.js';
+import { collectOutlines } from './parceloutline.js';
 import { layerOn } from './mapfilters.js';
 
 const pos = new Map();
@@ -167,3 +169,25 @@ function bezitKaartSpots(b) {
   spotsMemo = { t: nu, lijst };
   return lijst;
 }
+
+// De randen van je percelen voor de minikaart en de grote kaart (parceloutline.js): de omtrekken uit bezit-vormen.json van wat van jou is, en de claims van medespelers
+// (Samen spelen) in hun kleur. Eenmaal per versie van bezit en claims gemaakt, niet elk beeld. De index komt lui: heb je percelen en is hij er nog niet, dan wordt hij nu
+// één keer geladen (hetzelfde bestand dat de palen en het perceelblad al gebruiken); tot dan staat er geen rand, nooit een verzonnen vorm.
+let randMemo = { v: null, res: { outlines: [], ownColor: null } };
+let randVraag = false;
+export function perceelRanden(world) {
+  const nu = typeof performance !== 'undefined' ? performance.now() : 0;
+  if (nu && randMemo.t && nu - randMemo.t < 300 && randMemo.res.outlines.length) return randMemo.res;   // hooguit drie keer per seconde de versie narekenen
+  const bz = getBezit();
+  const ix = getIndexNow();
+  const claims = (world && world.bezitClaims && world.bezitClaims()) || [];
+  if (!ix) {
+    if (!randVraag && Object.values(bz.parcels).some((r) => r && !r.lg)) { randVraag = true; try { ensureIndex().catch(() => { randVraag = false; }); } catch (e) { randVraag = false; } }
+    return randMemo.res.outlines.length ? randMemo.res : { outlines: [], ownColor: null };
+  }
+  const v = bezitVersion(bz, claims) + (ix.parcels.hasShapes && ix.parcels.hasShapes() ? 7919 : 0);
+  if (randMemo.v !== v) randMemo = { v, t: nu, res: collectOutlines({ bezit: bz, index: ix, claims, ownColor: INK.laagEigen }) };
+  randMemo.t = nu;
+  return randMemo.res;
+}
+export const resetPerceelRanden = () => { randMemo = { v: null, res: { outlines: [], ownColor: null } }; randVraag = false; };

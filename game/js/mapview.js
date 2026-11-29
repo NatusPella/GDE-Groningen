@@ -54,7 +54,8 @@ import { gebiedBestemming, afzetpunt } from './mapgoal.js';
 import { blockedReason } from './cheats.js';
 import { parkMapSpots as voetbalParkSpots } from './voetbalcarrierelive.js'; // #1117: de sportparken in de laag Voetbal
 import { markerVisible } from './featurereveal.js'; // 22-11: Percelen en Te koop staan pas na het verhaal op de kaart
-import { perceelMapSpots, eigenPerceelVlakken, tekenVeldBadge } from './perceelmap.js';
+import { perceelMapSpots, eigenPerceelVlakken, tekenVeldBadge, perceelRanden } from './perceelmap.js';
+import { outlineSegments, drawOutlines } from './parceloutline.js';
 import { forSaleView, parcelOffer, koopPerceel, verkoopPerceel, bezitOpen, ensureIndex } from './bezitlive.js';
 import { pickShape } from './forsalemap.js';
 import { drawForSale } from './forsaledraw.js';
@@ -1900,6 +1901,11 @@ function drawDynamicMarkers(ctx, world) {
   // echte perceelvorm (kaartdata), en een verzonnen rechthoek als perceelrand hoort niet op de kaart.
   const eigenVelden = layerOn('percelen') && markerVisible('percelen') ? eigenPerceelVlakken() : [];
   state.eigenVelden = eigenVelden;
+  // percelen-29-11: de randen van je percelen en de claims van medespelers, onder de labels; het detail volgt de zoom, een klein perceel blijft als vierkantje staan
+  if (layerOn('percelen') && markerVisible('percelen')) {
+    const randen = perceelRanden(world);
+    if (randen.outlines.length) drawOutlines(ctx, outlineSegments(randen.outlines, { x: state.cx, y: state.cy, r: Math.hypot(state.cw, state.ch) / 2 / state.scale, scale: state.scale }), (x, y, o) => { o[0] = x * state.scale + state.ox; o[1] = y * state.scale + state.oy; }, { width: 2.4, own: randen.ownColor || INK.laagEigen, claimed: INK.laagMedespeler });
+  }
   for (const v of eigenVelden) {
     const st = v.stijl || { vul: 'greenLight', rand: 'greenLight', dash: [], letter: '' };
     if (!st.letter) continue;

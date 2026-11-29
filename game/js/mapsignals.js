@@ -51,6 +51,11 @@ export const SIGNALS = Object.freeze([
     legenda: 'Een brugicoon op de kaart, alleen bij bruggen op een vaarroute die voor boten open kunnen: dicht is het dek, open staan de twee klepdelen omhoog. Een boot die er niet onderdoor past, laat hem vanzelf open; een lage boot hoeft niet te wachten. Claxon vlak ervoor om hem zelf te laten openen. Een vaste brug heeft geen brugicoon; is hij te laag voor jouw boot, dan staat er een driehoek.',
   },
   {
+    id: 'perceelrand', plek: 'kaart en minikaart (op het land)', vorm: 'omtrek', kleur: null, icoon: 'kaart', geluid: null, geluidNaam: null,
+    titel: 'Rand van je percelen', melding: (n) => (n ? `Rand van je perceel: ${n}` : 'Rand van je percelen'),
+    legenda: 'Een doorgetrokken lijn in jouw kleur rond een perceel dat van jou is. Het perceel van een medespeler heeft een gestreepte lijn in zijn kleur. Is een perceel te klein voor de kaart, dan blijft er een vierkantje staan.',
+  },
+  {
     id: 'partner', plek: 'minikaart', vorm: 'pijl', kleur: null, icoon: 'doel', geluid: null, geluidNaam: null,
     titel: 'Medespeler of ping', melding: () => 'Een medespeler wijst iets aan',
     legenda: 'Samen spelen: een medespeler staat op de minikaart met zijn eigen vorm en naam; een pijl aan de rand wijst naar hem als hij buiten beeld is. Een ping is een kort teken op de plek die hij aanwijst.',

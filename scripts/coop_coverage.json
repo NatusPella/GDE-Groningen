@@ -2482,6 +2482,10 @@
   {
    "glob": "playergate",
    "reden": "Startslot (29-11): pure regel die uit de busy-vlaggen van dit spel afleidt of een missie, bijbaan, minigame of dienst mag starten. Geen state, geen opslag en geen netwerkbericht; een gast wordt per speler beoordeeld (groepsmissie en eigen baan), de baan of minigame van een ander houdt hem niet tegen."
+  },
+  {
+   "glob": "fieldsite",
+   "reden": "Akkerplek (29-11): pure geometrie die kiest waar het werkveld van een perceel ligt, tegen de kaart van het eigen apparaat; geen wereldstate en geen netwerkbericht (de gekozen plek staat in de boerderij van de speler zelf)."
   }
  ],
  "opslag": {
