@@ -107,9 +107,9 @@ HARMKE: Zaterdag het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al o
 TESSA: Wie heeft ons opgegeven? [NIEUW]
 HARMKE: Ik. Dat doe ik altijd. Daar betalen ze mij voor. [NIEUW]
 ALBERT: Ze betaalt niets. Ze doet het gewoon. [NIEUW]
-HARMKE: Dat bedoel ik. En ik hoorde in Bedum dat de toren een boete heeft. Niet de kerk: de toren. Jantina staat de hele dag voor de deur. [NIEUW]
+HARMKE: Dat bedoel ik. En in Bedum heeft de toren een boete gekregen. [NIEUW]
 TESSA: Een boete voor een toren? [NIEUW]
-HARMKE: Voor scheef staan. Zeg het maar niet tegen haar. Ze heeft er al genoeg van. [NIEUW]
+HARMKE: Voor scheef staan. Jantina staat de hele dag voor de deur. Zeg het maar niet tegen haar. [NIEUW]
 
 ## [h7-toren] Een boete voor een toren – Hogeland, Bedum, de scheve toren – te voet
 (regie: middag op het plein bij de scheve toren van Bedum. Aan het hek van de toren hangt een geel bord met een formulier en een stempel. Naamkaart: JANTINA, voorzitter van het torencomité, bij haar eerste regel. Een stevige vrouw met een geel hesje en een stapel handtekeningenlijsten staat onder het bord en wijst naar het formulier.)
