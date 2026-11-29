@@ -46,7 +46,7 @@ VELDKAMP: Mijn duiven letten ook op. Ze zeggen niks. [NIEUW]
 (regie: overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 SJOERD: Het is eind augustus. Heel Grunn verhuist. [NIEUW]
 TESSA: En wij hebben een bus. [NIEUW]
-SJOERD: Jullie hebben een Escapade. Een bus staat bij de verhuizers. [NIEUW]
+SJOERD: Jullie hebben een gewone auto. Een bus staat bij de verhuizers. [NIEUW]
 TAMMO: Wat gaat er in de bus? [NIEUW]
 SJOERD: Kasten, een bank en een fiets. Het meeste ongebroken. [NIEUW]
 TESSA: Het meeste? [NIEUW]

@@ -41,6 +41,7 @@ export function sceneSecondsByStep(script, voiceOf) {
 // De kaart (Reis erheen) laat een speler met trein, bus of taxi springen en de rit is te skippen (stationtravel.js): een snelle speler
 // is dan in 3,5 minuten overal, een typische speler rijdt een deel zelf en reist een deel; wie wandelt of dwaalt doet er langer over.
 export const FAST_TRAVEL_S = 210, FAST_TRAVEL_TYP_S = 420;
+import { PAIRS as U40_PAIRS, ROUND_SEC as U40_ROUND_SEC } from '../../game/js/u40_kennismaking_data.js';
 const legSec = (d, kind) => {
   const dd = Math.max(0, d) * ROUTE_FACTOR;
   if (kind === 'min') return d > FAR_METERS ? Math.min(FAST_TRAVEL_S, dd / SPEED.min.vehicle) : dd / SPEED.min.vehicle;
@@ -122,6 +123,16 @@ export function estimateStep(step, ctx) {
       note = 'treinreis: station, wachten en rijden';
     }
     act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
+    // 40-uurbrief 29-11 (kennismaking): meerdere rondes, potjes of herkenningspunten per stap, met een eigen reistijd naar de startplek
+    if (t === 'sideJob' && g.rounds > 1) {
+      const kind = (U40_PAIRS.find((p) => p.dienst.id === step.id) || { dienst: { ronde: 'dienst' } }).dienst.ronde;
+      act = U40_ROUND_SEC[kind].map((x) => x * g.rounds + 40);
+      note = `${g.rounds} rondes van ${U40_ROUND_SEC[kind][1]} s (typisch), de baan staat op de kaart`;
+    }
+    if (t === 'padel') { act = [240, 360, 600].map((x) => x * (g.n || 1)); note = `${g.n || 1} potjes padel van ca. 6 minuten`; }
+    if (t === 'egg') { act = [120, 420, 900]; note = 'een verstopte eierbal zoeken (de kaart toont de dichtstbijzijnde)'; }
+    if (t === 'landmarks') { act = [50, 110, 200].map((x) => x * g.n); note = `${g.n} nieuwe herkenningspunten binnen ${Math.round(g.r / 100) / 10} km (ca. 110 s per punt, lopen of fietsen)`; }
+    if (t === 'sideJob' || t === 'padel' || t === 'egg' || t === 'landmarks') { travelMin += 40; travelTyp += 150; travelMax += 360; }
   }
   const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
   const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;
