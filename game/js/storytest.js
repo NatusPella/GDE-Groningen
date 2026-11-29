@@ -1045,7 +1045,8 @@ export async function runStoryTest(world) {
         } else {
           // the missions the engine skipped stay open and keep the credits back; a mission that failed but is
           // marked passed would slip through the old whitelist of story codes, so every open one must be unpassed
-          check('ending: skipped missions keep the credits back', !ending.done && !ending.credits && ending.missions.length > 0 && ending.missions.every((m) => !m.passed), JSON.stringify(ending.missions));
+          // 28-11 (gate 0.67): the credits now roll right behind the epilogue (flag 'aftiteling', story.js playFinale), so `credits` is already true here; the open missions only keep back the real end (`done`, the closing card)
+          check('ending: skipped missions keep the real end back', !ending.done && ending.missions.length > 0 && ending.missions.every((m) => !m.passed), JSON.stringify(ending.missions));
           check('ending: Overzicht counts down to the end', /^Nog .* tot het einde$/.test(S().view().title), S().view().title);
         }
         if (hoofdspeler(world).inVehicle) hoofdspeler(world).exitVehicle(world.map, world);
