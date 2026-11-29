@@ -12,6 +12,7 @@
 // net als bij missions_nieuw.js. roadSpot blijft in missions.js: de runner gebruikt hem ook
 // (startplekken, doelen, snap), dus terugimporteren zou een cykel maken of een tweede waarheid.
 import { KEI_ROUTE, KEI_CHECKPOINTS } from './keiroute.js';
+import { identityModel } from './vehicle_identity.js';
 import { findWalkPath } from './routing.js';
 
 // Fixed spots in and around the binnenstad, picked so every leg is a real
@@ -181,7 +182,7 @@ export function buildDefsNaMuseum({ walk, drive }) {
           // parked at the groothandel until you come close (`parked` m) or hit it; then it flees.
           // Jumping in (`hijack`) takes it there and then, and the run goes on to the Oosterpoort.
           kind: 'chase', label: 'Kaap de tankwagen of schiet zijn banden plat', say: 'Naar de groothandel aan de Bornholmstraat. Daar laden Durk en Douwe de tankwagen vol.',
-          vehicle: { name: 'truck', tank: true, livery: 'usmemvet', len: 8.5, wid: 2.5, maxSpeed: 24, accel: 4.5, brake: 14, turnRate: 1.5, color: '#1d4f9c' },
+          vehicle: identityModel('vettruck'),
           name: 'Tankwagen Us Mem Vet', from: [1905.18, 335.21], lead: 6, hits: 70, flee: [-2596.64, 646.07], cruise: 15.5, escape: 380, time: 180,
           parked: 60, parkedLabel: 'Naar de groothandel aan de Bornholmstraat', go: 'Daar gaat hij! Erin springen, of de banden plat. Schieten mag, rammen mag.',
           stopped: 'Pang! Banden plat. Durk en Douwe springen eruit en fietsen weg, allebei op één fatbike.',
@@ -330,7 +331,7 @@ export function buildDefsNaMuseum({ walk, drive }) {
         { kind: 'board', label: 'Stap in de auto', say: 'Jelmer heeft zijn auto laten staan. Instappen, ze rijden weg!' },
         {
           kind: 'chase', label: 'Stop de Escapade', say: 'Achter ze aan! Ram hem tot hij stilstaat, voordat hij op de trein staat. Niet op Tammo\'s auto schieten, hè!',
-          vehicle: { name: 'escort', len: 4.0, wid: 1.65, maxSpeed: 50, accel: 6, brake: 22, turnRate: 3.2, color: '#a11f1f' },
+          vehicle: identityModel('escapade', { maxSpeed: 50, accel: 6, brake: 22, turnRate: 3.2 }),
           hero: true, name: 'De Escapade', lead: 45, hits: 60, health: 170, flee: [-2595.05, 746.7], cruise: 16.5, escape: 380, time: 50,
           toTrain: true, loaded: 'Ze rijden de Escapade zo de goederentrein op! Die gaat naar Ljouwert.', late: 'Te laat: de Escapade staat al op de goederentrein naar Ljouwert!',
           meter: 'Escapade', clock: 'trein', half: 'Hij slingert! Durk krijgt de zenuwen.',
@@ -394,7 +395,7 @@ export function buildDefsNaMuseum({ walk, drive }) {
           // over the Boteringebrug, along the Spilsluizen and back down the Oude Ebbingestraat
           // into the fireworks; the torenwachter reports every street, then Tammo whistles
           kind: 'chase', label: 'Haal de trekker-limo van Jelle in: blijf erbij, dan fluit Tammo de duiven', say: 'Achter die trekker aan! Blijf erbij, ram hem als het kan. Niet schieten, er is kermis.',
-          vehicle: { name: 'trekkerlimo', len: 5.6, wid: 2.0, maxSpeed: 40, accel: 7, brake: 14, turnRate: 2.1, color: '#1b1c1f' },
+          vehicle: identityModel('jelle_limo'),
           name: 'Trekker-limo van Jelle', from: [19.79, 97.64], lead: 6, hits: 90, flee: [-1919.2, -874.66], cruise: 14, escape: 500, time: 300,
           meter: 'trekker', block: true,
           route: [

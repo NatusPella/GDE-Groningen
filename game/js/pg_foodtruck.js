@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { identityModel } from './vehicle_identity.js';
 import { euro } from './geldtekst.js';
 import { spawnPed, walkPed, holdPed, freePed, pedAlive, say as pedSay } from './sidejobkit.js';
 import { recordStat, unlockAchievement } from './achievements.js';
@@ -366,7 +367,7 @@ export const FJORD = {
     // dev/test only: put the player in a snackwagen at the spot
     const p = hoofdspeler(world);
     if (p.inVehicle) return;
-    const v = world.vehicles.find((x) => isTruck(x) && !x.driver) || new Vehicle(s.x, s.y, 0, { name: 'foodtruck', len: 5.4, wid: 2.1, maxSpeed: 34, accel: 6.5, brake: 14, turnRate: 2, color: '#2f6fb0' });
+    const v = world.vehicles.find((x) => isTruck(x) && !x.driver) || new Vehicle(s.x, s.y, 0, identityModel('snackwagen'));
     if (!world.vehicles.includes(v)) { v.isFoodtruck = true; v.missionCar = true; world.vehicles.push(v); }
     v.x = s.x; v.y = s.y; v.speed = 0;
     p.x = s.x; p.y = s.y;

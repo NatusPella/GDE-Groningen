@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { identityModel } from './vehicle_identity.js';
 import * as THREE from 'three';
 import { Vehicle, makeTwoWheeler } from './vehicle.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
@@ -30,7 +31,7 @@ import { KOE_LINES, KOE_WHO, KOE_CALL } from './ommelandlines.js';
 // leaving the farm to Geertje back in the yard.
 
 const COW_MAX = 9.5, COW_ACC = 9, COW_LOST = 140;
-const TRACTOR = { name: 'trekkerlimo', len: 5.6, wid: 2.0, maxSpeed: 9.2, accel: 3.6, brake: 10, turnRate: 1.9, color: '#1b1c1f' };
+const TRACTOR = identityModel('jelle_limo', { maxSpeed: 9.2, accel: 3.6, brake: 10, turnRate: 1.9 });
 const GRAB_R = 6, GRAB_UP = 9, GRAB_DOWN = 14, RAM_STALL = 6, RAMS_TO_BREAK = 3, PANIC = 1.2;
 const HOME_R = 16, LIMIT = 420, HEAD_START = 6, DITCH_AT = 55, UNTIE_FOOT = 3.2, UNTIE_CAR = 9;
 

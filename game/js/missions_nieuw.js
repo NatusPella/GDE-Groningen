@@ -5,6 +5,7 @@
 // file) does not see their hint texts, which are text only.
 
 import { buildAkte5Defs, applyAkte5 } from './missions_akte5.js';
+import { identityModel } from './vehicle_identity.js';
 import { wgsToWorld } from './rdnew.js';
 import { ROOSTER } from './heliplan.js';
 import { makeStrip } from './planecontrol.js';
@@ -217,7 +218,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
           say: 'Naar de sluis van Delfzijl, over de dijk. Eerste aan de sluis houdt de voorraden. Let op de zijwind en de schapen.',
           finish: { ...DIJK_SLUIS, label: 'De sluis van Delfzijl' }, flee: [DIJK_SLUIS.x, DIJK_SLUIS.y], radius: 18, rivalRadius: 45,
           name: 'Jelles trekker-limo', lead: 30, cruise: 24, health: 400,
-          vehicle: { name: 'trekkerlimo', len: 5.6, wid: 2.0, maxSpeed: 27, accel: 5, brake: 12, turnRate: 1.5, color: '#141414' },
+          vehicle: identityModel('jelle_limo', { maxSpeed: 27, accel: 5, brake: 12, turnRate: 1.5 }),
           talk: { ids: ['M14.2'], delay: 8 },
           won: 'Eerst bij de sluis! De deurwaarder staat met zijn map in de wind.',
           lost: 'Jelles deurwaarder was eerder bij de sluis. Het beslag is gelegd',

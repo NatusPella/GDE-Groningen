@@ -22,6 +22,9 @@ import { buildWildlifeMesh3D } from './wildlife.js';
 import { HERO_CAR_MODEL, TRACTOR_MODEL, POLICE_MODEL, FOODTRUCK_MODEL, TRAFFIC_MODELS } from './vehicle.js';
 import { carModel, MIDIBUS_MODEL } from './trafficfleet.js';
 import { propSource, TABLE_SIT } from './cutscenemodels.js';
+import { sceneModel } from './vehicle_identity.js';
+import { getHeroLook } from './shops.js';
+import { storedLookOf } from './vehiclelookstore.js';
 import { applyCarry } from './cutscenegrip.js';
 import { DECOR_MAKERS, shadowDisc } from './storyprops.js';
 import { facadeSnapDef } from './facadesnap.js';
@@ -119,7 +122,18 @@ function makeActor(spec) {
 // Vehicles and animals are the world's own (cutscenemodels.js lists which); only loose objects are built here.
 // Props have their origin on the ground, +x is "forward".
 let propVehicleN = 0;
-function vehicleModel(src) {
+// De Escapade is het voertuig van de speler: de scène toont zijn echte lak (en tuning) zoals die in de wereld is (vehicle_identity.js)
+function heroScene(w) {
+  const hero = w && w.vehicles ? w.vehicles.find((v) => v.isHeroCar && !v.wrecked) : null;
+  let color = hero && hero.model ? hero.model.color : null, look = hero && hero.look ? hero.look : null;
+  try {
+    if (!color) color = getHeroLook().color;
+    if (!look) look = storedLookOf('hero', 'auto') || null;
+  } catch (e) { /* zonder opslag de fabriekslak */ }
+  return { heroColor: color, look };
+}
+function vehicleModel(src, hero = null) {
+  if (src.identity === 'escapade') return sceneModel('escapade', { heroColor: hero && hero.heroColor });
   if (src.model) return { ...src.model };
   if (src.vehicle === 'foodtruck') return { ...FOODTRUCK_MODEL };
   if (src.vehicle === 'midibus') return { ...MIDIBUS_MODEL }; // de streekbus van Dries (H7): de buurtbus van de wereld
@@ -130,13 +144,14 @@ function vehicleModel(src) {
           : carModel(src.vehicle, () => 0);
   return src.color ? { ...base, color: src.color } : { ...base };
 }
-function worldProp(src) {
+function worldProp(src, w = null) {
   if (src.animal) {
     const g = buildWildlifeMesh3D({ kind: src.animal, variant: 0, bobSeed: 0, lod: 'hi' }); // een filmpje komt dichtbij: de duif en de meeuw in het hoogste niveau (duifmodel.js)
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.shared = true; } }); // geometries are the world's cache: never disposed here
     return g;
   }
-  const g = buildVehicleMesh({ id: 'cut-prop-' + (propVehicleN++ % 64), model: vehicleModel(src), isBike: src.vehicle === 'bike', health: 100 });
+  const hero = src.identity === 'escapade' ? heroScene(w) : null;
+  const g = buildVehicleMesh({ id: 'cut-prop-' + (propVehicleN++ % 64), model: vehicleModel(src, hero), look: hero && hero.look && Object.keys(hero.look).length ? hero.look : undefined, isBike: src.vehicle === 'bike', health: 100 });
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.shared = true; } }); // geometries are the world's cache: never disposed here
   return g;
 }
@@ -180,10 +195,10 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
   beginSceneActors();
   for (const [id, p] of Object.entries(def.props || {})) {
     const src = propSource(p.kind);
-    const m = src ? worldProp(src) : DECOR_MAKERS[p.kind]();
+    const m = src ? worldProp(src, w) : DECOR_MAKERS[p.kind]();
     group.add(m);
     props[id] = m;
-    if (src && src.vehicle) propVehicleNames.push(vehicleModel(src).name);
+    if (src && src.vehicle) propVehicleNames.push(vehicleModel(src, null).name);
   }
   // #955: het echte missievoertuig van dezelfde soort bij het anker wordt tijdens de scène niet getekend
   const verborgen = w && w.vehicles ? duplicateOfProps(w.vehicles, anchor, propVehicleNames) : [];
