@@ -25,6 +25,7 @@
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
 import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
+import { DIEPTE_PLAN } from './storysteps_diepte_stad_lucht.js';
 import { u40Plan } from './u40_kennismaking_data.js';
 
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
@@ -272,6 +273,9 @@ for (const blok of Object.values(PLAN_BLOKKEN)) {
   const last = STORY_STEPS.map((x) => x.ch).lastIndexOf(blok[0].ch);
   STORY_STEPS.splice(last + 1, 0, ...blok);
 }
+
+// De verdieping van H10, H11, H16 en de loopbaan Lucht (storysteps_diepte_stad_lucht.js): elke stap achter zijn voorganger.
+for (const { after, step } of DIEPTE_PLAN) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, step);
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

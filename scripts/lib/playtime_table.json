@@ -464,7 +464,7 @@
    "travel": 2,
    "action": 0.7,
    "min": 1.5,
-   "typ": 4.2,
+   "typ": 4.1,
    "max": 11.2,
    "note": "",
    "dist": 908
@@ -542,7 +542,7 @@
    "travel": 3.7,
    "action": 0.7,
    "min": 2.3,
-   "typ": 5.9,
+   "typ": 5.8,
    "max": 15,
    "note": "",
    "dist": 1685
@@ -720,12 +720,12 @@
    "ch": 4,
    "kind": "activiteit",
    "live": true,
-   "scene": 2.6,
+   "scene": 2.7,
    "travel": 8.2,
    "action": 0.7,
    "min": 4.4,
-   "typ": 12.4,
-   "max": 27.5,
+   "typ": 12.5,
+   "max": 27.6,
    "note": "",
    "dist": 5068
   },
@@ -746,12 +746,12 @@
    "ch": 4,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.8,
+   "scene": 0.7,
    "travel": 3,
    "action": 0.7,
    "min": 2,
    "typ": 5.4,
-   "max": 13.7,
+   "max": 13.6,
    "note": "",
    "dist": 1352
   },
@@ -776,8 +776,8 @@
    "travel": 0.1,
    "action": 0.7,
    "min": 0.7,
-   "typ": 2.6,
-   "max": 6.5,
+   "typ": 2.5,
+   "max": 6.4,
    "note": "",
    "dist": 46
   },
@@ -980,12 +980,12 @@
    "ch": 6,
    "kind": "activiteit",
    "live": true,
-   "scene": 1.8,
+   "scene": 1.9,
    "travel": 0,
    "action": 3,
    "min": 1.6,
-   "typ": 6.3,
-   "max": 16.3,
+   "typ": 6.4,
+   "max": 16.5,
    "note": "",
    "dist": 0
   },
@@ -1075,7 +1075,7 @@
    "travel": 6.4,
    "action": 11,
    "min": 6.8,
-   "typ": 19.3,
+   "typ": 19.2,
    "max": 44,
    "note": "",
    "dist": 37727
@@ -1266,12 +1266,12 @@
    "ch": 7,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.8,
+   "scene": 1,
    "travel": 0,
    "action": 20,
    "min": 10.5,
-   "typ": 21.8,
-   "max": 45.6,
+   "typ": 22,
+   "max": 45.8,
    "note": "",
    "dist": 0
   },
@@ -1325,7 +1325,7 @@
    "typ": 9.6,
    "max": 21.6,
    "note": "",
-   "dist": 21097
+   "dist": 21105
   },
   "h8-rubberboot": {
    "ch": 8,
@@ -1338,7 +1338,7 @@
    "typ": 4,
    "max": 10,
    "note": "",
-   "dist": 517
+   "dist": 523
   },
   "h8x-rondvaart": {
    "ch": 8,
@@ -1401,9 +1401,9 @@
    "action": 27,
    "min": 16,
    "typ": 30,
-   "max": 64,
+   "max": 64.1,
    "note": "",
-   "dist": 517
+   "dist": 523
   },
   "M12": {
    "ch": 9,
@@ -1416,7 +1416,7 @@
    "typ": 11.9,
    "max": 31.2,
    "note": "",
-   "dist": 9756
+   "dist": 9751
   },
   "M15": {
    "ch": 9,
@@ -1457,6 +1457,97 @@
    "note": "",
    "dist": 35999
   },
+  "dlx-windwijzer": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 1.8,
+   "typ": 8,
+   "max": 19.9,
+   "note": "",
+   "dist": 35999
+  },
+  "dlx-vliegles": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 6.4,
+   "action": 14,
+   "min": 9.7,
+   "typ": 21.4,
+   "max": 48,
+   "note": "",
+   "dist": 9753
+  },
+  "dlx-ambulance": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 14,
+   "min": 8.3,
+   "typ": 15,
+   "max": 33,
+   "note": "",
+   "dist": 0
+  },
+  "dlx-rondvluchten": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 21,
+   "min": 12.3,
+   "typ": 22,
+   "max": 48,
+   "note": "",
+   "dist": 0
+  },
+  "dlx-luchtfoto": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 14,
+   "min": 8.3,
+   "typ": 15,
+   "max": 33,
+   "note": "",
+   "dist": 0
+  },
+  "dlx-spandoek": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 6.4,
+   "action": 14,
+   "min": 9.7,
+   "typ": 21.4,
+   "max": 48,
+   "note": "",
+   "dist": 9753
+  },
+  "dlx-brevet": {
+   "ch": 9,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 21,
+   "min": 12.3,
+   "typ": 22,
+   "max": 48,
+   "note": "",
+   "dist": 0
+  },
   "h9-pont": {
    "ch": 9,
    "kind": "activiteit",
@@ -1468,7 +1559,7 @@
    "typ": 9,
    "max": 21,
    "note": "",
-   "dist": 57320
+   "dist": 39421
   },
   "h9-kip": {
    "ch": 9,
@@ -1669,12 +1760,12 @@
    "ch": 10,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.6,
+   "scene": 0.7,
    "travel": 6.4,
    "action": 0.7,
    "min": 2,
-   "typ": 8.6,
-   "max": 20.6,
+   "typ": 8.8,
+   "max": 20.7,
    "note": "",
    "dist": 46264
   },
@@ -1691,18 +1782,44 @@
    "note": "",
    "dist": 21078
   },
+  "d10x-tjeerd": {
+   "ch": 10,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 1.8,
+   "typ": 8,
+   "max": 19.9,
+   "note": "",
+   "dist": 34491
+  },
+  "d10x-wijkronde": {
+   "ch": 10,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 16.5,
+   "min": 7.8,
+   "typ": 17.5,
+   "max": 40.5,
+   "note": "",
+   "dist": 0
+  },
   "h10-lamp": {
    "ch": 10,
    "kind": "activiteit",
    "live": true,
    "scene": 0.5,
-   "travel": 6.4,
+   "travel": 0,
    "action": 0.7,
-   "min": 2,
-   "typ": 8.6,
-   "max": 20.5,
+   "min": 0.6,
+   "typ": 2.2,
+   "max": 5.5,
    "note": "",
-   "dist": 34491
+   "dist": 0
   },
   "N12": {
    "ch": 10,
@@ -1714,6 +1831,19 @@
    "min": 0.6,
    "typ": 2.1,
    "max": 5.4,
+   "note": "",
+   "dist": 0
+  },
+  "d10x-koelkast": {
+   "ch": 10,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 0.7,
+   "min": 0.5,
+   "typ": 1.7,
+   "max": 4.9,
    "note": "",
    "dist": 0
   },
@@ -1742,6 +1872,19 @@
    "max": 21.4,
    "note": "",
    "dist": 3935
+  },
+  "d10x-avond": {
+   "ch": 10,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0,
+   "action": 13,
+   "min": 7.3,
+   "typ": 14,
+   "max": 28,
+   "note": "",
+   "dist": 0
   },
   "h10-bestelling": {
    "ch": 10,
@@ -1886,6 +2029,19 @@
    "note": "",
    "dist": 529
   },
+  "d11x-eieren": {
+   "ch": 11,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 6.4,
+   "action": 16.5,
+   "min": 9.2,
+   "typ": 23.9,
+   "max": 55.5,
+   "note": "",
+   "dist": 19141
+  },
   "h11y-meel": {
    "ch": 11,
    "kind": "activiteit",
@@ -1924,6 +2080,19 @@
    "max": 40.5,
    "note": "reis naar de startplek van de bijbaan: vaste raming; 2 rondes",
    "dist": 0
+  },
+  "d11x-lijn": {
+   "ch": 11,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 1.8,
+   "typ": 8,
+   "max": 19.9,
+   "note": "",
+   "dist": 19141
   },
   "h11y-proef": {
    "ch": 11,
@@ -1964,18 +2133,31 @@
    "note": "reis naar de startplek van de bijbaan: vaste raming; 3 rondes",
    "dist": 0
   },
+  "d11x-bak": {
+   "ch": 11,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 7.8,
+   "action": 16.5,
+   "min": 11.3,
+   "typ": 25.3,
+   "max": 55.6,
+   "note": "",
+   "dist": 4843
+  },
   "h11y-jury": {
    "ch": 11,
    "kind": "activiteit",
    "live": true,
    "scene": 0.8,
-   "travel": 8.6,
+   "travel": 1.2,
    "action": 0.7,
-   "min": 4.1,
-   "typ": 11.1,
-   "max": 26.4,
+   "min": 1.2,
+   "typ": 3.6,
+   "max": 9.6,
    "note": "",
-   "dist": 5352
+   "dist": 529
   },
   "h11y-brief": {
    "ch": 11,
@@ -2072,7 +2254,7 @@
    "ch": 12,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.7,
+   "scene": 0.8,
    "travel": 0,
    "action": 0.7,
    "min": 0.6,
@@ -2601,18 +2783,31 @@
    "note": "",
    "dist": 4345
   },
+  "d16x-route": {
+   "ch": 16,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 8.7,
+   "action": 0.7,
+   "min": 4,
+   "typ": 10.4,
+   "max": 25.8,
+   "note": "",
+   "dist": 5425
+  },
   "M23": {
    "ch": 16,
    "kind": "missie",
    "live": true,
    "scene": 3.3,
-   "travel": 7.7,
+   "travel": 6.4,
    "action": 34.4,
-   "min": 17.1,
-   "typ": 46.5,
-   "max": 212.7,
+   "min": 14.9,
+   "typ": 45.1,
+   "max": 209,
    "note": "",
-   "dist": 6316
+   "dist": 11079
   },
   "M24": {
    "ch": 16,
@@ -2666,18 +2861,44 @@
    "note": "reis naar de startplek van de bijbaan: vaste raming; 2 rondes",
    "dist": 0
   },
+  "d16x-taxi": {
+   "ch": 16,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 1,
+   "action": 16.5,
+   "min": 8.3,
+   "typ": 18.5,
+   "max": 44.1,
+   "note": "",
+   "dist": 466
+  },
+  "d16x-hindrik": {
+   "ch": 16,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 0.6,
+   "action": 0.7,
+   "min": 0.8,
+   "typ": 2.2,
+   "max": 7.4,
+   "note": "",
+   "dist": 265
+  },
   "M26": {
    "ch": 16,
    "kind": "missie",
    "live": true,
    "scene": 9.5,
-   "travel": 1.2,
+   "travel": 0.4,
    "action": 6.7,
-   "min": 4.7,
-   "typ": 18.4,
-   "max": 45.6,
+   "min": 4.4,
+   "typ": 17.5,
+   "max": 43.8,
    "note": "",
-   "dist": 542
+   "dist": 174
   },
   "F3": {
    "ch": 16,

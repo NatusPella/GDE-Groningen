@@ -9,14 +9,14 @@
     "H6": ["V1", "h6-bord", "h6-scheids", "V2", "V3", "h6x-training", "h6x-oefenduel", "h6x-folders", "h6x-kantine", "h6x-bekerduel", "h6-cafe"],
     "H7": ["N11", "N7", "D1", "D2", "h7-wijziging", "h7-toren", "D3", "h7x-spoor", "h7x-schoolrit", "h7x-nachttaxi", "h7x-lijn", "h7x-dienstrooster"],
     "H8": ["K2", "Z1", "Z2", "Z3", "h8-rubberboot", "h8x-rondvaart", "h8x-tour", "h8x-veer", "h8x-wad", "h8x-binnenvaart"],
-    "H9": ["M12", "M15", "L1", "L2", "h9-pont", "h9-kip", "h9-afslag", "h9-zandbank", "h9-reddingspost", "h9-wadgids", "h9-zeehonden", "h9-dijkgraaf", "h9-veer", "h9-vogelhut", "h9y-veer", "h9y-loods", "h9y-strand", "h9y-eems", "h9y-binnen", "h9y-rondvaart"],
-    "H10": ["J4", "N9", "h10-lamp", "N12", "J6", "h10-euroborg", "h10-bestelling", "h10x-bieten", "h10x-balen", "h10x-boerderij", "h10x-stand", "h10x-feest"],
-    "H11": ["M07", "M08", "h11-mem", "h11-inschrijving", "h11y-plan", "h11y-meel", "h11y-zout", "h11y-mosterd", "h11y-proef", "h11y-koken", "h11y-serveren", "h11y-jury", "h11y-brief", "h11y-vergunning"],
+    "H9": ["M12", "M15", "L1", "L2", "dlx-windwijzer", "dlx-vliegles", "dlx-ambulance", "dlx-rondvluchten", "dlx-luchtfoto", "dlx-spandoek", "dlx-brevet", "h9-pont", "h9-kip", "h9-afslag", "h9-zandbank", "h9-reddingspost", "h9-wadgids", "h9-zeehonden", "h9-dijkgraaf", "h9-veer", "h9-vogelhut", "h9y-veer", "h9y-loods", "h9y-strand", "h9y-eems", "h9y-binnen", "h9y-rondvaart"],
+    "H10": ["J4", "N9", "d10x-tjeerd", "d10x-wijkronde", "h10-lamp", "N12", "d10x-koelkast", "J6", "h10-euroborg", "d10x-avond", "h10-bestelling", "h10x-bieten", "h10x-balen", "h10x-boerderij", "h10x-stand", "h10x-feest"],
+    "H11": ["M07", "M08", "h11-mem", "h11-inschrijving", "h11y-plan", "d11x-eieren", "h11y-meel", "h11y-zout", "h11y-mosterd", "d11x-lijn", "h11y-proef", "h11y-koken", "h11y-serveren", "d11x-bak", "h11y-jury", "h11y-brief", "h11y-vergunning"],
     "H12": ["h12-hoving", "h12y-bus", "M04", "h12y-bewaking", "h12-henk", "h12y-omroep", "h12y-wolkenhal", "h12y-route", "h12y-oogtv", "M06"],
     "H13": ["M11", "M13", "K3", "M14", "J2", "h13y-balen", "W2", "h13-bankje", "T3", "h13y-kermis", "M16", "A2"],
     "H14": ["M17", "h14y-brug", "M18", "h14y-melk", "J5", "M19", "h14-perron", "h14-kanaal", "h14-terapel", "T4", "M20", "M21"],
     "H15": ["F1", "M22", "h15-horloge", "h15y-geld", "h15-jas", "h15y-stoelen", "h15-brief", "h15y-loket", "h15y-zitting", "h15y-uitnodigingen", "h15y-nachttaxi", "F2"],
-    "H16": ["M23", "M24", "h16y-suiker", "M25", "h16y-school", "M26", "F3", "F4", "F5", "h16-oudwoude", "E"],
+    "H16": ["d16x-route", "M23", "M24", "h16y-suiker", "M25", "h16y-school", "d16x-taxi", "d16x-hindrik", "M26", "F3", "F4", "F5", "h16-oudwoude", "E"],
     "Nazomer": ["M27", "M28", "M29", "T5", "M30", "F6"]
   },
   "planned": ["V1", "V2", "V3", "A1", "A2", "h3x-bezorgdag", "h3x-padel", "h3x-soepronde", "h3x-verkencentrum", "h3x-viskist", "h3x-eierbal", "h3x-krantenwijk", "h3x-verkennoord", "h3x-verhuisbus", "h3x-verkenoost", "h3x-studiebalie", "h3x-eierbal2", "h3x-kamerdienst", "h3x-verkenzuid", "h3x-labelwerk", "h3x-verkenwest", "h3x-verkenpad", "h4y-kraam", "h4y-melk", "h4y-soep", "h11y-meel", "h11y-zout", "h11y-mosterd", "h11y-koken", "h11y-serveren", "h11y-vergunning", "h12y-bus", "h12y-wolkenhal", "h12y-route", "h12y-oogtv"]

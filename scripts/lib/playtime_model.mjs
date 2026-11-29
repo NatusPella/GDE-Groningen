@@ -106,6 +106,7 @@ export const DIENST_EENHEID = {
   bietenoogst: [150, 270, 480], boerderij: [360, 780, 1200], snackoverlast: [150, 330, 540], studentenfeest: [180, 360, 600],
   rondvaart: [150, 300, 500], rondvaarttour: [240, 480, 780], veerdienst: [180, 360, 600], zeeschipwad: [300, 540, 840], binnenvaart: [300, 540, 900],
   wedstrijd: [420, 780, 1200], training: [90, 200, 360], trein: [120, 300, 540],
+  vlucht: [240, 420, 720], // een heli-rit vanaf het UMCG (helirun.js): opstijgen, route of ringen, landen op het dek; telt als stat heliRuns
 };
 const dienstSec = (g) => { const u = DIENST_EENHEID[g.telling || g.job] || [150, 330, 600]; return u.map((x) => x * Math.max(1, Math.floor(g.rounds || 1))); };
 // Het hoofdstuk van een stap uit het voorvoegsel van het id (h13y-bankje hoort bij hoofdstuk 13), voor stappen die het plan (storysteps.js) nog niet kent.
