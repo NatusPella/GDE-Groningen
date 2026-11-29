@@ -159,7 +159,7 @@ const hexTekst = (n) => '#' + (n & 0xffffff).toString(16).padStart(6, '0');
 export function voertuigStaat(v, world = {}) {
   const ind = v.indicator === 'left' ? 1 : v.indicator === 'right' ? 2 : v.indicator === 'hazard' ? 3 : 0;
   const siren = !!v.sirenOn || (!!v.isPolice && (world.wanted | 0) > 0 && v.driver !== 'player' && !v.hijacked);
-  const fl = ind | (siren && !v.wrecked ? FL_SIREN : 0) | (v.horn ? FL_HORN : 0) | (v.flat ? FL_FLAT : 0) | airFlags(v); // bit 64 en 128: een heli of vliegtuig rookt of brandt (aircraftdamage.js); oudere clients negeren ze
+  const fl = ind | (siren && !v.wrecked ? FL_SIREN : 0) | (v.horn ? FL_HORN : 0) | ((v.isPlane ? v.gear === false : v.flat) ? FL_FLAT : 0) | airFlags(v); // bit 64 en 128: een heli of vliegtuig rookt of brandt (aircraftdamage.js); oudere clients negeren ze
   const st = { fl, speed: Number(v.speed) || 0, steer: Number(v.steer) || 0, vz: Number(v.z) || 0 };
   if (v.isHeli) st.rotor = v.rotor || 0;
   return st;

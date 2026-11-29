@@ -33,7 +33,8 @@ if (wing && canopy) {
     String(canopy.material.opacity));
 }
 
-const wheels = parts.filter((m) => m.geometry.type === 'CylinderGeometry');
+const wheels = []; // de wielen zitten sinds het intrekbare gestel (planegear.js) in de scharnieren van het hele gestel
+for (const u of kist.userData.parts.wholeGear) u.traverse((m) => { if (m.geometry && m.geometry.type === 'CylinderGeometry') wheels.push(m); });
 const noseWheels = wheels.filter((m) => near(m.geometry.parameters.radiusTop, 0.35));
 const tailWheel = wheels.find((m) => near(m.geometry.parameters.radiusTop, 0.22));
 ok(noseWheels.length === 2, '#853: twee neuswielen', String(noseWheels.length));

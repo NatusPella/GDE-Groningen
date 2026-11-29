@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
+import { updatePlaneGear } from './planegear.js';
 import { fireAnchor, fireLook } from './aircraftdamage.js';
 import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.js';
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
@@ -3074,7 +3075,7 @@ export function update3D(dt, world) {
     if (mesh) {
       // #964: een auto die net door de cutscene zou rijden staat even uit
       mesh.visible = !v.hideInScene;
-      if (v.isPlane) updateAircraftMesh(mesh, v, scene); // zichtbare luchtschade (aircraftfx3d.js)
+      if (v.isPlane) { updateAircraftMesh(mesh, v, scene); updatePlaneGear(mesh, v, animDt); } // zichtbare luchtschade (aircraftfx3d.js); het gestel klapt in en uit (planegear.js)
       if (v.isBoat) {
         // the water under the hull: the kolk of a lock lifts it, a lake at its own peil lies above the boezem
         const cl = chamberLiftAt(v.x, v.y);
