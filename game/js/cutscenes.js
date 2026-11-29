@@ -582,7 +582,8 @@ export function flatScene(variant, lines) {
       case 0: shots.push({ t, shot: 'cut', at: [-1.2, 0.2, 1.7], look: WHO_ACTOR[l.speaker] ? 'mid:tammo,tessa@1.2' : FLAT_VISITORS[l.speaker] ? 'speaker' : 'tessa@1.5', fov: WHO_ACTOR[l.speaker] ? 64 : 34 }); break;
       case 1: shots.push({ t, shot: 'dolly', from: [3.3, -0.4, 1.5], to: [2.6, -0.3, 1.5], look: 'speaker', fov: 32 }); break;
       case 2: shots.push({ t, shot: 'orbit', target: 'mid:tammo,tessa@1.2', radius: 4.2, start: 250, sweep: -40, h0: 1.5, h1: 1.9, look: 'speaker', fov: 40 }); break;
-      default: shots.push({ t, shot: 'cut', at: [-1.4, 1.8, 1.45], look: 'speaker', fov: 30 });
+      // Tammo staat met zijn rug naar de camera op [-1,4; 1,8] (beeld J1, 29-11): zijn regels komen van vóór hem
+      default: shots.push({ t, shot: 'cut', at: WHO_ACTOR[l.speaker] === 'tammo' ? [-0.6, -0.8, 1.5] : [-1.4, 1.8, 1.45], look: 'speaker', fov: 30 });
     }
   });
   if (V.shots) shots.splice(0, shots.length, ...V.shots(lines).filter((q) => typeof q.t !== 'string' || !/^L(d+)/.test(q.t) || +/^L(d+)/.exec(q.t)[1] < n));
