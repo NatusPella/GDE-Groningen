@@ -15,7 +15,7 @@ import { playerBusy } from './busy.js';
 import { radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
-import { createSituationFilter } from './controlsituation.js';
+import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
 import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEvents, playHaptic, stopHaptic, makeRumbleDriver, driveRumble, rumbleEvent, stopRumble } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { openRadial, closeRadial, radialIsOpen, radialAim, radialStep, radialPage, radialChoose, setRadialRunner, itemKeys } from './actionradial.js';
@@ -498,6 +498,7 @@ export function onBenchmarkStop(cb) {
   return () => { if (benchStop === cb) benchStop = null; };
 }
 
+let lastAxes = null;
 function poll(now) {
   requestAnimationFrame(poll);
   const dt = Math.min(0.05, Math.max(0, (now - (lastT || now)) / 1000));
@@ -508,12 +509,14 @@ function poll(now) {
   padIndex = pickPad([...pads].filter(Boolean).map((p) => ({ index: p.index, connected: p.connected, active: anyInput(p) })), padIndex, { sticky: !!(world && world.coop) });
   const pad = padIndex >= 0 ? pads[padIndex] : null;
   if (!pad) { if (active) setActive(false); return; }
-  if (anyInput(pad)) notePadActivity(now);
+  const sig = padSignal(pad.buttons, pad.axes, lastAxes);
+  lastAxes = Array.from(pad.axes);
+  if (sig.busy) notePadActivity(now); // ook een rustige looppas telt: de muis haalt het pad dan niet weg
   if (!active) {
-    if (!anyInput(pad)) return;
+    if (!sig.wake) return; // een knop, of een stick die echt beweegt: een vastzittende stick (drift) wekt het pad niet steeds opnieuw
     setActive(true, pad.id);
   }
-  const nctx = situation.update(context(), now, !!(world && world.trainDriving)); // tijdens een treinrit pas na een korte rust (controlsituation.js)
+  const nctx = situation.update(context(), now, (c) => ctxAlive(world, c)); // tijdens een treinrit pas na een korte rust (controlsituation.js)
   if (nctx !== ctx) {
     releaseAll();
     closeRadial();

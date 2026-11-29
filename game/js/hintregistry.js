@@ -48,6 +48,8 @@ export const SCREENS = Object.freeze({
   // de machinist-cabine (29-11, melding eigenaar: de besturing wisselde steeds): dezelfde acht acties op elke invoersoort, in één vaste
   // situatie ('train') tot uitstappen (controlsituation.js). Uitstappen is bevestigen, de dienst stoppen is terug.
   treinrit: { ctx: 'train', touchCtx: 'train', actions: [A('extra', 'W', 'gas'), A('extra', 'S', 'rem'), A('extra', 'SPATIE', 'noodrem'), A('extra', 'K', 'waak'), A('extra', 'O', 'deuren'), A('extra', 'H', 'claxon'), A('confirm', 'E', 'uitstappen')] },
+  // voetbal in de Euroborg (29-11, melding eigenaar: de controls wisselden steeds tussen pad en toetsenbord): één vaste situatie ('voetbal') tot het eindsignaal
+  voetbal: { ctx: 'voetbal', touchCtx: 'voetbal', actions: [A('extra', 'SPATIE', 'schiet'), A('extra', 'F', 'pass'), A('extra', 'E', 'lang'), A('extra', 'CTRL', 'tackle'), A('extra', 'SHIFT', 'sprint'), A('extra', 'Q', 'wissel'), A('back', 'BACKSPACE', 'stop')] },
   samenvraag: { ctx: 'coopvraag', touchCtx: 'coopvraag', actions: [A('confirm', 'J', 'ja'), A('back', 'N', 'nee')] },
   eindkaart: { ctx: 'menu', touchCtx: 'menu', actions: [OK('verder')] },
   // controller-audit 29-11 (scripts/qa/controller_dom_audit.mjs): de overige menu's en schermen met een eigen bedieningsregel

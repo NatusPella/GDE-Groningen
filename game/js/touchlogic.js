@@ -57,12 +57,12 @@ export function stickKeys(vec, held = new Set()) {
 }
 
 const LABELS = {
-  ' ': { foot: 'Spring', minigame: 'Spring', vehicle: 'Handrem', vehicleManual: 'Handrem', skutsje: 'Handrem', heli: 'Omhoog', plane: 'Omhoog', pigeon: 'Vlieg', train: 'Noodrem', foodtruck: 'OK', klokken: 'Start', cutscene: 'Overslaan' },
+  ' ': { foot: 'Spring', minigame: 'Spring', vehicle: 'Handrem', vehicleManual: 'Handrem', skutsje: 'Handrem', heli: 'Omhoog', plane: 'Omhoog', pigeon: 'Vlieg', train: 'Noodrem', foodtruck: 'OK', klokken: 'Start', voetbal: 'Schiet', cutscene: 'Overslaan' },
   // #502: in de kist is Ctrl de neus omlaag; zonder deze regel viel de daalknop van de aanraakbediening helemaal weg
-  control: { heli: 'Omlaag', plane: 'Omlaag', pigeon: 'Pikken', foot: 'Bukken', minigame: 'Bukken' },
+  control: { heli: 'Omlaag', plane: 'Omlaag', pigeon: 'Pikken', foot: 'Bukken', minigame: 'Bukken', voetbal: 'Tackle' },
   // #502: in een vliegtuig is E het roer rechts (planecontrol.js) en Q het roer links, geen "Gebruik" of "Achterom";
   // in de bus heten de bumpers Deuren (O) en Knielen (K), precies zoals de hint ze noemt
-  e: { _: 'Gebruik', pannenkoek: 'Appel', klokken: 'Volgend', plane: 'Roer rechts' }, f: 'Instappen', h: 'Toeter', l: 'Sirene', q: { _: 'Achterom', pannenkoek: 'Stroop', klokken: 'Vorig', plane: 'Roer links' }, n: { _: 'Radio', coopvraag: 'Nee' }, m: 'Kaart', o: { _: 'Overslaan', bus: 'Deuren', train: 'Deuren' }, k: { _: 'Kusje', bus: 'Knielen', train: 'Waak', plane: 'Kleppen' },
+  e: { _: 'Gebruik', voetbal: 'Lange pass', pannenkoek: 'Appel', klokken: 'Volgend', plane: 'Roer rechts' }, f: { _: 'Instappen', voetbal: 'Pass' }, h: 'Toeter', l: 'Sirene', q: { _: 'Achterom', voetbal: 'Wissel', pannenkoek: 'Stroop', klokken: 'Vorig', plane: 'Roer links' }, n: { _: 'Radio', coopvraag: 'Nee' }, m: 'Kaart', o: { _: 'Overslaan', bus: 'Deuren', train: 'Deuren' }, k: { _: 'Kusje', bus: 'Knielen', train: 'Waak', plane: 'Kleppen' },
   // #495: de twee acties die het pad erbij kreeg, zodat de knop op aanraakbediening ook een naam heeft
   i: { _: 'Hengelen', skutsje: 'Hengelen', vehicle: 'Hengelen' }, t: { _: 'Hef', train: 'Rondlopen' }, b: 'Bij de groep',
   // #151: dezelfde toets doet op de trekker iets anders dan op de grond, en J heet bij een vraag van Samen spelen geen
@@ -70,7 +70,7 @@ const LABELS = {
   x: { _: 'Mens', trekker: 'Ontkoppelen' }, g: { _: 'Dienst', trekker: 'Aftakas', plane: 'Gestel' }, j: { _: 'Koppeling', coopvraag: 'Ja' },
   // #502: Shift remt in een vliegtuig op de baan; "Rennen" zou daar niets betekenen. V is de filmcamera, maar in de
   // kist is een filmknop tussen de vliegknoppen alleen maar verwarrend: daar dus geen knop.
-  shift: { _: 'Rennen', plane: 'Rem', vehicle: '', vehicleManual: '', bus: '', bike: 'Sprint', motorbike: 'Wheelie' }, tab: 'Doel', c: 'Koer', v: { _: 'Film', plane: '' }, r: { _: 'Lak', pannenkoek: 'Kaas', trekker: 'Tanken' }, z: 'Zeil vieren', '[': 'Links', ']': 'Rechts', p: 'Alarm',
+  shift: { _: 'Rennen', voetbal: 'Sprint', plane: 'Rem', vehicle: '', vehicleManual: '', bus: '', bike: 'Sprint', motorbike: 'Wheelie' }, tab: 'Doel', c: 'Koer', v: { _: 'Film', plane: '' }, r: { _: 'Lak', pannenkoek: 'Kaas', trekker: 'Tanken' }, z: 'Zeil vieren', '[': 'Links', ']': 'Rechts', p: 'Alarm',
   backspace: { _: 'Stop', vliegschool: 'Terug' }, ',': 'Lager', '.': 'Hoger', s: 'Rem', w: { _: 'Gas', pannenkoek: 'Spek', train: 'Trek' },
   // #151: de vliegschool (#397) leest Enter en de pijlen; de balk noemt ze zoals ze daar werken
   enter: 'Kies', arrowup: 'Vorige', arrowdown: 'Volgende', arrowleft: 'Links', arrowright: 'Rechts',

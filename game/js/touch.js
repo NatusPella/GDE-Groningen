@@ -13,7 +13,7 @@ import { sendKey } from './input.js';
 import { hapticScale, phoneVibration, playPhoneVibration, drainHapticEvents } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { getDevice, noteDevice } from './inputdevice.js';
-import { createSituationFilter } from './controlsituation.js';
+import { createSituationFilter, ctxAlive } from './controlsituation.js';
 import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
 
@@ -470,7 +470,7 @@ export function initTouch(input, world, hooks = {}) {
     drainVibes();
     const rawActive = touchUiActive({ started: document.body.classList.contains('game-started'), menuOpen: hooks.menuOpen ? hooks.menuOpen() : false });
     // 'uit' = de aanraaklaag is weg (een menu ligt erboven); het filter ontdendert ook dat bij een treinrit
-    const seen = situation.update(rawActive ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'uit', performance.now(), !!(world && world.trainDriving));
+    const seen = situation.update(rawActive ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'uit', performance.now(), (c) => ctxAlive(world, c));
     const active = seen !== 'uit';
     const nctx = active ? seen : 'menu';
     if (active !== shown) {
