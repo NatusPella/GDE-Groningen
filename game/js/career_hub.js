@@ -1,7 +1,7 @@
 // Overzicht > Loopbanen (#1393, 29-11): per loopbaan de rang en de volgende stap, de bedrijven van de speler en wat er nu bezig is.
 // Eén lijst per groep, kort, met bestaande data (geen nieuwe opslag): het loopbaanprofiel (loopbaan.js), de loopbaankeuzes
 // (career_choice_save.js, per speler), het bezit (bezitframe.js frameView), de lopende bijbaan (world.sideJob), de Te doen-lijst en
-// de gebieden. buildCareerOverview en careerOverviewHtml zijn puur (scripts/career_overview_test.mjs); todoui.js voert de live data in.
+// de gebieden. buildCareerOverview en careerOverviewHtml zijn puur (scripts/career_hub_test.mjs); todoui.js voert de live data in.
 // Samen spelen: alles is per speler (eigen loopbaanprofiel, eigen keuzes, eigen bezit); een gast ziet en kiest voor zichzelf.
 
 import { icoon } from './icons.js';
@@ -14,12 +14,12 @@ import { loadCareerChoiceProfile, saveCareerChoiceProfile, recordChoice, getLate
 
 // De zes loopbanen van het Overzicht en welke vakken (loopbaan.js) erbij horen.
 export const CAREER_GROUPS = Object.freeze([
-  { id: 'boer', naam: 'Boer', icoon: 'trekker', vakken: ['landbouw'] },
+  { id: 'boer', naam: 'Boer', icoon: 'boerderij', vakken: ['landbouw'] },
   { id: 'sport', naam: 'Sport en spel', icoon: 'spel', vakken: ['hengelen', 'padel', 'golf', 'race', 'buiten'] },
-  { id: 'horeca', naam: 'Snackwagen en horeca', icoon: 'pan', vakken: ['horeca'] },
+  { id: 'horeca', naam: 'Snackwagen en horeca', icoon: 'burger', vakken: ['horeca'] },
   { id: 'vervoer', naam: 'Taxi, bus en trein', icoon: 'bus', vakken: ['taxi', 'bus', 'trein'] },
   { id: 'water', naam: 'Water', icoon: 'boot', vakken: ['water'] },
-  { id: 'lucht', naam: 'Lucht', icoon: 'heli', vakken: ['lucht'] },
+  { id: 'lucht', naam: 'Lucht', icoon: 'helikopter', vakken: ['lucht'] },
 ]);
 
 // De trigger (story.js) of de ketenkoppeling vult dit aan: fn({ moment, result }) start de dieper-in-keten van een loopbaan.
@@ -149,9 +149,11 @@ export const CAREER_OVERVIEW_CSS = `
 .cc-rij--uit{opacity:.65}
 .cc-ic{flex:0 0 auto;display:inline-flex;width:28px;justify-content:center}
 .cc-tekst{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
-.cc-tekst>span{color:var(--ds-tx-zacht,#6b6455);font-size:.9em}
+.cc-tekst>span{color:var(--ds-tx-zacht,#6b6455);font-size:var(--ds-t-hulp)}
 .cc-knoppen{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.cc-knoppen .ds-z-knop,.cc-knoppen .ds-z-link,.cc-later{min-height:44px}
+.cc-ov .ds-z-knop,.cc-ov .ds-z-link,.cc-later{min-height:44px}
+.cc-ov .ds-z-link{display:inline-flex;align-items:center}
+.cc-ov .ds-z-knop{padding:4px 14px}
 .cc-later{width:100%;background:none;border:0;border-bottom:1px solid var(--ds-rand,#d8d0bd);text-align:left;cursor:pointer;font:inherit;color:inherit;flex-wrap:nowrap}
 .cc-later>span{display:flex;flex-direction:column;gap:2px}
 .cc-ov button:focus-visible{outline:3px solid var(--ds-focus,#1d1b17);outline-offset:2px}

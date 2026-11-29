@@ -29,7 +29,9 @@ export const SCREENS = Object.freeze({
   hoofdmenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG('afsluiten')] },
   pauzemenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG('verder'), A('extra', 'E', 'volgend tabblad')] },
   keuzekaart: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG()] },
-  loopbaankeuze: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG()] },
+  // de keuzekaart (career_choice_ui.js): 1/2/3 kiest direct, Esc of B is Later beslissen; het Overzicht (career_hub.js): A op Verdiep, B terug naar het menu
+  loopbaankeuze: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG('later beslissen'), A('extra', '1', 'verder')] },
+  loopbaanoverzicht: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('verdiepen'), TERUG('terug')] },
   dialoog: { ctx: 'foot', touchCtx: 'foot', actions: [A('confirm', 'E', 'verder')] },
   kaart: { ctx: 'menu', touchCtx: 'menu', actions: [A('confirm', 'ENTER', 'bestemming'), TERUG('sluiten'), A('extra', 'WHEEL', 'zoomen')] },
   winkel: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kopen'), TERUG('sluiten'), A('extra', 'E', 'volgende afdeling')] },

@@ -25,7 +25,7 @@ import { openerNaam } from './coopplayers.js';
 import { gameProgress } from './progresslive.js';
 import { progressPartText } from './progress.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { buildCareerOverview, careerOverviewHtml, careerOverviewClick, CAREER_OVERVIEW_CSS } from './career_overview.js';
+import { buildCareerOverview, careerOverviewHtml, careerOverviewClick, CAREER_OVERVIEW_CSS } from './career_hub.js';
 import { loadCareerChoiceProfile } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
 import { getProfiel as loopbaanProfielNu } from './loopbaanlive.js';
@@ -331,7 +331,7 @@ function dichtbijHtml() {
   return `<section><h3 class="ds-z-tussenkop">Dichtbij<button type="button" class="ds-z-link" data-goto="todo">Alle activiteiten</button></h3><div class="sp-lijst">${rijen}</div></section>`;
 }
 
-// Loopbanen, Bedrijven en Bezig (29-11): één sectie met drie korte lijsten uit bestaande data; de logica staat in career_overview.js.
+// Loopbanen, Bedrijven en Bezig (29-11): één sectie met drie korte lijsten uit bestaande data; de logica staat in career_hub.js.
 function loopbanenSectieHtml(world) {
   const attempt = (f, fallback) => { try { return f(); } catch (e) { return fallback; } };
   const gebieden = attempt(() => {
@@ -349,7 +349,7 @@ function loopbanenSectieHtml(world) {
 export function renderOverview(el, world, help, extra = {}) {
   ensureCss();
   refresh(world);
-  el.innerHTML = `<div class="ds-zeef sp-ov">${strookHtml(extra)}<div class="sp-body" style="grid-template-columns:minmax(0,1fr) minmax(280px,30%)"><div class="sp-kol">${heldHtml(world, extra)}${dichtbijHtml()}${loopbanenSectieHtml(world)}</div>${voortgangBlokHtml(extra)}</div>${voetHtml(help, extra)}</div>`;
+  el.innerHTML = `<div class="ds-zeef sp-ov">${strookHtml(extra)}<div class="sp-body" style="grid-template-columns:minmax(0,1fr) minmax(280px,30%)"><div class="sp-kol">${heldHtml(world, extra)}${dichtbijHtml()}</div>${voortgangBlokHtml(extra)}</div>${loopbanenSectieHtml(world)}${voetHtml(help, extra)}</div>`;
   animateChanges(el);
   // de stilstaande foto van de plek bestond al en past niet meer in de heldkaart; de kaartminiatuur vervangt hem
 }

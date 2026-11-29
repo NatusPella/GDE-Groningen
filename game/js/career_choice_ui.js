@@ -21,12 +21,13 @@ export function buildCareerChoiceCard(moment, options = {}) {
   // De container
   const container = document.createElement('div');
   container.className = 'career-choice-card';
-  container.setAttribute('role', 'dialog');
-  container.setAttribute('aria-labelledby', 'career-choice-title');
 
   // De kaart zelf
   const card = document.createElement('div');
   card.className = 'career-choice-inner';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'career-choice-title');
 
   // Titel
   const title = document.createElement('div');
@@ -79,9 +80,9 @@ export function buildCareerChoiceCard(moment, options = {}) {
     });
   });
 
-  optionsContainer.append(verderBtn, dieperBtn, laterBtn);
+  for (const b of buttons) optionsContainer.appendChild(b);
 
-  card.append(title, question, optionsContainer);
+  for (const kind of [title, question, optionsContainer]) card.appendChild(kind);
   container.appendChild(card);
 
   // Toetsenbord: 1/2/3 of Escape
@@ -129,7 +130,7 @@ function makeChoiceButton({ keuze, label, uitleg, hotkey }) {
   uitlegSpan.className = 'career-choice-uitleg';
   uitlegSpan.textContent = uitleg;
 
-  btn.append(badge, labelSpan, uitlegSpan);
+  for (const kind of [badge, labelSpan, uitlegSpan]) btn.appendChild(kind);
 
   return btn;
 }
@@ -189,9 +190,7 @@ export function showCareerChoiceCard(moment, options = {}) {
 
   // Focus op de eerste knop
   const firstBtn = card.querySelector('.career-choice-btn');
-  if (firstBtn) {
-    setTimeout(() => firstBtn.focus(), 100);
-  }
+  if (firstBtn) firstBtn.focus();
 
   return card;
 }
