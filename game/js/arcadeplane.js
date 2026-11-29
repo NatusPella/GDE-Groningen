@@ -28,6 +28,33 @@ export const PLANE = {
   landSpeed: 2.0,   // keer de overtreksnelheid: sneller aan de grond is een harde landing
 };
 
+// De ontspannen vliegmodus (29-11, melding eigenaar: "het vliegtuig is te verwarrend, de besturing is moeilijk"): een hulp
+// bovenop hetzelfde model, alleen aan met inp.assist. Kleppen en gestel gaan vanzelf, het gas krijgt een ondergrens bij lage snelheid
+// (geen overtrek, geen tol), stuurinvoer wordt gedempt en begrensd, een opstijging zonder trekken klimt toch zacht weg en een
+// landing is nooit een crash: boven de baan wordt het zakken gedempt, elders stuit de kist terug de lucht in. Pittig = zonder hulp.
+export const ASSIST = {
+  rollMax: 0.6,        // rad: begrensde rolhoek (pittig 0,8)
+  rollRate: 1.8,       // per seconde: hoe snel de rol de invoer volgt (pittig 3)
+  pitchUp: 0.34,       // rad: neus omhoog (pittig 0,55)
+  pitchDown: 0.26,     // rad: neus omlaag
+  pitchRate: 1.5,
+  turnBoost: 1.35,     // sterker de bocht in per rolhoek: zo is de bocht even strak als de pittige met 0,8 rad
+  turnMinSpeed: 0.6,   // bochten blijven bij lage snelheid minstens zo scherp (deel van cruise)
+  inputLag: 0.18,      // s: ruis en schokkerige invoer worden uitgesmeerd
+  safeMin: 1.35,       // keer overtreksnelheid: eronder geeft het gas vanzelf bij
+  safeBand: 0.25,      // keer overtreksnelheid: hierover loopt het gas van 0 tot vol
+  autoThrottle: 0.85,  // het gas dat de hulp hooguit toevoegt
+  autoLift: 6,         // m/s boven de losmaaksnelheid: dan komt hij ook zonder trekken van de baan
+  climbOut: 0.35,      // deel van pitchUp: zacht wegklimmen na het opstijgen tot climbOutAgl
+  climbOutAgl: 30,
+  flareAgl: 14,        // m: onder deze hoogte boven de baan wordt het zakken gedempt
+  flareSink: 1.2,      // m/s zinkgang bij de grond
+  flareGrad: 0.4,      // extra toegestane zinkgang per meter hoogte
+  landSoftFactor: 1.15,
+  bumpUp: 5,           // m/s omhoog na een stuiter
+  bumpAgl: 6,          // m boven de grond na een stuiter
+};
+
 export function makePlane(x, y, z, heading) {
   return { x, y, z, heading, speed: 0, pitch: 0, roll: 0, vz: 0, onGround: true, crashed: false, stalled: false, throttle: 0, flaps: 0, gear: true };
 }
@@ -43,15 +70,24 @@ export const tegenwind = (wind, heading) => (wind ? -(wind.x * Math.cos(heading)
 // in de lucht rolt roll en draait yaw apart een kwart zo snel (rudderRate).
 export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PLANE) {
   if (p.crashed || dt <= 0) return p;
-  const thr = clamp(inp.throttle ?? 0, 0, 1);
-  p.throttle = thr;
+  const as = inp.assist ? (spec.assist || ASSIST) : null;
+  let thr = clamp(inp.throttle ?? 0, 0, 1);
   // kleppen en landingsgestel: de kleppen klappen boven flapMax vanzelf in; het gestel kan alleen in de lucht
-  if (inp.flaps !== undefined) p.flaps = clamp(Math.round(inp.flaps), 0, 3);
-  if (p.speed > spec.flapMax) p.flaps = 0;
-  if (inp.gear !== undefined && !p.onGround) p.gear = !!inp.gear;
-  if (p.onGround) p.gear = true;
+  if (as) { p.flaps = 0; p.gear = true; }   // ontspannen: geen kleppen en gestel om aan te denken
+  else {
+    if (inp.flaps !== undefined) p.flaps = clamp(Math.round(inp.flaps), 0, 3);
+    if (p.speed > spec.flapMax) p.flaps = 0;
+    if (inp.gear !== undefined && !p.onGround) p.gear = !!inp.gear;
+    if (p.onGround) p.gear = true;
+  }
   const fl = p.flaps || 0;
   const stallV = spec.stall - spec.flapStep * fl, rotateV = spec.rotate - spec.flapStep * fl, liftoffV = spec.liftoff - spec.flapStep * fl;
+  // ondergrens voor het gas in de lucht: zakt de snelheid richting overtrek, dan geeft de hulp zelf gas bij
+  if (as && !p.onGround) {
+    const lo = stallV * as.safeMin;
+    thr = Math.max(thr, clamp((lo - p.speed) / (stallV * as.safeBand), 0, 1) * as.autoThrottle);
+  }
+  p.throttle = thr;
   // wind telt mee: op de grond ligt de vliegsnelheid hoger met tegenwind; in de lucht drijf je mee
   const head = tegenwind(inp.wind, p.heading);
   const dragK = 1 + spec.flapDrag * fl + (!p.onGround && p.gear ? spec.gearDrag : 0);
@@ -63,11 +99,37 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
     // Op de baan is er geen rolhoek: het neuswiel volgt het roer (Q/E) én A/D, zodat taxien
     // precies zo blijft als het was (A/D gaf hier vroeger via yaw al dezelfde uitslag).
     p.heading += clamp((inp.yaw ?? 0) + (inp.roll ?? 0), -1, 1) * 0.5 * Math.min(1, p.speed / 8) * dt;
-    if (p.speed + head >= rotateV && (inp.pitch ?? 0) > 0.1 && p.speed + head >= liftoffV) {
+    const trek = (inp.pitch ?? 0) > 0.1 && p.speed + head >= liftoffV;
+    const vanzelf = !!as && thr > 0.4 && p.speed + head >= liftoffV + as.autoLift;
+    if ((p.speed + head >= rotateV && trek) || vanzelf) {
       p.onGround = false;
       p.vz = 3;
       p.z += 0.3;
+      if (as) p.climbOut = true;
     }
+  } else if (as) {
+    // invoer eerst uitsmeren (ruis, schokken, extreme uitslagen), dan begrensde hoeken met de bocht erbij
+    const a = Math.min(1, dt / as.inputLag);
+    p.inRoll = (p.inRoll || 0) + (clamp(inp.roll ?? 0, -1, 1) - (p.inRoll || 0)) * a;
+    p.inPitch = (p.inPitch || 0) + (clamp(inp.pitch ?? 0, -1, 1) - (p.inPitch || 0)) * a;
+    const agl = p.z - groundAt(p.x, p.y);
+    if (p.climbOut && (agl > as.climbOutAgl || (inp.pitch ?? 0) < -0.1)) p.climbOut = false;
+    // snelheid onder de overtrekgrens: de neus mag niet meer omhoog en zakt zacht (geen tol)
+    const grip = clamp((p.speed - stallV) / (stallV * 0.3), 0, 1);
+    let pin = p.inPitch;
+    if (p.climbOut) pin = Math.max(pin, as.climbOut);
+    const pitchTarget = pin >= 0 ? pin * as.pitchUp * grip - (1 - grip) * 0.08 : pin * as.pitchDown;
+    p.roll += (p.inRoll * as.rollMax - p.roll) * Math.min(1, as.rollRate * dt);
+    p.pitch += (pitchTarget - p.pitch) * Math.min(1, as.pitchRate * dt);
+    p.heading += Math.sin(p.roll) * spec.turnRate * as.turnBoost * dt * Math.max(as.turnMinSpeed, p.speed / spec.cruise)
+      + clamp(inp.yaw ?? 0, -1, 1) * (spec.rudderRate ?? 0.225) * dt;
+    p.stalled = false;
+    let target = Math.sin(p.pitch) * p.speed * 0.6 - (1 - grip) * 2.5;
+    // landingshulp: boven de baan met het gestel uit wordt het zakken gedempt, hoe lager hoe zachter
+    if (p.gear && agl < as.flareAgl && onRunway(p.x, p.y)) target = Math.max(target, -(as.flareSink + Math.max(0, agl) * as.flareGrad));
+    p.vz += (target - p.vz) * Math.min(1, 1.6 * dt);
+    p.z += p.vz * dt;
+    if (p.z > spec.ceiling) { p.z = spec.ceiling; p.vz = Math.min(p.vz, 0); }
   } else {
     p.roll += (clamp(inp.roll ?? 0, -1, 1) * spec.rollMax - p.roll) * Math.min(1, 3 * dt);
     p.pitch += (clamp(inp.pitch ?? 0, -1, 1) * spec.climbMax - p.pitch) * Math.min(1, 2 * dt);
@@ -90,7 +152,18 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
   if (p.onGround) { p.z = groundAt(p.x, p.y); return p; }
 
   const g = groundAt(p.x, p.y);
-  if (p.z <= g) {
+  if (p.z <= g && as) {
+    // ontspannen: nooit een crash. Op de baan een landing (zacht of hard), elders een stuiter terug de lucht in.
+    const sink = -p.vz;
+    if (onRunway(p.x, p.y)) {
+      const zacht = sink < spec.landVz && p.speed <= stallV * spec.landSpeed * as.landSoftFactor && p.pitch > -0.3;
+      p.onGround = true; p.z = g; p.vz = 0; p.pitch = 0; p.roll = 0; p.stalled = false; p.climbOut = false;
+      p.landing = zacht ? 'zacht' : 'hard';
+    } else {
+      p.z = g + as.bumpAgl; p.vz = as.bumpUp; p.pitch = Math.max(p.pitch, 0.1); p.roll *= 0.3;
+      p.speed = Math.max(p.speed, stallV * as.safeMin); p.bumps = (p.bumps || 0) + 1; p.bump = true;
+    }
+  } else if (p.z <= g) {
     const sink = -p.vz;
     const flat = Math.abs(p.roll) < 0.25 && Math.abs(p.pitch) < 0.3;
     const neus = p.pitch;
