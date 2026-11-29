@@ -115,10 +115,12 @@ def api_key():
 
 
 def say_of(l):
-    """The text a job is voiced with: its Gronings spoken version, or as written for lang 'own'."""
+    """The text a job is voiced with: its Gronings spoken version, or as written for lang 'own'/'nl'."""
     global _SPOKEN
     t = l.get('say', l['text'])
-    if l.get('lang', LANG) == 'own':
+    lang = l.get('lang', LANG)
+    # 'own' and 'nl' both mean: speak as written (no Gronings mapping)
+    if lang in ('own', 'nl'):
         return t
     if _SPOKEN is None:
         _SPOKEN = json.load(open(os.path.join(REPO, 'scripts', 'gronings_spoken.json'), encoding='utf-8'))
