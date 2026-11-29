@@ -1,0 +1,55 @@
+/* De start van een voetbalwedstrijd (footballstartui.js, footballstartflow.js; 29-11): één kaart per stap boven een gedempte wereld, en het grote aftellen.
+   Alleen ds-tokens en .ds-z-componenten; klassen met het voorvoegsel vbs-. Een scherm = één vraag, grote letters, de hoofdknop eerst en altijd even groot. */
+.vbs { position: fixed; inset: 0; z-index: 7000; display: grid; place-items: center; padding: var(--ds-s-4); overflow-y: auto; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); font-family: var(--ds-font-zeef-tekst); }
+.vbs-kaart.ds-z-kaart { width: min(calc(var(--ds-s-8) * 9), 100%); gap: var(--ds-s-4); padding: 0 0 var(--ds-s-4); }
+.vbs-kop { display: grid; gap: var(--ds-s-1); padding: var(--ds-s-3) var(--ds-s-5); background: var(--ds-zeef-kop); color: var(--ds-c-wit); }
+.vbs-eyebrow { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-hulp); letter-spacing: var(--ds-ls-label); text-transform: uppercase; }
+.vbs-titel { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-label); text-shadow: var(--ds-misdruk); overflow-wrap: anywhere; }
+.vbs-body { display: grid; gap: var(--ds-s-4); padding: 0 var(--ds-s-5); }
+.vbs-vraag, .vbs-wat, .vbs-samen, .vbs-notitie { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+.vbs-vraag { font-weight: 700; }
+.vbs-samen, .vbs-notitie { color: var(--ds-tx-zacht); font-size: var(--ds-t-label); }
+.vbs-duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--ds-s-3); font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-subkop); line-height: var(--ds-lh-kop); }
+.vbs-team { display: inline-flex; align-items: center; gap: var(--ds-s-2); min-width: 0; }
+.vbs-team:last-child { justify-content: flex-end; text-align: right; }
+.vbs-team b { overflow-wrap: anywhere; }
+.vbs-kleur { flex: none; width: var(--ds-s-4); height: var(--ds-s-5); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
+.vbs-tegen { font-size: var(--ds-t-label); text-transform: uppercase; letter-spacing: var(--ds-ls-label); color: var(--ds-tx-zacht); }
+.vbs-regels { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-5); margin: 0; }
+.vbs-regels div { display: grid; gap: 0; }
+.vbs-regels dt { font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); text-transform: uppercase; letter-spacing: var(--ds-ls-label); }
+.vbs-regels dd { margin: 0; font-size: var(--ds-t-body); font-weight: 700; }
+/* de knoppen: de hoofdknop vult de breedte, de rest staat eronder naast elkaar; elke knop is minstens zo groot als een aanraakdoel */
+.vbs-knoppen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-3); }
+.vbs-knop { min-width: 0; }
+.vbs-knop:first-child:not(.ds-z-knop--secundair) { grid-column: 1 / -1; font-size: var(--ds-t-kop); min-height: calc(var(--ds-hoogte-knop) * 1.4); }
+.vbs-knop--uitleg { order: 0; }
+.vbs-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-s-3); }
+.vbs-rij, .vbs-optie { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: var(--ds-s-4); text-align: left; font-size: var(--ds-t-body); }
+.vbs-optie { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--ds-s-1); }
+.vbs-rij__l, .vbs-optie__l { font-weight: 800; }
+.vbs-rij__w { font-family: var(--ds-font-zeef-tekst); font-weight: 400; text-align: right; }
+.vbs-optie__u { font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: var(--ds-t-label); color: var(--ds-tx-zacht); }
+.vbs-optie--nu { background: var(--ds-c-sel-vlak); border-color: var(--ds-c-ink-bord); }
+.vbs-nu { margin-inline-start: var(--ds-s-3); padding: 0 var(--ds-s-2); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-size: var(--ds-t-hulp); text-transform: uppercase; letter-spacing: var(--ds-ls-label); }
+/* de cursor (toetsenbord en controller): dezelfde ring als de focus van een knop */
+.vbs [data-cursor="1"] { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); translate: -1px -1px; }
+.vbs-uitleg { padding: var(--ds-s-3); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-bg-2); }
+.vbs-hulp { margin: 0; padding: 0 var(--ds-s-5); font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); text-align: center; }
+/* het aftellen: groot en in het midden, boven de wereld, zonder iets te vangen */
+.vbs-aftellen { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
+.vbs-tel { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-moment-getal); line-height: 1; color: var(--ds-c-creme); text-shadow: var(--ds-misdruk), 0 var(--ds-s-1) 0 color-mix(in srgb, var(--ds-c-ink-inkt) 60%, transparent); animation: vbs-pop 0.9s var(--ds-ease) both; }
+.vbs-tel--aftrap { font-size: calc(var(--ds-t-moment-getal) * 0.6); color: var(--ds-c-licht-groen); }
+@keyframes vbs-pop { 0% { opacity: 0; transform: scale(1.7); } 25% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .vbs-tel { animation: none; } }
+html.reduce-motion .vbs-tel { animation: none; }
+/* kleine schermen (telefoon, staand of liggend): één kolom, de knoppen onder elkaar, minder opvulling */
+@media (max-width: 640px), (max-height: 520px) {
+  .vbs { place-items: start center; padding: var(--ds-s-2); }
+  .vbs-body { padding: 0 var(--ds-s-3); gap: var(--ds-s-3); }
+  .vbs-kop { padding: var(--ds-s-2) var(--ds-s-3); }
+  .vbs-duel { grid-template-columns: 1fr; justify-items: start; gap: var(--ds-s-1); font-size: var(--ds-t-body); }
+  .vbs-team:last-child { justify-content: flex-start; text-align: left; }
+  .vbs-knoppen { grid-template-columns: 1fr; }
+  .vbs-tel { font-size: calc(var(--ds-t-moment-getal) * 0.7); }
+}

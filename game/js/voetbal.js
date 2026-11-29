@@ -35,12 +35,14 @@ import { registerLocalMap } from './localmap.js';
 import { maakVoetbalKaart } from './localmapvelden.js';
 import { KEYS } from './storagekeys.js';
 import {
-  PITCH, DUREN, FORMATEN, OPPONENTS, STIJLEN, zetFormaat, formationNames, cleanFormation, cleanStijl, leesVoorkeur, LAAD_S, leesInvoer, recordValue, recordTekst, MEDAILLE_TEKSTEN, voetbalBeloning,
+  PITCH, DUREN, FORMATEN, OPPONENTS, TEAMS, STIJLEN, zetFormaat, formationNames, cleanFormation, cleanStijl, leesVoorkeur, LAAD_S, leesInvoer, recordValue, recordTekst, MEDAILLE_TEKSTEN, voetbalBeloning,
 } from './voetbalrules.js';
 import {
   makeMatch, tikWedstrijd, zetTactiek, verlaatVoetbal, uitslagVoetbal, medailleUitRij, liveVoetbal, makeFootballMirror, voerInVoetbal, tikVoetbalSpiegel,
 } from './voetbalmatch.js';
-import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, toetsGroepenHtml } from './voetbalstatus.js';
+import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, UITLEG, toetsGroepenHtml } from './voetbalstatus.js';
+import { maakStartUi, makeCountdown } from './footballstartui.js';   // de start als korte stappenflow (29-11): kaart, aanpassen, uitleg, opstelling, aftellen
+import { startStand, springNaar } from './footballstartflow.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
 import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling, herhalingShot, nextMode, MODE_NAMES } from './voetbalregie.js';
 import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
@@ -372,56 +374,38 @@ function interact(w) {
   return true;
 }
 
-// --- het keuzescherm (solo): formaat, competitie, vorming, speelstijl en duur; de keuze blijft staan op dit apparaat ----------------------------------------------------
-
-function panelHud() {
-  const v = panel.v, comp = v.modus === 'competitie' ? leesCompetitie(v.comp) : null;
-  const formaat = v.modus === 'competitie' ? 'groot' : v.formaat;
-  const next = comp && !comp.klaar ? nextOpponent(comp) : null;
-  const modus = v.modus === 'competitie' ? (comp && !comp.klaar ? `Competitie, ronde ${comp.ronde + 1} van 5 tegen ${clubName(next)}` : 'Competitie: een newName seizoen') : 'Vriendschappelijk';
-  const tv = leesTv();
-  const row = `<span>Wedstrijd spelen</span><span><b>${FORMATEN[formaat].naam}</b></span><span>${modus}</span>`;
-  const flash = `Vorming ${cleanFormation(formaat, v.vorming)} · stijl ${v.stijl} · ${v.duur === 'kort' ? 'kort' : 'normaal'} · kaarten en blessures ${tv.regels.kaarten ? 'aan' : 'uit'} · derby ${v.derby ? 'aan (vrienden in twee teams)' : 'uit (vrienden in jouw team)'} · ${MODE_NAMES[tv.camera].toLowerCase()}`;
-  // De D-pad heeft maar vier cijfers (controls.js minigame: 1 tot 4): {E} (Y) zet een tweede pagina aan waar 1 tot 4 de opties 5 tot 8 zijn, zodat ook met een controller alles te kiezen is.
-  const help = (panel.pagina === 1
-    ? keyTextHtml('{F} Wedstrijd spelen · {1} duur · {2} kaarten en blessures · {3} camera · {4} derby met vrienden · {E} terug naar de eerste opties · {BACKSPACE} stopt')
-    : keyTextHtml('{F} Wedstrijd spelen · {1} formaat · {2} competitie · {3} vorming · {4} stijl · {5} duur · {6} kaarten en blessures · {7} camera · {8} derby met vrienden · {E} tweede pagina · {BACKSPACE} stopt')) + ' · Penalty’s zijn een minigame bij de poort ernaast';
-  ensureBoard().set({ row, cells: null, meter: null, flash, bad: false, help });
+// --- het keuzescherm (solo): de startflow (footballstartflow.js, footballstartui.js) ------------------------------------------------------------------------------
+// De wedstrijdkaart met één hoofdknop (Aftrap), Aanpassen voor wie iets anders wil (één vraag per scherm; de keuze blijft staan op dit apparaat) en, de eerste keer, de uitleg van de besturing.
+// Het oude keuzescherm (acht opties op twee pagina's in de HUD-regel) is hiermee vervangen.
+function startContext(v) {
+  const comp = v.modus === 'competitie' ? leesCompetitie(v.comp) : null;
+  const next = comp && !comp.klaar ? nextOpponent(comp) : null, k = next ? OPPONENTS.findIndex((t) => t.id === next) : -1;
+  const uit = OPPONENTS[k >= 0 ? k : (runs + 1) % OPPONENTS.length];   // launch() telt runs eerst op: de tegenstander van de kaart is die van de wedstrijd
+  const kant = (t) => ({ naam: t.naam, kleur: hex(t.shirt) });
+  return { thuis: kant(TEAMS[0]), uit: kant(uit), ronde: comp && !comp.klaar ? { nr: comp.ronde + 1, van: 5 } : null, moeilijkheid: footballLevel(), record: recText(), tessa: tessaUitleg() };
 }
 function openPanel(w) {
-  panel = { v: leesOpslag(), pagina: 0, t0: w.time };
-  const v = panel.v;
-  if (v.modus === 'competitie') { v.formaat = 'groot'; v.vorming = cleanFormation('groot', v.vorming); }
-  ensureBoard().show();
-  panelHud();
-  const tu = tessaUitleg();
-  if (tu) w.addMessage(tu, 6);
+  panel = {
+    t0: w.time,
+    ui: maakStartUi({
+      lees: () => { const v = leesOpslag(); if (v.modus === 'competitie') { v.formaat = 'groot'; v.vorming = cleanFormation('groot', v.vorming); } return { v, tv: leesTv() }; },
+      schrijf: (v, tv) => { v.vorming = cleanFormation(v.modus === 'competitie' ? 'groot' : v.formaat, v.vorming); schrijfOpslag(v, { camera: tv.camera, regels: tv.regels }); },
+      context: startContext, uitleg: UITLEG,
+      uitlegGezien: () => uitlegGezien(UITLEG_ID), zetUitlegGezien: () => zetUitlegGezien(UITLEG_ID),
+      start: () => { panel = null; launch(w, { force: true, viaKaart: true }); },
+      sluit: () => { panel = null; },
+    }),
+  };
 }
 function closePanel() {
   if (!panel) return;
+  panel.ui.weg();
   panel = null;
-  if (board) board.hide();
 }
-function panelTick(w) {
-  const inp = w.input, v = panel.v;
+function panelTick(w, dt = 0.016) {
   w.minigameUntil = w.time + 0.25;
-  if (w.pendingRespawn || stopPressed(inp)) { closePanel(); return; }
-  let fresh = false;
-  const druk = (k) => { if (inp.wasPressed(k)) { inp.consume(k); return true; } return false; };
-  // E (Y op de controller) wisselt van pagina; de E die het keuzescherm opende telt niet mee (eerste halve seconde)
-  if (w.time - panel.t0 > 0.5 && druk('e')) { panel.pagina = panel.pagina === 1 ? 0 : 1; panelHud(); }
-  // pagina 1: de cijfers 1 tot 4 zijn de opties 5 tot 8 (de D-pad); 5 tot 8 blijven op het toetsenbord gewoon werken
-  const optie = (n) => (n <= 4 ? panel.pagina !== 1 && druk(String(n)) : druk(String(n)) || (panel.pagina === 1 && druk(String(n - 4))));
-  if (optie(1)) { v.formaat = v.formaat === 'klein' ? 'groot' : 'klein'; v.modus = 'vriendschappelijk'; fresh = true; }
-  if (optie(2)) { v.modus = v.modus === 'competitie' ? 'vriendschappelijk' : 'competitie'; if (v.modus === 'competitie') v.formaat = 'groot'; fresh = true; }
-  if (optie(3)) { v.vorming = nextFormation(v.modus === 'competitie' ? 'groot' : v.formaat, v.vorming); fresh = true; }
-  if (optie(4)) { v.stijl = stijlVan(v.stijl); fresh = true; }
-  if (optie(5)) { v.duur = v.duur === 'kort' ? 'normaal' : 'kort'; fresh = true; }
-  if (optie(6)) { const tv = leesTv(), aan = !(tv.regels.kaarten && tv.regels.blessures); tv.regels = { ...tv.regels, kaarten: aan, blessures: aan }; schrijfTv(tv); fresh = true; }
-  if (optie(7)) { const tv = leesTv(); tv.camera = nextMode(tv.camera); schrijfTv(tv); fresh = true; }
-  if (optie(8)) { v.derby = !v.derby; fresh = true; }
-  if (fresh) { v.vorming = cleanFormation(v.formaat, v.vorming); schrijfOpslag(v); panelHud(); }
-  if (druk('f') || druk(' ')) { schrijfOpslag(v); closePanel(); launch(w, { force: true }); }
+  if (w.pendingRespawn) { closePanel(); return; }
+  panel.ui.tik(w.input, dt);
 }
 
 function freshOptions(v = leesOpslag()) {
@@ -438,7 +422,7 @@ function freshOptions(v = leesOpslag()) {
 }
 
 // start: solo (sim = null), de host van een Samen-wedstrijd (online 'host', sim van het kader) of een gast (online 'gast', sim = de spiegel).
-function launch(w, { force = false, online = null, sim = null, career = null } = {}) {
+function launch(w, { force = false, online = null, sim = null, career = null, viaKaart = false } = {}) {
   if (game) return false;
   if (!force && !online && activityBlock(w)) return false;
   const p = hoofdspeler(w);
@@ -487,9 +471,9 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   ensureBoard(); board.show(); zetBordKop(game);
   w.companionHold = career && career.site ? { x: game.exitX, y: game.exitY, face: -Math.PI / 2 } : { x: GATE.x, y: GATE.y - 4, face: -Math.PI / 2 };
   if (online === 'gast') installeerGastKnoppen(w);
-  if (online !== 'gast') toonStartkaart(w, 'voetbal', { record: recText() });
+  if (online !== 'gast' && !viaKaart) toonStartkaart(w, 'voetbal', { record: recText() });   // via de wedstrijdkaart staan doel, record en rol daar al: geen tweede kaart over de opstelling
   ballSfx(w, 'sport_stinger');
-  if (online !== 'gast' && tessaUitleg()) w.addMessage(tessaUitleg(), 6); // de regel over het dorpsteam van Tessa (alleen tekst, alleen met de Tessa-haak)
+  if (online !== 'gast' && !viaKaart && tessaUitleg()) w.addMessage(tessaUitleg(), 6); // de regel over het dorpsteam van Tessa (alleen tekst, alleen met de Tessa-haak)
   teken(w, 0);
   return true;
 }
@@ -597,7 +581,12 @@ function updateGame(w, dt) {
   if (g.replay) { tikHerhaling(w, dt); return; }
   if (w.input.wasPressed('3')) { w.input.consume('3'); const tv = leesTv(); tv.camera = nextMode(g.regie.modus); g.regie.modus = tv.camera; schrijfTv(tv); g.cam = null; w.addMessage(MODE_NAMES[tv.camera], 2.5); }
   if (g.faseVorig !== g.sim.fase) { g.faseVorig = g.sim.fase; g.faseSinds = 0; } else g.faseSinds += dt;
-  if (!g.online && (g.sim.fase === 'intro' || g.sim.fase === 'rust' || g.sim.fase === 'eind') && magOverslaan(g.sim.fase, g.faseSinds) && (w.input.wasPressed('f') || w.input.wasPressed(' '))) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, 0.05); } // de opstelling, rustpauze of samenvatting overslaan
+  g.sindsSprong = (g.sindsSprong == null ? 9 : g.sindsSprong) + dt;
+  if (!g.online && (w.input.wasPressed('f') || w.input.wasPressed(' '))) { // de opstelling slaat naar het aftellen, het aftellen naar de aftrap, de rust en het einde meteen door (footballstartflow.js springNaar)
+    const fs = g.sim.fase, sprong = fs === 'intro' ? springNaar(fs, g.sim.faseT, g.faseSinds, g.sindsSprong) : null;
+    if (sprong != null) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, sprong); g.sindsSprong = 0; }
+    else if ((fs === 'rust' || fs === 'eind') && magOverslaan(fs, g.faseSinds)) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, 0.05); }
+  }
   if (g.career && g.career.coach) { // coachen: de tactiek onderweg met rusttijd (voetbalcoach.js); de voorkeur van het keuzescherm blijft ongemoeid
     for (const k of ['1', '2']) {
       if (!w.input.wasPressed(k)) continue;
@@ -635,12 +624,13 @@ function tvInit(w, g) {
   g.derby = derbyVan(sim.teams[0].id, sim.teams[1].id);
   g.regie = makeRegie({ modus: leesTv().camera });
   g.op = makeOpname(); g.replay = null; g.replayWacht = null; g.lastKans = -999; g.camShot = 'breed'; g.camReplay = null; g.evs = [];
-  g.tv = makeTvLayer(); g.namen = makeNamen(sim); g.pijlen = makePijlen();
+  g.tv = makeTvLayer(); g.aftel = makeCountdown(); g.telGezien = false; g.aftrapGetoond = false; g.namen = makeNamen(sim); g.pijlen = makePijlen();
   g.ondertitel = null; g.bezitPct = [50, 50]; g.bezitT = 0; g.radarT = -1; g.radarHtml = null; g.mvpGezegd = false; g.eindT = -1; g.gastPrev = guestState(sim); g.paneelCache = { fase: '', html: '' }; g.pasT = 0; g.pasId = -1;
   commentaarVoor(g.com, { type: 'aftrap', team: 0 }, { ...comCtx(g), helft: 1 });    // de commentatoren openen al tijdens de opstelling
 }
 function tvStop(g) {
   if (g.tv) g.tv.weg();
+  if (g.aftel) g.aftel.weg();
   const sc = getScene();
   for (const n of g.namen || []) { sc.remove(n.sp); n.mat.dispose(); n.tex.dispose(); }
   if (g.pijlen) for (const k of ['pas', 'schot']) { sc.remove(g.pijlen[k].g); g.pijlen[k].bar.geometry.dispose(); g.pijlen[k].kop.geometry.dispose(); g.pijlen[k].mat.dispose(); }
@@ -674,14 +664,19 @@ function tvTik(w, dt) {
   if (sim.fase === 'eind' && g.eindT < 0) g.eindT = g.t;
   if (sim.fase === 'eind' && !g.mvpGezegd && g.t - g.eindT > 3.5 && !sim.spiegel) { g.mvpGezegd = true; const mvp = matchMvp(sim); if (mvp) commentMvp(g.com, mvp.naam); }
   let paneel = null, hint = null;
-  const cardPhase = sim.fase === 'intro' || sim.fase === 'rust' || sim.fase === 'eind' || sim.fase === 'klaar';
+  // de start: eerst de opstelling, dan 3, 2, 1 en "Aftrap!" (footballstartflow.js startStand); een gast ziet de opstelling en de aftrap, het aftellen volgt de klok van de host niet
+  const tel = g.online === 'gast' ? null : startStand(sim.fase, sim.faseT, g.faseSinds || 0), telNu = !!tel && tel.soort === 'tel';
+  if (telNu) g.telGezien = true;
+  if (sim.fase === 'spel') g.aftrapGetoond = true;
+  g.aftel.zet(telNu ? tel : tel && tel.soort === 'aftrap' && g.telGezien && !g.aftrapGetoond ? tel : null);
+  const cardPhase = (sim.fase === 'intro' && !telNu) || sim.fase === 'rust' || sim.fase === 'eind' || sim.fase === 'klaar';
   if (cardPhase) {
     if (g.paneelCache.fase !== sim.fase) g.paneelCache = { fase: sim.fase, html: sim.fase === 'intro' ? opstellingHtml(sim, plekTekst(g), { knop: !g.online }) : sim.fase === 'rust' ? rustHtml(sim) : eindHtml(sim) };
     paneel = g.paneelCache.html;
     hint = g.online || sim.fase === 'intro' ? null : '{F} Doorgaan';
   } else g.paneelCache = { fase: '', html: '' };
   g.radarT -= dt;
-  if (g.radarT <= 0) { g.radarT = 0.2; g.radarHtml = cardPhase || g.replay ? null : radarHtml(sim, eigenId(g)); }
+  if (g.radarT <= 0) { g.radarT = 0.2; g.radarHtml = cardPhase || telNu || g.replay ? null : radarHtml(sim, eigenId(g)); }
   g.tv.zet({ radar: g.radarHtml, paneel, hint, ondertitel: g.ondertitel && sim.fase !== 'intro' ? g.ondertitel.html : null, herhaling: !!g.replay });
 }
 
@@ -1094,7 +1089,7 @@ export const VOETBAL = {
   active: () => !!game || !!panel,
   quit: (w) => { closePanel(); end(w, { quit: true }); },
   update(dt, w) {
-    if (!game && panel) { panelTick(w); return; }
+    if (!game && panel) { panelTick(w, dt); return; }
     if (!game) return;
     if (w.pendingRespawn) { end(w, { quit: true }); return; }
     if (game.online === 'gast') return; // de gast loopt via zijn wedstrijdhaak (gastTik)
