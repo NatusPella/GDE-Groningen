@@ -522,7 +522,10 @@ FLAT_VARIANTS.brief = {
 
 const WHO_ACTOR = { Tammo: 'tammo', Anita: 'tessa', Tessa: 'tessa' };
 // iemand die in persoon op bezoek komt (geen stem aan de telefoon): hij loopt binnen op de regel voor zijn eerste regel
-const FLAT_VISITORS = { 'Meneer Veldkamp': { id: 'veldkamp', look: 'veldkamp', from: [9, 0.2], to: [3.0, 0.2] } };
+// Een bezoeker staat niet vooraf in de flat: hij is onzichtbaar tot de regel voor zijn eerste regel, komt dan door de voordeur
+// (flat-lokaal [1,7; 8,3], achterwand bij de lift; scène f = x - 3,4, s = z - 2,8) en blijft in de deuropening van de gang naar de woonkamer staan
+// (wachtstap-audit 29-11: hij stond vanaf het eerste beeld in de keukenhoek, een onbekende man 'in huis').
+const FLAT_VISITORS = { 'Meneer Veldkamp': { id: 'veldkamp', look: 'veldkamp', from: [-1.7, 5.5], to: [-1.7, 2.1] } };
 
 export function flatScene(variant, lines) {
   const V = FLAT_VARIANTS[variant] || FLAT_VARIANTS.wachten;
@@ -538,8 +541,10 @@ export function flatScene(variant, lines) {
     const v = FLAT_VISITORS[l.speaker];
     if (!v || visitors[v.id]) return;
     visitors[v.id] = i;
-    actors[v.id] = { look: v.look, at: v.from, face: 190, anim: 'idle', speaker: l.speaker, gaze: 'speaker' };
-    cues.push({ t: `L${Math.max(0, i - 1)}`, actor: v.id, walk: [v.to], speed: 1.6 });
+    actors[v.id] = { look: v.look, at: v.from, face: 0, anim: 'idle', speaker: l.speaker, gaze: 'speaker' };
+    cues.push({ t: 0, actor: v.id, hide: true });
+    cues.push({ t: `L${Math.max(0, i - 1)}`, actor: v.id, show: true });
+    cues.push({ t: `L${Math.max(0, i - 1)}+0.1`, actor: v.id, walk: [v.to], speed: 1.6 });
   });
   for (const o of V.open) cues.push({ t: 0, ...o });
   const at = { tammo: 0, tessa: 0 };
