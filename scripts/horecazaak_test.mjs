@@ -29,7 +29,7 @@ t('kiesNaam is deterministisch per plek, blijft in de soort en schuift door als 
 });
 t('soortUitBron: fastfood is snack, kroeg is café, restaurant is restaurant, horeca kiest naar de plek', () => {
   assert.equal(soortUitBron('fastfood', 0, 0), 'snack'); assert.equal(soortUitBron('snack', 0, 0), 'snack'); assert.equal(soortUitBron('kroeg', 0, 0), 'cafe');
-  assert.equal(soortUitBron('restaurant', 0, 0), 'restaurant'); assert.equal(soortUitBron('ice_cream', 0, 0), 'salon');
+  assert.equal(soortUitBron('restaurant', 0, 0), 'restaurant'); assert.equal(soortUitBron('gelato', 0, 0), 'salon');
   const soorten = new Set(Array.from({ length: 200 }, (_, i) => soortUitBron('horeca', i * 13.7, i * 3.1)));
   assert.deepEqual([...soorten].sort(), ['cafe', 'restaurant']);
 });

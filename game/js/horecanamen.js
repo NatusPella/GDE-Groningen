@@ -30,7 +30,7 @@ export const plekHash = (x, y) => mix(mix(Math.round(x)) + mix(Math.round(y) + 7
 // De soort zaak uit het soort plek in de bron: 'horeca' (kroeg, café of restaurant: de kaartdata zegt niet welk) wordt café of restaurant naar de plek.
 export function soortUitBron(bron, x, y) {
   if (/fast|snack|kiosk|frit|friet/.test(bron)) return 'snack';
-  if (/salon|ice/.test(bron)) return 'salon';
+  if (/salon|gelato|sorbet/.test(bron)) return 'salon';
   if (/restaurant|eet|lunch/.test(bron)) return 'restaurant';
   if (/kroeg|cafe|bar|pub|bier/.test(bron)) return 'cafe';
   return plekHash(x, y) % 5 < 3 ? 'cafe' : 'restaurant';
