@@ -92,3 +92,7 @@ export function flightFarBudget(h, speed, base = 2.5, max = 6) {
   const s = clamp01(((Number.isFinite(speed) ? speed : 0) - 8) / 40);
   return base + (max - base) * b * s;
 }
+
+// De dither-overgang tussen detailgebouwen en verre kopieën (buildingfade.js): van boven is 12 m een harde cirkel. Hij groeit mee met de
+// hoogte (tot 4 x) en blijft open zolang je in de lucht bent (ook bij zweven), want van boven is een half-half-gebouw een zachte rand.
+export function flightBand(h, base = 12) { return base * (1 + 3 * flightBlend(h)); }

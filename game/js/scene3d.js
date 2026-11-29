@@ -116,7 +116,7 @@ import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedSca
 import { glassMaterial } from './interiorglass.js';
 import { detailMaterial } from './models3d_buildings.js';
 import { streamLead, STREAM_SPEED_MIN } from './streambudget.js';
-import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight, flightFarBudget } from './flightview.js';
+import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight, flightFarBudget, flightBand } from './flightview.js';
 import { fadeBand, loadRadius } from './popinrules.js';
 import { VIEW_DISTANCES, viewDistanceFor, viewContext, detailDistanceFor, fogRange, DETAIL_BASE } from './viewdist.js';
 // waar de camera is voor de terugval van Ultra (viewdist.js viewContext): in de lucht en op het water blijft de verste zichtafstand
@@ -3412,7 +3412,7 @@ export function update3D(dt, world) {
   // de dither-overgang detailgebouw / verre kopie (buildingfade.js) alleen als er een verre laag is; anders de harde wissel op de ring
   // 24-11 (beeldregressie 'stad'): alleen in beweging; stilstaand krimpt de band in BAND_SETTLE_S naar 0 (temporele overgang), zodat een
   // gebouw dat toevallig in de band staat niet blijvend half detail, half verre kopie is
-  { const want = viewDist > DRAW_DIST + 20 && !perfOff('gebouwfade') ? BUILDING_FADE_BAND : 0; lodShared().uLodBand.value = perfOff('bandstil') ? want : fadeBandStep(lodShared().uLodBand.value, want, focusSpeed, dt); }
+  { const want = viewDist > DRAW_DIST + 20 && !perfOff('gebouwfade') ? flightBand(airHeight, BUILDING_FADE_BAND) : 0; lodShared().uLodBand.value = perfOff('bandstil') ? want : fadeBandStep(lodShared().uLodBand.value, want, airHeight > 60 ? Math.max(focusSpeed, 2) : focusSpeed, dt); }
   const farView = viewDist + airReach; // hoog vliegen: de verre laag reikt verder naarmate de camera hoger staat (flightview.js)
   farLod.update(focus.x, focus.y, farView, Math.min(farView, scene.fog.far) + 20, lodR, { keep: ringKeep, budgetMs: plan.grant('far', flightFarBudget(airHeight, focusSpeed)), lead: fl.lead > 0 ? fl : null });
   plan.spend('far', performance.now() - flt0);
