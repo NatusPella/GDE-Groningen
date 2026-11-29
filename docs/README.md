@@ -158,6 +158,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [VERHAAL-DOORSPEELBAAR-22-11.md](<VERHAAL-DOORSPEELBAAR-22-11.md>) | Is het hele verhaal doorspeelbaar (22-11, #1121): ketenaudit en doorspeeltest per stap van de opening tot de aftitels, gevonden en gefixte blokkades, minuten per akte, Samen spelen en wat nog niet bekeken is. |
 | [PERF-MEETPUNTEN-21-11.md](<PERF-MEETPUNTEN-21-11.md>) | Meetpunten voor de eindsweep over laden, opwarmen, pop-in en haperingen (#1008, #1016, #1046, #1052): commando, A-schakelaar, maat en voorgestelde grens, met een test die de verwijzingen bewaakt. |
 | [PERF-0.67-28-11.md](<PERF-0.67-28-11.md>) | Perf 0.67: de voetroute tegen v0.66.0, oorzaken in calendarday en streetdetail, reparatie en uitkomst (#1428). |
+| [PERF-BUDGET-29-11.md](<PERF-BUDGET-29-11.md>) | Framebudget per systeem (data, waakhond, test), kosten per systeem, top CPU-hotspots en wat nog niet gehaald wordt (#1321, #1317). |
 | [RELEASEGATE-0.67-28-11.md](<RELEASEGATE-0.67-28-11.md>) | Uitslag per fase van de releasegate op de definitieve HEAD van 0.67.0, met bewijs en GA/NO-GA-advies. |
 | [VERFIJNING-22-11-UI-DS3.md](<VERFIJNING-22-11-UI-DS3.md>) | Verfijnronde UI en DS3: wrijving, oplossing en bewijs per verbetering, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-STABILITEIT.md](<VERFIJNING-22-11-STABILITEIT.md>) | Verfijnronde 22-11 over stabiliteit, opslag en QA: 20 verbeteringen met wrijving, oplossing en bewijs, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |
