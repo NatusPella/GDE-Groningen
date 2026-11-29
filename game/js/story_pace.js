@@ -20,6 +20,7 @@ export const PACE_MILESTONES = [
   { id: 'de-dienst', step: 'D3', uur: 15, naam: 'De dienst', beloning: { soort: 'voertuig', id: 'taxi', tekst: 'De taxi voor de vervoerloopbaan.' } },
   { id: 'het-water', step: 'h8-rubberboot', uur: 17.5, naam: 'Het water', beloning: { soort: 'voertuig', id: 'sloep', tekst: 'Een sloep op het water.' } },
   { id: 'de-lucht', step: 'L2', uur: 20, naam: 'De lucht', beloning: { soort: 'kaart', id: 'waddenkust', tekst: 'De Waddenkust op de kaart, vanuit de lucht gezien.' } },
+  { id: 'de-kust', step: 'h9-vogelhut', uur: 21.25, naam: 'De kust', beloning: { soort: 'rang', id: 'water', rang: 2, tekst: 'Rang 2 voor het water: wie wacht op het getij kent de kust.' } },
   { id: 'de-stad-reageert', step: 'h10-bestelling', uur: 22.5, naam: 'De stad reageert', beloning: { soort: 'rang', id: 'taxi', rang: 3, tekst: 'Rang 3 voor de taxi: de stad kent je.' } },
   { id: 'het-recept', step: 'h11-inschrijving', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
   { id: 'de-bal', step: 'M06', uur: 27.5, naam: 'De bal', beloning: { soort: 'perceel', id: 'sauwerd-weide', tekst: 'Het goedkoopste vaste perceel komt te koop.' } },

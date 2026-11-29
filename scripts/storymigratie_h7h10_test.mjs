@@ -128,7 +128,7 @@ for (const laatste of ['M10', 'N6', 'M12', 'M16']) {
   const st = { done: new Set(), passed: new Set(), mp: (i) => st.passed.has(i) };
   const gezien = [];
   for (let s = volgende(st), g = 0; s && !s.end && g++ < STEPS.length + 5; s = volgende(st)) { gezien.push(s.id); voltooi(st, s); }
-  ok(NIEUW.every((id) => gezien.includes(id)) && gezien.join() === STEPS.map((s) => s.id).filter((id) => !HOGELAND_NIEUW.includes(id)).join(), 'een nieuw spel loopt door alle stappen in de volgorde van de lijst, de vijf nieuwe stappen inbegrepen', gezien.length);
+  ok(NIEUW.every((id) => gezien.includes(id)) && gezien.join() === STEPS.map((s) => s.id).filter((id) => !HOGELAND_NIEUW.includes(id) && !isAgentStep(id)).join(), 'een nieuw spel loopt door alle stappen in de volgorde van de lijst, de vijf nieuwe stappen inbegrepen', gezien.length);
 }
 
 console.log(fails ? `${fails} van ${n} controles mislukt` : `storymigratie_h7h10_test: ${n} controles ok`);

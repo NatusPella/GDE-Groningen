@@ -376,6 +376,8 @@ export const STEPS = [
     lead: ['A', "Foppe zegt dat loonwerker Eelko het gras van Zeldenrust maait, als wij een ochtend de hekken doen. Zijn trekker heeft een naam."] }),
   A('h5-oogstfeest', 'romp', 'De bietenkoningin', { type: 'reis', to: 'het erf van Zeldenrust', at: [53.3956, 6.5425], r: 250, scene: 'h5-oogstfeest' }, { built: true, added: true, mootAfter: 'M11', mootNot: OUD_VOOR, scenes: ['h5-oogstfeest'],
     lead: ['A', "Eelko zegt dat Mintje, de bietenkoningin, ons wil spreken over het Oogstfeest. Op het erf, vanmiddag. Ik neem de koffie."] }),
+  // u40 (29-11): H5 speelbaar gemaakt met boerenwerk (storyarc_u40_h5h9h15.js)
+  ...U40_H5,
   // Voetbalverhaallijn (V1-V3, #1179, epic #1106): Tessa is de ster, Tammo helpt haar shinen (de papieren, de schoenen, de sponsor). Alleen bestaande doeltypes (shop, reis);
   // geen stem (silent: telefoonregels). Samen spelen: een verhaalstap is per speler (eigen voortgang, #429): elke speler loopt hem in zijn eigen spel; de wereld van de host hoeft er niets voor te doen.
   // Het is geen voorwaarde voor de carrière: voetbalpoort.js opent de carrière al in akte 4; deze stappen geven de reden en de eerste aanloop. Hernoemen of weghalen kan niet: de id's staan in saves (BETWEEN_STEPS).
@@ -444,6 +446,8 @@ export const STEPS = [
   A('h9-dijkgraaf', 'staart', 'Een schaap met een mening', { type: 'reis', to: 'de zeedijk bij Uithuizen', at: [53.40322, 6.63995], r: 150, scene: 'h9-dijkgraaf' }, { built: true, mootAfter: 'M17', added: true, scenes: ['h9-dijkgraaf'], lead: ['A', 'Sipke kent de dijkgraaf van Uithuizen. Hij heet Egbert en heeft een schaap als adviseur. Dat is geen grap, zegt Sipke.'] }),
   A('h9-veer', 'staart', 'Wachten op het veer', { type: 'reis', to: 'de kade van de Eemshaven', at: [53.45854, 6.83069], r: 150, scene: 'h9-veer' }, { built: true, mootAfter: 'M17', added: true, scenes: ['h9-veer'], lead: ['T', 'Hettie is naar de Eemshaven gereisd om op het veer te wachten, met thee. Ze zegt dat wachten een vak is. Ik wil dat leren.'] }),
   A('h9-vogelhut', 'staart', 'Een nacht vol sterren', { type: 'reis', to: 'de vogelkijkhut bij Zoutkamp', at: [53.33682, 6.30362], r: 150, scene: 'h9-vogelhut' }, { built: true, mootAfter: 'M17', added: true, scenes: ['h9-vogelhut'], lead: ['A', 'Het is de laatste avond aan de kust. Er is een vogelkijkhut bij Zoutkamp waar het stil is. Ik wil de sterren zien. Met jou.'] }),
+  // u40 (29-11): H9 speelbaar gemaakt met rondes van de bijbanen aan de kust (storyarc_u40_h5h9h15.js)
+  ...U40_H9,
   // --- H10 De stad reageert (28-11): Veendam, de dijk, de kermis, de flat, de Euroborg, de eerste bestelling
   A('J4', 'staart', 'Een dubbele date in Veendam', { type: 'reis', to: 'het terras aan het Oosterdiep', at: [53.10509, 6.87864], r: 300, scene: 'J4' }, { built: true, mootAfter: 'M18', scenes: ['J4'], lead: ['A', 'Femke en Rikus willen eten, met ons erbij. Een terras aan het Oosterdiep in Veendam. Zij noemt het een date, wij noemen het lunch.'] }),
   A('N9', 'staart', 'Nacht op een dijk', { type: 'reis', to: 'de dijk bij de Dollard', at: [53.2600, 7.0600], r: 600, scene: 'N9' }, { built: true, mootAfter: 'J5', scenes: ['N9'], lead: ['T', 'Rikus belde: de politie zoekt twee Stadjers in het zwart. Hij leent ons zijn oude busje en kent een dijk waar niemand komt. Neem een deken mee.'] }),
@@ -554,8 +558,12 @@ export const STEPS = [
     lead: ['T', "Tinus' schuur bij Zuidhorn. Henk bouwt een luik in de Escapade: dan is het de snackwagen. Eerst de modder in, om de as te testen."] }),
   // H15: Tessa buys his grandfather's watch back in secret (object 4; it ends up in his cap in the quiet scene F5)
   A('h15-horloge', 'ontzet', 'Een horloge terug', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'h15-horloge' }, { built: true, added: true, player: 'anita', scenes: ['h15-horloge'], lead: ['T', 'Ik ben even bij Henk. Ik heb het luik betaald met iets van mijn opa. Zeg het niet.'] }),
+  // u40 (29-11): H15 speelbaar gemaakt met bijbaanrondes (storyarc_u40_h5h9h15.js)
+  ...U40_H15_A,
   A('h15-jas', 'ontzet', 'Een nieuwe jas', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'h15-jas' }, { built: true, added: true, scenes: ['h15-jas'], lead: ['A', 'Ik ga mee naar Beppe, maar zij wil jou even alleen spreken. Ik blijf zolang bij de duiven.'] }),
+  ...U40_H15_B,
   A('h15-brief', 'ontzet', 'Post voor de heer en mevrouw', { type: 'home' }, { built: true, added: true, scenes: ['h15-brief'], lead: ['A', 'Er ligt post van de Commissie op de mat. Aan jullie allebei, staat er. Even naar huis.'], homeScene: { id: 'h15-brief', big: 'Post voor de heer en mevrouw', clock: 19.5, variant: 'brief' } }),
+  ...U40_H15_C,
   A('F2', 'ontzet', 'De eerste bak', { type: 'reis', to: 'een loods in Hoogkerk', at: [53.2158, 6.4850], r: 450, scene: 'F2' }, { built: true, added: true, scenes: ['F2'], lead: ['T', "Het luik zit erin. Nu de eerste bak: een loods in Hoogkerk, een friteuse en Oma's beslag. Jij bakt, ik sleutel."] }),
   M('M23', 'ontzet', 'De colonne', 'colonne', { built: true, reward: 500,
     story: { intro: ['M23.1'], outro: ['M23.4'], replay: ['M23.5'] }, scenes: ['M23.1', 'M23.6', 'M23.7', 'M23.8', 'M23.2', 'M23.3', 'M23.4', 'M23.5'],
@@ -701,3 +709,5 @@ export const CLUES = [
   { step: 'F5', kind: 'hart', title: 'Vijf woorden', text: '"Ik wil bij jou blijven." "Dat bedoelde ik ook." Het duurde vijf jaar. Kon minder. Kon veel minder.' },
   { step: 'F6', kind: 'clue', title: 'Eenenveertig tegen één', text: 'Op de kaart van de provincie staan eenenveertig rode stippen voor Us Mem Snacks en één blauwe voor de Vismarkt. Jelle belde: wedstrijd. Alles blijft open.' },
 ];
+// the u40 steps (29-11) of H5, H9 and H15; an import is hoisted, so it sits down here and does not shift the line references of the specs
+import { U40_H5, U40_H9, U40_H15_A, U40_H15_B, U40_H15_C } from './storyarc_u40_h5h9h15.js';

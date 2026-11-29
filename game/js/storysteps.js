@@ -103,6 +103,11 @@ export const STORY_STEPS = [
   s('A1', 5, 'hogeland', 'Oogst de bieten bij Hoogkerk.', 'Minigame boer; Tessa herkent de eieren als Oma\'s eieren (zaadje 2).', null, 'Boeren is een loopbaan met rangen (Knecht, Pachter, Boer, Akkerbaas).', { ...keep, unlocks: 'boer' }),
   s('h5-loonwerker', 5, 'hogeland', 'Help loonwerker Eelko bij Uithuizen met de hekken.', 'Eelko geeft elke machine een naam en maait het gras van Zeldenrust als zij een ochtend de hekken doen; hij noemt het Oogstfeest.', 'Eelko', 'Een loonwerker maait voor de hele streek, en zijn machines hebben een naam.', {}),
   s('h5-oogstfeest', 5, 'hogeland', 'Praat op het erf van Zeldenrust met bietenkoningin Mintje over het Oogstfeest.', 'Het Oogstfeest wordt bij hen op het erf gevierd; Mintje wijst de tafels aan, Geesje de eieren en Anneke de soep.', 'Mintje', 'Het Oogstfeest komt naar het erf van Zeldenrust, en de hele streek komt.', {}),
+  s("h5y-wieden", 5, "hogeland", "Doe drie klussen op eigen land bij Zeldenrust.", "Het onkruid staat hoger dan de hekken; boerenwerk is gewoon werk, drie klussen achter elkaar.", null, "Zeldenrust is hun land en het werk is echt.", {}),
+  s("h5y-hooi", 5, "hogeland", "Rij drie balenritten voor Foppe.", "Foppe weet het weer; het hooi is droog en moet vandaag binnen.", null, "Het hooi gaat binnen als het droog is.", {}),
+  s("h5y-bieten", 5, "hogeland", "Rooi drie keer bieten voor Mintje.", "De bieten moeten voor het Oogstfeest van het land.", null, "Het Oogstfeest wordt met eigen bieten gevierd.", {}),
+  s("h5y-kraam", 5, "hogeland", "Doe drie rondes achter de kraam op de boerenmarkt.", "De groenten van Zeldenrust gaan naar de boerenmarkt.", null, "De groenten van het erf worden verkocht.", {}),
+  s("h5y-erf", 5, "hogeland", "Run het erf een middag: vier klussen.", "Tante Aaltje en Ypie drinken thee en kijken toe.", null, "Zij kunnen het erf een middag zelf aan.", {}),
 
   // ---- H6 Het veld (voetbal)
   s('h6-invaller', 6, 'hogeland', 'Val in bij VV De Hoek op zondag.', 'De linksbuiten van de dorpsclub ligt eruit; Eppo vraagt Tessa en de ploeg heeft haar nodig.', 'Eppo Rozema', 'Voetbal begint met een dorpsclub; Tessa kan voetballen.', {}),
@@ -146,6 +151,12 @@ export const STORY_STEPS = [
   s('h9-dijkgraaf', 9, 'waddenkust', "Loop met Egbert over de zeedijk bij Uithuizen.", "Egbert vertelt alles aan zijn schaap Truus, zijn adviseur; als zij niks zegt, ligt de dijk goed.", "Egbert", "De dijkgraaf van Uithuizen vertrouwt op zijn schaap Truus, en de dijk ligt er al vijfhonderd jaar.", {}),
   s('h9-veer', 9, 'waddenkust', "Ga op de kade van de Eemshaven zitten bij Hettie.", "Wachten op het veer is een vak: op het getij, op het veer en op de zon, in die volgorde.", null, "In de Eemshaven wacht je op het veer, en wachten is een vak.", {}),
   s('h9-vogelhut', 9, 'waddenkust', "Zit met Tessa in de vogelkijkhut bij Zoutkamp onder de sterren.", "De rustigste avond van het gebied: de Melkweg boven het Lauwersmeer, Tammo zegt negen keer mooi en Rikus zegt niks.", null, "Aan de rand van het land is het stil, en dat is genoeg.", {}),
+  s("h9y-veer", 9, "waddenkust", "Vaar drie overtochten met het veer van Hettie.", "Het veer vaart als het water het toelaat; de vrijwilliger is ziek.", null, "Het veer vaart op het getij.", {}),
+  s("h9y-loods", 9, "waddenkust", "Loods twee keer een kustvaarder bij Lauwersoog.", "Een zeeschip is niet wendbaar; rustig aan in de haven.", null, "Een zeeschip loodsen is rustig werk.", {}),
+  s("h9y-strand", 9, "waddenkust", "Loop drie rondes als strandwacht aan de Dollard.", "Alleen kijken, ook als de zee anders wil.", null, "Een strandwacht kijkt en grijpt zelden in.", {}),
+  s("h9y-eems", 9, "waddenkust", "Loods twee keer een zeeschip in de Eemshaven.", "Lammert wacht aan de kade terwijl zij werken.", null, "De Eemshaven is een echte haven met echte schepen.", {}),
+  s("h9y-binnen", 9, "waddenkust", "Vaar twee keer door de sluis met een binnenvaarder.", "De schipper is ziek en het schip heeft een mening.", null, "Een binnenvaarder door de sluis vraagt geduld.", {}),
+  s("h9y-rondvaart", 9, "stad", "Vaar drie rondvaarten met gasten.", "De gasten kunnen de zandbank niet zien, maar de rondvaart wel.", null, "Een rondvaart heeft een verhaal nodig.", {}),
   // ---- H10 De stad reageert
   s('J4', 10, 'veenkolonien', 'Ga op een dubbele date in Veendam.', 'Femke en Rikus; dubbele friet.', null, 'Rikus en Femke horen bij hen.', move),
   s('N9', 10, 'hogeland', 'Rij door de nacht over een dijk.', 'De politie zoekt twee Stadjers in het zwart; Wijkagent Bolhuis kijkt de andere kant op.', 'Tjeerd Bolhuis', 'De wijkagent kijkt de andere kant op.', move),
@@ -199,8 +210,14 @@ export const STORY_STEPS = [
   s('F1', 15, 'westerkwartier', 'Vind een wagen langs de weg.', 'De vondst; Tinus en zijn schuur.', null, 'Er staat een wagen.', keep),
   s('M22', 15, 'westerkwartier', 'Laat Henk het luik in de wagen bouwen.', "De naam Tam & Tes; Tammo pandt zijn opa's horloge bij Sjabbe.", null, 'De wagen heet Tam & Tes en is van hen.', keep),
   s('h15-horloge', 15, 'stad', "Koop het horloge van Tammo's opa terug.", "Tessa koopt het horloge stiekem terug bij Sjabbe (voorwerp 4); het ligt later in zijn pet.", null, 'Tessa zorgt voor wat Tammo opofferde.', {}),
+  s("h15y-geld", 15, "stad", "Serveer drie rondes op een studentenfeest voor het luik.", "Henk wil een deel van het luik contant.", null, "Het luik kost ook gewoon geld.", {}),
   s('h15-jas', 15, 'westerkwartier', 'Hoor Beppe over haar nieuwe jas.', 'Beppe, alleen tegen Tammo: een jas voor een feest (hint 7).', null, 'Beppe komt naar een feest.', {}),
+  s("h15y-stoelen", 15, "stad", "Verkoop drie rondes groenten voor de stoelen van Beppe.", "Beppe wil op het feest een stoel voor iedereen.", null, "Er komen stoelen voor iedereen.", {}),
   s('h15-brief', 15, 'stad', 'Lees de brief van de Commissie in de flat.', 'Jelle schrijft aan de heer en mevrouw Wierenga-Mulder: hij denkt dat ze getrouwd zijn; bezwaartermijn zes weken, helaas drie dagen.', null, 'Jelle denkt dat ze getrouwd zijn.', {}),
+  s("h15y-loket", 15, "stad", "Handel drie aanvragen af bij het Loket voor het bezwaar.", "De brief heeft een bezwaartermijn en een stempel.", null, "Een bezwaar loopt langs het Loket.", {}),
+  s("h15y-zitting", 15, "stad", "Breng twee keer stukken naar de rechtbank.", "Voor het bezwaar moeten de stukken naar de zitting.", null, "Het bezwaar komt voor de rechtbank.", {}),
+  s("h15y-uitnodigingen", 15, "stad", "Bezorg drie rondes uitnodigingen voor het feest.", "Alle uitnodigingen moeten vandaag rond.", null, "Iedereen is uitgenodigd.", {}),
+  s("h15y-nachttaxi", 15, "stad", "Rij drie nachtritten met de taxi na het feest.", "Niemand mag rijden; iedereen komt veilig thuis.", null, "Het feest eindigt veilig.", {}),
   s('F2', 15, 'westerkwartier', 'Maak de eerste bak in de loods in Hoogkerk.', 'Alles uit de loopbanen komt terug.', null, 'De wagen is van hen; de standplaats nog niet.', keep),
 
   // ---- H16 Het Ontzet (de actie, het feest met Jelles ontknoping uit zijn eigen verordening, de stille scène, het afscheid; daarna de aftiteling)
