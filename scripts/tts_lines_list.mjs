@@ -267,10 +267,17 @@ if (fs.existsSync(scriptFile)) {
       // Gronings takes stayed "current" and kept playing (#924)
       if (have?.fresh && have.lang === lang) continue;
       if (!c) { waiting.cast.push(`${sp} (${l.text})`); wacht.push({ reason: 'stemkeuze', speaker: sp, text: l.text, scene: sc.id }); continue; }
-      if (lang === TTS_LANG && !(l.text in spoken)) { waiting.gronings.push(`${sp}: ${l.text}`); wacht.push({ reason: 'spreektekst', speaker: sp, text: l.text, scene: sc.id }); continue; }
+      // Dialect fallback (29-11): when Gronings spoken text is missing, create job with standard Dutch (lang='own')
+      // marked for later re-recording with proper Gronings. gemini_tts.py will mark it as dialect-nog-te-doen.
+      let useLang = lang;
+      if (lang === TTS_LANG && !(l.text in spoken)) {
+        waiting.gronings.push(`${sp}: ${l.text}`);
+        wacht.push({ reason: 'spreektekst', speaker: sp, text: l.text, scene: sc.id });
+        useLang = 'own'; // Use standard Dutch as fallback
+      }
       const tag = mood(sp, l.text, key);
       push({
-        key, speaker: sp, text: l.text, area: sc.id, out: have?.out || 'lines', lang,
+        key, speaker: sp, text: l.text, area: sc.id, out: have?.out || 'lines', lang: useLang,
         voice: c.voice, who: c.who, tag, style: styleOf(c.who, tag, accent),
         file: have?.src || `${slug(sp)}/${slug(l.text).slice(0, 32)}_${hash(key).slice(0, 8)}.mp3`,
       });
