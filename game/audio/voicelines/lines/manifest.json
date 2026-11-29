@@ -603,6 +603,10 @@
 "src": "anita/dank_je_eet_je_boterham_8ee2f095.mp3",
 "dur": 1.97
 },
+"Anita|Dank u wel, mevrouw Boelens.": {
+"src": "anita/dank_u_wel_mevrouw_boelens_d674f966.mp3",
+"dur": 1.72
+},
 "Anita|Dank u, mevrouw Terpstra.": {
 "src": "anita/dank_u_mevrouw_terpstra_db3640ff.mp3",
 "dur": 2.03
@@ -710,6 +714,10 @@
 "Anita|Dat is de fluit.": {
 "src": "anita/dat_is_de_fluit_98e2210f.mp3",
 "dur": 1.17
+},
+"Anita|Dat is duur voor niks.": {
+"src": "anita/dat_is_duur_voor_niks_afb1687c.mp3",
+"dur": 1.46
 },
 "Anita|Dat is een antwoord dat ik niet kan gebruiken.": {
 "src": "anita/dat_is_een_antwoord_dat_ik_niet__ce9876c3.mp3",
@@ -870,6 +878,10 @@
 "Anita|Dat is toeval, Tammo.": {
 "src": "anita/dat_is_toeval_tammo_55e00eb1.mp3",
 "dur": 1.84
+},
+"Anita|Dat is vooruitgang.": {
+"src": "anita/dat_is_vooruitgang_dbafa22e.mp3",
+"dur": 1.72
 },
 "Anita|Dat is winnen, Berend.": {
 "src": "anita/dat_is_winnen_berend_ba281f0d.mp3",
@@ -1147,6 +1159,10 @@
 "src": "anita/die_ballon_is_sneller_dan_hij_er_efd02f39.mp3",
 "dur": 2.59
 },
+"Anita|Die hebben we.": {
+"src": "anita/die_hebben_we_b7415a87.mp3",
+"dur": 0.82
+},
 "Anita|Die heeft de pliesie gebeld. Doorlopen.": {
 "src": "anita/die_heeft_de_pliesie_gebeld_door_b93d55b5.mp3",
 "dur": 3.02
@@ -1222,6 +1238,10 @@
 "Anita|Dit is de Grote Markt. Parasols en kliko's geven punten, mensen kosten je punten en krassen kosten je Berend. Haal die vijftienhonderd.": {
 "src": "anita/dit_is_de_grote_markt_parasols_e_db3fea1b.mp3",
 "dur": 8.06
+},
+"Anita|Dit is de eerste keer dat we gewoon zitten.": {
+"src": "anita/dit_is_de_eerste_keer_dat_we_gew_2fa76969.mp3",
+"dur": 4.47
 },
 "Anita|Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat ik acht was.": {
 "src": "anita/dit_is_het_erf_van_zeldenrust_hi_9e4a0c47.mp3",
@@ -1318,6 +1338,10 @@
 "Anita|Een Fries in een blauw colbert. Op de radio, en nu bij Berend.": {
 "src": "anita/een_fries_in_een_blauw_colbert_o_b46d2241.mp3",
 "dur": 5.4
+},
+"Anita|Een affiche. Voor een eierbal.": {
+"src": "anita/een_affiche_voor_een_eierbal_ce2dfe7b.mp3",
+"dur": 3.23
 },
 "Anita|Een ballon? Doe bist nait goed wies!": {
 "src": "anita/een_ballon_doe_bist_nait_goed_wi_a9027a5f.mp3",
@@ -1647,6 +1671,10 @@
 "src": "anita/en_de_wagen_hij_rijdt_tammo_560a2623.mp3",
 "dur": 3.58
 },
+"Anita|En die van ons?": {
+"src": "anita/en_die_van_ons_49f2cf1b.mp3",
+"dur": 1.44
+},
 "Anita|En dit is de les.": {
 "src": "anita/en_dit_is_de_les_42c3b3a8.mp3",
 "dur": 1.12
@@ -1706,6 +1734,10 @@
 "Anita|En wat doet Jelle daar?": {
 "src": "anita/en_wat_doet_jelle_daar_b7fe7ba0.mp3",
 "dur": 1.41
+},
+"Anita|En wat willen jullie eten?": {
+"src": "anita/en_wat_willen_jullie_eten_5c26298d.mp3",
+"dur": 2.68
 },
 "Anita|En welke mening heeft de wind vandaag?": {
 "src": "anita/en_welke_mening_heeft_de_wind_va_da30f198.mp3",
@@ -2275,6 +2307,10 @@
 "src": "anita/hij_loopt_weg_nu_5d7195fd.mp3",
 "dur": 1.52
 },
+"Anita|Hij reed de Kiezelrace. Wind tegen, beide kanten op.": {
+"src": "anita/hij_reed_de_kiezelrace_wind_tege_9774d666.mp3",
+"dur": 4.22
+},
 "Anita|Hij staat in de fik! Eruit, nu!": {
 "src": "anita/hij_staat_in_de_fik_eruit_nu_5a3b3de7.mp3",
 "dur": 2.47
@@ -2559,6 +2595,10 @@
 "src": "anita/ik_vraag_het_tammo_wil_je_hangen_e3cbabd0.mp3",
 "dur": 2.14
 },
+"Anita|Ik vroeg iets anders.": {
+"src": "anita/ik_vroeg_iets_anders_4557216c.mp3",
+"dur": 1.78
+},
 "Anita|Ik vroeg niks.": {
 "src": "anita/ik_vroeg_niks_542f0da0.mp3",
 "dur": 2.18
@@ -2814,6 +2854,10 @@
 "Anita|Je mag hem één klap geven.": {
 "src": "anita/je_mag_hem_e_e_n_klap_geven_add30bf0.mp3",
 "dur": 1.99
+},
+"Anita|Je mag meer zeggen.": {
+"src": "anita/je_mag_meer_zeggen_c222b561.mp3",
+"dur": 1.88
 },
 "Anita|Je neef werkt 's nachts in het museum?": {
 "src": "anita/je_neef_werkt_s_nachts_in_het_mu_c9f1f715.mp3",
@@ -3343,6 +3387,14 @@
 "src": "anita/nog_een_kwartier_a831d4b8.mp3",
 "dur": 0.87
 },
+"Anita|Nog even.": {
+"src": "anita/nog_even_72455cb2.mp3",
+"dur": 1.18
+},
+"Anita|Nog niet.": {
+"src": "anita/nog_niet_cd3e0d54.mp3",
+"dur": 1.0
+},
 "Anita|Nog wel.": {
 "src": "anita/nog_wel_ec796b7c.mp3",
 "dur": 0.74
@@ -3587,9 +3639,17 @@
 "src": "anita/sinds_wanneer_231b776e.mp3",
 "dur": 2.59
 },
+"Anita|Sjabbe zegt: wie wil weten wie de standplaatsen koopt, vraagt Koos. Hij weet alles en zegt niks.": {
+"src": "anita/sjabbe_zegt_wie_wil_weten_wie_de_9ac091d4.mp3",
+"dur": 6.78
+},
 "Anita|Sjabbe zei: Jelle koopt, wij beheren. Dan beheren we eerst het papier.": {
 "src": "anita/sjabbe_zei_jelle_koopt_wij_beher_1fc4fb88.mp3",
 "dur": 4.39
+},
+"Anita|Sjoerd zegt dat de studenten hier een borrel willen. Met eten.": {
+"src": "anita/sjoerd_zegt_dat_de_studenten_hie_bba85f4e.mp3",
+"dur": 3.49
 },
 "Anita|Soep. En een briefje: voor de eerste avond als boeren.": {
 "src": "anita/soep_en_een_briefje_voor_de_eers_ecf372a5.mp3",
@@ -4086,6 +4146,10 @@
 "Anita|Wie is dat?": {
 "src": "anita/wie_is_dat_a7528187.mp3",
 "dur": 1.15
+},
+"Anita|Wie is die vrouw met dat vergrootglas?": {
+"src": "anita/wie_is_die_vrouw_met_dat_vergroo_ae359816.mp3",
+"dur": 2.52
 },
 "Anita|Wie krijgt de kamer met uitzicht?": {
 "src": "anita/wie_krijgt_de_kamer_met_uitzicht_e34d0766.mp3",
@@ -5739,6 +5803,22 @@
 "src": "femke/wat_leuk_een_dubbele_date_4ea5b153.mp3",
 "dur": 2.13
 },
+"Floris Veltman|Besloten. Punt zes: de wagen. De notulist schrijft het op.": {
+"src": "floris_veltman/besloten_punt_zes_de_wagen_de_no_97bab483.mp3",
+"dur": 4.13
+},
+"Floris Veltman|Elke borrel heeft notulen. Punt vier van de vorige: het bier was lauw. Actiepunt: koeler.": {
+"src": "floris_veltman/elke_borrel_heeft_notulen_punt_v_0de22240.mp3",
+"dur": 6.39
+},
+"Floris Veltman|Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Verzet. Er is een agenda.": {
+"src": "floris_veltman/floris_veltman_voorzitter_van_de_efe058a8.mp3",
+"dur": 6.55
+},
+"Floris Veltman|Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een wagen hebben.": {
+"src": "floris_veltman/tweehonderd_eierballen_op_de_dag_6c7421cf.mp3",
+"dur": 4.37
+},
 "Geert|Drie tenten? Nog eentje dan.": {
 "src": "geert/drie_tenten_nog_eentje_dan_4b538120.mp3",
 "dur": 1.7
@@ -6158,6 +6238,22 @@
 "Henk|Zo ken ik jullie. Eén koekje.": {
 "src": "henk/zo_ken_ik_jullie_ee_n_koekje_49914df0.mp3",
 "dur": 1.91
+},
+"Hidde Stelling|Dan is hij niet kapot. Dan is hij moe.": {
+"src": "hidde_stelling/dan_is_hij_niet_kapot_dan_is_hij_2959fe71.mp3",
+"dur": 2.45
+},
+"Hidde Stelling|Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen.": {
+"src": "hidde_stelling/eerst_luisteren_dan_pas_draaien__0f53a67e.mp3",
+"dur": 3.48
+},
+"Hidde Stelling|Hidde Stelling. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd.": {
+"src": "hidde_stelling/hidde_stelling_een_fiets_is_een__00afa42f.mp3",
+"dur": 4.98
+},
+"Hidde Stelling|Toen luisterde je niet. Nu wel. Dat is de reparatie.": {
+"src": "hidde_stelling/toen_luisterde_je_niet_nu_wel_da_d6c32cd8.mp3",
+"dur": 3.57
 },
 "Hilbrand|Aan de top is de lucht dun en het gras nat.": {
 "src": "hilbrand/aan_de_top_is_de_lucht_dun_en_he_551cc04d.mp3",

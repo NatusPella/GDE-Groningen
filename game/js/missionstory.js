@@ -32,7 +32,10 @@ import './cutscenes_akte5.js';
 import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
 import './cutscenes_h7h10.js';
+import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
+import './cutscenes_u40_h4h11h12.js';
+import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
 import { hoofdspeler } from './players.js';
@@ -131,6 +134,8 @@ export const NPC = {
   schipperlammert: { name: 'Schipper Lammert', shirt: 0x3a5a78, skin: SKIN.woodLight, variant: 'male', seed: 6152, look: { age: 'old' } },
   dina: { name: 'Dina', shirt: 0x4a6a58, skin: SKIN.woodMid, variant: 'female', seed: 6153 },
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
+  // 40-uurbrief (29-11, H12): de bewaker van het museum
+  bewaker: { name: 'De bewaker', shirt: 0x2a3a5a, skin: SKIN.woodMid, variant: 'male', seed: 6420, look: { age: 'old' } },
   hettie: { name: 'Hettie', shirt: 0xe8731a, skin: SKIN.woodLight, variant: 'female', seed: 6160, hairStyle: 'bun', look: { age: 'old' } },
   bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
   menno: { name: 'Menno', shirt: 0xf2c200, skin: SKIN.woodLight, variant: 'male', seed: 6162 },

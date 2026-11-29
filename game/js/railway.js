@@ -151,6 +151,10 @@ export function getTrains() { return trains; }
 // the built routes (stagerit.js finds the line near a story platform)
 export function getRoutes() { return routes; }
 export function getLevelCrossings() { return crossings; }
+// Overwegen naar de Nederlandse praktijk: op een weg met twee rijrichtingen staat ook aan de overkant een paar lichten (voor de
+// tegenliggers); op een drukke weg (major) sluiten volledige bomen beide rijstroken af.
+export const crossingLeftUnit = (r) => !r.oneway && (r.cat === 'major' || r.cat === 'normal') && r.width >= 6;
+export const crossingFullBarrier = (r) => crossingLeftUnit(r) && r.cat === 'major';
 
 // De blokseinen van de route van deze trein (#492): de baanvakken tussen de seinen, de punten
 // waarop de bezetting getoetst wordt en de andere treinen die een vak kunnen bezetten. De
@@ -1056,6 +1060,20 @@ function boomsOf(c) {
       const half = r.width / 2;
       const small = r.cat === 'cycle' || r.cat === 'foot';
       const len = (r.oneway || small ? r.width : half) + 0.3;
+      const px = r.x + r.ux * tEdge + rx * (half + 0.55) + ux * 0.3;
+      const py = r.y + r.uy * tEdge + ry * (half + 0.55) + uy * 0.3;
+      c._booms.push({ c, i: c._booms.length, ax: px - rx * 0.1, ay: py - ry * 0.1, bx: px - rx * (len + 0.1), by: py - ry * (len + 0.1) });
+    }
+  }
+  // de linker bomen van de volledige overwegbomen komen erachter aan, in dezelfde volgorde als railway3d ze bouwt
+  for (const r of c.roads) {
+    if (!crossingFullBarrier(r)) continue;
+    for (const sign of [1, -1]) {
+      const ux = r.ux * sign, uy = r.uy * sign;
+      const rx = ux * 0 + uy, ry = -ux; // links van het verkeer
+      const tEdge = sign > 0 ? r.t0 - 3.4 : r.t1 + 3.4;
+      const half = r.width / 2;
+      const len = half + 0.3;
       const px = r.x + r.ux * tEdge + rx * (half + 0.55) + ux * 0.3;
       const py = r.y + r.uy * tEdge + ry * (half + 0.55) + uy * 0.3;
       c._booms.push({ c, i: c._booms.length, ax: px - rx * 0.1, ay: py - ry * 0.1, bx: px - rx * (len + 0.1), by: py - ry * (len + 0.1) });

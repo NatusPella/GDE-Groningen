@@ -20,6 +20,6 @@ ok(dubbel.length === 0, 'geen dubbele entries', dubbel.slice(0, 3).join(','));
 console.log(`#757 meting: shell ${shell.length} bestanden (was 897: pagina, loader, fonts en 893 JS-modules); de modules komen nu via cacheFirst binnen i.p.v. bij install`);
 const src = fs.readFileSync(new URL('../web/build.mjs', import.meta.url), 'utf8');
 ok(/shellFiles\(files\.map\(rel\)\)/.test(src), 'de build vult de shell met de bestandslijst');
-ok(/__GDE_SHELL__/.test(fs.readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8')), 'sw.js gebruikt de gestempelde shell');
+ok(/__GDE_PRECACHE__/.test(fs.readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8')), 'sw.js gebruikt de gestempelde shell');
 console.log(`${n - fails}/${n} webprecache`);
 process.exit(fails ? 1 : 0);

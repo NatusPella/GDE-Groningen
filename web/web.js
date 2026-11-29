@@ -14,8 +14,9 @@
   // #1427: the Pages build has only Opus clips (ADR 0048); a browser without Opus-in-WebM stays silent, so it gets a notice
   const OPUS_ONLY = __GDE_SILENT__;
   const nativeFetch = window.fetch.bind(window);
+  // home: where the choice page with the downloads is, relative to this page ('../' on Pages, where the game lives under play/; '' = none, so no Downloaden items)
   // counter: the site code of the anonymous page count (js/webcount.js, ADR 0055); '' = no counting
-  window.__gteWeb = { cache: CACHE, opus: OPUS, clips: 0, bytes: 0, counter: __GDE_COUNTER__ };
+  window.__gteWeb = { cache: CACHE, opus: OPUS, clips: 0, bytes: 0, counter: __GDE_COUNTER__, home: __GDE_HOME__ };
 
   let cacheP = null;
   const openCache = () => (cacheP = cacheP || (window.caches ? caches.open(CACHE).catch(() => null) : Promise.resolve(null)));

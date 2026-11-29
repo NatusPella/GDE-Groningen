@@ -15,16 +15,15 @@ import { getVehicleMesh } from './models3d_vehicles.js';
 import { levelShadow } from './shadowlevel.js';
 import { attachPlane, flyPlaneVehicle, idlePlane, makeStrip, planeStatus } from './planecontrol.js';
 import { veldBaan } from './arcadeplane.js';
+import { DEALER, EELDE_STRIP } from './planeclear.js';
 import { instrumentData, maakPaneel, zomerWind, UITLEG_INSTAPPEN } from './instrumenten.js';
 
 export const PLANE_MODEL = { name: 'plane', len: 8, wid: 10.6, maxSpeed: 70, accel: 14, brake: 10, turnRate: 1, color: '#e9e4d3' };
-const DEALER = { x: 1764.51, y: 9959.94 };   // Rotor Roelf op Eelde, zie shops.js
 const RESPAWN_AT_M = 900;   // #856: binnen deze afstand van Eelde zet de attractie de Kist terug
 // #856: findStrip has no data around Eelde at start-up and picks the first flat candidate; once
 // the airport buildings are streamed in it rejects every candidate. That first candidate is the
 // grass strip the attraction has always used, so keep it as a fallback instead of having no Kist
 // at all. Its centre line is clear; the plane starts 30 m along it, between the buildings.
-const EELDE_STRIP = makeStrip({ x: DEALER.x + Math.cos(1.2) * 70, y: DEALER.y + Math.sin(1.2) * 70, heading: 0, length: 520 });
 
 let strip = null;
 let plane = null;

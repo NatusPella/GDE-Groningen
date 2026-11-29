@@ -1,1 +1,1184 @@
-[]
+[
+ {
+  "reason": "spreektekst",
+  "speaker": "Koos Zijlema",
+  "text": "Koos Zijlema. Vis, veertig jaar. Wat mag het zijn?",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wie koopt de standplaatsen?",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Koos Zijlema",
+  "text": "Haring is vijf euro.",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Koos Zijlema",
+  "text": "Een antwoord kost meer.",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Koos Zijlema",
+  "text": "Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel.",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Eén stempel, één man.",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Koos Zijlema",
+  "text": "Ik zeg niks. Dat is acht euro, met de haring.",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Koos Zijlema",
+  "text": "Niks is mijn beste product.",
+  "scene": "h3-koos"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een agenda? Voor een borrel?",
+  "scene": "h3-borrel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Die hebben we.",
+  "scene": "h3-borrel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wij hebben geen wagen.",
+  "scene": "h3-borrel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mevrouw Boelens. Die beslist hier.",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Boelens",
+  "text": "Ik bepaal niks. Ik houd de orde. Wat is dit?",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Boelens",
+  "text": "Zonder stempel hangt het niet. Dat is geen regel. Dat is orde.",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat hangt er al.",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Boelens",
+  "text": "Sinds vanochtend. Met stempel. Ik respecteer een stempel.",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Boelens",
+  "text": "Heeft er nu ook een. Ik ben onpartijdig. Ik hang jullie links, want links wordt gelezen.",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Boelens",
+  "text": "Niet voor mij. Voor de orde. En blijf van het gras af.",
+  "scene": "h3-concierge"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mooi park.",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mevrouw Wiersma. Tiende verdieping. Ziet alles.",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Wiersma",
+  "text": "Eenentwintig.",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Pardon?",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Wiersma",
+  "text": "Zoveel centimeter zaten jullie gisteren uit elkaar. Nu zeventien. Ik meet.",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Wiersma",
+  "text": "Dat is een trend. Ik lees ook de bordjes. De ijskar bij de vijver is van de Commissie.",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Alles is van de stad. Behalve onze plek.",
+  "scene": "h3-plantsoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hidde. Hij maakte mijn eerste fiets.",
+  "scene": "h3-fiets"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat zei je ook toen ik acht was.",
+  "scene": "h3-fiets"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Dat is Zeldenrust. Ik doe de koeien. Jullie niet.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Een week. Er moest iemand.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dank u wel.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Ik zeg niet dat jullie dat mogen. Ik zeg dat de koeien niet kunnen wachten.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Niks. Dat is niet slecht.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Jij houdt de staart vast. Dat kun je.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De staart.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Dat wordt wat. Anders slaat hij je emmer om. Hindrik zei dat altijd.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Morgen moet het hooi eraf. Foppe in Usquert weet of het droog blijft. Vraag het hem.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Ypie Boekema",
+  "text": "Vraag niet naar de tijd. Dan krijg je het weer.",
+  "scene": "h5-ypie"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Westenwind. Vijf. Een beetje druilerig.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "De zwaluwen vliegen laag. Dat is nooit goed. Maar ze vliegen vrolijk.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dus dat is...",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Een beetje druilerig. Na de middag.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Vorig jaar was het ook een beetje druilerig. Toen is mijn schuur weggewaaid.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat is storm.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Dat zeg ik. Een beetje druilerig.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Niet slecht. Je kunt het zo weer.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Eelko heeft de grote maaier. Hij noemt hem Gerrit. Eelko wil jullie vandaag toch spreken.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een maaier met een naam.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Boer Foppe",
+  "text": "Alles heeft hier een naam. Behalve het weer. Dat heet gewoon weer.",
+  "scene": "h5-weer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "Dit is Dame Ludmilla. En dat is Gerrit. De rooier heet Hans, maar die wil nu niet praten.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "Een machine die een naam heeft, breekt minder vaak. Dat is mijn ervaring.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "De rest heeft nog geen naam. Die breekt.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "Foppe belde: er ligt gras op Zeldenrust dat eraf moet. Dat doe ik. Jullie geven een ochtend je handen.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "Hek open, hek dicht. Ludmilla gaat niet door een gesloten hek. Ze is netjes opgevoed.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hek open.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "En aan het eind van de zomer is het Oogstfeest. Mintje wil jullie spreken. Dat doet ze niet voor iedereen.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Eelko",
+  "text": "De bietenkoningin. Ze is eenentachtig en ze is de enige die het weet. Vraag het haar.",
+  "scene": "h5-loonwerker"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Dit is de goede plek. Het erf is breed en de wind komt van de dijk.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Ik ben koningin geweest in 1962. Dat blijft. Ik wil dat het feest bij jullie is.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Bij ons?",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Het Oogstfeest is er elk jaar. Ook als het regent. Dan feest het binnen.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Geesje de eieren. Anneke, uw moeder, de soep. De buren de rest. Niemand zegt dat hij komt. Iedereen komt.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Tweehonderd is te weinig. Maar ze staan erbij.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De bank is zwaar.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Dat is een goede bank. Niet slecht.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Mintje",
+  "text": "Hindrik zou dit mooi vinden. Hij zei het nooit. Hij liep gewoon langer rond.",
+  "scene": "h5-oogstfeest"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Marten",
+  "text": "Even stil. Ik heb een fluitje en ik gebruik het.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Ja, goed zo.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Albert Teuben",
+  "text": "Marten fluit al dertig jaar op ons veld. Hij ziet meestal niets.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Marten",
+  "text": "Ik zie genoeg. Ik zag dat Tessa viel. Of ze duwde. Dat heb ik niet gezien, dus het is geen penalty.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Zij kreeg de bal.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Marten",
+  "text": "Dan is het een corner. Of een doelpunt. Ik kijk even.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Albert Teuben",
+  "text": "Het klopt nooit. Dat is een beetje de lol.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Ja, goed zo.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Marten",
+  "text": "Eppo, je zegt het weer. Is het goed of is het niet goed?",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Marten",
+  "text": "Ik zag het niet. Dus het is een goal.",
+  "scene": "h6-scheids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Wat mag het zijn? Hier geldt één regel: wie wint, betaalt niet.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Marten zei van wel. Dat is genoeg.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Ja, goed zo.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Eppo bedoelt: twee fris. En een sap voor de ster.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Voor haar het sap.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Zaterdag het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Ik. Dat doe ik altijd. Daar betalen ze mij voor.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Albert Teuben",
+  "text": "Ze betaalt niets. Ze doet het gewoon.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Dat bedoel ik. En in Bedum heeft de toren een boete gekregen.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Harmke",
+  "text": "Voor scheef staan. Jantina staat de hele dag voor de deur. Zeg het maar niet tegen haar.",
+  "scene": "h6-cafe"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "Kijk. Kijk goed. Een boete voor de toren. Voor scheef staan.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "De Commissie Standplaatsen Noord. Afwijking van de loodlijn. Dertien procent.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dertien procent.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "De toren staat al eeuwen zo. En hij staat nog.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "J. Terpstra, voorzitter. In viervoud. Zes weken bezwaar.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "Dat noemen ze een grap. Maar ik betaal niets.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hij staat prachtig. Scheef.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "Dat zeg ik al drie dagen. Jij mag hier blijven staan.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jantina",
+  "text": "Bezwaar is ingediend. Hij blijft staan. Niet slecht.",
+  "scene": "h7-toren"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Dag. Jurrien. Ik heb het vervoer van de bieten in de Veenkoloniën.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Dit zijn de eerste. De rest komt vanavond.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Veel bieten?",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Tien kilometer kanaal, geen bochtje. Dat is mooi. Dat vinden wij.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Veertig ton. Het kanaalfeest is er elk jaar, ook als er geen kanaal was.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Er is een kanaal.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Dat is toeval. Zo gaat het hier met veel dingen.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Waar gaan jullie heen? Bourtange? Over Ter Apel. Daar wacht een man met kartonnen kanonnen.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Jurrien",
+  "text": "Neem de lange weg. De korte heeft een bruggetje dat niet gelooft in vrachtwagens.",
+  "scene": "h14-kanaal"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Goidag. Dit is Gea. Zij heeft de sleutel van het veld en een mening.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Gea",
+  "text": "Mijn veld. Mijn gras. Jullie kanonnen staan op de middenstip.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Een kanon heeft een middenstip nodig.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Gea",
+  "text": "Een kanon heeft een rode kaart nodig.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Vijftien. Ik had er zestien, maar één is nat geworden.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Karton wordt nat.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Gea",
+  "text": "Net als Berend. Hij wist het niet.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Gea",
+  "text": "Er komt niets. Foppe heeft me gebeld. Een beetje druilerig.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat is storm.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Gea",
+  "text": "Dat weet ik. Ik heb de kanonnen daarom naar de kant gezet.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Wij gaan met de bus. Stap in. Nul krassen. Op de heenweg.",
+  "scene": "h14-terapel"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Moi, stamgast. Dezelfde plek als altijd?",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Dat zeggen de meeste stamgasten de eerste keer.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Dan ben je een stamgast in wording. Ik ben Hettie en ik tel alles wat aan boord gaat.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Ik run niks. Het water bepaalt. Ik fluit alleen.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wanneer vaart de boot?",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Als het water er is. Over een uur, of over zes.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Het water komt weer. Het komt altijd weer.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Daar achter, bij de afslag. Zeg tegen de kip dat ik jullie stuur.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Welke kip?",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Je ziet hem vanzelf.",
+  "scene": "h9-pont"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Zie je dat stuk kade? Iedereen loopt eromheen.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Daar zit de kip. Zij bestuurt de haven.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een kip.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Sinds begin deze zomer. Eerst was het gewoon een kip.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Nu loopt het schip pas uit als zij een kant op kijkt. Dat klopt altijd.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "De haven heeft nooit meer files gehad. Niemand nam haar aan: zij kwam binnen en niemand stuurde haar weg. Dat is hier een benoeming.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "De kip is ook niet te omkopen. Jelle heeft het geprobeerd. Met mais.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Zij at de mais op en keek de andere kant op.",
+  "scene": "h9-kip"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Veertig.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Euro. Voor de kist. Bram, de afslager, zegt alleen bedragen.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een hand?",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Twee vijftig.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Zestig.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat was een glimlach.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Honderd. Dat is wat het kost als je de kist laat vallen. Vandaag is het zes en dertig.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Eén keer garnalen, nul keer klagen. Negen.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dankjewel.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Bram",
+  "text": "Eén vijftig.",
+  "scene": "h9-afslag"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Dat was gisteren. Vandaag ligt er een zandbank.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een zandbank.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Hij zet zichzelf op de kaart. De loods heeft het niet bijgehouden.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hij heeft een bordje.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Dat heeft de zandbank zelf neergezet.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Deze wel. Kijk maar naar de meeuw.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Eb.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Zo noemen wij het. Veel plezier met varen.",
+  "scene": "h9-zandbank"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "Moi. Menno, van de reddingspost. Jullie zijn van Dijkstra, de heli.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "Ik ken ze bij naam. Die rode is Gerrit. Die groene is Gerrit twee.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Waarom Gerrit?",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "De eerste heette zo. De tweede lijkt op hem.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "Dan mis ik hem. Een jaar lang. Daarna komt er een nieuwe.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "Ik zet de vlag omhoog en ik tel de meeuwen. Meeuwen zeggen of het veilig is.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "En de wind?",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "Die zegt niks. Die doet het gewoon.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Menno",
+  "text": "Doe maar. De boei wacht.",
+  "scene": "h9-reddingspost"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Goedemorgen. Sipke, wadgids. Volgens mij gaan jullie het wad op.",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij heeft hij gelijk gehad. Hij heeft altijd gelijk.",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wat gaan we doen?",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij lopen we een eindje met de eb mee. Ik zeg het bij elke stap.",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij wel. En het is altijd zo geweest.",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Altijd?",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij is \"altijd\" een groot woord. Maar ik heb het nog nooit fout gehad.",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Dan komen wij terug. Volgens mij.",
+  "scene": "h9-wadgids"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij liggen ze er al sinds vanochtend. Ze doen niks.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij zijn ze dat ook. Niet aaien. Niet roepen. Niet dichterbij dan dit.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik doe niks.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Voor de zekerheid.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij is dat het slimste wat ik vandaag zag.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Het is eb. Volgens mij is dat het geluid.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mooi.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Sipke",
+  "text": "Volgens mij heb ik dat nog nooit een toerist horen zeggen.",
+  "scene": "h9-zeehonden"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Egbert",
+  "text": "Truus, dat zijn de nieuwe jongelui. Zeg maar gedag.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Egbert",
+  "text": "Egbert, dijkgraaf. Ik beheer de dijk. En Truus.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Truus is een schaap.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Egbert",
+  "text": "Truus is mijn adviseur. Ze zegt of de dijk goed ligt.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Egbert",
+  "text": "Niks. Dat is goed. Als ze zegt, moet ik schrikken.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "En het water?",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Egbert",
+  "text": "Truus houdt het in de gaten. Ik houd Truus in de gaten.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Egbert",
+  "text": "De dijk ligt er al vijfhonderd jaar. Truus pas twee. Maar ze leert snel.",
+  "scene": "h9-dijkgraaf"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Moi, stamgast. Ook aan het wachten op het veer?",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Wachten is een vak. Je moet het doen zonder ongeduld.",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Waar wachten we op?",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Op het getij, op het veer en op de zon. In die volgorde.",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Sinds Lauwersoog. Dat is veertig jaar, als je de pauzes meetelt.",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Zitten mag. Een stamgast zit altijd.",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mooi hier.",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "stemkeuze",
+  "speaker": "Hettie",
+  "text": "Dat valt pas op als je er een tijdje zit.",
+  "scene": "h9-veer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Rikus",
+  "text": "Moi, Nachtstreek. Aan de rand van het land is het vannacht heel stil. Ik zeg niks.",
+  "scene": "h9-vogelhut"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mooi.",
+  "scene": "h9-vogelhut"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Negen.",
+  "scene": "h9-vogelhut"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik tel altijd mee.",
+  "scene": "h9-vogelhut"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Rikus",
+  "text": "Het water komt weer. Het komt altijd weer. Slaap lekker, Grunn.",
+  "scene": "h9-vogelhut"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik blijf nog even.",
+  "scene": "h9-vogelhut"
+ }
+]

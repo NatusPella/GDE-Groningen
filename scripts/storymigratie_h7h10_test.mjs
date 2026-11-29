@@ -25,6 +25,7 @@ const WADDEN = ['h9-pont', 'h9-kip', 'h9-afslag', 'h9-zandbank', 'h9-reddingspos
 const NIEUW = ['h7-wijziging', 'h8-rubberboot', 'h10-lamp', 'h10-euroborg', 'h10-bestelling'];
 
 // de volgorde van de stappen in de laatste uitgebrachte versie (v0.66.0, vóór de hoofdstuklijn; J1 stond tussen M12 en M13): daar komen de oude saves vandaan
+import { ORDER as U40_ORDER } from '../game/js/u40_kennismaking_data.js';
 const OUD = 'M00 M01 M02 N1 N2 N3 N4 W1 M03 M04 M05 M06 M07 M08 N10 N8 T1 M09 N5 K1 M10 A1 N11 N12 N6 N7 T2 M11 K2 M12 J1 M13 K3 M14 J2 W2 T3 M15 M16 A2 J3 M17 J4 M18 N9 J5 M19 J6 V1 V2 V3 T4 M20 M21 F1 M22 F2 M23 M24 M25 M26 F3 F4 F5 E M27 M28 M29 T5 M30 F6'.split(' ');
 ok(new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)) && STEPS.filter((s) => !OUD.includes(s.id) && !HOGELAND_NIEUW.includes(s.id) && !isAgentStep(s.id) && !s.id.startsWith('h9-')).map((s) => s.id).sort().join() === ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen', 'h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord', 'D1', 'D2', 'D3', 'Z1', 'Z2', 'Z3', 'L1', 'L2', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'h12-henk', 'h13-bankje', 'h14-perron', 'h15-horloge', 'h15-jas', 'h15-brief', 'h16-oudwoude', ...NIEUW].sort().join(), 'elke stap van de uitgebrachte versie bestaat nog, precies één keer; nieuw sinds toen zijn alleen de stappen van H1 tot en met H3 en H4 tot en met H6, de vervoersstappen D1 tot en met D3, de stappen van water (Z1 tot en met Z3) en lucht (L1, L2) en de vijf van deze ronde');
 
@@ -96,7 +97,7 @@ for (const [laatste, verwacht, naam] of VERWACHT) ok(na(laatste) === verwacht, n
 {
   const st = stand(OUD.indexOf('N7') + 1);
   const gezien = [];
-  for (let q = volgende(st), g = 0; q && q.id !== 'K2' && g++ < 20; q = volgende(st)) { gezien.push(q.id); voltooi(st, q); }
+  for (let q = volgende(st), g = 0; q && q.id !== 'K2' && g++ < 40; q = volgende(st)) { gezien.push(q.id); voltooi(st, q); }
   ok(gezien.join() === 'T2,V1,h6-bord,V2,V3,D1,D2,h7-wijziging,D3', 'een save na N7 speelt T2, de voetbalaanloop, de dienst en M11 in die volgorde', gezien.join());
 }
 

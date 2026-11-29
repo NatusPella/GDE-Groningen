@@ -24,6 +24,9 @@
 // commit. H11 to H16 and the slot are live since 28-11 (#1380 to #1387); old saves are read in the order of the release before the
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
+import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
+import { u40Plan } from './u40_kennismaking_data.js';
+
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
 export const CHAPTERS = {
@@ -81,6 +84,7 @@ export const STORY_STEPS = [
   s('h3-borrel', 3, 'stad', 'Ga naar de borrelcommissie in het Ebbingekwartier.', 'De studentenvereniging met een verbazingwekkend serieuze borrelcommissie bestelt tweehonderd eierballen, onder voorwaarde van een wagen.', 'Floris Veltman', 'De eerste klant gelooft in een wagen die er nog niet is.', {}),
   s('h3-concierge', 3, 'stad', 'Laat je affiche stempelen bij het prikbord van de Oosterpoort.', 'De conciërge met een eigen regeringsstijl hangt het eerste affiche van het duo naast dat van Us Mem Snacks.', 'Mevrouw Boelens', 'Het eerste affiche van het duo hangt, naast dat van Jelle.', {}),
   s('h3-plantsoen', 3, 'stad', 'Eet friet op een deken in het Noorderplantsoen.', 'Een rustige scène van Tammo en Tessa; de buurvrouw met het vergrootglas meet de afstand en leest de bordjes van de Commissie.', 'Mevrouw Wiersma', 'De Commissie heeft ook de ijskar bij de vijver gekocht, en Tammo en Tessa komen dichter bij elkaar.', {}),
+  ...u40Plan(s), // 40-uurbrief 29-11: speelbare gewone dagen (u40_kennismaking_data.js)
   s('N8', 3, 'stad', 'Eet een avond bij Oma Trijntje.', 'Oma Trijntje legt 1953 en de Snackprijs uit als een gerecht van vijf ingrediënten en vijf vrienden (nog geen geheim).', 'Oma Trijntje', 'Oma Trijntje won in 1953 de Snackprijs, Jelles oma werd tweede, en het prikbord heeft vijf namen.', move),
 
   // ---- H4 Het eerste Noorden
@@ -92,6 +96,11 @@ export const STORY_STEPS = [
   s('N6', 4, 'waddenkust', 'Hengel een dag op het water bij Klaas.', 'Een rustige dag aan het water; Klaas leert hen hengelen.', 'Klaas', 'Hengelen is een rustig vak aan het water.', { ...keep, unlocks: 'hengelen' }),
   s('N5', 4, 'waddenkust', 'Bezoek hoeve Zeldenrust bij Oom Hindrik op de Waddendijk.', 'Tessa melkt, Tammo valt in de sloot; Oom Hindrik wijst naar de dijk: Doar achter is niks meer.', 'Oom Hindrik', 'Oom Hindrik heeft een hoeve en zoekt een nieuwe boer.', rewrite),
   s('h4-aaltje', 4, 'waddenkust', 'Ga naar het erf: Tante Aaltje heeft stoelen neergezet.', 'Oom Hindrik is naar Huize Waddenzicht; Tante Aaltje zet twee stoelen op één bank (Jullie zien er goed uit. We zijn collega\'s. Natuurlijk.) en Beppe belt Tammo, die ontkent.', 'Tante Aaltje', 'De provincie is open en Oom Hindriks erf zoekt een nieuwe boer.', { unlocks: 'provincie' }),
+  s("h4y-markt", 4, "hogeland", "Loop naar de boerenmarkt op het dorpsplein van Warffum.", "Tante Aaltje staat met een kraam op het plein en kan hulp bij het wegen gebruiken; het besluit eist alles per gram.", null, "Wie in Warffum verkoopt, moet op de gram wegen.", {}),
+  s("h4y-kraam", 4, "hogeland", "Weeg drie rondes af bij de boerenmarktkraam.", "Speelblok: kaas, aardappelen en bessen wegen op de gram (bijbaan Boerenmarktkraam).", null, "Tante Aaltje vertrouwt jullie met haar kraam.", {}),
+  s("h4y-eieren", 4, "hogeland", "Ga naar Geesje bij de pastorie.", "Geesje laat haar eieren zien en zegt dat eerst de melk weg moet en de buren soep koken.", null, "Geesjes eieren zijn de beste van het Hogeland.", {}),
+  s("h4y-melk", 4, "hogeland", "Rij drie melkritten met de tankwagen.", "Speelblok: melk ophalen en op tijd afleveren (bijbaan Melkrijder).", null, "De melk van het dorp komt aan.", {}),
+  s("h4y-soep", 4, "hogeland", "Breng drie rondes soep rond per fiets.", "Speelblok: soep rondbrengen zonder te knoeien (bijbaan Soepkoerier Zoep).", null, "Na het besluit koken de buren voor elkaar.", {}),
 
   // ---- H5 Het erf (boer)
   s('h5-notaris', 5, 'hogeland', 'Hoor bij de notaris de akte van de schenking.', 'Oom Hindrik schenkt de hoeve aan Tammo en Tessa die zijn koeien begreep; hij overlijdt niet.', 'de notaris', 'De hoeve is van hen.', {}),
@@ -172,11 +181,27 @@ export const STORY_STEPS = [
   s('M08', 11, 'stad', 'Haal het recept op bij Oma Trijntje.', 'Oma: Wat jullie de hele zomer droegen, is mijn recept.', null, 'Het recept is het hart van de snackwagen.', move),
   s('h11-mem', 11, 'stad', "Lees de eerste appjes van Mem op Tessa's telefoon.", 'Mem appt Tessa voor het eerst; Tessa verzwijgt het, geen ruzie.', 'Mem', 'Mem is Jelles oma en geen vijand.', {}),
   s('h11-inschrijving', 11, 'stad', 'Schrijf in voor de Snackprijs.', 'Jelle stempelt zelf hun inschrijving met een kleine zucht.', null, 'De Snackprijs nadert en Jelle zit achter het loket.', {}),
+  s("h11y-plan", 11, "stad", "Ga naar Oma Trijntje aan de Noorderhaven.", "Oma legt het ingrediëntenplan uit: eieren, meel, zout, mosterd en vet, elk van een vriend; Jelle koopt alles op wat in een zak zit.", null, "Het recept komt van vijf ingrediënten van vijf vrienden.", {}),
+  s("h11y-meel", 11, "oldambt", "Rij drie rondes balen voor het meel van Roelfien.", "Speelblok: hooibalen vervoeren zonder verlies (bijbaan Balenrit).", null, "Het meel van Roelfien is binnen.", {}),
+  s("h11y-zout", 11, "waddenkust", "Vaar twee keer met het veer voor het zout van Klaas.", "Speelblok: op tijd overvaren en netjes aanleggen (bijbaan Veerdienst Lauwers).", null, "Het zout van Klaas is binnen.", {}),
+  s("h11y-mosterd", 11, "westerkwartier", "Vaar twee keer met het binnenvaartschip voor de mosterd.", "Speelblok: een schip van kade naar kade brengen (bijbaan De Drie Zusters).", null, "Alle vijf de ingrediënten zijn binnen, de mosterd over water.", {}),
+  s("h11y-proef", 11, "stad", "Ga naar Beppe voor de proefbak.", "Een blinde proeverij: Beppe, Oma en Geesje proeven vier schaaltjes eierballen.", null, "Oefenen tot je smaakt wat je bedoelt.", {}),
+  s("h11y-koken", 11, "stad", "Werk twee rondes bij de robotkok van Niemeyer.", "Speelblok: een robotkok door zijn recept leiden (bijbaan Robotkok Niemeyer).", null, "Een recept volgen is geen eierbal maken.", {}),
+  s("h11y-serveren", 11, "stad", "Bedien drie rondes op het studentenfeest.", "Speelblok: de juiste drankjes schenken voor de gast ongeduldig wordt (bijbaan Bediening op het studentenfeest).", null, "De bediening telt mee bij de jury.", {}),
+  s("h11y-jury", 11, "stad", "Ga naar het Loket voor de jurylijst.", "Mevrouw Hoving en een jurylid leggen uit wat de jury beoordeelt: smaak, korst, vulling, bediening, uitstraling.", null, "De jury van de Snackprijs geeft vijf cijfers.", {}),
+  s("h11y-brief", 11, "stad", "Luister naar de omroeper op de Grote Markt.", "Hayo leest Jelles brief voor: bakken in de open lucht kost een vergunning, formulier veertien-B, drie stempels.", null, "Jelle blokkeert bakkers met vergunningen.", {}),
+  s("h11y-vergunning", 11, "stad", "Help drie bezoekers bij het Loket.", "Speelblok: een bezoeker door formulier, wachtrij en stempel loodsen (bijbaan Het Loket).", null, "Wie het Loket kent, haalt zijn stempels.", {}),
 
   // ---- H12 De bal (live: de bal onder het doek, het plan bij Henk en de kraak, de slotmotor; de kraak zelf blijft zoals hij was)
   s('h12-hoving', 12, 'stad', 'Bezoek mevrouw Hoving in het museum.', 'De Gouden Eierbal staat in het museum; wie hem bewaart, tekent de uitslag, en zij gaat op reis.', 'Mevrouw Hoving', 'De Gouden Eierbal is te zien in het museum.', {}),
+  s("h12y-bus", 12, "stad", "Rij drie ritten met de museumbus.", "Speelblok: een oude museumbus voorzichtig naar de tentoonstelling rijden (bijbaan Museumbus).", null, "De straten rond het museum zijn bekend.", {}),
   s('M04', 12, 'stad', 'Kijk van boven naar het museum.', "Kieken van boven: Bert is al bekend; de bal-lijn begint pas als je Oma's 1953 kent.", null, 'Het museum is van boven te bekijken.', move),
+  s("h12y-bewaking", 12, "stad", "Ga naar de bewaker bij het museum.", "De bewaker zegt dat het alarm drie minuten na hem afgaat en dat hij dan koffie drinkt.", null, "Het alarm gaat drie minuten na de bewaker af.", {}),
   s('h12-henk', 12, 'stad', 'Bouw met Henk Pol het plan.', 'Henk bouwt het plan; Tammo houdt de ladder, Tessa de plattegrond.', 'Henk Pol', 'Het plan heeft een ladder en een plattegrond.', {}),
+  s("h12y-omroep", 12, "stad", "Ga naar Garage Knalpot en luister naar de radio.", "Jelle belt in bij Nachtstreek en zegt dat de bal bij hem is; Henk wil de route oefenen.", null, "Jelle zegt op de radio dat hij de bal heeft.", {}),
+  s("h12y-wolkenhal", 12, "stad", "Werk drie rondes bij de Wolkenhal.", "Speelblok: de toegang regelen bij een datahal met bewakers, dozen en een slagboom (bijbaan Wolkenhal Zernike).", null, "Je weet waar een bewaker naar kijkt.", {}),
+  s("h12y-route", 12, "stad", "Rij drie taxiritten om de route te oefenen.", "Speelblok: klanten veilig en vlot door de stad rijden (bijbaan Grunn Taxi).", null, "De route van het museum naar Haren is bekend.", {}),
+  s("h12y-oogtv", 12, "stad", "Rij drie rondes voor Radio Noordkust.", "Speelblok: een camerabus naar drie plekken rijden en live in beeld komen (bijbaan Radio Noordkust).", null, "Tammo en Tessa antwoorden Jelle op de radio.", {}),
   s('M06', 12, 'stad', 'Kraak het museum.', 'De vitrine is al leeg: Tige tank! - J.; Joost komt drie minuten te laat voor het alarm.', 'Joost Ensing', 'Jelle heeft de bal echt.', move),
 
   // ---- H13 De provincie rond
@@ -241,6 +266,12 @@ export const STORY_STEPS = [
   s('M30', 'nazomer', 'westerwolde', 'Speel het proefbeleg.', 'Golf-loopbaan; het Beleg als feest.', null, 'Het Beleg is een feest.', keep),
   s('F6', 'nazomer', 'stad', 'Hang de kaart op het luik.', 'Endgame: de standplaatsenkaart.', null, 'De standplaatsenkaart groeit.', keep),
 ];
+
+// De twintig loopbaandiensten van H6, H7, H8 en H10 (storysteps_loopbanen.js): elk blok achter de laatste stap van zijn hoofdstuk.
+for (const blok of Object.values(PLAN_BLOKKEN)) {
+  const last = STORY_STEPS.map((x) => x.ch).lastIndexOf(blok[0].ch);
+  STORY_STEPS.splice(last + 1, 0, ...blok);
+}
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

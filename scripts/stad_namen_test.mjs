@@ -15,9 +15,9 @@ const ok = (voorwaarde, wat) => { if (!voorwaarde) { console.log('FAIL ' + wat);
 
 // 1. Horeca: de getoonde naam komt uit CAFE_NAMES, nooit uit de OSM-rij.
 const horeca = src('horeca.js');
-ok(/name: cafeName\(h\)/.test(horeca), 'horeca.js: de getoonde naam komt uit cafeName()');
+ok(/get: \(\) => cafeName\(s\)/.test(horeca), 'horeca.js: de getoonde naam komt uit cafeName() (via het register en de zaak in de wereld)');
 ok(!/name: [^,\n]*\bf\.own\b/.test(horeca), 'horeca.js: geen f.own als getoonde naam');
-ok(/const CAFE_NAMES = \[/.test(horeca), 'horeca.js: de lijst met verzonnen namen bestaat');
+ok(/horecaNaamBij/.test(horeca) && /export const NAMEN = \[/.test(src('horecanamen.js')), 'horecanamen.js: het register met verzonnen namen bestaat en horeca.js gebruikt het');
 
 // 2. Garages: idem via siteName() met de verzonnen keten.
 const garages = src('garages.js');

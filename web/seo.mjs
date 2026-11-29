@@ -1,3 +1,4 @@
+// Since 29-11 (owner: "Downloadpagina eerst") the Pages root is a choice page (web/start/index.html) and the game lives under play/.
 // Findability of the Pages build (owner feedback 29-11: "bij Google vind je de rest niet"): static head tags for the
 // game page, the sitemap and robots.txt. Pure: no files, no network; web/build.mjs writes the results and
 // scripts/download_page_test.mjs checks them. Only static meta: nothing is fetched, the image is a file in the repo.
@@ -12,15 +13,15 @@ export const GAME_PAGE = {
   title: 'GDE Groningen – Zomer vol misdaad',
   description: 'GDE Groningen: Zomer vol misdaad. Een gratis open-wereld-komedie in een low-poly Groningen. Speel direct in je browser of download de volledige versie voor Windows, macOS, Linux en Android.',
 };
-export const DOWNLOAD_PAGE = {
-  title: 'Download GDE Groningen – Windows, macOS, Linux en Android',
-  description: 'Download GDE Groningen: Zomer vol misdaad voor Windows, macOS, Linux of Android. Sneller laden, offline spelen en Samen spelen. Of speel direct in je browser, zonder installatie.',
+export const START_PAGE = {
+  title: 'GDE Groningen – Zomer vol misdaad: speel in je browser of download',
+  description: 'GDE Groningen: Zomer vol misdaad, een gratis open-wereld-komedie in een low-poly Groningen. Speel direct in je browser, of download de volledige versie voor Windows, macOS, Linux of Android: sneller laden, offline spelen en Samen spelen.',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const abs = (site, p) => site + p;
 
-// The block of tags for one page. path = '' (game page) or 'download/'. The title tag itself stays where it is.
+// The block of tags for one page. path = '' (the choice page on the root) or 'play/' (the game). The title tag itself stays where it is.
 export function headTags({ site = SITE_URL, path = '', title, description, withTitle = false } = {}) {
   const url = abs(site, path);
   const lines = [];
@@ -48,7 +49,7 @@ export function headTags({ site = SITE_URL, path = '', title, description, withT
 
 // Replaces the existing description meta of the game page by the full block (title and viewport stay).
 export function applyToGamePage(html, { site = SITE_URL } = {}) {
-  const tags = headTags({ site, path: '', ...GAME_PAGE });
+  const tags = headTags({ site, path: 'play/', ...GAME_PAGE });
   const re = /<meta name="description"[^>]*>/;
   if (!re.test(html)) throw new Error('index.html: description meta not found');
   return html.replace(re, tags).replace(/<title>[^<]*<\/title>/, `<title>${esc(GAME_PAGE.title)}</title>`);
@@ -56,7 +57,7 @@ export function applyToGamePage(html, { site = SITE_URL } = {}) {
 
 export function sitemapXml({ site = SITE_URL, lastmod } = {}) {
   const u = (p, prio) => `  <url><loc>${abs(site, p)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}<priority>${prio}</priority></url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u('', '1.0')}\n${u('download/', '0.8')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u('', '1.0')}\n${u('play/', '0.9')}\n</urlset>\n`;
 }
 
 // Note: crawlers only read robots.txt at the root of a domain; on a project page (/GDE-Groningen/) it is a

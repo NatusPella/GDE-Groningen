@@ -73,13 +73,13 @@
   {
    "id": "veld-2",
    "naam": "Neerwold",
-   "x": -660.4,
-   "y": 8559.9,
+   "x": -900.4,
+   "y": 8379.9,
    "heading": 0,
    "lengte": 420,
    "breedte": 80,
-   "afstandEelde": 2800,
-   "rand": 1809
+   "afstandEelde": 3098,
+   "rand": 1757
   },
   {
    "id": "veld-3",

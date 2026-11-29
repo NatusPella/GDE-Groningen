@@ -9,6 +9,40 @@ Vraag van de eigenaar: "zitten we al op 40 tot 80 uur gameplay?" Dit document an
 3. **100 procent** (alles tot het hoogste niveau: alle 19 loopbanen rang 6, alle 52 bijbanen niveau 5, alle verzamelingen): typisch ca. 210 uur (135 tot 340). Dat is grind en geen speelduur: de bijbaanniveaus (70 uur) en loopbaanrang 6 (44 uur) zijn samen meer dan de helft. Zonder die twee: ca. 95 uur.
 4. **Het geld loopt vast aan het eind en is nul in het midden:** het verhaal betaalt samen 24.400 euro, waarvan 59 procent in H13 tot en met H16; H6, H7, H8 en H10 betalen niets. Wie alleen het verhaal speelt, koopt zijn eerste auto na 2,4 uur en zijn eerste perceel na 11,7 uur (zie geldcurve). Geen onoverkomelijke grind, geen eindeloos geld bij een gemengde speler; wie alleen bijbanen doet, heeft na 113 uur 71.000 euro over en komt niet aan een sink.
 
+## Stand na de loopbaandiensten H6, H7, H8 en H10 (29-11, gatenlijst punt 1)
+
+De vier dunste hoofdstukken hebben samen **twintig speelbare diensten** gekregen (`game/js/storyarc_loopbanen.js`, scènes in `docs/verhaal/nieuw/09-script-u40-loopbanen.md`): per stap naar de plek, een opdrachtscène, dan de rondes van een bestaande bijbaan, treinritten, wedstrijden of trainingen van de voetbalcarrière (doeltype `dienst`, `story.js`), en een afrekening met rangmoment. Geen nieuwe engine: de bijbaan betaalt en geeft loopbaanpunten zoals altijd. Het model rekent per ronde de duur van de bijbaan uit `scripts/loopbaan_balans_test.mjs` plus 30 procent voor terugkeren en afrekenen (`DIENST_EENHEID` in `scripts/lib/playtime_model.mjs`; boerderij 13 minuten, zeeschip en binnenvaart 9, een carrièrewedstrijd 13, een training 3,3, een treinrit 5).
+
+| Stap | Hoofdstuk | Doel | Scène | Reizen | Actie | Min | Typisch | Max |
+|---|---|---|---|---|---|---|---|---|
+| h6x-training | 6 | 3 x training | 0,7 | 0 | 10 | 5 | 11,7 | 21,3 |
+| h6x-oefenduel | 6 | 1 x wedstrijd | 0,7 | 0 | 13 | 7,5 | 14,7 | 23,3 |
+| h6x-folders | 6 | 3 rondes krantenwijk | 0,8 | 9 | 11 | 9 | 21,8 | 40,6 |
+| h6x-kantine | 6 | 3 rondes fietssoep | 0,6 | 0 | 11 | 5,5 | 12,6 | 23,2 |
+| h6x-bekerduel | 6 | 2 x wedstrijd | 0,7 | 0 | 26 | 14,5 | 27,7 | 43,3 |
+| h7x-spoor | 7 | 2 x trein | 0,7 | 0 | 10 | 4,5 | 11,7 | 21,3 |
+| h7x-schoolrit | 7 | 3 rondes schoolrit | 0,7 | 0,1 | 13 | 6,5 | 14,8 | 26,1 |
+| h7x-nachttaxi | 7 | 3 rondes taxinacht | 0,6 | 0 | 13 | 6,5 | 14,6 | 25,7 |
+| h7x-lijn | 7 | 3 rondes lijn | 0,7 | 9 | 15 | 11,5 | 25,7 | 45,5 |
+| h7x-dienstrooster | 7 | 4 rondes lijn | 0,7 | 0 | 20 | 10,5 | 21,7 | 36,6 |
+| h8x-rondvaart | 8 | 3 rondes rondvaart | 0,8 | 9 | 15 | 11,5 | 25,8 | 45,6 |
+| h8x-tour | 8 | 3 rondes rondvaarttour | 0,7 | 0 | 24 | 12,5 | 25,7 | 42,3 |
+| h8x-veer | 8 | 3 rondes veerdienst | 0,7 | 9 | 18 | 13 | 28,7 | 50,5 |
+| h8x-wad | 8 | 2 rondes zeeschipwad | 0,7 | 0 | 18 | 10,5 | 19,7 | 31,3 |
+| h8x-binnenvaart | 8 | 3 rondes binnenvaart | 0,7 | 1 | 27 | 16 | 29,7 | 51,2 |
+| h10x-bieten | 10 | 3 rondes bietenoogst | 0,7 | 9 | 13,5 | 11,5 | 24,2 | 44,5 |
+| h10x-balen | 10 | 3 rondes balenrit | 0,6 | 0 | 13 | 6,5 | 14,6 | 25,7 |
+| h10x-boerderij | 10 | 3 rondes boerderij | 0,7 | 0 | 39 | 18,5 | 40,7 | 63,3 |
+| h10x-stand | 10 | 3 rondes snackoverlast | 0,7 | 9 | 16,5 | 11,5 | 27,2 | 47,4 |
+| h10x-feest | 10 | 3 rondes studentenfeest | 0,6 | 0 | 18 | 9,5 | 19,6 | 33,2 |
+| **Som (20 stappen)** | | | | | | **202,0** | **432,9** | **741,9** |
+
+Het hoofdverhaal tot en met het slot gaat daarmee van **16,0 naar 23,2 uur typisch** (minimum 5,7 naar 9,1, maximum 35 naar 47,3): +7,2 uur typisch voor een doel van +6,7 (+3,4 uur minimum, +12,4 uur maximum voor de twintig stappen). Met nazomer 24,1 uur; verhaal plus wat een gewone speler meepakt 58,4 uur (31,9 tot 105,5); alles halen 215,7 uur. Per hoofdstuk (typisch, minuten): H6 30 naar 119, H7 57 naar 147, H8 47 naar 176, H10 60 naar 187. Het tekort tegen de bijbel (40 uur) is daarmee van 24 naar ca. 17 uur: gatenlijst punt 2 tot en met 5 staan nog open.
+
+**Waar de onzekerheid zit:** de duur per ronde is een raming uit de balanstest (een mens die vlot speelt is sneller, een speler die faalt of zoekt trager); reizen tussen de stappen (9 minuten voor een lange rit, zoals elders in het model) zit in H6, H7 en H8 een paar keer in; de stappen zijn **niet gespeeld**, alleen gemodelleerd, getest en in de regie gecontroleerd.
+
+**Geld:** de diensten betalen geen verhaalgeld maar het gewone bijbaanloon en de loonfactor van het vak (loopbaan.js); de verhaalgeldkromme (24.400 euro) verandert niet. H6, H7, H8 en H10 betalen nu dus 20 stappen lang het vrije inkomen van een bijbaan (de bedragen per vak staan in `loopbaan_balans_test.mjs`) en niets uit het verhaal; dat sluit aan op de bedoeling van gatenlijst punt 7 (minstens betaald werk in deze hoofdstukken) zonder de curve te verhogen.
+
 ## Methode
 
 Per stap in `STEPS` (storyarc.js, 104 live stappen) en `STORY_STEPS` (storysteps.js, 107 stappen in het plan; drie, `h5-notaris`, `h5-ypie` en `h6-invaller`, zijn nog niet live en krijgen een ruwe raming) is de tijd de som van:
@@ -355,3 +389,50 @@ Dit rapport voegt niets spelerzichtbaars toe. De modelkeuzes volgen het bestaand
 - `scripts/lib/playtime_missions.json`: de missiegegevens uit de echte kaart (`scripts/playtime_extract.mjs`, vraagt `data/cache/province`).
 - `scripts/lib/playtime_table.json`: de duurtabel per stap (`node scripts/playtime_build.mjs --write`).
 - `scripts/playtime_table_test.mjs`: de test (nieuwe stap zonder duur is rood).
+
+## Aanvulling 29-11 (40-uurbrief): H4, H11 en H12 met speelbare stappen
+
+Gebouwd door de agent van H4, H11 en H12 (branch u40-h4h11h12-29-11): 21 nieuwe stappen met de voorvoegsels h4y-, h11y- en h12y- (bron: `game/js/storyarc_u40_h4h11h12.js`, scènes in `docs/verhaal/nieuw/09-script-u40-h4h11h12.md`). Acht zijn korte reisscènes (2 tot 3 minuten), dertien zijn **bijbaanblokken**: de stap is klaar na een aantal voltooide rondes van een bestaande bijbaan (`goal.rounds`, `story.js` GOALS.sideJob). Het model telt per ronde de bestaande ronde-tijd van een bijbaan (150 / 330 / 600 s, `GOAL_ACTION.sideJob`, 3,5 tot 5,5 minuten uit `loopbaan_balans_test.mjs`) keer het aantal rondes, plus de weg naar de startplek van de baan (60 / 240 / 540 s; de stap heeft geen vaste plek, de dichtstbijzijnde baan van die soort telt). De mislukfactor 1,3 zit er niet in: een bijbaanronde kent geen herstart van de stap.
+
+| Hoofdstuk | Voor (typisch, min) | Na (typisch, min) | Erbij (typisch, uur) |
+|---|---|---|---|
+| H4 Het eerste Noorden | 63,8 | 138,7 | 1,3 |
+| H11 Het recept | 37,8 | 181,6 | 2,4 |
+| H12 De bal | 45,1 | 140,7 | 1,6 |
+| **Samen** | 146,7 | 461,0 | **5,2** |
+
+Het hele verhaal volgens het model na het samenvoegen met de andere 40-uurbranches: typisch 32,4 uur hoofdlijn (minimum 12,3, maximum 66,5). De rijen per stap staan in `scripts/lib/playtime_table.json` (draai `node scripts/playtime_build.mjs` voor de tabellen); de tabellen hierboven zijn van de eerste meting en niet opnieuw geplakt.
+
+Onzekerheden van dit blok: de rondetijden zijn ramingen uit het loopbaanmodel, niet uit een speeltest; een speler die een bijbaan al vaak deed is sneller, een speler die de baan nog moet vinden trager (de maximumkolom). De bijbaanrondes betalen hun gewone loon (circa 25 tot 100 euro per ronde, 33 rondes samen): dat valt binnen het vrije inkomen van het model en geeft geen nieuwe geldbron buiten de bijbanen; de stappen zelf geven geen beloning.
+## Kennismaking: speelbare dagen erbij (40-uurbrief, stappen h3x-, 29-11)
+
+Na h3-plantsoen en voor N8 staan 25 nieuwe stappen (bron `game/js/u40_kennismaking_data.js`, tests `scripts/regie_u40_test.mjs`, `scripts/storymigratie_eerste_uur_test.mjs`): acht kennismakingsscènes van bekende figuren, elk gevolgd door een bijbaanstap met meerdere rondes (`goal.rounds`), twee potjes padel (`goal.n`), twee verstopte eierballen en vijf verkenningsopdrachten (`goal.type landmarks`: nieuwe herkenningspunten binnen een straal). Het model telt per ronde 3,5 min (bezorgbanen) of 1,8 min (keuzewerk), per padelpotje 6 min en per herkenningspunt 110 s, met reistijd naar de startplek (zie `scripts/lib/playtime_model.mjs`). Het volledige model staat na deze ronde op 25,9 uur typisch voor het hoofdverhaal (de 16,9 uur hierboven is de stand van de eerste meting; daartussen kwamen ook de Hogeland-, Wadden- en stadsstappen van andere agents); deze ronde zelf telt **5,8 uur typisch (2,8 minimum, 11,7 maximum)**.
+
+| Stap | Soort | Min | Typisch | Max | Opmerking |
+|---|---|---|---|---|---|
+| h3x-pakketten | activiteit | 2 | 4.8 | 10.4 | scène en korte reis |
+| h3x-bezorgdag | activiteit | 11.7 | 21.7 | 44.2 | 5 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-padel | activiteit | 9 | 15.5 | 28.5 | 2 potjes padel van ca. 6 minuten |
+| h3x-soep | activiteit | 1.4 | 3.7 | 8.3 | scène en korte reis |
+| h3x-soepronde | activiteit | 11.7 | 21.7 | 44.2 | 5 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-verkencentrum | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 1.9 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-dobbe | activiteit | 1.1 | 3.1 | 7.3 | scène en korte reis |
+| h3x-viskist | activiteit | 11.7 | 21.7 | 44.2 | 5 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-eierbal | activiteit | 3 | 10.5 | 23.5 | een verstopte eierbal zoeken (de kaart toont de dichtstbijzijnde) |
+| h3x-krant | activiteit | 1.8 | 4.3 | 9.5 | scène en korte reis |
+| h3x-krantenwijk | activiteit | 9.7 | 18.2 | 37.2 | 4 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-verkennoord | activiteit | 7.7 | 18.2 | 35.2 | 8 nieuwe herkenningspunten binnen 1.5 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-verhuizing | activiteit | 1.5 | 3.9 | 8.7 | scène en korte reis |
+| h3x-verhuisbus | activiteit | 9.7 | 18.2 | 37.2 | 4 rondes van 210 s (typisch), de baan staat op de kaart |
+| h3x-verkenoost | activiteit | 7.7 | 18.2 | 35.2 | 8 nieuwe herkenningspunten binnen 1.7 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-balie | activiteit | 1.7 | 4.3 | 9.4 | scène en korte reis |
+| h3x-studiebalie | activiteit | 8.7 | 15.2 | 31.2 | 6 rondes van 110 s (typisch), de baan staat op de kaart |
+| h3x-eierbal2 | activiteit | 3 | 10.5 | 23.5 | een verstopte eierbal zoeken (de kaart toont de dichtstbijzijnde) |
+| h3x-kamerkoning | activiteit | 2.3 | 5.4 | 11.5 | scène en korte reis |
+| h3x-kamerdienst | activiteit | 8.7 | 15.2 | 31.2 | 6 rondes van 110 s (typisch), de baan staat op de kaart |
+| h3x-verkenzuid | activiteit | 7.7 | 18.2 | 35.2 | 8 nieuwe herkenningspunten binnen 1.8 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-label | activiteit | 1.5 | 3.7 | 8.5 | scène en korte reis |
+| h3x-labelwerk | activiteit | 8.7 | 15.2 | 31.2 | 6 rondes van 110 s (typisch), de baan staat op de kaart |
+| h3x-verkenwest | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 2.9 km (ca. 110 s per punt, lopen of fietsen) |
+| h3x-verkenpad | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 3.1 km (ca. 110 s per punt, lopen of fietsen) |
+| **Som (25 stappen)** | | 165.0 (2.8 u) | 347.9 (5.8 u) | 700.8 (11.7 u) | |
