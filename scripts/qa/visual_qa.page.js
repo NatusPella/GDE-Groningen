@@ -57,6 +57,7 @@ async function scene(it) {
   try { run = host.buildScriptRun(e.def, e.scene, at, env, w); } catch (err) { out.scenes[it.id] = { fout: 'bouwen: ' + String(err).slice(0, 160) }; return; }
   root.add(run.group);
   w.cinematicHidePlayers = true; w.cinematicHideNav = true;
+  document.body.classList.add('cine-hide-hud'); // zoals het spel bij een film met hideHud: de HUD weg, zodat hij de gezichten niet bedekt
   T = 0;
   cine.playCinematic({ id: 'vq-shots', duration: 3600, priority: 9, letterbox: false, hideHud: true, pause: true, skippable: false, shot: () => { const pose = run.frame(T, 0.05); if (pose) pose.cut = true; return pose; } });
   await sleep(600);
@@ -90,7 +91,10 @@ async function scene(it) {
     });
     const camDelta = prevCam ? r2(Math.hypot(c.x - prevCam.x, c.y - prevCam.y, c.z - prevCam.z)) : null;
     prevCam = { x: c.x, y: c.y, z: c.z };
-    const info = { f: name, scene: it.id, shot: tt.shot, kind: tt.kind, t: tt.t, spreker: sm.speaker || null, actors, cam: { x: r2(c.x), y: r2(c.y), z: r2(c.z) }, camDelta, hud: hudZichtbaar(), fov: cm.fov, breedte: innerWidth, hoogte: innerHeight };
+    // de spreker als acteur-id: het script noemt een naam ("Berend Bos", "Anita"), de scène een acteur met speaker: [...]
+    const spNaam = sm.speaker || null;
+    const spId = spNaam ? (Object.keys(sm.actors).find((id) => { const d = e.def && e.def.actors && e.def.actors[id]; return id === spNaam || id.toLowerCase() === String(spNaam).toLowerCase() || (d && [].concat(d.speaker || []).includes(spNaam)); }) || null) : null;
+    const info = { f: name, scene: it.id, shot: tt.shot, kind: tt.kind, t: tt.t, spreker: spId, sprekerNaam: spNaam, actors, cam: { x: r2(c.x), y: r2(c.y), z: r2(c.z) }, camDelta, hud: hudZichtbaar(), fov: cm.fov, breedte: innerWidth, hoogte: innerHeight };
     console.log('[vq-meta] ' + JSON.stringify(info));
     console.log('[capture] ' + name);
     out.stills.push(info);

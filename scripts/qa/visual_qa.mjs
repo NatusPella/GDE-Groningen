@@ -35,6 +35,13 @@ function leesMeta(dir) {
   return meta;
 }
 
+/** De uitvoer van de pagina: de regel [perf-script] uit electron.log (de runner kapt een lange regel af). */
+function leesPagina(uit) {
+  const f = path.join(uit, 'electron.log');
+  if (fs.existsSync(f)) { const l = fs.readFileSync(f, 'utf8').split(String.fromCharCode(10)).find((q) => q.startsWith('[perf-script] ')); if (l) try { return JSON.parse(l.slice(14)); } catch { /* ingekort */ } }
+  return {};
+}
+
 async function capLicht(uit) {
   const runner = require('../lib/electronrunner.cjs');
   const game = process.env.GDE_GAME_DIR || path.join(ROOT, 'desktop', 'build', 'game');
@@ -57,10 +64,8 @@ async function capLicht(uit) {
   const res = await runner.runElectron({ electron, cwd: path.join(ROOT, 'desktop'), env, out: uit, slot: { label: 'visuele-qa', waitMin: 20, maxOthers: 1, pollMs: 2000 }, timeoutMin: 25,
     args: ['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${/^\d{3,4}x\d{3,4}$/.test(String(arg('scherm', ''))) ? arg('scherm') : '1280x720'}`, `--smoke-test=${path.join(uit, 'shots.png')}`, `--perf-script=${script}`] });
   runner.removeProfile(profile);
-  let pagina = {};
-  let ps = res.perfScript;
-  if (!ps && fs.existsSync(path.join(uit, 'electron.log'))) { const l = fs.readFileSync(path.join(uit, 'electron.log'), 'utf8').split(String.fromCharCode(10)).find((q) => q.startsWith('[perf-script] ')); if (l) ps = l.slice(14); }
-  try { pagina = JSON.parse(ps || '{}'); } catch { /* alleen de meta-regels */ }
+  let pagina = leesPagina(uit);
+  if (!pagina.scenes) try { pagina = JSON.parse(res.perfScript || '{}'); } catch { /* alleen de meta-regels */ }
   fs.writeFileSync(path.join(uit, 'pagina.json'), JSON.stringify({ code: res.code, scenes: pagina.scenes || null, fouten: pagina.fouten || null, stills: pagina.stills || null }));
   return { code: res.code, scenes: pagina.scenes || {}, fouten: pagina.fouten || [], stills: pagina.stills || [] };
 }
@@ -137,6 +142,20 @@ export function schrijfIndex(uit, rijen, kop) {
   fs.writeFileSync(path.join(uit, 'index.html'), h);
 }
 
+/** Haiku als tweede paar ogen (scripts/ai/screenshot_scan.mjs): alleen de bewaarde originelen, via een map met koppelingen (de miniaturen blijven erbuiten). --scan=droog telt alleen. */
+function haikuScan(uit, rijen) {
+  const map = path.join(uit, 'scan');
+  fs.rmSync(map, { recursive: true, force: true });
+  fs.mkdirSync(map);
+  let n = 0;
+  for (const r of rijen) if (r.file && fs.existsSync(path.join(uit, r.file))) { try { fs.linkSync(path.join(uit, r.file), path.join(map, r.file)); } catch { fs.copyFileSync(path.join(uit, r.file), path.join(map, r.file)); } n++; }
+  console.log(`Haiku-scan van ${n} beelden (${arg('scan') === 'droog' ? 'droog' : 'echt'})`);
+  const a = [path.join(ROOT, 'scripts', 'ai', 'screenshot_scan.mjs'), map, `--out=${path.join(uit, 'haiku.html')}`];
+  if (arg('scan') === 'droog') a.push('--dry');
+  const r = spawnSync(process.execPath, a, { stdio: 'inherit', cwd: ROOT });
+  if (r.status) console.log('Haiku-scan: exit ' + r.status + ' (geen sleutel of geen verbinding: de rest van de machine werkt zonder)');
+}
+
 // ------------------------------------------------------------------ hoofdprogramma
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const analyseMap = arg('analyse');
@@ -148,12 +167,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (analyseMap && modus === 'licht') run.scenes = {};
   if (modus === 'licht') {
     meta = leesMeta(uit);
-    let st = run.stills || [];
-    if (!st.length && fs.existsSync(path.join(uit, 'pagina.json'))) st = JSON.parse(fs.readFileSync(path.join(uit, 'pagina.json'), 'utf8')).stills || [];
-    for (const o of st) meta[o.f] = o;
-    if (!analyseMap) run.scenes = Object.keys(run.scenes).length ? run.scenes : (fs.existsSync(path.join(uit, 'pagina.json')) ? JSON.parse(fs.readFileSync(path.join(uit, 'pagina.json'), 'utf8')).scenes || {} : {});
-  }
-  else {
+    const pg = run.stills && run.stills.length ? run : leesPagina(uit);
+    for (const o of (pg.stills || [])) meta[o.f] = o;
+    if (!Object.keys(run.scenes || {}).length) run.scenes = pg.scenes || {};
+  } else {
     const j = path.join(uit, 'eerste_uur_beeld.json');
     if (fs.existsSync(j)) for (const [id, S] of Object.entries(JSON.parse(fs.readFileSync(j, 'utf8')).stappen || {})) for (const b of S.beelden || []) meta[b.f] = { ...b, scene: id };
   }
@@ -164,6 +181,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const scenesZonder = Object.entries(run.scenes || {}).filter(([, s]) => s.fout).map(([id, s]) => `${id}: ${s.fout}`);
   fs.writeFileSync(path.join(uit, 'bevindingen.json'), JSON.stringify({ modus, stills: rijen.length, fouten, regressies: regr, letOp: letop, scenesZonder, paginaFouten: run.fouten, rijen: rijen.map(({ fp, ...r }) => r) }, null, 1));
   schrijfIndex(uit, rijen, `Visuele QA ${modus} ${tijd}`);
+  if (arg('scan')) haikuScan(uit, rijen);
   console.log(`visual_qa ${modus}: ${rijen.length} stills, ${fouten.length} fouten, ${regr.length} regressies, ${letop.length} let-op, ${scenesZonder.length} scènes niet gebouwd; ${path.join(uit, 'index.html')}`);
   for (const f of fouten) console.log('  FOUT ' + f.naam + ' ' + f.soort + ': ' + f.tekst);
   for (const f of regr.slice(0, 20)) console.log('  REGRESSIE ' + f.naam + ': ' + f.tekst);

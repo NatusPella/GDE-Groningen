@@ -28,8 +28,8 @@ const basis = zomer();
 const metHoofd = (kleur) => maak((x, y) => Math.hypot(x - 160, y - 90) < 14 ? kleur : basis.rgba.slice((y * W + x) * 4, (y * W + x) * 4 + 3));
 const tessa = { actors: [{ id: 'tessa', sx: 0.5, sy: 0.5 - 0.03, vz: true, afstand: 2, straal: 0.08, zweeft: 0 }] };
 assert.ok(soorten(metHoofd([35, 25, 20]), tessa).includes('gezicht-te-donker'));
-assert.ok(soorten(metHoofd([250, 245, 240]), tessa).includes('gezicht-te-licht'));
-assert.ok(!soorten(metHoofd([140, 105, 90]), tessa).some((s) => s.startsWith('gezicht')), 'een gewoon gezicht blijft binnen 0,30 tot 0,70');
+assert.ok(soorten(metHoofd([255, 215, 190]), tessa).includes('gezicht-te-licht'));
+assert.ok(!soorten(metHoofd([150, 110, 90]), tessa).some((s) => s.startsWith('gezicht')), 'een gewoon gezicht blijft binnen 0,30 tot 0,70');
 // regressie: dezelfde beeld = geen afwijking, een ander beeld wel
 const a = fingerprint(zomer()), b = fingerprint(zomer()), c = fingerprint(maak((x, y) => [(x * 3) % 255, (y * 5) % 255, 90]));
 assert.equal(vergelijkMetGoud(a, b).afwijkt, false);

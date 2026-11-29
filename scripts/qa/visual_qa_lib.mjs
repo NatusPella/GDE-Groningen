@@ -42,6 +42,20 @@ export function regionStats(img, rect) {
   return { n, mean: sum / n, bright: bright / n, white: white / n, sat: sat / n, dominant: dom / n };
 }
 
+/** Gemiddelde helderheid (0..1) van de huidkleurige pixels in een rechthoek, en hun aandeel; haar, kleding en achtergrond tellen niet mee. */
+export function skinLum(img, rect) {
+  const { w, h, rgba } = img;
+  const x0 = Math.max(0, Math.floor(rect.x0)), x1 = Math.min(w, Math.ceil(rect.x1)), y0 = Math.max(0, Math.floor(rect.y0)), y1 = Math.min(h, Math.ceil(rect.y1));
+  let n = 0, k = 0, sum = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * w + x) * 4, R = rgba[i], G = rgba[i + 1], B = rgba[i + 2];
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), s = mx ? (mx - mn) / mx : 0, l = lumaAt(rgba, i);
+    n++;
+    if (R >= G && G >= B * 0.9 && R - B > 12 && s > 0.15 && s < 0.7 && l > 15) { k++; sum += l; }
+  }
+  return { n, aandeel: n ? k / n : 0, lum: k ? sum / k / 255 : 0 };
+}
+
 /** Grijze 9x8-hash: 64 bits "pixel links is helderder dan rechts", als 16 hex-tekens. */
 export function dHash(img) {
   const { w, h, rgba } = img;
@@ -129,9 +143,9 @@ export function keurBeeld(img, meta = {}, d = DREMPELS) {
     // hoofdpersonen: luminantie van het gezicht (alleen als het hoofd in beeld en groot genoeg is)
     if (/tammo|tessa/i.test(a.id) && op(a) && a.straal >= d.gezichtMinStraal) {
       const r = a.straal * img.h * 0.7, cx = a.sx * img.w, cy = a.sy * img.h + a.straal * img.h * 0.3;
-      const fr = regionStats(img, { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r });
-      const l01 = fr.mean / 255;
-      if (fr.n > 100 && (l01 < d.gezichtMin || l01 > d.gezichtMax)) f.push(vind(l01 < d.gezichtMin ? 'gezicht-te-donker' : 'gezicht-te-licht', 'let-op', `${a.id}: gezichtsluminantie ${l01.toFixed(2)} (moet ${d.gezichtMin} tot ${d.gezichtMax} blijven)`, { luminantie: +l01.toFixed(2) }));
+      const fr = skinLum(img, { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r });
+      const l01 = fr.lum;
+      if (fr.n > 100 && fr.aandeel > 0.1 && (l01 < d.gezichtMin || l01 > d.gezichtMax)) f.push(vind(l01 < d.gezichtMin ? 'gezicht-te-donker' : 'gezicht-te-licht', 'let-op', `${a.id}: gezichtsluminantie ${l01.toFixed(2)} (moet ${d.gezichtMin} tot ${d.gezichtMax} blijven)`, { luminantie: +l01.toFixed(2) }));
       meta.gezicht = Object.assign(meta.gezicht || {}, { [a.id]: +l01.toFixed(2) });
     }
   }
