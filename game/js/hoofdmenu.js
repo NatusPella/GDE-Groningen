@@ -9,12 +9,12 @@
 export function menuItems({ heeftSave = false, desktop = false, aantal = 0 } = {}) {
   const items = [];
   if (heeftSave) {
-    items.push({ id: 'doorgaan', label: 'Doorgaan', uitleg: 'Verder met je laatste spel', icoon: 'hervat', held: true });
-    items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Op een nieuwe plek; je andere spellen blijven staan', icoon: 'nieuw' });
-  } else items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Begin je zomer in Grunn. Je kiest straks hoe pittig het is.', icoon: 'nieuw', held: true });
+    items.push({ id: 'doorgaan', label: 'Doorgaan', uitleg: 'Je laatste spel', icoon: 'hervat', held: true });
+    items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Op een nieuwe plek', icoon: 'nieuw' });
+  } else items.push({ id: 'nieuw', label: 'Nieuw spel', uitleg: 'Begin je zomer in Grunn', icoon: 'nieuw', held: true });
   // Opgeslagen spellen staat er zodra er een plek in gebruik is (ook als de actieve plek net nieuw en leeg is)
   if (aantal > 0) items.push({ id: 'laden', label: 'Opgeslagen spellen', uitleg: 'Laden, hernoemen of verwijderen', icoon: 'laden', meta: `${aantal} ${aantal === 1 ? 'spel' : 'spellen'}` });
-  items.push({ id: 'samen', label: 'Samen spelen', uitleg: 'Speel met vrienden in een eigen, besloten sessie', icoon: 'samen' });
+  items.push({ id: 'samen', label: 'Samen spelen', uitleg: 'Met vrienden, besloten sessie', icoon: 'samen' });
   items.push({ id: 'instellingen', label: 'Instellingen', uitleg: 'Beeld, geluid, besturing en moeilijkheid', icoon: 'instellingen' });
   if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });
   return items;
@@ -64,7 +64,7 @@ export function samenKeuzePlan({ aantal = 0, rol = 'host' } = {}) {
     eyebrow: 'Samen spelen',
     titel: gast ? 'Kies je eigen spel' : 'Kies in welke wereld de anderen meespelen',
     loadLabel: 'Dit spel gebruiken',
-    hint: 'Open je het spel? Dan spelen de anderen mee in de wereld die je hier kiest. Doe je mee met een code? Dan bewaart dit spel jouw eigen geld, voortgang en kleding. Er wordt niets overschreven: een nieuw spel krijgt een lege plek.',
+    hint: gast ? 'Dit spel bewaart jouw eigen geld en voortgang. Er wordt niets overschreven.' : 'De anderen spelen mee in deze wereld. Er wordt niets overschreven.', // tekstdieet 29-11 (was 47 woorden); een nieuw spel krijgt een lege plek
   };
 }
 

@@ -199,8 +199,8 @@ for (const [f, rx] of [
 }
 
 // ---- 21: de moeilijkheidskaart wijst naar toegankelijkheid -----------------------------------------------------------------------
-ok(/Moeilijkheid/.test(CARD_TEXT.uitleg) && /Toegankelijkheid/.test(CARD_TEXT.uitleg), 'de kaart zegt waar je later de moeilijkheid en de toegankelijkheid vindt');
-ok(CARD_TEXT.uitleg.length <= 60 && woorden(CARD_TEXT.uitleg) <= 16, 'de uitleg op de kaart blijft kort', String(woorden(CARD_TEXT.uitleg)));
+// tekstdieet 29-11: de kaart heeft geen "Later: ..."-regel meer; waar je de moeilijkheid en toegankelijkheid vindt staat in Instellingen zelf
+ok(!('uitleg' in CARD_TEXT), 'de moeilijkheidskaart heeft geen inleiding meer');
 ok(levelKeyAction('Tab') === null && levelKeyAction(undefined) === null && levelKeyAction('') === null, 'vreemde toetsen op de moeilijkheidskaart doen niets');
 ok(levelKeyAction('2').kies === 'standaard' && levelKeyAction('Escape').kies === 'standaard', 'de keuze en de terugweg zijn Standaard');
 

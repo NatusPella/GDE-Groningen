@@ -7,15 +7,13 @@ import { DIFFICULTY, DIFFICULTY_MODES, DIFFICULTY_DEFAULT, LEVEL_TEXT, OPTION_DE
 export const CARD_TEXT = Object.freeze({
   eyebrow: 'Nieuw spel',
   titel: 'Hoe pittig moet het zijn?',
-  uitleg: 'Later: Instellingen, Moeilijkheid, Toegankelijkheid.',
   aanbevolen: 'Aanbevolen',
   aanpassen: 'Aanpassen',
-  aanpassenUitleg: 'Kies zelf per onderdeel',
-  hulp: ['{ARROWS} kiezen', '{ENTER} bevestigen', '{ESC} Standaard kiezen'], // #1227: Esc kiest Standaard, dat zegt de regel nu
+  // Tekstdieet 29-11: geen inleiding, geen toetsregel en geen herhaalde labels; Esc kiest nog steeds Standaard, 1 tot 3 en 4 zijn de sneltoetsen
   aria: 'Kies hoe pittig het spel is',
   optiesTitel: 'Zelf aanpassen',
-  optiesUitleg: 'Elke optie begint op het niveau. Wijzig wat je wilt.',
-  optiesHulp: ['{ARROWS} kiezen en veranderen', '{ENTER} volgende waarde', '{ESC} terug'],
+  optiesUitleg: 'Elke optie begint op het niveau.',
+  optiesHulp: ['{ARROWS} kiezen en wijzigen', '{ESC} terug'],
   klaar: 'Klaar, start het spel',
   terug: 'Terug',
   niveauAria: 'Niveau',
@@ -23,10 +21,11 @@ export const CARD_TEXT = Object.freeze({
 
 export const LEVEL_KEYS = Object.freeze(['1', '2', '3']); // de toets per niveau, in de volgorde van DIFFICULTY_MODES
 export const levelCards = () => DIFFICULTY_MODES.map((id, i) => ({
-  id, label: DIFFICULTY[id].label, uitleg: LEVEL_TEXT[id].uitleg, toets: LEVEL_KEYS[i], aanbevolen: id === DIFFICULTY_DEFAULT,
+  id, label: DIFFICULTY[id].label, uitleg: LEVEL_TEXT[id].uitleg, kort: LEVEL_TEXT[id].kort, toets: LEVEL_KEYS[i], aanbevolen: id === DIFFICULTY_DEFAULT,
 }));
 
 // #1227: per niveau drie meters (tijd, politie, verkeer) met een icoon, een woord en 1 tot 3 blokjes: hoe pittig dat deel is.
+// Tekstdieet 29-11: op de kaart staan alleen het icoon en de blokjes; het woord is de tooltip en wat de schermlezer leest.
 // Afgeleid uit de voorinstellingen van de opties zelf, zodat de kaart niet liegt als een preset verandert.
 // richting: 1 = een hogere waarde is pittiger, -1 = een lagere waarde is pittiger (minder tijd).
 export const LEVEL_METERS = Object.freeze([
@@ -34,6 +33,7 @@ export const LEVEL_METERS = Object.freeze([
   { id: 'politie', key: 'policeUnits', icoon: 'politie', label: 'Politie', richting: 1, woorden: ['rustig', 'gewoon', 'scherp'] },
   { id: 'verkeer', key: 'trafficDensity', icoon: 'auto', label: 'Verkeer', richting: 1, woorden: ['rustig', 'gewoon', 'druk'] },
 ]);
+export const meterWoorden = (level) => levelMeters(level).map((m) => `${m.label} ${m.woord}`).join(', ');
 export function levelMeters(level) {
   return LEVEL_METERS.map((m) => {
     const values = [...new Set(DIFFICULTY_MODES.map((l) => presetValue(l, m.key)))].sort((a, b) => (a - b) * m.richting);

@@ -56,7 +56,7 @@ eq(samenKeuzePlan({ aantal: 0, rol: 'gast' }).actie, 'nieuw', 'gast zonder plek:
 const sk = samenKeuzePlan({ aantal: 3, rol: 'host' });
 ok(sk.actie === 'kies' && sk.titel === 'Kies in welke wereld de anderen meespelen', 'host: de wereld die je host');
 ok(samenKeuzePlan({ aantal: 3, rol: 'gast' }).titel === 'Kies je eigen spel' && samenKeuzePlan({ aantal: 2, rol: 'lijst' }).titel === 'Kies je eigen spel', 'gast: je eigen spel');
-ok(/niets overschreven/.test(sk.hint) && /eigen geld/.test(sk.hint), 'de hint zegt wat er gebeurt en dat er niets wordt overschreven');
+ok(/niets overschreven/.test(sk.hint) && /anderen spelen mee/.test(sk.hint) && /eigen geld/.test(samenKeuzePlan({ aantal: 3, rol: 'gast' }).hint) && sk.hint.split(/s+/).length <= 12, 'de hint zegt in hooguit 12 woorden wat er gebeurt en dat er niets wordt overschreven (tekstdieet 29-11)');
 eq(samenGekozen(2), { soort: 'plek', actie: 'stay', n: 2 }, 'een gekozen plek blijft de plek van de boot');
 eq(samenGekozen('nieuw', { heeftSave: true, vrijePlek: true }), { soort: 'nieuw', actie: 'nieuwe-plek' }, 'Nieuw met saves: een verse plek, nooit een overschrijving');
 ok(samenGekozen('nieuw', { heeftSave: true, vrijePlek: false }).actie === 'vol', 'Nieuw zonder vrije plek: het menu zegt waarom');

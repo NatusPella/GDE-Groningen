@@ -8,6 +8,7 @@ versies staan op datum op volgorde. Er zijn geen aparte kopstijlen per sectie:
 elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
+- Nieuw spel: de kaart "Hoe pittig moet het zijn?" is veel korter. Elk niveau toont alleen de naam, één korte zin en drie pictogrammen met blokjes (tijd, politie, verkeer); de woorden staan in de tooltip. De uitleg "Later: Instellingen..." en de toetsregel zijn weg, Aanpassen is een kleine knop. In Zelf aanpassen staat de uitleg alleen bij de gekozen rij. Het hoofdmenu en de keuze voor een opgeslagen spel bij Samen spelen hebben kortere omschrijvingen. Alles blijft met het toetsenbord en de controller te bedienen (1, 2, 3, 4, Esc). Samen spelen: lokaal, per speler; niets verandert voor gasten.
 
 - Hoofdmenu en Instellingen op een telefoon of tablet: de menukaart past binnen het scherm (staand en liggend, geen horizontaal scrollen), de omschrijvingen slaan om in plaats van afgeknipt te worden, de knoppen zijn minstens 44 pixels hoog en liggend staat het menu in twee kolommen. Op aanraakbediening verdwijnen het toetsenbordplaatje ENTER en de hint met pijltjes. Instellingen staat boven het menu met een werkende knop Terug (#1425). Samen spelen: niet van toepassing (alleen het startscherm).
 

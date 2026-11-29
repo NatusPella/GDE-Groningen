@@ -8,15 +8,16 @@ import { trapTabInCard } from './listnav.js';
 import { DIFFICULTY_DEFAULT, cleanProfile, setActiveDifficulty, difficultySummary } from './difficulty.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import {
-  CARD_TEXT, OPTION_DEFS, OPTION_GROUPS, levelCards, levelMeters, levelKeyAction, optionsKeyAction, stepDraft, draftLabel, draftLevel, difficultyPlan, needsDifficultyCard,
+  CARD_TEXT, meterWoorden, OPTION_DEFS, OPTION_GROUPS, levelCards, levelMeters, levelKeyAction, optionsKeyAction, stepDraft, draftLabel, draftLevel, difficultyPlan, needsDifficultyCard,
 } from './difficultycard.js';
 
 const helpHtml = (lijst) => `<p class="sk-hulp">${lijst.map((h) => `<span>${keyTextHtml(esc(h))}</span>`).join('')}</p>`;
 
-// #1227: tijd, politie en verkeer per niveau als icoon, woord en blokjes (vorm en woord naast kleur; het woord leest de schermlezer)
+// #1227, tekstdieet 29-11: tijd, politie en verkeer per niveau als icoon en blokjes (hoe pittig dat deel is), zonder woorden op de kaart;
+// de woorden zijn de tooltip en het label voor de schermlezer (vorm en label naast kleur)
 function metersHtml(level) {
-  const rij = (m) => `<span class="dk-meter" data-n="${m.n}">${icoon(m.icoon)}<span class="dk-meter-l">${esc(m.label)}</span><span class="dk-blok" aria-hidden="true"><i></i><i></i><i></i></span><span class="dk-meter-w">${esc(m.woord)}</span></span>`;
-  return `<span class="dk-meters">${levelMeters(level).map(rij).join('')}</span>`;
+  const rij = (m) => `<span class="dk-meter" data-n="${m.n}" title="${esc(m.label)}: ${esc(m.woord)}">${icoon(m.icoon)}<span class="dk-blok" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
+  return `<span class="dk-meters" role="img" aria-label="${esc(meterWoorden(level))}">${levelMeters(level).map(rij).join('')}</span>`;
 }
 
 // De niveau-weergave: drie knoppen met een korte beschrijving en daaronder "Aanpassen".
@@ -26,16 +27,14 @@ export function levelViewHtml(profile) {
       <span class="sk-toets">${keyLabelHtml(c.toets)}</span>
       <span class="sk-label">${esc(c.label)}</span>
       ${c.aanbevolen ? `<span class="dk-tag">${esc(CARD_TEXT.aanbevolen)}</span>` : ''}
-      <span class="sk-uitleg" id="dk-u-${c.id}">${esc(c.uitleg)}</span>
+      <span class="sk-uitleg" id="dk-u-${c.id}">${esc(c.kort)}</span>
       ${metersHtml(c.id)}
     </button>`).join('');
-  return `<section class="os-kaart sk-kaart dk-kaart" role="dialog" aria-modal="true" aria-labelledby="dk-titel" aria-describedby="dk-intro">
+  return `<section class="os-kaart sk-kaart dk-kaart" role="dialog" aria-modal="true" aria-labelledby="dk-titel">
     <p class="os-eb">${esc(CARD_TEXT.eyebrow)}</p>
     <h2 id="dk-titel">${esc(CARD_TEXT.titel)}</h2>
-    <p class="os-uitleg" id="dk-intro">${esc(CARD_TEXT.uitleg)}</p>
     <div class="sk-knoppen dk-knoppen" role="group" aria-label="${esc(CARD_TEXT.aria)}">${knoppen}</div>
-    <div class="os-knoppen dk-onder"><button type="button" class="os-knop os-alleen dk-aanpassen" data-aanpassen data-i="3" aria-keyshortcuts="4">${esc(CARD_TEXT.aanpassen)} <span class="sk-toets-in">${keyLabelHtml('4')}</span><span class="dk-aanpassen-u">${esc(CARD_TEXT.aanpassenUitleg)}</span></button></div>
-    ${helpHtml(CARD_TEXT.hulp)}
+    <div class="os-knoppen dk-onder"><button type="button" class="os-knop os-alleen dk-aanpassen" data-aanpassen data-i="3" aria-keyshortcuts="4">${esc(CARD_TEXT.aanpassen)} <span class="sk-toets-in">${keyLabelHtml('4')}</span></button></div>
   </section>`;
 }
 
