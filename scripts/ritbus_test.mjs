@@ -44,7 +44,7 @@ const { ritRoute } = await import('../game/js/ridepath.js');
   ok(P.haltesOmschrijving(['A', 'B', 'C', 'D']) === 'Langs A, B en 2 andere haltes' && P.haltesOmschrijving(['A']) === 'Langs A', 'de tekst over de overgeslagen haltes');
   ok(P.ritKanEcht('bus', { pad: [[0, 0], [100, 0]] }) && !P.ritKanEcht('bus', { pad: [[0, 0], [5, 0]] }), 'de bus rijdt echt over een pad van minstens 30 m');
   const cam = P.busRaamCamera({ x: 10, y: 20, z: 0, angle: 0 }, 0, 0);
-  ok(cam.position.z > 1.5 && cam.lookAt.y > cam.position.y, 'de buscamera zit bij het rechterraam en kijkt naar buiten');
+  ok(cam.position.z > 1.5 && cam.lookAt.x > cam.position.x + 10 && cam.position.x > 10, 'de buscamera zit vooraan in de bus en kijkt door de voorruit de weg op');
 }
 
 // ---- de wiring: bus en trein gaan via de echte rit, niet via het laadscherm ---------------------------------

@@ -387,12 +387,12 @@ export const haltesOmschrijving = (namen) => {
   return `Langs ${n[0]}, ${n[1]} en ${n.length - 2} ${n.length - 2 === 1 ? 'andere halte' : 'andere haltes'}`;
 };
 
-// In de bus: je zit bij het raam rechts, wat voor het midden, en kijkt naar buiten en een stukje vooruit. Een bus
-// heeft geen cabine zoals de taxi; het raam is het kader. De bus schommelt zacht met zijn snelheid (een lage dreun).
-export const BUS_OOG = { u: 0.9, r: 0.82, h: 1.9 };
+// In de bus: je zit vooraan, schuin achter de bestuurder, en kijkt door de voorruit de weg op (de zijramen van de bus zijn dichte
+// vlakken van binnenuit; de voorruit en de cabine zijn er wel). De bus schommelt zacht met zijn snelheid (een lage dreun).
+export const BUS_OOG = { u: 2.7, r: 0.55, h: 1.75 };
 export function busRaamCamera(v, t = 0, snelheid = 0) {
   const a = v.angle || 0, fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx, z = v.z || 0;
   const f = clamp(snelheid / 12, 0, 1), dreun = f * (0.012 * Math.sin(t * 4.3) + 0.006 * Math.sin(t * 9.1 + 1));
   const bij = (u, r, h) => ({ x: v.x + fx * u + rx * r, y: v.y + fy * u + ry * r, z: z + h });
-  return { position: bij(BUS_OOG.u, BUS_OOG.r, BUS_OOG.h + dreun), lookAt: bij(BUS_OOG.u + 11, BUS_OOG.r + 20, BUS_OOG.h - 1.3 + dreun * 4), fov: 62 };
+  return { position: bij(BUS_OOG.u, BUS_OOG.r, BUS_OOG.h + dreun), lookAt: bij(BUS_OOG.u + 20, BUS_OOG.r - 1.2, BUS_OOG.h - 0.7 + dreun * 4), fov: 66 };
 }
