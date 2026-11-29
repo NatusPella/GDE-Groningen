@@ -2031,6 +2031,10 @@
    "reden": "Pure stapgegevens van de kennismakingsdagen (40-uurbrief): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan en herkenningspunten staan in het eigen album; niets gaat over het net."
   },
   {
+   "glob": "first_days_data",
+   "reden": "Pure stapgegevens van de verhaaldiepte H1, H2 en H4 (29-11): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan van wie ze speelt (geld per speler), herkenningspunten staan in het eigen album en de scènes zijn lokaal; niets gaat over het net."
+  },
+  {
    "glob": "cutscenes_u40_kennismaking",
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
   },

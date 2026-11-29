@@ -33,7 +33,7 @@ const huidige = (laatste, extra = []) => { const s = saveTot(laatste); for (cons
 // J1 is naar H2 verhuisd: een oude save voorbij het nieuwe invoegpunt heeft hem als gedaan (geen herhaling, geen blokkade); een save vóór M02 speelt hem
 const open = (laatste, id) => { const s = saveTot(laatste); return !stepDone(idx(id), (x) => s.done.has(x), s.mp); };
 ok(huidige('M12').id !== 'J1' && !open('M12', 'J1'), 'een oude save na M12 heeft J1 als gedaan (J1 is naar H2 verhuisd)', huidige('M12').id);
-ok(huidige('M01').id === 'N1' && stepDone(idx('J1'), (x) => saveTot('M01').done.has(x), saveTot('M01').mp) === false, 'een oude save na M01 speelt J1 nog in H2 (het is geen gedane stap)', huidige('M01').id);
+ok(huidige('M01').id === 'h1x-bakkie' && stepDone(idx('J1'), (x) => saveTot('M01').done.has(x), saveTot('M01').mp) === false, 'een oude save na M01 speelt J1 nog in H2 (het is geen gedane stap)', huidige('M01').id);
 ok(huidige('M13').id !== 'J1' && huidige('M13').id !== 'M13', 'een oude save voorbij M13 herhaalt J1 niet', huidige('M13').id);
 ok(open('M14', 'J2'), 'een oude save na M14 krijgt de envelop in Appingedam (J2) nog te spelen');
 ok(!open('T3', 'J2'), 'voorbij T3 geen herhaling van J2');
