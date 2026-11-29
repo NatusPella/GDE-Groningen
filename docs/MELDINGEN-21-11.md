@@ -95,3 +95,50 @@ Wens van de eigenaar: de tekst-only melding bovenin beeld is de fijnste (leidt n
 Blijft zoals het was, met reden: de buurtnaam onder de minimap (`hud-district`) is een stand, geen melding; de onthulling op de kaart (`mapview.js`, de kaart is open); het groot moment bij een missie, opgepakt of gezocht (`bigmoment.js`, eigen regie); de naamkaart van een personage (zie #1414, hoort bij het gesprek of de film).
 
 Regels: één wachtrij (soort `ontdek`, prio 2), een rij bij meer meldingen (een tegelijk, minstens 4 s tussen twee), niet tijdens laadscherm, cutscene, gesprek, open menu of resultaatkaart (de holds van `notifyqueue.js`), een eerste ontdekking vervalt niet (`keep`), een plaatsnaam wel; dezelfde plek binnen 10 minuten krijgt geen tweede melding, ook niet via een tweede bron (`plek` en `bezienswaardigheid` delen een sleutel); 4,6 tot 7 s met zachte fade (`--pl-dur`); Nederlandse tekst, hooguit 40 tekens naam en 110 regel. De buurt wordt pas als gezien gemarkeerd als de melding echt getoond is (`na(getoond)`). De HUD-regels (`hudrules.js`, zone B, `place`) tellen de melding als de plaatsnaam. Samen spelen: lokaal per speler, niets over het net. Test: `scripts/sightingnotice_test.mjs`.
+
+## De meldingsregie (29-11)
+
+Melding van de eigenaar (29-11): "Er moeten minder meldingen in beeld komen tijdens het spelen, nu komen er soms heel veel na elkaar en dan een hele tijd niks." De wachtrij (`notifyqueue.js`) bepaalde al wat de volgende is en wat vasthoudt; wat ontbrak was het ritme. `game/js/notifydirector.js` (puur, geen DOM) voegt dat toe; de bronnen blijven ongewijzigd (de adapter zit in de wachtrij, de categorie volgt uit de soort).
+
+### Inventaris per bron (aanleiding, soort in de wachtrij, categorie, duur, wachtrij en tussentijd)
+
+| Bron | Aanleiding | Soort (prio) | Categorie | Duur | Wachtrij en tussentijd (Normaal) |
+|---|---|---|---|---|---|
+| Gevaar- en politiekaart (`hudcards.js`) | schade, wapen, achtervolging | danger, police (9) | kritiek | 4 tot 10 s | nooit gehouden door een achtervolging of gesprek, kapt een lagere af |
+| Wanted-sterren (`hudcards.js`) | wanted-niveau | wanted (8) | kritiek | idem | idem |
+| Missie- en bijbaankaart, doel (`hudcards.js`) | missiestap, doel | mission 7, sidejob 6, goal 3 | belangrijk | 4 tot 10 s | missie (prio 7) slaat de tussentijd over; bijbaan en doel 5 s tussentijd |
+| Geld, beloning (`hudcards.js`) | geld erbij | money (3) | belangrijk | 4 s | 5 s, telt mee voor de limiet |
+| Prestatiekaart, ontgrendeling (`achievements.js`, `achievementunlock.js`) | prestatie behaald | achievement, unlock (4) | informatief | 4 tot 10 s | 20 s; gaat nooit verloren, meer dan twee worden "N nieuwe prestaties" |
+| Tenue, voertuig, nieuw gebied (`hudcards.js`, `ownedvehicles.js`, `gebiedenlive.js`) | nieuw tenue, garage, woonplaats | outfit, vehicle, area | informatief | 4 tot 7 s | 20 s; voertuig en gebied smelten samen |
+| Ontdekmelding (`sightingnotice.js`) | buurt, streek, uitkijkpunt, plek | sighted (2) | informatief | 4,6 tot 7 s | 20 s; een eerste keer vervalt niet; meer dan twee wachtende worden "N nieuwe ontdekkingen" |
+| Stadsnieuws en gewone-dagen-regels (`cityday.js`) | de stad reageert op wat je deed | tip (1, categorie informatief) | informatief | 4 tot 6 s | 20 s; vervalt na 30 s wachten |
+| Tips en hints (`hudcards.js`, `contexthints.js`) | uitleg bij het eerste gebruik | tip, hint (1) | informatief; belangrijk bij `keep` | tot 9 s | 20 s; een tip vervalt altijd als hij te laat komt |
+| Radiokaart (`hud_panel.js`) | nieuw nummer, nieuwsflits | radio (1) | sfeer | 6,5 tot 10 s | 60 s; vervalt na 20 s |
+| Telefoon: Kiekdoar, berichten (`phonefeed.js`) | nieuws, app, contact | phone (3) | sfeer; belangrijk bij verhaalberichten (prio 6) | 6 s | 60 s resp. 5 s |
+| Naamkaart, kaartonthulling, menumelding (`namecard.js`, `mapview.js`, `menumelding.js`) | eerste ontmoeting, kaart open, pauzemenu open | namecard, reveal, menu | systeem | 4 s | buiten het ritme: ze horen bij hun eigen scherm (film, kaart, menu) |
+| Buiten de wachtrij (zie de audit): fouttoast, eindscherm, filmbanner, ondertitel, stuntuitleg, opgeslagen-chip | | | | | eigen regie, zie hierboven |
+
+De loopbaankeuzekaart (`career_choice*`) en de hints-skip (`hintregistry.js`) komen van andere agents; zodra ze de wachtrij gebruiken (kaart met `keep` of prio 5 of hoger) zijn ze belangrijk en vallen ze onder de rustregels hieronder, zonder dat hun code verandert.
+
+### De regels
+
+- **Ritme per niveau** (Instellingen, Hints & uitleg, Meldingen). Tussentijd tussen twee niet-kritieke meldingen (`any`), per categorie en de limiet per minuut: Veel 6 s, informatief 10 s, sfeer 30 s, 7 per minuut; **Normaal 10 s, informatief 20 s, sfeer 60 s, 4 per minuut (standaard)**; Weinig 15, 40, 120 s en 2 per minuut (geen sfeer, die gaat naar het logboek); Alleen belangrijk 15 s, 1 per minuut en alleen kritiek en belangrijk. De limiet geldt voor alle niet-kritieke categorieen; belangrijke meldingen krijgen de vrije plek eerst (prioriteit), missiekaarten (prio 7 en hoger) slaan de tussentijd over.
+- **Kritiek** (gevaar, politie, wanted) wordt nooit uitgesteld door het ritme, nooit onderdrukt door het niveau, telt niet mee en kapt een lopende lagere melding af. Het negeert ook de nieuwe blokkade `intensity`.
+- **Context.** Naast de bestaande blokkades (laadscherm, film, gesprek, resultaatkaart, menu, lopende missie) is er `intensity` (`hud_panel.js`: achtervolging, gevecht, race, uitdaging): niet-kritieke meldingen wachten en komen daarna gespreid. Missie- en bijbaankaarten en kritiek gaan door.
+- **Veroudering.** Wat te lang wacht vervalt (belangrijk 60 s, informatief 30 s, sfeer 20 s bij Normaal) en staat dan in het logboek met de reden; wat de wachtrij nooit verliest (een eerste ontdekking, prestaties) blijft wachten en komt in het ritme.
+- **Logboek.** De laatste 30 gemiste meldingen (te laat, uit door de instelling), nieuwste eerst, onder Instellingen, Hints & uitleg, Gemiste meldingen. Alleen op dit apparaat, niet bewaard in de save.
+- **Samen spelen.** Lokaal per speler: elke speler (opener en gast) heeft zijn eigen wachtrij, director, instelling en logboek; niets over het net; wie wegvalt of later aansluit begint met een lege rij.
+
+### Bewijs
+
+`node scripts/notifydirector_sim.mjs` speelt een gesynthetiseerde sessie van 40 minuten (172 meldingen, vier missies, twee films, twee achtervolgingen, drie ontdek-uitbarstingen; de meldingssoorten van de echte bronnen) door de wachtrij zonder en met de director. `node scripts/notifydirector_test.mjs` bewijst het gedrag (categorieen, tussentijden, limiet, samenvoegen, stilte in film en achtervolging, vervallen naar het logboek, niveau, kritiek nooit onderdrukt) en dat de verdeling na beter is dan voor.
+
+| | gezien | grootste cluster (10 s) | langste stilte in open tijd | per minuut |
+|---|---|---|---|---|
+| Voor (oude wachtrij: 4 s tussentijd, 20 s vervallen) | 104 | 3 | 45 s | 2,6 |
+| Veel | 94 | 2 | 43 s | 2,4 |
+| **Normaal** | 74 | **1** | **37 s** | 1,9 |
+| Weinig | 40 | 1 | 45 s | 1,0 |
+| Alleen belangrijk | 23 | 1 | 104 s | 0,6 |
+
+De stilte hangt voor een groot deel van het aanbod af (een sessie met weinig gebeurtenissen blijft stil); de regie spreidt wat er is. De sessie is synthetisch: niet gemeten in een echte speelsessie en niet in beeld bekeken.
