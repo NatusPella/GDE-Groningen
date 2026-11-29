@@ -8,26 +8,28 @@
 //   soort 'voertuig'   id: een sleutel uit shopdata.js VEHICLE_STOCK, koopbaar vanaf dit moment in de verhaallijn (prijs staat in de geldcurve)
 //   soort 'perceel'    id: een perceel uit percelen.js, koopbaar vanaf dit moment
 //   soort 'vergunning' id: 'standplaats-<n>' (1 tot 16, de standplaatsen van de snackwagen)
+// Een mijlpaal met `keten: '<loopbaan>'` ligt op een ketenstap (career_chains_data.js): hij valt alleen voor wie die loopbaan verdiept; de rest hoort bij de hoofdlijn.
+// De test bewaakt het gat van 3,5 uur voor beide kanten: de hoofdlijn (zonder de keten-mijlpalen) en alles samen.
 // Samen spelen: een mijlpaal hoort bij de voortgang van elke speler apart (#429); wie later aansluit krijgt hem op zijn eigen stap. Er wordt niets aan een ander gegeven.
 export const PACE_MAX_GAP_HOURS = 3.5;      // grootste toegestane gat tussen twee mijlpalen (uren)
 export const PACE_MILESTONES = [
   { id: 'eerste-klus', step: 'M01', uur: 0.5, naam: 'De eerste klus', beloning: { soort: 'rang', id: 'bezorg', rang: 1, tekst: 'Je eerste vak, rang 1: bezorger.' } },
   { id: 'werkbewijs', step: 'M03', uur: 2.5, naam: 'Het werkbewijs', beloning: { soort: 'voertuig', id: 'brommer', tekst: 'De brommer staat in de winkel voor je klaar.' } },
   { id: 'bezorgd', step: 'h3x-soepronde', uur: 3.2, naam: 'Een dag bezorgen', beloning: { soort: 'rang', id: 'bezorg', rang: 2, tekst: 'Rang 2 voor de bezorger: de stad kent je fiets.' } },
-  { id: 'achter-de-balie', step: 'h3x-studiebalie', uur: 4, naam: 'Achter de balie', beloning: { soort: 'rang', id: 'kantoor', rang: 2, tekst: 'Rang 2 voor het kantoor: de balie vertrouwt je.' } },
+  { id: 'achter-de-balie', step: 'h3x-studiebalie', keten: 'overig', uur: 4, naam: 'Achter de balie', beloning: { soort: 'rang', id: 'kantoor', rang: 2, tekst: 'Rang 2 voor het kantoor: de balie vertrouwt je.' } },
   { id: 'stad-gekend', step: 'N8', uur: 5, naam: 'De stad is van jou', beloning: { soort: 'kaart', id: 'stad', tekst: 'De stadskaart toont wat jij hebt bezocht.' } },
   { id: 'eerste-noorden', step: 'h4-aaltje', uur: 7.5, naam: 'Het eerste Noorden', beloning: { soort: 'voertuig', id: 'mug', tekst: 'De Hunze Mug wordt een echte auto voor je.' } },
   { id: 'het-erf', step: 'h5-oogstfeest', uur: 10, naam: 'Het erf', beloning: { soort: 'voertuig', id: 'trekker', tekst: 'Een trekker voor de boerderij en de oogst.' } },
-  { id: 'de-kantine', step: 'h6x-kantine', uur: 11.25, naam: 'De kantine eet door jou', beloning: { soort: 'rang', id: 'bezorg', rang: 2, tekst: 'Rang 2 voor bezorging: de kantine van De Hoekers eet van jouw soep.' } },
+  { id: 'de-kantine', step: 'h6x-kantine', keten: 'voetbal', uur: 11.25, naam: 'De kantine eet door jou', beloning: { soort: 'rang', id: 'bezorg', rang: 2, tekst: 'Rang 2 voor bezorging: de kantine van De Hoekers eet van jouw soep.' } },
   { id: 'het-veld', step: 'h6-cafe', uur: 12.5, naam: 'Het veld', beloning: { soort: 'rang', id: 'buiten', rang: 2, tekst: 'Rang 2 in het buitenleven na de wedstrijd.' } },
-  { id: 'de-dienst', step: 'h7x-dienstrooster', uur: 15, naam: 'De dienst', beloning: { soort: 'voertuig', id: 'taxi', tekst: 'De taxi voor de vervoerloopbaan.' } },
-  { id: 'het-water', step: 'h8x-binnenvaart', uur: 17.5, naam: 'Het water', beloning: { soort: 'voertuig', id: 'sloep', tekst: 'Een sloep op het water.' } },
+  { id: 'de-dienst', step: 'h7x-dienstrooster', keten: 'vervoer', uur: 15, naam: 'De dienst', beloning: { soort: 'voertuig', id: 'taxi', tekst: 'De taxi voor de vervoerloopbaan.' } },
+  { id: 'het-water', step: 'h8x-binnenvaart', keten: 'water', uur: 17.5, naam: 'Het water', beloning: { soort: 'voertuig', id: 'sloep', tekst: 'Een sloep op het water.' } },
   { id: 'de-lucht', step: 'L2', uur: 20, naam: 'De lucht', beloning: { soort: 'kaart', id: 'waddenkust', tekst: 'De Waddenkust op de kaart, vanuit de lucht gezien.' } },
   { id: 'de-kust', step: 'h9-vogelhut', uur: 21.25, naam: 'De kust', beloning: { soort: 'rang', id: 'water', rang: 2, tekst: 'Rang 2 voor het water: wie wacht op het getij kent de kust.' } },
   { id: 'de-opening', step: 'h10-euroborg', uur: 19.5, naam: 'De openingswedstrijd', beloning: { soort: 'rang', id: 'horeca', rang: 2, tekst: 'Rang 2 voor horeca: de stad weet nu wie er bij de Euroborg staat.' } },
-  { id: 'het-erf-draait', step: 'h10x-boerderij', uur: 21.9, naam: 'Het erf draait', beloning: { soort: 'rang', id: 'landbouw', rang: 3, tekst: 'Rang 3 voor landbouw: het erf bij Siddeburen kent je werk.' } },
-  { id: 'de-stad-reageert', step: 'h10x-feest', uur: 22.5, naam: 'De stad reageert', beloning: { soort: 'rang', id: 'taxi', rang: 3, tekst: 'Rang 3 voor de taxi: de stad kent je.' } },
-  { id: 'het-recept', step: 'h11y-vergunning', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
+  { id: 'het-erf-draait', step: 'h10x-boerderij', keten: 'bedrijven', uur: 21.9, naam: 'Het erf draait', beloning: { soort: 'rang', id: 'landbouw', rang: 3, tekst: 'Rang 3 voor landbouw: het erf bij Siddeburen kent je werk.' } },
+  { id: 'de-stad-reageert', step: 'h10x-feest', keten: 'horeca', uur: 22.5, naam: 'De stad reageert', beloning: { soort: 'rang', id: 'taxi', rang: 3, tekst: 'Rang 3 voor de taxi: de stad kent je.' } },
+  { id: 'het-recept', step: 'h11y-brief', uur: 25, naam: 'Het recept', beloning: { soort: 'vergunning', id: 'standplaats-1', tekst: 'Je eerste standplaats met een vergunning voor de wagen.' } },
   { id: 'de-bal', step: 'M06', uur: 27.5, naam: 'De bal', beloning: { soort: 'perceel', id: 'sauwerd-weide', tekst: 'Het goedkoopste vaste perceel komt te koop.' } },
   { id: 'de-provincie-rond', step: 'M16', uur: 30, naam: 'De provincie rond', beloning: { soort: 'voertuig', id: 'wervelwind', tekst: 'De Wervelwind, de snelle auto.' } },
   { id: 'zuidwaarts', step: 'M21', uur: 32.5, naam: 'Zuidwaarts', beloning: { soort: 'kaart', id: 'westerwolde', tekst: 'Westerwolde op de kaart, na het Beleg.' } },

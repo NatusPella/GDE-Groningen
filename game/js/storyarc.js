@@ -8,6 +8,7 @@ import * as NIEUW from './storyarc_nieuw.js';
 import { MISSION_IDS as BASIS_MISSION_IDS, RETIRED_STEPS as BASIS_RETIRED_STEPS } from './storyarc_basis.js';
 import { START_MONEY } from './economy.js';
 import { LEGACY_ORDER, LEGACY_SCAN, LEGACY_MOVED, legacyPos, premovePos } from './storylegacy.js';
+import { isChainStep, chainLoopbaanOf } from './career_chains_data.js';
 
 // The flag of a save that was made with the chapter line (28-11): its steps are in the order of STEPS. A save without it comes from the
 // release before; chapterLineMigrate reads that one in the old order once (scripts/storymigratie_h11h16_test.mjs). New games start with the flag.
@@ -70,11 +71,18 @@ function legacyOk(a, b) {
   if (ib == null) return false;                  // a new step of H11 to H16 (it has no place in that order) is no evidence of progress for any other step
   return ia == null || ib > ia;
 }
-const mootFrom = (s) => { if (!s.mootAfter) return 0; const i = STEPS.findIndex((q) => q.id === s.mootAfter); return i < 0 ? 0 : i; };
+// Loopbaanketens (#1393): once career_chains.js registers a mode, a chain step is skipped by nextStoryStep until the player chose 'dieper' for its loopbaan, and no later
+// mission makes it moot (stepDone). Without a mode (tests, save tools) the arc behaves as before. mode: { active(loopbaan): boolean }
+let chainMode = null;
+export function setChainMode(mode) { chainMode = mode && typeof mode.active === 'function' ? mode : null; }
+export const chainHeld = (step) => !!chainMode && !!step && isChainStep(step.id) && !chainMode.active(chainLoopbaanOf(step.id));
+export const chainExempt = (id) => !!chainMode && isChainStep(id);
+const mootFrom =(s) => { if (!s.mootAfter) return 0; const i = STEPS.findIndex((q) => q.id === s.mootAfter); return i < 0 ? 0 : i; };
 export function stepDone(k, doneId, missionPassed) {
   const passed = (s) => doneId(s.id) || (s.kind === 'mission' && missionIndexOf(s.mission) >= 0 && missionPassed(missionIndexOf(s.mission)));
   const step = STEPS[k];
   if (doneId(step.id)) return true;
+  if (chainMode && isChainStep(step.id)) return false;   // a chain step is only done when it was played: a passed mission never makes it moot
   if (step.kind === 'mission') return passed(step);
   // de nieuwe stappen N1 tot en met N8 (ronde 4): een oude save die verder is, heeft ze nooit gezien en speelt ze niet meer (ADDED_STEPS hieronder)
   // `mootAfter` (chapter line 28-11): a step that moved in the arc is only made moot by what followed it in the story an old save knows
@@ -123,6 +131,7 @@ export function nextStoryStep(doneId, missionPassed, cardSeen, skip = null) {
   for (let k = 0; k < STEPS.length; k++) {
     const s = STEPS[k];
     if (skip && skip.has(s.id)) continue;
+    if (chainHeld(s) && !stepDone(k, doneId, missionPassed)) continue;   // a chain step of a loopbaan the player did not deepen (career_chains.js)
     if (cardSeen && isContinuation(s, lastPart) && !cardSeen(PARTS[s.part].after) && !stepDone(k, doneId, missionPassed)) return { end: PARTS[s.part].after, next: null, finale: true };
     // a step that is not built blocks the story, unless the save has it done (a dev jump, or the acts built side by side)
     if (!stepAvailable(s) && !stepDone(k, doneId, missionPassed)) return { end: lastPart, next: s };
