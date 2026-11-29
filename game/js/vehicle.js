@@ -62,7 +62,7 @@ import { slipAngle } from './drift.js';
 import { pickMotor, motorRoadAllowed, motorTarget } from './motortraffic.js';
 import { FLAGS } from './devflags.js';
 import { verkeerOpties } from './simlagen.js';
-import { SMOKE_HEALTH, kapRookt, schadeSnelheidFactor, valtOm, valOm } from './vehicledamage.js';
+import { SMOKE_HEALTH, kapRookt, schadeSnelheidFactor, valtOm, valOm, OMVAL_ROL } from './vehicledamage.js';
 import { rideFiets, rideMotorbike } from './vehicle/twowheeler.js';
 import { hoofdspeler } from './players.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
@@ -227,6 +227,8 @@ export class Vehicle {
   applyControls(dt, throttle, steerInput, brakeInput) {
     const m = this.model;
     const isPlayer = this.driver === 'player';
+    // #1018: een omgevallen fiets ligt; wat hem ook raakt, hij rijdt niet weg tot hij rechtgezet is
+    if (this.fallen) { this.speed = 0; this.steer = 0; throttle = 0; }
     const tune = isPlayer ? playerTune(this) : null;
     // een lekke band (v.flat): trager en de auto trekt scheef
     const top = (tune ? tune.top : m.maxSpeed) * (this.flat ? FLAT_TOP_FACTOR : 1) * schadeSnelheidFactor(this); // #1018: een beschadigde tweewieler rijdt trager
@@ -1539,7 +1541,9 @@ export function settleVehicleHeight(v, map, dt) {
   }
   const k = Math.min(1, dt * 10);
   v.pitch = (v.pitch || 0) + (clamp(targetPitch, -0.35, 0.35) - (v.pitch || 0)) * k;
-  v.roll = (v.roll || 0) + (clamp(targetRoll, -0.15, 0.15) - (v.roll || 0)) * k;
+  // #1018: een omgevallen fiets blijft op zijn zij liggen (de gewone rolgrens zette hem binnen een seconde weer overeind)
+  if (v.fallen) v.roll = OMVAL_ROL;
+  else v.roll = (v.roll || 0) + (clamp(targetRoll, -0.15, 0.15) - (v.roll || 0)) * k;
   if (Math.abs(v.roll) < 1e-4) v.roll = 0;
 }
 

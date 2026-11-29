@@ -1,4 +1,4 @@
-import { propsInRadius, claimProp } from './breakables.js';
+import { propsInRadius, claimProp, releaseFromProps } from './breakables.js';
 import { makeTwoWheeler } from './vehicle.js';
 import { insideBuilding } from './buildinghit.js';
 
@@ -43,6 +43,8 @@ export function rideProp(world, p) {
   const v = makeTwoWheeler(p.kind === 'scooter' ? 'moped' : p.kind, spot.x, spot.y, vrijeKoers(map, spot.x, spot.y, p.face ?? p.angle ?? 0), p.tint);
   // an unlocked bike against a wall is fair game in Groningen; a cracked lock is theft
   v.petty = !p.locked;
+  // #1018: het rek (de stang onder het frame) en wat er verder tegenaan staat, houdt de nieuwe fiets niet vast
+  releaseFromProps(v);
   world.vehicles.push(v);
   return v;
 }
