@@ -322,6 +322,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [ICONEN-INVENTARIS-20-11.md](<ICONEN-INVENTARIS-20-11.md>) | Waar het spel iconen tekent (inline SVG, emoji, unicode) en wat al naar de Phosphor-iconenmodule is overgezet. |
 | [AUDIO-STAPPEN-WEER.md](<AUDIO-STAPPEN-WEER.md>) | Voetstappen, regen, wind, onweer, zomerambiance en de auto-lussen (drift en motor) met opnames: de koppeling, de ondergronden, de afstandsregels, het meten en wat niet is gelukt. |
 | [VOERTUIGEN-AUDIT-28-11.md](<VOERTUIGEN-AUDIT-28-11.md>) | Voertuigaudit 28-11: contactvellen van alle typen, 20 bevindingen met stand, de reparaties (gele platen, velg op LOD 1), #1410 (pop-in van geparkeerde auto's en late LOD's) en het geordende plan voor de grote upgrades. |
+| [VOERTUIGEN-AUDIT-29-11.md](<VOERTUIGEN-AUDIT-29-11.md>) | Voertuigaudit 29-11: alle 55 winkelvoertuigen en 30 families (aanwezig, te krijgen, bewaarbaar, gast), waarom de Raket in de garage ontbrak, de limo-vrijspeelregel en `scripts/vehicles_complete_test.mjs`. |
 | [AUDIO-VOERTUIGEN.md](<AUDIO-VOERTUIGEN.md>) | Helikopter, vliegtuig en motorboot met CC0-opnames: de bronnenlijst (Freesound-id, auteur, licentie), de koppeling van toeren, gas en snelheid aan toonhoogte en niveau en wat niet is beluisterd. |
 | [SERVER-HOSTING.md](<SERVER-HOSTING.md>) | Dedicated server (#450): beheerdersrunbook, CLI en de bewuste eigenaarsbeslissingen. |
 | [TESTGATEN-799.md](<TESTGATEN-799.md>) | Welke boot-/streamingpaden nu gedragstests hebben en welke een browser of Electron vragen. |
