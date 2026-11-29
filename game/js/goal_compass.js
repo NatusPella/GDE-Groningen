@@ -1,5 +1,5 @@
 // Overzicht: the compass for the hero card. No fake map: a bearing and a distance from the player to the real goal
-// coordinate (world +y is north, +x is east; same as the minimap). Pure, no DOM (scripts/overview_compass_test.mjs).
+// coordinate (world +y is north, +x is east; same as the minimap). Pure, no DOM (scripts/goal_compass_test.mjs).
 
 const WINDSTREKEN = ['noord', 'noordoost', 'oost', 'zuidoost', 'zuid', 'zuidwest', 'west', 'noordwest'];
 
