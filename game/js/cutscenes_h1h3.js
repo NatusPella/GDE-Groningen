@@ -156,7 +156,7 @@ S['h2-scooters'] = {
     sc4: { kind: 'scooter', at: [6.8, 0.6, 0], face: 95 },
     sc5: { kind: 'scooter', at: [6.6, 1.8, 0], face: 88 },
     sc6: { kind: 'scooter', at: [6.7, 3.0, 0], face: 98 },
-    duifv: { kind: 'duif', at: [7.4, 3.6, 1.6], face: 200 },
+    duifv: { kind: 'duif', at: [7.4, 3.85, 1.5], face: 200 }, // op Veldkamps schouder: op zijn hoofd leek de vleugellijn dwars door zijn hoofd te gaan (beeld 29-11)
     tablet: { kind: 'tablet', at: [3.2, -0.6, 1.0] },
     rodeauto: { kind: 'auto', at: [-4.6, -4.4, 0], face: 80 },
   },
@@ -180,7 +180,8 @@ S['h2-scooters'] = {
     { on: 12, actor: 'tammo', face: 'actor:tessa' },
     { on: 13, actor: 'veldkamp', anim: 'nod' },
   ],
-  shots: [],
+  // Sanders rug stond voor Tessa's gezicht bij haar regel (beeld 29-11): haar regel krijgt een eigen beeld
+  shots: [{ on: 4, shot: 'close', target: 'tessa', dist: 2.4, side: 0.5, fov: 32 }],
   // Veldkamp spreekt de eerste regel: het eerste beeld laat hem en Sander met de scooters zien
   wide: WIDE([-3.0, -4.4, 3.0], [-1.0, -3.4, 2.5], 'mid:veldkamp,sander@1.4'),
 };
@@ -423,6 +424,7 @@ S.N4 = {
   fit: { radii: [3, 6, 9] },
   light: 'ochtend',
   coverage: 'ots',
+  otsDist: 2.0, otsSide: 0.9, // Tessa's haar vulde de helft van het beeld bij Tammo's regels (beeld 29-11)
   cast: {},
   props: {
     taxi: { kind: 'auto', at: [4.8, -3.4, 0], face: 100 },
