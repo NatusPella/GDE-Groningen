@@ -64,6 +64,27 @@ for (const dt of [1 / 240, 1 / 60, 1 / 30, 0.1, 0.25]) {
   const r = meet(1 / 60, 1, (d, w) => RW.updateRailway(d, w), world, 15.5);
   ok(r.worst <= CAP, `na een sprong in de klok: ${r.worst.toFixed(1)} m/s`, r.wie);
 }
+// de trein die de speler bestuurt (stap voor stap, volle hendel) blijft ook bij een haperend beeld onder 24 x 1,45 m/s (#1348)
+{
+  for (const dt of [1 / 60, 0.1, 0.25, 1]) {
+    const w = mkWorld();
+    RW.initRailway(w);
+    const t = RW.getTrains().find((x) => x.state !== 'mission' && x.state !== 'player');
+    ok(!!t, 'er is een trein om te besturen');
+    if (!t) break;
+    RW.hijackTrain(t, 1);
+    // stel de trein op een plek midden in het bereik, zodat de eerste stap geen terugzetten naar het kaartrand meet
+    { const [lo, hi] = RW.driveRange(t.route); t.c = (lo + hi) / 2; }
+    t.ctl = { throttle: true, brake: false, emergency: false };
+    let worst = 0, prev = t.c;
+    for (let k = 0; k < Math.ceil(120 / dt); k++) {
+      RW.updateRailway(dt, w);
+      if (k > 0) worst = Math.max(worst, Math.abs(t.c - prev) / dt, Math.abs(t.v));
+      prev = t.c;
+    }
+    ok(worst <= 24 * 1.45 + 0.01, `bestuurde trein bij dt ${dt}: ${worst.toFixed(1)} m/s (max ${(24 * 1.45).toFixed(1)})`);
+  }
+}
 // de tabel zelf: elk rooster-interval blijft onder de bovengrens bij 1 spelseconde per beeld
 ok(DIENST.vReis <= 24, 'de kruissnelheid van de dienst is niet hoger dan de vmax van een trein');
 
