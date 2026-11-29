@@ -109,7 +109,8 @@ async function meet(id, scope, extra) {
     const r = { gezien: g.bezocht, geenRing: new Set(), uitBeeld: new Set() };
     for (const el of g.bezocht) { el.focus({ preventScroll: true }); if (!ringOf(el)) r.geenRing.add(el); }
     if (start0) start0.focus({ preventScroll: true });
-    const mist = nat.filter((e) => !r.gezien.has(e) && !e.closest('[inert]'));
+    // een picker (.m-pk) wordt met links en rechts bediend op de knop die de focus heeft: één bereikte knop per picker is genoeg
+    const mist = nat.filter((e) => !r.gezien.has(e) && !e.closest('[inert]') && !(e.closest('.m-pk') && [...e.closest('.m-pk').querySelectorAll('button')].some((k) => r.gezien.has(k))));
     rec.interactief = nat.length + klik.length; rec.native = nat.length; rec.bereikbaar = nat.length - mist.length;
     rec.onbereikbaar = mist.map(nm);
     rec.klikzonderfocus = klik.map(nm);
