@@ -58,8 +58,8 @@ export function cameraVoor(shot, sim, eigenId = -1, t = 0, extra = {}) {
     return { ...r, pos: m(r.pos), at: m(r.at) };
   }
   const sc = schaal(sim), b = sim.bal, me = eigenId >= 0 ? sim.spelers[eigenId] : null;
-  if (shot === 'tvvolg') return tvPose(sim, { eigenId, aspect: extra.aspect || 16 / 9 });
-  if (shot === 'tvtegen') return tvPose(sim, { eigenId, aspect: extra.aspect || 16 / 9, side: -1 });
+  if (shot === 'tvvolg') return tvPose(sim, { eigenId, aspect: extra.aspect || 16 / 9, vel: extra.vel || null });
+  if (shot === 'tvtegen') return tvPose(sim, { eigenId, aspect: extra.aspect || 16 / 9, side: -1, vel: extra.vel || null });
   if (shot === 'aftrap') return kickoffPose(sim, t);
   if (shot === 'vrij') return freeKickPose(sim);
   if (shot === 'strafschop') return penaltyPose(sim);

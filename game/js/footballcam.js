@@ -62,8 +62,7 @@ export function smoothDamp(cur, target, vel, smoothTime, dt, maxSpeed = Infinity
   const change = kl(cur - target, -maxChange, maxChange);
   const tgt = cur - change;
   const tmp = (vel + omega * change) * dt;
-  let nv = (vel - omega * tmp) * e, out = tgt + (change + tmp) * e;
-  if ((target - cur > 0) === (out > target)) { out = target; nv = dt > 0 ? (out - target) / dt : 0; }
+  const nv = (vel - omega * tmp) * e, out = tgt + (change + tmp) * e;
   return [out, nv];
 }
 const CH = ['px', 'py', 'pz', 'ax', 'ay', 'az', 'fov'];
@@ -117,7 +116,7 @@ function overshoot(pose, aspect, pts, margin) {
 
 // ---------------------------------------------------------------- de tv-camera
 
-export const TV = { pitch: 28, fovMin: 36, fovMax: 68, fovStart: 42, margin: 0.9, near: 15, far: 28, leadS: 0.5, leadMax: 9 };
+export const TV = { pitch: 28, fovMin: 36, fovMax: 76, fovStart: 42, margin: 0.9, near: 15, far: 28, leadS: 0.5, leadMax: 9 };
 // De punten die in beeld moeten: de bal en de eigen speler altijd; de anderen vloeiend naarmate ze dichter bij de bal staan (gewicht 1 binnen `near`, 0 voorbij `far`).
 export function framePoints(sim, eigenId = -1) {
   const sc = scaleOf(sim), b = sim.bal, near = TV.near * sc, far = TV.far * sc;
@@ -132,9 +131,10 @@ export function framePoints(sim, eigenId = -1) {
   return pts;
 }
 // Het kijkpunt: de bal met een voorsprong in zijn looprichting (de camera is er net voor), een beetje naar het zwaartepunt van de nabije spelers.
-export function tvFocus(sim, pts) {
+// `vel`: de gefilterde balsnelheid (leadStep); een schop verspringt de ruwe snelheid in een tik en dat zou de camera laten rukken.
+export function tvFocus(sim, pts, vel = null) {
   const sc = scaleOf(sim), b = sim.bal;
-  let lx = (b.vx || 0) * TV.leadS, ly = (b.vy || 0) * TV.leadS;
+  let lx = (vel ? vel.x : b.vx || 0) * TV.leadS, ly = (vel ? vel.y : b.vy || 0) * TV.leadS;
   const ll = Math.hypot(lx, ly), max = TV.leadMax * sc;
   if (ll > max) { lx *= max / ll; ly *= max / ll; }
   let sx = 0, sy = 0, sw = 0;
@@ -142,27 +142,43 @@ export function tvFocus(sim, pts) {
   const cx = sx / sw, cy = sy / sw;
   return { x: b.x + lx * 0.5 + (cx - b.x) * 0.3, y: b.y + ly + (cy - b.y) * 0.3 };
 }
+// Het filter voor de voorsprong: de balsnelheid kritisch gedempt (0,4 s). Eén per camera; leadStep(st, bal, dt) geeft { x, y }.
+export const makeLead = () => ({ x: 0, y: 0, vx: 0, vy: 0 });
+export function leadStep(st, bal, dt) {
+  const h = Math.min(dt, 0.1);
+  [st.x, st.vx] = smoothDamp(st.x, bal.vx || 0, st.vx, 0.4, h);
+  [st.y, st.vy] = smoothDamp(st.y, bal.vy || 0, st.vy, 0.4, h);
+  return { x: st.x, y: st.y };
+}
 // De tv-camera. side: +1 aan de gewone zijlijn, -1 aan de overkant (herhaling). aspect: breedte door hoogte van het beeld.
-export function tvPose(sim, { eigenId = -1, aspect = 16 / 9, side = 1 } = {}) {
-  const sc = scaleOf(sim), box = stadiumBox(sim), pts = framePoints(sim, eigenId), foc = tvFocus(sim, pts);
-  const phi = (TV.pitch * Math.PI) / 180, at = { x: kl(foc.x, -box.W, box.W) * 0.6, y: foc.y, z: 0.7 };
-  let halfY = 4 * sc;
-  for (const q of pts) halfY = Math.max(halfY, Math.abs(q.y - foc.y));
+export function tvPose(sim, { eigenId = -1, aspect = 16 / 9, side = 1, vel = null } = {}) {
+  const sc = scaleOf(sim), box = stadiumBox(sim), pts = framePoints(sim, eigenId), foc = tvFocus(sim, pts, vel);
+  const phi = (TV.pitch * Math.PI) / 180, atX = kl(foc.x, -box.W, box.W) * 0.6;
+  let halfY = 4 * sc, lo = Infinity, hi = -Infinity;
+  for (const q of pts) { halfY = Math.max(halfY, Math.abs(q.y - foc.y)); lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); }
   const tanH = Math.tan((TV.fovStart * Math.PI) / 360) * aspect;
-  let D = kl((halfY * 1.1) / tanH, sc > 1 ? 30 : 22, 80);
-  const make = (d, fov) => {
-    const p = clampPoint({ x: at.x + side * Math.cos(phi) * d, y: at.y * 0.9, z: Math.sin(phi) * d + at.z }, box);
-    return { pos: { x: p.x, y: p.y, z: p.z }, at: { ...at }, fov };
+  const D0 = kl((halfY * 1.1) / tanH, sc > 1 ? 30 : 22, 80);
+  // Eén aanloop met het kijkpunt op de bal (met voorsprong): zo nodig wijder en verder weg. Past het dan niet (de bal en jij ver uit elkaar, de doos houdt de camera dichtbij),
+  // dan schuift het kijkpunt vloeiend op naar het midden van wat in beeld moet (k, zacht tussen 0 en 1: geen sprong).
+  const fit = (atY) => {
+    const at = { x: atX, y: atY, z: 0.7 };
+    const make = (d, fov) => {
+      const p = clampPoint({ x: at.x + side * Math.cos(phi) * d, y: at.y * 0.9, z: Math.sin(phi) * d + at.z }, box);
+      return { pos: { x: p.x, y: p.y, z: p.z }, at: { ...at }, fov };
+    };
+    let D = D0, fov = TV.fovStart, pose = make(D, fov), s = 0;
+    for (let i = 0; i < 12; i++) {
+      s = overshoot(pose, aspect, pts, TV.margin);
+      if (s <= 1) break;
+      if (fov < TV.fovMax) fov = Math.min(TV.fovMax, (Math.atan(Math.tan((fov * Math.PI) / 360) * s) * 360) / Math.PI);
+      else D = Math.min(90, D * Math.min(s, 1.4));
+      pose = make(D, fov);
+    }
+    return { pose, s };
   };
-  let fov = TV.fovStart, pose = make(D, fov);
-  for (let i = 0; i < 6; i++) {
-    const s = overshoot(pose, aspect, pts, TV.margin);
-    if (s <= 1) break;
-    if (fov < TV.fovMax) fov = Math.min(TV.fovMax, (Math.atan(Math.tan((fov * Math.PI) / 360) * s) * 360) / Math.PI);
-    else D = Math.min(90, D * Math.min(s, 1.4));
-    pose = make(D, fov);
-  }
-  return pose;
+  const A = fit(foc.y);
+  const k = kl((A.s - 1) / 0.5, 0, 1), kk = k * k * (3 - 2 * k);
+  return kk > 0 ? fit(foc.y + ((hi + lo) / 2 - foc.y) * kk).pose : A.pose;
 }
 
 // ---------------------------------------------------------------- de pro-camera

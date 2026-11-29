@@ -43,7 +43,7 @@ import {
 import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, toetsGroepenHtml } from './voetbalstatus.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
 import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling } from './voetbalregie.js';
-import { nextView, VIEW_NAMES, cleanCuts, makeCamState, stepCam, boxPose, stadiumBox, forwardOf, stickToField, replaySegment, replayRate } from './footballcam.js';   // de uitzendcamera (29-11): footballcam.js
+import { nextView, VIEW_NAMES, cleanCuts, makeCamState, makeLead, leadStep, stepCam, boxPose, stadiumBox, forwardOf, stickToField, replaySegment, replayRate } from './footballcam.js';   // de uitzendcamera (29-11): footballcam.js
 import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
 import { matchMvp, statistiekenVan } from './voetbalextrarules.js';
 import { besteOntvanger } from './voetbalai.js';
@@ -843,7 +843,7 @@ function camera(w) {
   // de tv-regie (voetbalregie.js) kiest het shot, footballcam.js rekent de stand en dempt hem kritisch (geen schokken); de posities zijn veldcoordinaten en blijven in de stadiondoos.
   const shot = g.replay ? g.replaySnit : g.camShot;
   const sinds = shot === 'viering' && sim.fase === 'goal' ? 3.2 - (sim.faseT || 0) : 0;
-  const extra = { ...(shot === 'viering' ? { speler: g.regie.scorer } : g.regie.extra), team1: mijnTeam(g) === 1, aspect: schermVerhouding(), sinds };   // derby (#1114): team 1 kijkt vanaf de andere kant
+  const extra = { ...(shot === 'viering' ? { speler: g.regie.scorer } : g.regie.extra), team1: mijnTeam(g) === 1, aspect: schermVerhouding(), sinds, vel: leadStep(g.lead || (g.lead = makeLead()), sim.bal, g.dt || 1 / 60) };   // derby (#1114): team 1 kijkt vanaf de andere kant
   const cv = g.replay && g.camReplay ? g.camReplay : cameraVoor(shot, sim, id, g.t, extra);
   if (!g.cam) { g.camState = makeCamState(); g.cam = true; }
   const pose = boxPose(stepCam(g.camState, cv, g.dt || 1 / 60, shot, !g.camState.init), stadiumBox(sim));
