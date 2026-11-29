@@ -189,6 +189,11 @@ async function dynamischeKaarten() {
   }
   // de naamkaart voor Samen spelen (met en zonder Terug)
   await flow('naamkaart-samen', 'Naam- en akkoordkaart Samen spelen (met Terug)', 'kaart', null, { open: () => O.openOnlineStart({ naam: '', terug: true }), verwachtTerug: 'sluit', restoreFocus: true });
+  // de loopbaan-keuzekaart (#1393): 1/2/3 kiest, Esc of B is Later beslissen
+  {
+    const CC = await imp('career_choice_ui.js'); const CD = await imp('career_choice_data.js');
+    await flow('loopbaankeuze', 'Loopbaan-keuzekaart (verder, dieper of later)', 'kaart', null, { open: () => new Promise((res) => { CC.showCareerChoiceCard(CD.CAREER_CHOICE_MOMENTS.find((m) => m.loopbaan === 'landbouw'), { onChoice: () => res() }); }), verwachtTerug: 'sluit' });
+  }
   await flow('naamkaart-zonder-terug', 'Naam- en akkoordkaart zonder Terug', 'kaart', null, { open: () => O.openOnlineStart({ naam: '', terug: false }), verwachtTerug: 'nee' });
 }
 
@@ -219,6 +224,11 @@ async function bouwSchermen() {
   htmlScherm('samen-overlay-vraag', 'Samen-overlay: het spel overnemen (Ja/Nee)', O.overlayHtml({ title: 'Het spel overnemen?', text: 'Test', buttons: [{ action: 'ja', label: 'Ja', toets: 'J', primary: true }, { action: 'nee', label: 'Nee', toets: 'N' }] }), { modal: true });
   htmlScherm('samen-overlay-wacht', 'Samen-overlay: even wachten', O.overlayHtml({ title: 'Even wachten', text: 'Test', buttons: [{ action: 'stop', label: 'Stoppen', primary: true }] }), { modal: true });
   htmlScherm('kaart-reispopup', 'Kaart: reiskeuze (OV-planner)', K.reisPopupHtml({ naam: 'Station', afstand: '3 km', gekozen: 'trein', rijen: [{ id: 'trein', label: 'Trein', toets: '1', kosten: '€4', duur: '10 min', icoon: 'trein' }, { id: 'bus', label: 'Bus', toets: '2', kosten: '€3', duur: '20 min', icoon: 'bus' }], reis: { label: 'Reis nu' } }), { modal: true });
+  {
+    const CO = await imp('career_hub.js');
+    const m = CO.buildCareerOverview({ loopbaanProfiel: { v: 1, vakken: { landbouw: { xp: 60, n: 2, uniek: [] } }, gestart: ['landbouw'] }, choice: { keuzes: { 'M09-horeca-intro': { keuze: 'later' } }, laterBeslissen: ['M09-horeca-intro'] }, bezit: { rows: [{ incomeDay: 20 }], punten: [], panden: [{ perDay: 5 }], wagens: [] }, sideJob: { active: true, label: 'Taxidienst', progress: 'ronde 2 van 3', id: 'taxi' }, todoItems: [], gebieden: [{ naam: 'Het Hogeland', klaar: 3, totaal: 9 }] });
+    htmlScherm('loopbanen-overzicht', 'Overzicht: Loopbanen, Bedrijven en Bezig', CO.careerOverviewHtml(m), { soort: 'paneel' });
+  }
   htmlScherm('kaart-uitleg', 'Kaart: eenmalige uitleg', K.uitlegHtml(), { modal: true });
   htmlScherm('kaart-acties', 'Kaart: plekkaart met drie acties', K.actiesHtml({ acties: [{ id: 'reis', label: 'Reis erheen', sub: 'trein', icoon: 'trein', toets: '1' }, { id: 'info', label: 'Info', sub: 'meer', icoon: 'info', toets: '2' }] }, null) + K.sluitHtml());
   htmlScherm('radio-zenders', 'Zenderkeuze (radio)', R.channelPickerHtml([{ id: 'a', name: 'Zender A', sub: 'sub', dj: 'DJ', tracks: 3, status: 'open', active: true }, { id: 'b', name: 'Zender B', sub: 'sub', dj: 'DJ', tracks: 3, status: 'open', active: false }]), { soort: 'paneel' });
