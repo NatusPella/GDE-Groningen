@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
-import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND, NIEUW_NA_RELEASE as HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 
 let n = 0, fails = 0;

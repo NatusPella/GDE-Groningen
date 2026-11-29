@@ -8,7 +8,7 @@
 //   - een oude save die Beppe's overlijden al achter zich had (de oude regel na M06) leeft weer tot het slot (beppe_boog_test.mjs)
 // node scripts/storymigratie_h11h16_test.mjs
 import fs from 'node:fs';
-import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND, NIEUW_NA_RELEASE as HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, chapterLineMigrate, CHAPTER_LINE_FLAG } from '../game/js/storyarc.js';
 import { LEGACY_ORDER, LEGACY_ANCHOR, LEGACY_SCAN, LEGACY_MOVED, legacyPos } from '../game/js/storylegacy.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';

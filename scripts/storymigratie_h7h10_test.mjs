@@ -10,7 +10,7 @@
 //   - de nieuwe stappen geven geen geld, geen ontgrendeling en geen mijlpaalvlag
 // node scripts/storymigratie_h7h10_test.mjs
 import fs from 'node:fs';
-import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND, NIEUW_NA_RELEASE as HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps, chapterLineMigrate } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 
