@@ -1519,6 +1519,7 @@ function markingGeometry(r) {
     if (sBase < 1 || sBase > L - 1) continue;
     const o0 = r.oneway ? -hw + 0.3 : dir > 0 ? 0.2 : -hw + 0.3;
     const o1 = r.oneway ? hw - 0.3 : dir > 0 ? hw - 0.3 : -0.2;
+    if (y.stop) { stripAlong(r, rs, M, sBase - 0.15, sBase + 0.15, (o0 + o1) / 2, (o1 - o0) / 2); continue; } // stopbord: een doorgetrokken stoplijn
     for (let o = o0 + 0.25; o <= o1 - 0.25; o += 0.75) triangleMark(r, rs, M, sBase, sBase - dir * 0.6, o, 0.25);
   }
 
