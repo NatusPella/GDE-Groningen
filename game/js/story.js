@@ -1595,14 +1595,12 @@ export function updateStory(dt, w) {
     });
   }
   // De partner meldt één keer (stil) dat boeren en voetballen nu al kunnen, zodra het Loket achter de rug is en het kalm is (career_early.js)
-  if (!state.flags.has(EARLY_OFFERED_FLAG) && careerChoiceProfile && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+  if (!state.flags.has(EARLY_OFFERED_FLAG) && careerChoiceProfile && earlyReached({ done: state.done, currentId: step && !step.end ? step.id : null }) && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
     const ctx = earlyCtx();
-    if (earlyReached(ctx)) {
-      state.flags.add(EARLY_OFFERED_FLAG);
-      const open = EARLY_OFFERS.filter((o) => earlyStatus(o.id, ctx) === 'beschikbaar');
-      const t = open.length ? earlyText(open[0], 'aanbod', hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita') : null;
-      if (t) phone(t.wie, open.length > 1 ? `${open.map((o) => o.naam).join(' en ')} kan al. Kijk bij Loopbanen in het Overzicht.` : t.tekst, 8, undefined, true);
-    }
+    state.flags.add(EARLY_OFFERED_FLAG);
+    const open = EARLY_OFFERS.filter((o) => earlyStatus(o.id, ctx) === 'beschikbaar');
+    const t = open.length ? earlyText(open[0], 'aanbod', hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita') : null;
+    if (t) phone(t.wie, open.length > 1 ? `${open.map((o) => o.naam).join(' en ')} kan al. Kijk bij Loopbanen in het Overzicht.` : t.tekst, 8, undefined, true);
   }
   if (rt.clueToasts.length && !isCinematicActive() && !w.pigeonMode) {
     const c = rt.clueToasts.shift();
