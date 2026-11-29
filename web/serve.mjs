@@ -57,16 +57,18 @@ http.createServer((req, res) => {
     fs.createReadStream(file, { start, end }).pipe(res);
     return;
   }
+  const tag = '"' + size.toString(16) + '-' + Math.floor(fs.statSync(file).mtimeMs).toString(16) + '"';   // validators, so a no-cache request gets a 304 like on Pages
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304, { etag: tag }); res.end(); return; }
   const accept = String(req.headers['accept-encoding'] || '');
   if (GZIP && COMPRESSIBLE.has(ext) && /\bgzip\b|\bbr\b/.test(accept)) {
     const br = BROTLI && /\bbr\b/.test(accept);
     const body = compressed(file, br);
     res.gdeBytes = body.length;
-    res.writeHead(200, { ...head, 'accept-ranges': 'none', 'content-encoding': br ? 'br' : 'gzip', vary: 'Accept-Encoding', 'content-length': body.length });
+    res.writeHead(200, { ...head, 'accept-ranges': 'none', etag: tag, 'content-encoding': br ? 'br' : 'gzip', vary: 'Accept-Encoding', 'content-length': body.length });
     res.end(body);
     return;
   }
   res.gdeBytes = size;
-  res.writeHead(200, { ...head, 'content-length': size });
+  res.writeHead(200, { ...head, etag: tag, 'content-length': size });
   fs.createReadStream(file).pipe(res);
 }).listen(PORT, '127.0.0.1', () => console.log(`${path.basename(DIR)} on http://localhost:${PORT}${PREFIX}${GZIP ? (BROTLI ? ' (brotli)' : ' (gzip)') : ''}`));
