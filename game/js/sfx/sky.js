@@ -3,6 +3,7 @@
 // rather than a buzzy chop, air absorption with distance and Doppler.
 
 import { hoofdspeler } from '../players.js';
+import { cutStil } from './cutstil.js';
 import { HELI_KEYS, keysReady, buildHeliSampleVoice, driveHeliSampleVoice, disposeHeliVoice, updateAircraftSfx } from './aircraft.js';
 
 const SOUND_C = 343;
@@ -120,7 +121,7 @@ function updateHeli(world) {
 
 function rotorVoice(voice, h, levelMax, inside) {
   const src = h ? doppler(h.x, h.y, h.z + 2, h.vx || 0, h.vy || 0, h.vz || 0) : null;
-  const audible = h && h.rotor > 0.02 && src.d < HELI_RANGE;
+  const audible = !cutStil() && h && h.rotor > 0.02 && src.d < HELI_RANGE;
   if (!audible) {
     if (voice && voice.active) { setT(voice.level.gain, 0, 0.3); voice.active = false; }
     return voice;
