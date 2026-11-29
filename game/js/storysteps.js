@@ -193,6 +193,18 @@ export const STORY_STEPS = [
   s('T5', 'nazomer', 'westerwolde', 'Neem de weg naar Bourtange.', 'Het proefbeleg.', null, 'Het Beleg komt terug.', keep),
   s('M30', 'nazomer', 'westerwolde', 'Speel het proefbeleg.', 'Golf-loopbaan; het Beleg als feest.', null, 'Het Beleg is een feest.', keep),
   s('F6', 'nazomer', 'stad', 'Hang de kaart op het luik.', 'Endgame: de standplaatsenkaart.', null, 'De standplaatsenkaart groeit.', keep),
+
+  // ---- Waddenkust en Lauwersmeer (29-11, #1381): de rand van het land, ruim, stil en zout; getij bepaalt de dag
+  s('h9-pont', 9, 'waddenkust', "Praat met Hettie, de pontbaas, bij de veersteiger van Lauwersoog.", "Hettie behandelt hen als stamgast, ook de eerste keer; ze fluit alleen, het water bepaalt wanneer de boot vaart.", "Hettie", "Aan de kust bepaalt het getij de dag; de pontbaas van Lauwersoog fluit alleen.", {}),
+  s('h9-kip', 9, 'waddenkust', "Loop met Hettie langs de vishaven van Lauwersoog naar de kip.", "Een kip bestuurt de haven: schepen lopen pas uit als zij een kant op kijkt, en het klopt altijd.", null, "In de haven van Lauwersoog beslist een kip wanneer de schepen uitlopen.", {}),
+  s('h9-afslag', 9, 'waddenkust', "Breng een kist garnalen naar Bram bij de visafslag van Zoutkamp.", "Bram de afslager zegt alleen bedragen; elk bedrag betekent iets en Tessa vertaalt.", "Bram", "In Zoutkamp praat de afslager in bedragen en betekent elk bedrag iets.", {}),
+  s('h9-zandbank', 9, 'waddenkust', "Loop langs de oever van het Lauwersmeer naar de zandbank die niet op de kaart staat.", "De zandbank zet zichzelf op de kaart; Dina en de loods melden dat hier gisteren nog water was.", null, "De zandbanken in het Lauwersmeer verschuiven; vaar altijd met de loods en Dina op de marifoon.", {}),
+  s('h9-reddingspost', 9, 'waddenkust', "Praat met Menno bij de reddingspost aan het Lauwersmeer.", "Menno kent elke boei bij naam (Gerrit, Gerrit twee) en telt de meeuwen voor de traumaheli landt.", "Menno", "De reddingspost kent het water; de meeuwen zeggen of het veilig is.", {}),
+  s('h9-wadgids', 9, 'waddenkust', "Praat met Sipke, de wadgids, bij de Petruskerk in Pieterburen.", "Sipke zegt bij elke zin volgens mij en heeft altijd gelijk; ze lopen een eindje het wad op met de eb mee.", "Sipke", "Op het wad ga je alleen met een gids, en de gids zegt volgens mij.", {}),
+  s('h9-zeehonden', 9, 'waddenkust', "Kijk met Sipke naar de zeehonden bij de dijk van Pieterburen.", "Zeehonden liggen op de plaat, alleen kijken; Tammo houdt voor de zekerheid zijn handen in zijn zakken.", null, "Zeehonden aan de kust van Pieterburen: alleen kijken, niet aaien en niet roepen.", {}),
+  s('h9-dijkgraaf', 9, 'waddenkust', "Loop met Egbert over de zeedijk bij Uithuizen.", "Egbert vertelt alles aan zijn schaap Truus, zijn adviseur; als zij niks zegt, ligt de dijk goed.", "Egbert", "De dijkgraaf van Uithuizen vertrouwt op zijn schaap Truus, en de dijk ligt er al vijfhonderd jaar.", {}),
+  s('h9-veer', 9, 'waddenkust', "Ga op de kade van de Eemshaven zitten bij Lammert en Hettie.", "Wachten op het veer is een vak: op het getij, op het veer en op de zon, in die volgorde.", null, "In de Eemshaven wacht je op het veer, en wachten is een vak.", {}),
+  s('h9-vogelhut', 9, 'waddenkust', "Zit met Tessa in de vogelkijkhut bij Zoutkamp onder de sterren.", "De rustigste avond van het gebied: de Melkweg boven het Lauwersmeer, Tammo zegt negen keer mooi en Rikus zegt niks.", null, "Aan de rand van het land is het stil, en dat is genoeg.", {}),
 ];
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.

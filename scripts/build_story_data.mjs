@@ -73,6 +73,12 @@ export const SPEAKER_TABLE = {
   'SCHIPPER LAMMERT': sp('schipperlammert', 'Schipper Lammert'),
   DINA: sp('dina', 'Dina'),
   LOODS: sp('loods', 'De loods'),
+  // Waddenkust en Lauwersmeer (09-script-wadden.md, #1381): geen opnames
+  HETTIE: sp('hettie', 'Hettie'),
+  BRAM: sp('bram', 'Bram'),
+  MENNO: sp('menno', 'Menno'),
+  SIPKE: sp('sipke', 'Sipke'),
+  EGBERT: sp('egbert', 'Egbert'),
   KUSTWACHTER: sp('kustwachter', 'Kustwachter'),
   KERMISEXPLOITANT: sp('kermisexploitant', 'Kermisexploitant'),
   DEURWAARDER: sp('deurwaarder', 'Deurwaarder'),
@@ -180,10 +186,10 @@ function applyHumor(scenes) {
 }
 
 export function parseScripts() {
-  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16)\.md$/.test(f)).sort();
+  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16|wadden)\.md$/.test(f)).sort();
   const scenes = [];
   for (const f of files) {
-    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
+    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : f === '09-script-wadden.md' ? 3 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
     let scene = null;
     for (const raw of fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/)) {
       const h = raw.match(/^## \[([^\]]+)\] (.*)$/);
