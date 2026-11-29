@@ -2066,6 +2066,14 @@
    "reden": "Prestatieregel voor het plaatsen van tegels op dit apparaat; geen spelstaat."
   },
   {
+   "glob": "treelod",
+   "reden": "Afstandsregels voor de overgang tussen boomniveaus op dit apparaat; geen spelstaat, de bomen zelf komen uit de wereldkaart."
+  },
+  {
+   "glob": "treelodplan",
+   "reden": "Lijstregels voor de boomniveaus op dit apparaat; geen spelstaat."
+  },
+  {
    "glob": "popinrules",
    "reden": "Prestatieregel tegen pop-in op dit apparaat; geen spelstaat."
   },

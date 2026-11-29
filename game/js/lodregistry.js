@@ -13,6 +13,7 @@
 // voor een los model, en lodForSkinned(kind, naam, skinnedMesh) voor een gerigd model (LOD1+ in een bevroren pose). Elk model dat zo
 // gebouwd wordt, komt vanzelf in dit register en dus in de audit. Een model met een eigen opgave in het propregister houdt die opgave.
 import { lodError, lodChoice } from './lodlevels.js';
+import { treeHandoffWindow, treeFirstLimit } from './treelod.js';
 
 // Per soort: `lod` de opgave bij Ultra (lodlevels.js-vorm); `minCut` hoeveel driehoeken LOD1 en LOD2 minstens schelen ten opzichte van
 // LOD0 (de audit); `wie` waar de modellen vandaan komen.
@@ -20,7 +21,7 @@ export const LOD_KINDS = {
   prop: { lod: { grenzen: [28, 60], band: 6, weg: 150 }, minCut: [0.35, 0.6], wie: 'klein straatmeubilair en losse props (streetfurniture3d.js): bankjes, afvalbakken, paaltjes' },
   propfar: { lod: { grenzen: [60, 160], band: 10, weg: 700 }, minCut: [0.35, 0.6], wie: 'lange of hoge straatelementen die je van ver ziet (vangrails, geluidsschermen, portalen, borden): hun eigen tekenafstand blijft de grens' },
   tree: { lod: { grenzen: [130, 170], band: 12 }, minCut: [0.35, 0.6], wie: 'bomen (scene3d.js): de hele boom, voorbij de nabije straal alleen de kroon, verder een grove kroon' },
-  treecrown: { lod: { grenzen: [170, 260], band: 12, weg: 700 }, minCut: [0.6, 0.9], wie: 'de verre boomkroon van bossen en parken (scene3d.js): de fijne kroon, voorbij 170 m de grove, voorbij 260 m een billboard (impostor) tot de weg-afstand (begrensd door de zichtafstand)' },
+  treecrown: { lod: { grenzen: [170, 260], band: 12, weg: 700 }, minCut: [0.6, 0.9], grensMin: [treeFirstLimit()], eersteIn: treeHandoffWindow(), wie: 'de verre boomkroon van bossen en parken (scene3d.js): de fijne kroon, voorbij 170 m de grove, voorbij 260 m een billboard (impostor) tot de weg-afstand (begrensd door de zichtafstand)' },
   boat: { lod: { grenzen: [40, 120], band: 8, weg: 600 }, minCut: [0.3, 0.55], wie: 'boten (models3d_vehicles.js buildBoatMesh)' },
   train: { lod: { grenzen: [60, 160], band: 10, weg: 820 }, minCut: [0.35, 0.6], wie: 'treinen (railway3d.js): per wagen' },
   building: { lod: { grenzen: [170], band: 14 }, minCut: [0.5], wie: 'gebouwen: detail tot de detailring, daarna de verre laag (farlod.js); nog geen dither-overgang' },
@@ -48,11 +49,24 @@ export function lodSpec(kind, n = 3, scale = 1) {
   const k = LOD_KINDS[kind];
   if (!k) throw new Error(`onbekende LOD-soort: ${kind}`);
   const { grenzen, band, weg } = k.lod;
-  out = { grenzen: grenzen.slice(0, Math.max(0, n - 1)).map((g) => g * scale), band };
+  // grensMin: een vloer per grens (m), ook bij een lichte stand (de verre boomkroon begint pas na de uitdoof van de hele boom, treelod.js)
+  out = { grenzen: grenzen.slice(0, Math.max(0, n - 1)).map((g, i) => Math.max(g * scale, k.grensMin && k.grensMin[i] || 0)), band };
   if (weg != null) out.weg = weg * scale;
   specCache.set(key, Object.freeze(out));
   return out;
 }
+// De vensters van niveau L (van n) voor de crossfade-shader (lodkit3d.js): [x, y] waarin het opkomt (de band rond grens L-1), [z, w] waarin het
+// uitdooft (de band rond grens L, of rond weg). Zonder in-rand: -2..-1 (altijd vol); zonder uit-rand: 1e9. `eersteIn` van de soort
+// vervangt de in-rand van niveau 0 (de verre boomkroon komt in waar de hele boom uitdooft: aanvullend, dezelfde afstanden).
+export function lodBandWindows(kind, L, n, scale = 1) {
+  const s = lodSpec(kind, n, scale), h = s.band / 2, g = s.grenzen;
+  const inEdge = L > 0 ? g[L - 1] : null;
+  const outEdge = L < g.length ? g[L] : s.weg != null ? s.weg : null;
+  const first = L === 0 && LOD_KINDS[kind].eersteIn;
+  const a = first ? first[0] : inEdge === null ? -2 : inEdge - h, b = first ? first[1] : inEdge === null ? -1 : inEdge + h;
+  return [a, b, outEdge === null ? 1e9 : outEdge - h, outEdge === null ? 1e9 + 1 : outEdge + h];
+}
+
 export const lodSpecError = (kind) => lodError(LOD_KINDS[kind].lod);
 // de grenzen van een soort bij een stand (zonder weg)
 export const lodDistances = (kind, scale = 1) => lodSpec(kind, 99, scale).grenzen;
