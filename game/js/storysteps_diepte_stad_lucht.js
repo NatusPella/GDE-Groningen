@@ -1,4 +1,4 @@
-// Het plan (storysteps.js) van de zeventien stappen van de verdieping van H10, H11, H16 en de loopbaan Lucht (storyarc_diepte_stad_lucht.js, 29-11): per stap het doel,
+// Het plan (storysteps.js) van de achttien stappen van de verdieping van H10, H11, H16 en de loopbaan Lucht (storyarc_diepte_stad_lucht.js, 29-11): per stap het doel,
 // de dagboekregel en wat de speler daarna weet. Data en niets anders; storysteps.js voegt elke stap achter zijn voorganger in de speelvolgorde in.
 // Samen spelen: een stap is per speler (#429); zie storyarc_diepte_stad_lucht.js.
 const p = (after, id, ch, area, goal, fn, figure, knows) => ({ after, step: { id, ch, area, goal, fn, figure, knows } });
@@ -20,5 +20,6 @@ export const DIEPTE_PLAN = [
   p('dlx-ambulance', 'dlx-rondvluchten', 9, 'lucht', 'Maak drie rondvluchten boven de stad.', 'Toeristen willen de Martinitoren van boven zien; rustig vliegen.', null, 'De stad is mooier van boven.'),
   p('dlx-rondvluchten', 'dlx-luchtfoto', 9, 'lucht', 'Vlieg twee keer voor Hilbrands luchtfoto van de Grote Markt.', 'Hilbrand van de krant wil de Grote Markt van boven; hij betaalt in koffie.', null, 'Een foto van boven laat zien wat de stad doet.'),
   p('dlx-luchtfoto', 'dlx-spandoek', 9, 'lucht', 'Sleep twee keer een spandoek achter de heli voor het Ontzet.', 'Roelfien leert de vlieger een spandoek lang en laag te slepen.', null, 'Een spandoek is een foto voor de hele stad.'),
-  p('dlx-spandoek', 'dlx-brevet', 9, 'lucht', 'Vlieg drie keer voor het brevet van De Windwijzer.', 'Gerlof ziet wat je geleerd hebt en geeft het brevet.', null, 'De lucht is van wie het leert.'),
+  p('dlx-spandoek', 'dlx-eindvlucht', 9, 'lucht', 'Vlieg drie proefvluchten voor het brevet.', 'Drie vluchten achter elkaar, zonder dat Dijkstra iets zegt.', null, 'Een brevet is drie goede vluchten.'),
+  p('dlx-eindvlucht', 'dlx-brevet', 9, 'lucht', 'Haal het brevet van De Windwijzer op bij Gerlof op Eelde.', 'Gerlof geeft het brevet: wie het leert, krijgt de lucht.', null, 'De lucht is van wie het leert.'),
 ];

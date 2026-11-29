@@ -123,6 +123,8 @@ export const SPEAKERS = {
   hettie: 'Hettie', bram: 'Bram', menno: 'Menno', sipke: 'Sipke', egbert: 'Egbert',
   boer_hindrik: 'Oom Hindrik', tante_aaltje: 'Tante Aaltje', notaris: 'De notaris', // de laatste drie: hoeve Zeldenrust (#1373)
   // Hogeland en Veenkoloniën (29-11, #1382): negen bijfiguren van het gebied
+  // verdieping stad en lucht (29-11): de wijkagent en zijn collega
+  tjeerd: 'Wijkagent Bolhuis', joost: 'Agent Joost',
   ypie: 'Ypie Boekema', foppe: 'Boer Foppe', eelko: 'Eelko', mintje: 'Mintje', marten: 'Marten', harmke: 'Harmke', jantina: 'Jantina', jurrien: 'Jurrien', gea: 'Gea',
   // 40-uurbrief (29-11, H12): de bewaker van het museum (een functie, geen naam)
   bewaker: 'De bewaker',

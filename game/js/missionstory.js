@@ -36,6 +36,7 @@ import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_u40_h4h11h12.js';
+import './cutscenes_diepte_stad_lucht.js'; // verdieping H10, H11, H16 en Lucht (29-11)
 import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
@@ -162,6 +163,9 @@ export const NPC = {
   // hoofdstuklijn 28-11 (H2 en H3, bijbel 01 2.2): de rivaal in het neon gilet, de hoofdagent met het te grote petje, de omroeper in rood en wit
   sander: { name: 'Sander Poelman', shirt: 0xff6a1a, skin: SKIN.woodLight, variant: 'male', seed: 6140 },
   hilda: { name: 'Hoofdagent Wolthuis', shirt: 0x1f3a6e, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
+  // verdieping stad en lucht (29-11): de wijkagent met de thermosfles en zijn te late collega (karakters uit characterdossiers_bible.js)
+  tjeerd: { name: 'Wijkagent Bolhuis', shirt: 0x1f3a6e, skin: SKIN.woodLight, variant: 'male', seed: 6432, look: { age: 'old' } },
+  joost: { name: 'Agent Joost', shirt: 0x2a4a7e, skin: SKIN.woodMid, variant: 'male', seed: 6431 },
   // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
   koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6170, look: { build: 'heavy' } },
   hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6171 },

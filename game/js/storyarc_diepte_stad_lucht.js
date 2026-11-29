@@ -1,5 +1,5 @@
 // De verdieping van H10 (De stad reageert), H11 (Het recept) en H16 (Het Ontzet) plus de loopbaan Lucht (29-11, de 40-uurbrief, branch diepte-stad-lucht):
-// zeventien stappen met de voorvoegsels d10x-, d11x-, d16x- en dlx-. De helft is SPEELBAAR: een dienst (story.js GOALS.dienst) met echte rondes van een
+// achttien stappen met de voorvoegsels d10x-, d11x-, d16x- en dlx-. De helft is SPEELBAAR: een dienst (story.js GOALS.dienst) met echte rondes van een
 // bijbaan, een wedstrijd van de voetbalcarrière of heli-vluchten (telling 'vlucht': het aantal heli-ritten van de speler, achievements stat heliRuns);
 // de rest zijn korte reisscènes die de nieuwe bijfiguren (wijkagent Tjeerd Bolhuis en agent Joost Ensing, uit de gatenlijst VERHAAL-GATEN-29-11) en de
 // motieven (de koelkastlijst WIE KAN WAT, de koeienbel van Oom Hindrik) op hun plek zetten. De scènes staan in docs/verhaal/nieuw/09-script-diepte-stad-lucht.md,
@@ -24,7 +24,7 @@ const EUROBORG = { to: 'de Euroborg', at: [53.20526, 6.58856], r: 300 };
 const PASTORIE = { to: 'de pastorie in Warffum', at: [53.39185, 6.56013], r: 200 };
 const NOORDERHAVEN = { to: 'de Noorderhaven', at: [53.21987, 6.55875], r: 300 };
 const GROTE_MARKT = { to: 'de Grote Markt', at: [53.21788, 6.56614], r: 250 };
-const VISMARKT = { to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250 };
+const VISMARKT = { to: 'de Vismarkt', at: [53.21743, 6.56552], r: 200 }; // zelfde plek als h1-vismarkt
 const EELDE = { to: 'het vliegveld van Eelde', at: [53.1345, 6.59], r: 400 };
 const UMCG = { to: 'het helidek van het UMCG', at: [53.2217, 6.5755], r: 450 };
 
@@ -66,24 +66,26 @@ export const DIEPTE_BLOKKEN = {
     S('d16x-taxi', 'ontzet', 'Gasten naar het Ontzet', dienstStil(GROTE_MARKT, { job: 'taxi', rounds: 3 }), { scenes: [],
       lead: ['T', 'Oma\'s vrienden komen met de trein en de bus en weten de weg niet. Grunn Taxi heeft drie ritten voor ons: iedereen op tijd bij de Grote Markt.'] }),
     S('d16x-hindrik', 'ontzet', 'De koeienbel', reis(VISMARKT, 'd16x-hindrik'), {
-      lead: ['T', 'Er staat een oude boer bij de Vismarkt met een koe aan een touwtje. Tante Aaltje zegt dat het Oom Hindrik is. Hij heeft iets voor Tessa bij zich.'] }),
+      lead: ['T', 'Tante Aaltje belde: Oom Hindrik is meegekomen naar het Ontzet. Hij staat bij de Vismarkt en wil weten of Tessa de koeienbel nog heeft.'] }),
   ],
   // Lucht: de keten van de loopbaan (career_chains_data.js): vliegles, ambulancevluchten, rondvluchten, luchtfoto's, het spandoek en het brevet
   L2: [
     S('dlx-windwijzer', 'staart', 'Vliegschool De Windwijzer', reis(EELDE, 'dlx-windwijzer'), { mootAfter: 'M17',
       lead: ['A', 'Gerlof Hamminga, de luchtbaas, heeft een vliegschool op Eelde: De Windwijzer. Hij zegt dat wie met een ballon durft, ook de heli aankan. Kom langs.'] }),
-    S('dlx-vliegles', 'staart', 'De eerste vliegles', dienst(UMCG, 'dlx-vliegles', { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17', scenes: [],
+    S('dlx-vliegles', 'staart', 'De eerste vliegles', dienstStil(UMCG, { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17', scenes: [],
       lead: ['A', 'Gerlof: eerst de basis. Twee ritten met de heli vanaf het UMCG, met Dijkstra naast je. Zacht landen telt zwaarder dan snel zijn.'] }),
-    S('dlx-ambulance', 'staart', 'Een ambulancevlucht', dienst(UMCG, 'dlx-ambulance', { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17',
+    S('dlx-ambulance', 'staart', 'Een ambulancevlucht', dienstStil(UMCG, { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17', scenes: [],
       lead: ['T', 'Dijkstra heeft een oproep voor de traumaheli. Twee vluchten, zegt ze. Hou je aan de route en land waar het mag.'] }),
-    S('dlx-rondvluchten', 'staart', 'Rondvluchten boven de stad', dienst(UMCG, 'dlx-rondvluchten', { telling: 'vlucht', rounds: 3 }), { mootAfter: 'M17', scenes: [],
+    S('dlx-rondvluchten', 'staart', 'Rondvluchten boven de stad', dienstStil(UMCG, { telling: 'vlucht', rounds: 3 }), { mootAfter: 'M17', scenes: [],
       lead: ['A', 'Toeristen willen de stad van boven zien. Gerlof: drie rondvluchten, rustig vliegen en de Martinitoren niet raken.'] }),
-    S('dlx-luchtfoto', 'staart', 'Luchtfoto\'s van de Grote Markt', dienst(UMCG, 'dlx-luchtfoto', { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17',
+    S('dlx-luchtfoto', 'staart', 'Luchtfoto\'s van de Grote Markt', dienstStil(UMCG, { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17', scenes: [],
       lead: ['T', 'Hilbrand van de krant wil een foto van de Grote Markt vanuit de lucht. Twee vluchten, zegt hij, en hij betaalt in koffie.'] }),
-    S('dlx-spandoek', 'staart', 'Een spandoek voor het Ontzet', dienst(EELDE, 'dlx-spandoek', { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17', scenes: [],
+    S('dlx-spandoek', 'staart', 'Een spandoek voor het Ontzet', dienstStil(UMCG, { telling: 'vlucht', rounds: 2 }), { mootAfter: 'M17', scenes: [],
       lead: ['A', 'Roelfien sleept al twintig jaar een spandoek voor de kermis. Voor het Ontzet wil ze er een achter de heli. Twee vluchten, lang en laag.'] }),
-    S('dlx-brevet', 'staart', 'Het brevet van De Windwijzer', dienst(EELDE, 'dlx-brevet', { telling: 'vlucht', rounds: 3 }), { mootAfter: 'M17',
-      lead: ['T', 'Gerlof wil zien wat je geleerd hebt: drie vluchten achter elkaar, zonder dat Dijkstra iets hoeft te zeggen. Dan krijg je het brevet.'] }),
+    S('dlx-eindvlucht', 'staart', 'De proefvluchten voor het brevet', dienstStil(UMCG, { telling: 'vlucht', rounds: 3 }), { mootAfter: 'M17', scenes: [],
+      lead: ['T', 'Gerlof wil zien wat je geleerd hebt: drie vluchten achter elkaar, zonder dat Dijkstra iets hoeft te zeggen.'] }),
+    S('dlx-brevet', 'staart', 'Het brevet van De Windwijzer', reis(EELDE, 'dlx-brevet'), { mootAfter: 'M17',
+      lead: ['A', 'Gerlof zegt dat je klaar bent. Kom naar De Windwijzer op Eelde, dan krijg je het brevet.'] }),
   ],
 };
 
@@ -108,5 +110,6 @@ export const DIEPTE_DOEL = {
   'dlx-rondvluchten': 'Maak drie rondvluchten boven de stad',
   'dlx-luchtfoto': 'Vlieg twee keer voor de luchtfoto',
   'dlx-spandoek': 'Sleep twee keer het spandoek',
-  'dlx-brevet': 'Vlieg drie keer voor het brevet',
+  'dlx-eindvlucht': 'Vlieg drie keer voor het brevet',
+  'dlx-brevet': 'Ga naar De Windwijzer voor het brevet',
 };

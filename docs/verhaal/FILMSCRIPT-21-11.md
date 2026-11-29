@@ -935,6 +935,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - avond. Aan de Noorderhaven staat een tafel met een groot vel papier. Oma Trijntje heeft vijf namen opgeschreven en bij elke naam een ding getekend: een ei, een zak, een zout, een pot en een pan. Een vlag hangt slap in de
   - praat: Oma Trijntje, Tessa, Tammo
 
+**Sequentie d11x-eieren: De eieren van Geesje** (activiteit; speler-protagonist Tammo)
+
+- **d11x-eieren** BUITEN – HOGELAND, WARFFUM, DE PASTORIE – OCHTEND · De eieren van Geesje · cutscene of gespeeld in de missie
+  - ochtend. Op het erf van de pastorie staan kratten eieren naast een bezorgfiets. Geesje staat in haar schort met een lijst in de hand.
+  - praat: Geesje, Tessa, Tammo
+
 **Sequentie h11y-meel: Meel van Roelfien** (activiteit; speler-protagonist Tammo)
 
 
@@ -943,6 +949,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie h11y-mosterd: Mosterd per schip** (activiteit; speler-protagonist Tammo)
 
+
+**Sequentie d11x-lijn: De lijn van Oma Trijntje** (activiteit; speler-protagonist Tammo)
+
+- **d11x-lijn** BUITEN – STAD, NOORDERHAVEN – AVOND · De lijn van Oma Trijntje · cutscene of gespeeld in de missie
+  - avond. Aan de kade staat de tafel van Oma Trijntje met vijf dingen erop: een ei, een zak meel, een zak zout, een pot mosterd en een lege pan. Een vlag hangt slap in de zon.
+  - praat: Oma Trijntje, Tessa, Tammo
 
 **Sequentie h11y-proef: De proefbak bij Beppe** (activiteit; speler-protagonist Tammo)
 
@@ -954,6 +966,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 
 **Sequentie h11y-serveren: Serveren op het studentenfeest** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie d11x-bak: De proefbak voor de buurt** (activiteit; speler-protagonist Tammo)
 
 
 **Sequentie h11y-jury: De jurylijst** (activiteit; speler-protagonist Tammo)
@@ -1055,6 +1070,36 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - zondagochtend, later. Op de dijk aan de Dollard staat een ballonmand klaar. In de verte, boven het water, hangt een gele ballon met op de zijkant US MEM SNACKS. Een kleine figuur zwaait vanuit de mand met een hoed: Jelle
   - praat: Jelle Terpstra, Tammo, Tessa
 
+**Sequentie dlx-windwijzer: Vliegschool De Windwijzer** (activiteit; speler-protagonist Tammo)
+
+- **dlx-windwijzer** BUITEN – LUCHT, EELDE, NAAST HET VLIEGVELD – OCHTEND · Vliegschool De Windwijzer · cutscene of gespeeld in de missie
+  - ochtend, windstil. Op het gras naast het vliegveld van Eelde staat een kleine hangar met een bord: DE WINDWIJZER. Gerlof Hamminga leunt met een kop thee tegen de paal van de windzak.
+  - praat: Gerlof Hamminga, Tessa, Tammo
+
+**Sequentie dlx-vliegles: De eerste vliegles** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie dlx-ambulance: Een ambulancevlucht** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie dlx-rondvluchten: Rondvluchten boven de stad** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie dlx-luchtfoto: Luchtfoto's van de Grote Markt** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie dlx-spandoek: Een spandoek voor het Ontzet** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie dlx-eindvlucht: De proefvluchten voor het brevet** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie dlx-brevet: Het brevet van De Windwijzer** (activiteit; speler-protagonist Tammo)
+
+- **dlx-brevet** BUITEN – LUCHT, EELDE, NAAST HET VLIEGVELD – MIDDAG · Het brevet · cutscene of gespeeld in de missie
+  - middag. Gerlof staat met een map voor de hangar van De Windwijzer. In de map zit een kaart met een stempel in de vorm van een windzak.
+  - praat: Gerlof Hamminga, Tessa, Tammo
+
 **Sequentie h9-pont: De pontbaas** (activiteit; speler-protagonist Tammo)
 
 - **h9-pont** BUITEN – WADDENKUST, LAUWERSOOG, DE VEERSTEIGER – MIDDAG · De pontbaas · cutscene of gespeeld in de missie
@@ -1145,11 +1190,29 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - maandagnacht. Rikus leende hun zijn oude busje en wees een dijk aan waar niemand komt. De achterdeuren staan open naar het wad. Geen lichtje in de verte, alleen sterren. Tessa ligt achterin op een matras, Tammo naast haa
   - praat: Rikus, Tessa, Tammo
 
+**Sequentie d10x-tjeerd: De wijkagent met de thermosfles** (activiteit; speler-protagonist Tammo)
+
+- **d10x-tjeerd** BINNEN – STAD, PADDEPOEL, VOOR DE FLAT – OCHTEND · De wijkagent met de thermosfles · cutscene of gespeeld in de missie
+  - ochtend. Voor het portiek aan de Pleiadenlaan staat een dienstauto met een open deur en een thermosfles op het dak. Naamkaart: TJEERD BOLHUIS, wijkagent, bij zijn eerste regel. Hij leunt tegen de auto in een openstaande 
+  - praat: Wijkagent Bolhuis, Tammo, Tessa
+
+**Sequentie d10x-wijkronde: Een ronde met de wijkagent** (activiteit; speler-protagonist Tammo)
+
+- **d10x-wijkronde** BINNEN – STAD, PADDEPOEL, DE STRAAT – OCHTEND · Een ronde met de wijkagent · cutscene of gespeeld in de missie
+  - ochtend. Naast de dienstauto ligt een stapel gele hesjes met BOA erop. Tjeerd houdt een klembord vast alsof het een dienblad is.
+  - praat: Wijkagent Bolhuis, Tessa, Tammo
+
 **Sequentie h10-lamp: Een lamp ophangen** (activiteit; speler-protagonist Tammo)
 
 - **h10-lamp** BINNEN – STAD, PADDEPOEL, DE FLAT – AVOND · Een lamp ophangen · cutscene of gespeeld in de missie
   - avond. De woonkamer is nog kaal. Tessa staat op een krukje en schroeft een lamp aan het plafond, Tammo reikt de schroeven aan. De radio staat aan. Aan de koelkast hangt het kaartje van de eerste Kiezelweek, en nieuw: een
   - praat: Rikus, Tessa, Tammo, Meneer Veldkamp
+
+**Sequentie d10x-koelkast: WIE KAN WAT** (activiteit; speler-protagonist Tammo)
+
+- **d10x-koelkast** BUITEN – STAD, PADDEPOEL, VOOR DE FLAT – AVOND · WIE KAN WAT · cutscene of gespeeld in de missie
+  - avond, voor het portiek van de flat. Tessa komt naar buiten met het vel van de koelkast in haar handen: drie kolommen, TAMMO, TESSA en een nieuwe kolom met stift erbij geschreven: SAMEN. Het kaartje van de Kiezelweek zit
+  - praat: Tessa, Tammo
 
 **Sequentie J6: Beppe aan de deur** (activiteit; speler-protagonist Tammo)
 
@@ -1162,6 +1225,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h10-euroborg** BUITEN – STAD, DE EUROBORG – AVOND · De openingswedstrijd · cutscene of gespeeld in de missie
   - avond, de lichten van het stadion zijn aan. Naast de ingang hangt een bord van tien meter breed: US MEM SNACKS. Hilbrand van de krant staat bij de spelerstunnel met zijn notitieboekje. Naamkaart: HILBRAND, verslaggever v
   - praat: Hilbrand, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie d10x-avond: De Euroborg-avond** (activiteit; speler-protagonist Tessa)
+
+- **d10x-avond** BINNEN – STAD, DE EUROBORG – AVOND · De Euroborg-avond · cutscene of gespeeld in de missie
+  - de avond van de thuiswedstrijd. Bij de spelerstunnel van de Euroborg staan Hilbrand van de krant en een steward met een lijst. Tessa heeft haar sporttas om; Tammo draagt de jassen en een krat flessen water.
+  - praat: Hilbrand, Tessa, Tammo
 
 **Sequentie h10-bestelling: De eerste bestelling** (activiteit; speler-protagonist Tammo)
 
@@ -1552,6 +1621,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - donderdag 27 augustus, vroeg. Een loods in Hoogkerk, buiten ruikt het naar suiker. De wagen staat op blokken. Tammo ligt eronder met een zaklamp, Tessa staat bij de friteuse met Oma's schort.
   - praat: Tammo, Tessa
 
+**Sequentie d16x-route: De route vrij** (activiteit; speler-protagonist Tammo)
+
+- **d16x-route** BUITEN – STAD, GROTE MARKT – OCHTEND · De route vrij · cutscene of gespeeld in de missie
+  - ochtend, de dag van het Ontzet. Op de Grote Markt staat de dienstauto van Tjeerd met een open deur. Naast hem staat een jonge agent met een fietshelm en een fietstas. Naamkaart: JOOST ENSING, agent, bij zijn eerste regel
+  - praat: Wijkagent Bolhuis, Tessa, Agent Joost, Tammo
+
 **Sequentie M23: De colonne** (missie colonne; speler-protagonist Tammo)
 
 - **M23.1** BINNEN – WESTERKWARTIER, TINUS' SCHUUR, VERTREK – OCHTEND · De colonne: intro · cutscene of gespeeld in de missie
@@ -1623,6 +1698,15 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie h16y-school: Alle kinderen naar het Ontzet** (activiteit; speler-protagonist Tammo)
 
+
+**Sequentie d16x-taxi: Gasten naar het Ontzet** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie d16x-hindrik: De koeienbel** (activiteit; speler-protagonist Tammo)
+
+- **d16x-hindrik** BUITEN – STAD, VISMARKT – OCHTEND · De koeienbel · cutscene of gespeeld in de missie
+  - ochtend, bij de Vismarkt. Oom Hindrik staat in zijn zondagse pet naast Tante Aaltje, die een klapstoel onder haar arm heeft.
+  - praat: Oom Hindrik, Tessa, Tante Aaltje, Tammo
 
 **Sequentie M26: Ontzet, net als in 1672** (missie ontzet; speler-protagonist Tammo)
 
@@ -1828,30 +1912,30 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 66 | 109 | 44 | 35 | 44 | 21 |
-| Tammo | 66 | 104 | 45 | 34 | 36 | 23 |
+| Tessa | 66 | 119 | 44 | 35 | 44 | 21 |
+| Tammo | 66 | 114 | 45 | 34 | 36 | 23 |
 | Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
-| Oma Trijntje | 1 | 6 | 1 | 5 | 10 | 1 |
+| Oma Trijntje | 1 | 7 | 1 | 5 | 10 | 1 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
+| Geesje |  | 8 |  | 1 | 3 | 3 |
 | Sjabbe | 8 |  | 1 | 1 | 3 | 1 |
-| Geesje |  | 7 |  | 1 | 3 | 3 |
 | Albert Teuben |  | 9 |  |  |  | 4 |
+| Tante Aaltje |  | 11 |  |  | 1 |  |
 | Willemien |  |  |  |  |  | 12 |
 | Beppe | 3 | 3 | 1 | 1 | 3 |  |
-| Tante Aaltje |  | 10 |  |  | 1 |  |
 | Eppo Rozema |  | 8 |  |  |  | 3 |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Henk | 3 |  |  | 3 | 3 |  |
+| Hilbrand |  | 8 |  |  |  | 1 |
 | Annemarie |  | 9 |  |  |  |  |
 | Lammert |  |  | 6 |  | 1 | 2 |
-| Hilbrand |  | 7 |  |  |  | 1 |
 | Meneer Veldkamp | 4 | 2 |  |  |  | 1 |
 | Jurylid |  | 1 | 1 | 2 | 3 |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
@@ -1874,7 +1958,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jochem Luiken |  | 3 |  |  |  |  |
 | Wiebe Hazenberg |  | 3 |  |  |  |  |
 | Schipper Lammert |  | 3 |  |  |  |  |
+| Gerlof Hamminga |  | 2 | 1 |  |  |  |
 | Hettie |  |  | 3 |  |  |  |
+| Wijkagent Bolhuis |  | 3 |  |  |  |  |
 | Terrasgast | 2 |  |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
 | Koos Zijlema | 2 |  |  |  |  |  |
@@ -1883,6 +1969,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Mevrouw Wiersma | 2 |  |  |  |  |  |
 | Boer |  | 1 |  |  |  | 1 |
 | Buschauffeur |  | 2 |  |  |  |  |
+| Oom Hindrik |  | 2 |  |  |  |  |
 | Anneke |  |  | 1 |  | 1 |  |
 | Mevrouw De Vries-Jansen |  |  |  |  |  | 2 |
 | Sipke |  |  | 2 |  |  |  |
@@ -1892,7 +1979,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Kind in het publiek |  |  |  |  | 2 |  |
 | Hidde Stelling | 1 |  |  |  |  |  |
 | De bewaker | 1 |  |  |  |  |  |
-| Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
 | Ypie Boekema |  | 1 |  |  |  |  |
 | Boer Foppe |  | 1 |  |  |  |  |
@@ -1905,7 +1991,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Kustwachter |  | 1 |  |  |  |  |
 | Rotor Roelf |  |  | 1 |  |  |  |
 | Daan |  |  | 1 |  |  |  |
-| Gerlof Hamminga |  |  | 1 |  |  |  |
 | Bram |  |  | 1 |  |  |  |
 | Menno |  |  | 1 |  |  |  |
 | Egbert |  |  | 1 |  |  |  |
@@ -1914,6 +1999,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Stien |  |  |  | 1 |  |  |
 | Jurrien |  |  |  | 1 |  |  |
 | Gea |  |  |  | 1 |  |  |
+| Agent Joost |  | 1 |  |  |  |  |
 | Lieke |  |  |  |  | 1 |  |
 | Buurvrouw |  |  |  |  |  | 1 |
 

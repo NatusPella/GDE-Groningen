@@ -66,6 +66,7 @@ const ROWS = [
   ['lucht', 'dlx-rondvluchten', K, 'rondvluchten boven de stad'],
   ['lucht', 'dlx-luchtfoto', K, 'luchtfotografie voor Hilbrand'],
   ['lucht', 'dlx-spandoek', K, 'het spandoek achter de heli'],
+  ['lucht', 'dlx-eindvlucht', K, 'de drie proefvluchten voor het brevet'],
   ['lucht', 'dlx-brevet', K, 'het brevet van De Windwijzer'],
   // H4 het eerste Noorden (Warffum)
   ['bedrijven', 'h4y-markt', K, 'aanloop naar de kraam van Tante Aaltje'],
