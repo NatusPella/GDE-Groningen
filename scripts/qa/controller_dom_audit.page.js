@@ -8,8 +8,10 @@ const pad = { buttons: Array.from({ length: 17 }, () => 0), axes: [0, 0, 0, 0] }
 const IDX = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, view: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
 navigator.getGamepads = () => [{ index: 0, id: 'Xbox 360 Controller (STANDARD GAMEPAD)', connected: true, mapping: 'standard', axes: pad.axes, buttons: pad.buttons.map((v) => ({ pressed: v > 0.5, value: v })), timestamp: performance.now() }];
 window.dispatchEvent(new Event('gamepadconnected'));
-const press = async (name, hold = 60) => { pad.buttons[IDX[name]] = 1; await sleep(hold); pad.buttons[IDX[name]] = 0; await sleep(hold); };
-const stick = async (dx, dy, hold = 90) => { pad.axes[0] = dx; pad.axes[1] = dy; await sleep(hold); pad.axes[0] = 0; pad.axes[1] = 0; await sleep(hold); };
+// de pad wordt per animatiebeeld gelezen (gamepad.js poll): houd elke druk minstens twee beelden vast, anders mist een trage render hem
+const frames = (n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+const press = async (name) => { pad.buttons[IDX[name]] = 1; await frames(3); pad.buttons[IDX[name]] = 0; await frames(3); };
+const stick = async (dx, dy) => { pad.axes[0] = dx; pad.axes[1] = dy; await frames(3); pad.axes[0] = 0; pad.axes[1] = 0; await frames(3); };
 await press('a', 80); // activeert de pad (eerste druk)
 
 const root = () => document.getElementById('pause-menu');
@@ -55,7 +57,7 @@ function inView(el) {
 
 // een tekstveld met de pad geeft het schermtoetsenbord (gamepad.js): dat telt als bruikbare invoer; sluit het met View zodat het geen volgende stap vangt
 let oskGezien = 0;
-function sluitOsk() { if (document.documentElement.classList.contains('osk-open')) { oskGezien++; pad.buttons[IDX.view] = 1; setTimeout(() => { pad.buttons[IDX.view] = 0; }, 80); } }
+function sluitOsk() { if (document.documentElement.classList.contains('osk-open')) { oskGezien++; pad.buttons[IDX.view] = 1; setTimeout(() => { pad.buttons[IDX.view] = 0; }, 300); } }
 // loopt de D-pad (en de stick) vanaf de beginfocus; geeft bereikte elementen, ringen en uit-beeld-focus
 async function verken(scope, nTarget) {
   const gezien = new Set(); const geenRing = new Set(); const uitBeeld = new Set();

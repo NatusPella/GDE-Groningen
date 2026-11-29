@@ -9,9 +9,9 @@ import { startServer, launchChrome, tmpProfile } from './chrome_page_harness.mjs
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const STAGE = process.env.GDE_STAGE_DIR || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/doorspeel-28-11/desktop/build/game';
+const STAGE = process.env.GDE_STAGE_DIR || '';
 const CHROME = process.env.CHROME_EXE || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-if (!fs.existsSync(path.join(STAGE, 'world')) || !fs.existsSync(CHROME)) { console.log('geen stage of geen Chrome: ' + STAGE); process.exit(2); }
+if (!STAGE || !fs.existsSync(path.join(STAGE, 'world')) || !fs.existsSync(CHROME)) { console.log('geen stage of geen Chrome: ' + STAGE); process.exit(2); }
 const PORT = Number(arg('port', 9150)), DEBUG = Number(arg('debug', 9187));
 const only = arg('scherm', '');
 const shots = arg('shots', '');
