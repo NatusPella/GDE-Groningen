@@ -33,6 +33,8 @@ MODELS_ENDPOINT = GATEWAY + '/v1/models'
 # OpenRouter endpoint (#1370, 29-11-2026): alternative transport when owner's balance allows
 OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/audio/speech'
 PROVIDERS = ('litellm', 'openrouter')
+# OpenRouter only ever gets these two model ids (owner 29-11): Lite, and Flash as the 429 fallback
+OPENROUTER_MODELS = ('google/gemini-3.8-flash-lite-tts', 'google/gemini-3.8-flash-tts')
 PROVIDER = 'litellm'
 # the model alias on the gateway; the price list through 31-12-2026 is only a fallback when the
 # gateway does not report a cost per clip (`x-litellm-response-cost`)
@@ -76,6 +78,8 @@ def configure(model=None, rpm=None, provider=None):
     if CURRENT in FLASH and PROVIDER != 'openrouter':
         raise SystemExit(f'{CURRENT} is Flash: de eigenaar wil sinds 25-10 geen Flash meer (ADR 0019, #462). '
                          f'Flash is alleen toegestaan via OpenRouter als terugval bij rate limit van Lite.')
+    if PROVIDER == 'openrouter' and CURRENT not in OPENROUTER_MODELS:
+        raise SystemExit(f'model {CURRENT!r} is not allowed via OpenRouter: only {OPENROUTER_MODELS}')
     if CURRENT not in ACCEPTED:
         raise SystemExit(f'model {CURRENT!r} is not in ACCEPTED: add it to gemini_tts.ACCEPTED and tts_cast.mjs first')
     if rpm is not None:
@@ -192,6 +196,9 @@ def _speak_openrouter(voice, text, style):
     lite_model = 'google/gemini-3.8-flash-lite-tts'
     flash_model = 'google/gemini-3.8-flash-tts'
     models_to_try = [lite_model, flash_model] if CURRENT == lite_model else [CURRENT]
+    for m in models_to_try:
+        if m not in OPENROUTER_MODELS:
+            raise SystemExit(f'model {m!r} is not allowed via OpenRouter: only {OPENROUTER_MODELS}')
 
     last_error = None
     for model in models_to_try:
