@@ -6,6 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
+import { DOWNLOAD_TEKST, isWebBuild, openDownload } from './downloadlink.js';
 import { getSettings, setSetting, resetSettings, resetSettingsKeys, defaultSettings, QUALITY_PRESETS } from './settings.js';
 import { TAB_KEYS, changedPerTab, changedKeys, resetMessage, dependencies, silenceWarning, synonymsFor, cheatsVisible, COLOR_BLIND_LABELS, shakePreviewPx } from './settingsrules.js';
 import { effectsFor } from './a11ylogic.js';
@@ -996,6 +997,15 @@ function spelHtml() {
       </div>
     </div>`;
 }
+// 29-11: Downloaden onder Over, alleen in de webbouw (downloadlink.js): opent de downloadpagina in een nieuw tabblad. In de app en op Android bestaat het blok niet.
+function downloadHtml() {
+  if (!isWebBuild()) return '';
+  return `<div class="pm-download">
+      <div class="m-gh"><span>Downloaden</span></div>
+      <p class="pm-note">${DOWNLOAD_TEKST.over}</p>
+      <div class="m-acts"><button type="button" class="m-bg" data-action="download" title="Opent de downloadpagina in een nieuw tabblad">${DOWNLOAD_TEKST.knop}</button></div>
+    </div>`;
+}
 // Problemen (#604): het foutrapport staat onder Over, niet meer als tabblad onder Instellingen. De
 // Nederlandse samenvatting staat vooraan; de ruwe, Engelse meldingen zitten achter de vouw.
 function problemsHtml() {
@@ -1372,6 +1382,7 @@ function renderOverPanel(el) {
   newsOnStart();
   el.innerHTML = `<div class="m-main"><div class="m-list pm-over">
     <div class="pm-over-news" aria-live="polite"><p class="mut">De lijst met wijzigingen laden…</p></div>
+    ${downloadHtml()}
     ${problemsHtml()}
   </div></div>`;
   renderErrorLog();
@@ -2359,6 +2370,8 @@ function runAction(a) {
       openPauseMenu('settings', { sub: 'video' });
       menuMelding(res ? autoGfxLabel(res.pick) : 'Meten lukte niet; je instellingen zijn niet veranderd.');
     }, () => { remeasuring = false; });
+  } else if (a === 'download') {
+    if (!openDownload()) errlogStatus('Downloaden openen lukte niet.');
   } else if (a === 'meld') {
     import('./reportlink.js').then((M) => { if (!M.openMelding()) errlogStatus('Melden openen lukte niet.'); });
   } else if (a === 'gpuinfo') {

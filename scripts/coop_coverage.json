@@ -1975,6 +1975,10 @@
    "reden": "Tekst naar het klembord van dit apparaat; lokaal, niets over het net."
   },
   {
+   "glob": "downloadlink",
+   "reden": "Een link naar de downloadpagina die de speler zelf aanklikt, alleen in de webversie; lokaal per speler, geen spelstaat, niets over het netwerk van het spel."
+  },
+  {
    "glob": "reportlink",
    "reden": "Een link die de speler zelf aanklikt en die in zijn eigen browser opent; lokaal per speler, geen spelstaat, niets over het netwerk van het spel (ADR 0056)."
   },
@@ -2419,6 +2423,10 @@
   "eventsSeen": {
    "scope": "apparaat",
    "reden": "Evenementen gezien."
+  },
+  "downloadUitnodiging": {
+   "scope": "apparaat",
+   "reden": "Vlag dat de uitnodiging om de app te downloaden in het hoofdmenu van de webversie is weggeklikt; geen spelstaat."
   },
   "menuPlekken": {
    "scope": "apparaat",

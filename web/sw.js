@@ -59,6 +59,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || !req.url.startsWith(SCOPE)) return;
   const path = req.url.slice(SCOPE.length).split(/[?#]/)[0];
   if (req.mode === 'navigate') { if (path === '' || path === 'index.html') e.respondWith(networkFirst(req)); return; }
+  // the download page (download/) is a separate static page: never served from or put into the game cache
+  if (path.startsWith('download/')) return;
   if (req.headers.has('range') || path.endsWith('.pack') || path === 'sw.js') return;
   e.respondWith(cacheFirst(req));
 });
