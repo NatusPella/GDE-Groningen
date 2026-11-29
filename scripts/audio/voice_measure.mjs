@@ -13,7 +13,10 @@ const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n
 const SINCE = arg('since', '2026-11-29');
 const OUT = arg('out', path.join(ROOT, '.scr', 'voice_measure'));
 const BASE_N = +arg('baseline', 30);
+const BANKS = arg('banks', '').split(',').filter(Boolean);
 const SR = 8000;
+// src is relative to the bank folder for most banks, but to voicelines/ for atc and radio
+const resolve = (d, src) => { const a = path.join(VL, d, src); return fs.existsSync(a) ? a : path.join(VL, src); };
 
 function run(args) {
   return new Promise((res) => {
@@ -70,12 +73,13 @@ async function measure(file) {
 
 const items = [];
 for (const d of fs.readdirSync(VL)) {
+  if (BANKS.length && !BANKS.includes(d)) continue;
   const f = path.join(VL, d, 'tts.json');
   if (!fs.existsSync(f)) continue;
   const j = JSON.parse(fs.readFileSync(f, 'utf8'));
   for (const [key, v] of Object.entries(j)) {
     const bar = key.indexOf('|');
-    items.push({ bank: d, key, who: bar < 0 ? '?' : key.slice(0, bar), text: bar < 0 ? key : key.slice(bar + 1), file: path.join(VL, d, v.src), src: v.src, voice: v.voice, lang: v.lang, input: v.input || '', via: v.via || '-', model: v.model, date: (v.date || '').slice(0, 10), isNew: (v.date || '') >= SINCE });
+    items.push({ bank: d, key, who: bar < 0 ? '?' : key.slice(0, bar), text: bar < 0 ? key : key.slice(bar + 1), file: resolve(d, v.src), src: v.src, voice: v.voice, lang: v.lang, input: v.input || '', via: v.via || '-', model: v.model, date: (v.date || '').slice(0, 10), isNew: (v.date || '') >= SINCE });
   }
 }
 const fresh = items.filter((x) => x.isNew && fs.existsSync(x.file));
@@ -95,7 +99,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
   while (idx < todo.length) {
     const t = todo[idx++];
     try { results.push({ ...t, ...(await measure(t.file)) }); } catch (e) { results.push({ ...t, error: String(e) }); }
-    if (++done % 200 === 0) console.error(done + '/' + todo.length);
+    if (++done % 100 === 0) console.error(done + '/' + todo.length);
   }
 }));
 fs.mkdirSync(OUT, { recursive: true });

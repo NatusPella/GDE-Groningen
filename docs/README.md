@@ -173,6 +173,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [VERFIJNING-22-11-LOOPBAAN-PRESTATIES.md](<VERFIJNING-22-11-LOOPBAAN-PRESTATIES.md>) | Verfijnronde 22-11 voor Loopbaan, Prestaties, Veroverd en Foto's: wrijving, oplossing en bewijs per verbetering, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |
 | [HUD-LINKS-21-11.md](<HUD-LINKS-21-11.md>) | De locatiekaart en de politiechip links in de HUD (#1079): regel, meting en chip. |
 | [SPRINT-22-11-GEBIED.md](<SPRINT-22-11-GEBIED.md>) | Sprint beleving en juice 22-11: passanten die groeten, mopperen en schrikken, en een sputterende motor; voor en na en wat nog in beeld bekeken moet worden. |
+| [STEMMETING-29-11.md](<STEMMETING-29-11.md>) | Stemmeting 29-11: meting van de ca. 1700 nieuwe TTS-clips (duur, stilte, loudness, true peak, grondtoon), lijst verdachte clips en de loudness-reparatie (#1370). |
 | [WITTE-RUIS-21-11.md](<WITTE-RUIS-21-11.md>) | Witte ruis in het spel: bronnen, oorzaken en maatregelen (#1084). |
 | [PERCEELRANDEN-21-11.md](<PERCEELRANDEN-21-11.md>) | Perceelranden: klassen en hoogten van randen rond percelen. |
 | [WEILAND-LEVEN-29-11.md](<WEILAND-LEVEN-29-11.md>) | Landelijkheid op niet-gekochte percelen: meting, ontwerp, AI-boeren, gewassen, budget en Samen spelen (#1438). |
@@ -424,6 +425,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [MENU-ONTHULLING-22-11.md](<MENU-ONTHULLING-22-11.md>) | Menu-onthulling: Land en bedrijf, Voetbal, Visboek, percelen en snackwagen verschijnen pas via het verhaal (featurereveal.js). |
 | [OPSLAG-SAVE-VS-GLOBAAL-22-11.md](<OPSLAG-SAVE-VS-GLOBAAL-22-11.md>) | Opslag: welke voortgang bij een save hoort en welke globaal is (savescope.js), met migratie. |
 | [verhaal/TTS-DEKKING-29-11.md](<verhaal/TTS-DEKKING-29-11.md>) | TTS-dekking 29-11: audit van alle gesproken bronnen (`scripts/audio/spraakdekking.mjs`), bevindingen over de stille Jelle- en Rikus-regels en de lijst nog in te spreken ([TTS-ONTBREKEND-29-11.md](<verhaal/TTS-ONTBREKEND-29-11.md>), 74 regels). |
+| [verhaal/TTS-HEROPNAME-29-11.md](<verhaal/TTS-HEROPNAME-29-11.md>) | Clips die na de stemmeting opnieuw moeten of eerst beluisterd moeten worden (id, regel, reden). |
 | [BUGTRIAGE-29-11-wereld-spoor-verkeer.md](<BUGTRIAGE-29-11-wereld-spoor-verkeer.md>) | Bugtriage 29-11, cluster wereld, spoor en verkeer: per issue opgelost-bewezen, open of niet gezien. |
 | [BUGTRIAGE-29-11-voertuigen-personages.md](<BUGTRIAGE-29-11-voertuigen-personages.md>) | Bugtriage 29-11, cluster voertuigen en personages: per issue opgelost-bewezen, gerepareerd of open, met testbewijs. |
 | [BUGTRIAGE-29-11-ui-thuis.md](<BUGTRIAGE-29-11-ui-thuis.md>) | Bugtriage 29-11, cluster ui-thuis: per issue (#1425, #1412, #1407, #1405, #1228, #1189, #1178, #1075, #1141, #1344, #1343, #1060, #1068) opgelost-bewezen, open of niet te beoordelen, met het testbewijs. |
