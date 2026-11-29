@@ -36,7 +36,7 @@ import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_u40_h4h11h12.js';
-import './cutscenes_diepte_erf_veld.js';
+import './cutscenes_depth_h5h6h12.js';
 import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';

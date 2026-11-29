@@ -27866,14 +27866,14 @@
   },
   {
    "id": "h5d-sleutel",
-   "title": "De sleutel van de Escapade",
+   "title": "De sleutel van de rode auto",
    "act": 2,
    "region": "Hogeland, Warffum, het dorpsplein",
    "vehicle": "te voet",
    "step": "h5d-sleutel",
    "kind": "key",
    "regie": [
-    "ochtend. Op het dorpsplein van Warffum staan kramen met kaas, bessen en eieren. De rode Escapade staat langs de stoeprand, met een krat op het dak. Tammo houdt de sleutel tussen twee vingers.",
+    "ochtend. Op het dorpsplein van Warffum staan kramen met kaas, bessen en eieren. De rode auto staat langs de stoeprand, met een krat op het dak. Tammo houdt de sleutel tussen twee vingers.",
     "Tammo wisselt de sleutel van hand. Hij kijkt naar de auto, dan naar Tessa. Hij legt de sleutel op haar handpalm."
    ],
    "lines": [

@@ -2,12 +2,12 @@
 // de id-voorvoegsels h5d-, h6d- en h12d-. Alleen bestaande doeltypes, geen nieuwe engine:
 //   dienst     (story.js GOALS.dienst) naar de plek, de scène daar, dan `rounds` rondes van een bijbaan of wedstrijden/trainingen van de voetbalcarrière,
 //              dan de afrekening (scène `<id>.2`): een ochtend op het erf, het hooi voor Foppe, de training van Eppo en de invaller bij De Hoekers
-//   reis       een korte scène op een plek (Joost en de duif, de sleutel van de Escapade, Hilbrand, de handschoen, de plattegrond, de avond ervoor)
+//   reis       een korte scène op een plek (Joost en de duif, de sleutel van de rode auto, Hilbrand, de handschoen, de plattegrond, de avond ervoor)
 //   landmarks  een zoektocht met herkenningspunten (rond het erf, rond Baflo, rond het museum)
 //   sideJob    drie rondes bezorgen voor Henk
 // De stappen zijn hoofdlijn (geen ketenstap in career_chains_data.js): de speler speelt ze altijd. Ze geven geen beloning, kosten of ontgrendeling: de bijbaan
 // betaalt zijn eigen loon per ronde, zodat de geldcurve van het verhaal gelijk blijft (docs/SPEELDUUR-29-11.md, Geld). Scenes: docs/verhaal/nieuw/09-script-diepte-erf-veld.md,
-// regie: cutscenes_diepte_erf_veld.js; nieuwe regels hebben nog geen opname (docs/verhaal/TTS-NIEUW-29-11-diepte-erf-veld.md).
+// regie: cutscenes_depth_h5h6h12.js; nieuwe regels hebben nog geen opname (docs/verhaal/TTS-NIEUW-29-11-diepte-erf-veld.md).
 // Saves: alles `added: true` met dezelfde `mootAfter` als de buren (storyarc.js stepDone): een oude save voorbij het invoegpunt telt ze als gedaan
 // (scripts/storymigratie_diepte_erf_veld_test.mjs).
 // Samen spelen: een verhaalstap is per speler (#429): wie de stap speelt ziet de scène lokaal, telt zijn eigen rondes, wedstrijden en trainingen en krijgt zijn
@@ -52,7 +52,7 @@ export function diepteBlokken(FLAT_AT) {
         done: ['A', 'Het hooi is droog binnen. Foppe stuurt een zak aardappelen en een voorspelling.'] }),
     ],
     'h5-oogstfeest': [
-      A('h5d-sleutel', 'romp', 'De sleutel van de Escapade', reis(PLEK.dorpsplein.to, PLEK.dorpsplein.at, PLEK.dorpsplein.r, 'h5d-sleutel'), { ...H56, scenes: ['h5d-sleutel'],
+      A('h5d-sleutel', 'romp', 'De sleutel van de rode auto', reis(PLEK.dorpsplein.to, PLEK.dorpsplein.at, PLEK.dorpsplein.r, 'h5d-sleutel'), { ...H56, scenes: ['h5d-sleutel'],
         lead: ['T', 'De boerenmarkt in Warffum begint zo, en de kratten zijn te zwaar om te lopen. Kom naar het dorpsplein: Tammo heeft iets voor je.'] }),
       A('h5d-rond', 'romp', 'Rond het erf', { type: 'landmarks', at: [53.3951, 6.5372], r: 2200, n: 4, to: 'de omgeving van Zeldenrust' }, { ...H56,
         lead: ['A', 'Als het erf van ons is, willen we het land eromheen kennen. Kerken, molens, een borg: ga vier plekken in de buurt van Zeldenrust zien.'],
@@ -126,7 +126,7 @@ export const DIEPTE_PLAN = {
   'h5-ypie': [p('h5d-melken', 5, 'hogeland', 'Werk drie klussen op het erf van Ypie.', 'Kalfjes, hekken en het erf; Tessa ziet dat de eieren van Hindrik Oma Trijntjes eieren zijn.', 'De eieren van het erf zijn dezelfde als die van Oma Trijntje.')],
   'h5-weer': [p('h5d-hooi', 5, 'hogeland', 'Rij drie ritten hooi voor Foppe.', 'Foppe voorspelt een bui om vier uur; het hooi is er voor drieën af.', 'Op een erf telt het weer, en Foppe heeft het bijna altijd goed.')],
   'h5-oogstfeest': [
-    p('h5d-sleutel', 5, 'hogeland', 'Geef Tessa de sleutel van de Escapade op het dorpsplein.', 'Tammo legt de sleutel in Tessa\'s hand, met één regel over het stuur.', 'Tammo vertrouwt Tessa zijn auto toe, en dat zegt veel.'),
+    p('h5d-sleutel', 5, 'hogeland', 'Geef Tessa de sleutel van de rode auto op het dorpsplein.', 'Tammo legt de sleutel in Tessa\'s hand, met één regel over het stuur.', 'Tammo vertrouwt Tessa zijn auto toe, en dat zegt veel.'),
     p('h5d-rond', 5, 'hogeland', 'Zie vier plekken rond het erf van Zeldenrust.', 'Kerken, molens en een borg rond het erf: het land hoort bij het dorp.', 'Het erf ligt in een dorp met kerken, molens en een borg.'),
   ],
   V1: [p('h6d-tactiek', 6, 'hogeland', 'Doe twee trainingen met Eppo op het sportpark.', 'Eppo legt tactiek uit met suikerklontjes en een koekenpan; Tammo draagt de bidon.', 'Tessa leert zonder bal te lopen.')],

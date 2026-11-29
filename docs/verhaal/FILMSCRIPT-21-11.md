@@ -642,10 +642,10 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - late middag op het erf van Zeldenrust. Op het gras staat een lange tent in aanbouw met tafels onder een bord OOGSTFEEST. Naamkaart: MINTJE, de bietenkoningin, bij haar eerste regel. Een kleine vrouw van eenentachtig met 
   - praat: Mintje, Tessa, Tammo
 
-**Sequentie h5d-sleutel: De sleutel van de Escapade** (activiteit; speler-protagonist Tammo)
+**Sequentie h5d-sleutel: De sleutel van de rode auto** (activiteit; speler-protagonist Tammo)
 
-- **h5d-sleutel** BUITEN – HOGELAND, WARFFUM, HET DORPSPLEIN – OCHTEND · De sleutel van de Escapade · cutscene of gespeeld in de missie
-  - ochtend. Op het dorpsplein van Warffum staan kramen met kaas, bessen en eieren. De rode Escapade staat langs de stoeprand, met een krat op het dak. Tammo houdt de sleutel tussen twee vingers.
+- **h5d-sleutel** BUITEN – HOGELAND, WARFFUM, HET DORPSPLEIN – OCHTEND · De sleutel van de rode auto · cutscene of gespeeld in de missie
+  - ochtend. Op het dorpsplein van Warffum staan kramen met kaas, bessen en eieren. De rode auto staat langs de stoeprand, met een krat op het dak. Tammo houdt de sleutel tussen twee vingers.
   - praat: Tessa, Tammo
 
 **Sequentie h5d-rond: Rond het erf** (activiteit; speler-protagonist Tammo)

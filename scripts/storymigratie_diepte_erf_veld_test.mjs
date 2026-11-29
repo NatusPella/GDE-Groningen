@@ -1,4 +1,4 @@
-// Migratie en vorm van de vijftien stappen van H5, H6 en H12 (verhaaldiepte, 29-11, game/js/storyarc_diepte_erf_veld.js).
+// Migratie en vorm van de vijftien stappen van H5, H6 en H12 (verhaaldiepte, 29-11, game/js/storyarc_depth_h5h6h12.js).
 // Wat hier vastligt (zelfde regels als scripts/storymigratie_u40_h4h11h12_test.mjs; geen bestaande stapvolgorde verandert):
 //   - elke stap is een toegevoegde hoofdlijnactiviteit (ADDED_STEPS) zonder beloning, kosten, ontgrendeling of mijlpaalvlag; dienst- en reisstappen hebben hun scène(s) in script.json
 //   - een oude save raakt nooit iets kwijt, loopt nooit vast, krijgt nooit een stap te spelen die hij al deed; een oude save voor het invoegpunt speelt de nieuwe stappen,

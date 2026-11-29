@@ -101,7 +101,7 @@ import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storya
 import { FLAT_AT } from './flat_location.js';
 import { h4Steps, h11Steps, h12Steps } from './storyarc_u40_h4h11h12.js';
 import { u40Steps } from './u40_kennismaking_data.js';
-import { diepteBlokken } from './storyarc_diepte_erf_veld.js';
+import { diepteBlokken } from './storyarc_depth_h5h6h12.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -628,7 +628,7 @@ export const STEPS = [
 
 // De loopbaanhoofdstukken H6, H7, H8 en H10 als speelbare diensten (storyarc_loopbanen.js): elk blok komt achter zijn bestaande stap.
 for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
-// Verhaaldiepte H5, H6 en H12 (29-11, storyarc_diepte_erf_veld.js): veertien hoofdlijnstappen, elk blok achter zijn ankerstap.
+// Verhaaldiepte H5, H6 en H12 (29-11, storyarc_depth_h5h6h12.js): vijftien hoofdlijnstappen, elk blok achter zijn ankerstap.
 for (const [after, blok] of Object.entries(diepteBlokken(FLAT_AT))) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 import { LOOPBAAN_BLOKKEN } from './storyarc_loopbanen.js';
 

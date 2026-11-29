@@ -52,7 +52,7 @@ S['h5d-melken.2'] = spec('h5-ypie', ['ypie'], [
 S['h5d-sleutel'] = spec('h4-beheer', [], [
   ['Je kijkt naar die', 'tessa', 'point'], ['Hij rijdt nauwelijks', 'tammo', 'shrug'], ['Eerste versnelling', 'tammo', 'nod'],
   ['Bedankt. Ik breng', 'tessa', 'nod'],
-], 'De sleutel van de Escapade', 'ochtend');
+], 'De sleutel van de rode auto', 'ochtend');
 S['h5d-hooi'] = spec('h5-loonwerker', ['foppe'], [
   ['Bui om vier uur', 'foppe', 'point'], ['Hoe weet je dat', 'tessa', 'look'], ['De zwaluwen vliegen', 'foppe', 'point'],
   ['Wat is de planning', 'tammo', 'shrug'], ['Wie het hooi droog', 'foppe', 'hips'],

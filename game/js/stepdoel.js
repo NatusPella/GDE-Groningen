@@ -10,7 +10,7 @@
 
 import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
 import { U40_DOEL } from './u40_kennismaking_data.js';
-import { DIEPTE_DOEL } from './storyarc_diepte_erf_veld.js';
+import { DIEPTE_DOEL } from './storyarc_depth_h5h6h12.js';
 
 export const MAX_DOEL = 44;
 
