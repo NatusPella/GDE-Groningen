@@ -151,7 +151,7 @@ export function cockpitData(v, { guide = null, uitleg = '', bump = false, wind =
   else if (guide) hint = guide.hint;
   else if (speedKmh > band.hoog) hint = 'Wat snel: haal het gas iets terug met {S}';
   return {
-    speedKmh, zone: speedZone(speedKmh, band), band,
+    speedKmh, zone: p.onGround ? 'groen' : speedZone(speedKmh, band), band,
     altM: Math.round(agl),
     pitch: p.pitch || 0, roll: p.roll || 0,
     throttle: Math.round((p.throttle || 0) * 100),
