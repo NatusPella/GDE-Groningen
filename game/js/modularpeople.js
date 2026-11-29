@@ -61,6 +61,7 @@ export function registerModularRig(name, man, buf) {
   const tmp = buildSkeleton(rig);
   tmp.root.updateMatrixWorld(true);
   const q = new THREE.Quaternion(), up = new THREE.Vector3();
+  fixRetargetedFeet(rig, tmp);
   rig.lookAxis = {};
   for (const n of ['Neck', 'Head']) {
     const b = tmp.bones[man.bones.findIndex((x) => x.name === n)];
@@ -86,6 +87,45 @@ export function registerModularRig(name, man, buf) {
   }
   rigs.set(name, rig);
   return rig;
+}
+// De voeten van de geretargete UAL-clips (UAL_*): quaternius_import.mjs zet de voet als bron-draaiing ten opzichte van de rust
+// bovenop de RUSTSTAND van het doelskelet, en de linkervoet staat in die rust ruim 60 graden naar buiten gedraaid (rechts niet).
+// Daardoor stak bij rennen (Sprint, Jog) de linkervoet opzij uit (melding 29-11); de eigen Idle-clip staat zelf op die rust en kreeg dezelfde fout. Hier wordt de rust vervangen door een vlakke,
+// voorwaarts wijzende referentie: de voet van de eigen Walk-clip in midden-standfase (ca. 0,25 cyclus na het hielcontact, voet vlak,
+// links en rechts elk in hun eigen botassen). In dezelfde ouderruimte (Root) geldt nieuw = oud * rust^-1 * referentie.
+// De clips worden gekopieerd, het gedeelde buffer blijft ongemoeid (twee keer registreren geeft hetzelfde).
+const FOOT_FLAT_AFTER_CONTACT = 0.25;
+// Staat de voet in elk beeld van de clip op de ruststand (Idle: de voeten bewegen niet)? Dan staat hij ook scheef (zelfde fout).
+function footAtRest(c, nb, bi, rest, q) {
+  for (let fr = 0; fr < c.frames; fr++) {
+    const p = (fr * nb + bi) * 4;
+    q.set(c.quats[p], c.quats[p + 1], c.quats[p + 2], c.quats[p + 3]).normalize();
+    if (Math.abs(q.dot(rest)) < 0.9998) return false;
+  }
+  return true;
+}
+function fixRetargetedFeet(rig, tmp) {
+  const names = rig.man.bones.map((b) => b.name), nb = names.length, walk = rig.clips.Walk;
+  if (!walk || !walk.contact) return;
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qr = new THREE.Quaternion();
+  for (const [k, fname] of [[0, 'FootL'], [1, 'FootR']]) {
+    const bi = names.indexOf(fname);
+    if (bi < 0) continue;
+    const f = Math.round((((walk.contact[k] + FOOT_FLAT_AFTER_CONTACT) % 1 + 1) % 1) * (walk.frames - 1));
+    const o = (f * nb + bi) * 4;
+    const ref = qa.set(walk.quats[o], walk.quats[o + 1], walk.quats[o + 2], walk.quats[o + 3]).normalize().clone();
+    const fix = qr.copy(tmp.bones[bi].quaternion).invert().multiply(ref).clone();   // rust^-1 * referentie
+    for (const cn of Object.keys(rig.clips)) {
+      const c = rig.clips[cn];
+      if (!cn.startsWith('UAL_') && !footAtRest(c, nb, bi, tmp.bones[bi].quaternion, qb)) continue;   // eigen clips: alleen waar de voet de ruststand is (Idle)
+      if (!c.fixedFeet) { c.quats = new Int16Array(c.quats); c.fixedFeet = true; }
+      for (let fr = 0; fr < c.frames; fr++) {
+        const p = (fr * nb + bi) * 4;
+        qb.set(c.quats[p], c.quats[p + 1], c.quats[p + 2], c.quats[p + 3]).normalize().multiply(fix);
+        c.quats[p] = Math.round(qb.x * 32767); c.quats[p + 1] = Math.round(qb.y * 32767); c.quats[p + 2] = Math.round(qb.z * 32767); c.quats[p + 3] = Math.round(qb.w * 32767);
+      }
+    }
+  }
 }
 const _se = new THREE.Vector3(), _sq = new THREE.Quaternion();
 // het einde van de scheen nu (wereld), uit de as en lengte in rust; s = de schaal van de mens
@@ -775,7 +815,9 @@ function accumulate(rig, c, u, w) {
   const q = c.quats;
   for (let b = 0; b < nb; b++) {
     const o0 = (f0 * nb + b) * 4, o1 = (f1 * nb + b) * 4, a = b * 4;
-    let x = q[o0] + (q[o1] - q[o0]) * k, y = q[o0 + 1] + (q[o1 + 1] - q[o0 + 1]) * k, z = q[o0 + 2] + (q[o1 + 2] - q[o0 + 2]) * k, ww = q[o0 + 3] + (q[o1 + 3] - q[o0 + 3]) * k;
+    // twee opeenvolgende beelden kunnen in tegengestelde helften van de quaternionbol staan (zelfde draaiing, ander teken): de kortste weg
+    const sg = q[o0] * q[o1] + q[o0 + 1] * q[o1 + 1] + q[o0 + 2] * q[o1 + 2] + q[o0 + 3] * q[o1 + 3] < 0 ? -1 : 1;
+    let x = q[o0] + (sg * q[o1] - q[o0]) * k, y = q[o0 + 1] + (sg * q[o1 + 1] - q[o0 + 1]) * k, z = q[o0 + 2] + (sg * q[o1 + 2] - q[o0 + 2]) * k, ww = q[o0 + 3] + (sg * q[o1 + 3] - q[o0 + 3]) * k;
     if (_acc[a] * x + _acc[a + 1] * y + _acc[a + 2] * z + _acc[a + 3] * ww < 0) { x = -x; y = -y; z = -z; ww = -ww; }
     _acc[a] += x * w; _acc[a + 1] += y * w; _acc[a + 2] += z * w; _acc[a + 3] += ww * w;
   }
