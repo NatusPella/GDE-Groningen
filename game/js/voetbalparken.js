@@ -75,10 +75,16 @@ export function travel(from, to) {
   return { m, days: m <= NEAR_TRIP_M ? 1 : 2, bikeMin: Math.round(m / 250), carMin: Math.round(m / 833) };
 }
 // Het veld van de sim op het park: middelpunt, hoek (de lengteas) en of het veld past (het grootste veld is groot genoeg voor 11 tegen 11: een veld van ongeveer 60 x 95 m is 5.700 m2).
-export function pitchPlacement(park, size = { B: 56, L: 90 }) {
-  const r = Number.isFinite(park.r) ? park.r : 0;
+// Met `velden` (game/voetbalvelden.json: de getekende velden van de wereld) valt de wedstrijd precies op het getekende veld dat bij het park hoort (binnen 40 m van het middelpunt, minstens 60 m lang).
+export function pitchPlacement(park, size = { B: 56, L: 90 }, velden = null) {
+  let r = Number.isFinite(park.r) ? park.r : 0, px = park.x, py = park.y;
   const biggest = park.a / Math.max(1, park.f);
-  return { x: park.x, y: park.y, angle: r, fits: biggest >= size.B * size.L * 0.8, over: biggest < size.B * size.L * 0.8 };
+  if (Array.isArray(velden)) {
+    let best = null, bd = 40;
+    for (const v of velden) { if (v.L < 60) continue; const d = Math.hypot(v.x - park.x, v.y - park.y); if (d < bd) { bd = d; best = v; } }
+    if (best) { px = best.x; py = best.y; r = best.a; }
+  }
+  return { x: px, y: py, angle: r, fits: biggest >= size.B * size.L * 0.8, over: biggest < size.B * size.L * 0.8 };
 }
 
 // Als de parkdata ontbreekt of kapot is: acht vaste plaatsen rond de stad met een eigen verzonnen club (geen echte clubnamen), zodat de carrière altijd kan starten. Het veld is dan een gewoon veld bij de plaats.

@@ -19,6 +19,7 @@ import { loopbaanVerdien } from './loopbaanlive.js';
 import * as CL from './voetbalcarrierelive.js';
 import { matchSetup, commentaryContext, nextMatch, divisionOfMyClub } from './voetbalcarriere.js';
 import { pitchPlacement } from './voetbalparken.js';
+import { voetbalveldenLijst, zetVeldUitsluiting } from './voetbalveld3d.js';
 import { registerLauncher, registerCoachLauncher } from './voetbalcarriereui.js';
 import { coachSetup, makeCoachMatch, coachTactic, coachMelding, coachResult } from './voetbalcoach.js';
 import { formationList } from './voetbalrules.js';
@@ -243,6 +244,7 @@ function ruimParkOp() {
   if (parkBuilt.publiek) parkBuilt.publiek.dispose();
   for (const o of [parkBuilt.root, parkBuilt.bord, parkBuilt.bal, parkBuilt.schaduw]) { sc.remove(o); disposeObject(o); }
   parkBuilt = null;
+  zetVeldUitsluiting(null);
 }
 
 // Bij de spelerspoort (de kleedkamer van het spel) draagt de speler met een carrière het trainingspak van zijn club; verder weg weer de eigen kleren (footballkitlive.js gateKit).
@@ -454,7 +456,7 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   if (built && built.formaat !== sim.formaat) ruimBouwOp();
   if (!built) built = bouw(w, sim.formaat);
   if (career && career.site) {
-    ruimParkOp(); parkBuilt = bouw(w, sim.formaat, career.site);
+    ruimParkOp(); parkBuilt = bouw(w, sim.formaat, career.site); zetVeldUitsluiting(career.site); // de getekende veldlaag laat het veld van de wedstrijd los
     try { // supporters langs de lijn (voetbalpubliek.js): het aantal volgt de klasse; niet bij de laagste kwaliteit
       const cc = CL.getCareer(), div = (cc && cc.world && divisionOfMyClub(cc)) || 'talent';
       parkBuilt.publiek = buildCrowd(parkBuilt.root, { count: parkCrowdCount(div), seed: (sim.seed | 0) + 1, B: PITCH.B, L: PITCH.L, toLocal, uit: crowdVisible({ quality: getSettings().quality === 'laag' ? 'laagst' : 'hoog' }) === 'uit', bake: bakeFigure, material: figureMaterial() });
@@ -916,7 +918,7 @@ export function launchCareerMatch(w) {
   const m = setup.match;
   const venue = m.park ? m.park : null;
   let site = null;
-  if (venue) { const pp = pitchPlacement(venue); site = { x: pp.x, y: pp.y, a: pp.angle - Math.PI / 2 }; }
+  if (venue) { const pp = pitchPlacement(venue, undefined, voetbalveldenLijst()); site = { x: pp.x, y: pp.y, a: pp.angle - Math.PI / 2 }; }
   return launch(w, { force: true, career: { teams: setup.teams, ratings: setup.ratings, bonus: setup.bonus, char: c.char, naam: c.me.name, site: site, match: m, cctx: commentaryContext(c, CL.getClub, m) } });
 }
 registerLauncher((w) => launchCareerMatch(w));
@@ -931,7 +933,7 @@ export function launchCoachMatch(w) {
   if (!sim) return false;
   const m = setup.match, venue = m.park ? m.park : null;
   let site = null;
-  if (venue) { const pp = pitchPlacement(venue); site = { x: pp.x, y: pp.y, a: pp.angle - Math.PI / 2 }; }
+  if (venue) { const pp = pitchPlacement(venue, undefined, voetbalveldenLijst()); site = { x: pp.x, y: pp.y, a: pp.angle - Math.PI / 2 }; }
   return launch(w, { force: true, sim, career: { coach: true, teams: setup.teams, char: c.char, naam: c.me.name, site, match: m, cctx: commentaryContext(c, CL.getClub, m) } });
 }
 registerCoachLauncher((w) => launchCoachMatch(w));

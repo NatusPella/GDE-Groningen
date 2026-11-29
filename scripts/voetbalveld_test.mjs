@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { veldIndeling, veldMaten, veldSoort, naarWereld, veldHoeken, maaiStrepen, lodVan, VELD_LOD } from '../game/js/voetbalveldgeo.js';
 import { bouwVeldLagen } from '../game/js/voetbalveldmesh.js';
+import { pitchPlacement } from '../game/js/voetbalparken.js';
 import { minRect } from './world/build_voetbalvelden.mjs';
 
 let n = 0;
@@ -90,5 +91,13 @@ t('game/voetbalvelden.json: velden met geldige maten, lengteas en unieke id', ()
   assert.equal(new Set(d.velden.map((v) => v.id)).size, d.velden.length);
   for (const v of d.velden) assert.ok(v.L >= v.B && v.L >= 16 && v.L <= 125 && v.a >= 0 && v.a < Math.PI + 1e-9 && Number.isFinite(v.x) && Number.isFinite(v.y), v.id);
   assert.ok(JSON.stringify(d).length < 60000, 'houd het aanvullingsbestand klein');
+});
+t('de wedstrijd valt op het getekende veld: pitchPlacement pakt het veld binnen 40 m, anders blijft het park', () => {
+  const park = { x: 100, y: 100, r: 0.1, f: 1, a: 6000 };
+  const velden = [{ x: 112, y: 95, L: 98, B: 62, a: 1.2 }, { x: 105, y: 100, L: 30, B: 18, a: 0.3 }, { x: 900, y: 0, L: 100, B: 60, a: 0.5 }];
+  const p = pitchPlacement(park, undefined, velden);
+  assert.deepEqual([p.x, p.y, p.angle], [112, 95, 1.2]);                    // het kleine minineveld telt niet, het ver weg gelegen veld ook niet
+  assert.deepEqual([pitchPlacement(park).x, pitchPlacement(park).angle], [100, 0.1]);
+  assert.equal(pitchPlacement(park, undefined, []).x, 100);
 });
 console.log(`voetbalveld_test: ${n} testen OK`);

@@ -10,7 +10,7 @@ import { VELD_LOD } from './voetbalveldgeo.js';
 let velden = [];
 let mats = null;
 const meshes = {};
-let last = null, wait = 0;
+let last = null, wait = 0, uitgesloten = null;
 
 export async function loadVoetbalvelden() {
   try {
@@ -20,6 +20,7 @@ export async function loadVoetbalvelden() {
   last = null;
   return velden;
 }
+export function zetVeldUitsluiting(site) { uitgesloten = site ? { x: site.x, y: site.y } : null; last = null; wait = 0; } // het veld van een lopende wedstrijd tekent voetbal.js zelf
 export const voetbalveldenLijst = () => velden;
 export function zetVoetbalvelden(l) { velden = l || []; last = null; } // voor tests en proefpagina's
 
@@ -67,7 +68,7 @@ export function updateVeldLaag(dt, focus) {
   if (last && (Math.hypot(focus.x - last[0], focus.y - last[1]) < 30 || wait > 0)) return null;
   wait = 0.5; last = [focus.x, focus.y];
   const r = VELD_LOD.turf + 80;
-  const dichtbij = velden.filter((v) => Math.abs(v.x - focus.x) < r && Math.abs(v.y - focus.y) < r);
+  const dichtbij = velden.filter((v) => Math.abs(v.x - focus.x) < r && Math.abs(v.y - focus.y) < r && !(uitgesloten && Math.hypot(v.x - uitgesloten.x, v.y - uitgesloten.y) < 30));
   const map = meshes.map;
   const L = bouwVeldLagen(dichtbij, (x, y) => (map && map.groundHeightAt ? map.groundHeightAt(x, y, 0) : 0), focus);
   zetGeometrie(meshes.turf, L.turf); zetGeometrie(meshes.props, L.props); zetGeometrie(meshes.net, L.net);
