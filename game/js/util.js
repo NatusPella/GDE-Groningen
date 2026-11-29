@@ -27,6 +27,13 @@ export function normalizeAngle(a) {
   return a;
 }
 
+const ROAD_BOX = new WeakMap();
+function roadBox(P) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < P.length; i++) { const q = P[i]; if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
+  return { P, n: P.length, x0, y0, x1, y1 };
+}
+
 // Closest point on segment [a,b] to point p. Returns {x,y,t,dist2}.
 // Nearest point on the centre line of any road of the list that passes ok(road): the one plain
 // scan under tileplace.nearestOnRoads and the tile generator's nearestRoad (#102). -> { road, i (segment),
@@ -38,6 +45,13 @@ export function nearestOnRoadList(roads, x, y, ok = null) {
   for (const road of roads) {
     if (ok && !ok(road)) continue;
     const P = road.pts;
+    // perf-budget (29-11): a road whose box is not closer than the best so far cannot win (ties keep the first, as before); the box is cached per road
+    if (bRoad !== null) {
+      let bb = ROAD_BOX.get(road);
+      if (!bb || bb.P !== P || bb.n !== P.length) { bb = roadBox(P); ROAD_BOX.set(road, bb); }
+      const gx = x < bb.x0 ? bb.x0 - x : x > bb.x1 ? x - bb.x1 : 0, gy = y < bb.y0 ? bb.y0 - y : y > bb.y1 ? y - bb.y1 : 0;
+      if (gx * gx + gy * gy >= bd2) continue;
+    }
     let a = P[0];
     for (let i = 0; i < P.length - 1; i++) {
       const b = P[i + 1], ax = a[0], ay = a[1];
