@@ -575,8 +575,8 @@ GEESJE: Dat hoeft ook niet. [NIEUW]
 
 ## [K2] De kade in de ochtend – Hogeland, Zoutkamp, de haven – te voet
 (regie: vrijdag, bij zonsopgang. Mist boven het water van de haven van Zoutkamp. Tammo zit op een bolder met twee bekers koffie uit de bus, al sinds half zes. Tessa komt aanlopen in haar jas, haar haren nog nat.)
-TESSA: Gisteren op de zandplaat zei je niks. [NIEUW]
-TAMMO: Ik zei: groter dan een vlek. [NIEUW]
+TESSA: Gisteren zei je bijna niks. [NIEUW]
+TAMMO: Ik zei genoeg. [NIEUW]
 TESSA: Dat is niks. [NIEUW]
 TAMMO: Voor mij was het veel. [NIEUW]
 (regie: ze gaat naast hem zitten. Hun schouders raken bijna. Ze neemt een beker.)

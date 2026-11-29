@@ -30,7 +30,7 @@ ok(/koe/.test(text('N5')) && /melken/.test(text('N5')) && said('N5', 'Tessa', /e
 ok(said('M09.1', 'Tessa', /kippen|eieren/) && /Dat wist ik niet|pas nu/.test(text('M09.1') + text('N5')), 'WP3: M09.1 en N5 laten Tammo ontdekken dat Tessa boerendochter is');
 ok(scene.get('K1') && said('K1', 'Geesje', /land/) && idx('K1') < idx('N5') && idx('K1') < idx('M10'), 'WP3: K1 opent het land achter de pastorie (Landbouw en de boerderij) met Geesje, in H4 vóór het erf van N5 (hoofdstukkenlijn 28-11)');
 ok(said('M11.5', 'Tessa', /Melkweg/) && said('M11.6', 'Tessa', /Je kijkt naar mij/) && said('M11.6', 'Tessa', /Kijk naar de sterren/), 'WP3: de sterren (M11.5 en M11.6) hebben een duidelijke romantische reactie van Tessa');
-ok(scene.get('K2') && said('K2', 'Tessa', /Ik zag je kijken/) && said('K2', 'Tammo', /al lang/) && idx('K2') > idx('M11') && idx('K2') < idx('M12'), 'WP3: K2 geeft de regel van Tammo dat hij het al lang wist, op de ochtend na de sterren');
+ok(scene.get('K2') && said('K2', 'Tessa', /Ik zag je kijken/) && said('K2', 'Tammo', /al lang/) && !/zandplaat/.test(text('K2')), 'WP3: K2 geeft de regel van Tammo dat hij het al lang wist, zonder te verwijzen naar de zandplaat of de sterren (de sterrennacht M11 komt sinds de hoofdstukkenlijn van 28-11 pas in H13, na K2 in H8)');
 ok(/Droomsequens/.test(text('T2')) && lines('T2').some((l) => /droomde over verkeer/.test(l.text)), 'WP3: de dagdroom in T2 staat als regie en tekst (de 3D-regie ervan is nog open, zie WP-STAND)');
 ok(/recept/i.test(WHY.romp) && /vijf/.test(WHY.romp), 'WP3: WHY.romp kondigt het doel aan (het recept van Oma met vijf vrienden)');
 ok(CLUES.some((c) => c.step === 'M08' && /1953/.test(c.text)), 'WP3: een clue legt het recept van 1953 vast');

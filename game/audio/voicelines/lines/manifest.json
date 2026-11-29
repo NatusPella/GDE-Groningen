@@ -1863,6 +1863,10 @@
 "src": "anita/gisteren_op_de_zandplaat_zei_je__d4b0d865.mp3",
 "dur": 3.73
 },
+"Anita|Gisteren zei je bijna niks.": {
+"src": "anita/gisteren_zei_je_bijna_niks_54bc3ac6.mp3",
+"dur": 1.68
+},
 "Anita|Goedemorgen.": {
 "src": "anita/goedemorgen_9cc8e12a.mp3",
 "dur": 1.02
@@ -13198,6 +13202,10 @@
 "Tammo|Ik zeg wel wat.": {
 "src": "tammo/ik_zeg_wel_wat_77bf1120.mp3",
 "dur": 0.84
+},
+"Tammo|Ik zei genoeg.": {
+"src": "tammo/ik_zei_genoeg_95ba89a9.mp3",
+"dur": 1.52
 },
 "Tammo|Ik zei toch: morgen.": {
 "src": "tammo/ik_zei_toch_morgen_597766da.mp3",
