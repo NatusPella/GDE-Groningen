@@ -459,13 +459,29 @@ let BOOM_MAT = null;
 let CROSS_MAT = null;
 const LAMP_ON = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
 const LAMP_OFF = new THREE.MeshBasicMaterial({ color: 0x3a0d0a });
+export const CROSSING_LAMPS = { on: LAMP_ON, off: LAMP_OFF };
 const POST_GEO = new THREE.CylinderGeometry(0.07, 0.07, 3.3, 8);
 const LAMP_GEO = new THREE.CircleGeometry(0.13, 14);
 const BACK_GEO = new THREE.BoxGeometry(0.06, 0.4, 0.95);
 const CROSS_GEO = new THREE.BoxGeometry(0.03, 0.2, 1.25);
 const MOTOR_GEO = new THREE.BoxGeometry(0.45, 0.9, 0.4);
+// De kap boven elk rood licht van de overwegpaal (zoals bij een verkeerslicht: tegen het zonlicht, het licht blijft zichtbaar),
+// en de belkast met de toeter eronder: eenvoudige dozen, geen aparte draw per lamp.
+const HOOD_GEO = new THREE.BoxGeometry(0.16, 0.02, 0.3).translate(0.15, 2.3 + 0.17, 0);
+const BELL_GEO = new THREE.BoxGeometry(0.2, 0.26, 0.2).translate(0.11, 1.8, 0);
+const HORN_GEO = new THREE.ConeGeometry(0.09, 0.16, 8).rotateZ(-Math.PI / 2).translate(0.25, 1.8, 0);
+const BAND_GEO = new THREE.CylinderGeometry(0.078, 0.078, 0.32, 8).translate(0, 1.2, 0);
+const BAND_MAT = new THREE.MeshLambertMaterial({ color: 0xd4202a });
 
-function buildApproach(r, sign) {
+function ensureCrossingMats() {
+  if (!BOOM_MAT) BOOM_MAT = new THREE.MeshLambertMaterial({ map: stripeTexture() });
+  if (!CROSS_MAT) CROSS_MAT = new THREE.MeshLambertMaterial({ map: crossTexture() });
+}
+
+// One approach of a level crossing: Andreas cross, two red lights side by side with hoods, bell and half barrier,
+// right of the traffic it faces. Exported for the overview page (.scr/wegmeubilair) and the geometry test.
+export function buildApproach(r, sign) {
+  ensureCrossingMats();
   // sign +1: traffic travels along the road's own direction and meets the
   // track at t0; sign -1: travels against it and meets it at t1.
   const ux = r.ux * sign, uy = r.uy * sign;
@@ -488,6 +504,14 @@ function buildApproach(r, sign) {
   const back = new THREE.Mesh(BACK_GEO, DARK_MAT);
   back.position.set(0.05, 2.3, 0);
   facing.add(back);
+  for (const z of [-0.26, 0.26]) {
+    const hood = new THREE.Mesh(HOOD_GEO, DARK_MAT);
+    hood.position.z = z;
+    facing.add(hood);
+  }
+  facing.add(new THREE.Mesh(BELL_GEO, DARK_MAT));
+  facing.add(new THREE.Mesh(HORN_GEO, POST_MAT));
+  facing.add(new THREE.Mesh(BAND_GEO, BAND_MAT));
   const lamps = [];
   for (const z of [-0.26, 0.26]) {
     const lamp = new THREE.Mesh(LAMP_GEO, LAMP_OFF);
@@ -523,8 +547,7 @@ function buildApproach(r, sign) {
 }
 
 function buildCrossings() {
-  BOOM_MAT = new THREE.MeshLambertMaterial({ map: stripeTexture() });
-  CROSS_MAT = new THREE.MeshLambertMaterial({ map: crossTexture() });
+  ensureCrossingMats();
   for (const c of getLevelCrossings()) {
     const group = new THREE.Group();
     const parts = [];
