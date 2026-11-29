@@ -8,6 +8,7 @@
 
 import { GEWASSEN } from './boerderij.js';
 import { stadiumVan } from './farmstatus.js';
+import { streekAt } from './regioleven.js';
 
 export const MIN_HA = 2;               // vanaf deze grootte krijgt een perceel een ontwerp
 export const INSET_M = 8;              // de omtrek (bezit-vormen.json) is op ca. 8 m nauwkeurig: kavels blijven zo ver van de rand
@@ -70,6 +71,82 @@ export function mainAxis(P) {
 
 export const toWorld = (a, u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)];
 
+// ---- het vee per streek en perceelvorm (weiland-dieren, 29-11) ----
+// Gewichten per soort: 'cow', 'cowred', 'sheep', 'horse' (met veulens, soms een dekentje), 'pony', 'donkey', 'alpaca' (zeldzaam). herdChance: hoeveel
+// graasplekken een kudde krijgen. Streken zijn de ids uit regioleven.js; elders (of een stadsrand) geldt `default`.
+export const FAUNA = {
+  hogeland: { cow: 0.34, cowred: 0.08, sheep: 0.5, horse: 0.05, pony: 0.02, donkey: 0.01, herdChance: 1 },
+  hunsingo: { cow: 0.36, cowred: 0.08, sheep: 0.44, horse: 0.08, pony: 0.03, donkey: 0.01, herdChance: 1 },
+  lauwerskust: { sheep: 0.66, cow: 0.2, horse: 0.06, pony: 0.06, donkey: 0.02, herdChance: 1 },
+  westerkwartier: { horse: 0.34, pony: 0.14, cow: 0.3, cowred: 0.08, sheep: 0.08, donkey: 0.03, alpaca: 0.03, herdChance: 1 },
+  veenkolonien: { cow: 0.4, sheep: 0.3, horse: 0.2, pony: 0.1, herdChance: 0.55 },
+  oldambt: { cow: 0.4, cowred: 0.1, sheep: 0.3, horse: 0.14, pony: 0.05, donkey: 0.01, herdChance: 0.9 },
+  eemsdelta: { sheep: 0.45, cow: 0.35, horse: 0.1, pony: 0.05, donkey: 0.05, herdChance: 1 },
+  westerwolde: { cow: 0.4, cowred: 0.05, horse: 0.24, pony: 0.1, sheep: 0.14, alpaca: 0.04, donkey: 0.03, herdChance: 0.9 },
+  default: { cow: 0.4, cowred: 0.1, sheep: 0.3, horse: 0.14, pony: 0.05, donkey: 0.01, herdChance: 1 },
+};
+const KIND_ORDER = ['cow', 'cowred', 'sheep', 'horse', 'pony', 'donkey', 'alpaca'];
+export const streekIdOf = (x, y) => { const s = Number.isFinite(x) && Number.isFinite(y) ? streekAt(x, y) : null; return s ? s.id : null; };
+
+// Gewichten voor een graasplek: kleine weides (tot ca. 4 ha) krijgen paarden, grote bijna niet; een lange smalle strook (dijk) krijgt schapen.
+export function herdWeights(streek, { ha, len, wid }) {
+  const w = { ...(FAUNA[streek] || FAUNA.default) };
+  delete w.herdChance;
+  const small = ha <= 4, big = ha > 8, dike = wid <= 36 && len >= wid * 4;
+  for (const k of ['horse', 'pony', 'donkey', 'alpaca']) if (w[k]) w[k] *= small ? 3 : big ? 0.2 : 1;
+  if (dike) for (const k of KIND_ORDER) if (w[k]) w[k] *= k === 'sheep' ? 6 : 0.1;
+  return w;
+}
+export function pickHerdKind(w, roll) {
+  let tot = 0;
+  for (const k of KIND_ORDER) tot += w[k] || 0;
+  let t = clamp(roll, 0, 0.999999) * tot;
+  for (const k of KIND_ORDER) { t -= w[k] || 0; if (t < 0 && (w[k] || 0) > 0) return k; }
+  return 'cow';
+}
+
+// De dieren van een kudde, een pure functie van de kudde (soort, zaad, oppervlak): [{ kind, variant, size, mother (index of null), ox, oy (-0.5..0.5) }].
+// Koe: kalfjes bij de koeien; schaap: lammeren; paard: 2 tot 6 (een kleine kudde, soms een veulen en soms een dekentje); pony en ezel; alpaca; fowl: kippen en ganzen.
+export function herdMembers(h) {
+  const R = rngOf(h.seed >>> 0), out = [];
+  const add = (kind, variant, size, mother = null) => out.push({ kind, variant, size, mother, ox: R() - 0.5, oy: R() - 0.5 });
+  const area = h.area || 1000;
+  if (h.kind === 'cow' || h.kind === 'cowred') {
+    const A = clamp(Math.round(area / 700), 3, 10), kind = 'cow', variant = h.kind === 'cowred' ? 'red' : null;
+    for (let i = 0; i < A; i++) add(kind, variant, 1);
+    const calves = A >= 5 && R() < 0.6 ? 1 + Math.floor(R() * 2) : 0;
+    for (let i = 0; i < calves; i++) add(kind, variant, 0.5, Math.floor(R() * A));
+  } else if (h.kind === 'sheep') {
+    const A = clamp(Math.round(area / 450), 4, 10);
+    for (let i = 0; i < A; i++) add('sheep', null, 1);
+    const lambs = R() < 0.65 ? Math.max(1, Math.floor(A * (0.3 + R() * 0.2))) : 0;
+    for (let i = 0; i < lambs; i++) add('sheep', null, 0.55, Math.floor(R() * A));
+  } else if (h.kind === 'horse') {
+    const A = clamp(2 + Math.floor(R() * 5), 2, clamp(Math.round(area / 900), 2, 6));
+    const base = Math.floor(R() * 4), cover = R() < 0.4 ? 1 + Math.floor(R() * 2) : 0;
+    const coats = [];
+    for (let i = 0; i < A; i++) coats.push(R() < 0.65 ? base : Math.floor(R() * 4));
+    for (let i = 0; i < cover && i < A; i++) coats[i] = 6 + Math.floor(R() * 2);   // dekentje
+    for (let i = 0; i < A; i++) add('horse', coats[i], 1);
+    if (R() < 0.5) { const m = Math.floor(R() * A), c = coats[m]; add('horse', c === 6 ? 0 : c === 7 ? 2 : c, 0.55, m); }   // veulen bij een merrie
+  } else if (h.kind === 'pony') {
+    const A = 2 + Math.floor(R() * 3), looks = [5, 0, 1, 3, 5];
+    for (let i = 0; i < A; i++) add('horse', looks[Math.floor(R() * looks.length)], 0.7);
+    if (R() < 0.35) add('horse', 5, 0.42, Math.floor(R() * A));
+  } else if (h.kind === 'donkey') {
+    add('horse', 4, 0.74); add('horse', 4, 0.74);
+    if (R() < 0.5) add('horse', 4, 0.45, Math.floor(R() * 2));
+  } else if (h.kind === 'alpaca') {
+    const A = 2 + Math.floor(R() * 3);
+    for (let i = 0; i < A; i++) add('alpaca', null, 1);
+  } else if (h.kind === 'fowl') {
+    const hens = 4 + Math.floor(R() * 4), geese = R() < 0.5 ? 2 + Math.floor(R() * 2) : 0;
+    for (let i = 0; i < hens; i++) add('chicken', Math.floor(R() * 8), 1);
+    for (let i = 0; i < geese; i++) add('goose', null, 1);
+  }
+  return out.slice(0, MAX_HERD);
+}
+
 // ---- het ontwerp van een perceel ----
 // p: { id, kind: 'w'|'a'|'b', ha, x, y }; poly: de omtrek in wereldmeters of null (dan is er nog geen ontwerp). Geeft null voor een klein perceel of
 // een omtrek die te smal is; anders { id, kind, a (draaiing), plots: [...], herds, shrubs }.
@@ -126,14 +203,20 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   if (p.kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
   if (p.kind === 'a' && !plots.some((q) => q.role === 'crop')) plots[0].role = 'crop';
   const herds = [];
+  const streek = streekIdOf(p.x, p.y);
   for (const q of plots) {
     if (q.role !== 'graze' || herds.length >= 2) continue;
     const Rh = rngOf(hash32(`herd|${q.key}`)), r = Rh();
-    const kind = r < 0.4 ? 'cow' : r < 0.55 ? 'cowred' : r < 0.85 ? 'sheep' : 'horse';
-    const n = clamp(Math.round((q.len * q.wid) / (kind === 'sheep' ? 450 : kind === 'horse' ? 1100 : 700)), kind === 'horse' ? 2 : 3, kind === 'horse' ? 5 : MAX_HERD);
-    // de rechthoek (wereldassen) waarbinnen de dieren grazen: het ingeschreven vierkant van het gedraaide kavel
-    const hw = Math.max(4, Math.min(q.len, q.wid) * 0.38);
-    herds.push({ plot: q.key, kind, n, x: q.cx, y: q.cy, rect: [q.cx - hw, q.cy - hw, q.cx + hw, q.cy + hw], seed: Math.floor(Rh() * 1e9) });
+    if (Rh() >= (FAUNA[streek] || FAUNA.default).herdChance) continue;   // de Veenkoloniën: weinig vee, dus niet elke graasplek heeft een kudde
+    let kind = pickHerdKind(herdWeights(streek, { ha: p.ha, len: q.len, wid: q.wid }), r);
+    if (p.kind === 'w' && p.ha <= 3 && Rh() < 0.12) kind = 'fowl';   // een kleine weide bij een erf: kippen en ganzen
+    const seed = Math.floor(Rh() * 1e9);
+    // de rechthoek (wereldassen) waarbinnen de dieren grazen: het ingeschreven vierkant van het gedraaide kavel (kippen blijven dicht bij elkaar)
+    const hw = kind === 'fowl' ? Math.min(6, Math.max(4, Math.min(q.len, q.wid) * 0.2)) : Math.max(4, Math.min(q.len, q.wid) * 0.38);
+    const h = { plot: q.key, kind, n: 0, x: q.cx, y: q.cy, rect: [q.cx - hw, q.cy - hw, q.cx + hw, q.cy + hw], seed, area: q.len * q.wid, streek };
+    h.n = herdMembers(h).length;
+    if (kind === 'horse' || kind === 'pony' || kind === 'donkey') { const Rt = rngOf(seed ^ 0x7a), ang = Rt() * Math.PI * 2; h.trough = [q.cx + Math.cos(ang) * hw * 0.55, q.cy + Math.sin(ang) * hw * 0.55, ang]; }   // een waterbak waar ze af en toe gaan drinken
+    herds.push(h);
   }
   const shrubs = [];
   if (hasRow) {

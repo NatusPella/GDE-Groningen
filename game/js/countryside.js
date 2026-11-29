@@ -7,7 +7,8 @@ import {
   chash, countryWeight, countryRect, edgeDistance, countryFiction, parcelAt, parcelUse, blockToWorld, edgeRoad, villageOf,
 } from './countryfield.js';
 import { SkinBuilder, vcMaterial, tubeGeometry, loftGeometry, markShared, composeMatrix } from './pixelart3d.js';
-import { buildCowMesh3D, buildSheepMesh3D, sheepVariantOf, buildDuckMesh3D, buildGooseMesh3D, animateWildlifeMesh3D, runOverAnimal, poseDeadAnimal, zetBlik, withLods, gooseBodyY } from './wildlife.js';
+import { buildChickenMesh3D, buildCowMesh3D, buildSheepMesh3D, sheepVariantOf, buildDuckMesh3D, buildGooseMesh3D, animateWildlifeMesh3D, runOverAnimal, poseDeadAnimal, zetBlik, withLods, gooseBodyY } from './wildlife.js';
+import { buildAnimalModel, preloadAnimalModels } from './animalmodels.js';
 import { distToVehicleBody } from './vehicle.js';
 import * as M3 from './countrymodels.js';
 import {
@@ -89,7 +90,13 @@ const HORSE_COATS = [
   { coat: 0x8a4a24, mane: 0x5a2e16, sock: 0xd8d2c6 },
   { coat: 0xc9c4bb, mane: 0x8a867e, sock: 0x8a867e },
   { coat: 0x2c2724, mane: 0x151210, sock: 0x151210 },
+  // 4 tot 7 (weiland-dieren): ezel (langere oren), pony (palomino) en twee paarden met een dekentje; de gewone generator kiest alleen uit de eerste vier
+  { coat: 0x8b8379, mane: 0x4a443e, sock: 0xcfc8bb, ears: 1.55 },
+  { coat: 0xc9a063, mane: 0xeee2c0, sock: 0xc9a063 },
+  { coat: 0x6b3f22, mane: 0x1f1a17, sock: 0x1f1a17, blanket: 0x2f5d8a },
+  { coat: 0xc9c4bb, mane: 0x8a867e, sock: 0x8a867e, blanket: 0xa23b2e },
 ];
+export const HORSE_PLAIN = 4, HORSE_DONKEY = 4, HORSE_PONY = 5, HORSE_BLANKET = [6, 7];
 
 function horseGeometry(v) {
   const C = HORSE_COATS[v];
@@ -117,6 +124,11 @@ function horseGeometry(v) {
     ], 6), composeMatrix(x, 0, z), (px, py) => (py < 0.3 ? C.sock : C.coat));
     B.box(x + 0.01, 0.04, z, 0.13, 0.08, 0.12, 0x2a2622);
   }
+  if (C.blanket) {   // een dekentje over de rug: een lage doos net om de romp, met een lichte rand
+    B.bone = I.body;
+    B.box(-0.05, 1.52, 0, 0.7, 0.34, 0.6, C.blanket);
+    B.box(-0.05, 1.37, 0, 0.7, 0.04, 0.62, 0xe8e2d4);
+  }
   B.bone = I.head;
   B.geo(tubeGeometry([0.55, 1.5, 0], [0.98, 2.02, 0], 0.2, 0.13, 7), null, C.coat);
   B.box(0.72, 1.93, 0, 0.42, 0.14, 0.05, C.mane, 0, 0, 0, 0.87);
@@ -124,7 +136,7 @@ function horseGeometry(v) {
   B.box(1.35, 1.71, 0, 0.08, 0.14, 0.15, 0x3a2e28);
   for (const s of [1, -1]) {
     B.bone = I[s > 0 ? 'earL' : 'earR'];
-    B.geo(new THREE.ConeGeometry(0.035, 0.14, 4), composeMatrix(0.92, 2.2, s * 0.07, s * -0.3, 0, 0), C.coat);
+    B.geo(new THREE.ConeGeometry(0.035, 0.14 * (C.ears || 1), 4), composeMatrix(0.92, 2.2 + (C.ears ? 0.03 : 0), s * 0.07, s * -0.3, 0, 0), C.coat);
     B.bone = I.head;
     B.box(1.08, 1.98, s * 0.1, 0.04, 0.04, 0.02, 0x111111);
     B.box(1.34, 1.74, s * 0.055, 0.03, 0.035, 0.02, 0x2a1a1a);   // neusgat
@@ -181,11 +193,16 @@ const KINDS = {
   horse: { walk: 0.7, run: 5.5, scare: 11, shadow: [1.4, 0.7], radius: 1.1 },
   goose: { walk: 0.35, run: 2.2, scare: 12, shadow: [0.45, 0.3], radius: 0.4 },
   duck: { walk: 0.3, run: 1.4, scare: 8, shadow: null, radius: 0.3 },
+  chicken: { walk: 0.3, run: 2.4, scare: 6, shadow: [0.35, 0.25], radius: 0.3 },
+  alpaca: { walk: 0.5, run: 3.5, scare: 9, shadow: [1.1, 0.45], radius: 0.6 },
 };
+// Dieren zonder instanced variant (klein, of van een model dat pas laadt): alleen als huid, dus binnen SKIN_R.
+const SKIN_ONLY = new Set(['chicken', 'alpaca']);
 
 function animalKey(a) {
   if (a.kind === 'cow') return (a.variant === 'red' ? 'cowred' : 'cow') + (Math.floor(a.bobSeed * 1000) % 4);
   if (a.kind === 'horse') return 'horse' + a.variant;
+  if (a.kind === 'chicken') return 'chicken' + a.variant;
   if (a.kind === 'sheep') return 'sheep' + sheepVariantOf(a.bobSeed);   // vier soorten schaap: een sleutel per soort, dus per soort een gedeelde geometrie
   return a.kind;
 }
@@ -195,6 +212,8 @@ function buildAnimalMesh(a) {
     case 'cow': return buildCowMesh3D(a.bobSeed, a.variant === 'red');
     case 'sheep': return buildSheepMesh3D(sheepVariantOf(a.bobSeed));
     case 'horse': return buildHorseMesh(a.variant);
+    case 'chicken': return buildChickenMesh3D(Number.isFinite(a.variant) ? a.variant : 0);
+    case 'alpaca': preloadAnimalModels(['alpaca']); return buildAnimalModel('alpaca');
     case 'goose': return buildGooseMesh3D();   // one skinned mesh with legs and wings (wildlife.js)
     default: return buildDuckMesh3D(chash(Math.floor(a.bobSeed * 1e5), 1) < 0.5 ? 'drake' : 'hen');
   }
@@ -462,14 +481,14 @@ function genParcel(tile, bx, by, rot, col, row, a0, a1, b0, b1, W, lineAng) {
   if (k < 0.3) { kind = 'cow'; n = 6 + Math.floor(R() * 10); spread = 14; young = 0.15; }
   else if (k < 0.42) { kind = 'cow'; variant = 'red'; n = 4 + Math.floor(R() * 8); spread = 12; young = 0.2; }
   else if (k < 0.64) { kind = 'sheep'; n = 10 + Math.floor(R() * 16); spread = 10; young = R() < 0.6 ? 0.35 : 0; }
-  else if (k < 0.73) { kind = 'horse'; variant = Math.floor(R() * HORSE_COATS.length); n = 2 + Math.floor(R() * 4); spread = 15; young = 0.25; }
+  else if (k < 0.73) { kind = 'horse'; variant = Math.floor(R() * HORSE_PLAIN); n = 2 + Math.floor(R() * 4); spread = 15; young = 0.25; }
   if (kind) {
     const hc = W(a0 + PW / 2 + (R() - 0.5) * (PW - 16), b0 + 20 + R() * Math.max(1, b1 - b0 - 40));
     for (let i = 0; i < n; i++) {
       const x = Math.min(rect[2], Math.max(rect[0], hc[0] + (R() - 0.5) * spread * 2));
       const y = Math.min(rect[3], Math.max(rect[1], hc[1] + (R() - 0.5) * spread * 2));
       if (farmAt(x, y, 1) || !animalSpotClear(x, y)) continue; // a narrow ditch slips between the grid points above
-      const a = newAnimal(kind, kind === 'horse' ? (variant + (R() < 0.3 ? 1 : 0)) % HORSE_COATS.length : variant, x, y, rect, R);
+      const a = newAnimal(kind, kind === 'horse' ? (variant + (R() < 0.3 ? 1 : 0)) % HORSE_PLAIN : variant, x, y, rect, R);
       a.hx = hc[0]; a.hy = hc[1]; a.spread = spread;
       if (R() < young) a.size = kind === 'sheep' ? 0.6 : kind === 'horse' ? 0.62 : 0.66;
       tile.animals.push(a);
@@ -659,7 +678,7 @@ function init(scene) {
     skinned: new Map(), meshPool: new Map(), herdPools: new Map(),
     farmCount: 0, signs: new Map(), flocks: [], poolWarm: Object.keys(PROP_TYPES),
     prev: null, surf: null, splashAt: 0,
-    audible: [],
+    audible: [], scene,
   };
   const groundMat = createTerrainMaterial();
   const ground = new THREE.Mesh(new THREE.BufferGeometry(), groundMat);
@@ -961,14 +980,15 @@ export function fleeDirection(a, dx, dy, clear = null) {
   return [dx / l, dy / l];
 }
 
-function simAnimal(a, dt, th, time, world) {
+export function simAnimal(a, dt, th, time, world) {
   if (a.dead) return;
   const K = KINDS[a.kind];
   const clear = spotClearFor(a.kind);
   const dx = a.x - th.x, dy = a.y - th.y;
   const d = Math.hypot(dx, dy);
   // at speed the car doesn't shove it aside any more: it goes under
-  if (th.v && d < th.v.halfLen + K.radius + 1 && distToVehicleBody(th.v, a.x, a.y) < K.radius * 0.7 && runOverAnimal(world, a, th.v)) {
+  // het vee van de landelijkheid (a.ambient, parcelambience3d.js) gaat nooit kapot: een auto die te hard komt jaagt het weg (hieronder)
+  if (!a.ambient && th.v && d < th.v.halfLen + K.radius + 1 && distToVehicleBody(th.v, a.x, a.y) < K.radius * 0.7 && runOverAnimal(world, a, th.v)) {
     S.animalDirty = true;
     return;
   }
@@ -993,18 +1013,39 @@ function simAnimal(a, dt, th, time, world) {
     a.angle = lerpAngle(a.angle, want, Math.min(1, dt * 5));
     a.speed += (K.run * (a.flee > 1 ? 1 : a.flee) - a.speed) * Math.min(1, dt * 3);
   } else {
+    // een jong (veulen, kalf, lam) blijft bij zijn moeder; raakt het achter, dan trippelt het sneller
+    let boost = 1;
+    if (a.follow) {
+      const m = a.follow;
+      if (m.gone || m.dead) a.follow = null;
+      else {
+        const md = Math.hypot(m.x - a.x, m.y - a.y);
+        if (md > 4) {
+          const ang = a.bobSeed * Math.PI * 2;
+          if (clear(m.x + Math.cos(ang) * 1.8, m.y + Math.sin(ang) * 1.8)) { a.tx = m.x + Math.cos(ang) * 1.8; a.ty = m.y + Math.sin(ang) * 1.8; }
+          if (md > 9) boost = 2.2; else boost = 1.4;
+        }
+      }
+    }
     const td = Math.hypot(a.tx - a.x, a.ty - a.y);
     if (td < 0.8) {
       a.speed = Math.max(0, a.speed - dt * 1.5);
       a.timer -= dt;
       if (a.timer <= 0) {
-        const t = animalTarget(a, Math.random, clear);
-        if (t) { a.tx = t[0]; a.ty = t[1]; }
-        a.timer = 4 + Math.random() * 10;
+        // bij een waterbak gaat een deel van de kudde af en toe drinken (staan met de kop omlaag)
+        const tr = a.trough;
+        if (tr && Math.random() < 0.3) {
+          const tx = tr[0] + (Math.random() - 0.5) * 2.4, ty = tr[1] + (Math.random() - 0.5) * 2.4;
+          if (tx >= a.rect[0] && tx <= a.rect[2] && ty >= a.rect[1] && ty <= a.rect[3] && clear(tx, ty)) { a.tx = tx; a.ty = ty; a.timer = 8 + Math.random() * 8; }
+        } else {
+          const t = animalTarget(a, Math.random, clear);
+          if (t) { a.tx = t[0]; a.ty = t[1]; }
+          a.timer = 4 + Math.random() * 10;
+        }
       }
     } else {
       a.angle = lerpAngle(a.angle, Math.atan2(a.ty - a.y, a.tx - a.x), Math.min(1, dt * 2.5));
-      a.speed += (K.walk - a.speed) * Math.min(1, dt * 2);
+      a.speed += (K.walk * boost - a.speed) * Math.min(1, dt * 2);
     }
   }
   const nx = a.x + Math.cos(a.angle) * a.speed * dt, ny = a.y + Math.sin(a.angle) * a.speed * dt;
@@ -1042,15 +1083,38 @@ function lerpAngle(a, b, t) {
   return a + d * t;
 }
 
+// Een knal: het dier rent een paar seconden weg in een willekeurige richting (nooit de weg op: fleeDirection kijkt naar de grond).
+export function scareByThunder(a) {
+  if (a.flee > 0.5) return;
+  a.flee = 2.5 + Math.random() * 2;
+  const ang = Math.random() * Math.PI * 2;
+  const [fx, fy] = fleeDirection(a, Math.cos(ang), Math.sin(ang), spotClearFor(a.kind));
+  a.fx = fx; a.fy = fy;
+}
+
+// Een kip: pikken en op en neer lopen (geen poten in het skelet, dus een eigen eenvoudige beweging).
+function animateFowl(mesh, a, time) {
+  const b = mesh.userData.bones, seed = a.bobSeed || 0, walking = (a.speed || 0) > 0.05;
+  const peck = !walking && Math.sin(time * 1.3 + seed * 20) > 0.2 ? Math.abs(Math.sin(time * 9 + seed * 7)) : 0;
+  if (b.head) b.head.rotation.set(0, 0, -0.9 * peck + (walking ? Math.sin((a.stride || 0) * 14) * 0.18 : 0));
+  if (b.body) b.body.position.y = b.body.userData.rest.y + (walking ? Math.abs(Math.sin((a.stride || 0) * 14)) * 0.012 : 0);
+  if (b.tail) b.tail.rotation.set(0, 0, Math.sin(time * 2 + seed * 5) * 0.08 + peck * 0.3);
+}
+
 function updateAnimals(dt, world, time, simulate) {
   const p = hoofdspeler(world);
   const th = threatOf(world);
   const cands = [];
+  // onweer: bij een nieuwe inslag (dezelfde teller als de donder in ambience.js) schrikt het vee binnen simulatiebereik en rent een eind weg
+  const strikes = (S.scene && S.scene.userData && S.scene.userData.lightningStrikes) || 0;
+  const thunder = strikes !== S.strikes && simulate && S.strikes !== undefined;
+  S.strikes = strikes;
   for (const a of S.animals) {
     if (a.gone) continue;
     if (a.dead && time - a.deadAt > 60) { a.gone = true; S.animalDirty = true; continue; }
     const d2 = (a.x - p.x) ** 2 + (a.y - p.y) ** 2;
     if (d2 > SIM_R * SIM_R) continue;
+    if (thunder && !a.dead && a.kind !== 'duck' && a.kind !== 'goose') scareByThunder(a);
     if (simulate) simAnimal(a, dt, th, time, world);
     a._d2 = d2;
     cands.push(a);
@@ -1078,7 +1142,8 @@ function updateAnimals(dt, world, time, simulate) {
     else if (a.kind === 'duck') {
       animateWildlifeMesh3D(mesh, a, time);
       mesh.position.y = -0.06 + Math.sin(time * 1.7 + a.bobSeed * 6) * 0.008;
-    } else animateWildlifeMesh3D(mesh, a, time);
+    } else if (a.kind === 'chicken') animateFowl(mesh, a, time);
+    else animateWildlifeMesh3D(mesh, a, time);
     const cast = shadows < SHADOW_MAX && a._d2 < 40 * 40 && a.kind !== 'duck';
     if (cast) shadows++;
     if (mesh.userData.cast !== cast) {
@@ -1096,7 +1161,7 @@ function updateAnimals(dt, world, time, simulate) {
     let built = 0;
     for (const pool of S.herdPools.values()) pool.count = 0;
     for (const a of S.animals) {
-      if (S.skinned.has(a) || a.gone) continue;
+      if (S.skinned.has(a) || a.gone || SKIN_ONLY.has(a.kind)) continue;
       const key = animalKey(a);
       // one new herd template per frame keeps the first arrival hitch-free
       if (!S.herdPools.has(key)) {
@@ -1140,12 +1205,15 @@ function updateAnimals(dt, world, time, simulate) {
   // two nearest cows and one sheep so it stays an occasional, distant sound
   const aud = S.audible;
   aud.length = 0;
-  let cows = 0, sheep = 0;
+  // een paard (hinnik) en een kip (gekakel) komen er in dezelfde zuinige vorm bij: het geluid zelf is er al (sfx/ambience.js: horse, chicken)
+  let cows = 0, sheep = 0, horses = 0, hens = 0;
   for (const a of cands) {
     if (a._d2 > 90 * 90) break;
     if (a.kind === 'cow' && cows < 2) { aud.push(a); cows++; }
     else if (a.kind === 'sheep' && sheep < 1) { aud.push(a); sheep++; }
-    if (cows >= 2 && sheep >= 1) break;
+    else if (a.kind === 'horse' && horses < 1) { aud.push(a); horses++; }
+    else if (a.kind === 'chicken' && hens < 1 && a._d2 < 45 * 45) { aud.push(a); hens++; }
+    if (cows >= 2 && sheep >= 1 && horses >= 1 && hens >= 1) break;
   }
   world.countryAudible = aud;
 }
