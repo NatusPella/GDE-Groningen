@@ -76,6 +76,7 @@ import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
 import { signalNotice, SIGNAL_MS } from './mapsignals.js'; // 29-11: wat de rand en het pling om de minikaart betekenen
 import { uitlegNietMeer, zetUitlegNietMeer } from './uitleg.js';
+import { TIPS, createTipTracker } from './policetips.js'; // de uitleg bij de politie komt één keer (29-11)
 import { areaName } from './verkenpunten.js';
 import { enqueueNotice, runNoticeQueue, registerNoticeHold } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
 import { bindSighting, announceSighting, sightingShowing } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
@@ -1637,6 +1638,11 @@ function zoekStand(world) {
 function zoekSub(world) {
   return zoekStand(world).buiten ? 'Buiten de cirkel: twee keer zo snel een ster minder' : 'Ze zijn je kwijt: blijf uit het zicht';
 }
+// De uitleg-regel van de politiedoelregel (de status staat in de titel en de teller): welke uitleg het is, of null bij een statusregel.
+function politieUitleg(world, searching) {
+  if (searching) return zoekStand(world).buiten ? null : TIPS.zoek;
+  return world.trainDriving ? TIPS.trein : hoofdspeler(world).inVehicle ? TIPS.voertuig : TIPS.voet;
+}
 
 // The objective line: one objective at a time (a mission stage, else the
 // bijbaan's next goal, else "lose the police"), genre style: the objective
@@ -1666,6 +1672,7 @@ function currentObjective(world) {
       kind: 'police', title: searching ? 'Blijf uit het zicht' : 'Ontsnap aan de politie', timer: '',
       // tijdens de zoektocht zegt de regel hoe ver je van een ster af bent, niet alleen "ze zijn je kwijt":
       // de balk op de minimap is klein en deze regel staat waar je kijkt (decay: buiten de cirkel dubbel zo snel)
+      tipId: politieUitleg(world, searching),
       sub: searching ? zoekSub(world) : world.trainDriving ? 'Een trein houden ze niet zomaar tegen' : hoofdspeler(world).inVehicle ? 'Of laat je bak spuiten bij Spuit & Klaar' : 'Pak een bak en smeer hem',
     };
   }
@@ -1709,12 +1716,18 @@ let goalHints = 0;
 let storyHints = 0; // UX-audit 23-11 (S6): hoeveel verhaaldoelen er al stonden (de routeregel alleen de eerste keren)
 
 let lastObjective = null;
+const politieTip = { t: undefined, tracker: createTipTracker() };
 const missionTick = { t: 0 };
 function updateMission(dt, world) {
   // doelregel op 0,15 s: de klok staat op 1 s, de afstand op 10 m; het wisselmoment van een doel is niet te zien
   if (!intervalDue(missionTick, dt, 0.15)) return;
   const o = currentObjective(world);
   lastObjective = o;
+  // de uitleg bij de politie één keer: staat hij lang genoeg in beeld (of ging er een ster af), dan blijft alleen de status over
+  const tipDt = Math.min(0.5, Math.max(0, world.time - (politieTip.t ?? world.time)));
+  politieTip.t = world.time;
+  politieTip.tracker.tick(o && o.kind === 'police' && o.tipId ? o.tipId : null, tipDt, world.wanted || 0);
+  if (o && o.kind === 'police' && o.tipId) o.sub = politieTip.tracker.tekst(o.tipId, o.sub);
   els.mission.hidden = !o || (!o.title && !o.timer);
   if (els.mission.hidden) { els.objKey = ''; missionTick.secs = null; els.gps.classList.remove('time-low'); return; }
   // #985: bij 30 en 10 s een melding, een piep en een rode klok; zonder klok wordt de stand vergeten

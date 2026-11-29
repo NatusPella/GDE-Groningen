@@ -2,6 +2,7 @@
 // mission from the modules that own it, hands the snapshot to missionmap.js
 // and keeps the result for the frame, so the minimap and the full map ask
 // once. Thin on purpose; the rules are in missionmap.js (tested).
+import { TIPS, tipOnce } from './policetips.js';
 import { buildMissionLayer, layerNotices, escapeSpot, heliZones } from './missionmap.js';
 import { getHelipads } from './heliflight.js';
 import { wantedPhase } from './wantedstate.js';
@@ -97,10 +98,16 @@ export function getMissionLayer(world) {
   return layer;
 }
 
+// De uitleg op de politiekaart ("Blijf uit het rode zoekgebied") één keer per speler; daarna blijft de titel (de status) over.
+function wantedBody(c) {
+  if (!/^mm-wanted-/.test(c.key || '')) return c.body;
+  return tipOnce(/^mm-wanted-zoeken/.test(c.key) ? TIPS.kaartZoek : TIPS.kaartAchter, c.body);
+}
+
 // Once a frame from one place (the minimap): the notices of a layer change.
 export function updateMissionNotices(world, layer) {
   const id = world.mission && world.mission.phase === 'active' ? world.mission.index : null;
   if (id !== seenMission) { seenMission = id; seen = new Set(); }
-  for (const c of layerNotices(prevLayer, layer, hoofdspeler(world), seen)) showCard(world, { kind: c.kind, title: c.title, body: c.body, key: c.key, voice: false });
+  for (const c of layerNotices(prevLayer, layer, hoofdspeler(world), seen)) showCard(world, { kind: c.kind, title: c.title, body: wantedBody(c), key: c.key, voice: false });
   prevLayer = layer;
 }
