@@ -77,7 +77,8 @@ import { sleepingParkedCars, setParkedRadius } from './parkedcars.js';
 import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
-import { getWaterIndex, waterIndexAt } from './waterindex.js';
+import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
+import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
 import { propsNearInto } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
@@ -164,7 +165,7 @@ import { railZ } from './railway.js';
 import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
-import { surfaceLift, surfaceLiftAt } from './waterlevels.js';
+import { surfaceLift, surfaceLiftAt, waterSurfaceAt } from './waterlevels.js';
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
 import { treeDims, treeColor, crownBump, crownShade, SPECIES, TREE_FLAG } from './greenery.js';
@@ -292,6 +293,7 @@ const PITCH_LOOK_MAX_DEG = 60;
 const LOOK_UP_FROM_DEG = 10;
 const LOOK_UP_LIFT = 1.7;
 let followPitch = DEFAULT_PITCH;
+const swimCam = makeSwimCam();
 let sitCam = 0; // 0..1: wie zit (#1400) ziet de camera een tikje lager en dichterbij; lokaal per speler, zonder bericht
 const SIT_CAM_ZOOM = 0.2, SIT_CAM_DROP = 0.28;
 let lookPitchTarget = followPitch;
@@ -578,6 +580,12 @@ function camRaycastObject(o, rc) {
   for (let i = 0; i < ch.length; i++) camRaycastObject(ch[i], rc);
 }
 
+// de laagste camerahoogte voor een zwemmer op (x, z): laag boven open water, op straathoogte boven land en vlak bij een kade (swimcam.js)
+function swimFloorAt(map, x, z, w) {
+  const clearance = waterClearance(map, x, z, 4);
+  const ground = map.groundHeightAt ? map.groundHeightAt(x, z, 1.5) : 0;
+  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6 });
+}
 function camNearestHit(targets) {
   _camHits.length = 0;
   for (let i = 0; i < targets.length; i++) camRaycastObject(targets[i], camRaycaster);
@@ -3569,7 +3577,12 @@ export function update3D(dt, world) {
   const lookBackCut = lookBack !== lookBackWas;
   lookBackWas = lookBack;
   // hoogte waar de camera volgt (viaduct, kuil; elevation.js); de scope gebruikt hem ook
-  const baseH = camVeh ? camVeh.z || 0 : (player.gz || 0) + Math.max(0, player.z || 0);
+  const walkBaseH = camVeh ? camVeh.z || 0 : (player.gz || 0) + Math.max(0, player.z || 0);
+  // een zwemmer volgt op de waterspiegel (swimcam.js), niet op straathoogte; te voet is baseH gelijk aan walkBaseH
+  const swimMode = camVeh || !player.swimming ? 'walk' : player.water === 'climb' ? 'climb' : player.water === 'fall' ? 'fall' : 'swim';
+  stepSwimCam(swimCam, { mode: swimMode, surface: swimMode === 'walk' && swimCam.w === 0 ? 0 : waterSurfaceAt(world.map, player.x, player.y), feet: (player.gz || 0) + (player.z || 0), walkBase: walkBaseH }, dt);
+  const baseH = swimCam.h;
+  const swimW = swimCam.w;
   if (world.camYaw == null) world.camYaw = targetAngle;
   let camAngle, lookX, lookY, lookZ;
   if (firstPersonView) {
@@ -3627,7 +3640,7 @@ export function update3D(dt, world) {
     const radius = orbitRadius * camScale * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
     const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
-    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: followPitch, radius });
+    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW), radius });
     let desiredX = pose.x;
     let desiredZ = pose.z;
     let desiredY = pose.y;
@@ -3680,10 +3693,11 @@ export function update3D(dt, world) {
     if (world.map.elev && world.map.elev.has) {
       // never below the surface under the camera, never above a tunnel roof / deck over the player
       const gCam = world.map.groundHeightAt(desiredX, desiredZ, baseH + 1.5);
-      desiredY = Math.max(desiredY, Math.min(gCam, baseH + 3) + 0.6);
+      desiredY = Math.max(desiredY, swimW > 0.001 ? -1e9 : Math.min(gCam, baseH + 3) + 0.6); // een zwemmer: de ondergrens volgt het water (swimFloorAt)
       const ceil = Math.min(world.map.ceilingAt(desiredX, desiredZ, baseH + 0.5), world.map.ceilingAt(player.x, player.y, baseH + 0.5));
       if (ceil < Infinity) desiredY = Math.min(desiredY, ceil - 0.45);
     } else desiredY = Math.max(desiredY, 0.6);
+    if (swimW > 0.001) desiredY = Math.max(desiredY, swimFloorAt(world.map, desiredX, desiredZ, swimW)); // boven het water, boven een kade op straathoogte
     // voertuigen zitten niet in de gebouwraycast: nooit in een auto of bus erachter, ga boven het dak
     for (const v of world.vehicles) {
       if (v === player.inVehicle || v.isBoat) continue;
@@ -3743,12 +3757,13 @@ export function update3D(dt, world) {
     // en nooit onder het maaiveld, ook als de interpolatie door een helling zakte
     if (world.map.elev && world.map.elev.has) {
       const gBase = world.map.groundHeightAt(camBase.x, camBase.z, baseH + 1.5);
-      camBase.y = Math.max(camBase.y, Math.min(gBase, baseH + 3) + 0.6);
-    } else camBase.y = Math.max(camBase.y, 0.6);
+      camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : Math.min(gBase, baseH + 3) + 0.6);
+    } else camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : 0.6);
+    if (swimW > 0.001) camBase.y = Math.max(camBase.y, swimFloorAt(world.map, camBase.x, camBase.z, swimW));
     lastPx = player.x; lastPy = player.y;
     cam.position.copy(camBase);
-    const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - followPitch) * radius * LOOK_UP_LIFT;
-    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3 - SIT_CAM_DROP * sitCam) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
+    const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - swimPitchFloor(followPitch, swimW)) * radius * LOOK_UP_LIFT;
+    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3 - SIT_CAM_DROP * sitCam - swimLookDrop(swimW)) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
     followPose.position.x = camBase.x; followPose.position.y = camBase.z; followPose.position.z = camBase.y;
     followPose.lookAt.x = lookX; followPose.lookAt.y = lookZ; followPose.lookAt.z = lookY;
     followPose.at = performance.now();
