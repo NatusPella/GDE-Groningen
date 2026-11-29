@@ -9,15 +9,15 @@ const SVG = {
   plane: `<path class="ah-body" d="M8 30 L30 26 L80 26 L96 29 L96 31 L80 34 L30 34 Z"/><path class="ah-wing" d="M40 30 L52 6 L58 6 L56 30 L58 54 L52 54 Z"/><path class="ah-tail" d="M8 30 L4 20 L10 20 L16 29 L10 40 L4 40 Z"/>`,
   heli: `<path class="ah-body" d="M30 28 Q40 20 60 24 Q72 28 66 38 Q52 46 36 40 Z"/><path class="ah-boom" d="M30 31 L8 29 L8 33 L30 35 Z"/><path class="ah-wing" d="M20 14 L80 14 L80 17 L20 17 Z"/>`,
 };
-const CSS = `#hud .hud-airdmg{position:absolute;right:var(--hud-edge,46px);bottom:calc(var(--hud-edge,46px) + 196px);display:none;width:150px;padding:6px 8px;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:rgba(20,22,26,.62);border-radius:8px;pointer-events:none}
+export const AIR_HUD_CSS = `#hud .hud-airdmg{position:absolute;right:var(--hud-edge,46px);bottom:calc(var(--hud-edge,46px) + 196px);display:none;width:150px;padding:6px 8px;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:color-mix(in srgb, var(--ds-c-inkt) 66%, transparent);border-radius:8px;pointer-events:none}
 body.plane-flying #hud .hud-airdmg.on,body.heli-flying #hud .hud-airdmg.on{display:block}
 #hud .hud-airdmg svg{width:100%;height:auto;display:block}
-#hud .hud-airdmg .ah-body,#hud .hud-airdmg .ah-wing,#hud .hud-airdmg .ah-tail,#hud .hud-airdmg .ah-boom{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.4);stroke-width:1}
-#hud .hud-airdmg circle{stroke:rgba(0,0,0,.55);stroke-width:1.5}
-#hud .hud-airdmg circle.heel{fill:#3fc97a}#hud .hud-airdmg circle.geel{fill:#e8c93a}#hud .hud-airdmg circle.rood{fill:#ff5a4a}#hud .hud-airdmg circle.weg{fill:#ff5a4a;stroke:#fff}
+#hud .hud-airdmg .ah-body,#hud .hud-airdmg .ah-wing,#hud .hud-airdmg .ah-tail,#hud .hud-airdmg .ah-boom{fill:color-mix(in srgb, var(--ds-c-creme) 14%, transparent);stroke:color-mix(in srgb, var(--ds-c-creme) 40%, transparent);stroke-width:1}
+#hud .hud-airdmg circle{stroke:color-mix(in srgb, var(--ds-c-inkt) 70%, transparent);stroke-width:1.5}
+#hud .hud-airdmg circle.heel{fill:var(--mk-ok)}#hud .hud-airdmg circle.geel{fill:var(--ds-c-geel)}#hud .hud-airdmg circle.rood{fill:var(--ds-c-rood)}#hud .hud-airdmg circle.weg{fill:var(--ds-c-rood);stroke:var(--ds-c-creme)}
 #hud .hud-airdmg circle.rood,#hud .hud-airdmg circle.weg{animation:ahPuls 1.2s ease-in-out infinite}
 @keyframes ahPuls{50%{opacity:.55}}
-#hud .hud-airdmg small{display:block;margin-top:2px;font-size:12px;line-height:1.25}
+#hud .hud-airdmg .ah-tekst{display:block;margin-top:2px;font-size:13px;line-height:1.25}
 @media (prefers-reduced-motion: reduce){#hud .hud-airdmg circle{animation:none!important}}`;
 
 let el = null, sig = '';
@@ -28,14 +28,14 @@ function build() {
   if (!document.getElementById('airdmg-css')) {
     const st = document.createElement('style');
     st.id = 'airdmg-css';
-    st.textContent = CSS;
+    st.textContent = AIR_HUD_CSS;
     document.head.appendChild(st);
   }
   const d = document.createElement('div');
   d.className = 'hud-airdmg';
   d.setAttribute('role', 'status');
   d.setAttribute('aria-live', 'polite');
-  d.innerHTML = '<svg viewBox="0 0 100 60" aria-hidden="true"></svg><small></small>';
+  d.innerHTML = '<svg viewBox="0 0 100 60" aria-hidden="true"></svg><span class="ah-tekst"></span>';
   hud.appendChild(d);
   return d;
 }

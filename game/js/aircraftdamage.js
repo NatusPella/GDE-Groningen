@@ -24,7 +24,7 @@ export const ZONE_LABEL = {
 };
 
 // Hoeveel van een klap aan de zone zelf blijft hangen (de zone is breekbaarder dan het toestel als geheel).
-const ZONE_SHARE = 1.6;
+const ZONE_SHARE = 2;
 // De verdeling van een klap zonder bekende plek: [zone, aandeel].
 const DEFAULT_SPLIT = {
   plane: [['romp', 0.5], ['motor', 0.3], ['gestel', 0.2]],
@@ -183,7 +183,7 @@ export function landingHit(sink, speed, spec = {}) {
 
 // --- gevolgen voor het vliegen ----------------------------------------------------------------------------------
 // Alles begrensd en vergevingsgezind: een gehavend toestel stuurt slechter maar blijft te landen.
-export const LIMITS = { powerMin: 0.38, rollBias: 0.32, liftLoss: 0.2, yaw: 0.3, gear: 1 };
+export const LIMITS = { powerMin: 0.45, rollBias: 0.32, liftLoss: 0.2, yaw: 0.3, gear: 1 };
 
 // Wat de zones doen met het vliegen (vliegtuig). Voor een helikopter blijft het vliegen zoals het was
 // (power 1, geen trek): de heli toont zijn schade, hij vliegt er niet slechter van.
@@ -334,7 +334,7 @@ export const airBurns = (v) => !!airKind(v) && !v.wrecked && effects(v).fire;
 // --- HUD ----------------------------------------------------------------------------------------------------------
 // De silhouetindicator: per zone een kleur (heel = groen, geel, rood, weg = rood met kruis) in een 100x60-vak.
 const HUD_POS = {
-  plane: { motor: [88, 30], vleugelL: [46, 10], vleugelR: [46, 50], staart: [10, 30], romp: [52, 30], gestel: [58, 30] },
+  plane: { motor: [88, 30], vleugelL: [46, 10], vleugelR: [46, 50], staart: [10, 30], romp: [52, 30], gestel: [62, 44] },
   heli: { rotor: [50, 10], staartrotor: [12, 28], motor: [62, 30], romp: [44, 38] },
 };
 export function hudData(v) {
@@ -353,7 +353,7 @@ export function hudHint(v) {
   if (!d || !d.any) return '';
   const w = d.zones.find((z) => z.id === d.worst);
   const wat = { motor: 'Motor beschadigd', vleugelL: 'Linkervleugel beschadigd', vleugelR: 'Rechtervleugel beschadigd', staart: 'Staart beschadigd', romp: 'Romp beschadigd', gestel: 'Landingsgestel beschadigd', rotor: 'Rotor beschadigd', staartrotor: 'Staartrotor beschadigd' }[w.id];
-  return `${wat}. Land rustig en laat het repareren`;
+  return `${wat}. Land rustig en repareer het bij een garage of hangar`;
 }
 
 // Het volgen van de tijd per toestel voor sputteren en wiebelen.

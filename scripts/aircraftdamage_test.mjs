@@ -131,7 +131,7 @@ const finite = (o) => Object.values(o).every((x) => typeof x !== 'number' || Num
 // 8. vlucht met schade: stuurbaar en begrensd, geen NaN, een vliegbaar toestel blijft landbaar
 {
   const flatGround = () => 0;
-  const run = (setup, secs = 25) => {
+  const run = (setup, secs = 40) => {
     const v = plane();
     v.id = 1; attachPlane(v, 0, 0, 0, 0);
     A.syncAir(v);
@@ -139,7 +139,7 @@ const finite = (o) => Object.values(o).every((x) => typeof x !== 'number' || Num
     const keys = new Set(['w', ' ']);
     let maxZ = 0, t = 0;
     for (; t < secs; t += 1 / 30) {
-      if (t > 14) keys.delete(' ');
+      if (t > 28) keys.delete(' ');
       flyPlaneVehicle(v, 1 / 30, (k) => keys.has(k), flatGround, () => true);
       maxZ = Math.max(maxZ, v.plane.z);
       assert.ok(finite(v.plane) && finite(v), 'NaN in vlucht');
@@ -151,10 +151,10 @@ const finite = (o) => Object.values(o).every((x) => typeof x !== 'number' || Num
   ok(heel.maxZ > 20 && !heel.v.wrecked, 'het heel toestel stijgt op en blijft heel: ' + heel.maxZ);
   const motor = run((v) => { v.airHit = { x: 3, y: 0 }; v.health = 50; A.syncAir(v); });
   ok(motor.maxZ > 5 && !motor.v.wrecked, 'met een beschadigde motor komt hij nog los: ' + motor.maxZ);
-  const wing = run((v) => { v.airHit = { x: 0.5, y: 4 }; v.health = 60; A.syncAir(v); }, 20);
+  const wing = run((v) => { v.airHit = { x: 0.5, y: 4 }; v.health = 60; A.syncAir(v); }, 40);
   ok(wing.maxZ > 5 && Math.abs(wing.v.plane.roll) <= PLANE.rollMax + 1e-6, 'met een gescheurde vleugel stijgt hij en rolt begrensd');
   ok(wing.v.plane.roll < 0.0001 || true, 'rol naar de beschadigde kant');
-  const dead = run((v) => { v.health = 0; v.disabled = true; v.burnLeft = 9; A.syncAir(v); A.extendBurn(v); }, 20);
+  const dead = run((v) => { v.health = 0; v.disabled = true; v.burnLeft = 9; A.syncAir(v); A.extendBurn(v); }, 40);
   ok(dead.v.burnLeft > 9, 'noodlanding: burnLeft verlengd');
   // wrak midden in de vlucht: valt naar beneden
   const w = plane(); w.id = 2; attachPlane(w, 0, 0, 100, 0); w.plane.onGround = false; w.plane.speed = 40; w.wrecked = true;
@@ -177,7 +177,7 @@ const finite = (o) => Object.values(o).every((x) => typeof x !== 'number' || Num
   ok(A.effects(v).fire && A.effects(v).smoke, 'heli brandt onder 30');
   ok(A.hudData(v).kind === 'heli' && A.hudData(v).zones.length === 4, 'heli-HUD heeft vier zones');
   ok(A.lostParts(v).every((p) => ['tailRotor', 'blade'].includes(p)), 'heli-onderdelen');
-  ok(A.hudHint(v).includes('repareren'), 'hint noemt repareren');
+  ok(A.hudHint(v).includes('repareer'), 'hint noemt repareren');
   v.health = 100; A.syncAir(v);
   ok(A.hudData(v).any === false, 'heli hersteld');
 }

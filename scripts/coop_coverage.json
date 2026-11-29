@@ -846,6 +846,7 @@
     "voertuigbediening",
     "heli*",
     "plane*",
+    "aircraft*",
     "flightrules",
     "boat*",
     "ridepath",
