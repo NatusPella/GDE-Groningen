@@ -16,7 +16,6 @@
 // Test: scripts/notifyqueue_test.mjs.
 import { noticeDuration, makeTimer, precedence } from './noticetiming.js';
 import { createDirector, validLevel } from './notifydirector.js';
-import { getSettings } from './settings.js';
 
 export const MAX_AGE_S = 20;
 export const MAX_WAITING = 4;      // meer dan dit wacht niet: het laagste vouwt samen tot "en N meer"
@@ -308,8 +307,10 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
 
 // De ene wachtrij van dit spel (per apparaat, dus per speler). Zelf aangedreven: elke 250 ms een tik met de echte tijd.
 // Het niveau komt uit Instellingen > Hints & uitleg > Meldingen (standaard Normaal) en geldt direct.
-const levelSetting = () => { try { return validLevel(getSettings().notifyLevel); } catch (e) { return 'normaal'; } };
-export const noticeDirector = createDirector({ levelOf: levelSetting });
+// De bron staat niet hier maar in hudcards.js (setNoticeLevelSource): deze module houdt zo geen afhankelijkheid van de instellingen.
+let levelSource = () => 'normaal';
+export const setNoticeLevelSource = (fn) => { if (typeof fn === 'function') levelSource = fn; };
+export const noticeDirector = createDirector({ levelOf: () => { try { return validLevel(levelSource()); } catch (e) { return 'normaal'; } } });
 export const noticeQueue = createNoticeQueue({ director: noticeDirector });
 // Het logboek Gemiste meldingen (de laatste 30, nieuwste eerst): { at, kind, category, text, reason }
 export const missedNotices = () => noticeDirector.getLog();

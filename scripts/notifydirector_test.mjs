@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createDirector, categoryOf, PROFILES, LEVELS, missedNoticeLines, validLevel } from '../game/js/notifydirector.js';
 import { createNoticeQueue, ignoreFor, noticeDirector } from '../game/js/notifyqueue.js';
 import { report } from './notifydirector_sim.mjs';
-import { getSettings, isValidSetting, defaultSettings } from '../game/js/settings.js';
+import { isValidSetting, defaultSettings } from '../game/js/settings.js';
 import { TAB_KEYS } from '../game/js/settingsrules.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -227,7 +227,7 @@ const texts = (m) => m.shown.map((s) => s.text);
   ok(defaultSettings().notifyLevel === 'normaal', 'de instelling Meldingen staat standaard op Normaal');
   ok(TAB_KEYS.hints.includes('notifyLevel') && /picker\('notifyLevel'/.test(read('game/js/pausemenu.js')), 'de instelling heeft een rij onder Hints & uitleg');
   ok(isValidSetting('notifyLevel', 'weinig') && !isValidSetting('notifyLevel', 'heel veel'), 'de instelling kent vier standen');
-  ok(typeof noticeDirector.level === 'string' && getSettings().notifyLevel === 'normaal', 'de globale director leest de instelling');
+  ok(noticeDirector.level === 'normaal' && read('game/js/hudcards.js').includes('setNoticeLevelSource(() => getSettings().notifyLevel)'), 'de globale director leest de instelling (hudcards.js zet de bron)');
 }
 
 if (fails) { console.log(`${fails} van ${n} fout`); process.exit(1); }

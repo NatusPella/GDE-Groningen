@@ -17,7 +17,7 @@
 //   setting      Instellingen > Hints & uitleg > Meldingen: Veel, Normaal (default), Weinig, Alleen belangrijk
 // Samen spelen: local per player (every player has his own queue and director), nothing goes over the net.
 
-export const CATEGORIES = Object.freeze(['critical', 'important', 'informational', 'ambience', 'system']);
+const CATEGORIES = Object.freeze(['critical', 'important', 'informational', 'ambience', 'system']);
 export const LEVELS = Object.freeze(['veel', 'normaal', 'weinig', 'belangrijk']);
 const DEFAULT_LEVEL = 'normaal';
 const LOG_MAX = 30;
@@ -124,7 +124,7 @@ export function createDirector({ levelOf = () => DEFAULT_LEVEL, logMax = LOG_MAX
 }
 
 // Dutch label of a reason in the log
-export const REASON_LABEL = Object.freeze({ verlopen: 'te laat', onderdrukt: 'uit door de instelling', samengevoegd: 'samengevoegd', afgekapt: 'vervangen' });
+const REASON_LABEL = Object.freeze({ verlopen: 'te laat', onderdrukt: 'uit door de instelling', samengevoegd: 'samengevoegd', afgekapt: 'vervangen' });
 
 // The lines of the log for the menu: "Tekst (reden)", newest first, at most 30. Pure, so the test needs no DOM.
 export function missedNoticeLines(log) {

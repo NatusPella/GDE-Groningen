@@ -26,7 +26,7 @@ import { CARD_LINES } from './cardlines.js';
 import { cardSpoken, hintVoiceFor } from './smsvoice.js';
 import { CARD_PRIORITY, mayShowTip, noteTip } from './attention.js';
 import { mayStart, noteToast, heldBack } from './narrative.js';
-import { noticeHeld, enqueueNotice, noticeQueue, kindForCard, moreLabel, MISSIE_HOLD } from './notifyqueue.js'; // alle kaarten langs de ene meldingenwachtrij: een tegelijk, nooit tijdens laden of film (22-11)
+import { noticeHeld, enqueueNotice, noticeQueue, kindForCard, moreLabel, MISSIE_HOLD, setNoticeLevelSource } from './notifyqueue.js'; // alle kaarten langs de ene meldingenwachtrij: een tegelijk, nooit tijdens laden of film (22-11)
 import { missionIconInner } from './missionicons.js';
 import { zones, mayShow, cardPrio, cardZone, hudNow } from './hudrules.js';
 import { enqueueCard, leftColumnFits, LINE_PX, throttledRead, COLUMN_OPTS_MS } from './hudbus.js';
@@ -36,6 +36,7 @@ import { menuMelding } from './menumelding.js';
 import { hoofdspeler } from './players.js';
 import { sfeerVan, sfeerStijl } from './carrieresfeer.js'; // #631: de sfeerband van de bijbaan op de kaart
 import { getSettings } from './settings.js';
+setNoticeLevelSource(() => getSettings().notifyLevel); // Instellingen > Meldingen stuurt het ritme van de meldingsregie (notifydirector.js)
 import { keyTextHtml, hasKeyText } from './keycap.js';
 import { stickyCard } from './cardtime.js';
 import { cardDuration } from './noticetiming.js'; // 4 / 6 / 9 / 10 s, voor alle meldingen gelijk
