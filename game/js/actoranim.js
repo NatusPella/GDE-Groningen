@@ -686,6 +686,8 @@ export function createStage(opts = {}) {
 // Met o.rol deelt een rol zijn staat met zijn kopieën (#434); met o.verberg blijft een
 // tweede kopie van een rol onzichtbaar in plaats van mee te bewegen.
 export const ANIMS = ['idle', 'walk', 'run', 'talk', 'wave', 'point', 'shrug', 'nod', 'shake', 'laugh', 'carry', 'lean', 'hips', 'phone', 'cheer', 'clap', 'look', 'ride', 'zwem', 'klim', 'sprong'];
+// De veilige standaard (T-pose-bug 29-11): elke naam die geen animatie is (typfout, ontbrekende cue, undefined) speelt als idle, nooit als niets.
+export const resolveAnim = (name) => (ANIMS.includes(name) ? name : 'idle');
 const LOOPED = { wave: 'zwaai', point: 'wijs', shrug: 'schouders', nod: 'knik', shake: 'schud', laugh: 'lach', cheer: 'juich', clap: 'klap' };
 const meshActors = new WeakMap();
 // (#434) Eén acteurstaat per rol in een scène: staat een rol er twee keer in, of krijgt
@@ -704,7 +706,7 @@ export function animateActor(mesh, o = {}) {
   if (ud && ud.qRig) {
     if (o.verberg) { mesh.visible = false; return true; }
     if (!modularHook) return false;
-    const anim = ANIMS.includes(o.anim) ? o.anim : 'idle';
+    const anim = resolveAnim(o.anim);
     const step = clamp(finite(o.dt), 0, 0.1);
     const talk = anim === 'talk' || !!o.speaking;
     ud.qTalkT = talk ? (ud.qTalkT || 0) + step : 0;
@@ -724,7 +726,7 @@ export function animateActor(mesh, o = {}) {
     a.stance.next = 5 + a.rng() * 6;
     if (rol) rolActors.set(rol, a); else meshActors.set(mesh, a);
   }
-  const anim = ANIMS.includes(o.anim) ? o.anim : 'idle';
+  const anim = resolveAnim(o.anim);
   const speed = Math.max(0, finite(o.speed));
   a.drivenSpeed = speed > 0.05 ? speed : 0;
   // idle-variatie alleen bij stilstaan zonder opdracht; elke andere animatie zet de houding terug naar neutraal
@@ -752,4 +754,11 @@ export function animateActor(mesh, o = {}) {
   applyPose(ud, p);
   a.events.length = 0;
   return true;
+}
+
+// Zet een net gebouwde mens meteen in een echte idle-pose, vóór het eerste beeld. Een modulaire mens begint in de bindpose van zijn skelet
+// (armen recht opzij: een T-pose) tot zijn eerste animatiestap; een scène die in dezelfde tik begint als de render toonde die pose één beeld
+// lang (T-pose-bug 29-11). Geeft true als er een pose is gezet. Dt 0: er gaat geen tijd voorbij.
+export function primeActorPose(mesh, o = {}) {
+  try { return animateActor(mesh, { anim: 'idle', speed: 0, gaze: 0, t: 0, dt: 0, ...o }) === true; } catch (e) { return false; }
 }

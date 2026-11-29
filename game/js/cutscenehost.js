@@ -34,7 +34,7 @@ import { jumpsFromScene } from './cutscenewarm.js';
 import { sceneSamples, isRealSet } from './realsets.js';
 import { roofAt } from './camerapath.js';
 import { createCamGuard, nudgeFromWalls } from './camguard.js';
-import { animateActor, beginSceneActors, setVoiceLevelSource } from './actoranim.js';
+import { animateActor, beginSceneActors, setVoiceLevelSource, primeActorPose } from './actoranim.js';
 import { buildModularFromAppearance, modularReady, mensenFase, modularSeatContact } from './modularpeople.js';
 import { FLAGS } from './devflags.js';
 import { voiceLevel } from './audio.js';
@@ -116,6 +116,7 @@ function makeActor(spec) {
   sh.position.y = 0.03;
   m.add(sh);
   m.userData.shadow = sh;
+  primeActorPose(m); // geen beeld in de bindpose (T-pose): vanaf de bouw staat de mens in idle
   return m;
 }
 
@@ -305,6 +306,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
       }
       for (const [id, m] of Object.entries(actors)) {
         const st = s.actors[id];
+        if (!st) { m.visible = false; continue; } // een acteur die de scène niet kent: niet tekenen in plaats van de hele scène te laten vallen
         if (verberg.has(id)) { m.visible = false; continue; } // (#434) een dubbele kopie van een rol danst niet mee
         m.visible = st.visible !== false;
         m.position.set(st.x, st.h + (st.anim === 'ride' ? 0.4 : 0), st.y);
