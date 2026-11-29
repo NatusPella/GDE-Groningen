@@ -163,6 +163,1374 @@
  },
  {
   "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Het is toch een dubbele date, Rikus?",
+  "scene": "J4"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Rikus",
+  "text": "Het is een dubbele friet.",
+  "scene": "J4"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De mosterd is van Oma.",
+  "scene": "h1x-flat"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wat is dat voor kaartje?",
+  "scene": "h1x-flat"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een lamp of een bank?",
+  "scene": "h1x-flat"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "We blijven.",
+  "scene": "h1x-flat"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Moi. Het bakkie leeft nog. Geen kras. Dat had ik niet gedacht.",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Ik leen hem niet. Ik wil dat jullie hem nog een keer rijden, zonder stopwatch.",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Waarom?",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Omdat je pas weet hoe een bak rijdt als je er iets in hebt dat kan breken.",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Een bank, twee stoelen en een kast. Studenten verhuizen in augustus. Niemand wil de trap op.",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Berend Bos",
+  "text": "Rij zoals je met je oma rijdt. Dan komt er niets stuk.",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat doen wij.",
+  "scene": "h1x-bakkie"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wij?",
+  "scene": "h2x-stempel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Zes minuten?",
+  "scene": "h2x-stempel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Meneer Veldkamp",
+  "text": "Mijn duif is weer te laat. Ze maakt een ronde door Paddepoel en komt altijd langs dezelfde torens.",
+  "scene": "h2x-duif"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Welke torens?",
+  "scene": "h2x-duif"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Meneer Veldkamp",
+  "text": "Kijk zelf. Een kerk, de watertoren en wat zich een toren noemt. Drie ronden, dan weet je hoe de wijk in elkaar zit.",
+  "scene": "h2x-duif"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Meneer Veldkamp",
+  "text": "Sander. Die heeft ook snacks en ook geen verstand van duiven. Let maar niet op hem.",
+  "scene": "h2x-duif"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Meneer Veldkamp",
+  "text": "Dat zeg ik. Ga maar, de duif wacht niet.",
+  "scene": "h2x-duif"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hoeveel geduld?",
+  "scene": "h2x-loket"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Later?",
+  "scene": "h2x-loket"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Zij kan het. Jij kijkt.",
+  "scene": "h4x-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hoe doe je dat?",
+  "scene": "h4x-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Oh.",
+  "scene": "h4x-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "De sloot, jongen. Hij ligt er sinds mijn grootvader.",
+  "scene": "h4x-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Nat.",
+  "scene": "h4x-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Dat is het begin. Straks leer je ook de koeien kennen. Zij zijn geduldiger dan een sloot.",
+  "scene": "h4x-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Hier houdt het op. Doar achter is niks meer.",
+  "scene": "h4x-dijk"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Het Wad is er wel. Maar mijn vader zei: wie hier staat, kan niet verder zonder iets achter te laten.",
+  "scene": "h4x-dijk"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wat liet u achter?",
+  "scene": "h4x-dijk"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Niks. Ik ben nooit weggegaan.",
+  "scene": "h4x-dijk"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Die bel is van mijn moeder geweest. Hij weet nog waar de koe is, ook als ik het vergeet.",
+  "scene": "h4x-dijk"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Het is een bel. Maar hij hoort bij het erf.",
+  "scene": "h4x-dijk"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Jullie gaan weer terug naar de stad.",
+  "scene": "h4x-bel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Beloof niets wat je niet kunt houden. Maar neem dit mee.",
+  "scene": "h4x-bel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De bel?",
+  "scene": "h4x-bel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Als je ver weg bent, hoor je het erf niet meer. Dan is deze bel van jullie. Dan weet ik dat jullie aan ons denken.",
+  "scene": "h4x-bel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Zeg het maar niet. Kom maar terug.",
+  "scene": "h4x-bel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Wassink",
+  "text": "Dries, ik moet voor zessen in Baflo zijn. Mijn zus wordt negentig.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dries",
+  "text": "De bus gaat om vijf voor zes. Dat is vijf minuten te laat voor jou.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Wassink",
+  "text": "Dan moet iemand sneller rijden dan het rooster.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dries",
+  "text": "Eerst de gewone lijn, daarna de omweg langs Baflo. Op tijd, zonder te schudden.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Zonder te schudden. Begrepen.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Mevrouw Wassink",
+  "text": "Mijn zus is een lastige. Ze kijkt eerst naar de bloemen.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dries",
+  "text": "En daarna naar de klok. Rijd maar.",
+  "scene": "d7x-wassink"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Hoort u mij? Ja? U hoort mij. Dat is Wiebe Hazenberg, schipper, veertig jaar.",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Ik praat tegen de brug. Die luistert beter dan mijn gasten.",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Moet dat met een megafoon?",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Een stem zonder megafoon is een mening. Met megafoon is het dienstverlening.",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "De steiger is nat. Niemand loopt hier met haast. Ik loop hier nooit met haast.",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Niks aan de hand! Niemand kijkt!",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Dat is een bewuste keuze. Mijn heup is het er niet mee eens.",
+  "scene": "d7x-megafoon"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dan nemen we toch op.",
+  "scene": "d7x-rooster"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Een schipper aan de wal is een boei die kan praten.",
+  "scene": "d8x-heup"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Dat zegt de dokter niet. Dat zeg ik niet. Dat schreeuw ik ook niet.",
+  "scene": "d8x-heup"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Je schreeuwt altijd.",
+  "scene": "d8x-heup"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Dat is een gewoonte, geen schreeuwen. Hier. Probeer jij hem eens.",
+  "scene": "d8x-heup"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Hard genoeg. Met je buik, niet met je keel.",
+  "scene": "d8x-heup"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wiebe Hazenberg",
+  "text": "Hij blijft van mij. Maar je mag hem lenen. Twee op één dek is een bemanning.",
+  "scene": "d8x-heup"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Schipper Lammert",
+  "text": "Stap maar aan boord. De Drie Zusters wacht niet, maar ze is ook niet snel.",
+  "scene": "d8x-eerstevaart"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Schipper Lammert",
+  "text": "Zacht. Een binnenvaarder doet wat jij een minuut geleden dacht.",
+  "scene": "d8x-eerstevaart"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een minuut geleden?",
+  "scene": "d8x-eerstevaart"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Schipper Lammert",
+  "text": "Het schip is traag. Je denkt eerst, dan draai je. Anders sta je in het riet.",
+  "scene": "d8x-eerstevaart"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Schipper Lammert",
+  "text": "Naar de sluis bij Zoutkamp, en daarna terug. Dina weet dat je komt.",
+  "scene": "d8x-eerstevaart"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Schipper Lammert",
+  "text": "Dan wachten we. Een goede schipper kan wachten.",
+  "scene": "d8x-eerstevaart"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Kom even zitten. Je hebt een mooie dag gehad. Een goede dag eindigt met een touwtje.",
+  "scene": "d8x-touwtje"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Rood en blauw. Rood is het schip, blauw is het water. Wie ze samen draagt, vaart nooit alleen.",
+  "scene": "d8x-touwtje"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Niet afdoen tot je de sluis weer ziet.",
+  "scene": "d8x-touwtje"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Dina",
+  "text": "Die ziet het niet. Die kijkt naar zijn knoop.",
+  "scene": "d8x-touwtje"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik zie het wel.",
+  "scene": "d8x-touwtje"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Sjabbe",
+  "text": "Een horloge. Wie draagt zoiets nog?",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Mijn opa. Het is voor het luik.",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Sjabbe",
+  "text": "Het luik, het luik. Iedereen heeft het over het luik. Hoeveel wil je?",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wat het luik kost.",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Sjabbe",
+  "text": "Dat is veel. Voor een tikkend horloge met een verhaal.",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Sjabbe",
+  "text": "Het ligt in de la. Zes weken. Daarna is het van mij, tenzij iemand het haalt.",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Niemand haalt het.",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Sjabbe",
+  "text": "Er haalt altijd iemand iets. Dat is mijn vak.",
+  "scene": "d15x-pand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "De wagen heeft een naam nodig. Anders staat hij op de kaart als Aanhanger.",
+  "scene": "d15x-tamtes"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Tam. Dat is Tammo. Het blijft een rommelig begin.",
+  "scene": "d15x-tamtes"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "En Tes?",
+  "scene": "d15x-tamtes"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Tes is Tessa. Tam en Tes. Ik zeg niks.",
+  "scene": "d15x-tamtes"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Eén koekje.",
+  "scene": "d15x-tamtes"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Niks. Eén koekje. Ik schilder.",
+  "scene": "d15x-tamtes"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Sorry, sorry! Agent Joost Ensing, fietspatrouille. Er is een melding van een mand.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Een mand met soep voor een portiek, zonder afzender. Een buurman noemde het verdacht.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De soep is van mijn tante.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Dan is het geen misdrijf, dan is het een mand. Sorry. Wil iemand een koekje?",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Meneer Veldkamp",
+  "text": "Uw helm.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Dat ding zit er sinds de Vismarkt. Ik dacht dat het een deel van de helm was.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Hij kiest u. Dat wordt een aantekening. Sorry, sorry.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Ik kom altijd een beetje te laat, maar ik kom.",
+  "scene": "h5d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Moi. Zes uur. De koeien hebben jullie al gehoord, de emmers nog niet.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Drie rondes. Eerst de kalfjes, dan de hekken, dan het erf. Ik kijk mee en ik doe niks.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat klinkt eerlijk.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Dat is het niet. Maar het is gewoonte.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Tessa, de emmer staat goed. Tammo, de hamer niet.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik zoek het wel uit.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Dan zoek je straks ook een nieuwe duim. Laat maar zien.",
+  "scene": "h5d-melken"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Het is een ei.",
+  "scene": "h5d-melken.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Hindrik verkocht ze jarenlang aan een oude dame in Grunn. Ze kwam ze zelf halen, met de bus.",
+  "scene": "h5d-melken.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dit zijn Oma's eieren.",
+  "scene": "h5d-melken.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Ypie Boekema",
+  "text": "Dan weten jullie meer dan ik. Ik melk alleen.",
+  "scene": "h5d-melken.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Hij rijdt nauwelijks. En hij is van mij.",
+  "scene": "h5d-sleutel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Niemand rijdt hem. Alleen ik.",
+  "scene": "h5d-sleutel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Eerste versnelling. Niet tikken bij het stuur.",
+  "scene": "h5d-sleutel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik zeg dit alleen tegen jou.",
+  "scene": "h5d-sleutel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik weet het. Anders loop ik achter je aan.",
+  "scene": "h5d-sleutel"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "Bui om vier uur. Hooi moet er voor drieën af.",
+  "scene": "h5d-hooi"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "De zwaluwen vliegen laag. De koeien liggen. Mijn knie doet het.",
+  "scene": "h5d-hooi"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Wat is de planning?",
+  "scene": "h5d-hooi"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "Drie ritten. Balen op de wagen, wagen naar de schuur. Droog, ook als het regent.",
+  "scene": "h5d-hooi"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "Wie het hooi droog houdt, mag mee-eten. Wie het nat laat worden, doet de afwas.",
+  "scene": "h5d-hooi"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "Drie minuten voor vier. Dat is mijn beste uitslag van het jaar.",
+  "scene": "h5d-hooi.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De bui komt toch.",
+  "scene": "h5d-hooi.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "De bui komt altijd. Het gaat erom waar het hooi dan ligt.",
+  "scene": "h5d-hooi.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "Een zak aardappelen. En een voorspelling: morgen is het droog. Zeker weten.",
+  "scene": "h5d-hooi.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Zeker weten?",
+  "scene": "h5d-hooi.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Boer Foppe",
+  "text": "Behalve in de middag. Dan niet meer.",
+  "scene": "h5d-hooi.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Dit klontje is de keeper. Dit de spits. Dit ben ik, een beetje links.",
+  "scene": "h6d-tactiek"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Dat is de verdediging. Zwaar, maar het blijft staan.",
+  "scene": "h6d-tactiek"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "En de bidon?",
+  "scene": "h6d-tactiek"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Dat ben jij, Tammo. Je bent er altijd bij en niemand zegt iets.",
+  "scene": "h6d-tactiek"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Twee trainingen. Een voor het schieten en een voor het lopen zonder bal. Wie zonder bal kan lopen, weet waar de bal heen moet.",
+  "scene": "h6d-tactiek"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Dan loop je door. De bal komt altijd. Soms gewoon laat.",
+  "scene": "h6d-tactiek"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Twee trainingen, en je liep zonder bal. Dat zag ik pas bij de tweede.",
+  "scene": "h6d-tactiek.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Dat heb je van het klontje. Ik wijs alleen aan.",
+  "scene": "h6d-tactiek.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Zondag is de wedstrijd.",
+  "scene": "h6d-tactiek.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Zondag ligt de linksbuiten eruit. Dat gat is voor jou, Tessa. Als je wilt.",
+  "scene": "h6d-tactiek.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Dan heb ik een klontje voor je. De laatste, de beste. Hij zit in de kast.",
+  "scene": "h6d-tactiek.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik draag de tas.",
+  "scene": "h6d-tactiek.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Links ligt er niet. Dus Tessa. En dit is Femke, de keeper.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Hoi. Sorry, sorry, ik was er gisteren al, maar dat telt niet.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Jij speelt links, ik sta achter je. Als het misgaat, schreeuw ik.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Albert Teuben",
+  "text": "Twee wedstrijden vandaag: de competitie en de beker. De ledenlijst klopt niet, het bord klopt wel.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Waar sta ik?",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Bij het hek. Met de tas.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Tammo, je mag ook roepen.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik roep niet.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Dan roep ik voor je.",
+  "scene": "h6d-invaller"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Twee wedstrijden. Eén keer gewonnen en één keer niet verloren. Dat is een zondag.",
+  "scene": "h6d-invaller.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Jawel. Je liep zonder bal. Dat deed je vroeger al op het dorpsplein.",
+  "scene": "h6d-invaller.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Albert Teuben",
+  "text": "Een ereplaats op het bord. En een vermelding, als ik het potlood vind.",
+  "scene": "h6d-invaller.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Eppo Rozema",
+  "text": "Het klontje. De laatste, de beste.",
+  "scene": "h6d-invaller.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik hou hem vast. In mijn jaszak.",
+  "scene": "h6d-invaller.2"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat klopt.",
+  "scene": "h6d-hilbrand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat is een functie.",
+  "scene": "h6d-hilbrand"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Daar zijn jullie. Sorry, ik ben een dag te laat. Dat is mijn tempo.",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Dit paar is nieuw. Dit paar is van vroeger. En dit hier is er één, zonder partner.",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Je liet hem bij het hek liggen. Ik wilde hem teruggeven.",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "En toen?",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Toen vergat ik het.",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Een jaszak is een prima plek voor een handschoen. Wat zeg ik, voor een heel team.",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Femke",
+  "text": "Dat klinkt als een afspraak. Ik ben er niet bij geweest.",
+  "scene": "h6d-handschoen"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Sorry, sorry! Ik meen het alarm gehoord te hebben. Ik stond op de Vismarkt.",
+  "scene": "h12d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat wisten wij ook.",
+  "scene": "h12d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Wilt u een koekje? Een van de bakkers geeft ze weg.",
+  "scene": "h12d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Dat is een compliment. Geloof ik.",
+  "scene": "h12d-joost"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Dit is de plattegrond. Dit is de gang. Dit is waar de camera niet kijkt.",
+  "scene": "h12d-plattegrond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "De camera draait. Hij kijkt negen seconden naar links en negen naar rechts. Daartussen zit een gat.",
+  "scene": "h12d-plattegrond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Dat weet ik. Jij houdt de ladder, zij leest de plattegrond.",
+  "scene": "h12d-plattegrond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik tel mee.",
+  "scene": "h12d-plattegrond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Een koekje. Dat is voor als het goed gaat.",
+  "scene": "h12d-plattegrond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Henk",
+  "text": "Dan ook een koekje. Maar dan zonder woorden.",
+  "scene": "h12d-plattegrond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De ladder past niet in de auto.",
+  "scene": "h12d-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik heb nog nooit een ladder gedragen.",
+  "scene": "h12d-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Het gaat niet mis.",
+  "scene": "h12d-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat was de duif.",
+  "scene": "h12d-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers in het zwart.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Het is rustig geweest. Ik heb niks gezien.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Ik zag het wel. Maar ik heb niks gezien. Dat is een verschil.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Niks. Mijn wijk is rustig, mijn koffie is warm en ik heb een rapport dat ik niet wil schrijven.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dank u wel.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Waarvoor? Ik heb niks gezien.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Willen jullie weten hoe een wijk werkt, loop dan een ronde mee. Dan weet je wie er woont.",
+  "scene": "d10x-tjeerd"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Dit is een hesje. Daarmee schrijf je wat ik niet wil schrijven.",
+  "scene": "d10x-wijkronde"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Lopen. Kijken. Schrijven alleen als het moet. De rest is een praatje.",
+  "scene": "d10x-wijkronde"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Een praatje.",
+  "scene": "d10x-wijkronde"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Een goed praatje scheelt drie bonnen. Nou, twee.",
+  "scene": "d10x-wijkronde"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Drie rondes. Ik zit in de auto en ik kijk. Niet naar jullie, hoor.",
+  "scene": "d10x-wijkronde"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Dat is mijn werk.",
+  "scene": "d10x-wijkronde"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "En samen?",
+  "scene": "d10x-koelkast"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dan beginnen we met niks.",
+  "scene": "d10x-koelkast"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De mosterd ook?",
+  "scene": "d10x-koelkast"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Het is Gronings.",
+  "scene": "d10x-koelkast"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Water. Jassen. Een plek voor u.",
+  "scene": "d10x-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Op de eerste rij, naast de coach.",
+  "scene": "d10x-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik regel.",
+  "scene": "d10x-avond"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Geesje",
+  "text": "Daar zijn jullie. Het eerste ding op Oma's lijst.",
+  "scene": "d11x-eieren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Geesje",
+  "text": "Kratten van dertig. De klanten in de stad willen ze vers, drie rondes. Niet breken.",
+  "scene": "d11x-eieren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Niet breken.",
+  "scene": "d11x-eieren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Geesje",
+  "text": "De vorige keer kwamen ze heel aan. Dat is een wonder en ik wil er een gewoonte van maken.",
+  "scene": "d11x-eieren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Geesje",
+  "text": "Geen best. Heel.",
+  "scene": "d11x-eieren"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "Alles is binnen. Ga zitten.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "En één lege pan. Weten jullie waarom die erbij staat?",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Om in te bakken.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "Dat ook. Maar hij staat er omdat het recept niet van mij is.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "Van wie het bakt. Mijn moeder gaf het aan mij, met een pan. Ik geef het aan jullie, met een pan. Zo gaat de lijn.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "Wie het recept krijgt, moet het doorgeven. Anders is het een geheim, en een geheim smaakt naar kelder.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "Dan bakken jullie het de volgende keer goed. Zo leer je het. Maar je moet de pan wel aannemen.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Ik neem hem aan.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oma Trijntje",
+  "text": "Goed. Proeven doen we bij Beppe.",
+  "scene": "d11x-lijn"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Moi. Ik houd de route vrij, van Tinus' schuur tot hier. Dat is mijn werk.",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Ik heb niks gedaan. Ik heb het niet gezien.",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "En dit is Joost. Joost Ensing. Joost is nieuw. Joost staat bij de Vismarkt.",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Sorry, sorry! Ik ben bij de Vismarkt. Of... is dit de Vismarkt?",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Dit is de Grote Markt.",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Sorry, sorry!",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "De Vismarkt is achter u.",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Joost Ensing",
+  "text": "Dan sta ik er straks. Wil iemand een koekje?",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Wijkagent Bolhuis",
+  "text": "Neem er maar een. Hij heeft er genoeg. Hij komt toch te laat.",
+  "scene": "d16x-route"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Moi, Tessa. Moi, Tammo. Heb je de bel nog?",
+  "scene": "d16x-hindrik"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Hij hing aan de beste koe van Zeldenrust. Vijftien jaar. Ze heette Greet.",
+  "scene": "d16x-hindrik"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Rinkel hem straks. Dan weten ze dat Zeldenrust er is.",
+  "scene": "d16x-hindrik"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Oom Hindrik",
+  "text": "Aaltje heeft een stoel. Ik zit achteraan en ik zie alles.",
+  "scene": "d16x-hindrik"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Daar zijn jullie. Welkom bij De Windwijzer, de enige vliegschool waar de wind meebeslist.",
+  "scene": "dlx-windwijzer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Ik leer ze luisteren. Het vliegen komt vanzelf.",
+  "scene": "dlx-windwijzer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Luisteren naar wat?",
+  "scene": "dlx-windwijzer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Naar de wind. Naar je heli. Naar Dijkstra, als ze iets zegt.",
+  "scene": "dlx-windwijzer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Het brevet gaat in stappen: eerst de basis, dan spoedvluchten, rondvluchten en het spandoek. Wie dat kan, mag zich piloot noemen.",
+  "scene": "dlx-windwijzer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Wie het wil. De lucht is van wie het leert.",
+  "scene": "dlx-windwijzer"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Ik heb jullie gezien. Zacht geland, op de goede plek, en nooit boven de toren.",
+  "scene": "dlx-brevet"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Dijkstra zegt veel. Dit zegt de wind.",
+  "scene": "dlx-brevet"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Het brevet van De Windwijzer. Daar mag je mee in de lucht.",
+  "scene": "dlx-brevet"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dank u wel.",
+  "scene": "dlx-brevet"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Gerlof Hamminga",
+  "text": "Dank de wind. Die deed het meeste.",
+  "scene": "dlx-brevet"
+ },
+ {
+  "reason": "spreektekst",
   "speaker": "Ypie Boekema",
   "text": "Dat is Zeldenrust. Ik doe de koeien. Jullie niet.",
   "scene": "h5-ypie"
@@ -864,13 +2232,13 @@
   "scene": "h11y-brief"
  },
  {
-  "reason": "stemkeuze",
+  "reason": "spreektekst",
   "speaker": "De bewaker",
   "text": "Moi. Ik ben de bewaker. Ik ben er om acht uur, en om negen uur ben ik er nog steeds.",
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "stemkeuze",
+  "reason": "spreektekst",
   "speaker": "De bewaker",
   "text": "Het alarm gaat altijd drie minuten na mij af. Daar kan ik niets aan doen.",
   "scene": "h12y-bewaking"
@@ -882,19 +2250,19 @@
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "stemkeuze",
+  "reason": "spreektekst",
   "speaker": "De bewaker",
   "text": "Dat is een hele lange tijd. Ik drink dan koffie.",
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "stemkeuze",
+  "reason": "spreektekst",
   "speaker": "De bewaker",
   "text": "Die klemt. Dat meld ik elke week, en elke week is hij nog steeds kapot.",
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "stemkeuze",
+  "reason": "spreektekst",
   "speaker": "De bewaker",
   "text": "Dan heb ik niks gezegd. Ik had geen koekje.",
   "scene": "h12y-bewaking"
@@ -1465,6 +2833,12 @@
  },
  {
   "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Tessa.",
+  "scene": "h7x-dienstrooster"
+ },
+ {
+  "reason": "spreektekst",
   "speaker": "Dries",
   "text": "Vier ritten, nul klachten. Dat heb ik in dertig jaar twee keer gehaald.",
   "scene": "h7x-dienstrooster.2"
@@ -1740,7 +3114,19 @@
   "scene": "h10x-feest.2"
  },
  {
-  "reason": "stemkeuze",
+  "reason": "spreektekst",
+  "speaker": "Albert Teuben",
+  "text": "Op het formulier staat al wat jij bent: \"regelaar achter de spits\".",
+  "scene": "V1.3"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Tammo",
+  "text": "Dat is een functie.",
+  "scene": "V1.3"
+ },
+ {
+  "reason": "spreektekst",
   "speaker": "Hettie",
   "text": "Moi, stamgast. Dezelfde plek als altijd?",
   "scene": "h9-pont"
