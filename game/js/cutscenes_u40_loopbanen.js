@@ -55,7 +55,7 @@ S['h6x-folders'] = spec('h6-bord', ['albert'], [
   ], 'Folders voor de sponsor');
 S['h6x-folders.2'] = spec('h6-bord', ['albert'], [
     { on: 'Alle brievenbussen. Ze', actor: 'albert', anim: 'talk' },
-    { on: 'Dan staan we in zijn k', actor: 'albert', anim: 'nod' },
+    { on: 'Dan staan we in zijn o', actor: 'albert', anim: 'nod' },
     { on: 'Besteld. Voor jou in m', actor: 'albert', anim: 'point' },
   ], 'Folders voor de sponsor: afrekening');
 S['h6x-oefenduel'] = spec('V2', ['eppo', 'hilbrand'], [

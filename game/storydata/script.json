@@ -29606,7 +29606,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Hij nam er een. Voor het vuur.",
+     "text": "Hij nam er een. Voor de oven.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -29614,7 +29614,7 @@
     {
      "speaker": "Albert Teuben",
      "key": "albert",
-     "text": "Dan staan we in zijn kachel. Beter dan in zijn prullenbak.",
+     "text": "Dan staan we in zijn oven. Beter dan in zijn prullenbak.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -29822,11 +29822,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dat is geen antwoord.",
+     "text": "Dat beantwoordt mijn vraag niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -30071,11 +30070,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Ik draag uw tas.",
+     "text": "Ik pak uw tas.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Mevrouw Wassink",
@@ -30900,7 +30898,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Wat doe ik?",
+     "text": "Wat is mijn taak?",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -31282,7 +31280,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Wat doe ik?",
+     "text": "Wat is mijn werk?",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -31457,7 +31455,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Het regent niet.",
+     "text": "Er viel geen druppel.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
