@@ -82,7 +82,7 @@ import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.j
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
-import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
+import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
 import { propsNearInto } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
@@ -3508,6 +3508,7 @@ export function update3D(dt, world) {
       playerMesh.rotation.x = 0;
       playerMesh.rotation.z = player.swimTilt || 0;
       playerMesh.position.set(player.x, (player.gz || 0) + (player.z || 0) - (player.wade || 0), player.y);
+      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
       playerMesh.rotation.y = -player.angle;
       playerMesh.scale.y = 1;
       playerMesh.userData.crouch = !!player.crouching;
@@ -3604,6 +3605,7 @@ export function update3D(dt, world) {
         companionMesh.position.set(comp.x, (comp.gz || 0) + (comp.z || 0), comp.y);
         companionMesh.rotation.x = 0;
         companionMesh.rotation.z = comp.swimTilt || 0;
+        if (comp.swimming) { const sp = swimMeshPose(companionMesh.position.y, comp.swimTilt || 0, !!companionMesh.userData.qRig, comp.water); companionMesh.position.y = sp.y; companionMesh.rotation.z = sp.tilt; }
         if (companionMesh.userData.shadow) companionMesh.userData.shadow.visible = !comp.swimming;
         companionMesh.rotation.y = -comp.angle;
         companionMesh.userData.crouch = !!comp.crouching;
