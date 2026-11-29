@@ -63,7 +63,7 @@ export const STL_CSS = `
 #hud .stl-plan { font: max(13px, calc(13px / var(--ui, 1))) var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); font-variant-numeric: tabular-nums; text-decoration: line-through; }
 #hud .stl-strike { text-decoration: line-through; }
 #hud .stl-who { display: flex; flex-direction: column; min-width: 0; }
-#hud .stl-dest { font: 800 var(--ds-t-kaart-titel) var(--ds-font-zeef-kop); letter-spacing: 0.5px; white-space: normal; overflow-wrap: anywhere; text-shadow: none; }
+#hud .stl-dest { font: 800 var(--ds-t-kaart-titel) var(--ds-font-zeef-kop); letter-spacing: 0.5px; white-space: normal; overflow-wrap: break-word; text-shadow: none; }
 #hud .stl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font: max(13px, calc(13px / var(--ui, 1))) var(--ds-font-zeef-tekst); color: var(--ds-c-inkt-zacht); }
 #hud .stl-chip { font-style: normal; font-weight: 700; padding: 0 6px; border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r-pil, 10px); color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
 #hud .stl-live { background: var(--ds-c-ink-bord); border-color: var(--ds-c-ink-bord); color: var(--ds-c-ink-papier); }
@@ -100,6 +100,12 @@ export const STL_CSS = `
 @media (max-width: 1100px) { #hud .stl { min-width: 0; } #hud .stl-row { grid-template-columns: 22px 72px minmax(0, 1fr) auto; column-gap: 8px; } #hud .stl-dist { grid-column: 3 / -1; flex-direction: row; } #hud .stl-bar, #hud .stl-axis { display: none; } #hud .stl-now { grid-template-columns: 22px auto; } }
 /* kleiner op het vertrekbord: drie treinen en geen brede tabel (vervagen zie minigamekit.js) */
 #hud .mg-board[data-mg="station"] .stl { min-width: 0; }
+/* op het vertrekbord is er geen ruimte voor de brede tabel: de bestemming kreeg een kolom van ~60 px en brak midden in het woord (Zwoll-e).
+   Dezelfde compacte opbouw als onder 1100 px: tijd, bestemming en spoor op een rij, de resterende tijd eronder. */
+#hud .mg-board[data-mg="station"] .stl-row { grid-template-columns: 22px 72px minmax(0, 1fr) auto; column-gap: 8px; }
+#hud .mg-board[data-mg="station"] .stl-dist { grid-column: 3 / -1; flex-direction: row; }
+#hud .mg-board[data-mg="station"] .stl-bar, #hud .mg-board[data-mg="station"] .stl-axis { display: none; }
+#hud .mg-board[data-mg="station"] .stl-now { grid-template-columns: 22px auto; }
 #hud .mg-board[data-mg="station"] .stl-row:nth-child(n+5) { display: none; }
 #hud .mg-board[data-mg="station"] .mg-help, #hud .mg-board[data-mg="station"] .mg-watermark { display: none; }
 `;

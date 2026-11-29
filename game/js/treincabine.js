@@ -118,7 +118,7 @@ const CSS = `
 #hud .tc-cab .tc-next { min-width: 0; }
 #hud .tc-cab .tc-next small { display: block; font-size: 13px; letter-spacing: 3px; color: var(--ds-c-licht-groen); filter: brightness(1.35); }
 #hud .tc-cab .tc-next b { display: block; font-weight: normal; font-size: 21px; letter-spacing: 1px; color: var(--ds-c-creme); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hud .tc-cab .tc-next span { display: block; font-size: 15px; color: color-mix(in srgb, var(--ds-c-creme) 85%, transparent); }
+#hud .tc-cab .tc-next > span { display: block; font-size: 15px; color: color-mix(in srgb, var(--ds-c-creme) 85%, transparent); }
 #hud .tc-cab .tc-next em { font-style: normal; color: var(--mk-mission, #e8c93a); }
 #hud .tc-cab .tc-next .bad { color: var(--mk-job, #ff9a3c); }
 #hud .tc-cab .tc-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px 16px; align-items: center; font-size: 14px; color: color-mix(in srgb, var(--ds-c-creme) 80%, transparent); font-family: var(--ds-font-tekst); }
@@ -160,7 +160,7 @@ html.reduce-motion #hud .tc-cab .tc-alert, html.reduce-flash #hud .tc-cab .tc-al
 #hud .tc-cab .tc-lever i.br { border-left-color: var(--ds-c-rood); }
 #hud .tc-cab .tc-next small { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(13px, calc(13px / var(--ui, 1))); color: var(--ds-c-ink-bord); filter: none; }
 #hud .tc-cab .tc-next b { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-inkt); }
-#hud .tc-cab .tc-next span { color: var(--ds-c-ink-inkt); }
+#hud .tc-cab .tc-next > span { color: var(--ds-c-ink-inkt); }
 #hud .tc-cab .tc-next em { color: var(--ds-c-ink-bord); font-weight: 700; }
 #hud .tc-cab .tc-next .bad { color: var(--ds-c-rood-tx); }
 #hud .tc-cab .tc-row { color: var(--ds-c-inkt-zacht); font-family: var(--ds-font-zeef-tekst); }
