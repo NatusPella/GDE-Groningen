@@ -81,6 +81,8 @@ import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockg
 import { makeReisGoals } from './storyreis.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
+import { isLastMissionOfDay } from './calendar.js';
+import { DAY_CLOSE_FLAG } from './missionduo.js';
 import { hoofdspeler } from './players.js';
 
 // Rikus' Radio Nachtstreek studio (radiostudio.js, three.js from the CDN) for the
@@ -1524,6 +1526,8 @@ export function applyStorySave(d) {
   state.cards = new Set((Array.isArray(d.cards) ? d.cards : []).filter((k) => PARTS[k]));
   state.flags = new Set((Array.isArray(d.flags) ? d.flags : []).filter((k) => typeof k === 'string'));
   state.flags.add(CHAPTER_LINE_FLAG);
+  // an old save that already got through a day's last mission heard the day closing line there: it does not come again (missionduo.js)
+  if (!state.flags.has(DAY_CLOSE_FLAG) && [...state.done].some((id) => isLastMissionOfDay(id) && STEP_BY_ID.get(id).kind === 'mission')) state.flags.add(DAY_CLOSE_FLAG);
   for (const fl of milestoneFlagsForDone(state.done)) state.flags.add(fl);   // een oude save krijgt de mijlpalen van wat hij al deed (#1136)
   for (const [id, n] of Object.entries(d.fails || {})) if (STEP_BY_ID.has(id) && Number.isFinite(n)) state.fails[id] = Math.min(99, Math.max(0, Math.floor(n))); // verfijning 22-11: een kapotte save mag geen negatief of absurd aantal mislukkingen geven
   // no frame with the old save's kisses (player.js runs before updateStory)
@@ -1549,6 +1553,10 @@ export const storyBridgeView = () => { const c = currentStep(); return { done: s
 
 export function storyFlag(name) {
   return state.flags.has(name);
+}
+
+export function markStoryFlag(name) {
+  if (typeof name === 'string' && name) state.flags.add(name);
 }
 
 // A choice that must outlive its mission (M23's ally, read again in M26): a 'keuze:<naam>' flag, saved with the rest.
@@ -1628,7 +1636,7 @@ export function getStoryView() {
     done, total: avail.length,
   };
 }
-registerStoryQueries({ currentStep, storyFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress });
+registerStoryQueries({ currentStep, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress });
 
 // Dev chapter select: rebuilds the progress, money and belongings a player
 // would have right before step `id` (worst case money from the timeline).
