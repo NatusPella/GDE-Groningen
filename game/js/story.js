@@ -46,6 +46,7 @@ import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { getSideJobList } from './sidejobs.js';
 import { sideJobPlek } from './bijbaananker.js';
 import { applySwitchHook } from './karakterbonus.js';
+import { stepPay } from './story_pay.js';
 import { getGaragesForRender } from './garages.js';
 import { inHomeFlat, getHomeForRender, flatStage, homeSpawnPoint, setVerhaalThuisBron, stepOutForCutscene, backUpAfterCutscene } from './home.js';
 import { stepPlaysAtHome } from './spawnbinnen.js';
@@ -240,7 +241,7 @@ const GOALS = {
   },
   sideJob: {
     begin: (st, b) => { b.rounds = jobRounds(st); },
-    met: (st, b) => jobRounds(st) > (b.rounds ?? Infinity),
+    met: (st, b) => jobRounds(st) >= (b.rounds ?? Infinity) + Math.max(1, Math.floor(st.goal.rounds || 1)),   // goal.rounds: dat aantal rondes achter elkaar (40-uurbrief 29-11)
     place: (st) => { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); return j ? sideJobPlek(j) : null; },
   },
   // waiting for the dark happens at home; a step with a homeScene (k-nacht) plays it first
@@ -377,6 +378,9 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   if (!skipped) noteStepCleared(step.id);
   rt.skipUntil = -1;
   if (step.unlocks) state.flags.add(step.unlocks);
+  // een activiteit met betaling (story_pay.js STEP_PAY of `pay`) betaalt één keer bij het afronden; per speler (eigen voortgang), een overgeslagen stap betaalt niet
+  const stepEuro = stepPay(step);
+  if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
   if (!quiet && step.kind === 'activity' && step.done) {
     // "Even onderduiken": the scene and text of the option the player picked

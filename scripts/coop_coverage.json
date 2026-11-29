@@ -1914,6 +1914,14 @@
    "reden": "Pure route- en fasenregels van de metgezel die instapt (geen state buiten de metgezel, geen netwerkbericht): de metgezel is een wereldfiguur van wie het spel opende; gasten zien hem instappen via de bestaande NPC-toestand."
   },
   {
+   "glob": "story_pace",
+   "reden": "Pure mijlpaaldata (40-uurbrief 29-11, #1391): lijst van mijlpalen met doeluur en beloning, geen state en geen netwerkbericht; de voortgang is per speler (#429) en wie later aansluit krijgt de mijlpaal op zijn eigen stap, niemand krijgt iets voor een ander"
+  },
+  {
+   "glob": "story_pay",
+   "reden": "Pure lijst met bedragen per verhaalactiviteit (#1391): story.js markDone betaalt een eigen stap op de eigen portemonnee van de speler die hem afrondt; een overgeslagen stap of een gast die niet meedoet krijgt niets, niemand betaalt voor een ander"
+  },
+  {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
   },

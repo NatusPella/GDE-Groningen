@@ -174,14 +174,18 @@ export const STORY_STEPS = [
   s('K3', 13, 'oldambt', 'Ga in de nacht naar het havenkantoor.', 'Handhaving in het havenkantoor.', null, 'De Commissie houdt de haven in de gaten.', keep),
   s('M14', 13, 'oldambt', 'Houd de deurwaarder tegen bij zonsopgang op de dijk.', 'Jelles papier in actie.', null, 'Jelles papier is een wapen.', keep),
   s('J2', 13, 'oldambt', 'Lever een envelop af in Appingedam.', 'Jelles papier.', null, 'Jelle koopt en betaalt met papier.', keep),
+  s('h13y-balen', 13, 'oldambt', "Rij tien hooibalen voor Loonbedrijf Hooiland naar de wagen.", "Een bijbaan op de trekker in het Oldambt: twee ritten, de balen heel houden en wat benzinegeld verdienen.", null, "Een trekker rijdt rustig en betaalt voor de benzine.", {}),
   s('W2', 13, 'oldambt', 'Zoek het havenhuis voor later.', 'Een plek voor later in de haven.', null, 'Een havenhuis is een eigen plek.', keep),
   s('h13-bankje', 13, 'westerkwartier', "Drink thee op Beppe's bankje.", 'Beppe, alleen tegen Tammo: Zeg het niet te laat, jonge. Licht, zonder drama.', null, 'Beppe wacht op iets wat Tammo nog niet zegt.', {}),
   s('T3', 13, 'oldambt', 'Neem de trein naar Winschoten.', 'Past bij de kermis.', null, 'Winschoten heeft een kermis.', move),
+  s('h13y-kermis', 13, 'stad', "Draai de molen op de kermis drie ritten op het juiste moment.", "Een bijbaan als kermisexploitant: drie ritten voor Geerts tenten in Winschoten, op het juiste moment op de knop.", null, "Tammo en Tessa weten hoe een kermisattractie werkt.", {}),
   s('M16', 13, 'oldambt', 'Doe nog eentje dan op de kermis in Winschoten.', 'De kus in de botsauto wordt een bijna (de kermisexploitant stuurt hen eruit); Jelle haat hen niet maar bestudeert hen.', 'Geert', 'Jelle haat hen niet maar bestudeert hen.', rewrite),
 
   // ---- H14 Zuidwaarts
   s('M17', 14, 'veenkolonien', 'Open en dicht de elf bruggen voor Wubbo.', 'De mosterd is een ingrediënt.', 'Wubbo', 'Bruggen openen is een vak.', keep),
+  s('h14y-brug', 14, 'oldambt', "Open en sluit de brug aan het Damsterdiep op het juiste moment.", "Wubbo zei dat bruggen openen een vak is; een dienst als invaller aan het Damsterdiep laat dat zien.", null, "Bruggen openen is een vak, ook voor een invaller.", {}),
   s('M18', 14, 'westerwolde', "Zoek wie de camera's uitdraaide.", 'Het logboek; consistent met de kraak in H12.', null, 'Het logboek helpt hen.', keep),
+  s('h14y-melk', 14, 'veenkolonien', "Haal de melk bij de boerderijen op voordat de tank te warm wordt.", "Een melkrit in de Veenkoloniën: twee ritten, de tank mag niet te warm worden.", null, "In de Veenkoloniën rijdt de melk mee voordat de bieten komen.", {}),
   s('J5', 14, 'veenkolonien', 'Haal de Escapade uit de wielklem in Stadskanaal.', 'Jelles papier in actie.', null, 'De Escapade zat in de klem.', keep),
   s('M19', 14, 'westerwolde', 'Rij mee met de stoomtrein voor de jury.', 'Stoomtrein als decor.', null, 'De jury is onderweg.', keep),
   s('h14-perron', 14, 'veenkolonien', 'Loop naar het perron in Veendam.', 'De stilte-beat: ze reizen elk een andere kant op en missen elkaar op één minuut; een kaartje van een koe, een raamgebaar, geen ruzie.', null, 'Ze missen elkaar maar praten er niet over.', {}),
@@ -202,7 +206,9 @@ export const STORY_STEPS = [
   // ---- H16 Het Ontzet (de actie, het feest met Jelles ontknoping uit zijn eigen verordening, de stille scène, het afscheid; daarna de aftiteling)
   s('M23', 16, 'stad', 'Leid de colonne naar de stad.', 'Iedereen die ze hielpen komt terug met een voertuig of hulp.', null, 'Iedereen helpt mee.', keep),
   s('M24', 16, 'stad', "Haal de Friese vlag van d'Olle Grieze.", 'De Torenwachter meldt het voor de derde keer.', null, "Er hangt iets Fries aan d'Olle Grieze.", keep),
+  s('h16y-suiker', 16, 'stad', "Rij de laatste bieten voor het feest naar Suikerhal Hoogkerk.", "De laatste bietenritten voor het feest van het Ontzet: twee ritten met de vrachtwagen naar de suikerhal.", null, "Het feest van het Ontzet heeft bieten en suiker nodig.", {}),
   s('M25', 16, 'stad', 'Doe de proefronde van het recept met alle vijf.', 'Het bod viel tegen; het recept wordt echt.', null, 'Het recept is compleet.', keep),
+  s('h16y-school', 16, 'westerkwartier', "Breng de kinderen met de schoolbus langs alle haltes naar het Ontzet.", "Twee schoolritten door het Westerkwartier: alle kinderen willen bij het Ontzet staan.", null, "Ook de kinderen komen naar het Ontzet.", {}),
   s('M26', 16, 'stad', 'Bevrijd de stad bij het Gronings Ontzet.', 'Jelles ontknoping via zijn eigen verordening, voorgelezen door Hoofdagent Wolthuis; Oma Trijntje erkent Mem hardop; het publiek roept om een kus en Tessa lacht het weg.', null, 'Mem en Oma Trijntje krijgen samen de standplaats; De Gerda komt op de kaart.', rewrite),
   s('F3', 16, 'stad', "Eet soep en eierbal bij de twee oma's.", "De twee oma's in één keuken; Beppe op het feest; De Gerda op de kaart.", null, 'De Gerda is de tweede eierbal.', keep),
   s('F4', 16, 'stad', 'Sta achteraan in de rij.', 'Jelle in de rij, zonnebril af.', null, 'Jelle hoort erbij.', keep),
