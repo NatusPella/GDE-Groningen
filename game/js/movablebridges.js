@@ -47,6 +47,7 @@ export const AUTO = {
   PASSED_FREE_M: 30,  // a boat that has passed counts as a new boat again once it is this much further than STILL_REACH away (m)
   IGNORE_FREE_M: 15,  // a boat let go (moored, or through and lying still beyond) is looked at again once it has sailed this far (m)
   STILL_PATIENCE_S: 20, // a boat that lies still this long (s) with the span open is let go: it is moored, not waiting
+  HULL_GRACE_S: 45,   // the span stays open this long (s) past MAX_OPEN_S while a hull still lies under it: a leaf never comes down on a ship
 };
 // the clearance under a closed city bridge, as waterlevels.bridgeClearance gives it
 const STREET_CLEAR = 0 - BRIDGE_DECK_T - BOEZEM_Y;
@@ -331,6 +332,18 @@ export function onSpan(b, x, y, pad = 1) {
   return s > -pad && s < b.len + pad && Math.abs(o) < b.half + pad;
 }
 
+// Does a boat's hull lie under the span (any part of it, sampled along its length)? The deck must not come down on it.
+export function boatHullOnSpan(b, v) {
+  const hl = v.halfLen || 2, c = Math.cos(v.angle || 0), s = Math.sin(v.angle || 0);
+  for (let k = -2; k <= 2; k++) if (onSpan(b, v.x + c * hl * k / 2, v.y + s * hl * k / 2, 0.5)) return true;
+  return false;
+}
+function hullUnderSpan(b, world) {
+  if (!world) return false;
+  for (const v of world.vehicles || []) if (v.isBoat && !v.sinking && boatHullOnSpan(b, v)) return true;
+  return false;
+}
+
 function spanBusy(b, world) {
   if (!world) return false;
   for (const v of world.vehicles || []) if (!v.isBoat && !v.sinking && onSpan(b, v.x, v.y, v.halfLen || 2)) return true;
@@ -392,7 +405,8 @@ export function stepBridge(b, dt, world = null) {
       }
       if (b.t >= AUTO.MAX_OPEN_S) { for (const boat of b.boats.keys()) if (boat.x !== undefined) b.ignored.set(boat, [boat.x, boat.y]); b.boats.clear(); b.still.clear(); b.waitFor = null; b.manual = false; }
       const waiting = b.boats.size > 0 || (b.manual && near);
-      if (b.t >= (b.manual ? T.HOLD_S : AUTO.MIN_OPEN_S) && !waiting) { b.state = 'closing'; b.t = 0; b.waitFor = null; b.manual = false; }
+      // a hull still under the open span holds the leaf up (a ship that lies still there, or a slow one), for a while at most
+      if (b.t >= (b.manual ? T.HOLD_S : AUTO.MIN_OPEN_S) && !waiting && !(b.t < AUTO.MAX_OPEN_S + AUTO.HULL_GRACE_S && hullUnderSpan(b, world))) { b.state = 'closing'; b.t = 0; b.waitFor = null; b.manual = false; }
       break;
     }
     case 'closing':

@@ -1252,13 +1252,16 @@ function standPlek(v, map) {
 }
 
 // De bovenkant van een voertuig: het dek van een boot, het dak van een auto.
-function topVan(v, map) {
+// A hull without a deck to stand on (a barge, a skiff) is measured from the water, not from street level: a bridge deck or
+// quay (feet at street level) lies above it, so a ship under a bridge is no wall for someone walking over it (29-11).
+export function topVan(v, map) {
   const p = standPlek(v, map);
-  return p ? p.top : (v.z || 0) + vehicleHeight(v);
+  if (p) return p.top;
+  return v && v.isBoat ? basisVan(v, map) + vehicleHeight(v) : (v.z || 0) + vehicleHeight(v);
 }
 
 // Waar het voertuig zelf staat: het water onder een boot, de weg onder een auto.
-function basisVan(v, map) {
+export function basisVan(v, map) {
   if (v && v.isBoat) return WATER_Y + (map ? surfaceLiftAt(map, v.x, v.y) : 0);
   return v ? v.z || 0 : 0;
 }
