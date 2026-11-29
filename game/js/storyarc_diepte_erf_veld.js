@@ -102,19 +102,19 @@ export function diepteBlokken(FLAT_AT) {
 // het korte doel per stap voor de doelbalk (stepdoel.js): een werkwoordelijke zin van hoogstens 44 tekens
 export const DIEPTE_DOEL = {
   'h5d-joost': 'Ga naar de flat: agent Joost wacht',
-  'h5d-melken': 'Werk drie klussen op het erf van Ypie',
+  'h5d-melken': 'Ga werken op het erf naast Zeldenrust',
   'h5d-hooi': 'Rij drie ritten hooi voor Foppe',
   'h5d-sleutel': 'Ga naar het dorpsplein van Warffum',
-  'h5d-rond': 'Zie vier plekken rond Zeldenrust',
+  'h5d-rond': 'Zoek vier plekken rond Zeldenrust',
   'h6d-tactiek': 'Doe twee trainingen voor Eppo',
-  'h6d-invaller': 'Speel twee wedstrijden bij De Hoekers',
+  'h6d-invaller': 'Ga spelen bij De Hoekers: twee wedstrijden',
   'h6d-hilbrand': 'Ga naar Hilbrand bij het sportpark',
   'h6d-handschoen': 'Ga naar Femke in Veendam',
-  'h6d-baflo': 'Zie drie plekken rond Baflo',
+  'h6d-baflo': 'Zoek drie plekken rond Baflo',
   'h12d-joost': 'Ga naar Hilda en Joost bij het bureau',
   'h12d-plattegrond': 'Ga naar de plattegrond bij Henk',
-  'h12d-rondes': 'Zie vier plekken rond het museum',
-  'h12d-gereedschap': 'Bezorg drie rondes gereedschap',
+  'h12d-rondes': 'Zoek vier plekken rond het museum',
+  'h12d-gereedschap': 'Breng drie rondes gereedschap rond',
   'h12d-avond': 'Ga naar het portiek: de avond ervoor',
 };
 

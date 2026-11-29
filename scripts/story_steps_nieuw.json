@@ -19,5 +19,5 @@
     "H16": ["M23", "M24", "h16y-suiker", "M25", "h16y-school", "M26", "F3", "F4", "F5", "h16-oudwoude", "E"],
     "Nazomer": ["M27", "M28", "M29", "T5", "M30", "F6"]
   },
-  "planned": ["V1", "V2", "V3", "A1", "A2", "h3x-bezorgdag", "h3x-padel", "h3x-soepronde", "h3x-verkencentrum", "h3x-viskist", "h3x-eierbal", "h3x-krantenwijk", "h3x-verkennoord", "h3x-verhuisbus", "h3x-verkenoost", "h3x-studiebalie", "h3x-eierbal2", "h3x-kamerdienst", "h3x-verkenzuid", "h3x-labelwerk", "h3x-verkenwest", "h3x-verkenpad", "h4y-kraam", "h4y-melk", "h4y-soep", "h11y-meel", "h11y-zout", "h11y-mosterd", "h11y-koken", "h11y-serveren", "h11y-vergunning", "h12y-bus", "h12y-wolkenhal", "h12y-route", "h12y-oogtv"]
+  "planned": ["h5d-rond", "h6d-baflo", "h12d-rondes", "V1", "V2", "V3", "A1", "A2", "h3x-bezorgdag", "h3x-padel", "h3x-soepronde", "h3x-verkencentrum", "h3x-viskist", "h3x-eierbal", "h3x-krantenwijk", "h3x-verkennoord", "h3x-verhuisbus", "h3x-verkenoost", "h3x-studiebalie", "h3x-eierbal2", "h3x-kamerdienst", "h3x-verkenzuid", "h3x-labelwerk", "h3x-verkenwest", "h3x-verkenpad", "h4y-kraam", "h4y-melk", "h4y-soep", "h11y-meel", "h11y-zout", "h11y-mosterd", "h11y-koken", "h11y-serveren", "h11y-vergunning", "h12y-bus", "h12y-wolkenhal", "h12y-route", "h12y-oogtv"]
 }
