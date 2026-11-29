@@ -1904,6 +1904,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "litpanes",
+   "reden": "Pure getallen en patroonregel van het ramenlicht in de nacht: alleen beeld, elke client tekent zijn eigen ramen uit zijn eigen tijdstip."
+  },
+  {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
   },
