@@ -5,7 +5,7 @@ import { wallAhead, solidAhead } from './countrywalls.js';
 import { planBaleAhead } from './countryplan.js';
 import { countryRailAhead } from './countryrails.js';
 import { waterClearance, pushOutOfWaterObstacles, insideWaterObstacle, swimmerCanLeave } from './waterindex.js';
-import { findEnterableVehicle, canEnterVehicle, distToVehicleBody, resolveBoomCollisions, resolveVehicleBuildingCollision, drivePlayerBoat, pushCircleOutOfVehicle, reportImpact, tickSinkingVehicles, speedCap, detachLiveBus } from './vehicle.js';
+import { findEnterableVehicle, findBlockedVehicle, STILL_SPEED, canEnterVehicle, distToVehicleBody, resolveBoomCollisions, resolveVehicleBuildingCollision, drivePlayerBoat, pushCircleOutOfVehicle, reportImpact, tickSinkingVehicles, speedCap, detachLiveBus } from './vehicle.js';
 import { hornAt } from './movablebridges.js';
 import { hornSluis } from './sluizen.js';
 import { waterAt, surfaceLiftAt, boatDeck } from './waterlevels.js';
@@ -43,7 +43,7 @@ import { buildingAt } from './tileplace.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
 import { seatedOf } from './occupants.js';
-import { bijInstapdeur, uitstapPunt, deurBijSpeler, deurNaam, openDeurVoor, openDeurVoorRol, trekPunt, TREK_BEREIK, TREK_SPEED } from './vehicledoors.js';
+import { instapDeurRuim, heeftInstapdeur, uitstapPunt, deurBijSpeler, deurNaam, openDeurVoor, openDeurVoorRol, trekPunt, TREK_BEREIK, TREK_SPEED } from './vehicledoors.js';
 import { ejectPassenger } from './pedestrians.js';
 import { isPassief } from './cooppvp.js';
 import { noteSeated } from './garageknown.js'; // instappen telt als ontdekt voor de garage (22-11)
@@ -912,11 +912,12 @@ export class Player {
     if (v && this.deurVrij(v, world)) this.enterVehicle(v, world);
   }
 
-  // Alleen bij een deur instappen (#459): bij een auto, bus of trein loop je eerst naar
-  // de deur waar je in wilt; een fiets, step, boot of quad heeft geen deur.
+  // Instappen bij een deur (#459), maar zonder dode zones (29-11): wie binnen de instapzone van de romp
+  // staat (findEnterableVehicle), stapt in via de dichtstbijzijnde deur, ook bij de neus of de bumper.
+  // Een fiets, step, boot of quad heeft geen deur. Alleen een voertuig zonder bruikbare deur blijft dicht.
   deurVrij(v, world) {
-    if (bijInstapdeur(v, this.x, this.y)) return true;
-    if (world) world.addMessage('Loop naar een deur om in te stappen.', 2);
+    if (!heeftInstapdeur(v) || instapDeurRuim(v, this.x, this.y)) return true;
+    if (world) world.addMessage('Dit voertuig heeft geen deur om in te stappen.', 2);
     return false;
   }
 
@@ -938,6 +939,11 @@ export class Player {
       return;
     }
     if (v && this.deurVrij(v, world)) { this.enterVehicle(v, world); return; }
+    // 29-11: een voertuig dat niet kan zegt waarom (Bezet, Kapot, Rijdt te hard) in plaats van te zwijgen
+    if (!v && !this.passagierBijDeur(world)) {
+      const bl = findBlockedVehicle(this.x, this.y, this.sameLevel(world.vehicles));
+      if (bl) { world.addMessage(`Instappen kan nu niet: ${bl.reason.toLowerCase()}.`, 2, { kind: 'tip' }); return; }
+    }
     // een bezette auto is niet instapbaar: bij een open passagiersdeur trek je de
     // passagier eruit (#459)
     this.trekPassagier(world);
@@ -1041,6 +1047,7 @@ export class Player {
     const own = v.isHeroCar || v.playerOwned || v.missionCar || isMissieVoertuig(world, v, driven);
     const stolen = !own && (driven || bezet || hadDriver || v.parked || (v.isPolice && !v.hijacked));
     v.carjacked = !own && (driven || bezet || hadDriver); // its AI driver gets pulled out (pedestrians.js)
+    if (hadDriver && Math.abs(v.speed || 0) <= STILL_SPEED) v.speed = 0; // 29-11: een rollend voertuig stopt als je instapt
     v.driver = 'player';
     // #922: een gekaapte live bus is vanaf nu een gewone spelbus: hij houdt zijn
     // lijn en dienst, maar volgt de echte bus niet meer.

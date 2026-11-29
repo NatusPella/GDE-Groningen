@@ -8,9 +8,10 @@ import { getHorecaForRender, nearestHorecaSpot, horecaState } from './horeca.js'
 import { shopPrimaryPrompt, shopSecondaryPrompts } from './shops.js';
 import { homePrompt, homeSecondary, isInsideHome } from './home.js';
 import { vehicleDisplayLabel } from './vehiclenames.js';
-import { findEnterableVehicle, distToVehicleBody } from './vehicle.js';
+import { findEnterableVehicle, findBlockedVehicle, distToVehicleBody } from './vehicle.js';
+import { vehicleCanTakeFocus, vehicleWinsFocus } from './boardfocus.js';
 import { findRideableProp } from './rideprops.js';
-import { deurBijSpeler, deurNaam, heeftInstapdeur } from './vehicledoors.js';
+import { instapDeurRuim, deurNaam } from './vehicledoors.js';
 import { getSettings } from './settings.js';
 import { physicalKey, tokenKey, keyName, PAD_LAYOUTS } from './controls.js';
 import { glyphHtml, keyTextHtml } from './keycap.js';
@@ -298,6 +299,38 @@ function angleOff(p, x, y) {
   return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
 }
 
+// De E-hint bij een voertuig dat je kunt gebruiken; bij een auto, bus of trein staat hij bij de deur
+// waar je staat, en zonder deur in de buurt (neus, bumper) bij de dichtstbijzijnde deur (29-11).
+function vehiclePrompt(world, p, v) {
+  const verb = vehicleVerb(v);
+  const deur = instapDeurRuim(v, p.x, p.y);
+  const deurTxt = deur ? deurNaam(v, deur.deur) : '';
+  const a = doorAnchor(v, p, deur);
+  const learn = learning('enter');
+  let sub = deurTxt ? `Bij de ${deurTxt}` : vehicleName(v);
+  if (learn) sub = verb.steal ? 'Sleur de bestuurder eruit en rij weg' : 'Stap in en rij weg, niemand die het ziet';
+  return { id: 'veh-' + v.id + verb.label + deurTxt, ...a, key: 'E', label: verb.label, sub, deur: deurTxt, learn, ring: true, steal: !!verb.steal };
+}
+
+// 29-11: een voertuig vlak naast je dat niet kan (bezet, kapot) zegt het, in plaats van stilte. Een
+// rijdend voertuig krijgt geen hint (het verkeer zou de hint laten flikkeren); E meldt het wel.
+function vehicleBlockedPrompt(p, world) {
+  const bl = findBlockedVehicle(p.x, p.y, world.vehicles);
+  if (!bl || bl.reason === 'Rijdt te hard' || bl.dist > 1.2) return null;
+  const v = bl.v;
+  return { id: 'vehx-' + v.id + bl.reason, x: v.x, y: v.y, h: v.isBus ? 1.7 : 1.2, key: 'E', label: 'Instappen', sub: bl.reason, ring: true, dim: true };
+}
+
+// Wint het voertuig van de andere E-acties (praten, oppakken, winkel)? Zie boardfocus.js.
+function vehicleFocusPrompt(world, p) {
+  const v = findEnterableVehicle(p.x, p.y, world.vehicles);
+  if (!v || !vehicleCanTakeFocus(v)) return null;
+  if (!vehicleWinsFocus(distToVehicleBody(v, p.x, p.y), angleOff(p, v.x, v.y))) return null;
+  const pr = findRideableProp(p.x, p.y);
+  if (pr && pr.dist < distToVehicleBody(v, p.x, p.y)) return null;
+  return vehiclePrompt(world, p, v);
+}
+
 // Mirrors the order player.js resolves an E press in (kissing is K now): the
 // nearest vehicle; clicks come next.
 function findPrimary(world) {
@@ -309,6 +342,7 @@ function findPrimary(world) {
   if (world.missionPrompt && !p.inVehicle) return world.missionPrompt;
   const opstaan = sitPrompt(world, true); // wie zit, hoort alleen 'Opstaan' (#1400)
   if (opstaan) return opstaan;
+  if (!p.inVehicle && !p.swimming && !p.water) { const vf = vehicleFocusPrompt(world, p); if (vf) return vf; } // 29-11: vlak naast een voertuig wint instappen
   const train = trainPrompt(world);
   if (train) return train;
   const job = sideJobPrompt(world);
@@ -397,19 +431,9 @@ function findPrimary(world) {
     const sub = pr.prop.locked ? 'Op slot: even het slot kraken' : scooter ? 'Staat gewoon los geparkeerd' : 'Staat niet eens op slot';
     return { id: 'prop-' + pr.prop.key, x: pr.prop.x, y: pr.prop.y, h: 1.25, key: 'E', label, sub, ring: true, steal: true };
   }
-  if (v) {
-    const verb = vehicleVerb(v);
-    // bij een auto, bus of trein verschijnt de hint bij de deur waar je staat en kun je
-    // alleen daar instappen (#459); een fiets, step, boot of quad heeft geen deur
-    const deur = deurBijSpeler(v, p.x, p.y);
-    if (!deur && heeftInstapdeur(v)) return null;
-    const deurTxt = deur ? deurNaam(v, deur.deur) : '';
-    const a = doorAnchor(v, p, deur);
-    const learn = learning('enter');
-    let sub = deurTxt ? `Bij de ${deurTxt}` : vehicleName(v);
-    if (learn) sub = verb.steal ? 'Sleur de bestuurder eruit en rij weg' : 'Stap in en rij weg, niemand die het ziet';
-    return { id: 'veh-' + v.id + verb.label + deurTxt, ...a, key: 'E', label: verb.label, sub, deur: deurTxt, learn, ring: true, steal: !!verb.steal };
-  }
+  if (v) return vehiclePrompt(world, p, v);
+  const bl = vehicleBlockedPrompt(p, world);
+  if (bl) return bl;
   if (facingC && kissReady) {
     const name = c.character === 'tammo' ? 'Tammo' : 'Tessa';
     return { id: 'kiss-' + name, x: c.x, y: c.y, h: 1.55, key: 'K', label: 'Kusje', sub: learning('kiss') ? `Geef ${name} een smakkerd: +25 gezondheid` : name, learn: learning('kiss'), ring: true, cooldown: 0 };

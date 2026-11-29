@@ -1,8 +1,8 @@
 // #497: de instap- en vindregels van vehicle.js, als eigen pure module. Geen THREE, geen wereld:
 // afstand tot de carrosserie, wie mag instappen en welk voertuig binnen bereik staat. vehicle.js
 // houdt de namen via een her-export, zodat bestaande lezers niets merken.
-export const ENTER_REACH = 1.8;
-const STILL_SPEED = 1.5; // m/s: tot deze snelheid telt een bezet voertuig als stilstaand
+export const ENTER_REACH = 2.3; // 29-11: was 1.8; de zone ligt rond de romp, een speler naast de bumper moet erin kunnen
+export const STILL_SPEED = 3; // m/s (was 1.5): tot deze snelheid telt een bezet voertuig als stilstaand/rollend en mag je instappen; het voertuig stopt dan (player.js enterVehicle)
 // een auto van een scène, missie of medespeler is geen jatbare auto
 const SCENARIO_DRIVER = new Set(['cine', 'owner', 'mission', 'jelle', 'twins', 'moored', 'racer', 'cast']);
 
@@ -33,7 +33,7 @@ export function findEnterableVehicle(x, y, vehicles, reach = ENTER_REACH) {
     if (!canEnterVehicle(v)) continue;
     const pad = v.halfLen + reach + 1.5;
     if (Math.abs(v.x - x) > pad || Math.abs(v.y - y) > pad) continue;
-    const r = (v.isBike || v.isScooter ? reach * 0.7 : v.isBoat ? reach + 1.2 : reach) + Math.min(1, Math.abs(v.speed) * 0.1);
+    const r = (v.isBike || v.isScooter ? reach * 0.85 : v.isBoat ? reach + 1.2 : reach) + Math.min(1, Math.abs(v.speed) * 0.1);
     const d = distToVehicleBody(v, x, y);
     if (d > r || d / r >= bestScore) continue;
     bestScore = d / r;
@@ -48,6 +48,34 @@ export function findNearestVehicle(x, y, vehicles, maxDist = 2.5) {
     if (v.wrecked) continue;
     const d = Math.hypot(v.x - x, v.y - y);
     if (d < bestD) { bestD = d; best = v; }
+  }
+  return best;
+}
+
+// 29-11: waarom kan dit voertuig niet? Een korte reden voor de hint (HUD), in plaats van stilte.
+// null = het voertuig is te gebruiken (of er is geen reden die de speler iets zegt).
+export function enterBlockReason(v) {
+  if (!v || v.driver === 'player') return null;
+  if (v.wrecked || v.disabled) return 'Kapot';
+  if (v.sinking) return 'Zinkt';
+  if (typeof v.driver === 'number' || SCENARIO_DRIVER.has(v.driver)) return 'Bezet';
+  if (v.driver && !v.parked && Math.abs(v.speed || 0) > STILL_SPEED) return 'Rijdt te hard';
+  return null;
+}
+
+// Het dichtstbijzijnde voertuig binnen bereik dat NIET te gebruiken is, met de reden (voor de hint en
+// de melding bij E). Alleen als er geen te gebruiken voertuig dichterbij staat bepaalt de aanroeper.
+export function findBlockedVehicle(x, y, vehicles, reach = ENTER_REACH) {
+  let best = null, bestD = Infinity;
+  for (const v of vehicles) {
+    if (v.isBike || v.isScooter || v._mount === 'horse' || v.isHeli || v.isPlane || v.isTrain || v.isTram) continue;
+    const reason = enterBlockReason(v);
+    if (!reason) continue;
+    const pad = v.halfLen + reach + 1.5;
+    if (Math.abs(v.x - x) > pad || Math.abs(v.y - y) > pad) continue;
+    const d = distToVehicleBody(v, x, y);
+    if (d > Math.min(reach, 1.6) || d >= bestD) continue;
+    bestD = d; best = { v, reason, dist: d };
   }
   return best;
 }
