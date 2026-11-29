@@ -32,7 +32,9 @@ try {
   const poll = setInterval(async () => {
     try { const q = await c.evalJs('(window.__shotQ||[]).splice(0).join("|")'); for (const n of q.split('|').filter(Boolean)) await c.shot(path.join(shots, n + '.png')); } catch { /* volgende ronde */ }
   }, 400);
-  await run; clearInterval(poll);
+  let getoond = 0;
+  const voortgang = setInterval(async () => { try { const n = await c.evalJs('window.__audit.uit.schermen.length'); if (n > getoond) { console.log('  ...' + n + ' schermen klaar'); getoond = n; } } catch { /* volgende ronde */ } }, 5000);
+  await run; clearInterval(poll); clearInterval(voortgang);
   uit = JSON.parse(await c.evalJs('JSON.stringify(window.__audit.uit)'));
 } finally { await c.close(); srv.close(); try { fs.rmSync(prof, { recursive: true, force: true }); } catch { /* profiel blijft */ } }
 const j = arg('json', '');
@@ -46,6 +48,7 @@ for (const s of uit.schermen) {
   for (const o of s.klikzonderfocus || []) console.log('       klikdoel zonder focus: ' + o);
   for (const o of s.geenRing || []) console.log('       geen focusring: ' + o);
   for (const o of s.uitBeeld || []) console.log('       focus buiten beeld: ' + o);
+  if (s.diag) console.log('       diag: ' + JSON.stringify(s.diag));
   if (s.extra) console.log('       extra: ' + JSON.stringify(s.extra));
 }
 console.log(`totaal: ${uit.schermen.length} schermen, ${mist} onbereikbaar`);

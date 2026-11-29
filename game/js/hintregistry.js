@@ -47,6 +47,19 @@ export const SCREENS = Object.freeze({
   vliegen: { ctx: 'plane', touchCtx: 'plane', actions: [A('extra', 'WASD', 'gas en bochten'), A('extra', 'SPATIE', 'neus omhoog'), A('extra', 'CTRL', 'neus omlaag'), A('extra', 'SHIFT', 'remmen op de baan'), A('info', 'BACKSPACE', 'uitleg overslaan')] },
   samenvraag: { ctx: 'coopvraag', touchCtx: 'coopvraag', actions: [A('confirm', 'J', 'ja'), A('back', 'N', 'nee')] },
   eindkaart: { ctx: 'menu', touchCtx: 'menu', actions: [OK('verder')] },
+  // controller-audit 29-11 (scripts/qa/controller_dom_audit.mjs): de overige menu's en schermen met een eigen bedieningsregel
+  instellingen: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG(), A('extra', 'E', 'volgend tabblad')] },
+  technischeinfo: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kopiëren'), TERUG()] },
+  downloadmenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG('sluiten')] },
+  meldlink: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('melden'), TERUG()] },
+  prestaties: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG(), A('extra', 'E', 'volgend tabblad')] },
+  loket: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('bevestigen'), TERUG('sluiten')] },
+  clubscherm: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG()] },
+  outfit: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('aantrekken'), TERUG('sluiten'), A('extra', 'E', 'volgende rubriek')] },
+  sessielijst: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('meedoen'), TERUG()] },
+  dialoogkeuze: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen')] },
+  reispopup: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('reizen'), TERUG('annuleren')] },
+  minigamemenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('starten'), TERUG('stoppen')] },
 });
 
 // Wat de speler van één actie ziet: { kind: 'key'|'pad'|'wheel'|'touch'|'text', glyph, label }.

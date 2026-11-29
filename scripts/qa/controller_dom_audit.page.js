@@ -53,27 +53,29 @@ function inView(el) {
   return true;
 }
 
+// een tekstveld met de pad geeft het schermtoetsenbord (gamepad.js): dat telt als bruikbare invoer; sluit het met View zodat het geen volgende stap vangt
+let oskGezien = 0;
+function sluitOsk() { if (document.documentElement.classList.contains('osk-open')) { oskGezien++; pad.buttons[IDX.view] = 1; setTimeout(() => { pad.buttons[IDX.view] = 0; }, 80); } }
 // loopt de D-pad (en de stick) vanaf de beginfocus; geeft bereikte elementen, ringen en uit-beeld-focus
 async function verken(scope, nTarget) {
   const gezien = new Set(); const geenRing = new Set(); const uitBeeld = new Set();
-  const note = () => { const a = document.activeElement; if (a && a !== document.body && scope.contains(a)) { gezien.add(a); if (!ringOf(a)) geenRing.add(a); if (!inView(a)) uitBeeld.add(a); } };
+  const note = () => { sluitOsk(); const a = document.activeElement; if (a && a !== document.body && scope.contains(a)) { gezien.add(a); if (!ringOf(a)) geenRing.add(a); if (!inView(a)) uitBeeld.add(a); } };
   note();
   const stappen = Math.min(140, nTarget * 2 + 10);
-  for (const d of ['down', 'right', 'up', 'left']) { for (let i = 0; i < stappen; i++) { await press(d, 45); note(); if (gezien.size >= nTarget + 2 && i > nTarget) break; } }
+  for (const d of ['down', 'right', 'up', 'left']) {
+    if (d !== 'down' && gezien.size >= nTarget) break; // alles al bereikt: de overige richtingen zijn overbodig
+    let stil = 0;
+    for (let i = 0; i < stappen && stil < 14; i++) { const n0 = gezien.size; await press(d, 35); note(); stil = gezien.size === n0 ? stil + 1 : 0; if (gezien.size >= nTarget + 2 && i > nTarget) break; }
+  }
   // en nog eens met de linkerstick (omlaag), om de stickroute te bewijzen
-  for (let i = 0; i < Math.min(12, nTarget); i++) { await stick(0, 1, 70); note(); }
+  for (let i = 0; i < Math.min(6, nTarget); i++) { await stick(0, 1, 70); note(); }
   return { gezien, geenRing, uitBeeld };
 }
 
 const uit = { schermen: [], fouten: [] };
-async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
+async function meet(id, scope, extra) {
   const rec = { id };
   try {
-    await open(); await sleep(700);
-    for (let i = 0; i < 30 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
-    const scope = document.querySelector(scopeSel);
-    if (!scope || !visible(scope)) { rec.fout = 'scope niet zichtbaar'; uit.schermen.push(rec); return; }
-    // alleen het zichtbare paneel telt (rail en voet horen erbij: dat is het menu)
     const { nat, klik } = collect(scope);
     const r = await verken(scope, nat.length);
     const mist = nat.filter((e) => !r.gezien.has(e) && !e.closest('[inert]'));
@@ -81,10 +83,36 @@ async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
     rec.onbereikbaar = mist.map(nm);
     rec.klikzonderfocus = klik.map(nm);
     rec.geenRing = [...r.geenRing].filter((e) => !(e.tagName === 'CANVAS')).map(nm).slice(0, 8);
+    rec.osk = oskGezien;
     rec.uitBeeld = [...r.uitBeeld].map(nm).slice(0, 8);
     if (extra) rec.extra = await extra(scope, r);
   } catch (e) { rec.fout = String((e && e.stack) || e).slice(0, 400); }
   uit.schermen.push(rec);
 }
-window.__audit = { scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
+const dialogen = () => [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .os-overlay')].filter((d) => visible(d) && !d.closest('#pause-menu'));
+async function sluitDialogen(id) {
+  // een kaart die vanzelf opent (toestemming, naamkaart, melding) is zelf een scherm: eerst meten, dan met B weg
+  for (let i = 0; i < 3; i++) {
+    const d = dialogen().pop(); if (!d) return;
+    const kop = (d.querySelector('h1, h2, h3, [class*="titel"], [class*="title"]') || d).textContent.replace(/s+/g, ' ').trim().slice(0, 30);
+    await meet('kaart-bij-' + id + ': ' + kop, d);
+    for (let k = 0; k < 3 && dialogen().includes(d); k++) { await press('b', 90); await sleep(300); }
+    if (dialogen().includes(d)) { uit.fouten.push('kaart ' + kop + ' sluit niet met B'); d.remove(); }
+  }
+}
+async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
+  try {
+    await open(); await sleep(700);
+    for (let i = 0; i < 30 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
+    await sluitDialogen(id);
+    const scope = document.querySelector(scopeSel);
+    if (!scope || !visible(scope)) { uit.schermen.push({ id, fout: 'scope niet zichtbaar' }); return; }
+    // de beginfocus: zet hem in het scherm als hij ergens anders staat (zoals een speler die het menu opent)
+    for (let i = 0; i < 4 && document.documentElement.classList.contains('osk-open'); i++) await press('view', 90); // een achtergebleven schermtoetsenbord
+    await meet(id, scope, extra);
+    const laatste = uit.schermen[uit.schermen.length - 1];
+    if (laatste && laatste.bereikbaar <= 1) laatste.diag = { html: document.documentElement.className, ctx: document.documentElement.dataset.padCtx, actief: document.activeElement && nm(document.activeElement), pm: !!document.querySelector('#pause-menu') };
+  } catch (e) { uit.schermen.push({ id, fout: String((e && e.stack) || e).slice(0, 400) }); }
+}
+window.__audit = { oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
 return 'klaar';
