@@ -42,6 +42,9 @@ export const SCREENS = Object.freeze({
   missie: { ctx: 'foot', touchCtx: 'foot', actions: [A('confirm', 'E', 'gebruiken'), A('extra', 'M', 'kaart')] },
   missieoverslaan: { ctx: 'foot', touchCtx: 'foot', actions: [A('skip', 'O', 'missie overslaan (twee keer)')] },
   minigame: { ctx: 'minigame', touchCtx: 'minigame', actions: [A('back', 'BACKSPACE', 'stoppen'), A('confirm', 'SPATIE', 'doen')] },
+  // het vliegtuig (29-11, ontspannen modus): gas en bochten op de linkerstick, neus op en neer op de knoppen; kleppen en gestel
+  // regelt de kist zelf. Skip is hier de uitleg van de eerste vlucht (planeassist.js).
+  vliegen: { ctx: 'plane', touchCtx: 'plane', actions: [A('extra', 'WASD', 'gas en bochten'), A('extra', 'SPATIE', 'neus omhoog'), A('extra', 'CTRL', 'neus omlaag'), A('extra', 'SHIFT', 'remmen op de baan'), A('info', 'BACKSPACE', 'uitleg overslaan')] },
   samenvraag: { ctx: 'coopvraag', touchCtx: 'coopvraag', actions: [A('confirm', 'J', 'ja'), A('back', 'N', 'nee')] },
   eindkaart: { ctx: 'menu', touchCtx: 'menu', actions: [OK('verder')] },
 });

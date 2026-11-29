@@ -17,6 +17,11 @@ export const HELP_TOPICS = [
     'Reis erheen laat je met de trein, de bus, de taxi of de boot reizen: dat kost tijd en geld en je staat er na een korte rit. Zet routepunt is zelf gaan: je rijdt of loopt zelf langs de lijn. Bij het station kies je zelf de trein besturen of als passagier meegaan.',
     'In Samen spelen kan een gast een routepunt zetten. Reizen kan alleen in je eigen spel.',
   ] },
+  { id: 'kaartsignalen', title: 'Rand, pling en pijlen rond de kaart', lines: [
+    'Gele rand om de minikaart met een zacht pling: je hebt een nieuwe streek ontdekt. De naam staat er even bij en komt op je kaart.',
+    'Roze rand: de politie zoekt je. Rode rand die klopt: ze zitten achter je aan. Een gele lijn is je route.',
+    'Alles staat met uitleg onder {ESC} › Instellingen › Hints & uitleg › Kaartsignalen.',
+  ] },
   { id: 'eerstedag', title: 'Je eerste dag in Grunn', lines: [
     'Bovenin staat je eerste klus; volg de gele route. Daarna kun je zelf kiezen wat je doet.',
     'Kleding wisselen kan in je thuis of in een kledingwinkel; met de politie op je hielen kan een andere outfit of de spuiterij je uit de nest helpen.',

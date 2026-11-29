@@ -16,7 +16,14 @@ import { levelShadow } from './shadowlevel.js';
 import { attachPlane, flyPlaneVehicle, idlePlane, makeStrip, planeStatus } from './planecontrol.js';
 import { veldBaan } from './arcadeplane.js';
 import { DEALER, EELDE_STRIP } from './planeclear.js';
-import { instrumentData, maakPaneel, zomerWind, UITLEG_INSTAPPEN } from './instrumenten.js';
+import { instrumentData, maakPaneel, zomerWind, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
+import { getDifficultyLevel } from './difficulty.js';
+import { hasAssist, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTORIAL_SKIP, TUTORIAL_ID } from './planeassist.js';
+import { maakCockpit } from './planecockpit.js';
+
+// De uitleg-staat van de eerste vlucht (contexthints.js) wordt lui geladen: dat bestand haalt via prompts.js deze module binnen (cyclus).
+let contextHints = null;
+import('./contexthints.js').then((m) => { contextHints = m; }, () => { /* geen gezien-lijst: geen uitleg */ });
 
 export const PLANE_MODEL = { name: 'plane', len: 8, wid: 10.6, maxSpeed: 70, accel: 14, brake: 10, turnRate: 1, color: '#e9e4d3' };
 const RESPAWN_AT_M = 900;   // #856: binnen deze afstand van Eelde zet de attractie de Kist terug
@@ -28,6 +35,9 @@ const RESPAWN_AT_M = 900;   // #856: binnen deze afstand van Eelde zet de attrac
 let strip = null;
 let plane = null;
 let hud = null;
+let cockpit = null;
+let tutorial = null;   // de uitleg van drie stappen, alleen bij de eerste vlucht
+let bumpAt = -Infinity;
 let plekken = null;   // de gemeten velden (game/vliegplekken.json), voor de vluchtdienst (#492)
 let msgAt = -Infinity;
 let uitgelegd = null;
@@ -140,9 +150,39 @@ export function windNu(w, v) {
   return { x: wd.x * k, y: wd.y * k, speed: wd.speed * k, dir: wd.dir };
 }
 
-function showCard(mine, w) {
-  if (typeof document !== 'undefined') document.body.classList.toggle('plane-flying', !!mine);
+// De ontspannen modus (hulp) geldt voor Ontspannen en Standaard, niet voor Uitdagend (Pittig) en niet voor de schoolkist van de
+// vliegschool: die lessen zijn op de gevorderde besturing afgesteld. Op de host bepaalt zijn stand het voor elke speler (de kist is van de wereld).
+export const assistVoor = (v) => !!v && !v.schoolKist && hasAssist(getDifficultyLevel());
+
+// De strips waar een landing telt: de eigen strip en de gemeten velden (opBaan).
+const strips = (w) => [w.planeStrip, ...(w.planeVelden || []).map((f) => f.strip)].filter(Boolean);
+
+function updateTutorial(mine, w, dt) {
+  const nodig = !!contextHints && contextHints.widgetUitlegNodig(TUTORIAL_ID);
+  if (!nodig) return '';
+  if (!tutorial) tutorial = makeTutorial();
+  const skip = !!(w.input && w.input.isDown && w.input.isDown(TUTORIAL_SKIP));
+  const r = stepTutorial(tutorial, mine.plane, dt, { skip });
+  if (r.finished) { contextHints.widgetUitlegKlaar(TUTORIAL_ID); tutorial = null; }
+  return r.text;
+}
+
+function showCard(mine, w, dt = 0) {
+  if (typeof document !== 'undefined') {
+    document.body.classList.toggle('plane-flying', !!mine);
+    document.body.classList.toggle('plane-relaxed', !!mine && assistVoor(mine));
+  }
   if (!mine) return;
+  if (assistVoor(mine)) {
+    if (!cockpit) cockpit = maakCockpit();
+    if (!cockpit) return;
+    const p = mine.plane;
+    if (p.bump) bumpAt = w.time || 0;
+    const wind = windNu(w, mine);
+    const guide = landingGuide(p, mine.groundZ ?? 0, strips(w));
+    cockpit.zet(cockpitData(mine, { guide, uitleg: updateTutorial(mine, w, dt), bump: (w.time || 0) - bumpAt < 3, wind }));
+    return;
+  }
   if (!hud) hud = maakPaneel();
   if (!hud) return;
   hud.zet(instrumentData(mine, windNu(w, mine)), planeStatus(mine).state, mine.schoolKist ? 'Schoolkist' : 'Kist Kees');
@@ -194,19 +234,19 @@ function updatePlanes(dt, w) {
     w.addMessage(pv.plane.landing === 'zacht' ? 'Zachte landing!' : 'Harde landing, maar heel', 3, { kind: 'tip' });
   }
   // uitleg bij het instappen: een keer per sessie per toestel, in tekst
-  if (pv && pv.isPlane && pv !== uitgelegd) { uitgelegd = pv; w.addMessage(UITLEG_INSTAPPEN, 9, { kind: 'tip' }); }
+  if (pv && pv.isPlane && pv !== uitgelegd) { uitgelegd = pv; w.addMessage(assistVoor(pv) ? UITLEG_ONTSPANNEN : UITLEG_INSTAPPEN, 9, { kind: 'tip' }); }
   else if (!(pv && pv.isPlane)) uitgelegd = null;
   // Q is in het vliegtuig het roer (planecontrol.js) en niet "achterom kijken": zonder deze vlag
   // kantelt de camera naar achteren zodra je links stuurt. Alleen zetten zolang je zelf in de kist
   // zit, en alleen terugnemen als wij hem gezet hebben (de skûtsje-minigame gebruikt dezelfde vlag).
   if (pv && pv.isPlane) { w.noLookBack = true; vlagVanMij = true; }
   else if (vlagVanMij) { w.noLookBack = false; vlagVanMij = false; }
-  showCard(pv && pv.isPlane ? pv : null, w);
+  showCard(pv && pv.isPlane ? pv : null, w, dt);
 }
 
 export function flyPlane(v, dt, w) {
   const inp = bestuurInvoer(w, v) || w.input;
-  flyPlaneVehicle(v, dt, (k) => inp.isDown(k), groundOf(w.map), (x, y) => opBaan(w, x, y), windNu(w, v));
+  flyPlaneVehicle(v, dt, (k) => inp.isDown(k), groundOf(w.map), (x, y) => opBaan(w, x, y), windNu(w, v), assistVoor(v));
 }
 
 export const planeKind = { id: 'planes', initPhase: 'late', init: initPlanes, tickPhase: 'world', tick: updatePlanes };

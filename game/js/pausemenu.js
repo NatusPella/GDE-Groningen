@@ -83,6 +83,7 @@ import { menuMelding } from './menumelding.js';
 import { sectionVisible, subVisible } from './featurereveal.js'; // 22-11: wat het verhaal nog niet liet zien staat niet in het menu
 import { getUiScale } from './uiscale.js';
 import { helpHtml } from './helpoverview.js';
+import { legendHtml } from './mapsignals.js'; // 29-11: Kaartsignalen onder Hints & uitleg
 import { DEV, FLAGS } from './devflags.js';
 import { renderOverview, renderTodo, renderTodoStory, todoClick, todoFocus, todoEnter, todoSummary, selectTodo, setTodoFilter, foldNote } from './todoui.js';
 import { isPlayAheadOpen } from './todo.js';
@@ -884,6 +885,7 @@ ${keyReuseHtml()}
       <div class="m-gh"><span>Terugkijken</span></div>
       <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="m-bg" data-card-log>Openen</button></div>
       <details class="pm-errfold" data-missed-fold><summary>Gemiste meldingen <span class="mut" data-missed-count></span></summary><ol class="pm-errlog" data-missed-notices></ol></details>
+      <details class="pm-errfold" data-kaartsignalen><summary>Kaartsignalen: wat betekenen de rand en het pling?</summary>${legendHtml((n) => icoon(n, { maat: 'm' }))}</details>
       <div class="m-li pm-row">${rowName('Uitleg opnieuw tonen', 'Alle uitlegkaarten, contexthints en geleerde toetshints beginnen weer als nieuw')}<button type="button" class="m-bg" data-hints-reset>Opnieuw</button></div>`, `${pane('Hints & uitleg', 'Hulp in beeld', '<p>Toetshints en korte tips voor nieuwe spelers. Je kunt ze altijd uitzetten.</p>')}`)}
     ${tab('online', `<div class="pm-online" data-online-instelling></div>`, `${pane('Samen spelen', 'Je naam en je akkoord', '<p>Alleen bij Samen spelen gaat er iets naar buiten. Hier pas je je naam aan (andere spelers zien hem) of trek je je akkoord in; bij Samen spelen vraagt het spel er dan opnieuw om.</p>')}`)}
     ${tab('a11y', `

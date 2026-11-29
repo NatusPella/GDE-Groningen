@@ -46,7 +46,7 @@ import { seatedOf } from './occupants.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
-import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig } from './cammath.js';
+import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep } from './cammath.js';
 // De publieke naam blijft in scene3d.js staan voor bestaande lezers.
 export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
@@ -3616,7 +3616,7 @@ export function update3D(dt, world) {
     }
     lookX = _fpLook.x; lookY = _fpLook.y; lookZ = _fpLook.z;
   } else {
-    followYaw += normalizeAngleDelta(-targetAngle - followYaw) * Math.min(1, dt * 5);
+    followYaw += followYawStep(normalizeAngleDelta(-targetAngle - followYaw), dt, camVeh);
     // een gast op de grond houdt zijn eigen kijkhoogte bij (coopgast.js gastKijkHoogte)
     if (looking && world.coopRole === 'client' && !camVeh && typeof world.coopKijkPitch === 'number' && Number.isFinite(world.coopKijkPitch)) {
       lookPitchTarget = world.coopKijkPitch;
