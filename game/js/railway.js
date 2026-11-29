@@ -112,8 +112,12 @@ function zetPoolOp(route, dienst) {
 const halveLengte = (t) => t.halfLen;
 const halveLengteVan = (route) => { if (!route._hl) { const c = TRAIN_TYPES[route.train] || TRAIN_TYPES.gtw; route._hl = (c.segments.reduce((a, g) => a + g.len, 0) + (c.segments.length - 1) * c.gap) / 2; } return route._hl; };
 const geoVan = (ri, c) => routePoint(routes[ri], c);
+// de kaart voor trainservice.bouwDienst (plaatsHaltes): waar een plek op een lijn ligt en hoe lang de trein is
+export const treinDienstOpties = { geo: (ri, c) => routePoint(routes[ri], c), halfLen: (ri) => halveLengteVan(routes[ri]) };
+// uit te zetten voor de voor/na-meting van scripts/train_overlap_audit.mjs (--zonder)
+export const BLOKSTELSEL = { aan: true };
 function vrijeLegs(actief) {
-  if (actief.length === 0) return actief;
+  if (actief.length === 0 || !BLOKSTELSEL.aan) return actief;
   const items = [];
   const eigenRit = new Set();
   for (const t of trains) if (gestolen(t) || t.gastVolgt) { items.push({ id: '~' + items.length, prio: 0, ri: routes.indexOf(t.route), c: t.c, hl: halveLengte(t) }); if (t.rit) eigenRit.add(t.rit.leg.id); }
@@ -561,6 +565,7 @@ function stapAmbient(dt, world) {
       if (!weg) for (const o of trains) {
         if (o === t || o.gastWeg === true || (o.ambient && !gestolen(o) && !gezet.has(o))) continue;   // een ambient trein later in de rij kijkt zelf naar deze
         if (o.rit && !o.stolen && o.route === route && Math.abs(o.c - st.s) < AMBIENT_VRIJ_M + o.halfLen) { weg = true; break; }
+        if (!BLOKSTELSEL.aan) continue;
         const d = o.route === route ? Math.abs(o.c - st.s) : Math.hypot(routePoint(o.route, o.c)[0] - q[0], routePoint(o.route, o.c)[1] - q[1]);
         if (d < o.halfLen + halveLengteVan(route) + BLOK_RUIMTE) { weg = true; break; }   // bezet: een trein op het spoor (ook op een lijn die spoor deelt)
       }

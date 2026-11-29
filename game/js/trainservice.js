@@ -327,7 +327,7 @@ export function dienstVanLeg(leg, tijden, vanaf, dag = 1) {
 // De bron voor railway.setTreinDienst: bouwt de dienst per dagsoort één keer (zodra de spoorlijnen en het rooster er zijn) en geeft elke
 // frame { dienst, nu, stand } terug. Alles komt als functie binnen, zodat dit puur blijft: rooster() -> trainschedule.json of null,
 // routes() -> railway.getRoutes(), dagsoort(world) -> 'werk' | 'za' | 'zo', klok(world) -> spelklok in uren, stand(world) -> live vertragingen (Map) of null.
-export function createServiceSource({ rooster, routes, dagsoort, klok, stand = () => null }) {
+export function createServiceSource({ rooster, routes, dagsoort, klok, stand = () => null, opties = {} }) {
   const cache = new Map();
   let sig = '';
   return (world) => {
@@ -336,7 +336,7 @@ export function createServiceSource({ rooster, routes, dagsoort, klok, stand = (
     const dayType = dagsoort(world);
     const nextSig = `${rs.length}:${rs.map((x) => x.stops.length).join(',')}`;
     if (nextSig !== sig) { cache.clear(); sig = nextSig; }
-    if (!cache.has(dayType)) cache.set(dayType, bouwDienst(r, dayType, rs));
+    if (!cache.has(dayType)) cache.set(dayType, bouwDienst(r, dayType, rs, opties));
     const nu = (((klok(world) % 24) + 24) % 24) * 3600;
     return { dienst: cache.get(dayType), nu, stand: stand(world) };
   };
