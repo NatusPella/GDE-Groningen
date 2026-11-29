@@ -116,6 +116,22 @@ export function applyMobileProfile(info = {}) {
   return name;
 }
 
+// 29-11: op een telefoon is ingedrukt houden (rennen, richten) met één duim vermoeiend: de eerste start zet Tikken in plaats van
+// ingedrukt houden op 'beide' (eén tik aan, een tweede uit), zolang de speler daar zelf niets aan veranderde. Alleen bij het
+// mobiele eerste-startprofiel, dus een bestaande telefoonspeler houdt zijn eigen keuze. De stuurhulp (bikeAssist, driftAssist)
+// staat al standaard aan.
+export const MOBILE_INPUT_DEFAULTS = Object.freeze({ tikStand: 'beide' });
+export function mobileInputPatch(st = getSettings()) {
+  const out = {};
+  for (const [k, v] of Object.entries(MOBILE_INPUT_DEFAULTS)) if (st[k] === 'uit') out[k] = v;
+  return out;
+}
+export function applyMobileInput(st = getSettings()) {
+  const patch = mobileInputPatch(st);
+  for (const [k, v] of Object.entries(patch)) setSetting(k, v);
+  return patch;
+}
+
 // --- benchmark result ---------------------------------------------------
 
 // trailer.js runBenchmarkSuite: the full run on the current settings plus

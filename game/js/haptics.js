@@ -164,3 +164,24 @@ export function playHaptic(pad, strong, weak, ms) {
   } catch (e) { /* niet ondersteund */ }
   return false;
 }
+
+// --- telefoon (navigator.vibrate) ----------------------------------------------------------------
+// Een telefoon heeft één motor en geen sterkte: de duur is de sterkte. Knoptikjes zijn kort (8 ms), gebeurtenissen
+// gebruiken hun profiel als duur (begrensd) met een tweede pols bij 'pass' en 'fail'. Uit bij Trillen uit en bij
+// Beweging beperken (dezelfde hapticScale als de controller). Geeft ms of een patroon, of 0 als er niets te voelen is.
+export const PHONE_TICK_MS = 8;
+export function phoneVibration(name, k = 0.5, scale = 1) {
+  if (!(scale > 0)) return 0;
+  if (name === 'tick') return Math.round(clamp(PHONE_TICK_MS * scale, 4, 14));
+  const p = eventProfile(name, k, scale, { strong: 0, weak: 0, ms: 0 });
+  if (!(p.strong + p.weak > 0)) return 0;
+  const ms = Math.round(clamp(p.ms * 0.6, 20, 260));
+  if (name === 'pass') return [ms, 60, ms];
+  if (name === 'fail') return [ms, 40, ms, 40, ms];
+  return ms;
+}
+// Speelt af met feature-detectie (iOS-Safari en desktop hebben geen vibrate); nooit een fout naar buiten.
+export function playPhoneVibration(pattern, nav = typeof navigator !== 'undefined' ? navigator : null) {
+  if (!pattern || !nav || typeof nav.vibrate !== 'function') return false;
+  try { return !!nav.vibrate(pattern); } catch (e) { return false; }
+}

@@ -70,7 +70,7 @@ const LABELS = {
   x: { _: 'Mens', trekker: 'Ontkoppelen' }, g: { _: 'Dienst', trekker: 'Aftakas', plane: 'Gestel' }, j: { _: 'Koppeling', coopvraag: 'Ja' },
   // #502: Shift remt in een vliegtuig op de baan; "Rennen" zou daar niets betekenen. V is de filmcamera, maar in de
   // kist is een filmknop tussen de vliegknoppen alleen maar verwarrend: daar dus geen knop.
-  shift: { _: 'Rennen', plane: 'Rem' }, tab: 'Doel', c: 'Koer', v: { _: 'Film', plane: '' }, r: { _: 'Lak', pannenkoek: 'Kaas', trekker: 'Tanken' }, z: 'Zeil vieren', '[': 'Links', ']': 'Rechts', p: 'Alarm',
+  shift: { _: 'Rennen', plane: 'Rem', vehicle: '', vehicleManual: '', bus: '', bike: 'Sprint', motorbike: 'Wheelie' }, tab: 'Doel', c: 'Koer', v: { _: 'Film', plane: '' }, r: { _: 'Lak', pannenkoek: 'Kaas', trekker: 'Tanken' }, z: 'Zeil vieren', '[': 'Links', ']': 'Rechts', p: 'Alarm',
   backspace: { _: 'Stop', vliegschool: 'Terug' }, ',': 'Lager', '.': 'Hoger', s: 'Rem', w: { _: 'Gas', pannenkoek: 'Spek', train: 'Trek' },
   // #151: de vliegschool (#397) leest Enter en de pijlen; de balk noemt ze zoals ze daar werken
   enter: 'Kies', arrowup: 'Vorige', arrowdown: 'Volgende', arrowleft: 'Links', arrowright: 'Rechts',
@@ -110,6 +110,8 @@ const ICONS = {
   Bukken: '<path d="M4 5.5h16"/><path d="M12 9v7"/><path d="M8 12.5l4 4 4-4"/>',
   Gebruik: '<path d="M9 12V6a1.5 1.5 0 0 1 3 0v5"/><path d="M12 11V5a1.5 1.5 0 0 1 3 0v6"/><path d="M15 11V7a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-6 7h-1c-2 0-3.3-1-4.2-2.8L5 12.6a1.6 1.6 0 0 1 2.9-1.3L9 14"/>',
   Instappen: '<path d="M14 4h5v16h-5"/><path d="M4 12h9"/><path d="M9.5 8l4 4-4 4"/>',
+  Sprint: '<circle cx="15" cy="4.5" r="2"/><path d="M13.5 7.5 10 12l3 4-2 5"/><path d="M10 12l4 3 2 5"/><path d="M13 8.5l-4 1-2 3"/><path d="M12.5 9l4 1 3-2.5"/><path d="M3 8h4M2 12h4"/>',
+  Wheelie: '<circle cx="6" cy="17" r="3.5"/><circle cx="18.5" cy="11" r="3.5"/><path d="M6 17l6-1 4-5"/><path d="M12 16l-1.5-6H8"/>',
   Rennen: '<circle cx="15" cy="4.5" r="2"/><path d="M13.5 7.5 10 12l3 4-2 5"/><path d="M10 12l4 3 2 5"/><path d="M13 8.5l-4 1-2 3"/><path d="M12.5 9l4 1 3-2.5"/>',
   Kusje: '<path d="M12 20s-7-4.5-7-9a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 4.5-7 9-7 9z"/>',
   Kaart: '<path d="M3 6.5l6-2 6 2 6-2v13l-6 2-6-2-6 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
@@ -174,7 +176,7 @@ export const TOUCH_ICONS = ICONS;
 const PH_TOUCH = {
   Spring: 'pijl_omhoog', Omhoog: 'pijl_omhoog', Omlaag: 'pijl_omlaag', Hoger: 'pijl_omhoog', Lager: 'pijl_omlaag', Vlieg: 'vliegtuig',
   Stop: 'stop', Start: 'afspelen', Overslaan: 'vooruit', Volgend: 'vooruit', Vuur: 'doel', Doel: 'doel', Richt: 'oog', Gebruik: 'hand',
-  Rennen: 'rennen', Kusje: 'hart', Kaart: 'kaart', Radio: 'muziek', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
+  Rennen: 'rennen', Sprint: 'rennen', Kusje: 'hart', Kaart: 'kaart', Radio: 'muziek', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
   Achteruit: 'pijl_omlaag', Pauze: 'pauze', Meer: 'rooster', Alarm: 'waarschuwing', Noodrem: 'waarschuwing', Toeter: 'geluid', Gas: 'toerental', Film: 'camera',
   OK: 'vinkje', Ja: 'vinkje', Kies: 'vinkje', Nee: 'kruis', Dienst: 'schild', Links: 'pijl_links', Rechts: 'pijl_rechts',
   Linkerhand: 'pijl_links', Rechterhand: 'pijl_rechts', Mens: 'speler', 'Zeil vieren': 'zeilboot',
@@ -201,12 +203,18 @@ const SLOT_SIDE = { plane: { left: 'right', right: 'right' } };
 // [{ slot, action, label, side }] for a situation; slots without a Dutch
 // label (or no action) are left out so the screen stays quiet.
 // Situations where the stick must send no keys (W/S/A/D are game keys there).
-export const stickless = (ctx) => (PAD_MAPS[ctx] || {}).stick === 'none';
+export const stickless = (ctx) => (PAD_MAPS[padCtx(ctx)] || {}).stick === 'none';
+// Situaties die alleen de aanraakbediening kent (de fiets en de motor, 29-11): dezelfde indeling als het voertuig van het pad,
+// met eigen labels (Sprint, Wheelie) in plaats van een Rennen-knop die in een auto niets doet.
+const TOUCH_BASE = { bike: 'vehicle', motorbike: 'vehicle' };
+export const padCtx = (ctx) => TOUCH_BASE[ctx] || ctx;
+// De stick stuurt (alleen zijwaarts) in alle voertuigsituaties; gas en rem zijn knoppen.
+export const stickSteers = (ctx) => (PAD_MAPS[padCtx(ctx)] || {}).stick === 'steer';
 
 export function touchPlan(ctx) {
   // a cutscene: one button, held (Space) like the hold-to-skip of the keyboard
   if (ctx === 'cutscene') return [{ slot: 'a', action: ' ', label: 'Overslaan', side: 'right' }];
-  const map = PAD_MAPS[ctx] || PAD_MAPS.foot;
+  const map = PAD_MAPS[padCtx(ctx)] || PAD_MAPS.foot;
   // De volgorde van de plekken: standaard de vaste rij, voor een situatie met een eigen ruit (het vliegtuig) eerst
   // haar eigen plekken en daarna de rest, zodat geen enkele knop verdwijnt.
   const order = SLOT_ORDER[ctx];
@@ -234,11 +242,11 @@ export function touchPlan(ctx) {
 // #502: de linkerknop van de ruit stond op 184 en kwam met een lang label ("Roer rechts") in portret tegen de
 // minimap aan; 170 houdt ook een label van elf letters vrij van de kaart (touch_situaties_test rekent dat op tien
 // schermen na).
-export const SPOTS_RIGHT = [[24, 110], [104, 40], [104, 180], [170, 110], [30, 240]];
+export const SPOTS_RIGHT = [[24, 110], [104, 40], [104, 180], [170, 110], [30, 226]];
 export const SPOTS_LEFT = [[24, 40], [24, 120], [124, 40], [124, 120]];
 export const BTN_H = 64;
-export const MIN_BTN_PX = 44;
-// #826: de knoppen zijn nooit kleiner dan 44 px, ook als de HUD-schaal lager is.
+export const MIN_BTN_PX = 48;
+// #826 (29-11: 48 px, de maat van een duim): de knoppen zijn nooit kleiner dan 48 px, ook als de HUD-schaal lager is.
 export function touchScale({ width, height }) {
   const s = touchLayout({ width, height }).scale;
   return Math.max(s, MIN_BTN_PX / BTN_H, MIN_BTN_PX / PAUSE_BTN.size, MIN_BTN_PX / MORE_BTN.size);
@@ -300,19 +308,30 @@ export function leftStrip({ width, height }) {
   return Math.ceil((SPOTS_LEFT[1][1] + BTN_H + leftOffset({ width, height }).up) * touchScale({ width, height }));
 }
 
+// De veilige randen (notch, thuisbalk, afgeronde hoeken) in schermpixels { left, right, top, bottom }, omgerekend naar
+// knopeenheden (delen door de knopzoom): de knoppen schuiven er in touch.js en touchRects evenveel voor op. Onbekend of
+// onzin (negatief, NaN) telt als 0.
+export function safeUnits(safe, scale = 1) {
+  const k = scale > 0 ? 1 / scale : 1;
+  const u = (v) => (Number.isFinite(v) && v > 0 ? Math.ceil(v * k) : 0);
+  const sf = safe || {};
+  return { left: u(sf.left), right: u(sf.right), top: u(sf.top), bottom: u(sf.bottom) };
+}
+
 // Screen rectangles (px) of everything in the touch layer for a situation on a
 // screen of width x height: buttons (zoomed by the layout scale, like btnHost),
 // pause and, when the situation has extras, "Meer".
-export function touchRects(ctx, { width, height }) {
+export function touchRects(ctx, { width, height, safe }) {
   const s = touchScale({ width, height });
+  const sf = safeUnits(safe, s);
   const off = leftOffset({ width, height });
   const bar = touchBar(ctx);
   const rects = bar.plan.map(({ b, spot, side }) => {
     const w = Math.max(BTN_MIN_W, Math.round(b.label.length * 8.5 + 20));
-    const x = side === 'right' ? width - (spot[0] + w) * s : (spot[0] + off.right) * s;
-    return { name: b.label, x, y: height - (spot[1] + (side === 'left' ? off.up : 0) + BTN_H) * s, w: w * s, h: BTN_H * s };
+    const x = side === 'right' ? width - (spot[0] + sf.right + w) * s : (spot[0] + sf.left + off.right) * s;
+    return { name: b.label, x, y: height - (spot[1] + sf.bottom + (side === 'left' ? off.up : 0) + BTN_H) * s, w: w * s, h: BTN_H * s };
   });
-  const top = (o, name) => ({ name, x: width - (o.right + o.size) * s, y: o.top * s, w: o.size * s, h: o.size * s });
+  const top = (o, name) => ({ name, x: width - (o.right + sf.right + o.size) * s, y: (o.top + sf.top) * s, w: o.size * s, h: o.size * s });
   rects.push(top(PAUSE_BTN, 'II'));
   if (bar.more.length) rects.push(top(MORE_BTN, 'Meer'));
   return rects;
@@ -362,7 +381,7 @@ export function touchContext(w, { started = true, menuOpen = false, shiftMode = 
   // planeflight.js world.noLookBack zet (Q is in de kist het roer): zonder deze tak werd een vliegtuig als zeilboot
   // behandeld en miste de speler de daling (Ctrl/B). De bus staat er ook, want alleen PAD_MAPS.bus heeft de deuren
   // (O) en het knielen (K) op de bumpers; met de voertuigindeling waren die op aanraak onbereikbaar.
-  if (v) return v.isPlane ? 'plane' : v.isHeli ? 'heli' : w.noLookBack || (v.model && v.model.zeil) ? 'skutsje' : v.farm ? 'trekker' : v.gb && shiftMode !== 'auto' ? 'vehicleManual' : v.isBus ? 'bus' : 'vehicle';
+  if (v) return v.isPlane ? 'plane' : v.isHeli ? 'heli' : w.noLookBack || (v.model && v.model.zeil) ? 'skutsje' : v.farm ? 'trekker' : v.gb && shiftMode !== 'auto' ? 'vehicleManual' : v.isBus ? 'bus' : v.model && v.model.motorbike ? 'motorbike' : v.isBike ? 'bike' : 'vehicle';
   // een bijbaan of tekstpaneel dat de invoer opeist (stagechoice, rechtbank, boa, snackbar: minigameUntil) leest de
   // cijfers 1-4, Tab en Backspace: de minigame-indeling zet die op de D-pad, dus achter "Meer" (#151)
   if (w.minigameUntil > w.time) return 'minigame';
@@ -421,7 +440,7 @@ export function touchLayout({ width = 800, height = 400 } = {}) {
 const MORE_SLOTS = ['up', 'down', 'left', 'right', 'view'];
 export function touchMore(ctx) {
   if (ctx === 'cutscene') return [];
-  const map = PAD_MAPS[ctx] || PAD_MAPS.foot;
+  const map = PAD_MAPS[padCtx(ctx)] || PAD_MAPS.foot;
   const direct = new Set(touchPlan(ctx).map((b) => b.action));
   const out = [];
   const seen = new Set();
@@ -463,3 +482,11 @@ export function leftButtonX({ minimapRight = 0, scale = 1, base = 24, gap = 10 }
   return minimapRight > 0 ? Math.max(base, Math.ceil((minimapRight + gap) / (scale || 1))) : base;
 }
 
+
+// Het schermtoetsenbord (visualViewport) dekt de onderkant van de pagina: hoeveel pixels dat zijn, zodat een tekstveld
+// erboven kan blijven. 0 zonder toetsenbord, bij een onbekende viewport of bij een kleine afwijking (adresbalk).
+export function keyboardInset({ innerHeight = 0, vvHeight = 0, vvOffsetTop = 0 } = {}) {
+  if (!(innerHeight > 0) || !(vvHeight > 0)) return 0;
+  const d = innerHeight - vvHeight - Math.max(0, vvOffsetTop);
+  return d > 120 ? Math.round(d) : 0;
+}
