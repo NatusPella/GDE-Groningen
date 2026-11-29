@@ -14,7 +14,8 @@ import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
 import { radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
-import { noteDevice, onDeviceChange } from './inputdevice.js';
+import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
+import { createSituationFilter } from './controlsituation.js';
 import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEvents, playHaptic, stopHaptic, makeRumbleDriver, driveRumble, rumbleEvent, stopRumble } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { openRadial, closeRadial, radialIsOpen, radialAim, radialStep, radialPage, radialChoose, setRadialRunner, itemKeys } from './actionradial.js';
@@ -159,6 +160,8 @@ function skippableFilmUp() {
   const c = typeof document !== 'undefined' && document.getElementById('cine');
   return !!c && c.classList.contains('active') && c.classList.contains('show-skip');
 }
+
+const situation = createSituationFilter();
 
 function context() {
   // het schermtoetsenbord staat open: zijn eigen indeling (A typt, B wist), ook boven het menu of het wachtscherm
@@ -505,11 +508,12 @@ function poll(now) {
   padIndex = pickPad([...pads].filter(Boolean).map((p) => ({ index: p.index, connected: p.connected, active: anyInput(p) })), padIndex, { sticky: !!(world && world.coop) });
   const pad = padIndex >= 0 ? pads[padIndex] : null;
   if (!pad) { if (active) setActive(false); return; }
+  if (anyInput(pad)) notePadActivity(now);
   if (!active) {
     if (!anyInput(pad)) return;
     setActive(true, pad.id);
   }
-  const nctx = context();
+  const nctx = situation.update(context(), now, !!(world && world.trainDriving)); // tijdens een treinrit pas na een korte rust (controlsituation.js)
   if (nctx !== ctx) {
     releaseAll();
     closeRadial();
