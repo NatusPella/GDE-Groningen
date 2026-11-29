@@ -399,3 +399,4 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [KAART-PERF-22-11.md](<KAART-PERF-22-11.md>) | Kaart-perf: bitmap-schalen tijdens pan/zoom, vaste laag op eigen doek en breedtecache voor labels, met microbench. |
 | [MENU-ONTHULLING-22-11.md](<MENU-ONTHULLING-22-11.md>) | Menu-onthulling: Land en bedrijf, Voetbal, Visboek, percelen en snackwagen verschijnen pas via het verhaal (featurereveal.js). |
 | [OPSLAG-SAVE-VS-GLOBAAL-22-11.md](<OPSLAG-SAVE-VS-GLOBAAL-22-11.md>) | Opslag: welke voortgang bij een save hoort en welke globaal is (savescope.js), met migratie. |
+| [verhaal/TTS-DEKKING-29-11.md](<verhaal/TTS-DEKKING-29-11.md>) | TTS-dekking 29-11: audit van alle gesproken bronnen (`scripts/audio/spraakdekking.mjs`), bevindingen over de stille Jelle- en Rikus-regels en de lijst nog in te spreken ([TTS-ONTBREKEND-29-11.md](<verhaal/TTS-ONTBREKEND-29-11.md>), 74 regels). |
