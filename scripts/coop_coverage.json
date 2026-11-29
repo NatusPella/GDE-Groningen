@@ -1941,7 +1941,11 @@
   },
   {
    "glob": "reportlink",
-   "reden": "Een link die de speler zelf aanklikt en die in zijn eigen browser opent; lokaal per speler, geen spelstaat, niets over het netwerk van het spel (ADR 0055)."
+   "reden": "Een link die de speler zelf aanklikt en die in zijn eigen browser opent; lokaal per speler, geen spelstaat, niets over het netwerk van het spel (ADR 0056)."
+  },
+  {
+   "glob": "goal_compass",
+   "reden": "Alleen het kompas naar het doel in het Overzicht; lokaal beeld, rekent uit positie en doel van de eigen speler."
   },
   {
    "glob": "goaltext",
