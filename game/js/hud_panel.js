@@ -73,6 +73,9 @@ import { storyWaiting, missionOnMap, getGoal } from './goal.js';
 import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, navColor, NAV_ROL, GLYPH } from './navtarget.js';
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
+import { signalNotice, SIGNAL_MS } from './mapsignals.js'; // 29-11: wat de rand en het pling om de minikaart betekenen
+import { uitlegNietMeer, zetUitlegNietMeer } from './uitleg.js';
+import { areaName } from './verkenpunten.js';
 import { enqueueNotice, runNoticeQueue, registerNoticeHold } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
 import { bindSighting, announceSighting, sightingShowing } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
@@ -306,12 +309,34 @@ export function initHud(world) {
   let ontdekT = 0;
   // 22-11: de gloed wacht tot het laadscherm weg is (notifyqueue.js); meerdere streken tegelijk worden één gloed
   runNoticeQueue();
-  onStreekOntdekt(() => {
+  // 29-11: de gele rand betekent niets zonder tekst ("dat snapt niemand"): naast de kaart staat 4 s "Nieuwe streek ontdekt: <naam>", de
+  // eerste keer met een regel erbij die rand en pling uitlegt (mapsignals.js). De tekst gaat mee met de gloed en blijft ook zonder animatie.
+  const mmSignaal = document.createElement('div');
+  mmSignaal.className = 'hud-mm-signaal';
+  mmSignaal.setAttribute('role', 'status');
+  mmSignaal.setAttribute('aria-live', 'polite');
+  mmSignaal.hidden = true;
+  mmSignaal.innerHTML = '<b></b><small></small>';
+  root.appendChild(mmSignaal);
+  let signaalT = 0;
+  const uitlegOpslag = { gezien: (id) => uitlegNietMeer(id), zet: (id) => zetUitlegNietMeer(id) };
+  onStreekOntdekt((ev) => {
     enqueueNotice('discovery', {
       key: 'minimap-ontdek',
       text: 'Je ontdekt een nieuwe streek',
       duration: 0, // #1415: de gloed op de minimap is geen tekst en neemt het slot niet in: de naam komt als ontdekmelding bovenin beeld
       show: () => {
+        let naam = '';
+        try { naam = ev && ev.area ? areaName(ev.area) : ''; } catch (e) { naam = ''; }
+        const m = signalNotice('streek', naam, uitlegOpslag);
+        if (m) {
+          mmSignaal.firstChild.textContent = m.text;
+          mmSignaal.lastChild.textContent = m.extra;
+          mmSignaal.lastChild.hidden = !m.extra;
+          mmSignaal.hidden = false;
+          clearTimeout(signaalT);
+          signaalT = setTimeout(() => { mmSignaal.hidden = true; }, SIGNAL_MS);
+        }
         mmWrap.classList.add('ontdek');
         clearTimeout(ontdekT);
         ontdekT = setTimeout(() => mmWrap.classList.remove('ontdek'), MM_ONTDEK_MS);

@@ -2131,6 +2131,10 @@
    "reden": "Bewaart de toetsenbordfocus in een menu op dit apparaat; lokaal."
   },
   {
+   "glob": "mapsignals",
+   "reden": "De betekenis van de rand, het pling en de pijlen rond de minikaart (register, tekst en legenda): puur en lokaal per speler, geen netwerkverkeer; een gast en de opener zien elk hun eigen ontdekkingen, tekst en eerste-keer-uitleg (de uitleg-opslag van dit apparaat)."
+  },
+  {
    "glob": "notifydirector",
    "reden": "Het ritme van de meldingen op dit apparaat (categorieen, tussentijden, logboek): per speler lokaal, geen netwerkverkeer; de instelling Meldingen is van de speler zelf."
   },

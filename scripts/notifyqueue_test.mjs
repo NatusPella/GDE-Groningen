@@ -283,7 +283,7 @@ ok(KINDS.achievement.expires === false && KINDS.discovery.merge === true, 'soort
 // ---- bedrading in de bronnen ----
 const sink = (file, re, name) => ok(re.test(read(file)), name);
 const hud = read('game/js/hud_panel.js');
-ok(/onStreekOntdekt\(\(\) => \{\s*enqueueNotice\('discovery'/.test(hud) && hud.includes("from './notifyqueue.js'"), 'de gloed van de minimap loopt via de wachtrij');
+ok(/onStreekOntdekt\(\((?:ev)?\) => \{\s*enqueueNotice\('discovery'/.test(hud) && hud.includes("from './notifyqueue.js'"), 'de gloed van de minimap loopt via de wachtrij');
 ok(/enqueueNotice\('radio'/.test(hud), 'de radiokaart loopt via de wachtrij');
 const mv = read('game/js/mapview.js');
 ok(/enqueueNotice\('reveal'/.test(mv) && /ignore: \['screen'\]/.test(mv), 'de kaartonthulling loopt via de wachtrij (negeert alleen het kaartscherm)');
