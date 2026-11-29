@@ -115,7 +115,11 @@ def api_key():
 
 
 def say_of(l):
-    """The text a job is voiced with: its Gronings spoken version, or as written for lang 'own'/'nl'."""
+    """The text a job is voiced with: its Gronings spoken version, or as written for lang 'own'/'nl'.
+
+    Dialect fallback (29-11): when Gronings spoken text is missing, uses standard Dutch (original text)
+    and marks the job for later dialect recording.
+    """
     global _SPOKEN
     t = l.get('say', l['text'])
     lang = l.get('lang', LANG)
@@ -125,7 +129,9 @@ def say_of(l):
     if _SPOKEN is None:
         _SPOKEN = json.load(open(os.path.join(REPO, 'scripts', 'gronings_spoken.json'), encoding='utf-8'))
     if t not in _SPOKEN:
-        raise KeyError('no Gronings spoken text in scripts/gronings_spoken.json for: ' + t)
+        # Dialect fallback: use original text, will be logged as dialect-nog-te-doen in logged()
+        l['_dialect_fallback'] = True
+        return t
     return _SPOKEN[t]
 
 
@@ -245,7 +251,11 @@ def save_log(folder, log):
 
 
 def logged(l, src, style, post):
-    return {'src': src, 'model': CURRENT, 'via': PROVIDER, 'lang': l.get('lang', LANG), 'voice': l['voice'], 'input': say_of(l), 'style': style, 'post': post, 'date': datetime.date.today().isoformat()}
+    entry = {'src': src, 'model': CURRENT, 'via': PROVIDER, 'lang': l.get('lang', LANG), 'voice': l['voice'], 'input': say_of(l), 'style': style, 'post': post, 'date': datetime.date.today().isoformat()}
+    # Mark dialect fallback clips for later re-recording with proper Gronings
+    if l.get('_dialect_fallback'):
+        entry['dialect-nog-te-doen'] = 'standaard-Nederlands ingesproken'
+    return entry
 
 
 def current(log, key, dst, lang=LANG):
