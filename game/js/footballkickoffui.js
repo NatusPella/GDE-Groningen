@@ -29,7 +29,7 @@ export function schermHtml(m, cursorId = null) {
   if (!m) return '';
   let body = '';
   if (m.stap === 'kaart') {
-    body = `<div class="vbs-duel" role="group" aria-label="${esc(m.titel)}">${team(m.thuis)}<span class="vbs-tegen">tegen</span>${team(m.uit)}</div>` +
+    body = `<div class="vbs-duel" role="group" aria-label="${esc(m.thuis.naam)} tegen ${esc(m.uit.naam)}">${team(m.thuis)}<span class="vbs-tegen">tegen</span>${team(m.uit)}</div>` +
       `<p class="vbs-wat">${esc(m.wat)}</p><p class="vbs-samen">${esc(m.samenvatting)}</p>` +
       `<dl class="vbs-regels">${m.regels.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.waarde)}</dd></div>`).join('')}</dl>` +
       (m.notitie ? `<p class="vbs-notitie">${esc(m.notitie)}</p>` : '') + knoppen(m.knoppen, cursorId);

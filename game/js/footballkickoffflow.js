@@ -164,7 +164,7 @@ export function kaartModel(v, ctx) {
   ];
   if (ctx.record) regels.push({ sleutel: 'record', label: 'Record', waarde: String(ctx.record).replace(/^Record:\s*/i, '') });
   return {
-    stap: 'kaart', eyebrow: 'Voetbal in de Euroborg', titel: `${ctx.thuis.naam} - ${ctx.uit.naam}`, wat, samenvatting: samenvatting(v), regels,
+    stap: 'kaart', eyebrow: 'Voetbal in de Euroborg', titel: 'Klaar voor de aftrap?', wat, samenvatting: samenvatting(v), regels,
     thuis: ctx.thuis, uit: ctx.uit,
     notitie: ctx.tessa ? String(ctx.tessa) : '',
     knoppen: [{ id: 'ok', label: 'Aftrap', primair: true }, { id: 'aanpassen', label: 'Aanpassen' }, { id: 'uitleg', label: 'Uitleg' }, { id: 'terug', label: 'Terug' }],
