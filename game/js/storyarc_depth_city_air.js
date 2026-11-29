@@ -3,7 +3,7 @@
 // bijbaan, een wedstrijd van de voetbalcarrière of heli-vluchten (telling 'vlucht': het aantal heli-ritten van de speler, achievements stat heliRuns);
 // de rest zijn korte reisscènes die de nieuwe bijfiguren (wijkagent Tjeerd Bolhuis en agent Joost Ensing, uit de gatenlijst VERHAAL-GATEN-29-11) en de
 // motieven (de koelkastlijst WIE KAN WAT, de koeienbel van Oom Hindrik) op hun plek zetten. De scènes staan in docs/verhaal/nieuw/09-script-diepte-stad-lucht.md,
-// de regie in cutscenes_diepte_stad_lucht.js, de gesproken regels die nog opgenomen moeten worden in docs/verhaal/TTS-NIEUW-29-11-diepte-stad-lucht.md.
+// de regie in cutscenes_depth_city_air.js, de gesproken regels die nog opgenomen moeten worden in docs/verhaal/TTS-NIEUW-29-11-diepte-stad-lucht.md.
 //
 // Saves: alles `added: true` zonder beloning, kosten, `loopbanen` of `unlocks` (de poort en de geldkromme veranderen niet); de blokken staan achter een
 // bestaande stap (storyarc_nieuw.js splitst ze er achter in, zoals LOOPBAAN_BLOKKEN). Een oude save voorbij het invoegpunt telt ze als gedaan (storyarc.js stepDone).

@@ -9,7 +9,7 @@
 // krijgt de doelen via het EXTRA-bericht). Niets hiervan wordt opgeslagen.
 
 import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
-import { DIEPTE_DOEL } from './storyarc_diepte_stad_lucht.js';
+import { DIEPTE_DOEL } from './storyarc_depth_city_air.js';
 import { U40_DOEL } from './u40_kennismaking_data.js';
 
 export const MAX_DOEL = 44;

@@ -1,6 +1,6 @@
 // De regie van de scènes van de verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, 40-uurbrief): tien reisscènes bij d10x-tjeerd, d10x-wijkronde, d10x-koelkast,
 // d10x-avond, d11x-eieren, d11x-lijn, d16x-route, d16x-hindrik, dlx-windwijzer en dlx-brevet (docs/verhaal/nieuw/09-script-diepte-stad-lucht.md, stappen in
-// storyarc_diepte_stad_lucht.js). Zelfde formaat als cutscenes_u40_h4h11h12.js: vaste plek `place` ({ at, facing }) op een plek die in eerdere scènes al tegen de
+// storyarc_depth_city_air.js). Zelfde formaat als cutscenes_u40_h4h11h12.js: vaste plek `place` ({ at, facing }) op een plek die in eerdere scènes al tegen de
 // OSM-tegels is gecontroleerd (de flat, de Euroborg, de Noorderhaven, de Grote Markt, de Vismarkt, het dorpsplein van Warffum, de weide bij Eelde), mensen met plek en richting,
 // props uit het register, een camera die de spreker van voren toont. Maten zijn lokaal aan de plek: f vooruit (langs `facing`), s links (m).
 // scripts/regie_diepte_stad_lucht_test.mjs bewaakt dat elke beat zijn regel vindt. Nog niet in beeld bekeken (geen Electron in deze ronde).

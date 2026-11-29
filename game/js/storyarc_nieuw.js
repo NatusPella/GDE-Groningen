@@ -628,8 +628,8 @@ export const STEPS = [
 // De loopbaanhoofdstukken H6, H7, H8 en H10 als speelbare diensten (storyarc_loopbanen.js): elk blok komt achter zijn bestaande stap.
 for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 import { LOOPBAAN_BLOKKEN } from './storyarc_loopbanen.js';
-// De verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, storyarc_diepte_stad_lucht.js): elk blok komt achter zijn bestaande stap.
-import { DIEPTE_BLOKKEN } from './storyarc_diepte_stad_lucht.js';
+// De verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, storyarc_depth_city_air.js): elk blok komt achter zijn bestaande stap.
+import { DIEPTE_BLOKKEN } from './storyarc_depth_city_air.js';
 for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
 // what Tammo and Tessa are after, per part ("Wat weten we?")

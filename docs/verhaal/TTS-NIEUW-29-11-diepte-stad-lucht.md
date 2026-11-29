@@ -1,6 +1,6 @@
 # Nieuwe regels voor stem: verdieping stad en lucht (29-11, 40-uurbrief)
 
-Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd en geen bestaande regel is gewijzigd. De stemronde (de coördinator, via OpenRouter) pakt deze regels op; tot die er is leest de speler ze als ondertitel (`textOnly`, de bestaande markering 'nog niet ingesproken'). Bron: `docs/verhaal/nieuw/09-script-diepte-stad-lucht.md`, scènes in `game/storydata/script.json`, regie in `game/js/cutscenes_diepte_stad_lucht.js`.
+Door de bouw genoteerd, niet ingesproken (alleen regels zonder bestaande opname; een regel die al een opname heeft, zoals Tammo en Tessa die bestaande zinnen herhalen, staat er niet bij): er is geen audio gegenereerd en geen bestaande regel is gewijzigd. De stemronde (de coördinator, via OpenRouter) pakt deze regels op; tot die er is leest de speler ze als ondertitel (`textOnly`, de bestaande markering 'nog niet ingesproken'). Bron: `docs/verhaal/nieuw/09-script-diepte-stad-lucht.md`, scènes in `game/storydata/script.json`, regie in `game/js/cutscenes_diepte_stad_lucht.js`.
 
 **Nieuwe stemmen (keuze bij de stemronde):** Wijkagent Bolhuis, Agent Joost. Bestaande stemmen: Tammo, Tessa, Hilbrand, Geesje, Oma Trijntje, Oom Hindrik, Tante Aaltje, Gerlof Hamminga.
 
@@ -11,7 +11,6 @@ Plek: Stad, Paddepoel, voor de flat. Kanaal: stem (geen telefoon of radio).
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
 | d10x-tjeerd#01 | Wijkagent Bolhuis | Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers in het zwart. | traag, rustig, warm, Gronings niveau 2; "Ik heb niks gezien" droog en zonder klem |
-| d10x-tjeerd#02 | Tammo | Moi. | droog, kort, bestaande stem |
 | d10x-tjeerd#03 | Wijkagent Bolhuis | Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier. | traag, rustig, warm, Gronings niveau 2; "Ik heb niks gezien" droog en zonder klem |
 | d10x-tjeerd#04 | Tessa | Dat klinkt vervelend. | helder, standaard Nederlands, bestaande stem |
 | d10x-tjeerd#05 | Wijkagent Bolhuis | Het is rustig geweest. Ik heb niks gezien. | traag, rustig, warm, Gronings niveau 2; "Ik heb niks gezien" droog en zonder klem |
@@ -30,7 +29,6 @@ Plek: Stad, Paddepoel, de straat. Kanaal: stem (geen telefoon of radio).
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
 | d10x-wijkronde#01 | Wijkagent Bolhuis | Dit is een hesje. Daarmee schrijf je wat ik niet wil schrijven. | traag, rustig, warm, Gronings niveau 2; "Ik heb niks gezien" droog en zonder klem |
-| d10x-wijkronde#02 | Tessa | Wat moeten we doen? | helder, standaard Nederlands, bestaande stem |
 | d10x-wijkronde#03 | Wijkagent Bolhuis | Lopen. Kijken. Schrijven alleen als het moet. De rest is een praatje. | traag, rustig, warm, Gronings niveau 2; "Ik heb niks gezien" droog en zonder klem |
 | d10x-wijkronde#04 | Tammo | Een praatje. | droog, kort, bestaande stem |
 | d10x-wijkronde#05 | Wijkagent Bolhuis | Een goed praatje scheelt drie bonnen. Nou, twee. | traag, rustig, warm, Gronings niveau 2; "Ik heb niks gezien" droog en zonder klem |
@@ -45,7 +43,6 @@ Plek: Stad, Paddepoel, voor de flat. Kanaal: stem (geen telefoon of radio).
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
 | d10x-koelkast#01 | Tessa | Ik heb een kolom bij gemaakt. | helder, standaard Nederlands, bestaande stem |
-| d10x-koelkast#02 | Tammo | Samen. | droog, kort, bestaande stem |
 | d10x-koelkast#03 | Tessa | Wie kan wat. Jij kunt rijden en ik kan voetballen. | helder, standaard Nederlands, bestaande stem |
 | d10x-koelkast#04 | Tammo | En samen? | droog, kort, bestaande stem |
 | d10x-koelkast#05 | Tessa | Samen kunnen we nog niks. Dat is de bedoeling. | helder, standaard Nederlands, bestaande stem |
@@ -63,7 +60,6 @@ Plek: Stad, de Euroborg. Kanaal: stem (geen telefoon of radio).
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
 | d10x-avond#01 | Hilbrand | Je staat op links. Dat zeg ik alleen, ik schrijf het pas na afloop. | bestaande stem |
-| d10x-avond#02 | Tessa | Dat weet ik. | helder, standaard Nederlands, bestaande stem |
 | d10x-avond#03 | Tammo | Water. Jassen. Een plek voor u. | droog, kort, bestaande stem |
 | d10x-avond#04 | Hilbrand | Een plek voor mij? Dat is nieuw. | bestaande stem |
 | d10x-avond#05 | Tammo | Op de eerste rij, naast de coach. | droog, kort, bestaande stem |
@@ -133,7 +129,6 @@ Plek: Stad, Vismarkt. Kanaal: stem (geen telefoon of radio).
 | d16x-hindrik#03 | Oom Hindrik | Hij hing aan de beste koe van Zeldenrust. Vijftien jaar. Ze heette Greet. | bestaande stem, traag, vriendelijk |
 | d16x-hindrik#04 | Tante Aaltje | Hij wilde mee naar het Ontzet. Ik zei dat de koe niet mee kon. | bestaande stem, droog |
 | d16x-hindrik#05 | Oom Hindrik | Rinkel hem straks. Dan weten ze dat Zeldenrust er is. | bestaande stem, traag, vriendelijk |
-| d16x-hindrik#06 | Tammo | Dat klinkt als thuis. | droog, kort, bestaande stem |
 | d16x-hindrik#07 | Tante Aaltje | Luid, en iedereen kijkt. | bestaande stem, droog |
 | d16x-hindrik#08 | Tessa | Komt u kijken? | helder, standaard Nederlands, bestaande stem |
 | d16x-hindrik#09 | Oom Hindrik | Aaltje heeft een stoel. Ik zit achteraan en ik zie alles. | bestaande stem, traag, vriendelijk |
@@ -168,4 +163,4 @@ Plek: Lucht, Eelde. Kanaal: stem (geen telefoon of radio).
 
 ## Totaal
 
-92 regels, 3826 tekens, ca. 255 seconden gesproken tekst (15 tekens per seconde). Daarvan de regels van Wijkagent Bolhuis en Agent Joost hebben een nieuwe stem nodig; de rest gebruikt bestaande stemmen. Na de opnameronde: `node scripts/build_story_data.mjs`, de spraakdekking-baseline terugzetten en `node scripts/voice_coverage.mjs --quiet`.
+87 regels, 3764 tekens, ca. 251 seconden gesproken tekst (15 tekens per seconde). Daarvan de regels van Wijkagent Bolhuis en Agent Joost hebben een nieuwe stem nodig; de rest gebruikt bestaande stemmen. Na de opnameronde: `node scripts/build_story_data.mjs`, de spraakdekking-baseline terugzetten en `node scripts/voice_coverage.mjs --quiet`.

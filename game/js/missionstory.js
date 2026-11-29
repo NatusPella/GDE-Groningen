@@ -36,7 +36,7 @@ import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_u40_h4h11h12.js';
-import './cutscenes_diepte_stad_lucht.js'; // verdieping H10, H11, H16 en Lucht (29-11)
+import './cutscenes_depth_city_air.js'; // verdieping H10, H11, H16 en Lucht (29-11)
 import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';

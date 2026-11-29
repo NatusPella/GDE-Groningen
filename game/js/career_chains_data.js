@@ -59,7 +59,7 @@ const ROWS = [
   ['overig', 'h3x-labelwerk', K, 'energielabels: klusbaan'],
   ['bezig', 'h3x-verkenwest', K, 'extra verkenning: de westkant en de singel'],
   ['bezig', 'h3x-verkenpad', K, 'extra verkenning: Paddepoel en omstreken'],
-  // Lucht (29-11, storyarc_diepte_stad_lucht.js): de keten van de loopbaan Lucht, heli-vluchten vanaf het UMCG; de vliegschool is de kennismaking
+  // Lucht (29-11, storyarc_depth_city_air.js): de keten van de loopbaan Lucht, heli-vluchten vanaf het UMCG; de vliegschool is de kennismaking
   ['lucht', 'dlx-windwijzer', H, 'Gerlof en vliegschool De Windwijzer: de kennismaking met de lucht'],
   ['lucht', 'dlx-vliegles', K, 'de eerste vliegles: twee vluchten met Dijkstra'],
   ['lucht', 'dlx-ambulance', K, 'ambulancevluchten voor de traumaheli'],

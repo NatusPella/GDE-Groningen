@@ -1,10 +1,10 @@
-// Migratie van de verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, game/js/storyarc_diepte_stad_lucht.js): achttien nieuwe stappen met de voorvoegsels d10x-, d11x-, d16x- en dlx-.
+// Migratie van de verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, game/js/storyarc_depth_city_air.js): achttien nieuwe stappen met de voorvoegsels d10x-, d11x-, d16x- en dlx-.
 // Een save van vlak vóór deze stappen raakt niets kwijt, loopt nooit vast en speelt niets opnieuw: wat hij nog voor zich had speelt hij (ook de nieuwe stappen), wat hij voorbij was telt als
 // gedaan, zonder beloning, kosten of vlag. Een nieuw spel loopt alle stappen door in de volgorde van STEPS; de Lucht-stappen dlx- zijn keten (alleen de vliegschool is hoofdlijn).
 // node scripts/storymigratie_diepte_stad_lucht_test.mjs
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf } from '../game/js/storyarc.js';
-import { DIEPTE_IDS } from '../game/js/storyarc_diepte_stad_lucht.js';
+import { DIEPTE_IDS } from '../game/js/storyarc_depth_city_air.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { isChainStep } from '../game/js/career_chains_data.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';

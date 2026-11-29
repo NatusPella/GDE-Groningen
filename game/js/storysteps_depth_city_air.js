@@ -1,6 +1,6 @@
-// Het plan (storysteps.js) van de achttien stappen van de verdieping van H10, H11, H16 en de loopbaan Lucht (storyarc_diepte_stad_lucht.js, 29-11): per stap het doel,
+// Het plan (storysteps.js) van de achttien stappen van de verdieping van H10, H11, H16 en de loopbaan Lucht (storyarc_depth_city_air.js, 29-11): per stap het doel,
 // de dagboekregel en wat de speler daarna weet. Data en niets anders; storysteps.js voegt elke stap achter zijn voorganger in de speelvolgorde in.
-// Samen spelen: een stap is per speler (#429); zie storyarc_diepte_stad_lucht.js.
+// Samen spelen: een stap is per speler (#429); zie storyarc_depth_city_air.js.
 const p = (after, id, ch, area, goal, fn, figure, knows) => ({ after, step: { id, ch, area, goal, fn, figure, knows } });
 
 export const DIEPTE_PLAN = [
