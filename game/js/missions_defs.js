@@ -331,7 +331,7 @@ export function buildDefsNaMuseum({ walk, drive }) {
         { kind: 'board', label: 'Stap in de auto', say: 'Jelmer heeft zijn auto laten staan. Instappen, ze rijden weg!' },
         {
           kind: 'chase', label: 'Stop de Escapade', say: 'Achter ze aan! Ram hem tot hij stilstaat, voordat hij op de trein staat. Niet op Tammo\'s auto schieten, hè!',
-          vehicle: identityModel('escapade', { maxSpeed: 50, accel: 6, brake: 22, turnRate: 3.2 }),
+          vehicle: identityModel('held_auto', { maxSpeed: 50, accel: 6, brake: 22, turnRate: 3.2 }),
           hero: true, name: 'De Escapade', lead: 45, hits: 60, health: 170, flee: [-2595.05, 746.7], cruise: 16.5, escape: 380, time: 50,
           toTrain: true, loaded: 'Ze rijden de Escapade zo de goederentrein op! Die gaat naar Ljouwert.', late: 'Te laat: de Escapade staat al op de goederentrein naar Ljouwert!',
           meter: 'Escapade', clock: 'trein', half: 'Hij slingert! Durk krijgt de zenuwen.',

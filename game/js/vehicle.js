@@ -105,7 +105,7 @@ export const MACHINE_MODELLEN = {
 export const POLICE_MODEL ={ name: 'police', len: 4.3, wid: 1.8, maxSpeed: 55, accel: 11, brake: 20, turnRate: 2.8, color: '#1c1c1c' };
 // De snackwagen Tam & Tes (pg_foodtruck.js, postgame.js en de cutscenes van het slot, cutscenehost.js): de blauwe foodtruck.
 export const FOODTRUCK_MODEL = identityModel('snackwagen'); // vehicle_identity.js: één bron
-export const HERO_CAR_MODEL = identityModel('escapade'); // vehicle_identity.js: één bron
+export const HERO_CAR_MODEL = identityModel('held_auto'); // vehicle_identity.js: één bron
 
 const BIKE_MODELS = [
   { name: 'bike', len: 1.75, wid: 0.5, maxSpeed: 6.2, accel: 3.2, brake: 6, turnRate: 4.6, color: '#1c1c1c', rider: '#2f5c8a' },

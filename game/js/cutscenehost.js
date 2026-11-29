@@ -133,7 +133,7 @@ function heroScene(w) {
   return { heroColor: color, look };
 }
 function vehicleModel(src, hero = null) {
-  if (src.identity === 'escapade') return sceneModel('escapade', { heroColor: hero && hero.heroColor });
+  if (src.identity === 'held_auto') return sceneModel('held_auto', { heroColor: hero && hero.heroColor });
   if (src.model) return { ...src.model };
   if (src.vehicle === 'foodtruck') return { ...FOODTRUCK_MODEL };
   if (src.vehicle === 'midibus') return { ...MIDIBUS_MODEL }; // de streekbus van Dries (H7): de buurtbus van de wereld
@@ -150,7 +150,7 @@ function worldProp(src, w = null) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.shared = true; } }); // geometries are the world's cache: never disposed here
     return g;
   }
-  const hero = src.identity === 'escapade' ? heroScene(w) : null;
+  const hero = src.identity === 'held_auto' ? heroScene(w) : null;
   const g = buildVehicleMesh({ id: 'cut-prop-' + (propVehicleN++ % 64), model: vehicleModel(src, hero), look: hero && hero.look && Object.keys(hero.look).length ? hero.look : undefined, isBike: src.vehicle === 'bike', health: 100 });
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.shared = true; } }); // geometries are the world's cache: never disposed here
   return g;

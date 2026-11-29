@@ -12,7 +12,7 @@ import { CUTSCENE_PROPS } from './propregister.js';
 import { identityModel } from './vehicle_identity.js';
 
 export const PROP_SOURCES = {
-  auto: { vehicle: 'escort', identity: 'escapade' }, // de Escapade (HERO_CAR_MODEL): de scène toont de lak en de tuning van de speler (cutscenehost.js)
+  auto: { vehicle: 'escort', identity: 'held_auto' }, // de Escapade (HERO_CAR_MODEL): de scène toont de lak en de tuning van de speler (cutscenehost.js)
   bestelbus: { vehicle: 'van', color: '#e8e6e0' },
   bakkie: { vehicle: 'van', identity: 'berend_bakkie', model: identityModel('berend_bakkie') }, // Berends bakkie: hetzelfde model als het missievoertuig van M01 (vehicle_identity.js, #1437)
   trekker: { vehicle: 'tractor' },

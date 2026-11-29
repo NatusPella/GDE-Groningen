@@ -1,10 +1,10 @@
 // Voertuigidentiteit: één bron per verhaalvoertuig (eigenaar 29-11: "voertuigen tussen de cutscene en de echte wereld zijn soms
-// verschillend qua kleur"). Een identiteit is "dat voertuig" in het verhaal (Berends bakkie, de Escapade, Jelles trekker-limo, de
+// verschillend qua kleur"). Een identiteit is "dat voertuig" in het verhaal (Berends bakkie, de held-auto, Jelles trekker-limo, de
 // tankwagen van Us Mem Vet, de snackwagen, de streekbus): scène (cutscenemodels.js PROP_SOURCES), missie (missions*.js), verkeer en
 // speciale scènes (intromontage.js, trailer.js, missionstory.js) halen model en kleur hier, nooit uit een eigen letterlijke waarde.
 // Wat willekeurig is (verkeer, geparkeerde auto's, een generieke bestelbus) heeft geen identiteit en blijft willekeurig.
 // Pure data, Node-safe, zonder THREE (vehicle.js, trafficfleet.js en de tests importeren dit). Voor wie het voertuig van de speler is
-// (de Escapade) volgt de scène de echte staat: sceneModel(id, { heroColor }) en sceneLook (zie cutscenehost.js).
+// (de held-auto) volgt de scène de echte staat: sceneModel(id, { heroColor }) en sceneLook (zie cutscenehost.js).
 // Samen spelen: alleen een model; elke speler ziet dezelfde identiteit in zijn eigen scène. Geen protocolwijziging: de voertuigstaat
 // (kleur, look) is al wat de gast ontvangt.
 import { BEREND_BAKKIE } from './berend_bakkie.js';
@@ -14,9 +14,9 @@ const freeze = (o) => Object.freeze(o);
 export const IDENTITIES = freeze({
   // Berends bakkie (M01, #1437): de kleur staat vast, een verkeersbestelbus krijgt een willekeurige
   berend_bakkie: freeze({ naam: 'Berends bakkie', prop: 'bakkie', model: BEREND_BAKKIE }),
-  // De Fjord Escapade: het voertuig van de speler (kleur en tuning: speler: true). model = de fabrieksstaat (HERO_CAR_MODEL in vehicle.js
+  // De Held-auto van Tammo: het voertuig van de speler (kleur en tuning: speler: true). model = de fabrieksstaat (HERO_CAR_MODEL in vehicle.js
   // moet hiermee overeenkomen, scripts/vehicle_identity_test.mjs); de scène toont de kleur en het uiterlijk van de speler.
-  escapade: freeze({ naam: 'Fjord Escapade', prop: 'auto', speler: true, model: freeze({ name: 'escort', len: 4.0, wid: 1.65, maxSpeed: 50, accel: 8, brake: 25, turnRate: 3.4, color: '#a11f1f' }) }),
+  held_auto: freeze({ naam: 'Held-auto van Tammo', prop: 'auto', speler: true, model: freeze({ name: 'escort', len: 4.0, wid: 1.65, maxSpeed: 50, accel: 8, brake: 25, turnRate: 3.4, color: '#a11f1f' }) }),
   // Jelles trekker-limo (missies, achtervolgingen, de intro, de trailer): één zwart
   jelle_limo: freeze({ naam: 'Trekker-limo van Jelle', prop: 'limo', model: freeze({ name: 'trekkerlimo', len: 5.6, wid: 2.0, maxSpeed: 40, accel: 7, brake: 14, turnRate: 2.1, color: '#1b1c1f' }) }),
   // De tankwagen van Us Mem Vet (M07, de opening, de trailer, de cutscenes)

@@ -24,7 +24,7 @@ for (const [id, e] of Object.entries(I.IDENTITIES)) {
   ok(I.identityOfProp(e.prop) === id, `${id}: prop -> identiteit`);
 }
 // 2. de wereldconstanten komen uit het register
-ok(same(V.HERO_CAR_MODEL, I.IDENTITIES.escapade.model), 'HERO_CAR_MODEL = escapade');
+ok(same(V.HERO_CAR_MODEL, I.IDENTITIES.held_auto.model), 'HERO_CAR_MODEL = escapade');
 ok(same(V.FOODTRUCK_MODEL, I.IDENTITIES.snackwagen.model), 'FOODTRUCK_MODEL = snackwagen');
 ok(same(TF.MIDIBUS_MODEL, I.IDENTITIES.streekbus.model), 'MIDIBUS_MODEL = streekbus');
 ok(same(PR.VOERTUIG_REGISTER.trekkerlimo.model, I.IDENTITIES.jelle_limo.model), 'propregister: de limo is Jelles limo');
@@ -32,9 +32,9 @@ ok(same(PR.VOERTUIG_REGISTER.tankwagen.model, I.IDENTITIES.vettruck.model), 'pro
 // 3. een scène-prop met een eigen model (een verhaalvoertuig) heeft altijd een identiteit
 for (const [kind, src] of Object.entries(CM.PROP_SOURCES)) if (src.vehicle && src.model) ok(!!src.identity && !!I.IDENTITIES[src.identity], `scène-voertuig ${kind} heeft een identiteit`);
 // 4. het speler-voertuig: de scène volgt de lak van de speler, een ongeldige kleur valt terug
-ok(I.sceneModel('escapade', { heroColor: '#2255aa' }).color === '#2255aa', 'Escapade in de scène heeft de gespoten kleur');
-ok(I.sceneModel('escapade', {}).color === '#a11f1f', 'Escapade zonder verf heeft de fabriekslak');
-ok(I.sceneModel('escapade', { heroColor: 'rood' }).color === '#a11f1f', 'ongeldige kleur valt terug');
+ok(I.sceneModel('held_auto', { heroColor: '#2255aa' }).color === '#2255aa', 'held-auto in de scène heeft de gespoten kleur');
+ok(I.sceneModel('held_auto', {}).color === '#a11f1f', 'held-auto zonder verf heeft de fabriekslak');
+ok(I.sceneModel('held_auto', { heroColor: 'rood' }).color === '#a11f1f', 'ongeldige kleur valt terug');
 ok(I.sceneModel('jelle_limo', { heroColor: '#2255aa' }).color === I.IDENTITIES.jelle_limo.model.color, 'alleen het speler-voertuig volgt de speler');
 ok(I.sceneModel('bestaat_niet') === null, 'onbekende identiteit geeft null');
 // 5. missies mogen alleen prestaties bijstellen
