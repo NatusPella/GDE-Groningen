@@ -9,7 +9,7 @@ import { requestRespawn } from './world.js';
 import { hoofdspeler } from './players.js';
 import { teamActor, groepsActeurs } from './stagegroep.js';
 import { createDodge, wavesDueFor, waveBikes, passTick, noteDodge, noteHit, segmentStart, tempoTick, extraWave, halfwayDue, hudLine, DODGE_HINT, DODGE } from './fatbikedodge.js';
-import { FLOW, planRide, createStream, streamTick } from './fatbikeroute.js';
+import { FLOW, planRide, createStream, streamTick } from './fatbikeplanner.js';
 
 const BIKE_TOUCH_RADIUS = 1.15;
 const BIKE_HIT_GRACE = 2.5;
@@ -68,7 +68,7 @@ function spawnLaneBike(world, def, dir, s0 = null, spec = null, ride = null) {
   const pl = !ride && s0 == null && g.len > 220 ? laneProject(g, eigen.x, eigen.y).s : null;
   const s = s0 ?? (pl != null ? clamp(pl + dir * -(45 + Math.random() * 30), 0, g.len) : dir > 0 ? 0 : g.len);
   const q = laneAt(g, s);
-  // never out of thin air on top of the player (a ride was planned at a fair distance from its player already, fatbikeroute.js)
+  // never out of thin air on top of the player (a ride was planned at a fair distance from its player already, fatbikeplanner.js)
   if (!ride && dist(q.x, q.y, eigen.x, eigen.y) < 12) return null;
   const hw = ride ? ride.hw : LANE_HALF;
   const lat = spec ? clamp(spec.lat * (hw / LANE_HALF), -hw, hw) : (Math.random() * 2 - 1) * hw;
@@ -106,7 +106,7 @@ function startLane(world, def) {
   state().dodge = def.dodge ? createDodge(g.len, def.dodgeSeed || 808) : null;
   state().dodgeDef = def.dodge ? def : null;
   if (state().dodge) world.addMessage(DODGE_HINT, 5, { key: 'fat-uitleg' });
-  state().stream = {}; // per speler te voet een eigen stroom (fatbikeroute.js), zodat wegblijven van de baan niet helpt
+  state().stream = {}; // per speler te voet een eigen stroom (fatbikeplanner.js), zodat wegblijven van de baan niet helpt
   if (state().dodge) return; // de fietsen komen op de weg waar de speler loopt, niet op de vaste baan
   for (let s = 10, dir = -1; s < Math.min(g.len, 120); s += 11 + Math.random() * 6, dir = -dir) {
     const q = laneAt(g, s);
@@ -164,7 +164,7 @@ function headingOf(a, def) {
 
 const dodgeRng = () => Math.random();
 
-// Een fiets voor deze speler op de weg waar hij loopt (fatbikeroute.js): buiten beeld, met genoeg tijd om te reageren.
+// Een fiets voor deze speler op de weg waar hij loopt (fatbikeplanner.js): buiten beeld, met genoeg tijd om te reageren.
 // kind: 'ahead' (tegemoet) of 'behind' (van achteren), want: gewenste afstand langs de weg. Geeft de fiets of null.
 function spawnForActor(world, def, a, kind, want, spec) {
   const map = world.map;

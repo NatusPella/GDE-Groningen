@@ -1,9 +1,9 @@
-// M08 Fatbikes ontwijken: de fatbikes komen aan op de weg waar de speler loopt (fatbikeroute.js) en de rijders staan nooit in T-houding
+// M08 Fatbikes ontwijken: de fatbikes komen aan op de weg waar de speler loopt (fatbikeplanner.js) en de rijders staan nooit in T-houding
 // (fatbikerider.js). Eerst op een eigen proefnet (kruisingen, een T-splitsing, een doodlopende weg, een smal pad), dan op de echte
 // stad (game/world of GAME_WORLD; zonder die: dat deel SKIP).
-//   node scripts/fatbikeroute_test.mjs
+//   node scripts/fatbikeplanner_test.mjs
 import assert from 'node:assert/strict';
-import { FLOW, snapToNet, chainPath, planRide, createStream, streamTick, rideHalfWidth, ridePointAt } from '../game/js/fatbikeroute.js';
+import { FLOW, snapToNet, chainPath, planRide, createStream, streamTick, rideHalfWidth, ridePointAt } from '../game/js/fatbikeplanner.js';
 import { needsRiderSync, riderPoseFor, isRestPose, applyFallbackPose, ensureRiderPosed } from '../game/js/fatbikerider.js';
 import { createDodge, wavesDueFor, planWaves } from '../game/js/fatbikedodge.js';
 
@@ -262,4 +262,4 @@ else {
   n++;
 }
 
-console.log(`fatbikeroute_test: ${n} ok`);
+console.log(`fatbikeplanner_test: ${n} ok`);
