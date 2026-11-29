@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 55 systemen: 51 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 49 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 56 systemen: 52 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 49 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -72,6 +72,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Gezocht-niveau en politie | wereld (wie het spel opende) | Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau. | Geen. | Het niveau van een weggevallen speler vervalt; het heatcooldown-pad blijft werken. | ja: 2 (coopgezocht 2) | `wanted_een_test`, `wanted_flow_test`, `coopbestuur_test`, `cashvan_dader_test` | OK |
 | OV, trein, vertrekbord, taxi en reizen | wereld (wie het spel opende) | Een gast rijdt mee als passagier of conducteur; het vertrekbord is lokaal en leest een openbare feed; een dienst starten is voor wie E drukt. | Loon en voortgang per speler (#429) voor de eigen dienst. | Een machinist die wegvalt: de trein stopt of de opvolger neemt over. | ja: 2 (stationtravel 2) | `treincoop_test`, `buscoop_test`, `gasttrein_test`, `departuretimeline_test` | OK |
 | **Wereld** | | | | | | | |
+| Ambient luchtverkeer (kisten bij Eelde, jets, zweefvliegtuigen) | wereld (wie het spel opende) | Een gast ziet dezelfde toestellen op dezelfde plek: de vluchten volgen vast uit de spelklok, er gaat geen bericht over het netwerk. | Geen beloning en geen voortgang: alleen sfeer. | Niets om te herstellen: alles volgt uit de klok, een gast die later aansluit ziet meteen de juiste stand. | nee | `ambient_aircraft_test` | OK |
 | Tijd, slapen, pauzeren en laden | gedeeld, gesynct | Tijd verspringen, slapen, reizen, laden en pauzeren zijn gezamenlijke keuzes (stemming J of N); pauzeren is voor jezelf. | Geen. | Een weggevallen speler telt niet mee in de stemming; hostwissel laat tijd, weer en politie zoals ze waren. | nee | `groep_test`, `coopladen_test`, `coopduur_test`, `coophostwissel_test` | OK |
 | Weer | wereld (wie het spel opende) | Het weer is van de wereld: de host meldt de weerstaat, een gast zet hem in zijn eigen machine. | Geen. | Hostwissel neemt de weerstaat mee (herstelsnapshot). | nee | `coopweer_test`, `weatherstate_test` | OK |
 | Streeksfeer en vloeiend daglicht | lokaal per apparaat | Alleen beeld: elke speler ziet de lucht van de plek van het eigen beeld, afgeleid van de gedeelde klok en het gedeelde weer; er gaat niets over het net. | Geen. | Niets te synchroniseren: de sfeer volgt uit plek en klok. | nee | `areamood_test`, `lightcurve_test`, `turbinebeacon_test` | OK |
