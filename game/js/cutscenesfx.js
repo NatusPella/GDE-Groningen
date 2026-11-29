@@ -414,6 +414,17 @@ S['story-J3'] = { amb: 'ommeland', cues: [] };
 S['story-h6-bord'] = { amb: 'dorp', cues: [] };
 S['story-V2'] = { amb: 'stad', cues: [] };
 
+// ===== Hogeland en Veenkoloniën (cutscenes_hogeland.js, #1382) =====
+S['story-h5-ypie'] = { amb: 'ommeland', cues: [{ t: 3.0, id: 'sfx:cow', at: [-2.0, 3.0] }] };
+S['story-h5-weer'] = { amb: 'ommeland', cues: [] };
+S['story-h5-loonwerker'] = { amb: 'ommeland', cues: [] };
+S['story-h5-oogstfeest'] = { amb: 'ommeland', cues: [] };
+S['story-h6-scheids'] = { amb: 'dorp', cues: [] };
+S['story-h6-cafe'] = { amb: 'dorp', cues: [{ t: 3.0, id: 'sfx:bar_glass_clink', at: [2.0, 1.5] }] };
+S['story-h7-toren'] = { amb: 'dorp', cues: [] };
+S['story-h14-kanaal'] = { amb: 'dorp', cues: [] };
+S['story-h14-terapel'] = { amb: 'ommeland', cues: [] };
+
 // ===== act 6 (cutscenes_akte6.js) =====
 S['story-M27.intro'] = { amb: 'binnen:woning', cues: [] };
 S['story-M27.2'] = { amb: 'binnen:woning', cues: [{ t: 1.6, id: 'sfx:cat_meow', at: [3.6, -1.2] }] };

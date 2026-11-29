@@ -61,6 +61,8 @@ const SPEAKER_COLORS = {
   'Jochem Luiken': '#7a9a62',
   // lucht (28-11, #1377)
   'Gerlof Hamminga': '#d49a4a',
+  // Hogeland en Veenkoloniën (29-11, #1382)
+  'Ypie Boekema': '#8fa05e', 'Boer Foppe': '#7fa3b8', Eelko: '#c7873f', Mintje: '#d6a0c0', Marten: '#9a9a9a', Harmke: '#b5705a', Jantina: '#e0c04a', Jurrien: '#a08a62', Gea: '#7aae8c',
   // water (28-11, #1376)
   'Wiebe Hazenberg': '#d0603a',
   Wiebe: '#d0603a',
