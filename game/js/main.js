@@ -154,6 +154,7 @@ import { modularPeopleLoaded, init3D, update3D, resize3D, getScene, getRenderer,
 import { programsPending, programsTotal } from './programwarm.js';
 import { planPrecompile, runPlanner, stepIdleCompile } from './launchcompile.js';
 import { programWatch } from './programwatch.js';
+import { catalogPending, setPrewarmBig } from './scene3d/prewarm3d.js';
 import { checkFrame } from './blackframe.js';
 import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
@@ -390,6 +391,7 @@ const WARM_BOOT_MS = 15000;
 const INTRO_WARM_MS = 8000;
 const PRECOMPILE_MAX_MS = 12000; // #1046: hoogstens zo lang porties compileren op het laadscherm
 const FILM_LICHT_MS = 6000; // hoogstens zo lang wachten tot de programma's van de filmlichtstand gelinkt zijn; de rest linkt tijdens de eerste beelden (was 12 s, #1004)
+const CATALOG_WAIT_MS = 3000; // hoogstens zo lang wachten op de vaste variantenlijst en de wachtrij van prewarm3d.js (#1428)
 const INTRO_TOUR_MS = 4500;
 const INTRO_TOUR_SPOT_MS = 700;
 
@@ -669,10 +671,28 @@ function waitForStart(world, ready) {
     const shaderVoortgang = () => { const n = programsPending(getRenderer()); setBootStep('shaders', Math.min(0.97, 0.2 + 0.77 * (shaderTotal ? 1 - n / shaderTotal : 1))); return n; };
     if (metFilm) {
       const tLicht = performance.now();
-      while (performance.now() - tLicht < FILM_LICHT_MS && shaderVoortgang() > 0) await yieldToPaint();
+      // #1428: tijdens deze wacht lopen de beelden door, zodat de vaste variantenlijst (prewarm3d.js) tegelijk linkt in plaats van erna
+      setPrewarmBig(true);
+      while (performance.now() - tLicht < FILM_LICHT_MS && (shaderVoortgang() > 0 || catalogPending())) {
+        try { tick(1 / 60); render(1 / 60); } catch (e) { devWarn('main', e); break; }
+        await yieldToPaint();
+      }
+      setPrewarmBig(false);
       if (window.__loadMarks) window.__loadMarks.filmLicht = Math.round(performance.now() - tLicht);
     }
     else shaderVoortgang();
+    // #1428: de vaste variantenlijst (scene3d/variantcatalog3d.js: schaduwdiepte-programma's van de eerste minuut) en wat de scan nog in de wachtrij
+    // heeft, gaat vóór het spel af: anders linken ze in de eerste seconden synchroon bij het tekenen. Beeld voor beeld, hoogstens CATALOG_WAIT_MS.
+    {
+      const tCat = performance.now();
+      setPrewarmBig(true);
+      while (performance.now() - tCat < CATALOG_WAIT_MS && catalogPending()) {
+        try { tick(1 / 60); render(1 / 60); } catch (e) { devWarn('main', e); break; }
+        await yieldToPaint();
+      }
+      setPrewarmBig(false);
+      if (window.__loadMarks) window.__loadMarks.variantlijst = Math.round(performance.now() - tCat);
+    }
     // the sounds decode in the background since initAudio; wait for them here (the sound is part of the start), within a bound
     if (sampleStats()) {
       const tGeluid = performance.now();

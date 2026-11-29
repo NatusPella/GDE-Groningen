@@ -9,6 +9,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { isLightRigOn, setLightRigVisible } from '../nightlights3d.js';
 import { perfOff } from '../devflags.js';
+import { catalogProxies } from './variantcatalog3d.js';
 
 const host = { scene: null, renderer: null, cam: null, postfx: null, sun: null, gpuBusy: () => false, linked: null };
 export function bindPrewarmHost(h) { Object.assign(host, h); }
@@ -32,7 +33,9 @@ const PREWARM_POLL_MS = 250;
 // perf-r3 (24-11): hoogstens zoveel stand-ins per batch (was 64): een batch van 44 nieuwe programma's in één beeld liet het
 // GPU-proces seconden vastlopen; samen met de compiledosering van scene3d.js (COMPILES_PER_FRAME)
 const PREWARM_BATCH_BOOT = 64;
-const prewarmBatchSize = () => (perfOff('compiledosis') || (typeof document !== 'undefined' && !!document.getElementById('load-screen')) ? PREWARM_BATCH_BOOT : 8); // achter het laadscherm (#load-screen) de oude 64 (de boot wacht erop), daarna 8
+let prewarmBig = false; // het laadscherm wacht op de vaste lijst: dan de grote batch (setPrewarmBig)
+export const setPrewarmBig = (on) => { prewarmBig = !!on; };
+const prewarmBatchSize = () => (prewarmBig || perfOff('compiledosis') || (typeof document !== 'undefined' && !!document.getElementById('load-screen')) ? PREWARM_BATCH_BOOT : 8); // achter het laadscherm (#load-screen) de oude 64 (de boot wacht erop), daarna 8
 const prewarmed = { true: new Set(), false: new Set() };
 const prewarmRoot = new THREE.Group();
 const prewarmQueue = [];
@@ -202,7 +205,7 @@ function startPrewarmBatch() {
     const props = host.renderer.properties.get(p.material);
     if (props.programs) for (const pr of props.programs.values()) programs.add(pr);
   }
-  prewarmBatch = { variant, programs, since: performance.now(), nextCheck: performance.now() + 2 * PREWARM_POLL_MS };
+  prewarmBatch = { variant, catalog: items.some((p) => p.userData.catalog), programs, since: performance.now(), nextCheck: performance.now() + 2 * PREWARM_POLL_MS };
 }
 
 function drawPrewarmBatch() {
@@ -230,9 +233,28 @@ function drawPrewarmBatch() {
   }
 }
 
+// De vaste lijst (variantcatalog3d.js, #1428): per lichtstand één keer in de wachtrij, onder dezelfde sleutelbewaking als de gescande objecten.
+function queueCatalog(variant) {
+  const done = prewarmed[variant];
+  if (done.has('CATALOGUS') || perfOff('variantlijst')) return;
+  done.add('CATALOGUS');
+  for (const { proxy, key } of catalogProxies()) {
+    if (done.has(key)) continue;
+    done.add(key);
+    proxy.layers.set(PREWARM_LAYER);
+    proxy.userData.catalog = true;
+    prewarmQueue.push({ proxy, variant });
+  }
+}
+
+// Staat er nog iets van de vaste lijst in de wachtrij of in de lopende batch? (het laadscherm wacht hier alleen op, niet op de hele wachtrij)
+export const catalogPending = () => prewarmQueue.some((q) => q.proxy.userData.catalog) || !!(prewarmBatch && prewarmBatch.catalog);
+
 export function prewarmLightVariants() {
   const variant = !isLightRigOn();
   if (variant !== prewarmLastVariant) { prewarmLastVariant = variant; prewarmQuiet = 0; }
+  queueCatalog(variant);
+  queueCatalog(!variant); // de huidige lichtstand ook: de planner van het laadscherm compileert geen schaduwdiepte-programma's
   const kids = host.scene.children;
   for (let i = 0, n = Math.min(prewarmQuiet >= 2 ? PREWARM_SLICE_QUIET : PREWARM_SLICE, kids.length); i < n; i++) {
     if (prewarmCursor >= kids.length) { prewarmCursor = 0; prewarmQuiet = prewarmFound ? 0 : prewarmQuiet + 1; prewarmFound = 0; }
