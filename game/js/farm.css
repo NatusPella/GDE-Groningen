@@ -160,3 +160,13 @@
 .bz-prijzen { border-collapse: collapse; margin: var(--ds-s-2) 0; color: var(--ds-tx); }
 .bz-prijzen th, .bz-prijzen td { padding: var(--ds-s-1) var(--ds-s-3); text-align: left; border-bottom: 1px solid var(--ds-rand); }
 .bz-prijzen tr[data-best="1"] td { color: var(--ds-succes-tx); }
+
+/* Scrollen in Land en bedrijf (29-11): de Boerderij-sub was een blokkolom zonder hoogtegrens en .bd-main stond op display: block; zo groeide het
+   paneel mee met zijn inhoud en knipte het menublad de rest af zonder scrollbalk. Nu is de sub een kolom die de hoogte van het blad volgt,
+   de segmentbalk blijft staan en .bd-pane (overflow-y: auto) scrolt: muis, pijlen, PageUp/PageDown, touch en controller doen dat daar al. */
+#pause-menu .pm-vsub.pm-boerderij { display: flex; flex-direction: column; min-height: 0; }
+#pause-menu .pm-vsub.pm-boerderij > .bd-main { display: flex; flex: 1 1 auto; min-height: 0; }
+#pause-menu .pm-vsub.pm-boerderij > .bd-main > .bd-pane { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+
+/* de andere bladen van Land en bedrijf (Overzicht, Bedrijven, Te koop, Snackwagen, Club) scrollen zelf: zonder dit knipte het menublad een lange lijst af */
+#pause-menu .pm-vsub.pm-bezit-sub { min-height: 0; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 var(--ds-s-2) var(--ds-s-4) 0; }
