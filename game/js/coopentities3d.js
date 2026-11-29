@@ -8,6 +8,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { getScene, disposeObject } from './scene3d.js';
 import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, updateIndicatorLamps, updatePoliceLamps, applyVehicleDamage, setBusRearAngle, updateBikeStaat } from './models3d_vehicles.js';
 import { poseHeliRotors } from './heli3d.js';
+import { updatePlaneGear } from './planegear.js';
 import { uiterlijkSpec, gokUiterlijk } from './coopworld.js';
 import { doorsFor, ensureDoors, wantDoor } from './vehicledoors.js';
 import { syncVehicleDoors } from './vehicledoors3d.js';
@@ -186,7 +187,8 @@ function animeerVoertuig(m, spec, v, klok, dt, deuren, vast = false) {
   spec.indicator = v.ind; spec.flat = v.lek; spec.sirenOn = v.sirene; spec.speed = v.snelheid; spec.steer = v.stuur; spec.horn = v.toeter;
   try {
     zetDeuren(m, spec, dt, deuren);
-    if (v.lek || ud.flatIdx >= 0) applyFlatTire(m, spec);
+    if (spec.isPlane) updatePlaneGear(m, { gear: !v.lek, speed: v.snelheid, onGround: Math.abs(v.snelheid) < 22 }, dt); // vliegtuig: bit FL_FLAT = gestel in (planegear.js); op de gast geldt een lage snelheid als op de grond
+    else if (v.lek || ud.flatIdx >= 0) applyFlatTire(m, spec);
     if (v.ind || ud.indLamps) updateIndicatorLamps(m, spec, klok);
     if (spec.isPolice || spec.isAmbulance || v.sirene) updatePoliceLamps(m, klok, v.sirene, spec.id);
     if (spec.isHeli) { ud.rotorHoek = ((ud.rotorHoek || 0) + dt * 30 * v.rotor) % (Math.PI * 2); poseHeliRotors(m, ud.rotorHoek, v.rotor); }
