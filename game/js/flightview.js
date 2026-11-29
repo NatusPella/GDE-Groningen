@@ -52,9 +52,9 @@ export function flightFog(base, viewDist, h, reach = flightReach(viewDist, h), p
 }
 
 // De far-plane van de camera: de mist plus de horizontale rand, nooit minder dan `base`.
-export function flightCameraFar(base, viewDist, h, reach) {
+export function flightCameraFar(base, viewDist, h, reach, fogFar = 0) {
   const rim = Math.hypot(viewDist + reach, Math.max(0, h)) * 1.25;
-  return Math.max(base, rim);
+  return Math.max(base, rim, fogFar * 1.1);
 }
 
 // Het bereik krimpt langzaam en groeit snel (hysterese): een bocht, een duik of een snelheidsval laat de verre laag en de tegels niet
@@ -82,4 +82,13 @@ export function flightState() { return air; }
 export function flightTileOpts() {
   if (!(air.reach > 1)) return null;
   return { radius: flightPrefetchRadius(air.viewDist, air.reach), ahead: 14 };
+}
+
+// Het bouwbudget (ms per beeld) van de verre laag in de lucht: op 100 m/s komt er elke seconde een rij verre tegels bij, en het gewone
+// budget (2,5 ms) bouwt er dan minder dan binnenkomen. In de lucht doet de detailring (gebouwen, wegen) niets zichtbaars, dus de verre
+// laag krijgt meer van de gedeelde emmer (streamplanner.js begrenst het totaal nog steeds).
+export function flightFarBudget(h, speed, base = 2.5, max = 6) {
+  const b = flightBlend(h);
+  const s = clamp01(((Number.isFinite(speed) ? speed : 0) - 8) / 40);
+  return base + (max - base) * b * s;
 }

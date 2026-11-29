@@ -116,7 +116,7 @@ import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedSca
 import { glassMaterial } from './interiorglass.js';
 import { detailMaterial } from './models3d_buildings.js';
 import { streamLead, STREAM_SPEED_MIN } from './streambudget.js';
-import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight } from './flightview.js';
+import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight, flightFarBudget } from './flightview.js';
 import { fadeBand, loadRadius } from './popinrules.js';
 import { VIEW_DISTANCES, viewDistanceFor, viewContext, detailDistanceFor, fogRange, DETAIL_BASE } from './viewdist.js';
 // waar de camera is voor de terugval van Ultra (viewdist.js viewContext): in de lucht en op het water blijft de verste zichtafstand
@@ -1202,14 +1202,18 @@ function applyViewDistance(st) {
 let fogBase = { near: 0, far: 0 };
 let baseCamFar = 0;
 let airReach = 0;
+let fogFarNow = 0;
+let airHeight = 0;
 function applyFlightView(dt, h) {
   airReach = stepReach(airReach, flightReach(viewDist, h), dt);
   const fog = flightFog(fogBase, viewDist, h, airReach);
+  fogFarNow = fog.far;
+  airHeight = h;
   lightBase.fogNear = fog.near;
   lightBase.fogFar = fog.far;
   noteFlight(airReach, h, viewDist);
   if (parseFarFlag(FLAGS.far) == null && baseCamFar > 0) {
-    const want = h < 40 && airReach < 1 ? baseCamFar : flightCameraFar(baseCamFar, viewDist, h, airReach);
+    const want = h < 40 && airReach < 1 ? baseCamFar : flightCameraFar(baseCamFar, viewDist, h, airReach, fogFarNow);
     if (Math.abs(want - cam.far) > cam.far * 0.03 || (want === baseCamFar && cam.far !== baseCamFar)) { cam.far = want; cam.updateProjectionMatrix(); }
   }
 }
@@ -3410,7 +3414,7 @@ export function update3D(dt, world) {
   // gebouw dat toevallig in de band staat niet blijvend half detail, half verre kopie is
   { const want = viewDist > DRAW_DIST + 20 && !perfOff('gebouwfade') ? BUILDING_FADE_BAND : 0; lodShared().uLodBand.value = perfOff('bandstil') ? want : fadeBandStep(lodShared().uLodBand.value, want, focusSpeed, dt); }
   const farView = viewDist + airReach; // hoog vliegen: de verre laag reikt verder naarmate de camera hoger staat (flightview.js)
-  farLod.update(focus.x, focus.y, farView, Math.min(farView, scene.fog.far) + 20, lodR, { keep: ringKeep, budgetMs: plan.grant('far', 2.5), lead: fl.lead > 0 ? fl : null });
+  farLod.update(focus.x, focus.y, farView, Math.min(farView, scene.fog.far) + 20, lodR, { keep: ringKeep, budgetMs: plan.grant('far', flightFarBudget(airHeight, focusSpeed)), lead: fl.lead > 0 ? fl : null });
   plan.spend('far', performance.now() - flt0);
   probe.mark('3d:farlod');
 
