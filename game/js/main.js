@@ -94,7 +94,7 @@ import { updateBoerStory } from './boerstoryrun.js';
 import { initFeatureReveal, updateFeatureReveal } from './featurerevealrun.js';
 import { updateTerugkeer } from './terugkeerrun.js';
 import { updateRecap, isRecapOpen } from './recapcardrun.js';
-import { initGoal, updateGoal } from './goal.js';
+import { initGoal, updateGoal, getGoalBeacon } from './goal.js';
 import { updateOnboarding } from './onboarding.js';
 import { updateContextHints } from './contexthints.js';
 import { updatePractice } from './practice.js';
@@ -138,7 +138,7 @@ import { planVaarRoute as werfPlanRoute } from './vaarnet.js';
 // de dingen die de werf van de wereld nodig heeft (werflive.js houdt ze buiten de module zodat een test ze kan nabootsen)
 const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, waterAt: werfWaterAt, waterPolyAt: werfWaterPolyAt, buildingAt: werfBuildingAt, planVaarRoute: werfPlanRoute, spawnBoatOnWater: werfSpawnBoat, isShip: werfIsShip };
 import { routePenalty } from './evenementen.js';
-import { setRouteClosures, getActiveRoute, getRouteAhead, getUserWaypoint } from './routing.js';
+import { setRouteClosures, getActiveRoute, getRouteAhead } from './routing.js';
 let routeSigDone = '';
 import { updateStationLife, allStations, shouldPollLiveTrains } from './stationlife.js';
 import { createBoard as createStationBoard } from './minigamekit.js';
@@ -1142,7 +1142,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   initAudio(world);
   setNieuwsBronnen({ bridges: getMovableBridges });
   setAudioCamera(getCamera);
-  setRouteLinks({ getActiveRoute, getRouteAhead, getUserWaypoint });
+  setRouteLinks({ getActiveRoute, getRouteAhead, getUserWaypoint: () => getGoalBeacon(world) }); // het 3D-baken wijst naar de deur en binnen naar de balie (interior_counter_goal.js)
   setCinematicLinks({ getFollowPose, prewarmStreamAt, getGrenzen, prewarmPending, streamPending, readyCounts });
   // #1052: een lopende missie, bijbaan, wedstrijd of minigame heeft zijn plaatsingsvensters nu nodig (placementurgency.js)
   installActivityProbe(() => playerBusy(world, ['sideJob', 'challenge', 'race', 'padel', 'activityGame', 'heliRun', 'missionPhase', 'mission', 'activity', 'activeRace']).busy);

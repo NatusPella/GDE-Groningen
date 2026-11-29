@@ -6,7 +6,7 @@ import { hoofdspeler } from './players.js';
 import { getHorecaForRender } from './horeca.js';
 import { getShopsForRender } from './shops.js';
 import { nearestRepairSite } from './garages.js';
-import { getGoal, setGoal, clearGoal, goalTarget, missionOnMap } from './goal.js';
+import { getGoal, setGoal, clearGoal, goalTarget, missionOnMap, stageNavPoint } from './goal.js';
 import { roadAllowed, oneWayFor } from './roadaccess.js';
 import { airArrival } from './airguide.js';
 import { boatRoute, boatTrip, trainTrip, airRoute, etaSeconds, polyLength } from './travelroute.js';
@@ -545,7 +545,7 @@ function objectiveTarget(world) {
   // the story's next step (story.js): a mission start, or the shop, spot or
   // garage the next activity needs
   const g = world.storyGuide;
-  if (g) return { x: g.x, y: g.y, kind: 'mission', name: g.name };
+  if (g) { const at = g.shopId ? stageNavPoint({ x: g.x, y: g.y }, world) : g; return { x: at.x, y: at.y, kind: 'mission', name: g.name }; } // een winkel van het verhaal: de deur, binnen de balie
   // after the ending: the nearest post-game challenge still to win (postgame.js)
   const pg = world.postgameGuide;
   if (pg && !world.challenge) return { x: pg.x, y: pg.y, kind: 'mission', name: pg.name, pg: true };

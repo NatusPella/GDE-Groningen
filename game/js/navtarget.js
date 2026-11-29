@@ -75,6 +75,7 @@ export const lineStyleFor = (modus) => LINE_STYLE[modus] || 'weg';
 //  groep [{x, y, name}];                         Samen spelen: de doelen van de groep, het dichtstbijzijnde per lijst
 //  zorg {x, y, name, waarom};                    een zorgdoel (opknappen, garage na een lekke band)
 //  klaar: ['eigen', ...]                         types die net klaar zijn (aankomst, afgerond): geen pijl
+//  stage(punt)                                   optioneel: zet een plaatsdoel of de winkel van het verhaal bij een pand met interieur op de deur, binnen op de balie (goal.js stageNavPoint)
 export function resolveNavTargets(s) {
   const uit = { actief: null, secundair: [], alle: [], verborgen: [], modus: s.modus || 'lopen', lijn: lineStyleFor(s.modus), reden: null };
   const verberg = (type, reden, id = type) => uit.verborgen.push({ type, id, reden });
@@ -163,6 +164,9 @@ export function snapshotFromWorld(w, e) {
   const m = w.mission;
   const job = w.sideJob && w.sideJob.active ? w.sideJob : null;
   const g = e.goal;
+  const stage = typeof e.stage === 'function' ? e.stage : (p) => p;
+  const sg = !w.storyFreePlay && w.storyGuide && Number.isFinite(w.storyGuide.x) ? w.storyGuide : null;
+  const eigen = g ? (g.kind === 'place' ? stage({ x: g.x, y: g.y, name: g.name }) : g) : null;
   return {
     speler: e.speler, modus: e.modus, vorig: e.vorig || null,
     bezig: w.heliRun ? 'heli' : e.busyGame ? 'minigame' : null,
@@ -170,8 +174,8 @@ export function snapshotFromWorld(w, e) {
     klus: job && job.marker ? { x: job.marker.x, y: job.marker.y, name: job.label } : null,
     uitdaging: !job && w.challengeTarget ? w.challengeTarget : null,
     missie: m && m.marker ? { x: m.marker.x, y: m.marker.y, name: m.label, fase: m.phase, opKaart: !!e.missieOpKaart } : null,
-    eigen: g ? { x: g.x, y: g.y, name: g.name, soort: g.kind } : null,
-    verhaal: !w.storyFreePlay && w.storyGuide && Number.isFinite(w.storyGuide.x) ? w.storyGuide : null,
+    eigen: eigen ? { x: eigen.x, y: eigen.y, name: g.name, soort: g.kind } : null,
+    verhaal: sg && sg.shopId ? { ...sg, ...(({ x, y }) => ({ x, y }))(stage({ x: sg.x, y: sg.y })) } : sg,
     groep: e.groep || [],
     zorg: e.zorg || null,
   };

@@ -40,7 +40,7 @@ import { hengelVrijPrompt } from './hengelen.js';
 import { postgamePrompt, postgameSecondary } from './postgame.js';
 import { ommelandPrompt, ommelandSecondary } from './ommelandfun.js';
 import { beppePrompt } from './beppe_garden.js';
-import { interiorPrompt } from './interiors.js'; // de plekken binnen in een pand (#1150)
+import { interiorPrompt, doorPrompt } from './interiors.js'; // de plekken binnen in een pand (#1150)
 import { renderAimReticle } from './aimassist.js';
 import { WEAPONS, isMeleeWeapon, isRangedWeapon } from './combat.js';
 import { gameBusy } from './busy.js';
@@ -416,6 +416,8 @@ function findPrimary(world) {
     if (st === 'ready') return { id: 'food-' + name, x: food.x, y: food.y, h: 2.75, key: 'E', label: 'Iets bestellen', sub: `${name}: hapje + drankje, +15 gezondheid`, ring: true };
     return { id: 'food-' + name, x: food.x, y: food.y, h: 2.75, key: 'E', label: 'Iets bestellen', sub: st === 'broke' ? 'Te weinig geld (min. €12)' : 'Even laten zakken…', ring: true, dim: true };
   }
+  const deur = doorPrompt(world); // 'Naar binnen: naam van de zaak' bij een betreedbare ingang (interior_door_cue.js)
+  if (deur) return deur;
   const c = world.companion;
   // K: een kusje na M16, daarvoor een hoge vijf (romancepace.js); dezelfde afstand en wachttijd
   const gesture = kissOrHighFive(!!world.kissUnlocked);
