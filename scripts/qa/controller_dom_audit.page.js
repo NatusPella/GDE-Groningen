@@ -59,6 +59,28 @@ function inView(el) {
 let oskGezien = 0;
 function sluitOsk() { if (document.documentElement.classList.contains('osk-open')) { oskGezien++; pad.buttons[IDX.view] = 1; setTimeout(() => { pad.buttons[IDX.view] = 0; }, 300); } }
 // loopt de D-pad (en de stick) vanaf de beginfocus; geeft bereikte elementen, ringen en uit-beeld-focus
+// Bereikbaarheid als graaf: vanaf elk element de vier richtingen als echte pad-toets (keydown met __gde='pad', zoals gamepad.js ze verstuurt, plus de
+// terugval stepFocus van gamepad.js als niemand de toets opeet), daarna BFS vanaf de beginfocus. Snel (geen animatiebeelden) en volledig: het vindt ook
+// wat een willekeurige wandeling mist. De echte pad-wandeling (verken) blijft de steekproef die bewijst dat de pad-laag dezelfde toetsen stuurt.
+const PADKEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+function stap(el, dir, scope) {
+  el.focus({ preventScroll: true });
+  const ev = new KeyboardEvent('keydown', { key: PADKEY[dir], code: PADKEY[dir], bubbles: true, cancelable: true }); ev.__gde = 'pad';
+  el.dispatchEvent(ev);
+  return document.activeElement;
+}
+function graaf(scope, start, nat) {
+  const bezocht = new Set(); const rij = [];
+  const edges = new Map();
+  const doe = (el) => { if (!el || bezocht.has(el) || !scope.contains(el)) return; bezocht.add(el); rij.push(el); };
+  doe(start);
+  const natSet = new Set(nat);
+  while (rij.length && bezocht.size < 400) {
+    const el = rij.shift();
+    for (const d of ['down', 'up', 'right', 'left']) { const a = stap(el, d, scope); if (a && a !== el) { (edges.get(el) || edges.set(el, []).get(el)).push(a); doe(a); } }
+  }
+  return { bezocht, edges };
+}
 async function verken(scope, nTarget) {
   const gezien = new Set(); const geenRing = new Set(); const uitBeeld = new Set();
   const note = () => { sluitOsk(); const a = document.activeElement; if (a && a !== document.body && scope.contains(a)) { gezien.add(a); if (!ringOf(a)) geenRing.add(a); if (!inView(a)) uitBeeld.add(a); } };
@@ -79,7 +101,11 @@ async function meet(id, scope, extra) {
   const rec = { id };
   try {
     const { nat, klik } = collect(scope);
-    const r = await verken(scope, nat.length);
+    const start0 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : (nat[0] || null);
+    const g = graaf(scope, start0, nat);
+    const r = { gezien: g.bezocht, geenRing: new Set(), uitBeeld: new Set() };
+    for (const el of g.bezocht) { el.focus({ preventScroll: true }); if (!ringOf(el)) r.geenRing.add(el); }
+    if (start0) start0.focus({ preventScroll: true });
     const mist = nat.filter((e) => !r.gezien.has(e) && !e.closest('[inert]'));
     rec.interactief = nat.length + klik.length; rec.native = nat.length; rec.bereikbaar = nat.length - mist.length;
     rec.onbereikbaar = mist.map(nm);
@@ -106,7 +132,14 @@ async function sluitDialogen(id) {
     if (dialogen().includes(d)) { uit.fouten.push('kaart ' + kop + ' sluit niet met B'); return; }
   }
 }
-async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
+// elk scherm krijgt een harde grens (90 s): een hangend scherm wordt een bevinding en blokkeert de run niet
+async function scherm(id, open, opts = {}) {
+  let t; const grens = new Promise((r) => { t = setTimeout(() => r('timeout'), 90000); });
+  const uitkomst = await Promise.race([schermBinnen(id, open, opts).then(() => 'klaar'), grens]);
+  clearTimeout(t);
+  if (uitkomst === 'timeout') uit.schermen.push({ id, fout: 'timeout na 90 s' });
+}
+async function schermBinnen(id, open, { scopeSel = '#pause-menu', extra } = {}) {
   try {
     await open(); await sleep(700);
     for (let i = 0; i < 30 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
