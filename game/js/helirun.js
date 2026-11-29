@@ -24,7 +24,7 @@ import * as P from './heliplan.js';
 import { storyLines } from './storytext.js';
 import { getSettings } from './settings.js';
 import { keyWord, keyName, physicalKey } from './controls.js';
-import { startReden } from './startgate.js';
+import { gateWhy } from './playergate.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 const downKey = () => keyWord(getSettings().keyBinds, 'control');
 // De hulp onder de heli-HUD met glyphs (#151, ui-taal.md:77: nooit een toets als tekst). Een
@@ -493,7 +493,7 @@ function updateSay(dt) {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  return startReden(w, 'heli'); // startgate.js
+  return gateWhy(w, 'heli'); // playergate.js
 }
 
 // The demo heli Rotor Roelf parked on the pad (storyfun.js), or a new one.

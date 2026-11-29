@@ -115,7 +115,7 @@ import {
 } from './missioncheckpoint.js';
 import { placeParty } from './storytravel.js';
 import { respawnFade } from './respawn.js';
-import { startBlock } from './startgate.js';
+import { gateCheck } from './playergate.js';
 import { noteMoney } from './finance.js';
 import { lateInstapVoor } from './coopmeedoen.js';
 import { gastheerMee, gastheerVraagTik } from './coopmissie.js';
@@ -1842,7 +1842,7 @@ export function retryBeschikbaar() {
 export function herstartBlokkade(world) {
   if (!world) return 'Even wachten.';
   if (isCinematicActive() || world.pendingRespawn) return 'Even wachten: er loopt een filmpje of je komt net terug.';
-  const slot = startBlock(world, 'missie'); // startgate.js
+  const slot = gateCheck(world, 'missie'); // playergate.js
   if (!slot.ok) return slot.houder === 'bijbaan' ? 'Rond eerst je bijbaan af.' : slot.houder === 'activiteit' ? 'Rond eerst je activiteit af.' : slot.reden;
   return '';
 }
@@ -1890,7 +1890,7 @@ function updateRetry(dt, world, def) {
   // #591: this used to drop the offer when the player was near the start. Together with `armed = false`
   // after a failure that made a dead zone right around the marker: no offer and no re-trigger until he
   // walked a few metres away. The offer is fine close by (Enter still restarts at the start).
-  if (isCinematicActive() || world.pendingRespawn || !startBlock(world, 'missie').ok) return;
+  if (isCinematicActive() || world.pendingRespawn || !gateCheck(world, 'missie').ok) return;
   if (!r.hintedAt || world.time - r.hintedAt > 10) {
     r.hintedAt = world.time;
     world.addMessage(`${def.label}: opnieuw beginnen? Druk op {ENTER} (of {E}).`, 4, { key: 'missie-opnieuw' });
@@ -1996,7 +1996,7 @@ function updateMissionKern(dt, world) {
     else if (!chainState().armed && d < R && chainState().waitFor && startWaitChanged(world, def, chainState().waitFor)) chainState().armed = true;
     if (d < R && chainState().armed) {
       // a running bijbaantje (sidejobs.js) first has to be finished or stopped
-      const slot = startBlock(world, 'missie'); // startgate.js: één regel voor wat een missiestart tegenhoudt
+      const slot = gateCheck(world, 'missie'); // playergate.js: één regel voor wat een missiestart tegenhoudt
       if (!slot.ok) {
         chainState().armed = false;
         if (slot.houder === 'bijbaan') world.addMessage('Eerst je bijbaantje afmaken of stoppen ({ESC} > Spel)', 3);

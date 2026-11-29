@@ -15,7 +15,7 @@ import { pointAt } from './busroutes.js';
 import { isShopOpen, openShopMenu, closeShopMenu } from './shopui.js';
 import { shopIconUrl } from './shopicon.js';
 import { busShiftBlock, startBusDienstBijHalte } from './sidejobs.js';
-import { startBlock, breekAf } from './startgate.js';
+import { gateCheck, gateAbort } from './playergate.js';
 import { isCinematicActive } from './cinematics.js';
 import { haltesNabij, dichtsteHalte, halteOpties, haltePrompt, HALTE_ZIEN_R } from './ovmissie.js';
 import { accentVan } from './sidejobprofiel.js';
@@ -207,11 +207,11 @@ function interact(world) {
   input.consume('f');
   const why = busShiftBlock(world);
   if (why) {
-    // startgate.js: loopt er een dienst of activiteit, dan stopt een tweede E binnen 4 s die en gaat het menu open; een missie niet
-    const b = startBlock(world, 'ov');
+    // playergate.js: loopt er een dienst of activiteit, dan stopt een tweede E binnen 4 s die en gaat het menu open; een missie niet
+    const b = gateCheck(world, 'ov');
     if (b.aanbod && stopVraag && world.time < stopVraag.tot && stopVraag.id === b.houder) {
       stopVraag = null;
-      if (!breekAf(world, b.houder) || busShiftBlock(world)) { world.addMessage(busShiftBlock(world) || why, 2.8); return; }
+      if (!gateAbort(world, b.houder) || busShiftBlock(world)) { world.addMessage(busShiftBlock(world) || why, 2.8); return; }
     } else {
       if (b.aanbod) stopVraag = { id: b.houder, tot: world.time + 4 };
       world.addMessage(b.aanbod ? b.aanbod.vraag : why, 2.8);

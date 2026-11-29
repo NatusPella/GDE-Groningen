@@ -19,7 +19,7 @@ import { PAAL_GAT } from './perrons.js';
 import { PLATFORM_EDGE } from './railprofile.js';
 import { VILLAGES } from './ommelandlines.js';
 import { setStoryOutfit, storyOutfit } from './shops.js';
-import { startReden } from './startgate.js';
+import { gateWhy } from './playergate.js';
 import { klokSprongMag, meerSpelers } from './coopgroep.js';
 import { noteMoney } from './finance.js';
 import { loopbaanTel, loopbaanPrijs } from './loopbaanlive.js';
@@ -580,7 +580,7 @@ export function initStationTravel(w) {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Kaartje? Met die sterren boven je hoofd?';
-  return startReden(w, 'ov'); // startgate.js
+  return gateWhy(w, 'ov'); // playergate.js
 }
 
 function nearestStation(w) {

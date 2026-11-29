@@ -1911,7 +1911,7 @@
   }
  ],
  "nietCoopRelevant": [
-  { "glob": "startgate", "reden": "Startslot (29-11): pure regel die uit de busy-vlaggen van dit spel afleidt of een missie, bijbaan, minigame of dienst mag starten. Geen state, geen opslag en geen netwerkbericht; een gast wordt per speler beoordeeld (groepsmissie en eigen baan), de baan of minigame van een ander houdt hem niet tegen." },
+  { "glob": "playergate", "reden": "Startslot (29-11): pure regel die uit de busy-vlaggen van dit spel afleidt of een missie, bijbaan, minigame of dienst mag starten. Geen state, geen opslag en geen netwerkbericht; een gast wordt per speler beoordeeld (groepsmissie en eigen baan), de baan of minigame van een ander houdt hem niet tegen." },
   { "glob": "controlsituation", "reden": "Treinbediening (29-11): pure ontdendering van de lokale besturingssituatie en invoerbron van dit apparaat; geen wereldstate en geen netwerkbericht, een gast ziet er niets van." },
   { "glob": "flightview", "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht." },
   {

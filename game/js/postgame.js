@@ -32,7 +32,7 @@ import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
 import { findParkingSpot } from './ownedvehicles.js';
 import { Vehicle } from './vehicle.js';
 import { playerBusy } from './busy.js';
-import { startReden } from './startgate.js';
+import { gateWhy } from './playergate.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 import { wedNodigUit, wedNuStarten } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -213,7 +213,7 @@ export function getPostgameSpotsForRender() {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  return startReden(w, 'uitdaging'); // startgate.js
+  return gateWhy(w, 'uitdaging'); // playergate.js
 }
 
 function nearestSpot(w) {
