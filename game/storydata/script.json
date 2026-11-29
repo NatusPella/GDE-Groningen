@@ -333,6 +333,10 @@
    "name": "Gea",
    "voice": "Gea"
   },
+  "bewaker": {
+   "name": "De bewaker",
+   "voice": "De bewaker"
+  },
   "willemien": {
    "name": "Willemien",
    "voice": "Willemien"
@@ -31069,6 +31073,678 @@
      "speaker": "Berend Bos",
      "key": "berend",
      "text": "Wij gaan met de bus. Stap in. Nul krassen. Op de heenweg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h4y-markt",
+   "title": "De boerenmarkt van Warffum",
+   "act": 2,
+   "region": "Hogeland, Warffum, het dorpsplein",
+   "vehicle": "te voet",
+   "step": "h4y-markt",
+   "kind": "key",
+   "regie": [
+    "middag. Op het dorpsplein van Warffum staat een kraam met kaas, bessen en een weegschaal. Tante Aaltje zet de bakjes recht. Aan een paal hangt een briefje met een stempel.",
+    "Tante Aaltje legt een bakje bessen op de weegschaal. De naald trilt, ze kijkt Tessa aan."
+   ],
+   "lines": [
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Moi, jongens. Ik sta hier sinds de Commissie het erf in beheer nam. Verkopen mag nog, zegt het briefje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat staat er nog meer op dat briefje?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dat alles per gram moet. Op de gram nauwkeurig, met een stempel erbij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat kan toch?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Dat kan, als iemand wil wegen. Mijn handen doen het niet meer zo snel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij wegen wel. Wat moet erop?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Kaas, aardappelen, bessen. Netjes, niet te veel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik tel mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Fijn. Wie goed weegt, krijgt van mij een stuk kaas. Wie slecht weegt ook, maar kleiner.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h4y-eieren",
+   "title": "De eieren van Geesje",
+   "act": 2,
+   "region": "Hogeland, Warffum, de pastorie",
+   "vehicle": "te voet",
+   "step": "h4y-eieren",
+   "kind": "key",
+   "regie": [
+    "ochtend. Voor de pastorie van Warffum staan kratten eieren in rijen. Geesje houdt een ei tegen het licht. Op een bord staat in krijt: EIEREN, NIET AANRAKEN, NIET TELLEN.",
+    "Geesje houdt het ei hoger, draait het langzaam en legt het voorzichtig terug."
+   ],
+   "lines": [
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Moi. Ik zeg het meteen: jullie komen niet voor mijn kippen. Jullie komen voor mijn eieren.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Allebei, eigenlijk. Oma Trijntje zegt dat het goede eieren zijn.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Het zijn de beste van het Hogeland. En er komen er meer, want de melkfabriek zoekt hulp en het dorp zoekt soep.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Soep?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Na het besluit van de Commissie koken alle buren nu voor elkaar. Dat heet soepen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Eerst de melk, dan de soep. Eén ding per keer, anders breekt er iets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hoe weet je dat het ei goed is?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Het licht zegt het. Een goed ei is een eerlijk ei.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h11y-plan",
+   "title": "Het ingrediëntenplan",
+   "act": 2,
+   "region": "Stad, Noorderhaven, Oma Trijntje's kade",
+   "vehicle": "te voet",
+   "step": "h11y-plan",
+   "kind": "key",
+   "regie": [
+    "avond. Aan de Noorderhaven staat een tafel met een groot vel papier. Oma Trijntje heeft vijf namen opgeschreven en bij elke naam een ding getekend: een ei, een zak, een zout, een pot en een pan. Een vlag hangt slap in de zon.",
+    "Oma Trijntje tikt met haar pen op de vijf tekeningen, één voor één."
+   ],
+   "lines": [
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Kom erbij zitten. Dit is het plan. Vijf dingen, vijf vrienden, één eierbal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het recept van 1953.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Eieren van Geesje. Meel van Roelfien. Zout van Klaas. Mosterd per schip. En vet: dat hebben jullie al gehaald.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom per schip?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Omdat ik het zo wil. De mosterd gaat altijd over water. Anders smaakt hij naar haast.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Jelle koopt alles op wat in een zak zit. Dus wie het recept wil houden, haalt het zelf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij halen het zelf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "En daarna proeven wij. Eerst bij Beppe, dan bij de jury. Er moet geoefend worden voor het wint.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h11y-proef",
+   "title": "De proefbak bij Beppe",
+   "act": 2,
+   "region": "Stad, de westrand, Beppe's keuken",
+   "vehicle": "te voet",
+   "step": "h11y-proef",
+   "kind": "key",
+   "regie": [
+    "middag. In Beppe's tuin staat een tafel met vier schaaltjes eierballen, elk met een nummer. Beppe, Oma Trijntje en Geesje zitten achter een lijst met strepen. Een pot mosterd staat in het midden.",
+    "Beppe kauwt langzaam, haalt de adem op en schudt het hoofd. Geesje en Oma Trijntje kijken naar het bord met de strepen."
+   ],
+   "lines": [
+    {
+     "speaker": "Beppe",
+     "key": "beppe",
+     "text": "Jongens, ik proef niets als ik weet van wie het is. Dus ik doe mijn ogen dicht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "En ik schrijf op. Nummer één.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Beppe",
+     "key": "beppe",
+     "text": "Te zout. Dat is van Tammo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat weet je niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Beppe",
+     "key": "beppe",
+     "text": "Hij kijkt schuldig. Nummer twee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Beppe",
+     "key": "beppe",
+     "text": "Nummer twee heeft een knapperig korstje, maar de vulling mist moed.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Het ei is van mij, dus dat is goed.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Dan weten we het. Oefenen tot je smaakt wat je bedoelt. Elke dag een bak.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan beginnen we bij de robotkok. En daarna bedienen we de borrel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h11y-jury",
+   "title": "De jurylijst",
+   "act": 2,
+   "region": "Stad, het Loket bij de Grote Markt",
+   "vehicle": "te voet",
+   "step": "h11y-jury",
+   "kind": "key",
+   "regie": [
+    "ochtend. Voor het Loket bij de Grote Markt staat mevrouw Hoving met een gouden speld en een lijst. Een jurylid met een klembord staat naast haar. Op het glas zit een rooster met punten.",
+    "Mevrouw Hoving kijkt over haar bril en zet een streep achter zijn naam."
+   ],
+   "lines": [
+    {
+     "speaker": "Mevrouw Hoving",
+     "key": "bewaarder",
+     "text": "Goedemorgen, ik ben mevrouw Hoving, bewaarder van het museum en voorzitter van de jury. Dit is de lijst van de jury van de Noordelijke Snackprijs. Smaak, korst, vulling, bediening en uitstraling.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jurylid",
+     "key": "jurylid",
+     "text": "Elk onderdeel krijgt een cijfer van een tot tien. Het gemiddelde beslist.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Bediening telt dus ook mee?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jurylid",
+     "key": "jurylid",
+     "text": "Zeker. Een goede eierbal heeft een glimlach nodig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik lach.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Hoving",
+     "key": "bewaarder",
+     "text": "Nog geen punt, meneer. Dat verdien je in de zaal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jurylid",
+     "key": "jurylid",
+     "text": "Oefen op echte gasten, niet op familie. Familie zegt altijd tien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan oefenen we op de studenten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h11y-brief",
+   "title": "Een besluit voor de bakkers",
+   "act": 2,
+   "region": "Stad, de Grote Markt, de omroeper",
+   "vehicle": "te voet",
+   "step": "h11y-brief",
+   "kind": "key",
+   "regie": [
+    "middag. Op de Grote Markt luidt Hayo Prins de bel. Hij houdt een brief met een groot zegel omhoog. Een groepje voorbijgangers blijft staan.",
+    "Hayo rolt de brief op, kijkt naar Tammo en Tessa en tikt twee keer op het zegel."
+   ],
+   "lines": [
+    {
+     "speaker": "Hayo Prins",
+     "key": "hayo",
+     "text": "Hoort, hoort! Brief van de Commissie Standplaatsen Noord, met het zegel van Jelle Terpstra.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hayo Prins",
+     "key": "hayo",
+     "text": "Voor het bakken in de open lucht is een vergunning nodig. Vergunning, formulier veertien-B, drie stempels.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Drie stempels. Dat is opzet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hayo Prins",
+     "key": "hayo",
+     "text": "Ik lees alleen voor. Wat ik voorlees, heb ik niet bedacht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wie heeft het wel bedacht?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waar halen we stempels?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hayo Prins",
+     "key": "hayo",
+     "text": "Bij het Loket. Daar zit mevrouw Stempelaar. Ze stempelt alles, ook als je het niet vraagt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan stempelen wij zelf. Een hele rij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h12y-bewaking",
+   "title": "Bewaker twee en het koekje",
+   "act": 1,
+   "region": "Stad, het Groninger Museum",
+   "vehicle": "te voet",
+   "step": "h12y-bewaking",
+   "kind": "key",
+   "regie": [
+    "avond. Voor het museum staat een bewaker met een zaklamp. Een bord zegt: MUSEUM GESLOTEN, GOUDEN EIERBAL BINNEN. Bert fotografeert de gevel met zijn telefoon.",
+    "De bewaker draait zijn zaklamp rond, schijnt in het niets en doet hem weer uit."
+   ],
+   "lines": [
+    {
+     "speaker": "De bewaker",
+     "key": "bewaker",
+     "text": "Moi. Ik ben de bewaker. Ik ben er om acht uur, en om negen uur ben ik er nog steeds.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij zijn van het museum, een beetje. Mag ik iets vragen over het alarm?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "De bewaker",
+     "key": "bewaker",
+     "text": "Het alarm gaat altijd drie minuten na mij af. Daar kan ik niets aan doen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Drie minuten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "De bewaker",
+     "key": "bewaker",
+     "text": "Dat is een hele lange tijd. Ik drink dan koffie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En de achterdeur?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "De bewaker",
+     "key": "bewaker",
+     "text": "Die klemt. Dat meld ik elke week, en elke week is hij nog steeds kapot.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dank je wel. Dat is precies wat we moesten weten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "De bewaker",
+     "key": "bewaker",
+     "text": "Dan heb ik niks gezegd. Ik had geen koekje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h12y-omroep",
+   "title": "Rikus leest voor",
+   "act": 1,
+   "region": "Haren, Garage Knalpot",
+   "vehicle": "te voet",
+   "step": "h12y-omroep",
+   "kind": "key",
+   "regie": [
+    "avond. In de garage staat een radio op een krat. Henk zet het geluid harder. Rikus praat door de speaker, tussen de reclame van Us Mem Snacks.",
+    "Henk draait de radio zacht, pakt een koekje uit zijn zak en legt het naast het krijtbord."
+   ],
+   "lines": [
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Nachtstreek. Een luisteraar meldt dat er een gouden eierbal is verdwenen. Ik zeg niks.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Vanavond blijft het droog, en dat is het enige dat zeker is.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jelle Terpstra",
+     "key": "jelle",
+     "text": "Dit is Jelle Terpstra. De bal is bij mij. En de Snackprijs is dus van Us Mem Snacks.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Hij belt dus ook nog.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij zegt het zo vaak, dat het bijna waar klinkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Wij zeggen niks. Wij doen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eén koekje?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Eén koekje. Dan rijden we de route. Eerst de slagboom oefenen, dan de taxi, en dan antwoorden wij live.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true

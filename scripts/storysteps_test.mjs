@@ -53,7 +53,7 @@ for (const x of STORY_STEPS) {
     ok(x.decision === 'rewrite' || x.voice === 'recorded', `a kept or moved step keeps its recording (${x.id})`);
   } else {
     // a new step (a plan step, or one the chapter line already built into the live story: it has no decision)
-    ok(isNewStep(x) && /^h\d+-[a-z0-9]+$/.test(x.id), `a new step has the id h<chapter>-<name> (${x.id})`);
+    ok(isNewStep(x) && /^h\d+[a-z]?-[a-z0-9]+$/.test(x.id), `a new step has the id h<chapter>-<name> (${x.id})`);
     ok(x.id.startsWith(`h${x.ch}-`), `new step ${x.id} lives in its own chapter`);
   }
 }

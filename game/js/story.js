@@ -241,7 +241,7 @@ const GOALS = {
   },
   sideJob: {
     begin: (st, b) => { b.rounds = jobRounds(st); },
-    met: (st, b) => jobRounds(st) > (b.rounds ?? Infinity),
+    met: (st, b) => jobRounds(st) >= (b.rounds ?? Infinity) + Math.max(1, st.goal.rounds | 0), // goal.rounds: hoeveel rondes (standaard een), de bijbaan telt per voltooide ronde
     place: (st) => { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); return j ? sideJobPlek(j) : null; },
   },
   // waiting for the dark happens at home; a step with a homeScene (k-nacht) plays it first
