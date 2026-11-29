@@ -1906,6 +1906,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "hintregistry",
+   "reden": "Pure weergave van welke hints een scherm toont per invoersoort: lokaal per speler en apparaat, niets gaat over het net."
+  },
+  {
    "glob": "u40_kennismaking_data",
    "reden": "Pure stapgegevens van de kennismakingsdagen (40-uurbrief): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan en herkenningspunten staan in het eigen album; niets gaat over het net."
   },

@@ -752,7 +752,7 @@ function contextRows(world, primary) {
     else rows.push(tut('aim', ['RMB'], 'Richten', getSettings().autoAim !== false ? 'Houd vast: richt vanzelf op een doelwit, {TAB} wisselt' : 'Houd vast om te richten'));
     if (world.weapon === 'carbidbus') rows.push(tut('throw', ['LMB'], 'Gooien', `Bukken ({CTRL}) en {LMB} zet de bus neer. Wegwezen!`));
     else rows.push(tut('shoot', ['LMB'], 'Schieten', 'Je schiet waar de camera kijkt'));
-    rows.push(tut('weapon', ['1-4'], 'Wapen', '1 slaan, 2 pistolen, 3 geweren, 4 knallers; nog eens drukken wisselt, of {WHEEL}'));
+    rows.push(tut('weapon', isPadActive() ? ['WHEEL'] : ['1-4'], 'Wapen', '1 slaan, 2 pistolen, 3 geweren, 4 knallers; nog eens drukken wisselt, of {WHEEL}'));
   } else if (isMeleeWeapon(world.weapon || 'fists')) {
     rows.push(tut('punch', ['LMB'], 'Slaan', '{LMB} om te slaan'));
   }

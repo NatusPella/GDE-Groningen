@@ -265,6 +265,10 @@ export const PAD_MAPS = {
   vliegschool: { a: 'enter', b: 'backspace', x: null, y: null, lb: null, rb: null, lt: null, rt: null, ls: null, rs: null, up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', view: 'm', start: 'escape', stick: 'arrows' },
   // het schermtoetsenbord (onscreenkeyboard.js, #1011): A typt de toets, B wist, X is spatie, Y wisselt hoofdletter, LB en RB zetten de cursor, LT en RT wisselen van laag, Start is Klaar, Overzicht annuleert. De pijlen en de stick lopen over de toetsen.
   osk: { a: 'enter', b: 'backspace', x: ' ', y: 'shift', lb: 'pageup', rb: 'pagedown', lt: '[', rt: ']', ls: null, rs: null, up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', view: 'escape', start: 'f10', stick: 'nav' },
+  // een film of cutscene die over te slaan is (29-11): A en Y zijn Spatie, de rest staat stil. Zonder deze indeling had de speler in
+  // een Samen-spelen-vraag, de pannenkoekenboot of het lesmenu van de vliegschool geen knop die Spatie gaf: de skip-hint had dan
+  // geen glyph en het overslaan werkte niet.
+  film: { a: ' ', b: null, x: null, y: ' ', lb: null, rb: null, lt: null, rt: null, ls: null, rs: null, up: null, down: null, left: null, right: null, view: null, start: 'escape', stick: 'none' },
   menu: { a: 'enter', b: 'escape', x: 'delete', y: ' ', lb: 'q', rb: 'e', lt: '[', rt: ']', ls: 'tab', rs: null, up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', view: 'm', start: 'escape', stick: 'nav' },
 };
 

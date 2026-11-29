@@ -191,7 +191,7 @@ export function vrijeKnoppen() {
 
 // Dubbele knoppen binnen een situatie (twee knoppen, een actie): bewuste aliassen met de reden.
 export const ALIASSEN = {
-  'heli:" "': 'A en RT zijn beide omhoog: de trigger voor wie het gas op de schouder wil.', 'heli:"control"': 'B en LT zijn beide omlaag.', 'heli:"shift"': 'RB en L3 zijn beide sneller.',
+  'film:" "': 'A en Y zijn beide Spatie (overslaan): de hint wijst A aan, Y blijft werken zoals op het titelscherm.', 'heli:" "': 'A en RT zijn beide omhoog: de trigger voor wie het gas op de schouder wil.', 'heli:"control"': 'B en LT zijn beide omlaag.', 'heli:"shift"': 'RB en L3 zijn beide sneller.',
   'plane:" "': 'A en RT zijn beide neus omhoog.', 'plane:"control"': 'B en LT zijn beide neus omlaag.', 'plane:"shift"': 'RB en L3 zijn beide remmen op de baan.',
   'pigeon:"shift"': 'LT en L3 zijn beide sneller vliegen.', 'train:"o"': 'L3 en D-pad links zijn beide de deuren (twee plekken, bewust zo gelaten).',
   'foodtruck:"backspace"': 'B en X zijn beide terug: de snackwagen heeft geen tweede knop nodig.', 'klimtoren:"a"': 'LB en D-pad links zijn beide de linkerhand.',
