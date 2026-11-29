@@ -42,7 +42,7 @@ export function mapCategory(kind) {
   // mission layers (missionmap.js)
   if (kind === 'mm-gevaar') return 'gevaar';
   if (kind === 'mm-rival') return 'rival';
-  if (kind === 'mm-halte' || kind === 'mm-ring' || kind === 'mm-pad' || kind === 'mm-brug') return 'halte';
+  if (kind === 'mm-halte' || kind === 'mm-ring' || kind === 'mm-pad' || kind === 'mm-brug' || kind === 'mm-brug-open') return 'halte';
   if (kind === 'mm-subdoel' || kind === 'mm-hulp') return 'subdoel';
   if (kind === 'waypoint' || kind === 'sj-dot') return 'mission';
   if (kind === 'missionIdle' || kind.startsWith('mi-')) return 'mission';

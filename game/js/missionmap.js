@@ -37,6 +37,15 @@ export const MINI_ZOOM = { minFactor: 0.3, maxFactor: 1.6, margin: 1.25, fill: 0
 // closer than this (m) a threat or low bridge is announced
 const WARN_DIST = { threat: 70, bridge: 160 };
 
+// The tooltip of a movable bridge: what it is and what it does, with where it stands now
+export function movableBridgeSub(br) {
+  const base = 'Beweegbare brug: opent voor boten';
+  if (br.state === 'open') return `${base} · nu open`;
+  if (br.state === 'opening') return `${base} · gaat open`;
+  if (Number.isFinite(br.secs) && br.secs > 0 && br.state && br.state !== 'closed') return `${base} · opent over ${Math.round(br.secs)} s`;
+  return `${base} · dicht`;
+}
+
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const ok = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y);
 const COMPASS = ['oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten', 'noorden', 'noordoosten'];
@@ -183,10 +192,17 @@ export function buildMissionLayer(s) {
     title = title || 'Op het water';
     if (b.route && b.route.length > 1) lines.push(line('boat-route', 'route', b.route, LINE_STYLES.route));
     (b.stops || []).filter(ok).forEach((t, i) => items.push(item('stop', t, { id: 'bs' + i, label: t.label || 'Aanlegplek', sub: 'Halte' })));
+    // fixed bridges: only one the boat does not fit under is worth an icon (a warning triangle); a bridge it passes is just a bridge
     (b.bridges || []).filter(ok).forEach((br, i) => {
       const fits = Number.isFinite(br.clearance) && Number.isFinite(b.airDraught) ? br.clearance >= b.airDraught + 0.05 : true;
+      if (fits) return;
       const clear = Number.isFinite(br.clearance) ? `${br.clearance.toFixed(1).replace('.', ',')} m` : '';
-      items.push(item(fits ? 'bridge' : 'hazard', br, { id: 'br' + i, kind: 'mm-brug', label: br.name || 'Brug', sub: fits ? `Doorvaarthoogte ${clear}` : `Te laag: ${clear}`, bonus: fits ? 0 : 10, mini: !fits || dist(br, s.player) < 350, state: fits ? 'ok' : 'low' }));
+      items.push(item('hazard', br, { id: 'br' + i, label: 'Lage brug', sub: `Te laag: ${clear}`, bonus: 10, state: 'low' }));
+    });
+    // movable bridges on a sailing route: the bridge icon, open or shut, with what it is and what it does
+    (b.movable || []).filter(ok).forEach((br, i) => {
+      const open = br.state === 'open' || br.state === 'opening';
+      items.push(item('bridge', br, { id: 'mb' + i, kind: open ? 'mm-brug-open' : 'mm-brug', label: br.name || 'Beweegbare brug', sub: movableBridgeSub(br), mini: dist(br, s.player) < 350, state: open ? 'open' : 'shut' }));
     });
   } else if (kind === 'heli') {
     const h = s.heli;

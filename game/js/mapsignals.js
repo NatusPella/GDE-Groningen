@@ -46,6 +46,11 @@ export const SIGNALS = Object.freeze([
     legenda: 'Rode, rustig kloppende rand om de minikaart: de politie ziet je en zit achter je aan. Eerst uit het zicht, dan pas wegblijven.',
   },
   {
+    id: 'brug', plek: 'kaart en minikaart (op het water)', vorm: 'brugicoon', kleur: null, icoon: 'boot', geluid: null, geluidNaam: null,
+    titel: 'Beweegbare brug', melding: () => 'Beweegbare brug: opent voor boten',
+    legenda: 'Een brugicoon op de kaart, alleen bij bruggen op een vaarroute die voor boten open kunnen: dicht is het dek, open staan de twee klepdelen omhoog. Een boot die er niet onderdoor past, laat hem vanzelf open; een lage boot hoeft niet te wachten. Claxon vlak ervoor om hem zelf te laten openen. Een vaste brug heeft geen brugicoon; is hij te laag voor jouw boot, dan staat er een driehoek.',
+  },
+  {
     id: 'partner', plek: 'minikaart', vorm: 'pijl', kleur: null, icoon: 'doel', geluid: null, geluidNaam: null,
     titel: 'Medespeler of ping', melding: () => 'Een medespeler wijst iets aan',
     legenda: 'Samen spelen: een medespeler staat op de minikaart met zijn eigen vorm en naam; een pijl aan de rand wijst naar hem als hij buiten beeld is. Een ping is een kort teken op de plek die hij aanwijst.',
