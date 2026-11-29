@@ -65,7 +65,7 @@ export const ENTRIES = [
     goal: reis('het Loket bij de Grote Markt', LOKET, 200, 'h2x-loket'), scene: true, lead: ['T', 'Formulier veertien-B moet bij het Loket. Er staat een rij. Ga maar vast, ik haal koffie.'],
     plan: ['Ga naar het Loket aan de Grote Markt.', 'Jelle achter de balie met zijn stempels en de regel van zes weken, vlak voor het werkbewijs.', null, 'Het Loket vraagt zes weken geduld en veel stempels.'], anker: ['N4', 0.95] },
   // ---- H4 Het eerste Noorden
-  { id: 'h4x-wierde', slot: 'h4Wierde', ch: 4, area: 'hogeland', part: 'romp', titel: 'De wierde achter de eieren', doel: 'Zoek twee plekken rond de wierde bij Zeldenrust',
+  { id: 'h4x-wierde', slot: 'h4Wierde', ch: 4, area: 'hogeland', part: 'romp', titel: 'De wierde achter de eieren', doel: 'Zoek twee plekken rond de wierde',
     goal: verken('de wierde rond Zeldenrust', DIJK, 1500, 2), lead: ['A', 'Geesje zegt dat de eieren van de wierde komen. Loop de dijk en de wierde rond en zoek twee plekken waar het land hoger ligt.'], done: ['T', 'Twee plekken. Het land hier ligt hoger dan het lijkt, dat zeggen ze ook van de mensen.'],
     plan: ['Zoek twee plekken rond de wierde bij Zeldenrust.', 'Een tweede fase van de eierroute: de wierde en de dijk verkennen.', null, 'De wierde is een eeuwenoude hoogte in een vlak land.'], anker: null },
   { id: 'h4x-melken', slot: 'h4Eind', ch: 4, area: 'hogeland', part: 'romp', titel: 'Tessa melkt, Tammo valt', doel: 'Ga naar het erf van hoeve Zeldenrust',

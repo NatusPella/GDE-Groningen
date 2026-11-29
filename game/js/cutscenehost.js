@@ -23,7 +23,6 @@ import { HERO_CAR_MODEL, TRACTOR_MODEL, POLICE_MODEL, FOODTRUCK_MODEL, TRAFFIC_M
 import { carModel, MIDIBUS_MODEL } from './trafficfleet.js';
 import { propSource, TABLE_SIT } from './cutscenemodels.js';
 import { sceneModel } from './vehicle_identity.js';
-import { getHeroLook } from './shops.js';
 import { storedLookOf } from './vehiclelookstore.js';
 import { applyCarry } from './cutscenegrip.js';
 import { DECOR_MAKERS, shadowDisc } from './storyprops.js';
@@ -124,11 +123,14 @@ function makeActor(spec) {
 // Props have their origin on the ground, +x is "forward".
 let propVehicleN = 0;
 // De Escapade is het voertuig van de speler: de scène toont zijn echte lak (en tuning) zoals die in de wereld is (vehicle_identity.js)
+// De lak uit de winkelstand komt via assignHeroLookProvider (main.js), zodat dit bestand niet in een importcirkel met shops.js zit.
+let heroLookProvider = null;
+export function assignHeroLookProvider(fn) { heroLookProvider = typeof fn === 'function' ? fn : null; }
 function heroScene(w) {
   const hero = w && w.vehicles ? w.vehicles.find((v) => v.isHeroCar && !v.wrecked) : null;
   let color = hero && hero.model ? hero.model.color : null, look = hero && hero.look ? hero.look : null;
   try {
-    if (!color) color = getHeroLook().color;
+    if (!color) color = heroLookProvider ? heroLookProvider().color : null;
     if (!look) look = storedLookOf('hero', 'auto') || null;
   } catch (e) { /* zonder opslag de fabriekslak */ }
   return { heroColor: color, look };
