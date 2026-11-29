@@ -92,7 +92,7 @@ TAMMO: Niemand haalt het. [NIEUW]
 SJABBE: Er haalt altijd iemand iets. Dat is mijn vak. [NIEUW]
 
 ## [d15x-tamtes] Tam en Tes – Westerkwartier, een loods in Hoogkerk – te voet
-(regie: ochtend. In de loods in Hoogkerk staat de Escapade met het luik open. Henk zit op een krat met een kwast en een bord. Op het bord staat een witte naam, half af.)
+(regie: ochtend. In de loods in Hoogkerk staat de wagen met het luik open. Henk zit op een krat met een kwast en een bord. Op het bord staat een witte naam, half af.)
 HENK: De wagen heeft een naam nodig. Anders staat hij op de kaart als Aanhanger. [NIEUW]
 TESSA: Wat staat er nu? [NIEUW]
 HENK: Tam. Dat is Tammo. Het blijft een rommelig begin. [NIEUW]

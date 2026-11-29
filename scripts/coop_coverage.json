@@ -2021,6 +2021,14 @@
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
   },
   {
+   "glob": "storyarc_depth_service_water",
+   "reden": "Pure stapgegevens van de verhaaldiepte voor H7, H8 en H15 (29-11): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan van de speler die ze speelt (eigen loon en loopbaanpunten, ook voor een gast), herkenningspunten staan in het eigen album; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_depth_service_water",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net en niets staat in een save."
+  },
+  {
    "glob": "roadsignrules",
    "reden": "Pure plaatsregel (roadsignrules.js) voor snelheids-, verboden-in-te-rijden-, eenrichtings- en zebraborden uit de kaartdata: een wereldfeit, voor host en gast gelijk (zelfde kaart, zelfde regel); geen toestand, beloning of bericht."
   },

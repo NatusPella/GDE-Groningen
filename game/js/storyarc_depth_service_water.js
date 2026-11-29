@@ -1,5 +1,5 @@
 // Verhaaldiepte voor H7 (De dienst), H8 (Het water) en H15 (De wagen), 29-11 (docs/VERHAAL-DIEPTE-PLAN-29-11.md): 15 extra hoofdlijnstappen met de
-// id-voorvoegsels d7x-, d8x- en d15x-. Acht zijn korte scènes (docs/verhaal/nieuw/09-script-diepte-dienst-water.md, regie in cutscenes_diepte_dienst_water.js),
+// id-voorvoegsels d7x-, d8x- en d15x-. Acht zijn korte scènes (docs/verhaal/nieuw/09-script-diepte-dienst-water.md, regie in cutscenes_depth_service_water.js),
 // zeven zijn speelblokken: rondes van een bestaande bijbaan (story.js GOALS.sideJob met `goal.rounds`) of een verkenning van herkenningspunten (GOALS.landmarks).
 // Het zijn HOOFDLIJNstappen: ze staan niet in career_chains_data.js, dus de speler speelt ze ook zonder 'dieper' te kiezen (de ketenstappen h7x- en h8x- zijn de
 // optionele verdieping). Geen eigen engine en geen nieuwe verhaallogica: Wiebe is hoorbaar vanaf H7, het rood-blauwe touwtje, het horloge dat gepand wordt
@@ -103,5 +103,5 @@ export const DIEPTE_DOEL = {
   'd15x-pand': 'Ga naar Sjabbe in de Herestraat',
   'd15x-tamtes': 'Ga naar de loods in Hoogkerk',
   'd15x-eerstebak': 'Doe drie rondes bij de snackbar',
-  'd15x-proefdag': 'Bedien vier rondes met de proefwagen',
+  'd15x-proefdag': 'Doe vier rondes met de proefwagen',
 };

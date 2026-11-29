@@ -1593,8 +1593,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie d15x-tamtes: Tam en Tes** (activiteit; speler-protagonist Tammo)
 
-- **d15x-tamtes** BUITEN – WESTERKWARTIER, EEN LOODS IN HOOGKERK – OCHTEND · Tam en Tes · cutscene of gespeeld in de missie
-  - ochtend. In de loods in Hoogkerk staat de Escapade met het luik open. Henk zit op een krat met een kwast en een bord. Op het bord staat een witte naam, half af.
+- **d15x-tamtes** BINNEN – WESTERKWARTIER, EEN LOODS IN HOOGKERK – OCHTEND · Tam en Tes · cutscene of gespeeld in de missie
+  - ochtend. In de loods in Hoogkerk staat de wagen met het luik open. Henk zit op een krat met een kwast en een bord. Op het bord staat een witte naam, half af.
   - praat: Henk, Tessa, Tammo
 
 **Sequentie h15y-loket: Bezwaar bij het Loket** (activiteit; speler-protagonist Tammo)

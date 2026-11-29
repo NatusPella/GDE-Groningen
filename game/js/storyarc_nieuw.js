@@ -729,6 +729,6 @@ export const CLUES = [
 // the u40 steps (29-11) of H5, H9 and H15; an import is hoisted, so it sits down here and does not shift the line references of the specs
 import { U40_H5, U40_H9, U40_H15_A, U40_H15_B, U40_H15_C } from './storyarc_u40_h5h9h15.js';
 
-// Verhaaldiepte H7, H8 en H15 (29-11, storyarc_diepte_dienst_water.js): elk blok komt achter zijn bestaande stap, voor de loopbaanketens van dezelfde plek.
+// Verhaaldiepte H7, H8 en H15 (29-11, storyarc_depth_service_water.js): elk blok komt achter zijn bestaande stap, voor de loopbaanketens van dezelfde plek.
 for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
-import { DIEPTE_BLOKKEN } from './storyarc_diepte_dienst_water.js';
+import { DIEPTE_BLOKKEN } from './storyarc_depth_service_water.js';
