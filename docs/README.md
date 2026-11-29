@@ -388,6 +388,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [ACTIVITEITEN-TWEEDE-LAAG.md](<ACTIVITEITEN-TWEEDE-LAAG.md>) | Per activiteit wat er na de medaille nog te halen is, met de bewuste uitzonderingen (#800, punt 14). |
 | [HERKENNINGSPUNTEN.md](<HERKENNINGSPUNTEN.md>) | Album van de kerken, molens en borgen in de provincie: data, telling en de route naar het dichtstbijzijnde open punt (#820). |
 | [BUGS-OPEN-20-11.md](<BUGS-OPEN-20-11.md>) | Stand van de open bugs en wensen op 20-11 voor 0.64.0 (Samen spelen, Bourtange, bruggen, missies): wat in code zit, wat niemand zag en wat te groot is, met schatting. |
+| [BUGTRIAGE-29-11-missies-logica.md](<BUGTRIAGE-29-11-missies-logica.md>) | Triage 29-11 van 15 open bugissues (missies, opslag, geld, heli): per issue opgelost-bewezen of open, met test en reden. |
 | [HERTEST-TRIAGE.md](<HERTEST-TRIAGE.md>) | Triage van de 485 issues met label hertest: per categorie wat in code bewezen is, wat beeldbewijs nodig heeft en een werklijst van 30. |
 | [BOURTANGE-MONUMENT-22-11.md](<BOURTANGE-MONUMENT-22-11.md>) | Bourtange als monument: onderzoek naar de echte vesting, wat het spel modern toonde, de monumentgebied-regel (heritagearea.js) en de plekken voor de screenshotjacht (#953) |
 | [HERTEST-22-11.md](<HERTEST-22-11.md>) | Draaiboek van de hertest-ronde van 22-11: scenes per issue, de ene bewijspagina met Opgelost / Nog niet / Nieuw punt en het sluiten met gh (dry-run standaard). |
