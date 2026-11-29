@@ -43,6 +43,7 @@ import { updateHostScene, hasHostScene } from './coopscene.js';
 import { loadMap } from './mapdata.js';
 import { loadTileWorld } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
+import { flightTileOpts } from './flightview.js';
 import { createStreamBudget, noteStreamWorldPart } from './streambudget.js';
 import { streamPlanner } from './streamplanner.js';
 import { setHoldProbe } from './tilestream.js';
@@ -1290,6 +1291,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       const tf = tileFocus(hoofdspeler(world), world.cameraOverride, tileFollow, dt);
       // a boat on the waterway network: the tiles of its route ahead come early (#184)
       if (tf && hoofdspeler(world).inVehicle && hoofdspeler(world).inVehicle.isBoat && !world.cameraOverride) tf.opts = vaarPrefetch(tf.opts, tf.x, tf.y);
+      // hoog vliegen (flightview.js): een grotere tegelstraal en een langere vooruitkijktijd, passend bij het bereik van de verre laag
+      { const fo = tf && !world.cameraOverride ? flightTileOpts() : null; if (fo) tf.opts = { ...tf.opts, ...fo }; }
       if (tf && world.coopFoci && world.coopFoci.length > 1) tf.opts = { ...tf.opts, foci: tegelFoci(world.coopFoci) }; // spelers uit elkaar: ook tegels rond de losse groepen (#429)
       // In een traag beeld minder tegelwerk op de hoofdthread, zodat een hapering niet
     // nog een frame lang doorwerkt (#553).
