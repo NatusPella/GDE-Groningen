@@ -79,7 +79,7 @@ import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
 import { makeReisGoals, reisPlace } from './storyreis.js';
-import { getVoetbalTelling } from './voetbaltelling.js';
+import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
 import { isLastMissionOfDay } from './calendar.js';

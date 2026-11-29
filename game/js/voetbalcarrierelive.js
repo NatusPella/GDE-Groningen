@@ -2,7 +2,7 @@
 // van calendarday.js (de klok die meer dan vier uur terugspringt) en betaalt geld uit via loopbaanVerdien (nooit world.money +=). Geen DOM en geen THREE: scripts/voetbal_carrierelive_test.mjs.
 // Samen spelen: de carrière is van de speler zelf (nooit gedeeld); een gast betaalt zijn eigen uitslag uit zijn eigen profiel (zie voetbalsamen.js). Zonder profiel (nog niet gestart) doet dit bestand niets.
 import { hoofdspeler } from './players.js';
-import { noteWedstrijd, noteTraining } from './voetbaltelling.js';
+import { noteWedstrijd, noteTraining } from './football_count.js';
 import { KEYS } from './storagekeys.js';
 import * as C from './voetbalcarriere.js';
 import { nightPassed } from './voetbalagenda.js';

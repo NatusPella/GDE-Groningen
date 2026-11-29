@@ -10,7 +10,7 @@ const { LOOPBAAN_BLOKKEN, LOOPBAAN_IDS, LOOPBAAN_DOEL } = await import('../game/
 const { STORY_STEPS } = await import('../game/js/storysteps.js');
 const { BAAN_IDS } = await import('../game/js/loopbaan.js');
 const { worldOpen, progressFrom } = await import('../game/js/unlockgate.js');
-const { getVoetbalTelling, noteWedstrijd, noteTraining, resetVoetbalTelling } = await import('../game/js/voetbaltelling.js');
+const { getVoetbalTelling, noteWedstrijd, noteTraining, resetVoetbalTelling } = await import('../game/js/football_count.js');
 const { DIENST_EENHEID } = await import('./lib/playtime_model.mjs');
 
 let n = 0, fails = 0;
@@ -54,7 +54,7 @@ ok(eigen.length === 40 && eigen.every((s) => LOOPBAAN_IDS.includes(s.step)), 've
 ok(worldOpen('voetbal', progressFrom({ stepId: 'h6x-training', gate: { v: 1, open: [] } })) && !worldOpen('voetbal', progressFrom({ stepId: 'M01', gate: { v: 1, open: [] } })), 'de voetbalcarrière opent in H6');
 // de teller van wedstrijden en trainingen
 resetVoetbalTelling(); noteWedstrijd(); noteWedstrijd(); noteTraining();
-ok(getVoetbalTelling().wedstrijd === 2 && getVoetbalTelling().training === 1, 'de voetbaltelling telt wedstrijden en trainingen apart');
+ok(getVoetbalTelling().wedstrijd === 2 && getVoetbalTelling().training === 1, 'de football_count telt wedstrijden en trainingen apart');
 resetVoetbalTelling();
 console.log(`loopbaandienst_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

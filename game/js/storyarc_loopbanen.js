@@ -1,6 +1,6 @@
 // De loopbaanhoofdstukken H6 (voetbal, de dorpsclub), H7 (vervoer), H8 (water) en H10 (boer en horeca) als SPEELBARE stappen (29-11,
 // 40-uurbrief): per hoofdstuk vijf diensten van elk 15 tot 30 minuten, met echte rondes van de bestaande bijbanen (sidejobs.js),
-// treinritten, wedstrijden en trainingen van de voetbalcarrière (voetbaltelling.js). Elke stap is het doeltype `dienst` (story.js GOALS.dienst):
+// treinritten, wedstrijden en trainingen van de voetbalcarrière (football_count.js). Elke stap is het doeltype `dienst` (story.js GOALS.dienst):
 // naar de plek, de scène daar, de rondes, dan het rangmoment (scène `<id>.2`). Geen eigen engine: de bijbaan betaalt en geeft de loopbaanpunten
 // zoals altijd; de stap is af als de rondes gedaan zijn. De scènes staan in docs/verhaal/nieuw/09-script-u40-loopbanen.md, de regie in
 // cutscenes_u40_loopbanen.js.
