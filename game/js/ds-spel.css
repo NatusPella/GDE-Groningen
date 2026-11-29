@@ -269,6 +269,7 @@ body:has(#pause-menu.prestart.visible) #online-start.sp-hm .sp-hm-wrap { visibil
   .sp-menu .sp-keuze { min-height: 56px; gap: 12px; }
   .sp-menu .sp-keuze b { font-size: 24px; }
   .sp-menu .sp-keuze .sp-ic { width: 24px; height: 24px; }
+  .sp-menu .sp-meld { min-height: 44px; } /* de kleine tekstknop (Fout of idee? Meld) was 32 px: te klein voor een vinger */
   .sp-menu .sp-keuze > span:nth-child(2) > span { overflow-wrap: anywhere; }
   .sp-menu__hints { margin-top: 0; }
 }
