@@ -15,7 +15,7 @@ import { syncVehicleDoors } from './vehicledoors3d.js';
 import { standVers, MISC_DEUREN, leesDeuren, gastDoelen } from './coopextra.js';
 import { doelMarker } from './coopmissie.js';
 import { buildWorldMarker3D, setWorldMarkerKind, updateWorldMarker3D, disposeWorldMarker3D } from './worldmarker3d.js';
-import { markerBaseY } from './waterwaypoint.js';
+import { markerBaseY } from './watermarker.js';
 import { WATER_Y } from './util.js';
 import { surfaceLiftAt } from './waterlevels.js';
 import { gladBoot, kiesEigenBoot, deiningBoot, bootBlijft } from './coopboot.js';

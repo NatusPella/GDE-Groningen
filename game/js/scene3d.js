@@ -173,7 +173,7 @@ import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
 import { surfaceLift, surfaceLiftAt, waterSurfaceAt } from './waterlevels.js';
-import { markerBaseY } from './waterwaypoint.js'; // 29-11: ringen en bakens op het water staan op het water
+import { markerBaseY } from './watermarker.js'; // 29-11: ringen en bakens op het water staan op het water
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
 import { TREE_DRAW_DIST, TREE_SLACK_M, treeNearRadius, impostorFrom } from './treelod.js';

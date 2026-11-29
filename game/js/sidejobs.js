@@ -18,7 +18,7 @@ import { SMS_SAY } from './smsvoice.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, addNavBadgeHider } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
-import { markerBaseY } from './waterwaypoint.js'; // 29-11: een baken op het water staat op het water, niet 2,3 m erboven
+import { markerBaseY } from './watermarker.js'; // 29-11: een baken op het water staat op het water, niet 2,3 m erboven
 import { isMissionActive, getActiveRace } from './missionquery.js';
 import { isCinematicActive, playMissionIntro, showBanner } from './cinematics.js';
 import { isShopOpen } from './shopui.js';
