@@ -37,6 +37,7 @@ ok(/index\.html/.test(build), 'build.mjs herschrijft index.html');
 
 // 3. De loader: alleen registreren buiten een secure context (de APK-stage vervangt deze regel).
 const webjs = read('web/web.js');
+ok(webjs.includes('__GDE_COUNTER__') && build.includes('__GDE_COUNTER__'), 'web.js en build.mjs delen de plaatshouder voor de tellercode (ADR 0055)');
 ok(webjs.includes('__GDE_SIZES__'), 'web.js heeft de plaatshouder voor de clipgroottes');
 ok(webjs.includes('!window.isSecureContext'), 'web.js registreert de service worker achter de guard die stage.mjs vervangt');
 ok(/\.register\('sw\.js'\)/.test(webjs), 'web.js registreert de service worker');

@@ -291,6 +291,7 @@ import { createFrameGuard } from './framesafe.js'; // #1065: één fout in een s
 setSimCarAttach(attachToNearestRoad);
 import { scaledTarget, simLevel, nextSimFrame, farAIDist, skipFar, takeDt, keepVehicle } from './simload.js';
 import { getSettings, magOnline } from './settings.js';
+import { runWebCount } from './webcount.js';
 import { MODS } from './cheatmods.js';
 import { trafficFactor, incomeFactor } from './difficulty.js'; // #1169: Verkeersdrukte per save; incomeFactor voor Bezit
 import { makeDip, triggerDip, dipScale } from './gamefeel.js';
@@ -343,6 +344,8 @@ const busLive = maakBusLive({ zetBron: setLiveBussen, instellingen: getSettings,
 let treinRooster = null;
 laadTreinRooster().then((r) => { treinRooster = r; });
 const treinLive = createTrainLive({ instellingen: getSettings, toegestaan: () => liveBussenToegestaan });
+// Anoniem paginatelling (webcount.js, ADR 0055): alleen de webversie op Pages, pas na het laden van de instellingen, één pixel per sessie
+if (typeof window !== 'undefined') setTimeout(() => runWebCount(window, getSettings()), 2000);
 // De treinen in de wereld volgen hetzelfde rooster als het bord (trainservice.js, railway.js planTreinDienst): de plek komt uit de spelklok. In Samen
 // spelen rekent iedereen zonder live vertraging, zodat host en gasten dezelfde treinen op dezelfde plek zien (de vertraging komt uit een eigen opvraag).
 const treinDagsoortVan = (w) => treinDagsoort(weekdayOf(calendarToday(w)));
