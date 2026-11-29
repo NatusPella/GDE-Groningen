@@ -5,6 +5,10 @@
 // Pure data, no THREE: models3d_buildings.js reads it while it builds the facade, shopsigns3d.js hangs the name on it.
 // Samen spelen: the facade is world state (a pure function of the building), the same for host and guest.
 
+// m above the ground the floor of a Wiebelwerk kit (office3d.js: the office and the server room) lies: the kit stands on the street or on a
+// lawn, and a coplanar floor z-fights with it, so the grass came through the floor
+export const KIT_FLOOR_LIFT = 0.04;
+
 export const WIEBELWERK_GID = 20095387;
 export const WIEBELWERK_GREEN = 0x1e9e56;      // the sign band and the logo (office3d.js signTex)
 export const WIEBELWERK_DARK = 0x0f5c30;       // the letters on the sign

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { adoptSetLight } from './setlights.js';
 import { canvasTex as sharedCanvasTex } from './canvastex.js';
+import { KIT_FLOOR_LIFT } from './storyfacades.js';
 
 // #950: het kantoor van Wiebelwerk, voor het gesprek met de accountmanager (M18).
 // De scène stond in een weiland omdat het doelpunt een schatting op de kaart was;
@@ -18,9 +19,6 @@ export const OFFICE = {
   deskU: 2.35,
   deskH: 0.76,
 };
-
-// m above the ground the floor of a kit lies (the kit stands on the street or on a lawn; a coplanar floor z-fights with it)
-export const KIT_FLOOR_LIFT = 0.04;
 
 const canvasTex = (w, h, draw) => sharedCanvasTex(w, h, draw, { anisotropy: 4 });
 
