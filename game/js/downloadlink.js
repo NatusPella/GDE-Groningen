@@ -30,7 +30,7 @@ export function isWebBuild(win = (typeof window !== 'undefined' ? window : null)
 }
 
 // The fixed address: the download page next to the game page. No query, no hash, nothing of the player.
-export function downloadUrl(base = (typeof document !== 'undefined' ? document.baseURI : 'http://localhost/')) {
+export function downloadUrl(base = (typeof document !== 'undefined' ? document.baseURI : 'file:///')) {
   return new URL(DOWNLOAD_PAD, base).href;
 }
 

@@ -2411,6 +2411,10 @@
    "scope": "apparaat",
    "reden": "Evenementen gezien."
   },
+  "downloadUitnodiging": {
+   "scope": "apparaat",
+   "reden": "Vlag dat de uitnodiging om de app te downloaden in het hoofdmenu van de webversie is weggeklikt; geen spelstaat."
+  },
   "menuPlekken": {
    "scope": "apparaat",
    "reden": "Menuachtergronden gezien."
