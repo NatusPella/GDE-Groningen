@@ -915,6 +915,8 @@ export function buildTrafficLightMesh3D() {
   group.add(new THREE.Mesh(PLATE_GEO, HOUSING_MAT));
   group.add(new THREE.Mesh(VISOR_GEO, HOUSING_MAT));
   group.add(new THREE.Mesh(BAND_GEO, BAND_MAT));
+  group.add(new THREE.Mesh(PED_HOUSING_GEO, HOUSING_MAT));
+  PED_LAMP_GEOS.forEach((g, i) => group.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: PED_COLORS[i] }))));
   const lamps = {};
   LAMP_ORDER.forEach((phase, i) => {
     const lamp = new THREE.Mesh(LAMP_GEOS[i], LAMP_OFF[phase]);

@@ -212,7 +212,7 @@ function buildAtlas() {
   g.fillStyle = '#ffffff'; fitText(g, 'STOP', x + w / 2, y + h / 2 + 1, w - 14, 20);
   // L2: zebrapad. Blauw vierkant, witte driehoek, zwarte voetganger.
   [x, y, w, h] = R.zebra;
-  g.fillStyle = '#1f4f9a'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#2f6fb0'; g.fillRect(x, y, w, h);
   g.fillStyle = '#ffffff';
   g.beginPath(); g.moveTo(x + w / 2, y + 6); g.lineTo(x + w - 6, y + h - 6); g.lineTo(x + 6, y + h - 6); g.closePath(); g.fill();
   g.fillStyle = '#1b1d22';
@@ -222,7 +222,7 @@ function buildAtlas() {
   g.fillRect(x + w / 2 - 5, y + 42, 3, 10); g.fillRect(x + w / 2 + 2, y + 42, 3, 10);
   // G7: eenrichtingsweg. Blauw rechthoek met een witte pijl vooruit (voor het verkeer dat de weg in rijdt).
   [x, y, w, h] = R.oneway;
-  g.fillStyle = '#1f4f9a'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#2f6fb0'; g.fillRect(x, y, w, h);
   g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.strokeRect(x + 2, y + 2, w - 4, h - 4);
   g.fillStyle = '#ffffff';
   g.fillRect(x + w / 2 - 5, y + 30, 10, h - 42);

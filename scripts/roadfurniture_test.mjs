@@ -95,6 +95,22 @@ function checkApproach(r, sign, label) {
   ok(hoods.length === 2, label + ': een kap boven elk licht', String(hoods.length));
   ok(a.pivot.rotation.z > 1.4, label + ': de boom staat open (omhoog) als er geen trein komt');
 }
+// tegenliggers: aan de overkant een tweede paar lichten (links van het verkeer), op een drukke weg ook de tweede boom
+{
+  const { crossingLeftUnit, crossingFullBarrier } = await import('../game/js/railway.js');
+  const two = { x: 0, y: 0, ux: 1, uy: 0, t0: -2, t1: 2, width: 7, cat: 'normal', oneway: false };
+  const busy = { ...two, cat: 'major', width: 10 };
+  ok(crossingLeftUnit(two) && !crossingFullBarrier(two), 'een gewone tweerichtingsweg krijgt tegenliggerlichten maar halve bomen');
+  ok(crossingLeftUnit(busy) && crossingFullBarrier(busy), 'een drukke weg krijgt tegenliggerlichten en volledige bomen');
+  ok(!crossingLeftUnit({ ...two, cat: 'cycle', width: 2 }) && !crossingLeftUnit({ ...two, oneway: true }), 'een fietspad of eenrichtingsweg krijgt geen tweede paar');
+  for (const [r, full] of [[two, false], [busy, true]]) {
+    const L = buildApproach(r, 1, -1, full);
+    const rel = (L.root.position.x - r.x) * 0 + (L.root.position.z - r.y) * 1; // rechts van oostwaarts verkeer is +y
+    ok(rel <= -r.width / 2, 'het tweede paar staat links van het verkeer, naast de rijbaan', rel.toFixed(2));
+    ok(L.lamps.length === 2, 'het tweede paar heeft twee lampen');
+    ok(full ? L.pivot.children.length === 1 : L.pivot.children.length === 0, 'een boom alleen bij volledige bomen');
+  }
+}
 ok(!!CROSSING_LAMPS.on && !!CROSSING_LAMPS.off && CROSSING_LAMPS.on !== CROSSING_LAMPS.off, 'aan en uit zijn verschillende materialen (emissief, geen PointLight)');
 checkApproach({ x: 0, y: 0, ux: 1, uy: 0, t0: -2, t1: 2, width: 6, cat: 'normal', oneway: false }, 1, 'oostwaarts');
 checkApproach({ x: 0, y: 0, ux: 1, uy: 0, t0: -2, t1: 2, width: 6, cat: 'normal', oneway: false }, -1, 'westwaarts');
