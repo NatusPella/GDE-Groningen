@@ -39,26 +39,27 @@ export function swingLeg(mesh, side, th, flex = 0) {
   return true;
 }
 
-// Zet de houding. mesh: de mens (positie en draaiing (y) zijn al gezet door de aanroeper); out: één rij uit tickPoses; opts: { weight (0..1), forwardYaw }.
-// Geeft het aantal botten dat is bijgestuurd (0 bij een mens zonder rig).
-export function applyFootballPose(mesh, out, { weight = 1 } = {}) {
-  const pose = out && out.pose;
-  if (!mesh || !pose) return 0;
-  const w = Math.max(0, Math.min(1, weight));
-  const ud = mesh.userData;
+// De botten: armen, romp en hoofd via modularTurn, de benen als geheel. Alleen aanroepen vlak na animatePersonWalk (die de botten opnieuw schrijft): een tweede keer zonder
+// nieuwe animatie telt de bijsturing dubbel. Geeft het aantal bijgestuurde botten (0 bij een mens zonder rig).
+export function applyBones(mesh, out, weight = 1) {
+  const pose = out && out.pose, ud = mesh && mesh.userData;
+  if (!pose || !ud || !ud.qRig) return 0;
+  const w = Math.max(0, Math.min(1, weight)), b = pose.bones;
   let n = 0;
-  if (ud && ud.qRig) {
-    const b = pose.bones;
-    const swingR = b.UpperLegR || 0, swingL = b.UpperLegL || 0;
-    for (const name of Object.keys(b)) {
-      if (name === 'UpperLegR' || name === 'UpperLegL' || name === 'LowerLegR' || name === 'LowerLegL') continue;
-      if (modularTurn(mesh, name, (FLIP.has(name) ? -b[name] : b[name]) * w)) n++;
-    }
-    if (swingR || b.LowerLegR) { if (swingLeg(mesh, 'R', swingR * w, (b.LowerLegR || 0) * w)) n++; }
-    if (swingL || b.LowerLegL) { if (swingLeg(mesh, 'L', swingL * w, (b.LowerLegL || 0) * w)) n++; }
+  for (const name of Object.keys(b)) {
+    if (name === 'UpperLegR' || name === 'UpperLegL' || name === 'LowerLegR' || name === 'LowerLegL') continue;
+    if (modularTurn(mesh, name, (FLIP.has(name) ? -b[name] : b[name]) * w)) n++;
   }
-  // het hele lichaam: kanteling om het zwaartepunt (+ = voorover; de mens kijkt langs +X, dus draaien om de lokale z-as) en de zakking
-  const a = pose.pitch * w;
+  if (b.UpperLegR || b.LowerLegR) { if (swingLeg(mesh, 'R', (b.UpperLegR || 0) * w, (b.LowerLegR || 0) * w)) n++; }
+  if (b.UpperLegL || b.LowerLegL) { if (swingLeg(mesh, 'L', (b.UpperLegL || 0) * w, (b.LowerLegL || 0) * w)) n++; }
+  return n;
+}
+// Het hele lichaam: kanteling om het zwaartepunt (+ = voorover; de mens kijkt langs +X, dus draaien om de lokale z-as) en de zakking en sprong. Absoluut: elke frame opnieuw aanroepen,
+// ná het zetten van positie en draaiing (y) van de mens.
+export function applyBody(mesh, out, weight = 1) {
+  const pose = out && out.pose;
+  if (!mesh || !pose) return;
+  const w = Math.max(0, Math.min(1, weight)), a = pose.pitch * w;
   mesh.rotation.order = 'YZX';
   mesh.rotation.z = -a;
   if (Math.abs(a) > 1e-4) {
@@ -68,7 +69,7 @@ export function applyFootballPose(mesh, out, { weight = 1 } = {}) {
     mesh.position.y += ch - HIP_CENTER * c;
   }
   mesh.position.y += (pose.hop - pose.drop) * w;
-  return n;
 }
+export function applyFootballPose(mesh, out, { weight = 1 } = {}) { const n = applyBones(mesh, out, weight); applyBody(mesh, out, weight); return n; }
 // Terug naar rechtop (een mesh die uit een toestand komt waarin hij gekanteld was).
 export function resetFootballPose(mesh) { if (mesh) { mesh.rotation.z = 0; } }

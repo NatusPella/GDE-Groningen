@@ -20,7 +20,7 @@ export const isDarkFace = (cx, cy, cz) => {
 
 export function ballGeometry() {
   if (geo) return geo;
-  const g = new THREE.IcosahedronGeometry(1, 3).toNonIndexed();
+  const g = new THREE.IcosahedronGeometry(1, 3);
   const p = g.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i += 3) {
     const cx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, cz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
@@ -49,9 +49,9 @@ export function makeBall3d(r, { trailCap = 10 } = {}) {
     trailMat = trailMat || share(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     ribbon = new THREE.Mesh(g, trailMat); ribbon.frustumCulled = false; ribbon.visible = false; ribbon.name = 'voetbal-spoor';
   }
-  const tmp = { x: 0, y: 0, z: 0, a: 0 };
+  const tmp = { x: 0, y: 0, z: 0, a: 0 }, tmp2 = { x: 0, y: 0, z: 0, a: 0 };
   return {
-    mesh, ribbon, trail: tr, quat: q,
+    mesh, ribbon, trail: tr, quat: q, r,
     // pos: wereldpositie van het middelpunt van de bal; dt in seconden; cam: wereldpositie van de camera (het lint staat dwars op de kijkrichting; optioneel)
     spin(pos, dt) {
       if (last.ok && dt > 0 && dt < 0.2) spinStep(q, { x: (pos.x - last.x) / dt, z: (pos.z - last.z) / dt }, dt, r);
@@ -67,9 +67,9 @@ export function makeBall3d(r, { trailCap = 10 } = {}) {
       for (let i = 0; i < n; i++) {
         trailAt(tr, i, tmp);
         // de breedte van het lint neemt af naar achteren; dwars op de vliegrichting in het grondvlak
-        const nx = i < n - 1 ? 1 : 0, p2 = trailAt(tr, Math.min(n - 1, i + 1), { x: 0, y: 0, z: 0, a: 0 });
+        const p2 = trailAt(tr, Math.min(n - 1, i + 1), tmp2);
         let dx = tmp.x - p2.x, dz = tmp.z - p2.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-        const w = r * (1.1 - i / n) * 0.9 * (nx || 1), ox = -dz * w, oz = dx * w;
+        const w = r * (1.1 - i / n) * 0.9, ox = -dz * w, oz = dx * w;
         rp.set([tmp.x + ox, tmp.y, tmp.z + oz, tmp.x - ox, tmp.y, tmp.z - oz], i * 6);
         rc.set([1, 1, 1, tmp.a, 1, 1, 1, tmp.a], i * 8);
       }

@@ -55,6 +55,13 @@ import { deriveTeams, encodeTeams, decodeTeams, decodeRatings, encodeRatings, te
 import { simFactors } from './voetbalplayers.js';
 import { voetbalBonusVan, characterEnter, zetVoetbalKarakterHaken, karakterEind, tessaLine, tessaUitleg } from './voetbalkarakter.js';
 import { voetbalSprint, voetbalSchot, voetbalAanname, characterForActivity, enterActivity, endActivity, TESSA_LINES } from './karakterbonus.js';
+// visueel 29-11: veld, bal, spelers (Tammo en Tessa altijd in de opstelling), houdingen, effecten en score-overlay in eigen modules; hier alleen de aanroepen
+import { pitchSpec, grassPlan } from './footballpitch.js';
+import { buildPitch } from './footballpitch3d.js';
+import { makeBall3d } from './footballball3d.js';
+import { createVisuals, FALLBACK_AD_NAMES } from './footballscene.js';
+import { quality as footballQuality } from './footballquality.js';
+import { kitChoice } from './footballkit.js';
 // de haken van de dunne karakterlaag (voetbalkarakter.js): bonus en teksten van Tessa, en de wissel per speler via karakterbonus.js
 zetVoetbalKarakterHaken({ bonus: (k) => ({ sprint: voetbalSprint(k), schot: voetbalSchot(k), aanname: voetbalAanname(k) }), voorActiviteit: (id) => (characterForActivity(id) ? { start: (w) => enterActivity(w, id), eind: (w) => endActivity(w, id) } : null), regels: TESSA_LINES.voetbal });
 
@@ -108,25 +115,7 @@ const nextFormation = (formaat, v) => { const l = formationNames(formaat); retur
 let mats = null;
 function materials() {
   if (mats) return mats;
-  const net = document.createElement('canvas');
-  net.width = 64; net.height = 64;
-  const g = net.getContext('2d');
-  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3;
-  for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); }
-  const netTex = new THREE.CanvasTexture(net);
-  netTex.wrapS = netTex.wrapT = THREE.RepeatWrapping; netTex.repeat.set(5, 3);
-  const st = document.createElement('canvas');
-  st.width = 64; st.height = 128;
-  const sg = st.getContext('2d');
-  for (let i = 0; i < 8; i++) { sg.fillStyle = i % 2 ? '#5fae52' : '#58a64b'; sg.fillRect(0, i * 16, 64, 16); }
-  const gras = new THREE.CanvasTexture(st);
-  gras.colorSpace = THREE.SRGBColorSpace; gras.wrapS = gras.wrapT = THREE.RepeatWrapping; gras.repeat.set(1, 1.6);
   mats = {
-    paal: new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.5, metalness: 0.2 }),
-    net: new THREE.MeshBasicMaterial({ map: netTex, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
-    bar: new THREE.MeshBasicMaterial({ color: 0xf4f1e8 }),
-    gras: new THREE.MeshStandardMaterial({ map: gras, roughness: 0.95 }),
-    bal: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }),
     schaduw: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }),
     ring: new THREE.MeshBasicMaterial({ color: 0xf4c430, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }),
     ringAnder: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }),
@@ -143,24 +132,6 @@ function doos(parent, mat, bx, by, bz, x, y, z) {
   m.castShadow = true;
   parent.add(m);
   return m;
-}
-
-function buildGoal(root, M, fy, uit) { // fy: de doellijn (-(VELD.L / 2) of (VELD.L / 2)); uit: de richting (-1 of 1) van het net in wereld-z
-  const w = toLocal(0, fy), ph = PITCH.DOEL_H, diep = PITCH.DOEL_DIEPTE;
-  for (const s of [-1, 1]) {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(PITCH.PAAL_R, PITCH.PAAL_R, ph, 8), M.paal);
-    p.position.set(w.x + s * (PITCH.DOEL_B / 2), ph / 2, w.y); p.castShadow = true; root.add(p);
-  }
-  const lat = new THREE.Mesh(new THREE.CylinderGeometry(PITCH.PAAL_R, PITCH.PAAL_R, PITCH.DOEL_B + 0.14, 8).rotateZ(Math.PI / 2), M.paal);
-  lat.position.set(w.x, ph, w.y); lat.castShadow = true; root.add(lat);
-  const behind = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.DOEL_B, ph), M.net);
-  behind.position.set(w.x, ph / 2, w.y + uit * diep); root.add(behind);
-  for (const s of [-1, 1]) {
-    const zij = new THREE.Mesh(new THREE.PlaneGeometry(diep, ph).rotateY(Math.PI / 2), M.net);
-    zij.position.set(w.x + s * (PITCH.DOEL_B / 2), ph / 2, w.y + uit * diep / 2); root.add(zij);
-  }
-  const dak = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.DOEL_B, diep).rotateX(-Math.PI / 2), M.net);
-  dak.position.set(w.x, ph, w.y + uit * diep / 2); root.add(dak);
 }
 
 let gateMat = null;
@@ -180,7 +151,10 @@ function gateSign() {
   return gateMat;
 }
 
-function bouw(w, formaat = 'klein', site = null) {
+// De invallers op de reservebank: gebakken zittende mensen (voetbalfiguren.js), alleen als de rig geladen is.
+const subsFigure = (shirt) => { const f = (seed) => bakeFigure({ seed: 5000 + seed, shirt: shirt != null ? shirt : 0xf2f2f2, female: seed % 5 === 0, clip: 'UAL_Sitting_Idle_Loop', u: 0.3 }); f.material = figureMaterial(); return f; };
+// look: { level (klasse: slijtage en maaipatroon), kunst (kunstgras), shirt (kleur van de invallers) }
+function bouw(w, formaat = 'klein', site = null, look = {}) {
   zetFormaat(formaat);
   const M = materials();
   const at = site || { x: CX, y: CY, a: 0 };
@@ -188,48 +162,35 @@ function bouw(w, formaat = 'klein', site = null) {
   const root = new THREE.Group();
   root.position.set(at.x, ground, at.y);      // het veld is in eigen ruimte gebouwd (toLocal) en draait mee met de lengteas van het park
   root.rotation.y = -at.a;
-  const gras = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.B + 3, PITCH.L + 6).rotateX(-Math.PI / 2), M.gras);
-  gras.position.set(0, 0.035, 0);
-  gras.receiveShadow = true;
-  root.add(gras);
-  const line = (bx, bz, fx, fy) => { const q = toLocal(fx, fy); doos(root, M.bar, bx, 0.02, bz, q.x, 0.06, q.y); };
-  // de rand, de middenlijn, het middencirkeltje en de twee strafschopgebieden
-  line(PITCH.B, 0.12, 0, -(PITCH.L / 2)); line(PITCH.B, 0.12, 0, (PITCH.L / 2)); line(0.12, PITCH.L, -(PITCH.B / 2), 0); line(0.12, PITCH.L, (PITCH.B / 2), 0);
-  line(PITCH.B, 0.1, 0, 0);
-  const groot = formaat === 'groot', cirkel = groot ? 9.15 : 3;
-  const mid = new THREE.Mesh(new THREE.RingGeometry(cirkel - 0.1, cirkel, 48).rotateX(-Math.PI / 2), M.bar);
-  const mq = toLocal(0, 0); mid.position.set(mq.x, 0.065, mq.y); root.add(mid);
-  for (const s of [-1, 1]) {
-    const y0 = s * (PITCH.L / 2), y1 = s * ((PITCH.L / 2) - PITCH.STRAF_D);
-    line(PITCH.STRAF_B, 0.1, 0, y1); line(0.1, PITCH.STRAF_D, -PITCH.STRAF_B / 2, (y0 + y1) / 2); line(0.1, PITCH.STRAF_D, PITCH.STRAF_B / 2, (y0 + y1) / 2);
-    const stip = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12).rotateX(-Math.PI / 2), M.bar);
-    const sq = toLocal(0, s * ((PITCH.L / 2) - (groot ? 11 : 4.5))); stip.position.set(sq.x, 0.066, sq.y); root.add(stip);
-  }
-  buildGoal(root, M, -(PITCH.L / 2), -1); buildGoal(root, M, (PITCH.L / 2), 1);
+  // het veld (footballpitch3d.js): maaipatroon, scherpe lijnen met bogen, doelen met veerend net, hoekvlaggen, reservebanken en camerastandaarden volgens de kwaliteitsstand
+  const ql = footballQuality(getSettings().quality);
+  const pitch = buildPitch(root, { spec: pitchSpec(FORMATEN[formaat] || FORMATEN.klein), plan: grassPlan(look.level || 'amateur', { kunst: !!look.kunst, seed: look.seed || 1 }), toLocal, q: ql, subs: ql.subs, figure: subsFigure(look.shirt) });
   const gateBoard = new THREE.Group();
   doos(gateBoard, M.bord, 0.18, 2.4, 0.18, -1.6, 1.2, 0); doos(gateBoard, M.bord, 0.18, 2.4, 0.18, 1.6, 1.2, 0);
   const plaat = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.28), gateSign());
   plaat.position.set(0, 2.1, -0.1); plaat.rotation.y = Math.PI; gateBoard.add(plaat);
   gateBoard.position.set(GATE.x, ground, GATE.y + 1.4);
   gateBoard.visible = !site;                  // het bord bij de spelerspoort hoort alleen bij de Euroborg
-  const bal = new THREE.Mesh(new THREE.SphereGeometry(BAL_VIS, 14, 10), M.bal);
-  bal.castShadow = true; bal.visible = false;
+  const ball3d = makeBall3d(BAL_VIS, { trailCap: ql.trail }), bal = ball3d.mesh;   // een bal met vijfhoeken die rolt zoals hij beweegt
   const schaduw = new THREE.Mesh(new THREE.CircleGeometry(0.2, 14).rotateX(-Math.PI / 2), M.schaduw);
   schaduw.visible = false;
   getScene().add(root, gateBoard, bal, schaduw);
-  return { root, bord: gateBoard, bal, schaduw, formaat };
+  if (ball3d.ribbon) getScene().add(ball3d.ribbon);
+  return { root, bord: gateBoard, bal, schaduw, formaat, pitch, ball3d };
 }
 
 // De borden horen bij een wedstrijd: het Euroborg-veld blijft staan tussen wedstrijden, dus de vorige borden gaan eerst weg (geen opeenstapeling).
-function zetReclame(doel, namen) {
+function zetReclame(doel, namen, terugval = false) {
   if (!doel) return;
   if (doel.reclame) { doel.root.remove(doel.reclame.groep); disposeObject(doel.reclame.groep); doel.reclame = null; }
-  if (namen && namen.length) doel.reclame = buildAdBoards(doel.root, { names: namen, B: PITCH.B, L: PITCH.L, toLocal });
+  const lijst = namen && namen.length ? namen : terugval ? FALLBACK_AD_NAMES : null;   // een sportpark zonder sponsors krijgt borden met verzonnen namen
+  if (lijst) doel.reclame = buildAdBoards(doel.root, { names: lijst, B: PITCH.B, L: PITCH.L, toLocal });
 }
 
 function ruimBouwOp() {
   if (!built) return;
   const sc = getScene();
+  if (built.ball3d) { if (built.ball3d.ribbon) { sc.remove(built.ball3d.ribbon); } built.ball3d.dispose(); }
   for (const o of [built.root, built.bord, built.bal, built.schaduw]) { sc.remove(o); disposeObject(o); } // review 22-11 P1: geometrie vrij, gedeelde materialen blijven
   built = null;
 }
@@ -242,6 +203,7 @@ function ruimParkOp() {
   if (!parkBuilt) return;
   const sc = getScene();
   if (parkBuilt.publiek) parkBuilt.publiek.dispose();
+  if (parkBuilt.ball3d) { if (parkBuilt.ball3d.ribbon) sc.remove(parkBuilt.ball3d.ribbon); parkBuilt.ball3d.dispose(); }
   for (const o of [parkBuilt.root, parkBuilt.bord, parkBuilt.bal, parkBuilt.schaduw]) { sc.remove(o); disposeObject(o); }
   parkBuilt = null;
   zetVeldUitsluiting(null);
@@ -268,33 +230,7 @@ function updateLod(w) {
 
 // --- de spelers ---------------------------------------------------------------------------------------------------------------------
 
-const VROUW = new Set(['Wietske', 'Grietje', 'Fenna', 'Marrit']);
-// kc: { level, mijnSlot, sponsors } (voetbalkleding 22-11): de kleding van elke speler komt uit het kledingsysteem (footballkit.js actorLook), op het niveau van de klasse; de eigen
-// speler draagt precies wat Tammo of Tessa in de wereld draagt (het clubtenue, de override uit footballkitlive.js), teamgenoten en tegenstanders hun clubkleuren.
-function makeActors(sim, kc = null) {
-  const scene = getScene();
-  const level = (kc && kc.level) || 'amateur';
-  const adj = (x) => ({ ...x, patroon: levelPattern(x.patroon, level) });   // een dorpsclub speelt effen: het onderscheid tussen de teams moet daarop gecontroleerd worden
-  const acts = sim.spelers.map((p) => {
-    const t = p.team === 1 && sim.teams[0].patroon ? awayKit(adj(sim.teams[0]), adj(sim.teams[1])) : sim.teams[p.team]; // een carrièreduel waar beide teams op elkaar lijken: de uitploeg speelt in een uitshirt (voetbalworld.js)
-    const human = sim.mensen.find((x) => x.ctl === p.id);
-    const vrouw = VROUW.has(p.naam) || (human && human.char === 'anita');
-    const own = human && kc && human.slot === kc.mijnSlot && (human.char === 'anita' || human.char === 'tammo') ? (human.char === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE) : null;
-    let mesh;
-    if (own && own.look && p.rol !== 'keeper') mesh = buildPersonMesh(own.shirt, own.skin, { ...own }); // precies de figuur uit de wereld, met het clubtenue erop
-    else {
-      const al = actorLook({ ...t, patroon: levelPattern(t.patroon, level) }, { level, role: p.rol, number: p.rol === 'keeper' ? 1 : 2 + (p.i % 20), seed: 9811 + p.id * 13, clubId: t.id || '', name: true, sponsors: p.team === 0 && kc ? kc.sponsors : [] });
-      mesh = buildPersonMesh(al.shirt, 0xd9b48f, {
-        skinVary: true, variant: vrouw ? 'female' : 'male', seed: 9811 + p.id * 13, pants: al.pants, shoes: al.shoes, shirtBands: al.shirtBands, ...(al.body ? { body: al.body } : {}), ...(al.hairStyle ? { hairStyle: al.hairStyle } : {}), ...(al.hair != null ? { hair: al.hair } : {}),
-        look: { ...al.look, age: 'adult', umbrella: null },
-      });
-    }
-    mesh.rotation.order = 'ZYX';
-    scene.add(mesh);
-    return { mesh };
-  });
-  return acts;
-}
+// De spelers, de scheidsrechter en alle houdingen: footballscene.js (createVisuals); Tammo en Tessa staan er altijd in, elk met het eigen uiterlijk en nummer.
 
 function makeMarkings() {
   const M = materials(), scene = getScene();
@@ -454,9 +390,10 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   zetFormaat(sim.formaat);
   zetGround(w, site.x, site.y);
   if (built && built.formaat !== sim.formaat) ruimBouwOp();
-  if (!built) built = bouw(w, sim.formaat);
+  const lookLevel = (() => { try { const cs = career ? CL.getCareer() : null; return cs && cs.world ? levelOfDivision(divisionOfMyClub(cs) || 'talent') : 'amateur'; } catch (e) { return 'amateur'; } })();
+  if (!built) built = bouw(w, sim.formaat, null, { kunst: true, level: 'amateur', seed: 7, shirt: sim.teams[0].shirt });   // het Euroborgveld ligt op kunstgras
   if (career && career.site) {
-    ruimParkOp(); parkBuilt = bouw(w, sim.formaat, career.site); zetVeldUitsluiting(career.site); // de getekende veldlaag laat het veld van de wedstrijd los
+    ruimParkOp(); parkBuilt = bouw(w, sim.formaat, career.site, { level: lookLevel, seed: (sim.seed | 0) + 3, shirt: sim.teams[0].shirt }); zetVeldUitsluiting(career.site); // de getekende veldlaag laat het veld van de wedstrijd los
     try { // supporters langs de lijn (voetbalpubliek.js): het aantal volgt de klasse; niet bij de laagste kwaliteit
       const cc = CL.getCareer(), div = (cc && cc.world && divisionOfMyClub(cc)) || 'talent';
       parkBuilt.publiek = buildCrowd(parkBuilt.root, { count: parkCrowdCount(div), seed: (sim.seed | 0) + 1, B: PITCH.B, L: PITCH.L, toLocal, uit: crowdVisible({ quality: getSettings().quality === 'laag' ? 'laagst' : 'hoog' }) === 'uit', bake: bakeFigure, material: figureMaterial() });
@@ -465,7 +402,7 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   try { // de reclameborden van de sponsors (verzonnen namen) langs de zijlijnen, op het park en in de Euroborg; zonder sponsors geen borden (#1118)
     const cs = career ? CL.getCareer() : null, namen = cs && cs.sponsors ? boardNames(cs.sponsors) : [];
     if (!parkBuilt && built) zetReclame(built, namen); else if (parkBuilt && built) zetReclame(built, []);
-    if (parkBuilt) zetReclame(parkBuilt, namen);
+    if (parkBuilt) zetReclame(parkBuilt, namen, true);
   } catch (e) { /* een bord mag de wedstrijd nooit stoppen */ }
   const bon = career ? null : characterEnter(w, 'voetbal'); // de speler voetbalt als Tessa (wissel per speler, terug bij het einde); zonder haak gebeurt er niets
   // het clubtenue (voetbalkleding 22-11): carrière = de kit van je club op het niveau van je klasse (de Waddenbeker is topniveau), zonder club een neutrale trainingsset;
@@ -477,7 +414,11 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
     kc = { level, mijnSlot: online === 'gast' ? sim.mijnSlot : 0, sponsors: cs && cs.sponsors ? boardNames(cs.sponsors) : [] };
     if (!(career && career.coach)) kitOn(w, { mode: 'wedstrijd', kind, neutraal: !career });
   } catch (e) { kc = null; }
-  game = { online, sim, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: makeActors(sim, kc), marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
+  let numbers = { tammo: 10, anita: 11 };   // de rugnummers van Tammo en Tessa: uit de carrière, anders neutraal
+  try { const cs = career ? CL.getCareer() : null; if (cs && cs.started) { const mine = kitChoice(cs).number, mate = ((cs.mate && cs.mate.num) | 0) || 11; numbers = cs.char === 'anita' ? { anita: mine, tammo: mate } : { tammo: mine, anita: mate }; } } catch (e) { /* neutrale nummers */ }
+  const own = sim.mensen.find((x) => (online === 'gast' ? x.slot === sim.mijnSlot : x.slot === 0)) || sim.mensen[0];
+  const vis = createVisuals({ scene: getScene(), sim, kc, toWorld, ground: () => ground, siteA: () => site.a, fld, mijnTeam: own && own.team === 1 ? 1 : 0, F: FORMATEN[sim.formaat], PITCH, numbers, settings: { quality: getSettings().quality, reduced: reducedMotion() } });
+  game = { online, sim, vis, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: vis.actors, marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
   tvInit(w, game);
   const fl = fld();
   fl.root.visible = true; fl.bord.visible = !parkBuilt;
@@ -533,6 +474,7 @@ function ballSfx(w, key) { const b = game && game.sim && game.sim.bal ? toWorld(
 function handleEvents(w, evs) {
   const g = game;
   for (const e of evs) {
+    g.vis.event(e);
     commentaarVoor(g.com, e, comCtx(g));
     const hh = planHerhaling(g.op, e, { online: !!g.online, klok: g.sim.klok, laatste: g.lastKans });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
@@ -570,13 +512,13 @@ function gastTik(w, dt) {
   game.laadG.schot = heeft && (b & 2) ? game.laadG.schot + dt : 0;
   game.laadG.lang = heeft && (b & 128) ? game.laadG.lang + dt : 0;
   if (game.sim.fase !== game.lastFase) { // de fasewissel is het teken voor de flits en het geluid bij de gast
-    if (game.sim.fase === 'goal') { flits(); simHudPop('GOAL!', 'ui_verzameld'); }
+    if (game.sim.fase === 'goal') { flits(); simHudPop('Doelpunt!', 'ui_verzameld'); }
     game.lastFase = game.sim.fase;
   }
   const toest = guestState(game.sim);
   game.evs = guestEvents(game.gastPrev, toest);       // commentaar en regie zijn lokaal: ze lezen het verschil tussen twee momentopnamen
   game.gastPrev = toest;
-  for (const e of game.evs) commentaarVoor(game.com, e, comCtx(game));
+  for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); }
   tvRegie(w, dt);
   teken(w, dt);
   updateHud(w);
@@ -787,25 +729,18 @@ function tekenPijlen(g) {
 
 // --- tekenen --------------------------------------------------------------------------------------------------------------------
 
+// De draaiing van de camera uit de regie (de effecten kijken erheen); null zonder regie.
+const _cm = new THREE.Matrix4(), _cp = new THREE.Vector3(), _ca = new THREE.Vector3(), _cq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+function camQuat(co) {
+  if (!co || !co.position || !co.lookAt) return null;
+  _cm.lookAt(_cp.set(co.lookAt.x, co.lookAt.y, co.lookAt.z), _ca.set(co.position.x, co.position.y, co.position.z), _up);
+  return _cq.setFromRotationMatrix(_cm);
+}
 function teken(w, dt) {
-  const g = game, sim = g.sim, b = sim.bal;
-  sim.spelers.forEach((p, i) => {
-    const a = g.actors[i], q = toWorld(p.x, p.y);
-    a.mesh.position.set(q.x, ground, q.y);
-    a.mesh.rotation.y = p.face - Math.PI - site.a;
-    animatePersonWalk(a.mesh, p.speed || 0, dt);
-    const ud = a.mesh.userData;
-    a.mesh.rotation.z = p.duikT > 0 ? (p.duikDx || 0) * 1.15 : 0; // de keeper ligt languit (de kantelas is de wereld-z, zoals bij de penaltykeeper)
-    a.mesh.position.y = ground + (p.duikT > 0 ? 0.35 : 0);
-    if (p.tackleT > 0 || p.stun > 0) a.mesh.scale.y = 0.82; else a.mesh.scale.y = 1;
-    if (p.vier > 0 && ud && ud.qRig) overlayModularClip(a.mesh, 'Wave', (g.t * 0.7 + p.id * 0.13) % 1, 1);   // juichen: de zwaai van het pack
-    else if (p.vier > 0 && ud && ud.armL && ud.armR) { const s = Math.sin(g.t * 9 + p.id); ud.armL.rotation.z = 2.4 + s * 0.4; ud.armR.rotation.z = -2.4 - s * 0.4; }
-  });
-  const bq = toWorld(b.x, b.y);
-  const fl = fld();
-  fl.bal.position.set(bq.x, ground + (b.z || 0) + BAL_VIS, bq.y);
-  fl.schaduw.position.set(bq.x, ground + 0.07, bq.y);
-  fl.schaduw.scale.setScalar(clamp(1 - (b.z || 0) / 5, 0.4, 1));
+  const g = game, sim = g.sim;
+  const co = w.cameraOverride;
+  g.vis.drawPlayers(dt, { position: co ? co.position : null, quaternion: camQuat(co) });
+  g.vis.drawBall(dt);
   const id = eigenId(g), m = g.marks;
   if (id >= 0) {
     const p = sim.spelers[id], q = toWorld(p.x, p.y);
@@ -892,7 +827,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   simHudTik(0, null);
   clearBubbles(w, 'voetbal');
   tvStop(g);
-  for (const a of g.actors) { getScene().remove(a.mesh); disposeObject(a.mesh); } // review 22-11 P1: skelet, persoonsteller en racket terug
+  g.vis.dispose(); // review 22-11 P1: skelet, persoonsteller en racket terug; ook de scheidsrechter, de deeltjes en de pictogrammen
   for (const mk of [g.marks.eigen, g.marks.pijl, ...g.marks.ander]) { getScene().remove(mk); mk.geometry.dispose(); }
   if (built) { built.bal.visible = false; built.schaduw.visible = false; }
   p.x = g.exitX; p.y = g.exitY; p.angle = -Math.PI / 2;

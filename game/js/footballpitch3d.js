@@ -58,6 +58,13 @@ export function grassTexture(spec, plan) {
   return tex;
 }
 
+// Eén gedeeld materiaal per grastextuur (de texturen zelf zijn gecachet): een wedstrijd na de andere bouwt geen nieuwe materialen.
+const grasMats = new WeakMap();
+function grassMaterial(tex) {
+  if (!grasMats.has(tex)) grasMats.set(tex, share(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })));
+  return grasMats.get(tex);
+}
+
 // --- de lijnen (één mesh) --------------------------------------------------------------------------------------------------------
 
 // Alle lijnen als één BufferGeometry van platte vlakjes op hoogte y. toLocal zet een veldpunt om naar (x, z) in de groep.
@@ -167,7 +174,7 @@ function buildDugouts(group, M, spec, toLocal, subs, figure) {
     if (figure) for (let k = 0; k < subs; k++) {
       const geo = figure(di * 17 + k);
       if (!geo) break;
-      const m = new THREE.Mesh(geo, figure.material); m.position.set(-0.4, 0.04, -len / 2 + 1.2 + k * ((len - 2.4) / Math.max(1, subs - 1))); m.rotation.y = d.face > 0 ? 0 : Math.PI; root.add(m);
+      const m = new THREE.Mesh(geo, figure.material); m.position.set(-0.4, 0.04, -len / 2 + 1.2 + k * ((len - 2.4) / Math.max(1, subs - 1))); root.add(m);   // kijkt langs +x van de bank: naar het veld
     }
     root.rotation.y = d.x > 0 ? 0 : Math.PI;     // het dak steekt naar het veld toe uit
     group.add(root); made.push(root);
@@ -182,7 +189,7 @@ function buildStandCam(group, M, spec, toLocal, n) {
     const vloer = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.5), M.hout); vloer.position.y = 2.4; g.add(vloer);
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.3), M.camera); body.position.set(0.1, 2.75, 0); g.add(body);
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.55, 8).rotateZ(Math.PI / 2), M.camera); lens.position.set(0.5, 2.75, 0); g.add(lens);
-    g.rotation.y = c.x > 0 ? Math.PI : 0;     // de lens kijkt naar het veld
+    g.rotation.y = c.x < 0 ? Math.PI : 0;     // de lens kijkt naar het veld (veld x < 0 is lokaal x > 0)
     group.add(g);
   }
 }
@@ -193,8 +200,7 @@ function buildStandCam(group, M, spec, toLocal, n) {
 export function buildPitch(root, { spec, plan, toLocal, q, subs = 0, figure = null, shirts = [0xffffff, 0xffffff] }) {
   const M = sharedMats(), group = new THREE.Group();
   group.name = 'voetbalveld';
-  const gras = new THREE.Mesh(new THREE.PlaneGeometry(spec.B + 3, spec.L + 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: grassTexture(spec, plan), roughness: 0.95 }));
-  gras.material.userData.shared = false;     // het materiaal is van deze wedstrijd, de textuur is gedeeld
+  const gras = new THREE.Mesh(new THREE.PlaneGeometry(spec.B + 3, spec.L + 6).rotateX(-Math.PI / 2), grassMaterial(grassTexture(spec, plan)));
   gras.position.set(0, 0.035, 0); gras.receiveShadow = true; group.add(gras);
   const lijnen = new THREE.Mesh(linesGeometry(spec, toLocal), M.lijn); lijnen.name = 'veldlijnen'; group.add(lijnen);
   const goals = spec.goals.map((gl) => buildGoal(group, M, spec, gl.s, toLocal, q));

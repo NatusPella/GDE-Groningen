@@ -140,7 +140,7 @@ t('een doelpunt: stand omhoog, viering, daarna trapt de tegenpartij af', () => {
   const ev = tot(m, 'goal', 5);
   const g = ev.find((e) => e.type === 'goal');
   assert.ok(g && g.team === 0 && !g.eigen, JSON.stringify(g)); assert.deepEqual(m.score, [1, 0]); assert.equal(m.fase, 'goal');
-  assert.ok(m.flits > 0.5 && m.flash && /GOAL/.test(m.flash.tekst), 'de flits en de tekst');
+  assert.ok(m.flits > 0.5 && m.flash && /Doelpunt/.test(m.flash.tekst), 'de flits en de tekst');
   assert.ok(sch.vier > 0, 'de schutter viert het');
   const ev2 = tot(m, 'aftrap', 10); assert.ok(ev2.some((e) => e.type === 'aftrap' && e.team === 1), 'de ander trapt af');
   assert.equal(m.spelers[m.bal.owner].team, 1);

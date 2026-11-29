@@ -47,7 +47,7 @@ for (let i = 0; i < 30 * 600 && window.__voetbal.state(); i++, stappen++) {
 }
 assert.equal(window.__voetbal.state(), null, 'de wedstrijd is afgelopen');
 assert.ok(midden >= kinderen0 + 14, `tien spelers in de scene (${midden} tegen ${kinderen0})`);
-assert.equal(sc.getScene().children.length, 4, 'na afloop zijn de spelers en markeringen weg (veld, bord, bal en schaduw blijven)');
+assert.ok([4, 5].includes(sc.getScene().children.length), `na afloop zijn de spelers en markeringen weg (veld, bord, bal, schaduw en het balspoor blijven: ${sc.getScene().children.length})`);
 assert.ok(!w.voetbalGame && !w.cameraOverride && !w.cinematicHidePlayers, 'de wereld is teruggezet');
 assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde boekt een beloning');
 
@@ -77,7 +77,7 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   const rijen = V.uitslagVoetbal(host);
   W.wedHandleHost(gw, W.eindEvent(rijen, { plek: rijen[0].plek, geld: 20, xp: 14, fin: 1 }));
   assert.ok(!gw.voetbalGame && !gw.coopKnoppenHaak && !gw.cameraOverride && !gw.cinematicHidePlayers, 'het einde zet de gast terug');
-  assert.equal(sc.getScene().children.length, 4, 'ook na de gast is de scene opgeruimd');
+  assert.ok([4, 5].includes(sc.getScene().children.length), 'ook na de gast is de scene opgeruimd (veld, bord, bal, schaduw en het balspoor)');
   console.log(`  gast: ${n} stappen, goal gezien ${zagGoal}`);
 }
 
@@ -109,12 +109,12 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   assert.equal(window.__voetbal.state(), null, 'de wedstrijd is afgelopen');
   const na = window.__voetbal.voorkeur();
   assert.ok(na.comp && na.comp.ronde === 1, 'het seizoen staat in de opslag na ronde 1');
-  assert.equal(sc.getScene().children.length, 4, 'het grote veld is opgeruimd, de bouw blijft');
+  assert.ok([4, 5].includes(sc.getScene().children.length), 'het grote veld is opgeruimd, de bouw blijft');
   // een tweede wedstrijd op het kleine veld bouwt het veld opnieuw
   window.__voetbal.start(true, { modus: 'vriendschappelijk', formaat: 'klein', vorming: '2-2' });
   assert.equal(w.voetbalGame.sim.spelers.length, 10); assert.ok(!w.voetbalGame.comp);
   window.__voetbal.quit();
-  assert.equal(sc.getScene().children.length, 4);
+  assert.ok([4, 5].includes(sc.getScene().children.length));
 }
 
 // ---- een carrièrewedstrijd met een sponsor: de reclameborden staan er (#1118) en zijn na afloop weg; zonder sponsor geen borden
