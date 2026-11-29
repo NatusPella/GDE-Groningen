@@ -16,8 +16,8 @@ export const RIT = {
   korteMaxS: 36,     // een rit die zo kort is, rijd je helemaal
   korteMinS: 8,
   minSprongM: 250,   // minder dan dit overslaan heeft geen zin: dan helemaal rijden
-  snelheid: { taxi: 15, trein: 22 },     // m/s tijdens de echte stukken
-  maxSnelheid: { taxi: 26, trein: 26 },  // m/s als een korte rit toch helemaal gereden wordt
+  snelheid: { taxi: 15, trein: 22, bus: 13 },     // m/s tijdens de echte stukken
+  maxSnelheid: { taxi: 26, trein: 26, bus: 20 },  // m/s als een korte rit toch helemaal gereden wordt
   skipGuardS: 0.6,
 };
 
@@ -33,7 +33,7 @@ const hAllesV = (u) => 6 * u * (1 - u);
 
 // Het tijdsplan voor een rit van lengthM meter. etaS is de echte reistijd (de klok loopt die door).
 export function ritTijdplan(lengthM, { mode = 'taxi', etaS = 0 } = {}) {
-  const soort = mode === 'trein' ? 'trein' : 'taxi';
+  const soort = mode === 'trein' ? 'trein' : mode === 'bus' ? 'bus' : 'taxi';
   const L = Number.isFinite(lengthM) && lengthM > 0 ? lengthM : 0;
   const v = RIT.snelheid[soort], vMax = RIT.maxSnelheid[soort];
   const clockMin = Math.max(1, Math.round((Number.isFinite(etaS) && etaS > 0 ? etaS : L / v) / 60));
@@ -273,9 +273,10 @@ export const volgendeRitCamera = (k) => RIT_CAMERAS[(RIT_CAMERAS.indexOf(geldige
 
 // De buitencamera's om een voertuig { x, y, z, angle } (kaartcoördinaten, angle = rijrichting): positie en kijkpunt, met rechts als
 // (-sin a, cos a) zoals rechterBaan. De taxi is 4 m lang; de afstanden zijn daarop gekozen.
-export function ritBuitenCamera(v, kies) {
+// maat: de lengte van het voertuig gedeeld door die van de taxi (de bus is groter: de camera staat er verder van af).
+export function ritBuitenCamera(v, kies, maat = 1) {
   const a = v.angle || 0, fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx, z = v.z || 0;
-  const bij = (u, r, h) => ({ x: v.x + fx * u + rx * r, y: v.y + fy * u + ry * r, z: z + h });
+  const bij = (u, r, h) => ({ x: v.x + fx * u * maat + rx * r * maat, y: v.y + fy * u * maat + ry * r * maat, z: z + h * (maat > 1 ? 1 + (maat - 1) * 0.6 : 1) });
   if (kies === 'achter') return { position: bij(-9, 0, 3.4), lookAt: bij(3, 0, 1.2), fov: 62 };
   if (kies === 'zij') return { position: bij(6.5, 5.5, 1.5), lookAt: bij(0, 0, 1.1), fov: 50 };
   if (kies === 'boven') return { position: bij(-5, 0, 26), lookAt: bij(2, 0, 0), fov: 55 };
@@ -294,9 +295,104 @@ export function ritKanEcht(mode, { pad = null, stukken = null } = {}) {
     return l >= 30 && pad.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
   }
   if (mode === 'trein') return !!(stukken && stukken.A && stukken.C && stukken.lengthM > 200);
+  if (mode === 'bus') return ritKanEcht('taxi', { pad }); // de bus rijdt over de weg, net als de taxi: een pad van minstens 30 m
   return false;
 }
 
 // Samen spelen (#452): de rit is een eigen scène voor wie hem rijdt; de wereld van de anderen loopt door. De klok
 // springt alleen als jij alleen speelt (klokSprongMag in coopgroep.js); anders zegt de sprongtekst alleen "Even later".
 export const sprongTekstVoor = (stand, klokMag) => (klokMag ? stand.sprongTekst : 'Even later');
+
+// ---- de haltes onderweg (bus en trein) ---------------------------------------------------------------------
+// De rit van de bus en de trein stopt kort bij de haltes of stations die in het echte begin of het echte einde van de
+// rit liggen; de haltes in de tijdsprong worden overgeslagen en komen als tekst in beeld ("Langs Halte X en Y"). De
+// stilstand is een tijdsvervorming van het echte plan (ritStand): de afgelegde weg staat stil, de klok loopt door.
+
+export const HALTE = { stilS: 1.8, remS: 1.2, maxStops: 4, randM: 40, sprongMarge: 20, naamS: 0.5, maxNamen: 8 }; // naamS: zo lang staat de naam van een overgeslagen halte in het zwart
+const zonder = (plan) => ({ ...plan, stops: null, totaalS: plan.basisS });
+
+// De tijd in het echte plan (zonder haltes) waarop de weg s bereikt is; het plan loopt nooit terug, dus bisectie.
+function tijdBij(basis, s) {
+  let lo = 0, hi = basis.totaalS;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ritStand(basis, m).s < s) lo = m; else hi = m; }
+  return hi;
+}
+
+// haltes: [{ name, s }] (s in meters vanaf het begin van de rit). -> het plan met `stops` (de haltes waar de rit stopt, in volgorde)
+// en `overgeslagen` (de namen in de tijdsprong). Zonder haltes blijft het plan zoals het was.
+export function metHaltes(plan, haltes) {
+  const L = plan.lengthM;
+  const alle = (Array.isArray(haltes) ? haltes : []).filter((h) => h && Number.isFinite(h.s) && h.s > HALTE.randM && h.s < L - HALTE.randM).sort((p, q) => p.s - q.s);
+  if (!alle.length) return { ...plan, stops: null, overgeslagen: [], basisS: plan.totaalS };
+
+  const echt = (h) => plan.kort || h.s < plan.daM - HALTE.sprongMarge || h.s > L - plan.dcM + HALTE.sprongMarge;
+  const hier = alle.filter(echt), weg = alle.filter((h) => !echt(h));
+  // hoogstens maxStops: de eersten (begin) en de laatsten (einde) van de rit, zodat beide kanten van de tijdsprong een halte krijgen
+  const half = Math.ceil(HALTE.maxStops / 2);
+  const kies = hier.length <= HALTE.maxStops ? hier : [...hier.slice(0, half), ...hier.slice(hier.length - (HALTE.maxStops - half))];
+  // de overgeslagen haltes komen één voor één in het zwart van de tijdsprong: die houdt er zo lang voor aan
+  const namen = weg.map((h) => h.name);
+  const extra = plan.kort ? 0 : Math.min(namen.length, HALTE.maxNamen) * HALTE.naamS;
+  const basis = { ...plan, stops: null, houdS: plan.houdS + extra, rijS: plan.rijS + extra, totaalS: plan.totaalS + extra };
+  const stops = [];
+  let eerder = 0;
+  for (const h of kies) {
+    const tau = tijdBij(basis, h.s);
+    stops.push({ name: h.name, s: h.s, tau, a: tau + eerder + HALTE.remS / 2 });
+    eerder += HALTE.stilS + HALTE.remS;
+  }
+  return { ...basis, stops, overgeslagen: namen, basisS: basis.totaalS, totaalS: basis.totaalS + eerder };
+}
+
+// De stand van de rit met haltes: als ritStand, plus `halte` (de naam als de rit nu stilstaat bij een halte, anders '').
+export function ritStandMetHaltes(plan, t) {
+  if (!plan.stops || !plan.stops.length) return { ...ritStand(plan, t), halte: '' };
+  const r = HALTE.remS, D = HALTE.stilS;
+  const tt = clamp(Number.isFinite(t) ? t : 0, 0, plan.totaalS);
+  let verloren = 0, snel = 1, halte = '';
+  for (const h of plan.stops) {
+    const u = tt - (h.a - r);
+    if (u <= 0) continue;
+    if (u < r) { verloren += (u * u) / (2 * r); snel -= u / r; }
+    else if (u < r + D) { verloren += r / 2 + (u - r); snel -= 1; halte = h.name; }
+    else { const w = clamp(u - r - D, 0, r); verloren += r / 2 + D + w - (w * w) / (2 * r); snel -= 1 - w / r; }
+  }
+  const b = ritStand(zonder(plan), tt - verloren);
+  // in het zwart van de tijdsprong: de naam van de overgeslagen halte die nu aan de beurt is
+  let sprongHalte = '';
+  if (b.fase === 'sprong' && plan.overgeslagen && plan.overgeslagen.length) {
+    const n = Math.min(plan.overgeslagen.length, HALTE.maxNamen), q = clamp((tt - verloren - plan.openS) / (plan.houdS || 1), 0, 0.9999);
+    const i = Math.min(n - 1, Math.floor(q * n));
+    sprongHalte = plan.overgeslagen[n > 1 ? Math.round(i * (plan.overgeslagen.length - 1) / (n - 1)) : 0] || '';
+  }
+  return { ...b, t: tt, u: plan.totaalS > 0 ? tt / plan.totaalS : 1, v: b.v * clamp(snel, 0, 1), halte, sprongHalte };
+}
+
+// De halten van een reis als lijst op de afgelegde weg: legs van één soort ('bus' of 'train') met `haltes` ({ name, d }) en `length`.
+// schaal: de lengte van het echte pad gedeeld door de som van de stukken (het gladgemaakte pad is iets anders dan de lijn).
+export function haltesVanLegs(legs, kind, schaal = 1) {
+  const uit = [];
+  let basis = 0;
+  for (const l of Array.isArray(legs) ? legs : []) {
+    if (!l || l.kind !== kind) continue;
+    for (const h of l.haltes || []) if (h && Number.isFinite(h.d)) uit.push({ name: h.name, s: (basis + h.d) * schaal });
+    basis += l.length || 0;
+  }
+  return uit;
+}
+export const haltesOmschrijving = (namen) => {
+  const n = (namen || []).filter(Boolean);
+  if (!n.length) return '';
+  if (n.length <= 2) return `Langs ${n.join(' en ')}`;
+  return `Langs ${n[0]}, ${n[1]} en ${n.length - 2} ${n.length - 2 === 1 ? 'andere halte' : 'andere haltes'}`;
+};
+
+// In de bus: je zit bij het raam rechts, wat voor het midden, en kijkt naar buiten en een stukje vooruit. Een bus
+// heeft geen cabine zoals de taxi; het raam is het kader. De bus schommelt zacht met zijn snelheid (een lage dreun).
+export const BUS_OOG = { u: 0.9, r: 0.82, h: 1.9 };
+export function busRaamCamera(v, t = 0, snelheid = 0) {
+  const a = v.angle || 0, fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx, z = v.z || 0;
+  const f = clamp(snelheid / 12, 0, 1), dreun = f * (0.012 * Math.sin(t * 4.3) + 0.006 * Math.sin(t * 9.1 + 1));
+  const bij = (u, r, h) => ({ x: v.x + fx * u + rx * r, y: v.y + fy * u + ry * r, z: z + h });
+  return { position: bij(BUS_OOG.u, BUS_OOG.r, BUS_OOG.h + dreun), lookAt: bij(BUS_OOG.u + 11, BUS_OOG.r + 20, BUS_OOG.h - 1.3 + dreun * 4), fov: 62 };
+}

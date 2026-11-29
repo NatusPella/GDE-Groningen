@@ -310,7 +310,10 @@ export function trainTrip(ctx, a, b, opts = {}) {
   const finishRun = (toSi) => {
     const l = lines[runLine], toS = l.stops[toSi].s;
     const pts = sliceLine(l, runFrom, toS);
-    legs.push({ kind: 'train', pts, length: polyLength(pts), label: `${l.name}: ${runFromName} > ${l.stops[toSi].name}`, line: l.name, from: runFromName, to: l.stops[toSi].name });
+    // de tussenstations van dit stuk (naam en afstand vanaf het begin van het stuk): de rit stopt er kort (ritpad.js, #926)
+    const haltes = l.stops.filter((st) => !st.offmap && st.s > Math.min(runFrom, toS) + 1 && st.s < Math.max(runFrom, toS) - 1)
+      .map((st) => ({ name: st.name, d: Math.abs(st.s - runFrom) })).sort((p, q) => p.d - q.d);
+    legs.push({ kind: 'train', pts, length: polyLength(pts), label: `${l.name}: ${runFromName} > ${l.stops[toSi].name}`, line: l.name, from: runFromName, to: l.stops[toSi].name, haltes });
   };
   for (let i = 1; i < chain.length; i++) {
     const [pl, ps] = chain[i - 1].split('|').map(Number), [cl, cs] = chain[i].split('|').map(Number);

@@ -10,7 +10,7 @@ import { hoofdspeler } from './players.js';
 import { playCinematic, skipCinematic } from './cinematics.js';
 import { cinematicLinks } from './latehooks.js';
 import { Vehicle } from './vehicle.js';
-import { carModel, applyFleetFlags } from './trafficfleet.js';
+import { carModel, applyFleetFlags, MIDIBUS_MODEL } from './trafficfleet.js';
 import { cineDrive } from './cinedrive.js';
 import { taxiBedrag, perronPlek } from './ritcabine.js';
 import { planDriveRoute, insideBuilding } from './routing.js';
@@ -107,12 +107,67 @@ function bouwTaxi(world, optie, dest) {
   };
 }
 
+// ---- de bus ---------------------------------------------------------------------------------------------
+// De bus rijdt het echte buslijnpad (de stukken van de lijn uit de OV-gegevens, ovopties.js busTrip) van instaphalte naar
+// uitstaphalte, rechts op de weg, en stopt kort bij de tussenhalten die in het echte begin of einde van de rit liggen.
+// Een overstap rijdt door: de twee lijnstukken liggen aan elkaar bij de overstaphalte.
+
+function bouwBus(world, optie) {
+  const ruw = [];
+  for (const l of optie.legs || []) if (l && l.kind === 'bus') for (const p of l.pts || []) ruw.push(p);
+  const pts = schoon(ruw);
+  if (!P.ritKanEcht('bus', { pad: pts })) return null;
+  const rr = ritRoute(pts, { binnen: (x, y) => insideBuilding(world.map, x, y) });
+  const pad = rr.pad;
+  const som = (optie.legs || []).filter((l) => l && l.kind === 'bus').reduce((n, l) => n + (l.length || 0), 0) || pad.len;
+  const plan = P.metHaltes(P.ritTijdplan(pad.len, { mode: 'bus', etaS: optie.etaS }), P.haltesVanLegs(optie.legs, 'bus', pad.len / som));
+  const baan = (s) => P.rechterBaan(pad.at(s), 1.6);
+  let v = null, lastS = 0, lastT = 0, gezien = '';
+  const dyn = P.maakDynamiek();
+  const sluitStart = () => baan(Math.max(0, pad.len - plan.dcM));
+  return {
+    plan, padInfo: { schendingen: rr.schendingen, mix: rr.mix },
+    prewarm: plan.kort ? [pad.at(0), pad.at(pad.len)] : [pad.at(0), pad.at(pad.len - plan.dcM), pad.at(pad.len)],
+    begin(w) {
+      const q = baan(0);
+      try { const rp = []; for (let s = 0; s <= pad.len; s += 250) { const a = pad.at(s); rp.push([a.x, a.y]); } if (w.map && w.map.warmRoute) w.map.warmRoute(rp); } catch (e) { /* vooruitladen is een hulpmiddel */ }
+      v = new Vehicle(q.x, q.y, q.a, { ...MIDIBUS_MODEL });
+      Object.assign(v, { road: null, plan: [], driver: 'cine', cineTemp: true, missionCar: true, ghost: true, z: zHoogte(w.map, q.x, q.y) });
+      w.vehicles.push(v);
+      cineDrive(v, w.map, q, 0, 0, v.z);
+      const hp = hoofdspeler(w);
+      hp.x = v.x; hp.y = v.y; hp.gz = v.z || 0;
+    },
+    stap(w, stand, t, cam = 'cabine') {
+      const dt = Math.max(0, Math.min(0.1, t - lastT));
+      lastT = t;
+      const spring = Math.abs(stand.s - lastS) > 40;
+      lastS = stand.s;
+      const q = baan(stand.s);
+      if (spring) voorspel(q.x, q.y);
+      cineDrive(v, w.map, q, stand.v, dt, spring ? zHoogte(w.map, q.x, q.y) : null);
+      const hp = hoofdspeler(w);
+      hp.x = v.x; hp.y = v.y; hp.gz = v.z || 0;
+      if (stand.fase === 'sprong' && gezien !== 'sprong') { gezien = 'sprong'; const c = sluitStart(); voorspel(c.x, c.y, 10); }
+      w.ritBuiten = false;
+      if (cam !== 'cabine') return { ...P.ritBuitenCamera(v, cam, 1.9), cut: true };
+      return { ...P.busRaamCamera(v, t, stand.v), cut: true };
+    },
+    halteTekst: (naam) => `Halte ${naam}`,
+    einde(w) {
+      if (v) { const i = w.vehicles.indexOf(v); if (i >= 0) w.vehicles.splice(i, 1); }
+      v = null;
+      if (w) w.ritBuiten = false;
+    },
+  };
+}
+
 // ---- de trein --------------------------------------------------------------------------------------------
 
 function bouwTrein(world, optie) {
   const stukken = P.treinStukken(optie.legs, getSpoorRoutes());
   if (!P.ritKanEcht('trein', { stukken })) return null;
-  const plan = P.ritTijdplan(stukken.lengthM, { mode: 'trein', etaS: optie.etaS });
+  const plan = P.metHaltes(P.ritTijdplan(stukken.lengthM, { mode: 'trein', etaS: optie.etaS }), P.haltesVanLegs(optie.legs, 'train'));
   if (plan.kort ? !stukken.enkel : (stukken.A.len < plan.daM + 20 || stukken.C.len < plan.dcM + 20)) return null;
   let trein = null, stuk = null;
   const zet = (w, nieuw, c) => {
@@ -152,6 +207,7 @@ function bouwTrein(world, optie) {
       const legs = (optie.legs || []).filter((l) => l && l.kind === 'train');
       return perronPlek(w.map && w.map.perrons, [x, y], { naam: legs.length ? legs[legs.length - 1].to : '' });
     },
+    halteTekst: (naam) => `Station ${naam}`,
     stap(w, stand, tijd, cam = 'cabine') {
       const k = plek(stand);
       const t = zet(w, k.stuk, k.c);
@@ -204,9 +260,9 @@ function bouwHud(titel, bestemming) {
 // uitliep, geskipt werd of afbrak: { skipped, terugval }.
 export function start3dRit(world, optie, plan, dest) {
   if (lopend || !world || !world.map || typeof document === 'undefined') return null;
-  if (plan.mode !== 'taxi' && plan.mode !== 'trein') return null;
+  if (plan.mode !== 'taxi' && plan.mode !== 'trein' && plan.mode !== 'bus') return null;
   let regie;
-  try { regie = plan.mode === 'taxi' ? bouwTaxi(world, optie, dest) : bouwTrein(world, optie, dest); } catch (e) { console.warn('reisrit3d: bouwen', e); return null; }
+  try { regie = plan.mode === 'taxi' ? bouwTaxi(world, optie, dest) : plan.mode === 'bus' ? bouwBus(world, optie) : bouwTrein(world, optie, dest); } catch (e) { console.warn('reisrit3d: bouwen', e); return null; }
   if (!regie) return null;
   const tp = regie.plan;
   const klokMag = klokSprongMag(world);
@@ -214,7 +270,7 @@ export function start3dRit(world, optie, plan, dest) {
     fout: null, skip: false, klaar: false, t: 0, laatstePose: null,
     cam: P.geldigeRitCamera(getSettings().ritCamera), klok0: world.clock, gezond0: world.health, hold0: !!world.challengeHoldPlayer,
   };
-  const hud = bouwHud(optie.label || (plan.mode === 'trein' ? 'Met de trein' : 'Met de taxi'), dest && dest.name);
+  const hud = bouwHud(optie.label || (plan.mode === 'trein' ? 'Met de trein' : plan.mode === 'bus' ? 'Met de bus' : 'Met de taxi'), dest && dest.name);
   const q = (s) => hud.querySelector(s);
   document.body.appendChild(hud);
   const zwart = q('.rr3-zwart');
@@ -279,7 +335,14 @@ export function start3dRit(world, optie, plan, dest) {
           const camKnop = pad && pad.buttons[padButtonIndex('y')];
           if (camKnop && camKnop.pressed && !staat.camGedrukt) zetCam(P.volgendeRitCamera(staat.cam));
           staat.camGedrukt = !!(camKnop && camKnop.pressed);
-          const stand = P.ritStand(tp, t);
+          const stand = P.ritStandMetHaltes(tp, t);
+          if (stand.halte !== staat.halte) {
+            staat.halte = stand.halte;
+            if (stand.halte && regie.halteTekst) {
+              world.addMessage(regie.halteTekst(stand.halte), 3, { kind: 'reis' });
+              if (regie.deurPlek) pushAudioEvent(world, { kind: 'door_open', ...regie.deurPlek(), auto: true });
+            }
+          }
           const pose = regie.stap(w, stand, t, staat.cam);
           if (klokMag && typeof staat.klok0 === 'number') { w.clock = (staat.klok0 + stand.minuten / 60) % 24; refreshDayNight(w); }
           if (!staat.skip) {
@@ -292,7 +355,8 @@ export function start3dRit(world, optie, plan, dest) {
           q('.rr3-sprong').style.opacity = sprong ? '1' : '0';
           if (sprong) {
             q('.rr3-tekst').textContent = P.sprongTekstVoor(stand, klokMag);
-            q('.rr3-klok').textContent = klokMag && typeof staat.klok0 === 'number' ? P.klokLabel(staat.klok0 + stand.minuten / 60) : '';
+            const via = stand.sprongHalte && regie.halteTekst ? regie.halteTekst(stand.sprongHalte) : '';
+            q('.rr3-klok').textContent = [klokMag && typeof staat.klok0 === 'number' ? P.klokLabel(staat.klok0 + stand.minuten / 60) : '', via].filter(Boolean).join(' · ');
           }
           const rest = Math.max(0, Math.round(tp.clockMin - stand.minuten));
           q('.rr3-rest').textContent = stand.fase === 'aankomst' ? `Aangekomen${dest && dest.name ? ` in ${dest.name}` : ''}` : `Naar ${(dest && dest.name) || 'je bestemming'} · nog ± ${Math.max(1, rest)} min`;
