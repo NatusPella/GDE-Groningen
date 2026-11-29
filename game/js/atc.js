@@ -19,10 +19,10 @@ import { helipadById } from './heliflight.js';
 import { ROOSTER } from './heliplan.js';
 import { heliRunVariant } from './helirun.js';
 import { STATIONS } from './atcdata.js';
-import { createAtc, observe, nextEntry, commit, TUNING } from './atcflow.js';
+import { createAtc, observe, nextEntry, commit } from './atcflow.js';
+import { buildContext } from './atccontext.js';
 
 const TICK = 0.25;       // s of game time between two looks
-const TRAFFIC = [120, 600]; // m: other craft this near are worth a call
 const WORDS_PER_S = 2.4;
 
 let st = null;
@@ -32,6 +32,8 @@ let subUntil = 0;
 let lastWorld = null;
 
 const speakSeconds = (text) => Math.round((String(text).trim().split(/\s+/).filter(Boolean).length / WORDS_PER_S + 0.5) * 10) / 10;
+
+const kindIsHeli = (p) => !!(p && p.inVehicle && p.inVehicle.isHeli);
 
 function subtitle() {
   if (!sub) sub = createSubtitle({ id: 'atc-sub', speaker: 'atc-speaker bt-speaker', line: 'atc-line' });
@@ -57,55 +59,6 @@ export function stationPositions(w) {
   return out;
 }
 
-function craftOf(w, p) {
-  if (w.balloonRide && w.balloonRide.craft) return { kind: 'balloon', v: w.balloonRide.craft };
-  const v = p && p.inVehicle;
-  if (v && v.isPlane && !v.wrecked) return { kind: 'plane', v };
-  if (v && v.isHeli && !v.wrecked) return { kind: 'heli', v };
-  return { kind: null, v: null };
-}
-
-function trafficNear(w, v) {
-  const near = (o) => { const d = Math.hypot(o.x - v.x, o.y - v.y); return d >= TRAFFIC[0] && d <= TRAFFIC[1]; };
-  let balloon = false, heli = false, plane = false;
-  for (const b of w.balloonCrafts || []) if (b !== v && near(b)) { balloon = true; break; }
-  for (const o of w.vehicles || []) {
-    if (o === v || o.wrecked || o.sinking) continue;
-    if (o.isHeli && !heli && near(o)) heli = true;
-    else if (o.isPlane && !plane && near(o)) plane = true;
-  }
-  return { balloon, heli, plane };
-}
-
-// The context of one tick for atcflow.observe(); exported for the test of the glue.
-export function buildContext(w, p, pos = stationPositions(w)) {
-  const { kind, v } = craftOf(w, p);
-  if (!kind || !v) return { kind: null };
-  const gh = w.map && typeof w.map.groundHeightAt === 'function' ? w.map.groundHeightAt(v.x, v.y, 0) : (v.groundZ || 0);
-  const stations = [];
-  for (const [id, at] of pos) stations.push({ id, d: Math.hypot(at.x - v.x, at.y - v.y) });
-  const home = stations.find((s) => s.id === 'eelde');
-  const wx = w.weather && w.weather.active ? w.weather.intensity || 0 : 0;
-  const tr = trafficNear(w, v);
-  return {
-    kind,
-    onGround: kind === 'balloon' ? !!v.onGround : v.onGround !== false,
-    speed: Math.abs(v.speed || 0),
-    agl: Math.max(0, (v.z || 0) - gh),
-    vz: Number.isFinite(v.vz) ? v.vz : 0,
-    throttle: v.throttle || 0,
-    stalled: !!(v.plane && v.plane.stalled),
-    stations,
-    nearStation: stations.some((s) => s.d < TUNING.lowNearStationM),
-    homeD: home ? home.d : 1e9,
-    stormy: wx > 0.7,
-    rain: wx > 0.15,
-    trafficBalloon: tr.balloon, trafficHeli: tr.heli, trafficPlane: tr.plane,
-    heliRunVariant: kind === 'heli' ? heliRunVariant() : null,
-    balloonRide: kind === 'balloon',
-  };
-}
-
 export function initAtc() {
   st = createAtc();
   acc = 0;
@@ -126,7 +79,7 @@ export function updateAtc(dt, w) {
   try { on = getSettings().luchtverkeersleiding !== false; } catch (e) { on = true; }
   const p = hoofdspeler(w);
   if (!on || !p || isCinematicActive() || w.pendingRespawn || p.dead) { if (st.queue.length) st.queue = []; hideSub(); st.prev = null; return; }
-  const c = buildContext(w, p);
+  const c = buildContext(w, p, stationPositions(w), kindIsHeli(p) ? heliRunVariant() : null);
   let chill = false;
   try { chill = getDifficultyLevel() === 'ontspannen'; } catch (e) { chill = false; }
   observe(st, c, w.time, { chill });

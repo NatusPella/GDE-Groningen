@@ -122,6 +122,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [MUZIEK-OPDRACHT-GEMINI.md](<MUZIEK-OPDRACHT-GEMINI.md>) | Negen missiesferen met een kant-en-klare Gemini-prompt, de missies waarvoor ze zijn en hoe je een bestand toevoegt (#988). |
 | [STORYRECAP.md](<STORYRECAP.md>) | Verhaalrecap, dagboek en ankerzin bij te vroege aankomst uit de eigen verhaalstand, zonder spoilers (#1363, #1393): wat de pure module doet, de Samen-regel en de koppelnotitie. |
 | [RADIO-BEDIENING-22-11.md](<RADIO-BEDIENING-22-11.md>) | De radio bedienen met alleen een controller of toetsenbord: de knop per situatie, het zenderwiel, N kort en lang, de Samen-regel en de herbinding. |
+| [LUCHTVERKEERSLEIDING-29-11.md](<LUCHTVERKEERSLEIDING-29-11.md>) | Naslag van de torenmeldingen tijdens het vliegen: twee stemmen, 156 regels, triggers, wachtrij, uitzetter en de Samen-regel (lokaal per speler). |
 | [RADIOZENDERS-21-11.md](<RADIOZENDERS-21-11.md>) | Ontwerp en naslag van de radiokeuze: zenders met eigen pool, anti-herhaling, de geheime zender en de Samen-regel voor een gedeeld voertuig (ADR 0046). |
 | [MUZIEK-NOORDKUST-22-11.md](<MUZIEK-NOORDKUST-22-11.md>) | Muziekronde voor Radio Noordkust en Nachtjazz Radio: twaalf kustteksten en zes jazzprompts die klaarstaan voor Gemini, met de koppelstappen. |
 | [MUZIEK-METAL-22-11.md](<MUZIEK-METAL-22-11.md>) | Metalzender Veenvuur FM: zendergezicht, DJ-regels, voertuigen, Samen spelen en dertien nummerprompts voor Gemini, met de stand van wat gemaakt is. |
