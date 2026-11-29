@@ -400,11 +400,11 @@
    "modules": [
     "loopbaan*",
     "career_choice*",
-    "career_chains*",
     "careermodel",
     "gebieden*",
     "gebiedtoestand",
     "prestige",
+    "career_chains*",
     "streekuitdaging*",
     "careertimeline",
     "vervoer",
