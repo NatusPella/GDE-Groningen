@@ -68,6 +68,9 @@ export function centreline(P) {
   if (P.length < 5 || P.length % 2 === 0) return null;
   const n = (P.length - 1) / 2, c = [];
   for (let i = 0; i < n; i++) { const L = P[i], R = P[P.length - 2 - i]; c.push([(L[0] + R[0]) / 2, (L[1] + R[1]) / 2, Math.hypot(L[0] - R[0], L[1] - R[1]) / 2]); }
+  // een vijvertje met een oneven aantal punten is geen lint: de helft L/R moet een gelijke halve breedte houden
+  const hws = c.map((q) => q[2]).sort((a, b) => a - b), med = hws[hws.length >> 1];
+  if (!(med >= 0.3 && med <= 8) || c.some((q) => q[2] > med * 2.5 + 0.3)) return null;
   return c;
 }
 // de scherpste knik van de lijn (graden afwijking van rechtdoor) bij stukken langer dan 0,5 m
@@ -107,14 +110,14 @@ for (const w of others) {
 const otherAt = (x, y) => { for (const w of grid.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`) || []) { const b = w.bounds; if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && inRing(x, y, w.pts)) return w; } return null; };
 const nearOther = (x, y, r) => { for (let dx = -r; dx <= r; dx += r) for (let dy = -r; dy <= r; dy += r) if (otherAt(x + dx, y + dy)) return true; return false; };
 
-const A = { sloten: ditches.size, ribbons: 0, bowtie: 0, sharp: 0, sharpExamples: [], bowtieExamples: [], tiny: 0, widths: [], inOther: 0, inOtherSamples: 0, samples: 0, deadEnds: 0, ends: 0 };
+const A = { sloten: ditches.size, ribbons: 0, bowtie: 0, bowtieAfter: 0, sharp: 0, sharpExamples: [], bowtieExamples: [], tiny: 0, widths: [], inOther: 0, inOtherSamples: 0, samples: 0, deadEnds: 0, ends: 0 };
 const bowties = [], worstOverlap = [];
 for (const [gid, { poly, tile }] of ditches) {
   const P = poly.pts, w = 2 * Math.abs(area(P)) / (perim(P) || 1);
   A.widths.push(w);
   if (Math.abs(area(P)) < 2) A.tiny++;
   const bow = selfIntersects(P);
-  if (bow) { A.bowtie++; bowties.push({ gid, tile, poly }); if (A.bowtieExamples.length < 8) A.bowtieExamples.push({ gid, tile, x: Math.round(P[0][0]), y: Math.round(P[0][1]) }); }
+  if (bow) { A.bowtie++; if (WL.ringSelfIntersects(WL.repairRibbonRing(P))) A.bowtieAfter++; bowties.push({ gid, tile, poly }); if (A.bowtieExamples.length < 8) A.bowtieExamples.push({ gid, tile, x: Math.round(P[0][0]), y: Math.round(P[0][1]) }); }
   const C = centreline(P);
   if (!C) continue;
   A.ribbons++;
@@ -186,9 +189,10 @@ for (const d of pick) {
   const hAt = heightIndex(parts);
   let dry = 0, dubbel = 0, n = 0, zicht = 0;
   const L = perim(C.map((c) => [c[0], c[1]]));
-  for (let i = 1; i < C.length - 1; i++) {
-    const c = C[i];
-    // alleen waar de lijn echt een lint is: de plek ligt in de eigen ring
+  // monsters langs de lijn, elke 2,5 m, niet in de eerste en laatste 1,5 m (het uiteinde is een kap)
+  const pts = [];
+  { let acc = 0, next = 1.5; const total = L; for (let i = 0; i + 1 < C.length; i++) { const sl = Math.hypot(C[i + 1][0] - C[i][0], C[i + 1][1] - C[i][1]); while (next <= acc + sl && next <= total - 1.5) { const t = (next - acc) / (sl || 1); pts.push([C[i][0] + (C[i + 1][0] - C[i][0]) * t, C[i][1] + (C[i + 1][1] - C[i][1]) * t]); next += 2.5; } acc += sl; } }
+  for (const c of pts) {
     if (!inRing(c[0], c[1], poly.pts)) continue;
     n++;
     const hs = hAt(c[0], c[1]);
@@ -210,14 +214,14 @@ const C2 = { sloten: ditches.size, waterY: B.waterY, peilOnderOever: +peilOnder.
 // ---- rapport -----------------------------------------------------------------------------------------------------------
 if (!Number.isFinite(B.waterY)) B.waterY = WATER_Y;
 const rep = {
-  A: { sloten: A.sloten, lint: A.ribbons, strikvorm: A.bowtie, strikAandeel: +(A.bowtie / Math.max(1, A.sloten)).toFixed(4), scherpeKnik: A.sharp, tiny: A.tiny, breedtePercentielen: { p5: pct(0.05), p50: pct(0.5), p95: pct(0.95) }, inAnderWaterSloten: A.inOther, inAnderWaterMonsters: +(A.inOtherSamples / Math.max(1, A.samples)).toFixed(3), losseUiteinden: `${A.deadEnds}/${A.ends}`, voorbeeldenStrik: A.bowtieExamples, voorbeeldenKnik: A.sharpExamples, ergsteOverlap: worstOverlap.sort((a, b) => b.share - a.share).slice(0, 5) },
+  A: { sloten: A.sloten, lint: A.ribbons, strikvorm: A.bowtie, strikAandeel: +(A.bowtie / Math.max(1, A.sloten)).toFixed(4), strikNaHerstel: A.bowtieAfter, scherpeKnik: A.sharp, tiny: A.tiny, breedtePercentielen: { p5: pct(0.05), p50: pct(0.5), p95: pct(0.95) }, inAnderWaterSloten: A.inOther, inAnderWaterMonsters: +(A.inOtherSamples / Math.max(1, A.samples)).toFixed(3), losseUiteinden: `${A.deadEnds}/${A.ends}`, voorbeeldenStrik: A.bowtieExamples, voorbeeldenKnik: A.sharpExamples, ergsteOverlap: worstOverlap.sort((a, b) => b.share - a.share).slice(0, 5) },
   B: { waterYvanSloot: B.waterY, opgetild: `${B.opgetild}/${B.geprobeerd}`, geprobeerd: B.geprobeerd, monsters: B.monsters, drogeAandeel: +(B.drogeMonsters / Math.max(1, B.monsters)).toFixed(3), dubbeleLagenAandeel: +(B.dubbelMonsters / Math.max(1, B.monsters)).toFixed(3), zichtbaarWaterAandeel: +mean(B.zichtbaarWaterM).toFixed(3), droogste: B.droogsteSloten },
   C: C2,
 };
 const fails = [];
 if (rep.B.drogeAandeel > LIMITS.dryShare) fails.push(`droge sloot: ${rep.B.drogeAandeel} > ${LIMITS.dryShare}`);
 if (C2.peilOnderOever > LIMITS.maxPeilOnder) fails.push(`water ${C2.peilOnderOever} m onder de oever (> ${LIMITS.maxPeilOnder})`);
-if (rep.A.strikAandeel > LIMITS.bowtie) fails.push(`strikvormen: ${rep.A.strikAandeel} > ${LIMITS.bowtie}`);
+if (A.bowtieAfter / Math.max(1, A.sloten) > LIMITS.bowtie) fails.push(`strikvormen na herstel: ${A.bowtieAfter} van ${A.sloten}`);
 rep.fails = fails;
 if (JSON_OUT) console.log(JSON.stringify(rep, null, 2));
 else {

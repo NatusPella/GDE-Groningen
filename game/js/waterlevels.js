@@ -55,6 +55,48 @@ export function ditchOverlap(map, poly) {
   }
   return all ? hit / all : 0;
 }
+// Een slootlint (ring [L0..Ln-1, Rn-1..R0, L0], derive_tiles.mjs ribbon) snijdt zichzelf op de binnenkant van een scherpe bocht (de
+// offset van de lijn maakt een lusje, een strik): de watermesh en het terreingat kregen er driehoeken die uitsteken (29-11, 81 van 6190
+// sloten). De lus van elke zijde wordt eruit gesneden, op het snijpunt. Is de ring daarna nog niet heel, dan blijft hij zoals hij was.
+const segCut = (a, b, c, d) => {
+  const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
+  return t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6 ? [a[0] + rx * t, a[1] + ry * t] : null;
+};
+export function ringSelfIntersects(P) {
+  const n = P.length - 1;
+  if (n > 800) return false;
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; if (segCut(P[i], P[i + 1], P[j], P[j + 1])) return true; }
+  return false;
+}
+function cutLoops(line) {
+  const out = line.slice();
+  for (let guard = 0; guard < 40; guard++) {
+    let hit = false;
+    for (let i = 0; i + 1 < out.length && !hit; i++) {
+      for (let j = i + 2; j + 1 < out.length; j++) {
+        const x = segCut(out[i], out[i + 1], out[j], out[j + 1]);
+        if (x) { out.splice(i + 1, j - i, [Math.round(x[0] * 100) / 100, Math.round(x[1] * 100) / 100]); hit = true; break; }
+      }
+    }
+    if (!hit) break;
+  }
+  return out;
+}
+export function repairRibbonRing(P) {
+  if (!P || P.length < 7 || P.length % 2 === 0 || !ringSelfIntersects(P)) return P;
+  const n = (P.length - 1) / 2;
+  const L = cutLoops(P.slice(0, n)), R = cutLoops(P.slice(n, 2 * n).reverse());
+  const ring = [...L, ...R.reverse()];
+  ring.push(ring[0]);
+  if (!ringSelfIntersects(ring)) return ring;
+  // een haarspeldbocht laat L en R elkaar kruisen: de lus van de hele ring eruit, als er bijna niets van het water verloren gaat
+  const ar = (Q) => { let t = 0; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) t += Q[j][0] * Q[i][1] - Q[i][0] * Q[j][1]; return Math.abs(t / 2); };
+  const all = cutLoops(ring.slice(0, -1));
+  all.push(all[0]);
+  return !ringSelfIntersects(all) && ar(all) >= 0.8 * ar(P) ? all : P;
+}
 // metres the polygon's surface lies above WATER_Y; `map` is needed for a ditch (is it over other water?), without it a ditch is 0
 // and not remembered
 export function surfaceLift(poly, map = null) {
