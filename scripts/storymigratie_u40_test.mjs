@@ -9,8 +9,12 @@ import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { vakVanBaan, BAAN_IDS } from '../game/js/loopbaan.js';
 import { progressFrom, worldOpen, newGate } from '../game/js/unlockgate.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
-import { U40_NIEUW } from './lib/u40_nieuw.mjs';
-import { NIEUW_NA_RELEASE } from './lib/hogeland_nieuw.mjs';
+import { HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { isAgentStep } from './lib/agent_stappen.mjs';
+
+// mijn zeventien stappen: alle stappen met een agent-voorvoegsel h5y-, h9y- en h15y- (scripts/lib/agent_stappen.mjs)
+const U40_NIEUW = STEPS.map((s) => s.id).filter((id) => /^h(5|9|15)y-/.test(id));
+const NIEUW_NA_RELEASE = [...HOGELAND_NIEUW, ...STEPS.map((s) => s.id).filter(isAgentStep)];
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -18,7 +22,7 @@ const idx = (id) => STEPS.findIndex((s) => s.id === id);
 
 ok(U40_NIEUW.length === 17 && U40_NIEUW.every((id) => idx(id) >= 0), 'alle zeventien stappen staan in de lijst', U40_NIEUW.filter((id) => idx(id) < 0).join());
 ok(U40_NIEUW.every((id) => ADDED_STEPS.includes(id)), 'het zijn toegevoegde stappen (ADDED_STEPS)');
-ok(U40_NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'sideJob' && Number.isInteger(s.goal.n) && s.goal.n >= 2 && s.goal.n <= 4; }),
+ok(U40_NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'sideJob' && Number.isInteger(s.goal.rounds) && s.goal.rounds >= 2 && s.goal.rounds <= 4; }),
   'elke stap is een activiteit zonder beloning, kosten of ontgrendeling met 2 tot 4 rondes van een bijbaan');
 ok(U40_NIEUW.every((id) => BAAN_IDS.includes(STEP_BY_ID.get(id).goal.job)), 'elke bijbaan staat in de vakkentabel (loopbaan.js BAAN_VAK)', U40_NIEUW.filter((id) => !BAAN_IDS.includes(STEP_BY_ID.get(id).goal.job)).join());
 ok(U40_NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return Array.isArray(s.lead) && s.lead[1].length > 30 && !/winter|sneeuw|ijs\b/i.test(s.lead[1]); }), 'elke stap heeft een leesbaar leadbericht, zonder winterwoord');

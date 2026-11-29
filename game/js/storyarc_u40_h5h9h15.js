@@ -1,6 +1,6 @@
 // H5 (het erf), H9 (de lucht en de kust) and H15 (de wagen) made playable (u40, 29-11, docs/SPEELDUUR-29-11.md gap 3).
 // Until now the added steps of these chapters were travel steps with a scene (two to five minutes each); here the same
-// places and people get real work: rounds of the side jobs of the region, with a count per step (goal.n, story.js).
+// places and people get real work: rounds of the side jobs of the region, with a count per step (goal.rounds, story.js).
 // Only existing mechanics: { type: 'sideJob', job, n }, no new engine, no new scenes and no new people (every name in
 // the lead texts was introduced by an earlier step). The steps pay nothing from the story (the side job pays its own
 // wage per round): the money curve of the story stays as it is, the economy is the one of the side jobs.
@@ -12,7 +12,7 @@
 
 const OUD_VOOR = ['M04', 'M06', 'M07', 'M08'];
 const A = (id, part, title, goal, o = {}) => ({ id, part, kind: 'activity', title, goal, built: true, silent: true, added: true, ...o });
-const job = (job, n) => ({ type: 'sideJob', job, n });
+const job = (job, rounds) => ({ type: 'sideJob', job, rounds });
 const H5 = { mootAfter: 'M11', mootNot: OUD_VOOR };
 const H9 = { mootAfter: 'M17' };
 

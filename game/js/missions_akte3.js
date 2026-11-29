@@ -135,12 +135,12 @@ export function applyAkte3(list) {
     m13.stages.forEach((s, i) => { s.kaart = KAARTEN.M13[i]; });
     const q = m13.start;
     m13.stages[0].dressing = 'haven';
-    m13.stages[0].dressingAt = { x: q.x + 6, y: q.y - 14 };
+    m13.stages[0].dressingAt = { x: q.x - 9, y: q.y + 8 };
     m13.stages[1].wacht = { figuur: true, prop: 'koffie', seed: 0.35 };
     m13.stages[3].wacht = { figuur: true, prop: 'krant', seed: 0.7 };
     const l = m13.stages[4].target;
     m13.stages[4].dressing = 'haven';
-    m13.stages[4].dressingAt = { x: l.x - 4, y: l.y + 12 };
+    m13.stages[4].dressingAt = { x: l.x + 3, y: l.y + 8 };
   }
 
   // M14 De dijk: de regel wordt gezegd; de race zelf (racedecor.js) was er al.

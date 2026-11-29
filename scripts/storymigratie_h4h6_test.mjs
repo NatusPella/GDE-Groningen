@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
-import { SKIP_HOGELAND, NIEUW_NA_RELEASE as HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { isAgentStep } from './lib/agent_stappen.mjs';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 
 let n = 0, fails = 0;
@@ -19,7 +20,7 @@ const NIEUW_H1H3 = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-b
 
 // --- de nieuwe volgorde
 const BLOK = 'T1,M09,K1,h4-beheer,T2,N6,N5,h4-aaltje,h5-mand,J3,M10,A1,V1,h6-bord,V2,V3';
-ok(STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).filter((id) => !HOGELAND_NIEUW.includes(id)).join() === BLOK, 'H4 tot en met H6 staan in de volgorde van de hoofdstuklijn', STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).join());
+ok(STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).filter((id) => !HOGELAND_NIEUW.includes(id) && !isAgentStep(id)).join() === BLOK, 'H4 tot en met H6 staan in de volgorde van de hoofdstuklijn', STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).join());
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id)), 'de vier nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.scenes.includes(id) && s.lead && s.lead[1].length > 20 && s.mootAfter; }), 'elke nieuwe stap is een activiteit met een scène en een lead, zonder beloning, kosten of vlag, met mootAfter');
 ok(NIEUW.filter((id) => STEP_BY_ID.get(id).goal.type === 'reis').every((id) => STEP_BY_ID.get(id).goal.scene === id) && STEP_BY_ID.get('h5-mand').goal.type === 'home' && STEP_BY_ID.get('h5-mand').homeScene.id === 'h5-mand', 'de nieuwe stappen spelen hun scène bij aankomst (h5-mand in de flat)');

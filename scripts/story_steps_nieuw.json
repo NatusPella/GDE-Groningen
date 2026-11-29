@@ -13,10 +13,10 @@
     "H10": ["J4", "N9", "h10-lamp", "N12", "J6", "h10-euroborg", "h10-bestelling"],
     "H11": ["M07", "M08", "h11-mem", "h11-inschrijving"],
     "H12": ["h12-hoving", "M04", "h12-henk", "M06"],
-    "H13": ["M11", "M13", "K3", "M14", "J2", "W2", "h13-bankje", "T3", "M16", "A2"],
-    "H14": ["M17", "M18", "J5", "M19", "h14-perron", "h14-kanaal", "h14-terapel", "T4", "M20", "M21"],
+    "H13": ["M11", "M13", "K3", "M14", "J2", "h13y-balen", "W2", "h13-bankje", "T3", "h13y-kermis", "M16", "A2"],
+    "H14": ["M17", "h14y-brug", "M18", "h14y-melk", "J5", "M19", "h14-perron", "h14-kanaal", "h14-terapel", "T4", "M20", "M21"],
     "H15": ["F1", "M22", "h15-horloge", "h15y-geld", "h15-jas", "h15y-stoelen", "h15-brief", "h15y-loket", "h15y-zitting", "h15y-uitnodigingen", "h15y-nachttaxi", "F2"],
-    "H16": ["M23", "M24", "M25", "M26", "F3", "F4", "F5", "h16-oudwoude", "E"],
+    "H16": ["M23", "M24", "h16y-suiker", "M25", "h16y-school", "M26", "F3", "F4", "F5", "h16-oudwoude", "E"],
     "Nazomer": ["M27", "M28", "M29", "T5", "M30", "F6"]
   },
   "planned": ["V1", "V2", "V3", "A1", "A2"]

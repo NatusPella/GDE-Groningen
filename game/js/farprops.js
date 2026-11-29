@@ -7,6 +7,10 @@ import {
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { markInstancesDirty } from './util.js';
 import { hoofdspeler } from './players.js';
+import {
+  WIND_LIGHT_PERIOD, WIND_LIGHT_ON, WIND_LIGHT_EDGE, WIND_LIGHT_MIN_ANGLE, WIND_LIGHT_NEAR_R,
+  windLightLevel, windLightPosition,
+} from './turbinebeacon.js';
 
 // The tall things of the province past the detail radius: wind turbines and
 // pylons at the places OSM has them (the land file of the tile build,
@@ -26,7 +30,7 @@ const R_TALL = 5200;
 const WIND_YAW = -Math.PI / 4; // rotors face the south-west wind
 const RESCAN_M = 220;
 
-const U = { uFarR: { value: 900 }, uTime: { value: 0 }, uCapT: { value: 0.5 }, uFarMulT: { value: 14 }, uFadeT: { value: 1 } };
+const U = { uFarR: { value: 900 }, uTime: { value: 0 }, uCapT: { value: 0.5 }, uFarMulT: { value: 14 }, uFadeT: { value: 1 }, uPhase: { value: 0 }, uLightLvl: { value: 0.25 } };
 
 const D = { turbines: [], pylons: [], spans: [], cell: new Map() };
 const CELL = 500;
@@ -56,8 +60,51 @@ export function farPropsIn(x0, y0, x1, y1) {
   return { turbines: D.turbines.filter(inb), pylons: D.pylons.filter(inb) };
 }
 
-function skyMaterial(key, { rotor = 0, light = false } = {}) {
-  const m = light ? new THREE.MeshBasicMaterial({ vertexColors: true }) : vcMaterial({ roughness: 0.9 });
+// The nacelle light: a camera-facing additive glow, one instanced draw for all
+// turbines, no real light source. It is pulled in along the view ray like the rest and
+// keeps a minimum angular size, so it stays a red dot far past the fog.
+function lightMaterial() {
+  const f = (x) => x.toFixed(4);
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  markShared(m);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+uniform float uFarR;
+varying float vSkyD;
+varying vec2 vGlow;`).replace('#include <project_vertex>', `
+vec4 skyO = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+float skyD = distance(skyO.xyz, cameraPosition);
+vSkyD = skyD;
+vGlow = position.xy;
+float skyP = skyD > uFarR ? uFarR / skyD : 1.0;
+vec3 skyC = cameraPosition + (skyO.xyz - cameraPosition) * skyP;
+float skyRad = max(${f(WIND_LIGHT_NEAR_R)}, ${f(WIND_LIGHT_MIN_ANGLE)} * skyD) * skyP * 3.0;
+vec4 mvPosition = viewMatrix * vec4(skyC, 1.0);
+mvPosition.xy += position.xy * skyRad;
+mvPosition.z += 1.5 * skyP;
+gl_Position = projectionMatrix * mvPosition;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uPhase; uniform float uLightLvl; uniform float uFadeT;
+varying float vSkyD;
+varying vec2 vGlow;`).replace('#include <fog_fragment>', `
+float wlR = length(vGlow);
+float wlCore = 1.0 - smoothstep(0.18, 0.36, wlR);
+float wlA = wlCore + 0.55 * exp(-wlR * wlR * 6.0) * (1.0 - smoothstep(0.7, 1.0, wlR));
+float wlB = smoothstep(0.0, ${f(WIND_LIGHT_EDGE)}, uPhase) * (1.0 - smoothstep(${f(WIND_LIGHT_ON - WIND_LIGHT_EDGE)}, ${f(WIND_LIGHT_ON)}, uPhase));
+float wlK = wlA * wlB * uLightLvl * uFadeT;
+#ifdef USE_FOG
+  wlK *= mix(1.0, 0.7, smoothstep(fogNear, fogFar, vSkyD));
+#endif
+if (wlK < 0.004) discard;
+gl_FragColor = vec4(mix(vec3(1.0, 0.1, 0.05), vec3(1.0, 0.55, 0.4), wlCore * 0.6) * wlK * 1.6, 1.0);`);
+  };
+  m.customProgramCacheKey = () => 'farprops-beacon';
+  return m;
+}
+
+function skyMaterial(key, { rotor = 0 } = {}) {
+  const m = vcMaterial({ roughness: 0.9 });
   markShared(m);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -72,7 +119,6 @@ vec4 skyO = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
 float skyD = distance(skyO.xyz, cameraPosition);
 vSkyD = skyD;
 vec4 skyW = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
-${light ? 'skyW.xyz = skyO.xyz + (skyW.xyz - skyO.xyz) * max(1.6, skyD / 220.0);' : ''}
 skyW.xyz = cameraPosition + (skyW.xyz - cameraPosition) * (skyD > uFarR ? uFarR / skyD : 1.0);
 vec4 mvPosition = viewMatrix * skyW;
 gl_Position = projectionMatrix * mvPosition;`);
@@ -80,7 +126,6 @@ gl_Position = projectionMatrix * mvPosition;`);
 uniform float uTime;
 uniform float uCapT; uniform float uFarMulT; uniform float uFadeT;
 varying float vSkyD;`).replace('#include <fog_fragment>', `
-${light ? 'gl_FragColor.rgb *= 0.12 + 0.88 * step(0.35, fract(uTime * 0.5 + 0.2));' : ''}
 #ifdef USE_FOG
   float std = smoothstep(fogNear, fogFar, vSkyD);
   float hz = min(std, uCapT + (1.0 - uCapT) * smoothstep(fogFar, fogFar * uFarMulT, vSkyD));
@@ -108,7 +153,7 @@ function init(scene) {
   group.name = 'farprops';
   group.matrixAutoUpdate = false;
   scene.add(group);
-  const mats = { tall: skyMaterial('tall'), rotorT: skyMaterial('rotorT', { rotor: 1.15 }), light: skyMaterial('light', { light: true }) };
+  const mats = { tall: skyMaterial('tall'), rotorT: skyMaterial('rotorT', { rotor: 1.15 }), light: lightMaterial() };
   const pools = {};
   for (const [k, T] of Object.entries(TYPES)) {
     const mesh = new THREE.InstancedMesh(markShared(T.geo()), mats[T.mat], T.cap);
@@ -164,8 +209,8 @@ function gather(px, py) {
     put(L, 'turbine', x, -0.05, y, -WIND_YAW, s, s, s);
     const [ax, ay] = rot2(-3.4 * s, 0, WIND_YAW);
     put(L, 'rotor', x + ax, (TURBINE_HUB + 0.4) * s, y + ay, -WIND_YAW, s, s, s);
-    const [lx, ly] = rot2(4.6 * s, 0, WIND_YAW);
-    put(L, 'light', x + lx, (TURBINE_HUB + 2.3) * s, y + ly, 0, 1, 1, 1);
+    const [lx, lh, ly] = windLightPosition(x, y, hub, TURBINE_HUB, WIND_YAW);
+    put(L, 'light', lx, lh, ly, 0, 1, 1, 1);
   }
   for (const [x, y, yaw] of D.pylons) if ((x - px) ** 2 + (y - py) ** 2 <= r2) put(L, 'pylon', x, -0.05, y, -yaw, 1, 1, 1);
   for (const [i, j] of D.spans) {
@@ -210,6 +255,9 @@ export function updateFarProps(dt, world, scene, cam) {
   // a horizon trick: hidden deep inside the city's data
   const fadeT = smooth(-2600, -700, ed);
   U.uTime.value = world.time || 0;
+  // one clock for every turbine: all flash at the same instant
+  U.uPhase.value = (((world.time || 0) % WIND_LIGHT_PERIOD) + WIND_LIGHT_PERIOD) % WIND_LIGHT_PERIOD;
+  U.uLightLvl.value = windLightLevel(world.dayNight ? world.dayNight.night : 0);
   U.uFadeT.value = fadeT;
   U.uFarR.value = Math.max(150, cam.far * 0.82);
   K.group.visible = fadeT > 0;
