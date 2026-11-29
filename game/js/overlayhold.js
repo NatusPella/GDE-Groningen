@@ -30,8 +30,11 @@ registerNoticeHold('screen', () => schermOpen(typeof document !== 'undefined' ? 
 // de resultaatkaart van een missie (einde): meldingen wachten, alleen de missiemeldingen zelf negeren dit (notifyqueue.js)
 registerNoticeHold('mission', () => typeof document !== 'undefined' && !!document.querySelector(SELECTORS.resultaat));
 
+// perf-budget (29-11): één samengestelde vraag; zonder treffer is er geen overlay en vervallen de acht losse zoekopdrachten
+const ANY_OVERLAY = Object.values(SELECTORS).join(', ');
 function activeOverlays(doc = typeof document !== 'undefined' ? document : null) {
   if (!doc) return [];
+  if (!doc.querySelector(ANY_OVERLAY)) return schermOpen(doc) ? ['scherm'] : [];
   const out = Object.keys(SELECTORS).filter((k) => !!doc.querySelector(SELECTORS[k]));
   if (schermOpen(doc)) out.push('scherm');
   return out;
@@ -69,11 +72,16 @@ function startOverlayHold() {
   const style = document.createElement('style');
   style.textContent = '.ov-hold { visibility: hidden !important; }';
   document.head.appendChild(style);
+  let heldBefore = false;
   const tick = setVisibleInterval(() => {
     const held = heldOverlays(activeOverlays());
-    for (const [name, sel] of Object.entries(HIDE)) {
-      for (const el of document.querySelectorAll(sel)) el.classList.toggle('ov-hold', held.has(name)); // #1182: een stempel die er al stond, wijkt als de kaart of de werkplaats opent
+    // perf-budget (29-11): niets vast en vorige keer niets vast: geen element heeft de klasse, dus ook niets te wissen
+    if (held.size > 0 || heldBefore) {
+      for (const [name, sel] of Object.entries(HIDE)) {
+        for (const el of document.querySelectorAll(sel)) el.classList.toggle('ov-hold', held.has(name)); // #1182: een stempel die er al stond, wijkt als de kaart of de werkplaats opent
+      }
     }
+    heldBefore = held.size > 0;
     tickSubtitles();
   }, 150);
   if (tick && tick.unref) tick.unref(); // onder Node (de tests met node3d.mjs) houdt de timer het proces niet open

@@ -29,6 +29,7 @@ import { playerBusy } from './busy.js';
 import { isCinematicActive } from './cinematics.js';
 import { respawnFade } from './respawn.js';
 import { housePoint } from './beppe_rules.js';
+import { adoptSetLight } from './setlights.js';
 import { volumeOfRoom, CUT_FLOOR } from './interiorvolume.js';
 import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
 import {
@@ -107,7 +108,7 @@ export function buildBeppeRoom(own) {
   // the lamp on the ceiling and a warm light (its intensity is 0 outside: a light that
   // appears or disappears makes the renderer rebuild its shaders)
   box(0, h - 0.06, 0, 0.5, 0.05, 0.5, C.lamp, { emissive: C.lamp, emissiveIntensity: 0.9 });
-  const light = new THREE.PointLight(0xffe2b0, 0, 9, 1.6);
+  const light = adoptSetLight(new THREE.PointLight(0xffe2b0, 0, 9, 1.6)); // leent een lamp van de nachtrig: een extra echt licht herlinkt alle shaders (setlights.js)
   light.position.set(0, h - 0.35, 0);
   g.add(light);
   g.userData.light = light;
