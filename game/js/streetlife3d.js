@@ -47,7 +47,7 @@ const CARRY = {
     },
   },
   plant: {
-    pos: [0.42, 0.78, 0], arms: 'front',
+    pos: [0.42, 0.78, 0], arms: 'front', grip: [0.42, 0.8, 0.2],   // de handen aan de potrand, niet erboven
     build(B) {
       B.geo(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 8), composeMatrix(0, 0, 0), 0xb5654a);
       B.geo(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 5), composeMatrix(0, 0.35, 0), 0x6a4a2a);

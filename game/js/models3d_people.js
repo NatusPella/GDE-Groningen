@@ -2035,13 +2035,14 @@ function setArm(arm, elbow, z, e, x = 0) {
 // bone: -y runs down the forearm towards the fingers (forward once the arm is raised), +x is the back of the hand (up when
 // aiming). userData.muzzle marks the barrel tip.
 const HAND_Y = -0.575;
+const _gripOff = new THREE.Vector3();
 // tip: distance of the muzzle / business end from the palm (m); rest: tilt forward while carried (rad); two: second hand on it
 // when aimed; melee: a swing weapon.
 const GUN_SPECS = {
   pistol: { tip: 0.2 },
-  uzi: { tip: 0.29, two: true },
+  uzi: { tip: 0.29, two: true, lift: 0.015 },   // lift: het wapen een stukje boven de pols (x), zodat een kolf of greep niet door de onderarm steekt
   shotgun: { tip: 0.68, two: true },
-  jachtgeweer: { tip: 0.96, two: true },
+  jachtgeweer: { tip: 0.96, two: true, lift: 0.02 },
   waterpistool: { tip: 0.27 },
   knuppel: { tip: 0.71, rest: 2.5, melee: true },
   hockeystick: { tip: 0.8, rest: 0.55, melee: true },
@@ -2049,8 +2050,8 @@ const GUN_SPECS = {
   fietspomp: { tip: 0.5, rest: 0.9, melee: true },
   klomp: { tip: 0.31, rest: 1.5, melee: true },
   polsstok: { tip: 2.3, rest: 1.35, melee: true, two: true },
-  carbidbus: { tip: 0.37, rest: 0 },
-  vuurwerk: { tip: 0.26, rest: 2.8 },
+  carbidbus: { tip: 0.37, rest: 0, grip: { f: 0.22, s: -0.19 } },   // grip: waar de hand het voorwerp pakt (f voor, u boven, s opzij; de oren van de bus), niet in het midden van de bus
+  vuurwerk: { tip: 0.26, rest: 2.8, lift: 0.02 },
 };
 
 // A loose weapon for the shop preview: length along +x, back of the hand up.
@@ -2083,7 +2084,7 @@ export function setHeldWeapon(mesh, weapon) {
     const spec = GUN_SPECS[key];
     for (const l of weaponLayers(key)) { const m = new THREE.Mesh(l.geometry, l.material); m.castShadow = true; g.add(m); }
     // pivot in the palm, so the gun can tilt forward while the arm hangs (modulair: in de houder aan de pols, modularpeople.js)
-    if (ud.qRig) g.position.fromArray(MODULAR_GRIP_AT); else g.position.set(0.01, HAND_Y, 0);
+    if (ud.qRig) { g.position.fromArray(MODULAR_GRIP_AT); const gr = spec.grip; if (gr) { g.position.add(_gripOff.set(-(gr.u || 0), gr.f || 0, -(gr.s || 0))); g.userData.gripLocal = [gr.u || 0, -(gr.f || 0), gr.s || 0]; } if (spec.lift) g.position.x += spec.lift; } else g.position.set(0.01, HAND_Y, 0);
     const tip = new THREE.Object3D();
     tip.position.set(0.035, -spec.tip, 0);
     g.add(tip);
