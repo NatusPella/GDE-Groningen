@@ -7,7 +7,9 @@ import { trunksNear } from '../countrywalls.js';
 import { rand as rnd } from '../rng.js';
 import { seaAt } from '../regions.js';
 import { streekAt } from '../regioleven.js';
-import { streekNiveaus } from './streekklank.js';import { stepContext } from './steps.js';
+import { streekNiveaus } from './streekklank.js';
+import { arenaBed } from '../arenalive.js';   // het gezoem van het publiek van de Euroborg (29-11)
+import { stepContext } from './steps.js';
 import { SFX_MAP, sfxClips } from './sfxmap.js';
 import { havenNiveau, HAVEN_PEAK, HAVEN_LP, spoorNiveau, treinHoornPauze, verkeerDagNiveau, scheepshoornPauze, occlusie, bedWobble, bedStartRate } from './lagenplan.js';
 import { RAIN_KEYS, rainTargets, summerTargets, thunderPick } from './weermap.js';
@@ -55,6 +57,7 @@ const BED_DEFS = {
   crickets: { buf: 'bed_crickets' },
   kikkers: { file: 'kikkers_nacht' },
   kermis: { file: 'kermis_lawaai' },
+  stadion: { buf: 'bed_stadion' },   // het publiek van de Euroborg (arenabank.js), niveau en dempers uit arenalive.js
   stadNacht: { file: 'stad_nacht_nl' },
   binnen: { file: 'ruimte_binnen' },
   lap: { buf: 'bed_lap', file: 'golfjes_oever', positional: true },
@@ -447,6 +450,9 @@ function setTargets(world) {
   beds.haven.target = havenNiveau(havenF) * HAVEN_PEAK * (1 - rain * 0.3) * paused;
   beds.stadNacht.target += verkeerDagNiveau(place.traffic, place.density, day, place.rural, cabin) * paused * (K.samples && K.samples.has('stad_nacht_nl') ? 1 : 0);
   // occlusie: in de flat of een gesloten voertuig klinkt het buitengeluid dof (en in de flat zachter); het binnengeluid blijft
+  // het stadion: gezoem dat meegroeit met de spanning; buiten gedempt door de tribunes en met de afstand (arenasound.js outsideMix)
+  const sb = arenaBed(K.listener.x, K.listener.z, { indoors, closed });
+  beds.stadion.target = sb.target * (1 - rain * 0.3) * paused;
   const t = now();
   const occCtx = { closed, indoors };
   for (const key in beds) {
@@ -455,6 +461,7 @@ function setTargets(world) {
     b.occLp = o.lp;
   }
   if (beds.haven.filter) beds.haven.occLp = Math.min(beds.haven.occLp, HAVEN_LP);
+  beds.stadion.occGain = 1; beds.stadion.occLp = sb.lp;   // de eigen dempers van het stadion vervangen de algemene occlusie
   if (beds.wind.filter) beds.wind.filter.frequency.setTargetAtTime(windOut.lp, t, 0.3);
   if (beds.rain.filter) beds.rain.filter.frequency.setTargetAtTime(closed ? 1400 : 12000, t, 0.3);
   for (const k of ['regenLicht', 'regenBui', 'regenPlens']) if (beds[k].filter) beds[k].filter.frequency.setTargetAtTime(closed || indoors ? 1400 : 12000, t, 0.3);
