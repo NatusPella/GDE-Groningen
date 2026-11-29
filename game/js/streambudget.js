@@ -15,10 +15,10 @@
 // below this speed a place is just as near as it looks
 export const STREAM_SPEED_MIN = 4; // m/s
 // the same ceiling tilefocus.js uses, so one wild frame cannot invent a heading
-const STREAM_MAX_SPEED = 80; // m/s
+const STREAM_MAX_SPEED = 130; // m/s (een vliegtuig: flightview.js)
 // how many seconds of travel still count as "ahead"
 export const STREAM_LEAD_S = 3;
-export const STREAM_MAX_LEAD = 250; // m
+export const STREAM_MAX_LEAD = 400; // m (3 s van 130 m/s)
 // the heading follows the moves with this time constant
 const STREAM_SMOOTH_S = 0.35;
 // #1016: the speed estimate attacks fast and lets go slowly: a sprint start or a floored gas pedal points the prefetch ahead within ~0.1 s

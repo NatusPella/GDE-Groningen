@@ -1908,6 +1908,7 @@
   }
  ],
  "nietCoopRelevant": [
+  { "glob": "flightview", "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht." },
   {
    "glob": "atc",
    "reden": "Luchtverkeersleiding (29-11): de toren praat alleen met de speler van dit apparaat tijdens zijn eigen vlucht (hoofdspeler), als gesproken regel of ondertitel. Geen state in een save, geen netwerkbericht; elke vliegende speler hoort zijn eigen toren. De heli- en vliegtuigmissie van de opener blijft van de wereld, de gast hoort alleen zijn eigen vlucht."

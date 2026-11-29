@@ -15,7 +15,7 @@
 // 80 m: a wide shot keeps full detail at its far side, not only at the lens
 export const LOOK_MAX = 80;
 export const FOCUS_CAP = 300;
-export const MAX_SPEED = 80;
+export const MAX_SPEED = 130; // een vliegtuig haalt 120 m/s: de vooruitkijkstraal moet die snelheid kennen (flightview.js)
 const CUT_M = 150;
 
 // an aerial shot (eye high above the ground) sees further than a street shot: its reach grows with the height
