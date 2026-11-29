@@ -586,7 +586,8 @@ function isPurchase(step, gate) {
 }
 
 function gateLabel(key) {
-  return { weapon: 'koop een wapen', bike: 'koop een fiets', car: 'koop een auto', racecar: 'voer de Escapade op of koop een sportwagen', heist: 'koop zwart incognito of huur een boot', night: 'ga naar huis en wacht tot het donker is', boat: 'huur een boot' }[key] || key;
+  if (isWaitKey(key)) return 'ga naar huis en wacht tot het donker is'; // de uitleg met de plek staat in waitstep.js
+  return { weapon: 'koop een wapen', bike: 'koop een fiets', car: 'koop een auto', racecar: 'voer de Escapade op of koop een sportwagen', heist: 'koop zwart incognito of huur een boot', night: 'wachten tot het donker is', boat: 'huur een boot' }[key] || key;
 }
 
 // Tops up the money for a purchase the step needs, once per step.

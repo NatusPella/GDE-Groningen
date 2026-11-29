@@ -87,7 +87,7 @@ ok(/isWaitKey\(rt\.gate\) \? waitInfo\(rt\.gate/.test(story), 'story.js: de heri
 ok(/groepAkkoord\(world, 'slapen', null, \(\) => playHomeWait/.test(story), 'story.js: de wachtscène zet de klok pas na akkoord van de groep');
 ok(/g\.wait && g\.sub \? g\.sub/.test(hud), 'hud_panel.js: de balk toont de wachtregel');
 ok(/w\.storyGuide && w\.storyGuide\.wait/.test(home), 'home.js: slapen loopt tot de avond als de verhaalstap op het donker wacht');
-ok(/gateLabel[\s\S]{0,400}night: 'ga naar huis en wacht tot het donker is'/.test(story), 'story.js: het gate-label zegt ga naar huis');
+ok(/function gateLabel\(key\) \{\r?\n  if \(isWaitKey\(key\)\) return 'ga naar huis en wacht tot het donker is'/.test(story), 'story.js: het gate-label zegt ga naar huis');
 
 // --- 5. Veldkamp komt door de voordeur (geen onbekende man in de flat)
 {
