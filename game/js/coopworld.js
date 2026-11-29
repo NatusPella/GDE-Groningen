@@ -10,6 +10,7 @@
 // uiterlijk (model, kleur, schade) als 'look' die roulerend meegaat (#428, net/codec.js): de gast tekent het
 // echte model met dezelfde bouwer als de host. Zonder look tekent hij eerst een gokmodel van dezelfde soort
 // (gokUiterlijk); een blok in VOERTUIG_MATEN is alleen de laatste terugval als ook die bouwer faalt.
+import { airFlags, FL_AIR_SMOKE, FL_AIR_FIRE } from './aircraftdamage.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { VEH_KINDS, MAX_LOOKS, FL_SIREN, FL_HORN, FL_FLAT } from './net/codec.js';
 import { lookKind, lookCode, parseLook } from './vehiclelook.js'; // de uiterlijk-tuning in het uiterlijkrecord (epic Autotuning #1155)
@@ -158,7 +159,7 @@ const hexTekst = (n) => '#' + (n & 0xffffff).toString(16).padStart(6, '0');
 export function voertuigStaat(v, world = {}) {
   const ind = v.indicator === 'left' ? 1 : v.indicator === 'right' ? 2 : v.indicator === 'hazard' ? 3 : 0;
   const siren = !!v.sirenOn || (!!v.isPolice && (world.wanted | 0) > 0 && v.driver !== 'player' && !v.hijacked);
-  const fl = ind | (siren && !v.wrecked ? FL_SIREN : 0) | (v.horn ? FL_HORN : 0) | (v.flat ? FL_FLAT : 0);
+  const fl = ind | (siren && !v.wrecked ? FL_SIREN : 0) | (v.horn ? FL_HORN : 0) | (v.flat ? FL_FLAT : 0) | airFlags(v); // bit 64 en 128: een heli of vliegtuig rookt of brandt (aircraftdamage.js); oudere clients negeren ze
   const st = { fl, speed: Number(v.speed) || 0, steer: Number(v.steer) || 0, vz: Number(v.z) || 0 };
   if (v.isHeli) st.rotor = v.rotor || 0;
   return st;
@@ -339,7 +340,7 @@ export function leesEntiteiten(entities) {
       const [len, wid, hoogte, kleur] = VOERTUIG_MATEN[soort];
       const ind = (e.fl || 0) & 3;
       voertuigen.push({ id: e.id, soort, x: e.x, y: e.z, angle: e.angle, len, wid, hoogte, kleur,
-        ind: ind === 1 ? 'left' : ind === 2 ? 'right' : ind === 3 ? 'hazard' : null, sirene: !!((e.fl || 0) & FL_SIREN), toeter: !!((e.fl || 0) & FL_HORN), lek: !!((e.fl || 0) & FL_FLAT),
+        ind: ind === 1 ? 'left' : ind === 2 ? 'right' : ind === 3 ? 'hazard' : null, sirene: !!((e.fl || 0) & FL_SIREN), toeter: !!((e.fl || 0) & FL_HORN), lek: !!((e.fl || 0) & FL_FLAT), rookt: !!((e.fl || 0) & FL_AIR_SMOKE), brandt: !!((e.fl || 0) & FL_AIR_FIRE),
         snelheid: e.speed || 0, stuur: e.steer || 0, hoogteZ: e.vz || 0, rotor: e.rotor || 0, look: e.look || null });
     }
   }

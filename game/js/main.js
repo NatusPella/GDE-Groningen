@@ -269,6 +269,7 @@ import { prepareHomeMap, initHome, updateHome, updateHomeExterior, tryHomeIntera
 import { updateDrunk } from './drunk.js';
 import { updateHelis } from './heliflight.js';
 import { planeKind } from './planeflight.js';
+import { aircraftDamageKind } from './aircrafthud.js';
 import { busBoardKind } from './busboard3d.js';
 import { busHalteKind } from './bushalte.js';
 import { treinDienstKind } from './treindienststart.js';
@@ -319,6 +320,7 @@ registerActivityKind({ id: 'activities', init: initActivities, slot: 'act', inte
 registerActivityKind({ id: 'postgame', initPhase: 'late', tickRank: 0, init: initPostgame, slot: 'pre', interact: tryPostgameInteract, tickPhase: 'late', tick: updatePostgame });
 registerActivityKind({ id: 'sidejobs', initPhase: 'late', tickRank: -1, init: initSideJobs, slot: 'job', interact: trySideJobInteract, tickPhase: 'late', tick: updateSideJobs });
 registerActivityKind(planeKind);
+registerActivityKind(aircraftDamageKind); // schademodel en schade-indicator van heli en vliegtuig (29-11)
 registerActivityKind(BOERDERIJ_WERELD_KIND); // je eigen erf, machines en werktuigen in de wereld (#415)
 registerActivityKind(busBoardKind);
 registerActivityKind(busHalteKind);

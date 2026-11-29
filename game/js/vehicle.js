@@ -1,4 +1,5 @@
 import { getekendeMaat } from './propregister.js';
+import { airSmokes, airBurns } from './aircraftdamage.js';
 import { minAfstand } from './coopfoci.js';
 import { project as projectOnLine, stepRunner, pointAt as linePointAt } from './busroutes.js';
 import { assistDamage } from './assistlive.js';
@@ -1926,14 +1927,14 @@ export const WRECK_FIRE_S = 25;
 
 export function vehicleNeedsFireEffect(v, time = 0) {
   if (v.wrecked) return !v.isBike && !v.isBoat && !v.sinking && v.wreckedAt !== undefined && time - v.wreckedAt < WRECK_FIRE_S;
-  if (v.health <= VEHICLE_FIRE_HEALTH_THRESHOLD) return true;
+  if (v.health <= VEHICLE_FIRE_HEALTH_THRESHOLD || airBurns(v)) return true;
   return smokes(v);
 }
 
 // Damaged but not yet burning (vehicledamage.js, #205): only the smoke of the effect, no flames.
-const smokes = (v) => !v.isBike && !v.isScooter && !v.isBoat && !v.isHeli && !v.sinking && (v.health <= SMOKE_HEALTH || kapRookt(v, v.model.len, v.model.wid));
+const smokes = (v) => (v.isHeli || v.isPlane ? airSmokes(v) : !v.isBike && !v.isScooter && !v.isBoat && !v.sinking && (v.health <= SMOKE_HEALTH || kapRookt(v, v.model.len, v.model.wid))); // een heli of vliegtuig rookt volgens zijn zones (aircraftdamage.js)
 export function vehicleSmokeOnly(v) {
-  return !v.wrecked && !v.disabled && v.health > VEHICLE_FIRE_HEALTH_THRESHOLD && smokes(v);
+  return !v.wrecked && !v.disabled && v.health > VEHICLE_FIRE_HEALTH_THRESHOLD && !airBurns(v) && smokes(v);
 }
 
 export function buildVehicleFireMesh3D() {

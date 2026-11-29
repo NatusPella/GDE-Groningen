@@ -1,4 +1,6 @@
 import { hoofdspeler } from './players.js';
+import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
+import { fireAnchor, fireLook } from './aircraftdamage.js';
 import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.js';
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
 import { FLAGS, perfOff } from './devflags.js';
@@ -3072,6 +3074,7 @@ export function update3D(dt, world) {
     if (mesh) {
       // #964: een auto die net door de cutscene zou rijden staat even uit
       mesh.visible = !v.hideInScene;
+      if (v.isPlane) updateAircraftMesh(mesh, v, scene); // zichtbare luchtschade (aircraftfx3d.js)
       if (v.isBoat) {
         // the water under the hull: the kolk of a lock lifts it, a lake at its own peil lies above the boezem
         const cl = chamberLiftAt(v.x, v.y);
@@ -3154,6 +3157,15 @@ export function update3D(dt, world) {
         vehicleFireMeshes.set(v.id, fire);
       }
       // a damaged car burns from the engine bay, on top of the bonnet
+      const air = v.isPlane || v.isHeli ? fireAnchor(v) : null;
+      if (air) {
+        // een heli of vliegtuig brandt op de plek van de beschadigde zone; een wrak brandt een paar seconden en dooft dan tot rook
+        const look = fireLook(v, world.time);
+        fire.position.set(air.x, air.h + (v.z || 0), air.y);
+        fire.userData.flame.visible = look.flame;
+        for (const tg of fire.userData.tongues) tg.visible = look.flame;
+        fire.scale.setScalar(look.scale);
+      } else {
       const bay = v.wrecked || v.isBus ? 0 : v.halfLen * 0.55;
       fire.position.set(v.x + Math.cos(v.angle) * bay, (v.wrecked ? 0.4 : 0.75) + (v.z || 0), v.y + Math.sin(v.angle) * bay);
       // a disabled car's fire grows until it blows
@@ -3161,9 +3173,11 @@ export function update3D(dt, world) {
       fire.userData.flame.visible = !smoky;
       for (const tg of fire.userData.tongues) tg.visible = !smoky;
       fire.scale.setScalar(smoky ? 0.8 : v.wrecked ? 2.4 : v.disabled ? 1.5 + 1.3 * Math.max(0, Math.min(1, 1 - (v.burnLeft || 0) / 10)) : 1);
+      }
       updateVehicleFireMesh3D(fire, animDt);
     }
   }
+  updateAircraftDebris(animDt, world.map.groundHeightAt ? (x, y) => world.map.groundHeightAt(x, y, 0) : null); // afgebroken onderdelen vallen (vaste pool)
   probe.mark('3d:vehicles');
   syncBoatWakes(world);
   updateSwimmers3D(animDt, world, scene, cam);
