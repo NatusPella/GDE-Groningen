@@ -1909,8 +1909,11 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   const aheadLead = leadFor(world.trainDriving ? 'train' : modeOf(hoofdspeler(world)), focusSpeed).lead;
   const aheadM = FLAGS.vooruitbouw ? (focusSpeed < STREAM_SPEED_MIN ? 0 : Math.min(BUILDING_AHEAD_MAX, aheadLead)) : plan.scale > 1 ? aheadFor(pace, aheadLead, focusSpeed) : 0; // lodpace.js: Hoog en Ultra bouwen vooruit zolang de frames ruim zijn
   const prefetchReach = pace.prefetchM + aheadM;
-  for (const [b] of prefetchedBuildings) if (centreDist(b) > DRAW_DIST + prefetchReach + 20 && !nearPrewarm(b)) prefetchedBuildings.delete(b);
-  if (missing.length > built) return;
+  for (const [b] of prefetchedBuildings) if (centreDist(b) > DRAW_DIST + Math.max(prefetchReach, pace.prefetchM + pace.aheadM) + 20 && !nearPrewarm(b)) prefetchedBuildings.delete(b);
+  // 29-11: het voorbouwen buiten de ring wacht alleen op gebouwen die nog GEEN mesh hebben. Een gebouw dat al gebouwd is en op zijn shaders
+  // wacht (prefetchedBuildings) hield het voorbouwen tot nu toe tegen: bij snelheid wacht er altijd wel één, en dan werd er niets meer
+  // voorgebouwd en kwam elk gebouw pas bij de ringrand aan de beurt (en wachtte dan nog op zijn shaders).
+  for (const m of missing) if (!buildingMeshes.has(m[1]) && !prefetchedBuildings.has(m[1])) return;
   const pft0 = performance.now(), prefetchEnd = pft0 + plan.grant('building', BUILDING_PREFETCH_MS * plan.scale);
   let prefetchDone = true;
   for (const b of world.map.buildingsNear(px, py, DRAW_DIST + prefetchReach)) {
@@ -2841,7 +2844,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
     const mesh = pedMeshes.get(p);
     if (!mesh) continue;
     const ud = mesh.userData;
-    ud.fade = Math.min(1, ud.fade + fadeDt / PED_FADE_TIME);
+    ud.fade = Math.min(1, ud.fade + fadeDt / Math.min(PED_FADE_TIME, pace.fadeS)); // lodpace.js: op Hoog en Ultra komt een voetganger sneller in
     const edge = (pedRange - Math.hypot(p.x - player.x, p.y - player.y)) / PED_EDGE_FADE;
     applyPedFade(mesh, warm ? (FADE_STEPS - 1) / FADE_STEPS : Math.min(ud.fade, edge));
     if (p.gibbed) { mesh.visible = false; continue; }

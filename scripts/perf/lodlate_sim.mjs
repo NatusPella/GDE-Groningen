@@ -32,13 +32,13 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>
 // basis frametijd (ms, zonder streamingwerk) per stand op een snelle machine; "midden" is 3 ms zwaarder
 const BASE_MS = { laag: 6, middel: 8, vlot: 9, hoog: 10 };
 
-export function makeWorld(seed, size = 9000) {
+export function makeWorld(seed, size = 9000, stress = 1) {
   const r = rng(seed * 7919 + 13), list = [], cell = 60, grid = new Map();
   for (let gx = -size / 2; gx < size / 2; gx += 22) {
     for (let gy = -size / 2; gy < size / 2; gy += 22) {
       if (r() < 0.22) continue; // een straat of plein
       const x = gx + (r() - 0.5) * 8, y = gy + (r() - 0.5) * 8, w = 7 + r() * 8, d = 7 + r() * 8;
-      const b = { x, y, bounds: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], cost: 0.7 + r() * 1.0, delay: r() < 0.04 ? 500 : 80 + r() * 100, mesh: null, enteredAt: -1, shownAt: -1, view: false, coarseView: 0 };
+      const b = { x, y, bounds: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], cost: (0.7 + r() * 1.0) * stress, delay: (r() < 0.04 * stress ? 500 * stress : 80 + r() * 100) * (stress > 1 ? 1.8 : 1), mesh: null, enteredAt: -1, shownAt: -1, view: false, coarseView: 0 };
       list.push(b);
       const k = Math.floor(x / cell) + ',' + Math.floor(y / cell);
       let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(b);
@@ -97,8 +97,8 @@ export function makeRoute(seed) {
 const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((u, v) => u - v); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 
 // Eén run. preset: laag | middel | vlot | hoog; opts.neutral: het tempoprofiel van vroeger; opts.machine: 'snel' | 'midden'.
-export function simulate(preset, { seed = 1, neutral = false, machine = 'snel', warmS = 8 } = {}) {
-  const world = makeWorld(seed), route = makeRoute(seed);
+export function simulate(preset, { seed = 1, neutral = false, machine = 'snel', warmS = 8, stress = 1 } = {}) {
+  const world = makeWorld(seed, 9000, stress), route = makeRoute(seed);
   const gp = GFX_PRESETS[preset];
   const viewDist = VIEW_DISTANCES[gp.drawDistance];
   const DRAW = detailDistanceFor(gp.quality, viewDist, 0);
@@ -109,11 +109,12 @@ export function simulate(preset, { seed = 1, neutral = false, machine = 'snel', 
   const meshes = new Map(), prefetched = new Map();
   const r = rng(seed * 31 + 5);
   const baseMs = BASE_MS[preset] + (machine === 'midden' ? 3 : 0);
+  let cand = [], frameNo = 0;
   let tMs = 0, work = baseMs, idx = 0, detailR = DRAW;
   let frames = 0, badFrames = 0, nearBadFrames = 0, spentSum = 0, spentMax = 0, roadPending = 0, lastRoadX = 0, lastRoadY = 0, slowFrames = 0;
-  const tGood = [], tViewCoarse = [];
+  const tGood = [], tViewCoarse = [], buckets = [];
   const entered = new Set();
-  const fadeMs = pace.fadeS * 1000;
+  const fadeMs = 0; // de gevel- en LOD-fades lopen op afstand: ze kosten geen tijd
   let px = route[0].x, py = route[0].y;
   const JUMPS = [{ at: 45, dx: 900, dy: -600 }, { at: 200, dx: -1100, dy: 500 }]; // sneltransport en terugkeer uit een rit: een nieuwe plek
   let offX = 0, offY = 0, jumpAt = -1e9, jx = 0, jy = 0, jumpI = 0, bootUntil = 0;
@@ -154,7 +155,7 @@ export function simulate(preset, { seed = 1, neutral = false, machine = 'snel', 
     // andere klassen eerst (zij zijn in main.js ook eerder aan de beurt dan de gebouwen: tegels, voertuigen, voetgangers)
     {
       const gT = plan.grant('tile', 1.5); const c = Math.min(gT, speed > 0.5 ? 0.35 : 0.1); plan.spend('tile', c); spent += c;
-      const gA = plan.grant('actors', 5.5); const c2 = Math.min(gA, 0.8 + r() * 0.5); plan.spend('actors', c2); spent += c2;
+      const gA = plan.grant('actors', 5.5); const c2 = Math.min(gA, (0.8 + r() * 0.5) * (stress > 1 ? 2.2 : 1)); plan.spend('actors', c2); spent += c2;
       const gG = plan.grant('ground', 3); const c3 = Math.min(gG, 0.3); plan.spend('ground', c3); spent += c3;
       const gF = plan.grant('far', 2.5); const c4 = Math.min(gF, 0.5); plan.spend('far', c4); spent += c4;
       if (Math.hypot(px - lastRoadX, py - lastRoadY) > 60) { lastRoadX = px; lastRoadY = py; roadPending += 1; }
@@ -193,11 +194,14 @@ export function simulate(preset, { seed = 1, neutral = false, machine = 'snel', 
     const aheadLead = leadFor(p0.mode, speed).lead;
     const aheadM = plan.scale > 1 ? aheadFor(pace, aheadLead, speed) : 0;
     const reach = pace.prefetchM + aheadM;
-    for (const [b] of prefetched) if (Math.hypot(b.x - px, b.y - py) > DRAW + reach + 20) prefetched.delete(b);
-    if (missing.length <= built && (idx / 1 | 0) % 3 === 0) {
+    for (const [b] of prefetched) if (Math.hypot(b.x - px, b.y - py) > DRAW + pace.prefetchM + pace.aheadM + 20) prefetched.delete(b); // niet bij elke wisseling van het plafond weggooien
+    if (frameNo++ % 6 === 0) cand = world.near(px, py, DRAW + reach + 12); // de kandidatenlijst vernieuwt om de zes frames (snelheid van de simulatie)
+    // VOOR (neutral): zoals voor 29-11, elk wachtend gebouw (ook een gebouwd gebouw dat op zijn shaders wacht) houdt het voorbouwen tegen
+    let cold = false; for (const m of missing) if (!meshes.has(m[1]) && (neutral || !prefetched.has(m[1]))) { cold = neutral ? missing.length > built : true; break; } // zoals scene3d.js: alleen gebouwen zonder mesh houden het voorbouwen tegen
+    if (!cold) {
       const gP = plan.grant('building', PREFETCH_MS * plan.scale);
       let pe = 0;
-      for (const b of world.near(px, py, DRAW + reach)) {
+      for (const b of cand) {
         if (pe > gP) break;
         if (meshes.has(b) || prefetched.has(b)) continue;
         const d = Math.hypot(b.x - px, b.y - py);
@@ -218,26 +222,26 @@ export function simulate(preset, { seed = 1, neutral = false, machine = 'snel', 
       const inView = d < 12 || da <= FOV_HALF;
       if (shown) {
         if (b.shownAt < 0) { b.shownAt = nowMs; if (nowMs / 1000 > warmS && b.enteredAt >= 0 && !b.fromJump) { tGood.push(nowMs - b.enteredAt + fadeMs); tViewCoarse.push(b.coarseView + fadeMs * (b.coarseView > 0 || inView ? 1 : 0)); } }
-      } else if (inView && !jumpWin) { bad = true; b.coarseView += dtMs; if (d < NEAR_VIEW_M) nearBad = true; }
+      } else if (inView && !jumpWin) { bad = true; if (globalThis.__diag && nowMs > 0) { const k = !meshes.has(b) ? (prefetched.has(b) ? 'held' : 'unbuilt') : 'ring'; globalThis.__diag[k] = (globalThis.__diag[k] || 0) + 1; } b.coarseView += dtMs; if (d < NEAR_VIEW_M) nearBad = true; }
     }
     if (jumpWin && jumpStart.length) {
       const k = jumpStart.length - 1;
       if (jumpRec[k] === undefined) { let sh = 0; for (const b of view) if (meshes.has(b) && Math.hypot(b.x - px, b.y - py) <= detailR) sh++; if (view.length > 20 && sh >= 0.95 * view.length) jumpRec[k] = nowMs - jumpStart[k]; }
     }
-    if (nowMs / 1000 > warmS && !jumpWin) { frames++; if (bad) badFrames++; if (nearBad) nearBadFrames++; spentSum += spent; spentMax = Math.max(spentMax, spent); }
+    if (nowMs / 1000 > warmS && !jumpWin) { const bk = Math.floor(nowMs / 30000); (buckets[bk] || (buckets[bk] = [0, 0]))[0]++; if (bad) buckets[bk][1]++; frames++; if (bad) badFrames++; if (nearBad) nearBadFrames++; spentSum += spent; spentMax = Math.max(spentMax, spent); }
     work = baseMs + (r() - 0.5) * 1.5 + spent;
     if (work > 25) slowFrames++;
     tMs += dtMs; idx += frameStep;
   }
   void entered;
-  return { preset, neutral, machine, seed, DRAW, jump: jumpRec.map((v) => v === undefined ? 6000 : v), frames, badFrac: badFrames / frames, nearBadFrac: nearBadFrames / frames, t50: pct(tGood, 0.5), t95: pct(tGood, 0.95), tMax: pct(tGood, 1), n: tGood.length,
+  return { buckets: buckets.map((b) => b ? +(b[1] / b[0] * 100).toFixed(1) : null), preset, neutral, machine, seed, DRAW, jump: jumpRec.map((v) => v === undefined ? 6000 : v), frames, badFrac: badFrames / frames, nearBadFrac: nearBadFrames / frames, t50: pct(tGood, 0.5), t95: pct(tGood, 0.95), tMax: pct(tGood, 1), n: tGood.length,
     v95: pct(tViewCoarse, 0.95), spentAvg: spentSum / frames, spentMax, slowFrames, planner: plan.stats().frames };
 }
 
-export function runAll({ neutral = false, machine = 'snel', seeds = 3, presets = PRESET_ORDER } = {}) {
+export function runAll({ neutral = false, machine = 'snel', seeds = 3, presets = PRESET_ORDER, stress = 1 } = {}) {
   const out = {};
   for (const pr of presets) {
-    const rs = []; for (let s = 1; s <= seeds; s++) rs.push(simulate(pr, { seed: s, neutral, machine }));
+    const rs = []; for (let s = 1; s <= seeds; s++) rs.push(simulate(pr, { seed: s, neutral, machine, stress }));
     const avg = (k) => rs.reduce((a, r) => a + r[k], 0) / rs.length;
     out[pr] = { DRAW: rs[0].DRAW, badFrac: avg('badFrac'), nearBadFrac: avg('nearBadFrac'), t50: avg('t50'), t95: Math.max(...rs.map((r) => r.t95)), tMax: Math.max(...rs.map((r) => r.tMax)), v95: Math.max(...rs.map((r) => r.v95)), jump: Math.max(...rs.flatMap((r) => r.jump)), spentAvg: avg('spentAvg'), spentMax: Math.max(...rs.map((r) => r.spentMax)), slowFrames: rs.reduce((a, r) => a + r.slowFrames, 0), n: rs.reduce((a, r) => a + r.n, 0) };
   }
@@ -246,13 +250,13 @@ export function runAll({ neutral = false, machine = 'snel', seeds = 3, presets =
 
 if (process.argv[1] && process.argv[1].replace(/\\/g, '/').endsWith('perf/lodlate_sim.mjs')) {
   const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
-  const machine = arg('machine', 'snel'), seeds = +arg('seeds', 3);
+  const machine = arg('machine', 'snel'), seeds = +arg('seeds', 3), stress = +arg('stress', 1);
   const json = process.argv.includes('--json');
   const sets = process.argv.includes('--neutraal') ? [true] : [true, false];
   for (const neutral of sets) {
-    const res = runAll({ neutral, machine, seeds });
+    const res = runAll({ neutral, machine, seeds, stress });
     if (json) { console.log(JSON.stringify({ neutral, machine, res })); continue; }
-    console.log(`\n${neutral ? 'VOOR (tempo van vroeger)' : 'NA (tempoprofiel lodpace.js)'}  machine=${machine}  seeds=${seeds}`);
+    console.log(`\n${neutral ? 'VOOR (tempo en voorbouwpoort van vroeger)' : 'NA (tempoprofiel lodpace.js en voorbouwpoort)'}  machine=${machine}  stress=${stress}  seeds=${seeds}`);
     console.log('stand    ring  grof%  grof<80m%  t50(ms)  t95(ms)  tmax(ms)  zichtgrof95  sprong95%(ms)  bouw ms/frame (max)  frames>25ms');
     for (const [k, v] of Object.entries(res)) console.log(`${k.padEnd(8)} ${String(v.DRAW).padStart(4)}  ${(v.badFrac * 100).toFixed(2).padStart(5)}  ${(v.nearBadFrac * 100).toFixed(2).padStart(9)}  ${v.t50.toFixed(0).padStart(7)}  ${v.t95.toFixed(0).padStart(7)}  ${v.tMax.toFixed(0).padStart(8)}  ${v.v95.toFixed(0).padStart(10)}  ${v.jump.toFixed(0).padStart(11)}  ${v.spentAvg.toFixed(2).padStart(8)} (${v.spentMax.toFixed(1)})  ${String(v.slowFrames).padStart(8)}`);
   }

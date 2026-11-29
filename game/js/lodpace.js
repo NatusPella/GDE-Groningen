@@ -17,19 +17,20 @@
 //   aheadM      hoeveel verder (m) er in de rijrichting wordt voorgebouwd, naar snelheid (tot dit maximum)
 //   viewBias    m voorrang in de bouwvolgorde voor wat de camera inkijkt (streambudget.js noteStreamView): bij stilstand en draaien
 //               komt wat in beeld is eerder dan wat achter de speler ligt
-//   fadeS       de duur van de gevel-fade (lodstable.js FADE_S is 0,25 s)
+//   fadeS       de duur (s) waarin een voetganger inkomt (scene3d.js PED_FADE_TIME is 0,6 s); de gevel- en LOD-fades lopen op afstand en
+//               kosten geen tijd
 // Laag en Midden blijven zoals voorheen (Laag mag trager, Midden is de middenweg).
 
 export const PACE_FULL_MS = 11;
 
 export const PACE = {
-  laag: { budget: 1, ringHoldMs: 300, ringGrowMps: 80, prefetchM: 30, aheadM: 0, viewBias: 0, fadeS: 0.25 },
-  middel: { budget: 1, ringHoldMs: 300, ringGrowMps: 80, prefetchM: 30, aheadM: 0, viewBias: 0, fadeS: 0.25 },
-  vlot: { budget: 1.5, ringHoldMs: 200, ringGrowMps: 140, prefetchM: 40, aheadM: 60, viewBias: 30, fadeS: 0.2 },
-  hoog: { budget: 2, ringHoldMs: 120, ringGrowMps: 240, prefetchM: 50, aheadM: 120, viewBias: 45, fadeS: 0.15 },
+  laag: { budget: 1, ringHoldMs: 300, ringGrowMps: 80, prefetchM: 30, aheadM: 0, viewBias: 0, fadeS: 0.6 },
+  middel: { budget: 1, ringHoldMs: 300, ringGrowMps: 80, prefetchM: 30, aheadM: 0, viewBias: 0, fadeS: 0.6 },
+  vlot: { budget: 1.5, ringHoldMs: 200, ringGrowMps: 140, prefetchM: 40, aheadM: 60, viewBias: 30, fadeS: 0.4 },
+  hoog: { budget: 2, ringHoldMs: 120, ringGrowMps: 240, prefetchM: 50, aheadM: 120, viewBias: 45, fadeS: 0.3 },
 };
 // het profiel van vroeger: voor de vergelijking en als terugval
-export const PACE_NEUTRAL = Object.freeze({ budget: 1, ringHoldMs: 300, ringGrowMps: 80, prefetchM: 30, aheadM: 0, viewBias: 0, fadeS: 0.25 });
+export const PACE_NEUTRAL = Object.freeze({ budget: 1, ringHoldMs: 300, ringGrowMps: 80, prefetchM: 30, aheadM: 0, viewBias: 0, fadeS: 0.6 });
 
 // de sleutels van gfxprofile.js (laag, middel, vlot = Hoog, hoog = Ultra); een onbekende stand krijgt het neutrale profiel
 export const paceFor = (preset) => PACE[preset] || PACE_NEUTRAL;
