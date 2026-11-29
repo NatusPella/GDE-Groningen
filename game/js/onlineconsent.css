@@ -158,3 +158,12 @@ html.reduce-motion .dk-rij { transition: none; }
 .os-wie th small { display: block; font-family: var(--ds-font-zeef-tekst); font-weight: 400; font-size: 14px; color: var(--ds-c-inkt-zacht); }
 .os-wie-niets th, .os-wie-niets td { background: var(--ds-c-sel-vlak); }
 .os-wie-voet { margin: 6px 0 0; font-size: 14px; color: var(--ds-c-inkt-zacht); }
+
+/* Kaartontwerp 29-11 (eigenaar: "veel te veel tekst"): één geruststellende regel en "Wie ziet wat?" als uitklapper, standaard dicht. */
+.os-gerust { margin: 10px 0 0; font-size: 17px; line-height: 1.4; color: var(--ds-zeef-tx); }
+.os-wie-uit { margin: 12px 0 0; }
+.os-wie-uit > summary { display: inline-block; min-height: 32px; padding: 4px 6px; cursor: pointer; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 19px; color: var(--ds-c-ink-bord); text-decoration: underline; text-underline-offset: 3px; }
+.os-wie-uit > summary:focus-visible { outline: var(--ds-lijn-zeef, 3px) solid var(--ds-c-ink-bord); outline-offset: 2px; }
+.os-wie-uit .os-wie-inl { margin: 6px 0 8px; font-size: 17px; line-height: 1.4; }
+.os-wie-uit[open] table { margin-top: 4px; }
+@media (max-width: 640px) { .os-wie th, .os-wie td { display: block; width: auto; border-bottom: 0; padding: 4px 6px 0; } .os-wie td { padding-bottom: 6px; border-bottom: var(--ds-lijn) solid var(--ds-c-ink-inkt); } .os-kaart h2 { font-size: 36px; } }

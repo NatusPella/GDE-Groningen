@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De kaarten voor Samen spelen ("Je naam voor Samen spelen" en de akkoordkaart) zijn veel korter: één zin bij de schakelaar, één geruststellende regel (wij slaan niets op, sessies zijn standaard privé) en "Wie ziet wat?" als uitklapper met de volledige uitleg. Je akkoord wordt precies hetzelfde bewaard. Samen spelen: een lokaal scherm, niets over het netwerk.
+
 - Hoofdmenu en Instellingen op een telefoon of tablet: de menukaart past binnen het scherm (staand en liggend, geen horizontaal scrollen), de omschrijvingen slaan om in plaats van afgeknipt te worden, de knoppen zijn minstens 44 pixels hoog en liggend staat het menu in twee kolommen. Op aanraakbediening verdwijnen het toetsenbordplaatje ENTER en de hint met pijltjes. Instellingen staat boven het menu met een werkende knop Terug (#1425). Samen spelen: niet van toepassing (alleen het startscherm).
 
 ## [0.67.0] - 2026-11-29

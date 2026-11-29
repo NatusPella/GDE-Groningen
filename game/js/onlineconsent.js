@@ -39,16 +39,21 @@ export function geefToestemming({ zet = setSetting } = {}) {
   return { ok: true, meedoen: true };
 }
 
+export const CONSENT_ZIN = 'Ik ga akkoord met online verbinden: mijn medespelers zien mijn naam en mijn IP-adres.';
+export const GERUST = 'Wij slaan niets op en sturen niets naar een eigen server. Sessies zijn standaard privé.';
 // What the first Samen spelen step shows (21-11, owner): a name and the online agreement on ONE card, the first time the
 // player does anything with Samen spelen; Alleen spelen never sees it. Both are remembered (onlineNaam, onlineMeedoen).
 export const EERSTE_START = {
   titel: 'Je naam voor Samen spelen',
   naamLabel: 'Je naam',
   // Tekstdieet 21-11: op de kaart staat één korte zin bij het vinkje; de uitleg zit achter "Meer info" (een uitklapper, niet standaard in beeld).
-  consent: 'Ik ga akkoord met online verbinden (mijn IP-adres wordt gedeeld).',
+  // Kaart-ontwerp 29-11 (eigenaar: "veel te veel tekst"): één zin bij de schakelaar, één geruststellende regel, de tabel ingeklapt.
+  consent: CONSENT_ZIN,
+  gerust: GERUST,
   meerInfo: 'Meer info',
   info: `${CONSENT_TEXT} Andere spelers zien je onder je naam. Je kunt je naam en je akkoord later aanpassen of intrekken bij Instellingen, Samen spelen.`,
-  wieZietWat: 'Wie ziet wat als je verbindt',
+  wieZietWat: 'Wie ziet wat?',
+  wieZietWatKop: 'Wie ziet wat als je verbindt',
   doorgaan: 'Doorgaan',
   terug: 'Terug',
 };

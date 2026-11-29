@@ -280,7 +280,7 @@ await t('keuzekaart: twee grote knoppen met icoon, toets, uitleg, aria en geen l
 await t('toestemmingskaart: de tabel Wie ziet wat, een vinkje, Akkoord en Terug', () => {
   const html = UI.toestemmingHtml();
   assert.match(html, /gaat naar je medespeler en naar de openbare servers/);
-  assert.match(html, /Wie ziet wat als je verbindt/); assert.match(html, /Hulpservers/); assert.match(html, /Niets\. Er gaat niets naar een server van ons/); assert.doesNotMatch(html, /STUN|broker/i, 'geen jargon in de tekst van de speler');
+  assert.match(html, /<details class="os-wie os-wie-uit"><summary aria-expanded="false">Wie ziet wat\?<\/summary>/, 'de tabel staat ingeklapt (29-11)'); assert.match(html, /Wij slaan niets op[^<]*Sessies zijn standaard privé/); assert.match(html, /mijn medespelers zien mijn naam en mijn IP-adres/); assert.match(html, /Hulpservers/); assert.match(html, /Niets\. Er gaat niets naar een server van ons/); assert.doesNotMatch(html, /STUN|broker/i, 'geen jargon in de tekst van de speler');
   assert.match(html, /class="m-sw os-consent-vink"/);
   assert.match(html, /data-geef/);
   assert.match(html, /data-terug/);

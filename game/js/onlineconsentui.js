@@ -19,16 +19,27 @@ import { escapeHtml as esc } from './htmlescape.js';
 export const meerInfoHtml = (label, tekst) => `<details class="os-info"><summary>${esc(label)}</summary><p class="os-info-tekst">${esc(tekst)}</p></details>`;
 
 // De tabel "Wie ziet wat" (puur): per partij wat die ziet. Geen jargon in de koppen.
-export const wieZietWatHtml = () => `<div class="os-wie"><b class="os-wie-kop">${esc(EERSTE_START.wieZietWat)}</b><table><tbody>${WIE_ZIET_WAT.map((r) => `<tr${r.niets ? ' class="os-wie-niets"' : ''}><th scope="row">${esc(r.wie)}<small>${esc(r.klein)}</small></th><td>${esc(r.ziet)}</td></tr>`).join('')}</tbody></table><p class="os-wie-voet">${esc(WIE_ZIET_WAT_VOET)}</p></div>`;
+// Op de toestemmingskaarten staat hij ingeklapt (kaartontwerp 29-11: "veel te veel tekst"): een uitklapper met aria-expanded, met Enter,
+// spatie of de muis te openen; `open` houdt hem open na het opnieuw tekenen, `inleiding` zet er een alinea boven. In Instellingen staat hij open (met kop).
+const wieTabel = () => `<table><tbody>${WIE_ZIET_WAT.map((r) => `<tr${r.niets ? ' class="os-wie-niets"' : ''}><th scope="row">${esc(r.wie)}<small>${esc(r.klein)}</small></th><td>${esc(r.ziet)}</td></tr>`).join('')}</tbody></table><p class="os-wie-voet">${esc(WIE_ZIET_WAT_VOET)}</p>`;
+export const wieZietWatHtml = ({ ingeklapt = false, open = false, inleiding = '' } = {}) => ingeklapt
+  ? `<details class="os-wie os-wie-uit"${open ? ' open' : ''}><summary aria-expanded="${open ? 'true' : 'false'}">${esc(EERSTE_START.wieZietWat)}</summary>${inleiding ? `<p class="os-wie-inl">${esc(inleiding)}</p>` : ''}${wieTabel()}</details>`
+  : `<div class="os-wie"><b class="os-wie-kop">${esc(EERSTE_START.wieZietWatKop)}</b>${wieTabel()}</div>`;
+// aria-expanded volgt de details (het toggle-event bubbelt niet, dus vangen op de kaart); gebonden op de kaartwortel.
+export function bindWieUitklap(root) {
+  if (!root || !root.addEventListener) return;
+  root.addEventListener('toggle', (e) => { const d = e.target; if (d && d.classList && d.classList.contains('os-wie-uit')) { const sm = d.querySelector('summary'); if (sm) sm.setAttribute('aria-expanded', d.open ? 'true' : 'false'); } }, true);
+}
 
-export function onlineStartHtml({ naam = '', fout = '', consent = false, terug = false } = {}) {
+export function onlineStartHtml({ naam = '', fout = '', consent = false, terug = false, wieOpen = false } = {}) {
   return `<section class="os-kaart" role="dialog" aria-modal="true" aria-labelledby="os-titel">
     <h2 id="os-titel">${esc(EERSTE_START.titel)}</h2>
     <label class="os-label"><span>${esc(EERSTE_START.naamLabel)}</span>
       <input type="text" class="os-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Zo zien de anderen je" required value="${esc(naam)}">${oskKnop('je naam')}
     </label>
     <label class="os-consent"><input type="checkbox" class="m-sw os-consent-vink"${consent ? ' checked' : ''}> <span>${esc(EERSTE_START.consent)}</span></label>
-    ${wieZietWatHtml()}
+    <p class="os-gerust">${esc(EERSTE_START.gerust)}</p>
+    ${wieZietWatHtml({ ingeklapt: true, open: wieOpen })}
     ${fout ? `<p class="os-fout" role="alert">${esc(fout)}</p>` : '<p class="os-fout" role="alert" hidden></p>'}
     <div class="os-knoppen">
       <button type="button" class="os-knop os-doorgaan" data-doorgaan aria-keyshortcuts="Enter">${esc(EERSTE_START.doorgaan)} <span class="sk-toets-in">${keyTextHtml('{ENTER}')}</span></button>
@@ -55,10 +66,11 @@ export function consentOnthoudenHtml({ label = 'Niet meer vragen', checked = fal
 export function mountOnlineStart(root, { naam = '', onKies = () => {}, onTerug = null } = {}) {
   let fout = '';
   let getypt = naam;
+  let wieOpen = false; // de uitklapper blijft open na een fout
   let aangevinkt = false; // what the field holds now, so a refused name is not wiped from under the player
   const veld = () => (root.querySelector ? root.querySelector('.os-naam') : null);
   const teken = () => {
-    root.innerHTML = onlineStartHtml({ naam: getypt, fout, consent: aangevinkt, terug: !!onTerug });
+    root.innerHTML = onlineStartHtml({ naam: getypt, fout, consent: aangevinkt, terug: !!onTerug, wieOpen });
     const v = veld();
     if (v && typeof v.focus === 'function') v.focus();
   };
@@ -69,6 +81,8 @@ export function mountOnlineStart(root, { naam = '', onKies = () => {}, onTerug =
     if (v && 'value' in v) getypt = v.value;
     const vink = root.querySelector ? root.querySelector('.os-consent-vink') : null;
     if (vink && 'checked' in vink) aangevinkt = !!vink.checked;
+    const wie = root.querySelector ? root.querySelector('.os-wie-uit') : null;
+    if (wie) wieOpen = !!wie.open;
     const r = kiesNaam(getypt, { consent: vink && 'checked' in vink ? aangevinkt : true });
     if (!r.ok) {
       fout = r.error; teken();
@@ -80,6 +94,7 @@ export function mountOnlineStart(root, { naam = '', onKies = () => {}, onTerug =
     return r;
   };
   teken();
+  bindWieUitklap(root);
   root.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('[data-terug]') : null;
     if (t && onTerug) { root.innerHTML = ''; onTerug(); return; }
@@ -97,7 +112,7 @@ export function mountOnlineStart(root, { naam = '', onKies = () => {}, onTerug =
       return;
     }
     if (!e || e.key !== 'Tab' || !root.querySelectorAll) return;
-    const velden = [...root.querySelectorAll('.os-naam, .os-consent-vink, .os-info summary, button:not([disabled])')];
+    const velden = [...root.querySelectorAll('.os-naam, .os-consent-vink, .os-info summary, .os-wie-uit summary, button:not([disabled])')];
     if (!velden.length) return;
     const nu = velden.indexOf(e.target);
     const volgende = nu < 0 ? (e.shiftKey ? velden[velden.length - 1] : velden[0]) : velden[(nu + (e.shiftKey ? -1 : 1) + velden.length) % velden.length];
