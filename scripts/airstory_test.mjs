@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import './node3d.mjs';
 import { STEPS, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf } from '../game/js/storyarc.js';
+import { PREMOVE_ORDER } from '../game/js/storylegacy.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import * as R from '../game/js/rankmoments.js';
 import * as L from '../game/js/loopbaan.js';
@@ -60,7 +61,10 @@ t('de reisdoelen liggen op de lanceerplekken waar de speler echt kan instappen (
   }
 });
 
-const OUD = STEPS.filter((s) => !LUCHT.includes(s.id));
+// Een oude save kent L1/L2 niet, en ook geen stap die na de release van vóór de hoofdstuklijn is bijgekomen (de Waddenstappen tussen L2 en J4 met
+// mootAfter M17, h10x-*, h11 tot h13y, ...): die zijn nooit gespeeld. Stonden ze in de nepsave als gedaan, dan telt zo'n gedane nieuwe stap na L1
+// terecht als bewijs dat L1 voorbij is (stepDone, ankerVerplaatst). De nepsave bestaat dus uit de stappen van PREMOVE_ORDER (storylegacy.js).
+const OUD = STEPS.filter((s) => !LUCHT.includes(s.id) && PREMOVE_ORDER.includes(s.id));
 const saveTot = (laatste) => {
   const k = OUD.findIndex((s) => s.id === laatste);
   const done = new Set(OUD.slice(0, k + 1).map((s) => s.id));
