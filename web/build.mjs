@@ -17,6 +17,7 @@ import { stripJs, tokens } from './strip.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
+import { SITE_URL, DOWNLOAD_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt } from './seo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -155,6 +156,21 @@ async function main() {
     for (const f of files) { index.files[rel(f)] = orig ? [...opus.get(f), ...orig.get(f)] : [...opus.get(f)]; fs.rmSync(f); }
   }
   fs.writeFileSync(path.join(OUT, 'audio', 'index.json'), JSON.stringify(index));
+
+  // 2b. findability and the download page (owner feedback 29-11): head tags on the game page, web/download/ (static,
+  // no script needed), the card image, sitemap.xml and robots.txt. GDE_SITE_URL overrides the Pages address (a fork).
+  const site = (process.env.GDE_SITE_URL || SITE_URL).replace(/\/?$/, '/');
+  const gamePage = path.join(OUT, 'index.html');
+  fs.writeFileSync(gamePage, applyToGamePage(fs.readFileSync(gamePage, 'utf8'), { site }));
+  const og = path.join(HERE, OG_IMAGE);
+  if (fs.statSync(og).size > OG_IMAGE_MAX_BYTES) throw new Error(OG_IMAGE + ' is bigger than 150 kB');
+  fs.copyFileSync(og, path.join(OUT, OG_IMAGE));
+  const dlSrc = fs.readFileSync(path.join(HERE, 'download', 'index.html'), 'utf8');
+  if (!dlSrc.includes('<!--GDE_SEO-->')) throw new Error('download/index.html: <!--GDE_SEO--> not found');
+  fs.mkdirSync(path.join(OUT, 'download'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'download', 'index.html'), dlSrc.replace('<!--GDE_SEO-->', headTags({ site, path: 'download/', ...DOWNLOAD_PAGE })));
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml({ site, lastmod: new Date().toISOString().slice(0, 10) }));
+  fs.writeFileSync(path.join(OUT, 'robots.txt'), robotsTxt({ site }));
 
   // 3. loader + service worker, stamped with the version and a content hash
   // (the cache name) so every build replaces the previous cache

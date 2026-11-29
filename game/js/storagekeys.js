@@ -19,6 +19,7 @@ const ARC_KEYS = ['save', 'saveBackup', 'achievements', 'pigeon', 'flavour', 'ba
 const ARC_SUFFIX = '-nieuw';
 
 export const BASE_KEYS = {
+  downloadUitnodiging: 'gde-download-uitnodiging', // downloadlink.js: vlag (geen id) dat de uitnodiging in het hoofdmenu van de webversie is weggeklikt; per apparaat, nooit in een savegame
   serverlijstVerborgen: 'gde-serverlijst-verborgen', // sessies die je in de lijst van openbare sessies hebt gemeld (lobbyui.js)
   serverlijstFavorieten: 'gde-serverlijst-favorieten', // openbare sessies die je op dit apparaat een ster gaf (lobbyui.js): alleen id's
   save: 'gde-save-v1',

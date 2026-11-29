@@ -14,6 +14,7 @@ import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { openMelding } from './reportlink.js';
+import { DOWNLOAD_TEKST, isWebBuild, openDownload, uitnodigingMag, uitnodigingGezien } from './downloadlink.js';
 
 
 // De keuzekaart. `index` is de knop die de voorselectie heeft (alleen voor data-voorkeur; de focus zet mountStartKeuze).
@@ -96,6 +97,13 @@ export function openLaunchChoice({ index = 0 } = {}) {
     const b = e.target && e.target.closest ? e.target.closest('.sk-keuze') : null;
     if (b) sluit(b.dataset.keuze);
   });
+  // 29-11: de uitnodiging (alleen webbouw, één keer per apparaat): de link opent de downloadpagina, het kruisje sluit; allebei onthouden het
+  const uitn = el.querySelector('[data-hm-uitnodiging]');
+  const uitnWeg = () => { uitnodigingGezien(); if (uitn) uitn.remove(); zet(nu); };
+  if (uitn) {
+    uitn.querySelector('[data-dl-uitnodiging]').addEventListener('click', () => { if (!openDownload()) zegt('Downloaden openen lukte niet.'); uitnWeg(); });
+    uitn.querySelector('[data-dl-sluit]').addEventListener('click', uitnWeg);
+  }
   knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => zet(i))); // de muis volgt de focus: de knop onder de muis is de gekozen knop
   open = { promise, el, kind: 'keuze' };
   zet(nu);
@@ -107,7 +115,7 @@ export function openLaunchChoice({ index = 0 } = {}) {
 // leggen eerst de plek vast voor de boot (startNewSlot, markStay) en geven dan 'alleen'. Een bestaande save wordt hier nooit gewijzigd of gewist.
 const DESKTOP_HM = typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? window.gdeDesktop : null;
 
-export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = '' } = {}) {
+export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = '', uitnodiging = false } = {}) {
   const regels = heldRegels(summary);
   const ic = (n, cls = 'sp-ic') => icoon(n, { cls });
   const held = items.find((x) => x.held);
@@ -120,6 +128,7 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
   return `<div class="gm gm-zeef sp-hm-wrap"><div class="gm-stage ds-zeef"><aside class="sp-menu" role="dialog" aria-modal="true" aria-label="Hoofdmenu">` +
     `<div class="sp-logo"><span class="sp-logo__mark">GDE</span><div><span class="sp-logo__sign">Groningen</span><small>Zomer vol misdaad</small></div></div>${heldHtml}` +
     `<div class="sp-keuzes" role="menu">${rest.map(([x, i]) => rij(x, i)).join('')}</div><p class="sp-hulp sp-hm-melding" role="status" data-hm-melding>${esc(melding)}</p>` +
+    (uitnodiging ? `<p class="sp-dl-uitnodiging" data-hm-uitnodiging role="note"><button type="button" class="sp-dl-link" data-dl-uitnodiging>${esc(DOWNLOAD_TEKST.uitnodiging)}</button><button type="button" class="sp-dl-sluit" data-dl-sluit aria-label="${esc(DOWNLOAD_TEKST.sluit)}" title="${esc(DOWNLOAD_TEKST.sluit)}">×</button></p>` : '') +
     (klein ? `<div class="sp-meldrij">${klein}</div>` : '') +
     `<div class="sp-menu__hints"><div class="hints"><span>${keyTextHtml('{ARROWS} kiezen')}</span><span>${keyTextHtml('{ENTER} doen')}</span></div></div>` +
     `<div class="sp-menu__voet"><span class="sp-pegi" aria-label="Vanaf 18 jaar">18</span><span>${esc(versie)}</span></div></aside></div></div>`;
@@ -140,11 +149,13 @@ export async function openHoofdmenu({ index = 0 } = {}) {
   const summary = heeftSave ? (() => { try { return getSaveSummary(); } catch (e) { return null; } })() : null;
   const aantal = (() => { try { return listSlots(null).length; } catch (e) { return 0; } })();
   const metSave = heeftSave && !!summary;
-  const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal });
+  const web = !DESKTOP_HM && isWebBuild();
+  const uitnodiging = web && uitnodigingMag();
+  const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web });
   const thumb = summary ? readThumb(null, summary.slot) : '';
   const el = backdrop();
   el.classList.add('sp-hm');
-  el.innerHTML = hoofdmenuHtml({ items, summary, thumb, versie: MM.versionLabel(VV.VERSION) });
+  el.innerHTML = hoofdmenuHtml({ items, summary, thumb, versie: MM.versionLabel(VV.VERSION), uitnodiging });
   const knoppen = [...el.querySelectorAll('[data-hm]')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
   const melding = el.querySelector('[data-hm-melding]');
   let nu = startFocus(items, getSettings().startKeuze);
@@ -204,6 +215,7 @@ export async function openHoofdmenu({ index = 0 } = {}) {
       import('./pausemenu.js').then((m) => m.openPauseMenu('settings', { prestart: true, onClose: () => zet(nu) })).catch((e) => { console.warn('instellingen vanuit het hoofdmenu', e); zegt('Instellingen openen lukte niet.'); });
       return;
     }
+    if (id === 'downloaden') { if (!openDownload()) zegt('Downloaden openen lukte niet.'); return; }
     if (id === 'melden') { if (!openMelding()) zegt('Melden openen lukte niet.'); return; }
     if (id === 'afsluiten' && DESKTOP_HM && DESKTOP_HM.quit) DESKTOP_HM.quit();
   };
@@ -213,10 +225,11 @@ export async function openHoofdmenu({ index = 0 } = {}) {
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
-      const nxt = trapTabInCard(knoppen, document.activeElement, e.shiftKey);
-      if (nxt) zet(knoppen.indexOf(nxt));
+      const nxt = trapTabInCard([...knoppen, ...el.querySelectorAll('[data-dl-uitnodiging], [data-dl-sluit]')], document.activeElement, e.shiftKey);
+      if (nxt) { if (knoppen.includes(nxt)) zet(knoppen.indexOf(nxt)); else nxt.focus(); }
       return;
     }
+    if (e.target && e.target.closest && e.target.closest('[data-dl-uitnodiging], [data-dl-sluit]')) return; // de uitnodiging is een gewone knop: Enter en spatie doen de knop zelf
     const a = menuToets(e.key, nu, items);
     if (!a) { if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); } return; }
     e.preventDefault();
