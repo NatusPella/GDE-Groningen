@@ -1972,6 +1972,8 @@ const ROD_GEO = markShared((() => {
 })());
 const ROD_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x3a2c1f, roughness: 0.8 }));
 const GUITAR_MAT = markShared(vcMaterial({ roughness: 0.6 }));
+// de grepen op de gitaar uit het propregister (eigen assen: y langs de hals, x de dikte, voorkant op +x): klankkast, hals
+const GUITAR_GRIP = { face: 0.07, body: 0.3, neck: 0.8, neckX: 0.0 };
 // double-bladed paddle across the body, shaft along z
 const PADDLE_GEO = markShared((() => {
   const shaft = new THREE.CylinderGeometry(0.016, 0.016, 2.0, 5).rotateX(Math.PI / 2);
@@ -2567,10 +2569,13 @@ function modularPoseArms(mesh, ud, pose, k) {
       const h = pose === 'fish' ? null : hengelHouding(pose, Math.max(0, t - ud.qPoseStart));
       const lift = h ? Math.max(0, Math.min(1.8, h.armR)) : 1.1 + sw(0.03, 1.4);
       const seated = pose === 'fish';
-      R([0.16 + 0.2 * lift, (seated ? 0.78 : 0.88) + 0.12 * lift, 0.15], 1, [0, -1, 0.8]);
+      R([0.16 + 0.2 * lift, (seated ? 0.78 : 0.88) + 0.12 * lift, 0.08], 1, [0, -1, 0.8]);
       L([0.3, (seated ? 0.74 : 0.86) + 0.05 * lift + (pose === 'hengel-haal' ? sw(0.05, 9) : 0), -0.1], 1, [0, -1, 0.8]);
       const rod = modularProp(ud, 'rod', () => new THREE.Mesh(ROD_GEO, ROD_MAT)), ang = 0.95 + 0.25 * (lift - 1.1);
       modularPlaceProp(mesh, rod, 'WristR', modularHandPoint(mesh, 'R', _mpw, [-0.3 * Math.sin(ang), -0.3 * Math.cos(ang), 0.0]), [0, 0, -ang]);
+      // de linkerhand om de hengel, onder de rechter (bij de bodem van het handvat), niet los in de lucht
+      mesh.updateMatrixWorld(true);
+      modularReachWorld(mesh, 'L', rod.localToWorld(_mpw.set(0, 0.2, 0)), k, [0, -1, 0.8]);
       break;
     }
     case 'haul': {
@@ -2598,9 +2603,11 @@ function modularPoseArms(mesh, ud, pose, k) {
       const g = modularProp(ud, 'guitar', () => new THREE.Mesh(propGeometry('gitaar'), GUITAR_MAT));
       mesh.localToWorld(_mpw.set(0.17, 0.9, 0.26));
       modularPlaceProp(mesh, g, 'Chest', _mpw, [-1.13, 0, 0]);
+      // de handen aan de gitaar zelf: rechts tokkelend op de klankkast (de voorkant), links om de hals
       const strum = Math.sin(t * 9);
-      R([0.3, 0.98 + strum * 0.04, 0.2], 1, [0, -1, 0.8]);
-      L([0.58, 1.2, -0.12], 1, [0, -1, 0.8]);
+      mesh.updateMatrixWorld(true);
+      modularReachWorld(mesh, 'R', g.localToWorld(_mpw.set(GUITAR_GRIP.face, GUITAR_GRIP.body + strum * 0.03, 0)), k, [0, -1, 0.8]);
+      modularReachWorld(mesh, 'L', g.localToWorld(_mpw.set(GUITAR_GRIP.neckX, GUITAR_GRIP.neck, 0)), k, [0, -1, 0.8]);
       break;
     }
     default: break;   // sit, talk en crouch: de basis is genoeg
