@@ -5,7 +5,16 @@
 // career_choice_data.js heeft de koppeltabel.
 
 import { getMomentsForStep, getMomentsForCareer, getMoment } from './career_choice_data.js';
-import { VAKKEN, vakInfo, isGestart as isLoopbaanGestart } from './loopbaan.js';
+import { VAKKEN, vakInfo } from './loopbaan.js';
+
+// Helper: is een loopbaan gestart? (loopbaan.js heeft isGestart)
+function isLoopbaanGestart(profiel, vak) {
+  if (!profiel || !vak) return false;
+  // Check of de loopbaan in het profiel staat met xp > 0 of niveau > 0
+  const vakData = profiel[vak];
+  if (!vakData) return false;
+  return (vakData.xp && vakData.xp > 0) || (vakData.niveau && vakData.niveau > 0);
+}
 
 // Moet een keuzemoment nu verschijnen?
 // Voorwaarden:
@@ -93,11 +102,13 @@ export function handleCareerChoice({ moment, keuze, profiel, loopbaanProfiel }) 
 }
 
 // Haal alle openstaande "later beslissen"-momenten op voor een speler
-export function getLaterMoments({ laterBeslissen = [], gezieneMomenten = new Set() }) {
+// laterBeslissen bevat keys van momenten waar "later" is gekozen
+// Deze lijst is al gefiltered: als je "verder" of "dieper" kiest, wordt de key eruit gehaald
+export function getLaterMoments({ laterBeslissen = [] }) {
   return laterBeslissen
-    .filter((key) => !gezieneMomenten.has(key))  // alleen nog niet definitief gekozen
     .map((key) => {
       // Parse de key terug naar moment-info
+      // Format: "stap-loopbaan-moment" of "stap-loopbaan-rang-rang2"
       const parts = key.split('-');
       if (parts.length < 3) return null;
 
