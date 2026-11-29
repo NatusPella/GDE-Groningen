@@ -36,6 +36,15 @@ function texFor(text, hex, cw = 512) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.font = "bold 50px 'Bebas Neue','Arial Narrow',Arial,sans-serif";
+  if (text.toLowerCase() === 'wiebelwerk') {
+    // the own emblem of the invented firm (storyfacades.js): a round badge with a wobbling W, left of the name (the house style of office3d.js)
+    const r = 26, cx = 16 + r + 6, cy = 40;
+    g.fillStyle = '#f0ede4'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#0f5c30'; g.lineWidth = 6; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx - 17, cy - 10); g.lineTo(cx - 8, cy + 11); g.lineTo(cx, cy - 6); g.lineTo(cx + 8, cy + 11); g.lineTo(cx + 17, cy - 10); g.stroke();
+    g.fillStyle = col.fg; g.textAlign = 'center';
+    g.fillText(text.toUpperCase(), cw / 2 + r, 43, cw - 32 - 2 * r - 20);
+  } else
   g.fillText(text.toUpperCase(), cw / 2, 43, cw - 32);
   t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
