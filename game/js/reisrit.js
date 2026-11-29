@@ -4,6 +4,7 @@ import { hoofdspeler } from './players.js';
 // zitten in meerijden.js. Na de scène staat de speler op de bestemming (de interne
 // verplaatsing, zoals een respawn) en toont main.js het laadscherm voor de sprong.
 import { zachtePauze, klokSprongMag, meerSpelers } from './coopgroep.js';
+import { afzetpunt, afzetStraat } from './mapgoal.js';
 import { ritPlan, startRit, stepRit, aankomst, aankomstNaRit, skipHint, ondertitel, voortgang, shotAt, SKIP_KEY, landingsplek, LANDING_DRIFT_M, BOAT_DRIFT_M } from './meerijden.js';
 import { padButtonIndex, playerPad } from './glyphs.js';
 import { treinReis } from './trainride.js';
@@ -270,7 +271,9 @@ function landNaRit(world, rit, a, perron = null) {
   if (world.map.findOpenSpawn) {
     try { const s = world.map.findOpenSpawn(a.x, a.y, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M); if (s) kandidaten.push(s); } catch (e) { /* idem */ }
   }
-  const spot = perron ? { x: perron.x, y: perron.y } : landingsplek(a, kandidaten, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M) || { x: a.x, y: a.y };
+  // 29-11: ligt de dichtstbijzijnde straat ver van het doel, dan zet de taxi je daar af (de plek die het reisvenster vooraf noemde, mapgoal.js), niet midden in het veld
+  const straat = !perron && !boot ? afzetStraat(afzetpunt(world.map, a)) : null;
+  const spot = perron ? { x: perron.x, y: perron.y } : straat || landingsplek(a, kandidaten, boot ? BOAT_DRIFT_M : LANDING_DRIFT_M) || { x: a.x, y: a.y };
   const p = hoofdspeler(world);
   if (p.inVehicle) { p.inVehicle.speed = 0; p.inVehicle.x = spot.x; p.inVehicle.y = spot.y; }
   p.x = spot.x; p.y = spot.y;
