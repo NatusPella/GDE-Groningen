@@ -8,6 +8,8 @@
 - **Opslaan:** het spel slaat vanzelf op en met Opslaan in het pauzemenu. Onder Spel › Opgeslagen spellen zie je per spel naam, speeltijd, plek, datum en niveau. Vóór 1.0 kan een save bij een nieuwe versie breken: exporteer hem eerst (stappen op de hulppagina [Spelen en besturing](https://natuspella.github.io/GDE-Groningen/help/spelen.html)).
 - **Moeilijkheid per spel:** Ontspannen, Standaard of Uitdagend, met losse opties (politie, verkeer, schade, rij-assist, tegenstanders in races, quicktime-events, tijd en medailles, voetbal, beloning, hints en een Verhaalmodus zonder tijdsdruk). Standaard speelt zoals vroeger. Je past het aan onder Instellingen › Moeilijkheid; sommige wijzigingen gelden pas bij de volgende missie, race of wedstrijd.
 
+- **Een fout of idee melden:** kies in het hoofdmenu of onder Instellingen › Beeld › Technische info "Melden op GitHub". De link opent in je browser en er gaat niets uit het spel mee. Kopieer eerst de technische info en plak die in het formulier.
+
 ## Besturing en menu's
 
 - Toetsen, controller en aanraking: zie de [hulppagina](https://natuspella.github.io/GDE-Groningen/help/spelen.html). De toets staat in de knop (op een controller de knop van jouw controller); Enter of A bevestigt, Esc of B gaat één laag terug.

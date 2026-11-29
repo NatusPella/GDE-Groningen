@@ -13,6 +13,7 @@ import { knopToets } from './dsbutton.js';
 import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen } from './hoofdmenu.js';
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { openMelding } from './meldlink.js';
 
 
 // De keuzekaart. `index` is de knop die de voorselectie heeft (alleen voor data-voorkeur; de focus zet mountStartKeuze).
@@ -114,10 +115,12 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
     ? `<button type="button" class="sp-doorgaan" data-hm="doorgaan" data-i="0"><div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Doorgaan</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel"><b>${esc(regels.naam)}</b> · ${esc(regels.wie)}</span>${regels.stap ? `<span class="sp-doorgaan__regel">${esc(regels.stap)}</span>` : ''}<span class="sp-doorgaan__regel">${esc(regels.meta)}</span></span></button>`
     : `<button type="button" class="sp-doorgaan sp-doorgaan--groot" data-hm="nieuw" data-i="0"><span class="sp-doorgaan__body"><span class="sp-doorgaan__kop"><span>Nieuw spel</span>${knopToets('ENTER')}</span><span class="sp-doorgaan__regel">${esc(held.uitleg)}</span></span></button>`;
   const rij = (x, i) => `<button type="button" class="sp-keuze" data-hm="${x.id}" data-i="${i}">${ic(x.icoon)}<span><b>${esc(x.label)}</b><span>${esc(x.uitleg)}</span></span>${x.meta ? `<span class="sp-hulp">${esc(x.meta)}</span>` : `<span class="sp-keuze__toets" aria-hidden="true">${keyLabelHtml(String(i + 1))}</span>`}</button>`;
-  const rest = items.map((x, i) => [x, i]).filter(([x]) => !x.held);
+  const rest = items.map((x, i) => [x, i]).filter(([x]) => !x.held && !x.klein);
+  const klein = items.map((x, i) => [x, i]).filter(([x]) => x.klein).map(([x, i]) => `<button type="button" class="sp-meld" data-hm="${x.id}" data-i="${i}" title="${esc(x.uitleg)}">${ic(x.icoon, 'sp-ic sp-ic--klein')}<span>${esc(x.label)}</span></button>`).join('');
   return `<div class="gm gm-zeef sp-hm-wrap"><div class="gm-stage ds-zeef"><aside class="sp-menu" role="dialog" aria-modal="true" aria-label="Hoofdmenu">` +
     `<div class="sp-logo"><span class="sp-logo__mark">GDE</span><div><span class="sp-logo__sign">Groningen</span><small>Zomer vol misdaad</small></div></div>${heldHtml}` +
     `<div class="sp-keuzes" role="menu">${rest.map(([x, i]) => rij(x, i)).join('')}</div><p class="sp-hulp sp-hm-melding" role="status" data-hm-melding>${esc(melding)}</p>` +
+    (klein ? `<div class="sp-meldrij">${klein}</div>` : '') +
     `<div class="sp-menu__hints"><div class="hints"><span>${keyTextHtml('{ARROWS} kiezen')}</span><span>${keyTextHtml('{ENTER} doen')}</span></div></div>` +
     `<div class="sp-menu__voet"><span class="sp-pegi" aria-label="Vanaf 18 jaar">18</span><span>${esc(versie)}</span></div></aside></div></div>`;
 }
@@ -201,6 +204,7 @@ export async function openHoofdmenu({ index = 0 } = {}) {
       import('./pausemenu.js').then((m) => m.openPauseMenu('settings', { prestart: true, onClose: () => zet(nu) })).catch((e) => { console.warn('instellingen vanuit het hoofdmenu', e); zegt('Instellingen openen lukte niet.'); });
       return;
     }
+    if (id === 'melden') { if (!openMelding()) zegt('Melden openen lukte niet.'); return; }
     if (id === 'afsluiten' && DESKTOP_HM && DESKTOP_HM.quit) DESKTOP_HM.quit();
   };
   function onKey(e) {

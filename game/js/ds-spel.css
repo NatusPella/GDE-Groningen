@@ -138,6 +138,10 @@
 .sp-keuze span { font-size: max(15px, var(--menu-min, 15px)); color: var(--ds-c-inkt-zacht); line-height: 1.2; display: block; }
 .sp-keuze[aria-current="true"] { background: var(--ds-c-sel-vlak); box-shadow: inset 5px 0 0 var(--ds-c-ink-bord); }
 .sp-keuze .sp-ic { width: 28px; height: 28px; }
+.sp-meldrij { margin-top: 6px; }
+.sp-meld { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; background: transparent; cursor: pointer; font: inherit; font-size: max(14px, var(--menu-min, 14px)); color: var(--ds-c-inkt-zacht); text-decoration: underline; text-underline-offset: 3px; }
+.sp-meld .sp-ic { width: 18px; height: 18px; }
+.sp-meld:hover, .sp-meld[aria-current="true"], .sp-meld:focus-visible { background: var(--ds-c-sel-vlak); color: inherit; outline: none; box-shadow: inset 3px 0 0 var(--ds-c-ink-bord); }
 .sp-menu__voet { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-size: max(14px, var(--menu-min, 14px)); color: var(--ds-c-inkt-zacht); }
 .sp-pegi { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 20px; border: 2px solid var(--ds-c-ink-inkt); padding: 0 8px; color: var(--ds-zeef-tx); background: var(--ds-c-ink-papier); }
 .sp-niveaus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); overflow: hidden; background: var(--ds-zeef-bg); }

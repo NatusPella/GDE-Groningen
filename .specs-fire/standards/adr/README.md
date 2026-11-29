@@ -103,3 +103,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0051](0051-een-animatie-state-machine-voor-elke-mens.md) | Eén animatie-state-machine voor elke mens (lagen, IK per state, vier bytes over het netwerk) | besloten |
 | [0052](0052-kleding-als-modulaire-delen-op-het-gedeelde-skelet.md) | Kleding als modulaire delen op het gedeelde skelet, één draw call per mens | besloten |
 | [0054](0054-claude-api-voor-ontwikkelcontrole.md) | Claude-API voor ontwikkelcontrole: eigen sleutel, harde grens, nooit in het spel | besloten |
+| [0055](0055-meldlink-naar-github-issues.md) | Meld-link naar GitHub-Issues: vaste URL zonder spelergegevens, opent in de browser | besloten |

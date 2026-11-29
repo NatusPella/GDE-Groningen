@@ -1936,6 +1936,10 @@
    "reden": "Tekst naar het klembord van dit apparaat; lokaal, niets over het net."
   },
   {
+   "glob": "meldlink",
+   "reden": "Een link die de speler zelf aanklikt en die in zijn eigen browser opent; lokaal per speler, geen spelstaat, niets over het netwerk van het spel (ADR 0055)."
+  },
+  {
    "glob": "goaltext",
    "reden": "Alleen de opmaak van de doeltekst in de HUD; lokaal beeld, de doelen zelf zijn van de speler."
   },
