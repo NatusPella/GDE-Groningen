@@ -12,7 +12,7 @@
   const probe = document.createElement('audio');
   const OPUS = !/[?&]mp3\b/.test(location.search) && probe.canPlayType('audio/webm; codecs="opus"') === 'probably';
   // #1427: the Pages build has only Opus clips (ADR 0048); a browser without Opus-in-WebM stays silent, so it gets a notice
-  const OPUS_ONLY = __GDE_OPUSONLY__;
+  const OPUS_ONLY = __GDE_NOFALLBACK__;
   const nativeFetch = window.fetch.bind(window);
   // counter: the site code of the anonymous page count (js/webcount.js, ADR 0055); '' = no counting
   window.__gteWeb = { cache: CACHE, opus: OPUS, clips: 0, bytes: 0, counter: __GDE_COUNTER__ };
