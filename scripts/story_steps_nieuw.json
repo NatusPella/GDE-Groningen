@@ -9,7 +9,7 @@
     "H6": ["V1", "h6-bord", "h6-scheids", "V2", "V3", "h6-cafe"],
     "H7": ["N11", "N7", "D1", "D2", "h7-wijziging", "h7-toren", "D3"],
     "H8": ["K2", "Z1", "Z2", "Z3", "h8-rubberboot"],
-    "H9": ["M12", "M15", "L1", "L2"],
+    "H9": ["M12", "M15", "L1", "L2", "h9-pont", "h9-kip", "h9-afslag", "h9-zandbank", "h9-reddingspost", "h9-wadgids", "h9-zeehonden", "h9-dijkgraaf", "h9-veer", "h9-vogelhut"],
     "H10": ["J4", "N9", "h10-lamp", "N12", "J6", "h10-euroborg", "h10-bestelling"],
     "H11": ["M07", "M08", "h11-mem", "h11-inschrijving"],
     "H12": ["h12-hoving", "M04", "h12-henk", "M06"],

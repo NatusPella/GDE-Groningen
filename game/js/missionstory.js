@@ -32,6 +32,7 @@ import './cutscenes_akte5.js';
 import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
 import './cutscenes_h7h10.js';
+import './cutscenes_wadden.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
 import { hoofdspeler } from './players.js';
@@ -129,6 +130,12 @@ export const NPC = {
   noor: { name: 'Noor', shirt: 0xe8c030, skin: SKIN.woodMid, variant: 'female', seed: 6151 },
   schipperlammert: { name: 'Schipper Lammert', shirt: 0x3a5a78, skin: SKIN.woodLight, variant: 'male', seed: 6152, look: { age: 'old' } },
   dina: { name: 'Dina', shirt: 0x4a6a58, skin: SKIN.woodMid, variant: 'female', seed: 6153 },
+  // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
+  hettie: { name: 'Hettie', shirt: 0xe8731a, skin: SKIN.woodLight, variant: 'female', seed: 6160, hairStyle: 'bun', look: { age: 'old' } },
+  bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
+  menno: { name: 'Menno', shirt: 0xf2c200, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
+  sipke: { name: 'Sipke', shirt: 0x4f6a3a, skin: SKIN.woodDark, variant: 'male', seed: 6163, look: { age: 'old' } },
+  egbert: { name: 'Egbert', shirt: 0x4a3a2a, skin: SKIN.woodLight, variant: 'male', seed: 6164, look: { age: 'old' } },
   // alleen een stem (telefoon of marifoon), maar de figurentabel kent elke spreker van het script
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },
   loods: { name: 'De loods', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6155 },
