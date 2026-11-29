@@ -151,7 +151,7 @@ S['h12-henk'] = {
 // --- h13-bankje: Beppe's tuinbankje (de echte bank van de tuin), thee en de duiven; Tessa loopt naar de duiventil en komt terug met een duif ---
 // Het anker is het tuinbankje van de wereld (storyfun.js scenePlace, spot tuinbankje), +f kijkt de weg op; het huis staat achter Beppe, de duiventil van de tuin ligt op
 // ongeveer (3,8; -7,8) (beppe_rules.js housePoint 9,4; -2,6).
-const BEPPE_TUIN = { spot: 'tuinbankje', at: [53.234, 6.49], facing: 180 }; // spot: het spel bepaalt de plek zelf; at en facing gelden zonder die plek
+const BEPPE_TUIN = { spot: 'tuinbankje', at: [53.24027, 6.49470], facing: 180 }; // spot: het spel bepaalt de plek zelf; at en facing gelden zonder die plek
 S['h13-bankje'] = {
   coverage: 'ots',
   light: 'gouden-uur',
@@ -237,7 +237,7 @@ S['h14-perron'] = {
 S['h15-horloge'] = {
   coverage: 'ots',
   solo: true,
-  place: { at: [53.215, 6.562], facing: 90 },
+  place: { at: [53.21584, 6.56827], facing: 90 },
   duo: { tessa: { at: [1.9, -0.3], face: 0, anim: 'idle' } },
   cast: {
     sjabbe: { key: 'sjabbe', at: [3.6, 0.2], face: 180, anim: 'idle', gest: ['talk', 'hips', 'shrug'] },
