@@ -1361,7 +1361,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateFlavour3D(animDt, world);
     updateStreetEvents3D(world, getScene()); // de props van de actieve straatgebeurtenis (streetevents3d.js)
     probe.mark('cityprops');
-    updateAmbientAircraft(animDt, world); updateAmbientAircraft3D(world, animDt); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
+    updateAmbientAircraft(animDt, world); updateAmbientAircraft3D(world, animDt, getScene(), getCamera()); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
     probe.mark('ambientaircraft');
     updatePigeonAfterglow(animDt);
     updateBalloonRide3D(world, animDt);

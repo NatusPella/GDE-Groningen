@@ -63,6 +63,16 @@ for (const [ai, ank] of ankers.entries()) {
   const z = A.zonesFrom({ vehicles: [{ isPlane: true, x: 50, y: 60, driver: null }, { isPlane: true, ambient: true, x: 9, y: 9 }, { isHeli: true, x: 1, y: 2 }], ambientAircraftZones: [{ x: 7, y: 8, r: 300 }] });
   ok(z.length === 3 && z.some((q) => q.x === 7 && q.r === 300), `${tag}: een echt toestel en een aangemelde zone sluiten af, het ambient toestel zelf niet`);
 
+  // een echt toestel op de baan: het veld is bezet voor wat op de grond staat of rolt, de lucht blijft
+  const bw = { vehicles: [{ isPlane: true, playerOwned: true, x: ank.rwy.x + 30, y: ank.rwy.y }] };
+  ok(A.runwayBlocked(bw, ank.rwy) && !A.runwayBlocked({ vehicles: [{ isPlane: true, x: ank.rwy.x + 5000, y: ank.rwy.y }] }, ank.rwy) && !A.runwayBlocked({ vehicles: [{ isPlane: true, ambient: true, x: ank.rwy.x, y: ank.rwy.y }] }, ank.rwy), `${tag}: een echt toestel bij de baan bezet het veld, een ver of ambient toestel niet`);
+  let opGrond = 0, inLucht = 0;
+  for (let R = 0; R < A.DAG_S; R += 2) {
+    for (const r of A.activeAt(plan, R, { player, blockRunway: true })) if (r.s.runway && r.st.onGround) opGrond++;
+    for (const r of A.activeAt(plan, R, { player })) if (r.s.runway && !r.st.onGround && r.st.agl > 60) inLucht++;
+  }
+  ok(opGrond === 0 && inLucht > 0, `${tag}: een bezette baan houdt de kisten van de grond, de lucht blijft`, `${opGrond}/${inLucht}`);
+
   // nacht en regen: geen zweefvliegtuigen
   const gl = plan.find((s) => s.craft === 'glider');
   const tg = (gl.t0 + gl.dur / 2) % A.DAG_S;

@@ -2,7 +2,7 @@
 // welke toestellen er nu zijn (hoogstens 1 tot 3 binnen kijkafstand, op Laag 1) en gaan ze als lichtgewicht 'voertuigen' in world.ambientAircraft: geen
 // echte Vehicle (geen botsing, geen instappen, geen verkeer), maar met dezelfde velden als een vliegtuig, zodat het gestel (planegear.js), de lichten
 // (aircraftlights3d.js) en het geluid (sfx/aircraft.js) ze gewoon kunnen lezen. Geen netwerkbericht: host en gast rekenen hetzelfde uit de klok.
-import { planDay, activeAt, worldR, zonesFrom, suppressedAll, CRAFT } from './ambientaircraft.js';
+import { planDay, activeAt, worldR, zonesFrom, suppressedAll, runwayBlocked, CRAFT } from './ambientaircraft.js';
 import { hoofdspeler } from './players.js';
 import { getSettings } from './settings.js';
 import { helipadInfo } from './skyprops.js';
@@ -13,8 +13,11 @@ let anchorsFor = null, anchors = null;
 // gas per stuk van de vlucht (voor de rotor en het motorgeluid)
 const THROTTLE = { taxi: 0.12, hold: 0.1, roll: 1, climb: 0.95, crosswind: 0.8, downwind: 0.6, base: 0.4, final: 0.35, flare: 0.15, rollout: 0.05, taxioff: 0.12, depart: 0.85, inbound: 0.6, cruise: 0.6, orbit: 0 };
 
-function anchorsOf(world) {
-  if (anchorsFor === world.planeVelden && anchors && anchors.map === world.map) return anchors;
+let sinceAnchors = 99;
+function anchorsOf(world, dt) {
+  sinceAnchors += dt || 0;
+  if (anchorsFor === world.planeVelden && anchors && anchors.map === world.map && sinceAnchors < 3) return anchors;
+  sinceAnchors = 0;
   anchorsFor = world.planeVelden;
   const velden = world.planeVelden || [];
   const e = velden.find((v) => v.id === 'eelde' && v.strip);
@@ -43,12 +46,12 @@ export function updateAmbientAircraft(dt, world) {
   if (!p || !Number.isFinite(p.x)) return;
   let quality = 'hoog';
   try { quality = getSettings().quality || 'hoog'; } catch (e) { /* standaard */ }
-  const ank = anchorsOf(world);
+  const ank = anchorsOf(world, dt);
   if (!ank.rwy && !ank.stad) return;
   const plan = planDay(ank, 0);
   const wx = world.weather && world.weather.active ? world.weather.intensity || 0 : 0;
   const night = world.dayNight ? world.dayNight.night || 0 : 0;
-  const act = activeAt(plan, worldR(world), { quality, night, rain: wx > 0.1, player: p, zones: zonesFrom(world) });
+  const act = activeAt(plan, worldR(world), { quality, night, rain: wx > 0.1, player: p, zones: zonesFrom(world), blockRunway: runwayBlocked(world, ank.rwy) });
   const seen = new Set();
   for (const { s, st } of act) {
     const c = CRAFT[s.craft];
@@ -73,4 +76,4 @@ export function updateAmbientAircraft(dt, world) {
 }
 
 // voor de tests en een proefpagina: alles wissen
-export function resetAmbientAircraft() { recs.clear(); anchorsFor = null; anchors = null; }
+export function resetAmbientAircraft() { recs.clear(); anchorsFor = null; anchors = null; sinceAnchors = 99; }

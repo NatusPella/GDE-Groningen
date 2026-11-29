@@ -401,6 +401,16 @@ export function zonesFrom(world) {
   }
   return zones;
 }
+// Staat er een echt vliegtuig of een echte heli (niet van het ambient verkeer) binnen 400 m van de baan? Dan is het veld bezet voor de kisten op de grond.
+export function runwayBlocked(world, rwy) {
+  if (!rwy) return false;
+  const mx = rwy.x + Math.cos(rwy.heading) * rwy.length / 2, my = rwy.y + Math.sin(rwy.heading) * rwy.length / 2;
+  for (const v of world.vehicles || []) {
+    if (!(v.isPlane || v.isHeli) || v.ambient || v.wrecked) continue;
+    if (Math.hypot(v.x - mx, v.y - my) < rwy.length / 2 + 400) return true;
+  }
+  return false;
+}
 export function suppressedAll(world) {
   return !!(world && (world.heliRun || world.balloonRide || world.pigeonMode));
 }
@@ -423,6 +433,8 @@ export function activeAt(plan, R, opts = {}) {
     if (!st) continue;
     if (p && Math.hypot(st.x - p.x, st.y - p.y) > c.vis) continue;
     if (opts.zones && opts.zones.some((z) => Math.hypot(st.x - z.x, st.y - z.y) < z.r)) continue;
+    // een echt toestel (de eigen kist) op of bij de baan: het veld is bezet, wat nog op de grond of vlak boven de baan is, verdwijnt (zie blockRunway)
+    if (opts.blockRunway && s.runway && (st.onGround || (inStrip(s.rwy, st.x, st.y) && st.agl < 40))) continue;
     // de baan zelf is bezet: geen vluchten op de baan als er een zone op zit (zo'n zone staat al in de lijst hierboven)
     res.push({ s, st, d: p ? Math.hypot(st.x - p.x, st.y - p.y) : 0 });
   }

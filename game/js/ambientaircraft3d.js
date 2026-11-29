@@ -2,12 +2,20 @@
 // (planegear.js), de lichten (aircraftlights3d.js, sprites, geen PointLights) en een condensspoor achter de jets op grote hoogte. Eén groep in de
 // scène; een model wordt gebouwd als het toestel er is en afgebroken als het weg is. Geen schaduw, geen botsing.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { getScene, getCamera, disposeObject } from './scene3d.js';
 import { buildPlaneMesh } from './plane3d.js';
 import { updatePlaneGear } from './planegear.js';
 import { updateAircraftLights } from './aircraftlights3d.js';
 
 let root = null;
+
+// elk model heeft eigen geometrie en materialen (buildPlaneMesh); de lichtsprites delen één vlak, het condensspoor een gedeelde geometrie
+function disposeMesh(m) {
+  m.traverse((o) => {
+    if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const x of mats) { x.dispose(); }
+  });
+}
 const meshes = new Map();   // rec.id -> { mesh, trail }
 
 const ACCENT_OLD = 0xd2552b;
@@ -60,12 +68,10 @@ function buildOne(rec) {
 }
 
 // Elk beeld (main.js, na de wereldupdate).
-export function updateAmbientAircraft3D(world, dt) {
-  const scene = getScene();
+export function updateAmbientAircraft3D(world, dt, scene, cam) {
   const list = world.ambientAircraft || [];
   if (!scene || (!list.length && !meshes.size)) return;
   if (!root) { root = new THREE.Group(); root.name = 'ambientaircraft'; scene.add(root); }
-  const cam = getCamera();
   const live = new Set();
   const groundAt = (x, y, z) => (world.map && world.map.groundHeightAt ? world.map.groundHeightAt(x, y, z) : null);
   for (const rec of list) {
@@ -93,7 +99,7 @@ export function updateAmbientAircraft3D(world, dt) {
   }
   for (const [id, e] of meshes) {
     if (live.has(id)) continue;
-    root.remove(e.mesh); disposeObject(e.mesh);
+    root.remove(e.mesh); disposeMesh(e.mesh);
     if (e.trail) root.remove(e.trail);
     meshes.delete(id);
   }
