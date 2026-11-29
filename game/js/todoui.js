@@ -13,6 +13,7 @@ import { PARTS, WHY, partName } from './storyarc.js';
 import { getAchievementView, MEDALS } from './achievements.js';
 import { getGoal, clearGoal } from './goal.js';
 import { formatDistance } from './routing.js';
+import { richtingNaarDoel, kompasSvg } from './overzichtkompas.js';
 import { deviceText } from './touchui.js';
 import { KEYS } from './storagekeys.js';
 import { dualHtml } from './subtitles.js';
@@ -223,24 +224,15 @@ function strookHtml(extra) {
   return `<div class="sp-strook"><div class="sp-strook__kop">${plekIcoon('klembord')}<span>Aandacht</span></div>${a.regels.map(klus).join('')}${a.meer ? `<span class="sp-klus__meer">+${a.meer} meer</span>` : ''}</div>`;
 }
 
-// Een kaartminiatuur: jij, het doel en een stippellijn ertussen (vogelvlucht; de echte route staat op de kaart).
+// Een kompas in plaats van een nagetekende kaart (29-11): de pijl wijst naar het echte doel, met de afstand en de plaatsnaam.
+// De kaart zelf (M) kent de straten en het water; een schematisch vlak zei niets over de omgeving.
 function miniKaartHtml(world, it, naam) {
   if (!it || it.x == null) return '';
-  const p = hoofdspeler(world);
-  const dx = it.x - p.x, dy = it.y - p.y;
-  const max = Math.max(Math.abs(dx), Math.abs(dy), 1);
-  const s = 120 / max;
-  const px = 180 - dx * s * 0.5, py = 115 + dy * s * 0.5; // jij
-  const gx = 180 + dx * s * 0.5, gy = 115 - dy * s * 0.5; // doel (noord boven)
-  const x1 = 180 - (dx * s) / 2, y1 = 115 + (dy * s) / 2, x2 = 180 + (dx * s) / 2, y2 = 115 - (dy * s) / 2;
-  void px; void py; void gx; void gy;
-  return `<div class="sp-held__kaart"><svg viewBox="0 0 360 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Het doel ligt ${esc(formatDistance(Math.hypot(dx, dy)))} van je vandaan">` + // ds3-uitzondering: kaartminiatuur, een tekening van jij, doel en route (data), geen icoon
-    '<rect width="360" height="230" fill="var(--ds-c-papier-2)"/><g fill="none" stroke="var(--ds-c-ink-inkt)" stroke-width="2" opacity=".3"><path d="M0 60H360M0 150H360M80 0V230M200 0V230M290 0V230"/></g>' +
-    `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="var(--ds-c-ink-geel)" stroke-width="9" stroke-linecap="round"/>` +
-    `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="var(--ds-c-ink-inkt)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>` +
-    `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="11" fill="var(--ds-c-ink-papier)" stroke="var(--ds-c-ink-inkt)" stroke-width="3.5"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="4" fill="var(--ds-c-ink-inkt)"/>` +
-    `<rect x="${(x2 - 12).toFixed(1)}" y="${(y2 - 12).toFixed(1)}" width="24" height="24" fill="var(--ds-c-ink-bord)" stroke="var(--ds-c-ink-inkt)" stroke-width="3.5"/></svg>` +
-    `${naam ? `<small>${esc(naam)}</small>` : ''}</div>`;
+  const r = richtingNaarDoel(hoofdspeler(world), it);
+  if (!r) return '';
+  const afstand = formatDistance(r.meters);
+  return `<div class="sp-held__kaart sp-held__kompas" data-ov-kompas="${r.graden}">${kompasSvg(r, afstand, esc)}` +
+    `<p class="sp-kompas__tekst"><b>${r.dichtbij ? 'Hier' : esc(afstand)}</b>${r.dichtbij ? '' : `<span>${esc(r.windstreek)}</span>`}${naam ? `<small>${esc(naam)}</small>` : ''}</p></div>`;
 }
 
 const verderKnop = (label, key) => dsButtonKey({ label, toets: 'ENTER', attrs: `data-ov-verder="${key}"` });
