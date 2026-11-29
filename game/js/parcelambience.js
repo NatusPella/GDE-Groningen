@@ -191,11 +191,11 @@ export function plotState(q, tH) {
     if (k === 1) return { ...base, work: wf > 0 && wf < 1 ? 'hooien' : null, f: wf, todo: wf >= 1 ? row : cut, done: row };
     if (k === 2) return { ...base, work: wf > 0 && wf < 1 ? 'persen' : null, f: wf, todo: wf >= 1 ? bal : row, done: bal };
     const growth = clamp((d - 3) / (N - 3), 0, 1);
-    const reg = { ground: mix(CUT, GRASS, growth), plant: growth > 0.5 ? { crop: 'gras', stadium: stadiumVan((growth - 0.5) * 2), growth } : null, bales: k <= N - 2 };
+    const reg = { ground: mix(CUT, GRASS, growth), plant: growth > 0.4 ? { crop: 'gras', stadium: stadiumVan((growth - 0.4) / 0.6), growth, sparse: growth < 0.8 } : null, bales: k <= N - 2 };
     return { ...base, todo: reg, done: reg };
   }
-  if (q.role === 'graze') { const g = { ground: mix(GRASS, 0x5fa043, q.tint * 0.6), plant: null, bales: false }; return { ...base, todo: g, done: g }; }
-  const rough = { ground: mix(ROUGH, 0xa59a4e, q.tint * 0.7), plant: null, bales: false };   // ruw grasland met distel; ook braak
+  if (q.role === 'graze') { const g = { ground: mix(GRASS, 0x5fa043, q.tint * 0.6), plant: { crop: 'gras', stadium: 2, growth: 0.7, sparse: true }, bales: false }; return { ...base, todo: g, done: g }; }
+  const rough = { ground: mix(ROUGH, 0xa59a4e, q.tint * 0.7), plant: { crop: 'gras', stadium: 3, growth: 1, sparse: true }, bales: false };   // ruw grasland met distel; ook braak
   return { ...base, todo: rough, done: rough };
 }
 

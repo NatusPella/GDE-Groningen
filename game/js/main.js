@@ -245,6 +245,7 @@ setBezitDifficultyProvider((kind) => (kind === 'income' ? incomeFactor() : 1));
 import { onDayReport as bezitOnDayReport, deliverLine as bezitDeliverLine } from './bezitworldhooks.js';
 import { deliverDayReport as bezitDeliverRapport } from './holdingreport.js';
 import { updateFarmWorkers } from './farmworkers3d.js';
+import { updateParcelAmbience } from './parcelambiencelive.js';
 import { updateSnackVans } from './snackvans3d.js';
 import { updateChainTrucks } from './chaintrucks3d.js';
 import { setSnackFlagProvider } from './snackstory.js';
@@ -1635,6 +1636,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateDayNight(dt, world);
     boerderijTijd(world); // de gewassen groeien in speltijd (#415)
     try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
+    frameGuard.run('parcelambience', updateParcelAmbience, world, dt); // landelijkheid op niet-gekochte percelen (#1438)
     updateCalendar(dt, world);
     updateCityDay(dt, world);
     updateVoetbalDag(dt, world); // de nachten van de voetbalcarrière (#1110): zelfde signaal als de kalender, eigen teller
