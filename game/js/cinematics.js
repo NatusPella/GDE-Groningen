@@ -356,10 +356,12 @@ export function startCameraTake(id, shot, { letterbox = true, hideHud = false } 
 export function stopCameraTake(id) {
   if (!take || (id != null && take.id !== id)) return false;
   take = null;
-  setCineHudHidden(false);
+  // #1033: loopt er nog een scène (die de HUD verbergt), dan haalt het einde van de camerastand die niet weg
+  const sceneHud = !!(active && active.hideHud);
+  setCineHudHidden(sceneHud);
   if (els) {
-    els.root.classList.remove('letterbox');
-    if (!isPhotoModeOpen()) document.body.classList.remove('cine-hide-hud');
+    if (!active) els.root.classList.remove('letterbox');
+    if (!isPhotoModeOpen()) document.body.classList.toggle('cine-hide-hud', sceneHud);
   }
   if (world && !active) world.cameraOverride = null;
   return true;

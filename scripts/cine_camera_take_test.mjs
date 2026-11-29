@@ -27,6 +27,7 @@ const blok = (text, van, tot) => { const i = text.indexOf(van); if (i < 0) retur
   ok(!/duration|priority|skippable/.test(api), 'geen duur, prioriteit of skip: het is geen scène');
   const stop = blok(cin, 'export function stopCameraTake(', 'export const cameraTakeActive');
   ok(/take = null;/.test(stop) && /world\.cameraOverride = null;/.test(stop), 'stopCameraTake haalt de stand en de camera-override weg');
+  ok(/const sceneHud = !!\(active && active\.hideHud\);/.test(stop) && /setCineHudHidden\(sceneHud\)/.test(stop) && /if \(!active\) els\.root\.classList\.remove\('letterbox'\)/.test(stop), 'het einde van een camerastand laat de HUD-verberging en de letterbox van een lopende scène staan (#1033)');
   ok(/cameraTakeActive = \(id\) => !!take/.test(cin), 'er is een vraag "loopt deze stand?"');
   // de update: de stand krijgt een eigen klok, en een fout stopt hem in plaats van te blijven hangen
   const upd = blok(cin, 'else if (!active && take) {', 'else if (!active && camMode');
