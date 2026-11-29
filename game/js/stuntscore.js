@@ -34,18 +34,18 @@ const M01 = Object.freeze({
   reachShare: 0.7,
   counts: { parasol: 14, kliko: 14, stoepbord: 10, chair: 16, table: 10 },
   // licht doorrijden: de rekwisiet valt om, kost geen kras, levert de helft van een schone slalom
-  breakPts: { parasol: 30, kliko: 22, stoepbord: 15, chair: 10, table: 18 },
+  breakPts: { parasol: 40, kliko: 30, stoepbord: 20, chair: 14, table: 24 },
   // schoon langs scheren: tussen min en max meter van het midden, zonder aan te raken
-  slalom: { minM: 1.5, maxM: 2.7, minSpeed: 4, pts: { parasol: 60, kliko: 45, stoepbord: 30, chair: 20, table: 35 } },
+  slalom: { minM: 1.5, maxM: 2.7, minSpeed: 4, pts: { parasol: 80, kliko: 60, stoepbord: 40, chair: 28, table: 48 } },
   drift: { pts: 15, everyS: 0.75, cap: 240, combo: false },
   nearMiss: { pts: 25, cap: 100, combo: false },
   flock: 100,
   spray: 250,
   cityScale: 0.4,
   // een kras: de bakkie verliest minstens minHp aan gezondheid; een glijdende klap telt als één kras
-  scratch: { minHp: 1, cooldownS: 1.5, penalty: 100, loseCombo: true },
+  scratch: { minHp: 1, cooldownS: 1.5, penalty: 75, loseCombo: true },
   // een mens raken (zelfde plaats als in het verhaal: "mensen kosten je punten"); nooit meer dan cap per avond
-  person: { penalty: 100, cooldownS: 1.5, cap: 300, loseCombo: true },
+  person: { penalty: 75, cooldownS: 1.5, cap: 225, loseCombo: true },
   byLevel: {
     ontspannen: { penaltyScale: 0.5, comboWindowS: 3.5 },
     standaard: {},
