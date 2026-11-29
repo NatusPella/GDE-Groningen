@@ -1,0 +1,200 @@
+// Speelduurmodel (#1392): per verhaalstap minimum, typisch en maximum aantal minuten, plus de losse inhoud buiten het hoofdverhaal en
+// een pure geldcurve (#1391) over de stappen met de echte beloningen en prijzen. Puur: geen wereld, geen DOM, geen klok.
+// Gevoed door: de stappen (storyarc.js STEPS en storysteps.js STORY_STEPS), de scenes (game/storydata/script.json met de stemduur uit
+// de manifesten, zelfde rekenregels als scripts/lib/missie_haalbaarheid.mjs), de missiedefinities en afstanden uit de echte kaart
+// (scripts/lib/playtime_missions.json, gemaakt door scripts/playtime_extract.mjs) en de loopbaanprofielen van loopbaan_balans_test.mjs.
+// Dit zijn modelramingen, geen speelmetingen: docs/SPEELDUUR-29-11.md zegt per onderdeel hoe onzeker ze zijn.
+import { lineSeconds } from './missie_haalbaarheid.mjs';
+
+// ---- rekenconstanten (m/s langs de route; de route is ROUTE_FACTOR keer de vogelvlucht)
+export const ROUTE_FACTOR = 1.3;
+export const SPEED = {
+  // snel: een speler die weet waar hij heen moet (rijden met sprint, snelreizen vanaf 3 km), typisch: stad en dorp met verkeer en
+  // zoeken, ver: gewoon rijden op provinciale wegen, traag: te voet of verdwaald
+  min: { foot: 6.8, vehicle: 22, bike: 9, boat: 11 },
+  typ: { foot: 4.5, vehicle: 11, bike: 6, boat: 7, vehicleFar: 15 },
+  max: { foot: 3.4, vehicle: 6, bike: 4, boat: 5 },
+};
+export const FAR_METERS = 3000;             // vanaf hier rijdt een typische speler op provinciale wegen en gebruikt een snelle speler snelreizen
+export const SCENE_SKIP = 0.15;             // een snelle speler slaat scenes over (SPATIE), maar een scene duurt minstens 8 s
+export const SCENE_SLOW = 1.15;             // wie wacht, leest of de scene herziet
+export const RETRY = { min: 1.0, typ: 1.3, max: 2.2 };   // mislukken en opnieuw: de spelbot (BALANS-TEMPO) mislukte bij een derde van de missies twee of drie keer
+export const STEP_OVERHEAD = { min: 20, typ: 60, max: 150 }; // s: telefoon, doel lezen, het menu, laden
+
+// ---- scenes
+export function sceneSeconds(scene, voiceOf = () => 0) {
+  return (scene.lines || []).reduce((t, l) => t + lineSeconds(l, voiceOf(l)), 0);
+}
+
+// secondes per stap uit script.json (veld `step` van elke scene); banter telt niet mee (autopraat tijdens het rijden is gelijktijdig)
+export function sceneSecondsByStep(script, voiceOf) {
+  const out = {};
+  for (const sc of script.scenes) {
+    const k = sc.step;
+    if (!k || sc.kind === 'banter') continue;
+    out[k] = (out[k] || 0) + sceneSeconds(sc, voiceOf);
+  }
+  return out;
+}
+
+// ---- reizen
+// De kaart (Reis erheen) laat een speler met trein, bus of taxi springen en de rit is te skippen (stationtravel.js): een snelle speler
+// is dan in 3,5 minuten overal, een typische speler rijdt een deel zelf en reist een deel; wie wandelt of dwaalt doet er langer over.
+export const FAST_TRAVEL_S = 210, FAST_TRAVEL_TYP_S = 420;
+const legSec = (d, kind) => {
+  const dd = Math.max(0, d) * ROUTE_FACTOR;
+  if (kind === 'min') return d > FAR_METERS ? Math.min(FAST_TRAVEL_S, dd / SPEED.min.vehicle) : dd / SPEED.min.vehicle;
+  if (kind === 'typ') {
+    if (d <= FAR_METERS) return dd / SPEED.typ.vehicle;
+    if (d <= 2 * FAR_METERS) return dd / SPEED.typ.vehicleFar;
+    if (d <= 4 * FAR_METERS) return 0.5 * (dd / 18) + 0.5 * FAST_TRAVEL_TYP_S;
+    return FAST_TRAVEL_TYP_S + 120; // verder dan 12 km: trein, bus of taxi via de kaart, plus het laatste stuk
+  }
+  return Math.min((dd / SPEED.max.foot) * 0.9, legSec(d, 'typ') * 1.8 + 60); // wie loopt of zoekt, met een grens: niemand loopt twintig kilometer
+};
+export const travelSeconds = (d, kind) => (Number.isFinite(d) ? legSec(d, kind) : 0);
+
+// een been van een missie met zijn eigen voertuigsoort
+const LEG_CAP = { min: 240, typ: 600, max: 1200 }; // een been van een missie: een speler pakt na tien minuten een snellere weg (voertuig wisselen, snelreizen)
+const missionLegSec = (leg, kind) => {
+  let mode = leg.mode in SPEED.typ ? leg.mode : 'foot';
+  if (mode === 'foot' && leg.d > 1500) mode = 'vehicle'; // lange benen zonder voertuigsoort in de dump worden gereden of gevaren
+  const v = kind === 'typ' && mode === 'vehicle' && leg.d > FAR_METERS ? SPEED.typ.vehicleFar : (SPEED[kind][mode] || SPEED[kind].foot);
+  return Math.min((leg.d * ROUTE_FACTOR) / v, LEG_CAP[kind]);
+};
+// eigen speeltijd van een stap zonder doel (seconden: [snel, typisch, traag]); met een klok (time) telt een deel daarvan
+const STAGE_OWN = { bake: [60, 150, 300], board: [15, 40, 90], vault: [45, 90, 180], choice: [5, 15, 40], timing: [20, 50, 120], race: [90, 150, 240], stunt: [60, 150, 300], defend: [60, 150, 300], boatchase: [60, 150, 300], chase: [40, 100, 200] };
+const stageOwn = (st, i) => {
+  const base = STAGE_OWN[st.kind] || [20, 60, 150];
+  if (Number.isFinite(st.time) && st.time > 0 && st.kind !== 'hold') return [Math.min(base[0], st.time), Math.min(Math.max(base[1], st.time * 0.6), st.time), st.time * 1.0];
+  return base;
+};
+
+// ---- een stap
+// ctx: { sceneSec: {id: s}, missions: playtime_missions.json, prev: {x,y}|null, pos: (step)=>{x,y}|null }
+// Geeft { scene, travel, action, min, typ, max } in minuten (afgerond op 0,1) en de plek waar de stap eindigt.
+const GOAL_ACTION = {
+  // lokale actie bij een activiteit, in seconden [min, typ, max]
+  opening: [150, 300, 420],      // de opening zelf: de scenes staan apart; hier het spelen met de verhuisspullen en het eerste stuur
+  home: [30, 90, 180],           // naar huis en omhoog naar de flat
+  reis: [10, 40, 90],            // aankomen, de scene starten
+  sideJob: [150, 330, 600],      // een ronde van de bijbaan (bietenoogst 3,5 min, loopbaan_balans_test.mjs)
+  shop: [60, 180, 420],          // naar binnen, kiezen, afrekenen (storyshop.js)
+  kermis: [120, 240, 420],       // een rit in de botsauto's met Durk en Douwe
+  afscheid: [20, 60, 120],
+  epilogue: [180, 270, 420],     // de aftiteling met de cijfers van de speler (ca. 3 min)
+};
+
+export function estimateStep(step, ctx) {
+  const g = step.goal || null;
+  const scene = ctx.sceneSec[step.id] || 0;
+  const sceneMin = scene ? Math.max(8, scene * SCENE_SKIP) : 0, sceneTyp = scene, sceneMax = scene * SCENE_SLOW;
+  const here = ctx.pos(step);
+  let end = here || ctx.prev;
+  let travelMin = 0, travelTyp = 0, travelMax = 0, act = [0, 0, 0], note = '';
+  if (step.kind === 'mission') {
+    const m = ctx.missions[step.mission] || null;
+    const d = ctx.prev && here ? Math.hypot(here.x - ctx.prev.x, here.y - ctx.prev.y) : 0;
+    travelMin = travelSeconds(d, 'min'); travelTyp = travelSeconds(d, 'typ'); travelMax = travelSeconds(d, 'max');
+    if (m) {
+      const holds = m.stages.reduce((t, s) => t + (s.kind === 'hold' && Number.isFinite(s.time) ? s.time : 0), 0);
+      const own = m.stages.filter((x) => x.kind !== 'scene' && x.kind !== 'hold' && x.kind !== 'goto').map((x) => stageOwn(x));
+      const sumOwn = (i) => own.reduce((t, o) => t + o[i], 0);
+      const legMin = m.legs.reduce((t, l) => t + missionLegSec(l, 'min'), 0);
+      const legTyp = m.legs.reduce((t, l) => t + missionLegSec(l, 'typ'), 0);
+      const legMax = m.legs.reduce((t, l) => t + missionLegSec(l, 'max'), 0);
+      const limit = m.timeLimit;
+      // de actieve speeltijd van een poging: de ritten en wachttijden, 45 s per stap met eigen spel (stunt, race, kraak, boarden), en
+      // hoogstens de klok van een poging; bij een klok gebruikt een speler zelden minder dan een derde ervan
+      let aMin = legMin + holds + sumOwn(0), aTyp = legTyp + holds + sumOwn(1), aMax = legMax + holds + sumOwn(2);
+      if (Number.isFinite(limit) && limit > 0) { aTyp = Math.max(aTyp, limit * 0.33); aMax = Math.max(aMax, limit * 0.9); aTyp = Math.min(aTyp, limit); aMax = Math.min(Math.max(aMax, aTyp), limit * 1.0); aMin = Math.min(aMin, aTyp); }
+      if (!m.stages.length || (!m.legs.length && !holds && !own.length)) { aMin = 90; aTyp = 240; aMax = 480; note = 'geen meetbare stappen: vaste raming'; }
+      act = [aMin * RETRY.min, aTyp * RETRY.typ, aMax * RETRY.max];
+      if (m.end) end = { x: m.end.x, y: m.end.y };
+    } else { act = [150, 420, 900]; note = 'geen missiedefinitie in de dump: vaste raming'; }
+  } else {
+    const t = g && g.type;
+    const d = ctx.prev && here ? Math.hypot(here.x - ctx.prev.x, here.y - ctx.prev.y) : 0;
+    if (t === 'reis' || t === 'home' || t === 'shop' || t === 'sideJob' || t === 'kermis') { travelMin = travelSeconds(d, 'min'); travelTyp = travelSeconds(d, 'typ'); travelMax = travelSeconds(d, 'max'); }
+    // een treinreis (goal.from: de stap is een reisbeat): lopen naar het station, wachten, rijden, lopen
+    if (g && g.type === 'reis' && /^T\d$/.test(step.id)) {
+      travelMin = 150; travelTyp = 420; travelMax = 900; // lopen naar het station, de rit (met SPATIE te skippen) en het laatste stuk
+      note = 'treinreis: station, wachten en rijden';
+    }
+    act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
+  }
+  const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
+  const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;
+  const max = sceneMax + travelMax + act[2] + STEP_OVERHEAD.max;
+  const r1 = (s) => Math.round((s / 60) * 10) / 10;
+  return { scene: r1(scene), travel: r1(travelTyp), action: r1(act[1]), min: r1(min), typ: r1(typ), max: r1(max), note, end, dist: Math.round(ctx.prev && here ? Math.hypot(here.x - ctx.prev.x, here.y - ctx.prev.y) : 0) };
+}
+
+// de hele lijst in stapvolgorde; het resultaat is wat in scripts/lib/playtime_table.json staat
+export function buildTable({ steps, planSteps, sceneSec, missions, posOf }) {
+  const planById = new Map(planSteps.map((p) => [p.id, p]));
+  const rows = {};
+  let prev = null;
+  for (const st of steps) {
+    const e = estimateStep(st, { sceneSec, missions, prev, pos: posOf });
+    if (e.end) prev = e.end;
+    const plan = planById.get(st.id);
+    rows[st.id] = { ch: plan ? plan.ch : null, kind: st.kind === 'mission' ? 'missie' : 'activiteit', live: true, ...strip(e) };
+  }
+  // stappen die het plan (storysteps.js) kent maar die nog niet in de live lijst staan: een ruwe raming per kind van stap
+  for (const p of planSteps) {
+    if (rows[p.id]) continue;
+    const scene = sceneSec[p.id] || 60;
+    const typ = Math.round((scene / 60 + 6) * 10) / 10;
+    rows[p.id] = { ch: p.ch, kind: 'activiteit', live: false, scene: Math.round(scene / 6) / 10, travel: 3, action: 2, min: Math.round(typ * 0.4 * 10) / 10, typ, max: Math.round(typ * 1.9 * 10) / 10, note: 'gepland, nog niet gebouwd: ruwe raming' };
+  }
+  return rows;
+}
+const strip = (e) => { const { end, dist, ...rest } = e; return { ...rest, dist }; };
+
+// ---- totalen per hoofdstuk
+export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 'nazomer'];
+export function chapterTotals(rows, { liveOnly = true } = {}) {
+  const out = {};
+  for (const ch of CHAPTER_ORDER) out[ch] = { steps: 0, min: 0, typ: 0, max: 0, missions: 0 };
+  for (const r of Object.values(rows)) {
+    if (liveOnly && !r.live) continue;
+    const c = out[r.ch];
+    if (!c) continue;
+    c.steps++; c.min += r.min; c.typ += r.typ; c.max += r.max; if (r.kind === 'missie') c.missions++;
+  }
+  for (const c of Object.values(out)) { c.min = Math.round(c.min * 10) / 10; c.typ = Math.round(c.typ * 10) / 10; c.max = Math.round(c.max * 10) / 10; }
+  return out;
+}
+export const sumRows = (rows, key, { liveOnly = true, from = null, until = null } = {}) => Object.values(rows).filter((r) => (!liveOnly || r.live)).reduce((t, r) => t + r[key], 0);
+
+// ---- inhoud buiten het hoofdverhaal (minuten; typisch = wat een speler die dit leuk vindt doet, volledig = alles halen)
+// Elke post: { id, naam, aantal, perStukMin: [min, typ, max], bron }, de totalen volgen uit aantal x perStuk.
+// De aantallen komen uit de code (zie docs/SPEELDUUR-29-11.md voor de herkomst); de minuten per stuk zijn ramingen uit de speeltesten.
+export const XP_DREMPELS = [0, 50, 140, 300, 560, 950]; // loopbaan.js
+// minuten per ervaringspunt per loopbaan (loopbaan_balans_test.mjs PROFIELEN: duur van een klus gedeeld door zijn punten); een vak zonder profiel krijgt de gemiddelde bijbaan (10 punten in 1,8 min)
+export const XP_PER_MIN = {
+  bus: 10 / 1.7 + 0.8 * 3, bezorg: 10 / 1.7, landbouw: 60 / 10, kantoor: 10 / 2, padel: (22 + 8 / 3) / 6, race: 12 / 3.5, golf: 40 / 12,
+  trein: 55 / 8, hengelen: 24 / 7, lucht: 22 / 6, horeca: 30 / 8,
+  taxi: 10 / 1.8, vracht: 10 / 2, water: 3 * 0.9 + 10 / 2, handhaving: 10 / 2, podium: 10 / 2, kermis: 10 / 2, klus: 10 / 2, buiten: 10 / 2.5,
+};
+export function careerMinutes(rank) { // minuten om alle 19 loopbanen tot een rang te brengen: [minimum, typisch, maximum]
+  const xp = XP_DREMPELS[rank - 1];
+  const vals = Object.values(XP_PER_MIN);
+  const typ = vals.reduce((t, r) => t + xp / r, 0);
+  // een snelle speler kiest het beste ding binnen een vak (+25% punten per minuut), een trage haalt de helft (zoeken, reizen naar de klus)
+  return [typ / 1.25, typ, typ * 1.6];
+}
+
+// ---- bewaking: elke stap heeft een duur in de tabel (een nieuwe stap zonder duur is rood)
+export function tableProblems({ steps, planSteps, rows }) {
+  const out = [];
+  const ids = new Set([...steps.map((s) => s.id), ...planSteps.map((s) => s.id)]);
+  for (const id of ids) if (!rows[id]) out.push(`stap ${id} heeft geen duur in scripts/lib/playtime_table.json (draai: node scripts/playtime_build.mjs --write)`);
+  for (const id of Object.keys(rows)) if (!ids.has(id)) out.push(`rij ${id} hoort bij geen stap meer`);
+  for (const [id, r] of Object.entries(rows)) {
+    if (![r.min, r.typ, r.max].every((x) => Number.isFinite(x) && x > 0)) out.push(`stap ${id}: min, typisch en max moeten positieve getallen zijn`);
+    else if (!(r.min <= r.typ && r.typ <= r.max)) out.push(`stap ${id}: min ${r.min} <= typisch ${r.typ} <= max ${r.max} klopt niet`);
+  }
+  return out;
+}
