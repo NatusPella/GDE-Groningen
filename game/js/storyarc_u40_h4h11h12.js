@@ -33,7 +33,8 @@ export function h4Steps(A, OUD_VOOR) {
 }
 
 export function h11Steps(A) {
-  const o = (extra = {}) => ({ built: true, added: true, ...extra });
+  // mootAfter M11: een oude save telt deze stappen als gedaan vanaf de missie die in zijn volgorde achter H12 stond (storylegacy.js); voor de verplaatste M04 tot M08 die al vroeg gedaan waren zegt dat niets
+  const o = (extra = {}) => ({ built: true, added: true, mootAfter: 'M11', ...extra });
   return [
     A('h11y-plan', 'romp', 'Het ingrediëntenplan', reis('de Noorderhaven', [53.21987, 6.55875], 250, 'h11y-plan'), o({ scenes: ['h11y-plan'],
       lead: ['A', 'Oma Trijntje heeft een plan getekend voor de Snackprijs: vijf dingen van vijf vrienden. Kom naar de Noorderhaven.'] })),
@@ -65,7 +66,8 @@ export function h11Steps(A) {
 }
 
 export function h12Steps(A) {
-  const o = (extra = {}) => ({ built: true, added: true, ...extra });
+  // mootAfter M11: een oude save telt deze stappen als gedaan vanaf de missie die in zijn volgorde achter H12 stond (storylegacy.js); voor de verplaatste M04 tot M08 die al vroeg gedaan waren zegt dat niets
+  const o = (extra = {}) => ({ built: true, added: true, mootAfter: 'M11', ...extra });
   return {
     naHoving: [
       A('h12y-bus', 'kop', 'De museumbus van mevrouw Hoving', side('museumbus', 3), o({
@@ -79,14 +81,14 @@ export function h12Steps(A) {
     naHenk: [
       A('h12y-omroep', 'kop', 'Rikus leest voor', reis('Garage Knalpot in Haren', [53.173, 6.605], 450, 'h12y-omroep'), o({ scenes: ['h12y-omroep'],
         lead: ['A', 'Henk zet de radio aan: Jelle belt weer in bij Nachtstreek. Luister mee in de garage.'] })),
-      A('h12y-wolkenhal', 'kop', 'De slagboom van de Wolkenhal', side('wolkenhal', 2), o({
-        lead: ['T', 'Henk: leer hoe een bewaker kijkt. In de Wolkenhal Zernike regel je de toegang: dozen, bewakers en een slagboom. Twee rondes.'],
+      A('h12y-wolkenhal', 'kop', 'De slagboom van de Wolkenhal', side('wolkenhal', 3), o({
+        lead: ['T', 'Henk: leer hoe een bewaker kijkt. In de Wolkenhal Zernike regel je de toegang: dozen, bewakers en een slagboom. Drie rondes.'],
         done: ['A', 'We weten nu waar een bewaker naar kijkt, en waar niet.'] })),
       A('h12y-route', 'kop', 'De route oefenen', side('taxi', 3), o({
         lead: ['A', 'Henk wil dat we de route rijden zonder op te vallen. Drie ritten met Grunn Taxi: veilig en vlot, zonder haast.'],
         done: ['T', 'Drie ritten zonder een enkele bon. Die route kennen we nu.'] })),
-      A('h12y-oogtv', 'kop', 'Live bij Radio Noordkust', side('oogtv', 2), o({
-        lead: ['T', 'Jelle zegt het vaak genoeg op de radio. Radio Noordkust laat ons live antwoorden: rij de camerabus naar drie plekken, twee rondes.'],
+      A('h12y-oogtv', 'kop', 'Live bij Radio Noordkust', side('oogtv', 3), o({
+        lead: ['T', 'Jelle zegt het vaak genoeg op de radio. Radio Noordkust laat ons live antwoorden: rij de camerabus naar drie plekken, drie rondes.'],
         done: ['A', 'Wij waren live, hij niet. Hij belt vast weer terug.'] })),
     ],
   };

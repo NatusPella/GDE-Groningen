@@ -31434,7 +31434,15 @@
     {
      "speaker": "Mevrouw Hoving",
      "key": "bewaarder",
-     "text": "Goedemorgen, ik ben mevrouw Hoving, bewaarder van het museum en voorzitter van de jury. Dit is de lijst van de jury van de Noordelijke Snackprijs. Smaak, korst, vulling, bediening en uitstraling.",
+     "text": "Goedemorgen, ik ben mevrouw Hoving, bewaarder van het museum en voorzitter van de jury.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Hoving",
+     "key": "bewaarder",
+     "text": "Dit is onze lijst voor de Noordelijke Snackprijs: smaak, korst, vulling, bediening en uitstraling.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true

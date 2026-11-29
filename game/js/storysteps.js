@@ -184,9 +184,9 @@ export const STORY_STEPS = [
   s("h12y-bewaking", 12, "stad", "Ga naar de bewaker bij het museum.", "De bewaker zegt dat het alarm drie minuten na hem afgaat en dat hij dan koffie drinkt.", null, "Het alarm gaat drie minuten na de bewaker af.", {}),
   s('h12-henk', 12, 'stad', 'Bouw met Henk Pol het plan.', 'Henk bouwt het plan; Tammo houdt de ladder, Tessa de plattegrond.', 'Henk Pol', 'Het plan heeft een ladder en een plattegrond.', {}),
   s("h12y-omroep", 12, "stad", "Ga naar Garage Knalpot en luister naar de radio.", "Jelle belt in bij Nachtstreek en zegt dat de bal bij hem is; Henk wil de route oefenen.", null, "Jelle zegt op de radio dat hij de bal heeft.", {}),
-  s("h12y-wolkenhal", 12, "stad", "Werk twee rondes bij de Wolkenhal.", "Speelblok: de toegang regelen bij een datahal met bewakers, dozen en een slagboom (bijbaan Wolkenhal Zernike).", null, "Je weet waar een bewaker naar kijkt.", {}),
+  s("h12y-wolkenhal", 12, "stad", "Werk drie rondes bij de Wolkenhal.", "Speelblok: de toegang regelen bij een datahal met bewakers, dozen en een slagboom (bijbaan Wolkenhal Zernike).", null, "Je weet waar een bewaker naar kijkt.", {}),
   s("h12y-route", 12, "stad", "Rij drie taxiritten om de route te oefenen.", "Speelblok: klanten veilig en vlot door de stad rijden (bijbaan Grunn Taxi).", null, "De route van het museum naar Haren is bekend.", {}),
-  s("h12y-oogtv", 12, "stad", "Rij twee rondes voor Radio Noordkust.", "Speelblok: een camerabus naar drie plekken rijden en live in beeld komen (bijbaan Radio Noordkust).", null, "Tammo en Tessa antwoorden Jelle op de radio.", {}),
+  s("h12y-oogtv", 12, "stad", "Rij drie rondes voor Radio Noordkust.", "Speelblok: een camerabus naar drie plekken rijden en live in beeld komen (bijbaan Radio Noordkust).", null, "Tammo en Tessa antwoorden Jelle op de radio.", {}),
   s('M06', 12, 'stad', 'Kraak het museum.', 'De vitrine is al leeg: Tige tank! - J.; Joost komt drie minuten te laat voor het alarm.', 'Joost Ensing', 'Jelle heeft de bal echt.', move),
 
   // ---- H13 De provincie rond

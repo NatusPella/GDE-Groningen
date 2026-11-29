@@ -85,6 +85,8 @@ const GOAL_ACTION = {
   epilogue: [180, 270, 420],     // de aftiteling met de cijfers van de speler (ca. 3 min)
 };
 
+const SIDEJOB_TRAVEL = [60, 240, 540]; // s naar de startplek van een bijbaan zonder vaste plek in de stap (snel, typisch, traag)
+
 export function estimateStep(step, ctx) {
   const g = step.goal || null;
   const scene = ctx.sceneSec[step.id] || 0;
@@ -122,6 +124,12 @@ export function estimateStep(step, ctx) {
       note = 'treinreis: station, wachten en rijden';
     }
     act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
+    // een bijbaanstap met `goal.rounds` (storyarc_u40_h4h11h12.js): dat aantal voltooide rondes, elk met de tijd van een ronde; plus het heen en weer naar de startplek van de baan (de dichtstbijzijnde van de soort, geen vaste plek in de stap)
+    if (t === 'sideJob') {
+      const n = Math.max(1, (g.rounds | 0) || 1);
+      act = act.map((x) => x * n);
+      if (!here) { travelMin = SIDEJOB_TRAVEL[0]; travelTyp = SIDEJOB_TRAVEL[1]; travelMax = SIDEJOB_TRAVEL[2]; note = n + ' rondes: ' + n + ' x een bijbaanronde plus de weg naar de startplek'; }
+    }
   }
   const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
   const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;

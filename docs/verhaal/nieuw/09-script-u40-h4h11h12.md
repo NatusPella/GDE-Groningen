@@ -58,7 +58,8 @@ TESSA: Dan beginnen we bij de robotkok. En daarna bedienen we de borrel. [NIEUW]
 
 ## [h11y-jury] De jurylijst – Stad, het Loket bij de Grote Markt – te voet
 (regie: ochtend. Voor het Loket bij de Grote Markt staat mevrouw Hoving met een gouden speld en een lijst. Een jurylid met een klembord staat naast haar. Op het glas zit een rooster met punten.)
-BEWAARDER: Goedemorgen, ik ben mevrouw Hoving, bewaarder van het museum en voorzitter van de jury. Dit is de lijst van de jury van de Noordelijke Snackprijs. Smaak, korst, vulling, bediening en uitstraling. [NIEUW]
+BEWAARDER: Goedemorgen, ik ben mevrouw Hoving, bewaarder van het museum en voorzitter van de jury. [NIEUW]
+BEWAARDER: Dit is onze lijst voor de Noordelijke Snackprijs: smaak, korst, vulling, bediening en uitstraling. [NIEUW]
 JURYLID: Elk onderdeel krijgt een cijfer van een tot tien. Het gemiddelde beslist. [NIEUW]
 TESSA: Bediening telt dus ook mee? [NIEUW]
 JURYLID: Zeker. Een goede eierbal heeft een glimlach nodig. [NIEUW]
