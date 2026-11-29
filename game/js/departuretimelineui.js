@@ -100,12 +100,15 @@ export const STL_CSS = `
 @media (max-width: 1100px) { #hud .stl { min-width: 0; } #hud .stl-row { grid-template-columns: 22px 72px minmax(0, 1fr) auto; column-gap: 8px; } #hud .stl-dist { grid-column: 3 / -1; flex-direction: row; } #hud .stl-bar, #hud .stl-axis { display: none; } #hud .stl-now { grid-template-columns: 22px auto; } }
 /* kleiner op het vertrekbord: drie treinen en geen brede tabel (vervagen zie minigamekit.js) */
 #hud .mg-board[data-mg="station"] .stl { min-width: 0; }
+/* op een telefoon staat het bord op left: 50% en kreeg daardoor de helft van het scherm als breedte (170 px: de bestemming brak per letter, Z-w-o-l-l-e); een vaste breedte binnen het scherm lost dat op */
+#hud .mg-board[data-mg="station"] { box-sizing: border-box; width: min(530px, calc(100vw - 24px)); }
 /* op het vertrekbord is er geen ruimte voor de brede tabel: de bestemming kreeg een kolom van ~60 px en brak midden in het woord (Zwoll-e).
    Dezelfde compacte opbouw als onder 1100 px: tijd, bestemming en spoor op een rij, de resterende tijd eronder. */
 #hud .mg-board[data-mg="station"] .stl-row { grid-template-columns: 22px 72px minmax(0, 1fr) auto; column-gap: 8px; }
 #hud .mg-board[data-mg="station"] .stl-dist { grid-column: 3 / -1; flex-direction: row; }
 #hud .mg-board[data-mg="station"] .stl-bar, #hud .mg-board[data-mg="station"] .stl-axis { display: none; }
 #hud .mg-board[data-mg="station"] .stl-now { grid-template-columns: 22px auto; }
+@media (max-width: 520px) { #hud .mg-board[data-mg="station"] .stl-row { grid-template-columns: 22px auto minmax(0, 1fr) auto; } #hud .mg-board[data-mg="station"] .stl-row[data-first] .stl-time b, #hud .mg-board[data-mg="station"] .stl-row[data-first] .stl-dest { font-size: var(--ds-t-kaart-titel); } #hud .mg-board[data-mg="station"] .stl-track { min-width: 0; } }
 #hud .mg-board[data-mg="station"] .stl-row:nth-child(n+5) { display: none; }
 #hud .mg-board[data-mg="station"] .mg-help, #hud .mg-board[data-mg="station"] .mg-watermark { display: none; }
 `;
