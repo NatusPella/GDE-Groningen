@@ -443,6 +443,42 @@ const FLAT_VARIANTS = {
   },
 };
 
+// Drie thuisscènes van het eerste uur (29-11): de scène laat zien wat de tekst noemt, niet de voetbal van de rustige avond.
+// W1 (half drie 's nachts): Tessa met het schaaltje frietjes, de lege pot mosterd van Oma naast de friteuse, de radio zacht.
+FLAT_VARIANTS.friet = {
+  props: {
+    schaal: { kind: 'pan', at: [1.0, -1.2, 1.0] },
+    pot: { kind: 'mosterdpot', at: [3.9, -2.25, 0.92] },
+    radio: { kind: 'radio', at: [-2.4, 2.6, 0.5], face: 330 },
+  },
+  open: [{ actor: 'tessa', carry: 'schaal' }, { prop: 'radio', bob: 0.01 }],
+  spots: { tammo: [[1.6, 1.2], [0.4, 2.2], [2.2, 0.2]], tessa: [[1.0, -1.2], [2.0, -2.2], [-0.4, -2.4]] },
+  gestures: { tammo: ['talk', 'shrug', 'look', 'hips'], tessa: ['talk', 'laugh', 'lean', 'point'] },
+  finale: [],
+};
+// N2: de duif van Bert zit op de eettafel, Veldkamp komt de kamer in
+FLAT_VARIANTS.duif = {
+  props: { duif: { kind: 'duif', at: [4.8, 0.6, 0.82], face: 200 } },
+  open: [{ prop: 'duif', bob: 0.02 }],
+  spots: { tammo: [[1.6, 1.2], [0.4, 2.2], [2.2, 0.2]], tessa: [[1.0, -1.2], [2.0, -2.2], [-0.4, -2.4]] },
+  gestures: { tammo: ['talk', 'shrug', 'look', 'hips'], tessa: ['talk', 'point', 'lean', 'hips'] },
+  finale: [],
+};
+// J1: de stapel brieven en het formulier op de eettafel, thee van Tammo
+FLAT_VARIANTS.post = {
+  props: {
+    brief1: { kind: 'briefje', at: [4.6, 0.4, 0.8] },
+    brief2: { kind: 'briefje', at: [4.9, 0.8, 0.81] },
+    brief3: { kind: 'briefje', at: [4.4, 0.9, 0.82] },
+    thee: { kind: 'theekop', at: [5.2, 0.3, 0.8] },
+    leesbrief: { kind: 'briefje', at: [1.0, -1.2, 1.0] },
+  },
+  open: [{ actor: 'tessa', carry: 'leesbrief' }],
+  spots: { tammo: [[1.6, 1.2], [0.4, 2.2], [2.2, 0.2]], tessa: [[1.0, -1.2], [2.0, -2.2], [-0.4, -2.4]] },
+  gestures: { tammo: ['talk', 'shrug', 'look', 'hips'], tessa: ['look', 'talk', 'point', 'hips'] },
+  finale: [],
+};
+
 // Twee avonden van de slotlijn (28-11, regie H11 tot H16): de plekken zijn in de maten van de flat (flatplan.js) omgerekend naar de scène:
 // f = x - 3,4 en s = z - 2,8 (het anker van flatStage staat op (3,4; 2,8) en kijkt langs de lange as van de flat).
 FLAT_VARIANTS.mem = {
@@ -538,7 +574,7 @@ export function flatScene(variant, lines) {
   if (V.extra) cues.push(...V.extra(lines));
   if (n) for (const f of V.finale) cues.push({ ...f, t: f.t === 'end' ? 'end' : `L${n - 1}` });
   // establishing shot, then a different frame with every line
-  shots.push({ t: 0, shot: 'orbit', target: 'mid:tammo,tessa@1.2', radius: 5, start: 120, sweep: 50, h0: 2.2, h1: 1.8, look: 'mid:tammo,tessa@1.2', fov: 46 });
+  shots.push({ t: 0, shot: 'orbit', target: 'mid:tammo,tessa@1.2', radius: 5, start: 120, sweep: 50, h0: 3.2, h1: 2.9, look: 'mid:tammo,tessa@1.2', fov: 46 });
   lines.forEach((l, i) => {
     const t = `L${i}`;
     switch (i % 4) {

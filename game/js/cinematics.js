@@ -516,6 +516,8 @@ function begin(spec) {
   if (active.logo) els.big.innerHTML = logoHtml();
   else setDualText(els.big, active.big || '');
   r.classList.toggle('has-big', !!(active.big || active.logo));
+  // a long scene title (Een duif op de gang) breaks into two giant lines over the faces: set it smaller (#1405)
+  r.classList.toggle('big-long', !active.logo && String(active.big || '').length > 12);
   els.lineIndex = -1;
   els.speaker.textContent = '';
   els.line.textContent = '';

@@ -180,7 +180,8 @@ S['h2-scooters'] = {
     { on: 12, actor: 'tammo', face: 'actor:tessa' },
     { on: 13, actor: 'veldkamp', anim: 'nod' },
   ],
-  shots: [],
+  // Sanders rug stond voor Tessa's gezicht bij haar regel (beeld 29-11): haar regel krijgt een eigen beeld
+  shots: [{ on: 4, shot: 'close', target: 'tessa', dist: 2.4, side: 0.5, fov: 32 }],
   // Veldkamp spreekt de eerste regel: het eerste beeld laat hem en Sander met de scooters zien
   wide: WIDE([-3.0, -4.4, 3.0], [-1.0, -3.4, 2.5], 'mid:veldkamp,sander@1.4'),
 };
@@ -423,6 +424,7 @@ S.N4 = {
   fit: { radii: [3, 6, 9] },
   light: 'ochtend',
   coverage: 'ots',
+  otsDist: 2.0, otsSide: 0.9, // Tessa's haar vulde de helft van het beeld bij Tammo's regels (beeld 29-11)
   cast: {},
   props: {
     taxi: { kind: 'auto', at: [4.8, -3.4, 0], face: 100 },
