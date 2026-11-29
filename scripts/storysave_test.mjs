@@ -14,8 +14,7 @@ const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAI
 const idx = (id) => A.STEPS.findIndex((s) => s.id === id);
 // een v:1-save van vóór de tussenstappen: de stappen van toen, dus zonder A1/A2
 // een v:1-save staat in de oude volgorde (T2 achter A1, de voetbalstappen achter M19: scripts/lib/oude_volgorde.mjs)
-const { U40_H4H11H12_NIEUW } = await import('./lib/hogeland_nieuw.mjs');
-const OUD = oudeVolgorde(A.STEPS).filter((s) => !U40_H4H11H12_NIEUW.includes(s.id)); // de stappen van de 40-uurbrief stonden niet in een oude save
+const OUD = oudeVolgorde(A.STEPS);
 const voor = (id) => OUD.slice(0, OUD.findIndex((s) => s.id === id)).map((s) => s.id).filter((x) => !A.BETWEEN_STEPS.includes(x));
 const v1 = (done, extra = {}) => ({ v: 1, done, skipped: [], fails: {}, waived: [], voorschot: [], cards: [], flags: [], ...extra });
 const v2 = (done, extra = {}) => ({ ...v1(done), v: 2, ...extra });

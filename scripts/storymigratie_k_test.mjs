@@ -5,7 +5,6 @@
 import fs from 'node:fs';
 import { STEPS, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf } from '../game/js/storyarc.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
-import { U40_H4H11H12_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 
 let n = 0, fails = 0;
@@ -38,7 +37,7 @@ ok(scenes.get('K3').lines.some((l) => /Jelle koopt, jullie beheren/.test(l.text)
 ok(scenes.get('K2').lines.some((l) => /Ik wist het al lang/.test(l.text)) && !scenes.get('K2').lines.some((l) => /verliefd|hou van/i.test(l.text)), 'K2: Tammo weet het al lang, zonder het woord (de kus blijft het kantelpunt in akte 3)');
 
 // een save van vóór deze ronde: alle stappen behalve K1 tot en met K3
-const OUD = oudeVolgorde(STEPS).filter((s) => !K.includes(s.id) && !U40_H4H11H12_NIEUW.includes(s.id));
+const OUD = oudeVolgorde(STEPS).filter((s) => !K.includes(s.id));
 const saveTot = (laatste) => {
   const k = OUD.findIndex((s) => s.id === laatste);
   const done = new Set(OUD.slice(0, k + 1).map((s) => s.id));

@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
-import { SKIP_HOGELAND, HOGELAND_NIEUW, OVERGESLAGEN_NIEUW, U40_H4H11H12_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { isAgentStep } from './lib/agent_stappen.mjs';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
 
 let n = 0, fails = 0;
@@ -19,7 +20,7 @@ const NIEUW_H1H3 = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-b
 
 // --- de nieuwe volgorde
 const BLOK = 'T1,M09,K1,h4-beheer,T2,N6,N5,h4-aaltje,h5-mand,J3,M10,A1,V1,h6-bord,V2,V3';
-ok(STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).filter((id) => !OVERGESLAGEN_NIEUW.includes(id)).join() === BLOK, 'H4 tot en met H6 staan in de volgorde van de hoofdstuklijn', STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).join());
+ok(STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).filter((id) => !HOGELAND_NIEUW.includes(id) && !isAgentStep(id)).join() === BLOK, 'H4 tot en met H6 staan in de volgorde van de hoofdstuklijn', STEPS.slice(idx('T1'), idx('V3') + 1).map((s) => s.id).join());
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id)), 'de vier nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.scenes.includes(id) && s.lead && s.lead[1].length > 20 && s.mootAfter; }), 'elke nieuwe stap is een activiteit met een scène en een lead, zonder beloning, kosten of vlag, met mootAfter');
 ok(NIEUW.filter((id) => STEP_BY_ID.get(id).goal.type === 'reis').every((id) => STEP_BY_ID.get(id).goal.scene === id) && STEP_BY_ID.get('h5-mand').goal.type === 'home' && STEP_BY_ID.get('h5-mand').homeScene.id === 'h5-mand', 'de nieuwe stappen spelen hun scène bij aankomst (h5-mand in de flat)');
@@ -33,10 +34,10 @@ ok([...NIEUW, 'V2'].every((id) => !/\b\d{1,2} (augustus|september)\b|\b\d{1,2}-\
 // --- een oude save: de oude volgorde, zonder de stappen die er toen nog niet waren
 const VERPLAATST_H1H3 = ['M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'J1'];
 const KOP_OUD = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8'];
-const REST = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !NIEUW_H1H3.includes(id) && !NIEUW.includes(id) && !VERPLAATST_H1H3.includes(id) && !U40_H4H11H12_NIEUW.includes(id) && id !== 'M00' && id !== 'M01');
+const REST = oudeVolgorde(STEPS).map((s) => s.id).filter((id) => !NIEUW_H1H3.includes(id) && !NIEUW.includes(id) && !VERPLAATST_H1H3.includes(id) && id !== 'M00' && id !== 'M01');
 const OUD = [...KOP_OUD, ...REST];
 OUD.splice(OUD.indexOf('M13'), 0, 'J1');
-ok(OUD.length === STEPS.length - NIEUW_H1H3.length - NIEUW.length - U40_H4H11H12_NIEUW.length && new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)), 'de oude volgorde bevat elke oude stap precies één keer', OUD.length);
+ok(OUD.length === STEPS.length - NIEUW_H1H3.length - NIEUW.length && new Set(OUD).size === OUD.length && OUD.every((id) => STEP_BY_ID.has(id)), 'de oude volgorde bevat elke oude stap precies één keer', OUD.length);
 ok(OUD.indexOf('T2') > OUD.indexOf('A1') && OUD.indexOf('V1') > OUD.indexOf('M19') && OUD.indexOf('N5') < OUD.indexOf('K1'), 'de oude volgorde is die van vóór H4 tot en met H6 (T2 achter A1, V1 achter M19, N5 vóór K1)');
 
 const stand = (k) => {

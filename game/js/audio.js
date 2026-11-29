@@ -47,7 +47,7 @@ import { setWaterHost, updateSailing, updatePaddling, noMotor, sailPowered } fro
 // de rest van het spel hier importeert blijven dezelfde.
 import { setRadioDeps, loadGMusicManifest, updateGMusic, enqueueGmusicJingle, radioSleep, radioWake, radioUnlock, radioCtxStalled, radioWasSuspended, watchRadio, radioPoke, radioState, radioTrackEls, radioCurrentTrackEl, radioOn, radioProg } from './audio/radio.js';
 import { devWarn } from './devwarn.js';
-export { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackEls as radioTrackList, radioNowTrack, onRadioBreak, radioInBreak } from './audio/radio.js';
+export { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackEls as radioTrackList, radioNowTrack, onRadioBreak, radioInBreak, setRadioBreakWanted } from './audio/radio.js';
 
 // the camera comes from main.js (setAudioCamera): audio.js does not import scene3d.js (#108)
 let getCamera = () => null;

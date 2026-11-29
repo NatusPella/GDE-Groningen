@@ -180,15 +180,19 @@ export function klasseStijl(klasse, L, seat) {
       // donker leer in plaats van de grijze stof van een gewone auto.
       // de scheiding blijft onder de dakhemel (L.roof.y is de onderkant daarvan)
       const rail = L.roof.y - 0.06, onder = sy + 0.44;
+      // alles wat op het dashboard staat rust op de bovenkant (dtop) en ligt binnen de bak (taxi-interieur 29-11: het
+      // "vrij"-bord zweefde 10 cm achter de bak, recht voor de bestuurder, en de meters hingen 1 cm boven het dashboard).
+      // dashAchter: de achterkant van de bak; de losse delen staan daar een handbreed vooruit.
+      const dashAchter = L.dash.x - L.dash.d / 2;
       return { ...base, seatColor: 0x24272c, rearColor: 0x24272c, extras: [
-        { b: [0.12, 0.1, 0.16], at: [sx + 0.62, dtop + 0.06, sz + side * 0.34], color: 0x20262c },     // taxameter op het dashboard
-        { b: [0.02, 0.05, 0.12], at: [sx + 0.555, dtop + 0.06, sz + side * 0.34], color: 0xd9a21c },   // het display, naar de bestuurder
-        { b: [0.1, 0.06, 0.18], at: [sx + 0.34, sy + 0.12, sz + side * 0.55], color: 0x20262c },       // betaalautomaat op de tunnel
-        { b: [0.02, 0.05, 0.1], at: [sx + 0.29, sy + 0.15, sz + side * 0.55], color: 0x9ad0e8 },       // pinautomaat-scherm
-        { b: [0.05, 0.06, 0.2], at: [sx + 0.5, dtop + 0.04, sz - side * 0.1], color: 0x3f9a63 },       // "vrij"-bord naast de taxameter
+        { b: [0.12, 0.1, 0.16], at: [dashAchter + 0.1, dtop + 0.05, sz + side * 0.34], color: 0x20262c },     // taxameter op het dashboard
+        { b: [0.02, 0.05, 0.12], at: [dashAchter + 0.035, dtop + 0.06, sz + side * 0.34], color: 0xd9a21c },  // het display, naar de bestuurder
+        { b: [0.1, 0.06, 0.18], at: [sx + 0.34, sy + 0.11, sz + side * 0.55], color: 0x20262c },       // betaalautomaat op de tunnel
+        { b: [0.02, 0.05, 0.1], at: [sx + 0.29, sy + 0.14, sz + side * 0.55], color: 0x9ad0e8 },       // pinautomaat-scherm
+        { b: [0.05, 0.05, 0.2], at: [dashAchter + 0.06, dtop + 0.025, sz + side * 0.66], color: 0x3f9a63 }, // "vrij"-bord op de rand bij de bijrijder, uit het zicht van de weg
         ...[rail, onder].map((y) => ({ b: [0.04, 0.05, L.hw * 1.5], at: [sx - 0.42, y, 0], color: 0x2a2f36 })),
         ...[-1, 1].map((s) => ({ b: [0.04, rail - onder, 0.04], at: [sx - 0.42, (rail + onder) / 2, s * L.hw * 0.72], color: 0x2a2f36 })),
-        { b: [0.015, 0.36, L.hw * 1.34], at: [sx - 0.42, (rail + onder) / 2 + 0.02, 0], color: 0xa8bccb }, // de ruit van de scheiding
+        // de scheiding is een open lijst: een dichte ruit (één opake kleur) las als een blinde muur tussen bestuurder en bank
         ...(L.rear ? [-1, 1].map((s) => ({ b: [0.1, 0.03, 0.16], at: [L.rear.x + 0.3, L.roof.y - 0.055, s * 0.3], color: 0xf4e6c0 })) : []),
       ] };
     }

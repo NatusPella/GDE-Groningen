@@ -216,7 +216,7 @@ for (const variant of ['ballonjacht', 'traumaduif', 'rooster']) {
   R.startHeliRun({ variant: 'ballonjacht', onFinish: () => {} });
   R.abortHeliRun();
   const namen = globalThis.__disposed.map((o) => o && o.name).sort();
-  ok(namen.length === 2 && namen[0] === 'helirun-beacon' && namen[1] === 'helirun-lier', 'cleanup geeft beacon en lier vrij, niet de ringen', JSON.stringify(namen));
+  ok(namen.length === 3 && namen[0] === 'helirun-beacon' && namen[1] === 'helirun-lier' && namen[2] === 'helirun-zone', 'cleanup geeft beacon, lier en ballonzone vrij, niet de ringen', JSON.stringify(namen));
 }
 
 // --- 5. een tweede run direct na de eerste, en met een metgezel ------------------------------------

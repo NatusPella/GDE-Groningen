@@ -17,6 +17,8 @@
 
 <h2 align="center">Een zomer in Grunn. Kon minder.</h2>
 
+<p align="center"><b>Speel in je browser of download:</b> <a href="https://natuspella.github.io/GDE-Groningen/">speel nu</a> of <a href="https://natuspella.github.io/GDE-Groningen/download/">download de volledige versie</a> (Windows, macOS, Linux, Android: sneller laden, offline en Samen spelen).</p>
+
 <p align="center">
   <a href="https://natuspella.github.io/GDE-Groningen/"><b>🎮 Speel nu in je browser</b></a> ·
   <a href="../../releases/latest"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
@@ -151,6 +153,8 @@ browser spelen via [GitHub Pages](https://natuspella.github.io/GDE-Groningen/). 
 [docs/LEEFTIJD.md](docs/LEEFTIJD.md)).
 
 ## Downloads
+
+Op de [downloadpagina](https://natuspella.github.io/GDE-Groningen/download/) staat de uitleg en een knop per platform; ze wijzen naar de nieuwste release (zie [docs/DOWNLOADPAGINA-29-11.md](docs/DOWNLOADPAGINA-29-11.md)).
 
 Pak de nieuwste pre-release bij de [releases](../../releases/latest). De builds zijn niet
 ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op de

@@ -11,7 +11,9 @@ import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, chapterLineMigrate } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
-import { U40_H4H11H12_NIEUW as NIEUW, SKIP_HOGELAND } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND } from './lib/hogeland_nieuw.mjs';
+import { isAgentStep } from './lib/agent_stappen.mjs';
+const NIEUW = STEPS.map((s) => s.id).filter((id) => /^h(4|11|12)y-/.test(id));
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };

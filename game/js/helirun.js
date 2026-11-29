@@ -74,16 +74,16 @@ const BALLOON_SEED = 1810;
 const VARIANTS = {
   ballonjacht: {
     title: 'Ballonjacht', sub: 'Vlieg door de ringen en haal de ballon in', timeLimit: 300, ringBonus: 3,
-    doneText: 'Gekoppeld en geland! De ballonvaarders zwaaien.', failText: 'De ballon is weg…', catchText: 'Koppelen: hou hoogte en snelheid van de mand vast',
+    doneText: 'Gekoppeld en geland! De ballonvaarders zwaaien.', failText: 'De ballon is weg…', catchText: 'Blijf bij de ballon: binnen de ring, rustig',
   },
   traumaduif: {
     title: 'Het staat niet in het rooster', sub: 'Rotor Roelfs demoheli: op naar Stad', timeLimit: 0, ringBonus: 0,
-    doneText: 'Geland, met de Eierbal!', failText: 'De ballon verdwijnt richting de Ommelanden…', catchText: 'Tammo staat in de mand: blijf naast de mand',
+    doneText: 'Geland, met de Eierbal!', failText: 'De ballon verdwijnt richting de Ommelanden…', catchText: 'Blijf bij de ballon: binnen de ring, rustig',
   },
   // the new story's M12: Lauwersoog, the lunch at the UMCG, then the aktetas from Jelle's balloon over the Dollard
   rooster: {
     title: 'Het staat niet in het rooster', sub: 'Dijkstra vliegt: eerst het UMCG, dan de ballon boven de Dollard', timeLimit: 0, ringBonus: 0,
-    doneText: 'Tammo heeft de aktetas met het koopboek!', failText: 'De ballon verdwijnt over de Dollard…', catchText: 'Tammo hangt aan de lier: blijf naast de mand',
+    doneText: 'Tammo heeft de aktetas met het koopboek!', failText: 'De ballon verdwijnt over de Dollard…', catchText: 'Blijf bij de ballon: binnen de gele ring, rustig',
   },
 };
 
@@ -160,6 +160,20 @@ function buildBeacon() {
   ring.position.y = 0.08;
   g.add(beam, ring);
   g.userData.ring = ring;
+  g.visible = false;
+  scene.add(g);
+  return g;
+}
+
+// De 'bij de ballon'-zone als zichtbare ring rond de mand (#1377): groen als de heli er goed in hangt, geel als hij er nog niet is.
+function buildZone() {
+  const g = new THREE.Group();
+  g.name = 'helirun-zone';
+  const mat = (o) => new THREE.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(P.CATCH.near, P.CATCH.far, 64).rotateX(-Math.PI / 2), mat(0.28));
+  const edge = new THREE.Mesh(new THREE.RingGeometry(P.CATCH.far - 0.8, P.CATCH.far, 64).rotateX(-Math.PI / 2), mat(0.85));
+  g.add(ring, edge);
+  g.userData = { ring, edge };
   g.visible = false;
   scene.add(g);
   return g;
@@ -557,6 +571,7 @@ export function startHeliRun(opts = {}) {
   };
   run.rings = ringLeg ? buildRings(ringLeg) : null;
   run.beacon = buildBeacon();
+  run.zone = buildZone();
   run.hanger = buildHanger();
   pl.inVehicle = v;
   v.driver = 'player';
@@ -626,9 +641,9 @@ function cleanup(aborted) {
   // A throw in the tidying must not leave the game in the heli state (the screen without its HUD, the world stood
   // still: main.js only runs updateHeliRun while world.heliRun is set), so the flags below always get their turn.
   try {
-    for (const o of [r.rings, r.beacon, r.hanger]) if (o) scene.remove(o);
+    for (const o of [r.rings, r.beacon, r.zone, r.hanger]) if (o) scene.remove(o);
     // de lichtzuil, de landingsring en de lier (touw en Tammo) zijn per run gebouwd; de ringen delen RING_GEO en RING_MATS en blijven (#1065)
-    for (const o of [r.beacon, r.hanger]) if (o) { try { disposeObject(o); } catch (e) { /* een kapot object houdt de opruiming niet tegen */ } }
+    for (const o of [r.beacon, r.zone, r.hanger]) if (o) { try { disposeObject(o); } catch (e) { /* een kapot object houdt de opruiming niet tegen */ } }
     const bi = w.balloons.indexOf(r.b);
     if (bi >= 0) {
       if (r.result && r.result.success) { r.b.scripted = false; r.b.phase = 'float'; r.b.targetZ = r.b.z; r.b.drift = P.BALLOON_SPEED; }
@@ -840,6 +855,16 @@ function updateProps(dt) {
     const gs = landingGuide(v, { x: p.x, y: p.y, r: p.r, deck: p.deck }).state;
     r.beacon.userData.ring.material.color.setHex(guideColor(gs));
   }
+  // the hover zone round the basket: a ring at the aim height, green while the heli hangs right in it
+  const inCatch = !!cur && cur.kind === 'catch' && r.phase === 'fly';
+  r.zone.visible = inCatch;
+  if (inCatch) {
+    r.zone.position.set(r.b.x, r.b.z + P.CATCH.aim, r.b.y);
+    const good = !!(r.st.check && r.st.check.zone);
+    const col = good ? 0x5dff7a : 0xffc21a;
+    r.zone.userData.ring.material.color.setHex(col);
+    r.zone.userData.edge.material.color.setHex(col);
+  }
   // Tammo on the lier from the catch until the heli is low over the H
   const hang = withLier(r.variant) && cur && (cur.kind === 'catch' || (cur.kind === 'pad' && cur.why === 'home' && !v.onGround && v.z - (v.groundZ ?? 0) > 12));
   r.hanger.visible = !!hang;
@@ -1004,11 +1029,14 @@ function updateCatchHud() {
   const c = r.st.check;
   if (!c || hud.catchEl.hidden) return;
   hud.catchBar.style.width = `${(r.st.catchP / P.CATCH.need) * 100}%`;
+  const left = Math.max(1, Math.ceil(P.CATCH.need - r.st.catchP));
+  const lbl = `${r.V.catchText} · nog ${left} s`;
+  if (hud.cache.catchLbl !== lbl) { hud.cache.catchLbl = lbl; hud.catchLbl.textContent = lbl; }
   const tip = (ok, good, bad) => `<span class="${ok ? 'ok' : ''}">${ok ? good : bad}</span>`;
   const tips = [
-    tip(c.okZ, 'hoogte goed', c.dz > 0 ? `lager (${downKey()})` : 'hoger (Spatie)'),
-    tip(c.okLat, 'afstand goed', c.lat <= P.CATCH.near ? 'verder weg' : 'dichterbij'),
-    tip(c.okV, 'snelheid goed', 'rustiger: laat {W} los'),
+    tip(c.okZ, 'hoogte goed', c.dz > P.CATCH.dzHi ? `lager (${key('control')})` : `hoger (${key(' ')})`),
+    tip(c.okLat, `afstand goed (${Math.round(c.lat)} m)`, c.lat <= P.CATCH.near ? `verder weg (${Math.round(c.lat)} m)` : `dichterbij (${Math.round(c.lat)} m)`),
+    tip(c.okV, 'snelheid goed', `rustiger: laat ${key('w')} los`),
   ].join(' · ');
   if (hud.cache.tips !== tips) { hud.cache.tips = tips; hud.catchTips.innerHTML = tips; }
 }

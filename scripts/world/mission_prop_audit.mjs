@@ -14,10 +14,10 @@
 // Zonder wereldtegels lokaal (game/world of GDE_WORLD_DIR, ook in de hoofdmap van een worktree) meet de audit niets en
 // zegt dat eerlijk: "niet op echte wereld gemeten" (exit 0; de pure logica staat in scripts/containerplan_test.mjs).
 import '../node3d.mjs';
-import { findWorldDir, loadWorldMap, distToWater } from './mission_prop_lib.mjs';
+import { findWorldDir, loadWorldMap, distToWater, useAt } from './mission_prop_lib.mjs';
 
 const { spotProblems, nearestClearSpot } = await import('../../game/js/missionplace.js');
-const { m13Problems, M13_CRANE, M13_ANCHOR_WGS, M13_MAX_ANCHOR_DIST, M13_QUAY, M13_CONTAINER, M13_LAMMERT } = await import('../../game/js/containerplan.js');
+const { m13Problems, M13_CRANE, M13_ANCHOR_WGS, M13_MAX_ANCHOR_DIST, M13_QUAY, M13_CONTAINER, M13_LAMMERT, M13_MAX_CRANE_DIST, m13OnPavement } = await import('../../game/js/containerplan.js');
 const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const { buildNieuwDefs } = await import('../../game/js/missions_nieuw.js');
 
@@ -73,6 +73,17 @@ if (!dir) {
     const dw = distToWater(map, M13_CRANE.x, M13_CRANE.y, 200);
     result.m13.push(['kraan tot water', Math.round(dw)]);
     if (!(dw >= 8 && dw <= 60)) result.afwijkers.push(`M13 kraan staat ${Number.isFinite(dw) ? dw.toFixed(0) + ' m' : 'ver'} van het water (hoort op de kade: 8 tot 60 m)`);
+    // de start, de container en Lammert: binnen 40 m van de kraan, op de verharding en niet op weiland of akker
+    for (const [n, p] of [['kade (start)', M13_QUAY], ['container', M13_CONTAINER], ['Lammert', M13_LAMMERT]]) {
+      const dk = Math.hypot(p.x - M13_CRANE.x, p.y - M13_CRANE.y), use = useAt(map, p.x, p.y);
+      result.m13.push([`${n} tot kraan`, Math.round(dk)]);
+      if (dk > M13_MAX_CRANE_DIST) result.afwijkers.push(`M13 ${n} staat ${dk.toFixed(0)} m van de kraan (hoogstens ${M13_MAX_CRANE_DIST})`);
+      const dwp = distToWater(map, p.x, p.y, 200);
+      result.m13.push([`${n} tot water`, Math.round(dwp)]);
+      if (!(dwp >= 6)) result.afwijkers.push(`M13 ${n} staat op de kaderand (${dwp.toFixed(0)} m van het water, minstens 6)`);
+      if (!m13OnPavement(p.x, p.y)) result.afwijkers.push(`M13 ${n} ligt niet op de verharding van de terminal`);
+      if (use === 'weide' || use === 'akker' || use === 'boomgaard') result.afwijkers.push(`M13 ${n} ligt op ${use}`);
+    }
     const [ax, ay] = wgsToWorld(M13_ANCHOR_WGS[0], M13_ANCHOR_WGS[1]);
     for (const [n, p] of [['kade', M13_QUAY], ['kraan', M13_CRANE], ['container', M13_CONTAINER], ['Lammert', M13_LAMMERT]]) {
       const d = Math.hypot(p.x - ax, p.y - ay);

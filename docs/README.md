@@ -171,6 +171,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [SPRINT-22-11-GEBIED.md](<SPRINT-22-11-GEBIED.md>) | Sprint beleving en juice 22-11: passanten die groeten, mopperen en schrikken, en een sputterende motor; voor en na en wat nog in beeld bekeken moet worden. |
 | [WITTE-RUIS-21-11.md](<WITTE-RUIS-21-11.md>) | Witte ruis in het spel: bronnen, oorzaken en maatregelen (#1084). |
 | [PERCEELRANDEN-21-11.md](<PERCEELRANDEN-21-11.md>) | Perceelranden: klassen en hoogten van randen rond percelen. |
+| [WEILAND-LEVEN-29-11.md](<WEILAND-LEVEN-29-11.md>) | Landelijkheid op niet-gekochte percelen: meting, ontwerp, AI-boeren, gewassen, budget en Samen spelen (#1438). |
 | [RANDEN-HERKOMST-22-11.md](<RANDEN-HERKOMST-22-11.md>) | Herkomst van elke rand, sloot, heg, hek en boomrij: kaartdata of verzonnen, met bestand:regel, aantallen voor en na en wat blijft (#1092). |
 | [TREINEN-LIVE-21-11.md](<TREINEN-LIVE-21-11.md>) | Live treinvertragingen op de vertrekborden (#1085). |
 | [KEUZESCHERMEN-21-11.md](<KEUZESCHERMEN-21-11.md>) | Keuzeschermen die de speler onderbreken (#1091). |
@@ -278,6 +279,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [PAGES-WORKFLOW-21-11.md](<PAGES-WORKFLOW-21-11.md>) | De handmatige Pages-workflow voor spel en marketing (#1090, ADR 0048): wereld uit de release, alleen Opus, spel onder /play/, hoe de coördinator deployt, wat er in web niet werkt, privacy. |
 | [WEB-LADEN-29-11.md](<WEB-LADEN-29-11.md>) | Eerste start van de webversie gemeten en verkleind (#1428, #1427): wat de speler downloadt tot het menu, wat de modules (commentaar eruit) opleverden, wat niet kan (tegels zijn al gecomprimeerd, geen bundelaar), tweede bezoek, de melding zonder Opus. |
 | [TELLING-29-11.md](<TELLING-29-11.md>) | Anonieme paginatelling van alleen de webversie (ADR 0055): wat wel en niet geteld wordt, uitzetten, en de stappen voor de eigenaar (GoatCounter-account, variabele GDE_COUNTER_CODE). |
+| [DOWNLOADPAGINA-29-11.md](<DOWNLOADPAGINA-29-11.md>) | De statische downloadpagina naast de webversie (/download/), de vindbaarheid (meta, sitemap, robots) en de downloadknoppen in de webbouw. |
 | [LOD-SYSTEEM-23-11.md](<LOD-SYSTEEM-23-11.md>) | Het centrale LOD-systeem (23-11): lodlevels, lodregistry, lodkit3d en lod3d, de afstanden per soort en stand, de dither-overgang en de LOD-audit. |
 | [REGIE-RONDE-24-11.md](<REGIE-RONDE-24-11.md>) | De regieronde van 24-11 (#1323, #1325): shotlicht, coverage over de schouder, de nieuwe regieregels in de cutscene-lint met baseline en de contactvellen voor en na. |
 | [MODEL-LICENTIES.md](<MODEL-LICENTIES.md>) | Licenties van 3D-modellen van derden die (omgezet) in de repo staan: bron, licentie (CC0), auteurshandle en waar ze in het spel zitten. |

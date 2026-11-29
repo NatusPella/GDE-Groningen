@@ -5,6 +5,7 @@ import { carBodyFit } from './models3d_vehicles.js';
 import { hasCarInterior, interiorLayout, doorTrims, interiorKlasse, klasseStijl, innerShell } from './carinteriorlayout.js';
 import { isCockpitKlasse } from './cockpitlayout.js';
 import { doorsFor } from './vehicledoors.js';
+import { cabinWheelPose } from './cabin3d.js';
 
 // Low-poly car interior for the first-person camera (#833) and the "Binnenin" film camera
 // (V): dashboard, steering wheel, instrument pod, two front seats, a rear bench and a
@@ -55,6 +56,14 @@ function layoutVan(v, seat) {
   return { klasse, cockpit, romp, naam, L, S: innerShell(seat, v.model.len, v.model.wid, L, romp) };
 }
 
+// Het stuur staat waar een bestuurder het vasthoudt (cabin3d.js cabinWheelPose, WHEEL_REACH), net als het stuur van de cabine van buiten
+// en de handen van de bestuurder. De indelingsstand (L.wheel) lag in het dashboard: de ring zat half in de bak en was in eerste
+// persoon nauwelijks te zien (taxi-interieur 29-11). De cockpitklassen houden hun eigen stand.
+export function wheelPoseFor(seat, len, wid, klasse, romp, naam, L, K) {
+  if (isCockpitKlasse(klasse)) return { ...L.wheel, ...K.wheel };
+  return { ...L.wheel, ...K.wheel, ...cabinWheelPose(seat, len, wid, klasse, romp, naam) };
+}
+
 function seatBoxes(B, L, seat, K) {
   const sy = L.seatHoogte ?? seat.y;
   // de rugleuning blijft onder de dakhemel van een cockpit (de laadmachine en de kist zijn laag);
@@ -82,7 +91,7 @@ function buildStaticGeometry(seat, len, wid, klasse, romp, naam = '') {
   const L = interiorLayout(seat, len, wid, cockpit ? null : romp, klasse, naam);
   const K = klasseStijl(klasse, L, seat);
   if (K.rear !== undefined) L.rear = K.rear;
-  const w = { ...L.wheel, ...K.wheel };
+  const w = wheelPoseFor(seat, len, wid, klasse, romp, naam, L, K);
   const B = new GeoBuilder(1);
   // De kooi van binnen (#833): de carrosserie is enkelzijdig, dus zonder vloer en wanden kijk
   // je in eerste persoon door de achterkanten van het plaatwerk heen de straat op. Dezelfde
@@ -114,7 +123,9 @@ function buildStaticGeometry(seat, len, wid, klasse, romp, naam = '') {
   B.box(b.x, b.y, bz, b.d, b.h, b.w, GREY);
   B.box(b.x - b.d / 2 - 0.005, b.y, bz - 0.12, 0.02, 0.1, 0.12, 0x9ad0e8); // gauge glass
   B.box(b.x - b.d / 2 - 0.005, b.y, bz + 0.12, 0.02, 0.1, 0.12, 0x9ad0e8);
-  B.box(w.x + 0.06, w.y - 0.2, w.z, 0.05, 0.3, 0.05, DARK); // column
+  // stuurkolom: van de naaf schuin naar voren en omlaag, het dashboard in (staaf met de lengte langs x, gedraaid om z)
+  const kx = 0.2, ky = -0.26;
+  B.box(w.x + kx / 2, w.y + ky / 2, w.z, Math.hypot(kx, ky), 0.05, 0.05, DARK, 0, 0, 0, Math.atan2(ky, kx));
   seatBoxes(B, L, seat, K);
   for (const e of K.extras) B.box(e.at[0], e.at[1], e.at[2], e.b[0], e.b[1], e.b[2], e.color);
   const c = L.console;
@@ -145,12 +156,12 @@ function buildWheelGeometry(seat, len, wid, klasse, romp, naam = '') {
   const cockpit = isCockpitKlasse(klasse);
   const L = interiorLayout(seat, len, wid, cockpit ? null : romp, klasse, naam);
   const K = klasseStijl(klasse, L, seat);
-  const w = { ...L.wheel, ...K.wheel };
+  const w = wheelPoseFor(seat, len, wid, klasse, romp, naam, L, K);
   const B = new GeoBuilder(1);
   // The old interior put the ring in a turn group (rotation.y = PI/2) that spun about z;
   // baking the PI/2 turn and spinning the mesh about x is the same rotation.
   const axle = composeMatrix(0, 0, 0, 0, Math.PI / 2, 0);
-  B.geo(new THREE.TorusGeometry(w.r, 0.022, 6, 14), axle, DARK);
+  B.geo(new THREE.TorusGeometry(w.r, 0.024, 6, 14), axle, SEAT); // lichter dan het dashboard (DARK): anders las de ring als één zwarte massa
   B.box(0, 0, 0, w.r * 1.8, 0.03, 0.03, GREY, 0, 0, Math.PI / 2, 0);
   B.geo(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 8), axle.clone().multiply(composeMatrix(0, 0, 0, Math.PI / 2, 0, 0)), TRIM);
   return markShared(B.build());
@@ -179,7 +190,7 @@ function geometriesFor(v) {
     statisch: buildStaticGeometry(seat, len, wid, klasse, romp, naam),
     wheel: buildWheelGeometry(seat, len, wid, klasse, romp, naam),
     trims: doorTrims(defs, len, wid, S.hw).map((t) => ({ id: t.id, geometry: buildTrimGeometry(t) })),
-    wheelPose: { ...L.wheel, ...K.wheel },
+    wheelPose: wheelPoseFor(seat, len, wid, klasse, romp, naam, L, K),
   };
   geoCache.set(key, geos);
   return geos;

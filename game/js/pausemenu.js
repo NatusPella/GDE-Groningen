@@ -6,6 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
+import { DOWNLOAD_TEKST, isWebBuild, openDownload } from './downloadlink.js';
 import { getSettings, setSetting, resetSettings, resetSettingsKeys, defaultSettings, QUALITY_PRESETS } from './settings.js';
 import { TAB_KEYS, changedPerTab, changedKeys, resetMessage, dependencies, silenceWarning, synonymsFor, cheatsVisible, COLOR_BLIND_LABELS, shakePreviewPx } from './settingsrules.js';
 import { effectsFor } from './a11ylogic.js';
@@ -27,7 +28,7 @@ import { renderVeroverdPanel } from './veroverdpanel.js';
 import { renderSpelersPanel } from './coopspelersui.js';
 import { renderCheatsPanel, cheatsClick, resetCheatsPanel, cheatsFocus } from './cheatsui.js';
 import { cheatsOpen, anyCheatOn } from './cheats.js';
-import { skipCurrent, getStoryView } from './story.js';
+import { skipCurrent, getStoryView, getSkipPlan } from './story.js';
 import { partName } from './storyarc.js';
 import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
@@ -805,7 +806,7 @@ function settingsHtml() {
       <div class="m-gh"><span>Verkeer en geweld</span></div>
       ${picker('ruzie', 'Verkeersruzie', [['uit', 'Uit'], ['weinig', 'Weinig'], ['normaal', 'Normaal'], ['veel', 'Veel']], 'Hoe vaak een boze bestuurder uitstapt na een botsing of getoeter. Zonder bloed; sommigen hebben iets in de hand')}
       ${picker('drunkFx', 'Dronken effecten', [['aan', 'Aan'], ['mild', 'Mild'], ['uit', 'Uit']], 'Het wiebelende beeld en de dubbele tong als je gedronken hebt')}
-      ${toggle('gore', 'Bloed en ledematen', 'Aan: bloed en ledematen in een gevecht met een medespeler. Uit: mensen vallen gewoon om')}
+      ${toggle('gore', 'Geweld en bloed tonen', 'Uit: aangereden mensen vallen cartoonachtig om (met sterretjes en stof), zonder bloed of rondvliegende ledematen. Het spel is 18+')}
       <div class="m-gh"><span>Rijden</span></div>
       ${picker('shiftMode', 'Schakelen', [['auto', 'Automaat'], ['manual', 'Handmatig'], ['clutch', 'Handmatig + koppeling']], 'Automaat is de standaard; handmatig schakel je met . en , (of de bumpers), met koppeling houd je ook {J} ingedrukt')}
       ${toggle('speedFeel', 'Snelheidsgevoel', 'Beeld wordt wijder bij hoge snelheid en een zware klap vertraagt even; uit is rustiger')}
@@ -996,6 +997,15 @@ function spelHtml() {
       </div>
     </div>`;
 }
+// 29-11: Downloaden onder Over, alleen in de webbouw (downloadlink.js): opent de downloadpagina in een nieuw tabblad. In de app en op Android bestaat het blok niet.
+function downloadHtml() {
+  if (!isWebBuild()) return '';
+  return `<div class="pm-download">
+      <div class="m-gh"><span>Downloaden</span></div>
+      <p class="pm-note">${DOWNLOAD_TEKST.over}</p>
+      <div class="m-acts"><button type="button" class="m-bg" data-action="download" title="Opent de downloadpagina in een nieuw tabblad">${DOWNLOAD_TEKST.knop}</button></div>
+    </div>`;
+}
 // Problemen (#604): het foutrapport staat onder Over, niet meer als tabblad onder Instellingen. De
 // Nederlandse samenvatting staat vooraan; de ruwe, Engelse meldingen zitten achter de vouw.
 function problemsHtml() {
@@ -1183,8 +1193,7 @@ export function initPauseMenu(w) {
     const st = e.target.closest('[data-subtab]');
     if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') renderVerhaalPanel(); if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), snack: q('snack'), club: q('club') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); return; }
     if (e.target.closest('[data-story-skip]')) {
-      if (skipCurrent()) setOpen(false);
-      else rerenderTodo();
+      vraagMissieOverslaan();
       return;
     }
     const panel = activePanel();
@@ -1372,6 +1381,7 @@ function renderOverPanel(el) {
   newsOnStart();
   el.innerHTML = `<div class="m-main"><div class="m-list pm-over">
     <div class="pm-over-news" aria-live="polite"><p class="mut">De lijst met wijzigingen laden…</p></div>
+    ${downloadHtml()}
     ${problemsHtml()}
   </div></div>`;
   renderErrorLog();
@@ -2324,6 +2334,8 @@ function runAction(a) {
     else status(herstartBlokkade(world) || 'Even wachten, dan kan het opnieuw.');
   } else if (a === 'mission-stop-go') {
     if (world.safetyActions && world.safetyActions.cancelMission()) setOpen(false);
+  } else if (a === 'skip-story') {
+    vraagMissieOverslaan();
   } else if (a === 'unstuck') {
     if (world.safetyActions && world.safetyActions.unstuck()) setOpen(false);
     else status('Even wachten tot je weer op de been bent');
@@ -2359,6 +2371,8 @@ function runAction(a) {
       openPauseMenu('settings', { sub: 'video' });
       menuMelding(res ? autoGfxLabel(res.pick) : 'Meten lukte niet; je instellingen zijn niet veranderd.');
     }, () => { remeasuring = false; });
+  } else if (a === 'download') {
+    if (!openDownload()) errlogStatus('Downloaden openen lukte niet.');
   } else if (a === 'meld') {
     import('./reportlink.js').then((M) => { if (!M.openMelding()) errlogStatus('Melden openen lukte niet.'); });
   } else if (a === 'gpuinfo') {
@@ -2723,6 +2737,17 @@ function syncPresets(st) {
       : '<button type="button" class="m-bt" data-action="bench-dismiss">Sluiten</button>'}`;
 }
 
+// Missie of stap overslaan (Overzicht, Te doen): altijd eerst een bevestiging met wat je mist (storyskip.js skipExplain).
+function vraagMissieOverslaan() {
+  const plan = getSkipPlan();
+  if (!plan) { status('Overslaan kan nu nog niet: probeer het eerst, of wacht even.'); rerenderTodo(); return; }
+  toonBevestiging({
+    titel: plan.titel, tekst: esc(plan.tekst),
+    verlies: [...plan.mist.map((t) => ({ soort: 'weg', label: 'Mis je', tekst: t, icoon: 'waarschuwing' })), ...plan.blijft.map((t) => ({ soort: 'blijft', label: 'Blijft', tekst: t, icoon: 'vinkje' }))],
+    acties: [{ label: 'Nee, ik probeer het nog', soort: 'veilig', toets: 'ENTER' }, { label: 'Ja, sla over', soort: 'neutraal', kies: () => { if (skipCurrent({ confirmed: true })) setOpen(false); else rerenderTodo(); } }],
+  }, root.querySelector('.pm-fold'));
+}
+
 // The contextual help buttons on Overzicht: [action, icon, label].
 function helpButtons() {
   const w = world;
@@ -2734,6 +2759,8 @@ function helpButtons() {
   } else if (w.homeActions && w.homeActions.canGoHome()) out.push(['home', icon('home'), 'Naar huis']);
   if (w.sideJobActions && w.sideJobActions.active()) out.push(['job-stop', icon('abort'), `Stoppen met ${w.sideJobActions.name()}`]);
   out.push(['unstuck', icon('help'), 'Vastgelopen? Zet me vrij']);
+  const plan = getSkipPlan();   // pas als overslaan verdiend is (storyskip.js)
+  if (plan) out.push(['skip-story', icon('help'), plan.kind === 'mission' ? 'Vastgelopen? Sla deze missie over' : 'Vastgelopen? Sla deze stap over']);
   return out;
 }
 

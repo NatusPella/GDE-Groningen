@@ -1,7 +1,7 @@
 // Migratie van de nieuwe stappen N1 tot en met N12 (ronde 4 en 5): een oude save kent ze niet. Een oude save voorbij het invoegpunt herhaalt ze niet
 // (een latere missie is gehaald, dus ze tellen als gedaan, zonder beloning), een oude save ervoor krijgt ze te spelen; missie-ID's en volgorde
 // blijven stabiel; de stappen geven geen geld of vlaggen. node scripts/storymigratie_test.mjs
-import { SKIP_HOGELAND, HOGELAND_NIEUW, OVERGESLAGEN_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { STEPS, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';

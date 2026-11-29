@@ -130,12 +130,15 @@ const script = JSON.parse(read('game/storydata/script.json'));
 const config = JSON.parse(read(opt('steps', 'scripts/story_steps_nieuw.json')));
 const positions = stepPositions(config, script, opt('order', 'bible'));
 const planned = new Set(config.planned || []);
+const { STEPS: LIVE } = await import('../game/js/storyarc.js');
 
 t('elke stap van het script staat in de stappenlijst, en elke stap van de lijst bestaat of is gepland', () => {
   const inScript = new Set(script.scenes.map((s) => s.step));
   const missing = [...inScript].filter((s) => !positions.has(s));
   assert.deepEqual(missing, [], `stappen van het script die niet in de stappenlijst staan: ${missing.join(', ')}`);
-  const ghost = [...positions.keys()].filter((s) => !inScript.has(s) && !planned.has(s));
+  // een speelbare stap zonder scène (een bijbaanstap met alleen een appje, 40-uurbrief 29-11) staat in de lijst en in storyarc.js, maar niet in het script
+  const speelbaar = new Set(LIVE.filter((s) => !(s.scenes && s.scenes.length) && s.goal && s.goal.type === 'sideJob').map((s) => s.id));
+  const ghost = [...positions.keys()].filter((s) => !inScript.has(s) && !planned.has(s) && !speelbaar.has(s));
   assert.deepEqual(ghost, [], `stappen in de lijst die niet bestaan en niet gepland zijn: ${ghost.join(', ')}`);
 });
 

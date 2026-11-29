@@ -5,7 +5,7 @@
 import { STEPS, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
-import { U40_H4H11H12_NIEUW } from './lib/hogeland_nieuw.mjs';
+import { isAgentStep } from './lib/agent_stappen.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -21,7 +21,7 @@ ok(J.every((id) => { const s = STEPS.find((x) => x.id === id); return s.kind ===
 ok(J.every((id) => { const g = STEPS[idx(id)].goal; return (g.type === 'reis' && g.scene === id) || (g.type === 'home' && STEPS[idx(id)].homeScene.id === id); }), 'elke stap speelt zijn scène bij aankomst of in de flat');
 
 // een save van vóór ronde 5: alle stappen behalve J1 tot en met J6
-const OUD = oudeVolgorde(STEPS).filter((s) => !J.includes(s.id) && !U40_H4H11H12_NIEUW.includes(s.id));
+const OUD = oudeVolgorde(STEPS).filter((s) => !J.includes(s.id) && !isAgentStep(s.id));
 const saveTot = (laatste) => {
   const k = OUD.findIndex((s) => s.id === laatste);
   const done = new Set(OUD.slice(0, k + 1).map((s) => s.id));

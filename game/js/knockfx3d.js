@@ -5,6 +5,7 @@ import { spawnFxPuff } from './fx3d.js';
 import { ragdollHead } from './ragdoll.js';
 import { scareAnimal } from './wildlife.js';
 import { rand } from './rng.js';
+import { LOOSE_MAX, nextLooseSlot } from './vehiclehit.js';
 
 // Slapstick feedback for the knockdowns that stay non-lethal (H3's stunt
 // evening, pedestrians.js stuntKnock): a puff of dust where someone goes
@@ -28,6 +29,7 @@ let ready = false;
 let starMesh = null;
 let starsShown = 0;
 const feathers = { next: 0, active: false };
+const loose = { next: 0, active: false };
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -55,6 +57,7 @@ export function knockFx(world, x, y, o = {}) {
         rand(0.7, 1.1), 0.3, rand(0.9, 1.4) * (0.7 + k * 0.5), 0.78, 0.74, 0.66, 0.5, 2.5, 0.15);
     }
   }
+  if (o.loose > 0 && ready) for (let i = 0; i < Math.min(2, o.loose); i++) spawnLoose(x, (o.gz || 0) + 1.3, y, (o.vx || 0) * 0.6, rand(3, 6), (o.vy || 0) * 0.6, i);
   if (o.sound !== false) sfx(world, 'ko', x, y, k);
 }
 
@@ -112,6 +115,64 @@ function updateStars(world) {
   for (let i = n; i < starsShown; i++) for (let s = 0; s < STARS_EACH; s++) starMesh.setMatrixAt(i * STARS_EACH + s, ZERO);
   if (n || starsShown) starMesh.instanceMatrix.needsUpdate = true;
   starsShown = n;
+}
+
+// --- loose hats and shoes (a hit pedestrian loses them) ------------------
+
+function initLoose() {
+  const L = loose;
+  for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'rx', 'rz', 'age']) L[k] = new Float32Array(LOOSE_MAX);
+  L.life = new Float32Array(LOOSE_MAX);
+  L.rest = new Uint8Array(LOOSE_MAX);
+  L.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.1, 0.2), new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 }), LOOSE_MAX);
+  L.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  L.mesh.setColorAt(0, _c.setRGB(1, 1, 1));
+  L.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  for (let i = 0; i < LOOSE_MAX; i++) L.mesh.setMatrixAt(i, ZERO);
+  L.mesh.frustumCulled = false;
+  L.mesh.name = 'fx-loose-items';
+  scene.add(L.mesh);
+}
+
+const LOOSE_COLORS = [0x2f4f8a, 0xb23a3a, 0x3b2a1e, 0x1d1d22, 0xd8c24a];
+function spawnLoose(x, h, y, vx, vy, vz, n) {
+  const L = loose, i = nextLooseSlot(L.next);
+  L.next = i + 1;
+  L.x[i] = x; L.y[i] = h; L.z[i] = y;
+  L.vx[i] = vx + rand(-1.5, 1.5); L.vy[i] = vy; L.vz[i] = vz + rand(-1.5, 1.5);
+  L.rx[i] = Math.random() * 6; L.rz[i] = Math.random() * 6;
+  L.age[i] = 0; L.life[i] = rand(12, 20); L.rest[i] = 0;
+  L.mesh.setColorAt(i, _c.setHex(LOOSE_COLORS[(Math.random() * LOOSE_COLORS.length) | 0]));
+  L.mesh.instanceColor.needsUpdate = true;
+  L.active = true;
+}
+
+function updateLoose(dt, world) {
+  const L = loose;
+  if (!L.active) return;
+  let any = false;
+  for (let i = 0; i < LOOSE_MAX; i++) {
+    if (L.life[i] <= 0) continue;
+    any = true;
+    const age = (L.age[i] += dt);
+    if (age >= L.life[i]) { L.life[i] = 0; L.mesh.setMatrixAt(i, ZERO); continue; }
+    if (!L.rest[i] && dt > 0) {
+      L.vy[i] -= GRAVITY * dt;
+      L.x[i] += L.vx[i] * dt; L.y[i] += L.vy[i] * dt; L.z[i] += L.vz[i] * dt;
+      L.rx[i] += 7 * dt; L.rz[i] += 5 * dt;
+      const floor = world.map && isInWater(world.map, L.x[i], L.z[i]) ? WATER_Y : 0.06;
+      if (L.y[i] < floor) {
+        L.y[i] = floor;
+        if (L.vy[i] < -1.5) { L.vy[i] *= -0.3; L.vx[i] *= 0.6; L.vz[i] *= 0.6; } else { L.rest[i] = 1; L.rx[i] = 0; L.rz[i] = 0; }
+      }
+    }
+    const remain = L.life[i] - age, s = remain < 1 ? remain : 1;
+    _e.set(L.rx[i], 0, L.rz[i]);
+    _q.setFromEuler(_e);
+    L.mesh.setMatrixAt(i, _m.compose(_p.set(L.x[i], L.y[i], L.z[i]), _q, _s.setScalar(s)));
+  }
+  L.mesh.instanceMatrix.needsUpdate = true;
+  L.active = any;
 }
 
 // --- feathers -------------------------------------------------------------------
@@ -201,6 +262,7 @@ function init(sc) {
   scene = sc;
   initStars();
   initFeathers();
+  initLoose();
   ready = true;
 }
 
@@ -210,6 +272,7 @@ export function updateKnockFx3D(dt, world, sc) {
   if (world.paused) dt = 0;
   if (dt > 0) flusterBirds(world);
   updateFeathers(dt, world);
+  updateLoose(dt, world);
   updateStars(world);
 }
 
