@@ -28,6 +28,7 @@ import { buildCrowd, makeTrainers, buildAdBoards } from './voetbalpubliek.js';
 import { bakeFigure, figureMaterial } from './voetbalfiguren.js';   // beeld 24-11: publiek en trainers als gebakken mensen in plaats van cilinders
 import { boardNames } from './voetbalsponsors.js';
 import { pushAudioEvent } from './pedgeom.js';
+import { stadiumEvent } from './stadiumlive.js';   // het publiek van de Euroborg reageert op elk wedstrijdevent (29-11)
 import { sfxEvent } from './sfx/haken.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
@@ -534,6 +535,7 @@ function handleEvents(w, evs) {
   const g = game;
   for (const e of evs) {
     commentaarVoor(g.com, e, comCtx(g));
+    try { stadiumEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ }
     const hh = planHerhaling(g.op, e, { online: !!g.online, klok: g.sim.klok, laatste: g.lastKans });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
     if (e.type === 'schop') { const q = toWorld(e.x, e.y); pushAudioEvent(w, { kind: 'golf', sub: 'slag', strength: 0.25 + 0.5 * (e.sterkte || 0.5), x: q.x, y: q.y }); sfxEvent(w, 'football_kick', q.x, q.y); }
