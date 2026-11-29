@@ -19,7 +19,7 @@ if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const srv = await startServer({ port: PORT, stageDir: STAGE });
 const prof = tmpProfile('gde-ctl');
-const c = await launchChrome({ debugPort: DEBUG, profileDir: prof, url: `http://localhost:${PORT}/index.html` });
+const c = await launchChrome({ debugPort: DEBUG, profileDir: prof, url: `http://localhost:${PORT}/index.html?startkeuze=alleen` });
 const page = fs.readFileSync(path.join(HERE, 'controller_dom_audit.page.js'), 'utf8');
 const scenario = fs.readFileSync(path.join(HERE, 'controller_dom_audit.scenario.js'), 'utf8');
 let uit;
@@ -48,6 +48,7 @@ for (const s of uit.schermen) {
   for (const o of s.klikzonderfocus || []) console.log('       klikdoel zonder focus: ' + o);
   for (const o of s.geenRing || []) console.log('       geen focusring: ' + o);
   for (const o of s.uitBeeld || []) console.log('       focus buiten beeld: ' + o);
+  if ((s.kaartOpent || []).length) console.log('       kaart geopend door pijl op: ' + s.kaartOpent.join(' | '));
   if (s.diag) console.log('       diag: ' + JSON.stringify(s.diag));
   if (s.extra) console.log('       extra: ' + JSON.stringify(s.extra));
 }

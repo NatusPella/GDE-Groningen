@@ -137,7 +137,18 @@ export function openOnlineStart({ naam = getSettings().onlineNaam, terug = false
   document.body.appendChild(el);
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
+  // Zolang de kaart open staat is hij de enige bediening. Opent hij terwijl de focus nog elders staat (de D-pad liep over de tabrij van Spel en kwam bij
+  // Samen spelen, het menu zet de focus daarna terug), dan kwamen B en de D-pad nooit bij de kaart: een toets buiten de kaart brengt de focus nu naar het
+  // naamveld, en Escape (B) is dan meteen Terug (controlleraudit 29-11).
+  const vang = (e) => {
+    if (el.contains(e.target)) return;
+    if (e.key === 'Escape' && terug) { e.preventDefault(); e.stopPropagation(); sluit(null); return; }
+    const v = el.querySelector('.os-naam');
+    if (v && v.focus && /^(Arrow|Enter|Tab| )/.test(e.key)) { e.preventDefault(); e.stopPropagation(); v.focus(); }
+  };
+  document.addEventListener('keydown', vang, true);
   const sluit = (res) => {
+    document.removeEventListener('keydown', vang, true);
     if (bezig && bezig.el === el) bezig = null;
     try { el.remove(); } catch (e) { if (el.parentNode) el.parentNode.removeChild(el); }
     terugFocus();

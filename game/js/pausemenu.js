@@ -2100,6 +2100,7 @@ function moveFocus(dir) {
   const c = cur.getBoundingClientRect();
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
   let best = null, bestScore = Infinity;
+  const rijen = [];
   for (const b of pool) {
     if (b === cur || b.contains(cur) || cur.contains(b)) continue;
     const r = b.getBoundingClientRect();
@@ -2109,9 +2110,17 @@ function moveFocus(dir) {
     const overlap = vert ? r.left < c.right - 4 && r.right > c.left + 4 : r.top < c.bottom - 4 && r.bottom > c.top + 4;
     if (!vert && !overlap) continue;
     const across = vert ? Math.abs(dx) : Math.abs(dy);
-    // controls in the same column (or row) win over closer diagonal ones
+    // horizontal: controls in the same row win over closer diagonal ones
+    // vertical (controlleraudit 29-11): de eerstvolgende RIJ wint, daarbinnen de dichtstbijzijnde kolom. De oude score liet een control dat niet boven of onder de
+    // huidige stond (een schuifregelaar of schakelaar rechts in de rij naast een brede knop) voor altijd links liggen zodra er verderop iets overlapte
+    if (vert) { rijen.push({ b, along, across }); continue; }
     const score = overlap ? along + across * 0.2 : 10000 + along + across * 2;
     if (score < bestScore) { bestScore = score; best = b; }
+  }
+  if (vert && rijen.length) {
+    const eerste = Math.min(...rijen.map((x) => x.along));
+    const rij = rijen.filter((x) => x.along <= eerste + 14);
+    best = rij.reduce((m, x) => (x.across < m.across ? x : m)).b;
   }
   if (!best && !vert) {
     if (dir === 'left' && !inRail) best = rail.querySelector('[aria-current="true"]');
