@@ -147,6 +147,23 @@ const CAST = {
   'Mevrouw Boelens': { voice: 'Sulafat', who: 'conciërge van 66, klein en strak, streng maar rechtvaardig, spreekt in korte besluiten', pool: ['streng, beslist', 'droog, beslist'], accent: GRO_ACCENT },
   'Mevrouw Wiersma': { voice: 'Pulcherrima', who: 'oude buurvrouw van 81 met een vergrootglas, nauwkeurig en onverstoorbaar', pool: ['nauwkeurig, droog', 'onverstoorbaar, nuchter'], accent: GRO_ACCENT },
   Buurvrouw: { voice: 'Despina', who: 'buurvrouw die voor twintig kookt, hartelijk en kletserig', pool: ['hartelijk, kletserig', 'nuchter, gastvrij'], accent: GRO_ACCENT },
+  // Stemronde 29-11: ontbrekende personages uit diepte-scenes en verhaal, stemmen toegewezen op basis van naam/rol
+  'Ypie Boekema': { voice: 'Sadaltager', who: 'Groningse buurboer, gemoedelijk en praktisch', pool: ['gemoedelijk, praktisch', 'nuchter, vriendelijk'], accent: GRO_ACCENT },
+  'Boer Foppe': { voice: 'Charon', who: 'oude Groningse boer, nuchter en kortaf', pool: ['nuchter, kortaf', 'droog, gemoedelijk'], accent: GRO_ACCENT },
+  Eelko: { voice: 'Puck', who: 'jonge Groningse man', pool: ['vriendelijk, opgewekt', 'joviaal'], accent: GRO_ACCENT },
+  Mintje: { voice: 'Leda', who: 'Groningse vrouw, hartelijk', pool: ['hartelijk, warm', 'vriendelijk'], accent: GRO_ACCENT },
+  Marten: { voice: 'Umbriel', who: 'Groningse man, droog en nuchter', pool: ['droog, nuchter', 'zakelijk'], accent: GRO_ACCENT },
+  Harmke: { voice: 'Vindemiatrix', who: 'Groningse vrouw op leeftijd, zacht en nuchter', pool: ['zacht, nuchter', 'warm'], accent: GRO_ACCENT },
+  Jantina: { voice: 'Laomedeia', who: 'Groningse vrouw, kordaat', pool: ['kordaat, vriendelijk', 'zakelijk'], accent: GRO_ACCENT },
+  Jurrien: { voice: 'Rasalgethi', who: 'Groningse man, rustig', pool: ['rustig, bedachtzaam', 'droog'], accent: GRO_ACCENT },
+  Gea: { voice: 'Autonoe', who: 'Groningse vrouw, nuchter en droog', pool: ['nuchter, droog', 'bedachtzaam'], accent: GRO_ACCENT },
+  'De bewaker': { voice: 'Alnilam', who: 'bewaker, streng en zakelijk', pool: ['streng, zakelijk', 'kortaf'], accent: GRO_ACCENT },
+  Hettie: { voice: 'Erinome', who: 'Groningse vrouw, opgewekt en kletserig', pool: ['opgewekt, kletserig', 'vrolijk'], accent: GRO_ACCENT },
+  Bram: { voice: 'Iapetus', who: 'oude Groningse man, bedachtzaam', pool: ['bedachtzaam, rustig', 'droog'], accent: GRO_ACCENT },
+  Sipke: { voice: 'Zubenelgenubi', who: 'Groningse man, joviaal', pool: ['joviaal, hartelijk', 'gemoedelijk'], accent: GRO_ACCENT },
+  // Aliases voor bestaande personages (zonder prefix)
+  Menno: { voice: 'Rasalgethi', who: 'oude Groningse koster in Loppersum, praat plat Gronings', pool: ['nors maar goedmoedig'], accent: GRO_ACCENT },
+  Egbert: { voice: 'Sadachbia', who: 'oude Groningse koster in Bedum, praat Gronings', pool: ['droog, trots'], accent: GRO_ACCENT },
 };
 const MALE = ['Charon', 'Puck', 'Iapetus', 'Umbriel', 'Alnilam', 'Rasalgethi', 'Enceladus', 'Schedar', 'Sadaltager', 'Zubenelgenubi'];
 const FEMALE = ['Aoede', 'Leda', 'Autonoe', 'Despina', 'Erinome', 'Laomedeia', 'Pulcherrima', 'Vindemiatrix', 'Sulafat', 'Achernar'];
