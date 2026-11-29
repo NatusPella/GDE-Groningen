@@ -6,6 +6,7 @@
 
 import { getMomentsForStep, getMomentsForCareer, getMoment } from './career_choice_data.js';
 import { VAKKEN, vakInfo } from './loopbaan.js';
+import { chainOfVak } from './career_chains_data.js';
 
 // Helper: is een loopbaan gestart? (loopbaan.js heeft isGestart)
 function isLoopbaanGestart(profiel, vak) {
@@ -32,6 +33,10 @@ export function shouldShowCareerChoice({ stapId, profiel, loopbaanProfiel, gezie
   const kandidaten = momenten.filter((m) => {
     const key = momentKey(m);
     if (gezieneMomenten.has(key) && !laterBeslissen.includes(key)) return false;
+
+    // Een loopbaan die de speler zelf vroeg begon (career_early.js) krijgt geen tweede start via de keuzekaart
+    const keten = chainOfVak(m.loopbaan);
+    if (profiel.vroeg && profiel.vroeg[keten]) return false;
 
     // Voor intro: de loopbaan moet net zijn gestart
     if (m.moment === 'intro') {
