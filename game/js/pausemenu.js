@@ -2358,7 +2358,7 @@ function runAction(a) {
       menuMelding(res ? autoGfxLabel(res.pick) : 'Meten lukte niet; je instellingen zijn niet veranderd.');
     }, () => { remeasuring = false; });
   } else if (a === 'meld') {
-    import('./meldlink.js').then((M) => { if (!M.openMelding()) errlogStatus('Melden openen lukte niet.'); });
+    import('./reportlink.js').then((M) => { if (!M.openMelding()) errlogStatus('Melden openen lukte niet.'); });
   } else if (a === 'gpuinfo') {
     import('./gpudiag.js').then((G) => G.showTechInfo());
   } else if (a === 'gpu-help') {

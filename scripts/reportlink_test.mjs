@@ -1,7 +1,7 @@
-// node scripts/meldlink_test.mjs: de meld-link (game/js/meldlink.js, ADR 0055): vaste URL zonder gegevens, geen opvraag, uitzondering in de netwerkregel, rij in het hoofdmenu.
+// node scripts/reportlink_test.mjs: de meld-link (game/js/reportlink.js, ADR 0055): vaste URL zonder gegevens, geen opvraag, uitzondering in de netwerkregel, rij in het hoofdmenu.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { MELD_URL, MELD_TEKST, MELD_RIJ, meldMag, openMelding } from '../game/js/meldlink.js';
+import { MELD_URL, MELD_TEKST, MELD_RIJ, meldMag, openMelding } from '../game/js/reportlink.js';
 import { menuItems, menuToets } from '../game/js/hoofdmenu.js';
 import { NETWERK_GOEDGEKEURD } from './release/rules_audit.mjs';
 import { formatReport } from '../game/js/gpudiag.js';
@@ -12,9 +12,9 @@ const ok = (n, c, x = '') => { if (!c) fail++; console.log(`${c ? 'ok  ' : 'FAIL
 ok('URL is exact de vaste GitHub-URL', MELD_URL === 'https://github.com/NatusPella/GDE-Groningen/issues/new/choose');
 const u = new URL(MELD_URL);
 ok('geen querystring, geen hash, geen login', !u.search && !u.hash && !u.username && !u.password);
-const bron = fs.readFileSync(new URL('../game/js/meldlink.js', import.meta.url), 'utf8');
-ok('meldlink.js bevat geen fetch en precies een adres', !/\bfetch\s*\(|XMLHttpRequest/.test(bron) && (bron.match(/https?:\/\//g) || []).length === 1);
-const uitz = NETWERK_GOEDGEKEURD['game/js/meldlink.js'];
+const bron = fs.readFileSync(new URL('../game/js/reportlink.js', import.meta.url), 'utf8');
+ok('reportlink.js bevat geen fetch en precies een adres', !/\bfetch\s*\(|XMLHttpRequest/.test(bron) && (bron.match(/https?:\/\//g) || []).length === 1);
+const uitz = NETWERK_GOEDGEKEURD['game/js/reportlink.js'];
 ok('uitzondering in de netwerkregel, alleen github.com, met reden', !!uitz && uitz.host === 'github.com' && !!uitz.reden);
 const require = createRequire(import.meta.url);
 const { safeExternalUrl } = require('../desktop/externurl.cjs');
@@ -33,5 +33,5 @@ ok('hoofdmenu: toetsenbord bereikt de rij (omhoog vanaf de held, Enter kiest)', 
 ok('hoofdmenu: zonder app en zonder save blijft de rij er ook', menuItems({}).some((x) => x.id === 'melden'));
 const rapport = formatReport({ version: '0.99.1', gl: { renderer: 'x' } });
 ok('technische info bevat de versie als eigen regel', /^Versie: 0\.99\.1$/m.test(rapport));
-console.log(fail ? `${fail} FOUT(EN)` : 'meldlink_test: alles groen');
+console.log(fail ? `${fail} FOUT(EN)` : 'reportlink_test: alles groen');
 process.exit(fail ? 1 : 0);

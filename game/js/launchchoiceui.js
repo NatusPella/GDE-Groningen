@@ -13,7 +13,7 @@ import { knopToets } from './dsbutton.js';
 import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan, heldRegels, samenKeuzePlan, samenGekozen } from './hoofdmenu.js';
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { openMelding } from './meldlink.js';
+import { openMelding } from './reportlink.js';
 
 
 // De keuzekaart. `index` is de knop die de voorselectie heeft (alleen voor data-voorkeur; de focus zet mountStartKeuze).

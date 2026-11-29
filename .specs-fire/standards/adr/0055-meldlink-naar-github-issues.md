@@ -13,13 +13,13 @@ staan klaar. Constitution 4 zegt dat het spel niets naar externe diensten stuurt
 
 ## Besluit
 
-- `game/js/meldlink.js` bevat het enige adres: `https://github.com/NatusPella/GDE-Groningen/issues/new/choose`,
+- `game/js/reportlink.js` bevat het enige adres: `https://github.com/NatusPella/GDE-Groningen/issues/new/choose`,
   zonder querystring. Er gaan geen spelergegevens in de URL (geen versie, instellingen of systeeminfo): de
   speler plakt de technische info (Instellingen › Beeld › Technische info › Kopiëren, met versie) zelf in het formulier.
 - Het is een link die de speler zelf aanklikt, geen opvraag door het spel. Electron: `window.open` loopt langs
   `setWindowOpenHandler` en `desktop/externurl.cjs` (alleen http en https) naar `shell.openExternal`;
   web: een nieuw tabblad met `noopener,noreferrer`.
-- De uitzondering staat in `NETWERK_GOEDGEKEURD` (rules_audit.mjs) met host `github.com` voor alleen `meldlink.js`.
+- De uitzondering staat in `NETWERK_GOEDGEKEURD` (rules_audit.mjs) met host `github.com` voor alleen `reportlink.js`.
 - Plekken: hoofdmenu (laatste, kleine rij), Instellingen › Beeld › Diagnose, het venster Technische info en
   Over › Problemen. Niet tijdens een film of lopende missie (`meldMag`).
 
@@ -31,4 +31,4 @@ staan klaar. Constitution 4 zegt dat het spel niets naar externe diensten stuurt
 
 ## Gevolgen
 
-- Een tweede GitHub-adres of een querystring faalt in `scripts/meldlink_test.mjs` en in de netwerkregel.
+- Een tweede GitHub-adres of een querystring faalt in `scripts/reportlink_test.mjs` en in de netwerkregel.

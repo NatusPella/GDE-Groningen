@@ -5,7 +5,7 @@
 // Puur: geen DOM, geen wereld, geen opslag. De schermlaag staat in launchchoiceui.js (openHoofdmenu); scripts/hoofdmenu_test.mjs draait dit in node.
 // Samen spelen: de keuze is lokaal en van elke speler zelf; er gaat niets over het netwerk voor Samen is gekozen (constitutie 4 en 10).
 
-import { MELD_RIJ } from './meldlink.js';
+import { MELD_RIJ } from './reportlink.js';
 
 // De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; aantal: opgeslagen spellen.
 export function menuItems({ heeftSave = false, desktop = false, aantal = 0 } = {}) {
@@ -19,7 +19,7 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0 } = {
   items.push({ id: 'samen', label: 'Samen spelen', uitleg: 'Met vrienden, besloten sessie', icoon: 'samen' });
   items.push({ id: 'instellingen', label: 'Instellingen', uitleg: 'Beeld, geluid, besturing en moeilijkheid', icoon: 'instellingen' });
   if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });
-  items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het op GitHub (meldlink.js), klein en als laatste rij
+  items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het op GitHub (reportlink.js), klein en als laatste rij
   return items;
 }
 

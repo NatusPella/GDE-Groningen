@@ -364,7 +364,7 @@ export async function showTechInfo(opts) {
       const b = e.target.closest('button[data-gd]');
       if (!b) return;
       if (b.dataset.gd === 'close') sluitTechInfo();
-      else if (b.dataset.gd === 'meld') import('./meldlink.js').then((M) => { if (!M.openMelding()) b.textContent = 'Melden openen lukte niet'; });
+      else if (b.dataset.gd === 'meld') import('./reportlink.js').then((M) => { if (!M.openMelding()) b.textContent = 'Melden openen lukte niet'; });
       else writeClipboard(dlg.querySelector('[data-gd-text]').textContent).then((ok) => { b.textContent = ok ? 'Gekopieerd' : 'Kopiëren lukte niet'; });
     });
     window.addEventListener('keydown', (e) => {
