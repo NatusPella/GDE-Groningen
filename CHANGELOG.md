@@ -9,6 +9,21 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-11-29
+
+**Een zomer in Grunn**: het nieuwe verhaal van 16 hoofdstukken is er. Tammo en Tessa maken kennis met de stad, proberen vijf loopbanen (boer, voetbal, vervoer, water en lucht), en dat leidt naar de snackwagen en een warm slot. Alles is ingesproken, met een aftiteling.
+
+- Nieuw verhaal: de opening, 16 hoofdstukken, vijf loopbanen met rangen, de snackwagen en het recept van 1953, het slot met Oudwoude en de aftiteling.
+- Vijf loopbanen die je zo lang kunt spelen als je wilt: boer, voetbal, vervoer (Noorderspoor), water en lucht.
+- Meer huizen zijn te betreden (ca. 85% van de woningen), kerken, borgen, molens en belangrijke gebouwen, gangen in grote gebouwen, etage-indicator en zitten op bankjes en stoelen.
+- Betere cutscenes: sprekers in beeld, vaste scèneplekken, camera die niet door gebouwen kijkt en muziek die onder spraak wegvalt.
+- Ontdekmeldingen in één rustige stijl bovenin beeld, duiven op schaal, nette naamkaarten en een Instellingen-venster dat vanuit het hoofdmenu goed werkt.
+- Minder pop-in van geparkeerde auto's en betere auto-onderdelen.
+- Bekend: een aantal scènes en schermen is nog niet in beeld bekeken. Zie je iets vreemds? Meld het als issue op GitHub, dan pakken we het op.
+
+Alle wijzigingen hieronder.
+
+
 - Releasecontrole 0.67 (gate): "Vastgelopen? Zet me vrij" haalt je nu ook uit een ballon die met een lege tank op het water ligt (daar werkte E niet en de brander niet meer); het hoofdmenu houdt de camera stil als Beweging beperken aan staat; de reisdoelen van Beppe's bankje, de nieuwe jas en het horloge in de Herestraat wijzen naar dezelfde plek als de eerdere stappen daar; na de aftiteling zegt de telefoon niet meer dat de aftiteling nog moet komen; Reisbeat voor M18: tussen Veendam en de Stad kies je weer hoe je reist. Samen spelen: de noodknop en de menu-instelling gelden per speler in het eigen spel; er komt geen nieuw bericht bij en niemand krijgt een extra recht.
 
 - Verhaal: de reisdoelen "de flat in Paddepoel" (de lamp, de lijst op de koelkast, de eerste bestelling) wezen naar een andere wijk, 2 km van de echte flat; ze wijzen nu allemaal naar het portiek aan de Pleiadenlaan (één plek in de code). Bij de lobbydeur van de flat gaat E bij een thuisstap naar binnen in plaats van je weer op de scooter naast je te zetten. Vier andere doelen (Loket, Stadskanaal, twee keer de Vismarkt) lagen in een gebouw en liggen nu op straat. Samen spelen: ongewijzigd, het doel en de deur gelden per speler lokaal (#1430, #1431).
