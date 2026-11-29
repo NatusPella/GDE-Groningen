@@ -135,6 +135,12 @@ function tickSwitchFade() {
 export function onRadioBreak(fn) {
   radioBreak = fn;
 }
+// radio.js (radioflow.js): a news bulletin is due, so the record that ends now is followed by a break even if `every` records have not
+// passed yet (a bulletin every 4 to 8 minutes, not only on the programme's own break rhythm)
+let breakWanted = () => false;
+export function setRadioBreakWanted(fn) {
+  breakWanted = typeof fn === 'function' ? fn : () => false;
+}
 export function radioInBreak() {
   return inBreak;
 }
@@ -362,7 +368,8 @@ function buildGmusicCycle() {
 function onGmusicEnded(e) {
   if (e.target !== gmusicCurrentEl) return;
   if (!e.target.gmusicJingleKey) recordsSinceBreak++;
-  if (radioBreak && radioOn && !gmusicHeld && recordsSinceBreak >= radioProg.every) {
+  if (radioBreak && radioOn && !gmusicHeld && (recordsSinceBreak >= radioProg.every || breakWanted())) {
+    const records = recordsSinceBreak;
     recordsSinceBreak = 0;
     inBreak = true;
     const id = ++breakId;
@@ -370,7 +377,7 @@ function onGmusicEnded(e) {
       if (id !== breakId || !inBreak) return;
       inBreak = false;
       advanceGmusicQueue();
-    });
+    }, records);
     return;
   }
   advanceGmusicQueue();

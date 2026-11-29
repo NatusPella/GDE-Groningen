@@ -9,7 +9,7 @@
 // Rikus, all recordings the game already has. The talk goes through the
 // speech channel's 'radio' class, so any other voice (a "Bel Rikus" call,
 // banter, a card line) cuts it off. `window.__radio` debug.
-import { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackList, radioNowTrack, onRadioBreak, radioInBreak, playLineVoice, playRadioJingle, playTextMumble } from './audio.js';
+import { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackList, radioNowTrack, onRadioBreak, radioInBreak, setRadioBreakWanted, playLineVoice, playRadioJingle, playTextMumble } from './audio.js';
 import { lineVoiceFor, NARRATOR } from './linevoice.js';
 import { smsVoiceFor, SMS_SAY } from './smsvoice.js';
 import { NACHTSTREEK, KROLBRUG_FAULTS, COW_FEED, PLANTSOEN_NEWS, EVENT_DAYS } from './flavourlines.js';
@@ -24,11 +24,13 @@ import { getSettings, setSetting } from './settings.js';
 import { talkActive } from './storytalk.js';
 import { playerBusy } from './busy.js';
 import { radioMayTalk } from './speech.js';
-import { createAdState, noteBreak, planAdBlock, commitAdBlock, blockLines } from './radioads.js';
+import { createAdState, noteBreak } from './radioads.js';
 import { showRadioSub, hideRadioSub } from './radiosub.js';
 import { kiesVers, leesPraatStaat, schrijfPraatStaat } from './radiopraat.js';
 import { KEYS } from './storagekeys.js';
 import { createManifestStore } from './radiomanifest.js';
+import { createFlow, noteRecords, planBreak, planSpot, speakSeconds, newsDueNow } from './radioflow.js';
+import { getStadSave } from './citystate.js';
 
 // the recorded Kiekdoar headlines in audio/nieuws (text from its tts.json)
 const NEWS_CLIPS = [
@@ -56,6 +58,8 @@ let channelCheckAt = 0;
 const R = { queue: [], nextAt: 0, rot: {}, recent: [], played: 0, done: null, breakUntil: 0 };
 // the adverts (radioads.js, #409): when the last block ran, how many breaks ago, which ones were heard
 const ADS = createAdState();
+// the news bulletins and the adverts for the world's own companies (radioflow.js, 29-11); the radio is local per player
+const FLOW = createFlow();
 let subOn = false;
 // tot wanneer de ondertitel van een opgenomen regel mag blijven staan (world.time, geen klok-timer:
 // een menu pauzeert de wereld en dan hoort de regel ook te blijven)
@@ -291,7 +295,9 @@ export function initRadio(w) {
   setRadioChannel(channelId);
   prog = programmeFor(channelById(channelId), w.clock);
   setRadioProgramme(prog);
-  onRadioBreak((done) => startBreak(done));
+  onRadioBreak((done, records) => startBreak(done, records));
+  // a bulletin that is due takes the next break, even before the programme's own rhythm (radioflow.js newsDueNow)
+  setRadioBreakWanted(() => !!world && on && !busy(world) && newsDueNow(FLOW, { now: world.time, channel: channelId }));
   window.__radio = {
     on: () => on,
     toggle: () => setRadio(!on),
@@ -363,14 +369,20 @@ export function updateRadio(dt, w) {
 
 // --- talk breaks ---------------------------------------------------------------------------
 
-function startBreak(done) {
+function startBreak(done, records) {
   const w = world;
   if (!w || !on || busy(w)) { done(); return; }
   noteBreak(ADS);
+  noteRecords(FLOW, Number.isFinite(records) ? records : prog.every);
+  // a news bulletin or an advert spot when one is due (radioflow.js); otherwise the programme's own rotation
+  const plan = planBreak(FLOW, { now: w.time, channel: channelId, stad: stadDone(), blocked: false });
   const kinds = prog.talk;
   const i = R.rot[prog.id] || 0;
-  R.rot[prog.id] = i + 1;
-  R.queue = segment(kinds[i % kinds.length], w);
+  if (plan) R.queue = plan.kind === 'news' ? newsLines(plan.news) : spotLines(plan.spot);
+  else {
+    R.rot[prog.id] = i + 1;
+    R.queue = segment(kinds[i % kinds.length], w);
+  }
   saveTalkState();
   R.done = done;
   R.nextAt = w.time + 0.4;
@@ -388,6 +400,27 @@ function endBreak() {
   R.done = null;
   R.queue = [];
   if (done) done();
+}
+
+// the changes the player's city has already made (citystate.js `doorgevoerd`): the news follows what this player did
+function stadDone() {
+  try { return new Set(Object.keys((getStadSave() || {}).doorgevoerd || {})); } catch (e) { return new Set(); }
+}
+
+// A line with a recording when the voice bank has one (same speaker and text), else the subtitle with a soft mumble: never silence
+// or an error (talk() falls back to talkText when the recording is missing). `label` is who the subtitle shows.
+function radioLine(speaker, text, extra = {}) {
+  return { speaker, text, voice: () => lineVoiceFor(speaker, text), fallbackText: true, dur: speakSeconds(text), ...extra };
+}
+function newsLines(news) {
+  return news.items.map((it) => radioLine(news.reader, it.text, { label: 'Nieuws' }));
+}
+function spotLines(spot) {
+  return [
+    { speaker: 'Reclame', text: '', textOnly: true, jingle: 'start', dur: 1.5 },
+    radioLine(spot.voice, spot.text, { label: spot.name }),
+    { speaker: 'Reclame', text: '', textOnly: true, jingle: 'end', dur: 1.2 },
+  ];
 }
 
 function host(text) {
@@ -424,11 +457,9 @@ function segment(kind, w) {
   if (kind === 'clip') return [clip(fresh(NEWS_CLIPS))];
   if (kind === 'ad') return [host(fresh(G.ads))];
   if (kind === 'reclame') {
-    // an advert block now and then (not at night, not twice in a row): without one the recorded advert goes out instead
-    const block = planAdBlock(ADS, { now: w.time, progId: prog.id });
-    if (!block) return [host(fresh(G.ads))];
-    commitAdBlock(ADS, block, w.time);
-    return blockLines(block);
+    // an advert for a company that exists in the world (radioflow.js); without a fitting one the recorded advert goes out instead
+    const spot = planSpot(FLOW, { channel: channelId, blocked: false, force: true });
+    return spot ? spotLines(spot) : [host(fresh(G.ads))];
   }
   if (kind === 'traffic') { const t = fresh(KROLBRUG_FAULTS); return [host(fresh(G.traffic)), { speaker: 'Verkeersinformatie', text: t, voice: () => lineVoiceFor('Verkeersinformatie', t) }]; }
   if (kind === 'weather') return storm ? [host(fresh(G.weatherRain)), clip(STORM_CLIP)] : [host(fresh(wet ? G.weatherRain : G.weatherSun))];
@@ -447,6 +478,7 @@ function talk(w) {
   const line = R.queue[0];
   if (line.textOnly) return talkText(w, line);
   const v = line.voice();
+  if (!v && line.fallbackText) return talkText(w, line);
   if (!v) { R.queue.shift(); R.nextAt = w.time + 0.3; return; }
   // false: the channel is taken (a call, banter, a card line): try again soon
   if (!playLineVoice(v.src, v.dur, 'radio')) { R.nextAt = w.time + 1.2; return; }
@@ -457,7 +489,7 @@ function talk(w) {
   // dus wie doof is of de radio in een lawaaiige omgeving aan heeft, miste het hele praatblok.
   if (line.text) {
     subOn = true;
-    showRadioSub(line.speaker, line.text);
+    showRadioSub(line.label || line.speaker, line.text);
     // de ondertitel gaat weg als de regel klaar is; de volgende regel zet zijn eigen eindtijd
     subUntil = w.time + Math.max(1.5, (v.dur || 3) + 0.4);
   }
@@ -472,7 +504,7 @@ function talkText(w, line) {
   R.played++;
   if (line.jingle) { hideSub(); playRadioJingle(line.jingle); } else {
     subOn = true;
-    showRadioSub(line.speaker, line.text);
+    showRadioSub(line.label || line.speaker, line.text);
     subUntil = w.time + Math.max(1.5, (line.dur || 3) + 0.4);
     playTextMumble('R', line.text, line.dur);
   }
