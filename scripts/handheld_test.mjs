@@ -74,10 +74,11 @@ for (const [rig, female, seed] of [['man', false, 1001], ['vrouw', true, 4242]])
     for (const mode of ['richten', 'schieten']) {
       frame(m, 30, 0, () => P.applyAttackPose(m, mode === 'schieten' ? { type: 'muzzle', start: 1.0, weapon: key } : null, mode === 'schieten' ? 1.2 : 5, true));
       const g = ud.guns[key], gp = g.getWorldPosition(V()), tp = ud.muzzle.getWorldPosition(V());
+      const gripP = g.userData.gripLocal ? g.localToWorld(V().fromArray(g.userData.gripLocal)) : gp;   // een wapen met eigen greep (de oren van de carbidbus): de hand zit daar
       const dir = tp.clone().sub(gp).transformDirection(m.matrixWorld);
       const local = tp.clone().sub(gp); local.applyMatrix4(new THREE.Matrix4().copy(m.matrixWorld).setPosition(0, 0, 0).invert()); local.normalize();
       ok(Math.abs(local.y) < 0.08 && local.x > 0.95, `${rig} ${key} ${mode}: de loop wijst waterpas vooruit (hoek ${local.y.toFixed(2)}, vooruit ${local.x.toFixed(2)})`);
-      const d = near(handVerts(m, 'R'), gp);
+      const d = near(handVerts(m, 'R'), gripP);
       ok(d < 0.06, `${rig} ${key} ${mode}: het wapen zit in de rechterhand (${(d * 100).toFixed(1)} cm)`);
       ok(dir.length() > 0.9, 'richting eindig');
       if (TWO.includes(key)) {
