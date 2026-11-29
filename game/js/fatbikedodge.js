@@ -3,6 +3,7 @@
 //   planWaves(seed, len)        de golven langs de baan: wanneer (voortgang in m), welk patroon, hoeveel fietsen
 //   createDodge(len, seed)      de staat van een poging: golven, tellers per speler, herstartpunten
 //   wavesDue(d, s)              welke golven nu losbreken bij voortgang s (eenmalig)
+//   wavesDueFor(d, key, s)      idem per speler: elke speler krijgt elke golf bij zijn eigen voortgang
 //   waveBikes(d, wave, s)       de fietsen van een golf: { sOffset, dir, lat, latT, speed, fat, cross, courier }
 //   passTick(rec, dist)         ontweken of geraakt? per fiets en speler: 'ontweken' | null
 //   noteDodge / noteHit         tellers per speler; twee keer geraakt = herstart van het stuk
@@ -57,7 +58,7 @@ export function planWaves(seed, len) {
 
 export function createDodge(len, seed = 1) {
   return {
-    len, seed, waves: planWaves(seed, len), fired: new Set(), halfway: false,
+    len, seed, waves: planWaves(seed, len), fired: new Set(), firedBy: {}, halfway: false,
     players: {}, // key -> { dodged, hits, restarts, idle, idleCool, lastS }
     extra: 0,
   };
@@ -72,6 +73,17 @@ export function wavesDue(d, s) {
   for (const w of d.waves) {
     if (d.fired.has(w.id)) continue;
     if (s >= w.at - 30) { d.fired.add(w.id); uit.push(w); }
+  }
+  return uit;
+}
+
+// Per speler: elke speler te voet krijgt de golven bij zijn eigen voortgang (Samen spelen, #429), elke golf eenmaal per speler.
+export function wavesDueFor(d, key, s) {
+  const gedaan = d.firedBy[key] || (d.firedBy[key] = new Set());
+  const uit = [];
+  for (const w of d.waves) {
+    if (gedaan.has(w.id)) continue;
+    if (s >= w.at - 30) { gedaan.add(w.id); uit.push(w); }
   }
   return uit;
 }
