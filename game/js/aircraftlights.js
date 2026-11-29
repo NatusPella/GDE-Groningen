@@ -133,7 +133,7 @@ export const COLORS = {
   navL: 0xff2418, navR: 0x28ff6a, navTail: 0xfff4e0, strobeL: 0xffffff, strobeR: 0xffffff,
   beacon: 0xff1c10, landing: 0xfff1d6, taxi: 0xffe7bf,
 };
-export const BASE_SIZE = { navL: 0.34, navR: 0.34, navTail: 0.3, strobeL: 0.75, strobeR: 0.75, beacon: 0.65, landing: 1.3, taxi: 0.8 };
+export const BASE_SIZE = { navL: 0.45, navR: 0.45, navTail: 0.4, strobeL: 0.9, strobeR: 0.9, beacon: 0.8, landing: 1.3, taxi: 0.8 };
 // Strobes and the beacon must stay visible from far away; steady lamps get a smaller minimum.
 export const MIN_ANGLE_K = { navL: 0.8, navR: 0.8, navTail: 0.7, strobeL: 1.6, strobeR: 1.6, beacon: 1.3, landing: 1.2, taxi: 0.8 };
 

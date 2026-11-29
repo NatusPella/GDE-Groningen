@@ -109,11 +109,12 @@ export function updateAircraftLights(mesh, v, world, cam, groundAt = null) {
     const gx = v.x + Math.cos(a) * ahead, gy = v.y + Math.sin(a) * ahead;
     const gz = groundAt ? groundAt(gx, gy, v.z || 0) : (Number.isFinite(v.groundZ) ? v.groundZ : (v.z || 0));
     mesh.updateWorldMatrix(true, false);
-    _w.set(gx, (Number.isFinite(gz) ? gz : 0) + 0.25, gy);
+    const size = Math.max(6, ahead * 0.35);
+    _w.set(gx, (Number.isFinite(gz) ? gz : 0) + size * 0.22, gy); // a billboard: raised so the lower half is not cut off by the ground
     mesh.worldToLocal(_w);
     sp.position.copy(_w);
     sp.material.opacity = Math.min(1, lv.landing * 0.32);
-    sp.scale.setScalar(Math.max(6, ahead * 0.35));
+    sp.scale.setScalar(size);
   }
   return true;
 }
