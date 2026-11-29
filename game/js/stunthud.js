@@ -124,6 +124,9 @@ export function showStuntHud(target, rules, opts) {
   e.brief.innerHTML = `<h3>Stuntavond: ${target} punten</h3>` +
     `<p>Rij over de Grote Markt en sloop spullen voor de tijd om is.</p>` +
     '<div class="sb-foot">Alles wat je omver rijdt telt. Mensen springen opzij en kosten niets.</div>';
+  // M01 (stuntscore.js): een eigen briefing, want 'sloop alles' en 'mensen kosten niets' kloppen daar niet
+  const b = opts && opts.brief;
+  if (b) e.brief.innerHTML = `<h3>${b.kop}: ${target} punten</h3><p>${b.tekst}</p><div class="sb-foot">${b.voet}</div>`;
   e.panel.hidden = true; // pas zichtbaar als de stunt kan beginnen (armStuntHud, missiestart.js)
 }
 
