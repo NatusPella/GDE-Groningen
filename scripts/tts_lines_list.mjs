@@ -69,6 +69,8 @@ const CAST = {
   'Kroegbaas Tjakko': { voice: 'Umbriel', who: 'Groningse kroegbaas en quizmaster in Sauwerd, praat Gronings', pool: ['joviaal, plagend'], accent: GRO_ACCENT },
   'Molenaar Fenna': { voice: 'Leda', who: 'Groningse molenaar in Winsum, praat een beetje Gronings', pool: ['trots, warm'], accent: GRO_ACCENT },
   'Koster Egbert': { voice: 'Sadachbia', who: 'oude Groningse koster in Bedum, praat Gronings', pool: ['droog, trots'], accent: GRO_ACCENT },
+  'Joost Ensing': { voice: 'Puck', who: 'jonge Groningse man', pool: ['enthousiast'], accent: GRO_ACCENT },
+  'Wijkagent Bolhuis': { voice: 'Alnilam', who: 'Groningse wijkagent', pool: ['zakelijk'], accent: GRO_ACCENT },
   'Boerin Geesje': { voice: 'Aoede', who: 'Groningse boerin met een boerderijwinkel, praat Gronings', pool: ['hartelijk, stellig'], accent: GRO_ACCENT },
   'Koster Menno': { voice: 'Rasalgethi', who: 'oude Groningse koster in Loppersum, praat plat Gronings', pool: ['nors maar goedmoedig'], accent: GRO_ACCENT },
   'Kroegbaas Wilma': { voice: 'Erinome', who: 'Groningse kroegbazin in Loppersum, praat Gronings', pool: ['hartelijk, kletserig'], accent: GRO_ACCENT },
@@ -164,6 +166,8 @@ const CAST = {
   // Aliases voor bestaande personages (zonder prefix)
   Menno: { voice: 'Rasalgethi', who: 'oude Groningse koster in Loppersum, praat plat Gronings', pool: ['nors maar goedmoedig'], accent: GRO_ACCENT },
   Egbert: { voice: 'Sadachbia', who: 'oude Groningse koster in Bedum, praat Gronings', pool: ['droog, trots'], accent: GRO_ACCENT },
+  'Joost Ensing': { voice: 'Puck', who: 'jonge Groningse man', pool: ['enthousiast'], accent: GRO_ACCENT },
+  'Wijkagent Bolhuis': { voice: 'Alnilam', who: 'Groningse wijkagent', pool: ['zakelijk'], accent: GRO_ACCENT },
 };
 const MALE = ['Charon', 'Puck', 'Iapetus', 'Umbriel', 'Alnilam', 'Rasalgethi', 'Enceladus', 'Schedar', 'Sadaltager', 'Zubenelgenubi'];
 const FEMALE = ['Aoede', 'Leda', 'Autonoe', 'Despina', 'Erinome', 'Laomedeia', 'Pulcherrima', 'Vindemiatrix', 'Sulafat', 'Achernar'];
