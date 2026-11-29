@@ -92,22 +92,26 @@ async function meet(id, scope, extra) {
   uit.schermen.push(rec);
 }
 const dialogen = () => [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .os-overlay')].filter((d) => visible(d) && !d.closest('#pause-menu'));
+let kaartGemeten = 0;
 async function sluitDialogen(id) {
   // een kaart die vanzelf opent (toestemming, naamkaart, melding) is zelf een scherm: eerst meten, dan met B weg
   for (let i = 0; i < 3; i++) {
     const d = dialogen().pop(); if (!d) return;
     const kop = (d.querySelector('h1, h2, h3, [class*="titel"], [class*="title"]') || d).textContent.replace(/s+/g, ' ').trim().slice(0, 30);
+    kaartGemeten++;
     await meet('kaart-bij-' + id + ': ' + kop, d);
     for (let k = 0; k < 3 && dialogen().includes(d); k++) { await press('b', 90); await sleep(300); }
-    if (dialogen().includes(d)) { uit.fouten.push('kaart ' + kop + ' sluit niet met B'); d.remove(); }
+    if (dialogen().includes(d)) { uit.fouten.push('kaart ' + kop + ' sluit niet met B'); return; }
   }
 }
 async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
   try {
     await open(); await sleep(700);
     for (let i = 0; i < 30 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
+    const k0 = kaartGemeten;
     await sluitDialogen(id);
     const scope = document.querySelector(scopeSel);
+    if ((!scope || !visible(scope)) && kaartGemeten > k0) return; // het scherm stond achter een kaart die zelf gemeten is
     if (!scope || !visible(scope)) { uit.schermen.push({ id, fout: 'scope niet zichtbaar' }); return; }
     // de beginfocus: zet hem in het scherm als hij ergens anders staat (zoals een speler die het menu opent)
     for (let i = 0; i < 4 && document.documentElement.classList.contains('osk-open'); i++) await press('view', 90); // een achtergebleven schermtoetsenbord

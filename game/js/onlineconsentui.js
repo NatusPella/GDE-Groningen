@@ -144,6 +144,9 @@ export function openOnlineStart({ naam = getSettings().onlineNaam, terug = false
     klaar(res);
   };
   mountOnlineStart(el, { naam, onKies: sluit, onTerug: terug ? () => sluit(null) : null });
+  // de focus de kaart in (de kaart zelf, geen veld: dat opende het schermtoetsenbord): zonder dit stond de focus nog in het menu eronder en kwamen B (Escape) en de D-pad nooit bij de kaart
+  const kaartEl = el.querySelector && el.querySelector('.os-kaart');
+  if (kaartEl && kaartEl.focus) { kaartEl.tabIndex = -1; kaartEl.focus({ preventScroll: true }); }
   bezig = { promise, el, sluit };
   return promise;
 }

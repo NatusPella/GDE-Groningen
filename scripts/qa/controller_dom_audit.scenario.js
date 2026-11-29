@@ -25,10 +25,11 @@ w.devInvuln = true;
 window.__debug.input.canLock = () => false;
 // 3. het pauzemenu: alle onderdelen en alle tabbladen
 const PLAN = [
-  ['spel', ['overzicht', 'samen', 'acties']], ['verhaal', ['opdrachten', 'personages']], ['todo', [null]], ['loopbaan', [null]], ['map', [null]],
+  ['spel', ['overzicht', 'acties']], ['verhaal', ['opdrachten', 'personages']], ['todo', [null]], ['loopbaan', [null]], ['map', [null]],
   ['spullen', [null]], ['garage', [null]], ['boerderij', ['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'snack', 'club']], ['veroverd', [null]], ['prestaties', [null]], ['fotos', [null]],
   ['settings', ['video', 'sound', 'spel', 'moeilijkheid', 'besturing', 'camera', 'display', 'hints', 'a11y', 'online']],
   ['controls', ['toetsen', 'knoppen', 'overzicht', 'aanraken', 'hulp']], ['over', [null]], ['streken', [null]], ['visboek', [null]], ['voetbal', [null]],
+  ['spel', ['samen']], // als laatste: de naamkaart van Samen spelen sluit niet met B en blijft open
 ];
 for (const [tab, subs] of PLAN) for (const sub of subs) {
   const id = 'pauze-' + tab + (sub ? '-' + sub : '');
