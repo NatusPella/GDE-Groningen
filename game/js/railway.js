@@ -15,7 +15,7 @@ import { onPerron } from './perrons.js';
 import { duwVanWagen, volgTrein, treinKlap, TREIN_SPRONG_M } from './treincoop.js';
 import { MAP_PALETTE, INK } from './mapstyle.js';
 import { baanvakken, vakPunten } from './blokseinen.js';
-import { actieveLegs, bezetting, BLOK_RUIMTE } from './trainservice.js';
+import { actieveLegs, bezetting, BLOK_RUIMTE, claimStrook, claimBezet } from './trainservice.js';
 import { ambientPlan, ambientStand, klokNaSeconden, ZICHT_M } from './ambienttrains.js';
 
 const HALF_WIDTH = 1.45;
@@ -115,17 +115,44 @@ const geoVan = (ri, c) => routePoint(routes[ri], c);
 // de kaart voor trainservice.bouwDienst (plaatsHaltes): waar een plek op een lijn ligt en hoe lang de trein is
 export const treinDienstOpties = { geo: (ri, c) => routePoint(routes[ri], c), halfLen: (ri) => halveLengteVan(routes[ri]) };
 // uit te zetten voor de voor/na-meting van scripts/train_overlap_audit.mjs (--zonder)
-export const BLOKSTELSEL = { aan: true };
+export const BLOKSTELSEL = { aan: true, claim: true };   // claim: de strook van de missietrein (treinClaims); uit voor de voor/na-meting
+// Voorrang van de missietrein (treinmissie-vrij-29-11, trainservice.claimStrook): wie een trein bestuurt, een missietrein of een klaargezette trein
+// (geparkeerd, meerijden) heeft een strook spoor voor en achter zich vrij. Rooster- en ambient treinen in die strook zijn er niet (ook niet op een
+// lijn die over hetzelfde spoor loopt). Een missietrein met t.zonderClaim (een bewuste tegenligger of een tweede missietrein) draagt geen strook.
+// De strook volgt uit de plek van de trein; een gast heeft dezelfde overgenomen trein uit de snapshot (gastVolgt) en kiest dus dezelfde treinen.
+const claimDrager = (t) => (gestolen(t) || t.gastVolgt || t.opdracht) && !t.zonderClaim && !(t.gastWeg === true);
+function treinClaims() {
+  const claims = [];
+  if (BLOKSTELSEL.claim === false) return claims;
+  for (const t of trains) {
+    if (!claimDrager(t)) continue;
+    const ri = routes.indexOf(t.route);
+    if (ri < 0) continue;
+    const [lo, hi] = claimStrook({ c: t.c, hl: t.halfLen, dir: t.dir, v: t.v });
+    claims.push({ ri, lo, hi, t });
+  }
+  return claims;
+}
+// een trein die voor een opdracht klaarstaat (meerijden, stationtravel.js) krijgt ook voorrang, ook al is hij gewoon een trein van het rooster
+export function zetTreinOpdracht(t, aan) { if (t) t.opdracht = !!aan; }
+// voor de test en de audit: de claims en wie erin staat
+export const claimsNu = () => treinClaims().map(({ ri, lo, hi }) => ({ ri, lo, hi }));
 function vrijeLegs(actief) {
   if (actief.length === 0 || !BLOKSTELSEL.aan) return actief;
   const items = [];
   const eigenRit = new Set();
-  for (const t of trains) if (gestolen(t) || t.gastVolgt) { items.push({ id: '~' + items.length, prio: 0, ri: routes.indexOf(t.route), c: t.c, hl: halveLengte(t) }); if (t.rit) eigenRit.add(t.rit.leg.id); }
+  for (const t of trains) if (gestolen(t) || t.gastVolgt || t.opdracht) { items.push({ id: '~' + items.length, prio: 0, ri: routes.indexOf(t.route), c: t.c, hl: halveLengte(t) }); if (t.rit) eigenRit.add(t.rit.leg.id); }
   for (const a of actief) {
     if (eigenRit.has(a.leg.id)) continue;
     items.push({ id: a.leg.id, prio: a.stand.staat === 'dwell' ? 1 : 2, ri: a.leg.routeIdx, c: a.stand.s, hl: halveLengteVan(routes[a.leg.routeIdx]) });
   }
   const weg = bezetting(items, geoVan);
+  const claims = treinClaims();
+  if (claims.length) {
+    const eigen = [];
+    for (const a of actief) if (!eigenRit.has(a.leg.id)) eigen.push({ id: a.leg.id, ri: a.leg.routeIdx, c: a.stand.s, hl: halveLengteVan(routes[a.leg.routeIdx]) });
+    for (const id of claimBezet(eigen, claims, geoVan)) weg.add(id);
+  }
   return weg.size ? actief.filter((a) => !weg.has(a.leg.id)) : actief;
 }
 
@@ -551,6 +578,7 @@ function stapAmbient(dt, world) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
   const R = klokNaSeconden(world.clock);
   const gezet = new Set();   // de ambient treinen die dit beeld al hun plek hebben: een latere kijkt of hij er niet doorheen staat
+  const claims = BLOKSTELSEL.aan ? treinClaims() : [];   // de strook van de missietrein: geen ambient trein erin
   for (const route of routes) {
     if (!route.pool) continue;
     const plan = ambientPlanVan(route);
@@ -562,6 +590,7 @@ function stapAmbient(dt, world) {
       const st = ambientStand(plan, tr, R);
       const q = routePoint(route, st.s);
       let weg = Math.hypot(q[0] - p.x, q[1] - p.y) > ZICHT_M;
+      if (!weg && claims.length && claimBezet([{ id: 'a', ri: routes.indexOf(route), c: st.s, hl: halveLengteVan(route) }], claims, geoVan).size) weg = true;
       if (!weg) for (const o of trains) {
         if (o === t || o.gastWeg === true || (o.ambient && !gestolen(o) && !gezet.has(o))) continue;   // een ambient trein later in de rij kijkt zelf naar deze
         if (o.rit && !o.stolen && o.route === route && Math.abs(o.c - st.s) < AMBIENT_VRIJ_M + o.halfLen) { weg = true; break; }
@@ -776,7 +805,7 @@ export function removeMissionTrain(t) {
 export function clearTrackFor(t, s0, s1, world, hold = 240) {
   const p = hoofdspeler(world);
   for (const o of trains) {
-    if (o === t || isStolen(o)) continue;
+    if (o === t || isStolen(o) || o.pool || o.ambient || o.rit) continue;   // rooster en ambient: die houden zelf afstand (treinClaims)
     let shares = o.route === t.route;
     for (let at = s0; at <= s1 && !shares; at += 25) {
       const [x, y] = routePoint(t.route, at);

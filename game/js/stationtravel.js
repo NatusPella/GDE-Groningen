@@ -1,7 +1,7 @@
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
-import { getTrains, routePoint, placeTrain, railZ, returnStolenTrains } from './railway.js';
+import { getTrains, routePoint, placeTrain, railZ, returnStolenTrains, zetTreinOpdracht } from './railway.js';
 import { isMissionActive, getActiveRace } from './missionquery.js';
 import { gridItems } from './spatialgrid.js';
 import { isCinematicActive, playCinematic, skipCinematic } from './cinematics.js';
@@ -916,6 +916,7 @@ function startRide(w, here, dest, leg, info) {
   const t = leg.train;
   const dir = Math.sign(leg.to.s - leg.from.s) || 1;
   const saved = saveTrain(t);
+  zetTreinOpdracht(t, true); // de trein waar je in zit heeft voorrang: geen andere trein op zijn spoor (railway.js treinClaims)
   // the train waits at the origin a moment, then railway.js runs it halte by halte
   Object.assign(t, { c: leg.from.s, v: 0, dir, state: 'dwell', target: leg.from.idx, timer: 4 });
   placeTrain(t);
@@ -994,6 +995,7 @@ function rideShot(w, tt) {
 
 function endRide(w, skipped) {
   const r = ride;
+  if (r) zetTreinOpdracht(r.t, false);
   ride = null;
   rideBoard(null);
   w.challengeHoldPlayer = false;
