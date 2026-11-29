@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps, chapterLineMigrate } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
+import { isAgentStep } from './lib/agent_stappen.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -17,7 +18,7 @@ const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json
 const NIEUW = ['h9-pont', 'h9-kip', 'h9-afslag', 'h9-zandbank', 'h9-reddingspost', 'h9-wadgids', 'h9-zeehonden', 'h9-dijkgraaf', 'h9-veer', 'h9-vogelhut'];
 const OUD = 'M00 M01 M02 N1 N2 N3 N4 W1 M03 M04 M05 M06 M07 M08 N10 N8 T1 M09 N5 K1 M10 A1 N11 N12 N6 N7 T2 M11 K2 M12 J1 M13 K3 M14 J2 W2 T3 M15 M16 A2 J3 M17 J4 M18 N9 J5 M19 J6 V1 V2 V3 T4 M20 M21 F1 M22 F2 M23 M24 M25 M26 F3 F4 F5 E M27 M28 M29 T5 M30 F6'.split(' ');
 
-const rij = STEPS.map((s) => s.id);
+const rij = STEPS.map((s) => s.id).filter((id) => !isAgentStep(id)); // stappen met een agent-voorvoegsel (scripts/lib/agent_stappen.mjs) staan er tussendoor
 ok(rij.slice(rij.indexOf('L2'), rij.indexOf('J4') + 1).join() === 'L2,' + NIEUW.join() + ',J4', 'de Waddenkust-stappen staan in hun volgorde tussen L2 en J4');
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de tien stappen zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20 && s.mootAfter === 'M17'; }), 'de stappen zijn reisstappen zonder beloning, kosten of ontgrendeling, met een eigen scène en een lead-bericht');

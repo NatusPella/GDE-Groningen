@@ -211,8 +211,8 @@ kost niets. De banen komen uit `game/vliegplekken.json`.
 binnen 0,8 s na een treffer doet ×1,15, de derde ×1,40 met +0,20 knock; een misser of een
 wapenwissel zet de reeks terug. `combat.js` past de factor toe in `meleeHit`, dus ook voor de gast
 via `gastAanvalUitvoeren`/`gastSlagLanding`; de camera-schok en het geluid houden de originele
-waarden. Buiten PvP geldt "zonder getoond geweld" (constitutie 6): geen bloed of gore
-toevoegen. In PvP mogen bloed en gore wel, maar alleen tussen twee spelers die beiden niet
+waarden. Bloed en gore mogen buiten PvP alleen voor verzonnen NPC's, achter de instelling "Geweld en bloed tonen" (constitutie 6, ADR 0057); een slag tussen spelers toont
+bloed en gore alleen tussen twee spelers die beiden niet
 passief staan, met de echte wapens en zonder blijvend verlies (#454); PvP houdt zijn eigen cap.
 
 **Bestanden.** `meleecombo.js`, `combat.js`, `weapons.js`.

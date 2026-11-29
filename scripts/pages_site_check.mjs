@@ -38,6 +38,11 @@ export function checkSite(dir, { opusOnly = false } = {}) {
     if (need(f) && /__GDE_[A-Z]+__/.test(fs.readFileSync(path.join(dir, f), 'utf8'))) problems.push(f + ' heeft nog een plaatshouder (build niet gestempeld)');
   }
   need('world/index.json');
+  // 29-11: de downloadpagina en de vindbaarheid (web/seo.mjs, web/download/): zonder deze bestanden blijft de rest onvindbaar
+  if (need('download/index.html') && !/releases\/latest/.test(fs.readFileSync(path.join(dir, 'download', 'index.html'), 'utf8'))) problems.push('download/index.html wijst niet naar de nieuwste release');
+  need('og-image.jpg');
+  need('robots.txt');
+  if (need('sitemap.xml') && !/\/download\/<\/loc>/.test(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'))) problems.push('sitemap.xml mist de downloadpagina');
   need('stad.json');
   if (need('audio/index.json')) {
     const idx = JSON.parse(fs.readFileSync(path.join(dir, 'audio', 'index.json'), 'utf8'));

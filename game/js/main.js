@@ -25,6 +25,7 @@ import { zetDeelHaken } from './coopbezit.js';
 import { politieMetDoelwit } from './coopgezocht.js';
 import { reportCrime } from './crime.js';
 import { findEnterableVehicle } from './vehicle.js';
+import { tryVehicleFocus } from './boardfocusrun.js';
 import { findRideableProp, rideProp } from './rideprops.js';
 import { isHoldOpen, checkHold, openHold } from './coophold.js';
 import { sessionBootTick, sessionBootDone, sessionBootBezig } from './sessionboot.js'; // een sessie vanaf de start (#528, ADR 0022)
@@ -1478,6 +1479,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     else if (world.padelGame) { updatePadel(dt, world); updateCompanion(dt, world); }
     else if (isActivityActive()) { updateActivityGame(dt, world); updateCompanion(dt, world); }
     else {
+      tryVehicleFocus(world, player); // 29-11: vlak naast een voertuig wint instappen van praten, oppakken en de winkel
       tryQuickWaypoint(world);
       tryOnderdeelInteract(world);
       updateOnderdelen(world);

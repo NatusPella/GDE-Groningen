@@ -40,6 +40,7 @@ const put = (p, s) => { fs.mkdirSync(path.dirname(path.join(tmp, p)), { recursiv
 try {
   put('index.html', '<script src="web.js"></script><link href="fonts/a.css">');
   put('sw.js', "const CACHE = 'gde-1';"); put('web.js', 'x'); put('stad.json', '{}'); put('world/index.json', '{}');
+  put('download/index.html', '<a href="https://github.com/NatusPella/GDE-Groningen/releases/latest">x</a>'); put('og-image.jpg', 'x'); put('robots.txt', 'x'); put('sitemap.xml', '<loc>https://x/download/</loc>');
   put('audio/index.json', JSON.stringify({ packs: ['audio/packs/a.pack'], files: {}, music: {}, opusOnly: true })); put('audio/packs/a.pack', 'x');
   ok(checkSite(tmp, { opusOnly: true }).problems.length === 0, 'goede map: geen problemen');
   put('audio/x.mp3', 'x');

@@ -7,7 +7,7 @@ import { hoofdspeler } from './players.js';
 // up: no real shops. Needs the tiles; without the province nothing happens.
 import { getScene } from './scene3d.js';
 import { townAt, sfeerLine } from './stadsprofielen.js';
-import { planTown, resolveItem, roadside } from './stadsplan.js';
+import { planTown, resolveItem, kerbSpot } from './stadsplan.js';
 import { buildProp, disposeProp, animateProp } from './ommelandprops3d.js';
 import { openGround } from './ommelandplace.js';
 import { waterGap, roadKind } from './tileplace.js';
@@ -37,11 +37,8 @@ function townState(t) {
 // resolve one try on the tiles that are in: a kerb spot on open ground (water-wanting props within 35 m of water)
 function resolveOn(map) {
   return (x, y, item) => {
-    const roads = map.roadsNear(x, y, 90).filter((r) => roadKind(r) > 0 && !r.bridge).map((r) => ({ pts: r.pts, width: r.width }));
-    if (!roads.length) return null;
-    const q = roadside(x, y, roads, (px, py) => openGround(map, px, py, { r: 0.9, road: 0.2 }));
+    const q = kerbSpot(map, x, y, item, { roadKind, openGround, waterGap });
     if (!q) return null;
-    if (item.water && waterGap(map, q.x, q.y, 40) < -35) return null;
     if (item.vee && (urbanWeight(q.x, q.y) > BEBOUWD_VANAF || inBebouwdeKom(q.x, q.y))) return null;   // #330: vee niet tussen de huizen
     return q;
   };
@@ -51,9 +48,11 @@ function groundAt(map, x, y) {
   try { return map.groundHeightAt ? map.groundHeightAt(x, y, 50) : 0; } catch (e) { return 0; }
 }
 
+const hashId = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+
 function build(w, it, s) {
   let prop;
-  try { prop = buildProp(it.build, {}, it.shop ? { name: it.shop.name, sub: it.shop.kind } : {}); } catch (e) { return; }
+  try { prop = buildProp(it.build, { seed: hashId(it.id) }, it.shop ? { name: it.shop.name, sub: it.shop.kind } : {}); } catch (e) { return; }
   const g = prop.group;
   g.position.set(s.spot.x, groundAt(w.map, s.spot.x, s.spot.y), s.spot.y);
   g.rotation.y = -s.spot.a;

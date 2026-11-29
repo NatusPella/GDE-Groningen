@@ -148,7 +148,7 @@
     "unlockgate"
    ],
    "eigenaar": "speler",
-   "gast": "Een overgangsscene is van wie het spel opende; een gast ziet de ondertitels mee. De ontgrendelpoort telt per speler.",
+   "gast": "Een overgangsscene is van wie het spel opende; een gast ziet de ondertitels mee. De ontgrendelpoort telt per speler. Een missie of stap overslaan (storyskip) raakt alleen het eigen verhaal van wie het doet; een gast in de missie van de gastheer stapt eerst uit.",
    "beloning": "Geen; een gast verliest niets.",
    "wegval": "Niets te herstellen: de poort leest de eigen progress.",
    "test": [
@@ -1165,7 +1165,8 @@
    "groep": "Wereld",
    "modules": [
     "areamood",
-    "lightcurve"
+    "lightcurve",
+    "turbinebeacon"
    ],
    "eigenaar": "lokaal",
    "gast": "Alleen beeld: elke speler ziet de lucht van de plek van het eigen beeld, afgeleid van de gedeelde klok en het gedeelde weer; er gaat niets over het net.",
@@ -1173,7 +1174,8 @@
    "wegval": "Niets te synchroniseren: de sfeer volgt uit plek en klok.",
    "test": [
     "scripts/areamood_test.mjs",
-    "scripts/lightcurve_test.mjs"
+    "scripts/lightcurve_test.mjs",
+    "scripts/turbinebeacon_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1353,6 +1355,7 @@
     "multiplayerpvpwereld",
     "gunfx3d",
     "knockfx3d",
+    "vehiclehit",
     "gore3d",
     "aimassist",
     "scopeaim",
@@ -1909,10 +1912,36 @@
   {
    "glob": "cutscenes_u40_kennismaking",
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
+   "glob": "boardfocus",
+   "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
+  },
+  {
+   "glob": "boardfocusrun",
+   "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
+  },
+  {
+   "glob": "litpanes",
+   "reden": "Pure getallen en patroonregel van het ramenlicht in de nacht: alleen beeld, elke client tekent zijn eigen ramen uit zijn eigen tijdstip."
+  },
+  {
+   "glob": "companionboard",
+   "reden": "Pure route- en fasenregels van de metgezel die instapt (geen state buiten de metgezel, geen netwerkbericht): de metgezel is een wereldfiguur van wie het spel opende; gasten zien hem instappen via de bestaande NPC-toestand."
+  },
+  {
+   "glob": "story_pace",
+   "reden": "Pure mijlpaaldata (40-uurbrief 29-11, #1391): lijst van mijlpalen met doeluur en beloning, geen state en geen netwerkbericht; de voortgang is per speler (#429) en wie later aansluit krijgt de mijlpaal op zijn eigen stap, niemand krijgt iets voor een ander"
+  },
+  {
+   "glob": "story_pay",
+   "reden": "Pure lijst met bedragen per verhaalactiviteit (#1391): story.js markDone betaalt een eigen stap op de eigen portemonnee van de speler die hem afrondt; een overgeslagen stap of een gast die niet meedoet krijgt niets, niemand betaalt voor een ander"
   },
   {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
+  },
+  {
+   "glob": "swimcam",
+   "reden": "Pure camerawiskunde van de lokale volgcam van een zwemmer (anker, minimale hoogte boven water): geen spelstaat, geen netwerk; elke speler heeft zijn eigen camera en de zwempositie komt uit het gewone snapshot."
   },
   {
    "glob": "stuntscore",
@@ -1981,6 +2010,10 @@
   {
    "glob": "clipwrite",
    "reden": "Tekst naar het klembord van dit apparaat; lokaal, niets over het net."
+  },
+  {
+   "glob": "downloadlink",
+   "reden": "Een link naar de downloadpagina die de speler zelf aanklikt, alleen in de webversie; lokaal per speler, geen spelstaat, niets over het netwerk van het spel."
   },
   {
    "glob": "reportlink",
@@ -2427,6 +2460,10 @@
   "eventsSeen": {
    "scope": "apparaat",
    "reden": "Evenementen gezien."
+  },
+  "downloadUitnodiging": {
+   "scope": "apparaat",
+   "reden": "Vlag dat de uitnodiging om de app te downloaden in het hoofdmenu van de webversie is weggeklikt; geen spelstaat."
   },
   "menuPlekken": {
    "scope": "apparaat",

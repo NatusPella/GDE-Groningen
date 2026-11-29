@@ -34,7 +34,12 @@ export const BALLOON_DIR = { x: Math.cos(BALLOON_A), y: Math.sin(BALLOON_A) };
 export const BALLOON_SPEED = 3;
 export const BALLOON_CRUISE = 62;
 const BALLOON_RISE = 2.6;
-export const CATCH = { near: 9, far: 24, dz: 4.5, rel: 4, need: 4, bump: 7.5 };
+const BALLOON_BOB = 2.5; // m: de ballon deint rustig, zo blijft hij voorspelbaar
+// De 'bij de ballon'-zone (#1377, eigenaar 29-11: "naast de ballon hangen lukt gewoon niet"). Ruim: een ring van 10 tot 32 m rond de mand,
+// op elke hoogte tussen de mand (dzLo) en de helft van de ballon (dzHi, de ballon is 20 m hoog en spelers mikken op het midden), met een
+// ontspannen relatieve snelheid (de ballon zelf drijft maar 3 m/s). Zo kost een misser van een paar meter of een windvlaag niets.
+// aim: de hoogte boven de mand die het doel en de hoogtemeter aanwijzen. need: seconden in de zone; buiten de zone zakt de balk traag.
+export const CATCH = { near: 10, far: 32, dzLo: -5, dzHi: 16, aim: 5, rel: 6, need: 4, bump: 6.5, drain: 0.25 };
 export const CRUISE_S = 9;
 // How far the balloon may be from the heli before it counts as gone. The standalone Ballonjacht tour
 // reaches 1,8 km from the balloon's launch spot (the far west of Stad), so a fixed 1800 m failed the run
@@ -81,7 +86,7 @@ function faceRings(rings, from) {
 // it is an in-between ring (the last one is lifted anyway). The yaws are set again for the new chain.
 // Tiles that are not loaded yet say nothing: such a ring stays as it is. Idempotent.
 export const RING_CLEAR = 4;
-export const RING_MAX_Z = 140;
+export const RING_MAX_Z = 110; // the heli itself climbs no higher than Z_MAX 125 (heliflight.js, slow above 100)
 export function clearRings(plan, map, from = null) {
   const out = { lifted: 0, dropped: 0 };
   if (!plan || !map) return out;
@@ -150,7 +155,7 @@ export function catchSpot(b, pos) {
   const nx = -BALLOON_DIR.y, ny = BALLOON_DIR.x;
   const side = (pos.x - b.x) * nx + (pos.y - b.y) * ny >= 0 ? 1 : -1;
   const mid = (CATCH.near + CATCH.far) / 2;
-  return { x: b.x + nx * mid * side, y: b.y + ny * mid * side, z: b.z + 1 };
+  return { x: b.x + nx * mid * side, y: b.y + ny * mid * side, z: b.z + CATCH.aim };
 }
 
 export function legTarget(plan, st, b, pads, pos) {
@@ -159,11 +164,11 @@ export function legTarget(plan, st, b, pads, pos) {
   if (leg.kind === 'rings') {
     const r = leg.rings[st.ring];
     if (r) return { x: r.x, y: r.y, z: r.z, r: RING_R, kind: 'ring', label: `Ring ${st.ring + 1}/${leg.rings.length}` };
-    return { x: b.x, y: b.y, z: b.z + 1, r: CATCH.far, kind: 'balloon', label: 'De ballon' };
+    return { x: b.x, y: b.y, z: b.z + CATCH.aim, r: CATCH.far, kind: 'balloon', label: 'De ballon' };
   }
   if (leg.kind === 'catch') {
     const s = catchSpot(b, pos || b);
-    return { ...s, r: 6, kind: 'balloon', label: 'De mand' };
+    return { ...s, r: CATCH.far - CATCH.near, kind: 'balloon', label: 'De mand' };
   }
   if (leg.kind === 'pad' || leg.kind === 'pickup') {
     const p = pads[leg.pad || 'umcg'];
@@ -212,9 +217,9 @@ export function stepBalloon(b, dt) {
   b.vx = 0; b.vy = 0;
   if (b.phase === 'ground' || !b.phase) return;
   b.t = (b.t || 0) + dt;
-  const want = (b.ground || 0) + BALLOON_CRUISE + Math.sin(b.t * 0.21) * 5;
-  if (b.z < want - 0.5) b.z = Math.min(want, b.z + BALLOON_RISE * dt);
-  else b.z += (want - b.z) * Math.min(1, dt * 0.6);
+  const want = (b.ground || 0) + BALLOON_CRUISE + Math.sin(b.t * 0.21) * BALLOON_BOB;
+  // smooth: full climb speed far below the wanted height, then easing in (no jerks when the bob moves the wanted height)
+  b.z += clamp((want - b.z) * 0.8, -BALLOON_RISE, BALLOON_RISE) * dt;
   const k = clamp(b.t / 12, 0, 1);
   b.vx = BALLOON_DIR.x * BALLOON_SPEED * k;
   b.vy = BALLOON_DIR.y * BALLOON_SPEED * k;
@@ -222,13 +227,14 @@ export function stepBalloon(b, dt) {
   b.y += b.vy * dt;
 }
 
-// pos/vel of the heli; the basket hangs at b.z, the heli wants b.z + 1 beside it.
+// pos/vel of the heli (vel includes the station drift of assist, see v.stationVx); the basket hangs at b.z.
+// The zone is the ring CATCH.near to CATCH.far round the basket, between CATCH.dzLo and CATCH.dzHi above it.
 export function catchCheck(pos, vel, b) {
   const lat = Math.hypot(pos.x - b.x, pos.y - b.y);
-  const dz = pos.z - (b.z + 1);
+  const dz = pos.z - b.z;
   const rel = Math.hypot(vel.x - (b.vx || 0), vel.y - (b.vy || 0));
-  const okZ = Math.abs(dz) < CATCH.dz, okLat = lat > CATCH.near && lat < CATCH.far, okV = rel < CATCH.rel;
-  const bump = lat < CATCH.bump && dz > -6 && dz < 20;
+  const okZ = dz >= CATCH.dzLo && dz <= CATCH.dzHi, okLat = lat > CATCH.near && lat < CATCH.far, okV = rel < CATCH.rel;
+  const bump = lat < CATCH.bump && dz > -6 && dz < 22;
   return { zone: okZ && okLat && okV, bump, okZ, okLat, okV, dz, lat, rel };
 }
 
@@ -238,6 +244,7 @@ export function catchCheck(pos, vel, b) {
 //   station (catch) no W/S held near the balloon: drift along with it
 // mode: 'rings' | 'catch' | 'pad'
 export function assist(v, keys, tgt, dt, mode, b = null) {
+  v.stationVx = 0; v.stationVy = 0;
   if (!tgt || v.onGround) return;
   const dx = tgt.x - v.x, dy = tgt.y - v.y, d = Math.hypot(dx, dy);
   const turning = keys.has('a') || keys.has('d') || keys.has('arrowleft') || keys.has('arrowright');
@@ -254,7 +261,7 @@ export function assist(v, keys, tgt, dt, mode, b = null) {
     if (d < reach && Math.abs(want - v.z) > 0.3) v.z += clamp((want - v.z) * 0.9, -3.5, 3.5) * dt;
   }
   if (mode === 'catch' && b && !(keys.has('w') || keys.has('s'))) {
-    if (Math.hypot(b.x - v.x, b.y - v.y) < 60) { v.x += (b.vx || 0) * dt; v.y += (b.vy || 0) * dt; }
+    if (Math.hypot(b.x - v.x, b.y - v.y) < 60) { v.x += (b.vx || 0) * dt; v.y += (b.vy || 0) * dt; v.stationVx = b.vx || 0; v.stationVy = b.vy || 0; }
   }
 }
 
@@ -304,17 +311,20 @@ export function advance(plan, st, v, b, dt) {
     }
   } else if (leg.kind === 'catch') {
     st.bumpCd -= dt;
-    const c = catchCheck(pos, { x: v.vx || 0, y: v.vy || 0 }, b);
+    const c = catchCheck(pos, { x: (v.vx || 0) + (v.stationVx || 0), y: (v.vy || 0) + (v.stationVy || 0) }, b);
     st.check = c;
     if (c.bump && st.bumpCd <= 0) {
       st.bumpCd = 2;
       st.bumps++;
-      st.catchP = Math.max(0, st.catchP - 2);
-      const a = Math.atan2(v.y - b.y, v.x - b.x);
-      v.x = b.x + Math.cos(a) * (CATCH.near + 1); v.y = b.y + Math.sin(a) * (CATCH.near + 1);
+      st.catchP = Math.max(0, st.catchP - 1);
       ev.push(['bump', st.bumps]);
     }
-    st.catchP = clamp(st.catchP + (c.zone ? dt : -dt * 0.4), 0, CATCH.need);
+    // a soft push away from the basket instead of a jump: the heli glides out and the balloon never shoves it into a roof
+    if (c.bump) {
+      const a = Math.atan2(v.y - b.y, v.x - b.x), push = (CATCH.bump - c.lat + 2) * 2.2 * dt;
+      v.driftX = (v.driftX || 0) + Math.cos(a) * push; v.driftY = (v.driftY || 0) + Math.sin(a) * push;
+    }
+    st.catchP = clamp(st.catchP + (c.zone ? dt : -dt * CATCH.drain), 0, CATCH.need);
     if (st.catchP >= CATCH.need) { ev.push(['caught']); ev.push(['leg', leg.kind]); nextLeg(st); }
   } else if (leg.kind === 'pad') {
     if (v.onGround && v.landPad && v.landPad.id === leg.pad) { ev.push(['landed', leg.why]); ev.push(['leg', leg.kind]); nextLeg(st); }

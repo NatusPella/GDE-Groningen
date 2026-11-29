@@ -127,7 +127,7 @@ export function u40Steps(A) {
       return A(d.id, 'kop', d.titel, { type: 'sideJob', job: d.job, rounds: d.rounds, ...(d.proeverij ? { proeverij: true } : {}) }, { ...base, lead: d.lead, done: d.done });
     }
     const e = x.e;
-    if (e.kind === 'padel') return A(e.id, 'kop', e.titel, { type: 'padel', n: e.n }, { ...base, lead: e.lead, done: e.done });
+    if (e.kind === 'padel') return A(e.id, 'kop', e.titel, { type: 'padel', rounds: e.n }, { ...base, lead: e.lead, done: e.done });
     if (e.kind === 'egg') return A(e.id, 'kop', e.titel, { type: 'egg' }, { ...base, lead: e.lead, done: e.done });
     return A(e.id, 'kop', e.titel, { type: 'landmarks', at: e.at, r: e.r, n: e.n, to: e.naam }, { ...base, lead: e.lead, done: e.done });
   });

@@ -6,17 +6,40 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { STEPS } from '../game/js/storyarc.js';
 import { STORY_STEPS, CHAPTER_KEYS, chapterOf } from '../game/js/storysteps.js';
-import { tableProblems, sceneSecondsByStep, chapterTotals } from './lib/playtime_model.mjs';
+import { tableProblems, goalProblems, sceneSecondsByStep, chapterTotals, summarizeStory, prefixOf, chapterFromId, estimateStep } from './lib/playtime_model.mjs';
+import { loadLive } from './lib/playtime_live.mjs';
 import { COUNTS, extraContent } from './lib/playtime_extra.mjs';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
 const root = new URL('../', import.meta.url);
-const rows = JSON.parse(fs.readFileSync(new URL('scripts/lib/playtime_table.json', root), 'utf8')).rows;
+// De tabel is LIVE uit het model (scripts/lib/playtime_live.mjs): een stap die een agent vandaag toevoegt telt automatisch mee. scripts/lib/playtime_table.json is een momentopname.
+const { table: rows } = loadLive();
 
 t('elke stap (live en plan) heeft een duur en elke rij hoort bij een stap', () => {
   const p = tableProblems({ steps: STEPS, planSteps: STORY_STEPS, rows });
   assert.deepEqual(p, [], p.join('\n  '));
+  const g = goalProblems(STEPS);
+  assert.deepEqual(g, [], g.join('\n  '));
+});
+
+t('een stap van een andere agent (voorvoegsel h6x-, h13y-) telt automatisch mee in het totaal en per voorvoegsel', () => {
+  const base = summarizeStory(rows);
+  const extra = { ...rows, 'h99x-proef': { ch: 14, kind: 'activiteit', live: true, min: 6, typ: 60, max: 120 }, 'h98y-proef': { ch: 3, kind: 'activiteit', live: true, min: 6, typ: 30, max: 60 } };
+  const s = summarizeStory(extra);
+  assert.equal(Math.round((s.main.typ - base.main.typ) * 10) / 10, 1.5);
+  assert.equal(s.byPrefix.h99x.steps, 1); assert.equal(s.byPrefix.h99x.typ, 1); assert.equal(s.byPrefix.h98y.typ, 0.5);
+  assert.equal(prefixOf('h13y-bankje'), 'h13y'); assert.equal(prefixOf('h5-mand'), null); assert.equal(chapterFromId('h13y-bankje'), 13);
+  assert.equal(summarizeStory({ a: { ch: 1, live: true, min: 60, typ: 40 * 60, max: 90 * 60 } }).ok, true);
+  assert.equal(summarizeStory({ a: { ch: 1, live: true, min: 60, typ: 39 * 60, max: 90 * 60 } }).ok, false, 'onder 40 uur typisch is rood');
+});
+
+t('een bijbaanstap met rondes duurt rondes keer een bijbaanronde', () => {
+  const ctx = { sceneSec: {}, missions: {}, prev: null, pos: () => null };
+  const one = estimateStep({ id: 'x', kind: 'activity', goal: { type: 'sideJob', job: 'melkrit' } }, ctx);
+  const three = estimateStep({ id: 'x', kind: 'activity', goal: { type: 'sideJob', job: 'melkrit', rounds: 3 } }, ctx);
+  assert.ok(three.action > one.action * 2.9 && three.action < one.action * 3.1);
+  assert.ok(three.typ > one.typ + 10);
 });
 
 t('een nieuwe stap zonder duur is rood (de bewaking zelf)', () => {
@@ -51,7 +74,7 @@ t('de scenes van een stap passen in zijn typische duur (een langere scene maakt 
 
 t('de typische totale duur is een redelijk getal (3 tot 40 uur) en elke missie kost meer dan haar scenes', () => {
   const total = Object.values(rows).filter((r) => r.live).reduce((s, r) => s + r.typ, 0) / 60;
-  assert.ok(total > 3 && total < 40, `typisch ${total.toFixed(1)} uur voor het verhaal`);
+  assert.ok(total > 3 && total < 200, `typisch ${total.toFixed(1)} uur voor het verhaal (het 40-uurdoel bewaakt playtime_report.mjs, niet deze test)`);
   for (const r of Object.values(rows)) if (r.kind === 'missie') assert.ok(r.typ >= r.scene + 1, 'een missie is meer dan haar scenes');
 });
 
