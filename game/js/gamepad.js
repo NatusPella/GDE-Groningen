@@ -153,10 +153,18 @@ function hengelHint() {
 const menuLike = (c = ctx) => c === 'menu' || c === 'osk';
 
 // Which PAD_MAPS table applies right now.
+// Een over te slaan cutscene staat in beeld (cinematics.js zet show-skip alleen bij een scène die langer is dan een knipper):
+// dan geeft A of Y Spatie, in elke situatie (controls.js PAD_MAPS.film).
+function skippableFilmUp() {
+  const c = typeof document !== 'undefined' && document.getElementById('cine');
+  return !!c && c.classList.contains('active') && c.classList.contains('show-skip');
+}
+
 function context() {
   // het schermtoetsenbord staat open: zijn eigen indeling (A typt, B wist), ook boven het menu of het wachtscherm
   if (document.documentElement.classList.contains('osk-open')) return 'osk';
   if (!started() || (hooks.menuOpen && hooks.menuOpen())) return 'menu';
+  if (skippableFilmUp()) return 'film';
   const w = world;
   if (!w) return 'foot';
   if (w.pigeonMode) return 'pigeon';

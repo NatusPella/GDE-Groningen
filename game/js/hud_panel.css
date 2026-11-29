@@ -463,7 +463,7 @@ body.cine-tint-bust:not(.gpu-screenfx) #game3d { filter: grayscale(1) brightness
 body:not(.cine-hide-hud) #cine.active .cine-skip { right: 50%; bottom: calc(14px * var(--ui, 1)); transform: translateX(50%); }
 #cine.has-sub .cine-skip { bottom: calc(var(--bar) * 0.5 + 64px * var(--ui, 1)); } /* niet over de ondertitel (#463) */
 body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * var(--ui, 1) + 64px * var(--ui, 1)); }
-#cine .cine-skip { font-family: var(--ds-font-tekst); font-size: calc(14px * var(--ui, 1)); letter-spacing: 0.3px; }
+#cine .cine-skip { font-family: var(--ds-font-tekst); font-size: max(14px, calc(14px * var(--ui, 1))); letter-spacing: 0.3px; text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-c-ink-inkt) 85%, transparent); color: var(--ds-c-creme); }
 #cine .cine-skip .hud-key { margin-right: 0; font-family: var(--ds-font-kop); letter-spacing: 1px; }
 #cine .cine-skip-ring { display: inline-block; width: 1.4em; height: 1.4em; margin-right: 0.4em; transform: rotate(-90deg); }
 #cine .cine-skip-ring circle { fill: none; stroke: color-mix(in srgb, var(--ds-c-creme) 25%, transparent); stroke-width: 3; }
