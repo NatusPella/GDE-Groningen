@@ -312,6 +312,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [LOOPBAAN-KEUZE.md](<LOOPBAAN-KEUZE.md>) | Loopbaan-keuzemomenten: ontwerp, data-laag en keuzekaart (verder, dieper of later), met wat nog niet is aangesloten. |
 | [LOOPBAAN-KEUZE-EINDRAPPORT-29-11.md](<LOOPBAAN-KEUZE-EINDRAPPORT-29-11.md>) | Eindrapport van de eerste bouwronde van de loopbaan-keuzemomenten. |
 | [LOOPBAAN-KEUZE-STATUS-29-11.md](<LOOPBAAN-KEUZE-STATUS-29-11.md>) | Stand en vervolgstappen voor de koppeling van de keuzemomenten aan story.js en het Overzicht. |
+| [LOOPBAAN-VROEG-29-11.md](<LOOPBAAN-VROEG-29-11.md>) | Vroege loopbaanstart: vanaf welk punt boeren en voetballen nu kunnen, en de vrije keuze vanaf het Loket (M03) met regels, economie en Samen spelen. |
 | [LOOPBAAN-TRIGGER-RAPPORT-29-11.md](<LOOPBAAN-TRIGGER-RAPPORT-29-11.md>) | Rapport van de trigger van de loopbaankeuze in story.js: wat er gekoppeld is en wat nog volgt (bedrijfsmomenten). |
 | [OPENING-DUBBEL-29-11.md](<OPENING-DUBBEL-29-11.md>) | Waarom de opening dubbel speelde en de stem werd afgekapt: tijdlijn voor en na, oorzaken, reparaties en wat niet beluisterd is. |
 | [AUDIO-BUDGET-28-11.md](<AUDIO-BUDGET-28-11.md>) | Audio-opslag en laadbudget: gemeten stand (299 MB, 4.896 stemclips), doorrekening naar 40 en 80 uur, budgetten voor web, installatie en laadlast, en de uitkomst (mp3-terugval op het web tot ca. 53 uur). |
