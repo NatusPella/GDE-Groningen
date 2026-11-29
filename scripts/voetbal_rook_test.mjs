@@ -92,13 +92,15 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   assert.equal(window.__voetbal.start === undefined, false);
   assert.ok(window.__voetbal.menu(), 'het keuzescherm opent');
   assert.ok(VOETBAL.active() && !w.voetbalGame, 'tijdens het keuzescherm loopt er nog geen wedstrijd');
-  pressed.add('2'); VOETBAL.update(dt, w); // competitie aan
-  pressed.add('3'); VOETBAL.update(dt, w); // een andere vorming
-  pressed.add('4'); VOETBAL.update(dt, w); // een andere speelstijl
-  pressed.add('5'); VOETBAL.update(dt, w); // kort
+  // de startflow (footballkickoffflow.js): de eerste 0,35 s telt niets, dan Aanpassen (1) > soort (1) > competitie (3), speeltijd (2) > kort (1), vorming (3) > 4-3-3 (2), speelstijl (4) > aanvallend (3)
+  const druk = (k) => { pressed.add(k); w.time += dt; VOETBAL.update(dt, w); };
+  for (let i = 0; i < 30; i++) { w.time += dt; VOETBAL.update(dt, w); }
+  for (const k of ['1', '1', '3', '2', '1', '3', '2', '4', '3']) druk(k);
+  druk('backspace'); // terug naar de kaart
   const v = window.__voetbal.voorkeur();
   assert.deepEqual([v.modus, v.formaat], ['competitie', 'groot']); assert.equal(v.duur, 'kort'); assert.equal(v.vorming, '4-3-3'); assert.equal(v.stijl, 'aanvallend');
-  pressed.add('f'); VOETBAL.update(dt, w);
+  druk('f'); // Aftrap (de eerste keer eerst de uitleg van de besturing: nog eens Aftrap)
+  if (!w.voetbalGame) druk('f');
   assert.ok(w.voetbalGame && w.voetbalGame.sim.formaat === 'groot' && w.voetbalGame.comp, 'de competitiewedstrijd begint op het grote veld');
   assert.equal(w.voetbalGame.sim.spelers.length, 22); assert.equal(w.voetbalGame.sim.tac[0].vorming, '4-3-3');
   assert.equal(sc.getScene().children.length >= 4 + 22, true, 'tweeëntwintig spelers in de scene');
