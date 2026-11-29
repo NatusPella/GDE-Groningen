@@ -143,6 +143,7 @@ import { setMarkerCamera, setMarkerEnv, disposeWorldMarker3D } from './worldmark
 import { OUTLINE_MAT } from './pixelart3d.js';
 import { createSkyUniforms, buildSkyDome, createEnvironmentUpdater, setStarOpacity, setStarShare, SKY_HORIZON } from './sky3d.js';
 import { computeLighting, dayState } from './daynight.js';
+import { fanLookFor, NEAR_HORECA_M } from './fansjaal.js';   // fans met de groen-witte stadssjaal op wedstrijddagen
 import { shadowSoftness } from './sunrules.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { pedRole, npcLook } from './clothing.js';
@@ -2663,13 +2664,21 @@ function pedOutfitOpts(p, world) {
   return { role: p._role, outfitCtx: p._outfitCtx };
 }
 
+// De stadssjaal op een wedstrijddag (fansjaal.js): deterministisch uit het zaad van de voorbijganger, de speldag, het uur en de plek.
+function fanLook(p, world) {
+  if (!world || !world.calendar) return null;
+  let horeca = false;
+  const list = world.map && world.map.meta && world.map.meta.horeca;
+  if (list) for (let i = 0; i < list.length && !horeca; i++) horeca = Math.hypot(list[i].x - p.x, list[i].y - p.y) < NEAR_HORECA_M;
+  return fanLookFor(p._lookSeed, { day: world.calendar.day, hour: dayState(world).hour, x: p.x, y: p.y, horeca });
+}
 // Een gewone voorbijganger als modulaire mens: de kleding volgt de rol van de buurt en het uur (clothing.js, zoals bij het eigen model),
 // het geslacht volgt de verre menigte (sd & 1), lengte en bouw het zaad.
-function pedModularAppearance(p, outfit, sd, skin) {
+function pedModularAppearance(p, outfit, sd, skin, world) {
   const female = (sd & 1) === 1, base = { seed: sd, skin, variant: female ? 'female' : 'male', vary: true, skinVary: !p.skin };
   if (!outfit) return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : null };
   const n = npcLook(p._lookSeed, outfit.role, { ...(outfit.outfitCtx || {}), hair: true, body: true, old: hashOld(sd) }, {});
-  return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: n.hair, hairStyle: n.hairStyle, body: n.body, look: { ...n.look, age: hashOld(sd) ? 'old' : n.look.age } };
+  return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: n.hair, hairStyle: n.hairStyle, body: n.body, look: { ...n.look, ...fanLook(p, world), age: hashOld(sd) ? 'old' : n.look.age } };
 }
 const hashOld = (sd) => ((Math.sin(sd * 12.9898 + 23 * 78.233) * 43758.5453) % 1 + 1) % 1 < 0.2;
 
@@ -2685,7 +2694,7 @@ function buildPedActor(p, world) {
     const sd = Math.floor(p._lookSeed * 7), skin = p.skin ? colorFromHex(p.skin) : 0xe0b48a;
     const q = p.isCop ? buildModularFromAppearance({ cop: true, skin, seed: sd, variant: sd % 5 === 0 ? 'female' : 'male' })
       : p.look ? buildModularFromAppearance({ shirt: p.clothing ? colorFromHex(p.clothing) : 0x6a6a6a, skin, seed: sd, variant: p.look.variant || p.variant || (sd & 1 ? 'female' : 'male'), hairStyle: p.look.hairStyle, look: p.look })
-      : buildModularFromAppearance(pedModularAppearance(p, outfit, sd, skin));
+      : buildModularFromAppearance(pedModularAppearance(p, outfit, sd, skin, world));
     if (q) { q.userData.lookSeed = p._lookSeed; addBlobShadow(q, 0.85, 0.85); if (p.carry) attachCarry(q, p.carry); return enableShadows(q, false); }   // lookSeed = de sleutel van houdingen (setPedPose) en de lijn van de hondenuitlater, zoals bij het eigen model   // dragen en wapens: modularpeople.js modularHoldPose, modularHandSocket
   }
   const mesh = buildPersonActor(p.clothing ? colorFromHex(p.clothing) : 0xcaa46a, p.skin ? colorFromHex(p.skin) : 0xe0b48a, p.look ? { seed: p._lookSeed, look: p.look } : outfit ? { seed: p._lookSeed, ...outfit } : { seed: p._lookSeed });
