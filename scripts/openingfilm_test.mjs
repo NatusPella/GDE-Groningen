@@ -162,4 +162,55 @@ assert.ok(im.includes('(m[2] ? l.dur : 0)'), 'de tijdnotatie L<n>E (einde van de
   assert.ok(cine.includes('(active.realtime ? wallDt : dt)') && !cine.includes('Math.max(dt, wallDt)'), 'de filmklok is de muurklok (geen max van twee metingen)');
   assert.ok(cine.includes('active.skippable && active.t > 0.5'), 'een verse spatie slaat pas na 0,5 s over');
 }
+// 29-11 (c2-raam en c2-kom zagen er raar uit): gedrag van de regie in openingraam.js, op een straat in elke richting (de echte straat draait)
+{
+  const R = await import('../game/js/openingraam.js');
+  const hit = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
+  for (let deg = 0; deg < 360; deg += 30) {
+    const a = (deg * Math.PI) / 180, hf = { x: Math.cos(a), y: Math.sin(a) }, hn = { x: -hf.y, y: hf.x };
+    const home = { x: 1300, y: -800 };
+    const o = { x: home.x + hf.x * 3 - hn.x * 6.4, y: home.y + hf.y * 3 - hn.y * 6.4 };
+    const eye = { x: home.x + hn.x * R.RAAM_EYE_OFFSET, y: home.y + hn.y * R.RAAM_EYE_OFFSET };
+    const L = R.raamLayout({ attic: eye, hf, hn, o, gz: 0 });
+    for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+      const cam = L.camAt(u);
+      // de camera hangt niet in de kiosk of in de man, en kijkt niet door de kiosk heen (afstand tot beide groot genoeg)
+      assert.ok(!hit(cam.position, L.kiosk, 3) && !hit(cam.position, L.man, 3), `camera te dicht bij kiosk of man (${deg} graden, u ${u})`);
+      // de kiosk (midden en luik met stikker), de man (voeten en hoofd) zitten ruim in het kader, tussen de balken
+      for (const [naam, pt] of [['kiosk', { ...L.kiosk, z: 1.2 }], ['stikker', L.sticker], ['man hoofd', { ...L.man, z: 1.9 }], ['man voeten', { ...L.man, z: 0 }]]) {
+        assert.ok(R.inFrame(cam, pt, { margin: 0.12 }), `${naam} valt uit het kader (${deg} graden, u ${u})`);
+      }
+      // de raamrand: de stikker en de man liggen binnen de opening van de rand (de rand dekt ze niet af)
+      const op = R.frameOpening(cam.fov);
+      for (const pt of [L.sticker, { ...L.man, z: 1.9 }, { ...L.man, z: 0 }]) {
+        const q = R.project(cam, pt);
+        assert.ok(Math.abs(q.x) * op.visW < op.halfW && Math.abs(q.y) * op.visH / R.LETTERBOX_VISIBLE < op.halfH / 0.92 * 1.0, 'stikker of man achter de raamrand');
+      }
+    }
+    // de man staat naast de kiosk en niet voor de stikker: gezien vanaf de camera dekt hij de stikker niet af
+    const c = L.camAt(0.5), qs = R.project(c, L.sticker), qm = R.project(c, { ...L.man, z: 1.4 });
+    assert.ok(Math.abs(qs.x - qm.x) > 0.1, `de man staat voor de stikker (${deg} graden)`);
+    // de raamrand zit tussen de camera en de straat (0,9 m voor de lens, buiten het cameravlak van 0,5 m)
+    assert.ok(Math.abs(Math.hypot(L.frame.x - L.frame.eye.x, L.frame.y - L.frame.eye.y, L.frame.z - L.frame.eye.z) - R.RAAM_FRAME_DIST) < 1e-9 && R.RAAM_FRAME_DIST > 0.5);
+    // de camera hangt boven de weg, niet in een pand: de stemming is ook de eis dat scene3d hem anders over het dak tilt
+    assert.ok(R.RAAM_EYE_OFFSET < 8, 'de camera staat boven de weg, niet boven de huizen');
+  }
+  // belichting: de ochtendstemming laat een donkere dageraadstemming nooit onder de ondergrens van het invullicht
+  const donker = { hemiI: 0.2, sat: 0.5 };
+  R.morningMood((L) => { L.hemiI *= 1.1; })(donker);
+  assert.ok(donker.hemiI >= R.MORNING_FILL.floor && donker.sat >= 0.98, 'het licht van c2-raam blijft boven de ondergrens');
+  const helder = { hemiI: 1.0, sat: 1 };
+  R.morningMood((L) => { L.hemiI *= 1.1; })(helder);
+  assert.ok(helder.hemiI > 1.5, 'een heldere stemming krijgt het invullicht erbovenop');
+  // c2-kom: de telefoon en Tessa (zittend en staand) staan in het kader van de breed-camera en de spreek-camera, buiten tafel en stoelen
+  const kit = { phone: { u: -0.46, v: -0.3 }, tableH: 0.77, anita: { u: -0.82, v: 0 } };
+  const K = (c) => ({ x: c.u, y: c.v, z: c.h });
+  const wide = { position: K(R.KOM_WIDE.pos), lookAt: K(R.KOM_WIDE.look), fov: R.KOM_WIDE.fov };
+  assert.ok(R.inFrame(wide, { x: kit.phone.u, y: kit.phone.v, z: kit.tableH }, { margin: 0.1 }), 'de telefoon staat in het kader van c2-kom');
+  assert.ok(R.inFrame(wide, { x: kit.anita.u, y: kit.anita.v, z: 1.14 }, { margin: 0.1 }), 'Tessa (hoofd, zittend) staat in het kader van c2-kom');
+  assert.ok(R.KOM_WIDE.pos.h > kit.tableH + 0.5 && R.KOM_SPEAK.pos.h > kit.tableH + 0.5, 'de camera van c2-kom hangt boven de tafel, niet in de tafel');
+  const speak = { position: K(R.KOM_SPEAK.pos), lookAt: { x: kit.anita.u + 0.1, y: kit.anita.v - 0.5, z: 1.6 + R.KOM_SPEAK.headLift }, fov: R.KOM_SPEAK.fov };
+  assert.ok(R.inFrame(speak, { x: kit.anita.u + 0.1, y: kit.anita.v - 0.5, z: 1.6 }, { margin: 0.1 }), 'Tessa (hoofd, staand met de telefoon) staat in het kader van c2-kom');
+  assert.ok(im.includes('openingraam.js') && im.includes('frameAt(ps)'), 'intromontage gebruikt de regie van openingraam.js');
+}
 console.log(`openingfilm_test: ok (geschat ${d.toFixed(1)} s, ${SEQUENCE.length} geënsceneerde shots, keuken ${dir.stats.shots} geregisseerde shots)`);

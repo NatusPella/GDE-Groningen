@@ -5,11 +5,11 @@
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (u) => u * u * (3 - 2 * u);
 
-export const RAAM_FOV = 32;
+export const RAAM_FOV = 34;
 export const RAAM_CAM_HEIGHT = 7; // m boven de straat: de hoogte van het zolderraam
 export const RAAM_EYE_OFFSET = 6.6; // m uit het midden van de straat naar de huizen toe: boven de weg, nooit boven een gebouw (scene3d.js guardCinematicCamera tilt een camera boven een pand over het dak)
 export const KIOSK_HATCH = 1.3; // m van het midden van de kiosk tot de luikkant
-export const RAAM_SWAY = 1.2; // m langs de straat in het hele shot (de dolly; het raam staat vast in de wereld)
+export const RAAM_SWAY = 0.8; // m langs de straat in het hele shot (de dolly; de raamrand beweegt mee met de camera)
 export const RAAM_FRAME_DIST = 0.9; // m voor de camera (het cameravlak staat op 0,5 m: nooit dichterbij)
 // het kader van het beeld: de zwarte balken van de film laten 78 % van de hoogte over
 export const LETTERBOX_VISIBLE = 0.78;
@@ -31,12 +31,16 @@ export function raamLayout({ attic, hf, hn, o, gz }) {
       fov: RAAM_FOV,
     };
   };
-  // het raam staat vast: de rand zit RAAM_FRAME_DIST voor de camera op het midden van het shot
-  const mid = camAt(0.5);
-  const dx = mid.lookAt.x - mid.position.x, dy = mid.lookAt.y - mid.position.y, dz = mid.lookAt.z - mid.position.z;
-  const len = Math.hypot(dx, dy, dz);
-  const frame = { x: mid.position.x + (dx / len) * RAAM_FRAME_DIST, y: mid.position.y + (dy / len) * RAAM_FRAME_DIST, z: mid.position.z + (dz / len) * RAAM_FRAME_DIST, eye: mid.position };
+  // de raamrand zit aan de camera vast: hij zit RAAM_FRAME_DIST recht voor de lens (een wereldvaste rand schuift bij elke camerabeweging uit beeld)
+  const frame = frameAt(camAt(0.5));
   return { sticker, man, look, camAt, frame, kiosk: { x: o.x, y: o.y, z: gz }, ground: gz };
+}
+
+// De plek van de raamrand voor een camerapositie: RAAM_FRAME_DIST recht voor de lens; eye = de camera zelf.
+export function frameAt(cam, dist = RAAM_FRAME_DIST) {
+  const dx = cam.lookAt.x - cam.position.x, dy = cam.lookAt.y - cam.position.y, dz = cam.lookAt.z - cam.position.z;
+  const len = Math.hypot(dx, dy, dz) || 1;
+  return { x: cam.position.x + (dx / len) * dist, y: cam.position.y + (dy / len) * dist, z: cam.position.z + (dz / len) * dist, eye: cam.position };
 }
 
 // Een punt (x, y, z) in het beeld: { x, y } in -1..1 (y omhoog) of null als het achter de camera ligt. aspect = breedte / hoogte van het beeld.

@@ -36,7 +36,7 @@ import { hidePigeonSpots } from './pigeonspots.js'; // the blue pigeon-spot badg
 import { DECOR_MAKERS, shadowDisc, disposeModel } from './storyprops.js';
 import { jumpsFromStops, stopsFromStart } from './cutscenewarm.js';
 import { KEYS } from './storagekeys.js';
-import { raamLayout, frameOpening, morningMood, RAAM_FOV, RAAM_FRAME_DIST, RAAM_EYE_OFFSET, KOM_WIDE, KOM_SPEAK } from './openingraam.js';
+import { raamLayout, frameAt, frameOpening, morningMood, RAAM_FOV, RAAM_FRAME_DIST, RAAM_EYE_OFFSET, KOM_WIDE, KOM_SPEAK } from './openingraam.js';
 import { TABLE_SIT } from './cutscenemodels.js';
 import { BIRDS, makeBirds, scatterBirds, updateBirds } from './birds.js';
 import { setIntroPlaying } from './trailerstate.js';
@@ -1538,7 +1538,9 @@ function buildShots(w, film = false) {
     // from the attic window, a slow sway along the street (the window stays put), looking across at the kiosk, the man and the sticker
     cams: [[0, (u, t, s) => {
       const c = s.lay.camAt(u);
-      return pose(c.position, c.lookAt, c.fov, t, 0.006);
+      const ps = pose(c.position, c.lookAt, c.fov, t, 0.006);
+      if (s.frame) { const f = frameAt(ps); s.frame.position.set(f.x, f.z, f.y); s.frame.lookAt(ps.position.x, ps.position.z, ps.position.y); }
+      return ps;
     }]],
   }, morningMood(dawnMood));
   // her phone buzzes on the table: "Kom. Werk."
