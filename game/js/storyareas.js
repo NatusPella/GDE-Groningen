@@ -12,6 +12,7 @@
 // Samen spelen: de gebieden zijn van wie het spel opende (de wereld). Voortgang en beloning zijn per speler (#429); een gast
 // ziet het gebied waar hij loopt gewoon in de wereld van de host. Niets hiervan wordt opgeslagen of over het net gestuurd.
 import { wgsToWorld } from './rdnew.js';
+import { FLAT_AT } from './flat_location.js';
 
 // Een punt verder dan dit van elke plek van een gebied hoort nergens bij: open land zonder gebied.
 export const MAX_REIKWIJDTE = 14000;
@@ -75,7 +76,7 @@ const GEBIEDEN = [
     sfeer: 'Studenten, fietsen, markt, bureaucratie en terrassen, met de Martinitoren boven alles. Snel, dichtbij en gelaagd.',
     muzieklaag: { id: 'stad', toon: 'levendig, fietsbel en terras' },
     plekken: [
-      { id: 'tammo-flat', naam: 'De flat van Tammo', soort: 'thuis', at: [53.2412, 6.5326], wat: 'Thuis: keuken, trap en raam op de straat (Paddepoel)' },
+      { id: 'tammo-flat', naam: 'De flat van Tammo', soort: 'thuis', at: FLAT_AT, wat: 'Thuis: keuken, trap en raam op de straat (Paddepoel)' },
       { id: 'het-loket', naam: 'Het Loket', soort: 'kantoor', at: [53.2189, 6.5687], wat: 'Jelles verzonnen loketten; hoorbaar via brieven en omroepen' },
       { id: 'grote-markt', naam: 'Grote Markt en Martinitoren', soort: 'plein', at: [53.2192, 6.5669], wat: 'Het centrum waar alles samenkomt' },
       { id: 'euroborg', naam: 'De Euroborg', soort: 'stadion', at: [53.2063, 6.5876], wat: 'Hoogste niveau van de voetballijn (de club heeft een verzonnen naam)' },

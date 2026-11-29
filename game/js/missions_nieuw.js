@@ -14,6 +14,7 @@ import { applyPlekFix } from './missionplace.js';
 import { applyAkte3 } from './missions_akte3.js'; // AAA akte 3: kaarten, wachtfiguren, aankleding
 import { applyAkte34 } from './akte34_beats.js'; // AAA akte 3 en 4, tweede laag: openingsbeeld, beats, nasleep
 import { applyAkte45 } from './missions_akte45.js'; // AAA akte 4 en 5: kaarten, wachtfiguren, aankleding
+import { BEREND_BAKKIE } from './berend_bakkie.js';
 import { applyAkte12 } from './missions_akte12.js'; // AAA akte 1 en 2: aankleding bij start en doel
 
 // A spot in the province by latitude/longitude plus metres east/south (province roads are not in the city map: no road snapping).
@@ -139,6 +140,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       reward: 200,
       scratchFine: 0.5,
       vehicleName: 'Berends bakkie',
+      vehicleModel: { ...BEREND_BAKKIE }, // dezelfde bestelbus als de prop in de scène (#1437)
       destName: 'het Boterdiep',
       stunt: { center: { x: 168.69, y: 70.04 }, radius: 46, target: 1500, shield: 30, regels: 'm01' },
       // AAA akte 1: de regelkaart bij het begin (het doel, dan de tijd, dan de twee delen) en na de stunt een zin over het tweede deel

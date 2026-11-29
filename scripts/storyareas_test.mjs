@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import * as SR from '../game/js/storyareas.js';
 import * as GR from '../game/js/grenzen.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
+import { FLAT_AT } from '../game/js/flat_location.js';
 import { VAK_IDS } from '../game/js/loopbaan.js';
 import { STEPS, CHARACTERS } from '../game/js/storyarc_nieuw.js';
 
@@ -123,10 +124,17 @@ t('geen winter en geen echt merk in de speltekst van de gebieden; altijd zomer',
   for (const w of ['winter', 'sneeuw', 'vorst', 'albert heijn', 'jumbo', 'hema', 'mcdonald', 'coca']) assert.ok(!tekst.includes(w), 'verboden woord: ' + w);
 });
 
-t('de module is puur: geen DOM, geen opslag, geen netwerk, geen THREE; alleen rdnew.js als import', () => {
+t('de module is puur: geen DOM, geen opslag, geen netwerk, geen THREE; alleen rdnew.js en flat_location.js als import', () => {
   const src = fs.readFileSync(path.join(ROOT, 'game', 'js', 'storyareas.js'), 'utf8').split('\n').filter((r) => !r.startsWith('//')).join('\n');
   for (const w of ['document', 'window', 'localStorage', 'fetch(', 'XMLHttpRequest', 'THREE', 'require(']) assert.ok(!src.includes(w), 'niet puur: ' + w);
-  assert.deepEqual([...src.matchAll(/^import .* from '(.+)';/gm)].map((m) => m[1]), ['./rdnew.js']);
+  assert.deepEqual([...src.matchAll(/^import .* from '(.+)';/gm)].map((m) => m[1]), ['./rdnew.js', './flat_location.js']);
+});
+
+t('tammo-flat ligt op de flat van het spel (FLAT_AT), niet in het echte Paddepoel (#1430)', () => {
+  const p = SR.placeInfo('tammo-flat');
+  assert.deepEqual(p.at, FLAT_AT);
+  const [fx, fy] = wgsToWorld(FLAT_AT[0], FLAT_AT[1]);
+  assert.ok(Math.hypot(p.x - fx, p.y - fy) < 1, 'plek valt samen met de flat');
 });
 
 console.log(`${n - fails}/${n} geslaagd`);

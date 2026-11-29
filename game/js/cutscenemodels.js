@@ -9,11 +9,12 @@
 
 import { DIEREN } from './dierenregister.js';
 import { CUTSCENE_PROPS } from './propregister.js';
+import { BEREND_BAKKIE } from './berend_bakkie.js';
 
 export const PROP_SOURCES = {
   auto: { vehicle: 'escort' },                      // de Escapade (HERO_CAR_MODEL)
   bestelbus: { vehicle: 'van', color: '#e8e6e0' },
-  bakkie: { vehicle: 'van', color: '#5a6b3a' },     // Berends bakkie: de bestelbus in zijn kleur
+  bakkie: { vehicle: 'van', model: { ...BEREND_BAKKIE } }, // Berends bakkie: hetzelfde model als het missievoertuig van M01 (berend_bakkie.js, #1437)
   trekker: { vehicle: 'tractor' },
   politie: { vehicle: 'police' },
   fiets: { vehicle: 'bike' },

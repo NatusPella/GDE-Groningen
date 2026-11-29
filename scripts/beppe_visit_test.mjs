@@ -231,5 +231,14 @@ ok(insideRoom(0, 0) && !insideRoom(5, 0) && !insideRoom(0, 4.5), 'binnen/buiten'
   ok(!/Oma Trijntje/.test(all.join(' ')), 'Beppe is een ander personage dan Oma Trijntje: nergens verward');
 }
 
+// #1436: de melding, het stapdoel en de stapregel van N3 noemen dezelfde plek: de westkant, buiten de stad (bijbel-28-11: binnen de provinciegrens)
+{
+  const n3 = STEPS.find((s) => s.id === 'N3');
+  ok(n3 && n3.goal && n3.goal.at, 'N3 heeft een reisdoel met plek');
+  ok(!/Visvliet/.test([INVITE.text, INVITE.card.body, OPEN.sub].join(' ')), 'de melding noemt geen Visvliet (dat is een andere plek dan het doel van N3)');
+  ok(/westkant/.test(INVITE.text) && /west/.test(String(n3.lead && n3.lead[1])), 'melding en stapregel zeggen allebei: de westkant');
+  ok(n3.goal.at[1] < 6.56, 'het doel van N3 ligt ten westen van het centrum (lon < 6.56)');
+}
+
 console.log(bad ? `beppe_visit_test: ${bad} van ${n} mislukt` : `beppe_visit_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);

@@ -1,6 +1,7 @@
 // Het voertuig na een scène (29-11): na de intro zit de speler in het missievoertuig, het oude voertuig staat geparkeerd,
 // een gast hangt niet in het oude voertuig, een stap zonder regel doet niets, een vervangende scène telt niet.
 //   node scripts/scenevehicle_test.mjs
+import './node3d.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,5 +50,16 @@ for (const [stap, regels] of Object.entries(V.NA_SCENE)) {
 // geen regel: oude stappen en saves doen niets
 ok(V.regelVoor('M02') === null && V.regelVoor('onbekend') === null, 'een stap zonder regel doet niets');
 V.armNaScene(null); ok(V.wachtOpScene() === false, 'zonder regel wacht er niets');
+// #1437: Berends bakkie is in de scène en in de missie hetzelfde voertuig (berend_bakkie.js)
+{
+  const { PROP_SOURCES } = await import(pathToFileURL(path.join(ROOT, 'game/js/cutscenemodels.js')).href);
+  const { BEREND_BAKKIE } = await import(pathToFileURL(path.join(ROOT, 'game/js/berend_bakkie.js')).href);
+  const { buildNieuwDefs } = await import(pathToFileURL(path.join(ROOT, 'game/js/missions_nieuw.js')).href);
+  const stubMap = { roadsNear: () => [], walkNear: () => [], groundHeightAt: () => 0, openSpotNear: (x, y) => ({ x, y }) };
+  const spot = (x, y) => ({ x, y, road: null });
+  const m01 = buildNieuwDefs({ map: stubMap, walk: spot, drive: spot, models: {} }).find((d) => d.label === 'Nul krassen, vijftienhonderd punten');
+  ok(!!m01 && !!m01.vehicleModel, 'M01 heeft een vaste voertuigdefinitie');
+  ok(JSON.stringify(PROP_SOURCES.bakkie.model) === JSON.stringify(BEREND_BAKKIE) && JSON.stringify(m01.vehicleModel) === JSON.stringify(BEREND_BAKKIE), 'scene-prop en missievoertuig gebruiken dezelfde definitie (model en kleur)');
+}
 console.log(fails ? `scenevehicle_test: ${fails} van ${n} mislukt` : `scenevehicle_test: ${n}/${n} ok`);
 process.exit(fails ? 1 : 0);
