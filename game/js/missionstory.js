@@ -32,6 +32,7 @@ import './cutscenes_akte5.js';
 import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
 import './cutscenes_h7h10.js';
+import './cutscenes_u40_loopbanen.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
 import { hoofdspeler } from './players.js';
