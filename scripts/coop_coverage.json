@@ -800,6 +800,7 @@
     "bootinterieur*",
     "businterieur*",
     "treininterieur",
+    "trainpassengers",
     "binnenset",
     "realset*",
     "roomspec",

@@ -7,7 +7,9 @@
 // zolang je binnen bent. railway3d.js roept syncTreinInterieur aan.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, markShared } from './pixelart3d.js';
-import { trainLayout, passengers, driverEye, WALL_Z, DOOR_W, AISLE, GANGWAY, raamband } from './treinlayout.js';
+import { trainLayout, passengers, paxFillAt, driverEye, WALL_Z, DOOR_W, AISLE, GANGWAY, raamband } from './treinlayout.js';
+import { modularReady } from './modularpeople.js';
+import { bakedPassengerGeometry } from './trainpassengers.js';
 import { gastTreinVan } from './cooptrein.js'; // de conducteur die als gast door de trein loopt (#492)
 
 const FLOOR = 0x2b2f36, RUNNER = 0x3b4a5c, WALL = 0xd9d7cf, CEIL = 0xeceae3, SEAT = 0x2f5d8a, SEAT_DARK = 0x233f5d, POLE = 0xe5b800, DESK = 0x2a2e35, TRIM = 0x8a8f98;
@@ -213,9 +215,12 @@ function doorLeafGeometry(cfg, cl) {
 }
 
 // Reizigers: een zittende of staande figuur per plek, in een gemeenschappelijke geometrie per wagen en zaadje.
-export function buildPassengerGeometry(cl, seed) {
-  const pax = passengers(cl, seed);
+export function buildPassengerGeometry(cl, seed, fill) {
+  const pax = passengers(cl, seed, fill);
   if (!pax.seated.length && !pax.standing.length) return null;
+  // echte mensen (trainpassengers.js); de blokfiguren hieronder zijn alleen de terugval zolang de rigs niet geladen zijn
+  const baked = bakedPassengerGeometry(pax, cl.floorY);
+  if (baked) return baked;
   const B = new GeoBuilder(1);
   const f = cl.floorY;
   for (const p of pax.seated) {
@@ -263,11 +268,12 @@ function buildInterior(group, cfg, seg, cl, seed) {
   return st;
 }
 
-function setPassengers(st, cl, seed) {
-  if (st.paxSeed === seed) return;
-  st.paxSeed = seed;
+function setPassengers(st, cl, seed, fill) {
+  const real = modularReady();
+  if (st.paxSeed === seed && st.paxFill === fill && st.paxReal === real) return;
+  st.paxSeed = seed; st.paxFill = fill; st.paxReal = real;
   if (st.pax) { st.interior.remove(st.pax); st.pax.geometry.dispose(); st.pax = null; }
-  const g = buildPassengerGeometry(cl, seed);
+  const g = buildPassengerGeometry(cl, seed, fill);
   if (!g) return;
   st.pax = new THREE.Mesh(g, materials()[0]);
   st.pax.frustumCulled = false;
@@ -302,6 +308,8 @@ export function syncTreinInterieur(view, t, world, dt) {
   view.deurDoel = target;
   view.deurOpen += (target - view.deurOpen) * Math.min(1, dt * 3.2);
   if (view.paxSeed === undefined) view.paxSeed = 11 + (Math.floor(t.c) % 97);
+  const fill = paxFillAt(typeof world.clock === 'number' ? world.clock : 12);
+  t.coopPaxFill = fill;
   t.coopPaxSeed = view.paxSeed; // de conducteur ziet dezelfde reizigers als hij controleert (#492)
   view.cars.forEach((group, i) => {
     let st = states.get(group);
@@ -313,7 +321,7 @@ export function syncTreinInterieur(view, t, world, dt) {
     if (!st) st = buildInterior(group, t.cfg, t.cars[i].seg, cl, view.paxSeed);
     st.interior.visible = true;
     showShell(group, st, true);
-    setPassengers(st, cl, view.paxSeed + i * 31);
+    setPassengers(st, cl, view.paxSeed + i * 31, fill);
     const open = view.deurOpen;
     for (const d of st.doors) d.mesh.position.x = d.x + d.half * (DOOR_W / 4 + 0.62 * open);
   });

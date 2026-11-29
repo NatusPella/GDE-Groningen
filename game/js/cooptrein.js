@@ -243,7 +243,7 @@ export function gastControleer(world) {
   const cl = trainLayout(t.cfg)[walk.car];
   if (!cl) return false;
   const seed = reizigerSeed(t, walk.car);
-  const pax = passengers(cl, seed).seated;
+  const pax = passengers(cl, seed, t.coopPaxFill).seated;
   const st = world.trainControle || (world.trainControle = beginControle(seed + 7));
   // een halte wisselt de reizigers: het zaadje verandert en de teller begint schoon, zonder de rust te omzeilen
   if (st.seed !== ((seed + 7) >>> 0)) reset(st, seed + 7);
