@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { adoptSetLight } from './setlights.js';
 import { canvasTex as sharedCanvasTex } from './canvastex.js';
+import { KIT_FLOOR_LIFT } from './storyfacades.js';
 
 // #950: het kantoor van Wiebelwerk, voor het gesprek met de accountmanager (M18).
 // De scène stond in een weiland omdat het doelpunt een schatting op de kaart was;
@@ -34,7 +35,9 @@ function wallTex() {
 
 function floorTex() {
   const t = canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#0f5c30'; g.fillRect(0, 0, w, h);
+    // carpet, not a green field: a bright green floor read as grass on the floor (owner report 29-11); the house green stays as a thin stripe
+    g.fillStyle = '#4b5561'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1e9e56'; g.fillRect(0, h - 14, w, 6);
     g.strokeStyle = 'rgba(12, 20, 14, 0.35)'; g.lineWidth = 2;
     for (let y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     g.fillStyle = 'rgba(255, 255, 255, 0.05)';
@@ -83,7 +86,7 @@ export function buildOffice(x, y, z) {
   const ceil = keep(new THREE.MeshBasicMaterial({ color: 0x2c3034, side: THREE.BackSide }));
   const floorMat = keep(new THREE.MeshStandardMaterial({ map: keep(floorTex()), roughness: 0.85, side: THREE.BackSide }));
   const room = new THREE.Mesh(keep(new THREE.BoxGeometry(W, H, D)), [glass, wall, ceil, floorMat, wall, wall]);
-  room.position.y = H / 2;
+  room.position.y = H / 2 + KIT_FLOOR_LIFT; // the floor lies above the ground: at the same height the grass of the lawn came through it
   group.add(room);
 
   // glazen wand aan de +u-kant: stijlen en een deur, zodat het een kantoor is
@@ -191,7 +194,7 @@ function serverWallTex() {
 
 function serverFloorTex() {
   const t = canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#0f5c30'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#4a5057'; g.fillRect(0, 0, w, h); // grey tiles (a green floor read as grass, owner report 29-11)
     g.strokeStyle = 'rgba(0, 0, 0, 0.35)'; g.lineWidth = 2;
     for (let y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
@@ -231,7 +234,7 @@ export function buildServerRoom(x, y, z) {
   const ceil = keep(new THREE.MeshBasicMaterial({ color: 0x252b30, side: THREE.BackSide }));
   const floorMat = keep(new THREE.MeshStandardMaterial({ map: keep(serverFloorTex()), roughness: 0.9, side: THREE.BackSide }));
   const room = new THREE.Mesh(keep(new THREE.BoxGeometry(W, H, D)), [wall, wall, ceil, floorMat, wall, wall]);
-  room.position.y = H / 2;
+  room.position.y = H / 2 + KIT_FLOOR_LIFT; // the floor lies above the ground: at the same height the grass of the lawn came through it
   group.add(room);
 
   // twee rijen serverrekken met knipperende ledjes, in de lengterichting van de hal
