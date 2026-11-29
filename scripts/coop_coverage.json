@@ -1099,6 +1099,27 @@
    "prio": "-"
   },
   {
+   "id": "luchtverkeer-ambient",
+   "naam": "Ambient luchtverkeer (kisten bij Eelde, jets, zweefvliegtuigen)",
+   "groep": "Wereld",
+   "modules": [
+    "ambientaircraft*"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Een gast ziet dezelfde toestellen op dezelfde plek: de vluchten volgen vast uit de spelklok, er gaat geen bericht over het netwerk.",
+   "beloning": "Geen beloning en geen voortgang: alleen sfeer.",
+   "wegval": "Niets om te herstellen: alles volgt uit de klok, een gast die later aansluit ziet meteen de juiste stand.",
+   "test": [
+    "scripts/ambient_aircraft_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Ambient luchtverkeer (29-11)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "tijd",
    "naam": "Tijd, slapen, pauzeren en laden",
    "groep": "Wereld",

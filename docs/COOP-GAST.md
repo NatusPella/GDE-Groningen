@@ -860,3 +860,8 @@ Elke speler zit lokaal op zijn eigen plek; de bezetting is van de wereld van de 
 - Snapshot: vlag 64 in de spelervlaggen (`sit`); de stoelbyte draagt dan de zithoogte in cm, 1 tot 127 (alleen te voet; bit 0x80 blijft uit, want dat is de bovenlijfactie). Zitten en een bovenlijfactie sluiten elkaar uit: wie zit, stuurt geen laag-actie en de ontvanger zet hem op 0. Bitindeling: commentaarblok in `game/js/net/codec.js`. Een oudere ontvanger leest de stoelbyte alleen bij een voertuig en laat de zitter staan; een oudere zender zet de vlag nooit.
 - Wegvallen: de bezetting volgt de lichamen (een figuur die weg is, zit niet meer; een terrasstoel laat een stille zitter na 3 s speltijd los). Later aansluiten: de nieuwe speler leest de vlag uit het eerstvolgende snapshot.
 - T (tijd laten verstrijken) bestaat alleen als je alleen speelt: tijd is van iedereen. Tests: `scripts/zitten_test.mjs`.
+
+## Ambient luchtverkeer (29-11)
+- Van wie: de wereld. Kleine kisten bij Eelde (taxi, start, rondje, nadering, landing), een enkel regionaal toestel, jets op grote hoogte met een condensspoor boven de stad en zweefvliegtuigen bij schoon weer. Alleen sfeer, geen botsing en niets te doen.
+- Wat ziet een gast: precies hetzelfde. Elke vlucht volgt vast uit de spelklok (ambientaircraft.js); er gaat geen bericht over het netwerk. Een gast die later aansluit ziet meteen de juiste stand.
+- Beloning en voortgang: geen. Wegvallen: niets te herstellen. Onderdrukt rond een heli-run, ballonrit, een echt vliegtuig of een echte heli (bijvoorbeeld de kist van Roelfien bij M15) en in zones die een missie aanmeldt (`world.ambientAircraftZones`). Tests: `scripts/ambient_aircraft_test.mjs`.

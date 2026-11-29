@@ -215,6 +215,8 @@ import { updateCashVan } from './cashvan.js';
 import { initHeliRun, updateHeliRun, tryHeliSpotInteract, updateHeliSpot } from './helirun.js';
 import { initBalloonRide, updateBalloonRide, updateBalloonCrafts, tryBalloonBoard } from './balloonride.js'; // de ballon als voertuig (#1377)
 import { updateBalloonRide3D } from './balloonride3d.js';
+import { updateAmbientAircraft } from './ambientaircraftrun.js';
+import { updateAmbientAircraft3D } from './ambientaircraft3d.js';
 import { initPadel, updatePadel, tryPadelInteract, updatePadelWorld, padelCamera } from './padel.js';
 import { initActivities, isActivityActive, updateActivityGame, tryActivityInteract, updateActivitiesWorld, tickActivitiesGast, activityCamera } from './activities.js';
 import { initRadio, updateRadio, updateRadioVehicle, setRadioFound, setRadioGroup } from './radio.js';
@@ -1359,6 +1361,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateFlavour3D(animDt, world);
     updateStreetEvents3D(world, getScene()); // de props van de actieve straatgebeurtenis (streetevents3d.js)
     probe.mark('cityprops');
+    updateAmbientAircraft(animDt, world); updateAmbientAircraft3D(world, animDt); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
+    probe.mark('ambientaircraft');
     updatePigeonAfterglow(animDt);
     updateBalloonRide3D(world, animDt);
     // cutscenes keep running (and end) while you're a pigeon; its camera wins
