@@ -9,7 +9,7 @@ import { gastTreinVan } from './cooptrein.js';
 import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
 import { gridItems } from './spatialgrid.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
-import { getTrains, getLevelCrossings, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
+import { getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
 import { WATER_Y } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { addStaticCollider } from './breakables.js';
@@ -480,12 +480,12 @@ function ensureCrossingMats() {
 
 // One approach of a level crossing: Andreas cross, two red lights side by side with hoods, bell and half barrier,
 // right of the traffic it faces. Exported for the overview page (.scr/wegmeubilair) and the geometry test.
-export function buildApproach(r, sign) {
+export function buildApproach(r, sign, side = 1, full = true) {
   ensureCrossingMats();
   // sign +1: traffic travels along the road's own direction and meets the
   // track at t0; sign -1: travels against it and meets it at t1.
   const ux = r.ux * sign, uy = r.uy * sign;
-  const rx = -uy, ry = ux;
+  const rx = -uy * side, ry = ux * side; // side -1: het tweede paar lichten aan de overkant (voor de tegenliggers) en de tweede boom
   const tEdge = sign > 0 ? r.t0 - 3.4 : r.t1 + 3.4;
   const half = r.width / 2;
   const small = r.cat === 'cycle' || r.cat === 'foot';
@@ -527,6 +527,7 @@ export function buildApproach(r, sign) {
     facing.add(board);
   }
 
+  if (!full) return { root, lamps, pivot: new THREE.Group() };
   const boomFrame = new THREE.Group();
   boomFrame.rotation.y = -Math.atan2(-ry, -rx); // local +X points across the road
   root.add(boomFrame);
@@ -563,6 +564,18 @@ function buildCrossings() {
         const a = buildApproach(r, sign);
         group.add(a.root);
         parts.push(a);
+      }
+    }
+    // Het tweede paar aan de overkant (tegenliggers) op wegen met twee rijrichtingen; op een drukke weg (major) ook de tweede
+    // boom: volledige bomen. De volgorde van de volle bomen volgt boomsOf in railway.js (rechter bomen, dan linker bomen).
+    for (const full of [true, false]) {
+      for (const r of c.roads) {
+        if (!crossingLeftUnit(r) || crossingFullBarrier(r) !== full) continue;
+        for (const sign of [1, -1]) {
+          const a = buildApproach(r, sign, -1, full);
+          group.add(a.root);
+          parts.push(a);
+        }
       }
     }
     scene.add(group);

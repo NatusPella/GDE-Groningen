@@ -190,6 +190,7 @@ function signalised(map, x, y) {
 // than the best other road there. Driveways and living streets are exits
 // (uitritten) and get no markings. J: distance from the node to the edge of
 // the crossing carriageway, where the teeth and the sign stand.
+const nodeStopHash = (k) => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return Math.abs(h); };
 export function yieldArms(map) {
   const s = store(map);
   if (s.yields) return s.yields;
@@ -207,7 +208,10 @@ export function yieldArms(map) {
         J = Math.max(J, ((o.road.width || 6) / 2) / Math.sqrt(1 - cos * cos) + (a.road.width || 6) / 2 * Math.abs(cos) + 1);
       }
       if (best <= a.rank) continue;
-      out.push({ node, road: a.road, idx: a.idx, d: a.d, ux: a.ux, uy: a.uy, J: Math.min(16, Math.max(3, J)), roundabout: best === 9 });
+      // stopbord (B7) in plaats van voorrang verlenen: een onoverzichtelijke kruising van vier armen waar een erftoegangsweg
+      // een hoofdweg kruist; één op de vier, vast per knoop (de haaientanden worden dan een doorgetrokken stoplijn)
+      const stop = best >= 5 && a.rank <= 2 && best !== 9 && node.arms.length >= 4 && nodeStopHash(node.key) % 4 === 0;
+      out.push({ node, road: a.road, idx: a.idx, d: a.d, ux: a.ux, uy: a.uy, J: Math.min(16, Math.max(3, J)), roundabout: best === 9, rank: a.rank, stop });
     }
   }
   s.yields = out;

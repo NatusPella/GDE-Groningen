@@ -1915,6 +1915,10 @@
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
   },
   {
+   "glob": "roadsignrules",
+   "reden": "Pure plaatsregel (roadsignrules.js) voor snelheids-, verboden-in-te-rijden-, eenrichtings- en zebraborden uit de kaartdata: een wereldfeit, voor host en gast gelijk (zelfde kaart, zelfde regel); geen toestand, beloning of bericht."
+  },
+  {
    "glob": "boardfocus",
    "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
   },

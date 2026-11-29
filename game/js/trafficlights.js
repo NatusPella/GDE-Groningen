@@ -328,8 +328,9 @@ function placePoles(a) {
   const arrow = !a.bike && a.ctrl.axes[a.axis] && a.ctrl.axes[a.axis].protectLeft;
   // a pole never stands in another road's lanes: step it out further, or leave it off
   const put = (side, main) => {
-    for (const extra of [0, 1.5, 3, 4.5, 6, 8, 10]) {
-      const x = a.x + rx * side * (off + extra), y = a.y + ry * side * (off + extra);
+    // rechts van de rijrichting; is dat geblokkeerd door een andere rijbaan, dan eerst een stuk stroomopwaarts (3, 6, 9 m) schuiven
+    for (const back of [0, 3, 6, 9]) for (const extra of [0, 1.5, 3, 4.5, 6, 8, 10]) {
+      const x = a.x - a.hx * back + rx * side * (off + extra), y = a.y - a.hy * back + ry * side * (off + extra);
       if (onOtherCarriageway(x, y, a.road)) continue;
       a.poles.push({ x, y, angle, head: a, broken: false, prop: null, bike: main ? a.bike : false, arrow });
       return true;
@@ -705,6 +706,11 @@ const POLE_GEO = new THREE.CylinderGeometry(0.07, 0.08, 3.0, 8).translate(0, 1.5
 // de witte band om de paal (Nederlandse praktijk: zichtbaar in het donker en in de zon), net onder de kast
 const BAND_GEO = new THREE.CylinderGeometry(0.088, 0.088, 0.3, 8).translate(0, 2.55, 0);
 const BAND_MAT = new THREE.MeshLambertMaterial({ color: 0xeeeeea });
+// het voetgangerslicht (rood en groen mannetje, hier als rode en groene lens) aan de paal, dwars op het verkeer: het kijkt over
+// de weg naar de wachtenden aan de overkant (-Z); ze lopen mee met de fietsfase, zoals pedestriansMayCross zegt
+const PED_HOUSING_GEO = new THREE.BoxGeometry(0.2, 0.46, 0.14).translate(0, 2.35, -0.17);
+const PED_LAMP_GEOS = [2.47, 2.23].map((y) => new THREE.CircleGeometry(0.065, 12).rotateY(Math.PI).translate(0, y, -0.17 - 0.071));
+const PED_COLORS = [0xe74c3c, 0x2ecc40];
 const HOUSING_GEO = new THREE.BoxGeometry(0.28, 1.0, 0.34).translate(0, 3.35, 0);
 const PLATE_GEO = new THREE.BoxGeometry(0.03, 1.22, 0.56).translate(0.155, 3.35, 0);
 const LAMP_GEOS = LAMP_ORDER.map((_, i) => new THREE.CircleGeometry(0.115, 14).rotateY(-Math.PI / 2).translate(-0.145, 3.66 - i * 0.31, 0));
@@ -760,6 +766,7 @@ function disposeInstanced() {
   for (const m of instanced.lamps) m.parent?.remove(m);
   for (const m of instanced.arrowParts) m.parent?.remove(m);
   for (const m of instanced.marks) m.parent?.remove(m);
+  for (const m of [...instanced.pedParts, ...instanced.pedLamps]) m.parent?.remove(m);
   instanced = null;
 }
 
@@ -777,11 +784,14 @@ function buildInstanced(scene) {
     parts: [mk(POLE_GEO, POLE_MAT), mk(HOUSING_GEO, HOUSING_MAT), mk(PLATE_GEO, HOUSING_MAT), mk(VISOR_GEO, HOUSING_MAT), mk(BAND_GEO, BAND_MAT)],
     lamps: LAMP_GEOS.map((g) => mk(g, LAMP_MAT)),
     arrowParts: [mk(ARROW_HOUSING_GEO, HOUSING_MAT), mk(ARROW_LAMP_GEO, ARROW_LAMP_MAT)],
+    pedParts: [mk(PED_HOUSING_GEO, HOUSING_MAT)],
+    pedLamps: PED_LAMP_GEOS.map((g) => mk(g, LAMP_MAT)),
     marks: [0, 1].map((k) => mk(arrowGeometry(k), MARK_MAT, turnArrows.filter((a) => a.kind === k).length)),
   };
   const white = new THREE.Color(1, 1, 1);
   for (const m of instanced.lamps) for (let i = 0; i < n; i++) m.setColorAt(i, white);
   for (let i = 0; i < n; i++) instanced.arrowParts[1].setColorAt(i, white);
+  for (const m of instanced.pedLamps) for (let i = 0; i < n; i++) m.setColorAt(i, white);
   for (const p of poles) p.shown = null;
   matricesDirty = true;
   colorsDirty = true;
@@ -822,8 +832,13 @@ function writeMatrices() {
       _m.compose(_p, _q, _s);
     }
     for (const m of instanced.arrowParts) m.setMatrixAt(i, _m);
+    // een voetgangerslicht alleen aan de hoofdpaal van een autoaanrijding (niet bij fietslichten of herhalers zonder oversteek)
+    const ped = !pole.bike && !pole.broken && !pole.ghost && !pole.head.bike;
+    _s.setScalar(ped ? 1 : 0);
+    _m.compose(_p, _q, _s);
+    for (const m of [...instanced.pedParts, ...instanced.pedLamps]) m.setMatrixAt(i, _m);
   });
-  for (const m of [...instanced.parts, ...instanced.lamps, ...instanced.arrowParts]) m.instanceMatrix.needsUpdate = true;
+  for (const m of [...instanced.parts, ...instanced.lamps, ...instanced.arrowParts, ...instanced.pedParts, ...instanced.pedLamps]) m.instanceMatrix.needsUpdate = true;
   matricesDirty = false;
 }
 
@@ -835,10 +850,17 @@ export function syncTrafficLights3D(scene) {
   if (!poles.length) return;
   if (!instanced) buildInstanced(scene);
   if (matricesDirty) writeMatrices();
-  let changed = false, arrowChanged = false;
+  let changed = false, arrowChanged = false, pedChanged = false;
   poles.forEach((pole, i) => {
     const phase = getTrafficLightPhase(pole.head);
     const left = pole.arrow && !pole.head.broken ? movePhase(pole.head, 'left') : 'off';
+    const pedGreen = pedestriansMayCross(pole.head);
+    if (pole.shownPed !== pedGreen || colorsDirty) {
+      pole.shownPed = pedGreen;
+      pedChanged = true;
+      instanced.pedLamps[0].setColorAt(i, _c.setHex(PED_COLORS[0]).multiplyScalar(pedGreen ? 0.16 : glow));
+      instanced.pedLamps[1].setColorAt(i, _c.setHex(PED_COLORS[1]).multiplyScalar(pedGreen ? glow : 0.16));
+    }
     if (!colorsDirty && pole.shown === phase && pole.shownLeft === left) return;
     if (colorsDirty || pole.shown !== phase) {
       changed = true;
@@ -859,6 +881,7 @@ export function syncTrafficLights3D(scene) {
   });
   if (changed) for (const m of instanced.lamps) m.instanceColor.needsUpdate = true;
   if (arrowChanged || colorsDirty) instanced.arrowParts[1].instanceColor.needsUpdate = true;
+  if (pedChanged) for (const m of instanced.pedLamps) m.instanceColor.needsUpdate = true;
   colorsDirty = false;
 }
 
@@ -892,6 +915,8 @@ export function buildTrafficLightMesh3D() {
   group.add(new THREE.Mesh(PLATE_GEO, HOUSING_MAT));
   group.add(new THREE.Mesh(VISOR_GEO, HOUSING_MAT));
   group.add(new THREE.Mesh(BAND_GEO, BAND_MAT));
+  group.add(new THREE.Mesh(PED_HOUSING_GEO, HOUSING_MAT));
+  PED_LAMP_GEOS.forEach((g, i) => group.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: PED_COLORS[i] }))));
   const lamps = {};
   LAMP_ORDER.forEach((phase, i) => {
     const lamp = new THREE.Mesh(LAMP_GEOS[i], LAMP_OFF[phase]);
