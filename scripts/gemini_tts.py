@@ -1,12 +1,10 @@
-# Shared Gemini 3.8 TTS call for the tts_*.py voice scripts, via the owner's LiteLLM gateway
-# (https://litellm.natuspella.nl, #689): the gateway holds the Google key and the repo only has a
-# LiteLLM virtual key (`LITELLM_API_KEY` in .env; `LITELLM_BASE_URL` overrides the gateway).
-# One transport: the gateway's native `/v1beta/interactions`, with the model alias
-# `google/gemini-3.8-flash-lite-tts`. OpenRouter and the direct AI Studio route are gone; old clips
-# keep their OpenRouter origin in their own tts.json (historical provenance, not a route back).
-# New clips are recorded with gemini-3.8-flash-lite-tts: the owner decided on 25-10 that lite is good
-# enough and that Flash is not used any more (ADR 0019, #462). Clips of the Flash era stay accepted,
-# so nothing is re-recorded by accident.
+# Shared Gemini 3.8 TTS call for the tts_*.py voice scripts, on two transports:
+#  - 'openrouter' (#1370): Gemini Flash-Lite-TTS via OpenRouter (since 29-11-2026), paid from the
+#    OpenRouter balance; if lite hits rate limit (429), falls back to Flash-TTS (owner's decision 29-11)
+#  - 'litellm' (default): via the owner's LiteLLM gateway (https://litellm.natuspella.nl, #689)
+# New clips are recorded with gemini-3.8-flash-lite-tts. The owner decided on 25-10 that lite is good
+# enough and that Flash is not used any more (ADR 0019, #462), updated 29-11: Flash is allowed as
+# fallback when Lite hits rate limit. Clips of the Flash era stay accepted, so nothing is re-recorded.
 # 3.8 reads `input` verbatim, so the delivery (character, emotion, accent) goes in
 # speech_metadata.style; it is not billed. Inline vocal tags like <sigh> or <short pause> may stay in
 # the text.
@@ -32,6 +30,10 @@ ENDPOINT = GATEWAY + '/v1beta/interactions'
 # LiteLLM's OpenAI-compatible TTS-route; de Gemini-TTS-modellen werken hier met response_format=pcm.
 SPEECH_ENDPOINT = GATEWAY + '/v1/audio/speech'
 MODELS_ENDPOINT = GATEWAY + '/v1/models'
+# OpenRouter endpoint (#1370, 29-11-2026): alternative transport when owner's balance allows
+OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/audio/speech'
+PROVIDERS = ('litellm', 'openrouter')
+PROVIDER = 'litellm'
 # the model alias on the gateway; the price list through 31-12-2026 is only a fallback when the
 # gateway does not report a cost per clip (`x-litellm-response-cost`)
 MODEL = 'google/gemini-3.8-flash-lite-tts'
@@ -59,19 +61,25 @@ _KEYS = {}
 _SPOKEN = None
 
 
-def configure(model=None, rpm=None):
-    """Picks the model and the request rate for new clips (one run, one model)."""
-    global CURRENT, RPM
+def configure(model=None, rpm=None, provider=None):
+    """Picks the model, provider and the request rate for new clips (one run, one model).
+
+    Flash is allowed ONLY via OpenRouter as fallback when Lite hits rate limit (owner 29-11).
+    """
+    global CURRENT, RPM, PROVIDER
     CURRENT = model or MODEL
-    if CURRENT in FLASH:
+    if provider:
+        if provider not in PROVIDERS:
+            raise SystemExit(f'provider {provider!r} not in PROVIDERS: {PROVIDERS}')
+        PROVIDER = provider
+    # Flash is only allowed via OpenRouter as fallback, never as primary choice
+    if CURRENT in FLASH and PROVIDER != 'openrouter':
         raise SystemExit(f'{CURRENT} is Flash: de eigenaar wil sinds 25-10 geen Flash meer (ADR 0019, #462). '
-                         f'Gebruik {MODEL}, of vraag het eerst opnieuw.')
+                         f'Flash is alleen toegestaan via OpenRouter als terugval bij rate limit van Lite.')
     if CURRENT not in ACCEPTED:
         raise SystemExit(f'model {CURRENT!r} is not in ACCEPTED: add it to gemini_tts.ACCEPTED and tts_cast.mjs first')
     if rpm is not None:
         RPM = float(rpm)
-    if rpm is not None:
-        RPM = rpm
 
 
 class QuotaExhausted(RuntimeError):
@@ -93,29 +101,37 @@ def throttle():
 
 
 def api_key():
-    """The LiteLLM virtual key from .env, read without ever printing it."""
-    if 'litellm' not in _KEYS:
-        name = 'LITELLM_API_KEY'
+    """The API key of the active transport, read from .env without ever printing it."""
+    if PROVIDER not in _KEYS:
+        name = 'OPENROUTER_API_KEY' if PROVIDER == 'openrouter' else 'LITELLM_API_KEY'
         if not ENV:
             raise SystemExit(f'no .env found for {name} (set GDE_ENV to point at one)')
         lines = open(ENV, encoding='utf-8').read().splitlines()
         found = [l.split('=', 1)[1].strip().strip('"\'') for l in lines if l.startswith(name + '=')]
         if not found:
             raise SystemExit(f'{name} is not in .env')
-        _KEYS['litellm'] = found[0]
-    return _KEYS['litellm']
+        _KEYS[PROVIDER] = found[0]
+    return _KEYS[PROVIDER]
 
 
 def say_of(l):
-    """The text a job is voiced with: its Gronings spoken version, or as written for lang 'own'."""
+    """The text a job is voiced with: its Gronings spoken version, or as written for lang 'own'/'nl'.
+
+    Dialect fallback (29-11): when Gronings spoken text is missing, uses standard Dutch (original text)
+    and marks the job for later dialect recording.
+    """
     global _SPOKEN
     t = l.get('say', l['text'])
-    if l.get('lang', LANG) == 'own':
+    lang = l.get('lang', LANG)
+    # 'own' and 'nl' both mean: speak as written (no Gronings mapping)
+    if lang in ('own', 'nl'):
         return t
     if _SPOKEN is None:
         _SPOKEN = json.load(open(os.path.join(REPO, 'scripts', 'gronings_spoken.json'), encoding='utf-8'))
     if t not in _SPOKEN:
-        raise KeyError('no Gronings spoken text in scripts/gronings_spoken.json for: ' + t)
+        # Dialect fallback: use original text, will be logged as dialect-nog-te-doen in logged()
+        l['_dialect_fallback'] = True
+        return t
     return _SPOKEN[t]
 
 
@@ -125,14 +141,16 @@ def usage():
 
 
 def speak(voice, text, style):
-    """16-bit mono PCM via de gateway se OpenAI-compatibele /v1/audio/speech-route.
+    """16-bit mono PCM via LiteLLM gateway or OpenRouter.
 
-    De native Interactions-route van dezelfde gateway wees dit model op een gegeven moment
-    naar chat/completions (400: "is a text-to-speech model and cannot be used with the
-    chat/completions endpoint"). LiteLLM's audio/speech-route levert voor dit model wel PCM
-    (response_format=pcm); de stijl gaat als `instructions` mee en wordt door de gateway
-    doorgegeven voor zover het model hem ondersteunt. De sample-rate staat in SAMPLE_RATE.
+    Via LiteLLM: de gateway's OpenAI-compatibele /v1/audio/speech-route levert PCM
+    (response_format=pcm); de stijl gaat als `instructions` mee. De sample-rate staat in SAMPLE_RATE.
+
+    Via OpenRouter (#1370, 29-11): tries flash-lite-tts first; on HTTP 429 from lite, falls back
+    to flash-tts (owner's decision 29-11). The fallback model is logged in tts.json provenance.
     """
+    if PROVIDER == 'openrouter':
+        return _speak_openrouter(voice, text, style)
     body = {
         'model': CURRENT,
         'input': text,
@@ -167,6 +185,47 @@ def speak(voice, text, style):
     return pcm
 
 
+def _speak_openrouter(voice, text, style):
+    """OpenRouter route with Lite→Flash fallback on 429 (owner's decision 29-11)."""
+    global CURRENT, _SPENT
+    # Try lite first
+    lite_model = 'google/gemini-3.8-flash-lite-tts'
+    flash_model = 'google/gemini-3.8-flash-tts'
+    models_to_try = [lite_model, flash_model] if CURRENT == lite_model else [CURRENT]
+
+    last_error = None
+    for model in models_to_try:
+        body = {'model': model, 'input': text, 'voice': voice, 'response_format': 'pcm'}
+        if style:
+            body['provider'] = {'options': {'google-ai-studio': {'speech_metadata': {'style': style}}}}
+        req = urllib.request.Request(OPENROUTER_ENDPOINT, data=json.dumps(body).encode(),
+                                     headers={'Authorization': f'Bearer {api_key()}', 'Content-Type': 'application/json'})
+        throttle()
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                pcm = r.read()
+                CURRENT = model  # Record which model succeeded
+                # Estimate cost based on duration
+                _SPENT += len(pcm) / BYTES_PER_SECOND * AUDIO_TPS / 1e6 * PRICE.get(model.replace('google/', ''), 6.0)
+                return pcm
+        except urllib.error.HTTPError as e:
+            err = e.read().decode('utf-8', 'replace')
+            last_error = e
+            # If lite gave 429 and we have flash to try, continue to fallback
+            if e.code == 429 and model == lite_model and flash_model in models_to_try[1:]:
+                print(f'  429 from {model}, trying {flash_model}...', file=sys.stderr)
+                continue
+            # Other errors or no fallback available
+            if e.code == 429 and ('per day' in err or 'budget' in err.lower()):
+                raise QuotaExhausted(err[:300])
+            raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(err.encode()))
+
+    # Should not reach here, but if we do, raise the last error
+    if last_error:
+        raise last_error
+    raise ValueError('no model succeeded')
+
+
 def tries(l):
     # the provider sometimes refuses or returns nothing; a plainer style usually passes
     return [l['style'], l.get('tag', '')]
@@ -192,7 +251,11 @@ def save_log(folder, log):
 
 
 def logged(l, src, style, post):
-    return {'src': src, 'model': CURRENT, 'via': 'litellm', 'lang': l.get('lang', LANG), 'voice': l['voice'], 'input': say_of(l), 'style': style, 'post': post, 'date': datetime.date.today().isoformat()}
+    entry = {'src': src, 'model': CURRENT, 'via': PROVIDER, 'lang': l.get('lang', LANG), 'voice': l['voice'], 'input': say_of(l), 'style': style, 'post': post, 'date': datetime.date.today().isoformat()}
+    # Mark dialect fallback clips for later re-recording with proper Gronings
+    if l.get('_dialect_fallback'):
+        entry['dialect-nog-te-doen'] = 'standaard-Nederlands ingesproken'
+    return entry
 
 
 def current(log, key, dst, lang=LANG):

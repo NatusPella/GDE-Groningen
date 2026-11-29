@@ -13,7 +13,12 @@
    "prio": 4,
    "source": "game/js/banterlines.js",
    "context": "regel 96",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: verdrietig, zacht.",
+   "file": "Anita_2a8ea943.mp3"
   },
   {
    "id": "sd-53a8148c",
@@ -25,7 +30,12 @@
    "prio": 4,
    "source": "game/js/banterlines.js",
    "context": "regel 158",
-   "durS": 6
+   "durS": 6,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+   "file": "Anita_4f1ac64e.mp3"
   },
   {
    "id": "sd-e954dd34",
@@ -37,7 +47,12 @@
    "prio": 4,
    "source": "game/js/banterlines.js",
    "context": "regel 166",
-   "durS": 3.7
+   "durS": 3.7,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+   "file": "Tammo_9b48187f.mp3"
   },
   {
    "id": "sd-2529f330",
@@ -49,7 +64,12 @@
    "prio": 4,
    "source": "game/js/banterlines.js",
    "context": "regel 370",
-   "durS": 3.7
+   "durS": 3.7,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+   "file": "Anita_b554fd1c.mp3"
   },
   {
    "id": "sd-90d57933",
@@ -61,7 +81,12 @@
    "prio": 4,
    "source": "game/js/banterlines.js",
    "context": "regel 440",
-   "durS": 4.8
+   "durS": 4.8,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_9af80a78.mp3"
   },
   {
    "id": "sd-34387661",
@@ -73,7 +98,12 @@
    "prio": 4,
    "source": "game/js/banterlines.js",
    "context": "regel 474",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_20b9e4ba.mp3"
   },
   {
    "id": "sd-49a747cb",
@@ -85,7 +115,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 10",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+   "file": "Anita_dc340397.mp3"
   },
   {
    "id": "sd-60545754",
@@ -97,7 +132,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 10",
-   "durS": 3.3
+   "durS": 3.3,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+   "file": "Tammo_c43c71c4.mp3"
   },
   {
    "id": "sd-26028615",
@@ -109,7 +149,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 10",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_febbc6e3.mp3"
   },
   {
    "id": "sd-3720d287",
@@ -121,7 +166,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 10",
-   "durS": 3.3
+   "durS": 3.3,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_260ed9c6.mp3"
   },
   {
    "id": "sd-e4e1dc2f",
@@ -133,7 +183,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 11",
-   "durS": 4.4
+   "durS": 4.4,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_e14484a8.mp3"
   },
   {
    "id": "sd-b6e0d168",
@@ -145,7 +200,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 11",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+   "file": "Anita_c1f0f746.mp3"
   },
   {
    "id": "sd-6239e012",
@@ -157,7 +217,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 11",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+   "file": "Tammo_a69e21c9.mp3"
   },
   {
    "id": "sd-c335e9f6",
@@ -169,7 +234,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 12",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+   "file": "Anita_5b8e5ef9.mp3"
   },
   {
    "id": "sd-33826bbd",
@@ -181,7 +251,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 12",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+   "file": "Tammo_36654b2c.mp3"
   },
   {
    "id": "sd-f055b571",
@@ -193,7 +268,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 12",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_00cca441.mp3"
   },
   {
    "id": "sd-957af02c",
@@ -205,7 +285,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 12",
-   "durS": 2.9
+   "durS": 2.9,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_cf2deaed.mp3"
   },
   {
    "id": "sd-1a64a4a8",
@@ -217,7 +302,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 13",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_2ba03cc9.mp3"
   },
   {
    "id": "sd-26118c6a",
@@ -229,7 +319,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 13",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_b2ad3da7.mp3"
   },
   {
    "id": "sd-a3317e6e",
@@ -241,7 +336,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 14",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_436dd507.mp3"
   },
   {
    "id": "sd-32f4c40f",
@@ -253,7 +353,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 14",
-   "durS": 3.7
+   "durS": 3.7,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+   "file": "Tammo_242af304.mp3"
   },
   {
    "id": "sd-20705410",
@@ -265,7 +370,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 14",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_a4db9f7f.mp3"
   },
   {
    "id": "sd-e8eff80a",
@@ -277,7 +387,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 14",
-   "durS": 1.4
+   "durS": 1.4,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_4b502960.mp3"
   },
   {
    "id": "sd-f56f5314",
@@ -289,7 +404,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 15",
-   "durS": 1.4
+   "durS": 1.4,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_dd32ffea.mp3"
   },
   {
    "id": "sd-0002c7c8",
@@ -301,7 +421,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 15",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_7b3ed03e.mp3"
   },
   {
    "id": "sd-305e89af",
@@ -313,7 +438,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 15",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_39e2f39d.mp3"
   },
   {
    "id": "sd-39a14e13",
@@ -325,7 +455,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 15",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_263889eb.mp3"
   },
   {
    "id": "sd-4610764d",
@@ -337,7 +472,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 16",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_59582603.mp3"
   },
   {
    "id": "sd-1dc22265",
@@ -349,7 +489,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 16",
-   "durS": 2.9
+   "durS": 2.9,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_41c374ce.mp3"
   },
   {
    "id": "sd-121a6164",
@@ -361,7 +506,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 16",
-   "durS": 3.7
+   "durS": 3.7,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+   "file": "Tammo_a850679c.mp3"
   },
   {
    "id": "sd-4edf15cc",
@@ -373,7 +523,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 16",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_16a297e3.mp3"
   },
   {
    "id": "sd-e0ecfbac",
@@ -385,7 +540,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 17",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_7bdd642c.mp3"
   },
   {
    "id": "sd-84f48834",
@@ -397,7 +557,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 17",
-   "durS": 2.9
+   "durS": 2.9,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_694d6e0e.mp3"
   },
   {
    "id": "sd-1b7742d0",
@@ -409,7 +574,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 17",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+   "file": "Anita_0e17a7f3.mp3"
   },
   {
    "id": "sd-7ecda3a7",
@@ -421,7 +591,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 18",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_a9c5b14c.mp3"
   },
   {
    "id": "sd-2dbb346f",
@@ -433,7 +608,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 18",
-   "durS": 3.7
+   "durS": 3.7,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+   "file": "Tammo_23af148a.mp3"
   },
   {
    "id": "sd-d7df4bd9",
@@ -445,7 +625,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 18",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_fbcfa20d.mp3"
   },
   {
    "id": "sd-1c47eef6",
@@ -457,7 +642,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 18",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_5f429a35.mp3"
   },
   {
    "id": "sd-e6385b2f",
@@ -469,7 +659,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 19",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+   "file": "Anita_51107133.mp3"
   },
   {
    "id": "sd-b8e1accd",
@@ -481,7 +676,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 19",
-   "durS": 3.3
+   "durS": 3.3,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+   "file": "Tammo_41ac70c9.mp3"
   },
   {
    "id": "sd-ee99b14c",
@@ -493,7 +693,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 19",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_2f3e0dbb.mp3"
   },
   {
    "id": "sd-d692708e",
@@ -505,7 +710,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 19",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_be2d0ccb.mp3"
   },
   {
    "id": "sd-01bba769",
@@ -517,7 +727,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 20",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+   "file": "Tammo_dd7d0f0d.mp3"
   },
   {
    "id": "sd-e95ae1af",
@@ -529,7 +744,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 20",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+   "file": "Anita_d2fb610c.mp3"
   },
   {
    "id": "sd-0c945d2e",
@@ -541,7 +761,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 20",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_eb423109.mp3"
   },
   {
    "id": "sd-c0d38f25",
@@ -553,7 +778,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 20",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+   "file": "Tammo_837e02af.mp3"
   },
   {
    "id": "sd-532bc51e",
@@ -565,7 +795,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 21",
-   "durS": 1.4
+   "durS": 1.4,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_6cc964ff.mp3"
   },
   {
    "id": "sd-35ab6112",
@@ -577,7 +812,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 21",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+   "file": "Tammo_710d67f4.mp3"
   },
   {
    "id": "sd-3afc2642",
@@ -589,7 +829,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 21",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
+   "file": "Anita_ce578ce0.mp3"
   },
   {
    "id": "sd-374492be",
@@ -601,7 +846,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 22",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_e11d2709.mp3"
   },
   {
    "id": "sd-be7eae5f",
@@ -613,7 +863,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 22",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_f44359ce.mp3"
   },
   {
    "id": "sd-4c4c05b2",
@@ -625,7 +880,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 22",
-   "durS": 2.9
+   "durS": 2.9,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_abb927dd.mp3"
   },
   {
    "id": "sd-228b7094",
@@ -637,7 +897,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 23",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_801a0f56.mp3"
   },
   {
    "id": "sd-8696e470",
@@ -649,7 +914,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 23",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_dcd67387.mp3"
   },
   {
    "id": "sd-eb63d061",
@@ -661,7 +931,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 23",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+   "file": "Tammo_5edb7253.mp3"
   },
   {
    "id": "sd-7d0a6157",
@@ -673,7 +948,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 23",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_9561374b.mp3"
   },
   {
    "id": "sd-bba87d0d",
@@ -685,7 +965,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 24",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+   "file": "Anita_f50e9b1a.mp3"
   },
   {
    "id": "sd-7b1df11b",
@@ -697,7 +982,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 24",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
+   "file": "Tammo_bc9cc2c9.mp3"
   },
   {
    "id": "sd-06ba938f",
@@ -709,7 +999,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 24",
-   "durS": 2.9
+   "durS": 2.9,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_1fb66bf9.mp3"
   },
   {
    "id": "sd-1b08d560",
@@ -721,7 +1016,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 24",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_25c4af8f.mp3"
   },
   {
    "id": "sd-a526fb21",
@@ -733,7 +1033,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 25",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+   "file": "Tammo_c131028e.mp3"
   },
   {
    "id": "sd-31243785",
@@ -745,7 +1050,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 25",
-   "durS": 3.3
+   "durS": 3.3,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+   "file": "Anita_5bf0bdb3.mp3"
   },
   {
    "id": "sd-ff2b99d7",
@@ -757,7 +1067,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 25",
-   "durS": 1.4
+   "durS": 1.4,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_a0a30865.mp3"
   },
   {
    "id": "sd-18a5a0b9",
@@ -769,7 +1084,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 25",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_2f2a0bbe.mp3"
   },
   {
    "id": "sd-2ea7d0df",
@@ -781,7 +1101,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 26",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+   "file": "Anita_b300ed05.mp3"
   },
   {
    "id": "sd-7fb12877",
@@ -793,7 +1118,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 26",
-   "durS": 3.3
+   "durS": 3.3,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+   "file": "Tammo_9ba1b286.mp3"
   },
   {
    "id": "sd-b42ef319",
@@ -805,7 +1135,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 26",
-   "durS": 2.5
+   "durS": 2.5,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+   "file": "Tammo_02da20bd.mp3"
   },
   {
    "id": "sd-b0aea0e6",
@@ -817,7 +1152,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 27",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_08845328.mp3"
   },
   {
    "id": "sd-4b27515b",
@@ -829,7 +1169,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 27",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_085ed306.mp3"
   },
   {
    "id": "sd-978c4921",
@@ -841,7 +1186,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 27",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+   "file": "Tammo_7288f904.mp3"
   },
   {
    "id": "sd-fbe2a46f",
@@ -853,7 +1203,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 27",
-   "durS": 2.1
+   "durS": 2.1,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
+   "file": "Anita_d2fbdc87.mp3"
   },
   {
    "id": "sd-b0ecf930",
@@ -865,7 +1220,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 28",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
+   "file": "Anita_b252a7d2.mp3"
   },
   {
    "id": "sd-e603eace",
@@ -877,7 +1237,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 28",
-   "durS": 2.9
+   "durS": 2.9,
+   "cast": "Callirrhoe",
+   "who": "Nederlandse vrouw, lacherig en ad rem",
+   "lang": "own",
+   "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+   "file": "Anita_4d3ff702.mp3"
   },
   {
    "id": "sd-d2bf7e83",
@@ -889,7 +1254,12 @@
    "prio": 4,
    "source": "game/js/careerbeats.js",
    "context": "regel 28",
-   "durS": 1.8
+   "durS": 1.8,
+   "cast": "Orus",
+   "who": "dry, deadpan man in his thirties",
+   "lang": "own",
+   "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+   "file": "Tammo_37d97f2b.mp3"
   }
  ]
 }
