@@ -8,6 +8,7 @@ import { createBank, buildImpulse, variantsOf, bufferNames } from './sfx/dsp.js'
 import { FX_INFO } from './sfx/fxbank.js';
 import { createStemTeller, declick, voiceCap } from './sfx/stemlimiet.js';
 import { cutMusicState, setCutMixOff, whenSpeechQuiet } from './sfx/cutmusic.js';
+import { zetCutStil, cutStil } from './sfx/cutstil.js';
 import { plan as mixPlan, speechDuckFactor, categoryLevel, duckVeilig } from './sfx/mixplan.js';
 import { speechDuckStep } from './sfx/sfxfeel.js';
 import { createLinkups } from './sfx/linkups.js';
@@ -2166,7 +2167,7 @@ function updateEngineLayer(dt, on, rpm, spec, muffle, key = 'motor_auto_stationa
 let ritMotor = null;
 function updateRitMotor(world) {
   const t = ctx.currentTime, v = world.ritTaxi, buf = samples && samples.buffer('motor_auto_stationair');
-  const aan = !!(v && buf && !world.paused);
+  const aan = !!(v && buf && !world.paused && !cutStil());
   if (aan && !ritMotor) {
     const src = ctx.createBufferSource();
     src.buffer = buf; src.loop = true;
@@ -2196,7 +2197,7 @@ function updateEngineSynth(dt, world) {
   const v = hoofdspeler(world).inVehicle;
   const t = ctx.currentTime;
   // a helicopter's rotor is sfx/sky.js, not a car engine
-  const motor = !!(v && !v.isBike && !v.isHeli && !(v.isPlane && planeSamplesReady()) && !(v.isBoat && boatSamplesReady()) && !v.wrecked && !v.shiftParked && !noMotor(v));
+  const motor = !!(v && !cutStil() && !v.isBike && !v.isHeli && !(v.isPlane && planeSamplesReady()) && !(v.isBoat && boatSamplesReady()) && !v.wrecked && !v.shiftParked && !noMotor(v));
   if (motor && v !== S.vehicle) {
     S.vehicle = v;
     S.kind = engineKind(v);
@@ -2304,7 +2305,7 @@ function trafficEngineParams(v, dt, fresh) {
 function updateEngine(dt, world) {
   if (synth.player) { updateEngineSynth(dt, world); return; }
   const v = hoofdspeler(world).inVehicle;
-  const motor = v && !v.isBike && !v.isHeli && !noMotor(v);
+  const motor = v && !cutStil() && !v.isBike && !v.isHeli && !noMotor(v);
   const speed = motor ? Math.abs(v.speed) : 0;
   const t = ctx.currentTime;
   let targetGain = 0, targetFreq = 42, cutoff = 300;
@@ -2909,7 +2910,7 @@ function updateSiren(dt, world) {
   // one reused list filled in a plain loop: no filter and no concat over all vehicles every frame (#1287)
   const units = _sirenUnits;
   units.length = 0;
-  const sirenUnit = (v) => !v.wrecked && !v.sinking && (v.sirenOn || (chaseActive && v.isPolice && !v._mount && !v._commandeered && !v.hijacked && v.driver !== 'player'));
+  const sirenUnit = (v) => !cutStil() && !v.wrecked && !v.sinking && (v.sirenOn || (chaseActive && v.isPolice && !v._mount && !v._commandeered && !v.hijacked && v.driver !== 'player'));
   for (const v of world.vehicles) if (sirenUnit(v)) units.push(v);
   if (world.coopSirenUnits) for (const v of world.coopSirenUnits) if (sirenUnit(v)) units.push(v);
   const targetGain = chaseActive ? 0.18 + intensity * 0.22 : units.length ? 0.22 : 0;
@@ -3036,7 +3037,7 @@ function updateTrafficAudio(dt, world) {
   let rammelaars = 0;
   const pl = hoofdspeler(world);
   for (const v of world.vehicles) {
-    if (isEngineRunning(v)) running.push(v);
+    if (!cutStil() && isEngineRunning(v)) running.push(v);
     // een studentenfiets met een los spatbord of ketting rammelt, in de buurt van de speler en niet meer dan drie tegelijk
     if (v.isBike && !v.wrecked && v.model.student && v.model.student.rammel) {
       v._rammelT = (v._rammelT || 0) - dt;
@@ -3089,7 +3090,7 @@ function updateTrafficAudio(dt, world) {
 
   const heli = world.policeHeli;
   if (heli) setPannerPos(heliVoice.panner, heli.x, heli.y, heli.z ?? 30, true);
-  paramMemo.set(heliVoice.gain.gain, heli ? 0.35 : 0, t, 0.4);
+  paramMemo.set(heliVoice.gain.gain, heli && !cutStil() ? 0.35 : 0, t, 0.4);
 }
 
 function spatialAt(x, y, opts) {
@@ -3258,6 +3259,7 @@ function updateWorldAudio(dt, world) {
 // frame: 30 Hz met de opgetelde dt klinkt gelijk en kost de helft. De
 // gebeurtenissen (schoten, stemmen, meldingen) blijven wel per frame lopen.
 function updateWorldMixers(dt, world) {
+  zetCutStil(world); // pauzerende cutscene: alle voertuiglussen stil (sfx/cutstil.js)
   // elke mixer apart: gooit er één (een NaN in een AudioParam), dan blijven de andere bijwerken. Eerder hield een fout in bv. updateSqueal
   // alles daarna (rumble, schuren, ambience, voetstappen) op de laatste stand: een wind- of regenbed dat nooit meer uitging (ruis die blijft)
   guarded('engine', () => updateEngine(dt, world));

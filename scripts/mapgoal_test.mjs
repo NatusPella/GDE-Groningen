@@ -1,13 +1,13 @@
 // Kaartbestemming (29-11): een klik in een gebied reist naar die klik, niet naar het anker van de wijk (Beppes huis lag 2,8 km van het anker van zijn wijk);
 // het afzetpunt toont vooraf een melding als de dichtstbijzijnde straat ver weg ligt. Rekent op de echte grenzen (game/grenzen.json).
-//   node scripts/kaartdoel_test.mjs
+//   node scripts/mapgoal_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ontvouw, gebiedIn } from '../game/js/grenzen.js';
 import * as G from '../game/js/gebieden.js';
-import { gebiedBestemming, afzetpunt, AFZET_MAX_M } from '../game/js/kaartdoel.js';
-import { auditGebieden } from './kaartdoel_audit.mjs';
+import { gebiedBestemming, afzetpunt, AFZET_MAX_M } from '../game/js/mapgoal.js';
+import { auditGebieden } from './mapgoal_audit.mjs';
 
 let n = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { console.log('FAIL', naam, '\n  ', e.message.split('\n')[0]); process.exitCode = 1; } };
@@ -57,4 +57,4 @@ t('afzetpunt zonder weg of zonder kaart: de plek zelf, geen crash', () => {
   assert.equal(afzetpunt(wereld(null), { x: NaN, y: 1 }), null);
 });
 t('de grens is 150 m', () => assert.equal(AFZET_MAX_M, 150));
-console.log(`kaartdoel_test: ${n} gecontroleerd`);
+console.log(`mapgoal_test: ${n} gecontroleerd`);

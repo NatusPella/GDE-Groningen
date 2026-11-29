@@ -2,7 +2,7 @@
 // bestemming en een afzetpunt. Rein: de kaart (mapview.js) geeft de klik, de wereldkaart levert de dichtstbijzijnde weg.
 // Aanleiding (29-11): een klik naast Beppes huis in een grote wijk werd een rit naar het ankerpunt van die wijk, ca. 6 km verderop.
 // Het gebied is een kaartje met naam en voortgang; de bestemming is altijd het punt dat de speler aanklikte of het gekozen item zelf.
-// scripts/kaartdoel_test.mjs, de audit over de echte grenzen: scripts/kaartdoel_audit.mjs.
+// scripts/mapgoal_test.mjs, de audit over de echte grenzen: scripts/mapgoal_audit.mjs.
 
 export const AFZET_MAX_M = 150;   // een afzetpunt binnen zoveel meter van de plek heet "bij de plek"
 export const AFZET_ZOEK_M = 1500; // verder zoeken we niet naar een straat

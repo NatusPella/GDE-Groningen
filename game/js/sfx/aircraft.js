@@ -7,6 +7,7 @@
 // Het vliegtuig van de speler of het dichtstbijzijnde bezette toestel in de buurt klinkt; een langsvliegend toestel krijgt doppler.
 import { hoofdspeler } from '../players.js';
 import { noMotor } from '../audio/water.js';
+import { cutStil } from './cutstil.js';
 import { rotorParams, planeParams, planeRpmTarget, boatParams, rpmStep, dopplerFactor, edge, gearEvent, startNeeded, START_IDLE_AT, START_S } from './aircraftmap.js';
 
 export const HELI_KEYS = ['heli_rotor_stat', 'heli_rotor_vlucht'];
@@ -104,17 +105,18 @@ export function updateAircraftSfx(dt, world, k) {
 
 function updatePlane(dt, world) {
   const me = hoofdspeler(world);
-  const mine = me && me.inVehicle && me.inVehicle.isPlane ? me.inVehicle : null;
+  const stil = cutStil();
+  const mine = !stil && me && me.inVehicle && me.inVehicle.isPlane ? me.inVehicle : null;
   const L = kit.listener;
   let best = mine, bd = Infinity;
-  if (!best) {
+  if (!best && !stil) {
     for (const v of world.vehicles || []) {
       if (!v.isPlane || !v.driver || v.wrecked || v.sinking) continue;
       const d = Math.hypot(v.x - L.x, v.y - L.z);
       if (d < bd && d < PLANE_RANGE) { bd = d; best = v; }
     }
   }
-  if (!best && st.v && st.rpm > 0.02) best = st.v;   // de schroef draait na
+  if (!best && !stil && st.v && st.rpm > 0.02) best = st.v;   // de schroef draait na
   if (!best) {
     if (pv && pv.active) { set(ctx, pv.level.gain, 0, 0.3); pv.active = false; pv.stil = 0; }
     if (pv && (pv.stil += dt) > STEM_STIL_NA) { disposeLoops(pv); pv = null; }
@@ -171,7 +173,7 @@ export function motorBoat(v) { return !!(v && v.isBoat && !v.wrecked && !v.sinki
 function updateBoat(dt, world) {
   if (!keysReady(kit, BOAT_KEYS)) return;
   const me = hoofdspeler(world);
-  const v = me && me.inVehicle && motorBoat(me.inVehicle) ? me.inVehicle : null;
+  const v = !cutStil() && me && me.inVehicle && motorBoat(me.inVehicle) ? me.inVehicle : null;
   if (!v) {
     if (bv && boatSt.v) { set(ctx, bv.level.gain, 0, 0.4); boatSt.v = null; bv.stil = 0; }
     if (bv && (bv.stil = (bv.stil || 0) + dt) > STEM_STIL_NA) { disposeLoops(bv); bv = null; }

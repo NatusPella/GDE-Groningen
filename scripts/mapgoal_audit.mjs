@@ -1,13 +1,13 @@
 // Audit van kaartbestemmingen (29-11, taxi "brengt je niet waar je klikt"): voor elke wijk (het gebied dat een kaartklik opent, #435) en voor
 // Beppes huis: waar komt de speler uit als hij een punt in het gebied aanklikt? Voor: het ankerpunt van het gebied (oude gedrag);
-// na: de klik zelf (kaartdoel.js gebiedBestemming). Uitschieters: meer dan AFZET_MAX_M tussen klik en bestemming.
+// na: de klik zelf (mapgoal.js gebiedBestemming). Uitschieters: meer dan AFZET_MAX_M tussen klik en bestemming.
 // Rekent op de echte grenzen (game/grenzen.json, in git). Het afzetpunt op de weg (afzetpunt) wordt gecontroleerd als game/world er is.
-//   node scripts/kaartdoel_audit.mjs [--lijst]
+//   node scripts/mapgoal_audit.mjs [--lijst]
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ontvouw, puntInGebied } from '../game/js/grenzen.js';
 import * as G from '../game/js/gebieden.js';
-import { gebiedBestemming, AFZET_MAX_M } from '../game/js/kaartdoel.js';
+import { gebiedBestemming, AFZET_MAX_M } from '../game/js/mapgoal.js';
 
 export function auditGebieden(grenzen, { stap = 500 } = {}) {
   const ind = G.bouwIndeling({ grenzen, taken: [] });
@@ -32,7 +32,7 @@ export function auditGebieden(grenzen, { stap = 500 } = {}) {
   return { wijken: uit, klikken, voor: uit.reduce((s, r) => s + r.voor, 0), na: uit.reduce((s, r) => s + r.na, 0) };
 }
 
-if (process.argv[1] && process.argv[1].endsWith('kaartdoel_audit.mjs')) {
+if (process.argv[1] && process.argv[1].endsWith('mapgoal_audit.mjs')) {
   const grenzen = ontvouw(JSON.parse(fs.readFileSync(fileURLToPath(new URL('../game/grenzen.json', import.meta.url)), 'utf8')));
   const r = auditGebieden(grenzen);
   console.log(`${r.wijken.length} wijken, ${r.klikken} gesimuleerde klikken: uitschieters (> ${AFZET_MAX_M} m van de klik) voor ${r.voor}, na ${r.na}`);

@@ -49,7 +49,7 @@ import { startMeerijden } from './reisrit.js';
 import { VILLAGES } from './ommelandlines.js';
 import { ommelandMapSpots } from './ommelandmap.js';
 import { beppeMapSpot } from './beppe_garden.js';
-import { gebiedBestemming, afzetpunt } from './kaartdoel.js';
+import { gebiedBestemming, afzetpunt } from './mapgoal.js';
 import { parkMapSpots as voetbalParkSpots } from './voetbalcarrierelive.js'; // #1117: de sportparken in de laag Voetbal
 import { markerVisible } from './featurereveal.js'; // 22-11: Percelen en Te koop staan pas na het verhaal op de kaart
 import { perceelMapSpots, eigenPerceelVlakken, tekenVeldBadge } from './perceelmap.js';
@@ -2609,7 +2609,7 @@ function handleClick(world, sx, sy, shift = false) {
   // een gebied (gemeente, woonplaats, wijk of buurt): overal in het vlak aan te klikken (#435)
   const gebied = gebiedBij(wx, wy);
   if (gebied) {
-    // 29-11: de bestemming is de plek die je aanklikte, niet het anker van de wijk (dat kon kilometers van Beppes huis liggen); kaartdoel.js
+    // 29-11: de bestemming is de plek die je aanklikte, niet het anker van de wijk (dat kon kilometers van Beppes huis liggen); mapgoal.js
     const [kx, ky] = klikDoel(state.map, wx, wy);
     const doel = gebiedBestemming(gebied.gebied, { x: kx, y: ky });
     showCard(world, { name: gebied.gebied.naam, sub: gebiedSub(gebied), x: doel.x, y: doel.y, spot: true }, sx, sy);
@@ -2677,7 +2677,7 @@ function showCard(world, h, sx, sy) {
     const melding = gast ? GAST_REIS_MELDING
       : !gekozen ? 'Er gaat geen vervoer naar deze plek. Zet een routepunt om er zelf heen te gaan.'
       : sel && !sel.afford ? (sel.blokkade || 'Je hebt te weinig geld voor deze rit.')
-      : (afzetpunt(world.map, { x: h.x, y: h.y }) || {}).melding || ''; // ligt de dichtstbijzijnde straat ver weg, dan zie je dat vooraf (kaartdoel.js)
+      : (afzetpunt(world.map, { x: h.x, y: h.y }) || {}).melding || ''; // ligt de dichtstbijzijnde straat ver weg, dan zie je dat vooraf (mapgoal.js)
     popup = { naam: it ? it.title : h.name, afstand: formatDistance(d), rijen, gekozen, kleur, gast, melding,
       reis: gekozen && sel && !gast ? { label: `Reis nu · ${prijs} · ${sel.eta || ''}`.trim(), uitgeschakeld: !sel.afford } : null };
     state.reis = { opts, gekozen, lagen: lijnLagen(opts, gekozen), dest: { x: h.x, y: h.y, name: h.name } };

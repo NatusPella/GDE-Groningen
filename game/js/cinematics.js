@@ -48,6 +48,7 @@ import { fitCamera } from './cutscript.js';
 import { WARM, createJumpRunner } from './cutscenewarm.js';
 import { markVehiclesInShot, clearVehicleHiding } from './cinehide.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { naSceneEinde } from './scenevoertuig.js';
 
 // world.cameraOverride poses use map coordinates: x/y on the map, z = height in metres.
 export function setCameraOverride(world, pose) {
@@ -572,6 +573,8 @@ function finish(skipped, replaced = false) {
   } finally {
     // a replaced scene makes way for the new one, the queue waits for that
     if (!active && !replaced && queue.length) begin(queue.shift());
+    // na de scène het juiste voertuig (scenevoertuig.js): alleen als er geen nieuwe scène aankomt
+    if (!active && world) { try { naSceneEinde(world, { replaced }); } catch (e) { console.error('naScene', e); } }
   }
 }
 
