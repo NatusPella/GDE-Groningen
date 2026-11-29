@@ -1,1 +1,622 @@
-{}
+{
+"Verkeersleider Wessel|Groningen Toren, hallo Kist Kees. Motor goed gehoord. Meld je als je klaar bent voor vertrek.": {
+"src": "atc/atc_eelde_klaar_1.mp3",
+"dur": 5.05
+},
+"Verkeersleider Wessel|Kist Kees, Groningen Toren. Wind nul-twee-nul, vijf knopen. Neem de tijd, het gras groeit niet harder.": {
+"src": "atc/atc_eelde_klaar_2.mp3",
+"dur": 6.07
+},
+"Verkeersleider Wessel|Hallo Kist Kees, dit is Groningen Toren. Alles rustig, geen ander verkeer. Jij mag als eerste.": {
+"src": "atc/atc_eelde_klaar_3.mp3",
+"dur": 5.66
+},
+"Verkeersleider Wessel|Kist Kees, Groningen Toren. Rij rustig naar de baan en houd de neus recht. Koffie staat klaar bij terugkomst.": {
+"src": "atc/atc_eelde_klaar_4.mp3",
+"dur": 6.58
+},
+"Verkeersleider Wessel|Groningen Toren voor Kist Kees: ik zie je staan. Luchtruim vrij, de zon schijnt. Zeg het maar.": {
+"src": "atc/atc_eelde_klaar_5.mp3",
+"dur": 5.57
+},
+"Verkeersleider Wessel|Kist Kees, wind drie-vijf-nul, zes knopen. Baan twee-drie, vrij voor opstijgen.": {
+"src": "atc/atc_eelde_vrij_1.mp3",
+"dur": 6.59
+},
+"Verkeersleider Wessel|Kist Kees, baan nul-vijf, wind uit het oosten, vrij voor opstijgen. Geef gas en trek rustig.": {
+"src": "atc/atc_eelde_vrij_2.mp3",
+"dur": 5.99
+},
+"Verkeersleider Wessel|Groningen Toren: baan vrij, geen verkeer. Kist Kees, vrij voor opstijgen. Veel plezier.": {
+"src": "atc/atc_eelde_vrij_3.mp3",
+"dur": 6.04
+},
+"Verkeersleider Wessel|Kist Kees, de baan is helemaal van jou. Vrij voor opstijgen, wind zwak en veranderlijk.": {
+"src": "atc/atc_eelde_vrij_4.mp3",
+"dur": 4.57
+},
+"Verkeersleider Wessel|Kist Kees, vrij voor opstijgen. Let op de koeien langs de baan: zij hebben voorrang.": {
+"src": "atc/atc_eelde_vrij_5.mp3",
+"dur": 4.69
+},
+"Verkeersleider Wessel|Kist Kees, ik zie je los van de grond. Houd koers en klim naar duizend voet.": {
+"src": "atc/atc_eelde_opstijgen_1.mp3",
+"dur": 4.44
+},
+"Verkeersleider Wessel|Mooie start, Kist Kees. Klim naar duizend voet en houd de neus rustig omhoog.": {
+"src": "atc/atc_eelde_opstijgen_2.mp3",
+"dur": 4.19
+},
+"Verkeersleider Wessel|Kist Kees, in de lucht. Houd koers en klim naar duizend voet. Eelde wordt al kleiner.": {
+"src": "atc/atc_eelde_opstijgen_3.mp3",
+"dur": 5.33
+},
+"Verkeersleider Wessel|Kist Kees verlaat de baan. Geen verkeer, klim vrij naar duizend voet.": {
+"src": "atc/atc_eelde_opstijgen_4.mp3",
+"dur": 4.46
+},
+"Verkeersleider Wessel|Goed zo, Kist Kees. Even klimmen en dan lekker rondkijken. Groningen ligt aan je voeten.": {
+"src": "atc/atc_eelde_opstijgen_5.mp3",
+"dur": 5.83
+},
+"Verkeersleider Wessel|Kist Kees, Groningen Toren. Je nadert Eelde. Baan twee-drie is in gebruik, meld je op het zijwindbeen.": {
+"src": "atc/atc_eelde_naderen_1.mp3",
+"dur": 5.81
+},
+"Verkeersleider Wessel|Kist Kees, welkom bij Eelde. Zakken naar vijfhonderd voet, wind drie-vijf-nul, vijf knopen.": {
+"src": "atc/atc_eelde_naderen_2.mp3",
+"dur": 6.04
+},
+"Verkeersleider Wessel|Groningen Toren voor Kist Kees: ik zie je komen. Zak rustig en lijn uit op de baan.": {
+"src": "atc/atc_eelde_naderen_3.mp3",
+"dur": 5.06
+},
+"Verkeersleider Wessel|Kist Kees, het luchtruim is vrij. Je mag recht aanvliegen, geen ander verkeer.": {
+"src": "atc/atc_eelde_naderen_4.mp3",
+"dur": 4.93
+},
+"Verkeersleider Wessel|Kist Kees, baan vrij voor landing. Gas terug en zakken.": {
+"src": "atc/atc_eelde_landing_1.mp3",
+"dur": 3.93
+},
+"Verkeersleider Wessel|Kist Kees, vrij voor landing op baan twee-drie, wind zes knopen. Rustig met de neus.": {
+"src": "atc/atc_eelde_landing_2.mp3",
+"dur": 5.26
+},
+"Verkeersleider Wessel|Baan vrij, Kist Kees. Lijn uit, snelheid eraf, wielen naar de baan.": {
+"src": "atc/atc_eelde_landing_3.mp3",
+"dur": 4.5
+},
+"Verkeersleider Wessel|Kist Kees, landing vrij. Zachtjes, de baan is niet van rubber.": {
+"src": "atc/atc_eelde_landing_4.mp3",
+"dur": 4.27
+},
+"Verkeersleider Wessel|Vrij voor landing, Kist Kees. Houd de lijn en neem de tijd. Ik kijk mee.": {
+"src": "atc/atc_eelde_landing_5.mp3",
+"dur": 4.42
+},
+"Verkeersleider Wessel|Gas terug, Kist Kees. Neus iets op. Rustig. Rustig.": {
+"src": "atc/atc_eelde_afronden_1.mp3",
+"dur": 4.76
+},
+"Verkeersleider Wessel|Trek hem recht en laat hem zakken. Nu het gas helemaal terug.": {
+"src": "atc/atc_eelde_afronden_2.mp3",
+"dur": 3.36
+},
+"Verkeersleider Wessel|Kist Kees, bijna. Neus op, gas dicht, en laat de baan het werk doen.": {
+"src": "atc/atc_eelde_afronden_3.mp3",
+"dur": 4.93
+},
+"Verkeersleider Wessel|Welkom terug, Kist Kees. Verlaat de baan links en rij naar het platform.": {
+"src": "atc/atc_eelde_geland_1.mp3",
+"dur": 3.89
+},
+"Verkeersleider Wessel|Mooie landing, Kist Kees. Verlaat de baan links, de koffie staat klaar.": {
+"src": "atc/atc_eelde_geland_2.mp3",
+"dur": 4.51
+},
+"Verkeersleider Wessel|Kist Kees, goed geland. Baan links verlaten, en nog een mooie dag in Groningen.": {
+"src": "atc/atc_eelde_geland_3.mp3",
+"dur": 4.92
+},
+"Verkeersleider Wessel|Groningen Toren: geland. Dat zag er netjes uit. Rij naar het platform, tot de volgende keer.": {
+"src": "atc/atc_eelde_geland_4.mp3",
+"dur": 5.18
+},
+"Verkeersleider Wessel|Kist Kees, op de grond. Wielen heel, vleugels heel, piloot hopelijk ook. Verlaat de baan links.": {
+"src": "atc/atc_eelde_geland_5.mp3",
+"dur": 6.41
+},
+"Verkeersleider Wessel|Heli bij Groningen Toren, ik hoor de rotor. Je staat op het pad bij Eelde. Meld je als je omhoog wilt.": {
+"src": "atc/atc_eelde_heli_klaar_1.mp3",
+"dur": 5.86
+},
+"Verkeersleider Wessel|Groningen Toren aan de heli op het platform: luchtruim vrij, wind rustig. Vertrek vrij wanneer je wilt.": {
+"src": "atc/atc_eelde_heli_klaar_2.mp3",
+"dur": 6.58
+},
+"Verkeersleider Wessel|Heli, Groningen Toren. Vertrek vanaf het platform toegestaan. Houd de neus naar het noorden.": {
+"src": "atc/atc_eelde_heli_klaar_3.mp3",
+"dur": 4.92
+},
+"Verkeersleider Wessel|Heli op het pad: wind nul-twee-nul, vier knopen. Vertrek vrij, klim naar driehonderd voet.": {
+"src": "atc/atc_eelde_heli_klaar_4.mp3",
+"dur": 5.94
+},
+"Verkeersleider Wessel|Heli, landing bij Eelde gezien. Zet hem rustig neer, het pad wacht op je.": {
+"src": "atc/atc_eelde_heli_geland_1.mp3",
+"dur": 4.76
+},
+"Verkeersleider Wessel|Heli op het platform. Rotor uit wanneer je klaar bent, en bedankt voor het vliegen.": {
+"src": "atc/atc_eelde_heli_geland_2.mp3",
+"dur": 4.66
+},
+"Verkeersleider Wessel|Goed gedaan, heli. Je staat precies waar je hoort te staan.": {
+"src": "atc/atc_eelde_heli_geland_3.mp3",
+"dur": 2.89
+},
+"Verkeersleidster Marit|Groningen Informatie. Houd je hoogte rond zeshonderd voet, daar is het lekker rustig.": {
+"src": "atc/atc_route_koers_1.mp3",
+"dur": 4.79
+},
+"Verkeersleidster Marit|Kist Kees, je koers wijkt een beetje af. Een kleine bocht en je zit weer goed.": {
+"src": "atc/atc_route_koers_2.mp3",
+"dur": 4.89
+},
+"Verkeersleidster Marit|Let op je hoogte. Te laag is vervelend, te hoog is koud. Houd het midden.": {
+"src": "atc/atc_route_koers_3.mp3",
+"dur": 5.33
+},
+"Verkeersleidster Marit|Groningen Informatie: alles ziet er goed uit. Rustig vliegen, het is geen race.": {
+"src": "atc/atc_route_koers_4.mp3",
+"dur": 5.7
+},
+"Verkeersleidster Marit|Controleer je snelheid en je hoogte. Een goede vlieger kijkt vaak naar zijn meters en nog vaker naar buiten.": {
+"src": "atc/atc_route_koers_5.mp3",
+"dur": 6.49
+},
+"Verkeersleidster Marit|Heli, Groningen Informatie. Je zit netjes op hoogte. Houd koers en kijk goed om je heen.": {
+"src": "atc/atc_route_koers_heli_1.mp3",
+"dur": 5.1
+},
+"Verkeersleidster Marit|Heli, laag vliegen mag, maar let op de hoge gebouwen. Stad heeft veel dakranden.": {
+"src": "atc/atc_route_koers_heli_2.mp3",
+"dur": 5.45
+},
+"Verkeersleidster Marit|Groningen Informatie aan de heli: rustig vliegen, geen haast. De daken blijven wel staan.": {
+"src": "atc/atc_route_koers_heli_3.mp3",
+"dur": 5.73
+},
+"Verkeersleidster Marit|Weer boven Groningen: zicht goed, weinig wind, zon op de rug. Echt vliegweer.": {
+"src": "atc/atc_route_weer_goed_1.mp3",
+"dur": 5.88
+},
+"Verkeersleidster Marit|Zicht tien kilometer, wolken hoog en schaars. Een zomerse dag om te vliegen.": {
+"src": "atc/atc_route_weer_goed_2.mp3",
+"dur": 5.23
+},
+"Verkeersleidster Marit|Het weer is rustig. Een zacht briesje uit het westen en verder alleen uitzicht.": {
+"src": "atc/atc_route_weer_goed_3.mp3",
+"dur": 5.57
+},
+"Verkeersleidster Marit|Zicht ruim, wind licht. Vlieg door en geniet van het landschap.": {
+"src": "atc/atc_route_weer_goed_4.mp3",
+"dur": 4.58
+},
+"Verkeersleidster Marit|Let op: zomerse buien in het oosten. Zicht daar wisselend, ruim eromheen vliegen kan geen kwaad.": {
+"src": "atc/atc_route_weer_buien_1.mp3",
+"dur": 6.04
+},
+"Verkeersleidster Marit|Er trekt een bui over. Het zicht daalt, vliegen kan, maar kijk goed uit.": {
+"src": "atc/atc_route_weer_buien_2.mp3",
+"dur": 4.9
+},
+"Verkeersleidster Marit|Buien boven het Hogeland. Wil je droog blijven, vlieg dan naar het zuiden.": {
+"src": "atc/atc_route_weer_buien_3.mp3",
+"dur": 4.48
+},
+"Verkeersleidster Marit|Regen op komst. Een vliegtuig heeft er geen last van, de piloot wel.": {
+"src": "atc/atc_route_weer_buien_4.mp3",
+"dur": 4.62
+},
+"Verkeersleidster Marit|Let op, ballon op drie uur, lage hoogte. Houd ruim afstand.": {
+"src": "atc/atc_route_verkeer_ballon_1.mp3",
+"dur": 4.63
+},
+"Verkeersleidster Marit|Verkeer: een ballon vlak voor je, drijvend. Hij kan niet uitwijken, jij wel.": {
+"src": "atc/atc_route_verkeer_ballon_2.mp3",
+"dur": 5.47
+},
+"Verkeersleidster Marit|Ballon in de buurt, lage hoogte. Hij gaat waar de wind hem brengt.": {
+"src": "atc/atc_route_verkeer_ballon_3.mp3",
+"dur": 4.4
+},
+"Verkeersleidster Marit|Pas op voor de ballon bij je. Mooie mand, maar liever niet aanraken.": {
+"src": "atc/atc_route_verkeer_ballon_4.mp3",
+"dur": 4.06
+},
+"Verkeersleidster Marit|Verkeer: een heli op negen uur, gelijke hoogte. Kijk uit en houd afstand.": {
+"src": "atc/atc_route_verkeer_heli_1.mp3",
+"dur": 5.43
+},
+"Verkeersleidster Marit|Let op, rotorverkeer vlak bij je. Hij heeft het druk, jij ook. Ruim uitwijken.": {
+"src": "atc/atc_route_verkeer_heli_2.mp3",
+"dur": 5.81
+},
+"Verkeersleidster Marit|Heli in de buurt, laag en langzaam. Houd je afstand.": {
+"src": "atc/atc_route_verkeer_heli_3.mp3",
+"dur": 3.42
+},
+"Verkeersleidster Marit|Een helikopter kruist je koers. Houd afstand en blijf kalm.": {
+"src": "atc/atc_route_verkeer_heli_4.mp3",
+"dur": 3.85
+},
+"Verkeersleidster Marit|Verkeer: Noordwind Een-Twee, een lichte tweezitter, op twaalf uur. Hij vliegt hoger dan jij.": {
+"src": "atc/atc_route_verkeer_vliegtuig_1.mp3",
+"dur": 5.56
+},
+"Verkeersleidster Marit|Let op, Kiezel Zeven kruist van links naar rechts. Houd afstand en kijk goed.": {
+"src": "atc/atc_route_verkeer_vliegtuig_2.mp3",
+"dur": 5.19
+},
+"Verkeersleidster Marit|Zeelucht Vier-Drie meldt zich bij Eelde. Geen gevaar, maar wel aandacht graag.": {
+"src": "atc/atc_route_verkeer_vliegtuig_3.mp3",
+"dur": 5.05
+},
+"Verkeersleidster Marit|Wierde Negen vliegt in de buurt van het zweefveld. Kijk uit voor langzaam verkeer.": {
+"src": "atc/atc_route_verkeer_vliegtuig_4.mp3",
+"dur": 4.3
+},
+"Verkeersleidster Marit|Je verlaat mijn gebied. Groningen Informatie bedankt, goede vlucht en een veilige terugkomst.": {
+"src": "atc/atc_route_verlaten_1.mp3",
+"dur": 5.62
+},
+"Verkeersleidster Marit|Je gaat uit mijn gebied. Succes, en vergeet niet: Eelde blijft op je wachten.": {
+"src": "atc/atc_route_verlaten_2.mp3",
+"dur": 5.53
+},
+"Verkeersleidster Marit|Tot ziens, je verlaat het luchtruim van Groningen. Voor vragen: Eelde, kanaal één.": {
+"src": "atc/atc_route_verlaten_3.mp3",
+"dur": 5.61
+},
+"Verkeersleidster Marit|Welkom terug in het gebied van Groningen. Meld je bij de toren als je naar Eelde wilt.": {
+"src": "atc/atc_route_terug_1.mp3",
+"dur": 4.89
+},
+"Verkeersleidster Marit|Groningen Informatie: je bent weer in ons luchtruim. Prettig dat je terug bent.": {
+"src": "atc/atc_route_terug_2.mp3",
+"dur": 4.54
+},
+"Verkeersleidster Marit|Je komt Groningen weer binnen. Alles rustig, geen bijzonderheden.": {
+"src": "atc/atc_route_terug_3.mp3",
+"dur": 3.9
+},
+"Verkeersleider Wessel|Te laag! Trek op!": {
+"src": "atc/atc_nood_te_laag_1.mp3",
+"dur": 1.65
+},
+"Verkeersleider Wessel|Hoogte, hoogte! Trek omhoog, nu!": {
+"src": "atc/atc_nood_te_laag_2.mp3",
+"dur": 3.13
+},
+"Verkeersleider Wessel|Kist Kees, je zit te laag. Neus omhoog, meer gas!": {
+"src": "atc/atc_nood_te_laag_3.mp3",
+"dur": 3.89
+},
+"Verkeersleider Wessel|Waarschuwing grond: te laag. Klim direct.": {
+"src": "atc/atc_nood_te_laag_4.mp3",
+"dur": 2.45
+},
+"Verkeersleider Wessel|Pas op, de grond komt dichterbij! Trek op!": {
+"src": "atc/atc_nood_te_laag_5.mp3",
+"dur": 2.73
+},
+"Verkeersleider Wessel|Overtrek! Neus omlaag en geef gas!": {
+"src": "atc/atc_nood_stall_1.mp3",
+"dur": 2.71
+},
+"Verkeersleider Wessel|Kist Kees, je snelheid is te laag. Neus omlaag, vol gas!": {
+"src": "atc/atc_nood_stall_2.mp3",
+"dur": 3.94
+},
+"Verkeersleider Wessel|Je valt uit de lucht. Neus omlaag, gas erop, en vlieg weer!": {
+"src": "atc/atc_nood_stall_3.mp3",
+"dur": 3.74
+},
+"Verkeersleider Wessel|Snelheid! Je stalt. Duw de neus naar beneden.": {
+"src": "atc/atc_nood_stall_4.mp3",
+"dur": 2.9
+},
+"Verkeersleider Wessel|Overtrekwaarschuwing! Gas bij en neus omlaag. Rustig blijven.": {
+"src": "atc/atc_nood_stall_5.mp3",
+"dur": 4.33
+},
+"Verkeersleider Wessel|Je vliegt te snel. Gas terug, anders komen de vleugels los.": {
+"src": "atc/atc_nood_te_snel_1.mp3",
+"dur": 3.34
+},
+"Verkeersleider Wessel|Kist Kees, snelheid boven de limiet. Haal het gas terug.": {
+"src": "atc/atc_nood_te_snel_2.mp3",
+"dur": 3.01
+},
+"Verkeersleider Wessel|Waarschuwing: te hoge snelheid. De vleugels willen graag blijven zitten.": {
+"src": "atc/atc_nood_te_snel_3.mp3",
+"dur": 4.24
+},
+"Verkeersleider Wessel|Gas terug, Kist Kees. Dit is geen raceauto.": {
+"src": "atc/atc_nood_te_snel_4.mp3",
+"dur": 2.76
+},
+"Verkeersleidster Marit|Waarschuwing, onweer vlakbij. Vlieg weg van de wolken en land zo snel mogelijk.": {
+"src": "atc/atc_nood_storm_1.mp3",
+"dur": 4.81
+},
+"Verkeersleidster Marit|Onweer op je koers. Draai bij en zoek een veld, dit is geen goed idee.": {
+"src": "atc/atc_nood_storm_2.mp3",
+"dur": 4.17
+},
+"Verkeersleidster Marit|Dringend: zware bui met bliksem. Daal veilig en land bij het eerstvolgende veld.": {
+"src": "atc/atc_nood_storm_3.mp3",
+"dur": 5.02
+},
+"Verkeersleidster Marit|Onweersbui in aantocht. Ga niet de wolken in. Het gras is veiliger dan de lucht.": {
+"src": "atc/atc_nood_storm_4.mp3",
+"dur": 5.25
+},
+"Verkeersleidster Marit|Zweefveld Neerwold: geen toren, meld je zelf. Gras, let op de koeien.": {
+"src": "atc/atc_neerwold_nadert_1.mp3",
+"dur": 4.96
+},
+"Verkeersleidster Marit|Neerwold, geen verkeersleiding. Wind en baan kies je zelf. Veel zweefvliegers, dus kijk goed.": {
+"src": "atc/atc_neerwold_nadert_2.mp3",
+"dur": 5.91
+},
+"Verkeersleidster Marit|Je nadert Neerwold, een ongecontroleerd veld. Meld je zelf en land op eigen risico.": {
+"src": "atc/atc_neerwold_nadert_3.mp3",
+"dur": 5.9
+},
+"Verkeersleidster Marit|Geland op Neerwold. Niemand om je uit te zwaaien, behalve een koe.": {
+"src": "atc/atc_neerwold_geland_1.mp3",
+"dur": 4.25
+},
+"Verkeersleidster Marit|Neerwold: veilig aan de grond. Zeg het niet tegen de koeien, die vonden het spannend.": {
+"src": "atc/atc_neerwold_geland_3.mp3",
+"dur": 4.73
+},
+"Verkeersleidster Marit|Glimmen, grasstrip, geen toren. Meld je zelf en kijk goed uit naar ander verkeer.": {
+"src": "atc/atc_glimmen_nadert_1.mp3",
+"dur": 5.1
+},
+"Verkeersleidster Marit|Je nadert de strip bij Glimmen. Geen verkeersleider, wel een mooie weide.": {
+"src": "atc/atc_glimmen_nadert_2.mp3",
+"dur": 4.15
+},
+"Verkeersleidster Marit|Glimmen voor je: ongecontroleerd. Zelf melden, zelf beslissen, zelf genieten.": {
+"src": "atc/atc_glimmen_nadert_3.mp3",
+"dur": 5.33
+},
+"Verkeersleidster Marit|Geland op Glimmen. De wind is gelukkig niet boos.": {
+"src": "atc/atc_glimmen_geland_1.mp3",
+"dur": 2.95
+},
+"Verkeersleidster Marit|Glimmen: strip gehaald. Zet hem stil, het gras is zacht.": {
+"src": "atc/atc_glimmen_geland_2.mp3",
+"dur": 3.6
+},
+"Verkeersleidster Marit|Glimmen aan de grond. Geen toren, geen papierwerk, alleen een prachtig uitzicht.": {
+"src": "atc/atc_glimmen_geland_3.mp3",
+"dur": 5.04
+},
+"Verkeersleidster Marit|Tupi, grasstrip bij het weiland. Geen toren, meld je zelf.": {
+"src": "atc/atc_tupi_nadert_1.mp3",
+"dur": 4.41
+},
+"Verkeersleidster Marit|Strip bij Tupi voor je. Geen verkeersleiding, vlieg op zicht.": {
+"src": "atc/atc_tupi_nadert_2.mp3",
+"dur": 3.69
+},
+"Verkeersleidster Marit|Tupi: ongecontroleerd veld, wind wisselend. Kies zelf je kant.": {
+"src": "atc/atc_tupi_nadert_3.mp3",
+"dur": 4.35
+},
+"Verkeersleidster Marit|Geland bij Tupi. Als iemand het vraagt: het ging perfect.": {
+"src": "atc/atc_tupi_geland_1.mp3",
+"dur": 3.45
+},
+"Verkeersleidster Marit|Tupi: gras onder de wielen. Welkom en bedankt.": {
+"src": "atc/atc_tupi_geland_2.mp3",
+"dur": 3.16
+},
+"Verkeersleidster Marit|Tupi: veilig geland. Laat het gas dicht en kijk eens rond.": {
+"src": "atc/atc_tupi_geland_3.mp3",
+"dur": 3.97
+},
+"Verkeersleidster Marit|Noordlaren, graslandingsstrip. Geen toren, meld je zelf. Houd afstand tot de bomenrij.": {
+"src": "atc/atc_noordlaren_nadert_1.mp3",
+"dur": 5.61
+},
+"Verkeersleidster Marit|Je nadert Noordlaren. Geen verkeersleiding, wel een mooie strip.": {
+"src": "atc/atc_noordlaren_nadert_2.mp3",
+"dur": 3.85
+},
+"Verkeersleidster Marit|Noordlaren voor je: zelf melden en rustig aanvliegen.": {
+"src": "atc/atc_noordlaren_nadert_3.mp3",
+"dur": 3.47
+},
+"Verkeersleidster Marit|Geland op Noordlaren. De bomenrij staat er nog, dat is mooi.": {
+"src": "atc/atc_noordlaren_geland_1.mp3",
+"dur": 3.62
+},
+"Verkeersleidster Marit|Noordlaren: goed geland. Het gras buigt voor je.": {
+"src": "atc/atc_noordlaren_geland_2.mp3",
+"dur": 3.49
+},
+"Verkeersleidster Marit|Noordlaren: netjes geland. De wind klapt zachtjes mee.": {
+"src": "atc/atc_noordlaren_geland_3.mp3",
+"dur": 3.58
+},
+"Verkeersleidster Marit|Je vertrekt van een ongecontroleerd veld. Kijk rond, geef gas en meld je zelf.": {
+"src": "atc/atc_veld_vertrek_1.mp3",
+"dur": 5.57
+},
+"Verkeersleidster Marit|Geen toren, dus geen toestemming nodig. Kijk goed rond en vlieg weg.": {
+"src": "atc/atc_veld_vertrek_2.mp3",
+"dur": 4.42
+},
+"Verkeersleidster Marit|Veld vrij, niemand die je tegenhoudt. Veilige vlucht.": {
+"src": "atc/atc_veld_vertrek_3.mp3",
+"dur": 3.37
+},
+"Verkeersleidster Marit|Heli bij Lauwersoog, landingsplek bij de haven. Geen toren, wind uit het noordwesten. Zet hem rustig neer.": {
+"src": "atc/atc_lauwersoog_nadert_1.mp3",
+"dur": 7.07
+},
+"Verkeersleidster Marit|Lauwersoog voor je: het platform bij de haven. Houd afstand tot de kade en de meeuwen.": {
+"src": "atc/atc_lauwersoog_nadert_2.mp3",
+"dur": 6.31
+},
+"Verkeersleidster Marit|Heli, Lauwersoog is vrij. Zakken op het platform, de zee kijkt mee.": {
+"src": "atc/atc_lauwersoog_nadert_3.mp3",
+"dur": 4.65
+},
+"Verkeersleidster Marit|Geland bij Lauwersoog. Frisse lucht, zout op de ruiten. Welkom aan de kust.": {
+"src": "atc/atc_lauwersoog_geland_1.mp3",
+"dur": 5.95
+},
+"Verkeersleidster Marit|Heli op het platform van Lauwersoog. Netjes neergezet, de vissers klappen.": {
+"src": "atc/atc_lauwersoog_geland_2.mp3",
+"dur": 4.35
+},
+"Verkeersleidster Marit|Lauwersoog: veilig aan de grond. De zeemeeuwen keuren het goed.": {
+"src": "atc/atc_lauwersoog_geland_3.mp3",
+"dur": 4.35
+},
+"Verkeersleidster Marit|Vertrek vanaf Lauwersoog, geen verkeer. Houd koers en kijk naar de Wadden.": {
+"src": "atc/atc_lauwersoog_vertrek_1.mp3",
+"dur": 4.79
+},
+"Verkeersleidster Marit|Heli, Lauwersoog vrij voor vertrek. Veilige vlucht langs de kust.": {
+"src": "atc/atc_lauwersoog_vertrek_2.mp3",
+"dur": 4.35
+},
+"Verkeersleidster Marit|Lauwersoog is vrij. Houd de kust links en geniet van de dijk.": {
+"src": "atc/atc_lauwersoog_vertrek_3.mp3",
+"dur": 3.83
+},
+"Verkeersleidster Marit|Eemshaven voor je. De kade is vrij, wind uit het westen. Landen waar de kade breed is.": {
+"src": "atc/atc_eemshaven_nadert_1.mp3",
+"dur": 5.6
+},
+"Verkeersleidster Marit|Heli, Eemshaven vrij voor landing. Let op de kranen, die staan overal.": {
+"src": "atc/atc_eemshaven_nadert_2.mp3",
+"dur": 4.87
+},
+"Verkeersleidster Marit|Eemshaven in zicht: kade vrij. Zakken en zachtjes neerzetten.": {
+"src": "atc/atc_eemshaven_nadert_3.mp3",
+"dur": 4.58
+},
+"Verkeersleidster Marit|Geland op de kade van de Eemshaven. Bedankt voor de vlucht, rotor uit als je klaar bent.": {
+"src": "atc/atc_eemshaven_geland_1.mp3",
+"dur": 5.05
+},
+"Verkeersleidster Marit|Heli veilig op de kade. Het was een lange reis, nu even uitrusten.": {
+"src": "atc/atc_eemshaven_geland_2.mp3",
+"dur": 4.5
+},
+"Verkeersleidster Marit|Eemshaven: kade onder de landingsstoelen. Mooi gedaan.": {
+"src": "atc/atc_eemshaven_geland_3.mp3",
+"dur": 3.47
+},
+"Verkeersleidster Marit|Heli, vertrek vanaf de Eemshaven vrij. Pas op voor de windmolens langs de dijk.": {
+"src": "atc/atc_eemshaven_vertrek_1.mp3",
+"dur": 4.83
+},
+"Verkeersleidster Marit|Kade vrij, geen verkeer. Veilige vlucht vanaf de Eemshaven.": {
+"src": "atc/atc_eemshaven_vertrek_2.mp3",
+"dur": 4.08
+},
+"Verkeersleidster Marit|Eemshaven vrij. Houd de zee rechts en vlieg rustig verder.": {
+"src": "atc/atc_eemshaven_vertrek_3.mp3",
+"dur": 4.08
+},
+"Verkeersleider Wessel|Het UMCG-dek is vrij. Heli, landing toegestaan, wind noordwest, vier knopen.": {
+"src": "atc/atc_umcg_nadert_1.mp3",
+"dur": 5.73
+},
+"Verkeersleider Wessel|UMCG, helidek vrij voor landing. Zak rustig en let op de ambulance bij de ingang.": {
+"src": "atc/atc_umcg_nadert_2.mp3",
+"dur": 6.17
+},
+"Verkeersleider Wessel|Heli, het UMCG-dek wacht op je. Geen ander verkeer, landing vrij.": {
+"src": "atc/atc_umcg_nadert_3.mp3",
+"dur": 4.41
+},
+"Verkeersleider Wessel|Dek vrij bij het UMCG. Zet hem recht boven het kruis en zak rustig.": {
+"src": "atc/atc_umcg_nadert_4.mp3",
+"dur": 4.59
+},
+"Verkeersleider Wessel|Geland op het UMCG-dek. Netjes, de dokters zijn er blij mee.": {
+"src": "atc/atc_umcg_geland_1.mp3",
+"dur": 3.99
+},
+"Verkeersleider Wessel|Heli op het UMCG-dek. Laat de rotor rustig uitlopen, en bedankt.": {
+"src": "atc/atc_umcg_geland_2.mp3",
+"dur": 4.35
+},
+"Verkeersleider Wessel|Veilig neergezet op het dek. Welkom bij het UMCG.": {
+"src": "atc/atc_umcg_geland_3.mp3",
+"dur": 3.56
+},
+"Verkeersleider Wessel|Er is een ballon los boven de stad. Groningen Toren volgt hem op de radar. Succes met de jacht.": {
+"src": "atc/atc_ballonjacht_start_1.mp3",
+"dur": 5.48
+},
+"Verkeersleider Wessel|Heli, de ballon drijft langzaam naar het noordoosten. Houd afstand tot de mand.": {
+"src": "atc/atc_ballonjacht_start_2.mp3",
+"dur": 4.9
+},
+"Verkeersleider Wessel|Ballonjacht gemeld. Al het verkeer is gewaarschuwd. Jij mag erop af.": {
+"src": "atc/atc_ballonjacht_start_3.mp3",
+"dur": 3.73
+},
+"Verkeersleider Wessel|Groningen Toren aan de heli: ballon op lage hoogte voor je. Vlieg er voorzichtig naartoe.": {
+"src": "atc/atc_ballonjacht_start_4.mp3",
+"dur": 5.19
+},
+"Verkeersleider Wessel|De ballon is nog zichtbaar op de radar. Houd koers en blijf in de buurt.": {
+"src": "atc/atc_ballonjacht_tijdens_1.mp3",
+"dur": 3.87
+},
+"Verkeersleider Wessel|Heli, je zit er goed bij. De ballon drijft rustig verder.": {
+"src": "atc/atc_ballonjacht_tijdens_2.mp3",
+"dur": 3.07
+},
+"Verkeersleider Wessel|Kijk uit voor de ballon. Een mand is zachter dan een rotor, maar je wilt hem niet raken.": {
+"src": "atc/atc_ballonjacht_tijdens_3.mp3",
+"dur": 4.91
+},
+"Verkeersleidster Marit|Ballon, Groningen Informatie. Je mag omhoog, de wind is rustig. Laat je maar drijven.": {
+"src": "atc/atc_ballon_start_1.mp3",
+"dur": 5.77
+},
+"Verkeersleidster Marit|Ballonvaart gemeld. Geen haast, geen verkeer. Geniet van het uitzicht.": {
+"src": "atc/atc_ballon_start_2.mp3",
+"dur": 4.92
+},
+"Verkeersleidster Marit|Mand vrij voor vertrek. Wind zacht, zicht goed. Een perfecte dag om te zweven.": {
+"src": "atc/atc_ballon_start_3.mp3",
+"dur": 5.73
+},
+"Verkeersleidster Marit|Groningen Informatie aan de ballon: alles rustig. Je drijft prachtig.": {
+"src": "atc/atc_ballon_tijdens_1.mp3",
+"dur": 4.86
+},
+"Verkeersleidster Marit|Let op, de wind draait een beetje. Een ballon kiest zijn route niet zelf.": {
+"src": "atc/atc_ballon_tijdens_2.mp3",
+"dur": 5.15
+},
+"Verkeersleidster Marit|Verkeer in de buurt is gewaarschuwd. Niemand komt in jouw buurt.": {
+"src": "atc/atc_ballon_tijdens_3.mp3",
+"dur": 4.14
+}
+}
