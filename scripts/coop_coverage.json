@@ -1912,6 +1912,10 @@
    "reden": "Pure naamregister van 64 verzonnen horecanamen: geen state en geen netwerkbericht; dezelfde plek geeft bij elke speler dezelfde naam."
   },
   {
+   "glob": "horecazaken",
+   "reden": "Pure laad- en zoekkant van de horecazaken (game/horecazaken.json): vaste wereldgegevens en de naam bij een bestelplek; geen state en geen netwerkbericht, bij elke speler gelijk."
+  },
+  {
    "glob": "soccerfield*",
    "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
   },
