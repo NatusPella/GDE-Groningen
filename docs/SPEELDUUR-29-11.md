@@ -9,6 +9,40 @@ Vraag van de eigenaar: "zitten we al op 40 tot 80 uur gameplay?" Dit document an
 3. **100 procent** (alles tot het hoogste niveau: alle 19 loopbanen rang 6, alle 52 bijbanen niveau 5, alle verzamelingen): typisch ca. 210 uur (135 tot 340). Dat is grind en geen speelduur: de bijbaanniveaus (70 uur) en loopbaanrang 6 (44 uur) zijn samen meer dan de helft. Zonder die twee: ca. 95 uur.
 4. **Het geld loopt vast aan het eind en is nul in het midden:** het verhaal betaalt samen 24.400 euro, waarvan 59 procent in H13 tot en met H16; H6, H7, H8 en H10 betalen niets. Wie alleen het verhaal speelt, koopt zijn eerste auto na 2,4 uur en zijn eerste perceel na 11,7 uur (zie geldcurve). Geen onoverkomelijke grind, geen eindeloos geld bij een gemengde speler; wie alleen bijbanen doet, heeft na 113 uur 71.000 euro over en komt niet aan een sink.
 
+## Stand na de loopbaandiensten H6, H7, H8 en H10 (29-11, gatenlijst punt 1)
+
+De vier dunste hoofdstukken hebben samen **twintig speelbare diensten** gekregen (`game/js/storyarc_loopbanen.js`, scènes in `docs/verhaal/nieuw/09-script-u40-loopbanen.md`): per stap naar de plek, een opdrachtscène, dan de rondes van een bestaande bijbaan, treinritten, wedstrijden of trainingen van de voetbalcarrière (doeltype `dienst`, `story.js`), en een afrekening met rangmoment. Geen nieuwe engine: de bijbaan betaalt en geeft loopbaanpunten zoals altijd. Het model rekent per ronde de duur van de bijbaan uit `scripts/loopbaan_balans_test.mjs` plus 30 procent voor terugkeren en afrekenen (`DIENST_EENHEID` in `scripts/lib/playtime_model.mjs`; boerderij 13 minuten, zeeschip en binnenvaart 9, een carrièrewedstrijd 13, een training 3,3, een treinrit 5).
+
+| Stap | Hoofdstuk | Doel | Scène | Reizen | Actie | Min | Typisch | Max |
+|---|---|---|---|---|---|---|---|---|
+| h6x-training | 6 | 3 x training | 0,7 | 0 | 10 | 5 | 11,7 | 21,3 |
+| h6x-oefenduel | 6 | 1 x wedstrijd | 0,7 | 0 | 13 | 7,5 | 14,7 | 23,3 |
+| h6x-folders | 6 | 3 rondes krantenwijk | 0,8 | 9 | 11 | 9 | 21,8 | 40,6 |
+| h6x-kantine | 6 | 3 rondes fietssoep | 0,6 | 0 | 11 | 5,5 | 12,6 | 23,2 |
+| h6x-bekerduel | 6 | 2 x wedstrijd | 0,7 | 0 | 26 | 14,5 | 27,7 | 43,3 |
+| h7x-spoor | 7 | 2 x trein | 0,7 | 0 | 10 | 4,5 | 11,7 | 21,3 |
+| h7x-schoolrit | 7 | 3 rondes schoolrit | 0,7 | 0,1 | 13 | 6,5 | 14,8 | 26,1 |
+| h7x-nachttaxi | 7 | 3 rondes taxinacht | 0,6 | 0 | 13 | 6,5 | 14,6 | 25,7 |
+| h7x-lijn | 7 | 3 rondes lijn | 0,7 | 9 | 15 | 11,5 | 25,7 | 45,5 |
+| h7x-dienstrooster | 7 | 4 rondes lijn | 0,7 | 0 | 20 | 10,5 | 21,7 | 36,6 |
+| h8x-rondvaart | 8 | 3 rondes rondvaart | 0,8 | 9 | 15 | 11,5 | 25,8 | 45,6 |
+| h8x-tour | 8 | 3 rondes rondvaarttour | 0,7 | 0 | 24 | 12,5 | 25,7 | 42,3 |
+| h8x-veer | 8 | 3 rondes veerdienst | 0,7 | 9 | 18 | 13 | 28,7 | 50,5 |
+| h8x-wad | 8 | 2 rondes zeeschipwad | 0,7 | 0 | 18 | 10,5 | 19,7 | 31,3 |
+| h8x-binnenvaart | 8 | 3 rondes binnenvaart | 0,7 | 1 | 27 | 16 | 29,7 | 51,2 |
+| h10x-bieten | 10 | 3 rondes bietenoogst | 0,7 | 9 | 13,5 | 11,5 | 24,2 | 44,5 |
+| h10x-balen | 10 | 3 rondes balenrit | 0,6 | 0 | 13 | 6,5 | 14,6 | 25,7 |
+| h10x-boerderij | 10 | 3 rondes boerderij | 0,7 | 0 | 39 | 18,5 | 40,7 | 63,3 |
+| h10x-stand | 10 | 3 rondes snackoverlast | 0,7 | 9 | 16,5 | 11,5 | 27,2 | 47,4 |
+| h10x-feest | 10 | 3 rondes studentenfeest | 0,6 | 0 | 18 | 9,5 | 19,6 | 33,2 |
+| **Som (20 stappen)** | | | | | | **202,0** | **432,9** | **741,9** |
+
+Het hoofdverhaal tot en met het slot gaat daarmee van **16,0 naar 23,2 uur typisch** (minimum 5,7 naar 9,1, maximum 35 naar 47,3): +7,2 uur typisch voor een doel van +6,7 (+3,4 uur minimum, +12,4 uur maximum voor de twintig stappen). Met nazomer 24,1 uur; verhaal plus wat een gewone speler meepakt 58,4 uur (31,9 tot 105,5); alles halen 215,7 uur. Per hoofdstuk (typisch, minuten): H6 30 naar 119, H7 57 naar 147, H8 47 naar 176, H10 60 naar 187. Het tekort tegen de bijbel (40 uur) is daarmee van 24 naar ca. 17 uur: gatenlijst punt 2 tot en met 5 staan nog open.
+
+**Waar de onzekerheid zit:** de duur per ronde is een raming uit de balanstest (een mens die vlot speelt is sneller, een speler die faalt of zoekt trager); reizen tussen de stappen (9 minuten voor een lange rit, zoals elders in het model) zit in H6, H7 en H8 een paar keer in; de stappen zijn **niet gespeeld**, alleen gemodelleerd, getest en in de regie gecontroleerd.
+
+**Geld:** de diensten betalen geen verhaalgeld maar het gewone bijbaanloon en de loonfactor van het vak (loopbaan.js); de verhaalgeldkromme (24.400 euro) verandert niet. H6, H7, H8 en H10 betalen nu dus 20 stappen lang het vrije inkomen van een bijbaan (de bedragen per vak staan in `loopbaan_balans_test.mjs`) en niets uit het verhaal; dat sluit aan op de bedoeling van gatenlijst punt 7 (minstens betaald werk in deze hoofdstukken) zonder de curve te verhogen.
+
 ## Methode
 
 Per stap in `STEPS` (storyarc.js, 104 live stappen) en `STORY_STEPS` (storysteps.js, 107 stappen in het plan; drie, `h5-notaris`, `h5-ypie` en `h6-invaller`, zijn nog niet live en krijgen een ruwe raming) is de tijd de som van:

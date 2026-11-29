@@ -38,7 +38,7 @@ ok(huidige('T1').id === 'M09' && huidige('M10').id === 'T2' && huidige('M10', ['
 const s9 = saveTot('M09');
 ok(!stepDone(idx('N5'), (x) => s9.done.has(x), s9.mp) && huidige('M09', ['K1']).id !== 'M10' && huidige('M09', ['K1', 'h4-beheer', 'T2', 'N6']).id === 'N5', 'vóór M10 komt de boerderij (N5) nog');
 const sA1 = saveTot('A1');
-ok(huidige('A1').id === 'T2' && huidige('A1', ['T2', 'N6']).id === 'V1' && huidige('A1', ['T2', 'N6', 'V1', 'h6-bord', 'V2', 'V3']).id === 'N11', 'na A1 volgen de bus naar Zoutkamp en het water (H4, nu eerder in de lijn), de voetbalaanloop van H6 (nu direct na A1) en dan N11, N12 en N7', `${huidige('A1').id} ${huidige('A1', ['T2', 'N6']).id}`);
+ok(huidige('A1').id === 'T2' && huidige('A1', ['T2', 'N6']).id === 'V1' && huidige('A1', ['T2', 'N6', 'V1', 'h6-bord', 'V2', 'V3', 'h6x-training', 'h6x-oefenduel', 'h6x-folders', 'h6x-kantine', 'h6x-bekerduel']).id === 'N11', 'na A1 volgen de bus naar Zoutkamp en het water (H4, nu eerder in de lijn), de voetbalaanloop van H6 (nu direct na A1) en dan N11, N12 en N7', `${huidige('A1').id} ${huidige('A1', ['T2', 'N6']).id}`);
 const sM11 = saveTot('M11');
 ok(['N5', 'N6', 'N7', 'N8', 'N10', 'N11'].every((id) => stepDone(idx(id), (x) => sM11.done.has(x), sM11.mp)), 'een save voorbij M11 heeft de akte-2-stappen als gedaan (N12 hoort sinds 28-11 bij H10 en blijft open: een stap die hij nooit zag)');
 // F6 (de kaart, overgang naar het eindspel) volgt op M30: een oude, uitgespeelde save heeft hem nog niet gezien en krijgt hem als enige te spelen

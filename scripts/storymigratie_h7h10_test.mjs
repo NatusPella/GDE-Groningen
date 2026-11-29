@@ -97,7 +97,7 @@ for (const [laatste, verwacht, naam] of VERWACHT) ok(na(laatste) === verwacht, n
 {
   const st = stand(OUD.indexOf('N7') + 1);
   const gezien = [];
-  for (let q = volgende(st), g = 0; q && q.id !== 'K2' && g++ < 20; q = volgende(st)) { gezien.push(q.id); voltooi(st, q); }
+  for (let q = volgende(st), g = 0; q && q.id !== 'K2' && g++ < 40; q = volgende(st)) { gezien.push(q.id); voltooi(st, q); }
   ok(gezien.join() === 'T2,V1,h6-bord,V2,V3,D1,D2,h7-wijziging,D3', 'een save na N7 speelt T2, de voetbalaanloop, de dienst en M11 in die volgorde', gezien.join());
 }
 

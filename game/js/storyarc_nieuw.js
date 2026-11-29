@@ -613,6 +613,10 @@ export const STEPS = [
   A('F6', 'nazomer', 'De kaart op het luik', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F6' }, { built: true, added: true, noSkip: true, scenes: ['F6'], lead: ['A', 'De Vismarkt, ochtend. Ik heb een kaart van de provincie en een stift. Wedstrijd.'] }),
 ];
 
+// De loopbaanhoofdstukken H6, H7, H8 en H10 als speelbare diensten (storyarc_loopbanen.js): elk blok komt achter zijn bestaande stap.
+for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
+import { LOOPBAAN_BLOKKEN } from './storyarc_loopbanen.js';
+
 // what Tammo and Tessa are after, per part ("Wat weten we?")
 export const WHY = {
   kop: 'Tammo en Tessa weten niet wat ze willen, maar wel dat ze elkaar niet kwijt willen. Eerst geld verdienen en werk vinden, voordat iemand anders alles opkoopt.',

@@ -612,6 +612,51 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - stille ondertitelpraat bij de ingang van de Euroborg, het veld licht groen in de avondzon.
   - praat: Mevrouw De Vries-Jansen, Tammo, Tessa
 
+**Sequentie h6x-training: Drie keer trainen** (activiteit; speler-protagonist Tessa)
+
+- **h6x-training** BUITEN – VEENKOLONIËN, VEENDAM, HET SPORTPARK – AVOND · Drie keer trainen · cutscene of gespeeld in de missie
+  - avond, het sportpark in Veendam. Eppo staat met een net ballen en een fluitje. Tessa heeft haar nieuwe schoenen aan, Tammo houdt de bidons vast. Gameplay: drie trainingen in de voetbalcarrière.
+  - praat: Eppo Rozema, Tessa, Tammo
+- **h6x-training.2** BUITEN – VEENKOLONIËN, VEENDAM, HET SPORTPARK – DAG · Drie keer trainen: afrekening · cutscene of gespeeld in de missie
+  - de zon zakt achter de tribune. De ballen liggen verspreid. Eppo veegt zijn voorhoofd af.
+  - praat: Eppo Rozema, Tessa, Tammo
+
+**Sequentie h6x-oefenduel: Het eerste oefenduel** (activiteit; speler-protagonist Tessa)
+
+- **h6x-oefenduel** BUITEN – VEENKOLONIËN, VEENDAM, HET SPORTPARK – MIDDAG · Het eerste oefenduel · cutscene of gespeeld in de missie
+  - zaterdagmiddag, volle zon. De tegenstander warmt op in rood. Eppo heeft een bord met de opstelling, Hilbrand staat langs de lijn met zijn schrift. Gameplay: één wedstrijd in de voetbalcarrière.
+  - praat: Eppo Rozema, Hilbrand, Tessa, Tammo
+- **h6x-oefenduel.2** BUITEN – VEENKOLONIËN, VEENDAM, HET SPORTPARK – DAG · Het eerste oefenduel: afrekening · cutscene of gespeeld in de missie
+  - na het laatste fluitsignaal. Eppo geeft haar een handdruk, Hilbrand klapt zijn schrift dicht.
+  - praat: Eppo Rozema, Hilbrand, Tessa, Tammo
+
+**Sequentie h6x-folders: Folders voor de sponsor** (activiteit; speler-protagonist Tammo)
+
+- **h6x-folders** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – OCHTEND · Folders voor de sponsor · cutscene of gespeeld in de missie
+  - ochtend. Albert Teuben staat bij het hek van het sportpark met een stapel folders en een doos met sleutelhangers. Tessa draagt haar clubjas.
+  - praat: Albert Teuben, Tessa, Tammo
+- **h6x-folders.2** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – DAG · Folders voor de sponsor: afrekening · cutscene of gespeeld in de missie
+  - het hek van het sportpark. Albert telt de laatste folders.
+  - praat: Albert Teuben, Tammo, Tessa
+
+**Sequentie h6x-kantine: Soep voor de kantine** (activiteit; speler-protagonist Tammo)
+
+- **h6x-kantine** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – DAG · Soep voor de kantine · cutscene of gespeeld in de missie
+  - na de training. Albert staat voor de kantinedeur met een lege pan. Tammo heeft een rugzak vol potten soep. Het ruikt naar selderij.
+  - praat: Albert Teuben, Tammo, Tessa
+- **h6x-kantine.2** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – DAG · Soep voor de kantine: afrekening · cutscene of gespeeld in de missie
+  - de kantinetafels, vol bakken. Albert deelt lepels uit.
+  - praat: Albert Teuben, Tessa, Tammo
+
+**Sequentie h6x-bekerduel: Het bekerduel** (activiteit; speler-protagonist Tessa)
+
+- **h6x-bekerduel** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – AVOND · Het bekerduel · cutscene of gespeeld in de missie
+  - avond, de lichten staan aan. Het sportpark zit vol: de hele straat is gekomen met klapstoelen. Eppo heeft zijn jas dichtgeknoopt. Hilbrand staat met zijn schrift achter het doel. Gameplay: twee wedstrijden in de voetbalc
+  - praat: Eppo Rozema, Albert Teuben, Tessa, Tammo, Hilbrand
+- **h6x-bekerduel.2** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – DAG · Het bekerduel: afrekening · cutscene of gespeeld in de missie
+  - na de tweede wedstrijd. Het publiek zingt. Eppo zet zijn pet af. Hilbrand heeft zijn schrift opengeslagen.
+  - praat: Eppo Rozema, Albert Teuben, Hilbrand, Tessa, Tammo
+
 **Sequentie h6-cafe: Het café na afloop** (activiteit; speler-protagonist Tammo)
 
 - **h6-cafe** BUITEN – HOGELAND, BAFLO, HET TERRAS VAN CAFÉ DE WIERDE – AVOND · Het café na afloop · cutscene of gespeeld in de missie
@@ -660,6 +705,51 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - ochtend. Perron 1, een stoptrein staat klaar. Naamkaart: JOCHEM LUIKEN, STATIONSCHEF, bij zijn eerste regel. Gameplay: een dienst als conducteur of machinist; de trein staat in het menu bij Loopbaan.
   - praat: Jochem Luiken, Tammo, Tessa
 
+**Sequentie h7x-spoor: Met Jochem op het perron** (activiteit; speler-protagonist Tammo)
+
+- **h7x-spoor** BINNEN – STAD, STATION GRONINGEN, PERRON 1 – OCHTEND · Met Jochem op het perron · cutscene of gespeeld in de missie
+  - ochtend. Jochem Luiken staat op perron 1 met een petje en een klembord. Tessa heeft een kaartje in haar hand. Gameplay: twee treinritten.
+  - praat: Jochem Luiken, Tessa, Tammo
+- **h7x-spoor.2** BINNEN – STAD, STATION GRONINGEN, PERRON 1 – DAG · Met Jochem op het perron: afrekening · cutscene of gespeeld in de missie
+  - perron 1, de trein is net vertrokken. Jochem schrijft iets op zijn klembord.
+  - praat: Jochem Luiken, Tessa, Tammo
+
+**Sequentie h7x-schoolrit: De zomerschool** (activiteit; speler-protagonist Tammo)
+
+- **h7x-schoolrit** BINNEN – WESTERKWARTIER, HET BUSSTATION – MIDDAG · De zomerschool · cutscene of gespeeld in de missie
+  - middag. Annemarie staat met kinderen en rugzakken bij de bus. Het is een zomerschool: kleurige tassen, rode zonnehoedjes, een juf met een megafoon. Gameplay: drie ritten met de schoolbus.
+  - praat: Annemarie, Tessa, Tammo
+- **h7x-schoolrit.2** BINNEN – WESTERKWARTIER, HET BUSSTATION – DAG · De zomerschool: afrekening · cutscene of gespeeld in de missie
+  - de bus leegt zich. Een juf telt de kinderen, Annemarie telt de rugzakken.
+  - praat: Annemarie, Tammo, Tessa
+
+**Sequentie h7x-nachttaxi: Een taxi in de nacht** (activiteit; speler-protagonist Tammo)
+
+- **h7x-nachttaxi** BUITEN – STAD, HET BUSSTATION – NACHT · Een taxi in de nacht · cutscene of gespeeld in de missie
+  - laat, de straatlantaarns branden. Annemarie belt vanuit de centrale. Mevrouw Wassink staat met haar tas bij de taxi, ze heeft haar goede jas aan. Gameplay: drie nachtritten met de taxi.
+  - praat: Annemarie, Mevrouw Wassink, Tessa, Tammo
+- **h7x-nachttaxi.2** BUITEN – STAD, HET BUSSTATION – DAG · Een taxi in de nacht: afrekening · cutscene of gespeeld in de missie
+  - dezelfde plek, de taxi staat stil. Annemarie belt nog een keer.
+  - praat: Annemarie, Tessa, Tammo
+
+**Sequentie h7x-lijn: Een volle lijndienst** (activiteit; speler-protagonist Tammo)
+
+- **h7x-lijn** BINNEN – HOGELAND, WINSUM, DE HALTE – OCHTEND · Een volle lijndienst · cutscene of gespeeld in de missie
+  - ochtend. Annemarie staat bij de halte met een rooster op een klembord. Dries zit op de bank met zijn koffiekan, zijn rug nog stijf. Mevrouw Wassink wacht met haar boodschappentas. Gameplay: drie lijnritten met de streekb
+  - praat: Annemarie, Dries, Tessa, Mevrouw Wassink, Tammo
+- **h7x-lijn.2** BINNEN – HOGELAND, WINSUM, DE HALTE – DAG · Een volle lijndienst: afrekening · cutscene of gespeeld in de missie
+  - de bus staat stil bij de halte. Annemarie vinkt het rooster af.
+  - praat: Annemarie, Dries, Tessa
+
+**Sequentie h7x-dienstrooster: De sleutel van Dries** (activiteit; speler-protagonist Tammo)
+
+- **h7x-dienstrooster** BINNEN – HOGELAND, WINSUM, DE HALTE – MIDDAG · De sleutel van Dries · cutscene of gespeeld in de missie
+  - late middag. Dries staat bij de halte zonder zijn koffiekan, zijn rug rechter dan eerst. Annemarie heeft een sleutel aan een lint. Gameplay: vier lijnritten met de streekbus.
+  - praat: Dries, Annemarie, Tessa, Tammo
+- **h7x-dienstrooster.2** BINNEN – HOGELAND, WINSUM, DE HALTE – DAG · De sleutel van Dries: afrekening · cutscene of gespeeld in de missie
+  - de bus staat stil, de zon zakt. Dries geeft Tessa de sleutel.
+  - praat: Dries, Annemarie, Tessa
+
 **Sequentie K2: De kade in de ochtend** (activiteit; speler-protagonist Tammo)
 
 - **K2** BUITEN – HOGELAND, ZOUTKAMP, DE HAVEN – OCHTEND · De kade in de ochtend · cutscene of gespeeld in de missie
@@ -691,6 +781,51 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h8-rubberboot** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · Stuurboord en bakboord · cutscene of gespeeld in de missie
   - vroege ochtend. Kapitein Klaas laat zijn rubberboot langs de kade dobberen, de buitenboordmotor tikt. Tessa zit achterin bij het roer, Tammo voorin met het touw. Op de kade staat Jelle met een klembord, een leren map en 
   - praat: Kapitein Klaas, Tessa, Tammo, Jelle Terpstra
+
+**Sequentie h8x-rondvaart: De rondvaart op volle toeren** (activiteit; speler-protagonist Tammo)
+
+- **h8x-rondvaart** BUITEN – STAD, DE DIEPENRING, DE STEIGER – OCHTEND · De rondvaart op volle toeren · cutscene of gespeeld in de missie
+  - ochtend. Noor staat op de steiger met een stapel kaartjes en een zonnehoed. Wiebe zit op een bankje met zijn been omhoog en een megafoon op schoot. Gameplay: drie rondvaartrondes.
+  - praat: Noor, Wiebe Hazenberg, Tessa, Tammo
+- **h8x-rondvaart.2** BUITEN – STAD, DE DIEPENRING, DE STEIGER – DAG · De rondvaart op volle toeren: afrekening · cutscene of gespeeld in de missie
+  - de steiger, de laatste toeristen stappen uit. Noor telt de kaartjes, Wiebe klapt.
+  - praat: Noor, Wiebe Hazenberg, Tessa, Tammo
+
+**Sequentie h8x-tour: De lange tour** (activiteit; speler-protagonist Tammo)
+
+- **h8x-tour** BUITEN – STAD, DE DIEPENRING, DE STEIGER – MIDDAG · De lange tour · cutscene of gespeeld in de missie
+  - middag, hogere zon. Noor houdt een dik boek met bruggen omhoog. Een groep toeristen met paraplu's tegen de zon wacht op de steiger. Gameplay: drie rondes van de lange tour.
+  - praat: Noor, Tessa, Tammo
+- **h8x-tour.2** BUITEN – STAD, DE DIEPENRING, DE STEIGER – DAG · De lange tour: afrekening · cutscene of gespeeld in de missie
+  - de boot ligt stil, een toerist stapt uit met een dikke zonnehoed. Noor sluit haar boek.
+  - praat: Noor, Tessa, Tammo
+
+**Sequentie h8x-veer: De veerdienst** (activiteit; speler-protagonist Tammo)
+
+- **h8x-veer** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – OCHTEND · De veerdienst · cutscene of gespeeld in de missie
+  - ochtend, gladde zee. Klaas staat op de kade met een thermoskan en een stapel kaartjes. De veerboot ligt klaar, een rij fietsers wacht. Gameplay: drie veerdiensten.
+  - praat: Kapitein Klaas, Tessa, Tammo
+- **h8x-veer.2** BUITEN – WADDENKUST, ZOUTKAMP, DE HAVEN – DAG · De veerdienst: afrekening · cutscene of gespeeld in de missie
+  - de veerboot ligt langs de kade. Klaas telt de kaartjes.
+  - praat: Kapitein Klaas, Tessa, Tammo
+
+**Sequentie h8x-wad: Een zeeschip naar het Wad** (activiteit; speler-protagonist Tammo)
+
+- **h8x-wad** BUITEN – WADDENKUST, LAUWERSOOG, DE ZEEHAVEN – OCHTEND · Een zeeschip naar het Wad · cutscene of gespeeld in de missie
+  - vroege ochtend, mist boven het water. Klaas staat op de kade naast een groot zeeschip. De loods praat via de marifoon. Gameplay: twee tochten met het zeeschip naar de Waddenzee.
+  - praat: Kapitein Klaas, De loods, Tessa, Tammo
+- **h8x-wad.2** BUITEN – WADDENKUST, LAUWERSOOG, DE ZEEHAVEN – DAG · Een zeeschip naar het Wad: afrekening · cutscene of gespeeld in de missie
+  - de haven, het schip ligt stil. De mist is weg, de zon schijnt op het water.
+  - praat: De loods, Kapitein Klaas, Tessa, Tammo
+
+**Sequentie h8x-binnenvaart: Drie vrachten door de sluis** (activiteit; speler-protagonist Tammo)
+
+- **h8x-binnenvaart** BINNEN – WADDENKUST, ZOUTKAMP, DE SLUIS – OCHTEND · Drie vrachten door de sluis · cutscene of gespeeld in de missie
+  - ochtend. De sluis bij Zoutkamp staat open. Dina zit in het sluiswachtershuisje met een rooster, Lammert staat op het dek van De Drie Zusters met een zak graan. Gameplay: drie vrachten met het binnenvaartschip.
+  - praat: Schipper Lammert, Dina, Tessa, Tammo
+- **h8x-binnenvaart.2** BUITEN – WADDENKUST, ZOUTKAMP, DE SLUIS – DAG · Drie vrachten door de sluis: afrekening · cutscene of gespeeld in de missie
+  - de sluis, De Drie Zusters ligt veilig aan de kade. Dina steekt haar duim op vanuit het huisje.
+  - praat: Dina, Schipper Lammert, Tessa, Tammo
 
 **Sequentie N12: De lijst op de koelkast** (activiteit; speler-protagonist Tammo)
 
@@ -946,6 +1081,51 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h10-bestelling** BUITEN – STAD, PADDEPOEL, VOOR HET PORTIEK – OCHTEND · De eerste bestelling · cutscene of gespeeld in de missie
   - de ochtend na het stadsfeest. Sander Poelman staat voor het portiek, tussen zijn scooters, met een tablet. Tammo komt met twee bekers koffie naar buiten, Tessa met een lijst.
   - praat: Sander Poelman, Tessa, Tammo
+
+**Sequentie h10x-bieten: Bieten voor Tante Aaltje** (activiteit; speler-protagonist Tammo)
+
+- **h10x-bieten** BINNEN – VEENKOLONIËN, HET ERF BIJ SIDDEBUREN – OCHTEND · Bieten voor Tante Aaltje · cutscene of gespeeld in de missie
+  - warme ochtend. Tante Aaltje staat bij de schuur met een theepot en twee stoelen. Op het veld liggen de bieten in rijen. Gameplay: drie rondes bietenoogst.
+  - praat: Tante Aaltje, Tessa, Tammo
+- **h10x-bieten.2** BUITEN – VEENKOLONIËN, HET ERF BIJ SIDDEBUREN – DAG · Bieten voor Tante Aaltje: afrekening · cutscene of gespeeld in de missie
+  - het erf, de bieten liggen in de kar. Tante Aaltje schenkt een tweede kop in.
+  - praat: Tante Aaltje, Tessa, Tammo
+
+**Sequentie h10x-balen: Balen op de wagen** (activiteit; speler-protagonist Tammo)
+
+- **h10x-balen** BINNEN – VEENKOLONIËN, HET ERF BIJ SIDDEBUREN – OCHTEND · Balen op de wagen · cutscene of gespeeld in de missie
+  - late ochtend. Op het erf liggen de strobalen in een rij langs het hek. De trekker staat klaar met een wagen. Tante Aaltje wijst naar de schuur. Gameplay: drie baalritten.
+  - praat: Tante Aaltje, Tessa, Tammo
+- **h10x-balen.2** BINNEN – VEENKOLONIËN, HET ERF BIJ SIDDEBUREN – DAG · Balen op de wagen: afrekening · cutscene of gespeeld in de missie
+  - de schuur, de balen liggen in rijen. Tante Aaltje sluit de deur.
+  - praat: Tante Aaltje, Tessa, Tammo
+
+**Sequentie h10x-boerderij: Een dag op het erf** (activiteit; speler-protagonist Tammo)
+
+- **h10x-boerderij** BINNEN – VEENKOLONIËN, HET ERF BIJ SIDDEBUREN – MIDDAG · Een dag op het erf · cutscene of gespeeld in de missie
+  - middag. Tessa's moeder staat achter het keukenraam met een kop thee. Op het erf wacht het werk: koeien, kippen, een kar. Tante Aaltje staat met haar handen in haar zij. Gameplay: drie rondes boerenwerk.
+  - praat: Tante Aaltje, Tessa, Tammo
+- **h10x-boerderij.2** BINNEN – VEENKOLONIËN, HET ERF BIJ SIDDEBUREN – DAG · Een dag op het erf: afrekening · cutscene of gespeeld in de missie
+  - het erf bij het keukenraam. Tessa's moeder heft haar kop thee een stukje op.
+  - praat: Tante Aaltje, Tessa, Tammo
+
+**Sequentie h10x-stand: De stand naast de Euroborg** (activiteit; speler-protagonist Tammo)
+
+- **h10x-stand** BUITEN – STAD, DE EUROBORG – MIDDAG · De stand naast de Euroborg · cutscene of gespeeld in de missie
+  - middag, hete zon. Naast de Euroborg staat een rij mensen voor een stand met een bord: Us Mem Snacks, bureaucratisch gestempeld. Sander staat achter de balie, Jelle ernaast met zijn zonnebril en klembord. Gameplay: drie r
+  - praat: Sander Poelman, Jelle Terpstra, Tessa, Tammo
+- **h10x-stand.2** BUITEN – STAD, DE EUROBORG – DAG · De stand naast de Euroborg: afrekening · cutscene of gespeeld in de missie
+  - de stand, de rij is kleiner. Jelle zet een stempel op zijn klembord.
+  - praat: Jelle Terpstra, Sander Poelman, Tessa
+
+**Sequentie h10x-feest: Het stadsfeest** (activiteit; speler-protagonist Tammo)
+
+- **h10x-feest** BUITEN – STAD, DE EUROBORG – AVOND · Het stadsfeest · cutscene of gespeeld in de missie
+  - avond, de hele plaats loopt uit naar de Euroborg. Een feesttent met lichtjes, een mobiele bar, studenten in zomerkleren. Sander staat met een tray, Hilbrand slentert langs met zijn schrift. Gameplay: drie rondes schenken
+  - praat: Sander Poelman, Tessa, Hilbrand, Tammo
+- **h10x-feest.2** BUITEN – STAD, DE EUROBORG – DAG · Het stadsfeest: afrekening · cutscene of gespeeld in de missie
+  - de tent, bijna leeg. De lichtjes flikkeren, een student slaapt op een stoel.
+  - praat: Sander Poelman, Hilbrand, Tessa, Tammo
 
 **Sequentie M13: Het containerlabyrint** (missie containers; speler-protagonist Tammo)
 
@@ -1561,44 +1741,54 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 64 | 63 | 44 | 35 | 44 | 21 |
-| Tammo | 64 | 61 | 45 | 34 | 36 | 23 |
-| Jelle Terpstra | 5 | 15 | 12 | 8 | 15 | 4 |
+| Tessa | 64 | 103 | 44 | 35 | 44 | 21 |
+| Tammo | 64 | 98 | 45 | 34 | 36 | 23 |
+| Jelle Terpstra | 5 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 10 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
 | Oma Trijntje | 1 | 4 | 1 | 5 | 10 | 1 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
+| Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
 | Sjabbe | 8 |  | 1 | 1 | 3 | 1 |
-| Kapitein Klaas |  | 9 |  | 1 | 1 | 2 |
+| Albert Teuben |  | 9 |  |  |  | 4 |
 | Geesje |  | 5 |  | 1 | 3 | 3 |
 | Willemien |  |  |  |  |  | 12 |
+| Eppo Rozema |  | 8 |  |  |  | 3 |
 | Beppe | 3 | 2 | 1 | 1 | 3 |  |
+| Tante Aaltje |  | 9 |  |  | 1 |  |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
+| Annemarie |  | 9 |  |  |  |  |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |
+| Hilbrand |  | 7 |  |  |  | 1 |
 | Meneer Veldkamp | 4 | 2 |  |  |  | 1 |
-| Albert Teuben |  | 3 |  |  |  | 4 |
 | Roelfien |  |  | 4 |  | 1 | 2 |
+| Sander Poelman | 1 | 5 |  |  |  |  |
 | Loketbediende | 5 | 1 |  |  |  |  |
+| Dries |  | 6 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Jurylid |  |  | 1 | 2 | 3 |  |
 | Accountmanager |  |  |  | 6 |  |  |
-| Eppo Rozema |  | 2 |  |  |  | 3 |
+| Noor |  | 5 |  |  |  |  |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
 | Hayo Prins | 1 | 2 |  |  | 1 |  |
 | Sjoerd | 4 |  |  |  |  |  |
-| Tante Aaltje |  | 3 |  |  | 1 |  |
 | Femke |  | 1 |  | 1 |  | 2 |
+| Mevrouw Wassink |  | 4 |  |  |  |  |
+| Dina |  | 3 | 1 |  |  |  |
+| De loods |  | 3 | 1 |  |  |  |
 | Snackbarhouder |  | 3 |  |  |  |  |
 | Mevrouw Hoving | 2 |  |  | 1 |  |  |
+| Jochem Luiken |  | 3 |  |  |  |  |
+| Wiebe Hazenberg |  | 3 |  |  |  |  |
+| Schipper Lammert |  | 3 |  |  |  |  |
 | Hettie |  |  | 3 |  |  |  |
 | Terrasgast | 2 |  |  |  |  |  |
-| Sander Poelman | 1 | 1 |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
 | Koos Zijlema | 2 |  |  |  |  |  |
 | Floris Veltman | 2 |  |  |  |  |  |
@@ -1607,12 +1797,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Boer |  | 1 |  |  |  | 1 |
 | Buschauffeur |  | 2 |  |  |  |  |
 | Anneke |  |  | 1 |  | 1 |  |
-| Hilbrand |  | 1 |  |  |  | 1 |
 | Mevrouw De Vries-Jansen |  |  |  |  |  | 2 |
-| Dries |  | 2 |  |  |  |  |
-| Mevrouw Wassink |  | 2 |  |  |  |  |
-| Dina |  | 1 | 1 |  |  |  |
-| De loods |  | 1 | 1 |  |  |  |
 | Sipke |  |  | 2 |  |  |  |
 | Deurwaarder |  |  | 1 | 1 |  |  |
 | Geert |  |  | 2 |  |  |  |
@@ -1628,12 +1813,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Marten |  | 1 |  |  |  |  |
 | Jaap Roorda |  |  |  |  |  | 1 |
 | Harmke |  | 1 |  |  |  |  |
-| Annemarie |  | 1 |  |  |  |  |
 | Jantina |  | 1 |  |  |  |  |
-| Jochem Luiken |  | 1 |  |  |  |  |
-| Wiebe Hazenberg |  | 1 |  |  |  |  |
-| Noor |  | 1 |  |  |  |  |
-| Schipper Lammert |  | 1 |  |  |  |  |
 | Kustwachter |  | 1 |  |  |  |  |
 | Rotor Roelf |  |  | 1 |  |  |  |
 | Daan |  |  | 1 |  |  |  |
