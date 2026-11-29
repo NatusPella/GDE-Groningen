@@ -519,6 +519,7 @@
     "livestock",
     "parcelfarm",
     "parcelindex",
+    "parceloutline",
     "supplychain",
     "tessarules",
     "perceelmap",
@@ -1932,6 +1933,10 @@
   }
  ],
  "nietCoopRelevant": [
+  {
+   "glob": "fieldsite",
+   "reden": "Akkerplek (29-11): pure geometrie die kiest waar het werkveld van een perceel ligt, tegen de kaart van het eigen apparaat; geen wereldstate en geen netwerkbericht (de gekozen plek staat in de boerderij van de speler zelf)."
+  },
   {
    "glob": "controlsituation",
    "reden": "Treinbediening (29-11): pure ontdendering van de lokale besturingssituatie en invoerbron van dit apparaat; geen wereldstate en geen netwerkbericht, een gast ziet er niets van."
