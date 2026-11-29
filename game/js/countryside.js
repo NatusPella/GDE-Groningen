@@ -245,10 +245,16 @@ function templateGeometry(key) {
     const g = buildAnimalModel(id);
     let mat = null;
     g.traverse((o) => { if (o.isSkinnedMesh && !mat) mat = o.material; });
-    // de kudde ver weg: LOD 1 in de rusthouding, met de normalisatie (draai, maat, voeten op de grond) in de hoekpunten gebakken
-    const inner = g.userData.inner;
-    inner.updateMatrix();
-    const geo = markShared(g.userData.lod.geos[1].clone().applyMatrix4(inner.matrix));
+    // de kudde ver weg: het verre niveau in de rusthouding, de huid (draai, maat, voeten op de grond, armatuur) in de hoekpunten gebakken
+    const sm = g.userData.skinned, lod1 = g.userData.lod.geos[2] || g.userData.lod.geos[1];   // het verre niveau (ca. 860 driehoeken): een kudde telt snel op
+    g.updateMatrixWorld(true);
+    const keep = sm.geometry;
+    sm.geometry = lod1;
+    const geo = markShared(lod1.clone()), P = geo.attributes.position.clone(), v = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(lod1.attributes.position, i); sm.applyBoneTransform(i, v); v.applyMatrix4(sm.matrixWorld); P.setXYZ(i, v.x, v.y, v.z); }
+    sm.geometry = keep;
+    geo.setAttribute('position', P);
+    geo.computeBoundingSphere();
     return { geo, mat, scale: +sc };
   }
   const probe = { kind: 'cow', variant: null, bobSeed: 0 };

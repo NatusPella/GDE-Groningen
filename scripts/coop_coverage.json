@@ -1910,6 +1910,8 @@
   }
  ],
  "nietCoopRelevant": [
+  { "glob": "marketprops", "reden": "Terrasstel en marktwaren van de Grote Markt (29-11): puur beeld in de eigen scene, vaste geometrie zonder state; de plekken volgen uit cityprops.js (zaad en kaart), dus elke speler ziet hetzelfde." },
+  { "glob": "modelquality", "reden": "Alleen getallen voor de kwaliteitsnorm van modellen (driehoeksminima); geen runtime-state en geen net." },
   { "glob": "flightview", "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht." },
   {
    "glob": "fansjaal",

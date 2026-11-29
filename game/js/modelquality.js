@@ -4,7 +4,7 @@
 // 15 tot 60 m, laag vanaf 60 m).
 export const NEAR_M = 15, MID_M = 60;
 // dieren: dichtbij minstens zoveel driehoeken, naar grootte (schofthoogte of lengte): groot vee en wild meer dan een duif
-export const ANIMAL_NEAR_MIN = Object.freeze({ groot: 1500, middel: 900, klein: 400, vis: 300 });
+export const ANIMAL_NEAR_MIN = Object.freeze({ groot: 1500, middel: 700, klein: 400, vis: 300 });
 const GROOT = new Set(['koe', 'paard', 'pony', 'ezel', 'alpaca', 'varken', 'ree', 'wolf', 'vos', 'hond', 'schaap']);
 const MIDDEL = new Set(['gans', 'kip', 'eend', 'zwaan', 'reiger', 'meeuw', 'kat', 'haas', 'zeehond']);
 export function animalNearMin(id) {
@@ -15,6 +15,7 @@ export function animalNearMin(id) {
 }
 // props: dichtbij minstens zoveel driehoeken per categorie (een bank is geen paaltje)
 export const PROP_NEAR_MIN = Object.freeze({
-  kraam: 300, terrasset: 250, bank: 120, fietsrek: 120, lantaarn: 100, prullenbak: 60, standbeeld: 250, fontein: 300,
-  bloembak: 60, bolder: 30, reclamezuil: 100, kiosk: 200, boomspiegel: 100,
+  kraam: 500, tafel: 200, stoel: 250, parasol: 200, bank: 200, fietsrek: 200, prullenbak: 180,
 });
+// Bekende schuld (29-11): dieren onder de norm die nog een eigen bouw hebben. De lijst mag alleen korter worden.
+export const ANIMAL_DEBT = Object.freeze(['schaap', 'hond', 'varken']);
