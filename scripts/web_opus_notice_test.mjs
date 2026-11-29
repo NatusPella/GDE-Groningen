@@ -14,7 +14,7 @@ const ok = (fn, wat) => { n++; try { fn(); } catch (e) { console.log('FAIL ' + w
 
 function draai({ opusOnly, canPlay, search = '' }) {
   const bron = fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8')
-    .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_NOFALLBACK__', String(opusOnly))
+    .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_SILENT__', String(opusOnly))
     .replace("import('./js/main.js')", "__importeer('./js/main.js')");
   const status = { textContent: '', classList: { s: new Set(), add(c) { this.s.add(c); }, contains(c) { return this.s.has(c); } } };
   const toegevoegd = [];
@@ -62,7 +62,7 @@ ok(() => {
 }, '?mp3 op een Opus-only bouw');
 ok(() => {
   const build = fs.readFileSync(path.join(ROOT, 'web/build.mjs'), 'utf8');
-  assert.ok(build.includes('__GDE_NOFALLBACK__'), 'build.mjs stempelt de plaatshouder');
-}, 'build.mjs vult __GDE_NOFALLBACK__ in');
+  assert.ok(build.includes('__GDE_SILENT__'), 'build.mjs stempelt de plaatshouder');
+}, 'build.mjs vult __GDE_SILENT__ in');
 
 console.log(`web_opus_notice_test: ${process.exitCode ? 'FOUT' : n + '/' + n + ' ok'}`);
