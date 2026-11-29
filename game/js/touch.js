@@ -13,7 +13,7 @@ import { sendKey } from './input.js';
 import { hapticScale, phoneVibration, playPhoneVibration, drainHapticEvents } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { getDevice, noteDevice } from './inputdevice.js';
-import { applyMobileProfile } from './gfxprofile.js';
+import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
 
 const CSS = `
@@ -28,12 +28,16 @@ html.touch-play #touch-ui { display: block; }
   background: color-mix(in srgb, var(--ds-c-glas) 50%, transparent); color: var(--ds-c-creme); font: 17px var(--ds-font-kop); letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
 #touch-ui .t-btn.on { background: color-mix(in srgb, var(--ds-c-licht-groen) 75%, transparent); color: var(--ds-c-glas); }
 #touch-ui .t-more { right: calc(74px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); min-width: 64px; height: 64px; font-size: 15px; }
-#touch-ui .t-panel { position: absolute; right: calc(62px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); display: none; flex-wrap: wrap; gap: 8px; max-width: 60%; justify-content: flex-end; pointer-events: auto; }
+#touch-ui .t-panel { position: absolute; right: calc(146px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); display: none; flex-wrap: wrap; gap: 8px; max-width: 60%; justify-content: flex-end; pointer-events: auto; }
 #touch-ui .t-panel.open { display: flex; }
 #touch-ui .t-panel .t-btn { position: static; }
 /* 29-11: de wenk staat links van Pauze en Meer (die nemen rechtsboven ~150 px in) en onder de notch, niet erover */
 #touch-ui .t-turn { box-sizing: border-box; position: absolute; left: calc(12px + var(--t-sl-px, 0px)); top: calc(12px + var(--t-st-px, 0px)); padding: 8px 14px; border-radius: 18px; background: color-mix(in srgb, var(--ds-c-glas) 80%, transparent); color: var(--ds-c-creme); font: 15px Arial, sans-serif; display: none; pointer-events: none; text-align: center; max-width: calc(100% - 24px - 160px * var(--t-scale, 1) - var(--t-sl-px, 0px) - var(--t-sr-px, 0px)); }
 html.touch-portrait #touch-ui .t-turn { display: block; }
+/* 29-11: een wenk, geen vaste balk: hij verdwijnt na 8 s en wijkt voor het Meer-paneel dat op dezelfde plek opent */
+html.touch-portrait #touch-ui .t-turn { animation: t-turn-away 0.5s ease 8s forwards; }
+@keyframes t-turn-away { to { opacity: 0; visibility: hidden; } }
+#touch-ui:has(.t-panel.open) .t-turn { display: none !important; }
 /* #463: de draaibanner is een wenk, geen melding. Op de beelden van #463 lag hij
    over "AANGEREDEN DOOR DE TREIN!" (een berichtkaart van zone A), over de
    plaatsnaam "GROTE MARKT" en over de kop van het pauzemenu. Een melding en een
@@ -170,7 +174,7 @@ export function initTouch(input, world, hooks = {}) {
   if (!on) return false;
 
   // lighter graphics on the first start (only while the settings are untouched)
-  applyMobileProfile({ width: window.innerWidth, height: window.innerHeight, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0 });
+  if (applyMobileProfile({ width: window.innerWidth, height: window.innerHeight, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0 })) applyMobileInput();
 
   // the notch and the home bar stay clear, and the page doesn't zoom or bounce
   const vp = document.querySelector('meta[name="viewport"]');

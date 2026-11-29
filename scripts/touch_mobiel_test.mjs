@@ -3,6 +3,7 @@
 //   node scripts/touch_mobiel_test.mjs
 import { PAD_MAPS } from '../game/js/controls.js';
 import { touchRects, touchPlan, touchContext, safeUnits, keyboardInset, touchScale, MIN_BTN_PX, phIconFor, iconFor } from '../game/js/touchlogic.js';
+import { mobileInputPatch, MOBILE_INPUT_DEFAULTS } from '../game/js/gfxprofile.js';
 import { phoneVibration, playPhoneVibration, hapticScale, PHONE_TICK_MS } from '../game/js/haptics.js';
 
 let fail = 0, n = 0;
@@ -81,6 +82,11 @@ ok(!labels('heli').includes('Gas') && labels('heli').includes('Omhoog') && label
 ok(keyboardInset({ innerHeight: 800, vvHeight: 500, vvOffsetTop: 0 }) === 300, 'een toetsenbord van 300 px wordt gemeten');
 ok(keyboardInset({ innerHeight: 800, vvHeight: 760, vvOffsetTop: 0 }) === 0, 'een kleine afwijking (adresbalk) is geen toetsenbord');
 ok(keyboardInset({ innerHeight: 800, vvHeight: 500, vvOffsetTop: 300 }) === 0 && keyboardInset({}) === 0, 'een verschoven of onbekende viewport geeft 0');
+
+// --- mobiele standaard: tikken in plaats van ingedrukt houden --------------------------------------------
+ok(MOBILE_INPUT_DEFAULTS.tikStand === 'beide', 'een telefoon start met Tikken in plaats van ingedrukt houden');
+ok(mobileInputPatch({ tikStand: 'uit' }).tikStand === 'beide', 'een onaangeraakte instelling wordt Tikken');
+ok(Object.keys(mobileInputPatch({ tikStand: 'rennen' })).length === 0 && Object.keys(mobileInputPatch({ tikStand: 'beide' })).length === 0, 'een eigen keuze van de speler blijft staan');
 
 console.log(fail ? `touch_mobiel_test: ${fail} van ${n} controles gefaald` : `touch_mobiel_test: ${n} controles ok`);
 process.exit(fail ? 1 : 0);

@@ -4,7 +4,7 @@
 //   - elke knop >= 48 px raakvlak heeft, binnen de veilige randen blijft en niets over elkaar ligt;
 //   - de stick en een knop tegelijk werken (multi-touch) en loslaten alles loslaat;
 //   - de pagina niet scrolt of zoomt en een lang indrukken geen contextmenu opent.
-// Schrijft beelden naar .scr/mobiel-touch/ (uit te zetten met --geen-beeld). Zonder Chrome of zonder three.js: SKIP.
+// Schrijft beelden naar .scr/mobiel-touch/ (uit te zetten met --geen-beeld). Zonder Chrome of zonder three.js (THREE=<pad>, of een gestaged spel): SKIP.
 //   node scripts/touch_browser_test.mjs [--out=<map>] [--poort=9161]
 import http from 'node:http';
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ const PORT = Number(arg('poort', 9161));
 const BEELD = !process.argv.includes('--geen-beeld');
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p));
 const THREE = [process.env.THREE, path.join(ROOT, 'desktop/build/game/vendor/npm/three@0.160.0/build/three.module.js'),
-  'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/doorspeel-28-11/desktop/build/game/vendor/npm/three@0.160.0/build/three.module.js'].find((p) => p && fs.existsSync(p));
+  path.join(ROOT, '..', 'doorspeel-28-11/desktop/build/game/vendor/npm/three@0.160.0/build/three.module.js')].find((p) => p && fs.existsSync(p));
 if (!CHROME || !THREE) { console.log('SKIP geen Chrome of geen three.js'); process.exit(0); }
 if (BEELD) fs.mkdirSync(OUT, { recursive: true });
 
@@ -156,6 +156,28 @@ try {
     await sleep(60);
     st = await ev(`({ held: [...window.__t.held], ax: window.__t.input.padAxis })`);
     ok(st.held.length === 0 && st.ax[0] === 0 && st.ax[1] === 0, `${sc.naam}: alles los na het loslaten van beide vingers`, st);
+
+    // --- Meer: elke extra actie is bereikbaar (binnen het scherm, >= 48 px) en een tik drukt de toets kort in
+    const meer = await ev(`(() => { const e = document.querySelector('#touch-ui .t-more'); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: meer.x, y: meer.y, id: 5 }] });
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sleep(100);
+    const pan = await ev(`[...document.querySelectorAll('#touch-ui .t-panel .t-btn')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.getAttribute('aria-label'), x: r.x, y: r.y, w: r.width, h: r.height }; })`);
+    ok(pan.length >= 3, `${sc.naam}: Meer toont de extra acties`, pan.length);
+    for (const r of pan) ok(r.w >= 47.5 && r.h >= 47.5 && r.x >= sc.safe.left - 0.5 && r.y >= sc.safe.top - 0.5 && r.x + r.w <= sc.w - sc.safe.right + 0.5 && r.y + r.h <= sc.h - sc.safe.bottom + 0.5, `${sc.naam}: Meer-actie ${r.n} is groot genoeg en bereikbaar`, r);
+    const vast = await ev(`[...document.querySelectorAll('#touch-ui .t-more, #touch-ui .t-pause')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.getAttribute('aria-label'), x: r.x, y: r.y, w: r.width, h: r.height }; })`);
+    for (const r of pan) for (const v of vast) ok(!(r.x < v.x + v.w && v.x < r.x + r.w && r.y < v.y + v.h && v.y < r.y + r.h), `${sc.naam}: Meer-actie ${r.n} ligt niet over ${v.n}`);
+    for (let i = 0; i < pan.length; i++) for (let j = i + 1; j < pan.length; j++) { const a = pan[i], b = pan[j]; ok(!(a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1), `${sc.naam}: Meer-acties ${a.n} en ${b.n} liggen niet over elkaar`); }
+    if (BEELD && ['telefoon-staand-390x844', 'klein-liggend-800x360'].includes(sc.naam)) fs.writeFileSync(path.join(OUT, `${sc.naam}-meer-open.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    if (pan.length) {
+      await ev('window.__t.log.length = 0');
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pan[0].x + pan[0].w / 2, y: pan[0].y + pan[0].h / 2, id: 6 }] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(250);
+      const lg = await ev('window.__t.log');
+      ok(lg.some((e) => e[1] === true) && lg.some((e) => e[1] === false) && (await ev('window.__t.held.size')) === 0, `${sc.naam}: een tik op ${pan[0].n} drukt de toets in en laat hem weer los`, lg);
+      ok(!(await ev(`document.querySelector('#touch-ui .t-panel').classList.contains('open')`)), `${sc.naam}: het Meer-paneel sluit na een tik`);
+    }
 
     // --- pagina: geen scroll, geen zoom, geen contextmenu
     const pg = await ev(`(() => { const h = document.documentElement; const t = document.getElementById('touch-ui'); const m = document.querySelector('meta[name=viewport]').content;
