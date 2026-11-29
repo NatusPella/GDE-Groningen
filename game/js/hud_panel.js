@@ -61,7 +61,8 @@ import { ommelandArea } from './ommelandplace.js';
 import { districtAt } from './districtat.js';
 import { ommelandMapSpots, drawOmmelandMapIcon } from './ommelandmap.js';
 import { beppeMapSpot } from './beppe_garden.js';
-import { perceelMapSpots, drawPerceelMapIcon } from './perceelmap.js';
+import { perceelMapSpots, drawPerceelMapIcon, perceelRanden } from './perceelmap.js';
+import { outlineSegments, drawOutlines } from './parceloutline.js';
 import { singleEntryCache } from './hudcache.js';
 import { minimapMoved, minimapRedrawDue } from './minimapcadence.js';
 import { locatieLift, locatieHysterese, locatieVerschuiving, LOCATIE_GAP } from './hudlinks.js'; // #1141: de locatiekaart staat onderin en gaat alleen omhoog voor wat eronder komt
@@ -3144,6 +3145,11 @@ function drawMinimap(dt, world) {
     if (route.fly || (route.noRoute && route.mode === 'boat')) { drawCrowLine(ctx, toScreen(player.x, player.y), toScreen(route.target.x, route.target.y), ROUTE_COLORS[route.kind] || ROUTE_COLORS.user); continue; }
     const ahead = getRouteAhead(MM_RADIUS_M * 2.5, route);
     if (ahead && ahead.length > 1) drawMiniRoute(ctx, player, ahead, toScreen, ROUTE_COLORS[route.kind] || ROUTE_COLORS.user, route.kind, route === volgRoute);
+  }
+  // percelen-29-11: de randen van je percelen (en de claims van medespelers) onder de pictogrammen; alleen wat in beeld is, het detail volgt de zoom
+  if (minimapShows('percelen')) {
+    const randen = perceelRanden(world);
+    if (randen.outlines.length) drawOutlines(ctx, outlineSegments(randen.outlines, { x: player.x, y: player.y, r: MM_RADIUS_M, scale: mmScale }), toScreen.into, { width: 1.8, own: randen.ownColor || INK.laagEigen, claimed: INK.laagMedespeler });
   }
   const inRange = (x, y) => (x - player.x) ** 2 + (y - player.y) ** 2 <= iconRangeM * iconRangeM;
   const heliMarks = getHeliRunMarks();
