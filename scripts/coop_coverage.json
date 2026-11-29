@@ -2327,6 +2327,10 @@
    "reden": "Alleen beeld: de kinematica van de aanhanger bij \"Even pinnen\" (geen botsvorm, geen spelstaat)."
   },
   {
+   "glob": "missionvehicleguard",
+   "reden": "Pure regels voor het missievoertuig (instapbaar na doodgaan en opnieuw proberen): geen netwerkbericht en geen eigen staat; het voertuig is van de wereld van wie de missie opende en een gast heeft zijn eigen respawn."
+  },
+  {
    "glob": "towtrailer",
    "reden": "Alleen beeld: de aanhanger met pinautomaat achter het missievoertuig; geen botsvorm en geen spelstaat."
   },
