@@ -1902,6 +1902,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "swimcam",
+   "reden": "Pure camerawiskunde van de lokale volgcam van een zwemmer (anker, minimale hoogte boven water): geen spelstaat, geen netwerk; elke speler heeft zijn eigen camera en de zwempositie komt uit het gewone snapshot."
+  },
+  {
    "glob": "stuntscore",
    "reden": "Pure telregels van de stuntavond (geen state buiten de run): stuntavond.js leest de rijders van de groep, dus punten gelden voor de avond van wie meedoet; de gast rijdt mee in de wereld van wie het spel opende en krijgt de beloning en voortgang per speler via de missieketen."
   },
