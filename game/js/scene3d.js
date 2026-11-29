@@ -1303,7 +1303,7 @@ function buildWaterMesh(poly, y, map) {
   const group = new THREE.Group();
   const mesh = new THREE.Mesh(poly._geoWater, waterMaterial);
   // a body at its own peil (the Lauwersmeer, #299) lies above the boezem's water; the shore follows it
-  y += surfaceLift(poly);
+  y += surfaceLift(poly, map);
   mesh.position.y = y;
   group.add(mesh);
   // from the geometry worker the banks and quays join the surface a few frames later

@@ -424,7 +424,25 @@ function addBankSeat(s) {
   list.push(s);
 }
 
-function buildBankRun(run, wy, B, rnd, map, index) {
+// A ditch (kind 'sloot', 2 m wide) has no room for the bank profile of a canal: its two banks reached 2.9 m into the water, lay 26 cm above
+// the water in the middle and crossed each other (the ditch looked dry and the sheets stuck out, 29-11). Its banks run from the edge down
+// to the waterline within DITCH_SLOPE m and on to the bed, and meet in the middle of the ditch.
+const DITCH_SLOPE = 0.5, DITCH_ACROSS_MAX = 4, DITCH_BED = 0.28;
+export const isDitch = (poly) => !!poly && poly.kind === 'sloot';
+function ditchProfile(wy, h, h2, h3, across) {
+  const half = Math.max(0.3, across / 2);
+  const wl = Math.min(DITCH_SLOPE, half * 0.4);
+  return [
+    [APRON, TERRAIN_Y + 0.003, GRASS],
+    [1.7, 0.02 + h * 0.04, mixc(GRASS, GRASS_DARK, h2)],
+    [0.3 + (h3 - 0.5) * 0.3, -0.015 + h2 * 0.04, mixc(GRASS_DARK, MUD, 0.2 + h * 0.3)],
+    [-wl * 0.45, Math.min(-0.03, wy * 0.5), mixc(GRASS_DARK, MUD, 0.45)],
+    [-wl, wy + 0.02, mixc(MUD, GRASS_DARK, 0.25)],
+    [-half, wy - DITCH_BED, MUD_DARK],
+  ];
+}
+
+function buildBankRun(run, wy, B, rnd, map, index, ditch = false) {
   const { pts, N } = run;
   const mid = pts[pts.length >> 1];
   const acc = B('stone', mid[0], mid[1]);
@@ -432,7 +450,10 @@ function buildBankRun(run, wy, B, rnd, map, index) {
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i], m = N[i];
     const h = hash(p[0], p[1]), h2 = hash(p[1] + 3.1, p[0]), h3 = hash(p[0] * 0.37, p[1] * 0.41);
-    const prof = [
+    const ml = Math.hypot(m[0], m[1]) || 1;
+    // the water's width across (towards the water: -m), up to DITCH_ACROSS_MAX
+    const wide = ditch ? index.rayDist(p[0], p[1], -m[0] / ml, -m[1] / ml, DITCH_ACROSS_MAX) : 0;
+    const prof = ditch ? ditchProfile(wy, h, h2, h3, wide) : [
       [APRON, TERRAIN_Y + 0.003, GRASS],
       [1.7, 0.02 + h * 0.04, mixc(GRASS, GRASS_DARK, h2)],
       [0.3 + (h3 - 0.5) * 0.3, -0.015 + h2 * 0.04, mixc(GRASS_DARK, MUD, 0.2 + h * 0.3)],
@@ -441,13 +462,12 @@ function buildBankRun(run, wy, B, rnd, map, index) {
       [-1.9 + (h2 - 0.5) * 0.4, wy - 0.06, mixc(MUD, MUD_DARK, 0.5)],
       [-2.9, wy - 0.66, MUD_DARK],
     ];
-    const ml = Math.hypot(m[0], m[1]) || 1;
     const across = index.rayDist(p[0], p[1], m[0] / ml, m[1] / ml, 1.3);
     for (const row of prof) {
       if (across < 1.3 && row[0] > across / 2 / ml) row[0] = across / 2 / ml;
       if (row[1] > TERRAIN_Y + 0.003 && underStreet(map, p[0] + m[0] * row[0], p[1] + m[1] * row[0])) row[1] = TERRAIN_Y + 0.003;
     }
-    if (i % 4 === 2 && h < 0.5) { const s = bankSeatAt(p, m, prof); if (s) sink.seats.push(s); }
+    if (!ditch && i % 4 === 2 && h < 0.5) { const s = bankSeatAt(p, m, prof); if (s) sink.seats.push(s); }
     cols.push(prof.map(([o, y, c]) => acc.v(p[0] + m[0] * o, y, p[1] + m[1] * o, c)));
   }
   for (let i = 0; i < pts.length - 1; i++) {
@@ -464,7 +484,7 @@ function buildBankRun(run, wy, B, rnd, map, index) {
     for (let s = rnd() * 2; s < len; s += 1.2 + rnd() * 2.2) {
       if (rnd() < 0.4) continue;
       const t = s / len;
-      const o = -1.3 - rnd() * 0.7;
+      const o = ditch ? -0.2 - rnd() * 0.25 : -1.3 - rnd() * 0.7;
       const x = p0[0] + (p1[0] - p0[0]) * t + n[0] * o, z = p0[1] + (p1[1] - p0[1]) * t + n[1] * o;
       reedTuft(B('extras', x, z), x, wy - 0.08, z, rnd);
     }
@@ -804,7 +824,7 @@ export function shoreParts(poly, map, waterY, withApron) {
         buildWallRun(piece, waterY, B, index, false, map);
         wallProps(piece, waterY, B, rnd);
       } else {
-        buildBankRun(piece, waterY, B, rnd, map, index);
+        buildBankRun(piece, waterY, B, rnd, map, index, isDitch(poly));
       }
     }
   }

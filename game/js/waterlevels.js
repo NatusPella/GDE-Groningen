@@ -28,10 +28,44 @@ export const BOEZEM_NAP = -0.93;
 // Reitdiep. Every other water is drawn at WATER_Y whatever its `lv` says (their `lv` is a guess of
 // the build: a lake that touches no boezem polygon in the data is not a lake with a peil of its own).
 export const OWN_SURFACE = /^Lauwersmeer$/;
-// metres the polygon's surface lies above WATER_Y
-export function surfaceLift(poly) {
+// Een sloot ligt op het peil van de polder, niet op dat van de stadsboezem: het water staat ca. 25 cm onder de oever (29-11: de sloten
+// lagen 2,3 m diep, de oever er overheen en de sloot leek droog). Het deel van een sloot dat in ander water ligt (een lint over een
+// kanaal of meer in de tegeldata) blijft op dat water.
+export const DITCH_PEIL = -0.25;           // m t.o.v. straatniveau
+export const DITCH_OVERLAP_MAX = 0.25;     // aandeel van de lijn in ander water waarboven de sloot op het water eronder blijft
+// Het aandeel van de ring van een slootlint dat in ander (niet-sloot) water ligt; de lijn is het midden van L[i] en R[i].
+export function ditchOverlap(map, poly) {
+  const P = poly.pts;
+  if (!map || !map.waterNear || !P || P.length < 5) return 0;
+  const n = P.length % 2 ? (P.length - 1) / 2 : P.length >> 1;
+  const step = Math.max(1, Math.floor(n / 40));
+  const b = poly.bounds || (poly.bounds = boundsOf(P));
+  const near = map.waterNear((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 4).filter((w) => w !== poly && w.kind !== 'sloot' && w.pts);
+  if (!near.length) return 0;
+  let hit = 0, all = 0;
+  for (let i = 0; i < n; i += step) {
+    const L = P[i], R = P[P.length % 2 ? P.length - 2 - i : P.length - 1 - i];
+    const x = (L[0] + R[0]) / 2, y = (L[1] + R[1]) / 2;
+    all++;
+    for (const w of near) {
+      const wb = w.bounds || (w.bounds = boundsOf(w.pts));
+      if (x < wb[0] || x > wb[2] || y < wb[1] || y > wb[3]) continue;
+      if (pointInStaticPolygon(x, y, w.pts)) { hit++; break; }
+    }
+  }
+  return all ? hit / all : 0;
+}
+// metres the polygon's surface lies above WATER_Y; `map` is needed for a ditch (is it over other water?), without it a ditch is 0
+// and not remembered
+export function surfaceLift(poly, map = null) {
   if (!poly) return 0;
-  if (poly._lift === undefined) poly._lift = poly.kind === 'meer' && poly.lv !== undefined && poly.name && OWN_SURFACE.test(poly.name) ? Math.max(0, poly.lv - BOEZEM_Y) : 0;
+  if (poly._lift === undefined) {
+    if (poly.kind === 'meer' && poly.lv !== undefined && poly.name && OWN_SURFACE.test(poly.name)) poly._lift = Math.max(0, poly.lv - BOEZEM_Y);
+    else if (poly.kind === 'sloot' && poly.lv !== undefined && poly.lv > BOEZEM_Y) {
+      if (!map) return 0;
+      poly._lift = ditchOverlap(map, poly) > DITCH_OVERLAP_MAX ? 0 : DITCH_PEIL - BOEZEM_Y;
+    } else poly._lift = 0;
+  }
   return poly._lift;
 }
 // the highest surface at (x, y): the lake over the creek polygons the data lays inside it
@@ -39,7 +73,7 @@ export function surfaceLiftAt(map, x, y) {
   if (!map || !map.waterNear) return 0;
   let best = 0;
   for (const w of map.waterNear(x, y, 0.5)) {
-    const l = surfaceLift(w);
+    const l = surfaceLift(w, map);
     if (l <= best) continue;
     const b = w.bounds || (w.bounds = boundsOf(w.pts));
     if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue;
