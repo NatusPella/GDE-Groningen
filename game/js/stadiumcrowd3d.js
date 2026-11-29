@@ -102,9 +102,8 @@ function drawBoard(s, lines) {
   s.boardKey = key;
   const ctx = s.board.cv.getContext('2d'), W = 512, H = 192;
   ctx.fillStyle = '#071014'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#4fe39a'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(lines.top, W / 2, 32);
-  ctx.fillStyle = '#ffd24a'; ctx.font = 'bold 84px sans-serif'; ctx.fillText(lines.mid, W / 2, 98);
-  ctx.fillStyle = '#f2f2ee'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(lines.bottom, W / 2, 162);
+  const fit = (text, px, y, color) => { ctx.fillStyle = color; let size = px; ctx.font = `bold ${size}px sans-serif`; while (size > 16 && ctx.measureText(text).width > W - 40) { size -= 2; ctx.font = `bold ${size}px sans-serif`; } ctx.fillText(text, W / 2, y); };   // een lange clubnaam krimpt tot hij op het bord past
+  fit(lines.top, 34, 32, '#4fe39a'); fit(lines.mid, 84, 98, '#ffd24a'); fit(lines.bottom, 34, 162, '#f2f2ee');
   s.board.tex.needsUpdate = true;
 }
 function buildLights(s) {
