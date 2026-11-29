@@ -36,7 +36,7 @@ ok(C.airAction(60) === 'Draai naar rechts' && C.airAction(-60) === 'Draai naar l
 const me = { x: 0, y: 0, z: 40, angle: 0, speed: 40 };
 let c = C.airCard(me, { x: -1700, y: 0, kind: 'mission', name: MISSIE }, { alt: 75, placeAt });
 ok(c.title === 'Eelde' || c.title === 'Bij Eelde', `titel: ${c.title}`);
-ok(c.sub === 'Draai om · achter je · Stijg naar 75 m', `sub: ${c.sub}`);
+ok(c.sub === 'Draai om · achter je · Stijg naar 75 m (+35 m hoger)' && c.alt && c.alt.arrow === 'omhoog' && c.alt.target === 75, `sub: ${c.sub}`);
 ok(c.uturn && c.icon === 'omdraaien' && !/°|Koers/.test(c.sub), 'U-bocht zonder graden');
 c = C.airCard(me, { x: 0, y: 1000, kind: 'user', name: 'Eemshaven' }, { alt: 40 }); // zuid = rechts van een oostkoers
 ok(c.deg === 90 && c.action === 'Draai naar rechts' && c.sub === 'Draai naar rechts · Hoogte goed', `rechts: ${c.deg} ${c.sub}`);

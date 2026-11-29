@@ -5,6 +5,7 @@
 // Pure logica bovenop airguide.js, zonder DOM en zonder THREE: scripts/airguidecard_test.mjs.
 // Samen spelen: de gids is lokaal per speler; elke speler ziet zijn eigen kaart.
 import { airGuide, AIR_STRAIGHT_DEG } from './airguide.js';
+import { altReadout } from './altmarker.js'; // 29-11: doelhoogte, verschil en kleur bij het volgende punt
 
 // Vanaf deze afwijking (graden) is het geen bocht meer maar "Draai om".
 export const AIR_UTURN_DEG = 120;
@@ -62,6 +63,9 @@ export function airCard(me, target, opts = {}) {
   const title = cutTitle(airDestName(target, opts));
   const action = airAction(g.relDeg);
   const arrow = airArrow(g.relDeg);
-  const sub = [action, arrow.uturn ? 'achter je' : '', g.altAdvice].filter(Boolean).join(' · ');
-  return { title, sub, action, uturn: arrow.uturn, icon: arrow.icon, deg: arrow.deg, dist: g.dist, etaS: g.etaS, key: `${title}|${action}` };
+  // het verschil met de hoogte van het punt (altmarker.js): 'Stijg naar 75 m (+40 m hoger)'; een obstakeladvies (opts.need) gaat voor
+  const alt = Number.isFinite(opts.alt) && Number.isFinite(me.z) ? altReadout(me.z, { alt: opts.alt, tol: opts.tol }, g.dist) : null;
+  const altLine = opts.need || !alt || alt.color === 'goed' ? g.altAdvice : `${g.altAdvice} (${alt.deltaText})`;
+  const sub = [action, arrow.uturn ? 'achter je' : '', altLine].filter(Boolean).join(' · ');
+  return { title, sub, action, uturn: arrow.uturn, icon: arrow.icon, deg: arrow.deg, dist: g.dist, etaS: g.etaS, alt, key: `${title}|${action}` };
 }
