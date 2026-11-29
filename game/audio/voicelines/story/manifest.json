@@ -1,7 +1,7 @@
 {
 "Anita|Ik rij.": {
 "src": "m0/intro_2_anita.mp3",
-"dur": 1.06
+"dur": 1
 },
 "Tammo|Jij rijdt als een fietser met een deadline.": {
 "src": "m0/intro_3_tammo.mp3",
@@ -21,7 +21,7 @@
 },
 "Anita|Spreek voor jezelf. Ik ben heel veel content.": {
 "src": "m1/intro_3_anita.mp3",
-"dur": 3.95
+"dur": 3.86
 },
 "Tammo|Nee.": {
 "src": "m1/intro_7_tammo.mp3",
@@ -29,11 +29,11 @@
 },
 "Anita|Tammo heeft hier nog gestudeerd. Twee weken.": {
 "src": "m2/intro_2_anita.mp3",
-"dur": 2.82
+"dur": 2.73
 },
 "Tammo|Drie. De derde was ik ziek.": {
 "src": "m2/intro_3_tammo.mp3",
-"dur": 1.8
+"dur": 1.69
 },
 "Anita|Van het studeren?": {
 "src": "m2/intro_4_anita.mp3",
@@ -57,7 +57,7 @@
 },
 "Tammo|Die barman heeft het druk.": {
 "src": "m5/intro_2_tammo.mp3",
-"dur": 1.61
+"dur": 1.31
 },
 "Anita|O ja? Sinds wanneer bepaal jij dat?": {
 "src": "m5/intro_3_anita.mp3",
@@ -97,7 +97,7 @@
 },
 "Anita|Verrassend voor jou.": {
 "src": "duo/s0/outro_1_anita.mp3",
-"dur": 2.39
+"dur": 2.4
 },
 "Tammo|Ik doe het wel. Maar daarna een eierbal.": {
 "src": "duo/s1/intro_0_tammo.mp3",
@@ -105,7 +105,7 @@
 },
 "Anita|Dat zeg je elke keer.": {
 "src": "duo/s1/intro_1_anita.mp3",
-"dur": 2.57
+"dur": 2.29
 },
 "Anita|Niet slecht, pet.": {
 "src": "duo/s1/outro_0_anita.mp3",
@@ -149,7 +149,7 @@
 },
 "Anita|Voorzichtig doen, hè.": {
 "src": "duo/s4/intro_0_anita.mp3",
-"dur": 2.26
+"dur": 1.87
 },
 "Tammo|Zegt degene met de rode jas en de haast.": {
 "src": "duo/s4/intro_1_tammo.mp3",
@@ -169,7 +169,7 @@
 },
 "Anita|Zeg het maar gewoon, Tammo.": {
 "src": "duo/s5/outro_0_anita.mp3",
-"dur": 2.9
+"dur": 2.85
 },
 "Tammo|Wat zeggen?": {
 "src": "duo/s5/outro_1_tammo.mp3",
@@ -177,7 +177,7 @@
 },
 "Anita|Laat maar. Ik weet het al.": {
 "src": "duo/s5/outro_2_anita.mp3",
-"dur": 2.83
+"dur": 2.71
 },
 "Anita|Samen, of helemaal niet.": {
 "src": "duo/s6/intro_0_anita.mp3",
@@ -189,7 +189,7 @@
 },
 "Tammo|Zonder jou lag ik allang in het Reitdiep.": {
 "src": "duo/s6/outro_0_tammo.mp3",
-"dur": 2.64
+"dur": 2.41
 },
 "Anita|Weet ik. Daarom blijf ik.": {
 "src": "duo/s6/outro_1_anita.mp3",
@@ -201,7 +201,7 @@
 },
 "Anita|Voor vandaag.": {
 "src": "duo/s7/intro_1_anita.mp3",
-"dur": 1.35
+"dur": 1.13
 },
 "Schipper Wiebe (megafoon)|HÉ! DAT IS MIEN BOOT! KLAAS, IK WEET DAT JIJ DIT BENT!": {
 "src": "m7/wiebe_00.mp3",
@@ -213,7 +213,7 @@
 },
 "Schipper Wiebe (megafoon)|Die toeristen hebben bij MIJ betaald!": {
 "src": "m7/wiebe_02.mp3",
-"dur": 2.33
+"dur": 2.02
 },
 "Schipper Wiebe (megafoon)|Dat schip is ouder dan jullie bij elkaar!": {
 "src": "m7/wiebe_03.mp3",
@@ -237,7 +237,7 @@
 },
 "Schipper Wiebe (megafoon)|BOEM! Nog een keer?": {
 "src": "m7/wiebe_08.mp3",
-"dur": 1.84
+"dur": 1.81
 },
 "Schipper Wiebe (megafoon)|Zo! Dat was voor mien lak!": {
 "src": "m7/wiebe_09.mp3",
@@ -245,11 +245,11 @@
 },
 "Schipper Wiebe (megafoon)|Aan de kant, zoetwatermatroos!": {
 "src": "m7/wiebe_10.mp3",
-"dur": 2.33
+"dur": 2.13
 },
 "Schipper Wiebe (megafoon)|Hier kom je niet langs! Dit is MIEN diep!": {
 "src": "m7/wiebe_11.mp3",
-"dur": 2.91
+"dur": 2.85
 },
 "Schipper Wiebe (megafoon)|Brug dicht! Voor jou wel!": {
 "src": "m7/wiebe_12.mp3",
@@ -273,7 +273,7 @@
 },
 "Schipper Wiebe (megafoon)|Ik zie je wel, Klaas! Ik zie je WEL!": {
 "src": "m7/wiebe_17.mp3",
-"dur": 2.68
+"dur": 2.63
 },
 "Schipper Wiebe (megafoon)|Wacht maar tot ik bij het museum ben!": {
 "src": "m7/wiebe_18.mp3",
@@ -293,7 +293,7 @@
 },
 "Tammo (gids)|Welkom aan boord! We varen een rondje over de Diepenring, de gracht rond de binnenstad, grotendeels gegraven in de zeventiende eeuw toen Grunn werd uitgebreid en een nieuwe vestinggordel kreeg.": {
 "src": "m7/gids_welcome_tammo.mp3",
-"dur": 10.77
+"dur": 10.72
 },
 "Tammo (gids)|Links, aan de Turfsingel: de Stadsschouwburg, geopend in 1883. De Turfsingel heet zo omdat hier de turf uit de venen werd aangevoerd. Brandstof voor de hele stad.": {
 "src": "m7/gids_de_stadsschouwburg_tammo.mp3",
@@ -309,7 +309,7 @@
 },
 "Tammo (gids)|Dit is het Schuitendiep. Hier legden de schuiten aan, platte vrachtschepen die de stad bevoorraadden. Rechts de Poelestraat: overdag stil, om vier uur 's nachts het drukste stukje Grunn.": {
 "src": "m7/gids_het_schuitendiep_tammo.mp3",
-"dur": 10.43
+"dur": 10.44
 },
 "Tammo (gids)|We gaan onder de Steentilbrug door. \"Til\" is Gronings voor brug, dus eigenlijk heet hij gewoon de stenen brug.": {
 "src": "m7/gids_de_steentilbrug_tammo.mp3",
@@ -349,7 +349,7 @@
 },
 "Tammo (gids)|Rechts, verderop: het Academiegebouw van de universiteit, die in 1614 werd opgericht. Het huidige gebouw is van 1909; het vorige brandde in 1906 af.": {
 "src": "m7/gids_het_academiegebouw_tammo.mp3",
-"dur": 11.0
+"dur": 10.88
 },
 "Schipper Wiebe (megafoon)|Dames en heren, u zit op een gestolen boot!": {
 "src": "m7/wiebe_100.mp3",
@@ -421,7 +421,7 @@
 },
 "Schipper Wiebe (megafoon)|Oei. Dat voelde ik in mien knieën.": {
 "src": "m7/wiebe_117.mp3",
-"dur": 1.8
+"dur": 1.74
 },
 "Schipper Wiebe (megafoon)|Ik ben er zo! Ik moet alleen even langs deze woonboot!": {
 "src": "m7/wiebe_118.mp3",

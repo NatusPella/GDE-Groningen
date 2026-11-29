@@ -1,7 +1,7 @@
 {
 "Planner Hap & Rap|Moi! Welkom bij Hap & Rap. De e-fatbike staat voor je klaar, de thermobox zit erop.": {
 "src": "bezorger/intro_0.mp3",
-"dur": 5.36
+"dur": 5.3
 },
 "Planner Hap & Rap|Ophalen bij de zaak, bezorgen voor het eten koud is. Warm eten is fooi, lauw eten is een klacht.": {
 "src": "bezorger/intro_1.mp3",
@@ -21,7 +21,7 @@
 },
 "Centrale Grunn Taxi|En studenten na het stappen: bochten netjes. De vorige chauffeur rijdt nog steeds met de ramen open.": {
 "src": "taxi/intro_2.mp3",
-"dur": 6.19
+"dur": 6.09
 },
 "Planner Stadsvervoer|Moi! Lijn 3 heeft vandaag geen chauffeur, dus jij mag. Twaalf meter harmonicabus, ga er maar aan staan.": {
 "src": "bus/intro_0.mp3",
@@ -61,7 +61,7 @@
 },
 "Verhuisbedrijf Van Kamer naar Kamer|Het is KEI-week: half Nederland zoekt een kamer in Grunn en de andere helft verhuist er net uit.": {
 "src": "verhuizing/intro_0.mp3",
-"dur": 4.55
+"dur": 4.39
 },
 "Verhuisbedrijf Van Kamer naar Kamer|Sjouw de spullen van de oude kamer naar het busje, rij voorzichtig naar het nieuwe adres en zet alles voor de deur.": {
 "src": "verhuizing/intro_1.mp3",
@@ -93,7 +93,7 @@
 },
 "Centrale Grunn Taxi|Centrale hier. Je taxi staat weer klaar. Rustig aan vandaag.": {
 "src": "taxi/greet_0.mp3",
-"dur": 4.7
+"dur": 4.68
 },
 "Centrale Grunn Taxi|Centrale: klant heel afgeleverd. Keurig.": {
 "src": "taxi/done_0.mp3",
@@ -117,7 +117,7 @@
 },
 "Planner Stadsvervoer|Halte gehaald, op de minuut. Prachtig.": {
 "src": "bus/done_0.mp3",
-"dur": 3.1
+"dur": 3.05
 },
 "Planner Stadsvervoer|Niemand koffie gemorst? Dan ben je beter dan de vorige.": {
 "src": "bus/done_1.mp3",
@@ -125,7 +125,7 @@
 },
 "Planner Stadsvervoer|Dit komt in het rapport. Met een rode pen.": {
 "src": "bus/fail_0.mp3",
-"dur": 2.43
+"dur": 2.44
 },
 "Planner Stadsvervoer|Zo stipt heb ik nog nooit iemand zien rijden. Ik krijg er tranen van.": {
 "src": "bus/level_0.mp3",
@@ -149,7 +149,7 @@
 },
 "Schipper Geert|Jij kent het water beter dan ik. En ik vaar hier al veertig jaar.": {
 "src": "rondvaart/level_0.mp3",
-"dur": 5.06
+"dur": 5.04
 },
 "Handhaver Ria|Moi. Het station staat weer vol fietsen. Aan de slag.": {
 "src": "fietsdepot/greet_0.mp3",
