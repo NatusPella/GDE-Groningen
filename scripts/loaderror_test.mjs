@@ -28,7 +28,7 @@ ok(() => {
 // web.js in een nepbrowser
 function draai(glBeschikbaar) {
   const bron = fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8')
-    .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''")
+    .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_OPUSONLY__', 'false')
     .replace("import('./js/main.js')", "__importeer('./js/main.js')");
   const status = { textContent: '', classList: { s: new Set(), add(c) { this.s.add(c); }, contains(c) { return this.s.has(c); } } };
   const geladen = [];

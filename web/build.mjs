@@ -13,6 +13,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { execFile, execFileSync } from 'child_process';
 import { shellFiles } from './precache.mjs';
+import { stripJs, tokens } from './strip.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
@@ -71,6 +72,21 @@ async function main() {
   });
   const before = walk(OUT);
   const beforeBytes = sizeOf(before);
+
+  // 0. #1428: the modules without comments and indentation (a third less to download); every file is
+  // checked to still have exactly the same tokens. --no-strip (or GDE_WEB_NO_STRIP=1) keeps the source as it is.
+  if (!(process.argv.includes('--no-strip') || process.env.GDE_WEB_NO_STRIP === '1')) {
+    let rawBytes = 0, strippedBytes = 0, n = 0;
+    for (const f of before.filter((p) => /\.m?js$/.test(p) && rel(p).startsWith('js/'))) {
+      const src = fs.readFileSync(f, 'utf8');
+      const out = stripJs(src);
+      const a = tokens(src), b = tokens(out);
+      if (a.length !== b.length || a.some((t, k) => t !== b[k])) throw new Error('strip changed the tokens of ' + rel(f));
+      fs.writeFileSync(f, out);
+      rawBytes += src.length; strippedBytes += out.length; n++;
+    }
+    console.log(`strip: ${n} modules, ${mb(rawBytes)} -> ${mb(strippedBytes)} (comments and indentation)`);
+  }
 
   // 1. every clip as Opus, cached by content so rebuilds are quick
   const audio = before.filter((f) => /\.(mp3|wav)$/i.test(f));
@@ -152,7 +168,7 @@ async function main() {
   const shell = shellFiles(files.map(rel));
   // ADR 0055: the code of the anonymous page count comes from GDE_COUNTER_CODE (GitHub variable); empty or invalid = no counting
   const counterCode = cleanCounterCode(process.env.GDE_COUNTER_CODE || '');
-  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode));
+  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_OPUSONLY__').join(String(OPUS_ONLY));
   fs.writeFileSync(path.join(OUT, 'web.js'), stamp(fs.readFileSync(path.join(HERE, 'web.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)
