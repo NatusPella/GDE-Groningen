@@ -89,7 +89,7 @@ export function haltePlek(map, line, s, opts = {}) {
     for (const m of HALTE_MARGE) {
       const x = w.cx + wux * langs + wnx * (half + m), y = w.cy + wuy * langs + wny * (half + m);
       const slecht = plekFouten(map, opts, x, y, wnx, wny, wux, wuy);
-      const plek = { x, y, ang: wang, ux: wux, uy: wuy, nx: wnx, ny: wny, half, marge: m, langs, bron: slecht === 0 ? 'weg' : 'nood', fouten: slecht };
+      const plek = { x, y, ang: wang, ux: wux, uy: wuy, nx: wnx, ny: wny, half, marge: m, langs, weg: w.road, bron: slecht === 0 ? 'weg' : 'nood', fouten: slecht };
       if (slecht === 0) { plek.abri = abriPast(map, opts, plek); return plek; }
       if (!beste || slecht < beste.fouten) beste = plek;
     }
@@ -117,11 +117,25 @@ export function abriPast(map, opts, p) {
   });
 }
 
-// De wachtplek voor een bus aan de rand: waar het midden van de bus stopt (voor tests en de audit): langs de lijn op
-// s + vooruit, tegen de rijbaanrand (vehicle.js: lane = half - halveBusbreedte - 0,05).
-export function busStopPlek(map, line, s, vooruit = 3, halveBreedte = 1.3) {
+// Waar het midden van de bus stopt (voor tests en de audit): langs de lijn op s + vooruit, tegen de rijbaanrand
+// (vehicle.js lanePoint: lane = half - halveBusbreedte - 0,05), op dezelfde weg als de paal (plek.weg) of anders de
+// weg van de lijn bij dat punt.
+export function busStopPlek(map, line, s, vooruit = 3, halveBreedte = 1.3, weg = null) {
   const pa = pointAt(line, s + vooruit), hd = pa.heading;
-  const w = lijnWeg(map, pa.x, pa.y, hd);
+  let w = null;
+  if (weg) {
+    const pts = weg.pts, hx = Math.cos(hd), hy = Math.sin(hd);
+    let bd = Infinity;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const cp = closestPointOnSegment(pa.x, pa.y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+      if (cp.dist2 >= bd) continue;
+      bd = cp.dist2;
+      let tx = pts[i + 1][0] - pts[i][0], ty = pts[i + 1][1] - pts[i][1];
+      const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+      if (tx * hx + ty * hy < 0) { tx = -tx; ty = -ty; }
+      w = { road: weg, cx: cp.x, cy: cp.y, tx, ty };
+    }
+  } else w = lijnWeg(map, pa.x, pa.y, hd);
   if (!w) return null;
   const half = (w.road.width || 5) / 2;
   const lane = Math.max(0, half - halveBreedte - 0.05);

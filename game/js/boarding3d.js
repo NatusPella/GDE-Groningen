@@ -109,7 +109,10 @@ function busGroepen(world, p, gewenst) {
     const c = Math.cos(pl.ang), s = Math.sin(pl.ang);
     const z = world.map && world.map.spawnZ ? world.map.spawnZ(pl.x, pl.y) : 0;
     const anker = { x: pl.x, y: pl.y, ux: c, uy: s, nx: -s, ny: c };
-    groepen.set(sleutel, maakGroep(sleutel, 'bus', anker, z, wachtAantal(zaad(sleutel) ^ kwartier(), 0, 3), { langs: 2.2, van: 0.2, tot: 1.0 }));
+    const g = maakGroep(sleutel, 'bus', anker, z, wachtAantal(zaad(sleutel) ^ kwartier(), 0, 3), { langs: 2.2, van: 0.2, tot: 1.0 });
+    // wachtenden staan nooit op de rijbaan of in een gebouw (haltepos.js, via de plek van de paal)
+    if (pl.ok) g.plekken = g.plekken.filter((q) => pl.ok(q.x, q.y));
+    groepen.set(sleutel, g);
   }
 }
 

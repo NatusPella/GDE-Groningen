@@ -90,7 +90,7 @@ for (const { l, st, index, stad } of items) {
   };
   const a = meet(oud, 'oud'), b = meet(nieuw, 'nieuw');
   // de bus: tegen de rand van zijn rijbaan; de paal moet dwars naast de bus liggen, op 0,4 tot 1,6 m van zijn zijkant
-  const bus = P.busStopPlek(map, l, st.s);
+  const bus = P.busStopPlek(map, l, st.s, 3, 1.3, nieuw.weg);
   let busFout = null, busGap = null, busLangs = null;
   if (bus) {
     const dx = nieuw.x - bus.x, dy = nieuw.y - bus.y;
