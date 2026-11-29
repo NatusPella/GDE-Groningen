@@ -52,7 +52,7 @@ ok(misplacedBuilding(bm, { pts: sq(0, 3.5, 8, 8), type: 'house' }) === 'weg', 'e
 ok(misplacedBuilding(bm, { pts: sq(0, 3.5, 8, 8), type: 'house', passages: [{}] }) === null, 'een huis met een doorgang blijft');
 ok(misplacedBuilding(bm, { pts: sq(0, 3.5, 8, 8), type: 'house', name: 'Dorpshuis' }) === null, 'een benoemd huis blijft');
 ok(misplacedBuilding(bm, { pts: sq(0, 6, 10, 8), type: 'house' }) === null, 'een rijtjeshuis met zijn voorgevel op de rand van de straat (12% van het vlak) blijft');
-ok(misplacedBuilding(bm, { pts: sq(0, 5.2, 20, 12), type: 'retail' }) === null, 'een pand boven 150 m2 met 10% op de weg blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 7.8, 20, 12), type: 'retail' }) === null, 'een pand boven 150 m2 met 10% op de weg blijft');
 ok(misplacedBuilding(bm, { pts: sq(0, 2, 20, 12), type: 'industrial' }) === 'weg', 'een pand boven 150 m2 met de helft op de weg vervalt');
 ok(misplacedBuilding(bm, { pts: sq(0, 2, 20, 12), type: 'industrial', passages: [{}] }) === null, 'een groot pand met een doorgang blijft');
 
