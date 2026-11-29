@@ -2,7 +2,7 @@
 //   node scripts/water_waypoints_audit.mjs [--max=0] [--quiet]
 // Per waypoint (the list: scripts/lib/water_waypoints.mjs): on open water of the map (not land), enough free water round it,
 // near the vaarnet, reachable by the net from the previous waypoint (graph: planVaarRoute for that boat kind), the ring stands on the
-// water surface (watermarker.js markerBaseY), the reach radius is one a boat can hit, no bridge deck right over it.
+// water surface (beacon_base.js markerBaseY), the reach radius is one a boat can hit, no bridge deck right over it.
 // Needs the built world (game/world, GDE_PREBUILT_WORLD or a junction); without: SKIP. Exit 1 above --max failures.
 import './node3d.mjs';
 import { laadBootWereld } from './lib/bootwereld.mjs';
@@ -17,7 +17,7 @@ const { waterClearance } = await import('../game/js/waterindex.js');
 const { seaAt } = await import('../game/js/regions.js');
 const { nearestOnNet } = await import('../game/js/vaarnet.js');
 const { planBoatTrip } = await import('../game/js/routing.js');
-const { markerBaseY, reachProblem } = await import('../game/js/watermarker.js');
+const { markerBaseY, reachProblem } = await import('../game/js/beacon_base.js');
 const { BOAT_KINDS } = await import('../game/js/boattypes.js');
 const { map, net } = W;
 

@@ -15,7 +15,7 @@ import { SIDEWALK_EXTRA } from '../roadsurface.js';
 import { ribbonAlpha, routeOffRoad } from '../routeribbon.js';
 import { ribbonFault, needsAlphaFloor, noteRibbonRepair, RIBBON_ALPHA_FLOOR } from '../pathribbonwatch.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from '../worldmarker3d.js';
-import { markerBaseY } from '../watermarker.js';
+import { markerBaseY } from '../beacon_base.js';
 import { updateWaymarkers3D, routeColor } from '../waymarkers3d.js';
 import { isAirCraft } from '../airguide.js';
 import { keepRight, resamplePath } from '../pathlane.js';

@@ -7,7 +7,7 @@
 //   node scripts/water_waypoints_test.mjs
 import './node3d.mjs';
 
-const W = await import('../game/js/watermarker.js');
+const W = await import('../game/js/beacon_base.js');
 const T = await import('../game/js/travelroute.js');
 const L = await import('../game/js/waterlevels.js');
 
