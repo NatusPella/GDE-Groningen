@@ -32,7 +32,7 @@ const punt = () => {
   }
   return null;
 };
-let oudMet = 0, pogingen = 0, geenRoute = 0, metSchending = 0, teruggevallen = 0, beginBinnen = 0, eindBinnen = 0, paren = 0;
+let metMidden = 0, oudMet = 0, pogingen = 0, geenRoute = 0, metSchending = 0, teruggevallen = 0, beginBinnen = 0, eindBinnen = 0, paren = 0;
 const meldingen = [];
 while (paren < PAREN && pogingen++ < PAREN * 20) {
   const a = punt(), b = punt();
@@ -51,12 +51,15 @@ while (paren < PAREN && pogingen++ < PAREN * 20) {
   // de oude werkwijze: de hele route (met aansluitstukken) als gewone spline
   const oud = schendingen(maakPad(r.pts, 1, 1), (x, y) => insideBuilding(map, x, y));
   if (oud > 0) oudMet++;
+  if (rr.midden > 0) metMidden++;
   if (rr.schendingen > 0) { metSchending++; if (meldingen.length < 6) meldingen.push(`(${start.x.toFixed(0)},${start.y.toFixed(0)}) naar (${dest.x.toFixed(0)},${dest.y.toFixed(0)}): ${rr.schendingen} punten, mix ${rr.mix}, ${r.pts.length} wegpunten`); }
 }
 const gedaan = paren - geenRoute;
 console.log(`${paren} paren (${geenRoute} zonder route): ${metSchending} met punten in een gebouw, ${teruggevallen} met een lichtere spline, begin in gebouw ${beginBinnen}, doel in gebouw ${eindBinnen}; de oude gewone spline had er ${oudMet} met punten in een gebouw`);
 for (const m of meldingen) console.log('  ' + m);
 ok(gedaan >= PAREN * 0.5, 'de meeste paren hebben een autoroute', `${gedaan}/${PAREN}`);
+console.log(`op de wegas (de baan schuift in de rit naar het midden, ritpad.baanAfstand): ${metMidden} van ${gedaan} routes met punten in een gebouw`);
+ok(metMidden <= Math.ceil(gedaan * 0.02), 'het ritpad ligt op de wegas vrijwel nooit in een gebouw', `${metMidden} van ${gedaan}`);
 const lim = process.env.STRICT ? 0 : Math.ceil(gedaan * 0.05);
 ok(metSchending <= lim, 'het ritpad ligt (vrijwel) nooit in een gebouw', `${metSchending} van ${gedaan}`);
 console.log(`taxirit_wereld_audit: ${n - fails}/${n}`);

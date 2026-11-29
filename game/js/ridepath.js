@@ -63,6 +63,7 @@ export function schendingen(pad, binnen, { baan = 1.3, stap = 1.5, bereik = RIT_
 
 // Is een punt van de route zelf de plek van de speler of de bestemming (de aansluitstukken)? Dat zijn de stukken die in een
 // gebouw kunnen eindigen; de taxi rijdt alleen over de weg ertussen.
+const TRIM_MAX_M = 30; // hoever het begin of eind van de route in een gebouw mag liggen voor het wordt afgekapt
 const isPunt = (p, q) => !!q && Number.isFinite(q.x) && Number.isFinite(q.y) && Math.hypot(p[0] - q.x, p[1] - q.y) < 0.6;
 
 // pts: de autoroute, start en doel: { x, y } of null, binnen: (x, y) => ligt hier een gebouw.
@@ -73,6 +74,15 @@ export function ritRoute(pts, { start = null, doel = null, binnen = () => false 
   const uit = { begin: false, eind: false, bijgesneden: 0 };
   if (P.length > 2 && isPunt(P[0], start)) { uit.begin = binnen(P[0][0], P[0][1]); if (dist(P[0], P[1]) > 0.5) { P = P.slice(1); uit.bijgesneden++; } }
   if (P.length > 2 && isPunt(P[P.length - 1], doel)) { uit.eind = binnen(P[P.length - 1][0], P[P.length - 1][1]); if (dist(P[P.length - 1], P[P.length - 2]) > 0.5) { P = P.slice(0, -1); uit.bijgesneden++; } }
+  // #1020: een wegknoop die zelf in een gebouw ligt (een weg onder een pand, een oprit in de voetafdruk) is geen plek om te beginnen of
+  // te stoppen: de taxi start bij het eerste wegpunt buiten een gebouw (hooguit TRIM_MAX_M van de route af).
+  const kort = (pts2, van, tot) => { let l = 0; for (let i = van; i < tot; i++) l += dist(pts2[i], pts2[i + 1]); return l; };
+  let k0 = 0;
+  while (k0 < P.length - 3 && binnen(P[k0][0], P[k0][1]) && kort(P, 0, k0 + 1) <= TRIM_MAX_M) k0++;
+  if (k0 > 0) { P = P.slice(k0); uit.bijgesneden += k0; uit.begin = true; }
+  let k1 = P.length - 1;
+  while (k1 > 2 && binnen(P[k1][0], P[k1][1]) && kort(P, k1 - 1, P.length - 1) <= TRIM_MAX_M) k1--;
+  if (k1 < P.length - 1) { uit.bijgesneden += P.length - 1 - k1; P = P.slice(0, k1 + 1); uit.eind = true; }
   // de hoeken ronder dan de wegpunten, zolang dat geen gebouw raakt: eerst de hele spline, dan lichter, dan de wegpunten zelf
   let beste = null;
   for (const mix of [1, 0.6, 0.3, 0]) {
@@ -80,5 +90,5 @@ export function ritRoute(pts, { start = null, doel = null, binnen = () => false 
     if (!beste || s < beste.schendingen) beste = { pad, schendingen: s, mix };
     if (s === 0) break;
   }
-  return { ...beste, ...uit };
+  return { ...beste, ...uit, midden: schendingen(beste.pad, binnen, { baan: 0 }) }; // midden: dezelfde meting op de wegas (de baan zelf schuift in de rit naar het midden, ritpad.baanAfstand)
 }

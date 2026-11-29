@@ -82,4 +82,20 @@ t('lange routes: alleen het gereden begin en einde worden gecontroleerd (snel)',
   assert.equal(r.schendingen, 0);
 });
 
+t('een route die in een gebouw begint of eindigt (een wegknoop onder een pand) start en stopt bij het eerste wegpunt erbuiten (#1020)', () => {
+  const pts = [[0, 0], [6, 0], [12, 0], [60, 0], [120, 0], [180, 0], [186, 0]];
+  const binnen = rechthoeken([-5, -3, 8, 3], [183, -3, 190, 3]); // de eerste twee en de laatste knoop liggen in een pand
+  const r = ritRoute(pts, { binnen });
+  assert.equal(r.begin, true); assert.equal(r.eind, true);
+  assert.equal(r.midden, 0, 'het pad ligt op de wegas nergens in een gebouw');
+  assert.equal(r.schendingen, 0);
+  assert.ok(r.pad.at(0).x >= 8 - 1e-6 && r.pad.at(r.pad.len).x <= 180 + 1e-6, 'begin en eind liggen buiten het pand');
+  // een route die helemaal in een gebouw ligt blijft een pad (niet leeg): de afkapping stopt bij drie punten
+  const alles = ritRoute([[0, 0], [10, 0], [20, 0], [30, 0]], { binnen: () => true });
+  assert.ok(alles.pad.len > 0 && Number.isFinite(alles.pad.len));
+  // een heel lang stuk in een gebouw (een weg door een hal van 100 m) wordt niet afgekapt: dat is geen oprit
+  const hal = ritRoute([[0, 0], [50, 0], [100, 0], [150, 0], [200, 0]], { binnen: rechthoeken([-5, -3, 120, 3]) });
+  assert.ok(hal.pad.at(0).x <= 30 + 1e-6, 'hooguit 30 m afgekapt');
+});
+
 console.log(`ridepath_test: ${n}/${n} ok`);
