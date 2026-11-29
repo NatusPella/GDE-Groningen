@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { litFraction } from '../game/js/nightrules.js';
 import {
   FAR_WINDOW_GAIN, GLOW_PER_NIGHT, GLASS_EMISSIVE_SCALE, WINDOW_AREA, cellLit, cellRank, blurAmount, farWindowEmission, glassFarEmission,
-} from '../game/js/windowglow.js';
+} from '../game/js/litpanes.js';
 
 // 1. een verlicht raam gloeit in het detailglas (voorbij de kamerrand) even sterk als in de verre laag
 for (const night of [0.4, 0.7, 1]) {
