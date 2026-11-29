@@ -32,8 +32,8 @@ try {
   const poll = setInterval(async () => {
     try { const q = await c.evalJs('(window.__shotQ||[]).splice(0).join("|")'); for (const n of q.split('|').filter(Boolean)) await c.shot(path.join(shots, n + '.png')); } catch { /* volgende ronde */ }
   }, 400);
-  let getoond = 0;
-  const voortgang = setInterval(async () => { try { const n = await c.evalJs('window.__audit.uit.schermen.length'); if (n > getoond) { console.log('  ...' + n + ' schermen klaar'); getoond = n; } } catch { /* volgende ronde */ } }, 5000);
+  let getoond = 0; let window_dbg = '';
+  const voortgang = setInterval(async () => { try { const dbg = await c.evalJs('JSON.stringify(window.__audit.uit.debug||[]) + " | " + (window.__audit.uit.stap||"")'); if (dbg !== window_dbg) { window_dbg = dbg; console.log('  dbg ' + dbg); } const n = await c.evalJs('window.__audit.uit.schermen.length'); if (n > getoond) { console.log('  ...' + n + ' schermen klaar'); getoond = n; const j = arg('json', ''); if (j) fs.writeFileSync(j, await c.evalJs('JSON.stringify(window.__audit.uit)')); } } catch { /* volgende ronde */ } }, 5000);
   await run; clearInterval(poll); clearInterval(voortgang);
   uit = JSON.parse(await c.evalJs('JSON.stringify(window.__audit.uit)'));
 } finally { await c.close(); srv.close(); try { fs.rmSync(prof, { recursive: true, force: true }); } catch { /* profiel blijft */ } }
@@ -51,5 +51,6 @@ for (const s of uit.schermen) {
   if (s.diag) console.log('       diag: ' + JSON.stringify(s.diag));
   if (s.extra) console.log('       extra: ' + JSON.stringify(s.extra));
 }
+if (uit.debug) console.log('debug: ' + JSON.stringify(uit.debug, null, 1));
 console.log(`totaal: ${uit.schermen.length} schermen, ${mist} onbereikbaar`);
 process.exit(0);

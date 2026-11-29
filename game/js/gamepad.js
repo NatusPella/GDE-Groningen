@@ -324,10 +324,17 @@ function menuFallback(a, ev) {
   stepFocus(a);
 }
 
+// de bovenste zichtbare kaart: het pauzemenu is zelf een dialoog en staat eerder in de pagina dan een kaart die erbovenop opent
+// (Samen-naamkaart, toestemming); zonder dit zocht de D-pad in het menu eronder en bereikte hij de kaart niet (controlleraudit 29-11)
+function topDialog() {
+  const lijst = [...document.querySelectorAll('[role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])')].filter((d) => d.getClientRects().length && !d.closest('[hidden]'));
+  return lijst.length ? lijst[lijst.length - 1] : null;
+}
+
 // de focus een stap in een richting: eerst de buur op het scherm, anders door de lijst heen
 function stepFocus(a) {
   const el = document.activeElement;
-  const scope = (el && el.closest && el.closest('[role="dialog"], [role="alertdialog"]')) || document.querySelector('[role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])') || document.body;
+  const scope = topDialog() || (el && el.closest && el.closest('[role="dialog"], [role="alertdialog"]')) || document.body;
   const list = [...scope.querySelectorAll(FOCUSABLE)].filter((b) => b.getClientRects().length && !b.closest('[hidden]'));
   if (!list.length) return;
   const i = list.indexOf(el);

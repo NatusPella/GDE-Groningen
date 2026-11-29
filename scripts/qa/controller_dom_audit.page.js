@@ -10,8 +10,8 @@ navigator.getGamepads = () => [{ index: 0, id: 'Xbox 360 Controller (STANDARD GA
 window.dispatchEvent(new Event('gamepadconnected'));
 // de pad wordt per animatiebeeld gelezen (gamepad.js poll): houd elke druk minstens twee beelden vast, anders mist een trage render hem
 const frames = (n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-const press = async (name) => { pad.buttons[IDX[name]] = 1; await frames(3); pad.buttons[IDX[name]] = 0; await frames(3); };
-const stick = async (dx, dy) => { pad.axes[0] = dx; pad.axes[1] = dy; await frames(3); pad.axes[0] = 0; pad.axes[1] = 0; await frames(3); };
+const press = async (name) => { pad.buttons[IDX[name]] = 1; await frames(2); pad.buttons[IDX[name]] = 0; await frames(2); };
+const stick = async (dx, dy) => { pad.axes[0] = dx; pad.axes[1] = dy; await frames(2); pad.axes[0] = 0; pad.axes[1] = 0; await frames(2); };
 await press('a', 80); // activeert de pad (eerste druk)
 
 const root = () => document.getElementById('pause-menu');
@@ -67,7 +67,7 @@ async function verken(scope, nTarget) {
   for (const d of ['down', 'right', 'up', 'left']) {
     if (d !== 'down' && gezien.size >= nTarget) break; // alles al bereikt: de overige richtingen zijn overbodig
     let stil = 0;
-    for (let i = 0; i < stappen && stil < 14; i++) { const n0 = gezien.size; await press(d, 35); note(); stil = gezien.size === n0 ? stil + 1 : 0; if (gezien.size >= nTarget + 2 && i > nTarget) break; }
+    for (let i = 0; i < stappen && stil < 6; i++) { const n0 = gezien.size; await press(d, 35); note(); stil = gezien.size === n0 ? stil + 1 : 0; if (gezien.size >= nTarget + 2 && i > nTarget) break; }
   }
   // en nog eens met de linkerstick (omlaag), om de stickroute te bewijzen
   for (let i = 0; i < Math.min(6, nTarget); i++) { await stick(0, 1, 70); note(); }
@@ -92,22 +92,28 @@ async function meet(id, scope, extra) {
   uit.schermen.push(rec);
 }
 const dialogen = () => [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .os-overlay')].filter((d) => visible(d) && !d.closest('#pause-menu'));
+let kaartGemeten = 0;
 async function sluitDialogen(id) {
   // een kaart die vanzelf opent (toestemming, naamkaart, melding) is zelf een scherm: eerst meten, dan met B weg
   for (let i = 0; i < 3; i++) {
+    // een naamveld opent het schermtoetsenbord vanzelf: dat is de bedoelde eerste invoer; View sluit het en laat de kaart eronder zien
+    for (let k = 0; k < 4 && document.documentElement.classList.contains('osk-open'); k++) { oskGezien++; await press('view'); await sleep(200); }
     const d = dialogen().pop(); if (!d) return;
     const kop = (d.querySelector('h1, h2, h3, [class*="titel"], [class*="title"]') || d).textContent.replace(/s+/g, ' ').trim().slice(0, 30);
+    kaartGemeten++;
     await meet('kaart-bij-' + id + ': ' + kop, d);
     for (let k = 0; k < 3 && dialogen().includes(d); k++) { await press('b', 90); await sleep(300); }
-    if (dialogen().includes(d)) { uit.fouten.push('kaart ' + kop + ' sluit niet met B'); d.remove(); }
+    if (dialogen().includes(d)) { uit.fouten.push('kaart ' + kop + ' sluit niet met B'); return; }
   }
 }
 async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
   try {
     await open(); await sleep(700);
     for (let i = 0; i < 30 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
+    const k0 = kaartGemeten;
     await sluitDialogen(id);
     const scope = document.querySelector(scopeSel);
+    if ((!scope || !visible(scope)) && kaartGemeten > k0) return; // het scherm stond achter een kaart die zelf gemeten is
     if (!scope || !visible(scope)) { uit.schermen.push({ id, fout: 'scope niet zichtbaar' }); return; }
     // de beginfocus: zet hem in het scherm als hij ergens anders staat (zoals een speler die het menu opent)
     for (let i = 0; i < 4 && document.documentElement.classList.contains('osk-open'); i++) await press('view', 90); // een achtergebleven schermtoetsenbord
@@ -116,5 +122,11 @@ async function scherm(id, open, { scopeSel = '#pause-menu', extra } = {}) {
     if (laatste && laatste.bereikbaar <= 1) laatste.diag = { html: document.documentElement.className, ctx: document.documentElement.dataset.padCtx, actief: document.activeElement && nm(document.activeElement), pm: !!document.querySelector('#pause-menu') };
   } catch (e) { uit.schermen.push({ id, fout: String((e && e.stack) || e).slice(0, 400) }); }
 }
-window.__audit = { oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
+// de wereld tekenen kost in een software-GL honderden ms per beeld en de pad wordt per beeld gelezen: een bijna lege drawing buffer maakt elke druk goedkoop
+async function lichtRender() {
+  const S3 = await import('/js/scene3d.js');
+  const zet = () => { try { S3.getRenderer().setPixelRatio(0.05); document.querySelectorAll('canvas').forEach((c) => { if (!c.closest('#pause-menu')) c.style.visibility = 'hidden'; }); } catch { /* nog geen renderer */ } };
+  zet(); setInterval(zet, 700);
+}
+window.__audit = { lichtRender, oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
 return 'klaar';
