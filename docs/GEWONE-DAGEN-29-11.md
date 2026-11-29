@@ -23,5 +23,6 @@ Alles is per speler en lokaal. Een gewone dag, een flashback en een aankondiging
 
 - De regels zijn ondertitel (`textOnly`) tot de stemronde: zie `docs/verhaal/TTS-NIEUW-29-11-gewone-dagen.md`.
 - Het verzoekje toont plek en bedrag als kaartje; het is nog geen speelbare bijbaan met afrekening.
+- Het moment 'reis' kent citystate.js al, maar er hangt nog geen reishaak aan (alleen de dagwissel voert door).
 - De bouwer plaatst de dressing uit `world.stadDressing` nog niet in de stad (de data en de zichtbaarheidsregels staan klaar).
 - Niet in beeld gezien en niet gespeeld in het spel: alleen in node getest.

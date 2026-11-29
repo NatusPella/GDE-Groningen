@@ -1,5 +1,5 @@
 // De lijm tussen de gewone dagen (dayroutine.js), de stadsreacties (citystate.js) en het spel (#1370, #1371):
-// - bij een dagwissel (en bij een reis, stadReis) voert de stad door wat de speler eerder aangekondigd kreeg;
+// - bij een dagwissel voert de stad door wat de speler eerder aangekondigd kreeg;
 // - elke paar seconden kijkt hij of er iets aan te kondigen valt (na een stap of loopbaanrang) en of er een dagdeel past
 //   (ochtend, buurt, verzoek, avond) of 's avonds een flashback; regels verschijnen één voor één als kaartje;
 // - de wereld leest de dressing en de NPC-zinnen uit world.stadDressing en world.stadZinnen (alleen data, geen geometrie).
@@ -45,7 +45,6 @@ function stadCheck(w, moment) {
   kondigAan(w, r.aangekondigd);
   if (r.zichtbaar.length) ververs(w);
 }
-export const stadReis = (w) => { if (!isGast(w)) { try { stadCheck(w, 'reis'); } catch (e) { devWarn('cityday.reis', e); } } };
 
 function zetRegels(w, titel, regels) {
   const cd = w.cityDay;
