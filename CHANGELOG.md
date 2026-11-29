@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opening: bij een nieuw spel speelde na de openingsfilm de hele oude opening (montage, keuken en verhuisdag) nog een keer erachteraan. De film brak op zijn laatste shot, de zweefvlucht naar het nieuwe thuis, en dan nam de oude opening het over. Nu speelt de film één keer helemaal uit (koude opening, titel, keuken, verhuisdag, zweefvlucht) en begint daarna meteen de eerste wandeling. Samen spelen: de opening blijft lokaal en voor iedere speler hetzelfde; overslaan geldt alleen voor jezelf.
+- Opening: de film liep ongeveer een achtste te snel, waardoor de volgende zin de stem van de vorige afkapte (de lange zin over de Snackprijs verloor ruim een seconde). De filmklok volgt nu de echte tijd, elke stem krijgt 0,3 s lucht erna en de film wacht (hoogstens 1,5 s) op een stem die te laat begint.
+- Opening: overslaan met spatie kan pas na een halve seconde en alleen met een verse druk.
 - Hoofdmenu en Instellingen op een telefoon of tablet: de menukaart past binnen het scherm (staand en liggend, geen horizontaal scrollen), de omschrijvingen slaan om in plaats van afgeknipt te worden, de knoppen zijn minstens 44 pixels hoog en liggend staat het menu in twee kolommen. Op aanraakbediening verdwijnen het toetsenbordplaatje ENTER en de hint met pijltjes. Instellingen staat boven het menu met een werkende knop Terug (#1425). Samen spelen: niet van toepassing (alleen het startscherm).
 
 ## [0.67.0] - 2026-11-29

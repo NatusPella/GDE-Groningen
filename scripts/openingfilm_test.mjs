@@ -152,4 +152,14 @@ assert.ok(im.includes('(m[2] ? l.dur : 0)'), 'de tijdnotatie L<n>E (einde van de
   assert.ok(story.includes('Skipping (hold Space) ends the whole opening'), 'overslaan beëindigt de hele opening, niet één act');
   assert.ok(story.includes('if (failed) { if (!playOld()) openingKlaar(); } else openingKlaar();'), 'de film eindigt (overgeslagen of niet) in één openingKlaar');
 }
+// 29-11 (twee openingen achter elkaar): de zweefvlucht had geen flyShot, de film brak op zijn laatste shot en de oude opening speelde erachteraan;
+// de film liep 12% te snel op de muurklok, zodat de volgende regel de stem van de vorige afkapte; een spatie telt pas na 0,5 s.
+{
+  const cine = read('../game/js/cinematics.js');
+  assert.ok(im.includes('enter(r, s) { s.shot = (r.flyShot || defaultFlyShot(r.w))(); }'), 'de zweefvlucht heeft altijd een camerapad, ook zonder flyShot van de aanroeper');
+  assert.ok(im.includes('!!r.failed && !(film && r.idx >= r.shots.length - 2)'), 'een film die in zijn laatste twee shots breekt, speelt de oude opening niet erbovenop');
+  assert.ok(im.includes('const FILM_VOICE_PAD = 0.3') && im.includes('holdForVoice(r, shot, st)'), 'de film laat lucht na elke opname en wacht op een stem die te laat is begonnen');
+  assert.ok(cine.includes('(active.realtime ? wallDt : dt)') && !cine.includes('Math.max(dt, wallDt)'), 'de filmklok is de muurklok (geen max van twee metingen)');
+  assert.ok(cine.includes('active.skippable && active.t > 0.5'), 'een verse spatie slaat pas na 0,5 s over');
+}
 console.log(`openingfilm_test: ok (geschat ${d.toFixed(1)} s, ${SEQUENCE.length} geënsceneerde shots, keuken ${dir.stats.shots} geregisseerde shots)`);

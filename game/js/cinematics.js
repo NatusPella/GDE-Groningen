@@ -607,7 +607,7 @@ function updateSkipHold() {
   // a fresh press (keydown handler) skips the running scene once; the press is consumed either way
   if (skipHoldSince != null) {
     skipHoldSince = null;
-    if (active && active.skippable && active.t > 0.25) finish(true);
+    if (active && active.skippable && active.t > 0.5) finish(true);
   }
   const shown = Math.round(k * 100);
   if (shown === skipShown) return;
@@ -647,6 +647,8 @@ let wallLast = 0;
 export function updateCinematics(dt, w) {
   world = w;
   const now = performance.now();
+  // realtime (the opening film): the clock of the film is the WALL clock. max(dt, wallDt) ran the film ~12% fast (two jittering measurements of the same frame, the larger one
+  // wins every frame), so the next line cut the voice of the one before it (29-11). wallDt alone is exact (capped at 0.25 s).
   const wallDt = wallLast ? Math.min(0.25, Math.max(0, (now - wallLast) / 1000)) : dt;
   wallLast = now;
   if (!els) initCinematics(w);
@@ -686,7 +688,7 @@ export function updateCinematics(dt, w) {
       if (cinematicHang({ startedAt: active._wStart, now, worldTime: w && w.time, sceneT: active.t, waitsForInput: !!active.pause }) === 'frozen') { finish(true); return; }
       // #734 (F12): de eerste frames pas laten lopen als de shottegels klaar zijn (met time-out)
       if (active._tilesDone) {
-        let nextT = active.t + (active.realtime ? Math.max(dt, wallDt) : dt) * (active.rate ?? 1);
+        let nextT = active.t + (active.realtime ? wallDt : dt) * (active.rate ?? 1);
         if (active._jumps) nextT = Math.max(active.t, active._jumps.step(active.t, nextT).t); // een harde sprong wacht onder zwart tot de plek klaar is (hoogstens 1,2 s)
         active.t = nextT;
         updateSubtitles();
@@ -703,7 +705,7 @@ export function updateCinematics(dt, w) {
     if (chipTimer > 0 && (chipTimer -= dt) <= 0) els.chip.classList.remove('visible');
   } else if (gastKopie && !hold && menuOpen) {
     // alleen de scène van de gastheer loopt door; de rest van de wereld blijft stil staan onder het menu
-    active.t += (active.realtime ? Math.max(dt, wallDt) : dt) * (active.rate ?? 1);
+    active.t += (active.realtime ? wallDt : dt) * (active.rate ?? 1);
     updateSubtitles();
     if (active.t >= active.duration) finish(false);
     skipHoldSince = null;

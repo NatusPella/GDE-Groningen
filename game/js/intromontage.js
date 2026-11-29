@@ -9,13 +9,13 @@ import { BOAT_KINDS } from './boattypes.js';
 import { spawnPedestriansNear, updatePedestrians } from './pedestrians.js';
 import { updateTrafficLights } from './trafficlights.js';
 import { refreshDayNight } from './daynight.js';
-import { playCinematic, skipCinematic } from './cinematics.js';
+import { playCinematic, skipCinematic, setCinematicRate } from './cinematics.js';
 import { roofAt } from './camerapath.js';
 import { cellPropSpots, CLUTTER_CELL } from './cityprops.js';
 import { lineVoiceFor, NARRATOR } from './linevoice.js';
 import { dualHtml } from './subtitles.js';
 import { speakerHtml } from './speakers.js';
-import { playStoryVoice, stopStoryVoice, setStoryScene } from './audio.js';
+import { playStoryVoice, stopStoryVoice, setStoryScene, isStoryVoiceBusy } from './audio.js';
 import { buildRadioStudio } from './radiostudio.js';
 import { setThemeDuck, cueTheme } from './theme.js';
 import { beginCutMusic, endCutMusic } from './sfx/cutmusic.js';
@@ -69,6 +69,29 @@ const P = (x, y, z) => ({ x, y, z });
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
+// The swoop of the opening (shot c3-zweef): from the sky down to the follow camera behind the player, who stands at the new home. Nobody ever passed a
+// flyShot in: the call `r.flyShot()` threw at the LAST shot of the film, the film stopped and the old opening played on top of it (two openings, 29-11).
+function defaultFlyShot(w) {
+  return () => {
+    const p = hoofdspeler(w), v = p.inVehicle, map = w.map;
+    const x = v ? v.x : p.x, y = v ? v.y : p.y, a = v ? (v.angle || 0) : (p.angle || 0);
+    const z0 = map && map.spawnZ ? map.spawnZ(x, y) : 0;
+    // the follow camera stands behind the player; at the foot of a tower that spot can be inside the building, so the first free side wins
+    let dir = a + Math.PI;
+    for (const turn of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+      const d = a + Math.PI + turn, ex = x + Math.cos(d) * 7.5, ey = y + Math.sin(d) * 7.5, mx = x + Math.cos(d) * 3.7, my = y + Math.sin(d) * 3.7;
+      if (!roofAt(map, ex, ey) && !roofAt(map, mx, my) && !roofAt(map, x + Math.cos(d) * 14, y + Math.sin(d) * 14)) { dir = d; break; }
+    }
+    const dx = Math.cos(dir), dy = Math.sin(dir);
+    const to = P(x + dx * 7.5, y + dy * 7.5, z0 + 3.6);
+    const from = P(x + dx * 24, y + dy * 24, z0 + 46);
+    return (u) => {
+      const k = smooth(u);
+      const pos = clearCam(map, P(lerp(from.x, to.x, k), lerp(from.y, to.y, k), lerp(from.z, to.z, k)));
+      return { position: pos, lookAt: P(x, y, z0 + lerp(2, 1.5, k)), fov: lerp(54, 50, k), cut: true };
+    };
+  };
+}
 
 function shake(t, amp, seed = 0) {
   return P(
@@ -133,11 +156,12 @@ const CSS = `
 #intro-montage .im-title { font-size: clamp(56px, 11vw, 160px); line-height: 0.9; text-transform: uppercase; text-shadow: 3px 3px 0 var(--ds-c-ink-roze); }
 #intro-montage .im-title .amp { color: var(--ds-c-ink-roze); }
 #intro-montage .im-card .gde-logo { font-size: clamp(110px, 19vw, 230px); text-shadow: none; }
-#intro-montage .im-lower { top: auto; bottom: calc(11vh + 6vh); left: 6vw; right: auto; opacity: 0; transform: translateX(-30px); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); text-shadow: 2px 2px 0 var(--ds-c-ink-inkt); } /* ds3-film: scene */
+/* the rule above (#intro-montage > div:not(.ds-sub), inset 0) outweighs a plain class rule: name card and caption stuck to the left screen edge (29-11) */
+#intro-montage > div.im-lower { top: auto; bottom: calc(11vh + 6vh); left: 6vw; right: auto; opacity: 0; transform: translateX(-30px); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); text-shadow: 2px 2px 0 var(--ds-c-ink-inkt); } /* ds3-film: scene */
 #intro-montage .im-lower.on { opacity: 1; transform: none; }
 #intro-montage .im-lower .im-title { font-size: clamp(48px, 8vw, 110px); }
 #intro-montage .im-lower .im-title::after { content: ''; display: block; width: 130px; height: 4px; margin-top: 10px; background: var(--ds-c-ink-geel); border: 2px solid var(--ds-c-ink-inkt); box-shadow: 3px 3px 0 var(--ds-c-ink-roze); }
-#intro-montage .im-cap { top: calc(11vh + 3.5vh); left: 6vw; right: auto; bottom: auto; max-width: min(70vw, 760px); opacity: 0; transform: translateY(-10px); transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); text-shadow: 2px 2px 0 var(--ds-c-ink-inkt); } /* ds3-film: scene */
+#intro-montage > div.im-cap { top: calc(11vh + 3.5vh); left: 6vw; right: auto; bottom: auto; max-width: min(70vw, 760px); opacity: 0; transform: translateY(-10px); transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); text-shadow: 2px 2px 0 var(--ds-c-ink-inkt); } /* ds3-film: scene */
 #intro-montage .im-cap.on { opacity: 1; transform: none; }
 #intro-montage .im-cap small { display: block; font-size: clamp(14px, 1.4vw, 19px); letter-spacing: 4px; color: var(--ds-c-ink-papier); }
 #intro-montage .im-cap span { display: block; margin-top: 2px; font-size: clamp(26px, 3.2vw, 44px); line-height: 1; letter-spacing: 1px; }
@@ -1186,7 +1210,7 @@ function buildShots(w, film = false) {
   const swoop = {
     minDur: 4.6, home: true,
     lower: '<div class="im-kicker">Welkom in</div><div class="im-title">Grunn</div>',
-    enter(r, s) { s.shot = r.flyShot(); },
+    enter(r, s) { s.shot = (r.flyShot || defaultFlyShot(r.w))(); },
     // soft for the last moment, so the follow camera below has its collision again
     cams: [[0, (u, t, s) => ({ ...s.shot(u), cut: u < 0.9 })]],
   };
@@ -1544,6 +1568,8 @@ function voiceOf(who, text) {
 }
 
 const readDur = (text) => Math.max(1.6, text.length / 14);
+// air after a recording before the next line starts (was 0.12): the next line stops the voice of the one before it, so the tail must never be at risk (29-11)
+const FILM_VOICE_PAD = 0.3;
 
 // Lines play back to back from the shot's `lead` (a recorded line holds
 // until its recording ends); the shot then ends on the next beat of the
@@ -1556,7 +1582,7 @@ function timeShots(shots) {
       t += (s.gaps && s.gaps[i]) || 0;
       const who = WHO[k] || k;
       const v = voiceOf(who, text);
-      const l = { who, text, at: t, dur: v ? v.dur + 0.12 : readDur(text), voice: v && v.src, radio: !!s.radio || k === 'V' };
+      const l = { who, text, at: t, dur: v ? v.dur + FILM_VOICE_PAD : readDur(text), voice: v && v.src, radio: !!s.radio || k === 'V' };
       t = l.at + l.dur + 0.06;
       return l;
     });
@@ -1668,6 +1694,19 @@ function restoreHome(r) {
   }
 }
 
+// The film waits for a recording that is still playing after its slot (a late start: the first load of the mp3, a stalled frame): the next line or
+// shot must never cut the voice of the one before it (29-11). At most 1.5 s per line; skipping and the end of the film do not depend on it.
+function holdForVoice(r, shot, st) {
+  let want = false;
+  const l = shot.timed.find((q) => q.voice && st >= q.at + q.dur - FILM_VOICE_PAD + 0.1 && st < q.at + q.dur + 2.5);
+  if (l && isStoryVoiceBusy()) {
+    const now = performance.now();
+    if (r.holdLine !== l) { r.holdLine = l; r.holdSince = now; }
+    want = now - r.holdSince < 1500;
+  }
+  if (want !== !!r.holding) { r.holding = want; setCinematicRate(want ? 0 : 1); }
+}
+
 function frame(r, t) {
   const dtReal = Math.max(0, Math.min(0.1, t - r.lastT));
   r.lastT = t;
@@ -1699,6 +1738,7 @@ function frame(r, t) {
   if (shot.timed.length) {
     const l = shot.timed.find((q) => st >= q.at && st < q.at + q.dur);
     setSub(l || null);
+    if (r.film) holdForVoice(r, shot, st);
     // narration heard here is not repeated when H1 opens (missionstory.js)
     if (l && l.who === NARRATOR && st > l.at + l.dur * 0.6 && !w.introTold.includes(l.text)) w.introTold.push(l.text);
   }
@@ -1838,6 +1878,7 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
   };
   run = r;
   w.cinemaLean = true;
+  if (film) w.cinematicHideNav = true; // no collectible or navigation marker floats in the film (a pigeon icon hung in a tree in c1-fietsen, 29-11); restoreHome gives it back at the swoop
   setIntroPlaying(true);
   document.body.classList.add('intro-montage');
   setCinematicBatches(true); // nieuwe batches gespreid compileren/tonen tijdens de film
@@ -1863,7 +1904,8 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
     },
     onEnd: (skipped) => {
       cleanup(r, skipped);
-      if (onDone) onDone(skipped, !!r.failed);
+      // a film that breaks in its last two shots has told its story: the old opening must not be played on top of it (29-11)
+      if (onDone) onDone(skipped, !!r.failed && !(film && r.idx >= r.shots.length - 2));
     },
   });
   if (!ok) cleanup(r);

@@ -61,5 +61,39 @@ for (const key of Object.keys(ALL)) {
   ok(issues.length === 0, key + ' valideert met voice-duren', issues.join(' | '));
   if (!issues.length) { try { compileScene(def, { lines: r.lines, duration: r.total }); } catch (e) { ok(false, key + ' compileert', e.message); } }
 }
+
+// --- De openingsfilm (game/js/openingfilm.js, intromontage.js timeShots): elke gesproken regel heeft een opname met EXACT deze tekst, en elke opname past in
+// zijn shot. De film loopt op de muurklok (cinematics.js realtime); een regel start op zijn tijd, de volgende pas als de vorige klaar is (opname + 0,3 + 0,06 s),
+// en de shot duurt tot na de laatste regel (+ 0,3 s), afgerond op de maat van het openingsnummer. Gemeten 29-11: de film liep 12% te snel (max(dt, wallDt)),
+// waardoor de volgende regel de stem van de vorige afkapte (L42 verloor ruim een seconde).
+{
+  const { SEQUENCE, LINES, FILM_VOICES } = await import('../game/js/openingfilm.js');
+  const ALIAS = { Tessa: 'Anita' }, WHO = { V: 'Rikus', T: 'Tammo', A: 'Anita' };
+  const BEAT = 60 / 111, BEAT0 = 0.331, VENSTER_MARGE = 0.3; // minstens 0,3 s lucht tussen het eind van de opname en de volgende regel of shot
+  const clip = (who, text) => { const k = who + '|' + text; const v = bankStory[k] || bankLines[k] || bankStory[(ALIAS[who] || who) + '|' + text] || bankLines[(ALIAS[who] || who) + '|' + text] || FILM_VOICES[k]; return v || null; };
+  let T = 0, voiced = 0;
+  for (const sh of SEQUENCE) {
+    let t = sh.lead ?? 0.5; const rows = [];
+    sh.lines.forEach((id, i) => {
+      const l = LINES.find((x) => x.id === id);
+      t += (sh.gaps && sh.gaps[i]) || 0;
+      const v = clip(WHO[l.k], l.text);
+      ok(!!v, 'film ' + id + ' heeft een opname met exact deze tekst', l.text);
+      const dur = v ? v.dur + 0.3 : 0;
+      if (v) voiced++;
+      rows.push({ id, at: t, dur, clip: v ? v.dur : 0 });
+      t += dur + 0.06;
+    });
+    const want = Math.max(sh.minDur || 3, t + (sh.lines.length ? 0.3 : 0));
+    const dur = BEAT0 + Math.ceil((T + want - BEAT0) / BEAT) * BEAT - T;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i], eind = r.at + r.clip, volgende = i + 1 < rows.length ? rows[i + 1].at : dur;
+      ok(volgende - eind >= VENSTER_MARGE, 'film ' + r.id + ' past in zijn venster (' + (volgende - eind).toFixed(2) + ' s lucht na de opname, nodig ' + VENSTER_MARGE + ')', sh.id);
+    }
+    T += dur;
+  }
+  ok(voiced === LINES.length, 'elke regel van de film is ingesproken (' + voiced + '/' + LINES.length + ')');
+  ok(T <= 240, 'de film duurt ' + T.toFixed(0) + ' s, niet langer dan 240 s');
+}
 console.log(`${n} controles, ${withVoice} scènes met opnames, ${fails} mislukt`);
 process.exit(fails ? 1 : 0);

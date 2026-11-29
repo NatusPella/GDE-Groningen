@@ -1280,6 +1280,11 @@ export function stopStoryVoice() {
 // #734 (F9): de scèneklok en de stem moeten samen stilstaan. Alleen het
 // media-element van de verteller wordt hier gepauzeerd; ambience en muziek
 // houden hun eigen demping.
+// true while a story recording is playing (the opening film waits for it, intromontage.js holdForVoice)
+export const isStoryVoiceBusy = () => {
+  const e = storyVoice && storyVoice.el;
+  return !!e && !e.ended && !(e.paused && e.currentTime === 0) && !(Number.isFinite(e.duration) && e.duration > 0 && e.currentTime >= e.duration - 0.05);
+};
 export function pauseStoryVoice() {
   const v = storyVoice;
   if (v && v.el && typeof v.el.pause === 'function' && !v.el.paused) { try { v.el.pause(); return true; } catch (e) { devWarn('audio', e); } }
