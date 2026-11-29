@@ -48,14 +48,16 @@ ok(/\.listen\(PORT/.test(serve), 'serve.mjs start een server');
 ok(/const PORT = /.test(serve), 'serve.mjs neemt een poort');
 
 // 5. Als web-dist er is: het resultaat van de build, niet de bron.
-if (fs.existsSync(path.join(DIST, 'index.html'))) {
-  const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+// sinds 29-11 (GDE_PLAY_PATH=play, de Pages-bouw) staat het spel onder web-dist/play/ en de keuzepagina op de root
+const GAME = fs.existsSync(path.join(DIST, 'play', 'index.html')) ? path.join(DIST, 'play') : DIST;
+if (fs.existsSync(path.join(GAME, 'index.html'))) {
+  const page = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
   ok(page.includes('src="web.js"'), 'web-dist/index.html laadt web.js');
   ok(!page.includes('type="module" src="js/main.js"'), 'web-dist/index.html laadt de module niet meer direct');
-  for (const f of ['web.js', 'sw.js']) ok(fs.existsSync(path.join(DIST, f)), 'web-dist heeft ' + f);
-  const distSw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
+  for (const f of ['web.js', 'sw.js']) ok(fs.existsSync(path.join(GAME, f)), 'web-dist heeft ' + f);
+  const distSw = fs.readFileSync(path.join(GAME, 'sw.js'), 'utf8');
   ok(!distSw.includes('__GDE_'), 'web-dist/sw.js is gestempeld (geen plaatshouder meer)');
-  console.log('web-dist gecontroleerd (bron ' + (fs.statSync(path.join(DIST, 'index.html')).mtime.toISOString().slice(0, 10)) + ')');
+  console.log('web-dist gecontroleerd (bron ' + (fs.statSync(path.join(GAME, 'index.html')).mtime.toISOString().slice(0, 10)) + ')');
 } else {
   console.log('geen web-dist/ in deze werkboom: alleen de bron gecontroleerd');
 }

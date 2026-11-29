@@ -6,7 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
-import { DOWNLOAD_TEKST, isWebBuild, openDownload } from './downloadlink.js';
+import { DOWNLOAD_TEKST, hasDownloadPage, openDownload } from './downloadlink.js';
 import { getSettings, setSetting, resetSettings, resetSettingsKeys, defaultSettings, QUALITY_PRESETS } from './settings.js';
 import { TAB_KEYS, changedPerTab, changedKeys, resetMessage, dependencies, silenceWarning, synonymsFor, cheatsVisible, COLOR_BLIND_LABELS, shakePreviewPx } from './settingsrules.js';
 import { effectsFor } from './a11ylogic.js';
@@ -999,7 +999,7 @@ function spelHtml() {
 }
 // 29-11: Downloaden onder Over, alleen in de webbouw (downloadlink.js): opent de downloadpagina in een nieuw tabblad. In de app en op Android bestaat het blok niet.
 function downloadHtml() {
-  if (!isWebBuild()) return '';
+  if (!hasDownloadPage()) return '';
   return `<div class="pm-download">
       <div class="m-gh"><span>Downloaden</span></div>
       <p class="pm-note">${DOWNLOAD_TEKST.over}</p>

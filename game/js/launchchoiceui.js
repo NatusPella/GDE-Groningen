@@ -14,7 +14,7 @@ import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { openMelding } from './reportlink.js';
-import { DOWNLOAD_TEKST, isWebBuild, openDownload, uitnodigingMag, uitnodigingGezien } from './downloadlink.js';
+import { DOWNLOAD_TEKST, hasDownloadPage, openDownload, uitnodigingMag, uitnodigingGezien } from './downloadlink.js';
 
 
 // De keuzekaart. `index` is de knop die de voorselectie heeft (alleen voor data-voorkeur; de focus zet mountStartKeuze).
@@ -149,7 +149,7 @@ export async function openHoofdmenu({ index = 0 } = {}) {
   const summary = heeftSave ? (() => { try { return getSaveSummary(); } catch (e) { return null; } })() : null;
   const aantal = (() => { try { return listSlots(null).length; } catch (e) { return 0; } })();
   const metSave = heeftSave && !!summary;
-  const web = !DESKTOP_HM && isWebBuild();
+  const web = !DESKTOP_HM && hasDownloadPage();
   const uitnodiging = web && uitnodigingMag();
   const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web });
   const thumb = summary ? readThumb(null, summary.slot) : '';
