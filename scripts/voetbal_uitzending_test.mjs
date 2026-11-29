@@ -263,7 +263,7 @@ t('regie: de standaard wisselt alleen bij een dode bal; speler nooit; tv ook bij
   assert.equal(shotsVan('auto', m), 'speler'); assert.equal(shotsVan('speler', m), 'speler'); assert.equal(shotsVan('tv', m), 'zijlijn'); assert.equal(shotsVan('hoog', m), 'hoog');
   m.fase = 'goal'; m.faseT = 3.2 - 0.5; assert.equal(shotsVan('auto', m), 'doel'); m.faseT = 3.2 - 2; assert.equal(shotsVan('auto', m), 'viering'); assert.equal(shotsVan('speler', m), 'speler');
   m.fase = 'spel';
-  setupResume(m, 'strafschop', 0, 0, 0); assert.equal(shotsVan('auto', m), 'doel');
+  setupResume(m, 'strafschop', 0, 0, 0); assert.equal(shotsVan('auto', m), 'strafschop');
   setupResume(m, 'hoek', 0, 20, 40); assert.equal(shotsVan('auto', m), 'hoek'); assert.equal(shotsVan('speler', m), 'speler');
   m.fase = 'spel'; m.hervat = null;
   assert.equal(shotsVan('auto', m, [{ type: 'kaart', kleur: 'geel', team: 1, speler: 14 }]), 'kaart');

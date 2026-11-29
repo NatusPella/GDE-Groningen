@@ -3,30 +3,33 @@
 // wereld (toWorld). Vormtaal volgens docs/CUTSCENE-REGIE-21-11.md (een shot heeft een functie; geen camerawissel zonder reden), maar de wedstrijd blijft bestuurbaar: in de standaardstand
 // (`auto`) wisselt de camera alleen bij een dode bal (aftrap, doelpunt, strafschop, hoekschop, kaart, rust, einde); `speler` wisselt nooit; `tv` is de volledige uitzending met ook een schotcamera.
 import { PITCH, kl } from './voetbalrules.js';
+import { cleanView, cleanCuts, viewVanModus, cutsVanModus, VIEW_SHOT, tvPose, proPose, kickoffPose, freeKickPose, penaltyPose } from './footballcam.js';
 
 export const CAMERA_MODI = ['auto', 'speler', 'tv', 'hoog'];
 export const MODE_NAMES = { auto: 'Regie: automatisch', speler: 'Camera: achter je speler', tv: 'Regie: tv-uitzending', hoog: 'Camera: hoog' };
 export const cleanModus = (m) => (CAMERA_MODI.includes(m) ? m : 'auto');
 export const nextMode = (m) => CAMERA_MODI[(CAMERA_MODI.indexOf(cleanModus(m)) + 1) % CAMERA_MODI.length];
-export const SHOTS = ['speler', 'hoog', 'zijlijn', 'breed', 'doel', 'viering', 'hoek', 'kaart'];
+export const SHOTS = ['speler', 'hoog', 'zijlijn', 'breed', 'doel', 'viering', 'hoek', 'kaart', 'tvvolg', 'tvtegen', 'aftrap', 'vrij', 'strafschop'];
 const GOAL_S = 3.2;                      // zoals voetbalmatch.js (de duur van de fase 'goal')
 const schaal = (sim) => (sim.formaat === 'groot' ? 1.55 : 1);
 
-export function makeRegie({ modus = 'auto' } = {}) {
-  return { modus: cleanModus(modus), shot: 'speler', sinds: 99, hold: 0, forced: null, extra: {}, scorer: -1, t: 0 };
+// view (tv, wide, pro, high) en cuts (uit, dodebal, uitzending) zijn de keuzes van footballcam.js; zonder die twee volgen ze de oude modus (auto, speler, tv, hoog).
+export function makeRegie({ modus = 'auto', view = null, cuts = null } = {}) {
+  const m = cleanModus(modus);
+  return { modus: m, view: view ? cleanView(view) : viewVanModus(m), cuts: cuts ? cleanCuts(cuts) : cutsVanModus(m), shot: 'speler', sinds: 99, hold: 0, forced: null, extra: {}, scorer: -1, t: 0 };
 }
 
 // Welk shot nu? Geeft { shot, cut } (cut: het shot is net gewisseld, dus een harde snit en geen zachte beweging).
 export function regieTik(r, sim, evs = [], dt = 0) {
   r.t += dt; r.sinds += dt; r.hold = Math.max(0, r.hold - dt);
-  const smartCam = r.modus === 'auto', tv = r.modus === 'tv', knip = smartCam || tv;
+  const tv = r.cuts === 'uitzending', knip = r.cuts !== 'uit';
   const b = sim.bal;
   for (const e of evs) {
     if (e.type === 'goal') r.scorer = e.speler;
     else if (knip && e.type === 'kaart') { r.forced = 'kaart'; r.hold = 2.2; r.extra = { speler: e.speler }; }
     else if (tv && e.type === 'schop' && e.soort === 'schot' && e.sterkte > 0.55 && Math.abs(b.y) > PITCH.L * 0.2) { r.forced = 'doel'; r.hold = 1.6; r.extra = {}; }
   }
-  let wens = r.modus === 'tv' ? 'zijlijn' : r.modus === 'hoog' ? 'hoog' : 'speler';
+  let wens = VIEW_SHOT[r.view] || 'speler';
   const f = sim.fase;
   if (f === 'intro' || f === 'rust' || f === 'eind' || f === 'klaar') wens = 'breed';
   else if (f === 'goal' && knip) {
@@ -34,10 +37,10 @@ export function regieTik(r, sim, evs = [], dt = 0) {
     wens = sinds < 1.6 ? 'doel' : 'viering';
   } else if ((f === 'hervat' || f === 'aftrap') && knip && sim.hervat) {
     const k = sim.hervat.kind;
-    if (k === 'strafschop') wens = 'doel';
+    if (k === 'strafschop') wens = 'strafschop';
     else if (k === 'hoek') wens = 'hoek';
-    else if (k === 'vrij' && Math.abs(b.y) > PITCH.L * 0.3) wens = 'doel';
-    else if (k === 'aftrap' && tv) wens = 'zijlijn';
+    else if (k === 'vrij') { if (Math.abs(b.y) > PITCH.L * 0.3) wens = 'vrij'; }
+    else if (k === 'aftrap') wens = 'aftrap';
   } else if (r.hold > 0 && r.forced) wens = r.forced;
   if (r.hold <= 0) r.forced = null;
   const cut = wens !== r.shot;
@@ -49,12 +52,18 @@ export function regieTik(r, sim, evs = [], dt = 0) {
 export function cameraVoor(shot, sim, eigenId = -1, t = 0, extra = {}) {
   // derby (#1114): wie in team 1 speelt valt aan naar de andere kant; zijn eigen shots (achter de speler, hoog) draaien het veld een halve slag (bal en spelers gespiegeld door het midden),
   // zodat ook hij naar boven in beeld aanvalt. De tv-shots (zijlijn, breed, doel, hoek) blijven gewoon.
-  if (extra && extra.team1 && (shot === 'speler' || shot === 'hoog')) {
+  if (extra && extra.team1 && (shot === 'speler' || shot === 'hoog' || shot === 'tvvolg' || shot === 'tvtegen')) {
     const m = (q) => ({ ...q, x: -q.x, y: -q.y });
     const r = cameraVoor(shot, { ...sim, bal: m(sim.bal), spelers: sim.spelers.map(m) }, eigenId, t, { ...extra, team1: false });
     return { ...r, pos: m(r.pos), at: m(r.at) };
   }
   const sc = schaal(sim), b = sim.bal, me = eigenId >= 0 ? sim.spelers[eigenId] : null;
+  if (shot === 'tvvolg') return tvPose(sim, { eigenId, aspect: extra.aspect || 16 / 9 });
+  if (shot === 'tvtegen') return tvPose(sim, { eigenId, aspect: extra.aspect || 16 / 9, side: -1 });
+  if (shot === 'aftrap') return kickoffPose(sim, t);
+  if (shot === 'vrij') return freeKickPose(sim);
+  if (shot === 'strafschop') return penaltyPose(sim);
+  if (shot === 'speler') return proPose(sim, eigenId);   // de pro-camera: achter je speler, gedraaid naar het doel
   const H = PITCH.L / 2, W = PITCH.B / 2, sgn = (v) => (v < 0 ? -1 : 1);
   const groot = sim.formaat === 'groot';
   if (shot === 'hoog') return { pos: { x: b.x * 0.4, y: kl(b.y - 12 * sc, -H - 8 * sc, H - 6 * sc), z: 30 * sc }, at: { x: b.x * 0.6, y: kl(b.y + 4 * sc, -H, H), z: 0 }, fov: 56 };
@@ -65,7 +74,8 @@ export function cameraVoor(shot, sim, eigenId = -1, t = 0, extra = {}) {
   if (shot === 'viering' || shot === 'kaart') {
     const p = sim.spelers[extra.speler != null && extra.speler >= 0 ? extra.speler : (me ? me.id : 0)] || sim.spelers[0];
     const kant = p.x >= 0 ? -1 : 1, voor = p.y >= 0 ? -1 : 1;                        // de camera staat aan de kant van het midden en kijkt naar de speler
-    return { pos: { x: p.x + kant * 3.4, y: p.y + voor * 5.2, z: 2.1 }, at: { x: p.x, y: p.y, z: 1.35 }, fov: 40 };
+    const k = kl(extra.sinds == null ? 0 : extra.sinds / 3, 0, 1);                      // langzaam inzoomen op de jubel
+    return { pos: { x: p.x + kant * (3.4 - 0.9 * k), y: p.y + voor * (5.2 - 1.4 * k), z: 2.1 }, at: { x: p.x, y: p.y, z: 1.35 }, fov: 40 - 5 * k };
   }
   // 'speler': achter je speler en de bal (de bestaande wedstrijdcamera)
   const fx = me ? b.x * 0.7 + me.x * 0.3 : b.x, fy = me ? b.y * 0.8 + me.y * 0.2 : b.y;
