@@ -154,7 +154,7 @@ function stepOf(id) {
   if ((m = /^([NJFKWDVLZ])(\d+)(?:\.|$)/.exec(id))) return m[1] + m[2];
   if (/^C00\./.test(id)) return 'M00';
   // new steps of the chapter line (28-11): h<chapter>-<name>[.k] -> h<chapter>-<name>
-  if ((m = /^(h\d+x?-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1];
+  if ((m = /^(h\d+[a-z]*-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1];
   if (/^E\d$/.test(id)) return 'E';
   return null;
 }

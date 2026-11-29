@@ -75,7 +75,7 @@ Vaste cast, stem uit `scripts/tts_cast.mjs` en `scripts/tts_lines_list.mjs`
 Geesje, Lammert, Roelfien, Wubbo, Tinus, mevrouw Hoving en Willemien zijn nieuw en
 hadden geen stem; Geesje, Rotor Roelf en de tien Tessa-regels zijn op 20-11 ingesproken. Wat buiten `script.json` nog geen stem heeft staat in `docs/verhaal/TTS-ACHTERSTAND-21-11.md`. **Geschrapt** zijn
 Harm, Hilly, Hilje, Boer Roelf en Femke als eierbezorger van H7 (`docs/verhaal/nieuw/00-OVERZICHT.md:71`;
-`game/js/storyarc_nieuw.js:107-108`); Rotor Roelf blijft alleen een stem. Femke zelf
+`game/js/storyarc_nieuw.js:139-140`); Rotor Roelf blijft alleen een stem. Femke zelf
 blijft als keeper en vriendin van Tessa in akte 4 (besluit coördinator 23-11).
 
 - **Tessa spreekt standaard Nederlands** (#134), ook in de opname: geen Gronings

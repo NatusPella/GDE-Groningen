@@ -31109,7 +31109,7 @@
    "act": 2,
    "region": "Hogeland, Warffum, het dorpsplein",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h4y-markt",
    "kind": "key",
    "regie": [
     "middag. Op het dorpsplein van Warffum staat een kraam met kaas, bessen en een weegschaal. Tante Aaltje zet de bakjes recht. Aan een paal hangt een briefje met een stempel.",
@@ -31198,7 +31198,7 @@
    "act": 2,
    "region": "Hogeland, Warffum, de pastorie",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h4y-eieren",
    "kind": "key",
    "regie": [
     "ochtend. Voor de pastorie van Warffum staan kratten eieren in rijen. Geesje houdt een ei tegen het licht. Op een bord staat in krijt: EIEREN, NIET AANRAKEN, NIET TELLEN.",
@@ -31279,7 +31279,7 @@
    "act": 2,
    "region": "Stad, Noorderhaven, Oma Trijntje's kade",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h11y-plan",
    "kind": "key",
    "regie": [
     "avond. Aan de Noorderhaven staat een tafel met een groot vel papier. Oma Trijntje heeft vijf namen opgeschreven en bij elke naam een ding getekend: een ei, een zak, een zout, een pot en een pan. Een vlag hangt slap in de zon.",
@@ -31360,7 +31360,7 @@
    "act": 2,
    "region": "Stad, de westrand, Beppe's keuken",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h11y-proef",
    "kind": "key",
    "regie": [
     "middag. In Beppe's tuin staat een tafel met vier schaaltjes eierballen, elk met een nummer. Beppe, Oma Trijntje en Geesje zitten achter een lijst met strepen. Een pot mosterd staat in het midden.",
@@ -31448,7 +31448,7 @@
    "act": 2,
    "region": "Stad, het Loket bij de Grote Markt",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h11y-jury",
    "kind": "key",
    "regie": [
     "ochtend. Voor het Loket bij de Grote Markt staat mevrouw Hoving met een gouden speld en een lijst. Een jurylid met een klembord staat naast haar. Op het glas zit een rooster met punten.",
@@ -31537,7 +31537,7 @@
    "act": 2,
    "region": "Stad, de Grote Markt, de omroeper",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h11y-brief",
    "kind": "key",
    "regie": [
     "middag. Op de Grote Markt luidt Hayo Prins de bel. Hij houdt een brief met een groot zegel omhoog. Een groepje voorbijgangers blijft staan.",
@@ -31619,7 +31619,7 @@
    "act": 1,
    "region": "Stad, het Groninger Museum",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h12y-bewaking",
    "kind": "key",
    "regie": [
     "avond. Voor het museum staat een bewaker met een zaklamp. Een bord zegt: MUSEUM GESLOTEN, GOUDEN EIERBAL BINNEN. Bert fotografeert de gevel met zijn telefoon.",
@@ -31709,7 +31709,7 @@
    "act": 1,
    "region": "Haren, Garage Knalpot",
    "vehicle": "te voet",
-   "step": null,
+   "step": "h12y-omroep",
    "kind": "key",
    "regie": [
     "avond. In de garage staat een radio op een krat. Henk zet het geluid harder. Rikus praat door de speaker, tussen de reclame van Us Mem Snacks.",
