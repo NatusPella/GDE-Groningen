@@ -27,7 +27,7 @@ S['h1-vismarkt'] = {
   closeGap: 1.3,
   place: { at: [53.21743, 6.56552], facing: -51 },
   fit: { radii: [3, 6, 9] },
-  light: 'ochtend',
+  light: 'dag', // (29-11) 'ochtend' (zon op 15 graden) liet de smalle Vismarkt in de schaduw als de schemer lijken
   coverage: 'ots',
   cast: {
     kraamhouder: { key: 'snackbar', at: [4.6, 3.9], face: 190, anim: 'idle', bg: true },
@@ -56,8 +56,9 @@ S['h1-vismarkt'] = {
   shots: [
     // de radiostem is een spreker zonder lichaam: de camera staat op de radio, niet op een leeg stuk plein
     // de radio in beeld terwijl Rikus praat (de lange eerste regel krijgt zo geen leeg tussenbeeld)
-    { on: 0, dt: 3.9, shot: 'cut', at: [1.6, 3.7, 1.5], look: 'prop:radio@0.9', fov: 32 },
-    { on: 2, shot: 'cut', at: [2.8, -1.9, 1.55], look: 'tessa@1.5', fov: 34 },
+    // (29-11) de radio stond onderaan of buiten beeld (kijkpunt 0,9 m BOVEN de radio, camera op 1,5 m): laag en dichtbij, de radio in het midden
+    { on: 0, dt: 3.9, shot: 'cut', at: [-0.4, 2.6, 1.15], look: 'prop:radio@0.3', fov: 34 },
+    // (29-11) regel 2 (Tessa leest het bord voor) volgt de gewone schouderdekking: Tessa van voren; het bord staat in het eerste beeld en in het slotbeeld
   ],
   // het eerste beeld laat de radio, het bord en de kramen zien (de stem van Rikus is een radio in beeld), van opzij: de gezichten van het paar
   wide: WIDE([-1.2, -5.8, 3.4], [0.8, -5.0, 3.0], 'mid:radio,bord@1.1', 50, 2),
@@ -93,7 +94,8 @@ S.N1 = {
     { on: 6, actor: 'tessa', anim: 'shrug' },
     { on: 7, actor: 'sjabbe', anim: 'shake' },
   ],
-  shots: [{ on: 4, dt: 0.5, shot: 'cut', at: [1.6, 2.6, 1.7], look: 'mid:sjabbe,pui@1.5', fov: 40 }],
+  // (29-11) Sjabbe stond aan de linkerrand van het kader; nu in het midden, de pui van Pand & Poen rechts achter hem
+  shots: [{ on: 4, dt: 0.5, shot: 'cut', at: [1.6, 2.6, 1.7], look: 'sjabbe@1.5', fov: 46 }],
   wide: WIDE([-4.8, 4.6, 3.2], [-2.8, 3.4, 2.5], 'mid:sjabbe,pui@1.2'),
 };
 
@@ -101,7 +103,9 @@ S.N1 = {
 // Op de berm van de Zijlvesterweg, de weg achter ons, kijkend het weiland in (geen gevel binnen 100 m); het huisje staat er in de scène bij, want de kaart heeft er geen.
 S.N3 = {
   fx: [{ t: 1.0, fx: 'naam', text: 'Beppe', dur: 2.8 }],
-  place: { at: [53.24027, 6.49470], facing: 179 },
+  // (29-11) 24 m noordelijker dan het doel van de stap: op het eerste punt stond een straatboom van de berm in het midden van het paar (de stam
+  // vulde elk schouderbeeld en Tessa stond erin); hier is de berm 14 m rond vrij van bomen (gemeten op de gebouwde wereld) en 8 m van de weg
+  place: { at: [53.240486, 6.494661], facing: 179 },
   fit: { radii: [3, 6, 9] },
   light: 'dag',
   coverage: 'ots',

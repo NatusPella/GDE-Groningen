@@ -13,7 +13,7 @@ import { waterPolyAt } from './waterlevels.js';
 import { clearOfBuildings, withTiles, nearestOnRoads } from './tileplace.js';
 import { countryFacilities, countryDoor, poiLayerPlaces } from './facilities.js';
 import { edgeDistance } from './countryfield.js';
-import { getScene, refreshCharacterMeshes } from './scene3d.js';
+import { getScene, refreshCharacterMeshes, addNavBadgeHider } from './scene3d.js';
 import { voegAnkersToe } from './vehicle/boatspots.js';
 import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed } from './vehicle.js';
 import { SHOP_TYPES, VEHICLE_STOCK } from './shopdata.js';
@@ -2113,6 +2113,14 @@ export function updateShops(dt, world) {
   streamShopFronts(world);
 }
 
+// Tijdens een cutscene geen deurbadge (pad en pictogram) in beeld; hij komt terug als de scène uit is.
+addNavBadgeHider((hide) => {
+  for (const s of shops) {
+    const door = s.mesh && s.mesh.userData.door;
+    if (door && door.visible === hide) door.visible = !hide;
+  }
+});
+
 // Shopfronts exist only near the player: built a couple per tick on the way
 // in, disposed again on the way out.
 function streamShopFronts(world) {
@@ -2492,6 +2500,7 @@ function buildShopFront3D(shop) {
   badge.onBeforeRender = () => { badge.position.y = 2.3 + Math.sin(performance.now() / 650 + phase) * 0.06; };
   door.add(badge);
   root.add(door);
+  root.userData.door = door; // addNavBadgeHider: de deurbadge blijft weg tijdens een cutscene
 
   // lit sign board flat on the facade (or on two posts at a jetty), facing the street
   const f = shop.face || { x: shop.x, y: shop.y, nx: shop.kiosk.nx, ny: shop.kiosk.ny, h: 3.2 };

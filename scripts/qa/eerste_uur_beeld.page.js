@@ -15,6 +15,7 @@ const cine = await imp('cinematics');
 const HOME = await imp('home');
 const RD = await imp('rdnew');
 const SC = await imp('scene3d');
+const SA = await imp('storyarc_nieuw');
 const st = document.head.appendChild(document.createElement('style'));
 st.textContent = '#loading,#load-screen{display:none !important}';
 w.devInvuln = true;
@@ -50,8 +51,15 @@ async function kijkScene(id, maxS) {
   let vorig = huidigId();
   S.tijdlijn = [];
   let tik = 0;
+  const tijdGrab = new Set(); // beeld op de scènetijd (begin, midden, einde), los van de ondertitelwissels: een shot met dt komt zo ook in beeld
   while (performance.now() - t0 < maxS * 1000) {
     const film = cine.isCinematicActive();
+    const cs = film && cine.cinematicState ? cine.cinematicState() : null;
+    if (cs && cs.duration > 6) {
+      for (const [naam, t] of [['begin', 0.9], ['midden', cs.duration * 0.5], ['einde', cs.duration - 1.6]]) {
+        if (!tijdGrab.has(naam) && cs.t >= t) { tijdGrab.add(naam); await grab(id, 'tijd-' + naam, { soort: 'tijd', t: +cs.t.toFixed(1), van: +cs.duration.toFixed(1) }); }
+      }
+    }
     let talk = null; try { talk = window.__storytalk.state(); } catch (e) { /* geen talk */ }
     const lt = tekst('.st-line'), st = tekst('.st-speaker');
     const l = film ? tekst('.cine-line') : lt, sp = film ? tekst('.cine-speaker') : st;
@@ -91,14 +99,16 @@ async function stap(id, soort, extra = {}) {
     S.guide = g ? { x: Math.round(g.x), y: Math.round(g.y), naam: g.name || g.label || null } : null;
     S.doelbalk = tekst('#hud-objective, .hud-objective, .goal-bar, #goal');
     if (soort === 'reis') {
-      const [x, y] = RD.wgsToWorld(extra.at[0], extra.at[1]);
+      // het echte doel van de stap (storyarc_nieuw.js), niet de plek die de run ooit hard had: zo staat de speler waar het spel hem heen stuurt
+      const echt = ((SA.STEPS.find((q) => q.id === id) || {}).goal || {}).at;
+      const [x, y] = RD.wgsToWorld((echt || extra.at)[0], (echt || extra.at)[1]);
       S.doel = { x: Math.round(x), y: Math.round(y) };
       S.doelBouw = map.buildingsNear ? map.buildingsNear(x, y, 2).length : null;
       S.doelWater = map.inWaterRaw ? !!map.inWaterRaw(x, y) : null;
       // vanaf 140 m ten zuiden van het doel, kijkend naar het doel
       await zet(x, y + 140, -Math.PI / 2, 4500);
       await grab(id, 'aanloop', { speler: speler(), doelAfstand: 140 });
-      await zet(x, y, undefined, 3500);
+      await zet(x, y, undefined, 200); // niet lang wachten: de scène begint al binnen een paar seconden en de eerste regels horen in beeld
     } else if (soort === 'thuis') {
       const hs = HOME.homeSpawnPoint();
       await zet(hs.x, hs.y, hs.angle, 4500);
@@ -107,7 +117,7 @@ async function stap(id, soort, extra = {}) {
       S.binnen = HOME.inHomeFlat();
       await grab(id, 'flat-binnen', { binnen: S.binnen });
     }
-    await grab(id, 'hud', { speler: speler(), film: cine.isCinematicActive() });
+    if (!cine.isCinematicActive()) await grab(id, 'hud', { speler: speler(), film: false });
     await kijkScene(id, extra.maxS || 150);
     await sleep(1500);
     await grab(id, 'na', { speler: speler(), huidigNu: window.__story.current() });

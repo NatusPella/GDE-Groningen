@@ -17,7 +17,7 @@ const log = R.makeLog(out, 'run.log');
 const gameDir = path.resolve(arg('game-dir', process.env.GDE_GAME_DIR || path.join(ROOT, 'desktop', 'build', 'game')));
 if (!fs.existsSync(path.join(gameDir, 'index.html'))) { log(`geen gestagede game in ${gameDir}`); process.exit(2); }
 const script = path.join(out, '_page.js');
-fs.writeFileSync(script, `window.__eu = ${JSON.stringify({ only: arg("only", ""), maxScenes: Number(arg("max", 26)) })};\n` + fs.readFileSync(path.join(HERE, 'eerste_uur_beeld.page.js'), 'utf8'));
+fs.writeFileSync(script, `window.__eu = ${JSON.stringify({ only: arg("only", ""), maxScenes: Number(arg("max", 26)) })};\n` + fs.readFileSync(path.isAbsolute(arg('page', '')) ? arg('page') : path.join(HERE, arg('page', 'eerste_uur_beeld.page.js')), 'utf8'));
 const args = ['.', '--windowed', '--stil', '--audio-graph', '--autoplay=1', '--force-device-scale-factor=1', `--window-size=${/^\d{3,4}x\d{3,4}$/.test(arg('scherm', '')) ? arg('scherm') : '1600x900'}`,
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
   `--smoke-test=${path.join(out, 'shots.png')}`, `--perf-script=${script}`];
