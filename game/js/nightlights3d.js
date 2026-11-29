@@ -569,7 +569,7 @@ function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
     for (const m of lampMaterialsOf(mesh)) {
       if (m.color.r !== k) m.color.setScalar(k);
     }
-    if (!on || v.isBoat || lightsOn < 0.02 || n >= CONE_MAX) continue;
+    if (!on || v.isBoat || v.isPlane || v.isHeli || lightsOn < 0.02 || n >= CONE_MAX) continue; // aircraft have their own light set (aircraftlights.js), no road cones or car spots
     const d = Math.hypot(v.x - px, v.y - py);
     if (d > VEH_LIGHT_DIST) continue;
     const two = v.isBike || v.isScooter;

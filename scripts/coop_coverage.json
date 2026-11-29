@@ -1908,6 +1908,18 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "aircraftlights",
+   "reden": "Vliegtuiglichten (29-11): pure regels, lokaal afgeleid uit wat het voertuig al heeft (bezet, gas, rotor, hoogte, snelheid, schadezones, nacht). Een gast ziet dezelfde lichten op het toestel van een ander zonder nieuw bericht; niets in een save."
+  },
+  {
+   "glob": "aircraftlights3d",
+   "reden": "Tekent de vliegtuiglichten als sprites op het model van elk toestel in de eigen scène; geen state, geen net."
+  },
+  {
+   "glob": "aircraftlightctl",
+   "reden": "De L-toets en het lampje op de HUD van de eigen vlucht (hoofdspeler); de handmatige landingslichtstand is lokaal en wordt niet gedeeld, de automatische regel wel (lokaal afgeleid)."
+  },
+  {
    "glob": "atc",
    "reden": "Luchtverkeersleiding (29-11): de toren praat alleen met de speler van dit apparaat tijdens zijn eigen vlucht (hoofdspeler), als gesproken regel of ondertitel. Geen state in een save, geen netwerkbericht; elke vliegende speler hoort zijn eigen toren. De heli- en vliegtuigmissie van de opener blijft van de wereld, de gast hoort alleen zijn eigen vlucht."
   },
