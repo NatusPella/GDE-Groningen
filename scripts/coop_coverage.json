@@ -2525,6 +2525,14 @@
   {
    "glob": "beacon_base",
    "reden": "Waypoints op het water (29-11): pure hoogteregel van een baken boven water (wateroppervlak) en de minimale straal van een doel; puur beeld en controle, geen state en geen netwerkbericht. Elke speler tekent zijn eigen baken lokaal op de wereldpositie van het doel."
+  },
+  {
+   "glob": "storyarc_depth_service_ships",
+   "reden": "Pure stapgegevens van de verhaaldiepte voor H7, H8 en H15 (29-11): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan van de speler die ze speelt (eigen loon en loopbaanpunten, ook voor een gast), herkenningspunten staan in het eigen album; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_depth_service_ships",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net en niets staat in een save."
   }
  ],
  "opslag": {

@@ -134,6 +134,12 @@
       "D2",
       "h7-wijziging",
       "h7-toren",
+      "d7x-wassink",
+      "d7x-wassinkrit",
+      "d7x-megafoon",
+      "d7x-koffie",
+      "d7x-rooster",
+      "d7x-noodlijn",
       "D3",
       "h7x-spoor",
       "h7x-schoolrit",
@@ -144,9 +150,14 @@
     "H8": [
       "K2",
       "Z1",
+      "d8x-heup",
       "Z2",
+      "d8x-eerstevaart",
+      "d8x-vaart",
       "Z3",
+      "d8x-reitdiep",
       "h8-rubberboot",
+      "d8x-touwtje",
       "h8x-rondvaart",
       "h8x-tour",
       "h8x-veer",
@@ -253,16 +264,20 @@
     "H15": [
       "F1",
       "M22",
+      "d15x-pand",
       "h15-horloge",
       "h15y-geld",
       "h15-jas",
       "h15y-stoelen",
       "h15-brief",
+      "d15x-tamtes",
       "h15y-loket",
       "h15y-zitting",
       "h15y-uitnodigingen",
       "h15y-nachttaxi",
-      "F2"
+      "F2",
+      "d15x-eerstebak",
+      "d15x-proefdag"
     ],
     "H16": [
       "M23",
@@ -334,6 +349,13 @@
     "h12y-oogtv",
     "h5d-rond",
     "h6d-baflo",
-    "h12d-rondes"
+    "h12d-rondes",
+    "d7x-wassinkrit",
+    "d7x-koffie",
+    "d7x-noodlijn",
+    "d8x-vaart",
+    "d8x-reitdiep",
+    "d15x-eerstebak",
+    "d15x-proefdag"
   ]
 }

@@ -31,7 +31,7 @@ ok(U40_NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return Array.isArray(
 const rij = STEPS.map((s) => s.id);
 ok(rij.slice(idx('h5-oogstfeest'), idx('h5-oogstfeest') + 8).filter((id) => !/^h5d-/.test(id)).join() === 'h5-oogstfeest,h5y-wieden,h5y-hooi,h5y-bieten,h5y-kraam,h5y-erf', 'H5: vijf stappen achter het Oogstfeest');
 ok(rij.slice(idx('h9-vogelhut'), idx('h9-vogelhut') + 7).join() === 'h9-vogelhut,h9y-veer,h9y-loods,h9y-strand,h9y-eems,h9y-binnen,h9y-rondvaart', 'H9: zes stappen achter de vogelhut');
-ok(rij.slice(idx('h15-horloge'), idx('F2') + 1).join() === 'h15-horloge,h15y-geld,h15-jas,h15y-stoelen,h15-brief,h15y-loket,h15y-zitting,h15y-uitnodigingen,h15y-nachttaxi,F2', 'H15: zes stappen tussen horloge, jas, brief en de eerste bak');
+ok(rij.slice(idx('h15-horloge'), idx('F2') + 1).join() === 'h15-horloge,h15y-geld,h15-jas,h15y-stoelen,h15-brief,d15x-tamtes,h15y-loket,h15y-zitting,h15y-uitnodigingen,h15y-nachttaxi,F2', 'H15: zes stappen tussen horloge, jas, brief en de eerste bak');
 
 // de poort per akte: het vak van de bijbaan is open op de stap zelf
 {

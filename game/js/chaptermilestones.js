@@ -15,7 +15,7 @@ export const CHAPTER_MILESTONES = {
   4: { step: 'N5', text: 'De provincie is open; het bezoek aan Oom Hindrik.' },
   5: { step: 'A1', text: 'De hoeve is van jullie; eerste oogst.' },
   6: { step: 'V3', text: 'De eerste wedstrijd.' },
-  7: { step: 'D3', text: 'Het eigen dienstrooster.' },
+  7: { step: 'd7x-rooster', text: 'Het eigen dienstrooster.' },
   8: { step: 'Z3', text: 'Het vaarbewijs, twee schepen.' },
   9: { step: 'M12', text: 'De eerste vlucht boven het Wad.' },
   10: { step: 'h10-euroborg', text: 'De Euroborg-avond en het stadsfeest.' },
