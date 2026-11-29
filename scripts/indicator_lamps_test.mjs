@@ -27,7 +27,7 @@ const moto = run({ indicator: 'left', model: { len: 2.1, wid: 0.8, motorbike: tr
 ok(moto.userData.indLamps.length === 4 && size(moto.userData.indLamps[0])[0] <= 0.1, 'a motorbike has small lamps');
 
 const car = run({ indicator: 'left', model: { len: 4.2, wid: 1.8 } });
-ok(car.userData.indLamps.length === 4 && size(car.userData.indLamps[0])[0] >= 0.15, 'a car has the full blocks');
+ok(car.userData.indLamps.length === 4 && Math.max(...size(car.userData.indLamps[0])) >= 0.15, 'a car has the full blocks (leeg model: terugval op de botsmaat)');
 ok(car.userData.indLamps.every((l) => Math.abs(l.position.z) > 0.5), 'car lamps sit at the sides');
 
 // only the side of the signal lights, and only in the "on" half of the period
