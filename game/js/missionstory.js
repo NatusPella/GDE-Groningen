@@ -16,7 +16,8 @@ import { storyLineVoice } from './linevoice.js';
 import { showNameCard } from './namecard.js';
 import { STEPS, MISSION_IDS } from './storyarc.js';
 import { isLastMissionOfDay } from './calendar.js';
-import { resolveDuo } from './missionduo.js';
+import { resolveDuo, chooseDuo, rememberDuo, dayCloseDue, DAY_CLOSE_FLAG } from './missionduo.js';
+import { storyFlag, markStoryFlag } from './storyquery.js';
 import { storyLines, storyDataReady, readingTime, storyDirRecording } from './storytext.js';
 import { AKTE5_STORY } from './missionstory_akte5.js';
 import { openBank } from './voicebank.js';
@@ -592,6 +593,20 @@ const DUO_EARLY_POOL = [
 export function dayClosePair(kind) {
   return resolveDuo(DUO_BY_STAGE, DUO_BY_STAGE.length - 1, kind, { dayFinale: true });
 }
+
+// The pair a mission started out of order hears (#935, #960): a pair that did not sound in the last three
+// picks, and the same one for the intro and the outro of one mission. Session memory only (not saved).
+let recentDuo = [];
+const duoOfMission = new Map();
+function duoPick(i, stage, kind) {
+  const have = duoOfMission.get(i);
+  if (have && (kind === 'outro' || recentDuo.includes(have.key))) return have;
+  const pick = chooseDuo({ stage, stages: DUO_BY_STAGE.length, poolLen: DUO_EARLY_POOL.length, variant: i, recent: recentDuo });
+  duoOfMission.set(i, pick);
+  recentDuo = rememberDuo(recentDuo, pick.key);
+  return pick;
+}
+export function resetDuoMemory() { recentDuo = []; duoOfMission.clear(); }
 
 // The fallback text for a mission started out of order (#935). `variant` is the
 // mission's own place in the story (#960): a different early pair per mission,
@@ -1388,20 +1403,24 @@ function missionStepId(i) {
   return q ? q.id : null;
 }
 
-function stageLines(i, stage, kind, entry = storyOf(i)) {
+let closeInjected = false; // the intro being built carries the day closing: remembered once it plays (playStoryIntro)
+export function stageLines(i, stage, kind, entry = storyOf(i)) {
   const s = entry;
   const base = s[kind];
   if (stage >= i) {
     // #935: the day closing belongs to the last mission of the real day, not to
     // every mission the player starts early. Once, in the intro.
+    // It also plays once per player's game (a flag in the story save): a day closing is one moment, not sixteen.
     const step = missionStepId(i);
-    if (kind !== 'intro' || !step || !isLastMissionOfDay(step)) return base;
+    if (kind !== 'intro' || !step || !dayCloseDue(isLastMissionOfDay(step), storyFlag(DAY_CLOSE_FLAG), STEPS.filter((q) => q.kind === 'mission').findIndex((q) => q.id === step))) return base;
     const close = dayClosePair('intro');
     if (base.some((l) => close.some((c) => c[0] === l[0] && c[1] === l[1]))) return base;
+    closeInjected = true;
     return [...base.slice(0, 1), ...close, ...base.slice(1)];
   }
   const npcLines = base.filter((l) => l[0] === 'N');
-  const duo = duoFor(stage, kind, { variant: i });
+  const pick = duoPick(i, stage, kind);
+  const duo = pick.early ? DUO_EARLY_POOL[pick.idx][kind] || [] : resolveDuo(DUO_BY_STAGE, pick.idx, kind, { earlyLast: DUO_EARLY_LAST });
   return kind === 'intro' ? [...npcLines.slice(0, 2), ...duo, ...npcLines.slice(2)] : [...npcLines.slice(0, 1), ...duo];
 }
 
@@ -1458,7 +1477,21 @@ export function playSpecScene(w, { spec, lines = [], looks = {}, at = null, look
   return playStaged(w, null, tl, { anchor, facing: facingTowards(w, anchor, lookTo), kicker, title, cardFor: 3, spec, onStart, onEnd, def: (ls) => missionScene(null, ls, { looks: L, spec }) });
 }
 
-export function playStoryIntro(w, i, { stage = i, short = false, kicker = '', title = '', target = null } = {}) {
+export function playStoryIntro(w, i, opts = {}) {
+  closeInjected = false;
+  const ok = playStoryIntroNow(w, i, opts);
+  if (ok) commitDayClose();
+  closeInjected = false;
+  return ok;
+}
+
+// The intro that was built carried the day closing and has started: from now on it is heard (once per player).
+export function commitDayClose() {
+  if (closeInjected) markStoryFlag(DAY_CLOSE_FLAG);
+  closeInjected = false;
+}
+
+function playStoryIntroNow(w, i, { stage = i, short = false, kicker = '', title = '', target = null } = {}) {
   // #745: de meegegeven stage blijft staan. Een missie die buiten de verhaallijn is gestart (herhaling,
   // vrije volgorde) speelt zo de korte/herhaalvariant; `stage >= i` kiest hieronder wat er te zien is.
   const s = entryFor(i);
