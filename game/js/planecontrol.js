@@ -7,6 +7,7 @@
 // Tests: scripts/planecontrol_test.mjs.
 
 import { makePlane, stepPlane, PLANE } from './arcadeplane.js';
+import { autoGear } from './planegear.js';
 import { steerAir, specFor, hitAir, crashAir, landingHit, fallWreck, tickAir, syncAir } from './aircraftdamage.js'; // schademodel (29-11)
 
 const THROTTLE_RATE = 0.45;   // gas per seconde dat je W of S ingedrukt houdt
@@ -83,7 +84,17 @@ export function flyPlaneVehicle(v, dt, isDown, groundAt, onRunway, wind = null, 
   if (p.landing === 'hard' && !was) hitAir(v, landingHit(-vz0, sp0, PLANE), 'gestel'); // een harde landing kost het gestel een stuk
   if (p.crashed) { crashAir(v, Math.min(1, 0.55 + Math.max(0, -vz0) / 20), roll0, pitch0); v.health = 0; v.wrecked = true; }
   syncToVehicle(v);
+  if (assist && v.planeCtl) autoGearVisual(v, groundAt);
   return p;
+}
+
+// Ontspannen en Standaard: het gestel gaat vanzelf in en uit (planegear.js autoGear). Dit voedt alleen v.gear, de vlag van de animatie, het geluid
+// en de gast; het vlieggedrag (p.gear, de luchtweerstand en de landingscontrole) blijft zoals het was.
+function autoGearVisual(v, groundAt) {
+  const p = v.plane, c = v.planeCtl;
+  const agl = Math.max(0, p.z - groundAt(p.x, p.y));
+  c.autoGearOut = autoGear(c.autoGearOut, { onGround: p.onGround, agl, speed: p.speed, stall: PLANE.stall });
+  v.gear = c.autoGearOut;
 }
 
 // Een geparkeerd vliegtuig zonder piloot rolt uit en blijft staan.
