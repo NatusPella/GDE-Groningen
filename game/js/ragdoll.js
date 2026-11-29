@@ -3,6 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { pointInPolygon, closestPointOnSegment, isInWater, WATER_Y } from './util.js';
 import { PERSON_RIG as RIG } from './models3d_people.js';
 import { inPassage } from './collision.js';
+import { restLift } from './ragdollrest.js';
 import { captureModular, writeModular, modularDims, snapshotPose, releaseModular } from './ragdollmodular.js';
 
 // Verlet ragdoll for every mesh built by buildPersonMesh (player, companion,
@@ -43,6 +44,7 @@ const HIT_COOLDOWN = 0.35;
 const HAND_LEN = 0.24;
 const STERNUM_FWD = 0.13, STERNUM_Y = 1.22;
 const RIVER_BED = WATER_Y - 2.4;
+const LIFT_SPEED = 0.5; // m/s: hoe snel een stilliggend lichaam op het oppervlak zakt
 
 const IDX = { HL, HR, SL, SR, ST, HD, KL, KR, AL, AR, EL, ER, WL, WR };
 
@@ -118,7 +120,7 @@ export function knockDown(actor, world, o = {}) {
       lieFor: o.lieFor ?? 1.5 + Math.random() * 1.5, world, mesh: null,
       pos: new Float32Array(N * 3), prev: new Float32Array(N * 3), len: null, minLen: null, s: 1,
       acc: 0, simT: 0, downT: 0, calm: 0, sleeping: false, wet: new Uint8Array(N), wetT: 0, splashed: false,
-      blds: null, bldT: 0, bldX: 0, bldZ: 0, getup: null,
+      blds: null, bldT: 0, bldX: 0, bldZ: 0, getup: null, lift: 0, liftTo: 0, rested: false,
     };
     actor.crouching = false;
     return rd;
@@ -166,8 +168,15 @@ export function driveRagdoll(actor, mesh, world, dt) {
       if (vehicleNear(world, rd)) { rd.sleeping = false; rd.calm = 0; rd.lowT = 0; rd.simT = Math.min(rd.simT, MAX_SIM_TIME - 2); admit(rd); }
     }
     if (!rd.sleeping) {
+      rd.rested = false;
       simulate(rd, dt);
       syncActor(actor, rd);
+      writeBones(rd, mesh);
+    }
+    if (rd.sleeping && !rd.rested) { rd.rested = true; settleLift(rd, mesh); }
+    if (rd.sleeping && rd.liftTo !== rd.lift) { // het lichaam zakt of komt zacht op het oppervlak te rusten
+      const d = rd.liftTo - rd.lift, st = LIFT_SPEED * (dt || 0);
+      rd.lift = Math.abs(d) <= st ? rd.liftTo : rd.lift + Math.sign(d) * st;
       writeBones(rd, mesh);
     }
     if (!rd.dead && dt > 0) {
@@ -178,6 +187,7 @@ export function driveRagdoll(actor, mesh, world, dt) {
     }
   }
   if (rd.phase === 'getup') {
+    if (rd.lift) rd.lift = Math.abs(rd.lift) < 0.002 ? 0 : rd.lift * Math.max(0, 1 - 8 * (dt || 0));
     if (stepGetUp(rd, dt)) { finish(actor, rd, mesh, true); return false; }
     syncActor(actor, rd);
     writeBones(rd, mesh);
@@ -383,6 +393,7 @@ function substep(rd) {
   }
 
   contact.fill(0);
+  computeFloors(rd, p);
   for (let it = 0; it < ITERATIONS; it++) {
     for (let c = 0; c < LINKS.length; c++) {
       const [a, b, k] = LINKS[c];
@@ -392,7 +403,7 @@ function substep(rd) {
     jointLimits(p, q);
     ground(rd, p);
   }
-  if (rd.blds && rd.blds.length) { pushOutBuildings(rd, p); ground(rd, p); }
+  if (rd.blds && rd.blds.length) { pushOutBuildings(rd, p); computeFloors(rd, p); ground(rd, p); }
   if (rd.cars && rd.cars.length) pushOutVehicles(rd, p, q);
 
   let maxV2 = 0, grounded = true;
@@ -405,7 +416,7 @@ function substep(rd) {
     }
     const dx = p[i3] - _before[i3], dy = p[i3 + 1] - _before[i3 + 1], dz = p[i3 + 2] - _before[i3 + 2];
     maxV2 = Math.max(maxV2, dx * dx + dy * dy + dz * dz);
-    if (!rd.wet[i] && p[i3 + 1] > 0.9) grounded = false;
+    if (!rd.wet[i] && p[i3 + 1] > rd.floor[i] + 0.9) grounded = false;
   }
   const speed = Math.sqrt(maxV2) / STEP;
   rd.lowT = speed < 2.5 && grounded ? (rd.lowT || 0) + STEP : 0;
@@ -491,12 +502,30 @@ function hinge(p, q, j, e, tx, ty, tz, arm) {
   }
 }
 
-function ground(rd, p) {
+// Surface a particle rests on: the terrain under its centre plus four samples one radius around it, so a body on a slope or across a
+// kerb/step does not sink with its uphill side (a ball of radius r on a slope rests r*sqrt(1+g^2) above it; against a step it rests on the edge).
+// Worked out once per substep (not per solver iteration): groundHeightAt is the dear part.
+function computeFloors(rd, p) {
   const map = rd.world && rd.world.map;
   const elev = map && map.elev && map.elev.has;
+  const fl = rd.floor || (rd.floor = new Float32Array(N));
   for (let i = 0; i < N; i++) {
-    const floor = (rd.wet[i] ? RIVER_BED : elev ? map.groundHeightAt(p[i * 3], p[i * 3 + 2], p[i * 3 + 1]) : 0) + RAD[i];
-    if (p[i * 3 + 1] < floor) { p[i * 3 + 1] = floor; contact[i] = 1; }
+    if (rd.wet[i]) { fl[i] = RIVER_BED + RAD[i]; continue; }
+    if (!elev) { fl[i] = RAD[i]; continue; }
+    const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], r = RAD[i];
+    const h0 = map.groundHeightAt(x, z, y);
+    const hx1 = map.groundHeightAt(x + r, z, y), hx0 = map.groundHeightAt(x - r, z, y);
+    const hz1 = map.groundHeightAt(x, z + r, y), hz0 = map.groundHeightAt(x, z - r, y);
+    const gx = (hx1 - hx0) / (2 * r), gz = (hz1 - hz0) / (2 * r);
+    const ring = Math.max(hx1, hx0, hz1, hz0);
+    fl[i] = Math.max(h0 + r * Math.sqrt(1 + gx * gx + gz * gz), ring + 0.7 * r);
+  }
+}
+
+function ground(rd, p) {
+  const fl = rd.floor;
+  for (let i = 0; i < N; i++) {
+    if (p[i * 3 + 1] < fl[i]) { p[i * 3 + 1] = fl[i]; contact[i] = 1; }
   }
 }
 
@@ -640,6 +669,14 @@ function stepGetUp(rd, dt) {
   return true;
 }
 
+// Het lichaam ligt stil: meet het echte model tegen de ondergrond en laat het erop rusten (ragdollrest.js). Niet in het water.
+function settleLift(rd, mesh) {
+  const map = rd.world && rd.world.map;
+  if (rd.wet[HL] || rd.wet[ST]) { rd.liftTo = 0; return; }
+  const gh = map && map.elev && map.elev.has && map.groundHeightAt ? (x, z, y) => map.groundHeightAt(x, z, y) : () => 0;
+  rd.liftTo = rd.lift + restLift(mesh, gh);
+}
+
 function syncActor(actor, rd) {
   const p = rd.pos;
   actor.x = (p[HL * 3] + p[HR * 3]) / 2;
@@ -728,6 +765,7 @@ function limb(p, a, b, c, arm, boneA, boneB) {
 function writeBones(rd, mesh) {
   if (rd.modular) {
     writeModular(mesh, rd.pos, rd.s, IDX, rd.getup ? rd.getup.heading : rd.yaw);
+    mesh.position.y += rd.lift;
     const sh = mesh.userData.shadow;
     if (sh) { sh.visible = !rd.wet[HL]; sh.position.set(0, (0.02 - mesh.position.y) / rd.s, 0); }
     return;
@@ -743,7 +781,7 @@ function writeBones(rd, mesh) {
   _sP.copy(_Z);
   qPi.copy(qP).invert();
 
-  mesh.position.set(_mh.x, _mh.y - RIG.HIP_Y * s, _mh.z);
+  mesh.position.set(_mh.x, _mh.y - RIG.HIP_Y * s + rd.lift, _mh.z);
   mesh.rotation.set(0, 0, 0);
   mesh.scale.setScalar(s);
   ud.pelvis.position.set(0, RIG.HIP_Y, 0);
