@@ -10,7 +10,7 @@
 
 import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
 import { U40_DOEL } from './u40_kennismaking_data.js';
-import { DB_DOEL } from './depth_start_data.js';
+import { DB_DOEL } from './first_days_data.js';
 
 export const MAX_DOEL = 44;
 

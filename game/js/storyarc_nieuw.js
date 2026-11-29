@@ -101,7 +101,7 @@ import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storya
 import { FLAT_AT } from './flat_location.js';
 import { h4Steps, h11Steps, h12Steps } from './storyarc_u40_h4h11h12.js';
 import { u40Steps } from './u40_kennismaking_data.js';
-import { diepteBeginSteps } from './depth_start_data.js';
+import { diepteBeginSteps } from './first_days_data.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -303,14 +303,14 @@ const OUD_VOOR = ['M04', 'M06', 'M07', 'M08'];
 const M = (id, part, title, def, o = {}) => ({ id, part, kind: 'mission', mission: def, title, built: false, silent: true, ...o });
 const A = (id, part, title, goal, o = {}) => ({ id, part, kind: 'activity', title, goal, built: false, silent: true, ...o });
 const H12 = h12Steps(A);
-const DB = diepteBeginSteps(A, OUD_VOOR); // verhaaldiepte H1, H2 en H4 (29-11, depth_start_data.js)
+const DB = diepteBeginSteps(A, OUD_VOOR); // verhaaldiepte H1, H2 en H4 (29-11, first_days_data.js)
 
 export const STEPS = [
   // --- Akte 1: Moi, Grunn (Stad, vr 14 - ma 17 augustus) ---------------------------------
   A('M00', 'kop', 'Opening: verhuisdag', { type: 'opening' }, { built: true, scenes: ['C00.1', 'C00.2', 'C00.3'] }),
   // chapter line 28-11 (#1368 H1): the first walk, a joke of seconds: the radio spot of Us Mem Snacks and the sign "Vrije standplaats" on the Vismarkt (no goal in the story, a short walk with a scene)
   A('h1-vismarkt', 'kop', 'Langs de Vismarkt', { type: 'reis', to: 'de Vismarkt', at: [53.21743, 6.56552], r: 200, scene: 'h1-vismarkt' }, { built: true, added: true, scenes: ['h1-vismarkt'], lead: ['A', 'Eerst een bakkie lenen, voor het geld. Loop met me mee over de Vismarkt, dat is de weg naar het Martinikerkhof.'] }),
-  ...DB.h1Flat, // verhaaldiepte (29-11): de kale flat (depth_start_data.js)
+  ...DB.h1Flat, // verhaaldiepte (29-11): de kale flat (first_days_data.js)
   M('M01', 'kop', 'Nul krassen, vijftienhonderd punten', 'bakkiestunt', { built: true, reward: 200, minReward: 50,
     story: { intro: ['M01.1', 'M01.2'], outro: ['M01.6'], replay: ['M01.7'] },
     scenes: ['M01.1', 'M01.2', 'M01.3', 'M01.4', 'M01.5', 'M01.6', 'M01.7'],
