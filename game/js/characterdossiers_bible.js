@@ -175,7 +175,7 @@ export const BIBLE = [
     want: "dat niemand verrast wordt door het weer", need: "een vraag die niet over het weer gaat", fear: "een zomer zonder weer", habits: ["beantwoordt elke vraag met een weerbericht", "noemt storm een beetje druilerig"],
     dialect: "Gronings (niveau 1)", rhythm: "traag, understated", phrases: ["Een beetje druilerig.", "Niet slecht."],
     voiceTag: "nieuwe stem nog te kiezen: droge oudere boer", look: "pet, overjas, krijt aan de hand", outfitRole: NA, outfitByAct: stays("vast: overjas en pet"),
-    firstStep: "h5-weer", lastStep: "h5-weer", introducedBy: "Ypie stuurt hen naar hem om te vragen wanneer het hooi droog is", storyRole: "het weer als eigen woordenboek; stuurt hen door naar Eelko",
+    firstStep: "h5-ypie", lastStep: "h5-weer", introducedBy: "Ypie stuurt hen naar hem om te vragen wanneer het hooi droog is", storyRole: "het weer als eigen woordenboek; stuurt hen door naar Eelko",
     mapLink: "het erf van Foppe bij Usquert", canonNotes: "Hoofdstuk 5 (#1382), bijbel 28-11 (03 §1.2 B): de boer die elke vraag met het weer beantwoordt; naam verzonnen.", canon: [] }),
   card({
     ...NEW, speakerKey: "eelko", id: "eelko", tier: 'cameo', name: "Eelko", nick: "de loonwerker", aliases: ["Eelko", "loonwerker Eelko"], age: 44, pronoun: "hij",
@@ -185,7 +185,7 @@ export const BIBLE = [
     want: "dat zijn machines blijven draaien", need: "een naam voor de rest", fear: "een machine zonder naam", habits: ["geeft elke machine een naam (Dame Ludmilla, Gerrit, Hans)", "praat tegen zijn trekker"],
     dialect: "Gronings (niveau 1)", rhythm: "vlot en warm", phrases: ["Hek open, hek dicht."],
     voiceTag: "nieuwe stem nog te kiezen: vrolijke loonwerker", look: "werkoverall, doek in de zak", outfitRole: NA, outfitByAct: stays("vast: werkoverall"),
-    firstStep: "h5-loonwerker", lastStep: "h5-loonwerker", introducedBy: "Foppe stuurt hen naar hem; zijn trekker en maaier staan op het erf", storyRole: "het loonwerkersvak van de boerenloopbaan; brengt hen bij Mintje",
+    firstStep: "h5-weer", lastStep: "h5-loonwerker", introducedBy: "Foppe stuurt hen naar hem; zijn trekker en maaier staan op het erf", storyRole: "het loonwerkersvak van de boerenloopbaan; brengt hen bij Mintje",
     mapLink: "het loonbedrijf bij Uithuizen", canonNotes: "Hoofdstuk 5 (#1382), bijbel 28-11 (03 §1.2 B): de loonwerker die elke machine een naam geeft; naam verzonnen.", canon: [] }),
   card({
     ...NEW, speakerKey: "mintje", id: "mintje", tier: 'cameo', name: "Mintje", nick: "de bietenkoningin", aliases: ["Mintje", "bietenkoningin Mintje", "de bietenkoningin"], age: 81, pronoun: "zij",
@@ -195,7 +195,7 @@ export const BIBLE = [
     want: "dat het Oogstfeest op een goed erf wordt gevierd", need: "een jonge opvolger", fear: "een feest zonder stoelen", habits: ["wijst met haar stok de tafels aan", "zegt dat tweehonderd stoelen te weinig is"],
     dialect: "Gronings (niveau 1)", rhythm: "stellig en warm", phrases: ["Dit is de goede plek."],
     voiceTag: "nieuwe stem nog te kiezen: statige oude vrouw", look: "kroontje van bietenloof, wandelstok", outfitRole: NA, outfitByAct: stays("vast: kroontje en wandelstok"),
-    firstStep: "h5-oogstfeest", lastStep: "h5-oogstfeest", introducedBy: "Eelko noemt haar; zij staat op het erf van Zeldenrust bij de feesttent", storyRole: "opent het Oogstfeest (evenement van de boerenloopbaan) op het erf van de hoeve",
+    firstStep: "h5-loonwerker", lastStep: "h5-oogstfeest", introducedBy: "Eelko noemt haar; zij staat op het erf van Zeldenrust bij de feesttent", storyRole: "opent het Oogstfeest (evenement van de boerenloopbaan) op het erf van de hoeve",
     mapLink: "het erf van Zeldenrust", canonNotes: "Hoofdstuk 5 (#1382), bijbel 28-11 (03 §1.2 B): de bietenkoningin op leeftijd; naam verzonnen.", canon: [] }),
   card({
     ...NEW, speakerKey: "marten", id: "marten", tier: 'cameo', name: "Marten", nick: "de scheidsrechter", aliases: ["Marten", "scheidsrechter Marten"], age: 58, pronoun: "hij",
@@ -225,7 +225,7 @@ export const BIBLE = [
     want: "dat de scheve toren niet wordt beboet", need: "een formulier dat klopt", fear: "een recht gemaakte toren", habits: ["staat de hele dag onder het bord", "geeft iedereen een handtekeningenlijst"],
     dialect: "Gronings (niveau 1)", rhythm: "stellig, snel", phrases: ["Dat zeg ik al drie dagen."],
     voiceTag: "nieuwe stem nog te kiezen: gedreven oudere vrouw", look: "geel hesje, stapel lijsten", outfitRole: NA, outfitByAct: stays("vast: geel hesje"),
-    firstStep: "h7-toren", lastStep: "h7-toren", introducedBy: "Harmke vertelt over haar; zij staat onder het bord bij de toren van Bedum", storyRole: "de dorpse verontwaardiging over een boete van de Commissie; Jelles bureaucratie op het Hogeland",
+    firstStep: "h6-cafe", lastStep: "h7-toren", introducedBy: "Harmke vertelt over haar; zij staat onder het bord bij de toren van Bedum", storyRole: "de dorpse verontwaardiging over een boete van de Commissie; Jelles bureaucratie op het Hogeland",
     mapLink: "de scheve toren van Bedum", canonNotes: "Hoofdstuk 7 (#1382), bijbel 28-11 (03 §1.2 B): de toren van Bedum en de boete; naam verzonnen.", canon: [] }),
   card({
     ...NEW, speakerKey: "jurrien", id: "jurrien", tier: 'cameo', name: "Jurrien", nick: "de bietenbaas", aliases: ["Jurrien", "de bietenbaas"], age: 52, pronoun: "hij",
