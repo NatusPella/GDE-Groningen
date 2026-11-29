@@ -1,4 +1,4 @@
-// node scripts/reportlink_test.mjs: de meld-link (game/js/reportlink.js, ADR 0055): vaste URL zonder gegevens, geen opvraag, uitzondering in de netwerkregel, rij in het hoofdmenu.
+// node scripts/reportlink_test.mjs: de meld-link (game/js/reportlink.js, ADR 0056): vaste URL zonder gegevens, geen opvraag, uitzondering in de netwerkregel, rij in het hoofdmenu.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { MELD_URL, MELD_TEKST, MELD_RIJ, meldMag, openMelding } from '../game/js/reportlink.js';

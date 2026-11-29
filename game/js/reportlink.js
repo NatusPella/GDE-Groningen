@@ -1,4 +1,4 @@
-// Melden via GitHub (besluit eigenaar 29-11, ADR 0055): een fout of een idee meld je als issue in de GitHub-repo van het project.
+// Melden via GitHub (besluit eigenaar 29-11, ADR 0056): een fout of een idee meld je als issue in de GitHub-repo van het project.
 // Het spel stuurt zelf niets: de knop opent een vast webadres in de browser van de speler (een link die de speler zelf aanklikt, constitutie 4),
 // zonder één spelergegeven in de URL (geen versie, geen instellingen, geen systeeminfo). De speler plakt de technische info zelf in het formulier.
 // Electron: window.open gaat via setWindowOpenHandler en de externurl-controle naar shell.openExternal (desktop/main.js); web: een nieuw tabblad.

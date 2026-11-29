@@ -134,6 +134,7 @@ export const slotRecoveryKey = (n) => (n === 1 ? `gde-save-herstel${ARC_SUFFIX}`
 
 export const SESSION_KEYS = {
   benchmarkPending: 'gde-benchmark-pending',
+  webTellingVerstuurd: 'gde-webtelling-verstuurd', // webcount.js: vlag (geen id) dat deze sessie al geteld is
 };
 
 // old name -> new name, most important first: if storage runs full halfway,

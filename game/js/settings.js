@@ -57,6 +57,9 @@ const BASE_DEFAULTS = {
   // minuut op de lijn); standaard aan. Alleen publieke vertragingen ophalen, niets van de speler versturen; uit of zonder
   // bron toont het bord het rooster zonder vertraging.
   liveTreinen: true,
+  // Anoniem bezoek tellen (webversie) (webcount.js, ADR 0055): één pixelverzoek per paginalading op de Pages-versie, zonder cookies of id; standaard aan,
+  // uit te zetten onder Instellingen > Spel. Heeft geen effect in de desktop-app of op Android. Een oud bestand zonder de sleutel valt op deze standaard terug.
+  webTelling: true,
   // Start binnen (thuis) (spawnbinnen.js, 22-11): verschijn je bij je thuis (laden van een save bij het huis, Naar huis), dan sta je binnen in de woning
   // in plaats van voor de deur; uit = zoals voorheen voor de deur. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
   startBinnen: true,

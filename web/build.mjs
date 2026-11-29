@@ -15,6 +15,7 @@ import { execFile, execFileSync } from 'child_process';
 import { shellFiles } from './precache.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
+import { cleanCounterCode } from '../game/js/webcount.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -149,7 +150,9 @@ async function main() {
   const sizes = Object.fromEntries(ESSENTIALS.filter((f) => fs.existsSync(path.join(OUT, f))).map((f) => [f, fs.statSync(path.join(OUT, f)).size]));
   // #757: alleen de schil en de fonts in de precache van de service worker
   const shell = shellFiles(files.map(rel));
-  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell));
+  // ADR 0055: the code of the anonymous page count comes from GDE_COUNTER_CODE (GitHub variable); empty or invalid = no counting
+  const counterCode = cleanCounterCode(process.env.GDE_COUNTER_CODE || '');
+  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode));
   fs.writeFileSync(path.join(OUT, 'web.js'), stamp(fs.readFileSync(path.join(HERE, 'web.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)

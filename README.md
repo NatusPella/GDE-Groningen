@@ -180,6 +180,10 @@ broncode bouwen kan ook: zie [docs/ONTWIKKELEN.md](docs/ONTWIKKELEN.md).
 - **Veiligheid en gedrag:** [SECURITY.md](SECURITY.md) en
   [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
+## Saves en privacy
+
+Saves, instellingen en prestaties staan alleen lokaal op je apparaat; er is geen account en geen telemetrie. Alleen Samen spelen en de openbare live bussen en treinen gebruiken het netwerk, en alleen als je dat toestaat (zie [docs/PRIVACY-EN-CREDITS.md](docs/PRIVACY-EN-CREDITS.md)). Eén uitzondering voor alleen de webversie op GitHub Pages: een anonieme paginatelling die alleen telt dat de pagina is geopend (geen cookies, geen naam, geen IP-adres opgeslagen, niet bij Do-Not-Track). Je zet haar uit onder Instellingen, Spelregels, Privacy; in de desktop-app en op Android bestaat ze niet. Zie [docs/TELLING-29-11.md](docs/TELLING-29-11.md).
+
 ## Licenties
 
 | Wat | Licentie |

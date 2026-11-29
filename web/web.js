@@ -12,7 +12,8 @@
   const probe = document.createElement('audio');
   const OPUS = !/[?&]mp3\b/.test(location.search) && probe.canPlayType('audio/webm; codecs="opus"') === 'probably';
   const nativeFetch = window.fetch.bind(window);
-  window.__gteWeb = { cache: CACHE, opus: OPUS, clips: 0, bytes: 0 };
+  // counter: the site code of the anonymous page count (js/webcount.js, ADR 0055); '' = no counting
+  window.__gteWeb = { cache: CACHE, opus: OPUS, clips: 0, bytes: 0, counter: __GDE_COUNTER__ };
 
   let cacheP = null;
   const openCache = () => (cacheP = cacheP || (window.caches ? caches.open(CACHE).catch(() => null) : Promise.resolve(null)));
@@ -210,7 +211,7 @@
     if (!/\.github\.io$/.test(location.hostname)) return;
     const b = document.createElement('div');
     b.textContent = 'Webversie (preview)';
-    b.title = 'Dit is de webversie in preview. Geen telemetrie: alleen openbaar gehoste bestanden. Klik om te sluiten.';
+    b.title = window.__gteWeb && window.__gteWeb.counter ? 'Dit is de webversie in preview. Alleen een anonieme paginatelling (geen cookies, geen naam, geen IP-adres opgeslagen); uit te zetten in Instellingen. Klik om te sluiten.' : 'Dit is de webversie in preview. Geen telemetrie: alleen openbaar gehoste bestanden. Klik om te sluiten.';
     b.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;padding:3px 8px;font:13px var(--ds-font-zeef-tekst);color:var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier);border:2px solid var(--ds-c-ink-inkt);cursor:pointer';
     b.addEventListener('click', () => b.remove());
     setTimeout(() => b.remove(), 20000);

@@ -1876,6 +1876,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "webcount",
+   "reden": "Anonieme paginatelling van de webversie (ADR 0055): een pixelverzoek per paginalading van de bezoeker zelf, buiten de sessie; geen spelstaat, geen netwerkbericht, elke speler beslist lokaal via zijn eigen instelling."
+  },
+  {
    "glob": "*3d",
    "reden": "Alleen beeld: elke client bouwt zijn eigen meshes."
   },
