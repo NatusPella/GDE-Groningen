@@ -80,6 +80,16 @@ export function analyseClip(x) {
   if (aud < 0 || first < 0) { out.leeg = true; return out; }
   // laatste frame boven LAAG = het echte spraakeinde; daarna volgt het ruisplateau
   let last = aud; while (last > first && lv[last] <= LAAG) last--;
+  // een ruisstoot na een lange stilte (>= 120 ms onder -50 dB), zwakker dan de spraak - 20 dB, is geen spraak: neem het frame voor de stilte
+  for (let guard = 0; guard < 4; guard++) {
+    let s0 = last; while (s0 > first && lv[s0 - 1] > -52) s0--;
+    if (last - s0 > 50) break;
+    let mx = -99; for (let f = s0; f <= last; f++) mx = Math.max(mx, lv[f]);
+    let p = s0 - 1; while (p > first && lv[p] <= LAAG) p--;
+    if (p > first && s0 - p - 1 >= 12 && mx < speechDb - 20) last = p; else break;
+  }
+  // een vlakke ruisvloer vlak boven de grens (< -36 dB, verschil tussen frames <= 2 dB, minstens 5 frames) hoort ook bij de staart
+  { let f = last; while (f - 1 > first && lv[f - 1] < -36 && Math.abs(lv[f - 1] - lv[f]) <= 2) f--; if (last - f >= 5) last = f - 1; }
   const plat = aud - last;                       // frames ruis na het spraakeinde (tot de digitale stilte)
   out.platMs = plat * 10;
   out.env = Array.from(lv.slice(Math.max(0, nF - 60)), (v) => Math.max(-100, Math.round(v))); // laatste 600 ms, 10 ms per punt
@@ -105,17 +115,19 @@ export function analyseClip(x) {
   out.dc = dcOf(x, 0, x.length);
   // stoot na een stilte (het oude patroon, voice_tailfix.py): frames boven LAAG na een gat van 120 ms
   { let gap = 0, burst = 0; for (let f = last + 1; f < nF; f++) { if (lv[f] <= -55) gap++; else if (gap >= 12) burst++; } out.burstFrames = burst; }
-  // klik: grootste sprong tussen twee samples in de laatste 12 ms van het hoorbare deel, tegenover de rms daar
+  // tik (alleen melden): grootste sprong tussen twee samples in de laatste 12 ms van het hoorbare deel, tegenover de rms daar
   let jump = 0; const e1 = Math.min(x.length, (aud + 1) * FR), k0 = Math.max(1, e1 - 288);
   for (let i = k0; i < e1; i++) jump = Math.max(jump, Math.abs(x[i] - x[i - 1]));
   const r = Math.sqrt(Math.pow(10, rmsDb(x, k0, e1) / 10)) * 32768;
   out.endJump = jump / 32768; out.endClick = r > 1 ? jump / r : 0;
   out.lastLoud = rmsDb(x, Math.max(0, e1 - 480), e1);
+  // hard einde: amplitude (0..1) in de laatste 2 ms voor de digitale stilte; een uitgefade eind ligt hier onder 0,01
+  { let m = 0; for (let i = Math.max(0, e1 - 48); i < e1; i++) m = Math.max(m, Math.abs(x[i])); out.endAmp = m / 32768; }
   return out;
 }
 
 // Eén score (hoger = erger) en de redenen. Drempels staan in docs/TTS-RUIS-29-11.md.
-export const DREMPEL = { hissMs: 40, hissMax: -60, burst: 3, click: 6 };
+export const DREMPEL = { hissMs: 40, hissMax: -60, burst: 3, endAmp: 0.01 };
 export function beoordeel(a) {
   const r = [];
   let score = 0;
@@ -126,7 +138,22 @@ export function beoordeel(a) {
     score += 1 + a.hissMs / 60 + (a.hissMax - DREMPEL.hissMax) / 4;
   }
   if (a.burstFrames >= DREMPEL.burst) { r.push(`stoot na stilte ${a.burstFrames} fr`); score += 3; }
-  if (a.endClick > DREMPEL.click && a.endJump > 0.02) { r.push(`klik ${(a.endJump * 100).toFixed(1)}%`); score += 2; }
+  if (a.endAmp > DREMPEL.endAmp) { r.push(`hard einde zonder uitdoving (${(a.endAmp * 100).toFixed(1)}% van vol)`); score += 1 + a.endAmp * 100; }
   if (Math.abs(a.dc) > 0.004) { r.push(`DC ${(a.dc * 100).toFixed(2)}%`); score += 1; }
   return { score: +score.toFixed(2), redenen: r };
 }
+
+const FADE = Math.round(0.03 * SR), HOLD = Math.round(0.02 * SR), PAD = Math.round(0.12 * SR);
+// Nieuwe samples: spraak tot het laatste frame boven LAAG, 20 ms nahouden, 30 ms fade, 120 ms stilte.
+export function repareer(x, a) {
+  let end = Math.min(x.length, Math.round(a.speechEnd * SR) + HOLD);
+  // een clip die zelf hard eindigt (de opname is daar afgekapt): de fade moet over het echte einde van de inhoud lopen
+  let echt = end; while (echt > 0 && Math.abs(x[echt - 1]) < 16) echt--;
+  end = Math.min(end, echt);
+  const y = new Int16Array(end + PAD);
+  y.set(x.subarray(0, end));
+  const f = Math.min(FADE, end);
+  for (let i = 0; i < f; i++) { const g = 0.5 - 0.5 * Math.cos(Math.PI * i / f); y[end - 1 - i] = Math.round(y[end - 1 - i] * g); }
+  return y;
+}
+
