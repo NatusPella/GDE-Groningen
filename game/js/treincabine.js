@@ -118,7 +118,7 @@ const CSS = `
 #hud .tc-cab .tc-next { min-width: 0; }
 #hud .tc-cab .tc-next small { display: block; font-size: 13px; letter-spacing: 3px; color: var(--ds-c-licht-groen); filter: brightness(1.35); }
 #hud .tc-cab .tc-next b { display: block; font-weight: normal; font-size: 21px; letter-spacing: 1px; color: var(--ds-c-creme); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hud .tc-cab .tc-next span { display: block; font-size: 15px; color: color-mix(in srgb, var(--ds-c-creme) 85%, transparent); }
+#hud .tc-cab .tc-next > span { display: block; font-size: 15px; color: color-mix(in srgb, var(--ds-c-creme) 85%, transparent); }
 #hud .tc-cab .tc-next em { font-style: normal; color: var(--mk-mission, #e8c93a); }
 #hud .tc-cab .tc-next .bad { color: var(--mk-job, #ff9a3c); }
 #hud .tc-cab .tc-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px 16px; align-items: center; font-size: 14px; color: color-mix(in srgb, var(--ds-c-creme) 80%, transparent); font-family: var(--ds-font-tekst); }
@@ -146,6 +146,8 @@ body.tc-on #hud .hud-speedo, body.tc-on #hud .hud-route, body.tc-on #hud .hud-pl
 html.reduce-motion #hud .tc-cab .tc-alert, html.reduce-flash #hud .tc-cab .tc-alert { animation: none !important; }
 @media (max-width: 760px) { #hud .tc-cab { left: 8px; width: calc(100vw - 16px); } }
 @media (max-width: 560px) { #hud .tc-cab { grid-template-columns: auto auto 1fr; } #hud .tc-cab .tc-next { grid-column: 1 / -1; } }
+/* een smalle telefoon (390 px): met de gewone tussenruimte werd het bord 410 px breed en liep het 28 px het scherm uit (gemeten) */
+@media (max-width: 560px) { #hud .tc-cab { column-gap: 10px; padding: 8px 10px 6px; box-sizing: border-box; } #hud .tc-cab .tc-sign { width: 48px; height: 48px; border-width: 5px; font-size: 18px; } #hud .tc-cab .tc-speed b { font-size: 38px; } #hud .tc-cab .tc-lever { width: 104px; } #hud .tc-cab .tc-row { gap: 3px 10px; } #hud .tc-intro { bottom: calc(var(--hud-bottom, 22px) + 320px); } }
 /* Zomerse zeefdruk (ADR 0040): de cabine, de uitleg en de eindstand als papier met inktrand en harde schaduw. */
 #hud .tc-cab, #hud .tc-intro, #hud .tc-result { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); text-shadow: none; font-family: var(--ds-font-zeef-tekst); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
 #hud .tc-cab .tc-sign { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); font-family: var(--ds-font-zeef-kop); font-weight: 800; }
@@ -160,7 +162,7 @@ html.reduce-motion #hud .tc-cab .tc-alert, html.reduce-flash #hud .tc-cab .tc-al
 #hud .tc-cab .tc-lever i.br { border-left-color: var(--ds-c-rood); }
 #hud .tc-cab .tc-next small { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: max(13px, calc(13px / var(--ui, 1))); color: var(--ds-c-ink-bord); filter: none; }
 #hud .tc-cab .tc-next b { font-family: var(--ds-font-zeef-kop); font-weight: 800; color: var(--ds-c-ink-inkt); }
-#hud .tc-cab .tc-next span { color: var(--ds-c-ink-inkt); }
+#hud .tc-cab .tc-next > span { color: var(--ds-c-ink-inkt); }
 #hud .tc-cab .tc-next em { color: var(--ds-c-ink-bord); font-weight: 700; }
 #hud .tc-cab .tc-next .bad { color: var(--ds-c-rood-tx); }
 #hud .tc-cab .tc-row { color: var(--ds-c-inkt-zacht); font-family: var(--ds-font-zeef-tekst); }

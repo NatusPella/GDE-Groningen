@@ -6,6 +6,7 @@ import { isMissionActive, getActiveRace } from './missionquery.js';
 import { gridItems } from './spatialgrid.js';
 import { isCinematicActive, playCinematic, skipCinematic } from './cinematics.js';
 import { isShopOpen, openShopMenu, closeShopMenu } from './shopui.js';
+import { mountRideBoard } from './trainrideboard.js';
 import { recordStat, recordUnique, unlockAchievement } from './achievements.js';
 import { saveGame } from './savehook.js';
 import { manageTrafficPopulation, manageBikePopulation } from './vehicle.js';
@@ -679,7 +680,7 @@ function menuFor(w, here) {
   return {
     type: 'station', icon: stationIcon(), color: BADGE_COLOR,
     name: `Kaartautomaat ${here.short}`,
-    tagline: 'Inchecken met je ov-chipkaart. Of gewoon contant, we zijn in Grunn.',
+    tagline: 'Inchecken met je reiskaart. Of gewoon contant, we zijn in Grunn.',
     sections() {
       const trips = [];
       for (const dest of stations) {
@@ -904,18 +905,11 @@ function rideItems(w, here) {
   return out;
 }
 
-function rideBoard(text) {
-  if (!rideEl && !text) return;
-  if (!rideEl) {
-    rideEl = document.createElement('div');
-    rideEl.id = 'train-ride-board';
-    rideEl.style.cssText = 'position:fixed;left:50%;bottom:13%;transform:translateX(-50%);z-index:15;pointer-events:none;'
-      + 'padding:7px 16px;background:var(--ds-c-ink-papier);border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);border-radius:8px;box-shadow:var(--ds-schaduw-hard);color:var(--ds-c-ink-inkt);'
-      + "font:800 20px var(--ds-font-zeef-kop);letter-spacing:1px;text-align:center;white-space:nowrap;";
-    document.body.appendChild(rideEl);
-  }
-  rideEl.style.display = text ? '' : 'none';
-  if (rideEl.textContent !== text) rideEl.textContent = text || '';
+// Het bord tijdens het meerijden (trainrideboard.js): args { next, dest, left, stopped } of null om het te verbergen.
+function rideBoard(args) {
+  if (!rideEl && !args) return;
+  if (!rideEl) rideEl = mountRideBoard(document.body);
+  rideEl.set(args);
 }
 
 function startRide(w, here, dest, leg, info) {
@@ -965,7 +959,7 @@ function rideShot(w, tt) {
   }
   const next = stops[Math.max(0, Math.min(stops.length - 1, atStop ? t.target + r.dir : t.target))];
   const left = Math.max(1, Math.round(r.minutes - (w.time - r.start) / 60));
-  rideBoard(`Volgende halte: ${shortName(next.name)}  ·  ${r.dest.short} over ${left} min  ·  {SPACE} ingedrukt houden: uitstappen bij ${r.dest.short}`);
+  rideBoard({ next: shortName(next.name), dest: r.dest.short, left, stopped: atStop });
   // the camera: a car in the middle of the train, cycling three views
   const car = t.cars[Math.floor(t.cars.length / 2)] || t.cars[0];
   const fx = Math.cos(car.angle) * t.dir, fy = Math.sin(car.angle) * t.dir;
@@ -1003,7 +997,7 @@ function rideShot(w, tt) {
 function endRide(w, skipped) {
   const r = ride;
   ride = null;
-  rideBoard('');
+  rideBoard(null);
   w.challengeHoldPlayer = false;
   w.trainCam = null;
   // de rit is voorbij: de spelers mogen weer te zien zijn, ook als de reis
