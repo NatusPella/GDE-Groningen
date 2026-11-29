@@ -32,7 +32,7 @@ function busy(w) {
 export function mayInterrupt(kind, w) {
   if (!MOMENTS[kind]) return true;
   if (noticeQueue.shown()) return false; // een melding staat in beeld: het filmmoment wacht (22-11)
-  if (noticeHeld(['dialogue', 'mission'])) return false; // laadscherm, opstart, cutscene of schermvullend menu: de wijkkaart en andere momenten wachten (22-11)
+  if (noticeHeld(['dialogue', 'mission', 'intensity'])) return false; // laadscherm, opstart, cutscene of schermvullend menu: de wijkkaart en andere momenten wachten (22-11)
   const v = w && hoofdspeler(w) && hoofdspeler(w).inVehicle;
   return mayShow('moment', {
     kind,

@@ -26,7 +26,7 @@ import { CARD_LINES } from './cardlines.js';
 import { cardSpoken, hintVoiceFor } from './smsvoice.js';
 import { CARD_PRIORITY, mayShowTip, noteTip } from './attention.js';
 import { mayStart, noteToast, heldBack } from './narrative.js';
-import { noticeHeld, enqueueNotice, noticeQueue, kindForCard, moreLabel, MISSIE_HOLD } from './notifyqueue.js'; // alle kaarten langs de ene meldingenwachtrij: een tegelijk, nooit tijdens laden of film (22-11)
+import { noticeHeld, enqueueNotice, noticeQueue, kindForCard, moreLabel, MISSIE_HOLD, setNoticeLevelSource } from './notifyqueue.js'; // alle kaarten langs de ene meldingenwachtrij: een tegelijk, nooit tijdens laden of film (22-11)
 import { missionIconInner } from './missionicons.js';
 import { zones, mayShow, cardPrio, cardZone, hudNow } from './hudrules.js';
 import { enqueueCard, leftColumnFits, LINE_PX, throttledRead, COLUMN_OPTS_MS } from './hudbus.js';
@@ -36,6 +36,7 @@ import { menuMelding } from './menumelding.js';
 import { hoofdspeler } from './players.js';
 import { sfeerVan, sfeerStijl } from './carrieresfeer.js'; // #631: de sfeerband van de bijbaan op de kaart
 import { getSettings } from './settings.js';
+setNoticeLevelSource(() => getSettings().notifyLevel); // Instellingen > Meldingen stuurt het ritme van de meldingsregie (notifydirector.js)
 import { keyTextHtml, hasKeyText } from './keycap.js';
 import { stickyCard } from './cardtime.js';
 import { cardDuration } from './noticetiming.js'; // 4 / 6 / 9 / 10 s, voor alle meldingen gelijk
@@ -197,7 +198,7 @@ function fromMessage(text, dur, opts = {}) {
   const c = classify(text, opts);
   if (!c) return;
   if (!opts.exact && menuMelding(text)) return; // pauzemenu of kaart open: de melding staat direct in beeld, niet pas na Escape (#435)
-  showCard(world, { ...c, text, duration: dur, key: opts.key || text, say: opts.say, kicker: opts.kicker, important: opts.important, missie: opts.missie });
+  showCard(world, { ...c, text, duration: dur, key: opts.key || text, say: opts.say, kicker: opts.kicker, important: opts.important, missie: opts.missie, category: opts.category });
 }
 
 // spec: { kind, title, body | text, bodyHtml, duration, key, icon, kicker, voice: false }
@@ -226,6 +227,7 @@ function cardNotice(card) {
   return {
     key,
     surface: 'card',
+    category: card.spec.category, // de bron mag zijn categorie zelf zeggen (stadsnieuws: informatief), anders volgt ze de soort (notifydirector.js)
     text: card.text,
     duration: card.secs,
     // tips vervallen na TIP_WAIT s wachten (ook de belangrijke: TIP_WAIT_KEEP); `keep` telt voor een tip niet (notifyqueue: soft)
@@ -448,7 +450,7 @@ export function updateCards(dt, w) {
   // and a card that is up steps aside while a story call or a subtitle shows (not a danger or a mission's own card)
   const held = heldBack() && !visible.some((c) => !c.leaving && pressing(c, w)) && !(queue.length && pressing(queue[0], w));
   stackEl.classList.toggle('hc-held', held);
-  const frozen = hudHidden() || w.paused || w.uiPaused || held || noticeHeld(['screen', 'cutscene', 'dialogue', 'mission']) || !mayStart('card', { urgent: true });
+  const frozen = hudHidden() || w.paused || w.uiPaused || held || noticeHeld(['screen', 'cutscene', 'dialogue', 'mission', 'intensity']) || !mayStart('card', { urgent: true });
   stackEl.classList.toggle('paused', !!frozen);
   if (stackE) stackE.classList.toggle('paused', !!frozen); // het balkje van een E-kaart staat dan ook stil
   document.body.classList.toggle('hud-card-on', visible.some((c) => !c.leaving));

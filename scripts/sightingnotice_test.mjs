@@ -192,7 +192,7 @@ t('wegdrukken (dismiss) haalt de melding weg en de volgende komt', () => {
   announceSighting({ kind: 'area', name: 'Winsum' });
   assert.equal(noticeQueue.dismiss(), true);
   assert.equal(stand().klasse, false, 'de tekst is weg');
-  tik(5);
+  tik(21); // de director (notifydirector.js): tussen twee ontdekkingen zit minstens 20 s (Normaal)
   assert.equal(stand().name, 'Winsum', 'na de rust tussen twee meldingen komt de volgende');
 });
 

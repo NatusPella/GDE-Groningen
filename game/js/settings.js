@@ -10,6 +10,7 @@ import { TAP_MODES } from './holdlatch.js';
 import { cleanHelpSetting } from './assist.js';
 import { cleanDifficulty, setActiveDifficulty, setActiveLevel, onDifficultyChange, toggleChoice } from './difficulty.js';
 import { READING_TIME_CHOICES } from './cardtime.js';
+import { LEVELS as NOTIFY_LEVELS } from './notifydirector.js';
 import { deckDefaults, isSteamDeck } from './deck.js';
 import { cleanRemembered } from './radiovehicle.js';
 import { VOLUME_KEYS, normalizeVolumes, volumeValue } from './sfx/volume.js';
@@ -81,6 +82,8 @@ const BASE_DEFAULTS = {
   // leestijd van tip- en uitlegkaarten (#801): 'normaal', 'ruim' of 'geen'
   // (bij 'geen' wacht een belangrijke kaart op een klik of Enter; zie cardtime.js)
   readingTime: 'normaal',
+  // hoeveel meldingen er in beeld komen (notifydirector.js, 29-11): 'veel', 'normaal', 'weinig' of 'belangrijk' (alleen belangrijk); gevaar en politie komen altijd
+  notifyLevel: 'normaal',
   reduceMotion: false,
   // Rustig drukwerk (#992, ADR 0040): geen misdruk, schuinte, raster of stempelbeweging, tekst minstens 7:1;
   // zet html.rustig-drukwerk (motion.js). Standaard aan op de Steam Deck (deck.js). Een oud bestand zonder
@@ -265,6 +268,7 @@ function load() {
     if (!HINT_SOURCE_CHOICES.includes(out.hintSource)) out.hintSource = DEFAULTS.hintSource;
     if (!TOUCH_CONTROLS_CHOICES.includes(out.touchControls)) out.touchControls = DEFAULTS.touchControls;
     if (!READING_TIME_CHOICES.includes(out.readingTime)) out.readingTime = DEFAULTS.readingTime;
+    if (!NOTIFY_LEVELS.includes(out.notifyLevel)) out.notifyLevel = DEFAULTS.notifyLevel;
     if (!['normaal', 'makkelijk', 'overslaan'].includes(out.qteStand)) out.qteStand = DEFAULTS.qteStand;
     if (!(out.steerSensitivity >= 0.5 && out.steerSensitivity <= 1.5)) out.steerSensitivity = DEFAULTS.steerSensitivity;
     // de schuiven in het pauzemenu (pausemenu.js): een getal ver daarbuiten (een handmatig aangepast bestand) valt terug op de standaard
@@ -385,7 +389,7 @@ function notify(key) {
 // (het type controleert de lader). Dezelfde lijsten als bij het laden, zodat een bestand en een aanroep niet verschillen.
 const CHOICES = {
   subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, hintSource: HINT_SOURCE_CHOICES,
-  touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES,
+  touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
   hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES,
 };

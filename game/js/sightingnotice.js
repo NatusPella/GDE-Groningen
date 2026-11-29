@@ -156,7 +156,27 @@ export function announceSighting(inv, opt = {}) {
     until: () => !showing,
     cut: hide,
     onDrop: opt.onDrop,
+    // the director (notifydirector.js): several discoveries waiting become one "3 nieuwe ontdekkingen"; those folded count as seen
+    folded: () => { memory.remember(m, nowS()); call(opt.after, true); },
+    // items: the waiting ones (and an earlier summary); those folded count as seen
+    summary: (n, items = []) => {
+      const sum = sightingSummaryOf(n);
+      if (!sum) return null;
+      const fold = () => { for (const i of items) { if (i && typeof i.folded === 'function') call(i.folded); } };
+      return {
+        key: 'sighted-samen', surface: 'sighted', text: `${sum.name} ${sum.line}`, duration: sightingDuration(sum), keep: true,
+        ready: () => !isOverlayHeld('locatie') && (!els || typeof els.visible !== 'function' || els.visible()),
+        show: () => { fold(); display(sum, 0); },
+        until: () => !showing, cut: hide, folded: fold,
+      };
+    },
   });
+}
+
+// "N nieuwe ontdekkingen" in place of a row of waiting discoveries (the director folds them, notifyqueue.js collapse): the normalised notice.
+export function sightingSummaryOf(n) {
+  const count = Math.max(2, Math.floor(Number.isFinite(n) ? n : 2));
+  return makeSighting({ kind: 'sight', name: `${count} nieuwe ontdekkingen`, line: 'Alles staat nu op je kaart.', kick: 'Ontdekt', key: 'samen' });
 }
 
 // For tests and a new game: forget everything.
