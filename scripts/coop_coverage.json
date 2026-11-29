@@ -2039,6 +2039,14 @@
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
   },
   {
+   "glob": "storyarc_depth_h5h6h12",
+   "reden": "Pure stapgegevens van de verhaaldiepte van H5, H6 en H12: een verhaalstap is per speler (#429); rondes, wedstrijden en trainingen tellen voor wie ze speelt, een gast speelt de bijbaan in de wereld van de host; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_depth_h5h6h12",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
+  },
+  {
    "glob": "roadsignrules",
    "reden": "Pure plaatsregel (roadsignrules.js) voor snelheids-, verboden-in-te-rijden-, eenrichtings- en zebraborden uit de kaartdata: een wereldfeit, voor host en gast gelijk (zelfde kaart, zelfde regel); geen toestand, beloning of bericht."
   },

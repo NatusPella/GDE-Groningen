@@ -318,7 +318,7 @@ export const BIBLE = [
     want: "een keer op tijd zijn", need: "n.v.t.", fear: "weer te laat komen", habits: ["komt steeds net te laat", "een fietstas met koekjes"],
     dialect: "standaard Nederlands (niveau 0)", rhythm: "enthousiast, hijgend", phrases: ["Sorry, sorry!", "Ik meen het alarm gehoord te hebben."],
     voiceTag: "nieuwe stem nog te kiezen: jonge man", look: "uniform met een fluohesje over de jas, helm, een fietstas met koekjes", outfitRole: NA, outfitByAct: stays("vast: uniform met fluohesje"),
-    firstStep: 'M10', lastStep: NA, introducedBy: "de duif op zijn helm bij Veldkamp (H5)", storyRole: "komisch: komt steeds net te laat; krijgt van Veldkamp een duif op zijn helm (H5); belt bij de kraak (H12) met ik meen het alarm gehoord te hebben",
+    firstStep: 'h5d-joost', lastStep: NA, introducedBy: "de duif op zijn helm bij Veldkamp (H5)", storyRole: "komisch: komt steeds net te laat; krijgt van Veldkamp een duif op zijn helm (H5); belt bij de kraak (H12) met ik meen het alarm gehoord te hebben",
     mapLink: "Politiebureau", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw, voorstel. Nooit getoond geweld.", sensitive: "satire, geen leed", canon: [] }),
   card({
     ...NEW, id: 'tjeerd', tier: 'minor', name: "Tjeerd Bolhuis", nick: "Wijkagent Bolhuis", aliases: ["Tjeerd", "Bolhuis", "Wijkagent Tjeerd Bolhuis", "Wijkagent Bolhuis", "de wijkagent"], age: 61, pronoun: 'hij',

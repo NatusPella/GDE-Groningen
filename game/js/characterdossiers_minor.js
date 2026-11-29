@@ -69,7 +69,7 @@ export const MINOR = [
     want: "dat het dorpsteam wint", need: "een date die geen date is", fear: "penalty's", habits: ["houdt Tessa's tas vast tijdens de training", "appt Tessa in hoofdletters"], dialect: "Nederlands met een enkel Gronings woord (niveau 1)", rhythm: "gehaast, snel, enthousiast",
     phrases: ["Wat leuk, een dubbele date."],
     voice: 'Leda', voiceTag: "energieke keeper uit een Hogelands dorp, gehaast en enthousiast", look: "gele keepersjack, keepershandschoenen, een tas die altijd openstaat", outfitRole: 'sporter', outfitByAct: stays("vast: keepersjack"), arc: NA,
-    firstStep: 'V2', lastStep: 'J4', introducedBy: "Tessa (\"mijn vriendin Femke\"); eerst bij de eerste training in Veendam (H6, V2)", storyRole: "keeper bij VV De Hoek en vriendin van Tessa; belt Rikus (radio); de dubbele date in Veendam (H10, J4) en appjes", needsFromDuo: NA,
+    firstStep: 'h6d-invaller', lastStep: 'J4', introducedBy: "Tessa (\"mijn vriendin Femke\"); eerst als keeper bij de invalbeurt bij De Hoekers (H6)", storyRole: "keeper bij VV De Hoek en vriendin van Tessa; belt Rikus (radio); de dubbele date in Veendam (H10, J4) en appjes", needsFromDuo: NA,
     mapLink: "voetbalveld van VV De Hoek, Veendam", minigames: ["voetbal: de eerste ladderstap"],
     canonNotes: "Bijbel 28-11 (01 §2.2): Femke is de keeper en vriendin van Tessa (de scripts en de spec zeggen dit al); het eerdere dossier maakte haar festivalmaker (33) en liet een aparte keeper 'Marit Hoogland' bestaan: Marit is vervallen. De oude Noorderzon-klus (oude H7) is niet in de nieuwe canon.", sensitive: NA,
     canon: ['voice', 'phrases', 'storyRole'],

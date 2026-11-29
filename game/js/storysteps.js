@@ -25,6 +25,7 @@
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
 import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
+import { DIEPTE_PLAN } from './storyarc_depth_h5h6h12.js';
 import { u40Plan } from './u40_kennismaking_data.js';
 import { diepteBeginPlan } from './first_days_data.js';
 
@@ -282,6 +283,9 @@ for (const blok of Object.values(PLAN_BLOKKEN)) {
   const last = STORY_STEPS.map((x) => x.ch).lastIndexOf(blok[0].ch);
   STORY_STEPS.splice(last + 1, 0, ...blok);
 }
+
+// Verhaaldiepte H5, H6 en H12 (29-11, storyarc_depth_h5h6h12.js): elk blok achter zijn ankerstap.
+for (const [after, blok] of Object.entries(DIEPTE_PLAN)) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {
