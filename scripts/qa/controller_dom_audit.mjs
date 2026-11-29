@@ -48,6 +48,7 @@ for (const s of uit.schermen) {
   for (const o of s.klikzonderfocus || []) console.log('       klikdoel zonder focus: ' + o);
   for (const o of s.geenRing || []) console.log('       geen focusring: ' + o);
   for (const o of s.uitBeeld || []) console.log('       focus buiten beeld: ' + o);
+  if ((s.kaartOpent || []).length) console.log('       kaart geopend door pijl op: ' + s.kaartOpent.join(' | '));
   if (s.diag) console.log('       diag: ' + JSON.stringify(s.diag));
   if (s.extra) console.log('       extra: ' + JSON.stringify(s.extra));
 }

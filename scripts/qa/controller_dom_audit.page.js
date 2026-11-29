@@ -62,11 +62,14 @@ function sluitOsk() { if (document.documentElement.classList.contains('osk-open'
 // Bereikbaarheid als graaf: vanaf elk element de vier richtingen als echte pad-toets (keydown met __gde='pad', zoals gamepad.js ze verstuurt, plus de
 // terugval stepFocus van gamepad.js als niemand de toets opeet), daarna BFS vanaf de beginfocus. Snel (geen animatiebeelden) en volledig: het vindt ook
 // wat een willekeurige wandeling mist. De echte pad-wandeling (verken) blijft de steekproef die bewijst dat de pad-laag dezelfde toetsen stuurt.
+const kaartOpent = new Set(); // elementen waarvan een pijl een kaart opent (Samen spelen op de tabrij)
 const PADKEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
 function stap(el, dir, scope) {
   el.focus({ preventScroll: true });
   const ev = new KeyboardEvent('keydown', { key: PADKEY[dir], code: PADKEY[dir], bubbles: true, cancelable: true }); ev.__gde = 'pad';
   el.dispatchEvent(ev);
+  const kaart = document.getElementById('online-start');
+  if (kaart) { kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
   return document.activeElement;
 }
 function graaf(scope, start, nat) {
@@ -111,7 +114,7 @@ async function meet(id, scope, extra) {
     rec.onbereikbaar = mist.map(nm);
     rec.klikzonderfocus = klik.map(nm);
     rec.geenRing = [...r.geenRing].filter((e) => !(e.tagName === 'CANVAS')).map(nm).slice(0, 8);
-    rec.osk = oskGezien;
+    rec.osk = oskGezien; rec.kaartOpent = [...kaartOpent]; kaartOpent.clear();
     rec.uitBeeld = [...r.uitBeeld].map(nm).slice(0, 8);
     if (extra) rec.extra = await extra(scope, r);
   } catch (e) { rec.fout = String((e && e.stack) || e).slice(0, 400); }
