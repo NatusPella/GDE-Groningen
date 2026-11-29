@@ -134,7 +134,8 @@ export function manageBoatPopulation(world, { target = 4, spawnMin = 20, spawnMa
     if (!v.isBoat || v.isPolice || v.driver === 'player' || v.playerOwned || v.homeStored || v.moored || v.missionCar || isShip(v)) continue; // (the sea ships are zeeschepen.js's and werflive.js's)
     const away = Math.hypot(v.x - player.x, v.y - player.y);
     // a boat that could not get free after three tries goes once the player cannot see it
-    if (away > despawnDist || (v.stuckAway && away > BOAT_SWEEP_DIST)) vehicles.splice(i, 1);
+    // a boat that lies under a bridge for good goes at once, in sight or not: it must not block the span (underBridgeTimers)
+    if (away > despawnDist || (v.stuckAway && away > BOAT_SWEEP_DIST) || v.underBridgeStuck) vehicles.splice(i, 1);
   }
 
   // the barges are a fleet of their own: they do not use up the everyday boat quota
@@ -326,6 +327,30 @@ export function boatInTheWay(v, others, look) {
 // Boats that have not moved a metre in this long are stuck (a quay corner, a
 // bridge pier, a boat in the way): back out and pick another heading; after
 // a third try the boat is flagged for removal once it is out of the player's sight.
+// Never under a bridge for good (29-11, owner: "schepen zitten vast onder een brug"): the watchdog below only
+// removes a stuck boat once the player is further than BOAT_SWEEP_DIST, and a player on the bridge is closer.
+// A hull that lies under a deck without moving UNDER_STILL_S, or stays under it UNDER_TOTAL_S (creeping,
+// turning on the spot), is flagged underBridgeStuck and the population manager sweeps it away; the quota
+// then starts a new one out of sight. Pure on the vehicle's fields: under = is any part of the hull under a deck.
+export const UNDER_STILL_S = 15, UNDER_TOTAL_S = 60, UNDER_MOVING = 0.6;
+export function underBridgeTimers(v, dt, under) {
+  v._under = !!under;
+  if (!under) { v._ubStill = 0; v._ubTotal = 0; return false; }
+  v._ubTotal = (v._ubTotal || 0) + dt;
+  v._ubStill = Math.abs(v.speed || 0) < UNDER_MOVING ? (v._ubStill || 0) + dt : 0;
+  if (v._ubStill >= UNDER_STILL_S || v._ubTotal >= UNDER_TOTAL_S) v.underBridgeStuck = true;
+  return !!v.underBridgeStuck;
+}
+// is any part of the hull (sampled along its length) under a bridge deck that is down?
+export function hullUnderBridge(map, v) {
+  const hl = v.halfLen || v.model.len / 2, c = Math.cos(v.angle), s = Math.sin(v.angle);
+  for (let k = -2; k <= 2; k++) {
+    const w = waterAt(map, v.x + c * hl * k / 2, v.y + s * hl * k / 2);
+    if (w && w.clearanceAbove < Infinity) return true;
+  }
+  return false;
+}
+
 const BOAT_STUCK_S = 6, BOAT_STUCK_M = 1.2, BOAT_BACK_S = 3, BOAT_STUCK_GIVEUP = 3;
 export const BOAT_SWEEP_DIST = 70;
 
@@ -384,6 +409,10 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
     }
   }
 
+  // under a deck already: the bridge rays below would see the deck all round and hold it there; it can only sail out
+  v._ubAcc = (v._ubAcc || 0) + dt;
+  if (v._ubAcc >= 0.25 || v._under) { underBridgeTimers(v, v._ubAcc, hullUnderBridge(map, v)); v._ubAcc = 0; }
+  const under = !!v._under;
   const dx = v.waypoint[0] - v.x, dy = v.waypoint[1] - v.y;
   let steer = clamp(normalizeAngle(Math.atan2(dy, dx) - v.angle) * 1.2, -1, 1);
   let throttle = 1, brake = false;
@@ -395,7 +424,7 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
   const feel = (a) => {
     const fx = v.x + Math.cos(v.angle + a) * reach, fy = v.y + Math.sin(v.angle + a) * reach;
     // a bridge too low for a barge counts as a bank
-    if (barge) {
+    if (barge && !under) {
       // from the bow, far enough to stop in front of the bridge
       const bx = v.x + Math.cos(v.angle) * v.model.len / 2, by = v.y + Math.sin(v.angle) * v.model.len / 2;
       const look = 6 + Math.abs(v.speed) * 2.5 + v.speed * v.speed / (2 * (v.model.brake || 0.5));
@@ -452,7 +481,7 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
   if (lockGateStop(v, px, py, pa)) { v.x = px; v.y = py; v.angle = pa; v.speed = 0; v.driftX = 0; v.driftY = 0; }
   // hard stop for a barge at a bridge it does not clear (the feelers brake it
   // in time; this catches a turn that swings the hull into the deck)
-  if (barge && (v.x !== px || v.y !== py || v.angle !== pa)) {
+  if (barge && !under && (v.x !== px || v.y !== py || v.angle !== pa)) {
     const hull = (x, y, a) => lowBridgeRay(map, v, x - Math.cos(a) * v.model.len / 2, y - Math.sin(a) * v.model.len / 2, x + Math.cos(a) * v.model.len / 2, y + Math.sin(a) * v.model.len / 2);
     if (hull(v.x, v.y, v.angle) && !hull(px, py, pa)) {
       v.x = px; v.y = py; v.angle = pa; v.speed = 0; v.driftX = 0; v.driftY = 0;
