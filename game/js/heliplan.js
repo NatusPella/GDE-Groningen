@@ -218,8 +218,8 @@ export function stepBalloon(b, dt) {
   if (b.phase === 'ground' || !b.phase) return;
   b.t = (b.t || 0) + dt;
   const want = (b.ground || 0) + BALLOON_CRUISE + Math.sin(b.t * 0.21) * BALLOON_BOB;
-  if (b.z < want - 0.5) b.z = Math.min(want, b.z + BALLOON_RISE * dt);
-  else b.z += (want - b.z) * Math.min(1, dt * 0.6);
+  // smooth: full climb speed far below the wanted height, then easing in (no jerks when the bob moves the wanted height)
+  b.z += clamp((want - b.z) * 0.8, -BALLOON_RISE, BALLOON_RISE) * dt;
   const k = clamp(b.t / 12, 0, 1);
   b.vx = BALLOON_DIR.x * BALLOON_SPEED * k;
   b.vy = BALLOON_DIR.y * BALLOON_SPEED * k;
