@@ -35,7 +35,7 @@ import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, 
 import { productFor, buyProduct, DESK_SUBS } from './interiorbuy.js';
 import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter } from './shops.js';
 import { setHorecaInteriorCheck } from './horeca.js';
-import { distToRing } from './shopbind.js';
+import { distToRing, countryShopFits } from './shopbind.js';
 import { noteMoney } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
 import { playerBusy } from './busy.js';
@@ -119,7 +119,7 @@ function buildingOfMarker(m) {
   for (const b of near) {
     if (!b.pts || b.dropped || !planReady(b)) continue;
     const d = distToRing(m.x, m.y, b.pts[0][0] === b.pts[b.pts.length - 1][0] && b.pts[0][1] === b.pts[b.pts.length - 1][1] ? b.pts.slice(0, -1) : b.pts);
-    if (d < bd) { const rec = planOf(b); if (rec.ok && rec.plan.kind !== 'woning') { bd = d; best = b; } }
+    if (d < bd) { const rec = planOf(b); if (rec.ok && rec.plan.kind !== 'woning' && (!m.country || countryShopFits(m.type, rec.plan))) { bd = d; best = b; } } // a country door: the nearest building of the right kind
   }
   markerBuilding.set(m, best);
   return best;
@@ -131,7 +131,7 @@ const hasCounter = (plan) => plan.layout.use.some((u) => ['kopen', 'bestellen', 
 export function shopEntryAt(m) {
   const b = buildingOfMarker(m);
   const rec = b ? S.plans.get(b) : null;
-  if (!rec || !rec.ok || !hasCounter(rec.plan)) return null;
+  if (!rec || !rec.ok || !hasCounter(rec.plan) || !markerFits(m, rec.plan)) return null;
   const fr = rec.plan.frame;
   const s = rec.plan.layout.use.find((u) => ['kopen', 'bestellen', 'balie', 'kappen'].includes(u.id));
   const [cx, cy] = toWorld(fr, s.u, s.v);
@@ -143,11 +143,19 @@ export function markerHasInterior(m) {
   const b = buildingOfMarker(m);
   if (!b) return false;
   const rec = S.plans.get(b);
-  return !!(rec && rec.ok && hasCounter(rec.plan));
+  return !!(rec && rec.ok && hasCounter(rec.plan) && markerFits(m, rec.plan));
 }
 // the game shop (shops.js) whose building this is
+// A shop out in the country binds to the building next to its door only when the kind fits (shopbind.js countryShopFits): the
+// dealer of Hoogkerk (29-11) found its workshop, but the country shops were left out here, so the counter sold windscreen fluid and
+// outside nothing opened. Every shop of the game that has an interior now opens its own menu at the counter, or has none (the marker
+// outside is the shop): markerHasInterior and gameShopOf use the same rule, so they cannot disagree.
+// the game shop whose counter this building has (tests, docs/VOERTUIGEN-KOOP-29-11.md)
+export const interiorShopOf = (b) => gameShopOf(b);
+const markerFits = (m, plan) => !m.country || countryShopFits(m.type, plan);
 function gameShopOf(b) {
-  for (const s of getShopsForRender()) if (!s.country && buildingOfMarker(s) === b) return s;
+  const rec = S.plans.get(b);
+  for (const s of getShopsForRender()) if (buildingOfMarker(s) === b && (!s.country || (rec && rec.ok && markerFits(s, rec.plan)))) return s;
   return null;
 }
 
