@@ -2,7 +2,7 @@
 // h14-terapel) met hun regie: sprekers in beeld, de genoemde voorwerpen erbij, de anderen eruit en een camera die de spreker toont (cutscenes_h4h6.js voor het formaat).
 // Reisstappen spelen via storyfun.js playStepScene; de plek staat vast in `place` (WGS84), gekozen met scripts/qa/scene_plek_zoeker.mjs en bewaakt door
 // scripts/hogeland_plekken_test.mjs (niet in een gebouw, water of veld, een weg vlakbij, de camera niet door een gebouw). De regels komen uit het verhaal
-// (script.json, bron docs/verhaal/nieuw/09-script-hogeland.md); hier staat alleen de regie. `on` is het begin van een regel; scripts/cutscenes_uplands_test.mjs
+// (script.json, bron docs/verhaal/nieuw/09-script-hogeland.md); hier staat alleen de regie. `on` is het begin van een regel; scripts/cutscenes_h5h14_test.mjs
 // bewaakt dat elke beat zijn regel vindt. Maten zijn lokaal aan de plek: f vooruit, s links (m). Samen spelen: elke scène is per speler lokaal (eigen voortgang, #429);
 // de plek is gewoon wereld van de host. Nog niet in beeld bekeken (geen Electron in deze ronde).
 import { MORE_SPECS as S } from './cutscenes_akte1.js';
