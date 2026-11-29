@@ -10,6 +10,7 @@ import { gridItems } from './spatialgrid.js';
 import { closestPointOnSegment } from './util.js';
 import { propKey, isPropBroken } from './breakables.js';
 import { buildingAt } from './tileplace.js';
+import { surfaceHalfWidth } from './elevation.js';
 
 const GRID = 24;
 const OPENING_PAD = 0.4;
@@ -23,13 +24,25 @@ function railingOffset(r) {
 }
 
 // Is the railing of bridge `r` at (x, y) interrupted by another way crossing it?
-function railingOpening(map, r, x, y) {
-  for (const o of map.roadsNear(x, y, 8)) {
+// A way that passes under the span at street level (a quay, a side street) is
+// open over its whole walkable surface, pavements included (#europaweg: the
+// walkers on the pavement under the Europaweg bascule span met the railing and
+// could not go under); a way along the deck keeps the narrow opening, so the
+// railing between two carriageways stays. (tx, ty): the bridge segment's direction.
+const CROSS_MIN = 0.26; // sin of the smallest angle that counts as crossing (15 degrees)
+function railingOpening(map, r, x, y, tx = 0, ty = 0) {
+  for (const o of map.roadsNear(x, y, 9)) {
     if (o === r) continue;
-    const t = (o.width || 3) / 2 + OPENING_PAD;
+    const narrow = (o.width || 3) / 2 + OPENING_PAD;
+    const wide = o.bridge || o.tunnel || (o.z && o.z.some((z) => Math.abs(z) > 0.3)) ? narrow : surfaceHalfWidth(o) + OPENING_PAD;
     const P = o.pts;
     for (let i = 0; i < P.length - 1; i++) {
-      if (closestPointOnSegment(x, y, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]).dist2 < t * t) return true;
+      const d2 = closestPointOnSegment(x, y, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]).dist2;
+      if (d2 < narrow * narrow) return true;
+      if (wide > narrow && d2 < wide * wide) {
+        const ex = P[i + 1][0] - P[i][0], ey = P[i + 1][1] - P[i][1], el = Math.hypot(ex, ey) || 1;
+        if (Math.abs((ex * ty - ey * tx) / el) >= CROSS_MIN) return true;
+      }
     }
   }
   return false;
@@ -65,7 +78,7 @@ export function railingItems(map, r) {
         for (let k = 0; k < n; k++) {
           const t = t0 + 1 + k * 2;
           const x = a[0] + tx * t + nx * off, y = a[1] + ty * t + ny * off;
-          if (buildingAt(map, x, y) || railingOpening(map, r, x, y)) continue;
+          if (buildingAt(map, x, y) || railingOpening(map, r, x, y, tx, ty)) continue;
           // dezelfde regel als cityprops.js generateCell (offLimits): op een
           // rijbaan of naast de straat tekent het celmesh de sectie niet
           if (map.onCarriageway && map.onCarriageway(x, y, -0.4)) continue;
