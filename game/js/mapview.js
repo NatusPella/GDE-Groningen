@@ -50,6 +50,7 @@ import { VILLAGES } from './ommelandlines.js';
 import { ommelandMapSpots } from './ommelandmap.js';
 import { beppeMapSpot } from './beppe_garden.js';
 import { gebiedBestemming, afzetpunt } from './mapgoal.js';
+import { blockedReason } from './cheats.js';
 import { parkMapSpots as voetbalParkSpots } from './voetbalcarrierelive.js'; // #1117: de sportparken in de laag Voetbal
 import { markerVisible } from './featurereveal.js'; // 22-11: Percelen en Te koop staan pas na het verhaal op de kaart
 import { perceelMapSpots, eigenPerceelVlakken, tekenVeldBadge } from './perceelmap.js';
@@ -2673,13 +2674,15 @@ function showCard(world, h, sx, sy) {
     const kleur = Object.fromEntries(kaartRijen(opts, optieRegel, gekozen).map((r) => [r.id, r.color]));
     // 21-11: de reiskeuze is een eigen popup (reisPopupHtml); de plekkaart groeit niet meer
     const sel = opts.find((o) => o.id === gekozen);
+    const reisBlok = sel && sel.ride ? blockedReason(world, { reis: true }) : ''; // niet tijdens een missie of filmpje, met de politie achter je, vanaf het water of in een heli (zoals de sprong, cheats.js)
     const prijs = sel ? (sel.price > 0 ? `€ ${sel.price}` : 'gratis') : '';
     const melding = gast ? GAST_REIS_MELDING
       : !gekozen ? 'Er gaat geen vervoer naar deze plek. Zet een routepunt om er zelf heen te gaan.'
+      : reisBlok ? reisBlok
       : sel && !sel.afford ? (sel.blokkade || 'Je hebt te weinig geld voor deze rit.')
       : (afzetpunt(world.map, { x: h.x, y: h.y }) || {}).melding || ''; // ligt de dichtstbijzijnde straat ver weg, dan zie je dat vooraf (mapgoal.js)
     popup = { naam: it ? it.title : h.name, afstand: formatDistance(d), rijen, gekozen, kleur, gast, melding,
-      reis: gekozen && sel && !gast ? { label: `Reis nu · ${prijs} · ${sel.eta || ''}`.trim(), uitgeschakeld: !sel.afford } : null };
+      reis: gekozen && sel && !gast ? { label: `Reis nu · ${prijs} · ${sel.eta || ''}`.trim(), uitgeschakeld: !sel.afford || !!reisBlok } : null };
     state.reis = { opts, gekozen, lagen: lijnLagen(opts, gekozen), dest: { x: h.x, y: h.y, name: h.name } };
   } else if (stap === 'info') {
     stapHtml = infoHtml(infoRegels({ spot: { x: h.x, y: h.y, name: it ? it.title : h.name }, sub: it ? it.meta : h.sub, afstand: d, fmt: formatDistance }));
@@ -2986,6 +2989,8 @@ function cardAction(world, act) {
     hideCard();
     if (!o || !o.ride) return;
     if (!o.afford) { if (o.blokkade && world.addMessage) world.addMessage(o.blokkade, 3); return; } // uitgeschakeld met een reden (ovopties.js taxiBlokkade)
+    const blok = blockedReason(world, { reis: true });
+    if (blok) { world.addMessage(blok, 3); return; }
     if (world.coopRole === 'client' && world.coopNet) { world.addMessage(ALLEEN_EIGEN_SPEL, 3); return; } // een rit verplaatst alleen zijn eigen figuur, de wereld is van de ander (#388)
     if (closeHandler) closeHandler();
     else closeMap();
