@@ -12,7 +12,8 @@ import { edgeDistance } from './countryfield.js';
 import { roadNetReady } from './roadgraph.js';
 import { isKnockedDown } from './ragdoll.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { decayFactor, profileOf, hintFor } from './signalement.js';
+import { decayFactor, profileOf, hintFor, ON_FOOT_HINT } from './signalement.js';
+import { TIPS, tipOnce } from './policetips.js'; // de uitleg over het kwijtraken komt één keer per speler (29-11)
 import { levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';
 import { makeBeamGeometry, makeBeamMaterial, requestSearchlight } from './nightlights3d.js';
@@ -786,7 +787,11 @@ function updateSearch(dt, world, state, escalated) {
 
   if (stepUnseen(pol, world, dt, p.x, p.y, decayFactor(world.wantedProfile, world))) world.addMessage('Je bent de politie kwijt', 3);
   const hint = pol.searching ? hintFor(world.wantedProfile, world, pol.hinted) : null;
-  if (hint) { pol.hinted = true; world.addMessage(hint, 4); }
+  if (hint) {
+    pol.hinted = true;
+    const t = tipOnce(hint === ON_FOOT_HINT ? TIPS.teVoet : TIPS.oudVoertuig, hint);
+    if (t) world.addMessage(t, 4);
+  }
 }
 
 // --- roadblocks (3+ stars) -------------------------------------------------
