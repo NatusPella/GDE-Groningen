@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { bouwHorecaLagen, HZ_LOD, ATLAS } from './horecazaakmesh.js';
+import { bouwHorecaLagen, HZ_LOD, ATLAS } from './eaterymesh.js';
 import { NAMEN } from './horecanamen.js';
 import { loadHorecazaken, horecazakenLijst } from './horecazaken.js';
 import { pointInPolygon } from './util.js';

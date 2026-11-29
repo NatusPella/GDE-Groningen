@@ -175,7 +175,7 @@ import { buildCanopies, streamCanopies } from './canopies3d.js';
 import { buildPerrons3D } from './perrons3d.js';
 import { initGrass, updateGrass, grassFarColor, grassFarRank } from './grass.js';
 import { initVeldLaag, updateVeldLaag } from './soccerfield3d.js';
-import { initHorecaZaken, updateHorecaZaken } from './horecazaak3d.js';
+import { initHorecaZaken, updateHorecaZaken } from './eatery3d.js';
 import { updateCountryside, countrysideQueued } from './countryside.js';
 import { createTextureWarm } from './texturewarm.js'; // #1354: texturen vooraf naar de GPU, binnen een tijdbudget
 import { collectReady } from './readysensors.js';

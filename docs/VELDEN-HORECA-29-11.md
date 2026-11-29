@@ -13,9 +13,9 @@ Wens van de eigenaar: elk voetbalveld in de provincie ziet eruit als een voetbal
 
 - `game/js/horecanamen.js`: register van 64 verzonnen namen in vier soorten (café, restaurant, snack, ijs); een deterministische keuze per plek, geen dubbele namen binnen 150 m, geen echte merken.
 - `scripts/world/build_horecazaken.mjs` maakt `game/horecazaken.json` uit `facilities.json`, `shopplaces.json` en de horeca-POI's van de stadstegels (1414 zaken): per plek de voordeur op de gevel van het dichtstbijzijnde pand die naar de straat kijkt (anders een vrijstaand paviljoen), de gevelhoek en de naam.
-- `game/js/horecazaak3d.js` en `horecazaakmesh.js`: uithangbord met de naam (een plaat van 8 x 8 vakken), luifel, deur, menubord, ramen die 's avonds gloeien en een terras met tafels en stoelen op vrije grond, binnen 140 m (terras 70 m); drie meshes voor alle zaken samen.
+- `game/js/eatery3d.js` en `eaterymesh.js`: uithangbord met de naam (een plaat van 8 x 8 vakken), luifel, deur, menubord, ramen die 's avonds gloeien en een terras met tafels en stoelen op vrije grond, binnen 140 m (terras 70 m); drie meshes voor alle zaken samen.
 - `horeca.js`: elke zaak heeft een bestelplek (de afstand voor "dubbel" ging van 250 naar 45 m) en de naam bij het bestellen is die van het bord.
-- Audit: `node scripts/world/horecazaken_audit.mjs`. Test: `node scripts/horecazaak_test.mjs`.
+- Audit: `node scripts/world/horecazaken_audit.mjs`. Test: `node scripts/eatery_test.mjs`.
 
 ## Voor en na (gemeten op de wereld van doorspeel-28-11)
 

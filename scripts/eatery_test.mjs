@@ -1,10 +1,10 @@
 // Test van de horecazaken (29-11): het verzonnen naamregister, de zoekfunctie, de geometrie van bord, luifel en terras, en de gevelkeuze van de generator.
-// Gedrag, geen bronregex: uitkomsten van de pure modules (horecanamen.js, horecazaken.js, horecazaakmesh.js) en van scripts/world/build_horecazaken.mjs.
+// Gedrag, geen bronregex: uitkomsten van de pure modules (horecanamen.js, horecazaken.js, eaterymesh.js) en van scripts/world/build_horecazaken.mjs.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { NAMEN, SOORTEN, soortVan, kiesNaam, soortUitBron, isVerzonnen, plekHash } from '../game/js/horecanamen.js';
 import { zetHorecazaken, zaakBij, horecaNaamBij, horecazakenLijst } from '../game/js/horecazaken.js';
-import { bouwHorecaLagen, terrasPlekken, kader, HZ_LOD, ATLAS } from '../game/js/horecazaakmesh.js';
+import { bouwHorecaLagen, terrasPlekken, kader, HZ_LOD, ATLAS } from '../game/js/eaterymesh.js';
 import { ontdubbel, gevelVoor } from './world/build_horecazaken.mjs';
 import * as WT from './lib/worldtiles.mjs';
 import { VERBODEN } from './world/horecazaken_audit.mjs';
@@ -110,4 +110,4 @@ t('game/horecazaken.json: geldige rijen, een naam in het register, een soort die
   for (const z of d.zaken) { assert.equal(z.length, 7); assert.ok(Number.isFinite(z[0]) && Number.isFinite(z[1]) && Number.isFinite(z[2])); assert.equal(SOORTEN[z[4]], soortVan(z[5])); assert.ok(z[3] >= 3 && z[3] <= 14); }
   assert.ok(JSON.stringify(d).length < 60000);
 });
-console.log(`horecazaak_test: ${n} testen OK`);
+console.log(`eatery_test: ${n} testen OK`);

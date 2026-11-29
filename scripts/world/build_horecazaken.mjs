@@ -1,6 +1,6 @@
 // Bouwt game/horecazaken.json: elke echte plek met horeca in de provincie als een zaak met een pand, een voordeur, een gevelrichting en een
 // verzonnen naam uit het register (game/js/horecanamen.js). Een dun aanvullingsbestand naast de tegels (de wereld wordt niet opnieuw gebouwd);
-// game/js/horecazaak3d.js tekent er uithangbord, luifel, menubord en terras bij. Wens van de eigenaar, 29-11.
+// game/js/eatery3d.js tekent er uithangbord, luifel, menubord en terras bij. Wens van de eigenaar, 29-11.
 //
 //   node scripts/world/build_horecazaken.mjs [--world=<wereldmap>] [--uit=game/horecazaken.json] [--check]
 //

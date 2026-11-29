@@ -78,7 +78,7 @@ export function initCountryHoreca(world) {
 
 // What you order and read about happens in a made-up café, the same one
 // every time for this spot (no real business names).
-// (het register staat in horecanamen.js; de zaak in de wereld, horecazaak3d.js, draagt dezelfde naam)
+// (het register staat in horecanamen.js; de zaak in de wereld, eatery3d.js, draagt dezelfde naam)
 function cafeName(h) {
   return horecaNaamBij(h.x, h.y) || naamVan(kiesNaam('cafe', h.x, h.y));
 }

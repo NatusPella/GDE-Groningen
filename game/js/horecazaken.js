@@ -1,5 +1,5 @@
 // De horecazaken van de wereld als gegevens (game/horecazaken.json, scripts/world/build_horecazaken.mjs): laden, zoeken en de verzonnen naam bij een plek.
-// Pure kant, geen DOM en geen THREE: horeca.js vraagt hier de naam van de zaak waar je bestelt, horecazaak3d.js de lijst om te tekenen.
+// Pure kant, geen DOM en geen THREE: horeca.js vraagt hier de naam van de zaak waar je bestelt, eatery3d.js de lijst om te tekenen.
 // Zonder bestand (nog niet geladen of mislukt) geven de functies null terug en kiest de aanroeper zelf een naam uit het register (horecanamen.js).
 import { NAMEN, soortVan, kiesNaam, soortUitBron } from './horecanamen.js';
 

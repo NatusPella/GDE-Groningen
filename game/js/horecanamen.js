@@ -1,6 +1,6 @@
 // Het naamregister van de horecazaken (29-11, wens van de eigenaar: elke echte plek met horeca heeft een zaak met een verzonnen naam).
 // Pure gegevens en regels, geen DOM: 64 verzonnen namen in vier soorten, een vaste volgorde (de index is wat game/horecazaken.json bewaart,
-// de plaat met uithangborden in horecazaak3d.js volgt dezelfde volgorde) en een deterministische keuze per plek. Geen echte merken, bedrijven
+// de plaat met uithangborden in eatery3d.js volgt dezelfde volgorde) en een deterministische keuze per plek. Geen echte merken, bedrijven
 // of personen (constitution 2): de namen zijn grappen over Groningen, geen ketens. Een zaak heet nooit naar de naam in de kaartdata.
 
 export const SOORTEN = ['cafe', 'restaurant', 'snack', 'salon'];

@@ -1904,7 +1904,7 @@
  ],
  "nietCoopRelevant": [
   {
-   "glob": "horecazaak*",
+   "glob": "eatery*",
    "reden": "Wereldlaag van vaste data (game/horecazaken.json, uit OSM): uithangbord, luifel, ramen en terras bij elke echte horecaplek rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk. Wat je er koopt blijft in horeca.js (per speler)."
   },
   {
