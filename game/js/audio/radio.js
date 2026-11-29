@@ -9,8 +9,9 @@
 import { getSettings } from '../settings.js';
 import { isThemeActive } from '../theme.js';
 import { KEYS } from '../storagekeys.js';
-import { MIN_TRACK_S, normalizeTrack, pickTrack, pushHistory, pickJingle, STATION_NAME } from '../musicpick.js';
-import { channelById, channelTracks, recentIds, pushLog } from '../radiochannels.js';
+import { MIN_TRACK_S, normalizeTrack, pushHistory, pickJingle, STATION_NAME } from '../musicpick.js';
+import { channelById, pushLog } from '../radiochannels.js';
+import { pickChannelTrack, createSwitchFade } from '../radioswitch.js';
 import { createMusicWatch } from '../musicwatch.js';
 import * as speech from '../speech.js';
 import { tickCutMusic, cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
@@ -62,23 +63,83 @@ export function setRadioOn(on) {
   radioOn = !!on;
   if (radioOn && !was) freshPick = true;
   // off ends a break without the music; back on goes on with the next record
-  if (!radioOn) { inBreak = false; breakId++; } else if (!was && gmusicStarted && !gmusicHeld && gmusicCurrentEl && gmusicCurrentEl.ended) advanceGmusicQueue();
+  if (!radioOn) { inBreak = false; breakId++; } else if (!was && gmusicStarted && !gmusicHeld && gmusicCurrentEl && gmusicCurrentEl.ended && !channelStale) advanceGmusicQueue();
 }
 export function setRadioProgramme(p) {
   radioProg = p;
 }
-// The chosen channel (radiochannels.js) decides the pool of records. Another channel takes over with the next record (the old
-// channel's queue is dropped and a talk break stops), so you never hear one more record of the channel you left.
+// The chosen channel (radiochannels.js) decides the pool of records. Another channel plays other music at once (29-11): a short
+// crossfade to a record from that channel's pool, never the record that just played (radioswitch.js). While the radio is off, held
+// by a scenario track or asleep, the switch waits (channelStale) and the first thing that comes back is the new channel, never the old record.
 let radioChannelId = 'gmusic';
 const gmusicLog = []; // { id, at (minutes) } for a channel's minutes rule; this session only
+const switchFade = createSwitchFade();
+let switchOldEl = null;
+let channelStale = false;
+const setElGain = (el, v) => { if (el && el.gmusicGain) el.gmusicGain.gain.value = v; };
 export function setRadioChannel(id) {
   if (!id || id === radioChannelId) return;
   radioChannelId = id;
   gmusicQueue = [];
-  if (gmusicStarted && radioOn && !gmusicHeld && gmusicTracks.length) { inBreak = false; breakId++; advanceGmusicQueue(); }
+  if (!gmusicStarted || !gmusicTracks.length) return;
+  channelStale = true;
+  applyStaleChannel();
+}
+// the switch itself, as soon as the radio may play
+function applyStaleChannel() {
+  if (!channelStale || !gmusicStarted || !radioOn || gmusicHeld || gmusicSuspended || !gmusicTracks.length) return;
+  channelStale = false;
+  switchChannelNow();
+}
+function endSwitchFade() {
+  switchFade.abort();
+  const old = switchOldEl;
+  switchOldEl = null;
+  if (old && old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { /* al weg */ } }
+  setElGain(gmusicCurrentEl, 1);
+}
+function switchChannelNow() {
+  endSwitchFade();
+  inBreak = false; breakId++;
+  recordsSinceBreak = 0;
+  const prev = gmusicCurrentEl;
+  const el = nextTrackEl(prev && prev.gmusicTrack ? prev.gmusicTrack.id : null);
+  gmusicQueue = [];
+  gmusicPendingSince = null;
+  const fade = !!prev && prev !== el && !prev.paused && !prev.ended && !!prev.gmusicGain;
+  gmusicCurrentEl = el;
+  gmusicAnnounceOnPlay = true;
+  gmusicRetryAt = 0;
+  try { el.currentTime = 0; } catch (e) { /* not seekable yet */ }
+  if (fade) {
+    switchOldEl = prev;
+    setElGain(el, 0);
+    switchFade.begin(nowSec());
+    el.addEventListener('playing', () => switchFade.newPlaying(nowSec()), { once: true });
+  } else {
+    setElGain(el, 1);
+    if (prev && prev !== el && !prev.paused) prev.pause();
+  }
+  armGmusicQueue();
+  playGmusicCurrent();
+}
+// each frame: the old record fades out while the new one fades in; then the old element stops
+function tickSwitchFade() {
+  if (!switchFade.active()) return;
+  const r = switchFade.step(nowSec());
+  if (!r) return;
+  setElGain(switchOldEl, r.old);
+  setElGain(gmusicCurrentEl, r.next);
+  if (r.done) endSwitchFade();
 }
 export function onRadioBreak(fn) {
   radioBreak = fn;
+}
+// radio.js (radioflow.js): a news bulletin is due, so the record that ends now is followed by a break even if `every` records have not
+// passed yet (a bulletin every 4 to 8 minutes, not only on the programme's own break rhythm)
+let breakWanted = () => false;
+export function setRadioBreakWanted(fn) {
+  breakWanted = typeof fn === 'function' ? fn : () => false;
 }
 export function radioInBreak() {
   return inBreak;
@@ -223,8 +284,12 @@ function wireGmusicEl(el) {
     // #592: bewaar de node op het element. Een weggegooid element met een node blijft anders via de
     // audiograaf hangen (removeAttribute('src') + load() geven hem niet vrij) en elke revive lekt er een.
     const node = ctx.createMediaElementSource(el);
-    node.connect(musicBus);
+    // een eigen gain per element: de crossfade bij een zenderwissel draait het oude nummer zacht uit en het nieuwe in
+    const g = ctx.createGain();
+    node.connect(g);
+    g.connect(musicBus);
     el.gmusicNode = node;
+    el.gmusicGain = g;
   } catch (e) { /* geen graaf: dan speelt dit element gewoon zonder node */ }
   el.addEventListener('ended', onGmusicEnded);
   // a stub or silent file is no record: never picked again, and if it is the current one, on to the next
@@ -242,7 +307,9 @@ function wireGmusicEl(el) {
 function discardGmusicEl(el) {
   if (!el || !el.gmusicNode) return;
   try { el.gmusicNode.disconnect(); } catch (e) { /* al los */ }
+  try { if (el.gmusicGain) el.gmusicGain.disconnect(); } catch (e) { /* al los */ }
   el.gmusicNode = null;
+  el.gmusicGain = null;
 }
 
 // one element per jingle, reused: a fresh one per cycle stayed wired to the
@@ -277,17 +344,13 @@ function randomAmbientJingleEl(chance = 1) {
 
 // the next record from the programme's pool
 let freshPick = false; // radio just switched on: new records first (musicpick.js NIEUW)
-function nextTrackEl() {
+function nextTrackEl(excludeId = null) {
   const good = gmusicTracks.filter((x) => !x.gmusicBad);
   const tracks = (good.length ? good : gmusicTracks).map((el) => el.gmusicTrack);
-  // a channel of its own plays from its own pool (no borrowing); if that pool is too small it falls back to the G-Music programme
-  const z = channelById(radioChannelId);
-  const own = z && !z.schedule ? channelTracks(z, tracks) : null;
   const nowMin = nowSec() / 60;
-  const t = pickTrack(tracks, gmusicHistory, {
-    station: radioProg.music, hour: musicHour, fresh: freshPick,
-    pool: own && own.length >= z.minPool ? own : null, avoid: z ? recentIds(gmusicLog, nowMin, z.minMinutes) : null,
-  });
+  // one rule for the pick (radioswitch.js): a channel of its own plays from its own pool (no borrowing; too small a pool falls back
+  // to the G-Music programme), its own history, and never the record named in excludeId
+  const t = pickChannelTrack({ channelId: radioChannelId, tracks, history: gmusicHistory, log: gmusicLog, nowMin, station: radioProg.music, hour: musicHour, fresh: freshPick, excludeId });
   freshPick = false;
   const el = gmusicTracks.find((x) => x.gmusicTrack === t) || gmusicTracks[0];
   pushLog(gmusicLog, el.gmusicTrack.id, nowMin);
@@ -305,7 +368,8 @@ function buildGmusicCycle() {
 function onGmusicEnded(e) {
   if (e.target !== gmusicCurrentEl) return;
   if (!e.target.gmusicJingleKey) recordsSinceBreak++;
-  if (radioBreak && radioOn && !gmusicHeld && recordsSinceBreak >= radioProg.every) {
+  if (radioBreak && radioOn && !gmusicHeld && (recordsSinceBreak >= radioProg.every || breakWanted())) {
+    const records = recordsSinceBreak;
     recordsSinceBreak = 0;
     inBreak = true;
     const id = ++breakId;
@@ -313,7 +377,7 @@ function onGmusicEnded(e) {
       if (id !== breakId || !inBreak) return;
       inBreak = false;
       advanceGmusicQueue();
-    });
+    }, records);
     return;
   }
   advanceGmusicQueue();
@@ -385,6 +449,7 @@ function advanceGmusicQueue() {
     if (!gmusicTracks.length) return;
     gmusicQueue = buildGmusicCycle();
   }
+  if (switchFade.active()) endSwitchFade();
   const prevEl = gmusicCurrentEl;
   // a jingle never talks over a voice: skip it and go straight on with music
   const noJingle = () => !speech.radioMayTalk() || !radioProg.jingles;
@@ -392,6 +457,7 @@ function advanceGmusicQueue() {
   if (gmusicQueue[0].gmusicJingleKey && noJingle() && gmusicTracks.length) gmusicQueue = [nextTrackEl()];
   const el = gmusicQueue.shift();
   gmusicCurrentEl = el;
+  setElGain(el, 1);
   if (prevEl && prevEl !== el && !prevEl.paused) prevEl.pause();
   try { el.currentTime = 0; } catch (e) { /* not seekable yet */ }
   gmusicAnnounceOnPlay = true;
@@ -476,9 +542,13 @@ export function updateGMusic(dt, world) {
   } else if (!scene && gmusicHeld) {
     gmusicHeld = false;
     gmusicRetryAt = 0;
+    // another channel was picked while it was held: the new channel starts, not the old record
+    if (channelStale) applyStaleChannel();
     // switched off between two records (or in a break): on with the next one
-    if (gmusicCurrentEl && gmusicCurrentEl.ended) { if (!inBreak) advanceGmusicQueue(); } else playGmusicCurrent();
+    else if (gmusicCurrentEl && gmusicCurrentEl.ended) { if (!inBreak) advanceGmusicQueue(); } else playGmusicCurrent();
   }
+  applyStaleChannel();
+  tickSwitchFade();
 }
 
 // De tab gaat naar de achtergrond of komt terug (visibilitychange in audio.js):
