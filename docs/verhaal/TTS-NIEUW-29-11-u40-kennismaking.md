@@ -1,6 +1,6 @@
 # TTS-NIEUW 29-11: kennismaking (40-uurbrief)
 
-Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verhaal/nieuw/09-script-u40-kennismaking.md, bron game/js/u40_kennismaking_data.js). De regels staan in script.json als alleen-tekst tot de coördinator ze laat inspreken en de baseline van de spraakdekking terugzet. De telefoonregels (lead en done) van de 25 stappen zijn stil (silent) en hoeven geen opname.
+Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verhaal/nieuw/09-script-u40-kennismaking.md, bron game/js/u40_kennismaking_data.js; gegenereerd door scripts/u40_script_export.mjs). De regels staan in script.json als alleen-tekst tot de coördinator ze laat inspreken en de baseline van de spraakdekking terugzet. De telefoonregels (lead en done) van de 25 stappen zijn stil (silent) en hoeven geen opname.
 
 ## h3x-pakketten Vier bestellingen en geen bezorger
 
@@ -18,13 +18,13 @@ Nieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verha
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3x-soep#1 | Oma Trijntje | Jong, de soep is klaar en mijn benen zeggen nee. | warm, nuchter |
-| h3x-soep#2 | Tessa | Oma, u fietst elke dag. | vlot, ad rem |
-| h3x-soep#3 | Oma Trijntje | Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand. | warm, nuchter |
+| h3x-soep#1 | Beppe | Tessa, de soep is klaar en mijn benen zeggen nee. | warm, nuchter |
+| h3x-soep#2 | Tessa | Beppe, je fietst elke dag. | vlot, ad rem |
+| h3x-soep#3 | Beppe | Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand. | warm, nuchter |
 | h3x-soep#4 | Tammo | Soep op een fiets knoeit. | droog, kort |
-| h3x-soep#5 | Oma Trijntje | Dan rij je als een Fries met een volle kan. Langzaam en trots. | warm, nuchter |
+| h3x-soep#5 | Beppe | Dan rij je als een Fries met een volle kan. Langzaam en trots. | warm, nuchter |
 | h3x-soep#6 | Tessa | Hoeveel adressen zijn het? | vlot, ad rem |
-| h3x-soep#7 | Oma Trijntje | Genoeg. Eet daarna je krentjebrij. | warm, nuchter |
+| h3x-soep#7 | Beppe | Genoeg. Eet daarna een boterham. | warm, nuchter |
 
 ## h3x-dobbe Dobbe is ziek, of doet alsof
 

@@ -281,8 +281,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-soep: Soep per fiets** (activiteit; speler-protagonist Tammo)
 
 - **h3x-soep** BUITEN – STAD, DE NOORDERHAVEN – DAG · Soep per fiets · cutscene of gespeeld in de missie
-  - overdag. Oma Trijntje staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
-  - praat: Oma Trijntje, Tessa, Tammo
+  - overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Beppe, Tessa, Tammo
 
 **Sequentie h3x-soepronde: De soepronde** (activiteit; speler-protagonist Tammo)
 
@@ -1497,7 +1497,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jelle Terpstra | 5 | 15 | 12 | 8 | 15 | 4 |
 | Rikus | 10 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
-| Oma Trijntje | 2 | 4 | 1 | 5 | 10 | 1 |
+| Oma Trijntje | 1 | 4 | 1 | 5 | 10 | 1 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
@@ -1505,9 +1505,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Kapitein Klaas |  | 9 |  | 1 | 1 | 2 |
 | Geesje |  | 5 |  | 1 | 3 | 3 |
 | Willemien |  |  |  |  |  | 12 |
+| Beppe | 3 | 2 | 1 | 1 | 3 |  |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
-| Beppe | 2 | 2 | 1 | 1 | 3 |  |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |

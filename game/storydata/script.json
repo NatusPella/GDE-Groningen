@@ -31156,13 +31156,13 @@
    "step": "h3x-soep",
    "kind": "key",
    "regie": [
-    "overdag. Oma Trijntje staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Jong, de soep is klaar en mijn benen zeggen nee.",
+     "speaker": "Beppe",
+     "key": "beppe",
+     "text": "Tessa, de soep is klaar en mijn benen zeggen nee.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -31170,15 +31170,15 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Oma, u fietst elke dag.",
+     "text": "Beppe, je fietst elke dag.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
      "voice": "Anita"
     },
     {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
+     "speaker": "Beppe",
+     "key": "beppe",
      "text": "Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand.",
      "tag": "NIEUW",
      "channel": "stem",
@@ -31193,8 +31193,8 @@
      "textOnly": true
     },
     {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
+     "speaker": "Beppe",
+     "key": "beppe",
      "text": "Dan rij je als een Fries met een volle kan. Langzaam en trots.",
      "tag": "NIEUW",
      "channel": "stem",
@@ -31210,9 +31210,9 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Genoeg. Eet daarna je krentjebrij.",
+     "speaker": "Beppe",
+     "key": "beppe",
+     "text": "Genoeg. Eet daarna een boterham.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true

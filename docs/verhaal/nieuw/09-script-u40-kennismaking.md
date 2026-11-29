@@ -13,14 +13,14 @@ TESSA: En wat krijgen we ervoor? [NIEUW]
 SJABBE: Wat de klant geeft. Rij rustig, de bak staat niet vast. [NIEUW]
 
 ## [h3x-soep] Soep per fiets – Stad, de Noorderhaven – te voet
-(regie: overdag. Oma Trijntje staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
-OMA TRIJNTJE: Jong, de soep is klaar en mijn benen zeggen nee. [NIEUW]
-TESSA: Oma, u fietst elke dag. [NIEUW]
-OMA TRIJNTJE: Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand. [NIEUW]
+(regie: overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+BEPPE: Tessa, de soep is klaar en mijn benen zeggen nee. [NIEUW]
+TESSA: Beppe, je fietst elke dag. [NIEUW]
+BEPPE: Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand. [NIEUW]
 TAMMO: Soep op een fiets knoeit. [NIEUW]
-OMA TRIJNTJE: Dan rij je als een Fries met een volle kan. Langzaam en trots. [NIEUW]
+BEPPE: Dan rij je als een Fries met een volle kan. Langzaam en trots. [NIEUW]
 TESSA: Hoeveel adressen zijn het? [NIEUW]
-OMA TRIJNTJE: Genoeg. Eet daarna je krentjebrij. [NIEUW]
+BEPPE: Genoeg. Eet daarna een boterham. [NIEUW]
 
 ## [h3x-dobbe] Dobbe is ziek, of doet alsof – Stad, de Vismarkt – te voet
 (regie: overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
