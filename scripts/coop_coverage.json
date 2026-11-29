@@ -1166,7 +1166,7 @@
    "modules": [
     "areamood",
     "lightcurve",
-    "windlight"
+    "turbinebeacon"
    ],
    "eigenaar": "lokaal",
    "gast": "Alleen beeld: elke speler ziet de lucht van de plek van het eigen beeld, afgeleid van de gedeelde klok en het gedeelde weer; er gaat niets over het net.",
@@ -1175,7 +1175,7 @@
    "test": [
     "scripts/areamood_test.mjs",
     "scripts/lightcurve_test.mjs",
-    "scripts/windlight_test.mjs"
+    "scripts/turbinebeacon_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

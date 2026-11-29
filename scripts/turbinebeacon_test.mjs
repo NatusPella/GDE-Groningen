@@ -1,11 +1,11 @@
-// The red light on every wind turbine (windlight.js, farprops.js): a lamp on the nacelle at hub height,
+// The red light on every wind turbine (turbinebeacon.js, farprops.js): a lamp on the nacelle at hub height,
 // one clock for all turbines (40 flashes a minute, 0.6 s on), strong at night and soft by day, visible far
 // beyond the model (a minimum angular size), and no PointLight or extra draw per turbine.
-//   node scripts/windlight_test.mjs
+//   node scripts/turbinebeacon_test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as W from '../game/js/windlight.js';
+import * as W from '../game/js/turbinebeacon.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0, fails = 0;

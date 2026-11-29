@@ -10,7 +10,7 @@ import { hoofdspeler } from './players.js';
 import {
   WIND_LIGHT_PERIOD, WIND_LIGHT_ON, WIND_LIGHT_EDGE, WIND_LIGHT_MIN_ANGLE, WIND_LIGHT_NEAR_R,
   windLightLevel, windLightPosition,
-} from './windlight.js';
+} from './turbinebeacon.js';
 
 // The tall things of the province past the detail radius: wind turbines and
 // pylons at the places OSM has them (the land file of the tile build,
@@ -30,7 +30,7 @@ const R_TALL = 5200;
 const WIND_YAW = -Math.PI / 4; // rotors face the south-west wind
 const RESCAN_M = 220;
 
-const U = { uFarR: { value: 900 }, uTime: { value: 0 }, uCapT: { value: 0.5 }, uFarMulT: { value: 14 }, uFadeT: { value: 1 }, uPhase: { value: 0 }, uLightLvl: { value: 0.3 } };
+const U = { uFarR: { value: 900 }, uTime: { value: 0 }, uCapT: { value: 0.5 }, uFarMulT: { value: 14 }, uFadeT: { value: 1 }, uPhase: { value: 0 }, uLightLvl: { value: 0.25 } };
 
 const D = { turbines: [], pylons: [], spans: [], cell: new Map() };
 const CELL = 500;
@@ -99,7 +99,7 @@ float wlK = wlA * wlB * uLightLvl * uFadeT;
 if (wlK < 0.004) discard;
 gl_FragColor = vec4(mix(vec3(1.0, 0.1, 0.05), vec3(1.0, 0.55, 0.4), wlCore * 0.6) * wlK * 1.6, 1.0);`);
   };
-  m.customProgramCacheKey = () => 'farprops-windlight';
+  m.customProgramCacheKey = () => 'farprops-beacon';
   return m;
 }
 
