@@ -1909,6 +1909,7 @@
   }
  ],
  "nietCoopRelevant": [
+  { "glob": "controlsituation", "reden": "Treinbediening (29-11): pure ontdendering van de lokale besturingssituatie en invoerbron van dit apparaat; geen wereldstate en geen netwerkbericht, een gast ziet er niets van." },
   { "glob": "flightview", "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht." },
   {
    "glob": "fansjaal",

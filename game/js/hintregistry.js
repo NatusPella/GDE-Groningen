@@ -45,6 +45,9 @@ export const SCREENS = Object.freeze({
   // het vliegtuig (29-11, ontspannen modus): gas en bochten op de linkerstick, neus op en neer op de knoppen; kleppen en gestel
   // regelt de kist zelf. Skip is hier de uitleg van de eerste vlucht (planeassist.js).
   vliegen: { ctx: 'plane', touchCtx: 'plane', actions: [A('extra', 'WASD', 'gas en bochten'), A('extra', 'SPATIE', 'neus omhoog'), A('extra', 'CTRL', 'neus omlaag'), A('extra', 'SHIFT', 'remmen op de baan'), A('info', 'BACKSPACE', 'uitleg overslaan')] },
+  // de machinist-cabine (29-11, melding eigenaar: de besturing wisselde steeds): dezelfde acht acties op elke invoersoort, in één vaste
+  // situatie ('train') tot uitstappen (controlsituation.js). Uitstappen is bevestigen, de dienst stoppen is terug.
+  treinrit: { ctx: 'train', touchCtx: 'train', actions: [A('extra', 'W', 'gas'), A('extra', 'S', 'rem'), A('extra', 'SPATIE', 'noodrem'), A('extra', 'K', 'waak'), A('extra', 'O', 'deuren'), A('extra', 'H', 'claxon'), A('confirm', 'E', 'uitstappen')] },
   samenvraag: { ctx: 'coopvraag', touchCtx: 'coopvraag', actions: [A('confirm', 'J', 'ja'), A('back', 'N', 'nee')] },
   eindkaart: { ctx: 'menu', touchCtx: 'menu', actions: [OK('verder')] },
 });

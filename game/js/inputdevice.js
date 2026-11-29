@@ -9,6 +9,8 @@
 // niet als toetsenbord. De beslisregel is puur en getest in
 // scripts/inputdevice_test.mjs.
 
+import { createDeviceGate } from './controlsituation.js';
+
 export const DEVICES = ['kb', 'pad', 'touch'];
 // zo ver moet de muis bewegen (px) voordat het telt als echte muisinvoer
 export const MOUSE_MOVE_MIN = 6;
@@ -27,6 +29,10 @@ export function deviceFor(evt) {
 }
 
 let device = 'kb';
+// 29-11: een muisbeweging of wiel (geen toets of klik) haalt de pad-glyphs niet weg zolang het pad net invoer gaf (controlsituation.js)
+const gate = createDeviceGate();
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+export function notePadActivity(now = nowMs()) { gate.pad(now); }
 const listeners = new Set();
 
 export function getDevice() { return device; }
@@ -63,7 +69,7 @@ export function initInputDevice(target = typeof window !== 'undefined' ? window 
   inited = true;
   paintDoc = doc;
   paint(doc);
-  const note = (evt) => { const d = deviceFor(evt); if (d) noteDevice(d); };
+  const note = (evt) => { const d = deviceFor(evt); if (d === 'kb' && !gate.allowKeyboard(nowMs(), { soft: evt.type === 'move' || evt.type === 'wheel' })) return; if (d) noteDevice(d); };
   target.addEventListener('keydown', (e) => note({ type: 'key', trusted: e.isTrusted, synthetic: !!e.__gde }), true);
   target.addEventListener('mousedown', (e) => note({ type: 'mouse', trusted: e.isTrusted, pointerType: e.pointerType }), true);
   target.addEventListener('wheel', (e) => note({ type: 'wheel', trusted: e.isTrusted }), { capture: true, passive: true });
