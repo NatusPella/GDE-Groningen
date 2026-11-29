@@ -144,9 +144,10 @@ export function selectChannel(id, { announce: show = true, auto = false, groep =
   if (!on && !auto && !groep) setRadio(true, { announce: false });
   if (was !== id) {
     R.done = null; R.queue = []; hideSub();
+    // first the channel's programme (its pool), then the channel: the switch picks its record from the new programme, not the old one
+    if (world) { prog = programmeFor(z, world.clock); setRadioProgramme(prog); }
     setRadioChannel(id);
     hudRadio.at = world ? world.time : 0;
-    if (world) { prog = programmeFor(z, world.clock); setRadioProgramme(prog); }
     if (show) { if (world) channelNotice(world, z, true); announceChannel(z); }
   }
   if (!groep && groupHook.deel) { try { groupHook.deel(id); } catch (e) { /* de zender delen is een extraatje */ } }
@@ -258,9 +259,9 @@ function checkNewChannels(w) {
   const target = !vehState.kind && channelId === DEFAULT_CHANNEL && wanted !== DEFAULT_CHANNEL && open.includes(wanted) ? wanted : validChannel(channelId, open);
   if (target !== channelId) {
     channelId = target;
-    setRadioChannel(channelId);
     prog = programmeFor(channelById(channelId), w.clock);
     setRadioProgramme(prog);
+    setRadioChannel(channelId);
   }
 }
 
@@ -275,6 +276,7 @@ export function applyRadioSave(v) {
 export function setRadio(value, { announce: show = true } = {}) {
   on = !!value;
   if (!on) { R.done = null; R.queue = []; playing = false; setRadioOn(false); hideSub(); }
+  else if (!playing) { playing = true; setRadioOn(true); } // meteen aan: een zenderkeuze bij een uitgezette radio start dan de nieuwe zender
   if (show && world) announce(world);
   return on;
 }
