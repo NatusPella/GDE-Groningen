@@ -3,7 +3,7 @@ import { pubStaticKey } from './pubstatic.js';
 import { dijkPrijs } from './ringrace.js';
 import { assistTime } from './assistlive.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, scaleTimeLimit, scaleIncome, storyModeOn } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
+import { cleanDifficulty, scaleTarget, scaleTimeLimit, scaleIncome, storyModeOn } from './difficulty.js'; // #800: de stand schaalt missietijden en vensters
 import { missionStats, fmtTime, failureStats } from './missionstats.js';
 import { eggSpeedKmh, eggLimitKmh, eggSpeedLoss, eggSpeedWarning, eggFailText } from './eggspeed.js';
 import { createMissionLanes } from './missionlanes.js';
@@ -1522,13 +1522,13 @@ function startMission(world, def) {
     chainState().soloHold = true;
   }
   if (def.type === 'stunt') {
-    startStunt(world, def.stunt);
+    startStunt(world, stuntOpts(def));
     bringHeroCar(world, def);
   } else if (def.type === 'deliver' && def.start.road) {
     chainState().vehicle = spawnMissionCar(world, def);
     world.vehicles.push(chainState().vehicle);
     // M01 of the new arc: the stunt first, in the bakkie, then the delivery
-    if (def.stunt) { startStunt(world, def.stunt); chainState().stuntPhase = true; }
+    if (def.stunt) { startStunt(world, stuntOpts(def)); chainState().stuntPhase = true; }
   } else if (def.type === 'boat') {
     chainState().vehicle = spawnMissionBoat(def, world.map);
     world.vehicles.push(chainState().vehicle);
@@ -1680,6 +1680,14 @@ function playMoment(world, m) {
   if (staged && v) v.speed *= 0.3;
   if (!staged) world.addMessage(m.text, 4.5, { kind: 'missie' });
   if (m.talk && storyDataReady()) playTalk(talkLines(m.talk.ids), { id: 'moment', delay: 0.8 });
+}
+
+// De stunt van deze missie met de moeilijkheid van de save: het doel schaalt mee (ontspannen minder, uitdagend meer, op 50 afgerond)
+// en het niveau gaat mee voor de straf en de reeks (stuntscore.js).
+function stuntOpts(def) {
+  const niveau = cleanDifficulty(getSettings().difficulty);
+  const target = def.stunt.target ? Math.round(scaleTarget(def.stunt.target, niveau, false) / 50) * 50 : def.stunt.target;
+  return { ...def.stunt, target, niveau };
 }
 
 // M01's stunt part: the Grote Markt scene when the bakkie arrives, the pair talking while it goes on,

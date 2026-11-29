@@ -18,16 +18,14 @@ import { showStuntHud, hideStuntHud, updateStuntHud, stuntPopup } from './stunth
 import { onPropBreak, propsInRadius, isPropBroken } from './breakables.js';
 import { stuntPunten } from './omverrules.js';
 import { groepsActeurs } from './stagegroep.js';
+import { rulesFor, newStuntScore, addScore, comboLeft, scratchHit, personHit, driftTick, nearMissPoints, slalomPoints, availablePoints } from './stuntscore.js';
 
 let sceneMod = null;
 import('./scene3d.js').then((m) => { sceneMod = m; }).catch(() => {});
 
-const COMBO_S = 4;
-const COMBO_MAX = 5;
-const NEAR_MISS = 50;
-const DRIFT_PER_S = 80;
-const FLOCK = 150;
-const SPRAY = 400;
+// De getallen (reeks, drift, slalom, kras, mens) staan in stuntscore.js; hier alleen wat bij de plek hoort.
+const PERSON_NEAR_M = 7;      // een mens die omver ligt telt als geraakt als jouw wagen binnen zoveel meter is
+const SLALOM_SEEN_M = 3.4;    // binnen deze afstand houden we per rekwisiet de kortste doorgang bij
 
 // Samen spelen (#525): the riders of the group who are in a car on the square. Whoever of the group
 // scores, scores for the evening; with one player this is the body of this device, exactly as before
@@ -51,8 +49,6 @@ const EXTRA = [
 ];
 KINDS.push(...EXTRA);
 const SAY_COMBO = ['Combo!', 'Chat gaat los!', 'Dik feest!'];
-// the target never asks more than this share of what the square holds, combos not counted
-const REACH_SHARE = 0.55;
 const LATE_HINT_S = 30;
 
 let run = null;
@@ -96,15 +92,10 @@ function disposeGroup(g) {
 }
 
 // label: the popup's word ("parasol"); say: also a card, for the rare moments
-function addPoints(w, pts, label, say = null) {
+function addPoints(w, pts, label, say = null, opts = undefined) {
   const R = run;
-  const now = w.time;
   const was = R.combo;
-  R.combo = now - R.lastAt < COMBO_S ? Math.min(COMBO_MAX, R.combo + 1) : 1;
-  R.lastAt = now;
-  const got = Math.round(pts * R.combo);
-  R.score += got;
-  R.events++;
+  const got = addScore(R, R.rules, w.time, pts, opts);
   stuntPopup(`+${got} ${label}`);
   if (R.combo > was && R.combo > 1) stuntPopup(`reeks x${R.combo}`, 'combo');
   if (say) w.addMessage(say, 2.2, { kind: 'missie', key: 'stunt' });
@@ -114,14 +105,16 @@ function addPoints(w, pts, label, say = null) {
 // opts: { center: {x, y}, radius, target, shield }. shield: the health floor
 // of the car during the stunt (#914: Berend's bakkie wrecked too fast on the
 // square, so the evening ends in a fail instead of a score).
-export function startStunt(w, { center, radius = 45, target = 1500, shield = 0 } = {}) {
+// regels: het profiel van stuntscore.js ('legacy' = H3, 'm01' = Berends bakkie); niveau: de moeilijkheid van deze save.
+export function startStunt(w, { center, radius = 45, target = 1500, shield = 0, regels = 'legacy', niveau = 'standaard' } = {}) {
   stopStunt(w);
   const scene = sceneMod && sceneMod.getScene && sceneMod.getScene();
   const group = new THREE.Group();
   group.name = 'stuntavond';
   if (scene) scene.add(group);
   const id = ++seq;
-  run = { center, radius, target, shield: Math.max(0, Number(shield) || 0), shielded: false, score: 0, combo: 1, lastAt: -99, saidCombo: 0, events: 0, broken: 0, flocks: new Set(), props: [], group, drift: 0, near: new WeakSet(), unlisten: null, sprayed: false, sprayT: 0, truck: null };
+  const rules = rulesFor(regels, niveau);
+  run = { ...newStuntScore(), rules, center, radius, target, shield: Math.max(0, Number(shield) || 0), shielded: false, saidCombo: 0, broken: 0, flocks: new Set(), props: [], group, near: new WeakSet(), hp: new WeakMap(), hitPeds: new WeakSet(), passed: new Set(), seen: new Map(), unlisten: null, sprayed: false, sprayT: 0, truck: null, scratchSaid: false };
   // the props for the evening, on open ground round the square
   // open ground (isOpenSpot knows the footprints), not hard against a wall, and not inside another prop. Until #392 this also asked
   // for no building within 0.8 m by bounding box, which is never true on the Grote Markt: the evening's own props never stood there.
@@ -130,7 +123,9 @@ export function startStunt(w, { center, radius = 45, target = 1500, shield = 0 }
   let k = 0;
   for (const spec of KINDS) {
     let placed = 0;
-    for (let tries = 0; placed < spec.n && tries < spec.n * 12; tries++) {
+    const want = (rules.counts && rules.counts[spec.kind]) ?? spec.n;
+    const pts = (rules.breakPts && rules.breakPts[spec.kind]) ?? spec.pts;
+    for (let tries = 0; placed < want && tries < want * 12; tries++) {
       const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * (radius - 8);
       const x = center.x + Math.cos(a) * r, y = center.y + Math.sin(a) * r;
       if (!open(x, y) || run.props.some((p) => Math.hypot(p.x - x, p.y - y) < 2.5)) continue;
@@ -145,10 +140,10 @@ export function startStunt(w, { center, radius = 45, target = 1500, shield = 0 }
           mesh.visible = false;
           if (!run || run.group !== group) return;
           run.broken++;
-          addPoints(w, spec.pts, spec.label);
+          addPoints(w, pts, spec.label);
         },
       });
-      if (addProp(p)) { run.props.push(p); placed++; } else { group.remove(mesh); disposeGroup(mesh); }
+      if (addProp(p)) { p.stuntKind = spec.kind; run.props.push(p); placed++; } else { group.remove(mesh); disposeGroup(mesh); }
     }
   }
   // the council's water truck, parked at the edge of the terrace
@@ -164,8 +159,10 @@ export function startStunt(w, { center, radius = 45, target = 1500, shield = 0 }
     run.truck = v;
     run.truckHp = v.health;
   }
-  const avail = run.props.reduce((n, p) => n + KINDS.find((q) => q.kind === p.kind).pts, 0) + (run.truck ? SPRAY : 0);
-  if (avail && run.target > avail * REACH_SHARE) run.target = Math.max(500, Math.floor((avail * REACH_SHARE) / 50) * 50);
+  const placedCount = {};
+  for (const p of run.props) placedCount[p.kind] = (placedCount[p.kind] || 0) + 1;
+  const avail = availablePoints(rules, placedCount, Object.fromEntries(KINDS.map((q) => [q.kind, q.pts]))) + (run.truck ? rules.spray : 0);
+  if (avail && run.target > avail * rules.reachShare) run.target = Math.max(500, Math.floor((avail * rules.reachShare) / 50) * 50);
   w.stuntSafe = { x: center.x, y: center.y, r: radius + 25 };
   // the square's own street furniture counts too, not only what the evening put out (#392)
   const mine = run;
@@ -174,9 +171,10 @@ export function startStunt(w, { center, radius = 45, target = 1500, shield = 0 }
     const s = stuntPunten(p.kind);
     if (!s || Math.hypot(p.x - center.x, p.y - center.y) > radius + 10) return;
     mine.broken++;
-    addPoints(w, s.pts, s.label);
+    addPoints(w, Math.max(1, Math.round(s.pts * mine.rules.cityScale)), s.label);
   });
-  showStuntHud(run.target, [], { legenda: KINDS.slice(0, 3).map((k) => ({ icoon: k.kind, label: k.label, waarde: '+' + k.pts })) }); // #987: puntenlegenda in het paneel
+  const legPts = (k) => (rules.slalom && rules.slalom.pts[k.kind]) ?? (rules.breakPts && rules.breakPts[k.kind]) ?? k.pts;
+  showStuntHud(run.target, [], { brief: rules.brief, legenda: KINDS.slice(0, 3).map((k) => ({ icoon: k.kind, label: k.label, waarde: '+' + legPts(k) })) }); // #987: puntenlegenda in het paneel
   return true;
 }
 
@@ -201,16 +199,27 @@ export function stopStunt(w) {
 export function updateStunt(dt, w, timeLeft = Infinity) {
   const R = run;
   if (!R) return null;
-  updateStuntHud(dt, { score: R.score, target: R.target, combo: R.combo, comboLeft: Math.max(0, 1 - (w.time - R.lastAt) / COMBO_S), timeLeft }, isCinematicActive());
+  updateStuntHud(dt, { score: R.score, target: R.target, combo: R.combo, comboLeft: comboLeft(R, R.rules, w.time), timeLeft }, isCinematicActive());
   if (!R.lateHint && timeLeft <= LATE_HINT_S && R.score < R.target) {
     R.lateHint = true;
-    w.addMessage(`Nog ${R.target - R.score} punten in ${LATE_HINT_S} seconden! Parasols, tafels en bankjes leveren het meest op.`, 4, { kind: 'missie', key: 'stunt-late' });
+    w.addMessage(`Nog ${R.target - R.score} punten in ${LATE_HINT_S} seconden! ${R.rules.slalom ? "Scheer schoon langs parasols en kliko's voor de meeste punten." : 'Parasols, tafels en bankjes leveren het meest op.'}`, 4, { kind: 'missie', key: 'stunt-late' });
   }
   // Samen spelen (#525): the stunt reads the group. A guest in a car on the square scores the same
   // way the host does; with one player this is the body of this device, exactly as before.
   let drifting = false;
-  for (const actor of stuntRijders(w)) {
+  const rijders = stuntRijders(w);
+  const rules = R.rules;
+  for (const actor of rijders) {
     const v = actor.inVehicle;
+    // een kras (M01): de gezondheid van de bakkie zakte sinds vorig beeld; vóór de vloer hieronder gemeten
+    const hpBefore = R.hp.get(v);
+    if (rules.scratch && hpBefore !== undefined && v.health < hpBefore) {
+      const lost = scratchHit(R, rules, w.time, hpBefore - v.health);
+      if (lost !== null) {
+        if (lost) stuntPopup(`-${lost} kras`, 'bad');
+        if (!R.scratchSaid) { R.scratchSaid = true; w.addMessage('Een kras. Berend telt mee. Rustig en precies.', 3.5, { kind: 'missie', key: 'stunt-kras' }); }
+      }
+    }
     // #914: de bakkie mag rook, maar niet total loss: een vloer op de schade
     // tijdens de stunt, met één keer uitleg. De missie faalt niet meer op een
     // paar paaltjes en stoepranden.
@@ -222,6 +231,7 @@ export function updateStunt(dt, w, timeLeft = Infinity) {
         w.addMessage('De bakkie rookt en tikt, maar Berend heeft hem nog niet afgeschreven. Rustig aan.', 4, { kind: 'missie', key: 'stunt-schade' });
       }
     }
+    R.hp.set(v, v.health);
     // drifting through the square
     const slip = Math.hypot(v.driftX || 0, v.driftY || 0);
     if (slip > 2.2 && Math.abs(v.speed) > 6) drifting = true;
@@ -230,20 +240,48 @@ export function updateStunt(dt, w, timeLeft = Infinity) {
       for (const ped of w.pedestrians) {
         if (ped.state === 'dead' || ped.ragdoll || R.near.has(ped)) continue;
         const d = Math.hypot(ped.x - v.x, ped.y - v.y);
-        if (d < 3.2 && d > 1.6) { R.near.add(ped); addPoints(w, NEAR_MISS, 'rakelings'); }
+        if (d < 3.2 && d > 1.6) {
+          R.near.add(ped);
+          const got = nearMissPoints(R, rules, w.time);
+          if (got) stuntPopup(`+${got} rakelings`);
+        }
+      }
+    }
+    // een mens geraakt (M01: "mensen kosten je punten"): wie omver ligt terwijl jouw wagen er vlakbij is
+    if (rules.person) {
+      for (const ped of w.pedestrians) {
+        if (!(ped.koUntil > w.time) || R.hitPeds.has(ped)) continue;
+        if (Math.hypot(ped.x - v.x, ped.y - v.y) > PERSON_NEAR_M || Math.abs(v.speed) < 1.5) continue;
+        R.hitPeds.add(ped);
+        const lost = personHit(R, rules, w.time);
+        if (lost) stuntPopup(`-${lost} mens`, 'bad');
+      }
+    }
+    // slalom (M01): schoon langs een rekwisiet zonder aan te raken; telt pas als je het weer achter je hebt
+    if (rules.slalom) {
+      for (const p of R.props) {
+        if (R.passed.has(p)) continue;
+        const d = Math.hypot(p.x - v.x, p.y - v.y);
+        if (d < SLALOM_SEEN_M) { const m = R.seen.get(p); if (m === undefined || d < m) R.seen.set(p, d); }
+        else if (R.seen.has(p)) {
+          const min = R.seen.get(p);
+          R.seen.delete(p);
+          R.passed.add(p);
+          if (isPropBroken(p.key)) continue;
+          const pts = slalomPoints(rules, p.stuntKind || p.kind, min, Math.abs(v.speed));
+          if (pts) addPoints(w, pts, 'slalom');
+        }
       }
     }
     // the water truck
     if (R.truck && !R.sprayed && (R.truck.health < R.truckHp - 1 || Math.hypot(R.truck.x - v.x, R.truck.y - v.y) < R.truck.model.len * 0.5)) {
       R.sprayed = true;
       R.sprayT = 4;
-      addPoints(w, SPRAY, 'waterwagen', 'De waterwagen sproeit het terras nat!');
+      addPoints(w, rules.spray, 'waterwagen', 'De waterwagen sproeit het terras nat!');
     }
   }
-  if (drifting) {
-    R.drift += dt;
-    if (R.drift > 0.5) { R.drift = 0; addPoints(w, DRIFT_PER_S * 0.5, 'drift'); }
-  } else R.drift = 0;
+  const driftGot = driftTick(R, rules, w.time, dt, drifting);
+  if (driftGot) { stuntPopup(`+${driftGot} drift`); if (R.combo >= 3 && R.combo !== R.saidCombo) R.saidCombo = R.combo; }
   if (R.sprayT > 0 && R.truck) {
     R.sprayT -= dt;
     const t = R.truck, c = Math.cos(t.angle), s = Math.sin(t.angle);
@@ -258,7 +296,7 @@ export function updateStunt(dt, w, timeLeft = Infinity) {
     if (Math.hypot(a.x - R.center.x, a.y - R.center.y) > R.radius + 10) continue;
     if (!(a.fledAt > (w.time - 1))) continue;
     R.flocks.add(a.flock);
-    addPoints(w, FLOCK, 'duiven');
+    addPoints(w, R.rules.flock, 'duiven');
   }
   return R.score >= R.target ? 'done' : null;
 }

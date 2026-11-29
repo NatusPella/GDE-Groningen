@@ -133,21 +133,21 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       triggerRadius: 6,
       intro: ['Je hebt uiterlijk morgen honderdvijftig euro nodig voor het werkbewijs bij Het Loket. Een streamer betaalt honderdvijftig voor stunts. Berend Bos betaalt vijftig voor zijn bakkie.', 'Doel: haal vijftienhonderd stuntpunten op de Grote Markt. Parasols en kliko\'s geven punten; krassen kosten je geld. Breng het bakkie daarna heel naar het Boterdiep.'],
       outro: 'Honderdvijftig op de pas, vijftig van Berend. Nieuw doel: morgenochtend pinnen en het werkbewijs halen bij Het Loket.',
-      timeLimit: 240,
+      timeLimit: 420, // stunt (ca. 2 tot 4 minuten, zie stuntscore.js) en daarna de rit naar het Boterdiep (ca. 1,5 minuut)
       timeUp: 'tijd op. Jelmers chat is al naar een kattenfilmpje en Berend wacht nog',
       vehicleFail: { gone: 'Berends bakkie is foetsie', wrecked: 'Berends bakkie is afgeschreven. Hij telde nul krassen, nu telt hij niks meer', left: 'je liet Berends bakkie staan. Hij telde nul krassen, geen parkeerbonnen' },
       reward: 200,
       scratchFine: 0.5,
       vehicleName: 'Berends bakkie',
       destName: 'het Boterdiep',
-      stunt: { center: { x: 168.69, y: 70.04 }, radius: 46, target: 1500, shield: 30 },
+      stunt: { center: { x: 168.69, y: 70.04 }, radius: 46, target: 1500, shield: 30, regels: 'm01' },
       // AAA akte 1: de regelkaart bij het begin (het doel, dan de tijd, dan de twee delen) en na de stunt een zin over het tweede deel
       kaart: {
         doel: 'Haal 1.500 stuntpunten op de Grote Markt, zonder krassen',
-        druk: 'vier minuten voor stunt en bezorging samen',
-        afloop: 'krassen kosten je geld',
+        druk: 'zeven minuten voor stunt en bezorging samen',
+        afloop: 'krassen kosten je punten en geld',
         regels: [
-          { type: 'teller', inv: { rest: 240, totaal: 240, label: 'Tijd' }, na: 9, duur: 6 },
+          { type: 'teller', inv: { rest: 420, totaal: 420, label: 'Tijd' }, na: 9, duur: 6 },
           { type: 'stappen', inv: { label: 'Twee delen', klaar: 0, stappen: [{ icoon: 'parasol', label: 'Stunt: 1.500 punten' }, { icoon: 'auto', label: 'Bakkie heel naar het Boterdiep' }] }, na: 16, duur: 7 },
           { type: 'stappen', inv: { label: 'Twee delen', klaar: 1, stappen: [{ icoon: 'parasol', label: 'Stunt: 1.500 punten' }, { icoon: 'auto', label: 'Bakkie heel naar het Boterdiep' }] }, bij: 'stuntklaar', duur: 7 },
         ],
