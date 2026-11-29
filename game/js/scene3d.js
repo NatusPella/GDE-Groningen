@@ -71,7 +71,7 @@ import { sharedWaterMaterial, updateWaterMaterial, buildWaterGeometry, auditWate
 import { syncBoatWakes3D } from './boatwake3d.js';
 import { animateBoat } from './scene3d/boatbuoy3d.js';
 import { buildPolyGeometry } from './scene3d/shapegeo3d.js';
-import { buildKissHeartMesh } from './scene3d/kissheart3d.js';
+import { buildKissHeartMesh, buildHighFiveStarMesh } from './scene3d/kissheart3d.js';
 import { FADE_STEPS, applyPedFade } from './scene3d/pedfade3d.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
@@ -3404,8 +3404,8 @@ export function update3D(dt, world) {
     splashMeshes.delete(p);
   }
   for (const p of world.particles) {
-    if (p.kind !== 'kiss' || kissMeshes.has(p)) continue;
-    const mesh = buildKissHeartMesh();
+    if ((p.kind !== 'kiss' && p.kind !== 'highfive') || kissMeshes.has(p)) continue;
+    const mesh = p.kind === 'kiss' ? buildKissHeartMesh() : buildHighFiveStarMesh();
     mesh.position.set(p.x, 1.6, p.y);
     mesh.userData.born = world.time;
     scene.add(mesh);

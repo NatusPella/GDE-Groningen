@@ -52,3 +52,45 @@ export function buildKissHeartMesh() {
   sprite.renderOrder = 5;
   return sprite;
 }
+
+// De hoge vijf (romancepace.js): dezelfde sprite in de vorm van een gele ster, voor de toets K vóór de kus in de botsauto (M16).
+let highFiveTex = null;
+function highFiveTexture() {
+  if (highFiveTex) return highFiveTex;
+  const S = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  const star = () => {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 54 : 24, a = -Math.PI / 2 + (i * Math.PI) / 5;
+      g.lineTo(64 + Math.cos(a) * r, 68 + Math.sin(a) * r);
+    }
+    g.closePath();
+  };
+  g.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  g.shadowBlur = 6;
+  star();
+  g.lineWidth = 10;
+  g.strokeStyle = '#fff8e0';
+  g.lineJoin = 'round';
+  g.stroke();
+  g.shadowColor = 'transparent';
+  const grad = g.createLinearGradient(20, 14, 100, 118);
+  grad.addColorStop(0, '#ffe27a');
+  grad.addColorStop(1, '#f2a516');
+  star();
+  g.fillStyle = grad;
+  g.fill();
+  highFiveTex = new THREE.CanvasTexture(c);
+  highFiveTex.colorSpace = THREE.SRGBColorSpace;
+  return highFiveTex;
+}
+export function buildHighFiveStarMesh() {
+  const mat = new THREE.SpriteMaterial({ map: highFiveTexture(), transparent: true, depthWrite: false, toneMapped: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.geometry.userData.shared = true;
+  sprite.renderOrder = 5;
+  return sprite;
+}

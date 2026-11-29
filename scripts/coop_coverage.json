@@ -145,6 +145,7 @@
     "storybridge*",
     "storymilestones",
     "storyromance",
+    "romancepace",
     "unlockgate"
    ],
    "eigenaar": "speler",
@@ -154,6 +155,7 @@
    "test": [
     "scripts/unlockgate_test.mjs",
     "scripts/storybridge_test.mjs",
+    "scripts/romance_pace_test.mjs",
     "scripts/samen_sweep_test.mjs"
    ],
    "regel": {
