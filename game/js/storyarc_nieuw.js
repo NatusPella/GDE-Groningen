@@ -127,6 +127,8 @@ export const SPEAKERS = {
   hettie: 'Hettie', bram: 'Bram', menno: 'Menno', sipke: 'Sipke', egbert: 'Egbert',
   boer_hindrik: 'Oom Hindrik', tante_aaltje: 'Tante Aaltje', notaris: 'De notaris', // de laatste drie: hoeve Zeldenrust (#1373)
   // Hogeland en Veenkoloniën (29-11, #1382): negen bijfiguren van het gebied
+  // verdieping stad en lucht (29-11): de wijkagent en zijn collega
+  tjeerd: 'Wijkagent Bolhuis',
   ypie: 'Ypie Boekema', foppe: 'Boer Foppe', eelko: 'Eelko', mintje: 'Mintje', marten: 'Marten', harmke: 'Harmke', jantina: 'Jantina', jurrien: 'Jurrien', gea: 'Gea',
   // 40-uurbrief (29-11, H12): de bewaker van het museum (een functie, geen naam)
   bewaker: 'De bewaker',
@@ -642,6 +644,12 @@ for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) STEPS.splice(STEPS
 // Verhaaldiepte H5, H6 en H12 (29-11, storyarc_depth_h5h6h12.js): vijftien hoofdlijnstappen, elk blok achter zijn ankerstap.
 for (const [after, blok] of Object.entries(diepteBlokken(FLAT_AT))) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 import { LOOPBAAN_BLOKKEN } from './storyarc_loopbanen.js';
+// Verhaaldiepte H7, H8 en H15 (29-11, storyarc_depth_service_ships.js): elk blok komt achter zijn bestaande stap, voor de loopbaanketens van dezelfde plek.
+for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN_DW)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
+import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_DW } from './storyarc_depth_service_ships.js';
+// De verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, storyarc_depth_city_air.js): elk blok komt achter zijn bestaande stap.
+import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_CA } from './storyarc_depth_city_air.js';
+for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN_CA)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
 // what Tammo and Tessa are after, per part ("Wat weten we?")
 export const WHY = {
@@ -745,6 +753,3 @@ export const CLUES = [
 // the u40 steps (29-11) of H5, H9 and H15; an import is hoisted, so it sits down here and does not shift the line references of the specs
 import { U40_H5, U40_H9, U40_H15_A, U40_H15_B, U40_H15_C } from './storyarc_u40_h5h9h15.js';
 
-// Verhaaldiepte H7, H8 en H15 (29-11, storyarc_depth_service_ships.js): elk blok komt achter zijn bestaande stap, voor de loopbaanketens van dezelfde plek.
-for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
-import { DIEPTE_BLOKKEN } from './storyarc_depth_service_ships.js';

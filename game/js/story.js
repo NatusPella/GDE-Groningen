@@ -240,6 +240,7 @@ function dienstTelling(st) {
   const t = st.goal.telling;
   if (t === 'wedstrijd' || t === 'training') return getVoetbalTelling()[t];
   if (t === 'trein') return getTrainTripCount();
+  if (t === 'vlucht') return getStat('heliRuns'); // Lucht (29-11): het aantal heli-ritten van deze speler (achievements stat heliRuns)
   return jobRounds(st);
 }
 function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }

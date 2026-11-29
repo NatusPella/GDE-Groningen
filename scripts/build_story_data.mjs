@@ -125,6 +125,8 @@ export const SPEAKER_TABLE = {
   'DE BEWAKER': sp('bewaker', 'De bewaker'),
   // verhaaldiepte H5, H6, H12 (09-script-diepte-erf-veld.md): agent Joost Ensing, geen opname
   JOOST: sp('joost', 'Joost Ensing'),
+  // verdieping stad en lucht (09-script-diepte-stad-lucht.md, 29-11): de wijkagent, geen opname
+  TJEERD: sp('tjeerd', 'Wijkagent Bolhuis'),
   // hoofdstuk 11 tot en met 16 en het slot (09-script-h11h16.md): geen opnames; nieuwe sprekers komen hier
   // Deel 4 (09-script-akte6.md): no recordings
   WILLEMIEN: sp('willemien', 'Willemien'),
@@ -157,7 +159,8 @@ function stepOf(id) {
   if (/^C00\./.test(id)) return 'M00';
   // new steps of the chapter line (28-11): h<chapter>-<name>[.k] -> h<chapter>-<name>
   if ((m = /^(h\d+[a-z]*-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1];
-  if ((m = /^(d\d+x-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1]; // verhaaldiepte H7, H8, H15 (29-11)
+  // verdieping stad en lucht (29-11): d10x-, d11x-, d16x- en dlx-
+  if ((m = /^((?:d\d+x|dlx)-[a-z0-9]+)(?:\.|$)/.exec(id))) return m[1];
   if (/^E\d$/.test(id)) return 'E';
   return null;
 }
@@ -210,7 +213,7 @@ export function parseScripts() {
   const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16|hogeland|wadden|u40-loopbanen|u40-kennismaking|u40-h4h11h12|diepte-begin|diepte-erf-veld|diepte-dienst-water|diepte-stad-lucht)\.md$/.test(f)).sort();
   const scenes = [];
   for (const f of files) {
-    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : f === '09-script-hogeland.md' ? 2 : f === '09-script-wadden.md' ? 3 : f === '09-script-u40-kennismaking.md' ? 1 : f === '09-script-u40-loopbanen.md' ? 2 : f === '09-script-u40-h4h11h12.md' ? 2 : f === '09-script-diepte-begin.md' ? 1 : f === '09-script-diepte-erf-veld.md' ? 2 : f === '09-script-diepte-dienst-water.md' ? 2 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
+    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : f === '09-script-hogeland.md' ? 2 : f === '09-script-wadden.md' ? 3 : f === '09-script-u40-kennismaking.md' ? 1 : f === '09-script-u40-loopbanen.md' ? 2 : f === '09-script-u40-h4h11h12.md' ? 2 : f === '09-script-diepte-stad-lucht.md' ? 2 : f === '09-script-diepte-dienst-water.md' ? 2 : f === '09-script-diepte-erf-veld.md' ? 2 : f === '09-script-diepte-begin.md' ? 1 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
     let scene = null;
     for (const raw of fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/)) {
       const h = raw.match(/^## \[([^\]]+)\] (.*)$/);

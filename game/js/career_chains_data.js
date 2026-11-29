@@ -9,7 +9,7 @@
 // Loopbanen (met vakken uit loopbaan.js) en rubrieken (bedrijven en bezig, op verzoek van de eigenaar 29-11 ook onder loopbaan):
 //   boer       Landbouw: bieten, balen, melk en het erf.            voetbal  De dorpsclub: trainen, oefenduel en beker.
 //   horeca     Soep, feesten en de bar.                              vervoer  Taxi, bus, trein, bezorging en vracht.
-//   water      Rondvaart, veer, zeeschip en binnenvaart.             lucht    Heli en vliegtuig (nog geen u40-ketenstappen: de heli-missies staan in de hoofdlijn).
+//   water      Rondvaart, veer, zeeschip en binnenvaart.             lucht    Heli en vliegtuig (de heli-vluchten van dlx-, 29-11; de heli-missies staan in de hoofdlijn).
 //   overig     Bijbanen die bij geen loopbaan horen (kantoor, krant, loket, podium).
 //   bedrijven  Een eigen zaak opbouwen of runnen: de snackwagen, de kraam, de boerderij.
 //   bezig      Losse lopende activiteiten: verkennen, eierballen en padel.
@@ -59,6 +59,15 @@ const ROWS = [
   ['overig', 'h3x-labelwerk', K, 'energielabels: klusbaan'],
   ['bezig', 'h3x-verkenwest', K, 'extra verkenning: de westkant en de singel'],
   ['bezig', 'h3x-verkenpad', K, 'extra verkenning: Paddepoel en omstreken'],
+  // Lucht (29-11, storyarc_depth_city_air.js): de keten van de loopbaan Lucht, heli-vluchten vanaf het UMCG; de vliegschool is de kennismaking
+  ['lucht', 'dlx-windwijzer', H, 'Gerlof en vliegschool De Windwijzer: de kennismaking met de lucht'],
+  ['lucht', 'dlx-vliegles', K, 'de eerste vliegles: twee vluchten met Dijkstra'],
+  ['lucht', 'dlx-ambulance', K, 'ambulancevluchten voor de traumaheli'],
+  ['lucht', 'dlx-rondvluchten', K, 'rondvluchten boven de stad'],
+  ['lucht', 'dlx-luchtfoto', K, 'luchtfotografie voor Hilbrand'],
+  ['lucht', 'dlx-spandoek', K, 'het spandoek achter de heli'],
+  ['lucht', 'dlx-eindvlucht', K, 'de drie proefvluchten voor het brevet'],
+  ['lucht', 'dlx-brevet', K, 'het brevet van De Windwijzer'],
   // H4 het eerste Noorden (Warffum)
   ['bedrijven', 'h4y-markt', K, 'aanloop naar de kraam van Tante Aaltje'],
   ['bedrijven', 'h4y-kraam', K, 'een kraam runnen op de boerenmarkt'],

@@ -37,7 +37,7 @@ ok(scenes.get('K3').lines.some((l) => /Jelle koopt, jullie beheren/.test(l.text)
 ok(scenes.get('K2').lines.some((l) => /Ik wist het al lang/.test(l.text)) && !scenes.get('K2').lines.some((l) => /verliefd|hou van/i.test(l.text)), 'K2: Tammo weet het al lang, zonder het woord (de kus blijft het kantelpunt in akte 3)');
 
 // een save van vóór deze ronde: alle stappen behalve K1 tot en met K3
-const OUD = oudeVolgorde(STEPS).filter((s) => !K.includes(s.id) && !/^(h(4|11|12)y|h(5|6|12)d)-/.test(s.id)) // de stappen h4y, h11y en h12y (40-uurbrief) stonden niet in een oude save;
+const OUD = oudeVolgorde(STEPS).filter((s) => !K.includes(s.id) && !/^(h(4|11|12)y|h(5|6|12)d|d\d+x|dlx)-/.test(s.id)) // de stappen h4y, h11y en h12y (40-uurbrief) stonden niet in een oude save;
 const saveTot = (laatste) => {
   const k = OUD.findIndex((s) => s.id === laatste);
   const done = new Set(OUD.slice(0, k + 1).map((s) => s.id));

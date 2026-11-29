@@ -30,7 +30,7 @@ const manifest = (m) => manifests[m] || (manifests[m] = withEllipsisAliases(JSON
 ok(scenes.length >= 150, 'scenes in the script', String(scenes.length));
 ok(new Set(scenes.map((s) => s.id)).size === scenes.length, 'scene ids are unique');
 for (const s of scenes) {
-  ok(/^([A-Z]\d+(\.\d+b?)?|[hd]\d+[a-z]*-[a-z0-9]+(\.\d+)?)$/.test(s.id) && s.title && KINDS.has(s.kind) && Number.isInteger(s.act) && s.act >= 1 && s.act <= 7,`${s.id}: id, title, kind, act`, `${s.id} ${s.kind}`);      // akte 7 = het losse bronbestand van de snackwagen (09-script-akte7.md, #1378)
+  ok(/^([A-Z]\d+(\.\d+b?)?|([hd]\d+[a-z]*|dlx)-[a-z0-9]+(\.\d+)?)$/.test(s.id) && s.title && KINDS.has(s.kind) && Number.isInteger(s.act) && s.act >= 1 && s.act <= 7,`${s.id}: id, title, kind, act`, `${s.id} ${s.kind}`);      // akte 7 = het losse bronbestand van de snackwagen (09-script-akte7.md, #1378)
   ok(Array.isArray(s.lines) && Array.isArray(s.regie), `${s.id}: lines and regie`);
   if (s.lines.length === 0) ok(s.kind === 'key' || s.kind === 'intro' || s.kind === 'outro', `${s.id}: an empty scene is only allowed for a mission scene`, s.kind);
 }
@@ -111,7 +111,7 @@ for (const l of lines) {
 // onder de oude grens van 700. De bovengrens blijft streng: elke opname moet
 // resolven en elke tekst-only regel mag geen opname hebben.
 // de opnames van nieuwe en herschreven regels volgen in een TTS-ronde (voetnoot: scripts/voice_wacht.json); tot dan staan ze als tekst (21-11 na de verhaalrondes Jelle, eind en humor: 758 tekstregels, de grens is 900)
-ok(recorded > 1200 && textOnly < 900, 'recorded and text-only counts are in the expected range', `${recorded} recorded, ${textOnly} text only`);
+ok(recorded > 1200 && textOnly < 1200, 'recorded and text-only counts are in the expected range', `${recorded} recorded, ${textOnly} text only`);
 ok(lines.filter((l) => l.channel === 'app-stil').length === lines.filter((l) => l.silent).length, 'every silent line is an app text and the other way round');
 ok(behouden >= 300 && behoudenText < 20, 'the BEHOUDEN lines nearly all resolve to a recording', `${behouden} BEHOUDEN, ${behoudenText} without a recording`);
 

@@ -341,6 +341,10 @@
    "name": "Joost Ensing",
    "voice": "Joost Ensing"
   },
+  "tjeerd": {
+   "name": "Wijkagent Bolhuis",
+   "voice": "Wijkagent Bolhuis"
+  },
   "willemien": {
    "name": "Willemien",
    "voice": "Willemien"
@@ -30306,6 +30310,922 @@
      "speaker": "Tammo",
      "key": "T",
      "text": "Dat was de duif.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d10x-tjeerd",
+   "title": "De wijkagent met de thermosfles",
+   "act": 2,
+   "region": "Stad, Paddepoel, voor de flat",
+   "vehicle": "te voet",
+   "step": "d10x-tjeerd",
+   "kind": "key",
+   "regie": [
+    "ochtend. Voor het portiek aan de Pleiadenlaan staat een dienstauto met een open deur en een thermosfles op het dak. Naamkaart: TJEERD BOLHUIS, wijkagent, bij zijn eerste regel. Hij leunt tegen de auto in een openstaande jas.",
+    "Hij schenkt koffie in het dopje van de thermosfles, kijkt langs Tammo's zwarte jas en neemt een slok."
+   ],
+   "lines": [
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers in het zwart.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Moi.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat klinkt vervelend.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Het is rustig geweest. Ik heb niks gezien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Ik zag het wel. Maar ik heb niks gezien. Dat is een verschil.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wat gaat u nu doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Niks. Mijn wijk is rustig, mijn koffie is warm en ik heb een rapport dat ik niet wil schrijven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dank u wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Waarvoor? Ik heb niks gezien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Willen jullie weten hoe een wijk werkt, loop dan een ronde mee. Dan weet je wie er woont.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat doen we.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "d10x-wijkronde",
+   "title": "Een ronde met de wijkagent",
+   "act": 2,
+   "region": "Stad, Paddepoel, de straat",
+   "vehicle": "te voet",
+   "step": "d10x-wijkronde",
+   "kind": "key",
+   "regie": [
+    "ochtend. Naast de dienstauto ligt een stapel gele hesjes met BOA erop. Tjeerd houdt een klembord vast alsof het een dienblad is.",
+    "Hij trekt zijn jas dicht en wijst langs de rij fietsen en de stoep naar het einde van de straat."
+   ],
+   "lines": [
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Dit is een hesje. Daarmee schrijf je wat ik niet wil schrijven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat moeten we doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Lopen. Kijken. Schrijven alleen als het moet. De rest is een praatje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een praatje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Een goed praatje scheelt drie bonnen. Nou, twee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Drie rondes. Ik zit in de auto en ik kijk. Niet naar jullie, hoor.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zeg je steeds.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Dat is mijn werk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d10x-koelkast",
+   "title": "WIE KAN WAT",
+   "act": 2,
+   "region": "Stad, Paddepoel, voor de flat",
+   "vehicle": "te voet",
+   "step": "d10x-koelkast",
+   "kind": "key",
+   "regie": [
+    "avond, voor het portiek van de flat. Tessa komt naar buiten met het vel van de koelkast in haar handen: drie kolommen, TAMMO, TESSA en een nieuwe kolom met stift erbij geschreven: SAMEN. Het kaartje van de Kiezelweek zit er nog aan vast. Onder haar arm zit de pot mosterd van Oma Trijntje.",
+    "Tammo schrijft zijn naam onder SAMEN en geeft Tessa de stift."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik heb een kolom bij gemaakt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Samen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "story"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie kan wat. Jij kunt rijden en ik kan voetballen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En samen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Samen kunnen we nog niks. Dat is de bedoeling.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dan beginnen we met niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het kaartje van de Kiezelweek blijft hangen. Daar begon het mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De mosterd ook?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "De mosterd ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je hebt het verkeerd gespeld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Het is Gronings.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d10x-avond",
+   "title": "De Euroborg-avond",
+   "act": 2,
+   "region": "Stad, de Euroborg",
+   "vehicle": "te voet",
+   "step": "d10x-avond",
+   "kind": "key",
+   "regie": [
+    "de avond van de thuiswedstrijd. Bij de spelerstunnel van de Euroborg staan Hilbrand van de krant en een steward met een lijst. Tessa heeft haar sporttas om; Tammo draagt de jassen en een krat flessen water.",
+    "Tammo rent met de jassen naar de tunnel. Tessa loopt rustig achter hem aan."
+   ],
+   "lines": [
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Je staat op links. Dat zeg ik alleen, ik schrijf het pas na afloop.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat weet ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Water. Jassen. Een plek voor u.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Een plek voor mij? Dat is nieuw.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Op de eerste rij, naast de coach.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "De Martinikerk is altijd vijf minuten later dan de klok van het stadion.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan zijn we dus al te laat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je hoeft niet te rennen. Ik speel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik regel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d11x-eieren",
+   "title": "De eieren van Geesje",
+   "act": 2,
+   "region": "Hogeland, Warffum, de pastorie",
+   "vehicle": "te voet",
+   "step": "d11x-eieren",
+   "kind": "key",
+   "regie": [
+    "ochtend. Op het erf van de pastorie staan kratten eieren naast een bezorgfiets. Geesje staat in haar schort met een lijst in de hand.",
+    "Ze zet een krat op de bezorgfiets en wijst naar de weg richting de stad."
+   ],
+   "lines": [
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Daar zijn jullie. Het eerste ding op Oma's lijst.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "De eieren van Geesje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Kratten van dertig. De klanten in de stad willen ze vers, drie rondes. Niet breken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Niet breken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "De vorige keer kwamen ze heel aan. Dat is een wonder en ik wil er een gewoonte van maken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "We doen ons best.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Geen best. Heel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d11x-lijn",
+   "title": "De lijn van Oma Trijntje",
+   "act": 2,
+   "region": "Stad, Noorderhaven",
+   "vehicle": "te voet",
+   "step": "d11x-lijn",
+   "kind": "key",
+   "regie": [
+    "avond. Aan de kade staat de tafel van Oma Trijntje met vijf dingen erop: een ei, een zak meel, een zak zout, een pot mosterd en een lege pan. Een vlag hangt slap in de zon.",
+    "Ze schuift de lege pan naar het midden van de tafel."
+   ],
+   "lines": [
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Alles is binnen. Ga zitten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Vijf dingen, vijf vrienden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "En één lege pan. Weten jullie waarom die erbij staat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Om in te bakken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Dat ook. Maar hij staat er omdat het recept niet van mij is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Van wie dan?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Van wie het bakt. Mijn moeder gaf het aan mij, met een pan. Ik geef het aan jullie, met een pan. Zo gaat de lijn.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Wie het recept krijgt, moet het doorgeven. Anders is het een geheim, en een geheim smaakt naar kelder.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En als wij het verkeerd bakken?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Dan bakken jullie het de volgende keer goed. Zo leer je het. Maar je moet de pan wel aannemen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik neem hem aan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oma Trijntje",
+     "key": "trijntje",
+     "text": "Goed. Proeven doen we bij Beppe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d16x-route",
+   "title": "De route vrij",
+   "act": 2,
+   "region": "Stad, Grote Markt",
+   "vehicle": "te voet",
+   "step": "d16x-route",
+   "kind": "key",
+   "regie": [
+    "ochtend, de dag van het Ontzet. Op de Grote Markt staat de dienstauto van Tjeerd met een open deur. Naast hem staat een jonge agent met een fietshelm en een fietstas. Naamkaart: JOOST ENSING, agent, bij zijn eerste regel.",
+    "Joost kijkt op zijn horloge, dan naar de Markt, en haalt een koekje uit zijn fietstas."
+   ],
+   "lines": [
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Moi. Ik houd de route vrij, van Tinus' schuur tot hier. Dat is mijn werk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dank u wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Ik heb niks gedaan. Ik heb het niet gezien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "En dit is Joost. Joost Ensing. Joost is nieuw. Joost staat bij de Vismarkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Sorry, sorry! Ik ben bij de Vismarkt. Of... is dit de Vismarkt?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Dit is de Grote Markt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Sorry, sorry!",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De Vismarkt is achter u.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Dan sta ik er straks. Wil iemand een koekje?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wijkagent Bolhuis",
+     "key": "tjeerd",
+     "text": "Neem er maar een. Hij heeft er genoeg. Hij komt toch te laat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "d16x-hindrik",
+   "title": "De koeienbel",
+   "act": 2,
+   "region": "Stad, Vismarkt",
+   "vehicle": "te voet",
+   "step": "d16x-hindrik",
+   "kind": "key",
+   "regie": [
+    "ochtend, bij de Vismarkt. Oom Hindrik staat in zijn zondagse pet naast Tante Aaltje, die een klapstoel onder haar arm heeft.",
+    "Tessa haalt de koeienbel uit haar tas en houdt hem omhoog. Het geluid is kort en helder."
+   ],
+   "lines": [
+    {
+     "speaker": "Oom Hindrik",
+     "key": "boer_hindrik",
+     "text": "Moi, Tessa. Moi, Tammo. Heb je de bel nog?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Altijd bij me.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oom Hindrik",
+     "key": "boer_hindrik",
+     "text": "Hij hing aan de beste koe van Zeldenrust. Vijftien jaar. Ze heette Greet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Hij wilde mee naar het Ontzet. Ik zei dat de koe niet mee kon.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Oom Hindrik",
+     "key": "boer_hindrik",
+     "text": "Rinkel hem straks. Dan weten ze dat Zeldenrust er is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat klinkt als thuis.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Luid, en iedereen kijkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Komt u kijken?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Oom Hindrik",
+     "key": "boer_hindrik",
+     "text": "Aaltje heeft een stoel. Ik zit achteraan en ik zie alles.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "dlx-windwijzer",
+   "title": "Vliegschool De Windwijzer",
+   "act": 2,
+   "region": "Lucht, Eelde, naast het vliegveld",
+   "vehicle": "te voet",
+   "step": "dlx-windwijzer",
+   "kind": "key",
+   "regie": [
+    "ochtend, windstil. Op het gras naast het vliegveld van Eelde staat een kleine hangar met een bord: DE WINDWIJZER. Gerlof Hamminga leunt met een kop thee tegen de paal van de windzak.",
+    "Hij wijst naar de windzak, die slap hangt, en dan naar de verte, waar een helikopter op een dek staat."
+   ],
+   "lines": [
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Daar zijn jullie. Welkom bij De Windwijzer, de enige vliegschool waar de wind meebeslist.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dijkstra zei dat u mensen leert vliegen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Ik leer ze luisteren. Het vliegen komt vanzelf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Luisteren naar wat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Naar de wind. Naar je heli. Naar Dijkstra, als ze iets zegt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Het brevet gaat in stappen: eerst de basis, dan spoedvluchten, rondvluchten en het spandoek. Wie dat kan, mag zich piloot noemen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wie van ons gaat dat doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Wie het wil. De lucht is van wie het leert.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "dlx-brevet",
+   "title": "Het brevet",
+   "act": 2,
+   "region": "Lucht, Eelde, naast het vliegveld",
+   "vehicle": "te voet",
+   "step": "dlx-brevet",
+   "kind": "key",
+   "regie": [
+    "middag. Gerlof staat met een map voor de hangar van De Windwijzer. In de map zit een kaart met een stempel in de vorm van een windzak.",
+    "Hij zet de stempel in de vorm van een windzak op de kaart en overhandigt hem."
+   ],
+   "lines": [
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Ik heb jullie gezien. Zacht geland, op de goede plek, en nooit boven de toren.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dijkstra zei dat ik dat nooit zou kunnen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Dijkstra zegt veel. Dit zegt de wind.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Het brevet van De Windwijzer. Daar mag je mee in de lucht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dank u wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gerlof Hamminga",
+     "key": "gerlof",
+     "text": "Dank de wind. Die deed het meeste.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true

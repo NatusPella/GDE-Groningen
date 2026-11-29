@@ -26,6 +26,7 @@
 
 import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
 import { DIEPTE_PLAN } from './storyarc_depth_h5h6h12.js';
+import { DIEPTE_PLAN as DIEPTE_PLAN_CA } from './storysteps_depth_city_air.js';
 import { u40Plan } from './u40_kennismaking_data.js';
 import { diepteBeginPlan } from './first_days_data.js';
 
@@ -301,6 +302,8 @@ for (const blok of Object.values(PLAN_BLOKKEN)) {
 
 // Verhaaldiepte H5, H6 en H12 (29-11, storyarc_depth_h5h6h12.js): elk blok achter zijn ankerstap.
 for (const [after, blok] of Object.entries(DIEPTE_PLAN)) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
+// De verdieping van H10, H11, H16 en de loopbaan Lucht (storysteps_depth_city_air.js): elke stap achter zijn voorganger.
+for (const { after, step } of DIEPTE_PLAN_CA) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, step);
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

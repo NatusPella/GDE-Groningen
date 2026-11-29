@@ -23,6 +23,7 @@ import './cutscenes_u40_h4h11h12.js';
 import './cutscenes_first_days.js';
 import './cutscenes_depth_h5h6h12.js';
 import './cutscenes_depth_service_ships.js';
+import './cutscenes_depth_city_air.js';
 import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
