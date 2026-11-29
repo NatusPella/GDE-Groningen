@@ -28,6 +28,7 @@ import { createAdState, noteBreak, planAdBlock, commitAdBlock, blockLines } from
 import { showRadioSub, hideRadioSub } from './radiosub.js';
 import { kiesVers, leesPraatStaat, schrijfPraatStaat } from './radiopraat.js';
 import { KEYS } from './storagekeys.js';
+import { createManifestStore } from './radiomanifest.js';
 
 // the recorded Kiekdoar headlines in audio/nieuws (text from its tts.json)
 const NEWS_CLIPS = [
@@ -83,7 +84,18 @@ export function setRadioFound(fn) {
 
 // --- the channels (radiochannels.js, ADR 0046) ---------------------------------------------------------------------
 const channelCtx = () => ({ found: foundSource() });
-const manifestTracks = () => radioTrackList().map((el) => el.gmusicTrack).filter(Boolean);
+// The channel list comes from the manifest data: the live audio elements when they exist, else the manifest this module read itself
+// (#1432: in the menu before initAudio the elements are not there and every channel read 'Binnenkort').
+const manifestStore = createManifestStore({ fetchFn: typeof fetch === 'function' ? (u) => fetch(u) : null });
+const liveTracks = () => radioTrackList().map((el) => el.gmusicTrack).filter(Boolean);
+export const manifestTracks = () => {
+  const live = liveTracks();
+  if (live.length) return live;
+  manifestStore.ensure();
+  return manifestStore.tracks();
+};
+// the menu redraws its list when the manifest arrives after it opened
+export const onChannelManifest = (fn) => manifestStore.onReady(fn);
 // the list for the menu: open and 'soon' channels, never a secret one that has not been found
 export function channelList() {
   return listChannels(manifestTracks(), channelCtx()).map((z) => ({ ...z, active: z.id === channelId }));
@@ -235,7 +247,7 @@ export const channelStatuses = () => channelStatus(manifestTracks(), channelCtx(
 function checkNewChannels(w) {
   if (w.time < channelCheckAt) return;
   channelCheckAt = w.time + 1.5;
-  if (!radioTrackList().length) return;
+  if (!manifestTracks().length) return;
   const open = openChannelIds();
   const added = open.filter((id) => channelById(id) && channelById(id).unlock && !announced.includes(id));
   if (added.length) {

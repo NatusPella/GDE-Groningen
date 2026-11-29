@@ -59,7 +59,7 @@ import { benchmarkViaReload } from './trailerstate.js';
 import { markStay, readThumb } from './saveslots.js';
 import { dsButtonKey } from './dsbutton.js';
 import { prepareBenchmarkReload, BENCH_RELOAD_FAIL_TEXT, BENCH_SAVE_FIRST_TEXT, BENCH_COOP_TEXT } from './benchmarkreturn.js'; // de benchmark laat je save en voortgang met rust
-import { radioIsOn, setRadio, channelList, selectChannel, stepChannel } from './radio.js';
+import { radioIsOn, setRadio, channelList, selectChannel, stepChannel, onChannelManifest } from './radio.js';
 import { channelPickerHtml } from './radiokeuze.js';
 import { isMuted, toggleMute } from './audio.js';
 import { glyphHtml, resetHintUses } from './prompts.js';
@@ -1018,6 +1018,9 @@ export function initPauseMenu(w) {
   if (root || document.getElementById('pause-menu')) return;
   world = w;
   input = w.input;
+  // #1432: the channel list reads the manifest data; redraw it when that arrives after the menu was built
+  onChannelManifest(() => syncChannels());
+  channelList();
   for (const css of ['menu.css', 'pausemenu.css']) {
     if (document.getElementById('style-' + css)) continue;
     const link = document.createElement('link');

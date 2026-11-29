@@ -219,6 +219,7 @@ function loadRadio({ document: doc } = {}) {
     radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT,
     openRadialPages: () => true, setRadialAction: () => {},
     normalizeRadio,
+    createManifestStore: () => ({ ensure: () => {}, tracks: () => [], onReady: () => {} }),
     STATION_NAME,
   };
   const names = Object.keys(stubs);
