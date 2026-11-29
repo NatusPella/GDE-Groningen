@@ -8,6 +8,7 @@
 //   - een oude save die Beppe's overlijden al achter zich had (de oude regel na M06) leeft weer tot het slot (beppe_boog_test.mjs)
 // node scripts/storymigratie_h11h16_test.mjs
 import fs from 'node:fs';
+import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { STEPS, STEP_BY_ID, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, chapterLineMigrate, CHAPTER_LINE_FLAG } from '../game/js/storyarc.js';
 import { LEGACY_ORDER, LEGACY_ANCHOR, LEGACY_SCAN, LEGACY_MOVED, legacyPos } from '../game/js/storylegacy.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
@@ -23,9 +24,10 @@ const LIJN = ['M07', 'M08', 'h11-mem', 'h11-inschrijving', 'h12-hoving', 'M04', 
 
 // --- de volgorde van de lijn
 {
-  const a = idx(LIJN[0]);
-  ok(a >= 0 && STEPS.slice(a, a + LIJN.length).map((s) => s.id).join() === LIJN.join(), 'H11 tot en met H16 en het slot staan aaneen in de volgorde van de hoofdstuklijn');
-  ok(STEPS.slice(a + LIJN.length).map((s) => s.id).join() === 'M27,M28,M29,T5,M30,F6', 'de nazomer volgt direct op het slot');
+  const STAPPEN = STEPS.filter((s) => !HOGELAND_NIEUW.includes(s.id));
+  const a = STAPPEN.findIndex((s) => s.id === LIJN[0]);
+  ok(a >= 0 && STAPPEN.slice(a, a + LIJN.length).map((s) => s.id).join() === LIJN.join(), 'H11 tot en met H16 en het slot staan aaneen in de volgorde van de hoofdstuklijn');
+  ok(STAPPEN.slice(a + LIJN.length).map((s) => s.id).join() === 'M27,M28,M29,T5,M30,F6', 'de nazomer volgt direct op het slot');
   ok(LIJN.filter((id) => !NIEUW.includes(id)).every((id) => STEP_BY_ID.get(id).part), 'elke stap van het slot houdt zijn deel (de kaarten en de recap per deel blijven kloppen)');
   ok(new Set(STEPS.map((s) => s.id)).size === STEPS.length, 'geen stap staat twee keer');
 }
@@ -60,7 +62,7 @@ const stand = (k) => {
   const passed = new Set([...done].map((id) => STEP_BY_ID.get(id)).filter((s) => s.kind === 'mission').map((s) => missionIndexOf(s.mission)));
   return { done, passed, mp: (i) => passed.has(i) };
 };
-const volgende = (st) => nextStoryStep((id) => st.done.has(id), st.mp, () => true);
+const volgende = (st) => nextStoryStep((id) => st.done.has(id), st.mp, () => true, SKIP_HOGELAND);
 const lezen = (st) => { for (const id of chapterLineMigrate(st.done, [], st.mp)) st.done.add(id); return st; };
 
 let verloren = 0, vast = 0, terug = 0, dubbel = 0, mist = 0;

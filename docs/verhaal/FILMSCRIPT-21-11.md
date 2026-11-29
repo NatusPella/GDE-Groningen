@@ -405,6 +405,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - zondagmiddag. Een erf bij Siddeburen met kippen, een moestuin en een tafel onder de appelboom. Naamkaart ANNEKE. Tessa's vader staat bij het hek met een mand eieren en zegt niets. Tessa en Tammo zitten op één bank, een h
   - praat: Anneke, Tessa, Tammo
 
+**Sequentie h5-ypie: Een buurman die al melkt** (activiteit; speler-protagonist Tammo)
+
+- **h5-ypie** BUITEN – HOGELAND, WARFFUM, HET ERF NAAST HOEVE ZELDENRUST – AVOND · Een buurman die al melkt · cutscene of gespeeld in de missie
+  - vroege avond op het erf naast Zeldenrust. Een boer in overall met een emmer staat bij een open stal; achter hem staan de koeien van Zeldenrust te wachten. Naamkaart: YPIE BOEKEMA, buurboer, bij zijn eerste regel. Tante A
+  - praat: Ypie Boekema, Tessa, Tammo
+
+**Sequentie h5-weer: De weerboer van Usquert** (activiteit; speler-protagonist Tammo)
+
+- **h5-weer** BINNEN – HOGELAND, USQUERT, HET ERF VAN FOPPE – OCHTEND · De weerboer van Usquert · cutscene of gespeeld in de missie
+  - ochtend. Een erf bij Usquert met een lange schuur, een windwijzer en een bord met krijt: VANDAAG. Naamkaart: BOER FOPPE, boer van Usquert, bij zijn eerste regel. Hij staat naast een regenton met zijn handen achter zijn r
+  - praat: Boer Foppe, Tessa, Tammo
+
 **Sequentie M10: Een trekker-limo op de wierde** (missie wierde; speler-protagonist Tammo)
 
 - **M10.1** BUITEN – HOGELAND, USQUERT, DE KERK – MIDDAG · Een trekker-limo op de wierde: intro · cutscene of gespeeld in de missie
@@ -426,6 +438,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie A1: De bietenoogst bij Hoogkerk** (activiteit; speler-protagonist Tammo)
 
 
+**Sequentie h5-loonwerker: Eelko en zijn machines** (activiteit; speler-protagonist Tammo)
+
+- **h5-loonwerker** BUITEN – HOGELAND, UITHUIZEN, HET LOONBEDRIJF – MIDDAG · Eelko en zijn machines · cutscene of gespeeld in de missie
+  - middag, na de bieten bij Hoogkerk. Op het erf van een loonbedrijf bij Uithuizen staan een grote maaier, een trekker met een hoge cabine en een bietenrooier met bloemen om de koplamp. Naamkaart: EELKO, loonwerker, bij zij
+  - praat: Eelko, Tessa, Tammo
+
+**Sequentie h5-oogstfeest: De bietenkoningin** (activiteit; speler-protagonist Tammo)
+
+- **h5-oogstfeest** BUITEN – HOGELAND, WARFFUM, HET ERF VAN ZELDENRUST – MIDDAG · De bietenkoningin · cutscene of gespeeld in de missie
+  - late middag op het erf van Zeldenrust. Op het gras staat een lange tent in aanbouw met tafels onder een bord OOGSTFEEST. Naamkaart: MINTJE, de bietenkoningin, bij haar eerste regel. Een kleine vrouw van eenentachtig met 
+  - praat: Mintje, Tessa, Tammo
+
 **Sequentie V1: Schoenen voor de ster** (activiteit; speler-protagonist Tessa)
 
 - **V1.1** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – AVOND · De invalbeurt: de trainingsavond · cutscene of gespeeld in de missie
@@ -443,6 +467,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h6-bord** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – AVOND · Geen bord langs de weg · cutscene of gespeeld in de missie
   - een avond in de week van de eerste training. Aan het hek van het sportpark van De Hoekers houdt Albert Teuben, de voorzitter, een nieuw bord vast: DE HOEKERS, WELKOM. Naamkaart: ALBERT TEUBEN, voorzitter van De Hoekers, 
   - praat: Albert Teuben, Hayo Prins, Tessa, Tammo
+
+**Sequentie h6-scheids: Ik zag het niet** (activiteit; speler-protagonist Tammo)
+
+- **h6-scheids** BUITEN – HOGELAND, WARFFUM, HET VELD VAN DE HOEKERS – MIDDAG · Ik zag het niet · cutscene of gespeeld in de missie
+  - zondagmiddag op het sportpark van De Hoekers. Een oefenwedstrijd. Eppo staat langs de lijn met zijn armen over elkaar, Albert zit naast een handbediend scorebord met losse cijfers. Naamkaart: MARTEN, scheidsrechter, bij 
+  - praat: Marten, Eppo Rozema, Tessa, Albert Teuben, Tammo
 
 **Sequentie V2: De eerste training** (activiteit; speler-protagonist Tessa)
 
@@ -467,6 +497,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **V3.6** BUITEN – STAD, EUROBORG – AVOND · Rang 6, Trainer en Manager: de Euroborg · cutscene of gespeeld in de missie
   - stille ondertitelpraat bij de ingang van de Euroborg, het veld licht groen in de avondzon.
   - praat: Mevrouw De Vries-Jansen, Tammo, Tessa
+
+**Sequentie h6-cafe: Het café na afloop** (activiteit; speler-protagonist Tammo)
+
+- **h6-cafe** BUITEN – HOGELAND, BAFLO, HET TERRAS VAN CAFÉ DE WIERDE – AVOND · Het café na afloop · cutscene of gespeeld in de missie
+  - warme avond. Het terras van café De Wierde aan de dorpsstraat in Baflo, met een krijtbord, een prikbord met uitslagen en lange tafels buiten. Het team van De Hoekers zit aan de tafels. Naamkaart: HARMKE, caféhoudster, bi
+  - praat: Harmke, Tessa, Eppo Rozema, Tammo, Albert Teuben
 
 **Sequentie N11: Een bezorgrondje bij Bedum** (activiteit; speler-protagonist Tammo)
 
@@ -497,6 +533,12 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **h7-wijziging** BINNEN – HOGELAND, WINSUM, DE BUSHALTE – MIDDAG · Een tijdelijke wijziging · cutscene of gespeeld in de missie
   - middag, na de eerste dienst. De bus staat stil bij de halte in Winsum. Jelle staat op een opstapje met een emmer lijm en een geel bord: TIJDELIJKE WIJZIGING. Hij draagt zijn zonnebril. Mevrouw Wassink wacht met haar bood
   - praat: Jelle Terpstra, Tessa, Mevrouw Wassink, Tammo, Dries
+
+**Sequentie h7-toren: Een boete voor een toren** (activiteit; speler-protagonist Tammo)
+
+- **h7-toren** BUITEN – HOGELAND, BEDUM, DE SCHEVE TOREN – MIDDAG · Een boete voor een toren · cutscene of gespeeld in de missie
+  - middag op het plein bij de scheve toren van Bedum. Aan het hek van de toren hangt een geel bord met een formulier en een stempel. Naamkaart: JANTINA, voorzitter van het torencomité, bij haar eerste regel. Een stevige vro
+  - praat: Jantina, Tessa, Tammo
 
 **Sequentie D3: Een stoptrein met Jochem** (activiteit; speler-protagonist Tammo)
 
@@ -893,6 +935,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - avond op het perron van Station Veendam. De stoomtrein van daarnet staat rokend op een zijspoor. Tessa staat in de deur van een stoptrein die dichtgaat. Ze houdt een kaartje van een koe tegen het raam: WAAR BEN JE? Tammo
   - praat: Tammo
 
+**Sequentie h14-kanaal: Het kanaalfeest** (activiteit; speler-protagonist Tammo)
+
+- **h14-kanaal** BINNEN – VEENKOLONIËN, STADSKANAAL, DE KADE AAN HET KANAAL – MIDDAG · Het kanaalfeest · cutscene of gespeeld in de missie
+  - zaterdagmiddag. Aan het lange rechte kanaal in Stadskanaal staan kramen, vlaggetjes en een rij vrachtwagens met bieten. Een fanfare speelt. Naamkaart: JURRIEN, bietenbaas, bij zijn eerste regel. Hij staat met een koffiek
+  - praat: Jurrien, Tessa, Tammo
+
+**Sequentie h14-terapel: Kartonnen kanonnen** (activiteit; speler-protagonist Tammo)
+
+- **h14-terapel** BUITEN – WESTERWOLDE, TER APEL, HET DORPSVELD – AVOND · Kartonnen kanonnen · cutscene of gespeeld in de missie
+  - avond. Op het groene dorpsveld bij Ter Apel staan vijftien kartonnen kanonnen in een rij, veertig mensen in oude kostuums en een gele bus. Naamkaart: GEA, terreinbeheerder van het veld, bij haar eerste regel. Berend staa
+  - praat: Berend Bos, Gea, Tessa, Tammo
+
 **Sequentie T4: De bus naar Bourtange** (activiteit; speler-protagonist Tammo)
 
 - **T4.1** BINNEN – WESTERWOLDE, TER APEL-BOS – DAG · De bus naar Bourtange: instappen · cutscene of gespeeld in de missie
@@ -1279,11 +1333,11 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 56 | 56 | 34 | 33 | 44 | 21 |
-| Tammo | 56 | 54 | 35 | 32 | 36 | 23 |
+| Tessa | 56 | 63 | 34 | 35 | 44 | 21 |
+| Tammo | 56 | 61 | 35 | 34 | 36 | 23 |
 | Jelle Terpstra | 5 | 15 | 12 | 8 | 15 | 4 |
 | Rikus | 10 | 5 | 4 | 7 | 11 | 4 |
-| Berend Bos | 4 |  |  | 14 | 11 | 8 |
+| Berend Bos | 4 |  |  | 15 | 11 | 8 |
 | Oma Trijntje | 1 | 4 | 1 | 5 | 10 | 1 |
 | Douwe | 1 | 2 | 6 | 5 | 5 | 2 |
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
@@ -1298,13 +1352,14 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |
+| Albert Teuben |  | 3 |  |  |  | 4 |
 | Roelfien |  |  | 4 |  | 1 | 2 |
 | Meneer Veldkamp | 3 | 2 |  |  |  | 1 |
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dokter Dijkstra |  | 1 | 5 |  |  |  |
 | Jurylid |  |  | 1 | 2 | 3 |  |
 | Accountmanager |  |  |  | 6 |  |  |
-| Albert Teuben |  | 1 |  |  |  | 4 |
+| Eppo Rozema |  | 2 |  |  |  | 3 |
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
 | Hayo Prins | 1 | 2 |  |  | 1 |  |
@@ -1313,7 +1368,6 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Snackbarhouder |  | 3 |  |  |  |  |
 | Mevrouw Hoving | 2 |  |  | 1 |  |  |
 | Sjoerd | 3 |  |  |  |  |  |
-| Eppo Rozema |  |  |  |  |  | 3 |
 | Terrasgast | 2 |  |  |  |  |  |
 | Sander Poelman | 1 | 1 |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
@@ -1335,8 +1389,15 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Mevrouw Wiersma | 1 |  |  |  |  |  |
 | Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
+| Ypie Boekema |  | 1 |  |  |  |  |
+| Boer Foppe |  | 1 |  |  |  |  |
+| Eelko |  | 1 |  |  |  |  |
+| Mintje |  | 1 |  |  |  |  |
+| Marten |  | 1 |  |  |  |  |
 | Jaap Roorda |  |  |  |  |  | 1 |
+| Harmke |  | 1 |  |  |  |  |
 | Annemarie |  | 1 |  |  |  |  |
+| Jantina |  | 1 |  |  |  |  |
 | Jochem Luiken |  | 1 |  |  |  |  |
 | Wiebe Hazenberg |  | 1 |  |  |  |  |
 | Noor |  | 1 |  |  |  |  |
@@ -1350,6 +1411,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Student |  |  | 1 |  |  |  |
 | Kermisexploitant |  |  | 1 |  |  |  |
 | Stien |  |  |  | 1 |  |  |
+| Jurrien |  |  |  | 1 |  |  |
+| Gea |  |  |  | 1 |  |  |
 | Lieke |  |  |  |  | 1 |  |
 | Buurvrouw |  |  |  |  |  | 1 |
 

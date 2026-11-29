@@ -42,6 +42,7 @@ naslag: de bron, de scripts, de opnames en de verslagen. Bij verschil wint de sp
 - [TTS-NIEUW-28-11.md](TTS-NIEUW-28-11.md): de nieuwe en herschreven regels van hoofdstuk 1 tot en met 3, stil tot de volgende stemronde (lijst voor de opnameronde).
 - [TTS-DEKKING-29-11.md](TTS-DEKKING-29-11.md): stand van de spraakdekking (audit over alle bronnen), bevindingen over Jelle en Rikus, en [TTS-ONTBREKEND-29-11.md](TTS-ONTBREKEND-29-11.md): de 74 regels die nog moeten (JSON: scripts/tts_ontbreekt.json).
 - [TTS-NIEUW-29-11-gewone-dagen.md](TTS-NIEUW-29-11-gewone-dagen.md): de nieuwe regels van de gewone dagen, flashbacks en stadsreacties (114 regels), stil tot de stemronde.
+- [TTS-NIEUW-29-11-hogeland.md](TTS-NIEUW-29-11-hogeland.md): de nieuwe regels van Hogeland en Veenkoloniën (negen scènes, #1382), stil tot de stemronde.
 - [STEMKAARTEN-28-11.md](STEMKAARTEN-28-11.md): stemkaarten en proefzinnen per personageblad van de verhaalbijbel (data, afleiding, test).
 - [TESSA-NEDERLANDS.md](TESSA-NEDERLANDS.md): hoe Tessa praat (naslag).
 - [DIALECT-NALEZING.md](DIALECT-NALEZING.md) en het gegenereerde

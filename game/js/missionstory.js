@@ -132,6 +132,17 @@ export const NPC = {
   // alleen een stem (telefoon of marifoon), maar de figurentabel kent elke spreker van het script
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },
   loods: { name: 'De loods', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6155 },
+  // Hogeland en Veenkoloniën (29-11, #1382): de bijfiguren van het gebied
+  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
+  ypie: { name: 'Ypie Boekema', shirt: 0x4a5a6a, skin: SKIN.woodLight, variant: 'male', seed: 6410, look: { age: 'old' } },
+  foppe: { name: 'Boer Foppe', shirt: 0x6a8a9a, skin: SKIN.woodMid, variant: 'male', seed: 6411, look: { age: 'old' } },
+  eelko: { name: 'Eelko', shirt: 0xc7873f, skin: SKIN.woodLight, variant: 'male', seed: 6412 },
+  mintje: { name: 'Mintje', shirt: 0xb86a9a, skin: SKIN.woodLight, variant: 'female', seed: 6413, hairStyle: 'bun', look: { age: 'old' } },
+  marten: { name: 'Marten', shirt: 0x24242a, skin: SKIN.woodMid, variant: 'male', seed: 6414 },
+  harmke: { name: 'Harmke', shirt: 0x9a4a3a, skin: SKIN.woodLight, variant: 'female', seed: 6415, hairStyle: 'bob' },
+  jantina: { name: 'Jantina', shirt: 0xe0c04a, skin: SKIN.woodLight, variant: 'female', seed: 6416, hairStyle: 'bun' },
+  jurrien: { name: 'Jurrien', shirt: 0x7a6a42, skin: SKIN.woodMid, variant: 'male', seed: 6417 },
+  gea: { name: 'Gea', shirt: 0x3a7a5a, skin: SKIN.woodLight, variant: 'female', seed: 6418, hairStyle: 'bun', look: { age: 'old' } },
   // de begincutscenes van de carrières (careerdebut.js, 22-11): de trainer van de Talentenklasse en de buurman van het eerste perceel
   trainer: { name: 'Trainer Eppo', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
   buurman: { name: 'Buurman Aldert', shirt: 0x6a7a3a, skin: SKIN.woodLight, variant: 'male', seed: 6131, look: { age: 'old' } },

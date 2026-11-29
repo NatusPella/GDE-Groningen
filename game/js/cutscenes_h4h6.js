@@ -442,3 +442,4 @@ export const ANDERE_REGIE = {
   'h5-notaris': 'De akte bij de notaris is scène N5.2 van de stap N5 (cutscenes_h4h6.js).',
   'h5-mand': 'De thuisavond speelt als flatscène met de variant mand (cutscenes.js FLAT_VARIANTS, homeScene.variant in storyarc_nieuw.js).',
 };
+import './cutscenes_h5h14.js'; // Hogeland en Veenkoloniën (#1382): de regie van de nieuwe bijfiguren-scènes
