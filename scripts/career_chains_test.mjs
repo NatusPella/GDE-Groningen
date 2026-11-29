@@ -119,7 +119,7 @@ t('de uren: hoofdlijn minstens 20 uur typisch, alles samen minstens 40 uur typis
   const s = summarizeTracks(table, CHAIN_STEPS);
   assert.ok(s.hoofdlijn.typ >= 20, `hoofdlijn ${s.hoofdlijn.typ} uur`);
   assert.ok(s.totaal.typ >= 40, `alles samen ${s.totaal.typ} uur`);
-  assert.equal(Math.round((s.hoofdlijn.typ + s.verdieping.typ) * 10) / 10, s.totaal.typ);
+  assert.ok(Math.abs((s.hoofdlijn.typ + s.verdieping.typ) - s.totaal.typ) <= 0.101, 'hoofdlijn plus verdieping is het totaal (elk apart afgerond: 0,1 uur marge)');
   const som = Object.values(s.perLoopbaan).reduce((x, v) => x + v.typ, 0);
   assert.ok(Math.abs(som - s.verdieping.typ) < 0.5, 'de loopbanen tellen op tot de verdieping');
 });

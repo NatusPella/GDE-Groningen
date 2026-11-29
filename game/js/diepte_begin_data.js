@@ -93,7 +93,8 @@ export function diepteBeginSteps(A, OUD_VOOR) {
   const slots = {};
   for (const e of ENTRIES) {
     const h4 = e.ch === 4;
-    const base = h4 ? { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR } : { built: true, added: true, mootAfter: 'N4' };
+    // H1 (zoals h1-vismarkt): moot zodra iets verderop al gedaan is; H2 (zoals h2-bon en h2-scooters): vanaf N4; H4: zoals h4y (mootAfter M10, mootNot OUD_VOOR)
+    const base = h4 ? { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR } : e.ch === 1 ? { built: true, added: true } : { built: true, added: true, mootAfter: e.slot === 'h2Na' ? 'M03' : 'N4' };
     const extra = e.scene ? { scenes: [e.id] } : {};
     (slots[e.slot] = slots[e.slot] || []).push(A(e.id, e.part, e.titel, e.goal, { ...base, ...extra, lead: e.lead, ...(e.done ? { done: e.done } : {}) }));
   }
