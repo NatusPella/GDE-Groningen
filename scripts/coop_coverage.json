@@ -1904,6 +1904,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "parcelambience",
+   "reden": "Pure ontwerp- en tijdfuncties van het decor op niet-gekochte percelen (#1438): alles volgt uit perceel-id, omtrek en speltijd (kalenderdag en wereldklok), zonder state, opslag of bericht. Host en gast rekenen hetzelfde uit en zien hetzelfde; gekochte percelen volgen de bezitregels per speler (isOwned) en krijgen nooit decor."
+  },
+  {
+   "glob": "parcelambiencelive",
+   "reden": "Koppeling van het landelijke decor aan het spel (#1438): leest de Bezit-index, het eigen bezit, de wereldklok en de tegels en stuurt alleen lokale beelden en vee aan; geen netwerkbericht en geen opslag. Elke speler ziet het decor van percelen die hij zelf niet bezit."
+  },
+  {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
   },
