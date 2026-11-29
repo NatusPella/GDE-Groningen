@@ -35,7 +35,7 @@ export function grassTexture(spec, plan) {
     g.globalAlpha = 1;
   }
   // de rand buiten de lijnen: een tikje donkerder (niet gemaaid)
-  g.fillStyle = '#143214'; g.globalAlpha = 0.22;
+  g.fillStyle = hex(0x143214); g.globalAlpha = 0.22;
   g.fillRect(0, 0, W, y0); g.fillRect(0, H - y0, W, y0); g.fillRect(0, y0, px(1.5), H - 2 * y0); g.fillRect(W - px(1.5), y0, px(1.5), H - 2 * y0);
   g.globalAlpha = 1;
   // korrel: heel kleine vlekjes in licht en donker gras
