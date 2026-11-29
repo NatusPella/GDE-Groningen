@@ -1251,3 +1251,23 @@ export function countrysideStats() {
   };
 }
 
+
+// ------------------------------------------------------------------ vee van buiten (parcelambience3d.js)
+// De kudden die de landelijkheid op niet-gekochte percelen zet (#1438) doen mee met de gewone beweging, vlucht, geluid en huiden van de generator;
+// de aanroeper haalt ze weer weg. Geeft false zolang de generator nog niet draait (de aanroeper probeert het later opnieuw).
+export function makeCountryAnimal(kind, variant, x, y, rect, rng) {
+  return newAnimal(kind, kind === 'horse' && Number.isFinite(variant) ? variant % HORSE_COATS.length : variant, x, y, rect, rng);
+}
+export function addCountryAnimals(list) {
+  if (!S) return false;
+  for (const a of list) S.animals.push(a);
+  if (list.length) S.animalDirty = true;
+  return true;
+}
+export function removeCountryAnimals(list) {
+  if (!S || !list.length) return;
+  const gone = new Set(list);
+  S.animals = S.animals.filter((a) => !gone.has(a));
+  for (const a of list) releaseSkin(a);
+  S.animalDirty = true;
+}
