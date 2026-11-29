@@ -13,7 +13,7 @@ import { PARTS, WHY, partName } from './storyarc.js';
 import { getAchievementView, MEDALS } from './achievements.js';
 import { getGoal, clearGoal } from './goal.js';
 import { formatDistance } from './routing.js';
-import { richtingNaarDoel, kompasSvg } from './overzichtkompas.js';
+import { richtingNaarDoel, kompasSvg } from './overview_compass.js';
 import { deviceText } from './touchui.js';
 import { KEYS } from './storagekeys.js';
 import { dualHtml } from './subtitles.js';

@@ -1,5 +1,5 @@
 // Overzicht-kompas (29-11): de pijl wijst naar de echte doelcoordinaat en de afstand klopt met de getoonde meters.
-import { richtingNaarDoel, kompasSvg } from '../game/js/overzichtkompas.js';
+import { richtingNaarDoel, kompasSvg } from '../game/js/overview_compass.js';
 let fout = 0;
 const ok = (c, m) => { if (!c) { fout++; console.log('FOUT', m); } else console.log('ok', m); };
 const van = { x: 1000, y: 2000 };
