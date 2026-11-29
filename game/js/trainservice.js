@@ -190,6 +190,51 @@ export function bezetting(items, geo, ruimte = BLOK_RUIMTE) {
   return weg;
 }
 
+// Voorrang van de missietrein (treinmissie-vrij-29-11): een trein die iemand bestuurt, een missietrein of een trein die voor een opdracht klaarstaat
+// (meerijden) houdt een STROOK van het spoor vrij: van een stuk achter tot een flink stuk voor de trein (bij stilstand aan beide kanten). Geen rooster-
+// of ambient trein staat in die strook, ook niet op een andere lijn die over hetzelfde spoor loopt, zodat er niets voor, achter of tegen de
+// missietrein staat, het doel of het perron blokkeert of een klap geeft. De strook volgt de trein: de reis (en dus de hele route) is vrij.
+// PUUR: de strook volgt uit (plek, richting, snelheid) van de dragende trein; host en gast (die dezelfde overgenomen trein uit de snapshot hebben)
+// kiezen dus dezelfde treinen. Een missie met een bewuste tegenligger zet die als eigen missietrein (addMissionTrain) neer: die telt zelf niet mee.
+export const CLAIM = { voor: 450, achter: 150, stil: 450, breedte: 6, stap: 20 };
+// [lo, hi] (m langs de eigen lijn) van de strook. c: plek, hl: halve lengte, dir: +1/-1, v: snelheid (m/s)
+export function claimStrook({ c, hl, dir, v }, cfg = CLAIM) {
+  const lo = c - hl, hi = c + hl;
+  if (!(v > 0.5)) return [lo - cfg.stil, hi + cfg.stil];
+  return dir >= 0 ? [lo - cfg.achter, hi + cfg.voor] : [lo - cfg.voor, hi + cfg.achter];
+}
+function afstandTotStuk(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-9;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+  return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]);
+}
+// Welke items (id, ri, c, hl) in een claim staan. claims: [{ ri, lo, hi }]. geo(ri, s) -> [x, y]. Geeft een Set id's.
+export function claimBezet(items, claims, geo, cfg = CLAIM, ruimte = BLOK_RUIMTE) {
+  const weg = new Set();
+  if (!claims.length) return weg;
+  for (const cl of claims) {
+    if (!cl.pts) {   // de middenlijn van de strook, één keer per claim
+      cl.pts = [];
+      for (let s = cl.lo; s < cl.hi + cfg.stap; s += cfg.stap) cl.pts.push(geo(cl.ri, Math.min(cl.hi, s)));
+    }
+  }
+  for (const it of items) {
+    const a = it.c - it.hl - ruimte, b = it.c + it.hl + ruimte;
+    for (const cl of claims) {
+      let hit = false;
+      if (cl.ri === it.ri) hit = a < cl.hi && b > cl.lo;
+      else {
+        for (let s = a; s <= b + 10 && !hit; s += 10) {
+          const p = geo(it.ri, Math.min(b, Math.max(0, s)));
+          for (let k = 1; k < cl.pts.length && !hit; k++) if (afstandTotStuk(p, cl.pts[k - 1], cl.pts[k]) < cfg.breedte) hit = true;
+        }
+      }
+      if (hit) { weg.add(it.id); break; }
+    }
+  }
+  return weg;
+}
+
 function buildIndex(legs, routes) {
   const perId = new Map(legs.map((l) => [l.id, l]));
   const perRij = new Map();      // nummer|station -> [{ leg, j }]
