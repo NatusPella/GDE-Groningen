@@ -1,13 +1,13 @@
 // Het publiek van de Euroborg in beeld (wens eigenaar 29-11): instanced, goedkope low-poly toeschouwers op de tribunes (vijf InstancedMeshes: romp, hoofd, benen, armen, sjaal),
 // stewards langs het veld, een scorebord met stand en tijd (canvas, emissive), lichtmasten (emissive, geen PointLights), rookbommen en vuurwerk bij een doelpunt
-// (twee Points met vaste plafonds), kraampjes buiten en supporters die op een wedstrijddag naar het stadion lopen. De beslissingen staan puur in stadiumcrowd.js
-// (aantallen per gelegenheid en kwaliteit, reacties, golf), de toestand en het geluid in stadiumlive.js. Alleen in de buurt actief: verder dan NEAR_M staat er niets,
+// (twee Points met vaste plafonds), kraampjes buiten en supporters die op een wedstrijddag naar het stadion lopen. De beslissingen staan puur in arenacrowd.js
+// (aantallen per gelegenheid en kwaliteit, reacties, golf), de toestand en het geluid in arenalive.js. Alleen in de buurt actief: verder dan NEAR_M staat er niets,
 // tussen ACTIVE_M en NEAR_M staat het publiek stil, binnen ACTIVE_M beweegt het. Een zachte deining voor een kwart van de figuren om het derde beeld; bij een doelpunt of de golf alles op 20 Hz.
 // Samen spelen: puur beeld uit klok + zaad (gelijk voor iedereen); de reactie volgt het wedstrijdevent dat elke machine zelf ziet.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { STADIUM, ROLE, SKIN, NEAR_M, ACTIVE_M, occupants, capFor, fireworkCapFor, particleAt, FX_LIFE, REACT, poseOf, reactionBusy, boardLines, walkersFor, walkerAt,
-  STALLS, stallAt, stallsOpen, HOME_SHIRTS, WALKERS, STEWARDS } from './stadiumcrowd.js';
-import { stadiumTick, live } from './stadiumlive.js';
+import { ARENA, ROLE, SKIN, NEAR_M, ACTIVE_M, occupants, capFor, fireworkCapFor, particleAt, FX_LIFE, REACT, poseOf, reactionBusy, boardLines, walkersFor, walkerAt,
+  STALLS, stallAt, stallsOpen, HOME_SHIRTS, WALKERS, STEWARDS } from './arenacrowd.js';
+import { arenaTick, live } from './arenalive.js';
 import { hoofdspeler } from './players.js';
 import { reducedMotion } from './motion.js';
 
@@ -66,10 +66,10 @@ function inst(geo, mat, n, name) {
 function build(scene, world, quality, seed) {
   const occ = occupants(seed, MAX_FILL, quality), n = occ.n, G = figureGeometries();
   const lam = new THREE.MeshLambertMaterial({ color: 0xffffff }), lamV = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
-  const root = new THREE.Group(); root.name = 'stadiumcrowd';
+  const root = new THREE.Group(); root.name = 'arenacrowd';
   let ground = 0;
-  try { const r = world.map.surfaceAt(STADIUM.x, STADIUM.y, { z: 0, ribbon: null }); if (r && Number.isFinite(r.z)) ground = r.z; } catch (e) { ground = 0; }
-  root.position.set(STADIUM.x, ground, STADIUM.y);
+  try { const r = world.map.surfaceAt(ARENA.x, ARENA.y, { z: 0, ribbon: null }); if (r && Number.isFinite(r.z)) ground = r.z; } catch (e) { ground = 0; }
+  root.position.set(ARENA.x, ground, ARENA.y);
   const mesh = { torso: inst(G.torso, lam, n, 'stadium-romp'), head: inst(G.head, lam, n, 'stadium-hoofd'), legs: inst(G.legs, lamV, n, 'stadium-benen'), arms: inst(G.arms, lam, n, 'stadium-armen'), scarf: inst(G.scarf, lamV, n, 'stadium-sjaal') };
   for (const m of Object.values(mesh)) { m.count = n; root.add(m); }
   const stewLegs = inst(box(0.34, 0.86, 0.2, 0, 0.43, 0, 0x2b3544), lamV, Math.max(1, n - occ.nFans), 'stadium-stewards-benen'); stewLegs.count = n - occ.nFans; root.add(stewLegs);
@@ -91,8 +91,8 @@ function buildBoards(s) {
   const g = new THREE.PlaneGeometry(13, 4.9), back = new THREE.MeshBasicMaterial({ color: 0x0b0f14 });
   s.board = { cv, tex, mat, meshes: [] };
   for (const sz of [-1, 1]) {
-    const m = new THREE.Mesh(g, mat); m.position.set(0, 17.5, sz * (STADIUM.halfL + 3.2)); m.rotation.y = sz < 0 ? 0 : Math.PI; m.name = 'stadium-bord';
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(13.6, 5.4, 0.3), back); frame.position.set(0, 17.5, sz * (STADIUM.halfL + 3.35));
+    const m = new THREE.Mesh(g, mat); m.position.set(0, 17.5, sz * (ARENA.halfL + 3.2)); m.rotation.y = sz < 0 ? 0 : Math.PI; m.name = 'stadium-bord';
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(13.6, 5.4, 0.3), back); frame.position.set(0, 17.5, sz * (ARENA.halfL + 3.35));
     s.root.add(frame, m); s.board.meshes.push(m, frame);
   }
 }
@@ -111,7 +111,7 @@ function buildLights(s) {
   const lights = new THREE.InstancedMesh(g, mat, 24); lights.frustumCulled = false; lights.name = 'stadium-licht';
   const m = new THREE.Matrix4(); let k = 0;
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
-    m.makeTranslation(sx * (STADIUM.halfB + 9) + (c - 1) * 1.7, 24.6 + r * 1.0, sy * (STADIUM.halfL + 9)); lights.setMatrixAt(k++, m);
+    m.makeTranslation(sx * (ARENA.halfB + 9) + (c - 1) * 1.7, 24.6 + r * 1.0, sy * (ARENA.halfL + 9)); lights.setMatrixAt(k++, m);
   }
   lights.count = 24; lights.visible = false; s.root.add(lights); s.lights = lights;
 }
@@ -219,13 +219,13 @@ export function dispose(scene) {
   S.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.dispose) try { o.dispose(); } catch (e) { /* een InstancedMesh */ } });
   S = null;
 }
-export const stadiumState = () => S;
+export const arenaState = () => S;
 
 // scene: de THREE-scène; world: de wereld (player, dayNight, calendar, voetbalGame, settings via quality); quality: 'laag' | 'middel' | 'hoog' | 'ultra'.
-export function updateStadium3D(scene, world, dt, quality = 'hoog') {
-  stadiumTick(world, dt);
+export function updateArena3D(scene, world, dt, quality = 'hoog') {
+  arenaTick(world, dt);
   const p = hoofdspeler(world); if (!p) return;
-  const px = p.inVehicle ? p.inVehicle.x : p.x, py = p.inVehicle ? p.inVehicle.y : p.y, d = Math.hypot(px - STADIUM.x, py - STADIUM.y);
+  const px = p.inVehicle ? p.inVehicle.x : p.x, py = p.inVehicle ? p.inVehicle.y : p.y, d = Math.hypot(px - ARENA.x, py - ARENA.y);
   if (d > NEAR_M * 1.1 || !(live.occ.fill > 0 || (live.occ.kind === 'dag'))) {
     if (S) { S.root.visible = false; if (d > 650) dispose(scene); }
     return;

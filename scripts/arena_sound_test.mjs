@@ -1,9 +1,9 @@
 // Test voor het stadiongeluid (29-11): elk voetbalevent (aftrap, doelpunt, paal, overtreding, fluit, einde, ...) triggert een geluid, de stemlimiet houdt,
-// het gezoem groeit met de spanning en wordt gedempt buiten het stadion, en stadiumlive.js zet de klanken en de reactie echt in de rij van de wereld.
-//   node scripts/stadium_sound_test.mjs
-import * as M from '../game/js/sfx/stadiumsound.js';
-import * as L from '../game/js/stadiumlive.js';
-import { auditBank, auditVoices, auditKeys } from './audio_stadium_audit.mjs';
+// het gezoem groeit met de spanning en wordt gedempt buiten het stadion, en arenalive.js zet de klanken en de reactie echt in de rij van de wereld.
+//   node scripts/arena_sound_test.mjs
+import * as M from '../game/js/sfx/arenasound.js';
+import * as L from '../game/js/arenalive.js';
+import { auditBank, auditVoices, auditKeys } from './audio_arena_audit.mjs';
 
 let failed = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { failed++; console.log('FAIL ' + m); } };
@@ -57,19 +57,19 @@ ok(M.outsideMix(80, { indoors: true }).level < M.outsideMix(80).level && M.outsi
 ok(M.bedTarget(1, M.outsideMix(10)) <= M.BED_PEAK && M.bedTarget(1, M.outsideMix(10)) > 0, 'het doelniveau blijft onder de top van de omgevingsbus');
 ok(M.stepInterval(2) === Infinity && M.stepInterval(7) < M.stepInterval(4.5) && M.stepInterval(10) >= 0.22, 'voetstappen: sneller rennen is vaker een stap, wandelen is stil');
 
-// 4. stadiumlive: events zetten klanken in de rij van de wereld en sturen de reactie
+// 4. arenalive: events zetten klanken in de rij van de wereld en sturen de reactie
 L.resetLive();
 const world = { audioEvents: [], dayNight: { hour: 19, night: 0.1 }, calendar: { day: 2 }, voetbalGame: null };
 const sim = { score: [0, 0], klok: 40, duurHelft: 45, helft: 1, fase: 'spel', bal: { x: 3, y: -10 }, mensen: [{ ctl: 0 }], spelers: [{ speed: 6.5, x: 1, y: 2 }], teams: [{ kort: 'A' }, { kort: 'B' }] };
 world.voetbalGame = { sim, career: null };
-L.stadiumTick(world, 0.1);
+L.arenaTick(world, 0.1);
 ok(L.live.inMatch && L.live.occ.kind === 'oefen', 'vrij spel in de Euroborg is een oefenwedstrijd');
 world.voetbalGame.career = { match: { kind: 'league', division: 'kroon', rank: 2 } };
-L.stadiumTick(world, 0.1);
+L.arenaTick(world, 0.1);
 ok(L.live.occ.kind === 'wedstrijd' && L.live.occ.fill >= 0.8, 'een competitiewedstrijd vult het stadion');
-for (let i = 0; i < 20; i++) L.stadiumTick(world, 0.1);
+for (let i = 0; i < 20; i++) L.arenaTick(world, 0.1);
 ok(world.audioEvents.some((e) => /^stadion_stap_gras_/.test(e.name)), 'een sprint geeft voetstappen op gras');
-const spel = (t, extra = {}) => { world.audioEvents.length = 0; const c = L.stadiumEvent(world, { type: t, ...extra }, sim); L.stadiumTick(world, 0.1); return c; };
+const spel = (t, extra = {}) => { world.audioEvents.length = 0; const c = L.arenaEvent(world, { type: t, ...extra }, sim); L.arenaTick(world, 0.1); return c; };
 for (const [t, extra] of [['aftrap', {}], ['goal', { team: 0 }], ['paal', {}], ['lat', {}], ['overtreding', {}], ['fluit', { helft: 1 }], ['einde', { winnaar: 0 }], ['hervat', {}], ['schop', { soort: 'schot', sterkte: 0.9 }], ['redding', {}], ['kaart', { kleur: 'rood' }], ['tackle', {}]]) {
   L.live.lim = M.makeVoiceLimiter(); L.live.pending.length = 0;
   const c = spel(t, extra);
@@ -78,28 +78,28 @@ for (const [t, extra] of [['aftrap', {}], ['goal', { team: 0 }], ['paal', {}], [
 }
 // een doelpunt: de reactie start en het gejuich komt (een deel uitgesteld: toeter en trommel)
 L.live.lim = M.makeVoiceLimiter(); L.live.pending.length = 0; world.audioEvents.length = 0; sim.score = [2, 0];
-L.stadiumEvent(world, { type: 'goal', team: 0 }, sim);
+L.arenaEvent(world, { type: 'goal', team: 0 }, sim);
 ok(L.live.reaction.goalSide === 0 && L.live.reaction.waveAt > L.live.now, 'doelpunt: de reactie en de golf (2 voorsprong) zijn gepland');
 ok(world.audioEvents.some((e) => e.name === 'stadion_juich_0'), 'doelpunt: gejuich meteen');
 ok(L.live.pending.length > 0, 'doelpunt: toeter, trommel en golfgeluid volgen later');
-for (let i = 0; i < 60; i++) L.stadiumTick(world, 0.1);
+for (let i = 0; i < 60; i++) L.arenaTick(world, 0.1);
 ok(world.audioEvents.some((e) => /stadion_toeter|stadion_trommel/.test(e.name)), 'de uitgestelde klanken klinken');
 // op een sportpark en zonder wereld gebeurt er niets
 const n0 = world.audioEvents.length;
-L.stadiumEvent({ audioEvents: [], voetbalGame: { sim, career: { site: { x: 1, y: 2 } } } }, { type: 'goal', team: 0 }, sim);
+L.arenaEvent({ audioEvents: [], voetbalGame: { sim, career: { site: { x: 1, y: 2 } } } }, { type: 'goal', team: 0 }, sim);
 ok(world.audioEvents.length === n0, 'op een sportpark geen stadionpubliek');
-ok(L.stadiumEvent(null, { type: 'aftrap' }, sim).length >= 0, 'zonder wereld geen fout');
-ok(L.stadiumEvent(world, null, sim).length === 0, 'zonder event geen klank');
+ok(L.arenaEvent(null, { type: 'aftrap' }, sim).length >= 0, 'zonder wereld geen fout');
+ok(L.arenaEvent(world, null, sim).length === 0, 'zonder event geen klank');
 // het gezoem volgt de gelegenheid en de plek
-const bed = L.stadiumBed(1804, 1458, {}), buiten = L.stadiumBed(1804 + 120, 1458, {}), ver = L.stadiumBed(1804 + 900, 1458, {});
+const bed = L.arenaBed(1804, 1458, {}), buiten = L.arenaBed(1804 + 120, 1458, {}), ver = L.arenaBed(1804 + 900, 1458, {});
 ok(bed.target > buiten.target && buiten.target > 0 && ver.target === 0, `gezoem: in de kom ${bed.target} > buiten ${buiten.target} > ver ${ver.target}`);
 ok(buiten.lp < bed.lp, 'buiten klinkt het dof');
-world.voetbalGame = null; world.dayNight.hour = 3; L.stadiumTick(world, 0.1);
-ok(L.stadiumBed(1804, 1458, {}).target === 0, 's nachts is het stadion stil');
-world.dayNight.hour = 18.8; world.calendar.day = 2; L.stadiumTick(world, 0.1);
-ok(L.live.occ.kind === 'wedstrijddag' && L.stadiumBed(1804 + 100, 1458, {}).target > 0, 'op een thuiswedstrijddag hoor je het stadion van buiten');
-world.calendar.day = 3; world.dayNight.hour = 12; L.stadiumTick(world, 0.1);
-ok(L.stadiumBed(1804 + 100, 1458, {}).target === 0, 'op een lege dag niet');
+world.voetbalGame = null; world.dayNight.hour = 3; L.arenaTick(world, 0.1);
+ok(L.arenaBed(1804, 1458, {}).target === 0, 's nachts is het stadion stil');
+world.dayNight.hour = 18.8; world.calendar.day = 2; L.arenaTick(world, 0.1);
+ok(L.live.occ.kind === 'wedstrijddag' && L.arenaBed(1804 + 100, 1458, {}).target > 0, 'op een thuiswedstrijddag hoor je het stadion van buiten');
+world.calendar.day = 3; world.dayNight.hour = 12; L.arenaTick(world, 0.1);
+ok(L.arenaBed(1804 + 100, 1458, {}).target === 0, 'op een lege dag niet');
 
-console.log(failed ? `stadium_sound_test: ${failed} van ${n} gefaald` : `stadium_sound_test: alles goed (${n} controles)`);
+console.log(failed ? `arena_sound_test: ${failed} van ${n} gefaald` : `arena_sound_test: alles goed (${n} controles)`);
 process.exit(failed ? 1 : 0);

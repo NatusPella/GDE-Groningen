@@ -1,6 +1,6 @@
-// Test voor game/js/stadiumcrowd.js (publiek van de Euroborg, 29-11): aantallen en dichtheid per gelegenheid en kwaliteit, deterministisch publiek, plafonds,
-// reactie op een doelpunt (juichen, baal, golf: start, duur, einde), scorebord, vuurwerk en lopers.   node scripts/stadium_crowd_test.mjs
-import * as C from '../game/js/stadiumcrowd.js';
+// Test voor game/js/arenacrowd.js (publiek van de Euroborg, 29-11): aantallen en dichtheid per gelegenheid en kwaliteit, deterministisch publiek, plafonds,
+// reactie op een doelpunt (juichen, baal, golf: start, duur, einde), scorebord, vuurwerk en lopers.   node scripts/arena_crowd_test.mjs
+import * as C from '../game/js/arenacrowd.js';
 
 let failed = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { failed++; console.log('FAIL ' + m); } };
@@ -12,11 +12,11 @@ ok(g.n > 8000 && g.n < 30000, `zitplaatsen in een geloofwaardig aantal (${g.n})`
 let bad = 0, inPitch = 0;
 for (let i = 0; i < g.n; i++) {
   if (![g.x[i], g.y[i], g.z[i], g.yaw[i]].every(Number.isFinite)) bad++;
-  if (Math.abs(g.x[i]) < C.STADIUM.halfB && Math.abs(g.y[i]) < C.STADIUM.halfL) inPitch++;
+  if (Math.abs(g.x[i]) < C.ARENA.halfB && Math.abs(g.y[i]) < C.ARENA.halfL) inPitch++;
 }
 ok(bad === 0, 'elke plaats heeft eindige getallen');
 ok(inPitch === 0, 'geen plaats ligt op het veld');
-ok(g.z.every((z) => z >= C.STADIUM.tierBase - 0.01 && z <= C.STADIUM.tierBase + C.STADIUM.tierRise + 0.01), 'de helling stijgt van 1,2 tot 16,7 m');
+ok(g.z.every((z) => z >= C.ARENA.tierBase - 0.01 && z <= C.ARENA.tierBase + C.ARENA.tierRise + 0.01), 'de helling stijgt van 1,2 tot 16,7 m');
 ok(C.seatGrid() === g, 'het raster is een keer berekend');
 ok([...new Set(g.zone)].length === 4 && g.side.some((s) => s === C.SIDE_AWAY), 'vier tribunes en een uitvak');
 
@@ -155,5 +155,5 @@ ok(C.STALLS.laag === 0 && C.STALLS.ultra > C.STALLS.middel, 'kraampjes per kwali
 ok(C.seedForDay(5) === C.seedForDay(5) && C.seedForDay(5) !== C.seedForDay(6), 'zaad volgt de speldag');
 ok(C.NEAR_M > C.ACTIVE_M, 'LOD: stil tot NEAR_M, in beweging binnen ACTIVE_M');
 
-console.log(failed ? `stadium_crowd_test: ${failed} van ${n} gefaald` : `stadium_crowd_test: alles goed (${n} controles)`);
+console.log(failed ? `arena_crowd_test: ${failed} van ${n} gefaald` : `arena_crowd_test: alles goed (${n} controles)`);
 process.exit(failed ? 1 : 0);

@@ -250,7 +250,7 @@ import { onDayReport as bezitOnDayReport, deliverLine as bezitDeliverLine } from
 import { deliverDayReport as bezitDeliverRapport } from './holdingreport.js';
 import { updateFarmWorkers } from './farmworkers3d.js';
 import { updateParcelAmbience } from './parcelambiencelive.js';
-import { updateStadium3D } from './stadiumcrowd3d.js';   // publiek, scorebord en vuurwerk in de Euroborg (29-11)
+import { updateArena3D } from './arenacrowd3d.js';   // publiek, scorebord en vuurwerk in de Euroborg (29-11)
 import { updateSnackVans } from './snackvans3d.js';
 import { updateChainTrucks } from './chaintrucks3d.js';
 import { setSnackFlagProvider } from './snackstory.js';
@@ -351,7 +351,7 @@ registerActivityKind({ id: 'kaartjes', slot: 'uitje', interact: tryControle, tic
 // live bussen (#395): buslive.js kiest de opvraag (in Electron de brug van het main-proces, anders
 // direct), houdt de stand bij en respecteert de instelling. Zonder netwerk-opvraag in de testruns.
 const liveBussenToegestaan = !(DEV || FLAGS.trailer);
-const updateStadium = (world, dt) => { const sc = getScene(); if (sc) updateStadium3D(sc, world, dt, getSettings().quality === 'laag' ? 'laag' : getSettings().quality === 'middel' ? 'middel' : getSettings().quality === 'ultra' ? 'ultra' : 'hoog'); };
+const updateArenaCrowd = (world, dt) => { const sc = getScene(); if (sc) updateArena3D(sc, world, dt, getSettings().quality === 'laag' ? 'laag' : getSettings().quality === 'middel' ? 'middel' : getSettings().quality === 'ultra' ? 'ultra' : 'hoog'); };
 const busLive = maakBusLive({ zetBron: setLiveBussen, instellingen: getSettings, toegestaan: () => liveBussenToegestaan });
 // live treinen (#1085): het echte rooster (game/trainschedule.json) op de vertrekborden, met de live vertragingen uit trainlive.js (zelfde opzet
 // als de bussen: uitzetter liveTreinen in Instellingen, zonder opvraag in de testruns). Zonder rooster houden de stations hun eigen dienst.
@@ -1654,7 +1654,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     boerderijTijd(world); // de gewassen groeien in speltijd (#415)
     try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
     frameGuard.run('parcelambience', updateParcelAmbience, world, dt); // landelijkheid op niet-gekochte percelen (#1438)
-    frameGuard.run('stadiumcrowd', updateStadium, world, dt); // het publiek van de Euroborg: alleen in de buurt actief, plafond per kwaliteit
+    frameGuard.run('arenacrowd', updateArenaCrowd, world, dt); // het publiek van de Euroborg: alleen in de buurt actief, plafond per kwaliteit
     updateCalendar(dt, world);
     updateCityDay(dt, world);
     updateVoetbalDag(dt, world); // de nachten van de voetbalcarrière (#1110): zelfde signaal als de kalender, eigen teller

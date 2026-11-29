@@ -2,7 +2,7 @@
 // overtreding), de bal (zachte en harde trap, stuit op gras, paal, lat, net, keeper, kopbal), voeten op gras (sprint, glijden), het publiek (gejuich, oooh, boe,
 // de golf, applaus), een trommel en een toeter op wedstrijddagen, de gong van de stadionomroep en één lus met het gezoem van een gevuld stadion.
 // Alles procedureel uit de bouwstenen van dsp.js, geen opname, geen download. Puur gegevens, net als worldbank.js en missiebank.js: fxbank.js zet ze in de bank en in
-// FX_INFO (de eenmalige geluiden) en ambience.js speelt de lus (BED_STADIUM). De regels (welke gebeurtenis welk geluid, afkoeltijd, stemplafond) staan in sfx/stadiumsound.js.
+// FX_INFO (de eenmalige geluiden) en ambience.js speelt de lus (BED_ARENA). De regels (welke gebeurtenis welk geluid, afkoeltijd, stemplafond) staan in sfx/arenasound.js.
 // De bestaande opnames (football_kick, football_net, crowd_goal_roar, crowd_groan, crowd_chant, referee_whistle, ball_bounce in sfx/sfxmap.js) blijven de eerste keus waar ze er zijn.
 import { dspKit } from './dsp.js';
 
@@ -122,7 +122,7 @@ add('stadion_omroep_0', { ...CROWD(0.6, 30, 400), label: 'Stadionomroep: gong vo
 });
 
 // ---- de lus: het gezoem van een gevuld stadion (laag gerommel, een zee van losse stemmen, af en toe een samen ingezet "hup") -------------------------------
-function bedStadium(chs, sr, R, len) {
+function bedArena(chs, sr, R, len) {
   const total = chs[0].length;
   chs.forEach((d, c) => {
     const br = bq('lp', 160, 0.7, sr), voices = 26;
@@ -148,5 +148,5 @@ function bedStadium(chs, sr, R, len) {
   });
 }
 
-export const STADIUM_FX = defs;
-export const BED_STADIUM = { bed_stadion: { dur: 8, gen: bedStadium, opts: { ch: 2, rate: 22050, loop: 0.6 } } };
+export const ARENA_FX = defs;
+export const BED_ARENA = { bed_stadion: { dur: 8, gen: bedArena, opts: { ch: 2, rate: 22050, loop: 0.6 } } };

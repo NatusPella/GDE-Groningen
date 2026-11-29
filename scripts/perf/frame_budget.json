@@ -16,6 +16,6 @@
     "actors3d": { "match": ["3d:vehicles", "3d:vehfx", "3d:peds", "3d:players", "3d:markers+combat", "3d:lights", "3d:camera", "3d:tod+weather", "3d:env"], "avgMs": 10, "maxMs": 120 },
     "props":    { "match": ["cp-*", "br-*", "cityprops", "road-*", "roads-*", "roadnet-*", "populate-pre*", "player", "story", "audio", "fx+gore", "t-voor", "t-audio*"], "avgMs": 4, "maxMs": 60 },
     "ambience": { "match": ["parcelambience", "ambientaircraft"], "avgMs": 0.3, "maxMs": 100 },
-    "stadium":  { "match": ["stadiumcrowd"], "avgMs": 0.6, "maxMs": 12 }
+    "stadium":  { "match": ["arenacrowd"], "avgMs": 0.6, "maxMs": 12 }
   }
 }

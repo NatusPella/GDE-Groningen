@@ -1,6 +1,6 @@
 // De regels van het stadiongeluid (wens eigenaar 29-11): welke wedstrijdgebeurtenis welke klanken krijgt, hoeveel stemmen er tegelijk mogen klinken,
 // hoe luid het publiek is naarmate de spanning stijgt, en hoe het stadion buiten klinkt (gedempt door de tribunes). Puur en Node-safe, zonder Web Audio
-// (scripts/stadium_sound_test.mjs, scripts/audio_stadium_audit.mjs). De klanken zelf staan in sfx/stadiumbank.js (procedureel) en de bestaande opnames in sfx/sfxmap.js.
+// (scripts/arena_sound_test.mjs, scripts/audio_arena_audit.mjs). De klanken zelf staan in sfx/arenabank.js (procedureel) en de bestaande opnames in sfx/sfxmap.js.
 // Samen spelen: elke machine speelt de geluiden van de gebeurtenissen die zij zelf ziet (host en gast krijgen dezelfde gebeurtenissen); niets gaat over het net.
 import { crowdVolume, tension as matchTension } from '../voetbalworld.js';
 
@@ -19,7 +19,7 @@ export const CUE_DUR = {
   stadion_stap_gras: 0.15, stadion_slide: 0.6, stadion_juich: 3.6, stadion_ooh: 1.7, stadion_boe: 1.9, stadion_golf: 3.4, stadion_klap: 3.2, stadion_trommel: 2.4, stadion_toeter: 0.9, stadion_omroep: 1.9,
 };
 export const CROWD_KEYS = new Set(['stadion_juich', 'stadion_ooh', 'stadion_boe', 'stadion_golf', 'stadion_klap', 'stadion_trommel', 'stadion_toeter', 'stadion_omroep', 'crowd_goal_roar', 'crowd_groan', 'crowd_chant']);
-// De varianten van een procedurele klank (stadiumbank.js): naam = sleutel + '_' + index; zonder varianten is de sleutel de naam.
+// De varianten van een procedurele klank (arenabank.js): naam = sleutel + '_' + index; zonder varianten is de sleutel de naam.
 export const VARIANTS = { stadion_trap_zacht: 3, stadion_trap_hard: 3, stadion_stuit_gras: 3, stadion_stap_gras: 3, stadion_juich: 1, stadion_ooh: 1, stadion_boe: 1, stadion_golf: 1, stadion_klap: 1, stadion_trommel: 2, stadion_toeter: 1, stadion_omroep: 1 };
 export const fxName = (key, pick = 0) => (VARIANTS[key] ? `${key}_${Math.floor(Math.abs(pick)) % VARIANTS[key]}` : key);
 export const LIMITS = { max: 7, crowdMax: 2, perEvent: 4, gap: 0.12 };

@@ -1,15 +1,15 @@
 // Het publiek van de Euroborg (wens eigenaar 29-11: "het stadion is nog heel leeg"): wie waar zit, hoeveel het er zijn per gelegenheid en
 // kwaliteit, hoe ze reageren (juichen, teleurstelling, de golf) en wat het scorebord, het vuurwerk en de rookbommen doen.
-// Pure functies, Node-safe, zonder THREE, klok of DOM (scripts/stadium_crowd_test.mjs). Alles is een functie van (zaad, speldag, uur, wedstrijd):
+// Pure functies, Node-safe, zonder THREE, klok of DOM (scripts/arena_crowd_test.mjs). Alles is een functie van (zaad, speldag, uur, wedstrijd):
 // geen Math.random en geen netwerk, dus host en gast rekenen hetzelfde publiek uit. Alleen de reactie op een doelpunt volgt het wedstrijdevent.
-// Het tekenen (instanced figuren, canvas-scorebord, deeltjes) staat in stadiumcrowd3d.js; het geluid in sfx/stadiumsound.js.
+// Het tekenen (instanced figuren, canvas-scorebord, deeltjes) staat in arenacrowd3d.js; het geluid in sfx/arenasound.js.
 // Samen spelen: publiek uit klok + zaad (gelijk voor iedereen), de reactie volgt het doelpunt dat elke machine zelf ziet; niets gaat over het net.
 import { matchOnDay, matchPhase, KICKOFF, CLUB_NAME } from './fansjaal.js';
 import { crowdFill } from './voetbalworld.js';
 
 // Het veld van de wedstrijd (voetbal.js CX, CY) en de tribunes eromheen (landmarks3d.js euroborgStand: de zitrand begint 5 m van de lijn,
 // 25 m diep; de helling stijgt van 1,2 tot 16,7 m). Het veld van de tribune is het echte veld (105 bij 68), de lengteas loopt noord-zuid.
-export const STADIUM = { x: 1804.3, y: 1458.1, halfB: 34, halfL: 52.5, rowFrom: 6.2, rowTo: 24, rowStep: 0.95, seatStep: 0.56, tierBase: 1.2, tierRise: 15.5, tierInner: 5, tierDepth: 25 };
+export const ARENA = { x: 1804.3, y: 1458.1, halfB: 34, halfL: 52.5, rowFrom: 6.2, rowTo: 24, rowStep: 0.95, seatStep: 0.56, tierBase: 1.2, tierRise: 15.5, tierInner: 5, tierDepth: 25 };
 export const SIDE_HOME = 0, SIDE_AWAY = 1;
 // Het aantal figuren per kwaliteitsstand (vaste plafonds; de kwaliteit van settings.js heet laag, middel, hoog; ultra voor een latere stand).
 export const CAPS = { laag: 450, middel: 2200, hoog: 5000, ultra: 9000 };
@@ -30,7 +30,7 @@ export function hash01(i, seed = 1, k = 0) {
 let SEAT_CACHE = null;
 export function seatGrid() {
   if (SEAT_CACHE) return SEAT_CACHE;
-  const S = STADIUM, xs = [], ys = [], zs = [], yaw = [], rowFrac = [], side = [], zone = [];
+  const S = ARENA, xs = [], ys = [], zs = [], yaw = [], rowFrac = [], side = [], zone = [];
   const rows = Math.floor((S.rowTo - S.rowFrom) / S.rowStep) + 1;
   const push = (x, y, d, r, zn) => {
     const k = Math.min(1, Math.max(0, (d - S.tierInner) / (S.tierDepth - 1)));
@@ -131,8 +131,8 @@ export function occupants(seed, fill, quality = 'hoog', { stewards = true } = {}
   }
   // de stewards: op de grond, 4,5 m van de lijn, gelijk verdeeld langs de vier zijden, kijkend naar de tribune
   for (let k = 0; k < nSt; k++) {
-    const o = nFans + k, u = (k + 0.5) / nSt, per = 4 * (STADIUM.halfB + 4.5) + 4 * (STADIUM.halfL + 4.5);
-    let d = u * per, hb = STADIUM.halfB + 4.5, hl = STADIUM.halfL + 4.5, x, y;
+    const o = nFans + k, u = (k + 0.5) / nSt, per = 4 * (ARENA.halfB + 4.5) + 4 * (ARENA.halfL + 4.5);
+    let d = u * per, hb = ARENA.halfB + 4.5, hl = ARENA.halfL + 4.5, x, y;
     if (d < 2 * hb) { x = -hb + d; y = -hl; } else if ((d -= 2 * hb) < 2 * hl) { x = hb; y = -hl + d; } else if ((d -= 2 * hl) < 2 * hb) { x = hb - d; y = hl; } else { d -= 2 * hb; x = -hb; y = hl - d; }
     out.seat[o] = -1; out.x[o] = x; out.y[o] = y; out.z[o] = 0.05; out.yaw[o] = Math.atan2(x, y);
     out.side[o] = SIDE_HOME; out.role[o] = ROLE.steward; out.shirt[o] = STEWARD_VEST; out.skin[o] = k % SKIN.length; out.scarf[o] = 0; out.phase[o] = hash01(k, seed, 9); out.zone[o] = 4;
@@ -221,7 +221,7 @@ export function boardLines(occ, sim) {
 // Eerste derde: rookbommen (groen of wit, groot, traag omhoog), de rest: vonken van het vuurwerk (klein, snel, vallen terug).
 export const FX_LIFE = { smoke: 6.5, spark: 2.6 };
 export function particleAt(i, n, u, seed, out) {
-  const S = STADIUM, smokeN = Math.max(1, Math.floor(n / 3)), smoke = i < smokeN, h = (k) => hash01(i, seed, 20 + k);
+  const S = ARENA, smokeN = Math.max(1, Math.floor(n / 3)), smoke = i < smokeN, h = (k) => hash01(i, seed, 20 + k);
   const life = smoke ? FX_LIFE.smoke : FX_LIFE.spark, born = smoke ? h(0) * 0.8 : 0.4 + h(0) * 1.2, a = u - born;
   if (a < 0 || a >= life) { out.alive = false; out.a = 0; return out; }
   const base = S.halfL + 6 + h(1) * 12, bx = (h(2) - 0.5) * 2 * (S.halfB - 4);

@@ -1,15 +1,15 @@
-// Audit van de stadiongeluiden (wens eigenaar 29-11): render elk geluid van sfx/stadiumbank.js offline en keur
+// Audit van de stadiongeluiden (wens eigenaar 29-11): render elk geluid van sfx/arenabank.js offline en keur
 //   clipping    : geen sample boven 0,95 en geen NaN of oneindig
 //   gelijkstroom: het gemiddelde ligt dicht bij nul
 //   loudness    : effectief niveau (rms x gain van FX_INFO) onder de grens per categorie; een fluit is scherp, dus lager dan het publiek
 //   stilte      : geen geluid dat het grootste deel van de duur stil is (een kapotte envelop)
 //   lengte      : korte klanken duren niet langer dan 4 s, de lus 8 s en eindigt op het begin (naadloos)
-//   stemmen     : een burst van alle gebeurtenissen blijft binnen de stemlimiet van sfx/stadiumsound.js
-// Gebruik: node scripts/audio_stadium_audit.mjs [--json]    (exit 1 bij een fout)
+//   stemmen     : een burst van alle gebeurtenissen blijft binnen de stemlimiet van sfx/arenasound.js
+// Gebruik: node scripts/audio_arena_audit.mjs [--json]    (exit 1 bij een fout)
 import '../game/js/sfx/fxbank.js';
 import { renderData, bufferNames } from '../game/js/sfx/dsp.js';
 import { FX_INFO } from '../game/js/sfx/fxbank.js';
-import { MATCH_EVENTS, cuesFor, makeVoiceLimiter, admit, LIMITS, CUE_DUR, fxName, VARIANTS } from '../game/js/sfx/stadiumsound.js';
+import { MATCH_EVENTS, cuesFor, makeVoiceLimiter, admit, LIMITS, CUE_DUR, fxName, VARIANTS } from '../game/js/sfx/arenasound.js';
 
 export const LIMIT_RMS = { sport: 0.3, omgeving: 0.2, voetstap: 0.12 };   // rms x gain
 export function auditBank() {
@@ -52,16 +52,16 @@ export function auditVoices() {
   if (!lim.dropped) fouten.push('de limiet laat in een heftige minuut nooit iets vallen: controleer de afkoeltijden');
   return { fouten, maxLive, maxCrowd, dropped: lim.dropped, played: lim.played };
 }
-// Elke sleutel die stadiumsound.js kan geven bestaat in de bank (met varianten).
+// Elke sleutel die arenasound.js kan geven bestaat in de bank (met varianten).
 export function auditKeys() {
   const fouten = [], names = new Set(bufferNames());
   for (const key of Object.keys(CUE_DUR)) { const n = VARIANTS[key] || 1; for (let i = 0; i < n; i++) { const name = fxName(key, i); if (!names.has(name)) fouten.push(`${key}: ${name} ontbreekt in de bank`); } }
   return { fouten };
 }
-if (process.argv[1] && process.argv[1].endsWith('audio_stadium_audit.mjs')) {
+if (process.argv[1] && process.argv[1].endsWith('audio_arena_audit.mjs')) {
   const a = auditBank(), v = auditVoices(), k = auditKeys(), fouten = [...a.fouten, ...v.fouten, ...k.fouten];
   if (process.argv.includes('--json')) console.log(JSON.stringify({ a, v, k }, null, 1));
   else { for (const r of a.rijen) console.log(`${r.name.padEnd(28)} ${String(r.dur).padStart(5)}s piek ${r.peak} rms ${r.rms} eff ${r.eff} (${r.cat})`); console.log(`stemmen max ${v.maxLive}/${LIMITS.max}, publiek max ${v.maxCrowd}/${LIMITS.crowdMax}, gedropt ${v.dropped}, gespeeld ${v.played}`); }
-  console.log(fouten.length ? fouten.map((f) => 'FOUT ' + f).join('\n') : `audio_stadium_audit: ${a.aantal} geluiden, alles goed`);
+  console.log(fouten.length ? fouten.map((f) => 'FOUT ' + f).join('\n') : `audio_arena_audit: ${a.aantal} geluiden, alles goed`);
   process.exit(fouten.length ? 1 : 0);
 }
