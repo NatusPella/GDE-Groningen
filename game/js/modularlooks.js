@@ -104,6 +104,6 @@ export function lookFromAppearance(a, partIds) {
     wear: cop ? ['politiepet', 'politieuniform'] : extras.length ? extras : null, kit, wearParams: cop ? null : wearParams,
     shoes: a.shoes ?? null,   // schoenkleur uit de kleding (clothing.js outfitToLook), op het voetdeel
     tail: TAIL_KINDS.has(hairStyle) ? hairStyle : null, cap: CAPS.has(hat) ? hat : null, capColor: hat === 'tammo' ? (a.cap ?? L.capColor ?? 0xc8621e) : (L.hatColor ?? L.capColor ?? 0x2b2f36),
-    old: L.age === 'old', child: L.age === 'child', scale: null, body: a.body || null, mood, face: faceScale,
+    old: L.age === 'old', child: L.age === 'child', scale: null, body: a.body || null, mood, face: faceScale, warm: !!a.character,   // de leads (Tammo, Tessa) kijken open en vriendelijk: groter oog, hogere brauwen
   };
 }

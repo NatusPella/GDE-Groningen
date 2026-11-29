@@ -259,7 +259,24 @@ function squashHair(rig, p, P, v0, face, kind) {
 // op het hoofdbot. look.mood: 'neutraal', 'vrolijk' (mondhoeken omhoog, wenkbrauwen iets op), 'mokkend' (mondhoeken omlaag, wenkbrauwen
 // schuin naar binnen omlaag) of 'verbaasd' (ronde open mond, wenkbrauwen hoog). Per look gekozen uit het zaad; setModularMood wisselt.
 export const MOODS = ['neutraal', 'vrolijk', 'mokkend', 'verbaasd'];
-const MOOD_SEG = 6, MOOD_V = (MOOD_SEG + 1) * 2 + 8, MOOD_I = MOOD_SEG * 6 + 12;
+// Wenkbrauwen: drie punten per brauw (een zachte boog); de ogen van een lead (look.warm) krijgen daarbovenop een wit oogvlak, een ronde iris en een glansje.
+const MOOD_SEG = 6, MOOD_V = (MOOD_SEG + 1) * 2 + 12, MOOD_I = MOOD_SEG * 6 + 24;
+// De wenkbrauwen van het pack (haar- en brauwvertices vlak boven het oog) staan laag en schuin naar binnen omlaag: dat is de sneaky blik van Tammo en Tessa.
+// Een lead (look.warm) tilt ze op en richt ze recht (binnenkant iets hoger); bij mokkend blijven ze zoals ze zijn, zodat het verschil met blij blijft.
+const WARM_PACK_BROW = { neutraal: 0.006, vrolijk: 0.006, verbaasd: 0.014, mokkend: 0 };
+function liftBrow(P, k, face, lift) {
+  const px = P[k], py = P[k + 1], pz = P[k + 2], zm = (face.eyes[0].c[2] + face.eyes[1].c[2]) / 2;
+  for (const e of face.eyes) {
+    if (px > e.x - 0.03 && py > e.c[1] + 0.006 && py < e.c[1] + 0.026 && Math.abs(pz - e.c[2]) < 0.03) {
+      const out = Math.max(-0.03, Math.min(0.03, Math.abs(pz - zm) - Math.abs(e.c[2] - zm)));   // > 0: naar de buitenkant van het gezicht
+      P[k + 1] = py + lift - 0.12 * out;
+      return;
+    }
+  }
+}
+const IRIS_SEG = 8, EYE_V = 4 + (IRIS_SEG + 1) + 4, EYE_I = 6 + IRIS_SEG * 3 + 6, WARM_V = 2 * EYE_V, WARM_I = 2 * EYE_I;
+// Maten van het gezicht van een lead (m, in packschaal): zie de melding van 29-11 (Tammo keek sneaky). Het oogvlak is breder dan het pack-oog, de oogleden dekken het af.
+export const WARM_FACE = Object.freeze({ eyeHalfW: 0.0172, eyeHalfH: 0.0155, iris: 0.0108, lidHalfW: 0.0205, lidHalfH: 0.0175, browLift: 0, browArch: 0.0035, browTilt: 0.0015, smile: 0.0135 });
 function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
   const mood = look.mood || 'neutraal', [mx, my, mz] = face.mouth, x = face.eyes[0].x - 0.0005;
   const put = (px, py, pz, c) => { P[v0 * 3] = px; P[v0 * 3 + 1] = py; P[v0 * 3 + 2] = pz; C[v0 * 3] = c[0]; C[v0 * 3 + 1] = c[1]; C[v0 * 3 + 2] = c[2]; SI[v0 * 4] = headBone; SW[v0 * 4] = 255; return v0++; };
@@ -279,7 +296,7 @@ function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
     const pts = [];
     for (let k = 0; k <= MOOD_SEG; k++) {
       const u = k / MOOD_SEG, e = (2 * u - 1) ** 2;
-      pts.push([mood === 'vrolijk' ? my + 0.011 * e - 0.004 : mood === 'mokkend' ? my - 0.009 * e + 0.003 : my - 0.002, mz - hw + 2 * hw * u]);
+      pts.push([mood === 'vrolijk' ? my + (look.warm ? WARM_FACE.smile : 0.011) * e - 0.004 : mood === 'mokkend' ? my - 0.009 * e + 0.003 : my - 0.002, mz - hw + 2 * hw * u]);
     }
     strip(pts, mood === 'neutraal' ? 0.0035 : 0.0045, lip);
   }
@@ -288,14 +305,31 @@ function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
   const zm = (face.eyes[0].c[2] + face.eyes[1].c[2]) / 2;
   const base = v0;
   for (const e of face.eyes) {
-    const cz = e.c[2], by = e.c[1] + e.h / 2 + 0.017 + (mood === 'verbaasd' ? 0.013 : mood === 'vrolijk' ? 0.005 : 0), inner = cz > zm ? -1 : 1;   // inner = de kant van het midden langs z
-    const lo = mood === 'mokkend' ? -0.007 : 0, hi = mood === 'mokkend' ? 0.004 : mood === 'vrolijk' ? 0.003 : 0;
+    // een lead (look.warm) kijkt open en vriendelijk: de wenkbrauwen hoger, met een zachte boog en de binnenkant iets hoger dan de buitenkant (niet schuin naar binnen omlaag: dat is de sneaky blik); mokkend blijft zoals het was
+    const warm = !!look.warm && mood !== 'mokkend', W = WARM_FACE;
+    const cz = e.c[2], by = e.c[1] + e.h / 2 + 0.017 + (mood === 'verbaasd' ? 0.013 + 0 : warm ? W.browLift : mood === 'vrolijk' ? 0.005 : 0), inner = cz > zm ? -1 : 1;   // inner = de kant van het midden langs z
+    const lo = mood === 'mokkend' ? -0.007 : warm ? W.browTilt : 0, hi = mood === 'mokkend' ? 0.004 : warm ? 0 : mood === 'vrolijk' ? 0.003 : 0;
     const yz = (side) => (side === inner ? lo : hi);   // side -1 = kleine z, +1 = grote z
-    const z0 = cz - 0.017, z1 = cz + 0.017, y0 = by + yz(-1), y1 = by + yz(1), t = 0.004;
-    put(x, y0 + t / 2, z0, brow); put(x, y1 + t / 2, z1, brow); put(x, y1 - t / 2, z1, brow); put(x, y0 - t / 2, z0, brow);
+    const z0 = cz - 0.017, z1 = cz + 0.017, y0 = by + yz(-1), y1 = by + yz(1), t = 0.004, ym = (y0 + y1) / 2 + (warm ? W.browArch : 0);
+    put(x, y0 + t / 2, z0, brow); put(x, ym + t / 2, cz, brow); put(x, y1 + t / 2, z1, brow); put(x, y1 - t / 2, z1, brow); put(x, ym - t / 2, cz, brow); put(x, y0 - t / 2, z0, brow);
   }
-  for (let k = 0; k < 2; k++) for (const j of [0, 1, 2, 0, 2, 3]) I[i0++] = base + k * 4 + j;
-  return { v: v0s + MOOD_V, i: i0s + MOOD_I };
+  for (let k = 0; k < 2; k++) for (const j of [0, 1, 4, 0, 4, 5, 1, 2, 3, 1, 3, 4]) I[i0++] = base + k * 6 + j;
+  if (look.warm) {   // wit oogvlak, ronde iris (recht vooruit) en een glansje; onder de oogleden (x + 0.003), boven het pack-oog
+    const W = WARM_FACE, white = [1, 0.98, 0.94], iris = [0.13, 0.075, 0.045], glint = [1, 1, 1];
+    const vtx = (px, py, pz, c) => { const a = v0; put(px, py, pz, c); return a; };
+    for (const e of face.eyes) {
+      const ex = e.x + 0.0012, cy = e.c[1], cz = e.c[2];
+      let b = vtx(ex, cy + W.eyeHalfH, cz - W.eyeHalfW, white); vtx(ex, cy + W.eyeHalfH, cz + W.eyeHalfW, white); vtx(ex, cy - W.eyeHalfH, cz + W.eyeHalfW, white); vtx(ex, cy - W.eyeHalfH, cz - W.eyeHalfW, white);
+      for (const j of [0, 1, 2, 0, 2, 3]) I[i0++] = b + j;
+      b = vtx(ex + 0.0006, cy, cz, iris);
+      for (let k = 0; k <= IRIS_SEG; k++) { const f = k / IRIS_SEG * Math.PI * 2; vtx(ex + 0.0006, cy + W.iris * Math.cos(f), cz + W.iris * Math.sin(f), iris); }
+      for (let k = 0; k < IRIS_SEG; k++) { I[i0++] = b; I[i0++] = b + 1 + k; I[i0++] = b + 2 + k; }
+      const gy = cy + W.iris * 0.4, gz = cz - W.iris * 0.4, gr = W.iris * 0.28;
+      b = vtx(ex + 0.0012, gy + gr, gz - gr, glint); vtx(ex + 0.0012, gy + gr, gz + gr, glint); vtx(ex + 0.0012, gy - gr, gz + gr, glint); vtx(ex + 0.0012, gy - gr, gz - gr, glint);
+      for (const j of [0, 1, 2, 0, 2, 3]) I[i0++] = b + j;
+    }
+  }
+  return { v: v0s + MOOD_V + (look.warm ? WARM_V : 0), i: i0s + MOOD_I + (look.warm ? WARM_I : 0) };
 }
 const CAP_SEG = 10, CAP_RINGS = 3;
 const CAP_V = CAP_SEG * CAP_RINGS + 1 + 4, CAP_I = (CAP_SEG * (CAP_RINGS - 1) * 2 + CAP_SEG) * 3 + 6 + CAP_SEG * 0;
@@ -454,7 +488,7 @@ export function resetModularGeoBudget() { geoBuildSpent = 0; geoBudgetOn = true;
 function geoCached(rig, look, lod, grip) { return !!rig.geoCache.get(geoKey(look, lod, !!(grip && lod === 0 && rig.grip))); }
 function geoKey(look, lod, grip) {
   const wearIds = look.wear && look.wear.length && lod < 2 ? look.wear : null;
-  return `${lod}${grip ? 'g' : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
+  return `${lod}${grip ? 'g' : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
 }
 function geometryFor(rig, look, lod = 0, grip = false) {
   grip = !!(grip && lod === 0 && rig.grip);   // de LOD's houden een open hand (vanaf 25 m zie je geen vingers)
@@ -471,12 +505,13 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   const capOn = !!(face && look.cap) && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
   const moodOn = !!(face && lod < 2);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
-  const FV = (face ? 12 : 0) + (moodOn ? MOOD_V : 0) + (capOn ? CAP_V : 0) + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I : 0) + (capOn ? CAP_I : 0) + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
+  const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
   const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + p.iCount, 0) + FI;
   const P = new Float32Array(nV * 3), C = new Float32Array(nV * 3), SI = new Uint8Array(nV * 4), SW = new Uint8Array(nV * 4);
   const I = nV < 65536 ? new Uint16Array(nI) : new Uint32Array(nI);
   let v0 = 0, i0 = 0;
   const palColor = new Map();
+  const browLift = look.warm && face && moodOn ? WARM_PACK_BROW[look.mood || 'neutraal'] || 0 : 0;
   for (const p of parts) {
     P.set(rig.pos.subarray(p.vStart * 3, (p.vStart + p.vCount) * 3), v0 * 3);
     SI.set(rig.si.subarray(p.vStart * 4, (p.vStart + p.vCount) * 4), v0 * 4);
@@ -493,6 +528,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
       let c = palColor.get(ck);
       if (!c) { colorFor(rig, p, pi, look, _c); c = [_c.r, _c.g, _c.b]; palColor.set(ck, c); }
       C[(v0 + v) * 3] = c[0]; C[(v0 + v) * 3 + 1] = c[1]; C[(v0 + v) * 3 + 2] = c[2];
+      if (browLift && p.slot === 'hoofd' && /hair|eyebrow/i.test(rig.man.palette[pi].mat)) liftBrow(P, (v0 + v) * 3, face, browLift);
     }
     for (let i = 0; i < p.iCount; i++) I[i0 + i] = rig.idx[p.iStart + i] + v0;
     v0 += p.vCount; i0 += p.iCount;
@@ -513,7 +549,10 @@ function geometryFor(rig, look, lod = 0, grip = false) {
     };
     const [mx, my, mz] = face.mouth;
     quad(mx + 0.0025, my - 0.016, my, mz - 0.014, mz + 0.014, dark, MOUTH);
-    for (const e of face.eyes) quad(e.x + 0.003, e.c[1] - e.h / 2 - 0.002, e.c[1] + e.h / 2 + 0.002, e.c[2] - e.w / 2 - 0.003, e.c[2] + e.w / 2 + 0.003, skin, LIDS);
+    for (const e of face.eyes) {
+      if (look.warm && moodOn) quad(e.x + 0.003, e.c[1] - WARM_FACE.lidHalfH, e.c[1] + WARM_FACE.lidHalfH, e.c[2] - WARM_FACE.lidHalfW, e.c[2] + WARM_FACE.lidHalfW, skin, LIDS);   // dekt het bredere oogvlak af
+      else quad(e.x + 0.003, e.c[1] - e.h / 2 - 0.002, e.c[1] + e.h / 2 + 0.002, e.c[2] - e.w / 2 - 0.003, e.c[2] + e.w / 2 + 0.003, skin, LIDS);
+    }
     if (moodOn) {
       const res = moodGeometry(face, look, P, C, SI, SW, I, v0, i0, rig.man.bones.findIndex((b) => b.name === 'Head'), skin);
       v0 = res.v; i0 = res.i;
