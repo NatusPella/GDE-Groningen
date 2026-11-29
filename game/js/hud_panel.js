@@ -69,7 +69,7 @@ import { VILLAGES } from './ommelandlines.js';
 import { getActiveRoute, getRouteAhead, getRoutes, getUserWaypoint, getCareRoute, formatDistance, landingSpots } from './routing.js';
 import { getClockText } from './clocktext.js';
 export { getClockText };
-import { storyWaiting, missionOnMap, getGoal } from './goal.js';
+import { storyWaiting, missionOnMap, getGoal, stageNavPoint } from './goal.js';
 import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, navColor, NAV_ROL, GLYPH } from './navtarget.js';
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
@@ -3183,7 +3183,7 @@ function drawMinimap(dt, world) {
   const lekGarage = lekkeBandGarage(player.inVehicle, player.x, player.y);
   const goalNu = getGoal();
   const nav = resolveNavTargets(snapshotFromWorld(world, {
-    speler: { x: player.x, y: player.y }, modus: mmMode, busyGame, goal: goalNu, missieOpKaart: missionOnMap(world), vorig: navVorig,
+    speler: { x: player.x, y: player.y }, modus: mmMode, busyGame, goal: goalNu, missieOpKaart: missionOnMap(world), vorig: navVorig, stage: (pt) => stageNavPoint(pt, world),
     heli: heliMarks && heliMarks.target ? heliMarks.target : null,
     groep: [dichtstbijDoel(gastDoelLijst, player.x, player.y), dichtstbijDoel(eigenGroepDoelen, player.x, player.y)].filter(Boolean).map((r) => r.doel).concat(gastStart ? [gastStart] : []),
     zorg: lekGarage ? { x: lekGarage.x, y: lekGarage.y, name: 'Garage' } : careRoute && careRoute.target ? { x: careRoute.target.x, y: careRoute.target.y, name: careRoute.target.name } : null,

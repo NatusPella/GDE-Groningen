@@ -80,7 +80,7 @@ import { getSettings, onSettingsChange } from './settings.js';
 import { wantsTeleport, plekNaam } from './kaartteleport.js';
 import { ALLEEN_EIGEN_SPEL } from './coopgast.js';
 import { DEV } from './devflags.js';
-import { getGoal, setGoal, clearGoal, missionOnMap } from './goal.js';
+import { getGoal, setGoal, clearGoal, missionOnMap, stageNavPoint } from './goal.js';
 import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, navColor, GLYPH } from './navtarget.js';
 import { drawMapTargets } from './navpijl.js';
 import { markerColors } from './a11y.js';
@@ -2137,7 +2137,7 @@ function drawDynamicMarkers(ctx, world) {
   // jouw eigen doel houdt zijn paarse pin en krijgt alleen de afstand. Een klik werkt op de pin eronder (hover blijft bij de pins).
   {
     const careRoute = getCareRoute();
-    const nav = resolveNavTargets(snapshotFromWorld(world, { speler: { x: ik.x, y: ik.y }, modus: 'auto', busyGame: gameBusy(world), goal: getGoal(), missieOpKaart: missionOnMap(world), heli: world.heliRunTarget || null, zorg: careRoute && careRoute.target ? { x: careRoute.target.x, y: careRoute.target.y, name: careRoute.target.name } : null }));
+    const nav = resolveNavTargets(snapshotFromWorld(world, { speler: { x: ik.x, y: ik.y }, modus: 'auto', busyGame: gameBusy(world), goal: getGoal(), stage: (pt) => stageNavPoint(pt, world), missieOpKaart: missionOnMap(world), heli: world.heliRunTarget || null, zorg: careRoute && careRoute.target ? { x: careRoute.target.x, y: careRoute.target.y, name: careRoute.target.name } : null }));
     const palet = markerColors(), actieveRoute = getActiveRoute();
     const lijst = nav.alle.map((d) => {
       const [sx, sy] = toScreen(d.x, d.y);

@@ -35,7 +35,7 @@ import { PROMPT, LOCKED_HOME, clerkLine, HOME_LOOK, homeLine, FITTING, HAIRCUT, 
 import { productFor, buyProduct, DESK_SUBS } from './interiorbuy.js';
 import { getShopsForRender, openShopFromInterior, setShopInteriorCheck, setShopEntrySource, openFittingRoom, openClothingCounter } from './shops.js';
 import { setHorecaInteriorCheck } from './horeca.js';
-import { distToRing } from './shopbind.js';
+import { distToRing, pointInPolygon } from './shopbind.js';
 import { noteMoney } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
 import { playerBusy } from './busy.js';
@@ -45,6 +45,9 @@ import { streamPlanner } from './streamplanner.js';
 import { chooseHomePropertySpawn, pandSpawnOk } from './spawnbinnen.js';
 import { volumeOfPlan } from './interiorvolume.js';
 import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
+import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter_goal.js'; // waypoint naar de deur en binnen naar de balie
+import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
+import { buildDoorCue } from './interior_door_cue3d.js';
 
 export const BUILD_R = 24, DROP_R = 34, MAX_LIVE = 2, NPC_R = 24, MAX_NPC = 8;
 const OPEN_TIME = 0.3, OPEN_ANGLE = 1.75, DOOR_REACH = 3.0;
@@ -144,6 +147,37 @@ export function markerHasInterior(m) {
   if (!b) return false;
   const rec = S.plans.get(b);
   return !!(rec && rec.ok && hasCounter(rec.plan));
+}
+// Waypoint naar de balie (interior_counter_goal.js): de deur en de balie van het pand bij een doelpunt (een plaats die de speler koos, een winkel van het
+// verhaal). Zoekt het pand binnen FIND_RADIUS_M van het punt dat een interieur met een balie heeft; plant dat pand zo nodig (een keer per doel, daarna uit
+// de cache). null als er geen is of de tegel er nog niet is (na 1,5 s opnieuw): het doel blijft dan aan de gevel.
+const goalBuildings = new Map();
+export function counterEntryNear(x, y) {
+  const w = S.world;
+  if (!w || !w.map || !w.map.buildingsNear || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const k = Math.round(x) + ':' + Math.round(y);
+  let c = goalBuildings.get(k);
+  if (!c || (!c.b && S.time - c.t > 1.5) || S.time < c.t) {
+    let best = null, bd = FIND_RADIUS_M;
+    for (const b of w.map.buildingsNear(x, y, FIND_RADIUS_M + 2)) {
+      if (!b.pts || b.dropped || !planReady(b)) continue;
+      const ring = b.pts[0][0] === b.pts[b.pts.length - 1][0] && b.pts[0][1] === b.pts[b.pts.length - 1][1] ? b.pts.slice(0, -1) : b.pts;
+      const d = pointInPolygon(x, y, ring) ? 0 : distToRing(x, y, ring);
+      if (d >= bd) continue;
+      const rec = S.plans.get(b) || planOf(b);
+      if (rec.ok && rec.plan.kind !== 'woning' && entryOfPlan(rec.plan)) { bd = d; best = b; }
+    }
+    c = { b: best, t: S.time };
+    if (goalBuildings.size > 48) goalBuildings.clear();
+    goalBuildings.set(k, c);
+  }
+  const b = c.b, rec = b ? S.plans.get(b) : null;
+  const e = rec && rec.ok ? entryOfPlan(rec.plan) : null;
+  if (!e) return null;
+  const ls = S.live.get(b);
+  let ground = ls ? ls.ground : 0;
+  if (!ls && w.map.groundHeightAt) { try { ground = w.map.groundHeightAt(e.door.x, e.door.y, 60) || 0; } catch (err) { ground = 0; } }
+  return { door: e.door, counter: e.counter, inside: !!(S.inside && S.inside.b === b), floorZ: ground };
 }
 // the game shop (shops.js) whose building this is
 function gameShopOf(b) {
@@ -355,6 +389,29 @@ function scan(w, p) {
   if (pick && !computed) { const rec = want.find((x) => x.id === pick).rec; const ls = build(w, rec); if (ls) S.live.set(rec.b, ls); }
 }
 
+// De deur-cue (interior_door_cue.js): het kader, de mat, het bordje en de lichtvlek van een betreedbare ingang. Opnieuw gebouwd alleen als wat er
+// op staat verandert (een woning die open of dicht gaat); elke frame alleen de pulsering.
+function cueName(ls) {
+  if (ls.cueName === undefined) { const g = gameShopOf(ls.b); ls.cueName = (g && g.name) || ls.b.name || ls.plan.label || ''; }
+  return ls.cueName;
+}
+function refreshDoorCue(w, ls, dd, inside, open) {
+  const hour = hourOf(w);
+  const cue = doorCue(ls.plan, { hour, owned: S.hooks.owned(ls.b), name: cueName(ls) });
+  const sig = cue ? [cue.sign, cue.glow, cue.mat, cue.spill > 0].join('|') : '';
+  if (sig !== ls.cueSig) {
+    if (ls.cueObj) { ls.group.remove(ls.cueObj.group); disposeObject(ls.cueObj.group); ls.cueObj = null; }
+    ls.cueSig = sig;
+    if (cue) {
+      const fr = ls.plan.frame;
+      ls.cueObj = buildDoorCue(ls.plan, cue, ls.ground, { x: fr.ox, y: fr.oy });
+      ls.group.add(ls.cueObj.group);
+    }
+  }
+  ls.cue = cue;
+  if (ls.cueObj) ls.cueObj.update(S.time, spillAt(cue, hour), !inside && dd < CUE_R + 8);
+}
+
 function updateLive(w, ls, dt, p, onFoot) {
   const { plan } = ls, fr = plan.frame;
   const dd = Math.hypot(p.x - fr.ox, p.y - fr.oy);
@@ -369,6 +426,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   if (was < 0.05 && ls.open > 0.05 && !plan.shop && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'door_wood_open', x: fr.ox, y: fr.oy }); }
   if (was > 0.95 && ls.open < 0.95 && w.audioEvents && w.audioEvents.length < 64 && S.time - (ls.closeAt || -9) > 3) { ls.closeAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'door_wood_close', x: fr.ox, y: fr.oy }); }
   if (was < 0.05 && ls.open > 0.05 && plan.shop && w.audioEvents && w.audioEvents.length < 64 && S.time - ls.bellAt > 3) { ls.bellAt = S.time; w.audioEvents.push({ kind: 'fx', name: 'shop_bell', x: fr.ox, y: fr.oy }); }
+  refreshDoorCue(w, ls, dd, inside, st.open);
   // a closed door says so, once per approach
   if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
     S.closedAt.set(ls.b, S.time);
@@ -470,6 +528,23 @@ export function interiorPrompt(w) {
   return { id: 'interieur-' + hit.s.id, x: hit.x, y: hit.y, h: 1.3, key: 'E', label: t.label, sub: t.sub, ring: true };
 }
 
+// Het bordje bij een betreedbare ingang buiten: 'Naar binnen' met de naam van de zaak (zonder toets: de deur gaat vanzelf open als je erheen loopt).
+export const DOOR_PROMPT_R = 8;
+export function doorPrompt(w) {
+  if (S.inside || !w || !ready(w)) return null;
+  const p = hoofdspeler(w);
+  if (!p || p.inVehicle || p.swimming) return null;
+  let best = null, bd = DOOR_PROMPT_R;
+  for (const ls of S.live.values()) {
+    if (!ls.cue || !ls.cue.prompt) continue;
+    const fr = ls.plan.frame, d = Math.hypot(p.x - fr.ox, p.y - fr.oy);
+    if (d < bd) { bd = d; best = ls; }
+  }
+  if (!best) return null;
+  const fr = best.plan.frame, c = best.cue.prompt;
+  return { id: 'interieur-ingang', x: fr.ox, y: fr.oy, h: 2.5, key: '', label: c.label, sub: c.sub, ring: false };
+}
+
 function say(w, text) { if (w.addMessage) w.addMessage(text, 3.6, { kind: 'tip' }); }
 
 // SFX ronde 6: wat er bij de balie klinkt na een gelukte koop of bestelling, per soort pand (de UI-kassa en bij bestellen de hap van horeca_hap
@@ -566,6 +641,8 @@ export function initInteriors(w) {
   S.world = w;
   setShopInteriorCheck(markerHasInterior);
   setShopEntrySource(shopEntryAt);
+  setCounterLookup(counterEntryNear);
+  goalBuildings.clear();
   setHorecaInteriorCheck(markerHasInterior);
   for (const ls of [...S.live.values()]) drop(w, ls);
   S.inside = null;
