@@ -5,13 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Dank je! Een beveiligingsprobleem? Meld dat privé, zie SECURITY.md.
+        Dank je dat je een fout meldt! Eén fout per melding, en vul zoveel in als je weet. Zet geen persoonlijke gegevens in je melding (geen echte naam, adres of IP-adres). Een beveiligingsprobleem? Meld dat privé, zie SECURITY.md.
   - type: input
     id: versie
     attributes:
       label: Versie
-      description: Staat op het startscherm, bijv. v0.28.0
-      placeholder: v0.28.0
+      description: Staat in Instellingen, Technische info, of op het startscherm, bijv. v0.67.0
+      placeholder: v0.67.0
     validations:
       required: true
   - type: dropdown
@@ -31,6 +31,12 @@ body:
     attributes:
       label: Systeem en browser
       description: Bijv. "macOS 15, M2" of "Windows 11, Chrome 140, GTX 1060"
+  - type: input
+    id: plek
+    attributes:
+      label: Waar in het spel?
+      description: De missie, scène of plek (bijvoorbeeld "opening", "Vismarkt", "flat in Paddepoel", "Samen spelen"). Weet je het niet? Laat leeg.
+      placeholder: bijv. de opening, de Vismarkt, hoofdmenu
   - type: textarea
     id: stappen
     attributes:
@@ -48,6 +54,12 @@ body:
       label: Wat gebeurde er, en wat had je verwacht?
     validations:
       required: true
+  - type: textarea
+    id: techinfo
+    attributes:
+      label: Technische info (bij haperen, traag of zwart beeld)
+      description: Instellingen › Beeld › Technische info › Kopiëren, en hier plakken. Bevat geen persoonlijke gegevens, geen naam en geen IP-adres.
+      render: text
   - type: textarea
     id: foutrapport
     attributes:

@@ -1,0 +1,36 @@
+name: Feedback of een opmerking
+description: Iets viel je op, was leuk, onduidelijk of vervelend (geen duidelijke fout)
+labels: [wens]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fijn dat je meekijkt. Kort is prima. Zet geen persoonlijke gegevens in je melding.
+  - type: dropdown
+    id: onderwerp
+    attributes:
+      label: Waar gaat het over?
+      options:
+        - Het verhaal en de personages
+        - De opening en het eerste halfuur
+        - Menu's en instellingen
+        - Besturing
+        - Beeld en prestaties
+        - Geluid en muziek
+        - Voertuigen
+        - Samen spelen
+        - Iets anders
+    validations:
+      required: true
+  - type: textarea
+    id: wat
+    attributes:
+      label: Wat viel je op?
+      description: Wat was verwarrend, mooi, te veel, te weinig of vervelend? Waar in het spel?
+    validations:
+      required: true
+  - type: input
+    id: versie
+    attributes:
+      label: Versie of webversie
+      description: Staat in Instellingen, Technische info (bijv. v0.67.0), of schrijf "webversie".

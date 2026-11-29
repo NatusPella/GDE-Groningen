@@ -3,3 +3,6 @@ contact_links:
   - name: Beveiligingsprobleem
     url: https://github.com/NatusPella/GDE-Groningen/security/advisories/new
     about: Meld beveiligingsproblemen privé, niet in een issue.
+  - name: Speel het spel in je browser
+    url: https://natuspella.github.io/GDE-Groningen/
+    about: Geen download nodig. Vind je iets, kom dan terug en meld het hier.

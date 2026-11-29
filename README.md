@@ -19,7 +19,8 @@
 
 <p align="center">
   <a href="https://natuspella.github.io/GDE-Groningen/"><b>🎮 Speel nu in je browser</b></a> ·
-  <a href="../../releases/latest"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a>
+  <a href="../../releases/latest"><b>⬇️ Download (Windows, macOS, Linux, Android)</b></a> ·
+  <a href="../../issues/new/choose"><b>🐞 Fout of idee? Meld het</b></a>
 </p>
 
 Een open-wereldkomedie in een low-poly **Groningen**: de echte provincie, echte straten en plekken, verzonnen
@@ -138,7 +139,7 @@ Met vrienden door de provincie, zonder aparte server. Iedereen is gelijkwaardig 
 | **De nieuwste build downloaden** | [releases](../../releases/latest) |
 | **Wat er in het spel zit (spelersgids)** | [docs/SPELERSGIDS.md](docs/SPELERSGIDS.md) |
 | **Documentatie, architectuur en ontwerp** | [docs/README.md](docs/README.md) |
-| **Een bug of wens melden** | [Issues](../../issues) |
+| **Een bug, idee of opmerking melden** | [Een melding maken](../../issues/new/choose) (kort mag), of kijk wat er al staat bij [Issues](../../issues) |
 | **Bijdragen** | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 ## Status
