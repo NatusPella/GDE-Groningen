@@ -636,7 +636,10 @@
     "voetbalregie",
     "voetbaltvlayer",
     "voetbalpubliek",
-    "voetbalfiguren"
+    "voetbalfiguren",
+    "arenacrowd",
+    "arenacrowd3d",
+    "arenalive"
    ],
    "eigenaar": "wedstrijd",
    "gast": "E bij de spelerspoort: Meedoen? J of N; elf tegen elf met twee tot vier mensen; snapshot van 64 getallen.",
