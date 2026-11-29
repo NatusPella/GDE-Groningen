@@ -15,6 +15,7 @@ import { pointAt } from './busroutes.js';
 import { isShopOpen, openShopMenu, closeShopMenu } from './shopui.js';
 import { shopIconUrl } from './shopicon.js';
 import { busShiftBlock, startBusDienstBijHalte } from './sidejobs.js';
+import { startBlock, breekAf } from './startslot.js';
 import { isCinematicActive } from './cinematics.js';
 import { haltesNabij, dichtsteHalte, halteOpties, haltePrompt, HALTE_ZIEN_R } from './ovmissie.js';
 import { accentVan } from './sidejobprofiel.js';
@@ -192,6 +193,8 @@ function menuVoor(world, h) {
   };
 }
 
+let stopVraag = null; // { id, tot }: de speler werd gevraagd of de lopende dienst of activiteit mag stoppen
+
 function interact(world) {
   const input = world.input;
   if (!input || isShopOpen() || isCinematicActive()) return;
@@ -203,7 +206,18 @@ function interact(world) {
   input.consume('e');
   input.consume('f');
   const why = busShiftBlock(world);
-  if (why) { world.addMessage(why, 2.8); return; }
+  if (why) {
+    // startslot.js: loopt er een dienst of activiteit, dan stopt een tweede E binnen 4 s die en gaat het menu open; een missie niet
+    const b = startBlock(world, 'ov');
+    if (b.aanbod && stopVraag && world.time < stopVraag.tot && stopVraag.id === b.houder) {
+      stopVraag = null;
+      if (!breekAf(world, b.houder) || busShiftBlock(world)) { world.addMessage(busShiftBlock(world) || why, 2.8); return; }
+    } else {
+      if (b.aanbod) stopVraag = { id: b.houder, tot: world.time + 4 };
+      world.addMessage(b.aanbod ? b.aanbod.vraag : why, 2.8);
+      return;
+    }
+  }
   openShopMenu(world, menuVoor(world, h));
 }
 

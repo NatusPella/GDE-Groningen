@@ -32,6 +32,7 @@ import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
 import { findParkingSpot } from './ownedvehicles.js';
 import { Vehicle } from './vehicle.js';
 import { playerBusy } from './busy.js';
+import { startReden } from './startslot.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 import { wedNodigUit, wedNuStarten } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -212,9 +213,7 @@ export function getPostgameSpotsForRender() {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  if (playerBusy(w, ['mission', 'activeRace']).busy) return 'Niet nu: maak eerst je missie af';
-  if (playerBusy(w, ['sideJob']).busy) return 'Niet nu: je bent aan het werk';
-  return null;
+  return startReden(w, 'uitdaging'); // startslot.js
 }
 
 function nearestSpot(w) {

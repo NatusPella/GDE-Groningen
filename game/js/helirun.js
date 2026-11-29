@@ -24,7 +24,7 @@ import * as P from './heliplan.js';
 import { storyLines } from './storytext.js';
 import { getSettings } from './settings.js';
 import { keyWord, keyName, physicalKey } from './controls.js';
-import { playerBusy } from './busy.js';
+import { startReden } from './startslot.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 const downKey = () => keyWord(getSettings().keyBinds, 'control');
 // De hulp onder de heli-HUD met glyphs (#151, ui-taal.md:77: nooit een toets als tekst). Een
@@ -493,9 +493,7 @@ function updateSay(dt) {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  if (playerBusy(w, ['mission', 'activeRace']).busy) return 'Niet nu: maak eerst je missie af';
-  if (playerBusy(w, ['sideJob']).busy) return 'Niet nu: je bent aan het werk';
-  return null;
+  return startReden(w, 'heli'); // startslot.js
 }
 
 // The demo heli Rotor Roelf parked on the pad (storyfun.js), or a new one.

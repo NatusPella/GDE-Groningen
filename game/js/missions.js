@@ -115,7 +115,7 @@ import {
 } from './missioncheckpoint.js';
 import { placeParty } from './storytravel.js';
 import { respawnFade } from './respawn.js';
-import { playerBusy } from './busy.js';
+import { startBlock } from './startslot.js';
 import { noteMoney } from './finance.js';
 import { lateInstapVoor } from './coopmeedoen.js';
 import { gastheerMee, gastheerVraagTik } from './coopmissie.js';
@@ -1842,8 +1842,8 @@ export function retryBeschikbaar() {
 export function herstartBlokkade(world) {
   if (!world) return 'Even wachten.';
   if (isCinematicActive() || world.pendingRespawn) return 'Even wachten: er loopt een filmpje of je komt net terug.';
-  if (world.sideJob && world.sideJob.active) return 'Rond eerst je bijbaan af.';
-  if (playerBusy(world, ['challenge', 'padel', 'activityGame']).busy) return 'Rond eerst je activiteit af.';
+  const slot = startBlock(world, 'missie'); // startslot.js
+  if (!slot.ok) return slot.houder === 'bijbaan' ? 'Rond eerst je bijbaan af.' : slot.houder === 'activiteit' ? 'Rond eerst je activiteit af.' : slot.reden;
   return '';
 }
 export function herstartMissie(world) {
@@ -1890,7 +1890,7 @@ function updateRetry(dt, world, def) {
   // #591: this used to drop the offer when the player was near the start. Together with `armed = false`
   // after a failure that made a dead zone right around the marker: no offer and no re-trigger until he
   // walked a few metres away. The offer is fine close by (Enter still restarts at the start).
-  if (isCinematicActive() || world.pendingRespawn || (world.sideJob && world.sideJob.active) || playerBusy(world, ['challenge', 'padel', 'activityGame']).busy) return;
+  if (isCinematicActive() || world.pendingRespawn || !startBlock(world, 'missie').ok) return;
   if (!r.hintedAt || world.time - r.hintedAt > 10) {
     r.hintedAt = world.time;
     world.addMessage(`${def.label}: opnieuw beginnen? Druk op {ENTER} (of {E}).`, 4, { key: 'missie-opnieuw' });
@@ -1996,10 +1996,11 @@ function updateMissionKern(dt, world) {
     else if (!chainState().armed && d < R && chainState().waitFor && startWaitChanged(world, def, chainState().waitFor)) chainState().armed = true;
     if (d < R && chainState().armed) {
       // a running bijbaantje (sidejobs.js) first has to be finished or stopped
-      if (world.sideJob && world.sideJob.active) {
+      const slot = startBlock(world, 'missie'); // startslot.js: één regel voor wat een missiestart tegenhoudt
+      if (!slot.ok) {
         chainState().armed = false;
-        world.addMessage('Eerst je bijbaantje afmaken of stoppen ({ESC} > Spel)', 3);
-      } else if (playerBusy(world, ['challenge', 'padel', 'activityGame']).busy) chainState().armed = false; else if (!checkRequirement(world, def, true)) { chainState().armed = false; chainState().waitFor = startWaitKey(world, def); }
+        if (slot.houder === 'bijbaan') world.addMessage('Eerst je bijbaantje afmaken of stoppen ({ESC} > Spel)', 3);
+      } else if (!checkRequirement(world, def, true)) { chainState().armed = false; chainState().waitFor = startWaitKey(world, def); }
       else if (!checkRide(world, def)) { chainState().armed = false; chainState().waitFor = startWaitKey(world, def); }
       else if (hooks.canStart(world, chainState().index)) startMission(world, def);
     }
