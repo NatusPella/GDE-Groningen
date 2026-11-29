@@ -7,6 +7,8 @@ export function registerStoryQueries(o) { Object.assign(impl, o); }
 
 export const currentStep = () => (impl.currentStep ? impl.currentStep() : null);
 export const storyFlag = (name) => (impl.storyFlag ? impl.storyFlag(name) : false);
+// remember a flag in the story state (saved with it, so per player); without story.js nothing is stored
+export const markStoryFlag = (name) => { if (impl.markStoryFlag) impl.markStoryFlag(name); };
 export const getStorySteps = () => (impl.getStorySteps ? impl.getStorySteps() : []);
 export const getStoryView = () => (impl.getStoryView ? impl.getStoryView() : { end: false });
 export const storyVoorschotInfo = (id) => (impl.storyVoorschotInfo ? impl.storyVoorschotInfo(id) : null);
