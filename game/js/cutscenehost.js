@@ -21,7 +21,8 @@ import { treeBlocksPoint } from './greenery.js';
 import { buildWildlifeMesh3D } from './wildlife.js';
 import { HERO_CAR_MODEL, TRACTOR_MODEL, POLICE_MODEL, FOODTRUCK_MODEL, TRAFFIC_MODELS } from './vehicle.js';
 import { carModel, MIDIBUS_MODEL } from './trafficfleet.js';
-import { propSource, TABLE_SIT, CARRY_LOW } from './cutscenemodels.js';
+import { propSource, TABLE_SIT } from './cutscenemodels.js';
+import { applyCarry } from './cutscenegrip.js';
 import { DECOR_MAKERS, shadowDisc } from './storyprops.js';
 import { compileScene, fitAnchor, resolveTime, shotPoints, roadPathDef } from './cutscript.js';
 import { posesFromScene } from './cutsceneready.js'; // #1354: de camerastanden en acteursplekken voor de poort van tegel-klaar
@@ -99,21 +100,6 @@ function shotLightRig(def, group, w) {
 //   def.crowd: een publiek (crowdplan.js, lokale maten f/s) of een lijst daarvan; buildCrowd tekent het, het kijkt en juicht mee met het eerste voertuig (anders de eerste acteur) en gaat met de scène weg
 //   def.fx: host effects on the set: buzz { dur } (the phone), door { open: 0-1, dur }, cups { actor, on, hands }, tablecups { on },
 //   sfx { kind } (a world sound), pulse { dur } (the radio), naam { text, dur } (a name card, any set)
-
-
-// #864: an actor's hand (wrist/palm) in world coordinates: the end of the forearm on the
-// elbow bone. The mesh matrices are updated first (the animation was just set). Returns null
-// when the character has no arm bones (then the old carry offset in cutscript.js still applies).
-const HAND_V = new THREE.Vector3();
-function handOf(mesh) {
-  const ud = mesh && mesh.userData;
-  const elbow = ud && (ud.elbowR || ud.elbowL);
-  if (!elbow) return null;
-  mesh.updateMatrixWorld(true);
-  HAND_V.set(0, -(PERSON_RIG.FOREARM || 0.25) * 1.25, 0);
-  elbow.localToWorld(HAND_V);
-  return HAND_V;
-}
 
 
 function makeActor(spec) {
@@ -313,6 +299,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
         // pose-clips (poseclips.js): a function of the scene time, on top of the base pose; moving, seated or carrying people only use their upper body
         if (st.clips && st.clips.length) applyClipsHuman(m.userData, st.clips, { upper: !!st.sit || st.speed > 0.05 || !!st.carrying });
       }
+      const carriedNow = new Set(Object.values(s.actors).filter((a) => a && a.carrying && a.visible !== false).map((a) => a.carrying));
       for (const [id, m] of Object.entries(props)) {
         const st = s.props[id];
         m.visible = st.visible;
@@ -328,18 +315,17 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
             m.userData.clipped = true;
           }
         }
-        if (m.userData.wings && st.h > 0.5) for (const w of m.userData.wings) w.rotation.x = -(w.userData.sign || 1) * (0.5 + Math.sin(t * 22) * 0.7);
+        if (m.userData.wings && st.h > 0.5 && !carriedNow.has(id)) for (const w of m.userData.wings) w.rotation.x = -(w.userData.sign || 1) * (0.5 + Math.sin(t * 22) * 0.7);
       }
-      // #864: a carried prop follows the carrier's hand (with the offset from cutscript.js as a fallback)
+      // #864 + 29-11: a carried prop sits in the carrier's hand(s) by its kind's grip (cutscenegrip.js: the hands reach the grip point of the prop,
+      // the prop hangs, is read or held there); a hidden carrier takes the prop with it
       for (const [cid, sa] of Object.entries(s.actors)) {
-        if (!sa || !sa.carrying || sa.visible === false) continue;
+        if (!sa || !sa.carrying) continue;
         const pm = props[sa.carrying], am = actors[cid];
-        if (!pm || !am || !am.visible) continue;
-        const hand = handOf(am);
-        if (!hand) continue;
+        if (!pm || !am) continue;
+        if (!am.visible || sa.visible === false) { pm.visible = false; continue; }
         const kind = def.props[sa.carrying] && def.props[sa.carrying].kind;
-        const laag = CARRY_LOW.includes(kind);
-        pm.position.set(hand.x, hand.y + (laag ? -0.08 : 0.03), hand.z);
+        applyCarry(am, pm, kind, -sa.a, { seated: !!sa.sit, forearm: PERSON_RIG.FOREARM || 0.25 });
       }
       return s.camera;
     },

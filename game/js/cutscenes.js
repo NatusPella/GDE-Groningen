@@ -388,7 +388,7 @@ export const END_CARD = {
 const FLAT_VARIANTS = {
   // assembling the furniture: boxes, a manual, a shelf going up
   eikea: {
-    props: { doos1: { kind: 'doos', at: [2.4, -2.2, 0] }, doos2: { kind: 'doos', at: [2.9, -1.6, 0] }, handleiding: { kind: 'bord', at: [0.6, -1.9, 0], face: 200 }, matras: { kind: 'matras', at: [-1.8, 2.2, 0.25], face: 90, hidden: true } },
+    props: { doos1: { kind: 'doos', at: [2.4, -2.2, 0] }, doos2: { kind: 'doos', at: [2.9, -1.6, 0] }, handleiding: { kind: 'map', at: [0.6, -1.9, 0], face: 200 }, matras: { kind: 'matras', at: [-1.8, 2.2, 0.25], face: 90, hidden: true } },
     open: [{ actor: 'tessa', carry: 'handleiding' }, { actor: 'tammo', carry: 'doos1' }],
     spots: { tammo: [[1.4, 1.2], [2.6, -0.4], [0.4, 2.0]], tessa: [[1.0, -1.1], [0.2, -2.2], [1.6, 0.2]] },
     gestures: { tammo: ['carry', 'shrug', 'talk', 'hips'], tessa: ['point', 'talk', 'hips', 'look'] },
