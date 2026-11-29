@@ -31,12 +31,13 @@ export function planeInput(isDown, st, dt) {
     // in de lucht niets deed en het rollen één op één met de koers werd gemengd.
     // Let op: Q is elders ook "achterom kijken" (scene3d.js via controls.js.lookBackActive);
     // in een vliegtuig hoort de wereld dat te blokkeren met world.noLookBack (planeflight.js).
-    roll: k('d') - k('a'),
+    roll: k('d') - k('a') + (st.assist ? k('arrowright') - k('arrowleft') : 0),
     yaw: k('e') - k('q'),
     // Spatie en Ctrl blijven werken; de pijltjes doen hetzelfde, want omhoog/omlaag hoort op de
     // plek die je zoekt (pijl omhoog = neus omhoog). Samen nooit meer dan vol uitslag.
     pitch: Math.max(k(' '), k('arrowup')) - Math.max(k('control'), k('arrowdown')),
     brake: k('shift') > 0,
+    assist: !!st.assist,
   };
 }
 
@@ -61,19 +62,24 @@ function syncToVehicle(v) {
 
 // groundAt(x, y) en onRunway(x, y) komen van de wereld. Geeft de staat terug.
 // wind = { x, y } (m/s, waarheen hij waait) of weglaten.
-export function flyPlaneVehicle(v, dt, isDown, groundAt, onRunway, wind = null) {
+// assist: de ontspannen vliegmodus (arcadeplane.js ASSIST); planeflight.js zet hem uit de moeilijkheidsstand.
+export function flyPlaneVehicle(v, dt, isDown, groundAt, onRunway, wind = null, assist = false) {
   const p = v.plane;
   if (!p) return p;
   if (v.wrecked) { if (fallWreck(p, dt, groundAt)) syncToVehicle(v); return p; } // een wrak in de lucht valt
-  const inp = v.disabled ? { throttle: 0 } : planeInput(isDown, v.planeCtl, dt);
+  if (v.planeCtl) v.planeCtl.assist = !!assist;
+  const inp = v.disabled ? { throttle: 0, assist: !!assist } : planeInput(isDown, v.planeCtl, dt);
   syncAir(v); tickAir(v, dt);
   steerAir(v, inp, v._airT); // schade: vermogen, trek naar een kant, wiebelen (aircraftdamage.js)
   if (wind) inp.wind = wind;
   p.landing = null;
+  p.bump = false;
   // de standen van de kleppen en het gestel volgen wat het model ervan maakt (kleppen klappen boven hoge snelheid in, het gestel gaat uit bij de grond)
   if (v.planeCtl) { v.planeCtl.flaps = p.speed > PLANE.flapMax ? 0 : v.planeCtl.flaps; if (p.onGround) v.planeCtl.gear = true; }
   const vz0 = p.vz, sp0 = p.speed, was = p.onGround, roll0 = p.roll, pitch0 = p.pitch;
   stepPlane(p, inp, dt, groundAt, onRunway, specFor(v, PLANE));
+  // de hulp mag het gas zelf hebben opgevoerd: de balk en de gashendel volgen dat
+  if (assist && !p.onGround && v.planeCtl && p.throttle > v.planeCtl.thr) v.planeCtl.thr = p.throttle;
   if (p.landing === 'hard' && !was) hitAir(v, landingHit(-vz0, sp0, PLANE), 'gestel'); // een harde landing kost het gestel een stuk
   if (p.crashed) { crashAir(v, Math.min(1, 0.55 + Math.max(0, -vz0) / 20), roll0, pitch0); v.health = 0; v.wrecked = true; }
   syncToVehicle(v);

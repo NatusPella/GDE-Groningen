@@ -48,5 +48,20 @@ t('#497: scene3d.js gebruikt de eigen module en is korter dan voor de split', ()
   assert.match(m, /export function segHitsEllipsoid/);
 });
 
+t('29-11: de vliegtuigcamera volgt rustiger en blijft hooguit 0,45 rad achter, een auto houdt de oude 5 per seconde', () => {
+  const dt = 1 / 60;
+  assert.ok(Math.abs(C.followYawStep(1, dt, null) - Math.min(1, dt * 5)) < 1e-12, 'zonder voertuig of met een auto: de oude stap');
+  assert.ok(Math.abs(C.followYawStep(1, dt, { isPlane: false }) - dt * 5) < 1e-12);
+  const rustig = C.followYawStep(0.3, dt, { isPlane: true });
+  assert.ok(rustig > 0 && rustig < 0.3 * dt * 5, 'trager dan een auto');
+  // een snelle draai: het verschil blijft na de stap binnen de grens
+  for (const d of [0.6, 1.5, 3, -2]) {
+    const st = C.followYawStep(d, dt, { isPlane: true });
+    assert.ok(Math.abs(d - st) <= C.PLANE_CAM_MAX_LAG + 1e-9, 'achterstand begrensd bij ' + d);
+    assert.ok(Math.sign(st) === Math.sign(d), 'altijd dezelfde kant op');
+  }
+  assert.ok(bron('scene3d.js').includes('followYawStep(normalizeAngleDelta(-targetAngle - followYaw), dt, camVeh)'), 'scene3d.js gebruikt de stap');
+});
+
 console.log(`cammath_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
