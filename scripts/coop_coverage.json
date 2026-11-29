@@ -1058,6 +1058,7 @@
     "station*",
     "bus*",
     "bushalte",
+    "haltepos",
     "boarding",
     "dienstregeling",
     "departuretimeline*",
