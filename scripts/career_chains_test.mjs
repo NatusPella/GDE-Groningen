@@ -12,7 +12,7 @@ import { loadLive } from './lib/playtime_live.mjs';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
-const PREFIX = /^h(3x|4y|5y|6x|7x|8x|9y|10x|11y|12y|13y|14y|15y|16y)-/;
+const PREFIX = /^h(3x|4y|5y|6x|7x|8x|9y|10x|11y|12y|13y|14y|15y|16y)-|^dlx-/; // dlx-: de Lucht-keten (29-11); de d10x-, d11x- en d16x-stappen zijn hoofdlijn zonder ketenrij
 const u40 = STEPS.filter((s) => PREFIX.test(s.id)).map((s) => s.id);
 
 // loopt het verhaal vanaf een nieuw spel: elke stap die aan de beurt komt wordt gespeeld; geeft de bezochte stappen
