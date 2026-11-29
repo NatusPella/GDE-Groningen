@@ -451,8 +451,13 @@ function propRayHit(map, ox, oy, oz, dx, dy, dz, len) {
 // camera pump in and out), so a crown the camera is inside of, or that hides
 // the player, is left out of the instanced trees for as long as it's in the way.
 const _camHideNext = [];
-function updateCamTreeHiding(map, ex, ey, ez, cx, cy, cz) {
+// trunks (cutscene camera, 29-11 polish H1): a trunk that stands between the camera and what it films hides the whole tree (N3: the
+// trunk filled the over-the-shoulder shot of Beppe and Tammo), not only the crown.
+const camTrunkHidden = new Set();
+const _camTrunkNext = new Set();
+function updateCamTreeHiding(map, ex, ey, ez, cx, cy, cz, trunks = false) {
   _camHideNext.length = 0;
+  _camTrunkNext.clear();
   const dx = ex - cx, dy = ey - cy, dz = ez - cz;
   const len = Math.hypot(dx, dz);
   for (const t of map.treesNear(cx + dx * 0.5, cz + dz * 0.5, len * 0.5 + 4)) {
@@ -466,19 +471,39 @@ function updateCamTreeHiding(map, ex, ey, ez, cx, cy, cz) {
       || segHitsEllipsoid(cx, cy, cz, dx, dy, dz, t[0], crownY, t[1], d.r, d.ry)
       || segHitsEllipsoid(cx, cy, cz, dx, dy, dz, t[0] + d.lx, d.ly, t[1] + d.lz, d.lr, d.lr * 0.85);
     if (hit) _camHideNext.push(t);
+    else if (trunks && len > 1e-3 && trunkOnSight(t, d, cx, cy, cz, dx, dy, dz, len)) { _camHideNext.push(t); _camTrunkNext.add(t); }
   }
-  let same = _camHideNext.length === camTreeHidden.length;
+  let same = _camHideNext.length === camTreeHidden.length && _camTrunkNext.size === camTrunkHidden.size;
   for (let i = 0; same && i < _camHideNext.length; i++) same = camTreeHidden.includes(_camHideNext[i]);
+  for (const t of _camTrunkNext) if (same && !camTrunkHidden.has(t)) same = false;
   if (same) return;
+  camTrunkHidden.clear();
+  for (const t of _camTrunkNext) camTrunkHidden.add(t);
   camTreeHidden.length = 0;
   for (const t of _camHideNext) camTreeHidden.push(t);
   camTreeHiddenKey = camTreeHidden.map((t) => t[0] + ',' + t[1]).join(';');
+}
+
+// True als de stam van boom t (maten d) het lijnstuk camera -> doel kruist, onder de stamhoogte; het doel zelf (de laatste 0,6 m plus de
+// stamdikte) telt niet: een persoon naast een boom is geen obstakel. Coordinaten als in updateCamTreeHiding (x, hoogte, z).
+function trunkOnSight(t, d, cx, cy, cz, dx, dy, dz, len) {
+  const hl = Math.hypot(dx, dz);
+  if (hl < 1e-3) return false;
+  const u = Math.max(0, Math.min(1, ((t[0] - cx) * dx + (t[1] - cz) * dz) / (hl * hl)));
+  const px = cx + dx * u, pz = cz + dz * u;
+  if (Math.hypot(t[0] - px, t[1] - pz) > d.tr + CAM_PROP_PAD) return false;
+  if (cy + dy * u > d.trunkH) return false;
+  return (1 - u) * hl > 0.6 + d.tr;
 }
 
 const _noTargets = [];
 // objects another module wants the camera kept out of (parkeergarage.js: the entrance building and the hall): fn(px, py, out) pushes them
 const camTargetSources = [];
 export function addCamTargetSource(fn) { camTargetSources.push(fn); }
+// Wereldbadges (winkeldeur, bijbaanplek) horen niet in een cutscene (world.cinematicHideNav): shops.js en sidejobs.js melden zich hier aan,
+// elk frame krijgen ze fn(true) tijdens een scene en fn(false) erna (polish H1, 29-11: een pakket-badge hing in beeld bij Berend).
+const navBadgeHiders = [];
+export function addNavBadgeHider(fn) { navBadgeHiders.push(fn); }
 function nearbyCamTargets(px, py) {
   camTargetList.length = 0;
   camTargetBounds.length = 0;
@@ -2520,8 +2545,9 @@ function syncTrees(world, px, py) {
     }
     if (!near) continue;
     _bark.setHex(SPECIES[d.sp].trunk);
-    put(trunks, trunk, _bark);
     const hideCrown = camTreeHidden.includes(t) && crownShadowOnly.count < CROWN_SHADOW_CAP - 1;
+    // een stam die de cutscene-camera van het onderwerp scheidt: de hele boom blijft weg (alleen de schaduw van de kroon blijft)
+    if (!camTrunkHidden.has(t)) put(trunks, trunk, _bark);
     if (hideCrown) {
       for (const part of d.lr > 0 ? [canopy, lobe] : [canopy]) {
         part.updateMatrix();
@@ -3278,6 +3304,7 @@ export function update3D(dt, world) {
   const inGameBusy = gameBusy(world);
   // a running bijbaantje (sidejobs.js) has its own beacon; missions wait
   const jobBusy = !!(world.sideJob && world.sideJob.active);
+  { const hideBadges = !!world.cinematicHideNav; for (let i = 0; i < navBadgeHiders.length; i++) navBadgeHiders[i](hideBadges); }
   if (missionMarkerMesh) missionMarkerMesh.visible = navVisible && !jobBusy && !inGameBusy;
   for (const mesh of missionWaypointDotMeshes.values()) mesh.visible = navVisible && !jobBusy;
   if (!navVisible) {
@@ -4182,7 +4209,7 @@ function applyCameraOverride(dt, world, lx, ly, lz) {
     // beeld) laat die kroon net als de volgcam weg: de kijker ziet de scène, geen bladeren.
     // De camera zelf stapt er al uit (cutscript.js clearOfTrees); dit dekt de kroon die
     // precies op de lens hangt.
-    if (world && world.map) updateCamTreeHiding(world.map, cam.position.x, cam.position.y, cam.position.z, cam.position.x, cam.position.y, cam.position.z);
+    if (world && world.map) updateCamTreeHiding(world.map, _camLook.x, _camLook.y, _camLook.z, cam.position.x, cam.position.y, cam.position.z, true);
   } else guardLift = 0;
   cam.lookAt(_camLook);
   if (t <= 0.5) applyDrunkCamera(cam);

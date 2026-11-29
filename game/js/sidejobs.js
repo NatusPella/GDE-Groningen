@@ -16,7 +16,7 @@
 
 import { SMS_SAY } from './smsvoice.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { getScene } from './scene3d.js';
+import { getScene, addNavBadgeHider } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
 import { isMissionActive, getActiveRace } from './missionquery.js';
 import { isCinematicActive, playMissionIntro, showBanner } from './cinematics.js';
@@ -977,13 +977,20 @@ function buildBadge3D(job, x, y) {
   return group;
 }
 
+// Tijdens een cutscene (world.cinematicHideNav) geen bijbaanbadge en -pad in beeld (scene3d.js addNavBadgeHider).
+let badgesHidden = false;
+addNavBadgeHider((hide) => {
+  badgesHidden = hide;
+  if (hide) for (const s of spots) if (s.mesh) s.mesh.visible = false;
+});
+
 function animateBadges(w) {
   const t = performance.now() / 650;
   const p = hoofdspeler(w);
   for (const s of spots) {
     if (!s.mesh) continue;
     const near = Math.abs(s.x - p.x) < 120 && Math.abs(s.y - p.y) < 120;
-    s.mesh.visible = near && !(ctx && ctx.job === s.job);
+    s.mesh.visible = near && !(ctx && ctx.job === s.job) && !badgesHidden;
     if (near) s.mesh.userData.badge.position.y = 2.3 + Math.sin(t + s.mesh.userData.phase) * 0.06;
   }
 }
