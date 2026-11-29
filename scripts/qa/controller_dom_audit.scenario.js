@@ -13,6 +13,7 @@ const cine = await import('/js/cinematics.js');
 const w = window.__debug.world;
 stap('start');
 for (let i = 0; i < 90 && !document.body.classList.contains('game-started'); i++) {
+  const alleen = document.querySelector('[data-keuze="alleen"]'); if (alleen && alleen.getClientRects().length) alleen.click(); // Alleen spelen: geen Samen-naamkaart tussen de menu's
   await press('a', 100);
   for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true })); }
   if (cine.isCinematicActive()) cine.skipCinematic();

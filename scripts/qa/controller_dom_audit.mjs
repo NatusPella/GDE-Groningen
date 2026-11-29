@@ -19,7 +19,7 @@ if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const srv = await startServer({ port: PORT, stageDir: STAGE });
 const prof = tmpProfile('gde-ctl');
-const c = await launchChrome({ debugPort: DEBUG, profileDir: prof, url: `http://localhost:${PORT}/index.html` });
+const c = await launchChrome({ debugPort: DEBUG, profileDir: prof, url: `http://localhost:${PORT}/index.html?startkeuze=alleen` });
 const page = fs.readFileSync(path.join(HERE, 'controller_dom_audit.page.js'), 'utf8');
 const scenario = fs.readFileSync(path.join(HERE, 'controller_dom_audit.scenario.js'), 'utf8');
 let uit;
