@@ -35822,6 +35822,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
 },
+"Tammo|Hoeveel meer?": {
+"src": "Tammo_6cc964ff.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Orus",
+"input": "Hoeveel meer?",
+"style": "sarcastisch, zuchtend",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Tammo|Hoeveel melk je in je koffie doet. Twee scheuten.": {
 "src": "tammo/hoeveel_melk_je_in_je_koffie_doe_38ff886d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -37013,6 +37024,17 @@
 "style": "droog, met een stille grijns",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-07"
+},
+"Tammo|Ik zie het. Hij ziet mij ook.": {
+"src": "Tammo_41ac70c9.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Orus",
+"input": "Ik zie het. Hij ziet mij ook.",
+"style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, met een stille grijns.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
 },
 "Tammo|Ik zie mijn naam. Zeven keer.": {
 "src": "tammo/ik_zie_mijn_naam_zeven_keer_4c93519f.mp3",
