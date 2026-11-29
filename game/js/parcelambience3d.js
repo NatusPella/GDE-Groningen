@@ -23,6 +23,8 @@ export const PLANT_CAP = 2400;     // planten in totaal
 export const PROP_R = 260;         // m: balen, struiken, trekkers
 export const HERD_R = 420;         // m: vee
 export const QUAD_CAP = 1200;
+export const ANIMAL_CAP = 150;     // dieren in totaal (nu zichtbaar): de dichtstbijzijnde kudden gaan voor
+export const TROUGH_CAP = 60;
 export const BALE_CAP = 300, SHRUB_CAP = 500;
 export const FADE_S = 0.9;
 export const TICK_S = 2.5;         // hoe vaak de stroken en planten opnieuw bepaald worden (de speltijd loopt langzaam)
@@ -60,7 +62,7 @@ export function createAmbience(env) {
     fades: new Map(),      // id -> leeftijd (s)
     herds: new Map(),      // id -> dieren
     actors: new Map(),     // sleutel -> { group, v, ..., cur, target }
-    tick: TICK_S, shown: new Set(), t: 0, stats: { quads: 0, plants: 0, bales: 0, shrubs: 0, designs: 0, farmers: 0, animals: 0, tractors: 0 },
+    tick: TICK_S, shown: new Set(), t: 0, stats: { quads: 0, troughs: 0, plants: 0, bales: 0, shrubs: 0, designs: 0, farmers: 0, animals: 0, tractors: 0 },
     viewX: 0, viewY: 0, tH: 0,
   };
   const group = new THREE.Group();
@@ -75,7 +77,17 @@ export function createAmbience(env) {
   const shrubGeo = new THREE.IcosahedronGeometry(0.7, 0).translate(0, 0.55, 0);
   const shrubs = instanced(shrubGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), SHRUB_CAP, true);
   shrubs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(SHRUB_CAP * 3), 3);
-  group.add(quads, bales, shrubs);
+  // waterbakken (een lage houten bak met water) bij de kudden paarden, ezels en pony's
+  const troughGeo = (() => {
+    const geos = [new THREE.BoxGeometry(2.2, 0.5, 0.7).translate(0, 0.25, 0), new THREE.PlaneGeometry(1.9, 0.45).rotateX(-Math.PI / 2).translate(0, 0.45, 0)];
+    const col = [[0.42, 0.3, 0.2], [0.35, 0.55, 0.7]], pos = [], nor = [], cs = [];
+    geos.forEach((g, gi) => { const n = g.toNonIndexed(); pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array); for (let i = 0; i < n.attributes.position.count; i++) cs.push(...col[gi]); });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+    return g;
+  })();
+  const troughs = instanced(troughGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), TROUGH_CAP, true);
+  group.add(quads, bales, shrubs, troughs);
   const plantMat = plantMateriaal();
   const plantMeshes = new Map();
   const plantMesh = (crop, stadium) => {
@@ -110,27 +122,38 @@ export function createAmbience(env) {
 
   // ---- vee ----
   function syncHerds() {
-    const want = new Set();
+    // de dichtstbijzijnde percelen eerst, zodat de grens (ANIMAL_CAP) altijd de verste kudden laat vallen
+    const near = [];
     for (const id of S.shown) {
       const e = S.designs.get(id);
       if (!e || !e.d || inFade(id)) continue;
-      for (const h of e.d.herds) if (Math.hypot(h.x - S.viewX, h.y - S.viewY) < HERD_R) want.add(id);
+      let best = Infinity;
+      for (const h of e.d.herds) best = Math.min(best, Math.hypot(h.x - S.viewX, h.y - S.viewY));
+      if (best < HERD_R) near.push([best, id, e.d.herds.reduce((n, h) => n + h.n, 0)]);
     }
+    near.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+    const want = new Set();
+    let budget = ANIMAL_CAP;
+    for (const [, id, n] of near) { if (S.herds.has(id) || n <= budget) { want.add(id); budget -= n; } }
     for (const [id, list] of [...S.herds]) if (!want.has(id)) { env.removeAnimals(list); S.herds.delete(id); }
     for (const id of want) {
       if (S.herds.has(id)) continue;
       const list = [];
       for (const h of S.designs.get(id).d.herds) {
-        const R = A.rngOf(h.seed);
-        const kind = h.kind === 'cowred' ? 'cow' : h.kind, variant = h.kind === 'cowred' ? 'red' : h.kind === 'horse' ? Math.floor(R() * 6) : null;
-        for (let i = 0; i < h.n; i++) {
-          const x = h.x + (R() - 0.5) * (h.rect[2] - h.rect[0]) * 0.8, y = h.y + (R() - 0.5) * (h.rect[3] - h.rect[1]) * 0.8;
-          const a = env.makeAnimal(kind, variant, x, y, h.rect, R);
+        const R = A.rngOf(h.seed), members = A.herdMembers(h), made = [];
+        const w = h.rect[2] - h.rect[0], hgt = h.rect[3] - h.rect[1];
+        for (const m of members) {
+          const x = h.x + m.ox * w * 0.8, y = h.y + m.oy * hgt * 0.8;
+          const a = env.makeAnimal(m.kind, m.variant, x, y, h.rect, R);
+          made.push(a);
           if (!a) continue;
-          a.hx = h.x; a.hy = h.y; a.spread = Math.max(6, (h.rect[2] - h.rect[0]) / 2);
-          if (R() < 0.18) a.size = kind === 'sheep' ? 0.6 : kind === 'horse' ? 0.62 : 0.66;
+          a.ambient = true;   // sfeer: nooit stuk door een auto (countryside.js), ze schrikken en wijken uit
+          a.hx = h.x; a.hy = h.y; a.spread = Math.max(h.kind === 'fowl' ? 3 : 6, w / 2);
+          a.size = m.size;
+          if (h.trough) a.trough = h.trough;
           list.push(a);
         }
+        members.forEach((m, i) => { if (m.mother !== null && made[i] && made[m.mother] && m.mother !== i) made[i].follow = made[m.mother]; });
       }
       if (list.length && env.addAnimals(list)) S.herds.set(id, list); else if (list.length) { /* generator nog niet klaar: volgende tik opnieuw */ }
     }
@@ -202,8 +225,20 @@ export function createAmbience(env) {
         }
       }
     }
+    // waterbakken: alleen bij kudden die er zijn (de dieren staan er dan echt, de bak krimpt mee bij aankoop)
+    let nt = 0;
+    for (const d of shown) {
+      const sh = shrinkOf(d.id);
+      for (const h of d.herds) {
+        if (!h.trough || nt >= TROUGH_CAP || sh <= 0 || Math.hypot(h.trough[0] - S.viewX, h.trough[1] - S.viewY) > HERD_R) continue;
+        q4.setFromAxisAngle(UP, -h.trough[2]);
+        m4.compose(p3.set(h.trough[0], ground(h.trough[0], h.trough[1]), h.trough[1]), q4, s3.set(sh, sh, sh));
+        troughs.setMatrixAt(nt++, m4);
+      }
+    }
+    troughs.count = nt; S.stats.troughs = nt;
     quads.count = nq; bales.count = nb; shrubs.count = ns;
-    for (const o of [quads, bales, shrubs]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
+    for (const o of [quads, bales, shrubs, troughs]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
     for (const [k, m] of plantMeshes) { m.count = plantCount.get(k) || 0; m.instanceMatrix.needsUpdate = true; }
     void plantLists;
     S.stats.quads = nq; S.stats.bales = nb; S.stats.shrubs = ns; S.stats.plants = np;
@@ -325,7 +360,7 @@ export function createAmbience(env) {
     S.herds.clear();
     for (const a of S.actors.values()) dropActor(a);
     S.actors.clear();
-    quads.count = bales.count = shrubs.count = 0;
+    quads.count = bales.count = shrubs.count = troughs.count = 0;
     for (const m of plantMeshes.values()) m.count = 0;
     S.shown = new Set(); S.designs.clear(); S.fades.clear();
   }
