@@ -12,6 +12,7 @@ import { sceneIdsFor } from '../game/js/cutpreview.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
 import { STORY_STEPS } from '../game/js/storysteps.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
+import { isAgentStep } from './lib/agent_stappen.mjs';
 import { H11H16_SCENES, THUISAVONDEN, RIT_OF_STIL, bouwScene, scriptEnLooks } from './lib/h11h16_scenes.mjs';
 
 let fails = 0, n = 0;
@@ -26,6 +27,7 @@ const sceneGedekt = new Set();
 for (const k of new Set([...Object.keys(SPECS), ...Object.keys(MORE_SPECS)])) for (const id of sceneIdsFor(k)) sceneGedekt.add(id);
 const stappen = STORY_STEPS.filter((s) => (typeof s.ch === 'number' && s.ch >= 11) || s.ch === 'nazomer');
 for (const s of stappen) {
+  if (isAgentStep(s.id)) continue; // diepte-stappen (bijbaan of minigame, 29-11): geen reisscène, het speelblok is de inhoud
   const st = STEPS.find((q) => q.id === s.id);
   ok(st, `stap ${s.id} bestaat in de story`);
   if (!st) continue;
