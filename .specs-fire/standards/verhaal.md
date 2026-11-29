@@ -82,7 +82,7 @@ blijft als keeper en vriendin van Tessa in akte 4 (besluit coördinator 23-11).
   accent of dialectspelling; een Gronings woord is een grap over haar
   (`docs/verhaal/STIJLGIDS.md:42-49`).
 - **Naamkaart** bij de eerste ontmoeting: de kaart staat in `CHARACTERS` (`card` en
-  `step`, `game/js/storyarc_nieuw.js:137-167`) en verschijnt alleen als een regel hem
+  `step`, `game/js/storyarc_nieuw.js:149-182`) en verschijnt alleen als een regel hem
   meegeeft met `card: '<key>'` (`game/js/missionstory.js:1119`,
   `game/js/storycontact.js:321`). De `Naamkaart:`-opdracht in het script is de regie,
   geen trigger (#475).
@@ -187,7 +187,7 @@ Een cutscene gebruikt **alleen de echte assets en systemen van het spel**, nooit
   Tessa's bestaande clips zijn ook nog Gronings.
 - **Nog open:** `docs/personages.md` gebruikt verderop nog de oude H-nummering voor
   verhaalstappen (H4, H10, H13, H16, H18). De vertaling is één tabel: `STEP_ALIAS`
-  (`game/js/storyarc_nieuw.js:140-144`) zegt H4 → M04, H10 → M24, H13 → M11, H16 → M21
+  (`game/js/storyarc_nieuw.js:142-146`) zegt H4 → M04, H10 → M24, H13 → M11, H16 → M21
   en H18 → M26. De kus is M16 (`docs/verhaal/nieuw/09-script-akte3.md:201`; canon
   `docs/verhaal/nieuw/03-akte3.md:141` noemt hem "was H11"), dus `docs/personages.md:275`
   zet de kus ten onrechte op H13; volgens de tabel hoort H13 bij M11, de kustmissie.

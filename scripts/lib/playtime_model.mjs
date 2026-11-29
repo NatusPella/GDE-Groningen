@@ -83,6 +83,9 @@ const GOAL_ACTION = {
   sideJob: [150, 330, 600],      // een ronde van de bijbaan (bietenoogst 3,5 min, loopbaan_balans_test.mjs)
   shop: [60, 180, 420],          // naar binnen, kiezen, afrekenen (storyshop.js)
   kermis: [120, 240, 420],       // een rit in de botsauto's met Durk en Douwe
+  landmarks: [300, 660, 1200],  // kennismaking (40-uurbrief): n nieuwe herkenningspunten; de eigenlijke raming volgt per stap (n x 110 s)
+  egg: [120, 420, 900],          // een verstopte eierbal zoeken
+  padel: [240, 360, 600],        // een potje padel (rounds potjes)
   afscheid: [20, 60, 120],
   epilogue: [180, 270, 420],     // de aftiteling met de cijfers van de speler (ca. 3 min)
 };
