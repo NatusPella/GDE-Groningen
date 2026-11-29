@@ -88,6 +88,9 @@ await t('Instellingen: de naam wijzigen met dezelfde filter, het akkoord intrekk
 await t('de kaart heeft een naamveld en precies één knop Doorgaan', async () => {
   const html = onlineStartHtml({ naam: '', fout: '' });
   assert.match(html, /Je naam voor Samen spelen/);
+  assert.match(html, /<details class="os-wie os-wie-uit"><summary aria-expanded="false">Wie ziet wat\?/, 'de uitleg is ingeklapt (kaartontwerp 29-11)');
+  assert.match(html, /Wij slaan niets op en sturen niets naar een eigen server\. Sessies zijn standaard privé\./, 'één geruststellende regel');
+  assert.match(onlineStartHtml({ wieOpen: true }), /<details class="os-wie os-wie-uit" open><summary aria-expanded="true"/, 'open blijft open na een fout');
   assert.match(html, /Hulpservers[\s\S]*openbaar, om elkaar te vinden/, "de tabel Wie ziet wat noemt de hulpservers (ontwerp 24-11, 5c)");
   assert.match(html, /Postbussen[\s\S]*Alleen versleutelde berichten/, "en de postbussen met alleen versleutelde berichten");
   assert.match(html, new RegExp(`>${EERSTE_START.doorgaan} <span class="sk-toets-in">`), 'Doorgaan met zijn toets in de knop (#1225)');

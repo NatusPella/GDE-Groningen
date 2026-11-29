@@ -11,7 +11,7 @@
 //   4. wie al een naam en akkoord heeft krijgt niets nieuws; de naam en het akkoord pas je aan bij Instellingen, Samen spelen;
 //   5. testruns (--stil, --story-test, --clip, benchmark, autoplay, testbank) en ?startkeuze=alleen slaan de kaart over.
 // Er is geen "onthoud en sla over": de laatste keuze (gde-settings, startKeuze) is alleen de voorselectie.
-import { moetNaamVragen, moetToestemmingVragen } from './onlineconsent.js';
+import { moetNaamVragen, moetToestemmingVragen, CONSENT_ZIN, GERUST } from './onlineconsent.js';
 import { CONSENT_TEXT } from './lobby.js';
 import { getSettings, setSetting } from './settings.js';
 
@@ -30,7 +30,8 @@ export const LAUNCH_TEXT = Object.freeze({
 export const TOESTEMMING_TEKST = Object.freeze({
   eyebrow: 'Samen spelen',
   titel: 'Mag het spel online verbinden?',
-  consent: 'Ik ga akkoord met online verbinden (mijn IP-adres wordt gedeeld).',
+  consent: CONSENT_ZIN,
+  gerust: GERUST,
   meerInfo: 'Meer info',
   info: `${CONSENT_TEXT} Zonder jouw akkoord maakt het spel geen verbinding.`,
   geef: 'Akkoord en doorgaan',

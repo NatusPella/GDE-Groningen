@@ -6,7 +6,7 @@ import { icoon } from './icons.js';
 import { keyLabelHtml, keyTextHtml } from './keycap.js';
 import { KEUZES, LAUNCH_TEXT, TOESTEMMING_TEKST, toetsActie, rolVoorkeur } from './launchchoice.js';
 import { geefToestemming, moetNaamVragen, moetToestemmingVragen } from './onlineconsent.js';
-import { openOnlineStart, meerInfoHtml, wieZietWatHtml } from './onlineconsentui.js';
+import { openOnlineStart, meerInfoHtml, wieZietWatHtml, bindWieUitklap } from './onlineconsentui.js';
 import { getSettings } from './settings.js';
 import { trapTabInCard, bewaarFocus } from './listnav.js';
 import { knopToets } from './dsbutton.js';
@@ -37,7 +37,8 @@ export function toestemmingHtml() {
     <p class="os-eb">${esc(T.eyebrow)}</p>
     <h2 id="st-titel">${esc(T.titel)}</h2>
     <label class="os-consent"><input type="checkbox" class="m-sw os-consent-vink"> <span>${esc(T.consent)}</span></label>
-    <p class="os-lead">${esc(T.info)}</p>${wieZietWatHtml()}
+    <p class="os-gerust">${esc(T.gerust)}</p>
+    ${wieZietWatHtml({ ingeklapt: true, inleiding: T.info })}
     <p class="os-fout" role="alert" hidden>Vink eerst het akkoord aan om verder te gaan.</p>
     <div class="os-knoppen">
       <button type="button" class="os-knop os-doorgaan" data-geef aria-keyshortcuts="Enter">${esc(T.geef)} <span class="sk-toets-in">${keyTextHtml('{ENTER}')}</span></button>
@@ -234,6 +235,7 @@ export function openToestemming({ zet = undefined } = {}) {
   const terugFocus = bewaarFocus(); // de knop die de kaart opende krijgt de focus terug
   const el = backdrop();
   el.innerHTML = toestemmingHtml();
+  bindWieUitklap(el);
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
   const sluit = (ok) => {
@@ -253,7 +255,7 @@ export function openToestemming({ zet = undefined } = {}) {
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Tab') { // aria-modal: Tab blijft op de kaart
-      const v = trapTabInCard([...el.querySelectorAll('.os-consent-vink, .os-info summary, [data-geef], [data-terug]')], document.activeElement, e.shiftKey);
+      const v = trapTabInCard([...el.querySelectorAll('.os-consent-vink, .os-info summary, .os-wie-uit summary, [data-geef], [data-terug]')], document.activeElement, e.shiftKey);
       if (v) { e.preventDefault(); e.stopPropagation(); v.focus(); }
       return;
     }

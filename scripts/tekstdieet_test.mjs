@@ -42,24 +42,24 @@ ok(L.LAUNCH_TEXT.hulp.length <= 3 && L.LAUNCH_TEXT.hulp.join(' ').length <= 40, 
 
 // 2. naamscherm: titel, naamveld, vinkje met één korte zin, "Meer info" (dicht), Doorgaan
 ok(O.EERSTE_START.titel.length <= 30, 'naamscherm: titel ≤ 30 tekens', O.EERSTE_START.titel.length);
-ok(O.EERSTE_START.consent.length <= 70, 'naamscherm: de vinkzin ≤ 70 tekens', O.EERSTE_START.consent.length);
+ok(O.EERSTE_START.consent.length <= 100 && O.EERSTE_START.gerust.length <= 100, 'naamscherm: de vinkzin en de geruststelling ≤ 100 tekens', [O.EERSTE_START.consent.length, O.EERSTE_START.gerust.length]);
 ok(!('uitleg' in O.EERSTE_START) && !('naamHint' in O.EERSTE_START), 'naamscherm: geen inleiding en geen hint');
 {
   const h = OUI.onlineStartHtml({ terug: true });
   const t = zichtbaar(h);
-  ok(t.length <= 1000, 'naamscherm: de zichtbare tekst blijft kort: een vinkzin en de tabel Wie ziet wat (ontwerp 24-11, 5c)', [t.length, t]);
-  ok(/class="os-wie"/.test(h) && !/<details/.test(h), 'naamscherm: de privacy-uitleg staat als tabel Wie ziet wat in beeld, niet achter een uitklapper');
+  ok(t.length <= 330 && woorden(t) <= 45, 'naamscherm: de zichtbare tekst blijft kort (kaartontwerp 29-11): hoogstens ca. 40 woorden zonder uit te klappen', [t.length, woorden(t), t]);
+  ok(/class="os-wie os-wie-uit"/.test(h) && /<details/.test(h) && /aria-expanded="false"/.test(h) && !/<details[^>]*open/.test(h), 'naamscherm: de tabel Wie ziet wat staat in een uitklapper, standaard dicht, met aria-expanded');
   ok(/IP-adres/.test(O.EERSTE_START.consent) && O.WIE_ZIET_WAT.length === 5 && /Wij/.test(h), 'naamscherm: de tabel noemt vijf partijen, ook wat de makers zien (niets)');
   ok(!/class="os-uitleg"|class="os-hint"/.test(h), 'naamscherm: geen losse uitlegalinea');
 }
 
 // 3. toestemmingskaart idem
-ok(L.TOESTEMMING_TEKST.titel.length <= 40 && L.TOESTEMMING_TEKST.consent.length <= 70, 'toestemming: titel ≤ 40 en vinkzin ≤ 70 tekens');
+ok(L.TOESTEMMING_TEKST.titel.length <= 40 && L.TOESTEMMING_TEKST.consent.length <= 100, 'toestemming: titel ≤ 40 en vinkzin ≤ 100 tekens');
 {
   const h = UI.toestemmingHtml();
   const t = zichtbaar(h);
-  ok(t.length <= 1300, 'toestemming: de zichtbare tekst blijft beperkt: vinkzin, een zin en de tabel Wie ziet wat', [t.length, t]);
-  ok(/class="os-wie"/.test(h) && /Hulpservers/.test(h) && /class="m-sw os-consent-vink"/.test(h), 'toestemming: vinkje blijft, de tabel Wie ziet wat noemt de hulpservers');
+  ok(t.length <= 330 && woorden(t) <= 45, 'toestemming: zichtbaar hoogstens ca. 40 woorden: vinkzin, geruststelling en "Wie ziet wat?" (ingeklapt)', [t.length, woorden(t), t]);
+  ok(/class="os-wie os-wie-uit"/.test(h) && /<details(?![^>]*open)/.test(h) && /Hulpservers/.test(h) && /class="m-sw os-consent-vink"/.test(h), 'toestemming: vinkje blijft, de tabel Wie ziet wat noemt de hulpservers');
 }
 
 // 4. moeilijkheidskaart: korte niveau-omschrijvingen
