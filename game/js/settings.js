@@ -58,6 +58,8 @@ const BASE_DEFAULTS = {
   // minuut op de lijn); standaard aan. Alleen publieke vertragingen ophalen, niets van de speler versturen; uit of zonder
   // bron toont het bord het rooster zonder vertraging.
   liveTreinen: true,
+  // Luchtverkeersleiding (atc.js, 29-11): de toren en de verkeersinformatie praten mee tijdens het vliegen (opstijgen, landen, verkeer, weer, noodmeldingen); lokaal per speler. Uit = geen meldingen, ook geen ondertitel.
+  luchtverkeersleiding: true,
   // Anoniem bezoek tellen (webversie) (webcount.js, ADR 0055): één pixelverzoek per paginalading op de Pages-versie, zonder cookies of id; standaard aan,
   // uit te zetten onder Instellingen > Spel. Heeft geen effect in de desktop-app of op Android. Een oud bestand zonder de sleutel valt op deze standaard terug.
   webTelling: true,
@@ -253,6 +255,7 @@ function load() {
     if (!TAP_MODES.includes(out.tikStand)) out.tikStand = DEFAULTS.tikStand;
     if (!hasKey(SUBTITLE_SIZES, out.subtitleSize)) out.subtitleSize = DEFAULTS.subtitleSize;
     if (typeof out.showSubtitles !== 'boolean') out.showSubtitles = DEFAULTS.showSubtitles;
+    if (typeof out.luchtverkeersleiding !== 'boolean') out.luchtverkeersleiding = DEFAULTS.luchtverkeersleiding;
     if (!['slim', 'alles', 'minimaal'].includes(out.hudMode)) out.hudMode = DEFAULTS.hudMode;
     if (!['nooit', 'lucht', 'altijd'].includes(out.minimapNorth)) out.minimapNorth = DEFAULTS.minimapNorth;
     if (!(out.minimapZoom >= 0.6 && out.minimapZoom <= 1.6)) out.minimapZoom = DEFAULTS.minimapZoom;

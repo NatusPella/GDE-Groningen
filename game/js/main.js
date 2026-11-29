@@ -262,6 +262,7 @@ import { initSafety, updateSafety } from './safety.js';
 import { updateCinematics, isCinematicActive, sinceCinematic, setCinematicLinks } from './cinematics.js';
 import { getGrenzen } from './gebiedenbronnen.js';
 import { initFlavour, updateFlavour } from './flavour.js';
+import { updateAtc } from './atc.js';
 import { initFlavour3D, updateFlavour3D } from './flavour3d.js';
 import { updateStreetEvents } from './streeteventlive.js';
 import { updateStreetEvents3D } from './streetevents3d.js';
@@ -1622,6 +1623,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateStreekplekken3D(world);
       updateFlitspaal(dt, world);
       updateFlavour(dt, world);
+      frameGuard.run('updateAtc', updateAtc, dt, world);
     } else updateMissions(dt, world);
     frameGuard.run('updateStory', updateStory, dt, world);
     updateGoal(dt, world);

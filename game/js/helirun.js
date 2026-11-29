@@ -713,6 +713,11 @@ export function isHeliRunActive() {
   return !!run;
 }
 
+// The variant of the running heli run ('ballonjacht', 'traumaduif', 'rooster') or null; read by atc.js for the tower's mission calls.
+export function heliRunVariant() {
+  return run ? run.variant : null;
+}
+
 function getHeliRun() {
   if (!run) return null;
   const leg = run.plan.legs[run.st.leg];

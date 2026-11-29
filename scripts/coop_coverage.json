@@ -1906,6 +1906,22 @@
   }
  ],
  "nietCoopRelevant": [
+  {
+   "glob": "atc",
+   "reden": "Luchtverkeersleiding (29-11): de toren praat alleen met de speler van dit apparaat tijdens zijn eigen vlucht (hoofdspeler), als gesproken regel of ondertitel. Geen state in een save, geen netwerkbericht; elke vliegende speler hoort zijn eigen toren. De heli- en vliegtuigmissie van de opener blijft van de wereld, de gast hoort alleen zijn eigen vlucht."
+  },
+  {
+   "glob": "atccontext",
+   "reden": "Pure leesstap van de vlucht van de speler van dit apparaat (vliegtuig, heli, ballon) naar de planner; niets gaat over het net."
+  },
+  {
+   "glob": "atcflow",
+   "reden": "Pure planner van de torenregels per speler: een eigen toestand per apparaat, niet bewaard en niet gedeeld."
+  },
+  {
+   "glob": "atcdata",
+   "reden": "Pure regels van de toren en de verkeersinformatie; elke speler heeft dezelfde tekst en hoort zijn eigen melding."
+  },
   { "glob": "football_count", "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)." },
   {
    "glob": "hintregistry",
