@@ -13,7 +13,7 @@ import { unlockAchievement, setStatMax, recordStat, recordChallengeResult } from
 import { makeHeli, flyHeli, helipadById, HELI_MODEL } from './heliflight.js';
 import { findClearSpot } from './helispawn.js';
 import { ringCounter, landingGuide, guideColor } from './heligrade.js';
-import { chaseStep, liftPose } from './helicam.js';
+import { chaseStep, liftPose, introShot, cruiseShot, resultShot, HELI_CAM } from './helicam.js';
 import { lineVoiceFor } from './linevoice.js';
 import { playLineVoice } from './audio.js';
 import { SPEAKERS, STEP_BY_ID } from './storyarc.js';
@@ -551,7 +551,7 @@ export function startHeliRun(opts = {}) {
     V, variant, plan, st, pads, v, b, goneM: P.balloonGoneM(plan, bAt, V.timeLimit), onFinish: opts.onFinish || null,
     phase: 'intro', t: 0, phaseT: 0, timeLeft: V.timeLimit || 0, elapsed: 0, score: 0, hits: 0, msgT: 0,
     ringsTotal: ringLeg ? ringLeg.rings.length : 0, tgt: null, legLabel: '', said: new Set(), faded: false,
-    say: { queue: [], cur: null, t: 0, until: 0 }, startPad, cam: null,
+    say: { queue: [], cur: null, t: 0, until: 0 }, startPad, cam: null, fov: null,
     prevCine: { hide: w.cinematicHidePlayers, nav: w.cinematicHideNav },
     start: { x: pl.x, y: pl.y, angle: pl.angle }, result: null, actor: pl,
   };
@@ -1027,30 +1027,21 @@ function syncPlayer() {
 // de vlucht met rust en zet cinematics.js dat shot (#502).
 function updateCamera(dt) {
   const r = run, v = r.v, b = r.b;
-  let pos = null, look = null, fov = 55;
-  if (r.phase === 'intro' || r.phase === 'pickup') {
-    const a = (r.startPad.angle || 0) + 2.2 + r.phaseT * 0.12;
-    pos = { x: v.x + Math.cos(a) * 26, y: v.y + Math.sin(a) * 26, z: v.z + 8 + r.phaseT * 0.6 };
-    look = { x: v.x, y: v.y, z: v.z + 1.5 };
-  } else if (r.phase === 'cruise') {
-    const ch = Math.cos(v.angle), sh = Math.sin(v.angle);
-    pos = { x: v.x - ch * 30 + sh * 12, y: v.y - sh * 30 - ch * 12, z: v.z + 9 };
-    look = { x: v.x + ch * 30, y: v.y + sh * 30, z: v.z };
-    fov = 60;
-  } else if (r.phase === 'result') {
-    const a = r.phaseT * 0.18 + v.angle + 2.4;
-    const near = Math.hypot(b.x - v.x, b.y - v.y) < 200;
-    const mx = near ? (v.x + b.x) / 2 : v.x, my = near ? (v.y + b.y) / 2 : v.y, mz = (near ? (v.z + b.z) / 2 : v.z) + 4;
-    pos = { x: mx + Math.cos(a) * 45, y: my + Math.sin(a) * 45, z: mz + 12 };
-    look = { x: mx, y: my, z: mz };
-  } else if (r.phase === 'fly' && !v.wrecked) {
+  let shot = null;
+  if (r.phase === 'intro' || r.phase === 'pickup') shot = introShot(v, r.startPad.angle, r.phaseT);
+  else if (r.phase === 'cruise') shot = cruiseShot(v);
+  else if (r.phase === 'result') shot = resultShot(v, b, r.phaseT);
+  else if (r.phase === 'fly' && !v.wrecked) {
     // achter de heli, een stukje vooruit langs waar hij echt gaat (helicam.js, #166).
     // Koos de speler met V een filmstand (BUMPER, ZIJKANT, ...), dan schrijft de
     // missie geen override: cinematics.js zet die stand elke frame en de speler
     // houdt de hoek die hij koos (#502). De chase-cam loopt intussen mee, zodat
     // het beeld meteen klopt zodra hij de filmstand weer uitzet.
-    const step = chaseStep(v, r.cam, dt, getCinemaCamMode());
+    const m = world.map;
+    const groundAt = m && m.groundHeightAt ? (x, y) => m.groundHeightAt(x, y, v.z) : null;
+    const step = chaseStep(v, r.cam, dt, getCinemaCamMode(), { groundAt, fov: r.fov });
     r.cam = step.cam;
+    r.fov = step.cam.fov;
     world.camYaw = step.yaw;
     if (step.override) world.cameraOverride = step.override;
     // Koos de speler een filmstand, dan staat die er al (cinematics.js) maar op straathoogte: de
@@ -1059,13 +1050,17 @@ function updateCamera(dt) {
     else if (world.cameraOverride) world.cameraOverride = liftPose(world.cameraOverride, v);
     return;
   }
-  if (!pos) { r.cam = null; world.cameraOverride = null; return; }
+  if (!shot) { r.cam = null; r.fov = null; world.cameraOverride = null; return; }
+  const pos = shot.pos;
   if (!r.cam) r.cam = { ...pos };
   else {
     const s = 1 - Math.exp(-(r.phase === 'cruise' ? 6 : 3) * dt);
-    r.cam.x += (pos.x - r.cam.x) * s; r.cam.y += (pos.y - r.cam.y) * s; r.cam.z += (pos.z - r.cam.z) * s;
+    // een kale plek: de arm-gegevens van de volgcam horen niet mee naar een volgende fly-fase
+    r.cam = { x: r.cam.x + (pos.x - r.cam.x) * s, y: r.cam.y + (pos.y - r.cam.y) * s, z: r.cam.z + (pos.z - r.cam.z) * s };
   }
-  world.cameraOverride = { position: { ...r.cam }, lookAt: look, fov, cut: true };
+  // de beeldhoek glijdt van het vorige shot naar dit shot (geen sprong van 55 naar 58 graden)
+  r.fov = r.fov == null ? shot.fov : r.fov + (shot.fov - r.fov) * (1 - Math.exp(-HELI_CAM.fovRate * dt));
+  world.cameraOverride = { position: { ...r.cam }, lookAt: shot.look, fov: r.fov, cut: true };
   world.camYaw = v.angle;
 }
 
