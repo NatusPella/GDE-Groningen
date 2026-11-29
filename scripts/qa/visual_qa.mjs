@@ -59,8 +59,7 @@ async function capLicht(uit) {
   runner.removeProfile(profile);
   let pagina = {};
   let ps = res.perfScript;
-  if (!ps && fs.existsSync(path.join(uit, 'electron.log'))) { const l = fs.readFileSync(path.join(uit, 'electron.log'), 'utf8').split('
-').find((q) => q.startsWith('[perf-script] ')); if (l) ps = l.slice(14); }
+  if (!ps && fs.existsSync(path.join(uit, 'electron.log'))) { const l = fs.readFileSync(path.join(uit, 'electron.log'), 'utf8').split(String.fromCharCode(10)).find((q) => q.startsWith('[perf-script] ')); if (l) ps = l.slice(14); }
   try { pagina = JSON.parse(ps || '{}'); } catch { /* alleen de meta-regels */ }
   fs.writeFileSync(path.join(uit, 'pagina.json'), JSON.stringify({ code: res.code, scenes: pagina.scenes || null, fouten: pagina.fouten || null, stills: pagina.stills || null }));
   return { code: res.code, scenes: pagina.scenes || {}, fouten: pagina.fouten || [], stills: pagina.stills || [] };
