@@ -147,7 +147,12 @@ export function detailForTile({ x0, y0, size = 1000, roads = [], buildings = [],
     for (const r of rails) {
       const P = r.pts;
       if (!P || P.length < 2) continue;
-      for (let i = 0; i < P.length - 1; i++) if (segDist(x, y, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]) < 2.6) return true;
+      // a segment whose box (2,6 m wider) misses the point cannot be within 2,6 m: the tile's rail list is long and every candidate asks (28-11)
+      for (let i = 0; i < P.length - 1; i++) {
+        const A = P[i], Bp = P[i + 1];
+        if ((x < A[0] - 2.6 && x < Bp[0] - 2.6) || (x > A[0] + 2.6 && x > Bp[0] + 2.6) || (y < A[1] - 2.6 && y < Bp[1] - 2.6) || (y > A[1] + 2.6 && y > Bp[1] + 2.6)) continue;
+        if (segDist(x, y, A[0], A[1], Bp[0], Bp[1]) < 2.6) return true;
+      }
     }
     return false;
   };

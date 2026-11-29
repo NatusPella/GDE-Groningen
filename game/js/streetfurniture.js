@@ -240,7 +240,10 @@ function nearestRoad(roads, x, y, filter = () => true) {
 // a polyline passing within d m of (x, y)
 function segNear(P, x, y, d) {
   for (let i = 0; i < P.length - 1; i++) {
-    if (segDistD(x, y, P[i], P[i + 1]) < d) return true;
+    const a = P[i], b = P[i + 1];
+    // a segment whose box (d wider) misses the point cannot be within d (the rail and footway lists of a tile are long)
+    if ((x < a[0] - d && x < b[0] - d) || (x > a[0] + d && x > b[0] + d) || (y < a[1] - d && y < b[1] - d) || (y > a[1] + d && y > b[1] + d)) continue;
+    if (segDistD(x, y, a, b) < d) return true;
   }
   return false;
 }

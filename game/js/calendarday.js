@@ -34,10 +34,24 @@ function bounds() {
   return storyBounds({ id: sv.id });
 }
 
+// getStoryView counts the done steps of the whole arc (a quarter of a millisecond or more per call, 28-11 profile of the walk through the
+// city): updateCalendar asked for it every frame. The bounds only move when the story does, so the frame loop reuses them for a short while;
+// a new game, a load and a sleep always ask afresh.
+const BOUNDS_TTL_MS = 500;
+let boundsAt = -Infinity, boundsVal = null;
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+function boundsCached() {
+  const t = nowMs();
+  if (boundsVal && t - boundsAt >= 0 && t - boundsAt < BOUNDS_TTL_MS) return boundsVal;
+  boundsVal = bounds(); boundsAt = t;
+  return boundsVal;
+}
+function boundsFresh() { boundsVal = null; return boundsCached(); }
+
 export function initCalendar(w) {
   world = w;
   const c = state(w);
-  c.day = clampDay(c.day, bounds());
+  c.day = clampDay(c.day, boundsFresh());
   prevClock = null;
   graceUntil = (w.time || 0) + CARD_GRACE;
   window.__calendar = debugApi;
@@ -56,7 +70,7 @@ export function updateCalendar(dt, w) {
   const was = c.day;
   if (prevClock != null && prevClock - h > NIGHT_JUMP) c.day++;
   prevClock = h;
-  c.day = clampDay(c.day, bounds());
+  c.day = clampDay(c.day, boundsCached());
   if (c.day !== was) dayChanged(c.day, was);
   if (c.day !== lastDecl) { setSunDeclination(sunDeclinationDeg(c.day)); lastDecl = c.day; }
   maybeCard(w, c, h);
@@ -68,7 +82,7 @@ export function noteSleep(w, fromHour, toHour) {
   const c = state(w);
   if (!sleepAddsDay(fromHour, toHour, NIGHT_JUMP)) return;
   const was = c.day;
-  c.day = clampDay(c.day + 1, bounds());
+  c.day = clampDay(c.day + 1, boundsFresh());
   if (c.day !== was) dayChanged(c.day, was);
 }
 
