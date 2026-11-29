@@ -73,6 +73,7 @@ const stageOwn = (st, i) => {
 // ---- een stap
 // ctx: { sceneSec: {id: s}, missions: playtime_missions.json, prev: {x,y}|null, pos: (step)=>{x,y}|null }
 // Geeft { scene, travel, action, min, typ, max } in minuten (afgerond op 0,1) en de plek waar de stap eindigt.
+export const SIDEJOB_TRAVEL = [90, 300, 600];   // s: naar de startplek van een bijbaan zonder vaste plek [snel, typisch, traag]
 const GOAL_ACTION = {
   // lokale actie bij een activiteit, in seconden [min, typ, max]
   opening: [150, 300, 420],      // de opening zelf: de scenes staan apart; hier het spelen met de verhuisspullen en het eerste stuur
@@ -84,6 +85,11 @@ const GOAL_ACTION = {
   afscheid: [20, 60, 120],
   epilogue: [180, 270, 420],     // de aftiteling met de cijfers van de speler (ca. 3 min)
 };
+
+// Het hoofdstuk van een stap uit het voorvoegsel van het id (h13y-bankje hoort bij hoofdstuk 13), voor stappen die het plan (storysteps.js) nog niet kent.
+export function chapterFromId(id) { const m = /^h(d+)[a-z]*-/.exec(id); return m ? Number(m[1]) : null; }
+// Het voorvoegsel waaronder een agent zijn stappen toevoegt (h6x, h13y, ...); stappen van de hoofdlijn (M01, N3, h5-mand) hebben er geen.
+export function prefixOf(id) { const m = /^(hd+[a-z]+)-/.exec(id); return m ? m[1] : null; }
 
 export function estimateStep(step, ctx) {
   const g = step.goal || null;
@@ -116,12 +122,16 @@ export function estimateStep(step, ctx) {
     const t = g && g.type;
     const d = ctx.prev && here ? Math.hypot(here.x - ctx.prev.x, here.y - ctx.prev.y) : 0;
     if (t === 'reis' || t === 'home' || t === 'shop' || t === 'sideJob' || t === 'kermis') { travelMin = travelSeconds(d, 'min'); travelTyp = travelSeconds(d, 'typ'); travelMax = travelSeconds(d, 'max'); }
+    // een bijbaanstap heeft geen vaste plek in de stap (de marker volgt de dichtstbijzijnde startplek): vaste reisraming naar de startplek
+    if (t === 'sideJob' && !here) { [travelMin, travelTyp, travelMax] = SIDEJOB_TRAVEL; note = 'reis naar de startplek van de bijbaan: vaste raming'; }
     // een treinreis (goal.from: de stap is een reisbeat): lopen naar het station, wachten, rijden, lopen
     if (g && g.type === 'reis' && /^T\d$/.test(step.id)) {
       travelMin = 150; travelTyp = 420; travelMax = 900; // lopen naar het station, de rit (met SPATIE te skippen) en het laatste stuk
       note = 'treinreis: station, wachten en rijden';
     }
     act = (GOAL_ACTION[t] || GOAL_ACTION.reis).map((x) => x);
+    // een bijbaanstap met `goal.rounds` (story.js, goal sideJob) vraagt dat aantal rondes achter elkaar; elke ronde is een gewone bijbaanronde
+    if (t === 'sideJob') { const n = Math.max(1, Math.floor(g.rounds || 1)); act = act.map((x) => x * n); if (n > 1) note = (note ? note + '; ' : '') + n + ' rondes'; }
   }
   const min = sceneMin + travelMin + act[0] + STEP_OVERHEAD.min;
   const typ = sceneTyp + travelTyp + act[1] + STEP_OVERHEAD.typ;
@@ -139,7 +149,7 @@ export function buildTable({ steps, planSteps, sceneSec, missions, posOf }) {
     const e = estimateStep(st, { sceneSec, missions, prev, pos: posOf });
     if (e.end) prev = e.end;
     const plan = planById.get(st.id);
-    rows[st.id] = { ch: plan ? plan.ch : null, kind: st.kind === 'mission' ? 'missie' : 'activiteit', live: true, ...strip(e) };
+    rows[st.id] = { ch: plan ? plan.ch : chapterFromId(st.id), kind: st.kind === 'mission' ? 'missie' : 'activiteit', live: true, ...strip(e) };
   }
   // stappen die het plan (storysteps.js) kent maar die nog niet in de live lijst staan: een ruwe raming per kind van stap
   for (const p of planSteps) {
@@ -187,6 +197,11 @@ export function careerMinutes(rank) { // minuten om alle 19 loopbanen tot een ra
 }
 
 // ---- bewaking: elke stap heeft een duur in de tabel (een nieuwe stap zonder duur is rood)
+// Een activiteit met een doelsoort die het model niet kent, kreeg stilletjes de reisraming: dat is geen eerlijke duur, dus rood.
+const FALLBACK_OK = new Set(['night', 'eikea', 'hideout', 'padel', 'train', 'pigeon', 'require', 'flight', 'carbid', 'egg']); // bestaande soorten die de reisraming dragen
+export function goalProblems(steps) {
+  return steps.filter((s) => s.kind !== 'mission' && s.goal && !(s.goal.type in GOAL_ACTION) && !FALLBACK_OK.has(s.goal.type)).map((s) => `stap ${s.id}: doelsoort ${s.goal.type} heeft geen speelduurraming (GOAL_ACTION in scripts/lib/playtime_model.mjs)`);
+}
 export function tableProblems({ steps, planSteps, rows }) {
   const out = [];
   const ids = new Set([...steps.map((s) => s.id), ...planSteps.map((s) => s.id)]);
@@ -197,4 +212,49 @@ export function tableProblems({ steps, planSteps, rows }) {
     else if (!(r.min <= r.typ && r.typ <= r.max)) out.push(`stap ${id}: min ${r.min} <= typisch ${r.typ} <= max ${r.max} klopt niet`);
   }
   return out;
+}
+
+// ---- het totaal van de hoofdlijn: alle live stappen, ook die andere agents gelijktijdig toevoegen (h6x-, h13y-, ...), automatisch bij elkaar
+export const TARGET_HOURS = 40;            // doel van de eigenaar (29-11): het verhaal uitspelen duurt typisch minstens 40 uur
+const hrs1 = (m) => Math.round((m / 60) * 10) / 10;
+export function summarizeStory(rows) {
+  const live = Object.entries(rows).filter(([, r]) => r.live);
+  const add = (acc, r) => { acc.steps++; acc.min += r.min; acc.typ += r.typ; acc.max += r.max; };
+  const zero = () => ({ steps: 0, min: 0, typ: 0, max: 0 });
+  const main = zero(), nazomer = zero(), base = zero(), byPrefix = {};
+  for (const [id, r] of live) {
+    add(r.ch === 'nazomer' ? nazomer : main, r);
+    const px = prefixOf(id);
+    if (px && r.ch !== 'nazomer') add(byPrefix[px] || (byPrefix[px] = zero()), r); else if (r.ch !== 'nazomer') add(base, r);
+  }
+  const fin = (a) => ({ steps: a.steps, min: hrs1(a.min), typ: hrs1(a.typ), max: hrs1(a.max) });
+  const out = { main: fin(main), nazomer: fin(nazomer), base: fin(base), byPrefix: {} };
+  for (const k of Object.keys(byPrefix).sort()) out.byPrefix[k] = fin(byPrefix[k]);
+  out.all = { min: hrs1(main.min + nazomer.min), typ: hrs1(main.typ + nazomer.typ), max: hrs1(main.max + nazomer.max) };
+  out.target = TARGET_HOURS;
+  out.deviation = Math.round((out.main.typ - TARGET_HOURS) * 10) / 10;
+  out.ok = out.main.typ >= TARGET_HOURS;
+  return out;
+}
+
+// ---- mijlpalen (game/js/story_pace.js): de uren volgens het model waarop elke mijlpaal valt en het grootste gat ertussen
+// Een mijlpaal valt aan het eind van zijn stap (cumulatief typisch, in stapvolgorde van de live stappen). Het begin (uur 0) en het eind van de hoofdlijn tellen als rand.
+export function milestoneHours(rows, milestones) {
+  let cum = 0; const end = {};
+  for (const [id, r] of Object.entries(rows)) { if (!r.live) continue; cum += r.typ; end[id] = cum / 60; }
+  const total = summarizeStory(rows).main.typ;
+  return { hours: milestones.map((m) => ({ id: m.id, step: m.step, uur: m.step in end ? Math.round(end[m.step] * 10) / 10 : null })), total };
+}
+export function milestoneGaps(rows, milestones) {
+  const { hours, total } = milestoneHours(rows, milestones);
+  const pts = [0, ...hours.map((h) => h.uur).filter((u) => u !== null).sort((a, b) => a - b), total];
+  const gaps = [];
+  for (let i = 1; i < pts.length; i++) gaps.push(Math.round((pts[i] - pts[i - 1]) * 10) / 10);
+  return { hours, total, gaps, maxGap: Math.max(...gaps) };
+}
+// Dezelfde controle op de doeluren van de lijst zelf (0 tot en met het laatste doeluur)
+export function targetGaps(milestones, start = 0) {
+  const pts = [start, ...milestones.map((m) => m.uur).sort((a, b) => a - b)];
+  const gaps = []; for (let i = 1; i < pts.length; i++) gaps.push(Math.round((pts[i] - pts[i - 1]) * 10) / 10);
+  return { gaps, maxGap: Math.max(...gaps) };
 }
