@@ -1,0 +1,1557 @@
+{
+ "kei": {
+  "label": "Wind tegen, beide kanten op",
+  "type": "checkpoint",
+  "vehicle": null,
+  "ride": "bike",
+  "onFoot": false,
+  "start": {
+   "x": -111,
+   "y": 47
+  },
+  "timeLimit": 58,
+  "medalTime": null,
+  "waypoints": 9,
+  "stages": [],
+  "legs": [
+   {
+    "d": 137,
+    "mode": "bike"
+   },
+   {
+    "d": 122,
+    "mode": "bike"
+   },
+   {
+    "d": 171,
+    "mode": "bike"
+   },
+   {
+    "d": 126,
+    "mode": "bike"
+   },
+   {
+    "d": 132,
+    "mode": "bike"
+   },
+   {
+    "d": 115,
+    "mode": "bike"
+   },
+   {
+    "d": 161,
+    "mode": "bike"
+   },
+   {
+    "d": 151,
+    "mode": "bike"
+   },
+   {
+    "d": 101,
+    "mode": "bike"
+   }
+  ],
+  "unresolved": 0
+ },
+ "kroegentocht": {
+  "label": "Nog eentje dan",
+  "type": "checkpoint",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 31565,
+   "y": 7785
+  },
+  "timeLimit": 100,
+  "medalTime": null,
+  "waypoints": 6,
+  "stages": [],
+  "legs": [
+   {
+    "d": 38,
+    "mode": "foot"
+   },
+   {
+    "d": 41,
+    "mode": "foot"
+   },
+   {
+    "d": 36,
+    "mode": "foot"
+   },
+   {
+    "d": 42,
+    "mode": "foot"
+   },
+   {
+    "d": 54,
+    "mode": "foot"
+   },
+   {
+    "d": 57,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "fatbike": {
+  "label": "Fatbikes tellen niet als fiets",
+  "type": "fatbike",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 117,
+   "y": -14
+  },
+  "timeLimit": 160,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [],
+  "legs": [
+   {
+    "d": 417,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "pinautomaat": {
+  "label": "Even pinnen",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 211,
+   "y": 402
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "garage"
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [],
+  "unresolved": 2
+ },
+ "duifverkenning": {
+  "label": "Kieken van boven",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -44,
+   "y": 899
+  },
+  "timeLimit": null,
+  "medalTime": 180,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "pigeon"
+   }
+  ],
+  "legs": [],
+  "unresolved": 0
+ },
+ "museumkraak": {
+  "label": "Het museum stond er al zo",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 29,
+   "y": 741
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "plan"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "fuse"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "lock"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "pickpocket"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "laser"
+   },
+   {
+    "kind": "crack"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M06.3"
+    ]
+   },
+   {
+    "kind": "getaway"
+   },
+   {
+    "kind": "escape"
+   },
+   {
+    "kind": "shot"
+   }
+  ],
+  "legs": [
+   {
+    "d": 34,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 122,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 9
+ },
+ "vetgekaapt": {
+  "label": "Al het vet van Grunn",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 1150,
+   "y": 412
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "chase",
+    "time": 180
+   },
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 593,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "vlag": {
+  "label": "Er hangt iets Fries aan d'Olle Grieze",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 205,
+   "y": 49
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "pigeon"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M24.3"
+    ]
+   }
+  ],
+  "legs": [],
+  "unresolved": 0
+ },
+ "skutsje": {
+  "label": "Geleend van de Friezen",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -18058,
+   "y": -12911
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "boatchase",
+    "time": 240
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M11.3"
+    ]
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M11.5"
+    ]
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M11.6"
+    ]
+   },
+   {
+    "kind": "scene"
+   },
+   {
+    "kind": "hold",
+    "time": 2.5
+   },
+   {
+    "kind": "hold",
+    "time": 2.5
+   },
+   {
+    "kind": "hold",
+    "time": 2.5
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 3765,
+    "mode": "foot"
+   },
+   {
+    "d": 24571,
+    "mode": "foot"
+   },
+   {
+    "d": 132,
+    "mode": "foot"
+   },
+   {
+    "d": 139,
+    "mode": "foot"
+   },
+   {
+    "d": 372,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 1
+ },
+ "traumaduif": {
+  "label": "Het staat niet in het rooster",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -24234,
+   "y": -20273
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "heli"
+   }
+  ],
+  "legs": [
+   {
+    "d": 9,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "fjord": {
+  "label": "Iedereen heeft een rode auto gezien",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -10486,
+   "y": -3079
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "timing"
+   },
+   {
+    "kind": "choice"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M21.3"
+    ]
+   },
+   {
+    "kind": "scene"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M21.4"
+    ]
+   }
+  ],
+  "legs": [
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 270,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "bod": {
+  "label": "Het bod viel tegen",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -289,
+   "y": -107
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "bake"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M25.3"
+    ]
+   }
+  ],
+  "legs": [
+   {
+    "d": 0,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "ontzet": {
+  "label": "Ontzet, net als in 1672",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 195,
+   "y": 138
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "bake"
+   },
+   {
+    "kind": "hold",
+    "time": 22
+   },
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M26.14"
+    ]
+   },
+   {
+    "kind": "chase",
+    "time": 70
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M26.4"
+    ]
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M26.5"
+    ]
+   },
+   {
+    "kind": "choice"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M26.6"
+    ]
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M26.11"
+    ]
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M26.13"
+    ]
+   }
+  ],
+  "legs": [
+   {
+    "d": 98,
+    "mode": "vehicle"
+   },
+   {
+    "d": 0,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "loket": {
+  "label": "Het Loket",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 98,
+   "y": 121
+  },
+  "timeLimit": null,
+  "medalTime": 180,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 5
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M03.2"
+    ]
+   },
+   {
+    "kind": "choice"
+   },
+   {
+    "kind": "choice"
+   },
+   {
+    "kind": "hold",
+    "time": 4
+   }
+  ],
+  "legs": [
+   {
+    "d": 20,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "bakkiestunt": {
+  "label": "Nul krassen, vijftienhonderd punten",
+  "type": "deliver",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 223,
+   "y": -31
+  },
+  "timeLimit": 420,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [],
+  "legs": [
+   {
+    "d": 523,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "containers": {
+  "label": "Het containerlabyrint",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 19000,
+   "y": -25160
+  },
+  "timeLimit": 480,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 9
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 6
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 87,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 84,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 84,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "dijk": {
+  "label": "De dijk",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 20274,
+   "y": -19364
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "chase"
+   }
+  ],
+  "legs": [],
+  "unresolved": 0
+ },
+ "graan": {
+  "label": "Laag over het graan",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 30097,
+   "y": 1723
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "plane"
+   },
+   {
+    "kind": "airgates"
+   },
+   {
+    "kind": "landplane"
+   }
+  ],
+  "legs": [],
+  "unresolved": 0
+ },
+ "bruggen": {
+  "label": "Open, dicht",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 19368,
+   "y": 17802
+  },
+  "timeLimit": 1000,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 1186,
+    "mode": "foot"
+   },
+   {
+    "d": 809,
+    "mode": "foot"
+   },
+   {
+    "d": 733,
+    "mode": "foot"
+   },
+   {
+    "d": 130,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "wiebelwerk": {
+  "label": "Wie draaide de camera's uit?",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": -122,
+   "y": 3054
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "choice"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M18.2"
+    ]
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "timing"
+   },
+   {
+    "kind": "timing"
+   },
+   {
+    "kind": "hold",
+    "time": 8
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M18.3"
+    ]
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 7,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 18,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "stoom": {
+  "label": "Stoom",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 21721,
+   "y": 12338
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "rit"
+   }
+  ],
+  "legs": [
+   {
+    "d": 6,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "beleg": {
+  "label": "Het beleg van Bourtange",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 42333,
+   "y": 22814
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 12
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 10
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "timing"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M20.2"
+    ]
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M20.3"
+    ]
+   },
+   {
+    "kind": "hold",
+    "time": 10
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 10
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 10
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 5
+   }
+  ],
+  "legs": [
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 49,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 214,
+    "mode": "foot"
+   },
+   {
+    "d": 132,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 36,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 50,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 289,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "luik": {
+  "label": "Een luik erin",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -10483,
+   "y": -3167
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 6
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M22.2"
+    ]
+   },
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "timing"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M22.4"
+    ]
+   }
+  ],
+  "legs": [
+   {
+    "d": 200,
+    "mode": "vehicle"
+   },
+   {
+    "d": 200,
+    "mode": "vehicle"
+   },
+   {
+    "d": 79,
+    "mode": "vehicle"
+   },
+   {
+    "d": 99,
+    "mode": "vehicle"
+   },
+   {
+    "d": 70,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "colonne": {
+  "label": "De colonne",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -10483,
+   "y": -3167
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "choice"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M23.6"
+    ]
+   },
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "convoy"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M23.3"
+    ]
+   },
+   {
+    "kind": "convoy"
+   },
+   {
+    "kind": "convoy"
+   }
+  ],
+  "legs": [
+   {
+    "d": 3498,
+    "mode": "vehicle"
+   },
+   {
+    "d": 5512,
+    "mode": "vehicle"
+   },
+   {
+    "d": 5004,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "eieren": {
+  "label": "Heel aankomen is ook een kunst",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": -639,
+   "y": -19174
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 1316,
+    "mode": "vehicle"
+   },
+   {
+    "d": 1171,
+    "mode": "vehicle"
+   },
+   {
+    "d": 1172,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "wierde": {
+  "label": "Een trekker-limo op de wierde",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 2585,
+   "y": -20500
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "vault",
+    "ids": [
+     "M10.3"
+    ]
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 1716,
+    "mode": "vehicle"
+   },
+   {
+    "d": 1718,
+    "mode": "vehicle"
+   },
+   {
+    "d": 0,
+    "mode": "vehicle"
+   },
+   {
+    "d": 950,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "inpakken": {
+  "label": "Inpakken",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 12041,
+   "y": -12619
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "hold",
+    "time": 9
+   },
+   {
+    "kind": "hold",
+    "time": 9
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M27.2"
+    ]
+   },
+   {
+    "kind": "hold",
+    "time": 7
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 4,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 36,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "wisselwoning": {
+  "label": "De wisselwoning",
+  "type": "stages",
+  "vehicle": "car",
+  "ride": null,
+  "onFoot": false,
+  "start": {
+   "x": 12013,
+   "y": -12597
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "board"
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 317,
+    "mode": "vehicle"
+   }
+  ],
+  "unresolved": 0
+ },
+ "terug": {
+  "label": "Terug",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 12073,
+   "y": -12644
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "hold",
+    "time": 9
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M29.2"
+    ]
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 4,
+    "mode": "foot"
+   },
+   {
+    "d": 41,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "proefbeleg": {
+  "label": "Het proefbeleg",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 42440,
+   "y": 22420
+  },
+  "timeLimit": null,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M30.2"
+    ]
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M30.3"
+    ]
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 6
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 6
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 6
+   },
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "scene",
+    "ids": [
+     "M30.5"
+    ]
+   },
+   {
+    "kind": "goto"
+   }
+  ],
+  "legs": [
+   {
+    "d": 222,
+    "mode": "foot"
+   },
+   {
+    "d": 81,
+    "mode": "foot"
+   },
+   {
+    "d": 85,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 289,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 194,
+    "mode": "foot"
+   },
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 182,
+    "mode": "foot"
+   },
+   {
+    "d": 96,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ },
+ "snackbaroverlast": {
+  "label": "Klassiek in de Herenstraat",
+  "type": "stages",
+  "vehicle": null,
+  "ride": null,
+  "onFoot": true,
+  "start": {
+   "x": 100,
+   "y": 76
+  },
+  "timeLimit": 300,
+  "medalTime": null,
+  "waypoints": 0,
+  "stages": [
+   {
+    "kind": "goto"
+   },
+   {
+    "kind": "hold",
+    "time": 3
+   },
+   {
+    "kind": "hold",
+    "time": 7
+   }
+  ],
+  "legs": [
+   {
+    "d": 0,
+    "mode": "foot"
+   },
+   {
+    "d": 5,
+    "mode": "foot"
+   },
+   {
+    "d": 13,
+    "mode": "foot"
+   }
+  ],
+  "unresolved": 0
+ }
+}

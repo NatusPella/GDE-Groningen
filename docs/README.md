@@ -343,6 +343,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [STEAM-KLAAR.md](<STEAM-KLAAR.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/publicatie.md`](../.specs-fire/standar… |
 | [VERHAAL-VERIFICATIE-21-11.md](<VERHAAL-VERIFICATIE-21-11.md>) | Verificatie van de verhaal-epic: wat getest is, wat nog in beeld en gehoor te controleren is, de stemmenlijst en wat nog niet is gebouwd. |
 | [VERHAAL-TEMPO-21-11.md](<VERHAAL-TEMPO-21-11.md>) | Lengte- en tempoplan: speeltijd per akte (ontwerpraming), tempocurve, regels tegen filler, rustpunten en versnellers, de speler bepaalt het tempo. |
+| [SPEELDUUR-29-11.md](<SPEELDUUR-29-11.md>) | Speelduurmeting (#1392, #1391): minuten per verhaalstap en hoofdstuk (minimum, typisch, maximum), losse inhoud, geldcurve en gatenlijst tegen het doel van 40 tot 80 uur; model, geen speelmeting. |
 | [VERHAAL-THUIS-21-11.md](<VERHAAL-THUIS-21-11.md>) | Thuis per verhaalstap: vier verhuizingen over de aktes, het homebase-model, migratie, Bezit-pand als thuis en wat nog te koppelen is. |
 | [VERHAAL-WEGHALEN-21-11.md](<VERHAAL-WEGHALEN-21-11.md>) | Wat uit het verhaal verdwijnt (gaswinning en aardbevingen): per plek oud, nieuw en wat dat voor de stemmen betekent. |
 | [VERHAAL-RELATIE-21-11.md](<VERHAAL-RELATIE-21-11.md>) | Relatie-bijbel van Tammo en Tessa: waarom ze vrienden zijn, hun taal, de carrière-matrix, 14 bewijsmomenten, hoe dit de romantiek draagt en de personagekaarten. |
