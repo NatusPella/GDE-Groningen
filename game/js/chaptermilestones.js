@@ -9,7 +9,7 @@
 
 // ch -> { step: id van de stap die het hoofdstuk afsluit, text: de mijlpaal in de woorden van de bijbel }
 export const CHAPTER_MILESTONES = {
-  1: { step: 'M01', text: 'De Escapade rijdt; de eerste honderdvijftig euro.' },
+  1: { step: 'M01', text: 'De rode auto rijdt; de eerste honderdvijftig euro.' },
   2: { step: 'M03', text: 'Het werkbewijs: formulier 14-B ingeleverd.' },
   3: { step: 'N8', text: 'De kaart van de Stad is open.' },
   4: { step: 'N5', text: 'De provincie is open; het bezoek aan Oom Hindrik.' },
