@@ -230,3 +230,59 @@ body:has(#pause-menu.prestart.visible) #online-start.sp-hm .sp-hm-wrap { visibil
 #online-start.sp-hm .sp-hm-wrap .gm-stage.ds-zeef { background: transparent; }
 .sp-doorgaan__kop .ds-z-knop__toets { font-size: 16px; line-height: 1; }
 .sp-menu .sp-keuze b { color: var(--ds-c-ink-inkt); }
+
+/* Hoofdmenu op een telefoon of tablet (#1425): de stage zoomt met --mz (op 390 px breed 0,5 of kleiner), waardoor de kaart van 600 ontwerp-px
+   buiten beeld viel en de omschrijving werd afgeknipt. Op smalle of lage schermen geldt 1:1 (--mz: 1): de kaart is hoogstens de breedte van het
+   scherm min 2 rem (met veilige randen), een kolom, kleinere kop, de omschrijving slaat om, elke rij is minstens 44 px hoog en de kaart scrolt zelf. */
+.sp-menu { overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 1024px), (max-height: 460px) {
+  #online-start.sp-hm .sp-hm-wrap { --mz: 1; }
+  #online-start.sp-hm .sp-menu {
+    --hm-rand: 1rem;
+    left: max(var(--hm-rand), env(safe-area-inset-left)); top: max(var(--hm-rand), env(safe-area-inset-top)); bottom: max(var(--hm-rand), env(safe-area-inset-bottom));
+    width: min(560px, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); padding: 16px 16px 12px; gap: 10px;
+  }
+  .sp-menu .sp-logo__mark { font-size: 40px; }
+  .sp-menu .sp-logo__sign { font-size: 20px; }
+  .sp-menu .sp-doorgaan { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; gap: 8px; }
+  .sp-menu .sp-doorgaan .sp-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 22vh; }
+  .sp-menu .sp-doorgaan__kop, .sp-menu .sp-doorgaan--groot .sp-doorgaan__kop { font-size: 32px; min-height: 44px; }
+  .sp-menu .sp-doorgaan__regel { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .sp-menu .sp-doorgaan--groot { padding: 12px; }
+  .sp-menu .sp-keuze { min-height: 56px; gap: 12px; }
+  .sp-menu .sp-keuze b { font-size: 24px; }
+  .sp-menu .sp-keuze .sp-ic { width: 24px; height: 24px; }
+  .sp-menu .sp-keuze > span:nth-child(2) > span { overflow-wrap: anywhere; }
+  .sp-menu__hints { margin-top: 0; }
+}
+@media (max-height: 460px) {
+  #online-start.sp-hm .sp-menu { padding: 10px 14px 8px; gap: 6px; }
+  .sp-menu .sp-doorgaan .sp-thumb { display: none; }
+  .sp-menu .sp-keuze { min-height: 48px; }
+  .sp-menu .sp-keuze b { font-size: 22px; }
+}
+/* liggende telefoon: twee kolommen (logo en held links, de keuzes rechts) zodat bijna alles zonder scrollen in beeld staat */
+@media (max-height: 460px) and (min-width: 600px) {
+  #online-start.sp-hm .sp-menu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 14px; row-gap: 6px; align-content: start; width: min(860px, calc(100vw - 2rem)); }
+  .sp-menu .sp-keuzes { grid-column: 2; grid-row: 1 / span 6; }
+  .sp-menu > :not(.sp-keuzes) { grid-column: 1; }
+}
+/* aanraakbediening: geen toetsplaatjes en geen pijltjes-hint (er is geen toetsenbord) */
+@media (pointer: coarse) {
+  .sp-menu .sp-doorgaan__kop .ds-z-knop__toets, .sp-menu .sp-keuze__toets, .sp-menu__hints { display: none; }
+}
+/* Instellingen boven het hoofdmenu op een telefoon of tablet (#1425): ook daar 1:1, anders zoomt de stage naar 0,5 en liggen de rail en het blad (met Terug) over elkaar */
+@media (max-width: 1024px), (max-height: 460px) {
+  #pause-menu.gm.prestart { --mz: 1; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #pause-menu.gm.prestart .pm-sheet { top: 104px; }
+}
+@media (max-width: 760px) {
+  #pause-menu.gm .pm-seg { max-width: 100%; }
+  #pause-menu.gm .pm-segbtn { min-width: 0; flex: 1 1 0; padding: 0 8px; font-size: 18px; }
+}
+@media (max-width: 760px) {
+  #pause-menu.gm .pm-row:has(> .pm-seg) { flex-wrap: wrap; }
+  #pause-menu.gm .pm-row > .pm-seg { flex: 1 1 100%; }
+}
