@@ -133,6 +133,7 @@ export const NPC = {
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },
   loods: { name: 'De loods', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6155 },
   // Hogeland en Veenkoloniën (29-11, #1382): de bijfiguren van het gebied
+  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
   ypie: { name: 'Ypie Boekema', shirt: 0x4a5a6a, skin: SKIN.woodLight, variant: 'male', seed: 6410, look: { age: 'old' } },
   foppe: { name: 'Boer Foppe', shirt: 0x6a8a9a, skin: SKIN.woodMid, variant: 'male', seed: 6411, look: { age: 'old' } },
   eelko: { name: 'Eelko', shirt: 0xc7873f, skin: SKIN.woodLight, variant: 'male', seed: 6412 },

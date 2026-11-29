@@ -18,7 +18,7 @@ YPIE: Niks. Dat is niet slecht. [NIEUW]
 (regie: Tessa pakt een emmer en gaat naast de eerste koe zitten. Ypie knikt, één keer, en kijkt dan naar Tammo.)
 YPIE: Jij houdt de staart vast. Dat kun je. [NIEUW]
 TAMMO: De staart. [NIEUW]
-YPIE: Anders slaat hij je emmer om. Hindrik zei dat altijd. [NIEUW]
+YPIE: Dat wordt wat. Anders slaat hij je emmer om. Hindrik zei dat altijd. [NIEUW]
 TESSA: Hij heeft gelijk. Houd hem vast. [NIEUW]
 (regie: Tammo houdt de staart met twee handen vast. De koe kijkt om. Ypie geeft Tessa een kort schouderklopje en pakt zijn pet.)
 YPIE: Morgen moet het hooi eraf. Foppe in Usquert weet of het droog blijft. Vraag het hem. [NIEUW]
