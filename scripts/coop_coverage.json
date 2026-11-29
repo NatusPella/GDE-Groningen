@@ -1905,6 +1905,8 @@
   }
  ],
  "nietCoopRelevant": [
+  { "glob": "airring", "reden": "Pure plaatsing van de ringen langs de luchtroute: een lokaal hulpmiddel per speler, aan het doel van zijn eigen route; niets gaat over het net." },
+  { "glob": "altmarker", "reden": "Pure hoogtemarkering (doelhoogte, verschil, kleur) voor het volgende waypoint van de eigen route; lokaal per speler, een gast ziet zijn eigen verschil tot hetzelfde waypoint van de missie van de opener." },
   { "glob": "football_count", "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)." },
   {
    "glob": "hintregistry",

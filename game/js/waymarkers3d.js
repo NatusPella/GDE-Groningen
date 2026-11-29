@@ -7,6 +7,7 @@
 // navigation marks (fairway, shoals).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { anchoredSamples, RING_EVERY_M } from './airring.js'; // 29-11: de ringen staan vast aan het doel, niet aan jou
+import { polePlan } from './altmarker.js'; // 29-11: lichtstraal van de grond tot de ring en een grondschaduw: de hoogte van de ring lees je af tegenover de grond
 
 const MODE_COLOR = { walk: 0xc068ff, bike: 0x2fb8a0, drive: 0xc068ff, boat: 0xff6a3c, ov: 0x2d5fa8, fly: 0xffd23c };
 // the ribbon's colour: a route to a mission keeps the mission colour, a bike route its own
@@ -15,7 +16,7 @@ export const routeColor = (route, fallback) => (route && route.mode === 'bike' &
 const RINGS = 5;
 
 let root = null;
-const parts = { rings: [], signs: new Map(), pad: null };
+const parts = { rings: [], poles: [], shadows: [], signs: new Map(), pad: null };
 
 function ring(color) {
   const m = new THREE.Mesh(new THREE.TorusGeometry(7, 0.35, 8, 36), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -85,7 +86,13 @@ function ensure(scene) {
   if (root) return;
   root = new THREE.Group();
   root.visible = false;
-  for (let i = 0; i < RINGS; i++) { const r = ring(MODE_COLOR.fly); r.visible = false; root.add(r); parts.rings.push(r); }
+  for (let i = 0; i < RINGS; i++) {
+    const r = ring(MODE_COLOR.fly); r.visible = false; root.add(r); parts.rings.push(r);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: MODE_COLOR.fly, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+    pole.visible = false; pole.frustumCulled = false; root.add(pole); parts.poles.push(pole);
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: MODE_COLOR.fly, transparent: true, opacity: 0.35, depthWrite: false }));
+    sh.visible = false; sh.frustumCulled = false; root.add(sh); parts.shadows.push(sh);
+  }
   parts.pad = padMesh();
   parts.pad.visible = false;
   root.add(parts.pad);
@@ -108,7 +115,13 @@ export function updateWaymarkers3D(scene, time, route, ahead, camera) {
     r.position.set(s.x, alt, s.y);
     r.rotation.set(0, Math.atan2(-s.dy, s.dx) + Math.PI / 2, 0);
     r.scale.setScalar(1 + Math.sin(time * 3 + i) * 0.04);
+    // de lichtstraal van de grond tot de ring en de schaduw eronder (altmarker.js)
+    const pp = polePlan(alt, 7);
+    const pole = parts.poles[i], sh = parts.shadows[i];
+    pole.visible = sh.visible = !!pp;
+    if (pp) { pole.scale.set(1, Math.max(0.01, pp.height), 1); pole.position.set(s.x, pp.height / 2, s.y); sh.scale.setScalar(pp.shadowR); sh.position.set(s.x, 0.15, s.y); }
   });
+  for (let i = rings.length; i < RINGS; i++) { parts.poles[i].visible = false; parts.shadows[i].visible = false; }
   const L = mode === 'fly' ? route.landing : null;
   parts.pad.visible = !!L;
   if (L) parts.pad.position.set(L.x, 0, L.y);
