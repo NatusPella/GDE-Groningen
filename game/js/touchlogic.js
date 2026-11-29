@@ -97,6 +97,7 @@ const ICONS = {
   Vlieg: '<path d="M12 21V8"/><path d="M8 12l4-4 4 4"/><path d="M4 18l4-2M20 18l-4-2"/>',
   Handrem: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 4v3M12 17v3"/>',
   Rem: '<circle cx="10" cy="12" r="6"/><path d="M16 5v14"/><path d="M16 8h4M16 16h4"/>',
+  Achteruit: '<path d="M12 4v13"/><path d="M6.5 12.5L12 18l5.5-5.5"/><path d="M5 21h14"/>',
   Noodrem: '<path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7z"/><path d="M12 7.5v5.5M12 16.5v.5"/>',
   Stop: '<rect x="5" y="5" width="14" height="14" rx="3"/>',
   Start: '<path d="M8 4.5l11 7.5-11 7.5z"/>',
@@ -174,7 +175,7 @@ const PH_TOUCH = {
   Spring: 'pijl_omhoog', Omhoog: 'pijl_omhoog', Omlaag: 'pijl_omlaag', Hoger: 'pijl_omhoog', Lager: 'pijl_omlaag', Vlieg: 'vliegtuig',
   Stop: 'stop', Start: 'afspelen', Overslaan: 'vooruit', Volgend: 'vooruit', Vuur: 'doel', Doel: 'doel', Richt: 'oog', Gebruik: 'hand',
   Rennen: 'rennen', Kusje: 'hart', Kaart: 'kaart', Radio: 'muziek', Tanken: 'brandstof', Hengelen: 'vis', Sirene: 'politie',
-  Pauze: 'pauze', Meer: 'rooster', Alarm: 'waarschuwing', Noodrem: 'waarschuwing', Toeter: 'geluid', Gas: 'toerental', Film: 'camera',
+  Achteruit: 'pijl_omlaag', Pauze: 'pauze', Meer: 'rooster', Alarm: 'waarschuwing', Noodrem: 'waarschuwing', Toeter: 'geluid', Gas: 'toerental', Film: 'camera',
   OK: 'vinkje', Ja: 'vinkje', Kies: 'vinkje', Nee: 'kruis', Dienst: 'schild', Links: 'pijl_links', Rechts: 'pijl_rechts',
   Linkerhand: 'pijl_links', Rechterhand: 'pijl_rechts', Mens: 'speler', 'Zeil vieren': 'zeilboot',
 };
@@ -367,6 +368,22 @@ export function touchContext(w, { started = true, menuOpen = false, shiftMode = 
   if (w.minigameUntil > w.time) return 'minigame';
   if (hengel) return 'hengelen';
   return 'foot';
+}
+
+// #1435: de Rem-knop (S) is ook de achteruitversnelling, maar "Rem" zegt dat niet. Staat het voertuig (bijna) stil of rijdt het al
+// achteruit, dan heet dezelfde knop "Achteruit" (een pijl omlaag); rolt het vooruit, dan blijft het "Rem". Een kleine hysterese
+// voorkomt flikkeren rond stilstand. Geen extra knop: dezelfde plek, dezelfde toets.
+export const REVERSE_BELOW = 0.8, BRAKE_ABOVE = 2;
+export function brakeLabel(speed, prev = 'Rem') {
+  if (!Number.isFinite(speed)) return 'Rem';
+  if (speed < REVERSE_BELOW) return 'Achteruit';
+  if (speed > BRAKE_ABOVE) return 'Rem';
+  return prev === 'Achteruit' ? 'Achteruit' : 'Rem';
+}
+// de snelheid vooruit (m/s, achteruit negatief) van het voertuig van de hoofdspeler; null buiten een voertuig
+export function vehicleForwardSpeed(w) {
+  const v = w && hoofdspeler(w) && hoofdspeler(w).inVehicle;
+  return v && Number.isFinite(v.speed) ? v.speed : null;
 }
 
 // Setting touchControls: 'auto' follows the device, 'aan' and 'uit' force it.

@@ -3,7 +3,7 @@
 // input.js the way gamepad.js does (padAxis, padHold, mouse), so every
 // action works unchanged. Does nothing on a desktop; ?touch=1 forces it on
 // and ?touch=0 off. Menus and the phone stay plain taps.
-import { detectTouch, touchMode, touchLayout, touchScale, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, touchContext, stickless, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
+import { detectTouch, touchMode, touchLayout, touchScale, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, touchContext, brakeLabel, vehicleForwardSpeed, stickless, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
 import { icoon } from './icons.js';
 import { HENGEL_HINT } from './controls.js';
 import { refreshGlyphs } from './glyphs.js';
@@ -228,6 +228,8 @@ export function initTouch(input, world, hooks = {}) {
   let look = null; // { id, last }
   let held = new Set(); // stick keys held
   const pressed = new Map(); // pointerId -> { b, el }
+  let brakeBtn = null; // #1435: de Rem-knop heet Achteruit zolang het voertuig stilstaat of achteruit rijdt
+  let brakeNow = 'Rem';
 
   const hold = (k, v) => input.padHold(k, v);
   const act = (b, down) => {
@@ -284,6 +286,7 @@ export function initTouch(input, world, hooks = {}) {
     const el = document.createElement('div');
     el.className = 't-btn';
     face(el, b.label);
+    if (b.action === '@brake') brakeBtn = el;
     // de linkerkolom (Rennen, Vuur, Hef, Rem) schuift langs de minimap; de
     // rechterkolom houdt de rand van het scherm
     const dx = side === 'left' ? off.right : 0, dy = side === 'left' ? off.up : 0;
@@ -309,7 +312,15 @@ export function initTouch(input, world, hooks = {}) {
     btnHost.appendChild(el);
   }
 
+  function refreshBrake() {
+    if (!brakeBtn || !brakeBtn.isConnected) { brakeBtn = null; return; }
+    const sp = vehicleForwardSpeed(world);
+    const next = sp == null ? 'Rem' : brakeLabel(sp, brakeNow);
+    if (next !== brakeNow) { brakeNow = next; brakeBtn.textContent = ''; face(brakeBtn, next); }
+  }
+
   function build() {
+    brakeBtn = null; brakeNow = 'Rem';
     btnHost.textContent = '';
     // touchBar: in de menu-situatie (het wachtscherm van Samen spelen) geen spellabels; Pauze blijft
     const { plan, more } = touchBar(ctx);
@@ -414,6 +425,7 @@ export function initTouch(input, world, hooks = {}) {
 
   // follows the game: shown while playing, rebuilt when the situation changes
   setVisibleInterval(() => {
+    refreshBrake();
     const active = touchUiActive({ started: document.body.classList.contains('game-started'), menuOpen: hooks.menuOpen ? hooks.menuOpen() : false });
     const nctx = active ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'menu';
     if (active !== shown) {
