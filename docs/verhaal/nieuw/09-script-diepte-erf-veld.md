@@ -60,8 +60,8 @@ TAMMO: Ik zeg dit alleen tegen jou. [NIEUW]
 TESSA: Bedankt. Ik breng hem heel terug. [NIEUW]
 TAMMO: Ik weet het. Anders loop ik achter je aan. [NIEUW]
 
-## [h5d-hooi] Een droge dag, volgens Foppe – Hogeland, Usquert, het erf van Foppe – te voet
-(regie: middag. Op het erf van Foppe bij Usquert staan balenwagens. Foppe kijkt naar de lucht, dan naar zijn horloge. Een donkere wolk hangt boven de kerk van Usquert.)
+## [h5d-hooi] Een droge dag, volgens Foppe – Hogeland, Uithuizen, het loonbedrijf – te voet
+(regie: middag. Op het loonbedrijf bij Uithuizen staan balenwagens. Foppe, die hier op bezoek is, kijkt naar de lucht, dan naar zijn horloge. Een donkere wolk hangt boven het dorp.)
 BOER FOPPE: Bui om vier uur. Hooi moet er voor drieën af. [NIEUW]
 TESSA: Hoe weet je dat? [NIEUW]
 BOER FOPPE: De zwaluwen vliegen laag. De koeien liggen. Mijn knie doet het. [NIEUW]
@@ -71,7 +71,7 @@ BOER FOPPE: Drie ritten. Balen op de wagen, wagen naar de schuur. Droog, ook als
 BOER FOPPE: Wie het hooi droog houdt, mag mee-eten. Wie het nat laat worden, doet de afwas. [NIEUW]
 TESSA: Dan eten we mee. [NIEUW]
 
-## [h5d-hooi.2] Het hooi is droog – Hogeland, Usquert, het erf van Foppe – te voet
+## [h5d-hooi.2] Het hooi is droog – Hogeland, Uithuizen, het loonbedrijf – te voet
 (regie: vier uur. De eerste druppels vallen op het dak van de schuur. Binnen staan de balen in rijen. Foppe staat in de deuropening en kijkt naar buiten.)
 BOER FOPPE: Drie minuten voor vier. Dat is mijn beste uitslag van het jaar. [NIEUW]
 TAMMO: De bui komt toch. [NIEUW]

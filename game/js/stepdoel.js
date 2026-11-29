@@ -10,12 +10,14 @@
 
 import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
 import { U40_DOEL } from './u40_kennismaking_data.js';
+import { DIEPTE_DOEL } from './storyarc_diepte_erf_veld.js';
 
 export const MAX_DOEL = 44;
 
 export const STEP_DOEL = Object.freeze({
   ...LOOPBAAN_DOEL,
   ...U40_DOEL, // 40-uurbrief 29-11
+  ...DIEPTE_DOEL, // verhaaldiepte H5, H6, H12 (29-11)
   'h1-vismarkt': 'Loop naar de Vismarkt',
   M01: 'Praat met Berend bij het Martinikerkhof',
   'h2-scooters': 'Ga naar de scooters voor het portiek',

@@ -101,6 +101,7 @@ import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storya
 import { FLAT_AT } from './flat_location.js';
 import { h4Steps, h11Steps, h12Steps } from './storyarc_u40_h4h11h12.js';
 import { u40Steps } from './u40_kennismaking_data.js';
+import { diepteBlokken } from './storyarc_diepte_erf_veld.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -119,6 +120,8 @@ export const SPEAKERS = {
   // water (28-11, #1376): de schipper die wegvalt, de gids-student, de binnenvaartmentor, de sluiswachter en de loods (alleen een stem)
   wiebe: 'Wiebe Hazenberg', noor: 'Noor', schipperlammert: 'Schipper Lammert', dina: 'Dina', loods: 'De loods',
   willemien: 'Willemien', buurvrouw: 'Buurvrouw',
+  // verhaaldiepte H5, H6, H12 (29-11): de fietsagent
+  joost: 'Joost Ensing',
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
   hettie: 'Hettie', bram: 'Bram', menno: 'Menno', sipke: 'Sipke', egbert: 'Egbert',
   boer_hindrik: 'Oom Hindrik', tante_aaltje: 'Tante Aaltje', notaris: 'De notaris', // de laatste drie: hoeve Zeldenrust (#1373)
@@ -625,6 +628,8 @@ export const STEPS = [
 
 // De loopbaanhoofdstukken H6, H7, H8 en H10 als speelbare diensten (storyarc_loopbanen.js): elk blok komt achter zijn bestaande stap.
 for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
+// Verhaaldiepte H5, H6 en H12 (29-11, storyarc_diepte_erf_veld.js): veertien hoofdlijnstappen, elk blok achter zijn ankerstap.
+for (const [after, blok] of Object.entries(diepteBlokken(FLAT_AT))) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 import { LOOPBAAN_BLOKKEN } from './storyarc_loopbanen.js';
 
 // what Tammo and Tessa are after, per part ("Wat weten we?")

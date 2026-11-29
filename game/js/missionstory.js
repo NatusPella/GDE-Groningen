@@ -36,6 +36,7 @@ import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_u40_h4h11h12.js';
+import './cutscenes_diepte_erf_veld.js';
 import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
@@ -136,6 +137,8 @@ export const NPC = {
   dina: { name: 'Dina', shirt: 0x4a6a58, skin: SKIN.woodMid, variant: 'female', seed: 6153 },
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
   // 40-uurbrief (29-11, H12): de bewaker van het museum
+  // verhaaldiepte H5, H6, H12 (29-11): de fietsagent van de buurt
+  joost: { name: 'Joost Ensing', shirt: 0x2a4a7a, skin: SKIN.woodLight, variant: 'male', seed: 6471 },
   bewaker: { name: 'De bewaker', shirt: 0x2a3a5a, skin: SKIN.woodMid, variant: 'male', seed: 6420, look: { age: 'old' } },
   hettie: { name: 'Hettie', shirt: 0xe8731a, skin: SKIN.woodLight, variant: 'female', seed: 6160, hairStyle: 'bun', look: { age: 'old' } },
   bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },

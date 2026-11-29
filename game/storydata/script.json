@@ -27959,12 +27959,12 @@
    "id": "h5d-hooi",
    "title": "Een droge dag, volgens Foppe",
    "act": 2,
-   "region": "Hogeland, Usquert, het erf van Foppe",
+   "region": "Hogeland, Uithuizen, het loonbedrijf",
    "vehicle": "te voet",
    "step": "h5d-hooi",
    "kind": "key",
    "regie": [
-    "middag. Op het erf van Foppe bij Usquert staan balenwagens. Foppe kijkt naar de lucht, dan naar zijn horloge. Een donkere wolk hangt boven de kerk van Usquert.",
+    "middag. Op het loonbedrijf bij Uithuizen staan balenwagens. Foppe, die hier op bezoek is, kijkt naar de lucht, dan naar zijn horloge. Een donkere wolk hangt boven het dorp.",
     "Foppe pakt een hooivork en wijst naar de velden. Tessa klimt op de trekker. Tammo houdt een hand boven zijn ogen en kijkt naar de wolk."
    ],
    "lines": [
@@ -28032,7 +28032,7 @@
    "id": "h5d-hooi.2",
    "title": "Het hooi is droog",
    "act": 2,
-   "region": "Hogeland, Usquert, het erf van Foppe",
+   "region": "Hogeland, Uithuizen, het loonbedrijf",
    "vehicle": "te voet",
    "step": "h5d-hooi",
    "kind": "key",
