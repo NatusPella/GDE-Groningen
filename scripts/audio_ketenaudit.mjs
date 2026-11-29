@@ -267,6 +267,25 @@ export function checkStemmen(caps, capVoor, voiceCaps, tellerFabriek) {
   return f;
 }
 
+// Stadiongeluid (29-11): de stadionmodules praten nooit zelf met Web Audio maar gaan via haakFx/sfxEvent (afstand, bus, spraakdemping, afkoeltijd), elke klank gaat langs de
+// stemlimiet (admit), de lus staat in ambience.js met de eigen dempers van stadiumBed en de limiet past in de globale stemlimiet.
+export function checkStadion(bestanden, voiceCaps) {
+  const f = [], get = (n) => bestanden.find((b) => b.file === n);
+  const bad = (file, msg) => f.push({ check: 'stadion', file, line: 1, msg });
+  for (const n of ['game/js/stadiumcrowd.js', 'game/js/stadiumcrowd3d.js', 'game/js/stadiumlive.js', 'game/js/sfx/stadiumsound.js', 'game/js/sfx/stadiumbank.js']) {
+    const b = get(n); if (!b) { bad(n, 'bestand ontbreekt'); continue; }
+    if (/AudioContext|createGain|createOscillator|createBufferSource|new Audio\(/.test(stripComments(b.src))) bad(n, 'het stadion maakt zelf Web Audio-knopen: ga via haakFx of sfxEvent');
+  }
+  const live = get('game/js/stadiumlive.js');
+  if (live && !/haakFx\(/.test(live.src)) bad(live.file, 'stadiumlive.js speelt klanken niet via haakFx');
+  if (live && !/admit\(/.test(live.src)) bad(live.file, 'stadiumlive.js laat klanken niet langs de stemlimiet');
+  const amb = get('game/js/sfx/ambience.js');
+  if (amb && !(/stadion:\s*\{\s*buf:\s*'bed_stadion'/.test(amb.src) && /stadiumBed\(/.test(amb.src) && /beds\.stadion\.occLp/.test(amb.src))) bad('game/js/sfx/ambience.js', 'de stadionlus ontbreekt of mist zijn dempers (stadiumBed, occLp)');
+  const sd = get('game/js/sfx/stadiumsound.js'), mx = sd && /max:\s*(\d+)/.exec(sd.src);
+  if (mx && Number(mx[1]) > voiceCaps[0]) bad(sd.file, `stadionlimiet ${mx[1]} past niet in de globale limiet ${voiceCaps[0]}`);
+  return f;
+}
+
 // ---- alles aan elkaar ------------------------------------------------------------------------------------------------
 
 export async function auditAlles() {
@@ -290,6 +309,7 @@ export async function auditAlles() {
   const sl = await import('../game/js/sfx/stemlimiet.js');
   const vc = /const VOICE_CAPS\s*=\s*\[([^\]]+)\]/.exec(audioJs.src);
   const voiceCaps = vc ? vc[1].split(',').map(Number) : [26, 54, 76];
+  found.push(...checkStadion(bestanden, voiceCaps));
   found.push(...checkStemmen(sl.CAT_CAPS, sl.capVoor, voiceCaps, sl.createStemTeller));
   // een verouderde regel in de lijst van blijvende stemmen (functie bestaat niet meer of stopt nu wel) valt ook op
   for (const k of BLIJVENDE_STEMMEN) if (!persistent.gezien.has(k)) found.push({ check: 'blijvend', file: k.split(':')[0], line: 1, msg: `${k} staat in BLIJVENDE_STEMMEN maar komt niet meer voor` });

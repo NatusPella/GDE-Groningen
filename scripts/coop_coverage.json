@@ -647,6 +647,8 @@
     "scripts/voetbal_rook_test.mjs",
     "scripts/voetbal_shirt_test.mjs",
     "scripts/voetbal_publiek_test.mjs",
+    "scripts/stadium_crowd_test.mjs",
+    "scripts/stadium_sound_test.mjs",
     "scripts/coop/samenwedstrijd_tcp_test.mjs"
    ],
    "regel": {
