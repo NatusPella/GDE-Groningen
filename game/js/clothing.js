@@ -392,7 +392,7 @@ export function outfitToLook(worn, base = {}, extras = null) {
   const face = px('face');
   look.facial = face ? (KIND_LOOK[face.item.kind] || {}).facial || 'none' : 'none';
   const neck = px('neck');
-  if (neck) { look.scarf = true; look.scarfColor = neck.hex; } else look.scarf = false;
+  if (neck) { look.scarf = true; look.scarfColor = neck.hex; if (neck.color === 'groenwit') Object.assign(look, { scarfStripe: 0xf2f2ee, scarfStripes: 4, scarfLong: true }); else look.scarfStripe = null; } else look.scarf = false;
   const back = px('back');
   if (back) { Object.assign(look, KIND_LOOK[back.item.kind] || {}); look.bagColor = back.hex; } else look.bag = null;
   // voetbalkleding (22-11): kousen, scheenbeschermers, aanvoerdersband, hesje en het shirtpatroon met rugnummer en sponsorpaneel

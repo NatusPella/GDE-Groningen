@@ -40,6 +40,7 @@ export const PALETTE = {
   knalroze: ['Knalroze', 0xd0457a], paars: ['Paars', 0x6a4a8a], bruin: ['Bruin', 0x4a3a2a], donkerbruin: ['Donkerbruin', 0x3b2a1e],
   espresso: ['Espresso', 0x2a1d14], cognac: ['Cognac', 0x5a3d26], zand: ['Zand', 0xb8a27a], kaki: ['Kaki', 0x8a7a5a],
   turquoise: ['Turquoise', 0x2a9d9a], natuur: ['Eigen haarkleur', 0x5a3d26],
+  groenwit: ['Groen-wit', 0x1f8a4c],   // de stadskleuren; de sjaal is gestreept met wit (clothing.js, fansjaal.js)
 };
 export const PALETTE_IDS = Object.keys(PALETTE);
 export const PALETTE_INDEX = Object.fromEntries(PALETTE_IDS.map((id, i) => [id, i]));
@@ -153,6 +154,7 @@ const RAW = [
   // hals
   ['sjaal', 'neck', 'scarf', 'Dunne sjaal', 18, 'g', R('buiten chic'), R('mosterd rood blauw grijs bos roest'), 'Luchtig katoen. Ook op de fiets over het Hogeland'],
   ['nekdoek', 'neck', 'scarf', 'Nekdoek', 10, 'g', R('straat werk'), R('rood blauw wit zwart'), 'Veegt het zweet en de zorgen weg'],
+  ['stadssjaal', 'neck', 'scarf', 'Stadssjaal', 14, 'b', R('straat sport feest'), R('groenwit'), 'Groen en wit gestreept, in dun katoen. De kleuren van de stad, voor op een wedstrijddag'],
   ['strandsjaal', 'neck', 'scarf', 'Strandsjaal', 16, 'b', R('strand feest'), R('turquoise knalroze geel mint'), 'Zo licht dat hij bijna zweeft'],
   // sieraad
   ['ketting', 'jewel', 'chain', 'Dunne ketting', 25, 'b', R('chic strand'), R('mosterd lichtgrijs'), 'Goud of zilver. Niemand vraagt of het echt is'],
