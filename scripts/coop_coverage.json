@@ -1907,6 +1907,14 @@
  "nietCoopRelevant": [
   { "glob": "football_count", "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)." },
   {
+   "glob": "u40_kennismaking_data",
+   "reden": "Pure stapgegevens van de kennismakingsdagen (40-uurbrief): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan en herkenningspunten staan in het eigen album; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_u40_kennismaking",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
+  },
+  {
    "glob": "boardfocus",
    "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
   },

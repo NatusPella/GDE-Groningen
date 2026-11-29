@@ -266,6 +266,105 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - Naamkaart: MEVROUW WIERSMA bij haar eerste regel.
   - praat: Tessa, Tammo, Mevrouw Wiersma
 
+**Sequentie h3x-pakketten: Vier bestellingen en geen bezorger** (activiteit; speler-protagonist Tammo)
+
+- **h3x-pakketten** BUITEN – STAD, DE HERESTRAAT – DAG · Vier bestellingen en geen bezorger · cutscene of gespeeld in de missie
+  - overdag. Sjabbe, klusjesman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Sjabbe, Tessa, Tammo
+
+**Sequentie h3x-bezorgdag: Een dag bezorgen** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-padel: Een potje padel met Sjoerd** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-soep: Soep per fiets** (activiteit; speler-protagonist Tammo)
+
+- **h3x-soep** BUITEN – STAD, DE NOORDERHAVEN – DAG · Soep per fiets · cutscene of gespeeld in de missie
+  - overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Beppe, Tessa, Tammo
+
+**Sequentie h3x-soepronde: De soepronde** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkencentrum: De bordjes van het centrum** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-dobbe: Dobbe is ziek, of doet alsof** (activiteit; speler-protagonist Tammo)
+
+- **h3x-dobbe** BUITEN – STAD, DE VISMARKT – DAG · Dobbe is ziek, of doet alsof · cutscene of gespeeld in de missie
+  - overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Koos Zijlema, Tessa, Tammo
+
+**Sequentie h3x-viskist: De koelkist van Dobbe** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-eierbal: Een eierbal in het wild** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-krant: De wijkkrant moet de deur uit** (activiteit; speler-protagonist Tammo)
+
+- **h3x-krant** BUITEN – STAD, HET NOORDERPLANTSOEN – DAG · De wijkkrant moet de deur uit · cutscene of gespeeld in de missie
+  - overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Meneer Veldkamp, Tessa, Tammo
+
+**Sequentie h3x-krantenwijk: De wijkkrant** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkennoord: Rond het Noorderplantsoen** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verhuizing: Studenten die moeten verhuizen** (activiteit; speler-protagonist Tammo)
+
+- **h3x-verhuizing** BUITEN – STAD, HET ACADEMIEGEBOUW – DAG · Studenten die moeten verhuizen · cutscene of gespeeld in de missie
+  - overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Sjoerd, Tessa, Tammo
+
+**Sequentie h3x-verhuisbus: De verhuisbus** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenoost: De oostkant van de stad** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-balie: De balie van het studieloket** (activiteit; speler-protagonist Tammo)
+
+- **h3x-balie** BUITEN – STAD, DE OOSTERPOORT – DAG · De balie van het studieloket · cutscene of gespeeld in de missie
+  - overdag. Mevrouw Boelens, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Mevrouw Boelens, Tessa, Tammo
+
+**Sequentie h3x-studiebalie: Achter de balie** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-eierbal2: Nog een eierbal in het wild** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-kamerkoning: De studentenflat Kamerkoning** (activiteit; speler-protagonist Tammo)
+
+- **h3x-kamerkoning** BUITEN – STAD, HET EBBINGEKWARTIER – DAG · De studentenflat Kamerkoning · cutscene of gespeeld in de missie
+  - overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Floris Veltman, Tessa, Tammo
+
+**Sequentie h3x-kamerdienst: Een dag in Kamerkoning** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenzuid: Zuidwaarts, de ring rond** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-label: De labelverkoper aan de deur** (activiteit; speler-protagonist Tammo)
+
+- **h3x-label** BUITEN – STAD, DE GROTE MARKT – DAG · De labelverkoper aan de deur · cutscene of gespeeld in de missie
+  - overdag. Mevrouw Wiersma, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - praat: Mevrouw Wiersma, Tessa, Tammo
+
+**Sequentie h3x-labelwerk: De praatjes van Labelwerk** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenwest: De westkant en de singel** (activiteit; speler-protagonist Tammo)
+
+
+**Sequentie h3x-verkenpad: Langs Paddepoel en verder** (activiteit; speler-protagonist Tammo)
+
+
 **Sequentie N8: Een avond bij Oma** (activiteit; speler-protagonist Tammo)
 
 - **N8** BUITEN – STAD, NOORDERHAVEN – DAG · Een avond bij Oma · cutscene of gespeeld in de missie
@@ -1642,8 +1741,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 56 | 103 | 44 | 35 | 44 | 21 |
-| Tammo | 56 | 98 | 45 | 34 | 36 | 23 |
+| Tessa | 64 | 103 | 44 | 35 | 44 | 21 |
+| Tammo | 64 | 98 | 45 | 34 | 36 | 23 |
 | Jelle Terpstra | 5 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 10 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 4 |  |  | 15 | 11 | 8 |
@@ -1652,22 +1751,22 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Durk | 1 | 2 | 6 | 4 | 5 | 2 |
 | Mem Terpstra |  | 2 |  | 6 | 12 |  |
 | Kapitein Klaas |  | 13 |  | 1 | 1 | 2 |
-| Sjabbe | 7 |  | 1 | 1 | 3 | 1 |
+| Sjabbe | 8 |  | 1 | 1 | 3 | 1 |
 | Albert Teuben |  | 9 |  |  |  | 4 |
 | Geesje |  | 5 |  | 1 | 3 | 3 |
 | Willemien |  |  |  |  |  | 12 |
 | Eppo Rozema |  | 8 |  |  |  | 3 |
+| Beppe | 3 | 2 | 1 | 1 | 3 |  |
 | Tante Aaltje |  | 9 |  |  | 1 |  |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
-| Beppe | 2 | 2 | 1 | 1 | 3 |  |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
 | Annemarie |  | 9 |  |  |  |  |
 | Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |
 | Hilbrand |  | 7 |  |  |  | 1 |
+| Meneer Veldkamp | 4 | 2 |  |  |  | 1 |
 | Roelfien |  |  | 4 |  | 1 | 2 |
-| Meneer Veldkamp | 3 | 2 |  |  |  | 1 |
 | Sander Poelman | 1 | 5 |  |  |  |  |
 | Loketbediende | 5 | 1 |  |  |  |  |
 | Dries |  | 6 |  |  |  |  |
@@ -1678,19 +1777,23 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Streamer | 4 |  |  |  |  |  |
 | Torenwachter | 1 |  |  |  | 3 |  |
 | Hayo Prins | 1 | 2 |  |  | 1 |  |
+| Sjoerd | 4 |  |  |  |  |  |
 | Femke |  | 1 |  | 1 |  | 2 |
 | Mevrouw Wassink |  | 4 |  |  |  |  |
 | Dina |  | 3 | 1 |  |  |  |
 | De loods |  | 3 | 1 |  |  |  |
 | Snackbarhouder |  | 3 |  |  |  |  |
 | Mevrouw Hoving | 2 |  |  | 1 |  |  |
-| Sjoerd | 3 |  |  |  |  |  |
 | Jochem Luiken |  | 3 |  |  |  |  |
 | Wiebe Hazenberg |  | 3 |  |  |  |  |
 | Schipper Lammert |  | 3 |  |  |  |  |
 | Hettie |  |  | 3 |  |  |  |
 | Terrasgast | 2 |  |  |  |  |  |
 | Hoofdagent Wolthuis | 1 |  |  |  | 1 |  |
+| Koos Zijlema | 2 |  |  |  |  |  |
+| Floris Veltman | 2 |  |  |  |  |  |
+| Mevrouw Boelens | 2 |  |  |  |  |  |
+| Mevrouw Wiersma | 2 |  |  |  |  |  |
 | Boer |  | 1 |  |  |  | 1 |
 | Buschauffeur |  | 2 |  |  |  |  |
 | Anneke |  |  | 1 |  | 1 |  |
@@ -1700,11 +1803,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Geert |  |  | 2 |  |  |  |
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
-| Koos Zijlema | 1 |  |  |  |  |  |
 | Hidde Stelling | 1 |  |  |  |  |  |
-| Floris Veltman | 1 |  |  |  |  |  |
-| Mevrouw Boelens | 1 |  |  |  |  |  |
-| Mevrouw Wiersma | 1 |  |  |  |  |  |
 | Oom Hindrik |  | 1 |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
 | Ypie Boekema |  | 1 |  |  |  |  |

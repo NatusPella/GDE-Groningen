@@ -13,6 +13,8 @@ export const PACE_MAX_GAP_HOURS = 3.5;      // grootste toegestane gat tussen tw
 export const PACE_MILESTONES = [
   { id: 'eerste-klus', step: 'M01', uur: 0.5, naam: 'De eerste klus', beloning: { soort: 'rang', id: 'bezorg', rang: 1, tekst: 'Je eerste vak, rang 1: bezorger.' } },
   { id: 'werkbewijs', step: 'M03', uur: 2.5, naam: 'Het werkbewijs', beloning: { soort: 'voertuig', id: 'brommer', tekst: 'De brommer staat in de winkel voor je klaar.' } },
+  { id: 'bezorgd', step: 'h3x-soepronde', uur: 3.2, naam: 'Een dag bezorgen', beloning: { soort: 'rang', id: 'bezorg', rang: 2, tekst: 'Rang 2 voor de bezorger: de stad kent je fiets.' } },
+  { id: 'achter-de-balie', step: 'h3x-studiebalie', uur: 4, naam: 'Achter de balie', beloning: { soort: 'rang', id: 'kantoor', rang: 2, tekst: 'Rang 2 voor het kantoor: de balie vertrouwt je.' } },
   { id: 'stad-gekend', step: 'N8', uur: 5, naam: 'De stad is van jou', beloning: { soort: 'kaart', id: 'stad', tekst: 'De stadskaart toont wat jij hebt bezocht.' } },
   { id: 'eerste-noorden', step: 'h4-aaltje', uur: 7.5, naam: 'Het eerste Noorden', beloning: { soort: 'voertuig', id: 'mug', tekst: 'De Hunze Mug wordt een echte auto voor je.' } },
   { id: 'het-erf', step: 'h5-oogstfeest', uur: 10, naam: 'Het erf', beloning: { soort: 'voertuig', id: 'trekker', tekst: 'Een trekker voor de boerderij en de oogst.' } },
