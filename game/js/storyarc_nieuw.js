@@ -101,6 +101,7 @@ import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storya
 import { FLAT_AT } from './flat_location.js';
 import { h4Steps, h11Steps, h12Steps } from './storyarc_u40_h4h11h12.js';
 import { u40Steps } from './u40_kennismaking_data.js';
+import { diepteBeginSteps } from './diepte_begin_data.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -302,29 +303,37 @@ const OUD_VOOR = ['M04', 'M06', 'M07', 'M08'];
 const M = (id, part, title, def, o = {}) => ({ id, part, kind: 'mission', mission: def, title, built: false, silent: true, ...o });
 const A = (id, part, title, goal, o = {}) => ({ id, part, kind: 'activity', title, goal, built: false, silent: true, ...o });
 const H12 = h12Steps(A);
+const DB = diepteBeginSteps(A, OUD_VOOR); // verhaaldiepte H1, H2 en H4 (29-11, diepte_begin_data.js)
 
 export const STEPS = [
   // --- Akte 1: Moi, Grunn (Stad, vr 14 - ma 17 augustus) ---------------------------------
   A('M00', 'kop', 'Opening: verhuisdag', { type: 'opening' }, { built: true, scenes: ['C00.1', 'C00.2', 'C00.3'] }),
   // chapter line 28-11 (#1368 H1): the first walk, a joke of seconds: the radio spot of Us Mem Snacks and the sign "Vrije standplaats" on the Vismarkt (no goal in the story, a short walk with a scene)
   A('h1-vismarkt', 'kop', 'Langs de Vismarkt', { type: 'reis', to: 'de Vismarkt', at: [53.21743, 6.56552], r: 200, scene: 'h1-vismarkt' }, { built: true, added: true, scenes: ['h1-vismarkt'], lead: ['A', 'Eerst een bakkie lenen, voor het geld. Loop met me mee over de Vismarkt, dat is de weg naar het Martinikerkhof.'] }),
+  ...DB.h1Flat, // verhaaldiepte (29-11): de kale flat (diepte_begin_data.js)
   M('M01', 'kop', 'Nul krassen, vijftienhonderd punten', 'bakkiestunt', { built: true, reward: 200, minReward: 50,
     story: { intro: ['M01.1', 'M01.2'], outro: ['M01.6'], replay: ['M01.7'] },
     scenes: ['M01.1', 'M01.2', 'M01.3', 'M01.4', 'M01.5', 'M01.6', 'M01.7'],
     lead: ['A', 'Honderdvijftig euro verdienen: Berend wacht bij het Martinikerkhof met zijn bakkie. Nul krassen, hè.'] }),
+  ...DB.h1Bakkie, // de tweede ronde van het bakkie: Berend en twee verhuisrondes
   A('N1', 'kop', 'Een klus voor Sjabbe', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'N1' }, { built: true, mootAfter: 'N4', scenes: ['N1'], lead: ['A', 'Sjabbe heeft een klus: een kopieermachine de trap op. Dertig euro, en ik vraag niks. De Herestraat, deze middag.'] }),
+  ...DB.h1Kopieer, // Sjabbes drie bezorgrondes
   A('N3', 'kop', 'Soep bij Beppe', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'N3' }, { built: true, mootAfter: 'N4', scenes: ['N3'], lead: ['T', 'Mijn Friese oma Beppe belde: of Tessa meekomt voor soep. Naar haar huis aan de westrand van de stad. Eerst eten, dan praten.'] }),
   // W1 (#1124): het frietmoment om half drie dat de opening mist
+  ...DB.h1Verken, // de polder rond Beppe verkennen
   A('W1', 'kop', 'Half drie', { type: 'home' }, { built: true, added: true, mootAfter: 'M03', scenes: ['W1'], lead: ['A', "Het ruikt naar olie in de flat, midden in de nacht. Even naar huis: ik wil je iets laten proeven."], homeScene: { id: 'W1', big: 'Half drie', clock: 2.5, variant: 'friet' } }),
   A('N2', 'kop', 'Een duif op de gang', { type: 'home' }, { built: true, mootAfter: 'N4', scenes: ['N2'], lead: ['T', 'Er zit een duif op de deurmat en een oude man op de gang. Terug naar de flat, even kijken.'], homeScene: { id: 'N2', big: 'Een duif op de gang', clock: 18.5, variant: 'duif' } }),
   // chapter line 28-11 (#1369 H2): the rival from the street and the officer who measures; both new steps, silent until the next recording round (docs/verhaal/TTS-NIEUW-28-11.md)
   A('h2-scooters', 'kop', 'Scooters op de stoep', { type: 'reis', to: 'de flat in Paddepoel', at: FLAT_AT, r: 250, scene: 'h2-scooters' }, { built: true, added: true, mootAfter: 'N4', scenes: ['h2-scooters'], lead: ['T', 'Er staan scooters dwars over de stoep voor ons portiek, en een man in een neon gilet bemoeit zich ermee. Terug naar de flat.'] }),
+  ...DB.h2Slalom, // de stoep vrijmaken: het fietsdepot
   A('J1', 'kop', 'Post van de gemeente', { type: 'home' }, { built: true, scenes: ['J1'], lead: ['A', 'Er ligt een stapel brieven van de gemeente op de mat in Paddepoel, allemaal van één afzender. Even naar huis, kijken wie dat is.'], homeScene: { id: 'J1', big: 'Post van de gemeente', clock: 17.5, variant: 'post' } }),
   A('h2-bon', 'kop', 'Een bon voor de Escapade', { type: 'reis', to: 'het politiebureau', at: [53.21569, 6.57254], r: 250, scene: 'h2-bon' }, { built: true, added: true, mootAfter: 'N4', scenes: ['h2-bon'], lead: ['A', 'Er zit een gele bon op de Escapade. Zes euro vijftig, te betalen aan de balie van het politiebureau.'] }),
+  ...DB.h2Stempel, // de stempelkaart en de stempelroute van Hoofdagent Wolthuis
   M('M02', 'kop', 'Even pinnen', 'pinautomaat', { built: true, reward: 400, loopbanen: ['klus'],
     story: { intro: ['M02.1'], outro: ['M02.3', 'M02.5'], replay: ['M02.4'] }, scenes: ['M02.1', 'M02.2', 'M02.3', 'M02.4', 'M02.5'],
     lead: ['A', 'De Herestraat, half acht. Mijn pas zit in een automaat.'] }),
   A('N4', 'kop', 'Een eerste ronde', { type: 'reis', to: 'Station Groningen', at: [53.21126, 6.56400], r: 250, scene: 'N4' }, { built: true, scenes: ['N4'], lead: ['A', 'Wat kunnen wij eigenlijk? Een taxi, een formulier, een klus: we proberen het bij het station. Maandagochtend.'] }),
+  ...DB.h2Na, // de proefrit, de duif van Veldkamp, Paddepoel verkennen en het Loket in de ochtend (de poort van M03 blijft zoals hij is)
   M('M03', 'kop', 'Het Loket', 'loket', { built: true, reward: 0, cost: 150, loopbanen: ['kantoor'],
     story: { intro: ['M03.1'], outro: ['M03.4'], replay: ['M03.5'] }, scenes: ['M03.1', 'M03.2', 'M03.3', 'M03.4', 'M03.5'],
     lead: ['A', 'Het Loket bij de Grote Markt. Open tot twaalf uur, contant.'] }),
@@ -353,6 +362,7 @@ export const STEPS = [
     story: { intro: ['M09.1'], outro: ['M09.4'], replay: ['M09.5'] }, scenes: ['M09.1', 'M09.2', 'M09.3', 'M09.4', 'M09.5'],
     lead: ['A', 'Geesje in Warffum heeft de laatste eieren van het Hogeland. Eieren ken ik van thuis: jij rijdt, ik zeg hoe.'] }),
   // WP-pakket-aanvulling (21-11, #1126 #1127): K1 tot en met K3, activiteiten zonder beloning met migratie voor oude saves (added: true, zie storyarc.js ADDED_STEPS)
+  ...DB.h4Wierde, // de wierde rond Zeldenrust verkennen
   A('K1', 'romp', 'Het land achter de pastorie', { type: 'reis', to: 'de pastorie in Warffum', at: [53.39185, 6.56013], r: 300, scene: 'K1' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['K1'], lead: ['A', 'Geesje belde: er ligt iets achter de pastorie dat ze mij wil laten zien. Het ruikt naar kippen. Naar Warffum, dus.'] }),
   // chapter line 28-11 (#1382 H4 to H6, #1386 #1385): a decision of the Commission read out in Warffum, the chairs on the erf (Beppe's first hint), the soup basket and the key of the Escapade (H5), the sign that may not hang (H6).
   // Added steps without reward: an old save counts them as passed from `mootAfter` on (storyarc.js stepDone); silent until the next recording round (docs/verhaal/TTS-NIEUW-28-11.md).
@@ -365,6 +375,7 @@ export const STEPS = [
   A('h4-aaltje', 'romp', 'Twee stoelen op het erf', { type: 'reis', to: 'de dijk bij hoeve Zeldenrust', at: [53.39587, 6.54158], r: 150, scene: 'h4-aaltje' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h4-aaltje'],
     lead: ['A', 'Tante Aaltje zette thee op de dijk achter het erf van Zeldenrust, nu Hindrik weg is. Ze zei dat ze stoelen had neergezet. Even langs.'] }),
   ...h4Steps(A, OUD_VOOR), // 40-uurbrief (29-11): markt, melk, soep en eieren rond Warffum (storyarc_u40_h4h11h12.js)
+  ...DB.h4Eind, // Tessa melkt, de dijk, de dorpen en de koeienbel van Oom Hindrik
   A('h5-mand', 'romp', 'Een mand soep voor de deur', { type: 'home' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-mand'],
     lead: ['A', 'Meneer Veldkamp belde: er staat een mand voor onze deur in Paddepoel, met een briefje. Even naar huis.'], homeScene: { id: 'h5-mand', big: 'Een mand soep voor de deur', clock: 18.5, variant: 'mand' } }),
   A('J3', 'romp', "Koffie bij Tessa's ouders", { type: 'reis', to: 'het erf bij Siddeburen', at: [53.24336, 6.86586], r: 200, scene: 'J3' }, { built: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['J3'], lead: ['T', "Tessa's moeder wil mij zien. Zondag, koffie, het erf bij Siddeburen. Tessa zegt dat het meevalt. Haar stem zegt iets anders."] }),
