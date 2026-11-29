@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { identityModel } from './vehicle_identity.js';
 import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { modularUpper } from './modularpeople.js';
 import { HABBO_PALETTE } from './pixelart3d.js';
@@ -847,7 +848,7 @@ function timeline(lines, npc, lead = 0.5) {
 
 let limoN = 0;
 function limoMesh() {
-  const g = buildVehicleMesh({ id: 'cine-limo-' + (limoN++ % 4), model: { name: 'trekkerlimo', len: 5.6, wid: 2.0, color: '#141414' } });
+  const g = buildVehicleMesh({ id: 'cine-limo-' + (limoN++ % 4), model: identityModel('jelle_limo') });
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }

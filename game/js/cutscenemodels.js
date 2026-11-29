@@ -9,20 +9,20 @@
 
 import { DIEREN } from './dierenregister.js';
 import { CUTSCENE_PROPS } from './propregister.js';
-import { BEREND_BAKKIE } from './berend_bakkie.js';
+import { identityModel } from './vehicle_identity.js';
 
 export const PROP_SOURCES = {
-  auto: { vehicle: 'escort' },                      // de Escapade (HERO_CAR_MODEL)
+  auto: { vehicle: 'escort', identity: 'held_auto' }, // de Escapade (HERO_CAR_MODEL): de scène toont de lak en de tuning van de speler (cutscenehost.js)
   bestelbus: { vehicle: 'van', color: '#e8e6e0' },
-  bakkie: { vehicle: 'van', model: { ...BEREND_BAKKIE } }, // Berends bakkie: hetzelfde model als het missievoertuig van M01 (berend_bakkie.js, #1437)
+  bakkie: { vehicle: 'van', identity: 'berend_bakkie', model: identityModel('berend_bakkie') }, // Berends bakkie: hetzelfde model als het missievoertuig van M01 (vehicle_identity.js, #1437)
   trekker: { vehicle: 'tractor' },
   politie: { vehicle: 'police' },
   fiets: { vehicle: 'bike' },
   // #1121: de snackwagen, de vettankwagen en de trekker-limo zijn echte wereldmodellen, geen bestelbus of trekker als stand-in
-  snackwagen: { vehicle: 'foodtruck', model: { name: 'foodtruck', len: 5.4, wid: 2.1, color: 0x2f6fb0 } },
-  tankwagen: { vehicle: 'truck', model: { name: 'truck', tank: true, livery: 'usmemvet', len: 8.5, wid: 2.5, color: 0x1d4f9c } },
-  streekbus: { vehicle: 'midibus' },               // de laatste bus van Dries (H7): de midibus van de wereld (trafficfleet.js MIDIBUS_MODEL)
-  limo: { vehicle: 'trekkerlimo', model: { name: 'trekkerlimo', len: 5.6, wid: 2.0, color: 0x141414 } },
+  snackwagen: { vehicle: 'foodtruck', identity: 'snackwagen', model: identityModel('snackwagen') },
+  tankwagen: { vehicle: 'truck', identity: 'vettruck', model: identityModel('vettruck') },
+  streekbus: { vehicle: 'midibus', identity: 'streekbus' },               // de laatste bus van Dries (H7): de midibus van de wereld (trafficfleet.js MIDIBUS_MODEL)
+  limo: { vehicle: 'trekkerlimo', identity: 'jelle_limo', model: identityModel('jelle_limo') },
   // dieren komen uit het dierenregister (#193): elk dier met een cutscene-soort
   ...Object.fromEntries(DIEREN.filter((d) => d.cutscene).map((d) => [d.cutscene, { animal: d.kind, dier: d.id }])),
 };

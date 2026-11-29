@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { identityModel } from './vehicle_identity.js';
 import { getScene, getCamera, disposeObject, releaseWarmupSamples, releaseHeldMaterials, setCinematicBatches } from './scene3d.js';
 import { setHoldGrass } from './grass.js';
 import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
@@ -819,7 +820,7 @@ function buildShots(w, film = false) {
       s.d = 10;
       s.q = ring.at(s.d);
       s.z = ringZ(s.d);
-      s.v = tempCar(r, s.q.x, s.q.y, s.q.a, { model: { ...MODELS[0], name: 'trekkerlimo', len: 5.6, wid: 2.0, color: '#0d0d0f' } });
+      s.v = tempCar(r, s.q.x, s.q.y, s.q.a, { model: { ...MODELS[0], ...identityModel('jelle_limo') } });
       cineDrive(s.v, map, s.q, 15, 0, s.z);
       sfx(r.w, 'horn', s.q.x, s.q.y);
     },
@@ -845,7 +846,7 @@ function buildShots(w, film = false) {
       clearRoadNear(r, polyline([[eu.x - ef.x * 40, eu.y - ef.y * 40], [eu.x + ef.x * 40, eu.y + ef.y * 40]]), 7);
       s.d = -16;
       s.q = { x: eu.x + ef.x * s.d, y: eu.y + ef.y * s.d };
-      s.v = tempCar(r, s.q.x, s.q.y, eu.a, { model: { name: 'truck', tank: true, len: 8.5, wid: 2.5, maxSpeed: 24, accel: 4.5, brake: 14, turnRate: 1.5, color: '#e8e6e0' } });
+      s.v = tempCar(r, s.q.x, s.q.y, eu.a, { model: identityModel('vettruck') });
       sfx(r.w, 'horn', eu.x, eu.y);
     },
     tick(r, s, t, dt) {

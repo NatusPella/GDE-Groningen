@@ -2021,6 +2021,10 @@
    "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
   },
   {
+   "glob": "vehicle_identity",
+   "reden": "Pure modeldata van de verhaalvoertuigen (Berends bakkie, Escapade, Jelles limo, vettruck, snackwagen, streekbus): één bron voor scène en wereld, geen state, geen netwerkbericht; de voertuigstaat (kleur, look) is al wat de gast ontvangt, elke speler ziet zijn eigen scène met zijn eigen Escapade-lak."
+  },
+  {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
   },

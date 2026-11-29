@@ -1,4 +1,5 @@
 import { gridItems } from './spatialgrid.js';
+import { identityModel } from './vehicle_identity.js';
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { adoptSetLight } from './setlights.js';
@@ -855,7 +856,7 @@ function buildShots(w) {
 
   // Jelle up through the roof of his trekker-limo, the low sun behind him
   const fjordRoad = polyline([[320.11, 684.63], [337.76, 721.58], [353.33, 754.55], [363.74, 777.53], [371.02, 793.52], [373.09, 797.51], [401.24, 863.48], [427.6, 942.58], [428.69, 947.59], [440.22, 978.61], [457.04, 1025.64], [469.69, 1063.69]]);
-  const LIMO = { ...MODELS[0], name: 'trekkerlimo', len: 5.6, wid: 2.0, color: '#0d0d0f' };
+  const LIMO = { ...MODELS[0], ...identityModel('jelle_limo') };
   const jelle = {
     label: 'Jelle Terpstra', cuts: ['vol'], dur: 4.0, clock: 18.9, weather: 'helder', focus: lane(fjordRoad, 70, 2),
     voice: [[0.05, 'audio/voicelines/banter/id-fierljeppen_0_a_aa6499.mp3', ['verhaal'], 5.35]],
@@ -1075,7 +1076,7 @@ function buildShots(w) {
   // the Us Mem Vet tanker on the Europaweg, sliding; the open drain valve at the back leaves a trail of fat on the road
   // (vettruck 23-11: replaces the yellow balls that sprayed up over the tank and hung there in the benchmark)
   const euro = polyline([[1121.51, 408.67], [1126.63, 414.62], [1130.73, 420.59], [1138.93, 431.53], [1146.1, 440.47], [1149.17, 444.45], [1152.25, 448.42], [1180.84, 480.16], [1207.36, 507.91], [1234.87, 534.63], [1288.89, 588.09], [1319.46, 617.78]]);
-  const TANKER = { name: 'truck', tank: true, livery: 'usmemvet', len: 8.5, wid: 2.5, maxSpeed: 24, accel: 4.5, brake: 14, turnRate: 1.5, color: '#1d4f9c' };
+  const TANKER = identityModel('vettruck');
   const tanker = {
     label: 'Tankwagen op de Europaweg', cuts: ['vol'], dur: 4.0, clock: 17.6, weather: 'helder', focus: lane(euro, 130, 0),
     caps: [[0.9, 2.8, 'Dertienduizend liter frituurvet.', 'Europaweg']],

@@ -12,9 +12,10 @@
 // voertuig in de snapshot (model 'trekkerlimo') en de kaartmarkering volgt op elk apparaat uit de voertuigen die het kent.
 
 // Markerrol van missionmap.js voor gevaar (icoon 'mm-gevaar', DS3-gevaarkleur).
+import { identityModel } from './vehicle_identity.js';
 export const GEVAAR_ROL = 'threat';
 
-const LIMO = { name: 'trekkerlimo', len: 5.6, wid: 2.0, color: '#1b1c1f' }; // lakkleur van het voertuigmodel (1:1 de oude kleur uit convoy.js), geen UI-kleur: chaserlook.js staat in ART_FILES van rules_audit
+const LIMO = { name: 'trekkerlimo', len: 5.6, wid: 2.0, color: identityModel('jelle_limo').color }; // lakkleur van het voertuigmodel (1:1 de oude kleur uit convoy.js), geen UI-kleur: chaserlook.js staat in ART_FILES van rules_audit
 
 // maxSpeed/accel/brake/turnRate staan per rol zoals de missies ze al hadden (balans blijft gelijk).
 export const CHASER_ROLES = {
