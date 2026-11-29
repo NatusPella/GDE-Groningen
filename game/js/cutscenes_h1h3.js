@@ -156,7 +156,7 @@ S['h2-scooters'] = {
     sc4: { kind: 'scooter', at: [6.8, 0.6, 0], face: 95 },
     sc5: { kind: 'scooter', at: [6.6, 1.8, 0], face: 88 },
     sc6: { kind: 'scooter', at: [6.7, 3.0, 0], face: 98 },
-    duifv: { kind: 'duif', at: [7.4, 3.6, 1.6], face: 200 },
+    duifv: { kind: 'duif', at: [7.4, 3.85, 1.5], face: 200 }, // op Veldkamps schouder: op zijn hoofd leek de vleugellijn dwars door zijn hoofd te gaan (beeld 29-11)
     tablet: { kind: 'tablet', at: [3.2, -0.6, 1.0] },
     rodeauto: { kind: 'auto', at: [-4.6, -4.4, 0], face: 80 },
   },
