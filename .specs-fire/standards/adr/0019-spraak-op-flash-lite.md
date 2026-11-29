@@ -1,7 +1,7 @@
-# 0019 - Spraak op Gemini Flash-Lite TTS, en nooit meer Flash
+# 0019 - Spraak op Gemini Flash-Lite TTS, Flash als terugval bij rate limit
 
-- **Status:** besloten
-- **Datum:** 2026-10-25
+- **Status:** besloten (aangepast 2026-11-29)
+- **Datum:** 2026-10-25, aangepast 2026-11-29
 - **Spec:** `.specs-fire/standards/publicatie.md` (herkomst van stemmen), `.specs-fire/standards/verhaal.md`
 
 ## Context
@@ -21,17 +21,17 @@ $0,55 kosten.
 
 ## Besluit
 
-1. Nieuwe opnames gaan met `gemini-3.8-flash-lite-tts`, rechtstreeks bij de
-   Gemini API (`PROVIDER = 'google'` in `scripts/gemini_tts.py`), betaald uit het
-   tegoed van de eigenaar.
-2. **Flash wordt niet meer gebruikt**, ook niet voor een vergelijking of een
-   heropname, tot de eigenaar daar opnieuw over beslist. `configure()` weigert het
-   model met een melding die naar deze ADR verwijst.
+1. Nieuwe opnames gaan met `gemini-3.8-flash-lite-tts`, via LiteLLM-gateway (standaard)
+   of OpenRouter (`TTS_PROVIDER=openrouter` in `scripts/tts_extra.py`).
+2. **Flash is toegestaan als terugval bij rate limit** (besluit eigenaar 29-11-2026):
+   bij OpenRouter probeert het script eerst flash-lite-tts; op HTTP 429 van Lite valt
+   het terug op flash-tts. De werkelijk gebruikte model wordt per clip opgeslagen in
+   `tts.json` provenance (veld `model`). Flash blijft NIET toegestaan als primaire keuze.
 3. Bestaande clips van de Flash-era blijven staan en gelden als ingesproken
    (`ACCEPTED`): een run neemt ze niet opnieuw op. Er komen dus twee modellen in
    de voicebank naast elkaar, met per clip het model in `tts.json`.
-4. OpenRouter blijft als route bestaan (`--provider openrouter`) voor het geval
-   het tegoed daar weer gebruikt mag worden, maar is niet de standaard.
+4. OpenRouter is sinds 29-11-2026 weer actief als transport (`TTS_PROVIDER=openrouter`),
+   betaald uit het OpenRouter-tegoed van de eigenaar (#1370).
 
 ## Afgewezen
 

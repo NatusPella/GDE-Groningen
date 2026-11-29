@@ -2,27 +2,32 @@
 # from a JSON file into an output directory. Reuses the same logic as tts_sidejobs.py.
 #
 # Usage:
-#   TTS_JSON=scripts/tts_dayroutine.json TTS_OUT=dayroutine python3 scripts/tts_extra.py
+#   TTS_JSON=scripts/tts_dayroutine.json TTS_OUT=dayroutine TTS_PROVIDER=openrouter python3 scripts/tts_extra.py
 #
 # Environment variables:
 #   TTS_JSON: Path to JSON file with voice lines (required)
 #   TTS_OUT: Subdirectory under game/audio/voicelines/ (default: 'jobs')
+#   TTS_PROVIDER: Provider to use: 'litellm' (default) or 'openrouter' (#1370, 29-11)
 #   TTS_CONCURRENCY: Number of concurrent threads (default: 8)
 #   GDE_ENV: Path to .env file with API key (optional, for local development)
 
 import json, os, sys, subprocess, urllib.error, wave, time
 from concurrent.futures import ThreadPoolExecutor
-from gemini_tts import usage, speak, tries, check, current, load_log, save_log, logged, say_of, SAMPLE_RATE, LANG
+from gemini_tts import usage, speak, tries, check, current, load_log, save_log, logged, say_of, SAMPLE_RATE, LANG, configure
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TTS_JSON = os.environ.get('TTS_JSON')
 TTS_OUT_SUBDIR = os.environ.get('TTS_OUT', 'jobs')
+TTS_PROVIDER = os.environ.get('TTS_PROVIDER', 'litellm')
 TTS_CONCURRENCY = int(os.environ.get('TTS_CONCURRENCY', '8'))
 
 if not TTS_JSON:
     print('ERROR: TTS_JSON environment variable required')
-    print('Usage: TTS_JSON=scripts/tts_file.json TTS_OUT=subdir python3 scripts/tts_extra.py')
+    print('Usage: TTS_JSON=scripts/tts_file.json TTS_OUT=subdir TTS_PROVIDER=openrouter python3 scripts/tts_extra.py')
     sys.exit(1)
+
+# Configure gemini_tts provider
+configure(provider=TTS_PROVIDER)
 
 if not os.path.exists(TTS_JSON):
     print(f'ERROR: TTS_JSON file not found: {TTS_JSON}')
