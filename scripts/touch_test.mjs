@@ -103,7 +103,7 @@ eq('pinch apart doubles', pin.factor, 2);
 eq('pinch midpoint', pin.mid, { x: 100, y: 0 });
 eq('pinch zero distance is neutral', pinchStep([{ x: 5, y: 5 }, { x: 5, y: 5 }], [{ x: 0, y: 0 }, { x: 9, y: 0 }]).factor, 1);
 
-// de knoppen van elke situatie op telefoon en tablet: genoeg plekken, binnen beeld, >= 44 px, geen overlap
+// de knoppen van elke situatie op telefoon en tablet: genoeg plekken, binnen beeld, >= 48 px, geen overlap
 const SCREENS = [[800, 360], [360, 800], [915, 412], [412, 915], [844, 390], [390, 844], [1180, 820], [820, 1180], [640, 320], [568, 320]];
 const hit = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
 let layoutBad = 0;
@@ -115,14 +115,14 @@ for (const ctx of [...Object.keys(PAD_MAPS).filter((c) => c !== 'xbox' && c !== 
     const rs = touchRects(ctx, { width: W, height: H });
     for (const r of rs) {
       if (r.x < 0 || r.y < 0 || r.x + r.w > W || r.y + r.h > H) { layoutBad++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} valt buiten beeld`); }
-      if (Math.min(r.w, r.h) < 44) { layoutBad++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} is ${Math.round(r.w)}x${Math.round(r.h)} (< 44)`); }
+      if (Math.min(r.w, r.h) < 48) { layoutBad++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} is ${Math.round(r.w)}x${Math.round(r.h)} (< 48)`); }
     }
     const mm = hudMinimap({ width: W, height: H });
     for (const r of rs) if (hit(r, mm)) { layoutBad++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} ligt op de minimap`); }
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (hit(rs[i], rs[j])) { layoutBad++; console.log(`FAIL ${ctx} ${W}x${H}: ${rs[i].name} en ${rs[j].name} overlappen`); }
   }
 }
-if (layoutBad) fail++; else console.log('ok   knoppen per situatie: plekken, beeld, 44 px en overlap op 10 schermen');
+if (layoutBad) fail++; else console.log('ok   knoppen per situatie: plekken, beeld, 48 px en overlap op 10 schermen');
 
 // env(safe-area-inset-*) in touch.js geeft op iOS pas iets met viewport-fit=cover
 // the left buttons start beside the minimap (360 px tall phone: the minimap is 190 px wide)
