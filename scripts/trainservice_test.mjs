@@ -26,7 +26,7 @@ const LIJNEN = [
   ['Stoptrein Winschoten', 'wink', 37000, [[H, 400], ['Kropswolde', 8000], ['Hoogezand-Sappemeer', 14000], ['Zuidbroek', 22000], ['Scheemda', 28000], ['Winschoten', 36000, 1]]],
   ['Stoptrein Veendam', 'gtw', 27000, [[H, 400], ['Kropswolde', 8000], ['Martenshoek', 11000], ['Veendam', 26000, 1]]],
 ];
-const railRoutes = LIJNEN.map(([name, train, len, stops]) => ({ name, train, pts: [[0, 0], [len, 0]], stops: stops.map(([nm, s, off]) => ({ name: nm, s, ...(off ? { offmap: true } : {}) })) }));
+const railRoutes = LIJNEN.map(([name, train, len, stops], li) => ({ name, train, pts: [[0, li * 100], [len, li * 100]], stops: stops.map(([nm, s, off]) => ({ name: nm, s, ...(off ? { offmap: true } : {}) })) }));
 const plain = (rs) => rs.map((r) => ({ name: r.name, len: r.pts[1][0], stops: r.stops }));
 
 // --- 1. de dienst (puur) ------------------------------------------------------------------------------------------------
@@ -180,7 +180,7 @@ const hw = newWorld(newMap()), gw = newWorld(newMap());
 Hst.initRailway(hw); Gst.initRailway(gw);
 ok(Hst.getTrains().length === 7, 'eerst de eigen dienst: een pendeltrein per lijn');
 let liveStand = null;
-const maak = (R) => createServiceSource({ rooster: () => rooster, routes: R.getRoutes, dagsoort: () => 'werk', klok: (w) => w.clock, stand: () => liveStand });
+const maak = (R) => createServiceSource({ rooster: () => rooster, routes: R.getRoutes, dagsoort: () => 'werk', klok: (w) => w.clock, stand: () => liveStand, opties: R.treinDienstOpties });
 Hst.setTreinDienst(maak(Hst)); Gst.setTreinDienst(maak(Gst));
 hw.clock = 8 + 17 / 60;
 Hst.updateRailway(0.1, hw);
@@ -195,7 +195,10 @@ ok(treinen.every((t) => (t.state === 'dwell' || t.state === 'run') && Number.isF
   const perLeg = new Map(metRooster.map((t) => [t.rit.leg.id, t]));
   ok(perLeg.size === metRooster.length, 'elke rit heeft precies één trein');
   const actief = actieveLegs(dienst, routesPlain, hw.clock * 3600, null);
-  ok(actief.length === metRooster.length && actief.every((a) => perLeg.has(a.leg.id)), 'de treinen in de wereld zijn precies de actieve ritten', `${actief.length} vs ${metRooster.length}`);
+  const aId = new Set(actief.map((x) => x.leg.id));
+  ok(metRooster.every((t) => aId.has(t.rit.leg.id)) && actief.length >= metRooster.length, 'de treinen in de wereld zijn actieve ritten', `${actief.length} vs ${metRooster.length}`);
+  // het blokstelsel: wat ontbreekt is alleen een rijdende trein die door een andere heen zou staan (hij wacht buiten beeld)
+  ok(actief.filter((x) => !perLeg.has(x.leg.id)).every((x) => x.stand.staat === 'run'), 'een ontbrekende actieve rit is een rijdende trein die moest wachten (blokstelsel), geen trein op het perron');
   for (const t of metRooster) ok(Math.abs(t.c - t.rit.stand.s) < 1e-6 && t.dir === t.rit.leg.dir, 'plek en richting komen uit de klok');
 }
 // bord en wereld: de trein van de eerste bordrij staat op de vertrektijd op het perron, vertrekt daarna
@@ -232,7 +235,8 @@ ok(treinen.every((t) => (t.state === 'dwell' || t.state === 'run') && Number.isF
   ok(tl.state === 'dwell' && Math.abs(tl.c - stop.s) < 1e-6, 'op de vertraagde tijd van het bord staat hij op het perron');
   hw.clock = (rijV.tijd + 60) / 3600;
   Hst.updateRailway(0.1, hw);
-  ok(Hst.getTrains().find((q) => q.rit && q.rit.leg.id === eerste.rit).c !== stop.s, 'en daarna vertrekt hij');
+  const tv = Hst.getTrains().find((q) => q.rit && q.rit.leg.id === eerste.rit);
+  ok(!tv || tv.c !== stop.s, 'en daarna vertrekt hij (of wacht buiten beeld tot het spoor vrij is)');
   liveStand = null;
 }
 // Samen spelen: een gast rekent hetzelfde uit de gezamenlijke klok
