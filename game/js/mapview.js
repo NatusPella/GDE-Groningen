@@ -10,6 +10,7 @@ import { MODES, roadAllowed, travelModeOf } from './roadaccess.js';
 import { forEachCashTarget } from './cashvan.js';
 import { facilitiesOf, FAC } from './facilities.js';
 import { mapIconScale, mapKindVisible, placeIcons, iconGapPx, mapIconAlpha, mapPriority } from './mapicons.js';
+import { pickIconLayered, snapPoint, magnetStep } from './mapiconhit.js'; // 29-11: hover en snap op het icoonmidden
 import { drawMapIcon, drawMapIconHalo, drawRoute, drawRoadRoute, forEachPoliceUnit, declutter, ROUTE_COLORS, routeLabel, drawSearchArea, getPoliceSearch, missionMapKind } from './hud_panel.js';
 import { getGaragesForRender } from './garages.js';
 import { getHomeForRender, getHomeGarageForRender, getHomeMooringForRender, getHomeHelipadForRender } from './home.js';
@@ -129,7 +130,7 @@ const horecaPlan = createHorecaPlanner();
 const MID_ZOOM = ZOOM.mid;
 const NEAR_ZOOM = ZOOM.near;
 const DRAG_PX = 4;
-const HOVER_PX = 12;
+const HOVER_PX = 12; // (de straal per aanwijzer staat nu in mapiconhit.js HIT_RADIUS)
 // #887: de hover pakt een buurplaats of een weg binnen deze schermpunten op
 const HOVER_SPOT_PX = 10;
 // #899: het masker van de kaartontdekking (kaartontdekking.js) en de fade van een net
@@ -264,6 +265,15 @@ function injectStyles() {
     }
     .mapview-canvas.dragging { cursor: grabbing; }
     .mapview-canvas.pointing { cursor: pointer; }
+    /* 29-11: het icoon onder de muis, vinger of het kruis van de controller licht op: een ring op het icoonmidden (waar de klik landt) */
+    .mv-hover-ring {
+      position: absolute; z-index: 2; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; pointer-events: none;
+      border: 2px solid ink(cream); box-shadow: 0 0 0 2px ink(dark 0.65), 0 0 16px ink(greenLight 0.85), inset 0 0 8px ink(greenLight 0.5);
+      transform: scale(1); transition: transform 0.12s ease-out, opacity 0.12s;
+    }
+    .mv-hover-ring[hidden] { display: none; }
+    .mv-hover-ring.pop { transform: scale(0.7); opacity: 0.6; }
+    @media (prefers-reduced-motion: reduce) { .mv-hover-ring { transition: none; } }
     .mapview-zoom {
       position: absolute; left: 12px; bottom: 44px;
       display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
@@ -2436,16 +2446,23 @@ function chooseResult(e) {
 
 // --- interaction ------------------------------------------------------------
 
-function nearestHover(sx, sy) {
-  let best = null, bestD2 = HOVER_PX * HOVER_PX;
-  for (const list of [state.dynHover, state.staticHover]) {
-    for (const h of list || []) {
-      const d2 = (h.sx - sx) ** 2 + (h.sy - sy) ** 2;
-      if (d2 < bestD2) { bestD2 = d2; best = h; }
-    }
-    if (best) return best;
-  }
-  return null;
+// type: soort aanwijzer (mouse, pen, touch, pad); bepaalt de straal (mapiconhit.js). Bij overlap wint het belangrijkste icoon.
+function nearestHover(sx, sy, type = state.pointerType) {
+  return pickIconLayered([state.dynHover || [], state.staticHover || []], sx, sy, { type });
+}
+
+// Het hoverlicht: een ring op het icoonmidden. Alleen een DOM-element verplaatsen, geen kaart opnieuw tekenen.
+function setHoverRing(h, pop = false) {
+  const ring = state.hoverRing;
+  if (!ring) return;
+  const p = h && !h.clusterN ? snapPoint(h) : null;
+  state.hoverIcon = p ? h : null;
+  if (!p) { ring.hidden = true; return; }
+  const z = viewZoom();
+  ring.style.left = p.x / z + 'px';
+  ring.style.top = p.y / z + 'px';
+  if (pop || ring.hidden) { ring.classList.add('pop'); void ring.offsetWidth; ring.classList.remove('pop'); }
+  ring.hidden = false;
 }
 
 function streetAt(wx, wy, radiusM) {
@@ -2501,21 +2518,23 @@ function gebiedSub(r) {
   return metHoofdletter;
 }
 
-function updateTooltip(sx, sy) {
+function updateTooltip(sx, sy, type = state.pointerType) {
   const tip = state.tooltip;
   const [wx, wy] = toWorld(sx, sy);
   // #972: een eigen veld heeft geen pin maar wel een hover: de omtrek licht op en de
   // tip noemt het gewas, de grootte en de grond.
   const veld = null;   // een eigen veld heeft geen getekend vlak meer (#1092): de pin is de hover
-  const koop = !nearestHover(sx, sy) && !veld ? pickShape(state.koopVelden, wx, wy, 8) : null;
+  const hit = nearestHover(sx, sy, type);
+  const koop = !hit && !veld ? pickShape(state.koopVelden, wx, wy, 8) : null;
   const koopOffer = koop ? parcelOffer(koop.id) : null;
-  const h = nearestHover(sx, sy) || (veld ? { name: veld.naam, sub: veld.sub, x: veld.x, y: veld.y, veld: true } : koopOffer ? { name: koopOffer.name, sub: pointerSub(koopOffer), x: koop.x, y: koop.y, veld: true } : null);
+  const h = hit || (veld ? { name: veld.naam, sub: veld.sub, x: veld.x, y: veld.y, veld: true } : koopOffer ? { name: koopOffer.name, sub: pointerSub(koopOffer), x: koop.x, y: koop.y, veld: true } : null);
   if ((state.hoverKoopId || null) !== (koop ? koop.id : null)) { state.hoverKoopId = koop ? koop.id : null; state.dirty = true; }
   if ((state.hoverVeldId || null) !== (veld ? veld.id : null)) {
     state.hoverVeldId = veld ? veld.id : null;
     state.dirty = true;
   }
   state.canvas.classList.toggle('pointing', !!h || !!gebiedBij(wx, wy));
+  if (state.hoverIcon !== (hit || null)) setHoverRing(hit, true);
   let main = '', sub = '';
   if (h) {
     main = h.name;
@@ -2564,8 +2583,9 @@ function updateTooltip(sx, sy) {
     tip.appendChild(s);
   }
   const z = viewZoom();
-  tip.style.left = sx / z + 'px';
-  tip.style.top = sy / z + 'px';
+  const tp = hit ? snapPoint(hit) : null; // de tip hangt aan het icoonmidden
+  tip.style.left = (tp ? tp.x : sx) / z + 'px';
+  tip.style.top = (tp ? tp.y : sy) / z + 'px';
   tip.style.display = 'block';
 }
 
@@ -2581,8 +2601,10 @@ function teleportTo(world, target) {
   else closeMap();
 }
 
-function handleClick(world, sx, sy, shift = false) {
-  const h = nearestHover(sx, sy);
+function handleClick(world, sx, sy, shift = false, type = state.pointerType) {
+  const h = nearestHover(sx, sy, type);
+  // 29-11: een klik op een icoon landt op het icoonmidden (de kaart snapt de klik), ook als je ernaast tikte
+  if (h && !h.clusterN) { const p = snapPoint(h); sx = p.x; sy = p.y; }
   if (h && h.clusterN) { zoomAt(1.8, h.sx, h.sy); return; } // een groep horeca (mapdeclutter.js): inzoomen op die groep, geen plekkaart
   const [wx, wy] = toWorld(sx, sy);
   // #972: een klik op je eigen akker opent hetzelfde kaartje als een plek, met de naam van het veld
@@ -3060,6 +3082,30 @@ function handleKeys(dt, world) {
     updateTransform();
   }
   if (input.wasPressed(' ')) { const ik = jijVan(world); centreOn(ik.x, ik.y, 3); }
+  padCursor(!!(px || py));
+}
+
+const padActive = () => document.documentElement.classList.contains('pad-active');
+
+// 29-11: de kaartcursor van de controller is het kruis in het midden. Staat een icoon binnen de padstraal, dan licht het op (ring en naam)
+// en trekt de kaart zachtjes bij tot het icoonmidden onder het kruis ligt (magneet), zodat A precies dat icoon pakt. Tijdens het schuiven
+// met de stick trekt hij niet (je kunt er altijd van weg), en zonder pad doet dit niets.
+function padCursor(moving) {
+  if (!padActive() || state.card || state.cam || state.drag) {
+    if (state.padKey) { state.padKey = ''; if (!state.drag) setHoverRing(null); }
+    return;
+  }
+  const cx = state.cw / 2, cy = state.ch / 2;
+  state.pointerType = 'pad';
+  const h = nearestHover(cx, cy, 'pad');
+  const m = h && !moving ? magnetStep([h], cx, cy) : null;
+  if (m && !m.klaar) { state.cx -= m.dx / state.scale; state.cy -= m.dy / state.scale; updateTransform(); h.sx += m.dx; h.sy += m.dy; }
+  const key = h ? (h.name || '') + '|' + (h.kind || '') : '';
+  if (h && key === state.padKey) { setHoverRing(h); return; }       // hetzelfde icoon: alleen de ring volgt de kaart
+  if (key !== state.padKey || (!h && ++state.padFrame % 12 === 0)) {  // ander icoon: tip en ring; zonder icoon af en toe de straatnaam
+    state.padKey = key;
+    updateTooltip(cx, cy, 'pad');
+  }
 }
 
 // --- lifecycle --------------------------------------------------------------
@@ -3317,6 +3363,7 @@ function closeMap() {
   setRoutePrefs({ planMode: null });
   state.overlay.classList.remove('open');
   state.tooltip.style.display = 'none';
+  setHoverRing(null);
   state.drag = null;
   state.canvas.classList.remove('dragging');
   state.searchInput.blur();
@@ -3461,6 +3508,8 @@ export function initMapView(world) {
     frame: 0,
     staticHover: [],
     dynHover: [],
+    pointerType: 'mouse', // mouse, pen, touch of pad: de straal van de hover en de snap (mapiconhit.js)
+    hoverIcon: null, hoverRing: null, padKey: '', padFrame: 0,
     // de pins van de dynamische laag en de voortgangsstrook (#463): de vaste
     // laag legt haar labels daaromheen
     pins: [],
@@ -3501,6 +3550,13 @@ export function initMapView(world) {
   reticle.className = 'map-pad-reticle';
   reticle.innerHTML = icoon('doel');
   state.canvas.parentElement.appendChild(reticle);
+  // 29-11: het hoverlicht op het icoon onder de aanwijzer (setHoverRing)
+  const ring = document.createElement('div');
+  ring.className = 'mv-hover-ring';
+  ring.hidden = true;
+  ring.setAttribute('aria-hidden', 'true');
+  state.canvas.parentElement.appendChild(ring);
+  state.hoverRing = ring;
   state.searchIndex = buildSearchIndex(world);
   initDiscovery(world);
   buildLegend(overlay.querySelector('.mapview-legend'));
@@ -3595,6 +3651,7 @@ export function initMapView(world) {
         hideCard();
         cv.classList.add('dragging');
         state.tooltip.style.display = 'none';
+        setHoverRing(null);
       }
       if (d.moved) {
         state.cx = d.cx - (sx - d.sx) / state.scale;
@@ -3663,7 +3720,11 @@ export function initMapView(world) {
     const [sx, sy] = canvasPos(e);
     updateTooltip(sx, sy);
   });
-  cv.addEventListener('mouseleave', () => { state.tooltip.style.display = 'none'; });
+  cv.addEventListener('mouseleave', () => { state.tooltip.style.display = 'none'; setHoverRing(null); });
+  // de soort aanwijzer (muis, pen, vinger) bepaalt hoe ruim een icoon te raken is; de controller zet 'pad' zelf
+  const noteType = (e) => { if (e.pointerType) state.pointerType = e.pointerType; };
+  cv.addEventListener('pointerdown', noteType, true);
+  cv.addEventListener('pointermove', noteType, true);
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -3671,6 +3732,7 @@ export function initMapView(world) {
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     zoomAt(Math.exp(-dy * 0.0018), sx, sy);
     state.tooltip.style.display = 'none';
+    setHoverRing(null);
   }, { passive: false });
 
   window.addEventListener('keydown', (e) => {
@@ -3680,7 +3742,7 @@ export function initMapView(world) {
     // Enter on the map itself (a controller's A): click under the crosshair
     if (e.key === 'Enter' && !e.defaultPrevented && !(e.target && e.target.closest && e.target.closest('button, input, a, select, .mapview-card'))) {
       e.preventDefault();
-      handleClick(world, state.cw / 2, state.ch / 2);
+      handleClick(world, state.cw / 2, state.ch / 2, false, padActive() ? 'pad' : state.pointerType);
       const b = state.card && state.cardEl.querySelector('button');
       if (b) b.focus({ preventScroll: true });
       else state.canvas.focus({ preventScroll: true });
