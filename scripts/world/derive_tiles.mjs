@@ -25,6 +25,7 @@ import { deriveBuildings, liftNestedRoofs } from '../../game/js/derive.js';
 import { SpatialGrid } from '../../game/js/spatialgrid.js';
 import { clipWaysInBuildings } from '../../game/js/passages.js';
 import { polygonBounds } from '../../game/js/util.js';
+import { repairRibbonRing } from '../../game/js/waterlevels.js';
 import { clearFootprints } from './building_clearance.mjs';
 import { waterIndex, wetFraction, isLandingStage as landingStage, WET_FRAC } from './placement_audit.mjs';
 
@@ -266,7 +267,8 @@ export function ribbon(P, hw) {
     R.push([r2(P[i][0] - nx * hw), r2(P[i][1] - ny * hw)]);
   }
   const ring = [...L, ...R.reverse()];
-  return [...ring, ring[0]];
+  // (de binnenkant van een scherpe bocht maakt een strik: die lus eruit, waterlevels.js repairRibbonRing)
+  return repairRibbonRing([...ring, ring[0]]);
 }
 
 // The real ditches, drains and brooks (worldbuilder.js: line.ditch) against the ways they meet (#124):

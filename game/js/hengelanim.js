@@ -5,6 +5,7 @@ import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
 import { WATER_Y } from './util.js';
+import { surfaceLiftAt } from './waterlevels.js';
 import { hengelPose, vangstBoog, dobberPositie, lijnPunten, REIK } from './hengelpose.js';
 import { buildFishModel, animateFishModel } from './fishmodels.js';
 
@@ -72,7 +73,9 @@ export function maakHengelAnim() {
       rod.position.set(hand.x, hand.h, hand.y);
       rod.quaternion.setFromUnitVectors(OMHOOG, new THREE.Vector3(ux * sr, cr, uy * sr).normalize());
       const afstand = afstandPlek > 1.5 ? Math.min(REIK, afstandPlek) : REIK;
-      const doel = { x: px + ux * afstand, y: py + uy * afstand, h: WATER_Y + 0.02 };
+      // (een sloot ligt op het polderpeil, 25 cm onder de oever, niet 2,3 m: waterlevels.js surfaceLift)
+      const dx0 = px + ux * afstand, dy0 = py + uy * afstand;
+      const doel = { x: dx0, y: dy0, h: WATER_Y + (w.map ? surfaceLiftAt(w.map, dx0, dy0) : 0) + 0.02 };
       for (const e of events || []) {
         if (e.type === 'catch') {
           s.vangstT = 0; s.splashAt = { ...doel }; s.splashT = 0;
@@ -102,7 +105,7 @@ export function maakHengelAnim() {
         s.splashT += dt;
         const u = s.splashT / 0.9;
         if (u >= 1) { s.splashT = -1; ring.visible = false; } else {
-          ring.visible = true; ring.position.set(s.splashAt.x, WATER_Y + 0.04, s.splashAt.y);
+          ring.visible = true; ring.position.set(s.splashAt.x, s.splashAt.h + 0.02, s.splashAt.y);
           ring.scale.setScalar(1 + u * 5); ring.material.opacity = 0.65 * (1 - u);
         }
       }
@@ -112,7 +115,7 @@ export function maakHengelAnim() {
         const b = vangstBoog(s.vangstT);
         if (!b) { s.vangstT = -1; vis.visible = false; } else {
           vis.visible = true;
-          vis.position.set(doel.x + (hand.x - doel.x) * b.p * 0.5, WATER_Y + b.hoogte, doel.y + (hand.y - doel.y) * b.p * 0.5);
+          vis.position.set(doel.x + (hand.x - doel.x) * b.p * 0.5, doel.h - 0.02 + b.hoogte, doel.y + (hand.y - doel.y) * b.p * 0.5);
           vis.rotation.y = -ang; vis.rotation.x = b.terug ? 0.9 : -0.9;
           if (visNu) animateFishModel(visNu, { state: 'vangst' }, s.vangstT);
         }
