@@ -1,6 +1,6 @@
 # Nieuwe regels voor stem: Waddenkust en Lauwersmeer (29-11, #1381)
 
-Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: docs/verhaal/nieuw/09-script-wadden.md (door `node scripts/build_story_data.mjs` in game/storydata/script.json). Tot de TTS-ronde leest de speler elke regel als ondertitel (`textOnly`). Nieuwe stemmen (voorstel, keuze bij de TTS-ronde): Hettie (oude pontbaas, droog, Gronings niveau 1), Bram (afslager, plechtig, alleen cijfers), Menno (reddingsvrijwilliger, rustig), Sipke (wadgids, zacht en zeker), Egbert (dijkgraaf, traag, Gronings niveau 2). Dina, de loods, Lammert en Rikus hebben al een stem in andere rondes.
+Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: docs/verhaal/nieuw/09-script-wadden.md (door `node scripts/build_story_data.mjs` in game/storydata/script.json). Tot de TTS-ronde leest de speler elke regel als ondertitel (`textOnly`). Nieuwe stemmen (voorstel, keuze bij de TTS-ronde): Hettie (oude pontbaas, droog, Gronings niveau 1), Bram (afslager, plechtig, alleen cijfers), Menno (reddingsvrijwilliger, rustig), Sipke (wadgids, zacht en zeker), Egbert (dijkgraaf, traag, Gronings niveau 2). Dina, de loods en Rikus hebben al een stem in andere rondes; Tammo en Tessa hebben hun vaste stemmen.
 
 ## h9-pont: De pontbaas
 
@@ -9,59 +9,52 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 | h9-pont.1 | Hettie | droog, kort, vriendelijk; fluit-ritme | Moi, stamgast. Dezelfde plek als altijd? |
 | h9-pont.2 | Tessa | neutraal | Wij zijn hier nog nooit geweest. |
 | h9-pont.3 | Hettie | droog, kort, vriendelijk; fluit-ritme | Dat zeggen de meeste stamgasten de eerste keer. |
-| h9-pont.4 | Tammo | neutraal | Echt nog nooit. |
-| h9-pont.5 | Hettie | droog, kort, vriendelijk; fluit-ritme | Dan ben je een stamgast in wording. Ik ben Hettie, de pontbaas. Ik tel alles wat aan boord gaat. |
-| h9-pont.6 | Tessa | neutraal | Klaas zei dat je de veerdienst naar het eiland runt. |
-| h9-pont.7 | Hettie | droog, kort, vriendelijk; fluit-ritme | Ik run niks. Het water bepaalt. Ik fluit alleen. |
-| h9-pont.8 | Tammo | neutraal | Wanneer vaart de boot? |
-| h9-pont.9 | Hettie | droog, kort, vriendelijk; fluit-ritme | Als het water er is. Over een uur, of over zes. |
-| h9-pont.10 | Tessa | neutraal | Dat is een groot verschil. |
-| h9-pont.11 | Hettie | droog, kort, vriendelijk; fluit-ritme | Het water komt weer. Het komt altijd weer. |
-| h9-pont.12 | Tessa | neutraal | Wij wachten wel. Waar zit de haven zelf? |
-| h9-pont.13 | Hettie | droog, kort, vriendelijk; fluit-ritme | Daar achter, bij de afslag. Zeg tegen de kip dat ik jullie stuur. |
-| h9-pont.14 | Tammo | neutraal | Welke kip? |
-| h9-pont.15 | Hettie | droog, kort, vriendelijk; fluit-ritme | Je ziet hem vanzelf. |
+| h9-pont.4 | Hettie | droog, kort, vriendelijk; fluit-ritme | Dan ben je een stamgast in wording. Ik ben Hettie en ik tel alles wat aan boord gaat. |
+| h9-pont.5 | Tessa | neutraal | Klaas zei dat je de veerdienst naar het eiland runt. |
+| h9-pont.6 | Hettie | droog, kort, vriendelijk; fluit-ritme | Ik run niks. Het water bepaalt. Ik fluit alleen. |
+| h9-pont.7 | Tammo | neutraal | Wanneer vaart de boot? |
+| h9-pont.8 | Hettie | droog, kort, vriendelijk; fluit-ritme | Als het water er is. Over een uur, of over zes. |
+| h9-pont.9 | Hettie | droog, kort, vriendelijk; fluit-ritme | Het water komt weer. Het komt altijd weer. |
+| h9-pont.10 | Tessa | neutraal | Wij wachten wel. Waar zit de haven zelf? |
+| h9-pont.11 | Hettie | droog, kort, vriendelijk; fluit-ritme | Daar achter, bij de afslag. Zeg tegen de kip dat ik jullie stuur. |
+| h9-pont.12 | Tammo | neutraal | Welke kip? |
+| h9-pont.13 | Hettie | droog, kort, vriendelijk; fluit-ritme | Je ziet hem vanzelf. |
 
 ## h9-kip: De kip van de haven
 
 | Id | Spreker | Toon | Tekst |
 |---|---|---|---|
-| h9-kip.1 | Tessa | neutraal | Waarom loopt iedereen om dat stuk kade heen? |
-| h9-kip.2 | Hettie | droog, kort, vriendelijk; fluit-ritme | Daar zit de kip. Zij bestuurt de haven. |
-| h9-kip.3 | Tammo | neutraal | Een kip. |
-| h9-kip.4 | Hettie | droog, kort, vriendelijk; fluit-ritme | Sinds begin deze zomer. Eerst was het gewoon een kip. |
-| h9-kip.5 | Tessa | neutraal | En nu? |
-| h9-kip.6 | Hettie | droog, kort, vriendelijk; fluit-ritme | Nu loopt het schip pas uit als zij een kant op kijkt. Dat klopt altijd. |
-| h9-kip.7 | Tammo | neutraal | Altijd? |
-| h9-kip.8 | Hettie | droog, kort, vriendelijk; fluit-ritme | De haven heeft nooit meer files gehad. Zij mag blijven. |
-| h9-kip.9 | Tessa | neutraal | Wie heeft haar aangenomen? |
-| h9-kip.10 | Hettie | droog, kort, vriendelijk; fluit-ritme | Niemand. Zij kwam binnen en niemand heeft haar weggestuurd. Dat is hier een benoeming. |
-| h9-kip.11 | Tessa | neutraal | Dat is het meest georganiseerde dat ik deze week zag. |
-| h9-kip.12 | Hettie | droog, kort, vriendelijk; fluit-ritme | De kip is ook niet te omkopen. Jelle heeft het geprobeerd. Met mais. |
-| h9-kip.13 | Tammo | neutraal | En? |
-| h9-kip.14 | Hettie | droog, kort, vriendelijk; fluit-ritme | Zij at de mais op en keek de andere kant op. |
+| h9-kip.1 | Hettie | droog, kort, vriendelijk; fluit-ritme | Zie je dat stuk kade? Iedereen loopt eromheen. |
+| h9-kip.2 | Tessa | neutraal | Waarom? |
+| h9-kip.3 | Hettie | droog, kort, vriendelijk; fluit-ritme | Daar zit de kip. Zij bestuurt de haven. |
+| h9-kip.4 | Tammo | neutraal | Een kip. |
+| h9-kip.5 | Hettie | droog, kort, vriendelijk; fluit-ritme | Sinds begin deze zomer. Eerst was het gewoon een kip. |
+| h9-kip.6 | Tessa | neutraal | En nu? |
+| h9-kip.7 | Hettie | droog, kort, vriendelijk; fluit-ritme | Nu loopt het schip pas uit als zij een kant op kijkt. Dat klopt altijd. |
+| h9-kip.8 | Hettie | droog, kort, vriendelijk; fluit-ritme | De haven heeft nooit meer files gehad. Niemand nam haar aan: zij kwam binnen en niemand stuurde haar weg. Dat is hier een benoeming. |
+| h9-kip.9 | Tessa | neutraal | Dat is het meest georganiseerde dat ik deze week zag. |
+| h9-kip.10 | Hettie | droog, kort, vriendelijk; fluit-ritme | De kip is ook niet te omkopen. Jelle heeft het geprobeerd. Met mais. |
+| h9-kip.11 | Tammo | neutraal | En? |
+| h9-kip.12 | Hettie | droog, kort, vriendelijk; fluit-ritme | Zij at de mais op en keek de andere kant op. |
 
 ## h9-afslag: Een bod van veertig
 
 | Id | Spreker | Toon | Tekst |
 |---|---|---|---|
-| h9-afslag.1 | Tessa | neutraal | Goedemorgen. Wij komen een kist garnalen brengen voor Hettie van de pont. |
-| h9-afslag.2 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Veertig. |
-| h9-afslag.3 | Tessa | neutraal | Veertig wat? |
-| h9-afslag.4 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Euro. Voor de kist. Ik ben Bram, de afslager. Ik zeg alleen bedragen. |
-| h9-afslag.5 | Tammo | neutraal | Een hand? |
-| h9-afslag.6 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Twee vijftig. |
-| h9-afslag.7 | Tessa | neutraal | Ik denk dat dat "goedemorgen" is. |
-| h9-afslag.8 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Zestig. |
-| h9-afslag.9 | Tammo | neutraal | Dat was een glimlach. |
-| h9-afslag.10 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Honderd. |
-| h9-afslag.11 | Tessa | neutraal | Wat is honderd? |
-| h9-afslag.12 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Dat is wat het kost als je de kist laat vallen. Vandaag is het zes en dertig. |
-| h9-afslag.13 | Tessa | neutraal | Wat heeft de klok gezegd? |
-| h9-afslag.14 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Eén keer garnalen, nul keer klagen. Negen. |
-| h9-afslag.15 | Tammo | neutraal | Dankjewel. |
-| h9-afslag.16 | Bram | kort, plechtig, alleen bedragen; elke regel een zin in een cijfer | Eén vijftig. |
-| h9-afslag.17 | Tessa | neutraal | Graag gedaan, bedoelt hij. |
+| h9-afslag.1 | Bram | kort, plechtig, alleen bedragen | Veertig. |
+| h9-afslag.2 | Tessa | neutraal | Goedemorgen. Veertig wat? We komen een kist garnalen brengen voor Hettie van de pont. |
+| h9-afslag.3 | Bram | kort, plechtig, alleen bedragen | Euro. Voor de kist. Bram, de afslager, zegt alleen bedragen. |
+| h9-afslag.4 | Tammo | neutraal | Een hand? |
+| h9-afslag.5 | Bram | kort, plechtig, alleen bedragen | Twee vijftig. |
+| h9-afslag.6 | Tessa | neutraal | Ik denk dat dat "goedemorgen" is. |
+| h9-afslag.7 | Bram | kort, plechtig, alleen bedragen | Zestig. |
+| h9-afslag.8 | Tammo | neutraal | Dat was een glimlach. |
+| h9-afslag.9 | Bram | kort, plechtig, alleen bedragen | Honderd. Dat is wat het kost als je de kist laat vallen. Vandaag is het zes en dertig. |
+| h9-afslag.10 | Tessa | neutraal | Wat heeft de klok gezegd? |
+| h9-afslag.11 | Bram | kort, plechtig, alleen bedragen | Eén keer garnalen, nul keer klagen. Negen. |
+| h9-afslag.12 | Tammo | neutraal | Dankjewel. |
+| h9-afslag.13 | Tessa | neutraal | Dat zal "graag gedaan" zijn. |
+| h9-afslag.14 | Bram | kort, plechtig, alleen bedragen | Eén vijftig. |
 
 ## h9-zandbank: De zandbank met een mening
 
@@ -71,9 +64,9 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 | h9-zandbank.2 | Dina | rustig, telefoon (telefoon) | Dat was gisteren. Vandaag ligt er een zandbank. |
 | h9-zandbank.3 | Tammo | neutraal | Een zandbank. |
 | h9-zandbank.4 | Dina | rustig, telefoon (telefoon) | Hij zet zichzelf op de kaart. De loods heeft het niet bijgehouden. |
-| h9-zandbank.5 | De loods | kalm, marifoon | Lauwersoog aan alle schepen. De zandbank bij het Lauwersmeer is verhuisd. Het water is er morgen weer. |
+| h9-zandbank.5 | De loods | kalm, marifoon (radio) | Lauwersoog aan alle schepen. De zandbank bij het Lauwersmeer is verhuisd. Het water is er morgen weer. |
 | h9-zandbank.6 | Tessa | neutraal | Staat hij er morgen nog? |
-| h9-zandbank.7 | De loods | kalm, marifoon | Hier was gisteren nog water. Morgen weer. Overmorgen weet ik het niet. |
+| h9-zandbank.7 | De loods | kalm, marifoon (radio) | Hier was gisteren nog water. Morgen weer. Overmorgen weet ik het niet. |
 | h9-zandbank.8 | Tammo | neutraal | Hij heeft een bordje. |
 | h9-zandbank.9 | Dina | rustig, telefoon (telefoon) | Dat heeft de zandbank zelf neergezet. |
 | h9-zandbank.10 | Tessa | neutraal | Zandbanken schrijven niet. |
@@ -86,7 +79,7 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 
 | Id | Spreker | Toon | Tekst |
 |---|---|---|---|
-| h9-reddingspost.1 | Menno | rustig, warm, ernstig over boeien | Moi. Jullie zijn van Dijkstra, de heli. Ik ben Menno, vrijwilliger van de reddingspost. |
+| h9-reddingspost.1 | Menno | rustig, warm, ernstig over boeien | Moi. Menno, van de reddingspost. Jullie zijn van Dijkstra, de heli. |
 | h9-reddingspost.2 | Tessa | neutraal | Hij zei dat jij de boeien kent. |
 | h9-reddingspost.3 | Menno | rustig, warm, ernstig over boeien | Ik ken ze bij naam. Die rode is Gerrit. Die groene is Gerrit twee. |
 | h9-reddingspost.4 | Tammo | neutraal | Waarom Gerrit? |
@@ -104,7 +97,7 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 
 | Id | Spreker | Toon | Tekst |
 |---|---|---|---|
-| h9-wadgids.1 | Sipke | zacht, zeker, "volgens mij" licht gedragen | Goedemorgen. Ik ben Sipke, wadgids. Volgens mij gaan jullie het wad op. |
+| h9-wadgids.1 | Sipke | zacht, zeker, "volgens mij" licht gedragen | Goedemorgen. Sipke, wadgids. Volgens mij gaan jullie het wad op. |
 | h9-wadgids.2 | Tessa | neutraal | Wij zijn gestuurd door Menno van de reddingspost. |
 | h9-wadgids.3 | Sipke | zacht, zeker, "volgens mij" licht gedragen | Volgens mij heeft hij gelijk gehad. Hij heeft altijd gelijk. |
 | h9-wadgids.4 | Tammo | neutraal | Wat gaan we doen? |
@@ -115,7 +108,6 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 | h9-wadgids.9 | Sipke | zacht, zeker, "volgens mij" licht gedragen | Volgens mij is "altijd" een groot woord. Maar ik heb het nog nooit fout gehad. |
 | h9-wadgids.10 | Tessa | neutraal | Wat als het water terugkomt? |
 | h9-wadgids.11 | Sipke | zacht, zeker, "volgens mij" licht gedragen | Dan komen wij terug. Volgens mij. |
-| h9-wadgids.12 | Tammo | neutraal | Oké. |
 
 ## h9-zeehonden: Alleen kijken
 
@@ -153,17 +145,18 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 
 | Id | Spreker | Toon | Tekst |
 |---|---|---|---|
-| h9-veer.1 | Lammert | kort, ironisch | Moi. Jullie komen voor het veer? |
-| h9-veer.2 | Tessa | neutraal | Wij wachten alleen. Hettie van de pont zei dat dat hier hoort. |
+| h9-veer.1 | Hettie | droog, kort, vriendelijk; fluit-ritme | Moi, stamgast. Ook aan het wachten op het veer? |
+| h9-veer.2 | Tessa | neutraal | Wij wachten alleen. Jij zei dat dat hier hoort. |
 | h9-veer.3 | Hettie | droog, kort, vriendelijk; fluit-ritme | Wachten is een vak. Je moet het doen zonder ongeduld. |
-| h9-veer.4 | Lammert | kort, ironisch | Dat vak heb ik nu veertig jaar. Ik ben nog steeds niet klaar. |
-| h9-veer.5 | Tammo | neutraal | Waar wachten we op? |
-| h9-veer.6 | Lammert | kort, ironisch | Op het getij, op het veer en op de zon. In die volgorde. |
-| h9-veer.7 | Tessa | neutraal | Mag ik op het bankje zitten? |
-| h9-veer.8 | Hettie | droog, kort, vriendelijk; fluit-ritme | Een stamgast zit altijd. Dat bankje is van de gemeente. |
-| h9-veer.9 | Tammo | neutraal | Mooi hier. |
-| h9-veer.10 | Lammert | kort, ironisch | Het is groot en grijs. Maar dat valt pas op als je er een tijdje zit. |
-| h9-veer.11 | Tessa | neutraal | Dan blijven we nog een uur. |
+| h9-veer.4 | Tammo | neutraal | Waar wachten we op? |
+| h9-veer.5 | Hettie | droog, kort, vriendelijk; fluit-ritme | Op het getij, op het veer en op de zon. In die volgorde. |
+| h9-veer.6 | Tessa | neutraal | Hoe lang wacht jij al? |
+| h9-veer.7 | Hettie | droog, kort, vriendelijk; fluit-ritme | Sinds Lauwersoog. Dat is veertig jaar, als je de pauzes meetelt. |
+| h9-veer.8 | Tessa | neutraal | Mag ik op de kade gaan zitten? |
+| h9-veer.9 | Hettie | droog, kort, vriendelijk; fluit-ritme | Zitten mag. Een stamgast zit altijd. |
+| h9-veer.10 | Tammo | neutraal | Mooi hier. |
+| h9-veer.11 | Tessa | neutraal | Groot en grijs. Maar ik blijf nog een uur. |
+| h9-veer.12 | Hettie | droog, kort, vriendelijk; fluit-ritme | Dat valt pas op als je er een tijdje zit. |
 
 ## h9-vogelhut: Een nacht vol sterren
 
@@ -181,6 +174,6 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 | h9-vogelhut.10 | Tessa | neutraal | Zou het hier altijd zo stil zijn? |
 | h9-vogelhut.11 | Rikus | warm en droog, radiostem (radio) | Het water komt weer. Het komt altijd weer. Slaap lekker, Grunn. |
 | h9-vogelhut.12 | Tammo | neutraal | Ik blijf nog even. |
-| h9-vogelhut.13 | Tessa | neutraal | Ik ook. |
+| h9-vogelhut.13 | Tessa | neutraal | Dan blijf ik ook. |
 
-Totaal: 131 nieuwe regels in 10 scènes.
+Totaal: 124 nieuwe regels in 10 scènes.

@@ -17,6 +17,8 @@ const GEST = ['talk', 'point', 'nod', 'hips', 'talk'];
 
 // --- h9-pont De pontbaas: de veersteiger van Lauwersoog, Hettie met haar fluitje en de vertrektijden ---
 S['h9-pont'] = {
+  noEnd: true,
+  otsSplit: true,
   place: { at: [53.40525, 6.20905], facing: 86 }, // de weg langs de haven van Lauwersoog (OSM: weg 6 m, 78 m tot een gevel, water 12 m)
   coverage: 'ots',
   fit: FIT,
@@ -35,11 +37,10 @@ S['h9-pont'] = {
     { on: 'Moi, stamgast', actor: 'hettie', anim: 'wave' },
     { on: 'Wij zijn hier nog nooit', actor: 'tessa', anim: 'shrug' },
     { on: 'Dat zeggen de meeste', actor: 'hettie', anim: 'hips' },
-    { on: 'Echt nog nooit', actor: 'tammo', anim: 'shake' },
     { on: 'Dan ben je een stamgast in wording', actor: 'hettie', anim: 'point' },
-    { on: 'Ik run niks', actor: 'hettie', face: 'prop:bord' },
+    { on: 'Ik run niks', actor: 'hettie', anim: 'hips' },
     { on: 'Als het water er is', actor: 'hettie', anim: 'shrug' },
-    { on: 'Het water komt weer', actor: 'hettie', face: 'prop:paal' },
+    { on: 'Het water komt weer', actor: 'hettie', anim: 'nod' },
     { on: 'Daar achter, bij de afslag', actor: 'hettie', anim: 'point' },
     { on: 'Welke kip', actor: 'tammo', anim: 'look' },
   ],
@@ -49,6 +50,7 @@ S['h9-pont'] = {
 
 // --- h9-kip De kip van de haven: de vishaven van Lauwersoog, een leeg stuk kade waar iedereen omheen loopt ---
 S['h9-kip'] = {
+  noEnd: true,
   place: { at: [53.40761, 6.20283], facing: 269 }, // de vishaven van Lauwersoog (OSM: weg 4 m, 9 m tot een gevel)
   coverage: 'ots',
   fit: FIT,
@@ -63,22 +65,23 @@ S['h9-kip'] = {
   },
   open: [{ actor: 'hettie', face: 'prop:zitplek' }],
   beats: [
-    { on: 'Waarom loopt iedereen', actor: 'tessa', face: 'prop:zitplek' },
+    { on: 'Zie je dat stuk kade', actor: 'hettie', anim: 'point' },
+    { on: 'Waarom?', actor: 'tessa', face: 'prop:zitplek' },
     { on: 'Daar zit de kip', actor: 'hettie', anim: 'point' },
     { on: 'Een kip', actor: 'tammo', face: 'prop:zitplek' },
     { on: 'Nu loopt het schip pas uit', actor: 'hettie', anim: 'hips' },
-    { on: 'De haven heeft nooit meer', actor: 'hettie', anim: 'nod' },
-    { on: 'Niemand. Zij kwam binnen', actor: 'hettie', anim: 'shrug' },
+    { on: 'De haven heeft nooit meer', actor: 'hettie', anim: 'shrug' },
     { on: 'Dat is het meest georganiseerde', actor: 'tessa', anim: 'nod' },
     { on: 'De kip is ook niet te omkopen', actor: 'hettie', face: 'actor:tessa' },
     { on: 'Zij at de mais op', actor: 'hettie', face: 'prop:zitplek' },
   ],
-  shots: [CLOSE('Nu loopt het schip pas uit', 'hettie', { dist: 1.3, side: 0.4 })],
+  shots: [CLOSE('De haven heeft nooit meer', 'hettie', { dist: 1.3, side: 0.4 })],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,hettie@1.3'),
 };
 
 // --- h9-afslag Een bod van veertig: de kade bij de visafslag van Zoutkamp, kratten garnalen, Bram met zijn stempel ---
 S['h9-afslag'] = {
+  noEnd: true,
   place: { at: [53.33901, 6.29726], facing: 84 }, // de kade bij de afslag van Zoutkamp (OSM: weg 6 m, 99 m tot een gevel, water 10 m)
   coverage: 'ots',
   fit: FIT,
@@ -96,16 +99,16 @@ S['h9-afslag'] = {
   },
   open: [{ actor: 'bram', face: 'actor:tessa' }],
   beats: [
-    { on: 'Goedemorgen. Wij komen', actor: 'tessa', anim: 'wave' },
-    { on: 'Veertig wat', actor: 'tessa', anim: 'shrug' },
+    { on: 'Veertig.', actor: 'bram', anim: 'point' },
+    { on: 'Goedemorgen. Veertig wat', actor: 'tessa', anim: 'shrug' },
     { on: 'Euro. Voor de kist', actor: 'bram', anim: 'point' },
     { on: 'Een hand', actor: 'tammo', anim: 'wave' },
     { on: 'Ik denk dat dat', actor: 'tessa', anim: 'look' },
     { on: 'Dat was een glimlach', actor: 'tammo', anim: 'nod' },
-    { on: 'Dat is wat het kost', actor: 'bram', anim: 'hips' },
+    { on: 'Honderd. Dat is wat het kost', actor: 'bram', anim: 'hips' },
     { on: 'Wat heeft de klok gezegd', actor: 'tessa', anim: 'point' },
     { on: 'Dankjewel', actor: 'tammo', anim: 'nod' },
-    { on: 'Graag gedaan, bedoelt hij', actor: 'tessa', anim: 'shrug' },
+    { on: 'Dat zal "graag gedaan"', actor: 'tessa', anim: 'shrug' },
   ],
   shots: [CLOSE('Euro. Voor de kist', 'bram', { dist: 1.3, side: 0.4 })],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,bram@1.3'),
@@ -113,6 +116,7 @@ S['h9-afslag'] = {
 
 // --- h9-zandbank De zandbank met een mening: de oever van het Lauwersmeer, een bordje, Dina en de loods als stem ---
 S['h9-zandbank'] = {
+  otsSplit: true,
   place: { at: [53.3985, 6.225], facing: 113 }, // de oever van het Lauwersmeer (OSM: weg 1 m, 147 m tot een gevel, water 19 m)
   coverage: 'ots',
   fit: FIT,
@@ -134,7 +138,7 @@ S['h9-zandbank'] = {
     { on: 'Ik heb geen idee', actor: 'tessa', anim: 'look' },
     { on: 'Eb', actor: 'tammo', anim: 'nod' },
   ],
-  shots: [CLOSE('Zandbanken schrijven niet', 'tessa', { dist: 1.3, side: 0.4 })],
+  shots: [],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,tessa@1.3'),
 };
 
@@ -155,11 +159,11 @@ S['h9-reddingspost'] = {
   },
   open: [{ actor: 'menno', face: 'actor:tessa' }],
   beats: [
-    { on: 'Moi. Jullie zijn van Dijkstra', actor: 'menno', anim: 'wave' },
+    { on: 'Moi. Menno, van de reddingspost', actor: 'menno', anim: 'wave' },
     { on: 'Ik ken ze bij naam', actor: 'menno', anim: 'point' },
     { on: 'Waarom Gerrit', actor: 'tammo', anim: 'shrug' },
     { on: 'Dan mis ik hem', actor: 'menno', anim: 'nod' },
-    { on: 'Ik zet de vlag omhoog', actor: 'menno', face: 'prop:paal' },
+    { on: 'Ik zet de vlag omhoog', actor: 'menno', anim: 'point' },
     { on: 'Die zegt niks', actor: 'menno', anim: 'shrug' },
     { on: 'Wij komen terug', actor: 'tessa', anim: 'nod' },
   ],
@@ -183,16 +187,15 @@ S['h9-wadgids'] = {
   },
   open: [{ actor: 'sipke', face: 'actor:tessa' }],
   beats: [
-    { on: 'Goedemorgen. Ik ben Sipke', actor: 'sipke', anim: 'wave' },
+    { on: 'Goedemorgen. Sipke, wadgids', actor: 'sipke', anim: 'wave' },
     { on: 'Wij zijn gestuurd door Menno', actor: 'tessa', anim: 'point' },
     { on: 'Volgens mij heeft hij gelijk', actor: 'sipke', anim: 'nod' },
     { on: 'Is het veilig', actor: 'tessa', anim: 'shrug' },
     { on: 'Volgens mij wel', actor: 'sipke', anim: 'hips' },
     { on: 'Volgens mij is "altijd"', actor: 'sipke', anim: 'shake' },
     { on: 'Wat als het water', actor: 'tessa', anim: 'look' },
-    { on: 'Oké', actor: 'tammo', anim: 'nod' },
   ],
-  shots: [CLOSE('Goedemorgen. Ik ben Sipke', 'sipke', { dist: 1.3, side: 0.4 })],
+  shots: [CLOSE('Volgens mij wel', 'sipke', { dist: 1.3, side: 0.4 })],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,sipke@1.3'),
 };
 
@@ -250,41 +253,37 @@ S['h9-dijkgraaf'] = {
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,egbert@1.3'),
 };
 
-// --- h9-veer Wachten op het veer: de kade van de Eemshaven, Lammert met zijn thermoskan, Hettie op bezoek ---
+// --- h9-veer Wachten op het veer: de kade van de Eemshaven, Hettie met haar thermoskan op een krat ---
 S['h9-veer'] = {
   place: { at: [53.45854, 6.83069], facing: 113 }, // de kade van de Eemshaven (OSM: weg 2 m, 18 m tot een gevel, water 9 m)
   coverage: 'ots',
   fit: FIT,
   light: 'avond-buiten',
-  fx: [kaartje('Lammert, havenmeester', 0.8)],
   duo: { tammo: { at: [-0.6, 0.9], face: 0, anim: 'idle' }, tessa: { at: [-0.6, -0.1], face: 0, anim: 'idle' } },
-  cast: {
-    lammert: { key: 'lammert', at: [2.6, -0.8], face: 180, anim: 'idle', gest: GEST },
-    hettie: { key: 'hettie', at: [2.6, 1.9], face: 180, anim: 'idle', gest: GEST },
-  },
+  cast: { hettie: { key: 'hettie', at: [2.6, 0.4], face: 180, anim: 'idle', gest: GEST } },
   props: {
-    bank: { kind: 'bank', at: [-0.6, 0.4, 0], face: 90 },
     thee: { kind: 'theekop', at: [2.0, -0.2, 0.8], hidden: true },
     bord: { kind: 'bord', at: [5.0, -2.6, 0], face: 180 },
   },
-  open: [{ actor: 'lammert', face: 'actor:tessa' }],
+  open: [{ actor: 'hettie', face: 'actor:tessa' }],
   beats: [
-    { on: 'Moi. Jullie komen voor het veer', actor: 'lammert', anim: 'wave' },
+    { on: 'Moi, stamgast. Ook aan het wachten', actor: 'hettie', anim: 'wave' },
     { on: 'Wachten is een vak', actor: 'hettie', anim: 'point' },
-    { on: 'Dat vak heb ik', actor: 'lammert', anim: 'shrug' },
     { on: 'Waar wachten we op', actor: 'tammo', anim: 'look' },
-    { on: 'Op het getij', actor: 'lammert', anim: 'point' },
-    { on: 'Mag ik op het bankje', actor: 'tessa', anim: 'nod' },
-    { on: 'Een stamgast zit altijd', actor: 'hettie', anim: 'hips' },
+    { on: 'Op het getij', actor: 'hettie', anim: 'point' },
+    { on: 'Hoe lang wacht jij al', actor: 'tessa', anim: 'shrug' },
+    { on: 'Sinds Lauwersoog', actor: 'hettie', anim: 'hips' },
+    { on: 'Zitten mag', actor: 'hettie', anim: 'nod' },
     { on: 'Mooi hier', actor: 'tammo', anim: 'nod' },
-    { on: 'Het is groot en grijs', actor: 'lammert', anim: 'shrug' },
+    { on: 'Dat valt pas op', actor: 'hettie', anim: 'shrug' },
   ],
-  shots: [CLOSE('Op het getij', 'lammert', { dist: 1.3, side: 0.4 })],
-  wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,lammert@1.3'),
+  shots: [CLOSE('Op het getij', 'hettie', { dist: 1.3, side: 0.4 })],
+  wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,hettie@1.3'),
 };
 
 // --- h9-vogelhut Een nacht vol sterren: de kade bij Zoutkamp aan het Lauwersmeer, Tessa en Tammo op een bank, Rikus zacht op de radio ---
 S['h9-vogelhut'] = {
+  otsSplit: true,
   place: { at: [53.33682, 6.30362], facing: 290 }, // de kade bij Zoutkamp aan het water (OSM: weg 1 m, 16 m tot een gevel, water 10 m)
   coverage: 'ots',
   fit: FIT,
@@ -292,7 +291,8 @@ S['h9-vogelhut'] = {
   duo: { tammo: { at: [-0.2, 0.4], face: 0, anim: 'idle', sit: 0.45 }, tessa: { at: [-0.2, -0.4], face: 0, anim: 'idle', sit: 0.45 } },
   cast: {},
   props: {
-    bank: { kind: 'bank', at: [-0.2, 0, 0], face: 90 },
+    zit1: { kind: 'krat', at: [-0.2, 0.4, 0] },
+    zit2: { kind: 'krat', at: [-0.2, -0.4, 0] },
     radio: { kind: 'radio', at: [0.6, 1.2, 0.5], face: 180 },
     thee: { kind: 'theekop', at: [0.5, -0.9, 0.5], hidden: true },
   },
@@ -306,6 +306,6 @@ S['h9-vogelhut'] = {
     { on: 'Ik blijf nog even', actor: 'tammo', anim: 'look' },
   ],
   noEnd: true,
-  shots: [CLOSE('Zeg eens wat', 'tessa', { dist: 1.3, side: 0.4 })],
+  shots: [],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,tessa@1.3'),
 };

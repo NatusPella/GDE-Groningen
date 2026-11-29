@@ -650,20 +650,20 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h9-pont: De pontbaas** (activiteit; speler-protagonist Tammo)
 
 - **h9-pont** BUITEN – WADDENKUST, LAUWERSOOG, DE VEERSTEIGER – MIDDAG · De pontbaas · cutscene of gespeeld in de missie
-  - middag, vloed. Bij de veersteiger van Lauwersoog staat Hettie, de pontbaas, in een oranje hesje met een fluitje. Achter haar de loopplank, een stapel kratten en een bord met de vertrektijden. Het water staat hoog en dood
+  - middag, vloed. Een naamkaart toont Hettie, pontbaas. Bij de veersteiger van Lauwersoog staat Hettie, de pontbaas, in een oranje hesje met een fluitje. Achter haar de loopplank, een stapel kratten en een bord met de vertr
   - praat: Hettie, Tessa, Tammo
 
 **Sequentie h9-kip: De kip van de haven** (activiteit; speler-protagonist Tammo)
 
 - **h9-kip** BUITEN – WADDENKUST, LAUWERSOOG, DE VISHAVEN – MIDDAG · De kip van de haven · cutscene of gespeeld in de missie
   - vroege middag. Bij de vishaven van Lauwersoog staan kratten, een weegschaal en een bord HAVENKANTOOR, GEEN INGANG. Op een omgekeerd krat zit niemand, maar iedereen kijkt ernaartoe. Hettie is meegelopen met haar fluitje. 
-  - praat: Tessa, Hettie, Tammo
+  - praat: Hettie, Tessa, Tammo
 
 **Sequentie h9-afslag: Een bod van veertig** (activiteit; speler-protagonist Tammo)
 
 - **h9-afslag** BUITEN – WADDENKUST, ZOUTKAMP, DE VISAFSLAG – OCHTEND · Een bod van veertig · cutscene of gespeeld in de missie
-  - ochtend, mist. Op de kade bij de afslag in Zoutkamp staan kratten garnalen en een klok met een wijzer. Bram, de afslager, in een witte schort en met een stempel, praat alleen in bedragen. Tammo en Tessa moeten een kist g
-  - praat: Tessa, Bram, Tammo
+  - ochtend, mist. Een naamkaart toont Bram, afslager. Op de kade bij de afslag in Zoutkamp staan kratten garnalen en een klok met een wijzer. Bram, de afslager, in een witte schort en met een stempel, praat alleen in bedrag
+  - praat: Bram, Tessa, Tammo
 
 **Sequentie h9-zandbank: De zandbank met een mening** (activiteit; speler-protagonist Tammo)
 
@@ -674,13 +674,13 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h9-reddingspost: Elke boei bij naam** (activiteit; speler-protagonist Tammo)
 
 - **h9-reddingspost** BUITEN – WADDENKUST, LAUWERSMEER, DE REDDINGSPOST – MIDDAG · Elke boei bij naam · cutscene of gespeeld in de missie
-  - late middag, wind. Bij de reddingspost aan het Lauwersmeer staat Menno, een vrijwilliger in een geel jack, met een lijst boeien. Op de kade ligt een rood-wit rubberen redvlot. Aan de muur hangt een bord met tientallen na
+  - late middag, wind. Een naamkaart toont Menno, reddingsvrijwilliger. Bij de reddingspost aan het Lauwersmeer staat Menno, een vrijwilliger in een geel jack, met een lijst boeien. Op de kade ligt een rood-wit rubberen redv
   - praat: Menno, Tessa, Tammo
 
 **Sequentie h9-wadgids: Volgens mij** (activiteit; speler-protagonist Tammo)
 
 - **h9-wadgids** BUITEN – WADDENKUST, PIETERBUREN, DE KERK – OCHTEND · Volgens mij · cutscene of gespeeld in de missie
-  - ochtend, laagwater. Bij de Petruskerk in Pieterburen staat Sipke, een wadgids met laarzen tot zijn knieën en een kompas. Naast hem staat een bord WADLOPEN: VERTREK OP DE MINUUT, EN VOLGENS MIJ HEEFT DAT ZIJN REDENEN. Gam
+  - ochtend, laagwater. Een naamkaart toont Sipke, wadgids. Bij de Petruskerk in Pieterburen staat Sipke, een wadgids met laarzen tot zijn knieën en een kompas. Naast hem staat een bord WADLOPEN: VERTREK OP DE MINUUT, EN VOL
   - praat: Sipke, Tessa, Tammo
 
 **Sequentie h9-zeehonden: Alleen kijken** (activiteit; speler-protagonist Tammo)
@@ -692,14 +692,14 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h9-dijkgraaf: Een schaap met een mening** (activiteit; speler-protagonist Tammo)
 
 - **h9-dijkgraaf** BUITEN – WADDENKUST, UITHUIZEN, DE ZEEDIJK – AVOND · Een schaap met een mening · cutscene of gespeeld in de missie
-  - avond, de dijk bij Uithuizen. Egbert, de dijkgraaf, in een leren jack en met een wandelstok, staat naast een schaap met een rood oormerk. Hij vertelt het schaap alles. Een bord langs de weg: WATERSCHAP, NIET AANRAKEN. Ga
+  - avond, de dijk bij Uithuizen. Een naamkaart toont Egbert, dijkgraaf. Egbert, de dijkgraaf, in een leren jack en met een wandelstok, staat naast een schaap met een rood oormerk. Hij vertelt het schaap alles. Een bord lang
   - praat: Egbert, Tessa, Tammo
 
 **Sequentie h9-veer: Wachten op het veer** (activiteit; speler-protagonist Tammo)
 
 - **h9-veer** BUITEN – WADDENKUST, EEMSHAVEN, DE KADE – AVOND · Wachten op het veer · cutscene of gespeeld in de missie
-  - avondrood. Op de kade van de Eemshaven staan grote grijze dozen, windmolens aan de horizon en een bankje waarop Lammert zit met een thermoskan. Een bord: VEER NAAR HET EILAND, VERTREK ALS HET KAN. Hettie staat met haar f
-  - praat: Lammert, Tessa, Hettie, Tammo
+  - avondrood. Op de kade van de Eemshaven staan grote grijze dozen, windmolens aan de horizon en een bord: VEER NAAR HET EILAND, VERTREK ALS HET KAN. Hettie is met haar fluitje en een thermoskan meegereisd en zit op een kra
+  - praat: Hettie, Tessa, Tammo
 
 **Sequentie h9-vogelhut: Een nacht vol sterren** (activiteit; speler-protagonist Tammo)
 
@@ -1322,11 +1322,11 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Kapitein Klaas |  | 9 |  | 1 | 1 | 2 |
 | Geesje |  | 5 |  | 1 | 3 | 3 |
 | Willemien |  |  |  |  |  | 12 |
-| Lammert |  |  | 7 |  | 1 | 2 |
 | Wubbo |  |  |  | 4 | 4 | 2 |
 | Tinus |  |  |  | 2 | 6 | 2 |
 | Beppe | 2 | 2 | 1 | 1 | 3 |  |
 | Duivenmelker Bert | 3 |  |  |  | 5 | 1 |
+| Lammert |  |  | 6 |  | 1 | 2 |
 | Henk | 2 |  |  | 3 | 3 |  |
 | Roelfien |  |  | 4 |  | 1 | 2 |
 | Meneer Veldkamp | 3 | 2 |  |  |  | 1 |

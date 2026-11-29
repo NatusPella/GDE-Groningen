@@ -29895,7 +29895,7 @@
    "step": "h9-pont",
    "kind": "key",
    "regie": [
-    "middag, vloed. Bij de veersteiger van Lauwersoog staat Hettie, de pontbaas, in een oranje hesje met een fluitje. Achter haar de loopplank, een stapel kratten en een bord met de vertrektijden. Het water staat hoog en doodstil.",
+    "middag, vloed. Een naamkaart toont Hettie, pontbaas. Bij de veersteiger van Lauwersoog staat Hettie, de pontbaas, in een oranje hesje met een fluitje. Achter haar de loopplank, een stapel kratten en een bord met de vertrektijden. Het water staat hoog en doodstil.",
     "Hettie fluit één keer naar niets en schrijft iets op haar bord. Tessa en Tammo kijken naar het stille water."
    ],
    "lines": [
@@ -29925,17 +29925,9 @@
      "textOnly": true
     },
     {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Echt nog nooit.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
      "speaker": "Hettie",
      "key": "hettie",
-     "text": "Dan ben je een stamgast in wording. Ik ben Hettie, de pontbaas. Ik tel alles wat aan boord gaat.",
+     "text": "Dan ben je een stamgast in wording. Ik ben Hettie en ik tel alles wat aan boord gaat.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -29972,15 +29964,6 @@
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Dat is een groot verschil.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
     },
     {
      "speaker": "Hettie",
@@ -30040,12 +30023,21 @@
    ],
    "lines": [
     {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Waarom loopt iedereen om dat stuk kade heen?",
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Zie je dat stuk kade? Iedereen loopt eromheen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waarom?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -30091,34 +30083,9 @@
      "textOnly": true
     },
     {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Altijd?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
      "speaker": "Hettie",
      "key": "hettie",
-     "text": "De haven heeft nooit meer files gehad. Zij mag blijven.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Wie heeft haar aangenomen?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Hettie",
-     "key": "hettie",
-     "text": "Niemand. Zij kwam binnen en niemand heeft haar weggestuurd. Dat is hier een benoeming.",
+     "text": "De haven heeft nooit meer files gehad. Niemand nam haar aan: zij kwam binnen en niemand stuurde haar weg. Dat is hier een benoeming.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30169,19 +30136,10 @@
    "kind": "key",
    "gameplay": "een korte wandeling met een kist.",
    "regie": [
-    "ochtend, mist. Op de kade bij de afslag in Zoutkamp staan kratten garnalen en een klok met een wijzer. Bram, de afslager, in een witte schort en met een stempel, praat alleen in bedragen. Tammo en Tessa moeten een kist garnalen naar het kantoor brengen. Gameplay: een korte wandeling met een kist.",
+    "ochtend, mist. Een naamkaart toont Bram, afslager. Op de kade bij de afslag in Zoutkamp staan kratten garnalen en een klok met een wijzer. Bram, de afslager, in een witte schort en met een stempel, praat alleen in bedragen. Tammo en Tessa moeten een kist garnalen naar het kantoor brengen. Gameplay: een korte wandeling met een kist.",
     "Tammo tilt de kist voorzichtig op. Bram klopt twee keer op zijn klok en stempelt een bonnetje."
    ],
    "lines": [
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Goedemorgen. Wij komen een kist garnalen brengen voor Hettie van de pont.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
-    },
     {
      "speaker": "Bram",
      "key": "bram",
@@ -30193,7 +30151,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Veertig wat?",
+     "text": "Goedemorgen. Veertig wat? We komen een kist garnalen brengen voor Hettie van de pont.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -30202,7 +30160,7 @@
     {
      "speaker": "Bram",
      "key": "bram",
-     "text": "Euro. Voor de kist. Ik ben Bram, de afslager. Ik zeg alleen bedragen.",
+     "text": "Euro. Voor de kist. Bram, de afslager, zegt alleen bedragen.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30251,24 +30209,7 @@
     {
      "speaker": "Bram",
      "key": "bram",
-     "text": "Honderd.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Wat is honderd?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Bram",
-     "key": "bram",
-     "text": "Dat is wat het kost als je de kist laat vallen. Vandaag is het zes en dertig.",
+     "text": "Honderd. Dat is wat het kost als je de kist laat vallen. Vandaag is het zes en dertig.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30299,21 +30240,21 @@
      "textOnly": true
     },
     {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zal \"graag gedaan\" zijn.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
      "speaker": "Bram",
      "key": "bram",
      "text": "Eén vijftig.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Graag gedaan, bedoelt hij.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
     }
    ]
   },
@@ -30369,9 +30310,8 @@
      "key": "loods",
      "text": "Lauwersoog aan alle schepen. De zandbank bij het Lauwersmeer is verhuisd. Het water is er morgen weer.",
      "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "manner": "marifoon"
+     "channel": "radio",
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -30387,9 +30327,8 @@
      "key": "loods",
      "text": "Hier was gisteren nog water. Morgen weer. Overmorgen weet ik het niet.",
      "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "manner": "marifoon"
+     "channel": "radio",
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -30460,14 +30399,14 @@
    "step": "h9-reddingspost",
    "kind": "key",
    "regie": [
-    "late middag, wind. Bij de reddingspost aan het Lauwersmeer staat Menno, een vrijwilliger in een geel jack, met een lijst boeien. Op de kade ligt een rood-wit rubberen redvlot. Aan de muur hangt een bord met tientallen namen. Dokter Dijkstra heeft gebeld dat de traumaheli straks hier landt.",
+    "late middag, wind. Een naamkaart toont Menno, reddingsvrijwilliger. Bij de reddingspost aan het Lauwersmeer staat Menno, een vrijwilliger in een geel jack, met een lijst boeien. Op de kade ligt een rood-wit rubberen redvlot. Aan de muur hangt een bord met tientallen namen. Dokter Dijkstra heeft gebeld dat de traumaheli straks hier landt.",
     "Menno wijst naar een boei in de verte en knikt. Tessa kijkt mee en knikt ook. Tammo kijkt naar de meeuwen."
    ],
    "lines": [
     {
      "speaker": "Menno",
      "key": "menno",
-     "text": "Moi. Jullie zijn van Dijkstra, de heli. Ik ben Menno, vrijwilliger van de reddingspost.",
+     "text": "Moi. Menno, van de reddingspost. Jullie zijn van Dijkstra, de heli.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30584,14 +30523,14 @@
    "kind": "key",
    "gameplay": "een korte wandeling naar de dijk.",
    "regie": [
-    "ochtend, laagwater. Bij de Petruskerk in Pieterburen staat Sipke, een wadgids met laarzen tot zijn knieën en een kompas. Naast hem staat een bord WADLOPEN: VERTREK OP DE MINUUT, EN VOLGENS MIJ HEEFT DAT ZIJN REDENEN. Gameplay: een korte wandeling naar de dijk.",
+    "ochtend, laagwater. Een naamkaart toont Sipke, wadgids. Bij de Petruskerk in Pieterburen staat Sipke, een wadgids met laarzen tot zijn knieën en een kompas. Naast hem staat een bord WADLOPEN: VERTREK OP DE MINUUT, EN VOLGENS MIJ HEEFT DAT ZIJN REDENEN. Gameplay: een korte wandeling naar de dijk.",
     "Sipke checkt zijn kompas, kijkt naar de lucht en knikt. Tessa en Tammo trekken hun schoenen uit en zetten ze naast elkaar bij de kerk."
    ],
    "lines": [
     {
      "speaker": "Sipke",
      "key": "sipke",
-     "text": "Goedemorgen. Ik ben Sipke, wadgids. Volgens mij gaan jullie het wad op.",
+     "text": "Goedemorgen. Sipke, wadgids. Volgens mij gaan jullie het wad op.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30675,14 +30614,6 @@
      "speaker": "Sipke",
      "key": "sipke",
      "text": "Dan komen wij terug. Volgens mij.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Oké.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30805,7 +30736,7 @@
    "kind": "key",
    "gameplay": "een korte wandeling langs de dijk.",
    "regie": [
-    "avond, de dijk bij Uithuizen. Egbert, de dijkgraaf, in een leren jack en met een wandelstok, staat naast een schaap met een rood oormerk. Hij vertelt het schaap alles. Een bord langs de weg: WATERSCHAP, NIET AANRAKEN. Gameplay: een korte wandeling langs de dijk.",
+    "avond, de dijk bij Uithuizen. Een naamkaart toont Egbert, dijkgraaf. Egbert, de dijkgraaf, in een leren jack en met een wandelstok, staat naast een schaap met een rood oormerk. Hij vertelt het schaap alles. Een bord langs de weg: WATERSCHAP, NIET AANRAKEN. Gameplay: een korte wandeling langs de dijk.",
     "Truus kauwt traag en kijkt naar de zee. Egbert knikt alsof dat een rapport was."
    ],
    "lines": [
@@ -30911,14 +30842,14 @@
    "step": "h9-veer",
    "kind": "key",
    "regie": [
-    "avondrood. Op de kade van de Eemshaven staan grote grijze dozen, windmolens aan de horizon en een bankje waarop Lammert zit met een thermoskan. Een bord: VEER NAAR HET EILAND, VERTREK ALS HET KAN. Hettie staat met haar fluitje bij het bankje, op bezoek.",
-    "Tessa en Tammo gaan op het bankje zitten, Lammert schenkt thee uit de thermoskan. Op de achtergrond draaien de molens heel langzaam."
+    "avondrood. Op de kade van de Eemshaven staan grote grijze dozen, windmolens aan de horizon en een bord: VEER NAAR HET EILAND, VERTREK ALS HET KAN. Hettie is met haar fluitje en een thermoskan meegereisd en zit op een krat aan de rand van de kade. Tessa en Tammo wachten naast haar.",
+    "Tessa en Tammo gaan op een krat zitten, Hettie schenkt thee uit de thermoskan. Op de achtergrond draaien de molens heel langzaam."
    ],
    "lines": [
     {
-     "speaker": "Lammert",
-     "key": "lammert",
-     "text": "Moi. Jullie komen voor het veer?",
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Moi, stamgast. Ook aan het wachten op het veer?",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30926,7 +30857,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Wij wachten alleen. Hettie van de pont zei dat dat hier hoort.",
+     "text": "Wij wachten alleen. Jij zei dat dat hier hoort.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -30941,14 +30872,6 @@
      "textOnly": true
     },
     {
-     "speaker": "Lammert",
-     "key": "lammert",
-     "text": "Dat vak heb ik nu veertig jaar. Ik ben nog steeds niet klaar.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
      "speaker": "Tammo",
      "key": "T",
      "text": "Waar wachten we op?",
@@ -30957,8 +30880,8 @@
      "textOnly": true
     },
     {
-     "speaker": "Lammert",
-     "key": "lammert",
+     "speaker": "Hettie",
+     "key": "hettie",
      "text": "Op het getij, op het veer en op de zon. In die volgorde.",
      "tag": "NIEUW",
      "channel": "stem",
@@ -30967,7 +30890,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Mag ik op het bankje zitten?",
+     "text": "Hoe lang wacht jij al?",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -30976,7 +30899,24 @@
     {
      "speaker": "Hettie",
      "key": "hettie",
-     "text": "Een stamgast zit altijd. Dat bankje is van de gemeente.",
+     "text": "Sinds Lauwersoog. Dat is veertig jaar, als je de pauzes meetelt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Mag ik op de kade gaan zitten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Zitten mag. Een stamgast zit altijd.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -30990,21 +30930,21 @@
      "textOnly": true
     },
     {
-     "speaker": "Lammert",
-     "key": "lammert",
-     "text": "Het is groot en grijs. Maar dat valt pas op als je er een tijdje zit.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dan blijven we nog een uur.",
+     "text": "Groot en grijs. Maar ik blijf nog een uur.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
      "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Dat valt pas op als je er een tijdje zit.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     }
    ]
   },
@@ -31126,11 +31066,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Ik ook.",
+     "text": "Dan blijf ik ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]
