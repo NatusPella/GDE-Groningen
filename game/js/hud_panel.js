@@ -113,6 +113,7 @@ import { createNarrator } from './narration.js';
 import { heldBack } from './narrative.js';
 import { isPauseMenuOpen, openPauseMenu } from './pausestate.js';
 import { bindMinimapOpen } from './minimaptap.js'; // #985
+import { pickIcon, kindTitle, flatToHits } from './mapiconhit.js'; // 29-11: hover op de minikaart
 import { activeLocalMap } from './localmap.js'; // 24-11: binnen een veld, baan of circuit toont de minimap die plek
 import { drawLocalMap, resetLocalMapDraw } from './localmapdraw.js';
 let navVorig = null; // het doel dat vorig beeld actief was (navtarget.js HYSTERESE: geen flipperende pijl tussen twee gelijke doelen)
@@ -351,6 +352,20 @@ export function initHud(world) {
   mmWrap.setAttribute('role', 'button');
   mmWrap.setAttribute('aria-label', 'Kaart openen');
   bindMinimapOpen(mmWrap, () => openPauseMenu('map'), () => isPauseMenuOpen() || isCinematicActive());
+  // 29-11: de muis, pen of vinger boven een icoon op de minikaart: het icoon licht op (groter, met een ring) en de naam staat als titel.
+  // Alleen bij pointermove; een andere keuze vraagt één nieuwe tekenbeurt, verder kost het niets.
+  mmWrap.addEventListener('pointermove', (e) => {
+    const r = els.mmCanvas.getBoundingClientRect();
+    if (!r.width) return;
+    const x = (e.clientX - r.left) / r.width * MINIMAP_SIZE, y = (e.clientY - r.top) / r.height * MINIMAP_SIZE;
+    const before = mmPointer && mmHoverKey;
+    mmPointer = { x, y, type: e.pointerType || 'mouse' };
+    flatToHits(_poiDrawn, _poiHits);
+    const h = pickIcon(_poiHits, x, y, { type: mmPointer.type });
+    const key = h ? h.kind + '|' + Math.round(h.sx) + '|' + Math.round(h.sy) : '';
+    if (key !== before) { mmHoverKey = key; mmPrev = null; setMmTitle(h ? kindTitle(h.kind) : ''); }
+  });
+  mmWrap.addEventListener('pointerleave', () => { if (!mmPointer) return; mmPointer = null; mmHoverKey = ''; mmPrev = null; setMmTitle(''); });
 
   const fcol = document.createElement('div');
   fcol.className = 'hud-fcol';
@@ -2969,8 +2984,28 @@ function drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, max = In
     drawMapIcon(ctx, drawn[i], drawn[i + 1], drawn[i + 2], MM_POI_ICON, opts);
   }
   ctx.globalAlpha = 1;
+  drawMinimapHover(ctx, drawn, alpha);
 }
 const _poiOpts = { t: 0, alpha: 1 };
+// 29-11: het icoon onder de aanwijzer (mmPointer, in kaartpunten): groter en met een ring, op zijn midden (mapiconhit.js)
+const MM_HOVER_SCALE = 1.3;
+const _poiHits = [];
+let mmPointer = null, mmHoverKey = '';
+function setMmTitle(t) { if (t) els.mmWrap.title = t; else els.mmWrap.removeAttribute('title'); }
+function drawMinimapHover(ctx, drawn, alpha) {
+  if (!mmPointer || !drawn.length) return;
+  const h = pickIcon(flatToHits(drawn, _poiHits), mmPointer.x, mmPointer.y, { type: mmPointer.type });
+  if (!h) return;
+  ctx.globalAlpha = 1;
+  const sc = MM_POI_ICON * MM_HOVER_SCALE;
+  drawMapIconHalo(ctx, h.kind, h.sx, h.sy, sc);
+  drawMapIcon(ctx, h.kind, h.sx, h.sy, sc, { t: _poiOpts.t, alpha: 1 });
+  ctx.beginPath();
+  ctx.arc(h.sx, h.sy, 15, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = INK.cream;
+  ctx.stroke();
+}
 
 // Town, village and region names on the minimap (the list is refreshed when
 // the player has moved a bit), upright over the rotating map; a name just
