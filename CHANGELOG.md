@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Instellingen uit het hoofdmenu blijven gelden in het spel dat je daarna begint: bij de allereerste start mat het spel je beeld opnieuw en zette Kwaliteit, Schaduwen, Zichtafstand en Resolutie op "gekozen op basis van je pc", ook als jij precies de standaardstand had gekozen of Beeld had hersteld. Een eigen beeldkeuze telt nu altijd; de automatische meting beslist alleen als jij niets koos. Samen spelen: lokaal, niets verandert voor medespelers.
 - Radiozenders: in het menu stonden alle zenders op Binnenkort, ook als ze er wel waren. De zenderlijst komt nu uit het nummermanifest zelf en niet meer uit de afspeelelementen die pas na het opstarten van het geluid bestaan; een zender die je buiten een voertuig kiest blijft bewaard en speelt zodra je instapt (#1432). Samen spelen: lokaal, niets verandert voor medespelers.
 - Hoofdmenu en Instellingen op een telefoon of tablet: de menukaart past binnen het scherm (staand en liggend, geen horizontaal scrollen), de omschrijvingen slaan om in plaats van afgeknipt te worden, de knoppen zijn minstens 44 pixels hoog en liggend staat het menu in twee kolommen. Op aanraakbediening verdwijnen het toetsenbordplaatje ENTER en de hint met pijltjes. Instellingen staat boven het menu met een werkende knop Terug (#1425). Samen spelen: niet van toepassing (alleen het startscherm).
 

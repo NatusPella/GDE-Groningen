@@ -70,6 +70,19 @@ export function currentPreset(st = getSettings()) {
 const GFX_DEFAULT = { ...GFX_PRESETS.vlot };
 export const isDefaultGfx = (st = getSettings()) => Object.entries(GFX_DEFAULT).every(([k, v]) => st[k] === v);
 
+// 29-11: een expliciete keuze van de speler in Instellingen (ook vanuit het hoofdmenu, voor het eerste spel) wint van de automatische
+// meting en het mobiele profiel. Alleen de beeldsleutels tellen; de marker staat in dezelfde opslag als het advies (readAdvice), dus
+// de eerste-start-meting, de adviseur en het mobiele profiel laten de keuze met rust, ook als ze toevallig gelijk is aan de standaard.
+export const GFX_KEYS = Object.keys(GFX_PRESETS.vlot);
+export function noteGfxChoiceByPlayer(key) {
+  if (key !== undefined && !GFX_KEYS.includes(key)) return false;
+  if (readAdvice()) return false;
+  writeAdvice('speler');
+  return true;
+}
+// Pure: moet de meting bij de eerste start lopen? Nooit na een eigen keuze, een bestaand advies of op een bestaande save.
+export const firstRunMeasureDue = ({ hasSave = false, isDefault = true, advice = null } = {}) => !hasSave && !!isDefault && !advice;
+
 // --- phones and tablets --------------------------------------------------
 
 // Touch devices start lighter than a desktop: the same settings as a preset,
