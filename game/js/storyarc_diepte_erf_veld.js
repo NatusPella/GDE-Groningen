@@ -1,4 +1,4 @@
-// Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): veertien nieuwe hoofdlijnstappen met
+// Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): vijftien nieuwe hoofdlijnstappen met
 // de id-voorvoegsels h5d-, h6d- en h12d-. Alleen bestaande doeltypes, geen nieuwe engine:
 //   dienst     (story.js GOALS.dienst) naar de plek, de scène daar, dan `rounds` rondes van een bijbaan of wedstrijden/trainingen van de voetbalcarrière,
 //              dan de afrekening (scène `<id>.2`): een ochtend op het erf, het hooi voor Foppe, de training van Eppo en de invaller bij De Hoekers
@@ -18,6 +18,7 @@ const OUD_VOOR = ['M04', 'M06', 'M07', 'M08'];
 const A = (id, part, title, goal, o = {}) => ({ id, part, kind: 'activity', title, goal, built: true, silent: true, added: true, ...o });
 const reis = (to, at, r, id) => ({ type: 'reis', to, at, r, scene: id });
 const dienst = (to, at, r, id, extra) => ({ type: 'dienst', to, at, r, scene: id, rang: id + '.2', ...extra });
+const H5A = { mootAfter: 'M10', mootNot: OUD_VOOR }; // voor M10 in de lijn (zoals h5-mand, h5-ypie)
 const H56 = { mootAfter: 'M11', mootNot: OUD_VOOR };
 const H12 = { mootAfter: 'M11' };
 
@@ -37,16 +38,16 @@ export function diepteBlokken(FLAT_AT) {
   return {
     // H5: na de koffie bij Tessa's ouders komt Joost langs; Ypie en Foppe laten de speler echt werken; de sleutel en de zoektocht sluiten af
     J3: [
-      A('h5d-joost', 'romp', 'Een duif op een helm', reis(flat.to, flat.at, flat.r, 'h5d-joost'), { ...H56, scenes: ['h5d-joost'],
+      A('h5d-joost', 'romp', 'Een duif op een helm', reis(flat.to, flat.at, flat.r, 'h5d-joost'), { ...H5A, scenes: ['h5d-joost'],
         lead: ['A', 'Veldkamp belde: er staat een agent op een fiets voor ons portiek, met een duif op zijn helm. Hij zoekt een mand. Even naar huis.'] }),
     ],
     'h5-ypie': [
-      A('h5d-melken', 'romp', 'Een ochtend op het erf', dienst(PLEK.erfNaast.to, PLEK.erfNaast.at, PLEK.erfNaast.r, 'h5d-melken', { job: 'boerderij', rounds: 3 }), { ...H56, scenes: ['h5d-melken', 'h5d-melken.2'],
+      A('h5d-melken', 'romp', 'Een ochtend op het erf', dienst(PLEK.erfNaast.to, PLEK.erfNaast.at, PLEK.erfNaast.r, 'h5d-melken', { job: 'boerderij', rounds: 3 }), { ...H5A, scenes: ['h5d-melken', 'h5d-melken.2'],
         lead: ['A', 'Ypie zegt dat het erf om zes uur begint, en dat wij mogen meedoen. Kalfjes, hekken, erf: drie klussen bij boerderij De Zonnehoek. Ik ken dit werk, jij leert het.'],
         done: ['T', 'Het erf is gedaan, en ik weet nu van wie de eieren zijn. Zeg het nog niet tegen Geesje.'] }),
     ],
     'h5-weer': [
-      A('h5d-hooi', 'romp', 'Een droge dag, volgens Foppe', dienst(PLEK.foppe.to, PLEK.foppe.at, PLEK.foppe.r, 'h5d-hooi', { job: 'balenrit', rounds: 3 }), { ...H56, scenes: ['h5d-hooi', 'h5d-hooi.2'],
+      A('h5d-hooi', 'romp', 'Een droge dag, volgens Foppe', dienst(PLEK.foppe.to, PLEK.foppe.at, PLEK.foppe.r, 'h5d-hooi', { job: 'balenrit', rounds: 3 }), { ...H5A, scenes: ['h5d-hooi', 'h5d-hooi.2'],
         lead: ['T', 'Foppe voorspelt een bui om vier uur en wil het hooi eerder binnen. Bij het loonbedrijf bij Uithuizen heeft drie ritten voor ons klaarstaan. Hij zegt dat het droog blijft, tot de middag.'],
         done: ['A', 'Het hooi is droog binnen. Foppe stuurt een zak aardappelen en een voorspelling.'] }),
     ],

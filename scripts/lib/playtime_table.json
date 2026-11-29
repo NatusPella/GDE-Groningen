@@ -464,7 +464,7 @@
    "travel": 2,
    "action": 0.7,
    "min": 1.5,
-   "typ": 4.2,
+   "typ": 4.1,
    "max": 11.2,
    "note": "",
    "dist": 908
@@ -542,7 +542,7 @@
    "travel": 3.7,
    "action": 0.7,
    "min": 2.3,
-   "typ": 5.9,
+   "typ": 5.8,
    "max": 15,
    "note": "",
    "dist": 1685
@@ -720,12 +720,12 @@
    "ch": 4,
    "kind": "activiteit",
    "live": true,
-   "scene": 2.6,
+   "scene": 2.7,
    "travel": 8.2,
    "action": 0.7,
    "min": 4.4,
-   "typ": 12.4,
-   "max": 27.5,
+   "typ": 12.5,
+   "max": 27.6,
    "note": "",
    "dist": 5068
   },
@@ -746,12 +746,12 @@
    "ch": 4,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.8,
+   "scene": 0.7,
    "travel": 3,
    "action": 0.7,
    "min": 2,
    "typ": 5.4,
-   "max": 13.7,
+   "max": 13.6,
    "note": "",
    "dist": 1352
   },
@@ -776,8 +776,8 @@
    "travel": 0.1,
    "action": 0.7,
    "min": 0.7,
-   "typ": 2.6,
-   "max": 6.5,
+   "typ": 2.5,
+   "max": 6.4,
    "note": "",
    "dist": 46
   },
@@ -833,6 +833,19 @@
    "note": "",
    "dist": 21423
   },
+  "h5d-joost": {
+   "ch": 5,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.9,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 2,
+   "typ": 8.9,
+   "max": 20.9,
+   "note": "",
+   "dist": 21423
+  },
   "h5-ypie": {
    "ch": 5,
    "kind": "activiteit",
@@ -844,7 +857,20 @@
    "typ": 9,
    "max": 21,
    "note": "",
-   "dist": 27658
+   "dist": 18428
+  },
+  "h5d-melken": {
+   "ch": 5,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 1.3,
+   "travel": 0,
+   "action": 39,
+   "min": 18.5,
+   "typ": 41.3,
+   "max": 79.4,
+   "note": "",
+   "dist": 0
   },
   "h5-weer": {
    "ch": 5,
@@ -859,18 +885,31 @@
    "note": "",
    "dist": 4923
   },
+  "h5d-hooi": {
+   "ch": 5,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 1.1,
+   "travel": 6.4,
+   "action": 13,
+   "min": 10,
+   "typ": 21.5,
+   "max": 48.1,
+   "note": "",
+   "dist": 3993
+  },
   "M10": {
    "ch": 5,
    "kind": "missie",
    "live": true,
    "scene": 2,
-   "travel": 0.6,
+   "travel": 6.6,
    "action": 15.3,
-   "min": 6.2,
-   "typ": 18.9,
-   "max": 83,
+   "min": 9.5,
+   "typ": 24.9,
+   "max": 96.5,
    "note": "",
-   "dist": 254
+   "dist": 4074
   },
   "A1": {
    "ch": 5,
@@ -910,6 +949,32 @@
    "max": 21,
    "note": "",
    "dist": 8560
+  },
+  "h5d-sleutel": {
+   "ch": 5,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 2.8,
+   "action": 0.7,
+   "min": 1.9,
+   "typ": 5.1,
+   "max": 13.2,
+   "note": "",
+   "dist": 1285
+  },
+  "h5d-rond": {
+   "ch": 5,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 2.5,
+   "action": 7.3,
+   "min": 4.3,
+   "typ": 10.8,
+   "max": 27.2,
+   "note": "4 nieuwe herkenningspunten binnen 2.2 km (ca. 110 s per punt, lopen of fietsen)",
+   "dist": 0
   },
   "h5y-wieden": {
    "ch": 5,
@@ -980,27 +1045,40 @@
    "ch": 6,
    "kind": "activiteit",
    "live": true,
-   "scene": 1.8,
+   "scene": 1.9,
    "travel": 0,
    "action": 3,
    "min": 1.6,
-   "typ": 6.3,
-   "max": 16.3,
+   "typ": 6.4,
+   "max": 16.5,
    "note": "",
    "dist": 0
+  },
+  "h6d-tactiek": {
+   "ch": 6,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 1.3,
+   "travel": 0.7,
+   "action": 6.7,
+   "min": 3.8,
+   "typ": 9.6,
+   "max": 22.2,
+   "note": "",
+   "dist": 300
   },
   "h6-bord": {
    "ch": 6,
    "kind": "activiteit",
    "live": true,
    "scene": 1,
-   "travel": 2.2,
+   "travel": 0,
    "action": 0.7,
-   "min": 1.6,
-   "typ": 4.8,
-   "max": 12.2,
+   "min": 0.6,
+   "typ": 2.7,
+   "max": 6,
    "note": "",
-   "dist": 991
+   "dist": 0
   },
   "h6-scheids": {
    "ch": 6,
@@ -1015,6 +1093,32 @@
    "note": "",
    "dist": 66
   },
+  "h6d-invaller": {
+   "ch": 6,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 1.3,
+   "travel": 0.1,
+   "action": 26,
+   "min": 14.6,
+   "typ": 28.5,
+   "max": 55.5,
+   "note": "",
+   "dist": 66
+  },
+  "h6d-hilbrand": {
+   "ch": 6,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.8,
+   "travel": 0,
+   "action": 0.7,
+   "min": 0.6,
+   "typ": 2.4,
+   "max": 5.7,
+   "note": "",
+   "dist": 0
+  },
   "V2": {
    "ch": 6,
    "kind": "activiteit",
@@ -1026,7 +1130,20 @@
    "typ": 8.9,
    "max": 20.9,
    "note": "",
-   "dist": 37729
+   "dist": 37727
+  },
+  "h6d-handschoen": {
+   "ch": 6,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.8,
+   "travel": 0,
+   "action": 0.7,
+   "min": 0.6,
+   "typ": 2.5,
+   "max": 5.8,
+   "note": "",
+   "dist": 0
   },
   "V3": {
    "ch": 6,
@@ -1075,7 +1192,7 @@
    "travel": 6.4,
    "action": 11,
    "min": 6.8,
-   "typ": 19.3,
+   "typ": 19.2,
    "max": 44,
    "note": "",
    "dist": 37727
@@ -1118,6 +1235,19 @@
    "max": 26.5,
    "note": "",
    "dist": 5325
+  },
+  "h6d-baflo": {
+   "ch": 6,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 2.5,
+   "action": 5.5,
+   "min": 3.5,
+   "typ": 9,
+   "max": 23,
+   "note": "3 nieuwe herkenningspunten binnen 1.5 km (ca. 110 s per punt, lopen of fietsen)",
+   "dist": 0
   },
   "N11": {
    "ch": 7,
@@ -1266,12 +1396,12 @@
    "ch": 7,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.8,
+   "scene": 1,
    "travel": 0,
    "action": 20,
    "min": 10.5,
-   "typ": 21.8,
-   "max": 45.6,
+   "typ": 22,
+   "max": 45.8,
    "note": "",
    "dist": 0
   },
@@ -1325,7 +1455,7 @@
    "typ": 9.6,
    "max": 21.6,
    "note": "",
-   "dist": 21097
+   "dist": 21105
   },
   "h8-rubberboot": {
    "ch": 8,
@@ -1338,7 +1468,7 @@
    "typ": 4,
    "max": 10,
    "note": "",
-   "dist": 517
+   "dist": 523
   },
   "h8x-rondvaart": {
    "ch": 8,
@@ -1401,9 +1531,9 @@
    "action": 27,
    "min": 16,
    "typ": 30,
-   "max": 64,
+   "max": 64.1,
    "note": "",
-   "dist": 517
+   "dist": 523
   },
   "M12": {
    "ch": 9,
@@ -1416,7 +1546,7 @@
    "typ": 11.9,
    "max": 31.2,
    "note": "",
-   "dist": 9756
+   "dist": 9751
   },
   "M15": {
    "ch": 9,
@@ -1669,12 +1799,12 @@
    "ch": 10,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.6,
+   "scene": 0.7,
    "travel": 6.4,
    "action": 0.7,
    "min": 2,
-   "typ": 8.6,
-   "max": 20.6,
+   "typ": 8.8,
+   "max": 20.7,
    "note": "",
    "dist": 46264
   },
@@ -2055,24 +2185,76 @@
    "note": "",
    "dist": 685
   },
+  "h12d-joost": {
+   "ch": 12,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.8,
+   "travel": 0.8,
+   "action": 0.7,
+   "min": 1,
+   "typ": 3.3,
+   "max": 8.9,
+   "note": "",
+   "dist": 361
+  },
   "h12-henk": {
    "ch": 12,
    "kind": "activiteit",
    "live": true,
    "scene": 0.6,
-   "travel": 7.8,
+   "travel": 8.4,
    "action": 0.7,
    "min": 4.1,
-   "typ": 10.1,
-   "max": 24.5,
+   "typ": 10.7,
+   "max": 25.8,
    "note": "",
-   "dist": 4864
+   "dist": 5223
+  },
+  "h12d-plattegrond": {
+   "ch": 12,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.8,
+   "travel": 0,
+   "action": 0.7,
+   "min": 0.6,
+   "typ": 2.4,
+   "max": 5.8,
+   "note": "",
+   "dist": 0
+  },
+  "h12d-rondes": {
+   "ch": 12,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 2.5,
+   "action": 7.3,
+   "min": 4.3,
+   "typ": 10.8,
+   "max": 27.2,
+   "note": "4 nieuwe herkenningspunten binnen 1.2 km (ca. 110 s per punt, lopen of fietsen)",
+   "dist": 0
+  },
+  "h12d-gereedschap": {
+   "ch": 12,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0,
+   "travel": 5,
+   "action": 16.5,
+   "min": 9.3,
+   "typ": 22.5,
+   "max": 53,
+   "note": "reis naar de startplek van de bijbaan: vaste raming; 3 rondes",
+   "dist": 0
   },
   "h12y-omroep": {
    "ch": 12,
    "kind": "activiteit",
    "live": true,
-   "scene": 0.7,
+   "scene": 0.8,
    "travel": 0,
    "action": 0.7,
    "min": 0.6,
@@ -2120,18 +2302,31 @@
    "note": "reis naar de startplek van de bijbaan: vaste raming; 3 rondes",
    "dist": 0
   },
+  "h12d-avond": {
+   "ch": 12,
+   "kind": "activiteit",
+   "live": true,
+   "scene": 0.6,
+   "travel": 6.4,
+   "action": 0.7,
+   "min": 2,
+   "typ": 8.6,
+   "max": 20.6,
+   "note": "",
+   "dist": 7438
+  },
   "M06": {
    "ch": 12,
    "kind": "missie",
    "live": true,
    "scene": 4.1,
-   "travel": 8.3,
+   "travel": 5,
    "action": 12.8,
-   "min": 7.9,
-   "typ": 26.2,
-   "max": 95.9,
+   "min": 6.7,
+   "typ": 22.9,
+   "max": 88.4,
    "note": "",
-   "dist": 5169
+   "dist": 2273
   },
   "M11": {
    "ch": 13,
