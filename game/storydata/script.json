@@ -241,9 +241,9 @@
    "name": "Koos Zijlema",
    "voice": "Koos Zijlema"
   },
-  "joop": {
-   "name": "Joop Kuipers",
-   "voice": "Joop Kuipers"
+  "hidde": {
+   "name": "Hidde Stelling",
+   "voice": "Hidde Stelling"
   },
   "floris": {
    "name": "Floris Veltman",
@@ -3894,17 +3894,16 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dat is geen antwoord.",
+     "text": "Ik vroeg iets anders.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
      "speaker": "Koos Zijlema",
      "key": "koos",
-     "text": "Het is een prijs. Een antwoord kost meer.",
+     "text": "Een antwoord kost meer.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -4222,7 +4221,7 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Sjoerd van de Kiezelcommissie zegt dat de studenten hier een borrel willen. Met eten.",
+     "text": "Sjoerd zegt dat de studenten hier een borrel willen. Met eten.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true,
@@ -4331,7 +4330,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Dit is mevrouw Boelens. Zij bepaalt wat hier hangt. Al sinds ik klein was.",
+     "text": "Mevrouw Boelens. Die beslist hier.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -4474,7 +4473,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Mevrouw Wiersma, de buurvrouw van de tiende. Ze ziet alles.",
+     "text": "Mevrouw Wiersma. Tiende verdieping. Ziet alles.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -4523,7 +4522,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Alles is van de stad. Behalve de plek voor ons.",
+     "text": "Alles is van de stad. Behalve onze plek.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -5394,106 +5393,16 @@
    ]
   },
   {
-   "id": "h3-fiets",
-   "title": "De fietsenmaker aan de Rademarkt",
-   "act": 1,
-   "region": "Stad, Rademarkt",
-   "vehicle": "te voet",
-   "step": "h3-fiets",
-   "kind": "key",
-   "regie": [
-    "Naamkaart: JOOP KUIPERS bij zijn eerste regel.",
-    "middag. Voor een smalle werkplaats hangen wielen aan een draad. Joop, een lange man met olie op zijn handen en een klein brilletje, buigt zich over een voorwiel. Tammo's fiets staat scheef tegen de gevel, met een kromme trapper.",
-    "Joop zet de trapper recht met één draai en tikt tegen het voorwiel. Het klinkt als een klok."
-   ],
-   "lines": [
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Dit is Joop. Hij maakte mijn eerste fiets, toen ik acht was.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Joop Kuipers",
-     "key": "joop",
-     "text": "Joop Kuipers. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Hij reed de Kiezelrace. Wind tegen, beide kanten op.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Joop Kuipers",
-     "key": "joop",
-     "text": "Dan is hij niet kapot. Dan is hij moe.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Joop Kuipers",
-     "key": "joop",
-     "text": "Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Dat zei je ook toen ik acht was.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Joop Kuipers",
-     "key": "joop",
-     "text": "Toen luisterde je niet. Nu wel. Dat is de reparatie.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Wat krijg je van ons?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Joop Kuipers",
-     "key": "joop",
-     "text": "Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": true
-    }
-   ]
-  },
-  {
    "id": "O2",
    "title": "Ik draai je plaat",
    "act": 1,
    "region": "Stad, Paddepoel",
    "vehicle": "telefoon",
-   "step": "h3-fiets",
+   "step": "M05",
    "kind": "bridge",
    "anchor": {
     "at": "after",
-    "step": "h3-fiets"
+    "step": "M05"
    },
    "regie": [
     "nacht. Tammo ligt op de bank, de telefoon op zijn borst. Rikus belt vanuit de studio van Nachtstreek, zacht op de achtergrond een plaat."
@@ -5589,11 +5498,11 @@
    "act": 1,
    "region": "Stad",
    "vehicle": "radio",
-   "step": "h3-fiets",
+   "step": "M05",
    "kind": "radio",
    "anchor": {
     "at": "after",
-    "step": "h3-fiets"
+    "step": "M05"
    },
    "regie": [],
    "lines": [
@@ -5623,6 +5532,96 @@
      "channel": "radio",
      "textOnly": false,
      "rec": "lines"
+    }
+   ]
+  },
+  {
+   "id": "h3-fiets",
+   "title": "De fietsenmaker aan de Rademarkt",
+   "act": 1,
+   "region": "Stad, Rademarkt",
+   "vehicle": "te voet",
+   "step": "h3-fiets",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: HIDDE STELLING bij zijn eerste regel.",
+    "middag. Voor een smalle werkplaats hangen wielen aan een draad. Hidde, een lange man met olie op zijn handen en een klein brilletje, buigt zich over een voorwiel. Tammo's fiets staat scheef tegen de gevel, met een kromme trapper.",
+    "Hidde zet de trapper recht met één draai en tikt tegen het voorwiel. Het klinkt als een klok."
+   ],
+   "lines": [
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hidde. Hij maakte mijn eerste fiets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Hidde Stelling. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij reed de Kiezelrace. Wind tegen, beide kanten op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Dan is hij niet kapot. Dan is hij moe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat zei je ook toen ik acht was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Toen luisterde je niet. Nu wel. Dat is de reparatie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat krijg je van ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     }
    ]
   },
@@ -6521,11 +6520,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dat noem ik geen antwoord.",
+     "text": "Dat is een prijs, geen antwoord.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {

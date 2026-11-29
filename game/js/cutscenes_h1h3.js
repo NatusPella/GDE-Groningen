@@ -491,36 +491,36 @@ S['h3-koos'] = {
   wide: WIDE([-4.2, 4.2, 3.0], [-2.6, 3.2, 2.4], 'mid:koos,tessa@1.3'),
 };
 
-// Joop Kuipers, de fietsenmaker aan de Rademarkt: een fiets is een gesprek met de weg; wijst naar het fietsendepot.
+// Hidde Stelling, de fietsenmaker aan de Rademarkt: een fiets is een gesprek met de weg; wijst naar het fietsendepot.
 S['h3-fiets'] = {
-  fx: [{ t: 1.0, fx: 'naam', text: 'Joop Kuipers, fietsenmaker', dur: 2.8 }],
+  fx: [{ t: 1.0, fx: 'naam', text: 'Hidde Stelling, fietsenmaker', dur: 2.8 }],
   place: { at: [53.21538, 6.57192], facing: 90 },
   fit: { radii: [3, 6, 9] },
   light: 'dag',
   coverage: 'ots',
   cast: {
-    joop: { key: 'joop', at: [3.8, 0.3], face: 185, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
+    hidde: { key: 'hidde', at: [3.8, 0.3], face: 185, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
   },
   props: {
     fiets: { kind: 'fiets', at: [3.0, -1.7, 0], face: 90 },
     rek: { kind: 'fietsenrek', at: [5.2, 2.6, 0], face: 180 },
     krat: { kind: 'krat', at: [4.6, -2.4, 0], face: 160 },
   },
-  open: [{ actor: 'joop', face: 'prop:fiets' }, { actor: 'tessa', face: 'prop:fiets' }, { actor: 'tammo', face: 'actor:joop' }],
+  open: [{ actor: 'hidde', face: 'prop:fiets' }, { actor: 'tessa', face: 'prop:fiets' }, { actor: 'tammo', face: 'actor:hidde' }],
   beats: [
     { on: 0, actor: 'tammo', anim: 'point' },
-    { on: 1, actor: 'joop', face: 'actor:tessa' },
-    { on: 1, dt: 0.3, actor: 'joop', anim: 'talk' },
+    { on: 1, actor: 'hidde', face: 'actor:tessa' },
+    { on: 1, dt: 0.3, actor: 'hidde', anim: 'talk' },
     { on: 2, actor: 'tessa', anim: 'shrug' },
-    { on: 3, actor: 'joop', anim: 'shrug' },
-    { on: 4, actor: 'joop', face: 'prop:fiets' },
-    { on: 4, dt: 0.3, actor: 'joop', anim: 'point' },
+    { on: 3, actor: 'hidde', anim: 'shrug' },
+    { on: 4, actor: 'hidde', face: 'prop:fiets' },
+    { on: 4, dt: 0.3, actor: 'hidde', anim: 'point' },
     { on: 5, actor: 'tammo', anim: 'nod' },
-    { on: 6, actor: 'joop', face: 'actor:tammo' },
-    { on: 8, actor: 'joop', anim: 'point' },
+    { on: 6, actor: 'hidde', face: 'actor:tammo' },
+    { on: 8, actor: 'hidde', anim: 'point' },
   ],
   shots: [],
-  wide: WIDE([-4.2, 4.6, 3.0], [-2.6, 3.4, 2.4], 'mid:joop,tessa@1.3'),
+  wide: WIDE([-4.2, 4.6, 3.0], [-2.6, 3.4, 2.4], 'mid:hidde,tessa@1.3'),
 };
 
 // Floris Veltman, voorzitter van de borrelcommissie: een vergadertafel op de stoep, een agenda voor een borrel.

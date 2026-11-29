@@ -140,7 +140,7 @@ export const NPC = {
   hilda: { name: 'Hoofdagent Wolthuis', shirt: 0x1f3a6e, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
   // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
   koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6160, look: { build: 'heavy' } },
-  joop: { name: 'Joop Kuipers', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
+  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
   floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
   boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6163, hairStyle: 'bun', look: { age: 'old' } },
   wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6164, look: { age: 'old' } },

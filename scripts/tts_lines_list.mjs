@@ -142,7 +142,7 @@ const CAST = {
   'Jaap Roorda': { voice: 'Zubenelgenubi', who: 'Groningse bakker van middelbare leeftijd, joviaal en stellig', pool: ['joviaal, stellig', 'stellig, warm'], accent: GRO_ACCENT },
   // gebied stad (#1383, 29-11): geen opnames, voorstel voor de stemronde
   'Koos Zijlema': { voice: 'Rasalgethi', who: 'Groningse visboer van 62 op de Vismarkt, breed, kortaf en droog; zegt niets en prijst alles', pool: ['droog, kortaf', 'droog, onverstoorbaar'], accent: GRO_ACCENT },
-  'Joop Kuipers': { voice: 'Charon', who: 'lange rustige fietsenmaker van 58, filosofisch en geduldig', pool: ['rustig, filosofisch', 'geduldig, warm'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
+  'Hidde Stelling': { voice: 'Charon', who: 'lange rustige fietsenmaker van 58, filosofisch en geduldig', pool: ['rustig, filosofisch', 'geduldig, warm'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
   'Floris Veltman': { voice: 'Schedar', who: 'student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk', pool: ['plechtig, bestuurlijk', 'trots, bestuurlijk'], accent: 'spoken in standard Dutch, clear, without a regional accent' },
   'Mevrouw Boelens': { voice: 'Sulafat', who: 'conciërge van 66, klein en strak, streng maar rechtvaardig, spreekt in korte besluiten', pool: ['streng, beslist', 'droog, beslist'], accent: GRO_ACCENT },
   'Mevrouw Wiersma': { voice: 'Pulcherrima', who: 'oude buurvrouw van 81 met een vergrootglas, nauwkeurig en onverstoorbaar', pool: ['nauwkeurig, droog', 'onverstoorbaar, nuchter'], accent: GRO_ACCENT },

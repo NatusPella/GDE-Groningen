@@ -153,4 +153,10 @@ export const RELATION_LIST = [
   e('hilda', 'tammo', 'acquaintance', "hoofdagent die bonnen schrijft", "de eigenaar van de rode auto", "H2", "plechtig", "dat Tammo overal parkeert", "dat Hilda alles in artikelen zegt", "de parkeerbon"),
   e('joost', 'buurman', 'acquaintance', "agent met helm", "buurman met duiven", "H5", "komisch", "dat Veldkamp duiven heeft", "dat Joost steeds te laat is", "de duif op de helm"),
   e('tjeerd', 'tammo', 'acquaintance', "wijkagent die niks zag", "een van de twee Stadjers in het zwart", "H10", "warm, stil", "dat Tammo en Tessa de Stadjers zijn", "dat Tjeerd de andere kant op kijkt", "de nacht op de dijk"),
+  // gebied stad (#1383, 29-11)
+  e('koos_zijlema', 'sjabbe', 'friends', "visboer", "pandhouder", "jarenlang", "droog, wederzijds zwijgzaam", "dat Sjabbe niets vraagt", "dat Koos alles weet", "wie de standplaatsen koopt"),
+  e('hidde_stelling', 'tammo', 'mentor', "fietsenmaker", "zijn eerste klant", "Tammo was acht", "geduldig, filosofisch", "dat Tammo eindelijk luistert", "dat Hidde zijn eerste fiets maakte", "de kromme trapper"),
+  e('floris_veltman', 'sjoerd', 'colleagues', "voorzitter borrelcommissie", "Kiezelcommissie", "de Kiezelweek", "plechtig, collegiaal", "dat Sjoerd de eierballen aanraadt", "dat Floris notuleert", "de borrel op de dag van de Snackprijs"),
+  e('mevrouw_boelens', 'anita', 'work', "conciërge", "aanvrager van een affiche", "H3", "streng maar eerlijk", "dat Tessa een stempel nodig heeft", "dat Boelens de orde bewaakt", "het affiche naast dat van Us Mem Snacks"),
+  e('mevrouw_wiersma', 'tammo', 'neighbours', "buurvrouw van de tiende", "buurman van de elfde", "sinds de verhuisdag", "droog, nauwkeurig", "dat Tammo en Tessa dichter bij elkaar zitten", "dat Wiersma alles meet", "de afstand op de deken"),
 ];

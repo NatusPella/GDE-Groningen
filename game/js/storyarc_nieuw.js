@@ -121,7 +121,7 @@ export const SPEAKERS = {
   // hoofdstuklijn 28-11 (H2 en H3)
   sander: 'Sander Poelman', hilda: 'Hoofdagent Wolthuis', hayo: 'Hayo Prins',
   // de stad als derde hoofdpersoon (gebied stad, #1383): visboer, fietsenmaker, borrelcommissie, conciërge, buurvrouw met het vergrootglas
-  koos: 'Koos Zijlema', joop: 'Joop Kuipers', floris: 'Floris Veltman', boelens: 'Mevrouw Boelens', wiersma: 'Mevrouw Wiersma',
+  koos: 'Koos Zijlema', hidde: 'Hidde Stelling', floris: 'Floris Veltman', boelens: 'Mevrouw Boelens', wiersma: 'Mevrouw Wiersma',
   // voetbal (28-11, #1374): de invalbeurt en de rangmomenten; de speler speelt Eppo via de NPC-sleutel 'trainer' (missionstory.js)
   albert: 'Albert Teuben', eppo: 'Eppo Rozema', hilbrand: 'Hilbrand', devries: 'Mevrouw De Vries-Jansen', jaap: 'Jaap Roorda',
 };
@@ -319,7 +319,7 @@ export const STEPS = [
   M('M05', 'kop', 'Wind tegen, beide kanten op', 'kei', { built: true, reward: 550, loopbanen: ['padel'],
     story: { intro: ['M05.1'], outro: ['M05.3'], replay: ['M05.4'] }, scenes: ['M05.1', 'M05.2', 'M05.3', 'M05.4'],
     lead: ['A', 'Sjoerd wacht bij het Academiegebouw. Het is een fietsrace: een eigen fiets heb je nodig, de fietsenwinkel staat op je kaart.'] }),
-  A('h3-fiets', 'kop', 'Joop en de kromme trapper', { type: 'reis', to: 'de fietsenmaker aan de Rademarkt', at: [53.21538,6.57192], r: 200, scene: 'h3-fiets' }, { built: true, added: true, scenes: ['h3-fiets'], lead: ['T', 'Mijn fiets is krom na de race. Joop aan de Rademarkt maakte mijn eerste fiets: even langs?'] }),
+  A('h3-fiets', 'kop', 'Hidde en de kromme trapper', { type: 'reis', to: 'de fietsenmaker aan de Rademarkt', at: [53.21538,6.57192], r: 200, scene: 'h3-fiets' }, { built: true, added: true, scenes: ['h3-fiets'], lead: ['T', 'Mijn fiets is krom na de race. Hidde aan de Rademarkt maakte mijn eerste fiets: even langs?'] }),
   A('N10', 'kop', 'Een middag op het terras', { type: 'reis', to: 'de Grote Markt', at: [53.21860, 6.56760], r: 250, scene: 'N10' }, { built: true, mootAfter: 'T1', scenes: ['N10'], lead: ['A', 'Een terras aan de Grote Markt zoekt hulp voor één middag. Ik neem de bestellingen op, jij draagt. Niet kantelen.'] }),
   A('h3-kiezelweek', 'kop', 'De Kiezelweek, vijf jaar geleden', { type: 'reis', to: 'het Academiegebouw', at: [53.21912, 6.56318], r: 250, scene: 'h3-kiezelweek' }, { built: true, added: true, mootAfter: 'T1', scenes: ['h3-kiezelweek'], lead: ['A', 'Het Academiegebouw. Hier begon de Kiezelweek, vijf jaar geleden. Kom, ik laat zien hoe wij elkaar tegenkwamen.'] }),
   // gebied stad (#1383, 29-11): gewone dagen in de stad, elk met één nieuw bijfiguur dat vooraf of in de scène wordt voorgesteld; zonder beloning, met migratie (added: true)

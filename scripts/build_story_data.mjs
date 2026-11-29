@@ -95,7 +95,7 @@ export const SPEAKER_TABLE = {
   HAYO: sp('hayo', 'Hayo Prins'),
   // de stad als derde hoofdpersoon (gebied stad, #1383, 29-11): geen opnames (docs/verhaal/TTS-NIEUW-29-11-stad.md)
   KOOS: sp('koos', 'Koos Zijlema'),
-  JOOP: sp('joop', 'Joop Kuipers'),
+  HIDDE: sp('hidde', 'Hidde Stelling'),
   FLORIS: sp('floris', 'Floris Veltman'),
   BOELENS: sp('boelens', 'Mevrouw Boelens'),
   WIERSMA: sp('wiersma', 'Mevrouw Wiersma'),

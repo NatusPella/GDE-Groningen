@@ -7,7 +7,7 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Tot de s
 | Spreker | Rol | Voorstel stem | Toon |
 |---|---|---|---|
 | Koos Zijlema | visboer op de Vismarkt, weet alles en zegt niets | Rasalgethi | droog, kortaf, plat Gronings niveau 1 |
-| Joop Kuipers | fietsenmaker aan de Rademarkt, filosoof | Charon | rustig, standaard Nederlands |
+| Hidde Stelling | fietsenmaker aan de Rademarkt, filosoof | Charon | rustig, standaard Nederlands |
 | Floris Veltman | voorzitter borrelcommissie, dispuut Vrolijk Verzet | Schedar | plechtig, standaard Nederlands |
 | Mevrouw Boelens | conciërge van de Oosterpoort | Sulafat | streng en beslist, licht Gronings |
 | Mevrouw Wiersma | buurvrouw met het vergrootglas | Pulcherrima | nauwkeurig, droog, licht Gronings |
@@ -20,8 +20,8 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Tot de s
 | h3-koos#2 | Koos Zijlema | Koos Zijlema. Vis, veertig jaar. Wat mag het zijn? | droog, kortaf, onverstoorbaar |
 | h3-koos#3 | Tammo | Wie koopt de standplaatsen? | droog, kort |
 | h3-koos#4 | Koos Zijlema | Haring is vijf euro. | droog, kortaf, onverstoorbaar |
-| h3-koos#5 | Tessa | Dat is geen antwoord. | vlot, ad rem |
-| h3-koos#6 | Koos Zijlema | Het is een prijs. Een antwoord kost meer. | droog, kortaf, onverstoorbaar |
+| h3-koos#5 | Tessa | Ik vroeg iets anders. | vlot, ad rem |
+| h3-koos#6 | Koos Zijlema | Een antwoord kost meer. | droog, kortaf, onverstoorbaar |
 | h3-koos#7 | Koos Zijlema | Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel. | droog, kortaf, onverstoorbaar |
 | h3-koos#8 | Tammo | Eén stempel, één man. | droog, kort |
 | h3-koos#9 | Koos Zijlema | Ik zeg niks. Dat is acht euro, met de haring. | droog, kortaf, onverstoorbaar |
@@ -32,21 +32,21 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Tot de s
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3-fiets#1 | Tammo | Dit is Joop. Hij maakte mijn eerste fiets, toen ik acht was. | droog, kort |
-| h3-fiets#2 | Joop Kuipers | Joop Kuipers. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd. | rustig, filosofisch |
+| h3-fiets#1 | Tammo | Hidde. Hij maakte mijn eerste fiets. | droog, kort |
+| h3-fiets#2 | Hidde Stelling | Hidde Stelling. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd. | rustig, filosofisch |
 | h3-fiets#3 | Tessa | Hij reed de Kiezelrace. Wind tegen, beide kanten op. | vlot, ad rem |
-| h3-fiets#4 | Joop Kuipers | Dan is hij niet kapot. Dan is hij moe. | rustig, filosofisch |
-| h3-fiets#5 | Joop Kuipers | Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen. | rustig, filosofisch |
+| h3-fiets#4 | Hidde Stelling | Dan is hij niet kapot. Dan is hij moe. | rustig, filosofisch |
+| h3-fiets#5 | Hidde Stelling | Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen. | rustig, filosofisch |
 | h3-fiets#6 | Tammo | Dat zei je ook toen ik acht was. | droog, kort |
-| h3-fiets#7 | Joop Kuipers | Toen luisterde je niet. Nu wel. Dat is de reparatie. | rustig, filosofisch |
+| h3-fiets#7 | Hidde Stelling | Toen luisterde je niet. Nu wel. Dat is de reparatie. | rustig, filosofisch |
 | h3-fiets#8 | Tessa | Wat krijg je van ons? | vlot, ad rem |
-| h3-fiets#9 | Joop Kuipers | Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee. | rustig, filosofisch |
+| h3-fiets#9 | Hidde Stelling | Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee. | rustig, filosofisch |
 
 ## h3-borrel De borrelcommissie
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3-borrel#1 | Tessa | Sjoerd van de Kiezelcommissie zegt dat de studenten hier een borrel willen. Met eten. | vlot, ad rem |
+| h3-borrel#1 | Tessa | Sjoerd zegt dat de studenten hier een borrel willen. Met eten. | vlot, ad rem |
 | h3-borrel#2 | Floris Veltman | Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Verzet. Er is een agenda. | plechtig, bestuurlijk |
 | h3-borrel#3 | Tammo | Een agenda? Voor een borrel? | droog, kort |
 | h3-borrel#4 | Floris Veltman | Elke borrel heeft notulen. Punt vier van de vorige: het bier was lauw. Actiepunt: koeler. | plechtig, bestuurlijk |
@@ -62,7 +62,7 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Tot de s
 
 | Id | Spreker | Tekst | Toon |
 |---|---|---|---|
-| h3-concierge#1 | Tammo | Dit is mevrouw Boelens. Zij bepaalt wat hier hangt. Al sinds ik klein was. | droog, kort |
+| h3-concierge#1 | Tammo | Mevrouw Boelens. Die beslist hier. | droog, kort |
 | h3-concierge#2 | Mevrouw Boelens | Ik bepaal niks. Ik houd de orde. Wat is dit? | streng, beslist |
 | h3-concierge#3 | Tessa | Een affiche. Voor een eierbal. | vlot, ad rem |
 | h3-concierge#4 | Mevrouw Boelens | Zonder stempel hangt het niet. Dat is geen regel. Dat is orde. | streng, beslist |
@@ -82,13 +82,13 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Tot de s
 | h3-plantsoen#3 | Tessa | Je mag meer zeggen. | vlot, ad rem |
 | h3-plantsoen#4 | Tammo | Mooi park. | droog, kort |
 | h3-plantsoen#5 | Tessa | Wie is die vrouw met dat vergrootglas? | vlot, ad rem |
-| h3-plantsoen#6 | Tammo | Mevrouw Wiersma, de buurvrouw van de tiende. Ze ziet alles. | droog, kort |
+| h3-plantsoen#6 | Tammo | Mevrouw Wiersma. Tiende verdieping. Ziet alles. | droog, kort |
 | h3-plantsoen#7 | Mevrouw Wiersma | Eenentwintig. | nauwkeurig, droog |
 | h3-plantsoen#8 | Tammo | Pardon? | droog, kort |
 | h3-plantsoen#9 | Mevrouw Wiersma | Zoveel centimeter zaten jullie gisteren uit elkaar. Nu zeventien. Ik meet. | nauwkeurig, droog |
 | h3-plantsoen#10 | Tessa | Dat is vooruitgang. | vlot, ad rem |
 | h3-plantsoen#11 | Mevrouw Wiersma | Dat is een trend. Ik lees ook de bordjes. De ijskar bij de vijver is van de Commissie. | nauwkeurig, droog |
-| h3-plantsoen#12 | Tammo | Alles is van de stad. Behalve de plek voor ons. | droog, kort |
+| h3-plantsoen#12 | Tammo | Alles is van de stad. Behalve onze plek. | droog, kort |
 | h3-plantsoen#13 | Tessa | Nog even. | vlot, ad rem |
 
-Totaal: 54 regels in vijf scènes.
+Totaal: 54 regels in vijf scènes. Regels die toevallig al een opname hebben (bijvoorbeeld een korte antwoordzin van Tessa of Tammo) hoeven niet opnieuw: `node scripts/voice_coverage.mjs` zegt welke.

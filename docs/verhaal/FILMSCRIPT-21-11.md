@@ -224,17 +224,17 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Sjoerd, Tessa, Tammo
 - **M05.4** BUITEN – STAD, CAFÉ – DAG · Wind tegen, beide kanten op: herhaling · replay
   - praat: Sjoerd
-
-**Sequentie h3-fiets: Joop en de kromme trapper** (activiteit; speler-protagonist Tammo)
-
-- **h3-fiets** BUITEN – STAD, RADEMARKT – DAG · De fietsenmaker aan de Rademarkt · cutscene of gespeeld in de missie
-  - Naamkaart: JOOP KUIPERS bij zijn eerste regel.
-  - praat: Tammo, Joop Kuipers, Tessa
 - **O2** BINNEN – STAD, PADDEPOEL – NACHT · Ik draai je plaat · overgangsscène (BRIDGES)
   - nacht. Tammo ligt op de bank, de telefoon op zijn borst. Rikus belt vanuit de studio van Nachtstreek, zacht op de achtergrond een plaat.
   - praat: Rikus, Tammo
 - **R1.2** BUITEN – STAD – DAG · Nachtstreek, zondagavond · radio
   - praat: Rikus
+
+**Sequentie h3-fiets: Hidde en de kromme trapper** (activiteit; speler-protagonist Tammo)
+
+- **h3-fiets** BUITEN – STAD, RADEMARKT – DAG · De fietsenmaker aan de Rademarkt · cutscene of gespeeld in de missie
+  - Naamkaart: HIDDE STELLING bij zijn eerste regel.
+  - praat: Tammo, Hidde Stelling, Tessa
 
 **Sequentie N10: Een middag op het terras** (activiteit; speler-protagonist Tammo)
 
@@ -1329,7 +1329,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
 | Koos Zijlema | 1 |  |  |  |  |  |
-| Joop Kuipers | 1 |  |  |  |  |  |
+| Hidde Stelling | 1 |  |  |  |  |  |
 | Floris Veltman | 1 |  |  |  |  |  |
 | Mevrouw Boelens | 1 |  |  |  |  |  |
 | Mevrouw Wiersma | 1 |  |  |  |  |  |

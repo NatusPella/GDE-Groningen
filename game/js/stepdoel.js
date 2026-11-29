@@ -19,7 +19,7 @@ export const STEP_DOEL = Object.freeze({
   'h3-bert': 'Ga naar Bert op het dak bij het station',
   'h3-koos': 'Ga naar de visboer op de Vismarkt',
   'h3-fiets': 'Ga naar de fietsenmaker aan de Rademarkt',
-  'h3-borrel': 'Ga naar de borrelcommissie in het Ebbingekwartier',
+  'h3-borrel': 'Ga naar de borrelcommissie in Ebbinge',
   'h3-concierge': 'Ga naar het prikbord van de Oosterpoort',
   'h3-plantsoen': 'Ga naar het Noorderplantsoen',
   'h3-kiezelweek': 'Ga naar het Academiegebouw, waar het begon',
