@@ -29,8 +29,8 @@ export { sampleBusTrail, stepBusTrailerAngle, busTrailerPose, TRAILER_MAX_ANGLE 
 export { updateTrafficAI } from './vehicle/traffic.js';
 import { setBoatHost } from './vehicle/boatwater.js';
 import { DITCH, sweepGround, ditchEntrySpeed, ditchDragSpeed } from './vehicle/ditchsweep.js';
-import { ENTER_REACH, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findNearestVehicle } from './vehicle/enter.js';
-export { ENTER_REACH, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findNearestVehicle };
+import { ENTER_REACH, STILL_SPEED, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findBlockedVehicle, enterBlockReason, findNearestVehicle } from './vehicle/enter.js';
+export { ENTER_REACH, STILL_SPEED, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findBlockedVehicle, enterBlockReason, findNearestVehicle };
 export { spawnBoatOnWater, spawnPoliceBoatOnWater, bargesPerWater, manageBoatPopulation, isShip, setVaarNet, getVaarNet, TOUR_TRIP_MAX, boatInTheWay, BOAT_SWEEP_DIST, updateBoatAI } from './vehicle/boatwater.js';
 import { kiesWrakkenVoorOpruimen } from './wrakopruim.js';
 import { inPassage } from './collision.js';

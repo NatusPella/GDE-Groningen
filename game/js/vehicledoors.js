@@ -173,6 +173,29 @@ export function deurBijSpeler(v, x, y, bereik = DEUR_BEREIK) {
   return best;
 }
 
+// 29-11 (instappen): de ruime variant voor wie al binnen de instapzone van de romp staat
+// (findEnterableVehicle). Bij een deur: die deur. Staat de speler bij de neus, de bumper of op een
+// flank zonder deur, dan telt de dichtstbijzijnde instapdeur in plaats van "loop naar een deur"
+// (dode zones bij bumper en achterklep). null alleen zonder logische deuren.
+export function instapDeurRuim(v, x, y) {
+  const strak = deurBijSpeler(v, x, y);
+  if (strak) return strak;
+  const defs = doorsFor(v);
+  if (!defs.length || !v.model) return null;
+  const vx = v.x || 0, vy = v.y || 0;
+  const c = Math.cos(v.angle || 0), s = Math.sin(v.angle || 0);
+  const dx = x - vx, dy = y - vy;
+  const lx = dx * c + dy * s, lz = dy * c - dx * s;
+  let best = null;
+  for (const d of defs) {
+    if (!d.seat || !d.side) continue;
+    const px = d.x * v.model.len, pz = d.side * (v.model.wid / 2 + DEUR_STAP);
+    const afstand = Math.hypot(lx - px, lz - pz);
+    if (!best || afstand < best.afstand) best = { deur: d, rol: d.seat, x: vx + c * px - s * pz, y: vy + s * px + c * pz, afstand };
+  }
+  return best;
+}
+
 // Heeft dit voertuig een deur waar iemand door naar binnen kan (#459)? Kap, kofferbak
 // en laadklep tellen niet mee; een fiets, step, boot of quad heeft er geen.
 export function heeftInstapdeur(v) {
