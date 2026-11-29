@@ -121,7 +121,9 @@ function buildingOfMarker(m) {
     const d = distToRing(m.x, m.y, b.pts[0][0] === b.pts[b.pts.length - 1][0] && b.pts[0][1] === b.pts[b.pts.length - 1][1] ? b.pts.slice(0, -1) : b.pts);
     if (d < bd) { const rec = planOf(b); if (rec.ok && rec.plan.kind !== 'woning' && (!m.country || countryShopFits(m.type, rec.plan))) { bd = d; best = b; } } // a country door: the nearest building of the right kind
   }
-  markerBuilding.set(m, best);
+  // only a hit is kept: a building whose facade is not drawn yet is skipped above, and a cached "none" made the counter of such a shop
+  // sell the generic product for the rest of the session (29-11: the dealer's workshop sold windscreen fluid)
+  if (best) markerBuilding.set(m, best);
   return best;
 }
 const hasCounter = (plan) => plan.layout.use.some((u) => ['kopen', 'bestellen', 'balie', 'kappen'].includes(u.id));

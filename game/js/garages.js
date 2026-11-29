@@ -735,7 +735,8 @@ export function buildGarageMesh3D(site) {
       box(g, PUMP, px, 0.8, z, 0.9, 1.6, 0.6);
       box(g, LAMP, px, 1.25, z + site.pumpSide * 0.31, 0.5, 0.3, 0.02);
     }
-    box(g, DOOR, 0.5 + 2.4, 1.6, z + site.pumpSide * 0.9, 0.16, 3.2, 0.16);
+    // the canopy (5 x 2.2 m, x from -2 to 3) stood on one post at one corner and hung in the air: a post under each end, on the outer edge
+    for (const px of [-1.9, 2.9]) box(g, DOOR, px, 1.6, z + site.pumpSide * 0.9, 0.16, 3.2, 0.16);
   }
   if (site.loket) addLoketMesh(g, site.loket);
   const gz = world && world.map.spawnZ ? world.map.spawnZ(site.x, site.y) : 0;
