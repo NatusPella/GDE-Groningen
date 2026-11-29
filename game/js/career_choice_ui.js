@@ -214,7 +214,7 @@ export function injectCareerChoiceStyles() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(12, 20, 14, 0.75);
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 75%, transparent);
   opacity: 1;
   transition: opacity 0.3s ease;
 }
@@ -223,7 +223,7 @@ export function injectCareerChoiceStyles() {
   background: var(--ds-bg, #f5efe0);
   border: 3px solid var(--ds-rand, #1d1b17);
   border-radius: 12px;
-  box-shadow: 8px 8px 0 rgba(29, 27, 23, 0.6);
+  box-shadow: 8px 8px 0 var(--ds-c-ink-inkt);
   padding: 32px;
   max-width: 560px;
   width: calc(100% - 48px);
@@ -266,19 +266,19 @@ export function injectCareerChoiceStyles() {
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
-  box-shadow: 4px 4px 0 rgba(29, 27, 23, 0.4);
+  box-shadow: 4px 4px 0 var(--ds-c-ink-inkt);
 }
 
 .career-choice-btn:hover {
   background: var(--ds-primair-hover, #ffd633);
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 rgba(29, 27, 23, 0.4);
+  box-shadow: 6px 6px 0 var(--ds-c-ink-inkt);
 }
 
 .career-choice-btn:active {
   background: var(--ds-primair-druk, #e0b000);
   transform: translate(0, 0);
-  box-shadow: 2px 2px 0 rgba(29, 27, 23, 0.4);
+  box-shadow: 2px 2px 0 var(--ds-c-ink-inkt);
 }
 
 .career-choice-btn:focus {

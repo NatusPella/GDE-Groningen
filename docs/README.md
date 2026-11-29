@@ -303,6 +303,9 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [AUDIO-CUTSCENEMIX-28-11.md](<AUDIO-CUTSCENEMIX-28-11.md>) | De muziek onder spraak in cutscenes: meting van de eerste 30 minuten, de regels (ducking, stand per scène, stings in de stilte), de test en wat niet beluisterd is. |
 | [GELUID-EERSTE-HALFUUR-29-11.md](<GELUID-EERSTE-HALFUUR-29-11.md>) | Meting van het geluid van het eerste halfuur (319 stemregels, cutscenemix, ambient): luidheid nieuw tegenover oud, duren, bevindingen en wat niet beluisterd is. |
 | [GEWONE-DAGEN-29-11.md](<GEWONE-DAGEN-29-11.md>) | Gewone dagen, flashbacks en stadsreacties (#1370, #1371): wat er is, de regels die de test bewaakt, Samen spelen en wat nog niet af is. |
+| [LOOPBAAN-KEUZE.md](<LOOPBAAN-KEUZE.md>) | Loopbaan-keuzemomenten: ontwerp, data-laag en keuzekaart (verder, dieper of later), met wat nog niet is aangesloten. |
+| [LOOPBAAN-KEUZE-EINDRAPPORT-29-11.md](<LOOPBAAN-KEUZE-EINDRAPPORT-29-11.md>) | Eindrapport van de eerste bouwronde van de loopbaan-keuzemomenten. |
+| [LOOPBAAN-KEUZE-STATUS-29-11.md](<LOOPBAAN-KEUZE-STATUS-29-11.md>) | Stand en vervolgstappen voor de koppeling van de keuzemomenten aan story.js en het Overzicht. |
 | [OPENING-DUBBEL-29-11.md](<OPENING-DUBBEL-29-11.md>) | Waarom de opening dubbel speelde en de stem werd afgekapt: tijdlijn voor en na, oorzaken, reparaties en wat niet beluisterd is. |
 | [AUDIO-BUDGET-28-11.md](<AUDIO-BUDGET-28-11.md>) | Audio-opslag en laadbudget: gemeten stand (299 MB, 4.896 stemclips), doorrekening naar 40 en 80 uur, budgetten voor web, installatie en laadlast, en de uitkomst (mp3-terugval op het web tot ca. 53 uur). |
 | [VERFIJNING-22-11-AUDIO.md](<VERFIJNING-22-11-AUDIO.md>) | Verfijnronde geluid, muziek en radio: de randgevallen in de zuivere audiomodules, wat er is vastgezet en wat bewust niet. |
