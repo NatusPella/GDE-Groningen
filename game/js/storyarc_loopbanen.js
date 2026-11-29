@@ -20,7 +20,7 @@ const WINSUM = { to: 'de bushalte in Winsum', at: [53.33306, 6.51619], r: 400 };
 const PERRON = { to: 'perron 1 van Station Groningen', at: [53.21113, 6.56436], r: 250 };
 const STEIGER = { to: 'de rondvaartsteiger bij de Diepenring', at: [53.2126, 6.5671], r: 300 };
 const HAVEN = { to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300 };
-const SLUIS = { to: 'de sluis bij Zoutkamp', at: [53.33435, 6.29323], r: 300 };
+const SLUIS = { to: 'de sluis bij Zoutkamp', at: [53.33435, 6.29310], r: 300 }; // 29-11: 9 m naar het westen, de weg langs de sluis: het oude punt lag in het waterstuk van vaarnet_fixes (gat), de reis zette de groep in het water
 const ERF = { to: 'het erf bij Siddeburen', at: [53.24336, 6.86586], r: 200 };
 const EUROBORG = { to: 'de Euroborg', at: [53.20526, 6.58856], r: 300 };
 

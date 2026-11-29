@@ -71,5 +71,13 @@ export async function collectWaterWaypoints(W) {
   // --- races
   const RP = await import('../../game/js/regattaplas.js');
   RP.plasBaan().forEach((t, i) => add({ src: 'regatta Hoornse Plas', name: `ton ${i + 1}`, x: t.x, y: t.y, radius: 20, kind: 'dinghy', role: 'doel', minClear: 20 }));
+  // --- story arrival goals at a quay, harbour or jetty (type 'reis'): the party lands on a dry spot beside the water
+  const { STEPS } = await import('../../game/js/storyarc_nieuw.js');
+  for (const st of STEPS) {
+    const g = st.goal;
+    if (!g || g.type !== 'reis' || !Array.isArray(g.at)) continue;
+    const [x, y] = wgsToWorld(g.at[0], g.at[1]);
+    rows.push({ src: `verhaal ${st.id}`, name: g.to, x, y, radius: g.r || 300, role: 'oever', waterNaam: /steiger|haven|kade|sluis|veer|pont|dijk|water/i.test(g.to || ''), kind: 'sloep', dock: false, minClear: 0 });
+  }
   return rows;
 }

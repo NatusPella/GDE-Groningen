@@ -427,7 +427,7 @@ export const STEPS = [
     lead: ['A', 'Wiebe Hazenberg vaart de rondvaart op de Diepenring, maar vandaag zit hij op de steiger. Noor zegt dat er veertig toeristen komen. Kom je?'] }),
   A('Z2', 'romp', 'De Drie Zusters', { type: 'reis', to: 'de kade bij het Rustpunt', at: [53.23975, 6.56735], r: 300, scene: 'Z2' }, { built: true, added: true, scenes: ['Z2'], unlocks: 'binnenvaart',
     lead: ['T', 'Wiebes vriend Lammert heeft een binnenvaartschip aan het Van Starkenborghkanaal. Hij zoekt een week een schipper. Ik zei: misschien.'] }),
-  A('Z3', 'romp', 'Wachten bij de sluis', { type: 'reis', to: 'de sluis bij Zoutkamp', at: [53.33435, 6.29323], r: 300, scene: 'Z3' }, { built: true, added: true, scenes: ['Z3'],
+  A('Z3', 'romp', 'Wachten bij de sluis', { type: 'reis', to: 'de sluis bij Zoutkamp', at: [53.33435, 6.29310], r: 300, scene: 'Z3' }, { built: true, added: true, scenes: ['Z3'],
     lead: ['A', 'Lammert zegt dat je een sluis niet zonder Dina door komt. Ze zit in het sluiswachtershuisje bij Zoutkamp en wacht. Dat doet ze goed.'] }),
   A('h8-rubberboot', 'romp', 'Stuurboord en bakboord', { type: 'reis', to: 'de haven van Zoutkamp', at: [53.3377, 6.2986], r: 300, scene: 'h8-rubberboot' }, { built: true, added: true, scenes: ['h8-rubberboot'], lead: ['T', 'Klaas vindt dat we na gisteren eerst moeten leren sturen. Zoutkamp, zijn rubberboot, vroeg in de ochtend.'] }),
   // --- H9 De lucht (28-11): de traumaheli, de ballon, het graan
