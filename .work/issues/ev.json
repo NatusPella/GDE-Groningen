@@ -1,0 +1,2507 @@
+{
+ "57": {
+  "main": [
+   "dddf8aca1\tPages-proefbouw 21-11: controlescript voor headless Chrome, rapport en beelden (Refs #57, ",
+   "cc5220b7a\tWebserver: --prefix= voor een Pages-achtig sub-pad en meer MIME-types (Refs #57)"
+  ],
+  "br": []
+ },
+ "59": {
+  "main": [],
+  "br": []
+ },
+ "60": {
+  "main": [
+   "b5a1a5273\tIARC/leeftijd/Steam: PvP-rij en Online PvP-categorie toegevoegd (#60, #64, #454)",
+   "1f692f48f\tDocs voorbereiding publiceren: Steam-checklist 24-10, IARC en leeftijd (openbare sessies),",
+   "cf35b51f2\tCHANGELOG: controller in het spel hersteld, Samen spelen met pad, indelingskeuze, hulpmidd",
+   "8e3ea6943\tIARC-antwoorden en LEEFTIJD: Samen spelen staat in 0.38, nieuwe rijen (beroving, AI-inhoud",
+   "4b1494371\tIARC-antwoorden: Samen spelen, internet/CDN en codecontrole in de tabellen zelf (Refs #60)",
+   "8968b4ae3\tIARC-aanvulling voor samen spelen (Refs #60)",
+   "afbd6d472\tIARC-antwoorden klaar om te plakken (Refs #60)"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "62": {
+  "main": [
+   "51588c290\tPubliceren: thuispaden uit scripts, vals alarm token in publish_check (Refs #62, #83)",
+   "cf35b51f2\tCHANGELOG: controller in het spel hersteld, Samen spelen met pad, indelingskeuze, hulpmidd",
+   "3a8ad2e1a\tPubliceren: audio_herkomst.mjs (elke stemclip gelogd met Gemini, 20 nummers), LICENTIES en",
+   "0d0065e8f\tPubliceren: thuispaden uit zes scripts en MOBIEL-RAPPORT (GDE_LOCKS, standaard ~/gde-locks",
+   "813c779c8\tPubliceren: merkenregister met bron en beoordeling per naam, merkenregister_check, secrets",
+   "a7577738a\tPubliceren: 1.0-plan, invulblad voor de eigenaar, muziekproduct-invultabel, checklist bijg",
+   "202407ecd\tTemplates voor rechtenmeldingen, PR-controles en CONTRIBUTING-aanvulling (Refs #62)",
+   "d766077d8\tPublicatiecheck: scripts/publish_check.mjs met test (Refs #37, #62, #83)",
+   "6f50bf4e9\tAHN/PDOK en padel-, golf- en horeca-bronnen in NOTICE, credits en LICENTIES; herkomst gelu",
+   "02598946a\tMerkenregister en tekstaudit op 0 bevindingen (Refs #62)",
+   "5824dc089\tPubliceren voorbereiden: secrets-scan vastgelegd, dependabot.yml (Refs #62, Refs #83)",
+   "d6a962a31\tMerkencheck GDE: registers niet bevraagbaar, zoeklijst (Refs #62)"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "63": {
+  "main": [
+   "d75f55577\tTrailer-controle: zin over het oude pakket gecorrigeerd (Refs #63)",
+   "c39b1397c\tTrailers: provinciekaart, streekvluchten, minigames, cijferoverlays uit het cijferblad, ka",
+   "438975e64\tTrailers: opnames op de nieuwste main, nieuwe controle en uploadpakket-teksten (Refs #63)",
+   "7971db4ba\tTrailers: beweegbare brug, samen-spelen-opname, UI-opnames zonder wereld, kleurfix voor bi",
+   "c14e355e5\tTrailers: verhaalplan, uploadpakket-script, samen-spelen-opname, controle op sample-piek (",
+   "8d7f5e21b\tTrailer: verhaal- en gameplayclips, bijschriftensporen, planbouwers, fix zijbestandsnaam (",
+   "09b98855e\tTrailer: verhaalclips (echte filmpjes), ambiance-effecten, montagefix voor de duur van het",
+   "d9713880e\tTrailer: clipscripts voor de gameplaytrailer, voorbeeldmodus, rijden zonder verkeer in de ",
+   "3e2764108\tTrailer: camerarigs, bijschriften en titelkaart in het spel, stemcatalogus (Refs #63)",
+   "130f1766f\tTrailer: montage, audiomix, beeldcontrole en contactbladen (Refs #63)",
+   "10ad02eff\tTrailer: opnamemodus met vaste tijdstap (--clip), clipbibliotheek, audiocontrole en muziek",
+   "ee09194be\tDocs: pakketpad zonder gebruikersnaam (Refs #63)",
+   "a5eae59e5\tYouTube-uploadpakket (#63): opnamescript met gameplay- en verhaalcut, slot en build-map, v",
+   "a5eae59e5\tYouTube-uploadpakket (#63): opnamescript met gameplay- en verhaalcut, slot en build-map, v",
+   "3eea6bfb5\tTrailer: ontbrekende stemclips vervangen, Jelle-camera boven de brugleuning, Escapade ramm",
+   "1fe1cdeed\tKanaalafbeeldingen: avatar en banner als SVG met exportscript (Refs #63)",
+   "a2311f2df\tYouTube-voorbereiding: opnamescript voor teaser en hoofdtrailer, kaarten, thumbnail, metad",
+   "f61132511\tTrailer script v2 after three reviews (Refs #63)",
+   "a8094f4ae\tTrailer script for the new story (teaser and main trailer, spoiler-free) (Refs #63)"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2",
+   "trailers-2026-11-06"
+  ]
+ },
+ "64": {
+  "main": [
+   "b5a1a5273\tIARC/leeftijd/Steam: PvP-rij en Online PvP-categorie toegevoegd (#60, #64, #454)",
+   "1f692f48f\tDocs voorbereiding publiceren: Steam-checklist 24-10, IARC en leeftijd (openbare sessies),",
+   "ce90ca6f1\tSteam: docs/STEAM-CHECKLIST.md (klaar/open/eigenaar), README en test; changelog voor de kl",
+   "5b7bf0d18\tDeck: tekst onder 12 px in contactscherm en kraakkaart naar 12 px; steam_test bewaakt dat ",
+   "20ade3be6\tSteam: overlay-schakelaars achter --steam-overlay, zonder Steamworks-bibliotheek (Refs #64",
+   "4245c46fd\tSteam: make-build-vdf vult de ids in, proefrun van copy-builds, voorstel-API-namen die een",
+   "771f59535\tSteam-winkelpagina: 187 prestaties, geen merknamen, geweldregel en samen spelen kloppen me",
+   "685dd2f26\tSteam: Deck-profiel (deck.js, isSteamDeck, eerste-startstandaarden), docs/STEAM-KLAAR.md e",
+   "41cfafdbe\tSteam: generator voor Steam Input-actiesets en prestatietabel (leeg), uit controls.js en a"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "65": {
+  "main": [
+   "a3c9ac723\tPLAN-1.0: stand met #363 (Refs #65)",
+   "3a8ad2e1a\tPubliceren: audio_herkomst.mjs (elke stemclip gelogd met Gemini, 20 nummers), LICENTIES en",
+   "a7577738a\tPubliceren: 1.0-plan, invulblad voor de eigenaar, muziekproduct-invultabel, checklist bijg"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "72": {
+  "main": [
+   "2244c2b88\tMerken #72: generieke disclaimer, oude namen eruit, credits voor iedereen",
+   "d6d2c7f89\tSocial preview (1280x640) uit in-game render, één disclaimer in README, NOTICE en Over-sch",
+   "a7577738a\tPubliceren: 1.0-plan, invulblad voor de eigenaar, muziekproduct-invultabel, checklist bijg",
+   "50f7ed64f\tVoorstel social preview en websitetekst (Refs #72)",
+   "30a41c1cf\tPrivacy- en credits-doc, SECURITY.md noemt samen spelen (Refs #37, #72)"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "83": {
+  "main": [
+   "1f692f48f\tDocs voorbereiding publiceren: Steam-checklist 24-10, IARC en leeftijd (openbare sessies),",
+   "51588c290\tPubliceren: thuispaden uit scripts, vals alarm token in publish_check (Refs #62, #83)",
+   "cf35b51f2\tCHANGELOG: controller in het spel hersteld, Samen spelen met pad, indelingskeuze, hulpmidd",
+   "3a8ad2e1a\tPubliceren: audio_herkomst.mjs (elke stemclip gelogd met Gemini, 20 nummers), LICENTIES en",
+   "0d0065e8f\tPubliceren: thuispaden uit zes scripts en MOBIEL-RAPPORT (GDE_LOCKS, standaard ~/gde-locks",
+   "4eb87d652\tMerge origin/main in s1-voorbereiding: coöp-testbank van main behouden, thuispaden ook in ",
+   "5b6bc03ca\tPublicatiecheck groen: thuispaden van de eigenaar uit scripts en docs (GDE_LOCKS, homedir)",
+   "813c779c8\tPubliceren: merkenregister met bron en beoordeling per naam, merkenregister_check, secrets",
+   "a7577738a\tPubliceren: 1.0-plan, invulblad voor de eigenaar, muziekproduct-invultabel, checklist bijg",
+   "6575ca691\tPublicatiechecklist met eigenaarsbeslissingen (Refs #83)",
+   "d766077d8\tPublicatiecheck: scripts/publish_check.mjs met test (Refs #37, #62, #83)",
+   "d449848fd\tREADME-sectie Spelen en bouwen, publiceerstand, echte voornaam uit speltestdoc (Refs #83, ",
+   "5824dc089\tPubliceren voorbereiden: secrets-scan vastgelegd, dependabot.yml (Refs #62, Refs #83)",
+   "1d4060d19\tMerge docs cleanup (#83)",
+   "bee0fc368\tPubliceren: checklist naar issue #83, docs samengevoegd tot een korte PUBLICEREN.md (Refs ",
+   "bee0fc368\tPubliceren: checklist naar issue #83, docs samengevoegd tot een korte PUBLICEREN.md (Refs "
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "116": {
+  "main": [
+   "e1d7ab611\tDocs: hertest-triage van 485 issues met werklijst van 30 (Refs #116)",
+   "30d566543\tQA: feature_smoke.mjs, speelchecks per nieuwe functie met screenshots (Refs #116)",
+   "8b93565ee\tMerge main in w7-playtest (Refs #116)",
+   "ff3e7bd64\tFix: aanhalingstekens in skip-hint-CSS (story.js) en ?preview in de vlaggentabel (Refs #11",
+   "54c617b20\tMerge main in w7-playtest (Refs #116)",
+   "5c39d7a12\tTestmenu (?testmenu, F10): alle devvlaggen met uitleg en snelkoppelingen naar testsituatie",
+   "0dca55ed8\tAGENTS.md: #116 is the playtest issue",
+   "a572b658d\tRelease: mention collaborators in the notes and notify via issue #116"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "353": {
+  "main": [],
+  "br": []
+ },
+ "357": {
+  "main": [
+   "9fbd523ef\tDocs en backlog na de TTS-ronde: achterstandsdoc, opnamelijst, runbook, dialectnalezing me",
+   "5cc4548f3\tGronings: 167 lichte spreektekstjes voor Tammo, Rikus en drie NPC's, door een agent geschr",
+   "04884d1c5\tSamenvoegen TTS: 642 van de 1450 verhaalregels hebben een stem; spraak-ADR wordt 0019 naas",
+   "b7c36c014\tGronings: ook de 144 regels van de bijfiguren erbij, 572 concepten totaal (Refs #462, #357",
+   "0998fab2e\tGronings: 428 concepten voor de regels zonder spreektekst, klaar voor nalezing (Refs #462,"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "358": {
+  "main": [],
+  "br": []
+ },
+ "735": {
+  "main": [
+   "b90cc3314\tTTS-ronde: 1 clip erbij met de nieuwe nabewerking, 252 open; plof uit een oude clip (Refs ",
+   "4430164db\tRuis-einde en plof ook uit 95 andere clips (eigen scan van het hele corps), drempel voor d",
+   "412f3702d\tRuis-einde en pop-begin weg uit 134 bestaande clips (voice_tailfix en pop-blok), manifest-",
+   "c76006a8d\tRuisstoot en plof van de TTS: voice_tailfix.py (detectie, fix, scan), in tts_lines.py op d",
+   "60c0c3b51\tTTS-ronde: nog 3 clips erbij, 253 open (Refs #735)",
+   "67a9a3c57\tTTS-ronde: 5 clips erbij, nog 256 open (Refs #735)",
+   "4ec983267\tTTS-ronde: 5 clips erbij, nog 261 open (Refs #735)",
+   "64e3cf43b\tTTS-ronde: 6 clips erbij, nog 266 open (Refs #735)",
+   "91eaff80d\tTTS-ronde: 6 clips erbij, nog 272 open (Refs #735)",
+   "684ed32d8\tTTS-ronde: 6 clips erbij, nog 278 open (Refs #735)",
+   "4c370534e\tTTS-ronde: 6 clips erbij, nog 284 open (Refs #735)",
+   "516834349\tTTS-ronde: 6 clips erbij, nog 290 open (Refs #735)",
+   "5c3587597\tTTS-ronde: 6 clips erbij, nog 296 open (Refs #735)",
+   "5a4829502\tTTS-ronde: 1 clip erbij (29 in totaal), allowlist 'wacht op opname' ververst, 302 open; ma",
+   "c01269670\tSamenvoegen TTS-tak: registratie, alias, Groningse spreektekst, keuzevraag-stem; 303 opnam",
+   "ccd635e86\tTTS-ronde: 28 clips in totaal, gateway nog in cooldown; 303 sleutels op de allowlist 'wach",
+   "3ed7264e2\tSample-piek van de Geesje-clip rechtgezet (-1,5 dB, zelfde mp3-instellingen) (Refs #735)",
+   "5a4cab111\tTTS-ronde hervatten: cooldown van de gateway afwachten (N seconden plus 10), kleine logbat",
+   "9fbd523ef\tDocs en backlog na de TTS-ronde: achterstandsdoc, opnamelijst, runbook, dialectnalezing me",
+   "c50fb9039\tTTS-ronde 21-11, eerste deel: 24 clips (Rikus 3, Tammo en Tessa doelregels van de zout- en",
+   "1ceb1e27b\tKeuzegesprekken: de vraag van de gesprekspartner klinkt als er een opname is (Refs #735)",
+   "5cc4548f3\tGronings: 167 lichte spreektekstjes voor Tammo, Rikus en drie NPC's, door een agent geschr",
+   "9ecd3994c\tStemregistratie: doelregels, keuzevragen en terugkeervignetten van de nieuwe missies in vo",
+   "4cf3d113f\tDocs: stand van de opnames bijgewerkt (Geesje, Rotor Roelf en Tessa zijn ingesproken), ver",
+   "12280c47a\tTTS-achterstand 21-11: voice_backlog.mjs en rapport met de spreekregels zonder stem buiten",
+   "4622f0268\tTests: stemlookup-audit op de echte tellingen (1394 verhaalregels, 1283 tabelregels na M06",
+   "7277a5a9c\tTTS: 30 clips opgenomen (Geesje 18, Rotor Roelf 2, Tessa 10), herkomst in tts.json, story-",
+   "0507bbd00\tGronings: lichte spreektekst voor de 20 regels van Geesje en Rotor Roelf, twee afgeleide w",
+   "c5c5d7361\tGoal-ronde: koudstart- en warmup-fixes, eigenaarsactielijst, #735-formulier en meetharnas",
+   "c5c5d7361\tGoal-ronde: koudstart- en warmup-fixes, eigenaarsactielijst, #735-formulier en meetharnas",
+   "24bb934b7\t#735: de 20 open Groningse spreekteksten als menselijke keuzelijst",
+   "377e4c7fb\tTTS #735: tellingen, dialectregister en runbook na de opname ronde",
+   "38af16cb1\tTTS #735: 560 ontbrekende stemregels ingesproken",
+   "69147a8e5\tTTS #735: de zeventien sprekers in CAST; lijst, runbook en stemkeuze bijgewerkt",
+   "dbd006b70\tTTS #735: definitieve opnamelijst, generator en een-commando-runbook",
+   "3bee96514\tDocs #704/#735/#450: intocht-epic, opnameronde en serverhosting",
+   "0c6e665ed\tGroene basis na merge: changelog, TTS-teller, veroverd-moment, besturingsteksten"
+  ],
+  "br": [
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2",
+   "w689-tts-litellm"
+  ]
+ },
+ "804": {
+  "main": [
+   "0e70da93a\tPerf #804: boerderijwereld meldt oogstklare velden twee keer per seconde in plaats van elk",
+   "d71c5a68f\tPerf #804: simhud vergelijkt een JSON-vingerafdruk van het model in plaats van de hele HTM",
+   "770a39d5d\tPerf #804: heavy wegen krijgen rust tussen twee bouwbeurten (roadHeavyGate), geen hitchree",
+   "b01676a0c\tPerf #804: hudcards columnOpts leest de layout hooguit 4x per seconde, niet elk frame",
+   "9a9db3513\tPerf #804: SFX-opnames lui decoderen (alleen korte klanken bij de start, rest bij eerste v",
+   "9cacc0539\t#804: green-chunk-warm-up gemeten en teruggedraaid (geen winst); restpost gedocumenteerd",
+   "a29be6b82\tMerge pull request #843 from NatusPella/dsh-bf6610a1-1f51",
+   "7b119e2b3\tPerf: guard op CPU na de run en Electron tijdens de run (Refs #804)",
+   "ae1fc24d3\tTest: routewand-parsing uit perf-marks (Refs #804)",
+   "ebc3a1155\tPerf: threadCpu-object herstellen zodat alle route-marks tellen (Refs #804)",
+   "37fe376e1\tPerf: routewand in seconden i.p.v. milliseconden (Refs #804)",
+   "26221ebe2\tPerf: wandklok op route-marks i.p.v. processtart (Refs #804)",
+   "424b0b20b\tDocs: ongeldige meetpogingen 13-11 vastgelegd (Refs #804)",
+   "23d856e9d\tPerf: wandklok telt alleen routes met frames (Refs #804)",
+   "35f6ed83e\tDocs: PARTIAL-runs tellen niet voor de norm (Refs #804)",
+   "28c72a6d9\tPerf: PARTIAL-runs als ongeldig markeren (Refs #804)",
+   "9885d07d6\tPerf: wandklok-guard voor beïnvloede runs (Refs #804)",
+   "50d48ff33\tDocs: HUD-, minimap- en gebouwmetingen vastgelegd (Refs #804)",
+   "615ffa78c\tPerf: submarks voor gebouwen-streaming (Refs #804)",
+   "5ec5a810d\tPerf: HUD-submarks en kostbewuste minimap-verversing (Refs #804)",
+   "77936841e\tTest: scalar segDist gelijk aan de array-API (Refs #804)",
+   "44f176cdd\tPerf: segDist zonder array-allocatie in de hete bouw-lus (Refs #804)",
+   "fca29b862\tDocs: meting op 0.60.6 vastgelegd (Refs #804)",
+   "91fb64a07\tDocs: A/B routegraaf-debounce op a7 (Refs #804)",
+   "4acfb6a9d\tDocs: profiel en routegraaf-debounce vastgelegd (Refs #804)",
+   "b61fadd6a\tTest: routegraaf-debounce als pure regel (Refs #804)",
+   "e2e98bbe0\tPerf: routegraaf herbouwt pas als de lagen stil zijn (Refs #804)",
+   "bc02c4759\tPerf: belaste runs herkenbaar maken (Refs #804)",
+   "1052747d9\t#804: koudstart-profiel, canvas-cache en harde perf-stagecheck",
+   "76c8d8b4a\t#804: schone hermeting op Electron 45 (p95 33 ms, benchmark 46,7 fps)",
+   "600f77aae\tPrestatie: batch-gereedheid wacht niet-blokkerend op shaderlinks",
+   "c16d38c41\t#804: routing-graaf-experiment gedocumenteerd en teruggedraaid",
+   "2b325c7dd\t#804: CPU-profiel a7/spoor (top-5, render/wereldupdate-verdeling)",
+   "48e52db0b\t#804: eindmeting 0.60.6 op schone machine (hitchprobe + benchmark)",
+   "ad211b2b4\tVerhaal én performance: trailer-montage terug als opening, met vangnet",
+   "e9014e828\tMerge branch 'dsh-cine-oud': opening terug naar de gescripte scène",
+   "56fc488f0\t#804: shaderlink-guard niet-blokkerend (geen 1,5 s freeze)",
+   "1b3e5b610\t#804: straatmeubel-streamer begrensd op twee tegels per beurt",
+   "bcb52781f\t#804: submarks voor wegopbouw en cityprops; meting wijst setRoadNetwork en restfase aan",
+   "357871615\tRonde 4: #800 diensten/PvP/regatta/CTP, #804 heavy-weg-uitstel, #828 mobiel landschap, #82",
+   "357871615\tRonde 4: #800 diensten/PvP/regatta/CTP, #804 heavy-weg-uitstel, #828 mobiel landschap, #82",
+   "61e980bbc\tRonde 3: #800 alle activiteiten op de stand, #804 traffic-budget/frame-pacing, mobiele chi",
+   "49782b7c2\tMaus-ronde 2: #800 moeilijkheid, #804 meting, #825 verkenning, #826 mobiel, #809 kleuren/f",
+   "49782b7c2\tMaus-ronde 2: #800 moeilijkheid, #804 meting, #825 verkenning, #826 mobiel, #809 kleuren/f",
+   "51bab932a\t#804: meetverslag road-cap (voor/na) en nieuwe top-5",
+   "ba82d2f4b\t#804: harde per-frame cap op de wegopbouw tegen de 0,9-1,7 s road-hitch",
+   "520d24dae\tOpruimen en restgevallen #797/#798, plus null-guards uit de #804-meting",
+   "cb961e881\tPerf: losse metingen overslaan in de norm en latentie-route opt-in (Refs #804, #806)",
+   "1c3e20ec5\tPerf: norm gebruikt p95 en max uit de meting (Refs #804)",
+   "04a1e2171\tPerf: norm-check op bewaarde metingen (Refs #804)"
+  ],
+  "br": [
+   "backup-dsh-10",
+   "backup-dsh-11",
+   "backup-dsh-12",
+   "backup-dsh-6",
+   "backup-dsh-7",
+   "backup-dsh-8",
+   "backup-dsh-9",
+   "dependabot/npm_and_yarn/desktop/electron-45.2.2"
+  ]
+ },
+ "833": {
+  "main": [
+   "44b4d5fcd\tTest: #497-grens van scene3d gelijk aan de andere bewakers (4500) (#833)",
+   "44b4d5fcd\tTest: #497-grens van scene3d gelijk aan de andere bewakers (4500) (#833)",
+   "18e90f3df\tMerge branch 'dsh-3eb76637-75e5': voertuiginterieurs op LODs en een eerste-persooncamera (",
+   "18e90f3df\tMerge branch 'dsh-3eb76637-75e5': voertuiginterieurs op LODs en een eerste-persooncamera (",
+   "18e90f3df\tMerge branch 'dsh-3eb76637-75e5': voertuiginterieurs op LODs en een eerste-persooncamera (",
+   "18e90f3df\tMerge branch 'dsh-3eb76637-75e5': voertuiginterieurs op LODs en een eerste-persooncamera (",
+   "5a73886eb\tDocs: interieurs voor alle voertuigfamilies (#847)",
+   "74c3c5d84\tQA: beeldronde en metingen voertuiginterieurs en eerste persoon (#833)",
+   "74c3c5d84\tQA: beeldronde en metingen voertuiginterieurs en eerste persoon (#833)",
+   "07459737c\tEerste-persooncamera: camYaw-uitzondering en basislijn (#833)",
+   "07459737c\tEerste-persooncamera: camYaw-uitzondering en basislijn (#833)",
+   "d398f883c\tEerste-persoon-glue naar firstpersoncam.js; scene3d.js weer onder de #497-grens (#833)",
+   "d398f883c\tEerste-persoon-glue naar firstpersoncam.js; scene3d.js weer onder de #497-grens (#833)",
+   "48f74b973\tDocs: eerste persoon en interieur-LOD's (#833)",
+   "48f74b973\tDocs: eerste persoon en interieur-LOD's (#833)",
+   "e47b0f4bb\tInterieurtest meet de binnenkooi, de bus en de klassen (#833)",
+   "e47b0f4bb\tInterieurtest meet de binnenkooi, de bus en de klassen (#833)",
+   "8c96d30b8\tSpelmenu-test kent de nieuwe optie eerste persoon (#833)",
+   "8c96d30b8\tSpelmenu-test kent de nieuwe optie eerste persoon (#833)",
+   "c017268bd\tEerste persoon kijkt bij instappen recht vooruit (#833)",
+   "c017268bd\tEerste persoon kijkt bij instappen recht vooruit (#833)",
+   "2cc4e5c05\tTest voor eerste persoon en de kosten van het interieur (#833)",
+   "2cc4e5c05\tTest voor eerste persoon en de kosten van het interieur (#833)",
+   "dcabdc768\tInterieur van de eigen auto als een samengevoegde geometrie (#833)",
+   "dcabdc768\tInterieur van de eigen auto als een samengevoegde geometrie (#833)",
+   "818022ced\tEerste persoon op C; BINNENIN blijft via de filmcamera (#833)",
+   "818022ced\tEerste persoon op C; BINNENIN blijft via de filmcamera (#833)",
+   "e7600676a\tEerste persoon: stand en speelcamera te voet en in het voertuig (#833)",
+   "e7600676a\tEerste persoon: stand en speelcamera te voet en in het voertuig (#833)",
+   "9ba837ad8\t#833: binnenhuid voor de buspassagiersruimte op lod 0",
+   "9ba837ad8\t#833: binnenhuid voor de buspassagiersruimte op lod 0",
+   "23cd2c133\t#833: reviewpunten LOD's (INT_R-alias, botcheck, testcommentaar)",
+   "23cd2c133\t#833: reviewpunten LOD's (INT_R-alias, botcheck, testcommentaar)",
+   "bdd0561fb\t#833: buspassagiersruimte op drie afstanden (LOD)",
+   "bdd0561fb\t#833: buspassagiersruimte op drie afstanden (LOD)",
+   "57ce197d9\t#833: cabines op drie afstanden (LOD) voor auto's en bestelbussen",
+   "57ce197d9\t#833: cabines op drie afstanden (LOD) voor auto's en bestelbussen"
+  ],
+  "br": []
+ },
+ "844": {
+  "main": [
+   "bc87cdc47\tActiviteiten: het dierenboek als verzamelrij",
+   "bc87cdc47\tActiviteiten: het dierenboek als verzamelrij",
+   "6063384fd\tActiviteiten: het evenement van vandaag als Te-doen-rij",
+   "6063384fd\tActiviteiten: het evenement van vandaag als Te-doen-rij",
+   "439f3a158\tChangelog: de menu-ronde onder 0.65.0, en twee tekstfouten eruit",
+   "b19cbfa4c\tActiviteiten: het uitkijkpunt als echte Te-doen-rij",
+   "e81a73b14\tIntegratie: tellingen, kanalen en testverwachtingen na samenvoegen (#832, #844, #845, #846",
+   "e81a73b14\tIntegratie: tellingen, kanalen en testverwachtingen na samenvoegen (#832, #844, #845, #846",
+   "a4aa494e4\tMerge branch 'w61-832-eerbetoon': eerbetoon aan Beppe en navigatie-afronding (#832, #844)",
+   "8e0aa57c9\tNavigatie: Beppe-hint pas buiten de verhaalroute; changelog bijgewerkt (#832, #844)",
+   "8e0aa57c9\tNavigatie: Beppe-hint pas buiten de verhaalroute; changelog bijgewerkt (#832, #844)",
+   "8e0aa57c9\tNavigatie: Beppe-hint pas buiten de verhaalroute; changelog bijgewerkt (#832, #844)",
+   "c0f5a42fb\tNavigatie: Begin hier sluit later- en slotdoelen uit (#844)",
+   "c0f5a42fb\tNavigatie: Begin hier sluit later- en slotdoelen uit (#844)",
+   "c0f5a42fb\tNavigatie: Begin hier sluit later- en slotdoelen uit (#844)"
+  ],
+  "br": []
+ },
+ "846": {
+  "main": [
+   "e81a73b14\tIntegratie: tellingen, kanalen en testverwachtingen na samenvoegen (#832, #844, #845, #846",
+   "e81a73b14\tIntegratie: tellingen, kanalen en testverwachtingen na samenvoegen (#832, #844, #845, #846",
+   "5727f8b61\tMerge branch 'w61-845-846-loopbanen': tussenstukken en loopbanenlaag (#845, #846)",
+   "ea7f3977f\tDocs: kanalen, Steam-bestanden en tellingen bijgewerkt (#846)",
+   "ea7f3977f\tDocs: kanalen, Steam-bestanden en tellingen bijgewerkt (#846)",
+   "d6ef0ea52\tLoopbanen: eerste klus, kaarten, prestatie, titel en Te-doen (#846)",
+   "d6ef0ea52\tLoopbanen: eerste klus, kaarten, prestatie, titel en Te-doen (#846)"
+  ],
+  "br": []
+ },
+ "882": {
+  "main": [
+   "b82feb915\tTaxirit: het ritpad snijdt geen gebouwen meer (spline gecontroleerd tegen voetafdrukken en",
+   "04ddb88d2\tTaxi als reisoptie: staat er altijd, en is uitgeschakeld met een reden in gewone taal (te ",
+   "9b9d20031\tWorld-eigenaar: baseline en register bijgewerkt voor de nieuwe schrijvers van 20-11 (Refs ",
+   "9b7e90939\tCamerakeuze taxirit in beeld: vier camera's (cabine, achter, filmisch, van boven) op 1920x",
+   "eb59aba9a\tTaxi- en treinrit: camerakeuze met C of Y (cabine, achter, filmisch, van boven), bewaard i",
+   "5ca701395\tTaxirit: de cabine staat er vanaf het eerste beeld en na de tijdsprong (verborgen speler b",
+   "5e7adb254\tTaxirit: de motor van de taxi klinkt gedempt van binnen, toonhoogte en niveau volgen de sn",
+   "53314d8ac\tTaxi- en treinrit: lichtere cabine, hogere kijkhoek, stuur en handen draaien mee, camera-s",
+   "69ea3a9f2\tDocs: status per bevinding in de review van 20-11 (Refs #882 #955)",
+   "41d7c1f76\tVerhaal: het menu sluit pas als de opening opnieuw kan starten, anders blijft het open met",
+   "b0b804c76\tSkûtsje: het finishbeeld wordt ook geruimd als de wereld wisselt of de klok terugloopt (Re",
+   "31983aca6\tTaxirit: na een beroving onderweg landt de speler toch op de bestemming en betaalt wat hij",
+   "3e256cc7f\tAchtervolging: een tankwagen voor een rood licht telt pas als vastgelopen als de speler di",
+   "f9c06ef03\tRit: de cabine bleef weg na de tijdsprong (de taxi stond ver van de speler, meshes worden ",
+   "71839eae1\tRit: beeldcheck in Electron: cabine met chauffeur en meter, treinraam vanaf het vertrek, l",
+   "be6b1615f\tRit: chauffeur zichtbaar bij een blik naar links, meter naar de passagier gedraaid, lichte",
+   "e2afa97db\tRit: eigen taxicabine van Gele Gans (chauffeur, meter, ruiten), treinraam en landing op he",
+   "88e9da318\tTaxirit: de camera zit op de bijrijdersstoel in plaats van achter de voorstoel, plus beeld",
+   "bd19c56b4\tMeerijden: een echte taxi- en treinrit door de echte wereld in plaats van een plaatje (#88"
+  ],
+  "br": []
+ },
+ "915": {
+  "main": [],
+  "br": []
+ },
+ "917": {
+  "main": [
+   "c46c367ca\tChangelog: afnemerpin, getal na uitstappen, klimpauze, luifels (Refs #1005 #958 #917)",
+   "bfef5ec9f\tLuifels: dubbele omtrekken overslaan en de hoogteverschuiving ook op de plek baseren, tege",
+   "701997d21\tWereld: brugaudit over alle 2994 tegels (scripts/world/bridge_gaps_audit.mjs); een autoweg",
+   "e9e462bfc\tDocs: ZFIGHT-METING.md in de index (Refs #917)",
+   "baaba87f4\tDocs: z-fight-meting in de index en de regel in de changelog zonder genderwoorden (Refs #9",
+   "a3f169e90\tDocs: z-fight-meting met dieptestap, positieve controle en uitkomst per plek (Refs #917, #",
+   "19885df84\tQA: z-fight-meting met near-varianten, positieve controle (platen 6 en 20 mm uit elkaar), ",
+   "267176fee\tCamera: near-vlak groeit mee met de vrije ruimte onder de camera (helikopter tot 2,5 m), b",
+   "2c18f12e2\tReviewfase 0.65: drie blokkerende bevindingen gerepareerd"
+  ],
+  "br": []
+ },
+ "919": {
+  "main": [
+   "ae0e827c3\tDocs: changelog en wereldaudit na de wereldrest-filters (#1045, #919)",
+   "17c3a65aa\tBruggen: korte verhoogde dekken krijgen een pijler in het midden; bridge_support_test en b",
+   "e50df7967\tBeelden: Thesingerweg na de fix (speler op de weg over het water, niet in het water) en de",
+   "d08ee08aa\tQA: plek_beeld kan op een andere spelklok (--klok=23) voor nachtbeelden van plekken (Refs ",
+   "57a50f1fa\tQA: brug_beeld kan op een andere spelklok (--klok=23: bruggen 's nachts, #919) (Refs #919)",
+   "57a50f1fa\tQA: brug_beeld kan op een andere spelklok (--klok=23: bruggen 's nachts, #919) (Refs #919)",
+   "a3f169e90\tDocs: z-fight-meting met dieptestap, positieve controle en uitkomst per plek (Refs #917, #",
+   "267176fee\tCamera: near-vlak groeit mee met de vrije ruimte onder de camera (helikopter tot 2,5 m), b",
+   "88e9da318\tTaxirit: de camera zit op de bijrijdersstoel in plaats van achter de voorstoel, plus beeld",
+   "efe17dd8a\tBruggen: de hele-provincietest erbij (#919)",
+   "eac684740\tBruggen: de hele provincie getest, niet één plek",
+   "eac684740\tBruggen: de hele provincie getest, niet één plek",
+   "eac684740\tBruggen: de hele provincie getest, niet één plek"
+  ],
+  "br": []
+ },
+ "922": {
+  "main": [
+   "ac58e47ca\tLive bussen als USP: Live of Rooster op de kaart, rustige melding bij de eerste live bus, "
+  ],
+  "br": []
+ },
+ "926": {
+  "main": [
+   "9b7e90939\tCamerakeuze taxirit in beeld: vier camera's (cabine, achter, filmisch, van boven) op 1920x",
+   "eb59aba9a\tTaxi- en treinrit: camerakeuze met C of Y (cabine, achter, filmisch, van boven), bewaard i",
+   "5ca701395\tTaxirit: de cabine staat er vanaf het eerste beeld en na de tijdsprong (verborgen speler b",
+   "53314d8ac\tTaxi- en treinrit: lichtere cabine, hogere kijkhoek, stuur en handen draaien mee, camera-s",
+   "71839eae1\tRit: beeldcheck in Electron: cabine met chauffeur en meter, treinraam vanaf het vertrek, l",
+   "be6b1615f\tRit: chauffeur zichtbaar bij een blik naar links, meter naar de passagier gedraaid, lichte",
+   "e2afa97db\tRit: eigen taxicabine van Gele Gans (chauffeur, meter, ruiten), treinraam en landing op he",
+   "88e9da318\tTaxirit: de camera zit op de bijrijdersstoel in plaats van achter de voorstoel, plus beeld",
+   "bd19c56b4\tMeerijden: een echte taxi- en treinrit door de echte wereld in plaats van een plaatje (#88"
+  ],
+  "br": []
+ },
+ "943": {
+  "main": [
+   "1fb9d708a\tFirst person (#943): viewmodel met overlay zonder dieptetest, houding per wapenklasse, idl"
+  ],
+  "br": []
+ },
+ "944": {
+  "main": [],
+  "br": []
+ },
+ "950": {
+  "main": [
+   "2ab7107ca\tTest: de accountmanager van Wiebelwerk speelt in alle M18-scenes in het kantoorset (Refs #"
+  ],
+  "br": []
+ },
+ "952": {
+  "main": [
+   "a6f59e90e\tMinimap: label met schild en aantal eenheden plus ster en gezochtniveau (x van 5), 13 px, ",
+   "c8c9fe5aa\tTest: mapstyle_test importeert baseDimOverlay (stond al in de kaartfix, de import ontbrak)",
+   "b680a1e99\tMinimap: legenda-tooltip bij de politie-ring, changelog. Refs #952",
+   "a42f23048\tKaart: terugval voor canvas zonder filter (Safari) en een grens op de ontdekkingscache. Re",
+   "4b484b836\tLeesnorm: 13 px voor menu en HUD, 12 px harde ondergrens; relatieve groottes krijgen een v",
+   "3afc888c0\tMinimap: rustige cadans als de kaart stilstaat, kosten 10% i.p.v. 1/16; GPS onthoudt de st"
+  ],
+  "br": []
+ },
+ "953": {
+  "main": [
+   "1b9fda99f\tBourtange: vijf vaarnet-waterstukken op droge wal weg, drie dammen tegen terugkomst (Refs ",
+   "296ff30b2\tDoc: stand van de open bugs en wensen op 20-11 voor 0.64.0, met Bourtange-meting van de va",
+   "1cef972fe\tBourtange: de bolwerkplekken liggen op de wal (niet in de vaarnet-waterstukken of op een b"
+  ],
+  "br": []
+ },
+ "955": {
+  "main": [
+   "bdaa3acca\tDuivenspot: een compacte kaartenstapel met prioriteit en automatisch wegvallen (#955)",
+   "676007eb7\tM15 Laag over het graan: opening, radio-beats, sleutelmoment, landing en nasleep rond Kist",
+   "407b6b26a\tM08 Fatbikes ontwijken: golven, ontweek-teller, raakgrens met herstart, tempo en koerier-b",
+   "b4c846329\tDocs en changelog: AAA-auditkaarten akte 3 en 4, stand en eerlijke lijst van wat niet in b",
+   "0e1293b77\tAAA akte 3 en 4: openingsbeeld, tussenbeats, nasleep, vijf nieuwe aankleedplannen en drie ",
+   "1b852e3c7\tHernoem missiebeats naar missionbeats (codetaal Engels, ADR 0027) (Refs #955)",
+   "0d7014bdd\tBijbanen: ritueel ook voor verhuizing, vracht en veerdienst; auditkaarten akte 5, 6 en bij",
+   "1b2b3195b\tAAA akte 1 en 2: meer aankleding (M04, M10, M11), auditkaarten in docs/MISSIE-AAA-AKTE1-2.",
+   "304d04ac0\tFinale: slotakkoord en nasleep na afloop van M26 en M30 (slotSting, nasleep) #955",
+   "b6b4e710e\tAAA akte 1 en 2: tussen-beats en nasleep per missie, aankleding bij start en doel, wachtcl",
+   "a890eaa21\tFinale: slotfeest bij de Fjord Frituur (M30), groot slotbeeld na de poort en de uitslag va",
+   "e572783a0\tBijbanen: begin- en eindritueel, klantpraatjes en zichtbare reeksbonus (taxi, bus, lijn, b",
+   "3ac4f54a8\tA1: de marker van de bietenoogst wijst naar Hoogkerk zolang de baan op de terugvalplek sta",
+   "4907192c3\tCutscenes: beeld uit het echte spel (98 stills, 8 in docs/beeld-20-11/cutscenes), applaus ",
+   "e50df7967\tBeelden: Thesingerweg na de fix (speler op de weg over het water, niet in het water) en de",
+   "28c2869aa\tDoc: M28 was een harnasgevolg (aankleding staat er), A1 open met uitleg; beeldscript A1 ze",
+   "78ec30963\tDoc: beeldrun AAA-aankleding derde ronde (M22, M10, M08, M27, M16, M15, M19, M20, M23-M25,",
+   "ba63ef1ec\tFix: de kroegkamer mag altijd in een gebouw staan (kroeg is een gebouw); test voor kroeg e",
+   "cec8b965f\tFix: de kroegtoast van M16 mag in het gebouw van de kroeg staan (de kamer paste buiten noo",
+   "67a00dc41\tHertest-triage: derde ronde (Garage met de D-pad, M05, M06, M15, #850, #930, #933, #969) m",
+   "13e76f8f9\tDoc: wat in beeld is gezien en de les over de camerahoek (Refs #955 #956)",
+   "3ee9875b1\tCutscenes: sjablonen kijken standaard van opzij (de gesprekspartner staat recht voor het g",
+   "6370c1910\tCutscenes: M01.intro track-in op Berend vanaf de zijkant, vrij van het duo (in beeld gezie",
+   "1a8e7fd8f\tCutscenes: romp en hoofd van de clips draaien de goede kant op (z > 0 is achterover, in be",
+   "1e6258519\tDoc: audit en ontwerp cutscene-animatie (20-11), animatie-audit en prestatiemeting (Refs #",
+   "155968415\tCutscenes: ongebruikte exports van poseclips niet exporteren (Refs #955 #956)",
+   "b71fc0ec2\tCutscenes: slot van M30 (iedereen juicht bij Aanvallen, langzame zoom op Tessa) en regiesj",
+   "f00bd91b5\tCutscenes: Sien en de kat in akte 6 (M27.2, M28, M29) krijgen kat-clips en knielende hoofd",
+   "36a14c8d4\tDoc: changelog en COOP-GAST voor de gebaren en regiesjablonen; nadenken houdt niet langer ",
+   "d7e3653f5\tCutscenes: automatische gebaren bij elke regel (cuegestures.js: vraag, uitroep, aarzeling,",
+   "a9f4ef1ce\tCutscenes: regiesjablonen (cineshots.js: tweeshot, shot-reverse-shot, close-up, track-in, ",
+   "eaa9fd8d7\tCutscenes: opening (straat, keuken, verhuisdag) krijgt pose-clips voor handen en hoofd; co",
+   "34f74790d\tQA: hertest_beeld krijgt kerk (#930), politie2 (#933) en touchvlieg (#850, --formaat --tou",
+   "51f66da6e\tCutscenes: pose-clipsysteem met 42 gebaren en 11 kat-clips, cue anim: <clip> in cutscript,",
+   "f8940fdcc\tM15: de landingshint zegt niet meer 'gas eraf' (de kist valt dan voor de strook); menselij",
+   "99252b034\tM05 Wind tegen: de regelkaart noemt de sprint met Shift; zonder sprint (7 m/s) tegen rival",
+   "701997d21\tWereld: brugaudit over alle 2994 tegels (scripts/world/bridge_gaps_audit.mjs); een autoweg",
+   "6747ea307\tDoc: gedeeltelijke audit op wegen zonder brug (44% van de tegels) en de open punten (Refs ",
+   "da4789374\tDoc: de verdachte weg bij M14 ingetrokken (meetfout: de natte punten lagen 7 m naast de ha",
+   "e3ee507e0\tFix: kring en wachtfiguur bij grote hold-straal (M27) blijven klein; Elf Bruggenrace telt ",
+   "526defa97\tM02: de regelkaart noemt Garage Knalpot bij Spuit & Klaar; doorloop: vervolg met gezien/ge",
+   "88e1cb202\tDoc: doorloop bijgewerkt met M15, M20 en M30 en een aanbeveling voor een audit op wegen zo",
+   "c5ec0a9d4\tM17: etappelimieten en totaaltijd ruim genoeg voor de sloep (eerste etappe 107 s bij 105 s",
+   "42ac7f2ec\tChangelog: vier vastlopers uit de proefspeler-doorloop (M20, M18, M30, M13) (Refs #955)",
+   "8c7d6567b\tM30: de gemeten bolwerken in een verzameling (BOURTANGE_RAUW) in plaats van een object in ",
+   "fd8f79791\tDoc: proefspeler-doorloop van het hele verhaal op 20-11 (per missie gehaald, geskipt of ni",
+   "4e4c6f165\tHertest-triage: beeldrun akte 4 t/m 6, Elf Bruggenrace en de nog niet bekeken top-30 (per ",
+   "8e9215bc7\tM18: beeld van het logboek in de serverkamer na het verplaatsen van de ingang (Refs #955)",
+   "d36b8cc42\tM30: bolwerk 1 en 3 blijven op hun gemeten plek (roadSpot schoof ze 36 m en 30 m naar het ",
+   "56f04ba11\tChangelog: missie-aankleding op het droge, perron bij Stoom (Refs #955 #963)",
+   "8c5dfcdcd\tQA: akte45_beeld (missies stap voor stap met vrije camera, water- en gebouwcontrole van de",
+   "a7ad1b611\tWachtstap: de kring ligt op het brugdek als de speler daar staat, niet op het water eronde",
+   "20a115d82\tSpelbot: bij 'Het is een fietsrace. Kom op je eigen fiets.' pakt de bot een vrije fiets in",
+   "957b1c7ef\tAankleding: onderdelen op water of in een gebouw schuiven naar het doel of vervallen (M30 ",
+   "e819a9666\tM19: het perron met reizigers blijft staan tijdens de instapstap (de eerste stap was door ",
+   "75bf2e5e5\tTest: kabelrol-straal (regex gerepareerd) (Refs #955)",
+   "2cd6c52a8\tM13: de kabelrollen van de containerterminal kregen het hele rolobject als straal (twee Na",
+   "315ac3c18\tM20: beeld van de nieuwe noordwal (nadering vanaf de westwal en de houdring met confetti) ",
+   "9604c7b22\tM18: serverkamer en uitgang aan de ingangskant van het pand (de serverkamer lag 23 m achte",
+   "d61a32507\tSpelbot: in de sloep van M17 toetert de bot (H) bij de bruggen, zoals de prompt zegt (Refs",
+   "025e3fdc4\tSpelbot: hud.prompt leest de nieuwe wereldprompt (.hud-prompts), zodat de bot bij een wink",
+   "084e1a1e3\tSpelbot: bij een prompt 'Houd E ingedrukt' houdt de bot de toets vast in plaats van te tik",
+   "69ea3a9f2\tDocs: status per bevinding in de review van 20-11 (Refs #882 #955)",
+   "41d7c1f76\tVerhaal: het menu sluit pas als de opening opnieuw kan starten, anders blijft het open met",
+   "b0b804c76\tSkûtsje: het finishbeeld wordt ook geruimd als de wereld wisselt of de klok terugloopt (Re",
+   "31983aca6\tTaxirit: na een beroving onderweg landt de speler toch op de bestemming en betaalt wat hij",
+   "3e256cc7f\tAchtervolging: een tankwagen voor een rood licht telt pas als vastgelopen als de speler di",
+   "9eaf14bf8\tAAA: test, changelog en Stand-rijen voor akte 6 en de bijbanen (Refs #955 #956 #963)",
+   "43390ee76\tAAA bijbanen: regelkaart bij de eerste diensten en een sting per ronde; bruggenrace met pu",
+   "d90b359d7\tAAA akte 6: kaarten, stings, wachtfiguren en aankleding voor M27 tot M30 (wisselwoning, er",
+   "a30271855\tSpelbot: GDE_ELECTRON_FLAGS geeft extra Electron-vlaggen mee (--no-sandbox --in-process-gp",
+   "a2d4bd713\tM20: de noordwal ligt op de oever aan de kant van de westwal (76 m lopen in plaats van 790",
+   "ac850a489\tAAA: test, changelog en Stand-rijen voor de aankleding zonder nieuwe assets (Refs #955 #95",
+   "d05b324cb\tAAA: binnenset kruitkelder voor de drie deurstappen (M20) en de aankomst met treinhoorn en",
+   "c077425df\tAAA: weegbrug en kippende oplegger bij de bietenhoop (A1) (Refs #955)",
+   "9d2215591\tAAA: eierkratten achterop (M09), afstandsmeter bij de limo (M10) en Oma Trijntje als figuu",
+   "9d49fa68e\tBot: het vluchtlogboek noemt de wind en de koers (voor de landing van M15) (Refs #955)",
+   "8bd3fea60\tChangelog: M19 instappen, M11 rubberboot (Refs #955)",
+   "0034336db\tQA: meting955 m20wal (loop- en HUD-route naar de noordwal, kaartje water/land) en beelden ",
+   "1482dd0ff\tQA: meting955 m19board (instappen bij de museumtrein, de automaat en de speler op het doel",
+   "b286febdb\tFix: 'Stap in de rubberboot van Klaas' (M11) telt pas als je in de boot zit (Refs #955)",
+   "d3a276224\tFix: een geblokkeerde kaartautomaat neemt het instappen in de museumtrein van M19 niet mee",
+   "0cc1fc3d3\tChangelog: M09 trekker, M19 perron, M26 spandoek (Refs #955)",
+   "ecdb63a15\tFix: het perron van M19 staat langs het spoor (niet dwars erop) en het spandoek van het pl",
+   "7f463164e\tFix: een scène die een voertuig als prop neerzet tekent het echte missievoertuig van dezel",
+   "8660f59e7\tBot: de landingsplaatser mikt op het spoor over de grond (zomerbries tot 7 m/s); M15 landd",
+   "2403621f2\tBot: run.mjs geeft deurPunt door aan de pagina (de eerste proefrun gaf 'Bd.deurPunt is not",
+   "08febe820\tQA: meting955 forceert een vastloper (--m07vast=1) en toont de stap erna (Refs #955)",
+   "20b8ca6ec\tQA: meting955 (M07-spoor van de tankwagen, M09 deuren en prompt, M15 E-afstand en NaN-scan",
+   "b52cac66e\tBot: bij een auto, bus of trekker naar het instappunt van de deur lopen en daar pas E druk",
+   "578f3463c\tFix: de vluchtdienst eet de E niet meer op bij Roelfiens vliegtuig in M15 (Refs #955)",
+   "a36b1ffe8\tFix: een vastgelopen tankwagen (M07) telt na 12 s als gestopt in plaats van de jacht uit t",
+   "fdea1c3dd\tQA: beelden akte 2 en 3 (regelkaarten, wachtfiguur, publiek, toast) en vliegtuigdiagnose i",
+   "208ba4966\tQA: beeldscripts akte 2 en 3 bereiken de echte stappen (complete i.p.v. skipStage, A1 via ",
+   "b206aa93f\tDocs: stand van akte 4 en 5 in het upgradeplan en de changelog (Refs #955, #956, #963)",
+   "e5de60eb1\tAAA akte 4 en 5: kaarten, stings, wachtfiguren, perron en plein voor M17 tot M26 (Refs #95",
+   "d97800097\tFix: eierstoot-melding stond buiten updateEggs in missions.js (Refs #955)",
+   "1b019ee45\tAAA akte 3: haken in BOUWSTENEN en het beeldscript voor M13, M15 en M16 (Refs #955)",
+   "be51f0d3d\tAAA akte 2: kaarten, stings, wachtfiguren en publiek voor M07 tot M11, de skûtsje-sprint e",
+   "ba33c8d3c\tQA: akte1_beeld neemt sleutelbeelden van M01 tot M06 in het echte spel (Refs #955)",
+   "f765a06db\tAAA akte 1: M03 wachtrij van zes, M02 garagekaart en hulpaanbod, M04 fotokaart, stings op ",
+   "f8e2a02ae\tAAA akte 1: M05 start/finish/publiek/startlicht/finishcamera/stings en M01 stuntarena, bei",
+   "36a2a100d\tDocs: AAA-upgradeplan voor alle missies (rubriek, scores, bouwstenen, uitvoeringsplan) (Re"
+  ],
+  "br": []
+ },
+ "956": {
+  "main": [
+   "a405e91cb\tBinnenmissies: pure test op bereikbaarheid en kamercamera, beats en nasleep voor Inpakken ",
+   "1b2b3195b\tAAA akte 1 en 2: meer aankleding (M04, M10, M11), auditkaarten in docs/MISSIE-AAA-AKTE1-2.",
+   "b37c583dc\tworld_eigenaar: missions.js mag de binnenset-camera zetten (cameraOverride, #956); basisli",
+   "7c90f5f1d\tBinnenmissies echt binnen: clearzone, kamercamera, plek zoeken, binnenplek, pan-budget, da",
+   "cca1cecb7\tM20: de kruitkelder mag in een gebouw staan, zodat hij in Bourtange echt bouwt (Refs #956)",
+   "1f53d0376\tM27: de inpakstappen spelen in de binnenset woonkamer met Willemien (Refs #956)",
+   "4907192c3\tCutscenes: beeld uit het echte spel (98 stills, 8 in docs/beeld-20-11/cutscenes), applaus ",
+   "78ec30963\tDoc: beeldrun AAA-aankleding derde ronde (M22, M10, M08, M27, M16, M15, M19, M20, M23-M25,",
+   "13e76f8f9\tDoc: wat in beeld is gezien en de les over de camerahoek (Refs #955 #956)",
+   "3ee9875b1\tCutscenes: sjablonen kijken standaard van opzij (de gesprekspartner staat recht voor het g",
+   "6370c1910\tCutscenes: M01.intro track-in op Berend vanaf de zijkant, vrij van het duo (in beeld gezie",
+   "1a8e7fd8f\tCutscenes: romp en hoofd van de clips draaien de goede kant op (z > 0 is achterover, in be",
+   "1e6258519\tDoc: audit en ontwerp cutscene-animatie (20-11), animatie-audit en prestatiemeting (Refs #",
+   "155968415\tCutscenes: ongebruikte exports van poseclips niet exporteren (Refs #955 #956)",
+   "b71fc0ec2\tCutscenes: slot van M30 (iedereen juicht bij Aanvallen, langzame zoom op Tessa) en regiesj",
+   "f00bd91b5\tCutscenes: Sien en de kat in akte 6 (M27.2, M28, M29) krijgen kat-clips en knielende hoofd",
+   "36a14c8d4\tDoc: changelog en COOP-GAST voor de gebaren en regiesjablonen; nadenken houdt niet langer ",
+   "d7e3653f5\tCutscenes: automatische gebaren bij elke regel (cuegestures.js: vraag, uitroep, aarzeling,",
+   "a9f4ef1ce\tCutscenes: regiesjablonen (cineshots.js: tweeshot, shot-reverse-shot, close-up, track-in, ",
+   "eaa9fd8d7\tCutscenes: opening (straat, keuken, verhuisdag) krijgt pose-clips voor handen en hoofd; co",
+   "51f66da6e\tCutscenes: pose-clipsysteem met 42 gebaren en 11 kat-clips, cue anim: <clip> in cutscript,",
+   "4e4c6f165\tHertest-triage: beeldrun akte 4 t/m 6, Elf Bruggenrace en de nog niet bekeken top-30 (per ",
+   "8c5dfcdcd\tQA: akte45_beeld (missies stap voor stap met vrije camera, water- en gebouwcontrole van de",
+   "9eaf14bf8\tAAA: test, changelog en Stand-rijen voor akte 6 en de bijbanen (Refs #955 #956 #963)",
+   "d90b359d7\tAAA akte 6: kaarten, stings, wachtfiguren en aankleding voor M27 tot M30 (wisselwoning, er",
+   "ac850a489\tAAA: test, changelog en Stand-rijen voor de aankleding zonder nieuwe assets (Refs #955 #95",
+   "d05b324cb\tAAA: binnenset kruitkelder voor de drie deurstappen (M20) en de aankomst met treinhoorn en",
+   "b206aa93f\tDocs: stand van akte 4 en 5 in het upgradeplan en de changelog (Refs #955, #956, #963)",
+   "e5de60eb1\tAAA akte 4 en 5: kaarten, stings, wachtfiguren, perron en plein voor M17 tot M26 (Refs #95",
+   "d29c6fd13\tAAA akte 3: M13 kade en wachtfiguren, M15 poortkaart en landingspubliek, M12 koeien, M14 r",
+   "be51f0d3d\tAAA akte 2: kaarten, stings, wachtfiguren en publiek voor M07 tot M11, de skûtsje-sprint e",
+   "f765a06db\tAAA akte 1: M03 wachtrij van zes, M02 garagekaart en hulpaanbod, M04 fotokaart, stings op ",
+   "36a2a100d\tDocs: AAA-upgradeplan voor alle missies (rubriek, scores, bouwstenen, uitvoeringsplan) (Re"
+  ],
+  "br": []
+ },
+ "958": {
+  "main": [
+   "c46c367ca\tChangelog: afnemerpin, getal na uitstappen, klimpauze, luifels (Refs #1005 #958 #917)",
+   "6ff778f18\tZwemmen: na het uit het water klimmen loop je 0,7 s niet direct het water weer in (wissele",
+   "53eba64b7\tzwemklim_wereld_audit telt ook wat de oude regel vond (#958)",
+   "112649af4\tKlimmen op balen en vaste kisten (#959); klimplek uit het water gekeurd tegen muren, hekke"
+  ],
+  "br": []
+ },
+ "959": {
+  "main": [
+   "bd6a3bd4f\tKlimmen #959: de hooibalen op de erven zijn te beklimmen (planBaleAhead, hop in pushOutOfP",
+   "bd6a3bd4f\tKlimmen #959: de hooibalen op de erven zijn te beklimmen (planBaleAhead, hop in pushOutOfP",
+   "112649af4\tKlimmen op balen en vaste kisten (#959); klimplek uit het water gekeurd tegen muren, hekke"
+  ],
+  "br": []
+ },
+ "962": {
+  "main": [
+   "1af9102bc\tQTE: bakronde volgt de stand, audit per missie, changelog, COOP-GAST en UITLEG-MET-ICONEN ",
+   "0f8561d2d\tQuicktime-stand Normaal/Makkelijk/Overslaan: qte.js, stagetiming en heist volgen hem, prom",
+   "df90c7a55\tQTE: de fierljep (M20) en de wagons (M21) zijn een gebaar zonder naald; tests (Refs #962)",
+   "d29c6fd13\tAAA akte 3: M13 kade en wachtfiguren, M15 poortkaart en landingspubliek, M12 koeien, M14 r",
+   "c627d5419\tAAA akte 1: M06 kraakstappen als korte nooit-falende handelingen met regelkaart en stings ",
+   "36a2a100d\tDocs: AAA-upgradeplan voor alle missies (rubriek, scores, bouwstenen, uitvoeringsplan) (Re"
+  ],
+  "br": []
+ },
+ "963": {
+  "main": [
+   "b4c846329\tDocs en changelog: AAA-auditkaarten akte 3 en 4, stand en eerlijke lijst van wat niet in b",
+   "0e1293b77\tAAA akte 3 en 4: openingsbeeld, tussenbeats, nasleep, vijf nieuwe aankleedplannen en drie ",
+   "0d7014bdd\tBijbanen: ritueel ook voor verhuizing, vracht en veerdienst; auditkaarten akte 5, 6 en bij",
+   "1b2b3195b\tAAA akte 1 en 2: meer aankleding (M04, M10, M11), auditkaarten in docs/MISSIE-AAA-AKTE1-2.",
+   "b6b4e710e\tAAA akte 1 en 2: tussen-beats en nasleep per missie, aankleding bij start en doel, wachtcl",
+   "78ec30963\tDoc: beeldrun AAA-aankleding derde ronde (M22, M10, M08, M27, M16, M15, M19, M20, M23-M25,",
+   "f4a4d6f31\tWachtkring leest de speler via players.js en de uitlegsleutel van de boerderij staat in st",
+   "4e4c6f165\tHertest-triage: beeldrun akte 4 t/m 6, Elf Bruggenrace en de nog niet bekeken top-30 (per ",
+   "56f04ba11\tChangelog: missie-aankleding op het droge, perron bij Stoom (Refs #955 #963)",
+   "8c5dfcdcd\tQA: akte45_beeld (missies stap voor stap met vrije camera, water- en gebouwcontrole van de",
+   "a7ad1b611\tWachtstap: de kring ligt op het brugdek als de speler daar staat, niet op het water eronde",
+   "957b1c7ef\tAankleding: onderdelen op water of in een gebouw schuiven naar het doel of vervallen (M30 ",
+   "e819a9666\tM19: het perron met reizigers blijft staan tijdens de instapstap (de eerste stap was door ",
+   "9eaf14bf8\tAAA: test, changelog en Stand-rijen voor akte 6 en de bijbanen (Refs #955 #956 #963)",
+   "43390ee76\tAAA bijbanen: regelkaart bij de eerste diensten en een sting per ronde; bruggenrace met pu",
+   "d90b359d7\tAAA akte 6: kaarten, stings, wachtfiguren en aankleding voor M27 tot M30 (wisselwoning, er",
+   "ac850a489\tAAA: test, changelog en Stand-rijen voor de aankleding zonder nieuwe assets (Refs #955 #95",
+   "9d2215591\tAAA: eierkratten achterop (M09), afstandsmeter bij de limo (M10) en Oma Trijntje als figuu",
+   "b206aa93f\tDocs: stand van akte 4 en 5 in het upgradeplan en de changelog (Refs #955, #956, #963)",
+   "e5de60eb1\tAAA akte 4 en 5: kaarten, stings, wachtfiguren, perron en plein voor M17 tot M26 (Refs #95",
+   "d29c6fd13\tAAA akte 3: M13 kade en wachtfiguren, M15 poortkaart en landingspubliek, M12 koeien, M14 r",
+   "be51f0d3d\tAAA akte 2: kaarten, stings, wachtfiguren en publiek voor M07 tot M11, de skûtsje-sprint e",
+   "f765a06db\tAAA akte 1: M03 wachtrij van zes, M02 garagekaart en hulpaanbod, M04 fotokaart, stings op ",
+   "36a2a100d\tDocs: AAA-upgradeplan voor alle missies (rubriek, scores, bouwstenen, uitvoeringsplan) (Re"
+  ],
+  "br": []
+ },
+ "980": {
+  "main": [
+   "1c2420155\tMenu-ronde: modellen met Engelse bestandsnamen, hintbalk Spullen en Loopbanen, changelog, ",
+   "55143d4e0\tSim-strook: naam van de primaire waarde klapt in bij weinig ruimte, uitleg compacter zonde",
+   "ac09285e7\tSim-strook op de Phosphor-iconenset (icoon(betekenisnaam)): modellen van ronde 2 gebruiken",
+   "c5e475118\tSim-strook compact: ca. 22 rem breed, rechtsonder, primaire waarde en stappen op één regel",
+   "4a0e7fd3a\tSim-strook na review: toetsen als {TOKEN} met toetsplaatje (glyphHtml), zichtbare labels b",
+   "1bedcbeba\tLight sims: beelden uit het echte spel (eerste ontwerp van de strook) in docs/beeld-20-11/",
+   "4d368efd1\tLight sims: merge van ronde 1 (hiërarchie, simicons) en herontwerp van de strook (kleine k",
+   "e17cc550f\tBotsauto's op de kermis: HUD-strook met stappen, ritmeter, punten groot en reeks, lichtkol",
+   "51f2b7750\tTest: ds-galerij.js hoort bij de meegeleverde ontwikkelpagina (buildonly_test weer groen, ",
+   "084b1091e\tLight sims ronde 2: beeldbewijs van de strook (discgolf, klimtoren), hulpregel alleen bij ",
+   "c0f865e28\tReuzenrad Hoogvlieger: HUD-strook met stappen, ritmeter, hoogte groot en resterende tijd, ",
+   "c09166771\tWandeling Winsum: HUD-strook met stappen, stempelmeter, afstand tot de volgende post groot",
+   "a20be2735\tStadsbus lijn 3: HUD-strook met stappen, haltemeter, schema groot en comfort, lichtkolom b",
+   "03dbc71b3\tLight sims: visuele hiërarchie (één primaire waarde met pictogram, secundaire waarden als ",
+   "75cbf4845\tTaxi-bijbaan: HUD-strook met stappen, comfortmeter, afstand groot, rit en tijd, lichtkolom",
+   "f6a1ebb73\tKlimtoren: HUD-strook met stappen, armenmeter, hoogte groot, pogingen en tijd, lichtkolom ",
+   "c7c099ea8\tSkatepark: HUD-strook met wat je doet, run-tijd of balans, score groot en keten, lichtkolo",
+   "44c938d0b\tZwembad: HUD-strook met stappen, duikbalk en armenmeter, tijd groot met baan en afstand, l",
+   "d03d3f4d8\tPitch & putt: audit, changelog en Samen-spelen-regel (Refs #985 #980)",
+   "54d78d718\tLight sims: minder cijfers met pictogram en één primaire waarde (kart, padel, discgolf, pi",
+   "963e24b95\tDiscgolf: HUD-strook met stappen, krachtmeter met doel, baan, par, afstand en wind, lichtk",
+   "429ed3558\tPadel: HUD-strook met stappen, servemeter, games, punt en rally, opspringende punten, uitl",
+   "93d7a7973\tKartbaan: HUD-strook met stappen, driftmeter, ronde, plaats en tempo, lichtkolom boven de ",
+   "abac1ae2d\tLight sims: het opspringende getal staat los van de strook (blijft zichtbaar als een ronde",
+   "85491be12\tRondvaartgids: HUD-strook met stappen, verhaalbalk, tevredenheid en tempo, lichtkolom op h",
+   "7d9a2b872\tBakronde: paneel in het ontwerpsysteem (ds-kaart, balk met klare ballen, melding bij een g",
+   "e65970319\tBezorger: HUD-strook met warmtemeter, afstand en wind, lichtkolom boven zaak en klant (ged",
+   "0e8cb1abf\tLight sims: strook leesbaarder (kleinere cijfers, tuiglijn als hulp), beeldbewijs van de s",
+   "8cd6d78a2\tKrantenwijk: HUD-strook met stappen, voortgang, stapel en uitkomst, lichtkolom bij de volg",
+   "9feb17314\tHengelen: HUD-strook met stappen, beetmeter en opspringende vangst (simhud.js, sim.css, he",
+   "f55ec224a\tHoekfouten: kop van de Samen spelen-kaart binnen de afronding, balkje van de startknop en ",
+   "0fe968367\tBoerderij: beeldbewijs voor en na (13 beelden), eerlijke stand in de audit, changelog over",
+   "d2b077622\tQA-sweep: hoekdetector (vierkante vlakken in afgeronde hoeken) en extra schermen (kaartkaa",
+   "66f8e9e62\tBoerderij: Perceel opent met Nu en de veldkaarten, gewas per soort dichter en groter, goud",
+   "a7dfdc3b2\tBoerderij: audit en ontwerp (FARMING-AUDIT-20-11), changelog, COOP-GAST en BOERDERIJ.md ov",
+   "1a68c7419\tBoerderij: veldmarkering, gewas per stadium, voren en stoppel in de wereld, HUD-strook, ve",
+   "69cc5851c\tDesignsysteem v3: zomerse zeefdruk als enig materiaal voor alle UI, vastgelegd in ADR 0040",
+   "a85a3e8b9\tBoerderij: één statusmodel per veld (braak, stoppel, geploegd, zaailing, groeiend, bijna r",
+   "f248b31f9\tDocs: overzicht per scherm voor het nieuwe designsysteem (gemigreerd, niet gemigreerd, com",
+   "dc07685ef\tDocs: designsysteem fase 4 (Prestaties, Foto's, kaartuitleg, hub van Samen spelen), filmli",
+   "90f62455f\tDesign: de Prestaties-kop is compacter (uitleg en cijfers naast elkaar) zodat de lijst op ",
+   "6bfac475c\tDesign: de kaartuitleg is een papieren kaart met de ene gele knop (Begrepen) en de hub van",
+   "107a232fb\tDesign: Prestaties en Foto's op papieren kaarten (categorietegels met chip en streep, hero",
+   "6236ea122\tDesign: selectiekleur is bordgroen (besluit eigenaar) en één gele hoofdknop per scherm: Te",
+   "6a219af54\tFix: beleidswinkel.js in de HUD-surfaces, __dsGalerij in de hooklijst (Refs #980)",
+   "c0efff28f\tQA-beelden voor en na van Te doen, Loopbanen, Verhaal en Veroverd, fase 3 (Refs #980)",
+   "dee6d65a1\tDesignsysteem v2 fase 3: Te doen als aanbodkaarten, Loopbanen met uitnodiging en trap, Ver",
+   "09c637589\tDesignsysteem v2 fase 2: Winkel, Beleidswinkel en Garage als papieren bon met gevolg vóór ",
+   "3c9e4796c\tDesignsysteem-galerij: geen fetch meer voor het palet (alleen de CSSOM), zodat de regelsau",
+   "91d120b78\tDesignsysteem v2 fase 1: tokens, componenten, galerij, lint en tests (#980)",
+   "ff77357bd\tQoL-ronde erbij: radio-ondertitels, toetshints, en drie Samen spelen-fixes",
+   "5c4b60c4d\tSamen spelen: de QoL-commits over de aftiteling van de lobby",
+   "9cc258a77\tCheats: de hero gebruikte n voor de declaratie",
+   "88f9112c3\tVeroverd: soortenStand werd aangeroepen zonder import",
+   "6f3ad37a1\tBeeldscripts: het wegwerpprofiel ook buiten %TEMP% kunnen zetten",
+   "439f3a158\tChangelog: de menu-ronde onder 0.65.0, en twee tekstfouten eruit",
+   "705de5dc1\tMenu's: een test die de AAA-vorm van alle twaalf schermen vastlegt"
+  ],
+  "br": [
+   "claude/opus-ui-ux-hud-92a99e"
+  ]
+ },
+ "981": {
+  "main": [
+   "c6becd9a1\tVoetbal Sim Light: variabele hernoemd voor de regelaudit (Refs #981)",
+   "8803f8ad7\tVoetbal Sim Light: een volledige wedstrijd: elf tegen elf op een volledig veld, vormingen ",
+   "1aee1e254\tVoetbal Sim Light: zachtere passes en een eerlijkere aanname (maatjes konden een pass niet",
+   "7a0d99627\tVoetbal Sim Light: standaard iets milder afgesteld (gemeten met een naieve botspeler), bal",
+   "1b0dd6823\tVoetbal Sim Light: de uitleg toont de knoppen van de voetbalindeling op een controller (Re",
+   "44af05a60\tVoetbal Sim Light: doc met de Samen-test en de rooktest (Refs #981)",
+   "e552b0dd3\tVoetbal Sim Light: Tessa-teksten (viering, sneren, uitleg) via de haak, geen ongebruikte e",
+   "0d167aeae\tVoetbal Sim Light: toetsplaatjes in hint en startkaart, geen letterlijke toetsnamen, varia",
+   "8a5446051\tVoetbal Sim Light: rooktest met de echte three.js (solo en gast), Samen-test met nephub, s",
+   "a58a1a74d\tVoetbal Sim Light: docs (VOETBAL-SIM-21-11 met de lijst te verifieren in beeld), Samen-reg",
+   "07be8cd43\tVoetbal Sim Light: de activiteit in de Euroborg (veld, spelers, camera, bord en strook, Sa",
+   "4f4414320\tVoetbal Sim Light: de pure kern van vijf tegen vijf (regels, bal, computerspelers, wedstri",
+   "912317fd5\tBoeren en voetballen doe je als Tessa: wissel bij start en einde van de activiteit, person",
+   "47d99fdfe\tTessa komt van het platteland: farmbonus per speler, uitleg, prestatie Boerendochter, lore",
+   "93ad52d1b\tKarakterbonus: gegevenstabel en formules voor Tessa van het platteland (#1005, #981)",
+   "98957dd9a\tPenaltyserie: uitleg met iconen voor de hint-kaart, changelog en COOP-GAST-regel (Refs #98",
+   "096b7f700\tPenaltyserie in de Euroborg (Voetbal Sim Light): regels, HUD-strook, wereld, Samen spelen "
+  ],
+  "br": []
+ },
+ "982": {
+  "main": [
+   "b107c12bc\tSamen-vensters 21-11: suite overname, docs (Vier echte vensters), beelden met README, chan",
+   "92d872bab\tTestbank: suites bijbaan en overdracht (bijbaan door een gast met beloning per speler, hos",
+   "db4b8b551\tSamen spelen: kamer van de nieuwe host als laatste code na hostwissel; regressietest filmp",
+   "296ff30b2\tDoc: stand van de open bugs en wensen op 20-11 voor 0.64.0, met Bourtange-meting van de va"
+  ],
+  "br": []
+ },
+ "983": {
+  "main": [
+   "d60bf0269\tTestbank: nep-tracker bewaart een wachtrij aanbiedingen per kamer; suite overname werkt oo",
+   "b107c12bc\tSamen-vensters 21-11: suite overname, docs (Vier echte vensters), beelden met README, chan",
+   "92d872bab\tTestbank: suites bijbaan en overdracht (bijbaan door een gast met beloning per speler, hos",
+   "db4b8b551\tSamen spelen: kamer van de nieuwe host als laatste code na hostwissel; regressietest filmp",
+   "296ff30b2\tDoc: stand van de open bugs en wensen op 20-11 voor 0.64.0, met Bourtange-meting van de va",
+   "b85c7be09\tTestbank: 2 en 4 spelers over echte TCP-verbindingen voor de bolwerken van M30 en de panne",
+   "d1f621b64\tDoc: SAMEN-MISSIES-20-11 (audit en voorstel per missie, bijbaan en wedstrijd; wat gebouwd ",
+   "157fcb160\tSamen bijbaan: bezorgen met verdeelde adressen (bezorgteam.js, puntjes naar gasten, tests ",
+   "3881adfc8\tSamen wedstrijd: pannenkoekenwedstrijd op het Pannenkoekenschip (punten, dezelfde bestelli",
+   "eac6501df\tSamen missies: M30 het proefbeleg met posten tegelijk (samenposten.js, missieposten.js, te",
+   "5b17a1a72\tTestbank: de uitval-check van de gast accepteert het wachtscherm (lost) of nog lag op het ",
+   "f839eb082\tTest: lobbyui_open_kanaal wacht op waarneembare toestand in plaats van vaste tijden (de ne",
+   "a3b2cf79f\tTestbank: gast2 en gast3 starten pas als de vorige gast verbonden is (vaste plekken op een",
+   "93e0193d4\tDocs en changelog: speelgids bijgewerkt (tegelijk aansluiten, wachten met Spel starten, ta",
+   "c4af3a461\tSamen spelen: voetgangers in de snapshot eerlijk verdeeld over de groepen voor het afkappe",
+   "c08d4e550\tTestbank: suite ritreis (taxirit van host en gast terwijl anderen meespelen), uitelkaar te",
+   "c700eb8ce\tDocs: QA-bevindingen opslaan en laden, compat-suite in TESTEN, changelogregel (Refs #983 #",
+   "be865fa7f\tOpslaan: geen halve reisrit in een save, geladen wereld niet nog naar de rit-bestemming, g",
+   "0805a8caa\tInstellingen: beeldhoek, camera-afstand, muisgevoeligheid, helderheid en interfacegrootte ",
+   "f01ade668\tSamen spelen: een gast die tegelijk met een ander de kamercode gebruikt doet zelf een twee",
+   "f1d591689\tSamen spelen: het paneel opnieuw tekenen sluit een verbonden gast niet meer (volle sessie)",
+   "7b3f36cc4\tDocs: speelgids met metingen en wat niet getest is (Refs #983)",
+   "fc2ff185d\tDocs: AI-codereview van de wijzigingen van 20-11 voor de releasegate (Refs #983)",
+   "a201aa317\tRelease 0.64.0 voorbereid: changelog-sectie uit Unreleased, checklist voor vanmiddag, spee",
+   "d81aba5ca\tTestbank: --tegelijk (alle gasten voeren de code tegelijk in) (Refs #983)",
+   "083f0858f\tTestbank: het wachtscherm-element bij herverbinden (houdOpen gaf een boolean, de knoppen w",
+   "6e97e349b\tChangelog: kamercode-gast valt niet meer weg, speelgids voor vier (Refs #983 #439)",
+   "fe7309962\tDocs: korte speelgids voor vier spelers over internet, met wat getest is en wat niet (Refs",
+   "bc4bbfa8c\tHostwissel: de opvolger sluit een verbonden gast niet bij het klaarzetten van het volgende",
+   "c2234823d\tTest: een verbonden gast blijft verbonden terwijl het volgende aanbod klaarstaat (lobbyui ",
+   "5629a8117\tTestbank: tot drie Electron-gasten (vier spelers) en vier sloten (Refs #983)",
+   "49f8f6ae7\tTestbank: suite lijst (gast komt binnen via de openbare sessielijst) met een nep-MQTT-brok",
+   "78373b709\tSamen spelen: de host sluit een verbonden gast niet meer bij het klaarzetten van het volge",
+   "ac65541f9\tEen gast uit de openbare lijst kan na wegvallen opnieuw verbinden via de lijst (#983)"
+  ],
+  "br": []
+ },
+ "984": {
+  "main": [
+   "ab9bc3701\tLaden zet je terug op de plek van de save als je ergens anders opsloeg (#984)"
+  ],
+  "br": []
+ },
+ "985": {
+  "main": [
+   "b3479a28d\tFix: Ome Jans bord bij de schuur (pg_koe) kreeg het hideout-punt in plaats van de sites en",
+   "e6b7885c0\tOpnieuw beginnen in Overzicht verloopt niet meer na 40 s (alleen de Enter-hint) en gebruik",
+   "f92b9634b\tBalans 21-11: De Duizendpoot betaalt €2.000 (was €750), economiesim met voor/na (#985 punt",
+   "5a1642b7c\tQoL #985: geld even zichtbaar na het menu (punt 18), donkere savekaartjes lichter (punt 11",
+   "f621f0b9b\tMissies: de herstarthint volgt de echte besturing (geen Enter op een telefoon), #985 punt ",
+   "a498a1753\tPrestaties: het detail zegt iets nuttigs in plaats van alleen \"nog niet behaald\"",
+   "b9b370197\tMissies: na een mislukking staat \"Opnieuw beginnen\" ook in Overzicht",
+   "7e1fc3789\tHUD: snelheid, versnelling en toeren in één compact blok (40 px getal, toerenbalk in de ka",
+   "cabc78405\tHUD-kaarten: één typografische schaal (eyebrow, titel, body, hulp, getal) als tokens; hudc",
+   "01da95690\tUI: hintstapel wijkt voor keuzepaneel en minigamebord op een laag venster; audit ronde 2 e",
+   "99022bc63\tBoerderij: de uitleg is één dichte regel zonder losse Begrepen-knop; beelden kaartuitleg, ",
+   "4312b49c0\tUI: toetsplaatjes in de HUD minstens 26 px (Refs #985)",
+   "67840a922\tUI 1024x600: keuzepaneel onder zone C, ondertitels boven de F-kolom, spraakbel buiten HUD-",
+   "f970dd1e2\tUI: een icoon van 16 px voor elke balk bij je naam (hart, schild, voertuig); na-beelden en",
+   "9227c1332\tMenu: eindbeelden Besturing en Boerderij na de marge- en rail-fixes (Refs #997 #985)",
+   "73bf080d7\tDoc: overlap-audit 20-11 (scène, overlap, oorzaak, fix, status) en index (Refs #985)",
+   "12885dc8f\tMenu: beelden in docs/beeld-20-11/menu, 13-px-vloer voor hulpregels, Begrepen-knop op één ",
+   "ef67338c2\tUI: het voortgangschipje (N% klaar) weg uit de HUD, alleen nog in het menu; ResizeObserver",
+   "f84454f4c\tUI: zone B begint 12 px rechts van de berichtkolom (min(30vw, 350 px)), niet op een vaste ",
+   "334e8ce0b\tKaart: de uitleg heeft één knop (Begrepen met de Enter-hint) en geen kruisje meer; test (R",
+   "f1c007beb\tUI: smalle strook (routekaart breekt om, doelregel met ellips), naamkaart boven de hintsta",
+   "db9cf2a29\tUI: plaatskaart meet zijn top uit het venster (CSS nog niet geladen), smaller tussen de ko",
+   "b0c61e865\tUI: bord onder 1100 px onder zone C, label met bedekt anker weg, lange Kiekdoar-kop breekt",
+   "bccea38db\tUI: het doel naar zone B bovenin midden (kolom met de routekaart), compact, plaatsnaam en ",
+   "b87783104\tUI: toets-iconen centraal (keycap.js, Kenney-set), glyph-font vooraf geladen, één locatie ",
+   "f763bbbd7\tUI: gezocht-tag onder de rechterkolom, wereldlabels buiten HUD-kaarten, minigamebord naast",
+   "0fc28995d\tQA: overlapdetector (overlap.page.js, overlap_scenes, overlap.mjs) met pure test; meet ove",
+   "b8ab4c948\tBeeldbewijs: grote momenten te voet en rijdend (compact), nieuwe stills in docs/beeld-20-1",
+   "23695fa7b\tGrote momenten: compacte variant tijdens het rijden voor nieuw gebied en wanted (Refs #985",
+   "d4fa08a97\tBeeldbewijs microinteracties: 10 stills uit het echte spel (1280x720, overgangen 10x vertr",
+   "a81c5d836\tGrote momenten: de wortelklasse botste met .bm-band en .bm-stempel (nu bm-v-<vorm>), geen ",
+   "8921f876f\tUI: beelden van de overige schermen in docs/beeld-20-11/ui, inventaris met status per sche",
+   "1c2cf7689\tUI: stuntbord, museumklus, ritoverlay, overslaan en ondertitels in beeld bijgesteld (bord ",
+   "9e8ddf53b\tTest: de telefoonmelding mag meer klassen dragen (Refs #985)",
+   "c94eae73e\tMicrointeracties: ds-motion.css met .ds-mi-* en microinteractions.js, gekoppeld aan HUD-ka",
+   "3a305c48f\tFarming: beelden van de grotere pin op twee uitgezoomde niveaus (Refs #985)",
+   "aac1b838d\tKaart: beelden na veroverd groen en compacte kaart-UI (Refs #985)",
+   "b69e77a93\tFarming: je veld is ver uitgezoomd een grotere pin met witte rand en schaduw, bovenop alle",
+   "231521715\tMerge worktree-agent-a0c3f2e69c3e6be02 (kaartfixes) in de farming-branch (Refs #985)",
+   "67238bb59\tMenu: ds-menu-zeef.css (winkel en beleidswinkel als papierpaneel) en samenspelen.css (lobb",
+   "644216e1d\tFarming: beelden uit het echte spel (1280x720, wereld en kaart op meerdere zoomniveaus) en",
+   "4052a858f\tKaart: veroverd lichtgroen, compacte kop en strook, Lagen-icoon, minikaart met minder deta",
+   "ab7ef8e19\tUI: overal de zeefdruk-stijl buiten de menu's: minigamebord, keuzepaneel, ondertitels, fil",
+   "e68367a3f\tFarming: de kleuren van een veld volgen het palet van de gebieden (groen is oogstklaar, ge",
+   "6ad12d903\tMinikaart: zwaardere waas in onbezocht gebied en geen pins daar; beeldscript voor de minik",
+   "14518ba93\tKaart: beelden van bezocht naast onbezocht gebied en Phosphor-markers (Refs #985)",
+   "24d3da725\tFarming: je velden worden op de kaart nooit weggedrukt door een naburig pictogram; beeldsc",
+   "7303bf366\tMenu: groepskoppen op papier leesbaar, toetsplaatjes minstens 13 px, Nederlandse namen bij",
+   "3f90b3f3f\tKaart: in onbezocht gebied minder detail (sterkere waas, geen straatnamen, geen pins behal",
+   "29f544504\tMerge worktree-agent-a0c3f2e69c3e6be02 (kaart: Phosphor-markers) in de farming-branch (Ref",
+   "784e00681\tFarming: een akker die op water blijkt te liggen krijgt een andere plek (de trekker zonk i",
+   "a156de449\tKaart: markers van winkels, bijbanen, haltes en plekken tekenen hun betekenis uit Phosphor",
+   "79d720a0f\tFarming: per veld één toestand in dezelfde taal als de gebieden: Phosphor-icoon per stand,",
+   "1a65c0d45\tMenu: de zeefdruk-menuschermen terug (pauzemenu, winkel, telefoon, kaart, lobby, garage, l",
+   "48300eaba\tKaart: voortgangsstrook links onder het zoekveld, legenda boven de pins en dekkend, sterke",
+   "4d0116332\tKaart: beelden van de grote kaart in het echte spel, beeldscript met GDE_EXTRA_FLAGS en pr",
+   "a4b2b62da\tModel: haarschil ruimer (1,06/1,08, rand 1,03), na-beelden Tessa en Tammo, changelog klopt",
+   "f696e245c\tFarming: één veld krijgt één kaart in het paneel Perceel (geen dubbele kaart en knop), gro",
+   "f04dbcd81\tKaart: legendabeeld van de vier toestanden en GDE_DESKTOP voor gebieden_shots (Refs #985)",
+   "d5ece7281\tModel: de haarschil (hairCap) zakt met zijn helling niet meer in het voorhoofd (rand 1,02,",
+   "9b9d20031\tWorld-eigenaar: baseline en register bijgewerkt voor de nieuwe schrijvers van 20-11 (Refs ",
+   "03354aed6\tKaart: vier gebiedstoestanden (onzichtbaar, zichtbaar, bezig, veroverd) op kaart en minika",
+   "3884bf8bf\tDoc: na-beelden van de modelfixes; Tessa's haarpunten op het voorhoofd zijn nog niet opgel",
+   "7ee39e503\tDoc: eerste 30 minuten, beelden van opening en start M01 toegevoegd (Refs #986 #987 #985)",
+   "96e69efbd\tKaart: kleuren van kaart en minikaart uit de ds-tokens via een kleurmodule, met terugval e",
+   "541c37f8e\tIconen: beeld uit het echte spel op 1280x720 (pauzemenu, Te doen, garage, kaart, verhaal, ",
+   "55143d4e0\tSim-strook: naam van de primaire waarde klapt in bij weinig ruimte, uitleg compacter zonde",
+   "c81d4331e\tDoc: modellen van Tammo en Tessa (bevindingen, fixes, voor-beelden) in de audit, beelden i",
+   "09d53c363\tHUD: linkerkolom, een E-kaart wacht tot hij onder de A-kaart past; een A-kaart zet een E-k",
+   "d7929b3bc\tIconen: inventaris bijgewerkt na de tweede ronde (Refs #985)",
+   "c6982c5f5\tIconen: touchknoppen en stuurkruis op de kaart met Phosphor (Refs #985)",
+   "af3440f33\tIconen: kaartmarkeringen met Phosphor op het canvas (Path2D uit iconInner) (Refs #985)",
+   "80da76c24\tIconen: HUD-kaarten op Phosphor en betekenisnamen voor de sim-strook (Refs #985)",
+   "c260a0832\tDoc: eerste 30 minuten van een nieuw spel, beoordeling als nieuwe speler (code en data; be",
+   "ac09285e7\tSim-strook op de Phosphor-iconenset (icoon(betekenisnaam)): modellen van ronde 2 gebruiken",
+   "7eb23113a\tIconen: changelogregel en inventaris bijgewerkt (Refs #985)",
+   "f2202b640\tModel: de capuchon van Tammo (en hoodies) krijgt een binnenwand, geen doorzichtige vin mee",
+   "47bcf31b6\tIconen: prestaties en bedieningsplaatjes op Phosphor (Refs #985)",
+   "fe14ccf4f\tIconen: lobby (favoriet, vinkje), boerderijmenu en garage-chips op Phosphor; gevulde varia",
+   "9033063cc\tIconen: Te doen, winkel, garage, telefoon, Samen-hub en pijlen in het menu op Phosphor; te",
+   "4d0c3b872\tIconen: kaart (zoekveld, zoomknoppen, kaartkaart-acties) op Phosphor, galerij (Refs #985)",
+   "ffa4d6f76\tIconen: hoofd-HUD (voertuig, route-afslag, doel, muziek, aangeschoten) op Phosphor (Refs #",
+   "ed0920e02\tIconen: pauzemenu en hoofdmenu op Phosphor (Refs #985)",
+   "cb2fae265\tIconen: icoonmodule, betekenisnamen en kiesscript voor Phosphor (Refs #985)",
+   "b78dfffbc\tIconen: ADR 0041 (Phosphor), licentie, credits en inventaris (Refs #985)",
+   "c5e475118\tSim-strook compact: ca. 22 rem breed, rechtsonder, primaire waarde en stappen op één regel",
+   "931bb4f97\tLight sims: twee echte spelbeelden van de strook (kartbaan, skatepark; build van vóór de r",
+   "b6f0e1229\tDoc: weer-lichtaudit met nacht-, schemer- en hemelbeelden gezien; changelogregel zonder ro",
+   "4a0e7fd3a\tSim-strook na review: toetsen als {TOKEN} met toetsplaatje (glyphHtml), zichtbare labels b",
+   "fd717f9ff\tMerge main-stand in de light-sims-branch (Refs #985)",
+   "71ff49146\tTest: spelmenu kent de sterkte van het trillen (Refs #985)",
+   "1bedcbeba\tLight sims: beelden uit het echte spel (eerste ontwerp van de strook) in docs/beeld-20-11/",
+   "6f4f8b812\tTest: de Spelbot zet het wegwerpprofiel naast de uitvoer als %TEMP% voor Electron niet sch",
+   "9efe4e546\tModel: het lange haar van Tessa steekt aan de slapen niet meer in het hoofd (binnenwand bu",
+   "c82610269\tLight sims: hoogte krijgt een berg als pictogram (klimtoren, reuzenrad) (Refs #985)",
+   "7ffed8af9\tModel: mutsen (Tammo, pet, muts, flatcap) krijgen een binnenkant en zijn niet meer doorzic",
+   "4d368efd1\tLight sims: merge van ronde 1 (hiërarchie, simicons) en herontwerp van de strook (kleine k",
+   "e17cc550f\tBotsauto's op de kermis: HUD-strook met stappen, ritmeter, punten groot en reeks, lichtkol",
+   "5afbe3fbd\tTests: plafond van scene3d.js naar 4700 regels (filmwarm voegde regels toe), startroute_te",
+   "084b1091e\tLight sims ronde 2: beeldbewijs van de strook (discgolf, klimtoren), hulpregel alleen bij ",
+   "f4a4d6f31\tWachtkring leest de speler via players.js en de uitlegsleutel van de boerderij staat in st",
+   "d34d079f4\tScripts: hemelbeelden per moment van de dag en kijkrichting voor de weer- en lichtaudit (R",
+   "c0f865e28\tReuzenrad Hoogvlieger: HUD-strook met stappen, ritmeter, hoogte groot en resterende tijd, ",
+   "490384935\tDoc: weer-, licht- en dag-nachtaudit 20-11 (wat staat, wat springt, wat kost, wat nog niet",
+   "c09166771\tWandeling Winsum: HUD-strook met stappen, stempelmeter, afstand tot de volgende post groot",
+   "a20be2735\tStadsbus lijn 3: HUD-strook met stappen, haltemeter, schema groot en comfort, lichtkolom b",
+   "03dbc71b3\tLight sims: visuele hiërarchie (één primaire waarde met pictogram, secundaire waarden als ",
+   "75cbf4845\tTaxi-bijbaan: HUD-strook met stappen, comfortmeter, afstand groot, rit en tijd, lichtkolom",
+   "034c7fadd\tGame feel: de camera-feel-glue uit scene3d.js naar camlean.js (4505 naar 4494 regels, #497",
+   "ed146090c\tUX: de lopen-regel (WASD, Shift, E) staat ook bij het eerste verhaaldoel van een nieuw spe",
+   "5ffe71ce9\tDoc: OV-MISSIES gezien en niet gezien na de beeldrun (Refs #985)",
+   "f6a1ebb73\tKlimtoren: HUD-strook met stappen, armenmeter, hoogte groot, pogingen en tijd, lichtkolom ",
+   "0a1a08938\tChangelog: woordkeuze camera-lean (Refs #985)",
+   "d55fc61bf\tGame feel: het geldbedrag springt op bij geld binnen en menuknoppen zakken in bij een tik ",
+   "e6e73199b\tGame feel: camera-lean in bochten en drift-FOV (camlean.js), uit bij Beweging beperken, te",
+   "6392a1fc1\tSkatepark: woordkeuze ronde in plaats van run (Refs #985)",
+   "c7c099ea8\tSkatepark: HUD-strook met wat je doet, run-tijd of balans, score groot en keten, lichtkolo",
+   "42454c6c0\tGame feel: haptiek van de controller (haptics.js): botsing, ruwe ondergrond, motor, drift,",
+   "44c938d0b\tZwembad: HUD-strook met stappen, duikbalk en armenmeter, tijd groot met baan en afstand, l",
+   "d62afe9de\tDoc: audit mensen en animatie 20-11 met top-verbeteringen op impact en kosten, beeldscript",
+   "d03d3f4d8\tPitch & putt: audit, changelog en Samen-spelen-regel (Refs #985 #980)",
+   "54d78d718\tLight sims: minder cijfers met pictogram en één primaire waarde (kart, padel, discgolf, pi",
+   "e97885e15\tMensen: wachtclips (rondkijken, horloge, wippen) bij lang stilstaan voor iedereen, idlecli",
+   "963e24b95\tDiscgolf: HUD-strook met stappen, krachtmeter met doel, baan, par, afstand en wind, lichtk",
+   "2e5fc4fb1\tBushalte: abri lichter en met glazen achterwand in plaats van een zwevend zwart dak; beeld",
+   "429ed3558\tPadel: HUD-strook met stappen, servemeter, games, punt en rally, opspringende punten, uitl",
+   "31d6bb0ca\tPerf: regenstrepen toetsen de afstand tot de lens met kwadraten (geen Math.hypot per drupp",
+   "2afccefb8\tWeer: zachte overgangen (bewolking en mist schuiven mee bij een regiogrens, regen en wolke",
+   "4dcf844d5\tGarage met de D-pad: tab Alles is wel bereikbaar (56 van 56 kaarten); de sweep miste ze do",
+   "65cf177d7\tMensen: medespelers hoorbaar op hun hielcontact, blik naar een claxon, beeldscript voor lo",
+   "93d7a7973\tKartbaan: HUD-strook met stappen, driftmeter, ronde, plaats en tempo, lichtkolom boven de ",
+   "33d496c3e\tPubliek: klappen en verschillende wachthoudingen (telefoon, handen in de zij), anim clap (",
+   "ffa7c8d5a\tGarage met de D-pad: tab Alles is wel bereikbaar (56 van 56 kaarten); de sweep miste ze do",
+   "2a833ebc1\tDoc: OV-MISSIES-20-11 (wat er was, wat er nu is, Samen-spelen-regel) met index-regel (Refs",
+   "f9622a1cf\tOV-missies: een gast start geen dienst (prompt en menu-item weg), changelog en Samen-spele",
+   "abac1ae2d\tLight sims: het opspringende getal staat los van de strook (blijft zichtbaar als een ronde",
+   "85491be12\tRondvaartgids: HUD-strook met stappen, verhaalbalk, tevredenheid en tempo, lichtkolom op h",
+   "0b3e2f187\tKaart: bushaltes rond de speler als icoon in het OV-filter (zelfde filter als de stations)",
+   "7d9a2b872\tBakronde: paneel in het ontwerpsysteem (ds-kaart, balk met klare ballen, melding bij een g",
+   "93a6c90a4\tStations: bij de kaartautomaat een treindienst starten (Noorderspoor, richting en haltes o",
+   "e65970319\tBezorger: HUD-strook met warmtemeter, afstand en wind, lichtkolom boven zaak en klant (ged",
+   "fd74c7546\tDoc: prestatieronde 20-11, simbench niet afgerond (Refs #985)",
+   "47d3945b1\tDoc: prestatieronde 20-11 (audit, microbenchmarks, Samen-spelen-kosten per speler, laad- e",
+   "f37f8db94\tBushaltes: haltepalen met bord, naam en abri uit de lijndata (vaste pool instances rond de",
+   "0e8cb1abf\tLight sims: strook leesbaarder (kleinere cijfers, tuiglijn als hulp), beeldbewijs van de s",
+   "1b47f7d01\tPerf: meetscript voor de snapshotkosten per extra speler (1,1 KB en 4,4 us per snapshot bi",
+   "45796a72d\tOV-missies: pure regels voor bushaltes en stations (haltes nabij via raster, diensten per ",
+   "8cd6d78a2\tKrantenwijk: HUD-strook met stappen, voortgang, stapel en uitkomst, lichtkolom bij de volg",
+   "a3a7bb8fa\tMensen: stapgeluid op het hielcontact van de loopcyclus, bochthelling en blik naar de spel",
+   "9feb17314\tHengelen: HUD-strook met stappen, beetmeter en opspringende vangst (simhud.js, sim.css, he",
+   "4a100fe36\tPerf: voertuigbotsingen toetsen eerst de afstand en bouwen de capsule lui (0,11 naar 0,027",
+   "cec0b9082\tPerf: syncBuildings, voetgangers en spraakbellen zonder Set/array per frame en zonder Math",
+   "3a66194b6\tQA-controller: docs/QA-CONTROLLER-20-11 (bevindingen, focusvolgorde per vlak, wat niet gez",
+   "f55ec224a\tHoekfouten: kop van de Samen spelen-kaart binnen de afronding, balkje van de startknop en ",
+   "0fe968367\tBoerderij: beeldbewijs voor en na (13 beelden), eerlijke stand in de audit, changelog over",
+   "609658a3e\tBoerderij: nieuwe bestanden met Engelse namen (farmstatus, farmcrops3d, farmmarker3d, farm",
+   "e1cadcfa2\tBoerderij: HUD-strook verbergt zijn eigen onderdelen echt, kaarttekst blijft donker in het",
+   "cc8f62abe\tBoerderij: melding en geluid als een veld oogstklaar wordt, HUD-strook wint van .ds-kaart ",
+   "9a937f6fe\tBoerderij: uitleg onder de velden, legenda zonder dubbele laagschakelaar; beeldscript stap",
+   "d2b077622\tQA-sweep: hoekdetector (vierkante vlakken in afgeronde hoeken) en extra schermen (kaartkaa",
+   "66f8e9e62\tBoerderij: Perceel opent met Nu en de veldkaarten, gewas per soort dichter en groter, goud",
+   "a7dfdc3b2\tBoerderij: audit en ontwerp (FARMING-AUDIT-20-11), changelog, COOP-GAST en BOERDERIJ.md ov",
+   "1a68c7419\tBoerderij: veldmarkering, gewas per stadium, voren en stoppel in de wereld, HUD-strook, ve",
+   "a85a3e8b9\tBoerderij: één statusmodel per veld (braak, stoppel, geploegd, zaailing, groeiend, bijna r",
+   "f248b31f9\tDocs: overzicht per scherm voor het nieuwe designsysteem (gemigreerd, niet gemigreerd, com",
+   "dc07685ef\tDocs: designsysteem fase 4 (Prestaties, Foto's, kaartuitleg, hub van Samen spelen), filmli",
+   "f0337425c\tA11y: railknoppen minstens 44 px op raakbediening, zichtbare focusring op de schuifregelaa",
+   "0d41d1ed6\tQA-sweep van de schermen op vijf formaten met detectors, bevindingen in docs/QA-SWEEP-20-1",
+   "e0664e9c9\tSamen spelen: één uitlegkaart per ding voor host én gast (rol, Tab, roepjes); een gast kre",
+   "13c79499e\tRefactor: programsPending naar programwarm.js zodat scene3d.js onder de omvangsgrens van #",
+   "465ca55e2\tPerf: het laadscherm compileert de scène ook in de filmlichtstand (nacht/dageraad) en wach",
+   "6236ea122\tDesign: selectiekleur is bordgroen (besluit eigenaar) en één gele hoofdknop per scherm: Te",
+   "378089787\tDocs: SFX-gaten, luisterlijst en GELUID.md bijgewerkt voor de nieuwe geluiden (#985)",
+   "9630fa6c7\tGeluid: hengelen, uit het water klimmen, een hapje en een omgevingslaag per streek (#985)",
+   "32205bbd2\tGeluid: een rustige UI-geluidstaal met tabwissel, weigeren, melding, kaart, uitgave, ontde",
+   "abf58b193\tQoL: changelog voor de economie- en voertuigpunten van #985",
+   "abf58b193\tQoL: changelog voor de economie- en voertuigpunten van #985",
+   "ab67939ef\tQoL: duizendscheiding ook in berovingen, afschrijving, boerderijbaan, loopbaan, dagomzet e",
+   "36cc4c0f3\tQoL: de voertuigschadebalk noemt de fase (Rookt, Staat in brand) naast de naam",
+   "cf6ca92a6\tQoL: de categorie Upgrades in Spullen toont een teller (3 van 8) en een balk",
+   "dd7d13cb6\tQoL: de zoekbalk van de politie volgt de krimpende cirkel en de afkoeltijd van het niveau",
+   "38e16a07e\tQoL: vastgelopen voertuig krijgt een hint na zes seconden en met Backspace vasthouden kom ",
+   "6239d9358\tQoL: lekke band wordt uitgelegd en de dichtstbijzijnde garage gloeit op de minimap",
+   "4dedf4e0a\tQoL: changelogregels zonder inclusieve-taalwaarschuwing (Refs #985)",
+   "5c9c199aa\tQoL: changelogregels voor het HUD-en-kaart-cluster",
+   "cb269c69e\tQoL: een eigen voertuig buiten de minimap krijgt een randpijl (niet alleen de Escapade)",
+   "ab376fa28\tChangelog: Samen spelen en radio (QoL-cluster)",
+   "40cfdf1e0\tQoL: het Prestaties-paneel zegt dat prestaties stilstaan bij een cheat",
+   "5c2e88ecf\tQoL: loonschatting voor de tien nieuwe bijbanen komt uit hun eigen regels",
+   "cad7fe46c\tQoL: een motor overstemt een gesprek in de auto niet meer (demping onder spraak van twee d",
+   "7087011e1\tQoL: geluidsondertitels voor trein, brug, deuren, kermis, voetstappen en voertuiggeluiden",
+   "46994e705\tQoL: de radio herhaalt zijn praatregels minder en onthoudt rotatie en gespeelde reclames t",
+   "65b5045ba\tQoL: de fotogalerij zegt het als de oudste foto wegvalt",
+   "b1ad9e3f8\tQoL: dure boerderij-aankopen vragen een tweede druk en bedragen hebben overal duizendschei",
+   "05e314ac0\tQoL: de minimale HUD houdt de missieklok en op een evenementdag de klok",
+   "fb65e0037\tTest: voortgangHtml krijgt de wereld mee (Refs #985)",
+   "7b6f82e4a\tChangelog: geen anglicisme (Refs #985)",
+   "e9e040959\tQoL: voortgang van de streken in Overzicht (x van 8 verkend en wat nog openstaat)",
+   "c0b77b5ac\tChangelog: opslaan, nieuwe spellen, laadscherm en instellingen (Refs #985)",
+   "e366d8123\tQoL: een mislukte save zegt in gewone taal wat er aan de hand is",
+   "cc9f529b3\tQoL: evenementen staan vooruit in de agenda van Overzicht",
+   "57700ba1b\tQoL: het laadscherm is te onderbreken met Verder",
+   "e3ae671c8\tQoL: een eigen voertuig verkopen of slopen, met bevestiging; dure bezorging vraagt een twe",
+   "ec0d08387\tQoL: Te doen en de kaartzoeker verbergen onbekende streken (isAreaHidden)",
+   "0ab80ab39\tQoL: radioreclames blijven hoogstens 6,5 s in beeld in plaats van 9 s",
+   "5625e4190\tQoL: nieuwe spellen krijgen een naam en de savekaart zegt waar je was",
+   "f1ca1e09c\tQoL: Verbinden… zegt welke kamer er gezocht wordt en na 20 s dat een typefout geen melding",
+   "6200efd8e\tQoL: de minikaart is aanklikbaar en opent de kaart (ook op aanraak)",
+   "0312a9210\tQoL: sessieVan leest net.code en twee spelers met dezelfde naam of kleur worden uit elkaar",
+   "6e65661b3\tQoL: beleidswinkel toont saldo, zet de knop uit bij te weinig geld en meldt in het paneel",
+   "54e7de88d\tQoL: waarschuwing bij 30 en 10 s missietijd (melding, piep, knipperende klok)",
+   "764a549bd\tInstellingen: een schuif toont geen percentage meer waar dat niets zegt",
+   "3d61721ad\tBesturing: bij Q staat nu dat achteromkijken alleen in een voertuig werkt",
+   "3b7a817ab\tMenu's: het instellingentabblad \"Spel\" heet nu \"Spelregels\"",
+   "8c84944c2\tBesturing: het hintvoorbeeld toont de echte instaptoets",
+   "861f25587\tBesturing: toets 5 staat nu in het Toetsenoverzicht",
+   "1e931f0c0\tOpslaan: F5 slaat meteen op",
+   "af8b76cdb\tTest: een mislukte save meldt een keer en laat het chipje staan",
+   "aa411d14d\tOpslaan: een blijvend chipje in plaats van elke twintig seconden dezelfde melding",
+   "cb592218d\tOpslaan in een boot zegt dat je boot blijft liggen",
+   "7baab697f\tAfsluiten zegt hoevéél er niet bewaard is",
+   "689aae596\tInstellingen: de online-identiteit blijft heel bij Standaard herstellen",
+   "752b63926\tOndertitels: een echte uit-stand"
+  ],
+  "br": [
+   "claude/opus-ui-ux-hud-92a99e"
+  ]
+ },
+ "986": {
+  "main": [
+   "7ee39e503\tDoc: eerste 30 minuten, beelden van opening en start M01 toegevoegd (Refs #986 #987 #985)",
+   "c260a0832\tDoc: eerste 30 minuten van een nieuw spel, beoordeling als nieuwe speler (code en data; be",
+   "e5daa0a1d\tTerugkeerscène: schakelaar in het menu, test en changelog bijgewerkt (Refs #986)",
+   "80ab0cb5c\tTerugkeerscène: Tammo staat niet meer in de deuropening en de breedbeeldopening kijkt de k",
+   "0778843e1\tTerugkeerscène: changelog, regel voor Samen spelen in docs/COOP-GAST.md en beeldscript (Re",
+   "ed146090c\tUX: de lopen-regel (WASD, Shift, E) staat ook bij het eerste verhaaldoel van een nieuw spe",
+   "6258d2801\tTerugkeerscène bij Doorgaan: aangesloten in de spellus, instelling terugkeerScene (standaa",
+   "296ff30b2\tDoc: stand van de open bugs en wensen op 20-11 voor 0.64.0, met Bourtange-meting van de va",
+   "bb8e08049\tTerugkeerscène: fasekeuze uit de verhaalvoortgang, rotatie zonder herhaling, 24 flatvignet",
+   "9cc98ea28\tSamen spelen: regel voor de opening (wereld, gast kan eigen weergave overslaan) (Refs #986",
+   "fbd60440f\tMuziek: wat gekoppeld is en wat de eigenaar nog moet leveren (MUZIEK-TE-VRAGEN); QA-meting",
+   "efbb94a85\tOpening: overslaan sluit de hele opening netjes, herbekijken via Verhaal > Personages, zui",
+   "88e9da318\tTaxirit: de camera zit op de bijrijdersstoel in plaats van achter de voorstoel, plus beeld",
+   "bee602ce7\tTest: openingstart_test kent de nieuwe blokkeertermen",
+   "4fd825754\tOpening: blokkeertermen in gewoon Nederlands (text_audit)",
+   "408c049bd\tOpening: de openingsscène speelt als eerste na het laadscherm (Refs #986)"
+  ],
+  "br": []
+ },
+ "987": {
+  "main": [
+   "12280c47a\tTTS-achterstand 21-11: voice_backlog.mjs en rapport met de spreekregels zonder stem buiten",
+   "06dac7641\tOnboarding: de eerste kaart zegt alleen het doel; de uit-regel naar de tweede kaart (Refs ",
+   "7ee39e503\tDoc: eerste 30 minuten, beelden van opening en start M01 toegevoegd (Refs #986 #987 #985)",
+   "c260a0832\tDoc: eerste 30 minuten van een nieuw spel, beoordeling als nieuwe speler (code en data; be",
+   "80ab0cb5c\tTerugkeerscène: Tammo staat niet meer in de deuropening en de breedbeeldopening kijkt de k",
+   "0778843e1\tTerugkeerscène: changelog, regel voor Samen spelen in docs/COOP-GAST.md en beeldscript (Re",
+   "ed146090c\tUX: de lopen-regel (WASD, Shift, E) staat ook bij het eerste verhaaldoel van een nieuw spe",
+   "6258d2801\tTerugkeerscène bij Doorgaan: aangesloten in de spellus, instelling terugkeerScene (standaa",
+   "bb8e08049\tTerugkeerscène: fasekeuze uit de verhaalvoortgang, rotatie zonder herhaling, 24 flatvignet",
+   "e0664e9c9\tSamen spelen: één uitlegkaart per ding voor host én gast (rol, Tab, roepjes); een gast kre",
+   "7277a5a9c\tTTS: 30 clips opgenomen (Geesje 18, Rotor Roelf 2, Tessa 10), herkomst in tts.json, story-",
+   "0507bbd00\tGronings: lichte spreektekst voor de 20 regels van Geesje en Rotor Roelf, twee afgeleide w",
+   "1862ec524\tOpening M01.2: het Loket krijgt een omschrijving waar het eerst valt; nieuwe regel staat k",
+   "b63bcccb9\tFix: het bord bij de schuur (pg_koe) en de racebanners staan niet meer gespiegeld; borden_",
+   "3ea866650\tUitleg met iconen: eierrit, stuntavond, klimtoren en bakronde gebruiken de regelwidget (#9",
+   "5bc04fc34\tRegelwidget: regels als icoon, meter en korte animatie in plaats van tekst, met tests en e",
+   "3c70278a9\tOpening en M01-M03: eerst uitleggen, dan benoemen; haak in de trailerkaart (Refs #987)",
+   "04e08e365\tOpening: onthullingsmeting en regressietest voor C00 en M01-M03 (Refs #987)"
+  ],
+  "br": []
+ },
+ "988": {
+  "main": [
+   "51a8660ae\tGeluid: haven-, spoor- en verkeerslagen met bestaande opnames, occlusie, stemlimiet per ca",
+   "6c46323ac\tradio_uit_test: de klusmissie-controle gebruikt M07; M09 is een verhaalmoment met missie_c",
+   "95fd3debb\tMuziek: de drie lichtvoetige Gemini-tracks (caper, wandeling, flaneren) gekoppeld aan komi",
+   "9b9d20031\tWorld-eigenaar: baseline en register bijgewerkt voor de nieuwe schrijvers van 20-11 (Refs ",
+   "78ec30963\tDoc: beeldrun AAA-aankleding derde ronde (M22, M10, M08, M27, M16, M15, M19, M20, M23-M25,",
+   "beef2ea1c\tDocs: changelog SFX ronde 4 zonder mannelijk-als-standaard (Refs #988)",
+   "25ac64fb1\tDocs: SFX ronde 4 (gaten, koppelingen en niet gelukt, luisterlijst, changelog met Samen-sp",
+   "e687e41b0\tSFX ronde 4: negen opnames zonder koppelpunt weer eruit, sfx_haken_test (haken, opname per",
+   "43c6bf164\tSFX ronde 4: haken voor eierbreuk en krat, krantenworp en brievenbusklep, hydrauliek en we",
+   "4baf521f9\tSFX ronde 4: haken (sfx/haken.js) voor regelkaart, startsein van de race, skutsje-sprint e",
+   "52aed5f6c\tSFX ronde 4: 32 kleine opnames (CC0 en CC-BY) voor de missie-polish, mastering-script, kop",
+   "e1200c6fe\tSFX ronde 3: naadtest voor de nieuwe lussen en SFX-GAPS bijgewerkt (Refs #988)",
+   "9b528984b\tSFX ronde 3: treinhoorn als opname (korte en lange stoot, FX_VERVANG train_horn) (Refs #98",
+   "77ab05704\tSFX ronde 3: stad in de nacht en kamertoon binnen als opname (Refs #988)",
+   "16226d90d\tSFX ronde 3: dieselmotor voor trekker en bus, tram- en busgeluiden, menuklik, kermisgeluid",
+   "f187f4340\tSFX ronde 3: opnames voor kassa, deuren, plons, scheepshoorn, vuurwerk, dieren, golfjes, m",
+   "50341b9e9\tChangelog: neutrale formulering radioregel (Refs #988)",
+   "0a4b439ef\tChangelog: geen 'iedereen' in de radioregel (Refs #988)",
+   "64d7d867f\tCredits: merkloze Nederlandse omschrijving in het spel (originele titel alleen in manifest",
+   "d35e663dd\tGeluid: regen (motregen, bui, plensbui, dak, auto), wind, onweer met afstandsvertraging, z",
+   "c87819703\tMuziek: missie_water erbij (21 scenario-loops); missiesfeer_test kent finale, warm en wate",
+   "bd33c6878\tMuziek: missie_finale erbij (20 scenario-loops) (Refs #988)",
+   "3187ba153\tVoetstappen: echte opnames (Freesound, CC0 en CC-BY) voor tien ondergronden met zes varian",
+   "bb41df005\tMuziek: missie_warm erbij (19 scenario-loops); geen anglicisme 'host' in de changelog (Ref",
+   "19a6f77a8\tMuziek: tests, docs en changelog bij de radio-standaard en de lijst verhaalmomenten (Refs ",
+   "ab015aa47\tMuziek: de radio blijft de standaard, eigen sfeer alleen voor een kleine lijst verhaalmome",
+   "20c5dfb44\tGeluid: bronnenlijst en credits voor alle opnames uit het manifest (AUDIO-LICENTIES.md, se",
+   "4358e9ab1\tMuziek: opdracht met Gemini-prompts voor de negen missiesferen en de lijst van te vragen t",
+   "b2c7fa192\tMuziek: missiesferen koppelen aan missie en bijbaan, met terugval op de missieloop als het",
+   "0d41d1ed6\tQA-sweep van de schermen op vijf formaten met detectors, bevindingen in docs/QA-SWEEP-20-1",
+   "721989d38\tGeluid: helikopter, vliegtuig en motorboot spelen hun opnames met toeren, gas en snelheid ",
+   "2868d8c57\tGeluid: CC0-opnames voor helikopter, vliegtuig en motorboot met naadloze lussen, mastering",
+   "350ef9c1d\tChangelog: tekstaudit (Refs #988)",
+   "dd7c844bc\tChangelog: Samen spelen-geluiden en voetstapbanken (Refs #988)",
+   "ca67bb425\tVoetstappen: banken voor grind, zand en metaal en nooit twee gelijke stappen achter elkaar",
+   "9a0d78e88\tSFX: Samen spelen-geluiden (speler komt binnen, vertrekt, uitnodiging), zachter dan de mis",
+   "fbd60440f\tMuziek: wat gekoppeld is en wat de eigenaar nog moet leveren (MUZIEK-TE-VRAGEN); QA-meting",
+   "efbb94a85\tOpening: overslaan sluit de hele opening netjes, herbekijken via Verhaal > Personages, zui"
+  ],
+  "br": []
+ },
+ "989": {
+  "main": [
+   "d3f7c33d9\tLight-sim-strook tekent opnieuw na een wissel van Uitleg met iconen of een herbonden toets",
+   "1af9102bc\tQTE: bakronde volgt de stand, audit per missie, changelog, COOP-GAST en UITLEG-MET-ICONEN ",
+   "f18c76511\tUitleg met iconen en animatie: het .ds-uitleg-component, data, light sims, hint-kaarten, H"
+  ],
+  "br": []
+ },
+ "990": {
+  "main": [
+   "96e9d882e\tFix: kaartontdekking telt buurten langs de route en meldt een nieuwe woonplaats of gemeent",
+   "1341ba45d\tQA-beelden van de kaartonthulling voor en na (Refs #990)",
+   "de7f30ad6\tKaart: zichtbare onthulling van een nieuwe streek: mist, opening vanaf het uitkijkpunt, na"
+  ],
+  "br": []
+ },
+ "991": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "024ebb154\tDesignsysteem v3: Bebas Neue en Big Shoulders Display zelf gehost, de Google Fonts-link in",
+   "b65c0368c\tDesignsysteem v3: Barlow Condensed en Atkinson Hyperlegible zelf gehost in game/fonts met ",
+   "27b85b7ea\tDesignsysteem v3: inkt-, drukeffect- en Rustig-drukwerk-tokens in ds-tokens.css, v3-paletw",
+   "69cc5851c\tDesignsysteem v3: zomerse zeefdruk als enig materiaal voor alle UI, vastgelegd in ADR 0040",
+   "69cc5851c\tDesignsysteem v3: zomerse zeefdruk als enig materiaal voor alle UI, vastgelegd in ADR 0040"
+  ],
+  "br": []
+ },
+ "992": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "edcfb886a\tInstelling Rustig drukwerk naast Beweging beperken: zet html.rustig-drukwerk, opgeslagen i",
+   "a21868cbe\tDesignsysteem v3: componenten in ds-components.css (knop, kaart met misdruk-kop, chip, tab",
+   "27b85b7ea\tDesignsysteem v3: inkt-, drukeffect- en Rustig-drukwerk-tokens in ds-tokens.css, v3-paletw"
+  ],
+  "br": []
+ },
+ "993": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "f7175c869\tUI v3: geen misdruk op doel en toetsregel, tekst minstens 13 px, toast als papier, Pas-op-",
+   "a7916eb32\tHUD op echt beeld: prompt-plaatje als papier, buurtnaam niet dubbel, groen bolletje weg, r",
+   "f0ab364ba\tHUD: zeefdruk met papieren plaatjes, inktrand, misdruk bij verandering, minimap op papier ",
+   "bc062f6f1\tHUD: waarden verschijnen bij behoefte en gaan na 4 s weg; wapen op wissel of vastgehouden "
+  ],
+  "br": []
+ },
+ "994": {
+  "main": [
+   "dfdcae1c4\tChangelog, standdocument en regelaudit-puntjes voor de designsysteemronde (Refs #994 #999 ",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron"
+  ],
+  "br": []
+ },
+ "995": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "ba55ed910\tOpruiming na samenvoegen: svg-patroon zonder namespace-url, changelogwoorden volgens text_",
+   "bc062f6f1\tHUD: waarden verschijnen bij behoefte en gaan na 4 s weg; wapen op wissel of vastgehouden "
+  ],
+  "br": []
+ },
+ "996": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "b7ed8b47a\tGrote momenten verschijnen niet boven het pauzemenu (Refs #996)",
+   "a59f0834e\tGroot moment: de band is niet meer links afgekapt en de koptekst past op 720p; tests volge",
+   "b74a48c18\tGrote momenten gekoppeld: missieresultaat, opgepakt of buiten westen, nieuw gebied en want",
+   "373d995cd\tGrote momenten als zeefdruk: bigmoment.js en bigmoment.css (band, boetestempel, plaatsnaam"
+  ],
+  "br": [
+   "claude/ui-v3-rebase"
+  ]
+ },
+ "997": {
+  "main": [
+   "88b89a179\tAuditdocument en changelog: vervolg op de ds3-review (F1 tot F27), drift-HUD, tellingen vo",
+   "c59d8c17e\tAuditdocument 'Alle UI via het designsysteem', stand, schuld, changelog en designspec bijg",
+   "99814fa3e\tBenchmark als zeefdrukpaneel, foutmelding als zeefdruktoast, guards voor opdracht en inWat",
+   "cabc78405\tHUD-kaarten: één typografische schaal (eyebrow, titel, body, hulp, getal) als tokens; hudc",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "2eed8a7cd\tUI: ondertitel boven de locatiekaart wint van hud_panel.css (specificiteit), toetsglyphs g",
+   "99022bc63\tBoerderij: de uitleg is één dichte regel zonder losse Begrepen-knop; beelden kaartuitleg, ",
+   "b5326dee3\tMenu: garagepreview 45% hoog, kaartuitleg zonder dimlaag, lettervloer voor alinea's en key",
+   "3fbc3f1d4\tMenu: Boerderij met smalle lijst en brede informatiekolom, hoger previewvak in de Garage (",
+   "c0bb2494b\tMenu: Spel > Overzicht zonder scrollen op 1280x720 en 1024x600 (Refs #997)",
+   "9227c1332\tMenu: eindbeelden Besturing en Boerderij na de marge- en rail-fixes (Refs #997 #985)",
+   "12885dc8f\tMenu: beelden in docs/beeld-20-11/menu, 13-px-vloer voor hulpregels, Begrepen-knop op één ",
+   "bb8fb7afd\tTelefoonkaart: de naam staat één keer (geen sprekerlabel bij één spreker, geen dubbele Kie",
+   "334e8ce0b\tKaart: de uitleg heeft één knop (Begrepen met de Enter-hint) en geen kruisje meer; test (R",
+   "f5c4b8396\tChangelog: escape-menu met vijf groepen (Refs #997)",
+   "1878c832d\tMenu: rail past op 1080p, lettervloer van 13 schermpixels in het menu, Besturing en Boerde",
+   "f3abda026\tMenu: nieuwe rail (Spel, Doen, Bezit, Voortgang, Systeem), vignette van de kaart in het ca",
+   "08067067f\tMenu: kaartchroom boven de vignette, Samen spelen-keuze, Opgeslagen spellen, startkaart, m",
+   "67238bb59\tMenu: ds-menu-zeef.css (winkel en beleidswinkel als papierpaneel) en samenspelen.css (lobb",
+   "5c1f431c8\tMenu: beeldscenes voor winkel, Samen spelen en Spel-acties, contrastmeting met Spel-subtab",
+   "309cf8dda\tMenu: het eerste subtabblad onder Samen spelen heet Sessie, zodat Samen spelen niet dubbel",
+   "39af8f38b\tChangelog: woordkeuze Samen spelen-scherm (Refs #997)",
+   "7303bf366\tMenu: groepskoppen op papier leesbaar, toetsplaatjes minstens 13 px, Nederlandse namen bij",
+   "1a65c0d45\tMenu: de zeefdruk-menuschermen terug (pauzemenu, winkel, telefoon, kaart, lobby, garage, l",
+   "67d083061\tVeroverd-legenda op de kaart: papier met inkt en 13 px in plaats van donker glas en 12 px ",
+   "32c9b4038\tSamen spelen: hub vult de breedte, stapchips met leesbaar contrast (Refs #997 #1001)",
+   "091c4ed03\tGarage: gekozen filterpil bordgroen met inkt, kop op de groene balk groter zonder misdruk,",
+   "2f9611826\tMenu: pauzemenu en kaart leesbaar op 1280x720 (toetsregel op papier, kopjes en voortgang 1",
+   "0242f55d4\tPauzemenu en kaart als zomerse zeefdruk: papieren rail en blad, kaartchroom met inktrand, ",
+   "16d234ada\tMerge v3-designsysteem (Refs #997)"
+  ],
+  "br": [
+   "claude/ui-v3-rebase"
+  ]
+ },
+ "998": {
+  "main": [
+   "cabc78405\tHUD-kaarten: één typografische schaal (eyebrow, titel, body, hulp, getal) als tokens; hudc",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "f6b80bd4a\tKiekdoar-nieuws op de telefoon past nu helemaal: nieuwsbudget van 30 woorden, eerste zin t",
+   "bb8fb7afd\tTelefoonkaart: de naam staat één keer (geen sprekerlabel bij één spreker, geen dubbele Kie",
+   "08067067f\tMenu: kaartchroom boven de vignette, Samen spelen-keuze, Opgeslagen spellen, startkaart, m",
+   "1288a6aea\tTests: telefooncontroles volgen de ds-tokens van de nieuwe telefoon (Refs #998)",
+   "fde7085fe\tTelefoon als zeefdruk: papieren meldingen en gesprekken, verzonnen apps (Kletsmaar, Knipba"
+  ],
+  "br": []
+ },
+ "999": {
+  "main": [
+   "dfdcae1c4\tChangelog, standdocument en regelaudit-puntjes voor de designsysteemronde (Refs #994 #999 ",
+   "6ab573ba4\tGarage: zichtbare kaarten eerst in de wachtrij voor voertuigplaatjes, ook bij het scrollen",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "091c4ed03\tGarage: gekozen filterpil bordgroen met inkt, kop op de groene balk groter zonder misdruk,",
+   "2f9611826\tMenu: pauzemenu en kaart leesbaar op 1280x720 (toetsregel op papier, kopjes en voortgang 1",
+   "389c07369\tTe doen, Garage, Verhaal, Prestaties, Loopbanen, Veroverd en Foto's van kassabon en glas n",
+   "2690d9b8d\tWinkel en Beleidswinkel als zeefdruk: ds-menu-zeef.css (papierpaneel op menu.css), kassabo"
+  ],
+  "br": []
+ },
+ "1000": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "43c262f65\tMinigamebord, stopvenster en emblemen als zeefdruk: papieren plaat met bordgroene kopband,"
+  ],
+  "br": [
+   "claude/ui-input-glyphs"
+  ]
+ },
+ "1001": {
+  "main": [
+   "dfdcae1c4\tChangelog, standdocument en regelaudit-puntjes voor de designsysteemronde (Refs #994 #999 ",
+   "cd33b88e9\tSamen spelen-hub op de zeefdrukcomponenten (kaart, knop, chip) in plaats van de oude set; ",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "3e8841b48\tLobby: de knoprij onderaan is ondoorzichtig zodat de alinea niet half wordt bedekt; spelme",
+   "32c9b4038\tSamen spelen: hub vult de breedte, stapchips met leesbaar contrast (Refs #997 #1001)",
+   "65597d486\tSamen spelen-schermen in zeefdruk: wachtkamer, wachtscherm, sessielijst, spelerslijst en M"
+  ],
+  "br": []
+ },
+ "1002": {
+  "main": [
+   "c59d8c17e\tAuditdocument 'Alle UI via het designsysteem', stand, schuld, changelog en designspec bijg",
+   "99814fa3e\tBenchmark als zeefdrukpaneel, foutmelding als zeefdruktoast, guards voor opdracht en inWat",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "0e97fdac5\tLaadscherm in zeefdruk: papier en inkt, de render als ingelijste afdruk, gele balk met ink",
+   "0aa17a942\tBootscherm en 'H9 nu al spelen?'/hulpaanbod in zeefdruk: papier en inkt vanaf de eerste pa",
+   "69cc5851c\tDesignsysteem v3: zomerse zeefdruk als enig materiaal voor alle UI, vastgelegd in ADR 0040"
+  ],
+  "br": []
+ },
+ "1003": {
+  "main": [
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "fc00eb395\tToetsen: audit in het draaiende spel (keys.page.js, docs/KEYS-AUDIT-20-11.md), doelregel-h",
+   "705ae4dc1\tToetsen: vangnet voor {TOKEN} in tekstvelden en labels (sweepTokens, plainKeyText), test k",
+   "b87783104\tUI: toets-iconen centraal (keycap.js, Kenney-set), glyph-font vooraf geladen, één locatie ",
+   "ba2657871\tPad-glyphs: kleur van de omgeving en 26px, zodat ze op papier en donker leesbaar blijven (",
+   "052b7d43c\tPad-glyphs: geen extra plaat, rand of schaduw rond het glyph, want het glyph tekent zijn e",
+   "3dd02d7df\tPad-glyphs: font en grootte onoverschrijfbaar, want HUD-kaarten zetten een eigen font op e",
+   "1b0038eb2\tToets- en knopglyphs, koppeling: controllerhints met het glyph-font (glyphs.js, a11y.css) ",
+   "18c18dedb\tToets- en knopglyphs, basis: Kenney Input Prompts-fonts (CC0), .ds-z-glyph, glyph-API, geg",
+   "f4050c522\tWebsite: kaartenrasters met vier kaarten in twee kolommen (Refs #1003)",
+   "942827eab\tChangelog: marketingpagina (Refs #1003)",
+   "e1420a720\tWebsite: verhaal-eerst opbouw, blok Het team (klein team i.p.v. een maker), Samen spelen m",
+   "6f9b1791a\tTitelkaarten van trailer, intromontage en clip-overlay in zeefdruk; changelogregel; logo-c",
+   "09104535d\tLogo en Steam-capsules in zeefdruk: papieren sticker met inktrand, harde schaduw, bordgroe",
+   "ca20bcd3b\tADR 0040: aanvulling eigen identiteit per context (Refs #1003)",
+   "229949732\tApp-iconen in zeefdruk: vlakke vijf-inkten-tegel met roze misdruk en gele plaat (paden uit",
+   "8bb2748e4\tWebsite: zeefdruk (papier, inkt, bordgroen, zomergeel, roze, misdruk, harde schaduw) met z"
+  ],
+  "br": [
+   "claude/ui-input-glyphs",
+   "worktree-agent-a9487c892e88511e2"
+  ]
+ },
+ "1004": {
+  "main": [
+   "dfdcae1c4\tChangelog, standdocument en regelaudit-puntjes voor de designsysteemronde (Refs #994 #999 ",
+   "72577b414\tEigen identiteit per context: proefset golf en farming via data-ctx (band, stempel, emblee",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "43c262f65\tMinigamebord, stopvenster en emblemen als zeefdruk: papieren plaat met bordgroene kopband,"
+  ],
+  "br": []
+ },
+ "1005": {
+  "main": [
+   "912317fd5\tBoeren en voetballen doe je als Tessa: wissel bij start en einde van de activiteit, person",
+   "47d99fdfe\tTessa komt van het platteland: farmbonus per speler, uitleg, prestatie Boerendochter, lore",
+   "93ad52d1b\tKarakterbonus: gegevenstabel en formules voor Tessa van het platteland (#1005, #981)",
+   "c46c367ca\tChangelog: afnemerpin, getal na uitstappen, klimpauze, luifels (Refs #1005 #958 #917)",
+   "ac07e6dfa\tFarming: afnemers staan als pin op de kaart en het opspringende getal blijft na uitstappen"
+  ],
+  "br": []
+ },
+ "1006": {
+  "main": [
+   "88b89a179\tAuditdocument en changelog: vervolg op de ds3-review (F1 tot F27), drift-HUD, tellingen vo",
+   "bec0f3344\tSfeerpaletten van loopbanen en activiteiten lezen de designsysteemtokens in plaats van eig",
+   "a32a406d7\tDuivenspot, heli-run, postgame en padel van glas naar zeefdruk: papier, inktrand, harde sc",
+   "4c33f0540\tRegelaudit op zeefdruk-lettertypen en de 13 px-vloer, roze tekst weg en Rustig-roze op 7:1",
+   "c61cdd54a\tDrift-HUD als zeefdrukkaart: groot multipliercijfer, score met tabelcijfers, balk tot de v",
+   "c59d8c17e\tAuditdocument 'Alle UI via het designsysteem', stand, schuld, changelog en designspec bijg",
+   "24470431b\tGlas-alias --gron-green weg (naar --ds-c-licht-groen), gelijke verlopen zijn vlakken, tell",
+   "079547d5b\tUI: tekst minstens 13 px, toets- en identiteitstokens, eenmalige glaskleuren naar het dich",
+   "c7d3d3693\tLettertypestapels in de UI zijn lettertokens (223 plekken, 42 bestanden), logo-lettertoken",
+   "47370b152\tRatel ds3_dekking_test, schermentest en regelaudit voor 'alle UI via het designsysteem' (#",
+   "86165ea18\tHarde kleuren in de UI-CSS zijn designsysteemtokens: 808 hex- en rgba-waarden in 55 bestan",
+   "99814fa3e\tBenchmark als zeefdrukpaneel, foutmelding als zeefdruktoast, guards voor opdracht en inWat",
+   "dfdcae1c4\tChangelog, standdocument en regelaudit-puntjes voor de designsysteemronde (Refs #994 #999 ",
+   "cd33b88e9\tSamen spelen-hub op de zeefdrukcomponenten (kaart, knop, chip) in plaats van de oude set; ",
+   "1d782c12c\tDesignsysteem: laatste -v3-tokens naar zeef, standdocument zonder v3 in de naam, telling v",
+   "6bf3934cc\tDesignsysteem: standdocument per issue 991-1006, nieuwsscenes en beeldscenes voor de afron",
+   "992cde9e7\tDesignsysteem: de lettertokens heten --ds-font-zeef-kop en -tekst (geen -v3); v2/v3 uit co",
+   "93803197f\tGalerij: laatste v3-woord weg (Refs #1006)",
+   "df12197cc\tDesignsysteem: één naam in galerij, ds-bestanden, tests en regelcontrole; ongebruikte oude"
+  ],
+  "br": []
+ },
+ "1007": {
+  "main": [
+   "459afac42\tBeeldbewijs #1007: Visvliet op 0.63.0 (detailring blijft 24 m, geen weg rond de speler) te"
+  ],
+  "br": []
+ },
+ "1008": {
+  "main": [
+   "fe6d83022\tRoutes vooraf (warmRoute voor taxi en trein), windowmode hernoemd naar placementurgency, p",
+   "b1e626d93\tPlanner overal bedraad (tegels, gebouwen, wegen, water, gras, verre laag, actoren), ring m",
+   "9797fceaf\tLaag-budgettabel en test, documentatie en changelog van de haperingenronde; sleutelverschi",
+   "691a7292c\tMinikaart: de POI-keuze vier keer per seconde in plaats van elk getekend beeld, en geen ar",
+   "8078e06f7\tShaderprogramma's: programma-sleutelinspectie (compile tegen draw, tweeling met verschil b",
+   "c863836f7\tRoutegraaf: de herbouw in porties van 4 ms per beeld in plaats van ~250 ms achter elkaar (",
+   "9b17b97cf\tStreamplanner (één framebudget met schuld en geen verhongering) en lodstable (ring met uit"
+  ],
+  "br": []
+ },
+ "1009": {
+  "main": [],
+  "br": []
+ },
+ "1010": {
+  "main": [
+   "1c2420155\tMenu-ronde: modellen met Engelse bestandsnamen, hintbalk Spullen en Loopbanen, changelog, ",
+   "d29ff55a5\tLoopbanen: kaarten met niveau, voortgang en volgende beloning, hoofdactie Doorgaan of Nu s",
+   "046774cad\tOpstartbalk toont alle stappen en staat pas vol als het spel klaar is: buurt, shaders, gel",
+   "a881e586f\tLaadlogica: stappenplan met gewichten voor de opstartbalk, stappenteller voor het laadsche"
+  ],
+  "br": []
+ },
+ "1011": {
+  "main": [
+   "b107c12bc\tSamen-vensters 21-11: suite overname, docs (Vier echte vensters), beelden met README, chan",
+   "3d77171bf\tWachtscherm Verbinding weg: de Enter-toets (Kies) verdwijnt nu echt op aanraking; het sche",
+   "b515133ce\tSamen spelen: het einde van de baan van een gast gaat ook naar wie meedoet; daarna kan die",
+   "92d872bab\tTestbank: suites bijbaan en overdracht (bijbaan door een gast met beloning per speler, hos",
+   "c805fe4e2\tCOOP-GAST: directe code alleen in het geheugen (#1011)",
+   "4ede9d248\tWachtscherm bij Verbinding weg: 'de ander' in de zin, geen Enter-toets als tekst op aanrak",
+   "f31a36763\tChangelog: privacy directe code, afkap lobby, vierspelerstest (#1011)",
+   "995ba7626\tStartmeting: scripts per lang frame (long-animation-frame) voor de oorzaak (#1011)",
+   "0b72250fa\tLobby: wachtwoordveld en hub-keuzekaarten afgekapt op een klein venster; testbank: derde E",
+   "611cb83c9\tStartmeting voor Spel starten: wat zet de gastheer stil (coopstartmeting.js, #1011)"
+  ],
+  "br": []
+ },
+ "1012": {
+  "main": [
+   "78d2879bb\tFix: nieuwsmelding op de telefoonkaart breekt af en de telefoon bewaart de volle tekst (Re"
+  ],
+  "br": []
+ },
+ "1013": {
+  "main": [
+   "1c2420155\tMenu-ronde: modellen met Engelse bestandsnamen, hintbalk Spullen en Loopbanen, changelog, ",
+   "cd7fb53e5\tMenutests volgen Boerderij onder Bezit en het Spullen-raster (Refs #1013)",
+   "849436061\tSpullen: raster van tegels met aantal-badges, categorietabs, sorteren en weggooien met bev",
+   "da9afa709\tfarmstatus_test: elk veld is een kaart (Refs #1013)",
+   "f560c8c6c\tBoerderij: overzicht als veldkaarten met stand, verwachting en knoppen Naar veld en Markee"
+  ],
+  "br": []
+ },
+ "1014": {
+  "main": [],
+  "br": []
+ },
+ "1015": {
+  "main": [
+   "9797fceaf\tLaag-budgettabel en test, documentatie en changelog van de haperingenronde; sleutelverschi"
+  ],
+  "br": []
+ },
+ "1016": {
+  "main": [
+   "fe6d83022\tRoutes vooraf (warmRoute voor taxi en trein), windowmode hernoemd naar placementurgency, p",
+   "b1e626d93\tPlanner overal bedraad (tegels, gebouwen, wegen, water, gras, verre laag, actoren), ring m",
+   "4317be25c\tUrgente plaatsingsvensters: een venster bij de speler, een activiteit of een herstel loopt",
+   "9b17b97cf\tStreamplanner (één framebudget met schuld en geen verhongering) en lodstable (ring met uit",
+   "02ea48e3a\tPop-in (#1016): voorladen teruggedraaid (geen aantoonbare winst), A/B-tabel, bedradingstes",
+   "4a618254a\tRevert \"Pop-in (#1016): gebouwen voorladen met de snelheid mee, vooruit (buildingprefetch.",
+   "fae49d870\tRevert \"Pop-in (#1016): _bPre-buffer van het voorladen ontbrak (ReferenceError), nu gedefi",
+   "8f44602d6\tPop-in (#1016): docs/POPIN-21-11.md (meting, oorzaken, fixes, voor/na, onzekerheid), chang",
+   "73b3ed5b3\tPop-in (#1016): bedradingstest (undef_check op de geraakte bestanden), foutmelding in de p",
+   "d6f8a1c8e\tPop-in (#1016): _bPre-buffer van het voorladen ontbrak (ReferenceError), nu gedefinieerd",
+   "955e46357\tPop-in (#1016): gebouwen voorladen met de snelheid mee, vooruit (buildingprefetch.js), pur",
+   "bdbeb25ba\tPop-in (#1016): raamkozijnen op drukke machines pas op grotere afstand uitdoven (CPU_FACAD",
+   "a4db68b77\tPop-in (#1016): voertuigmeshes met hysterese op de rand, grasvlakken verborgen vooruit bou",
+   "3929e050e\tPop-in (#1016): bomen doven uit in een band en laden een herbouwstap verder; meetprobe pop"
+  ],
+  "br": []
+ },
+ "1017": {
+  "main": [],
+  "br": []
+ },
+ "1018": {
+  "main": [
+   "56a521d80\tBeeldbewijs #1018: fiets uit het rek gepakt en een omgevallen fiets",
+   "2db8791fe\tFietsen: uit een stalling pakken lukt altijd (vrije startplek, buurfiets, melding) en scha"
+  ],
+  "br": []
+ },
+ "1019": {
+  "main": [
+   "67ea50e5d\tRijdend dak: een rijdende auto voert je mee (tot 18 m/s), een harde rem of scherpe bocht g",
+   "cd02df481\tChangelog en beeldscript (padaudit op de echte wereld) voor de twee taxibugs (Refs #1019 #"
+  ],
+  "br": []
+ },
+ "1020": {
+  "main": [
+   "8c2ee8cbf\tTaxirit: beelden na de padfix en de padaudit op de echte wereld (7 ritten vanuit de Binnen",
+   "cd02df481\tChangelog en beeldscript (padaudit op de echte wereld) voor de twee taxibugs (Refs #1019 #"
+  ],
+  "br": []
+ },
+ "1021": {
+  "main": [
+   "51a8660ae\tGeluid: haven-, spoor- en verkeerslagen met bestaande opnames, occlusie, stemlimiet per ca"
+  ],
+  "br": []
+ },
+ "1022": {
+  "main": [],
+  "br": []
+ },
+ "1023": {
+  "main": [
+   "14e9443f4\tVerwijzing rijdend dak naar issue #1023"
+  ],
+  "br": []
+ },
+ "1025": {
+  "main": [],
+  "br": []
+ },
+ "1027": {
+  "main": [
+   "407b6b26a\tM08 Fatbikes ontwijken: golven, ontweek-teller, raakgrens met herstart, tempo en koerier-b"
+  ],
+  "br": []
+ },
+ "1028": {
+  "main": [
+   "1d17fb40b\tPlaatsnaamborden en wegwijzers omver te rijden (#1028)"
+  ],
+  "br": []
+ },
+ "1029": {
+  "main": [
+   "8da7d7312\tTrekkercamera: hoge voertuigen krijgen pivot op dakhoogte, ruimere baan en kijkpunt voorui"
+  ],
+  "br": []
+ },
+ "1030": {
+  "main": [],
+  "br": []
+ },
+ "1031": {
+  "main": [
+   "d3eeff48c\tTerrein: smal water (sloten) een halvering dieper uitgesneden, minder kartelige rand (#103",
+   "21e21133d\tSloten: gezwaaide toets en rem, zodat een snelle auto er niet overheen komt (#1031)"
+  ],
+  "br": []
+ },
+ "1032": {
+  "main": [],
+  "br": []
+ },
+ "1033": {
+  "main": [],
+  "br": []
+ },
+ "1034": {
+  "main": [
+   "190c7fda7\tGrens: geen valse terugzetting bij knooppunten, geen lus, Dollard geen open zee (#1034)"
+  ],
+  "br": []
+ },
+ "1036": {
+  "main": [
+   "a5ec6f521\tRoute-lijn in de wereld verdwijnt niet meer ineens: alphabodem, bouwfout-herstel en waakho"
+  ],
+  "br": []
+ },
+ "1037": {
+  "main": [],
+  "br": []
+ },
+ "1038": {
+  "main": [
+   "c7b6f9b8d\tHeli-pad boven de gebouwen: hoogteprofiel voor de luchtlijn (klimt voor, blijft boven, daa"
+  ],
+  "br": []
+ },
+ "1039": {
+  "main": [
+   "6d12bd1e2\tDocs: PERF-GPU-21-11 (voor/na-drawcalls, eigenaarsverdeling, budget per preset, AMD-tips, ",
+   "e2dec83be\tLaaggezondheidlaag: onzichtbaar (visibility) als hij niet meer zichtbaar is, zodat de sche",
+   "126a886f3\tChangelog: GPU-ronde (#1039)",
+   "ec0d6be73\tgfx_budget_test: schaduwhaak en scene3d-regelgrens bewaakt (#1039)",
+   "921a9768d\tRenderbudget per preset als test en tabel (zichtafstand, detailring, schaduwkaart, MSAA, b",
+   "5eac688cc\tDetailring van Ultra 190 naar 170 m: ca. een vijfde minder losse gebouwen, wegen en gevels",
+   "49dc38a09\tPerrons: paaltjes en masten als InstancedMesh (twee draws in plaats van ruim 50 bij een st",
+   "0967f1525\tDuiven en meeuwen: 31 meshes per vogel naar 11 (gebakken per bewegende groep), poseBird on",
+   "571b747e2\tSchaduwkaart 2048 op Hoog (zichtafstand kort of normaal), 4096 alleen op Ultra (#1039)",
+   "cb327bdfd\tDesktop: GPU-schakelaars (blocklist negeren, geen occlusietracking op Windows), met uitzet",
+   "10abd8ca2\tBenchmarkadvies: een vergrendelde 60 fps op een 60 Hz-scherm telt als ruimte (#1039)"
+  ],
+  "br": []
+ },
+ "1040": {
+  "main": [
+   "81d87e589\tDocs: PERF-HEAP-21-11 met de voor/na-run, wat niet gemeten is en de volgende stappen (#104",
+   "46470ad25\tGeheugen (#1040): herstel de bestaande LRUCache (#658) die per ongeluk was overschreven; b",
+   "0b66df9b0\tGeheugen (#1040): lrucache.js met dispose voor de bordtextures, changelog",
+   "8a318763f\tGeheugen (#1040): tegelbudget 28e6 met eerder loslaten buiten de ring, begrensde bord- en ",
+   "594edc48a\tGeheugen (#1040): lui geladen klanken met idle- en bovengrens, geluidswacht op eager-klank"
+  ],
+  "br": []
+ },
+ "1041": {
+  "main": [],
+  "br": []
+ },
+ "1043": {
+  "main": [],
+  "br": []
+ },
+ "1044": {
+  "main": [
+   "571a3af17\tWereldaudit 21-11: world_audit en mission_prop_audit in --fase=zwaar, rapport en changelog",
+   "79349bbcd\tKit-props langs de tegelkaart: streek- en waterplekken, stations naast het spoor, meubilai",
+   "070b67618\tM13: kraan aan de waterkant en containers op open land, vrij van weg en gebouw (#1044)"
+  ],
+  "br": []
+ },
+ "1045": {
+  "main": [
+   "ae0e827c3\tDocs: changelog en wereldaudit na de wereldrest-filters (#1045, #919)",
+   "3f75c6783\tTegelwereld: ongenoemde kleine gebouwen op een weg of in water en bomen in water of gebouw",
+   "571a3af17\tWereldaudit 21-11: world_audit en mission_prop_audit in --fase=zwaar, rapport en changelog"
+  ],
+  "br": []
+ },
+ "1046": {
+  "main": [
+   "9797fceaf\tLaag-budgettabel en test, documentatie en changelog van de haperingenronde; sleutelverschi",
+   "8078e06f7\tShaderprogramma's: programma-sleutelinspectie (compile tegen draw, tweeling met verschil b",
+   "c245e62e2\tStart vloeiend (#1046): late groepen en verborgen objecten voorcompileren, startdiag-metin",
+   "bd8cd3390\tStart vloeiend (#1046): meting voor/na, docs/PERF-START-21-11.md, changelog",
+   "e6bf04378\tStart vloeiend (#1046): shaders voorcompileren in porties met tijdbudget (compileplanner/s"
+  ],
+  "br": []
+ },
+ "1047": {
+  "main": [
+   "d9fb507c8\tVerkeer: wegtoets voor doodlopende einden aan water, minder afval per auto-stap, voetgange"
+  ],
+  "br": []
+ },
+ "1048": {
+  "main": [
+   "d9fb507c8\tVerkeer: wegtoets voor doodlopende einden aan water, minder afval per auto-stap, voetgange"
+  ],
+  "br": []
+ },
+ "1049": {
+  "main": [
+   "d9fb507c8\tVerkeer: wegtoets voor doodlopende einden aan water, minder afval per auto-stap, voetgange"
+  ],
+  "br": []
+ },
+ "1050": {
+  "main": [
+   "9df424d81\tDocs: QoL-punt 45 verwijst naar de economiebalans (#1050)"
+  ],
+  "br": []
+ },
+ "1052": {
+  "main": [
+   "fe6d83022\tRoutes vooraf (warmRoute voor taxi en trein), windowmode hernoemd naar placementurgency, p",
+   "b1e626d93\tPlanner overal bedraad (tegels, gebouwen, wegen, water, gras, verre laag, actoren), ring m",
+   "4317be25c\tUrgente plaatsingsvensters: een venster bij de speler, een activiteit of een herstel loopt",
+   "9b17b97cf\tStreamplanner (één framebudget met schuld en geen verhongering) en lodstable (ring met uit",
+   "550891a1d\tDocs en tooling #1052: PERF-TEGELSTREAM-21-11 (plaatsingsvensters als bron van de uitbarst",
+   "c5b375720\tPrestatie #1052: plaatsingsvensters werken de tegels niet meer in één klap af",
+   "aa9542ef8\tDocs en tooling: bisect van de opwarmregressie 21-11 (#1052): mechanisme bewezen, commit n",
+   "bab322827\tPrestatie #1052: de ring van 3 tegels om de stad blijft vastgepind en resident (op de acht",
+   "9621714f7\tRevert \"Prestatie #1052: goedkopere tegelstap: omhullende-uitsluiting in markDryRoad en wa",
+   "3817dd86c\tPrestatie #1052: goedkopere tegelstap: omhullende-uitsluiting in markDryRoad en waterDista",
+   "64a643ebb\tRevert \"Prestatie #1052: de sparse stad blijft de eerste minuut vastgepind (cityHoldMs 60 ",
+   "6a9c49672\tPrestatie #1052: de sparse stad blijft de eerste minuut vastgepind (cityHoldMs 60 s)"
+  ],
+  "br": []
+ },
+ "1053": {
+  "main": [
+   "55b017649\tDuivenmodus: zones en stapelbreedte krimpen mee bij Grootte interface 1,2 tot 1,5 (geen ov",
+   "fd7879e26\tBeelden en README van de UI-fixes 21-11 (#1053 tot #1058)",
+   "595b5b630\tDuivenmodus: de stapel begint onder de doel- en routekaart van de gewone HUD, ook als die ",
+   "f5a36ca86\tDuivenmodus en heli-ronde: vaste zones voor paneel, stapel, pijl, naamplaten, kaarten en o"
+  ],
+  "br": []
+ },
+ "1054": {
+  "main": [
+   "7dd7382bb\tMenu: reisopties-kaart scrolt binnen het scherm (#1054), Nu starten blijft in beeld en het"
+  ],
+  "br": []
+ },
+ "1055": {
+  "main": [
+   "7dd7382bb\tMenu: reisopties-kaart scrolt binnen het scherm (#1054), Nu starten blijft in beeld en het"
+  ],
+  "br": []
+ },
+ "1056": {
+  "main": [
+   "e2ee1dd2c\tPenaltyserie-HUD: de stappen staan onder de primaire waarde, zodat '0 van 5' niet meer afg"
+  ],
+  "br": []
+ },
+ "1057": {
+  "main": [
+   "0952d84ef\tUsquert: de zwarte zuilen zijn de binnenkant van de kerkkit; QA-plek 45 m ernaast, hoogtet"
+  ],
+  "br": []
+ },
+ "1058": {
+  "main": [
+   "fd7879e26\tBeelden en README van de UI-fixes 21-11 (#1053 tot #1058)",
+   "f5a36ca86\tDuivenmodus en heli-ronde: vaste zones voor paneel, stapel, pijl, naamplaten, kaarten en o"
+  ],
+  "br": []
+ },
+ "1059": {
+  "main": [
+   "f3b6173ae\tDocs en changelog van de reviewfixes: bekende beperking (harde uitval, overname nog niet g",
+   "e182c5ee5\tSamen-vensters: reparatie van de fasen opslagcheck en bordenkapot (backslashes), beeld na ",
+   "d60bf0269\tTestbank: nep-tracker bewaart een wachtrij aanbiedingen per kamer; suite overname werkt oo"
+  ],
+  "br": [
+   "samen-overname-21-11"
+  ]
+ },
+ "1060": {
+  "main": [
+   "f87906e83\tPrestatie #1060: de sparse stad blijft de eerste minuut vastgepind (cityHoldMs 60 s) zodat"
+  ],
+  "br": [
+   "samen-overname-21-11"
+  ]
+ },
+ "1061": {
+  "main": [],
+  "br": []
+ },
+ "1062": {
+  "main": [
+   "912317fd5\tBoeren en voetballen doe je als Tessa: wissel bij start en einde van de activiteit, person"
+  ],
+  "br": []
+ },
+ "1063": {
+  "main": [
+   "dcaf3cacd\tBeppe is er voor twee of drie bezoeken: afscheid na M06 met twee bezoeken of na M04 met dr",
+   "990b4da7f\tDocs: Beppe-verhaalboog, canon-afweging, Samen-regel, alleen-tekst-lijst (#1063)",
+   "c8df91fcd\tBeppe in persoon: gesprekspaneel, figuur in de kamer, nieuws, wenken en echo's; merken per",
+   "da1d68b1c\tBeppe-verhaalboog: fase uit verhaalstand en merken, ontmoeting met Tessa, bezoeken, overli",
+   "5071e54f1\tDocs en changelog: Beppes huis vroeg open, Samen-regel, Beppe is niet Oma Trijntje (#1063)",
+   "f51dddc8e\tBeppes huis: deur, kamer met vaste kamercamera, soep, briefje en prikbord; marker en Te do",
+   "faab42e34\tBeppes huis: regels voor de vroege opening (na M01, afgeleid), briefjes per akte, soep per"
+  ],
+  "br": []
+ },
+ "1064": {
+  "main": [
+   "17f2424c2\tStartkaart: {SPACE} als toetsplaatje (de test verwacht data-gk SPACE) (#1064)",
+   "7141310a0\tChangelog zonder anglicismen (#1064)",
+   "655765534\tBoot-spawn deterministisch (budget Infinity voor de kanaalscan in test en audit), doc en c",
+   "0cc325f61\tRegelaudit scherper (merken alleen in tekst, TODO alleen als aantekening, var()-terugval b",
+   "92e8addbc\tRegelaudit: nettotelling per bestand, goedgekeurde leesopvragen, oud-regex zonder tokens; ",
+   "88b89a179\tAuditdocument en changelog: vervolg op de ds3-review (F1 tot F27), drift-HUD, tellingen vo",
+   "bec0f3344\tSfeerpaletten van loopbanen en activiteiten lezen de designsysteemtokens in plaats van eig",
+   "a32a406d7\tDuivenspot, heli-run, postgame en padel van glas naar zeefdruk: papier, inktrand, harde sc",
+   "4c33f0540\tRegelaudit op zeefdruk-lettertypen en de 13 px-vloer, roze tekst weg en Rustig-roze op 7:1",
+   "27a3ee9ac\tBeweging: lussen en lange animaties teruggebracht (ds3-film/dwell/lus gemarkeerd), een scr",
+   "60408bf17\tPolitiechip op de minimap: bij 0 sterren geen 0/5, ster-deel alleen vanaf 1 ster, korte br",
+   "c61cdd54a\tDrift-HUD als zeefdrukkaart: groot multipliercijfer, score met tabelcijfers, balk tot de v",
+   "c59d8c17e\tAuditdocument 'Alle UI via het designsysteem', stand, schuld, changelog en designspec bijg"
+  ],
+  "br": []
+ },
+ "1065": {
+  "main": [
+   "3a818fb32\tDocs en changelog: geheugenlekken en stabiliteit (#1065), wat open staat en welke Electron",
+   "db14c5d7b\tLekken: haltebordjes boven SIGN_KEEP ongebruikte borden worden echt vrijgegeven, test (#10",
+   "0e8266976\tLekken: wereldmarkers (missiemarker, coopbakens) geven hun geometrie, materialen en labelt",
+   "925aae35d\tLekken: politiehelikopter geeft zijn geometrie terug, gedeelde heli-materialen gemarkeerd,",
+   "643df1958\tLekken: padel, Fierljep-duel en minigolf geven hun personen (skelet, bottextuur, racket) t",
+   "1d32ae851\tStabiliteit: niet-eindige voertuigen opruimen, buslive en coopcut herstellen na een fout, ",
+   "900dfb0fe\tLekken: gebouwgeometrie niet weggooien terwijl hij getekend wordt, _geoBridgeCore vrijgeve"
+  ],
+  "br": []
+ },
+ "1066": {
+  "main": [
+   "ee761a0fb\tInefficientie-audit 21-11: rapport met top-20, meetresultaten en de nog nodige Electron-me",
+   "039c6f1fc\twijkProfileAt: cache met grens (8.192 cellen) i.p.v. onbegrensd groeien; cachescan en test"
+  ],
+  "br": []
+ },
+ "1067": {
+  "main": [],
+  "br": []
+ },
+ "1068": {
+  "main": [],
+  "br": []
+ },
+ "1069": {
+  "main": [
+   "1b82fb843\tLaadschermen gaan zelf door: Enter- en Verder-prompt weg, één balk met een echte statusreg",
+   "0c3257f74\tLaadscherm: laadpoort (prompt alleen als Enter werkt, Enter onthouden), één vloeiende laad"
+  ],
+  "br": []
+ },
+ "1070": {
+  "main": [],
+  "br": []
+ },
+ "1071": {
+  "main": [],
+  "br": []
+ },
+ "1072": {
+  "main": [],
+  "br": []
+ },
+ "1073": {
+  "main": [],
+  "br": []
+ },
+ "1074": {
+  "main": [],
+  "br": []
+ },
+ "1075": {
+  "main": [
+   "b1954c58d\tToetsplaatjes: Spatie, Shift en Tab even hoog en leesbaar (data-ink), vaste fontmetrics, f",
+   "f0ea56bb4\tOverslaan-hints: containers zijn lopende tekst (geen flex of eigen uitlijning), de toets s"
+  ],
+  "br": []
+ },
+ "1076": {
+  "main": [
+   "4764baa1c\tNepinterieurs: glas wint op elke afstand van zijn kozijnplaat (near 0,08 m in de eerste pe"
+  ],
+  "br": []
+ },
+ "1077": {
+  "main": [
+   "a92253f85\tGebiedsnaam: wijkAt kiest alleen een wijk waar je echt in staat; HUD, Nieuwe buurt, praatj"
+  ],
+  "br": []
+ },
+ "1078": {
+  "main": [
+   "fce2496d0\tMinimap: compact doelicoon tegen de rand met kleine afstandstag, obstakels, compactDistanc",
+   "592af0eca\tDoelen: één geel (hoofdgeel), 3D-bakens op de nav-tokens, grote kaart in de taal van de mi",
+   "68ac44e22\tMinimap: ontwerp C (kompasboog) vervangt de eerste pijl; GPS-kaart krijgt de routekleur; u",
+   "c0072ed52\tMinimap-pijlen ronde 2: drie ontwerpen (schoon, schild, kompasboog) op de echte minimap me",
+   "0bdf90495\tMinimap: één bron voor het actieve doel (navdoel.js), holle pijlen met doeltype-glyph en a"
+  ],
+  "br": []
+ },
+ "1079": {
+  "main": [
+   "23dcce891\tChangelog: locatiekaart onderin en politiechip zonder 0/5 (#1079)",
+   "18d759c5a\tHUD: de locatiekaart naast de minimap staat onderin en gaat alleen omhoog voor wat eronder"
+  ],
+  "br": []
+ },
+ "1080": {
+  "main": [
+   "c7b6f9b8d\tHeli-pad boven de gebouwen: hoogteprofiel voor de luchtlijn (klimt voor, blijft boven, daa"
+  ],
+  "br": []
+ },
+ "1081": {
+  "main": [
+   "2b3d60c23\tEindkaart van missies met impact: gestaffelde intro, tellende beloning, glans en geluid; p"
+  ],
+  "br": []
+ },
+ "1082": {
+  "main": [],
+  "br": []
+ },
+ "1083": {
+  "main": [
+   "efa2e3d07\tBootaudit en regressietest op de echte wereld, docs/BOOT-SPAWN-21-11.md, changelog en COOP",
+   "44fc8ca51\tAlle bootspawns door de bootplekregel: AI, decorboten op maren, bijbaan- en missieboten, R",
+   "842206f98\tBootplekken: één regel voor waar een boot logisch ligt of vaart (breedte, sloot en vijver,"
+  ],
+  "br": []
+ },
+ "1084": {
+  "main": [
+   "26dc5d590\tRuis-einde en pop-begin: detectors geijkt op de gemelde clips, volledige scan van 4.193 sp",
+   "a977e2da6\tRuis-einde in spraakclips: scan met eindBurst (geijkt op de gemelde clips), staarttrimmer ",
+   "59dfba373\tWitte ruis: luisterpaneel met de ruisachtigste clips en de uitkomst van de scan (Refs #108",
+   "8d0da875d\tWitte-ruis-audit (21-11): alle ruisbronnen, scan van alle clips op ruisachtigheid, changel"
+  ],
+  "br": []
+ },
+ "1085": {
+  "main": [
+   "7784daddc\tVertrekbord: mock oud en nieuw, docs en changelog (#1085)",
+   "20f940435\tVertrekbord: eerstvolgende treinen als tijdlijn op het perronbord (#1085)",
+   "4d84cc873\tVertrekbord: pure tijdlijnmodule (sorteren, as, labels, toon, vorm) met tests (#1085)",
+   "efdc20b5a\tTreinen in de wereld volgen het rooster van het bord: ritten met haltetijden, plek uit de ",
+   "2c415c603\tDocs live treinen: onderzoek naar de open feeds, antwoord over treinposities en Arriva, Sa",
+   "4bd9ab901\tLive treinen: vertrekborden volgen het echte rooster, met live vertragingen per rit, Live/",
+   "d964ecb81\tTreinrooster: bouwstap uit de statische open GTFS, echte vertrektijden van de stations ron"
+  ],
+  "br": []
+ },
+ "1086": {
+  "main": [
+   "dc7194131\tDoc en changelog: Spullen in 3D, dekking per categorie (#1086)",
+   "5bc3bdffe\tTests en dekkingsaudit voor de Spullen-viewer (#1086)",
+   "629526d5d\tSpullen: draaibaar 3D-model in het detailpaneel via de gedeelde renderer, met terugval op ",
+   "d21615abd\tSpullen 3D: nieuwe modellen (geld, vuist, vis, kaarten, onderdelen) en de viewerdata per d"
+  ],
+  "br": [
+   "spullen-wapens-21-11"
+  ]
+ },
+ "1087": {
+  "main": [],
+  "br": []
+ },
+ "1088": {
+  "main": [
+   "c091b6b40\tKaart: toetskap in de uitleg (.ds-toetsregel), popup-keuzes met eigen layout, mock oud/nie",
+   "6b4534875\tKaart: eerste-keer-uitleg herontworpen (compacte genummerde rijen, 15 px, Lagen dicht, rus"
+  ],
+  "br": []
+ },
+ "1089": {
+  "main": [
+   "a23de445f\tFout idx.inWater is not a function: de index van een waterrij kreeg de naam _wi van het bo",
+   "dddf8aca1\tPages-proefbouw 21-11: controlescript voor headless Chrome, rapport en beelden (Refs #57, "
+  ],
+  "br": []
+ },
+ "1090": {
+  "main": [
+   "59448da7c\tPages-workflow voor spel en marketing (#1090): pages-deploy.yml met owner-guard, wereld ui",
+   "dddf8aca1\tPages-proefbouw 21-11: controlescript voor headless Chrome, rapport en beelden (Refs #57, "
+  ],
+  "br": []
+ },
+ "1092": {
+  "main": [
+   "7bfe27aec\tAudit randen alleen op kaartlijnen (prop_conflict_audit), kaartlagentelling, docs/PERCEELR",
+   "a8e468547\tRandklassen: een tabel (edgeclasses.js) voor bron, uiterlijk, hoogte, kleur en collision v",
+   "425c3bb4d\tProcedurele perceelranden uit de generatie gehaald: geen heg, draad, paal, poort, berm, bi"
+  ],
+  "br": []
+ },
+ "1093": {
+  "main": [
+   "63dc3c5d0\tBestandsnaam: achievementunlock.js (de regelaudit las moment als Nederlands) (#1093)",
+   "a192e5679\tBestandsnamen in het Engels: achievementmoment.js en achievementmoment_test.mjs (#1093)",
+   "f31badc5e\tDS3 toegepast: pauzemenu-tabs, stippen, HUD-kaarten, geldteller, doelkaart; dekkingstest e",
+   "111b577db\tPrestatie als moment: stempel-inslag, ploft, staffel, balk x/y, glans, wachtrij, slag-gelu",
+   "17a269a47\tDS3: sectie Microanimaties met tokens, catalogus en regels (ds-micro.css, dsmicro.js, ds3_"
+  ],
+  "br": []
+ },
+ "1094": {
+  "main": [],
+  "br": []
+ },
+ "1095": {
+  "main": [
+   "fc9131513\tBezit #1104 #1105: Samen spelen (claims, conflict, aansluiten), economiesim, minimumprijs ",
+   "ee6565cae\tBezit #1100: palen met borden in de wereld, pins op de kaart en minikaart, ligging van gek",
+   "2792474ac\tBezit #1099: menu Land en bedrijf (Overzicht, Boerderij, Bedrijven, Te koop), bulkacties, ",
+   "506924d8d\tBezit #1098: kaartlaag Te koop, perceelkaart met Koop en bevestiging, live haken (kopen, v",
+   "a02043f41\tBezit: besluiten eigenaar 21-11 (weide en akker apart, monumenten niet koopbaar, handwerk ",
+   "0d312d414\tBezit #1097: bezit-opslag (gde-bezit-v1), prijsmodel, bodem, namen, migratie en poort per ",
+   "602a48536\tBezit #1096: perceel- en pandindex bij het bouwen van de wereld (stabiel ID, aaneenrijgen,",
+   "6879780e4\tVoetbalcarrière: clubbezit aangesloten op het Bezit-ontwerp (#1095), gedeelde poort, rende",
+   "40c0fb824\tBezit-ontwerp: issuenummers van de epic en de werkpakketten (Refs #1095)",
+   "e54a8fbcb\tOntwerp Bezit: percelen, bedrijven, productieketen, AI-personeel en stappenplan (Refs #109",
+   "6defb2db0\tPercelen-audit: landgebruikpercelen en panden uit de provincietegels (aaneenrijgen, ID, be"
+  ],
+  "br": []
+ },
+ "1096": {
+  "main": [
+   "602a48536\tBezit #1096: perceel- en pandindex bij het bouwen van de wereld (stabiel ID, aaneenrijgen,",
+   "602a48536\tBezit #1096: perceel- en pandindex bij het bouwen van de wereld (stabiel ID, aaneenrijgen,"
+  ],
+  "br": []
+ },
+ "1097": {
+  "main": [
+   "0d312d414\tBezit #1097: bezit-opslag (gde-bezit-v1), prijsmodel, bodem, namen, migratie en poort per ",
+   "0d312d414\tBezit #1097: bezit-opslag (gde-bezit-v1), prijsmodel, bodem, namen, migratie en poort per "
+  ],
+  "br": []
+ },
+ "1098": {
+  "main": [
+   "506924d8d\tBezit #1098: kaartlaag Te koop, perceelkaart met Koop en bevestiging, live haken (kopen, v",
+   "506924d8d\tBezit #1098: kaartlaag Te koop, perceelkaart met Koop en bevestiging, live haken (kopen, v",
+   "a02043f41\tBezit: besluiten eigenaar 21-11 (weide en akker apart, monumenten niet koopbaar, handwerk "
+  ],
+  "br": []
+ },
+ "1099": {
+  "main": [
+   "45a0da536\tBezit: aansluiting op de gedeelde ontgrendelpoort (farm = akte 2, bezit = akte 3) met test",
+   "2792474ac\tBezit #1099: menu Land en bedrijf (Overzicht, Boerderij, Bedrijven, Te koop), bulkacties, ",
+   "2792474ac\tBezit #1099: menu Land en bedrijf (Overzicht, Boerderij, Bedrijven, Te koop), bulkacties, ",
+   "0d312d414\tBezit #1097: bezit-opslag (gde-bezit-v1), prijsmodel, bodem, namen, migratie en poort per "
+  ],
+  "br": []
+ },
+ "1100": {
+  "main": [
+   "67f154bfa\tMerge ronde 2: keten, markt, events, frietwagen, woningen, 3D-werkers, vee, fruit en grens",
+   "0583b4919\tBezit: getekende grenslijn (bezit-vormen.json met omtrekken, shapeOf in parcelindex, echte",
+   "ee6565cae\tBezit #1100: palen met borden in de wereld, pins op de kaart en minikaart, ligging van gek",
+   "ee6565cae\tBezit #1100: palen met borden in de wereld, pins op de kaart en minikaart, ligging van gek"
+  ],
+  "br": []
+ },
+ "1101": {
+  "main": [
+   "67f154bfa\tMerge ronde 2: keten, markt, events, frietwagen, woningen, 3D-werkers, vee, fruit en grens",
+   "d0a2989af\tBezit: zichtbare AI-werkers (trekker met boer rijdt de rijen, cellen kleuren mee), vee op ",
+   "e7205f043\tBezit: boomgaardfruit in de wereld (boompje in farmcrops3d, werktuigkleur, afnemerplek De ",
+   "2792474ac\tBezit #1099: menu Land en bedrijf (Overzicht, Boerderij, Bedrijven, Te koop), bulkacties, ",
+   "f50d385da\tMerge subagents #1101 (tak Percelen) en #1102/#1103 (Bedrijven, keten, markt, events)",
+   "c9ed2f0d7\tBezit #1101: Samen spelen-regel, changelog en verificatielijst voor tak Percelen",
+   "c9ed2f0d7\tBezit #1101: Samen spelen-regel, changelog en verificatielijst voor tak Percelen",
+   "549880cb9\tBezit #1101: beheerscherm-model (lijst, sorteren, filteren, selectie, bulkacties, teeltpla",
+   "549880cb9\tBezit #1101: beheerscherm-model (lijst, sorteren, filteren, selectie, bulkacties, teeltpla",
+   "593ea5752\tBezit #1101: Tessa-regels (alleen tekst) met kans en cooldown",
+   "593ea5752\tBezit #1101: Tessa-regels (alleen tekst) met kans en cooldown",
+   "ec5f01d82\tBezit #1101: vee op een perceel (livestock) met test",
+   "ec5f01d82\tBezit #1101: vee op een perceel (livestock) met test",
+   "216ef62d6\tBezit #1101: test voor personeel, pacht en zichtbare weergave (farmstaff_test)",
+   "216ef62d6\tBezit #1101: test voor personeel, pacht en zichtbare weergave (farmstaff_test)",
+   "5c44887b3\tBezit #1101: brug perceel-index naar boerderij (parcelfarm), werkeenheid, werken op een wi",
+   "5c44887b3\tBezit #1101: brug perceel-index naar boerderij (parcelfarm), werkeenheid, werken op een wi",
+   "ec721b362\tBezit #1101: percelen uit Bezit werken als veld (register in percelen.js, boerderij.js ken",
+   "ec721b362\tBezit #1101: percelen uit Bezit werken als veld (register in percelen.js, boerderij.js ken"
+  ],
+  "br": []
+ },
+ "1102": {
+  "main": [
+   "d03d7dbe7\tBezit: de eigen snackwagen heet TAM & TES (belettering en kaartlaag)",
+   "7d5004f3a\tBezit: de naam Fjord Frituur weg uit Bezit (neutrale Snackwagen, instelbare belettering vo",
+   "e7baf504f\tSnackwagen: strijd om standplaatsen (Jelle's vergunningsgedoe en omkoping tegen goodwill, ",
+   "f59554ebb\tBezit #1102: beheer-in-het-pand-interface voor de interieurs (bezitbeheer.js), altijd open",
+   "f59554ebb\tBezit #1102: beheer-in-het-pand-interface voor de interieurs (bezitbeheer.js), altijd open",
+   "a658cf9d8\tBezit: moeilijkheid via adapter bezitdifficulty.js en bezitprijs.difficultyFactor (neutraa",
+   "2590ce001\tSnackwagen: Engelse bestandsnamen (pitch.js, pitchmap, pitchdraw, pitchcard, snackvan.js, ",
+   "78c0137fd\tSnackwagen: ontwerp en balans in BEZIT-21-11 (hoofdstuk 15), verificatie, COOP-GAST en cha",
+   "d2ce8b412\tSnackwagen: kaartlaag Standplaatsen (view, tekenen, kaartje met bevestiging) minimaal aan ",
+   "12bfd7244\tSnackwagen: wagens in de wereld (snackwagenplan, snackwagens3d met broncontrole, hoogstens",
+   "d4122bacf\tSnackwagen: tabblad Snackwagen in Land en bedrijf (snackui), poort met uitleg, label Snack",
+   "28ffaf2ee\tSnackwagen: koppeling aan Bezit (dagtik met eigen plafond en rem op medewerkers, snacklive",
+   "b5a68e343\tSnackwagen: economie en toestand (menu, upgrades, vloot, naam, gebeurtenissen, doelen, sco",
+   "e9906ad47\tSnackwagen: concurrent Usmem Snacks (uitbreiden, overname, bod, sabotage als satire) met t",
+   "e143d9676\tSnackwagen: standplaatsen (zestien plekken, druk, uur- en weekeffect, vergunning, competit",
+   "67f154bfa\tMerge ronde 2: keten, markt, events, frietwagen, woningen, 3D-werkers, vee, fruit en grens",
+   "2792474ac\tBezit #1099: menu Land en bedrijf (Overzicht, Boerderij, Bedrijven, Te koop), bulkacties, ",
+   "f50d385da\tMerge subagents #1101 (tak Percelen) en #1102/#1103 (Bedrijven, keten, markt, events)",
+   "573dcf60f\tBezit #1103: bezitevents.js (droogte, hagel, mieren, wespen, machine, vee, inspectie, koel",
+   "14276beac\tBezit #1102: businessexclusion.js (uitsluitlijst met Nederlandse reden, missiedoelen vrij ",
+   "14276beac\tBezit #1102: businessexclusion.js (uitsluitlijst met Nederlandse reden, missiedoelen vrij ",
+   "8773ae678\tBezit #1102: business.js (pand-model, prijs, omzet per speldag, knoppen, verhuur, frietwag",
+   "8773ae678\tBezit #1102: business.js (pand-model, prijs, omzet per speldag, knoppen, verhuur, frietwag"
+  ],
+  "br": []
+ },
+ "1103": {
+  "main": [
+   "67f154bfa\tMerge ronde 2: keten, markt, events, frietwagen, woningen, 3D-werkers, vee, fruit en grens",
+   "8e78032fd\tBezit: ketens aan percelen, vee en panden gekoppeld, streekprijs bij elke levering, nieuws",
+   "5747bf12d\tBezit: woningtelling per plaats in de index en woningen in de buurt (housing.js) met test.",
+   "603c974a6\tBezit: stortbui in plaats van hagel (winterwoordenlijst), fruitprijs uit gewasmarkt, na de",
+   "f50d385da\tMerge subagents #1101 (tak Percelen) en #1102/#1103 (Bedrijven, keten, markt, events)",
+   "573dcf60f\tBezit #1103: bezitevents.js (droogte, hagel, mieren, wespen, machine, vee, inspectie, koel",
+   "573dcf60f\tBezit #1103: bezitevents.js (droogte, hagel, mieren, wespen, machine, vee, inspectie, koel",
+   "c0e51c9c7\tBezit #1103: supplychain.js (ketens, logistiek, marge, zwakste schakel) en regionmarket.js",
+   "c0e51c9c7\tBezit #1103: supplychain.js (ketens, logistiek, marge, zwakste schakel) en regionmarket.js"
+  ],
+  "br": []
+ },
+ "1104": {
+  "main": [
+   "01185abdf\tbezitnet: neutrale standaardnaam",
+   "01ab2250c\tBezit #1104: claims over het netwerk (bezitnet.js, JSON-kanaal van Samen spelen), drietal-",
+   "01ab2250c\tBezit #1104: claims over het netwerk (bezitnet.js, JSON-kanaal van Samen spelen), drietal-",
+   "fc9131513\tBezit #1104 #1105: Samen spelen (claims, conflict, aansluiten), economiesim, minimumprijs ",
+   "fc9131513\tBezit #1104 #1105: Samen spelen (claims, conflict, aansluiten), economiesim, minimumprijs "
+  ],
+  "br": []
+ },
+ "1105": {
+  "main": [
+   "01ab2250c\tBezit #1104: claims over het netwerk (bezitnet.js, JSON-kanaal van Samen spelen), drietal-",
+   "0d103f7b1\tBezit #1105: prestaties (eerste perceel, tien percelen, eigen zaak, alle streken), spec-ve",
+   "0d103f7b1\tBezit #1105: prestaties (eerste perceel, tien percelen, eigen zaak, alle streken), spec-ve",
+   "fc9131513\tBezit #1104 #1105: Samen spelen (claims, conflict, aansluiten), economiesim, minimumprijs ",
+   "fc9131513\tBezit #1104 #1105: Samen spelen (claims, conflict, aansluiten), economiesim, minimumprijs "
+  ],
+  "br": []
+ },
+ "1106": {
+  "main": [
+   "8e9d8ec57\tVoetbalcarrière: elf prestaties, docs (verificatielijst, spec, Samen-regel, changelog), ba",
+   "359e6d0e5\tOntwerp voetbalcarrière (epic #1106): doc, ADR 0042 en index"
+  ],
+  "br": []
+ },
+ "1107": {
+  "main": [
+   "eea593f86\tVoetbalcarrière: spelers, ratings en 24 parodieclubs, ratings per speler in de sim (#1107)",
+   "eea593f86\tVoetbalcarrière: spelers, ratings en 24 parodieclubs, ratings per speler in de sim (#1107)"
+  ],
+  "br": []
+ },
+ "1108": {
+  "main": [
+   "3e6291709\tVoetbalcarrière: transfers, AI-clubs, clubkas, rollen Trainer en Manager, bod en tactiek (",
+   "3e6291709\tVoetbalcarrière: transfers, AI-clubs, clubkas, rollen Trainer en Manager, bod en tactiek (",
+   "1810eb8c3\tVoetbalcarrière: profiel, agenda, seizoenslus, opslag en headless sim-testbank (#1110, #11",
+   "1810eb8c3\tVoetbalcarrière: profiel, agenda, seizoenslus, opslag en headless sim-testbank (#1110, #11",
+   "d6f841c05\tVoetbalcarrière: seizoenen, divisies, beker, Waddenbeker, agenda, ontwikkeling en blessure",
+   "d6f841c05\tVoetbalcarrière: seizoenen, divisies, beker, Waddenbeker, agenda, ontwikkeling en blessure"
+  ],
+  "br": []
+ },
+ "1109": {
+  "main": [
+   "d6f841c05\tVoetbalcarrière: seizoenen, divisies, beker, Waddenbeker, agenda, ontwikkeling en blessure",
+   "d6f841c05\tVoetbalcarrière: seizoenen, divisies, beker, Waddenbeker, agenda, ontwikkeling en blessure"
+  ],
+  "br": []
+ },
+ "1110": {
+  "main": [
+   "e3aea701e\tVoetbalcarrière: carrièrewedstrijd op het sportpark (veld op de plek van het park), beats ",
+   "e3aea701e\tVoetbalcarrière: carrièrewedstrijd op het sportpark (veld op de plek van het park), beats ",
+   "362ff315c\tVoetbalcarrière: kindscherm Voetbal onder Loopbanen (pauzemenu, link bij het vak Buiten) (",
+   "362ff315c\tVoetbalcarrière: kindscherm Voetbal onder Loopbanen (pauzemenu, link bij het vak Buiten) (",
+   "5bfe71e4a\tVoetbalcarrière: beats B1-B10, dunne poort (akte 4), kindscherm Voetbal in DS3 met tests (",
+   "5bfe71e4a\tVoetbalcarrière: beats B1-B10, dunne poort (akte 4), kindscherm Voetbal in DS3 met tests (",
+   "a5219d303\tVoetbalcarrière: live-laag (opslag, nachtsignaal, uitbetaling via loopbaanVerdien) en sleu",
+   "a5219d303\tVoetbalcarrière: live-laag (opslag, nachtsignaal, uitbetaling via loopbaanVerdien) en sleu",
+   "1810eb8c3\tVoetbalcarrière: profiel, agenda, seizoenslus, opslag en headless sim-testbank (#1110, #11",
+   "1810eb8c3\tVoetbalcarrière: profiel, agenda, seizoenslus, opslag en headless sim-testbank (#1110, #11"
+  ],
+  "br": []
+ },
+ "1111": {
+  "main": [
+   "d9cc1c53c\tVoetbalcarrière: tabs Trainer en Manager, het bod en de markt in het kindscherm (#1111)",
+   "d9cc1c53c\tVoetbalcarrière: tabs Trainer en Manager, het bod en de markt in het kindscherm (#1111)",
+   "3e6291709\tVoetbalcarrière: transfers, AI-clubs, clubkas, rollen Trainer en Manager, bod en tactiek (",
+   "3e6291709\tVoetbalcarrière: transfers, AI-clubs, clubkas, rollen Trainer en Manager, bod en tactiek ("
+  ],
+  "br": []
+ },
+ "1112": {
+  "main": [
+   "e3aea701e\tVoetbalcarrière: carrièrewedstrijd op het sportpark (veld op de plek van het park), beats ",
+   "e3aea701e\tVoetbalcarrière: carrièrewedstrijd op het sportpark (veld op de plek van het park), beats ",
+   "5bfe71e4a\tVoetbalcarrière: beats B1-B10, dunne poort (akte 4), kindscherm Voetbal in DS3 met tests (",
+   "5bfe71e4a\tVoetbalcarrière: beats B1-B10, dunne poort (akte 4), kindscherm Voetbal in DS3 met tests ("
+  ],
+  "br": []
+ },
+ "1113": {
+  "main": [
+   "a14b6fe6f\tVoetbalcarrière: sponsors (parodiebedrijven, pandkoppeling via interface), clubbezit als B",
+   "a14b6fe6f\tVoetbalcarrière: sponsors (parodiebedrijven, pandkoppeling via interface), clubbezit als B"
+  ],
+  "br": []
+ },
+ "1114": {
+  "main": [
+   "05fff1ae7\tVoetbalcarrière: Samen spelen (figuren, klem op niveau, ratingblok, derby-indeling, beloni",
+   "05fff1ae7\tVoetbalcarrière: Samen spelen (figuren, klem op niveau, ratingblok, derby-indeling, beloni"
+  ],
+  "br": []
+ },
+ "1115": {
+  "main": [
+   "a14b6fe6f\tVoetbalcarrière: sponsors (parodiebedrijven, pandkoppeling via interface), clubbezit als B",
+   "a14b6fe6f\tVoetbalcarrière: sponsors (parodiebedrijven, pandkoppeling via interface), clubbezit als B"
+  ],
+  "br": []
+ },
+ "1116": {
+  "main": [
+   "8e9d8ec57\tVoetbalcarrière: elf prestaties, docs (verificatielijst, spec, Samen-regel, changelog), ba",
+   "8e9d8ec57\tVoetbalcarrière: elf prestaties, docs (verificatielijst, spec, Samen-regel, changelog), ba"
+  ],
+  "br": []
+ },
+ "1117": {
+  "main": [
+   "e3aea701e\tVoetbalcarrière: carrièrewedstrijd op het sportpark (veld op de plek van het park), beats ",
+   "e3aea701e\tVoetbalcarrière: carrièrewedstrijd op het sportpark (veld op de plek van het park), beats ",
+   "5c4abaa73\tVoetbalcarrière: voetbalparken uit de kaart en lokale clubs (#1117)",
+   "5c4abaa73\tVoetbalcarrière: voetbalparken uit de kaart en lokale clubs (#1117)"
+  ],
+  "br": []
+ },
+ "1118": {
+  "main": [
+   "a14b6fe6f\tVoetbalcarrière: sponsors (parodiebedrijven, pandkoppeling via interface), clubbezit als B",
+   "a14b6fe6f\tVoetbalcarrière: sponsors (parodiebedrijven, pandkoppeling via interface), clubbezit als B"
+  ],
+  "br": []
+ },
+ "1119": {
+  "main": [],
+  "br": []
+ },
+ "1120": {
+  "main": [
+   "df1f64aca\tStartflow: bij de start alleen de keuzekaart; naam en akkoord eenmalig op één kaart bij he"
+  ],
+  "br": []
+ },
+ "1121": {
+  "main": [
+   "e07159c5e\tVerhaalanalyse 21-11: issuelijst (#1121 tot en met #1139) in het doc"
+  ],
+  "br": []
+ },
+ "1122": {
+  "main": [],
+  "br": []
+ },
+ "1123": {
+  "main": [
+   "fb7ac82ae\tWP0 ruggengraat en toetsen: RUGGENGRAAT.md, dialoogritme-, introductie- en ruggengraattest"
+  ],
+  "br": []
+ },
+ "1124": {
+  "main": [
+   "c86dcb309\tWP1 akte 1: opening toont het motief (frietwagen, 24, werkloos, Rikus als jeugdvriend), in"
+  ],
+  "br": []
+ },
+ "1125": {
+  "main": [
+   "7095df4d3\tWP2 overgangsscènes: storybridge.js en storybridgerun.js, twaalf scènes O1-O12 in de scrip"
+  ],
+  "br": []
+ },
+ "1126": {
+  "main": [
+   "33cb29eee\tAkte 2 en akte 3 herschreven (WP3 en WP4): Jelle in beeld, recept in korte beurten, prikbo",
+   "ae5b93a50\tWP3 akte 2: leads en CLUES volgen het recept en het briefje van Mem, cues van de akte-2-cu",
+   "f5dc152b6\tWP3 akte 2: aanleiding vet, recept in korte beurten met prikbord, Jelle in elke missie, Te"
+  ],
+  "br": []
+ },
+ "1127": {
+  "main": [
+   "33cb29eee\tAkte 2 en akte 3 herschreven (WP3 en WP4): Jelle in beeld, recept in korte beurten, prikbo",
+   "803587887\tWP4 akte 3: cutscene-beats volgen de nieuwe regels; knip van M16 op de dijk hersteld (#112",
+   "6999c8276\tWP4 akte 3: scène M15.5, clues voor M12 tot en met M16, Friese ondertitel voor Tessa's app",
+   "1606f52f5\tWP4 akte 3: Jelle legt zijn koopboek zelf uit (radio, ballon, kantoorwagen), Dijkstra en G"
+  ],
+  "br": []
+ },
+ "1128": {
+  "main": [
+   "a6a83e6fb\tAkte 4, akte 5 en Deel 4 samengevoegd (WP5 WP6 WP7): Jelle in beeld, Mem hoorbaar, kus en ",
+   "791da12fc\tRegie akte 4: Douwe in M19.intro, reactieshots in kruitkelder, ruzie en M21.4, aansluiting",
+   "79e8c63ff\tAkte 4 herschreven (WP5): Jelle in beeld (offerte, limo, voorschot), Mem hoorbaar, juryreg"
+  ],
+  "br": []
+ },
+ "1129": {
+  "main": [
+   "a6a83e6fb\tAkte 4, akte 5 en Deel 4 samengevoegd (WP5 WP6 WP7): Jelle in beeld, Mem hoorbaar, kus en ",
+   "e47400d7d\tAkte 5 (WP6): kus na de vijf woorden, Jelle verliest op zijn eigen vergunning en een warme"
+  ],
+  "br": []
+ },
+ "1130": {
+  "main": [
+   "a6a83e6fb\tAkte 4, akte 5 en Deel 4 samengevoegd (WP5 WP6 WP7): Jelle in beeld, Mem hoorbaar, kus en ",
+   "874a8b52d\tDeel 4 (WP7): Willemien als vaste klant en Oma's recept, Jelle wacht tot panden goedkoper "
+  ],
+  "br": []
+ },
+ "1131": {
+  "main": [
+   "77ec8b618\tGedeelde ontgrendelpoort unlockgate.js met test: werelden per akte, migratieregel, registr"
+  ],
+  "br": []
+ },
+ "1132": {
+  "main": [],
+  "br": []
+ },
+ "1133": {
+  "main": [],
+  "br": []
+ },
+ "1134": {
+  "main": [
+   "bcca67ff2\tWP11 dialoogvorm: tags ov, cut en pause in het script, build en ondertitelpraat, test (#11"
+  ],
+  "br": []
+ },
+ "1135": {
+  "main": [
+   "ab6948b4d\tWP12 lichte reputatie: reputation.js met bereik, kleur, opslag per speler en test (#1135)"
+  ],
+  "br": []
+ },
+ "1136": {
+  "main": [
+   "3d717acc2\tWP13 frietwagen-mijlpalen, WP14 romantiek als kleine keuzes na overgangsscènes, humorkeuze"
+  ],
+  "br": []
+ },
+ "1137": {
+  "main": [
+   "3d717acc2\tWP13 frietwagen-mijlpalen, WP14 romantiek als kleine keuzes na overgangsscènes, humorkeuze"
+  ],
+  "br": []
+ },
+ "1138": {
+  "main": [
+   "791da12fc\tRegie akte 4: Douwe in M19.intro, reactieshots in kruitkelder, ruzie en M21.4, aansluiting",
+   "4db75808a\tCutscene-regie akte 5 en Deel 4 (WP15): Tinus en Jelle in de scène, close-ups en reactiesh"
+  ],
+  "br": []
+ },
+ "1139": {
+  "main": [
+   "e07159c5e\tVerhaalanalyse 21-11: issuelijst (#1121 tot en met #1139) in het doc"
+  ],
+  "br": []
+ },
+ "1140": {
+  "main": [],
+  "br": []
+ },
+ "1141": {
+  "main": [
+   "d58a016ce\tKaart: kijkanker voor minimap en grote kaart (duif, heli, trein, scenecamera), tests en ta"
+  ],
+  "br": []
+ },
+ "1143": {
+  "main": [],
+  "br": []
+ },
+ "1144": {
+  "main": [
+   "816af9284\tCutscene-audit: issuenummers #1144 #1145 #1146"
+  ],
+  "br": []
+ },
+ "1145": {
+  "main": [
+   "816af9284\tCutscene-audit: issuenummers #1144 #1145 #1146"
+  ],
+  "br": []
+ },
+ "1146": {
+  "main": [
+   "816af9284\tCutscene-audit: issuenummers #1144 #1145 #1146"
+  ],
+  "br": []
+ },
+ "1147": {
+  "main": [
+   "786a380c6\tSpullen: headless mock oud tegen nieuw met PNG's (#1147)",
+   "4c9b9ba77\tSpullen: galerij van 3D-plaatjes met compact detail, pijltjes door het raster (#1147)",
+   "e3003281a\tSpullen: rekenregels en lui plaatjesbudget voor een galerij van 3D-tegels (#1147)"
+  ],
+  "br": []
+ },
+ "1148": {
+  "main": [
+   "9ec06e7ad\tDocs: kaartpopups (flow, vervoerswijzen, invoerkaart), Samen-regel en changelog (#1148)",
+   "2ed9f31b8\tDS3: regels 'Toets in de knop' en 'Navigatie met controller en toetsenbord', met bewaking ",
+   "e9e8c00ce\tKaartpopups: Reis erheen alleen vervoer, toets in de knop, één navigatiepatroon (#1148)"
+  ],
+  "br": []
+ },
+ "1149": {
+  "main": [],
+  "br": []
+ },
+ "1150": {
+  "main": [
+   "7eddc80fa\tMoeilijkheid (#1150): prestatie Geen genade, Samen-regel in het coop-manifest, docs, chang",
+   "7e749ca32\tMoeilijkheid (#1150): de kaart Hoe pittig moet het zijn? bij een nieuw spel en Instellinge",
+   "f09c9802c\tMoeilijkheid per save (#1150): profiel met niveau en opties in difficulty.js, gekoppeld aa",
+   "cb381a305\tInterieurs (#1150): panden en bedrijven zijn altijd open (eigenaarsbesluit): geen openings",
+   "b3aa4094a\tInterieurs (#1150) ronde 2: kaartlaag Betreedbaar, deurbordje, geluid binnen, kapper en ga",
+   "9e3f4d778\tInterieurs (#1150) ronde 2: tweede verdieping met trap, rondlopende mensen, rollen uit de ",
+   "0ed5a75ef\tInterieurs (#1150): ADR hernummerd naar 0044 (0042 en 0043 zijn van de voetbalcarriere)",
+   "e4e5c0b76\tInterieurs (#1150): soorten, audit en dekkingsplan, politiezicht, pashokje, kerk- en hal-d",
+   "eabd501bf\tInterieurs (#1150): verticale slice: deur, hal, collision, camera, bouwer, beheer (bouwen ",
+   "7b66b6503\tInterieurs (#1150): pure kern: hal achter de deur, soorten, indeling, lopen en planbouwer;"
+  ],
+  "br": [
+   "epic-interieurs-21-11"
+  ]
+ },
+ "1151": {
+  "main": [],
+  "br": []
+ },
+ "1152": {
+  "main": [],
+  "br": []
+ },
+ "1153": {
+  "main": [],
+  "br": []
+ },
+ "1154": {
+  "main": [],
+  "br": []
+ },
+ "1155": {
+  "main": [
+   "7bec12a6a\tAutotuning: zeldzame treffens en maximaal 3% gepimpte auto's, prijsfactor voor de moeilijk",
+   "926acfb28\tAutotuning: Samen spelen (tune-code en bezorg-tuning), prestaties, docs, ADR 0045, changel",
+   "29c987522\tAutotuning: pimp-werkplaats (DS3), prestatie-ophanging, gepimpte auto's in verkeer en gepa",
+   "8987b44d2\tAutotuning: 3D-compositie (overlay, velgen, afwerking, underglow, snackwagen) met Node- en",
+   "6bed46af4\tAutotuning: datamodel, code en opslag voor de uiterlijk-tuning (Refs #1155)"
+  ],
+  "br": [
+   "epic-tuning-21-11"
+  ]
+ },
+ "1156": {
+  "main": [],
+  "br": []
+ },
+ "1157": {
+  "main": [],
+  "br": []
+ },
+ "1158": {
+  "main": [],
+  "br": []
+ },
+ "1159": {
+  "main": [],
+  "br": []
+ },
+ "1160": {
+  "main": [],
+  "br": []
+ },
+ "1161": {
+  "main": [],
+  "br": []
+ },
+ "1162": {
+  "main": [],
+  "br": []
+ },
+ "1163": {
+  "main": [],
+  "br": []
+ },
+ "1164": {
+  "main": [],
+  "br": []
+ },
+ "1165": {
+  "main": [],
+  "br": []
+ },
+ "1166": {
+  "main": [],
+  "br": []
+ },
+ "1167": {
+  "main": [],
+  "br": []
+ },
+ "1168": {
+  "main": [],
+  "br": []
+ },
+ "1169": {
+  "main": [
+   "4bbc24e44\tMoeilijkheid (#1169): het niveau van de wereld zichtbaar in wachtkamer, sessielijst en ses",
+   "792cfa0d4\tMoeilijkheid (#1169): bestaande tests volgen het nieuwe tabblad Moeilijkheid; KANALEN.md o",
+   "2b068a6e6\tMoeilijkheid: verwijzingen naar het issue gecorrigeerd (#1169)"
+  ],
+  "br": []
+ },
+ "1170": {
+  "main": [],
+  "br": []
+ },
+ "1171": {
+  "main": [],
+  "br": []
+ },
+ "1172": {
+  "main": [],
+  "br": []
+ },
+ "1173": {
+  "main": [],
+  "br": []
+ },
+ "1174": {
+  "main": [],
+  "br": []
+ },
+ "1175": {
+  "main": [],
+  "br": []
+ }
+}
