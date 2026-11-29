@@ -642,7 +642,16 @@
     "voetbalfiguren",
     "arenacrowd",
     "arenacrowd3d",
-    "arenalive"
+    "arenalive",
+    "footballroster",
+    "footballpose*",
+    "footballball*",
+    "footballpitch*",
+    "footballfx*",
+    "footballmarks3d",
+    "footballhud",
+    "footballquality",
+    "footballscene"
    ],
    "eigenaar": "wedstrijd",
    "gast": "E bij de spelerspoort: Meedoen? J of N; elf tegen elf met twee tot vier mensen; snapshot van 64 getallen.",

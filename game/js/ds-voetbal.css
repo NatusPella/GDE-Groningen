@@ -348,3 +348,16 @@
 .vb-shirt2d__rand { fill: none; stroke: var(--ds-c-ink-inkt); stroke-width: 5; stroke-linejoin: round; }
 .vb-shirt2d__nr { fill: var(--ds-c-ink-papier); stroke: var(--ds-c-ink-inkt); stroke-width: 2.5; paint-order: stroke; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: 70px; }
 .vb-shirtvak img { height: calc(var(--ds-s-8) * 3.6); width: auto; }
+
+/* ---- Voetbal in de wedstrijd (29-11): de banner "Doelpunt!" en de rij doelpuntenmakers (footballhud.js); alleen tokens, geen hex ---- */
+.vb-doelpunten { position: fixed; top: calc(var(--ds-s-8) * 2); left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: var(--ds-s-1); align-items: center; font-size: var(--ds-t-hulp); color: var(--ds-c-ink-inkt); }
+.vb-doelpunten__rij { padding: var(--ds-s-1) var(--ds-s-4); background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); white-space: nowrap; }
+.vb-doelpunten__rij--eigen { box-shadow: var(--ds-schaduw-hard-klein); }
+.vb-goal { position: fixed; top: 22%; left: 50%; transform: translate(-50%, 0); z-index: 6; pointer-events: none; opacity: 0; text-align: center; padding: var(--ds-s-3) var(--ds-s-6); background: var(--ds-zeef-bg); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); color: var(--ds-c-ink-inkt); }
+.vb-goal__kop { font-family: var(--ds-font-zeef-kop); font-weight: 800; letter-spacing: var(--ds-ls-label); text-transform: uppercase; font-size: calc(var(--ds-t-label) * 2); }
+.vb-goal__sub { font-size: var(--ds-t-label); }
+.vb-goal__stand { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); color: var(--ds-c-ink-bord); }
+.vb-goal--tegen .vb-goal__kop { font-size: var(--ds-t-label); }
+.vb-goal--aan { animation: vb-goal calc(var(--ds-m-max) * 8) var(--ds-ease) both; }
+@keyframes vb-goal { 0% { opacity: 0; transform: translate(-50%, var(--ds-s-4)); } 12% { opacity: 1; transform: translate(-50%, 0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-1 * var(--ds-s-3))); } }
+@media (prefers-reduced-motion: reduce) { .vb-goal--aan { animation: none; opacity: 1; } }
