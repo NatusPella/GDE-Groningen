@@ -32,7 +32,7 @@ body.plane-flying.plane-relaxed #hud .hud-cockpit{display:block}
 #hud .hud-cockpit .hc-hint{margin-top:8px;font-size:15px;line-height:19px;min-height:40px;font-family:var(--ds-font-zeef-tekst)}`;
 
 // De horizon: een grote bal met lucht en gras, een vaste neuspijl en een kantelhoek die je ziet (begrensd door de hulp).
-export function tekenHorizon(ctx, d, S = 132) {
+function tekenHorizon(ctx, d, S = 132) {
   const c = S / 2, r = c - 4;
   ctx.clearRect(0, 0, S, S);
   ctx.save();
@@ -56,7 +56,7 @@ export function tekenHorizon(ctx, d, S = 132) {
 }
 
 // De landingshulp: vlieg de stip in de ring. Links/rechts is de richting, boven het midden is te hoog.
-export function tekenLanding(ctx, g, W = 96, H = 64) {
+function tekenLanding(ctx, g, W = 96, H = 64) {
   ctx.clearRect(0, 0, W, H);
   const cx = W / 2, cy = H / 2;
   const mk = markerColors();

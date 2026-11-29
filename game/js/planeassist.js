@@ -13,7 +13,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Ontspannen en Standaard vliegen met hulp (een nieuwe speler begint op Standaard); Uitdagend is Pittig: het gevorderde model.
-export const FLIGHT_MODES = ['ontspannen', 'pittig'];
+const FLIGHT_MODES = ['ontspannen', 'pittig'];
 export function flightMode(level) {
   return level === 'uitdagend' ? 'pittig' : 'ontspannen';
 }
@@ -49,9 +49,9 @@ export function nearestStrip(p, strips) {
   return best;
 }
 
-export const GUIDE_RANGE = 3000;   // m: verder weg is er geen landingshulp
-export const FIX = 700;             // m: het nadringspunt ligt zo ver voor de drempel, op de verlengde middenlijn
-export const GLIDE = 0.075;        // helling van het glijpad (ca. 4 graden)
+const GUIDE_RANGE = 3000;   // m: verder weg is er geen landingshulp
+const FIX = 700;             // m: het nadringspunt ligt zo ver voor de drempel, op de verlengde middenlijn
+const GLIDE = 0.075;        // helling van het glijpad (ca. 4 graden)
 
 // De landingshulp: waar de baan ligt (bearing in rad, positief is rechts van de neus), het glijpad en wat de speler nu moet doen.
 // Geeft null als er geen baan binnen bereik is of het toestel op de grond staat.
@@ -99,7 +99,7 @@ export function landingGuide(p, groundZ, strips, range = GUIDE_RANGE) {
 
 // --- de uitleg van de eerste vlucht: drie stappen, één toets om over te slaan ----------------------------------------------
 export const TUTORIAL_SKIP = 'backspace';       // op het pad: D-pad omlaag (controls.js, vliegtuig)
-export const TUTORIAL_SKIP_TOKEN = 'BACKSPACE';
+const TUTORIAL_SKIP_TOKEN = 'BACKSPACE';
 export const TUTORIAL_ID = 'w-vliegles';          // staat in hintkit.js HINTS: eenmaal klaar, nooit meer
 export function makeTutorial() {
   return { step: -1, done: false, skipped: false, turned: 0, last: null, doneT: 0 };
