@@ -24,6 +24,8 @@
 // commit. H11 to H16 and the slot are live since 28-11 (#1380 to #1387); old saves are read in the order of the release before the
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
+import { u40Plan } from './u40_kennismaking_data.js';
+
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
 export const CHAPTERS = {
@@ -81,6 +83,7 @@ export const STORY_STEPS = [
   s('h3-borrel', 3, 'stad', 'Ga naar de borrelcommissie in het Ebbingekwartier.', 'De studentenvereniging met een verbazingwekkend serieuze borrelcommissie bestelt tweehonderd eierballen, onder voorwaarde van een wagen.', 'Floris Veltman', 'De eerste klant gelooft in een wagen die er nog niet is.', {}),
   s('h3-concierge', 3, 'stad', 'Laat je affiche stempelen bij het prikbord van de Oosterpoort.', 'De conciërge met een eigen regeringsstijl hangt het eerste affiche van het duo naast dat van Us Mem Snacks.', 'Mevrouw Boelens', 'Het eerste affiche van het duo hangt, naast dat van Jelle.', {}),
   s('h3-plantsoen', 3, 'stad', 'Eet friet op een deken in het Noorderplantsoen.', 'Een rustige scène van Tammo en Tessa; de buurvrouw met het vergrootglas meet de afstand en leest de bordjes van de Commissie.', 'Mevrouw Wiersma', 'De Commissie heeft ook de ijskar bij de vijver gekocht, en Tammo en Tessa komen dichter bij elkaar.', {}),
+  ...u40Plan(s), // 40-uurbrief 29-11: speelbare gewone dagen (u40_kennismaking_data.js)
   s('N8', 3, 'stad', 'Eet een avond bij Oma Trijntje.', 'Oma Trijntje legt 1953 en de Snackprijs uit als een gerecht van vijf ingrediënten en vijf vrienden (nog geen geheim).', 'Oma Trijntje', 'Oma Trijntje won in 1953 de Snackprijs, Jelles oma werd tweede, en het prikbord heeft vijf namen.', move),
 
   // ---- H4 Het eerste Noorden

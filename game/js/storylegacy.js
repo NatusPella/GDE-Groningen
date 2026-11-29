@@ -13,6 +13,8 @@
 //                steps keep the array rule of storyarc.js (with `mootAfter`), but a moved step that came earlier in the old order and now stands behind
 //                them never makes them moot (legacyOk): M08 done says nothing about N10, which an old save still had ahead of it.
 // scripts/storymigratie_h11h16_test.mjs
+import { U40_ANCHOR } from './u40_kennismaking_data.js';
+
 export const LEGACY_ORDER = ['M00', 'M01', 'M02', 'N1', 'N2', 'N3', 'N4', 'W1', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'N10', 'N8', 'T1', 'M09', 'N5', 'K1', 'M10', 'A1', 'N11', 'N12', 'N6', 'N7', 'T2', 'M11', 'K2', 'M12', 'J1', 'M13', 'K3', 'M14', 'J2', 'W2', 'T3', 'M15', 'M16', 'A2', 'J3', 'M17', 'J4', 'M18', 'N9', 'J5', 'M19', 'J6', 'V1', 'V2', 'V3', 'T4', 'M20', 'M21', 'F1', 'M22', 'F2', 'M23', 'M24', 'M25', 'M26', 'F3', 'F4', 'F5', 'E', 'M27', 'M28', 'M29', 'T5', 'M30', 'F6'];
 
 export const LEGACY_ANCHOR = {
@@ -28,6 +30,7 @@ export const LEGACY_ANCHOR = {
   'h3-borrel': ['N10', 0.6],
   'h3-concierge': ['N10', 0.7],
   'h3-plantsoen': ['N10', 0.8],
+  ...U40_ANCHOR, // 40-uurbrief 29-11 (u40_kennismaking_data.js)
   // H11 to H16 and the slot (#1380 to #1387, #1397)
   'h11-mem': ['M08', 0.5],
   'h11-inschrijving': ['M08', 0.6],

@@ -97,6 +97,7 @@
 // NEW_MISSION_IDS below, in the order they were added.
 import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storyarc_basis.js';
 import { FLAT_AT } from './flat_location.js';
+import { u40Steps } from './u40_kennismaking_data.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -335,6 +336,8 @@ export const STEPS = [
   A('h3-borrel', 'kop', 'De borrelcommissie', { type: 'reis', to: 'het Ebbingekwartier', at: [53.22348,6.55808], r: 200, scene: 'h3-borrel' }, { built: true, added: true, scenes: ['h3-borrel'], lead: ['A', 'Sjoerd zegt dat een studentenhuis in het Ebbingekwartier een borrel wil, met eten. Ga mee.'] }),
   A('h3-concierge', 'kop', 'Het prikbord van de Oosterpoort', { type: 'reis', to: 'de Oosterpoort', at: [53.21299,6.57626], r: 200, scene: 'h3-concierge' }, { built: true, added: true, scenes: ['h3-concierge'], lead: ['T', 'Ons affiche moet ergens hangen. Het prikbord van de Oosterpoort is het bekendste van Grunn. Mevrouw Boelens beslist daar.'] }),
   A('h3-plantsoen', 'kop', 'Een deken in het Noorderplantsoen', { type: 'reis', to: 'het Noorderplantsoen', at: [53.2268,6.55858], r: 200, scene: 'h3-plantsoen' }, { built: true, added: true, scenes: ['h3-plantsoen'], lead: ['A', 'Het is zacht weer en er is nog friet. Het Noorderplantsoen, een deken, geen plannen.'] }),
+  // 40-uurbrief (29-11): speelbare gewone dagen na het plantsoen en voor N8 (bijbaanrondes, een wedstrijd, eierballen, verkenning); u40_kennismaking_data.js
+  ...u40Steps(A),
   A('N8', 'kop', 'Een avond bij Oma', { type: 'reis', to: 'de Noorderhaven', at: [53.21987, 6.55875], r: 250, scene: 'N8' }, { built: true, mootAfter: 'T1', scenes: ['N8'], lead: ['T', 'Oma Trijntje heeft een logeerkamer voor ons en een prikbord vol namen. Terug naar de Noorderhaven.'] }),
   // --- Akte 2: Het Noorden is groot (Stad, Hogeland, Waddenzee, di 18 - do 20 augustus) -----
   // travel steps: the goal is the place (storyreis.js); the lines of the trip itself are the travel beat's (reisbeats.js)
