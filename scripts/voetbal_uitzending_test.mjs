@@ -360,8 +360,8 @@ t('presentatie: een gast haalt gebeurtenissen uit het verschil tussen twee momen
   assert.deepEqual(guestEvents(a, a), []);
 });
 t('presentatie: de voorkeur voor camera en regels herstelt zich van onzin', () => {
-  assert.deepEqual(leesTvVoorkeur(null), { camera: 'auto', regels: DEFAULT_RULES });
-  assert.deepEqual(leesTvVoorkeur('geen json'), { camera: 'auto', regels: DEFAULT_RULES });
+  assert.deepEqual(leesTvVoorkeur(null), { camera: 'auto', view: 'tv', regels: DEFAULT_RULES });
+  assert.deepEqual(leesTvVoorkeur('geen json'), { camera: 'auto', view: 'tv', regels: DEFAULT_RULES });
   const v = leesTvVoorkeur(JSON.stringify({ tv: { camera: 'tv', regels: { kaarten: false, onzin: 1 } } }));
   assert.equal(v.camera, 'tv'); assert.equal(v.regels.kaarten, false); assert.equal(v.regels.blessures, true);
   assert.equal(leesTvVoorkeur(JSON.stringify({ tv: { camera: 5 } })).camera, 'auto');
