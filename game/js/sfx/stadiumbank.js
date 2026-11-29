@@ -29,12 +29,12 @@ function fluit(d, sr, R, t0, dur, f, { trill = 36, depth = 0.014, amp = 0.8, ben
     d[s0 + i] += (Math.sin(ph) + 0.28 * Math.sin(ph * 2) + 0.06 * Math.sin(ph * 3)) * env * amp * 0.8 + br.run(R() * 2 - 1) * env * 0.16 * amp;
   }
 }
-add('stadion_fluit_kort', { ...SPORT(0.8, 14, 320), label: 'Scheidsrechter: kort fluitsignaal' }, 0.55, (c, sr, R) => fluit(c[0], sr, R, 0.02, 0.32, 2950));
-add('stadion_fluit_lang', { ...SPORT(0.8, 14, 320), label: 'Scheidsrechter: lang fluitsignaal (aftrap, rust)' }, 1.3, (c, sr, R) => fluit(c[0], sr, R, 0.02, 0.95, 2900, { bend: 0.03 }));
-add('stadion_fluit_drie', { ...SPORT(0.85, 16, 360), label: 'Scheidsrechter: drie keer fluiten (einde)' }, 2.4, (c, sr, R) => {
+add('stadion_fluit_kort', { ...SPORT(0.62, 14, 320), label: 'Scheidsrechter: kort fluitsignaal' }, 0.55, (c, sr, R) => fluit(c[0], sr, R, 0.02, 0.32, 2950));
+add('stadion_fluit_lang', { ...SPORT(0.62, 14, 320), label: 'Scheidsrechter: lang fluitsignaal (aftrap, rust)' }, 1.3, (c, sr, R) => fluit(c[0], sr, R, 0.02, 0.95, 2900, { bend: 0.03 }));
+add('stadion_fluit_drie', { ...SPORT(0.65, 16, 360), label: 'Scheidsrechter: drie keer fluiten (einde)' }, 2.4, (c, sr, R) => {
   fluit(c[0], sr, R, 0.02, 0.3, 2950); fluit(c[0], sr, R, 0.5, 0.3, 2950); fluit(c[0], sr, R, 1.0, 1.05, 2850, { bend: -0.04 });
 });
-add('stadion_fluit_overtreding', { ...SPORT(0.8, 14, 320), label: 'Scheidsrechter: fluit bij een overtreding' }, 0.8, (c, sr, R) => { fluit(c[0], sr, R, 0.02, 0.22, 3100, { depth: 0.02 }); fluit(c[0], sr, R, 0.3, 0.2, 3100, { depth: 0.02, amp: 0.7 }); });
+add('stadion_fluit_overtreding', { ...SPORT(0.62, 14, 320), label: 'Scheidsrechter: fluit bij een overtreding' }, 0.8, (c, sr, R) => { fluit(c[0], sr, R, 0.02, 0.22, 3100, { depth: 0.02 }); fluit(c[0], sr, R, 0.3, 0.2, 3100, { depth: 0.02, amp: 0.7 }); });
 
 // ---- de bal ------------------------------------------------------------------------------------------------------------------------------------
 varianten('stadion_trap_zacht', 'Bal: zachte trap of pass', SPORT(0.7, 8, 110), 0.28, 3, (d, sr, R, i) => {
@@ -108,7 +108,7 @@ varianten('stadion_trommel', 'Trommel van de supporters', CROWD(0.75, 25, 380), 
   hits.forEach((t, k) => { thump(d, sr, t, 78 + (k % 2) * 14, 0.12, 0.9); nb(d, sr, t, R, { f: 700, q: 0.8, tau: 0.04, amp: 0.45 }); nb(d, sr, t, R, { type: 'lp', f: 300, q: 0.7, tau: 0.12, amp: 0.4 }); });
   const rev = bq('lp', 700, 0.7, sr); for (let k = 0; k < d.length; k++) d[k] += rev.run(R() * 2 - 1) * 0.015 * (1 - k / d.length);
 });
-add('stadion_toeter_0', { ...CROWD(0.7, 30, 500), label: 'Toeter van een supporter' }, 1.0, (c, sr, R) => {
+add('stadion_toeter_0', { ...CROWD(0.55, 30, 500), label: 'Toeter van een supporter' }, 1.0, (c, sr, R) => {
   const d = c[0], f = bq('lp', 2600, 0.7, sr), n = Math.floor(0.75 * sr);
   let p1 = 0, p2 = 0;
   for (let i = 0; i < n; i++) {
