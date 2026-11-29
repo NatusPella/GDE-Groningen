@@ -13,9 +13,11 @@ import path from 'path';
 import crypto from 'crypto';
 import { execFile, execFileSync } from 'child_process';
 import { shellFiles } from './precache.mjs';
+import { stripJs, tokens } from './strip.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
+import { SITE_URL, DOWNLOAD_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt } from './seo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -71,6 +73,21 @@ async function main() {
   });
   const before = walk(OUT);
   const beforeBytes = sizeOf(before);
+
+  // 0. #1428: the modules without comments and indentation (a third less to download); every file is
+  // checked to still have exactly the same tokens. --no-strip (or GDE_WEB_NO_STRIP=1) keeps the source as it is.
+  if (!(process.argv.includes('--no-strip') || process.env.GDE_WEB_NO_STRIP === '1')) {
+    let rawBytes = 0, strippedBytes = 0, n = 0;
+    for (const f of before.filter((p) => /\.m?js$/.test(p) && rel(p).startsWith('js/'))) {
+      const src = fs.readFileSync(f, 'utf8');
+      const out = stripJs(src);
+      const a = tokens(src), b = tokens(out);
+      if (a.length !== b.length || a.some((t, k) => t !== b[k])) throw new Error('strip changed the tokens of ' + rel(f));
+      fs.writeFileSync(f, out);
+      rawBytes += src.length; strippedBytes += out.length; n++;
+    }
+    console.log(`strip: ${n} modules, ${mb(rawBytes)} -> ${mb(strippedBytes)} (comments and indentation)`);
+  }
 
   // 1. every clip as Opus, cached by content so rebuilds are quick
   const audio = before.filter((f) => /\.(mp3|wav)$/i.test(f));
@@ -140,6 +157,21 @@ async function main() {
   }
   fs.writeFileSync(path.join(OUT, 'audio', 'index.json'), JSON.stringify(index));
 
+  // 2b. findability and the download page (owner feedback 29-11): head tags on the game page, web/download/ (static,
+  // no script needed), the card image, sitemap.xml and robots.txt. GDE_SITE_URL overrides the Pages address (a fork).
+  const site = (process.env.GDE_SITE_URL || SITE_URL).replace(/\/?$/, '/');
+  const gamePage = path.join(OUT, 'index.html');
+  fs.writeFileSync(gamePage, applyToGamePage(fs.readFileSync(gamePage, 'utf8'), { site }));
+  const og = path.join(HERE, OG_IMAGE);
+  if (fs.statSync(og).size > OG_IMAGE_MAX_BYTES) throw new Error(OG_IMAGE + ' is bigger than 150 kB');
+  fs.copyFileSync(og, path.join(OUT, OG_IMAGE));
+  const dlSrc = fs.readFileSync(path.join(HERE, 'download', 'index.html'), 'utf8');
+  if (!dlSrc.includes('<!--GDE_SEO-->')) throw new Error('download/index.html: <!--GDE_SEO--> not found');
+  fs.mkdirSync(path.join(OUT, 'download'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'download', 'index.html'), dlSrc.replace('<!--GDE_SEO-->', headTags({ site, path: 'download/', ...DOWNLOAD_PAGE })));
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml({ site, lastmod: new Date().toISOString().slice(0, 10) }));
+  fs.writeFileSync(path.join(OUT, 'robots.txt'), robotsTxt({ site }));
+
   // 3. loader + service worker, stamped with the version and a content hash
   // (the cache name) so every build replaces the previous cache
   const files = walk(OUT).sort();
@@ -152,7 +184,7 @@ async function main() {
   const shell = shellFiles(files.map(rel));
   // ADR 0055: the code of the anonymous page count comes from GDE_COUNTER_CODE (GitHub variable); empty or invalid = no counting
   const counterCode = cleanCounterCode(process.env.GDE_COUNTER_CODE || '');
-  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode));
+  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY));
   fs.writeFileSync(path.join(OUT, 'web.js'), stamp(fs.readFileSync(path.join(HERE, 'web.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)

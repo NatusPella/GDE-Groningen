@@ -5,6 +5,7 @@
 // verlanglijst in volgorde zodra het geld er is.
 import { START_MONEY } from '../../game/js/economy.js';
 import { BRONNEN, VERDELING, KOSTEN } from './economiesim.mjs';
+import { stepPay } from '../../game/js/story_pay.js';
 
 // netto per vrij uur: de bronnen zonder verhaalmissies en revanches, gewogen naar de verdeling van economiesim.mjs, minus de kosten per uur
 export function sideRatePerHour() {
@@ -58,12 +59,14 @@ export function simulateMoney({ steps, rows, profile, wish, rewardKey = 'reward'
     // totale speeltijd van de stap = verhaaltijd; de vrije tijd komt er per stap bij: side / (1 - side) keer de verhaaltijd (alleen als side < 1)
     const free = profile.side >= 1 ? 0 : (mins * profile.side) / (1 - profile.side);
     const cost = s.cost || 0;
-    const pay = s.kind === 'mission' ? (rewardKey === 'minReward' ? (s.minReward ?? s.reward ?? 0) : (s.reward ?? 0)) : 0;
+    // een missie betaalt zijn beloning, een activiteit zijn STEP_PAY (story_pay.js); een bijbaanstap verdient daarnaast zijn rondes (5,5 minuten per ronde tegen het vrije uurtarief)
+    const jobPay = s.goal && s.goal.type === 'sideJob' ? Math.max(1, Math.floor(s.goal.rounds || 1)) * (5.5 / 60) * rate : 0;
+    const pay = s.kind === 'mission' ? (rewardKey === 'minReward' ? (s.minReward ?? s.reward ?? 0) : (s.reward ?? 0)) : stepPay(s) + jobPay;
     const side = (free / 60) * rate;
     const living = ((mins + free) / 60) * COST_PER_HOUR;
     if (cost) low = Math.min(low, money - cost);
     money = Math.max(0, money + pay + side - cost - Math.min(living, Math.max(0, money + pay + side - cost))); // een speler gaat niet onder nul: wat hij niet heeft, geeft hij niet uit
-    earnedStory += pay; earnedSide += side; spentCosts += living + cost;
+    earnedStory += Math.round(pay); earnedSide += side; spentCosts += living + cost;
     t += mins + free;
     // koop wat kan, in volgorde (een speler spaart op het eerste ding dat hij wil)
     // een speler houdt geld over voor de verplichte kosten van de eerstvolgende stappen (het werkbewijs) en koopt daarna zijn lijst

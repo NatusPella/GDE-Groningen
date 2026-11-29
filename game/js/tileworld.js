@@ -15,7 +15,7 @@
 import { registerMemSource } from './memwatch.js';
 import { GameMap, SpatialGrid, loadMap, markDryRoad, dropNeedlessDeck } from './mapdata.js';
 import { polygonBounds, pointInPolygon } from './util.js';
-import { promoteMainWaterway } from './waterlevels.js';
+import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
 import { dropWaterDuplicates } from './waterdupes.js';
 import { addMooredBuilding, dropMooredBuilding } from './waterindex.js';
 import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M } from './gdt.js';
@@ -507,6 +507,7 @@ export class TileWorld extends GameMap {
         if (!e) {
           e = { obj };
           this._res[kind].set(gid, e);
+          if (kind === 'water' && obj.kind === 'sloot' && obj.pts) obj.pts = repairRibbonRing(obj.pts); // een strik in een slootlint (bocht), geen driehoeken in het water
           if (kind === 'buildings' || kind === 'roads' || kind === 'water' || kind === 'green' || kind === 'rails' || kind === 'parcels') obj.bounds = boundsOfObj(kind, obj);
           if (kind === 'water') { obj.tile = true; promoteMainWaterway(obj); this._waterVer = (this._waterVer || 0) + 1; newWater.push(obj); }
           if (kind === 'roads') { obj._ord = 1e7 + (this._ordSeq = (this._ordSeq || 0) + 1); newRoads.push(obj); this._roadVer = (this._roadVer || 0) + 1; }

@@ -33,6 +33,7 @@ import './cutscenes_h4h6.js';
 import './cutscenes_akte6.js';
 import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
+import './cutscenes_wadden.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
 import { hoofdspeler } from './players.js';
@@ -130,15 +131,38 @@ export const NPC = {
   noor: { name: 'Noor', shirt: 0xe8c030, skin: SKIN.woodMid, variant: 'female', seed: 6151 },
   schipperlammert: { name: 'Schipper Lammert', shirt: 0x3a5a78, skin: SKIN.woodLight, variant: 'male', seed: 6152, look: { age: 'old' } },
   dina: { name: 'Dina', shirt: 0x4a6a58, skin: SKIN.woodMid, variant: 'female', seed: 6153 },
+  // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
+  hettie: { name: 'Hettie', shirt: 0xe8731a, skin: SKIN.woodLight, variant: 'female', seed: 6160, hairStyle: 'bun', look: { age: 'old' } },
+  bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
+  menno: { name: 'Menno', shirt: 0xf2c200, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
+  sipke: { name: 'Sipke', shirt: 0x4f6a3a, skin: SKIN.woodDark, variant: 'male', seed: 6163, look: { age: 'old' } },
+  egbert: { name: 'Egbert', shirt: 0x4a3a2a, skin: SKIN.woodLight, variant: 'male', seed: 6164, look: { age: 'old' } },
   // alleen een stem (telefoon of marifoon), maar de figurentabel kent elke spreker van het script
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },
   loods: { name: 'De loods', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6155 },
+  // Hogeland en Veenkoloniën (29-11, #1382): de bijfiguren van het gebied
+  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
+  ypie: { name: 'Ypie Boekema', shirt: 0x4a5a6a, skin: SKIN.woodLight, variant: 'male', seed: 6410, look: { age: 'old' } },
+  foppe: { name: 'Boer Foppe', shirt: 0x6a8a9a, skin: SKIN.woodMid, variant: 'male', seed: 6411, look: { age: 'old' } },
+  eelko: { name: 'Eelko', shirt: 0xc7873f, skin: SKIN.woodLight, variant: 'male', seed: 6412 },
+  mintje: { name: 'Mintje', shirt: 0xb86a9a, skin: SKIN.woodLight, variant: 'female', seed: 6413, hairStyle: 'bun', look: { age: 'old' } },
+  marten: { name: 'Marten', shirt: 0x24242a, skin: SKIN.woodMid, variant: 'male', seed: 6414 },
+  harmke: { name: 'Harmke', shirt: 0x9a4a3a, skin: SKIN.woodLight, variant: 'female', seed: 6415, hairStyle: 'bob' },
+  jantina: { name: 'Jantina', shirt: 0xe0c04a, skin: SKIN.woodLight, variant: 'female', seed: 6416, hairStyle: 'bun' },
+  jurrien: { name: 'Jurrien', shirt: 0x7a6a42, skin: SKIN.woodMid, variant: 'male', seed: 6417 },
+  gea: { name: 'Gea', shirt: 0x3a7a5a, skin: SKIN.woodLight, variant: 'female', seed: 6418, hairStyle: 'bun', look: { age: 'old' } },
   // de begincutscenes van de carrières (careerdebut.js, 22-11): de trainer van de Talentenklasse en de buurman van het eerste perceel
   trainer: { name: 'Trainer Eppo', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
   buurman: { name: 'Buurman Aldert', shirt: 0x6a7a3a, skin: SKIN.woodLight, variant: 'male', seed: 6131, look: { age: 'old' } },
   // hoofdstuklijn 28-11 (H2 en H3, bijbel 01 2.2): de rivaal in het neon gilet, de hoofdagent met het te grote petje, de omroeper in rood en wit
   sander: { name: 'Sander Poelman', shirt: 0xff6a1a, skin: SKIN.woodLight, variant: 'male', seed: 6140 },
   hilda: { name: 'Hoofdagent Wolthuis', shirt: 0x1f3a6e, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
+  // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
+  koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6160, look: { build: 'heavy' } },
+  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
+  floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
+  boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6163, hairStyle: 'bun', look: { age: 'old' } },
+  wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6164, look: { age: 'old' } },
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },
   // de invalbeurt (careerdebut_football.js, #1374): de voorzitter van De Hoekers, met sjaal en ledenlijst
   albert: { name: 'Albert Teuben', shirt: 0x7a3a3a, skin: SKIN.woodMid, variant: 'male', seed: 6132, look: { age: 'old' } },

@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { createScenarioDirector, activityMusicKey } from '../game/js/scenariomusic.js';
 import { registerBusyProbe, playerBusy } from '../game/js/busy.js';
 import { createAdState } from '../game/js/radioads.js';
+import { createFlow } from '../game/js/radioflow.js';
 import { programmeAt, normalizeRadio, STATION_NAME } from '../game/js/musicpick.js';
 import { radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT } from '../game/js/radiocontrol.js';
 import { outsideState, enterVehicle, exitVehicle, rememberChoice, cleanRemembered, radioNotice, hudName } from '../game/js/radiovehicle.js';
@@ -210,6 +211,7 @@ function loadRadio({ document: doc } = {}) {
     showRadioSub: (who, text) => shown.push(who + ': ' + text),
     hideRadioSub: () => {},
     createAdState,
+    createFlow, noteRecords: () => {}, planBreak: () => null, planSpot: () => null, speakSeconds: () => 3, newsDueNow: () => false, getStadSave: () => ({}), setRadioBreakWanted: () => {},
     programmeAt, channelById, channelStatus, listChannels, openChannels, nextChannel, validChannel, programmeFor, isUnlocked, DEFAULT_CHANNEL,
     setRadioChannel: () => {}, radioTrackList: () => [], radioNowTrack: () => null,
     // de voertuigradio (#988): de echte pure regels; de speler en de instellingen zijn nep (hier rijdt niemand)

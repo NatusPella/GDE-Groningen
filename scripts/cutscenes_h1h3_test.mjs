@@ -36,7 +36,7 @@ function linesOf(id) {
 // een stem zonder lichaam
 const RADIO_VOICES = new Set(['Rikus', 'Jelle Terpstra']); // een radio in beeld (Rikus) en een telefoonstem (Jelle in N4: Tessa neemt op)
 
-ok(H1H3_SCENES.length === 11, 'elf scènes in H1 tot H3', String(H1H3_SCENES.length));
+ok(H1H3_SCENES.length === 16, 'zestien scènes in H1 tot H3 (elf van de hoofdlijn, vijf van het gebied stad)', String(H1H3_SCENES.length));
 for (const id of H1H3_SCENES) {
   const spec = sceneSpec(id);
   ok(spec, id + ' heeft een regie (cutscenes_h1h3.js)');

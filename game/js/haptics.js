@@ -53,15 +53,17 @@ export function drainHapticEvents(cb) {
 
 // --- doorlopende trilling per frame ------------------------------------------------------------
 export function makeHapticState() {
-  return { hp: null, speed: null, money: null, veh: false, camFov: 0, lastImpact: null, lastMelee: null, beatT: 0, accel: 0, out: { strong: 0, weak: 0, ms: 0, name: '' } };
+  return { hp: null, speed: null, money: null, veh: false, camFov: 0, lastImpact: null, lastMelee: null, beatT: 0, accel: 0, out: { strong: 0, weak: 0, ms: 0, name: '', ev: false, cs: 0, cw: 0, cms: 0, cname: '', air: false } };
 }
 
 // snap: { hp, speed, kind ('car'|'bike'|'bus'|'train'|'heli'|'plane'|'boat'|''), ground, slip, money, wanted,
-//         impact (world.lastImpact), melee (world.lastMeleeHit), kickFov, inVehicle }
-// Geeft het (hergebruikte) uitvoerobject met name '' als er niets te voelen is.
+//         impact (world.lastImpact), melee (world.lastMeleeHit), kickFov, inVehicle, rotor (0..1, heli) }
+// Geeft het (hergebruikte) uitvoerobject met name '' als er niets te voelen is. Twee lagen: de gebeurtenis (strong, weak, ms,
+// name, ev=true) en de doorlopende bron (cs, cw, cms, cname); zonder gebeurtenis zijn strong/weak/ms/name de doorlopende bron.
+// De mixer (driveRumble) zet beide lagen bij elkaar, glad en begrensd.
 export function hapticFrame(st, snap, dt, scale) {
   const o = st.out;
-  o.strong = o.weak = o.ms = 0; o.name = '';
+  o.strong = o.weak = o.ms = 0; o.name = ''; o.ev = false; o.cs = o.cw = o.cms = 0; o.cname = ''; o.air = snap ? (snap.kind === 'heli' || snap.kind === 'plane') : false;
   if (!(scale > 0) || !snap) { st.hp = st.speed = st.money = null; return o; }
   const sp = Number.isFinite(snap.speed) ? snap.speed : null;
   // klap: de wereld meldt hem als lastImpact (botsing, landing, trein), eenmalig per object
@@ -101,10 +103,11 @@ export function hapticFrame(st, snap, dt, scale) {
       const k = clamp(a / 25, 0, 1);
       cont(o, 0.08 + 0.2 * k, 0.15 + 0.25 * k, 110, scale, 'ruw');
     }
-    // heli en vliegtuig: motor- of rotortrilling
+    // heli en vliegtuig: een zachte, lage basistrilling die met de rotortoeren meegaat (weak ca. 0,05 tot 0,15); de
+    // snelheid doet er niet toe, anders stapelt hij op turbulentie, schade en wapens (melding 29-11: 'trilt enorm')
     if (snap.kind === 'heli' || snap.kind === 'plane') {
-      const k = snap.kind === 'heli' ? 0.5 : clamp(a / 60, 0.2, 1);
-      cont(o, 0.06 + 0.08 * k, 0.1 + 0.12 * k, 110, scale, 'motor');
+      const r = snap.kind === 'heli' ? clamp(Number.isFinite(snap.rotor) ? snap.rotor : 1, 0, 1) : clamp(a / 60, 0.2, 1);
+      cont(o, 0.02 + 0.03 * r, 0.05 + 0.1 * r, 110, scale, 'motor');
     }
     // driften: stapelt op met de slip
     if (snap.kind === 'car' && Math.abs(snap.slip || 0) > 0.25 && a > 8) {
@@ -121,18 +124,19 @@ export function hapticFrame(st, snap, dt, scale) {
       pick(o, scale, 'beat', (w - 1) / 4);
     }
   } else st.beatT = 0;
+  if (!o.ev && o.cs + o.cw > 0) { o.strong = o.cs; o.weak = o.cw; o.ms = o.cms; o.name = o.cname; }
   return o;
 }
 
 const _tmp = { strong: 0, weak: 0, ms: 0 };
 function pick(o, scale, name, k) {
   const p = eventProfile(name, k, scale, _tmp);
-  if (p.strong + p.weak > o.strong + o.weak) { o.strong = p.strong; o.weak = p.weak; o.ms = p.ms; o.name = name; }
+  if (p.strong + p.weak > o.strong + o.weak) { o.strong = p.strong; o.weak = p.weak; o.ms = p.ms; o.name = name; o.ev = true; }
 }
 // doorlopende bron: neemt het over als hij sterker is dan wat er al ligt (de hoogste wint, niet de som)
 function cont(o, strong, weak, ms, scale, name) {
   const s = clamp(strong * scale, 0, 1), w = clamp(weak * scale, 0, 1);
-  if (s + w > o.strong + o.weak) { o.strong = s; o.weak = w; o.ms = ms; o.name = name; }
+  if (s + w > o.cs + o.cw) { o.cs = s; o.cw = w; o.cms = ms; o.cname = name; }
 }
 
 // --- afspelen met feature-detectie ---------------------------------------------------------------
@@ -163,4 +167,91 @@ export function playHaptic(pad, strong, weak, ms) {
     }
   } catch (e) { /* niet ondersteund */ }
   return false;
+}
+
+// --- de mixer: gladde, begrensde trilling voor de echte controller --------------------------------------------------
+// Eén doorlopende laag (met attack en release) plus één gebeurtenis die wegzakt; de som is begrensd op RUMBLE_CAP en er
+// start nooit meer dan één effect per RUMBLE_GAP_MS. Een effect duurt kort (RUMBLE_HOLD_MS) en loopt dus vanzelf af als
+// de speler pauzeert of de bron stopt; stop() zet hem meteen uit. Pure code: io = { play(strong, weak, ms), stop() }.
+export const RUMBLE_CAP = 0.6;
+export const RUMBLE_GAP_MS = 100;
+export const RUMBLE_HOLD_MS = 160;
+export const AIR_REST = 0.6; // lucht (heli, vliegtuig): de basistrilling is standaard 'Zacht'
+const ATTACK_S = 0.15, RELEASE_S = 0.08, STEP = 0.03;
+
+export function makeRumbleDriver() {
+  return { cs: 0, cw: 0, es: 0, ew: 0, evAt: 0, evEnd: 0, evMs: 0, lastAt: -1e9, sentS: 0, sentW: 0, playing: false, calls: 0 };
+}
+function evLevel(d, now) {
+  return d.evEnd > now && d.evMs > 0 ? (d.evEnd - now) / d.evMs : 0;
+}
+// Meldt een gebeurtenis (sterkte 0..1 vóór de gebruikersschaal). Een nieuwe klap telt alleen als hij duidelijk sterker is
+// dan wat er nog doorklinkt: een brandende heli of een regen van schade geeft geen aaneengeschakelde rammel.
+export function rumbleEvent(d, strong, weak, ms, now) {
+  if (!(ms > 0)) return false;
+  const lvl = evLevel(d, now);
+  if (lvl > 0 && Math.max(strong, weak) < Math.max(d.es, d.ew) * lvl + 0.1) return false;
+  d.es = strong; d.ew = weak; d.evAt = now; d.evMs = ms; d.evEnd = now + ms;
+  return true;
+}
+// o: de uitvoer van hapticFrame; scale: hapticScale (0 = uit, stop meteen). Geeft true als er een effect is gestart.
+export function driveRumble(d, o, dt, now, scale, io) {
+  if (!(scale > 0)) { stopRumble(d, io); return false; }
+  const air = o && o.air ? AIR_REST : 1;
+  const ts = o ? o.cs * air : 0, tw = o ? o.cw * air : 0;
+  const step = Math.min(0.1, Math.max(0, dt));
+  d.cs += (ts - d.cs) * (1 - Math.exp(-step / (ts > d.cs ? ATTACK_S : RELEASE_S)));
+  d.cw += (tw - d.cw) * (1 - Math.exp(-step / (tw > d.cw ? ATTACK_S : RELEASE_S)));
+  if (o && o.ev) rumbleEvent(d, o.strong, o.weak, o.ms, now);
+  const lvl = evLevel(d, now);
+  const s = Math.min(RUMBLE_CAP, d.cs + d.es * lvl) * scale, w = Math.min(RUMBLE_CAP, d.cw + d.ew * lvl) * scale;
+  const S = clamp(s, 0, 1), W = clamp(w, 0, 1);
+  if (S < 0.01 && W < 0.01) { if (d.playing) stopRumble(d, io); return false; }
+  if (now - d.lastAt < RUMBLE_GAP_MS) return false;
+  const running = d.playing && now - d.lastAt < RUMBLE_HOLD_MS - 45;
+  if (running && Math.abs(S - d.sentS) < STEP && Math.abs(W - d.sentW) < STEP) return false;
+  d.lastAt = now; d.sentS = S; d.sentW = W; d.playing = true; d.calls++;
+  io.play(S, W, RUMBLE_HOLD_MS);
+  return true;
+}
+// Meteen uit en alles vergeten: bij pauze, cutscene, uitstappen, verlies van focus en Trillen uit.
+export function stopRumble(d, io) {
+  const was = d.playing;
+  d.cs = d.cw = d.es = d.ew = 0; d.evEnd = 0; d.sentS = d.sentW = 0; d.playing = false;
+  if (was && io && io.stop) io.stop();
+}
+// Stopt een lopend effect (reset, anders een nul-effect); nooit een fout naar buiten.
+export function stopHaptic(pad) {
+  if (!pad) return false;
+  try {
+    const a = pad.vibrationActuator;
+    if (a && typeof a.reset === 'function') { const p = a.reset(); if (p && p.catch) p.catch(() => {}); return true; }
+    if (a && typeof a.playEffect === 'function') {
+      const p = a.playEffect(a.type || 'dual-rumble', { startDelay: 0, duration: 1, strongMagnitude: 0, weakMagnitude: 0 });
+      if (p && p.catch) p.catch(() => {});
+      return true;
+    }
+  } catch (e) { /* niet ondersteund */ }
+  return false;
+}
+
+// --- telefoon (navigator.vibrate) ----------------------------------------------------------------
+// Een telefoon heeft één motor en geen sterkte: de duur is de sterkte. Knoptikjes zijn kort (8 ms), gebeurtenissen
+// gebruiken hun profiel als duur (begrensd) met een tweede pols bij 'pass' en 'fail'. Uit bij Trillen uit en bij
+// Beweging beperken (dezelfde hapticScale als de controller). Geeft ms of een patroon, of 0 als er niets te voelen is.
+export const PHONE_TICK_MS = 8;
+export function phoneVibration(name, k = 0.5, scale = 1) {
+  if (!(scale > 0)) return 0;
+  if (name === 'tick') return Math.round(clamp(PHONE_TICK_MS * scale, 4, 14));
+  const p = eventProfile(name, k, scale, { strong: 0, weak: 0, ms: 0 });
+  if (!(p.strong + p.weak > 0)) return 0;
+  const ms = Math.round(clamp(p.ms * 0.6, 20, 260));
+  if (name === 'pass') return [ms, 60, ms];
+  if (name === 'fail') return [ms, 40, ms, 40, ms];
+  return ms;
+}
+// Speelt af met feature-detectie (iOS-Safari en desktop hebben geen vibrate); nooit een fout naar buiten.
+export function playPhoneVibration(pattern, nav = typeof navigator !== 'undefined' ? navigator : null) {
+  if (!pattern || !nav || typeof nav.vibrate !== 'function') return false;
+  try { return !!nav.vibrate(pattern); } catch (e) { return false; }
 }

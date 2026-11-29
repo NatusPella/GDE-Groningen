@@ -158,6 +158,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [VERHAAL-DOORSPEELBAAR-22-11.md](<VERHAAL-DOORSPEELBAAR-22-11.md>) | Is het hele verhaal doorspeelbaar (22-11, #1121): ketenaudit en doorspeeltest per stap van de opening tot de aftitels, gevonden en gefixte blokkades, minuten per akte, Samen spelen en wat nog niet bekeken is. |
 | [PERF-MEETPUNTEN-21-11.md](<PERF-MEETPUNTEN-21-11.md>) | Meetpunten voor de eindsweep over laden, opwarmen, pop-in en haperingen (#1008, #1016, #1046, #1052): commando, A-schakelaar, maat en voorgestelde grens, met een test die de verwijzingen bewaakt. |
 | [PERF-0.67-28-11.md](<PERF-0.67-28-11.md>) | Perf 0.67: de voetroute tegen v0.66.0, oorzaken in calendarday en streetdetail, reparatie en uitkomst (#1428). |
+| [PERF-BUDGET-29-11.md](<PERF-BUDGET-29-11.md>) | Framebudget per systeem (data, waakhond, test), kosten per systeem, top CPU-hotspots en wat nog niet gehaald wordt (#1321, #1317). |
 | [RELEASEGATE-0.67-28-11.md](<RELEASEGATE-0.67-28-11.md>) | Uitslag per fase van de releasegate op de definitieve HEAD van 0.67.0, met bewijs en GA/NO-GA-advies. |
 | [VERFIJNING-22-11-UI-DS3.md](<VERFIJNING-22-11-UI-DS3.md>) | Verfijnronde UI en DS3: wrijving, oplossing en bewijs per verbetering, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-STABILITEIT.md](<VERFIJNING-22-11-STABILITEIT.md>) | Verfijnronde 22-11 over stabiliteit, opslag en QA: 20 verbeteringen met wrijving, oplossing en bewijs, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |
@@ -242,6 +243,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [RELEASEGATE.md](<RELEASEGATE.md>) | Het releasegate-rapport en draaiboek: elke release bewijsbaar zonder regressie (ADR 0034). |
 | [RELEASECHECK-0.67-28-11.md](<RELEASECHECK-0.67-28-11.md>) | Releasecheck van 0.67.0: alle rode tests met oorzaak, wat gerepareerd is en wat open staat (K2-continuïteit, M26.outro, ritme, AI-tells). |
 | [KWALITEITSMACHINE.md](<KWALITEITSMACHINE.md>) | De kwaliteitsmachine: één Electron-runnerbibliotheek (slot, hartslag, stille machine), beeldregressie op vaste camerapunten, video-QA als één hervatbaar commando en een eindrapport. |
+| [QA-BEELDMACHINE-29-11.md](<QA-BEELDMACHINE-29-11.md>) | QA-beeldmachine van het eerste halfuur (#1301, #1302): vaste camerapunten per shot en de route in echte tijd, automatische beeldanalyse, regressie tegen gouden vingerafdrukken, lichte variant met exitcode voor de coördinator. |
 | [VIDEO-QA-23-11.md](<VIDEO-QA-23-11.md>) | Video-QA van 23-11: de eerste minuten van een nieuw spel opgenomen met de Spelbot, met bevindingen en een beeldenpagina. |
 | [QA-SAVES-20-11.md](<QA-SAVES-20-11.md>) | QA van opslaan en laden voor de release van 20-11 (#983, #429): oude en beschadigde saves, opslag per speler, ritten en instellingen; de compat-suite. |
 | [REVIEW-20-11.md](<REVIEW-20-11.md>) | AI-codereview van de wijzigingen van 20-11 voor de releasegate (ADR 0034): bevindingen op ernst en testgaten. |
@@ -274,7 +276,9 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [INTERIEURS-VERIFICATIE-21-11.md](<INTERIEURS-VERIFICATIE-21-11.md>) | Interieurs: de lijst van wat in beeld en in het spel nog gecontroleerd moet worden (deur, gevel, licht, camera, mensen, kosten). |
 | [PAGES-BUILD-21-11.md](<PAGES-BUILD-21-11.md>) | Proefbouw van de webversie voor GitHub Pages (lokaal, 21-11): bouwen, subpad, grootte (599 MB), wat getest is en wat niet, livebussen (CORS). |
 | [PAGES-WORKFLOW-21-11.md](<PAGES-WORKFLOW-21-11.md>) | De handmatige Pages-workflow voor spel en marketing (#1090, ADR 0048): wereld uit de release, alleen Opus, spel onder /play/, hoe de coördinator deployt, wat er in web niet werkt, privacy. |
+| [WEB-LADEN-29-11.md](<WEB-LADEN-29-11.md>) | Eerste start van de webversie gemeten en verkleind (#1428, #1427): wat de speler downloadt tot het menu, wat de modules (commentaar eruit) opleverden, wat niet kan (tegels zijn al gecomprimeerd, geen bundelaar), tweede bezoek, de melding zonder Opus. |
 | [TELLING-29-11.md](<TELLING-29-11.md>) | Anonieme paginatelling van alleen de webversie (ADR 0055): wat wel en niet geteld wordt, uitzetten, en de stappen voor de eigenaar (GoatCounter-account, variabele GDE_COUNTER_CODE). |
+| [DOWNLOADPAGINA-29-11.md](<DOWNLOADPAGINA-29-11.md>) | De statische downloadpagina naast de webversie (/download/), de vindbaarheid (meta, sitemap, robots) en de downloadknoppen in de webbouw. |
 | [LOD-SYSTEEM-23-11.md](<LOD-SYSTEEM-23-11.md>) | Het centrale LOD-systeem (23-11): lodlevels, lodregistry, lodkit3d en lod3d, de afstanden per soort en stand, de dither-overgang en de LOD-audit. |
 | [REGIE-RONDE-24-11.md](<REGIE-RONDE-24-11.md>) | De regieronde van 24-11 (#1323, #1325): shotlicht, coverage over de schouder, de nieuwe regieregels in de cutscene-lint met baseline en de contactvellen voor en na. |
 | [MODEL-LICENTIES.md](<MODEL-LICENTIES.md>) | Licenties van 3D-modellen van derden die (omgezet) in de repo staan: bron, licentie (CC0), auteurshandle en waar ze in het spel zitten. |
@@ -295,6 +299,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [AUDIO-GLITCHES-21-11.md](<AUDIO-GLITCHES-21-11.md>) | Melding van Nikky over glitches en ruis: hypotheses, wat bewezen is, de limiter en de diagnose, en een checklist voor het apparaat. |
 | [AUDIO-CUTSCENEMIX-28-11.md](<AUDIO-CUTSCENEMIX-28-11.md>) | De muziek onder spraak in cutscenes: meting van de eerste 30 minuten, de regels (ducking, stand per scène, stings in de stilte), de test en wat niet beluisterd is. |
 | [GELUID-EERSTE-HALFUUR-29-11.md](<GELUID-EERSTE-HALFUUR-29-11.md>) | Meting van het geluid van het eerste halfuur (319 stemregels, cutscenemix, ambient): luidheid nieuw tegenover oud, duren, bevindingen en wat niet beluisterd is. |
+| [GEWONE-DAGEN-29-11.md](<GEWONE-DAGEN-29-11.md>) | Gewone dagen, flashbacks en stadsreacties (#1370, #1371): wat er is, de regels die de test bewaakt, Samen spelen en wat nog niet af is. |
 | [OPENING-DUBBEL-29-11.md](<OPENING-DUBBEL-29-11.md>) | Waarom de opening dubbel speelde en de stem werd afgekapt: tijdlijn voor en na, oorzaken, reparaties en wat niet beluisterd is. |
 | [AUDIO-BUDGET-28-11.md](<AUDIO-BUDGET-28-11.md>) | Audio-opslag en laadbudget: gemeten stand (299 MB, 4.896 stemclips), doorrekening naar 40 en 80 uur, budgetten voor web, installatie en laadlast, en de uitkomst (mp3-terugval op het web tot ca. 53 uur). |
 | [VERFIJNING-22-11-AUDIO.md](<VERFIJNING-22-11-AUDIO.md>) | Verfijnronde geluid, muziek en radio: de randgevallen in de zuivere audiomodules, wat er is vastgezet en wat bewust niet. |
@@ -395,3 +400,4 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [KAART-PERF-22-11.md](<KAART-PERF-22-11.md>) | Kaart-perf: bitmap-schalen tijdens pan/zoom, vaste laag op eigen doek en breedtecache voor labels, met microbench. |
 | [MENU-ONTHULLING-22-11.md](<MENU-ONTHULLING-22-11.md>) | Menu-onthulling: Land en bedrijf, Voetbal, Visboek, percelen en snackwagen verschijnen pas via het verhaal (featurereveal.js). |
 | [OPSLAG-SAVE-VS-GLOBAAL-22-11.md](<OPSLAG-SAVE-VS-GLOBAAL-22-11.md>) | Opslag: welke voortgang bij een save hoort en welke globaal is (savescope.js), met migratie. |
+| [verhaal/TTS-DEKKING-29-11.md](<verhaal/TTS-DEKKING-29-11.md>) | TTS-dekking 29-11: audit van alle gesproken bronnen (`scripts/audio/spraakdekking.mjs`), bevindingen over de stille Jelle- en Rikus-regels en de lijst nog in te spreken ([TTS-ONTBREKEND-29-11.md](<verhaal/TTS-ONTBREKEND-29-11.md>), 74 regels). |

@@ -6,7 +6,7 @@
 //   node scripts/touch_situaties_test.mjs
 import { readFileSync } from 'node:fs';
 import { PAD_MAPS, HENGEL_HINT } from '../game/js/controls.js';
-import { touchContext, touchPlan, touchMore, touchPlacement, touchRects, touchBar, labelFor, iconFor, stickless, hudMinimap, leftStrip } from '../game/js/touchlogic.js';
+import { touchContext, touchPlan, touchMore, touchPlacement, touchRects, touchBar, labelFor, iconFor, stickless, stickSteers, hudMinimap, leftStrip } from '../game/js/touchlogic.js';
 
 let fail = 0, n = 0;
 const ok = (c, name, extra) => { n++; if (!c) { fail++; console.log('FAIL ' + name + (extra !== undefined ? ' ' + JSON.stringify(extra) : '')); } };
@@ -101,7 +101,7 @@ for (const [ctx, action] of [['trekker', 'g'], ['trekker', 'r'], ['minigame', '1
 
 // --- 7. de knoppen op een telefoonscherm --------------------------------------------------
 // Dezelfde eisen als touch_test.mjs, nu voor elke situatie (dus ook de nieuwe): een plek per knop, binnen beeld,
-// minstens 44 px raakvlak, niet op de minimap en niets over elkaar.
+// minstens 48 px raakvlak, niet op de minimap en niets over elkaar.
 const SCREENS = [[800, 360], [360, 800], [915, 412], [412, 915], [844, 390], [390, 844], [1180, 820], [820, 1180], [640, 320], [568, 320]];
 const hit = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
 let slecht = 0;
@@ -111,19 +111,19 @@ for (const ctx of [...Object.keys(PAD_MAPS), 'cutscene']) {
     const rs = touchRects(ctx, { width: W, height: H });
     for (const r of rs) {
       if (r.x < 0 || r.y < 0 || r.x + r.w > W || r.y + r.h > H) { slecht++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} valt buiten beeld`); }
-      if (Math.min(r.w, r.h) < 44) { slecht++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} is ${Math.round(r.w)}x${Math.round(r.h)} (< 44)`); }
+      if (Math.min(r.w, r.h) < 48) { slecht++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} is ${Math.round(r.w)}x${Math.round(r.h)} (< 48)`); }
     }
     const mm = hudMinimap({ width: W, height: H });
     for (const r of rs) if (hit(r, mm)) { slecht++; console.log(`FAIL ${ctx} ${W}x${H}: ${r.name} ligt op de minimap`); }
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (hit(rs[i], rs[j])) { slecht++; console.log(`FAIL ${ctx} ${W}x${H}: ${rs[i].name} en ${rs[j].name} overlappen`); }
   }
 }
-ok(slecht === 0, `knoppen van alle situaties: plek, beeld, 44 px en geen overlap op ${SCREENS.length} schermen`);
+ok(slecht === 0, `knoppen van alle situaties: plek, beeld, 48 px en geen overlap op ${SCREENS.length} schermen`);
 // de breedste nieuwe knop ("Ontkoppelen") naast zijn buren, op de kleinste telefoon
 {
   const rs = touchRects('trekker', { width: 568, height: 320 });
   const eigen = rs.find((r) => r.name === 'Ontkoppelen');
-  ok(eigen && Math.round(eigen.w) >= 44 && Math.round(eigen.h) >= 44, 'trekker: de ontkoppelknop is op 568x320 groot genoeg', eigen);
+  ok(eigen && Math.round(eigen.w) >= 48 && Math.round(eigen.h) >= 48, 'trekker: de ontkoppelknop is op 568x320 groot genoeg', eigen);
   ok(rs.filter((r) => r.name === 'II').length === 1, 'trekker: de pauzeknop staat er altijd');
 }
 
@@ -212,7 +212,7 @@ ok(/HENGEL_HINT/.test(padSrc), 'gamepad.js zoekt dezelfde hengelhint');
 ok(HENGEL_HINT === '.ctx-row:not(.gone)[data-id="hengel-vrij"]', 'de hengelhint is de rij die prompts.js neerzet', HENGEL_HINT);
 ok(/import .*coopVraag/.test(padSrc) && /import .*coopVraag/.test(logicSrc), 'gamepad en touch gebruiken dezelfde coopVraag uit controls.js');
 ok(!/function coopVraag/.test(padSrc), 'gamepad.js heeft geen eigen kopie van de coopvraag meer');
-ok(/'trekker'/.test(touchSrc), 'touch.js stuurt ook op de trekker met de stick (zijwaarts)');
+ok(['vehicle', 'vehicleManual', 'bus', 'skutsje', 'trekker', 'bike', 'motorbike'].every(stickSteers) && !stickSteers('foot') && !stickSteers('heli'), 'de stick stuurt zijwaarts in elk voertuig (ook trekker, fiets en motor), niet te voet of in de lucht');
 ok(/v\.isPlane \? 'plane'/.test(logicSrc) && /v\.isPlane \? 'plane'/.test(padSrc), 'touch en gamepad zetten het vliegtuig op dezelfde plek, vóór de skûtsje-tak');
 ok(/w\.activityGame === 'vliegschool'/.test(logicSrc) && /w\.activityGame === 'vliegschool'/.test(padSrc), 'touch en gamepad kiezen de vliegschool op dezelfde plek');
 ok(/v\.isBus \? 'bus'/.test(logicSrc) && /v\.isBus \? 'bus'/.test(padSrc), 'touch en gamepad kennen allebei de busindeling');
@@ -226,14 +226,14 @@ ok(labelFor('trekker', 'x') === 'Ontkoppelen' && labelFor('pigeon', 'x') === 'Me
   // landschap: de linkerkolom (Rennen, Vuur, Hef, Rem) begint rechts van de kaart
   const mm = hudMinimap({ width: 800, height: 360 });
   const rs = touchRects('vehicle', { width: 800, height: 360 });
-  const links = rs.filter((r) => ['Rennen', 'Vuur', 'Hef', 'Rem'].includes(r.name));
-  ok(links.length === 4, '800x360: de vier linkerknoppen van de auto staan er', rs.map((r) => r.name));
+  const links = rs.filter((r) => ['Vuur', 'Hef', 'Rem'].includes(r.name));
+  ok(links.length === 3, '800x360: de drie linkerknoppen van de auto staan er', rs.map((r) => r.name));
   ok(links.every((r) => !hit(r, mm)), '800x360: geen aanraakknoop raakt de minimap', links.map((r) => [r.name, Math.round(r.x), Math.round(r.y), Math.round(r.w)]));
   ok(links.every((r) => r.x >= mm.x + mm.w), '800x360: de linkerknoppen beginnen rechts van de minimap', { kaart: mm, knoppen: links.map((r) => Math.round(r.x)) });
   // portret: dezelfde kolom zakt tot boven de kaart, met de onderkant vrij
   const pmm = hudMinimap({ width: 360, height: 800 });
-  const prs = touchRects('vehicle', { width: 360, height: 800 }).filter((r) => ['Rennen', 'Vuur', 'Hef', 'Rem'].includes(r.name));
-  ok(prs.length === 4 && prs.every((r) => !hit(r, pmm) && r.y + r.h <= pmm.y + 0.5), '360x800: de balk houdt bovenaan op waar de minimap begint', prs.map((r) => [r.name, Math.round(r.y + r.h), Math.round(pmm.y)]));
+  const prs = touchRects('vehicle', { width: 360, height: 800 }).filter((r) => ['Vuur', 'Hef', 'Rem'].includes(r.name));
+  ok(prs.length === 3 && prs.every((r) => !hit(r, pmm) && r.y + r.h <= pmm.y + 0.5), '360x800: de balk houdt bovenaan op waar de minimap begint', prs.map((r) => [r.name, Math.round(r.y + r.h), Math.round(pmm.y)]));
   // en de bedrading: touch.js rekent met dezelfde leftOffset als touchRects
   ok(/leftOffset\(/.test(touchSrc) && /off\.right/.test(touchSrc) && /off\.up/.test(touchSrc), 'touch.js past leftOffset toe, net als touchRects');
   ok(/const dx = side === 'left' \? off\.right : 0/.test(touchSrc), 'touch.js schuift alleen de linkerkolom; de rechterkolom blijft aan de rand');

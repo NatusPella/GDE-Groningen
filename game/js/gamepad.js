@@ -15,7 +15,7 @@ import { playerBusy } from './busy.js';
 import { radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange } from './inputdevice.js';
-import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEvents, playHaptic } from './haptics.js';
+import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEvents, playHaptic, stopHaptic, makeRumbleDriver, driveRumble, rumbleEvent, stopRumble } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { openRadial, closeRadial, radialIsOpen, radialAim, radialStep, radialPage, radialChoose, setRadialRunner, itemKeys } from './actionradial.js';
 import { initActionRadialUi } from './actionradialui.js';
@@ -60,7 +60,11 @@ const pendingUp = [];
 const WHEEL_KEY_MS = 90;
 
 
-let rumbleUntil = 0;
+// de mixer van haptics.js: gladde, begrensde trilling, hoogstens één effect per 100 ms, meteen uit bij pauze en focusverlies
+const rumbler = makeRumbleDriver();
+const rumbleIo = { play: (s, w, ms) => playHaptic(currentPad(), s, w, ms), stop: () => stopHaptic(currentPad()) };
+let rumbleNow = 0;
+function stopRumbling() { stopRumble(rumbler, rumbleIo); }
 
 export function onPadChange(cb) {
   listeners.add(cb);
@@ -105,6 +109,7 @@ function setActive(on, id) {
   html.classList.toggle('pad-active', on);
   html.dataset.pad = family;
   if (!on) {
+    stopRumbling();
     releaseAll(); closeRadial(); viewState = 'idle';
     // #1297: a button held when the pad drops out (or the keyboard takes over) is released above; forget its last
     // state too, otherwise the first press of that button after reconnecting looks like 'still held' and is swallowed
@@ -122,16 +127,6 @@ export function capturePadButton(cb) {
   captureBlock = new Set();
   if (pad) pad.buttons.forEach((b, i) => { if (b && (b.pressed || b.value > TRIGGER_OFF)) captureBlock.add(i); });
   return () => { if (capture === cb) capture = null; };
-}
-
-// Vibration via haptics.js: the setting 'rumble' (on/off), 'rumbleStrength' and 'Beweging beperken' decide.
-function rumble(strong = 0.5, weak = 0.5, ms = 150) {
-  if (!active) return;
-  const scale = hapticScale({ ...getSettings(), reduceMotion: reducedMotion() });
-  if (!(scale > 0)) return;
-  const now = performance.now();
-  if (now < rumbleUntil - ms * 0.5) return;
-  if (playHaptic(currentPad(), strong * scale, weak * scale, ms)) rumbleUntil = now + ms;
 }
 
 function currentPad() {
@@ -444,7 +439,7 @@ function anyInput(pad) {
 }
 
 const feelState = makeHapticState();
-const feelSnap = { hp: 0, speed: null, kind: '', ground: '', slip: 0, money: 0, wanted: 0, impact: null, melee: null, kickFov: 0, inVehicle: false };
+const feelSnap = { rotor: 1, hp: 0, speed: null, kind: '', ground: '', slip: 0, money: 0, wanted: 0, impact: null, melee: null, kickFov: 0, inVehicle: false };
 
 function vehicleKind(v) {
   return v.isHeli ? 'heli' : v.isPlane ? 'plane' : v.isBoat ? 'boat' : v.isBus ? 'bus' : v.isBike || v.isScooter ? 'bike' : 'car';
@@ -452,13 +447,16 @@ function vehicleKind(v) {
 
 function playQueued(name, k) {
   const p = eventProfile(name, k, 1);
-  rumble(p.strong, p.weak, p.ms);
+  rumbleEvent(rumbler, p.strong, p.weak, p.ms, rumbleNow);
 }
 
-function watchFeel(dt) {
+function watchFeel(dt, now) {
   const w = world;
-  if (!w || menuLike() || !active) { feelState.hp = null; feelState.speed = null; feelState.money = null; return; }
   const scale = hapticScale({ ...getSettings(), reduceMotion: reducedMotion() });
+  // pauze, menu, cutscene, geen pad of Trillen uit: de trilling stopt direct
+  if (!w || menuLike() || !active || !(scale > 0) || w.paused || w.uiPaused || playerBusy(w, ['cinematic']).busy) {
+    feelState.hp = null; feelState.speed = null; feelState.money = null; stopRumbling(); drainHapticEvents(() => {}); return;
+  }
   const sn = feelSnap, me = hoofdspeler(w), v = me && me.inVehicle;
   sn.hp = (w.health || 0) + (w.armor || 0);
   sn.speed = v && Number.isFinite(v.speed) ? v.speed : null;
@@ -471,9 +469,11 @@ function watchFeel(dt) {
   sn.melee = w.lastMeleeHit || null;
   sn.kickFov = w.camKick ? w.camKick.fov || 0 : 0;
   sn.inVehicle = !!v;
-  const o = hapticFrame(feelState, sn, dt, scale > 0 ? 1 : 0); // rumble() applies the scale
-  if (o.ms > 0) rumble(o.strong, o.weak, o.ms);
-  if (scale > 0) drainHapticEvents(playQueued);
+  sn.rotor = v && v.isHeli ? (Number.isFinite(v.rotor) ? v.rotor : 1) : 1;
+  const o = hapticFrame(feelState, sn, dt, 1); // the mixer applies the user's scale
+  rumbleNow = now;
+  drainHapticEvents(playQueued);
+  driveRumble(rumbler, o, dt, now, scale, rumbleIo);
 }
 
 // B (1) or Start (9) on any connected pad: the controller's way to stop the
@@ -566,7 +566,7 @@ function poll(now) {
     menuFallback(key, ev);
   }
   sticks(pad, dt);
-  watchFeel(dt);
+  watchFeel(dt, now);
 }
 
 // hooks: { menuOpen, phoneOpen, pauseOpen, mapOpen } from main.js
@@ -586,7 +586,7 @@ export function initGamepad(inp, w, h = {}) {
   window.addEventListener('gamepaddisconnected', () => { if (!currentPad()) setActive(false); });
   // #1297: input.reset() empties padKeys on focus loss; let go of the stick keys here as well, so a stick still pushed
   // after Alt-Tab presses its W/A/S/D again on the next poll instead of staying 'held' in stickKeys without a key down
-  const lose = () => { if (active) releaseAll(); };
+  const lose = () => { stopRumbling(); if (active) releaseAll(); };
   window.addEventListener('blur', lose);
   if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (document.hidden) lose(); });
   document.documentElement.dataset.padCtx = ctx;

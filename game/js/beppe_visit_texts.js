@@ -9,13 +9,13 @@
 // The invitation: one phone text from Tammo as soon as the house opens.
 export const INVITE = {
   from: 'Tammo',
-  text: 'Mijn beppe woont net over de westgrens, bij Visvliet. De deur staat altijd open en er is altijd soep. Kom een keer mee langs.',
-  card: { title: 'Beppes huis staat open', body: 'Aan de westgrens. Soep, een briefje en soms een tip. Kom gerust vaker.' },
+  text: 'Mijn beppe woont aan de westkant, buiten de stad, richting het Westerkwartier. De deur staat altijd open en er is altijd soep. Kom een keer mee langs.',
+  card: { title: 'Beppes huis staat open', body: 'Aan de westkant, buiten de stad. Soep, een briefje en soms een tip. Kom gerust vaker.' },
 };
 
 // "Te doen" and the map marker once the house is open.
 export const OPEN = {
-  sub: 'Aan de westgrens · altijd open',
+  sub: 'Aan de westkant · altijd open',
   todoText: "De deur van Beppes huis staat open. Binnen is er soep op het fornuis, een briefje op tafel en een prikbord met tips. Elke dag mag je één keer eten, en elk bezoek ligt er iets nieuws.",
 };
 

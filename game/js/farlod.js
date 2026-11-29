@@ -6,6 +6,7 @@ import { buildingLift, roadBaseAt } from './terrainlift.js';
 import { drawHub } from './multidraw3d.js';
 import { farBuildDist, createCooler, RING_KEEP_MAX } from './lodstable.js';
 import { GLSL_BAYER, GLSL_FAR_FRAG } from './buildingfade.js';
+import { FAR_WINDOW_GAIN, WINDOW_AREA } from './litpanes.js';
 
 // Far LOD layer: plain extruded buildings and flat ground (green, paths,
 // roads) merged per TILE x TILE metre tile, one draw call per tile and layer.
@@ -179,9 +180,10 @@ if (uNightGlow > 0.0) {
     float win = step(0.3, f.x) * step(f.x, 0.7) * step(0.32, f.y) * step(f.y, 0.78);
     float rnd = fract(sin(dot(cell + vFarSeed * 91.0, vec2(41.3, 289.1))) * 15731.743);
     float lit = step(rnd, uLitFrac) * win;
-    float blur = smoothstep(0.3, 0.9, max(fwidth(g.x), fwidth(g.y)));
+    // blur from 0.12 cell per pixel: a window of 0.4 cell wide is then still 3 pixels, so no single-pixel dots that shimmer (litpanes.js blurAmount)
+    float blur = smoothstep(0.12, 0.5, max(fwidth(g.x), fwidth(g.y)));
     vec3 warm = mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.76, 0.48), fract(rnd * 7.13));
-    totalEmissiveRadiance += warm * mix(lit, uLitFrac * 0.2, blur) * uNightGlow * 0.8;
+    totalEmissiveRadiance += warm * mix(lit, uLitFrac * ${WINDOW_AREA.toFixed(4)}, blur) * uNightGlow * ${FAR_WINDOW_GAIN.toFixed(2)};
   }
 }`);
   };

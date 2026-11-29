@@ -53,6 +53,7 @@ export const EXCLUDED = new Set([
   // Deze twee staan ook in de zware fase (test_all.mjs ZWAAR, met --stad en met de wereld);
   // in de lichte fase en CI zouden ze dubbel draaien en zonder wereld alleen SKIP opleveren (#646).
   'terrain_pariteit_test.mjs', 'bridge_province_test.mjs',
+  'hoofdmenu_beeld_test.mjs', // start 10 keer een headless Chrome (ca. 2 min); draai hem los bij een wijziging aan het hoofdmenu
 ]);
 // Niet in --quick: tests van meer dan ~5 s.
 export const SLOW = new Set([

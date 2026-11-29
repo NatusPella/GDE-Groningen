@@ -11,6 +11,8 @@
   const BASE = new URL('./', document.baseURI).href;
   const probe = document.createElement('audio');
   const OPUS = !/[?&]mp3\b/.test(location.search) && probe.canPlayType('audio/webm; codecs="opus"') === 'probably';
+  // #1427: the Pages build has only Opus clips (ADR 0048); a browser without Opus-in-WebM stays silent, so it gets a notice
+  const OPUS_ONLY = __GDE_SILENT__;
   const nativeFetch = window.fetch.bind(window);
   // counter: the site code of the anonymous page count (js/webcount.js, ADR 0055); '' = no counting
   window.__gteWeb = { cache: CACHE, opus: OPUS, clips: 0, bytes: 0, counter: __GDE_COUNTER__ };
@@ -205,6 +207,19 @@
       if (st) { st.textContent = 'Fout bij laden: ' + e.message; st.classList.add('error'); }
     });
   }
+  // #1427: a small, clickable notice (once per visit) that this browser cannot play the game's sound
+  const SOUND_MESSAGE = 'Geluid werkt niet in deze browser. Werk je browser bij (Safari 18.4 of nieuwer) of probeer Chrome, Firefox of Edge.';
+  function soundNotice() {
+    const b = document.createElement('div');
+    b.id = 'gde-sound-notice';
+    b.setAttribute('role', 'status');
+    b.textContent = SOUND_MESSAGE;
+    b.title = 'Klik om te sluiten.';
+    b.style.cssText = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483000;max-width:90vw;padding:8px 14px;font:15px var(--ds-font-zeef-tekst);text-align:center;color:var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier);border:2px solid var(--ds-c-ink-inkt);cursor:pointer';
+    b.addEventListener('click', () => b.remove());
+    (document.body || document.documentElement).appendChild(b);
+    window.__gteWeb.soundNotice = SOUND_MESSAGE;
+  }
   // GitHub Pages: een kleine, wegklikbare melding dat dit de webversie in preview is. Alleen tekst,
   // geen verzoek naar buiten (geen telemetrie); niet in de APK of lokaal, daar is hij niet waar.
   function previewBadge() {
@@ -218,10 +233,27 @@
     (document.body || document.documentElement).appendChild(b);
   }
   previewBadge();
+  if (OPUS_ONLY && !OPUS) soundNotice();
   const s = status();
   if (s) s.textContent = 'Opstarten…';
   // #657: de eerste module hoeft niet op de service worker te wachten; die
   // installeert op de achtergrond en pakt de volgende start.
   start();
-  worker().catch((e) => console.warn('service worker', e));
+  // #1428: the modules of the first visit are loaded before the service worker controls the page, so they were
+  // never cached: the second visit downloaded everything again (measured 29-11). A little after the start, and
+  // only when the worker controls the page, the page asks for each module once more; the worker caches it
+  // (a revalidation: Pages answers 304 from the browser cache, so hardly any bytes). Slowly, two at a time.
+  async function warmCache() {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller || !window.caches) return;
+    const cache = await openCache();
+    if (!cache) return;
+    const urls = [...document.querySelectorAll('link[rel="modulepreload"]')].map((l) => l.href).filter((u) => u.startsWith(BASE));
+    const todo = [];
+    for (const u of urls) if (!(await cache.match(u))) todo.push(u);
+    let i = 0;
+    await Promise.all([0, 1].map(async () => {
+      while (i < todo.length) { try { await (await nativeFetch(todo[i++])).arrayBuffer(); } catch (e) { /* offline or gone: the next visit tries again */ } }
+    }));
+  }
+  worker().then(() => timeout(15000)).then(warmCache).catch((e) => console.warn('service worker', e));
 })();

@@ -3,15 +3,17 @@
 // input.js the way gamepad.js does (padAxis, padHold, mouse), so every
 // action works unchanged. Does nothing on a desktop; ?touch=1 forces it on
 // and ?touch=0 off. Menus and the phone stay plain taps.
-import { detectTouch, touchMode, touchLayout, touchScale, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, touchContext, brakeLabel, vehicleForwardSpeed, stickless, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
+import { detectTouch, touchMode, touchLayout, touchScale, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, safeUnits, keyboardInset, touchContext, brakeLabel, vehicleForwardSpeed, stickless, stickSteers, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
 import { icoon } from './icons.js';
 import { HENGEL_HINT } from './controls.js';
 import { refreshGlyphs } from './glyphs.js';
 import { getSettings } from './settings.js';
 import { FLAGS } from './devflags.js';
 import { sendKey } from './input.js';
+import { hapticScale, phoneVibration, playPhoneVibration, drainHapticEvents } from './haptics.js';
+import { reducedMotion } from './motion.js';
 import { getDevice, noteDevice } from './inputdevice.js';
-import { applyMobileProfile } from './gfxprofile.js';
+import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
 
 const CSS = `
@@ -25,12 +27,17 @@ html.touch-play #touch-ui { display: block; }
 #touch-ui .t-btn { position: absolute; pointer-events: auto; touch-action: none; min-width: 64px; height: 64px; padding: 0 8px; box-sizing: border-box; border-radius: 32px; border: 2px solid color-mix(in srgb, var(--ds-c-creme) 55%, transparent);
   background: color-mix(in srgb, var(--ds-c-glas) 50%, transparent); color: var(--ds-c-creme); font: 17px var(--ds-font-kop); letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
 #touch-ui .t-btn.on { background: color-mix(in srgb, var(--ds-c-licht-groen) 75%, transparent); color: var(--ds-c-glas); }
-#touch-ui .t-more { right: calc(max(10px, env(safe-area-inset-right)) + 68px); top: max(10px, env(safe-area-inset-top)); min-width: 64px; height: 64px; font-size: 15px; }
-#touch-ui .t-panel { position: absolute; right: calc(max(10px, env(safe-area-inset-right)) + 56px); top: max(10px, env(safe-area-inset-top)); display: none; flex-wrap: wrap; gap: 8px; max-width: 60%; justify-content: flex-end; pointer-events: auto; }
+#touch-ui .t-more { right: calc(74px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); min-width: 64px; height: 64px; font-size: 15px; }
+#touch-ui .t-panel { position: absolute; right: calc(146px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); display: none; flex-wrap: wrap; gap: 8px; max-width: 60%; justify-content: flex-end; pointer-events: auto; }
 #touch-ui .t-panel.open { display: flex; }
 #touch-ui .t-panel .t-btn { position: static; }
-#touch-ui .t-turn { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 8px 14px; border-radius: 18px; background: color-mix(in srgb, var(--ds-c-glas) 80%, transparent); color: var(--ds-c-creme); font: 15px Arial, sans-serif; display: none; pointer-events: none; text-align: center; max-width: 90%; }
+/* 29-11: de wenk staat links van Pauze en Meer (die nemen rechtsboven ~150 px in) en onder de notch, niet erover */
+#touch-ui .t-turn { box-sizing: border-box; position: absolute; left: calc(12px + var(--t-sl-px, 0px)); top: calc(12px + var(--t-st-px, 0px)); padding: 8px 14px; border-radius: 18px; background: color-mix(in srgb, var(--ds-c-glas) 80%, transparent); color: var(--ds-c-creme); font: 15px Arial, sans-serif; display: none; pointer-events: none; text-align: center; max-width: calc(100% - 24px - 160px * var(--t-scale, 1) - var(--t-sl-px, 0px) - var(--t-sr-px, 0px)); }
 html.touch-portrait #touch-ui .t-turn { display: block; }
+/* 29-11: een wenk, geen vaste balk: hij verdwijnt na 8 s en wijkt voor het Meer-paneel dat op dezelfde plek opent */
+html.touch-portrait #touch-ui .t-turn { animation: t-turn-away 0.5s ease 8s forwards; }
+@keyframes t-turn-away { to { opacity: 0; visibility: hidden; } }
+#touch-ui:has(.t-panel.open) .t-turn { display: none !important; }
 /* #463: de draaibanner is een wenk, geen melding. Op de beelden van #463 lag hij
    over "AANGEREDEN DOOR DE TREIN!" (een berichtkaart van zone A), over de
    plaatsnaam "GROTE MARKT" en over de kop van het pauzemenu. Een melding en een
@@ -43,7 +50,7 @@ html.touch-portrait body:has(#hud .phonefeed .pf-card.on) #touch-ui .t-turn,
 html.touch-portrait body:has(#hud .ach-toast.on) #touch-ui .t-turn,
 html.touch-portrait body:has(#hud .hud-place.on) #touch-ui .t-turn,
 html.touch-portrait body:has(#pause-menu.visible) #touch-ui .t-turn { display: none; }
-#touch-ui .t-pause { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); min-width: 64px; height: 64px; border-radius: 32px; font-size: 20px; }
+#touch-ui .t-pause { top: calc(10px + var(--t-st, 0px)); right: calc(10px + var(--t-sr, 0px)); min-width: 64px; height: 64px; border-radius: 32px; font-size: 20px; }
 /* every action button shows a HUD-style line icon above its Dutch label (#427) */
 #touch-ui .t-btn:not(.t-num) { flex-direction: column; gap: 1px; }
 #touch-ui .t-btn .t-ic { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -65,7 +72,10 @@ html.touch-portrait body:has(#pause-menu.visible) #touch-ui .t-turn { display: n
 #touch-ui .t-turn { background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-tekst); }
 html.touch-device, html.touch-device body { overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 html.touch-device body { touch-action: manipulation; }
-html.touch-device button, html.touch-device [role="button"], html.touch-device select { min-height: 44px; }
+html.touch-device button, html.touch-device [role="button"], html.touch-device select { min-height: 48px; }
+html.touch-device input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.touch-device textarea { min-height: 48px; font-size: max(16px, 1em); }
+/* een tekstveld blijft boven het schermtoetsenbord (touch.js zet --kb-inset) */
+html.touch-device body.kb-open { padding-bottom: var(--kb-inset, 0px); }
 html.touch-device #touch-ui .t-btn { min-height: 0; }
 /* the HUD around the touch layer (#96): zone C (clock, stars) left of pause and Meer, the speedometer between the thumbs, the street name above the minimap */
 html.touch-device #hud .hud-top-right { right: calc(var(--hud-edge) + 128px / var(--ui, 1)); }
@@ -164,7 +174,7 @@ export function initTouch(input, world, hooks = {}) {
   if (!on) return false;
 
   // lighter graphics on the first start (only while the settings are untouched)
-  applyMobileProfile({ width: window.innerWidth, height: window.innerHeight, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0 });
+  if (applyMobileProfile({ width: window.innerWidth, height: window.innerHeight, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0 })) applyMobileInput();
 
   // the notch and the home bar stay clear, and the page doesn't zoom or bounce
   const vp = document.querySelector('meta[name="viewport"]');
@@ -194,6 +204,15 @@ export function initTouch(input, world, hooks = {}) {
   // 800x360 bovenop de kaart. Eén bron (leftOffset), zodat beeld en model niet
   // uit elkaar kunnen lopen.
   let off = { right: 0, up: 0 };
+  // De veilige randen (notch, thuisbalk) in schermpixels, gemeten met een onzichtbare sonde (env() is alleen in CSS te lezen).
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  root.appendChild(probe);
+  let safe = safeUnits(null);
+  const readSafe = () => {
+    const cs = getComputedStyle(probe);
+    return { top: parseFloat(cs.paddingTop) || 0, right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
+  };
 
   // screen class and orientation: button scale, zone widths, the turn-device hint
   function layout() {
@@ -211,6 +230,12 @@ export function initTouch(input, world, hooks = {}) {
     // de minimap hangt aan de HUD-schaal en de schermmaat: na een draai of een
     // ander venster kan de wijkplek dus opschuiven
     off = leftOffset({ width: window.innerWidth, height: window.innerHeight });
+    safe = safeUnits(readSafe(), s);
+    root.style.setProperty('--t-sr', safe.right + 'px');
+    root.style.setProperty('--t-st', safe.top + 'px');
+    root.style.setProperty('--t-sl-px', Math.ceil(readSafe().left) + 'px');
+    root.style.setProperty('--t-st-px', Math.ceil(readSafe().top) + 'px');
+    root.style.setProperty('--t-sr-px', Math.ceil(readSafe().right) + 'px');
     // de strook die de balk in portret inneemt (schermpixels): de HUD-tekst van
     // de linkerkolom schuift er in hud_panel.css bovenlangs
     document.documentElement.style.setProperty('--t-left-top', leftStrip({ width: window.innerWidth, height: window.innerHeight }) + 'px');
@@ -232,6 +257,17 @@ export function initTouch(input, world, hooks = {}) {
   let brakeNow = 'Rem';
 
   const hold = (k, v) => input.padHold(k, v);
+  // Trillen (navigator.vibrate): een kort tikje per knop en de gebeurtenissen van haptics.js; uit bij Trillen uit en bij
+  // Beweging beperken, net als de controller. iOS en een desktop hebben geen vibrate: dan gebeurt er niets.
+  const vibeScale = () => hapticScale({ ...getSettings(), reduceMotion: reducedMotion() });
+  const tick = () => playPhoneVibration(phoneVibration('tick', 0.5, vibeScale()));
+  // gamepad.js leegt de wachtrij zelf zolang er een pad is; zonder pad doet de telefoon het
+  const padConnected = () => { try { return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some(Boolean); } catch (e) { return false; } };
+  const drainVibes = () => {
+    if (!shown || padConnected()) return;
+    const sc = vibeScale();
+    drainHapticEvents((name, k) => { if (sc > 0) playPhoneVibration(phoneVibration(name, k, sc)); });
+  };
   const act = (b, down) => {
     const a = b.action;
     // cinematics.js counts the Space it sees (a real key event) for hold-to-skip; padHold alone never reaches it
@@ -290,13 +326,14 @@ export function initTouch(input, world, hooks = {}) {
     // de linkerkolom (Rennen, Vuur, Hef, Rem) schuift langs de minimap; de
     // rechterkolom houdt de rand van het scherm
     const dx = side === 'left' ? off.right : 0, dy = side === 'left' ? off.up : 0;
-    el.style[side] = (spot[0] + dx) + 'px';
-    el.style.bottom = (spot[1] + dy) + 'px';
+    el.style[side] = (spot[0] + dx + (side === 'left' ? safe.left : safe.right)) + 'px';
+    el.style.bottom = (spot[1] + dy + safe.bottom) + 'px';
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       el.setPointerCapture && el.setPointerCapture(e.pointerId);
       pressed.set(e.pointerId, { b, el });
       el.classList.add('on');
+      tick();
       act(b, true);
     });
     const up = (e) => {
@@ -340,6 +377,7 @@ export function initTouch(input, world, hooks = {}) {
         el.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           el.classList.add('on');
+          tick();
           act(m, true);
           setTimeout(() => { act(m, false); el.classList.remove('on'); panel.classList.remove('open'); }, 90);
         });
@@ -353,6 +391,7 @@ export function initTouch(input, world, hooks = {}) {
     face(pause, 'Pauze', { text: false });
     pause.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      tick();
       sendKey('keydown', 'escape', 'pad');
       sendKey('keyup', 'escape', 'pad');
     });
@@ -377,7 +416,7 @@ export function initTouch(input, world, hooks = {}) {
     const o = knobOffset(stick.origin, pt(e), STICK_RADIUS);
     knob.style.transform = `translate(${o.x}px, ${o.y}px)`;
     // steering keeps only the sideways part; gas and brake are buttons
-    const steer = ctx === 'vehicle' || ctx === 'vehicleManual' || ctx === 'bus' || ctx === 'skutsje' || ctx === 'trekker';
+    const steer = stickSteers(ctx);
     input.padAxis = steer ? [v[0], 0] : v;
     const next = stickless(ctx) ? new Set() : stickKeys(steer ? [v[0], 0] : v, held);
     for (const k of held) if (!next.has(k)) hold(k, false);
@@ -426,6 +465,7 @@ export function initTouch(input, world, hooks = {}) {
   // follows the game: shown while playing, rebuilt when the situation changes
   setVisibleInterval(() => {
     refreshBrake();
+    drainVibes();
     const active = touchUiActive({ started: document.body.classList.contains('game-started'), menuOpen: hooks.menuOpen ? hooks.menuOpen() : false });
     const nctx = active ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'menu';
     if (active !== shown) {
@@ -444,5 +484,24 @@ export function initTouch(input, world, hooks = {}) {
     }
   }, 200);
   window.addEventListener('blur', releaseAll);
+  // lang indrukken opent geen contextmenu, selecteert geen tekst en sleept geen beeld; alleen tijdens het spelen en nooit
+  // in tekstvelden (daar moet plakken en selecteren werken)
+  const inField = (t) => !!(t && t.closest && t.closest('input, textarea, [contenteditable="true"]'));
+  for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
+    document.addEventListener(type, (e) => { if (shown && !inField(e.target)) e.preventDefault(); });
+  }
+  // het schermtoetsenbord: tekstvelden blijven erboven (de pagina krijgt onderruimte en het veld schuift in beeld)
+  const vv = window.visualViewport;
+  if (vv) {
+    const kb = () => {
+      const px = keyboardInset({ innerHeight: window.innerHeight, vvHeight: vv.height, vvOffsetTop: vv.offsetTop });
+      document.documentElement.style.setProperty('--kb-inset', px + 'px');
+      document.body.classList.toggle('kb-open', px > 0);
+      const a = document.activeElement;
+      if (px > 0 && inField(a) && a.scrollIntoView) a.scrollIntoView({ block: 'center' });
+    };
+    vv.addEventListener('resize', kb);
+    vv.addEventListener('scroll', kb);
+  }
   return true;
 }

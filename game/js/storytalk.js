@@ -74,7 +74,7 @@ function nextLine(world) {
   }
   const l = cur.lines[cur.i];
   cur.t = 0;
-  const v = l.voice && !l.textOnly && l.channel !== 'radio' ? l.voice : null;
+  const v = l.voice && !l.textOnly ? l.voice : null; // ook Rikus op de radio (29-11): die opname viel eerst weg
   // a recording that cannot play (muted, the channel is taken) leaves the line as text
   const played = !!(v && playCallVoice(v.src));
   // dialoogvorm (#1134): een regel met {ov}, {cut} of {pause} krijgt zijn eigen timing; zonder vorm blijft alles zoals het was

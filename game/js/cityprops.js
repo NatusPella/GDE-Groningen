@@ -18,6 +18,7 @@ import { crateGeometry, cartGeometry } from './streetlife3d.js';
 import { decorateScenePed } from './streetlife.js';
 import { pannenkoekenschipGeometry } from './pannenkoekenschip.js';
 import { dayState } from './daynight.js';
+import { meanWidth } from './waterlevels.js';
 import { readClock, terraceShare } from './dailyrhythm.js';
 import { registerTerraceSlots, unregisterTerraceSlots, claimLive, zitterLive } from './terraceseats.js';
 import { registerOutdoorSeats, unregisterOutdoorSeats, seatsOfCell } from './sitspots.js'; // de bankjes en terrasstoelen als zitplek voor de speler (#1400)
@@ -556,6 +557,8 @@ function findQuaySpot(map, cx0, cy0, rng) {
   const polys = map.waterNear(cx0 + CELL / 2, cy0 + CELL / 2, CELL / 2);
   for (const w of polys) {
     const pts = w.pts;
+    // een smalle greppel of afvoersloot (< 2 m) is geen visplek: er staat geen water om in te vissen (29-11)
+    if (w.kind === 'sloot' && meanWidth(w) < 2) continue;
     const start = Math.floor(rng.next() * pts.length);
     for (let j = 0; j < Math.min(pts.length, 60); j++) {
       const i = (start + j) % (pts.length - 1);

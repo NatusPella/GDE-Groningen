@@ -88,7 +88,7 @@ function shotLightRig(def, group, w) {
 //
 // playScript(w, def, { lines, duration, anchor, cine }) -> boolean
 //   anchor: { x, y, facing, z }  (default: the player, facing the way they look)
-//   fit:    { radii, ground, dirs } the anchor may move to free ground when no turn is clean (cutscript.js fitAnchor)
+//   fit:    { radii, ground, dirs, margin } the anchor may move to free ground when no turn is clean (cutscript.js fitAnchor)
 //   env:    { solid, clamp } keeps the set out of buildings (cutscript.js fitCamera/fitAnchor); default: the building layer
 //   cine:   extra playCinematic fields (id, priority, kicker, title, tint, ...)
 //   lines:  [{ speaker, text, at, dur, voice? }], untouched: they stay the story's own

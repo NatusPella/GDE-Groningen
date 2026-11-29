@@ -32,7 +32,7 @@ for (const id of LOOPBAAN_IDS) {
   const g = s.goal;
   ok(s.kind === 'activity' && s.built && s.added === true && ADDED_STEPS.includes(id), `${id}: een toegevoegde activiteit`);
   ok(!s.reward && !s.cost && !s.unlocks && !s.loopbanen && !s.optional, `${id}: geen beloning, kosten, ontgrendeling of loopbaannaam (de stap is geen poort)`);
-  ok(g.type === 'dienst' && Number.isInteger(g.n) && g.n >= 1 && g.n <= 6, `${id}: een dienst van een tot zes rondes of wedstrijden`, `${g.type} ${g.n}`);
+  ok(g.type === 'dienst' && Number.isInteger(g.rounds) && g.rounds >= 1 && g.rounds <= 6, `${id}: een dienst van een tot zes rondes of wedstrijden`, `${g.type} ${g.rounds}`);
   ok(g.telling ? TELLING.includes(g.telling) : BAAN_IDS.includes(g.job), `${id}: een bestaande bijbaan of telling`, `${g.job || g.telling}`);
   ok(DIENST_EENHEID[g.telling || g.job], `${id}: de duur per ronde staat in het model`);
   ok(Array.isArray(g.at) && g.at.length === 2 && g.r >= 150 && g.to, `${id}: een plek met straal`);

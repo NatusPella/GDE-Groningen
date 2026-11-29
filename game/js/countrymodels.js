@@ -547,9 +547,11 @@ export function turbineRotorGeometry() {
   return B.build();
 }
 
+// The aviation light: one unit quad (-1..1 in x and y) that farprops.js turns
+// into a camera-facing glow in the vertex shader (turbinebeacon.js has the numbers).
 export function lightGeometry() {
   const B = new GeoBuilder();
-  B.box(0, 0, 0, 0.7, 0.5, 0.7, 0xff2a1a);
+  B.quadOut([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [0, 0, 1], 0xffffff);
   return B.build();
 }
 

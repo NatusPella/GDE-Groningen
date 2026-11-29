@@ -77,7 +77,8 @@ import { sleepingParkedCars, setParkedRadius } from './parkedcars.js';
 import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.js';
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
-import { getWaterIndex, waterIndexAt } from './waterindex.js';
+import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
+import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
 import { propsNearInto } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
@@ -104,7 +105,7 @@ import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
 import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js';
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
-import { registerLodModel, lodLevelsForFade, lodSpec } from './lodregistry.js';
+import { registerLodModel, lodSpec } from './lodregistry.js';
 import { adaptedShadowLevel } from './shadowlevel.js';
 import { treeSyncDue } from './treesync.js';
 import { roadBuildAllowed, createHeavyRoadGate, ROAD_BUILD_MAX_PER_FRAME } from './roadbudget.js';
@@ -164,9 +165,11 @@ import { railZ } from './railway.js';
 import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
-import { surfaceLift, surfaceLiftAt } from './waterlevels.js';
+import { surfaceLift, surfaceLiftAt, waterSurfaceAt } from './waterlevels.js';
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
+import { TREE_DRAW_DIST, TREE_SLACK_M, treeNearRadius, impostorFrom } from './treelod.js';
+import { treeFarLevels } from './treelodplan.js';
 import { treeDims, treeColor, crownBump, crownShade, SPECIES, TREE_FLAG } from './greenery.js';
 import { buildCanopies, streamCanopies } from './canopies3d.js';
 import { buildPerrons3D } from './perrons3d.js';
@@ -239,7 +242,7 @@ let DRAW_DIST = DETAIL_BASE; // the high-detail radius (viewdist.js detailDistan
 // shader's own bump displacement range) - nowhere near enough of a drop to
 // read as "the canal sits below street level" from a close-up 3rd person
 // camera; pushed meaningfully lower instead (WATER_Y in util.js).
-const TREE_DIST = 130;
+const TREE_DIST = TREE_DRAW_DIST; // treelod.js
 let viewDist = VIEW_DISTANCES.normaal;
 let farLod = null;
 const landmarkBuildings = [];
@@ -292,6 +295,7 @@ const PITCH_LOOK_MAX_DEG = 60;
 const LOOK_UP_FROM_DEG = 10;
 const LOOK_UP_LIFT = 1.7;
 let followPitch = DEFAULT_PITCH;
+const swimCam = makeSwimCam();
 let sitCam = 0; // 0..1: wie zit (#1400) ziet de camera een tikje lager en dichterbij; lokaal per speler, zonder bericht
 const SIT_CAM_ZOOM = 0.2, SIT_CAM_DROP = 0.28;
 let lookPitchTarget = followPitch;
@@ -578,6 +582,12 @@ function camRaycastObject(o, rc) {
   for (let i = 0; i < ch.length; i++) camRaycastObject(ch[i], rc);
 }
 
+// de laagste camerahoogte voor een zwemmer op (x, z): laag boven open water, op straathoogte boven land en vlak bij een kade (swimcam.js)
+function swimFloorAt(map, x, z, w) {
+  const clearance = waterClearance(map, x, z, 4);
+  const ground = map.groundHeightAt ? map.groundHeightAt(x, z, 1.5) : 0;
+  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6 });
+}
 function camNearestHit(targets) {
   _camHits.length = 0;
   for (let i = 0; i < targets.length; i++) camRaycastObject(targets[i], camRaycaster);
@@ -1095,7 +1105,7 @@ export function init3D(map) {
   onSettingsChange(applyViewSettings);
   resize3D();
   window.addEventListener('resize', resize3D);
-  window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
+  window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
 }
 
 // increments each time the scene is drawn to the canvas (blackframe.js)
@@ -1303,7 +1313,7 @@ function buildWaterMesh(poly, y, map) {
   const group = new THREE.Group();
   const mesh = new THREE.Mesh(poly._geoWater, waterMaterial);
   // a body at its own peil (the Lauwersmeer, #299) lies above the boezem's water; the shore follows it
-  y += surfaceLift(poly);
+  y += surfaceLift(poly, map);
   mesh.position.y = y;
   group.add(mesh);
   // from the geometry worker the banks and quays join the surface a few frames later
@@ -1600,7 +1610,7 @@ shapeCrown(TREE_CANOPY_GEO0, false); // de verre kroon krijgt hetzelfde schaduwv
 for (const g of [TREE_TRUNK_GEO, TREE_CANOPY_GEO, TREE_CONE_GEO, TREE_CANOPY_GEO0]) SHARED_GEOMETRIES.add(g);
 // a tree filled into a wood or park outline is drawn out to TREE_FAR, as its crown only
 const TREE_FAR = 260;
-const TREE_NEAR_R = loadRadius(TREE_DIST);
+const TREE_NEAR_R = treeNearRadius(TREE_DIST); // de hele boom staat in de lijst tot waar de camera hem nog kan zien uitdoven (herbouwstap + camera-afstand)
 // #1016: bomen doven uit in een band vóór hun tekenstraal en de lijst wordt een herbouwstap verder geladen (popinrules.js)
 for (const m of [TREE_TRUNK_MAT, TREE_CANOPY_MAT]) applyEdgeFade(m, ...fadeBand(TREE_DIST), perfOff('boomfade')); // ?perfoff=boomfade: bomen zonder discard (#1067)
 const TREE_FAR_MAT = edgeFadeClone(TREE_CANOPY_MAT, ...fadeBand(TREE_FAR, 24), perfOff('boomfade'));
@@ -2478,7 +2488,7 @@ function syncTreeImpostors(world, px, py) {
   if (!reach) { treeImpostors.visible = false; return; }
   treeImpostors.visible = true;
   const n = map.treeGrid.queryRadiusInto(_impQuery, px, py, reach + spec.band);
-  const from = spec.grenzen[1] - spec.band / 2 - 12 - TREE_IMPOSTOR_MOVE; // de band rond 260 m, de marge speler/camera en de 40 m tussen twee herberekeningen
+  const from = impostorFrom(spec.grenzen[1], spec.band, TREE_IMPOSTOR_MOVE); // de band rond 260 m, de camera-afstand en de 40 m tussen twee herberekeningen (treelod.js)
   for (let i = 0; i < n && treeImpostors.count < TREE_IMPOSTOR_CAP; i++) {
     const t = _impQuery[i];
     if (t._broken || !(t[4] & TREE_FLAG.fill)) continue;
@@ -2508,7 +2518,7 @@ function syncTrees(world, px, py) {
   if (!treeSyncDue(px, py, treeSyncX, treeSyncY, hiddenChanged, map.geoVer, treeSyncGeoVer)) return;
   // the trees round the player, and further out the crowns of the woods
   // #760: dezelfde query in een herbruikbuffer i.p.v. een nieuwe array per aanroep
-  const n = map.treeGrid.queryRadiusInto(_treeQuery, px, py, loadRadius(TREE_FAR) + 20); // + de LOD-band naar de billboards
+  const n = map.treeGrid.queryRadiusInto(_treeQuery, px, py, loadRadius(TREE_FAR) + TREE_SLACK_M); // + de LOD-band en de marge van de niveaulijst (treelod.js)
   const trees = [];
   for (let i = 0; i < n; i++) {
     const t = _treeQuery[i];
@@ -2540,9 +2550,8 @@ function syncTrees(world, px, py) {
     const d = layoutTree(t, trunk, canopy, lobe);
     treeColor(t, _leaf);
     const dd = Math.hypot(t[0] - px, t[1] - py), near = dd <= TREE_NEAR_R;
-    if (!near || (t[4] & TREE_FLAG.fill && dd > TREE_DIST - 20)) { // far crown: no shadow; woods overlap it in the fade band
-      for (const L of lodLevelsForFade('treecrown', dd, { levels: 3, scale: lodScale() })) if (L < 2) put(L ? farthest : far, canopy, _leaf); // niveau 2: de billboards
-    }
+    // far crown: no shadow; it fades in where the whole tree fades out (complementary dither); level 2 is the billboards (treelodplan.js)
+    for (const L of treeFarLevels(dd, !!(t[4] & TREE_FLAG.fill), lodScale())) put(L ? farthest : far, canopy, _leaf);
     if (!near) continue;
     _bark.setHex(SPECIES[d.sp].trunk);
     const hideCrown = camTreeHidden.includes(t) && crownShadowOnly.count < CROWN_SHADOW_CAP - 1;
@@ -3569,7 +3578,12 @@ export function update3D(dt, world) {
   const lookBackCut = lookBack !== lookBackWas;
   lookBackWas = lookBack;
   // hoogte waar de camera volgt (viaduct, kuil; elevation.js); de scope gebruikt hem ook
-  const baseH = camVeh ? camVeh.z || 0 : (player.gz || 0) + Math.max(0, player.z || 0);
+  const walkBaseH = camVeh ? camVeh.z || 0 : (player.gz || 0) + Math.max(0, player.z || 0);
+  // een zwemmer volgt op de waterspiegel (swimcam.js), niet op straathoogte; te voet is baseH gelijk aan walkBaseH
+  const swimMode = camVeh || !player.swimming ? 'walk' : player.water === 'climb' ? 'climb' : player.water === 'fall' ? 'fall' : 'swim';
+  stepSwimCam(swimCam, { mode: swimMode, surface: swimMode === 'walk' && swimCam.w === 0 ? 0 : waterSurfaceAt(world.map, player.x, player.y), feet: (player.gz || 0) + (player.z || 0), walkBase: walkBaseH }, dt);
+  const baseH = swimCam.h;
+  const swimW = swimCam.w;
   if (world.camYaw == null) world.camYaw = targetAngle;
   let camAngle, lookX, lookY, lookZ;
   if (firstPersonView) {
@@ -3627,7 +3641,7 @@ export function update3D(dt, world) {
     const radius = orbitRadius * camScale * (share ? share.zoom : 1) * (1 - SIT_CAM_ZOOM * sitCam);
     const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
-    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: followPitch, radius });
+    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW), radius });
     let desiredX = pose.x;
     let desiredZ = pose.z;
     let desiredY = pose.y;
@@ -3680,10 +3694,11 @@ export function update3D(dt, world) {
     if (world.map.elev && world.map.elev.has) {
       // never below the surface under the camera, never above a tunnel roof / deck over the player
       const gCam = world.map.groundHeightAt(desiredX, desiredZ, baseH + 1.5);
-      desiredY = Math.max(desiredY, Math.min(gCam, baseH + 3) + 0.6);
+      desiredY = Math.max(desiredY, swimW > 0.001 ? -1e9 : Math.min(gCam, baseH + 3) + 0.6); // een zwemmer: de ondergrens volgt het water (swimFloorAt)
       const ceil = Math.min(world.map.ceilingAt(desiredX, desiredZ, baseH + 0.5), world.map.ceilingAt(player.x, player.y, baseH + 0.5));
       if (ceil < Infinity) desiredY = Math.min(desiredY, ceil - 0.45);
     } else desiredY = Math.max(desiredY, 0.6);
+    if (swimW > 0.001) desiredY = Math.max(desiredY, swimFloorAt(world.map, desiredX, desiredZ, swimW)); // boven het water, boven een kade op straathoogte
     // voertuigen zitten niet in de gebouwraycast: nooit in een auto of bus erachter, ga boven het dak
     for (const v of world.vehicles) {
       if (v === player.inVehicle || v.isBoat) continue;
@@ -3743,12 +3758,13 @@ export function update3D(dt, world) {
     // en nooit onder het maaiveld, ook als de interpolatie door een helling zakte
     if (world.map.elev && world.map.elev.has) {
       const gBase = world.map.groundHeightAt(camBase.x, camBase.z, baseH + 1.5);
-      camBase.y = Math.max(camBase.y, Math.min(gBase, baseH + 3) + 0.6);
-    } else camBase.y = Math.max(camBase.y, 0.6);
+      camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : Math.min(gBase, baseH + 3) + 0.6);
+    } else camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : 0.6);
+    if (swimW > 0.001) camBase.y = Math.max(camBase.y, swimFloorAt(world.map, camBase.x, camBase.z, swimW));
     lastPx = player.x; lastPy = player.y;
     cam.position.copy(camBase);
-    const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - followPitch) * radius * LOOK_UP_LIFT;
-    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3 - SIT_CAM_DROP * sitCam) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
+    const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - swimPitchFloor(followPitch, swimW)) * radius * LOOK_UP_LIFT;
+    lookX = player.x + Math.cos(camAngle) * rig.ahead; lookY = (veh ? baseH + (eyeY - baseH) * 0.85 : baseH + 1.3 - SIT_CAM_DROP * sitCam - swimLookDrop(swimW)) + lookUp; lookZ = player.y + Math.sin(camAngle) * rig.ahead;
     followPose.position.x = camBase.x; followPose.position.y = camBase.z; followPose.position.z = camBase.y;
     followPose.lookAt.x = lookX; followPose.lookAt.y = lookZ; followPose.lookAt.z = lookY;
     followPose.at = performance.now();

@@ -1,7 +1,7 @@
 // Test voor game/js/menuachtergrond.js: de baan, het plan (wanneer de luchtfoto naar de stad vervaagt), en het opruimen na de keuze
 // (geen tweede wereld, geen lopende lus, speler, klok en weer terug, de gehouden tegels vrij).
 import assert from 'node:assert/strict';
-import { menuPose, menuAchtergrondPlan, startMenuAchtergrond, stopMenuAchtergrond, menuAchtergrondActief, TOREN, MENU_UUR, KLAAR_MAX_S, KLAAR_RUST_BEELDEN, MENU_FPS_S, MENU_FPS_VOL_S } from '../game/js/menuachtergrond.js';
+import { menuPose, menuAchtergrondPlan, startMenuAchtergrond, stopMenuAchtergrond, menuAchtergrondActief, TOREN, MENU_UUR, KLAAR_MAX_S, KLAAR_HARD_S, KLAAR_RUST_BEELDEN, MENU_FPS_S, MENU_FPS_VOL_S } from '../game/js/menuachtergrond.js';
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
@@ -33,8 +33,12 @@ p = menuAchtergrondPlan({ aan: true, sinds: 3, tegelsIn: true, rust: KLAAR_RUST_
 ok(!p.wereld, 'nog werk in de weg: de luchtfoto blijft');
 p = menuAchtergrondPlan({ aan: true, sinds: 3, tegelsIn: true, rust: KLAAR_RUST_BEELDEN });
 ok(p.wereld, 'tegels binnen en rust: vervagen naar de wereld');
-p = menuAchtergrondPlan({ aan: true, sinds: KLAAR_MAX_S });
+p = menuAchtergrondPlan({ aan: true, sinds: KLAAR_MAX_S, tegelsIn: true });
 ok(p.wereld, 'een tegel die nooit komt houdt het menu niet vast');
+p = menuAchtergrondPlan({ aan: true, sinds: KLAAR_MAX_S });
+ok(!p.wereld, 'nog geen tegels na 9 s (trage webbouw): de luchtfoto blijft, geen lege wereld');
+ok(menuAchtergrondPlan({ aan: true, sinds: KLAAR_HARD_S }).wereld, 'na de harde grens toont de wereld wat er is');
+ok(!menuAchtergrondPlan({ aan: true, sinds: 99, mislukt: true, tegelsIn: true }).wereld, 'mislukte tegels: de luchtfoto blijft, nooit een leeg vlak');
 ok(menuAchtergrondPlan({ aan: true, sinds: 1, paneel: true }).interval === MENU_FPS_VOL_S, 'achter een groot paneel iets zuiniger');
 ok(!menuAchtergrondPlan({ aan: true, sinds: 20, verborgen: true }).teken, 'een verborgen venster tekent niet');
 

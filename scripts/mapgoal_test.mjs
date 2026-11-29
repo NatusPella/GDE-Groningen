@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ontvouw, gebiedIn } from '../game/js/grenzen.js';
 import * as G from '../game/js/gebieden.js';
-import { gebiedBestemming, afzetpunt, AFZET_MAX_M } from '../game/js/mapgoal.js';
+import { gebiedBestemming, afzetpunt, afzetStraat, AFZET_MAX_M } from '../game/js/mapgoal.js';
 import { auditGebieden } from './mapgoal_audit.mjs';
 
 let n = 0;
@@ -55,6 +55,12 @@ t('afzetpunt zonder weg of zonder kaart: de plek zelf, geen crash', () => {
   assert.equal(afzetpunt(null, { x: 1, y: 1 }).geenWeg, true);
   assert.equal(afzetpunt({ nearestRoadPoint: () => { throw new Error('x'); } }, { x: 1, y: 1 }).geenWeg, true);
   assert.equal(afzetpunt(wereld(null), { x: NaN, y: 1 }), null);
+});
+t('afzetStraat: de taxi zet af op de straat alleen als die ver weg ligt', () => {
+  assert.deepEqual(afzetStraat(afzetpunt(wereld({ x: 600, y: 800, road: { name: 'Kollumerweg' } }), { x: 0, y: 0 })), { x: 600, y: 800 });
+  assert.equal(afzetStraat(afzetpunt(wereld({ x: 30, y: 40 }), { x: 0, y: 0 })), null, 'straat dichtbij: gewone landing bij het doel');
+  assert.equal(afzetStraat(afzetpunt(wereld(null), { x: 0, y: 0 })), null, 'geen weg: de plek zelf');
+  assert.equal(afzetStraat(null), null);
 });
 t('de grens is 150 m', () => assert.equal(AFZET_MAX_M, 150));
 console.log(`mapgoal_test: ${n} gecontroleerd`);

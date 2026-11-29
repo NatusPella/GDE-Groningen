@@ -21,6 +21,7 @@ import { stopVillageMini } from './dorpsuitjes.js';
 import { quitRunningActivities } from './busy.js';
 import { getGoalSave, applyGoalSave } from './goal.js';
 import { getStadSave, loadStadSave } from './citystate.js'; // #1371: stadsstand en thuisstanden per speler
+import { getDagenSave, loadDagenSave } from './dayroutine.js'; // #1370: gewone dagen en flashbacks per speler
 import { getCalendarSave, applyCalendarSave } from './calendarday.js';
 import { getDifficultyProfile, setActiveDifficulty, profileFromSave } from './difficulty.js'; // #1169: moeilijkheid per save
 import { legacyDifficultyLevel } from './settings.js';
@@ -336,6 +337,8 @@ function serialize(w) {
     thuis: veilig('thuis', () => getHomeSave()),
     // de aangekondigde en doorgevoerde stadsveranderingen van deze speler (#1371); een save zonder veld start leeg
     stad: veilig('stad', () => getStadSave()),
+    // de gespeelde gewone-dagenfragmenten en flashbacks van deze speler (#1370); een save zonder veld start leeg
+    dagen: veilig('dagen', () => getDagenSave()),
     doel: veilig('doel', () => getGoalSave()),
     // the radio, 'on' or 'off'; a save without it starts with the radio on
     radio: veilig('radio', () => getRadioSave()),
@@ -734,6 +737,7 @@ function applySaveRaw(w, d) {
     applyFinanceSave(d.financien, w.money);
     applyGoalSave(d.doel);
     loadStadSave(d.stad);
+    loadDagenSave(d.dagen);
     applyRadioSave(d.radio);
     applyCheatSave(d.streken, d);
     applyCalendarSave(w, d.kalender);

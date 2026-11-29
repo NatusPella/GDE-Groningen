@@ -1972,6 +1972,8 @@ const ROD_GEO = markShared((() => {
 })());
 const ROD_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x3a2c1f, roughness: 0.8 }));
 const GUITAR_MAT = markShared(vcMaterial({ roughness: 0.6 }));
+// de grepen op de gitaar uit het propregister (eigen assen: y langs de hals, x de dikte, voorkant op +x): klankkast, hals
+const GUITAR_GRIP = { face: 0.07, body: 0.3, neck: 0.8, neckX: 0.0 };
 // double-bladed paddle across the body, shaft along z
 const PADDLE_GEO = markShared((() => {
   const shaft = new THREE.CylinderGeometry(0.016, 0.016, 2.0, 5).rotateX(Math.PI / 2);
@@ -2033,13 +2035,14 @@ function setArm(arm, elbow, z, e, x = 0) {
 // bone: -y runs down the forearm towards the fingers (forward once the arm is raised), +x is the back of the hand (up when
 // aiming). userData.muzzle marks the barrel tip.
 const HAND_Y = -0.575;
+const _gripOff = new THREE.Vector3();
 // tip: distance of the muzzle / business end from the palm (m); rest: tilt forward while carried (rad); two: second hand on it
 // when aimed; melee: a swing weapon.
 const GUN_SPECS = {
   pistol: { tip: 0.2 },
-  uzi: { tip: 0.29, two: true },
+  uzi: { tip: 0.29, two: true, lift: 0.015 },   // lift: het wapen een stukje boven de pols (x), zodat een kolf of greep niet door de onderarm steekt
   shotgun: { tip: 0.68, two: true },
-  jachtgeweer: { tip: 0.96, two: true },
+  jachtgeweer: { tip: 0.96, two: true, lift: 0.02 },
   waterpistool: { tip: 0.27 },
   knuppel: { tip: 0.71, rest: 2.5, melee: true },
   hockeystick: { tip: 0.8, rest: 0.55, melee: true },
@@ -2047,8 +2050,8 @@ const GUN_SPECS = {
   fietspomp: { tip: 0.5, rest: 0.9, melee: true },
   klomp: { tip: 0.31, rest: 1.5, melee: true },
   polsstok: { tip: 2.3, rest: 1.35, melee: true, two: true },
-  carbidbus: { tip: 0.37, rest: 0 },
-  vuurwerk: { tip: 0.26, rest: 2.8 },
+  carbidbus: { tip: 0.37, rest: 0, grip: { f: 0.22, s: -0.19 } },   // grip: waar de hand het voorwerp pakt (f voor, u boven, s opzij; de oren van de bus), niet in het midden van de bus
+  vuurwerk: { tip: 0.26, rest: 2.8, lift: 0.02 },
 };
 
 // A loose weapon for the shop preview: length along +x, back of the hand up.
@@ -2081,7 +2084,7 @@ export function setHeldWeapon(mesh, weapon) {
     const spec = GUN_SPECS[key];
     for (const l of weaponLayers(key)) { const m = new THREE.Mesh(l.geometry, l.material); m.castShadow = true; g.add(m); }
     // pivot in the palm, so the gun can tilt forward while the arm hangs (modulair: in de houder aan de pols, modularpeople.js)
-    if (ud.qRig) g.position.fromArray(MODULAR_GRIP_AT); else g.position.set(0.01, HAND_Y, 0);
+    if (ud.qRig) { g.position.fromArray(MODULAR_GRIP_AT); const gr = spec.grip; if (gr) { g.position.add(_gripOff.set(-(gr.u || 0), gr.f || 0, -(gr.s || 0))); g.userData.gripLocal = [gr.u || 0, -(gr.f || 0), gr.s || 0]; } if (spec.lift) g.position.x += spec.lift; } else g.position.set(0.01, HAND_Y, 0);
     const tip = new THREE.Object3D();
     tip.position.set(0.035, -spec.tip, 0);
     g.add(tip);
@@ -2567,10 +2570,13 @@ function modularPoseArms(mesh, ud, pose, k) {
       const h = pose === 'fish' ? null : hengelHouding(pose, Math.max(0, t - ud.qPoseStart));
       const lift = h ? Math.max(0, Math.min(1.8, h.armR)) : 1.1 + sw(0.03, 1.4);
       const seated = pose === 'fish';
-      R([0.16 + 0.2 * lift, (seated ? 0.78 : 0.88) + 0.12 * lift, 0.15], 1, [0, -1, 0.8]);
+      R([0.16 + 0.2 * lift, (seated ? 0.78 : 0.88) + 0.12 * lift, 0.08], 1, [0, -1, 0.8]);
       L([0.3, (seated ? 0.74 : 0.86) + 0.05 * lift + (pose === 'hengel-haal' ? sw(0.05, 9) : 0), -0.1], 1, [0, -1, 0.8]);
       const rod = modularProp(ud, 'rod', () => new THREE.Mesh(ROD_GEO, ROD_MAT)), ang = 0.95 + 0.25 * (lift - 1.1);
       modularPlaceProp(mesh, rod, 'WristR', modularHandPoint(mesh, 'R', _mpw, [-0.3 * Math.sin(ang), -0.3 * Math.cos(ang), 0.0]), [0, 0, -ang]);
+      // de linkerhand om de hengel, onder de rechter (bij de bodem van het handvat), niet los in de lucht
+      mesh.updateMatrixWorld(true);
+      modularReachWorld(mesh, 'L', rod.localToWorld(_mpw.set(0, 0.2, 0)), k, [0, -1, 0.8]);
       break;
     }
     case 'haul': {
@@ -2598,9 +2604,11 @@ function modularPoseArms(mesh, ud, pose, k) {
       const g = modularProp(ud, 'guitar', () => new THREE.Mesh(propGeometry('gitaar'), GUITAR_MAT));
       mesh.localToWorld(_mpw.set(0.17, 0.9, 0.26));
       modularPlaceProp(mesh, g, 'Chest', _mpw, [-1.13, 0, 0]);
+      // de handen aan de gitaar zelf: rechts tokkelend op de klankkast (de voorkant), links om de hals
       const strum = Math.sin(t * 9);
-      R([0.3, 0.98 + strum * 0.04, 0.2], 1, [0, -1, 0.8]);
-      L([0.58, 1.2, -0.12], 1, [0, -1, 0.8]);
+      mesh.updateMatrixWorld(true);
+      modularReachWorld(mesh, 'R', g.localToWorld(_mpw.set(GUITAR_GRIP.face, GUITAR_GRIP.body + strum * 0.03, 0)), k, [0, -1, 0.8]);
+      modularReachWorld(mesh, 'L', g.localToWorld(_mpw.set(GUITAR_GRIP.neckX, GUITAR_GRIP.neck, 0)), k, [0, -1, 0.8]);
       break;
     }
     default: break;   // sit, talk en crouch: de basis is genoeg

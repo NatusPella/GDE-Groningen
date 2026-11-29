@@ -298,7 +298,7 @@ pad2.buttons[0].pressed = false; pad2.buttons[0].value = 0; frame(2);
 // trillen bij schade, als de controller een motor heeft en de speler het wil
 {
   const slagen = [];
-  pad.vibrationActuator = { playEffect: (type, p) => { slagen.push([type, p.duration]); return Promise.resolve(); } };
+  pad.vibrationActuator = { playEffect: (type, p) => { if (p.strongMagnitude > 0 || p.weakMagnitude > 0) slagen.push([type, p.duration]); return Promise.resolve(); } };
   zet('foot'); reset();
   world.health = 100; world.armor = 0; frame(3);
   world.health = 40; frame(3);

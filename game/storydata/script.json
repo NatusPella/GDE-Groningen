@@ -169,6 +169,26 @@
    "name": "De loods",
    "voice": "De loods"
   },
+  "hettie": {
+   "name": "Hettie",
+   "voice": "Hettie"
+  },
+  "bram": {
+   "name": "Bram",
+   "voice": "Bram"
+  },
+  "menno": {
+   "name": "Menno",
+   "voice": "Menno"
+  },
+  "sipke": {
+   "name": "Sipke",
+   "voice": "Sipke"
+  },
+  "egbert": {
+   "name": "Egbert",
+   "voice": "Egbert"
+  },
   "kustwachter": {
    "name": "Kustwachter",
    "voice": "Kustwachter"
@@ -237,6 +257,26 @@
    "name": "Hayo Prins",
    "voice": "Hayo Prins"
   },
+  "koos": {
+   "name": "Koos Zijlema",
+   "voice": "Koos Zijlema"
+  },
+  "hidde": {
+   "name": "Hidde Stelling",
+   "voice": "Hidde Stelling"
+  },
+  "floris": {
+   "name": "Floris Veltman",
+   "voice": "Floris Veltman"
+  },
+  "boelens": {
+   "name": "Mevrouw Boelens",
+   "voice": "Mevrouw Boelens"
+  },
+  "wiersma": {
+   "name": "Mevrouw Wiersma",
+   "voice": "Mevrouw Wiersma"
+  },
   "albert": {
    "name": "Albert Teuben",
    "voice": "Albert Teuben"
@@ -256,6 +296,42 @@
   "jaap": {
    "name": "Jaap Roorda",
    "voice": "Jaap Roorda"
+  },
+  "ypie": {
+   "name": "Ypie Boekema",
+   "voice": "Ypie Boekema"
+  },
+  "foppe": {
+   "name": "Boer Foppe",
+   "voice": "Boer Foppe"
+  },
+  "eelko": {
+   "name": "Eelko",
+   "voice": "Eelko"
+  },
+  "mintje": {
+   "name": "Mintje",
+   "voice": "Mintje"
+  },
+  "marten": {
+   "name": "Marten",
+   "voice": "Marten"
+  },
+  "harmke": {
+   "name": "Harmke",
+   "voice": "Harmke"
+  },
+  "jantina": {
+   "name": "Jantina",
+   "voice": "Jantina"
+  },
+  "jurrien": {
+   "name": "Jurrien",
+   "voice": "Jurrien"
+  },
+  "gea": {
+   "name": "Gea",
+   "voice": "Gea"
   },
   "willemien": {
    "name": "Willemien",
@@ -3825,6 +3901,113 @@
    ]
   },
   {
+   "id": "h3-koos",
+   "title": "De visboer van de Vismarkt",
+   "act": 1,
+   "region": "Stad, Vismarkt",
+   "vehicle": "te voet",
+   "step": "h3-koos",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: KOOS ZIJLEMA bij zijn eerste regel.",
+    "late ochtend. Achter de kramen van de Vismarkt staat Koos, een brede man in een schort, zijn armen over elkaar boven een bak haring. Hij kijkt niemand aan en ziet alles.",
+    "hij tilt zijn weegschaal op. Eronder ligt een brief van de Commissie Standplaatsen Noord, met een stempel."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Sjabbe zegt: wie wil weten wie de standplaatsen koopt, vraagt Koos. Hij weet alles en zegt niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Koos Zijlema. Vis, veertig jaar. Wat mag het zijn?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wie koopt de standplaatsen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Haring is vijf euro.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik vroeg iets anders.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Een antwoord kost meer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eén stempel, één man.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Ik zeg niks. Dat is acht euro, met de haring.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is duur voor niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Niks is mijn beste product.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "N10",
    "title": "Een middag op het terras",
    "act": 1,
@@ -4074,6 +4257,340 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
+    }
+   ]
+  },
+  {
+   "id": "h3-borrel",
+   "title": "De borrelcommissie",
+   "act": 1,
+   "region": "Stad, Ebbingekwartier",
+   "vehicle": "te voet",
+   "step": "h3-borrel",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: FLORIS VELTMAN bij zijn eerste regel.",
+    "begin van de avond. Op de stoep voor een groot studentenhuis staat een vergadertafel met een hamertje en een lamp met een gele kap. Floris, in een colbert met een leren map, zit voor. Achter hem noteert een student met een pen.",
+    "ze kijken elkaar aan. Floris slaat met het hamertje."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Sjoerd zegt dat de studenten hier een borrel willen. Met eten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Verzet. Er is een agenda.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een agenda? Voor een borrel?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Elke borrel heeft notulen. Punt vier van de vorige: het bier was lauw. Actiepunt: koeler.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wat willen jullie eten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een wagen hebben.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Die hebben we.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Die hebben we.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Besloten. Punt zes: de wagen. De notulist schrijft het op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wij hebben geen wagen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Nog niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h3-concierge",
+   "title": "Het prikbord van de Oosterpoort",
+   "act": 1,
+   "region": "Stad, de Oosterpoort",
+   "vehicle": "te voet",
+   "step": "h3-concierge",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: MEVROUW BOELENS bij haar eerste regel.",
+    "avond. Voor de Oosterpoort hangt een groot prikbord vol affiches. Mevrouw Boelens, klein en strak in een donker gilet, staat ervoor met een sleutelbos en een stempel. Ze kijkt over de rand van haar bril.",
+    "ze stempelt het affiche zonder te kijken. Op het bord hangt al een glanzend affiche: Us Mem Snacks, met een stempel van het Loket.",
+    "ze prikt het affiche recht op met vier punaises, op ooghoogte, bij de ingang."
+   ],
+   "lines": [
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mevrouw Boelens. Die beslist hier.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Ik bepaal niks. Ik houd de orde. Wat is dit?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Een affiche. Voor een eierbal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Zonder stempel hangt het niet. Dat is geen regel. Dat is orde.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat hangt er al.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Sinds vanochtend. Met stempel. Ik respecteer een stempel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En die van ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Heeft er nu ook een. Ik ben onpartijdig. Ik hang jullie links, want links wordt gelezen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dank u wel, mevrouw Boelens.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Niet voor mij. Voor de orde. En blijf van het gras af.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h3-plantsoen",
+   "title": "Een deken in het Noorderplantsoen",
+   "act": 1,
+   "region": "Stad, Noorderplantsoen",
+   "vehicle": "te voet",
+   "step": "h3-plantsoen",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: MEVROUW WIERSMA bij haar eerste regel.",
+    "gouden uur. In het Noorderplantsoen ligt een deken met twee bakjes friet. Het water van de vijver glinstert. Tessa en Tammo zitten naast elkaar. Achter hen, bij een bankje, staat een oude vrouw met een groot vergrootglas.",
+    "Tessa lacht en schuift een stukje dichterbij."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dit is de eerste keer dat we gewoon zitten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ja.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je mag meer zeggen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mooi park.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie is die vrouw met dat vergrootglas?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mevrouw Wiersma. Tiende verdieping. Ziet alles.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wiersma",
+     "key": "wiersma",
+     "text": "Eenentwintig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Pardon?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wiersma",
+     "key": "wiersma",
+     "text": "Zoveel centimeter zaten jullie gisteren uit elkaar. Nu zeventien. Ik meet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is vooruitgang.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Wiersma",
+     "key": "wiersma",
+     "text": "Dat is een trend. Ik lees ook de bordjes. De ijskar bij de vijver is van de Commissie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Alles is van de stad. Behalve onze plek.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Nog even.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
     }
    ]
   },
@@ -5075,6 +5592,96 @@
    ]
   },
   {
+   "id": "h3-fiets",
+   "title": "De fietsenmaker aan de Rademarkt",
+   "act": 1,
+   "region": "Stad, Rademarkt",
+   "vehicle": "te voet",
+   "step": "h3-fiets",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: HIDDE STELLING bij zijn eerste regel.",
+    "middag. Voor een smalle werkplaats hangen wielen aan een draad. Hidde, een lange man met olie op zijn handen en een klein brilletje, buigt zich over een voorwiel. Tammo's fiets staat scheef tegen de gevel, met een kromme trapper.",
+    "Hidde zet de trapper recht met één draai en tikt tegen het voorwiel. Het klinkt als een klok."
+   ],
+   "lines": [
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hidde. Hij maakte mijn eerste fiets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Hidde Stelling. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij reed de Kiezelrace. Wind tegen, beide kanten op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Dan is hij niet kapot. Dan is hij moe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat zei je ook toen ik acht was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Toen luisterde je niet. Nu wel. Dat is de reparatie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat krijg je van ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hidde Stelling",
+     "key": "hidde",
+     "text": "Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "M06.0",
    "title": "Thuis wachten tot middernacht",
    "act": 1,
@@ -5969,11 +6576,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Dat noem ik geen antwoord.",
+     "text": "Dat is een prijs, geen antwoord.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -29384,6 +29990,1092 @@
    ]
   },
   {
+   "id": "h5-ypie",
+   "title": "Een buurman die al melkt",
+   "act": 2,
+   "region": "Hogeland, Warffum, het erf naast hoeve Zeldenrust",
+   "vehicle": "te voet",
+   "step": "h5-ypie",
+   "kind": "key",
+   "regie": [
+    "vroege avond op het erf naast Zeldenrust. Een boer in overall met een emmer staat bij een open stal; achter hem staan de koeien van Zeldenrust te wachten. Naamkaart: YPIE BOEKEMA, buurboer, bij zijn eerste regel. Tante Aaltje belde dat hij al een week meemelkt zonder dat iemand het vroeg.",
+    "Tessa pakt een emmer en gaat naast de eerste koe zitten. Ypie knikt, één keer, en kijkt dan naar Tammo.",
+    "Tammo houdt de staart met twee handen vast. De koe kijkt om. Ypie geeft Tessa een kort schouderklopje en pakt zijn pet."
+   ],
+   "lines": [
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Dat is Zeldenrust. Ik doe de koeien. Jullie niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Tante Aaltje zei dat u meemelkt. Een hele week?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Een week. Er moest iemand.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dank u wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Ik zeg niet dat jullie dat mogen. Ik zeg dat de koeien niet kunnen wachten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat krijgt u van ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Niks. Dat is niet slecht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Jij houdt de staart vast. Dat kun je.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De staart.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Dat wordt wat. Anders slaat hij je emmer om. Hindrik zei dat altijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij heeft gelijk. Houd hem vast.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Morgen moet het hooi eraf. Foppe in Usquert weet of het droog blijft. Vraag het hem.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Foppe in Usquert. Dan gaan we daarheen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Vraag niet naar de tijd. Dan krijg je het weer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h5-weer",
+   "title": "De weerboer van Usquert",
+   "act": 2,
+   "region": "Hogeland, Usquert, het erf van Foppe",
+   "vehicle": "te voet",
+   "step": "h5-weer",
+   "kind": "key",
+   "regie": [
+    "ochtend. Een erf bij Usquert met een lange schuur, een windwijzer en een bord met krijt: VANDAAG. Naamkaart: BOER FOPPE, boer van Usquert, bij zijn eerste regel. Hij staat naast een regenton met zijn handen achter zijn rug en kijkt naar de lucht.",
+    "Foppe wijst naar een grijze streep boven de dijk, haalt zijn schouders op en krijt een kleine zon op het bord. Dan veegt hij hem weer weg en tekent een wolk."
+   ],
+   "lines": [
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Westenwind. Vijf. Een beetje druilerig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Goedemorgen. Ypie stuurt ons. Wanneer kunnen we het hooi maaien?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "De zwaluwen vliegen laag. Dat is nooit goed. Maar ze vliegen vrolijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dus dat is...",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Een beetje druilerig. Na de middag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Is dat veel regen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Vorig jaar was het ook een beetje druilerig. Toen is mijn schuur weggewaaid.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is storm.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Dat zeg ik. Een beetje druilerig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dus vandaag maaien en vanmiddag binnen zijn.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Niet slecht. Je kunt het zo weer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Eelko heeft de grote maaier. Hij noemt hem Gerrit. Eelko wil jullie vandaag toch spreken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een maaier met een naam.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Alles heeft hier een naam. Behalve het weer. Dat heet gewoon weer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h5-loonwerker",
+   "title": "Eelko en zijn machines",
+   "act": 2,
+   "region": "Hogeland, Uithuizen, het loonbedrijf",
+   "vehicle": "te voet",
+   "step": "h5-loonwerker",
+   "kind": "key",
+   "regie": [
+    "middag, na de bieten bij Hoogkerk. Op het erf van een loonbedrijf bij Uithuizen staan een grote maaier, een trekker met een hoge cabine en een bietenrooier met bloemen om de koplamp. Naamkaart: EELKO, loonwerker, bij zijn eerste regel. Hij poetst de trekker met een doek.",
+    "Eelko klopt op de motorkap van de trekker en wijst met zijn doek naar de weilanden van Zeldenrust, ver weg achter de dijk."
+   ],
+   "lines": [
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "Dit is Dame Ludmilla. En dat is Gerrit. De rooier heet Hans, maar die wil nu niet praten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "U geeft al uw machines een naam?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "Een machine die een naam heeft, breekt minder vaak. Dat is mijn ervaring.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En de rest?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "De rest heeft nog geen naam. Die breekt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "Foppe belde: er ligt gras op Zeldenrust dat eraf moet. Dat doe ik. Jullie geven een ochtend je handen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat moeten we doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "Hek open, hek dicht. Ludmilla gaat niet door een gesloten hek. Ze is netjes opgevoed.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hek open.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "En aan het eind van de zomer is het Oogstfeest. Mintje wil jullie spreken. Dat doet ze niet voor iedereen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie is Mintje?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eelko",
+     "key": "eelko",
+     "text": "De bietenkoningin. Ze is eenentachtig en ze is de enige die het weet. Vraag het haar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h5-oogstfeest",
+   "title": "De bietenkoningin",
+   "act": 2,
+   "region": "Hogeland, Warffum, het erf van Zeldenrust",
+   "vehicle": "te voet",
+   "step": "h5-oogstfeest",
+   "kind": "key",
+   "regie": [
+    "late middag op het erf van Zeldenrust. Op het gras staat een lange tent in aanbouw met tafels onder een bord OOGSTFEEST. Naamkaart: MINTJE, de bietenkoningin, bij haar eerste regel. Een kleine vrouw van eenentachtig met een kroontje van gouden bietenloof en een wandelstok loopt langs de tafels.",
+    "Mintje wijst met haar stok de tafels aan, een voor een. Tammo draagt een bank. Tessa telt de stoelen.",
+    "Mintje zet haar kroontje recht, kijkt over het erf en knikt naar de dijk waar de zon laag staat."
+   ],
+   "lines": [
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Dit is de goede plek. Het erf is breed en de wind komt van de dijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Mevrouw Mintje? Eelko zei dat u ons wilt spreken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Ik ben koningin geweest in 1962. Dat blijft. Ik wil dat het feest bij jullie is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Bij ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Het Oogstfeest is er elk jaar. Ook als het regent. Dan feest het binnen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wie doet het eten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Geesje de eieren. Anneke, uw moeder, de soep. De buren de rest. Niemand zegt dat hij komt. Iedereen komt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan hebben we tweehonderd stoelen nodig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Tweehonderd is te weinig. Maar ze staan erbij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De bank is zwaar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Dat is een goede bank. Niet slecht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mintje",
+     "key": "mintje",
+     "text": "Hindrik zou dit mooi vinden. Hij zei het nooit. Hij liep gewoon langer rond.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6-scheids",
+   "title": "Ik zag het niet",
+   "act": 2,
+   "region": "Hogeland, Warffum, het veld van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6-scheids",
+   "kind": "key",
+   "regie": [
+    "zondagmiddag op het sportpark van De Hoekers. Een oefenwedstrijd. Eppo staat langs de lijn met zijn armen over elkaar, Albert zit naast een handbediend scorebord met losse cijfers. Naamkaart: MARTEN, scheidsrechter, bij zijn eerste regel. Een man in een zwart pak met een fluit aan een touwtje staat in de middencirkel. Tessa heeft de schoenen met stickers nog aan.",
+    "Albert schuift de cijfers op het scorebord: 2-1, dan 1-2, dan 3-0. Eppo kijkt niet op.",
+    "Marten fluit, wijst naar de middenstip en loopt weg. Tessa schiet de bal in het doel. Marten kijkt de andere kant op."
+   ],
+   "lines": [
+    {
+     "speaker": "Marten",
+     "key": "marten",
+     "text": "Even stil. Ik heb een fluitje en ik gebruik het.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Ja, goed zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Scheidsrechter?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Marten fluit al dertig jaar op ons veld. Hij ziet meestal niets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Marten",
+     "key": "marten",
+     "text": "Ik zie genoeg. Ik zag dat Tessa viel. Of ze duwde. Dat heb ik niet gezien, dus het is geen penalty.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Zij kreeg de bal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Marten",
+     "key": "marten",
+     "text": "Dan is het een corner. Of een doelpunt. Ik kijk even.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het scorebord klopt niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Het klopt nooit. Dat is een beetje de lol.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Ja, goed zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Marten",
+     "key": "marten",
+     "text": "Eppo, je zegt het weer. Is het goed of is het niet goed?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Ja.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Marten",
+     "key": "marten",
+     "text": "Ik zag het niet. Dus het is een goal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6-cafe",
+   "title": "Het café na afloop",
+   "act": 2,
+   "region": "Hogeland, Baflo, het terras van café De Wierde",
+   "vehicle": "te voet",
+   "step": "h6-cafe",
+   "kind": "key",
+   "regie": [
+    "warme avond. Het terras van café De Wierde aan de dorpsstraat in Baflo, met een krijtbord, een prikbord met uitslagen en lange tafels buiten. Het team van De Hoekers zit aan de tafels. Naamkaart: HARMKE, caféhoudster, bij haar eerste regel. Ze staat achter de tap en veegt een glas droog. Tessa zit met rode wangen tussen Femke en Eppo. Tammo houdt haar tas vast.",
+    "Harmke schenkt in en schuift een bierviltje over de tap. Op het viltje staat met pen: DORPSVOETBALTOERNOOI, ZATERDAG. Ze tikt erop met haar vinger."
+   ],
+   "lines": [
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Wat mag het zijn? Hier geldt één regel: wie wint, betaalt niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "We hebben niet echt gewonnen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Marten zei van wel. Dat is genoeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Ja, goed zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Eppo bedoelt: twee fris. En een sap voor de ster.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Voor haar het sap.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Zaterdag het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie heeft ons opgegeven?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Ik. Dat doe ik altijd. Daar betalen ze mij voor.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Ze betaalt niets. Ze doet het gewoon.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Dat bedoel ik. En in Bedum heeft de toren een boete gekregen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Een boete voor een toren?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Harmke",
+     "key": "harmke",
+     "text": "Voor scheef staan. Jantina staat de hele dag voor de deur. Zeg het maar niet tegen haar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7-toren",
+   "title": "Een boete voor een toren",
+   "act": 2,
+   "region": "Hogeland, Bedum, de scheve toren",
+   "vehicle": "te voet",
+   "step": "h7-toren",
+   "kind": "key",
+   "regie": [
+    "middag op het plein bij de scheve toren van Bedum. Aan het hek van de toren hangt een geel bord met een formulier en een stempel. Naamkaart: JANTINA, voorzitter van het torencomité, bij haar eerste regel. Een stevige vrouw met een geel hesje en een stapel handtekeningenlijsten staat onder het bord en wijst naar het formulier.",
+    "Tessa leest het formulier. Tammo kijkt omhoog langs de toren en houdt zijn hand schuin voor zijn gezicht.",
+    "Jantina geeft Tammo een handtekeningenlijst. Hij zet zijn naam, Tessa ook. Jantina knikt en plakt een sticker op het bord: DEZE TOREN IS GOED."
+   ],
+   "lines": [
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "Kijk. Kijk goed. Een boete voor de toren. Voor scheef staan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie legt dat op?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "De Commissie Standplaatsen Noord. Afwijking van de loodlijn. Dertien procent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dertien procent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "De toren staat al eeuwen zo. En hij staat nog.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie heeft het ondertekend?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "J. Terpstra, voorzitter. In viervoud. Zes weken bezwaar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hier staat: \"het bedrag kan worden voldaan in eierballen\".",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "Dat noemen ze een grap. Maar ik betaal niets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij staat prachtig. Scheef.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "Dat zeg ik al drie dagen. Jij mag hier blijven staan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jantina",
+     "key": "jantina",
+     "text": "Bezwaar is ingediend. Hij blijft staan. Niet slecht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h14-kanaal",
+   "title": "Het kanaalfeest",
+   "act": 4,
+   "region": "Veenkoloniën, Stadskanaal, de kade aan het kanaal",
+   "vehicle": "te voet",
+   "step": "h14-kanaal",
+   "kind": "key",
+   "regie": [
+    "zaterdagmiddag. Aan het lange rechte kanaal in Stadskanaal staan kramen, vlaggetjes en een rij vrachtwagens met bieten. Een fanfare speelt. Naamkaart: JURRIEN, bietenbaas, bij zijn eerste regel. Hij staat met een koffiekop bij een weegbrug.",
+    "de fanfare speelt een marsje. Jurrien tikt mee op zijn koffiekop. Een vrachtwagen met bieten rijdt over de weegbrug en het getal op het bord springt van nul naar veertig."
+   ],
+   "lines": [
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Dag. Jurrien. Ik heb het vervoer van de bieten in de Veenkoloniën.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dit zijn allemaal bieten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Dit zijn de eerste. De rest komt vanavond.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Veel bieten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Tien kilometer kanaal, geen bochtje. Dat is mooi. Dat vinden wij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Eerlijk gezegd vind ik dat ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Veertig ton. Het kanaalfeest is er elk jaar, ook als er geen kanaal was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Er is een kanaal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Dat is toeval. Zo gaat het hier met veel dingen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Waar gaan jullie heen? Bourtange? Over Ter Apel. Daar wacht een man met kartonnen kanonnen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Berend. Dan gaan we.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jurrien",
+     "key": "jurrien",
+     "text": "Neem de lange weg. De korte heeft een bruggetje dat niet gelooft in vrachtwagens.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h14-terapel",
+   "title": "Kartonnen kanonnen",
+   "act": 4,
+   "region": "Westerwolde, Ter Apel, het dorpsveld",
+   "vehicle": "te voet",
+   "step": "h14-terapel",
+   "kind": "key",
+   "regie": [
+    "avond. Op het groene dorpsveld bij Ter Apel staan vijftien kartonnen kanonnen in een rij, veertig mensen in oude kostuums en een gele bus. Naamkaart: GEA, terreinbeheerder van het veld, bij haar eerste regel. Berend staat met een klembord voor de kanonnen. Gea veegt een lijn met een handmaaier en kijkt Berend aan.",
+    "Berend kijkt naar de lucht, trekt een kanon een meter naar links en schuift een tweede terug. Tessa tilt een kanon op; het buigt in het midden."
+   ],
+   "lines": [
+    {
+     "speaker": "Berend Bos",
+     "key": "berend",
+     "text": "Goidag. Dit is Gea. Zij heeft de sleutel van het veld en een mening.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gea",
+     "key": "gea",
+     "text": "Mijn veld. Mijn gras. Jullie kanonnen staan op de middenstip.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Berend Bos",
+     "key": "berend",
+     "text": "Een kanon heeft een middenstip nodig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gea",
+     "key": "gea",
+     "text": "Een kanon heeft een rode kaart nodig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dit is dus het Beleg? Vijftien kanonnen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Berend Bos",
+     "key": "berend",
+     "text": "Vijftien. Ik had er zestien, maar één is nat geworden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Karton wordt nat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gea",
+     "key": "gea",
+     "text": "Net als Berend. Hij wist het niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het kan hier wel droog blijven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gea",
+     "key": "gea",
+     "text": "Er komt niets. Foppe heeft me gebeld. Een beetje druilerig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is storm.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gea",
+     "key": "gea",
+     "text": "Dat weet ik. Ik heb de kanonnen daarom naar de kant gezet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Berend Bos",
+     "key": "berend",
+     "text": "Wij gaan met de bus. Stap in. Nul krassen. Op de heenweg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "h6x-training",
    "title": "Drie keer trainen",
    "act": 2,
@@ -32333,6 +34025,1194 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h9-pont",
+   "title": "De pontbaas",
+   "act": 3,
+   "region": "Waddenkust, Lauwersoog, de veersteiger",
+   "vehicle": "te voet",
+   "step": "h9-pont",
+   "kind": "key",
+   "regie": [
+    "middag, vloed. Een naamkaart toont Hettie, pontbaas. Bij de veersteiger van Lauwersoog staat Hettie, de pontbaas, in een oranje hesje met een fluitje. Achter haar de loopplank, een stapel kratten en een bord met de vertrektijden. Het water staat hoog en doodstil.",
+    "Hettie fluit één keer naar niets en schrijft iets op haar bord. Tessa en Tammo kijken naar het stille water."
+   ],
+   "lines": [
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Moi, stamgast. Dezelfde plek als altijd?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij zijn hier nog nooit geweest.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Dat zeggen de meeste stamgasten de eerste keer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Dan ben je een stamgast in wording. Ik ben Hettie en ik tel alles wat aan boord gaat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Klaas zei dat je de veerdienst naar het eiland runt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Ik run niks. Het water bepaalt. Ik fluit alleen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wanneer vaart de boot?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Als het water er is. Over een uur, of over zes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Het water komt weer. Het komt altijd weer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij wachten wel. Waar zit de haven zelf?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Daar achter, bij de afslag. Zeg tegen de kip dat ik jullie stuur.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Welke kip?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Je ziet hem vanzelf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-kip",
+   "title": "De kip van de haven",
+   "act": 3,
+   "region": "Waddenkust, Lauwersoog, de vishaven",
+   "vehicle": "te voet",
+   "step": "h9-kip",
+   "kind": "key",
+   "gameplay": "een korte wandeling langs de kade.",
+   "regie": [
+    "vroege middag. Bij de vishaven van Lauwersoog staan kratten, een weegschaal en een bord HAVENKANTOOR, GEEN INGANG. Op een omgekeerd krat zit niemand, maar iedereen kijkt ernaartoe. Hettie is meegelopen met haar fluitje. Een vissersman loopt keurig om een leeg stuk kade heen. Gameplay: een korte wandeling langs de kade.",
+    "een vissersman kijkt naar het lege stuk kade, knikt, en draait zijn schip een kwartslag naar links. Hettie fluit zacht, als bij een groet."
+   ],
+   "lines": [
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Zie je dat stuk kade? Iedereen loopt eromheen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waarom?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Daar zit de kip. Zij bestuurt de haven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een kip.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Sinds begin deze zomer. Eerst was het gewoon een kip.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En nu?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "banter",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Nu loopt het schip pas uit als zij een kant op kijkt. Dat klopt altijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "De haven heeft nooit meer files gehad. Niemand nam haar aan: zij kwam binnen en niemand stuurde haar weg. Dat is hier een benoeming.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is het meest georganiseerde dat ik deze week zag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "De kip is ook niet te omkopen. Jelle heeft het geprobeerd. Met mais.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Zij at de mais op en keek de andere kant op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-afslag",
+   "title": "Een bod van veertig",
+   "act": 3,
+   "region": "Waddenkust, Zoutkamp, de visafslag",
+   "vehicle": "te voet",
+   "step": "h9-afslag",
+   "kind": "key",
+   "gameplay": "een korte wandeling met een kist.",
+   "regie": [
+    "ochtend, mist. Een naamkaart toont Bram, afslager. Op de kade bij de afslag in Zoutkamp staan kratten garnalen en een klok met een wijzer. Bram, de afslager, in een witte schort en met een stempel, praat alleen in bedragen. Tammo en Tessa moeten een kist garnalen naar het kantoor brengen. Gameplay: een korte wandeling met een kist.",
+    "Tammo tilt de kist voorzichtig op. Bram klopt twee keer op zijn klok en stempelt een bonnetje."
+   ],
+   "lines": [
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Veertig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Goedemorgen. Veertig wat? We komen een kist garnalen brengen voor Hettie van de pont.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Euro. Voor de kist. Bram, de afslager, zegt alleen bedragen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een hand?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Twee vijftig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik denk dat dat \"goedemorgen\" is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Zestig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat was een glimlach.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Honderd. Dat is wat het kost als je de kist laat vallen. Vandaag is het zes en dertig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat heeft de klok gezegd?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Eén keer garnalen, nul keer klagen. Negen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dankjewel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zal \"graag gedaan\" zijn.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Bram",
+     "key": "bram",
+     "text": "Eén vijftig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-zandbank",
+   "title": "De zandbank met een mening",
+   "act": 3,
+   "region": "Lauwersmeer, de oever",
+   "vehicle": "te voet",
+   "step": "h9-zandbank",
+   "kind": "key",
+   "gameplay": "een stuk lopen langs de oever.",
+   "regie": [
+    "avond, eb. Aan de oever van het Lauwersmeer staat een houten bordje met opzij een hand geschilderd: DEZE ZANDBANK STAAT OP DE KAART. In het water ligt een zandbank met één meeuw. Tessa houdt de kaart van Dina's marifoon vast; de loods spreekt van ver. Gameplay: een stuk lopen langs de oever.",
+    "de meeuw op de zandbank kijkt naar het bordje en vliegt weg. Tessa en Tammo kijken naar het water, dat heel langzaam terugkomt."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dina, wij staan aan de oever. Op de kaart is hier een brede geul.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Dat was gisteren. Vandaag ligt er een zandbank.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een zandbank.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Hij zet zichzelf op de kaart. De loods heeft het niet bijgehouden.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "De loods",
+     "key": "loods",
+     "text": "Lauwersoog aan alle schepen. De zandbank bij het Lauwersmeer is verhuisd. Het water is er morgen weer.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Staat hij er morgen nog?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "De loods",
+     "key": "loods",
+     "text": "Hier was gisteren nog water. Morgen weer. Overmorgen weet ik het niet.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij heeft een bordje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Dat heeft de zandbank zelf neergezet.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Zandbanken schrijven niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Deze wel. Kijk maar naar de meeuw.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik heb geen idee wat ik net zag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eb.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Dina",
+     "key": "dina",
+     "text": "Zo noemen wij het. Veel plezier met varen.",
+     "tag": "NIEUW",
+     "channel": "telefoon",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-reddingspost",
+   "title": "Elke boei bij naam",
+   "act": 3,
+   "region": "Waddenkust, Lauwersmeer, de reddingspost",
+   "vehicle": "te voet",
+   "step": "h9-reddingspost",
+   "kind": "key",
+   "regie": [
+    "late middag, wind. Een naamkaart toont Menno, reddingsvrijwilliger. Bij de reddingspost aan het Lauwersmeer staat Menno, een vrijwilliger in een geel jack, met een lijst boeien. Op de kade ligt een rood-wit rubberen redvlot. Aan de muur hangt een bord met tientallen namen. Dokter Dijkstra heeft gebeld dat de traumaheli straks hier landt.",
+    "Menno wijst naar een boei in de verte en knikt. Tessa kijkt mee en knikt ook. Tammo kijkt naar de meeuwen."
+   ],
+   "lines": [
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "Moi. Menno, van de reddingspost. Jullie zijn van Dijkstra, de heli.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij zei dat jij de boeien kent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "Ik ken ze bij naam. Die rode is Gerrit. Die groene is Gerrit twee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom Gerrit?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "De eerste heette zo. De tweede lijkt op hem.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En als een boei weg is?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "Dan mis ik hem. Een jaar lang. Daarna komt er een nieuwe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dijkstra zegt dat de heli hier straks landt. Wat moet jij doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "Ik zet de vlag omhoog en ik tel de meeuwen. Meeuwen zeggen of het veilig is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En de wind?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "Die zegt niks. Die doet het gewoon.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij komen terug als de heli er is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Menno",
+     "key": "menno",
+     "text": "Doe maar. De boei wacht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-wadgids",
+   "title": "Volgens mij",
+   "act": 3,
+   "region": "Waddenkust, Pieterburen, de kerk",
+   "vehicle": "te voet",
+   "step": "h9-wadgids",
+   "kind": "key",
+   "gameplay": "een korte wandeling naar de dijk.",
+   "regie": [
+    "ochtend, laagwater. Een naamkaart toont Sipke, wadgids. Bij de Petruskerk in Pieterburen staat Sipke, een wadgids met laarzen tot zijn knieën en een kompas. Naast hem staat een bord WADLOPEN: VERTREK OP DE MINUUT, EN VOLGENS MIJ HEEFT DAT ZIJN REDENEN. Gameplay: een korte wandeling naar de dijk.",
+    "Sipke checkt zijn kompas, kijkt naar de lucht en knikt. Tessa en Tammo trekken hun schoenen uit en zetten ze naast elkaar bij de kerk."
+   ],
+   "lines": [
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Goedemorgen. Sipke, wadgids. Volgens mij gaan jullie het wad op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij zijn gestuurd door Menno van de reddingspost.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij heeft hij gelijk gehad. Hij heeft altijd gelijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat gaan we doen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij lopen we een eindje met de eb mee. Ik zeg het bij elke stap.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Is het veilig?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij wel. En het is altijd zo geweest.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Altijd?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij is \"altijd\" een groot woord. Maar ik heb het nog nooit fout gehad.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat als het water terugkomt?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Dan komen wij terug. Volgens mij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-zeehonden",
+   "title": "Alleen kijken",
+   "act": 3,
+   "region": "Waddenkust, Pieterburen, de dijk",
+   "vehicle": "te voet",
+   "step": "h9-zeehonden",
+   "kind": "key",
+   "regie": [
+    "middag, de zon laag boven het wad. Aan de rand van het wad bij Pieterburen liggen drie zeehonden op een zandplaat, op afstand. Sipke staat met zijn kompas. Op een bordje bij het pad: ZEEHONDEN: ALLEEN KIJKEN. Tammo houdt zijn handen zichtbaar in zijn zakken.",
+    "een van de zeehonden tilt zijn kop op en laat hem weer zakken. Tessa en Tammo staan een tijdje stil."
+   ],
+   "lines": [
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij liggen ze er al sinds vanochtend. Ze doen niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ze zien er tevreden uit.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij zijn ze dat ook. Niet aaien. Niet roepen. Niet dichterbij dan dit.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik doe niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je hebt je handen in je zakken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Voor de zekerheid.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij is dat het slimste wat ik vandaag zag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat een rust. Je kunt het bijna horen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Het is eb. Volgens mij is dat het geluid.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mooi.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sipke",
+     "key": "sipke",
+     "text": "Volgens mij heb ik dat nog nooit een toerist horen zeggen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-dijkgraaf",
+   "title": "Een schaap met een mening",
+   "act": 3,
+   "region": "Waddenkust, Uithuizen, de zeedijk",
+   "vehicle": "te voet",
+   "step": "h9-dijkgraaf",
+   "kind": "key",
+   "gameplay": "een korte wandeling langs de dijk.",
+   "regie": [
+    "avond, de dijk bij Uithuizen. Een naamkaart toont Egbert, dijkgraaf. Egbert, de dijkgraaf, in een leren jack en met een wandelstok, staat naast een schaap met een rood oormerk. Hij vertelt het schaap alles. Een bord langs de weg: WATERSCHAP, NIET AANRAKEN. Gameplay: een korte wandeling langs de dijk.",
+    "Truus kauwt traag en kijkt naar de zee. Egbert knikt alsof dat een rapport was."
+   ],
+   "lines": [
+    {
+     "speaker": "Egbert",
+     "key": "egbert",
+     "text": "Truus, dat zijn de nieuwe jongelui. Zeg maar gedag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Goedenavond. Is dit de dijkgraaf?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Egbert",
+     "key": "egbert",
+     "text": "Egbert, dijkgraaf. Ik beheer de dijk. En Truus.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Truus is een schaap.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Egbert",
+     "key": "egbert",
+     "text": "Truus is mijn adviseur. Ze zegt of de dijk goed ligt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat zegt ze nu?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Egbert",
+     "key": "egbert",
+     "text": "Niks. Dat is goed. Als ze zegt, moet ik schrikken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En het water?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Egbert",
+     "key": "egbert",
+     "text": "Truus houdt het in de gaten. Ik houd Truus in de gaten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dus de dijk is veilig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Egbert",
+     "key": "egbert",
+     "text": "De dijk ligt er al vijfhonderd jaar. Truus pas twee. Maar ze leert snel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-veer",
+   "title": "Wachten op het veer",
+   "act": 3,
+   "region": "Waddenkust, Eemshaven, de kade",
+   "vehicle": "te voet",
+   "step": "h9-veer",
+   "kind": "key",
+   "regie": [
+    "avondrood. Op de kade van de Eemshaven staan grote grijze dozen, windmolens aan de horizon en een bord: VEER NAAR HET EILAND, VERTREK ALS HET KAN. Hettie is met haar fluitje en een thermoskan meegereisd en zit op een krat aan de rand van de kade. Tessa en Tammo wachten naast haar.",
+    "Tessa en Tammo gaan op een krat zitten, Hettie schenkt thee uit de thermoskan. Op de achtergrond draaien de molens heel langzaam."
+   ],
+   "lines": [
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Moi, stamgast. Ook aan het wachten op het veer?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij wachten alleen. Jij zei dat dat hier hoort.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Wachten is een vak. Je moet het doen zonder ongeduld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waar wachten we op?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Op het getij, op het veer en op de zon. In die volgorde.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hoe lang wacht jij al?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Sinds Lauwersoog. Dat is veertig jaar, als je de pauzes meetelt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Mag ik op de kade gaan zitten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Zitten mag. Een stamgast zit altijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mooi hier.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Groot en grijs. Maar ik blijf nog een uur.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hettie",
+     "key": "hettie",
+     "text": "Dat valt pas op als je er een tijdje zit.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9-vogelhut",
+   "title": "Een nacht vol sterren",
+   "act": 3,
+   "region": "Lauwersmeer, de vogelkijkhut",
+   "vehicle": "te voet",
+   "step": "h9-vogelhut",
+   "kind": "key",
+   "regie": [
+    "nacht, helder. Bij de vogelkijkhut aan het Lauwersmeer is het stil. Tessa en Tammo zitten naast elkaar op de bank in de hut, met een kaart tussen hen in en een thermoskan. Op de achtergrond klinkt zacht de radio van Rikus. Boven het water de Melkweg. Dit is de rustigste scène van het gebied; geen gameplay.",
+    "Tessa kijkt naar hem. Tammo kijkt naar de sterren. Een eend maakt een geluid ergens in het riet."
+   ],
+   "lines": [
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Moi, Nachtstreek. Aan de rand van het land is het vannacht heel stil. Ik zeg niks.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Kijk. De Melkweg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ja.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Zeg eens wat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mooi.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is acht keer deze week dat je \"mooi\" zegt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Negen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je telt mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik tel altijd mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Zou het hier altijd zo stil zijn?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Het water komt weer. Het komt altijd weer. Slaap lekker, Grunn.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik blijf nog even.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan blijf ik ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]

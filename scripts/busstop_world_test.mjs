@@ -18,6 +18,7 @@ const V = await import('../game/js/vehicle.js');
 const TL = await import('../game/js/trafficlights.js');
 const { stilstandDeurOpen } = await import('../game/js/vehicledoors.js');
 const { HALTE } = await import('../game/js/busstop.js');
+const HP = await import('../game/js/haltepos.js');
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? +a.slice(k.length + 3) : d; };
 const VERBOSE = process.argv.includes('--verbose');
@@ -44,6 +45,7 @@ function spawnBus(l, s) {
 
 let ritten = 0, aankomsten = 0, gemist = 0;
 const standtijden = [], stopAfstanden = [];
+const paalAfstanden = []; // bus bij aankomst: [langs, dwars (rechts), op de rijbaan?] ten opzichte van de haltepaal (haltepos.js)
 let knipperRechts = 0, knipperLinks = 0, stoepBijAankomst = 0, deurOpenBijHalte = 0, deurDichtElders = 0, deurElders = 0;
 for (const l of lines) {
   if (ritten >= MAX_LIJNEN) break;
@@ -70,6 +72,11 @@ for (const l of lines) {
       aan = { t, x: v.x, y: v.y, stop: hs.stop };
       stopAfstanden.push(Math.abs(B.project(l, v.x, v.y).s - (hs.stop.s + HALTE.VOORUIT)));
       if (v.laneMode === 'halte') stoepBijAankomst++;
+      {
+        const hp = HP.haltePlek(map, l, hs.stop.s);
+        const dx = hp.x - v.x, dy = hp.y - v.y;
+        paalAfstanden.push({ langs: dx * Math.cos(v.angle) + dy * Math.sin(v.angle), dwars: -dx * Math.sin(v.angle) + dy * Math.cos(v.angle), halfWid: v.halfWid, halfLen: v.halfLen, bron: hp.bron, speling: HP.rijbaanSpeling(map, hp.x, hp.y).speling });
+      }
       if (stilstandDeurOpen(v)) deurOpenBijHalte++;
     }
     if (hs.gemist && VERBOSE) console.log(`  lijn ${l.ref}: halte gemist bij s=${v.busRun.s.toFixed(0)}`);
@@ -90,6 +97,10 @@ ok(aankomsten >= Math.ceil(ritten * 0.6), 'de meeste bussen halteren bij hun hal
 ok(stopAfstanden.every((d) => d < 12), 'stilstand bij het stoppunt (langs de lijn)', stopAfstanden.map((d) => d.toFixed(1)).join(' '));
 ok(standtijden.every((s) => s >= 8 && s <= 11), 'de wachttijd bij de halte', standtijden.map((s) => s.toFixed(1)).join(' '));
 ok(stoepBijAankomst === aankomsten, 'aan de stoeprand bij aankomst', `${stoepBijAankomst}/${aankomsten}`);
+const metPaal = paalAfstanden.filter((q) => q.bron === 'weg');
+ok(metPaal.every((q) => q.speling >= 0.1), 'de haltepaal staat niet op de rijbaan', metPaal.map((q) => q.speling.toFixed(1)).join(' '));
+ok(metPaal.every((q) => Math.abs(q.langs) < q.halfLen + 1), 'de bus staat langs de haltepaal (niet ervoor of erachter)', metPaal.map((q) => q.langs.toFixed(1)).join(' '));
+ok(metPaal.every((q) => q.dwars > q.halfWid - 0.2 && q.dwars < q.halfWid + 3.5), 'de paal staat rechts naast de bus, niet onder of ver weg', metPaal.map((q) => q.dwars.toFixed(1)).join(' '));
 ok(deurOpenBijHalte === aankomsten, 'deuren open bij de halte', `${deurOpenBijHalte}/${aankomsten}`);
 ok(deurDichtElders === deurElders, 'deuren dicht bij stilstand elders (rood licht, file)', `${deurDichtElders}/${deurElders}`);
 ok(knipperRechts >= aankomsten, 'knippert rechts naar de halte', `${knipperRechts}/${aankomsten}`);

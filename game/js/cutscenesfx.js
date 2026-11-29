@@ -164,6 +164,11 @@ S['story-h3-bert'] = { amb: 'stad', cues: [] }; // het Stationsplein
 S['story-N10'] = { amb: 'stad', cues: [] }; // de Grote Markt
 S['story-h3-kiezelweek'] = { amb: 'stad', cues: [] }; // de startlijn bij het Academiegebouw
 S['story-N8'] = { amb: 'haven', cues: [] }; // de kade van de Noorderhaven
+S['story-h3-koos'] = { amb: 'stad', cues: [] }; // de Vismarkt (gebied stad, #1383)
+S['story-h3-fiets'] = { amb: 'stad', cues: [] }; // de Rademarkt
+S['story-h3-borrel'] = { amb: 'stad', cues: [] }; // het Ebbingekwartier
+S['story-h3-concierge'] = { amb: 'stad', cues: [] }; // de Oosterpoort
+S['story-h3-plantsoen'] = { amb: 'stad', cues: [] }; // het Noorderplantsoen
 S['story-M04.intro'] = {
   amb: 'stad',
   cues: [
@@ -413,6 +418,17 @@ S['story-h4-aaltje'] = { amb: 'ommeland', cues: [] };
 S['story-J3'] = { amb: 'ommeland', cues: [] };
 S['story-h6-bord'] = { amb: 'dorp', cues: [] };
 S['story-V2'] = { amb: 'stad', cues: [] };
+
+// ===== Hogeland en Veenkoloniën (cutscenes_h5h14.js, #1382) =====
+S['story-h5-ypie'] = { amb: 'ommeland', cues: [{ t: 3.0, id: 'sfx:cow', at: [-2.0, 3.0] }] };
+S['story-h5-weer'] = { amb: 'ommeland', cues: [] };
+S['story-h5-loonwerker'] = { amb: 'ommeland', cues: [] };
+S['story-h5-oogstfeest'] = { amb: 'ommeland', cues: [] };
+S['story-h6-scheids'] = { amb: 'dorp', cues: [] };
+S['story-h6-cafe'] = { amb: 'dorp', cues: [{ t: 3.0, id: 'sfx:bar_glass_clink', at: [2.0, 1.5] }] };
+S['story-h7-toren'] = { amb: 'dorp', cues: [] };
+S['story-h14-kanaal'] = { amb: 'dorp', cues: [] };
+S['story-h14-terapel'] = { amb: 'ommeland', cues: [] };
 
 // ===== act 6 (cutscenes_akte6.js) =====
 S['story-M27.intro'] = { amb: 'binnen:woning', cues: [] };

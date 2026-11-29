@@ -23,8 +23,10 @@ import { getCombatEffect } from './combateffect.js';
 import { classifyPlayerHit } from './meleecrime.js';
 import { registerPoseSource, unregisterPoseSource, prunePoseSources } from './models3d_people.js';
 import { knockDown, isKnockedDown } from './ragdoll.js';
-import { splatterPed, bleedPed, GIB_SPEED } from './gore3d.js';
+import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
+import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
+import { getSettings } from './settings.js';
 import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites } from './pedroutes.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale } from './dailyrhythm.js';
 import { carStartle, STARTLE, STARTLE_LINES } from './trafficreact.js';
@@ -1133,10 +1135,10 @@ function checkVehicleImpact(ped, world) {
     if (ped.ragdoll && world.time - ped.ragdoll.hitAt < 0.6) continue;
     const speed = Math.abs(v.speed);
     const light = v.isBike || v.isScooter;
-    const vx = Math.cos(v.angle) * v.speed, vy = Math.sin(v.angle) * v.speed;
-    const away = speed * 0.35;
-    ped.knockVX = vx * 0.85 + push.nx * away;
-    ped.knockVY = vy * 0.85 + push.ny * away;
+    //: launch by speed and footprint of the vehicle (vehiclehit.js), capped
+    const hit = vehicleHitLaunch({ speed: v.speed, angle: v.angle, mass: v.model.len * v.model.wid, nx: push.nx, ny: push.ny, light });
+    ped.knockVX = hit.vx;
+    ped.knockVY = hit.vy;
     ped.angle = Math.atan2(-ped.knockVY, -ped.knockVX);
     ped.x = push.x;
     ped.y = push.y;
@@ -1150,12 +1152,17 @@ function checkVehicleImpact(ped, world) {
     if (stuntSafeAt(world, ped)) { ped.health = Math.max(1, ped.health); stuntKnock(ped, world, ped.knockVX, ped.knockVY); }
     const dead = ped.health <= 0;
     // fast enough to kill outright: Carmageddon-style burst (falls back to the ragdoll with gore off)
-    const gib = dead && !light && speed >= GIB_SPEED && splatterPed(ped, world, { vx: ped.knockVX, vy: ped.knockVY, vz: 3 + speed * 0.15, vehicle: v });
-    if (!gib) knockDown(ped, world, { kind: 'hit', dead, vx: ped.knockVX, vy: ped.knockVY, vz: (light ? 0.8 : 1.2) + speed * 0.22 });
+    const gore = gorePlan({ tier: hit.tier, dead, light, goreOn: getSettings().gore !== false, minor: isMinorPed(ped) });
+    const gib = gore.gib && speed >= GIB_SPEED && splatterPed(ped, world, { vx: ped.knockVX, vy: ped.knockVY, vz: 3 + speed * 0.15, vehicle: v });
+    if (!gib) knockDown(ped, world, { kind: 'hit', dead, vx: ped.knockVX, vy: ped.knockVY, vz: hit.vz, lieFor: dead ? undefined : hit.lieFor });
+    // slapstick for everyone who survives (and for the gore-off fallback): dust, comic stars, loose hats and shoes
+    if (!dead) { ped.koUntil = world.time + hit.koFor; ped.groggyUntil = world.time + hit.groggyFor; }
+    knockFx(world, ped.x, ped.y, { k: Math.min(1, speed / 14), gz: ped.gz, vx: ped.knockVX, vy: ped.knockVY, loose: light ? 0 : hit.loose });
+    if (!dead && gore.spray > 0) bloodSpray(world, ped.x, ped.y, ped.knockVX, ped.knockVY, gore.spray * 0.5);
     if (dead) {
       killPed(ped, world);
       if (gib) ped.deadUntil = world.time + 1.5;
-      else bleedPed(ped, world, { vehicle: light ? null : v, spray: { dx: ped.knockVX, dy: ped.knockVY, k: Math.min(1, speed / GIB_SPEED) } });
+      else bleedPed(ped, world, gore.bleed ? { vehicle: gore.carBlood ? v : null, spray: { dx: ped.knockVX, dy: ped.knockVY, k: gore.spray * Math.min(1, speed / GIB_SPEED) } } : {});
     } else ped.speed = 0;
     if (v.driver === 'player') {
       // knocking someone over on a bike or scooter is a scene, not a crime

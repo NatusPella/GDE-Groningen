@@ -46,7 +46,7 @@ Roepen: **Kom hier** (7), **Help!** (8), **Kijk daar** (9); the beacon in the wo
 - A button in Spelers: "Passieve stand: aan" or "Passieve stand: uit" (`aria-pressed`) and one explanation underneath (`PVP_TEKST`). On means no damage to or from players; switching back is not instant (a cooldown, said in words: "Even wachten: over N s kun je weer wisselen.").
 - Players can only hurt each other when both are **uit**. Going down by another player costs nothing: "X heeft je neergeslagen. Je staat zonder kosten weer op en bent even beschermd." The others read "X heeft Y neergeslagen."
 - The button only shows when the game knows the mode; an older version says "Dat spel kent de passieve stand nog niet."
-- Blood and gore are shown only in PvP (constitution 6, 24-10); outside PvP the rule "zonder getoond geweld" stays. The game is 18+.
+- Blood and gore are shown in PvP (constitution 6, 24-10) and, since 29-11 (ADR 0057), for made-up NPCs behind the setting "Geweld en bloed tonen" (never minors, no lasting loss). The game is 18+.
 
 ## Meedoen? (J or N)
 

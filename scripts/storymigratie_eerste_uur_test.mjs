@@ -17,11 +17,11 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 const idx = (id) => STEPS.findIndex((s) => s.id === id);
 const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
 
-const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek'];
+const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen'];
 
 // --- de nieuwe volgorde van het begin
-ok(STEPS.slice(0, 19).map((s) => s.id).join() === 'M00,h1-vismarkt,M01,N1,N3,W1,N2,h2-scooters,J1,h2-bon,M02,N4,M03,h3-omroeper,h3-bert,M05,N10,h3-kiezelweek,N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
-ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de zes nieuwe stappen zijn toegevoegde stappen (ADDED_STEPS)');
+ok(STEPS.slice(0, 24).map((s) => s.id).join() === 'M00,h1-vismarkt,M01,N1,N3,W1,N2,h2-scooters,J1,h2-bon,M02,N4,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
+ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de elf nieuwe stappen (zes van de hoofdlijn, vijf van het gebied stad) zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20; }), 'elke nieuwe stap is een reisactiviteit met een scène en een lead, zonder beloning, kosten of vlag');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 7)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-akte1.md)');
 ok(STEPS.every((s) => !s.mootAfter || (idx(s.mootAfter) > idx(s.id) && (ADDED_STEPS.includes(s.id) || s.kind === 'activity'))), 'mootAfter staat alleen op een toegevoegde stap of een verplaatste activiteit (H4 tot en met H6) en wijst naar een latere stap');

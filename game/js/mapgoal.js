@@ -38,3 +38,8 @@ export function dichtstbijMelding(straat, afstand) {
   const m = Math.max(1, Math.round(afstand / 10) * 10);
   return `Dichtstbij: ${straat || 'de dichtstbijzijnde straat'} (${m} m lopen)`;
 }
+
+// Waar de taxi je afzet als de dichtstbijzijnde straat verder dan AFZET_MAX_M ligt: op die straat (null: de gewone landing bij het doel, open grond of de plek zelf).
+export function afzetStraat(afz) {
+  return afz && !afz.geenWeg && !afz.bijDePlek && eindig(afz.x) && eindig(afz.y) ? { x: afz.x, y: afz.y } : null;
+}

@@ -19,9 +19,11 @@ import { isCinematicActive } from './cinematics.js';
 import { haltesNabij, dichtsteHalte, halteOpties, haltePrompt, HALTE_ZIEN_R } from './ovmissie.js';
 import { accentVan } from './sidejobprofiel.js';
 import { zetHalteBron } from './boarding.js';
+import { haltePlek, rijbaanSpeling } from './haltepos.js';
+import { isInsideBuilding } from './pedgeom.js';
+import { isInWater } from './util.js';
 
 const POOL = 48;            // palen tegelijk in beeld
-const KERB = 4.2;           // m van het hart van de weg naar de paal, rechts van de rijrichting
 const VERVERS_S = 0.6;      // s tussen twee verversingen van de pool
 const VERVERS_M = 25;       // m: of eerder, als de speler zo ver is gelopen
 const NAAM_R = 45;          // m: binnen deze afstand staat de haltenaam boven het bord
@@ -34,15 +36,19 @@ const plek = new Map();     // halte-id -> { x, y, ang } (geplaatst naast de weg
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
 
-// Naast de weg: rechts van de rijrichting van de eerste lijn, bij de lijn (data, geen echte straatnaam).
+let kaart = null;           // de wereldkaart (roadsNear): de plek van de paal hangt aan de wegbreedte (haltepos.js)
+const geblokkeerd = (x, y) => isInsideBuilding(kaart, x, y) || isInWater(kaart, x, y);
+
+// Naast de weg: rechts van de rijrichting, buiten de rijbaan van de weg waar de bus rijdt (haltepos.js: op de stoep of
+// de berm, met een marge van 0,6 tot 1,0 m). Zonder wegen in beeld (tegel nog niet geladen) de oude vaste afstand,
+// niet bewaard, zodat de plek daarna alsnog goed komt.
 function plaats(h) {
   let p = plek.get(h.id);
   if (p) return p;
   const e = h.ingangen[0];
-  const pa = pointAt(e.line, e.line.stops[e.index].s);
-  const hd = pa.heading;
-  const x = h.x - Math.sin(hd) * KERB, y = h.y + Math.cos(hd) * KERB;
-  p = { x, y, ang: hd };
+  const hp = haltePlek(kaart, e.line, e.line.stops[e.index].s, { blocked: geblokkeerd });
+  p = { x: hp.x, y: hp.y, ang: hp.ang, abri: hp.abri !== false, ok: (x, y) => rijbaanSpeling(kaart, x, y).speling >= 0.1 && !geblokkeerd(x, y) };
+  if (hp.bron === 'oud') { p.abri = true; return p; }
   if (plek.size > 400) plek.clear();
   plek.set(h.id, p);
   return p;
@@ -85,6 +91,7 @@ function zetNaam(tekst) {
 }
 
 function ververs(world, p) {
+  kaart = world.map;
   const lines = getBusLines();
   nu = lines.length ? haltesNabij(lines, p.x, p.y, HALTE_ZIEN_R).slice(0, POOL) : [];
   const z = world.map && world.map.spawnZ ? (x, y) => world.map.spawnZ(x, y) : () => 0;
@@ -97,7 +104,7 @@ function ververs(world, p) {
     bord.setMatrixAt(n, m4.compose(pos.set(pl.x, zz + 2.35, pl.y), q, sc));
     n++;
     // een abri bij ongeveer elke tweede halte (vast per halte), over de stoep naast de paal
-    if (hash(h.id) % 2 === 0 && nd < POOL) {
+    if (hash(h.id) % 2 === 0 && pl.abri && nd < POOL) {
       const dx = Math.cos(pl.ang), dy = Math.sin(pl.ang);
       dak.setMatrixAt(nd++, m4.compose(pos.set(pl.x - Math.sin(pl.ang) * 0.9 + dx * 1.4, zz + 2.4, pl.y + Math.cos(pl.ang) * 0.9 + dy * 1.4), q, sc));
       glas.setMatrixAt(nd - 1, m4.compose(pos.set(pl.x - Math.sin(pl.ang) * 1.45 + dx * 1.4, zz + 1.6, pl.y + Math.cos(pl.ang) * 1.45 + dy * 1.4), q, sc));

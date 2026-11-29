@@ -77,6 +77,7 @@ ok(achWhen(Date.UTC(2026, 5, 9, 23, 30), Date.UTC(2026, 5, 10, 0, 30), -120, () 
 
 ok(versionLabel('0.35.0') === 'GDE Groningen v0.35.0' && versionLabel('v1.2.3') === 'GDE Groningen v1.2.3', 'version label');
 ok(versionLabel('dev') === 'GDE Groningen · ontwikkelversie' && versionLabel('') === versionLabel('dev'), 'version label of a dev build');
+ok(versionLabel("0.66.0", true) === "GDE Groningen v0.66.0 · ontwikkelbouw" && versionLabel("0.66.0", false) === "GDE Groningen v0.66.0" && versionLabel("dev", true) === versionLabel("dev"), "version label of an unreleased build");
 // #985: het Prestaties-paneel zegt dat het stilstaat bij een cheat
 ok(achStilNoot(false) === '' && /staan stil/.test(achStilNoot(true)) && /Streken/.test(achStilNoot(true)), 'stilstaan-noot alleen als de prestaties stilstaan');
 // 22-11: de Garage opent op Alles (weinig voertuigen), een eigen keuze blijft staan; kop, tabs en inhoud delen één paginamarge

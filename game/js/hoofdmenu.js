@@ -6,9 +6,10 @@
 // Samen spelen: de keuze is lokaal en van elke speler zelf; er gaat niets over het netwerk voor Samen is gekozen (constitutie 4 en 10).
 
 import { MELD_RIJ } from './reportlink.js';
+import { DOWNLOAD_RIJ } from './downloadlink.js';
 
-// De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; aantal: opgeslagen spellen.
-export function menuItems({ heeftSave = false, desktop = false, aantal = 0 } = {}) {
+// De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; web: Downloaden bestaat alleen in de webbouw; aantal: opgeslagen spellen.
+export function menuItems({ heeftSave = false, desktop = false, aantal = 0, web = false } = {}) {
   const items = [];
   if (heeftSave) {
     items.push({ id: 'doorgaan', label: 'Doorgaan', uitleg: 'Je laatste spel', icoon: 'hervat', held: true });
@@ -18,6 +19,7 @@ export function menuItems({ heeftSave = false, desktop = false, aantal = 0 } = {
   if (aantal > 0) items.push({ id: 'laden', label: 'Opgeslagen spellen', uitleg: 'Laden, hernoemen of verwijderen', icoon: 'laden', meta: `${aantal} ${aantal === 1 ? 'spel' : 'spellen'}` });
   items.push({ id: 'samen', label: 'Samen spelen', uitleg: 'Met vrienden, besloten sessie', icoon: 'samen' });
   items.push({ id: 'instellingen', label: 'Instellingen', uitleg: 'Beeld, geluid, besturing en moeilijkheid', icoon: 'instellingen' });
+  if (web) items.push(DOWNLOAD_RIJ); // 29-11: alleen in de webbouw: Downloaden opent de downloadpagina (downloadlink.js)
   if (desktop) items.push({ id: 'afsluiten', label: 'Afsluiten', uitleg: 'Sluit het spel', icoon: 'uitgang' });
   items.push(MELD_RIJ); // 29-11: Fout of idee? Meld het op GitHub (reportlink.js), klein en als laatste rij
   return items;

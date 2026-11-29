@@ -5,11 +5,9 @@
 //   node scripts/playtime_build.mjs --json     ruwe cijfers
 import fs from 'node:fs';
 import './node3d.mjs';
-import { STEPS } from '../game/js/storyarc.js';
-import { STORY_STEPS, CHAPTERS } from '../game/js/storysteps.js';
-import { wgsToWorld } from '../game/js/rdnew.js';
-import { FLAT_AT } from '../game/js/flat_location.js';
-import { sceneSecondsByStep, buildTable, chapterTotals, CHAPTER_ORDER } from './lib/playtime_model.mjs';
+import { CHAPTERS } from '../game/js/storysteps.js';
+import { chapterTotals, CHAPTER_ORDER } from './lib/playtime_model.mjs';
+import { loadLive } from './lib/playtime_live.mjs';
 import { extraContent } from './lib/playtime_extra.mjs';
 import { simulateMoney, PROFILES, wishlist, sideRatePerHour, COST_PER_HOUR } from './lib/playtime_money.mjs';
 
@@ -17,29 +15,7 @@ const { VEHICLE_STOCK } = await import('../game/js/shopdata.js');
 const { PERCELEN } = await import('../game/js/percelen.js');
 
 const root = new URL('../', import.meta.url);
-const read = (f) => JSON.parse(fs.readFileSync(new URL(f, root), 'utf8'));
-const script = read('game/storydata/script.json');
-const manifests = {};
-for (const m of ['story', 'lines', 'banter']) {
-  const p = new URL(`game/audio/voicelines/${m}/manifest.json`, root);
-  manifests[m] = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
-}
-const voiceOf = (l) => {
-  const v = !l.textOnly && l.rec && manifests[l.rec] && manifests[l.rec][(l.voice || l.speaker) + '|' + l.text];
-  return v && v.dur ? v.dur : 0;
-};
-const sceneSec = sceneSecondsByStep(script, voiceOf);
-const missions = read('scripts/lib/playtime_missions.json');
-
-const posOf = (step) => {
-  if (step.kind === 'mission') { const m = missions[step.mission]; return m && m.start ? { x: m.start.x, y: m.start.y } : null; }
-  const g = step.goal || {};
-  if ((g.type === 'reis' || g.type === 'dienst') && g.at) { const [x, y] = wgsToWorld(g.at[0], g.at[1]); return { x, y }; }
-  if (g.type === 'home') { const [x, y] = wgsToWorld(FLAT_AT[0], FLAT_AT[1]); return { x, y }; }
-  return null;
-};
-
-export const table = buildTable({ steps: STEPS, planSteps: STORY_STEPS, sceneSec, missions, posOf });
+const { table, STEPS } = loadLive();
 const totals = chapterTotals(table);
 const extra = extraContent();
 
@@ -86,9 +62,9 @@ lines.push(`| **Totaal** | 40 | ${f1(hrs(sum('typ') - totals.nazomer.typ))} | ${
 const sinks = Object.values(VEHICLE_STOCK).reduce((t, v) => t + (v.price || 0), 0);
 lines.push(`Alle voertuigen met een prijs samen: ${sinks} euro; de twaalf vaste percelen samen: ${PERCELEN.reduce((t, p) => t + (p.koop || 0), 0)} euro; daarnaast zijn er duizenden koopbare percelen en panden (BEZIT-21-11.md: mediaan perceel 11.850 euro).`, '');
 lines.push('### Per stap (minuten)', '', '| Stap | Hoofdstuk | Soort | Scene | Reizen | Actie | Min | Typisch | Max | Afstand (m) | Opmerking |', '|---|---|---|---|---|---|---|---|---|---|---|');
-for (const s of STORY_STEPS) {
-  const r = table[s.id];
-  lines.push(`| ${s.id}${r.live ? '' : ' (gepland)'} | ${s.ch} | ${r.kind} | ${f1(r.scene)} | ${f1(r.travel)} | ${f1(r.action)} | ${f1(r.min)} | ${f1(r.typ)} | ${f1(r.max)} | ${r.dist ?? ''} | ${r.note || ''} |`);
+for (const [id, r] of Object.entries(table)) {
+  const s = { id, ch: r.ch };
+  lines.push(`| ${s.id}${r.live ? '' : ' (gepland)'} | ${s.ch ?? '?'} | ${r.kind} | ${f1(r.scene)} | ${f1(r.travel)} | ${f1(r.action)} | ${f1(r.min)} | ${f1(r.typ)} | ${f1(r.max)} | ${r.dist ?? ''} | ${r.note || ''} |`);
 }
 lines.push('', '### Buiten het hoofdverhaal (uren)', '', '| Post | Gewone speler (min / typ / max) | Alles halen (min / typ / max) | Bron |', '|---|---|---|---|');
 for (const e of extra) lines.push(`| ${e.naam} | ${f1(e.typisch.min)} / ${f1(e.typisch.typ)} / ${f1(e.typisch.max)} | ${f1(e.volledig.min)} / ${f1(e.volledig.typ)} / ${f1(e.volledig.max)} | ${e.bron} |`);

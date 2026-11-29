@@ -38,8 +38,27 @@ let nr = 0;
 const grab = async (id, naam, extra = {}) => {
   const f = id + '-' + naam;
   console.log('[capture] ' + f);
-  (out.stappen[id].beelden = out.stappen[id].beelden || []).push({ f, ...extra });
+  (out.stappen[id].beelden = out.stappen[id].beelden || []).push({ f, ...extra, film: cine.isCinematicActive(), hud: cine.isCinematicActive() && hudZichtbaar(), dom: domChecks(), step: id });
   await sleep(450);
+};
+// beeldmachine (#1301): HUD in een film en afgekapte of overlappende tekst, als metadata bij elk beeld (scripts/qa/visual_qa_lib.mjs keurBeeld)
+const hudZichtbaar = () => ['#hud', '.hud', '#minimap', '#hud-objective'].some((sel) => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 4 && r.height > 4 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.1; });
+const domChecks = () => {
+  const els = ['.cine-line', '.cine-big', '.cine-speaker', '.st-line', '.st-speaker', '.im-sub.on', '#hud-objective'].map((sel) => [sel, document.querySelector(sel)]).filter(([, e]) => e && (e.textContent || '').trim());
+  const boxes = []; const afgekapt = []; const overlap = [];
+  for (const [sel, e] of els) {
+    const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+    if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.1) continue;
+    boxes.push([sel, r]);
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) afgekapt.push(sel + ' buiten het scherm');
+    if (e.scrollWidth > e.clientWidth + 3 && /hidden|clip/.test(cs.overflowX) && e.clientWidth > 0) afgekapt.push(sel + ' afgekapt in zijn vak');
+  }
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i][1], b = boxes[j][1];
+    const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (ox > 4 && oy > 4 && ox * oy > 0.2 * Math.min(a.width * a.height, b.width * b.height)) overlap.push(boxes[i][0] + ' over ' + boxes[j][0]);
+  }
+  return { tekstAfgekapt: afgekapt, tekstOverlap: overlap };
 };
 const speler = () => ({ x: Math.round(p.x), y: Math.round(p.y) });
 
@@ -138,7 +157,9 @@ if (ONLY && ONLY.includes('kaart')) {
     await sleep(5000);
   }
 }
+await stap('M00', 'missie');
 await stap('h1-vismarkt', 'reis', { at: [53.2196, 6.5688] });
+await stap('M01', 'missie');
 await stap('N1', 'reis', { at: [53.2150, 6.5620] });
 await stap('N3', 'reis', { at: [53.2340, 6.4900] });
 await stap('W1', 'thuis');
@@ -146,7 +167,9 @@ await stap('N2', 'thuis');
 await stap('h2-scooters', 'reis', { at: [53.22961, 6.54585] });
 await stap('J1', 'thuis');
 await stap('h2-bon', 'reis', { at: [53.2180, 6.5710] });
+await stap('M02', 'missie');
 await stap('N4', 'reis', { at: [53.2108, 6.5658] });
+await stap('M03', 'missie');
 await stap('h3-omroeper', 'reis', { at: [53.2192, 6.5669] });
 await stap('h3-bert', 'reis', { at: [53.2113, 6.5651] });
 await stap('N10', 'reis', { at: [53.21920, 6.56692] });

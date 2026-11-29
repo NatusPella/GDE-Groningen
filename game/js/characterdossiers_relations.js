@@ -125,6 +125,15 @@ export const RELATION_LIST = [
   e('albert_teuben', 'eppo', 'colleagues', "voorzitter", "trainer", "jarenlang", "vertrouwd", "dat Eppo de ledenlijst niet bijhoudt", "dat de lijst van Albert nooit klopt", "het wedstrijdbord"),
   e('devries_jansen', 'eppo', 'work', "scout van De Stadjers", "trainer", "sinds de Waddenkust", "afwachtend", "dat Eppo alles uitlegt met suikerklontjes", "dat zij bijna niets opschrijft", "het kladblok"),
   e('jaap_roorda', 'eppo', 'friends', "sponsor en bakker", "trainer", "jarenlang", "gul", "dat Eppo koeken houdt", "dat Jaap koeken brengt in de pauze", "de koeken in de pauze"),
+  // Hogeland en Veenkoloniën (29-11, #1382)
+  e('boer_foppe', 'ypie', 'neighbours', "weerboer", "buurboer", "jarenlang", "droog", "dat Ypie weet wanneer het hooi eraf moet", "dat Foppe alles met het weer beantwoordt", "het weerbericht voor het hooi"),
+  e('eelko', 'boer_foppe', 'work', "loonwerker", "weerboer", "jarenlang", "vrolijk", "dat Foppe weet wanneer er gemaaid mag worden", "dat Eelko elke machine een naam geeft", "de maaier Gerrit"),
+  e('mintje', 'eelko', 'acquaintance', "bietenkoningin", "loonwerker", "jarenlang", "warm", "dat Eelko elk jaar de tent komt opzetten", "dat Mintje het Oogstfeest regelt", "het Oogstfeest"),
+  e('marten', 'albert_teuben', 'work', "scheidsrechter", "voorzitter", "dertig jaar", "droog", "dat Albert het scorebord verschuift", "dat Marten meestal niets ziet", "het scorebord"),
+  e('harmke', 'eppo', 'acquaintance', "caféhoudster", "trainer", "jarenlang", "plagerig", "dat Eppo alleen ja goed zo zegt", "dat Harmke het team opgeeft voor toernooien", "het terras na afloop"),
+  e('jantina', 'harmke', 'friends', "voorzitter van het torencomité", "caféhoudster", "jarenlang", "warm", "dat Harmke het nieuws uit Bedum doorvertelt", "dat Jantina de hele dag onder het bord staat", "de boete voor de toren"),
+  e('jurrien', 'anita', 'acquaintance', "bietenbaas", "de nieuwe boerin", "H14", "droog", "dat Tessa het kanaal ook mooi vindt", "dat Jurrien tonnen telt", "de weegbrug aan het kanaal"),
+  e('gea', 'berend', 'acquaintance', "terreinbeheerder", "re-enactor", "H14", "bits", "dat Berend kartonnen kanonnen op de middenstip zet", "dat Gea de sleutel van het veld heeft", "het dorpsveld van Ter Apel"),
   e('ypie', 'boer_hindrik', 'neighbours', "buurboer", "buurboer", "jarenlang", "nuchter", "dat Hindrik het erf niet meer alleen doet", "dat Ypie al een week meemelkt", "het hek tussen de erven"),
   e('ypie', 'anita', 'neighbours', "buurboer", "de nieuwe boerin naast hem", "H5", "droog, behulpzaam", "dat Tessa de koeien begrijpt", "dat Ypie de grenzen wijst", "de geleende trekker"),
   e('notaris', 'tante_aaltje', 'work', "notaris", "cliënt die alles twee keer onderstreept", "N5.2", "plechtig, vriendelijk", "dat Aaltje alles in een map heeft", "dat de notaris elke akte voorleest", "de akte van Zeldenrust"),
@@ -153,4 +162,10 @@ export const RELATION_LIST = [
   e('hilda', 'tammo', 'acquaintance', "hoofdagent die bonnen schrijft", "de eigenaar van de rode auto", "H2", "plechtig", "dat Tammo overal parkeert", "dat Hilda alles in artikelen zegt", "de parkeerbon"),
   e('joost', 'buurman', 'acquaintance', "agent met helm", "buurman met duiven", "H5", "komisch", "dat Veldkamp duiven heeft", "dat Joost steeds te laat is", "de duif op de helm"),
   e('tjeerd', 'tammo', 'acquaintance', "wijkagent die niks zag", "een van de twee Stadjers in het zwart", "H10", "warm, stil", "dat Tammo en Tessa de Stadjers zijn", "dat Tjeerd de andere kant op kijkt", "de nacht op de dijk"),
+  // gebied stad (#1383, 29-11)
+  e('koos_zijlema', 'sjabbe', 'friends', "visboer", "pandhouder", "jarenlang", "droog, wederzijds zwijgzaam", "dat Sjabbe niets vraagt", "dat Koos alles weet", "wie de standplaatsen koopt"),
+  e('hidde_stelling', 'tammo', 'mentor', "fietsenmaker", "zijn eerste klant", "Tammo was acht", "geduldig, filosofisch", "dat Tammo eindelijk luistert", "dat Hidde zijn eerste fiets maakte", "de kromme trapper"),
+  e('floris_veltman', 'sjoerd', 'colleagues', "voorzitter borrelcommissie", "Kiezelcommissie", "de Kiezelweek", "plechtig, collegiaal", "dat Sjoerd de eierballen aanraadt", "dat Floris notuleert", "de borrel op de dag van de Snackprijs"),
+  e('mevrouw_boelens', 'anita', 'work', "conciërge", "aanvrager van een affiche", "H3", "streng maar eerlijk", "dat Tessa een stempel nodig heeft", "dat Boelens de orde bewaakt", "het affiche naast dat van Us Mem Snacks"),
+  e('mevrouw_wiersma', 'tammo', 'neighbours', "buurvrouw van de tiende", "buurman van de elfde", "sinds de verhuisdag", "droog, nauwkeurig", "dat Tammo en Tessa dichter bij elkaar zitten", "dat Wiersma alles meet", "de afstand op de deken"),
 ];

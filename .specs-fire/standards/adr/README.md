@@ -105,3 +105,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0054](0054-claude-api-voor-ontwikkelcontrole.md) | Claude-API voor ontwikkelcontrole: eigen sleutel, harde grens, nooit in het spel | besloten |
 | [0055](0055-anonieme-paginatelling-webversie.md) | Anonieme paginatelling (GoatCounter-pixel) voor alleen de webversie, uit te zetten | besloten |
 | [0056](0056-meldlink-naar-github-issues.md) | Meld-link naar GitHub-Issues: vaste URL zonder spelergegevens, opent in de browser | besloten |
+| [0057](0057-geweld-en-bloed-buiten-pvp.md) | Geweld en bloed buiten PvP, achter een schakelaar | besloten |

@@ -26,7 +26,7 @@ import { lineVoiceFor, NARRATOR } from './linevoice.js';
 import {
   setMissionHooks, setNextMission, isMissionActive, isMissionCompleted, markMissionCompleted, getMissionDefs,
   unmetRequirement, requirementMet, requirementPlace, isNight, setMissionProgress, getMissionProgress, missionDebug,
-  activeMissionIndex, failActiveMission, rideFirst,
+  activeMissionIndex, failActiveMission, cancelActiveMission, rideFirst,
 } from './missions.js';
 import { getShopVisits, getShopsForRender, grantStoryItem, shopEntryOf } from './shops.js';
 import { shopSpot } from './shopentry.js';
@@ -46,6 +46,7 @@ import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { getSideJobList } from './sidejobs.js';
 import { sideJobPlek } from './bijbaananker.js';
 import { applySwitchHook } from './karakterbonus.js';
+import { stepPay } from './story_pay.js';
 import { getGaragesForRender } from './garages.js';
 import { inHomeFlat, getHomeForRender, flatStage, homeSpawnPoint, setVerhaalThuisBron, stepOutForCutscene, backUpAfterCutscene } from './home.js';
 import { stepPlaysAtHome } from './spawnbinnen.js';
@@ -77,6 +78,8 @@ import { openingBlockers, groepInSpel, openingIsNext, openingActEnd, openingFini
 import { updateStoryTalk, stopTalk, playTalk } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
+import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
+import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
 import { makeReisGoals, reisPlace } from './storyreis.js';
 import { getVoetbalTelling } from './football_count.js';
@@ -114,10 +117,7 @@ const LEAD_AFTER_SCENE = 2.5;
 const SAY_AFTER_LEAD = 7;
 const GUIDE_EVERY = 2.5;
 const REMIND_AFTER = 300;
-const SKIP_OFFER_S = 30;
-const SKIP_SHARE = 0.5;
-const GATED_SKIP_S = 90;
-const STUCK_SKIP_S = 360;
+// de regels voor overslaan staan zuiver in storyskip.js (SKIP_*, 29-11)
 const HOME_SCENE_AFTER = 2.5;
 const NIGHT_HOUR = 23.9;
 const SWAP_FADE = 0.45;
@@ -138,7 +138,7 @@ function freshState() {
 }
 
 function freshRuntime() {
-  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [] };
+  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [] };
 }
 
 const STORY_VALID = { ttl: 300, step: true };
@@ -251,7 +251,7 @@ const GOALS = {
   },
   sideJob: {
     begin: (st, b) => { b.rounds = jobRounds(st); },
-    met: (st, b) => jobRounds(st) > (b.rounds ?? Infinity),
+    met: (st, b) => jobRounds(st) >= (b.rounds ?? Infinity) + Math.max(1, Math.floor(st.goal.rounds || 1)),   // goal.rounds: dat aantal rondes achter elkaar (40-uurbrief 29-11)
     place: (st) => { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); return j ? sideJobPlek(j) : null; },
   },
   // waiting for the dark happens at home; a step with a homeScene (k-nacht) plays it first
@@ -275,7 +275,7 @@ const GOALS = {
     place: () => nearest(getPadelSpotsForRender(), hoofdspeler(world)),
   },
   // Loopbaanhoofdstukken (H6, H7, H8, H10; docs/verhaal/nieuw/09-script-u40-loopbanen.md): een dienst. Eerst naar de plek (st.goal.at, de scene
-  // st.goal.scene speelt bij aankomst), dan `n` rondes van de bijbaan `job` (of `n` treinritten, wedstrijden of trainingen: goal.telling),
+  // st.goal.scene speelt bij aankomst), dan `rounds` rondes van de bijbaan `job` (of `rounds` treinritten, wedstrijden of trainingen: goal.telling),
   // dan het rangmoment (st.goal.rang, een scene) en de stap is af. De teller begint bij aankomst: rondes van daarvoor tellen niet mee.
   // Samen spelen: de stap is per speler (#429); de rondes tellen in de eigen bijbaan van deze speler.
   dienst: {
@@ -294,7 +294,7 @@ const GOALS = {
         return false;
       }
       if (b.phase === 'werk') {
-        if (dienstTelling(st) - b.base < (g.n || 1)) return false;
+        if (dienstTelling(st) - b.base < Math.max(1, Math.floor(g.rounds || 1))) return false;
         b.phase = 'klaar';
         if (g.rang && !busy) dienstScene(g.rang);
         return false;
@@ -420,6 +420,9 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   if (!skipped) noteStepCleared(step.id);
   rt.skipUntil = -1;
   if (step.unlocks) state.flags.add(step.unlocks);
+  // een activiteit met betaling (story_pay.js STEP_PAY of `pay`) betaalt één keer bij het afronden; per speler (eigen voortgang), een overgeslagen stap betaalt niet
+  const stepEuro = stepPay(step);
+  if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
   if (!quiet && step.kind === 'activity' && step.done) {
     // "Even onderduiken": the scene and text of the option the player picked
@@ -477,7 +480,7 @@ function refreshGuide() {
     // a requirement that stays unmet (no money, the rental boat sank) also makes the step skippable
     rt.gate = gate;
     rt.gatedSince = gate ? (rt.gatedSince >= 0 ? rt.gatedSince : world.time) : -1;
-    if (gate && world.time - rt.gatedSince > GATED_SKIP_S && !rt.gateOffered) { rt.gateOffered = true; rt.skipUntil = world.time + SKIP_OFFER_S; }
+    if (gate && world.time - rt.gatedSince > SKIP_GATED_S && !rt.gateOffered) { rt.gateOffered = true; rt.skipUntil = world.time + SKIP_OFFER_S; }
     // the player picked another mission meanwhile: arm this one again once they are at its start
     const start = hoofdspeler(world);
     if (!gate && def && !goalIsMission() && Math.hypot(def.start.x - start.x, def.start.y - start.y) < 40) setNextMission(world, missionIdx(step));
@@ -1253,36 +1256,58 @@ function flash() {
 // (a running story mission too: it is aborted first). force: the dev panel
 // and the story test.
 function skipEarned(step) {
-  if ((state.fails[step.id] || 0) >= 1) return true;
-  if (rt.gatedSince >= 0 && world.time - rt.gatedSince > GATED_SKIP_S) return true;
-  if (isMissionActive()) return rt.runT > STUCK_SKIP_S;
-  return step.kind === 'activity' && world.time - rt.enteredAt > REMIND_AFTER;
+  return skipEarnedBy({
+    fails: state.fails[step.id] || 0,
+    gatedFor: rt.gatedSince >= 0 ? world.time - rt.gatedSince : -1,
+    idleFor: isMissionActive() ? rt.runT : world.time - rt.enteredAt,
+    relaxed: getDifficultyLevel() === 'ontspannen' || storyModeOn(),
+  });
 }
+
+// Wat een overslag altijd tegenhoudt (storyskip.js): een stap met noSkip, een film, een gast in de missie van de gastheer.
+const skipBlocked = (step) => skipBlockers(step, { cinematic: isCinematicActive(), clientInHostMission: world.coopRole === 'client' && isMissionActive() });
 
 export function canSkipCurrent({ force = false } = {}) {
   const step = rt.cur;
   if (!step || step.end) return false;
+  if (skipBlockers(step, {}).length) return false;   // noSkip geldt ook voor de ontwikkelaarsknop
   if (isMissionActive() && !(step.kind === 'mission' && activeMissionIndex() === missionIdx(step))) return false;
+  if (!force && skipBlocked(step).length) return false;
   return force || skipEarned(step);
 }
 
 function skipOffered() {
   const step = rt.cur;
   if (!step || step.end || isMissionActive()) return false;
-  return skipEarned(step);
+  return skipEarned(step) && canSkipCurrent();
 }
 
-export function skipCurrent({ force = false } = {}) {
+// De bevestiging voor het menu en het scherm (storyskip.js skipExplain): wat je mist. null als er niets over te slaan valt.
+export function getSkipPlan() {
   const step = rt.cur;
+  if (!step || step.end || !canSkipCurrent()) return null;
+  const def = step.kind === 'mission' ? getMissionDefs()[missionIdx(step)] : null;
+  const won = step.kind === 'mission' && isMissionCompleted(missionIdx(step)) && !state.skipped.has(step.id);
+  const pay = step.kind === 'mission' ? skipPay((def && def.reward) || step.reward || 0, won) : 0;
+  return { id: step.id, kind: step.kind, pay, ...skipExplain(step, { pay }) };
+}
+
+// force: de ontwikkelaarsknop en de verhaaltest (geen bevestiging). Anders vraagt de speler het zelf, na een bevestiging in de
+// UI (menu: spelbevestig.js; scherm: twee keer O): `confirmed` moet dan waar zijn. Een lopende missie wordt eerst gestopt
+// (geen mislukking, geen Sikkom-kaart). Samen spelen: alleen het eigen verhaal van wie het doet verandert.
+export function skipCurrent({ force = false, confirmed = false } = {}) {
+  const step = rt.cur;
+  if (!force && !confirmed) return false;
   if (!canSkipCurrent({ force })) return false;
-  if (isMissionActive() && !failActiveMission(world, 'Missie overgeslagen', 'Overgeslagen')) return false;
+  if (isMissionActive() && !cancelActiveMission(world)) return false;
   if (step.kind === 'mission') {
     const i = missionIdx(step);
     const def = getMissionDefs()[i];
-    const pay = Math.round(((def && def.reward) || step.reward || 0) * SKIP_SHARE / 5) * 5;
+    const won = isMissionCompleted(i) && !state.skipped.has(step.id);
+    const pay = skipPay((def && def.reward) || step.reward || 0, won);
     world.money += pay;
     markMissionCompleted(world, i);
-    world.addMessage(`${step.id} overgeslagen. Verder met het verhaal (+€${pay})`, 4);
+    world.addMessage(`${step.id} overgeslagen. Verder met het verhaal${pay ? ` (+€${pay})` : ''}`, 4);
   } else {
     applyWaive(step);
     world.addMessage(`Overgeslagen: ${step.title}`, 3.5);
@@ -1306,8 +1331,14 @@ function initSkipUi() {
   root.hidden = true;
   root.innerHTML = '<button type="button"><span class="hud-key">O</span><span class="ss-label"></span></button>';
   document.body.appendChild(root);
-  root.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); skipCurrent(); });
+  root.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); pressSkipHud(); });
   els = { root };
+}
+
+// Op het scherm: de eerste druk op O vraagt het, de tweede (binnen 8 seconden) slaat over. Zo gaat het nooit per ongeluk.
+function pressSkipHud() {
+  if (rt.skipAskUntil > world.time) { rt.skipAskUntil = -1; skipCurrent({ confirmed: true }); return; }
+  rt.skipAskUntil = world.time + 8;
 }
 
 function hideSkip() {
@@ -1319,12 +1350,13 @@ function updateSkipUi() {
   if (!els) return;
   const show = rt.skipUntil > world.time && skipOffered() && !world.pigeonMode;
   if (show) {
-    const label = rt.cur && rt.cur.kind === 'activity' ? 'Sla deze stap over, verder met het verhaal' : 'Sla deze missie over, verder met het verhaal';
+    const plan = rt.skipAskUntil > world.time ? getSkipPlan() : null;
+    const label = plan ? `Zeker weten? Je krijgt ${plan.pay ? '€' + plan.pay + ' (de helft)' : 'niets'} en mist de rest. Druk nog eens op O` : rt.cur && rt.cur.kind === 'activity' ? 'Sla deze stap over, verder met het verhaal' : 'Sla deze missie over, verder met het verhaal';
     const el = els.root.querySelector('.ss-label');
     if (el.textContent !== label) el.textContent = label;
   }
   if (els.root.hidden === show) { els.root.hidden = !show; document.body.classList.toggle('story-skip-on', show); }
-  if (show && world.input.wasPressed('o')) { world.input.consume('o'); skipCurrent(); }
+  if (show && world.input.wasPressed('o')) { world.input.consume('o'); pressSkipHud(); }
 }
 
 // --- mission hooks ------------------------------------------------------------------------
@@ -1349,6 +1381,8 @@ function onFailed(w, i) {
   if (!step || step.end || step.kind !== 'mission' || missionIdx(step) !== i) return;
   state.fails[step.id] = (state.fails[step.id] || 0) + 1;
   rt.skipUntil = w.time + SKIP_OFFER_S;
+  // vastgelopen? na de tweede mislukking wijst een melding de weg naar de overslag (Overzicht, Vastgelopen?)
+  if (state.fails[step.id] === 2) w.addMessage('Zit je vast? Open het menu, Overzicht: onder Vastgelopen? kun je deze missie overslaan.', 6);
   // hulp aanbieden na twee mislukkingen (#215): even na het mislukscherm
   rt.helpOffer = { at: w.time + 4, id: step.id };
 }
@@ -1674,6 +1708,7 @@ export function getStoryView() {
   return {
     end: false, id: step.id, part: step.part, partTitle: PARTS[step.part].title, kind: step.kind, title: step.title,
     lead: step.lead ? `${who(step.lead[0])}: ${step.lead[1]}` : '', canSkip: canSkipCurrent(), fails: state.fails[step.id] || 0,
+    skipPlan: canSkipCurrent() ? getSkipPlan() : null,
     skipLabel: step.kind === 'mission' ? 'Sla deze missie over, verder met het verhaal' : 'Sla deze stap over, verder met het verhaal',
     done, total: avail.length,
   };
@@ -1787,7 +1822,7 @@ export const storyApi = {
   clues: () => getStoryCluesByPart(),
   jump: (id, opts) => devJumpTo(id, opts),
   complete: devCompleteStep,
-  skip: (force) => skipCurrent({ force: !!force }),
+  skip: (force) => skipCurrent({ force: !!force, confirmed: true }),
   canSkip: () => canSkipCurrent(),
   win: () => missionDebug.win(world),
   lose: () => missionDebug.lose(world),

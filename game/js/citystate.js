@@ -33,6 +33,34 @@ export const VERANDERINGEN = [
   { id: 'taxi_standplaats', soort: 'bord', trigger: { loopbaan: { vak: 'taxi', niveau: 2 } }, kanaal: 'telefoon', van: 'de taxicentrale',
     aankondiging: 'Berichtje: "Je rijdt zoveel dat we je een eigen standplaats geven. Morgen staat het bord er."',
     dressing: { prop: 'bord', plek: 'taxistandplaats', tekst: 'Reserve voor Tammo' }, dagboek: 'Er is een taxistandplaats met je naam, omdat je veel hebt gereden.' },
+  // Stadsreacties 29-11 (#1371): meer dressing, bevolking en zinnen die tonen wat de speler deed. Elke naam is al ingeleid (dayroutine.js NAME_INTRO).
+  { id: 'winkelnaam_fietsen', soort: 'bord', trigger: { naStap: 'M05' }, kanaal: 'krant', van: 'het buurtkrantje',
+    aankondiging: 'In het buurtkrantje: "De fietsenwinkel krijgt volgende week een nieuwe naam: Fietsen De Zachte Band. De eigenaar zegt dat hij er eindelijk eerlijk over is."',
+    dressing: { prop: 'bord', plek: 'fietsenwinkel', tekst: 'Fietsen De Zachte Band' }, dagboek: 'De fietsenwinkel heet nu De Zachte Band, sinds de fietsrace.' },
+  { id: 'poster_kiezelweek', soort: 'poster', trigger: { naStap: 'h3-kiezelweek' }, kanaal: 'krant', van: 'het buurtkrantje',
+    aankondiging: 'In het buurtkrantje: "Vijf jaar na de Kiezelweek hangt er een poster op het Academiegebouw: wie weet er nog wie de pen hield?"',
+    dressing: { prop: 'poster', plek: 'academiegebouw', tekst: 'Kiezelweek: wie hield de pen?' }, dagboek: 'Op het Academiegebouw hangt een poster over de Kiezelweek, omdat jij hem herbeleefde.' },
+  { id: 'buurtfeest_paddepoel', soort: 'bevolking', trigger: { naStap: 'h3-bert' }, kanaal: 'bord', van: 'de buurtcommissie',
+    aankondiging: 'Een bord bij de flat: "Zaterdag buurtfeest op het plein. Neem een stoel mee en een verhaal."',
+    dressing: { bevolking: 'buurtfeest', plek: 'flatplein', tekst: 'Buurtfeest' }, dagboek: 'Er is buurtfeest op het plein bij de flat, omdat de buurt je ging kennen.' },
+  { id: 'kraam_soep_vismarkt', soort: 'kraam', trigger: { naStap: 'N3' }, kanaal: 'kaartje', van: 'Beppe',
+    aankondiging: 'Een kaartje van Beppe: "Er staat volgende week een soepkraam op de Vismarkt. Niet van mij, maar wel naar mijn recept."',
+    dressing: { prop: 'kraam', plek: 'vismarkt', tekst: 'Soep van de week' }, dagboek: 'Op de Vismarkt staat een soepkraam, omdat je bij Beppe at.' },
+  { id: 'kraam_eieren_warffum', soort: 'kraam', trigger: { naStap: 'M09' }, kanaal: 'telefoon', van: 'Geesje',
+    aankondiging: 'Berichtje van Geesje: "Op het kerkplein staat zaterdag een eierkraam. Heel aankomen is nu ook een bordje."',
+    dressing: { prop: 'kraam', plek: 'warffum_kerkplein', tekst: 'Heel aankomen: verse eieren' }, dagboek: 'In Warffum staat een eierkraam, sinds je Geesjes eieren bracht.' },
+  { id: 'extra_bus_winsum', soort: 'bevolking', trigger: { naStap: 'D1' }, kanaal: 'bord', van: 'de buscentrale',
+    aankondiging: 'Een bord bij de halte: "Op vrijdag rijdt er een extra bus naar Winsum, op verzoek van Dries Oltmans en een mevrouw die niet te laat is."',
+    dressing: { bevolking: 'extra_bus', plek: 'bushalte', tekst: 'Extra bus Winsum' }, dagboek: 'Er rijdt een extra bus naar Winsum, sinds je met Dries meereed.' },
+  { id: 'zin_veldkamp_duiven', soort: 'zin', trigger: { naStap: 'h3-bert' }, kanaal: 'kaartje', van: 'Auke Veldkamp, de buur',
+    aankondiging: 'Een kaartje onder je deur: "Bert zegt dat jij zijn duiven kent. Ik heb niets gezegd, hoor."',
+    dressing: { zin: { wie: 'Meneer Veldkamp', tekst: 'Bert zegt dat jij zijn duiven kent. Ik heb niets gezegd.' } }, dagboek: 'Veldkamp zegt het tegen iedereen: jij kent de duiven van Bert.' },
+  { id: 'poster_bezorgd', soort: 'poster', trigger: { loopbaan: { vak: 'bezorg', niveau: 2 } }, kanaal: 'krant', van: 'het buurtkrantje',
+    aankondiging: 'In het buurtkrantje: "Bezorgd in Grunn: snel, vriendelijk en soms nat. Binnenkort een poster bij de kiosk."',
+    dressing: { prop: 'poster', plek: 'kiosk_paddepoel', tekst: 'Bezorgd in Grunn' }, dagboek: 'Bij de kiosk hangt een poster over bezorgen, omdat je veel bracht.' },
+  { id: 'zin_buschauffeurs', soort: 'zin', trigger: { loopbaan: { vak: 'bus', niveau: 2 } }, kanaal: 'telefoon', van: 'de buscentrale',
+    aankondiging: 'Berichtje van de buscentrale: "De chauffeurs groeten je vanaf morgen op de halte. Dat is geen regel, dat is gewoonte."',
+    dressing: { zin: { wie: 'een buschauffeur', tekst: 'Moi, collega. Je rijdt netjes.' } }, dagboek: 'Buschauffeurs groeten je, omdat je de bus nam en nam.' },
   // De thuisstanden (2 tot 4; stand 1 is de kale flat en altijd er). De voorwaarden zijn een voorstel: het stappenmodel (fase 1) bepaalt de echte.
   { id: 'thuis_2', soort: 'thuis', trigger: { een: [{ loopbaan: { vak: 'taxi', niveau: 2 } }, { loopbaan: { vak: 'bezorg', niveau: 2 } }, { loopbaan: { vak: 'landbouw', niveau: 2 } }, { naStap: 'N4' }] },
     kanaal: 'telefoon', van: 'Beppe',
@@ -117,6 +145,11 @@ export function checkStad(raw, ctx = {}) {
 export function zichtbareDressing(raw) {
   const st = readStad(raw);
   return VERANDERINGEN.filter((v) => v.id in st.doorgevoerd && v.dressing && !v.dressing.thuis).map((v) => ({ id: v.id, soort: v.soort, ...v.dressing }));
+}
+// De NPC-zinnen die door een doorgevoerde verandering te horen zijn (per speler; alleen data, de bevolking spreekt ze lokaal uit).
+export function stadZinnen(raw) {
+  const st = readStad(raw);
+  return VERANDERINGEN.filter((v) => v.id in st.doorgevoerd && v.dressing && v.dressing.zin).map((v) => ({ id: v.id, ...v.dressing.zin }));
 }
 // De regels voor het dagboek: wat is aangekondigd en wat al te zien is, in de volgorde van de lijst.
 export function stadDagboek(raw) {

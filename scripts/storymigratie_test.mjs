@@ -1,6 +1,7 @@
 // Migratie van de nieuwe stappen N1 tot en met N12 (ronde 4 en 5): een oude save kent ze niet. Een oude save voorbij het invoegpunt herhaalt ze niet
 // (een latere missie is gehaald, dus ze tellen als gedaan, zonder beloning), een oude save ervoor krijgt ze te spelen; missie-ID's en volgorde
 // blijven stabiel; de stappen geven geen geld of vlaggen. node scripts/storymigratie_test.mjs
+import { SKIP_HOGELAND, HOGELAND_NIEUW } from './lib/hogeland_nieuw.mjs';
 import { STEPS, ADDED_STEPS, nextStoryStep, stepDone, missionIndexOf, passedBetweenSteps } from '../game/js/storyarc.js';
 import { milestoneFlagsForDone } from '../game/js/storymilestones.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
@@ -25,7 +26,7 @@ const saveTot = (laatste) => {
   const passed = new Set([...done].map((id) => STEPS.find((s) => s.id === id)).filter((s) => s && s.kind === 'mission').map((s) => missionIndexOf(s.mission)));
   return { done, mp: (i) => passed.has(i) };
 };
-const huidige = (laatste, extra = []) => { const s = saveTot(laatste); for (const id of extra) s.done.add(id); return nextStoryStep((id) => s.done.has(id), s.mp, () => false); };
+const huidige = (laatste, extra = []) => { const s = saveTot(laatste); for (const id of extra) s.done.add(id); return nextStoryStep((id) => s.done.has(id), s.mp, () => false, SKIP_HOGELAND); };
 
 ok(huidige('M02').id === 'N1', 'een oude save vóór M03 krijgt de nieuwe stappen te spelen (eerst N1)', huidige('M02').id);
 ok(huidige('M03').id === 'h3-omroeper', 'een oude save voorbij M03 herhaalt N1 tot en met N4 niet (de nieuwe H3-stappen volgen)', huidige('M03').id);

@@ -30,6 +30,7 @@ import { densify, hullShellRich, boatFinish, outboardRich } from './vehicle_boat
 import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSteerParts, mopedGripSpec, scooterWheelRich } from './vehicle_scooter.js';
 import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheelRich, bikeCrankParts, bikeGripSpec, bikeStijlNaam, bikeLean, bikeHipX, bikeHipY, bikeExtras, BIKE_BB } from './vehicle_bike.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel } from './vehicle_farm.js';
+import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
 
 // Low-poly vehicles. Group origin = vehicle centre at ground level (y=0),
@@ -3136,34 +3137,49 @@ export function policeFlash(time, id = 0) {
   return phase < 0.5 ? 1 : -1;
 }
 
-// Orange turn-signal lamps at the four corners, made the first time a car
-// blinks and then only shown or hidden (hazards: all four, a signal: one side).
-const IND_GEO = markShared(new THREE.BoxGeometry(0.2, 0.11, 0.16));
-const IND_GEO_SMALL = markShared(new THREE.BoxGeometry(0.07, 0.05, 0.06));
-const IND_GEO_TINY = markShared(new THREE.BoxGeometry(0.045, 0.04, 0.045));
+// Orange turn-signal lamps at the four corners, made the first time a car blinks and then only shown or hidden (hazards: all four,
+// a signal: one side). The spots come from vehicle/indicatoranchors.js: a table per body class, measured against the drawn hull
+// (a bicycle gets two tiny lamps on the handlebar ends, a scooter or motorbike small lamps on the bars and at the tail).
 const IND_MAT = markShared(new THREE.MeshBasicMaterial({ color: 0xff9a1a }));
+const IND_GEOS = new Map();
+const indGeo = (maat) => {
+  const k = maat.join('|');
+  let g = IND_GEOS.get(k);
+  if (!g) { g = markShared(new THREE.BoxGeometry(maat[0], maat[1], maat[2])); IND_GEOS.set(k, g); }
+  return g;
+};
 const IND_PERIOD = 0.62;
+function indicatorAnchors(mesh, v) {
+  const cls = indicatorClass(v);
+  const wheels = mesh.userData.wheels || [];
+  const own = mesh.userData.indLamps || [];
+  const rear = mesh.userData.busRear;
+  const skipBase = (o) => wheels.includes(o) || own.includes(o) || (typeof o.name === 'string' && o.name.startsWith('lod')) || o === mesh.userData.riderMesh;
+  if (cls === 'bicycle' || cls === 'scooter' || cls === 'motorbike') {
+    const tris = bodyTriangles(mesh, (o) => skipBase(o) || (o.isGroup && !o.isMesh));
+    const two = solveTwoWheeler(tris, cls, mesh.userData.riderGrip);
+    return (two.length ? two : fallbackAnchors(cls, v.model)).map((a) => ({ ...a, parent: mesh }));
+  }
+  const out = [];
+  const front = bodyTriangles(mesh, (o) => skipBase(o) || o === rear);
+  for (const a of solveEnd(front, cls, 1) || []) out.push({ ...a, parent: mesh });
+  if (rear) { // de gelede bus: de achterlichten zitten aan het achterste deel dat meedraait
+    for (const a of solveEnd(bodyTriangles(rear, skipBase), cls, -1) || []) out.push({ ...a, parent: rear });
+  } else for (const a of solveEnd(front, cls, -1) || []) out.push({ ...a, parent: mesh });
+  return out.length ? out : fallbackAnchors(cls, v.model).map((a) => ({ ...a, parent: mesh }));
+}
 export function updateIndicatorLamps(mesh, v, time) {
   let lamps = mesh.userData.indLamps;
   if (!lamps) {
     if (!v.indicator) return;
-    const m = v.model || {};
-    const len = m.len || 4, wid = m.wid || 1.7;
-    const two = !!(v.isBike && !m.motorbike);
-    const bike = !!(m.motorbike || v.isBike || v.isScooter);
     lamps = [];
-    // a bicycle gets two tiny lamps on the handlebar ends (like the stuurlampjes on a modern fiets),
-    // a scooter or motorbike small lamps on the bars and at the tail, a car blocks at the corners
-    const spots = [];
-    if (two) for (const side of [-1, 1]) spots.push([0.22, 1.02, side * 0.3, side]);
-    else if (bike) for (const side of [-1, 1]) { spots.push([len * 0.3, 0.95, side * 0.3, side]); spots.push([-len / 2 + 0.1, 0.7, side * 0.12, side]); }
-    else for (const side of [-1, 1]) for (const end of [1, -1]) spots.push([end * (len / 2 + 0.01), m.van ? 0.95 : 0.66, side * (wid / 2 - 0.16), side]);
-    for (const [x, y, z, side] of spots) {
-      const l = new THREE.Mesh(two ? IND_GEO_TINY : bike ? IND_GEO_SMALL : IND_GEO, IND_MAT);
-      l.position.set(x, y, z);
+    for (const a of indicatorAnchors(mesh, v)) {
+      const l = new THREE.Mesh(indGeo(a.maat), IND_MAT);
+      l.position.set(a.x, a.y, a.z);
       l.visible = false;
-      l.userData.side = side;
-      mesh.add(l);
+      l.userData.side = a.side;
+      l.userData.end = a.end;
+      a.parent.add(l);
       lamps.push(l);
     }
     mesh.userData.indLamps = lamps;

@@ -73,7 +73,9 @@ function segmentDoos(cijfer, seg, h, w, dik) {
 // De meter (taxameter) bovenop het dashboard, naar de passagier gedraaid: een behuizing met een scherm van vier cijfers
 // van zeven segmenten (groep 1: onverlicht en altijd leesbaar), een komma en een euroteken. De cijferdozen staan voor
 // elke stand in dezelfde volgorde: cijfer 0..3, segment a..g, zodat ritcabine3d.js alleen de kleur van een segment hoeft te zetten.
-export const METER = { x: 0.58, y: 1.0, z: 0.0, draai: 0.55 };
+// de meter staat op de bovenkant van het dashboard (x 0,70 tot 0,96, bovenkant 0,905; taxi-interieur 29-11: hij hing eerst op x 0,58 voor de rand
+// in de lucht): de behuizing is 0,13 hoog, dus het middelpunt ligt 0,065 boven de bovenkant
+export const METER = { x: 0.8, y: 0.97, z: 0.0, draai: 0.55 };
 export function meterDelen() {
   const { x, y, z, draai } = METER, c = Math.cos(draai), s = Math.sin(draai);
   // lokale meterassen: lx = diepte (naar achteren is het scherm), ly omhoog, lz dwars; draai om y
@@ -128,7 +130,7 @@ function chauffeurDelen(sx, sz, stuur, handen) {
   out.push(staaf([sx + 0.2, zit + 0.66, sz - 0.1], [sx + 0.2, zit + 0.1, sz + 0.12], 0.03, 0x1b1d20)); // gordel
   out.push(doos([sx + 0.0, zit + 0.78, sz], [0.2, 0.22, 0.2], HUID));                  // hoofd
   out.push(doos([sx - 0.06, zit + 0.86, sz], [0.1, 0.1, 0.22], 0x5a3a22));               // haar achter de pet
-  out.push(doos([sx + 0.11, zit + 0.76, sz + 0.1], [0.05, 0.05, 0.03], 0x1b1d20), doos([sx + 0.11, zit + 0.76, sz - 0.1], [0.05, 0.05, 0.03], 0x1b1d20)); // ogen
+  out.push(doos([sx + 0.095, zit + 0.76, sz + 0.1], [0.02, 0.05, 0.04], 0x1b1d20), doos([sx + 0.095, zit + 0.76, sz - 0.1], [0.02, 0.05, 0.04], 0x1b1d20)); // ogen: plat tegen het gezicht (hoofd tot x + 0,10)
   out.push(doos([sx + 0.12, zit + 0.72, sz], [0.06, 0.07, 0.05], 0xc7967a));             // neus
   for (const e of [-1, 1]) out.push(doos([sx - 0.02, zit + 0.76, sz + e * 0.11], [0.04, 0.07, 0.03], 0xc7967a)); // oren
   out.push(doos([sx - 0.02, zit + 0.92, sz], [0.24, 0.07, 0.24], PET), doos([sx + 0.13, zit + 0.9, sz], [0.1, 0.03, 0.2], PET)); // pet met klep
@@ -138,7 +140,7 @@ function chauffeurDelen(sx, sz, stuur, handen) {
     out.push(staaf([(schouder[0] + hand[0]) / 2 + 0.02, (schouder[1] + hand[1]) / 2 - 0.08, (schouder[2] + hand[2]) / 2], hand, 0.07, TRUI));
     handen.push(doos(hand, [0.07, 0.07, 0.07], HUID)); // de handen draaien met het stuur mee
     out.push(staaf([sx + 0.1, zit + 0.12, sz + s * 0.12], [sx + 0.5, zit + 0.08, sz + s * 0.14], 0.14, BROEK)); // dijen en onderbenen
-    out.push(staaf([sx + 0.5, zit + 0.08, sz + s * 0.14], [sx + 0.55, zit - 0.22, sz + s * 0.14], 0.11, BROEK));
+    out.push(staaf([sx + 0.5, zit + 0.08, sz + s * 0.14], [sx + 0.55, zit - 0.14, sz + s * 0.14], 0.11, BROEK)); // de voeten rusten op de vloer (bovenkant 0,32), niet erdoor
   }
   return out;
 }

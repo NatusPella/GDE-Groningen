@@ -183,7 +183,8 @@ ok(!/ruis/.test(html), 'de geheime zender staat nog niet in de lijst');
 const radio = read('game/js/radio.js'); const audioRadio = read('game/js/audio/radio.js'); const pm = read('game/js/pausemenu.js');
 ok(/nk === 'next'\) stepChannel\(1\)/.test(radio) && /shift: w\.input\.isDown\('shift'\)/.test(radio), 'Shift+N kiest de volgende zender (radiocontrol.js createNKey)');
 ok(/radioChannel: 'gde-radio-zender'/.test(read('game/js/storagekeys.js')), 'de keuze heeft een eigen opslagsleutel');
-ok(/channelTracks\(z, tracks\)/.test(audioRadio) && /recentIds\(gmusicLog/.test(audioRadio), 'audio/radio.js draait uit de pool van de zender met de minutenregel');
+const switchSrc = read('game/js/radioswitch.js');
+ok(/pickChannelTrack\(\{ channelId: radioChannelId/.test(audioRadio) && /log: gmusicLog/.test(audioRadio) && /channelTracks\(z, tracks\)/.test(switchSrc) && /recentIds\(log/.test(switchSrc), 'audio/radio.js draait uit de pool van de zender met de minutenregel (radioswitch.js)');
 ok(/data-channels-wrap/.test(pm) && /selectChannel\(chRow\.dataset\.channel/.test(pm), 'Instellingen > Geluid toont de zenderkeuze');
 ok(/Shift ingedrukt/.test(read('game/js/controls.js')), 'de toetsenlijst noemt Shift+N');
 
