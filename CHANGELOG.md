@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Thuisscènes van het eerste uur (Half drie, Een duif op de gang, Post van de gemeente): de eerste beelden stonden achter een muur van de flat; de camera begint nu boven de muren. Lange scenetitels staan kleiner en vullen het beeld niet meer. Elke scène laat zien wat de tekst noemt: Tessa met het schaaltje frietjes en de lege mosterdpot van Oma, de duif van Bert op de tafel, de stapel brieven met thee op tafel, in plaats van een voetbal. Samen spelen: een gast ziet dezelfde scène lokaal, per speler, zoals voorheen.
+- Scooters op de stoep en Een eerste ronde (station): Tessa wordt bij haar regels niet meer door een rug of haar eigen haar bedekt.
 - Radiozenders: in het menu stonden alle zenders op Binnenkort, ook als ze er wel waren. De zenderlijst komt nu uit het nummermanifest zelf en niet meer uit de afspeelelementen die pas na het opstarten van het geluid bestaan; een zender die je buiten een voertuig kiest blijft bewaard en speelt zodra je instapt (#1432). Samen spelen: lokaal, niets verandert voor medespelers.
 - De kaarten voor Samen spelen ("Je naam voor Samen spelen" en de akkoordkaart) zijn veel korter: één zin bij de schakelaar, één geruststellende regel (wij slaan niets op, sessies zijn standaard privé) en "Wie ziet wat?" als uitklapper met de volledige uitleg. Je akkoord wordt precies hetzelfde bewaard. Samen spelen: een lokaal scherm, niets over het netwerk.
 
