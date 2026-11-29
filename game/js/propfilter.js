@@ -210,6 +210,19 @@ function footprint(P) {
 // fout in de kaart (de weg loopt er in werkelijkheid langs); een groot gebouw met een weg door zijn midden is
 // een poort of tunnelpand en blijft.
 export const MISPLACED_MAX_AREA = 150;
+// Een heel klein gebouw (schuurtje, trafohuisje, tuinhuis tot 40 m2) waarvan het zwaartepunt naast de weg ligt maar waarvan een kwart of meer
+// van de omtrek op de rijbaan ligt, staat als blok op het asfalt (Delfzijl en Appingedam, melding 29-11): de weg is breder getekend dan hij is
+// of het gebouw is iets verschoven. Zo'n gebouw vervalt ook.
+export const MISPLACED_TINY_AREA = 40;
+export const MISPLACED_TINY_SHARE = 0.25;
+function outlineOnRoad(map, P) {
+  let n = 0, all = 0;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], c = P[(i + 1) % P.length];
+    for (let k = 0; k < 4; k++) { all++; if (onGroundRoad(map, a[0] + ((c[0] - a[0]) * k) / 4, a[1] + ((c[1] - a[1]) * k) / 4, -0.5)) n++; }
+  }
+  return all ? n / all : 0;
+}
 const MISPLACED_SKIP = new Set(['roof', 'houseboat', 'static_caravan', 'dock', 'train_station']);
 
 // Staat een gebouw op een verkeerde plek in de tegelkaart (wereldaudit 21-11, #1045): zonder naam of landmark en
@@ -221,5 +234,6 @@ export function misplacedBuilding(map, b) {
   const f = footprint(b.pts);
   if (waterDistance(map, f.x, f.y, 0.5) === 0) return 'water';
   if (f.area <= MISPLACED_MAX_AREA && onGroundRoad(map, f.x, f.y, 0)) return 'weg';
+  if (f.area <= MISPLACED_TINY_AREA && outlineOnRoad(map, b.pts) >= MISPLACED_TINY_SHARE) return 'weg';
   return null;
 }
