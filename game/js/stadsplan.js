@@ -16,6 +16,12 @@ export const PROP_BUILD = {
   schaap: 'stad_schaap', vuurtoren: 'stad_vuurtoren', molen: 'mill', windmolen: 'mill',
   brug: null, gracht: null, schuit: null, kotter: null, koets: null,
 };
+// De halve voetafdruk [langs de kijkrichting (lokaal x), dwars (lokaal z)] in m van wat de stadsrekwisieten op de grond innemen, voor de
+// controle dat ze niet de rijbaan op steken (stadsleven.js clearOfRoad, scripts/world/road_blocks_audit.mjs). Lokaal x wijst naar de weg; wat lang is (container, rek, net) ligt met zijn lengte langs de weg (lokaal z).
+export const PROP_FOOTPRINT = {
+  container: [1.2, 3.05], bloembak: [0.3, 0.7], fietsenrek: [0.5, 1.6], aardappelkist: [0.4, 0.6], graanbaal: [0.85, 0.85],
+  visnet: [0.3, 1.35], wasdraad: [0.3, 1.7], bank: [0.4, 0.9], bolder: [0.3, 0.3], boom: [1.6, 1.6], schaap: [1.2, 1.5],
+};
 // props that only make sense next to water (harbour, quay, ditch)
 const WATER_KINDS = new Set(['bolder', 'container', 'visnet', 'vuurtoren']);
 // vee (#330): het dierenregister zegt dat het op weide en dijk staat, dus aan de rand van het dorp, niet in de kom
@@ -105,10 +111,55 @@ export function roadside(x, y, roads, isFree, { reach = 60, off = 1.6 } = {}) {
     for (const extra of [0, 1.5, 3]) {
       const dist = best.hw + off + extra;
       const px = best.x + -best.uy * s * dist, py = best.y + best.ux * s * dist;
-      if (isFree(px, py)) return { x: px, y: py, a: Math.atan2(best.y - py, best.x - px), d: best.d };
+      if (isFree(px, py, Math.atan2(best.y - py, best.x - px))) return { x: px, y: py, a: Math.atan2(best.y - py, best.x - px), d: best.d };
     }
   }
   return null;
+}
+
+// De hoeken, randmiddens en het midden van de voetafdruk van een rekwisiet op een kerbplek { x, y, a } (lokaal x wijst naar de weg).
+export function footprintPoints(spot, half) {
+  const c = Math.cos(spot.a), s = Math.sin(spot.a), out = [];
+  for (const [u, v] of [[0, 0], [-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    const lx = u * half[0], lz = v * half[1];
+    out.push([spot.x + lx * c - lz * s, spot.y + lx * s + lz * c]);
+  }
+  return out;
+}
+const segD2 = (x, y, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9;
+  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2));
+  return (a[0] + dx * t - x) ** 2 + (a[1] + dy * t - y) ** 2;
+};
+// Staat de hele voetafdruk naast elke rijbaan? (melding 29-11: de container van Delfzijl stak met zijn lange kant 1,5 m de weg op, want alleen
+// het midden werd getoetst, en alleen tegen de dichtstbijzijnde weg.) roads: [{ pts, width, cat? }]; voetpaden tellen niet mee.
+// isFree(x, y) (optioneel) toetst elk punt van de voetafdruk op huis, water en spoor.
+export function footprintClear(spot, kind, roads, isFree = null, margin = 0.2) {
+  const half = PROP_FOOTPRINT[kind];
+  if (!half) return true;
+  for (const [x, y] of footprintPoints(spot, half)) {
+    if (isFree && !isFree(x, y)) return false;
+    for (const r of roads) {
+      if (r.cat === 'foot' || !r.pts || r.pts.length < 2) continue;
+      const room = (r.width || 5) / 2 + margin;
+      for (let i = 0; i < r.pts.length - 1; i++) if (segD2(x, y, r.pts[i], r.pts[i + 1]) < room * room) return false;
+    }
+  }
+  return true;
+}
+
+// Eén kerbplek voor een kandidaat op de kaart (stadsleven.js en de wegblokkenaudit rekenen hiermee): de kerbplek naast de
+// dichtstbijzijnde auto-weg op open grond, de hele voetafdruk naast elke rijbaan en (voor waterprops) water binnen ~35 m.
+// dep: { roadKind, openGround, waterGap } (tileplace.js, ommelandplace.js) zodat dit bestand puur blijft. -> { x, y, a, d } | null
+export function kerbSpot(map, x, y, item, dep) {
+  const roads = map.roadsNear(x, y, 90).filter((r) => dep.roadKind(r) > 0 && !r.bridge).map((r) => ({ pts: r.pts, width: r.width }));
+  if (!roads.length) return null;
+  const near = (px, py) => map.roadsNear(px, py, 40).filter((r) => !r.bridge && !r.tunnel);
+  const ptFree = (px, py) => dep.openGround(map, px, py, { r: 0.3, road: false });
+  const q = roadside(x, y, roads, (px, py, a) => dep.openGround(map, px, py, { r: 0.9, road: 0.2 }) && footprintClear({ x: px, y: py, a }, item.kind, near(px, py), ptFree));
+  if (!q) return null;
+  if (item.water && dep.waterGap(map, q.x, q.y, 40) < -35) return null;
+  return q;
 }
 
 // Resolve a candidate: the first of its tries that gives a kerb spot (spacing to `placed`

@@ -640,11 +640,14 @@ Object.assign(BUILD, EDGE_BUILD);
 const TOWN_BUILD = {
   stad_bank(k) { bench(k, 0, 0, 0); k.solid(0, 0, 0.9); },
   stad_bolder(k) { k.cyl(0, 0.35, 0, 0.28, 0.7, DARK, 8, 0.2); k.cyl(0, 0.75, 0, 0.3, 0.12, DARK, 8); k.solid(0, 0, 0.35); },
-  stad_container(k) {
-    const c = [0x2f6fb0, 0xc8202a, 0x3a8a4a, 0xd8a020][Math.floor(Math.random() * 4)];
-    k.box(0, 1.3, 0, 6.1, 2.6, 2.4, c);
-    k.box(0, 2.62, 0, 6.1, 0.06, 2.4, DARK);
-    k.solid(-2, 0, 1.4).solid(2, 0, 1.4);
+  // De lange kant (6,1 m) ligt langs de weg (lokaal z): lokaal x wijst naar de weg en de kerbplek ligt 1,6 m van de rand, dus met de
+  // lengte naar de weg stak hij 1,5 m de rijbaan op (melding 29-11). De kleur komt van de plek (o.seed), niet van Math.random: bij
+  // Samen spelen staat dezelfde container voor host en gast in dezelfde kleur.
+  stad_container(k, o) {
+    const c = [0x2f6fb0, 0xc8202a, 0x3a8a4a, 0xd8a020][(o.seed >>> 0) % 4];
+    k.box(0, 1.3, 0, 2.4, 2.6, 6.1, c);
+    k.box(0, 2.62, 0, 2.4, 0.06, 6.1, DARK);
+    k.solid(0, -2, 1.4).solid(0, 2, 1.4);
   },
   stad_bloembak(k) {
     k.box(0, 0.35, 0, 1.4, 0.7, 0.6, WOOD);
@@ -673,15 +676,15 @@ const TOWN_BUILD = {
   stad_aardappelkist(k) { for (let i = 0; i < 3; i++) k.box(0, 0.25 + i * 0.5, 0, 1.2 - i * 0.1, 0.5, 0.8, [WOOD, 0x9a7448, WOOD][i]); k.box(0, 1.55, 0, 1.0, 0.1, 0.6, 0xc8a050); k.solid(0, 0, 0.8); },
   stad_graanbaal(k) { k.cyl(0, 0.7, 0, 0.8, 1.4, 0xd8c060, 10); k.cyl(0, 1.42, 0, 0.8, 0.05, 0xb89c40, 10); k.solid(0, 0, 0.85); },
   stad_visnet(k) {
-    k.post(-1.3, 0, 2.2, WOOD, 0.07); k.post(1.3, 0, 2.2, WOOD, 0.07);
-    k.box(0, 1.2, 0, 2.5, 1.7, 0.03, 0x5a7a7a);
-    k.box(0, 2.15, 0, 2.7, 0.06, 0.06, WOOD);
-    k.solid(-1.3, 0, 0.3).solid(1.3, 0, 0.3);
+    k.post(0, -1.3, 2.2, WOOD, 0.07); k.post(0, 1.3, 2.2, WOOD, 0.07);
+    k.box(0, 1.2, 0, 0.03, 1.7, 2.5, 0x5a7a7a);
+    k.box(0, 2.15, 0, 0.06, 0.06, 2.7, WOOD);
+    k.solid(0, -1.3, 0.3).solid(0, 1.3, 0.3);
   },
   stad_wasdraad(k) {
-    k.post(-1.6, 0, 2.2, GREY, 0.04); k.post(1.6, 0, 2.2, GREY, 0.04);
-    k.box(0, 2.1, 0, 3.3, 0.02, 0.02, DARK);
-    for (let i = 0; i < 4; i++) k.box(-1.1 + i * 0.75, 1.75, 0, 0.45, 0.65, 0.03, [WHITE, 0xe8a0b0, 0x7aa0d0, 0xe8d880][i]);
+    k.post(0, -1.6, 2.2, GREY, 0.04); k.post(0, 1.6, 2.2, GREY, 0.04);
+    k.box(0, 2.1, 0, 0.02, 0.02, 3.3, DARK);
+    for (let i = 0; i < 4; i++) k.box(0, 1.75, -1.1 + i * 0.75, 0.03, 0.65, 0.45, [WHITE, 0xe8a0b0, 0x7aa0d0, 0xe8d880][i]);
   },
   stad_boom(k) { k.cyl(0, 1.2, 0, 0.18, 2.4, WOOD, 6); k.cyl(0, 3.4, 0, 1.6, 2.6, 0x3d7a3a, 7, 0.2); k.solid(0, 0, 0.4); },
   stad_schaap(k) {
