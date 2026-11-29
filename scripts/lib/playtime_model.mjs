@@ -87,9 +87,9 @@ const GOAL_ACTION = {
 };
 
 // Het hoofdstuk van een stap uit het voorvoegsel van het id (h13y-bankje hoort bij hoofdstuk 13), voor stappen die het plan (storysteps.js) nog niet kent.
-export function chapterFromId(id) { const m = /^h(d+)[a-z]*-/.exec(id); return m ? Number(m[1]) : null; }
+export function chapterFromId(id) { const m = /^h(\d+)[a-z]*-/.exec(id); return m ? Number(m[1]) : null; }
 // Het voorvoegsel waaronder een agent zijn stappen toevoegt (h6x, h13y, ...); stappen van de hoofdlijn (M01, N3, h5-mand) hebben er geen.
-export function prefixOf(id) { const m = /^(hd+[a-z]+)-/.exec(id); return m ? m[1] : null; }
+export function prefixOf(id) { const m = /^(h\d+[a-z]+)-/.exec(id); return m ? m[1] : null; }
 
 export function estimateStep(step, ctx) {
   const g = step.goal || null;
