@@ -36,6 +36,7 @@ import { hidePigeonSpots } from './pigeonspots.js'; // the blue pigeon-spot badg
 import { DECOR_MAKERS, shadowDisc, disposeModel } from './storyprops.js';
 import { jumpsFromStops, stopsFromStart } from './cutscenewarm.js';
 import { KEYS } from './storagekeys.js';
+import { raamLayout, frameAt, frameOpening, morningMood, RAAM_FOV, RAAM_FRAME_DIST, RAAM_EYE_OFFSET, KOM_WIDE, KOM_SPEAK } from './openingraam.js';
 import { TABLE_SIT } from './cutscenemodels.js';
 import { BIRDS, makeBirds, scatterBirds, updateBirds } from './birds.js';
 import { setIntroPlaying } from './trailerstate.js';
@@ -1229,10 +1230,10 @@ function buildShots(w, film = false) {
   const base = (id, extra = {}) => { const e = SEQUENCE.find((q) => q.id === id); return { filmId: id, minDur: e.minDur, lead: e.lead, gaps: e.gaps, lines: engineLines(id), film: true, ...extra }; };
   const zAt = (x, y) => (map.spawnZ ? map.spawnZ(x, y) : 0);
   const ESCAPADE_RED = '#' + (0xa11f1f).toString(16);
-  const withDawn = (shot) => ({
+  const withDawn = (shot, mood = dawnMood) => ({
     ...shot,
-    enter(r, s) { r.w.lightMood = dawnMood; if (shot.enter) shot.enter(r, s); },
-    exit(r, s) { if (r.w.lightMood === dawnMood) r.w.lightMood = null; if (shot.exit) shot.exit(r, s); },
+    enter(r, s) { r.w.lightMood = mood; if (shot.enter) shot.enter(r, s); },
+    exit(r, s) { if (r.w.lightMood === mood) r.w.lightMood = null; if (shot.exit) shot.exit(r, s); },
   });
   const said = (L, i, t, d = 0) => !!L && !!L[i] && t > L[i].at + d;
   const camAnita = (fovA = 30, fovB = fovA) => (u, t) => pose(K(1.4, -0.32, 1.3), anitaHead, lerp(fovA, fovB, smooth(u)), t, 0.004);
@@ -1468,41 +1469,65 @@ function buildShots(w, film = false) {
   })();
   // the Fries in a blue blazer, seen from the attic window: a sticker VERKOCHT on the chip shop across the street
   const kp = (d, off) => sd(d, -off);
+  // c2-raam (29-11): the window frame stands in the world in front of the camera, the dawn mood gets a sky fill (the facade across the street
+  // lies in the shade of the low sun: black panes, black sky), the man stands beside the kiosk so the sticker stays free (openingraam.js)
+  // the attic window: a white painted frame (jambs, lintel, deep sill) 0,9 m in front of the camera, bigger than the picture around an opening
+  const buildWindowFrame = (lay) => {
+    const g = new THREE.Group();
+    const op = frameOpening(RAAM_FOV, RAAM_FRAME_DIST);
+    const paint = new THREE.MeshBasicMaterial({ color: 0xe8e1d2, fog: false });
+    const shade = new THREE.MeshBasicMaterial({ color: 0xb9ae98, fog: false });
+    const bar = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
+    const big = 4;
+    bar(big, big, 0.06, paint, 0, op.halfH + big / 2, 0); // lintel
+    bar(big, big, 0.06, paint, 0, -op.halfH - big / 2, 0); // sill
+    bar(big, 2 * op.halfH + 0.02, 0.06, paint, -op.halfW - big / 2, 0, 0); // left jamb
+    bar(big, 2 * op.halfH + 0.02, 0.06, paint, op.halfW + big / 2, 0, 0); // right jamb
+    bar(2 * op.halfW + 0.02, 0.012, 0.16, shade, 0, -op.halfH + 0.006, 0.08); // the shadow line of the sill
+    g.position.set(lay.frame.x, lay.frame.z, lay.frame.y);
+    g.lookAt(lay.frame.eye.x, lay.frame.eye.z, lay.frame.eye.y);
+    return g;
+  };
   const fKiosk = withDawn({
-    ...base('c2-raam'), clock: 7.5, focus: home,
+    ...base('c2-raam'), clock: 9.0, focus: home,
     enter(r, s) {
       s.car = tempCar(r, car.x, car.y, home.a) || tempCar(r, car.x, car.y, home.a, { model: { ...MODELS[0], color: ESCAPADE_RED } });
       const o = kp(3, 6.4);
       const gz = zAt(o.x, o.y);
-      // de kiosk uit het register (storyprops.js kiosk): kast, dak, luik met toonbank
+      s.lay = raamLayout({ attic: { x: home.x + hn.x * RAAM_EYE_OFFSET, y: home.y + hn.y * RAAM_EYE_OFFSET }, hf, hn, o, gz });
+      // de kiosk uit het register (storyprops.js kiosk): kast, dak met overstek, luik met toonbank
       s.kiosk = DECOR_MAKERS.kiosk();
       s.kiosk.position.set(o.x, gz, o.y);
+      s.kiosk.rotation.y = -Math.atan2(hn.y, hn.x); // het luik (+x van de kiosk) naar de straat, de kijker
       r.group.add(s.kiosk);
       s.o = o; s.gz = gz;
       // the sticker VERKOCHT from the register (storyprops.js sticker), which grows when he sticks it on
       s.sticker = DECOR_MAKERS.sticker();
-      s.sticker.position.set(o.x + hn.x * 1.02, gz + 1.14, o.y + hn.y * 1.02); // oorsprong onderaan de sticker
+      s.sticker.position.set(s.lay.sticker.x, s.lay.sticker.z, s.lay.sticker.y); // oorsprong onderaan de sticker, op het luik
       s.sticker.lookAt(s.sticker.position.x + hn.x, s.sticker.position.y, s.sticker.position.z + hn.y);
       s.sticker.scale.setScalar(0.001);
       r.group.add(s.sticker);
-      // the man: tall, blue blazer, back to the camera, hands on his hips
+      // the man: tall, blue blazer, back to the camera, beside the kiosk
       s.man = makeActor({ shirt: 0x24398a, skin: 0xe2b48c, variant: 'male', seed: 4711, pants: 0x1d2a4a });
       s.man.scale.setScalar(1.14);
       r.group.add(s.man);
       // a pigeon on the roof of the kiosk, watching
       s.bird = buildPigeonBird('pigeon');
       r.group.add(s.bird);
+      s.frame = buildWindowFrame(s.lay);
+      r.group.add(s.frame);
     },
     exit(r, s) {
       if (s.kiosk) disposeModel(s.kiosk);
       if (s.sticker) disposeModel(s.sticker);
       if (s.man) disposeObject(s.man);
       if (s.bird) disposeGeometry(s.bird);
+      if (s.frame) { r.group.remove(s.frame); disposeObject(s.frame); }
     },
     tick(r, s, t, dt) {
       if (s.car) { s.car.roll = 0.06; s.car.pitch = -0.025; }
-      const m = { x: s.o.x + hn.x * 2.0, y: s.o.y + hn.y * 2.0 };
-      stage(s.man, m.x, m.y, Math.atan2(-hn.y, -hn.x), { h: zAt(m.x, m.y), speed: 0, pose: 'hips', dt, t });
+      const m = s.lay.man;
+      stage(s.man, m.x, m.y, m.a, { h: zAt(m.x, m.y), speed: 0, pose: 'hips', dt, t });
       s.sticker.scale.setScalar(clamp01((t - 2.2) / 1.0) * 0.999 + 0.001);
       // the slap of the sticker (openingfilm.js SFX_KOPPELING)
       if (t >= 2.2 && !s.slapped) { s.slapped = true; sfxEvent(r.w, SFX_KOPPELING['c2-raam'], s.o.x, s.o.y); }
@@ -1510,13 +1535,14 @@ function buildShots(w, film = false) {
       s.bird.rotation.set(0, -(home.a + 0.4), 0);
       posePigeonBird(s.bird, { flapPhase: 0, amp: 0, fold: 1, grounded: true, walkPhase: 0, peck: t % 3 > 2.7 ? 1 : 0 });
     },
-    // from the attic window height, a slow dolly along the street (3 m in the shot), looking across at the kiosk
+    // from the attic window, a slow sway along the street (the window stays put), looking across at the kiosk, the man and the sticker
     cams: [[0, (u, t, s) => {
-      const k = smooth(u);
-      const c = P(attic.x + hf.x * lerp(-1.5, 1.5, k), attic.y + hf.y * lerp(-1.5, 1.5, k), 8.4);
-      return pose(c, P(s.o.x + hn.x * 1.2, s.o.y + hn.y * 1.2, s.gz + 1.5), 46, t, 0.01);
+      const c = s.lay.camAt(u);
+      const ps = pose(c.position, c.lookAt, c.fov, t, 0.006);
+      if (s.frame) { const f = frameAt(ps); s.frame.position.set(f.x, f.z, f.y); s.frame.lookAt(ps.position.x, ps.position.z, ps.position.y); }
+      return ps;
     }]],
-  });
+  }, morningMood(dawnMood));
   // her phone buzzes on the table: "Kom. Werk."
   const fPhone = (() => {
     const self = {
@@ -1524,6 +1550,7 @@ function buildShots(w, film = false) {
       enter: cupsOn,
       tick(r, s, t) {
         const L = self.timed;
+        s.rr = r;
         if (t > 0.3 && !s.rang) { s.rang = true; sfx(r.w, 'notify', home.x, home.y, { strength: 1 }); }
         s.kit.buzz(t, t > 0.3 && !said(L, 0, t, 0.6));
         if (said(L, 0, t)) stageK(r.anita, KITCHEN.anitaSeat.u + 0.1, KITCHEN.anitaSeat.v - 0.5, Math.atan2(0.5, KITCHEN.tammoSeat.u - KITCHEN.anitaSeat.u));
@@ -1531,8 +1558,14 @@ function buildShots(w, film = false) {
         sitK(r.tammo, KITCHEN.tammoSeat, Math.PI, t > 0.3 ? 0.06 : -0.2, t > 0.3 ? 0.25 : 0);
       },
       cams: [
-        [0, (u, t) => pose(K(-0.2, -0.5, 1.02), K(KITCHEN.phone.u, KITCHEN.phone.v, KITCHEN.tableH), 30, t, 0.002)],
-        ['L0', (u, t) => pose(K(1.45, -0.75, 1.5), K(KITCHEN.anitaSeat.u + 0.1, KITCHEN.anitaSeat.v - 0.5, 1.45), 40, t, 0.005)],
+        [0, (u, t) => pose(K(KOM_WIDE.pos.u, KOM_WIDE.pos.v, KOM_WIDE.pos.h), K(KOM_WIDE.look.u, KOM_WIDE.look.v, KOM_WIDE.look.h), KOM_WIDE.fov, t, 0.002)],
+        // "Kom. Werk.": the camera follows her head (she stands up with the phone), from the same side of the table
+        ['L0', (u, t, s) => {
+          const hd = s.rr && s.rr.anita.userData.head;
+          if (hd) { s.hv = s.hv || s.rr.anita.position.clone(); hd.getWorldPosition(s.hv); }
+          const look = s.hv ? P(s.hv.x, s.hv.z, s.hv.y + KOM_SPEAK.headLift) : K(KITCHEN.anitaSeat.u, KITCHEN.anitaSeat.v, 1.0);
+          return pose(K(KOM_SPEAK.pos.u, KOM_SPEAK.pos.v, KOM_SPEAK.pos.h), look, KOM_SPEAK.fov, t, 0.003);
+        }],
       ],
     };
     return self;
