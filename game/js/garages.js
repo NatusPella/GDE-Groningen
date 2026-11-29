@@ -647,7 +647,7 @@ for (const m of SHARED) m.userData.shared = true;
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 BOX.userData.shared = true;
 
-function signTexture(site) {
+function signTexture(site, text = site.name) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 96;
   const g = c.getContext('2d');
@@ -659,26 +659,8 @@ function signTexture(site) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   let size = 48;
-  do { g.font = `bold ${size}px sans-serif`; size -= 2; } while (g.measureText(site.name).width > 480 && size > 14);
-  g.fillText(site.name, 256, 44);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function loketSignTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 48;
-  const g = c.getContext('2d');
-  g.fillStyle = '#1b1c1f';
-  g.fillRect(0, 0, 256, 48);
-  g.fillStyle = '#c98a16';
-  g.fillRect(0, 40, 256, 8);
-  g.fillStyle = '#f4f2ec';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = 'bold 22px sans-serif';
-  g.fillText('OME HARM · OCCASIONS', 128, 20);
+  do { g.font = `bold ${size}px sans-serif`; size -= 2; } while (g.measureText(text).width > 480 && size > 14);
+  g.fillText(text, 256, 44);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -690,7 +672,7 @@ const LOKET_MATERIAL = { body: BRICK, roof: ROOF, sill: TRIM, window: LOKET_GLAS
 function addLoketMesh(g, loket) {
   for (const p of LOKET_BOXES) box(g, LOKET_MATERIAL[p.id], loket.fwd + p.x, p.y, loket.lat + p.z, p.sx, p.sy, p.sz);
   const b = LOKET_BOXES.find((q) => q.id === 'signboard');
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(b.sz - 0.1, (b.sz - 0.1) * 48 / 256), new THREE.MeshBasicMaterial({ map: loketSignTexture() }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(b.sz - 0.1, (b.sz - 0.1) * 96 / 512), new THREE.MeshBasicMaterial({ map: signTexture({ kind: 'garage' }, 'OME HARM · OCCASIONS') }));
   sign.position.set(loket.fwd + b.x + b.sx / 2 + 0.005, b.y, loket.lat + b.z);
   sign.rotation.y = Math.PI / 2;
   g.add(sign);
