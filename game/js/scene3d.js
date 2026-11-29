@@ -56,6 +56,7 @@ import { neutralPose, applyPose } from './actoranim.js';
 import { waggel, juichSterkte, juichHoek } from './vrijgezellen.js';
 import { sprongStand, zwemStand, klimStand, aaienStand, fietsHouding } from './bewegingrules.js';
 import { driveRagdoll, syncBikeRider } from './ragdoll.js';
+import { lieLift } from './ragdollrest.js';
 import { applyWeatherToScene3D } from './weather.js';
 import { quakeJitter } from './eventrules.js';
 import { buildFlitspaalMesh3D } from './flitspaal.js';
@@ -2856,6 +2857,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
       mesh.rotation.set(0, -p.angle, 0);
       ud.qParams = Q_KNOCKED;
       animatePersonWalk(mesh, 0, animDt);
+      if (world.time - (p.deadUntil - DEAD_DURATION) > 1.2) mesh.position.y += lieLift(mesh, world.map); // ligt de val uit: rust op de ondergrond (ragdollrest.js)
       continue;
     }
     if (p.state === 'dead') {
@@ -2865,10 +2867,12 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
       mesh.rotation.set(0, -p.angle, fall * fall * Math.PI / 2);
       ud.shadow.visible = false;
       animatePersonWalk(mesh, 0, animDt);
+      if (fall >= 1) mesh.position.y += lieLift(mesh, world.map);
       continue;
     }
     mesh.position.set(p.x, p.gz || 0, p.y);
     mesh.rotation.y = -p.angle;
+    if (ud.lieLift !== undefined) ud.lieLift = undefined;
     if (ud.pedScale !== MODS.pedScale) { mesh.scale.setScalar(MODS.pedScale); ud.pedScale = MODS.pedScale; }   // Kleine mensjes (cheat)
     // a plain walker out of the frame (last frame's cull, scene3d.js cullOffscreenActors) is not posed: its walk phase waits
     if (ud.offscreen && !p.ragdoll && !p.pose && !p.carry && !p.heldWeapon && !p.attackFx && !p.hitReact && !(p.greetUntil > world.time) && !perfOff('actoren')) continue;

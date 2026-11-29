@@ -2377,6 +2377,10 @@
    "reden": "Alleen beeld: de ragdoll volgt de botten van het eigen model op elke client; geen spelstaat."
   },
   {
+   "glob": "ragdollrest",
+   "reden": "Alleen beeld: elke client laat een liggend lichaam op zijn eigen ondergrond rusten; geen spelstaat."
+  },
+  {
    "glob": "readysensors",
    "reden": "Lokale laadmeting van de eigen streaming (tegel-klaar); geen spelstaat."
   },
