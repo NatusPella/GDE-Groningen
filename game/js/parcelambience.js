@@ -1,0 +1,275 @@
+// Landelijkheid op percelen die je niet bezit (29-11, weiland-leven): grote lege percelen worden opgeknipt in kavels (stroken met een smalle
+// grasberm ertussen), elk kavel krijgt een rol (gewas, hooiland, weide met vee, ruw gras) en het werk van de boer loopt mee met de speldagen.
+// Alles is een pure functie van (perceel-id, omtrek, speltijd): geen opslag, geen netwerk, geen Math.random, geen klok. Host en gast zien dus
+// hetzelfde zonder één bericht (Samen spelen). Gekochte percelen krijgen nooit decor (isOwned); de tekenlaag staat in parcelambience3d.js.
+//
+// Raakvlakken: de gewassen en groeistadia komen uit boerderij.js (GEWASSEN) en farmstatus.js (stadiumVan), zodat een gewas hier er hetzelfde uitziet
+// als op je eigen akker. Geen sloten, hekken of nieuwe randen: een kavel-knip is alleen een kleurverschil en een grasstrook (PERCEELRANDEN-21-11).
+
+import { GEWASSEN } from './boerderij.js';
+import { stadiumVan } from './farmstatus.js';
+
+export const MIN_HA = 2;               // vanaf deze grootte krijgt een perceel een ontwerp
+export const INSET_M = 8;              // de omtrek (bezit-vormen.json) is op ca. 8 m nauwkeurig: kavels blijven zo ver van de rand
+export const LANE_M = 3;               // de grasstrook tussen twee kavels (de natuurlijke knip)
+export const MAX_PLOTS = 16;           // per perceel
+export const MIN_PLOT_M = 14;          // kleinere kavels vervallen
+export const MAX_PLOT_LEN = 220;       // langere stukken worden gedeeld
+export const MAX_HERD = 14;            // dieren per weide
+export const WORK_FROM = 7.5, WORK_TO = 18.5;   // de boer werkt overdag (wereldklok in uren)
+export const CROPS = ['aardappelen', 'bieten', 'graan', 'uien'];   // de akkergewassen van de boerderij die hier groeien (rotatie)
+export const CYCLE_DAYS = [7, 8, 9, 10];
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+export function hash32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 13; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 16;
+  return h >>> 0;
+}
+export function rngOf(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// ---- meetkunde ----
+function insidePoly(x, y, P) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+  }
+  return c;
+}
+function edgeDist2(x, y, P) {
+  let best = Infinity;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const ax = P[j][0], ay = P[j][1], dx = P[i][0] - ax, dy = P[i][1] - ay, L2 = dx * dx + dy * dy || 1e-9;
+    const t = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1);
+    const ex = x - ax - dx * t, ey = y - ay - dy * t;
+    const d = ex * ex + ey * ey;
+    if (d < best) best = d;
+  }
+  return best;
+}
+export const insideInset = (x, y, P, inset) => insidePoly(x, y, P) && edgeDist2(x, y, P) >= inset * inset;
+
+// De richting van het kleinste omhullende rechthoekje over de randen van de omtrek (de lengteas van het perceel), in radialen 0..pi.
+export function mainAxis(P) {
+  let best = 0, bestA = Infinity;
+  const n = P.length;
+  for (let i = 0; i < n; i++) {
+    const a = Math.atan2(P[(i + 1) % n][1] - P[i][1], P[(i + 1) % n][0] - P[i][0]);
+    const c = Math.cos(a), s = Math.sin(a);
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const p of P) { const u = p[0] * c + p[1] * s, v = -p[0] * s + p[1] * c; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+    const ar = (u1 - u0) * (v1 - v0);
+    if (ar < bestA - 1e-6) { bestA = ar; best = a; }
+  }
+  return ((best % Math.PI) + Math.PI) % Math.PI;
+}
+
+export const toWorld = (a, u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)];
+
+// ---- het ontwerp van een perceel ----
+// p: { id, kind: 'w'|'a'|'b', ha, x, y }; poly: de omtrek in wereldmeters of null (dan is er nog geen ontwerp). Geeft null voor een klein perceel of
+// een omtrek die te smal is; anders { id, kind, a (draaiing), plots: [...], herds, shrubs }.
+// Een kavel: { key, i (volgnummer), u0, u1, v0, v1 (in het gedraaide stelsel), role: 'crop'|'hay'|'graze'|'rough'|'fallow', cx, cy (midden), len, wid, cycle (dagen), off (dagen), crop0 }
+export function designParcel(p, poly) {
+  return designWith(p, poly, INSET_M, MIN_PLOT_M) || designWith(p, poly, INSET_M / 2, MIN_PLOT_M / 2) || designWith(p, poly, 2.5, 6);   // een smal of scheef perceel: kleinere rand en kavels
+}
+function designWith(p, poly, INSET, MIN_PLOT) {
+  if (!p || !(p.ha >= MIN_HA) || !Array.isArray(poly) || poly.length < 3) return null;
+  const a = mainAxis(poly), c = Math.cos(a), s = Math.sin(a);
+  let U0 = Infinity, U1 = -Infinity, V0 = Infinity, V1 = -Infinity;
+  for (const q of poly) { const u = q[0] * c + q[1] * s, v = -q[0] * s + q[1] * c; if (u < U0) U0 = u; if (u > U1) U1 = u; if (v < V0) V0 = v; if (v > V1) V1 = v; }
+  V0 += INSET; V1 -= INSET;
+  if (V1 - V0 < MIN_PLOT) return null;
+  const R = rngOf(hash32('amb|' + p.id));
+  const hasRow = R() < 0.22;                                   // een struikenrij in een van de grasstroken
+  const baseW = (28 + R() * 26) * clamp(Math.sqrt(p.ha / 6), 1, 1.8);
+  const nStr = clamp(Math.round((V1 - V0) / baseW), 1, 12);
+  const sw = (V1 - V0) / nStr;
+  const lane = hasRow ? LANE_M + 1 : LANE_M;
+  const step = Math.max(3, (U1 - U0) / 140);
+  const raw = [];
+  for (let k = 0; k < nStr; k++) {
+    const v0 = V0 + k * sw + lane / 2, v1 = V0 + (k + 1) * sw - lane / 2;
+    if (v1 - v0 < MIN_PLOT) continue;
+    const vm = (v0 + v1) / 2;
+    let runA = null;
+    const flush = (uEnd) => {
+      if (runA !== null && uEnd - runA >= MIN_PLOT) {
+        const parts = Math.ceil((uEnd - runA) / MAX_PLOT_LEN), w = (uEnd - runA) / parts;
+        for (let q = 0; q < parts; q++) raw.push({ k, u0: runA + q * w + (q ? lane / 2 : 0), u1: runA + (q + 1) * w - (q < parts - 1 ? lane / 2 : 0), v0, v1 });
+      }
+      runA = null;
+    };
+    for (let u = U0; u <= U1 + step; u += step) {
+      const ok = [[u, v0], [u, vm], [u, v1]].every(([uu, vv]) => { const [x, y] = toWorld(a, uu, vv); return insideInset(x, y, poly, INSET); });
+      if (ok) { if (runA === null) runA = u; } else flush(u - step);
+    }
+    flush(Math.min(U1, U1));
+  }
+  raw.sort((m, n) => (n.u1 - n.u0) * (n.v1 - n.v0) - (m.u1 - m.u0) * (m.v1 - m.v0) || m.k - n.k || m.u0 - n.u0);
+  const kept = raw.slice(0, MAX_PLOTS).sort((m, n) => m.k - n.k || m.u0 - n.u0);
+  if (!kept.length) return null;
+  const plots = kept.map((r, i) => {
+    const Rp = rngOf(hash32(`amb|${p.id}|${i}`));
+    const roll = Rp();
+    const role = p.kind === 'w' ? (roll < 0.4 ? 'hay' : roll < 0.78 ? 'graze' : 'rough')
+      : p.kind === 'b' ? (roll < 0.6 ? 'hay' : 'rough')
+      : (roll < 0.78 ? 'crop' : roll < 0.9 ? 'hay' : 'fallow');
+    const [cx, cy] = toWorld(a, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2);
+    return { key: `${p.id}#${i}`, i, k: r.k, u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1, role, cx, cy, len: r.u1 - r.u0, wid: r.v1 - r.v0, cycle: CYCLE_DAYS[Math.floor(Rp() * CYCLE_DAYS.length)], off: Math.floor(Rp() * 40), crop0: Math.floor(Rp() * CROPS.length), tint: Rp() };
+  });
+  // een weide met vee heeft altijd minstens een graasplek (een perceel van weiland zonder dieren is precies wat we willen vullen)
+  if (p.kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
+  if (p.kind === 'a' && !plots.some((q) => q.role === 'crop')) plots[0].role = 'crop';
+  const herds = [];
+  for (const q of plots) {
+    if (q.role !== 'graze' || herds.length >= 2) continue;
+    const Rh = rngOf(hash32(`herd|${q.key}`)), r = Rh();
+    const kind = r < 0.4 ? 'cow' : r < 0.55 ? 'cowred' : r < 0.85 ? 'sheep' : 'horse';
+    const n = clamp(Math.round((q.len * q.wid) / (kind === 'sheep' ? 450 : kind === 'horse' ? 1100 : 700)), kind === 'horse' ? 2 : 3, kind === 'horse' ? 5 : MAX_HERD);
+    // de rechthoek (wereldassen) waarbinnen de dieren grazen: het ingeschreven vierkant van het gedraaide kavel
+    const hw = Math.max(4, Math.min(q.len, q.wid) * 0.38);
+    herds.push({ plot: q.key, kind, n, x: q.cx, y: q.cy, rect: [q.cx - hw, q.cy - hw, q.cx + hw, q.cy + hw], seed: Math.floor(Rh() * 1e9) });
+  }
+  const shrubs = [];
+  if (hasRow) {
+    // de rij staat in de grasstrook onder het eerste kavel (v0 - lane/2) en loopt over de breedte van dat kavel: struiken van 1 m hoog, geen botsing
+    const q = plots[Math.floor(plots.length / 2)];
+    const vr = q.v0 - lane / 2;
+    for (let u = q.u0; u <= q.u1; u += 3.2) { const [x, y] = toWorld(a, u, vr); if (insideInset(x, y, poly, INSET * 0.6)) shrubs.push([x, y, 0.8 + 0.5 * ((hash32(`${p.id}|s|${Math.round(u)}`) % 100) / 100)]); }
+  }
+  return { id: p.id, kind: p.kind, ha: p.ha, a, plots, herds, shrubs };
+}
+
+// Heeft dit ontwerp iets te zien? (elk perceel > 2 ha met een bruikbare omtrek moet dat hebben)
+export const designNotEmpty = (d) => !!d && d.plots.length > 0;
+
+// ---- de tijd ----
+// Speltijd in uren: de kalenderdag (world.calendar.day, 1..) en de wereldklok (world.clock, 0..24). Dezelfde bron als de zon; de gast krijgt hem van de gastheer.
+export const worldHours = (day, clock) => (Math.max(1, Math.floor(Number(day) || 1)) - 1) * 24 + clamp(Number(clock) || 0, 0, 24);
+
+const SOIL = 0x6b4a2e, PLOUGHED = 0x5a3d25, SOWN = 0x5e4630, STUBBLE = 0xc9b062, CUT = 0x93b95a, WINDROW = 0xb4c068, GRASS = 0x6fae4a, ROUGH = 0x7f9a4a;
+const mix = (c0, c1, t) => {
+  const f = clamp(t, 0, 1), r = ((c0 >> 16) & 255) * (1 - f) + ((c1 >> 16) & 255) * f, g = ((c0 >> 8) & 255) * (1 - f) + ((c1 >> 8) & 255) * f, b = (c0 & 255) * (1 - f) + (c1 & 255) * f;
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
+};
+const cropAt = (q, cycleNo) => CROPS[(((q.crop0 + cycleNo) % CROPS.length) + CROPS.length) % CROPS.length];
+const plantLook = (crop, growth) => ({ crop, stadium: stadiumVan(growth), growth });
+const groundUnder = (crop, growth) => mix(SOWN, GEWASSEN[crop].rijp, 0.15 + 0.5 * clamp(growth, 0, 1));
+
+// De staat van een kavel op speltijd tH (uren): { work: null | 'ploegen'|'zaaien'|'oogsten'|'maaien'|'hooien'|'persen', f (0..1 hoeveel van het werk gedaan is),
+// done, todo: { ground (hex), plant: {crop, stadium, growth}|null, bales: bool } (het deel dat al bewerkt is en het deel dat nog moet), cycleNo, day (dag in de cyclus) }.
+// Zonder werk zijn done en todo gelijk. Binnen een cyclus loopt de groei monotoon (stadium 0..3); rotatie wisselt het gewas per cyclus.
+export function plotState(q, tH) {
+  const N = q.cycle, td = tH / 24 + q.off;
+  const cycleNo = Math.floor(td / N), d = td - cycleNo * N, k = Math.floor(d), hr = (d - k) * 24;
+  const wf = clamp((hr - WORK_FROM) / (WORK_TO - WORK_FROM), 0, 1);
+  const base = { work: null, f: 0, cycleNo, day: k };
+  if (q.role === 'crop') {
+    const crop = cropAt(q, cycleNo), prev = cropAt(q, cycleNo - 1);
+    const stub = { ground: mix(STUBBLE, GEWASSEN[prev].rijp, 0.12), plant: null, bales: false };
+    const ploughed = { ground: PLOUGHED, plant: null, bales: false };
+    if (k === 0) return { ...base, work: wf > 0 && wf < 1 ? 'ploegen' : null, f: wf, todo: stub, done: ploughed, ...(wf >= 1 ? { todo: ploughed } : {}) };
+    if (k === 1) { const sown = { ground: SOWN, plant: null, bales: false }; return { ...base, work: wf > 0 && wf < 1 ? 'zaaien' : null, f: wf, todo: ploughed, done: sown, ...(wf >= 1 ? { todo: sown } : {}) }; }
+    const growth = clamp((d - 2) / (N - 4), 0, 1);
+    const grown = { ground: groundUnder(crop, growth), plant: plantLook(crop, growth), bales: false };
+    if (k >= N - 1) { const sc = { ground: mix(STUBBLE, GEWASSEN[crop].rijp, 0.12), plant: null, bales: false }; return { ...base, todo: sc, done: sc }; }   // stoppel tot de cyclus rondt
+    if (k === N - 2) {
+      const ripe = { ground: groundUnder(crop, 1), plant: plantLook(crop, 1), bales: false }, cutS = { ground: mix(STUBBLE, GEWASSEN[crop].rijp, 0.12), plant: null, bales: false };
+      return { ...base, work: wf > 0 && wf < 1 ? 'oogsten' : null, f: wf, todo: wf >= 1 ? cutS : ripe, done: cutS };
+    }
+    return { ...base, todo: grown, done: grown };
+  }
+  if (q.role === 'hay') {
+    const tall = { ground: mix(GRASS, 0x7fc24f, 0.5), plant: { crop: 'gras', stadium: 3, growth: 1 }, bales: false };
+    const cut = { ground: CUT, plant: null, bales: false }, row = { ground: WINDROW, plant: null, bales: false }, bal = { ground: CUT, plant: null, bales: true };
+    if (k === 0) return { ...base, work: wf > 0 && wf < 1 ? 'maaien' : null, f: wf, todo: wf >= 1 ? cut : tall, done: cut };
+    if (k === 1) return { ...base, work: wf > 0 && wf < 1 ? 'hooien' : null, f: wf, todo: wf >= 1 ? row : cut, done: row };
+    if (k === 2) return { ...base, work: wf > 0 && wf < 1 ? 'persen' : null, f: wf, todo: wf >= 1 ? bal : row, done: bal };
+    const growth = clamp((d - 3) / (N - 3), 0, 1);
+    const reg = { ground: mix(CUT, GRASS, growth), plant: growth > 0.5 ? { crop: 'gras', stadium: stadiumVan((growth - 0.5) * 2), growth } : null, bales: k <= N - 2 };
+    return { ...base, todo: reg, done: reg };
+  }
+  if (q.role === 'graze') { const g = { ground: mix(GRASS, 0x5fa043, q.tint * 0.6), plant: null, bales: false }; return { ...base, todo: g, done: g }; }
+  const rough = { ground: mix(ROUGH, 0xa59a4e, q.tint * 0.7), plant: null, bales: false };   // ruw grasland met distel; ook braak
+  return { ...base, todo: rough, done: rough };
+}
+
+// De groeifase van het gewas op een kavel (of null): handig voor tests en een label.
+export const cropPhase = (q, tH) => { const s = plotState(q, tH); return s.todo.plant ? s.todo.plant : null; };
+
+// Waar staan de balen van een hooikavel: een rij langs de lange kant (vaste plekken, uit de sleutel).
+export function balePositions(q, a) {
+  const n = clamp(Math.floor((q.len * q.wid) / 900), 2, 10), R = rngOf(hash32('bale|' + q.key));
+  const vm = q.v0 + (0.25 + 0.5 * R()) * q.wid, u0 = q.u0 + 6 + R() * Math.max(0, q.len * 0.3), gap = Math.min(4.2, Math.max(2.2, (q.len - 12) / n));
+  const out = [];
+  for (let i = 0; i < n; i++) { const u = u0 + i * gap; if (u > q.u1 - 3) break; const [x, y] = toWorld(a, u, vm); out.push([x, y, a + Math.PI / 2 + (R() - 0.5) * 0.2]); }
+  return out;
+}
+
+// ---- de boer (AI) ----
+// De pose van de boer op een kavel dat bewerkt wordt: banen van 6 m langs de lange kant, heen en terug. f = 0..1 (state.f).
+export function workerPose(q, a, f) {
+  const nL = Math.max(1, Math.floor(q.wid / 6)), s = clamp(f, 0, 0.9999) * nL, i = Math.min(nL - 1, Math.floor(s)), t = s - i;
+  const fwd = i % 2 === 0, u = fwd ? q.u0 + t * q.len : q.u1 - t * q.len, v = q.v0 + ((i + 0.5) * q.wid) / nL;
+  const [x, y] = toWorld(a, u, v);
+  return { x, y, heading: a + (fwd ? 0 : Math.PI), lane: i };
+}
+export const IMPLEMENT_OF = { ploegen: 'ploeg', zaaien: 'zaaimachine', oogsten: 'maaier', maaien: 'maaier', hooien: 'cultivator', persen: 'aanhanger' };
+export const MAX_FARMERS = 3, FARMER_RADIUS = 800;
+
+// Wie werkt nu? designs: de ontwerpen in de buurt (Map id -> ontwerp), playerXY, tH, isOwned(id), busy (missie, cutscene, onderhandelen): dan niemand.
+// Hoogstens MAX_FARMERS, de dichtstbijzijnde binnen FARMER_RADIUS; het perceel waar de speler zelf bezig is of dat hij bezit komt er nooit in.
+export function activeFarmers(designs, playerXY, tH, { isOwned = () => false, busy = false, radius = FARMER_RADIUS, max = MAX_FARMERS } = {}) {
+  if (busy) return [];
+  const hr = tH % 24;
+  if (hr < WORK_FROM || hr > WORK_TO) return [];
+  const out = [];
+  for (const d of designs.values()) {
+    if (isOwned(d.id)) continue;
+    for (const q of d.plots) {
+      const dist = Math.hypot(q.cx - playerXY.x, q.cy - playerXY.y);
+      if (dist > radius) continue;
+      const st = plotState(q, tH);
+      if (!st.work) continue;
+      out.push({ key: q.key, parcel: d.id, work: st.work, implement: IMPLEMENT_OF[st.work], dist, ...workerPose(q, d.a, st.f) });
+    }
+  }
+  out.sort((m, n) => m.dist - n.dist || (m.key < n.key ? -1 : 1));
+  return out.slice(0, max);
+}
+
+// Een geparkeerde trekker op de rand van een akker (alleen waar niemand werkt): vaste plek en draaiing uit de sleutel, 25% van de percelen vanaf 3 ha.
+export function parkedTractor(d) {
+  if (d.kind !== 'a' || d.ha < 3 || hash32('trk|' + d.id) % 4 !== 0) return null;
+  const q = d.plots.find((x) => x.role === 'crop') || d.plots[0];
+  const [x, y] = toWorld(d.a, q.u0 + 6, q.v0 + 4);
+  return { plot: q.key, x, y, heading: d.a + 0.3 };
+}
+
+// Verdwijnt de decoratie van een perceel? Ja zodra het van een speler is (de eigen boerderij heeft een schone lei) of wordt onderhandeld.
+export const decorVisible = (id, { isOwned = () => false, negotiating = () => false } = {}) => !isOwned(id) && !negotiating(id);
+
+// ---- wat er echt staat ----
+// Haalt de kavels weg waar de kaart iets heeft (weg, water, spoor, huis: blocked(x, y, margin), in het spel countryedge.edgeBlocked, de logica van
+// prop_conflict_audit). Een kavel wordt op een raster van `grid` m bemonsterd, hoeken en midden inbegrepen. Geeft een nieuw ontwerp (of null als niets overblijft);
+// kavels in een tegel die nog niet geladen is tellen als geblokkeerd, dus de aanroeper probeert het later opnieuw.
+export function filterDesign(d, blocked, { margin = 2.5, grid = 8 } = {}) {
+  if (!d) return null;
+  const c = Math.cos(d.a), s = Math.sin(d.a);
+  const plots = d.plots.filter((q) => {
+    const nu = Math.max(1, Math.ceil(q.len / grid)), nv = Math.max(1, Math.ceil(q.wid / grid));
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const u = q.u0 + (q.len * i) / nu, v = q.v0 + (q.wid * j) / nv;
+      if (blocked(u * c - v * s, u * s + v * c, margin)) return false;
+    }
+    return true;
+  });
+  if (!plots.length) return null;
+  const keys = new Set(plots.map((q) => q.key));
+  return { ...d, plots, herds: d.herds.filter((h) => keys.has(h.plot)), shrubs: d.shrubs.filter(([x, y]) => !blocked(x, y, margin)) };
+}
