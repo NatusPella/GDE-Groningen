@@ -17,7 +17,10 @@ export const isDrivingTrain = (w) => !!(w && w.trainDriving);
 
 // Situaties van een activiteit die de speler zelf gestart heeft en die tot het einde dezelfde indeling houden (voetbal, 29-11,
 // melding eigenaar: de controls gingen steeds heen en weer). Een overlay die een frame opflikkert zet ze niet om.
-export const STICKY_CTX = Object.freeze(['train', 'voetbal', 'klokken', 'pannenkoek', 'klimtoren', 'minigame', 'foodtruck']);
+export const STICKY_CTX = Object.freeze(['train', 'voetbal', 'klokken', 'pannenkoek', 'klimtoren', 'minigame', 'foodtruck', 'film', 'cutscene']);
+// Situaties die vaak een frame of twee opflikkeren (een overlay, een film, een bijbaanpaneel): erin gaan wacht ook, ook vanaf de gewone voetindeling
+// (treinmissie 29-11: instappen, dialoog, film en uitstappen wisselden elkaar af). Een trein of wedstrijd starten blijft direct.
+export const TRANSIENT_CTX = Object.freeze(['minigame', 'film', 'cutscene', 'coopvraag', 'menu', 'uit']);
 // Loopt de activiteit van deze situatie nog? Zo niet, dan is er geen reden meer om de indeling vast te houden (direct loslaten).
 export function ctxAlive(w, c) {
   if (!w) return false;
@@ -39,7 +42,7 @@ export function createSituationFilter({ settleMs = SETTLE_MS, menuMs = SETTLE_ME
       if (raw === cur) { pending = null; return cur; }
       const gone = typeof alive === 'function' ? !alive(cur) : (cur === 'train' && !alive);
       // alleen het verlaten van een vastgehouden indeling wacht; erin gaan, eruit na het einde van de activiteit en gewone situaties niet
-      if (!sticky(cur) || gone) { cur = raw; pending = null; switches++; return cur; }
+      if ((!sticky(cur) && !TRANSIENT_CTX.includes(raw)) || gone) { cur = raw; pending = null; switches++; return cur; }
       if (pending !== raw) { pending = raw; since = now; }
       const need = raw === 'menu' || raw === 'osk' || raw === 'uit' ? menuMs : settleMs;
       if (now - since >= need) { cur = raw; pending = null; switches++; }
