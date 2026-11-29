@@ -6,12 +6,12 @@
 // (scene3d/sailline3d.js), no longer a row of buoys: buoys stay real
 // navigation marks (fairway, shoals).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { anchoredSamples, RING_EVERY_M } from './airring.js'; // 29-11: de ringen staan vast aan het doel, niet aan jou
 
 const MODE_COLOR = { walk: 0xc068ff, bike: 0x2fb8a0, drive: 0xc068ff, boat: 0xff6a3c, ov: 0x2d5fa8, fly: 0xffd23c };
 // the ribbon's colour: a route to a mission keeps the mission colour, a bike route its own
 export const routeColor = (route, fallback) => (route && route.mode === 'bike' && route.kind === 'user' ? MODE_COLOR.bike : fallback);
 
-const RING_EVERY_M = 120;
 const RINGS = 5;
 
 let root = null;
@@ -92,24 +92,6 @@ function ensure(scene) {
   scene.add(root);
 }
 
-// the points every `step` metres along the remaining route (from `ahead`, [[x, y], ...])
-function sample(ahead, step, n) {
-  const out = [];
-  let carry = step * 0.5;
-  for (let i = 1; i < ahead.length && out.length < n; i++) {
-    const a = ahead[i - 1], b = ahead[i];
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    let d = carry;
-    while (d <= L && out.length < n) {
-      const t = d / (L || 1);
-      out.push({ x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, dx: (b[0] - a[0]) / (L || 1), dy: (b[1] - a[1]) / (L || 1) });
-      d += step;
-    }
-    carry = d - L;
-  }
-  return out;
-}
-
 // route: the active route (routing.js), ahead: getRouteAhead(...) or null
 export function updateWaymarkers3D(scene, time, route, ahead, camera) {
   ensure(scene);
@@ -118,7 +100,7 @@ export function updateWaymarkers3D(scene, time, route, ahead, camera) {
   root.visible = show;
   if (!show) return;
   const alt = route.alt || 80;
-  const rings = mode === 'fly' && ahead ? sample(ahead, RING_EVERY_M, RINGS) : [];
+  const rings = mode === 'fly' && ahead ? anchoredSamples(ahead, route.remaining, RING_EVERY_M, RINGS) : [];
   parts.rings.forEach((r, i) => {
     const s = rings[i];
     r.visible = !!s;
