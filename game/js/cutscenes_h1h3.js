@@ -57,7 +57,7 @@ S['h1-vismarkt'] = {
     // de radiostem is een spreker zonder lichaam: de camera staat op de radio, niet op een leeg stuk plein
     // de radio in beeld terwijl Rikus praat (de lange eerste regel krijgt zo geen leeg tussenbeeld)
     // (29-11) de radio stond onderaan of buiten beeld (kijkpunt 0,9 m BOVEN de radio, camera op 1,5 m): laag en dichtbij, de radio in het midden
-    { on: 0, dt: 3.9, shot: 'cut', at: [-0.4, 2.6, 1.15], look: 'prop:radio@0.12', fov: 34 },
+    { on: 0, dt: 3.9, shot: 'cut', at: [-0.4, 2.6, 1.15], look: 'prop:radio@0.3', fov: 34 },
     // (29-11) regel 2 (Tessa leest het bord voor) volgt de gewone schouderdekking: Tessa van voren; het bord staat in het eerste beeld en in het slotbeeld
   ],
   // het eerste beeld laat de radio, het bord en de kramen zien (de stem van Rikus is een radio in beeld), van opzij: de gezichten van het paar

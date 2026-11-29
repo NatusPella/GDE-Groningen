@@ -108,7 +108,7 @@ async function stap(id, soort, extra = {}) {
       // vanaf 140 m ten zuiden van het doel, kijkend naar het doel
       await zet(x, y + 140, -Math.PI / 2, 4500);
       await grab(id, 'aanloop', { speler: speler(), doelAfstand: 140 });
-      await zet(x, y, undefined, 3500);
+      await zet(x, y, undefined, 200); // niet lang wachten: de scène begint al binnen een paar seconden en de eerste regels horen in beeld
     } else if (soort === 'thuis') {
       const hs = HOME.homeSpawnPoint();
       await zet(hs.x, hs.y, hs.angle, 4500);
@@ -117,7 +117,7 @@ async function stap(id, soort, extra = {}) {
       S.binnen = HOME.inHomeFlat();
       await grab(id, 'flat-binnen', { binnen: S.binnen });
     }
-    await grab(id, 'hud', { speler: speler(), film: cine.isCinematicActive() });
+    if (!cine.isCinematicActive()) await grab(id, 'hud', { speler: speler(), film: false });
     await kijkScene(id, extra.maxS || 150);
     await sleep(1500);
     await grab(id, 'na', { speler: speler(), huidigNu: window.__story.current() });
