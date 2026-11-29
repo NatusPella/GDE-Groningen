@@ -16,6 +16,7 @@ import { STEP_BY_ID, missionIndexOf } from './storyarc.js';
 import { setNextMission, getMissionDefs, unmetRequirement, requirementPlace, isMissionActive } from './missionquery.js';
 import { hoofdspeler } from './players.js';
 import { destinationTitle } from './goaltext.js';
+import { stageGoalPoint } from './interior_counter_goal.js';
 
 const REACH_M = 8;
 const TARGET_EVERY = 2;
@@ -133,7 +134,7 @@ function busy(w) {
 // gear, the nearest place that sells it first.
 export function goalTarget(w = world) {
   if (!goal || !w) return null;
-  if (goal.kind !== 'mission') return { x: goal.x, y: goal.y, name: goal.name, z: goal.z };
+  if (goal.kind !== 'mission') return goal.kind === 'place' ? stageGoalPoint({ x: goal.x, y: goal.y, name: goal.name, z: goal.z }, hoofdspeler(w)) : { x: goal.x, y: goal.y, name: goal.name, z: goal.z };
   const now = w.time || 0;
   if (!target || now - targetT > TARGET_EVERY || now < targetT) {
     targetT = now;
@@ -142,7 +143,23 @@ export function goalTarget(w = world) {
     const place = gate ? requirementPlace(w, gate) : null;
     target = place ? { x: place.x, y: place.y, name: `Eerst: ${place.name}`, gate } : { x: goal.x, y: goal.y, name: goal.name };
   }
-  return target;
+  // de winkel die je eerst nodig hebt: de route en het doel gaan naar de deur en binnen naar de balie (interior_counter_goal.js)
+  return target.gate ? stageGoalPoint(target, hoofdspeler(w)) : target;
+}
+
+// Het punt waar het doel nu echt wijst (kompas, routelijn, 3D-baken): bij een pand met een interieur eerst de deur, binnen de balie.
+// De kaartpin (getUserWaypoint) blijft staan waar de speler klikte. z: de vloerhoogte binnen.
+export function getGoalBeacon(w = world) {
+  const g = getGoal();
+  if (!g) return null;
+  if (g.kind !== 'place' || !w) return { x: g.x, y: g.y, name: g.name };
+  const s = stageGoalPoint({ x: g.x, y: g.y, name: g.name }, hoofdspeler(w));
+  return { x: s.x, y: s.y, name: g.name, ...(Number.isFinite(s.z) ? { z: s.z } : {}) };
+}
+
+// Een punt voor de kompasboog en de minikaartpijl (navtarget.js): zelfde regels als goalTarget, voor een eigen plaatsdoel of een winkel van het verhaal.
+export function stageNavPoint(p, w = world) {
+  return p && w ? stageGoalPoint(p, hoofdspeler(w)) : p;
 }
 
 export function updateGoal(dt, w) {

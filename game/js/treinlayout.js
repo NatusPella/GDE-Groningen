@@ -157,13 +157,34 @@ export function doorNear(cl, x, z, r = 1.3) {
   return best;
 }
 
+// Hoeveel reizigers een wagen toont (29-11): echte mensen kosten driehoeken, dus een plafond per wagen dat met de drukte
+// meegroeit. Spits (fill 0,55): 7 zittende en 2 staande reizigers per wagen. Het minimum is 5 zittende: de kaartjescontrole
+// van de conducteur (treincontrole.js) telt vijf reizigers per ronde en moet ook 's nachts kunnen.
+export const PAX_FILL_DEFAULT = 0.55;
+export const paxCaps = (fill = PAX_FILL_DEFAULT) => ({ seated: Math.max(5, Math.min(7, Math.round(fill * 12))), standing: Math.max(0, Math.min(2, Math.round(fill * 4))) });
+// De drukte van het uur (spelklok in uren): spits 07-09 en 16-18 vol, daartussen rustig, 's nachts bijna leeg.
+export function paxFillAt(hour) {
+  const h = ((Number(hour) % 24) + 24) % 24;
+  if ((h >= 7 && h < 9.5) || (h >= 16 && h < 18.5)) return 0.55;
+  if (h >= 9.5 && h < 16) return 0.35;
+  if (h >= 18.5 && h < 23) return 0.25;
+  return 0.1;
+}
+
 // Reizigers van een wagen: een deterministisch beeld per zaadje; { seated: [{x,z,c,s}], standing: [...] }.
-export function passengers(cl, seed, fill = 0.55) {
+// Het aantal volgt paxCaps(fill); welke plekken bezet zijn volgt het zaadje (geschud, dus niet steeds de voorste rij).
+export function passengers(cl, seed, fill = PAX_FILL_DEFAULT) {
   const out = { seated: [], standing: [] };
   if (!cl || cl.kind !== 'car') return out;
   let r = (seed * 2654435761) >>> 0;
   const rnd = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
-  for (const s of cl.seats) if (rnd() < fill) out.seated.push({ x: s.x, z: s.z, c: (rnd() * 6) | 0, s: (rnd() * 3) | 0 });
-  for (const s of cl.stand) if (rnd() < fill * 0.5) out.standing.push({ x: s.x + (rnd() - 0.5) * 0.1, z: s.z, c: (rnd() * 6) | 0, s: (rnd() * 3) | 0, a: rnd() * Math.PI * 2 });
+  const caps = paxCaps(fill);
+  const pick = (list, cap) => {
+    const idx = list.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return idx.slice(0, Math.min(cap, Math.round(list.length * fill))).sort((a, b) => a - b).map((i) => list[i]);
+  };
+  for (const s of pick(cl.seats, caps.seated)) out.seated.push({ x: s.x, z: s.z, c: (rnd() * 6) | 0, s: (rnd() * 3) | 0 });
+  for (const s of pick(cl.stand, caps.standing)) out.standing.push({ x: s.x + (rnd() - 0.5) * 0.1, z: s.z, c: (rnd() * 6) | 0, s: (rnd() * 3) | 0, a: rnd() * Math.PI * 2 });
   return out;
 }

@@ -14,6 +14,7 @@ import { wisGrasCellen } from './grass.js';
 import { nearestFacility } from './facilities.js';
 import { wgsToWorld } from './rdnew.js';
 import { akkerRijen, rijPositie, RIJ_AFSTAND } from './bietenrules.js';
+import { fieldConflicts } from './fieldsite.js';
 import { RIJEN, RIJ_LEN } from './werkgang.js';
 import { DAY_LENGTH_S } from './daynight.js';
 import { isInWater } from './util.js';
@@ -408,7 +409,7 @@ async function zoekVeld(w, id) {
     const { vindAkker } = await import('./sidejob_bieten.js');         // uitgesteld geladen: een vaste import maakte een kring met de bijbanen
     const d = PC.perceelDef(id);
     const [x, y] = wgsToWorld(d.lat, d.lon);
-    const a = vindAkker(w.map, { x, y }, id === PC.START_PERCEEL ? [140, 220, 320, 450] : [0, 70, 150, 260, 380]);
+    const a = vindAkker(w.map, { x, y }, id === PC.START_PERCEEL ? [140, 220, 320, 450] : [0, 70, 150, 260, 380, 520, 700, 950, 1300]);   // een perceel in een dorp zoekt verder naar open land
     if (a) zetVeldPositie(id, { x: a.center.x, y: a.center.y, a: a.angle });
     else S.meld['geenveld' + id] = S.t;
   } catch (e) { /* de wereld hier is nog niet geladen: later opnieuw */ }
@@ -425,6 +426,8 @@ export function veldNatOpRijen(map, pos) {
       for (let l = -8; l <= r.len + 8; l += 3) if (isInWater(map, r.ax + r.ux * l, r.ay + r.uy * l)) return true;
     }
   } catch (e) { /* geen waterlaag: dan is het droog */ }
+  // een smalle sloot langs of tussen de rijen (de bemonstering hierboven mist hem): exact tegen het hele veld, ook voor een plek uit een oude save
+  try { if (fieldConflicts(map, pos, pos.a).water > 0) return true; } catch (e) { /* geen waterlaag */ }
   return false;
 }
 export function _herkeurVeld(w, id, pos) {

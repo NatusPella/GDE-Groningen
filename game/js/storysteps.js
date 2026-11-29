@@ -25,7 +25,10 @@
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
 import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
+import { DIEPTE_PLAN } from './storyarc_depth_h5h6h12.js';
+import { DIEPTE_PLAN as DIEPTE_PLAN_CA } from './storysteps_depth_city_air.js';
 import { u40Plan } from './u40_kennismaking_data.js';
+import { diepteBeginPlan } from './first_days_data.js';
 
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
@@ -59,18 +62,25 @@ export const STORY_STEPS = [
   // ---- H1 Verhuisdag (het eerste uur: opening, eerste overwinning, eerste bijbaan, eerste verkenning buiten de stad)
   s('M00', 1, 'stad', 'Verhuis de spullen van het studentenhuis naar de flat in Paddepoel.', 'De opening: Tammo en Tessa plagen elkaar bij de verhuizing en op de radio van Rikus klinkt Nachtstreek.', 'Rikus', 'Tammo en Tessa zijn net afgestudeerd en werkloos; de Escapade is hun enige bezit.', { ...keep, note: 'de opening zelf blijft zoals hij is (vaste film); radiospot en bord staan in h1-vismarkt' }),
   s('h1-vismarkt', 1, 'stad', 'Loop met Tessa over de Vismarkt naar het Martinikerkhof.', 'Een grap van drie seconden: een radiospot van Us Mem Snacks en een bord Vrije standplaats op de Vismarkt; Tessa zou daar wel willen staan.', null, 'Er gaat een Fries snackbedrijf rond (Us Mem Snacks) en op de Vismarkt hangt een bord Vrije standplaats, aan te vragen bij een Commissie.', {}),
+  ...diepteBeginPlan(s, 'h1x-flat'), // verhaaldiepte 29-11 (first_days_data.js)
   s('M01', 1, 'stad', 'Rij voor Berend zijn bakkie door de stad zonder een kras.', 'De eerste kleine overwinning en de eerste euro\'s; Berend vertelt over een Fries in een blauw colbert die contant een bakkie wilde kopen.', 'Berend', 'Rijden loont, en een onbekende Fries wil ergens contant mee betalen.', keep),
+  ...diepteBeginPlan(s, 'h1x-bakkie', 'h1x-bakkierit'),
   s('N1', 1, 'stad', 'Draag de kopieermachine de trap op voor Sjabbe.', 'De eerste bijbaan: klussen, dertig euro en een man die niets vraagt.', 'Sjabbe', 'Een klus levert geld op; Sjabbe is iemand die je kunt vragen.', { ...keep, unlocks: 'klussen' }),
+  ...diepteBeginPlan(s, 'h1x-kopieer'),
   s('N3', 1, 'westerkwartier', 'Breng soep naar Beppe in het Westerkwartier.', 'De eerste verkenning buiten de stad; Beppe ontmoet Tessa en zegt: Jullie zijn vrienden.', 'Beppe', 'Beppe is Tammo\'s Friese oma en haar keuken is een plek om langs te komen.', { ...keep, decision: 'keep', note: 'locatie binnen de provinciegrens' }),
+  ...diepteBeginPlan(s, 'h1x-verken'),
   s('W1', 1, 'stad', 'Loop met Tessa na een lange dag nog een friet halen.', 'Het zaadje van Tessa\'s liefde voor snacks en van het recept (de pot mosterd van Oma, Oma\'s eierballen).', null, 'Tessa houdt van snacks en van haar oma, en Tammo en zij willen elkaar niet kwijt.', keep),
 
   // ---- H2 De straat
   s('N2', 2, 'stad', 'Haal de duif van de gang voor buurman Veldkamp.', 'Veldkamp als buurman; hij vraagt of ze al zijn begonnen en kondigt Bert aan.', 'Veldkamp', 'Veldkamp woont naast hen en bemoeit zich ermee.', move),
   s('h2-scooters', 2, 'stad', 'Ruim samen de scooters op van de stoep voor het huis.', 'Sander Poelman is de rivaal die ook snacks wil en ze de stoep uit pest.', 'Sander Poelman', 'Sander is een rivaal.', {}),
+  ...diepteBeginPlan(s, 'h2x-slalom'),
   s('J1', 2, 'stad', 'Lees de brief van de gemeente die bij de flat op de mat ligt.', 'De eerste bureaucratische grap: een kenmerk en een afzender, J. Terpstra, voorzitter van de Commissie Standplaatsen Noord.', 'Jelle Terpstra', 'Er bestaat een Commissie voor standplaatsen en een voorzitter die Jelle heet.', move),
   s('h2-bon', 2, 'stad', 'Ga naar Hoofdagent Wolthuis voor de parkeerbon op de Escapade.', 'Politie als komische bijrol: precies, plechtig en altijd met een artikel erbij.', 'Hilda Wolthuis', 'De politie in de wijk neemt regels heel serieus.', {}),
+  ...diepteBeginPlan(s, 'h2x-stempel', 'h2x-route'),
   s('M02', 2, 'stad', 'Pin geld bij de automaat met de hulp van Sjabbe.', 'Een kleine opdracht over geld pinnen; de loketbediende staat al klaar voor het Loket.', 'de loketbediende', 'Zonder papieren en pasjes kom je nergens.', move),
   s('N4', 2, 'stad', 'Rij een eerste taxironde met een formulier.', 'De proefrit met een taxi.', null, 'Een taxi rijden is werk.', { ...keep, unlocks: 'taxi' }),
+  ...diepteBeginPlan(s, 'h2x-proefrit', 'h2x-duif', 'h2x-paddepoel', 'h2x-loket'),
   s('M03', 2, 'stad', 'Lever formulier 14-B in bij het Loket voor het werkbewijs.', 'Het werkbewijs, de eerste bureaucratische grap (bezwaartermijn zes weken) en een korte ontmoeting met Jelle zelf die het werkbewijs stempelt.', null, 'Jelle is bureaucraat, een standplaats is iets waarvoor iemand vecht en het werkbewijs is binnen.', { ...rewrite, unlocks: 'kantoor' }),
 
   // ---- H3 De stad is een derde hoofdpersoon
@@ -90,6 +100,7 @@ export const STORY_STEPS = [
   // ---- H4 Het eerste Noorden
   s('T1', 4, 'hogeland', 'Neem de trein naar Warffum.', 'De eerste treinreis; Tessa wordt stil.', null, 'De provincie is groter dan de stad.', keep),
   s('M09', 4, 'hogeland', 'Breng de eieren van Geesje heel aan.', 'Eieren als zaadje van het recept, nog zonder uitleg.', 'Geesje', 'Eieren van het land zijn waardevol.', keep),
+  ...diepteBeginPlan(s, 'h4x-wierde'),
   s('K1', 4, 'hogeland', 'Loop over het land achter de pastorie.', 'Geesje en haar land: een rustige verkenning.', null, 'Het Noorden is wijd en rustig.', keep),
   s('h4-beheer', 4, 'hogeland', 'Luister op het dorpsplein van Warffum naar de omroeper.', 'Hayo leest een besluit van de Commissie voor: het Warffum-gebied komt in beheer; ondertekend door J. Terpstra, in viervoud. Geesje beklaagt zich over de kippen.', null, 'De Commissie Standplaatsen Noord besluit ook buiten de stad, en Jelle Terpstra tekent.', {}),
   s('T2', 4, 'waddenkust', 'Neem de streekbus naar Zoutkamp.', 'De bus brengt hen naar de kust.', null, 'Met de bus kom je overal in de provincie.', { ...keep, unlocks: 'bus' }),
@@ -101,6 +112,7 @@ export const STORY_STEPS = [
   s("h4y-eieren", 4, "hogeland", "Ga naar Geesje bij de pastorie.", "Geesje laat haar eieren zien en zegt dat eerst de melk weg moet en de buren soep koken.", null, "Geesjes eieren zijn de beste van het Hogeland.", {}),
   s("h4y-melk", 4, "hogeland", "Rij drie melkritten met de tankwagen.", "Speelblok: melk ophalen en op tijd afleveren (bijbaan Melkrijder).", null, "De melk van het dorp komt aan.", {}),
   s("h4y-soep", 4, "hogeland", "Breng drie rondes soep rond per fiets.", "Speelblok: soep rondbrengen zonder te knoeien (bijbaan Soepkoerier Zoep).", null, "Na het besluit koken de buren voor elkaar.", {}),
+  ...diepteBeginPlan(s, 'h4x-melken', 'h4x-melkwerk', 'h4x-dijk', 'h4x-dorpen', 'h4x-bel'),
 
   // ---- H5 Het erf (boer)
   s('h5-notaris', 5, 'hogeland', 'Hoor bij de notaris de akte van de schenking.', 'Oom Hindrik schenkt de hoeve aan Tammo en Tessa die zijn koeien begreep; hij overlijdt niet.', 'de notaris', 'De hoeve is van hen.', {}),
@@ -133,15 +145,26 @@ export const STORY_STEPS = [
   s('N7', 7, 'hogeland', 'Rij de streekbus naar Winsum.', 'Een eerste dienst als vervanger.', 'de buschauffeur', 'Een dienst rijden is een vak met rangen.', move),
   s('h7-wijziging', 7, 'hogeland', 'Zie bij de halte in Winsum hoe Jelle de dienstregeling wijzigt.', 'Jelle plakt een bord TIJDELIJKE WIJZIGING op de halte (veertig meter verder, bezwaar zes weken); Mevrouw Wassink telt de meters en Dries zegt dat ze een goed koppel zijn (jelle-ontmoeting, middenboog).', null, 'De Commissie bepaalt ook de lijnen, en Dries vindt dat ze een goed koppel zijn.', { note: 'nieuw live (28-11, #1375): bijfiguren Mevrouw Wassink en Dries uit D1; scène in docs/verhaal/nieuw/09-script-h7h10.md' }),
   s('h7-toren', 7, 'hogeland', 'Lees bij de toren van Bedum de boete van de Commissie.', 'Jantina van het torencomité staat onder het bord: de scheve toren krijgt een boete voor afwijking van de loodlijn, getekend J. Terpstra.', 'Jantina', 'De Commissie van Jelle beboet zelfs een scheve toren, en het dorp tekent bezwaar.', {}),
+  s("d7x-wassink", 7, "hogeland", "Ga naar de halte in Winsum, waar mevrouw Wassink wacht.", "Mevrouw Wassink moet voor zessen in Baflo zijn voor haar zus van negentig; de bus is te laat.", null, "Een goede dienst haalt het rooster in.", {}),
+  s("d7x-wassinkrit", 7, "hogeland", "Rijd drie ritten op de lijn, op tijd naar Baflo.", "Speelblok: de lijndienst met een klok (bijbaan Lijndienst).", null, "Mevrouw Wassink is op tijd bij haar zus.", {}),
+  s("d7x-megafoon", 7, "stad", "Ga naar de steiger aan de Diepenring en hoor Wiebe.", "Wiebe Hazenberg schreeuwt door zijn megafoon en struikelt op de natte steiger.", null, "Wiebe is een schipper met een megafoon en een heup die het niet eens is.", {}),
+  s("d7x-koffie", 7, "stad", "Breng drie bezorgrondes en neem de koffiekan van Dries mee naar huis.", "Speelblok: bezorgen met een koffiekan op de stoel (bijbaan Bezorger).", null, "Dries kan weer koffie zetten.", {}),
+  s("d7x-rooster", 7, "stad", "Maak met Annemarie een nieuw rooster voor de lijn.", "Tessa tekent een rooster en zet haar nummer als noodnummer onderaan.", null, "Een goed koppel op de lijn heeft een noodnummer.", {}),
+  s("d7x-noodlijn", 7, "hogeland", "Rijd twee ritten volgens het nieuwe rooster.", "Speelblok: de eerste ritten van het rooster van Tessa (bijbaan Lijndienst).", null, "Het rooster klopt en niemand hoeft het noodnummer te bellen.", {}),
   s('N11', 7, 'hogeland', 'Bezorg een rondje bij Bedum.', 'Bezorgrit; Tammo levert een vat vet en een zak mosterd af zonder te weten waarvoor (zaadje 3).', null, 'Tessa maakt het rooster; de Commissie bepaalt ook de lijnen.', move),
   s('D3', 7, 'provincie', 'Loop met Jochem Luiken over perron 1 van Station Groningen.', 'De stationschef laat zien dat je een trein rijdt volgens de dienstregeling; Tessa gaat mee als conducteur. De diepte zit in de eindeloze modus.', 'Jochem Luiken', 'Met de trein bouw je een eigen dienst: eerst conducteur, dan de cabine.', { decision: 'rewrite', voice: 'silent', note: 'nieuw live (28-11, #1375): vervangt h7-trein' }),
 
   // ---- H8 Het water
   s('Z1', 8, 'stad', 'Neem op de steiger aan de Diepenring de rondvaartboot over van Wiebe Hazenberg.', 'De schipper struikelt over zijn eigen megafoon en ligt drie weken thuis (heup, geen leed in beeld); Noor, de gids-student, staat met veertig toeristen op de steiger. Tammo vaart, Tessa vertelt: twee op één dek is een bemanning. De pet blijft aan de haak, het logboek heeft een foto van twee jonge schippers. De rondvaart is de eerste klus van het vak Water.', 'Wiebe Hazenberg', 'Water is een eigen wereld: rondvaart in de stad, met Wiebe als schipper die wegvalt.', { decision: 'rewrite', voice: 'silent', unlocks: 'water', note: 'nieuw live (28-11, #1376): vervangt de plan-stap h8-wiebe; migratie via ADDED_STEPS' }),
+  s("d8x-heup", 8, "stad", "Bezoek Wiebe op de bank aan de steiger.", "Wiebe zit met een kruk en een koelzakje en laat Tessa de megafoon proberen.", null, "Twee op één dek is een bemanning.", {}),
   s('Z2', 8, 'provincie', 'Ga naar de kade bij het Rustpunt en neem De Drie Zusters over van Lammert Veenstra.', 'Wiebes vriend Lammert gaat een week naar een bruiloft; De Drie Zusters brengt kisten voor Geesje in Warffum en zakken voor een boerderij in de buurt. Noorderspoor Water doet de papieren, Tammo vaart, Tessa plant. Het provinciespoor van de loopbaan.', 'Schipper Lammert', 'Binnenvaart is vracht door de hele provincie, met een schip dat een eigen naam heeft.', { decision: 'rewrite', voice: 'silent', unlocks: 'binnenvaart', note: 'nieuw live (28-11, #1376): vervangt de plan-stap h8-lammert' }),
+  s("d8x-eerstevaart", 8, "provincie", "Ga naar de kade bij het Rustpunt voor de eerste vaart.", "Lammert Veenstra leert Tessa sturen: een binnenvaarder doet wat je een minuut geleden dacht.", null, "Een binnenvaarder is traag: denk eerst, draai dan.", {}),
+  s("d8x-vaart", 8, "provincie", "Vaar twee vrachten door de sluis.", "Speelblok: twee tochten met De Drie Zusters (bijbaan Binnenvaart).", null, "Je leert sturen door te varen.", {}),
   s('Z3', 8, 'waddenkust', 'Wacht bij de sluis bij Zoutkamp op Dina.', 'Bij een sluis wacht je: dat is het spel. Dina zit in het sluiswachtershuisje; de loods van Lauwersoog roept op de marifoon en Jelle laat een mededeling omroepen over een verplicht rustpunt.', 'Dina', 'Sluizen en havens zijn plekken met een eigen tempo; een zeeschip komt later.', { decision: 'rewrite', voice: 'silent', note: 'nieuw live (28-11, #1376)' }),
+  s("d8x-reitdiep", 8, "provincie", "Zoek vier herkenningspunten langs het Reitdiep.", "Verkennen van kerken, molens, bruggen en torens langs het water (herkenningspunten).", null, "Wie het water kent, vaart rustiger.", {}),
   s('K2', 8, 'stad', 'Ga in de ochtend naar de kade.', 'Jelle staat zelf op de kade met een klembord en weigert de aanlegplaats.', null, 'Water heeft een Commissie met een klembord.', move),
   s('h8-rubberboot', 8, 'waddenkust', 'Leer in Zoutkamp sturen in de rubberboot van Klaas.', 'Stuurboord en bakboord als vertrouwenstaak (hij houdt stuurboord, zij stuurt), Jelle weigert met een klembord de aanlegplaats en Klaas knoopt een rood-blauw touwtje om haar pols; een stuurles na de zandplaat van M11.', null, 'Water is er voor vracht en toerist, en Jelle heeft een klembord op de kade.', { note: 'nieuw live (28-11, #1376): staat in de live volgorde na K2 (de stuurles na de zandplaat van M11; scène in 09-script-h7h10.md)' }),
+  s("d8x-touwtje", 8, "waddenkust", "Ga naar de sluis bij Zoutkamp, waar Dina wacht.", "Dina knoopt een rood-blauw touwtje om Tessa's pols (voorwerp 2).", null, "Rood is het schip, blauw is het water.", {}),
 
   // ---- H9 De lucht
   s('M12', 9, 'lucht', 'Vlieg mee met de traumaheli.', 'De lucht als eigen verhaalstuk.', 'Dijkstra', 'De lucht is er, met een heli die hulp brengt.', { ...rewrite, unlocks: 'heli' }),
@@ -234,16 +257,20 @@ export const STORY_STEPS = [
   // ---- H15 De wagen
   s('F1', 15, 'westerkwartier', 'Vind een wagen langs de weg.', 'De vondst; Tinus en zijn schuur.', null, 'Er staat een wagen.', keep),
   s('M22', 15, 'westerkwartier', 'Laat Henk het luik in de wagen bouwen.', "De naam Tam & Tes; Tammo pandt zijn opa's horloge bij Sjabbe.", null, 'De wagen heet Tam & Tes en is van hen.', keep),
+  s("d15x-pand", 15, "stad", "Pand het horloge van Tammo's opa bij Sjabbe.", "Tammo betaalt het luik met zijn opa's horloge; Sjabbe legt het zes weken in de la.", null, "Het luik kost ook een horloge.", {}),
   s('h15-horloge', 15, 'stad', "Koop het horloge van Tammo's opa terug.", "Tessa koopt het horloge stiekem terug bij Sjabbe (voorwerp 4); het ligt later in zijn pet.", null, 'Tessa zorgt voor wat Tammo opofferde.', {}),
   s("h15y-geld", 15, "stad", "Serveer drie rondes op een studentenfeest voor het luik.", "Henk wil een deel van het luik contant.", null, "Het luik kost ook gewoon geld.", {}),
   s('h15-jas', 15, 'westerkwartier', 'Hoor Beppe over haar nieuwe jas.', 'Beppe, alleen tegen Tammo: een jas voor een feest (hint 7).', null, 'Beppe komt naar een feest.', {}),
   s("h15y-stoelen", 15, "stad", "Verkoop drie rondes groenten voor de stoelen van Beppe.", "Beppe wil op het feest een stoel voor iedereen.", null, "Er komen stoelen voor iedereen.", {}),
   s('h15-brief', 15, 'stad', 'Lees de brief van de Commissie in de flat.', 'Jelle schrijft aan de heer en mevrouw Wierenga-Mulder: hij denkt dat ze getrouwd zijn; bezwaartermijn zes weken, helaas drie dagen.', null, 'Jelle denkt dat ze getrouwd zijn.', {}),
+  s("d15x-tamtes", 15, "westerkwartier", "Ga naar de loods in Hoogkerk, waar Henk de naam schildert.", "Tam en Tes: Henk zegt niets en vraagt een koekje (de grap wordt nooit uitgelegd).", null, "De wagen heeft een naam.", {}),
   s("h15y-loket", 15, "stad", "Handel drie aanvragen af bij het Loket voor het bezwaar.", "De brief heeft een bezwaartermijn en een stempel.", null, "Een bezwaar loopt langs het Loket.", {}),
   s("h15y-zitting", 15, "stad", "Breng twee keer stukken naar de rechtbank.", "Voor het bezwaar moeten de stukken naar de zitting.", null, "Het bezwaar komt voor de rechtbank.", {}),
   s("h15y-uitnodigingen", 15, "stad", "Bezorg drie rondes uitnodigingen voor het feest.", "Alle uitnodigingen moeten vandaag rond.", null, "Iedereen is uitgenodigd.", {}),
   s("h15y-nachttaxi", 15, "stad", "Rij drie nachtritten met de taxi na het feest.", "Niemand mag rijden; iedereen komt veilig thuis.", null, "Het feest eindigt veilig.", {}),
   s('F2', 15, 'westerkwartier', 'Maak de eerste bak in de loods in Hoogkerk.', 'Alles uit de loopbanen komt terug.', null, 'De wagen is van hen; de standplaats nog niet.', keep),
+  s("d15x-eerstebak", 15, "stad", "Doe drie rondes bij de snackbar met Oma's beslag.", "Speelblok: bakken, serveren en de rij rustig houden (bijbaan Snackbar).", null, "Alles uit de loopbanen komt terug in de eerste bak.", {}),
+  s("d15x-proefdag", 15, "stad", "Bedien vier rondes met de proefwagen.", "Speelblok: een proefdag met de wagen (bijbaan Studentenfeest).", null, "Henk kijkt, en zegt niks.", {}),
 
   // ---- H16 Het Ontzet (de actie, het feest met Jelles ontknoping uit zijn eigen verordening, de stille scène, het afscheid; daarna de aftiteling)
   s('M23', 16, 'stad', 'Leid de colonne naar de stad.', 'Iedereen die ze hielpen komt terug met een voertuig of hulp.', null, 'Iedereen helpt mee.', keep),
@@ -272,6 +299,11 @@ for (const blok of Object.values(PLAN_BLOKKEN)) {
   const last = STORY_STEPS.map((x) => x.ch).lastIndexOf(blok[0].ch);
   STORY_STEPS.splice(last + 1, 0, ...blok);
 }
+
+// Verhaaldiepte H5, H6 en H12 (29-11, storyarc_depth_h5h6h12.js): elk blok achter zijn ankerstap.
+for (const [after, blok] of Object.entries(DIEPTE_PLAN)) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
+// De verdieping van H10, H11, H16 en de loopbaan Lucht (storysteps_depth_city_air.js): elke stap achter zijn voorganger.
+for (const { after, step } of DIEPTE_PLAN_CA) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, step);
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

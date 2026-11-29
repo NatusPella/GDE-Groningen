@@ -115,6 +115,12 @@ function updatePlane(dt, world) {
       const d = Math.hypot(v.x - L.x, v.y - L.z);
       if (d < bd && d < PLANE_RANGE) { bd = d; best = v; }
     }
+    // het ambient luchtverkeer (ambientaircraft.js) klinkt met dezelfde stem als een toestel van een ander: afstand en doppler gaan vanzelf
+    for (const v of world.ambientAircraft || []) {
+      if (v.silent) continue;
+      const d = Math.hypot(v.x - L.x, v.y - L.z);
+      if (d < bd && d < PLANE_RANGE) { bd = d; best = v; }
+    }
   }
   if (!best && !stil && st.v && st.rpm > 0.02) best = st.v;   // de schroef draait na
   if (!best) {

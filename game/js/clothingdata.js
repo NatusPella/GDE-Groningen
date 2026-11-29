@@ -40,6 +40,7 @@ export const PALETTE = {
   knalroze: ['Knalroze', 0xd0457a], paars: ['Paars', 0x6a4a8a], bruin: ['Bruin', 0x4a3a2a], donkerbruin: ['Donkerbruin', 0x3b2a1e],
   espresso: ['Espresso', 0x2a1d14], cognac: ['Cognac', 0x5a3d26], zand: ['Zand', 0xb8a27a], kaki: ['Kaki', 0x8a7a5a],
   turquoise: ['Turquoise', 0x2a9d9a], natuur: ['Eigen haarkleur', 0x5a3d26],
+  groenwit: ['Groen-wit', 0x1f8a4c],   // de stadskleuren; de sjaal is gestreept met wit (clothing.js, fansjaal.js)
 };
 export const PALETTE_IDS = Object.keys(PALETTE);
 export const PALETTE_INDEX = Object.fromEntries(PALETTE_IDS.map((id, i) => [id, i]));
@@ -214,6 +215,8 @@ const RAW = [
   ['veiligheidsjas', 'outer', 'jacket', 'Veiligheidsjas', 0, 'u', [], R('oranje geel'), 'Opvallend op de bouwplaats', true],
   ['schort', 'top', 'tee', 'Schort', 0, 'u', [], R('wit creme bruin'), 'Voor de bakkerij en het slagersblok', true],
   ...KIT_RAW,
+  // nieuwe stukken altijd achteraan: de volgorde bepaalt de outfit-code (saves en online-synchronisatie)
+  ['stadssjaal', 'neck', 'scarf', 'Stadssjaal', 14, 'b', R('straat sport feest'), R('groenwit'), 'Groen en wit gestreept, in dun katoen. De kleuren van de stad, voor op een wedstrijddag'],
 ];
 
 // de voetbalkleding als groep: de kast en de winkel tonen ze onder Sport (clothingpanel.js)

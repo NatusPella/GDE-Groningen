@@ -1,5 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
+import { updatePlaneGear } from './planegear.js';
+import { updateAircraftLights } from './aircraftlights3d.js';
 import { fireAnchor, fireLook } from './aircraftdamage.js';
 import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.js';
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
@@ -43,10 +45,11 @@ import { syncAutoStuur } from './autointerieur.js';
 import { syncVoertuigBediening } from './voertuigbediening.js';
 import { syncHaltefiguren } from './haltefiguren3d.js';
 import { seatedOf } from './occupants.js';
+import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
-import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig } from './cammath.js';
+import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep } from './cammath.js';
 // De publieke naam blijft in scene3d.js staan voor bestaande lezers.
 export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
@@ -54,6 +57,7 @@ import { neutralPose, applyPose } from './actoranim.js';
 import { waggel, juichSterkte, juichHoek } from './vrijgezellen.js';
 import { sprongStand, zwemStand, klimStand, aaienStand, fietsHouding } from './bewegingrules.js';
 import { driveRagdoll, syncBikeRider } from './ragdoll.js';
+import { lieLift } from './ragdollrest.js';
 import { applyWeatherToScene3D } from './weather.js';
 import { quakeJitter } from './eventrules.js';
 import { buildFlitspaalMesh3D } from './flitspaal.js';
@@ -69,7 +73,7 @@ import { sharedWaterMaterial, updateWaterMaterial, buildWaterGeometry, auditWate
 import { syncBoatWakes3D } from './boatwake3d.js';
 import { animateBoat } from './scene3d/boatbuoy3d.js';
 import { buildPolyGeometry } from './scene3d/shapegeo3d.js';
-import { buildKissHeartMesh } from './scene3d/kissheart3d.js';
+import { buildKissHeartMesh, buildHighFiveStarMesh } from './scene3d/kissheart3d.js';
 import { FADE_STEPS, applyPedFade } from './scene3d/pedfade3d.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
@@ -80,14 +84,15 @@ import { syncParkedLayer, setParkedGlowNight, parkedPending } from './parked3d.j
 import { tickVehicleLooks } from './vehiclelook3d.js';
 import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
-import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
+import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
 import { propsNearInto } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
 import { runGeo, geoWorkerActive, geoFrame } from './geojobs.js';
-import { noteStreamFocus, streamAheadHere, streamRank, streamNear } from './streambudget.js';
+import { noteStreamFocus, noteStreamView, streamAheadHere, streamRank, streamNear } from './streambudget.js';
+import { paceFor, aheadFor } from './lodpace.js'; // het bouwtempo per stand (29-11)
 import { applyCutMask, initCutMask, setCutMaskCenter } from './cutmask3d.js';
 import { updatePortals } from './portalcut3d.js';
 import { inPassage } from './passages.js';
@@ -118,6 +123,7 @@ import { selectRing, createRingSmoother, hystVisible, facadeBand, facadeSpeedSca
 import { glassMaterial } from './interiorglass.js';
 import { detailMaterial } from './models3d_buildings.js';
 import { streamLead, STREAM_SPEED_MIN } from './streambudget.js';
+import { flightFog, flightReach, flightCameraFar, stepReach, noteFlight, flightFarBudget, flightBand } from './flightview.js';
 import { fadeBand, loadRadius } from './popinrules.js';
 import { VIEW_DISTANCES, viewDistanceFor, viewContext, detailDistanceFor, fogRange, DETAIL_BASE } from './viewdist.js';
 // waar de camera is voor de terugval van Ultra (viewdist.js viewContext): in de lucht en op het water blijft de verste zichtafstand
@@ -143,6 +149,7 @@ import { setMarkerCamera, setMarkerEnv, disposeWorldMarker3D } from './worldmark
 import { OUTLINE_MAT } from './pixelart3d.js';
 import { createSkyUniforms, buildSkyDome, createEnvironmentUpdater, setStarOpacity, setStarShare, SKY_HORIZON } from './sky3d.js';
 import { computeLighting, dayState } from './daynight.js';
+import { fanLookFor, NEAR_HORECA_M } from './fansjaal.js';   // fans met de groen-witte stadssjaal op wedstrijddagen
 import { shadowSoftness } from './sunrules.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { pedRole, npcLook } from './clothing.js';
@@ -168,6 +175,7 @@ import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
 import { surfaceLift, surfaceLiftAt, waterSurfaceAt } from './waterlevels.js';
+import { markerBaseY } from './beacon_base.js'; // 29-11: ringen en bakens op het water staan op het water
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
 import { TREE_DRAW_DIST, TREE_SLACK_M, treeNearRadius, impostorFrom } from './treelod.js';
@@ -1178,6 +1186,8 @@ function applyViewSettings(st, key) {
   shadowBaseLevel = level;
   applyShadowLevel(adaptedShadowLevel(level, dynamicScale(), cpuLevel(), st.drawDistance), levelChanged);
   applyViewDistance(st);
+  pace = paceFor(currentPreset(st) || (st.quality === 'hoog' && st.drawDistance === 'heelver' ? 'hoog' : null));
+  ringSmoother.configure(pace);
   setLodPreset(currentPreset(st) || st.quality); // centraal LOD-systeem: de afstanden schalen met de stand (een eigen stand: de kwaliteit)
   setAnimalLodPreset(currentPreset(st) || st.quality); // de dier-LOD's: afstanden schalen met de stand (lodregistry.js, zoals setLodPreset op perf-ultra-23-11)
   cam.fov = baseFov = cameraVerticalFov(st.fov);
@@ -1190,10 +1200,33 @@ function applyViewDistance(st) {
   viewDist = Math.round(viewDistanceFor(st.drawDistance, dynamicScale(), cpuLevel(), viewCtx) * gpuRamp()); // gpuherstel.js: na contextverlies groeit de afstand terug
   DRAW_DIST = detailDistanceFor(st.quality, viewDist, cpuLevel());
   setParkedRadius(DRAW_DIST); // #1410: de geparkeerde auto's staan er al vóór de detailring (parkedcars.js)
-  cam.far = parseFarFlag(FLAGS.far) ?? Math.max(DRAW_DIST * 1.4, viewDist * 1.4, landmarkDist() * 1.1); // ?far=<m>: testvlag (#917)
-  const fog = fogRange(viewDist, DRAW_DIST);
+  baseCamFar = Math.max(DRAW_DIST * 1.4, viewDist * 1.4, landmarkDist() * 1.1);
+  cam.far = parseFarFlag(FLAGS.far) ?? baseCamFar; // ?far=<m>: testvlag (#917)
+  fogBase = fogRange(viewDist, DRAW_DIST);
+  lightBase.fogNear = fogBase.near;
+  lightBase.fogFar = fogBase.far;
+  airReach = 0; // hoog vliegen (flightview.js): update3D zet de mist en het bereik per beeld opnieuw
+}
+
+// Hoog vliegen (29-11, flightview.js): de mist, het bereik van de verre laag en de far-plane groeien mee met de hoogte boven de grond,
+// met hysterese op het bereik. Op de grond (en bij ?far=) verandert er niets.
+let fogBase = { near: 0, far: 0 };
+let baseCamFar = 0;
+let airReach = 0;
+let fogFarNow = 0;
+let airHeight = 0;
+function applyFlightView(dt, h) {
+  airReach = stepReach(airReach, flightReach(viewDist, h), dt);
+  const fog = flightFog(fogBase, viewDist, h, airReach);
+  fogFarNow = fog.far;
+  airHeight = h;
   lightBase.fogNear = fog.near;
   lightBase.fogFar = fog.far;
+  noteFlight(airReach, h, viewDist);
+  if (parseFarFlag(FLAGS.far) == null && baseCamFar > 0) {
+    const want = h < 40 && airReach < 1 ? baseCamFar : flightCameraFar(baseCamFar, viewDist, h, airReach, fogFarNow);
+    if (Math.abs(want - cam.far) > cam.far * 0.03 || (want === baseCamFar && cam.far !== baseCamFar)) { cam.far = want; cam.updateProjectionMatrix(); }
+  }
 }
 
 function renderPixelRatio(st, preset) {
@@ -1788,7 +1821,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // wat de speler tegemoet rijdt eerst (#247); bij stilstand is de rang de afstand
   missing.sort((a, b) => a[3] - b[3]);
   const bt0 = performance.now();
-  const deadline = bt0 + plan.grant('building', jumpLoading ? BUILDING_BUILD_BOOST_MS * 2 : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS);
+  const deadline = bt0 + plan.grant('building', (jumpLoading ? BUILDING_BUILD_BOOST_MS * 2 : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS) * plan.scale);
   let built = 0;
   let nearBuilt = 0;
   for (const m of missing) {
@@ -1876,11 +1909,15 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // to add an already built mesh to the scene.
   // #1354: vooruit in de rijrichting verder voorbouwen naarmate het vervoermiddel sneller gaat (lopen 4 s, fiets, auto, trein, heli en vliegtuig
   // elk een eigen kijktijd en bovengrens: tileready.js leadFor), tot hoogstens BUILDING_AHEAD_MAX; standaard uit (de vaste marge van 30 m): ?vooruitbouw zet het aan
-  const aheadM = !FLAGS.vooruitbouw || focusSpeed < STREAM_SPEED_MIN ? 0 : Math.min(BUILDING_AHEAD_MAX, leadFor(world.trainDriving ? 'train' : modeOf(hoofdspeler(world)), focusSpeed).lead);
-  const prefetchReach = BUILDING_PREFETCH + aheadM;
-  for (const [b] of prefetchedBuildings) if (centreDist(b) > DRAW_DIST + prefetchReach + 20 && !nearPrewarm(b)) prefetchedBuildings.delete(b);
-  if (missing.length > built) return;
-  const pft0 = performance.now(), prefetchEnd = pft0 + plan.grant('building', BUILDING_PREFETCH_MS);
+  const aheadLead = leadFor(world.trainDriving ? 'train' : modeOf(hoofdspeler(world)), focusSpeed).lead;
+  const aheadM = FLAGS.vooruitbouw ? (focusSpeed < STREAM_SPEED_MIN ? 0 : Math.min(BUILDING_AHEAD_MAX, aheadLead)) : plan.scale > 1 ? aheadFor(pace, aheadLead, focusSpeed) : 0; // lodpace.js: Hoog en Ultra bouwen vooruit zolang de frames ruim zijn
+  const prefetchReach = pace.prefetchM + aheadM;
+  for (const [b] of prefetchedBuildings) if (centreDist(b) > DRAW_DIST + Math.max(prefetchReach, pace.prefetchM + pace.aheadM) + 20 && !nearPrewarm(b)) prefetchedBuildings.delete(b);
+  // 29-11: het voorbouwen buiten de ring wacht alleen op gebouwen die nog GEEN mesh hebben. Een gebouw dat al gebouwd is en op zijn shaders
+  // wacht (prefetchedBuildings) hield het voorbouwen tot nu toe tegen: bij snelheid wacht er altijd wel één, en dan werd er niets meer
+  // voorgebouwd en kwam elk gebouw pas bij de ringrand aan de beurt (en wachtte dan nog op zijn shaders).
+  for (const m of missing) if (!buildingMeshes.has(m[1]) && !prefetchedBuildings.has(m[1])) return;
+  const pft0 = performance.now(), prefetchEnd = pft0 + plan.grant('building', BUILDING_PREFETCH_MS * plan.scale);
   let prefetchDone = true;
   for (const b of world.map.buildingsNear(px, py, DRAW_DIST + prefetchReach)) {
     if (performance.now() > prefetchEnd) { prefetchDone = false; break; }
@@ -1888,7 +1925,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
     const d = centreDist(b);
     if (d <= DRAW_DIST || d > DRAW_DIST + prefetchReach) continue;
     // voorbij de vaste marge alleen wat voor de neus ligt (in de rijrichting), anders bouwt de ring rondom te veel voor
-    if (d > DRAW_DIST + BUILDING_PREFETCH && (centreX(b) - px) * streamAhead.dirX + (centreY(b) - py) * streamAhead.dirY <= d * 0.5) continue;
+    if (d > DRAW_DIST + pace.prefetchM && (centreX(b) - px) * streamAhead.dirX + (centreY(b) - py) * streamAhead.dirY <= d * 0.5) continue;
     const mesh = makeBuildingMesh(b);
     precompile(mesh);
     meshTexturesReady(mesh); // #1354
@@ -1902,6 +1939,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
 
 const BUILDING_LINK_WAIT_MS = 2000;
 const ringSmoother = createRingSmoother();
+let pace = paceFor(null); // het bouwtempo van de stand (lodpace.js); applyViewSettings zet het
 const ringKeep = [], _bStill = []; // de wachtende gebouwen binnen de ring (hun verre kopie blijft) en een hulplijst
 // Tijdens de openingsfilm worden nieuwe batches (gebouwen, wegen, perrons) anders
 // in één frame gecompileerd en getekend: dat gaf frames van 250-650 ms
@@ -1984,6 +2022,7 @@ let streamBoostUntil = 0;
 let jumpLoading = false;
 // what still waits to be built round the player (the load screen's progress)
 const streamStat = { b: 0, r: 0 };
+export const scenePace = () => pace; // het bouwtempo van de stand (lodpace.js), voor de planner in main.js
 export function streamPending() { return { buildings: streamStat.b, roads: streamStat.r, ahead: performance.now() < streamBoostUntil }; }
 let streamLastX = null, streamLastY = 0;
 let buildingDetailR = DRAW_DIST;
@@ -2131,7 +2170,6 @@ export function precompilePrograms(opts = {}) {
 // #1046: de onderdelen voor launchcompile.js planPrecompile (porties met tijdbudget i.p.v. één blokkerende aanroep)
 export const precompileKit = () => ({ scene, compile: precompileNow, withLightRig, lightRigOn: isLightRigOn, filmOff: perfOff('filmlicht') });
 
-const BUILDING_PREFETCH = 30;
 const BUILDING_AHEAD_MAX = 120;
 const BUILDING_PREFETCH_MS = 1.5;
 const prefetchedBuildings = new Map();
@@ -2381,7 +2419,7 @@ function syncRoads(world, px, py) {
     missing.sort((a, b) => a[0] - b[0]);
     const t0 = performance.now();
     const boosted = jumpLoading || t0 < streamBoostUntil;
-    const deadline = t0 + plan.grant('road', jumpLoading ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS);
+    const deadline = t0 + plan.grant('road', (jumpLoading ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
     const cap = jumpLoading ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
     let built = 0, waiting = false, deferred = false;
     for (const [, r, , near] of missing) {
@@ -2663,13 +2701,21 @@ function pedOutfitOpts(p, world) {
   return { role: p._role, outfitCtx: p._outfitCtx };
 }
 
+// De stadssjaal op een wedstrijddag (fansjaal.js): deterministisch uit het zaad van de voorbijganger, de speldag, het uur en de plek.
+function fanLook(p, world) {
+  if (!world || !world.calendar) return null;
+  let horeca = false;
+  const list = world.map && world.map.meta && world.map.meta.horeca;
+  if (list) for (let i = 0; i < list.length && !horeca; i++) horeca = Math.hypot(list[i].x - p.x, list[i].y - p.y) < NEAR_HORECA_M;
+  return fanLookFor(p._lookSeed, { day: world.calendar.day, hour: dayState(world).hour, x: p.x, y: p.y, horeca });
+}
 // Een gewone voorbijganger als modulaire mens: de kleding volgt de rol van de buurt en het uur (clothing.js, zoals bij het eigen model),
 // het geslacht volgt de verre menigte (sd & 1), lengte en bouw het zaad.
-function pedModularAppearance(p, outfit, sd, skin) {
+function pedModularAppearance(p, outfit, sd, skin, world) {
   const female = (sd & 1) === 1, base = { seed: sd, skin, variant: female ? 'female' : 'male', vary: true, skinVary: !p.skin };
   if (!outfit) return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : null };
   const n = npcLook(p._lookSeed, outfit.role, { ...(outfit.outfitCtx || {}), hair: true, body: true, old: hashOld(sd) }, {});
-  return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: n.hair, hairStyle: n.hairStyle, body: n.body, look: { ...n.look, age: hashOld(sd) ? 'old' : n.look.age } };
+  return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: n.hair, hairStyle: n.hairStyle, body: n.body, look: { ...n.look, ...fanLook(p, world), age: hashOld(sd) ? 'old' : n.look.age } };
 }
 const hashOld = (sd) => ((Math.sin(sd * 12.9898 + 23 * 78.233) * 43758.5453) % 1 + 1) % 1 < 0.2;
 
@@ -2685,7 +2731,7 @@ function buildPedActor(p, world) {
     const sd = Math.floor(p._lookSeed * 7), skin = p.skin ? colorFromHex(p.skin) : 0xe0b48a;
     const q = p.isCop ? buildModularFromAppearance({ cop: true, skin, seed: sd, variant: sd % 5 === 0 ? 'female' : 'male' })
       : p.look ? buildModularFromAppearance({ shirt: p.clothing ? colorFromHex(p.clothing) : 0x6a6a6a, skin, seed: sd, variant: p.look.variant || p.variant || (sd & 1 ? 'female' : 'male'), hairStyle: p.look.hairStyle, look: p.look })
-      : buildModularFromAppearance(pedModularAppearance(p, outfit, sd, skin));
+      : buildModularFromAppearance(pedModularAppearance(p, outfit, sd, skin, world));
     if (q) { q.userData.lookSeed = p._lookSeed; addBlobShadow(q, 0.85, 0.85); if (p.carry) attachCarry(q, p.carry); return enableShadows(q, false); }   // lookSeed = de sleutel van houdingen (setPedPose) en de lijn van de hondenuitlater, zoals bij het eigen model   // dragen en wapens: modularpeople.js modularHoldPose, modularHandSocket
   }
   const mesh = buildPersonActor(p.clothing ? colorFromHex(p.clothing) : 0xcaa46a, p.skin ? colorFromHex(p.skin) : 0xe0b48a, p.look ? { seed: p._lookSeed, look: p.look } : outfit ? { seed: p._lookSeed, ...outfit } : { seed: p._lookSeed });
@@ -2801,7 +2847,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
     const mesh = pedMeshes.get(p);
     if (!mesh) continue;
     const ud = mesh.userData;
-    ud.fade = Math.min(1, ud.fade + fadeDt / PED_FADE_TIME);
+    ud.fade = Math.min(1, ud.fade + fadeDt / Math.min(PED_FADE_TIME, pace.fadeS)); // lodpace.js: op Hoog en Ultra komt een voetganger sneller in
     const edge = (pedRange - Math.hypot(p.x - player.x, p.y - player.y)) / PED_EDGE_FADE;
     applyPedFade(mesh, warm ? (FADE_STEPS - 1) / FADE_STEPS : Math.min(ud.fade, edge));
     if (p.gibbed) { mesh.visible = false; continue; }
@@ -2813,6 +2859,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
       mesh.rotation.set(0, -p.angle, 0);
       ud.qParams = Q_KNOCKED;
       animatePersonWalk(mesh, 0, animDt);
+      if (world.time - (p.deadUntil - DEAD_DURATION) > 1.2) mesh.position.y += lieLift(mesh, world.map); // ligt de val uit: rust op de ondergrond (ragdollrest.js)
       continue;
     }
     if (p.state === 'dead') {
@@ -2822,10 +2869,12 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
       mesh.rotation.set(0, -p.angle, fall * fall * Math.PI / 2);
       ud.shadow.visible = false;
       animatePersonWalk(mesh, 0, animDt);
+      if (fall >= 1) mesh.position.y += lieLift(mesh, world.map);
       continue;
     }
     mesh.position.set(p.x, p.gz || 0, p.y);
     mesh.rotation.y = -p.angle;
+    if (ud.lieLift !== undefined) ud.lieLift = undefined;
     if (ud.pedScale !== MODS.pedScale) { mesh.scale.setScalar(MODS.pedScale); ud.pedScale = MODS.pedScale; }   // Kleine mensjes (cheat)
     // a plain walker out of the frame (last frame's cull, scene3d.js cullOffscreenActors) is not posed: its walk phase waits
     if (ud.offscreen && !p.ragdoll && !p.pose && !p.carry && !p.heldWeapon && !p.attackFx && !p.hitReact && !(p.greetUntil > world.time) && !perfOff('actoren')) continue;
@@ -2965,6 +3014,7 @@ export function update3D(dt, world) {
     const pl = hoofdspeler(world), boat = !!(pl && pl.inVehicle && pl.inVehicle.isBoat);
     const ground = world.map && world.map.groundHeightAt ? world.map.groundHeightAt(cam.position.x, cam.position.z, cam.position.y) : 0;
     const next = viewContext(viewCtx, cam.position.y - ground, boat);
+    if (!perfOff('hoogzicht')) applyFlightView(dt, boat ? 0 : cam.position.y - ground);
     if (next !== viewCtx) { viewCtx = next; const was = viewDist; applyViewDistance(getSettings()); if (viewDist !== was) { cam.updateProjectionMatrix(); noteGfxEvent(`zichtafstand ${was}->${viewDist} m (${viewCtx})`); } }
   }
   const player = hoofdspeler(world);
@@ -2974,6 +3024,7 @@ export function update3D(dt, world) {
   // de focus, zijn snelheid en zijn richting (#247): alles hieronder bouwt en
   // vraagt in die volgorde; de worker krijgt per frame een nieuwe beurt
   noteStreamFocus(focus.x, focus.y, dt);
+  noteStreamView(streamAhead, -cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10], pace.viewBias); // waar de camera naar kijkt gaat voor (lodpace.js)
   focusSpeed = streamAhead.speed;
   geoFrame();
   initBlobPool();
@@ -3074,7 +3125,8 @@ export function update3D(dt, world) {
     if (mesh) {
       // #964: een auto die net door de cutscene zou rijden staat even uit
       mesh.visible = !v.hideInScene;
-      if (v.isPlane) updateAircraftMesh(mesh, v, scene); // zichtbare luchtschade (aircraftfx3d.js)
+      if (v.isPlane) { updateAircraftMesh(mesh, v, scene); updatePlaneGear(mesh, v, animDt); } // zichtbare luchtschade (aircraftfx3d.js); het gestel klapt in en uit (planegear.js)
+      if (v.isPlane || v.isHeli) updateAircraftLights(mesh, v, world, cam, (x, y, z) => (world.map.groundHeightAt ? world.map.groundHeightAt(x, y, z) : null)); // navigatie-, strobe- en landingslichten (aircraftlights3d.js)
       if (v.isBoat) {
         // the water under the hull: the kolk of a lock lifts it, a lake at its own peil lies above the boezem
         const cl = chamberLiftAt(v.x, v.y);
@@ -3106,7 +3158,8 @@ export function update3D(dt, world) {
       } else updateVehicleWheelSpin(mesh, v.speed, animDt, v.steer || 0);
       if (v.flat || mesh.userData.flatIdx >= 0) applyFlatTire(mesh, v);
       // fietsers van anderen trappen mee (#1337): alleen dichtbij, de modulaire mens kost per beeld een IK-ronde
-      if (v.isBike && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && Math.hypot(v.x - player.x, v.y - player.y) < 45) syncBikeRiderPedals(mesh, v, world.time);
+      // de fatbikes van de missie (fatbikerider.js) trappen op elke afstand en ook het eerste beeld: nooit een rijder in T-houding
+      if (v.isBike && v.driver !== 'player' && v._mount !== 'horse' && !v.wrecked && needsRiderSync(v, Math.hypot(v.x - player.x, v.y - player.y))) { if (v.missionFatbike) ensureRiderPosed(mesh, v, world.time, syncBikeRiderPedals); else syncBikeRiderPedals(mesh, v, world.time); }
       if (v.isBoat) {
         animateBoat(mesh, v, world, animDt);
         crewCtx.dist = Math.hypot(v.x - player.x, v.y - player.y);
@@ -3299,7 +3352,7 @@ export function update3D(dt, world) {
       missionMarkerMesh = buildMissionMarker3D();
       scene.add(missionMarkerMesh);
     }
-    missionMarkerMesh.position.set(world.mission.marker.x, world.mission.marker.z || 0, world.mission.marker.y);
+    missionMarkerMesh.position.set(world.mission.marker.x, markerBaseY(world.map, world.mission.marker.x, world.mission.marker.y, world.mission.marker.z), world.mission.marker.y);
     updateMissionMarker3D(missionMarkerMesh, world.time, world.mission.phase);
   } else if (missionMarkerMesh) {
     scene.remove(missionMarkerMesh);
@@ -3319,7 +3372,7 @@ export function update3D(dt, world) {
       missionWaypointDotMeshes.clear();
       world.mission.remainingWaypoints.forEach((wp, i) => {
         const mesh = buildWaypointDotMesh3D();
-        mesh.position.set(wp.x, 0.4 + (wp.z || 0), wp.y);
+        mesh.position.set(wp.x, 0.4 + markerBaseY(world.map, wp.x, wp.y, wp.z), wp.y);
         scene.add(mesh);
         missionWaypointDotMeshes.set(i, mesh);
       });
@@ -3367,8 +3420,8 @@ export function update3D(dt, world) {
     splashMeshes.delete(p);
   }
   for (const p of world.particles) {
-    if (p.kind !== 'kiss' || kissMeshes.has(p)) continue;
-    const mesh = buildKissHeartMesh();
+    if ((p.kind !== 'kiss' && p.kind !== 'highfive') || kissMeshes.has(p)) continue;
+    const mesh = p.kind === 'kiss' ? buildKissHeartMesh() : buildHighFiveStarMesh();
     mesh.position.set(p.x, 1.6, p.y);
     mesh.userData.born = world.time;
     scene.add(mesh);
@@ -3401,8 +3454,9 @@ export function update3D(dt, world) {
   // de dither-overgang detailgebouw / verre kopie (buildingfade.js) alleen als er een verre laag is; anders de harde wissel op de ring
   // 24-11 (beeldregressie 'stad'): alleen in beweging; stilstaand krimpt de band in BAND_SETTLE_S naar 0 (temporele overgang), zodat een
   // gebouw dat toevallig in de band staat niet blijvend half detail, half verre kopie is
-  { const want = viewDist > DRAW_DIST + 20 && !perfOff('gebouwfade') ? BUILDING_FADE_BAND : 0; lodShared().uLodBand.value = perfOff('bandstil') ? want : fadeBandStep(lodShared().uLodBand.value, want, focusSpeed, dt); }
-  farLod.update(focus.x, focus.y, viewDist, Math.min(viewDist, scene.fog.far) + 20, lodR, { keep: ringKeep, budgetMs: plan.grant('far', 2.5), lead: fl.lead > 0 ? fl : null });
+  { const want = viewDist > DRAW_DIST + 20 && !perfOff('gebouwfade') ? flightBand(airHeight, BUILDING_FADE_BAND) : 0; lodShared().uLodBand.value = perfOff('bandstil') ? want : fadeBandStep(lodShared().uLodBand.value, want, airHeight > 60 ? Math.max(focusSpeed, 2) : focusSpeed, dt); }
+  const farView = viewDist + airReach; // hoog vliegen: de verre laag reikt verder naarmate de camera hoger staat (flightview.js)
+  farLod.update(focus.x, focus.y, farView, Math.min(farView, scene.fog.far) + 20, lodR, { keep: ringKeep, budgetMs: plan.grant('far', flightFarBudget(airHeight, focusSpeed)), lead: fl.lead > 0 ? fl : null });
   plan.spend('far', performance.now() - flt0);
   probe.mark('3d:farlod');
 
@@ -3461,6 +3515,7 @@ export function update3D(dt, world) {
       playerMesh.rotation.x = 0;
       playerMesh.rotation.z = player.swimTilt || 0;
       playerMesh.position.set(player.x, (player.gz || 0) + (player.z || 0) - (player.wade || 0), player.y);
+      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
       playerMesh.rotation.y = -player.angle;
       playerMesh.scale.y = 1;
       playerMesh.userData.crouch = !!player.crouching;
@@ -3557,6 +3612,7 @@ export function update3D(dt, world) {
         companionMesh.position.set(comp.x, (comp.gz || 0) + (comp.z || 0), comp.y);
         companionMesh.rotation.x = 0;
         companionMesh.rotation.z = comp.swimTilt || 0;
+        if (comp.swimming) { const sp = swimMeshPose(companionMesh.position.y, comp.swimTilt || 0, !!companionMesh.userData.qRig, comp.water); companionMesh.position.y = sp.y; companionMesh.rotation.z = sp.tilt; }
         if (companionMesh.userData.shadow) companionMesh.userData.shadow.visible = !comp.swimming;
         companionMesh.rotation.y = -comp.angle;
         companionMesh.userData.crouch = !!comp.crouching;
@@ -3616,7 +3672,7 @@ export function update3D(dt, world) {
     }
     lookX = _fpLook.x; lookY = _fpLook.y; lookZ = _fpLook.z;
   } else {
-    followYaw += normalizeAngleDelta(-targetAngle - followYaw) * Math.min(1, dt * 5);
+    followYaw += followYawStep(normalizeAngleDelta(-targetAngle - followYaw), dt, camVeh);
     // een gast op de grond houdt zijn eigen kijkhoogte bij (coopgast.js gastKijkHoogte)
     if (looking && world.coopRole === 'client' && !camVeh && typeof world.coopKijkPitch === 'number' && Number.isFinite(world.coopKijkPitch)) {
       lookPitchTarget = world.coopKijkPitch;

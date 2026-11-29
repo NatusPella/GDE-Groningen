@@ -864,13 +864,13 @@
   "scene": "h11y-brief"
  },
  {
-  "reason": "spreektekst",
+  "reason": "stemkeuze",
   "speaker": "De bewaker",
   "text": "Moi. Ik ben de bewaker. Ik ben er om acht uur, en om negen uur ben ik er nog steeds.",
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "spreektekst",
+  "reason": "stemkeuze",
   "speaker": "De bewaker",
   "text": "Het alarm gaat altijd drie minuten na mij af. Daar kan ik niets aan doen.",
   "scene": "h12y-bewaking"
@@ -882,19 +882,19 @@
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "spreektekst",
+  "reason": "stemkeuze",
   "speaker": "De bewaker",
   "text": "Dat is een hele lange tijd. Ik drink dan koffie.",
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "spreektekst",
+  "reason": "stemkeuze",
   "speaker": "De bewaker",
   "text": "Die klemt. Dat meld ik elke week, en elke week is hij nog steeds kapot.",
   "scene": "h12y-bewaking"
  },
  {
-  "reason": "spreektekst",
+  "reason": "stemkeuze",
   "speaker": "De bewaker",
   "text": "Dan heb ik niks gezegd. Ik had geen koekje.",
   "scene": "h12y-bewaking"
@@ -1740,7 +1740,7 @@
   "scene": "h10x-feest.2"
  },
  {
-  "reason": "spreektekst",
+  "reason": "stemkeuze",
   "speaker": "Hettie",
   "text": "Moi, stamgast. Dezelfde plek als altijd?",
   "scene": "h9-pont"

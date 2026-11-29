@@ -239,7 +239,8 @@ t('de terugval: zonder pad of spoor geen echte rit (dan de oude scène)', () => 
   assert.equal(P.ritKanEcht('taxi', { pad: [[0, 0], [NaN, 0]] }), false, 'een kapot punt telt niet');
   assert.equal(P.ritKanEcht('trein', { stukken: null }), false);
   assert.equal(P.ritKanEcht('trein', { stukken: { A: {}, C: {}, lengthM: 5000 } }), true);
-  assert.equal(P.ritKanEcht('bus', { pad: [[0, 0], [500, 0]] }), false, 'bus en boot houden de oude scène');
+  assert.equal(P.ritKanEcht('bus', { pad: [[0, 0], [500, 0]] }), true, 'de bus rijdt echt over de lijn (ritbus_test.mjs)');
+  assert.equal(P.ritKanEcht('boot', { pad: [[0, 0], [500, 0]] }), false, 'de boot houdt de oude scène');
 });
 
 t('ook een rare invoer geeft een geldig plan (geen NaN, geen nul)', () => {

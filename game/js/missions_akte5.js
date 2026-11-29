@@ -11,6 +11,7 @@
 // snapped to the road at run time); Tinus' schuur is a spot on the edge of Zuidhorn, not a real farm.
 
 import { wgsToWorld } from './rdnew.js';
+import { identityModel } from './vehicle_identity.js';
 const ZUIDHORN = [-10732.8, -3017.02];
 const SCHUUR = [ZUIDHORN[0] + 250, ZUIDHORN[1] - 150];
 const MODDER = [ZUIDHORN[0] + 430, ZUIDHORN[1] - 240];
@@ -219,7 +220,7 @@ export function applyAkte5(list) {
     fire.talk = { ids: ['M26.3'], from: 5, delay: 2 };
     chase.label = 'Zet de snackwagen dwars voor Jelles limo in de Oude Boteringestraat';
     chase.say = 'Kwart voor drie. De limo rijdt naar de notaris: zet de wagen dwars in de straat, voor drie uur.';
-    chase.vehicle = { name: 'limo', len: 5.6, wid: 2.0, maxSpeed: 28, accel: 6, brake: 14, turnRate: 2.1, color: '#1b1c1f' };
+    chase.vehicle = identityModel('jelle_limo', { maxSpeed: 28, accel: 6, brake: 14, turnRate: 2.1 });
     chase.name = 'Jelles limo';
     chase.cruise = 9;
     chase.lead = 30;

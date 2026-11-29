@@ -1,4 +1,5 @@
 import { createSubtitle } from './subtitleui.js';
+import { identityModel } from './vehicle_identity.js';
 import { setDualText } from './subtitles.js';
 import { euro } from './geldtekst.js';
 import { paintSpeaker } from './speakers.js';
@@ -31,6 +32,7 @@ import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
 import { findParkingSpot } from './ownedvehicles.js';
 import { Vehicle } from './vehicle.js';
 import { playerBusy } from './busy.js';
+import { gateWhy } from './playergate.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 import { wedNodigUit, wedNuStarten } from './multiplayerwedstrijd.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -211,9 +213,7 @@ export function getPostgameSpotsForRender() {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  if (playerBusy(w, ['mission', 'activeRace']).busy) return 'Niet nu: maak eerst je missie af';
-  if (playerBusy(w, ['sideJob']).busy) return 'Niet nu: je bent aan het werk';
-  return null;
+  return gateWhy(w, 'uitdaging'); // playergate.js
 }
 
 function nearestSpot(w) {
@@ -698,7 +698,7 @@ function revealTruck(w) {
   if (!v) {
     v = w.vehicles.find((x) => isTruckV(x) && !x.driver);
     if (!v) {
-      v = new Vehicle(spot.x, spot.y, spot.angle || 0, { name: 'foodtruck', len: 5.4, wid: 2.1, maxSpeed: 34, accel: 6.5, brake: 14, turnRate: 2, color: '#2f6fb0' });
+      v = new Vehicle(spot.x, spot.y, spot.angle || 0, identityModel('snackwagen'));
       v.isFoodtruck = true;
       v.playerOwned = true;
       w.vehicles.push(v);

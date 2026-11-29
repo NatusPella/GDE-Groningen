@@ -143,7 +143,7 @@ export function verzamelEntiteiten(world, bij, { radius = RADIUS, max = MAX_ENTI
 }
 
 // ----------------------------------------------------------- staat en uiterlijk van een voertuig (#428)
-export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor']; // alleen achteraan aanvullen
+export const VOERTUIG_MODELLEN = ['hatch', 'sedan', 'wagon', 'van', 'sport', 'suv', 'truck', 'tractor', 'quad', 'foodtruck', 'trekkerlimo', 'taxi', 'cashvan', 'escort', 'police', 'bus', 'midibus', 'bike', 'scooter', 'boat', 'heli', 'plane', 'motor', 'maaidorser', 'laadmachine']; // alleen achteraan aanvullen (29-11: de machines van de boerderij waren voor een gast een hatchback)
 export const BOOT_SOORTEN = Object.keys(BOAT_KINDS); // idem: de volgorde in boattypes.js is de code
 const UV = { police: 1, bus: 2, bike: 4, scooter: 8, boat: 16, heli: 32, plane: 64, ambulance: 128, taxi: 256, hero: 512, fat: 1024, moped: 2048, rusty: 4096, electric: 8192, tokkie: 16384, tank: 32768 };
 const MOTOR_VARIANTEN = ['', 'sport', 'naked', 'old'];
@@ -159,7 +159,7 @@ const hexTekst = (n) => '#' + (n & 0xffffff).toString(16).padStart(6, '0');
 export function voertuigStaat(v, world = {}) {
   const ind = v.indicator === 'left' ? 1 : v.indicator === 'right' ? 2 : v.indicator === 'hazard' ? 3 : 0;
   const siren = !!v.sirenOn || (!!v.isPolice && (world.wanted | 0) > 0 && v.driver !== 'player' && !v.hijacked);
-  const fl = ind | (siren && !v.wrecked ? FL_SIREN : 0) | (v.horn ? FL_HORN : 0) | (v.flat ? FL_FLAT : 0) | airFlags(v); // bit 64 en 128: een heli of vliegtuig rookt of brandt (aircraftdamage.js); oudere clients negeren ze
+  const fl = ind | (siren && !v.wrecked ? FL_SIREN : 0) | (v.horn ? FL_HORN : 0) | ((v.isPlane ? v.gear === false : v.flat) ? FL_FLAT : 0) | airFlags(v); // bit 64 en 128: een heli of vliegtuig rookt of brandt (aircraftdamage.js); oudere clients negeren ze
   const st = { fl, speed: Number(v.speed) || 0, steer: Number(v.steer) || 0, vz: Number(v.z) || 0 };
   if (v.isHeli) st.rotor = v.rotor || 0;
   return st;

@@ -34,6 +34,8 @@ export const RIT_OF_STIL = {
   T4: 'De bus naar Bourtange: vier scènes tijdens het meerijden; de busrit is de montage, Tinus stapt in de bus (naamkaart in de scène).',
   T5: 'De weg naar Bourtange in de nazomer: de regels spelen tijdens de rit; de vesting zelf krijgt zijn regie in M30.',
   E: 'De epiloog en de aftiteling zijn een filmreeks over de Grote Markt (story.js playFinale en playCredits); E1 tot en met E3 zijn de regels van de kaart en de radio.',
+  'd11x-bak': 'Een bijbaanblok zonder scène (verdieping 29-11): de proefbak is drie rondes bakken en serveren; de lead en de afrekening van de bijbaan dragen de stap.',
+  'd16x-taxi': 'Een bijbaanblok zonder scène (verdieping 29-11): drie taxiritten met gasten naar het Ontzet; de lead en de afrekening van de bijbaan dragen de stap.',
   'h16-oudwoude': 'Het afscheid is een eigen afgesloten set met eigen camerastanden (oudwoude.js, oudwoudescene.js); scripts/oudwoudescene_test.mjs bewaakt hem.',
 };
 

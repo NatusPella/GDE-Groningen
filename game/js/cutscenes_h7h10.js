@@ -289,7 +289,7 @@ S.Z2 = {
 
 // --- Z3 Wachten bij de sluis: het sluiswachtershuisje bij Zoutkamp, thermoskan, marifoon en een kop thee ---
 S.Z3 = {
-  place: { at: [53.33435, 6.29323], facing: 37 }, // de weg langs de sluis (OSM: water 6 m, weg 3 m, 67 m tot een gevel); het doel lag in het water
+  place: { at: [53.33435, 6.29310], facing: 37 }, // de weg langs de sluis (OSM: water 6 m, weg 3 m, 67 m tot een gevel); het doel lag in het water
   coverage: 'ots',
   fit: FIT,
   light: 'gouden-uur',

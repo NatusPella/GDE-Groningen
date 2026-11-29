@@ -43,6 +43,7 @@ import { updateHostScene, hasHostScene } from './coopscene.js';
 import { loadMap } from './mapdata.js';
 import { loadTileWorld } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
+import { flightTileOpts } from './flightview.js';
 import { createStreamBudget, noteStreamWorldPart } from './streambudget.js';
 import { streamPlanner } from './streamplanner.js';
 import { setHoldProbe } from './tilestream.js';
@@ -93,7 +94,7 @@ import { updateBoerStory } from './boerstoryrun.js';
 import { initFeatureReveal, updateFeatureReveal } from './featurerevealrun.js';
 import { updateTerugkeer } from './terugkeerrun.js';
 import { updateRecap, isRecapOpen } from './recapcardrun.js';
-import { initGoal, updateGoal } from './goal.js';
+import { initGoal, updateGoal, getGoalBeacon } from './goal.js';
 import { updateOnboarding } from './onboarding.js';
 import { updateContextHints } from './contexthints.js';
 import { updatePractice } from './practice.js';
@@ -102,7 +103,7 @@ import { initHud, updateHud } from './hud_panel.js';
 import { initGarages, initCountryGarages, updateGarages, tryGarageInteract } from './garages.js';
 import { initParkeergarages, updateParkeergarages } from './parkeergarage.js';
 import { initHoreca, initCountryHoreca, updateHoreca, tryHorecaInteract } from './horeca.js';
-import { initShops, initCountryShops, updateShops, tryShopInteract, COUNTRY_SHOP_KINDS, getShopsForRender, spawnSharedVehicle } from './shops.js';
+import { getHeroLook, initShops, initCountryShops, updateShops, tryShopInteract, COUNTRY_SHOP_KINDS, getShopsForRender, spawnSharedVehicle } from './shops.js';
 import { initSnackMachines, updateSnackMachines, tryMachineInteract } from './snackautomaat.js';
 import { initOnderdelen, tryOnderdeelInteract, updateOnderdelen } from './onderdelenlive.js'; // #837: onderdelenjacht
 import { initWrakduiken, tryWrakduikInteract } from './wrakduikenlive.js'; // #839: wrakduiken
@@ -124,7 +125,7 @@ import { updateNarrative } from './narrative.js';
 import { initStoryContact, updateStoryContact } from './storycontact.js';
 import { initTheme } from './theme.js';
 import { initTrafficLights, updateTrafficLights, trafficSignalsNear, trafficLightPhaseFor } from './trafficlights.js';
-import { initRailway, updateRailway, setRailExtraWorld, getTrains, getRoutes, routePoint, zetTreinVanHost, zetTreinenVanHost, setTreinDienst } from './railway.js';
+import { initRailway, updateRailway, setRailExtraWorld, getTrains, getRoutes, routePoint, zetTreinVanHost, zetTreinenVanHost, setTreinDienst, treinDienstOpties } from './railway.js';
 import { updateZeilvaren } from './zeilvaren.js';
 import { updateEvenementen } from './evenementenlive.js';
 import { updateWerf } from './werflive.js';
@@ -137,7 +138,7 @@ import { planVaarRoute as werfPlanRoute } from './vaarnet.js';
 // de dingen die de werf van de wereld nodig heeft (werflive.js houdt ze buiten de module zodat een test ze kan nabootsen)
 const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, waterAt: werfWaterAt, waterPolyAt: werfWaterPolyAt, buildingAt: werfBuildingAt, planVaarRoute: werfPlanRoute, spawnBoatOnWater: werfSpawnBoat, isShip: werfIsShip };
 import { routePenalty } from './evenementen.js';
-import { setRouteClosures, getActiveRoute, getRouteAhead, getUserWaypoint } from './routing.js';
+import { setRouteClosures, getActiveRoute, getRouteAhead } from './routing.js';
 let routeSigDone = '';
 import { updateStationLife, allStations, shouldPollLiveTrains } from './stationlife.js';
 import { createBoard as createStationBoard } from './minigamekit.js';
@@ -151,7 +152,7 @@ import { updateSluizen, getSluizen } from './sluizen.js';
 import { updateBridgeHits, resetBridgeDamage, startBridgeCrashDemo, stepBridgeCrashDemo } from './bridgehitworld.js';
 import { geoWorkerActive } from './geojobs.js';
 import { preloadRoadWorker } from './roadsurface.js';
-import { modularPeopleLoaded, init3D, update3D, resize3D, getScene, getRenderer, toggleLightRig, disposeObject, setHoldMaterials, releaseHeldMaterials, setCinematicBatches, warmWaterIndex, setMenuCover, MENU_FRAME_S, refreshRenderScale, terrainReady, canvasFrameCount, prewarmStreamAt, prewarmPending, readyCounts, precompilePrograms, precompileKit, streamPending, queueWarmupObject, prewarmBusy, takeWarmupSamples, releaseWarmupSamples, getCamera, getFollowPose, setRouteLinks } from './scene3d.js';
+import { modularPeopleLoaded, init3D, update3D, resize3D, getScene, getRenderer, toggleLightRig, disposeObject, setHoldMaterials, releaseHeldMaterials, setCinematicBatches, warmWaterIndex, setMenuCover, MENU_FRAME_S, refreshRenderScale, terrainReady, canvasFrameCount, prewarmStreamAt, prewarmPending, readyCounts, precompilePrograms, precompileKit, streamPending, scenePace, queueWarmupObject, prewarmBusy, takeWarmupSamples, releaseWarmupSamples, getCamera, getFollowPose, setRouteLinks } from './scene3d.js';
 import { programsPending, programsTotal } from './programwarm.js';
 import { planPrecompile, runPlanner, stepIdleCompile } from './launchcompile.js';
 import { programWatch } from './programwatch.js';
@@ -214,6 +215,8 @@ import { updateCashVan } from './cashvan.js';
 import { initHeliRun, updateHeliRun, tryHeliSpotInteract, updateHeliSpot } from './helirun.js';
 import { initBalloonRide, updateBalloonRide, updateBalloonCrafts, tryBalloonBoard } from './balloonride.js'; // de ballon als voertuig (#1377)
 import { updateBalloonRide3D } from './balloonride3d.js';
+import { updateAmbientAircraft } from './ambientaircraftrun.js';
+import { updateAmbientAircraft3D } from './ambientaircraft3d.js';
 import { initPadel, updatePadel, tryPadelInteract, updatePadelWorld, padelCamera } from './padel.js';
 import { initActivities, isActivityActive, updateActivityGame, tryActivityInteract, updateActivitiesWorld, tickActivitiesGast, activityCamera } from './activities.js';
 import { initRadio, updateRadio, updateRadioVehicle, setRadioFound, setRadioGroup } from './radio.js';
@@ -223,7 +226,7 @@ import { initPostgame, updatePostgame, tryPostgameInteract } from './postgame.js
 import { initStationTravel, tryStationInteract } from './stationtravel.js';
 import { initOmmelandFun, updateOmmelandFun, tryOmmelandInteract } from './ommelandfun.js';
 import { BEPPE_KIND } from './beppe_garden.js';
-import { assignRealSetResolver } from './cutscenehost.js';
+import { assignRealSetResolver, assignHeroLookProvider } from './cutscenehost.js';
 import { resolveRealSet } from './realsetrun.js'; // cutscenes en binnenmissies spelen in een echt pand (docs/CUTSCENE-INTERIEURS-22-11.md)
 import { INTERIOR_KIND, assignInteriorHooks } from './interiors.js'; // echt binnen lopen door de voordeur van panden (#1150)
 import { registerSponsorPanden, linkCareer } from './sponsorpanden.js'; // sponsorpanden van het voetbal in de Bezit-pandindex
@@ -247,6 +250,7 @@ import { onDayReport as bezitOnDayReport, deliverLine as bezitDeliverLine } from
 import { deliverDayReport as bezitDeliverRapport } from './holdingreport.js';
 import { updateFarmWorkers } from './farmworkers3d.js';
 import { updateParcelAmbience } from './parcelambiencelive.js';
+import { updateArena3D } from './arenacrowd3d.js';   // publiek, scorebord en vuurwerk in de Euroborg (29-11)
 import { updateSnackVans } from './snackvans3d.js';
 import { updateChainTrucks } from './chaintrucks3d.js';
 import { setSnackFlagProvider } from './snackstory.js';
@@ -271,6 +275,7 @@ import { updateDrunk } from './drunk.js';
 import { updateHelis } from './heliflight.js';
 import { planeKind } from './planeflight.js';
 import { aircraftDamageKind } from './aircrafthud.js';
+import { aircraftLightKind } from './aircraftlightctl.js';
 import { busBoardKind } from './busboard3d.js';
 import { busHalteKind } from './bushalte.js';
 import { treinDienstKind } from './treindienststart.js';
@@ -322,6 +327,7 @@ registerActivityKind({ id: 'postgame', initPhase: 'late', tickRank: 0, init: ini
 registerActivityKind({ id: 'sidejobs', initPhase: 'late', tickRank: -1, init: initSideJobs, slot: 'job', interact: trySideJobInteract, tickPhase: 'late', tick: updateSideJobs });
 registerActivityKind(planeKind);
 registerActivityKind(aircraftDamageKind); // schademodel en schade-indicator van heli en vliegtuig (29-11)
+registerActivityKind(aircraftLightKind); // landingslicht (L) en lampjes van heli en vliegtuig (29-11)
 registerActivityKind(BOERDERIJ_WERELD_KIND); // je eigen erf, machines en werktuigen in de wereld (#415)
 registerActivityKind(busBoardKind);
 registerActivityKind(busHalteKind);
@@ -345,6 +351,7 @@ registerActivityKind({ id: 'kaartjes', slot: 'uitje', interact: tryControle, tic
 // live bussen (#395): buslive.js kiest de opvraag (in Electron de brug van het main-proces, anders
 // direct), houdt de stand bij en respecteert de instelling. Zonder netwerk-opvraag in de testruns.
 const liveBussenToegestaan = !(DEV || FLAGS.trailer);
+const updateArenaCrowd = (world, dt) => { const sc = getScene(); if (sc) updateArena3D(sc, world, dt, getSettings().quality === 'laag' ? 'laag' : getSettings().quality === 'middel' ? 'middel' : getSettings().quality === 'ultra' ? 'ultra' : 'hoog'); };
 const busLive = maakBusLive({ zetBron: setLiveBussen, instellingen: getSettings, toegestaan: () => liveBussenToegestaan });
 // live treinen (#1085): het echte rooster (game/trainschedule.json) op de vertrekborden, met de live vertragingen uit trainlive.js (zelfde opzet
 // als de bussen: uitzetter liveTreinen in Instellingen, zonder opvraag in de testruns). Zonder rooster houden de stations hun eigen dienst.
@@ -357,7 +364,7 @@ if (typeof window !== 'undefined') setTimeout(() => runWebCount(window, getSetti
 // spelen rekent iedereen zonder live vertraging, zodat host en gasten dezelfde treinen op dezelfde plek zien (de vertraging komt uit een eigen opvraag).
 const treinDagsoortVan = (w) => treinDagsoort(weekdayOf(calendarToday(w)));
 const treinLiveStand = (w) => (w && w.coopRole ? null : treinLive.bron.vertragingen());
-const treinDienstBron = createServiceSource({ rooster: () => treinRooster, routes: getRoutes, dagsoort: treinDagsoortVan, klok: (w) => w.clock || 0, stand: treinLiveStand });
+const treinDienstBron = createServiceSource({ rooster: () => treinRooster, routes: getRoutes, dagsoort: treinDagsoortVan, klok: (w) => w.clock || 0, stand: treinLiveStand, opties: treinDienstOpties });
 setTreinDienst(treinDienstBron);
 const treinBord = (world) => {
   if (!treinRooster) return {};
@@ -1057,6 +1064,7 @@ window.__debug = { player, map, input, world, frameStats };
   initOmverrijden(world);
   initBezit();
   assignRealSetResolver(resolveRealSet);
+  assignHeroLookProvider(getHeroLook);
   installBezitInterior(assignInteriorHooks, { openMenu: () => openPauseMenu('boerderij', { sub: 'bedrijven' }) }); // E bij de toonbank van je eigen pand: het volledige Bezit-menu (Land en bedrijf > Bedrijven)
   try { registerSponsorPanden(); linkCareer({ getCareer: getVoetbalCarriere, subscribe: volgVoetbalCarriere, homeMatchToday: voetbalThuisVandaag, formOf: voetbalVorm, getClub: getVoetbalClub, replaceCareer: vervangVoetbalCarriere, clubPlace: voetbalClubPlek }); } catch (e) { devWarn('main', e); }
   // de gedeelde ontgrendelpoort (unlockgate.js): zolang de save geen `gate` heeft (world.gate) staat alles open (migratieregel van de verhaal-epic)
@@ -1137,7 +1145,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   initAudio(world);
   setNieuwsBronnen({ bridges: getMovableBridges });
   setAudioCamera(getCamera);
-  setRouteLinks({ getActiveRoute, getRouteAhead, getUserWaypoint });
+  setRouteLinks({ getActiveRoute, getRouteAhead, getUserWaypoint: () => getGoalBeacon(world) }); // het 3D-baken wijst naar de deur en binnen naar de balie (interior_counter_goal.js)
   setCinematicLinks({ getFollowPose, prewarmStreamAt, getGrenzen, prewarmPending, streamPending, readyCounts });
   // #1052: een lopende missie, bijbaan, wedstrijd of minigame heeft zijn plaatsingsvensters nu nodig (placementurgency.js)
   installActivityProbe(() => playerBusy(world, ['sideJob', 'challenge', 'race', 'padel', 'activityGame', 'heliRun', 'missionPhase', 'mission', 'activity', 'activeRace']).busy);
@@ -1286,12 +1294,14 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     window.__streamPlanner = planner; // metingen in Electron: planner.stats()
     const cineNu = document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud') || (world.cineQuiet && performance.now() < world.cineQuiet);
     // een cutscene die van plek springt (cutscenewarm.js): vooruit-warm krijgt iets meer, en onder het zwart van de wachtpoort mag alles (laadbudget)
-    planner.openFrame({ frameMs: laatsteFrameMs, boost: performance.now() < streamBudget.bootUntil, loading: !!world.cineJumpLoading || loadHeld(world), cine: !!cineNu, cineWarm: !!world.cineWarming, pressure: Math.min(1, streamPending().buildings / 24) });
+    planner.openFrame({ frameMs: laatsteFrameMs, boost: performance.now() < streamBudget.bootUntil, loading: !!world.cineJumpLoading || loadHeld(world), cine: !!cineNu, cineWarm: !!world.cineWarming, pressure: Math.min(1, streamPending().buildings / 24), pace: scenePace() });
     // the tiles follow the camera or the player (speed and heading prefetch)
     if (world.map.follow) {
       const tf = tileFocus(hoofdspeler(world), world.cameraOverride, tileFollow, dt);
       // a boat on the waterway network: the tiles of its route ahead come early (#184)
       if (tf && hoofdspeler(world).inVehicle && hoofdspeler(world).inVehicle.isBoat && !world.cameraOverride) tf.opts = vaarPrefetch(tf.opts, tf.x, tf.y);
+      // hoog vliegen (flightview.js): een grotere tegelstraal en een langere vooruitkijktijd, passend bij het bereik van de verre laag
+      { const fo = tf && !world.cameraOverride ? flightTileOpts() : null; if (fo) tf.opts = { ...tf.opts, ...fo }; }
       if (tf && world.coopFoci && world.coopFoci.length > 1) tf.opts = { ...tf.opts, foci: tegelFoci(world.coopFoci) }; // spelers uit elkaar: ook tegels rond de losse groepen (#429)
       // In een traag beeld minder tegelwerk op de hoofdthread, zodat een hapering niet
     // nog een frame lang doorwerkt (#553).
@@ -1354,6 +1364,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateFlavour3D(animDt, world);
     updateStreetEvents3D(world, getScene()); // de props van de actieve straatgebeurtenis (streetevents3d.js)
     probe.mark('cityprops');
+    updateAmbientAircraft(animDt, world); updateAmbientAircraft3D(world, animDt, getScene(), getCamera()); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
+    probe.mark('ambientaircraft');
     updatePigeonAfterglow(animDt);
     updateBalloonRide3D(world, animDt);
     // cutscenes keep running (and end) while you're a pigeon; its camera wins
@@ -1643,6 +1655,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     boerderijTijd(world); // de gewassen groeien in speltijd (#415)
     try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
     frameGuard.run('parcelambience', updateParcelAmbience, world, dt); // landelijkheid op niet-gekochte percelen (#1438)
+    frameGuard.run('arenacrowd', updateArenaCrowd, world, dt); // het publiek van de Euroborg: alleen in de buurt actief, plafond per kwaliteit
     updateCalendar(dt, world);
     updateCityDay(dt, world);
     updateVoetbalDag(dt, world); // de nachten van de voetbalcarrière (#1110): zelfde signaal als de kalender, eigen teller

@@ -98,6 +98,8 @@ TESSA: Een voorschot. Daar komt een rekening achteraan. [NIEUW]
 FEMKE: Neem je een kasboekje mee naar een date? [NIEUW]
 TESSA: Het is geen date. [NIEUW]
 FEMKE: Dat zegt hij ook. [NIEUW]
+FEMKE: Het is toch een dubbele date, Rikus? [NIEUW]
+RIKUS: Het is een dubbele friet. [NIEUW]
 RIKUS: Mijn mond zit vol brood. [NIEUW]
 
 ## [M18.1] Wie draaide de camera's uit?: intro – De Stad, Hoornse Meer, Wiebelwerk – te voet

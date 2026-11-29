@@ -164,6 +164,7 @@ TANTE AALTJE: Die mocht niet mee naar Huize Waddenzicht. Jullie mochten hem uitl
 TAMMO: Maar waarom wij? [NIEUW]
 TANTE AALTJE: Hij wil dat het land blijft werken. Eén voorwaarde: oogst wat er staat, daarna zien we verder. [NIEUW]
 TANTE AALTJE: Ypie Boekema van hiernaast melkt voorlopig door. Hij wijst jullie de grenzen. [NIEUW]
+TANTE AALTJE: Er ligt ook een brief van Hindrik bij. Hij is kort: "De koeien weten het al." [NIEUW]
 NOTARIS: Een handtekening hier, en hier. [NIEUW]
 TESSA: Jouw pen, Tammo. [NIEUW]
 TAMMO: Ik heb nog nooit een hoeve getekend. [NIEUW]

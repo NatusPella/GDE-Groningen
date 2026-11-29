@@ -119,7 +119,7 @@ ok(retryOverzichtLive(o0, 7) && !retryOfferLive(o0, 100 + RETRY_OFFER_S + 500), 
 ok(!retryOverzichtLive({ ...o0, done: true }, 7), 'een afgehandeld aanbod is weg');
 ok(/\n  if \(!retryOfferLive\(r, world\.time\)\) return;/.test(m) && !/r\.missionIndex !== chainState\(\)\.index \|\| !retryOfferLive/.test(m), 'updateRetry wist het aanbod niet meer na 40 s, alleen de hint verdwijnt');
 ok(/export function herstartBlokkade\(world\)/.test(m) && /herstartBlokkade\(world\)\) return false;/.test(m), 'herstartMissie gebruikt dezelfde bewakers als Enter');
-for (const b of ['isCinematicActive()', 'world.pendingRespawn', 'world.sideJob && world.sideJob.active', "playerBusy(world, ['challenge', 'padel', 'activityGame'])"]) ok(m.slice(m.indexOf('export function herstartBlokkade')).split('\n').slice(0, 10).join('\n').includes(b), 'herstartBlokkade bewaakt ' + b);
+for (const b of ['isCinematicActive()', 'world.pendingRespawn', "gateCheck(world, 'missie')"]) ok(m.slice(m.indexOf('export function herstartBlokkade')).split('\n').slice(0, 10).join('\n').includes(b), 'herstartBlokkade bewaakt ' + b);
 ok(/else status\(herstartBlokkade\(world\)/.test(read('pausemenu.js')), 'de knop zegt waarom het nu niet kan');
 ok(/export function herstartMissie\(world\)/.test(m) && /st\.retry\.fade = RETRY_FADE_S/.test(m) && /respawnFade\(1, 350\)/.test(m), 'herstart doet hetzelfde als Enter');
 const pmSrc = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');

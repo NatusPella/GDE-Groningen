@@ -78,7 +78,7 @@ export function lookFromAppearance(a, partIds) {
   // kleding die het pack mist (modularwear.js): bril, sjaal, rugzak en schoudertas; de kleur komt uit de look
   const extras = kit ? ['voetbalshirt'] : [], wearParams = {};
   if (L.glasses || L.shades) { extras.push('bril'); wearParams.bril = { shades: !!L.shades }; }
-  if (L.scarf) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor }; }
+  if (L.scarf) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
   if (L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
   else if (L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
   // de hoed van de look gaat voor (een uitgeklede Tammo draagt zijn pet niet); zonder look.hat draagt Tammo zijn eigen pet

@@ -21,6 +21,7 @@ import { makeJumpAssist, jumpStep } from './gamefeel.js';
 import { steerScale } from './steerscale.js';
 import { pedalThrottle, isAnalogSteer } from './pedalfeel.js';
 import { assistDamage } from './assistlive.js';
+import { kissOrHighFive, gestureHeal, gestureMessage } from './romancepace.js';
 import { ALGAE } from './eventrules.js';
 import { knockDown, isKnockedDown } from './ragdoll.js';
 import { resolveBuildingCollisions, resolveWalker, findExitSpot, EXIT_LEFT_FIRST, EXIT_RIGHT_FIRST } from './collision.js';
@@ -65,7 +66,6 @@ const KNOCKDOWN_CLOSING = 5.5; // m/s a car has to hit you with to floor you
 const FACE_TURN_RATE = 12; // rad/s the body turns toward its movement direction
 const MOUSE_TURN_PER_PX = 0.0025; // rad per px of mouse motion, camera orbit
 const KISS_DIST = 1.8;
-const KISS_HEAL = 25;
 const KISS_COOLDOWN = 3;
 let kissReadyAt = 0;
 const JUMP_SPEED = 3.45; // ~0.6 m at GRAVITY
@@ -877,26 +877,27 @@ export class Player {
     if (world.health <= 0) requestRespawn(world);
   }
 
-  // E near your companion (on foot, both out of any vehicle) is a kiss
-  // instead of a vehicle interaction - shows a heart above them and heals
-  // whichever one isn't currently being controlled. Returns true if it
-  // fired, so tryEnterExit is skipped for this keypress.
+  // K near your companion (on foot, both out of any vehicle): a kiss once the story has kissed (M16), before that a
+  // high five (romancepace.js: a friendly gesture, never an error). It shows a heart (kiss) or a star (high five)
+  // above them and heals whichever one isn't currently being controlled. Returns true if it fired, so
+  // tryEnterExit is skipped for this keypress.
   tryKiss(world) {
     const c = world.companion;
     if (!c || c.state === 'dead' || this.inVehicle || c.inVehicle) return false;
-    if (!world.kissUnlocked) return false;
     if (Math.hypot(c.x - this.x, c.y - this.y) > KISS_DIST) return false;
     if (world.time < kissReadyAt) return false;
+    const gesture = kissOrHighFive(!!world.kissUnlocked);
+    const heal = gestureHeal(gesture);
     kissReadyAt = world.time + KISS_COOLDOWN;
-    c.health = Math.min(100, c.health + KISS_HEAL);
+    c.health = Math.min(100, c.health + heal);
     world.particles.push({
       x: (this.x + c.x) / 2,
       y: (this.y + c.y) / 2,
       until: world.time + 1.4,
-      kind: 'kiss',
+      kind: gesture === 'kus' ? 'kiss' : 'highfive',
     });
     const name = c.character === 'tammo' ? 'Tammo' : 'Tessa';
-    world.addMessage(`Kusje voor ${name}! (+${KISS_HEAL} gezondheid)`, 2.5);
+    world.addMessage(gestureMessage(gesture, name, heal), 2.5);
     return true;
   }
 
@@ -1251,13 +1252,16 @@ function standPlek(v, map) {
 }
 
 // De bovenkant van een voertuig: het dek van een boot, het dak van een auto.
-function topVan(v, map) {
+// A hull without a deck to stand on (a barge, a skiff) is measured from the water, not from street level: a bridge deck or
+// quay (feet at street level) lies above it, so a ship under a bridge is no wall for someone walking over it (29-11).
+export function topVan(v, map) {
   const p = standPlek(v, map);
-  return p ? p.top : (v.z || 0) + vehicleHeight(v);
+  if (p) return p.top;
+  return v && v.isBoat ? basisVan(v, map) + vehicleHeight(v) : (v.z || 0) + vehicleHeight(v);
 }
 
 // Waar het voertuig zelf staat: het water onder een boot, de weg onder een auto.
-function basisVan(v, map) {
+export function basisVan(v, map) {
   if (v && v.isBoat) return WATER_Y + (map ? surfaceLiftAt(map, v.x, v.y) : 0);
   return v ? v.z || 0 : 0;
 }

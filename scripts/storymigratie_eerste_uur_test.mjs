@@ -21,7 +21,7 @@ import { ORDER } from '../game/js/u40_kennismaking_data.js'; // 40-uurbrief 29-1
 const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen'];
 
 // --- de nieuwe volgorde van het begin
-ok(STEPS.slice(0, 23 + ORDER.length + 1).map((s) => s.id).join() === 'M00,h1-vismarkt,M01,N1,N3,W1,N2,h2-scooters,J1,h2-bon,M02,N4,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,' + ORDER.join() + ',N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
+ok(STEPS.slice(0, 35 + ORDER.length + 1).map((s) => s.id).join() === 'M00,h1-vismarkt,h1x-flat,M01,h1x-bakkie,h1x-bakkierit,N1,h1x-kopieer,N3,h1x-verken,W1,N2,h2-scooters,h2x-slalom,J1,h2-bon,h2x-stempel,h2x-route,M02,N4,h2x-proefrit,h2x-duif,h2x-paddepoel,h2x-loket,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,' + ORDER.join() + ',N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de elf nieuwe stappen (zes van de hoofdlijn, vijf van het gebied stad) zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20; }), 'elke nieuwe stap is een reisactiviteit met een scène en een lead, zonder beloning, kosten of vlag');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 7)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-akte1.md)');
@@ -71,13 +71,13 @@ ok(terug === 0, 'een oude save krijgt nooit een stap te spelen die hij al deed',
 const na = (laatste) => volgende(stand(OUD.indexOf(laatste) + 1)).id;
 const VERWACHT = [
   ['M00', 'h1-vismarkt', 'een nieuw spel of een save net na de opening speelt eerst de Vismarkt (nieuwe stap)'],
-  ['M01', 'N1', 'na M01 de klus voor Sjabbe: h1-vismarkt telt voor een save voorbij M01 als gedaan'],
+  ['M01', 'h1x-bakkie', 'na M01 eerst de tweede ronde van het bakkie (verhaaldiepte 29-11), dan de klus voor Sjabbe: h1-vismarkt telt voor een save voorbij M01 als gedaan'],
   ['M02', 'N1', 'een oude save na M02 krijgt de klus (N1) nog, M02 sluit hem niet meer'],
   ['N1', 'N3', 'na N1 de soep bij Beppe'],
   ['N2', 'N3', 'na N2 nog steeds de soep bij Beppe (N3 stond in de oude volgorde achter N2)'],
   ['N3', 'W1', 'na N3 het frietmoment (W1); N4 komt daarna'],
   ['N4', 'W1', 'na N4 nog Half drie (W1)'],
-  ['W1', 'M03', 'een oude save die de hele straat deed gaat naar het Loket: de nieuwe H2-stappen tellen als gedaan'],
+  ['W1', 'h2x-proefrit', 'een oude save die de hele straat deed speelt nog de proefrit, de duif en het Loket in de ochtend (verhaaldiepte 29-11, staan na N4) en gaat dan naar het Loket: de H2-stappen voor N4 tellen als gedaan'],
   ['M03', 'h3-omroeper', 'een oude save voorbij M03 krijgt de omroeper van H3'],
   ['M04', 'M05', 'een oude save die M04 al deed (hij kent Bert) slaat de omroeper en Bert over en gaat naar M05'],
   ['M05', 'N10', 'na M05 het terras (N10), dat in de oude volgorde pas na M08 kwam: hij had het nog voor zich'],
@@ -88,7 +88,7 @@ const VERWACHT = [
 ];
 for (const [laatste, verwacht, naam] of VERWACHT) ok(na(laatste) === verwacht, naam, `${laatste} -> ${na(laatste)}`);
 ok(volgende(stand(OUD.indexOf('M13'))).id !== 'J1' && stepDone(idx('J1'), (x) => stand(OUD.indexOf('M13')).done.has(x), stand(OUD.indexOf('M13')).mp), 'J1 is naar H2 verhuisd: een oude save voorbij M12 heeft hem als gedaan (geen herhaling, geen blokkade)');
-ok(volgende(stand(OUD.indexOf('M01') + 1)).id === 'N1' && !stepDone(idx('J1'), (x) => stand(OUD.indexOf('M01') + 1).done.has(x), stand(OUD.indexOf('M01') + 1).mp), 'een oude save na M01 speelt J1 nog in H2');
+ok(volgende(stand(OUD.indexOf('M01') + 1)).id === 'h1x-bakkie' && !stepDone(idx('J1'), (x) => stand(OUD.indexOf('M01') + 1).done.has(x), stand(OUD.indexOf('M01') + 1).mp), 'een oude save na M01 speelt J1 nog in H2');
 
 // 3. een missie die vooruit gespeeld is (de speler pakte M05 al in de wereld) maakt de activiteiten ervoor moot (de bestaande regel van storyarc.js stepDone); M03 blijft zelf open
 {

@@ -9,13 +9,21 @@
 // krijgt de doelen via het EXTRA-bericht). Niets hiervan wordt opgeslagen.
 
 import { LOOPBAAN_DOEL } from './storyarc_loopbanen.js';
+import { DIEPTE_DOEL as DIEPTE_DOEL_CA } from './storyarc_depth_city_air.js';
 import { U40_DOEL } from './u40_kennismaking_data.js';
+import { DB_DOEL } from './first_days_data.js';
+import { DIEPTE_DOEL } from './storyarc_depth_h5h6h12.js';
+import { DIEPTE_DOEL as DIEPTE_DOEL_DW } from './storyarc_depth_service_ships.js';
 
 export const MAX_DOEL = 44;
 
 export const STEP_DOEL = Object.freeze({
   ...LOOPBAAN_DOEL,
+  ...DIEPTE_DOEL_CA,
   ...U40_DOEL, // 40-uurbrief 29-11
+  ...DB_DOEL, // verhaaldiepte H1, H2 en H4 (29-11)
+  ...DIEPTE_DOEL, // verhaaldiepte H5, H6, H12 (29-11)
+  ...DIEPTE_DOEL_DW, // verhaaldiepte H7, H8, H15 (29-11)
   'h1-vismarkt': 'Loop naar de Vismarkt',
   M01: 'Praat met Berend bij het Martinikerkhof',
   'h2-scooters': 'Ga naar de scooters voor het portiek',

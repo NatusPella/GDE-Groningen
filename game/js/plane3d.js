@@ -75,40 +75,45 @@ export function buildPlaneMesh(v) {
   g.userData.paintMat = body;
   // #853: both wheels hung above the strip (nose 5 cm, tail 28 cm). They now stand on their
   // radius with a leg up to the fuselage (the nose wheels tucked just outside the body).
-  parts.wholeGear = [];
-  for (const z of [-0.7, 0.7]) {
-    parts.wholeGear.push(add(new THREE.BoxGeometry(0.06, 0.5, 0.06), dark, 0.9, 0.6, z < 0 ? -0.65 : 0.65));
-    parts.wholeGear.push(add(new THREE.CylinderGeometry(0.35, 0.35, 0.22, 8), dark, 0.9, 0.35, z, Math.PI / 2, 0, 0));
-  }
-  parts.wholeGear.push(add(new THREE.BoxGeometry(0.06, 0.56, 0.06), dark, -2.9, 0.52, 0));
-  parts.wholeGear.push(add(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 8), dark, -2.9, 0.22, 0, Math.PI / 2, 0, 0));
-  // gesplitste poten met een scharnier boven aan: bij schade klapt hij naar buiten (verborgen zolang heel)
-  for (const z of [-0.7, 0.7]) {
-    const leg = new THREE.Group();
-    leg.position.set(0.9, 0.85, z < 0 ? -0.65 : 0.65);
-    const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), dark);
-    l.position.set(0, -0.25, 0);
-    leg.add(l);
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.22, 8), dark);
-    w.position.set(0, -0.5, z < 0 ? -0.05 : 0.05);
+  // Het gestel (planegear.js): per poot een scharnier (draait in de romp) met een binnenste groep (poot en wiel; verborgen
+  // als ingetrokken) en een draaigroep voor het wiel. Twee sets op dezelfde plek: heel (whole) en gesplitst (split, bij schade).
+  // Zelfde maten en plek als eerst; een groep is geen extra draw call.
+  const gearUnit = (kind, side, px, py, pz, legLen, wheelR, wheelW, wheelZ) => {
+    const hinge = new THREE.Group();
+    hinge.position.set(px, py, pz);
+    const inner = new THREE.Group();
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, legLen, 0.06), dark);
+    leg.position.set(0, -legLen / 2, 0);
+    const spin = new THREE.Group();
+    spin.position.set(0, -legLen - (kind === 'tail' ? 0.02 : 0), wheelZ); // het staartwiel hangt 2 cm onder de poot (zoals voorheen)
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 8), dark);
     w.rotation.x = Math.PI / 2;
-    leg.add(w);
-    leg.visible = false;
-    g.add(leg);
-    parts[z < 0 ? 'gearR' : 'gearL'] = leg;
-    parts.split.push(leg);
+    spin.add(w);
+    inner.add(leg, spin);
+    hinge.add(inner);
+    hinge.userData = { kind, side, inner, spin: [{ obj: spin, radius: wheelR }] };
+    g.add(hinge);
+    return hinge;
+  };
+  parts.wholeGear = [];
+  parts.gearUnits = [];
+  for (const side of [1, -1]) {
+    const u = gearUnit('nose', side, 0.9, 0.85, side * 0.65, 0.5, 0.35, 0.22, side * 0.05);
+    parts.wholeGear.push(u); parts.gearUnits.push(u);
   }
-  parts.tail = new THREE.Group();
-  const tailLeg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 0.06), dark);
-  tailLeg.position.set(-2.9, 0.52, 0);
-  const tailWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 8), dark);
-  tailWheel.position.set(-2.9, 0.22, 0);
-  tailWheel.rotation.set(Math.PI / 2, 0, 0);
-  parts.tail.add(tailLeg);
-  parts.tail.add(tailWheel);
+  const wTail = gearUnit('tail', 1, -2.9, 0.8, 0, 0.56, 0.22, 0.18, 0);
+  parts.wholeGear.push(wTail); parts.gearUnits.push(wTail);
+  // gesplitste poten: bij schade klapt hij naar buiten (verborgen zolang heel)
+  for (const side of [1, -1]) {
+    const leg = gearUnit('nose', side, 0.9, 0.85, side * 0.65, 0.5, 0.35, 0.22, side * 0.05);
+    leg.visible = false;
+    parts[side < 0 ? 'gearR' : 'gearL'] = leg;
+    parts.split.push(leg); parts.gearUnits.push(leg);
+  }
+  parts.tail = gearUnit('tail', 1, -2.9, 0.8, 0, 0.56, 0.22, 0.18, 0);
   parts.tail.visible = false;
-  g.add(parts.tail);
-  parts.split.push(parts.tail);
+  parts.split.push(parts.tail); parts.gearUnits.push(parts.tail);
+  g.userData.gearUnits = parts.gearUnits;
   for (const m of parts.split) m.visible = false; // pas zichtbaar zodra het toestel schade heeft (aircraftfx3d.js)
   return g;
 }

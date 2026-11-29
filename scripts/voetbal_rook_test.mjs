@@ -47,7 +47,7 @@ for (let i = 0; i < 30 * 600 && window.__voetbal.state(); i++, stappen++) {
 }
 assert.equal(window.__voetbal.state(), null, 'de wedstrijd is afgelopen');
 assert.ok(midden >= kinderen0 + 14, `tien spelers in de scene (${midden} tegen ${kinderen0})`);
-assert.equal(sc.getScene().children.length, 4, 'na afloop zijn de spelers en markeringen weg (veld, bord, bal en schaduw blijven)');
+assert.ok([4, 5].includes(sc.getScene().children.length), `na afloop zijn de spelers en markeringen weg (veld, bord, bal, schaduw en het balspoor blijven: ${sc.getScene().children.length})`);
 assert.ok(!w.voetbalGame && !w.cameraOverride && !w.cinematicHidePlayers, 'de wereld is teruggezet');
 assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde boekt een beloning');
 
@@ -77,7 +77,7 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   const rijen = V.uitslagVoetbal(host);
   W.wedHandleHost(gw, W.eindEvent(rijen, { plek: rijen[0].plek, geld: 20, xp: 14, fin: 1 }));
   assert.ok(!gw.voetbalGame && !gw.coopKnoppenHaak && !gw.cameraOverride && !gw.cinematicHidePlayers, 'het einde zet de gast terug');
-  assert.equal(sc.getScene().children.length, 4, 'ook na de gast is de scene opgeruimd');
+  assert.ok([4, 5].includes(sc.getScene().children.length), 'ook na de gast is de scene opgeruimd (veld, bord, bal, schaduw en het balspoor)');
   console.log(`  gast: ${n} stappen, goal gezien ${zagGoal}`);
 }
 
@@ -92,13 +92,15 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   assert.equal(window.__voetbal.start === undefined, false);
   assert.ok(window.__voetbal.menu(), 'het keuzescherm opent');
   assert.ok(VOETBAL.active() && !w.voetbalGame, 'tijdens het keuzescherm loopt er nog geen wedstrijd');
-  pressed.add('2'); VOETBAL.update(dt, w); // competitie aan
-  pressed.add('3'); VOETBAL.update(dt, w); // een andere vorming
-  pressed.add('4'); VOETBAL.update(dt, w); // een andere speelstijl
-  pressed.add('5'); VOETBAL.update(dt, w); // kort
+  // de startflow (footballkickoffflow.js): de eerste 0,35 s telt niets, dan Aanpassen (1) > soort (1) > competitie (3), speeltijd (2) > kort (1), vorming (3) > 4-3-3 (2), speelstijl (4) > aanvallend (3)
+  const druk = (k) => { pressed.add(k); w.time += dt; VOETBAL.update(dt, w); };
+  for (let i = 0; i < 30; i++) { w.time += dt; VOETBAL.update(dt, w); }
+  for (const k of ['1', '1', '3', '2', '1', '3', '2', '4', '3']) druk(k);
+  druk('backspace'); // terug naar de kaart
   const v = window.__voetbal.voorkeur();
   assert.deepEqual([v.modus, v.formaat], ['competitie', 'groot']); assert.equal(v.duur, 'kort'); assert.equal(v.vorming, '4-3-3'); assert.equal(v.stijl, 'aanvallend');
-  pressed.add('f'); VOETBAL.update(dt, w);
+  druk('f'); // Aftrap (de eerste keer eerst de uitleg van de besturing: nog eens Aftrap)
+  if (!w.voetbalGame) druk('f');
   assert.ok(w.voetbalGame && w.voetbalGame.sim.formaat === 'groot' && w.voetbalGame.comp, 'de competitiewedstrijd begint op het grote veld');
   assert.equal(w.voetbalGame.sim.spelers.length, 22); assert.equal(w.voetbalGame.sim.tac[0].vorming, '4-3-3');
   assert.equal(sc.getScene().children.length >= 4 + 22, true, 'tweeëntwintig spelers in de scene');
@@ -109,12 +111,12 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   assert.equal(window.__voetbal.state(), null, 'de wedstrijd is afgelopen');
   const na = window.__voetbal.voorkeur();
   assert.ok(na.comp && na.comp.ronde === 1, 'het seizoen staat in de opslag na ronde 1');
-  assert.equal(sc.getScene().children.length, 4, 'het grote veld is opgeruimd, de bouw blijft');
+  assert.ok([4, 5].includes(sc.getScene().children.length), 'het grote veld is opgeruimd, de bouw blijft');
   // een tweede wedstrijd op het kleine veld bouwt het veld opnieuw
   window.__voetbal.start(true, { modus: 'vriendschappelijk', formaat: 'klein', vorming: '2-2' });
   assert.equal(w.voetbalGame.sim.spelers.length, 10); assert.ok(!w.voetbalGame.comp);
   window.__voetbal.quit();
-  assert.equal(sc.getScene().children.length, 4);
+  assert.ok([4, 5].includes(sc.getScene().children.length));
 }
 
 // ---- een carrièrewedstrijd met een sponsor: de reclameborden staan er (#1118) en zijn na afloop weg; zonder sponsor geen borden
@@ -133,7 +135,7 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   const dag3 = CL.getCareer(); CL.replaceCareer({ ...dag3, day: dag3.seasonStart + 3 });
   const V = await import('../game/js/voetbal.js');
   assert.equal(V.launchCareerMatch(w), true, 'de carrièrewedstrijd start');
-  assert.equal(borden(), 0, 'zonder aangenomen sponsor staan er geen borden');
+  assert.equal(borden(), 1, 'zonder aangenomen sponsor staan er borden met verzonnen namen (footballscene.js FALLBACK_AD_NAMES), geen echte merken');
   window.__voetbal.quit();
   const c = CL.getCareer(), slot = c.sponsors.slots[0].id;
   CL.replaceCareer(C.acceptSponsor(c, slot).career);

@@ -55,4 +55,30 @@ t('Samen spelen (review 21-11): een geraakte gast krijgt zijn eigen melding, de 
   assert.ok(src.includes('if (isHost && world.armor > 0)'), 'het pantser van wie het spel opende betaalt niet voor een gast');
 });
 
+t('fatbikes (M08) komen aan op de weg waar de speler loopt, niet op de vaste baan; per speler een eigen stroom', () => {
+  const weg = (pts, width, cat) => ({ pts, width, cat, bounds: [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))] });
+  const wegen = [weg([[-300, 0], [300, 0]], 7, 'normal'), weg([[0, -300], [0, 300]], 6, 'minor'), weg([[-300, 500], [300, 500]], 3, 'cycle')];
+  const map = { roadsNear: (x, y, r) => wegen.filter((w) => w.bounds[0] - r < x && x < w.bounds[2] + r && w.bounds[1] - r < y && y < w.bounds[3] + r), buildingsNear: () => [] };
+  // de vaste baan ligt ver weg van de speler: alleen de oude werking liet hem daar de fietsen zien
+  const def = { type: 'fatbike', dodge: true, lane: [[-300, 500], [300, 500]], dest: { x: 300, y: 500 }, notes: [], start: { x: -300, y: 500 } };
+  const st = { bikes: [], crowd: [], laneT: 0, stream: {}, notesSaid: null };
+  const lanes = createMissionLanes(() => st);
+  const speler = { x: 5, y: 2, vx: 0, vy: 0, health: 100, inVehicle: null };
+  const world = { time: 10, map, player: speler, vehicles: [], pedestrians: [], audioEvents: [], msgs: [], addMessage(tk) { this.msgs.push(tk); }, health: 100, armor: 0 };
+  lanes.startLane(world, def);
+  assert.equal(st.bikes.length, 0, 'geen fietsen op de vaste baan bij de start');
+  const dichtst = [];
+  for (let k = 0; k < 600; k++) { // 60 s
+    world.time += 0.1;
+    lanes.updateLaneBikes(0.1, world, def);
+    for (const b of st.bikes) if (b.new === undefined) { b.new = true; dichtst.push(Math.hypot(b.v.x - speler.x, b.v.y - speler.y)); }
+  }
+  assert.ok(dichtst.length >= 4, `te weinig fietsen: ${dichtst.length}`);
+  assert.ok(Math.min(...dichtst) >= 33 /* 34 m minus de eerste stap van dit beeld */, `een fiets verscheen op ${Math.min(...dichtst).toFixed(1)} m van de speler`);
+  assert.ok(Math.max(...dichtst) <= 106, 'binnen bereik');
+  for (const b of st.bikes) { assert.ok(b.v.missionFatbike, 'gemerkt als missiefiets'); assert.ok(Math.abs(b.v.y) < 8 || Math.abs(b.v.x) < 8, 'op de weg waar de speler loopt (kruising)'); }
+  assert.ok(world.audioEvents.some((e) => e.kind === 'bell'), 'een fietsbel waarschuwt');
+  assert.ok(st.bikes.length <= 7 + 2, 'maximum per speler');
+});
+
 console.log(`missionlanes_test: ${n}/${n} ok`);

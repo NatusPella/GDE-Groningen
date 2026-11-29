@@ -13,6 +13,7 @@ import { sendKey } from './input.js';
 import { hapticScale, phoneVibration, playPhoneVibration, drainHapticEvents } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { getDevice, noteDevice } from './inputdevice.js';
+import { createSituationFilter, ctxAlive } from './controlsituation.js';
 import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
 
@@ -463,11 +464,15 @@ export function initTouch(input, world, hooks = {}) {
   const hengelHint = () => !!(document.querySelector && document.querySelector(HENGEL_HINT));
 
   // follows the game: shown while playing, rebuilt when the situation changes
+  const situation = createSituationFilter({ settleMs: 400, menuMs: 200 }); // tijdens een treinrit pas na een korte rust (controlsituation.js)
   setVisibleInterval(() => {
     refreshBrake();
     drainVibes();
-    const active = touchUiActive({ started: document.body.classList.contains('game-started'), menuOpen: hooks.menuOpen ? hooks.menuOpen() : false });
-    const nctx = active ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'menu';
+    const rawActive = touchUiActive({ started: document.body.classList.contains('game-started'), menuOpen: hooks.menuOpen ? hooks.menuOpen() : false });
+    // 'uit' = de aanraaklaag is weg (een menu ligt erboven); het filter ontdendert ook dat bij een treinrit
+    const seen = situation.update(rawActive ? touchContext(world, { started: true, menuOpen: false, shiftMode: getSettings().shiftMode, cine: cineActive(), hengel: hengelHint() }) : 'uit', performance.now(), (c) => ctxAlive(world, c));
+    const active = seen !== 'uit';
+    const nctx = active ? seen : 'menu';
     if (active !== shown) {
       shown = active;
       document.documentElement.classList.toggle('touch-play', active);

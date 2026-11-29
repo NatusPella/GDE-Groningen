@@ -799,6 +799,8 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
   #pause-menu .pm-samen, #pause-menu .pm-fotos .foto-panel { padding: 12px; }
 }
 /* Verhaal > Opdrachten: dezelfde lijst met details als eerst onder Te doen (#430) */
+/* 29-11: Opdrachten is zelf een kolom (anders hing het scrollen van de lijst af van of Personages al eens was geopend: verhaalui.js zet pas dan display: flex op elk .pm-vsub) */
+#pause-menu .pm-vopd:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 #pause-menu .pm-vopd:not([hidden]) > .m-main { flex: 1; min-height: 0; padding: 0; }
 /* Spel > Overzicht, en de knoppen naar een onderdeel (Spelers) (#430) */
 #pause-menu .pm-spelov:not([hidden]) { flex: 1; min-height: 0; }
@@ -1450,3 +1452,10 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 /* Doorgaan is secundair zodra het paneel zijn eigen gele knop heeft (24-11): omlijnd, zonder geel */
 #pause-menu.pm-eigen-primair .pm-rail-go .pm-go { background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); box-shadow: none; }
 #pause-menu.pm-eigen-primair .pm-rail-go .pm-go:hover:not(:disabled) { background: var(--ds-c-sel-vlak); }
+
+/* 29-11: Kaartsignalen (mapsignals.js): elke rij een icoon, een titel, de uitleg en in woorden waar en hoe het klinkt */
+#pause-menu .pm-ksig-lijst { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; }
+#pause-menu .pm-ksig { display: flex; gap: 12px; align-items: flex-start; }
+#pause-menu .pm-ksig-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--g); }
+#pause-menu .pm-ksig-tx { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
+#pause-menu .pm-ksig-tx small { font-size: 14px; color: var(--mut); }

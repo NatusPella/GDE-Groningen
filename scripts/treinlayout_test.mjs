@@ -80,7 +80,7 @@ for (const [id, cfg] of Object.entries(TRAIN_TYPES)) {
   const a = L.passengers(cl, 7), b = L.passengers(cl, 7), c = L.passengers(cl, 8);
   ok(JSON.stringify(a) === JSON.stringify(b), 'dezelfde reizigers bij hetzelfde zaadje');
   ok(JSON.stringify(a) !== JSON.stringify(c), 'een nieuw zaadje geeft andere reizigers');
-  ok(a.seated.length > 5 && a.seated.length < cl.seats.length, `de wagen is voor een deel bezet (${a.seated.length}/${cl.seats.length})`);
+  ok(a.seated.length >= 5 && a.seated.length < cl.seats.length && a.seated.length <= L.paxCaps().seated, `de wagen is voor een deel bezet (${a.seated.length}/${cl.seats.length})`);
   ok(a.seated.every((s) => Math.abs(s.z) > L.AISLE) && a.standing.every((s) => Math.abs(s.z) > L.AISLE + 0.2), 'reizigers staan niet in het gangpad');
   ok(L.passengers(L.trainLayout(TRAIN_TYPES.gtw)[1], 1).seated.length === 0, 'in de tussenwagen zitten geen reizigers');
 }

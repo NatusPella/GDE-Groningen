@@ -61,7 +61,8 @@ import { ommelandArea } from './ommelandplace.js';
 import { districtAt } from './districtat.js';
 import { ommelandMapSpots, drawOmmelandMapIcon } from './ommelandmap.js';
 import { beppeMapSpot } from './beppe_garden.js';
-import { perceelMapSpots, drawPerceelMapIcon } from './perceelmap.js';
+import { perceelMapSpots, drawPerceelMapIcon, perceelRanden } from './perceelmap.js';
+import { outlineSegments, drawOutlines } from './parceloutline.js';
 import { singleEntryCache } from './hudcache.js';
 import { minimapMoved, minimapRedrawDue } from './minimapcadence.js';
 import { locatieLift, locatieHysterese, locatieVerschuiving, LOCATIE_GAP } from './hudlinks.js'; // #1141: de locatiekaart staat onderin en gaat alleen omhoog voor wat eronder komt
@@ -69,10 +70,14 @@ import { VILLAGES } from './ommelandlines.js';
 import { getActiveRoute, getRouteAhead, getRoutes, getUserWaypoint, getCareRoute, formatDistance, landingSpots } from './routing.js';
 import { getClockText } from './clocktext.js';
 export { getClockText };
-import { storyWaiting, missionOnMap, getGoal } from './goal.js';
+import { storyWaiting, missionOnMap, getGoal, stageNavPoint } from './goal.js';
 import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, navColor, NAV_ROL, GLYPH } from './navtarget.js';
 import { drawKompasRand, MAX_ANDEREN } from './navpijl.js';
 import { MM_ONTDEK_MS } from './kaartontdekking.js';
+import { signalNotice, SIGNAL_MS } from './mapsignals.js'; // 29-11: wat de rand en het pling om de minikaart betekenen
+import { uitlegNietMeer, zetUitlegNietMeer } from './uitleg.js';
+import { TIPS, createTipTracker } from './policetips.js'; // de uitleg bij de politie komt één keer (29-11)
+import { areaName } from './verkenpunten.js';
 import { enqueueNotice, runNoticeQueue, registerNoticeHold } from './notifyqueue.js'; // alle meldingen langs de ene wachtrij (22-11)
 import { bindSighting, announceSighting, sightingShowing } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
@@ -110,6 +115,7 @@ import { createNarrator } from './narration.js';
 import { heldBack } from './narrative.js';
 import { isPauseMenuOpen, openPauseMenu } from './pausestate.js';
 import { bindMinimapOpen } from './minimaptap.js'; // #985
+import { pickIcon, kindTitle, flatToHits } from './mapiconhit.js'; // 29-11: hover op de minikaart
 import { activeLocalMap } from './localmap.js'; // 24-11: binnen een veld, baan of circuit toont de minimap die plek
 import { drawLocalMap, resetLocalMapDraw } from './localmapdraw.js';
 let navVorig = null; // het doel dat vorig beeld actief was (navtarget.js HYSTERESE: geen flipperende pijl tussen twee gelijke doelen)
@@ -306,12 +312,34 @@ export function initHud(world) {
   let ontdekT = 0;
   // 22-11: de gloed wacht tot het laadscherm weg is (notifyqueue.js); meerdere streken tegelijk worden één gloed
   runNoticeQueue();
-  onStreekOntdekt(() => {
+  // 29-11: de gele rand betekent niets zonder tekst ("dat snapt niemand"): naast de kaart staat 4 s "Nieuwe streek ontdekt: <naam>", de
+  // eerste keer met een regel erbij die rand en pling uitlegt (mapsignals.js). De tekst gaat mee met de gloed en blijft ook zonder animatie.
+  const mmSignaal = document.createElement('div');
+  mmSignaal.className = 'hud-mm-signaal';
+  mmSignaal.setAttribute('role', 'status');
+  mmSignaal.setAttribute('aria-live', 'polite');
+  mmSignaal.hidden = true;
+  mmSignaal.innerHTML = '<b></b><small></small>';
+  root.appendChild(mmSignaal);
+  let signaalT = 0;
+  const uitlegOpslag = { gezien: (id) => uitlegNietMeer(id), zet: (id) => zetUitlegNietMeer(id) };
+  onStreekOntdekt((ev) => {
     enqueueNotice('discovery', {
       key: 'minimap-ontdek',
       text: 'Je ontdekt een nieuwe streek',
       duration: 0, // #1415: de gloed op de minimap is geen tekst en neemt het slot niet in: de naam komt als ontdekmelding bovenin beeld
       show: () => {
+        let naam = '';
+        try { naam = ev && ev.area ? areaName(ev.area) : ''; } catch (e) { naam = ''; }
+        const m = signalNotice('streek', naam, uitlegOpslag);
+        if (m) {
+          mmSignaal.firstChild.textContent = m.text;
+          mmSignaal.lastChild.textContent = m.extra;
+          mmSignaal.lastChild.hidden = !m.extra;
+          mmSignaal.hidden = false;
+          clearTimeout(signaalT);
+          signaalT = setTimeout(() => { mmSignaal.hidden = true; }, SIGNAL_MS);
+        }
         mmWrap.classList.add('ontdek');
         clearTimeout(ontdekT);
         ontdekT = setTimeout(() => mmWrap.classList.remove('ontdek'), MM_ONTDEK_MS);
@@ -326,6 +354,20 @@ export function initHud(world) {
   mmWrap.setAttribute('role', 'button');
   mmWrap.setAttribute('aria-label', 'Kaart openen');
   bindMinimapOpen(mmWrap, () => openPauseMenu('map'), () => isPauseMenuOpen() || isCinematicActive());
+  // 29-11: de muis, pen of vinger boven een icoon op de minikaart: het icoon licht op (groter, met een ring) en de naam staat als titel.
+  // Alleen bij pointermove; een andere keuze vraagt één nieuwe tekenbeurt, verder kost het niets.
+  mmWrap.addEventListener('pointermove', (e) => {
+    const r = els.mmCanvas.getBoundingClientRect();
+    if (!r.width) return;
+    const x = (e.clientX - r.left) / r.width * MINIMAP_SIZE, y = (e.clientY - r.top) / r.height * MINIMAP_SIZE;
+    const before = mmPointer && mmHoverKey;
+    mmPointer = { x, y, type: e.pointerType || 'mouse' };
+    flatToHits(_poiDrawn, _poiHits);
+    const h = pickIcon(_poiHits, x, y, { type: mmPointer.type });
+    const key = h ? h.kind + '|' + Math.round(h.sx) + '|' + Math.round(h.sy) : '';
+    if (key !== before) { mmHoverKey = key; mmPrev = null; setMmTitle(h ? kindTitle(h.kind) : ''); }
+  });
+  mmWrap.addEventListener('pointerleave', () => { if (!mmPointer) return; mmPointer = null; mmHoverKey = ''; mmPrev = null; setMmTitle(''); });
 
   const fcol = document.createElement('div');
   fcol.className = 'hud-fcol';
@@ -1596,6 +1638,11 @@ function zoekStand(world) {
 function zoekSub(world) {
   return zoekStand(world).buiten ? 'Buiten de cirkel: twee keer zo snel een ster minder' : 'Ze zijn je kwijt: blijf uit het zicht';
 }
+// De uitleg-regel van de politiedoelregel (de status staat in de titel en de teller): welke uitleg het is, of null bij een statusregel.
+function politieUitleg(world, searching) {
+  if (searching) return zoekStand(world).buiten ? null : TIPS.zoek;
+  return world.trainDriving ? TIPS.trein : hoofdspeler(world).inVehicle ? TIPS.voertuig : TIPS.voet;
+}
 
 // The objective line: one objective at a time (a mission stage, else the
 // bijbaan's next goal, else "lose the police"), genre style: the objective
@@ -1625,6 +1672,7 @@ function currentObjective(world) {
       kind: 'police', title: searching ? 'Blijf uit het zicht' : 'Ontsnap aan de politie', timer: '',
       // tijdens de zoektocht zegt de regel hoe ver je van een ster af bent, niet alleen "ze zijn je kwijt":
       // de balk op de minimap is klein en deze regel staat waar je kijkt (decay: buiten de cirkel dubbel zo snel)
+      tipId: politieUitleg(world, searching),
       sub: searching ? zoekSub(world) : world.trainDriving ? 'Een trein houden ze niet zomaar tegen' : hoofdspeler(world).inVehicle ? 'Of laat je bak spuiten bij Spuit & Klaar' : 'Pak een bak en smeer hem',
     };
   }
@@ -1645,7 +1693,8 @@ function currentObjective(world) {
     const atMarker = m && (m.phase === 'idle' || m.phase === 'cooldown') && Math.hypot(m.marker.x - g.x, m.marker.y - g.y) < 4;
     const near = Math.hypot(g.x - hoofdspeler(world).x, g.y - hoofdspeler(world).y) < 40;
     const inside = atMarker && !m.armed && m.distanceToMarker < (m.triggerRadius || 4);
-    const sub = g.alt ? `${near ? 'Je bent er' : 'Volg de gele route'} · of kies: ${g.alt}, op de kaart`
+    const sub = g.wait && g.sub ? g.sub // een wachtstap (waitstep.js): zeg waar je wacht, niet 'volg de marker'
+      : g.alt ? `${near ? 'Je bent er' : 'Volg de gele route'} · of kies: ${g.alt}, op de kaart`
       : g.buy ? (near ? 'Voor het verhaal: loop naar binnen (E)' : 'Volg de gele route naar de winkel')
       : inside ? 'Stap even uit de marker en weer terug'
       : atMarker ? (near ? 'Loop of rij de gele marker in' : 'Volg de gele route naar de marker') : 'Volg de gele route';
@@ -1667,12 +1716,18 @@ let goalHints = 0;
 let storyHints = 0; // UX-audit 23-11 (S6): hoeveel verhaaldoelen er al stonden (de routeregel alleen de eerste keren)
 
 let lastObjective = null;
+const politieTip = { t: undefined, tracker: createTipTracker() };
 const missionTick = { t: 0 };
 function updateMission(dt, world) {
   // doelregel op 0,15 s: de klok staat op 1 s, de afstand op 10 m; het wisselmoment van een doel is niet te zien
   if (!intervalDue(missionTick, dt, 0.15)) return;
   const o = currentObjective(world);
   lastObjective = o;
+  // de uitleg bij de politie één keer: staat hij lang genoeg in beeld (of ging er een ster af), dan blijft alleen de status over
+  const tipDt = Math.min(0.5, Math.max(0, world.time - (politieTip.t ?? world.time)));
+  politieTip.t = world.time;
+  politieTip.tracker.tick(o && o.kind === 'police' && o.tipId ? o.tipId : null, tipDt, world.wanted || 0);
+  if (o && o.kind === 'police' && o.tipId) o.sub = politieTip.tracker.tekst(o.tipId, o.sub);
   els.mission.hidden = !o || (!o.title && !o.timer);
   if (els.mission.hidden) { els.objKey = ''; missionTick.secs = null; els.gps.classList.remove('time-low'); return; }
   // #985: bij 30 en 10 s een melding, een piep en een rode klok; zonder klok wordt de stand vergeten
@@ -2944,8 +2999,28 @@ function drawMinimapPois(ctx, world, job, placed, inRange, toScreen, t, max = In
     drawMapIcon(ctx, drawn[i], drawn[i + 1], drawn[i + 2], MM_POI_ICON, opts);
   }
   ctx.globalAlpha = 1;
+  drawMinimapHover(ctx, drawn, alpha);
 }
 const _poiOpts = { t: 0, alpha: 1 };
+// 29-11: het icoon onder de aanwijzer (mmPointer, in kaartpunten): groter en met een ring, op zijn midden (mapiconhit.js)
+const MM_HOVER_SCALE = 1.3;
+const _poiHits = [];
+let mmPointer = null, mmHoverKey = '';
+function setMmTitle(t) { if (t) els.mmWrap.title = t; else els.mmWrap.removeAttribute('title'); }
+function drawMinimapHover(ctx, drawn, alpha) {
+  if (!mmPointer || !drawn.length) return;
+  const h = pickIcon(flatToHits(drawn, _poiHits), mmPointer.x, mmPointer.y, { type: mmPointer.type });
+  if (!h) return;
+  ctx.globalAlpha = 1;
+  const sc = MM_POI_ICON * MM_HOVER_SCALE;
+  drawMapIconHalo(ctx, h.kind, h.sx, h.sy, sc);
+  drawMapIcon(ctx, h.kind, h.sx, h.sy, sc, { t: _poiOpts.t, alpha: 1 });
+  ctx.beginPath();
+  ctx.arc(h.sx, h.sy, 15, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = INK.cream;
+  ctx.stroke();
+}
 
 // Town, village and region names on the minimap (the list is refreshed when
 // the player has moved a bit), upright over the rotating map; a name just
@@ -3120,6 +3195,11 @@ function drawMinimap(dt, world) {
     const ahead = getRouteAhead(MM_RADIUS_M * 2.5, route);
     if (ahead && ahead.length > 1) drawMiniRoute(ctx, player, ahead, toScreen, ROUTE_COLORS[route.kind] || ROUTE_COLORS.user, route.kind, route === volgRoute);
   }
+  // percelen-29-11: de randen van je percelen (en de claims van medespelers) onder de pictogrammen; alleen wat in beeld is, het detail volgt de zoom
+  if (minimapShows('percelen')) {
+    const randen = perceelRanden(world);
+    if (randen.outlines.length) drawOutlines(ctx, outlineSegments(randen.outlines, { x: player.x, y: player.y, r: MM_RADIUS_M, scale: mmScale }), toScreen.into, { width: 1.8, own: randen.ownColor || INK.laagEigen, claimed: INK.laagMedespeler });
+  }
   const inRange = (x, y) => (x - player.x) ** 2 + (y - player.y) ** 2 <= iconRangeM * iconRangeM;
   const heliMarks = getHeliRunMarks();
   if (heliMarks) drawHeliRunMarks(ctx, heliMarks, toScreen, inRange, mmScale, t);
@@ -3157,7 +3237,7 @@ function drawMinimap(dt, world) {
   const lekGarage = lekkeBandGarage(player.inVehicle, player.x, player.y);
   const goalNu = getGoal();
   const nav = resolveNavTargets(snapshotFromWorld(world, {
-    speler: { x: player.x, y: player.y }, modus: mmMode, busyGame, goal: goalNu, missieOpKaart: missionOnMap(world), vorig: navVorig,
+    speler: { x: player.x, y: player.y }, modus: mmMode, busyGame, goal: goalNu, missieOpKaart: missionOnMap(world), vorig: navVorig, stage: (pt) => stageNavPoint(pt, world),
     heli: heliMarks && heliMarks.target ? heliMarks.target : null,
     groep: [dichtstbijDoel(gastDoelLijst, player.x, player.y), dichtstbijDoel(eigenGroepDoelen, player.x, player.y)].filter(Boolean).map((r) => r.doel).concat(gastStart ? [gastStart] : []),
     zorg: lekGarage ? { x: lekGarage.x, y: lekGarage.y, name: 'Garage' } : careRoute && careRoute.target ? { x: careRoute.target.x, y: careRoute.target.y, name: careRoute.target.name } : null,

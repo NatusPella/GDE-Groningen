@@ -158,3 +158,16 @@ export function applyBudget(items, max) {
 
 export const TILE_BUDGET = 60;
 export const KNOWN_TYPES = new Set([...Object.keys(WINKEL), ...HORECA_KINDS]);
+
+// Een winkel op het platteland (country: de deur staat op open grond bij een echt gebouw) hoort alleen bij het interieur van dat
+// gebouw als het soort past: 29-11, Ome Harm Hoogkerk: de dichtstbijzijnde hal was een werkplaats, maar het land-winkelpunt werd
+// buiten bij het interieur overgeslagen (gameShopOf nam geen land-winkels), dus de balie verkocht ruitenvloeistof en buiten deed E niets.
+// Past het soort niet (een fietsenwinkel naast een magazijn), dan blijft het buitenpunt de winkel en gaat de deur niet voor de winkel open.
+// plan: { kind, sub } van interiorrules.js. Een type zonder regel (geen landwinkel) past altijd.
+const FIT_SUB = { super: 'supermarkt', snack: 'snackbar', kapper: 'kapper', kleding: 'kleding', fietsen: 'fietsen', fietsenmaker: 'fietsen', tabak: 'kiosk', pand: 'tweedehands' };
+export function countryShopFits(type, plan) {
+  if (!plan) return false;
+  if (type === 'auto' || type === 'tuning') return plan.kind === 'garage' && plan.sub === 'werkplaats';
+  const sub = FIT_SUB[type];
+  return sub ? plan.kind === 'winkel' && plan.sub === sub : true;
+}

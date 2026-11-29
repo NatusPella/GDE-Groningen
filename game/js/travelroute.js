@@ -62,12 +62,20 @@ export function snapToWater(ctx, p, height = 2.2) {
 // beside the water (a quay, a jetty): the trip runs from and to the nearest water, with a straight bit over the quay.
 // -> { mode, pts, length, etaS, legs, dock, net } or null.
 export const NET_MIN_M = 150;
+// The vaarnet is a tree from the inner city: two points on different branches of one basin (the Hoofdstation basin, a quay by a
+// bridge) sail all the way to the trunk and back (29-11: 122 m as the crow flies, 3.7 km by the net). When the net route is
+// this much longer than the crow flies, the local grid search gets its say and wins if it joins the points much shorter.
+export const NET_DETOUR = { factor: 3, add: 300, win: 0.6, maxStraight: 2500 };
 export function boatTrip(ctx, a, b, opts = {}) {
   const height = opts.height ?? 2.2;
   const sa = snapToWater(ctx, a, height), sb = snapToWater(ctx, b, height);
   if (!sa || !sb) return null;
   const nr = opts.net ? opts.net(sa, sb) : null;
-  if (nr && nr.pts && nr.pts.length > 1 && nr.length > NET_MIN_M) {
+  if (nr && nr.pts && dist(sa, sb) <= NET_DETOUR.maxStraight && nr.length > dist(sa, sb) * NET_DETOUR.factor + NET_DETOUR.add) {
+    const local = boatRoute(ctx, a, b, opts);
+    if (local && local.length < nr.length * NET_DETOUR.win) return local;
+  }
+  const viaNet = () => {
     const pts = [[a[0], a[1]]];
     if (dist(a, nr.pts[0]) > 0.5) pts.push(...(dist(a, sa) > 0.5 ? [sa] : []));
     for (const p of nr.pts) if (dist(pts[pts.length - 1], p) > 0.1) pts.push(p);
@@ -76,8 +84,11 @@ export function boatTrip(ctx, a, b, opts = {}) {
     const length = polyLength(pts);
     const extra = nr.etaS - nr.length / (opts.speed || 5);
     return { mode: 'boot', pts, length, etaS: Math.max(etaSeconds(length, 'boot'), length / (opts.speed || 5) + Math.max(0, extra)), legs: [{ kind: 'boat', pts, length, label: 'Varen' }], dock: dist(sb, b) > 1 ? sb : null, net: true };
-  }
-  return boatRoute(ctx, a, b, opts);
+  };
+  if (nr && nr.pts && nr.pts.length > 1 && nr.length > NET_MIN_M) return viaNet();
+  // a short net hop (a narrow canal the 6 m grid slips past) is better than no route at all
+  const local = boatRoute(ctx, a, b, opts);
+  return local || (nr && nr.pts && nr.pts.length > 1 ? viaNet() : null);
 }
 
 // A boat route over open water. ctx: { isWater(x, y), clearance?(x, y) (m to
@@ -310,7 +321,10 @@ export function trainTrip(ctx, a, b, opts = {}) {
   const finishRun = (toSi) => {
     const l = lines[runLine], toS = l.stops[toSi].s;
     const pts = sliceLine(l, runFrom, toS);
-    legs.push({ kind: 'train', pts, length: polyLength(pts), label: `${l.name}: ${runFromName} > ${l.stops[toSi].name}`, line: l.name, from: runFromName, to: l.stops[toSi].name });
+    // de tussenstations van dit stuk (naam en afstand vanaf het begin van het stuk): de rit stopt er kort (ritpad.js, #926)
+    const haltes = l.stops.filter((st) => !st.offmap && st.s > Math.min(runFrom, toS) + 1 && st.s < Math.max(runFrom, toS) - 1)
+      .map((st) => ({ name: st.name, d: Math.abs(st.s - runFrom) })).sort((p, q) => p.d - q.d);
+    legs.push({ kind: 'train', pts, length: polyLength(pts), label: `${l.name}: ${runFromName} > ${l.stops[toSi].name}`, line: l.name, from: runFromName, to: l.stops[toSi].name, haltes });
   };
   for (let i = 1; i < chain.length; i++) {
     const [pl, ps] = chain[i - 1].split('|').map(Number), [cl, cs] = chain[i].split('|').map(Number);

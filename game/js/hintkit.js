@@ -47,7 +47,7 @@ export const HINTS = [
   { id: 'v-foodtruck', kind: 'vehicle', match: 'foodtruck', title: 'Foodtruck', body: 'Een zware bestelbus: gas en sturen met {WASD}, handrem op {SPACE}. Met {C} kijk je vanuit de cabine mee, met {H} toeter je.' },
   { id: 'v-vracht', kind: 'vehicle', match: 'vracht', title: 'Vrachtwagen', body: 'Lang, zwaar en traag in de bocht. Houd ruim afstand en neem bochten breed.' },
   { id: 'v-heli', kind: 'vehicle', match: 'heli', title: 'Helikopter', body: 'Omhoog met {SPACE}, omlaag met {CTRL}. Landen: laag en langzaam boven een vlak stuk, dan pas uitstappen met {E}.' },
-  { id: 'v-vliegtuig', kind: 'vehicle', match: 'vliegtuig', title: 'Vliegtuig', body: 'Gas met {W}, bij 30 m/s optrekken met {SPACE}. Kleppen ({K}) helpen bij start en landing. Landingsgestel in en uit met {G}. Land laag, langzaam en recht op de baan.' },
+  { id: 'v-vliegtuig', kind: 'vehicle', match: 'vliegtuig', title: 'Vliegtuig', body: 'Gas met {W}, bij 110 km/u optrekken met {SPACE}. Bochten met {A} en {D}; loslaten zet de vleugels recht. Kleppen en gestel gaan vanzelf (Uitdagend: {K} en {G}). Land laag, langzaam en recht.' },
   { id: 'v-auto', kind: 'vehicle', match: 'auto', title: 'Rijden', body: 'Gas, rem en sturen met {WASD}, handrem op {SPACE}, toeteren met {H}. Achterom kijken kan met {Q}. Met {C} kijk je vanuit de cabine mee, nog een keer {C} is weer de volgcamera.' },
   // minigames: world.activityGame is the id of the running one (activities.js)
   { id: 'm-discgolf', kind: 'minigame', match: 'discgolf', title: 'Discgolf', body: 'Gooi de schijf in de mand met zo min mogelijk worpen. Je loopt de ronde door het Stadspark; de uitleg staat tijdens het spelen in beeld.' },
@@ -72,6 +72,8 @@ export const HINTS = [
   // #987: eerste-keer-uitleg als regelwidget (regelwidget.js): geen kaart, maar een toets met een korte lus op het bord van de
   // minigame zelf. pickHint slaat kind 'widget' over; de minigame vraagt met widgetNodig() of de widget nog getoond moet worden
   // en zet hem na de eerste echte handeling in de gezien-lijst, daarna blijft hij stil.
+  // de uitleg van drie stappen bij de eerste vlucht (planeassist.js, planeflight.js): gas, optrekken, bochten; daarna nooit meer
+  { id: 'w-vliegles', kind: 'widget', match: 'vliegtuig', title: 'Eerste vlucht', body: 'Gas met {W}, optrekken met {SPACE}, bochten met {A} en {D}.' },
   { id: 'w-klim-toets', kind: 'widget', match: 'klimtoren', title: 'Klimmen', body: 'Houd {A} en {D} allebei vast om te klimmen, {SPACE} is magnesium.' },
 ];
 

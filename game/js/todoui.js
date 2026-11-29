@@ -8,7 +8,8 @@ import { keyTextHtml } from './keycap.js';
 import { wasHelped } from './assistlive.js';
 import { getTodoItems, chooseTodo, mapIconUrl, placeName, GROUPS, STATUS_LABEL, buyFjordUpgrade, paspoortOverzicht, beginHierItems, beginHierCount } from './todo.js';
 import { activityTodoItems } from './activities.js';
-import { getStoryView, getStorySteps, requestCredits } from './story.js';
+import { getStoryView, getStorySteps, requestCredits, earlyCareerStatus, startEarlyCareer, getCareerChoiceProfile } from './story.js';
+import { EARLY_OFFERS } from './career_early.js';
 import { PARTS, WHY, partName } from './storyarc.js';
 import { getAchievementView, MEDALS } from './achievements.js';
 import { getGoal, clearGoal } from './goal.js';
@@ -25,6 +26,12 @@ import { openerNaam } from './coopplayers.js';
 import { gameProgress } from './progresslive.js';
 import { progressPartText } from './progress.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { buildCareerOverview, careerOverviewHtml, careerOverviewClick, setCareerHubProfile, CAREER_OVERVIEW_CSS } from './career_hub.js';
+import { loadCareerChoiceProfile } from './career_choice_save.js';
+import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
+import { getProfiel as loopbaanProfielNu } from './loopbaanlive.js';
+import { frameView } from './bezitframe.js';
+import { getOverzicht as gebiedenOverzicht } from './gebiedenlive.js';
 
 const PART_IDS = Object.keys(PARTS);
 
@@ -129,7 +136,7 @@ function ensureCss() {
   if (cssReady || typeof document === 'undefined') return;
   cssReady = true;
   const el = document.createElement('style');
-  el.textContent = TDOU_CSS;
+  el.textContent = TDOU_CSS + CAREER_OVERVIEW_CSS;
   document.head.appendChild(el);
 }
 
@@ -325,12 +332,27 @@ function dichtbijHtml() {
   return `<section><h3 class="ds-z-tussenkop">Dichtbij<button type="button" class="ds-z-link" data-goto="todo">Alle activiteiten</button></h3><div class="sp-lijst">${rijen}</div></section>`;
 }
 
+setCareerHubProfile(getCareerChoiceProfile);   // één keuzeprofiel per speler: het Overzicht schrijft in het object van het verhaal
+// Loopbanen, Bedrijven en Bezig (29-11): één sectie met drie korte lijsten uit bestaande data; de logica staat in career_hub.js.
+function loopbanenSectieHtml(world) {
+  const attempt = (f, fallback) => { try { return f(); } catch (e) { return fallback; } };
+  const gebieden = attempt(() => {
+    const o = gebiedenOverzicht();
+    return o ? o.overzicht.flatMap((n) => n.gebieden).filter((g) => g.klaar > 0 && !g.voltooid).slice(0, 2).map((g) => ({ naam: g.gebied.naam, klaar: g.klaar, totaal: g.totaal })) : [];
+  }, []);
+  return attempt(() => careerOverviewHtml(buildCareerOverview({
+    loopbaanProfiel: attempt(loopbaanProfielNu, null), choice: attempt(loadCareerChoiceProfile, null),
+    bezit: attempt(() => frameView(world), null), sideJob: world && world.sideJob, todoItems: items, gebieden,
+    early: attempt(() => EARLY_OFFERS.map((o) => ({ id: o.id, naam: o.naam, knop: o.knop, uitleg: o.uitleg, plek: o.plek, status: earlyCareerStatus(o.id) })), []),
+  })), '');
+}
+
 // help: [[action, icon svg, label]] voor de hulpknoppen (pausemenu.js bepaalt welke)
 // extra: { play: seconden gespeeld, stop: { title, herstart }, ongelezen, evenement: { naam, sub }, minutenOpslaan }
 export function renderOverview(el, world, help, extra = {}) {
   ensureCss();
   refresh(world);
-  el.innerHTML = `<div class="ds-zeef sp-ov">${strookHtml(extra)}<div class="sp-body" style="grid-template-columns:minmax(0,1fr) minmax(280px,30%)"><div class="sp-kol">${heldHtml(world, extra)}${dichtbijHtml()}</div>${voortgangBlokHtml(extra)}</div>${voetHtml(help, extra)}</div>`;
+  el.innerHTML = `<div class="ds-zeef sp-ov">${strookHtml(extra)}<div class="sp-body" style="grid-template-columns:minmax(0,1fr) minmax(280px,30%)"><div class="sp-kol">${heldHtml(world, extra)}${dichtbijHtml()}</div>${voortgangBlokHtml(extra)}</div>${loopbanenSectieHtml(world)}${voetHtml(help, extra)}</div>`;
   animateChanges(el);
   // de stilstaande foto van de plek bestond al en past niet meer in de heldkaart; de kaartminiatuur vervangt hem
 }
@@ -718,6 +740,7 @@ export function todoClick(e, world, panel, api) {
     if (api.close) api.close();
     return true;
   }
+  if (careerOverviewClick(t, world, { startEarly: (id) => startEarlyCareer(id), rerender: () => api.rerender(), close: api.close, showCard: (m, onChoice) => { injectCareerChoiceStyles(); showCareerChoiceCard(m, { onChoice }); } })) return true;
   const goal = t.closest('[data-todo-goal]');
   if (goal) { chooseTodo(world, byKey.get(goal.dataset.todoGoal), () => api.rerender()); return true; }
   if (t.closest('[data-todo-clear]')) { clearGoal(); api.rerender(); return true; }

@@ -60,10 +60,15 @@ ok(chase.items.filter((i) => i.role === 'police').length === 2 && chase.items.fi
 
 // --- boat: bridges with air draught
 const boat = buildMissionLayer({ player: P, boat: { airDraught: 3, route: [{ x: 0, y: 0 }, { x: 200, y: 0 }], stops: [{ x: 200, y: 0 }], bridges: [{ x: 80, y: 0, clearance: 2.4, name: 'Lage brug' }, { x: 120, y: 0, clearance: 4.2, name: 'Hoge brug' }, { x: 900, y: 0, clearance: 5, name: 'Ver' }] } });
-const lo = boat.items.find((i) => i.label === 'Lage brug'), hi = boat.items.find((i) => i.label === 'Hoge brug'), far = boat.items.find((i) => i.label === 'Ver');
-ok(lo.role === 'hazard' && /Te laag/.test(lo.sub) && lo.state === 'low', 'low bridge is a hazard');
-ok(hi.role === 'bridge' && /4,2 m/.test(hi.sub) && hi.mini, 'high bridge shows its clearance');
-ok(!far.mini, 'a far bridge that fits stays off the minimap');
+const lo = boat.items.find((i) => i.label === 'Lage brug');
+ok(lo.role === 'hazard' && lo.kind === 'mm-gevaar' && /Te laag/.test(lo.sub) && lo.state === 'low', 'low bridge is a hazard (a warning triangle)');
+ok(boat.items.filter((i) => i.role === 'bridge').length === 0 && boat.items.length === 2, 'a fixed bridge the boat fits under has no icon (the stop and the low bridge are all there is)');
+// movable bridges: the bridge icon, open or shut, with what it is
+const mov = buildMissionLayer({ player: P, boat: { airDraught: 3, movable: [{ x: 80, y: 0, name: 'Pieter Smitbrug', state: 'closed' }, { x: 120, y: 0, name: '', state: 'open' }, { x: 900, y: 0, name: 'Ver', state: 'warn', secs: 8 }] } });
+const mb = mov.items.filter((i) => i.role === 'bridge');
+ok(mb.length === 3 && mb[0].kind === 'mm-brug' && mb[1].kind === 'mm-brug-open', 'a movable bridge is the bridge icon, open or shut');
+ok(/Beweegbare brug: opent voor boten · dicht/.test(mb[0].sub) && /nu open/.test(mb[1].sub) && mb[1].label === 'Beweegbare brug' && /opent over 8 s/.test(mb[2].sub), 'the tooltip says what it is and how it stands');
+ok(mb[0].mini && !mb[2].mini, 'a far movable bridge stays off the minimap');
 
 // --- heli, bus, train
 const heli = buildMissionLayer({ player: P, heli: { rings: [{ x: 100, y: 0, state: 'next' }, { x: 200, y: 0, state: 'later' }, { x: 5, y: 5, state: 'done' }], pad: { x: 400, y: 0 }, balloon: { x: 300, y: 50 } } });
@@ -123,7 +128,7 @@ for (const k of ['mm-gevaar', 'mm-rival', 'mm-halte', 'mm-ring', 'mm-pad', 'mm-b
   const two = bridgesAhead({ x: 0, y: 0, angle: 0 }, (x) => (x > 48 && x < 72 ? 3 : x > 150 && x < 170 ? 1.9 : Infinity));
   ok(two.length === 2 && two[1].clearance === 1.9, 'two decks are two bridges');
   const low = buildMissionLayer({ player: { x: 0, y: 0, angle: 0, speed: 5 }, boat: { airDraught: 2.5, bridges: [{ x: 90, y: 0, clearance: 2.4, name: 'Brug' }, { x: 180, y: 0, clearance: 4, name: 'Brug' }] } });
-  ok(low && low.kind === 'boot' && low.items.some((i) => i.role === 'hazard') && low.items.some((i) => i.role === 'bridge'), 'a bridge too low is a hazard, one that fits is a bridge');
+  ok(low && low.kind === 'boot' && low.items.some((i) => i.role === 'hazard') && !low.items.some((i) => i.role === 'bridge'), 'a bridge too low is a hazard, one that fits has no icon');
 }
 
 // the kart's ideal line (kartline.js): to the inside of a bend, the middle on a straight

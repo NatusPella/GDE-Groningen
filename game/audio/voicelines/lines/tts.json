@@ -1803,17 +1803,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Anita|Dan sturen wij er omheen.": {
-"src": "anita/dan_sturen_wij_er_omheen_fec91267.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Dan sturen wij er omheen.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Dan vraag ik het: helpt u ons?": {
 "src": "anita/dan_vraag_ik_het_helpt_u_ons_4b89b86b.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -3992,17 +3981,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Anita|Dit is een koe.": {
-"src": "Anita_51107133.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Dit is een koe.",
-"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat ik acht was.": {
 "src": "anita/dit_is_het_erf_van_zeldenrust_hi_9e4a0c47.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -5088,17 +5066,6 @@
 "lang": "own",
 "voice": "Callirrhoe",
 "input": "En als een boei weg is?",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|En als het druk is?": {
-"src": "anita/en_als_het_druk_is_232b0c12.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "En als het druk is?",
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
@@ -6896,17 +6863,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-25"
 },
-"Anita|Het plezier mag ook eerst.": {
-"src": "anita/het_plezier_mag_ook_eerst_db379bae.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Het plezier mag ook eerst.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Het recept van 1953.": {
 "src": "anita/het_recept_van_1953_327a0484.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -6915,17 +6871,6 @@
 "voice": "Callirrhoe",
 "input": "Het recept van 1953.",
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Het regent niet.": {
-"src": "anita/het_regent_niet_80b5c81c.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Het regent niet.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
@@ -7556,17 +7501,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Anita|Hij zei het niet zo.": {
-"src": "anita/hij_zei_het_niet_zo_13c2552d.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Hij zei het niet zo.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Hij zit goed.": {
 "src": "anita/hij_zit_goed_0a03e7bd.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -7752,50 +7686,6 @@
 "input": "Hoeveel adressen zijn het?",
 "style": "ongelovig, vragend",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Hoeveel bruggen zijn het?": {
-"src": "anita/hoeveel_bruggen_zijn_het_2d761e95.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Hoeveel bruggen zijn het?",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Hoeveel fietsen zijn er eigenlijk in de Stad?": {
-"src": "Anita_b554fd1c.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Hoeveel fietsen zijn er eigenlijk in de Stad?",
-"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Hoeveel kost een kaartje?": {
-"src": "Anita_b300ed05.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Hoeveel kost een kaartje?",
-"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Hoeveel schroeven heb jij hier?": {
-"src": "Anita_dc340397.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "openrouter",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Hoeveel schroeven heb jij hier?",
-"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
 "Anita|Hoeveel woorden waren het ook alweer?": {
@@ -8040,17 +7930,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Anita|Ik doe dit liever alleen.": {
-"src": "Anita_00cca441.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Ik doe dit liever alleen.",
-"style": "lacherig, ad rem",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Ik eet hem toch op. Voor de vriendschap.": {
 "src": "anita/ik_eet_hem_toch_op_voor_de_vrien_d412758c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -8158,17 +8037,6 @@
 "voice": "Callirrhoe",
 "input": "Ik heb geen idee wat ik net zag.",
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Ik heb het met de ogen dicht gedaan. Als kind.": {
-"src": "anita/ik_heb_het_met_de_ogen_dicht_ged_e8de5d27.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Ik heb het met de ogen dicht gedaan. Als kind.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
@@ -9987,17 +9855,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-15"
 },
-"Anita|Kijk. De Melkweg.": {
-"src": "anita/kijk_de_melkweg_05c8f784.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Kijk. De Melkweg.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Klaas zei dat je de veerdienst naar het eiland runt.": {
 "src": "anita/klaas_zei_dat_je_de_veerdienst_n_6d440c83.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -10325,17 +10182,6 @@
 "voice": "Callirrhoe",
 "input": "Mag ik het lezen?",
 "style": "ongelovig, vragend",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Mag ik op de kade gaan zitten?": {
-"src": "anita/mag_ik_op_de_kade_gaan_zitten_64774641.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Mag ik op de kade gaan zitten?",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
@@ -11736,39 +11582,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-15"
 },
-"Anita|Staat dat ergens?": {
-"src": "anita/staat_dat_ergens_b6d0c75f.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Staat dat ergens?",
-"style": "ongelovig, vragend",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Staat de trein er al?": {
-"src": "Anita_59582603.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Staat de trein er al?",
-"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Anita|Staat het geluid?": {
-"src": "Anita_08845328.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Staat het geluid?",
-"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Staat hij er morgen nog?": {
 "src": "anita/staat_hij_er_morgen_nog_2dcb7f27.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -12748,17 +12561,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
-"Anita|Wat een rust. Je kunt het bijna horen.": {
-"src": "anita/wat_een_rust_je_kunt_het_bijna_h_8bf9c91f.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Wat een rust. Je kunt het bijna horen.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: lacherig, ad rem.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Wat heeft de klok gezegd?": {
 "src": "anita/wat_heeft_de_klok_gezegd_38e56ceb.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -12902,17 +12704,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Anita|Wat moet ik zien?": {
-"src": "anita/wat_moet_ik_zien_785f99a8.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Wat moet ik zien?",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Wat moeten we doen?": {
 "src": "anita/wat_moeten_we_doen_ad24133a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -12934,17 +12725,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
-},
-"Anita|Wat schrijf je dan?": {
-"src": "anita/wat_schrijf_je_dan_d9979c6b.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Wat schrijf je dan?",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
 },
 "Anita|Wat staat er nog meer op dat briefje?": {
 "src": "anita/wat_staat_er_nog_meer_op_dat_bri_0dfc5910.mp3",
@@ -13694,17 +13474,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-15"
 },
-"Anita|Wij wachten alleen. Jij zei dat dat hier hoort.": {
-"src": "anita/wij_wachten_alleen_jij_zei_dat_d_0ecdaef3.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Wij wachten alleen. Jij zei dat dat hier hoort.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Anita|Wij wachten wel. Waar zit de haven zelf?": {
 "src": "anita/wij_wachten_wel_waar_zit_de_have_b8097069.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -13792,17 +13561,6 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-26"
-},
-"Anita|Wij zijn gestuurd door Menno van de reddingspost.": {
-"src": "anita/wij_zijn_gestuurd_door_menno_van_0b0764e1.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Callirrhoe",
-"input": "Wij zijn gestuurd door Menno van de reddingspost.",
-"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
 },
 "Anita|Wij zijn hier nog nooit geweest.": {
 "src": "anita/wij_zijn_hier_nog_nooit_geweest_dca563b4.mp3",
@@ -15001,17 +14759,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
 },
-"Annemarie|Vier ritten, de laatste van de week. Dan is de kantine van de dienst aan jullie.": {
-"src": "annemarie/vier_ritten_de_laatste_van_de_we_e6ce70d2.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Despina",
-"input": "Vier ritten, de laatste van de week. Dan is de kantine van de dienst aan jullie.",
-"style": "spoken in standard Dutch, clear, without a regional accent; korte, zorgzame dispatcher van 45 over een telefoon of portofoon, zakelijk. Tone: zorgzaam, kortaf.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Beppe|Dan rij je als een Fries met een volle kan. Langzaam en trots.": {
 "src": "beppe/dan_rij_je_als_een_fries_met_een_4db50d3c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -15265,17 +15012,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Beppe|Te zout. Dat is van Tammo.": {
-"src": "beppe/te_zout_dat_is_van_tammo_8ed7f99d.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Aoede",
-"input": "Te zout. Dat is van Tammo.",
-"style": "spoken in Frisian (Frysk), a warm old Frisian grandmother, slowly and kindly; Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries. Tone: plagend, liefdevol.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Beppe|Tessa, de soep is klaar en mijn benen zeggen nee.": {
 "src": "beppe/tessa_de_soep_is_klaar_en_mijn_b_09557eed.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -15283,17 +15019,6 @@
 "lang": "own",
 "voice": "Aoede",
 "input": "Tessa, de soep is klaar en mijn benen zeggen nee.",
-"style": "spoken in Frisian (Frysk), a warm old Frisian grandmother, slowly and kindly; Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries. Tone: plagend, liefdevol.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Beppe|Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand.": {
-"src": "beppe/vandaag_niet_er_is_een_soepkeuke_462f58ab.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Aoede",
-"input": "Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand.",
 "style": "spoken in Frisian (Frysk), a warm old Frisian grandmother, slowly and kindly; Tammo's Friese beppe (oma), warm, zacht en nuchter, spreekt Fries. Tone: plagend, liefdevol.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
@@ -17063,17 +16788,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
 },
-"De loods|Dan zeg ik het kort. Houd je aan het vaarwater.": {
-"src": "de_loods/dan_zeg_ik_het_kort_houd_je_aan__ea46ea9f.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achird",
-"input": "Dan zeg ik het kort. Houd je aan het vaarwater.",
-"style": "spoken in standard Dutch, clear, without a regional accent; loods van Lauwersoog die over de marifoon praat, rustig en zakelijk. Tone: zakelijk, door de marifoon.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "De loods|Hier was gisteren nog water. Morgen weer. Overmorgen weet ik het niet.": {
 "src": "de_loods/hier_was_gisteren_nog_water_morg_064daa03.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -17093,17 +16807,6 @@
 "voice": "Achird",
 "input": "Lauwersoog aan alle schepen. De zandbank bij het Lauwersmeer is verhuisd. Het water is er morgen weer.",
 "style": "spoken in standard Dutch, clear, without a regional accent; loods van Lauwersoog die over de marifoon praat, rustig en zakelijk. Tone: zakelijk, door de marifoon.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"De loods|Loods voor de Lauwerszee. Wie vaart er?": {
-"src": "de_loods/loods_voor_de_lauwerszee_wie_vaa_d4325098.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achird",
-"input": "Loods voor de Lauwerszee. Wie vaart er?",
-"style": "spoken in standard Dutch, clear, without a regional accent; loods van Lauwersoog die over de marifoon praat, rustig en zakelijk. Tone: vragend, nieuwsgierig.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
@@ -19310,17 +19013,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
-"Floris Veltman|Binnen is het ook augustus. De verwarming blijft op zomer hangen.": {
-"src": "floris_veltman/binnen_is_het_ook_augustus_de_ve_27bd6d04.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Schedar",
-"input": "Binnen is het ook augustus. De verwarming blijft op zomer hangen.",
-"style": "spoken in standard Dutch, clear, without a regional accent; student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk. Tone: plechtig, bestuurlijk.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Floris Veltman|Dat is een baan. Dank jullie wel.": {
 "src": "floris_veltman/dat_is_een_baan_dank_jullie_wel_03f02f38.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -19350,17 +19042,6 @@
 "lang": "own",
 "voice": "Schedar",
 "input": "Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Verzet. Er is een agenda.",
-"style": "spoken in standard Dutch, clear, without a regional accent; student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk. Tone: plechtig, bestuurlijk.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Floris Veltman|In Kamerkoning is het al een week veertig graden.": {
-"src": "floris_veltman/in_kamerkoning_is_het_al_een_wee_b10a1ef6.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Schedar",
-"input": "In Kamerkoning is het al een week veertig graden.",
 "style": "spoken in standard Dutch, clear, without a regional accent; student van 22, voorzitter van een borrelcommissie, plechtig en overdreven bestuurlijk. Tone: plechtig, bestuurlijk.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
@@ -47198,50 +46879,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
 },
-"Tante Aaltje|Dan heb je goed gewerkt. Dat noem ik boer.": {
-"src": "tante_aaltje/dan_heb_je_goed_gewerkt_dat_noem_7aae8fda.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Dan heb je goed gewerkt. Dat noem ik boer.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, zorgzaam.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Dan hebben we mazzel gehad. En een trekker.": {
-"src": "tante_aaltje/dan_hebben_we_mazzel_gehad_en_ee_1127078e.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Dan hebben we mazzel gehad. En een trekker.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Dat alles per gram moet. Op de gram nauwkeurig, met een stempel erbij.": {
-"src": "tante_aaltje/dat_alles_per_gram_moet_op_de_gr_b33e79fc.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Dat alles per gram moet. Op de gram nauwkeurig, met een stempel erbij.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Dat is de bedoeling. Dan weet je dat je er was.": {
-"src": "tante_aaltje/dat_is_de_bedoeling_dan_weet_je__08d848ef.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Dat is de bedoeling. Dan weet je dat je er was.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Tante Aaltje|Dat kan, als iemand wil wegen. Mijn handen doen het niet meer zo snel.": {
 "src": "tante_aaltje/dat_kan_als_iemand_wil_wegen_mij_5207e72a.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -47440,50 +47077,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
 },
-"Tante Aaltje|Je moeder knikte. Dat is meer dan bij je vader.": {
-"src": "tante_aaltje/je_moeder_knikte_dat_is_meer_dan_00e9061a.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Je moeder knikte. Dat is meer dan bij je vader.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Je moeder wil zien wat jij kunt op het erf.": {
-"src": "tante_aaltje/je_moeder_wil_zien_wat_jij_kunt__25fcfd4f.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Je moeder wil zien wat jij kunt op het erf.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, zorgzaam.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Je pakt thee. Je zet hem neer. Je drinkt hem op.": {
-"src": "tante_aaltje/je_pakt_thee_je_zet_hem_neer_je__e87867f2.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Je pakt thee. Je zet hem neer. Je drinkt hem op.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Kaas, aardappelen, bessen. Netjes, niet te veel.": {
-"src": "tante_aaltje/kaas_aardappelen_bessen_netjes_n_4b5f4c0b.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Kaas, aardappelen, bessen. Netjes, niet te veel.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: rustig, administratief.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
 "Tante Aaltje|Moi, jongens. Ik sta hier sinds de Commissie het erf in beheer nam. Verkopen mag nog, zegt het briefje.": {
 "src": "tante_aaltje/moi_jongens_ik_sta_hier_sinds_de_7f46b688.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -47492,17 +47085,6 @@
 "voice": "Achernar",
 "input": "Moi, jongens. Ik sta hier sinds de Commissie het erf in beheer nam. Verkopen mag nog, zegt het briefje.",
 "style": "rustig, administratief",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
-},
-"Tante Aaltje|Naar de emmer die je droeg. Maar dat telt ook.": {
-"src": "tante_aaltje/naar_de_emmer_die_je_droeg_maar__976cb5f8.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "own",
-"voice": "Achernar",
-"input": "Naar de emmer die je droeg. Maar dat telt ook.",
-"style": "spoken in Dutch with a strong Frisian accent, short Frisian phrases said in Frisian (Frysk); Friese vrouw van 55, tante van Tammo, rustig, zorgzaam en administratief. Tone: zorgzaam, administratief.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },

@@ -18,7 +18,7 @@ import { findOpenSpot, openGround, waterNear, shoreFrom } from './ommelandplace.
 import { buildProp, disposeProp, animateProp, eierbalMesh, personMesh } from './ommelandprops3d.js';
 import { speak, duoSpeaker } from './ommelandtalk.js';
 import { VILLAGES, QUIZ, DUO } from './ommelandlines.js';
-import { playerBusy } from './busy.js';
+import { gateWhy } from './playergate.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 
 // Dorpsuitjes: a reason to take the train out to each countryside station
@@ -344,9 +344,7 @@ function dropEgg(e) {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';
-  if (playerBusy(w, ['mission', 'activeRace', 'challenge']).busy) return 'Niet nu: maak eerst je missie af';
-  if (playerBusy(w, ['sideJob']).busy) return 'Niet nu: eerst je klusje afmaken';
-  return null;
+  return gateWhy(w, 'vrij'); // playergate.js
 }
 
 function heal(w, hp, armour = 0) {

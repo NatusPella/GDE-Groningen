@@ -21,3 +21,5 @@ export const storyWorldOpen = (id) => (impl.storyWorldOpen ? impl.storyWorldOpen
 export const storyGateHint = (id) => (impl.storyGateHint ? impl.storyGateHint(id) : null);
 // de stand van die poort (unlockgate.js progressFrom), met de poort van het verhaal zelf; null zonder story.js
 export const storyGateProgress = () => (impl.storyGateProgress ? impl.storyGateProgress() : null);
+// het loon van een vroeg gestarte loopbaan (career_early.js): 1 zonder story.js of zonder vroege start
+export const storyEarlyPay = (vak) => (impl.storyEarlyPay ? impl.storyEarlyPay(vak) : 1);

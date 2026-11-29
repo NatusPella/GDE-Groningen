@@ -6,7 +6,10 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { STEPS } from '../game/js/storyarc.js';
 import { STORY_STEPS, CHAPTER_KEYS, chapterOf } from '../game/js/storysteps.js';
-import { tableProblems, goalProblems, sceneSecondsByStep, chapterTotals, summarizeStory, prefixOf, chapterFromId, estimateStep } from './lib/playtime_model.mjs';
+import { CHAIN_STEPS } from '../game/js/career_chains_data.js';
+import { summarizeTracks, tableProblems, goalProblems, sceneSecondsByStep, sceneSeconds, chapterTotals, summarizeStory, prefixOf, chapterFromId, estimateStep } from './lib/playtime_model.mjs';
+import { CAL_OLD, CAL_NEW, CORRECTIES, beatSeconds, BEAT_CAP, BEAT_WALK_S, BEAT_CHOICE } from './lib/playtime_calibration.mjs';
+import { TOTAAL_STREEF_UUR, HOOFDLIJN_STREEF_UUR, trafficLight } from './lib/playtime_targets.mjs';
 import { loadLive } from './lib/playtime_live.mjs';
 import { COUNTS, extraContent } from './lib/playtime_extra.mjs';
 
@@ -34,12 +37,76 @@ t('een stap van een andere agent (voorvoegsel h6x-, h13y-) telt automatisch mee 
   assert.equal(summarizeStory({ a: { ch: 1, live: true, min: 60, typ: 39 * 60, max: 90 * 60 } }).ok, false, 'onder 40 uur typisch is rood');
 });
 
+t('elke u40-stap heeft een rol (hoofdlijn of keten) en de uren splitsen in hoofdlijn, verdieping en totaal', () => {
+  const s = summarizeTracks(rows, CHAIN_STEPS);
+  const u40 = STEPS.filter((x) => /^h(3x|4y|5y|6x|7x|8x|9y|10x|11y|12y|13y|14y|15y|16y)-/.test(x.id));
+  assert.deepEqual(u40.filter((x) => !CHAIN_STEPS[x.id]).map((x) => x.id), [], 'een u40-stap zonder rol in career_chains_data.js');
+  assert.equal(s.hoofdlijn.steps + s.verdieping.steps, summarizeStory(rows).main.steps);
+  assert.ok(Math.abs((s.hoofdlijn.typ + s.verdieping.typ) - s.totaal.typ) <= 0.101, 'hoofdlijn plus verdieping is het totaal (elk apart op een tiende afgerond: 0,1 uur marge)');
+  assert.ok(Math.abs((s.hoofdlijn.typ + s.verdieping.typ) - s.totaal.typ) <= 0.1 + 1e-9, "twee afgeronde delen kunnen 0,1 uur van het afgeronde totaal liggen");
+  assert.equal(s.totaal.typ, summarizeStory(rows).main.typ);
+  assert.ok(Object.values(s.perLoopbaan).reduce((x, v) => x + v.steps, 0) === s.verdieping.steps, 'elke ketenstap staat bij een loopbaan of rubriek');
+  const twee = summarizeTracks({ a: { ch: 1, live: true, min: 1, typ: 60, max: 90 }, b: { ch: 1, live: true, min: 1, typ: 30, max: 40 } }, { b: { rol: 'keten', loopbaan: 'boer' } });
+  assert.equal(twee.hoofdlijn.typ, 1); assert.equal(twee.verdieping.typ, 0.5); assert.equal(twee.perLoopbaan.boer.typ, 0.5); assert.equal(twee.totaal.typ, 1.5);
+});
+
 t('een bijbaanstap met rondes duurt rondes keer een bijbaanronde', () => {
   const ctx = { sceneSec: {}, missions: {}, prev: null, pos: () => null };
   const one = estimateStep({ id: 'x', kind: 'activity', goal: { type: 'sideJob', job: 'melkrit' } }, ctx);
   const three = estimateStep({ id: 'x', kind: 'activity', goal: { type: 'sideJob', job: 'melkrit', rounds: 3 } }, ctx);
   assert.ok(three.action > one.action * 2.9 && three.action < one.action * 3.1);
   assert.ok(three.typ > one.typ + 10);
+});
+
+// ---- ijking (29-11, docs/SPEELDUUR-IJKING-29-11.md): de methode wordt bewaakt, niet alleen de uitkomst
+t('de ijking: elke correctie heeft een bron en een zekerheid, en een correctie met zekerheid laag zit alleen in de bovengrens', () => {
+  assert.ok(CORRECTIES.length >= 10);
+  for (const c of CORRECTIES) {
+    assert.ok(c.bron && c.bron.length > 20 && c.zeker && c.richting && c.soort, `correctie ${c.id} mist bron, zekerheid of richting`);
+    if (/^laag/.test(c.zeker) && c.richting !== 'gelijk' && c.richting !== 'korter') assert.match(c.richting, /alleen max/, `${c.id}: zekerheid laag hoort alleen in max`);
+  }
+  // conservatief: de lage-zekerheidsfactoren staan in typisch op de oude waarde
+  assert.deepEqual([CAL_NEW.search.typ, CAL_NEW.overhead.typ, CAL_NEW.learn[1], CAL_NEW.distraction.typ, CAL_NEW.scene.perScene[1]], [CAL_OLD.search.typ, CAL_OLD.overhead.typ, CAL_OLD.learn[1], CAL_OLD.distraction.typ, CAL_OLD.scene.perScene[1]]);
+  for (const k of ['route', 'search', 'distraction']) assert.ok(CAL_NEW[k].min <= CAL_NEW[k].typ && CAL_NEW[k].typ <= CAL_NEW[k].max, `${k}: min <= typ <= max`);
+});
+
+t('de ijking: een sprong boven 6,5 km is een reisbeat binnen de ontwerpgrenzen van reistijd.js (min 20 s, max 480 s plus lopen)', () => {
+  for (const d of [7000, 12000, 28000, 80000]) {
+    const [mn, ty, mx] = beatSeconds(d);
+    assert.ok(mn < ty && ty < mx, `beat ${d}: ${mn} ${ty} ${mx}`);
+    assert.ok(mx <= BEAT_CAP.zelf + BEAT_WALK_S.max + 1, 'een beat is hoogstens zelf rijden plus lopen');
+    assert.ok(mn >= BEAT_CAP.overslaan, 'minstens overslaan');
+  }
+  assert.equal(Math.round((BEAT_CHOICE.meerijden + BEAT_CHOICE.zelf + BEAT_CHOICE.overslaan) * 100), 100, 'de keuzeverdeling telt op tot 1');
+  const ctx = { sceneSec: {}, missions: {}, prev: { x: 0, y: 0 }, pos: () => ({ x: 20000, y: 0 }) };
+  const step = { id: 'x', kind: 'activity', goal: { type: 'reis', at: [0, 0] } };
+  const nieuw = estimateStep(step, { ...ctx, cal: CAL_NEW }), oud = estimateStep(step, { ...ctx, cal: CAL_OLD });
+  assert.ok(nieuw.travel < oud.travel, 'een lange sprong is korter dan de oude raming van een volledige rit');
+  const kort = { ...ctx, pos: () => ({ x: 2000, y: 0 }) };
+  assert.ok(estimateStep(step, { ...kort, cal: CAL_NEW }).travel > estimateStep(step, { ...kort, cal: CAL_OLD }).travel, 'een korte rit is langer door de omrijfactor 1,45');
+});
+
+t('de ijking: het oude model blijft te reproduceren (CAL_OLD) en het nieuwe is conservatief (typisch hoogstens ruim 10 procent hoger)', () => {
+  const o = summarizeTracks(loadLive(CAL_OLD).table, CHAIN_STEPS), n = summarizeTracks(rows, CHAIN_STEPS);
+  assert.equal(o.totaal.steps, n.totaal.steps, 'dezelfde stappen');
+  assert.ok(n.totaal.typ <= o.totaal.typ * 1.1, `nieuw ${n.totaal.typ} uur typisch is meer dan 10 procent boven oud ${o.totaal.typ}: alleen met bewijs verhogen`);
+  assert.ok(n.totaal.max > o.totaal.max, 'de bovengrens bevat de lage-zekerheidsfactoren');
+  assert.ok(n.totaal.min <= o.totaal.min + 0.1, 'de ondergrens (snelle speler) wordt niet hoger');
+});
+
+t('de streefwaarden: totaal 40 uur (criterium), hoofdlijn alleen 30 uur (rood, geel, groen)', () => {
+  assert.equal(TOTAAL_STREEF_UUR, 40); assert.equal(HOOFDLIJN_STREEF_UUR, 30);
+  assert.equal(trafficLight(30, 30), 'GROEN'); assert.equal(trafficLight(24, 30), 'GEEL'); assert.equal(trafficLight(23.9, 30), 'ROOD'); assert.equal(trafficLight(NaN, 30), 'ROOD');
+  assert.equal(trafficLight(40, TOTAAL_STREEF_UUR), 'GROEN'); assert.equal(trafficLight(39.9, TOTAAL_STREEF_UUR), 'GEEL'); assert.equal(trafficLight(31, TOTAAL_STREEF_UUR), 'ROOD');
+  assert.equal(summarizeStory({ a: { ch: 1, live: true, min: 1, typ: 40 * 60, max: 90 } }).ok, true);
+});
+
+t('de scenes: regels zonder opname lezen langzamer dan het oude tempo, met opname blijft de stemduur', () => {
+  const sc = { lines: [{ text: 'Dit is een heel gewone regel voor de test.' }, { text: 'En nog een.', voice: 'x' }] };
+  const base = sceneSeconds(sc, (l) => (l.voice ? 4 : 0)), traag = sceneSeconds(sc, (l) => (l.voice ? 4 : 0), 1.15);
+  assert.ok(traag > base && traag < base * 1.15 + 0.01, 'alleen de regel zonder opname wordt langzamer');
+  const script = { scenes: [{ step: 'a', lines: sc.lines }, { step: 'a', lines: sc.lines }] };
+  assert.ok(sceneSecondsByStep(script, () => 0, { perScene: 5 }).a > sceneSecondsByStep(script, () => 0).a + 9.9);
 });
 
 t('een nieuwe stap zonder duur is rood (de bewaking zelf)', () => {

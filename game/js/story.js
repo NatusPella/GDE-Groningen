@@ -7,7 +7,8 @@
 // Tammo and Tessa trade places at its start, behind a short fade. After the
 // built story the last step's character stays.
 
-import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
+import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
+import { KISS_STEP_ID } from './romancepace.js';
 import { makeTick } from './tickbudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
@@ -36,12 +37,15 @@ import { isHeliRunActive, abortHeliRun } from './helirun.js';
 import { jumpPrep, jumpSpot, openRond } from './storyjump.js';
 import { remindDue, remindText } from './storyremind.js';
 import { stepDoel, doelInZin } from './stepdoel.js'; import { warpGasten } from './groepwarp.js';
-import { isLoopbaanGestart } from './loopbaanlive.js';
+import { isLoopbaanGestart, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
 import { maybeCareerCards } from './loopbaankaarten.js';
 import { shouldShowCareerChoice, handleCareerChoice, momentKey } from './career_choice.js';
 import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
+import { registerChainHost, startCareerChain as startChainFor } from './career_chains.js';
+import { chainOfVak } from './career_chains_data.js';
+import { EARLY_OFFERS, EARLY_OFFERED_FLAG, earlyOffer, earlyStatus, startEarly, earlyBegun, earlyPayFactor, earlyText, earlyReached } from './career_early.js';
 import { JUMP_M } from './loadlogic.js';
 import { buildingAt, withTiles } from './tileplace.js';
 import { waterAt } from './waterlevels.js';
@@ -68,7 +72,7 @@ import { queueFjordReveal, getChallengeProgress, isChallengeActive } from './pos
 import { isUnlocked, getStat, hasUnique } from './achievements.js';
 import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 import { wgsToWorld } from './rdnew.js';
-import { vakVanBaan } from './loopbaan.js';
+import { vakVanBaan, vakInfo } from './loopbaan.js';
 import { gatherCreditsStats, creditsStatRows } from './creditsstats.js';
 import { shotNames } from './oudwoudescene.js';
 import { registerMusicProbe } from './scenariomusic.js';
@@ -85,6 +89,8 @@ import { openingBlockers, groepInSpel, openingIsNext, openingActEnd, openingFini
 import { updateStoryTalk, stopTalk, playTalk } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
+import { isWaitKey, waitInfo } from './waitstep.js';
+import { groepAkkoord } from './coopgroep.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
@@ -125,6 +131,7 @@ const GUIDE_EVERY = 2.5;
 const REMIND_AFTER = 300;
 // de regels voor overslaan staan zuiver in storyskip.js (SKIP_*, 29-11)
 const HOME_SCENE_AFTER = 2.5;
+const HOME_ASK_AGAIN_S = 60; // na een nee van de groep vraagt het verhaal pas na zoveel seconden opnieuw om te wachten
 const NIGHT_HOUR = 23.9;
 const SWAP_FADE = 0.45;
 const SWAP_CALM = 1.2;
@@ -136,6 +143,8 @@ let ready = false;
 let els = null;
 const state = freshState();
 let rt = freshRuntime();
+let careerChoiceProfile = null;  // Loopbaan-keuze profiel (geladen uit localStorage)
+const careerChains = {};  // Actieve loopbaanketens per loopbaan (stub voor #1393, wordt later uitgebreid)
 
 function freshState() {
   // gate: de ontgrendelpoort (unlockgate.js, #1131); undefined = een oude save, alles open (migratieregel)
@@ -144,7 +153,7 @@ function freshState() {
 }
 
 function freshRuntime() {
-  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [] };
+  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
 }
 
 const STORY_VALID = { ttl: 300, step: true };
@@ -231,6 +240,7 @@ function dienstTelling(st) {
   const t = st.goal.telling;
   if (t === 'wedstrijd' || t === 'training') return getVoetbalTelling()[t];
   if (t === 'trein') return getTrainTripCount();
+  if (t === 'vlucht') return getStat('heliRuns'); // Lucht (29-11): het aantal heli-ritten van deze speler (achievements stat heliRuns)
   return jobRounds(st);
 }
 function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }
@@ -461,6 +471,36 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
     rt.newClues.add(c.title);
     if (!quiet) rt.clueToasts.push(c);
   }
+  // Loopbaan-keuzemomenten: check of deze stap een keuzemoment heeft (#1393)
+  if (!quiet && !skipped && careerChoiceProfile) {
+    const moment = shouldShowCareerChoice({
+      stapId: step.id,
+      profiel: careerChoiceProfile,
+      loopbaanProfiel: getLoopbaanProfiel(),
+      gezieneMomenten: getSeenMoments(careerChoiceProfile),
+      laterBeslissen: getLaterList(careerChoiceProfile),
+    });
+    if (moment && !rt.careerChoicePending) {
+      rt.careerChoicePending = moment;
+    }
+  }
+}
+
+// Start een loopbaan-diepgangketen (#1393). Dit is een STUB die de andere agent uitbreidt
+// met de echte stappenlogica (u40-stappen koppelen, voortgang per speler, ketenaudit).
+// Voor nu: zet een vlag en meld het via notify.
+function startCareerChain(loopbaan, moment) {
+  if (!loopbaan || !world) return;
+
+  // Zet de vlag in het profiel van deze speler en bewaar (career_chains.js: de hoofdlijn slaat de ketenstappen over tot de speler verdiept)
+  startChainFor(chainOfVak(loopbaan), careerChoiceProfile); // de keten heet niet altijd als het vak (landbouw is keten boer)
+  careerChains[loopbaan] = true;
+
+  // Meld het aan de speler
+  const info = vakInfo(loopbaan);
+  const naam = info ? info.naam : loopbaan;
+  world.addMessage(`Je gaat dieper de loopbaan ${naam} in`, 5, { kind: 'loopbaan', key: `career-chain:${loopbaan}` });
+
 }
 
 // Jelle's (or the twins') calls, livestreams, posts and cards (storycontact.js);
@@ -482,12 +522,16 @@ function refreshGuide() {
   const step = rt.cur;
   if (!step || step.end || isMissionActive()) { world.storyGuide = null; return; }
   let place = null;
+  let waitSub = '';
   let why = stepDoel(step);   // een korte opdracht, niet de titel van de stap (stepdoel.js)
   if (step.kind === 'mission') {
     const defs = getMissionDefs();
     const def = defs[missionIdx(step)];
     const gate = def ? unmetRequirement(world, def) : null;
     if (gate) { place = requirementPlace(world, gate); why = `Eerst: ${storyBuyLabel(world, place) || gateLabel(gate)}`; }
+    // een eis die op de klok wacht (het donker): zeg wat te doen en waar, niet alleen waarop je wacht (waitstep.js)
+    const wacht = gate && isWaitKey(gate) ? waitInfo(gate, { hour: world.clock, atHome: !!place && Math.hypot(place.x - hoofdspeler(world).x, place.y - hoofdspeler(world).y) < 40, inFlat: inHomeFlat() }) : null;
+    if (wacht) { why = wacht.doel; waitSub = wacht.sub; explainWait(step, wacht); }
     if (rt.gate && rt.gate !== 'night' && !gate && !rt.gateCard) {
       rt.gateCard = true;
       world.addMessage(`Gelukt! Terug naar het verhaal: ${step.title}`, 5, { kind: 'missie', key: 'story-buy' });
@@ -529,7 +573,14 @@ function refreshGuide() {
     why = `Onderduiken: ${place.name.charAt(0).toLowerCase()}${place.name.slice(1)}`;
     alt = hideoutChoices(step).filter((c) => c.id !== place.id).map((c) => c.short).join(' of ');
   }
-  world.storyGuide = place ? { x: place.x, y: place.y, name: why, step: step.id, goal: step.goal ? step.goal.type : null, shopId, buy: !!shopId && isPurchase(step, rt.gate), alt } : null; // goal: het soort doel (de spelbot herkent er een thuisstap aan)
+  world.storyGuide = place ? { x: place.x, y: place.y, name: why, step: step.id, goal: step.goal ? step.goal.type : null, shopId, buy: !!shopId && isPurchase(step, rt.gate), alt, ...(waitSub ? { wait: true, sub: waitSub } : {}) } : null; // goal: het soort doel (de spelbot herkent er een thuisstap aan)
+}
+
+// Eén keer per stap de uitleg als melding: waarom de missie nog niet kan, waar je heen moet en dat je intussen vrij kunt spelen.
+function explainWait(step, wacht) {
+  if (rt.waitExplained === step.id || !wacht.hoursLeft) return;
+  rt.waitExplained = step.id;
+  world.addMessage(wacht.hint, 9, { kind: 'tip', key: 'story-wacht' });
 }
 
 function isPurchase(step, gate) {
@@ -538,6 +589,7 @@ function isPurchase(step, gate) {
 }
 
 function gateLabel(key) {
+  if (isWaitKey(key)) return 'ga naar huis en wacht tot het donker is'; // de uitleg met de plek staat in waitstep.js
   return { weapon: 'koop een wapen', bike: 'koop een fiets', car: 'koop een auto', racecar: 'voer de Escapade op of koop een sportwagen', heist: 'koop zwart incognito of huur een boot', night: 'wachten tot het donker is', boat: 'huur een boot' }[key] || key;
 }
 
@@ -587,6 +639,14 @@ function updateHomeWait(step) {
   if (rt.flatSince < 0) rt.flatSince = world.time;
   if (world.time - rt.flatSince < HOME_SCENE_AFTER) return;
   rt.nightWait = true;
+  // de scène zet de klok vooruit, voor iedereen: bij Samen spelen is dat een gezamenlijke keuze (groepAkkoord, zoals slapen), alleen meteen
+  const zetKlok = (night && !isNight(world)) || !!(scene && scene.clock != null);
+  const nee = () => { rt.nightWait = false; rt.flatSince = world.time + HOME_ASK_AGAIN_S; };
+  if (!zetKlok) playHomeWait(scene, night);
+  else if (!groepAkkoord(world, 'slapen', null, () => playHomeWait(scene, night), nee)) nee();
+}
+
+function playHomeWait(scene, night) {
   const base = rt.base;
   const done = () => { if (night) setNight(); base.homeScene = true; };
   let at = 2.2;
@@ -1384,7 +1444,7 @@ function onPassed(w, i) {
   const k = STEPS.findIndex((s) => s.kind === 'mission' && missionIdx(s) === i);
   for (let j = 0; j < k; j++) {
     const s = STEPS[j];
-    if (s.kind === 'activity' && stepAvailable(s) && !state.done.has(s.id)) markDone(s, { quiet: true });
+    if (s.kind === 'activity' && stepAvailable(s) && !state.done.has(s.id) && !chainExempt(s.id)) markDone(s, { quiet: true });
   }
   for (const s of STEPS) {
     if (s.kind === 'mission' && missionIdx(s) === i && !state.done.has(s.id)) markDone(s);
@@ -1422,6 +1482,7 @@ export function initStory(w) {
   world = w;
   setVerhaalThuisBron(() => stepPlaysAtHome(currentStep())); // spawnbinnen.js: Doorgaan bij een stap die thuis speelt komt boven uit
   setValidityContext(validityNow);
+  registerChainHost({ isDone: (id) => state.done.has(id), profile: () => careerChoiceProfile }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
   setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
@@ -1438,14 +1499,17 @@ export function initStory(w) {
   initStoryEikea(w, () => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'eikea' ? rt.base : null));
   initSkipUi();
   registerNarrative('say', { active: () => (!!world && (rt.sayUntil || 0) > world.time) || bridgeActive() });
+  // Loopbaan-keuzemomenten: laad profiel en injecteer CSS (#1393)
+  careerChoiceProfile = loadCareerChoiceProfile();
+  injectCareerChoiceStyles();
   ready = true;
   window.__story = storyApi;
 }
 
-// Kusjes (K) unlock with the first kiss, at the end of H13; before that the
-// prompt, the key and the Besturing row don't exist (player.js, prompts.js,
-// pausemenu.js read world.kissUnlocked).
-const KISS_STEP = 'M16';
+// Kusjes (K) unlock with the first kiss, at the end of H13; before that K is a friendly high five
+// (player.js, prompts.js, pausemenu.js read world.kissUnlocked; romancepace.js decides which gesture).
+// The step comes from the tempo table (romancepace.js, moment 'kus-vrij'), so the pace of the romance has one source.
+const KISS_STEP = KISS_STEP_ID;
 // H13 itself, not a later mission played ahead; and only once the story has
 // got there: H13 played ahead from Te doen ("H13 nu al spelen?") left the
 // missions before it open, and whoever you played then (Tammo or Tessa,
@@ -1516,6 +1580,29 @@ export function updateStory(dt, w) {
     rt.recapPending = null;
     if (playRecap(part)) { state.flags.add('recap:' + part); rt.leadAt = w.time + LEAD_DELAY; }
   }
+  // Loopbaan-keuzemomenten: toon de keuzekaart wanneer het kalm is (#1393)
+  if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+    const moment = rt.careerChoicePending;
+    rt.careerChoicePending = null;
+    showCareerChoiceCard(moment, {
+      onChoice: (m, keuze) => {
+        const result = handleCareerChoice({ moment: m, keuze, profiel: careerChoiceProfile });
+        recordChoice(careerChoiceProfile, m, keuze);
+        saveCareerChoiceProfile(careerChoiceProfile);
+        if (result.action === 'deepen') {
+          startCareerChain(m.loopbaan, m);
+        }
+      },
+    });
+  }
+  // De partner meldt één keer (stil) dat boeren en voetballen nu al kunnen, zodra het Loket achter de rug is en het kalm is (career_early.js)
+  if (!state.flags.has(EARLY_OFFERED_FLAG) && careerChoiceProfile && earlyReached({ done: state.done, currentId: step && !step.end ? step.id : null }) && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+    const ctx = earlyCtx();
+    state.flags.add(EARLY_OFFERED_FLAG);
+    const open = EARLY_OFFERS.filter((o) => earlyStatus(o.id, ctx) === 'beschikbaar');
+    const t = open.length ? earlyText(open[0], 'aanbod', hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita') : null;
+    if (t) phone(t.wie, open.length > 1 ? `${open.map((o) => o.naam).join(' en ')} kan al. Kijk bij Loopbanen in het Overzicht.` : t.tekst, 8, undefined, true);
+  }
   if (rt.clueToasts.length && !isCinematicActive() && !w.pigeonMode) {
     const c = rt.clueToasts.shift();
     // 22-11: the Aanwijzingen tab is gone from the pause menu (#1122), so the toast no longer promises a list to look it up in
@@ -1561,7 +1648,7 @@ export function updateStory(dt, w) {
     if (step.kind === 'activity' && k === 0) rt.skipUntil = w.time + 60;
     const from = step.lead ? who(step.lead[0]) : 'Anita';
     const remind = from === 'Tammo' ? SMS_SAY.remindT : from === 'Anita' ? SMS_SAY.remindA : null;
-    phone(from, remindText(k, doelInZin(stepDoel(step))), 6, k === 0 && remind ? remind.lines[0] : undefined, !!step.silent); // alleen de eerste heeft een opname
+    phone(from, remindText(k, doelInZin(rt.gate && isWaitKey(rt.gate) ? waitInfo(rt.gate, { hour: w.clock, inFlat: inHomeFlat() }).doel : stepDoel(step))), 6, k === 0 && remind ? remind.lines[0] : undefined, !!step.silent); // alleen de eerste heeft een opname
   }
 }
 
@@ -1586,12 +1673,40 @@ export function storyGateProgress() {
   // Zonder dit gold 'geen poort = oude save = alles open' ook in de eerste seconden van een nieuw spel en bij een gast zonder eigen opening (24-11: de voetbaltip in akte 1).
   // (alleen in akte 1: een oude save van voor 0.5.0 zonder verhaaldata leidt zijn stap af uit de missies en houdt daar zijn 'alles open'; wat een speler al begon, blijft open via begun)
   const gate = state.gate || (state.done.size === 0 && (!c || c.part === 'kop') ? newGate() : undefined);
-  return progressFrom({ stepId: c && !c.end ? c.id : null, ended: !!(c && c.end && c.finale), gate, begun: (id) => isLoopbaanGestart(id) });
+  return progressFrom({ stepId: c && !c.end ? c.id : null, ended: !!(c && c.end && c.finale), gate, begun: (id) => isLoopbaanGestart(id) || earlyBegun(id, state.flags) });
 }
 // Een proeverij (40-uurbrief 29-11): zolang de huidige stap een bijbaan van dit vak vraagt (goal.proeverij), staat dat vak open; daarna blijft de baan open omdat hij gespeeld is.
 const proeverijOpen = (vak) => { const st = rt.cur; return !!st && !st.end && !!st.goal && st.goal.type === 'sideJob' && !!st.goal.proeverij && jobIds(st).some((j) => vakVanBaan(j) === vak); };
 export const storyWorldOpen = (id) => worldOpen(id, storyGateProgress()) || proeverijOpen(id);
 export const storyGateHint = (id) => gateHint(id, storyGateProgress());
+
+// Vroege loopbaanstart (career_early.js, #1393): boeren of voetballen vanaf het Loket (M03), op eigen verzoek van de speler. De vlag `vroeg:<id>` staat in de verhaalvlaggen
+// (savegame, per speler); de poort leest hem via `begun`, de keten 'dieper' staat in het keuzeprofiel. Samen spelen: elke speler begint voor zichzelf, niets gaat over het net.
+function earlyCtx() {
+  const p = storyGateProgress();
+  const begun = (id) => isLoopbaanGestart(id) || (id === 'voetbal' && (getVoetbalTelling().wedstrijd + getVoetbalTelling().training) > 0);
+  const natural = (o) => o.worlds.every((wd) => worldOpen(wd, { ...p, begun })) && !p.dev;   // het verhaal (of een oude save) had de wereld al open: geen vroege start nodig
+  const c = currentStep();
+  return { done: state.done, flags: state.flags, currentId: c && !c.end ? c.id : null, partNow: p.partNow, profiel: careerChoiceProfile, begun, open: (id) => natural(earlyOffer(id)) };
+}
+// Het keuzeprofiel van deze speler (één object: de trigger, het Overzicht en de vroege start schrijven allemaal in hetzelfde, geen verouderde kopie).
+export const getCareerChoiceProfile = () => careerChoiceProfile;
+// De stand van een aanbod ('dicht', 'beschikbaar', 'gestart', 'bezig' of 'regulier'), voor het Overzicht en de tests.
+export const earlyCareerStatus = (id) => earlyStatus(id, earlyCtx());
+// Het loon van een vroeg gestarte loopbaan (75 procent tot de poort van het verhaal zelf opengaat): loopbaanlive.js vraagt het via storyquery.js.
+export const storyEarlyPay = (vak) => { const p = storyGateProgress(); return earlyPayFactor(vak, state.flags, p ? p.partNow : null); };
+// Begin vroeg. Geeft { ok, reden }; bewaart het keuzeprofiel en meldt het één keer, stil. Een tweede keer of een aanbod dat niet openstaat doet niets.
+export function startEarlyCareer(id) {
+  if (!careerChoiceProfile) careerChoiceProfile = loadCareerChoiceProfile();
+  const r = startEarly(id, earlyCtx(), Date.now());
+  if (!r.ok) return r;
+  saveCareerChoiceProfile(careerChoiceProfile);
+  const o = earlyOffer(id), w = world;
+  const t = w ? earlyText(o, 'gestart', hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita') : null;
+  if (t) phone(t.wie, t.tekst, 7, undefined, true);
+  if (w && w.addMessage) w.addMessage(`${o.naam}: ${o.plek}`, 5, { kind: 'loopbaan', key: 'vroeg:' + id, voice: false });
+  return r;
+}
 
 // Without story data (a save from before 0.5.0) the progress follows from
 // the missions already passed: see isDone. Money, cars and prestaties live
@@ -1715,7 +1830,7 @@ export function storyMissionAhead(i) {
 
 export function getStoryView() {
   const step = rt.cur || currentStep();
-  const avail = STEPS.filter(stepAvailable);
+  const avail = STEPS.filter((s) => stepAvailable(s) && !chainHeld(s));
   const done = avail.filter((s) => isDone(s, STEPS.indexOf(s))).length;
   if (!step || step.end) {
     const ending = step && step.finale ? getStoryEnding() : null;
@@ -1731,7 +1846,7 @@ export function getStoryView() {
     done, total: avail.length,
   };
 }
-registerStoryQueries({ currentStep, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress });
+registerStoryQueries({ currentStep, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
 
 // Dev chapter select: rebuilds the progress, money and belongings a player
 // would have right before step `id` (worst case money from the timeline).

@@ -5,6 +5,8 @@
 //   v: versie (1)
 //   keuzes: { [momentKey]: { keuze, gekozenOp, voltooid } }
 //   laterBeslissen: [momentKey, ...]
+//   ketens: { [loopbaan]: { aan, sinds } }  (career_chains.js: "Dieper de loopbaan in" per speler)
+//   vroeg: { [keten]: { sinds, stap } }     (career_early.js: de speler begon zelf vroeg; een oud profiel heeft het veld niet)
 //
 // Tolerante migratie: oude profielen laden zonder dit veld, alles blijft werken.
 
@@ -20,6 +22,8 @@ export function freshCareerChoiceProfile() {
     v: CAREER_CHOICE_VERSION,
     keuzes: {},
     laterBeslissen: [],
+    ketens: {},
+    vroeg: {},
   };
 }
 
@@ -41,6 +45,8 @@ export function loadCareerChoiceProfile() {
       v: data.v,
       keuzes: data.keuzes || {},
       laterBeslissen: Array.isArray(data.laterBeslissen) ? data.laterBeslissen : [],
+      ketens: data.ketens && typeof data.ketens === 'object' ? data.ketens : {},
+      vroeg: data.vroeg && typeof data.vroeg === 'object' ? data.vroeg : {},
     };
   } catch (e) {
     console.warn('Fout bij laden loopbaan-keuze profiel:', e);
@@ -57,6 +63,8 @@ export function saveCareerChoiceProfile(profiel) {
       v: CAREER_CHOICE_VERSION,
       keuzes: profiel.keuzes || {},
       laterBeslissen: profiel.laterBeslissen || [],
+      ketens: profiel.ketens || {},
+      vroeg: profiel.vroeg || {},
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return true;

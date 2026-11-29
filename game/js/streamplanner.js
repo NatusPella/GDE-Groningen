@@ -20,6 +20,8 @@
 // uiteindelijk het eerste), werk in stukjes (`step` geeft true als het af is) en een "ding per frame"-regel voor
 // dure objecten (`heavy`): hoogstens één per frame.
 
+import { paceScale } from './lodpace.js';
+
 export const PLAN = {
   capMs: 4,          // nooit meer streamingwerk dan dit per frame (gemiddeld), buiten een sprong en de laadsluier
   pressureMs: 6,     // het plafond als er dichtbij werk te laat is (gebouwen die de speler al ziet, nog zonder detail) en de frames het toelaten
@@ -55,10 +57,11 @@ export const CLASSES = {
 // Het totale budget (ms) van een frame uit de frametijd: veel ruimte = capMs, trage frame = floorMs, ertussen
 // lineair. Een sprong (boost) tilt het plafond naar boostMs, maar alleen zolang de frames niet echt traag zijn;
 // de laadsluier (loading) laat alles toe.
-export function budgetFor(frameMs, { boost = false, loading = false, cine = false, cineWarm = false, pressure = 0 } = {}, p = PLAN) {
+export function budgetFor(frameMs, { boost = false, loading = false, cine = false, cineWarm = false, pressure = 0, scale = 1 } = {}, p = PLAN) {
   if (loading) return p.loadingMs;
   const pr = Math.min(1, Math.max(0, Number.isFinite(pressure) ? pressure : 0));
-  const ceiling = boost ? p.boostMs : p.capMs + (p.pressureMs - p.capMs) * pr;
+  // scale (lodpace.js): Hoog en Ultra tillen het plafond zolang de frames ruim zijn; 1 bij een trage frame, een film of een lege emmer
+  const ceiling = (boost ? p.boostMs : p.capMs + (p.pressureMs - p.capMs) * pr) * (cine ? 1 : Math.max(1, scale));
   const f = Number.isFinite(frameMs) ? frameMs : p.goodFrameMs;
   let t;
   if (f <= p.goodFrameMs) t = ceiling;
@@ -74,24 +77,25 @@ export function createFramePlanner(opts = {}) {
   const st = {};
   for (const k of [...Object.keys(weights), 'urgent']) st[k] = { spent: 0, granted: 0, ran: false, hungry: 0, wanted: -1e9, use: 0, total: 0, units: 0, over: 0 };
   let enabled = true; // uit (?perfoff=planner): grant geeft wat het systeem wil, zoals voor de planner (A/B in Electron)
-  let frame = 0, pool = p.capMs, allowance = p.capMs, lastTotal = p.capMs, debt = 0, frameEma = 12, spentTotal = 0, heavyThisFrame = false;
+  let scale = 1, frame = 0, pool = p.capMs, allowance = p.capMs, lastTotal = p.capMs, debt = 0, frameEma = 12, spentTotal = 0, heavyThisFrame = false;
   const queue = [];
   let seq = 0;
   const frames = { n: 0, sumMs: 0, maxMs: 0, over: 0, overMs: 0, last: 0 };
 
-  function openFrame({ frameMs = frameEma, boost = false, loading = false, cine = false, cineWarm = false, hold = false, pressure = 0, fresh = false } = {}) {
+  function openFrame({ frameMs = frameEma, boost = false, loading = false, cine = false, cineWarm = false, hold = false, pressure = 0, fresh = false, pace = null } = {}) {
     // sluit de vorige frame af: wat boven de toelage is uitgegeven wordt schuld (begrensd); wat over is, vervalt
     if (fresh) debt = 0; // een lange stilte (autoFrameMs): oude schuld telt niet meer
     else if (frame > 0) {
       const left = allowance - spentTotal;
       debt = left < 0 ? Math.max(-p.maxDebtFrames * lastTotal, left) : 0;
       frames.n++; frames.sumMs += spentTotal; frames.maxMs = Math.max(frames.maxMs, spentTotal); frames.last = spentTotal;
-      if (spentTotal > p.capMs + 1e-6) { frames.over++; frames.overMs += spentTotal - p.capMs; }
+      if (spentTotal > p.capMs * Math.max(1, scale) + 1e-6) { frames.over++; frames.overMs += spentTotal - p.capMs * Math.max(1, scale); }
     }
     frame++;
     lastOpen = clock();
     if (Number.isFinite(frameMs)) frameEma += (Math.min(200, frameMs) - frameEma) * p.emaK;
-    const total = hold ? 0 : budgetFor(frameEma, { boost, loading, cine, cineWarm, pressure }, p);
+    scale = paceScale(pace, frameEma, p.goodFrameMs);
+    const total = hold ? 0 : budgetFor(frameEma, { boost, loading, cine, cineWarm, pressure, scale }, p);
     lastTotal = Math.max(total, p.floorMs);
     // schuld telt niet achter de laadsluier (er wordt niet getekend)
     allowance = loading ? total : total + debt;
@@ -204,7 +208,7 @@ export function createFramePlanner(opts = {}) {
     return { frame, pool, debt, frameEma, queued: queue.length, frames: { ...frames }, by };
   }
 
-  return { setEnabled(on) { enabled = !!on; }, get enabled() { return enabled; }, openFrame, grant, spend, remaining, submit, runQueue, cancel, stats, queue, get pool() { return pool; }, get debt() { return debt; }, get frame() { return frame; }, params: p };
+  return { setEnabled(on) { enabled = !!on; }, get enabled() { return enabled; }, openFrame, grant, spend, remaining, submit, runQueue, cancel, stats, queue, get pool() { return pool; }, get scale() { return scale; }, get debt() { return debt; }, get frame() { return frame; }, params: p };
 }
 
 // de planner die het spel deelt (scene3d.js, main.js, grass.js, farlod.js lezen hem); tests maken er eigen

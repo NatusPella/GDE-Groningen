@@ -8,11 +8,13 @@ import { STORY_STEPS } from '../../game/js/storysteps.js';
 import { wgsToWorld } from '../../game/js/rdnew.js';
 import { FLAT_AT } from '../../game/js/flat_location.js';
 import { sceneSecondsByStep, buildTable } from './playtime_model.mjs';
+import { CAL_NEW } from './playtime_calibration.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, root), 'utf8'));
 
-export function loadLive() {
+// cal: de ijking (playtime_calibration.mjs); standaard CAL_NEW, CAL_OLD geeft het model van voor de ijking (voor de vergelijking)
+export function loadLive(cal = CAL_NEW) {
   const script = read('game/storydata/script.json');
   const manifests = {};
   for (const m of ['story', 'lines', 'banter']) {
@@ -23,7 +25,7 @@ export function loadLive() {
     const v = !l.textOnly && l.rec && manifests[l.rec] && manifests[l.rec][(l.voice || l.speaker) + '|' + l.text];
     return v && v.dur ? v.dur : 0;
   };
-  const sceneSec = sceneSecondsByStep(script, voiceOf);
+  const sceneSec = sceneSecondsByStep(script, voiceOf, { noVoice: cal.scene.noVoice, perScene: cal.scene.perScene[1] });
   const missions = read('scripts/lib/playtime_missions.json');
   const posOf = (step) => {
     if (step.kind === 'mission') { const m = missions[step.mission]; return m && m.start ? { x: m.start.x, y: m.start.y } : null; }
@@ -32,6 +34,6 @@ export function loadLive() {
     if (g.type === 'home') { const [x, y] = wgsToWorld(FLAT_AT[0], FLAT_AT[1]); return { x, y }; }
     return null;
   };
-  const table = buildTable({ steps: STEPS, planSteps: STORY_STEPS, sceneSec, missions, posOf });
+  const table = buildTable({ steps: STEPS, planSteps: STORY_STEPS, sceneSec, missions, posOf, cal });
   return { STEPS, STORY_STEPS, script, sceneSec, missions, table };
 }

@@ -16,8 +16,10 @@ import { WATER_Y } from '../util.js';
 // from speed (planing craft lift their bow), a dip of the bow when braking,
 // a heel in turns, and per kind a little extra draft or lift. Whatever the
 // pitch and roll, stern, bow and sides stay above the local water level.
-const BOAT_TRIM = { rubberboot: 0.075, sloep: 0.035, dinghy: 0.04, rondvaart: 0.012, skutsje: 0.01, kano: 0.004, kajak: 0.004, sup: 0, waterfiets: 0.01, skiff: 0.004, acht: 0.004 };
+const BOAT_TRIM = { rubberboot: 0.075, sloep: 0.035, dinghy: 0.04, rondvaart: 0.012, skutsje: 0.01, binnenvaart: 0.004, zeeschip: 0.002, sleper: 0.006, kano: 0.004, kajak: 0.004, sup: 0, waterfiets: 0.01, skiff: 0.004, acht: 0.004 };
 const BOAT_LIFT = { skiff: 0.02, acht: 0.02, kano: 0.02, kajak: 0.02, sup: 0.03, rubberboot: 0.015, waterfiets: 0.01 };
+// Planing hulls rise out of the water with speed (the stern squats less than the bow lifts): extra heave at full speed
+const BOAT_PLANE = { rubberboot: 0.1, sloep: 0.06, dinghy: 0.05, zeilboot: 0.04 };
 const BOAT_CLEAR = { skiff: 0.05, acht: 0.05, sup: 0.035, kajak: 0.05, kano: 0.06 };
 export function animateBoat(mesh, v, world, dt) {
   const time = world.time;
@@ -47,13 +49,13 @@ export function animateBoat(mesh, v, world, dt) {
   }
   st.angle = v.angle; st.speed = v.speed;
   const seed = (v.id || 0) * 1.7;
-  const trim = (BOAT_TRIM[kind] ?? 0.03) * speedT * (v.speed >= 0 ? 1 : -0.5) - Math.max(-0.03, Math.min(0.03, st.acc * -0.012 * (v.speed > 0 ? 1 : 0)));
+  const trim = (BOAT_TRIM[kind] ?? 0.03) * speedT * (v.speed >= 0 ? 1 : -0.5) - Math.max(-0.03, Math.min(0.03, st.acc * -0.012 * (v.speed > 0 ? 1 : 0))) * resp; // a long hull barely trims: a ship's stern must not dip metres
   const planing = kind === 'rubberboot' ? 1 : -1;
   const heel = Math.max(-0.08, Math.min(0.08, st.yaw * Math.abs(v.speed) * 0.025 * planing * resp));
   const wip = golfWip(v, time);
   const pitchT = Math.atan2(hB - hS, 2 * xb) * resp + trim + Math.sin(time * 1.1 + seed) * 0.006 + wip.pitch;
   const rollT = Math.atan2(hP - hR, W) * Math.min(1, resp * 1.4) * 0.8 + heel + Math.sin(time * 1.4 + seed * 0.7) * 0.008 + wip.roll;
-  const heaveT = (hB + hS + hP + hR + h0 * 2) / 6 * (0.6 + 0.4 * resp) + (BOAT_LIFT[kind] || 0);
+  const heaveT = (hB + hS + hP + hR + h0 * 2) / 6 * (0.6 + 0.4 * resp) + (BOAT_LIFT[kind] || 0) + (BOAT_PLANE[kind] || 0) * speedT * speedT;
   st.pitch += (pitchT - st.pitch) * k;
   st.roll += (rollT - st.roll) * k;
   st.heave += (heaveT - st.heave) * Math.min(1, k * 1.5);

@@ -58,7 +58,7 @@ assert.ok(actoren1.every((m) => !m.parent), 'de spelers zijn uit de scene');
 assert.equal(window.__voetbal.start(true, { modus: 'vriendschappelijk', formaat: 'groot', vorming: '4-3-3' }), true);
 const veld2 = scene.children.slice(0, 4);
 assert.ok(veld2.every((o) => !veld1.includes(o)), 'het veld is opnieuw gebouwd');
-const verweesd = veldGeos.filter((g) => !disposed.has(g));
+const verweesd = veldGeos.filter((g) => !disposed.has(g) && !(g.userData && g.userData.shared));   // de gedeelde balgeometrie (footballball3d.js) blijft bewust staan
 assert.equal(verweesd.length, 0, `het oude veld geeft al zijn geometrieen vrij (${verweesd.length} van ${veldGeos.length} blijven)`);
 for (const m of gedeeldeMats) assert.ok(!disposed.has(m) || !gedeeldeMats.has(m) || m.userData.shared, 'gedeelde veldmaterialen krijgen geen dispose');
 const mat2 = gateMat(veld2[1]);

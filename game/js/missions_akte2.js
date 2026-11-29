@@ -8,6 +8,7 @@
 
 import { KAART_M07, KAART_M08, KAART_M09, KAART_M10, KAART_M11_VAREN, KAART_M11_ZOUT, WACHT_M11, PLAN_TRIJNTJE } from './akte2_plan.js'; // AAA akte 2: kaarten en wachtfiguren
 import { registreerAankleding } from './missiedecor.js';
+import { identityModel } from './vehicle_identity.js';
 
 // M11 Geleend van de Friezen, the coast mission (Zoutkamp, Lauwersmeer, Noordpolderzijl): replaces the old arc's def of the
 // same label (the Diepenring chase) in the new arc. World metres from the OSM extract:
@@ -66,7 +67,7 @@ export function buildAkte2Defs({ models = {} } = {}) {
   const far = (x, y) => ({ x, y, road: null });
   // #663: de limo van Jelle jaagt over beide stukken van de wierdepaden-rit; de
   // missiestaat (S.limo) houdt hem tussen de stappen vast.
-  const LIMO = { model: { name: 'trekkerlimo', len: 5.6, wid: 2.0, maxSpeed: 40, accel: 7, brake: 14, turnRate: 2.1, color: '#1b1c1f' }, name: 'Trekker-limo van Jelle', behind: 40, cruise: 15, caught: 7, caughtFor: 3, shake: 170, close: 24, fail: 'de limo haalt je in. Jelle houdt de koffer zelf wel vast', closeText: 'De trekker-limo zit op je bumper!', lostText: 'De limo raakt je kwijt, achter een wierde.' };
+  const LIMO = { model: identityModel('jelle_limo'), name: 'Trekker-limo van Jelle', behind: 40, cruise: 15, caught: 7, caughtFor: 3, shake: 170, close: 24, fail: 'de limo haalt je in. Jelle houdt de koffer zelf wel vast', closeText: 'De trekker-limo zit op je bumper!', lostText: 'De limo raakt je kwijt, achter een wierde.' };
   return [
     {
       // M09 Heel aankomen is ook een kunst (Hogeland): sixty eggs in Geesje's tractor, from the pastorie in Warffum to the

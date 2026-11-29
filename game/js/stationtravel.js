@@ -1,7 +1,7 @@
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
-import { getTrains, routePoint, placeTrain, railZ, returnStolenTrains } from './railway.js';
+import { getTrains, routePoint, placeTrain, railZ, returnStolenTrains, zetTreinOpdracht } from './railway.js';
 import { isMissionActive, getActiveRace } from './missionquery.js';
 import { gridItems } from './spatialgrid.js';
 import { isCinematicActive, playCinematic, skipCinematic } from './cinematics.js';
@@ -19,7 +19,7 @@ import { PAAL_GAT } from './perrons.js';
 import { PLATFORM_EDGE } from './railprofile.js';
 import { VILLAGES } from './ommelandlines.js';
 import { setStoryOutfit, storyOutfit } from './shops.js';
-import { playerBusy } from './busy.js';
+import { gateWhy } from './playergate.js';
 import { klokSprongMag, meerSpelers } from './coopgroep.js';
 import { noteMoney } from './finance.js';
 import { loopbaanTel, loopbaanPrijs } from './loopbaanlive.js';
@@ -580,9 +580,7 @@ export function initStationTravel(w) {
 
 function blockReason(w) {
   if (w.wanted > 0) return 'Kaartje? Met die sterren boven je hoofd?';
-  if (playerBusy(w, ['mission', 'activeRace', 'missionPhase']).busy) return 'Niet nu: maak eerst je missie af';
-  if (playerBusy(w, ['sideJob']).busy) return 'Niet nu: eerst je klusje afmaken';
-  return null;
+  return gateWhy(w, 'ov'); // playergate.js
 }
 
 function nearestStation(w) {
@@ -918,6 +916,7 @@ function startRide(w, here, dest, leg, info) {
   const t = leg.train;
   const dir = Math.sign(leg.to.s - leg.from.s) || 1;
   const saved = saveTrain(t);
+  zetTreinOpdracht(t, true); // de trein waar je in zit heeft voorrang: geen andere trein op zijn spoor (railway.js treinClaims)
   // the train waits at the origin a moment, then railway.js runs it halte by halte
   Object.assign(t, { c: leg.from.s, v: 0, dir, state: 'dwell', target: leg.from.idx, timer: 4 });
   placeTrain(t);
@@ -996,6 +995,7 @@ function rideShot(w, tt) {
 
 function endRide(w, skipped) {
   const r = ride;
+  if (r) zetTreinOpdracht(r.t, false);
   ride = null;
   rideBoard(null);
   w.challengeHoldPlayer = false;

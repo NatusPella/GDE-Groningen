@@ -24,7 +24,7 @@ export const REQUIREMENTS = {
   night: {
     met: (w) => isNight(w),
     garage: true, home: true,
-    text: () => 'Kraken doe je in het donker. Wacht thuis in de flat tot het avond is (na 21:00), of slaap tot de avond.',
+    text: () => 'Kraken doe je in het donker. Ga naar huis, naar de flat, en wacht daar tot het avond is (na 21:00), of slaap tot de avond. Tot dan kun je gewoon andere dingen doen.',
   },
   boat: {
     met: () => storyShopState().rental,

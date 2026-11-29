@@ -88,7 +88,7 @@ export function voetbalBoard(g) {
 // Wat opspringt en klinkt bij een gebeurtenis van de sim (voetbalmatch.js ev): een doelpunt voor jou krijgt het geluid van iets gelukts, de rest klinkt niet.
 export function popVan(e, mijnTeam = 0) {
   if (!e) return null;
-  if (e.type === 'goal') return e.team === mijnTeam ? { tekst: e.eigen ? 'Eigen doelpunt van de tegenstander!' : 'GOAL!', geluid: 'ui_verzameld' } : { tekst: 'Tegendoelpunt', geluid: null };
+  if (e.type === 'goal') return e.team === mijnTeam ? { tekst: e.eigen ? 'Eigen doelpunt van de tegenstander!' : 'Doelpunt!', geluid: 'ui_verzameld' } : { tekst: 'Tegendoelpunt', geluid: null };
   if (e.type === 'redding') return { tekst: e.soort === 'vangst' ? 'Gevangen door de keeper' : 'Weggeslagen door de keeper', geluid: null };
   if (e.type === 'paal') return { tekst: 'Tegen de paal', geluid: null };
   if (e.type === 'lat') return { tekst: 'Op de lat', geluid: null };

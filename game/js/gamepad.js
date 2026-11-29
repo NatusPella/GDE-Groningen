@@ -14,7 +14,8 @@ import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
 import { radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
-import { noteDevice, onDeviceChange } from './inputdevice.js';
+import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
+import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
 import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEvents, playHaptic, stopHaptic, makeRumbleDriver, driveRumble, rumbleEvent, stopRumble } from './haptics.js';
 import { reducedMotion } from './motion.js';
 import { openRadial, closeRadial, radialIsOpen, radialAim, radialStep, radialPage, radialChoose, setRadialRunner, itemKeys } from './actionradial.js';
@@ -159,6 +160,8 @@ function skippableFilmUp() {
   const c = typeof document !== 'undefined' && document.getElementById('cine');
   return !!c && c.classList.contains('active') && c.classList.contains('show-skip');
 }
+
+const situation = createSituationFilter();
 
 function context() {
   // het schermtoetsenbord staat open: zijn eigen indeling (A typt, B wist), ook boven het menu of het wachtscherm
@@ -321,10 +324,17 @@ function menuFallback(a, ev) {
   stepFocus(a);
 }
 
+// de bovenste zichtbare kaart: het pauzemenu is zelf een dialoog en staat eerder in de pagina dan een kaart die erbovenop opent
+// (Samen-naamkaart, toestemming); zonder dit zocht de D-pad in het menu eronder en bereikte hij de kaart niet (controlleraudit 29-11)
+function topDialog() {
+  const lijst = [...document.querySelectorAll('[role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])')].filter((d) => d.getClientRects().length && !d.closest('[hidden]'));
+  return lijst.length ? lijst[lijst.length - 1] : null;
+}
+
 // de focus een stap in een richting: eerst de buur op het scherm, anders door de lijst heen
 function stepFocus(a) {
   const el = document.activeElement;
-  const scope = (el && el.closest && el.closest('[role="dialog"], [role="alertdialog"]')) || document.querySelector('[role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])') || document.body;
+  const scope = topDialog() || (el && el.closest && el.closest('[role="dialog"], [role="alertdialog"]')) || document.body;
   const list = [...scope.querySelectorAll(FOCUSABLE)].filter((b) => b.getClientRects().length && !b.closest('[hidden]'));
   if (!list.length) return;
   const i = list.indexOf(el);
@@ -495,6 +505,7 @@ export function onBenchmarkStop(cb) {
   return () => { if (benchStop === cb) benchStop = null; };
 }
 
+let lastAxes = null;
 function poll(now) {
   requestAnimationFrame(poll);
   const dt = Math.min(0.05, Math.max(0, (now - (lastT || now)) / 1000));
@@ -505,11 +516,14 @@ function poll(now) {
   padIndex = pickPad([...pads].filter(Boolean).map((p) => ({ index: p.index, connected: p.connected, active: anyInput(p) })), padIndex, { sticky: !!(world && world.coop) });
   const pad = padIndex >= 0 ? pads[padIndex] : null;
   if (!pad) { if (active) setActive(false); return; }
+  const sig = padSignal(pad.buttons, pad.axes, lastAxes);
+  lastAxes = Array.from(pad.axes);
+  if (sig.busy) notePadActivity(now); // ook een rustige looppas telt: de muis haalt het pad dan niet weg
   if (!active) {
-    if (!anyInput(pad)) return;
+    if (!sig.wake) return; // een knop, of een stick die echt beweegt: een vastzittende stick (drift) wekt het pad niet steeds opnieuw
     setActive(true, pad.id);
   }
-  const nctx = context();
+  const nctx = situation.update(context(), now, (c) => ctxAlive(world, c)); // tijdens een treinrit pas na een korte rust (controlsituation.js)
   if (nctx !== ctx) {
     releaseAll();
     closeRadial();

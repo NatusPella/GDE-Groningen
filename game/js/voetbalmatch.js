@@ -588,7 +588,7 @@ function goalScored(m, e) {
   m.flits = 1;
   for (const p of m.spelers) if (p.team === e.team && p !== schutter) p.vier = 1.2;
   const name = eigen ? 'eigen doelpunt' : schutter.naam;
-  m.flash = { tekst: `GOAL! ${m.teams[e.team].kort} ${scoreTekst(m.score[0], m.score[1])} (${name})`.slice(0, 60), t: GOAL_S };
+  m.flash = { tekst: `Doelpunt! ${m.teams[e.team].kort} ${scoreTekst(m.score[0], m.score[1])} (${name})`.slice(0, 60), t: GOAL_S };
   noteer(m, 'goal', e.team, eigen ? -1 : schutter.id, { eigen, assist: assistId });
   m.ev.push({ type: 'goal', team: e.team, speler: eigen ? -1 : schutter.id, eigen, assist: assistId, stand: m.score.slice() });
 }

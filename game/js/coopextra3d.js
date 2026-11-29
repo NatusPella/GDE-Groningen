@@ -26,6 +26,7 @@ import { vcMaterial, markShared } from './pixelart3d.js';
 import { propGeometry } from './propmodels3d.js';
 import { hoofdspeler } from './spelersregister.js';
 import { devWarn } from './devwarn.js';
+import { lieLift } from './ragdollrest.js';
 
 const EEND = ['drake', 'hen', 'swan', 'goose'];
 const hex = (s) => parseInt(String(s).replace('#', ''), 16);
@@ -84,10 +85,11 @@ export function syncGastVoetgangers(world, lijst, dt) {
       const val = Math.min(1, (nu - e.lig) / 0.3);
       m.position.set(p.x, 0.14 * val + grond(world, p.x, p.y), p.y); m.rotation.set(0, -p.angle, val * val * Math.PI / 2);
       try { animatePersonWalk(m, 0, dt); } catch (er) { devWarn('coopextra3d', er); }
+      if (val >= 1) { try { m.position.y += lieLift(m, world.map); } catch (er) { devWarn('coopextra3d', er); } } // rust op de ondergrond (ragdollrest.js), net als bij de host
       e.eerste = false; ligt++;
       continue;
     }
-    if (e.lig != null) { e.lig = null; m.rotation.set(0, -p.angle, 0); }
+    if (e.lig != null) { e.lig = null; m.rotation.set(0, -p.angle, 0); m.userData.lieLift = undefined; }
     e.eerste = false;
     m.position.set(p.x, grond(world, p.x, p.y), p.y); m.rotation.y = -p.angle;
     try { animatePersonWalk(m, Math.min(e.v, 8), dt); } catch (er) { devWarn('coopextra3d', er); }

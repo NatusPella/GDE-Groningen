@@ -14,7 +14,7 @@ import { activityBlock, iconDisc } from './activitykit.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { reducedMotion } from './motion.js';
 import { keyTextHtml } from './keycap.js';
-import { createBoard, mgThema, bubble, clearBubbles, pick, stopPressed, easeCamera, clamp } from './minigamekit.js';
+import { createBoard, mgThema, bubble, clearBubbles, pick, stopPressed, clamp } from './minigamekit.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import * as CL from './voetbalcarrierelive.js';
 import { matchSetup, commentaryContext, nextMatch, divisionOfMyClub } from './voetbalcarriere.js';
@@ -28,6 +28,7 @@ import { buildCrowd, makeTrainers, buildAdBoards } from './voetbalpubliek.js';
 import { bakeFigure, figureMaterial } from './voetbalfiguren.js';   // beeld 24-11: publiek en trainers als gebakken mensen in plaats van cilinders
 import { boardNames } from './voetbalsponsors.js';
 import { pushAudioEvent } from './pedgeom.js';
+import { arenaEvent } from './arenalive.js';   // het publiek van de Euroborg reageert op elk wedstrijdevent (29-11)
 import { sfxEvent } from './sfx/haken.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
@@ -35,14 +36,17 @@ import { registerLocalMap } from './localmap.js';
 import { maakVoetbalKaart } from './localmapvelden.js';
 import { KEYS } from './storagekeys.js';
 import {
-  PITCH, DUREN, FORMATEN, OPPONENTS, STIJLEN, zetFormaat, formationNames, cleanFormation, cleanStijl, leesVoorkeur, LAAD_S, leesInvoer, recordValue, recordTekst, MEDAILLE_TEKSTEN, voetbalBeloning,
+  PITCH, DUREN, FORMATEN, OPPONENTS, TEAMS, STIJLEN, zetFormaat, formationNames, cleanFormation, cleanStijl, leesVoorkeur, LAAD_S, leesInvoer, recordValue, recordTekst, MEDAILLE_TEKSTEN, voetbalBeloning,
 } from './voetbalrules.js';
 import {
   makeMatch, tikWedstrijd, zetTactiek, verlaatVoetbal, uitslagVoetbal, medailleUitRij, liveVoetbal, makeFootballMirror, voerInVoetbal, tikVoetbalSpiegel,
 } from './voetbalmatch.js';
-import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, toetsGroepenHtml } from './voetbalstatus.js';
+import { voetbalHudModel, voetbalBoard, popVan, UITLEG_ID, UITLEG, toetsGroepenHtml } from './voetbalstatus.js';
+import { maakStartUi, makeCountdown } from './footballkickoffui.js';   // de start als korte stappenflow (29-11): kaart, aanpassen, uitleg, opstelling, aftellen
+import { startStand, springNaar } from './footballkickoffflow.js';
 import { makeCommentaar, commentaarVoor, tikCommentaar, commentMvp, derbyVan } from './voetbalcommentaar.js';
-import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling, herhalingShot, nextMode, MODE_NAMES } from './voetbalregie.js';
+import { makeRegie, regieTik, cameraVoor, makeOpname, opnameTik, opnameClip, clipFrame, pasFrameToe, herstelStaat, planHerhaling } from './voetbalregie.js';
+import { nextView, VIEW_NAMES, cleanCuts, makeCamState, makeLead, leadStep, stepCam, boxPose, stadiumBox, forwardOf, stickToField, replaySegment, replayRate } from './footballcam.js';   // de uitzendcamera (29-11): footballcam.js
 import { magOverslaan, carriereBannerRijen, scoreboardRow, opstellingHtml, rustHtml, eindHtml, radarHtml, subtitleHtml, guestEvents, guestState, leesTvVoorkeur, hex } from './voetbalpresentatie.js';
 import { matchMvp, statistiekenVan } from './voetbalextrarules.js';
 import { besteOntvanger } from './voetbalai.js';
@@ -55,6 +59,13 @@ import { deriveTeams, encodeTeams, decodeTeams, decodeRatings, encodeRatings, te
 import { simFactors } from './voetbalplayers.js';
 import { voetbalBonusVan, characterEnter, zetVoetbalKarakterHaken, karakterEind, tessaLine, tessaUitleg } from './voetbalkarakter.js';
 import { voetbalSprint, voetbalSchot, voetbalAanname, characterForActivity, enterActivity, endActivity, TESSA_LINES } from './karakterbonus.js';
+// visueel 29-11: veld, bal, spelers (Tammo en Tessa altijd in de opstelling), houdingen, effecten en score-overlay in eigen modules; hier alleen de aanroepen
+import { pitchSpec, grassPlan } from './footballpitch.js';
+import { buildPitch } from './footballpitch3d.js';
+import { makeBall3d } from './footballball3d.js';
+import { createVisuals, FALLBACK_AD_NAMES } from './footballscene.js';
+import { quality as footballQuality } from './footballquality.js';
+import { kitChoice } from './footballkit.js';
 // de haken van de dunne karakterlaag (voetbalkarakter.js): bonus en teksten van Tessa, en de wissel per speler via karakterbonus.js
 zetVoetbalKarakterHaken({ bonus: (k) => ({ sprint: voetbalSprint(k), schot: voetbalSchot(k), aanname: voetbalAanname(k) }), voorActiviteit: (id) => (characterForActivity(id) ? { start: (w) => enterActivity(w, id), eind: (w) => endActivity(w, id) } : null), regels: TESSA_LINES.voetbal });
 
@@ -96,7 +107,7 @@ const schrijfOpslag = (v, tv = null) => {
     localStorage.setItem(KEYS.voetbal, JSON.stringify({ duur: v.duur, formaat: v.formaat, vorming: v.vorming, stijl: v.stijl, modus: v.modus, comp: v.comp || null, derby: v.derby === true, tv: nextTv }));
   } catch (e) { /* geen opslag is geen ramp */ }
 };
-const schrijfTv = (tv) => schrijfOpslag(leesOpslag(), { camera: tv.camera, regels: tv.regels });
+const schrijfTv = (tv) => schrijfOpslag(leesOpslag(), { camera: tv.camera, view: tv.view, regels: tv.regels });
 const TV_TIMINGS = { intro: 7.5, rust: 10, eind: 12 };     // lang genoeg voor de opstelling, de rustpauze met statistieken en de eindsamenvatting
 const zetDuurVoorkeur = (duur) => { const v = leesOpslag(); if (DUREN[duur]) { v.duur = duur; schrijfOpslag(v); } return leesOpslag().duur; };
 let panel = null;         // het keuzescherm voor de wedstrijd (alleen solo): { v: voorkeur }
@@ -108,25 +119,7 @@ const nextFormation = (formaat, v) => { const l = formationNames(formaat); retur
 let mats = null;
 function materials() {
   if (mats) return mats;
-  const net = document.createElement('canvas');
-  net.width = 64; net.height = 64;
-  const g = net.getContext('2d');
-  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3;
-  for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); }
-  const netTex = new THREE.CanvasTexture(net);
-  netTex.wrapS = netTex.wrapT = THREE.RepeatWrapping; netTex.repeat.set(5, 3);
-  const st = document.createElement('canvas');
-  st.width = 64; st.height = 128;
-  const sg = st.getContext('2d');
-  for (let i = 0; i < 8; i++) { sg.fillStyle = i % 2 ? '#5fae52' : '#58a64b'; sg.fillRect(0, i * 16, 64, 16); }
-  const gras = new THREE.CanvasTexture(st);
-  gras.colorSpace = THREE.SRGBColorSpace; gras.wrapS = gras.wrapT = THREE.RepeatWrapping; gras.repeat.set(1, 1.6);
   mats = {
-    paal: new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.5, metalness: 0.2 }),
-    net: new THREE.MeshBasicMaterial({ map: netTex, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
-    bar: new THREE.MeshBasicMaterial({ color: 0xf4f1e8 }),
-    gras: new THREE.MeshStandardMaterial({ map: gras, roughness: 0.95 }),
-    bal: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }),
     schaduw: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }),
     ring: new THREE.MeshBasicMaterial({ color: 0xf4c430, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }),
     ringAnder: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }),
@@ -143,24 +136,6 @@ function doos(parent, mat, bx, by, bz, x, y, z) {
   m.castShadow = true;
   parent.add(m);
   return m;
-}
-
-function buildGoal(root, M, fy, uit) { // fy: de doellijn (-(VELD.L / 2) of (VELD.L / 2)); uit: de richting (-1 of 1) van het net in wereld-z
-  const w = toLocal(0, fy), ph = PITCH.DOEL_H, diep = PITCH.DOEL_DIEPTE;
-  for (const s of [-1, 1]) {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(PITCH.PAAL_R, PITCH.PAAL_R, ph, 8), M.paal);
-    p.position.set(w.x + s * (PITCH.DOEL_B / 2), ph / 2, w.y); p.castShadow = true; root.add(p);
-  }
-  const lat = new THREE.Mesh(new THREE.CylinderGeometry(PITCH.PAAL_R, PITCH.PAAL_R, PITCH.DOEL_B + 0.14, 8).rotateZ(Math.PI / 2), M.paal);
-  lat.position.set(w.x, ph, w.y); lat.castShadow = true; root.add(lat);
-  const behind = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.DOEL_B, ph), M.net);
-  behind.position.set(w.x, ph / 2, w.y + uit * diep); root.add(behind);
-  for (const s of [-1, 1]) {
-    const zij = new THREE.Mesh(new THREE.PlaneGeometry(diep, ph).rotateY(Math.PI / 2), M.net);
-    zij.position.set(w.x + s * (PITCH.DOEL_B / 2), ph / 2, w.y + uit * diep / 2); root.add(zij);
-  }
-  const dak = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.DOEL_B, diep).rotateX(-Math.PI / 2), M.net);
-  dak.position.set(w.x, ph, w.y + uit * diep / 2); root.add(dak);
 }
 
 let gateMat = null;
@@ -180,7 +155,10 @@ function gateSign() {
   return gateMat;
 }
 
-function bouw(w, formaat = 'klein', site = null) {
+// De invallers op de reservebank: gebakken zittende mensen (voetbalfiguren.js), alleen als de rig geladen is.
+const subsFigure = (shirt) => { const f = (seed) => bakeFigure({ seed: 5000 + seed, shirt: shirt != null ? shirt : 0xf2f2f2, female: seed % 5 === 0, clip: 'UAL_Sitting_Idle_Loop', u: 0.3 }); f.material = figureMaterial(); return f; };
+// look: { level (klasse: slijtage en maaipatroon), kunst (kunstgras), shirt (kleur van de invallers) }
+function bouw(w, formaat = 'klein', site = null, look = {}) {
   zetFormaat(formaat);
   const M = materials();
   const at = site || { x: CX, y: CY, a: 0 };
@@ -188,48 +166,35 @@ function bouw(w, formaat = 'klein', site = null) {
   const root = new THREE.Group();
   root.position.set(at.x, ground, at.y);      // het veld is in eigen ruimte gebouwd (toLocal) en draait mee met de lengteas van het park
   root.rotation.y = -at.a;
-  const gras = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.B + 3, PITCH.L + 6).rotateX(-Math.PI / 2), M.gras);
-  gras.position.set(0, 0.035, 0);
-  gras.receiveShadow = true;
-  root.add(gras);
-  const line = (bx, bz, fx, fy) => { const q = toLocal(fx, fy); doos(root, M.bar, bx, 0.02, bz, q.x, 0.06, q.y); };
-  // de rand, de middenlijn, het middencirkeltje en de twee strafschopgebieden
-  line(PITCH.B, 0.12, 0, -(PITCH.L / 2)); line(PITCH.B, 0.12, 0, (PITCH.L / 2)); line(0.12, PITCH.L, -(PITCH.B / 2), 0); line(0.12, PITCH.L, (PITCH.B / 2), 0);
-  line(PITCH.B, 0.1, 0, 0);
-  const groot = formaat === 'groot', cirkel = groot ? 9.15 : 3;
-  const mid = new THREE.Mesh(new THREE.RingGeometry(cirkel - 0.1, cirkel, 48).rotateX(-Math.PI / 2), M.bar);
-  const mq = toLocal(0, 0); mid.position.set(mq.x, 0.065, mq.y); root.add(mid);
-  for (const s of [-1, 1]) {
-    const y0 = s * (PITCH.L / 2), y1 = s * ((PITCH.L / 2) - PITCH.STRAF_D);
-    line(PITCH.STRAF_B, 0.1, 0, y1); line(0.1, PITCH.STRAF_D, -PITCH.STRAF_B / 2, (y0 + y1) / 2); line(0.1, PITCH.STRAF_D, PITCH.STRAF_B / 2, (y0 + y1) / 2);
-    const stip = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12).rotateX(-Math.PI / 2), M.bar);
-    const sq = toLocal(0, s * ((PITCH.L / 2) - (groot ? 11 : 4.5))); stip.position.set(sq.x, 0.066, sq.y); root.add(stip);
-  }
-  buildGoal(root, M, -(PITCH.L / 2), -1); buildGoal(root, M, (PITCH.L / 2), 1);
+  // het veld (footballpitch3d.js): maaipatroon, scherpe lijnen met bogen, doelen met veerend net, hoekvlaggen, reservebanken en camerastandaarden volgens de kwaliteitsstand
+  const ql = footballQuality(getSettings().quality);
+  const pitch = buildPitch(root, { spec: pitchSpec(FORMATEN[formaat] || FORMATEN.klein), plan: grassPlan(look.level || 'amateur', { kunst: !!look.kunst, seed: look.seed || 1 }), toLocal, q: ql, subs: ql.subs, figure: subsFigure(look.shirt) });
   const gateBoard = new THREE.Group();
   doos(gateBoard, M.bord, 0.18, 2.4, 0.18, -1.6, 1.2, 0); doos(gateBoard, M.bord, 0.18, 2.4, 0.18, 1.6, 1.2, 0);
   const plaat = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.28), gateSign());
   plaat.position.set(0, 2.1, -0.1); plaat.rotation.y = Math.PI; gateBoard.add(plaat);
   gateBoard.position.set(GATE.x, ground, GATE.y + 1.4);
   gateBoard.visible = !site;                  // het bord bij de spelerspoort hoort alleen bij de Euroborg
-  const bal = new THREE.Mesh(new THREE.SphereGeometry(BAL_VIS, 14, 10), M.bal);
-  bal.castShadow = true; bal.visible = false;
+  const ball3d = makeBall3d(BAL_VIS, { trailCap: ql.trail }), bal = ball3d.mesh;   // een bal met vijfhoeken die rolt zoals hij beweegt
   const schaduw = new THREE.Mesh(new THREE.CircleGeometry(0.2, 14).rotateX(-Math.PI / 2), M.schaduw);
   schaduw.visible = false;
   getScene().add(root, gateBoard, bal, schaduw);
-  return { root, bord: gateBoard, bal, schaduw, formaat };
+  if (ball3d.ribbon) getScene().add(ball3d.ribbon);
+  return { root, bord: gateBoard, bal, schaduw, formaat, pitch, ball3d };
 }
 
 // De borden horen bij een wedstrijd: het Euroborg-veld blijft staan tussen wedstrijden, dus de vorige borden gaan eerst weg (geen opeenstapeling).
-function zetReclame(doel, namen) {
+function zetReclame(doel, namen, terugval = false) {
   if (!doel) return;
   if (doel.reclame) { doel.root.remove(doel.reclame.groep); disposeObject(doel.reclame.groep); doel.reclame = null; }
-  if (namen && namen.length) doel.reclame = buildAdBoards(doel.root, { names: namen, B: PITCH.B, L: PITCH.L, toLocal });
+  const lijst = namen && namen.length ? namen : terugval ? FALLBACK_AD_NAMES : null;   // een sportpark zonder sponsors krijgt borden met verzonnen namen
+  if (lijst) doel.reclame = buildAdBoards(doel.root, { names: lijst, B: PITCH.B, L: PITCH.L, toLocal });
 }
 
 function ruimBouwOp() {
   if (!built) return;
   const sc = getScene();
+  if (built.ball3d) { if (built.ball3d.ribbon) { sc.remove(built.ball3d.ribbon); } built.ball3d.dispose(); }
   for (const o of [built.root, built.bord, built.bal, built.schaduw]) { sc.remove(o); disposeObject(o); } // review 22-11 P1: geometrie vrij, gedeelde materialen blijven
   built = null;
 }
@@ -242,6 +207,7 @@ function ruimParkOp() {
   if (!parkBuilt) return;
   const sc = getScene();
   if (parkBuilt.publiek) parkBuilt.publiek.dispose();
+  if (parkBuilt.ball3d) { if (parkBuilt.ball3d.ribbon) sc.remove(parkBuilt.ball3d.ribbon); parkBuilt.ball3d.dispose(); }
   for (const o of [parkBuilt.root, parkBuilt.bord, parkBuilt.bal, parkBuilt.schaduw]) { sc.remove(o); disposeObject(o); }
   parkBuilt = null;
   zetVeldUitsluiting(null);
@@ -268,33 +234,7 @@ function updateLod(w) {
 
 // --- de spelers ---------------------------------------------------------------------------------------------------------------------
 
-const VROUW = new Set(['Wietske', 'Grietje', 'Fenna', 'Marrit']);
-// kc: { level, mijnSlot, sponsors } (voetbalkleding 22-11): de kleding van elke speler komt uit het kledingsysteem (footballkit.js actorLook), op het niveau van de klasse; de eigen
-// speler draagt precies wat Tammo of Tessa in de wereld draagt (het clubtenue, de override uit footballkitlive.js), teamgenoten en tegenstanders hun clubkleuren.
-function makeActors(sim, kc = null) {
-  const scene = getScene();
-  const level = (kc && kc.level) || 'amateur';
-  const adj = (x) => ({ ...x, patroon: levelPattern(x.patroon, level) });   // een dorpsclub speelt effen: het onderscheid tussen de teams moet daarop gecontroleerd worden
-  const acts = sim.spelers.map((p) => {
-    const t = p.team === 1 && sim.teams[0].patroon ? awayKit(adj(sim.teams[0]), adj(sim.teams[1])) : sim.teams[p.team]; // een carrièreduel waar beide teams op elkaar lijken: de uitploeg speelt in een uitshirt (voetbalworld.js)
-    const human = sim.mensen.find((x) => x.ctl === p.id);
-    const vrouw = VROUW.has(p.naam) || (human && human.char === 'anita');
-    const own = human && kc && human.slot === kc.mijnSlot && (human.char === 'anita' || human.char === 'tammo') ? (human.char === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE) : null;
-    let mesh;
-    if (own && own.look && p.rol !== 'keeper') mesh = buildPersonMesh(own.shirt, own.skin, { ...own }); // precies de figuur uit de wereld, met het clubtenue erop
-    else {
-      const al = actorLook({ ...t, patroon: levelPattern(t.patroon, level) }, { level, role: p.rol, number: p.rol === 'keeper' ? 1 : 2 + (p.i % 20), seed: 9811 + p.id * 13, clubId: t.id || '', name: true, sponsors: p.team === 0 && kc ? kc.sponsors : [] });
-      mesh = buildPersonMesh(al.shirt, 0xd9b48f, {
-        skinVary: true, variant: vrouw ? 'female' : 'male', seed: 9811 + p.id * 13, pants: al.pants, shoes: al.shoes, shirtBands: al.shirtBands, ...(al.body ? { body: al.body } : {}), ...(al.hairStyle ? { hairStyle: al.hairStyle } : {}), ...(al.hair != null ? { hair: al.hair } : {}),
-        look: { ...al.look, age: 'adult', umbrella: null },
-      });
-    }
-    mesh.rotation.order = 'ZYX';
-    scene.add(mesh);
-    return { mesh };
-  });
-  return acts;
-}
+// De spelers, de scheidsrechter en alle houdingen: footballscene.js (createVisuals); Tammo en Tessa staan er altijd in, elk met het eigen uiterlijk en nummer.
 
 function makeMarkings() {
   const M = materials(), scene = getScene();
@@ -372,56 +312,38 @@ function interact(w) {
   return true;
 }
 
-// --- het keuzescherm (solo): formaat, competitie, vorming, speelstijl en duur; de keuze blijft staan op dit apparaat ----------------------------------------------------
-
-function panelHud() {
-  const v = panel.v, comp = v.modus === 'competitie' ? leesCompetitie(v.comp) : null;
-  const formaat = v.modus === 'competitie' ? 'groot' : v.formaat;
-  const next = comp && !comp.klaar ? nextOpponent(comp) : null;
-  const modus = v.modus === 'competitie' ? (comp && !comp.klaar ? `Competitie, ronde ${comp.ronde + 1} van 5 tegen ${clubName(next)}` : 'Competitie: een newName seizoen') : 'Vriendschappelijk';
-  const tv = leesTv();
-  const row = `<span>Wedstrijd spelen</span><span><b>${FORMATEN[formaat].naam}</b></span><span>${modus}</span>`;
-  const flash = `Vorming ${cleanFormation(formaat, v.vorming)} · stijl ${v.stijl} · ${v.duur === 'kort' ? 'kort' : 'normaal'} · kaarten en blessures ${tv.regels.kaarten ? 'aan' : 'uit'} · derby ${v.derby ? 'aan (vrienden in twee teams)' : 'uit (vrienden in jouw team)'} · ${MODE_NAMES[tv.camera].toLowerCase()}`;
-  // De D-pad heeft maar vier cijfers (controls.js minigame: 1 tot 4): {E} (Y) zet een tweede pagina aan waar 1 tot 4 de opties 5 tot 8 zijn, zodat ook met een controller alles te kiezen is.
-  const help = (panel.pagina === 1
-    ? keyTextHtml('{F} Wedstrijd spelen · {1} duur · {2} kaarten en blessures · {3} camera · {4} derby met vrienden · {E} terug naar de eerste opties · {BACKSPACE} stopt')
-    : keyTextHtml('{F} Wedstrijd spelen · {1} formaat · {2} competitie · {3} vorming · {4} stijl · {5} duur · {6} kaarten en blessures · {7} camera · {8} derby met vrienden · {E} tweede pagina · {BACKSPACE} stopt')) + ' · Penalty’s zijn een minigame bij de poort ernaast';
-  ensureBoard().set({ row, cells: null, meter: null, flash, bad: false, help });
+// --- het keuzescherm (solo): de startflow (footballkickoffflow.js, footballkickoffui.js) ------------------------------------------------------------------------------
+// De wedstrijdkaart met één hoofdknop (Aftrap), Aanpassen voor wie iets anders wil (één vraag per scherm; de keuze blijft staan op dit apparaat) en, de eerste keer, de uitleg van de besturing.
+// Het oude keuzescherm (acht opties op twee pagina's in de HUD-regel) is hiermee vervangen.
+function startContext(v) {
+  const comp = v.modus === 'competitie' ? leesCompetitie(v.comp) : null;
+  const next = comp && !comp.klaar ? nextOpponent(comp) : null, k = next ? OPPONENTS.findIndex((t) => t.id === next) : -1;
+  const uit = OPPONENTS[k >= 0 ? k : (runs + 1) % OPPONENTS.length];   // launch() telt runs eerst op: de tegenstander van de kaart is die van de wedstrijd
+  const kant = (t) => ({ naam: t.naam, kleur: hex(t.shirt) });
+  return { thuis: kant(TEAMS[0]), uit: kant(uit), ronde: comp && !comp.klaar ? { nr: comp.ronde + 1, van: 5 } : null, moeilijkheid: footballLevel(), record: recText(), tessa: tessaUitleg() };
 }
 function openPanel(w) {
-  panel = { v: leesOpslag(), pagina: 0, t0: w.time };
-  const v = panel.v;
-  if (v.modus === 'competitie') { v.formaat = 'groot'; v.vorming = cleanFormation('groot', v.vorming); }
-  ensureBoard().show();
-  panelHud();
-  const tu = tessaUitleg();
-  if (tu) w.addMessage(tu, 6);
+  panel = {
+    t0: w.time,
+    ui: maakStartUi({
+      lees: () => { const v = leesOpslag(); if (v.modus === 'competitie') { v.formaat = 'groot'; v.vorming = cleanFormation('groot', v.vorming); } return { v, tv: leesTv() }; },
+      schrijf: (v, tv) => { v.vorming = cleanFormation(v.modus === 'competitie' ? 'groot' : v.formaat, v.vorming); schrijfOpslag(v, { camera: tv.camera, view: tv.view, regels: tv.regels }); },
+      context: startContext, uitleg: UITLEG,
+      uitlegGezien: () => uitlegGezien(UITLEG_ID), zetUitlegGezien: () => zetUitlegGezien(UITLEG_ID),
+      start: () => { panel = null; launch(w, { force: true, viaKaart: true }); },
+      sluit: () => { panel = null; },
+    }),
+  };
 }
 function closePanel() {
   if (!panel) return;
+  panel.ui.weg();
   panel = null;
-  if (board) board.hide();
 }
-function panelTick(w) {
-  const inp = w.input, v = panel.v;
+function panelTick(w, dt = 0.016) {
   w.minigameUntil = w.time + 0.25;
-  if (w.pendingRespawn || stopPressed(inp)) { closePanel(); return; }
-  let fresh = false;
-  const druk = (k) => { if (inp.wasPressed(k)) { inp.consume(k); return true; } return false; };
-  // E (Y op de controller) wisselt van pagina; de E die het keuzescherm opende telt niet mee (eerste halve seconde)
-  if (w.time - panel.t0 > 0.5 && druk('e')) { panel.pagina = panel.pagina === 1 ? 0 : 1; panelHud(); }
-  // pagina 1: de cijfers 1 tot 4 zijn de opties 5 tot 8 (de D-pad); 5 tot 8 blijven op het toetsenbord gewoon werken
-  const optie = (n) => (n <= 4 ? panel.pagina !== 1 && druk(String(n)) : druk(String(n)) || (panel.pagina === 1 && druk(String(n - 4))));
-  if (optie(1)) { v.formaat = v.formaat === 'klein' ? 'groot' : 'klein'; v.modus = 'vriendschappelijk'; fresh = true; }
-  if (optie(2)) { v.modus = v.modus === 'competitie' ? 'vriendschappelijk' : 'competitie'; if (v.modus === 'competitie') v.formaat = 'groot'; fresh = true; }
-  if (optie(3)) { v.vorming = nextFormation(v.modus === 'competitie' ? 'groot' : v.formaat, v.vorming); fresh = true; }
-  if (optie(4)) { v.stijl = stijlVan(v.stijl); fresh = true; }
-  if (optie(5)) { v.duur = v.duur === 'kort' ? 'normaal' : 'kort'; fresh = true; }
-  if (optie(6)) { const tv = leesTv(), aan = !(tv.regels.kaarten && tv.regels.blessures); tv.regels = { ...tv.regels, kaarten: aan, blessures: aan }; schrijfTv(tv); fresh = true; }
-  if (optie(7)) { const tv = leesTv(); tv.camera = nextMode(tv.camera); schrijfTv(tv); fresh = true; }
-  if (optie(8)) { v.derby = !v.derby; fresh = true; }
-  if (fresh) { v.vorming = cleanFormation(v.formaat, v.vorming); schrijfOpslag(v); panelHud(); }
-  if (druk('f') || druk(' ')) { schrijfOpslag(v); closePanel(); launch(w, { force: true }); }
+  if (w.pendingRespawn) { closePanel(); return; }
+  panel.ui.tik(w.input, dt);
 }
 
 function freshOptions(v = leesOpslag()) {
@@ -438,7 +360,7 @@ function freshOptions(v = leesOpslag()) {
 }
 
 // start: solo (sim = null), de host van een Samen-wedstrijd (online 'host', sim van het kader) of een gast (online 'gast', sim = de spiegel).
-function launch(w, { force = false, online = null, sim = null, career = null } = {}) {
+function launch(w, { force = false, online = null, sim = null, career = null, viaKaart = false } = {}) {
   if (game) return false;
   if (!force && !online && activityBlock(w)) return false;
   const p = hoofdspeler(w);
@@ -454,9 +376,10 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   zetFormaat(sim.formaat);
   zetGround(w, site.x, site.y);
   if (built && built.formaat !== sim.formaat) ruimBouwOp();
-  if (!built) built = bouw(w, sim.formaat);
+  const lookLevel = (() => { try { const cs = career ? CL.getCareer() : null; return cs && cs.world ? levelOfDivision(divisionOfMyClub(cs) || 'talent') : 'amateur'; } catch (e) { return 'amateur'; } })();
+  if (!built) built = bouw(w, sim.formaat, null, { kunst: true, level: 'amateur', seed: 7, shirt: sim.teams[0].shirt });   // het Euroborgveld ligt op kunstgras
   if (career && career.site) {
-    ruimParkOp(); parkBuilt = bouw(w, sim.formaat, career.site); zetVeldUitsluiting(career.site); // de getekende veldlaag laat het veld van de wedstrijd los
+    ruimParkOp(); parkBuilt = bouw(w, sim.formaat, career.site, { level: lookLevel, seed: (sim.seed | 0) + 3, shirt: sim.teams[0].shirt }); zetVeldUitsluiting(career.site); // de getekende veldlaag laat het veld van de wedstrijd los
     try { // supporters langs de lijn (voetbalpubliek.js): het aantal volgt de klasse; niet bij de laagste kwaliteit
       const cc = CL.getCareer(), div = (cc && cc.world && divisionOfMyClub(cc)) || 'talent';
       parkBuilt.publiek = buildCrowd(parkBuilt.root, { count: parkCrowdCount(div), seed: (sim.seed | 0) + 1, B: PITCH.B, L: PITCH.L, toLocal, uit: crowdVisible({ quality: getSettings().quality === 'laag' ? 'laagst' : 'hoog' }) === 'uit', bake: bakeFigure, material: figureMaterial() });
@@ -465,7 +388,7 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   try { // de reclameborden van de sponsors (verzonnen namen) langs de zijlijnen, op het park en in de Euroborg; zonder sponsors geen borden (#1118)
     const cs = career ? CL.getCareer() : null, namen = cs && cs.sponsors ? boardNames(cs.sponsors) : [];
     if (!parkBuilt && built) zetReclame(built, namen); else if (parkBuilt && built) zetReclame(built, []);
-    if (parkBuilt) zetReclame(parkBuilt, namen);
+    if (parkBuilt) zetReclame(parkBuilt, namen, true);
   } catch (e) { /* een bord mag de wedstrijd nooit stoppen */ }
   const bon = career ? null : characterEnter(w, 'voetbal'); // de speler voetbalt als Tessa (wissel per speler, terug bij het einde); zonder haak gebeurt er niets
   // het clubtenue (voetbalkleding 22-11): carrière = de kit van je club op het niveau van je klasse (de Waddenbeker is topniveau), zonder club een neutrale trainingsset;
@@ -477,7 +400,11 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
     kc = { level, mijnSlot: online === 'gast' ? sim.mijnSlot : 0, sponsors: cs && cs.sponsors ? boardNames(cs.sponsors) : [] };
     if (!(career && career.coach)) kitOn(w, { mode: 'wedstrijd', kind, neutraal: !career });
   } catch (e) { kc = null; }
-  game = { online, sim, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: makeActors(sim, kc), marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
+  let numbers = { tammo: 10, anita: 11 };   // de rugnummers van Tammo en Tessa: uit de carrière, anders neutraal
+  try { const cs = career ? CL.getCareer() : null; if (cs && cs.started) { const mine = kitChoice(cs).number, mate = ((cs.mate && cs.mate.num) | 0) || 11; numbers = cs.char === 'anita' ? { anita: mine, tammo: mate } : { tammo: mine, anita: mate }; } } catch (e) { /* neutrale nummers */ }
+  const own = sim.mensen.find((x) => (online === 'gast' ? x.slot === sim.mijnSlot : x.slot === 0)) || sim.mensen[0];
+  const vis = createVisuals({ scene: getScene(), sim, kc, toWorld, ground: () => ground, siteA: () => site.a, fld, mijnTeam: own && own.team === 1 ? 1 : 0, F: FORMATEN[sim.formaat], PITCH, numbers, settings: { quality: getSettings().quality, reduced: reducedMotion() } });
+  game = { online, sim, vis, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: vis.actors, marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
   tvInit(w, game);
   const fl = fld();
   fl.root.visible = true; fl.bord.visible = !parkBuilt;
@@ -487,9 +414,9 @@ function launch(w, { force = false, online = null, sim = null, career = null } =
   ensureBoard(); board.show(); zetBordKop(game);
   w.companionHold = career && career.site ? { x: game.exitX, y: game.exitY, face: -Math.PI / 2 } : { x: GATE.x, y: GATE.y - 4, face: -Math.PI / 2 };
   if (online === 'gast') installeerGastKnoppen(w);
-  if (online !== 'gast') toonStartkaart(w, 'voetbal', { record: recText() });
+  if (online !== 'gast' && !viaKaart) toonStartkaart(w, 'voetbal', { record: recText() });   // via de wedstrijdkaart staan doel, record en rol daar al: geen tweede kaart over de opstelling
   ballSfx(w, 'sport_stinger');
-  if (online !== 'gast' && tessaUitleg()) w.addMessage(tessaUitleg(), 6); // de regel over het dorpsteam van Tessa (alleen tekst, alleen met de Tessa-haak)
+  if (online !== 'gast' && !viaKaart && tessaUitleg()) w.addMessage(tessaUitleg(), 6); // de regel over het dorpsteam van Tessa (alleen tekst, alleen met de Tessa-haak)
   teken(w, 0);
   return true;
 }
@@ -511,7 +438,9 @@ const ownHuman = (g) => g.sim.mensen.find((x) => (g.online === 'gast' ? x.slot =
 const mijnTeam = (g) => { const m = ownHuman(g); return m && m.team === 1 ? 1 : 0; };   // derby (#1114): een mens kan in team 1 spelen
 const eigenId = (g) => { const m = ownHuman(g); return g.online === 'gast' ? g.sim.mijnId : m && !m.weg ? m.ctl : -1; };
 
-function invoer(w) { return leesInvoer((k) => w.input.isDown(k), () => w.input.axis()); }
+// De stick draait mee met de camera (footballcam.js stickToField): omhoog is van de camera af, ook bij de tv-camera aan de zijlijn. Bij de camera langs de lengteas is dit de identiteit.
+function stickNaarVeld(g, mx, my) { const s = g && g.camFwd ? stickToField(g.camFwd, mx, my, mijnTeam(g)) : { mx, my }; return s; }
+function invoer(w) { const inv = leesInvoer((k) => w.input.isDown(k), () => w.input.axis()); const s = stickNaarVeld(game, inv.mx, inv.my); inv.mx = s.mx; inv.my = s.my; return inv; }
 
 function updateSolo(w, dt) {
   const g = game;
@@ -533,7 +462,9 @@ function ballSfx(w, key) { const b = game && game.sim && game.sim.bal ? toWorld(
 function handleEvents(w, evs) {
   const g = game;
   for (const e of evs) {
+    g.vis.event(e);
     commentaarVoor(g.com, e, comCtx(g));
+    try { arenaEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ }
     const hh = planHerhaling(g.op, e, { online: !!g.online, klok: g.sim.klok, laatste: g.lastKans });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
     if (e.type === 'schop') { const q = toWorld(e.x, e.y); pushAudioEvent(w, { kind: 'golf', sub: 'slag', strength: 0.25 + 0.5 * (e.sterkte || 0.5), x: q.x, y: q.y }); sfxEvent(w, 'football_kick', q.x, q.y); }
@@ -570,13 +501,13 @@ function gastTik(w, dt) {
   game.laadG.schot = heeft && (b & 2) ? game.laadG.schot + dt : 0;
   game.laadG.lang = heeft && (b & 128) ? game.laadG.lang + dt : 0;
   if (game.sim.fase !== game.lastFase) { // de fasewissel is het teken voor de flits en het geluid bij de gast
-    if (game.sim.fase === 'goal') { flits(); simHudPop('GOAL!', 'ui_verzameld'); }
+    if (game.sim.fase === 'goal') { flits(); simHudPop('Doelpunt!', 'ui_verzameld'); }
     game.lastFase = game.sim.fase;
   }
   const toest = guestState(game.sim);
   game.evs = guestEvents(game.gastPrev, toest);       // commentaar en regie zijn lokaal: ze lezen het verschil tussen twee momentopnamen
   game.gastPrev = toest;
-  for (const e of game.evs) commentaarVoor(game.com, e, comCtx(game));
+  for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); }
   tvRegie(w, dt);
   teken(w, dt);
   updateHud(w);
@@ -587,6 +518,7 @@ function gastTik(w, dt) {
 // Een gast stuurt zijn knoppen mee in dezelfde byte als altijd (coopnet.js zet ze om); alleen de betekenis van de bits verschilt tijdens de wedstrijd.
 function installeerGastKnoppen(w) {
   w.coopKnoppenHaak = (inp) => (game && game.online === 'gast' ? leesInvoer((k) => inp.isDown(k), () => [0, 0]).buttons : null);
+  w.coopAxisHaak = (inp) => { if (!game || game.online !== 'gast' || !inp || !inp.axis) return null; const a = inp.axis(), s = stickNaarVeld(game, a[0], a[1]); return [s.mx, s.my]; };   // de stick van de gast draait mee met zijn eigen camera
 }
 
 function updateGame(w, dt) {
@@ -595,9 +527,14 @@ function updateGame(w, dt) {
   w.minigameUntil = w.time + 0.25; // Spatie en de looptoetsen horen bij de wedstrijd (geen sprong)
   if (stopPressed(w.input)) { end(w, { quit: true }); return; }
   if (g.replay) { tikHerhaling(w, dt); return; }
-  if (w.input.wasPressed('3')) { w.input.consume('3'); const tv = leesTv(); tv.camera = nextMode(g.regie.modus); g.regie.modus = tv.camera; schrijfTv(tv); g.cam = null; w.addMessage(MODE_NAMES[tv.camera], 2.5); }
+  if (w.input.wasPressed('3')) { w.input.consume('3'); const tv = leesTv(); tv.view = nextView(g.regie.view); g.regie.view = tv.view; schrijfTv(tv); g.cam = null; w.addMessage(VIEW_NAMES[tv.view], 2.5); }   // elke speler kiest zijn eigen camera (lokaal, niets over het net)
   if (g.faseVorig !== g.sim.fase) { g.faseVorig = g.sim.fase; g.faseSinds = 0; } else g.faseSinds += dt;
-  if (!g.online && (g.sim.fase === 'intro' || g.sim.fase === 'rust' || g.sim.fase === 'eind') && magOverslaan(g.sim.fase, g.faseSinds) && (w.input.wasPressed('f') || w.input.wasPressed(' '))) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, 0.05); } // de opstelling, rustpauze of samenvatting overslaan
+  g.sindsSprong = (g.sindsSprong == null ? 9 : g.sindsSprong) + dt;
+  if (!g.online && (w.input.wasPressed('f') || w.input.wasPressed(' '))) { // de opstelling slaat naar het aftellen, het aftellen naar de aftrap, de rust en het einde meteen door (footballkickoffflow.js springNaar)
+    const fs = g.sim.fase, sprong = fs === 'intro' ? springNaar(fs, g.sim.faseT, g.faseSinds, g.sindsSprong) : null;
+    if (sprong != null) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, sprong); g.sindsSprong = 0; }
+    else if ((fs === 'rust' || fs === 'eind') && magOverslaan(fs, g.faseSinds)) { w.input.consume('f'); w.input.consume(' '); g.sim.faseT = Math.min(g.sim.faseT, 0.05); }
+  }
   if (g.career && g.career.coach) { // coachen: de tactiek onderweg met rusttijd (voetbalcoach.js); de voorkeur van het keuzescherm blijft ongemoeid
     for (const k of ['1', '2']) {
       if (!w.input.wasPressed(k)) continue;
@@ -633,14 +570,15 @@ function tvInit(w, g) {
   const sim = g.sim;
   g.com = makeCommentaar({ seed: (sim.seed | 0) + runs, teams: [sim.teams[0].kort, sim.teams[1].kort], ids: [sim.teams[0].id, sim.teams[1].id], duurHelft: sim.duurHelft, buiten: !!(g.career && g.career.site) });
   g.derby = derbyVan(sim.teams[0].id, sim.teams[1].id);
-  g.regie = makeRegie({ modus: leesTv().camera });
+  g.regie = makeRegie({ modus: leesTv().camera, view: leesTv().view, cuts: getSettings().footballCameraCuts });
   g.op = makeOpname(); g.replay = null; g.replayWacht = null; g.lastKans = -999; g.camShot = 'breed'; g.camReplay = null; g.evs = [];
-  g.tv = makeTvLayer(); g.namen = makeNamen(sim); g.pijlen = makePijlen();
+  g.tv = makeTvLayer(); g.aftel = makeCountdown(); g.telGezien = false; g.aftrapGetoond = false; g.namen = makeNamen(sim); g.pijlen = makePijlen();
   g.ondertitel = null; g.bezitPct = [50, 50]; g.bezitT = 0; g.radarT = -1; g.radarHtml = null; g.mvpGezegd = false; g.eindT = -1; g.gastPrev = guestState(sim); g.paneelCache = { fase: '', html: '' }; g.pasT = 0; g.pasId = -1;
   commentaarVoor(g.com, { type: 'aftrap', team: 0 }, { ...comCtx(g), helft: 1 });    // de commentatoren openen al tijdens de opstelling
 }
 function tvStop(g) {
   if (g.tv) g.tv.weg();
+  if (g.aftel) g.aftel.weg();
   const sc = getScene();
   for (const n of g.namen || []) { sc.remove(n.sp); n.mat.dispose(); n.tex.dispose(); }
   if (g.pijlen) for (const k of ['pas', 'schot']) { sc.remove(g.pijlen[k].g); g.pijlen[k].bar.geometry.dispose(); g.pijlen[k].kop.geometry.dispose(); g.pijlen[k].mat.dispose(); }
@@ -648,7 +586,9 @@ function tvStop(g) {
 
 // De regie: welk shot nu (op de gebeurtenissen van deze tik); een wissel is een harde snit.
 function tvRegie(w, dt) {
-  const g = game, rs = regieTik(g.regie, g.sim, g.evs || [], dt);
+  const g = game;
+  g.regie.cuts = cleanCuts(getSettings().footballCameraCuts);   // live: Instellingen kan tijdens de wedstrijd veranderen
+  const rs = regieTik(g.regie, g.sim, g.evs || [], dt);
   if (rs.cut) g.cam = null;
   g.camShot = rs.shot;
 }
@@ -674,14 +614,19 @@ function tvTik(w, dt) {
   if (sim.fase === 'eind' && g.eindT < 0) g.eindT = g.t;
   if (sim.fase === 'eind' && !g.mvpGezegd && g.t - g.eindT > 3.5 && !sim.spiegel) { g.mvpGezegd = true; const mvp = matchMvp(sim); if (mvp) commentMvp(g.com, mvp.naam); }
   let paneel = null, hint = null;
-  const cardPhase = sim.fase === 'intro' || sim.fase === 'rust' || sim.fase === 'eind' || sim.fase === 'klaar';
+  // de start: eerst de opstelling, dan 3, 2, 1 en "Aftrap!" (footballkickoffflow.js startStand); een gast ziet de opstelling en de aftrap, het aftellen volgt de klok van de host niet
+  const tel = g.online === 'gast' ? null : startStand(sim.fase, sim.faseT, g.faseSinds || 0), telNu = !!tel && tel.soort === 'tel';
+  if (telNu) g.telGezien = true;
+  if (sim.fase === 'spel') g.aftrapGetoond = true;
+  g.aftel.zet(telNu ? tel : tel && tel.soort === 'aftrap' && g.telGezien && !g.aftrapGetoond ? tel : null);
+  const cardPhase = (sim.fase === 'intro' && !telNu) || sim.fase === 'rust' || sim.fase === 'eind' || sim.fase === 'klaar';
   if (cardPhase) {
     if (g.paneelCache.fase !== sim.fase) g.paneelCache = { fase: sim.fase, html: sim.fase === 'intro' ? opstellingHtml(sim, plekTekst(g), { knop: !g.online }) : sim.fase === 'rust' ? rustHtml(sim) : eindHtml(sim) };
     paneel = g.paneelCache.html;
     hint = g.online || sim.fase === 'intro' ? null : '{F} Doorgaan';
   } else g.paneelCache = { fase: '', html: '' };
   g.radarT -= dt;
-  if (g.radarT <= 0) { g.radarT = 0.2; g.radarHtml = cardPhase || g.replay ? null : radarHtml(sim, eigenId(g)); }
+  if (g.radarT <= 0) { g.radarT = 0.2; g.radarHtml = cardPhase || telNu || g.replay ? null : radarHtml(sim, eigenId(g)); }
   g.tv.zet({ radar: g.radarHtml, paneel, hint, ondertitel: g.ondertitel && sim.fase !== 'intro' ? g.ondertitel.html : null, herhaling: !!g.replay });
 }
 
@@ -696,13 +641,18 @@ function launchReplay(w) {
 }
 function tikHerhaling(w, dt) {
   const g = game, r = g.replay, sim = g.sim;
-  r.t += dt * 0.8;
+  r.t += dt * replayRate(r.t / r.duur);   // slow-motion bij de afwerking (footballcam.js replayRate)
   if (r.t >= r.duur || (magOverslaan('herhaling', r.t) && (w.input.wasPressed('f') || w.input.wasPressed(' ') || w.input.wasPressed('enter')))) { w.input.consume('f'); w.input.consume(' '); w.input.consume('enter'); g.replay = null; g.camReplay = null; g.cam = null; return; }
-  const bw = pasFrameToe(sim, clipFrame(r.clip, r.t));
-  g.camReplay = cameraVoor(herhalingShot(r.t / r.duur), sim, -1, g.t);
-  g.replaySnit = herhalingShot(r.t / r.duur);
+  const fr = clipFrame(r.clip, r.t), fr2 = clipFrame(r.clip, r.t + 0.15), vOud = [sim.bal.vx, sim.bal.vy];
+  const bw = pasFrameToe(sim, fr);
+  sim.bal.vx = (fr2.b[0] - fr.b[0]) / 0.15; sim.bal.vy = (fr2.b[1] - fr.b[1]) / 0.15;   // de opname bewaart geen snelheid: de tv-camera heeft er een voorsprong mee
+  const snit = replaySegment(r.t / r.duur);
+  if (snit !== g.replaySnit) g.cam = null;   // een nieuwe hoek is een snit
+  g.replaySnit = snit;
+  g.camReplay = cameraVoor(snit, sim, -1, g.t, { speler: g.regie.scorer, sinds: 0, aspect: schermVerhouding() });
   teken(w, dt);
   herstelStaat(sim, bw);
+  sim.bal.vx = vOud[0]; sim.bal.vy = vOud[1];
   tvTik(w, dt);
 }
 
@@ -787,25 +737,18 @@ function tekenPijlen(g) {
 
 // --- tekenen --------------------------------------------------------------------------------------------------------------------
 
+// De draaiing van de camera uit de regie (de effecten kijken erheen); null zonder regie.
+const _cm = new THREE.Matrix4(), _cp = new THREE.Vector3(), _ca = new THREE.Vector3(), _cq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+function camQuat(co) {
+  if (!co || !co.position || !co.lookAt) return null;
+  _cm.lookAt(_cp.set(co.lookAt.x, co.lookAt.y, co.lookAt.z), _ca.set(co.position.x, co.position.y, co.position.z), _up);
+  return _cq.setFromRotationMatrix(_cm);
+}
 function teken(w, dt) {
-  const g = game, sim = g.sim, b = sim.bal;
-  sim.spelers.forEach((p, i) => {
-    const a = g.actors[i], q = toWorld(p.x, p.y);
-    a.mesh.position.set(q.x, ground, q.y);
-    a.mesh.rotation.y = p.face - Math.PI - site.a;
-    animatePersonWalk(a.mesh, p.speed || 0, dt);
-    const ud = a.mesh.userData;
-    a.mesh.rotation.z = p.duikT > 0 ? (p.duikDx || 0) * 1.15 : 0; // de keeper ligt languit (de kantelas is de wereld-z, zoals bij de penaltykeeper)
-    a.mesh.position.y = ground + (p.duikT > 0 ? 0.35 : 0);
-    if (p.tackleT > 0 || p.stun > 0) a.mesh.scale.y = 0.82; else a.mesh.scale.y = 1;
-    if (p.vier > 0 && ud && ud.qRig) overlayModularClip(a.mesh, 'Wave', (g.t * 0.7 + p.id * 0.13) % 1, 1);   // juichen: de zwaai van het pack
-    else if (p.vier > 0 && ud && ud.armL && ud.armR) { const s = Math.sin(g.t * 9 + p.id); ud.armL.rotation.z = 2.4 + s * 0.4; ud.armR.rotation.z = -2.4 - s * 0.4; }
-  });
-  const bq = toWorld(b.x, b.y);
-  const fl = fld();
-  fl.bal.position.set(bq.x, ground + (b.z || 0) + BAL_VIS, bq.y);
-  fl.schaduw.position.set(bq.x, ground + 0.07, bq.y);
-  fl.schaduw.scale.setScalar(clamp(1 - (b.z || 0) / 5, 0.4, 1));
+  const g = game, sim = g.sim;
+  const co = w.cameraOverride;
+  g.vis.drawPlayers(dt, { position: co ? co.position : null, quaternion: camQuat(co) });
+  g.vis.drawBall(dt);
   const id = eigenId(g), m = g.marks;
   if (id >= 0) {
     const p = sim.spelers[id], q = toWorld(p.x, p.y);
@@ -823,17 +766,22 @@ function teken(w, dt) {
   if (g.pijlen) tekenPijlen(g);
 }
 
+const schermVerhouding = () => (typeof window !== 'undefined' && window.innerHeight > 0 ? Math.max(1, window.innerWidth / window.innerHeight) : 16 / 9);
+
 function camera(w) {
   const g = game;
   if (!g) return;
   const sim = g.sim, id = eigenId(g);
-  // de tv-regie (voetbalregie.js) kiest het shot; het standaardshot is de camera achter je speler. De posities zijn veldcoördinaten.
+  // de tv-regie (voetbalregie.js) kiest het shot, footballcam.js rekent de stand en dempt hem kritisch (geen schokken); de posities zijn veldcoordinaten en blijven in de stadiondoos.
   const shot = g.replay ? g.replaySnit : g.camShot;
-  const extra = { ...(shot === 'viering' ? { speler: g.regie.scorer } : g.regie.extra), team1: mijnTeam(g) === 1 };   // derby (#1114): team 1 kijkt vanaf de andere kant
+  const sinds = shot === 'viering' && sim.fase === 'goal' ? 3.2 - (sim.faseT || 0) : 0;
+  const extra = { ...(shot === 'viering' ? { speler: g.regie.scorer } : g.regie.extra), team1: mijnTeam(g) === 1, aspect: schermVerhouding(), sinds, vel: leadStep(g.lead || (g.lead = makeLead()), sim.bal, g.dt || 1 / 60) };   // derby (#1114): team 1 kijkt vanaf de andere kant
   const cv = g.replay && g.camReplay ? g.camReplay : cameraVoor(shot, sim, id, g.t, extra);
+  if (!g.cam) { g.camState = makeCamState(); g.cam = true; }
+  const pose = boxPose(stepCam(g.camState, cv, g.dt || 1 / 60, shot, !g.camState.init), stadiumBox(sim));
+  g.camFwd = forwardOf(pose);
   const wp = (q) => { const t = toWorld(q.x, q.y); return { x: t.x, y: t.y, z: ground + q.z }; };
-  const c = easeCamera(g, wp(cv.pos), wp(cv.at), shot === 'speler' ? 0.1 : shot === 'breed' ? 0.06 : 0.14);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: cv.fov, cut: true };
+  w.cameraOverride = { position: wp(pose.pos), lookAt: wp(pose.at), fov: pose.fov, cut: true };
 }
 
 // --- de HUD: het bord bovenin en de strook onderin -------------------------------------------------------------------------------
@@ -883,6 +831,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   kitOff(); // de eigen kleren terug, ook bij stoppen of een afgebroken wedstrijd (voetbalkleding 22-11)
   w.voetbalGame = null;
   w.coopKnoppenHaak = null;
+  w.coopAxisHaak = null;
   w.companionHold = null;
   w.cameraOverride = null;
   w.cinematicHidePlayers = false;
@@ -892,7 +841,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   simHudTik(0, null);
   clearBubbles(w, 'voetbal');
   tvStop(g);
-  for (const a of g.actors) { getScene().remove(a.mesh); disposeObject(a.mesh); } // review 22-11 P1: skelet, persoonsteller en racket terug
+  g.vis.dispose(); // review 22-11 P1: skelet, persoonsteller en racket terug; ook de scheidsrechter, de deeltjes en de pictogrammen
   for (const mk of [g.marks.eigen, g.marks.pijl, ...g.marks.ander]) { getScene().remove(mk); mk.geometry.dispose(); }
   if (built) { built.bal.visible = false; built.schaduw.visible = false; }
   p.x = g.exitX; p.y = g.exitY; p.angle = -Math.PI / 2;
@@ -1094,7 +1043,7 @@ export const VOETBAL = {
   active: () => !!game || !!panel,
   quit: (w) => { closePanel(); end(w, { quit: true }); },
   update(dt, w) {
-    if (!game && panel) { panelTick(w); return; }
+    if (!game && panel) { panelTick(w, dt); return; }
     if (!game) return;
     if (w.pendingRespawn) { end(w, { quit: true }); return; }
     if (game.online === 'gast') return; // de gast loopt via zijn wedstrijdhaak (gastTik)

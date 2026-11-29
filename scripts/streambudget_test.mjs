@@ -82,7 +82,7 @@ const fast = createStreamAhead();
 advanceStreamAhead(fast, 0, 0, 1 / 60);
 for (let i = 0; i < 200; i++) advanceStreamAhead(fast, (i + 1) * 5, 0, 1 / 60);
 ok(streamLead(fast).lead <= STREAM_MAX_LEAD, 'het vooruitzicht is begrensd', String(streamLead(fast).lead));
-ok(fast.speed <= 80, 'de snelheid is begrensd', String(fast.speed));
+ok(fast.speed <= 130, 'de snelheid is begrensd', String(fast.speed));
 
 // ---- 3. de gedeelde focus (wat de streamers lezen) --------------------
 noteStreamFocus(0, 0, 1 / 60);

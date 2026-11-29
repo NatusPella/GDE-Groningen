@@ -32,6 +32,8 @@ ALBERT: Het bord hangt hier boven de koffieautomaat. Haar naam staat erop, met p
 TESSA: Waarom potlood? [NIEUW]
 ALBERT: Tot de papieren er zijn. Dan gaat er inkt overheen. [NIEUW]
 TAMMO: De papieren regel ik. Ik heb een map. [NIEUW]
+ALBERT: Op het formulier staat al wat jij bent: "regelaar achter de spits". [NIEUW]
+TAMMO: Dat is een functie. [NIEUW]
 ALBERT: De foto hangt ernaast. De eerste wedstrijdfoto. [NIEUW]
 TESSA: Ik kijk naar de bal. [NIEUW]
 ALBERT: Je kijkt naar Tammo. Bij het hek, met je tas. [NIEUW]

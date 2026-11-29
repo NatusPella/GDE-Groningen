@@ -24,6 +24,7 @@ import { fpHtml, leegHtml, meerHtml } from './farmpicshtml.js';
 import { vulPlaatjes, showLive, ruimLive, ruimPlaatjes } from './farmpics.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
+import { bewaarScroll, houInBeeld } from './scrollbehoud.js';
 
 const euro = (n) => `€${Math.round(n).toLocaleString('nl-NL')}`;
 const cent = (n) => `€${n.toFixed(2).replace('.', ',')}`;   // een prijs per kilo: twee decimalen met een komma
@@ -93,6 +94,7 @@ function zetCss() {
 }
 
 let gekozen = 'velden';
+let getekendOnderdeel = null; // het onderdeel van de vorige tekenbeurt: zelfde onderdeel houdt de scrollstand, een ander begint bovenaan
 let gast = false; // samen spelen: de klussen op het land (de trekker) doe je in je eigen spel (#429)
 let melding = '';
 const bars = new Map();
@@ -498,6 +500,9 @@ export function renderBoerderijPanel(el, world, sluit = null) {
   // De sfeernaam staat al in de band; hier alleen de chip en het geld.
   let kader = ''; try { kader = frameHtml(frameView(world)); } catch (e) { /* het kader is een extra; de boerderij werkt ook zonder */ }
   const restore = keepFocus(el);
+  const oudPane = el.querySelector && el.querySelector('.bd-pane');
+  const herstelScroll = bewaarScroll(oudPane, getekendOnderdeel === gekozen);
+  getekendOnderdeel = gekozen;
   el.innerHTML = kader + `<div class="bd-seg-rij"><nav class="ds-z-segment ds-z-segment--klein" role="radiogroup" aria-label="Boerderij">${tabs}</nav></div>` +
     (['velden', 'team', 'machines', 'erf', 'kas'].includes(gekozen) ? '' : dagKaart()) +
     `<div class="m-main bd-main"><aside class="m-pane pa-pane bd-pane" aria-live="polite">${detail(b, geld)}</aside></div>`;
@@ -505,7 +510,11 @@ export function renderBoerderijPanel(el, world, sluit = null) {
   vulPlaatjes(el);
   const liveVak = el.querySelector && el.querySelector('.bd-live');
   if (liveVak && liveVak.dataset) showLive(liveVak, liveVak.dataset.fpStart); else ruimLive();
+  const nieuwPane = el.querySelector && el.querySelector('.bd-pane');
+  herstelScroll(nieuwPane);
   restore();
+  // de selectie blijft in beeld: een focus die op een buur terechtkwam, scrolt alleen het paneel, nooit het menublad
+  if (nieuwPane && typeof document !== 'undefined' && document.activeElement && nieuwPane.contains(document.activeElement)) houInBeeld(nieuwPane, document.activeElement);
   if (!el.dataset.bound) {
     el.dataset.bound = '1';
     const opnieuw = () => renderBoerderijPanel(el, wereld, actueelSluit);
@@ -563,6 +572,8 @@ export function renderBoerderijPanel(el, world, sluit = null) {
       gekozen = o.dataset.bd; melding = '';
       for (const bt of el.querySelectorAll('[data-bd]')) { const aan = bt.dataset.bd === gekozen; bt.classList.toggle('sel', aan); bt.setAttribute('aria-checked', String(aan)); }
       el.querySelector('.bd-pane').innerHTML = detail(getBoerderij(), (wereld && wereld.money) || 0);
+      el.querySelector('.bd-pane').scrollTop = 0; // ander onderdeel: bovenaan beginnen
+      getekendOnderdeel = gekozen;
       vulPlaatjes(el);
       const liveVak2 = el.querySelector && el.querySelector('.bd-live');
       if (liveVak2 && liveVak2.dataset) showLive(liveVak2, liveVak2.dataset.fpStart); else ruimLive();

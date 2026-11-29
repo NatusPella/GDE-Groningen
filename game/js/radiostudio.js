@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { buildPersonMesh, releasePersonGeometry } from './models3d_people.js';
 import { RIKUS_LOOK } from './storycast.js';
 import { adoptSetLight } from './setlights.js';
+import { attachHeadphones } from './headphones.js';
 
 // The Radio Nachtstreek studio where Rikus (the narrator) tells the story:
 // a small closed room built high above the city (like the intro's vitrine
@@ -61,22 +62,6 @@ function box(group, w, h, d, x, y, z, m) {
   return o;
 }
 
-function addHeadphones(person) {
-  const head = person.userData.head;
-  if (!head) return;
-  const m = mat(0x1b1d22);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.014, 6, 18, Math.PI), m);
-  band.rotation.y = Math.PI / 2;
-  band.position.y = 0.2;
-  head.add(band);
-  for (const s of [-1, 1]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.035, 12), mat(0x2a2d34));
-    cup.rotation.x = Math.PI / 2;
-    cup.position.set(0, 0.19, s * 0.125);
-    head.add(cup);
-  }
-}
-
 export function buildRadioStudio(x = 0, y = 0) {
   const group = new THREE.Group();
   const at = { x, y, z: SKY_Z };
@@ -133,7 +118,7 @@ export function buildRadioStudio(x = 0, y = 0) {
   // Rikus
   const rikus = buildPersonMesh(RIKUS_LOOK.shirt, RIKUS_LOOK.skin, RIKUS_LOOK);
   rikus.position.set(0, 0, 0.25);
-  addHeadphones(rikus);
+  attachHeadphones(rikus); // measured on his head: the set sits on the ears for every rig, hair and hat
   group.add(rikus);
 
   const ud = rikus.userData;
@@ -168,6 +153,7 @@ export function buildRadioStudio(x = 0, y = 0) {
     // shared body geometry gets its ref back (#796)
     group.remove(rikus);
     rikus.traverse((o) => {
+      if (o.name && o.name.startsWith('headphones') && o.geometry) o.geometry.dispose(); // the set's own meshes (materials are shared)
       if (!o.isSkinnedMesh) return;
       releasePersonGeometry(o);
       if (o.skeleton) o.skeleton.dispose();

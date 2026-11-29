@@ -21,7 +21,7 @@ export const WEAR_REGISTER = {
     norm: { tris: [160, 900], kleuren: 5, eisen: ['reflecterende band om beide bovenarmen', 'koppel om de heup met tasjes en holster', 'epauletten op beide schouders', 'embleem op de linkerborst', 'naamplaatje op de rechterborst'] },
   },
   bril: { nl: 'Bril', slot: 'hoofd', params: true, norm: { tris: [40, 220], kleuren: 1, eisen: ['monturen om beide ogen, voorop het gezicht', 'brug tussen de glazen', 'pootjes naar de oren', 'zonnebril: donkere glazen'] } },
-  sjaal: { nl: 'Sjaal', slot: 'romp', params: true, norm: { tris: [30, 180], kleuren: 1, eisen: ['band om de nek op het lijf', 'slip over de borst'] } },
+  sjaal: { nl: 'Sjaal', slot: 'romp', params: true, norm: { tris: [30, 330], kleuren: 1, eisen: ['band om de nek op het lijf', 'slip over de borst', 'gestreept in twee kleuren (stadssjaal) met p.stripe'] } },
   rugzak: { nl: 'Rugzak', slot: 'romp', params: true, norm: { tris: [40, 200], kleuren: 2, eisen: ['bak op de rug', 'schouderbanden over beide schouders'] } },
   schoudertas: { nl: 'Schoudertas', slot: 'romp', params: true, norm: { tris: [40, 200], kleuren: 2, eisen: ['tas op de heup', 'band schuin over de borst'] } },
   baard: { nl: 'Baard of snor', slot: 'hoofd', params: true, norm: { tris: [20, 160], kleuren: 1, eisen: ['snor boven de mond', 'baard rond kin en kaken', 'kleur van het haar'] } },
@@ -264,13 +264,19 @@ function bril(ctx, p) {
   box(B, [f.eyes[0].x + 0.006, my + 0.005, zm], [t, t, Math.max(0.004, gap)], AX3, DARK, h);
   return B;
 }
-// sjaal: een band om de nek met een slip over de borst; kleur uit p.color
+// sjaal: een band om de nek met een slip over de borst; kleur uit p.color. Met p.stripe (tweede kleur) en p.stripes (3 tot 5) is de sjaal
+// gestreept (de stadssjaal, fansjaal.js): dezelfde vorm in dwarsstroken, nog steeds een deel van het lijf-mesh (geen extra draw call)
 function sjaal(ctx, p) {
   const B = builder(), nk = ctx.bone('Neck'), c = [nk.p[0], nk.p[1] + 0.015, nk.p[2]], color = p && Number.isFinite(p.color) ? p.color : 0x7a2e2e;
+  const stripe = p && Number.isFinite(p.stripe) ? p.stripe : null, n = stripe == null ? 1 : Math.max(2, Math.min(5, Math.floor(p.stripes) || 3));
   const radii = ctx.profile(c, [0, 1, 0], 12, ['hoofd', 'romp'], ['Neck', 'Head', 'Chest']).map((r) => Math.min(r, 0.1));
-  band(B, c, [0, 1, 0], radii, 0.085, 0.004, 0.03, color, nk.i);
+  const w = 0.085, sw = w / (stripe == null ? 1 : 3);   // de band om de nek: drie stroken (kleur, streep, kleur)
+  if (stripe == null) band(B, c, [0, 1, 0], radii, w, 0.004, 0.03, color, nk.i);
+  else for (let k = 0; k < 3; k++) band(B, [c[0], c[1] + (k - 1) * sw, c[2]], [0, 1, 0], radii, sw, 0.004, 0.03, k === 1 ? stripe : color, nk.i);
   const ch = ctx.bone('Chest'), front = ctx.surface([ch.p[0] - 0.1, ch.p[1] + 0.07, ch.p[2]], [1, 0, 0], ['romp']);
-  box(B, [front[0] + 0.012, ch.p[1], ch.p[2] + 0.03], [0.012, 0.13, 0.035], AX3, color, ch.i);
+  const len = p && p.long === false ? 0.08 : 0.13;   // de slip: lang over de borst of een kort sjaaltje
+  const top = ch.p[1] + len, seg = (len * 2) / n;
+  for (let k = 0; k < n; k++) box(B, [front[0] + 0.012, top - seg * (k + 0.5), ch.p[2] + 0.03], [0.012, seg / 2, 0.035], AX3, stripe != null && k % 2 === 1 ? stripe : color, ch.i);
   return B;
 }
 // rugzak: een bak op de rug met twee schouderbanden; kleur uit p.color

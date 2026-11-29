@@ -5,7 +5,8 @@ import { hoofdspeler } from './players.js';
 // de lijm met de scene. Meldt zich in main.js als kind. Alleen verzonnen namen komen in beeld.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene } from './scene3d.js';
-import { signFor, signColors, SIGN_PX } from './shopsign.js';
+import { signFor } from './shopsign.js';
+import { signCanvas } from './shopsigncanvas.js';
 import { signSpecFor } from './bezitinterior.js'; // een sponsorpand van het voetbal draagt de naam van zijn sponsor, ook zonder winkelpui
 
 const REACH = 42;         // m: borden van panden verder weg zijn niet nodig
@@ -22,21 +23,7 @@ function texFor(text, hex, cw = 512) {
   const key = text + '|' + hex + '|' + cw;
   let t = textures.get(key);
   if (t) { textures.delete(key); textures.set(key, t); return t; }
-  const col = signColors(hex);
-  const c = document.createElement('canvas');
-  const ch = SIGN_PX;
-  c.width = cw; c.height = ch;
-  const g = c.getContext('2d');
-  g.fillStyle = col.bg;
-  g.fillRect(0, 0, cw, ch);
-  g.strokeStyle = col.accent;
-  g.lineWidth = 3;
-  g.strokeRect(4, 4, cw - 8, ch - 8);
-  g.fillStyle = col.fg;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.font = "bold 50px 'Bebas Neue','Arial Narrow',Arial,sans-serif";
-  g.fillText(text.toUpperCase(), cw / 2, 43, cw - 32);
+  const c = signCanvas(text, hex, cw);
   t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

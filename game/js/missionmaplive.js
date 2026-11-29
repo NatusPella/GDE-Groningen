@@ -2,6 +2,7 @@
 // mission from the modules that own it, hands the snapshot to missionmap.js
 // and keeps the result for the frame, so the minimap and the full map ask
 // once. Thin on purpose; the rules are in missionmap.js (tested).
+import { TIPS, tipOnce } from './policetips.js';
 import { buildMissionLayer, layerNotices, escapeSpot, heliZones } from './missionmap.js';
 import { getHelipads } from './heliflight.js';
 import { wantedPhase } from './wantedstate.js';
@@ -12,7 +13,9 @@ import { getKartMapState } from './kartbaan.js';
 import { getUserWaypoint } from './routing.js';
 import { getGaragesForRender } from './garages.js';
 import { showCard } from './hudcards.js';
-import { bridgesAhead } from './boatahead.js';
+import { bridgesAhead, movableBridgeMarks } from './boatahead.js';
+import { getMovableBridges, secondsToOpen } from './movablebridges.js';
+import { getSharedNet, nearestOnNet } from './vaarnet.js';
 import { getServiceMapState } from './machinist.js';
 import { clearanceOver, waterAt, airDraftOf } from './waterlevels.js';
 import { hoofdspeler } from './players.js';
@@ -52,7 +55,13 @@ function snapshot(world) {
   const boat = p.inVehicle && p.inVehicle.isBoat ? p.inVehicle : null;
   if (boat) {
     const level = (w) => (w ? w.level : undefined);
-    s.boat = { airDraught: airDraftOf(boat), bridges: bridgesAhead(boat, (x, y) => clearanceOver(world.map, x, y, level(waterAt(world.map, x, y)))) };
+    const movable = getMovableBridges();
+    // a bridge deck (movable or not) under the boat's heading is one list: the movable ones go to their own icon, the fixed ones are only a warning when too low
+    const fixed = bridgesAhead(boat, (x, y) => clearanceOver(world.map, x, y, level(waterAt(world.map, x, y)))).filter((q) => !movable.some((m) => Math.hypot(m.x - q.x, m.y - q.y) < m.len / 2 + 25));
+    // movable bridges that lie on a sailing route (the vaarnet) get the icon, not every one in range
+    const net = getSharedNet();
+    const onRoute = (m) => { if (!net) return true; if (m._onRoute === undefined) m._onRoute = !!nearestOnNet(net, m.x, m.y, 60); return m._onRoute; };
+    s.boat = { airDraught: airDraftOf(boat), x: boat.x, y: boat.y, bridges: fixed, movable: movableBridgeMarks(movable, boat, { onRoute, secondsToOpen }) };
   }
   const train = getServiceMapState(world);
   if (train) s.train = train;
@@ -89,10 +98,16 @@ export function getMissionLayer(world) {
   return layer;
 }
 
+// De uitleg op de politiekaart ("Blijf uit het rode zoekgebied") één keer per speler; daarna blijft de titel (de status) over.
+function wantedBody(c) {
+  if (!/^mm-wanted-/.test(c.key || '')) return c.body;
+  return tipOnce(/^mm-wanted-zoeken/.test(c.key) ? TIPS.kaartZoek : TIPS.kaartAchter, c.body);
+}
+
 // Once a frame from one place (the minimap): the notices of a layer change.
 export function updateMissionNotices(world, layer) {
   const id = world.mission && world.mission.phase === 'active' ? world.mission.index : null;
   if (id !== seenMission) { seenMission = id; seen = new Set(); }
-  for (const c of layerNotices(prevLayer, layer, hoofdspeler(world), seen)) showCard(world, { kind: c.kind, title: c.title, body: c.body, key: c.key, voice: false });
+  for (const c of layerNotices(prevLayer, layer, hoofdspeler(world), seen)) showCard(world, { kind: c.kind, title: c.title, body: wantedBody(c), key: c.key, voice: false });
   prevLayer = layer;
 }

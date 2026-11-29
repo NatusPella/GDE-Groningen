@@ -60,6 +60,8 @@ export const BEDIENING = '{W} en {S} gas · {A} en {D} rollen · {ARROWUP}/{SPAC
 export const BEDIENING_PAD = 'Linkerstick rollen en gas · A of RT omhoog · B of LT omlaag · LB kleppen · X landingsgestel';
 // #632: het instaptip blijft binnen het kaartbudget; de lange uitleg staat in Besturing > Hulp.
 export const UITLEG_INSTAPPEN = 'Gas: {W}. Stijgen: {SPACE}. Rollen: {A}/{D}. Kleppen: {K}. Gestel: {G}. Landen: zacht.';
+// Ontspannen en Standaard (planeassist.js): kleppen, gestel en landing regelt de kist zelf.
+export const UITLEG_ONTSPANNEN = 'Gas: {W}. Bochten: {A}/{D}. Neus omhoog: {SPACE}, omlaag: {CTRL}. De rest regelt de kist zelf.';
 export const BEDIENING_KORT = '{W}/{S} gas · {A}/{D} rollen · {Q}/{E} roer · {K} kleppen · {G} landingsgestel';
 
 // --- het paneel ------------------------------------------------------------------------------------------------------------

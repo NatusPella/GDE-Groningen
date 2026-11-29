@@ -29,7 +29,9 @@ export const SCREENS = Object.freeze({
   hoofdmenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG('afsluiten')] },
   pauzemenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG('verder'), A('extra', 'E', 'volgend tabblad')] },
   keuzekaart: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG()] },
-  loopbaankeuze: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG()] },
+  // de keuzekaart (career_choice_ui.js): 1/2/3 kiest direct, Esc of B is Later beslissen; het Overzicht (career_hub.js): A op Verdiep, B terug naar het menu
+  loopbaankeuze: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG('later beslissen'), A('extra', '1', 'verder')] },
+  loopbaanoverzicht: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('verdiepen'), TERUG('terug')] },
   dialoog: { ctx: 'foot', touchCtx: 'foot', actions: [A('confirm', 'E', 'verder')] },
   kaart: { ctx: 'menu', touchCtx: 'menu', actions: [A('confirm', 'ENTER', 'bestemming'), TERUG('sluiten'), A('extra', 'WHEEL', 'zoomen')] },
   winkel: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kopen'), TERUG('sluiten'), A('extra', 'E', 'volgende afdeling')] },
@@ -40,8 +42,29 @@ export const SCREENS = Object.freeze({
   missie: { ctx: 'foot', touchCtx: 'foot', actions: [A('confirm', 'E', 'gebruiken'), A('extra', 'M', 'kaart')] },
   missieoverslaan: { ctx: 'foot', touchCtx: 'foot', actions: [A('skip', 'O', 'missie overslaan (twee keer)')] },
   minigame: { ctx: 'minigame', touchCtx: 'minigame', actions: [A('back', 'BACKSPACE', 'stoppen'), A('confirm', 'SPATIE', 'doen')] },
+  // het vliegtuig (29-11, ontspannen modus): gas en bochten op de linkerstick, neus op en neer op de knoppen; kleppen en gestel
+  // regelt de kist zelf. Skip is hier de uitleg van de eerste vlucht (planeassist.js).
+  vliegen: { ctx: 'plane', touchCtx: 'plane', actions: [A('extra', 'WASD', 'gas en bochten'), A('extra', 'SPATIE', 'neus omhoog'), A('extra', 'CTRL', 'neus omlaag'), A('extra', 'SHIFT', 'remmen op de baan'), A('info', 'BACKSPACE', 'uitleg overslaan')] },
+  // de machinist-cabine (29-11, melding eigenaar: de besturing wisselde steeds): dezelfde acht acties op elke invoersoort, in één vaste
+  // situatie ('train') tot uitstappen (controlsituation.js). Uitstappen is bevestigen, de dienst stoppen is terug.
+  treinrit: { ctx: 'train', touchCtx: 'train', actions: [A('extra', 'W', 'gas'), A('extra', 'S', 'rem'), A('extra', 'SPATIE', 'noodrem'), A('extra', 'K', 'waak'), A('extra', 'O', 'deuren'), A('extra', 'H', 'claxon'), A('confirm', 'E', 'uitstappen')] },
+  // voetbal in de Euroborg (29-11, melding eigenaar: de controls wisselden steeds tussen pad en toetsenbord): één vaste situatie ('voetbal') tot het eindsignaal
+  voetbal: { ctx: 'voetbal', touchCtx: 'voetbal', actions: [A('extra', 'SPATIE', 'schiet'), A('extra', 'F', 'pass'), A('extra', 'E', 'lang'), A('extra', 'CTRL', 'tackle'), A('extra', 'SHIFT', 'sprint'), A('extra', 'Q', 'wissel'), A('back', 'BACKSPACE', 'stop')] },
   samenvraag: { ctx: 'coopvraag', touchCtx: 'coopvraag', actions: [A('confirm', 'J', 'ja'), A('back', 'N', 'nee')] },
   eindkaart: { ctx: 'menu', touchCtx: 'menu', actions: [OK('verder')] },
+  // controller-audit 29-11 (scripts/qa/controller_dom_audit.mjs): de overige menu's en schermen met een eigen bedieningsregel
+  instellingen: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG(), A('extra', 'E', 'volgend tabblad')] },
+  technischeinfo: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kopiëren'), TERUG()] },
+  downloadmenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen'), TERUG('sluiten')] },
+  meldlink: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('melden'), TERUG()] },
+  prestaties: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG(), A('extra', 'E', 'volgend tabblad')] },
+  loket: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('bevestigen'), TERUG('sluiten')] },
+  clubscherm: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK(), TERUG()] },
+  outfit: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('aantrekken'), TERUG('sluiten'), A('extra', 'E', 'volgende rubriek')] },
+  sessielijst: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('meedoen'), TERUG()] },
+  dialoogkeuze: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('kiezen')] },
+  reispopup: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('reizen'), TERUG('annuleren')] },
+  minigamemenu: { ctx: 'menu', touchCtx: 'menu', actions: [KIES, OK('starten'), TERUG('stoppen')] },
 });
 
 // Wat de speler van één actie ziet: { kind: 'key'|'pad'|'wheel'|'touch'|'text', glyph, label }.

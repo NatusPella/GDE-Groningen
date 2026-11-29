@@ -3299,6 +3299,19 @@ export function boatHullProfile(kind, L, W) {
   return p;
 }
 
+// Half-width of the hull at local x (0 outside the hull); the wake foam keeps out of it (boatwakemask.js).
+export function boatHullHalfWidth(kind, L, W, x) {
+  const key = 'hw|' + kind + '|' + L + '|' + W;
+  let st = hullProfiles.get(key);
+  if (!st) {
+    const S = HULL_SHAPES[kind];
+    st = S ? hullStations(L, W, S) : [{ x: -L / 2, hw: W / 2 }, { x: L / 2, hw: W / 2 }];
+    hullProfiles.set(key, st);
+  }
+  if (x < st[0].x - 1e-6 || x > st[st.length - 1].x + 1e-6) return 0;
+  return hullAt(st, x).hw;
+}
+
 function hullStations(L, W, S) {
   const hl = L / 2;
   return S.ts.map((t) => {
@@ -3957,7 +3970,36 @@ export function stuurOverlay(spec) {
 // vooruit gingen (#436).
 // No-op for meshes without userData.wheels (boats).
 const SPIN_STEP = 0.5;
-const MAX_STEER_ANGLE = 0.5;
+const MAX_STEER_ANGLE = 0.5; // 29 graden volle uitslag bij stilstand
+const STEER_FADE_SPEED = 25; // m/s: vanaf hier is de uitslag op zijn kleinst
+const STEER_FADE = 0.55; // aandeel van de uitslag dat bij die snelheid wegvalt (een auto op 90 km/u stuurt met kleine hoeken)
+
+// De hoek (rad, om de verticale as van het voorwiel) bij een stuurstand -1..1 en een snelheid in m/s. Positief stuur = naar
+// rechts: de romp draait met -angle om y, dus het wiel draait de andere kant op in zijn eigen stelsel. max: de volle uitslag van
+// dit model (userData.steerMax; een motorfiets stuurt met een kleinere hoek dan een auto).
+export function wheelSteerAngle(steer, speed = 0, max = MAX_STEER_ANGLE) {
+  const s = Math.max(-1, Math.min(1, Number.isFinite(steer) ? steer : 0));
+  const f = 1 - STEER_FADE * Math.min(1, Math.abs(Number.isFinite(speed) ? speed : 0) / STEER_FADE_SPEED);
+  return -s * max * f;
+}
+
+// Welke wielen sturen, als het model dat niet zelf al zei (userData.frontWheels): het vierwielige voertuig met zijn voorste as
+// (grootste x; de maaidorser stuurt met de kleine achterwielen), de motorfiets en de bakfiets met hun voorwiel. De gewone fiets,
+// step en brommer krijgen hun voorwiel van voertuigbediening.js (daar draait de stuurstang mee), niet hier.
+function zetStuurwielen(group, v) {
+  const ud = group.userData, wl = ud.wheels;
+  if (ud.frontWheels || !wl || wl.length < 2 || !v || !v.model) return;
+  const m = v.model;
+  if (v.isBike && !m.cargo) return;
+  if (v.isScooter && !m.motorbike && !m.geared) return;
+  const maxX = Math.max(...wl.map((w) => w.position.x)), minX = Math.min(...wl.map((w) => w.position.x));
+  const achter = m.name === 'maaidorser';
+  const fw = wl.filter((w) => Math.abs(w.position.x - (achter ? minX : maxX)) < 0.05);
+  if (!fw.length || fw.length === wl.length) return;
+  ud.frontWheels = fw;
+  if (v.isBike || v.isScooter) ud.steerMax = 0.3; // het wiel draait los van een vaste voorvork: kleiner dan een autowiel
+}
+
 export function updateVehicleWheelSpin(mesh, speed, dt, steer = 0) {
   const ud = mesh.userData;
   const wheels = ud.wheels;
@@ -3974,7 +4016,7 @@ export function updateVehicleWheelSpin(mesh, speed, dt, steer = 0) {
   }
   const fw = ud.frontWheels;
   if (fw) {
-    const a = -steer * MAX_STEER_ANGLE;
+    const a = wheelSteerAngle(steer, speed, ud.steerMax || MAX_STEER_ANGLE);
     for (const w of fw) {
       if (w.rotation.order !== 'YZX') w.rotation.order = 'YZX';
       w.rotation.y += (a - w.rotation.y) * Math.min(1, dt * 14);
@@ -4070,6 +4112,7 @@ const meshRegistry = new Map();
 
 export function buildVehicleMesh(v) {
   const group = buildVehicleMeshFor(v);
+  zetStuurwielen(group, v);
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
   group.userData.vehicleId = v.id;
   group.userData.builtAt = performance.now();

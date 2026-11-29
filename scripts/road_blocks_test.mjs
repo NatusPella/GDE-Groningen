@@ -47,6 +47,14 @@ ok(misplacedBuilding(bm, { pts: sq(0, 3.4, 4, 2.4), type: 'yes' }) === 'weg', 'k
 ok(misplacedBuilding(bm, { pts: sq(0, 6.5, 4, 3), type: 'yes' }) === null, 'klein gebouw naast de weg blijft');
 ok(misplacedBuilding(bm, { pts: sq(0, 6.3, 12, 8), type: 'house' }) === null, 'een huis van 96 m2 met een hoek op de weg blijft');
 ok(misplacedBuilding(bm, { pts: sq(0, 3.4, 4, 2.4), type: 'yes', name: 'Pomphuis' }) === null, 'een benoemd gebouw blijft');
+// 6b. een huis (tot 150 m2) met een vijfde of meer van zijn grondvlak op de rijbaan vervalt (Stadskanaal 29-11: vierkant huis midden op de weg); met doorgang of naam blijft het
+ok(misplacedBuilding(bm, { pts: sq(0, 3.5, 8, 8), type: 'house' }) === 'weg', 'een huis van 64 m2 half op de weg vervalt');
+ok(misplacedBuilding(bm, { pts: sq(0, 3.5, 8, 8), type: 'house', passages: [{}] }) === null, 'een huis met een doorgang blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 3.5, 8, 8), type: 'house', name: 'Dorpshuis' }) === null, 'een benoemd huis blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 6, 10, 8), type: 'house' }) === null, 'een rijtjeshuis met zijn voorgevel op de rand van de straat (12% van het vlak) blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 7.8, 20, 12), type: 'retail' }) === null, 'een pand boven 150 m2 met 10% op de weg blijft');
+ok(misplacedBuilding(bm, { pts: sq(0, 2, 20, 12), type: 'industrial' }) === 'weg', 'een pand boven 150 m2 met de helft op de weg vervalt');
+ok(misplacedBuilding(bm, { pts: sq(0, 2, 20, 12), type: 'industrial', passages: [{}] }) === null, 'een groot pand met een doorgang blijft');
 
 // 7. de echte wereld: geen rekwisiet, kitonderdeel, landmark of klein gebouw op de rijbaan (Delfzijl en de provincie)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,6 +67,14 @@ else {
   ok((R.total.townProps || 0) >= 100, `er zijn rekwisieten opgelost (${R.total.townProps})`);
   const delfzijl = (R.rows.townPropsOnRoad || []).filter((r) => B.inWindow(r.x, r.y));
   ok(delfzijl.length === 0, 'Delfzijl: geen container op de weg');
+  // elk gebouw van elke grootte: niets zonder naam of doorgang met meer dan 30% van het grondvlak op de rijbaan (provincie en Stadskanaal)
+  const G = await import('./world/building_road_overlap_audit.mjs');
+  const O = G.runOverlap(out);
+  const dik = O.rows.filter((r) => !r.allowed && r.share > G.SEVERE_SHARE);
+  ok(dik.length === 0, `gebouwen met > 30% op de rijbaan: ${dik.length} ${JSON.stringify(dik.slice(0, 3))}`);
+  const sk = O.rows.filter((r) => r.x >= G.STADSKANAAL_WINDOW[0] && r.x <= G.STADSKANAAL_WINDOW[2] && r.y >= G.STADSKANAAL_WINDOW[1] && r.y <= G.STADSKANAAL_WINDOW[3] && !r.allowed && r.area <= 150 && r.share >= 0.2);
+  ok(sk.length === 0, `Stadskanaal: geen huis of schuur (tot 150 m2) met 20% of meer op de rijbaan: ${JSON.stringify(sk.slice(0, 3))}`);
+  ok(O.bad.length <= 150, `gebouwen met > 15 m2 of > 30% op de rijbaan zonder naam of doorgang (rapport, plafond 150): ${O.bad.length}`);
 }
 if (fails) { console.log(fails + ' mislukt'); process.exit(1); }
 console.log('road_blocks_test: ok');

@@ -71,6 +71,7 @@
     "groepwarp",
     "metgezelregels",
     "stepdoel",
+    "waitstep",
     "samenposten",
     "careerbeats*",
     "careertour*",
@@ -81,6 +82,8 @@
     "unlockgate*",
     "storymultiplayer",
     "fatbikedodge",
+    "fatbikeplanner",
+    "fatbikerider",
     "chaserlook",
     "airstory"
    ],
@@ -145,6 +148,7 @@
     "storybridge*",
     "storymilestones",
     "storyromance",
+    "romancepace",
     "unlockgate"
    ],
    "eigenaar": "speler",
@@ -154,6 +158,7 @@
    "test": [
     "scripts/unlockgate_test.mjs",
     "scripts/storybridge_test.mjs",
+    "scripts/romance_pace_test.mjs",
     "scripts/samen_sweep_test.mjs"
    ],
    "regel": {
@@ -400,10 +405,13 @@
    "modules": [
     "loopbaan*",
     "career_choice*",
+    "career_hub",
+    "career_early",
     "careermodel",
     "gebieden*",
     "gebiedtoestand",
     "prestige",
+    "career_chains*",
     "streekuitdaging*",
     "careertimeline",
     "vervoer",
@@ -528,7 +536,8 @@
     "jellebaas",
     "chaintrucks*",
     "sponsorpanden",
-    "parcelcare"
+    "parcelcare",
+    "parceloutline"
    ],
    "eigenaar": "speler",
    "gast": "Eigen bezit in de eigen progress; medespelers zien jouw percelen als gekleurde omtrek met naam (ID-verzameling); een gast kan op andermans perceel meewerken voor loon.",
@@ -626,9 +635,23 @@
     "voetbalextrarules",
     "voetbalpresentatie",
     "voetbalregie",
+    "footballcam",
     "voetbaltvlayer",
+    "footballkickoff*",
     "voetbalpubliek",
-    "voetbalfiguren"
+    "voetbalfiguren",
+    "arenacrowd",
+    "arenacrowd3d",
+    "arenalive",
+    "footballroster",
+    "footballpose*",
+    "footballball*",
+    "footballpitch*",
+    "footballfx*",
+    "footballmarks3d",
+    "footballhud",
+    "footballquality",
+    "footballscene"
    ],
    "eigenaar": "wedstrijd",
    "gast": "E bij de spelerspoort: Meedoen? J of N; elf tegen elf met twee tot vier mensen; snapshot van 64 getallen.",
@@ -636,9 +659,12 @@
    "wegval": "De computer neemt over; wie wegvalt telt niet mee.",
    "test": [
     "scripts/coopwedstrijd_voetbal_test.mjs",
+    "scripts/footballcam_test.mjs",
     "scripts/voetbal_rook_test.mjs",
     "scripts/voetbal_shirt_test.mjs",
     "scripts/voetbal_publiek_test.mjs",
+    "scripts/arena_crowd_test.mjs",
+    "scripts/arena_sound_test.mjs",
     "scripts/coop/samenwedstrijd_tcp_test.mjs"
    ],
    "regel": {
@@ -1092,6 +1118,27 @@
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "## Live treinen op het vertrekbord (21-11, #1085)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "luchtverkeer-ambient",
+   "naam": "Ambient luchtverkeer (kisten bij Eelde, jets, zweefvliegtuigen)",
+   "groep": "Wereld",
+   "modules": [
+    "ambientaircraft*"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Een gast ziet dezelfde toestellen op dezelfde plek: de vluchten volgen vast uit de spelklok, er gaat geen bericht over het netwerk.",
+   "beloning": "Geen beloning en geen voortgang: alleen sfeer.",
+   "wegval": "Niets om te herstellen: alles volgt uit de klok, een gast die later aansluit ziet meteen de juiste stand.",
+   "test": [
+    "scripts/ambient_aircraft_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Ambient luchtverkeer (29-11)"
    },
    "status": "OK",
    "prio": "-"
@@ -1908,6 +1955,38 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "chaptermilestones",
+   "reden": "Mijlpalen per hoofdstuk (29-11, #1392): pure data en een lezer (hoofdstuk, mijlpaalstap, tekst uit de bijbel) voor een test op het ritme van het verhaal. Geen wereldstate, geen save en geen netwerkbericht; elke speler heeft zijn eigen voortgang (#429) en een gast ziet er niets van."
+  },
+  {
+   "glob": "mapiconhit",
+   "reden": "Kaart-hover en snap (29-11): pure hit-test van de kaarticonen op het scherm van dit apparaat (muis, vinger, controllerkruis). Geen wereldstate, geen save en geen netwerkbericht; een gast ziet er niets van en elke speler heeft zijn eigen cursor."
+  },
+  {
+   "glob": "controlsituation",
+   "reden": "Treinbediening (29-11): pure ontdendering van de lokale besturingssituatie en invoerbron van dit apparaat; geen wereldstate en geen netwerkbericht, een gast ziet er niets van."
+  },
+  {
+   "glob": "flightview",
+   "reden": "Hoog vliegen (29-11): mist, bereik van de verre laag, far-plane en tegelstraal volgen de hoogte van de camera van dit apparaat. Puur lokaal beeld; geen state in een save en geen netwerkbericht. Elke speler ziet zijn eigen vlucht."
+  },
+  {
+   "glob": "fansjaal",
+   "reden": "Groen-witte sjaals voor voorbijgangers op wedstrijddagen (29-11): puur beeld. De kans volgt uit het zaad van de voorbijganger, de kalenderdag, het uur en de plek (geen Math.random, geen netwerk), dus host en gast rekenen hetzelfde uit en er gaat niets over het net. Geen state in een save; wie wegvalt of later aansluit ziet gewoon de huidige dag."
+  },
+  {
+   "glob": "aircraftlights",
+   "reden": "Vliegtuiglichten (29-11): pure regels, lokaal afgeleid uit wat het voertuig al heeft (bezet, gas, rotor, hoogte, snelheid, schadezones, nacht). Een gast ziet dezelfde lichten op het toestel van een ander zonder nieuw bericht; niets in een save."
+  },
+  {
+   "glob": "aircraftlights3d",
+   "reden": "Tekent de vliegtuiglichten als sprites op het model van elk toestel in de eigen scène; geen state, geen net."
+  },
+  {
+   "glob": "aircraftlightctl",
+   "reden": "De L-toets en het lampje op de HUD van de eigen vlucht (hoofdspeler); de handmatige landingslichtstand is lokaal en wordt niet gedeeld, de automatische regel wel (lokaal afgeleid)."
+  },
+  {
    "glob": "atc",
    "reden": "Luchtverkeersleiding (29-11): de toren praat alleen met de speler van dit apparaat tijdens zijn eigen vlucht (hoofdspeler), als gesproken regel of ondertitel. Geen state in een save, geen netwerkbericht; elke vliegende speler hoort zijn eigen toren. De heli- en vliegtuigmissie van de opener blijft van de wereld, de gast hoort alleen zijn eigen vlucht."
   },
@@ -1923,9 +2002,26 @@
    "glob": "atcdata",
    "reden": "Pure regels van de toren en de verkeersinformatie; elke speler heeft dezelfde tekst en hoort zijn eigen melding."
   },
-  { "glob": "airring", "reden": "Pure plaatsing van de ringen langs de luchtroute: een lokaal hulpmiddel per speler, aan het doel van zijn eigen route; niets gaat over het net." },
-  { "glob": "altmarker", "reden": "Pure hoogtemarkering (doelhoogte, verschil, kleur) voor het volgende waypoint van de eigen route; lokaal per speler, een gast ziet zijn eigen verschil tot hetzelfde waypoint van de missie van de opener." },
-  { "glob": "football_count", "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)." },
+  {
+   "glob": "airring",
+   "reden": "Pure plaatsing van de ringen langs de luchtroute: een lokaal hulpmiddel per speler, aan het doel van zijn eigen route; niets gaat over het net."
+  },
+  {
+   "glob": "altmarker",
+   "reden": "Pure hoogtemarkering (doelhoogte, verschil, kleur) voor het volgende waypoint van de eigen route; lokaal per speler, een gast ziet zijn eigen verschil tot hetzelfde waypoint van de missie van de opener."
+  },
+  {
+   "glob": "planeassist",
+   "reden": "Pure regels voor de ontspannen vliegmodus (welke stand hulp geeft, de landingshulp, de uitleg van drie stappen, de cockpitdata): de kist wordt op het toestel van de host gesimuleerd (planeflight.js) en een gast stuurt zijn toetsen mee (coopgast.js bestuurInvoer), dus host en gast vliegen met dezelfde regels; de uitleg en de hulpregels zijn lokaal per speler en niets gaat over het net."
+  },
+  {
+   "glob": "planecockpit",
+   "reden": "Alleen weergave: het minimale vliegpaneel tekent de data van planeassist.js voor de eigen speler; geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "football_count",
+   "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)."
+  },
   {
    "glob": "hintregistry",
    "reden": "Pure weergave van welke hints een scherm toont per invoersoort: lokaal per speler en apparaat, niets gaat over het net."
@@ -1935,7 +2031,19 @@
    "reden": "Pure stapgegevens van de kennismakingsdagen (40-uurbrief): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan en herkenningspunten staan in het eigen album; niets gaat over het net."
   },
   {
+   "glob": "first_days_data",
+   "reden": "Pure stapgegevens van de verhaaldiepte H1, H2 en H4 (29-11): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan van wie ze speelt (geld per speler), herkenningspunten staan in het eigen album en de scènes zijn lokaal; niets gaat over het net."
+  },
+  {
    "glob": "cutscenes_u40_kennismaking",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
+  },
+  {
+   "glob": "storyarc_depth_h5h6h12",
+   "reden": "Pure stapgegevens van de verhaaldiepte van H5, H6 en H12: een verhaalstap is per speler (#429); rondes, wedstrijden en trainingen tellen voor wie ze speelt, een gast speelt de bijbaan in de wereld van de host; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_depth_h5h6h12",
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
   },
   {
@@ -1989,6 +2097,10 @@
   {
    "glob": "soccerfield*",
    "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
+  },
+  {
+   "glob": "vehicle_identity",
+   "reden": "Pure modeldata van de verhaalvoertuigen (Berends bakkie, Escapade, Jelles limo, vettruck, snackwagen, streekbus): één bron voor scène en wereld, geen state, geen netwerkbericht; de voertuigstaat (kleur, look) is al wat de gast ontvangt, elke speler ziet zijn eigen scène met zijn eigen Escapade-lak."
   },
   {
    "glob": "berend_bakkie",
@@ -2127,8 +2239,16 @@
    "reden": "Het acties-wiel voor controller en toetsenbord op dit apparaat; invoer en beeld, geen spelstaat."
   },
   {
+   "glob": "scrollbehoud",
+   "reden": "Bewaart de scrollstand van een menupaneel bij opnieuw tekenen op dit apparaat; lokaal."
+  },
+  {
    "glob": "focusbehoud",
    "reden": "Bewaart de toetsenbordfocus in een menu op dit apparaat; lokaal."
+  },
+  {
+   "glob": "mapsignals",
+   "reden": "De betekenis van de rand, het pling en de pijlen rond de minikaart (register, tekst en legenda): puur en lokaal per speler, geen netwerkverkeer; een gast en de opener zien elk hun eigen ontdekkingen, tekst en eerste-keer-uitleg (de uitleg-opslag van dit apparaat)."
   },
   {
    "glob": "notifydirector",
@@ -2339,6 +2459,10 @@
    "reden": "Alleen beeld: de ragdoll volgt de botten van het eigen model op elke client; geen spelstaat."
   },
   {
+   "glob": "ragdollrest",
+   "reden": "Alleen beeld: elke client laat een liggend lichaam op zijn eigen ondergrond rusten; geen spelstaat."
+  },
+  {
    "glob": "readysensors",
    "reden": "Lokale laadmeting van de eigen streaming (tegel-klaar); geen spelstaat."
   },
@@ -2377,6 +2501,38 @@
   {
    "glob": "flat_location",
    "reden": "Vaste plek van de flat in Paddepoel (constante voor de verhaaldoelen): voor iedere speler gelijk, geen spelstaat en geen netwerk."
+  },
+  {
+   "glob": "marketprops",
+   "reden": "Terrasstel en marktwaren van de Grote Markt (29-11): puur beeld in de eigen scene, vaste geometrie zonder state; de plekken volgen uit cityprops.js (zaad en kaart), dus elke speler ziet hetzelfde."
+  },
+  {
+   "glob": "modelquality",
+   "reden": "Alleen getallen voor de kwaliteitsnorm van modellen (driehoeksminima); geen runtime-state en geen net."
+  },
+  {
+   "glob": "headphones",
+   "reden": "Koptelefoon op een hoofd (29-11): puur beeld van een personage in een cutscene, de radiostudio van Rikus. Wordt lokaal op de eigen mens gebouwd uit zijn gemeten hoofd; geen state in een save en geen netwerkbericht, een gast ziet dezelfde cutscene in zijn eigen spel."
+  },
+  {
+   "glob": "playergate",
+   "reden": "Startslot (29-11): pure regel die uit de busy-vlaggen van dit spel afleidt of een missie, bijbaan, minigame of dienst mag starten. Geen state, geen opslag en geen netwerkbericht; een gast wordt per speler beoordeeld (groepsmissie en eigen baan), de baan of minigame van een ander houdt hem niet tegen."
+  },
+  {
+   "glob": "fieldsite",
+   "reden": "Akkerplek (29-11): pure geometrie die kiest waar het werkveld van een perceel ligt, tegen de kaart van het eigen apparaat; geen wereldstate en geen netwerkbericht (de gekozen plek staat in de boerderij van de speler zelf)."
+  },
+  {
+   "glob": "beacon_base",
+   "reden": "Waypoints op het water (29-11): pure hoogteregel van een baken boven water (wateroppervlak) en de minimale straal van een doel; puur beeld en controle, geen state en geen netwerkbericht. Elke speler tekent zijn eigen baken lokaal op de wereldpositie van het doel."
+  },
+  {
+   "glob": "storyarc_depth_service_ships",
+   "reden": "Pure stapgegevens van de verhaaldiepte voor H7, H8 en H15 (29-11): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan van de speler die ze speelt (eigen loon en loopbaanpunten, ook voor een gast), herkenningspunten staan in het eigen album; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_depth_service_ships",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net en niets staat in een save."
   }
  ],
  "opslag": {

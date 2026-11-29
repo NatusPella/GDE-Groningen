@@ -7,7 +7,7 @@ import { openShopMenu, isShopOpen } from './shopui.js';
 import { isCinematicActive } from './cinematics.js';
 import { tuningKind, optionsFor, PARTS, PART_LABELS, tuningEffects, installPrice, withOption, loadTuning, saveTuning, optionById } from './tuningplan.js';
 import { KEYS } from './storagekeys.js';
-import { pimpEntryItem } from './shops.js';
+import { pimpEntryItem, openShopFromInterior } from './shops.js';
 import { areaFromProfile } from './tuningoffer.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import './tuningworkshopui.js'; // meldt zijn opener aan bij shops.js (epic Autotuning, #1155)
@@ -187,6 +187,42 @@ function clearTreesFor(map, site) {
   return n;
 }
 
+// The dealer counter (loket, 29-11): every Garage Knalpot sells the vehicles of Ome Harm through a small counter beside its roller door,
+// on foot, E ("Voertuigen kopen"). Before this you could only buy at the Ome Harm door itself, and a garage sign next to a dealer
+// (Hoogkerk) made the owner think nothing was for sale. The booth stands on the ground of the bay (the same spawnZ), touching it
+// with its whole base; LOKET_BOXES are its parts in its own frame (x towards the street, y up, z sideways) for the geometry test.
+export const LOKET_BOXES = [
+  { id: 'body', x: 0, y: 1.1, z: 0, sx: 1.2, sy: 2.2, sz: 2.0 },
+  { id: 'roof', x: 0.1, y: 2.26, z: 0, sx: 1.7, sy: 0.12, sz: 2.4 },
+  { id: 'sill', x: 0.75, y: 1.05, z: 0, sx: 0.3, sy: 0.08, sz: 1.6 },
+  { id: 'window', x: 0.61, y: 1.5, z: 0, sx: 0.04, sy: 0.7, sz: 1.4 },
+  { id: 'signboard', x: 0.63, y: 2.02, z: 0, sx: 0.06, sy: 0.3, sz: 1.7 },
+];
+const LOKET_CLEAR = 1.3; // the customer stands this far in front of the booth's face
+const LOKET_REACH = 2.4;
+
+// The booth's centre and the spot in front of it, in the site's frame: beside the bay (outside its side wall), its face towards the street.
+// Tries both sides and keeps the first with free ground under all of it; null when neither is free (the garage then has no counter).
+function placeLoket(map, site) {
+  const hw = BAY_W / 2, hd = BAY_D / 2;
+  const fx = Math.cos(site.angle), fy = Math.sin(site.angle), sx = -fy, sy = fx;
+  for (const side of [1, -1]) {
+    const fwd = hd - 0.2, lat = side * (hw + 0.15 + 1.05);
+    const at = (f, l) => ({ x: site.x + fx * f + sx * l, y: site.y + fy * f + sy * l });
+    let ok = true;
+    for (const [df, dl] of [[-0.8, -1.2], [-0.8, 1.2], [0.4, -1.2], [0.4, 1.2], [0, 0]]) {
+      const q = at(fwd + df, lat + dl);
+      if (solidAt(map, q.x, q.y) || onOtherRoad(map, q.x, q.y, site.road || null)) { ok = false; break; }
+    }
+    const cust = at(fwd + 0.6 + LOKET_CLEAR, lat); // where the customer stands: only a building or water rules it out (the pavement is fine)
+    if (ok && solidAt(map, cust.x, cust.y)) ok = false;
+    if (!ok) continue;
+    const c = at(fwd, lat), front = at(fwd + 0.6 + LOKET_CLEAR, lat);
+    return { fwd, lat, x: c.x, y: c.y, fx: front.x, fy: front.y };
+  }
+  return null;
+}
+
 function placeSites(map, pois) {
   if (!map.garageZones) {
     map.garageZones = true;
@@ -200,7 +236,7 @@ function placeSites(map, pois) {
     const wijk = poi.country ? poi.place : wijkAt(map, spot.x, spot.y);
     const site = {
       kind: poi.kind, name: siteName(poi, wijk, spot.road),
-      x: spot.x, y: spot.y, angle: spot.angle, reach: spot.reach, wijk, door: 0, mesh: null, cooldownUntil: 0,
+      x: spot.x, y: spot.y, angle: spot.angle, reach: spot.reach, road: spot.road, wijk, door: 0, mesh: null, cooldownUntil: 0,
       region: areaFromProfile(poi.country ? '' : wijkProfileAt(map, spot.x, spot.y).key, !!poi.country), // voor het aanbod van de pimp-werkplaats
     };
     clearTreesFor(map, site);
@@ -217,6 +253,10 @@ function placeSites(map, pois) {
     // side walls and back wall; the door side stays open for driving in
     for (const side of [1, -1]) addStaticCollider('garagewall', site.x + sx * side * (BAY_W / 2), site.y + sy * side * (BAY_W / 2), 0.2, BAY_D / 2, site.angle);
     addStaticCollider('garagewall', site.x - fx * (BAY_D / 2), site.y - fy * (BAY_D / 2), 0.2, BAY_W / 2, site.angle + Math.PI / 2);
+    if (poi.kind === 'garage') {
+      site.loket = placeLoket(map, site);
+      if (site.loket) addStaticCollider('garagewall', site.loket.x, site.loket.y, 0.6, 1.0, site.angle + Math.PI / 2);
+    }
     sites.push(site);
   }
 }
@@ -249,9 +289,33 @@ export function garageInside(w, actor = null) {
   return null;
 }
 
+// The counter a walker stands at (on foot, in reach of the spot in front of the booth), or null.
+export function loketAt(w, actor = null) {
+  const p = actor || hoofdspeler(w);
+  if (!p || p.inVehicle || p.swimming) return null;
+  for (const s of sites) {
+    const l = s.loket;
+    if (!l || Math.abs(l.fx - p.x) > LOKET_REACH || Math.abs(l.fy - p.y) > LOKET_REACH) continue;
+    if (Math.hypot(l.fx - p.x, l.fy - p.y) < LOKET_REACH) return s;
+  }
+  return null;
+}
+
+// The counter as a shop of the game: the dealer's menu (shops.js) with the delivery at this garage's door.
+export function loketShop(site) {
+  const l = site.loket;
+  return { id: 'loket-' + Math.round(site.x) + '-' + Math.round(site.y), type: 'auto', name: `Ome Harm Occasions ${site.wijk || ''}`.trim(), tagline: 'Nait zeuren, gewoon rijden', x: l.fx, y: l.fy, street: site.road && site.road.name || '', wijk: site.wijk };
+}
+
 export function garagePrompt(w) {
   const s = garageInside(w);
-  if (!s) return null;
+  if (!s) {
+    const lk = loketAt(w);
+    if (!lk) return null;
+    const l = lk.loket;
+    if (w.coopRole === 'client') return { id: 'loket-' + lk.name, x: l.fx, y: l.fy, h: 1.6, key: 'E', label: 'Alleen eigen spel', sub: 'Voertuigen kopen doet wie het spel opende', ring: true, dim: true };
+    return { id: 'loket-' + lk.name, x: l.fx, y: l.fy, h: 1.6, key: 'E', label: 'Voertuigen kopen', sub: `${lk.name}: auto's, fietsen, trekkers, ook te huur`, ring: true };
+  }
   const v = hoofdspeler(w).inVehicle;
   if (Math.abs(v.speed) > 1.5) return { id: 'gar-' + s.name, x: s.x, y: s.y, h: 2.8, key: 'R', label: 'Garagemenu', sub: 'Eerst even stilstaan', ring: true, dim: true };
   return { id: 'gar-' + s.name, x: s.x, y: s.y, h: 2.8, key: 'R', label: 'Garagemenu', sub: `${s.name}: repareren en opvoeren`, ring: true };
@@ -458,6 +522,14 @@ function garageMenu(w, site) {
 
 export function tryGarageInteract(w) {
   const input = w.input;
+  if (input && !isShopOpen() && !isCinematicActive() && (input.wasPressed('e') || input.wasPressed('f'))) {
+    const lk = loketAt(w);
+    if (lk && w.coopRole !== 'client') {
+      input.consume('e'); input.consume('f');
+      openShopFromInterior(w, loketShop(lk));
+      return true;
+    }
+  }
   if (!input || isShopOpen() || isCinematicActive() || !input.wasPressed('r')) return false;
   const s = garageInside(w);
   if (!s || Math.abs(hoofdspeler(w).inVehicle.speed) > 1.5) return false;
@@ -568,12 +640,14 @@ const DOOR = new THREE.MeshLambertMaterial({ color: 0xb9bcbf });
 const TRIM = new THREE.MeshLambertMaterial({ color: 0xc98a16 });
 const PUMP = new THREE.MeshLambertMaterial({ color: 0x2f6b3f });
 const LAMP = new THREE.MeshBasicMaterial({ color: 0xfff2d0 });
-const SHARED = new Set([BRICK, POMP_WALL, ROOF, FLOOR, DOOR, TRIM, PUMP, LAMP]);
+const LOKET_GLASS = new THREE.MeshLambertMaterial({ color: 0x24343d });
+const LOKET_BACK = new THREE.MeshLambertMaterial({ color: 0x1b1c1f });
+const SHARED = new Set([BRICK, POMP_WALL, ROOF, FLOOR, DOOR, TRIM, PUMP, LAMP, LOKET_GLASS, LOKET_BACK]);
 for (const m of SHARED) m.userData.shared = true;
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 BOX.userData.shared = true;
 
-function signTexture(site) {
+function signTexture(site, text = site.name) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 96;
   const g = c.getContext('2d');
@@ -585,11 +659,24 @@ function signTexture(site) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   let size = 48;
-  do { g.font = `bold ${size}px sans-serif`; size -= 2; } while (g.measureText(site.name).width > 480 && size > 14);
-  g.fillText(site.name, 256, 44);
+  do { g.font = `bold ${size}px sans-serif`; size -= 2; } while (g.measureText(text).width > 480 && size > 14);
+  g.fillText(text, 256, 44);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+const LOKET_MATERIAL = { body: BRICK, roof: ROOF, sill: TRIM, window: LOKET_GLASS, signboard: LOKET_BACK };
+
+// The booth, in the group's frame (x towards the street, z sideways): every part sits on the body, the body on the ground.
+function addLoketMesh(g, loket) {
+  for (const p of LOKET_BOXES) box(g, LOKET_MATERIAL[p.id], loket.fwd + p.x, p.y, loket.lat + p.z, p.sx, p.sy, p.sz);
+  const b = LOKET_BOXES.find((q) => q.id === 'signboard');
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(b.sz - 0.1, (b.sz - 0.1) * 96 / 512), new THREE.MeshBasicMaterial({ map: signTexture({ kind: 'garage' }, 'OME HARM · OCCASIONS') }));
+  sign.position.set(loket.fwd + b.x + b.sx / 2 + 0.005, b.y, loket.lat + b.z);
+  sign.rotation.y = Math.PI / 2;
+  g.add(sign);
+  g.userData.loketSign = sign;
 }
 
 function box(group, mat, x, y, z, sx, sy, sz) {
@@ -630,8 +717,10 @@ export function buildGarageMesh3D(site) {
       box(g, PUMP, px, 0.8, z, 0.9, 1.6, 0.6);
       box(g, LAMP, px, 1.25, z + site.pumpSide * 0.31, 0.5, 0.3, 0.02);
     }
-    box(g, DOOR, 0.5 + 2.4, 1.6, z + site.pumpSide * 0.9, 0.16, 3.2, 0.16);
+    // the canopy (5 x 2.2 m, x from -2 to 3) stood on one post at one corner and hung in the air: a post under each end, on the outer edge
+    for (const px of [-1.9, 2.9]) box(g, DOOR, px, 1.6, z + site.pumpSide * 0.9, 0.16, 3.2, 0.16);
   }
+  if (site.loket) addLoketMesh(g, site.loket);
   const gz = world && world.map.spawnZ ? world.map.spawnZ(site.x, site.y) : 0;
   g.position.set(site.x, gz, site.y);
   g.rotation.y = -site.angle;
@@ -639,6 +728,8 @@ export function buildGarageMesh3D(site) {
 }
 
 function disposeGarage(root) {
+  const ls = root.userData.loketSign;
+  if (ls) { ls.material.map.dispose(); ls.material.dispose(); ls.geometry.dispose(); }
   const sign = root.userData.sign;
   if (sign) {
     sign.material.map.dispose();

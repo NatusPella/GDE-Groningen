@@ -790,9 +790,20 @@ html.touch-play .hud-chip.hud-mute { min-height: 44px; min-width: 44px; display:
 #hud .hud-minimap-wrap.wanted.chase { box-shadow: 4px 4px 0 var(--ds-c-rood-glas); }
 
 /* #990: een nieuwe streek ontdekt: de rand gloeit zomers geel op en zakt weg (met Beweging beperken blijft de gele rand even staan, zonder animatie) */
-#hud .hud-minimap-wrap.ontdek:not(.wanted) { box-shadow: 0 0 0 3px var(--ds-c-geel), 4px 4px 0 var(--ds-c-geel-druk); animation: hud-ontdek 2.2s ease-out both; } /* ds3-dwell: een ontdekking mag even blijven (2,2 s), onder Beweging beperken staat hij stil */
+#hud .hud-minimap-wrap.ontdek:not(.wanted) { box-shadow: 0 0 0 3px var(--ds-c-geel), 4px 4px 0 var(--ds-c-geel-druk); animation: hud-ontdek 4s ease-out both; } /* ds3-dwell: een ontdekking mag even blijven (4 s, net zo lang als de tekst ernaast), onder Beweging beperken staat hij stil */
 @keyframes hud-ontdek { 0% { box-shadow: 0 0 0 9px var(--ds-c-geel), 4px 4px 0 var(--ds-c-geel-druk); } 100% { box-shadow: 0 0 0 3px var(--ds-c-geel), 4px 4px 0 var(--ds-c-geel-druk); } }
 @media (prefers-reduced-motion: reduce) { #hud .hud-minimap-wrap.ontdek { animation: none; } }
+html.reduce-motion #hud .hud-minimap-wrap.ontdek { animation: none; }
+
+/* 29-11: de tekst bij de gele rand (mapsignals.js): boven de minikaart, 4 s, nooit alleen kleur */
+#hud .hud-mm-signaal {
+  position: absolute; left: var(--hud-edge); bottom: calc(var(--mm-bottom) + var(--mm-size) + 10px); max-width: calc(var(--mm-size) + 120px); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 12px 7px; pointer-events: none;
+  background: var(--hud-plaat); border: var(--hud-rand); border-left: 6px solid var(--ds-c-geel); border-radius: 10px; box-shadow: var(--hud-schaduw); color: var(--hud-inkt);
+}
+#hud .hud-mm-signaal[hidden], #hud .hud-mm-signaal small[hidden] { display: none; }
+#hud .hud-mm-signaal b { font-size: max(15px, calc(16px * var(--ui, 1))); }
+#hud .hud-mm-signaal small { font-size: max(14px, calc(13px * var(--ui, 1))); color: var(--hud-inkt-zacht); }
 
 /* Rustig drukwerk: de tokens nullen misdruk, schuinte en raster; hier nog de beweging en de lege ster als omtrek */
 html.rustig-drukwerk #hud .hud-money-delta.visible, html.rustig-drukwerk #hud .hud-mission.pop .hud-obj-text,

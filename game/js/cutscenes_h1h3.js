@@ -536,7 +536,7 @@ S['h3-borrel'] = {
   },
   props: {
     tafel: { kind: 'koffietafel', at: [3.5, 0.0, 0], face: 180 },
-    map: { kind: 'klembord', at: [3.5, 0.5, 0.78] },
+    klembord: { kind: 'klembord', at: [3.5, 0.5, 0.78] },
     krat: { kind: 'krat', at: [4.8, -2.0, 0], face: 160 },
   },
   open: [{ actor: 'floris', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:floris' }, { actor: 'tammo', face: 'actor:floris' }, { actor: 'notulist', face: 'actor:floris' }],

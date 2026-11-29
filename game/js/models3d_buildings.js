@@ -19,6 +19,7 @@ import { paneKey } from './interiorlook.js';
 import { poiLayerPlace } from './facilities.js';
 import { woonbootY, WOONBOOT_DIEPTE } from './waterlevels.js';
 import { streetFrontEdge, towardStreetEdge } from './facadefront.js';
+import { storyFacadeOf } from './storyfacades.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
 // (x, height, map-y) and is cached per building on b._geo3dParts: the wall
@@ -605,7 +606,7 @@ function addKraam(B, e, s0, s1, top, seed) {
   }
 }
 
-function addShopfront(B, e, s0, s1, top, S, seed, poiType = null) {
+function addShopfront(B, e, s0, s1, top, S, seed, poiType = null, signHex = null) {
   const panes = []; // the glass of the front, for the interior (b.entrance.windows)
   const span = s1 - s0;
   wallBox(B, e, s0, s1, 0, 0.4, 0, 0.075, HARDSTONE, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
@@ -632,7 +633,7 @@ function addShopfront(B, e, s0, s1, top, S, seed, poiType = null) {
       shopUV(a, b, 0.47, top - 0.07, i);
     }
   }
-  wallBox(B, e, s0, s1, top, top + 0.5, 0, 0.12, look.sign);
+  wallBox(B, e, s0, s1, top, top + 0.5, 0, 0.12, signHex ?? look.sign);
   if (look.type === 'kermiskraam') { const dc = s0 + (doorBay + 0.5) * bw, k0 = Math.max(s0, dc - 3), k1 = Math.min(s1, dc + 3); addKraam(B, e, k0, k1, top, seed); return { kraam: [k0, k1] }; } // (een kraam is zes meter, niet de hele gevel)
   addShopProps(B, e, s0, s1, bw, doorBay, look.buiten, seed);
   const shopDoor = bw > 1.1 ? { c: s0 + (doorBay + 0.5) * bw, w: 1.1, h: shopDoorH(top) } : null;
@@ -1137,6 +1138,9 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     poiName = poi ? poi.name || '' : '';
     if (poiType || archetype === 'retail' || (centre && r(12) < 0.55)) shopEdge = mainEdge;
     if (hist && hist.noShopSigns) shopEdge = null; // geen etalage en reclame in een monumentgebied
+    // a story building (Wiebelwerk) has its own glass front and name, whatever the shop data of the place says (storyfacades.js)
+    const story = storyFacadeOf(b);
+    if (story) { shopEdge = mainEdge; poiType = story.shop; poiName = story.name; }
   }
   // de pui reikt tot vlak onder de ramen van de eerste verdieping als dat nodig is voor een deur van mensenmaat (AI-tells 23-11)
   const shopTop = Math.min(3.2, Math.max(floorH - 0.35, Math.min(2.6, floorH - 0.05)));
@@ -1214,7 +1218,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
       if (dw > 0.7) entrance = { e, c: e.len / 2, w: dw, h: dh, shop: false };
     }
   }
-  const front = shopEdge ? addShopfront(B, shopEdge, 0.15, shopEdge.len - 0.15, shopTop, S, seed, poiType) : null;
+  const front = shopEdge ? addShopfront(B, shopEdge, 0.15, shopEdge.len - 0.15, shopTop, S, seed, poiType, storyFacadeOf(b) ? storyFacadeOf(b).sign : null) : null;
   if (front && front.door) entrance = { e: shopEdge, c: front.door.c, w: front.door.w, h: front.door.h, shop: true };
   // The door of this building as the interior needs it (epic Interieurs, #1150): the facade edge, where on it and how big, the
   // room behind the window next to it (the interior shows the same room), and the heights of the ground floor.
@@ -1228,7 +1232,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   // (shopsigns3d.js hangs the name of the shop on it)
   b.shopFront = shopEdge ? {
     ax: shopEdge.ax, ay: shopEdge.ay, bx: shopEdge.bx, by: shopEdge.by, nx: shopEdge.nx, ny: shopEdge.ny, tx: shopEdge.tx, ty: shopEdge.ty,
-    s0: 0.15, s1: shopEdge.len - 0.15, top: shopTop, awningLow: front && front.awningLow != null ? front.awningLow : null, poi: poiType, name: poiName, sign: poiType ? facadeLook(rankForType(poiType, seed)).sign : 0x232323,
+    s0: 0.15, s1: shopEdge.len - 0.15, top: shopTop, awningLow: front && front.awningLow != null ? front.awningLow : null, poi: poiType, name: poiName, sign: storyFacadeOf(b) ? storyFacadeOf(b).sign : poiType ? facadeLook(rankForType(poiType, seed)).sign : 0x232323,
     type: facadeLook(poiType ? rankForType(poiType, seed) : hash2(seed, 5.5)).type, kraam: front && front.kraam ? front.kraam : null, // (QA: de zes meter van de kermiskraam langs de gevel)
   } : null;
 

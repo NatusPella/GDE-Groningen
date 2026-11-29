@@ -18,6 +18,7 @@ import { SMS_SAY } from './smsvoice.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, addNavBadgeHider } from './scene3d.js';
 import { buildWorldMarker3D, updateWorldMarker3D } from './worldmarker3d.js';
+import { markerBaseY } from './beacon_base.js'; // 29-11: een baken op het water staat op het water, niet 2,3 m erboven
 import { isMissionActive, getActiveRace } from './missionquery.js';
 import { isCinematicActive, playMissionIntro, showBanner } from './cinematics.js';
 import { isShopOpen } from './shopui.js';
@@ -53,7 +54,8 @@ import boerderij from './sidejob_boerderij.js';
 import snackoverlast from './sidejob_snackbar.js';
 import { PACK_SIDE_JOBS } from './sidejob_pack.js'; // het bijbanenpakket van 22-11: vismarktkoerier, studentenfeest, marktkraam, toeristengids
 import { SIDEJOB_PAY_MULT, SIDEJOB_LEVEL_BONUS, SIDEJOB_ACCIDENT_FINE } from './economy.js';
-import { playerBusy, registerBusyProbe } from './busy.js';
+import { registerBusyProbe } from './busy.js';
+import { gateWhy, registerGateStop } from './playergate.js';
 import { lichaamVan, invoerVan, bestuurLos } from './coopbestuur.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 import { jobBonusHook } from './latehooks.js';
@@ -293,7 +295,8 @@ function blockReason(w, owner = 0) {
   if (wanted > 0) return 'Niet nu: eerst de politie kwijt';
   // De wereld van de host is één wereld: een lopende opdracht of race houdt ook de eigen baan van een
   // gast tegen (de baan zou meteen weer stoppen, #492). Alleen de eigen missie van de host telt hier.
-  if (owner === 0 && playerBusy(w, ['mission', 'activeRace']).busy) return 'Niet nu: maak eerst je missie af';
+  // playergate.js: één regel voor alles wat de speler overneemt (missie, uitdaging, minigame, vlucht, ...)
+  if (owner === 0) { const r = gateWhy(w, 'bijbaan'); if (r) return r; }
   if (owner > 0 && (isMissionActive() || getActiveRace())) return 'Niet nu: er loopt een opdracht of race';
   if (w.time < cooldownVan(owner)) return 'Even op adem komen…';
   return null;
@@ -561,6 +564,7 @@ function skipRound(c, text, soort) {
   c.betweenRounds = true;
 }
 
+registerGateStop('bijbaan', () => quitSideJob()); // playergate.js: tweede E bij een halte stopt de lopende dienst
 export function quitSideJob(owner = 0) {
   const c = contextVan(owner);
   if (!c) return false;
@@ -1017,7 +1021,7 @@ function updateBeacon(w) {
   const m = pub.active ? pub.marker : null;
   beacon.visible = !!m && navVisible;
   if (m) {
-    beacon.position.set(m.x, 0, m.y);
+    beacon.position.set(m.x, markerBaseY(w.map, m.x, m.y), m.y);
     const t = w.time;
     updateWorldMarker3D(beacon, t);
   }
@@ -1031,7 +1035,7 @@ function updateBeacon(w) {
   for (let i = 0; i < dotMeshes.length; i++) {
     const d = dotMeshes[i], p = dots[i];
     d.visible = !!p && navVisible;
-    if (p) d.position.set(p.x, (p.h ?? 2.2) + Math.sin(w.time * 3 + i) * 0.12, p.y);
+    if (p) d.position.set(p.x, markerBaseY(w.map, p.x, p.y) + (p.h ?? 2.2) + Math.sin(w.time * 3 + i) * 0.12, p.y);
   }
 }
 

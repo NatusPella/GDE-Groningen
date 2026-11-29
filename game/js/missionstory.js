@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { identityModel } from './vehicle_identity.js';
 import { buildPersonMesh, animatePersonWalk, seatPose, seatedY, standBehindPose, releasePersonGeometry, TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { modularUpper } from './modularpeople.js';
 import { HABBO_PALETTE } from './pixelart3d.js';
@@ -35,6 +36,10 @@ import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_u40_h4h11h12.js';
+import './cutscenes_first_days.js';
+import './cutscenes_depth_h5h6h12.js';
+import './cutscenes_depth_service_ships.js';
+import './cutscenes_depth_city_air.js'; // verdieping H10, H11, H16 en Lucht (29-11)
 import './cutscenes_u40_kennismaking.js';
 import './cutscenes_h1h3.js';
 import './cutscenes_h11h16.js';
@@ -135,6 +140,8 @@ export const NPC = {
   dina: { name: 'Dina', shirt: 0x4a6a58, skin: SKIN.woodMid, variant: 'female', seed: 6153 },
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
   // 40-uurbrief (29-11, H12): de bewaker van het museum
+  // verhaaldiepte H5, H6, H12 (29-11): de fietsagent van de buurt
+  joost: { name: 'Joost Ensing', shirt: 0x2a4a7a, skin: SKIN.woodLight, variant: 'male', seed: 6471 },
   bewaker: { name: 'De bewaker', shirt: 0x2a3a5a, skin: SKIN.woodMid, variant: 'male', seed: 6420, look: { age: 'old' } },
   hettie: { name: 'Hettie', shirt: 0xe8731a, skin: SKIN.woodLight, variant: 'female', seed: 6160, hairStyle: 'bun', look: { age: 'old' } },
   bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
@@ -161,12 +168,15 @@ export const NPC = {
   // hoofdstuklijn 28-11 (H2 en H3, bijbel 01 2.2): de rivaal in het neon gilet, de hoofdagent met het te grote petje, de omroeper in rood en wit
   sander: { name: 'Sander Poelman', shirt: 0xff6a1a, skin: SKIN.woodLight, variant: 'male', seed: 6140 },
   hilda: { name: 'Hoofdagent Wolthuis', shirt: 0x1f3a6e, skin: SKIN.woodMid, variant: 'female', seed: 6141, hairStyle: 'bun' },
+  // verdieping stad en lucht (29-11): de wijkagent met de thermosfles en zijn te late collega (karakters uit characterdossiers_bible.js)
+  tjeerd: { name: 'Wijkagent Bolhuis', shirt: 0x1f3a6e, skin: SKIN.woodLight, variant: 'male', seed: 6432, look: { age: 'old' } },
+  joost: { name: 'Agent Joost', shirt: 0x2a4a7e, skin: SKIN.woodMid, variant: 'male', seed: 6431 },
   // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
-  koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6160, look: { build: 'heavy' } },
-  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
-  floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
-  boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6163, hairStyle: 'bun', look: { age: 'old' } },
-  wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6164, look: { age: 'old' } },
+  koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6170, look: { build: 'heavy' } },
+  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6171 },
+  floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 6172 },
+  boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6173, hairStyle: 'bun', look: { age: 'old' } },
+  wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6174, look: { age: 'old' } },
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },
   // de invalbeurt (careerdebut_football.js, #1374): de voorzitter van De Hoekers, met sjaal en ledenlijst
   albert: { name: 'Albert Teuben', shirt: 0x7a3a3a, skin: SKIN.woodMid, variant: 'male', seed: 6132, look: { age: 'old' } },
@@ -847,7 +857,7 @@ function timeline(lines, npc, lead = 0.5) {
 
 let limoN = 0;
 function limoMesh() {
-  const g = buildVehicleMesh({ id: 'cine-limo-' + (limoN++ % 4), model: { name: 'trekkerlimo', len: 5.6, wid: 2.0, color: '#141414' } });
+  const g = buildVehicleMesh({ id: 'cine-limo-' + (limoN++ % 4), model: identityModel('jelle_limo') });
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }

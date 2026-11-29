@@ -120,8 +120,8 @@ export function updateAircraftMesh(mesh, v, scene = null) {
   P.stabL.visible = dmg && !lost.has('stabL');
   P.fin.visible = !lost.has('fin');
   if (P.prop && P.prop.children[0]) P.prop.children[0].visible = !lost.has('prop');
-  P.gearL.rotation.x = lost.has('gearL') ? -0.8 : 0;
-  P.gearR.rotation.x = lost.has('gearL') ? 0.5 : 0;
+  P.gearL.userData.dmgRot = lost.has('gearL') ? -0.8 : 0; // planegear.js telt dit op bij de intrekhoek
+  P.gearR.userData.dmgRot = lost.has('gearL') ? 0.5 : 0;
   P.tail.visible = dmg && !lost.has('tail');
   // lak: doffer en zwarter naarmate er meer stuk is
   if (ud.paintMat && ud.paint0 && !v.wrecked) {

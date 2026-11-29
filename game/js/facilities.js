@@ -12,7 +12,7 @@ import { geoToGame } from './geoframe.js';
 import { inProvinceData } from './provinceworld.js';
 import { pushOutOfPlan } from './countryplan.js';
 import { buildingAt, boxOf, pushOutOfBuildings, roadNear, roadKind, withTiles, waterGap } from './tileplace.js';
-import { isInWater } from './util.js';
+import { isInWater, closestPointOnSegment, pointInPolygon } from './util.js';
 import { regionAt } from './regions.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { FACILITY_KIND, REPLACED_KINDS } from './shopbind.js';
@@ -335,6 +335,34 @@ export function countryFace(b, tx, ty) {
   };
 }
 
+// countryFace sits on the oriented box of the building; a notched or L-shaped footprint has no wall there, and the sign and awning
+// hung in the air (29-11: Ome Harm Hoogkerk, 6.7 m from its wall). The same face on the real outline: the wall nearest the road
+// point (tx, ty), a stretch of at least 2.5 m, the point kept off its ends, the normal pointing out of the building.
+export function footprintFace(b, tx, ty, base) {
+  const P = b && b.pts;
+  if (!P || P.length < 3) return base;
+  const n = P.length;
+  let best = null;
+  for (let i = 0; i < n; i++) {
+    const a = P[i], c = P[(i + 1) % n];
+    const L = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    if (L < 0.5) continue;
+    const cp = closestPointOnSegment(tx, ty, a[0], a[1], c[0], c[1]);
+    const d = Math.sqrt(cp.dist2) + (L < 2.5 ? 6 : 0); // a short stub only wins when nothing longer is near
+    if (!best || d < best.d) best = { d, a, c, L };
+  }
+  if (!best) return base;
+  const { a, c, L } = best;
+  const ux = (c[0] - a[0]) / L, uy = (c[1] - a[1]) / L;
+  const cp = closestPointOnSegment(tx, ty, a[0], a[1], c[0], c[1]);
+  const keep = Math.min(1, L / 2);
+  const s = Math.max(keep, Math.min(L - keep, cp.t * L));
+  const x = a[0] + ux * s, y = a[1] + uy * s;
+  let nx = -uy, ny = ux;
+  if (pointInPolygon(x + nx * 0.3, y + ny * 0.3, P)) { nx = -nx; ny = -ny; }
+  return { x, y, nx, ny, tx: ux, ty: uy, h: base ? base.h : 3 };
+}
+
 // The street door of a real POI at (x, y) out in the Ommelanden: on the face
 // of its building towards the nearest car road ({x, y, face, street}),
 // else a free-standing spot between it and the road ({x, y, kiosk, street});
@@ -347,7 +375,7 @@ export function countryDoor(map, x, y, ok = () => true) {
   let b = null;
   for (const m of [0, 3, 8, 15]) if ((b = buildingAt(map, x, y, m))) break;
   if (b) {
-    const face = countryFace(b, q.x, q.y);
+    const face = footprintFace(b, q.x, q.y, countryFace(b, q.x, q.y));
     const o = { x: face.x + face.nx * 1.3, y: face.y + face.ny * 1.3 };
     for (let k = 0; k < 3 && buildingAt(map, o.x, o.y, 0.3); k++) pushOutOfBuildings(map, o, 0.9);
     if (countryStandable(map, o.x, o.y) && ok(o.x, o.y) && map.canWalkOut(o.x, o.y, 30)) return { x: o.x, y: o.y, face, street };

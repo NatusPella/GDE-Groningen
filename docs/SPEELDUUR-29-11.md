@@ -436,3 +436,37 @@ Na h3-plantsoen en voor N8 staan 25 nieuwe stappen (bron `game/js/u40_kennismaki
 | h3x-verkenwest | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 2.9 km (ca. 110 s per punt, lopen of fietsen) |
 | h3x-verkenpad | activiteit | 11 | 25.5 | 48.5 | 12 nieuwe herkenningspunten binnen 3.1 km (ca. 110 s per punt, lopen of fietsen) |
 | **Som (25 stappen)** | | 165.0 (2.8 u) | 347.9 (5.8 u) | 700.8 (11.7 u) | |
+
+## Hoofdlijn, loopbaanverdieping en totaal (29-11, #1393)
+
+De speler gaat via het verhaal de loopbanen in en kiest zelf wanneer hij verder gaat of dieper de loopbaan in (docs/LOOPBAAN-KEUZE.md). Daarom splitst het model de
+u40-inhoud in twee sporen. De koppeltabel staat in `game/js/career_chains_data.js` (per stap: loopbaan of rubriek, rol `hoofdlijn` of `keten`, volgorde in de keten, streefrang en
+reden); de stappen zelf zijn niet gewijzigd. `node scripts/playtime_report.mjs` toont de drie getallen; de grens blijft: **alles samen minstens 40 uur typisch**.
+
+| Spoor | Stappen | Min (uur) | Typisch (uur) | Max (uur) |
+|---|---|---|---|---|
+| Hoofdlijn (het verhaal uitspelen zonder 'dieper' te kiezen) | 141 | 8,8 | 23,7 | 49,8 |
+| Loopbaanverdieping (alle ketens samen, optioneel) | 70 | 9,8 | 22,7 | 42,2 |
+| **Alles samen** | 211 | 18,6 | **46,4** | 92 |
+
+Per loopbaan of rubriek (de hoofdlijnkolom is het u40-deel dat de kennismaking draagt; de rest van de hoofdlijn is het basisverhaal van 19,2 uur):
+
+| Id | Naam | Hoofdlijn: stappen | Hoofdlijn: typ | Keten: stappen | Keten min | Keten typ | Keten max |
+|---|---|---|---|---|---|---|---|
+| boer | Boer | 0 | 0 | 10 | 1,3 | 3 | 5,7 |
+| voetbal | Voetbal | 2 | 0,4 | 3 | 0,5 | 1 | 1,8 |
+| horeca | Snackwagen en horeca | 2 | 0,6 | 3 | 0,5 | 1,1 | 2 |
+| vervoer | Taxi, bus en trein | 3 | 0,8 | 13 | 1,8 | 4,2 | 7,8 |
+| water | Water | 2 | 0,8 | 9 | 1,5 | 3,3 | 6 |
+| lucht | Lucht | 0 | 0 | 0 | 0 | 0 | 0 |
+| overig | Overige bijbanen | 2 | 0,1 | 14 | 1,6 | 3,7 | 7,2 |
+| bedrijven (rubriek) | Bedrijven | 5 | 0,9 | 12 | 1,8 | 4,3 | 8 |
+| bezig (rubriek) | Bezig | 3 | 0,9 | 6 | 0,8 | 1,9 | 3,8 |
+
+Keuzes: een stap blijft hoofdlijn als hij een loopbaan introduceert of het verhaal draagt (Sjabbe en de bezorgdag, de soepfiets, Hilbrand bij het oefenduel, Jochem op het perron,
+Noor en Wiebe, Hettie, de stand bij de Euroborg, de scènes van het recept en van het museum); de diensten en rondes erna zijn keten. Een speler die niets verdiept, speelt 23,7 uur
+typisch (hoofdstuk H1 tot en met H16, elk met zijn eigen missies en scènes); wie alle ketens kiest, 46,4 uur. De luchtketen is leeg: de heli- en vliegmissies staan in de hoofdlijn.
+Mijlpalen (`story_pace.js`): zeven mijlpalen liggen op een ketenstap en hebben `keten: '<loopbaan>'` (ze vallen alleen voor wie die loopbaan verdiept); de mijlpaal Het recept
+ligt nu op de laatste hoofdlijnstap van het recept. Het grootste gat is 3,4 uur voor de hoofdlijn én voor alles samen (grens 3,5), bewaakt door `scripts/story_pace_test.mjs`.
+Gedrag: `career_chains.js` (vlag per speler in het keuzeprofiel, veld `ketens`) en `storyarc.js setChainMode`: een ketenstap wordt overgeslagen tot de speler 'dieper' kiest en wordt
+nooit 'moot' door een latere missie; wat al gespeeld is blijft gedaan, en wie al een stap van een keten speelde loopt die keten gewoon af. Test: `scripts/career_chains_test.mjs`.

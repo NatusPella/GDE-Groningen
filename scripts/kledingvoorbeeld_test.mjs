@@ -25,7 +25,7 @@ const cacheVoor = P.personCacheStats().size;
 
 // ---------------------------------------------------------------------------------------------------------------- de lagen per slot
 t('elk stuk (elke kleur) heeft een voorbeeld met driehoeken en zonder NaN', () => {
-  assert.equal(D.ITEMS.length, 92);
+  assert.equal(D.ITEMS.length, 93);
   assert.ok(alle.length >= 250, 'te weinig stukken: ' + alle.length);
   for (const piece of alle) {
     const p = CP.pieceParts(piece);
