@@ -36,8 +36,8 @@ export const GEWONE_DAGEN = [
     ['Tessa', 'Koffie staat op het fornuis. Niet aanraken, ik ben nog niet wakker.'],
     ['Tammo', 'Je bent al een uur bezig met het rooster op de koelkast.'],
     ['Tessa', 'Dat is plannen. Plannen telt niet als wakker.']] },
-  { id: 'o_band_escapade', deel: 'ochtend', na: 'M01', wie: ['Tammo', 'Tessa'], regels: [
-    ['Tammo', 'De Escapade heeft weer een zachte band. Hij zucht, hoor je dat?'],
+  { id: 'o_band_auto', deel: 'ochtend', na: 'M01', wie: ['Tammo', 'Tessa'], regels: [
+    ['Tammo', 'De rode auto heeft weer een zachte band. Hij zucht, hoor je dat?'],
     ['Tessa', 'Dat is de pomp. Jij pompt, ik hou hem vast en kijk streng.'],
     ['Tammo', 'Streng kijken helpt niet.'],
     ['Tessa', 'Het helpt mij.']] },
@@ -121,7 +121,7 @@ export const GEWONE_DAGEN = [
     ['Tessa', 'Dat zeg ik nooit hardop. Dan schrikt het.']] },
   { id: 'a_kiezelfoto', deel: 'avond', na: 'h3-kiezelweek', wie: ['Tammo', 'Tessa'], regels: [
     ['Tammo', 'Waar is die foto van de Kiezelweek? Met die pen.'],
-    ['Tessa', 'In de la. Onder de Escapade-papieren.'],
+    ['Tessa', 'In de la. Onder de autopapieren.'],
     ['Tammo', 'Je weet altijd waar het ligt.'],
     ['Tessa', 'Jij weet niet eens waar de la ligt.']] },
   { id: 'a_prikbord_trijntje', deel: 'avond', na: 'N8', wie: ['Tessa', 'Trijntje'], regels: [
@@ -145,7 +145,7 @@ export const FLASHBACKS = [
     regels: [['Tessa', 'Kijk. Een wagen met een luik, en daar staat een rij mensen.'], ['Tammo', 'Dat is een bierviltje.'], ['Tessa', 'Dit is een tekening.'],
       ['Tammo', 'Waarom staat er een rij?'], ['Tessa', 'Omdat het smaakt. Meer plan heb ik niet.'], ['Tammo', 'Prima. Dan hang ik hem op.']] },
   { id: 'fb_lekke_band', na: 'M01', plek: 'het Oosterpark', titel: 'De eerste lekke band', wie: ['Tammo', 'Tessa'],
-    dagboek: 'De eerste lekke band van de Escapade was geen nieuwtje.',
+    dagboek: 'De eerste lekke band van de rode auto was geen nieuwtje.',
     regels: [['Tammo', 'Hij rijdt niet, hij heeft een bui.'], ['Tessa', 'Hij heeft een gat.'], ['Tammo', 'Dat is precies hetzelfde.'],
       ['Tessa', 'Ik heb een pomp. Ik haal de pomp. Jij blijft hier staan en kijkt verdrietig.'], ['Tammo', 'Dat kan ik.']] },
   { id: 'fb_soep_beppe', na: 'N3', plek: 'de keuken van Beppe', titel: 'Soep met een geheim', wie: ['Tammo', 'Beppe'],

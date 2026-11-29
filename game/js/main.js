@@ -175,6 +175,7 @@ import { gateOn, setGate } from './coopgate.js';
 import { updateGastLokaal } from './coopgastlokaal.js';
 import { initDayNight, updateDayNight, refreshDayNight, DAY_LENGTH_S } from './daynight.js';
 import { initCalendar, updateCalendar, today as calendarToday } from './calendarday.js';
+import { initCityDay, updateCityDay } from './cityday.js'; // gewone dagen, flashbacks en stadsreacties (#1370, #1371)
 import { homeMatchToday as voetbalThuisVandaag, formOfCareer as voetbalVorm } from './voetbalcarriere.js';
 import { getCareer as getVoetbalCarriere, subscribe as volgVoetbalCarriere, replaceCareer as vervangVoetbalCarriere, clubPlace as voetbalClubPlek, getClub as getVoetbalClub, loadParkData as loadVoetbalParken, updateDay as updateVoetbalDag, updateBeats as updateVoetbalBeats, zetBezigProbe as zetVoetbalBezig, zetPandIndexProbe as zetVoetbalPandIndex } from './voetbalcarrierelive.js';
 import { cardsBusy as voetbalCardsBusy } from './hudcards.js';
@@ -1036,6 +1037,7 @@ async function boot() {
   });
   initDayNight(world);
   initCalendar(world);
+  initCityDay(world);
   initCityProps(world);
   initFlavour(world);
   initFlavour3D(world, getScene());
@@ -1634,6 +1636,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     boerderijTijd(world); // de gewassen groeien in speltijd (#415)
     try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
     updateCalendar(dt, world);
+    updateCityDay(dt, world);
     updateVoetbalDag(dt, world); // de nachten van de voetbalcarrière (#1110): zelfde signaal als de kalender, eigen teller
     updateVoetbalBeats(dt, world);
     updateCheats(dt, world);
