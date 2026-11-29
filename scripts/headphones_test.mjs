@@ -71,5 +71,23 @@ for (const modular of [false, true]) {
     ok(local(cups[0]).distanceTo(before) < 1e-4, `${tag}: terug na het draaien`);
   }
 }
+// 3. de radiostudio (29-11): tick() zette de aliashouders van de modulaire Rikus (rotation.z begint op PI) op een andere draaiing dan bij het
+// aanhangen, waardoor de set ondersteboven op zijn schouder hing. Na een tick moeten de kappen nog op oorhoogte zitten.
+P.setModularPlayerLooks(true);
+const RS = await import('../game/js/radiostudio.js');
+const studio = RS.buildRadioStudio(0, 0);
+studio.group.updateMatrixWorld(true);
+const rk = studio.rikus;
+for (const t of [0, 1.3, 2.9]) {
+  studio.tick(t, true);
+  studio.group.updateMatrixWorld(true);
+  const invR = new THREE.Matrix4().copy(rk.matrixWorld).invert();
+  const m = H.measureHead(rk);
+  const cupsR = [];
+  rk.traverse((o) => { if (o.name.startsWith('headphones-cup')) cupsR.push(o.getWorldPosition(v.clone()).applyMatrix4(invR)); });
+  ok(cupsR.length === 2 && cupsR.every((c) => c.y > m.boneY + 0.05 && c.y < m.crownY - 0.07), `radiostudio t=${t}: kappen van Rikus op oorhoogte (y ${cupsR.map((c) => c.y.toFixed(2))}, hoofdbot ${m.boneY.toFixed(2)}, kruin ${m.crownY.toFixed(2)})`);
+}
+studio.dispose();
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
