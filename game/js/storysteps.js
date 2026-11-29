@@ -24,6 +24,9 @@
 // commit. H11 to H16 and the slot are live since 28-11 (#1380 to #1387); old saves are read in the order of the release before the
 // chapter line (storylegacy.js, scripts/storymigratie_h11h16_test.mjs).
 
+import { PLAN_BLOKKEN } from './storysteps_loopbanen.js';
+import { u40Plan } from './u40_kennismaking_data.js';
+
 export const AREAS = ['stad', 'waddenkust', 'hogeland', 'veenkolonien', 'westerkwartier', 'oldambt', 'westerwolde', 'lucht', 'provincie'];
 
 export const CHAPTERS = {
@@ -81,6 +84,7 @@ export const STORY_STEPS = [
   s('h3-borrel', 3, 'stad', 'Ga naar de borrelcommissie in het Ebbingekwartier.', 'De studentenvereniging met een verbazingwekkend serieuze borrelcommissie bestelt tweehonderd eierballen, onder voorwaarde van een wagen.', 'Floris Veltman', 'De eerste klant gelooft in een wagen die er nog niet is.', {}),
   s('h3-concierge', 3, 'stad', 'Laat je affiche stempelen bij het prikbord van de Oosterpoort.', 'De conciërge met een eigen regeringsstijl hangt het eerste affiche van het duo naast dat van Us Mem Snacks.', 'Mevrouw Boelens', 'Het eerste affiche van het duo hangt, naast dat van Jelle.', {}),
   s('h3-plantsoen', 3, 'stad', 'Eet friet op een deken in het Noorderplantsoen.', 'Een rustige scène van Tammo en Tessa; de buurvrouw met het vergrootglas meet de afstand en leest de bordjes van de Commissie.', 'Mevrouw Wiersma', 'De Commissie heeft ook de ijskar bij de vijver gekocht, en Tammo en Tessa komen dichter bij elkaar.', {}),
+  ...u40Plan(s), // 40-uurbrief 29-11: speelbare gewone dagen (u40_kennismaking_data.js)
   s('N8', 3, 'stad', 'Eet een avond bij Oma Trijntje.', 'Oma Trijntje legt 1953 en de Snackprijs uit als een gerecht van vijf ingrediënten en vijf vrienden (nog geen geheim).', 'Oma Trijntje', 'Oma Trijntje won in 1953 de Snackprijs, Jelles oma werd tweede, en het prikbord heeft vijf namen.', move),
 
   // ---- H4 Het eerste Noorden
@@ -262,6 +266,12 @@ export const STORY_STEPS = [
   s('M30', 'nazomer', 'westerwolde', 'Speel het proefbeleg.', 'Golf-loopbaan; het Beleg als feest.', null, 'Het Beleg is een feest.', keep),
   s('F6', 'nazomer', 'stad', 'Hang de kaart op het luik.', 'Endgame: de standplaatsenkaart.', null, 'De standplaatsenkaart groeit.', keep),
 ];
+
+// De twintig loopbaandiensten van H6, H7, H8 en H10 (storysteps_loopbanen.js): elk blok achter de laatste stap van zijn hoofdstuk.
+for (const blok of Object.values(PLAN_BLOKKEN)) {
+  const last = STORY_STEPS.map((x) => x.ch).lastIndexOf(blok[0].ch);
+  STORY_STEPS.splice(last + 1, 0, ...blok);
+}
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

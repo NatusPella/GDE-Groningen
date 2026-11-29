@@ -1905,6 +1905,15 @@
   }
  ],
  "nietCoopRelevant": [
+  { "glob": "football_count", "reden": "Een teller per sessie van de gespeelde wedstrijden en trainingen van de eigen voetbalcarrière, alleen voor het doeltype dienst van de loopbaanstappen (story.js): geen state in een save, geen netwerkbericht; elke speler telt zijn eigen wedstrijden en trainingen in zijn eigen verhaalvoortgang (#429)." },
+  {
+   "glob": "u40_kennismaking_data",
+   "reden": "Pure stapgegevens van de kennismakingsdagen (40-uurbrief): een verhaalstap is per speler (#429), de bijbaanrondes zijn de gewone rondes van de baan en herkenningspunten staan in het eigen album; niets gaat over het net."
+  },
+  {
+   "glob": "cutscenes_u40_kennismaking",
+   "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net."
+  },
   {
    "glob": "boardfocus",
    "reden": "Pure regel (boardfocus.js) en uitvoerkant (boardfocusrun.js) voor welke E-actie wint bij een voertuig: lokaal per speler; een gast stapt in via dezelfde vindregel van coopbestuur.js met de bestaande berichten, geen nieuw bericht."
@@ -1936,6 +1945,22 @@
   {
    "glob": "parcelambiencelive",
    "reden": "Koppeling van het landelijke decor aan het spel (#1438): leest de Bezit-index, het eigen bezit, de wereldklok en de tegels en stuurt alleen lokale beelden en vee aan; geen netwerkbericht en geen opslag. Elke speler ziet het decor van percelen die hij zelf niet bezit."
+  },
+  {
+   "glob": "eatery*",
+   "reden": "Wereldlaag van vaste data (game/horecazaken.json, uit OSM): uithangbord, luifel, ramen en terras bij elke echte horecaplek rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk. Wat je er koopt blijft in horeca.js (per speler)."
+  },
+  {
+   "glob": "horecanamen",
+   "reden": "Pure naamregister van 64 verzonnen horecanamen: geen state en geen netwerkbericht; dezelfde plek geeft bij elke speler dezelfde naam."
+  },
+  {
+   "glob": "horecazaken",
+   "reden": "Pure laad- en zoekkant van de horecazaken (game/horecazaken.json): vaste wereldgegevens en de naam bij een bestelplek; geen state en geen netwerkbericht, bij elke speler gelijk."
+  },
+  {
+   "glob": "soccerfield*",
+   "reden": "Wereldlaag van vaste data (game/voetbalvelden.json, uit OSM): lijnen, doelen, vlaggen en banken op elk voetbalveld rond het zicht van de eigen speler; geen spelstaat, geen netwerkbericht, bij elke speler lokaal gelijk."
   },
   {
    "glob": "berend_bakkie",

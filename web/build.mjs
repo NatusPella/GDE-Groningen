@@ -17,13 +17,16 @@ import { stripJs, tokens } from './strip.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
-import { SITE_URL, DOWNLOAD_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt } from './seo.mjs';
+import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt } from './seo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
 const OUT = path.join(ROOT, 'web-dist');
 const CACHE = path.join(HERE, '.cache', 'opus');
 const ZIP = process.argv.includes('--zip');
+// GDE_PLAY_PATH=play: the Pages layout (choice page on the root, the game under play/); empty = the game on the root (itch.io, Android)
+const PLAY = (process.env.GDE_PLAY_PATH || '').replace(/^\/+|\/+$/g, '');
+if (PLAY && (!/^[a-z0-9-]+$/.test(PLAY) || ZIP)) throw new Error('GDE_PLAY_PATH must be a simple folder name and cannot be combined with --zip');
 const OPUS_ONLY = process.argv.includes('--opus-only') || process.env.GDE_WEB_OPUS_ONLY === '1';
 const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop', 'package.json'), 'utf8'));
 
@@ -157,20 +160,15 @@ async function main() {
   }
   fs.writeFileSync(path.join(OUT, 'audio', 'index.json'), JSON.stringify(index));
 
-  // 2b. findability and the download page (owner feedback 29-11): head tags on the game page, web/download/ (static,
-  // no script needed), the card image, sitemap.xml and robots.txt. GDE_SITE_URL overrides the Pages address (a fork).
+  // 2b. findability (owner feedback 29-11). With GDE_PLAY_PATH=play (the Pages workflow) the game moves to web-dist/play/ at the
+  // end of the build and the root becomes the choice page (web/start/index.html, "Downloadpagina eerst"); here only the head tags
+  // of the game page are filled in. GDE_SITE_URL overrides the Pages address (a fork). Without GDE_PLAY_PATH (itch.io, Android,
+  // local) the build stays one game at the root, with no choice page and no tags.
   const site = (process.env.GDE_SITE_URL || SITE_URL).replace(/\/?$/, '/');
-  const gamePage = path.join(OUT, 'index.html');
-  fs.writeFileSync(gamePage, applyToGamePage(fs.readFileSync(gamePage, 'utf8'), { site }));
-  const og = path.join(HERE, OG_IMAGE);
-  if (fs.statSync(og).size > OG_IMAGE_MAX_BYTES) throw new Error(OG_IMAGE + ' is bigger than 150 kB');
-  fs.copyFileSync(og, path.join(OUT, OG_IMAGE));
-  const dlSrc = fs.readFileSync(path.join(HERE, 'download', 'index.html'), 'utf8');
-  if (!dlSrc.includes('<!--GDE_SEO-->')) throw new Error('download/index.html: <!--GDE_SEO--> not found');
-  fs.mkdirSync(path.join(OUT, 'download'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'download', 'index.html'), dlSrc.replace('<!--GDE_SEO-->', headTags({ site, path: 'download/', ...DOWNLOAD_PAGE })));
-  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml({ site, lastmod: new Date().toISOString().slice(0, 10) }));
-  fs.writeFileSync(path.join(OUT, 'robots.txt'), robotsTxt({ site }));
+  if (PLAY) {
+    const gamePage = path.join(OUT, 'index.html');
+    fs.writeFileSync(gamePage, applyToGamePage(fs.readFileSync(gamePage, 'utf8'), { site }));
+  }
 
   // 3. loader + service worker, stamped with the version and a content hash
   // (the cache name) so every build replaces the previous cache
@@ -184,7 +182,7 @@ async function main() {
   const shell = shellFiles(files.map(rel));
   // ADR 0055: the code of the anonymous page count comes from GDE_COUNTER_CODE (GitHub variable); empty or invalid = no counting
   const counterCode = cleanCounterCode(process.env.GDE_COUNTER_CODE || '');
-  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_SHELL__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY));
+  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_PRECACHE__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY)).split('__GDE_HOME__').join(JSON.stringify(PLAY ? '../' : ''));
   fs.writeFileSync(path.join(OUT, 'web.js'), stamp(fs.readFileSync(path.join(HERE, 'web.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)
@@ -210,6 +208,29 @@ async function main() {
   console.log(`cache: ${cacheName}`);
   const fits = after.length < ITCH.files && biggest < ITCH.fileBytes && afterBytes < ITCH.totalBytes;
   console.log(`itch.io: ${after.length}/${ITCH.files} files, largest ${mb(biggest)}/200 MB, total ${mb(afterBytes)}/500 MB -> ${fits ? 'fits' : 'DOES NOT FIT'}`);
+
+  // 5. the Pages layout: everything built so far moves into web-dist/play/ (a rename, no copy), the root gets the choice page, the card
+  // image, sitemap.xml, robots.txt and a sw.js that retires the old root service worker (before 29-11 the game itself lived on the
+  // root; the new worker under play/ takes over and deletes the old caches). Old visitors of the root land on the choice page.
+  if (PLAY) {
+    const game = path.join(OUT, PLAY);
+    const tmp = OUT + '.play-tmp';
+    fs.mkdirSync(tmp);
+    for (const e of fs.readdirSync(OUT)) if (path.join(OUT, e) !== tmp) fs.renameSync(path.join(OUT, e), path.join(tmp, e));
+    fs.mkdirSync(game, { recursive: true });
+    for (const e of fs.readdirSync(tmp)) fs.renameSync(path.join(tmp, e), path.join(game, e));
+    fs.rmdirSync(tmp);
+    const og = path.join(HERE, OG_IMAGE);
+    if (fs.statSync(og).size > OG_IMAGE_MAX_BYTES) throw new Error(OG_IMAGE + ' is bigger than 150 kB');
+    fs.copyFileSync(og, path.join(OUT, OG_IMAGE));
+    const start = fs.readFileSync(path.join(HERE, 'start', 'index.html'), 'utf8');
+    if (!start.includes('<!--GDE_SEO-->')) throw new Error('start/index.html: <!--GDE_SEO--> not found');
+    fs.writeFileSync(path.join(OUT, 'index.html'), start.split('play/').join(PLAY + '/').replace('<!--GDE_SEO-->', headTags({ site, path: '', ...START_PAGE })));
+    fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml({ site, lastmod: new Date().toISOString().slice(0, 10) }));
+    fs.writeFileSync(path.join(OUT, 'robots.txt'), robotsTxt({ site }));
+    fs.copyFileSync(path.join(HERE, 'retire-sw.js'), path.join(OUT, 'sw.js'));
+    console.log(`pages layout: choice page on the root, the game under ${PLAY}/`);
+  }
 
   if (ZIP) {
     if (!fits) throw new Error('not zipping: over the itch.io limits');

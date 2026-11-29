@@ -61,7 +61,10 @@ import { refreshDayNight } from './daynight.js';
 import { getTrainTripCount, getStationsForRender } from './stationtravel.js';
 import { getEierballen } from './achievementtracker.js';
 import { queueFjordReveal, getChallengeProgress, isChallengeActive } from './postgame.js';
-import { isUnlocked, getStat } from './achievements.js';
+import { isUnlocked, getStat, hasUnique } from './achievements.js';
+import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
+import { wgsToWorld } from './rdnew.js';
+import { vakVanBaan } from './loopbaan.js';
 import { gatherCreditsStats, creditsStatRows } from './creditsstats.js';
 import { shotNames } from './oudwoudescene.js';
 import { registerMusicProbe } from './scenariomusic.js';
@@ -81,7 +84,7 @@ import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
-import { makeReisGoals } from './storyreis.js';
+import { makeReisGoals, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
 import { isLastMissionOfDay } from './calendar.js';
@@ -219,6 +222,19 @@ const jobIds = (st) => (Array.isArray(st.goal.job) ? st.goal.job : [st.goal.job]
 const jobRounds = (st) => getSideJobList().filter((x) => jobIds(st).includes(x.id)).reduce((n, j) => n + (j.rounds || 0), 0);
 const eggsFound = () => getEierballen().filter((e) => e.found).length;
 
+// het aantal rondes, treinritten, wedstrijden of trainingen dat een dienst telt (GOALS.dienst)
+function dienstTelling(st) {
+  const t = st.goal.telling;
+  if (t === 'wedstrijd' || t === 'training') return getVoetbalTelling()[t];
+  if (t === 'trein') return getTrainTripCount();
+  return jobRounds(st);
+}
+function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }
+const landmarksIn = (st) => {
+  const [cx, cy] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
+  return HERKENNINGSPUNTEN.filter((p) => Math.hypot(p.x - cx, p.y - cy) <= st.goal.r);
+};
+
 const GOALS = {
   // goal.buy: only buying one of those items counts (goal.have: or walking in
   // while already owning that weapon); without it, walking in is enough
@@ -261,8 +277,40 @@ const GOALS = {
   },
   padel: {
     begin: (st, b) => { b.matches = getPadelMatchCount(); },
-    met: (st, b) => getPadelMatchCount() > (b.matches ?? Infinity),
+    met: (st, b) => getPadelMatchCount() >= (b.matches ?? Infinity) + Math.max(1, Math.floor(st.goal.rounds || 1)),
     place: () => nearest(getPadelSpotsForRender(), hoofdspeler(world)),
+  },
+  // Loopbaanhoofdstukken (H6, H7, H8, H10; docs/verhaal/nieuw/09-script-u40-loopbanen.md): een dienst. Eerst naar de plek (st.goal.at, de scene
+  // st.goal.scene speelt bij aankomst), dan `rounds` rondes van de bijbaan `job` (of `rounds` treinritten, wedstrijden of trainingen: goal.telling),
+  // dan het rangmoment (st.goal.rang, een scene) en de stap is af. De teller begint bij aankomst: rondes van daarvoor tellen niet mee.
+  // Samen spelen: de stap is per speler (#429); de rondes tellen in de eigen bijbaan van deze speler.
+  dienst: {
+    begin: (st, b) => { b.phase = 'reis'; b.base = 0; },
+    met: (st, b) => {
+      const sp = hoofdspeler(world);
+      if (!sp) return false;
+      const g = st.goal;
+      const busy = isMissionActive() || isCinematicActive() || narrativeBusy() || !!world.pigeonMode || !!world.pendingRespawn;
+      if (b.phase === 'reis') {
+        const p = sp.inVehicle || sp;
+        const d = reisPlace(st);
+        if (Math.hypot(p.x - d.x, p.y - d.y) > (g.r || 300)) return false;
+        b.phase = 'werk'; b.base = dienstTelling(st);
+        if (g.scene) dienstScene(g.scene);
+        return false;
+      }
+      if (b.phase === 'werk') {
+        if (dienstTelling(st) - b.base < Math.max(1, Math.floor(g.rounds || 1))) return false;
+        b.phase = 'klaar';
+        if (g.rang && !busy) dienstScene(g.rang);
+        return false;
+      }
+      return !busy;
+    },
+    place: (st, b) => {
+      if (b && b.phase === 'werk' && !st.goal.telling && st.goal.job) { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); if (j) return sideJobPlek(j); }
+      return reisPlace(st);
+    },
   },
   // M00 (new arc): the opening scenes of the script (C00.1-C00.3) play once, as a cutscene over the new home
   opening: {
@@ -313,6 +361,12 @@ const GOALS = {
       return false;
     },
     place: () => null,
+  },
+  // verkenning (40-uurbrief 29-11): n nieuwe herkenningspunten binnen r m van het midden van de stap; zijn er minder dan n over, dan telt wat er nog te zien was
+  landmarks: {
+    begin: (st, b) => { b.lm = landmarksIn(st).filter((p) => !hasUnique('herkenningspunten', p.id)).map((p) => p.id); b.need = Math.min(st.goal.n || 1, b.lm.length); },
+    met: (st, b) => !b.lm || b.lm.filter((id) => hasUnique('herkenningspunten', id)).length >= (b.need ?? 1),
+    place: (st) => nearest(landmarksIn(st).filter((p) => !hasUnique('herkenningspunten', p.id)), hoofdspeler(world)),
   },
   egg: {
     begin: (st, b) => { b.eggs = eggsFound(); },
@@ -1530,7 +1584,9 @@ export function storyGateProgress() {
   const gate = state.gate || (state.done.size === 0 && (!c || c.part === 'kop') ? newGate() : undefined);
   return progressFrom({ stepId: c && !c.end ? c.id : null, ended: !!(c && c.end && c.finale), gate, begun: (id) => isLoopbaanGestart(id) });
 }
-export const storyWorldOpen = (id) => worldOpen(id, storyGateProgress());
+// Een proeverij (40-uurbrief 29-11): zolang de huidige stap een bijbaan van dit vak vraagt (goal.proeverij), staat dat vak open; daarna blijft de baan open omdat hij gespeeld is.
+const proeverijOpen = (vak) => { const st = rt.cur; return !!st && !st.end && !!st.goal && st.goal.type === 'sideJob' && !!st.goal.proeverij && jobIds(st).some((j) => vakVanBaan(j) === vak); };
+export const storyWorldOpen = (id) => worldOpen(id, storyGateProgress()) || proeverijOpen(id);
 export const storyGateHint = (id) => gateHint(id, storyGateProgress());
 
 // Without story data (a save from before 0.5.0) the progress follows from

@@ -37,8 +37,9 @@ t('tien beats, elk hooguit 14 woorden, Nederlands, geen verboden woorden uit de 
 t('de poort: akte 4; een bestaande save houdt alles; een nieuw spel begint dicht; dev is open', () => {
   assert.ok(voetbalOpen({}), 'zonder gate-veld: een bestaande save, alles open');
   assert.ok(voetbalOpen({ gate: { v: 1, open: [] }, ended: true }));
-  assert.equal(voetbalOpen({ gate: { v: 1, open: [] }, partNow: 'staart' }), false, 'akte 3 is te vroeg');
-  assert.equal(voetbalOpen({ gate: { v: 1, open: [] }, partNow: 'zuid' }), true, 'akte 4 opent het');
+  // 29-11: de carrière opent in H6 (akte 2), de loopbaandiensten van dat hoofdstuk vragen trainingen en wedstrijden
+  assert.equal(voetbalOpen({ gate: { v: 1, open: [] }, partNow: 'kop' }), false, 'akte 1 is te vroeg');
+  assert.equal(voetbalOpen({ gate: { v: 1, open: [] }, partNow: 'romp' }), true, 'akte 2 opent het');
   assert.equal(voetbalOpen({ gate: { v: 1, open: [] }, partNow: 'ontzet' }), true);
   assert.equal(voetbalOpen({ gate: { v: 1, open: [] }, partNow: 'kop', dev: true }), true);
   assert.equal(voetbalOpen({ gate: { v: 1, open: ['voetbal'] }, partNow: 'kop' }), true);

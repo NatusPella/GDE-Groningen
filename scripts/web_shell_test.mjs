@@ -24,14 +24,14 @@ const ok = (v, wat, detail) => { if (!v) { console.log('FAIL ' + wat + (detail ?
 
 // 1. De bron van de service worker.
 const sw = read('web/sw.js');
-for (const ph of ['__GDE_CACHE__', '__GDE_SHELL__']) ok(sw.includes(ph), 'sw.js heeft de plaatshouder ' + ph);
+for (const ph of ['__GDE_CACHE__', '__GDE_PRECACHE__']) ok(sw.includes(ph), 'sw.js heeft de plaatshouder ' + ph);
 ok(/caches\.open\(CACHE\)/.test(sw), 'sw.js opent de cache');
 ok(/caches\.delete/.test(sw), 'sw.js ruimt de oude cache op');
 ok(/self\.addEventListener\('fetch'/.test(sw), 'sw.js heeft een fetch-handler');
 
 // 2. De build stempelt ze ook echt: de cache- en shellnaam in sw.js, de clipgroottes in web.js.
 const build = read('web/build.mjs');
-for (const ph of ['__GDE_CACHE__', '__GDE_SHELL__', '__GDE_SIZES__']) ok(build.includes(ph), 'build.mjs vult ' + ph + ' in');
+for (const ph of ['__GDE_CACHE__', '__GDE_PRECACHE__', '__GDE_SIZES__']) ok(build.includes(ph), 'build.mjs vult ' + ph + ' in');
 ok(/desktop['"],\s*['"]build\.mjs/.test(build), 'build.mjs gebruikt de desktop-staging als bron');
 ok(/index\.html/.test(build), 'build.mjs herschrijft index.html');
 
@@ -48,14 +48,16 @@ ok(/\.listen\(PORT/.test(serve), 'serve.mjs start een server');
 ok(/const PORT = /.test(serve), 'serve.mjs neemt een poort');
 
 // 5. Als web-dist er is: het resultaat van de build, niet de bron.
-if (fs.existsSync(path.join(DIST, 'index.html'))) {
-  const page = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+// sinds 29-11 (GDE_PLAY_PATH=play, de Pages-bouw) staat het spel onder web-dist/play/ en de keuzepagina op de root
+const GAME = fs.existsSync(path.join(DIST, 'play', 'index.html')) ? path.join(DIST, 'play') : DIST;
+if (fs.existsSync(path.join(GAME, 'index.html'))) {
+  const page = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
   ok(page.includes('src="web.js"'), 'web-dist/index.html laadt web.js');
   ok(!page.includes('type="module" src="js/main.js"'), 'web-dist/index.html laadt de module niet meer direct');
-  for (const f of ['web.js', 'sw.js']) ok(fs.existsSync(path.join(DIST, f)), 'web-dist heeft ' + f);
-  const distSw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
+  for (const f of ['web.js', 'sw.js']) ok(fs.existsSync(path.join(GAME, f)), 'web-dist heeft ' + f);
+  const distSw = fs.readFileSync(path.join(GAME, 'sw.js'), 'utf8');
   ok(!distSw.includes('__GDE_'), 'web-dist/sw.js is gestempeld (geen plaatshouder meer)');
-  console.log('web-dist gecontroleerd (bron ' + (fs.statSync(path.join(DIST, 'index.html')).mtime.toISOString().slice(0, 10)) + ')');
+  console.log('web-dist gecontroleerd (bron ' + (fs.statSync(path.join(GAME, 'index.html')).mtime.toISOString().slice(0, 10)) + ')');
 } else {
   console.log('geen web-dist/ in deze werkboom: alleen de bron gecontroleerd');
 }

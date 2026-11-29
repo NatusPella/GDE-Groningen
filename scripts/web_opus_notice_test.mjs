@@ -14,7 +14,7 @@ const ok = (fn, wat) => { n++; try { fn(); } catch (e) { console.log('FAIL ' + w
 
 function draai({ opusOnly, canPlay, search = '' }) {
   const bron = fs.readFileSync(path.join(ROOT, 'web/web.js'), 'utf8')
-    .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_SILENT__', String(opusOnly))
+    .replace('__GDE_CACHE__', 'gde-test').replace('__GDE_SIZES__', '{}').replace('__GDE_COUNTER__', "''").replace('__GDE_HOME__', "''").replace('__GDE_SILENT__', String(opusOnly))
     .replace("import('./js/main.js')", "__importeer('./js/main.js')");
   const status = { textContent: '', classList: { s: new Set(), add(c) { this.s.add(c); }, contains(c) { return this.s.has(c); } } };
   const toegevoegd = [];

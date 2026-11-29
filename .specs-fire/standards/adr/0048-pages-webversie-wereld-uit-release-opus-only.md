@@ -31,3 +31,7 @@ De game-webversie bouwt lokaal en draait op een subpad, maar er was geen workflo
 - `web/build.mjs` kent `--opus-only` / `GDE_WEB_OPUS_ONLY=1`; `audio/index.json` krijgt dan `opusOnly: true` en `web/web.js` laat een clip stil als de browser geen Opus kent.
 - `scripts/pages_site_check.mjs` keurt de webbuild vóór de upload (grootte, absolute paden, plaatshouders, wereld en audio-index); `scripts/pages_deploy_test.mjs` bewaakt de workflow.
 - Een nieuwe release met een andere wereld vraagt dat de eigenaar de workflow opnieuw start; de wereld en de code horen bij dezelfde tag (`ref` en `tag`).
+
+## Wijziging 29-11 (besluit eigenaar, "Downloadpagina eerst")
+
+Punt 3 geldt weer, maar met een keuzepagina in plaats van marketing: de root van de Pages-site toont een statische keuzepagina (`web/start/index.html`: Speel nu in je browser, Verder spelen bij een opgeslagen spel, Download de volledige versie naar de releases) en het spel staat onder `/play/` (`GDE_PLAY_PATH=play`, de bouw verhuist het spel met renames). Tussen 24-11 en 29-11 stond het spel op de root met een doorverwijzing op `/play/`; die doorverwijzing is weg. De service worker houdt scope `/play/`; de oude root-worker meldt zichzelf af (`web/retire-sw.js`). localStorage is per origin, dus saves van de oude root-URL blijven bruikbaar. Afgewezen: het spel op de root laten en alleen een downloadlink toevoegen (de lezer van het krantenartikel kreeg dan nog steeds direct de webversie). Uitleg: docs/DOWNLOADPAGINA-29-11.md.
