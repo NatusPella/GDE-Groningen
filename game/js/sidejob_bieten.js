@@ -18,6 +18,7 @@ import { ankerMetWeg } from './bijbaananker.js';
 import { heeftEigenAkker } from './boerderijlive.js';
 import { currentStep } from './storyquery.js';
 import { isInWater, pointInPolygon } from './util.js';
+import { fieldIsClear } from './fieldsite.js';
 import { startKaart, toonRegelkaart } from './regelkaart.js';
 import { buildCrowd, updateCrowd, disposeCrowd } from './crowd.js';
 import { stingen } from './sfx/stingen.js';
@@ -42,10 +43,10 @@ function vrij(map, x, y, h0) {
 
 // Een akker bij de fabriek: een rechthoek van de vier rijen met wat marge, op open, vlak land. Dichtstbij eerst, met een willekeurige
 // start in de hoek zodat een volgende ronde een andere akker kan krijgen.
-export function vindAkker(map, bij, stralen = AKKER_STRALEN) {
+export function vindAkker(map, bij, stralen = AKKER_STRALEN, rnd = Math.random) {
   const breedte = (RIJEN - 1) * RIJ_AFSTAND + 10, lengte = RIJ_LEN + 12;
   for (const r of stralen) {
-    const start = Math.random() * Math.PI * 2;
+    const start = rnd() * Math.PI * 2;
     for (let k = 0; k < 18; k++) {
       const a = start + (k / 18) * Math.PI * 2;
       const center = { x: bij.x + Math.cos(a) * r, y: bij.y + Math.sin(a) * r };
@@ -57,7 +58,8 @@ export function vindAkker(map, bij, stralen = AKKER_STRALEN) {
         for (let l = -lengte / 2; ok && l <= lengte / 2; l += 4) {
           for (let b = -breedte / 2; ok && b <= breedte / 2; b += 3.5) ok = vrij(map, center.x + ux * l - uy * b, center.y + uy * l + ux * b, h0);
         }
-        if (ok) return { center, angle: rich };
+        // de bemonstering mist een smalle sloot tussen twee meetpunten: keur de gekozen plek nog exact (fieldsite.js)
+        if (ok && fieldIsClear(map, center, rich)) return { center, angle: rich };
       }
     }
   }
