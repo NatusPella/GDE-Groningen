@@ -574,7 +574,8 @@ export function flatScene(variant, lines) {
   if (V.extra) cues.push(...V.extra(lines));
   if (n) for (const f of V.finale) cues.push({ ...f, t: f.t === 'end' ? 'end' : `L${n - 1}` });
   // establishing shot, then a different frame with every line
-  shots.push({ t: 0, shot: 'orbit', target: 'mid:tammo,tessa@1.2', radius: 5, start: 120, sweep: 50, h0: 3.2, h1: 2.9, look: 'mid:tammo,tessa@1.2', fov: 46 });
+  // (29-11) de orbit stond achter de binnenmuur van de slaapkamers: een witte plaat over het halve beeld; nu een rustige dolly vanaf de keukenhoek, boven de tafel
+  shots.push({ t: 0, shot: 'dolly', from: [3.6, 0.6, 2.3], to: [2.9, 0.3, 2.2], look: 'mid:tammo,tessa@1.1', fov: 56 });
   lines.forEach((l, i) => {
     const t = `L${i}`;
     switch (i % 4) {
