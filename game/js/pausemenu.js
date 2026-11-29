@@ -271,9 +271,11 @@ const keyText = (t) => esc(t).replace(/\{([A-Z0-9]+)\}/g, (_, k) => glyphHtml(k)
 function controlsHtml() {
   return CONTROL_GROUPS.map(([id, title, rows]) => `<section class="pm-cgroup" data-cgroup="${id}" data-pad-ctx="${GROUP_CTX[id] || 'foot'}" tabindex="0" aria-label="${esc(title)}">` +
     `<h3>${icoon(GROUP_ICONS[id], { cls: 'pm-ic' })}${esc(title)}</h3>` +
-    rows.filter(([keys]) => keys[0] !== 'K' || (world && world.kissUnlocked)).map(([keys, desc]) => {
+    rows.map(([keys, desc0]) => {
+      // K: een hoge vijf tot de kus in de botsauto (M16) is gespeeld (romancepace.js)
+      const desc = keys[0] === 'K' && !(world && world.kissUnlocked) ? 'Hoge vijf geven' : desc0;
       const words = keys.flatMap((k) => k.split('+')).map((t) => MOUSE_WORDS[t] || t).join(' ');
-      const lang = longTextFor(id, desc);
+      const lang = longTextFor(id, desc0);
       return `<div class="pm-crow" data-search="${esc((title + ' ' + desc + ' ' + lang + ' ' + words).toLowerCase())}">` +
         `<span class="pm-ckeys">${keys.map(altKeys).join('<span class="pm-k-sep">/</span>')}</span><span class="pm-cdesc">${esc(desc)}</span></div>`;
     }).join('') + '</section>').join('');

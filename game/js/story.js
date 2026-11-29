@@ -8,6 +8,7 @@
 // built story the last step's character stays.
 
 import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
+import { KISS_STEP_ID } from './romancepace.js';
 import { makeTick } from './tickbudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
@@ -1479,10 +1480,10 @@ export function initStory(w) {
   window.__story = storyApi;
 }
 
-// Kusjes (K) unlock with the first kiss, at the end of H13; before that the
-// prompt, the key and the Besturing row don't exist (player.js, prompts.js,
-// pausemenu.js read world.kissUnlocked).
-const KISS_STEP = 'M16';
+// Kusjes (K) unlock with the first kiss, at the end of H13; before that K is a friendly high five
+// (player.js, prompts.js, pausemenu.js read world.kissUnlocked; romancepace.js decides which gesture).
+// The step comes from the tempo table (romancepace.js, moment 'kus-vrij'), so the pace of the romance has one source.
+const KISS_STEP = KISS_STEP_ID;
 // H13 itself, not a later mission played ahead; and only once the story has
 // got there: H13 played ahead from Te doen ("H13 nu al spelen?") left the
 // missions before it open, and whoever you played then (Tammo or Tessa,

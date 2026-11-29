@@ -56,6 +56,7 @@ import { labelDy, anchorCovered } from './promptclear.js';
 import { setBubbleObstacles } from './hudrules.js';
 import { readCounters } from './opslaglezen.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { kissOrHighFive, gestureHeal } from './romancepace.js';
 
 const USES_KEY = KEYS.hintUses;
 const LEARN_USES = 3;
@@ -416,7 +417,9 @@ function findPrimary(world) {
     return { id: 'food-' + name, x: food.x, y: food.y, h: 2.75, key: 'E', label: 'Iets bestellen', sub: st === 'broke' ? 'Te weinig geld (min. €12)' : 'Even laten zakken…', ring: true, dim: true };
   }
   const c = world.companion;
-  const kissable = !!world.kissUnlocked && c && c.state !== 'dead' && !c.inVehicle && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST;
+  // K: een kusje na M16, daarvoor een hoge vijf (romancepace.js); dezelfde afstand en wachttijd
+  const gesture = kissOrHighFive(!!world.kissUnlocked);
+  const kissable = !!c && c.state !== 'dead' && !c.inVehicle && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST;
   const kissReady = world.time >= kissUntil;
   if (kissable && kissReady && world.input && world.input.wasPressed('k')) {
     kissUntil = world.time + KISS_COOLDOWN;
@@ -436,11 +439,11 @@ function findPrimary(world) {
   if (bl) return bl;
   if (facingC && kissReady) {
     const name = c.character === 'tammo' ? 'Tammo' : 'Tessa';
-    return { id: 'kiss-' + name, x: c.x, y: c.y, h: 1.55, key: 'K', label: 'Kusje', sub: learning('kiss') ? `Geef ${name} een smakkerd: +25 gezondheid` : name, learn: learning('kiss'), ring: true, cooldown: 0 };
+    return { id: 'kiss-' + name, x: c.x, y: c.y, h: 1.55, key: 'K', label: gesture === 'kus' ? 'Kusje' : 'Hoge vijf', sub: learning('kiss') ? (gesture === 'kus' ? `Geef ${name} een smakkerd: +${gestureHeal(gesture)} gezondheid` : `Geef ${name} een hoge vijf: +${gestureHeal(gesture)} gezondheid`) : name, learn: learning('kiss'), ring: true, cooldown: 0 };
   }
   if (facingC) {
     const name = c.character === 'tammo' ? 'Tammo' : 'Tessa';
-    return { id: 'kiss-' + name, x: c.x, y: c.y, h: 1.55, key: 'K', label: 'Kusje', sub: 'Even bijkomen…', ring: true, cooldown: (kissUntil - world.time) / KISS_COOLDOWN, dim: true };
+    return { id: 'kiss-' + name, x: c.x, y: c.y, h: 1.55, key: 'K', label: gesture === 'kus' ? 'Kusje' : 'Hoge vijf', sub: 'Even bijkomen…', ring: true, cooldown: (kissUntil - world.time) / KISS_COOLDOWN, dim: true };
   }
   // Slaan krijgt geen prompt (#1355): een muisklik of de controllerknop volstaat; de uitleg staat als kleine eerste-keer-hint in de besturingshulp (contextRows).
   // aan de kant bij water en niets anders te doen: hengelen (#412)
