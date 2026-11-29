@@ -31,7 +31,16 @@ const STREAM_RELEASE = 1.5;
 const STREAM_CUT_M = 150;
 
 export function createStreamAhead() {
-  return { x: null, y: null, dirX: 1, dirY: 0, speed: 0, lead: 0 };
+  return { x: null, y: null, dirX: 1, dirY: 0, speed: 0, lead: 0, viewX: 0, viewY: 0, viewBias: 0 };
+}
+
+// 29-11: where the camera looks (a unit vector on the ground) and how many metres of priority that is worth (lodpace.js viewBias per
+// graphics level; 0 = off, as before). At a standstill and while turning, what is in view is then built before what lies behind.
+export function noteStreamView(s, vx, vy, bias = 0) {
+  const l = Math.hypot(vx, vy);
+  if (!(l > 1e-6) || !Number.isFinite(l)) { s.viewBias = 0; return s; }
+  s.viewX = vx / l; s.viewY = vy / l; s.viewBias = bias > 0 ? bias : 0;
+  return s;
 }
 
 // One call per frame with the streaming focus (scene3d.js streamFocus) and the
@@ -81,9 +90,11 @@ export function streamRank(s, x, y) {
   const rx = x - s.x, ry = y - s.y;
   const dist = Math.hypot(rx, ry);
   const lead = s.lead || leadOf(s);
-  if (!lead) return dist;
+  // the look direction: up to viewBias m of priority for what the camera looks at, as much of a penalty for what is behind it
+  const view = s.viewBias > 0 && dist > 1 ? s.viewBias * (rx * s.viewX + ry * s.viewY) / dist : 0;
+  if (!lead) return dist - view;
   const along = rx * s.dirX + ry * s.dirY;
-  return dist - Math.max(-lead, Math.min(lead, along));
+  return dist - Math.max(-lead, Math.min(lead, along)) - view;
 }
 
 // 0..1 for the worker's job order: 1 at the focus, 0 at the edge of `radius`.

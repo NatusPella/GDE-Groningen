@@ -89,7 +89,8 @@ import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial,
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
 import { runGeo, geoWorkerActive, geoFrame } from './geojobs.js';
-import { noteStreamFocus, streamAheadHere, streamRank, streamNear } from './streambudget.js';
+import { noteStreamFocus, noteStreamView, streamAheadHere, streamRank, streamNear } from './streambudget.js';
+import { paceFor, aheadFor } from './lodpace.js'; // het bouwtempo per stand (29-11)
 import { applyCutMask, initCutMask, setCutMaskCenter } from './cutmask3d.js';
 import { updatePortals } from './portalcut3d.js';
 import { inPassage } from './passages.js';
@@ -1182,6 +1183,8 @@ function applyViewSettings(st, key) {
   shadowBaseLevel = level;
   applyShadowLevel(adaptedShadowLevel(level, dynamicScale(), cpuLevel(), st.drawDistance), levelChanged);
   applyViewDistance(st);
+  pace = paceFor(currentPreset(st) || (st.quality === 'hoog' && st.drawDistance === 'heelver' ? 'hoog' : null));
+  ringSmoother.configure(pace);
   setLodPreset(currentPreset(st) || st.quality); // centraal LOD-systeem: de afstanden schalen met de stand (een eigen stand: de kwaliteit)
   setAnimalLodPreset(currentPreset(st) || st.quality); // de dier-LOD's: afstanden schalen met de stand (lodregistry.js, zoals setLodPreset op perf-ultra-23-11)
   cam.fov = baseFov = cameraVerticalFov(st.fov);
@@ -1815,7 +1818,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // wat de speler tegemoet rijdt eerst (#247); bij stilstand is de rang de afstand
   missing.sort((a, b) => a[3] - b[3]);
   const bt0 = performance.now();
-  const deadline = bt0 + plan.grant('building', jumpLoading ? BUILDING_BUILD_BOOST_MS * 2 : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS);
+  const deadline = bt0 + plan.grant('building', (jumpLoading ? BUILDING_BUILD_BOOST_MS * 2 : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS) * plan.scale);
   let built = 0;
   let nearBuilt = 0;
   for (const m of missing) {
@@ -1903,11 +1906,15 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // to add an already built mesh to the scene.
   // #1354: vooruit in de rijrichting verder voorbouwen naarmate het vervoermiddel sneller gaat (lopen 4 s, fiets, auto, trein, heli en vliegtuig
   // elk een eigen kijktijd en bovengrens: tileready.js leadFor), tot hoogstens BUILDING_AHEAD_MAX; standaard uit (de vaste marge van 30 m): ?vooruitbouw zet het aan
-  const aheadM = !FLAGS.vooruitbouw || focusSpeed < STREAM_SPEED_MIN ? 0 : Math.min(BUILDING_AHEAD_MAX, leadFor(world.trainDriving ? 'train' : modeOf(hoofdspeler(world)), focusSpeed).lead);
-  const prefetchReach = BUILDING_PREFETCH + aheadM;
-  for (const [b] of prefetchedBuildings) if (centreDist(b) > DRAW_DIST + prefetchReach + 20 && !nearPrewarm(b)) prefetchedBuildings.delete(b);
-  if (missing.length > built) return;
-  const pft0 = performance.now(), prefetchEnd = pft0 + plan.grant('building', BUILDING_PREFETCH_MS);
+  const aheadLead = leadFor(world.trainDriving ? 'train' : modeOf(hoofdspeler(world)), focusSpeed).lead;
+  const aheadM = FLAGS.vooruitbouw ? (focusSpeed < STREAM_SPEED_MIN ? 0 : Math.min(BUILDING_AHEAD_MAX, aheadLead)) : plan.scale > 1 ? aheadFor(pace, aheadLead, focusSpeed) : 0; // lodpace.js: Hoog en Ultra bouwen vooruit zolang de frames ruim zijn
+  const prefetchReach = pace.prefetchM + aheadM;
+  for (const [b] of prefetchedBuildings) if (centreDist(b) > DRAW_DIST + Math.max(prefetchReach, pace.prefetchM + pace.aheadM) + 20 && !nearPrewarm(b)) prefetchedBuildings.delete(b);
+  // 29-11: het voorbouwen buiten de ring wacht alleen op gebouwen die nog GEEN mesh hebben. Een gebouw dat al gebouwd is en op zijn shaders
+  // wacht (prefetchedBuildings) hield het voorbouwen tot nu toe tegen: bij snelheid wacht er altijd wel één, en dan werd er niets meer
+  // voorgebouwd en kwam elk gebouw pas bij de ringrand aan de beurt (en wachtte dan nog op zijn shaders).
+  for (const m of missing) if (!buildingMeshes.has(m[1]) && !prefetchedBuildings.has(m[1])) return;
+  const pft0 = performance.now(), prefetchEnd = pft0 + plan.grant('building', BUILDING_PREFETCH_MS * plan.scale);
   let prefetchDone = true;
   for (const b of world.map.buildingsNear(px, py, DRAW_DIST + prefetchReach)) {
     if (performance.now() > prefetchEnd) { prefetchDone = false; break; }
@@ -1915,7 +1922,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
     const d = centreDist(b);
     if (d <= DRAW_DIST || d > DRAW_DIST + prefetchReach) continue;
     // voorbij de vaste marge alleen wat voor de neus ligt (in de rijrichting), anders bouwt de ring rondom te veel voor
-    if (d > DRAW_DIST + BUILDING_PREFETCH && (centreX(b) - px) * streamAhead.dirX + (centreY(b) - py) * streamAhead.dirY <= d * 0.5) continue;
+    if (d > DRAW_DIST + pace.prefetchM && (centreX(b) - px) * streamAhead.dirX + (centreY(b) - py) * streamAhead.dirY <= d * 0.5) continue;
     const mesh = makeBuildingMesh(b);
     precompile(mesh);
     meshTexturesReady(mesh); // #1354
@@ -1929,6 +1936,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
 
 const BUILDING_LINK_WAIT_MS = 2000;
 const ringSmoother = createRingSmoother();
+let pace = paceFor(null); // het bouwtempo van de stand (lodpace.js); applyViewSettings zet het
 const ringKeep = [], _bStill = []; // de wachtende gebouwen binnen de ring (hun verre kopie blijft) en een hulplijst
 // Tijdens de openingsfilm worden nieuwe batches (gebouwen, wegen, perrons) anders
 // in één frame gecompileerd en getekend: dat gaf frames van 250-650 ms
@@ -2011,6 +2019,7 @@ let streamBoostUntil = 0;
 let jumpLoading = false;
 // what still waits to be built round the player (the load screen's progress)
 const streamStat = { b: 0, r: 0 };
+export const scenePace = () => pace; // het bouwtempo van de stand (lodpace.js), voor de planner in main.js
 export function streamPending() { return { buildings: streamStat.b, roads: streamStat.r, ahead: performance.now() < streamBoostUntil }; }
 let streamLastX = null, streamLastY = 0;
 let buildingDetailR = DRAW_DIST;
@@ -2158,7 +2167,6 @@ export function precompilePrograms(opts = {}) {
 // #1046: de onderdelen voor launchcompile.js planPrecompile (porties met tijdbudget i.p.v. één blokkerende aanroep)
 export const precompileKit = () => ({ scene, compile: precompileNow, withLightRig, lightRigOn: isLightRigOn, filmOff: perfOff('filmlicht') });
 
-const BUILDING_PREFETCH = 30;
 const BUILDING_AHEAD_MAX = 120;
 const BUILDING_PREFETCH_MS = 1.5;
 const prefetchedBuildings = new Map();
@@ -2408,7 +2416,7 @@ function syncRoads(world, px, py) {
     missing.sort((a, b) => a[0] - b[0]);
     const t0 = performance.now();
     const boosted = jumpLoading || t0 < streamBoostUntil;
-    const deadline = t0 + plan.grant('road', jumpLoading ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS);
+    const deadline = t0 + plan.grant('road', (jumpLoading ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
     const cap = jumpLoading ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
     let built = 0, waiting = false, deferred = false;
     for (const [, r, , near] of missing) {
@@ -2836,7 +2844,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
     const mesh = pedMeshes.get(p);
     if (!mesh) continue;
     const ud = mesh.userData;
-    ud.fade = Math.min(1, ud.fade + fadeDt / PED_FADE_TIME);
+    ud.fade = Math.min(1, ud.fade + fadeDt / Math.min(PED_FADE_TIME, pace.fadeS)); // lodpace.js: op Hoog en Ultra komt een voetganger sneller in
     const edge = (pedRange - Math.hypot(p.x - player.x, p.y - player.y)) / PED_EDGE_FADE;
     applyPedFade(mesh, warm ? (FADE_STEPS - 1) / FADE_STEPS : Math.min(ud.fade, edge));
     if (p.gibbed) { mesh.visible = false; continue; }
@@ -3010,6 +3018,7 @@ export function update3D(dt, world) {
   // de focus, zijn snelheid en zijn richting (#247): alles hieronder bouwt en
   // vraagt in die volgorde; de worker krijgt per frame een nieuwe beurt
   noteStreamFocus(focus.x, focus.y, dt);
+  noteStreamView(streamAhead, -cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10], pace.viewBias); // waar de camera naar kijkt gaat voor (lodpace.js)
   focusSpeed = streamAhead.speed;
   geoFrame();
   initBlobPool();

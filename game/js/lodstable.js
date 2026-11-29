@@ -47,6 +47,8 @@ export function selectRing(missing, drawDist, keepMax = RING_KEEP_MAX) {
 export function createRingSmoother({ holdMs = RING_HOLD_MS, growMps = RING_GROW_MPS } = {}) {
   let cur = null, highSince = -1, last = null, shrinks = 0, grows = 0;
   return {
+    // 29-11 (lodpace.js): Hoog en Ultra wachten korter en groeien sneller; een stand zonder tempoprofiel blijft bij de oude waarden
+    configure(pace) { holdMs = pace && pace.ringHoldMs > 0 ? pace.ringHoldMs : RING_HOLD_MS; growMps = pace && pace.ringGrowMps > 0 ? pace.ringGrowMps : RING_GROW_MPS; },
     // target: de ring zoals selectRing hem wil; now in ms. Geeft de ring die tot nu toe gebruikt mag worden (<= target).
     // Groeien mag pas als het doel ononderbroken holdMs boven de ring ligt: een doel dat steeds even terugvalt
     // (een gebouw dat net klaar is en net weer niet) houdt de ring dus stil.
