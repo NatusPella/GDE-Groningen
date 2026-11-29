@@ -30855,7 +30855,8 @@
      "text": "Hier staat: \"het bedrag kan worden voldaan in eierballen\".",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -30919,7 +30920,8 @@
      "text": "Dit zijn allemaal bieten?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -30952,7 +30954,8 @@
      "text": "Eerlijk gezegd vind ik dat ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -30993,7 +30996,8 @@
      "text": "Berend. Dan gaan we.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31057,7 +31061,8 @@
      "text": "Dit is dus het Beleg? Vijftien kanonnen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -31090,7 +31095,8 @@
      "text": "Het kan hier wel droog blijven.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35364,7 +35370,8 @@
      "text": "Wij zijn hier nog nooit geweest.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35389,7 +35396,8 @@
      "text": "Klaas zei dat je de veerdienst naar het eiland runt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35430,7 +35438,8 @@
      "text": "Wij wachten wel. Waar zit de haven zelf?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35547,7 +35556,8 @@
      "text": "Dat is het meest georganiseerde dat ik deze week zag.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35605,7 +35615,8 @@
      "text": "Goedemorgen. Veertig wat? We komen een kist garnalen brengen voor Hettie van de pont.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35638,7 +35649,8 @@
      "text": "Ik denk dat dat \"goedemorgen\" is.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35671,7 +35683,8 @@
      "text": "Wat heeft de klok gezegd?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35696,7 +35709,8 @@
      "text": "Dat zal \"graag gedaan\" zijn.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35729,7 +35743,8 @@
      "text": "Dina, wij staan aan de oever. Op de kaart is hier een brede geul.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35762,7 +35777,8 @@
      "text": "Lauwersoog aan alle schepen. De zandbank bij het Lauwersmeer is verhuisd. Het water is er morgen weer.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -35770,7 +35786,8 @@
      "text": "Staat hij er morgen nog?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35779,7 +35796,8 @@
      "text": "Hier was gisteren nog water. Morgen weer. Overmorgen weet ik het niet.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tammo",
@@ -35803,7 +35821,8 @@
      "text": "Zandbanken schrijven niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35820,7 +35839,8 @@
      "text": "Ik heb geen idee wat ik net zag.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35868,7 +35888,8 @@
      "text": "Hij zei dat jij de boeien kent.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35901,7 +35922,8 @@
      "text": "En als een boei weg is?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -35918,7 +35940,8 @@
      "text": "Dijkstra zegt dat de heli hier straks landt. Wat moet jij doen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {

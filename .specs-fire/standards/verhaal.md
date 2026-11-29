@@ -31,7 +31,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 4. **Spel**: `game/js/storytext.js` leest `game/storydata/script.json`;
    `game/js/storyarc.js` is de enige facade voor de rest van het spel (`:7`, `:16`).
 
-De data: 405 scènes, 3.278 regels in act 1 tot en met 6; 62 zijn stille appjes en 656 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; de
+De data: 405 scènes, 3.278 regels in act 1 tot en met 6; 62 zijn stille appjes en 633 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
 het spel als ondertitel met leestijd (`game/js/storytext.js:53`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
@@ -42,7 +42,7 @@ letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 
 - **Vijf akten** (`PARTS`, `game/js/storyarc_nieuw.js:154-222`): 1 Moi, Grunn (Stad,
   vr 14 aug), 2 Het Noorden is groot, 3 Aan de Eems, 4 Zuidwaarts, 5 Ontzet (vr 28
   aug), met **Deel 4: Nazomer** erna (`:209`), dat pas opent als de eindkaart van
-  akte 5 is gespeeld (`game/js/story.js:182`).
+  akte 5 is gespeeld (`game/js/story.js:212`).
 - **Stappen**: opening M00, 26 missies M01-M26, vier reisbeats T1-T4, twee stille
   tussenstappen A1-A2 (bietenoogst en kermisrit, #845) en epiloog E;
   Deel 4 voegt M27-M30 en T5 toe: samen 30 missies en vijf reisbeats

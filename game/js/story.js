@@ -42,7 +42,7 @@ import { shouldShowCareerChoice, handleCareerChoice, momentKey } from './career_
 import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
-import { registerChainHost } from './career_chains.js';
+import { registerChainHost, startCareerChain as startChainFor } from './career_chains.js';
 import { JUMP_M } from './loadlogic.js';
 import { buildingAt, withTiles } from './tileplace.js';
 import { waterAt } from './waterlevels.js';
@@ -485,7 +485,8 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
 function startCareerChain(loopbaan, moment) {
   if (!loopbaan || !world) return;
 
-  // Zet de vlag (per speler via de careerChains-state)
+  // Zet de vlag in het profiel van deze speler en bewaar (career_chains.js: de hoofdlijn slaat de ketenstappen over tot de speler verdiept)
+  startChainFor(loopbaan, careerChoiceProfile);
   careerChains[loopbaan] = true;
 
   // Meld het aan de speler
@@ -493,9 +494,6 @@ function startCareerChain(loopbaan, moment) {
   const naam = info ? info.naam : loopbaan;
   world.addMessage(`Je gaat dieper de loopbaan ${naam} in`, 5, { kind: 'loopbaan', key: `career-chain:${loopbaan}` });
 
-  // TODO (andere agent, #1393): koppel de volgendeStappen uit moment aan de echte u40-stappen,
-  // voeg ze toe aan de Te doen-lijst, en houdt de voortgang per speler bij.
-  // Zie docs/LOOPBAAN-KEUZE-STATUS-29-11.md, prioriteit 3.
 }
 
 // Jelle's (or the twins') calls, livestreams, posts and cards (storycontact.js);
@@ -1457,7 +1455,7 @@ export function initStory(w) {
   world = w;
   setVerhaalThuisBron(() => stepPlaysAtHome(currentStep())); // spawnbinnen.js: Doorgaan bij een stap die thuis speelt komt boven uit
   setValidityContext(validityNow);
-  registerChainHost({ isDone: (id) => state.done.has(id) }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
+  registerChainHost({ isDone: (id) => state.done.has(id), profile: () => careerChoiceProfile }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
   setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
