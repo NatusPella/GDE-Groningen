@@ -337,6 +337,10 @@
    "name": "De bewaker",
    "voice": "De bewaker"
   },
+  "joost": {
+   "name": "Joost Ensing",
+   "voice": "Joost Ensing"
+  },
   "willemien": {
    "name": "Willemien",
    "voice": "Willemien"
@@ -27591,6 +27595,1351 @@
    ]
   },
   {
+   "id": "h5d-joost",
+   "title": "Een duif op een helm",
+   "act": 2,
+   "region": "Stad, Paddepoel, het portiek van de flat",
+   "vehicle": "te voet",
+   "step": "h5d-joost",
+   "kind": "key",
+   "regie": [
+    "avond. Voor het portiek van de flat in Paddepoel staat Veldkamp onder zijn galerij. Een agent op een fiets met fluohesje remt, stapt af en zet zijn helm recht. Op de helm zit een duif.",
+    "Joost tast naar boven. De duif schuift een stap opzij en blijft zitten. Tessa tilt hem voorzichtig van de helm.",
+    "de duif stapt van Tessa's hand op Tammo's schouder. Veldkamp kijkt, zegt niets."
+   ],
+   "lines": [
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Sorry, sorry! Agent Joost Ensing, fietspatrouille. Er is een melding van een mand.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Meneer Veldkamp",
+     "key": "veldkamp",
+     "text": "Zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Welke mand?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Een mand met soep voor een portiek, zonder afzender. Een buurman noemde het verdacht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De soep is van mijn tante.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Dan is het geen misdrijf, dan is het een mand. Sorry. Wil iemand een koekje?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Meneer Veldkamp",
+     "key": "veldkamp",
+     "text": "Uw helm.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Dat ding zit er sinds de Vismarkt. Ik dacht dat het een deel van de helm was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Hij kiest u. Dat wordt een aantekening. Sorry, sorry.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Kom morgen maar terug. Dan is er soep over.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Ik kom altijd een beetje te laat, maar ik kom.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h5d-melken",
+   "title": "Een ochtend op het erf",
+   "act": 2,
+   "region": "Hogeland, Warffum, het erf naast Zeldenrust",
+   "vehicle": "te voet",
+   "step": "h5d-melken",
+   "kind": "key",
+   "regie": [
+    "zes uur 's ochtends. Op het erf naast hoeve Zeldenrust staan emmers in de rij en een kar met hekpalen. Ypie leunt tegen een deur met een koffiemok. Achter hem kijken drie koeien over het hek.",
+    "Tessa pakt een emmer en loopt naar de koe die het dichtstbij staat. Tammo krijgt een hamer."
+   ],
+   "lines": [
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Moi. Zes uur. De koeien hebben jullie al gehoord, de emmers nog niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waar beginnen we?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Drie rondes. Eerst de kalfjes, dan de hekken, dan het erf. Ik kijk mee en ik doe niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat klinkt eerlijk.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Dat is het niet. Maar het is gewoonte.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Tessa, de emmer staat goed. Tammo, de hamer niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik zoek het wel uit.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Dan zoek je straks ook een nieuwe duim. Laat maar zien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h5d-melken.2",
+   "title": "Oma's eieren",
+   "act": 2,
+   "region": "Hogeland, Warffum, het erf naast Zeldenrust",
+   "vehicle": "te voet",
+   "step": "h5d-melken",
+   "kind": "key",
+   "regie": [
+    "middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De klus is gedaan, de koeien liggen in de schaduw.",
+    "Tessa legt het ei terug op het stro, heel voorzichtig, alsof het iets kan vertellen."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Tammo, kijk. Dit ei.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Het is een ei.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind elke zomer gezien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Hindrik verkocht ze jarenlang aan een oude dame in Grunn. Ze kwam ze zelf halen, met de bus.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Met de bus. Dat is Oma.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dit zijn Oma's eieren.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ypie Boekema",
+     "key": "ypie",
+     "text": "Dan weten jullie meer dan ik. Ik melk alleen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Zeg niets tegen Geesje. Eerst moeten we weten waarom hij het nooit zei.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h5d-sleutel",
+   "title": "De sleutel van de Escapade",
+   "act": 2,
+   "region": "Hogeland, Warffum, het dorpsplein",
+   "vehicle": "te voet",
+   "step": "h5d-sleutel",
+   "kind": "key",
+   "regie": [
+    "ochtend. Op het dorpsplein van Warffum staan kramen met kaas, bessen en eieren. De rode Escapade staat langs de stoeprand, met een krat op het dak. Tammo houdt de sleutel tussen twee vingers.",
+    "Tammo wisselt de sleutel van hand. Hij kijkt naar de auto, dan naar Tessa. Hij legt de sleutel op haar handpalm."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je kijkt naar die sleutel alsof het een duif is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij rijdt nauwelijks. En hij is van mij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En de markt begint over een kwartier. Ik kan niet lopen met drie kratten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Niemand rijdt hem. Alleen ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eerste versnelling. Niet tikken bij het stuur.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zeg je ook tegen de koe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik zeg dit alleen tegen jou.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Bedankt. Ik breng hem heel terug.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik weet het. Anders loop ik achter je aan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h5d-hooi",
+   "title": "Een droge dag, volgens Foppe",
+   "act": 2,
+   "region": "Hogeland, Usquert, het erf van Foppe",
+   "vehicle": "te voet",
+   "step": "h5d-hooi",
+   "kind": "key",
+   "regie": [
+    "middag. Op het erf van Foppe bij Usquert staan balenwagens. Foppe kijkt naar de lucht, dan naar zijn horloge. Een donkere wolk hangt boven de kerk van Usquert.",
+    "Foppe pakt een hooivork en wijst naar de velden. Tessa klimt op de trekker. Tammo houdt een hand boven zijn ogen en kijkt naar de wolk."
+   ],
+   "lines": [
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Bui om vier uur. Hooi moet er voor drieën af.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hoe weet je dat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "De zwaluwen vliegen laag. De koeien liggen. Mijn knie doet het.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat is de planning?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Drie ritten. Balen op de wagen, wagen naar de schuur. Droog, ook als het regent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Wie het hooi droog houdt, mag mee-eten. Wie het nat laat worden, doet de afwas.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan eten we mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h5d-hooi.2",
+   "title": "Het hooi is droog",
+   "act": 2,
+   "region": "Hogeland, Usquert, het erf van Foppe",
+   "vehicle": "te voet",
+   "step": "h5d-hooi",
+   "kind": "key",
+   "regie": [
+    "vier uur. De eerste druppels vallen op het dak van de schuur. Binnen staan de balen in rijen. Foppe staat in de deuropening en kijkt naar buiten."
+   ],
+   "lines": [
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Drie minuten voor vier. Dat is mijn beste uitslag van het jaar.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De bui komt toch.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "De bui komt altijd. Het gaat erom waar het hooi dan ligt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat krijgen we?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Een zak aardappelen. En een voorspelling: morgen is het droog. Zeker weten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Zeker weten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Boer Foppe",
+     "key": "foppe",
+     "text": "Behalve in de middag. Dan niet meer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan eten we morgen buiten. Tot de middag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h6d-tactiek",
+   "title": "Suikerklontjes en een koekenpan",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6d-tactiek",
+   "kind": "key",
+   "regie": [
+    "avond. Op het veld van De Hoekers staat Eppo met een koekenpan onder de arm. Op de rand van het veld ligt een rij suikerklontjes op een bord. Tessa staat in trainingspak, Tammo houdt een tas en een bidon.",
+    "Eppo schuift een klontje over het bord en tikt met zijn pen op de rand van de pan. Tessa buigt zich voorover."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dit klontje is de keeper. Dit de spits. Dit ben ik, een beetje links.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En de koekenpan?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dat is de verdediging. Zwaar, maar het blijft staan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En de bidon?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dat ben jij, Tammo. Je bent er altijd bij en niemand zegt iets.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Twee trainingen. Een voor het schieten en een voor het lopen zonder bal. Wie zonder bal kan lopen, weet waar de bal heen moet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En als de bal niet komt?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dan loop je door. De bal komt altijd. Soms gewoon laat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6d-tactiek.2",
+   "title": "Wat het klontje zei",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6d-tactiek",
+   "kind": "key",
+   "regie": [
+    "schemering. De lampen van het sportpark staan aan. Eppo ruimt de klontjes op, één voor één, in een blikje. Tessa zit op de rand van de bank, Tammo staat naast haar."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Twee trainingen, en je liep zonder bal. Dat zag ik pas bij de tweede.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat heb ik van jou.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dat heb je van het klontje. Ik wijs alleen aan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Zondag is de wedstrijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Zondag ligt de linksbuiten eruit. Dat gat is voor jou, Tessa. Als je wilt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik wil.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Dan heb ik een klontje voor je. De laatste, de beste. Hij zit in de kast.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik draag de tas.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6d-invaller",
+   "title": "De invaller",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6d-invaller",
+   "kind": "key",
+   "regie": [
+    "zondagmiddag. Het veld van De Hoekers ligt in de zon. Langs de lijn staan klapstoelen en een schoolbord met de opstelling. Albert hangt een lijst aan de wisselbank. In de goal staat een keeper met gele jack, handschoenen en een tas die openstaat.",
+    "Tammo pakt Tessa's tas en loopt naar het hek. Tessa trekt haar sokken op en loopt het veld op."
+   ],
+   "lines": [
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Links ligt er niet. Dus Tessa. En dit is Femke, de keeper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Hoi. Sorry, sorry, ik was er gisteren al, maar dat telt niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Femke. Van het dorpsteam.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Jij speelt links, ik sta achter je. Als het misgaat, schreeuw ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Twee wedstrijden vandaag: de competitie en de beker. De ledenlijst klopt niet, het bord klopt wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waar sta ik?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Bij het hek. Met de tas.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Tammo, je mag ook roepen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik roep niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Dan roep ik voor je.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h6d-invaller.2",
+   "title": "Na de laatste fluit",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6d-invaller",
+   "kind": "key",
+   "regie": [
+    "avond. De klapstoelen zijn leeg. Op het bord staat de uitslag in krijt. Femke trekt haar handschoenen uit. Tessa drinkt uit een bidon, Tammo staat met de tas bij het hek.",
+    "Eppo geeft Tessa het laatste suikerklontje uit het blikje. Ze kijkt ernaar, dan naar Tammo. Ze eet het niet op."
+   ],
+   "lines": [
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Twee wedstrijden. Eén keer gewonnen en één keer niet verloren. Dat is een zondag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik was er niet bij met mijn hoofd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Jawel. Je liep zonder bal. Dat deed je vroeger al op het dorpsplein.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Een ereplaats op het bord. En een vermelding, als ik het potlood vind.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Eppo Rozema",
+     "key": "eppo",
+     "text": "Het klontje. De laatste, de beste.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dank je, Eppo. Dit bewaar ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik hou hem vast. In mijn jaszak.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Bij de handschoen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h6d-hilbrand",
+   "title": "De verslaggever",
+   "act": 2,
+   "region": "Hogeland, Warffum, het sportpark van De Hoekers",
+   "vehicle": "te voet",
+   "step": "h6d-hilbrand",
+   "kind": "key",
+   "regie": [
+    "middag. Langs de rand van het veld staat een man in een linnen jasje met een schrift en een fototoestel. Hij schrijft, kijkt op, schrijft weer. Een bordje hangt aan zijn jas: PERS.",
+    "Tammo kijkt naar het schrift. Hilbrand draait het zodat hij het kan lezen."
+   ],
+   "lines": [
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Hilbrand, verslaggever. Ik schrijf over wat er gebeurt en soms over wat er had kunnen gebeuren.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat schrijf je over ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Dat De Hoekers een linksbuiten hebben die niet weet dat ze er een is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat klopt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Dat staat er ook. Tussen haakjes: de regelaar achter de spits, Tammo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is een functie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Het is een bijzin. Maar het klopt, en dat is genoeg voor een krant.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Schrijf er maar bij dat het koud was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hilbrand",
+     "key": "hilbrand",
+     "text": "Het is tweeëntwintig graden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan was het heet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h6d-handschoen",
+   "title": "De handschoen van Femke",
+   "act": 2,
+   "region": "Veenkoloniën, Veendam, het sportpark",
+   "vehicle": "te voet",
+   "step": "h6d-handschoen",
+   "kind": "key",
+   "regie": [
+    "avond. Op het sportpark in Veendam staat Femke bij de goal. Ze heeft twee paar handschoenen: een nieuw paar en een oud paar. Tessa en Tammo komen langs de lijn. De lichten gaan net aan.",
+    "Femke tilt een versleten spitshandschoen op. Tessa kijkt, dan naar Tammo's jaszak. Daar steekt een lap uit."
+   ],
+   "lines": [
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Daar zijn jullie. Sorry, ik ben een dag te laat. Dat is mijn tempo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Femke, wat is dat met die handschoenen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Dit paar is nieuw. Dit paar is van vroeger. En dit hier is er één, zonder partner.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Die is van mij. Tammo heeft hem.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Je liet hem bij het hek liggen. Ik wilde hem teruggeven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "En toen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Toen vergat ik het.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Een jaszak is een prima plek voor een handschoen. Wat zeg ik, voor een heel team.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hou hem maar, Tammo. Tot ik hem nodig heb.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Dat klinkt als een afspraak. Ik ben er niet bij geweest.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h12d-joost",
+   "title": "Drie minuten te laat",
+   "act": 1,
+   "region": "Stad, het politiebureau",
+   "vehicle": "te voet",
+   "step": "h12d-joost",
+   "kind": "key",
+   "regie": [
+    "ochtend. Voor het politiebureau staan agenten en een fiets. Joost Ensing komt aangefietst, remt te laat en loopt de laatste meter. Op zijn helm zit geen duif meer, alleen een veertje. Hilda staat op het bordes met een notitieboekje.",
+    "Hilda zet haar petje recht. Joost haalt een koekje uit zijn fietstas en houdt het uit."
+   ],
+   "lines": [
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Agent Ensing. Het alarm van het museum ging drie minuten geleden af.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Sorry, sorry! Ik meen het alarm gehoord te hebben. Ik stond op de Vismarkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Het alarm gaat altijd drie minuten na de bewaker af. Dat staat in artikel twaalf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat wisten wij ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Dat is geen reden om het op te schrijven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Wilt u een koekje? Een van de bakkers geeft ze weg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Ik eet niet tijdens het werk. En u ook niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij moeten naar het museum.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hoofdagent Wolthuis",
+     "key": "hilda",
+     "text": "Dat mag. Maar Joost komt mee. Hij is er toch altijd drie minuten later.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joost Ensing",
+     "key": "joost",
+     "text": "Dat is een compliment. Geloof ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h12d-plattegrond",
+   "title": "De plattegrond",
+   "act": 1,
+   "region": "Stad, Garage Knalpot in Haren",
+   "vehicle": "te voet",
+   "step": "h12d-plattegrond",
+   "kind": "key",
+   "regie": [
+    "avond. In de werkplaats van Garage Knalpot hangt een plattegrond van het museum aan een krijtbord. Henk heeft de gangen met krijt getekend. Er staat een trapladder en een koekblik op de werkbank.",
+    "Tessa loopt langs het bord en volgt de gang met haar vinger. Tammo zet de ladder tegen de muur en pakt hem met twee handen vast."
+   ],
+   "lines": [
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Dit is de plattegrond. Dit is de gang. Dit is waar de camera niet kijkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "De camera kijkt toch overal?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "De camera draait. Hij kijkt negen seconden naar links en negen naar rechts. Daartussen zit een gat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik houd de ladder.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Dat weet ik. Jij houdt de ladder, zij leest de plattegrond.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hier is de hoek. Daar de deur. Negen seconden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik tel mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Een koekje. Dat is voor als het goed gaat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En als het niet goed gaat?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Henk",
+     "key": "henk",
+     "text": "Dan ook een koekje. Maar dan zonder woorden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h12d-avond",
+   "title": "De avond ervoor",
+   "act": 1,
+   "region": "Stad, Paddepoel, het portiek van de flat",
+   "vehicle": "te voet",
+   "step": "h12d-avond",
+   "kind": "key",
+   "regie": [
+    "avond. Voor het portiek van de flat staan Tammo en Tessa met een rugzak en een ladder. Op de reling van de galerij zit een duif, hij kijkt omlaag. Veldkamp staat onder zijn galerij met een zak voer.",
+    "Tessa haalt een vergeeld kaartje uit haar zak: het kaartje van de Kiezelweek. Ze draait het om en stopt het weer weg."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Alles zit erin. Handschoen, plattegrond, koekjes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De ladder past niet in de auto.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan loop je met hem.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik heb nog nooit een ladder gedragen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je houdt hem. Dat is hetzelfde.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Als het misgaat, dan is dit de eerste plek waar we heen gaan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Het gaat niet mis.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat zeg je ook tegen de koe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Meneer Veldkamp",
+     "key": "veldkamp",
+     "text": "Zo.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat was de duif.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "h11-mem",
    "title": "Appjes uit Friesland",
    "act": 2,
@@ -32977,8 +34326,7 @@
      "text": "Ik ben nerveus.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -33004,8 +34352,7 @@
      "text": "Ik zit achter het doel. Als je me ziet, kijk dan niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -33186,8 +34533,7 @@
      "text": "Staat dat ergens?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -33269,8 +34615,7 @@
      "text": "Dries zegt dat bij alles. Ook bij zijn eigen bus.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -33316,8 +34661,7 @@
      "text": "Dat is een goed woord.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]
@@ -33341,8 +34685,7 @@
      "text": "Drie nachtritten. De eerste is mevrouw Wassink.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Mevrouw Wassink",
