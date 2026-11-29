@@ -136,5 +136,53 @@ for (const f of formaten) {
   if (r.meta) ok(r.meta.menu.w >= r.meta.iw * 0.85 && r.meta.menu.x >= 0 && r.meta.menu.x + r.meta.menu.w <= r.meta.iw, `telefoon: het paneel (${Math.round(r.meta.menu.w)} px) past in ${r.meta.iw} px breed`);
   if (r.meta) ok(r.meta.menu.y >= r.meta.ih * 0.15 && r.meta.menu.h <= r.meta.ih * 0.75, `telefoon: het paneel zit onderaan en is ${(r.meta.menu.h / r.meta.ih * 100).toFixed(0)}% van de hoogte (de stad blijft erboven in beeld)`);
 }
+// een telefoon op de echte afmetingen (390x844 staand, 844x390 liggend, #1425): Chrome heeft een minimale vensterbreedte van 500, dus de pagina staat in
+// een iframe van precies die maat (de mediaquery's gelden voor het iframe). Gemeten: niets buiten beeld, geen horizontale scroll, de omschrijving onder
+// Nieuw spel wordt niet afgeknipt, elke knop is minstens 44 px, en bij aanraakbediening (pointer: coarse) verdwijnen het ENTER-plaatje en de pijltjeshint.
+function runFrame({ naam, w, h, coarse = false }) {
+  let css = fs.readFileSync(path.join(root, 'game', 'js', 'ds-spel.css'), 'utf8');
+  css = css.split("url('../img/").join(`url('${base}img/`);
+  const items = menuItems({ heeftSave: false, desktop: false, aantal: 0 });
+  const markup = hoofdmenuHtml({ items, summary: null, thumb: '', versie: versionLabel('0.66.0', true) });
+  const binnen = html.replace('<head>', `<head><base href="${base}">`).replace('</body>', `<style>${css}</style><script>
+const el = document.createElement('div'); el.id = 'online-start'; el.className = 'os-overlay sp-hm'; el.innerHTML = ${JSON.stringify(markup)}; document.body.appendChild(el);
+document.getElementById('loading') && (document.getElementById('loading').style.display = 'none');
+setTimeout(() => {
+  const r = (e) => { const x = e.getBoundingClientRect(); return { x: x.x, y: x.y, r: x.right, b: x.bottom, w: x.width, h: x.height }; };
+  const menu = document.querySelector('.sp-menu');
+  const knoppen = [...document.querySelectorAll('.sp-menu button')].filter((b) => b.offsetParent).map((b) => ({ t: (b.textContent || '').trim().slice(0, 20), ...r(b) }));
+  const regel = document.querySelector('.sp-doorgaan__regel');
+  const held = document.querySelector('.sp-doorgaan');
+  const vis = (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
+  parent.document.title = 'M=' + JSON.stringify({ iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, menu: r(menu), knoppen, regel: regel && { ...r(regel), sh: regel.scrollHeight, ch: regel.clientHeight }, held: held && r(held),
+    enter: vis('.sp-doorgaan__kop .ds-z-knop__toets'), hints: vis('.sp-menu__hints'), coarse: matchMedia('(pointer: coarse)').matches });
+}, 1500);
+</script></body>`);
+  const fileIn = path.join(out, naam + '-binnen.html'); fs.writeFileSync(fileIn, binnen);
+  const buiten = `<!doctype html><body style="margin:0"><iframe src="${pathToFileURL(fileIn).href}" width="${w}" height="${h}" style="border:0"></iframe></body>`;
+  const file = path.join(out, naam + '.html'); fs.writeFileSync(file, buiten);
+  const png = path.join(out, naam + '.png');
+  const prof = path.join(os.tmpdir(), 'gde-hoofdmenu-prof-' + process.pid);
+  const args = ['--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--no-first-run', '--user-data-dir=' + prof, `--window-size=${Math.max(w, 500) + 20},${h + 20}`,
+    '--virtual-time-budget=3500', '--screenshot=' + png, '--dump-dom', ...(coarse ? ['--blink-settings=primaryPointerType=2,availablePointerTypes=2'] : []), pathToFileURL(file).href];
+  const res = spawnSync(bin, args, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 << 20 });
+  try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { /* het profiel ligt in tmp */ }
+  const m = /<title>M=(\{.*?\})<\/title>/.exec(res.stdout || '');
+  return m ? JSON.parse(m[1].replace(/&quot;/g, '"')) : null;
+}
+for (const [naam, w, h] of [['tel-staand-390x844', 390, 844], ['tel-liggend-844x390', 844, 390]]) {
+  const m = runFrame({ naam, w, h, coarse: true });
+  ok(!!m, `${naam}: de pagina rendert`);
+  if (!m) continue;
+  ok(m.iw === w && m.ih === h, `${naam}: het venster is ${m.iw}x${m.ih}`);
+  ok(m.sw <= m.iw, `${naam}: geen horizontale scroll (${m.sw} px in ${m.iw})`);
+  ok(m.menu.x >= 0 && m.menu.r <= m.iw && m.menu.y >= 0 && m.menu.b <= m.ih, `${naam}: de kaart (${Math.round(m.menu.x)}..${Math.round(m.menu.r)}) ligt binnen het scherm`);
+  ok(m.knoppen.length >= 4 && m.knoppen.every((k) => k.x >= 0 && k.r <= m.iw), `${naam}: alle ${m.knoppen.length} knoppen liggen binnen de breedte`);
+  ok(m.knoppen.every((k) => k.h >= 43.5), `${naam}: elke knop is minstens 44 px hoog (te laag: ${m.knoppen.filter((k) => k.h < 43.5).map((k) => k.t + " " + Math.round(k.h)).join(", ") || "geen"})`);
+  ok(!!m.regel && m.regel.sh <= m.regel.ch + 1, `${naam}: de omschrijving onder Nieuw spel wordt niet afgeknipt (${m.regel && m.regel.sh} van ${m.regel && m.regel.ch} px)`);
+  ok(!!m.regel && !!m.held && m.regel.b <= m.held.b + 1, `${naam}: de omschrijving ligt binnen de knop Nieuw spel`);
+  if (m.coarse) ok(!m.enter && !m.hints, `${naam}: bij aanraakbediening geen ENTER-plaatje en geen pijltjeshint`);
+  else console.log('      (pointer: coarse is in deze Chrome niet na te bootsen: de aanrakingsregel is niet gemeten)');
+}
 console.log(fails ? `${fails} mislukt` : 'hoofdmenu_beeld_test: alles ok');
 process.exit(fails ? 1 : 0);
