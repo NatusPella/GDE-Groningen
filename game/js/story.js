@@ -36,7 +36,7 @@ import { isHeliRunActive, abortHeliRun } from './helirun.js';
 import { jumpPrep, jumpSpot, openRond } from './storyjump.js';
 import { remindDue, remindText } from './storyremind.js';
 import { stepDoel, doelInZin } from './stepdoel.js'; import { warpGasten } from './groepwarp.js';
-import { isLoopbaanGestart } from './loopbaanlive.js';
+import { isLoopbaanGestart, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
 import { maybeCareerCards } from './loopbaankaarten.js';
 import { shouldShowCareerChoice, handleCareerChoice, momentKey } from './career_choice.js';
 import { getMomentsForStep } from './career_choice_data.js';
@@ -68,7 +68,7 @@ import { queueFjordReveal, getChallengeProgress, isChallengeActive } from './pos
 import { isUnlocked, getStat, hasUnique } from './achievements.js';
 import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 import { wgsToWorld } from './rdnew.js';
-import { vakVanBaan } from './loopbaan.js';
+import { vakVanBaan, vakInfo } from './loopbaan.js';
 import { gatherCreditsStats, creditsStatRows } from './creditsstats.js';
 import { shotNames } from './oudwoudescene.js';
 import { registerMusicProbe } from './scenariomusic.js';
@@ -136,6 +136,8 @@ let ready = false;
 let els = null;
 const state = freshState();
 let rt = freshRuntime();
+let careerChoiceProfile = null;  // Loopbaan-keuze profiel (geladen uit localStorage)
+const careerChains = {};  // Actieve loopbaanketens per loopbaan (stub voor #1393, wordt later uitgebreid)
 
 function freshState() {
   // gate: de ontgrendelpoort (unlockgate.js, #1131); undefined = een oude save, alles open (migratieregel)
@@ -144,7 +146,7 @@ function freshState() {
 }
 
 function freshRuntime() {
-  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [] };
+  return { gifts: {}, cur: undefined, enteredAt: 0, leadAt: -1, sayAt: -1, reminded: false, base: {}, guideT: 0, skipUntil: -1, skipAskUntil: -1, cardPending: null, nightWait: false, flatSince: -1, voorschotT: 0, lastPlayer: null, recapPending: null, newClues: new Set(), clueToasts: [], careerChoicePending: null };
 }
 
 const STORY_VALID = { ttl: 300, step: true };
@@ -461,6 +463,38 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
     rt.newClues.add(c.title);
     if (!quiet) rt.clueToasts.push(c);
   }
+  // Loopbaan-keuzemomenten: check of deze stap een keuzemoment heeft (#1393)
+  if (!quiet && !skipped && careerChoiceProfile) {
+    const moment = shouldShowCareerChoice({
+      stapId: step.id,
+      profiel: careerChoiceProfile,
+      loopbaanProfiel: getLoopbaanProfiel(),
+      gezieneMomenten: getSeenMoments(careerChoiceProfile),
+      laterBeslissen: getLaterList(careerChoiceProfile),
+    });
+    if (moment && !rt.careerChoicePending) {
+      rt.careerChoicePending = moment;
+    }
+  }
+}
+
+// Start een loopbaan-diepgangketen (#1393). Dit is een STUB die de andere agent uitbreidt
+// met de echte stappenlogica (u40-stappen koppelen, voortgang per speler, ketenaudit).
+// Voor nu: zet een vlag en meld het via notify.
+function startCareerChain(loopbaan, moment) {
+  if (!loopbaan || !world) return;
+
+  // Zet de vlag (per speler via de careerChains-state)
+  careerChains[loopbaan] = true;
+
+  // Meld het aan de speler
+  const info = vakInfo(loopbaan);
+  const naam = info ? info.naam : loopbaan;
+  world.addMessage(`Je gaat dieper de loopbaan ${naam} in`, 5, { kind: 'loopbaan', key: `career-chain:${loopbaan}` });
+
+  // TODO (andere agent, #1393): koppel de volgendeStappen uit moment aan de echte u40-stappen,
+  // voeg ze toe aan de Te doen-lijst, en houdt de voortgang per speler bij.
+  // Zie docs/LOOPBAAN-KEUZE-STATUS-29-11.md, prioriteit 3.
 }
 
 // Jelle's (or the twins') calls, livestreams, posts and cards (storycontact.js);
@@ -1438,6 +1472,9 @@ export function initStory(w) {
   initStoryEikea(w, () => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'eikea' ? rt.base : null));
   initSkipUi();
   registerNarrative('say', { active: () => (!!world && (rt.sayUntil || 0) > world.time) || bridgeActive() });
+  // Loopbaan-keuzemomenten: laad profiel en injecteer CSS (#1393)
+  careerChoiceProfile = loadCareerChoiceProfile();
+  injectCareerChoiceStyles();
   ready = true;
   window.__story = storyApi;
 }
@@ -1515,6 +1552,21 @@ export function updateStory(dt, w) {
     const part = rt.recapPending;
     rt.recapPending = null;
     if (playRecap(part)) { state.flags.add('recap:' + part); rt.leadAt = w.time + LEAD_DELAY; }
+  }
+  // Loopbaan-keuzemomenten: toon de keuzekaart wanneer het kalm is (#1393)
+  if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+    const moment = rt.careerChoicePending;
+    rt.careerChoicePending = null;
+    showCareerChoiceCard(moment, {
+      onChoice: (m, keuze) => {
+        const result = handleCareerChoice({ moment: m, keuze, profiel: careerChoiceProfile });
+        recordChoice(careerChoiceProfile, m, keuze);
+        saveCareerChoiceProfile(careerChoiceProfile);
+        if (result.action === 'deepen') {
+          startCareerChain(m.loopbaan, m);
+        }
+      },
+    });
   }
   if (rt.clueToasts.length && !isCinematicActive() && !w.pigeonMode) {
     const c = rt.clueToasts.shift();
