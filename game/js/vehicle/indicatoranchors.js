@@ -69,7 +69,7 @@ export function bodyTriangles(parent, skip) {
 }
 
 // De buitenste x op (y, z): de grootste (end = 1) of kleinste (end = -1) x van alle driehoeken die dat punt in het aanzicht langs x dekken.
-function hitX(tris, y, z, end) {
+export function hitX(tris, y, z, end) {
   let best = null;
   for (let i = 0; i < tris.length; i += 9) {
     const y0 = tris[i + 1], z0 = tris[i + 2], y1 = tris[i + 4], z1 = tris[i + 5], y2 = tris[i + 7], z2 = tris[i + 8];
@@ -98,24 +98,30 @@ export function solveEnd(tris, cls, end) {
   const hw = halfWidthAt(tris, y);
   if (hw < 0.2) return null;
   const step = 0.02, zMax = hw * spec.zFrac;
-  const samples = [];
-  let ref = null;
-  for (let z = 0; z <= zMax + 1e-9; z += step) {
-    const x = hitX(tris, y, z, end);
-    samples.push([z, x]);
-    if (x !== null && (ref === null || (end > 0 ? x > ref : x < ref))) ref = x;
-  }
-  if (ref === null) return null;
-  // van buiten naar binnen: het eerste punt dat op het uiterste vlak van dit eind ligt
-  for (let i = samples.length - 1; i >= 0; i--) {
-    const [z, x] = samples[i];
-    if (x !== null && Math.abs(x - ref) <= spec.tol) {
-      const depth = spec.maat[0];
-      const cx = x + end * (depth / 2 - 0.015);
-      return [-1, 1].map((side) => ({ x: cx, y, z: side * z, side, end, maat: spec.maat }));
+  // elke kant apart (een ladder of luik maakt de romp soms scheef); de lamp komt op de plek die op beide kanten op de romp ligt
+  const kant = (sign) => {
+    const samples = [];
+    let ref = null;
+    for (let z = 0; z <= zMax + 1e-9; z += step) {
+      const x = hitX(tris, y, sign * z, end);
+      samples.push([z, x]);
+      if (x !== null && (ref === null || (end > 0 ? x > ref : x < ref))) ref = x;
     }
-  }
-  return null;
+    if (ref === null) return null;
+    // van buiten naar binnen: het eerste punt dat op het uiterste vlak van dit eind ligt
+    for (let i = samples.length - 1; i >= 0; i--) {
+      const [z, x] = samples[i];
+      if (x !== null && Math.abs(x - ref) <= spec.tol) return { z, x };
+    }
+    return null;
+  };
+  const l = kant(-1), r = kant(1);
+  if (!l || !r) return null;
+  const z = Math.min(l.z, r.z);
+  const xs = [hitX(tris, y, -z, end), hitX(tris, y, z, end)];
+  if (xs[0] === null || xs[1] === null) return null;
+  // z is links en rechts gelijk; x volgt per kant de eigen romp (een ladder of luik aan een kant laat het vlak daar anders liggen)
+  return [-1, 1].map((side, i) => ({ x: xs[i] + end * (spec.maat[0] / 2 - 0.015), y, z: side * z, side, end, maat: spec.maat }));
 }
 
 // De ankers van een tweewieler uit het frame: handvatten voor (riderGrip of de uiterste punten van het frame), staart achter.
@@ -136,7 +142,7 @@ export function solveTwoWheeler(tris, cls, grip) {
   if (cls === 'bicycle') return out;
   // achter: de staart van het frame, op de hoogte van het achterlicht
   let ty = -Infinity, tz = 0;
-  for (let i = 0; i < tris.length; i += 3) if (tris[i] < minX + 0.1 && tris[i + 1] > 0.35) { ty = Math.max(ty, tris[i + 1]); tz = Math.max(tz, Math.abs(tris[i + 2])); }
+  for (let i = 0; i < tris.length; i += 3) if (tris[i] < minX + 0.1 && tris[i + 1] > 0.15) { ty = Math.max(ty, tris[i + 1]); tz = Math.max(tz, Math.abs(tris[i + 2])); }
   if (ty > -Infinity) for (const side of [-1, 1]) out.push({ x: minX - 0.005, y: ty - 0.04, z: side * Math.max(0.05, Math.min(tz, 0.16)), side, end: -1, maat: spec });
   return out;
 }
