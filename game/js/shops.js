@@ -849,7 +849,7 @@ export function vehiclePreviewOf(v, color) {
 function shopMenu(world, s, werf = false) {
   const build = {
     wapens: weaponSections, kleding: (w) => clothingShopSections(w, s), kapper: hairSections, tabak: tabakSections,
-    fietsen: (w) => vehicleSections(w, 'fietsen', s), auto: (w) => vehicleSections(w, 'auto', s),
+    fietsen: (w) => vehicleSections(w, 'fietsen', s), auto: (w) => [...hireSections(w, s), ...vehicleSections(w, 'auto', s)],
     super: (w) => [...foodSections(w, 'Uit de schappen', SUPER_ITEMS), ...dierenSections(w), ...hengelSections(w)], snack: (w) => foodSections(w, 'Uit het vet', SNACK_ITEMS),
     fietsenmaker: (w) => workshopSections(w, s, true), tuning: (w) => workshopSections(w, s, false),
     pand: (w) => pandSections(w, s), boot: (w) => (werf ? workshopSections(w, s, 'boat') : [...bootSections(w, s), ...hengelSections(w)]), eikea: eikeaSections,
@@ -858,6 +858,9 @@ function shopMenu(world, s, werf = false) {
   const view = () => markStoryItems(world, s.type, build(world));
   return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: werf ? 'Sneller over het water' : s.tagline, color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id) };
 }
+
+// The menu of a shop of the game (or of a counter that stands for one, garages.js): tests and the garage dealer ask it here.
+export function shopMenuFor(world, s, werf = false) { return shopMenu(world, s, werf); }
 
 // De dierenhoek van de Avondwinkel (#193, dierenregister.js): dieren adopteren, verzorgen en uitrusten.
 // Wat je hebt komt in het dierenbezit (gde-dieren-v1); een dier dat niet te koop is, staat er niet in.
@@ -1234,6 +1237,100 @@ function rentBoat(world, shop, r) {
   world.vehicles.push(v);
   state.rental = v;
   return v;
+}
+
+// --- tractor hire at the dealer (29-11, owner: "je kon geen trekker kopen of huren") -------------------------------------------------------
+// A farming machine for one game day (24 minutes), paid in advance: it stands at the dealer's door, goes away when the day is over (or
+// when you bring it back), is not in your collection (not saved, no insurance) but counts as discovered for the garage (stockKey).
+// A wreck ends the hire and costs nothing more. Loading a saved game ends it too. The farm has its own hire (Pauzemenu > Boerderij) and
+// the contractor: the dealer menu says so (hireInfoItem). Samen spelen: the dealer is local to whoever opened the game; guests see the
+// machine as any vehicle of the world.
+export const HIRE_DAY_PRICE = 25;
+export const HIRE_DAY_S = 24 * 60;       // daynight.js DAY_LENGTH_S
+export const HIRE_MAX_S = HIRE_DAY_S * 3; // never more than three days ahead
+const HIRE_KEYS = ['trekker'];
+const HIRE_RETURN_R = 60;
+const hire = { key: null, v: null, until: 0, warned: false };
+
+export const getHire = () => (hire.v ? { key: hire.key, until: hire.until, v: hire.v } : null);
+
+function hireEnd(world, why) {
+  const v = hire.v;
+  if (v && v.driver !== 'player') removeFromWorld(world, v);
+  if (v && v.driver === 'player') return false; // he sits in it: it goes when he gets out
+  hire.key = null; hire.v = null; hire.until = 0; hire.warned = false;
+  if (why && world && world.addMessage) world.addMessage(why, 5);
+  return true;
+}
+
+export function updateHire(world) {
+  const v = hire.v;
+  if (!v) return;
+  const t = world.time || 0;
+  if (v.wrecked || (v.sinking && !world.vehicles.includes(v))) { hireEnd(world, 'Je gehuurde trekker is kapot. De huur is afgelopen, verder kost het niets.'); return; }
+  if (!world.vehicles.includes(v) && v.driver !== 'player') world.vehicles.push(v); // the ambient population managers sweep far-away cars
+  const left = hire.until - t;
+  if (left <= 60 && !hire.warned) { hire.warned = true; world.addMessage('Nog een minuut huur. Breng de trekker terug naar Ome Harm of verleng de huur.', 5); }
+  if (left <= 0) hireEnd(world, 'De huur is om: Ome Harm haalt de trekker op.');
+}
+
+function hireSections(world, shop) {
+  const items = [];
+  const active = hire.v ? hire : null;
+  for (const key of HIRE_KEYS) {
+    const sp = VEHICLE_STOCK[key];
+    const left = active ? Math.max(0, hire.until - (world.time || 0)) : 0;
+    const mins = Math.ceil(left / 60);
+    const room = HIRE_MAX_S - left;
+    items.push({
+      id: 'h-' + key, label: active && hire.key === key ? `${sp.label}: huur verlengen` : `${sp.label}: één speldag huren`,
+      desc: active && hire.key === key
+        ? `Je huurt hem nog ${mins} min. Een dag erbij kost ${euro(HIRE_DAY_PRICE)}, vooruitbetaald.`
+        : `Per speldag (24 minuten) ${euro(HIRE_DAY_PRICE)}, vooruitbetaald. Hij staat bij de deur, is niet van jou en gaat weg als de huur om is. Kapot? Dan stopt de huur en kost het niets meer.`,
+      price: HIRE_DAY_PRICE, verb: 'Huren voor', swatch: [sp.color], tag: active && hire.key === key ? 'Gehuurd' : '',
+      preview: { kind: sp.kind, model: sp.model, color: sp.color, nameIdx: sp.nameIdx, flags: sp.flags || null }, stats: vehicleStats(sp.model, sp.kind),
+      disabled: room < HIRE_DAY_S ? 'Meer dan drie dagen vooruit kan niet' : broke(world, HIRE_DAY_PRICE),
+      buy() {
+        if (active && hire.key === key) {
+          if (!pay(world, HIRE_DAY_PRICE)) return null;
+          hire.until += HIRE_DAY_S; hire.warned = false;
+          return `De huur van ${sp.label} is een dag verlengd`;
+        }
+        if (!pay(world, HIRE_DAY_PRICE)) return null;
+        if (hire.v) hireEnd(world, '');
+        const at = deliveryPoint(world.map, shop, true);
+        const v = spawnStockVehicle(world, key, at.x, at.y);
+        if (!v) { world.money += HIRE_DAY_PRICE; return 'Bezorging mislukt, geld terug'; }
+        v.rented = true;
+        hire.key = key; hire.v = v; hire.until = (world.time || 0) + HIRE_DAY_S; hire.warned = false;
+        return `${sp.label} staat voor de deur, een speldag lang. Veel werkplezier!`;
+      },
+    });
+  }
+  if (active) {
+    const near = dist(hire.v.x, hire.v.y, shop.x, shop.y) < HIRE_RETURN_R;
+    items.push({
+      id: 'h-terug', label: 'Gehuurde trekker terugbrengen', desc: 'Klaar met werken? Zet hem bij de deur: dan is de huur afgelopen (geen geld terug voor de rest van de dag).',
+      price: 0, plain: true, tag: 'Gehuurd',
+      disabled: hire.v.driver === 'player' ? 'Stap eerst uit' : near ? '' : 'Rij hem eerst naar het terrein van Ome Harm',
+      buy() {
+        if (!hire.v || hire.v.driver === 'player' || dist(hire.v.x, hire.v.y, shop.x, shop.y) >= HIRE_RETURN_R) return null;
+        hireEnd(world, '');
+        return 'Teruggebracht. Ome Harm bedankt: tot de volgende oogst';
+      },
+    });
+  }
+  items.push(hireInfoItem());
+  return [{ title: 'Te huur: trekker voor het land', note: 'Boer worden zonder trekker te kopen? Huur er een.', items }];
+}
+
+// The routes to a tractor in one place (the farm itself: boerderijui.js, not touched here).
+export function hireInfoItem() {
+  return {
+    id: 'h-uitleg', label: 'Boeren zonder eigen trekker', plain: true, price: 0,
+    desc: 'Drie wegen naar het land: hier een trekker kopen (€1.500) of een dag huren (€25); in Pauzemenu > Boerderij machines per speldag huren (de Wierdetrekker vanaf €60) of de loonwerker een klus laten doen; of de bijbaan Eigen boerderij bij Hoogkerk starten, daar zit de machine bij.',
+    buy() { return ''; },
+  };
 }
 
 function weaponItem(world, w) {
@@ -2111,6 +2208,7 @@ export function updateShops(dt, world) {
   if (pv && !pv.playerOwned && !pv.isHeroCar) pv.stolenByPlayer = true;
   const r = state.rental;
   if (r && !r.wrecked && !r.sinking && !world.vehicles.includes(r)) world.vehicles.push(r);
+  updateHire(world);
   streamShopFronts(world);
 }
 
@@ -2199,6 +2297,7 @@ export function applyShopSave(world, d) {
   state.stamps = Number.isFinite(d.stamps) ? Math.max(0, Math.min(STAMP_CARD, Math.floor(d.stamps))) : 0;
   for (const o of state.vehicles) removeFromWorld(world, o.v);
   state.vehicles = [];
+  hireEnd(world, ''); // a loaded game has no hire
   // older saves could hold the same model twice: the last one wins
   const byKey = new Map();
   for (const sv of Array.isArray(d.vehicles) ? d.vehicles : []) if (sv && VEHICLE_STOCK[sv.key]) byKey.set(sv.key, sv);
