@@ -56,7 +56,7 @@ S['h1x-bakkie'] = {
   duo: DUO,
   cast: { berend: npc('berend', [3.2, 0.3]) },
   props: {
-    bakkie: { kind: 'bakkie', at: [5.4, 2.6, 0], face: 180 },
+    bakkie: { kind: 'bakkie', at: [6.4, 4.2, 0], face: 180 },
     krat1: { kind: 'krat', at: [4.2, -2.0, 0] },
     krat2: { kind: 'krat', at: [4.2, -2.8, 0] },
   },
