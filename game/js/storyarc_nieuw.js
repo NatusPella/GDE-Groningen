@@ -98,7 +98,6 @@
 // NEW_MISSION_IDS below, in the order they were added.
 import { SPEAKERS as OUD_SPEAKERS, CHARACTERS as OUD_CHARACTERS } from './storyarc_basis.js';
 import { FLAT_AT } from './flat_location.js';
-import { U40_H5, U40_H9, U40_H15_A, U40_H15_B, U40_H15_C } from './storyarc_u40_h5h9h15.js';
 
 // ids appended to MISSION_IDS (indices live in saves: append only, never reorder)
 export const NEW_MISSION_IDS = ['loket', 'bakkiestunt', 'containers', 'dijk', 'graan', 'bruggen', 'wiebelwerk', 'stoom', 'beleg', 'luik', 'colonne', 'eieren', 'wierde', 'inpakken', 'wisselwoning', 'terug', 'proefbeleg'];
@@ -692,3 +691,5 @@ export const CLUES = [
   { step: 'F5', kind: 'hart', title: 'Vijf woorden', text: '"Ik wil bij jou blijven." "Dat bedoelde ik ook." Het duurde vijf jaar. Kon minder. Kon veel minder.' },
   { step: 'F6', kind: 'clue', title: 'Eenenveertig tegen één', text: 'Op de kaart van de provincie staan eenenveertig rode stippen voor Us Mem Snacks en één blauwe voor de Vismarkt. Jelle belde: wedstrijd. Alles blijft open.' },
 ];
+// the u40 steps (29-11) of H5, H9 and H15; an import is hoisted, so it sits down here and does not shift the line references of the specs
+import { U40_H5, U40_H9, U40_H15_A, U40_H15_B, U40_H15_C } from './storyarc_u40_h5h9h15.js';

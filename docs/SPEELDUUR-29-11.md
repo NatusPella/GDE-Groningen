@@ -322,6 +322,21 @@ Kosten: S dagen, M een week, L meerdere weken (zoals bouwplan 5.2). Uren zijn ty
 
 Totaal 1 tot 5: **+24 uur** en daarmee 40 uur hoofdlijn; een gewone speler zit dan op ca. 75 uur (verhaal 40 plus 34 uur eigen keuze), binnen 40 tot 80. Zonder punt 1 tot 5 is 40 uur alleen haalbaar via de losse inhoud.
 
+## Update u40 (29-11): H5, H9 en H15 speelbaar (gat 3 uit de gatenlijst)
+
+Zeventien nieuwe stappen in `game/js/storyarc_u40_h5h9h15.js`, elk een aantal rondes (`goal.n`, 2 tot 4) van een bijbaan van de streek. Geen scènes en geen nieuwe personen: de speeltijd zit in het werk zelf (de eigen speeltijd per ronde is 2,5 / 5,5 / 10 minuten, plus 20 seconden tussen rondes; reizen naar de startplek is geschat op 1 / 3 / 7 minuten omdat een bijbaanstap geen vaste plek heeft in de kaartdump; overhead 20 / 60 / 150 seconden).
+
+| Hoofdstuk | Stappen | Min | Typisch | Max | Typisch (uur) |
+|---|---|---|---|---|---|
+| H5 het erf (boerderij, balenrit, bietenoogst, marktkraam) | 5 | 50,3 | 111,8 | 211,3 | 1,9 |
+| H9 de kust (veer, zeeschip Lauwersoog en Eemshaven, strandpost, binnenvaart, rondvaart) | 6 | 48,6 | 109,5 | 210,0 | 1,8 |
+| H15 de wagen (studentenfeest, marktkraam, loket, rechtbank, bezorger, nachttaxi) | 6 | 54,2 | 121,3 | 230,8 | 2,0 |
+| **Samen** | 17 | 153,1 | 342,6 | 652,1 | **5,7** |
+
+Het hoofdverhaal gaat daarmee van 16,9 naar 25,8 uur typisch (met alle werk van de andere agents van vandaag; de tabel is opnieuw gegenereerd en bevat ook de stad-, Hogeland-, Wadden-, voetbal- en vervoerstappen die al in main stonden). H5 staat nu op 3,4 uur typisch, H9 op 4,2 en H15 op 2,9 (doel 2,5 per hoofdstuk).
+
+Eerlijk over de onzekerheid: de rondes zijn herhaling van bestaande bijbaanwerk (zelfde bijbaan meerdere keren in één stap, met een eigen verhaaltje in het leadbericht) en geen nieuwe mechanica; een speler die snel is, zit op het minimum (2,6 uur voor alle zeventien), en de rondetijd van de boten (veer, zeeschip) is geschat op dezelfde 5,5 minuten als de bietenoogst. Geld: de stappen betalen niets uit het verhaal; het loon van de rondes (ca. 1,8 tot 2,0 uur typisch per hoofdstuk aan bijbaantijd) komt uit de bijbanen en valt binnen het vrije inkomen van de economiesim (1.334 euro per uur); de gemengde curve eindigt na 62 uur met 12.400 euro over, de verlanglijst is dan helemaal gekocht (geen grindmuur, geen eindeloos geld). De test `scripts/storymigratie_u40_test.mjs` bewaakt saves, volgorde en poort per vak.
+
 ## Samen spelen
 
 Dit rapport voegt niets spelerzichtbaars toe. De modelkeuzes volgen het bestaande beleid: voortgang en beloning per speler (#429), de wereld is van wie het spel opende, loopbanen zijn altijd open voor gasten; de duurtabel telt een speler die alles zelf speelt.

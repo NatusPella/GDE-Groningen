@@ -59,7 +59,7 @@ export const U40_H15_C = [
   A('h15y-loket', 'ontzet', 'Bezwaar bij het Loket', job('loket', 3), {
     lead: ['A', 'De brief van de Commissie heeft een bezwaartermijn en een stempel. Het Loket weet hoe dat moet: drie aanvragen in de rij, en niet kantelen.'] }),
   A('h15y-zitting', 'ontzet', 'De bode van de rechtbank', job('rechtbank', 2), {
-    lead: ['T', 'Voor het bezwaar moet iemand de stukken naar de zitting brengen. De rechtbank zoekt een bode: twee rondes, netjes en op tijd.'] }),
+    lead: ['T', 'De stukken voor het bezwaar moeten naar de zitting, zegt Jelle. De rechtbank zoekt een bode: twee rondes, netjes en op tijd.'] }),
   A('h15y-uitnodigingen', 'ontzet', 'Uitnodigingen voor het feest', job('bezorger', 3), {
     lead: ['A', 'Alle uitnodigingen voor het feest moeten vandaag rond: Beppe, Oma, Mem, Tante Aaltje. Drie rondes bezorgen, en geen een kwijt.'] }),
   A('h15y-nachttaxi', 'ontzet', 'Terug van het feest', job('taxinacht', 3), {
