@@ -726,7 +726,12 @@ const ARROW_LAMP_GEO = (() => {
 })();
 
 function mergeVisors() {
-  const parts = LAMP_ORDER.map((_, i) => new THREE.BoxGeometry(0.14, 0.02, 0.26).translate(-0.21, 3.78 - i * 0.31, 0));
+  // a hood (kap) per lens: a roof plus two cheeks, so the lens sits in a short tunnel as on a Dutch signal head
+  const parts = LAMP_ORDER.flatMap((_, i) => [
+    new THREE.BoxGeometry(0.1, 0.02, 0.26).translate(-0.19, 3.78 - i * 0.31, 0),
+    new THREE.BoxGeometry(0.1, 0.2, 0.02).translate(-0.19, 3.68 - i * 0.31, 0.12),
+    new THREE.BoxGeometry(0.1, 0.2, 0.02).translate(-0.19, 3.68 - i * 0.31, -0.12),
+  ]);
   const pos = [], nrm = [], idx = [];
   let base = 0;
   for (const g of parts) {
