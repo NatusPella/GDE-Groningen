@@ -27,7 +27,7 @@ const ok = (c, name, info) => { n++; if (!c) { fails++; console.log('FAIL', name
 // --- de regels ---------------------------------------------------------------------------------------------------------------
 ok(C.levelCards().map((c) => c.id).join() === 'ontspannen,standaard,uitdagend', 'drie niveaus, in vaste volgorde');
 ok(C.levelCards().filter((c) => c.aanbevolen).map((c) => c.id).join() === 'standaard', 'Standaard is de aanbevolen voorselectie');
-ok(C.levelCards().every((c) => c.uitleg.length > 20 && c.toets), 'elk niveau heeft een korte beschrijving en een toets');
+ok(C.levelCards().every((c) => c.uitleg.length > 20 && c.kort && c.toets), 'elk niveau heeft een korte zin, een langere beschrijving (voor Instellingen) en een toets');
 ok(C.CARD_TEXT.titel === 'Hoe pittig moet het zijn?', 'de kaart heet "Hoe pittig moet het zijn?" (niet "Hoe wil je spelen?": die is van de keuzekaart)');
 ok(!/Hoe wil je spelen/.test(JSON.stringify(C.CARD_TEXT)), 'geen naamconflict met de keuzekaart');
 
@@ -80,8 +80,12 @@ ok(O('Escape', 3).terug === true && O('Backspace', N).terug === true, 'Escape ga
   ok((html.match(/class="sk-toets"/g) || []).length === 3 && /aria-keyshortcuts="1"/.test(html) && /aria-keyshortcuts="3"/.test(html), 'de toets staat in de knop (toets-in-knop) en als aria-keyshortcuts');
   ok(/data-niveau="standaard"[^>]*data-voorkeur/.test(html) || /data-voorkeur[^>]*data-niveau="standaard"/.test(html) || /data-niveau="standaard" data-i="1" data-voorkeur/.test(html), 'Standaard is de voorselectie');
   ok(/Aanbevolen/.test(html) && /Hoe pittig moet het zijn\?/.test(html) && /data-aanpassen/.test(html), 'de kaart noemt de aanbeveling, de titel en Aanpassen');
-  ok(/role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="dk-titel"/.test(html) && /aria-describedby="dk-intro"/.test(html), 'een toegankelijke dialoog');
-  ok(/Instellingen, Moeilijkheid/.test(html), 'de kaart zegt dat het later kan');
+  ok(/role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="dk-titel"/.test(html) && !/dk-intro/.test(html), 'een toegankelijke dialoog zonder inleidingsalinea');
+  ok(!/Instellingen, Moeilijkheid|Later:/.test(html) && !/os-uitleg|sk-hulp/.test(html), 'tekstdieet: geen "Later"-regel, geen inleiding en geen toetsregel (de uitleg staat in Instellingen)');
+  ok(C.levelCards().every((c) => html.includes('>' + c.kort + '<') && !html.includes(c.uitleg)), 'tekstdieet: elke kaart toont alleen de korte zin, niet de dubbele omschrijving');
+  ok(!/dk-meter-l|dk-meter-w/.test(html) && !/>(ruim|rustig|gewoon|krap|scherp|druk)</.test(html), 'tekstdieet: geen woorden per meterrij op de kaart');
+  ok((html.match(/title="(Tijd|Politie|Verkeer): [a-z]+"/g) || []).length === 9 && /aria-label="Tijd krap, Politie scherp, Verkeer druk"/.test(html), 'de woorden zijn tooltip en label voor de schermlezer');
+  ok(/data-aanpassen[^>]*aria-keyshortcuts="4"/.test(html) && !/Kies zelf per onderdeel/.test(html), 'Aanpassen is een kleine knop met alleen de toets 4');
   const opt = UI.optionsViewHtml({ level: 'standaard', custom: { income: 1.25 } });
   ok(D.OPTION_DEFS.every((d) => opt.includes(`data-optie="${d.key}"`)), 'de opties-weergave toont elke optie');
   ok(/data-optie="income"[^>]*data-custom/.test(opt) && /Standaard · aangepast/.test(opt), 'een afwijkende optie en de samenvatting staan erin');
@@ -233,10 +237,9 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   ok(/data-goto-sub="settings:moeilijkheid"/.test(pm), 'Instellingen > Spelregels verwijst naar het tabblad');
 }
 
-// #1227: de hulpregel zegt wat Esc doet: Standaard kiezen (de kaart heeft geen stap terug)
+// #1227, tekstdieet 29-11: de toetsregel is weg; Esc kiest nog steeds Standaard (de kaart heeft geen stap terug)
 {
-  const esc = C.CARD_TEXT.hulp.find((h) => /ESC/.test(h));
-  ok(/Standaard/.test(esc) && !/starten/.test(C.CARD_TEXT.hulp.join(' ')), 'Esc op de moeilijkheidskaart heet Standaard kiezen', esc);
+  ok(!('hulp' in C.CARD_TEXT) && !('uitleg' in C.CARD_TEXT), 'de niveaukaart heeft geen toetsregel en geen inleiding meer; Esc blijft Standaard kiezen');
   ok(C.levelKeyAction("Escape").kies === "standaard", 'en doet dat ook');
 }
 

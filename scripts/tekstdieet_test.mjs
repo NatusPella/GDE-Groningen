@@ -20,6 +20,7 @@ const UI = await import('../game/js/launchchoiceui.js');
 const O = await import('../game/js/onlineconsent.js');
 const OUI = await import('../game/js/onlineconsentui.js');
 const C = await import('../game/js/difficultycard.js');
+const UIM = await import('../game/js/difficultyui.js');
 const G = await import('../game/js/loadgate.js');
 
 let n = 0, fails = 0;
@@ -63,9 +64,13 @@ ok(L.TOESTEMMING_TEKST.titel.length <= 40 && L.TOESTEMMING_TEKST.consent.length 
 }
 
 // 4. moeilijkheidskaart: korte niveau-omschrijvingen
-ok(C.CARD_TEXT.titel.length <= 30 && C.CARD_TEXT.uitleg.length <= 60, 'moeilijkheid: titel ≤ 30 en inleiding ≤ 60 tekens');
-for (const c of C.levelCards()) ok(c.uitleg.length <= 50 && woorden(c.uitleg) <= 8, `moeilijkheid: omschrijving ${c.id} ≤ 50 tekens en ≤ 8 woorden`, c.uitleg);
-ok(C.CARD_TEXT.optiesUitleg.length <= 60, 'moeilijkheid: inleiding van de opties ≤ 60 tekens');
+ok(C.CARD_TEXT.titel.length <= 30 && !('uitleg' in C.CARD_TEXT) && !('hulp' in C.CARD_TEXT), 'moeilijkheid: titel ≤ 30 tekens, geen inleiding en geen toetsregel');
+for (const c of C.levelCards()) ok(c.kort.length <= 30 && woorden(c.kort) <= 6 && c.uitleg.length <= 50 && woorden(c.uitleg) <= 8, `moeilijkheid: korte zin ${c.id} ≤ 6 woorden (de langere omschrijving blijft voor Instellingen)`, c.kort);
+{
+  const t = zichtbaar(UIM.levelViewHtml({ level: 'standaard' }));
+  ok(woorden(t) <= 26, 'moeilijkheid: alle zichtbare tekst van de niveaukaart ≤ 26 woorden (de toetscijfers tellen mee)', [woorden(t), t]);
+}
+ok(C.CARD_TEXT.optiesUitleg.length <= 40, 'moeilijkheid: inleiding van de opties ≤ 40 tekens');
 
 // 5. laadscherm: precies één statusregel, geen "Stap n van m", geen tipregel, korte zinnen
 {
