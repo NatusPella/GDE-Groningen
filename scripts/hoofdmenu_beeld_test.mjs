@@ -1,0 +1,134 @@
+// Het hoofdmenu in een echte (headless) Chrome: de paneelbreedte op de formaten, de leesbaarheid van de hints (WCAG AA) en een achtergrond
+// die nooit zwart is, ook niet als de luchtfoto of de 3D-wereld er niet (meer) is (29-11, melding eigenaar: de rechterhelft was donkergroen).
+//   node scripts/hoofdmenu_beeld_test.mjs [--out=<map>]     (zet GDE_CHROME als Chrome of Edge ergens anders staat; geen Chrome = overgeslagen)
+// Het bouwt de echte markup (hoofdmenuHtml) in index.html met de echte stijlbladen; er is geen spel, geen wereld, geen opslag nodig.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
+const out = path.resolve(arg('out', path.join(os.tmpdir(), 'gde-hoofdmenu-beeld')));
+const cands = [process.env.GDE_CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
+const bin = cands.find((c) => fs.existsSync(c));
+if (!bin) { console.log('hoofdmenu_beeld_test: geen Chrome of Edge gevonden, overgeslagen'); process.exit(0); }
+fs.mkdirSync(out, { recursive: true });
+
+// WCAG 2.x: relatieve luminantie en contrastverhouding
+const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+export const luminance = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+export const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+// een kleine PNG-lezer (8 bit, RGB of RGBA, niet verweven): genoeg voor een screenshot van Chrome
+function readPng(buf) {
+  let pos = 8, w = 0, h = 0, ct = 0; const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), type = buf.toString('latin1', pos + 4, pos + 8);
+    if (type === 'IHDR') { w = buf.readUInt32BE(pos + 8); h = buf.readUInt32BE(pos + 12); ct = buf[pos + 17]; }
+    if (type === 'IDAT') idat.push(buf.subarray(pos + 8, pos + 8 + len));
+    pos += 12 + len;
+  }
+  const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = zlib.inflateSync(Buffer.concat(idat)), px = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? px[y * stride + x - bpp] : 0, b = y ? px[(y - 1) * stride + x] : 0, c = x >= bpp && y ? px[(y - 1) * stride + x - bpp] : 0;
+      let p = 0;
+      if (f === 1) p = a; else if (f === 2) p = b; else if (f === 3) p = (a + b) >> 1;
+      else if (f === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); p = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      px[y * stride + x] = (v + p) & 255;
+    }
+  }
+  return { w, h, bpp, px };
+}
+// gemiddelde luminantie (0 tot 1) van een rechthoek, delen van het beeld in 0..1
+function meanLuma(png, x0, y0, x1, y1) {
+  let sum = 0, n = 0;
+  for (let y = Math.floor(y0 * png.h); y < Math.floor(y1 * png.h); y += 3) for (let x = Math.floor(x0 * png.w); x < Math.floor(x1 * png.w); x += 3) {
+    const i = (y * png.w + x) * png.bpp; sum += luminance([png.px[i], png.px[i + 1], png.px[i + 2]]); n++;
+  }
+  return sum / n;
+}
+
+const base = pathToFileURL(path.join(root, 'game') + path.sep).href;
+const html = fs.readFileSync(path.join(root, 'game', 'index.html'), 'utf8');
+const { hoofdmenuHtml } = await import(pathToFileURL(path.join(root, 'game', 'js', 'launchchoiceui.js')).href);
+const { menuItems } = await import(pathToFileURL(path.join(root, 'game', 'js', 'hoofdmenu.js')).href);
+const { versionLabel } = await import(pathToFileURL(path.join(root, 'game', 'js', 'menumodels.js')).href);
+
+let fails = 0;
+const ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
+
+// toestand: 'foto' = de luchtfoto (het begin); 'fallback' = foto niet te laden (trage of mislukte webbouw); 'wereld' = de levende stad
+// (hier een stand-in: de hm-3d-klaar-klasse met een heldere vlakte achter de pagina, want de WebGL-wereld hoort bij Electron-runs)
+function run({ naam, w, h, dpr = 1, staat = 'foto', items = menuItems({ heeftSave: false, desktop: false, aantal: 0 }) }) {
+  let css = fs.readFileSync(path.join(root, 'game', 'js', 'ds-spel.css'), 'utf8');
+  css = css.split("url('../img/").join(`url('${base}img/`); // het stijlblad staat hier inline: de relatieve paden worden absoluut
+  if (staat === 'fallback') css = css.split('luchtfoto.jpg').join('bestaat-niet.jpg');
+  const markup = hoofdmenuHtml({ items, summary: null, thumb: '', versie: versionLabel('0.66.0', true) });
+  const page = html.replace('<head>', `<head><base href="${base}">`).replace('</body>', `<style>${css}</style><script>
+const el = document.createElement('div'); el.id = 'online-start'; el.className = 'os-overlay sp-hm'; el.innerHTML = ${JSON.stringify(markup)}; document.body.appendChild(el);
+document.getElementById('loading') && (document.getElementById('loading').style.display = 'none');
+setTimeout(() => {
+  const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+  const kleur = (e) => { const c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number); return c.slice(0, 3); };
+  const menu = r('.sp-menu'); const hints = document.querySelector('.sp-menu__hints .hints'); const voet = document.querySelector('.sp-menu__voet span:last-child');
+  const bg = getComputedStyle(document.querySelector('.sp-menu')).backgroundColor.match(/[\\d.]+/g).map(Number).slice(0, 3);
+  document.title = 'M=' + JSON.stringify({ iw: innerWidth, ih: innerHeight, menu: menu && { x: menu.x, y: menu.y, w: menu.width, h: menu.height }, hintPx: parseFloat(getComputedStyle(hints).fontSize), hintCol: kleur(hints), voetPx: parseFloat(getComputedStyle(voet).fontSize), voetCol: kleur(voet), bg });
+}, 1500);
+</script></body>`);
+  const file = path.join(out, naam + '.html'); fs.writeFileSync(file, page);
+  const png = path.join(out, naam + '.png');
+  const prof = path.join(os.tmpdir(), 'gde-hoofdmenu-prof-' + process.pid);
+  const args = ['--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--no-first-run', '--user-data-dir=' + prof, `--window-size=${w},${h}`, `--force-device-scale-factor=${dpr}`,
+    '--virtual-time-budget=3500', '--screenshot=' + png, '--dump-dom', pathToFileURL(file).href];
+  const r = spawnSync(bin, args, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 << 20 });
+  try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { /* Chrome geeft het profiel een moment later vrij; het ligt in tmp */ }
+  const m = /<title>M=(\{.*?\})<\/title>/.exec(r.stdout || '');
+  const meta = m ? JSON.parse(m[1].replace(/&quot;/g, '"')) : null;
+  return { meta, png: fs.existsSync(png) ? readPng(fs.readFileSync(png)) : null, pad: png };
+}
+
+const formaten = [
+  { naam: 'desktop-1920', w: 1920, h: 1080, maxBreed: 0.4 },
+  { naam: 'desktop-1920-dpr2', w: 1920, h: 1080, dpr: 2, maxBreed: 0.4 },
+  { naam: 'laptop-1280', w: 1280, h: 720, maxBreed: 0.42 },
+  { naam: 'laptop-1280-dpr2', w: 1280, h: 720, dpr: 2, maxBreed: 0.42 },
+];
+for (const f of formaten) {
+  const r = run(f);
+  ok(!!r.meta && !!r.png, `${f.naam}: de pagina rendert (${r.pad})`);
+  if (!r.meta || !r.png) continue;
+  const breed = r.meta.menu.w / r.meta.iw;
+  ok(breed >= 0.25 && breed <= f.maxBreed, `${f.naam}: het paneel is ${(breed * 100).toFixed(0)}% van de breedte (25 tot ${f.maxBreed * 100}%)`);
+  ok(r.meta.menu.h / r.meta.ih <= 0.9, `${f.naam}: het paneel is ${(r.meta.menu.h / r.meta.ih * 100).toFixed(0)}% van de hoogte (hoogstens 90%)`);
+  const cH = contrast(r.meta.hintCol, r.meta.bg), cV = contrast(r.meta.voetCol, r.meta.bg);
+  ok(cH >= 4.5, `${f.naam}: de hints hebben contrast ${cH.toFixed(1)}:1 (AA: 4,5)`);
+  ok(cV >= 4.5, `${f.naam}: de voetregel heeft contrast ${cV.toFixed(1)}:1 (AA: 4,5)`);
+  ok(r.meta.hintPx >= 18 && r.meta.voetPx >= 14, `${f.naam}: hints ${r.meta.hintPx} px, voetregel ${r.meta.voetPx} px`);
+  const rechts = meanLuma(r.png, 0.55, 0.05, 0.98, 0.95);
+  ok(rechts > 0.04, `${f.naam}: de rechterhelft (de wereld) is niet zwart: luminantie ${rechts.toFixed(3)} (boven 0,04)`);
+}
+// de foto ontbreekt: de warme lucht en het silhouet zijn er, geen donkergroen vlak
+{
+  const r = run({ naam: 'fallback-1920', w: 1920, h: 1080, staat: 'fallback' });
+  ok(!!r.png, 'zonder luchtfoto rendert de pagina');
+  if (r.png) {
+    const boven = meanLuma(r.png, 0.55, 0.05, 0.98, 0.5);
+    ok(boven > 0.15, `zonder luchtfoto is de lucht rechts licht genoeg: luminantie ${boven.toFixed(3)} (boven 0,15)`);
+    ok(meanLuma(r.png, 0.55, 0.05, 0.98, 0.95) > 0.1, 'zonder luchtfoto is de hele rechterhelft niet zwart');
+  }
+}
+// een telefoon in portret: het paneel vult de breedte en staat niet buiten beeld
+{
+  const r = run({ naam: 'telefoon-390', w: 390, h: 844 });
+  ok(!!r.meta, 'telefoon: de pagina rendert');
+  if (r.meta) ok(r.meta.menu.w >= r.meta.iw * 0.85 && r.meta.menu.x >= 0 && r.meta.menu.x + r.meta.menu.w <= r.meta.iw, `telefoon: het paneel (${Math.round(r.meta.menu.w)} px) past in ${r.meta.iw} px breed`);
+  if (r.meta) ok(r.meta.menu.y >= r.meta.ih * 0.15 && r.meta.menu.h <= r.meta.ih * 0.75, `telefoon: het paneel zit onderaan en is ${(r.meta.menu.h / r.meta.ih * 100).toFixed(0)}% van de hoogte (de stad blijft erboven in beeld)`);
+}
+console.log(fails ? `${fails} mislukt` : 'hoofdmenu_beeld_test: alles ok');
+process.exit(fails ? 1 : 0);
