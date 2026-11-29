@@ -44,6 +44,8 @@ import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
 import { registerChainHost, startCareerChain as startChainFor } from './career_chains.js';
+import { chainOfVak } from './career_chains_data.js';
+import { EARLY_OFFERS, EARLY_OFFERED_FLAG, earlyOffer, earlyStatus, startEarly, earlyBegun, earlyPayFactor, earlyText, earlyReached } from './career_early.js';
 import { JUMP_M } from './loadlogic.js';
 import { buildingAt, withTiles } from './tileplace.js';
 import { waterAt } from './waterlevels.js';
@@ -490,7 +492,7 @@ function startCareerChain(loopbaan, moment) {
   if (!loopbaan || !world) return;
 
   // Zet de vlag in het profiel van deze speler en bewaar (career_chains.js: de hoofdlijn slaat de ketenstappen over tot de speler verdiept)
-  startChainFor(loopbaan, careerChoiceProfile);
+  startChainFor(chainOfVak(loopbaan), careerChoiceProfile); // de keten heet niet altijd als het vak (landbouw is keten boer)
   careerChains[loopbaan] = true;
 
   // Meld het aan de speler
@@ -1592,6 +1594,14 @@ export function updateStory(dt, w) {
       },
     });
   }
+  // De partner meldt één keer (stil) dat boeren en voetballen nu al kunnen, zodra het Loket achter de rug is en het kalm is (career_early.js)
+  if (!state.flags.has(EARLY_OFFERED_FLAG) && careerChoiceProfile && earlyReached({ done: state.done, currentId: step && !step.end ? step.id : null }) && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
+    const ctx = earlyCtx();
+    state.flags.add(EARLY_OFFERED_FLAG);
+    const open = EARLY_OFFERS.filter((o) => earlyStatus(o.id, ctx) === 'beschikbaar');
+    const t = open.length ? earlyText(open[0], 'aanbod', hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita') : null;
+    if (t) phone(t.wie, open.length > 1 ? `${open.map((o) => o.naam).join(' en ')} kan al. Kijk bij Loopbanen in het Overzicht.` : t.tekst, 8, undefined, true);
+  }
   if (rt.clueToasts.length && !isCinematicActive() && !w.pigeonMode) {
     const c = rt.clueToasts.shift();
     // 22-11: the Aanwijzingen tab is gone from the pause menu (#1122), so the toast no longer promises a list to look it up in
@@ -1662,12 +1672,40 @@ export function storyGateProgress() {
   // Zonder dit gold 'geen poort = oude save = alles open' ook in de eerste seconden van een nieuw spel en bij een gast zonder eigen opening (24-11: de voetbaltip in akte 1).
   // (alleen in akte 1: een oude save van voor 0.5.0 zonder verhaaldata leidt zijn stap af uit de missies en houdt daar zijn 'alles open'; wat een speler al begon, blijft open via begun)
   const gate = state.gate || (state.done.size === 0 && (!c || c.part === 'kop') ? newGate() : undefined);
-  return progressFrom({ stepId: c && !c.end ? c.id : null, ended: !!(c && c.end && c.finale), gate, begun: (id) => isLoopbaanGestart(id) });
+  return progressFrom({ stepId: c && !c.end ? c.id : null, ended: !!(c && c.end && c.finale), gate, begun: (id) => isLoopbaanGestart(id) || earlyBegun(id, state.flags) });
 }
 // Een proeverij (40-uurbrief 29-11): zolang de huidige stap een bijbaan van dit vak vraagt (goal.proeverij), staat dat vak open; daarna blijft de baan open omdat hij gespeeld is.
 const proeverijOpen = (vak) => { const st = rt.cur; return !!st && !st.end && !!st.goal && st.goal.type === 'sideJob' && !!st.goal.proeverij && jobIds(st).some((j) => vakVanBaan(j) === vak); };
 export const storyWorldOpen = (id) => worldOpen(id, storyGateProgress()) || proeverijOpen(id);
 export const storyGateHint = (id) => gateHint(id, storyGateProgress());
+
+// Vroege loopbaanstart (career_early.js, #1393): boeren of voetballen vanaf het Loket (M03), op eigen verzoek van de speler. De vlag `vroeg:<id>` staat in de verhaalvlaggen
+// (savegame, per speler); de poort leest hem via `begun`, de keten 'dieper' staat in het keuzeprofiel. Samen spelen: elke speler begint voor zichzelf, niets gaat over het net.
+function earlyCtx() {
+  const p = storyGateProgress();
+  const begun = (id) => isLoopbaanGestart(id) || (id === 'voetbal' && (getVoetbalTelling().wedstrijd + getVoetbalTelling().training) > 0);
+  const natural = (o) => o.worlds.every((wd) => worldOpen(wd, { ...p, begun })) && !p.dev;   // het verhaal (of een oude save) had de wereld al open: geen vroege start nodig
+  const c = currentStep();
+  return { done: state.done, flags: state.flags, currentId: c && !c.end ? c.id : null, partNow: p.partNow, profiel: careerChoiceProfile, begun, open: (id) => natural(earlyOffer(id)) };
+}
+// Het keuzeprofiel van deze speler (één object: de trigger, het Overzicht en de vroege start schrijven allemaal in hetzelfde, geen verouderde kopie).
+export const getCareerChoiceProfile = () => careerChoiceProfile;
+// De stand van een aanbod ('dicht', 'beschikbaar', 'gestart', 'bezig' of 'regulier'), voor het Overzicht en de tests.
+export const earlyCareerStatus = (id) => earlyStatus(id, earlyCtx());
+// Het loon van een vroeg gestarte loopbaan (75 procent tot de poort van het verhaal zelf opengaat): loopbaanlive.js vraagt het via storyquery.js.
+export const storyEarlyPay = (vak) => { const p = storyGateProgress(); return earlyPayFactor(vak, state.flags, p ? p.partNow : null); };
+// Begin vroeg. Geeft { ok, reden }; bewaart het keuzeprofiel en meldt het één keer, stil. Een tweede keer of een aanbod dat niet openstaat doet niets.
+export function startEarlyCareer(id) {
+  if (!careerChoiceProfile) careerChoiceProfile = loadCareerChoiceProfile();
+  const r = startEarly(id, earlyCtx(), Date.now());
+  if (!r.ok) return r;
+  saveCareerChoiceProfile(careerChoiceProfile);
+  const o = earlyOffer(id), w = world;
+  const t = w ? earlyText(o, 'gestart', hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita') : null;
+  if (t) phone(t.wie, t.tekst, 7, undefined, true);
+  if (w && w.addMessage) w.addMessage(`${o.naam}: ${o.plek}`, 5, { kind: 'loopbaan', key: 'vroeg:' + id, voice: false });
+  return r;
+}
 
 // Without story data (a save from before 0.5.0) the progress follows from
 // the missions already passed: see isDone. Money, cars and prestaties live
@@ -1807,7 +1845,7 @@ export function getStoryView() {
     done, total: avail.length,
   };
 }
-registerStoryQueries({ currentStep, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress });
+registerStoryQueries({ currentStep, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
 
 // Dev chapter select: rebuilds the progress, money and belongings a player
 // would have right before step `id` (worst case money from the timeline).

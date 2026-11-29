@@ -11,6 +11,8 @@ import { vakInfo, niveauVan, titelVan, eersteKlusGedaan, isGestart } from './loo
 import { CAREER_CHOICE_MOMENTS } from './career_choice_data.js';
 import { momentKey, handleCareerChoice } from './career_choice.js';
 import { loadCareerChoiceProfile, saveCareerChoiceProfile, recordChoice, getLaterList } from './career_choice_save.js';
+import { startCareerChain } from './career_chains.js';
+import { chainOfVak } from './career_chains_data.js';
 
 // De zes loopbanen van het Overzicht en welke vakken (loopbaan.js) erbij horen.
 export const CAREER_GROUPS = Object.freeze([
@@ -25,6 +27,8 @@ export const CAREER_GROUPS = Object.freeze([
 // De trigger (story.js) of de ketenkoppeling vult dit aan: fn({ moment, result }) start de dieper-in-keten van een loopbaan.
 // Zonder starter bewaart "Verdiep" alleen de keuze (per speler); de keuze is dan al zichtbaar in het Overzicht.
 let chainStarter = null;
+let hostProfile = null;
+export const setCareerHubProfile = (fn) => { hostProfile = typeof fn === 'function' ? fn : null; };
 export const setCareerChainStarter = (fn) => { chainStarter = typeof fn === 'function' ? fn : null; };
 
 const momentOfKey = (key) => CAREER_CHOICE_MOMENTS.find((m) => momentKey(m) === key) || null;
@@ -76,8 +80,9 @@ export function careerRow(group, loopbaanProfiel, choice) {
   return row;
 }
 
-// Alles voor de sectie. input: { loopbaanProfiel, choice, bezit, sideJob, todoItems, gebieden }
-export function buildCareerOverview({ loopbaanProfiel = null, choice = null, bezit = null, sideJob = null, todoItems = [], gebieden = [] } = {}) {
+// Alles voor de sectie. input: { loopbaanProfiel, choice, bezit, sideJob, todoItems, gebieden, early }
+// early: [{ id, naam, knop, uitleg, plek, status }] uit career_early.js (alleen aanbiedingen met status 'beschikbaar' of 'gestart' komen in de lijst Nu al beginnen)
+export function buildCareerOverview({ loopbaanProfiel = null, choice = null, bezit = null, sideJob = null, todoItems = [], gebieden = [], early = [] } = {}) {
   const loopbanen = CAREER_GROUPS.map((g) => careerRow(g, loopbaanProfiel, choice));
   const later = getLaterList(choice).map((key) => ({ key, moment: momentOfKey(key) })).filter((x) => x.moment)
     .map(({ key, moment }) => { const info = vakInfo(moment.loopbaan); return { key, naam: info ? info.naam : moment.loopbaan, duur: duurTekst(moment.duurTyp) }; });
@@ -107,7 +112,8 @@ export function buildCareerOverview({ loopbaanProfiel = null, choice = null, bez
     if (bezig.length >= 4) break;
     bezig.push({ id: 'gebied:' + g.naam, titel: g.naam, sub: `${g.klaar} van ${g.totaal} gedaan`, goto: 'veroverd' });
   }
-  return { loopbanen, later, bedrijven, bezig };
+  const vroeg = (early || []).filter((e) => e && (e.status === 'beschikbaar' || e.status === 'gestart'));
+  return { loopbanen, later, bedrijven, bezig, vroeg };
 }
 
 // ---- HTML (puur) ----
@@ -126,10 +132,18 @@ function loopbaanRijHtml(r) {
 
 export function careerOverviewHtml(m) {
   if (!m) return '';
-  const heeftWat = m.loopbanen.some((r) => r.begonnen) || m.later.length || m.bedrijven.length || m.bezig.length;
+  const vroeg = m.vroeg || [];
+  const heeftWat = m.loopbanen.some((r) => r.begonnen) || m.later.length || m.bedrijven.length || m.bezig.length || vroeg.length;
   if (!heeftWat) return '';
   const groep = (kop, inner, extra = '') => `<section class="cc-groep" aria-label="${esc(kop)}"><h3 class="ds-z-tussenkop">${esc(kop)}${extra}</h3>${inner}</section>`;
-  let out = groep('Loopbanen', m.loopbanen.map(loopbaanRijHtml).join(''));
+  let out = '';
+  // Vroeg beginnen (career_early.js): boeren of voetballen kan al vanaf het Loket; na de start staat er "Bezig met verdiepen"
+  if (vroeg.length) {
+    out += groep('Nu al beginnen', vroeg.map((e) => `<div class="cc-rij" data-cc-vroeg-rij="${esc(e.id)}"><span class="cc-ic">${ic(e.id === 'boer' ? 'boerderij' : 'spel')}</span>` +
+      `<span class="cc-tekst"><b>${esc(e.naam)}</b><span>${esc(e.uitleg || '')}</span>${e.status === 'gestart' ? '<span class="ds-z-status ds-z-status--goed">Je begon al: zie de kaart</span>' : ''}</span>` +
+      `${e.status === 'beschikbaar' ? `<span class="cc-knoppen"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-cc-vroeg="${esc(e.id)}">${esc(e.knop || 'Nu al beginnen')}</button></span>` : ''}</div>`).join(''));
+  }
+  out += groep('Loopbanen', m.loopbanen.map(loopbaanRijHtml).join(''));
   if (m.later.length) {
     out += groep('Nog te beslissen', m.later.map((l) => `<button type="button" class="cc-later" data-cc-kaart="${esc(l.key)}">${ic('pijl_rechts')}<span><b>${esc(l.naam)}</b><span>Verder of dieper?${l.duur ? ' ' + esc(l.duur) : ''}</span></span></button>`).join(''));
   }
@@ -161,17 +175,22 @@ export const CAREER_OVERVIEW_CSS = `
 
 // ---- acties ----
 function afterChoice(moment, keuze, world) {
-  const prof = loadCareerChoiceProfile();
+  const prof = (hostProfile && hostProfile()) || loadCareerChoiceProfile();   // het profiel van het verhaal zelf, zodat de trigger zijn stand niet terugschrijft (geen verouderde kopie)
   recordChoice(prof, moment, keuze);
   saveCareerChoiceProfile(prof);
   const result = handleCareerChoice({ moment, keuze });
-  if (keuze === 'dieper' && chainStarter) { try { chainStarter({ moment, result, world }); } catch (e) { console.warn('loopbaanketen starten mislukt', e); } }
+  if (keuze === 'dieper') {
+    if (chainStarter) { try { chainStarter({ moment, result, world }); } catch (e) { console.warn('loopbaanketen starten mislukt', e); } }
+    else { try { startCareerChain(chainOfVak(moment.loopbaan), prof); } catch (e) { console.warn('loopbaanketen starten mislukt', e); } }   // zonder starter: de keten gaat toch aan (de vlag per speler)
+  }
   if (world && world.addMessage && result.ok && keuze !== 'later') world.addMessage(result.message, 3);
   return result;
 }
 
 // Klik in de sectie: Verdiep, Later of een uitgestelde keuzekaart. api: { rerender(), close(), showCard(moment, onChoice) }.
 export function careerOverviewClick(target, world, api) {
+  const vroeg = target.closest && target.closest('[data-cc-vroeg]');
+  if (vroeg) { if (api.startEarly) api.startEarly(vroeg.dataset.ccVroeg); api.rerender(); return true; }
   const verdiep = target.closest && target.closest('[data-cc-verdiep]');
   if (verdiep) { const m = momentOfKey(verdiep.dataset.ccVerdiep); if (m) afterChoice(m, 'dieper', world); api.rerender(); return true; }
   const later = target.closest('[data-cc-later]');

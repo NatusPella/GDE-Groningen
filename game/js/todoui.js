@@ -8,7 +8,8 @@ import { keyTextHtml } from './keycap.js';
 import { wasHelped } from './assistlive.js';
 import { getTodoItems, chooseTodo, mapIconUrl, placeName, GROUPS, STATUS_LABEL, buyFjordUpgrade, paspoortOverzicht, beginHierItems, beginHierCount } from './todo.js';
 import { activityTodoItems } from './activities.js';
-import { getStoryView, getStorySteps, requestCredits } from './story.js';
+import { getStoryView, getStorySteps, requestCredits, earlyCareerStatus, startEarlyCareer, getCareerChoiceProfile } from './story.js';
+import { EARLY_OFFERS } from './career_early.js';
 import { PARTS, WHY, partName } from './storyarc.js';
 import { getAchievementView, MEDALS } from './achievements.js';
 import { getGoal, clearGoal } from './goal.js';
@@ -25,7 +26,7 @@ import { openerNaam } from './coopplayers.js';
 import { gameProgress } from './progresslive.js';
 import { progressPartText } from './progress.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { buildCareerOverview, careerOverviewHtml, careerOverviewClick, CAREER_OVERVIEW_CSS } from './career_hub.js';
+import { buildCareerOverview, careerOverviewHtml, careerOverviewClick, setCareerHubProfile, CAREER_OVERVIEW_CSS } from './career_hub.js';
 import { loadCareerChoiceProfile } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
 import { getProfiel as loopbaanProfielNu } from './loopbaanlive.js';
@@ -331,6 +332,7 @@ function dichtbijHtml() {
   return `<section><h3 class="ds-z-tussenkop">Dichtbij<button type="button" class="ds-z-link" data-goto="todo">Alle activiteiten</button></h3><div class="sp-lijst">${rijen}</div></section>`;
 }
 
+setCareerHubProfile(getCareerChoiceProfile);   // één keuzeprofiel per speler: het Overzicht schrijft in het object van het verhaal
 // Loopbanen, Bedrijven en Bezig (29-11): één sectie met drie korte lijsten uit bestaande data; de logica staat in career_hub.js.
 function loopbanenSectieHtml(world) {
   const attempt = (f, fallback) => { try { return f(); } catch (e) { return fallback; } };
@@ -341,6 +343,7 @@ function loopbanenSectieHtml(world) {
   return attempt(() => careerOverviewHtml(buildCareerOverview({
     loopbaanProfiel: attempt(loopbaanProfielNu, null), choice: attempt(loadCareerChoiceProfile, null),
     bezit: attempt(() => frameView(world), null), sideJob: world && world.sideJob, todoItems: items, gebieden,
+    early: attempt(() => EARLY_OFFERS.map((o) => ({ id: o.id, naam: o.naam, knop: o.knop, uitleg: o.uitleg, plek: o.plek, status: earlyCareerStatus(o.id) })), []),
   })), '');
 }
 
@@ -737,7 +740,7 @@ export function todoClick(e, world, panel, api) {
     if (api.close) api.close();
     return true;
   }
-  if (careerOverviewClick(t, world, { rerender: () => api.rerender(), close: api.close, showCard: (m, onChoice) => { injectCareerChoiceStyles(); showCareerChoiceCard(m, { onChoice }); } })) return true;
+  if (careerOverviewClick(t, world, { startEarly: (id) => startEarlyCareer(id), rerender: () => api.rerender(), close: api.close, showCard: (m, onChoice) => { injectCareerChoiceStyles(); showCareerChoiceCard(m, { onChoice }); } })) return true;
   const goal = t.closest('[data-todo-goal]');
   if (goal) { chooseTodo(world, byKey.get(goal.dataset.todoGoal), () => api.rerender()); return true; }
   if (t.closest('[data-todo-clear]')) { clearGoal(); api.rerender(); return true; }

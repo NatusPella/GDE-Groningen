@@ -11,7 +11,7 @@ import { careerTalk } from './careerbeats.js';
 import { terugblikTalk, VERVOER_VLAG } from './vervoer.js'; // ook: meldt de rangmomenten van bus, taxi en trein aan (rankmoments.js)
 import { luchtTerugblikTalk, BALLON_VLAG } from './airstory.js'; // ook: meldt de rangmomenten van Lucht aan (rankmoments.js)
 import { terugblikTalk as waterTerugblik, WATER_VLAG } from './boatcareer.js'; // idem voor het vak Water (rondvaart en binnenvaart)
-import { storyWorldOpen, storyGateHint, storyFlag } from './storyquery.js';
+import { storyWorldOpen, storyGateHint, storyFlag, storyEarlyPay } from './storyquery.js';
 import { KEYS } from './storagekeys.js';
 import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
@@ -157,7 +157,9 @@ function eersteKlussenBijwerken(w) {
 
 // Het loon voor een bedrag in dit vak, met de factor van het niveau van deze speler.
 export function loopbaanLoon(vak, basis) {
-  return L.loon(getProfiel(), vak, basis);
+  const loon = L.loon(getProfiel(), vak, basis);
+  const f = storyEarlyPay(vak);   // een vroeg gestarte loopbaan betaalt 75 procent tot het verhaal de wereld zelf opent (career_early.js)
+  return f < 1 && loon > 0 ? Math.max(1, Math.round(loon * f)) : loon;
 }
 
 // Een prijs die je zelf betaalt (een treinkaartje): vaste reizigers krijgen korting, omgekeerd evenredig met de loonfactor.
