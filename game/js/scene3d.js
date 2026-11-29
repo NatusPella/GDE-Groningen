@@ -104,7 +104,7 @@ import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
 import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js';
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
-import { registerLodModel, lodLevelsForFade, lodSpec } from './lodregistry.js';
+import { registerLodModel, lodSpec } from './lodregistry.js';
 import { adaptedShadowLevel } from './shadowlevel.js';
 import { treeSyncDue } from './treesync.js';
 import { roadBuildAllowed, createHeavyRoadGate, ROAD_BUILD_MAX_PER_FRAME } from './roadbudget.js';
@@ -167,6 +167,8 @@ import { chamberLiftAt } from './sluizen.js';
 import { surfaceLift, surfaceLiftAt } from './waterlevels.js';
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
+import { TREE_DRAW_DIST, TREE_SLACK_M, treeNearRadius, impostorFrom } from './treelod.js';
+import { treeFarLevels } from './treelodplan.js';
 import { treeDims, treeColor, crownBump, crownShade, SPECIES, TREE_FLAG } from './greenery.js';
 import { buildCanopies, streamCanopies } from './canopies3d.js';
 import { buildPerrons3D } from './perrons3d.js';
@@ -239,7 +241,7 @@ let DRAW_DIST = DETAIL_BASE; // the high-detail radius (viewdist.js detailDistan
 // shader's own bump displacement range) - nowhere near enough of a drop to
 // read as "the canal sits below street level" from a close-up 3rd person
 // camera; pushed meaningfully lower instead (WATER_Y in util.js).
-const TREE_DIST = 130;
+const TREE_DIST = TREE_DRAW_DIST; // treelod.js
 let viewDist = VIEW_DISTANCES.normaal;
 let farLod = null;
 const landmarkBuildings = [];
@@ -1600,7 +1602,7 @@ shapeCrown(TREE_CANOPY_GEO0, false); // de verre kroon krijgt hetzelfde schaduwv
 for (const g of [TREE_TRUNK_GEO, TREE_CANOPY_GEO, TREE_CONE_GEO, TREE_CANOPY_GEO0]) SHARED_GEOMETRIES.add(g);
 // a tree filled into a wood or park outline is drawn out to TREE_FAR, as its crown only
 const TREE_FAR = 260;
-const TREE_NEAR_R = loadRadius(TREE_DIST);
+const TREE_NEAR_R = treeNearRadius(TREE_DIST); // de hele boom staat in de lijst tot waar de camera hem nog kan zien uitdoven (herbouwstap + camera-afstand)
 // #1016: bomen doven uit in een band vóór hun tekenstraal en de lijst wordt een herbouwstap verder geladen (popinrules.js)
 for (const m of [TREE_TRUNK_MAT, TREE_CANOPY_MAT]) applyEdgeFade(m, ...fadeBand(TREE_DIST), perfOff('boomfade')); // ?perfoff=boomfade: bomen zonder discard (#1067)
 const TREE_FAR_MAT = edgeFadeClone(TREE_CANOPY_MAT, ...fadeBand(TREE_FAR, 24), perfOff('boomfade'));
@@ -2478,7 +2480,7 @@ function syncTreeImpostors(world, px, py) {
   if (!reach) { treeImpostors.visible = false; return; }
   treeImpostors.visible = true;
   const n = map.treeGrid.queryRadiusInto(_impQuery, px, py, reach + spec.band);
-  const from = spec.grenzen[1] - spec.band / 2 - 12 - TREE_IMPOSTOR_MOVE; // de band rond 260 m, de marge speler/camera en de 40 m tussen twee herberekeningen
+  const from = impostorFrom(spec.grenzen[1], spec.band, TREE_IMPOSTOR_MOVE); // de band rond 260 m, de camera-afstand en de 40 m tussen twee herberekeningen (treelod.js)
   for (let i = 0; i < n && treeImpostors.count < TREE_IMPOSTOR_CAP; i++) {
     const t = _impQuery[i];
     if (t._broken || !(t[4] & TREE_FLAG.fill)) continue;
@@ -2508,7 +2510,7 @@ function syncTrees(world, px, py) {
   if (!treeSyncDue(px, py, treeSyncX, treeSyncY, hiddenChanged, map.geoVer, treeSyncGeoVer)) return;
   // the trees round the player, and further out the crowns of the woods
   // #760: dezelfde query in een herbruikbuffer i.p.v. een nieuwe array per aanroep
-  const n = map.treeGrid.queryRadiusInto(_treeQuery, px, py, loadRadius(TREE_FAR) + 20); // + de LOD-band naar de billboards
+  const n = map.treeGrid.queryRadiusInto(_treeQuery, px, py, loadRadius(TREE_FAR) + TREE_SLACK_M); // + de LOD-band en de marge van de niveaulijst (treelod.js)
   const trees = [];
   for (let i = 0; i < n; i++) {
     const t = _treeQuery[i];
@@ -2540,9 +2542,8 @@ function syncTrees(world, px, py) {
     const d = layoutTree(t, trunk, canopy, lobe);
     treeColor(t, _leaf);
     const dd = Math.hypot(t[0] - px, t[1] - py), near = dd <= TREE_NEAR_R;
-    if (!near || (t[4] & TREE_FLAG.fill && dd > TREE_DIST - 20)) { // far crown: no shadow; woods overlap it in the fade band
-      for (const L of lodLevelsForFade('treecrown', dd, { levels: 3, scale: lodScale() })) if (L < 2) put(L ? farthest : far, canopy, _leaf); // niveau 2: de billboards
-    }
+    // far crown: no shadow; it fades in where the whole tree fades out (complementary dither); level 2 is the billboards (treelodplan.js)
+    for (const L of treeFarLevels(dd, !!(t[4] & TREE_FLAG.fill), lodScale())) put(L ? farthest : far, canopy, _leaf);
     if (!near) continue;
     _bark.setHex(SPECIES[d.sp].trunk);
     const hideCrown = camTreeHidden.includes(t) && crownShadowOnly.count < CROWN_SHADOW_CAP - 1;

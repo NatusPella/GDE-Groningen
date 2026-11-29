@@ -14,7 +14,7 @@
 // model op de grens wisselt niet heen en weer; de shader bepaalt per pixel welk niveau zichtbaar is.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { buildLodChain, buildLodChainGroups, simplifyToTarget } from './lodsimplify.js';
-import { LOD_KINDS, lodSpec, lodLevelsForFade, lodScaleFor, registerLodModel } from './lodregistry.js';
+import { LOD_KINDS, lodSpec, lodBandWindows, lodLevelsForFade, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { ensureViewPosition } from './shaderview.js';
 
 let scale = 1;
@@ -28,11 +28,7 @@ export const lodScale = () => scale;
 // De band van niveau L (van n), met de vensters van lodChoice (lodlevels.js): x..y waarin het opkomt (de band rond grens L-1), z..w waarin
 // het uitdooft (de band rond grens L, of rond weg). Zelfde patroon en drempel als lod3d.js: het uitdovende niveau houdt bayer < 1 - t.
 function fillBand(v, kind, L, n) {
-  const s = lodSpec(kind, n, scale);
-  const h = s.band / 2, g = s.grenzen;
-  const inEdge = L > 0 ? g[L - 1] : null;
-  const outEdge = L < g.length ? g[L] : s.weg != null ? s.weg : null;
-  v.set(inEdge === null ? -2 : inEdge - h, inEdge === null ? -1 : inEdge + h, outEdge === null ? 1e9 : outEdge - h, outEdge === null ? 1e9 + 1 : outEdge + h);
+  v.fromArray(lodBandWindows(kind, L, n, scale));
 }
 function bandOf(kind, L, n) {
   const key = `${kind}:${L}:${n}`;
