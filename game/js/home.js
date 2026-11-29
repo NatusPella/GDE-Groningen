@@ -1106,7 +1106,7 @@ function sleepNu(w, wake, wakeMsg) {
     if (!inside) return;
     const m = w.mission;
     const def = m && m.phase === 'idle' ? getMissionDefs()[m.index] : null;
-    const needNight = !!def && [].concat(def.requires || []).includes('night');
+    const needNight = (!!def && [].concat(def.requires || []).includes('night')) || !!(w.storyGuide && w.storyGuide.wait); // ook als de verhaalstap op het donker wacht en een andere missie als volgende staat (waitstep.js)
     const hour = ((w.clock % 24) + 24) % 24;
     w.clock = wake != null ? wake : needNight && !isNight(w) ? EVENING : MORNING;
     refreshDayNight(w);

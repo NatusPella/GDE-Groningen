@@ -87,6 +87,8 @@ import { openingBlockers, groepInSpel, openingIsNext, openingActEnd, openingFini
 import { updateStoryTalk, stopTalk, playTalk } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
+import { isWaitKey, waitInfo } from './waitstep.js';
+import { groepAkkoord } from './coopgroep.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
@@ -127,6 +129,7 @@ const GUIDE_EVERY = 2.5;
 const REMIND_AFTER = 300;
 // de regels voor overslaan staan zuiver in storyskip.js (SKIP_*, 29-11)
 const HOME_SCENE_AFTER = 2.5;
+const HOME_ASK_AGAIN_S = 60; // na een nee van de groep vraagt het verhaal pas na zoveel seconden opnieuw om te wachten
 const NIGHT_HOUR = 23.9;
 const SWAP_FADE = 0.45;
 const SWAP_CALM = 1.2;
@@ -516,12 +519,16 @@ function refreshGuide() {
   const step = rt.cur;
   if (!step || step.end || isMissionActive()) { world.storyGuide = null; return; }
   let place = null;
+  let waitSub = '';
   let why = stepDoel(step);   // een korte opdracht, niet de titel van de stap (stepdoel.js)
   if (step.kind === 'mission') {
     const defs = getMissionDefs();
     const def = defs[missionIdx(step)];
     const gate = def ? unmetRequirement(world, def) : null;
     if (gate) { place = requirementPlace(world, gate); why = `Eerst: ${storyBuyLabel(world, place) || gateLabel(gate)}`; }
+    // een eis die op de klok wacht (het donker): zeg wat te doen en waar, niet alleen waarop je wacht (waitstep.js)
+    const wacht = gate && isWaitKey(gate) ? waitInfo(gate, { hour: world.clock, atHome: !!place && Math.hypot(place.x - hoofdspeler(world).x, place.y - hoofdspeler(world).y) < 40, inFlat: inHomeFlat() }) : null;
+    if (wacht) { why = wacht.doel; waitSub = wacht.sub; explainWait(step, wacht); }
     if (rt.gate && rt.gate !== 'night' && !gate && !rt.gateCard) {
       rt.gateCard = true;
       world.addMessage(`Gelukt! Terug naar het verhaal: ${step.title}`, 5, { kind: 'missie', key: 'story-buy' });
@@ -563,7 +570,14 @@ function refreshGuide() {
     why = `Onderduiken: ${place.name.charAt(0).toLowerCase()}${place.name.slice(1)}`;
     alt = hideoutChoices(step).filter((c) => c.id !== place.id).map((c) => c.short).join(' of ');
   }
-  world.storyGuide = place ? { x: place.x, y: place.y, name: why, step: step.id, goal: step.goal ? step.goal.type : null, shopId, buy: !!shopId && isPurchase(step, rt.gate), alt } : null; // goal: het soort doel (de spelbot herkent er een thuisstap aan)
+  world.storyGuide = place ? { x: place.x, y: place.y, name: why, step: step.id, goal: step.goal ? step.goal.type : null, shopId, buy: !!shopId && isPurchase(step, rt.gate), alt, ...(waitSub ? { wait: true, sub: waitSub } : {}) } : null; // goal: het soort doel (de spelbot herkent er een thuisstap aan)
+}
+
+// Eén keer per stap de uitleg als melding: waarom de missie nog niet kan, waar je heen moet en dat je intussen vrij kunt spelen.
+function explainWait(step, wacht) {
+  if (rt.waitExplained === step.id || !wacht.hoursLeft) return;
+  rt.waitExplained = step.id;
+  world.addMessage(wacht.hint, 9, { kind: 'tip', key: 'story-wacht' });
 }
 
 function isPurchase(step, gate) {
@@ -572,7 +586,7 @@ function isPurchase(step, gate) {
 }
 
 function gateLabel(key) {
-  return { weapon: 'koop een wapen', bike: 'koop een fiets', car: 'koop een auto', racecar: 'voer de Escapade op of koop een sportwagen', heist: 'koop zwart incognito of huur een boot', night: 'wachten tot het donker is', boat: 'huur een boot' }[key] || key;
+  return { weapon: 'koop een wapen', bike: 'koop een fiets', car: 'koop een auto', racecar: 'voer de Escapade op of koop een sportwagen', heist: 'koop zwart incognito of huur een boot', night: 'ga naar huis en wacht tot het donker is', boat: 'huur een boot' }[key] || key;
 }
 
 // Tops up the money for a purchase the step needs, once per step.
@@ -621,6 +635,14 @@ function updateHomeWait(step) {
   if (rt.flatSince < 0) rt.flatSince = world.time;
   if (world.time - rt.flatSince < HOME_SCENE_AFTER) return;
   rt.nightWait = true;
+  // de scène zet de klok vooruit, voor iedereen: bij Samen spelen is dat een gezamenlijke keuze (groepAkkoord, zoals slapen), alleen meteen
+  const zetKlok = (night && !isNight(world)) || !!(scene && scene.clock != null);
+  const nee = () => { rt.nightWait = false; rt.flatSince = world.time + HOME_ASK_AGAIN_S; };
+  if (!zetKlok) playHomeWait(scene, night);
+  else if (!groepAkkoord(world, 'slapen', null, () => playHomeWait(scene, night), nee)) nee();
+}
+
+function playHomeWait(scene, night) {
   const base = rt.base;
   const done = () => { if (night) setNight(); base.homeScene = true; };
   let at = 2.2;
@@ -1614,7 +1636,7 @@ export function updateStory(dt, w) {
     if (step.kind === 'activity' && k === 0) rt.skipUntil = w.time + 60;
     const from = step.lead ? who(step.lead[0]) : 'Anita';
     const remind = from === 'Tammo' ? SMS_SAY.remindT : from === 'Anita' ? SMS_SAY.remindA : null;
-    phone(from, remindText(k, doelInZin(stepDoel(step))), 6, k === 0 && remind ? remind.lines[0] : undefined, !!step.silent); // alleen de eerste heeft een opname
+    phone(from, remindText(k, doelInZin(rt.gate && isWaitKey(rt.gate) ? waitInfo(rt.gate, { hour: w.clock, inFlat: inHomeFlat() }).doel : stepDoel(step))), 6, k === 0 && remind ? remind.lines[0] : undefined, !!step.silent); // alleen de eerste heeft een opname
   }
 }
 
