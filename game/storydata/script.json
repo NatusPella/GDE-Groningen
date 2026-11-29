@@ -30213,7 +30213,8 @@
      "text": "Ik tel mee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Henk",
@@ -30429,7 +30430,8 @@
      "text": "Dank u wel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Wijkagent Bolhuis",
@@ -31247,7 +31249,8 @@
      "text": "Dank u wel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Gerlof Hamminga",
@@ -37106,8 +37109,7 @@
      "text": "Staat dat ergens?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -37578,7 +37580,8 @@
      "text": "Hij is wat hij is. Zo ben ik ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Annemarie",
