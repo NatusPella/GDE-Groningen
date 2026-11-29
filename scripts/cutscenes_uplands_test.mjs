@@ -1,11 +1,11 @@
 // Hogeland en Veenkoloniën (29-11, #1382): elke nieuwe stap speelt als geregisseerde scène met sprekers in beeld.
-//   node scripts/cutscenes_hogeland_test.mjs
+//   node scripts/cutscenes_uplands_test.mjs
 // Zuiver, zonder spel en zonder kaart (de kaartcontrole staat in scripts/hogeland_plekken_test.mjs). Bewaakt: elke beat en elk shot vindt zijn regel; de scène bouwt, valideert en samplet eindig;
 // elke spreker staat in de scène; elke prop bestaat; een bewerkte tekst breekt de scène niet; de vaste plek ligt binnen de aankomststraal van het reisdoel.
 import { readFileSync } from 'node:fs';
 import { compileScene, validateScene, PROP_KINDS } from '../game/js/cutscript.js';
 import { MORE_SPECS as SPECS, SPECS as SPECS1, missionScene } from '../game/js/cutscenes_akte1.js';
-import '../game/js/cutscenes_hogeland.js';
+import '../game/js/cutscenes_uplands.js';
 import { propKindIssue } from '../game/js/cutscenemodels.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
 import { HOGELAND_SCENES } from './lib/hogeland_scenes.mjs';
@@ -90,5 +90,5 @@ for (const { stap, key, scene: sc0, from = 0 } of HOGELAND_SCENES) {
   if (spec.place) ok(Math.hypot((spec.place.at[0] - st.goal.at[0]) * 111320, (spec.place.at[1] - st.goal.at[1]) * 66000) <= (st.goal.r || 300), `${stap}: de vaste plek ligt binnen de aankomststraal van het doel`);
 }
 
-console.log(`cutscenes_hogeland_test: ${n - fails}/${n} ok`);
+console.log(`cutscenes_uplands_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

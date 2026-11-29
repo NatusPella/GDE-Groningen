@@ -2,7 +2,7 @@
 // h14-terapel) met hun regie: sprekers in beeld, de genoemde voorwerpen erbij, de anderen eruit en een camera die de spreker toont (cutscenes_h4h6.js voor het formaat).
 // Reisstappen spelen via storyfun.js playStepScene; de plek staat vast in `place` (WGS84), gekozen met scripts/qa/scene_plek_zoeker.mjs en bewaakt door
 // scripts/hogeland_plekken_test.mjs (niet in een gebouw, water of veld, een weg vlakbij, de camera niet door een gebouw). De regels komen uit het verhaal
-// (script.json, bron docs/verhaal/nieuw/09-script-hogeland.md); hier staat alleen de regie. `on` is het begin van een regel; scripts/cutscenes_hogeland_test.mjs
+// (script.json, bron docs/verhaal/nieuw/09-script-hogeland.md); hier staat alleen de regie. `on` is het begin van een regel; scripts/cutscenes_uplands_test.mjs
 // bewaakt dat elke beat zijn regel vindt. Maten zijn lokaal aan de plek: f vooruit, s links (m). Samen spelen: elke scène is per speler lokaal (eigen voortgang, #429);
 // de plek is gewoon wereld van de host. Nog niet in beeld bekeken (geen Electron in deze ronde).
 import { MORE_SPECS as S } from './cutscenes_akte1.js';
@@ -23,7 +23,7 @@ S['h5-ypie'] = {
   props: {
     koe1: { kind: 'koe', at: [5.6, -2.4, 0], face: 90 },
     koe2: { kind: 'koe', at: [6.8, 2.6, 0], face: 80 },
-    melkbus: { kind: 'melkbus', at: [3.0, 3.0, 0], face: 0 },
+    melkbus: { kind: 'melkbus', at: [2.0, -3.8, 0], face: 0 },
     hek: { kind: 'weidehek', at: [9.0, 0, 0], face: 90 },
   },
   open: [{ actor: 'ypie', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:ypie' }, { actor: 'tessa', face: 'actor:ypie' }],
@@ -207,8 +207,8 @@ S['h6-cafe'] = {
     albert: { key: 'albert', at: [2.8, 3.4], face: 240, anim: 'idle', gest: ['shrug', 'talk'] },
   },
   props: {
-    tafel1: { kind: 'terrastafel', at: [2.6, -4.6, 0], face: 0 },
-    tafel2: { kind: 'terrastafel', at: [2.8, 4.8, 0], face: 0 },
+    tafel1: { kind: 'terrastafel', at: [2.6, -6.4, 0], face: 0 },
+    tafel2: { kind: 'terrastafel', at: [2.8, 6.4, 0], face: 0 },
     krijt: { kind: 'krijtbord', at: [6.6, 0, 0], face: 180 },
     viltje: { kind: 'bierviltje', at: [3.2, 0.2, 0.9] },
     tas: { kind: 'tas', at: [0, 0.7, 0.9] },
