@@ -76,6 +76,14 @@ Exitcode 0 = geen fouten en geen regressies; 1 = fouten of regressies (de lijst 
 Zonder `--strict` is de exitcode altijd 0 behalve bij 2 en 3. Past in de releasegate als stap "beeldregressie van het eerste halfuur"; zie [RELEASEGATE.md](RELEASEGATE.md).
 Het zware pad (vol plus Haiku) is voor de coördinator vóór een grote release.
 
+## Stand van 29-11 (eerlijk)
+
+- Gedraaid: één licht-run over de 15 scènes van de eerste 30 minuten (235 stills, 13,6 min, 1280x720). Die run had de HUD nog in beeld (de pagina zette `cine-hide-hud` toen nog niet; daarna aangepast) en kende de spreker-koppeling nog niet; de 235 `hud-in-film`-fouten van die run zijn dus een kenmerk van de proefopzet, geen spelfout. Na de aanpassing is de licht-run niet meer volledig gedraaid: de schijf liep vol (de coördinator ruimde de build op) en tijdens de tweede poging haperde het laden van de wereldtegels.
+- **Er zijn nog geen gouden vingerafdrukken** (`visual_qa_gold.json` ontbreekt): de eerste schone licht-run met `--goud-bijwerken`, door een mens bekeken, maakt ze. Tot dan meldt de machine geen regressies en telt elke still als "zonder gouden beeld". De drempels (8,5% en 16 bits) zijn nog niet gemeten op twee opeenvolgende runs.
+- De vol-modus (route in echte tijd, met HUD- en tekstcontrole) is niet gedraaid. De Haiku-scan kon niet draaien: de sleutel is er, maar de verbinding ontbrak ("fetch failed"); de scan zelf is wel in `--scan` ingebouwd (`--scan=droog` telt alleen).
+- Bevinding van de proefrun: de binnenscènes van de opening (`story-opening-keuken`) staan in de licht-modus op een straatplek zonder binnenset; hun stills zijn niet bruikbaar (lege straat, hoofden buiten beeld). Een binnenscène moet op zijn eigen plek (de flat) draaien; dat is nog te doen en daarmee zijn dit de enige "fouten" van de run die iets zeggen over de machine, niet over het spel.
+- Stagen zonder wereldkopie: laat `world` in `desktop/build/game` een junction zijn (`cmd /c mklink /J`) naar de prebuilt wereld, zoals de coördinator vraagt.
+
 ## Beperkingen
 
 - De licht-modus toont de cutscene op een vaste plek met `hideHud`; HUD en tekstcontroles werken dus alleen in de vol-modus.
