@@ -29,7 +29,7 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd. Bron: do
 | h9-kip.1 | Tessa | neutraal | Waarom loopt iedereen om dat stuk kade heen? |
 | h9-kip.2 | Hettie | droog, kort, vriendelijk; fluit-ritme | Daar zit de kip. Zij bestuurt de haven. |
 | h9-kip.3 | Tammo | neutraal | Een kip. |
-| h9-kip.4 | Hettie | droog, kort, vriendelijk; fluit-ritme | Sinds het voorjaar. Eerst was het gewoon een kip. |
+| h9-kip.4 | Hettie | droog, kort, vriendelijk; fluit-ritme | Sinds begin deze zomer. Eerst was het gewoon een kip. |
 | h9-kip.5 | Tessa | neutraal | En nu? |
 | h9-kip.6 | Hettie | droog, kort, vriendelijk; fluit-ritme | Nu loopt het schip pas uit als zij een kant op kijkt. Dat klopt altijd. |
 | h9-kip.7 | Tammo | neutraal | Altijd? |
