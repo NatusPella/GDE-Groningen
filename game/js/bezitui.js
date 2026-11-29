@@ -5,6 +5,7 @@
 
 import * as L from './bezitlive.js';
 import { keepFocus } from './focusbehoud.js';
+import { bewaarScroll, houInBeeld } from './scrollbehoud.js';
 import * as H from './holdingsmodel.js';
 import * as Z from './bezit.js';
 import * as B from './boerderij.js';
@@ -285,6 +286,9 @@ export function renderBezitPanels(els, world) {
   curWorld = world; curEls = els;
   // elke klik tekent de panelen opnieuw; zonder dit viel de focus naar body en begon de D-pad weer bovenaan (22-11)
   const restore = keepFocus([els.overzicht, els.bedrijven, els.tekoop, els.snack, els.club].find((p) => p && p.contains && document.activeElement && p.contains(document.activeElement)));
+  // elk blad scrolt zelf (farm.css): de stand blijft staan als de lijst opnieuw getekend wordt (29-11)
+  const subs = [els.overzicht, els.bedrijven, els.tekoop, els.snack, els.club].filter(Boolean);
+  const herstelScroll = subs.map((p) => bewaarScroll(p));
   const bezit = L.getBezit(), farm = getBoerderij();
   const money = (world && world.money) || 0, day = Math.floor(farm.uren / 24);
   // Alleen wachten als de index er nog niet is: ensureIndex() geeft na het laden een al opgeloste belofte terug, en dan riep deze regel via rerender zichzelf
@@ -298,7 +302,11 @@ export function renderBezitPanels(els, world) {
   if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); els.snack.insertAdjacentHTML('afterbegin', kader); }
   if (els.club) { renderClubPanel(els.club, world); els.club.insertAdjacentHTML('afterbegin', kader); els.club._bzRerender = () => els.rerender && els.rerender(); }
   zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length, tekoop: aanbod.length });
+  herstelScroll.forEach((h) => h());
   restore();
+  const actief = typeof document !== 'undefined' ? document.activeElement : null;
+  const eigen = actief && subs.find((p) => p.contains(actief));
+  if (eigen) houInBeeld(eigen, actief);
   const redo = () => renderBezitPanels(els, curWorld);
   els.rerender = redo;
   if (els.tekoop) bindVasthouden(els.tekoop, world, () => els.rerender && els.rerender());

@@ -2182,6 +2182,10 @@
    "reden": "Het acties-wiel voor controller en toetsenbord op dit apparaat; invoer en beeld, geen spelstaat."
   },
   {
+   "glob": "scrollbehoud",
+   "reden": "Bewaart de scrollstand van een menupaneel bij opnieuw tekenen op dit apparaat; lokaal."
+  },
+  {
    "glob": "focusbehoud",
    "reden": "Bewaart de toetsenbordfocus in een menu op dit apparaat; lokaal."
   },
