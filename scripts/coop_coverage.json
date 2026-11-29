@@ -636,7 +636,16 @@
     "voetbalregie",
     "voetbaltvlayer",
     "voetbalpubliek",
-    "voetbalfiguren"
+    "voetbalfiguren",
+    "footballroster",
+    "footballpose*",
+    "footballball*",
+    "footballpitch*",
+    "footballfx*",
+    "footballmarks3d",
+    "footballhud",
+    "footballquality",
+    "footballscene"
    ],
    "eigenaar": "wedstrijd",
    "gast": "E bij de spelerspoort: Meedoen? J of N; elf tegen elf met twee tot vier mensen; snapshot van 64 getallen.",
@@ -647,6 +656,9 @@
     "scripts/voetbal_rook_test.mjs",
     "scripts/voetbal_shirt_test.mjs",
     "scripts/voetbal_publiek_test.mjs",
+    "scripts/footballroster_test.mjs",
+    "scripts/footballpose_test.mjs",
+    "scripts/footballvisuals3d_test.mjs",
     "scripts/coop/samenwedstrijd_tcp_test.mjs"
    ],
    "regel": {

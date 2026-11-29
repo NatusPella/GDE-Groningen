@@ -14,11 +14,11 @@ function iconTexture(kind) {
   if (texCache.has(kind)) return texCache.get(kind);
   const c = document.createElement('canvas'); c.width = 96; c.height = 96;
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(14,22,18,0.82)'; g.beginPath(); g.arc(48, 48, 44, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#0e1612'; g.globalAlpha = 0.82; g.beginPath(); g.arc(48, 48, 44, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,0.9)'; g.stroke();
   g.fillStyle = ICONS[kind];
   if (kind === 'buitenspel') { g.fillRect(34, 22, 5, 52); g.beginPath(); g.moveTo(39, 22); g.lineTo(68, 33); g.lineTo(39, 46); g.closePath(); g.fill(); }   // de vlag van de grensrechter
-  else if (kind === 'overtreding') { g.beginPath(); g.arc(44, 54, 15, 0, Math.PI * 2); g.fill(); g.fillRect(44, 34, 28, 13); g.fillStyle = 'rgba(14,22,18,0.9)'; g.beginPath(); g.arc(44, 54, 5, 0, Math.PI * 2); g.fill(); }   // het fluitje
+  else if (kind === 'overtreding') { g.beginPath(); g.arc(44, 54, 15, 0, Math.PI * 2); g.fill(); g.fillRect(44, 34, 28, 13); g.fillStyle = '#0e1612'; g.beginPath(); g.arc(44, 54, 5, 0, Math.PI * 2); g.fill(); }   // het fluitje
   else { g.fillRect(34, 22, 28, 44); }   // de kaart
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   share(t); texCache.set(kind, t);

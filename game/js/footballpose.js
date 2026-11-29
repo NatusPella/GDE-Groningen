@@ -30,7 +30,7 @@ export const KEYS = {
   keeper_dive: { UpperArmL: [[0, 0], [0.25, 165 * R], [1, 165 * R]], UpperArmR: [[0, 0], [0.25, 165 * R], [1, 165 * R]] },
   celebrate: { UpperArmL: [[0, 150 * R], [0.5, 175 * R], [1, 150 * R]], UpperArmR: [[0, 175 * R], [0.5, 150 * R], [1, 175 * R]], LowerArmL: [[0, 20 * R]], LowerArmR: [[0, 20 * R]], Head: [[0, -12 * R]] },
   celebrate_scorer: { UpperArmL: [[0, 165 * R], [0.5, 120 * R], [1, 165 * R]], UpperArmR: [[0, 165 * R], [0.5, 120 * R], [1, 165 * R]], LowerArmL: [[0, 30 * R]], LowerArmR: [[0, 30 * R]], Head: [[0, -15 * R]] },
-  embrace: { UpperArmL: [[0, 75 * R]], UpperArmR: [[0, 75 * R]], LowerArmL: [[0, 70 * R]], LowerArmR: [[0, 70 * R]], Head: [[0, 8 * R]] },
+  embrace: { UpperArmL: [[0, 38 * R]], UpperArmR: [[0, 38 * R]], LowerArmL: [[0, 85 * R]], LowerArmR: [[0, 85 * R]], Head: [[0, 14 * R]] },
   disappointed: { UpperArmL: [[0, 150 * R]], UpperArmR: [[0, 150 * R]], LowerArmL: [[0, 125 * R]], LowerArmR: [[0, 125 * R]], Head: [[0, 22 * R]], Torso: [[0, 8 * R]] },
   dribble: { Torso: [[0, 6 * R]], Head: [[0, 10 * R]] },
   sprint: { Torso: [[0, 9 * R]] },

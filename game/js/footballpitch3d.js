@@ -35,11 +35,12 @@ export function grassTexture(spec, plan) {
     g.globalAlpha = 1;
   }
   // de rand buiten de lijnen: een tikje donkerder (niet gemaaid)
-  g.fillStyle = 'rgba(20,50,20,0.22)';
+  g.fillStyle = '#143214'; g.globalAlpha = 0.22;
   g.fillRect(0, 0, W, y0); g.fillRect(0, H - y0, W, y0); g.fillRect(0, y0, px(1.5), H - 2 * y0); g.fillRect(W - px(1.5), y0, px(1.5), H - 2 * y0);
+  g.globalAlpha = 1;
   // korrel: heel kleine vlekjes in licht en donker gras
-  const speck = Math.round(900 * (1 + plan.ruis * 4));
-  for (let i = 0; i < speck; i++) { g.fillStyle = rng() < 0.5 ? `rgba(255,255,200,${0.05 + plan.ruis})` : `rgba(10,40,10,${0.06 + plan.ruis})`; g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1 + rng() * 3); }
+  const speck = Math.round(1400 * (1 + plan.ruis * 4));
+  for (let i = 0; i < speck; i++) { g.fillStyle = rng() < 0.5 ? `rgba(255,255,200,${0.03 + plan.ruis * 0.5})` : `rgba(10,40,10,${0.04 + plan.ruis * 0.5})`; g.fillRect(rng() * W, rng() * H, 1, 1 + rng()); }
   if (plan.vezel) { g.strokeStyle = 'rgba(255,255,255,0.05)'; for (let x = 0; x < W; x += 3) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } }
   // slijtage: kale plekken in de doelmond, op de middenstip en op de strafschopstippen (alleen natuurgras)
   if (plan.slijtage > 0) {

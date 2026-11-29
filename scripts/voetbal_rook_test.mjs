@@ -133,7 +133,7 @@ assert.ok(berichten.some((b) => /Beloning/.test(b)) || w.money >= 0, 'het einde 
   const dag3 = CL.getCareer(); CL.replaceCareer({ ...dag3, day: dag3.seasonStart + 3 });
   const V = await import('../game/js/voetbal.js');
   assert.equal(V.launchCareerMatch(w), true, 'de carrièrewedstrijd start');
-  assert.equal(borden(), 0, 'zonder aangenomen sponsor staan er geen borden');
+  assert.equal(borden(), 1, 'zonder aangenomen sponsor staan er borden met verzonnen namen (footballscene.js FALLBACK_AD_NAMES), geen echte merken');
   window.__voetbal.quit();
   const c = CL.getCareer(), slot = c.sponsors.slots[0].id;
   CL.replaceCareer(C.acceptSponsor(c, slot).career);
