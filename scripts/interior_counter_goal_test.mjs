@@ -5,6 +5,7 @@ import { planInterior } from '../game/js/interiorrules.js';
 import { KINDS, walkGrid, reachable, reachableAt } from '../game/js/interiorlayout.js';
 import { toLocal } from '../game/js/interiorframe.js';
 import { entryOfPlan, makeStager, COUNTER_USE, DOOR_SWITCH_M, DOOR_SWITCH_BACK_M } from '../game/js/interior_counter_goal.js';
+import { snapshotFromWorld } from '../game/js/navtarget.js';
 import { building, subsFor } from './interior_fixtures.mjs';
 import { mulberry32 } from '../game/js/rng.js';
 
@@ -81,6 +82,20 @@ ok(makeStager(() => { throw new Error('x'); })(t0, P(0, 0)) === t0, 'een fout in
 ok(makeStager(null)(t0, P(0, 0)) === t0, 'zonder zoekfunctie ongemoeid');
 ok(Number.isNaN(st({ x: NaN, y: 1 }, P(0, 0)).x), 'een kapot doelpunt blijft kapot (NaN), geen verzonnen plek');
 ok(entryOfPlan(null) === null && entryOfPlan({ frame: {}, layout: { use: [] } }) === null, 'geen plan of geen balie: null');
+
+// --- de pijl (navtarget.js snapshotFromWorld): een plaatsdoel en de winkel van het verhaal gaan via de stager; een missie of verhaalstap zonder winkel niet ---
+{
+  const stage = (pt) => ({ ...pt, x: 77, y: 88, stage: 'door' });
+  const w = { mission: null, sideJob: null, storyFreePlay: false, storyGuide: { x: 1, y: 2, name: 'Koop een fiets', shopId: 'fiets1' } };
+  const s1 = snapshotFromWorld(w, { speler: { x: 0, y: 0 }, modus: 'lopen', goal: { kind: 'place', x: 5, y: 6, name: 'Bakker' }, stage });
+  ok(s1.eigen.x === 77 && s1.eigen.y === 88 && s1.eigen.name === 'Bakker' && s1.eigen.soort === 'place', 'een plaatsdoel gaat via de stager');
+  ok(s1.verhaal.x === 77 && s1.verhaal.name === 'Koop een fiets' && s1.verhaal.shopId === 'fiets1', 'de winkel van het verhaal gaat via de stager');
+  const s2 = snapshotFromWorld({ ...w, storyGuide: { x: 1, y: 2, name: 'Naar Beppe' } }, { speler: { x: 0, y: 0 }, modus: 'lopen', goal: { kind: 'mission', x: 5, y: 6, name: 'M1' }, stage });
+  ok(s2.eigen.x === 5 && s2.eigen.y === 6, 'een missiedoel blijft waar het was');
+  ok(s2.verhaal.x === 1 && s2.verhaal.y === 2, 'een verhaalstap zonder winkel blijft waar hij was');
+  const s3 = snapshotFromWorld(w, { speler: { x: 0, y: 0 }, modus: 'lopen', goal: { kind: 'place', x: 5, y: 6, name: 'X' } });
+  ok(s3.eigen.x === 5 && s3.verhaal.x === 1, 'zonder stager ongewijzigd (de oude aanroepers)');
+}
 
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
