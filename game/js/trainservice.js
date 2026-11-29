@@ -87,6 +87,7 @@ export function bouwDienst(rooster, dagsoort, routes, opts = {}) {
       });
     }
   }
+  plaatsHaltes(legs, routes, opts);
   return buildIndex(legs, routes);
 }
 
@@ -118,6 +119,75 @@ function buildLeg(nummer, deel, routes, stopMap, { splitsing = false, deelIdx = 
     van: Math.min(halten[0].aan, halten[0].weg) - DIENST.vooraf - DIENST.venster - 1800,
     tot: halten[halten.length - 1].weg + DIENST.nablijf + DIENST.venster + 3600,
   };
+}
+
+// Bezetting van de perrons (ov-overlap-29-11): het rooster heeft per station meerdere sporen, de wereld één spoor per lijn. Staan twee treinen
+// tegelijk op hetzelfde perron (of op lijnen die spoor delen), dan stond de tweede dwars door de eerste. Hier krijgt elke halte van elke rit een
+// verschuiving (halte.shift, m langs de eigen lijn) waarmee hij achter de trein staat die er al is (of, als dat niet past, vóór hem), zodat twee
+// treinen nooit binnen elkaars lengte staan. PUUR en alleen afhankelijk van het rooster en de kaart: host en gast rekenen hetzelfde.
+// opts.geo(routeIdx, s) -> [x, y]; opts.halfLen(routeIdx) -> halve treinlengte (m). Zonder geo gebeurt er niets.
+export const PERRON_RUIMTE = 8;   // m tussen twee treinen op een perron
+export function plaatsHaltes(legs, routes, opts = {}) {
+  const { geo, halfLen } = opts;
+  if (typeof geo !== 'function' || typeof halfLen !== 'function') return 0;
+  const PAD = 15, besturen = [];
+  for (const leg of legs) {
+    const n = leg.halten.length;
+    leg.halten.forEach((h, j) => {
+      const van = (j === 0 && leg.begin ? h.weg - DIENST.vooraf : h.aan) - PAD;
+      const tot = (j === n - 1 && leg.eind ? h.aan + DIENST.nablijf : h.weg) + PAD;
+      besturen.push({ leg, h, j, van, tot, naam: h.st });
+    });
+  }
+  besturen.sort((a, b) => a.van - b.van || (a.leg.id < b.leg.id ? -1 : 1));
+  const perStation = new Map();
+  let verschoven = 0;
+  for (const b of besturen) {
+    const lijst = perStation.get(b.naam) || (perStation.set(b.naam, []), perStation.get(b.naam));
+    const actief = lijst.filter((o) => o.tot > b.van);
+    perStation.set(b.naam, actief);
+    const ri = b.leg.routeIdx, hl = halfLen(ri), len = routes[ri].len, stap = 2 * hl + PERRON_RUIMTE;
+    const vrij = (sh) => {
+      const s = b.h.s + sh;
+      if (s < 0 || s > len) return false;
+      const p = geo(ri, s);
+      for (const o of actief) {
+        if (o.tot <= b.van || o.van >= b.tot) continue;
+        const q = o.xy || (o.xy = geo(o.leg.routeIdx, o.h.s + (o.h.shift || 0)));
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) < hl + o.hl + PERRON_RUIMTE) return false;
+      }
+      return true;
+    };
+    const d = b.leg.dir;
+    let kies = null;
+    for (const k of [0, 1, 2, 3, 4, 5, 6]) { const sh = -d * k * stap; if (vrij(sh)) { kies = sh; break; } }
+    if (kies === null) for (const k of [1, 2, 3, 4]) { const sh = d * k * stap; if (vrij(sh)) { kies = sh; break; } }
+    if (kies !== null && kies !== 0) { b.h.shift = kies; verschoven++; }
+    b.hl = hl; b.xy = null;
+    actief.push(b);
+  }
+  return verschoven;
+}
+
+// Blokstelsel van de wereld (ov-overlap-29-11): op elke frame wie er in de wereld mag zijn zonder door een andere trein heen te staan. items:
+// [{ id, prio (lager gaat voor), ri (lijn-index), c (plek op de lijn, m), hl (halve lengte, m) }]. Wie al staat (bestuurd, geparkeerd, een trein op
+// het perron) gaat voor op wie aanrijdt, een rooster-trein gaat voor op een ambient trein; de latere trein wacht buiten beeld (zoals een trein
+// die nog niet in zijn venster is) tot het spoor vrij is. geo(ri, c) -> [x, y] voor treinen op lijnen die spoor delen. Geeft de Set van id's
+// die NIET in de wereld mogen. PUUR: de uitkomst volgt uit de items, dus host en gast kiezen hetzelfde.
+export const BLOK_RUIMTE = 8;   // m lucht tussen twee treinen
+export function bezetting(items, geo, ruimte = BLOK_RUIMTE) {
+  const volg = [...items].sort((a, b) => a.prio - b.prio || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const weg = new Set(), staat = [];
+  for (const it of volg) {
+    const p = geo(it.ri, it.c);
+    let bots = false;
+    for (const o of staat) {
+      const d = o.ri === it.ri ? Math.abs(o.c - it.c) : Math.hypot(o.p[0] - p[0], o.p[1] - p[1]);
+      if (d < it.hl + o.hl + ruimte) { bots = true; break; }
+    }
+    if (bots) weg.add(it.id); else staat.push({ ri: it.ri, c: it.c, hl: it.hl, p });
+  }
+  return weg;
 }
 
 function buildIndex(legs, routes) {
@@ -185,36 +255,37 @@ export function legState(leg, nu, routeLen, tijden, cfg = DIENST) {
     if (!(s >= 0 && s <= routeLen)) return null;
     return { s, v, dir, staat, halte, doel: leg.halten[Math.min(n - 1, halte)].idx, rest, vertraging: tijden.vertraging[Math.min(n - 1, halte)] };
   };
+  const S = (h) => h.s + (h.shift || 0);   // de plek op het perron: een tweede trein op hetzelfde perron staat achter de eerste (plaatsHaltes)
   const SC = cfg.klokSchaal;
   // het stuk dat de trein na vertrek (u s) of voor aankomst (w s) aflegt, hooguit het venster en 40% van de rit tussen twee haltes (de twee stukken raken elkaar nooit)
   const venster = (gat) => Math.min(cfg.venster, Math.max(0, gat) * 0.4);
   // vóór de eerste halte
   if (nu < aan[0] || (leg.begin && nu < weg[0])) {
-    if (leg.begin) return nu >= weg[0] - cfg.vooraf ? klaar(eerste.s, 0, 'dwell', 0, Math.max(0, weg[0] - nu)) : null;
+    if (leg.begin) return nu >= weg[0] - cfg.vooraf ? klaar(S(eerste), 0, 'dwell', 0, Math.max(0, weg[0] - nu)) : null;
     const w = aan[0] - nu;   // nog zo lang tot hij op de halte staat: hij komt van buiten de kaart
     if (w > cfg.venster) return null;
     const tau = w / SC;
-    return klaar(eerste.s - dir * optrekAfstand(tau, cfg), optrekSnelheid(tau, cfg), 'run', 0, 0);
+    return klaar(S(eerste) - dir * optrekAfstand(tau, cfg), optrekSnelheid(tau, cfg), 'run', 0, 0);
   }
   for (let j = 0; j < n; j++) {
     const h = leg.halten[j];
     if (nu >= aan[j] && nu <= weg[j]) {
-      return klaar(h.s, 0, 'dwell', j, Math.max(0, weg[j] - nu));
+      return klaar(S(h), 0, 'dwell', j, Math.max(0, weg[j] - nu));
     }
     if (j < n - 1 && nu > weg[j] && nu < aan[j + 1]) {
       const b = leg.halten[j + 1];
-      const W = venster(aan[j + 1] - weg[j]), afstand = Math.abs(b.s - h.s);
+      const W = venster(aan[j + 1] - weg[j]), afstand = Math.abs(S(b) - S(h));
       const u = nu - weg[j], w = aan[j + 1] - nu;
-      if (u <= W) return klaar(h.s + dir * Math.min(afstand / 2, optrekAfstand(u / SC, cfg)), optrekSnelheid(u / SC, cfg), 'run', j + 1, 0);
-      if (w <= W) return klaar(b.s - dir * Math.min(afstand / 2, optrekAfstand(w / SC, cfg)), optrekSnelheid(w / SC, cfg), 'run', j + 1, 0);
+      if (u <= W) return klaar(S(h) + dir * Math.min(afstand / 2, optrekAfstand(u / SC, cfg)), optrekSnelheid(u / SC, cfg), 'run', j + 1, 0);
+      if (w <= W) return klaar(S(b) - dir * Math.min(afstand / 2, optrekAfstand(w / SC, cfg)), optrekSnelheid(w / SC, cfg), 'run', j + 1, 0);
       return null;   // onderweg: buiten beeld (zie de kop)
     }
   }
   // na de laatste halte
-  if (leg.eind) return nu <= aan[n - 1] + cfg.nablijf ? klaar(laatste.s, 0, 'dwell', n - 1, 0) : null;
+  if (leg.eind) return nu <= aan[n - 1] + cfg.nablijf ? klaar(S(laatste), 0, 'dwell', n - 1, 0) : null;
   const u = nu - weg[n - 1];
   if (u > cfg.venster) return null;
-  return klaar(laatste.s + dir * optrekAfstand(u / SC, cfg), optrekSnelheid(u / SC, cfg), 'run', n - 1, 0);
+  return klaar(S(laatste) + dir * optrekAfstand(u / SC, cfg), optrekSnelheid(u / SC, cfg), 'run', n - 1, 0);
 }
 
 // De legs die op tijd `nu` een trein in de wereld hebben, per spoorlijn (naam). stand: live vertragingen (Map) of null.
@@ -256,7 +327,7 @@ export function dienstVanLeg(leg, tijden, vanaf, dag = 1) {
 // De bron voor railway.setTreinDienst: bouwt de dienst per dagsoort één keer (zodra de spoorlijnen en het rooster er zijn) en geeft elke
 // frame { dienst, nu, stand } terug. Alles komt als functie binnen, zodat dit puur blijft: rooster() -> trainschedule.json of null,
 // routes() -> railway.getRoutes(), dagsoort(world) -> 'werk' | 'za' | 'zo', klok(world) -> spelklok in uren, stand(world) -> live vertragingen (Map) of null.
-export function createServiceSource({ rooster, routes, dagsoort, klok, stand = () => null }) {
+export function createServiceSource({ rooster, routes, dagsoort, klok, stand = () => null, opties = {} }) {
   const cache = new Map();
   let sig = '';
   return (world) => {
@@ -265,7 +336,7 @@ export function createServiceSource({ rooster, routes, dagsoort, klok, stand = (
     const dayType = dagsoort(world);
     const nextSig = `${rs.length}:${rs.map((x) => x.stops.length).join(',')}`;
     if (nextSig !== sig) { cache.clear(); sig = nextSig; }
-    if (!cache.has(dayType)) cache.set(dayType, bouwDienst(r, dayType, rs));
+    if (!cache.has(dayType)) cache.set(dayType, bouwDienst(r, dayType, rs, opties));
     const nu = (((klok(world) % 24) + 24) % 24) * 3600;
     return { dienst: cache.get(dayType), nu, stand: stand(world) };
   };

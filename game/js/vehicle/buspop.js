@@ -37,6 +37,17 @@ export function busSpawnPoint(map, line, x, y, reach = 25) {
   return best;
 }
 
+// Dezelfde lijn dubbel (ov-overlap-29-11): staat er al een bus van deze lijn in dezelfde richting binnen LIJN_DUBBEL_M van deze plek op de lijn, dan komt er geen tweede
+// (twee bussen die als een kluitje rijden zijn geen dienst; ze stonden bij een halte in elkaar). Puur, hergebruikt door de test.
+export const LIJN_DUBBEL_M = 90;
+export function lijnBezet(vehicles, line, s, dir, min = LIJN_DUBBEL_M) {
+  for (const q of vehicles) {
+    if (!q.isBus || q.wrecked || !q.busRun || q.busRun.line !== line || q.busRun.dir !== dir) continue;
+    if (Math.abs(projectOnLine(line, q.x, q.y).s - s) < min) return true;
+  }
+  return false;
+}
+
 // what the line spawner did (read by the QA scenes): tries, no road of the line near the spot, wrong way, blocked, spawned
 export const busSpawnStats = { tries: 0, noRoad: 0, wrongWay: 0, blocked: 0, spawned: 0 };
 
@@ -86,6 +97,7 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
         if (Math.hypot(q.x - lb.x, q.y - lb.y) < 24 && (!spotBus || Math.hypot(q.x - lb.x, q.y - lb.y) < Math.hypot(spotBus.x - lb.x, spotBus.y - lb.y))) spotBus = q;
       }
       if (spotBus) { vehicles.splice(vehicles.indexOf(spotBus), 1); count = Math.max(0, count - 1); }
+      if (lijnBezet(vehicles.filter((q) => q !== spotBus), lb.line, projectOnLine(lb.line, rp.x, rp.y).s, lb.dir)) continue;   // al een bus van deze lijn hier
       const v = host.spawnVehicleOnRoad(map, rp.road, false, Math.random, false, true, rp, false, null, lb.angle);
       if (Math.abs(normalizeAngle(v.angle - lb.angle)) > LIVE_HOEK_MAX || !host.spawnSpotFree(vehicles, v) || host.spawnWouldPop(world, v)) {
         if (spotBus) vehicles.push(spotBus); // past hij toch niet, dan blijft de dienstbus staan
@@ -108,7 +120,7 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
     const v = host.spawnVehicleOnRoad(map, rp.road, false, Math.random, false, true, rp);
     if (Math.abs(normalizeAngle(v.angle - at.angle)) > Math.PI / 2) { busSpawnStats.wrongWay++; continue; }
     const d = Math.hypot(v.x - player.x, v.y - player.y);
-    if (d < spawnMin || d > spawnMax || !host.spawnSpotFree(vehicles, v) || host.spawnWouldPop(world, v)) { busSpawnStats.blocked++; continue; }
+    if (d < spawnMin || d > spawnMax || !host.spawnSpotFree(vehicles, v) || host.spawnWouldPop(world, v) || lijnBezet(vehicles, line, projectOnLine(line, v.x, v.y).s, dir)) { busSpawnStats.blocked++; continue; }
     busSpawnStats.spawned++;
     v.busRun = makeRunner(line, projectOnLine(line, v.x, v.y).s, dir);
     vehicles.push(v);
