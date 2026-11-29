@@ -237,6 +237,26 @@
    "name": "Hayo Prins",
    "voice": "Hayo Prins"
   },
+  "koos": {
+   "name": "Koos Zijlema",
+   "voice": "Koos Zijlema"
+  },
+  "joop": {
+   "name": "Joop Kuipers",
+   "voice": "Joop Kuipers"
+  },
+  "floris": {
+   "name": "Floris Veltman",
+   "voice": "Floris Veltman"
+  },
+  "boelens": {
+   "name": "Mevrouw Boelens",
+   "voice": "Mevrouw Boelens"
+  },
+  "wiersma": {
+   "name": "Mevrouw Wiersma",
+   "voice": "Mevrouw Wiersma"
+  },
   "albert": {
    "name": "Albert Teuben",
    "voice": "Albert Teuben"
@@ -3825,6 +3845,114 @@
    ]
   },
   {
+   "id": "h3-koos",
+   "title": "De visboer van de Vismarkt",
+   "act": 1,
+   "region": "Stad, Vismarkt",
+   "vehicle": "te voet",
+   "step": "h3-koos",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: KOOS ZIJLEMA bij zijn eerste regel.",
+    "late ochtend. Achter de kramen van de Vismarkt staat Koos, een brede man in een schort, zijn armen over elkaar boven een bak haring. Hij kijkt niemand aan en ziet alles.",
+    "hij tilt zijn weegschaal op. Eronder ligt een brief van de Commissie Standplaatsen Noord, met een stempel."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Sjabbe zegt: wie wil weten wie de standplaatsen koopt, vraagt Koos. Hij weet alles en zegt niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Koos Zijlema. Vis, veertig jaar. Wat mag het zijn?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wie koopt de standplaatsen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Haring is vijf euro.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is geen antwoord.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Het is een prijs. Een antwoord kost meer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eén stempel, één man.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Ik zeg niks. Dat is acht euro, met de haring.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is duur voor niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Koos Zijlema",
+     "key": "koos",
+     "text": "Niks is mijn beste product.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "N10",
    "title": "Een middag op het terras",
    "act": 1,
@@ -4074,6 +4202,340 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
+    }
+   ]
+  },
+  {
+   "id": "h3-borrel",
+   "title": "De borrelcommissie",
+   "act": 1,
+   "region": "Stad, Ebbingekwartier",
+   "vehicle": "te voet",
+   "step": "h3-borrel",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: FLORIS VELTMAN bij zijn eerste regel.",
+    "begin van de avond. Op de stoep voor een groot studentenhuis staat een vergadertafel met een hamertje en een lamp met een gele kap. Floris, in een colbert met een leren map, zit voor. Achter hem noteert een student met een pen.",
+    "ze kijken elkaar aan. Floris slaat met het hamertje."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Sjoerd van de Kiezelcommissie zegt dat de studenten hier een borrel willen. Met eten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Verzet. Er is een agenda.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Een agenda? Voor een borrel?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Elke borrel heeft notulen. Punt vier van de vorige: het bier was lauw. Actiepunt: koeler.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wat willen jullie eten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een wagen hebben.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Die hebben we.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Die hebben we.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Floris Veltman",
+     "key": "floris",
+     "text": "Besloten. Punt zes: de wagen. De notulist schrijft het op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wij hebben geen wagen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Nog niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h3-concierge",
+   "title": "Het prikbord van de Oosterpoort",
+   "act": 1,
+   "region": "Stad, de Oosterpoort",
+   "vehicle": "te voet",
+   "step": "h3-concierge",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: MEVROUW BOELENS bij haar eerste regel.",
+    "avond. Voor de Oosterpoort hangt een groot prikbord vol affiches. Mevrouw Boelens, klein en strak in een donker gilet, staat ervoor met een sleutelbos en een stempel. Ze kijkt over de rand van haar bril.",
+    "ze stempelt het affiche zonder te kijken. Op het bord hangt al een glanzend affiche: Us Mem Snacks, met een stempel van het Loket.",
+    "ze prikt het affiche recht op met vier punaises, op ooghoogte, bij de ingang."
+   ],
+   "lines": [
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dit is mevrouw Boelens. Zij bepaalt wat hier hangt. Al sinds ik klein was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Ik bepaal niks. Ik houd de orde. Wat is dit?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Een affiche. Voor een eierbal.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Zonder stempel hangt het niet. Dat is geen regel. Dat is orde.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat hangt er al.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Sinds vanochtend. Met stempel. Ik respecteer een stempel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En die van ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Heeft er nu ook een. Ik ben onpartijdig. Ik hang jullie links, want links wordt gelezen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dank u wel, mevrouw Boelens.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Boelens",
+     "key": "boelens",
+     "text": "Niet voor mij. Voor de orde. En blijf van het gras af.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h3-plantsoen",
+   "title": "Een deken in het Noorderplantsoen",
+   "act": 1,
+   "region": "Stad, Noorderplantsoen",
+   "vehicle": "te voet",
+   "step": "h3-plantsoen",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: MEVROUW WIERSMA bij haar eerste regel.",
+    "gouden uur. In het Noorderplantsoen ligt een deken met twee bakjes friet. Het water van de vijver glinstert. Tessa en Tammo zitten naast elkaar. Achter hen, bij een bankje, staat een oude vrouw met een groot vergrootglas.",
+    "Tessa lacht en schuift een stukje dichterbij."
+   ],
+   "lines": [
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dit is de eerste keer dat we gewoon zitten.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ja.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Je mag meer zeggen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mooi park.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wie is die vrouw met dat vergrootglas?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mevrouw Wiersma, de buurvrouw van de tiende. Ze ziet alles.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wiersma",
+     "key": "wiersma",
+     "text": "Eenentwintig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Pardon?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Mevrouw Wiersma",
+     "key": "wiersma",
+     "text": "Zoveel centimeter zaten jullie gisteren uit elkaar. Nu zeventien. Ik meet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat is vooruitgang.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Mevrouw Wiersma",
+     "key": "wiersma",
+     "text": "Dat is een trend. Ik lees ook de bordjes. De ijskar bij de vijver is van de Commissie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Alles is van de stad. Behalve de plek voor ons.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Nog even.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
     }
    ]
   },
@@ -4932,16 +5394,106 @@
    ]
   },
   {
+   "id": "h3-fiets",
+   "title": "De fietsenmaker aan de Rademarkt",
+   "act": 1,
+   "region": "Stad, Rademarkt",
+   "vehicle": "te voet",
+   "step": "h3-fiets",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: JOOP KUIPERS bij zijn eerste regel.",
+    "middag. Voor een smalle werkplaats hangen wielen aan een draad. Joop, een lange man met olie op zijn handen en een klein brilletje, buigt zich over een voorwiel. Tammo's fiets staat scheef tegen de gevel, met een kromme trapper.",
+    "Joop zet de trapper recht met één draai en tikt tegen het voorwiel. Het klinkt als een klok."
+   ],
+   "lines": [
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dit is Joop. Hij maakte mijn eerste fiets, toen ik acht was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joop Kuipers",
+     "key": "joop",
+     "text": "Joop Kuipers. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij reed de Kiezelrace. Wind tegen, beide kanten op.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Joop Kuipers",
+     "key": "joop",
+     "text": "Dan is hij niet kapot. Dan is hij moe.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joop Kuipers",
+     "key": "joop",
+     "text": "Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat zei je ook toen ik acht was.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Joop Kuipers",
+     "key": "joop",
+     "text": "Toen luisterde je niet. Nu wel. Dat is de reparatie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat krijg je van ons?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Joop Kuipers",
+     "key": "joop",
+     "text": "Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "O2",
    "title": "Ik draai je plaat",
    "act": 1,
    "region": "Stad, Paddepoel",
    "vehicle": "telefoon",
-   "step": "M05",
+   "step": "h3-fiets",
    "kind": "bridge",
    "anchor": {
     "at": "after",
-    "step": "M05"
+    "step": "h3-fiets"
    },
    "regie": [
     "nacht. Tammo ligt op de bank, de telefoon op zijn borst. Rikus belt vanuit de studio van Nachtstreek, zacht op de achtergrond een plaat."
@@ -5037,11 +5589,11 @@
    "act": 1,
    "region": "Stad",
    "vehicle": "radio",
-   "step": "M05",
+   "step": "h3-fiets",
    "kind": "radio",
    "anchor": {
     "at": "after",
-    "step": "M05"
+    "step": "h3-fiets"
    },
    "regie": [],
    "lines": [

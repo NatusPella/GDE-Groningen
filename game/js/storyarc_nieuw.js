@@ -120,6 +120,8 @@ export const SPEAKERS = {
   veldkamp: 'Meneer Veldkamp', anneke: 'Anneke', lieke: 'Lieke', daan: 'Daan', stien: 'Stien',
   // hoofdstuklijn 28-11 (H2 en H3)
   sander: 'Sander Poelman', hilda: 'Hoofdagent Wolthuis', hayo: 'Hayo Prins',
+  // de stad als derde hoofdpersoon (gebied stad, #1383): visboer, fietsenmaker, borrelcommissie, conciërge, buurvrouw met het vergrootglas
+  koos: 'Koos Zijlema', joop: 'Joop Kuipers', floris: 'Floris Veltman', boelens: 'Mevrouw Boelens', wiersma: 'Mevrouw Wiersma',
   // voetbal (28-11, #1374): de invalbeurt en de rangmomenten; de speler speelt Eppo via de NPC-sleutel 'trainer' (missionstory.js)
   albert: 'Albert Teuben', eppo: 'Eppo Rozema', hilbrand: 'Hilbrand', devries: 'Mevrouw De Vries-Jansen', jaap: 'Jaap Roorda',
 };
@@ -313,11 +315,17 @@ export const STEPS = [
   // chapter line 28-11 (#1369 H3): the city as a third main character: the town crier, Bert on his roof, the flashback to the Kiezelweek
   A('h3-omroeper', 'kop', 'De omroeper', { type: 'reis', to: 'de Grote Markt', at: [53.21788, 6.56614], r: 200, scene: 'h3-omroeper' }, { built: true, added: true, scenes: ['h3-omroeper'], lead: ['T', 'Op de Grote Markt klinkt een bel: de stadsomroeper leest iets voor. Luister mee.'] }),
   A('h3-bert', 'kop', 'Bert en zijn duiven', { type: 'reis', to: 'het dak bij het station', at: [53.21137, 6.56394], r: 250, scene: 'h3-bert' }, { built: true, added: true, scenes: ['h3-bert'], lead: ['T', 'Veldkamp noemde Bert, de duivenman. Zijn dak ligt bij het station. Even langs.'] }),
+  A('h3-koos', 'kop', 'De visboer van de Vismarkt', { type: 'reis', to: 'de Vismarkt', at: [53.21743,6.56552], r: 200, scene: 'h3-koos' }, { built: true, added: true, scenes: ['h3-koos'], lead: ['A', 'Sjabbe zegt: wie wil weten wie de standplaatsen koopt, vraagt Koos op de Vismarkt. Hij weet alles en zegt niks.'] }),
   M('M05', 'kop', 'Wind tegen, beide kanten op', 'kei', { built: true, reward: 550, loopbanen: ['padel'],
     story: { intro: ['M05.1'], outro: ['M05.3'], replay: ['M05.4'] }, scenes: ['M05.1', 'M05.2', 'M05.3', 'M05.4'],
     lead: ['A', 'Sjoerd wacht bij het Academiegebouw. Het is een fietsrace: een eigen fiets heb je nodig, de fietsenwinkel staat op je kaart.'] }),
+  A('h3-fiets', 'kop', 'Joop en de kromme trapper', { type: 'reis', to: 'de fietsenmaker aan de Rademarkt', at: [53.21538,6.57192], r: 200, scene: 'h3-fiets' }, { built: true, added: true, scenes: ['h3-fiets'], lead: ['T', 'Mijn fiets is krom na de race. Joop aan de Rademarkt maakte mijn eerste fiets: even langs?'] }),
   A('N10', 'kop', 'Een middag op het terras', { type: 'reis', to: 'de Grote Markt', at: [53.21860, 6.56760], r: 250, scene: 'N10' }, { built: true, mootAfter: 'T1', scenes: ['N10'], lead: ['A', 'Een terras aan de Grote Markt zoekt hulp voor één middag. Ik neem de bestellingen op, jij draagt. Niet kantelen.'] }),
   A('h3-kiezelweek', 'kop', 'De Kiezelweek, vijf jaar geleden', { type: 'reis', to: 'het Academiegebouw', at: [53.21912, 6.56318], r: 250, scene: 'h3-kiezelweek' }, { built: true, added: true, mootAfter: 'T1', scenes: ['h3-kiezelweek'], lead: ['A', 'Het Academiegebouw. Hier begon de Kiezelweek, vijf jaar geleden. Kom, ik laat zien hoe wij elkaar tegenkwamen.'] }),
+  // gebied stad (#1383, 29-11): gewone dagen in de stad, elk met één nieuw bijfiguur dat vooraf of in de scène wordt voorgesteld; zonder beloning, met migratie (added: true)
+  A('h3-borrel', 'kop', 'De borrelcommissie', { type: 'reis', to: 'het Ebbingekwartier', at: [53.22348,6.55808], r: 200, scene: 'h3-borrel' }, { built: true, added: true, scenes: ['h3-borrel'], lead: ['A', 'Sjoerd zegt dat een studentenhuis in het Ebbingekwartier een borrel wil, met eten. Ga mee.'] }),
+  A('h3-concierge', 'kop', 'Het prikbord van de Oosterpoort', { type: 'reis', to: 'de Oosterpoort', at: [53.21299,6.57626], r: 200, scene: 'h3-concierge' }, { built: true, added: true, scenes: ['h3-concierge'], lead: ['T', 'Ons affiche moet ergens hangen. Het prikbord van de Oosterpoort is het bekendste van Grunn. Mevrouw Boelens beslist daar.'] }),
+  A('h3-plantsoen', 'kop', 'Een deken in het Noorderplantsoen', { type: 'reis', to: 'het Noorderplantsoen', at: [53.2268,6.55858], r: 200, scene: 'h3-plantsoen' }, { built: true, added: true, scenes: ['h3-plantsoen'], lead: ['A', 'Het is zacht weer en er is nog friet. Het Noorderplantsoen, een deken, geen plannen.'] }),
   A('N8', 'kop', 'Een avond bij Oma', { type: 'reis', to: 'de Noorderhaven', at: [53.21987, 6.55875], r: 250, scene: 'N8' }, { built: true, mootAfter: 'T1', scenes: ['N8'], lead: ['T', 'Oma Trijntje heeft een logeerkamer voor ons en een prikbord vol namen. Terug naar de Noorderhaven.'] }),
   // --- Akte 2: Het Noorden is groot (Stad, Hogeland, Waddenzee, di 18 - do 20 augustus) -----
   // travel steps: the goal is the place (storyreis.js); the lines of the trip itself are the travel beat's (reisbeats.js)

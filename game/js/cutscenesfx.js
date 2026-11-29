@@ -164,6 +164,11 @@ S['story-h3-bert'] = { amb: 'stad', cues: [] }; // het Stationsplein
 S['story-N10'] = { amb: 'stad', cues: [] }; // de Grote Markt
 S['story-h3-kiezelweek'] = { amb: 'stad', cues: [] }; // de startlijn bij het Academiegebouw
 S['story-N8'] = { amb: 'haven', cues: [] }; // de kade van de Noorderhaven
+S['story-h3-koos'] = { amb: 'stad', cues: [] }; // de Vismarkt (gebied stad, #1383)
+S['story-h3-fiets'] = { amb: 'stad', cues: [] }; // de Rademarkt
+S['story-h3-borrel'] = { amb: 'stad', cues: [] }; // het Ebbingekwartier
+S['story-h3-concierge'] = { amb: 'stad', cues: [] }; // de Oosterpoort
+S['story-h3-plantsoen'] = { amb: 'stad', cues: [] }; // het Noorderplantsoen
 S['story-M04.intro'] = {
   amb: 'stad',
   cues: [

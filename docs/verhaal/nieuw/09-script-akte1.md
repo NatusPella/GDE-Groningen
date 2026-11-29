@@ -453,6 +453,22 @@ BERT: Van hier zie ik alles. Elke nacht staat er een zwarte trekker achter het m
 TAMMO: Wie zet een trekker bij een museum? [NIEUW]
 BERT: Dat vroeg ik de duiven. Ze zeggen niks. Dat is wijs. [NIEUW]
 
+## [h3-koos] De visboer van de Vismarkt – Stad, Vismarkt – te voet
+(regie: Naamkaart: KOOS ZIJLEMA bij zijn eerste regel.)
+(regie: late ochtend. Achter de kramen van de Vismarkt staat Koos, een brede man in een schort, zijn armen over elkaar boven een bak haring. Hij kijkt niemand aan en ziet alles.)
+TESSA: Sjabbe zegt: wie wil weten wie de standplaatsen koopt, vraagt Koos. Hij weet alles en zegt niks. [NIEUW]
+KOOS: Koos Zijlema. Vis, veertig jaar. Wat mag het zijn? [NIEUW]
+TAMMO: Wie koopt de standplaatsen? [NIEUW]
+KOOS: Haring is vijf euro. [NIEUW]
+TESSA: Dat is geen antwoord. [NIEUW]
+KOOS: Het is een prijs. Een antwoord kost meer. [NIEUW]
+(regie: hij tilt zijn weegschaal op. Eronder ligt een brief van de Commissie Standplaatsen Noord, met een stempel.)
+KOOS: Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel. [NIEUW]
+TAMMO: Eén stempel, één man. [NIEUW]
+KOOS: Ik zeg niks. Dat is acht euro, met de haring. [NIEUW]
+TESSA: Dat is duur voor niks. [NIEUW]
+KOOS: Niks is mijn beste product. [NIEUW]
+
 ## [N10] Een middag op het terras – Stad, Grote Markt – terras
 (regie: laat in de middag. Ze proberen horeca: een terras aan de Grote Markt zoekt hulp voor één middag. Tessa neemt de bestellingen op alsof ze het al jaren doet. Tammo draagt een dienblad met vier glazen en kijkt er zeer ernstig naar.)
 TESSA: Twee koffie, een thee, een tosti. Alles op één blad. Niet kantelen. [NIEUW]
@@ -488,6 +504,56 @@ TAMMO: Die van de eierballen. Die kreeg ik als kind. [NIEUW]
 TESSA: Dat is mijn oma, Tammo. [NIEUW]
 TAMMO: Dan eet ik al mijn hele leven de eierballen van jouw oma. [NIEUW]
 (regie: terug naar nu. Het kaartje van de eerste Kiezelweek hangt aan de koelkast in de flat.)
+
+## [h3-borrel] De borrelcommissie – Stad, Ebbingekwartier – te voet
+(regie: Naamkaart: FLORIS VELTMAN bij zijn eerste regel.)
+(regie: begin van de avond. Op de stoep voor een groot studentenhuis staat een vergadertafel met een hamertje en een lamp met een gele kap. Floris, in een colbert met een leren map, zit voor. Achter hem noteert een student met een pen.)
+TESSA: Sjoerd van de Kiezelcommissie zegt dat de studenten hier een borrel willen. Met eten. [NIEUW]
+FLORIS: Floris Veltman, voorzitter van de borrelcommissie van dispuut Vrolijk Verzet. Er is een agenda. [NIEUW]
+TAMMO: Een agenda? Voor een borrel? [NIEUW]
+FLORIS: Elke borrel heeft notulen. Punt vier van de vorige: het bier was lauw. Actiepunt: koeler. [NIEUW]
+TESSA: En wat willen jullie eten? [NIEUW]
+FLORIS: Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een wagen hebben. [NIEUW]
+TESSA: Die hebben we. [NIEUW]
+TAMMO: Die hebben we. [NIEUW]
+(regie: ze kijken elkaar aan. Floris slaat met het hamertje.)
+FLORIS: Besloten. Punt zes: de wagen. De notulist schrijft het op. [NIEUW]
+TAMMO: Wij hebben geen wagen. [NIEUW]
+TESSA: Nog niet. [NIEUW]
+
+## [h3-concierge] Het prikbord van de Oosterpoort – Stad, de Oosterpoort – te voet
+(regie: Naamkaart: MEVROUW BOELENS bij haar eerste regel.)
+(regie: avond. Voor de Oosterpoort hangt een groot prikbord vol affiches. Mevrouw Boelens, klein en strak in een donker gilet, staat ervoor met een sleutelbos en een stempel. Ze kijkt over de rand van haar bril.)
+TAMMO: Dit is mevrouw Boelens. Zij bepaalt wat hier hangt. Al sinds ik klein was. [NIEUW]
+BOELENS: Ik bepaal niks. Ik houd de orde. Wat is dit? [NIEUW]
+TESSA: Een affiche. Voor een eierbal. [NIEUW]
+BOELENS: Zonder stempel hangt het niet. Dat is geen regel. Dat is orde. [NIEUW]
+(regie: ze stempelt het affiche zonder te kijken. Op het bord hangt al een glanzend affiche: Us Mem Snacks, met een stempel van het Loket.)
+TAMMO: Dat hangt er al. [NIEUW]
+BOELENS: Sinds vanochtend. Met stempel. Ik respecteer een stempel. [NIEUW]
+TESSA: En die van ons? [NIEUW]
+BOELENS: Heeft er nu ook een. Ik ben onpartijdig. Ik hang jullie links, want links wordt gelezen. [NIEUW]
+(regie: ze prikt het affiche recht op met vier punaises, op ooghoogte, bij de ingang.)
+TESSA: Dank u wel, mevrouw Boelens. [NIEUW]
+BOELENS: Niet voor mij. Voor de orde. En blijf van het gras af. [NIEUW]
+
+## [h3-plantsoen] Een deken in het Noorderplantsoen – Stad, Noorderplantsoen – te voet
+(regie: Naamkaart: MEVROUW WIERSMA bij haar eerste regel.)
+(regie: gouden uur. In het Noorderplantsoen ligt een deken met twee bakjes friet. Het water van de vijver glinstert. Tessa en Tammo zitten naast elkaar. Achter hen, bij een bankje, staat een oude vrouw met een groot vergrootglas.)
+TESSA: Dit is de eerste keer dat we gewoon zitten. [NIEUW]
+TAMMO: Ja. [NIEUW]
+TESSA: Je mag meer zeggen. [NIEUW]
+TAMMO: Mooi park. [NIEUW]
+(regie: Tessa lacht en schuift een stukje dichterbij.)
+TESSA: Wie is die vrouw met dat vergrootglas? [NIEUW]
+TAMMO: Mevrouw Wiersma, de buurvrouw van de tiende. Ze ziet alles. [NIEUW]
+WIERSMA: Eenentwintig. [NIEUW]
+TAMMO: Pardon? [NIEUW]
+WIERSMA: Zoveel centimeter zaten jullie gisteren uit elkaar. Nu zeventien. Ik meet. [NIEUW]
+TESSA: Dat is vooruitgang. [NIEUW]
+WIERSMA: Dat is een trend. Ik lees ook de bordjes. De ijskar bij de vijver is van de Commissie. [NIEUW]
+TAMMO: Alles is van de stad. Behalve de plek voor ons. [NIEUW]
+TESSA: Nog even. [NIEUW]
 
 ## [N8] Een avond bij Oma – Stad, Noorderhaven – logeerkamer
 (regie: Naamkaart: OMA TRIJNTJE bij haar eerste regel.)
@@ -593,6 +659,20 @@ TAMMO: Eerst wachten. [NIEUW]
 
 ## [M05.4] Wind tegen, beide kanten op: herhaling – Stad, café – te voet
 SJOERD: Wind tegen? Natuurlijk. Beide kanten op. Proost. [BEHOUDEN]
+
+## [h3-fiets] De fietsenmaker aan de Rademarkt – Stad, Rademarkt – te voet
+(regie: Naamkaart: JOOP KUIPERS bij zijn eerste regel.)
+(regie: middag. Voor een smalle werkplaats hangen wielen aan een draad. Joop, een lange man met olie op zijn handen en een klein brilletje, buigt zich over een voorwiel. Tammo's fiets staat scheef tegen de gevel, met een kromme trapper.)
+TAMMO: Dit is Joop. Hij maakte mijn eerste fiets, toen ik acht was. [NIEUW]
+JOOP: Joop Kuipers. Een fiets is een gesprek met de weg. Deze heeft goed geluisterd. [NIEUW]
+TESSA: Hij reed de Kiezelrace. Wind tegen, beide kanten op. [NIEUW]
+JOOP: Dan is hij niet kapot. Dan is hij moe. [NIEUW]
+(regie: Joop zet de trapper recht met één draai en tikt tegen het voorwiel. Het klinkt als een klok.)
+JOOP: Eerst luisteren, dan pas draaien. Dat geldt ook voor mensen. [NIEUW]
+TAMMO: Dat zei je ook toen ik acht was. [NIEUW]
+JOOP: Toen luisterde je niet. Nu wel. Dat is de reparatie. [NIEUW]
+TESSA: Wat krijg je van ons? [NIEUW]
+JOOP: Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee. [NIEUW]
 
 ## [O2] Ik draai je plaat – Stad, Paddepoel – telefoon
 (regie: nacht. Tammo ligt op de bank, de telefoon op zijn borst. Rikus belt vanuit de studio van Nachtstreek, zacht op de achtergrond een plaat.)

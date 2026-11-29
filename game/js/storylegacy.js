@@ -23,6 +23,11 @@ export const LEGACY_ANCHOR = {
   'h3-omroeper': ['M03', 0.5],
   'h3-bert': ['M03', 0.6],
   'h3-kiezelweek': ['N10', 0.5],
+  'h3-koos': ['M03', 0.7],
+  'h3-fiets': ['M05', 0.5],
+  'h3-borrel': ['N10', 0.6],
+  'h3-concierge': ['N10', 0.7],
+  'h3-plantsoen': ['N10', 0.8],
   // H11 to H16 and the slot (#1380 to #1387, #1397)
   'h11-mem': ['M08', 0.5],
   'h11-inschrijving': ['M08', 0.6],
