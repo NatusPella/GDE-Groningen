@@ -7,6 +7,7 @@
 // Tests: scripts/planecontrol_test.mjs.
 
 import { makePlane, stepPlane, PLANE } from './arcadeplane.js';
+import { steerAir, specFor, hitAir, crashAir, landingHit, fallWreck, tickAir, syncAir } from './aircraftdamage.js'; // schademodel (29-11)
 
 const THROTTLE_RATE = 0.45;   // gas per seconde dat je W of S ingedrukt houdt
 
@@ -62,14 +63,19 @@ function syncToVehicle(v) {
 // wind = { x, y } (m/s, waarheen hij waait) of weglaten.
 export function flyPlaneVehicle(v, dt, isDown, groundAt, onRunway, wind = null) {
   const p = v.plane;
-  if (!p || v.wrecked) return p;
+  if (!p) return p;
+  if (v.wrecked) { if (fallWreck(p, dt, groundAt)) syncToVehicle(v); return p; } // een wrak in de lucht valt
   const inp = v.disabled ? { throttle: 0 } : planeInput(isDown, v.planeCtl, dt);
+  syncAir(v); tickAir(v, dt);
+  steerAir(v, inp, v._airT); // schade: vermogen, trek naar een kant, wiebelen (aircraftdamage.js)
   if (wind) inp.wind = wind;
   p.landing = null;
   // de standen van de kleppen en het gestel volgen wat het model ervan maakt (kleppen klappen boven hoge snelheid in, het gestel gaat uit bij de grond)
   if (v.planeCtl) { v.planeCtl.flaps = p.speed > PLANE.flapMax ? 0 : v.planeCtl.flaps; if (p.onGround) v.planeCtl.gear = true; }
-  stepPlane(p, inp, dt, groundAt, onRunway, PLANE);
-  if (p.crashed) { v.health = 0; v.wrecked = true; }
+  const vz0 = p.vz, sp0 = p.speed, was = p.onGround, roll0 = p.roll, pitch0 = p.pitch;
+  stepPlane(p, inp, dt, groundAt, onRunway, specFor(v, PLANE));
+  if (p.landing === 'hard' && !was) hitAir(v, landingHit(-vz0, sp0, PLANE), 'gestel'); // een harde landing kost het gestel een stuk
+  if (p.crashed) { crashAir(v, Math.min(1, 0.55 + Math.max(0, -vz0) / 20), roll0, pitch0); v.health = 0; v.wrecked = true; }
   syncToVehicle(v);
   return p;
 }

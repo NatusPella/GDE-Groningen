@@ -25,6 +25,7 @@ import { noteMoney } from './finance.js';
 import { zoneTotals, losseOnderdelen, onderdelenPrijs, schadeTekst } from './vehicledamage.js';
 import { deelPrijs } from './vehicledoors.js';
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
+import { resetAir } from './aircraftdamage.js';
 import { onderdelenAlbum, bouwAuto, onderdelenGebouwd } from './onderdelenlive.js'; // #837: Eigen Maaksel
 
 // Garages: every Garage Knalpot branch (from the OSM car repair shops) and
@@ -287,6 +288,7 @@ export function repairVehicle(v) {
   v.flat = false;
   v.damage = null;
   v.dentLog = [];
+  resetAir(v); // zones van een heli of vliegtuig weer heel (aircraftdamage.js)
   v.meshDirty = true;
 }
 

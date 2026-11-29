@@ -485,6 +485,7 @@ function vehicleOnPath(world, b, x0, y0) {
 function vehicleImpact(world, b, h) {
   const v = h.v;
   // een politicauto op vijf sterren heeft een pantser (#436)
+  if (v.isPlane || v.isHeli) v.airHit = { x: h.x, y: h.y }; // de plek van de kogel: de zone van het toestel die het voelt (aircraftdamage.js)
   v.health -= b.damage * BULLET_VEHICLE_SCALE * (v.isPolice && v.driver !== 'player' && v.armor ? v.armor : 1);
   if (v.health <= 0) wreckVehicle(world, v, b.owner === 'player' && !b.dader);
   hitConfirm(world, b, h.x, h.y, 'voertuig');
