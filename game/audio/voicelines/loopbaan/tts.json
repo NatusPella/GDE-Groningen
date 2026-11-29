@@ -1,4 +1,70 @@
 {
+"Systeem|Een kaartje blijft in Overzicht > Loopbanen staan.": {
+"src": "Systeem_d2993fcc.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Een kaartje blijft in Overzicht > Loopbanen staan.",
+"style": "spoken in standard Dutch; Nederlandse systeemverteller. Tone: neutraal, zakelijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Systeem|Je hebt Nachtrijder gehaald.": {
+"src": "Systeem_a28c39f3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Je hebt Nachtrijder gehaald.",
+"style": "neutraal",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Systeem|Je hebt zojuist Taxi ontgrendeld.": {
+"src": "Systeem_992522ff.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Je hebt zojuist Taxi ontgrendeld.",
+"style": "neutraal",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Systeem|Je hebt zojuist Water ontgrendeld.": {
+"src": "Systeem_6fb3e327.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Je hebt zojuist Water ontgrendeld.",
+"style": "spoken in standard Dutch; Nederlandse systeemverteller. Tone: neutraal, zakelijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Systeem|Later": {
+"src": "Systeem_8648b56e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Later",
+"style": "neutraal",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Systeem|Later beslissen": {
+"src": "Systeem_6501ae85.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Later beslissen",
+"style": "spoken in standard Dutch; Nederlandse systeemverteller. Tone: neutraal, zakelijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Systeem|Start de eerste stappen van Horeca (ca. 1,5 uur).": {
 "src": "Systeem_5c46f824.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -7,6 +73,17 @@
 "voice": "Callirrhoe",
 "input": "Start de eerste stappen van Horeca (ca. 1,5 uur).",
 "style": "neutraal",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Systeem|Werk naar Trekkerrijder (ca. 1,5 uur).": {
+"src": "Systeem_c5925fe5.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Werk naar Trekkerrijder (ca. 1,5 uur).",
+"style": "spoken in standard Dutch; Nederlandse systeemverteller. Tone: neutraal, zakelijk.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 }

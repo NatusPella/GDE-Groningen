@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "Tammo",
+    "text": "Even testen.",
+    "voice": "Orus",
+    "style": "casual, warm",
+    "lang": "own",
+    "file": "test_tammo_1.mp3"
+  },
+  {
+    "speaker": "Anita",
+    "text": "Dit is een proef.",
+    "voice": "Callirrhoe",
+    "style": "friendly, clear",
+    "lang": "own",
+    "file": "test_anita_1.mp3"
+  },
+  {
+    "speaker": "Tessa",
+    "text": "OpenRouter werkt!",
+    "voice": "Callirrhoe",
+    "style": "cheerful, excited",
+    "lang": "own",
+    "file": "test_tessa_1.mp3"
+  }
+]

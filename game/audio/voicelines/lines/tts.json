@@ -3211,6 +3211,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Anita|De vorige. Ik zeg het toch?": {
+"src": "Anita_694d6e0e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "De vorige. Ik zeg het toch?",
+"style": "enthousiast, snel",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Anita|De zekering. Links. Jij houdt de bewaker bezig.": {
 "src": "anita/de_zekering_links_jij_houdt_de_b_2d935e9b.mp3",
 "model": "gemini-3.8-flash-lite-tts",
@@ -6753,6 +6764,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Anita|Hoe hard ga je?": {
+"src": "Anita_a9c5b14c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Hoe hard ga je?",
+"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Anita|Hoe het is om te winnen.": {
 "src": "anita/hoe_het_is_om_te_winnen_fff4c93e.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -6827,6 +6849,17 @@
 "voice": "Callirrhoe",
 "input": "Hoeveel kost een kaartje?",
 "style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Anita|Hoeveel schroeven heb jij hier?": {
+"src": "Anita_dc340397.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Hoeveel schroeven heb jij hier?",
+"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: plagend, zelfverzekerd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
@@ -7368,6 +7401,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-27"
+},
+"Anita|Ik riep hem.": {
+"src": "Anita_5f429a35.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Ik riep hem.",
+"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
 },
 "Anita|Ik speelde thuis in een dorpsteam. Met een mestemmer als doel.": {
 "src": "anita/ik_speelde_thuis_in_een_dorpstea_03583ba1.mp3",
@@ -11142,6 +11186,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
 },
+"Anita|Volgende zomer is het weer Bloemetjesmarkt. De hele binnenstad vol plantjes.": {
+"src": "Anita_9af80a78.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Volgende zomer is het weer Bloemetjesmarkt. De hele binnenstad vol plantjes.",
+"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Anita|Volgens de chat van Rikus zijn wij de dieven: twee Stadjers in het zwart.": {
 "src": "anita/volgens_de_chat_van_rikus_zijn_w_870ec6e1.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -12779,6 +12834,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
+},
+"Anita|Zonder die Eierbal geen snackwagen.": {
+"src": "Anita_2a8ea943.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Zonder die Eierbal geen snackwagen.",
+"style": "spoken in standard Dutch; Nederlandse vrouw, lacherig en ad rem. Tone: verdrietig, zacht.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
 },
 "Anita|Zonder kras.": {
 "src": "anita/zonder_kras_72b1e770.mp3",
@@ -32800,6 +32866,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Tammo|Dat was een goede bocht.": {
+"src": "Tammo_fbcfa20d.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Orus",
+"input": "Dat was een goede bocht.",
+"style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: sarcastisch, zuchtend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
 "Tammo|Dat was mijn laatste schone.": {
 "src": "tammo/dat_was_mijn_laatste_schone_10a84225.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -34911,6 +34988,17 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-07"
+},
+"Tammo|Hard genoeg om er niet over te praten.": {
+"src": "Tammo_23af148a.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Orus",
+"input": "Hard genoeg om er niet over te praten.",
+"style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: droog, laconiek.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
 },
 "Tammo|Heeft hij de bal bij zich?": {
 "src": "tammo/heeft_hij_de_bal_bij_zich_4a824da5.mp3",
@@ -40021,6 +40109,17 @@
 "voice": "Orus",
 "input": "Welk huisnummer?",
 "style": "spoken in standard Dutch; dry, deadpan man in his thirties. Tone: mompelend, stiekem trots.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-11-29"
+},
+"Tammo|Welke halte was dit?": {
+"src": "Tammo_7bdd642c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Welke halte was dit?",
+"style": "sarcastisch, zuchtend",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },

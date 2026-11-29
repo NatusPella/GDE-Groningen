@@ -2,5 +2,33 @@
 "Systeem|Start de eerste stappen van Horeca (ca. 1,5 uur).": {
 "src": "Systeem_5c46f824.mp3",
 "dur": 3.93
+},
+"Systeem|Later beslissen": {
+"src": "Systeem_6501ae85.mp3",
+"dur": 1.33
+},
+"Systeem|Een kaartje blijft in Overzicht > Loopbanen staan.": {
+"src": "Systeem_d2993fcc.mp3",
+"dur": 3.26
+},
+"Systeem|Je hebt zojuist Taxi ontgrendeld.": {
+"src": "Systeem_992522ff.mp3",
+"dur": 2.34
+},
+"Systeem|Je hebt zojuist Water ontgrendeld.": {
+"src": "Systeem_6fb3e327.mp3",
+"dur": 2.54
+},
+"Systeem|Werk naar Trekkerrijder (ca. 1,5 uur).": {
+"src": "Systeem_c5925fe5.mp3",
+"dur": 2.94
+},
+"Systeem|Je hebt Nachtrijder gehaald.": {
+"src": "Systeem_a28c39f3.mp3",
+"dur": 1.65
+},
+"Systeem|Later": {
+"src": "Systeem_8648b56e.mp3",
+"dur": 0.97
 }
 }

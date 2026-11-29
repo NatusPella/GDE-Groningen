@@ -1,0 +1,14 @@
+{
+"Tammo|Even testen.": {
+"src": "test_tammo_1.mp3",
+"dur": 0.73
+},
+"Anita|Dit is een proef.": {
+"src": "test_anita_1.mp3",
+"dur": 1.29
+},
+"Tessa|OpenRouter werkt!": {
+"src": "test_tessa_1.mp3",
+"dur": 1.84
+}
+}
