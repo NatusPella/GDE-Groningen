@@ -174,6 +174,9 @@ TESSA: Wat is er met de sleutel? [NIEUW]
 DRIES: Hij is van de kantine. Er staat een koffieautomaat die ik zelf heb neergezet. [NIEUW]
 TAMMO: Die is bijna stuk. [NIEUW]
 DRIES: Hij is wat hij is. Zo ben ik ook. [NIEUW]
+ANNEMARIE: Het rooster hangt klaar. Wie zet ik als noodnummer? [NIEUW]
+TAMMO: Tessa. [NIEUW]
+TESSA: Ik heb niks gezegd. [NIEUW]
 
 ## [h7x-dienstrooster.2] De sleutel van Dries: afrekening – Hogeland, Winsum, de halte – streekbus
 (regie: de bus staat stil, de zon zakt. Dries geeft Tessa de sleutel.)

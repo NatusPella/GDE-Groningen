@@ -8254,6 +8254,14 @@
      "rec": "lines"
     },
     {
+     "speaker": "Tante Aaltje",
+     "key": "tante_aaltje",
+     "text": "Er ligt ook een brief van Hindrik bij. Hij is kort: \"De koeien weten het al.\"",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
      "speaker": "De notaris",
      "key": "notaris",
      "text": "Een handtekening hier, en hier.",
@@ -17055,6 +17063,22 @@
      "textOnly": false,
      "humor": "HJ-05",
      "rec": "lines"
+    },
+    {
+     "speaker": "Femke",
+     "key": "femke",
+     "text": "Het is toch een dubbele date, Rikus?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Het is een dubbele friet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Rikus",
@@ -33593,6 +33617,31 @@
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
+    },
+    {
+     "speaker": "Annemarie",
+     "key": "annemarie",
+     "text": "Het rooster hangt klaar. Wie zet ik als noodnummer?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Tessa.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik heb niks gezegd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
     }
    ]
   },
@@ -35094,6 +35143,22 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
+    },
+    {
+     "speaker": "Albert Teuben",
+     "key": "albert",
+     "text": "Op het formulier staat al wat jij bent: \"regelaar achter de spits\".",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is een functie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     },
     {
      "speaker": "Albert Teuben",
