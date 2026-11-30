@@ -42,7 +42,8 @@ export function auditeer(zaken, plekken, world, echteNamen = []) {
       const bs = world.buildings.near(z[0] - 3, z[1] - 3, z[0] + 3, z[1] + 3);
       if (!bs.some((b) => { const d = distToBuilding(z[0], z[1], b); return d < 1; })) u.deurNietOpWand++;
     } else u.vrijstaand++;
-    for (const o of grid.get(Math.floor(z[0] / CEL) + ',' + Math.floor(z[1] / CEL)) || []) if (o !== z && o[5] === z[5] && Math.hypot(o[0] - z[0], o[1] - z[1]) < 150 && o[0] * 1e6 + o[1] > z[0] * 1e6 + z[1]) u.dubbeleNaamBinnen150m++;
+    const cx = Math.floor(z[0] / CEL), cy = Math.floor(z[1] / CEL), R = Math.ceil(150 / CEL);   // 150 m = drie cellen in elke richting
+    for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const o of grid.get((cx + i) + ',' + (cy + j)) || []) if (o !== z && o[5] === z[5] && Math.hypot(o[0] - z[0], o[1] - z[1]) < 150 && o[0] * 1e6 + o[1] > z[0] * 1e6 + z[1]) u.dubbeleNaamBinnen150m++;
   }
   u.aandeelPand = u.zaken ? Math.round((u.metPand / u.zaken) * 1000) / 1000 : 0;
   return u;
