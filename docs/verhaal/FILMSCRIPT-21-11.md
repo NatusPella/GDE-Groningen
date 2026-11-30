@@ -1588,7 +1588,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M16.3** BINNEN – OLDAMBT, WINSCHOTEN, DE KERMIS – DAG · Nog eentje dan: de botsauto's · cutscene of gespeeld in de missie
   - Durks telefoon rinkelt: JELLE. Hij houdt hem op een armlengte van zijn oor.
   - praat: Durk, Douwe, Tammo, Jelle Terpstra, Tessa
-- **M16.4** BINNEN – OLDAMBT, WINSCHOTEN, DE KERMIS – DAG · Nog eentje dan: de rit en de kus · cutscene of gespeeld in de missie
+- **M16.4** BINNEN – OLDAMBT, WINSCHOTEN, DE KERMIS – DAG · Nog eentje dan: de rit en het bijna · cutscene of gespeeld in de missie
   - vonken, de stroomstok knettert, alles botst. Hun auto draait tegen de rand, ze zitten klem. Haar haar zit voor haar gezicht.
   - praat: Tammo, Tessa, Durk, Douwe, Kermisexploitant
 - **M16.5** BINNEN – OLDAMBT, WINSCHOTEN, DE KERMIS – DAG · Nog eentje dan: het antwoord · cutscene of gespeeld in de missie

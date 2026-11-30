@@ -419,7 +419,7 @@ function findPrimary(world) {
   const deur = doorPrompt(world); // 'Naar binnen: naam van de zaak' bij een betreedbare ingang (interior_door_cue.js)
   if (deur) return deur;
   const c = world.companion;
-  // K: een kusje na M16, daarvoor een hoge vijf (romancepace.js); dezelfde afstand en wachttijd
+  // K: een kusje na M26, daarvoor een hoge vijf (romancepace.js); dezelfde afstand en wachttijd
   const gesture = kissOrHighFive(!!world.kissUnlocked);
   const kissable = !!c && c.state !== 'dead' && !c.inVehicle && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST;
   const kissReady = world.time >= kissUntil;

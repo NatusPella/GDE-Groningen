@@ -320,7 +320,7 @@ DURK: Welke vraag? [NIEUW]
 TESSA: Die zeg ik als ik win. [NIEUW]
 DOUWE: …Hè. [BEHOUDEN]
 
-## [M16.4] Nog eentje dan: de rit en de kus – Oldambt, Winschoten, de kermis – botsautootje
+## [M16.4] Nog eentje dan: de rit en het bijna – Oldambt, Winschoten, de kermis – botsautootje
 (regie: vonken, de stroomstok knettert, alles botst. Hun auto draait tegen de rand, ze zitten klem. Haar haar zit voor haar gezicht.)
 TAMMO: Links, Tessa. Links. [NIEUW]
 TESSA: Dat is mijn links. [NIEUW]
@@ -328,10 +328,14 @@ DURK: Douwe, wij botsen. [NIEUW]
 DOUWE: …botsen. [NIEUW]
 TESSA: Je had vandaag drie keer ongelijk. Maar je bleef wel naast me. [NIEUW]
 TAMMO: Dat deel kan ik. [NIEUW]
-(regie: ze trekt hem aan zijn kleren naar zich toe. De kus is kort en ruw, midden in het gebots. Een auto ramt de hunne. Hun hoofden stoten tegen elkaar.)
-KERMISEXPLOITANT: Eruit! Hier wordt gebotst, niet gekust! Wie wil er een lolly? [NIEUW]
+(regie: ze buigt zich naar hem toe om iets in zijn oor te zeggen. Hij draait zijn hoofd. Ineens zijn hun gezichten een hand breed uit elkaar en knettert de stroomstok boven hen. Niemand beweegt. Geen kus: haar blik gaat naar zijn mond en meteen weer terug, zijn adem blijft hangen. Net als hij iets wil zeggen ramt een andere auto de hunne en stoten hun hoofden tegen elkaar.)
+KERMISEXPLOITANT: Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly? [NIEUW]
 TAMMO: Au. [NIEUW]
 TESSA: Au. [NIEUW]
+(regie: ze zitten tegen de rand, beiden een hand tegen het hoofd, beiden net iets te veel naar de verkeerde kant gedraaid. Ze kijken niet naar elkaar.)
+TESSA: Wat wilde je zeggen? [NIEUW]
+TAMMO: Niks. Jij? [NIEUW]
+TESSA: Niks. Lolly? [NIEUW]
 
 ## [M16.5] Nog eentje dan: het antwoord – Oldambt, Winschoten, de kermis – botsautootje
 (regie: achter de botsauto's, op een bankje. Durk zit, Douwe staat naast hem. Tessa en Tammo staan een meter te ver uit elkaar. De muziek is ver weg. De camera blijft op Durk: dit is het moment waarop de akte omslaat.)

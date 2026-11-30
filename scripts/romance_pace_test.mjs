@@ -12,7 +12,8 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 const idx = (id) => STEPS.findIndex((s) => s.id === id);
-const KISS_AT = idx('M16');
+const KISS_AT = idx('M26');   // besluit eigenaar 29-11: M16 is een bijna, de eerste echte kus komt na het slot
+const NEAR_AT = idx('M16');
 
 // --- de tabel zelf ---
 ok(new Set(ROMANCE_MOMENTS.map((m) => m.id)).size === ROMANCE_MOMENTS.length, 'ids zijn uniek');
@@ -28,18 +29,19 @@ for (const m of ROMANCE_MOMENTS) {
   if (!m.romantisch) ok(idx(m.vanafStap) === 0 || m.vanafStap === 'M00', `${m.id}: een vriendschappelijk moment is altijd toegestaan (vanafStap M00)`);
 }
 
-// --- de bijbel: kus in M16, knuffel in M22, een stel pas na het slot ---
+// --- de bijbel (§5.3) en het besluit van 29-11: M16 een bijna, knuffel in M22, kus en stel pas na het slot ---
 const kuss = ROMANCE_MOMENTS.filter((m) => m.soort === 'kus');
-ok(kuss.length >= 2 && kuss.every((m) => idx(m.vanafStap) >= KISS_AT), 'elke kus komt op of na M16');
-ok(momentOf('kus-vrij').vanafStap === 'M16' && momentOf('kus-botsauto').stap === 'M16', 'de eerste kus is in M16 (bijbel: ca. 62%)');
-ok(KISS_STEP_ID === 'M16', 'story.js opent de vrije kus op dezelfde stap');
-ok(idx('M16') < idx('M20') && momentOf('knuffel-verzoening').stap === 'M22' && idx('M20') < idx('M22'), 'de knuffel (M22) komt na de breuk (M20)');
+ok(kuss.length >= 1 && kuss.every((m) => idx(m.vanafStap) >= KISS_AT), 'elke echte kus komt op of na het slot (M26)');
+ok(momentOf('kus-vrij').vanafStap === 'M26', 'de eerste echte kus (vrij) opent na het Ontzet (M26)');
+ok(!momentOf('kus-botsauto') && momentOf('bijna-botsauto').soort === 'bijna' && momentOf('bijna-botsauto').stap === 'M16', 'M16 is een bijna, geen kus');
+ok(KISS_STEP_ID === 'M26', 'story.js opent de vrije kus op dezelfde stap');
+ok(idx('M16') < idx('M20') && idx('M20') < idx('M26') && momentOf('knuffel-verzoening').stap === 'M22' && idx('M20') < idx('M22'), 'de knuffel (M22) komt na de breuk (M20)');
 const stel = ['hand-vasthouden-slot', 'dansen-nazomer'].map(momentOf);
 ok(stel.every((m) => idx(m.vanafStap) >= idx('M26')), 'hand vasthouden en dansen komen pas na het slot (M26)');
 ok(ROMANCE_MOMENTS.filter((m) => m.romantisch && m.soort !== 'kus').every((m) => idx(m.vanafStap) >= idx('M13')), 'elk romantisch gebaar komt vanaf de flirtgrens M13');
-ok(idx('M13') < idx('M14') && idx('M14') < KISS_AT, 'de flirt (M14) staat tussen M13 en de kus');
+ok(idx('M13') < idx('M14') && idx('M14') < NEAR_AT, 'de flirt (M14) staat tussen M13 en het bijna');
 
-// --- de poort van de vrije kus over de echte stappenlijst: nooit vóór M16 ---
+// --- de poort van de vrije kus over de echte stappenlijst: nooit vóór M26 ---
 // Zoals story.js kissUnlockedNow: M16 zelf door én elke eerdere missie door; `done` = de eerste j stappen gespeeld.
 const doneFirst = (j) => { const ids = new Set(STEPS.slice(0, j).map((s) => s.id)); return (id) => ids.has(id); };
 const unlockedAfter = (j) => {
@@ -54,13 +56,13 @@ for (let j = 0; j <= STEPS.length; j++) {
   if (open && firstOpen < 0) firstOpen = j;
   if (open && j <= KISS_AT && early === null) early = j;
 }
-ok(early === null, 'de vrije kus is dicht zolang M16 niet gespeeld is', early);
-ok(firstOpen === KISS_AT + 1, 'de vrije kus opent precies na M16', firstOpen);
+ok(early === null, 'de vrije kus is dicht zolang M26 niet gespeeld is', early);
+ok(firstOpen === KISS_AT + 1, 'de vrije kus opent precies na M26', firstOpen);
 // ook als alleen M16 gespeeld is (vooruit gespeeld vanuit Te doen): nog dicht
-ok(!(() => { const ids = new Set(['M16']); const doneId = (id) => ids.has(id); return STEPS.slice(0, KISS_AT).every((s, i) => s.kind !== 'mission' || stepDone(i, doneId, () => false)); })(), 'M16 vooruit gespeeld opent de kus niet');
+ok(!(() => { const ids = new Set(['M26']); const doneId = (id) => ids.has(id); return STEPS.slice(0, KISS_AT).every((s, i) => s.kind !== 'mission' || stepDone(i, doneId, () => false)); })(), 'M26 vooruit gespeeld opent de kus niet');
 // momentOpen volgt dezelfde regel
 const passedSet = (ids) => (id) => ids.includes(id);
-ok(!momentOpen('kus-vrij', passedSet([])) && !momentOpen('kus-vrij', passedSet(['M14'])) && momentOpen('kus-vrij', passedSet(['M16'])), 'momentOpen: kus-vrij pas na M16');
+ok(!momentOpen('kus-vrij', passedSet([])) && !momentOpen('kus-vrij', passedSet(['M16'])) && momentOpen('kus-vrij', passedSet(['M26'])), 'momentOpen: kus-vrij pas na M26');
 ok(momentOpen('hoge-vijf', passedSet([])) && momentOpen('aaien', passedSet([])), 'momentOpen: vriendschappelijke gebaren altijd');
 ok(!momentOpen('bestaat-niet', passedSet(['M16'])), 'momentOpen: een onbekend moment is dicht');
 
@@ -72,7 +74,7 @@ ok(/^Hoge vijf met Tessa!/.test(msg) && !/fout|niet|kan niet|geblokkeerd|nog nie
 ok(/^Kusje voor Tammo!/.test(gestureMessage('kus', 'Tammo')), 'de kusmelding blijft');
 
 // --- Samen spelen: per speler dezelfde regel, geen rol, geen gedeelde stand ---
-const tammoProg = passedSet(['M14']), tessaProg = passedSet(['M16']);   // twee spelers op hun eigen stand
+const tammoProg = passedSet(['M16']), tessaProg = passedSet(['M26']);   // twee spelers op hun eigen stand
 ok(momentOpen('kus-vrij', tessaProg) && !momentOpen('kus-vrij', tammoProg), 'twee spelers: elk zijn eigen poort (voortgang per speler)');
 ok(kissOrHighFive.length === 1 && momentOpen.length === 2, 'de regel kent geen rol (Tammo of Tessa) en geen gastheer');
 ok(PHRASES.filter((e) => e.soort !== 'doel').every((e) => !/kus|knuffel|zoen|omhels|verliefd|liefje|schat/i.test(e.tekst + e.id)), 'de snelle zinnen en emotes (ADR 0047) hebben geen romantische emote');
@@ -99,8 +101,16 @@ for (const f of fs.readdirSync(dir).filter((x) => /^09-script-.*\.md$/.test(x)))
     const i = idx(step);
     if (i < 0) continue;
     scanned++;
-    if (i < KISS_AT) ok(false, `${f} [${scene}] heeft romantische tekst vóór M16 zonder moment in de tabel: ${line.slice(0, 80)}`);
+    if (i < KISS_AT && !(scene === 'M16.4')) ok(false, `${f} [${scene}] heeft romantische tekst vóór M26 zonder moment in de tabel: ${line.slice(0, 80)}`);
   }
+}
+// M16.4 is een bijna: de scène noemt de kus alleen om hem te weigeren ("Geen kus"), nooit als gebeurtenis
+{
+  const src = read('docs/verhaal/nieuw/09-script-akte3.md');
+  const m = src.match(/## \[M16\.4\][\s\S]*?(?=\r?\n## \[)/);
+  ok(!!m, 'M16.4 staat in het script');
+  const rest = (m ? m[0] : '').replace(/Geen kus/g, '');
+  ok(!ROM.test(rest) && /Geen kus/.test(m ? m[0] : ''), 'M16.4: een bijna, geen kus, knuffel of hand in de tekst');
 }
 ok(scanned >= 3, 'de scriptscan vond de latere kus-, knuffel- en handscènes', scanned);
 

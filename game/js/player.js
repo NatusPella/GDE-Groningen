@@ -877,7 +877,7 @@ export class Player {
     if (world.health <= 0) requestRespawn(world);
   }
 
-  // K near your companion (on foot, both out of any vehicle): a kiss once the story has kissed (M16), before that a
+  // K near your companion (on foot, both out of any vehicle): a kiss once the story has reached the first real kiss (after M26; M16 is only a near-kiss), before that a
   // high five (romancepace.js: a friendly gesture, never an error). It shows a heart (kiss) or a star (high five)
   // above them and heals whichever one isn't currently being controlled. Returns true if it fired, so
   // tryEnterExit is skipped for this keypress.

@@ -1,7 +1,7 @@
 // Het tempo van de romantiek tussen Tammo en Tessa (29-11): elk moment dat meer is dan vriendschap staat hier als data met
 // de vroegste stap waarop het mag (`vanafStap`), zodat een kus, een knuffel als liefde of een hand vasthouden nooit eerder
 // kan komen dan het verhaal wil. Bron: docs/verhaal/bijbel-28-11/01-verhaal-en-personages.md §5 (de relatieboog) en
-// docs/verhaal/nieuw/00-OVERZICHT.md (kus-timing: de eerste kus blijft in M16, op ca. 62%; de breuk M20; de knuffel M22; een stel pas na het slot).
+// docs/verhaal/nieuw/00-OVERZICHT.md (kus-timing; besluit eigenaar 29-11: M16 is een BIJNA, geen kus; de breuk M20; de knuffel M22; de eerste echte kus pas na het slot, een stel pas na het slot).
 //
 // Zuiver: data en regels, geen opslag en geen wereld. De voortgang is die van de speler zelf (`passed(stapId)`); een gast en
 // een gastheer, Tammo en Tessa volgen dezelfde regel op hun eigen stand (Samen spelen: de voortgang is per speler, #429).
@@ -14,8 +14,8 @@
 // toon: wat het is en waarom het mag; `blijft`: de gesproken tekst zegt het zelf (niet te wijzigen zonder nieuwe opname).
 export const ROMANCE_MOMENTS = [
   // --- vrije wereld ---
-  { id: 'kus-vrij', soort: 'kus', bron: 'vrij', romantisch: true, vanafStap: 'M16', vervanger: 'hoge-vijf', toon: 'De toets K bij de metgezel: een kusje (+25 gezondheid). Opent als de kus in de botsauto (M16) is gespeeld.' },
-  { id: 'hoge-vijf', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'De toets K vóór M16: een hoge vijf met de metgezel (+10 gezondheid); een ster in plaats van een hart.' },
+  { id: 'kus-vrij', soort: 'kus', bron: 'vrij', romantisch: true, vanafStap: 'M26', vervanger: 'hoge-vijf', toon: 'De toets K bij de metgezel: een kusje (+25 gezondheid). Opent als het Gronings Ontzet (M26) is gespeeld: "Straks" (M26.7) is dan aan de beurt. Besluit eigenaar 29-11: de botsauto (M16) is een bijna.' },
+  { id: 'hoge-vijf', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'De toets K vóór M26: een hoge vijf met de metgezel (+10 gezondheid); een ster in plaats van een hart.' },
   { id: 'aaien', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'Een kat of hond aaien (aaien.js): geen romantiek.' },
   { id: 'emotes-samen', soort: 'vriendschap', bron: 'vrij', romantisch: false, vanafStap: 'M00', toon: 'Snelle zinnen en emotes (multiplayerphrases.js, ADR 0047): zwaaien, duim, lachen, klappen, schouders ophalen, buigen; er is geen kus-, knuffel- of hartemote.' },
 
@@ -30,7 +30,7 @@ export const ROMANCE_MOMENTS = [
   { id: 'eerste-flirt', soort: 'flirt', bron: 'scene', stap: 'M14', romantisch: true, vanafStap: 'M13', blijft: true, toon: 'De eerste voorzichtige flirt van Tammo: "Tammo. Je bent rood." (M14), niet eerder dan het eerste deel van H13.' },
 
   // --- de kus en wat erna komt ---
-  { id: 'kus-botsauto', soort: 'kus', bron: 'scene', stap: 'M16', romantisch: true, vanafStap: 'M16', blijft: true, toon: 'De eerste kus, kort en ruw, midden in het gebots (M16.4). Daarna doen ze alsof er niets was.' },
+  { id: 'bijna-botsauto', soort: 'bijna', bron: 'scene', stap: 'M16', romantisch: true, vanafStap: 'M16', toon: 'Het bijna in de botsauto (M16.4, bijbel §5.3): hun gezichten een hand breed uit elkaar, geen kus; de kermisexploitant en een stoot tegen de rand maken er een "Au" van, daarna "Niks". Daarna doen ze alsof er niets was.' },
   { id: 'knuffel-verzoening', soort: 'knuffel', bron: 'scene', stap: 'M22', romantisch: true, vanafStap: 'M22', blijft: true, toon: 'De knuffel na de verontschuldiging in de schuur (M22.4), na de breuk van M20.' },
   { id: 'kus-roep', soort: 'bijna', bron: 'scene', stap: 'M26', romantisch: true, vanafStap: 'M16', blijft: true, toon: 'Een kind roept "Kus!" op de Markt en Tessa lacht het weg (M26.7).' },
   { id: 'hand-vasthouden-slot', soort: 'hand', bron: 'scene', stap: 'h16-oudwoude', romantisch: true, vanafStap: 'M26', blijft: true, toon: 'Bij het graf van Beppe houden ze elkaars hand vast (H16): een stel pas na het slot.' },
@@ -40,7 +40,7 @@ export const ROMANCE_MOMENTS = [
 export const MOMENT_BY_ID = new Map(ROMANCE_MOMENTS.map((m) => [m.id, m]));
 export const momentOf = (id) => MOMENT_BY_ID.get(id) || null;
 
-// Wat de metgezel krijgt bij de toets K: een hoge vijf vóór de kus, een kusje erna.
+// Wat de metgezel krijgt bij de toets K: een hoge vijf vóór de eerste echte kus (na het slot, M26), een kusje erna.
 export const HIGH_FIVE_HEAL = 10;
 export const KISS_HEAL = 25;
 

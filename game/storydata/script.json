@@ -14829,7 +14829,7 @@
   },
   {
    "id": "M16.4",
-   "title": "Nog eentje dan: de rit en de kus",
+   "title": "Nog eentje dan: de rit en het bijna",
    "act": 3,
    "region": "Oldambt, Winschoten, de kermis",
    "vehicle": "botsautootje",
@@ -14837,7 +14837,8 @@
    "kind": "key",
    "regie": [
     "vonken, de stroomstok knettert, alles botst. Hun auto draait tegen de rand, ze zitten klem. Haar haar zit voor haar gezicht.",
-    "ze trekt hem aan zijn kleren naar zich toe. De kus is kort en ruw, midden in het gebots. Een auto ramt de hunne. Hun hoofden stoten tegen elkaar."
+    "ze buigt zich naar hem toe om iets in zijn oor te zeggen. Hij draait zijn hoofd. Ineens zijn hun gezichten een hand breed uit elkaar en knettert de stroomstok boven hen. Niemand beweegt. Geen kus: haar blik gaat naar zijn mond en meteen weer terug, zijn adem blijft hangen. Net als hij iets wil zeggen ramt een andere auto de hunne en stoten hun hoofden tegen elkaar.",
+    "ze zitten tegen de rand, beiden een hand tegen het hoofd, beiden net iets te veel naar de verkeerde kant gedraaid. Ze kijken niet naar elkaar."
    ],
    "lines": [
     {
@@ -14899,11 +14900,10 @@
     {
      "speaker": "Kermisexploitant",
      "key": "kermisexploitant",
-     "text": "Eruit! Hier wordt gebotst, niet gekust! Wie wil er een lolly?",
+     "text": "Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -14922,6 +14922,32 @@
      "channel": "stem",
      "textOnly": false,
      "rec": "lines",
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat wilde je zeggen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Niks. Jij?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Niks. Lolly?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]

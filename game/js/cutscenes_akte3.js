@@ -237,7 +237,7 @@ S['M15.outro'] = {
   wide: { from: [-4.6, 4.6, 3.1], to: [-2.6, 3.2, 2.3], look: 'mid:roelfien,tessa@1', fov: 48, until: 1 },
 };
 
-// --- M16 Nog eentje dan: Geert at the kermis tent; Durk, Douwe, the bumper cars and the kiss ---
+// --- M16 Nog eentje dan: Geert at the kermis tent; Durk, Douwe, the bumper cars and the near-kiss (no kiss: bible 5.3) ---
 S['M16.intro'] = {
   cast: {
     geert: { key: 'geert', at: [3, 0.6], face: 180, anim: 'hips', gest: ['talk', 'point', 'hips', 'shrug'] },
@@ -280,7 +280,7 @@ S['M16.outro'] = {
     { on: 'Een rit. Wij tegen jullie', actor: 'tessa', anim: 'point' },
     { on: 'Welke vraag', actor: 'durk', anim: 'shrug' },
     { on: 'Die zeg ik als ik win', actor: 'tessa', anim: 'point' },
-    // the ride: sparks and chaos, then the kiss
+    // the ride: sparks and chaos, then the near-kiss (both lean in, nobody kisses; the exploitant and a bump end it)
     { on: 'Links, Tessa', actor: 'tammo', anim: 'point' },
     { on: 'Dat is mijn links', actor: 'tessa', anim: 'hips' },
     { on: 'Je had vandaag drie keer', actor: 'tessa', face: 'actor:tammo' },
@@ -290,6 +290,9 @@ S['M16.outro'] = {
     { on: 'Dat deel kan ik', dt: 1.6, actor: 'tammo', anim: 'lean' },
     { on: 'Eruit! Hier wordt', actor: 'kermisexploitant', walk: [[-1.2, 2.2]], speed: 2 },
     { on: 'Au.', actor: 'tammo', anim: 'shake' },
+    { on: 'Wat wilde je zeggen', actor: 'tessa', face: 'actor:tammo', anim: 'shrug' },
+    { on: 'Niks. Jij', actor: 'tammo', face: 'actor:tessa', anim: 'shrug' },
+    { on: 'Niks. Lolly', actor: 'tessa', anim: 'nod' },
     { on: 'Niemand won', actor: 'tessa', anim: 'shrug' },
     { on: 'Gelijkspel telt ook', actor: 'durk', anim: 'talk' },
     { on: 'Baas rijdt maandag', actor: 'durk', anim: 'talk' },
