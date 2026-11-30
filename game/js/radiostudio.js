@@ -124,7 +124,9 @@ export function buildRadioStudio(x = 0, y = 0) {
   const ud = rikus.userData;
   // talking: head bob, one hand at the headphones, the other on a fader
   function tick(t, talking = true) {
-    if (!ud.armR) return;
+    // a modular person's armR/head are alias holders (modularpeople.js addProceduralAliases) that carry the headphones and start at rotation.z = PI:
+    // posing them turned the set upside down, onto his shoulder. The modular rig is driven by its own animation, so only pose the procedural bones.
+    if (!ud.armR || ud.qAlias) return;
     ud.armR.rotation.set(-0.2, 0, 0.9);
     if (ud.elbowR) ud.elbowR.rotation.z = 1.9;
     ud.armL.rotation.set(0.1, 0, 0.75 + (talking ? Math.sin(t * 2.1) * 0.05 : 0));
