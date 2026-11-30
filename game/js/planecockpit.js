@@ -75,8 +75,12 @@ function tekenLanding(ctx, g, W = 96, H = 64) {
   ctx.beginPath(); ctx.arc(x, y, 5, 0, TWEEPI); ctx.fill();
 }
 
+// De hints bevatten toetstokens ({W}, {SPACE}): textContent zet ze niet om, dus de speler zou 'Gas terug met {S}' lezen. `naam(token)` geeft de toetsnaam
+// (planeflight.js geeft de gekozen toets mee); zonder naam blijft alleen het token zelf staan, zonder accolades.
+export const toetsTekst = (txt, naam) => String(txt || '').replace(/\{(\w+)\}/g, (m, k) => (naam ? naam(k) : k));
+
 // Het paneel in root (standaard #hud); geeft { el, zet(data, naam), weg() } of null zonder document.
-export function maakCockpit(root = typeof document !== 'undefined' ? document.getElementById('hud') : null) {
+export function maakCockpit(root = typeof document !== 'undefined' ? document.getElementById('hud') : null, { naam = null } = {}) {
   if (typeof document === 'undefined' || !root) return null;
   const st = document.createElement('style');
   st.textContent = CSS;
@@ -100,7 +104,7 @@ export function maakCockpit(root = typeof document !== 'undefined' ? document.ge
       if (!d) return;
       set('speed', String(d.speedKmh)); set('alt', String(d.altM));
       q('thr').style.width = d.throttle + '%'; set('thrn', d.throttle + '%');
-      set('hint', d.hint || '');
+      set('hint', toetsTekst(d.hint, naam));
       // de veilige band: rood, oranje, groen, oranje; de wijzer staat op de snelheid
       const b = d.band, key = JSON.stringify(b);
       if (key !== bandKey) {

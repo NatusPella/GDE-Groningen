@@ -20,6 +20,8 @@ import { instrumentData, maakPaneel, zomerWind, UITLEG_INSTAPPEN, UITLEG_ONTSPAN
 import { getDifficultyLevel } from './difficulty.js';
 import { hasAssist, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTORIAL_SKIP, TUTORIAL_ID } from './planeassist.js';
 import { maakCockpit } from './planecockpit.js';
+import { physicalKey, keyName, tokenKey } from './controls.js';
+import { getSettings } from './settings.js';
 
 // De uitleg-staat van de eerste vlucht (contexthints.js) wordt lui geladen: dat bestand haalt via prompts.js deze module binnen (cyclus).
 let contextHints = null;
@@ -174,7 +176,7 @@ function showCard(mine, w, dt = 0) {
   }
   if (!mine) return;
   if (assistVoor(mine)) {
-    if (!cockpit) cockpit = maakCockpit();
+    if (!cockpit) cockpit = maakCockpit(undefined, { naam: (k) => keyName(physicalKey(getSettings().keyBinds || {}, tokenKey(k))) });
     if (!cockpit) return;
     const p = mine.plane;
     if (p.bump) bumpAt = w.time || 0;
