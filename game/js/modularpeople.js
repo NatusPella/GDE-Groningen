@@ -314,7 +314,7 @@ function liftBrow(P, k, face, lift) {
     }
   }
 }
-const IRIS_SEG = 8, EYE_V = 4 + (IRIS_SEG + 1) + 4, EYE_I = 6 + IRIS_SEG * 3 + 6, WARM_V = 2 * EYE_V, WARM_I = 2 * EYE_I;
+const IRIS_SEG = 8, EYE_V = 4 + (IRIS_SEG + 2) + 4, EYE_I = 6 + IRIS_SEG * 3 + 6, WARM_V = 2 * EYE_V, WARM_I = 2 * EYE_I;
 // Maten van het gezicht van een lead (m, in packschaal): zie de melding van 29-11 (Tammo keek sneaky). Het oogvlak is breder dan het pack-oog, de oogleden dekken het af.
 export const WARM_FACE = Object.freeze({ eyeHalfW: 0.0172, eyeHalfH: 0.0155, iris: 0.0108, lidHalfW: 0.0205, lidHalfH: 0.0175, browLift: 0, browArch: 0.0035, browTilt: 0.0015, smile: 0.0135 });
 function moodGeometry(face, look, P, C, SI, SW, I, v0, i0, headBone, skinRgb) {
