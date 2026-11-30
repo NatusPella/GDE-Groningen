@@ -47,8 +47,8 @@ ok(() => {
   assert.equal(r.toegevoegd.length, 1, 'precies een melding');
   const tekst = r.toegevoegd[0].textContent;
   assert.match(tekst, /Geluid werkt niet in deze browser/);
-  assert.match(tekst, /Safari 18\.4/);
-  assert.match(tekst, /Chrome, Firefox of Edge/);
+  assert.match(tekst, /Werk je browser bij of probeer een andere browser/);
+  assert.ok(!/Safari|Chrome|Firefox|Edge/.test(tekst), 'geen merknamen in de melding aan de speler (constitution 2)');
   assert.equal(r.sandbox.__gteWeb.opus, false);
 }, 'Opus-only bouw zonder Opus: melding in het Nederlands');
 ok(() => {

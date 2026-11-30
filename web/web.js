@@ -209,7 +209,7 @@
     });
   }
   // #1427: a small, clickable notice (once per visit) that this browser cannot play the game's sound
-  const SOUND_MESSAGE = 'Geluid werkt niet in deze browser. Werk je browser bij (Safari 18.4 of nieuwer) of probeer Chrome, Firefox of Edge.';
+  const SOUND_MESSAGE = 'Geluid werkt niet in deze browser. Werk je browser bij of probeer een andere browser.';
   function soundNotice() {
     const b = document.createElement('div');
     b.id = 'gde-sound-notice';

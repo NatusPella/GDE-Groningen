@@ -1,4 +1,4 @@
-// Fietswielen worden getekend (melding tester Paul 29-11: "de wielen van de fiets renderen niet"): elke tweewieler heeft op elke
+// Fietswielen worden getekend (melding van een tester, 29-11: "de wielen van de fiets renderen niet"): elke tweewieler heeft op elke
 // LOD-afstand en bij sturen, lekke band en instancing twee wielen met zichtbare geometrie.
 //   node scripts/bike_wheels_test.mjs
 // Per model: positieve schaal en draairichting (geen negatieve determinant: dat draait de windingsvolgorde en dan verdwijnen wielen bij
