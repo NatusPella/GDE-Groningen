@@ -21,7 +21,7 @@ S['h5-ypie'] = {
     ypie: { key: 'ypie', at: [4.0, 0.6], face: 190, anim: 'idle', gest: ['talk', 'hips', 'point', 'shrug'] },
   },
   props: {
-    koe1: { kind: 'koe', at: [5.6, -2.4, 0], face: 90 },
+    koe1: { kind: 'koe', at: [6.4, -2.4, 0], face: 90 }, // 0,8 m verder weg: niet voor de camera als Tessa en Tammo naar de staart lopen (CS-C12)
     koe2: { kind: 'koe', at: [6.8, 2.6, 0], face: 80 },
     melkbus: { kind: 'melkbus', at: [2.0, -3.8, 0], face: 0 },
     hek: { kind: 'weidehek', at: [9.0, 0, 0], face: 90 },
