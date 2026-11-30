@@ -277,7 +277,7 @@ export const BIBLE = [
     want: "dat niemand zich haast", need: "n.v.t.", fear: "storm", habits: ["wacht op het sluitsein"],
     dialect: "Gronings (niveau 1)", rhythm: "traag", phrases: ["Tot de sluis. Daarna wacht je."],
     voiceTag: "nieuwe stem nog te kiezen", look: "regenjas, pet", outfitRole: NA, outfitByAct: stays("vast: regenjas"),
-    firstStep: 'Z3', lastStep: 'Z3', introducedBy: "de sluis bij Zoutkamp in H8 (Z3): ze zit in het sluiswachtershuisje en zegt zelf wie ze is", storyRole: "de wachter bij de sluis in de binnenvaart",
+    firstStep: 'd8x-eerstevaart', lastStep: 'Z3', introducedBy: "schipper Lammert noemt haar bij naam in H8 (d8x-eerstevaart: 'Dina weet dat je komt'); ze zelf zit bij de sluis bij Zoutkamp (Z3): ze zit in het sluiswachtershuisje en zegt zelf wie ze is", storyRole: "de wachter bij de sluis in de binnenvaart",
     mapLink: "sluizen langs de Waddenkust", canonNotes: "Namenregister bijbel 28-11 (01 §2.4): vervangt 'Sluiswachter Berendien' van deel 2 (bijna dezelfde naam als Berend Bos).", canon: [] }),
   card({
     ...NEW, id: 'tjalling', tier: 'cameo', name: "Tjalling", nick: "de havenmeester van Zoutkamp", aliases: ["Tjalling", "de havenmeester van Zoutkamp"], age: 57, pronoun: 'hij',
