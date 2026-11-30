@@ -97,6 +97,7 @@ import { updateRecap, isRecapOpen } from './recapcardrun.js';
 import { initGoal, updateGoal, getGoalBeacon } from './goal.js';
 import { updateOnboarding } from './onboarding.js';
 import { updateContextHints } from './contexthints.js';
+import { updateRadioHint } from './radiowielhint.js';
 import { updatePractice } from './practice.js';
 import { initMotion } from './motion.js';
 import { initHud, updateHud } from './hud_panel.js';
@@ -1644,6 +1645,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateGoal(dt, world);
     updateOnboarding(dt, world);
     updateContextHints(dt, world);
+    updateRadioHint(dt, world); // de hint voor het radiowiel (30-11)
     tickActivityKinds(dt, world, 'late');
     frameGuard.run('updateWeather', updateWeather, dt, world);
     updateWorldEvents(dt, world);

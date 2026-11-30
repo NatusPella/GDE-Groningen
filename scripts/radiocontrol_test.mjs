@@ -22,21 +22,21 @@ const lijst = [
 ];
 const pages = radioDialPages(lijst, { currentId: 'nachtstreek', on: true });
 const items = pages[0].items;
-ok(pages.length === 1 && pages[0].layout === 'lijst' && pages[0].title === 'Zenders', 'een pagina, een lijst, de titel Zenders');
+ok(pages.length === 1 && pages[0].layout === 'wiel' && pages[0].title === 'Radio', 'een pagina, een wiel, de titel Radio');
 ok(!items.some((i) => i.radio === 'geheim'), 'een verborgen (geheime, niet gevonden) zender staat er niet in');
 const soon = items.find((i) => i.radio === 'binnenkort');
-ok(soon && soon.disabled === true && soon.sub === 'Binnenkort', 'Binnenkort staat erin, grijs (disabled) en zegt Binnenkort');
+ok(!soon, 'een zender die niet open is (Binnenkort) staat niet in het wiel: geen Binnenkort-vak');
 ok(items.filter((i) => !i.disabled && i.radio !== RADIO_OFF).length === 3, 'de open zenders zijn te kiezen');
 ok(items.every((i) => i.icon && i.label), 'elke rij heeft een icoon en een naam');
 ok(items.filter((i) => i.active).length === 1 && items.find((i) => i.active).radio === 'nachtstreek', 'precies de huidige zender is gemarkeerd');
-ok(items[items.length - 1].radio === RADIO_OFF && items[items.length - 1].label === 'Radio uit', 'de laatste rij zet de radio uit');
+ok(items[items.length - 1].radio === RADIO_OFF && items[items.length - 1].label === 'Uit', 'het laatste vak zet de radio uit');
 ok(items[radioDialRow(pages)].radio === 'nachtstreek', 'het wiel opent op de huidige zender');
 const uitPages = radioDialPages(lijst, { currentId: 'nachtstreek', on: false });
 ok(uitPages[0].items.filter((i) => i.active).length === 1 && uitPages[0].items.find((i) => i.active).radio === RADIO_OFF, 'staat de radio uit, dan is Radio uit gemarkeerd en geen zender');
 ok(radioDialRow(radioDialPages([{ id: 'x', name: 'X', dj: 'd', status: 'soon' }], { currentId: 'nope', on: true })) >= 0, 'zonder huidige zender opent het wiel op een rij (Radio uit)');
 ok(JSON.stringify(radioDialResult(items[0])) === JSON.stringify({ type: 'zender', channel: 'gmusic' }), 'een zender kiezen geeft die zender');
 ok(radioDialResult(items[items.length - 1]).type === 'uit', 'Radio uit kiezen zet de radio uit');
-ok(radioDialResult(soon) === null && radioDialResult(null) === null && radioDialResult({}) === null, 'Binnenkort en een onbekende rij doen niets');
+ok(radioDialResult(null) === null && radioDialResult({}) === null, 'een onbekend vak doet niets');
 // met de echte zenderlijst van het spel: elke zender krijgt een rij met een naam
 const echt = radioDialPages(CHANNELS.map((c) => ({ id: c.id, name: c.name, dj: c.dj, sub: c.sub, status: 'open' })), { currentId: 'gmusic', on: true });
 ok(echt[0].items.length === CHANNELS.length + 1, 'de echte zenders staan er allemaal in, plus Radio uit', echt[0].items.length);
@@ -45,18 +45,16 @@ ok(echt[0].items.length === CHANNELS.length + 1, 'de echte zenders staan er alle
 const gedaan = [];
 ok(W.openRadialPages('radio', pages, { sel: radioDialRow(pages), runner: (it) => gedaan.push(it.radio) }) && W.radialIsOpen(), 'het zenderwiel opent');
 let m = W.radialModel();
-ok(m.layout === 'lijst' && m.title === 'Zenders' && m.sel === 1, 'het model: een lijst, geopend op de huidige zender', [m.layout, m.sel]);
-ok(W.radialStep('down') === 3, 'D-pad omlaag slaat Binnenkort over (van Nachtstreek naar Wierde Radio)', W.radialModel().sel);
+ok(m.layout === 'wiel' && m.title === 'Radio' && m.sel === 1, 'het model: een wiel, geopend op de huidige zender', [m.layout, m.sel]);
+ok(W.radialStep('down') === 2, 'D-pad omlaag gaat naar het volgende vak (Wierde Radio)', W.radialModel().sel);
 ok(W.radialStep('up') === 1 && W.radialStep('up') === 0, 'D-pad omhoog loopt terug');
-ok(W.radialStep('up') === 4, 'rond aan het begin: naar Radio uit');
+ok(W.radialStep('up') === 3, 'rond aan het begin: naar Uit');
 W.radialStep('down');
-// de stick in een lijst: één rij per duw, bij vasthouden na een pauze weer een
-ok(W.radialAim(0, 1, 0.5, 1000) === 1 && W.radialAim(0, 1, 0.5, 1100) === 1 && W.radialAim(0, 1, 0.5, 1300) === 3, 'de stick omlaag loopt rij voor rij (met herhaling), Binnenkort valt weg');
-W.radialAim(0, 0, 0.5, 1400);
-ok(W.radialAim(0, 0.2, 0.5, 1500) === 3, 'binnen de dode zone verandert er niets');
-ok(W.radialAim(1, 0.1, 0.5, 2000) === 3, 'zijwaarts duwen is geen omlaag in een lijst');
-// Binnenkort kiezen met een klik kan niet: het wiel blijft open
-ok(W.radialPick(2) === null && W.radialIsOpen() && gedaan.length === 0, 'een klik op Binnenkort kiest niets en laat het wiel open');
+// de stick in het wiel: de richting kiest het vak, bovenaan is vak 0
+ok(W.radialAim(0, -1, 0.5, 1000) === 0, 'de stick omhoog kiest het eerste vak');
+ok(W.radialAim(0.1, 0.1, 0.5, 1100) === 0, 'binnen de dode zone verandert er niets');
+ok(W.radialAim(0, 1, 0.5, 1200) === 2, 'de stick omlaag kiest het vak aan de overkant');
+ok(W.radialModel().moved === true, 'het model onthoudt dat je een ander vak koos');
 const gekozen = W.radialPick(0);
 ok(gekozen && gekozen.radio === 'gmusic' && !W.radialIsOpen() && gedaan.join() === 'gmusic', 'kiezen bevestigt, sluit het wiel en geeft de zender aan de eigen runner', gedaan);
 // annuleren: sluiten zonder keuze
@@ -136,7 +134,7 @@ ok(!radioPassenger({ coopNet: {}, coopRole: 'client', coopInVoertuig: false }, {
 ok(PASSENGER_TEXT === 'De bestuurder kiest de zender.', 'de melding voor de passagier staat er');
 const radioSrc = src('radio.js');
 ok(/if \(!auto && isPassenger\(\)\)/.test(radioSrc), 'selectChannel weigert een passagier (menu, Shift+N en het wiel lopen er allemaal langs)');
-ok(/export function openRadioWheel\(\) \{\s*if \(!world\) return false;\s*if \(isPassenger\(\)\)/.test(radioSrc), 'het wiel opent niet voor een passagier');
+ok(/export function openRadioWheel\((?:\{ byKey = false \} = \{\})?\) \{\s*if \(!world\) return false;\s*if \(isPassenger\(\)\)/.test(radioSrc), 'het wiel opent niet voor een passagier');
 ok(/setRadialAction\('radiowiel'/.test(radioSrc), 'het acties-wiel opent het zenderwiel via de actie radiowiel');
 ok(/auto \? |auto = false/.test(radioSrc) && /if \(!auto && !groep\) \{.*\s*if \(vehState\.kind\) rememberVehicle\(id\)/.test(radioSrc), 'een gekozen zender in een voertuig wordt per voertuigsoort onthouden (radioVehicle, #988)');ok(/channelNotice\(world, z, true\)/.test(radioSrc), 'na het wisselen komt de radiomelding (zender, DJ, titel en artiest) zoals bij het instappen');
 

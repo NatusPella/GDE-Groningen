@@ -2,7 +2,9 @@
 // De onderdelen staan op een cirkel, bovenaan begint de eerste, zoals de stick ze kiest. De gekozen heeft de DS3-focusring; een klik
 // met de muis kiest ook. Onderin staan de toetsen in de knop-stijl (glyphHtml): A kiest, B sluit, LB en RB bladeren. Niet in beeld bekeken.
 import { glyphHtml } from './keycap.js';
-import { onRadialChange, radialPick, radialIsOpen, radialStep, radialChoose, closeRadial } from './actionradial.js';
+import { onRadialChange, radialPick, radialIsOpen, radialStep, radialChoose, closeRadial, radialAim, radialModel } from './actionradial.js';
+import { wheelHtml } from './radiowielview.js';
+import { MOUSE_DEAD } from './radiowiel.js';
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
@@ -24,6 +26,26 @@ const CSS = `
 #pad-wiel .pw-rij.pw-uit { opacity: 0.55; cursor: default; }
 #pad-wiel .pw-rij .pw-naam { flex: 1; }
 #pad-wiel .pw-rij .pw-sub { font-size: var(--ds-t-hulp); }
+/* het radiowiel (30-11): een cirkel over het spel, het spel loopt door. Vakken zijn SVG-groepen, het midden een div. */
+#radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; background: radial-gradient(circle at center, color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent) 0, color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent) 100%); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+#radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
+#radio-wiel .rw-wrap { position: relative; width: min(600px, 80vh, 94vw); aspect-ratio: 1; }
+#radio-wiel .rw-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#radio-wiel .rw-vak { cursor: pointer; color: var(--ds-zeef-tx); }
+#radio-wiel .rw-vak path { fill: var(--ds-zeef-bg); stroke: var(--ds-c-ink-inkt); stroke-width: 3; }
+#radio-wiel .rw-vak.rw-actief path { fill: var(--ds-c-ink-papier); stroke-width: 5; }
+#radio-wiel .rw-vak.rw-sel path { fill: var(--ds-c-ink-geel); }
+#radio-wiel .rw-vak.rw-sel { color: var(--ds-c-ink-inkt); }
+#radio-wiel .rw-vak:hover path { fill: var(--ds-c-sel-vlak); }
+#radio-wiel .rw-vak.rw-sel:hover path { fill: var(--ds-c-ink-geel); }
+#radio-wiel .rw-naam { fill: currentColor; font-family: var(--ds-font-zeef-kop); font-weight: 800; pointer-events: none; }
+#radio-wiel .rw-freq { fill: currentColor; font-size: 13px; opacity: 0.8; pointer-events: none; }
+#radio-wiel .rw-ic { pointer-events: none; }
+#radio-wiel .rw-midden { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; padding: 4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); pointer-events: none; overflow: hidden; }
+#radio-wiel .rw-titel { font-family: var(--ds-font-zeef-kop); font-size: clamp(16px, 3.6vmin, 26px); line-height: 1.1; }
+#radio-wiel .rw-l1 { font-size: clamp(12px, 2.2vmin, 15px); opacity: 0.85; }
+#radio-wiel .rw-l2 { font-size: clamp(12px, 2.4vmin, 16px); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#radio-wiel .rw-voet { padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-size: var(--ds-t-hulp); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: center; align-items: center; }
 `;
 
 let el = null, styled = false;
@@ -34,6 +56,9 @@ function ensureStyle() {
   const s = document.createElement('style'); s.id = 'style-padwiel'; s.textContent = CSS; document.head.appendChild(s);
 }
 
+// de regel onder het wiel: loslaten of Enter kiest, Esc sluit (op een controller zijn dit A en B)
+const wheelFooter = () => `<div class="rw-voet"><span>${glyphHtml('N')} loslaten of ${glyphHtml('ENTER')} kiest</span><span>${glyphHtml('ESC')} sluit</span></div>`;
+
 const rowHtml = (it, i, sel) => {
   const cls = `pw-rij${sel === i ? ' pw-sel' : ''}${it.active ? ' pw-actief' : ''}${it.disabled ? ' pw-uit' : ''}`;
   const ic = it.icon ? icoon(it.icon, { maat: 'm' }) : '';
@@ -42,6 +67,7 @@ const rowHtml = (it, i, sel) => {
 };
 
 export function radialHtml(m) {
+  if (m.layout === 'wiel') return wheelHtml(m, { footer: wheelFooter() });
   const n = m.items.length;
   if (m.layout === 'lijst') {
     const pagina = m.pages > 1 ? `<span>${glyphHtml('Q')}${glyphHtml('E')} pagina ${m.page + 1} van ${m.pages}</span>` : '';
@@ -58,8 +84,52 @@ export function radialHtml(m) {
     `<div class="pw-voet"><span>${glyphHtml('ENTER')} kiest</span><span>${glyphHtml('ESC')} sluit</span>${pagina}</div>`;
 }
 
+let wheelEl = null, wheelTimer = 0;
+function drawWheel(m) {
+  ensureStyle();
+  if (!wheelEl) {
+    wheelEl = document.createElement('div'); wheelEl.id = 'radio-wiel'; wheelEl.setAttribute('role', 'dialog'); wheelEl.setAttribute('aria-label', 'Radiowiel');
+    wheelEl.dataset.padCtx = 'menu';
+    document.body.appendChild(wheelEl);
+    wheelEl.addEventListener('click', (e) => {
+      if (!radialIsOpen()) return;
+      const b = e.target.closest && e.target.closest('[data-pw]');
+      if (b) radialPick(Number(b.getAttribute('data-pw')));
+      else if (!(e.target.closest && e.target.closest('.rw-wrap, .rw-voet'))) closeRadial(); // een tik naast het wiel sluit het
+    });
+  }
+  wheelEl.style.display = '';
+  wheelEl.innerHTML = '<div class="rw-col">' + radialHtml(m) + '</div>';
+  // wat er draait verandert terwijl het wiel open staat: alleen het midden wordt ververst (de vakken blijven staan, zodat een klik niet verloren gaat)
+  if (!wheelTimer && typeof setInterval === 'function') {
+    wheelTimer = setInterval(() => {
+      const cur = radialModel();
+      if (!cur.open || cur.layout !== 'wiel' || !wheelEl) return;
+      const tmp = document.createElement('div'); tmp.innerHTML = radialHtml(cur);
+      const nieuw = tmp.querySelector('.rw-midden'), oud = wheelEl.querySelector('.rw-midden');
+      if (nieuw && oud && oud.innerHTML !== nieuw.innerHTML) oud.innerHTML = nieuw.innerHTML;
+    }, 500);
+  }
+}
+function hideWheel() {
+  if (wheelEl) wheelEl.style.display = 'none';
+  if (wheelTimer) { clearInterval(wheelTimer); wheelTimer = 0; }
+}
+
+// De muis: de richting vanaf het midden van het wiel kiest het vak; in het midden zelf blijft de keuze staan.
+function onMouseMove(e) {
+  if (!radialIsOpen() || !wheelEl) return;
+  const svg = wheelEl.querySelector('.rw-svg');
+  if (!svg) return;
+  const r = svg.getBoundingClientRect();
+  if (!r.width) return;
+  radialAim((e.clientX - (r.left + r.width / 2)) / (r.width / 2), (e.clientY - (r.top + r.height / 2)) / (r.height / 2), MOUSE_DEAD, 0);
+}
+
 function draw(m) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+  if (m.open && m.layout === 'wiel') { if (el) el.style.display = 'none'; drawWheel(m); return; }
+  hideWheel();
   if (!m.open) { if (el) el.style.display = 'none'; return; }
   ensureStyle();
   if (!el) {
@@ -91,5 +161,5 @@ export function initActionRadialUi() {
   if (ready) return;
   ready = true;
   onRadialChange(draw);
-  if (typeof window !== 'undefined' && window.addEventListener) { window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); }
+  if (typeof window !== 'undefined' && window.addEventListener) { window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') onMouseMove(e); }); }
 }
