@@ -1976,6 +1976,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "pedfade",
+   "reden": "Fadestap van voorbijgangers (30-11, #1331): pure rekenstap op de echte beeldtijd voor het eigen scherm. Geen wereldstate, geen save en geen netwerkbericht; elke speler ziet zijn eigen beeld."
+  },
+  {
    "glob": "bridgefixes",
    "reden": "Correcties op het hoogteprofiel van enkele bruggen (29-11): een pure functie van de weg (gid) en game/bridge_fixes.json, bij het inladen van de tegel. Wereldstaat die voor host en gast gelijk is; geen speler-, save- of netwerkstaat."
   },
