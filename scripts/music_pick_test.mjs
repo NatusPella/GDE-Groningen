@@ -26,7 +26,7 @@ for (const station of M.MUSIC_STATIONS) {
   const hist = [];
   const seen = new Map();
   let repeat = 0;
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 800; i++) {
     const t = M.pickTrack(tracks, hist, { station, hour: 14, rng });
     if (hist.slice(-window).includes(t.id)) repeat++;
     M.pushHistory(hist, t.id);

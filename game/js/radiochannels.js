@@ -45,8 +45,8 @@ export const STYLES = {
   Kroket_in_de_zon: ['dance'],
   Net_te_dichtbij: ['ballad'],
   Laagwater_om_middernacht: ['ballad', 'kust'],
-  Zon_op_de_gracht: ['hiphop', 'kust'],
-  Brugwachter_Wacht_Niet: ['pop', 'volks', 'kust'],
+  Zon_op_de_gracht: ['hiphop'],
+  Brugwachter_Wacht_Niet: ['pop', 'volks'],
   Naar_Boven_Nooit_Naar_Beneden: ['pop'],
   Zunneschien_op_t_wad: ['volks', 'kust'],
   Letste_bus_noar_nargens: ['ballad', 'volks', 'rustig'],
@@ -72,12 +72,21 @@ export const STYLES = {
   // polka voor Wierde Radio, thrash voor Veenvuur FM
   Eierbal_Express: ['dance'],
   Er_Gaat_Niks_Boven_Feestversie: ['dance'],
-  Tegenwind: ['rustig', 'ballad', 'kust'],
-  Tegenwind_Tweede_Versie: ['rustig', 'ballad', 'kust'],
+  Tegenwind: ['rustig', 'ballad'],
+  Tegenwind_Tweede_Versie: ['rustig', 'ballad'],
   Hete_Eierbal_Polka: ['volks'],
   Hete_Eierbal_Polka_Tweede_Versie: ['volks'],
   Groninger_Storm: ['metal'],
   Groninger_Storm_Tweede_Versie: ['metal'],
+  // kustpop voor Radio Noordkust (30-11), met zang; de Moi Grunn-takes zijn gewone G-Music
+  Moi_op_de_dijk: ['kust'],
+  Windkracht_zeven: ['kust'],
+  Slik_en_zonnebril: ['kust'],
+  Zomer_op_het_wad: ['kust'],
+  Moi_Grunn_Stoere_Versie: ['hiphop'],
+  Moi_Grunn_Zanghaak: ['pop'],
+  Moi_Grunn_Motief: ['pop'],
+  Moi_Grunn_Trailerversie: ['pop'],
 };
 
 // De zenders. `schedule`: volgt het dagprogramma van G-Music (musicpick.js PROGRAMMES); anders heeft de zender één eigen `programme`.

@@ -54,13 +54,15 @@ ok(!gTracks.some((t) => metalIds.includes(t.id)) && !channelTracks(channelById('
 ok(of('nachtstreek').status === 'open' && of('nachtstreek').tracks >= MIN_POOL, `Nachtstreek (rustig): ${of('nachtstreek').tracks} nummers`);
 ok(of('wierde').status === 'open' && of('wierde').tracks >= MIN_POOL, `Wierde Radio (streek): ${of('wierde').tracks} nummers`);
 ok(of('ruis').status === 'hidden', 'de geheime zender is verborgen zolang hij niet gevonden is');
-ok(of('noordkust').status === 'open' && of('noordkust').tracks >= MIN_POOL, `Radio Noordkust is open met de kustnummers en Tegenwind (${of('noordkust').tracks} nummers)`);
+ok(of('noordkust').status === 'open' && of('noordkust').tracks >= MIN_POOL, `Radio Noordkust is open met eigen kustnummers (${of('noordkust').tracks} nummers)`);
 // Flow Music (30-11): de nieuwe radionummers staan op de zenders waar ze bij horen
 {
   const inPool = (ch, id) => channelTracks(channelById(ch), tracks).some((t) => t.id === id);
   ok(inPool('tokkie', 'Eierbal_Express') && inPool('tokkie', 'Er_Gaat_Niks_Boven_Feestversie'), 'Eierbal Express en Er gaat niks boven staan op Tokkie Beats');
   ok(inPool('wierde', 'Hete_Eierbal_Polka') && inPool('wierde', 'Hete_Eierbal_Polka_Tweede_Versie'), 'de polka staat op Wierde Radio');
-  ok(inPool('nachtjazz', 'Tegenwind') && inPool('nachtstreek', 'Tegenwind_Tweede_Versie') && inPool('noordkust', 'Tegenwind'), 'Tegenwind staat op Nachtjazz Radio, Nachtstreek en Radio Noordkust');
+  ok(inPool('nachtjazz', 'Tegenwind') && inPool('nachtstreek', 'Tegenwind_Tweede_Versie') && !inPool('noordkust', 'Tegenwind'), 'Tegenwind staat op Nachtjazz Radio en Nachtstreek, niet meer op Radio Noordkust');
+  ok(['Moi_op_de_dijk', 'Windkracht_zeven', 'Slik_en_zonnebril', 'Zomer_op_het_wad'].every((id) => inPool('noordkust', id)) && channelTracks(channelById('noordkust'), tracks).length >= MIN_POOL, 'Radio Noordkust heeft de vier eigen kustnummers en haalt de minimale pool zonder leen-nummers');
+  ok(inPool('gmusic', 'Moi_Grunn_Stoere_Versie') && inPool('gmusic', 'Moi_Grunn_Trailerversie') && !inPool('noordkust', 'Moi_Grunn_Zanghaak'), 'de Moi Grunn-takes staan op G-Music');
   ok(inPool('veenvuur', 'Groninger_Storm') && inPool('veenvuur', 'Groninger_Storm_Tweede_Versie') && !inPool('gmusic', 'Groninger_Storm'), 'Groninger Storm staat alleen op Veenvuur FM');
 }
 // Veenvuur FM (22-11): het zendergezicht, de veilige terugval met een lege pool en het openen zodra er genoeg metalnummers zijn

@@ -268,6 +268,14 @@ const GMUSIC_TITLES = {
   'Op_de_Fietse_noar_Klompenoord': 'Op de fietse noar Klompenoord',
   'Zilverglans_op_het_Asfalt': 'Zilverglans op het asfalt',
   'Zilverweide_Groen': 'Zilverweide groen',
+  'Moi_op_de_dijk': 'Moi op de dijk',
+  'Windkracht_zeven': 'Windkracht zeven',
+  'Slik_en_zonnebril': 'Slik en zonnebril',
+  'Zomer_op_het_wad': 'Zomer op het wad',
+  'Moi_Grunn_Stoere_Versie': 'Moi Grunn (stoere versie)',
+  'Moi_Grunn_Zanghaak': 'Moi Grunn (zangversie)',
+  'Moi_Grunn_Motief': 'Moi Grunn (motief)',
+  'Moi_Grunn_Trailerversie': 'Moi Grunn (trailerversie)',
 };
 const GMUSIC_SPARE_ARTISTS = ['Oma Trijntje & de Stadjers', 'Grunn Gang', 'Lord Stoepkrijt', 'De Diepenring Boys', 'Tante Tjoedie', 'Big Bommen Berend'];
 

@@ -23,7 +23,7 @@ Bron van alle stukken hieronder: **Google Flow Music, door de eigenaar gemaakt e
 | Tegenwind (deep house, 2 versies) | `Tegenwind.mp3`, `Tegenwind_Tweede_Versie.mp3` | Nachtjazz Radio (`rustig`), Nachtstreek (`ballad`), Radio Noordkust (`kust`, vanwege de wind) en G-Music met `time: night` |
 | Groninger Storm (thrash, 2 versies) | `Groninger_Storm.mp3`, `Groninger_Storm_Tweede_Versie.mp3` | Veenvuur FM (`metal`), alleen daar (station `veenvuur`, zoals de andere metal) |
 
-Niet gebruikt, zoals de eigenaar koos: de eerste "Trailer Version" (02) en themetakes 1 tot 3 (05, 06, 07). Ze staan alleen in de map flow-muziek van de eigenaar, buiten de repo.
+Tweede ronde (30-11, "alle muziek mag erin"): zie de sectie "Tweede ronde" hieronder. Alleen themetake 4 is nog de themesong; de andere takes staan nu als G-Music-nummers op de radio.
 
 Artiesten (verzonnen, uit het manifest: veld `artist`; `radio.js` bleef onaangeroerd omdat een ander werkpakket de radio bouwt): Kapel De Hete Eierbal, Gabber Gerrit, Hakkie Hardcore, Fluweel Fiete, Stormvloed Sjoerd en de Dijkbrekers. De titel op de HUD komt uit de bestandsnaam (bijvoorbeeld "Hete Eierbal Polka Tweede Versie"); mooier met de Nederlandse hoofdletterregel kan later via `GMUSIC_TITLES` in `radio.js`.
 
@@ -38,13 +38,13 @@ Herkomst (sha256 van de aangeleverde m4a, eerste 16 tekens): 01 d8aa054a457ddb5d
 | Nachtjazz Radio | 8 | open |
 | Wierde Radio | 15 | open |
 | Tokkie Beats | 15 | open |
-| Radio Noordkust | 7 (was 3) | **nu open**: Tegenwind (2), Brugwachter wacht niet en Zon op de gracht kregen de stijl `kust` erbij |
+| Radio Noordkust | 7 (3 bestaande en 4 eigen) | open met echte kustnummers: de nep-toewijzing van Tegenwind (2), Brugwachter wacht niet en Zon op de gracht is weg (zie Tweede ronde) |
 | Veenvuur FM | 8 | open |
 | Ruisradio 108,7 | 6 | geheim, open na het geheimpje `ufo` (zit precies op `MIN_POOL`: één nummer minder en hij bestaat niet) |
 
 Er valt dus geen zender weg en geen zender zit onder `MIN_POOL` (6). Het kwetsbaarst: Ruisradio (6) en Noordkust (7). Komt een zender onder 6, dan bestaat hij niet meer: niet in de lijst, niet te kiezen, niet in de rotatie.
 
-Brugwachter wacht niet, Zon op de gracht en Tegenwind zijn geen echte kustnummers (water en wind in de titel); ze zijn alleen gekozen zodat Noordkust bestaat. Past dat bij het luisteren niet, dan valt Noordkust terug op 3 nummers en bestaat hij niet. Echte kustmuziek (C68) blijft de betere oplossing.
+Die stijl `kust` op Brugwachter, Zon op de gracht en Tegenwind was een noodgreep en is in de tweede ronde weggehaald.
 
 ## Verwerking
 
@@ -69,6 +69,23 @@ Brugwachter wacht niet, Zon op de gracht en Tegenwind zijn geen echte kustnummer
 | Groninger Storm (tweede) | 2:32 | -14,6 | -1,0 | |
 
 Ter vergelijking, bestaand: Kroket in de zon -11,9, Hart van beton -12,2, Elfde Verdieping -11,8 (true peak tot +1,0), oude menu-loop -12,7. Een paar nummers zijn dus 1 tot 3 LU stiller dan de rest van de radio; wie dat hoort, kan ze met `loudnorm` opschroeven (de grens van deze ronde was meer dan 3 LU).
+
+## Tweede ronde (30-11): kustnummers en Moi Grunn-takes
+
+Bron ook hier: Google Flow Music, door de eigenaar gemaakt (30-11). Omzetting naar 128 kbps, 44,1 kHz stereo met `ffmpeg -c:a libmp3lame -b:a 128k -ar 44100 -ac 2`. Niets is beluisterd door de agent; alleen gemeten. Alleen Zomer op het wad is 1,5 dB zachter gezet (bron had een piek op +0,9 dBFS); de rest is ongemoeid.
+
+| Nummer (bestand) | Zender | Artiest (verzonnen) | Genre | LUFS | True peak (dBFS, sample) |
+|---|---|---|---|---|---|
+| Moi op de dijk (`Moi_op_de_dijk`) | Radio Noordkust en G-Music | Wadwind Wouter | kustpop | -15,5 | -0,9 |
+| Windkracht zeven (`Windkracht_zeven`) | Radio Noordkust en G-Music | Wadwind Wouter en de Slikkers | pop-rock | -13,8 | -0,9 |
+| Slik en zonnebril (`Slik_en_zonnebril`) | Radio Noordkust en G-Music | Zoutkamp Zomer | tropical house | -15,8 | -0,5 |
+| Zomer op het wad (`Zomer_op_het_wad`) | Radio Noordkust en G-Music | Zoutkamp Zomer | kustpop | -15,7 | -1,2 |
+| Moi Grunn (stoere versie) (`Moi_Grunn_Stoere_Versie`, themetake 3) | G-Music en Tokkie Beats (hiphop) | MC Moi Moi en de Stoere Stadjers | hiphop met zang | -15,7 | -0,9 |
+| Moi Grunn (zangversie) (`Moi_Grunn_Zanghaak`, themetake 1) | G-Music | Moi Moi Mieke | pop met zanghaak | -15,4 | -1,1 |
+| Moi Grunn (motief) (`Moi_Grunn_Motief`, themetake 2) | G-Music | Het Moi Grunn Motiefkwartet | instrumentaal | -16,3 | -1,3 |
+| Moi Grunn (trailerversie) (`Moi_Grunn_Trailerversie`, de eerste Trailer Version) | G-Music | Trailer Tammo | pop | -15,5 | -1,9 |
+
+Radio Noordkust haalt `MIN_POOL` (6) nu met 7 eigen nummers: de drie bestaande kustnummers (Laagwater om middernacht, Zunneschien op 't wad, Hooge lucht) en de vier nieuwe. Hij leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. Het kwetsbaarst blijft Noordkust met 7 (een nummer minder en hij is 6; twee minder en hij bestaat niet). De nieuwe nummers zijn 1,5 tot 4,5 LU stiller dan de oudste G-Music (rond -12), vergelijkbaar met de eerste ronde (-13 tot -15); de motief-take zit het laagst. Wie dat hoort, kan ze met `loudnorm` opschroeven. Titels voor de HUD en het radiowiel staan in `GMUSIC_TITLES` (radio.js). Repo-groei: ca. 22,7 MB.
 
 ## Repo-groei
 

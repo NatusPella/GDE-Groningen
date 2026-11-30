@@ -59,6 +59,14 @@
     { "file": "Tegenwind.mp3", "stations": ["gmusic", "nachtstreek"], "time": "night", "artist": "Fluweel Fiete", "nieuw": true },
     { "file": "Tegenwind_Tweede_Versie.mp3", "stations": ["gmusic", "nachtstreek"], "time": "night", "artist": "Fluweel Fiete", "nieuw": true },
     { "file": "Groninger_Storm.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true },
-    { "file": "Groninger_Storm_Tweede_Versie.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true }
+    { "file": "Groninger_Storm_Tweede_Versie.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true },
+    { "file": "Moi_op_de_dijk.mp3", "stations": ["gmusic"], "artist": "Wadwind Wouter", "nieuw": true },
+    { "file": "Windkracht_zeven.mp3", "stations": ["gmusic"], "artist": "Wadwind Wouter en de Slikkers", "nieuw": true },
+    { "file": "Slik_en_zonnebril.mp3", "stations": ["gmusic"], "artist": "Zoutkamp Zomer", "nieuw": true },
+    { "file": "Zomer_op_het_wad.mp3", "stations": ["gmusic"], "artist": "Zoutkamp Zomer", "nieuw": true },
+    { "file": "Moi_Grunn_Stoere_Versie.mp3", "stations": ["gmusic"], "artist": "MC Moi Moi en de Stoere Stadjers", "nieuw": true },
+    { "file": "Moi_Grunn_Zanghaak.mp3", "stations": ["gmusic"], "artist": "Moi Moi Mieke", "nieuw": true },
+    { "file": "Moi_Grunn_Motief.mp3", "stations": ["gmusic"], "artist": "Het Moi Grunn Motiefkwartet", "nieuw": true },
+    { "file": "Moi_Grunn_Trailerversie.mp3", "stations": ["gmusic"], "artist": "Trailer Tammo", "nieuw": true }
   ]
 }
