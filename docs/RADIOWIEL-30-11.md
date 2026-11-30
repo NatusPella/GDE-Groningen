@@ -33,7 +33,7 @@ Een chip met de juiste toets of knop voor het apparaat dat de speler nu gebruikt
 | Controller zonder eigen knop (voertuig) | Houd {N} vast, kies Radio ({N} wordt Overzicht met "houd") |
 | Aanraking | Tik hier: radiowiel (de chip zelf is de knop, minimaal 48 px hoog) |
 
-De eerste drie radio-momenten (instappen in een voertuig, of het eerste rustige moment te voet na 40 s) is de chip groot, geel en pulserend, 9 s lang. Daarna is hij een kleine chip zolang de speler in een voertuig zit, tot het wiel één keer is geopend (N vasthouden, acties-wiel of een tik): dan is hij weg. Hij verdwijnt ook in een menu, filmpje, bij een open wiel, bij politie op je hielen, als je dood bent en voor een passagier in Samen spelen (die kan niet wisselen). Uitzetten kan in Instellingen: Toetshints of Uitleg voor nieuwe spelers. De tellers zijn ids in de bestaande lijst `gde-hints-gezien` (`w-radiowiel-1` tot `-3`, `w-radiowiel-gebruikt`, kind `widget` in hintkit.js): geen nieuwe opslagsleutel, een oude lijst blijft heel.
+De eerste drie radio-momenten (instappen in een voertuig, of het eerste rustige moment te voet na 40 s) is de chip groot en geel (sinds het designsysteem zonder pulserende lus), 9 s lang. Daarna is hij een kleine chip zolang de speler in een voertuig zit, tot het wiel één keer is geopend (N vasthouden, acties-wiel of een tik): dan is hij weg. Hij verdwijnt ook in een menu, filmpje, bij een open wiel, bij politie op je hielen, als je dood bent en voor een passagier in Samen spelen (die kan niet wisselen). Uitzetten kan in Instellingen: Toetshints of Uitleg voor nieuwe spelers. De tellers zijn ids in de bestaande lijst `gde-hints-gezien` (`w-radiowiel-1` tot `-3`, `w-radiowiel-gebruikt`, kind `widget` in hintkit.js): geen nieuwe opslagsleutel, een oude lijst blijft heel.
 
 ## Samen spelen
 
@@ -45,8 +45,19 @@ Het radiowiel en de radio zijn lokaal per speler: de keuze gaat niet over het ne
 - `game/js/radiowielview.js`: de markup (SVG-vakken, midden als div). `actionradialui.js`: het scherm, de muis en de aanraking. `actionradial.js`: de stand (`layout: 'wiel'`, `moved`, `radialRelease`). `gamepad.js`: de rechterstick kiest ook.
 - `game/js/radio.js`: `openRadioWheel({ byKey })`, `radioNowInfo` (Praatje en Reclame), loslaten na N vasthouden.
 - `game/js/radiowielhint.js`: de chip.
-- Tests: `scripts/radiowiel_test.mjs` (92 controles), `radiocontrol_test.mjs`, `controller_ingame_test.mjs`, `hintkit_test.mjs`, `hint_coverage_test.mjs`. Beeldrun: `scripts/qa/radiowiel_beeld.mjs`.
+- Tests: `scripts/radiowiel_test.mjs` (92 controles), `radiocontrol_test.mjs`, `controller_ingame_test.mjs`, `hintkit_test.mjs`, `hint_coverage_test.mjs`. Beeldrun: `scripts/qa/radiowiel_chrome.mjs` (headless Chrome) of `scripts/qa/radiowiel_beeld.mjs` (Electron).
+
+## In beeld gezien (30-11, tweede ronde)
+
+Echt spel (de gestagede game-map met de gebouwde wereld) in headless Chrome met software-rendering, met `scripts/qa/radiowiel_chrome.mjs`; de beelden zijn bekeken. Schermen van 1280x720 en 1920x1080.
+
+- Hint bij instappen (groot, geel, midden onder; geen overlap met de snelheidsmeter rechtsonder of de minikaart): ![hint](beeld-30-11/radiowiel/hint-instappen-1280x720.jpg)
+- Wiel met de acht zenders en Uit op 1920x1080: ![wiel 1920](beeld-30-11/radiowiel/wiel-1920x1080.jpg)
+- Vak Uit gekozen ("Radio uit, laat los om uit te zetten"): ![uit](beeld-30-11/radiowiel/wiel-uit-1280x720.jpg)
+- Radio Noordkust gekozen (midden: naam, frequentie, DJ, ondertitel): ![noordkust](beeld-30-11/radiowiel/wiel-noordkust-1280x720.jpg)
+
+Gezien en in orde: de acht vakken kloppen met de open zenders (Ruisradio is geheim en staat er dus niet in), namen en frequenties passen, het midden past ook bij twee regels, de voetregel (N loslaten, Enter, Esc) leest goed, het wiel loopt los van de HUD eronder (die wordt gedimd). Het wiel sluit bij loslaten van N.
 
 ## Niet in beeld gezien
 
-De Electron-run met een auto lukte niet (de app sloot meteen met exitcode 3, ook zonder mijn wijzigingen; waarschijnlijk de andere draaiende opname). Wel bekeken: het wiel met 10 vakken als losse pagina met de echte stijlbestanden (in de browser, niet in het spel). **Nog niet bekeken in het spel:** de hint in de HUD (plek, overlap met de snelheidsmeter en de toetshintenbalk), het wiel boven de echte wereld, N vasthouden met toetsherhaling, de muis, een echte controller (rechterstick), aanraking, en de tekstbreedte bij 12 vakken. `scripts/qa/radiowiel_beeld.mjs` doet dat zodra Electron weer start.
+De hint te voet (het eerste rustige moment na 40 s) kwam in de run niet binnen 25 s beeldtijd; waarschijnlijk geblokkeerd door de lopende missie of het gesprek: **nog niet bekeken**. Ook niet bekeken: de kleine hint na het eerste gebruik, een echte controller (rechterstick), aanraking, N vasthouden met toetsherhaling in echte tijd (de run is traag, dus de ingedrukt-houdduur is niet echt gemeten), en 12 vakken. De Electron-route (`radiowiel_beeld.mjs`) startte niet (exitcode 3 zonder uitvoer); de Chrome-route is daarom gebruikt.
