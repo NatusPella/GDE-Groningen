@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Telefoon (staand scherm): het pauzemenu heeft weer een bruikbare bovenbalk, Overzicht staat in één scrollbare kolom, Loopbanen toont lijst en detail onder elkaar, en de kaart opent met het Lagen-paneel dicht. De winkel en de dealer vullen het scherm met lijst en voorbeeld onder elkaar. Samen spelen: alleen weergave, per speler lokaal; niets verandert voor wat een gast ziet of krijgt.
+- Overzicht op een groot scherm drukt zijn blokken niet meer in elkaar als er veel staat (Nu al beginnen, Loopbanen): het blad scrolt. In de winkel valt het vinkje niet meer over het bedrag, het voorbeeld van de gehuurde trekker past in beeld en het zoekveld van Besturing kapt zijn voorbeeld niet meer af. Samen spelen: alleen weergave, lokaal per speler.
+
 - Taxirit: begint of eindigt de route bij een wegknoop onder een pand, dan start en stopt de taxi bij het eerste punt buiten het gebouw (hooguit 30 m verderop) in plaats van in de muur. Samen spelen: de rit is lokaal per speler, niets verandert voor een medespeler.
 - Samen spelen: een gast die een fiets of scooter uit een rek pakt, krijgt de buurfiets als die ene niet te claimen is, en de melding "Deze fiets staat vast, probeer een andere." als er niets vrij is (eerder gebeurde er voor de gast niets). De fiets is van de gast zelf; de gastheer ziet hem rijden zoals elk ander voertuig.
 - Cutscenes en camerastanden: stopt een camerastand (polsstok, duif, heli-vlucht) terwijl er een scène loopt die de interface verbergt, dan blijft de interface verborgen en de letterbox staan tot de scène klaar is. Lokaal per speler.

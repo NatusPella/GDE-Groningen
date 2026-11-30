@@ -75,6 +75,14 @@ if (want('wacht')) {
   await cap('wachtstap-hud', 800);
   try { PM.openPauseMenu('spel', { sub: 'overzicht' }); await cap('wachtstap-menu', 1500); PM.closePauseMenu(); } catch (e) { info.push('pm ' + e.message); }
 }
+if (want('kaart')) {
+  const MV = await imp('mapview');
+  teleport(7222, -5787); await settle();
+  await cap('minimap-percelen', 2500);
+  PM.openPauseMenu('map'); await sleep(1500);
+  for (const z of [4, 9]) { MV.setMapView(7222, -5787, z); await cap('kaart-zoom' + z, 1800); }
+  PM.closePauseMenu();
+}
 if (want('trein')) {
   const RW = await imp('railway');
   const cab = (t) => RW.routePoint(t.route, t.c + (t.halfLen - 3));
