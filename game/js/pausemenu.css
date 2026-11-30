@@ -750,6 +750,20 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
   #pause-menu .pm-sheet-r { display: none; }
   #pause-menu .pm-sheet .m-h2, #pause-menu .pm-sheet .m-h1 { font-size: 40px; }
   #pause-menu .m-foot { display: none; }
+  /* QA 29-11: de railgroepen liggen naast elkaar in de balk (zonder kop), de Overzicht-kolommen onder elkaar, lijst en detail zonder vaste hoogte */
+  #pause-menu .pm-rail-group { flex: none; flex-direction: row; align-items: center; gap: 4px; }
+  #pause-menu .pm-rail-h { display: none; }
+  #pause-menu .sp-body { grid-template-columns: minmax(0, 1fr) !important; }
+  #pause-menu .m-main > .m-list, #pause-menu .m-main > .m-pane { flex: none !important; height: auto !important; max-height: none; }
+  /* de balk is 56 px hoog en schuift zijwaarts zonder schuifbalk; het blad begint eronder; Overzicht scrolt in plaats van samen te drukken */
+  #pause-menu .pm-rail { height: 56px; overflow: hidden; }
+  #pause-menu .pm-inner.pm-game { scrollbar-width: none; height: 100%; }
+  #pause-menu .pm-sheet { top: 72px; }
+  #pause-menu .ds-z-kopband { flex-wrap: wrap; gap: 6px var(--ds-s-4); }
+  #pause-menu .ds-z-kopband > div:not(.ds-z-kopband__rechts) { flex: 1 1 100%; }
+  #pause-menu .ds-z-kopband__rechts { margin-left: 0; }
+  #pause-menu .pm-ov { overflow-y: auto; }
+  #pause-menu .pm-ov > *, #pause-menu .sp-ov > * { flex-shrink: 0; }
 }
 
 /* Samen spelen (lobbyui.js, #95): kop, tekst, code, invoer en knoppen in de menustijl; ook in het wachtscherm (.coop-hold) */
