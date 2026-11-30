@@ -13,7 +13,7 @@
   "CS-V05",
   "CS-V06"
  ],
- "totaal": 156,
+ "totaal": 153,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
@@ -132,12 +132,10 @@
   },
   "CS-C15": {
    "F1": 1,
-   "M06.0": 2,
    "M11.6": 1,
    "M15.outro": 1,
    "M19.intro": 1,
-   "M26.4#7-14": 1,
-   "story-avond": 1
+   "M26.4#7-14": 1
   },
   "CS-V05": {
    "M14.intro": 1
