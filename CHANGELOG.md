@@ -10,7 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Luchtverkeer bij Eelde: Kist Kees staat geparkeerd op de baan en sluit het veld niet meer af, dus er is weer ambient verkeer bij Eelde; een kist op de grond verdwijnt alleen vlak langs Kees. Samen spelen: lokaal per speler, het ambiente verkeer wordt per spel uit dezelfde dagplanning berekend.
-- Taxirit: een lange rechte stuk dat een hoek van een gebouw snijdt, schuift nu eromheen. Samen spelen: lokaal, alleen het pad van je eigen rit.
+- Taxirit: een lang recht stuk dat een hoek van een gebouw snijdt, schuift nu eromheen. Samen spelen: lokaal, alleen het pad van je eigen rit.
 - Routelijn: begint de route onder een gebouw, dan begint de lijn bij de gevel in plaats van erdoorheen. Samen spelen: lokaal, ieder ziet zijn eigen lijn.
 - Gebouwen: de hoge hoektoren van het Natalini-blok op de Grote Markt flikkert niet meer waar de latei en het kozijn samenvielen met de muur. Samen spelen: alleen de weergave.
 - Stations: een test bewaakt dat je met de terreinweergave op een perron blijft staan; geen spelwijziging.
