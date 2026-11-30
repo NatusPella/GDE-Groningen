@@ -64,7 +64,7 @@ export function schendingen(pad, binnen, { baan = 1.3, stap = 1.5, bereik = RIT_
 // #1020: een lange koorde tussen twee wegpunten die een pandhoek snijdt (de weg zelf loopt in de data langs de hoek). Zo'n stuk wordt om de
 // 1,5 m bemonsterd en elk punt dat in een gebouw valt schuift naar het dichtstbijzijnde punt eromheen (hooguit SCHUIF_MAX_M, met een
 // marge voor de rechterbaan); stukken die geen gebouw raken blijven zoals ze zijn. Geeft de nieuwe wegpunten en hoeveel punten schoven.
-const SCHUIF_MAX_M = 8, SCHUIF_STAP_M = 1.5, SCHUIF_MARGE_M = 1.6;
+const SCHUIF_MAX_M = 4, SCHUIF_STAP_M = 1.5, SCHUIF_MARGE_M = 1.6;
 export function schuifUitGebouw(P, binnen) {
   const vrij = (x, y) => !binnen(x, y) && !binnen(x + SCHUIF_MARGE_M, y) && !binnen(x - SCHUIF_MARGE_M, y) && !binnen(x, y + SCHUIF_MARGE_M) && !binnen(x, y - SCHUIF_MARGE_M);
   const dichtbij = (x, y) => {
