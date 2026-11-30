@@ -2,7 +2,7 @@
 // welke toestellen er nu zijn (hoogstens 1 tot 3 binnen kijkafstand, op Laag 1) en gaan ze als lichtgewicht 'voertuigen' in world.ambientAircraft: geen
 // echte Vehicle (geen botsing, geen instappen, geen verkeer), maar met dezelfde velden als een vliegtuig, zodat het gestel (planegear.js), de lichten
 // (aircraftlights3d.js) en het geluid (sfx/aircraft.js) ze gewoon kunnen lezen. Geen netwerkbericht: host en gast rekenen hetzelfde uit de klok.
-import { planDay, activeAt, worldR, zonesFrom, suppressedAll, runwayBlocked, CRAFT } from './ambientaircraft.js';
+import { planDay, activeAt, worldR, zonesFrom, suppressedAll, runwayBlocked, parkedObstacles, CRAFT } from './ambientaircraft.js';
 import { hoofdspeler } from './players.js';
 import { getSettings } from './settings.js';
 import { helipadInfo } from './skyprops.js';
@@ -51,7 +51,7 @@ export function updateAmbientAircraft(dt, world) {
   const plan = planDay(ank, 0);
   const wx = world.weather && world.weather.active ? world.weather.intensity || 0 : 0;
   const night = world.dayNight ? world.dayNight.night || 0 : 0;
-  const act = activeAt(plan, worldR(world), { quality, night, rain: wx > 0.1, player: p, zones: zonesFrom(world), blockRunway: runwayBlocked(world, ank.rwy) });
+  const act = activeAt(plan, worldR(world), { quality, night, rain: wx > 0.1, player: p, zones: zonesFrom(world), blockRunway: runwayBlocked(world, ank.rwy), obstacles: parkedObstacles(world, ank.rwy) });
   const seen = new Set();
   for (const { s, st } of act) {
     const c = CRAFT[s.craft];

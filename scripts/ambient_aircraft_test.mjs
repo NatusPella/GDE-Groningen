@@ -63,15 +63,31 @@ for (const [ai, ank] of ankers.entries()) {
   const z = A.zonesFrom({ vehicles: [{ isPlane: true, x: 50, y: 60, driver: null }, { isPlane: true, ambient: true, x: 9, y: 9 }, { isHeli: true, x: 1, y: 2 }], ambientAircraftZones: [{ x: 7, y: 8, r: 300 }] });
   ok(z.length === 3 && z.some((q) => q.x === 7 && q.r === 300), `${tag}: een echt toestel en een aangemelde zone sluiten af, het ambient toestel zelf niet`);
 
-  // een echt toestel op de baan: het veld is bezet voor wat op de grond staat of rolt, de lucht blijft
-  const bw = { vehicles: [{ isPlane: true, playerOwned: true, x: ank.rwy.x + 30, y: ank.rwy.y }] };
-  ok(A.runwayBlocked(bw, ank.rwy) && !A.runwayBlocked({ vehicles: [{ isPlane: true, x: ank.rwy.x + 5000, y: ank.rwy.y }] }, ank.rwy) && !A.runwayBlocked({ vehicles: [{ isPlane: true, ambient: true, x: ank.rwy.x, y: ank.rwy.y }] }, ank.rwy), `${tag}: een echt toestel bij de baan bezet het veld, een ver of ambient toestel niet`);
+  // een echt toestel dat taxiet of rolt: het veld is bezet voor wat op de grond staat of rolt, de lucht blijft
+  const bw = { vehicles: [{ isPlane: true, playerOwned: true, driver: {}, speed: 8, x: ank.rwy.x + 30, y: ank.rwy.y }] };
+  ok(A.runwayBlocked(bw, ank.rwy) && !A.runwayBlocked({ vehicles: [{ isPlane: true, driver: {}, x: ank.rwy.x + 5000, y: ank.rwy.y }] }, ank.rwy) && !A.runwayBlocked({ vehicles: [{ isPlane: true, ambient: true, x: ank.rwy.x, y: ank.rwy.y }] }, ank.rwy), `${tag}: een rollend toestel bij de baan bezet het veld, een ver of ambient toestel niet`);
   let opGrond = 0, inLucht = 0;
   for (let R = 0; R < A.DAG_S; R += 2) {
     for (const r of A.activeAt(plan, R, { player, blockRunway: true })) if (r.s.runway && r.st.onGround) opGrond++;
     for (const r of A.activeAt(plan, R, { player })) if (r.s.runway && !r.st.onGround && r.st.agl > 60) inLucht++;
   }
   ok(opGrond === 0 && inLucht > 0, `${tag}: een bezette baan houdt de kisten van de grond, de lucht blijft`, `${opGrond}/${inLucht}`);
+
+  // Kist Kees staat geparkeerd op de baan (Eelde): dat sluit het veld NIET af, het ambient verkeer plant eromheen
+  const kees = { isPlane: true, playerOwned: true, onGround: true, driver: null, speed: 0, x: ank.rwy.x + Math.cos(ank.rwy.heading) * 30, y: ank.rwy.y + Math.sin(ank.rwy.heading) * 30 };
+  const kw = { vehicles: [kees] };
+  ok(!A.runwayBlocked(kw, ank.rwy), `${tag}: een geparkeerde kist op de baan sluit het veld niet af`);
+  const hindernis = A.parkedObstacles(kw, ank.rwy);
+  ok(hindernis.length === 1 && A.parkedObstacles({ vehicles: [{ ...kees, driver: {} }] }, ank.rwy).length === 0, `${tag}: alleen een geparkeerd toestel is een hindernis`);
+  let metKees = 0, doorKees = 0, zonderKees = 0;
+  for (let R = 0; R < A.DAG_S; R += 2) {
+    const act = A.activeAt(plan, R, { player, obstacles: hindernis });
+    metKees += act.filter((r) => r.s.runway).length;
+    zonderKees += A.activeAt(plan, R, { player }).filter((r) => r.s.runway).length;
+    for (const r of act) if (r.s.runway && (r.st.onGround || r.st.agl < 6) && Math.hypot(r.st.x - kees.x, r.st.y - kees.y) < A.PARKED_CLEAR_M) doorKees++;
+  }
+  ok(doorKees === 0, `${tag}: geen ambient kist rolt door de geparkeerde kist heen`, String(doorKees));
+  ok(metKees > 0 && metKees >= zonderKees * 0.9, `${tag}: met Kees op de baan blijft het ambient verkeer bij Eelde zichtbaar (${metKees} van ${zonderKees} momenten)`);
 
   // nacht en regen: geen zweefvliegtuigen
   const gl = plan.find((s) => s.craft === 'glider');
