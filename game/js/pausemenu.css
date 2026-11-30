@@ -1461,6 +1461,8 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu [data-panel="spel"] .m-tabs { padding-left: 64px; padding-right: 64px; }
 #pause-menu .sp-ov { display: flex; flex-direction: column; gap: 14px; padding: 12px 64px 0; min-height: 0; }
 #pause-menu .pm-spelov { padding: 0; overflow-y: auto; }
+/* QA 29-11: een volle Overzicht (veel loopbanen, Nu al-aanbod) drukte zijn blokken in elkaar en liet ze over elkaar heen vallen; nu scrollt het blad */
+#pause-menu .sp-ov > *, #pause-menu .pm-spelov > * { flex-shrink: 0; }
 #pause-menu .sp-opslaan { padding: 12px 64px 0; overflow-y: auto; min-height: 0; flex: 1; }
 #pause-menu [data-panel="spel"] .pm-inner { display: flex; flex-direction: column; min-height: 0; }
 /* Doorgaan is secundair zodra het paneel zijn eigen gele knop heeft (24-11): omlijnd, zonder geel */
