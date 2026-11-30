@@ -420,7 +420,7 @@ export const STEPS = [
   A('V3', 'romp', 'Het is jouw avond', { type: 'shop', shop: 'super' }, { built: true, mootAfter: 'M11', mootNot: OUD_VOOR, passedFrom: 'M11', player: 'anita', scenes: ['V3.2', 'V3.3', 'V3.4', 'V3.5', 'V3.6'],
     lead: ['T', 'Een sponsor wil een rondje geven voor het team. Haal bij de avondwinkel iets te drinken voor iedereen.'],
     done: ['T', 'Bedankt. De selectie vindt je nu al aardig. Dat is jouw werk, ik draag alleen de tassen.'] }),
-  A('h6-cafe', 'romp', 'Het café na afloop', { type: 'reis', to: 'café De Wierde in Baflo', at: [53.3589, 6.5011], r: 200, scene: 'h6-cafe' }, { built: true, added: true, mootAfter: 'M11', mootNot: OUD_VOOR, scenes: ['h6-cafe'],
+  A('h6-cafe', 'romp', 'Het café na afloop', { type: 'reis', to: 'café De Wierde in Baflo', at: [53.35980, 6.50112], r: 200, scene: 'h6-cafe' }, { built: true, added: true, mootAfter: 'M11', mootNot: OUD_VOOR, scenes: ['h6-cafe'],
     lead: ['T', "Na de wedstrijd gaat het team naar café De Wierde in Baflo. Albert zegt dat daar de uitslagen hangen. Tessa moet erbij zijn."] }),
   A('N11', 'romp', 'Een bezorgrondje bij Bedum', { type: 'reis', to: 'Bedum', at: [53.3000, 6.6000], r: 400, scene: 'N11' }, { built: true, scenes: ['N11'], lead: ['A', 'Een bezorgdienst zoekt een rijder voor een rondje pakketten bij Bedum. Jij rijdt, ik lees de lijst. Dat gaat goed, zeg ik nu alvast.'] }),
   A('N7', 'romp', 'De streekbus naar Winsum', { type: 'reis', to: 'Winsum', at: [53.33306, 6.51619], r: 400, scene: 'N7' }, { built: true, mootAfter: 'M11', scenes: ['N7'], lead: ['A', 'Een ritje met de streekbus naar Winsum, om te zien wat dat is: chauffeur zijn. Jij mag de halte kiezen.'] }),

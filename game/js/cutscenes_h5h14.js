@@ -195,7 +195,7 @@ S['h6-scheids'] = {
 
 // --- h6-cafe: het terras van café De Wierde in Baflo, na de wedstrijd ---
 S['h6-cafe'] = {
-  place: { at: [53.3589, 6.5011], facing: 0 },
+  place: { at: [53.35980, 6.50112], facing: 0 }, // op de kaart gezocht: het oude punt lag 121 m van een weg
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
