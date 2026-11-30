@@ -420,7 +420,7 @@ S['story-h6-bord'] = { amb: 'dorp', cues: [] };
 S['story-V2'] = { amb: 'stad', cues: [] };
 
 // ===== Hogeland en Veenkoloniën (cutscenes_h5h14.js, #1382) =====
-S['story-h5-ypie'] = { amb: 'ommeland', cues: [{ t: 3.0, id: 'sfx:cow', at: [-2.0, 3.0] }] };
+S['story-h5-ypie'] = { amb: 'ommeland', cues: [{ t: 3.0, id: 'sfx:cow_moo', at: [-2.0, 3.0] }] };
 S['story-h5-weer'] = { amb: 'ommeland', cues: [] };
 S['story-h5-loonwerker'] = { amb: 'ommeland', cues: [] };
 S['story-h5-oogstfeest'] = { amb: 'ommeland', cues: [] };
