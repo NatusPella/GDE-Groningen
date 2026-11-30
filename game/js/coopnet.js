@@ -16,7 +16,7 @@ import { setFixedCharacters, applyHostState, makeClientInput, ensureFigure, remo
 import { bindCoop } from './coopglue.js';
 import { ververs } from './spelersregister.js';
 import { partnersInfo, createPings, addPing, tickPings, pingEvent, vergeetPings } from './partnerhud.js';
-import { getDifficultyLevel } from './difficulty.js'; // #1169: het niveau van de wereld in het welkom
+import { getDifficultyLevel, scaleFine } from './difficulty.js'; // #1169: het niveau van de wereld in het welkom
 import { WORLD_OPTIONS, cleanWorldProposal, applyWorldProposal, describeWorldProposal } from './difficultyvote.js'; // #1169: een gast stelt de wereldmoeilijkheid voor
 import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar } from './coopplayers.js';
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
@@ -50,6 +50,7 @@ import { wisselEvent, wisselTik, zetCoopNet } from './coophostwisselnet.js'; // 
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted } from './coopgezocht.js';
 import { bustFineIn } from './economy.js';
+import { noteMoney } from './finance.js';
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
 import { bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js'; // #685: de groepsbonus zichtbaar splitsen in de beloning
 import { samenWaarschuwing } from './coopstatus.js'; // wat nog niet samen werkt: een melding voor de gast
@@ -1625,7 +1626,8 @@ export function handleEvent(world, body, van = 0) {
     }
     case 'gepakt': { // de politie pakte jou in het spel van de host: je betaalt een deel van je geld, in je eigen spel (#434)
       if (!n || n.role !== 'client') return false;
-      const boete = Math.max(0, Math.floor(bustFineIn(Math.max(1, Math.min(5, body.wanted | 0)), world.money || 0, null)));
+      const boete = Math.max(0, Math.floor(scaleFine(bustFineIn(Math.max(1, Math.min(5, body.wanted | 0)), world.money || 0, null)))); // net als de eigen aanhouding (police.js): de boetefactor van de moeilijkheid telt mee
+      noteMoney('Boetes');
       world.money = Math.max(0, (world.money || 0) - boete);
       if (world.addMessage) world.addMessage(`Gepakt door de politie. Boete: €${boete.toLocaleString('nl-NL')}.`, 5);
       return true;

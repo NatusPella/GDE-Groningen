@@ -1,6 +1,7 @@
 // Shared mutable game state. Every system (vehicles, pedestrians, combat,
 // police, missions, hud) receives this same object and reads/writes the
 // arrays and fields it owns. See ARCHITECTURE.md for the full contract.
+import { noteMoney } from './finance.js';
 import { START_MONEY } from './economy.js';
 
 export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0 };
@@ -118,6 +119,7 @@ export function respawnPlayer(world, { busted = false, moneyPenalty = 0, announc
   world.wantedDecayTimer = 0;
   world.armorBag = 0;
   world.crimeHeat = null; // after DOOD or OPGEPAKT the heat of small offences starts clean too (crime.js, #1296)
+  if (moneyPenalty > 0) noteMoney('Boetes'); // het kasboek (finance.js) boekt de boete als Boetes, niet als Overige uitgaven
   world.money = Math.max(0, world.money - moneyPenalty);
   if (!announced) world.addMessage(busted ? 'OPGEPAKT' : 'DOOD', 3.5);
   if (pick.name) world.addMessage(at && at.message ? at.message : `Je respawnt bij ${pick.name}`, 4);
