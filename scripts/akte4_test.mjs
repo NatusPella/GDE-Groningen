@@ -141,7 +141,9 @@ ok(/export function playDuelJump/.test(ms) && /playDuelJump/.test(src), 'playDue
   const msrc = fs.readFileSync(new URL('js/missionstory.js', root), 'utf8');
   ok(!/\n  stage = i;\n/.test(msrc), 'playStoryIntro zet de stage van de aanroeper niet terug op i');
   ok(!/opts = \{ \.\.\.opts, stage: i \};/.test(msrc), 'playStoryOutro zet de stage van de aanroeper niet terug op i');
-  ok(/export function playStoryIntro\(w, i, \{ stage = i,/.test(msrc) && /export function playStoryOutro\(w, i, opts = \{\}\) \{/.test(msrc), 'beide houden de stage-parameter');
+  // playStoryIntro is een wrapper (dagafsluiting) om playStoryIntroNow; die houdt de stage-parameter
+  ok(/function playStoryIntroNow\(w, i, \{ stage = i,/.test(msrc) && /export function playStoryIntro\(w, i, opts = \{\}\) \{/.test(msrc)
+    && /export function playStoryOutro\(w, i, opts = \{\}\) \{[\s\S]{0,500}const \{ stage = i, short = false \} = opts;/.test(msrc), 'beide houden de stage-parameter');
 }
 console.log(`${n - fails}/${n} akte 4 checks passed`);
 process.exit(fails ? 1 : 0);
