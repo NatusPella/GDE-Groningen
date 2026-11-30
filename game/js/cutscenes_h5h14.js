@@ -49,7 +49,7 @@ S['h5-ypie'] = {
 
 // --- h5-weer: het erf van Foppe bij Usquert, het krijtbord en de lucht ---
 S['h5-weer'] = {
-  place: { at: [53.4012, 6.6105], facing: 0 },
+  place: { at: [53.40120, 6.61065], facing: 90 }, // op de kaart gezocht (hogeland_plekken_test): de oude plek lag in een gebouw
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
@@ -85,7 +85,7 @@ S['h5-weer'] = {
 
 // --- h5-loonwerker: het loonbedrijf bij Uithuizen, de trekker Ludmilla en de maaier Gerrit ---
 S['h5-loonwerker'] = {
-  place: { at: [53.4060, 6.6700], facing: 90 },
+  place: { at: [53.40619, 6.66925], facing: 90 }, // op de kaart gezocht: de oude plek lag 57 m van een weg
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
