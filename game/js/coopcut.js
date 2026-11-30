@@ -9,7 +9,7 @@ import { hoofdspeler } from './players.js';
 import { isVerhaalrol, eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
 
 export const CUT_CHUNK = 800;      // tekens per stukje (met aanhalingstekens erbij ruim onder MAX_JSON)
-export const CUT_MAX_CHUNKS = 40;
+export const CUT_MAX_CHUNKS = 44;   // 40 tot 29-11; M16.outro kwam na de bijna-kus (+beats, +4,8 kB poseclips) op 33,7 kB, en de regiebaseline (cutscene_lint) laat zijn cues niet inkorten
 export const CUT_MAX_CHARS = CUT_CHUNK * CUT_MAX_CHUNKS;
 
 const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);

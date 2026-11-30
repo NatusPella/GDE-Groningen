@@ -271,7 +271,7 @@ S['M16.outro'] = {
   cast: {
     durk: { key: 'durk', at: [3.2, 1.4], face: 185, anim: 'lean', gest: ['lean', 'talk', 'shrug'] },
     douwe: { key: 'douwe', at: [3.4, -1.4], face: 175, anim: 'lean', gest: ['lean', 'shrug'] },
-    kermisexploitant: { key: 'kermisexploitant', at: [-4.2, 4.8], face: 20, anim: 'hips', gest: ['point', 'talk'], bg: true }, // bg: hij spreekt één regel; zonder bg draaien hij en zijn knikjes mee op elke regel en komt het pakket boven de netmaat
+    kermisexploitant: { key: 'kermisexploitant', at: [-4.2, 4.8], face: 20, anim: 'hips', gest: ['point', 'talk'] },
   },
   // #864: fair carts, not full Escapade cars (kind 'auto' is the hero model)
   props: { botsauto1: { kind: 'botsauto', at: [6.5, 4, 0], face: 215 }, botsauto2: { kind: 'botsauto', at: [7.4, -3.8, 0], face: 150 } },
