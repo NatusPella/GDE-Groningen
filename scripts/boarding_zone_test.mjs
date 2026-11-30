@@ -9,7 +9,8 @@ import { deurBijSpeler, instapDeurRuim, heeftInstapdeur } from '../game/js/vehic
 import { vehicleWinsFocus, vehicleCanTakeFocus, FOCUS_ADJACENT } from '../game/js/boardfocus.js';
 
 // de modellen uit vehicle.js, zonder THREE te laden (de bron is de waarheid)
-const src = readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8');
+// (29-11: escort en foodtruck staan nu in vehicle_identity.js, naast vehicle.js)
+const src = ['vehicle.js', 'vehicle_identity.js'].map((f) => readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8')).join('\n');
 const models = new Map();
 for (const m of src.matchAll(/name: '(\w+)'[^}]*?len: ([\d.]+), wid: ([\d.]+)/g)) if (!models.has(m[1])) models.set(m[1], { name: m[1], len: +m[2], wid: +m[3] });
 for (const n of ['hatch', 'sedan', 'wagon', 'van', 'sport', 'escort', 'police', 'tractor', 'bus', 'foodtruck']) assert.ok(models.has(n), 'model ' + n + ' gevonden in vehicle.js');
