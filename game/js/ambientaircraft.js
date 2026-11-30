@@ -401,15 +401,31 @@ export function zonesFrom(world) {
   }
   return zones;
 }
+// Een echt toestel dat geparkeerd staat: een vliegtuig op de grond, zonder bestuurder, dat stilstaat (Kist Kees wacht zo op de baan van Eelde).
+const isParked = (v) => !!v.isPlane && v.onGround !== false && !v.driver && Math.abs(v.speed || 0) < 0.5;
 // Staat er een echt vliegtuig of een echte heli (niet van het ambient verkeer) binnen 400 m van de baan? Dan is het veld bezet voor de kisten op de grond.
+// Een geparkeerd toestel sluit het veld niet af (30-11): Kees staat altijd op de baan en dan was er nooit ambient verkeer bij Eelde;
+// het ambient verkeer plant eromheen (zie parkedObstacles: alleen wat er vlak langs rolt, verdwijnt).
 export function runwayBlocked(world, rwy) {
   if (!rwy) return false;
   const mx = rwy.x + Math.cos(rwy.heading) * rwy.length / 2, my = rwy.y + Math.sin(rwy.heading) * rwy.length / 2;
   for (const v of world.vehicles || []) {
-    if (!(v.isPlane || v.isHeli) || v.ambient || v.wrecked) continue;
+    if (!(v.isPlane || v.isHeli) || v.ambient || v.wrecked || isParked(v)) continue;
     if (Math.hypot(v.x - mx, v.y - my) < rwy.length / 2 + 400) return true;
   }
   return false;
+}
+// De geparkeerde toestellen op of bij de baan: een ambient kist op de grond blijft PARKED_CLEAR_M van hen weg (hij verdwijnt zolang hij er dwars doorheen zou rollen).
+export const PARKED_CLEAR_M = 45;
+export function parkedObstacles(world, rwy) {
+  const out = [];
+  if (!rwy) return out;
+  const mx = rwy.x + Math.cos(rwy.heading) * rwy.length / 2, my = rwy.y + Math.sin(rwy.heading) * rwy.length / 2;
+  for (const v of world.vehicles || []) {
+    if (v.ambient || v.wrecked || !isParked(v)) continue;
+    if (Math.hypot(v.x - mx, v.y - my) < rwy.length / 2 + 400) out.push({ x: v.x, y: v.y });
+  }
+  return out;
 }
 export function suppressedAll(world) {
   return !!(world && (world.heliRun || world.balloonRide || world.pigeonMode));
@@ -435,6 +451,8 @@ export function activeAt(plan, R, opts = {}) {
     if (opts.zones && opts.zones.some((z) => Math.hypot(st.x - z.x, st.y - z.y) < z.r)) continue;
     // een echt toestel (de eigen kist) op of bij de baan: het veld is bezet, wat nog op de grond of vlak boven de baan is, verdwijnt (zie blockRunway)
     if (opts.blockRunway && s.runway && (st.onGround || (inStrip(s.rwy, st.x, st.y) && st.agl < 40))) continue;
+    // een geparkeerd toestel op de baan (Kees): een kist die er op de grond langs of doorheen rolt, wordt niet getekend
+    if (opts.obstacles && opts.obstacles.length && s.runway && (st.onGround || st.agl < 6) && opts.obstacles.some((o) => Math.hypot(st.x - o.x, st.y - o.y) < PARKED_CLEAR_M)) continue;
     // de baan zelf is bezet: geen vluchten op de baan als er een zone op zit (zo'n zone staat al in de lijst hierboven)
     res.push({ s, st, d: p ? Math.hypot(st.x - p.x, st.y - p.y) : 0 });
   }

@@ -44,6 +44,20 @@ const audit = (rows, elev = bouw(rows)) => auditPerronVloer({ rows, elev, railZ,
   ok(audit([{ id: 'leeg', st: 'Proef', p: [[0, 3, 1.6, 1.02]], r: [] }]).some((r) => /geen vloer/.test(r.wat)), 'een perron van één punt heeft geen vloer');
 }
 
+// met ?terrain (frame) ligt het perron boven het terrein: wie erop staat blijft erop, over de hele strook (#1348)
+{
+  const { surfaceAt } = await import('../game/js/elevation.js');
+  const elev = bouw([strook('terrein', 0, 80, 3.3, 1.6, 1.02)]);
+  const frame = { ground: () => 3, base: () => 3 };
+  let val = 0;
+  for (let x = 0.5; x < 80; x += 0.5) for (const y of [2, 3.3, 4.6]) {
+    const st = { z: 4.02, ribbon: null, kind: 'ground' };
+    surfaceAt(elev, x, y, st, null, frame);
+    if (st.z < 4.0) val++;
+  }
+  ok(val === 0, 'met een terreinframe valt een speler op het perron er niet doorheen', String(val));
+}
+
 // de echte kaart: elk perron van elk station, en een landhalte volgt zijn lijn
 if (!heeftStationkaart()) {
   console.log('SKIP perron_vloer_test (echte kaart): geen game/world met de provincie');

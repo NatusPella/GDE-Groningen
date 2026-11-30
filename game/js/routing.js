@@ -1,6 +1,6 @@
 import { pointInPolygon } from './util.js';
 import { insideBuilding } from './buildinghit.js';
-import { trimPathEnd } from './pathlane.js';
+import { trimPathEnd, trimPathStart } from './pathlane.js';
 import { gridItems } from './spatialgrid.js';
 import { hoofdspeler } from './players.js';
 import { getHorecaForRender } from './horeca.js';
@@ -889,7 +889,7 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
       // #930: geen rechte lijn door een gebouw of over een kerkhof
       if (dLast > 0.5 && targetLeadAllowed(map, last[0], last[1], target.x, target.y)) pts.push([target.x, target.y]);
       // eindigt de weg in een pand (het doel is een gebouw): de route eindigt bij de gevel, niet in de hal (21-11)
-      pts = trimPathEnd(map, pts);
+      pts = trimPathStart(map, trimPathEnd(map, pts));
     }
   }
 

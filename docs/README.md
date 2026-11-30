@@ -166,6 +166,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BUGTRIAGE-29-11-mensen.md](<BUGTRIAGE-29-11-mensen.md>) | Triage 29-11 van 9 open bugs rond mensen (handen, ragdoll, animaties, spraakbubbels, klimmen, audio, nepinterieurs, z-fighting): bewijs en wat open staat. |
 | [BUGTRIAGE-30-11-logica.md](<BUGTRIAGE-30-11-logica.md>) | Triage 30-11 (ronde 4) van de logicabugs: boetes, heli-stap, gedragstests in plaats van bronregex, contextverlies, laadsysteem. |
 | [BUGTRIAGE-29-11-prestaties-laden-2.md](<BUGTRIAGE-29-11-prestaties-laden-2.md>) | Tweede triageronde 29-11 van 13 prestatie- en laadbugs: wat sinds de eerste ronde veranderde, #1073 bewezen met de echte applySave, reparaties en wat een meting vraagt. |
+| [BUGTRIAGE-30-11-wereld.md](<BUGTRIAGE-30-11-wereld.md>) | Triage 30-11 (ronde 4) van de wereldbugs: stations, routelijn en taxi door gebouwen, z-fighting, AI-auto's bij hoeken, duivenspot en Kist Kees op de baan van Eelde. |
 | [PERF-0.67-28-11.md](<PERF-0.67-28-11.md>) | Perf 0.67: de voetroute tegen v0.66.0, oorzaken in calendarday en streetdetail, reparatie en uitkomst (#1428). |
 | [PERF-BUDGET-29-11.md](<PERF-BUDGET-29-11.md>) | Framebudget per systeem (data, waakhond, test), kosten per systeem, top CPU-hotspots en wat nog niet gehaald wordt (#1321, #1317). |
 | [LOD-TEMPO-29-11.md](<LOD-TEMPO-29-11.md>) | Waarom het goede detailniveau op Ultra te laat kwam: voorbouwpoort, bouwtempo per stand, kijkrichting; simulatie met voor/na-cijfers en wat niet in het spel is gemeten (#1016, #1354). |

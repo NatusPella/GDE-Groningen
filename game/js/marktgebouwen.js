@@ -541,7 +541,8 @@ function nataliniTower(B, D, front, Hb, r) {
   const s1 = e.len - 0.3, s0 = s1 - 5.5;
   const S = { wall: 0xa64b3a, g: F_BRICK, frame: WHITE, sill: 0xe2d8c0, lintel: 0xe2d8c0, arch: true, bars: true, trim: 0xe2d8c0, tile: 0x6f9a86 };
   const top = Hb + 7;
-  fbx(B, e, s0, s1, Hb, top, -5.5, 0.05, S.wall, S.g, FR | SIDES | BACK);
+  // de muur ligt op 3 cm (niet 5): kozijn en latei liggen op 5 cm, glas op 6,5, en op 5 cm viel de latei er precies mee samen; 3 cm houdt 2 cm afstand tot beide en tot de gevel (#917)
+  fbx(B, e, s0, s1, Hb, top, -5.5, 0.03, S.wall, S.g, FR | SIDES | BACK);
   for (let y = Hb + 1.2; y < top - 1; y += 2.6) fq(B, e, s0, s1, y, y + 0.25, 0.07, 0xe2d8c0);
   sashWindow(D, e, (s0 + s1) / 2, 1.2, Hb + 2.4, Hb + 4.8, S, r());
   fbx(B, e, s0 - 0.2, s1 + 0.2, top, top + 0.4, -5.7, 0.25, 0xe2d8c0, F_PLAIN, FR | TOP | SIDES | BACK | BOT);

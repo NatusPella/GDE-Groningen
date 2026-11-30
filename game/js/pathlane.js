@@ -95,3 +95,11 @@ export function trimPathEnd(map, pts, maxM = 60, windowM = 25) {
   if (last !== a) out.push(last);
   return out.length >= 2 ? out : pts;
 }
+
+// Het spiegelbeeld voor het begin (#1178): begint de route op een wegknoop onder een pand (de speler staat naast een gebouw en de
+// dichtstbijzijnde weg loopt erdoor), dan begint de lijn bij de gevel waar de route het pand uit komt. Alleen een kort stuk (maxM).
+export function trimPathStart(map, pts, maxM = 40, windowM = 25) {
+  if (pts.length < 2) return pts;
+  const keer = trimPathEnd(map, pts.slice().reverse(), maxM, windowM);
+  return keer.length === pts.length && keer.every((q, i) => q === pts[pts.length - 1 - i]) ? pts : keer.reverse();
+}
