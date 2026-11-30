@@ -103,6 +103,7 @@ import { hoofdspeler } from './players.js';
 
 import { devWarn } from './devwarn.js';
 import { braceKeysHtml } from './keycap.js';
+import { dienstRang } from './dienstrang.js';
 // Rikus' Radio Nachtstreek studio (radiostudio.js, three.js from the CDN) for the
 // recaps and the epilogue; loaded lazily so Node checks can import this file.
 let studioMod = null, sceneMod = null;
@@ -318,10 +319,8 @@ const GOALS = {
       if (b.phase === 'werk') {
         if (dienstTelling(st) - b.base < Math.max(1, Math.floor(g.rounds || 1))) return false;
         b.phase = 'klaar';
-        if (g.rang && !busy) dienstScene(g.rang);
-        return false;
       }
-      return !busy;
+      return dienstRang(b, g, busy, dienstScene);   // het rangmoment wacht tot het kalm is en speelt één keer (AI-review 30-11)
     },
     place: (st, b) => {
       if (b && b.phase === 'werk' && !st.goal.telling && st.goal.job) { const j = nearest(getSideJobList().filter((x) => jobIds(st).includes(x.id)), hoofdspeler(world)); if (j) return sideJobPlek(j); }
