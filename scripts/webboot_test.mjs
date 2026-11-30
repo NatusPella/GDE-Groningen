@@ -8,7 +8,7 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 const src = fs.readFileSync(new URL('../web/web.js', import.meta.url), 'utf8');
 const boot = src.slice(src.lastIndexOf('--- service worker, then the game'));
 const startAt = boot.indexOf('start();');
-const workerAt = boot.indexOf('worker().catch');
+const workerAt = boot.indexOf('worker().then');
 ok(startAt >= 0 && workerAt > startAt, 'start() gaat voor de service worker', `start ${startAt}, worker ${workerAt}`);
 ok(!/\.then\(start\)/.test(boot), 'de boot wacht niet meer op de service worker');
 ok((src.match(/import\('\.\/js\/main\.js'\)/g) || []).length === 1, 'één module-entry');
