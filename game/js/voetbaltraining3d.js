@@ -19,7 +19,7 @@ export function buildDrillProps(THREE, state, origin = { x: 0, y: 0 }, heading =
   };
   const kegel = () => geo('kegel', () => new THREE.ConeGeometry(0.28, 0.7, 8));
   const bal = () => geo('bal', () => new THREE.SphereGeometry(0.22, 10, 8));
-  const ring = () => geo('ring', () => new THREE.TorusGeometry(1.6, 0.07, 6, 18));
+  const ring = () => geo('ring', () => new THREE.TorusGeometry(1.6, 0.14, 6, 18));
   const paal = () => geo('paal', () => new THREE.BoxGeometry(0.12, 1, 0.12));
   // de wereldplek van een veldpunt: x opzij, z vooruit, gedraaid naar `heading`
   const at = (x, z) => { const c = Math.cos(heading), s = Math.sin(heading); return { x: finite(origin.x) + c * x - s * z, y: finite(origin.y) + s * x + c * z }; };
@@ -39,7 +39,7 @@ export function buildDrillProps(THREE, state, origin = { x: 0, y: 0 }, heading =
     live.goal = { z: gz, w, h };
   } else if (state.id === 'pass') {
     state.hoops.forEach((hp, i) => {
-      const m = add(ring(), COLORS.hoepel, 0, 0, 0, 'hoepel'); place(m, hp.x, hp.z, 0.08); m.rotation.x = Math.PI / 2; live['h' + i] = m;
+      const m = add(ring(), COLORS.hoepel, 0, 0, 0, 'hoepel'); place(m, hp.x, hp.z, 0.24); m.rotation.x = Math.PI / 2; live['h' + i] = m;
     });
     live.bal = add(bal(), COLORS.bal, 0, 0, 0, 'bal'); place(live.bal, 0, 0, 0.22);
   } else if (state.id === 'conditie') {
@@ -61,7 +61,7 @@ export function buildDrillProps(THREE, state, origin = { x: 0, y: 0 }, heading =
     update(s) {
       if (s.id === 'slalom') s.cones.forEach((c, i) => { const m = live['k' + i]; if (m) m.material = mat(c.done ? COLORS.kegelOk : COLORS.kegel); });
       if (s.id === 'schot') s.targets.forEach((t, i) => { if (live['t' + i]) live['t' + i].visible = i === Math.min(s.taken, s.targets.length - 1) && !s.done; });
-      if (s.id === 'pass') s.hoops.forEach((hp, i) => { const m = live['h' + i]; if (m) { m.material = mat(hp.hit === true ? COLORS.kegelOk : hp.hit === false ? COLORS.kegelFout : COLORS.hoepel); place(m, hp.x, hp.z, 0.08); } });
+      if (s.id === 'pass') s.hoops.forEach((hp, i) => { const m = live['h' + i]; if (m) { m.material = mat(hp.hit === true ? COLORS.kegelOk : hp.hit === false ? COLORS.kegelFout : COLORS.hoepel); place(m, hp.x, hp.z, 0.24); } });
       if (s.id === 'pass' && live.bal) place(live.bal, s.ball.x, s.ball.z, 0.22);
       if (s.id === 'schot' && live.bal) place(live.bal, 0, 0, 0.22);
       if (s.id === 'conditie') s.pts.forEach((pt, i) => { for (const k of ['l', 'r']) { const m = live['p' + i + k]; if (m) m.material = mat(pt.done ? COLORS.kegelOk : COLORS.kegel); } });

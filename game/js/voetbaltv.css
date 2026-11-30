@@ -14,8 +14,8 @@
 .vbtv-r1 { fill: var(--ds-c-ink-roze); stroke: var(--ds-c-ink-inkt); stroke-width: 0.8; }
 .vbtv-rjij { fill: var(--ds-c-ink-geel); stroke-width: 1.4; }
 .vbtv-rbal { fill: var(--ds-c-wit); stroke: var(--ds-c-ink-inkt); stroke-width: 1; }
-/* het herhalingslabel: midden boven, onder het bord; rechtsboven staan de klok, het geld en het wapen van de wereld (beeld 29-11: het label lag over de klok) */
-.vbtv-herhaling.ds-z-waarde { position: absolute; left: 50%; right: auto; transform: translateX(-50%); top: calc(var(--ds-s-4) + 6.5rem); text-transform: uppercase; letter-spacing: var(--ds-ls-label); }
+/* het herhalingslabel: rechtsboven onder de klok, het geld en het wapen van de wereld (beeld 29-11: het label lag over de klok) */
+.vbtv-herhaling.ds-z-waarde { position: absolute; right: var(--ds-s-4); top: calc(var(--ds-s-4) + 11.5rem); text-transform: uppercase; letter-spacing: var(--ds-ls-label); }
 /* de ondertitel van het commentaar: onderin het midden, één regel, de naam vet */
 .vbtv-ondertitel { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--ds-s-8) * 2);   /* boven de plaatsnaam en de minikaart: het commentaar overlapt niets (Club-UI 24-11) */ margin: 0; max-width: min(calc(var(--ds-s-8) * 11), calc(100vw - var(--ds-s-8) * 2)); display: flex; gap: var(--ds-s-2); align-items: baseline;
   padding: var(--ds-s-1) var(--ds-s-3); background: var(--ds-bg); color: var(--ds-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-size: var(--ds-t-label); line-height: var(--ds-lh-tekst); }

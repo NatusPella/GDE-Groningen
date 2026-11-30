@@ -255,6 +255,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [RELEASECHECK-0.67-28-11.md](<RELEASECHECK-0.67-28-11.md>) | Releasecheck van 0.67.0: alle rode tests met oorzaak, wat gerepareerd is en wat open staat (K2-continuïteit, M26.outro, ritme, AI-tells). |
 | [KWALITEITSMACHINE.md](<KWALITEITSMACHINE.md>) | De kwaliteitsmachine: één Electron-runnerbibliotheek (slot, hartslag, stille machine), beeldregressie op vaste camerapunten, video-QA als één hervatbaar commando en een eindrapport. |
 | [QA-BEELDMACHINE-29-11.md](<QA-BEELDMACHINE-29-11.md>) | QA-beeldmachine van het eerste halfuur (#1301, #1302): vaste camerapunten per shot en de route in echte tijd, automatische beeldanalyse, regressie tegen gouden vingerafdrukken, lichte variant met exitcode voor de coördinator. |
+| [BEELD-QA-29-11-voetbal.md](<BEELD-QA-29-11-voetbal.md>) | Beeldcontrole voetbal 29-11: startflow (ook telefoon), stadion, nacht, spelers, camera's, doelpunt, training en penalty, met bewijsbeelden en reparaties. |
 | [VIDEO-QA-23-11.md](<VIDEO-QA-23-11.md>) | Video-QA van 23-11: de eerste minuten van een nieuw spel opgenomen met de Spelbot, met bevindingen en een beeldenpagina. |
 | [QA-SAVES-20-11.md](<QA-SAVES-20-11.md>) | QA van opslaan en laden voor de release van 20-11 (#983, #429): oude en beschadigde saves, opslag per speler, ritten en instellingen; de compat-suite. |
 | [REVIEW-20-11.md](<REVIEW-20-11.md>) | AI-codereview van de wijzigingen van 20-11 voor de releasegate (ADR 0034): bevindingen op ernst en testgaten. |

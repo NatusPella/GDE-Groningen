@@ -106,6 +106,7 @@ function drawBoard(s, lines) {
   fit(lines.top, 34, 32, '#4fe39a'); fit(lines.mid, 84, 98, '#ffd24a'); fit(lines.bottom, 34, 162, '#f2f2ee');
   s.board.tex.needsUpdate = true;
 }
+const FLOOD_I = 2.2;   // de sterkte van het vloedlicht bij een avondwedstrijd (hemisphere; het daglicht staat dan op 1,3 tot 1,6)
 function buildLights(s) {
   const mat = new THREE.MeshBasicMaterial({ color: 0xfff1c9, toneMapped: false }), g = new THREE.BoxGeometry(1.4, 0.8, 0.3);
   const lights = new THREE.InstancedMesh(g, mat, 24); lights.frustumCulled = false; lights.name = 'stadium-licht';
@@ -114,6 +115,8 @@ function buildLights(s) {
     m.makeTranslation(sx * (ARENA.halfB + 9) + (c - 1) * 1.7, 24.6 + r * 1.0, sy * (ARENA.halfL + 9)); lights.setMatrixAt(k++, m);
   }
   lights.count = 24; lights.visible = false; s.root.add(lights); s.lights = lights;
+  // het veld in het licht van de masten (beeld 29-11: een wedstrijd in het donker was bijna zwart): één extra halfrond licht, alleen aan in een avondwedstrijd; staat er altijd in (intensiteit 0) zodat de shaders niet opnieuw compileren
+  s.flood = new THREE.HemisphereLight(0xfff0d2, 0x3c4a32, 0); s.flood.name = 'stadion-vloedlicht'; s.root.add(s.flood);
 }
 function circleTexture() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), g = x.createRadialGradient(16, 16, 1, 16, 16, 15);
@@ -242,6 +245,7 @@ export function updateArena3D(scene, world, dt, quality = 'hoog') {
   // het licht, het scorebord, de kraampjes, de lopers
   const lit = live.occ.lit && (live.night > 0.12 || live.hour >= 17.5 || live.hour < 7.5 || live.inMatch);
   s.lights.visible = !!lit;
+  if (s.flood) s.flood.intensity = lit && live.inMatch ? FLOOD_I * Math.min(1, (live.night || 0) * 1.6) : 0;
   drawBoard(s, boardLines(live.occ, live.sim));
   const sB = s.board.meshes; for (const m of sB) m.visible = live.occ.fill > 0 || live.occ.kind !== 'nacht';
   if (s.stalls) s.stalls.count = stallsOpen(live.occ) ? s.stallN : 0;

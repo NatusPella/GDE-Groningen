@@ -341,5 +341,67 @@ await scene('penalty', async (ev) => {
   try { window.__penalty.quit(); } catch (e) { /* uit */ }
 });
 
+const toastTekst = () => { const m = [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && /Camera:/.test(e.textContent || '') && e.offsetParent); return m.map((e) => e.textContent.trim()).slice(0, 2).join(' | '); };
+
+// 9. De vier camera's van de uitzending: tv, wijd, pro, hoog (toets 3), 11 tegen 11
+await scene('cams', async (ev) => {
+  zetDag(vindDag(null)); zetKlok(15); await naarStadion();
+  ev.state = await spel({ formaat: 'groot', duur: 'normaal', stand: 'standaard' });
+  ev.camNamen = [];
+  await shot('0-start', 1500);
+  for (let k = 0; k < 4; k++) { tap('3', 'Digit3'); await sleep(900); ev.camNamen.push(toastTekst()); await sleep(1300); await shot('1-cam-' + k, 200); }
+});
+
+// 10. Vuurwerk en rookbommen bij een thuisdoelpunt, in de Euroborg met vol publiek
+await scene('vuurwerk', async (ev) => {
+  zetDag(vindDag('home')); zetKlok(22); await naarStadion();
+  AC.FILL.oefen = 0.92;
+  ev.state = await spel({ formaat: 'klein', duur: 'normaal', stand: 'standaard' });
+  const s = vb().sim(); const me = ik(); const L = 42;
+  ev.pogingen = 0;
+  for (let t = 0; t < 6; t++) {
+    for (let i = 0; i < 200 && vb().state().fase !== 'spel'; i++) await sleep(50);
+    s.bal.owner = -1; s.bal.x = 0.3; s.bal.y = L / 2 - 0.4; s.bal.z = 0.3; s.bal.vx = 0; s.bal.vy = 14; s.bal.vz = 0.2; s.bal.dood = false; s.bal.netTeam = -1; s.bal.laatsteTeam = 0; s.bal.laatsteSpeler = me.id;
+    ev.pogingen++;
+    for (let i = 0; i < 40 && vb().state().fase !== 'goal'; i++) await sleep(50);
+    if (vb().state().score[0] > 0) break;
+  }
+  ev.fase = vb().state().fase; ev.vuurwerk = [];
+  for (let k = 0; k < 4; k++) {
+    camV([0, 12, 6], [0, -60, 22], 75); await sleep(900); await shot('1-vuurwerk-' + k, 0);
+    try { const st = (await imp('arenacrowd3d')).arenaState(); ev.vuurwerk.push(st ? { fw: !!st.fx, keys: Object.keys(st).slice(0, 0) } : null); } catch (e) { /* geen staat */ }
+  }
+  camV([40, 0, 18], [0, 10, 8], 70); await sleep(300); await shot('2-vuurwerk-breed', 0);
+  AC.FILL.oefen = 0.1;
+});
+
+// 11. Het stadion van binnen, nacht met vol publiek, scorebord en lichtmasten
+await scene('nachtbinnen', async (ev) => {
+  zetDag(vindDag('home')); zetKlok(22); await naarStadion();
+  AC.FILL.oefen = 0.92;
+  ev.state = await spel({ formaat: 'klein', duur: 'normaal', stand: 'standaard' });
+  await sleep(3000);
+  camV([-30, 0, 14], [20, 0, 6], 75); await sleep(400); await shot('1-nacht-tribune', 200);
+  camV([0, -20, 9], [0, 30, 14], 80); await sleep(400); await shot('2-nacht-scorebord', 200);
+  camV([22, 40, 22], [-5, 0, 2], 70); await sleep(400); await shot('3-nacht-overzicht', 200);
+  AC.FILL.oefen = 0.1;
+});
+
+// 12. Training: de hoepels van het pass-parcours van boven
+await scene('trainboven', async (ev) => {
+  open(); start();
+  await menu('voetbal', 1500); await klik('[data-vb="tab:training"]', 1000);
+  await klik('[data-vb="focus:pass"]', 600);
+  ev.train = await klik('[data-vb="train"]', 4500);
+  const p0 = w.player; const x = p0.x, y = p0.y;
+  const houd2 = setInterval(() => { w.cameraOverride = { position: { x, y: y - 0, z: gh(x, y) + 70 }, lookAt: { x, y: y, z: gh(x, y) }, fov: 55, cut: true }; }, 30);
+  await sleep(1500);
+  { const sc = window.__scene3d.scene, hs = []; sc.traverse((o) => { if (o.name === 'hoepel') { const v = new window.__scene3d.THREE.Vector3(); o.getWorldPosition(v); hs.push([Math.round(v.x - p0.x), Math.round(v.z - p0.y), +v.y.toFixed(2), o.visible]); } });
+    ev.hoepels = hs; ev.speler = [Math.round(p0.x), Math.round(p0.y), +gh(p0.x, p0.y).toFixed(2)]; const cc = window.__scene3d.cam; ev.cam = [Math.round(cc.position.x - p0.x), Math.round(cc.position.z - p0.y), +cc.position.y.toFixed(1)]; }
+  await shot('1-hoepels-boven', 300);
+  clearInterval(houd2);
+  try { window.__voetbaltraining.quit(w); } catch (e) { /* uit */ }
+});
+
 clearInterval(skipper); clearInterval(houd); clearInterval(audioTap);
 return JSON.stringify(report);

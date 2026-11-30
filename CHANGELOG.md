@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voetbal, beeldcontrole 29-11: in een vrij spel of Samen spelen zonder carrière draagt Tammo of Tessa nu de kleuren van het eigen team in plaats van de grijze trainingsset, zodat er geen grijze speler tussen je teamgenoten staat. Samen spelen: lokaal in je eigen spel; elke speler ziet zijn eigen figuur in de teamkleuren, er gaat niets over het net.
+- Voetbal: het label Herhaling na een doelpunt ligt niet meer over de klok rechtsboven maar eronder. Samen spelen: lokaal, ieder ziet zijn eigen herhaling.
+- Voetbal: bij een avondwedstrijd in de Euroborg is het veld verlicht door de lichtmasten (eerst bijna zwart, de spelers waren amper te zien). Samen spelen: lokaal per speler, het licht volgt de tijd van de dag van de wereld die voor iedereen gelijk is.
+- Voetbal: de startkaart (Aftrap, Aanpassen, Uitleg, Terug) past op een telefoon in liggende stand en ligt niet meer onder de aanraakknoppen; Aanpassen is compacter. Samen spelen: lokaal, alleen de weergave.
+- Voetbaltraining: de hoepels van het pass-parcours liggen hoger en zijn dikker, zodat ze op het gras te zien zijn (de dichtstbijzijnde zakten weg). Samen spelen: de oefening blijft lokaal; een gast traint zonder oefening zoals voorheen.
 - Taxirit: begint of eindigt de route bij een wegknoop onder een pand, dan start en stopt de taxi bij het eerste punt buiten het gebouw (hooguit 30 m verderop) in plaats van in de muur. Samen spelen: de rit is lokaal per speler, niets verandert voor een medespeler.
 - Samen spelen: een gast die een fiets of scooter uit een rek pakt, krijgt de buurfiets als die ene niet te claimen is, en de melding "Deze fiets staat vast, probeer een andere." als er niets vrij is (eerder gebeurde er voor de gast niets). De fiets is van de gast zelf; de gastheer ziet hem rijden zoals elk ander voertuig.
 - Cutscenes en camerastanden: stopt een camerastand (polsstok, duif, heli-vlucht) terwijl er een scène loopt die de interface verbergt, dan blijft de interface verborgen en de letterbox staan tot de scène klaar is. Lokaal per speler.
