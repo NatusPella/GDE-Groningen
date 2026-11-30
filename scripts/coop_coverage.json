@@ -2044,6 +2044,10 @@
    "reden": "Pure regels voor de ontspannen vliegmodus (welke stand hulp geeft, de landingshulp, de uitleg van drie stappen, de cockpitdata): de kist wordt op het toestel van de host gesimuleerd (planeflight.js) en een gast stuurt zijn toetsen mee (coopgast.js bestuurInvoer), dus host en gast vliegen met dezelfde regels; de uitleg en de hulpregels zijn lokaal per speler en niets gaat over het net."
   },
   {
+   "glob": "dienstrang",
+   "reden": "Pure regel voor het rangmoment aan het eind van een dienst-stap (story.js): een verhaalstap is per speler (#429), de rangscene speelt lokaal voor wie de dienst deed en wacht tot het kalm is; geen state over het net, geen bericht."
+  },
+  {
    "glob": "planecockpit",
    "reden": "Alleen weergave: het minimale vliegpaneel tekent de data van planeassist.js voor de eigen speler; geen toestand, beloning of bericht over het net."
   },
