@@ -161,7 +161,9 @@ async function meet(id, scope, extra) {
     if (start0) start0.focus({ preventScroll: true });
     // een picker (.m-pk) wordt met links en rechts bediend op de knop die de focus heeft: één bereikte knop per picker is genoeg
     const sigs = new Map(); for (const [sg, el] of versElementen(scope)) sigs.set(el, sg);
-    const gezienEl = (e) => { const sg = sigs.get(e); if (sg) return r.gezien.has(sg); const b = sigBasis(e); return [...r.gezien].some((x) => x.startsWith(b + '~')); };
+    const gezienEl0 = (e) => { const sg = sigs.get(e); if (sg) return r.gezien.has(sg); const b = sigBasis(e); return [...r.gezien].some((x) => x.startsWith(b + '~')); };
+    // een tab is ook bereikbaar met LB en RB (Q en E: cycleVisibleTabs in pausemenu.js, de voettekst zegt 'tabblad'): is een andere tab van dezelfde rij bereikt, dan telt de rij
+    const gezienEl = (e) => gezienEl0(e) || (e.matches('[role="tab"]') && !!e.closest('[role="tablist"]') && [...e.closest('[role="tablist"]').querySelectorAll('[role="tab"]')].some((t) => t !== e && gezienEl0(t)));
     const natNu = collect(scope).nat; // het blad kan zich opnieuw getekend hebben: de verse elementen tellen
     const mist = natNu.filter((e) => !gezienEl(e) && !e.closest('[inert]') && !(e.closest('.m-pk') && [...e.closest('.m-pk').querySelectorAll('button')].some((k) => gezienEl(k))));
     rec.interactief = natNu.length + klik.length; rec.native = natNu.length; rec.bereikbaar = natNu.length - mist.length;
