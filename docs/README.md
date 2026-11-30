@@ -176,6 +176,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [RELEASEGATE-0.67-28-11.md](<RELEASEGATE-0.67-28-11.md>) | Uitslag per fase van de releasegate op de definitieve HEAD van 0.67.0, met bewijs en GA/NO-GA-advies. |
 | [RELEASEGATE-0.67-30-11.md](<RELEASEGATE-0.67-30-11.md>) | Wat er voor 0.67.0 is gedraaid en wat niet (static, verhaaltest, AI-review; perf, world en visual overgeslagen), met de open lijst. |
 | [RELEASEGATE-0.68-30-11.md](<RELEASEGATE-0.68-30-11.md>) | Wat er voor 0.68.0 (radiowiel, Flow-muziek, zenders) is gedraaid en wat niet. |
+| [TRAILER-GAMEPLAY-30-11.md](<TRAILER-GAMEPLAY-30-11.md>) | De nieuwe gameplaytrailer voor YouTube (30-11): shotlijst op de Flow-trailertrack, dekking van loopbanen, voertuigen en plekken, wat ontbreekt en de gevonden spelfouten. |
 | [VERFIJNING-22-11-UI-DS3.md](<VERFIJNING-22-11-UI-DS3.md>) | Verfijnronde UI en DS3: wrijving, oplossing en bewijs per verbetering, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-STABILITEIT.md](<VERFIJNING-22-11-STABILITEIT.md>) | Verfijnronde 22-11 over stabiliteit, opslag en QA: 20 verbeteringen met wrijving, oplossing en bewijs, wat bewust niet is gedaan en wat nog in beeld bekeken moet worden. |
 | [VERFIJNING-22-11-SPULLEN-WAPENS.md](<VERFIJNING-22-11-SPULLEN-WAPENS.md>) | Verfijnronde spullen, wapens, inventaris en winkels: wrijving, oplossing en bewijs per punt, wat bewust niet en wat nog in beeld bekeken moet worden. |

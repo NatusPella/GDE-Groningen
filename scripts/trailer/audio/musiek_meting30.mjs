@@ -1,6 +1,8 @@
 // Meting van de muziek van de trailer van 30-11: onsets, raster en energie per 2 s uit een mono f32le-dump (ffmpeg -i <mp3> -ac 1 -ar 11025 -f f32le music.f32).
 import fs from 'node:fs';
-const b = fs.readFileSync('C:/Users/abuis/gde-trailer-30-11/music.f32');
+import os from 'node:os';
+import path from 'node:path';
+const b = fs.readFileSync(process.env.GDE_TRAILER_MUSIC_F32 || path.join(os.homedir(), 'gde-trailer-30-11', 'music.f32'));
 const f = new Float32Array(b.buffer, b.byteOffset, b.length / 4);
 const sr = 11025, hop = 110; // 10 ms
 const env = [];

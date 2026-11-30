@@ -2,7 +2,7 @@
 
 Opdracht van de eigenaar: een nieuwe gameplaytrailer die de hele game laat zien zoals hij nu is (release 0.67.0): het nieuwe verhaal, alle loopbanen, de voertuigen, de provincie, minigames, Samen spelen en de stad die leeft. Vooral echt spel in beeld, geen CG, met naamkaarten en korte Nederlandse bijschriften. Slogan "Ontdek jezelf in Grunn.", motto "Een zomer in Grunn. Kon minder." Er is niets geüpload of gepubliceerd; dat doet de eigenaar.
 
-Oplevering staat buiten git in `C:\Users\abuis\gde-trailer-30-11\`: `GDE-Groningen-gameplaytrailer-30-11.mp4`, het contactblad (`controle/`) en de YouTube-teksten (`youtube/`). Scripts en plannen staan in `scripts/trailer/` (branch `trailer-30-11`, niet gepusht).
+Oplevering staat buiten git in de map `gde-trailer-30-11` in de thuismap van de maker: `GDE-Groningen-gameplaytrailer-30-11.mp4`, het contactblad (`controle/`) en de YouTube-teksten (`youtube/`). Scripts en plannen staan in `scripts/trailer/` (branch `trailer-30-11`, niet gepusht).
 
 ## Hoe is het gemaakt
 

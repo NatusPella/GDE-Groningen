@@ -5,6 +5,8 @@
 //  - harde inzetten op de muziek: 8,85 / 81,40 / 164,90 / 168,50 / 171,60 s; stilte: 8,0-8,7, 79,4-81,3, 163,5-164,8, 167,6-168,4 s.
 // S(clip, ss, tellen, opties): ss = beginpunt in de clip (s); top: bijschrift boven (de ondertitels van het spel staan onderin).
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const b = 0.6134;
 const S = (clip, ss, beats, o = {}) => ({ clip, ss, beats, ...o });
@@ -115,7 +117,7 @@ const entries = [
   S('n-eind', 1.4, 6, { at: 171.6 }),
 ];
 
-const out = { music: 'C:/Users/abuis/flow-muziek/mp3/01-trailer-edit-90s.mp3', beat: b, entries,
+const out = { music: process.env.GDE_TRAILER_MUSIC || path.join(os.homedir(), 'flow-muziek', 'mp3', '01-trailer-edit-90s.mp3'), beat: b, entries,
   cards: [
     { text: '18+', at: 0, len: 3.0 },
     { text: '18+', at: 120, len: 3.0 },
