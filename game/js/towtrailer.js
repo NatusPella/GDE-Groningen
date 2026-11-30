@@ -1,7 +1,8 @@
 // De aanhanger met de pinautomaat achter het missievoertuig van 'Even pinnen' (#1342). Eén aanhanger tegelijk, alleen beeld: de
 // kinematica staat in towkinematics.js, het model is dat van de intro (introkitchen3d.js buildAtmTrailer). Hij heeft geen botsvorm
 // en hindert verkeer en ruimte niet; bij het eind van de missie verdwijnt hij met het voertuig mee (missions.js releaseMissionVehicle).
-// Samen spelen: de aanhanger is beeld van het spel dat de missie draait (de host); een gast ziet hem nog niet, de missie zelf
+// Samen spelen: de aanhanger is beeld van het spel dat de missie draait (de host); de host stuurt zijn stand mee (main.js
+// coopExtraDeps.aanhanger, coopextra.js MISC_AANHANGER) en een gast tekent hem (coopextra3d.js); de missie zelf
 // (stappen, beloning, voortgang) hangt er niet van af.
 import { buildAtmTrailer } from './introkitchen3d.js';
 import { getScene } from './scene3d.js';

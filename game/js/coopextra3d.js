@@ -10,7 +10,8 @@ import { juichHoek } from './vrijgezellen.js';
 import { buildWildlifeMesh3D, animateWildlifeMesh3D } from './wildlife.js';
 import { getTrafficControllers, updateTrafficLights } from './trafficlights.js';
 import { breakPropByKey, restorePropByKey, isPropBroken } from './breakables.js';
-import { DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif } from './coopextra.js';
+import { DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger } from './coopextra.js';
+import { buildAtmTrailer } from './introkitchen3d.js';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
 import { getMovableBridges, BRIDGE_TIMING } from './movablebridges.js';
 import { getSluizen, signalOf } from './sluizen.js';
@@ -432,6 +433,38 @@ function ruimDuif() {
   duif = null;
 }
 
+// ----------------------------------------------------------- de aanhanger van de gastheer (#1342)
+// De bestelbus met de pinautomaat van 'Even pinnen' is van het spel van de host; de gast ziet de aanhanger op de plek uit het bericht
+// (alleen beeld, geen botsvorm). Zonder bericht (of met een leeg stukje) verdwijnt hij weer.
+let aanhanger = null;
+function syncGastAanhanger(world, dt) {
+  const scene = getScene(); if (!scene) return 0;
+  const stand = world.coopExtra, nu = world.time || 0;
+  const p = stand && standVers(stand, nu) ? standAanhanger(stand, nu) : null;
+  if (!p) { ruimAanhanger(); return 0; }
+  if (!aanhanger) {
+    let mesh = null; try { mesh = buildAtmTrailer(); } catch (e) { devWarn('coopextra3d', e); }
+    if (!mesh) return 0;
+    mesh.name = 'aanhanger-pinautomaat';
+    scene.add(mesh);
+    aanhanger = { mesh, x: p.x, y: p.y, hoek: p.hoek };
+  }
+  const k = Math.min(1, dt * 12), a = aanhanger; // de berichten komen een paar keer per seconde: glijd er naartoe, spring bij een verre sprong
+  if (Math.hypot(p.x - a.x, p.y - a.y) > 15) { a.x = p.x; a.y = p.y; a.hoek = p.hoek; } else {
+    a.x += (p.x - a.x) * k; a.y += (p.y - a.y) * k;
+    a.hoek += Math.atan2(Math.sin(p.hoek - a.hoek), Math.cos(p.hoek - a.hoek)) * k;
+  }
+  a.mesh.position.set(a.x, p.z, a.y);
+  a.mesh.rotation.y = -a.hoek;
+  return 1;
+}
+function ruimAanhanger() {
+  if (!aanhanger) return;
+  aanhanger.mesh.removeFromParent();
+  for (const o of (aanhanger.mesh.userData.own || [])) o.dispose();
+  aanhanger = null;
+}
+
 export function clearExtra() {
   const scene = getScene();
   if (scene) { for (const e of pop.values()) verwijder(scene, e.mesh); for (const e of dieren.values()) verwijder(scene, e.mesh); }
@@ -443,10 +476,11 @@ export function clearExtra() {
   if (kermisAan) { kermisAan = false; setKermisOverride(null); }
   ruimRekwisieten();
   ruimDuif();
+  ruimAanhanger();
   for (const key of mijnKapot) restorePropByKey(key);
   mijnKapot.clear();
 }
-export const hasExtra = () => pop.size > 0 || dieren.size > 0 || mijnKapot.size > 0 || !!stunt.groep || punten.meshes.length > 0 || rekw.size > 0 || kermisAan || !!duif;
+export const hasExtra = () => pop.size > 0 || dieren.size > 0 || mijnKapot.size > 0 || !!stunt.groep || punten.meshes.length > 0 || rekw.size > 0 || kermisAan || !!duif || !!aanhanger;
 
 // Elke frame (main.js), alleen op een gast
 export function syncExtra(world, dt) {
@@ -464,6 +498,7 @@ export function syncExtra(world, dt) {
   syncGastKermis(world, dt);
   const ns = syncGastStunt(world), np = syncGastPunten(world), nr = syncGastRekwisieten(world);
   const ng = syncGastDuif(world, dt);
+  syncGastAanhanger(world, dt);
   let doodDier = 0; for (const e of dieren.values()) if (e.a.dead) doodDier++;
   world.coopExtraDbg = { ligt: r.ligt, wapen: r.wapen, vecht: r.vecht, wereld: nw, sprekers: losSprekers.size, doodDier }; // voor de testbank
   world.coopExtraMeshes = [r.echt, nd, stand0(world), ns, np, kermisAan ? 1 : 0, nr, ng ? 1 : 0]; // voor de testbank: [voetgangers met hun echte uiterlijk, dieren, kapotte objecten, stuntdingen, punten, kermis, tijdelijke rekwisieten, de duif van de gastheer]

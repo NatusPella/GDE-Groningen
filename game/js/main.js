@@ -208,6 +208,7 @@ import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld } from './loadlogic.js';
 import { bootErrorText } from './loaderror.js';
 import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
+import { towState } from './towtrailer.js'; // #1342: de aanhanger van 'Even pinnen' gaat naar de gasten
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
 import { initPigeonSpots, updatePigeonSpots, tryPigeonSpotInteract } from './pigeonspots.js';
 import { initSideJobs, updateSideJobs, trySideJobInteract } from './sidejobs.js';
@@ -968,7 +969,7 @@ async function boot() {
   initHome(world);
   parkHeroAtHome(world);
   initTrafficLights(world);
-  world.coopExtraDeps = { controllers: getTrafficControllers, gebroken: brokenKeysNear, misc: (bij, g, nu) => maakMisc({ kermis: kermisOn(world), stunt: stuntSnapshot(), punten: world.mission && world.mission.phase === 'active' ? world.mission.remainingWaypoints : null }, g, nu), wereld: (bij) => maakWereldLijst(getMovableBridges(), getSluizen(), bij, garagePoortToestand()), sprekers: (bij, nu) => maakSprekersLijst(world.extraSpeakers, nu, bij), duif: () => getPigeonPosition() }; // wat de host de gasten vertelt (coopnet.js, coopextra.js)
+  world.coopExtraDeps = { controllers: getTrafficControllers, gebroken: brokenKeysNear, misc: (bij, g, nu) => maakMisc({ kermis: kermisOn(world), stunt: stuntSnapshot(), punten: world.mission && world.mission.phase === 'active' ? world.mission.remainingWaypoints : null }, g, nu), wereld: (bij) => maakWereldLijst(getMovableBridges(), getSluizen(), bij, garagePoortToestand()), sprekers: (bij, nu) => maakSprekersLijst(world.extraSpeakers, nu, bij), duif: () => getPigeonPosition(), aanhanger: () => { const t = towState(); return t && { x: t.x, y: t.y, z: t.vehicle.z || 0, hoek: t.angle }; } }; // wat de host de gasten vertelt (coopnet.js, coopextra.js)
   registreerHostBronnen(world); // tijdelijke rekwisieten en doelen voor de gasten (#452)
   setBootStep('systemen', 0.25);
   initRailway(world);
