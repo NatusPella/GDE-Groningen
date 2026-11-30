@@ -110,7 +110,7 @@ function propPlace(plan, gripWorld, yaw, out = new THREE.Vector3()) {
 }
 
 // Het oude eigen model (geen modulaire botten): de hand is het eind van de onderarm op de elleboog (cutscenehost.js handOf)
-function legacyHand(mesh, forearm, out) {
+export function legacyHand(mesh, forearm, out) {
   const ud = mesh && mesh.userData;
   const elbow = ud && (ud.elbowR || ud.elbowL);
   if (!elbow) return null;
