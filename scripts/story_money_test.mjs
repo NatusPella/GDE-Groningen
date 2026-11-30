@@ -35,10 +35,11 @@ t('H13 tot en met H16 betalen hoogstens 50 procent van het verhaalgeld (was 59)'
 });
 
 for (const profile of PROFILES) {
-  t(`geldcurve ${profile.id}: nooit onder nul, werkbewijs haalbaar, eerste auto binnen 4 uur, eerste perceel binnen 40 uur`, () => {
+  t(`geldcurve ${profile.id}: nooit onder nul, werkbewijs haalbaar, eerste auto binnen 5 uur, eerste perceel binnen 40 uur`, () => {
     const m = simulateMoney({ steps: STEPS, rows: table, profile, wish });
     assert.ok(m.laagste === null || m.laagste >= 0, `saldo voor een aankoop ${m.laagste}`);
-    const auto = m.gekocht.find((b) => b.id === 'mug'); assert.ok(auto && auto.uur <= 4, `eerste auto na ${auto && auto.uur} uur`);
+    const auto = m.gekocht.find((b) => b.id === 'mug'); // 4 -> 5 uur (30-11): M03 (het werkbewijs van 150 euro, de simulatie spaart er nu voor) staat door de diepte-stappen van H1 en H2 (29-11) op 4,2 uur in plaats van 2 uur; de auto volgt direct na M03 (4,6 uur)
+    assert.ok(auto && auto.uur <= 5, `eerste auto na ${auto && auto.uur} uur`);
     const perceel = m.gekocht.find((b) => b.id === 'perceel1'); assert.ok(perceel && perceel.uur <= 40, `eerste perceel na ${perceel && perceel.uur} uur`);
     assert.ok(m.timeline.every((x) => x.geld >= 0), 'het saldo gaat nergens onder nul');
   });
