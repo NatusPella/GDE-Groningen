@@ -3,6 +3,7 @@
 //   node scripts/pad_extra_test.mjs
 import { PAD_MAPS, PAD_BUTTONS, padSlotFor } from '../game/js/controls.js';
 import { padCan } from '../game/js/padscreens.js';
+import { SETTLE_MS } from '../game/js/controlsituation.js';
 
 let fails = 0, n = 0;
 const ok = (c, name, extra) => { n++; if (!c) { fails++; console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
@@ -117,7 +118,9 @@ const zet = (patch) => {
   world.player.inVehicle = null;
   Object.assign(world, patch);
   hengelRij = null;
+  // een nieuwe situatie telt pas na SETTLE_MS (controlsituation.js, ontdendering van 29-11): geef hem de tijd
   frame(2);
+  frame(Math.ceil(SETTLE_MS / 16) + 2);
   ok(threw === null, `geen uitzondering in de pollronde (${ctx()})`, threw && String(threw));
 };
 
