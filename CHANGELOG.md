@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-11-30
+
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.
 - Radiowiel: het wiel en de hint volgen het designsysteem (leesbare lettergrootte, vlakke achtergrond, een hint zonder eindeloze beweging). Samen spelen: lokaal per speler.
 - Nieuwe themesong, menumuziek en acht radionummers: de themesong is Moi Grunn (stoere instrumentale versie), het menu heeft een naadloze ambient-lus, en de radio krijgt de Hete Eierbal Polka, Eierbal Express, Er gaat niks boven (feestversie), Tegenwind en Groninger Storm (elk met een tweede versie waar die er is). Tokkie Beats, Wierde Radio, Nachtjazz Radio, Nachtstreek en Veenvuur FM hebben er nummers bij, en Radio Noordkust is nu open. Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.
