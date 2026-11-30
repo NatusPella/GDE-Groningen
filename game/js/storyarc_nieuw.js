@@ -387,7 +387,7 @@ export const STEPS = [
   // Hogeland en Veenkoloniën (29-11, #1382): negen bijfiguren van het gebied, elk met introductie door iemand die de speler kent. Toegevoegde activiteiten zonder beloning, met migratie (mootAfter); stil tot de stemronde (docs/verhaal/TTS-NIEUW-29-11-hogeland.md).
   A('h5-ypie', 'romp', 'Een buurman die al melkt', { type: 'reis', to: 'het erf naast hoeve Zeldenrust', at: [53.3951, 6.5372], r: 250, scene: 'h5-ypie' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-ypie'],
     lead: ['A', "Tante Aaltje belde: buurman Ypie Boekema melkt al een week mee op Zeldenrust. Niemand heeft het gevraagd. Even langs, met een emmer."] }),
-  A('h5-weer', 'romp', 'De weerboer van Usquert', { type: 'reis', to: 'het erf van Foppe bij Usquert', at: [53.4012, 6.6105], r: 250, scene: 'h5-weer' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-weer'],
+  A('h5-weer', 'romp', 'De weerboer van Usquert', { type: 'reis', to: 'het erf van Foppe bij Usquert', at: [53.40106, 6.6105], r: 250, scene: 'h5-weer' }, { built: true, added: true, mootAfter: 'M10', mootNot: OUD_VOOR, scenes: ['h5-weer'],
     lead: ['T', "Ypie zegt dat Foppe in Usquert weet wanneer het hooi droog is. Hij antwoordt alleen in weer, zegt hij. Ik neem een paraplu mee."] }),
   M('M10', 'romp', 'Een trekker-limo op de wierde', 'wierde', { built: true, reward: 900, unlocks: 'jelle', loopbanen: ['landbouw'],
     // the sloot scene (M10.3) is a stage of the mission itself; the talk in the car after it (M10.4) is a banter exchange
@@ -431,7 +431,7 @@ export const STEPS = [
   A('D2', 'romp', 'Dries ligt op de bank', { type: 'reis', to: 'de bushalte in Winsum', at: [53.33306, 6.51619], r: 400, scene: 'D2' }, { built: true, mootAfter: 'M11', added: true, scenes: ['D2'], unlocks: 'vervoer',
     lead: ['A', 'De centrale belde: de bus van Dries staat klaar bij de halte in Winsum. Ik doe het rooster, jij stuurt.'] }),
   A('h7-wijziging', 'romp', 'Een tijdelijke wijziging', { type: 'reis', to: 'de bushalte in Winsum', at: [53.33306, 6.51619], r: 400, scene: 'h7-wijziging' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-wijziging'], lead: ['A', 'Er hangt een geel bord bij de halte in Winsum: een wijziging van de dienstregeling. Even kijken wie dat heeft opgehangen.'] }),
-  A('h7-toren', 'romp', 'Een boete voor een toren', { type: 'reis', to: 'de scheve toren van Bedum', at: [53.3, 6.601], r: 250, scene: 'h7-toren' }, { built: true, added: true, mootAfter: 'M11', scenes: ['h7-toren'],
+  A('h7-toren', 'romp', 'Een boete voor een toren', { type: 'reis', to: 'de scheve toren van Bedum', at: [53.29986, 6.60112], r: 250, scene: 'h7-toren' }, { built: true, added: true, mootAfter: 'M11', scenes: ['h7-toren'],
     lead: ['A', "Harmke uit Baflo hoorde dat de toren van Bedum een boete heeft gekregen. De toren. Ik wil het formulier zien."] }),
   A('D3', 'romp', 'Een stoptrein met Jochem', { type: 'reis', to: 'perron 1 van Station Groningen', at: [53.21113, 6.56436], r: 250, scene: 'D3' }, { built: true, mootAfter: 'M11', added: true, scenes: ['D3'],
     lead: ['A', 'De stationschef zoekt een invaller voor de trein. Perron 1. Ik ga mee als conducteur.'] }),
