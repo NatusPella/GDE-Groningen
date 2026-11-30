@@ -701,6 +701,15 @@ function cleanup(aborted) {
   }
 }
 
+// Wat de verhaalstap doet als startHeliRun nog niet gelukt is (#1033): wachten tot er echt gevlogen wordt,
+// behalve als de run hier nooit kan starten (geen helidek op de kaart): dan na 'waited' > 10 s doorgaan.
+// Een bezet dek, duif, filmpje of intro is tijdelijk: de stap telt dan niet als gelukt zonder vlucht.
+export function heliStartVerdict(started, waited, w = world) {
+  if (started) return 'bezig';
+  const kan = !!(w && runPads(w).umcg);
+  return !kan && waited > 10 ? 'sla-over' : 'wacht';
+}
+
 export function abortHeliRun() {
   if (!run) return false;
   cleanup(true);

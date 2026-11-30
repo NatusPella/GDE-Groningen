@@ -28,7 +28,7 @@ import { KEI_ROUTE, KEI_CHECKPOINTS } from './keiroute.js';
 import { createRace, updateRace, raceStandings, disposeRace, updateRetiredRacers } from './racers.js';
 import { ensureBoatValid } from './vehicle/boatspots.js';
 import { TOUR_BOAT, rondvaartWaypoints, rondvaartBerth, startRondvaart, updateRondvaart, stopRondvaart, rondvaartStatus, rondvaartTip, rondvaartOutro, playRondvaartBoarding, routeAt, ROUTE_LENGTH } from './rondvaartchase.js';
-import { startHeliRun, isHeliRunActive, abortHeliRun, getHeliSpotsForRender } from './helirun.js';
+import { startHeliRun, heliStartVerdict, isHeliRunActive, abortHeliRun, getHeliSpotsForRender } from './helirun.js';
 import { createSearchlight } from './searchlight.js';
 import { sweepAngle, inBeam, stepExposure } from './searchlightlogic.js';
 import { helipadById } from './heliflight.js';
@@ -2928,7 +2928,7 @@ function updateHeliStage(dt, world, def, st, S) {
   if (p.inVehicle && !p.inVehicle.storyDemo) { hint(world, rooster ? 'Uitstappen: Dokter Dijkstra wacht bij de heli.' : 'Uitstappen: Rotor Roelf wacht bij zijn heli.'); return; }
   if (S.target && dist(p.x, p.y, S.target.x, S.target.y) > 30) { hint(world, st.hint || 'Naar het helidek van Rotor Roelf, op Eelde.'); return; }
   S.started = startHeliRun({ variant: st.variant, actor: p, onFinish: (res) => { S.result = res; } });
-  if (!S.started && S.t > 10) { world.addMessage(rooster ? 'Dijkstra vliegt zelf. Hij brengt de aktetas.' : 'Rotor Roelf vliegt zelf. Dijkstra brengt de Eierbal.', 4); nextStage(world, def); }
+  if (heliStartVerdict(S.started, S.t, world) === 'sla-over') { world.addMessage(rooster ? 'Dijkstra vliegt zelf. Hij brengt de aktetas.' : 'Rotor Roelf vliegt zelf. Dijkstra brengt de Eierbal.', 4); nextStage(world, def); }
 }
 
 // --- M14 De dijk: de straatrace als wedstrijd tegen elkaar (#443) -----------------
