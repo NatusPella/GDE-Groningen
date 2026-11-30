@@ -525,6 +525,7 @@ S['h3-fiets'] = {
 
 // Floris Veltman, voorzitter van de borrelcommissie: een vergadertafel op de stoep, een agenda voor een borrel.
 S['h3-borrel'] = {
+  closeGap: 1.25, // het beeld voor het slotbeeld duurt langer dan 1,2 s (CS-C14)
   fx: [{ t: 1.0, fx: 'naam', text: 'Floris Veltman, borrelcommissie', dur: 2.8 }],
   place: { at: [53.22348, 6.55808], facing: 20 },
   fit: { radii: [3, 6, 9] },
@@ -591,6 +592,7 @@ S['h3-concierge'] = {
 
 // Mevrouw Wiersma, de buurvrouw met het vergrootglas: een deken in het Noorderplantsoen, twee bakjes friet, een meting in centimeters.
 S['h3-plantsoen'] = {
+  closeGap: 1.25, // het beeld voor het slotbeeld duurt langer dan 1,2 s (CS-C14)
   fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Wiersma, buurvrouw', dur: 2.8 }],
   place: { at: [53.22680, 6.55858], facing: 200 },
   fit: { radii: [3, 6, 9] },
