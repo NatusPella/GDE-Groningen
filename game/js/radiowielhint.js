@@ -22,12 +22,10 @@ const CSS = `
 #radio-hint { position: fixed; left: 50%; bottom: 168px; transform: translateX(-50%); z-index: 640; display: flex; align-items: center; gap: var(--ds-s-2); box-sizing: border-box; padding: var(--ds-s-1) var(--ds-s-3); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard-klein); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-hulp); pointer-events: none; opacity: 0.8; white-space: nowrap; }
 #radio-hint[hidden] { display: none; }
 #radio-hint .ic { width: 18px; height: 18px; flex: none; }
-#radio-hint.rh-groot { bottom: 188px; padding: var(--ds-s-2) var(--ds-s-4); border-width: var(--ds-lijn-zeef); font-size: var(--ds-t-body); font-weight: 800; opacity: 1; background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); animation: rh-puls 1.4s ease-in-out infinite; }
+#radio-hint.rh-groot { bottom: 188px; padding: var(--ds-s-2) var(--ds-s-4); border-width: var(--ds-lijn-zeef); font-size: var(--ds-t-body); font-weight: 800; opacity: 1; background: var(--ds-c-ink-geel); color: var(--ds-c-ink-inkt); }
 #radio-hint.rh-groot .ic { width: 26px; height: 26px; }
 html.touch-play #radio-hint, html.dev-touch #radio-hint { pointer-events: auto; cursor: pointer; min-height: 48px; }
 html.dev-touch #radio-hint { bottom: 120px; }
-@keyframes rh-puls { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
-@media (prefers-reduced-motion: reduce) { #radio-hint.rh-groot { animation: none; } }
 body.hide-hints #radio-hint { display: none; }
 `;
 

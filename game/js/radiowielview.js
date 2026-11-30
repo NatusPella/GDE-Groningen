@@ -23,7 +23,7 @@ export function wheelHtml(m, { footer = '' } = {}) {
     const lab = `${it.label}${it.freq ? ', ' + it.freq : ''}${it.active ? ', speelt nu' : ''}`;
     return `<g class="${cls}" data-pw="${i}" role="button" aria-label="${esc(lab)}"${it.active ? ' aria-current="true"' : ''}>` +
       `<path d="${g.path}"/>` +
-      `<svg class="rw-ic" x="${g.lx - ic / 2}" y="${g.ly - ic - 6}" width="${ic}" height="${ic}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${iconInner(it.icon || 'muziek')}</svg>` +
+      `<svg class="rw-ic" x="${g.lx - ic / 2}" y="${g.ly - ic - 6}" width="${ic}" height="${ic}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${iconInner(it.icon || 'muziek')}</svg>` + // ds3-uitzondering: het Phosphor-pad komt uit icons.js, de plek volgt de wielgeometrie
       `<text class="rw-naam" x="${g.lx}" y="${g.ly + 14}" text-anchor="middle" font-size="${fs}">${esc(naam)}</text>` +
       (it.freq ? `<text class="rw-freq" x="${g.lx}" y="${g.ly + 14 + Math.round(fs * 0.95) + 2}" text-anchor="middle">${esc(it.freq)}</text>` : '') +
       '</g>';
@@ -34,5 +34,5 @@ export function wheelHtml(m, { footer = '' } = {}) {
   const midden = `<div class="rw-midden" aria-live="polite"><b class="rw-titel">${esc(clip(c.title, 22))}</b>` +
     (c.line1 ? `<span class="rw-l1">${esc(clip(c.line1, 34))}</span>` : '') +
     (c.line2 ? `<span class="rw-l2">${esc(clip(c.line2, 52))}</span>` : '') + '</div>';
-  return `<div class="rw-wrap"><svg class="rw-svg" viewBox="0 0 ${VIEW} ${VIEW}" role="group" aria-label="Radiowiel">${vakken}</svg>${midden}</div>${footer}`;
+  return `<div class="rw-wrap"><svg class="rw-svg" viewBox="0 0 ${VIEW} ${VIEW}" role="group" aria-label="Radiowiel">${vakken}</svg>${midden}</div>${footer}`; // ds3-uitzondering: de vakken van het wiel zijn een tekening van sectoren (data), geen icoon
 }

@@ -27,7 +27,7 @@ const CSS = `
 #pad-wiel .pw-rij .pw-naam { flex: 1; }
 #pad-wiel .pw-rij .pw-sub { font-size: var(--ds-t-hulp); }
 /* het radiowiel (30-11): een cirkel over het spel, het spel loopt door. Vakken zijn SVG-groepen, het midden een div. */
-#radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; background: radial-gradient(circle at center, color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent) 0, color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent) 100%); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+#radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 40%, transparent); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none; }
 #radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
 #radio-wiel .rw-wrap { position: relative; width: min(600px, 80vh, 94vw); aspect-ratio: 1; }
 #radio-wiel .rw-svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -43,8 +43,8 @@ const CSS = `
 #radio-wiel .rw-ic { pointer-events: none; }
 #radio-wiel .rw-midden { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; padding: 4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); pointer-events: none; overflow: hidden; }
 #radio-wiel .rw-titel { font-family: var(--ds-font-zeef-kop); font-size: clamp(16px, 3.6vmin, 26px); line-height: 1.1; }
-#radio-wiel .rw-l1 { font-size: clamp(12px, 2.2vmin, 15px); opacity: 0.85; }
-#radio-wiel .rw-l2 { font-size: clamp(12px, 2.4vmin, 16px); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#radio-wiel .rw-l1 { font-size: clamp(13px, 2.2vmin, 15px); opacity: 0.85; }
+#radio-wiel .rw-l2 { font-size: clamp(13px, 2.4vmin, 16px); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #radio-wiel .rw-voet { padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-size: var(--ds-t-hulp); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: center; align-items: center; }
 `;
 
