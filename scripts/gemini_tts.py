@@ -53,6 +53,8 @@ AUDIO_TPS, PRICE = 25, {'gemini-3.8-flash-tts': 9.0, 'gemini-3.8-flash-lite-tts'
 SAMPLE_RATE = 24000
 BYTES_PER_SECOND = SAMPLE_RATE * 2  # 16-bit mono
 CURRENT = MODEL
+# the model that really voiced the last clip of this thread: a Flash fallback on a 429 is for that clip only and must not change CURRENT (ADR 0019)
+_USED = threading.local()
 # same as tts_cast.mjs TTS_LANG; a clip logged with another lang is re-recorded
 LANG = 'gro'
 # The gateway does its own rate limiting; 0 turns the local pause off.
@@ -192,6 +194,7 @@ def speak(voice, text, style):
 def _speak_openrouter(voice, text, style):
     """OpenRouter route with Lite→Flash fallback on 429 (owner's decision 29-11)."""
     global CURRENT, _SPENT
+    _USED.model = None
     # Try lite first
     lite_model = 'google/gemini-3.8-flash-lite-tts'
     flash_model = 'google/gemini-3.8-flash-tts'
@@ -211,7 +214,7 @@ def _speak_openrouter(voice, text, style):
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 pcm = r.read()
-                CURRENT = model  # Record which model succeeded
+                _USED.model = model  # this clip only; the next clip starts at Lite again
                 # Estimate cost based on duration
                 _SPENT += len(pcm) / BYTES_PER_SECOND * AUDIO_TPS / 1e6 * PRICE.get(model.replace('google/', ''), 6.0)
                 return pcm
@@ -258,7 +261,10 @@ def save_log(folder, log):
 
 
 def logged(l, src, style, post):
-    entry = {'src': src, 'model': CURRENT, 'via': PROVIDER, 'lang': l.get('lang', LANG), 'voice': l['voice'], 'input': say_of(l), 'style': style, 'post': post, 'date': datetime.date.today().isoformat()}
+    # a dialect fallback was voiced as written, so it is logged as 'nl' (not as Gronings): the clip stays visible as 'nog te doen' and is re-recorded
+    spoken = say_of(l)   # first: this is what sets the fallback marker
+    lang = 'nl' if l.get('_dialect_fallback') else l.get('lang', LANG)
+    entry = {'src': src, 'model': getattr(_USED, 'model', None) or CURRENT, 'via': PROVIDER, 'lang': lang, 'voice': l['voice'], 'input': spoken, 'style': style, 'post': post, 'date': datetime.date.today().isoformat()}
     # Mark dialect fallback clips for later re-recording with proper Gronings
     if l.get('_dialect_fallback'):
         entry['dialect-nog-te-doen'] = 'standaard-Nederlands ingesproken'
