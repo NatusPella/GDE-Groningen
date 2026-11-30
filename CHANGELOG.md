@@ -10,7 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Overslaan: de bevestiging bij het overslaan van een missie toont de toets O als toetsplaatje (volgt herbinden en controller).
-- Verhaalfilms: Joost Ensing en Hilbrand krijgen een naamkaart bij hun eerste scène; de scènes bij het erf van Foppe, het loonbedrijf en café De Wierde spelen op een vrije plek bij een weg, en de kermisexploitant bij de botsauto's is een bijfiguur (kleiner scenepakket). Samen spelen: lokaal per speler, niets over het net of in een save.
+- Verhaalfilms: Joost Ensing en Hilbrand krijgen een naamkaart bij hun eerste scène; de scènes bij het erf van Foppe, het loonbedrijf en café De Wierde spelen op een vrije plek bij een weg. Samen spelen: scènes zijn lokaal per speler; alleen de maximale grootte van het scenepakket naar gasten gaat van 32.000 naar 35.200 tekens.
 - Controller: wisselen tussen minigames (klokken, pannenkoeken, vliegschool) geeft direct de indeling van het nieuwe spel.
 
 ## [0.67.0] - 2026-11-30
