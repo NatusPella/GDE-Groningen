@@ -37,6 +37,12 @@ const cross = (c, s) => {
   return false;
 };
 
+// de rood-witte slagboom van het issue: op de kaart staat er geen (handmatig gecontroleerd 30-11: alleen paaltjes binnen 70 m) en de dichtgezette wegen van
+// roadclosures.js); wie er in beeld een ziet moet dus uit de scene zelf of een andere laag komen. Zo blijft dit meetbaar als de kaart verandert.
+import { closureBars } from '../game/js/roadclosures.js';
+const nearBars = closureBars().filter((b) => Math.hypot(b.x - START.x, b.y - START.y) < 40);
+ok(nearBars.length === 0, 'geen dichtgezette weg (afzetting) binnen 40 m van de scene', nearBars.map((b) => b.id).join(','));
+
 const data = await loadUnits();
 const u = [...data.units, ...data.kaleUnits].find((x) => x.id === 'M01.intro');
 ok(u && u.scene, 'M01.intro is geladen');
