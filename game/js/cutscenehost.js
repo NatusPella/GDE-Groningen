@@ -50,6 +50,7 @@ import { adoptSetLight } from './setlights.js';
 import { getSettings } from './settings.js';
 import { cutPakket, cutHostId, cutHostStart, cutHostEnd, cutHostTik, cutGastTik, cutsceneScene, cutsceneVerdeling, acteurRol, cutSpoor } from './coopcut.js';
 
+import { devWarn } from './devwarn.js';
 const STEL = { tempo: setCinematicRate, tijd: setCinematicTime };
 
 // Licht per shot (#1323, shotlight.js): world.lightMood krijgt het licht van het huidige shot bovenop een eventuele andere stemming
@@ -132,7 +133,7 @@ function heroScene(w) {
   try {
     if (!color) color = heroLookProvider ? heroLookProvider().color : null;
     if (!look) look = storedLookOf('hero', 'auto') || null;
-  } catch (e) { /* zonder opslag de fabriekslak */ }
+  } catch (e) { /* zonder opslag de fabriekslak */ devWarn('cutscenehost', e); }
   return { heroColor: color, look };
 }
 function vehicleModel(src, hero = null) {

@@ -25,6 +25,7 @@ import { roofAt } from './camerapath.js';
 import { treeBlocksPoint } from './greenery.js';
 import * as P from './ritpad.js';
 
+import { devWarn } from './devwarn.js';
 let lopend = null;
 export const isRit3dActive = () => !!lopend;
 
@@ -184,7 +185,7 @@ function bouwBus(world, optie) {
     prewarm: plan.kort ? [pad.at(0), pad.at(pad.len)] : [pad.at(0), pad.at(pad.len - plan.dcM), pad.at(pad.len)],
     begin(w) {
       const q = baan(0);
-      try { const rp = []; for (let s = 0; s <= pad.len; s += 250) { const a = pad.at(s); rp.push([a.x, a.y]); } if (w.map && w.map.warmRoute) w.map.warmRoute(rp); } catch (e) { /* vooruitladen is een hulpmiddel */ }
+      try { const rp = []; for (let s = 0; s <= pad.len; s += 250) { const a = pad.at(s); rp.push([a.x, a.y]); } if (w.map && w.map.warmRoute) w.map.warmRoute(rp); } catch (e) { /* vooruitladen is een hulpmiddel */ devWarn('reisrit3d', e); }
       v = new Vehicle(q.x, q.y, q.a, { ...MIDIBUS_MODEL });
       Object.assign(v, { road: null, plan: [], driver: 'cine', cineTemp: true, missionCar: true, ghost: true, z: zHoogte(w.map, q.x, q.y) });
       w.vehicles.push(v);

@@ -10,6 +10,7 @@
 // niets over het net. Pure logica; de opslag komt van buiten (een test geeft een geheugenopslag). Test: scripts/policetips_test.mjs.
 import { KEYS } from './storagekeys.js';
 
+import { devWarn } from './devwarn.js';
 export const TIP_SEEN_S = 6; // zo lang moet een uitlegregel in beeld staan voor hij als gezien telt
 export const TIPS = Object.freeze({
   voet: 'politie-uitleg-voet',          // "Pak een bak en smeer hem" (te voet)
@@ -32,7 +33,7 @@ function lees() {
 }
 export const localStore = Object.freeze({
   gezien: (id) => lees().has(id),
-  zet: (id) => { try { const s = lees(); s.add(id); localStorage.setItem(KEYS.uitlegNietMeer, JSON.stringify([...s])); } catch (e) { /* geen opslag is geen ramp */ } },
+  zet: (id) => { try { const s = lees(); s.add(id); localStorage.setItem(KEYS.uitlegNietMeer, JSON.stringify([...s])); } catch (e) { /* geen opslag is geen ramp */ devWarn('policetips', e); } },
 });
 
 // De uitleg als tekst, of '' als de speler hem al gezien heeft.

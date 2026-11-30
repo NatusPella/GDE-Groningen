@@ -17,6 +17,7 @@ import { isInWater } from './util.js';
 import * as VB from './vehicle_balloon.js';
 import { driftHeading, BALLOON_MODEL } from './balloonflight.js';
 
+import { devWarn } from './devwarn.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
 export const DESPAWN_R = 1100;   // m: een lege mand op de grond verdwijnt weer
 export const PROMPT_R = 14;      // m: vanaf hier toont het spel "E: Ballon"
@@ -251,7 +252,7 @@ export function stopBalloonRide(w, { force = false } = {}) {
   const p = hoofdspeler(w);
   const map = w.map;
   let sp = { x: c.x + 2.6, y: c.y + 0.6 };
-  if (map && map.openSpotNear) { try { const o = map.openSpotNear(sp.x, sp.y); if (o && Number.isFinite(o.x)) sp = o; } catch { /* de eerste plek blijft */ } }
+  if (map && map.openSpotNear) { try { const o = map.openSpotNear(sp.x, sp.y); if (o && Number.isFinite(o.x)) sp = o; } catch (e) { /* de eerste plek blijft */ devWarn('balloonride', e); } }
   if (p) { p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.z = 0; p.vz = 0; p.gz = groundAt(w, sp.x, sp.y); p.inVehicle = null; }
   const comp = w.companion;
   if (comp) { comp.x = sp.x + 1.1; comp.y = sp.y + 0.4; comp.vx = 0; comp.vy = 0; comp.z = 0; comp.gz = p ? p.gz : 0; }

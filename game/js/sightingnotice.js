@@ -16,6 +16,7 @@
 import { enqueueNotice } from './notifyqueue.js';
 import { isOverlayHeld } from './overlayhold.js';
 
+import { devWarn } from './devwarn.js';
 // kind -> kick: the small heading (Dutch, shown to the player); group: de-duplication group; keep: a first time that must not expire when
 // the row is long or the player is busy for a while.
 export const SIGHTING_KINDS = Object.freeze({
@@ -125,7 +126,7 @@ function display(m, more) {
   else el.classList.add('on');
   clearTimeout(hideT);
   hideT = setTimeout(hide, dur * 1000 + 100);
-  if (els.speak) { try { els.speak(sightingSpeech(m)); } catch (e) { /* no screen reader is no disaster */ } }
+  if (els.speak) { try { els.speak(sightingSpeech(m)); } catch (e) { /* no screen reader is no disaster */ devWarn('sightingnotice', e); } }
   return true;
 }
 
@@ -136,7 +137,7 @@ function display(m, more) {
 export function announceSighting(inv, opt = {}) {
   const m = makeSighting(inv);
   if (!m) return 'invalid';
-  const call = (fn, ...a) => { if (typeof fn === 'function') { try { fn(...a); } catch (e) { /* the source cleans up itself */ } } };
+  const call = (fn, ...a) => { if (typeof fn === 'function') { try { fn(...a); } catch (e) { /* the source cleans up itself */ devWarn('sightingnotice', e); } } };
   if (memory.repeated(m, nowS())) { call(opt.after, false); return 'repeated'; }
   return enqueueNotice('sighted', {
     key: m.key,

@@ -18,6 +18,7 @@ import { tickCutMusic, cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { GMUSIC_VOLUME, musicBusGain } from '../sfx/volume.js';
 import { createGmusicPreloadWindow } from './gmusicpreload.js';
 
+import { devWarn } from '../devwarn.js';
 const GMUSIC_MANIFEST_URL = './audio/gmusic/manifest.json';
 const GMUSIC_DUCK_VOLUME = 0.5;
 const GMUSIC_JINGLES = {
@@ -95,7 +96,7 @@ function endSwitchFade() {
   switchFade.abort();
   const old = switchOldEl;
   switchOldEl = null;
-  if (old && old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { /* al weg */ } }
+  if (old && old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } }
   setElGain(gmusicCurrentEl, 1);
 }
 function switchChannelNow() {
@@ -110,7 +111,7 @@ function switchChannelNow() {
   gmusicCurrentEl = el;
   gmusicAnnounceOnPlay = true;
   gmusicRetryAt = 0;
-  try { el.currentTime = 0; } catch (e) { /* not seekable yet */ }
+  try { el.currentTime = 0; } catch (e) { /* not seekable yet */ devWarn('radio', e); }
   if (fade) {
     switchOldEl = prev;
     setElGain(el, 0);
@@ -307,7 +308,7 @@ function wireGmusicEl(el) {
 function discardGmusicEl(el) {
   if (!el || !el.gmusicNode) return;
   try { el.gmusicNode.disconnect(); } catch (e) { /* al los */ }
-  try { if (el.gmusicGain) el.gmusicGain.disconnect(); } catch (e) { /* al los */ }
+  try { if (el.gmusicGain) el.gmusicGain.disconnect(); } catch (e) { /* al los */ devWarn('radio', e); }
   el.gmusicNode = null;
   el.gmusicGain = null;
 }

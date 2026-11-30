@@ -19,6 +19,7 @@ import { makeGoalLog, addGoal, createGoalHud } from './footballhud.js';
 import { quality, withMotion, lodLevel, updatesNow } from './footballquality.js';
 import { makeRng } from './minigamekit.js';
 
+import { devWarn } from './devwarn.js';
 const VROUW = new Set(['Wietske', 'Grietje', 'Fenna', 'Marrit']);
 export const FALLBACK_AD_NAMES = ['Delfstof Noord', 'Wiebelwerk', 'Terp en Kwel', 'Hunebed Hypotheek', 'Kwelder Koffie', 'De Zoute Hap'];   // verzonnen: geen echte merken
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
@@ -51,7 +52,7 @@ function buildOfficial(o, seed) {
       const r = modularHandSocket(mesh, 'R'), l = modularHandSocket(mesh, 'L');
       if (r) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 6).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x111111 })); w.position.set(0.02, 0, 0); r.add(w); }
       if (l) for (const [c, z] of [[0xf6d020, 0.0], [0xd8352a, 0.012]]) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.004), new THREE.MeshBasicMaterial({ color: c })); k.position.set(0.02, 0, z); l.add(k); }
-    } catch (e) { /* de rekwisieten zijn versiering */ }
+    } catch (e) { /* de rekwisieten zijn versiering */ devWarn('footballscene', e); }
   }
   mesh.rotation.order = 'YZX';
   return mesh;

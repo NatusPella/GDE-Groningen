@@ -19,6 +19,7 @@ import { recordHelp, reputationNow } from './reputationlive.js';
 import * as BL from './boerderijlive.js';
 import * as DL from './deliveries.js';
 import { rankView, raiseRank, rankTitle } from './snackrang.js';
+import { devWarn } from './devwarn.js';
 import './snackrankscenes.js';                       // meldt de rangmomenten aan bij de gedeelde haak (rankmoments.js)
 
 export const snackOpen = () => branchOpen('snack');
@@ -49,7 +50,7 @@ export function checkRank(w, S = L.snackState()) {
   if (!r) return null;
   L.markeer();
   if (w && typeof w.addMessage === 'function') w.addMessage(`Snackwagen: rang ${r.naar}, ${rankTitle(r.naar)}`, 5, { kind: 'prestatie', kicker: 'Snackwagen', key: 'snack-rang' });
-  try { rankSend({ vak: 'horeca', van: r.van, naar: r.naar }); } catch (e) { /* het moment is bonus: de rang staat al */ }
+  try { rankSend({ vak: 'horeca', van: r.van, naar: r.naar }); } catch (e) { /* het moment is bonus: de rang staat al */ devWarn('snacklive', e); }
   return r;
 }
 L.setSnackAfterTick((w, S) => { syncRecipes(w, S); checkRank(w, S); });

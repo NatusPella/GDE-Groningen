@@ -37,6 +37,7 @@ import { plantGeometrie, plantMateriaal, plantLayout, stoppelGeometrie, voorGeom
 import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
 
+import { devWarn } from './devwarn.js';
 export const SPAWN_R = 230;            // zo dichtbij worden erf, machines en velden gebouwd
 export const DESPAWN_R = 330;          // zo ver weg gaan ze weer weg
 export const KOPPEL_R = 6.5;           // m van het koppelpunt van de trekker tot het werktuig
@@ -427,7 +428,7 @@ export function veldNatOpRijen(map, pos) {
     }
   } catch (e) { /* geen waterlaag: dan is het droog */ }
   // een smalle sloot langs of tussen de rijen (de bemonstering hierboven mist hem): exact tegen het hele veld, ook voor een plek uit een oude save
-  try { if (fieldConflicts(map, pos, pos.a).water > 0) return true; } catch (e) { /* geen waterlaag */ }
+  try { if (fieldConflicts(map, pos, pos.a).water > 0) return true; } catch (e) { /* geen waterlaag */ devWarn('boerderijwereld', e); }
   return false;
 }
 export function _herkeurVeld(w, id, pos) {

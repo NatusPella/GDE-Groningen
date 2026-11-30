@@ -22,6 +22,7 @@ import { STATIONS } from './atcdata.js';
 import { createAtc, observe, nextEntry, commit } from './atcflow.js';
 import { buildContext } from './atccontext.js';
 
+import { devWarn } from './devwarn.js';
 const TICK = 0.25;       // s of game time between two looks
 const WORDS_PER_S = 2.4;
 
@@ -106,7 +107,7 @@ function speak(w, e) {
   try {
     const s = subtitle();
     if (s) { s.show(l.speaker, l.text); subUntil = w.time + Math.max(2, dur + 0.4); }
-  } catch (err) { /* a missing DOM (test run) is no reason to stop the flight */ }
+  } catch (err) { /* a missing DOM (test run) is no reason to stop the flight */ devWarn('atc', err); }
 }
 
 export const atcState = () => st;

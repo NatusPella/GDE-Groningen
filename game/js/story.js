@@ -101,6 +101,7 @@ import { isLastMissionOfDay } from './calendar.js';
 import { DAY_CLOSE_FLAG } from './missionduo.js';
 import { hoofdspeler } from './players.js';
 
+import { devWarn } from './devwarn.js';
 // Rikus' Radio Nachtstreek studio (radiostudio.js, three.js from the CDN) for the
 // recaps and the epilogue; loaded lazily so Node checks can import this file.
 let studioMod = null, sceneMod = null;
@@ -1068,7 +1069,7 @@ function playAfscheid(step, b) {
     },
     onEnd: () => {
       rt.afscheidOn = false;
-      if (set) { try { set.dispose(); } catch (e) { /* opruimen mag nooit falen */ } set = null; }
+      if (set) { try { set.dispose(); } catch (e) { /* opruimen mag nooit falen */ devWarn('story', e); } set = null; }
       b.phase = 'klaar';
     },
     shot: (u, tt) => {

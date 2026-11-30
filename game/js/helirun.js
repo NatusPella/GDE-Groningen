@@ -26,6 +26,7 @@ import { getSettings } from './settings.js';
 import { keyWord, keyName, physicalKey } from './controls.js';
 import { gateWhy } from './playergate.js';
 import { waarschuwVoorStart } from './coopstatus.js';
+import { devWarn } from './devwarn.js';
 const downKey = () => keyWord(getSettings().keyBinds, 'control');
 // De hulp onder de heli-HUD met glyphs (#151, ui-taal.md:77: nooit een toets als tekst). Een
 // keycap met data-gk laat glyphs.js de knop van de controller zien zodra die in de hand ligt;
@@ -641,7 +642,7 @@ function cleanup(aborted) {
   try {
     for (const o of [r.rings, r.beacon, r.zone, r.hanger]) if (o) scene.remove(o);
     // de lichtzuil, de landingsring en de lier (touw en Tammo) zijn per run gebouwd; de ringen delen RING_GEO en RING_MATS en blijven (#1065)
-    for (const o of [r.beacon, r.zone, r.hanger]) if (o) { try { disposeObject(o); } catch (e) { /* een kapot object houdt de opruiming niet tegen */ } }
+    for (const o of [r.beacon, r.zone, r.hanger]) if (o) { try { disposeObject(o); } catch (e) { /* een kapot object houdt de opruiming niet tegen */ devWarn('helirun', e); } }
     const bi = w.balloons.indexOf(r.b);
     if (bi >= 0) {
       if (r.result && r.result.success) { r.b.scripted = false; r.b.phase = 'float'; r.b.targetZ = r.b.z; r.b.drift = P.BALLOON_SPEED; }
