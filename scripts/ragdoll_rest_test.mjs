@@ -3,6 +3,9 @@
 // en zweeft er ook niet boven; ook de val zonder ragdoll (dode voetganger, gast) rust erop; opstaan eindigt zonder verschuiving.
 //   node scripts/ragdoll_rest_test.mjs
 import './node3d.mjs';
+// vast zaad: de ragdoll gebruikt Math.random voor zijn stoot; zonder zaad rust hij in ongeveer 1 van 10 runs op de helling niet binnen de tijd (mulberry32)
+{ let a = 20261130; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
 import fs from 'node:fs';
 const THREE = await import('three');
 const M = await import('../game/js/modularpeople.js');

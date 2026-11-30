@@ -5,7 +5,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 // stilligt meten we het laagste hoekpunt van het echte, beklede model boven de ondergrond eronder en schuiven het zo dat het erop rust.
 // Eén keer per lichaam (niet per frame): zo'n meting loopt over alle hoekpunten van het gebouwde model.
 
-const CELL = 0.05;         // m: de ondergrond wordt per cel van 5 cm gevraagd (een lichaam beslaat enkele honderden cellen)
+const CELL = 0.01;         // m: de ondergrond wordt per cel van 5 cm gevraagd (een lichaam beslaat enkele honderden cellen)
 const REST_GAP = 0.005;    // m: zo ver boven de ondergrond blijft het laagste punt hangen
 const MAX_UP = 0.45, MAX_DOWN = 0.12;
 const _v = new THREE.Vector3();
