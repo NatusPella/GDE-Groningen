@@ -22,6 +22,7 @@ export const BESTUUR_TEKST = {
   in: 'Je rijdt. Met {E} stap je uit als het voertuig bijna stilstaat.',
   uit: 'Stap uit als het voertuig bijna stilstaat.',
   slot: 'Dat slot zit dicht.',
+  vast: 'Deze fiets staat vast, probeer een andere.',
   vlieg: 'Een helikopter of vliegtuig besturen kan alleen in je eigen spel.',
   ballon: 'In een ballon zit je als gast mee; de brander bedient wie het spel opende.',
   gedeeld: 'Deze is van een ander en wordt niet gedeeld.',
@@ -40,7 +41,7 @@ export const TREK_TEKST = {
 export const TE_VER_S = 4; // s buiten het bereik van de wereld voor de host de gast bij de groep zet
 
 // De haken (main.js en coopnet.js zetten ze; tests zetten nepversies):
-//  vind(x, y, voertuigen) -> voertuig of null (vehicle.js findEnterableVehicle); vindProp(x, y) -> { prop, dist } of null; rijProp(world, prop) -> voertuig
+//  vind(x, y, voertuigen) -> voertuig of null (vehicle.js findEnterableVehicle); vindProp(x, y) -> { prop, dist } of null; rijProp(world, prop, x, y) -> voertuig (de buurfiets als prop niet te claimen is)
 //  enter(lichaam, v, world) en exit(lichaam, map, world) (player.js enterVehicle en exitVehicle op het lichaam van de gast); drive(lichaam, dt, invoer, map, world)
 //  stap(lichaam, v, map, uit) -> true als de gast naast de deur van zijn stoel staat (player.js stapNaastDeur)
 //  misdaad(world, slot, soort) (crime.js reportCrime met de gast als dader)
@@ -156,8 +157,8 @@ export function bestuurInstappen(world, slot) {
   const pr = haken.vindProp ? haken.vindProp(l.x, l.y) : null; // een fiets of scooter die tegen een muur staat
   if (pr && (!v || pr.dist < Math.hypot(v.x - l.x, v.y - l.y) - (v.halfLen || 0))) {
     if (pr.prop.locked) { stoot(world, slot, BESTUUR_TEKST.slot); return { gedaan: true }; }
-    v = haken.rijProp ? haken.rijProp(world, pr.prop) : null;
-    if (!v) return { gedaan: true };
+    v = haken.rijProp ? haken.rijProp(world, pr.prop, l.x, l.y) : null; // #1018: een fiets die niet te claimen is, valt terug op de buurfiets (rideFirstFree)
+    if (!v) { stoot(world, slot, BESTUUR_TEKST.vast); return { gedaan: true }; }
   }
   if (!v) {
     const vlieg = haken.vind(l.x, l.y, alle.filter((q) => (q.isHeli || q.isPlane) && !q.driver));

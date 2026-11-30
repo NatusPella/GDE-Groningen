@@ -422,6 +422,23 @@ t('over het net: E van de gast bij een passagiersdeur komt als begrensd trekberi
   B.zetBestuurHaken({ trekUit: null });
 });
 
+t('een gast pakt een rekfiets: de haak krijgt zijn plek voor de buurfiets, en een fiets die vast staat geeft een melding (#1018)', () => {
+  meldingen.length = 0; ingevoerd = [];
+  const prop = { kind: 'bike', x: 40, y: 40, locked: false };
+  let kreeg = null;
+  const fiets = auto(21, 40, 40, { isBike: true });
+  B.zetBestuurHaken({ ...haken(), vindProp: () => ({ prop, dist: 0.8 }), rijProp: (w, p, x, y) => { kreeg = [p, x, y]; return fiets; } });
+  const w = mkWorld(); w.coopFigures[1].x = 40.5; w.coopFigures[1].y = 40.5;
+  B.bestuurGebruik(w, 1);
+  assert.deepEqual(kreeg, [prop, 40.5, 40.5], 'rijProp krijgt de plek van de gast (rideFirstFree zoekt daar de buurfiets)');
+  assert.deepEqual(ingevoerd, [21], 'de gast zit op de fiets');
+  meldingen.length = 0;
+  B.zetBestuurHaken({ ...haken(), vindProp: () => ({ prop, dist: 0.8 }), rijProp: () => null });
+  const w2 = mkWorld(); w2.coopFigures[1].x = 40.5; w2.coopFigures[1].y = 40.5;
+  assert.equal(B.bestuurGebruik(w2, 1).gedaan, true);
+  assert.ok(meldingen.some(([s, m]) => s === 1 && /staat vast/.test(m)), 'de gast hoort waarom er niets gebeurt: ' + JSON.stringify(meldingen));
+});
+
 t('formaat: PROTO en CODEC_VERSION zijn niet veranderd', () => {
   assert.equal(PROTO, 2); assert.equal(CODEC_VERSION, 2);
 });
