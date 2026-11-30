@@ -10,7 +10,7 @@ import { createCutMix, THEME_CUE } from './sfx/cutmix.js';
 // isThemeActive() to end. The benchmark trailer plays it too and rewinds it
 // for the real start (stopTheme).
 
-const SRC = './audio/theme/miles_past_the_city_square.mp3';
+const SRC = './audio/theme/moi_grunn_thema.mp3';
 const MUTE_STORAGE_KEY = KEYS.muted;
 const SILENT_MODE = FLAGS.stil;
 

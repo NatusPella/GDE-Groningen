@@ -15,7 +15,7 @@ export const RADIO_KINDS = Object.freeze({
   boer: { label: 'Trekker en landbouwmachine', prefs: ['wierde', 'ruis'] },
   luxe: { label: 'Sportwagen, suv en taxi', prefs: ['nachtjazz', 'nachtstreek'] },
   tokkie: { label: 'Fatbike, step, brommer, motor en opgevoerde auto', prefs: ['tokkie'] },
-  // `soft`: zolang geen voorkeur open is blijft de wereldradio staan (geen G-Music als terugval): Veenvuur FM is nog Binnenkort
+  // `soft`: zolang geen voorkeur open is blijft de wereldradio staan (geen G-Music als terugval): Veenvuur FM bestaat alleen met genoeg metalnummers
   zwaar: { label: 'Vrachtwagen, bestelbus en kluiswagen', prefs: ['veenvuur'], soft: true },
   ov: { label: 'Bus en trein', prefs: ['gmusic'] },
   boot: { label: 'Boot en zeilboot', prefs: ['noordkust', 'nachtstreek'] },
@@ -55,7 +55,7 @@ export function radioKindOf(v) {
   return BY_NAME[name] || 'auto';
 }
 
-// Het besluit voor een soort. `open`: de zenders die nu te kiezen zijn (radiochannels.js openChannels); een geheime of 'binnenkort'-zender
+// Het besluit voor een soort. `open`: de zenders die nu te kiezen zijn (radiochannels.js openChannels); een geheime of niet-bestaande zender
 // staat daar niet in en wordt dus nooit gekozen. `remembered`: wat de speler per soort zelf koos. Geeft { channel, source }:
 // source 'onthouden' (eigen keuze), 'voorkeur' (de tabel), 'terugval' (G-Music), of 'wereld' (de soort laat de wereldradio staan: channel is null).
 export function vehicleChannel(kind, open, remembered = {}) {

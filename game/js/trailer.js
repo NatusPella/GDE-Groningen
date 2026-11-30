@@ -2139,7 +2139,7 @@ function frame(r, dt, realMs) {
 // theme from the first shot after the radio intro, the voice lines, the
 // carbid bang, the ducked stretch, and the thumbnail moment.
 function soundSheet(r) {
-  const sheet = { total: r.total, fps: 1 / STEP, frames: Math.floor(r.total / STEP - 1e-6), themeAt: null, theme: 'audio/theme/miles_past_the_city_square.mp3', voices: [], sfx: [], duck: [], thumbAt: null };
+  const sheet = { total: r.total, fps: 1 / STEP, frames: Math.floor(r.total / STEP - 1e-6), themeAt: null, theme: 'audio/theme/moi_grunn_thema.mp3', voices: [], sfx: [], duck: [], thumbAt: null };
   r.shots.forEach((s, i) => {
     const t0 = r.starts[i], k = s.dur / shotDur(r, s);
     if (sheet.themeAt == null && !s.preTheme) sheet.themeAt = t0;

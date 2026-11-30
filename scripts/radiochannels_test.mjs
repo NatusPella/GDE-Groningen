@@ -1,4 +1,4 @@
-// Radiozenders (21-11, ADR 0046): de zenderdefinities, de pools uit het manifest, 'binnenkort' bij te weinig nummers, de geheime zender,
+// Radiozenders (21-11, ADR 0046): de zenderdefinities, de pools uit het manifest, geen zender bij te weinig nummers (30-11: geen Binnenkort), de geheime zender,
 // de anti-herhaling (geheugen van de laatste N en de minutenregel) en de Samen-regel voor een gedeeld voertuig. Alles in node, zonder
 // audio en zonder beeld; de speelkant (audio/radio.js) en het menu staan als bronchecks onderaan.
 //   node scripts/radiochannels_test.mjs
@@ -54,13 +54,21 @@ ok(!gTracks.some((t) => metalIds.includes(t.id)) && !channelTracks(channelById('
 ok(of('nachtstreek').status === 'open' && of('nachtstreek').tracks >= MIN_POOL, `Nachtstreek (rustig): ${of('nachtstreek').tracks} nummers`);
 ok(of('wierde').status === 'open' && of('wierde').tracks >= MIN_POOL, `Wierde Radio (streek): ${of('wierde').tracks} nummers`);
 ok(of('ruis').status === 'hidden', 'de geheime zender is verborgen zolang hij niet gevonden is');
-ok(of('noordkust').status === 'soon' && of('noordkust').tracks < MIN_POOL, `Radio Noordkust blijft 'binnenkort' (${of('noordkust').tracks} nummers)`);
+ok(of('noordkust').status === 'open' && of('noordkust').tracks >= MIN_POOL, `Radio Noordkust is open met de kustnummers en Tegenwind (${of('noordkust').tracks} nummers)`);
+// Flow Music (30-11): de nieuwe radionummers staan op de zenders waar ze bij horen
+{
+  const inPool = (ch, id) => channelTracks(channelById(ch), tracks).some((t) => t.id === id);
+  ok(inPool('tokkie', 'Eierbal_Express') && inPool('tokkie', 'Er_Gaat_Niks_Boven_Feestversie'), 'Eierbal Express en Er gaat niks boven staan op Tokkie Beats');
+  ok(inPool('wierde', 'Hete_Eierbal_Polka') && inPool('wierde', 'Hete_Eierbal_Polka_Tweede_Versie'), 'de polka staat op Wierde Radio');
+  ok(inPool('nachtjazz', 'Tegenwind') && inPool('nachtstreek', 'Tegenwind_Tweede_Versie') && inPool('noordkust', 'Tegenwind'), 'Tegenwind staat op Nachtjazz Radio, Nachtstreek en Radio Noordkust');
+  ok(inPool('veenvuur', 'Groninger_Storm') && inPool('veenvuur', 'Groninger_Storm_Tweede_Versie') && !inPool('gmusic', 'Groninger_Storm'), 'Groninger Storm staat alleen op Veenvuur FM');
+}
 // Veenvuur FM (22-11): het zendergezicht, de veilige terugval met een lege pool en het openen zodra er genoeg metalnummers zijn
 const vv = channelById('veenvuur');
 ok(vv && vv.face && vv.face.icon === 'doodshoofd' && /^var\(--ds-c-[a-z-]+\)$/.test(vv.face.color), 'Veenvuur FM heeft een zendergezicht (icoon en kleur)');
 ok(vv.lines.length >= 6 && vv.programme.talk.includes('dj') && vv.pool.styles.includes('metal'), 'Veenvuur FM: DJ-regels en de stijl metal');
 const metalTracks = Object.entries(STYLES).filter(([, v]) => v.includes('metal')).length;
-ok(of('veenvuur').status === (metalTracks >= vv.minPool ? 'open' : 'soon') && of('veenvuur').tracks === metalTracks, `Veenvuur FM: ${metalTracks} metalnummers, status ${of('veenvuur').status}`);
+ok(of('veenvuur').status === (metalTracks >= vv.minPool ? 'open' : 'closed') && of('veenvuur').tracks === metalTracks, `Veenvuur FM: ${metalTracks} metalnummers, status ${of('veenvuur').status}`);
 ok(of('veenvuur').icon === 'doodshoofd' && !of('wierde').icon, 'het zendergezicht staat in de lijst; zenders zonder gezicht houden hun weergave');
 {
   const fake = (i) => normalizeTrack({ file: `Metal_Test_${i}.mp3`, stations: ['gmusic'] });
@@ -69,20 +77,21 @@ ok(of('veenvuur').icon === 'doodshoofd' && !of('wierde').icon, 'het zendergezich
   const STY = STYLES;
   for (const t of six) STY[t.id] = ['metal'];
   ok(channelStatus([...base, ...six], { found: [] }).find((s) => s.id === 'veenvuur').status === 'open', 'Veenvuur FM wordt te kiezen zodra er zes metalnummers zijn');
-  ok(channelStatus([...base, ...six.slice(0, 5)], { found: [] }).find((s) => s.id === 'veenvuur').status === 'soon', 'met vijf metalnummers blijft hij Binnenkort');
+  ok(channelStatus([...base, ...six.slice(0, 5)], { found: [] }).find((s) => s.id === 'veenvuur').status === 'closed' && !listChannels([...base, ...six.slice(0, 5)], { found: [] }).some((s) => s.id === 'veenvuur'), 'met vijf metalnummers bestaat hij niet (niet in de lijst)');
   for (const t of six) delete STY[t.id];
 }
 ok(!/(Metallica|Slayer|Iron Maiden|Black Sabbath|Rammstein|Sabaton)/i.test([vv.name, vv.dj, vv.ident, vv.sub, ...vv.lines].join(' ')), 'Veenvuur FM: geen echte band of zender');
 const open0 = openChannels(tracks, { found: [] });
-ok(!open0.includes('noordkust') && !open0.includes('ruis'), 'binnenkort en verborgen zijn niet te kiezen');
-ok(listChannels(tracks, { found: [] }).some((s) => s.id === 'noordkust') && !listChannels(tracks, { found: [] }).some((s) => s.id === 'ruis'), 'de lijst toont binnenkort, nooit een geheime zender die nog niet gevonden is');
+ok(open0.includes('noordkust') && !open0.includes('ruis'), 'verborgen is niet te kiezen, Noordkust wel');
+ok(listChannels(tracks, { found: [] }).every((s) => s.status === 'open') && !listChannels(tracks, { found: [] }).some((s) => s.id === 'ruis'), 'de lijst toont alleen echte zenders, nooit een geheime zender die nog niet gevonden is');
+ok(listChannels(tracks.slice(0, 3), { found: ['ufo'] }).map((s) => s.id).join() === '', 'met te weinig nummers staat er niets in de lijst: geen Binnenkort-regel');
 // stijl bepaalt de pool: volks naar de streekzender, hiphop niet; ballad naar de avond
 const poolWierde = new Set(channelTracks(channelById('wierde'), tracks).map((t) => t.id));
 ok(poolWierde.has('Klompendans_bij_de_Sloot') && poolWierde.has('Zon_en_tractor_goud') && !poolWierde.has('Hart_van_Beton') && !poolWierde.has('Kasseien_bij_Middernacht'), 'volksnummers staan op Wierde Radio, hiphop en ballads niet');
 const poolNight = new Set(channelTracks(channelById('nachtstreek'), tracks).map((t) => t.id));
 ok(poolNight.has('Kleur_in_de_Wind') && poolNight.has('Goud_in_de_Nacht') && !poolNight.has('Vismarkt_Sprint'), 'ballads staan op Nachtstreek, hiphop niet');
 // een zender zonder genoeg nummers wordt nooit aangevuld met leningen
-ok(channelStatus(tracks.slice(0, 3), { found: ['ufo'] }).filter((s) => s.id !== 'gmusic').every((s) => s.status === 'soon'), 'met te weinig nummers is een zender binnenkort, niet aangevuld');
+ok(channelStatus(tracks.slice(0, 3), { found: ['ufo'] }).filter((s) => s.id !== 'gmusic').every((s) => s.status === 'closed'), 'met te weinig nummers bestaat een zender niet, niet aangevuld');
 ok(channelStatus([], {}).every((s) => s.status !== 'open'), 'een leeg manifest heeft geen te kiezen zender');
 
 // 3. ontgrendelen
@@ -176,7 +185,7 @@ const html = channelPickerHtml(rows);
 ok((html.match(/data-channel="/g) || []).length === rows.length, 'elke zender in de lijst heeft een rij');
 ok(controleerToetsInKnop(html).length === 0, 'de knop Volgende zender heeft zijn toets in de knop');
 ok(/data-key="N"/.test(html) && (html.match(/data-gk="/g) || []).length >= 2, 'de knop toont Shift en N als glyphs');
-ok(/aria-disabled="true"/.test(html) && /Binnenkort/.test(html), "een zender met te weinig nummers staat als 'Binnenkort' in de lijst");
+ok(!/Binnenkort/.test(html) && !/aria-disabled="true"/.test(html), 'de lijst heeft geen Binnenkort-rij: alleen zenders die er echt zijn');
 ok(!/ruis/.test(html), 'de geheime zender staat nog niet in de lijst');
 
 // 8. de bronnen: het spel gebruikt dit echt

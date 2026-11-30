@@ -1,5 +1,4 @@
-// Radiozenders uit de manifestdata (#1432): zonder audio-elementen (menu voor initAudio, geen AudioContext) stond elke zender op
-// 'Binnenkort'. De store leest het manifest zelf; dit bewijst de standen met het echte manifest en een lege elementenlijst.
+// Radiozenders uit de manifestdata (#1432): zonder audio-elementen (menu voor initAudio, geen AudioContext) stond elke zender dicht. De store leest het manifest zelf; dit bewijst de standen met het echte manifest en een lege elementenlijst.
 //   node scripts/radiomanifest_test.mjs
 import fs from 'node:fs';
 import { createManifestStore, tracksFromManifest } from '../game/js/radiomanifest.js';
@@ -11,10 +10,10 @@ const raw = fs.readFileSync(new URL('../game/audio/gmusic/manifest.json', import
 const real = JSON.parse(raw);
 const fakeFetch = async () => ({ ok: true, json: async () => real });
 
-// de oude weg: lege elementenlijst geeft overal 'soon' (het gemelde gedrag)
+// de oude weg: lege elementenlijst gaf overal een dichte zender (het gemelde gedrag)
 const stand = (tr) => Object.fromEntries(channelStatus(tr, { found: new Set() }).map((s) => [s.id, s.status]));
 const leeg = stand([]);
-ok(Object.entries(leeg).every(([, s]) => s === 'soon' || s === 'hidden'), 'zonder nummers is geen zender open (de bug)');
+ok(Object.entries(leeg).every(([, s]) => s === 'closed' || s === 'hidden'), 'zonder nummers is geen zender open (de bug)');
 
 // de store: voor het laden leeg, daarna het echte manifest, en luisteraars worden geroepen
 const store = createManifestStore({ fetchFn: fakeFetch });
@@ -28,7 +27,7 @@ const st = stand(store.tracks());
 ok(st.gmusic === 'open', 'G-Music is open uit de manifestdata');
 ok(openChannels(store.tracks(), { found: new Set() }).includes('gmusic'), 'openChannels bevat G-Music');
 ok(listChannels(store.tracks(), { found: new Set() }).some((z) => z.status === 'open' && z.id !== 'gmusic'), 'ook de andere zenders met genoeg nummers zijn open');
-ok(Object.values(st).some((s) => s === 'soon'), 'een zender met te weinig nummers blijft Binnenkort');
+ok(channelStatus(store.tracks().slice(0, 8), { found: new Set() }).some((z) => z.status === 'closed') && listChannels(store.tracks().slice(0, 8), { found: new Set() }).every((z) => z.status === 'open'), 'een zender met te weinig nummers bestaat niet en staat niet in de lijst');
 
 // geen manifest (fetch faalt, 404, kapotte JSON): leeg, geen uitzondering, de elementen blijven de terugval
 for (const f of [async () => { throw new Error('geblokkeerd'); }, async () => ({ ok: false }), async () => ({ ok: true, json: async () => { throw new Error('json'); } }), null]) {

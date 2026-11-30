@@ -51,6 +51,14 @@
     { "file": "Ridder_zonder_benzine.mp3", "stations": ["veenvuur"], "nieuw": true },
     { "file": "Zwarte_bus_naar_nergens.mp3", "stations": ["veenvuur"], "nieuw": true },
     { "file": "Bruggen_van_turf_en_wind.mp3", "stations": ["veenvuur"], "nieuw": true },
-    { "file": "De_horizon_trekt_zijn_jas_aan.mp3", "stations": ["veenvuur"], "nieuw": true }
+    { "file": "De_horizon_trekt_zijn_jas_aan.mp3", "stations": ["veenvuur"], "nieuw": true },
+    { "file": "Hete_Eierbal_Polka.mp3", "stations": ["gmusic"], "artist": "Kapel De Hete Eierbal", "nieuw": true },
+    { "file": "Hete_Eierbal_Polka_Tweede_Versie.mp3", "stations": ["gmusic"], "artist": "Kapel De Hete Eierbal", "nieuw": true },
+    { "file": "Eierbal_Express.mp3", "stations": ["gmusic"], "artist": "Gabber Gerrit", "nieuw": true },
+    { "file": "Er_Gaat_Niks_Boven_Feestversie.mp3", "stations": ["gmusic"], "time": "day", "artist": "Hakkie Hardcore", "nieuw": true },
+    { "file": "Tegenwind.mp3", "stations": ["gmusic", "nachtstreek"], "time": "night", "artist": "Fluweel Fiete", "nieuw": true },
+    { "file": "Tegenwind_Tweede_Versie.mp3", "stations": ["gmusic", "nachtstreek"], "time": "night", "artist": "Fluweel Fiete", "nieuw": true },
+    { "file": "Groninger_Storm.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true },
+    { "file": "Groninger_Storm_Tweede_Versie.mp3", "stations": ["veenvuur"], "artist": "Stormvloed Sjoerd en de Dijkbrekers", "nieuw": true }
   ]
 }

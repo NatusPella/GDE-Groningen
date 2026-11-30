@@ -86,27 +86,28 @@ ok(['bus', 'midibus', 'trein'].every((id) => pick(id) === 'gmusic'), 'bus en tre
 ok(['heli', 'plane'].every((id) => pick(id) === 'gmusic'), 'helikopter en vliegtuig: G-Music');
 ok(['police', 'ambulance', 'politiepaard'].every((id) => pick(id) === null), 'politie en ambulance: de wereldradio blijft (de bestaande regels)');
 ok(['hatch', 'sedan', 'heldenauto', 'onbekend'].every((id) => pick(id) === null), 'een gewone auto: de wereldradio blijft');
-// Veenvuur FM (22-11): vrachtwagen, bestelbus en kluiswagen kiezen hem zodra hij open is, en laten de wereldradio staan zolang hij Binnenkort is
+// Veenvuur FM (22-11): vrachtwagen, bestelbus en kluiswagen kiezen hem zodra hij open is, en laten de wereldradio staan zolang hij er niet is
 ok(['van', 'truck', 'cashvan'].every((id) => radioKindOf({ model: { name: id } }) === 'zwaar'), 'vrachtwagen, bestelbus en kluiswagen: soort zwaar');
-ok(['van', 'truck', 'cashvan'].every((id) => pick(id, open0) === null || open0.includes('veenvuur')), 'zwaar: zolang Veenvuur FM Binnenkort is blijft de wereldradio staan (geen G-Music als terugval)');
+ok(['van', 'truck', 'cashvan'].every((id) => pick(id, open0) === null || open0.includes('veenvuur')), 'zwaar: zolang Veenvuur FM niet bestaat blijft de wereldradio staan (geen G-Music als terugval)');
 ok(['van', 'truck', 'cashvan'].every((id) => pick(id, [...open0, 'veenvuur']) === 'veenvuur'), 'zwaar: Veenvuur FM zodra hij open is');
 ok(vehicleChannel('zwaar', ['gmusic'], { zwaar: 'gmusic' }).channel === 'gmusic', 'zwaar: een eigen keuze wint');
 ok(vehicleChannel('zwaar', ['gmusic'], { zwaar: 'veenvuur' }).channel === null, 'zwaar: een onthouden zender die niet open is, telt niet');
-ok(pick('boot:rondvaart') === 'nachtstreek' && pick('boot:kano') === 'nachtstreek', 'boten: Nachtstreek zolang Radio Noordkust op Binnenkort staat');
-ok(status0.find((s) => s.id === 'noordkust').status === 'soon', 'Radio Noordkust staat nog op Binnenkort');
-const withKust = [...open0, 'noordkust'];
+const zonderKust = open0.filter((id) => id !== 'noordkust');
+ok(pick('boot:rondvaart', zonderKust) === 'nachtstreek' && pick('boot:kano', zonderKust) === 'nachtstreek', 'boten: Nachtstreek zolang Radio Noordkust er niet is');
+ok(status0.find((s) => s.id === 'noordkust').status === 'open', 'Radio Noordkust is open (kustnummers en Tegenwind, 30-11)');
+const withKust = [...zonderKust, 'noordkust'];
 ok(pick('boot:rondvaart', withKust) === 'noordkust', 'boten: Radio Noordkust zodra hij open is');
 ok(pick('trekker', ['gmusic', 'ruis']) === 'ruis' && pick('trekker', ['gmusic']) === 'gmusic', 'trekker: de geheime zender alleen als Wierde Radio ontbreekt en hij ontgrendeld is; anders G-Music');
 ok(pick('sport', ['gmusic', 'nachtstreek']) === 'nachtstreek', 'luxe: zonder Nachtjazz Nachtstreek als terugval');
 ok(vehicleChannel('luxe', ['gmusic'], {}).source === 'terugval' || vehicleChannel('luxe', ['gmusic'], {}).channel === 'gmusic', 'luxe: zonder iets anders G-Music');
 
-// 5. nooit een verborgen of 'binnenkort'-zender, ook niet als de speler hem onthouden had
+// 5. nooit een verborgen of niet-bestaande zender, ook niet als de speler hem onthouden had
 for (const id of RADIO_KIND_IDS) {
   for (const open of [open0, openUfo]) {
     const d = vehicleChannel(id, open, { [id]: 'ruis' });
     ok(d.channel === null || open.includes(d.channel), `${id}: een onthouden zender die niet open is, wordt niet gekozen`);
-    const d2 = vehicleChannel(id, open, { [id]: 'noordkust' });
-    ok(d2.channel !== 'noordkust', `${id}: een Binnenkort-zender wordt nooit gekozen`);
+    const d2 = vehicleChannel(id, open.filter((z) => z !== 'noordkust'), { [id]: 'noordkust' });
+    ok(d2.channel !== 'noordkust', `${id}: een zender die er niet is wordt nooit gekozen`);
   }
 }
 ok(!open0.includes('ruis') && openUfo.includes('ruis'), 'de geheime zender is pas na het geheimpje te kiezen');
@@ -140,7 +141,7 @@ ok(mem.boer === 'gmusic', 'in de trekker zelf G-Music kiezen wordt voor trekkers
 ok(enterVehicle(outsideState(), trekker, open0, mem).channel === 'gmusic', 'de volgende trekker: de eigen keuze wint van de tabel');
 ok(enterVehicle(outsideState(), sport, open0, mem).channel === 'nachtjazz', 'een andere soort houdt zijn eigen zender');
 ok(rememberChoice(mem, outsideState(), 'wierde', open0) === mem, 'buiten een voertuig wordt niets per soort onthouden');
-ok(rememberChoice(mem, st, 'ruis', open0) === mem && rememberChoice(mem, st, 'noordkust', open0) === mem, 'een zender die niet open is wordt niet onthouden');
+ok(rememberChoice(mem, st, 'ruis', open0) === mem && rememberChoice(mem, st, 'noordkust', open0.filter((z) => z !== 'noordkust')) === mem, 'een zender die niet open is wordt niet onthouden');
 ok(rememberChoice(mem, st, 'gmusic', open0) === mem, 'dezelfde keuze maakt geen nieuw object');
 const memAuto = rememberChoice({}, enterVehicle(outsideState(), hatch, open0, {}).state, 'tokkie', open0);
 ok(enterVehicle(outsideState(), hatch, open0, memAuto).channel === 'tokkie', 'ook een gewone auto onthoudt zijn keuze');

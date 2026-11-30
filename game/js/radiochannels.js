@@ -7,7 +7,7 @@
 // een pool nummers uit game/audio/gmusic/manifest.json en een programma (hoe vaak er gepraat wordt, waarover). De pool komt uit het
 // manifest zelf: `manifest` pakt wat het manifest bij die zender zet (stations), `styles` pakt nummers op hun stijl (STYLES hieronder:
 // de stijl staat bij de bestandsnaam, het manifest en de bestanden blijven zoals ze zijn). Een zender met minder dan `minPool` nummers
-// is er nog niet: status 'soon' (Binnenkort in de lijst), nooit in de rotatie. Een geheime zender is er pas als de speler hem heeft
+// is er niet: status 'closed' (30-11: geen Binnenkort-zender; hij staat nergens in de lijst en is niet te kiezen), nooit in de rotatie. Een geheime zender is er pas als de speler hem heeft
 // gevonden (`unlock`): status 'hidden'. Alles is verzonnen: geen echte zenders, merken of personen.
 import { programmeAt, MIN_POOL } from './musicpick.js';
 
@@ -45,8 +45,8 @@ export const STYLES = {
   Kroket_in_de_zon: ['dance'],
   Net_te_dichtbij: ['ballad'],
   Laagwater_om_middernacht: ['ballad', 'kust'],
-  Zon_op_de_gracht: ['hiphop'],
-  Brugwachter_Wacht_Niet: ['pop', 'volks'],
+  Zon_op_de_gracht: ['hiphop', 'kust'],
+  Brugwachter_Wacht_Niet: ['pop', 'volks', 'kust'],
   Naar_Boven_Nooit_Naar_Beneden: ['pop'],
   Zunneschien_op_t_wad: ['volks', 'kust'],
   Letste_bus_noar_nargens: ['ballad', 'volks', 'rustig'],
@@ -68,6 +68,16 @@ export const STYLES = {
   Zwarte_bus_naar_nergens: ['metal'],
   Bruggen_van_turf_en_wind: ['metal'],
   De_horizon_trekt_zijn_jas_aan: ['metal'],
+  // Flow Music (30-11, docs/MUZIEK-FLOW-30-11.md): feest en happy hardcore voor Tokkie Beats, deep house voor Nachtjazz Radio en Nachtstreek,
+  // polka voor Wierde Radio, thrash voor Veenvuur FM
+  Eierbal_Express: ['dance'],
+  Er_Gaat_Niks_Boven_Feestversie: ['dance'],
+  Tegenwind: ['rustig', 'ballad', 'kust'],
+  Tegenwind_Tweede_Versie: ['rustig', 'ballad', 'kust'],
+  Hete_Eierbal_Polka: ['volks'],
+  Hete_Eierbal_Polka_Tweede_Versie: ['volks'],
+  Groninger_Storm: ['metal'],
+  Groninger_Storm_Tweede_Versie: ['metal'],
 };
 
 // De zenders. `schedule`: volgt het dagprogramma van G-Music (musicpick.js PROGRAMMES); anders heeft de zender één eigen `programme`.
@@ -142,7 +152,10 @@ export const CHANNELS = [
     ident: 'Radio Noordkust: zand tussen de tenen.',
     pool: { styles: ['kust'] }, minPool: MIN_POOL, minMinutes: 15,
     programme: { id: 'noordkust', every: 3, jingles: false, talk: ['dj', 'weather'], music: 'gmusic' },
-    lines: ['Radio Noordkust, met de wind mee. Binnenkort meer platen.'],
+    lines: [
+      'Radio Noordkust, met de wind mee. Wadwind Wil achter de knoppen.',
+      'Zand tussen de tenen en de dijk in zicht. Zet de ramen open, het is zomer aan de kust.',
+    ],
   },
   {
     id: 'veenvuur', name: 'Veenvuur FM', dj: 'Zware Dieuwke', frequency: '106,6', sub: 'Harde gitaren van de veenkolonie',
@@ -151,7 +164,7 @@ export const CHANNELS = [
     face: { icon: 'doodshoofd', color: 'var(--ds-c-rood)' },
     pool: { styles: ['metal'] }, minPool: MIN_POOL, minMinutes: 15,
     programme: { id: 'veenvuur', every: 3, jingles: false, talk: ['dj', 'clip', 'dj'], music: 'gmusic' },
-    // Met minder dan zes metalnummers staat de zender als Binnenkort in de lijst (docs/MUZIEK-METAL-22-11.md).
+    // Met minder dan zes metalnummers bestaat de zender niet (status 'closed', docs/MUZIEK-METAL-22-11.md).
     lines: [
       'Veenvuur FM. Zware Dieuwke achter de knoppen, de zomer op tien en de bas op elf.',
       'Een groet aan de vrachtwagen op de dijk. Ja, we hoorden je al. Het hele Hogeland hoorde je al.',
@@ -169,7 +182,7 @@ export const channelById = (id) => CHANNELS.find((c) => c.id === id) || null;
 export const DEFAULT_CHANNEL = 'gmusic';
 
 // De nummers van een zender uit de manifestlijst (genormaliseerde tracks, musicpick.js normalizeTrack): wat het manifest bij de zender
-// zet, plus wat de stijl erbij haalt. Geen leningen: een te kleine pool wordt 'soon' en niet aangevuld.
+// zet, plus wat de stijl erbij haalt. Geen leningen: een te kleine pool wordt 'closed' en niet aangevuld.
 export function channelTracks(channel, tracks) {
   const p = (channel && channel.pool) || {};
   return tracks.filter((t) => (p.manifest && t.stations.includes(p.manifest)) || (p.styles && (STYLES[t.id] || []).some((s) => p.styles.includes(s))));
@@ -182,17 +195,19 @@ export function isUnlocked(channel, { found = [], dev = false } = {}) {
   return set.has(channel.unlock.secret);
 }
 
-// De stand van elke zender voor de lijst: 'open' (te kiezen), 'soon' (te weinig nummers: staat in de lijst, niet te kiezen),
+// De stand van elke zender: 'open' (te kiezen), 'closed' (te weinig nummers: er is geen zender, nergens te zien of te kiezen),
 // 'hidden' (geheim en nog niet gevonden: staat nergens in de lijst). `tracks`: de genormaliseerde manifestnummers.
 export function channelStatus(tracks, ctx = {}) {
   return CHANNELS.map((c) => {
     const n = channelTracks(c, tracks).length;
-    const status = !isUnlocked(c, ctx) ? 'hidden' : n >= c.minPool ? 'open' : 'soon';
+    const status = !isUnlocked(c, ctx) ? 'hidden' : n >= c.minPool ? 'open' : 'closed';
     return { id: c.id, name: c.name, sub: c.sub, dj: c.dj, tracks: n, status, ...(c.face ? { icon: c.face.icon, color: c.face.color } : {}) };
   });
 }
 export const openChannels = (tracks, ctx) => channelStatus(tracks, ctx).filter((s) => s.status === 'open').map((s) => s.id);
-export const listChannels = (tracks, ctx) => channelStatus(tracks, ctx).filter((s) => s.status !== 'hidden');
+// De lijst voor de UI: alleen wat echt te kiezen is (genoeg nummers, en een geheime zender alleen als hij gevonden is). Een zender
+// staat of in het spel of niet: geen Binnenkort-regel (eigenaar, 30-11).
+export const listChannels = (tracks, ctx) => channelStatus(tracks, ctx).filter((s) => s.status === 'open');
 
 // De volgende (dir 1) of vorige (dir -1) zender uit de te kiezen zenders, met omslag. Een onbekende of dichte huidige zender
 // begint vooraan. Is er maar één keuze, dan blijft het die.
