@@ -593,7 +593,7 @@ export function flatScene(variant, lines) {
       default: shots.push({ t, shot: 'cut', at: WHO_ACTOR[l.speaker] === 'tammo' ? [-0.6, -0.8, 1.5] : [-1.4, 1.8, 1.45], look: 'speaker', fov: 30 });
     }
   });
-  if (V.shots) shots.splice(0, shots.length, ...V.shots(lines).filter((q) => typeof q.t !== 'string' || !/^L(d+)/.test(q.t) || +/^L(d+)/.exec(q.t)[1] < n));
+  if (V.shots) shots.splice(0, shots.length, ...V.shots(lines).filter((q) => typeof q.t !== 'string' || !/^L(\d+)/.test(q.t) || +/^L(\d+)/.exec(q.t)[1] < n));
   if (V.shotFix) applyShotFix(shots, V.shotFix);
   return { id: 'story-' + variant, actors, props: V.props, cues, shots };
 }

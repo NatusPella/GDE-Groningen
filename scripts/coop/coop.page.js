@@ -31,7 +31,7 @@ const NET = { ws: [], rtc: 0, fetch: [] };
     constructor(...a) {
       NET.rtc++; super(...a);
       // wat gebeurt er met de verbinding? (geen adressen in het log: alleen het soort kandidaat)
-      const soort = (c) => { const m = /typ (w+)/.exec(c || ''), ip = /(?:^|s)(d+.d+.d+.d+|[w-]+.local)s+d+s+typ/.exec(c || ''); const adres = ip ? (/^127./.test(ip[1]) ? 'loopback' : /^(10.|192.168.|172.(1[6-9]|2d|3[01]).)/.test(ip[1]) ? 'prive' : /.local$/.test(ip[1]) ? 'mdns' : 'overig') : '?'; return (m ? m[1] : '?') + '/' + adres; };
+      const soort = (c) => { const m = /typ (\w+)/.exec(c || ''), ip = /(?:^|\s)(\d+\.\d+\.\d+\.\d+|[\w-]+\.local)\s+\d+\s+typ/.exec(c || ''); const adres = ip ? (/^127\./.test(ip[1]) ? 'loopback' : /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip[1]) ? 'prive' : /\.local$/.test(ip[1]) ? 'mdns' : 'overig') : '?'; return (m ? m[1] : '?') + '/' + adres; };
       this.addEventListener('icecandidate', (e) => log('rtc', { kandidaat: e.candidate ? soort(e.candidate.candidate) : 'klaar' }));
       this.addEventListener('iceconnectionstatechange', () => log('rtc', { ice: this.iceConnectionState }));
       this.addEventListener('signalingstatechange', () => log('rtc', { signaling: this.signalingState }));

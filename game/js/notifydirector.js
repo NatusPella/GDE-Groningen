@@ -23,7 +23,7 @@ const DEFAULT_LEVEL = 'normaal';
 const LOG_MAX = 30;
 const RATE_WINDOW_S = 60;
 
-// per level: gap (s: `any` since the last non-critical notice of any category, and per category since the last one of that category), perMinute (informational + ambience), age (s, how long a
+// per level: gap (s: `any` since the last non-critical notice of any category, and per category since the last one of that category), perMinute (every non-critical category, as docs/MELDINGEN-21-11.md says), age (s, how long a
 // waiting notice may wait before it lapses), allow (the categories that come at all; the rest goes to the log).
 export const PROFILES = Object.freeze({
   veel: { gap: { any: 6, important: 3, informational: 10, ambience: 30 }, perMinute: 7, age: { important: 60, informational: 45, ambience: 30 }, allow: ['critical', 'important', 'informational', 'ambience', 'system'] },
@@ -129,7 +129,7 @@ const REASON_LABEL = Object.freeze({ verlopen: 'te laat', onderdrukt: 'uit door 
 // The lines of the log for the menu: "Tekst (reden)", newest first, at most 30. Pure, so the test needs no DOM.
 export function missedNoticeLines(log) {
   return (Array.isArray(log) ? log : []).slice(0, LOG_MAX).map((e) => {
-    const t = String(e.text || '').replace(/s+/g, ' ').trim();
+    const t = String(e.text || '').replace(/\s+/g, ' ').trim();
     const why = REASON_LABEL[e.reason];
     return why ? `${t} (${why})` : t;
   }).filter(Boolean);

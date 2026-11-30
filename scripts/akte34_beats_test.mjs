@@ -104,7 +104,7 @@ ok('M20 houdt de noordwal met een kaartspel', m20.stages.find((s) => s.kind === 
 const m15 = by('Laag over het graan');
 ok('M15: de eerste stap heeft een openingsbeeld en een beat', !!m15.stages[0].openCam && m15.stages[0].beats.length >= 1);
 ok('M15: de lucht heeft drie beats (radio, kermis, sleutelmoment) in oplopende tijd', m15.stages[1].beats.length === 3 && m15.stages[1].beats.every((b, i, a) => i === 0 || b.na > a[i - 1].na));
-ok('M15: de landing heeft twee beats met een toetsplaatje, zonder ruwe toetsnaam', m15.stages[2].beats.length === 2 && m15.stages[2].beats.some((b) => /{SHIFT}/.test(b.tekst)) && m15.stages.flatMap((s) => s.beats).every((b) => !/(Shift|Spatie|Ctrl|WASD)/.test(b.tekst) && b.tekst.split(' ').length <= 16));
+ok('M15: de landing heeft twee beats met een toetsplaatje, zonder ruwe toetsnaam', m15.stages[2].beats.length === 2 && m15.stages[2].beats.some((b) => /{SHIFT}/.test(b.tekst)) && m15.stages.flatMap((s) => s.beats).every((b) => !/\b(Shift|Spatie|Ctrl|WASD)\b/.test(b.tekst) && b.tekst.split(' ').length <= 16));
 ok('M15: nasleep met twee regels', m15.nasleep.length === 2);
 
 // 7. de haken zitten in de runner

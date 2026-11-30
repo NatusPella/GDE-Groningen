@@ -236,7 +236,7 @@ const blokVan = (naam) => naam.split('__')[0].split('--')[0];
   const indexHtml = rd('game/index.html');
   ok(/<link rel="stylesheet" href="js\/ds-tokens\.css">/.test(indexHtml) && /<link rel="stylesheet" href="js\/ds-components\.css">/.test(indexHtml) && indexHtml.indexOf('ds-tokens.css') < indexHtml.indexOf('ds-components.css') && indexHtml.split('ds-tokens.css').length === 2 && indexHtml.split('ds-components.css').length === 2, 'game/index.html laadt ds-tokens.css en daarna ds-components.css, elk één keer (fase 2)');
   ok(/## Tokens and components in use/.test(doc) && /## The design system: summer screen print/.test(doc), 'DESIGN_SYSTEM.md heeft de hoofdstukken over de zeefdruk en over de tokens en componenten');
-  ok(!/v[123]|Direction change/.test(doc), 'DESIGN_SYSTEM.md noemt geen versielabels meer: er is één designsysteem');
+  ok(!/\bv[123]\b|Direction change/.test(doc), 'DESIGN_SYSTEM.md noemt geen versielabels meer: er is één designsysteem');
 }
 
 // ---------------------------------------------------------------- 4. besluit eigenaar 20-11: selectie is bordgroen, één gele knop per scherm

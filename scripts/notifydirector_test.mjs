@@ -230,5 +230,11 @@ const texts = (m) => m.shown.map((s) => s.text);
   ok(noticeDirector.level === 'normaal' && read('game/js/hudcards.js').includes('setNoticeLevelSource(() => getSettings().notifyLevel)'), 'de globale director leest de instelling (hudcards.js zet de bron)');
 }
 
+// De logregel knipt alleen witruimte (een s in de tekst blijft staan: 'Tessa' werd 'Te a', AI-review 30-11)
+{
+  const regels = missedNoticeLines([{ id: 1, kind: 'mission', category: 'important', text: 'Tessa  belt:\n  brug opent over 8 s', reason: 'verlopen' }]);
+  ok(regels.length === 1 && regels[0] === 'Tessa belt: brug opent over 8 s (te laat)', 'de logregel bewaart de letter s en vouwt alleen witruimte', regels);
+}
+
 if (fails) { console.log(`${fails} van ${n} fout`); process.exit(1); }
 console.log(`notifydirector_test: ${n} controles ok`);

@@ -37,7 +37,7 @@ t('#735: elke van de twintig heeft een spreektekst, gelijk in tabel en concept, 
   for (const r of open) {
     assert.equal(Object.prototype.hasOwnProperty.call(spoken, r.text), true, 'mist in gronings_spoken.json: ' + r.source);
     assert.equal(spoken[r.text], draft[r.text], 'tabel en concept verschillen: ' + r.source);
-    assert.ok(!/de Grunn/i.test(spoken[r.text]), 'de Grunn: ' + r.source);
+    assert.ok(!/\bde Grunn\b/i.test(spoken[r.text]), 'de Grunn: ' + r.source);
   }
 });
 

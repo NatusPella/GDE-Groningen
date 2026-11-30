@@ -24,7 +24,7 @@ for (const lengte of [undefined, NaN, null, 'x', 0, -5]) {
   const p = V.panelState({ to: 'Zoutkamp', length: lengte, lines: ['a'] });
   const tekst = JSON.stringify(p);
   ok(!/NaN|undefined|null|Infinity/.test(tekst) && p.rule === '', 'geen NaN of lege afstand in het keuzepaneel', String(lengte));
-  ok(!/€ 0/.test(tekst), 'geen "€ 0"-winst', String(lengte));
+  ok(!/€ 0\b/.test(tekst), 'geen "€ 0"-winst', String(lengte));
 }
 ok(st.options.every((o) => !/gratis/i.test(o.label)), 'geen "gratis" in de optieregels');
 ok(/\+ € \d+/.test(st.options[1].label) && !/€/.test(st.options[0].label) && !/€/.test(st.options[2].label), 'alleen zelf gaan toont de winst');
@@ -32,8 +32,8 @@ ok(st.rule === '30 km', 'de afstand staat een keer in het paneel', st.rule);
 // #1214: geen NaN km, geen 'gratis', geen € 0, een getal per keuze
 const kaal = V.panelState({ to: 'Zoutkamp', ride: 'bus', lines: ['x'] });
 const tekst = JSON.stringify(kaal) + V.briefingLine({ to: 'Zoutkamp' });
-ok(!/NaN|gratis|€ 0|undefined/.test(tekst) && kaal.rule === '', 'zonder afstand geen NaN, gratis of € 0', tekst);
-ok(!/gratis|€ 0/.test(JSON.stringify(st)) && /\+ € 120/.test(st.options[1].label), 'met afstand: verdienste bij zelf gaan, nooit gratis', st.options[1].label);
+ok(!/NaN|gratis|€ 0\b|undefined/.test(tekst) && kaal.rule === '', 'zonder afstand geen NaN, gratis of € 0', tekst);
+ok(!/gratis|€ 0\b/.test(JSON.stringify(st)) && /\+ € 120/.test(st.options[1].label), 'met afstand: verdienste bij zelf gaan, nooit gratis', st.options[1].label);
 // toetsenbord gelijk aan het pad: Tab verplaatst de markering, cijfers kiezen, Enter bevestigt de markering
 ok(V.keyAction(beat, 'meerijden', 'Tab').markeer === 'zelf' && V.keyAction(beat, 'meerijden', 'Tab', true).markeer === 'overslaan', 'Tab moves the pick');
 ok(['ArrowUp', 'ArrowDown', 'w', 's', 'a', 'd'].every((k) => V.keyAction(beat, 'zelf', k) === null), 'movement and steering keys stay with the game');

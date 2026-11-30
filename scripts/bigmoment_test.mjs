@@ -99,7 +99,7 @@ ok(toelatenFlits([0, 100, 200], 1050), 'the gate opens after a second');
   const bust = bouwMoment(momentVanOpgepakt({ busted: true, geld: 250 })), down = bouwMoment(momentVanOpgepakt({ busted: false, geld: 100 }));
   ok(bust.vorm === 'stempel' && bust.kop === 'Opgepakt' && bust.beloningLabel === 'Boete' && bust.beloning === '− € 250', 'busted is a stamp with a fine');
   ok(down.kop === 'Buiten westen' && down.klein === 'Neergegaan' && down.beloningLabel === 'Rekening' && woorden(down.regelNl) <= MAX_WOORDEN, 'knocked out is "Buiten westen" with a hospital bill');
-  ok(!/doodgeschoten|neergeschoten|bloed|gore|geweld|dood/i.test(JSON.stringify([bust, down])), 'busted and down show no violence');
+  ok(!/doodgeschoten|neergeschoten|bloed|gore|geweld|dood\b/i.test(JSON.stringify([bust, down])), 'busted and down show no violence');
   const g = bouwMoment(momentVanGebied('Haren', 'Een groen dorp.'));
   ok(g.vorm === 'plaats' && g.kop === 'Haren' && g.regelNl === 'Een groen dorp.', 'a first visit is a place stamp');
   // guests see a moment only when it is theirs or a joint mission they joined

@@ -755,7 +755,7 @@ const CHECKS = [
       const open = SU.isShopOpen();
       const meldingen = (w.messages || []).slice(-2).map((m) => (m.text || '').slice(0, 80));
       const panel = document.getElementById('shop-menu');
-      const items = panel ? [...panel.querySelectorAll('.sm-item')].map((e) => (e.textContent || '').replace(/s+/g, ' ').trim().slice(0, 60)) : [];
+      const items = panel ? [...panel.querySelectorAll('.sm-item')].map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60)) : [];
       await snap('winkelen-' + type, 300);
       const m0 = w.money;
       let gekocht = null;

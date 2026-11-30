@@ -192,7 +192,7 @@ await t('Verbinding testen: vóór "Test starten" geen verkeer; daarna een uitsl
   let gekopieerd = '';
   Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText: async (t) => { gekopieerd = t; } }, configurable: true });
   root.click('rapport'); await tick();
-  assert.match(gekopieerd, /verbindingsrapport/); assert.ok(!/d+.d+.d+.d+/.test(gekopieerd), 'geen IP-adressen in het rapport');
+  assert.match(gekopieerd, /verbindingsrapport/); assert.ok(!/\d+\.\d+\.\d+\.\d+/.test(gekopieerd), 'geen IP-adressen in het rapport');
   root.click('diag-terug'); assert.equal(lobby.state().step, 'gast-typt');
   lobby.close();
 });

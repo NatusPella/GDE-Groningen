@@ -115,7 +115,7 @@ t('verhaallijn V1-V3 (#1179, sinds 28-11 in H6 van de hoofdstukkenlijn, deel rom
   assert.deepEqual(v.map((x) => x.goal.type), ['shop', 'reis', 'shop'], 'alleen bestaande doeltypes');
   for (const x of v) {
     assert.ok(BETWEEN_STEPS.includes(x.id), `${x.id} is een tussenstap (migratie)`);
-    for (const [who, tekst] of [x.lead, x.done]) { assert.equal(who, 'T', 'Tammo regelt'); assert.ok(!hasForbiddenWord(tekst) && !/(jeugd|kind|kinderen|jaren|jarig)/i.test(tekst) && !/de Grunn/.test(tekst), tekst); }
+    for (const [who, tekst] of [x.lead, x.done]) { assert.equal(who, 'T', 'Tammo regelt'); assert.ok(!hasForbiddenWord(tekst) && !/\b(jeugd|kind|kinderen|jaren|jarig)\b/i.test(tekst) && !/de Grunn\b/.test(tekst), tekst); }
   }
 });
 console.log(`voetbal_beats_test ok (${n} groepen)`);

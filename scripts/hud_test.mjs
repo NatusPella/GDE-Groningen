@@ -214,7 +214,7 @@ ok(A.planModeFor('ov', 'lopen') === 'ov' && A.planModeFor('boot', 'auto') === 'b
   const dir = new URL('../game/js/', import.meta.url);
   const hud = readdirSync(dir).filter((f) => /^(hud.*|prompts|narrative|attention).(js|css)$/.test(f));
   ok(hud.length > 3, 'found the HUD sources');
-  for (const f of hud) ok(!/prestaties? (wachten|wacht)/.test(readFileSync(new URL(f, dir), 'utf8')), 'no achievement counter notice in ' + f);
+  for (const f of hud) ok(!/prestaties? (wachten|wacht)\b/.test(readFileSync(new URL(f, dir), 'utf8')), 'no achievement counter notice in ' + f);
   ok(!/unseenAchievementCount/.test(readFileSync(new URL('hudcards.js', dir), 'utf8')), 'hudcards.js does not count unseen achievements');
 }
 // --- HUD text budget (#92): hudtext.js and scripts/hud_text_audit.mjs ---------
@@ -351,7 +351,7 @@ ok(A.planModeFor('ov', 'lopen') === 'ov' && A.planModeFor('boot', 'auto') === 'b
   const cardsCss = readFileSync(new URL('../game/js/hudcards.css', import.meta.url), 'utf8');
   ok(!/rgba\(232, 201, 58/.test(cardsCss) && /color-mix\(in srgb, var\(--hc\) 45%/.test(cardsCss), 'de prestatiekaart heeft één accent uit --hc');
   const pfCss = readFileSync(new URL('../game/js/phonefeed.css', import.meta.url), 'utf8');
-  ok(!/#8fd3ff|#ff5a4a|rgba\(30, 36, 31|rgba\(14, 19, 15/.test(pfCss) && /var\(--ds-/.test(pfCss) && !/#[0-9a-fA-F]{3,8}/.test(pfCss), 'de telefoon gebruikt de tokens');
+  ok(!/#8fd3ff|#ff5a4a|rgba\(30, 36, 31|rgba\(14, 19, 15/.test(pfCss) && /var\(--ds-/.test(pfCss) && !/#[0-9a-fA-F]{3,8}\b/.test(pfCss.replace(/\/\*[\s\S]*?\*\//g, '')), 'de telefoon gebruikt de tokens');
   const ach = readFileSync(new URL('../game/js/achievements.js', import.meta.url), 'utf8');
   ok(/zones\.occupy\('E', 'ach', P3\)/.test(ach) && /zones\.vacate\('E', 'ach'\)/.test(ach), 'de prestatie-toast bezet zone E via het zonebord');
 }

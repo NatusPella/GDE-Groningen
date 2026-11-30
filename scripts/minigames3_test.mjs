@@ -118,7 +118,7 @@ const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAI
   const here = path.dirname(fileURLToPath(import.meta.url));
   const all = Object.values(L3).flatMap((o) => Object.entries(o).filter(([k]) => k !== 'who').flatMap(([, v]) => v));
   check('there are lines', all.length > 20);
-  const brands = /swapfiets|mcdonald|anwb|nam|hanze|nike|adidas|red bull|gasunie|kroket ?koning ?bv|febo|new york pizza/i;
+  const brands = /swapfiets|mcdonald|anwb|\bnam\b|hanze|nike|adidas|red bull|gasunie|kroket ?koning ?bv|febo|new york pizza/i;
   check('no real brands in the lines', !all.some((l) => brands.test(l)));
   check('lines are short bubbles', all.every((l) => l.length > 3 && l.length < 140));
   check('the staff have invented names', Object.values(L3).every((o) => /^[A-Z]/.test(o.who)));

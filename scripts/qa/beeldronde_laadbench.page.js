@@ -38,7 +38,7 @@ if (wil('laad')) {
       for (let i = 0; i < 6; i++) {
         await sleep(1100);
         const el = document.getElementById('load-screen'); if (!el) break;
-        stappen.push((el.innerText || '').replace(/s+/g, ' ').slice(0, 200));
+        stappen.push((el.innerText || '').replace(/\s+/g, ' ').slice(0, 200));
         if (i === 0) { const tip = el.querySelector('.ls-tip p'); if (tip) { tip.textContent = "{V} wisselt tijdens het rijden tussen filmcamera's."; await sleep(900); const k = tip.querySelector('*'); notities['tipToets-' + soort] = k ? { tag: k.tagName, klasse: k.className, rect: JSON.stringify(k.getBoundingClientRect()), tipRect: JSON.stringify(tip.getBoundingClientRect()), font: getComputedStyle(k).fontSize, tt: getComputedStyle(k).textTransform } : 'geen kind'; } }
         await cap('l' + soort + (++n) + '-laadscherm-echt', 100);
       }

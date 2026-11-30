@@ -63,7 +63,7 @@ t('Uitnodigen: de code groot met Kopieer, een openbare sessie heeft geen code, e
   const open = uitnodigenHtml({ openbaar: true, openbaarNaam: 'Zomeravond', code: 'K3J9D-8F2MN', rol: 'gast', openerNaam: 'Sem', spelers: R2 });
   assert.doesNotMatch(open, /K3J9D|data-kopieer/); assert.match(open, /Openbare sessies/); assert.match(open, /alleen Sem kent de kamercode/);
   assert.match(uitnodigenHtml({ openbaar: true, openbaarNaam: 'Z', rol: 'host', spelers: R2 }), /data-privaat/);
-  assert.doesNotMatch(prive + open, /d{1,3}(.d{1,3}){3}/, 'geen IP-adres');
+  assert.doesNotMatch(prive + open, /\b\d{1,3}(\.\d{1,3}){3}\b/, 'geen IP-adres');
 });
 t('Sessie: instellingen zijn van wie het spel draait, de keuzes zijn van iedereen, stoppen is een voorstel', () => {
   const host = sessieHtml({ naam: 'Zomeravond', rol: 'host', logboek: [{ titel: 'Race', namen: ['Sem', 'Iris'], tijd: '19:52' }] });

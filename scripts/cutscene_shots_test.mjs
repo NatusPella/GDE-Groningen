@@ -2,6 +2,7 @@
 // komen, eindige poses geven en de eigen kijkrichting/fov gebruiken.
 //   node scripts/cutscene_shots_test.mjs
 import assert from 'node:assert/strict';
+import './node3d.mjs';
 import { compileScene, validateScene, SHOTS } from '../game/js/cutscript.js';
 
 let n = 0;
@@ -58,5 +59,21 @@ t('handheld beweegt zonder de scène te breken', () => {
   const a = sc.sample(5.0, anchor).camera.position, b = sc.sample(5.2, anchor).camera.position;
   assert.ok(Number.isFinite(a.x) && (a.x !== b.x || a.z !== b.z), 'camera beweegt');
 });
+
+// AI-review 30-11: flatScene laat shots weg die naar een regel voorbij het einde verwijzen (de regex miste een backslash)
+{
+  const { flatScene } = await import('../game/js/cutscenes.js');
+  for (const v of ['mem', 'brief']) {
+    for (const aantal of [2, 3, 5]) {
+      const lines = Array.from({ length: aantal }, (_, i) => ({ speaker: i % 2 ? 'Anita' : 'Tammo', text: 'regel ' + i }));
+      const idx = flatScene(v, lines).shots.filter((s) => typeof s.t === 'string').map((s) => +/^L(\d+)/.exec(s.t)[1]);
+      assert.ok(idx.every((i) => i < aantal), `${v} met ${aantal} regels houdt geen shot voorbij de laatste regel`);
+    }
+    const kort = flatScene(v, [{ speaker: 'Tammo', text: 'a' }, { speaker: 'Anita', text: 'b' }]).shots.filter((s) => typeof s.t === 'string').length;
+    const lang = flatScene(v, Array.from({ length: 6 }, (_, i) => ({ speaker: 'Tammo', text: 'r' + i }))).shots.filter((s) => typeof s.t === 'string').length;
+    assert.ok(kort < lang, `${v}: een kortere scene houdt minder shots`);
+  }
+  n++; console.log('ok flatScene: shots voorbij de laatste regel vallen weg (mem en brief)');
+}
 
 console.log(`cutscene_shots_test: ${n}/${n} ok`);

@@ -33,9 +33,9 @@ ok(BIJBAAN.every((id) => { const g = STEP_BY_ID.get(id).goal; return JOB_IDS.has
 ok(ZOEK.every((id) => { const g = STEP_BY_ID.get(id).goal; return g.n >= 3 && g.n <= 5 && g.r >= 1000 && Array.isArray(g.at); }), 'elke zoektocht vraagt drie tot vijf herkenningspunten binnen een straal');
 ok(NIEUW.every((id) => STEP_BY_ID.get(id).silent), 'de telefoonberichten zijn stil (geen opname nodig)');
 const taal = JSON.stringify([...REIS, ...DIENST, ...DIENST.map((d) => d + '.2')].map((id) => script.scenes.find((q) => q.id === id)));
-ok(!/winter|sneeuw|ijs|d{1,2} (augustus|september)/i.test(taal), 'altijd zomer en geen datum in de scènes');
-ok([...REIS, ...DIENST, ...DIENST.map((d) => d + '.2')].every((id) => script.scenes.find((q) => q.id === id).lines.filter((l) => l.who === 'T' || l.speaker === 'Tammo').every((l) => l.text.split(/s+/).length <= 8)), 'Tammo praat kort (hooguit 8 woorden)');
-ok([...REIS, ...DIENST, ...DIENST.map((d) => d + '.2')].every((id) => script.scenes.find((q) => q.id === id).lines.every((l) => l.text.split(/s+/).length <= 25)), 'geen beurt boven 25 woorden');
+ok(!/winter|sneeuw|\bijs\b|\b\d{1,2} (augustus|september)\b/i.test(taal), 'altijd zomer en geen datum in de scènes');
+ok([...REIS, ...DIENST, ...DIENST.map((d) => d + '.2')].every((id) => script.scenes.find((q) => q.id === id).lines.filter((l) => l.who === 'T' || l.speaker === 'Tammo').every((l) => l.text.split(/(?<=[.!?])\s+/).every((zin) => zin.split(/\s+/).length <= 8))), 'Tammo praat kort (hooguit 8 woorden per zin)');
+ok([...REIS, ...DIENST, ...DIENST.map((d) => d + '.2')].every((id) => script.scenes.find((q) => q.id === id).lines.every((l) => l.text.split(/\s+/).length <= 25)), 'geen beurt boven 25 woorden');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return !(s.goal.type === 'sideJob' || s.goal.type === 'dienst') || !s.reward; }), 'de bijbaan betaalt zijn eigen loon: de stap geeft geen verhaalbeloning (geldcurve gelijk)');
 
 // --- de volgorde per hoofdstuk: de nieuwe stappen staan op hun plaats

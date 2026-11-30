@@ -277,7 +277,7 @@ for (const kind of M.OSK_KINDS) {
   const css = lees('game/js/ds-osk.css');
   ok(!/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/.test(css.replace(/\/\*[^]*?\*\//g, '')), 'ds-osk.css gebruikt alleen tokens, geen losse kleuren');
   ok(/reduce-motion/.test(css) && /prefers-reduced-motion/.test(css), 'Minder beweging wordt gerespecteerd');
-  ok(/\.osk-knop\.ds-z-knop \{/.test(css) && !/^\.osk-open/m.test(css) && !/\.osk-open \{ display/.test(css), 'de knop heet osk-knop: de staatsklasse osk-open op <html> verbergt nooit de pagina');
+  ok(/\.osk-knop\.ds-z-knop \{/.test(css) && !/^\.osk-open\b/m.test(css) && !/\.osk-open \{ display/.test(css), 'de knop heet osk-knop: de staatsklasse osk-open op <html> verbergt nooit de pagina');
   ok(/ds-osk\.css/.test(lees('game/index.html')), 'index.html laadt ds-osk.css');
 }
 

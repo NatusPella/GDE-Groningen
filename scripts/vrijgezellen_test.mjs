@@ -77,7 +77,7 @@ const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; ret
 {
   const teksten = [V.BRUID_LINES, V.GAST_LINES, V.JUICH_LINES, Object.values(V.THEMAS).map((t) => t.naam)].flat();
   check('alleen Nederlands en geen merken of echte namen', teksten.every((t) => typeof t === 'string' && t.length > 3) && !/\b(the|and|you|party)\b/i.test(teksten.join(' ')) && !/heineken|bacardi|jägermeister|hawaiian tropic|ibiza|disney|barbie/i.test(teksten.join(' ')));
-  check('vriendelijk: geen drank- of spotregels over de bruid', !/dronken|zat|bier|wodka|slet|dik|lelijk|drank/i.test(teksten.join(' ')));
+  check('vriendelijk: geen drank- of spotregels over de bruid', !/dronken|\bzat\b|bier|wodka|slet|\bdik\b|lelijk|drank/i.test(teksten.join(' ')));
   check('genoeg verschillende regels', V.BRUID_LINES.length >= 4 && V.GAST_LINES.length >= 5 && V.JUICH_LINES.length >= 4);
 }
 

@@ -49,7 +49,7 @@ ok(!('uitleg' in O.EERSTE_START) && !('naamHint' in O.EERSTE_START), 'naamscherm
   const h = OUI.onlineStartHtml({ terug: true });
   const t = zichtbaar(h);
   ok(t.length <= 330 && woorden(t) <= 45, 'naamscherm: de zichtbare tekst blijft kort (kaartontwerp 29-11): hoogstens ca. 40 woorden zonder uit te klappen', [t.length, woorden(t), t]);
-  ok(/class="os-wie os-wie-uit"/.test(h) && /<details/.test(h) && /aria-expanded="false"/.test(h) && !/<details[^>]*open/.test(h), 'naamscherm: de tabel Wie ziet wat staat in een uitklapper, standaard dicht, met aria-expanded');
+  ok(/class="os-wie os-wie-uit"/.test(h) && /<details/.test(h) && /aria-expanded="false"/.test(h) && !/<details[^>]*\bopen\b/.test(h), 'naamscherm: de tabel Wie ziet wat staat in een uitklapper, standaard dicht, met aria-expanded');
   ok(/IP-adres/.test(O.EERSTE_START.consent) && O.WIE_ZIET_WAT.length === 5 && /Wij/.test(h), 'naamscherm: de tabel noemt vijf partijen, ook wat de makers zien (niets)');
   ok(!/class="os-uitleg"|class="os-hint"/.test(h), 'naamscherm: geen losse uitlegalinea');
 }
@@ -60,7 +60,7 @@ ok(L.TOESTEMMING_TEKST.titel.length <= 40 && L.TOESTEMMING_TEKST.consent.length 
   const h = UI.toestemmingHtml();
   const t = zichtbaar(h);
   ok(t.length <= 330 && woorden(t) <= 45, 'toestemming: zichtbaar hoogstens ca. 40 woorden: vinkzin, geruststelling en "Wie ziet wat?" (ingeklapt)', [t.length, woorden(t), t]);
-  ok(/class="os-wie os-wie-uit"/.test(h) && /<details(?![^>]*open)/.test(h) && /Hulpservers/.test(h) && /class="m-sw os-consent-vink"/.test(h), 'toestemming: vinkje blijft, de tabel Wie ziet wat noemt de hulpservers');
+  ok(/class="os-wie os-wie-uit"/.test(h) && /<details(?![^>]*\bopen\b)/.test(h) && /Hulpservers/.test(h) && /class="m-sw os-consent-vink"/.test(h), 'toestemming: vinkje blijft, de tabel Wie ziet wat noemt de hulpservers');
 }
 
 // 4. moeilijkheidskaart: korte niveau-omschrijvingen

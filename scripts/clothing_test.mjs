@@ -403,7 +403,7 @@ t('kapper in de winkel: eigen opties per personage, reactie, prestatie, prijs', 
   assert.deepEqual(H.HAIR_STYLES.tammo, H.HAIR_STYLES.anita, 'alle kapsels voor alle personages');
   assert.ok(H.HAIR_STYLE_IDS.length >= 14, 'minstens 14 kapsels: ' + H.HAIR_STYLE_IDS.length);
   for (const ch of ['tammo', 'anita']) for (const [id] of H.HAIR_STYLES[ch]) assert.ok(H.HAIR_STYLE_IDS.includes(id), id);
-  for (const list of Object.values(H.HAIR_REACTIONS)) for (const l of list) assert.ok(l.length > 20 && !/(nike|adidas)/i.test(l));
+  for (const list of Object.values(H.HAIR_REACTIONS)) for (const l of list) assert.ok(l.length > 20 && !/\b(nike|adidas)\b/i.test(l));
   assert.ok(H.hairPrice('bald') < H.hairPrice('short'));
   assert.ok(src('../game/js/achievements.js').includes("id: 'kapsel_nieuw'"));
 });

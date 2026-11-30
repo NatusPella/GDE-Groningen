@@ -81,7 +81,7 @@ t('kaartlaag: zonder club niets, met een club het thuispark, het trainingsveld e
   assert.ok(spots.some((x) => x.sub === 'Jouw club'));
   assert.equal(W.mapSpots(index, { homeId: thuis, nextId: null }).some((x) => x.name.startsWith('Uitwedstrijd')), false, 'thuis spelen is geen reis');
   assert.ok(W.mapSpots(index, { homeId: thuis, nextId: uit }).length < 20);
-  assert.ok(!spots.some((x) => /(VV|SV|FC|SC|RKSV)/.test(x.name)), 'geen clubvoorvoegsels');
+  assert.ok(!spots.some((x) => /\b(VV|SV|FC|SC|RKSV)\b/.test(x.name)), 'geen clubvoorvoegsels');
 });
 t('geluid: elk geluid dat de wedstrijd afspeelt (sfxEvent) bestaat in de sfx-kaart met een Nederlands bijschrift', () => {
   const src = fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8');

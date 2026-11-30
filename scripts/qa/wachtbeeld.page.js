@@ -316,7 +316,7 @@ for (const J of CFG.jobs) {
       PM.openPauseMenu('map'); await sleep(3000);
       await capture(J.name + '-kaart', 300);
       PM.closePauseMenu(); await sleep(500);
-      rec.hudText = [...document.querySelectorAll('#hud *')].filter((e) => e.children.length === 0 && /km|m|Waddenzee/.test(e.textContent || '')).map((e) => e.textContent.trim()).slice(0, 6);
+      rec.hudText = [...document.querySelectorAll('#hud *')].filter((e) => e.children.length === 0 && /km|m\b|Waddenzee/.test(e.textContent || '')).map((e) => e.textContent.trim()).slice(0, 6);
       if (theBoat) { p.exitVehicle(map, w); const i = w.vehicles.indexOf(theBoat); if (i >= 0) w.vehicles.splice(i, 1); }
     } else if (J.kind === 'boat') {
       // open zee: vaar een sloep recht vooruit over zeewater (seaAt) en kijk of hij ergens tegenaan stopt (#233)

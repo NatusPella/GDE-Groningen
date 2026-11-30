@@ -64,6 +64,6 @@ for (const f of ['main.js', 'devtools.js', 'preload.js', 'userdata.js', 'envcomp
 }
 const dtSrc = (await import('fs')).readFileSync(new URL('../desktop/devtools.js', import.meta.url), 'utf8');
 assert.ok(/process[.]on[(]'uncaughtException'/.test(dtSrc), 'devtools.js vangt een uncaughtException af: een harnasrun toont nooit een foutvenster');
-assert.ok(!/readFileSync\((evalFile|scriptArg|f)/.test(dtSrc), 'devtools.js leest een schakelaar-bestand alleen via readArgFile');
+assert.ok(!/readFileSync\((evalFile|scriptArg|f)\b/.test(dtSrc), 'devtools.js leest een schakelaar-bestand alleen via readArgFile');
 
 console.log('desktop_args_test: harnas-guard ok');
