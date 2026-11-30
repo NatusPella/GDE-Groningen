@@ -28,7 +28,7 @@ export const GRIP = {
   deken: { style: 'two' },
   doos: { style: 'two' }, krat: { style: 'two' }, bal: { style: 'two' }, pan: { style: 'two' }, vuurwerk: { style: 'two' }, koelbox: { style: 'two' },
   vetvat: { style: 'two' }, broodtrommel: { style: 'two' }, radio: { style: 'two' }, dienblad: { style: 'two' }, matras: { style: 'two' },
-  klembord: { style: 'read' }, briefje: { style: 'read' }, map: { style: 'read' }, kaart: { style: 'read' }, tablet: { style: 'read' },
+  klembord: { style: 'read' }, briefje: { style: 'read' }, map: { style: 'read' }, kaart: { style: 'read', lift: 0.02 }, tablet: { style: 'read' },
   fotolijst: { style: 'read' }, bierviltje: { style: 'read' }, sticker: { style: 'read' },
   stempel: { style: 'hold', anchor: 'center' }, pinpas: { style: 'hold', anchor: 'center' }, zakhorloge: { style: 'hold', anchor: 'center' },
   handschoen: { style: 'hold', anchor: 'center' }, klomp: { style: 'hold', anchor: 'center' },
@@ -40,7 +40,7 @@ export const GRIP = {
 function gripFor(kind) {
   const g = GRIP[kind] || {};
   const s = STYLES[g.style || 'hold'];
-  return { style: g.style || 'hold', anchor: g.anchor || s.anchor, at: s.at, known: !!GRIP[kind] };
+  return { style: g.style || 'hold', anchor: g.anchor || s.anchor, at: s.at, lift: g.lift || 0, known: !!GRIP[kind] };
 }
 
 // een duif (wereldmodel) heeft geen decor-bouwer: vaste afmetingen (m)
@@ -85,6 +85,7 @@ function carryPlan(kind, box, { left = false, seated = false, drop = 0 } = {}) {
   let tilt = 0;
   if (style === 'read' && sy < 0.45 * Math.max(sx, sz)) tilt = 0.9;   // plat ding: voorkant omhoog, de bovenkant naar de lezer
   let at = base.at.slice();
+  at[1] += g.lift || 0;   // een eigen hoogtecorrectie per soort (de kaart raakte anders net de heup)
   at[1] -= drop;   // zittend: de romp zit lager in de eigen assen van de mens (de heup zakt naar de zitting)
   if (style === 'hang') at[1] = clamp(sy + 0.05, 0.92, 1.05);           // hoog ding: hand hoger, zodat de onderkant niet in de vloer hangt
   if (style === 'two') { at[0] = clamp(0.2 + sx / 2, at[0], 0.5); at[1] = Math.max(at[1], sy / 2 + 0.05); at[2] = clamp(sz / 2 + 0.01, 0.1, 0.23); }
