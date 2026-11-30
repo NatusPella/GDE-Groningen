@@ -18,7 +18,7 @@ import { showStuntHud, hideStuntHud, updateStuntHud, stuntPopup } from './stunth
 import { onPropBreak, propsInRadius, isPropBroken } from './breakables.js';
 import { stuntPunten } from './omverrules.js';
 import { groepsActeurs } from './stagegroep.js';
-import { rulesFor, newStuntScore, addScore, comboLeft, scratchHit, personHit, driftTick, nearMissPoints, slalomPoints, availablePoints } from './stuntscore.js';
+import { rulesFor, newStuntScore, addScore, comboLeft, scratchHit, personHit, driftTick, nearMissPoints, slalomPoints, slalomStap, availablePoints } from './stuntscore.js';
 
 let sceneMod = null;
 import('./scene3d.js').then((m) => { sceneMod = m; }).catch(() => {});
@@ -114,7 +114,7 @@ export function startStunt(w, { center, radius = 45, target = 1500, shield = 0, 
   if (scene) scene.add(group);
   const id = ++seq;
   const rules = rulesFor(regels, niveau);
-  run = { ...newStuntScore(), rules, center, radius, target, shield: Math.max(0, Number(shield) || 0), shielded: false, saidCombo: 0, broken: 0, flocks: new Set(), props: [], group, near: new WeakSet(), hp: new WeakMap(), hitPeds: new WeakSet(), passed: new Set(), seen: new Map(), unlisten: null, sprayed: false, sprayT: 0, truck: null, scratchSaid: false };
+  run = { ...newStuntScore(), rules, center, radius, target, shield: Math.max(0, Number(shield) || 0), shielded: false, saidCombo: 0, broken: 0, flocks: new Set(), props: [], group, near: new WeakSet(), hp: new WeakMap(), hitPeds: new WeakSet(), slalom: new WeakMap(), unlisten: null, sprayed: false, sprayT: 0, truck: null, scratchSaid: false };
   // the props for the evening, on open ground round the square
   // open ground (isOpenSpot knows the footprints), not hard against a wall, and not inside another prop. Until #392 this also asked
   // for no building within 0.8 m by bounding box, which is never true on the Grote Markt: the evening's own props never stood there.
@@ -260,13 +260,8 @@ export function updateStunt(dt, w, timeLeft = Infinity) {
     // slalom (M01): schoon langs een rekwisiet zonder aan te raken; telt pas als je het weer achter je hebt
     if (rules.slalom) {
       for (const p of R.props) {
-        if (R.passed.has(p)) continue;
-        const d = Math.hypot(p.x - v.x, p.y - v.y);
-        if (d < SLALOM_SEEN_M) { const m = R.seen.get(p); if (m === undefined || d < m) R.seen.set(p, d); }
-        else if (R.seen.has(p)) {
-          const min = R.seen.get(p);
-          R.seen.delete(p);
-          R.passed.add(p);
+        const min = slalomStap(R.slalom, v, p, Math.hypot(p.x - v.x, p.y - v.y), SLALOM_SEEN_M);   // per rijder: een verre medespeler sluit jouw doorgang niet af
+        if (min !== null) {
           if (isPropBroken(p.key)) continue;
           const pts = slalomPoints(rules, p.stuntKind || p.kind, min, Math.abs(v.speed));
           if (pts) addPoints(w, pts, 'slalom');

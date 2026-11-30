@@ -144,6 +144,20 @@ export function nearMissPoints(S, rules, now) {
 }
 
 // Slalom: punten voor een schone doorgang langs een rekwisiet (afstand tot het midden, de laagste die je haalde).
+// De slalomstand per rijder (Samen spelen, #525): wat rijder A al zag of passeerde, sluit de doorgang van rijder B niet af (AI-review 30-11).
+// `slalom` is een WeakMap rijder (het voertuig) -> { seen: prop -> kortste afstand, passed: Set }. Geeft de kortste afstand zodra deze rijder de
+// doorgang achter zich heeft (verder weg dan seenM nadat hij binnen seenM kwam), anders null.
+export function slalomStap(slalom, rijder, prop, d, seenM = 3.4) {
+  let s = slalom.get(rijder);
+  if (!s) { s = { seen: new Map(), passed: new Set() }; slalom.set(rijder, s); }
+  if (s.passed.has(prop)) return null;
+  if (d < seenM) { const m = s.seen.get(prop); if (m === undefined || d < m) s.seen.set(prop, d); return null; }
+  if (!s.seen.has(prop)) return null;
+  const min = s.seen.get(prop);
+  s.seen.delete(prop); s.passed.add(prop);
+  return min;
+}
+
 export function slalomPoints(rules, kind, minDist, speed) {
   const s = rules.slalom;
   if (!s || !s.pts[kind] || speed < s.minSpeed || minDist < s.minM || minDist > s.maxM) return 0;

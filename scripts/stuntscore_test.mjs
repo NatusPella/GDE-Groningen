@@ -163,5 +163,16 @@ t('de tijd van de missie (420 s) laat ruimte voor de rit na de stunt van een gew
   assert.ok(420 - gewoon >= 100, `na de stunt blijft ${Math.round(420 - gewoon)} s over`);
 });
 
+t('slalomStap: de stand is per rijder, een verre medespeler sluit jouw doorgang niet af (Samen spelen, AI-review 30-11)', () => {
+  const sl = new WeakMap(), A = {}, B = {}, prop = {};
+  assert.equal(S.slalomStap(sl, A, prop, 2.0), null, 'A komt binnen 3,4 m: nog niet voorbij');
+  assert.equal(S.slalomStap(sl, B, prop, 30), null, 'B is ver weg en heeft de parasol nooit gezien: geen doorgang');
+  assert.equal(S.slalomStap(sl, A, prop, 1.8), null, 'A zit nog dichterbij');
+  assert.equal(S.slalomStap(sl, A, prop, 6), 1.8, 'A is eraan voorbij: de kortste afstand van A telt, niet iets van B');
+  assert.equal(S.slalomStap(sl, A, prop, 2.0), null, 'A kan dezelfde doorgang niet nog eens scoren');
+  assert.equal(S.slalomStap(sl, B, prop, 2.5), null, 'B komt later zelf langs: zijn eigen doorgang');
+  assert.equal(S.slalomStap(sl, B, prop, 7), 2.5, 'en telt zijn eigen kortste afstand');
+});
+
 console.log(`stuntscore_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
