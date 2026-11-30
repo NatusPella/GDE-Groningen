@@ -161,10 +161,13 @@ const stripSpec = m15.stages[0].strip;
   const handrem = Number((vehicle.match(/brake > 0 && absSpeed > (\d+(?:\.\d+)?) && Math\.abs\(steerInput\) > (\d+(?:\.\d+)?)/) || [])[1]);
   const scoreS = Number((stuntavond.match(/slip > (\d+(?:\.\d+)?) && Math\.abs\(v\.speed\) > (\d+(?:\.\d+)?)/) || [])[1]);
   const scoreV = Number((stuntavond.match(/slip > \d+(?:\.\d+)? && Math\.abs\(v\.speed\) > (\d+(?:\.\d+)?)/) || [])[1]);
-  const perS = Number((stuntavond.match(/const DRIFT_PER_S = (\d+)/) || [])[1]);
+  // 29-11: de driftpunten staan in stuntscore.js (profiel m01: 15 punten per 0,75 s, hoogstens 240 per avond, zonder reeks)
+  const { rulesFor } = await imp('game/js/stuntscore.js');
+  const drift = rulesFor('m01', 'standaard').drift;
+  const perS = drift.pts / drift.everyS;
   ok(handrem === 9, 'vehicle.js: de handremdrift begint boven 9 m/s', String(handrem));
   ok(scoreS === 2.2 && scoreV === 6, 'stuntavond.js: punten vanaf 2,2 m/s slip en 6 m/s', `${scoreS}/${scoreV}`);
-  ok(perS === 80, 'stuntavond.js: 80 punten per seconde driften', String(perS));
+  ok(perS === 20 && drift.cap === 240, 'stuntscore.js: 20 punten per seconde driften, hoogstens 240 per avond', `${perS}/${drift.cap}`);
   // #914: de stunt is eerlijker: meer punten per ding en een schadevloer voor de bakkie
   const nieuw = readFileSync(path.join(root, 'game/js/missions_nieuw.js'), 'utf8');
   ok(/stunt: \{[^\n]*shield: 30/.test(nieuw), 'M01 geeft de bakkie een schadevloer van 30');
@@ -174,8 +177,10 @@ const stripSpec = m15.stages[0].strip;
   ok(St.STUNT.startSpeed > handrem, 'de stunt begint boven de drempel van 9 m/s', String(St.STUNT.startSpeed));
   ok(St.STUNT.runTop > St.STUNT.startSpeed, 'de aanloop is sneller dan de startdrempel');
   const tik = St.STUNT.slideS / 0.5;                        // punten gaan per halve seconde
-  ok(St.STUNT.slideS * perS >= 300, 'een slid van 5,5 s levert ruim 300 punten', String(St.STUNT.slideS * perS));
-  ok(1500 / (perS / 2) * 0.5 < St.STUNT.budget, 'de vijftienhonderd punten passen in het tijdsbudget', `${Math.round(1500 / perS)} s < ${St.STUNT.budget} s`);
+  ok(St.STUNT.slideS * perS >= 100 && St.STUNT.slideS * perS > St.STUNT.gain, 'een slid van 5,5 s levert ruim 100 punten (meer dan de voortgangsdrempel)', String(St.STUNT.slideS * perS));
+  // driften alleen haalt de vijftienhonderd niet meer (dat moet de slalom langs de rekwisieten doen): de bot loopt dan op de
+  // time-out (hieronder getest) en de reddingsladder neemt het over; de cap is wel binnen het budget te halen
+  ok(drift.cap < 1500 && drift.cap / perS < St.STUNT.budget, 'de driftcap is binnen het tijdsbudget bereikt; de rest is voor de ladder', `${Math.round(drift.cap / perS)} s < ${St.STUNT.budget} s`);
   // de fasen van de stunt, met de getallen van het spel ernaast
   const s = (q = {}) => ({ x: 0, y: 0, angle: 0, speed: 0, score: 0, target: 1500, anchor: { x: 0, y: 0 }, walker: Infinity, ...q });
   const mem = {};
@@ -192,10 +197,10 @@ const stripSpec = m15.stages[0].strip;
   ok(St.stuntStep(s({ score: 20 }), klok, St.STUNT.budget + 1).phase === 'timeout', 'geen punten meer: een time-out voor de ladder', String(St.STUNT.budget));
   const klaar = St.stuntStep(s({ score: 1500 }), {}, 0);
   ok(klaar.phase === 'klaar' && klaar.score === 1500, 'vijftienhonderd punten: de stunt is klaar');
-  // de punten van een slid zoals het spel ze telt (40 per halve seconde), tegen de tijd van de bot
+  // de punten van een slid zoals het spel ze telt (15 per 0,75 s, naar rato van de seconde), tegen de tijd van de bot
   let punten = 0;
   for (let t2 = 0; t2 < St.STUNT.slideS; t2 += 0.5) punten += perS * 0.5;
-  ok(punten === 440, 'een slid van 5,5 s telt 440 punten in het spel', String(punten));
+  ok(punten === 110, 'een slid van 5,5 s telt 110 punten in het spel', String(punten));
   ok(tik === 11, 'elf telmomenten in een slid', String(tik));
 }
 
