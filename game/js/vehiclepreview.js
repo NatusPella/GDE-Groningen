@@ -237,7 +237,7 @@ export function createVehiclePreview(canvas, { interactive = false, active = () 
       Object.assign(p, setupScene());
     }
     p.rim.visible = OBJECT_KINDS.has(spec.kind);
-    const o = buildObject(spec);
+    const o = buildObject(spec, !!(spec.model && spec.model.name === 'tractor'));
     if (!o) { show(null); return; }
     p.mesh = o.mesh;
     p.body = o.body;

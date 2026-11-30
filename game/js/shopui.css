@@ -16,6 +16,7 @@
 #shop-menu .sm-list .m-gh:first-child { padding-top: 0; }
 #shop-menu .sm-note { padding: 0 var(--ds-s-4) var(--ds-s-2); font-size: var(--ds-t-body); color: var(--ds-zeef-tx); }
 #shop-menu .sm-item[aria-disabled="true"] { cursor: default; }
+#shop-menu .sm-item { padding-right: 30px; } /* QA 29-11: het vinkje van de gekozen rij viel over het bedrag (EUR 1 en EUR 25) */
 #shop-menu .sm-item .v.free { color: var(--ds-c-groen-tx); }
 #shop-menu .sm-item .t.no { color: var(--ds-c-inkt-zacht); }
 #shop-menu .sm-sw { display: inline-flex; gap: var(--ds-s-1); flex: none; }
