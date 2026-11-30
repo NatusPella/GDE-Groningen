@@ -3,6 +3,7 @@ import { keyTranslation } from './controls.js';
 import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
 import { makeLatch, tapActions } from './holdlatch.js';
+import { notePadArrow } from './inputdevice.js';
 
 // With Shift held e.key is '!' etc., so digits are also tracked via e.code.
 function digitFromCode(code) {
@@ -26,6 +27,7 @@ export function sendKey(type, k, from, extra = {}) {
   const target = (typeof document !== 'undefined' && document.activeElement) || window;
   const ev = new KeyboardEvent(type, { ...keyEventInit(k), bubbles: true, cancelable: true, ...extra });
   ev.__gde = from;
+  if (from === 'pad' && type === 'keydown' && /^arrow/.test(k)) notePadArrow();
   target.dispatchEvent(ev);
   return ev;
 }
@@ -88,7 +90,9 @@ export class Input {
       if (e.__gde === 'pad') {
         if (!this.padKeys.has(k) && !this.keys.has(k)) { this._justPressed.add(k); this._tikDruk(k); }
         this.padKeys.add(k);
-        if (k === ' ' || k === 'tab' || k.startsWith('arrow')) e.preventDefault();
+        // een pijl van het pad op een tekstveld blijft ongemoeid: gamepad.js (menuFallback) ziet dan dat niemand hem at en loopt naar het volgende element;
+        // zonder dit bleef de D-pad in een zoekveld hangen (Prestaties, Controller) en kwam de speler er alleen met B uit (controllermenu 29-11)
+        if (k === ' ' || k === 'tab' || (k.startsWith('arrow') && !isTextField(e.target))) e.preventDefault();
         return;
       }
       if (k !== 'escape') this.tryLock();

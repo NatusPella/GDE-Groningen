@@ -4,6 +4,10 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PM = await import('/js/pausemenu.js');
 const ST = await import('/js/settings.js');
+const OSKM = await import('/js/onscreenkeyboard.js');
+const IDV = await import('/js/inputdevice.js');
+// de audit stuurt zelf pijlen: scrollBy van het menu is soepel, maar de graaf wacht niet (een speler drukt herhaald)
+const sb0 = Element.prototype.scrollBy; Element.prototype.scrollBy = function (a, b) { return a && typeof a === 'object' ? sb0.call(this, { ...a, behavior: 'instant' }) : sb0.call(this, a, b); };
 const pad = { buttons: Array.from({ length: 17 }, () => 0), axes: [0, 0, 0, 0] };
 const IDX = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, view: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
 navigator.getGamepads = () => [{ index: 0, id: 'Xbox 360 Controller (STANDARD GAMEPAD)', connected: true, mapping: 'standard', axes: pad.axes, buttons: pad.buttons.map((v) => ({ pressed: v > 0.5, value: v })), timestamp: performance.now() }];
@@ -64,23 +68,42 @@ function sluitOsk() { if (document.documentElement.classList.contains('osk-open'
 // wat een willekeurige wandeling mist. De echte pad-wandeling (verken) blijft de steekproef die bewijst dat de pad-laag dezelfde toetsen stuurt.
 const kaartOpent = new Set(); // elementen waarvan een pijl een kaart opent (Samen spelen op de tabrij)
 const PADKEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+// Een pijl op een subtab wisselt van subtab (zoals de speler het ziet): zet de gekozen subtabs na elke stap terug, anders verdwijnt de inhoud waar de
+// graaf nog langs moet (de eerste meting vond daardoor alleen rail en tabs: 25 van 47).
+function zonderOsk() { if (document.documentElement.classList.contains('osk-open')) { oskGezien++; OSKM.closeOsk('keep'); } }
+const gekozenTabs =(scope) => [...scope.querySelectorAll('[role="tab"][aria-selected="true"]')];
 function stap(el, dir, scope) {
+  const tabs0 = gekozenTabs(scope);
   el.focus({ preventScroll: true });
-  const ev = new KeyboardEvent('keydown', { key: PADKEY[dir], code: PADKEY[dir], bubbles: true, cancelable: true }); ev.__gde = 'pad';
+  zonderOsk(); // een tekstveld opent met het pad het schermtoetsenbord: dat is bedoeld, maar de graaf loopt door
+  const ev = new KeyboardEvent('keydown', { key: PADKEY[dir] || dir, code: PADKEY[dir] || dir, bubbles: true, cancelable: true }); ev.__gde = 'pad';
+  if (PADKEY[dir]) IDV.notePadArrow(); // zoals sendKey (input.js) doet: het toetsenbord opent niet voor een veld waar het D-pad langs loopt
   el.dispatchEvent(ev);
+  zonderOsk();
+  const na = document.activeElement;
+  for (const t of tabs0) if (t.getAttribute('aria-selected') !== 'true') t.click();
+  if (na && na.isConnected && visible(na)) na.focus({ preventScroll: true });
   const kaart = document.getElementById('online-start');
   if (kaart) { kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
   return document.activeElement;
 }
+// Panelen tekenen zich opnieuw (overzicht, verhaal, prestaties): een element is daarom een handtekening (nm), geen object. De graaf zoekt het element
+// bij elke stap vers op; anders telde een opnieuw getekende knop als onbereikbaar terwijl de speler er gewoon heen kon (eerste meting 29-11: 566 missers).
+const versElementen = (scope) => { const m = new Map(); for (const e of scope.querySelectorAll(NATIVE)) if (visible(e)) { const s = nm(e); if (!m.has(s)) m.set(s, e); } return m; };
 function graaf(scope, start, nat) {
   const bezocht = new Set(); const rij = [];
   const edges = new Map();
-  const doe = (el) => { if (!el || bezocht.has(el) || !scope.contains(el)) return; bezocht.add(el); rij.push(el); };
+  const doe = (el) => { if (!el || !scope.contains(el)) return; const s = nm(el); if (bezocht.has(s)) return; bezocht.add(s); rij.push(s); };
   doe(start);
-  const natSet = new Set(nat);
   while (rij.length && bezocht.size < 400) {
-    const el = rij.shift();
-    for (const d of ['down', 'up', 'right', 'left']) { const a = stap(el, d, scope); if (a && a !== el) { (edges.get(el) || edges.set(el, []).get(el)).push(a); doe(a); } }
+    const s = rij.shift();
+    // L3 (Tab, van het pad) is op de kaart de route naar de kaartknoppen (padmapnav.js); alleen vanaf het doek of een kaartknop
+    const e0 = versElementen(scope).get(s); if (!e0) continue;
+    const opKaart = !!e0.closest('.mapview-overlay') || e0.matches('.mapview-canvas');
+    for (const d of opKaart ? ['down', 'up', 'right', 'left', 'Tab'] : ['down', 'up', 'right', 'left']) {
+      const el = versElementen(scope).get(s); if (!el) break;
+      const a = stap(el, d, scope); if (a && nm(a) !== s) { (edges.get(s) || edges.set(s, []).get(s)).push(nm(a)); doe(a); }
+    }
   }
   return { bezocht, edges };
 }
@@ -107,10 +130,11 @@ async function meet(id, scope, extra) {
     const start0 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : (nat[0] || null);
     const g = graaf(scope, start0, nat);
     const r = { gezien: g.bezocht, geenRing: new Set(), uitBeeld: new Set() };
-    for (const el of g.bezocht) { el.focus({ preventScroll: true }); if (!ringOf(el)) r.geenRing.add(el); }
+    const vers = versElementen(scope);
+    for (const sg of g.bezocht) { const el = vers.get(sg); if (!el) continue; el.focus({ preventScroll: true }); if (!ringOf(el)) r.geenRing.add(el); }
     if (start0) start0.focus({ preventScroll: true });
     // een picker (.m-pk) wordt met links en rechts bediend op de knop die de focus heeft: één bereikte knop per picker is genoeg
-    const mist = nat.filter((e) => !r.gezien.has(e) && !e.closest('[inert]') && !(e.closest('.m-pk') && [...e.closest('.m-pk').querySelectorAll('button')].some((k) => r.gezien.has(k))));
+    const mist = nat.filter((e) => !r.gezien.has(nm(e)) && !e.closest('[inert]') && !(e.closest('.m-pk') && [...e.closest('.m-pk').querySelectorAll('button')].some((k) => r.gezien.has(nm(k)))));
     rec.interactief = nat.length + klik.length; rec.native = nat.length; rec.bereikbaar = nat.length - mist.length;
     rec.onbereikbaar = mist.map(nm);
     rec.klikzonderfocus = klik.map(nm);
