@@ -35,7 +35,7 @@ export const U40_H9 = [
   A('h9y-veer', 'staart', 'De overtocht van Hettie', job('veerdienst', 3), { ...H9,
     lead: ['T', 'Hettie zegt dat een boot vaart wanneer het water het toelaat. Haar vrijwilliger is ziek: drie overtochten, op tijd, en rustig voor het getij.'] }),
   A('h9y-loods', 'staart', 'Een kustvaarder bij Lauwersoog', job('zeeschipwad', 2), { ...H9,
-    lead: ['A', 'Menno zegt dat het Loodswezen bij Lauwersoog een stuurman zoekt voor een kustvaarder: twee keer de haven uit en weer aanleggen. Rustig, zegt hij, een zeeschip is niet wendbaar.'] }),
+    lead: ['A', 'Menno zegt dat het Loodswezen bij Lauwersoog iemand achter het roer zoekt voor een kustvaarder: twee keer de haven uit en weer aanleggen. Rustig, zegt hij, een zeeschip is niet wendbaar.'] }),
   A('h9y-strand', 'staart', 'Strandwacht aan de Dollard', job('strandpost', 3), { ...H9,
     lead: ['T', 'Sipke kent iemand van Strandpost De Dollard: ze zoeken een strandwacht met een quad. Drie rondes langs de waterlijn, en alleen kijken.'] }),
   A('h9y-eems', 'staart', 'Een zeeschip in de Eemshaven', job('zeeschipeems', 2), { ...H9,

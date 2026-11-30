@@ -31,7 +31,7 @@ const P = {
 
 // Elk paar: sc = de scène van de kennismaking (npc = het bijfiguur uit missionstory.js), dienst = de dienststap.
 export const PAIRS = [
-  { key: 'pakketten', plek: P.herestraat, kaart: 'Sjabbe, klusjesman', npc: 'sjabbe', props: [['krat', [3.2, -1.8, 0], 160], ['bord', [5.0, 2.6, 0], 180]],
+  { key: 'pakketten', plek: P.herestraat, kaart: 'Sjabbe, klusser', npc: 'sjabbe', props: [['krat', [3.2, -1.8, 0], 160], ['bord', [5.0, 2.6, 0], 180]],
     titel: 'Vier bestellingen en geen bezorger', doel: 'Ga naar Sjabbe in de Herestraat',
     lead: ['A', 'Sjabbe zit met vier bestellingen en geen bezorger. Hij staat in de Herestraat. Even horen wat hij wil.'],
     sc: [['SJABBE', 'Moi. Ik heb vier bestellingen en geen bezorger.'], ['TESSA', 'En jij kijkt naar ons.'], ['SJABBE', 'Ik kijk naar iedereen. Jullie staan het dichtstbij.'], ['TAMMO', 'Wij bezorgen niet.'], ['SJABBE', 'Vandaag wel. De bezorgpost heeft een fatbike. Eerst het warme, dan de rest.'], ['TESSA', 'En wat krijgen we ervoor?'], ['SJABBE', 'Wat de klant geeft. Rij rustig, de bak staat niet vast.']],
@@ -84,7 +84,7 @@ export const PAIRS = [
 // Overige stappen.
 export const EXTRA = [
   { id: 'h3x-padel', titel: 'Een potje padel met Sjoerd', kind: 'padel', n: 2, doel: 'Padel: speel twee potjes', lead: ['A', 'Sjoerd belde: de padelbaan is vrij. Twee potjes, winnen hoeft niet, meedoen wel.'], done: ['T', 'Twee potjes. Eén gewonnen, één verloren, dus eerlijk verdeeld.'] },
-  { id: 'h3x-eierbal', titel: 'Een eierbal in het wild', kind: 'egg', doel: 'Zoek een verstopte eierbal in de stad', lead: ['T', 'Er schijnen eierballen verstopt te zijn in de stad. Een echte, zegt Veldkamp. Zoek er één.'], done: ['A', 'Een verstopte eierbal gevonden. Dat is een goed teken, of een gek.'] },
+  { id: 'h3x-eierbal', titel: 'Een eierbal in het wild', kind: 'egg', doel: 'Zoek een verstopte eierbal in de stad', lead: ['T', 'Er schijnen eierballen verstopt te zijn in de stad. Een echte, zegt Veldkamp. Zoek er één.'], done: ['A', 'Een verstopte eierbal gevonden. Dat is een goed teken, of een grap.'] },
   { id: 'h3x-eierbal2', titel: 'Nog een eierbal in het wild', kind: 'egg', doel: 'Zoek nog een verstopte eierbal', lead: ['A', 'Er ligt er nog één ergens, zegt Veldkamp. Dit keer zoek ik mee.'], done: ['T', 'Twee eierballen. Wij zijn nu officieel verzamelaars.'] },
   // verkenning: n nieuwe herkenningspunten (kerken, molens, torens) binnen r meter van de plek
   { id: 'h3x-verkencentrum', titel: 'De bordjes van het centrum', kind: 'verken', n: 12, r: 1900, at: [53.2194, 6.5665], naam: 'het centrum', doel: 'Zoek twaalf nieuwe plekken in het centrum', lead: ['T', 'Mevrouw Wiersma wil dat wij de bordjes van het centrum lezen: kerken, torens, een toren. Twaalf nieuwe plekken, zegt ze. Loop of fiets rond.'], done: ['A', 'Twaalf nieuwe plekken gezien. Mevrouw Wiersma vult haar schrift. Wij zijn nu gekend.'] },

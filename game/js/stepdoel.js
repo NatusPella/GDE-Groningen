@@ -72,7 +72,7 @@ export const STEP_DOEL = Object.freeze({
   'h5y-hooi': 'Rij drie balenritten voor Foppe',
   'h5y-bieten': 'Doe drie bietenrondes voor Mintje',
   'h5y-kraam': 'Doe drie rondes bij de marktkraam',
-  'h5y-erf': 'Run het erf: vier klussen',
+  'h5y-erf': 'Bestier het erf: vier klussen',
   'h9y-veer': 'Vaar drie overtochten met het veer',
   'h9y-loods': 'Doe twee loodsritten bij Lauwersoog',
   'h9y-strand': 'Loop drie rondes als strandwacht',

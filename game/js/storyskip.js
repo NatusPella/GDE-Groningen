@@ -39,7 +39,7 @@ export function skipBlockers(step, ctx = {}) {
   if (!step || step.end || ctx.ended) out.push('geen stap om over te slaan');
   else if (stepNoSkip(step)) out.push('deze stap kan niet worden overgeslagen');
   if (ctx.cinematic) out.push('er loopt een film');
-  if (ctx.clientInHostMission) out.push('je doet mee met de missie van de gastheer: stap eerst uit');
+  if (ctx.clientInHostMission) out.push('je doet mee met de missie van wie het spel opende: stap eerst uit');
   return out;
 }
 
@@ -53,7 +53,7 @@ export function skipExplain(step, { pay = 0 } = {}) {
   const mist = mission
     ? [`Geen volle beloning${pay > 0 ? ` (je krijgt €${pay}, de helft)` : ''}`, 'Geen rangmoment en geen medaille voor deze missie']
     : ['Wat deze stap oplevert, krijg je zonder de scène'];
-  return { titel, tekst, mist, blijft: ['Je save, je geld en alles wat je al haalde', 'Je kunt de missie later herhalen'] };
+  return { titel, tekst, mist, blijft: ['Je savegame, je geld en alles wat je al haalde', 'Je kunt de missie later herhalen'] };
 }
 
 // Wat een stap zet als hij klaar is, voor de overslag en een gewone afronding gelijk (story.js markDone doet hetzelfde):

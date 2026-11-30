@@ -484,6 +484,93 @@
       "file": "script.json",
       "ctx": "links ziet u niks",
       "why": "Wiebe zegt het als rondvaartgids, de vaste aanhef van een gids is hier de grap (Grunn: links niks, rechts niks); personagetaal, geen aanspreekvorm van het spel zelf"
+    },
+    {
+      "rule": "merk",
+      "term": "Windows",
+      "file": "downloadlink.js",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Windows",
+      "file": "CHANGELOG.md",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
+    },
+    {
+      "rule": "merk",
+      "term": "macOS",
+      "file": "downloadlink.js",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "macOS",
+      "file": "CHANGELOG.md",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
+    },
+    {
+      "rule": "merk",
+      "term": "Linux",
+      "file": "downloadlink.js",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Linux",
+      "file": "CHANGELOG.md",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
+    },
+    {
+      "rule": "merk",
+      "term": "Android",
+      "file": "downloadlink.js",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Android",
+      "file": "CHANGELOG.md",
+      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
+    },
+    {
+      "rule": "merk",
+      "term": "Groningen Airport Eelde",
+      "why": "echte plek: de luchthaven bij Eelde (echte plaatsen en gebouwen mogen); geen bedrijfsreclame, het toestel en de vliegschool zijn verzonnen"
+    },
+    {
+      "rule": "naam",
+      "term": "Sjoerd van de Kiezelcommissie",
+      "file": "u40_kennismaking_data",
+      "why": "verzonnen bijfiguur van de verzonnen Kiezelcommissie; geen echte persoon"
+    },
+    {
+      "rule": "url",
+      "file": "reportlink.js",
+      "why": "de meldlink naar het eigen projectbord van de speler-meldingen (openbare issues-pagina van de repo); het spel haalt er niets op"
+    },
+    {
+      "rule": "inclusief",
+      "file": "radionewsdata.js",
+      "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen)"
+    },
+    {
+      "rule": "inclusief",
+      "term": "jongens",
+      "file": "cutscenes_u40_h4h11h12",
+      "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen) (aanspreking van de jongens in een opgenomen scène)"
+    },
+    {
+      "rule": "inclusief",
+      "term": "jongens",
+      "file": "script.json",
+      "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen)"
+    },
+    {
+      "rule": "anglicisme",
+      "term": "run",
+      "ctx": "Ik run niks",
+      "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen) (de lijn \"Ik run niks\" van de schipper)"
     }
   ]
 }

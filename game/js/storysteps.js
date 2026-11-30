@@ -128,7 +128,7 @@ export const STORY_STEPS = [
   s("h5y-hooi", 5, "hogeland", "Rij drie balenritten voor Foppe.", "Foppe weet het weer; het hooi is droog en moet vandaag binnen.", null, "Het hooi gaat binnen als het droog is.", {}),
   s("h5y-bieten", 5, "hogeland", "Rooi drie keer bieten voor Mintje.", "De bieten moeten voor het Oogstfeest van het land.", null, "Het Oogstfeest wordt met eigen bieten gevierd.", {}),
   s("h5y-kraam", 5, "hogeland", "Doe drie rondes achter de kraam op de boerenmarkt.", "De groenten van Zeldenrust gaan naar de boerenmarkt.", null, "De groenten van het erf worden verkocht.", {}),
-  s("h5y-erf", 5, "hogeland", "Run het erf een middag: vier klussen.", "Tante Aaltje en Ypie drinken thee en kijken toe.", null, "Zij kunnen het erf een middag zelf aan.", {}),
+  s("h5y-erf", 5, "hogeland", "Bestier het erf een middag: vier klussen.", "Tante Aaltje en Ypie drinken thee en kijken toe.", null, "Zij kunnen het erf een middag zelf aan.", {}),
 
   // ---- H6 Het veld (voetbal)
   s('h6-invaller', 6, 'hogeland', 'Val in bij VV De Hoek op zondag.', 'De linksbuiten van de dorpsclub ligt eruit; Eppo vraagt Tessa en de ploeg heeft haar nodig.', 'Eppo Rozema', 'Voetbal begint met een dorpsclub; Tessa kan voetballen.', {}),
