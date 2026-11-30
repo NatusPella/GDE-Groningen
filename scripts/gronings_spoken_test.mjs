@@ -38,7 +38,7 @@ for (const f of logs(path.join(REPO, 'game', 'audio'))) {
   for (const [key, e] of Object.entries(log)) {
     clips++;
     if (!TTS_MODELS.includes(e.model)) fail(`${rel}: ${key} has model ${e.model}`);
-    else if (e.lang === 'own') own++;
+    else if (e.lang === 'own' || e.lang === 'nl') own++; // 'nl' is de bijnaam van 'own' (gemini_tts.py, 29-11): standaard Nederlands, zoals geschreven (verkeersleider, reclamestem)
     else if (e.lang !== TTS_LANG) fail(`${rel}: ${key} was not recorded in Gronings (lang ${e.lang})`);
     else if (!spokenValues.has(e.input)) fail(`${rel}: ${key} input is not in gronings_spoken.json: ${e.input}`);
   }

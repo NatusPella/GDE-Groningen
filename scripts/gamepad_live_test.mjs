@@ -78,11 +78,14 @@ const situaties = {
   pannenkoek: () => { world.activityGame = 'pannenkoek'; },
   vliegschool: () => { world.activityGame = 'vliegschool'; },
 };
+// De situatiefilter (controlsituation.js, 29-11) laat een nieuwe situatie pas na SETTLE_MS gelden en houdt een minigame-indeling vast: een test die van situatie wisselt wacht dat af (de ontdendering zelf staat in control_situatie_test.mjs).
+const settle = () => frame(Math.ceil(300 / 16) + 2);
 function zet(naam) {
   hooks.open = false; hooks.phone = false; hooks.pause = false; hooks.map = false;
   world.player.inVehicle = null; world.noLookBack = false; world.pigeonMode = false; world.trainDriving = false; world.challenge = null; world.activityGame = null; world.padelGame = null; world.wandelingActief = false;
   setSetting('shiftMode', 'auto');
   situaties[naam]();
+  settle();
 }
 
 for (const naam of Object.keys(situaties)) {
@@ -156,7 +159,7 @@ ok(document.documentElement.dataset.padCtx === 'klokken', 'het klokkenspel kiest
 zet('foot');
 
 // de wandeling neemt de speler niet over, maar heeft wel een stopknop nodig: B is Backspace (#436)
-world.wandelingActief = true; frame(2);
+world.wandelingActief = true; settle();
 ok(document.documentElement.dataset.padCtx === 'minigame', 'de wandeling kiest de minigame-indeling', document.documentElement.dataset.padCtx);
 reset(); press('b'); frame(2);
 ok(seen.some((s) => s[0] === 'down' && s[1] === 'Backspace'), 'wandeling: B stopt', seen);

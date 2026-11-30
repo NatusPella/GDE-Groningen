@@ -101,6 +101,8 @@ import { isLastMissionOfDay } from './calendar.js';
 import { DAY_CLOSE_FLAG } from './missionduo.js';
 import { hoofdspeler } from './players.js';
 
+import { devWarn } from './devwarn.js';
+import { braceKeysHtml } from './keycap.js';
 // Rikus' Radio Nachtstreek studio (radiostudio.js, three.js from the CDN) for the
 // recaps and the epilogue; loaded lazily so Node checks can import this file.
 let studioMod = null, sceneMod = null;
@@ -1068,7 +1070,7 @@ function playAfscheid(step, b) {
     },
     onEnd: () => {
       rt.afscheidOn = false;
-      if (set) { try { set.dispose(); } catch (e) { /* opruimen mag nooit falen */ } set = null; }
+      if (set) { try { set.dispose(); } catch (e) { /* opruimen mag nooit falen */ devWarn('story', e); } set = null; }
       b.phase = 'klaar';
     },
     shot: (u, tt) => {
@@ -1427,9 +1429,9 @@ function updateSkipUi() {
   const show = rt.skipUntil > world.time && skipOffered() && !world.pigeonMode;
   if (show) {
     const plan = rt.skipAskUntil > world.time ? getSkipPlan() : null;
-    const label = plan ? `Zeker weten? Je krijgt ${plan.pay ? '€' + plan.pay + ' (de helft)' : 'niets'} en mist de rest. Druk nog eens op O` : rt.cur && rt.cur.kind === 'activity' ? 'Sla deze stap over, verder met het verhaal' : 'Sla deze missie over, verder met het verhaal';
+    const label = plan ? `Zeker weten? Je krijgt ${plan.pay ? '€' + plan.pay + ' (de helft)' : 'niets'} en mist de rest. Druk nog eens op {O}` : rt.cur && rt.cur.kind === 'activity' ? 'Sla deze stap over, verder met het verhaal' : 'Sla deze missie over, verder met het verhaal';
     const el = els.root.querySelector('.ss-label');
-    if (el.textContent !== label) el.textContent = label;
+    if (el.dataset.label !== label) { el.dataset.label = label; el.innerHTML = braceKeysHtml(label); } // {O} wordt het toetsplaatje (volgt herbinden en controller)
   }
   if (els.root.hidden === show) { els.root.hidden = !show; document.body.classList.toggle('story-skip-on', show); }
   if (show && world.input.wasPressed('o')) { world.input.consume('o'); pressSkipHud(); }

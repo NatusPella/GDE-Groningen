@@ -9,6 +9,7 @@
 // op zijn eigen apparaat; er gaat niets over het netwerk en de gastheer weet er niets van. Een moment is nooit voortgang voor een ander.
 import { VAK_IDS, MAX_NIVEAU } from './loopbaan.js';
 
+import { devWarn } from './devwarn.js';
 export const MOMENT_KINDS = ['talk', 'kaart', 'spel'];
 const MAX_WOORDEN_REGEL = 25;
 export const MAX_TRIES = 3;  // een moment dat drie keer niet wil beginnen (film bezet) laten we los en tellen we als gezien
@@ -131,7 +132,7 @@ export function makeRankHook({ store, speel }) {
     try { begon = !!speel(e.moment, w || e.w, e.ctx); } catch (x) { begon = false; e.pogingen = MAX_TRIES; }
     if (begon || ++e.pogingen >= MAX_TRIES) {
       // begonnen of opgegeven: nooit twee keer (opgegeven telt als gezien, zodat niets blijft hangen)
-      try { store.markeer(e.moment.id); } catch (x) { /* opslag: het moment blijft in dit spel gezien via de wachtrij */ }
+      try { store.markeer(e.moment.id); } catch (x) { /* opslag: het moment blijft in dit spel gezien via de wachtrij */ devWarn('rankmoments', x); }
       wacht.shift();
       rust = 0;
       return begon ? e.moment.id : null;

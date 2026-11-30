@@ -11,6 +11,7 @@ import { arenaTick, live } from './arenalive.js';
 import { hoofdspeler } from './players.js';
 import { reducedMotion } from './motion.js';
 
+import { devWarn } from './devwarn.js';
 const MAX_FILL = 0.95;
 let S = null;             // de opgebouwde stand (null = niets in de scène)
 let tmp = null;
@@ -219,7 +220,7 @@ function layout(s, visibleFans, visibleStewards, now) {
 export function dispose(scene) {
   if (!S) return;
   scene.remove(S.root);
-  S.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.dispose) try { o.dispose(); } catch (e) { /* een InstancedMesh */ } });
+  S.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.dispose) try { o.dispose(); } catch (e) { /* een InstancedMesh */ devWarn('arenacrowd3d', e); } });
   S = null;
 }
 export const arenaState = () => S;

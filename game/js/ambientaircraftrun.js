@@ -7,6 +7,7 @@ import { hoofdspeler } from './players.js';
 import { getSettings } from './settings.js';
 import { helipadInfo } from './skyprops.js';
 
+import { devWarn } from './devwarn.js';
 const recs = new Map();
 let anchorsFor = null, anchors = null;
 
@@ -45,7 +46,7 @@ export function updateAmbientAircraft(dt, world) {
   const p = hoofdspeler(world);
   if (!p || !Number.isFinite(p.x)) return;
   let quality = 'hoog';
-  try { quality = getSettings().quality || 'hoog'; } catch (e) { /* standaard */ }
+  try { quality = getSettings().quality || 'hoog'; } catch (e) { /* standaard */ devWarn('ambientaircraftrun', e); }
   const ank = anchorsOf(world, dt);
   if (!ank.rwy && !ank.stad) return;
   const plan = planDay(ank, 0);

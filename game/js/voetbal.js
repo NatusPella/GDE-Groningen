@@ -66,6 +66,7 @@ import { makeBall3d } from './footballball3d.js';
 import { createVisuals, FALLBACK_AD_NAMES } from './footballscene.js';
 import { quality as footballQuality } from './footballquality.js';
 import { kitChoice } from './footballkit.js';
+import { devWarn } from './devwarn.js';
 // de haken van de dunne karakterlaag (voetbalkarakter.js): bonus en teksten van Tessa, en de wissel per speler via karakterbonus.js
 zetVoetbalKarakterHaken({ bonus: (k) => ({ sprint: voetbalSprint(k), schot: voetbalSchot(k), aanname: voetbalAanname(k) }), voorActiviteit: (id) => (characterForActivity(id) ? { start: (w) => enterActivity(w, id), eind: (w) => endActivity(w, id) } : null), regels: TESSA_LINES.voetbal });
 
@@ -401,7 +402,7 @@ function launch(w, { force = false, online = null, sim = null, career = null, vi
     if (career && !career.coach) kitOn(w, { mode: 'wedstrijd', kind });   // zonder carrière (vrij spel, Samen spelen) draagt Tammo of Tessa de kleuren van het team (footballscene.js buildActor), niet de grijze trainingsset: anders valt er een grijze speler tussen het eigen team (beeld 29-11)
   } catch (e) { kc = null; }
   let numbers = { tammo: 10, anita: 11 };   // de rugnummers van Tammo en Tessa: uit de carrière, anders neutraal
-  try { const cs = career ? CL.getCareer() : null; if (cs && cs.started) { const mine = kitChoice(cs).number, mate = ((cs.mate && cs.mate.num) | 0) || 11; numbers = cs.char === 'anita' ? { anita: mine, tammo: mate } : { tammo: mine, anita: mate }; } } catch (e) { /* neutrale nummers */ }
+  try { const cs = career ? CL.getCareer() : null; if (cs && cs.started) { const mine = kitChoice(cs).number, mate = ((cs.mate && cs.mate.num) | 0) || 11; numbers = cs.char === 'anita' ? { anita: mine, tammo: mate } : { tammo: mine, anita: mate }; } } catch (e) { /* neutrale nummers */ devWarn('voetbal', e); }
   const own = sim.mensen.find((x) => (online === 'gast' ? x.slot === sim.mijnSlot : x.slot === 0)) || sim.mensen[0];
   const vis = createVisuals({ scene: getScene(), sim, kc, toWorld, ground: () => ground, siteA: () => site.a, fld, mijnTeam: own && own.team === 1 ? 1 : 0, F: FORMATEN[sim.formaat], PITCH, numbers, settings: { quality: getSettings().quality, reduced: reducedMotion() } });
   game = { online, sim, vis, cctx: career ? career.cctx || null : null, t: 0, dt: 0, cam: null, actors: vis.actors, marks: makeMarkings(), mode, said: 0, lastFase: sim.fase, laadG: { schot: 0, lang: 0 }, bon, exitX: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).x : GATE.x, exitY: career && career.site ? toWorld((PITCH.B / 2) + 4, 0).y : GATE.y, career, gemeld: false, comp: online || !opt ? null : opt.comp };
@@ -464,7 +465,7 @@ function handleEvents(w, evs) {
   for (const e of evs) {
     g.vis.event(e);
     commentaarVoor(g.com, e, comCtx(g));
-    try { arenaEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ }
+    try { arenaEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ devWarn('voetbal', err); }
     const hh = planHerhaling(g.op, e, { online: !!g.online, klok: g.sim.klok, laatste: g.lastKans });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
     if (e.type === 'schop') { const q = toWorld(e.x, e.y); pushAudioEvent(w, { kind: 'golf', sub: 'slag', strength: 0.25 + 0.5 * (e.sterkte || 0.5), x: q.x, y: q.y }); sfxEvent(w, 'football_kick', q.x, q.y); }

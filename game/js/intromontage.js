@@ -44,6 +44,7 @@ import { setIntroPlaying } from './trailerstate.js';
 import { openBank } from './voicebank.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { ensureSubtitleCss } from './subtitleui.js';
+import { devWarn } from './devwarn.js';
 import { TITLE, SEQUENCE, NAME_CARDS, FILM_VOICES, SFX_KOPPELING, engineLines, themeEntryShot } from './openingfilm.js'; // titelkaart en slogan komen uit de filmdata (docs/verhaal/OPENING-FILMSCRIPT-21-11.md)
 
 // Recorded montage dialogue: the story manifest ("<speaker>|<text>"), then the
@@ -1804,7 +1805,7 @@ function cleanup(r, skipped) {
   for (const m of [r.tammo, r.anita]) if (m) disposeObject(m);
   document.body.classList.remove('im-frozen');
   try { restoreHome(r); } catch (e) { console.error('intro home', e); }
-  try { hidePigeonSpots(false); } catch (e) { /* no spots */ }
+  try { hidePigeonSpots(false); } catch (e) { /* no spots */ devWarn('intromontage', e); }
   if (ui) {
     ui.root.classList.remove('on');
     if (skipped) {
@@ -1905,7 +1906,7 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
   };
   run = r;
   w.cinemaLean = true;
-  if (film) { w.cinematicHideNav = true; try { hidePigeonSpots(true); } catch (e) { /* no spots yet */ } } // no marker floats in the film (a pigeon-spot badge hung in a tree in c1-fietsen, 29-11); restoreHome and cleanup give them back
+  if (film) { w.cinematicHideNav = true; try { hidePigeonSpots(true); } catch (e) { /* no spots yet */ devWarn('intromontage', e); } } // no marker floats in the film (a pigeon-spot badge hung in a tree in c1-fietsen, 29-11); restoreHome and cleanup give them back
   setIntroPlaying(true);
   document.body.classList.add('intro-montage');
   setCinematicBatches(true); // nieuwe batches gespreid compileren/tonen tijdens de film

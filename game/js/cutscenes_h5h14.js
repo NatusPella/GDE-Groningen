@@ -49,7 +49,7 @@ S['h5-ypie'] = {
 
 // --- h5-weer: het erf van Foppe bij Usquert, het krijtbord en de lucht ---
 S['h5-weer'] = {
-  place: { at: [53.4012, 6.6105], facing: 0 },
+  place: { at: [53.40120, 6.61065], facing: 90 }, // op de kaart gezocht (hogeland_plekken_test): de oude plek lag in een gebouw
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
@@ -85,7 +85,7 @@ S['h5-weer'] = {
 
 // --- h5-loonwerker: het loonbedrijf bij Uithuizen, de trekker Ludmilla en de maaier Gerrit ---
 S['h5-loonwerker'] = {
-  place: { at: [53.4060, 6.6700], facing: 90 },
+  place: { at: [53.40619, 6.66925], facing: 90 }, // op de kaart gezocht: de oude plek lag 57 m van een weg
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
@@ -195,7 +195,7 @@ S['h6-scheids'] = {
 
 // --- h6-cafe: het terras van café De Wierde in Baflo, na de wedstrijd ---
 S['h6-cafe'] = {
-  place: { at: [53.3589, 6.5011], facing: 0 },
+  place: { at: [53.35980, 6.50112], facing: 0 }, // op de kaart gezocht: het oude punt lag 121 m van een weg
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
@@ -306,7 +306,7 @@ S['h14-kanaal'] = {
 
 // --- h14-terapel: het dorpsveld bij Ter Apel, vijftien kartonnen kanonnen en een gele bus ---
 S['h14-terapel'] = {
-  place: { at: [52.8764, 7.0619], facing: 0 },
+  place: { at: [52.8764, 7.0619], facing: 120 }, // dezelfde plek, op de kaart gedraaid: met 0 graden stond de cast in een gebouw
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,

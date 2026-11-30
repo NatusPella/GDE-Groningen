@@ -19,6 +19,7 @@ import { planFigures, walkSpeed } from './coopfigures.js';
 import { cutsceneSpeelt } from './coopcut.js';
 import { makeLabel } from './avatarlabel3d.js';
 
+import { devWarn } from './devwarn.js';
 const meshes = new Map(); // plek -> { mesh, char, label, prev }
 
 function build(scene, fig) {
@@ -83,7 +84,7 @@ export function syncFigures(world, dt) {
     if (f.coopWapen !== undefined || f.coopFx) { // het wapen in zijn hand en zijn slag of schot (een gast met een wapen, coopwapen.js, #434)
       try { setHeldWeapon(e.mesh, f.coopWapen || null); if (f.coopWapen || f.coopFx) applyAttackPose(e.mesh, f.coopFx, world.time, null); } catch (er) { /* zonder wapen */ }
     }
-    if (f.coopUpper !== undefined && e.mesh.userData.qRig) { try { modularRemoteUpper(e.mesh, f.coopUpper | 0); } catch (er) { /* zonder bovenlijflaag */ } }   // zwaaien, dragen, ...: de bovenlijfactie van de ander (Samen spelen, bovenlijflagen)
+    if (f.coopUpper !== undefined && e.mesh.userData.qRig) { try { modularRemoteUpper(e.mesh, f.coopUpper | 0); } catch (er) { /* zonder bovenlijflaag */ devWarn('coopfigures3d', er); } }   // zwaaien, dragen, ...: de bovenlijfactie van de ander (Samen spelen, bovenlijflagen)
     e.prev = { x: f.x, y: f.y };
   }
   // bij de gastheer: de extra spelers in zijn voertuig zitten op hun stoel in zijn model (bij een gast doet coopentities3d.js dit voor iedereen, #434)

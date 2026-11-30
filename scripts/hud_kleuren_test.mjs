@@ -200,6 +200,12 @@ const HUD_DRIFT = {
   'cheatsui.js': [],
   'fotomodusui.js': [],
   'bigmoment.js': [],
+  // De voertuighud van het vliegtuig en de trein en de keuzekaart van de loopbaan (29-11): geen losse kleuren, alleen tokens (hexen staan alleen als var()-terugval).
+  'aircrafthud.js': [],
+  'aircraftlightctl.js': [],
+  'planecockpit.js': [],
+  'trainrideboard.js': [],
+  'career_choice_ui.js': [],
 };
 for (const [f, basis] of Object.entries(HUD_DRIFT)) {
   const nieuw = strayHexes(f).filter((h) => !basis.includes(h));

@@ -67,7 +67,7 @@ ok(/prefers-reduced-motion[^\n]*mv-help/.test(mvCss) && /html\.reduce-motion (?:
 ok(!/backdrop-filter:\s*blur/.test(mvCss), 'geen vervaging achter de kaart');
 // rustig: Lagen dicht zolang de uitleg openstaat, de dim 45 %, de wijzers in de eigen laag
 ok(/toggleLegend\(false\);\s*plaatsWijzers\(\);/.test(mv), 'bij het openen van de uitleg gaat Lagen dicht en komen de wijzers');
-ok(/const uitlegOpen = !!state\.overlay\.querySelector\('\.mv-help'\);\s*if \(!state\.legendGezien && !uitlegOpen\)/.test(mv), 'de eerste keer opent Lagen niet als de uitleg openstaat');
+ok(/const uitlegOpen = !!state\.overlay\.querySelector\('\.mv-help'\);[^\n]*\n[^\n]*\n\s*const smal = window\.innerWidth <= 760;\s*if \(!state\.legendGezien && !uitlegOpen && !smal\)/.test(mv), 'de eerste keer opent Lagen niet als de uitleg openstaat (en niet op een smal scherm, QA 29-11)');
 ok(/\.mv-help, \.mv-reispop\) \{ background: color-mix\(in srgb, var\(--ds-c-ink-inkt\) 45%/.test(src('game/js/pausemenu.css')), 'de kaart is gedimd (45 %), er is geen transparante override meer');
 ok(!/\.mv-help \{ background: transparent/.test(src('game/js/pausemenu.css')), 'geen override die de dim weghaalt');
 ok(/WIJS_DOEL = \{ zoek: '\.mapview-search', lagen: '\.mv-layers' \}/.test(mv) && /aria-hidden', 'true'/.test(mv), 'de wijzers staan op het zoekveld en de knop Lagen en zijn aria-hidden');

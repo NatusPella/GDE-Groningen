@@ -34,18 +34,19 @@ ok(nextReveals([]).notes.length === 0 && nextReveals([]).told.length === 0, 'M01
 
 // per akte opent precies zijn onderdeel (de poort van unlockgate.js bepaalt de akte)
 const part = (w) => gateWorld(w).part;
-ok(part('farm') === 'romp' && part('bezit') === 'staart' && part('voetbal') === 'zuid' && part('snackwagen') === 'ontzet', 'de aktes van de werelden zijn zoals het besluit van 21-11');
+ok(part('farm') === 'romp' && part('bezit') === 'staart' && part('voetbal') === 'romp' && part('snackwagen') === 'ontzet', 'de aktes van de werelden zijn zoals het besluit van 21-11 (de voetbalpoort opent sinds 29-11 in H6 bij Veendam, akte 2: unlockgate.js)');
 const eerste = (p) => { const st = STEPS.find((x) => x.part === p); return st && st.id; };
 const stapRomp = eerste('romp'), stapStaart = eerste('staart'), stapZuid = eerste('zuid'), stapOntzet = eerste('ontzet');
 ok(stapRomp && stapStaart && stapZuid && stapOntzet, 'elke akte heeft een eerste stap', [stapRomp, stapStaart, stapZuid, stapOntzet].join());
 bron(stapRomp);
 ok(sectionVisible('boerderij') && subVisible('boerderij', 'boerderij') && subVisible('boerderij', 'overzicht'), 'akte 2: Land en bedrijf met het tabblad Boerderij');
-ok(!subVisible('boerderij', 'bedrijven') && !subVisible('boerderij', 'tekoop') && !subVisible('boerderij', 'club') && !subVisible('boerderij', 'snack'), 'akte 2: bedrijven, te koop, club en snackwagen nog niet');
+ok(!subVisible('boerderij', 'bedrijven') && !subVisible('boerderij', 'tekoop') && !subVisible('boerderij', 'snack'), 'akte 2: bedrijven, te koop en snackwagen nog niet');
+ok(sectionVisible('voetbal') && subVisible('boerderij', 'club') && activityVisible('voetbaltraining'), 'akte 2: voetbal met het tabblad Club (de voetbalpoort opent in H6)');
 ok(markerVisible('percelen') && !markerVisible('standplaats'), 'akte 2: percelen op de kaart, standplaatsen niet');
 bron(stapStaart);
-ok(subVisible('boerderij', 'bedrijven') && subVisible('boerderij', 'tekoop') && !subVisible('boerderij', 'club'), 'akte 3: panden en ondernemen, de club nog niet');
+ok(subVisible('boerderij', 'bedrijven') && subVisible('boerderij', 'tekoop') && subVisible('boerderij', 'club'), 'akte 3: panden en ondernemen, de club blijft open');
 bron(stapZuid);
-ok(sectionVisible('voetbal') && subVisible('boerderij', 'club') && activityVisible('voetbaltraining'), 'akte 4: voetbal');
+ok(sectionVisible('voetbal') && subVisible('boerderij', 'club') && activityVisible('voetbaltraining'), 'akte 4: voetbal blijft open');
 ok(!subVisible('boerderij', 'snack') && !activityVisible('snackketen'), 'akte 4: de snackwagen nog niet');
 bron(stapOntzet);
 ok(subVisible('boerderij', 'snack') && activityVisible('snackketen') && markerVisible('standplaats'), 'akte 5: de snackwagen');
@@ -72,14 +73,14 @@ ok(migrateTold(['land'], false).told.length === 1 && !migrateTold(['land'], true
 // de melding: eenmaal, rustig, per onderdeel
 bron(stapRomp);
 let r = nextReveals([]);
-ok(r.notes[0] === 'Nieuw in je menu: Land en bedrijf' && r.told.includes('land') && r.notes.every((t) => /Land en bedrijf|Visboek/.test(t)), 'akte 2: een melding "Nieuw in je menu: Land en bedrijf" (het visboek van Hengelen komt in dezelfde akte)', r.notes.join('|'));
+ok(r.notes[0] === 'Nieuw in je menu: Land en bedrijf' && r.told.includes('land') && r.notes.every((t) => /Land en bedrijf|Visboek|Voetbal/.test(t)), 'akte 2: een melding "Nieuw in je menu: Land en bedrijf" (voetbal en het visboek van Hengelen komen in dezelfde akte)', r.notes.join('|'));
 ok(nextReveals(r.told).notes.length === 0, 'dezelfde melding komt niet nog eens');
 bron(stapStaart);
 r = nextReveals(r.told);
 ok(r.notes.length === 1 && /Bedrijven en Te koop/.test(r.notes[0]), 'akte 3: een tak erbij noemt de tak', r.notes.join('|'));
 bron(stapZuid);
 r = nextReveals(r.told);
-ok(r.notes.length === 1 && /Voetbal/.test(r.notes[0]) && /Loopbanen/.test(r.notes[0]), 'akte 4: Voetbal bij Loopbanen (de tak Club staat al onder Land en bedrijf)', r.notes.join('|'));
+ok(r.notes.length === 0, 'akte 4: niets nieuws in het menu (Voetbal kwam al in akte 2)', r.notes.join('|'));
 // alles op een keer (een speler die springt): een melding per sectie, geen stapel
 bron(stapOntzet);
 r = nextReveals([]);
@@ -91,7 +92,7 @@ bron(stapRomp);
 const host = [sectionVisible('boerderij'), subVisible('boerderij', 'club')];
 bron(stapKop);
 const gast = [sectionVisible('boerderij'), subVisible('boerderij', 'club')];
-ok(host[0] && !gast[0] && !host[1] && !gast[1], 'twee spelers hebben elk hun eigen menu');
+ok(host[0] && !gast[0] && host[1] && !gast[1], 'twee spelers hebben elk hun eigen menu');
 
 // de tabel en de tekst
 ok(ITEMS.every((i) => Object.values(WORLD).includes(i.world) && gateWorld(i.world)), 'elk onderdeel wijst naar een wereld van de poort');

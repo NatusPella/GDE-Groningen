@@ -14,7 +14,7 @@ Een onderdeel dat het verhaal nog niet opende is er niet: geen slotje, geen naam
 | Verhaal (Opdrachten, Personages) | altijd | n.v.t. |
 | Activiteiten | altijd; minigames en evenementen volgen hun eigen plekken | wat bij een wereld hoort (voetbaltraining, snackketen) staat er niet |
 | Loopbanen (de vakken) | per vak: de akte van het vak (`unlockgate.js`, CAREER_BY) of begonnen | een dicht vak staat niet in de lijst Vakken; de tour toont een naamloze, dichte stop zonder icoon |
-| Loopbanen > Voetbal (de carrière) | akte 4 (`voetbal`, Veendam, Tammo) of een gestarte club | niets; ook de knop "Open je voetbalcarrière" in het vak staat er niet |
+| Loopbanen > Voetbal (de carrière) | akte 2 (`voetbal`, H6 in Veendam, Tammo; sinds 29-11, eerder akte 4) of een gestarte club | niets; ook de knop "Open je voetbalcarrière" in het vak staat er niet |
 | Loopbanen > Visboek | het vak Hengelen (Kapitein Klaas) is open of begonnen | niets; ook de knop "Open je visboek" |
 | Kaart | altijd | Percelen en Te koop staan er pas met de akker (zie Land en bedrijf), standplaatsen met de snackwagen |
 | Spullen, Garage | altijd | n.v.t. |
@@ -23,7 +23,7 @@ Een onderdeel dat het verhaal nog niet opende is er niet: geen slotje, geen naam
 | Land en bedrijf > Boerderij en Percelen | akte 2 (`farm`, Oma Trijntjes recept) of een begonnen akker / gekocht perceel (de begincutscene Landbouw hoort hierbij) | niets |
 | Land en bedrijf > Bedrijven en Te koop (panden) | akte 3 (`bezit`, Sjabbe van Pand & Poen) of een eigen pand | niets |
 | Land en bedrijf > Snackwagen (Tam & Tes) | akte 5 (`snackwagen`, Tessa) | niets |
-| Land en bedrijf > Club | akte 4 (`voetbal`) of een gestarte club (de begincutscene Voetbal hoort hierbij) | niets |
+| Land en bedrijf > Club | akte 2 (`voetbal`, H6; sinds 29-11, eerder akte 4) of een gestarte club (de begincutscene Voetbal hoort hierbij) | niets |
 | Veroverd, Prestaties, Foto's | altijd | n.v.t. |
 | Instellingen, Samen spelen (Instellingen), Over | altijd | n.v.t. |
 

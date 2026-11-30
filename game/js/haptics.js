@@ -1,3 +1,4 @@
+import { devWarn } from './devwarn.js';
 // Haptiek van de controller (game feel, #985): pure profielen en regels, Node-safe, zonder DOM.
 // gamepad.js leest de wereld elke frame in een kleine momentopname (`snap`), hapticFrame() zegt
 // welke trilling er nu bij hoort (of null) en playHaptic() speelt hem af met veilige feature-detectie
@@ -231,7 +232,7 @@ export function stopHaptic(pad) {
       if (p && p.catch) p.catch(() => {});
       return true;
     }
-  } catch (e) { /* niet ondersteund */ }
+  } catch (e) { /* niet ondersteund */ devWarn('haptics', e); }
   return false;
 }
 
