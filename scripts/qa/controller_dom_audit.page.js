@@ -104,22 +104,34 @@ function versElementen(scope) {
   return m;
 }
 const sigVan = (scope, el) => { for (const [s, e] of versElementen(scope)) if (e === el) return s; return null; };
+// een momentopname van de elementen met handtekening, opnieuw gemaakt zodra het blad verandert (MutationObserver): zonder dit kostte elke stap een dozijn
+// volledige zichtmetingen en bleef de start-pagina (honderden knoppen) minutenlang hangen
+function maakVers(scope) {
+  let m = null; let rev = null;
+  const obs = new MutationObserver(() => {}); obs.observe(scope, { subtree: true, childList: true, attributes: true, characterData: true });
+  const get = () => { if (!m || obs.takeRecords().length) { m = versElementen(scope); rev = new Map(); for (const [sg, el] of m) rev.set(el, sg); } return { m, rev }; };
+  return { get, stop: () => obs.disconnect() };
+}
+const BUDGET_MS = 40000; // per scherm: de graaf stopt daarna en meldt 'afgebroken' (het scherm telt dan als fout, niet als stilte)
 function graaf(scope, start, nat) {
   const bezocht = new Set(); const rij = [];
   const edges = new Map();
-  const doe = (el) => { if (!el || !scope.contains(el)) return; const s = sigVan(scope, el); if (!s || bezocht.has(s)) return; bezocht.add(s); rij.push(s); };
+  const vs = maakVers(scope); const t0 = Date.now(); let afgebroken = false;
+  const doe = (el) => { if (!el || !scope.contains(el)) return; const sg = vs.get().rev.get(el); if (!sg || bezocht.has(sg)) return; bezocht.add(sg); rij.push(sg); };
   doe(start);
   while (rij.length && bezocht.size < 400) {
-    const s = rij.shift();
+    if (Date.now() - t0 > BUDGET_MS) { afgebroken = true; break; }
+    const sg = rij.shift();
     // L3 (Tab, van het pad) is op de kaart de route naar de kaartknoppen (padmapnav.js); alleen vanaf het doek of een kaartknop
-    const e0 = versElementen(scope).get(s); if (!e0) continue;
+    const e0 = vs.get().m.get(sg); if (!e0) continue;
     const opKaart = !!e0.closest('.mapview-overlay') || e0.matches('.mapview-canvas');
     for (const d of opKaart ? ['down', 'up', 'right', 'left', 'Tab'] : ['down', 'up', 'right', 'left']) {
-      const el = versElementen(scope).get(s); if (!el) break;
-      const a = stap(el, d, scope); const sa = a && sigVan(scope, a); if (sa && sa !== s) { (edges.get(s) || edges.set(s, []).get(s)).push(sa); doe(a); }
+      const el = vs.get().m.get(sg); if (!el) break;
+      const a = stap(el, d, scope); const sa = a && vs.get().rev.get(a); if (sa && sa !== sg) { (edges.get(sg) || edges.set(sg, []).get(sg)).push(sa); doe(a); }
     }
   }
-  return { bezocht, edges };
+  vs.stop();
+  return { bezocht, edges, afgebroken };
 }
 async function verken(scope, nTarget) {
   const gezien = new Set(); const geenRing = new Set(); const uitBeeld = new Set();
@@ -142,7 +154,7 @@ async function meet(id, scope, extra) {
   try {
     const { nat, klik } = collect(scope);
     const start0 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : (nat[0] || null);
-    const g = graaf(scope, start0, nat); if (window.__debugEdges) rec.edges = [...g.edges].map(([k, v]) => k + " => " + v.join(" | ")).join(" ;; ");
+    const g = graaf(scope, start0, nat); if (g.afgebroken) rec.fout = 'graaf afgebroken na 40 s (' + g.bezocht.size + ' elementen bezocht)'; if (window.__debugEdges) rec.edges = [...g.edges].map(([k, v]) => k + " => " + v.join(" | ")).join(" ;; ");
     const r = { gezien: g.bezocht, geenRing: new Set(), uitBeeld: new Set() };
     const vers = versElementen(scope);
     for (const sg of g.bezocht) { const el = vers.get(sg); if (!el) continue; el.focus({ preventScroll: true }); if (!ringOf(el)) r.geenRing.add(el); }
