@@ -87,7 +87,8 @@ function stap(el, dir, scope) {
   for (const t of tabs0) if (t.getAttribute('aria-selected') !== 'true') t.click();
   if (na && na.isConnected && visible(na)) na.focus({ preventScroll: true });
   const kaart = document.getElementById('online-start');
-  if (kaart && kaart.querySelector('.os-naam') && !scope.contains(kaart) && kaart !== scope) { // de Samen-naamkaart (niet de niveaukaart: die heeft hetzelfde id) kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
+  // alleen de Samen-naamkaart (de niveaukaart heeft hetzelfde id)
+  if (kaart && kaart.querySelector('.os-naam') && !scope.contains(kaart) && kaart !== scope) { kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
   return document.activeElement;
 }
 // Panelen tekenen zich opnieuw (overzicht, verhaal, prestaties): een element is daarom een handtekening (nm), geen object. De graaf zoekt het element
