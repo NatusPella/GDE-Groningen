@@ -86,13 +86,17 @@ t('review 21-11 (N1): add sorteert niet meer elke keer; een add tijdens een run 
 });
 
 t('review 21-11 (N1): 3800 items plannen kost geen kwadratische sorteertijd', () => {
+  // Telt sorteeraanroepen in plaats van milliseconden: een tijdgrens is op een drukke machine instabiel (#1287).
   const p = new CompilePlanner();
-  const t0 = performance.now();
-  for (let i = 0; i < 3800; i++) p.add('k' + i, () => {}, i % 7);
-  const ms = performance.now() - t0;
-  console.log(`  3800 x add: ${ms.toFixed(1)} ms (voorheen ca. 131 ms)`);
-  assert.ok(ms < 60, `add blijft goedkoop (${ms} ms)`);
-  p.step(1e9);
+  const origSort = Array.prototype.sort;
+  let sorts = 0;
+  Array.prototype.sort = function (...args) { sorts++; return origSort.apply(this, args); };
+  try {
+    for (let i = 0; i < 3800; i++) p.add('k' + i, () => {}, i % 7);
+    assert.equal(sorts, 0, `add sorteert niet (${sorts} aanroepen)`);
+    p.step(1e9);
+  } finally { Array.prototype.sort = origSort; }
+  assert.ok(sorts <= 1, `een stap sorteert hooguit een keer (${sorts})`);
   assert.equal(p.done, 3800);
 });
 

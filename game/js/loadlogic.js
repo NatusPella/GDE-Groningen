@@ -16,6 +16,13 @@ export function loadKind(distance, { save = false } = {}) {
   return distance < SNEL_M ? 'snel' : 'travel';
 }
 
+// #1292 punt 5: what the screen warms up at the destination. A long jump and a loaded save warm the full ring (PREWARM_R); a short hop
+// (700 m to 3 km, kind 'snel') used to warm nothing, so the first seconds after it were the likeliest place for pop-in. It now warms a small
+// ring for a short while: the buildings right around the arrival, not the whole neighbourhood. Pure, so loadlogic_test can pin it.
+export function warmPlan(kind) {
+  return kind === 'snel' ? { secs: 12, radius: 70 } : { secs: 30, radius: undefined };
+}
+
 // Everything the world still has to build or load before the first seconds are
 // smooth: the buildings and roads of scene3d, the tiles still in the queue and
 // the prewarm of the place you are going to. The load screen waited only on the

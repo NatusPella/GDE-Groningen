@@ -1309,7 +1309,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       // Tijdens de opening/cutscene minder tegelwerk per frame: de film wisselt
       // vaak van plek en tileverwerking kostte anders frames van 100+ ms.
       // De tegels komen een paar frames later; het beeld blijft vol.
-      const cine = document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud') || (world.cineQuiet && performance.now() < world.cineQuiet);
+      const cine = cineNu; // #1287 punt 7: dezelfde uitdrukking als hierboven, een keer per beeld
       // #937: a jump (no vx/vy) is a new part of the world: keep a low budget for
       // the first seconds. At high speed less goes through per frame too; the
       // queue itself stays sorted on the driving direction.
