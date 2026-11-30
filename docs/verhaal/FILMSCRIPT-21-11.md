@@ -332,7 +332,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-soep: Soep per fiets** (activiteit; speler-protagonist Tammo)
 
 - **h3x-soep** BUITEN – STAD, DE NOORDERHAVEN – DAG · Soep per fiets · cutscene of gespeeld in de missie
-  - overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Beppe, Tessa, Tammo
 
 **Sequentie h3x-soepronde: De soepronde** (activiteit; speler-protagonist Tammo)

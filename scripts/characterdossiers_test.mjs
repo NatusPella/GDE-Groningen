@@ -239,6 +239,8 @@ const individuals = () => D.DOSSIERS.filter((d) => d.tier !== 'group' && /^[A-Z]
 const SHARED_FIRST = {
   Lammert: ['lammert', 'schipper_lammert'], // havenmeester Visser (zakelijk) en binnenvaartmentor Veenstra (vertellend): altijd met achternaam
   Geesje: ['geesje', 'boerin_geesje'], // kosteres Tuinstra (Warffum) en boerin De Vries: aparte dorpen en scènes
+  Egbert: ['koster_egbert', 'egbert'], // koster in het Ommeland en dijkgraaf bij Uithuizen (H9): de stem is opgenomen als Egbert; andere dorpen en scenes
+  Menno: ['koster_menno', 'menno'], // koster in het Ommeland en reddingsvrijwilliger aan het Lauwersmeer (H9): de stem is opgenomen als Menno; andere dorpen en scenes
   Roelf: ['rotor', 'roelf', 'kroegbaas_roelf'], // drie cameo's in drie dorpen van het Ommeland; geen verhaalstap
 };
 t('geen twee personen met dezelfde voornaam, behalve de bewust gedeelde (met reden)', () => {

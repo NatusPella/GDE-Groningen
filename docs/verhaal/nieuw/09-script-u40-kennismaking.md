@@ -13,7 +13,7 @@ TESSA: En wat krijgen we ervoor? [NIEUW]
 SJABBE: Wat de klant geeft. Rij rustig, de bak staat niet vast. [NIEUW]
 
 ## [h3x-soep] Soep per fiets – Stad, de Noorderhaven – te voet
-(regie: overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 BEPPE: Tessa, de soep is klaar en mijn benen zeggen nee. [NIEUW]
 TESSA: Beppe, je fietst elke dag. [NIEUW]
 BEPPE: Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand. [NIEUW]

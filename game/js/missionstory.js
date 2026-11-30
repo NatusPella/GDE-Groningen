@@ -159,7 +159,7 @@ export const NPC = {
   mintje: { name: 'Mintje', shirt: 0xb86a9a, skin: SKIN.woodLight, variant: 'female', seed: 6413, hairStyle: 'bun', look: { age: 'old' } },
   marten: { name: 'Marten', shirt: 0x24242a, skin: SKIN.woodMid, variant: 'male', seed: 6414 },
   harmke: { name: 'Harmke', shirt: 0x9a4a3a, skin: SKIN.woodLight, variant: 'female', seed: 6415, hairStyle: 'bob' },
-  jantina: { name: 'Jantina', shirt: 0xe0c04a, skin: SKIN.woodLight, variant: 'female', seed: 6416, hairStyle: 'bun' },
+  jantina: { name: 'Jantina', shirt: 0xe6d23a, skin: SKIN.woodLight, variant: 'female', seed: 6416, hairStyle: 'bun', look: { age: 'old' } },
   jurrien: { name: 'Jurrien', shirt: 0x7a6a42, skin: SKIN.woodMid, variant: 'male', seed: 6417 },
   gea: { name: 'Gea', shirt: 0x3a7a5a, skin: SKIN.woodLight, variant: 'female', seed: 6418, hairStyle: 'bun', look: { age: 'old' } },
   // de begincutscenes van de carrières (careerdebut.js, 22-11): de trainer van de Talentenklasse en de buurman van het eerste perceel

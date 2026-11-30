@@ -277,7 +277,7 @@ export const BIBLE = [
     want: "dat niemand zich haast", need: "n.v.t.", fear: "storm", habits: ["wacht op het sluitsein"],
     dialect: "Gronings (niveau 1)", rhythm: "traag", phrases: ["Tot de sluis. Daarna wacht je."],
     voiceTag: "nieuwe stem nog te kiezen", look: "regenjas, pet", outfitRole: NA, outfitByAct: stays("vast: regenjas"),
-    firstStep: 'Z3', lastStep: 'Z3', introducedBy: "de sluis bij Zoutkamp in H8 (Z3): ze zit in het sluiswachtershuisje en zegt zelf wie ze is", storyRole: "de wachter bij de sluis in de binnenvaart",
+    firstStep: 'Z3', lastStep: 'h9-zandbank', introducedBy: "de sluis bij Zoutkamp in H8 (Z3): ze zit in het sluiswachtershuisje en zegt zelf wie ze is", storyRole: "de wachter bij de sluis in de binnenvaart",
     mapLink: "sluizen langs de Waddenkust", canonNotes: "Namenregister bijbel 28-11 (01 §2.4): vervangt 'Sluiswachter Berendien' van deel 2 (bijna dezelfde naam als Berend Bos).", canon: [] }),
   card({
     ...NEW, id: 'tjalling', tier: 'cameo', name: "Tjalling", nick: "de havenmeester van Zoutkamp", aliases: ["Tjalling", "de havenmeester van Zoutkamp"], age: 57, pronoun: 'hij',
@@ -297,7 +297,7 @@ export const BIBLE = [
     want: "dat elk schip veilig binnenkomt", need: "n.v.t.", fear: "mist", habits: ["groet nieuwe schippers over de marifoon"],
     dialect: "standaard Nederlands (niveau 0)", rhythm: "kalm", phrases: ["Hier de loods van Lauwersoog."],
     voiceTag: "nieuwe stem nog te kiezen: kalme man over een marifoon", look: "n.v.t. (alleen een stem)", outfitRole: NA, outfitByAct: stays("n.v.t. (alleen stem)"),
-    firstStep: 'Z3', lastStep: 'Z3', introducedBy: "de marifoon bij de sluis van Zoutkamp in H8 (Z3): hij meldt zich als loods van Lauwersoog", storyRole: "de loods van het zeespoor van water (zeeschipvaart.js); wordt de stem die de nieuwe zeebaas van de Waddenzee aankondigt (rangmoment 6)",
+    firstStep: 'Z3', lastStep: 'h9-zandbank', introducedBy: "de marifoon bij de sluis van Zoutkamp in H8 (Z3): hij meldt zich als loods van Lauwersoog", storyRole: "de loods van het zeespoor van water (zeeschipvaart.js); wordt de stem die de nieuwe zeebaas van de Waddenzee aankondigt (rangmoment 6)",
     mapLink: "Lauwersoog (zeeschipvaart.js)", canonNotes: "Namenregister bijbel 28-11 (01 §2.4): behouden uit deel 2; alleen een stem.", canon: [] }),
   // ---- de politie: drie komische vaste agenten (het groepsdossier 'politie' blijft) ----
   card({
@@ -311,24 +311,24 @@ export const BIBLE = [
     firstStep: 'h2-bon', lastStep: 'M26', introducedBy: "de parkeerbon op hun rode auto in H2", storyRole: "komische bijrol: parkeerbon (H2), drie minuten te laat bij het museum (H12) en leest in H16 als enige de stukken van Jelles verordening voor; de zusterziel van Jelle, maar aan de goede kant",
     mapLink: "Politiebureau", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw; uitbreiding van het groepsdossier 'politie'. Satirisch en licht, nooit getoond geweld (constitution 6).", sensitive: "satire, geen leed", canon: [] }),
   card({
-    ...NEW, id: 'joost', tier: 'minor', name: "Joost Ensing", nick: "Agent Joost", aliases: ["Joost", "Ensing", "Agent Joost Ensing", "Agent Joost"], age: 27, pronoun: 'hij',
+    ...NEW, id: 'joost', speakerKey: 'joost', voice: 'Puck', tier: 'minor', name: "Joost Ensing", nick: "Agent Joost", aliases: ["Joost", "Ensing", "Agent Joost Ensing", "Agent Joost"], age: 27, pronoun: 'hij',
     homePlace: "Grunn", homeAddress: "n.v.t. (het politiebureau)", household: "n.v.t.", homeByAct: stays("altijd het bureau"),
     origin: "Stad", work: "agent bij de fietspatrouille", employer: "de politie",
     hobbies: ["fietsen", "koekjes", "zich verontschuldigen"], traits: ["enthousiast", "verontschuldigend", "te laat", "vriendelijk"], tagline: "Sorry, sorry!",
     want: "een keer op tijd zijn", need: "n.v.t.", fear: "weer te laat komen", habits: ["komt steeds net te laat", "een fietstas met koekjes"],
     dialect: "standaard Nederlands (niveau 0)", rhythm: "enthousiast, hijgend", phrases: ["Sorry, sorry!", "Ik meen het alarm gehoord te hebben."],
-    voiceTag: "nieuwe stem nog te kiezen: jonge man", look: "uniform met een fluohesje over de jas, helm, een fietstas met koekjes", outfitRole: NA, outfitByAct: stays("vast: uniform met fluohesje"),
-    firstStep: 'h5d-joost', lastStep: NA, introducedBy: "de duif op zijn helm bij Veldkamp (H5)", storyRole: "komisch: komt steeds net te laat; krijgt van Veldkamp een duif op zijn helm (H5); belt bij de kraak (H12) met ik meen het alarm gehoord te hebben",
+    voiceTag: "jonge, enthousiaste agent, hijgend en verontschuldigend", look: "uniform met een fluohesje over de jas, helm, een fietstas met koekjes", outfitRole: NA, outfitByAct: stays("vast: uniform met fluohesje"),
+    firstStep: 'h5d-joost', lastStep: 'd16x-route', introducedBy: "de duif op zijn helm bij Veldkamp (H5)", storyRole: "komisch: komt steeds net te laat; krijgt van Veldkamp een duif op zijn helm (H5); belt bij de kraak (H12) met ik meen het alarm gehoord te hebben",
     mapLink: "Politiebureau", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw, voorstel. Nooit getoond geweld.", sensitive: "satire, geen leed", canon: [] }),
   card({
-    ...NEW, id: 'tjeerd', tier: 'minor', name: "Tjeerd Bolhuis", nick: "Wijkagent Bolhuis", aliases: ["Tjeerd", "Bolhuis", "Wijkagent Tjeerd Bolhuis", "Wijkagent Bolhuis", "de wijkagent"], age: 61, pronoun: 'hij',
+    ...NEW, id: 'tjeerd', speakerKey: 'tjeerd', voice: 'Alnilam', tier: 'minor', name: "Tjeerd Bolhuis", nick: "Wijkagent Bolhuis", aliases: ["Tjeerd", "Bolhuis", "Wijkagent Tjeerd Bolhuis", "Wijkagent Bolhuis", "de wijkagent"], age: 61, pronoun: 'hij',
     homePlace: "Paddepoel, Grunn", homeAddress: "n.v.t. (de dienstauto in Paddepoel)", household: "n.v.t.", homeByAct: stays("altijd Paddepoel"),
     origin: "Stad", work: "wijkagent in Paddepoel", employer: "de politie",
     hobbies: ["thermosfles", "slapen in de dienstauto", "niks zien"], traits: ["rustig", "warm", "gemoedelijk", "komisch"], tagline: "Ik heb niks gezien. Ik zag het wel.",
     want: "een rustige wijk", need: "n.v.t.", fear: "papierwerk", habits: ["slaapt in de dienstauto", "kijkt de andere kant op"],
     dialect: "Gronings (niveau 2)", rhythm: "traag, rustig", phrases: ["Ik heb niks gezien. Ik zag het wel."],
-    voiceTag: "nieuwe stem nog te kiezen: oude, rustige man", look: "uniform met openstaande jas, thermosfles", outfitRole: NA, outfitByAct: stays("vast: uniform"),
-    firstStep: 'N9', lastStep: 'M23', introducedBy: "zoekt in H10 (N9) twee Stadjers in het zwart", storyRole: "komisch en warm: herkent Tammo en Tessa en kijkt de andere kant op; houdt in H16 de route vrij voor de colonne",
+    voiceTag: "oudere, rustige wijkagent, droog en goedmoedig", look: "uniform met openstaande jas, thermosfles", outfitRole: NA, outfitByAct: stays("vast: uniform"),
+    firstStep: 'd10x-tjeerd', lastStep: 'M23', introducedBy: "zoekt in H10 (N9) twee Stadjers in het zwart", storyRole: "komisch en warm: herkent Tammo en Tessa en kijkt de andere kant op; houdt in H16 de route vrij voor de colonne",
     mapLink: "Paddepoel, Politiebureau", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw, voorstel. Nooit getoond geweld.", sensitive: "satire, geen leed", canon: [] }),
   // ---- gebied stad (#1383, 29-11): gewone dagen in de stad ----
   card({

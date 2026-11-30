@@ -162,6 +162,13 @@ export const RELATION_LIST = [
   e('hilda', 'tammo', 'acquaintance', "hoofdagent die bonnen schrijft", "de eigenaar van de rode auto", "H2", "plechtig", "dat Tammo overal parkeert", "dat Hilda alles in artikelen zegt", "de parkeerbon"),
   e('joost', 'buurman', 'acquaintance', "agent met helm", "buurman met duiven", "H5", "komisch", "dat Veldkamp duiven heeft", "dat Joost steeds te laat is", "de duif op de helm"),
   e('tjeerd', 'tammo', 'acquaintance', "wijkagent die niks zag", "een van de twee Stadjers in het zwart", "H10", "warm, stil", "dat Tammo en Tessa de Stadjers zijn", "dat Tjeerd de andere kant op kijkt", "de nacht op de dijk"),
+  // de Waddenkust (H9 diepte, 29-11)
+  e('hettie', 'loods', 'colleagues', "pontbaas van Lauwersoog", "loods van Lauwersoog", "jarenlang", "droog, wederzijds", "dat de loods de vloed kent", "dat Hettie alles telt wat aan boord gaat", "het veer van Lauwersoog"),
+  e('bram', 'tjalling', 'colleagues', "afslager van Zoutkamp", "havenmeester van Zoutkamp", "jarenlang", "kortaf", "dat Tjalling de kade beheert", "dat Bram alleen bedragen zegt", "de visafslag"),
+  e('menno', 'dina', 'colleagues', "reddingsvrijwilliger", "sluiswachter", "jarenlang", "vriendelijk", "dat Dina bij de sluis wacht", "dat Menno elke boei bij naam kent", "de boeien bij de sluis"),
+  e('sipke', 'hettie', 'acquaintance', "wadgids", "pontbaas", "jarenlang", "droog", "dat Hettie telt wie er mee gaat", "dat Sipke op de minuut vertrekt", "de vertrektijden"),
+  e('egbert', 'tammo', 'acquaintance', "dijkgraaf met een schaap", "een van de twee Stadjers", "H9", "bedaard", "dat Tammo en Tessa de dijk willen zien", "dat Truus de dijk moet keuren", "het schaap Truus"),
+  e('bewaker', 'bert', 'acquaintance', "bewaker van het museum", "de man die de gevel fotografeert", "H12", "vlak", "dat Bert foto's maakt", "dat de bewaker een klemmende deur meldt", "de gevel van het museum"),
   // gebied stad (#1383, 29-11)
   e('koos_zijlema', 'sjabbe', 'friends', "visboer", "pandhouder", "jarenlang", "droog, wederzijds zwijgzaam", "dat Sjabbe niets vraagt", "dat Koos alles weet", "wie de standplaatsen koopt"),
   e('hidde_stelling', 'tammo', 'mentor', "fietsenmaker", "zijn eerste klant", "Tammo was acht", "geduldig, filosofisch", "dat Tammo eindelijk luistert", "dat Hidde zijn eerste fiets maakte", "de kromme trapper"),
