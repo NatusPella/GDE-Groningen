@@ -3,7 +3,7 @@
 > Gegenereerd door `node scripts/u40_script_export.mjs` uit `game/js/u40_kennismaking_data.js`; wijzig de gegevens daar, niet hier. Acht korte kennismakingsscènes van bekende figuren, elk vóór een speelbare bijbaanstap. Regels zijn nieuw en nog niet ingesproken (zie `docs/verhaal/TTS-NIEUW-29-11-u40-kennismaking.md`).
 
 ## [h3x-pakketten] Vier bestellingen en geen bezorger – Stad, de Herestraat – te voet
-(regie: overdag. Sjabbe, klusjesman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Sjabbe, klusser staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 SJABBE: Moi. Ik heb vier bestellingen en geen bezorger. [NIEUW]
 TESSA: En jij kijkt naar ons. [NIEUW]
 SJABBE: Ik kijk naar iedereen. Jullie staan het dichtstbij. [NIEUW]

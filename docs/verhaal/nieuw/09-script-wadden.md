@@ -154,7 +154,7 @@ TESSA: Groot en grijs. Maar ik blijf nog een uur. [NIEUW]
 HETTIE: Dat valt pas op als je er een tijdje zit. [NIEUW]
 
 ## [h9-vogelhut] Een nacht vol sterren – Lauwersmeer, de vogelkijkhut – te voet
-(regie: nacht, helder. Bij de vogelkijkhut aan het Lauwersmeer is het stil. Tessa en Tammo zitten naast elkaar op de bank in de hut, met een kaart tussen hen in en een thermoskan. Op de achtergrond klinkt zacht de radio van Rikus. Boven het water de Melkweg. Dit is de rustigste scène van het gebied; geen gameplay.)
+(regie: nacht, helder. Bij de vogelkijkhut aan het Lauwersmeer is het stil. Tessa en Tammo zitten naast elkaar op de bank in de hut, met een kaart tussen hen in en een thermoskan. Op de achtergrond klinkt zacht de radio van Rikus. Boven het water de Melkweg. Dit is de rustigste scène van het gebied; geen actie.)
 RIKUS (radio): Moi, Nachtstreek. Aan de rand van het land is het vannacht heel stil. Ik zeg niks. [NIEUW]
 TESSA: Kijk. De Melkweg. [NIEUW]
 TAMMO: Ja. [NIEUW]
