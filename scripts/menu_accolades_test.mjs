@@ -36,7 +36,7 @@ t('#1263: de brede kopkaarten (Prestaties, Fotos, Voetbal) staan recht en schuiv
 });
 t('#1276: de omschrijving past bij de schakelaar of waarde (bloed: beide standen, kaartrichting: standaard in de lucht)', () => {
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  assert.match(pm, /toggle\('gore', 'Bloed en ledematen', 'Aan: [^']*Uit: /);
+  assert.match(pm, /toggle\('gore', 'Geweld en bloed tonen', 'Aan: [^']*Uit: /);
   assert.ok(!/Standaard draait de kaart mee/.test(pm));
   assert.match(pm, /Op de grond draait de kaart mee/);
 });
