@@ -134,8 +134,8 @@ async function boatRun(c, o) {
   await c.resetUi();
   c.calmPolice(); c.leave(); c.releaseCam(); c.clock(clock); c.weather(weather); c.hud(false);
   c.placePlayer(x, y, 0);
-  for (let i = 0; i < 150; i++) await c.advance({ capture: false });
-  const cand = w.vehicles.filter((v) => v.isBoat && !v.isPolice).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  let cand = null;
+  for (let i = 0; i < 1500 && !cand; i++) { await c.advance({ capture: false }); if (i >= 150 && i % 30 === 0) cand = w.vehicles.filter((v) => v.isBoat && !v.isPolice).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null; }
   if (!cand) throw new Error('geen boot bij ' + x + ',' + y);
   const sd = await import('/js/shopdata.js');
   cand.model = { ...sd.VEHICLE_STOCK[o.boat || 'speedboot'].model, color: sd.VEHICLE_STOCK[o.boat || 'speedboot'].color };
@@ -336,8 +336,8 @@ shot('u04-opgeslagen', async (c) => {
 
 shot('u05-samen', async (c) => {
   stand(c, { x: 130, y: 95, a: 0.5, clock: 17.6 });
-  return uiRun(c, { name: 'u05-samen', dur: 2 * 4 * BEAT, open: (pm) => pm.openPauseMenu('samen'),
-    cues: [[1.2, () => { const b = [...document.querySelectorAll('button')].find((x) => /uitnodigen/i.test(x.textContent)); if (b) b.click(); }]] });
+  // geen klik op Uitnodigen: dat opent de toestemmingskaart (naam en akkoord voor online verbinden) en die mag niet in beeld of in de volgende clip blijven staan
+  return uiRun(c, { name: 'u05-samen', dur: 2 * 4 * BEAT, open: (pm) => pm.openPauseMenu('samen') });
 });
 
 // C01 Samen spelen (alleen met ?coop, repl_boot.mjs --url-add=coop): twee spelers op één scherm lopen over de Grote Markt;
@@ -567,8 +567,8 @@ shot('x-trein', async (c) => {
   if (!run) throw new Error('geen rijdende trein');
   const at = () => { const q = R.routePoint(run.route, run.c), q2 = R.routePoint(run.route, run.c + 3 * (run.dir || 1)); return { x: q[0], y: q[1], a: Math.atan2(q2[1] - q[1], q2[0] - q[0]), z: R.railZ(q[0], q[1]) || 0 }; };
   const p0 = at();
-  c.placePlayer(p0.x, p0.y, 0);
-  const pose = (t) => { const p = at(), a = p.a; const nx = -Math.sin(a), ny = Math.cos(a); c.player.x = p.x; c.player.y = p.y; return { position: { x: p.x + nx * 17 + Math.cos(a) * 6, y: p.y + ny * 17 + Math.sin(a) * 6, z: p.z + 3.2 }, lookAt: { x: p.x, y: p.y, z: p.z + 2 }, fov: 50 }; };
+  c.placePlayer(p0.x + 22, p0.y, 0); // naast het spoor: wie op de rails staat wordt overreden
+  const pose = (t) => { const p = at(), a = p.a; const nx = -Math.sin(a), ny = Math.cos(a); c.player.x = p.x + nx * 22; c.player.y = p.y + ny * 22; c.player.health = 100; return { position: { x: p.x + nx * 17 + Math.cos(a) * 6, y: p.y + ny * 17 + Math.sin(a) * 6, z: p.z + 3.2 }, lookAt: { x: p.x, y: p.y, z: p.z + 2 }, fov: 50 }; };
   c.camera(pose);
   await c.settle({ label: 'x-trein', frames: 240, max: 3600 });
   await c.begin('x-trein');

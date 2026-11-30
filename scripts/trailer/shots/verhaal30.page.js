@@ -2,7 +2,8 @@
 // (Jelle Terpstra, Oma Trijntje, Rikus op de radio). Hulpjes (missionStory, playStory, sceneLines) komen uit verhaal.page.js;
 // de ondertitels zijn verborgen (c.hud(false, 'verhaal') verbergt #subtitles), de muziek van de trailer ligt eronder.
 // Alleen fragmenten die geen kern van het verhaal verklappen (docs/steam/trailer.md: Geen spoilers).
-const STAD = { markt: { x: 101, y: 77, facing: 0.5 }, vis: { x: 18, y: 258, facing: 1.2 }, plant: { x: 121, y: -725, facing: 0.8 }, forum: { x: 357, y: 58, facing: 0.3 }, straat: { x: 250, y: 60, facing: 0.4 } };
+// ankers waar de regie van de eerdere verhaalclips (verhaal.page.js) goed uitviel: open plekken in Stad
+const STAD = { markt: { x: 101, y: 77, facing: 0.5 }, vis: { x: 18, y: 258, facing: 1.2 }, plant: { x: 121, y: -725, facing: 0.8 }, forum: { x: 357, y: 58, facing: 0.3 }, straat: { x: -300, y: 100, facing: 1.2 } };
 
 // Jelle Terpstra bij het loket (M03.2): de rivaal, "Zelfs zijn naam klinkt als een fierljepper"
 shot('w01-jelle-loket', async (c) => missionStory(c, { name: 'w01-jelle-loket', key: 'M03.2', scene: 'M03.2', anchor: STAD.straat, clock: 12.6, from: 2, to: 9 }));

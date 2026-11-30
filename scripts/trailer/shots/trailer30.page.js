@@ -20,6 +20,12 @@ async function scenic(c, { name, x, y, clock = 17.8, weather = 'helder', dur = 3
   return c.end();
 }
 const gz = (c, o) => c.groundZ(o.x, o.y);
+// draaiende camera rond een punt die met de chase-camera van de bibliotheek meeloopt, dus niet door daken of muren gaat
+function orbitSafe(c, o, { dist = 20, height = 8, rate = 0.25, a0 = 0, lookZ = 2, fov = 55, lag = 0.2 }) {
+  const anc = { x: o.x, y: o.y, z: c.groundZ(o.x, o.y), angle: a0 };
+  const f = c.rig.chase(() => anc, { dist, height, lookAhead: 0, lag, fov, lookZ });
+  return (t, w) => { anc.angle = a0 + rate * t; return f(t, w); };
+}
 
 // --- plekken --------------------------------------------------------------------------------------------------------
 shot('n-museum', async (c) => scenic(c, { name: 'n-museum', x: 83, y: 803, clock: 18.6, dur: 3.6,
@@ -29,7 +35,7 @@ shot('n-euroborg', async (c) => scenic(c, { name: 'n-euroborg', x: 1798, y: 1458
 shot('n-forum', async (c) => scenic(c, { name: 'n-forum', x: 357, y: 58, clock: 17.4, dur: 3.2,
   build: (P) => c.rig.dolly(P(-70, 40, 4), P(-40, 70, 9), P(10, 0, 18), P(0, 0, 20), { dur: 3.2, fov: 54 }) }));
 shot('n-markt-avond', async (c) => scenic(c, { name: 'n-markt-avond', x: 101, y: 77, clock: 20.9, dur: 3.4, wait: 200,
-  build: (P, o) => c.rig.orbit(o, { r: 48, z: gz(c, o) + 7, a0: 0.2, sweep: 0.9, dur: 3.4, lookZ: gz(c, o) + 4, fov: 56 }) }));
+  build: (P, o) => orbitSafe(c, o, { dist: 55, height: 24, rate: 0.28, a0: 0.4, lookZ: 1, fov: 58 }) }));
 shot('n-plantsoen', async (c) => scenic(c, { name: 'n-plantsoen', x: 121, y: -725, clock: 17.3, dur: 3.4, wait: 200,
   build: (P) => c.rig.dolly(P(-22, -8, 1.6), P(20, -2, 2.0), P(0, 4, 2.2), P(34, 6, 2.2), { dur: 3.4, fov: 58 }) }));
 shot('n-zonsondergang', async (c) => scenic(c, { name: 'n-zonsondergang', x: 214, y: 10, clock: 19.9, dur: 5, wait: 200,
@@ -37,34 +43,55 @@ shot('n-zonsondergang', async (c) => scenic(c, { name: 'n-zonsondergang', x: 214
 shot('n-martinitoren-dag', async (c) => scenic(c, { name: 'n-martinitoren-dag', x: 214, y: 40, clock: 15.2, dur: 3, wait: 200,
   build: (P) => c.rig.dolly(P(-40, 50, 2.0), P(-20, 30, 2.4), P(0, -30, 50), P(0, -30, 62), { dur: 3, fov: 62 }) }));
 shot('n-terras', async (c) => scenic(c, { name: 'n-terras', x: 18, y: 258, clock: 18.4, dur: 3.2, wait: 220,
-  build: (P) => c.rig.dolly(P(-14, 14, 1.7), P(8, 12, 1.9), P(8, -4, 1.5), P(20, -2, 1.5), { dur: 3.2, fov: 56 }) }));
+  build: (P, o) => orbitSafe(c, o, { dist: 24, height: 7, rate: 0.22, a0: 1.2, lookZ: 1.3, fov: 56, lag: 0.15 }) }));
 
 // --- haltes en perrons: instappende reizigers (boarding.js, boarding3d.js: wachtenden lopen naar de deur en verdwijnen erin) ----------
 shot('n-perron', async (c) => {
   await c.resetUi();
   const R = await import('/js/railway.js');
   const bd = await import('/js/boarding3d.js');
-  T30.stand(c, { x: -45, y: 940, a: 0, clock: 16.4 });
+  const rt = R.getRoutes().find((r) => /Roodeschool/.test(r.name)); // de lijn die bij het Hoofdstation begint
+  const st = rt.stops[0];
+  const q = R.routePoint(rt, st.s), q2 = R.routePoint(rt, st.s + 4);
+  const a = Math.atan2(q2[1] - q[1], q2[0] - q[0]), nx = -Math.sin(a), ny = Math.cos(a), side = (window.__args && window.__args.kant) || 1;
+  const base = { x: q[0], y: q[1], z: R.railZ(q[0], q[1]) || c.groundZ(q[0], q[1]) };
+  T30.stand(c, { x: base.x + nx * 20 * side, y: base.y + ny * 20 * side, a: 0, clock: 16.4 });
   c.hud(false);
   await c.settle({ label: 'n-perron-pre', frames: 200, max: 3600 });
-  let tr = null, n = 0;
-  for (; n < 36000; n++) {
-    await c.advance({ capture: false });
-    if (n % 20) continue;
-    const cand = R.getTrains().filter((t) => t.state === 'dwell' && Math.hypot(t.x - -45, t.y - 956) < 140);
-    if (cand.length && bd.instapStats().wissels > 0) { tr = cand[0]; break; }
-  }
-  if (!tr) return 'geen trein met instappers (' + n + ' beelden)';
-  const at = () => { const q = R.routePoint(tr.route, tr.c); return { x: q[0], y: q[1], z: R.railZ(q[0], q[1]) || c.groundZ(q[0], q[1]) }; };
-  const p0 = at();
-  c.placePlayer(p0.x, p0.y, 0);
-  const pose = () => { const p = at(); c.player.x = p.x; c.player.y = p.y; return { position: { x: p.x + 11, y: p.y + 7, z: p.z + 2.4 }, lookAt: { x: p.x, y: p.y, z: p.z + 1.6 }, fov: 52 }; };
-  c.camera(pose);
-  await c.settle({ label: 'n-perron', frames: 40, max: 1200 });
+  let n = 0;
+  for (; n < 3000; n++) { await c.advance({ capture: false }); c.player.health = 100; if (n % 15 === 0 && bd.instapStats().wissels > 0) break; }
+  const boarding = bd.instapStats().wissels;
+  const P = (k, d, z) => ({ x: base.x + nx * side * k + Math.cos(a) * d, y: base.y + ny * side * k + Math.sin(a) * d, z: base.z + z });
+  c.camera(c.rig.dolly(P(11, -9, 3.0), P(11, 3, 3.0), P(0, 2, 1.5), P(0, 8, 1.5), { dur: 3.4, fov: 54 }));
+  await c.settle({ label: 'n-perron', frames: 30, max: 1200 });
   await c.begin('n-perron');
-  await c.play(3.2, null);
+  await c.play(3.4, () => { c.player.health = 100; });
   const r = await c.end();
-  return { ...r, wachten: n, route: tr.route && tr.route.name };
+  return { ...r, wachten: n, boarding, trains: R.getTrains().filter((t) => { if (t.state !== 'dwell') return false; const u = R.routePoint(t.route, t.c); return Math.hypot(u[0] - base.x, u[1] - base.y) < 80; }).length };
+});
+
+shot('n-perron-b', async (c) => {
+  await c.resetUi();
+  const R = await import('/js/railway.js');
+  const bd = await import('/js/boarding3d.js');
+  const rt = R.getRoutes().find((r) => /Roodeschool/.test(r.name)); // de lijn die bij het Hoofdstation begint
+  const st = rt.stops[0];
+  const q = R.routePoint(rt, st.s), q2 = R.routePoint(rt, st.s + 4);
+  const a = Math.atan2(q2[1] - q[1], q2[0] - q[0]), nx = -Math.sin(a), ny = Math.cos(a), side = -1;
+  const base = { x: q[0], y: q[1], z: R.railZ(q[0], q[1]) || c.groundZ(q[0], q[1]) };
+  T30.stand(c, { x: base.x + nx * 14 * side, y: base.y + ny * 14 * side, a: 0, clock: 16.4 });
+  c.hud(false);
+  await c.settle({ label: 'n-perron-b-pre', frames: 200, max: 3600 });
+  let n = 0;
+  for (; n < 3000; n++) { await c.advance({ capture: false }); c.player.health = 100; if (n % 15 === 0 && bd.instapStats().wissels > 0) break; }
+  const boarding = bd.instapStats().wissels;
+  const P = (k, d, z) => ({ x: base.x + nx * side * k + Math.cos(a) * d, y: base.y + ny * side * k + Math.sin(a) * d, z: base.z + z });
+  c.camera(c.rig.dolly(P(6.5, -7, 1.8), P(6.5, 2, 1.8), P(0, 1, 1.4), P(0, 9, 1.4), { dur: 3.4, fov: 56 }));
+  await c.settle({ label: 'n-perron-b', frames: 30, max: 1200 });
+  await c.begin('n-perron-b');
+  await c.play(3.4, () => { c.player.health = 100; });
+  const r = await c.end();
+  return { ...r, wachten: n, boarding, trains: R.getTrains().filter((t) => { if (t.state !== 'dwell') return false; const u = R.routePoint(t.route, t.c); return Math.hypot(u[0] - base.x, u[1] - base.y) < 80; }).length };
 });
 
 // --- voertuigen: fiets en scooter e.a. over een echte route (carRun uit gameplay.page.js) ----------------------------------------------
@@ -72,14 +99,14 @@ shot('n-fiets', async (c) => carRun(c, { name: 'n-fiets', model: 'stadsfiets', a
   rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 5, height: 1.7, lag: 0.12, fov: 62 })], [1.8, () => c.rig.side(() => v, { dist: 4.2, height: 1.1, fov: 50, left: true, ahead: 1 })]]) }));
 shot('n-scooter', async (c) => carRun(c, { name: 'n-scooter', model: 'snorscooter', a: [300, 120], b: [900, 300], clock: 18.1, dur: 3.2, top: 11, lead: 3,
   rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 6, height: 1.9, lag: 0.12, fov: 64 })], [1.6, () => c.rig.side(() => v, { dist: 4.6, height: 1.2, fov: 50, ahead: 1.5 })]]) }));
-shot('n-taxi', async (c) => carRun(c, { name: 'n-taxi', model: 'taxi', a: [17, 300], b: [360, 160], clock: 21.0, dur: 3, top: 14, lead: 4,
+shot('n-taxi', async (c) => carRun(c, { name: 'n-taxi', model: 'taxi', a: [17, 300], b: [360, 160], clock: 18.6, dur: 3, top: 14, lead: 4,
   rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 8, height: 2.2, lag: 0.14, fov: 62 })], [1.5, () => c.rig.side(() => v, { dist: 6, height: 1.3, fov: 48, left: true, ahead: 2 })]]) }));
 shot('n-ambulance', async (c) => carRun(c, { name: 'n-ambulance', model: 'ambulance', a: [300, 120], b: [900, 300], clock: 14.2, dur: 3, top: 15, lead: 4,
-  rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.6, lag: 0.14, fov: 62 }) }));
+  rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 6.2, height: 2.0, lag: 0.12, fov: 58 })], [1.5, () => c.rig.side(() => v, { dist: 5.5, height: 1.3, fov: 46, left: true, ahead: 1.5 })]]) }));
 shot('n-bezorgbus', async (c) => carRun(c, { name: 'n-bezorgbus', model: 'bezorgbus', a: [300, 120], b: [900, 300], clock: 10.4, dur: 3, top: 13, lead: 4,
-  rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.6, lag: 0.14, fov: 62 }) }));
+  rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 6.2, height: 2.0, lag: 0.12, fov: 58 })], [1.5, () => c.rig.side(() => v, { dist: 5.5, height: 1.3, fov: 46, left: true, ahead: 1.5 })]]) }));
 shot('n-tankwagen', async (c) => carRun(c, { name: 'n-tankwagen', model: 'tankwagen', a: [17, 300], b: [360, 160], clock: 16.8, dur: 3, top: 11, lead: 4,
-  rig: (v) => c.rig.side(() => v, { dist: 11, height: 2.4, fov: 52, left: true, ahead: 2 }) }));
+  rig: (v) => c.rig.chase(() => v, { dist: 11, height: 3.2, lag: 0.14, fov: 58 }) }));
 shot('n-trekkerlimo', async (c) => carRun(c, { name: 'n-trekkerlimo', model: 'trekkerlimo', a: [300, 120], b: [900, 300], clock: 17.0, dur: 3, top: 11, lead: 4,
   rig: (v) => c.rig.chase(() => v, { dist: 9, height: 2.8, lag: 0.14, fov: 60 }) }));
 
@@ -100,6 +127,8 @@ const MENU = (name, tab, dur = 2.6, extra = {}) => shot(name, async (c) => {
   return r;
 });
 MENU('u10-loopbaan', 'loopbaan', 2.8);
+// de lijst met alle vakken (T in het Loopbanen-scherm)
+MENU('u10-vakken', 'loopbaan', 2.8, { pre: async (c) => { await c.press('t', 3); for (let i = 0; i < 40; i++) await c.advance({ capture: false }); } });
 MENU('u11-boerderij', 'boerderij', 2.4);
 MENU('u12-voetbal', 'voetbal', 2.4);
 MENU('u13-veroverd', 'veroverd', 2.4);
@@ -182,7 +211,7 @@ shot('n-vliegtuig', async (c) => {
   const inp = c.M.inp, keys = new Set();
   const hold = (k, on) => { if (on && !keys.has(k)) { inp.sendKey('keydown', k); keys.add(k); } else if (!on && keys.has(k)) { inp.sendKey('keyup', k); keys.delete(k); } };
   const tick = () => { const agl = (v.z || 0) - c.groundZ(v.x, v.y); hold('w', true); hold(' ', (v.speed || 0) > 33 && agl < 70); };
-  c.camera(c.cutCam([[0, () => c.rig.chase(() => v, { dist: 22, height: 6, lag: 0.25, fov: 58, lookZ: 1 })], [1.9, () => c.rig.side(() => v, { dist: 24, height: 3, fov: 46, ahead: 3, lookZ: 1, left: true })]]));
+  c.camera(c.cutCam([[0, () => c.rig.chase(() => v, { dist: 13, height: 3.5, lag: 0.2, fov: 60, lookZ: 1 })], [1.9, () => c.rig.side(() => v, { dist: 15, height: 2, fov: 50, ahead: 2, lookZ: 1, left: true })]]));
   await c.settle({ label: 'n-vliegtuig', frames: 20, max: 1200 });
   let air = 0;
   for (let i = 0; i < 60 * 70 && air < 60 * 2.5; i++) { tick(); await c.advance({ capture: false }); if ((v.z || 0) - c.groundZ(v.x, v.y) > 12) air++; }
@@ -234,7 +263,7 @@ shot('n-snackwagen', async (c) => {
   v.parked = true; v.driver = 'cine'; v.speed = 0;
   c.placePlayer(at.x + 6, at.y + 6, 0);
   const o = { x: at.x, y: at.y };
-  c.camera(c.rig.orbit(o, { r: 10, z: c.groundZ(o.x, o.y) + 2.2, a0: 0.4, sweep: 0.8, dur: 3.2, lookZ: c.groundZ(o.x, o.y) + 1.6, fov: 54 }));
+  c.camera(orbitSafe(c, o, { dist: 8, height: 3.2, rate: 0.35, a0: 0.5, lookZ: 1.6, fov: 54, lag: 0.12 }));
   await c.settle({ label: 'n-snackwagen', frames: 90 });
   await c.begin('n-snackwagen');
   await c.play(3.2, null);
@@ -248,3 +277,13 @@ shot('n-speedboot', async (c) => boatRun(c, { name: 'n-speedboot', x: -5019, y: 
   rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 11, height: 3.0, lag: 0.15, fov: 62, lookZ: 0.6 })], [1.7, () => c.rig.side(() => v, { dist: 9, height: 1.2, fov: 48, ahead: 3, lookZ: 0.8, left: true })]]) }));
 shot('n-zeilboot', async (c) => boatRun(c, { name: 'n-zeilboot', x: -5019, y: -9741, dur: 3.4, lead: 3, boat: 'zeilboot', top: 6, clock: 19.3,
   rig: (v) => c.rig.side(() => v, { dist: 13, height: 2.4, fov: 50, ahead: 3, lookZ: 2.2, left: true }) }));
+
+// --- de boerderij: een trekker langs de akkers bij Eelde-Paterswolde (de plek waar de landbouwcarrière haar proef draait) ----------------------------
+shot('n-boer', async (c) => {
+  const [fx, fy] = await W(53.2336, 6.4977);
+  c.calmPolice(); c.leave(); c.releaseCam(); c.placePlayer(fx, fy, 0);
+  await c.settle({ label: 'n-boer-pre', frames: 200, max: 3600 });
+  const pts = c.roadPts(fx, fy, 380);
+  return carRun(c, { name: 'n-boer', model: 'trekker', pts, clock: 17.6, dur: 3.4, top: 7, lead: 3, grip: 4,
+    rig: (v) => c.cutCam([[0, () => c.rig.chase(() => v, { dist: 8, height: 2.4, lag: 0.18, fov: 58 })], [1.7, () => c.rig.side(() => v, { dist: 8, height: 1.5, fov: 50, left: true, ahead: 2 })]]) });
+});

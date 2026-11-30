@@ -28,7 +28,10 @@ const musicLen = plan.audioLen || dur(plan.music);
 const beat = plan.beat || 0.6134;
 // tijdlijn opbouwen: begintijden, met harde inzetten (`at`)
 let t = 0;
-const E = plan.entries.map((e) => ({ ...e }));
+const skipMissing = args.includes('--skip-missing');
+const gone = [];
+const E = plan.entries.map((e) => ({ ...e })).filter((e) => { const ok = fs.existsSync(path.join(clips, e.clip + '.mp4')); if (!ok && skipMissing) gone.push(e.clip); return ok || !skipMissing; });
+if (gone.length) console.log('clips ontbreken en zijn overgeslagen:', gone.join(', '));
 E.forEach((e, i) => {
   if (e.at != null) {
     if (i > 0) E[i - 1].len = e.at - E[i - 1].start; // het stuk ervoor loopt precies tot de inzet
@@ -41,11 +44,16 @@ E.forEach((e, i) => {
 // het laatste stuk loopt tot het einde van de muziek
 const last = E[E.length - 1];
 last.len = musicLen - last.start;
+if (args.includes('--dry')) {
+  for (const e of E) console.log(`${e.start.toFixed(2).padStart(7)} ${e.len.toFixed(2).padStart(5)}  ${e.clip}${e.cap ? '  | ' + e.cap : ''}`);
+  console.log('eind', (last.start + last.len).toFixed(2), 'muziek', musicLen.toFixed(2));
+  process.exit(0);
+}
 const warn = [];
 const info = (f) => { const d = dur(f); return d; };
 
 // 1. segmenten (60 fps, 1920x1080, vaste duur)
-if (!args.includes('--no-seg')) {
+if (!args.includes('--no-seg') && !args.includes('--no-final-seg')) {
   E.forEach((e, i) => {
     const f = path.join(clips, e.clip + '.mp4');
     if (!fs.existsSync(f)) throw new Error('clip ontbreekt: ' + f);
@@ -75,20 +83,21 @@ for (const e of E) {
   const fade = `if(lt(t\\,${a.toFixed(3)}+0.25)\\,(t-${a.toFixed(3)})/0.25\\,if(gt(t\\,${(z - 0.2).toFixed(3)})\\,(${z.toFixed(3)}-t)/0.2\\,1))`;
   const en = `between(t\\,${a.toFixed(3)}\\,${z.toFixed(3)})`;
   if (e.big) {
-    filters.push(`drawbox=x=0:y=ih/2-170:w=iw:h=300:color=black@0.38:t=fill:enable='${en}'`);
+    filters.push(`drawbox=x=0:y=ih/2-170:w=iw:h=300:color=black@0.5:t=fill:enable='${en}'`);
     if (e.kicker) filters.push(`drawtext=fontfile='${FONT}':text='${esc(e.kicker)}':fontsize=44:fontcolor=0x3fc97a:x=(w-text_w)/2:y=h/2-150:alpha='${fade}':enable='${en}'`);
     filters.push(`drawtext=fontfile='${FONT}':text='${esc(e.cap || '')}':fontsize=${e.size || 150}:fontcolor=0xf3ead3:shadowcolor=0xe8505b:shadowx=6:shadowy=6:x=(w-text_w)/2:y=h/2-80:alpha='${fade}':enable='${en}'`);
   } else {
-    filters.push(`drawbox=x=0:y=ih-330:w=iw:h=330:color=black@0.30:t=fill:enable='${en}'`);
-    if (e.kicker) filters.push(`drawtext=fontfile='${FONT}':text='${esc(e.kicker)}':fontsize=40:fontcolor=0x3fc97a:x=110:y=h-250:alpha='${fade}':enable='${en}'`);
-    filters.push(`drawtext=fontfile='${FONT}':text='${esc(e.cap || '')}':fontsize=${e.size || 118}:fontcolor=0xf3ead3:shadowcolor=0xe8505b:shadowx=5:shadowy=5:x=110:y=h-205:alpha='${fade}':enable='${en}'`);
+    const top = !!e.top; // boven in beeld (waar het spel zelf ondertitels onderin toont)
+    filters.push(`drawbox=x=0:y=${top ? 0 : 'ih-330'}:w=iw:h=${top ? 290 : 330}:color=black@0.42:t=fill:enable='${en}'`);
+    if (e.kicker) filters.push(`drawtext=fontfile='${FONT}':text='${esc(e.kicker)}':fontsize=40:fontcolor=0x3fc97a:x=110:y=${top ? 60 : 'h-250'}:alpha='${fade}':enable='${en}'`);
+    filters.push(`drawtext=fontfile='${FONT}':text='${esc(e.cap || '')}':fontsize=${e.size || 118}:fontcolor=0xf3ead3:shadowcolor=0xe8505b:shadowx=5:shadowy=5:x=110:y=${top ? 110 : 'h-205'}:alpha='${fade}':enable='${en}'`);
   }
 }
 // kaarten van het plan (los van de clips): 18+
 for (const k of plan.cards || []) {
   filters.push(`drawtext=fontfile='${FONT}':text='${esc(k.text)}':fontsize=${k.size || 64}:fontcolor=0xf3ead3:box=1:boxcolor=0xd93f3f@0.92:boxborderw=18:x=${k.x || 'w-text_w-70'}:y=${k.y || '70'}:enable='between(t\\,${k.at}\\,${k.at + k.len})'`);
 }
-fs.writeFileSync(path.join(out, 'filters.txt'), filters.join(',\n'));
+fs.writeFileSync(path.join(out, 'filters.txt'), '[0:v]' + (filters.length ? filters.join(',\n') : 'null') + '[v]');
 
 // luidheid: eerst meten (loudnorm, twee rondes), dan lineair toepassen
 const music = plan.music;
@@ -101,5 +110,5 @@ const AF = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${ms.input_i}:measured_TP=$
 const finalFile = path.join(out, opt('name', 'trailer.mp4'));
 // de filters in een scriptbestand (de lijst is te lang voor de opdrachtregel)
 const fscript = path.join(out, 'filters.txt');
-run(FF, ['-v', 'error', '-y', '-i', path.join(out, 'stom.mp4'), '-i', music, '-filter_script:v', fscript, '-af', AF, '-map', '0:v', '-map', '1:a', '-t', musicLen.toFixed(3), '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', '60', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', finalFile]);
+run(FF, ['-v', 'error', '-y', '-i', path.join(out, 'stom.mp4'), '-i', music, '-/filter_complex', fscript, '-af', AF, '-map', '[v]', '-map', '1:a', '-t', musicLen.toFixed(3), '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', '60', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', finalFile]);
 console.log('klaar:', finalFile, dur(finalFile).toFixed(2), 's');
