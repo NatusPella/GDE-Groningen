@@ -140,8 +140,7 @@ export const NPC = {
   dina: { name: 'Dina', shirt: 0x4a6a58, skin: SKIN.woodMid, variant: 'female', seed: 6153 },
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
   // 40-uurbrief (29-11, H12): de bewaker van het museum
-  // verhaaldiepte H5, H6, H12 (29-11): de fietsagent van de buurt
-  joost: { name: 'Joost Ensing', shirt: 0x2a4a7a, skin: SKIN.woodLight, variant: 'male', seed: 6471 },
+  // verhaaldiepte H5, H6, H12 (29-11): de fietsagent van de buurt is dezelfde agent Joost als hieronder (een tweede 'joost'-sleutel viel stil weg, AI-review 30-11)
   bewaker: { name: 'De bewaker', shirt: 0x2a3a5a, skin: SKIN.woodMid, variant: 'male', seed: 6420, look: { age: 'old' } },
   hettie: { name: 'Hettie', shirt: 0xe8731a, skin: SKIN.woodLight, variant: 'female', seed: 6160, hairStyle: 'bun', look: { age: 'old' } },
   bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
@@ -152,7 +151,6 @@ export const NPC = {
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },
   loods: { name: 'De loods', shirt: 0x2f4a66, skin: SKIN.woodMid, variant: 'male', seed: 6155 },
   // Hogeland en Veenkoloniën (29-11, #1382): de bijfiguren van het gebied
-  eppo: { name: 'Eppo Rozema', shirt: 0x24324e, skin: SKIN.woodMid, variant: 'male', seed: 6130 },
   ypie: { name: 'Ypie Boekema', shirt: 0x4a5a6a, skin: SKIN.woodLight, variant: 'male', seed: 6410, look: { age: 'old' } },
   foppe: { name: 'Boer Foppe', shirt: 0x6a8a9a, skin: SKIN.woodMid, variant: 'male', seed: 6411, look: { age: 'old' } },
   eelko: { name: 'Eelko', shirt: 0xc7873f, skin: SKIN.woodLight, variant: 'male', seed: 6412 },
