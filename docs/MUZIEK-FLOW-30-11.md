@@ -23,7 +23,7 @@ Bron van alle stukken hieronder: **Google Flow Music, door de eigenaar gemaakt e
 | Tegenwind (deep house, 2 versies) | `Tegenwind.mp3`, `Tegenwind_Tweede_Versie.mp3` | Nachtjazz Radio (`rustig`), Nachtstreek (`ballad`), Radio Noordkust (`kust`, vanwege de wind) en G-Music met `time: night` |
 | Groninger Storm (thrash, 2 versies) | `Groninger_Storm.mp3`, `Groninger_Storm_Tweede_Versie.mp3` | Veenvuur FM (`metal`), alleen daar (station `veenvuur`, zoals de andere metal) |
 
-Niet gebruikt, zoals de eigenaar koos: de eerste "Trailer Version" (02) en themetakes 1 tot 3 (05, 06, 07). Ze staan alleen in `C:/Users/abuis/flow-muziek`, buiten de repo.
+Niet gebruikt, zoals de eigenaar koos: de eerste "Trailer Version" (02) en themetakes 1 tot 3 (05, 06, 07). Ze staan alleen in de map flow-muziek van de eigenaar, buiten de repo.
 
 Artiesten (verzonnen, uit het manifest: veld `artist`; `radio.js` bleef onaangeroerd omdat een ander werkpakket de radio bouwt): Kapel De Hete Eierbal, Gabber Gerrit, Hakkie Hardcore, Fluweel Fiete, Stormvloed Sjoerd en de Dijkbrekers. De titel op de HUD komt uit de bestandsnaam (bijvoorbeeld "Hete Eierbal Polka Tweede Versie"); mooier met de Nederlandse hoofdletterregel kan later via `GMUSIC_TITLES` in `radio.js`.
 
