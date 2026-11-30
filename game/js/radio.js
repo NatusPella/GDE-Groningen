@@ -10,6 +10,7 @@
 // speech channel's 'radio' class, so any other voice (a "Bel Rikus" call,
 // banter, a card line) cuts it off. `window.__radio` debug.
 import { setRadioOn, setRadioProgramme, setRadioChannel, radioTrackList, radioNowTrack, onRadioBreak, radioInBreak, setRadioBreakWanted, playLineVoice, playRadioJingle, playTextMumble } from './audio.js';
+import { devWarn } from './devwarn.js';
 import { lineVoiceFor, NARRATOR } from './linevoice.js';
 import { smsVoiceFor, SMS_SAY } from './smsvoice.js';
 import { NACHTSTREEK, KROLBRUG_FAULTS, COW_FEED, PLANTSOEN_NEWS, EVENT_DAYS } from './flavourlines.js';
@@ -257,7 +258,7 @@ export function openRadioWheel({ byKey = false } = {}) {
     else selectChannel(r.channel);
   } });
   wheelByKey = !!opened && byKey;
-  if (opened && wheelHook) { try { wheelHook(); } catch (e) { /* the hint is an extra */ } }
+  if (opened && wheelHook) { try { wheelHook(); } catch (e) { devWarn('radio.wheelHook', e); } } // the hint is an extra
   return opened;
 }
 setRadialAction('radiowiel', () => openRadioWheel());

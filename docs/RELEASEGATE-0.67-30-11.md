@@ -10,10 +10,10 @@ De eigenaar besloot op 29-11 dat de performance-gate voor deze release mag worde
 
 | Onderdeel | Uitslag | Bewijs |
 |---|---|---|
-| Fase static (suite, geheimenscan, merkenregister, Samen-spelen-dekking, cutscene-linter, ketenaudit, regels en design op de diff v0.66.0..HEAD) | **GROEN** (1425 s): 1819 geslaagd, 0 mislukt, 0 time-out, 146 overgeslagen | `C:\Users\abuis\gate-0.67-30-11-b\` (niet in git) |
+| Fase static (suite, geheimenscan, merkenregister, Samen-spelen-dekking, cutscene-linter, ketenaudit, regels en design op de diff v0.66.0..HEAD) | **GROEN** (1425 s): 1819 geslaagd, 0 mislukt, 0 time-out, 146 overgeslagen | de gate-uitvoermap (niet in git) |
 | Electron-verhaaltest (`--story-test`, verse stage met wereld, wegwerpprofiel) | **PASS**: 41 stappen, 0 mislukte controles, geen NaN-waarschuwingen in geometrie | 71 beelden in `.scr/verhaal-uit` van de releasemap; twee bekeken (M03 en M26) |
 | Stage-bouw (wereld 82 pakketten, 3221 tegels, offline-controle) | geslaagd | `desktop` stage-uitvoer |
-| AI-codereview van de hele diff (Opus 5.5, tegenlezing Fable 5.2) | gedraaid op `3615f3b1d`: 1 blokkerend (valse melding), 24 belangrijk, 261 nit | `AI-REVIEW-2026-11-30.md` (in `C:\Users\abuis\gate-0.67-30-11\ai\`) en `docs/BUGTRIAGE-30-11-aireview.md` |
+| AI-codereview van de hele diff (Opus 5.5, tegenlezing Fable 5.2) | gedraaid op `3615f3b1d`: 1 blokkerend (valse melding), 24 belangrijk, 261 nit | `AI-REVIEW-2026-11-30.md` (in de gate-uitvoermap, niet in git) en `docs/BUGTRIAGE-30-11-aireview.md` |
 
 **AI-review:** kosten $42,33 (totaal in het logboek $79,97 van $120). Het ene blokkerende punt (`oudwoude.js` haalt Three.js van een CDN) is een valse melding: 252 modules doen dit en `desktop/build.mjs` zet het om naar de eigen vendormap. Van de 25 belangrijke zijn er 23 echt; 22 zijn gerepareerd met een test, 1 bewust gelaten (ingesproken regel met "Grunn" in M09.3; voorstel: bij een volgende TTS-ronde "Stad"), 1 weerlegd. Eén chunk (c029) had een mislukte tegenlezing; de twee bevindingen daar zijn dezelfde als twee andere en zijn gerepareerd. Daarom schreef de review zelf geen gate-bewijs (`--stage=review --finalize` is niet gedraaid). De reparaties zijn niet opnieuw door de AI gereviewd (geen delta-review).
 
