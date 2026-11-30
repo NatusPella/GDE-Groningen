@@ -153,6 +153,10 @@
     "coopStartMeting": {
       "eigenaar": "game/js/multiplayerlaunchtiming.js",
       "notitie": "multiplayerlaunchtiming.js bezit de tijdlijn van Spel starten (#1046); andere code markeert alleen een stap via markeerStartStap."
+    },
+    "ambientAircraft": {
+      "eigenaar": "game/js/ambientaircraftrun.js",
+      "notitie": "ambientaircraftrun.js rekent elk beeld uit welke toestellen er zijn en zet ze in de lijst; ambientaircraft3d.js en sfx/aircraft.js lezen alleen (alleen lokaal, niets over het net)."
     }
   },
   "uitzonderingen": [
@@ -838,8 +842,8 @@
     {
       "veld": "money",
       "bestand": "game/js/shops.js",
-      "max": 9,
-      "reden": "past het saldo aan buiten economy.js om",
+      "max": 10,
+      "reden": "past het saldo aan buiten economy.js om; ook het geld terug bij een mislukte bezorging of huur (garage en trekkerverhuur, #1437), want economy.js heeft nog geen terugbetaalfunctie",
       "issue": "#498"
     },
     {
@@ -859,7 +863,7 @@
     {
       "veld": "money",
       "bestand": "game/js/story.js",
-      "max": 4,
+      "max": 5,
       "reden": "past het saldo aan buiten economy.js om",
       "issue": "#498"
     },
@@ -1307,8 +1311,8 @@
     {
       "veld": "vehicles",
       "bestand": "game/js/shops.js",
-      "max": 7,
-      "reden": "maakt of verwijdert een voertuig in de gedeelde lijst; de lijst heeft nog geen API",
+      "max": 8,
+      "reden": "maakt of verwijdert een voertuig in de gedeelde lijst; de lijst heeft nog geen API; ook de gehuurde trekker en garagevoertuigen (#1437)",
       "issue": "#498"
     },
     {
@@ -1821,6 +1825,13 @@
       "max": 2,
       "reden": "zet de klok tijdelijk op een gouden ochtend voor de menuachtergrond en zet de bewaarde klok terug zodra het menu klaar is; alleen in het hoofdmenu, nooit tijdens het spel.",
       "issue": "#1357"
+    },
+    {
+      "veld": "audioEvents",
+      "bestand": "game/js/missionlanes.js",
+      "max": 1,
+      "reden": "de waarschuwingsbel van een fatbike die aankomt: meldt een geluidsevent in de lijst die audio.js leegt (de lijst heeft geen eigen API, zoals de andere sfx-haken)",
+      "issue": "#1155"
     }
   ]
 }
