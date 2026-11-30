@@ -342,7 +342,7 @@ function injectStyles() {
     .mapview-legend .note:empty { display: none; }
     .mapview-legend .always { display: none; }
     .mv-naamkaart {
-      position: absolute; z-index: 4; left: 50%; top: 18%; transform: translate(-50%, -14px); display: flex; flex-direction: column; align-items: center; gap: 4px;
+      position: absolute; z-index: 4; left: 50%; bottom: 16%; transform: translate(-50%, 14px); display: flex; flex-direction: column; align-items: center; gap: 4px;
       padding: 18px 44px 20px; border-radius: 16px; background: ink(panelDeep 0.88); border: 1px solid ink(greenLight 0.45); box-shadow: 0 18px 48px ink(black 0.55);
       opacity: 0; pointer-events: none; transition: opacity var(--ds-m-lang) ease, transform var(--ds-m-lang) var(--ds-m-uit);
     }

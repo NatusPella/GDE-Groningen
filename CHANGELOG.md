@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kaart: de naamkaart bij een nieuwe streek staat nu onder in beeld in plaats van boven, waar hij markers en streeknamen afdekte. Samen spelen: lokaal per speler, alleen beeld.
 - Voetbal, beeldcontrole 29-11: in een vrij spel of Samen spelen zonder carrière draagt Tammo of Tessa nu de kleuren van het eigen team in plaats van de grijze trainingsset, zodat er geen grijze speler tussen je teamgenoten staat. Samen spelen: lokaal in je eigen spel; elke speler ziet zijn eigen figuur in de teamkleuren, er gaat niets over het net.
 - Voetbal: het label Herhaling na een doelpunt ligt niet meer over de klok rechtsboven maar eronder. Samen spelen: lokaal, ieder ziet zijn eigen herhaling.
 - Voetbal: bij een avondwedstrijd in de Euroborg is het veld verlicht door de lichtmasten (eerst bijna zwart, de spelers waren amper te zien). Samen spelen: lokaal per speler, het licht volgt de tijd van de dag van de wereld die voor iedereen gelijk is.
