@@ -32,7 +32,7 @@ function spec(base, cast, beats, titel, light, voren) {
     // de afsluiter komt 1,5 s na het begin van de laatste regel: wie die regel spreekt en met de rug naar het slotbeeld staat, is dan nog korter dan de helft van zijn regel van achteren te zien (CS-C13)
     closeGap: 1.5,
     // voren: opent Tessa of Tammo de scène, dan staat het openingsbeeld aan de voorkant van het duo (niet erachter, CS-C13)
-    wide: voren ? WIDE([1.6, -3.4, 2.0], [1.1, -2.7, 1.8], 'mid:tammo,tessa@1.0') : WIDE([-4.6, -3.4, 2.4], [-3.4, -2.6, 2.0], cast.length ? `mid:tammo,${cast[0]}@1.3` : 'mid:tammo,tessa@1.0'),
+    wide: voren ? WIDE([1.6, 3.4, 2.0], [1.1, 2.7, 1.8], cast.length ? `mid:tammo,${cast[0]}@1.3` : 'mid:tammo,tessa@1.0') : WIDE([-4.6, -3.4, 2.4], [-3.4, -2.6, 2.0], cast.length ? `mid:tammo,${cast[0]}@1.3` : 'mid:tammo,tessa@1.0'),
   };
   if (light || b.light) out.light = light || b.light;
   cast.forEach((k, i) => { out.cast[k] = { key: k, at: [POS[i][0], POS[i][1]], face: POS[i][2], anim: 'idle', gest: [...GEST] }; });
