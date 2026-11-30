@@ -43,7 +43,7 @@ function spec(base, cast, beats, titel, light, voren) {
 S['h5d-joost'] = spec('h2-scooters', ['joost', 'veldkamp'], [
   ['Sorry, sorry! Agent', 'joost', 'wave'], ['Welke mand?', 'tessa', 'look'], ['De soep is van', 'tammo', 'shrug'],
   ['Uw helm.', 'veldkamp', 'point'], ['Dat ding zit er', 'joost', 'hips'], ['Hij kiest u', 'joost', 'nod'],
-], 'Een duif op een helm', 'avond-buiten');
+], 'Joost Ensing, fietspatrouille', 'avond-buiten');
 // het wijdere beeld van de lange regel van Joost blijft over dezelfde schouder (CS-C06: de oude kant sprong over de as)
 S['h5d-joost'].shotFix = [{ t: 'L7+5.17', shot: 'ots', from: 'veldkamp', target: 'joost', dist: 2.5, side: 0.55, fov: 42 }];
 S['h5d-melken'] = spec('h5-ypie', ['ypie'], [
@@ -87,7 +87,7 @@ S['h6d-invaller.2'] = spec('h6-bord', ['femke', 'albert', 'eppo'], [
 S['h6d-hilbrand'] = spec('h6-bord', ['hilbrand'], [
   ['Hilbrand, verslaggever', 'hilbrand', 'wave'], ['Wat schrijf je over ons', 'tessa', 'look'], ['Dat staat er ook', 'hilbrand', 'point'],
   ['Dat is een functie', 'tammo', 'shrug'], ['Het is een bijzin', 'hilbrand', 'hips'], ['Dan was het heet', 'tessa', 'nod'],
-], 'De verslaggever', 'dag');
+], 'Hilbrand, verslaggever', 'dag');
 S['h6d-handschoen'] = spec('V2', ['femke'], [
   ['Daar zijn jullie', 'femke', 'wave'], ['Femke, wat is dat', 'tessa', 'look'], ['Dit paar is nieuw', 'femke', 'point'],
   ['Die is van mij', 'tessa', 'point'], ['Je liet hem bij', 'tammo', 'shrug'], ['Hou hem maar', 'tessa', 'nod'],

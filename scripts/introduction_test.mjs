@@ -49,7 +49,23 @@ export function introProblems(scenes) {
   return out;
 }
 
-const found = introProblems(data.scenes).sort();
+// De volgorde van het verhaal: de scènes van de verhaaldiepte (29-11) staan achteraan in script.json (vanaf S75) maar spelen midden in een hoofdstuk.
+// Elke achteraan toegevoegde scène gaat in de volgorde van zijn stap (storyarc_nieuw.js; een .2-deel hoort bij zijn stap) achter de laatste oudere scène die
+// niet later in het verhaal speelt. De oudere scènes houden hun volgorde (die van de jaren ervoor).
+const { STEPS } = await import('../game/js/storyarc_nieuw.js');
+const stapNr = new Map(STEPS.map((st, i) => [st.id, i]));
+const stapVan = (sc) => (stapNr.has(sc.id) ? stapNr.get(sc.id) : stapNr.get(sc.id.replace(/\.\d+$/, '')));
+const EERSTE_TOEGEVOEGDE = data.scenes.findIndex((sc) => sc.id === 'S75') + 1;
+const oud = data.scenes.slice(0, EERSTE_TOEGEVOEGDE), nieuw = data.scenes.slice(EERSTE_TOEGEVOEGDE);
+const inVolgorde = oud.slice();
+for (const sc of nieuw) {
+  const k = stapVan(sc);
+  if (k === undefined) { inVolgorde.push(sc); continue; }
+  let at = -1;
+  inVolgorde.forEach((q, i) => { const kq = stapVan(q); if (kq !== undefined && kq <= k) at = i; });
+  inVolgorde.splice(at + 1, 0, sc);
+}
+const found = introProblems(inVolgorde).sort();
 if (WRITE) {
   fs.writeFileSync(allowFile, JSON.stringify(found, null, 1) + '\n');
   console.log(`introduction_test: ${found.length} toegestane sprekers geschreven`);
