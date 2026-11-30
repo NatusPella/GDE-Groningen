@@ -7,6 +7,11 @@ import { readFileSync } from 'node:fs';
 import { compileScene, validateScene, PROP_KINDS } from '../game/js/cutscript.js';
 import { MORE_SPECS as SPECS, SPECS as SPECS1, missionScene } from '../game/js/cutscenes_akte1.js';
 import '../game/js/cutscenes_h4h6.js';
+// de regie van de verhaaldiepte (29-11) staat in eigen modules; hun stappen tellen mee als geregisseerd
+import '../game/js/cutscenes_first_days.js';
+import '../game/js/cutscenes_depth_h5h6h12.js';
+import '../game/js/cutscenes_u40_h4h11h12.js';
+import '../game/js/cutscenes_u40_loopbanen.js';
 import { propKindIssue } from '../game/js/cutscenemodels.js';
 import { STORY_STEPS } from '../game/js/storysteps.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
@@ -36,7 +41,9 @@ function linesOf(sceneId, from = 0) {
 // --- elke stap van H4 tot en met H6 heeft een regie of een bewuste reden ---------------------------------------------------------
 const stappen = STORY_STEPS.filter((s) => [4, 5, 6].includes(s.ch));
 const dekking = new Set([...H4H6_SCENES.map((x) => x.stap), ...Object.keys(RIT_OF_STIL), ...Object.keys(ANDERE_REGIE)]);
-for (const s of stappen) ok(dekking.has(s.id), `stap ${s.id} heeft een regie of een bewuste reden`, s.id);
+// Een rondje langs plekken (landmarks) en een bijbaan (sideJob) zijn zelf het spel: ze hebben geen scène om te regisseren (verhaaldiepte 29-11, stil in storysteps).
+const ZELF_HET_SPEL = new Set(['landmarks', 'sideJob']);
+for (const s of stappen) ok(dekking.has(s.id) || !!SPECS[s.id] || !!SPECS[s.id + '.2'] || (ZELF_HET_SPEL.has(((STEPS.find((q) => q.id === s.id) || {}).goal || {}).type) && !scene(s.id)), `stap ${s.id} heeft een regie of een bewuste reden`, s.id);
 for (const [k, v] of [...Object.entries(RIT_OF_STIL), ...Object.entries(ANDERE_REGIE)]) ok(v && v.length > 25, `bewuste uitzondering ${k} heeft een reden`);
 
 for (const { stap, key, scene: sc, from = 0 } of H4H6_SCENES) {
