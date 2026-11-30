@@ -22,6 +22,7 @@ export const BESTUUR_TEKST = {
   in: 'Je rijdt. Met {E} stap je uit als het voertuig bijna stilstaat.',
   uit: 'Stap uit als het voertuig bijna stilstaat.',
   slot: 'Dat slot zit dicht.',
+  kraak: 'Je rammelt aan het slot. Blijf staan en druk over een tel nog eens op {E}.',
   vast: 'Deze fiets staat vast, probeer een andere.',
   vlieg: 'Een helikopter of vliegtuig besturen kan alleen in je eigen spel.',
   ballon: 'In een ballon zit je als gast mee; de brander bedient wie het spel opende.',
@@ -149,6 +150,23 @@ export function bestuurGebruik(world, slot) {
   return bestuurInstappen(world, slot);
 }
 
+// Het kraken van een fietsslot door een gast: per slot onthouden wanneer en welke fiets (de gastheer heeft de tijd, world.time).
+export const KRAAK_TIJD = 0.7;
+const kraak = new Map();
+function kraakStart(world, slot, prop) {
+  const k = kraak.get(slot);
+  if (k && k.prop === prop) return false; // al bezig: te vroeg
+  kraak.set(slot, { prop, t: world.time || 0 });
+  return true;
+}
+function kraakKlaar(world, slot, prop) {
+  const k = kraak.get(slot);
+  if (!k || k.prop !== prop || (world.time || 0) - k.t < KRAAK_TIJD) return false;
+  kraak.delete(slot);
+  return true;
+}
+export function wisKraak() { kraak.clear(); }
+
 export function bestuurInstappen(world, slot) {
   const l = lichaamVan(world, slot); if (!l || !haken.vind || !haken.enter) return { gedaan: false };
   const alle = (world.vehicles || []).filter((q) => q && !q.wrecked && zelfdeNiveau(q, l));
@@ -156,8 +174,9 @@ export function bestuurInstappen(world, slot) {
   let v = haken.vind(l.x, l.y, vrij);
   const pr = haken.vindProp ? haken.vindProp(l.x, l.y) : null; // een fiets of scooter die tegen een muur staat
   if (pr && (!v || pr.dist < Math.hypot(v.x - l.x, v.y - l.y) - (v.halfLen || 0))) {
-    if (pr.prop.locked) { stoot(world, slot, BESTUUR_TEKST.slot); return { gedaan: true }; }
-    v = haken.rijProp ? haken.rijProp(world, pr.prop, l.x, l.y) : null; // #1018: een fiets die niet te claimen is, valt terug op de buurfiets (rideFirstFree)
+    // #1018: een gast kraakt het slot van een rekfiets net als de gastheer (0,7 s), met een tweede E; zonder dit kreeg hij alleen 'Dat slot zit dicht'
+    if (pr.prop.locked && !kraakKlaar(world, slot, pr.prop)) { stoot(world, slot, kraakStart(world, slot, pr.prop) ? BESTUUR_TEKST.kraak : BESTUUR_TEKST.slot); return { gedaan: true }; }
+    v = haken.rijProp ? haken.rijProp(world, pr.prop, l.x, l.y) : null;
     if (!v) { stoot(world, slot, BESTUUR_TEKST.vast); return { gedaan: true }; }
   }
   if (!v) {

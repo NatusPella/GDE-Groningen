@@ -237,6 +237,34 @@ function testCapsule(v, x, y, angle, p) {
 }
 
 const _near = [];
+const PARKED_TWO_WHEELERS = new Set(['bike', 'scooter']);
+
+// testCapsule meet alleen de afstand van de uiteinden; twee kruisende lijnstukken (een rekstang onder het frame) tellen hier ook mee
+function crossesProp(v, x, y, angle, p) {
+  if (!p.hx && !p.hy) return false;
+  const seg = Math.max(0, v.halfLen - v.halfWid);
+  const ax = x - Math.cos(angle) * seg, ay = y - Math.sin(angle) * seg, bx = x + Math.cos(angle) * seg, by = y + Math.sin(angle) * seg;
+  const cx = p.x - p.hx, cy = p.y - p.hy, dx = p.x + p.hx, dy = p.y + p.hy;
+  const o = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+  return o(ax, ay, bx, by, cx, cy) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx, cy, dx, dy, ax, ay) * o(cx, cy, dx, dy, bx, by) < 0;
+}
+
+// #1018: een fiets die uit een rek wordt gepakt, staat met zijn middelpunt boven de stang van dat rek (de stang loopt dwars
+// onder het frame door). De botsing duwde hem steeds terug: de speler kwam er geen halve meter mee vandaan. Wat bij het pakken
+// al overlapt, telt niet mee tot het voertuig er één keer volledig vrij van is geweest.
+// De props die het voertuig nu raken of kruisen (een rekstang onder een fiets telt mee).
+export function overlappingProps(v) {
+  const out = [];
+  if (!v || !v.model) return out;
+  for (const p of propsNear(v.x, v.y, v.halfLen + 3, [])) if (p.cell && (testCapsule(v, v.x, v.y, v.angle, p) || crossesProp(v, v.x, v.y, v.angle, p))) out.push(p);
+  return out;
+}
+
+export function releaseFromProps(v) {
+  const free = new Set(overlappingProps(v));
+  v.passProps = free.size ? free : null;
+  return free.size;
+}
 
 export function resolvePropCollisions(vehicles, w) {
   world = w;
@@ -271,10 +299,15 @@ function collideVehicle(v, prev, near) {
   const vz = v.z || 0;
   for (const p of near) {
     if (!p.cell || !!p.water !== boat || Math.abs(vz - (p.z || 0)) > 3 || (p.top != null && vz > p.top - 0.3) || (p.base != null && vz < p.base)) continue;
+    const pass = v.passProps && v.passProps.has(p);
     for (let i = 1; i <= n; i++) {
       const t = i / n;
       const x = prev.x + (v.x - prev.x) * t, y = prev.y + (v.y - prev.y) * t;
       const hit = testCapsule(v, x, y, v.angle, p);
+      if (pass) {
+        if (!hit && i === n && !crossesProp(v, x, y, v.angle, p)) { v.passProps.delete(p); if (!v.passProps.size) v.passProps = null; }
+        continue;
+      }
       if (!hit) continue;
       // (#970) Kop op de wand: de capsule raakt met zijn punt en de terugduw-N werd
       // de rijrichting zelf, waardoor de neus in (en bij snelheid door) de muur werd
@@ -309,7 +342,10 @@ function hitProp(v, p, hit) {
   const slide = Math.abs(-pvx * ny + pvy * nx);
   const mine = v.driver === 'player';
   // glance: long props (railings) also give way to a car scraping along them
-  const hitSpeed = p.glance && vn > 0.5 ? vn + slide * p.glance : vn;
+  let hitSpeed = p.glance && vn > 0.5 ? vn + slide * p.glance : vn;
+  // #1018: een geparkeerde fiets of scooter geeft mee voor wie ertegenaan rijdt, ook uit stilstand. De botsing zette de snelheid elk beeld
+  // terug op nul (0,05 m/s winst per beeld, de drempel is 0,3), dus wie tussen of naast andere rekfietsen stond, kwam er niet langs.
+  if (mine && PARKED_TWO_WHEELERS.has(p.kind) && vn > 0.02) hitSpeed = Math.max(hitSpeed, p.breakSpeed + 0.01);
   if (hitSpeed > p.breakSpeed && (!p.minBreakKg || carKg(v) >= p.minBreakKg)) {
     breakByVehicle(v, p, hit, vx, vy, Math.max(vn, 0.5));
     return;
