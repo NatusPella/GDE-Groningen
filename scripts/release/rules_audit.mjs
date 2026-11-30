@@ -77,6 +77,7 @@ export const NETWERK_LOKAAL = {
   'game/js/soccerfield3d.js': { reden: 'de voetbalvelden (game/voetbalvelden.json, uit OSM) lui laden uit de eigen spelmap; geen webadres' },
   'game/js/horecazaken.js': { reden: 'de horecazaken (game/horecazaken.json, uit OSM) lui laden uit de eigen spelmap; geen webadres' },
   'game/js/bridgefixes.js': { reden: 'de brugcorrecties (game/bridge_fixes.json, eigen data uit de metingen van de wereld) lezen uit de eigen spelmap via location.href, net als vaarnet_fixes.json; geen webadres' },
+  'game/js/radio.js': { reden: 'de zenderlijst leest het eigen manifest (game/audio/gmusic/manifest.json) uit de spelmap als de audio-elementen er nog niet zijn (#1432); geen webadres' },
   'game/js/animalmodels.js': { reden: 'de omgezette diermodellen (game/models/dieren/*.json, Quaternius CC0, ADR 0050/0053) laden uit de eigen spelmap; geen webadres' },
 };
 const THREE_CDN = /from\s+(['"])https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\w.]+\/build\/three\.module\.js\1/;
