@@ -302,7 +302,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 // A dialog that has no key handling of its own still works: arrows walk its
 // buttons, A clicks the focused one.
 function menuFallback(a, ev) {
-  if (ev.defaultPrevented) return;
+  if (ev.__gdeGegeten === false ? false : ev.defaultPrevented) return; // input.js houdt pijlen van het pad zelf tegen; telt alleen wat een menu al at (__gdeGegeten)
   const el = document.activeElement;
   // een keuzelijst (<select>) opent niet met een nagebootste toets: A stapt naar de volgende optie, X naar de vorige (controller-review 22-11)
   if ((a === 'enter' || a === ' ' || a === 'delete') && el && el.tagName === 'SELECT') {

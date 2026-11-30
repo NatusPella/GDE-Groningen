@@ -81,7 +81,7 @@ function stap(el, dir, scope) {
   const ev = new KeyboardEvent('keydown', { key: PADKEY[dir] || dir, code: PADKEY[dir] || dir, bubbles: true, cancelable: true }); ev.__gde = 'pad';
   if (PADKEY[dir]) IDV.notePadArrow(); // zoals sendKey (input.js) doet: het toetsenbord opent niet voor een veld waar het D-pad langs loopt
   el.dispatchEvent(ev);
-  if (PADKEY[dir] && !ev.defaultPrevented) GP._menuFallback(PADKEY[dir].toLowerCase(), ev); // niemand at de pijl: de terugval van gamepad.js (menuFallback)
+  if (PADKEY[dir]) GP._menuFallback(PADKEY[dir].toLowerCase(), ev); // niemand at de pijl: de terugval van gamepad.js (menuFallback)
   zonderOsk();
   const na = document.activeElement;
   for (const t of tabs0) if (t.getAttribute('aria-selected') !== 'true') t.click();

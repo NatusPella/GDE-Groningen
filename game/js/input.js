@@ -90,9 +90,10 @@ export class Input {
       if (e.__gde === 'pad') {
         if (!this.padKeys.has(k) && !this.keys.has(k)) { this._justPressed.add(k); this._tikDruk(k); }
         this.padKeys.add(k);
-        // een pijl van het pad op een tekstveld blijft ongemoeid: gamepad.js (menuFallback) ziet dan dat niemand hem at en loopt naar het volgende element;
-        // zonder dit bleef de D-pad in een zoekveld hangen (Prestaties, Controller) en kwam de speler er alleen met B uit (controllermenu 29-11)
-        if (k === ' ' || k === 'tab' || (k.startsWith('arrow') && !isTextField(e.target))) e.preventDefault();
+        // 29-11: onthoud of een menu de toets al at vóórdat deze regel hem tegenhoudt; gamepad.js (menuFallback) liep anders nooit naar het volgende
+        // element, omdat defaultPrevented hier altijd waar werd: de D-pad bleef hangen in een zoekveld en op de schakelaar van de Samen-naamkaart
+        if (k.startsWith('arrow')) e.__gdeGegeten = e.defaultPrevented; // alleen pijlen: spatie en Tab blijven voor de terugval 'gegeten'
+        if (k === ' ' || k === 'tab' || k.startsWith('arrow')) e.preventDefault();
         return;
       }
       if (k !== 'escape') this.tryLock();
