@@ -16,7 +16,7 @@ const WIDE = (from, to, look) => ({ from, to, look, fov: 48, until: 1 });
 const FIT = { radii: [4, 7, 10] };
 
 // spec(basisstap, sprekers, beats, titel): de plek van een bestaande scène, het duo, de sprekers als rij en de beats ([begin van de regel, wie, beweging])
-function spec(base, cast, beats, titel, light) {
+function spec(base, cast, beats, titel, light, voren) {
   const b = S[base];
   const out = {
     place: b.place,
@@ -29,7 +29,10 @@ function spec(base, cast, beats, titel, light) {
     open: cast.length ? [{ actor: cast[0], face: 'actor:tessa' }] : [],
     beats: beats.map(([on, actor, anim]) => ({ on, actor, anim })),
     shots: [],
-    wide: WIDE([-4.6, -3.4, 2.4], [-3.4, -2.6, 2.0], cast.length ? `mid:tammo,${cast[0]}@1.3` : 'mid:tammo,tessa@1.0'),
+    // de afsluiter komt 1,5 s na het begin van de laatste regel: wie die regel spreekt en met de rug naar het slotbeeld staat, is dan nog korter dan de helft van zijn regel van achteren te zien (CS-C13)
+    closeGap: 1.5,
+    // voren: opent Tessa of Tammo de scène, dan staat het openingsbeeld aan de voorkant van het duo (niet erachter, CS-C13)
+    wide: voren ? WIDE([1.6, -3.4, 2.0], [1.1, -2.7, 1.8], 'mid:tammo,tessa@1.0') : WIDE([-4.6, -3.4, 2.4], [-3.4, -2.6, 2.0], cast.length ? `mid:tammo,${cast[0]}@1.3` : 'mid:tammo,tessa@1.0'),
   };
   if (light || b.light) out.light = light || b.light;
   cast.forEach((k, i) => { out.cast[k] = { key: k, at: [POS[i][0], POS[i][1]], face: POS[i][2], anim: 'idle', gest: [...GEST] }; });
@@ -48,11 +51,11 @@ S['h5d-melken'] = spec('h5-ypie', ['ypie'], [
 S['h5d-melken.2'] = spec('h5-ypie', ['ypie'], [
   ['Tammo, kijk. Dit', 'tessa', 'point'], ['Dezelfde kleur', 'tessa', 'talk'], ['Hindrik verkocht', 'ypie', 'talk'],
   ['Dit zijn Oma', 'tammo', 'nod'], ['Zeg niets tegen', 'tessa', 'hips'],
-], 'Oma\'s eieren', 'dag');
+], 'Oma\'s eieren', 'dag', true);
 S['h5d-sleutel'] = spec('h4-beheer', [], [
   ['Je kijkt naar die', 'tessa', 'point'], ['Hij rijdt nauwelijks', 'tammo', 'shrug'], ['Eerste versnelling', 'tammo', 'nod'],
   ['Bedankt. Ik breng', 'tessa', 'nod'],
-], 'De sleutel van de rode auto', 'ochtend');
+], 'De sleutel van de rode auto', 'ochtend', true);
 S['h5d-hooi'] = spec('h5-loonwerker', ['foppe'], [
   ['Bui om vier uur', 'foppe', 'point'], ['Hoe weet je dat', 'tessa', 'look'], ['De zwaluwen vliegen', 'foppe', 'point'],
   ['Wat is de planning', 'tammo', 'shrug'], ['Wie het hooi droog', 'foppe', 'hips'],
@@ -100,4 +103,4 @@ S['h12d-plattegrond'] = spec('h12-henk', ['henk'], [
 S['h12d-avond'] = spec('h2-scooters', ['veldkamp'], [
   ['Alles zit erin', 'tessa', 'talk'], ['De ladder past niet', 'tammo', 'shrug'], ['Je houdt hem', 'tessa', 'nod'],
   ['Als het misgaat', 'tessa', 'point'], ['Zo.', 'veldkamp', 'nod'], ['Dat was de duif', 'tammo', 'look'],
-], 'De avond ervoor', 'avond-buiten');
+], 'De avond ervoor', 'avond-buiten', true);

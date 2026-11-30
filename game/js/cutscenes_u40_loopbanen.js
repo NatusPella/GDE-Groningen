@@ -29,6 +29,8 @@ function spec(base, cast, beats, titel) {
     open: cast.length ? [{ actor: cast[0], face: 'actor:tessa' }] : [],
     beats,
     shots: [],
+    // de afsluiter komt 1,5 s na het begin van de laatste regel: wie die regel met de rug naar het slotbeeld spreekt, is dan korter dan de helft van zijn regel van achteren te zien (CS-C13)
+    closeGap: 1.5,
     wide: WIDE([-4.6, -3.4, 2.4], [-3.4, -2.6, 2.0], cast.length ? `mid:tammo,${cast[0]}@1.3` : 'mid:tammo,tessa@1.0'),
   };
   if (b.light) out.light = b.light;
