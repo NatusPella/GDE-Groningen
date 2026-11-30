@@ -10,7 +10,7 @@ const LUIFEL = [[0.55, 0.12, 0.12], [0.16, 0.38, 0.22], [0.9, 0.7, 0.12], [0.88,
 const HOUT = [0.32, 0.2, 0.12], MUUR = [0.62, 0.55, 0.45], TAFEL = [0.55, 0.38, 0.22], STOEL = [0.2, 0.25, 0.3], KRIJT = [0.12, 0.14, 0.13], KRIJTLIJN = [0.9, 0.9, 0.85];
 const lin = (c) => [c[0] ** 2.2, c[1] ** 2.2, c[2] ** 2.2];
 
-export function newLayer(uv = false) { return { pos: [], col: [], idx: [], uv: uv ? [] : null }; }
+function newLayer(uv = false) { return { pos: [], col: [], idx: [], uv: uv ? [] : null }; }
 function quad(L, p0, p1, p2, p3, c, uvs = null) {
   const b = L.pos.length / 3, k = lin(c);
   for (const p of [p0, p1, p2, p3]) { L.pos.push(p[0], p[1], p[2]); L.col.push(k[0], k[1], k[2]); }

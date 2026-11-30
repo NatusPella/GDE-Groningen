@@ -59,7 +59,7 @@ export function stationPositions(w) {
   return out;
 }
 
-export function initAtc() {
+function initAtc() {
   st = createAtc();
   acc = 0;
   hideSub();
@@ -109,4 +109,4 @@ function speak(w, e) {
   } catch (err) { /* a missing DOM (test run) is no reason to stop the flight */ }
 }
 
-export const atcState = () => st;
+const atcState = () => st;

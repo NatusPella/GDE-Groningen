@@ -146,4 +146,4 @@ export const DIEPTE_PLAN = {
 };
 
 // de ids in volgorde van het plan, voor tests
-export const DIEPTE_IDS = Object.keys(DIEPTE_DOEL);
+const DIEPTE_IDS = Object.keys(DIEPTE_DOEL);

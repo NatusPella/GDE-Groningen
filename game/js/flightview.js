@@ -14,11 +14,11 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // enterM/fullM: de hoogte boven de grond waarop het effect begint en vol is
-export const FLIGHT = { enterM: 40, fullM: 220, shrinkMps: 12, growMps: 160, maxReach: 700 };
+const FLIGHT = { enterM: 40, fullM: 220, shrinkMps: 12, growMps: 160, maxReach: 700 };
 
 // de zichtafstandtrap (viewdist.js VIEW_DISTANCES) bepaalt hoe ver de verre laag en de mist meegroeien
 // reachShare: extra bereik van de verre laag als aandeel van de zichtafstand (op volle hoogte); fogK: mist-far per meter hoogte; fogCap: plafond
-export function flightTier(viewDist) {
+function flightTier(viewDist) {
   if (viewDist >= 800) return { name: 'heelver', reachShare: 0.5, fogK: 3, fogCap: 6000 };   // Ultra
   if (viewDist >= 500) return { name: 'ver', reachShare: 0.4, fogK: 2.5, fogCap: 4000 };      // Hoog
   if (viewDist >= 300) return { name: 'normaal', reachShare: 0.25, fogK: 2, fogCap: 2600 };   // Middel
@@ -77,7 +77,7 @@ export function flightPrefetchRadius(viewDist, reach, base = 1500, tileM = 1000)
 // Toestand die scene3d.js schrijft en main.js leest (de tegelstroom), zodat geen module de ander hoeft te importeren.
 const air = { reach: 0, height: 0, viewDist: 0 };
 export function noteFlight(reach, height, viewDist) { air.reach = reach; air.height = height; air.viewDist = viewDist; }
-export function flightState() { return air; }
+function flightState() { return air; }
 // De tegelopties voor dit beeld: straal en vooruitkijktijd (alleen als er hoog gevlogen wordt; anders {} en het gewone gedrag).
 export function flightTileOpts() {
   if (!(air.reach > 1)) return null;

@@ -41,5 +41,5 @@ export function tuneParkedBay(world, slot, kind = 'hatch', { meet = false, site 
   const t = tunedLookFor(id, profile, { country, hour: 12, weekday: 3, kind, parked: true, meet }, null); // geparkeerde auto's zijn vast: een gemiddeld uur en een gewone dag, zodat het vak er altijd hetzelfde uitziet
   return t ? { look: t.look, color: t.bodyColor } : null;
 }
-export { tunedShare };
+
 export { siteMeetBay, tickMeet } from './tuningmeet.js'; // de treffenlogica staat puur in tuningmeet.js (testbaar zonder de wereld)

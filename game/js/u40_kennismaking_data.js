@@ -104,7 +104,7 @@ export const ORDER = [
 const introId = (p) => 'h3x-' + p.key;
 
 // Alle nieuwe stappen in volgorde, als platte lijst met de velden die de lagen nodig hebben.
-export function u40List() {
+function u40List() {
   const byId = new Map();
   for (const p of PAIRS) {
     byId.set(introId(p), { id: introId(p), kind: 'intro', pair: p });

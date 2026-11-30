@@ -15,7 +15,7 @@ import { modularReach, modularHoldPose, modularHandPoint } from './modularpeople
 //   read  één hand voor de borst, schuin omhoog zodat een plat ding leesbaar is (brief, klembord, tablet)
 //   hold  één hand op borsthoogte (stempel, glas, kop, horloge)
 //   two   twee handen aan de zijkanten voor de buik (doos, krat, schaal, radio, vat)
-export const STYLES = {
+const STYLES = {
   hang: { at: [0.06, 0.92, 0.22], anchor: 'top' },
   read: { at: [0.3, 1.22, 0.14], anchor: 'center' },
   hold: { at: [0.27, 1.08, 0.16], anchor: 'bottom' },
@@ -37,7 +37,7 @@ export const GRIP = {
 };
 
 // de soorten die een scène draagt maar die (nog) geen eigen regel hebben, krijgen 'hold': gedekt door gripFor
-export function gripFor(kind) {
+function gripFor(kind) {
   const g = GRIP[kind] || {};
   const s = STYLES[g.style || 'hold'];
   return { style: g.style || 'hold', anchor: g.anchor || s.anchor, at: s.at, known: !!GRIP[kind] };
@@ -73,7 +73,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 //   grip: het punt in de mens waar het greeppunt van het voorwerp komt
 //   tilt: kanteling om z (rad) van het voorwerp; origin: waar de oorsprong van het voorwerp dan staat (de voeten van het ding)
 //   anchorLocal: het greeppunt in het voorwerp zelf (voor de wereldplaats)
-export function carryPlan(kind, box, { left = false, seated = false, drop = 0 } = {}) {
+function carryPlan(kind, box, { left = false, seated = false, drop = 0 } = {}) {
   const g = gripFor(kind);
   let style = g.style;
   if (seated && style === 'hang') style = 'hold';
@@ -101,7 +101,7 @@ const _e = new THREE.Euler(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(
 const Y = new THREE.Vector3(0, 1, 0);
 
 // De wereldplaats van de oorsprong van het voorwerp als zijn greeppunt op `gripWorld` zit, met de draai `yaw` (zoals rotation.y van de mens).
-export function propPlace(plan, gripWorld, yaw, out = new THREE.Vector3()) {
+function propPlace(plan, gripWorld, yaw, out = new THREE.Vector3()) {
   _tilt.setFromEuler(_e.set(0, 0, plan.tilt));
   _yaw.setFromAxisAngle(Y, yaw);
   _v.set(plan.anchorLocal[0], plan.anchorLocal[1], plan.anchorLocal[2]).applyQuaternion(_tilt).applyQuaternion(_yaw);
@@ -109,7 +109,7 @@ export function propPlace(plan, gripWorld, yaw, out = new THREE.Vector3()) {
 }
 
 // Het oude eigen model (geen modulaire botten): de hand is het eind van de onderarm op de elleboog (cutscenehost.js handOf)
-export function legacyHand(mesh, forearm, out) {
+function legacyHand(mesh, forearm, out) {
   const ud = mesh && mesh.userData;
   const elbow = ud && (ud.elbowR || ud.elbowL);
   if (!elbow) return null;

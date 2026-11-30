@@ -175,8 +175,8 @@ export function playHaptic(pad, strong, weak, ms) {
 // de speler pauzeert of de bron stopt; stop() zet hem meteen uit. Pure code: io = { play(strong, weak, ms), stop() }.
 export const RUMBLE_CAP = 0.6;
 export const RUMBLE_GAP_MS = 100;
-export const RUMBLE_HOLD_MS = 160;
-export const AIR_REST = 0.6; // lucht (heli, vliegtuig): de basistrilling is standaard 'Zacht'
+const RUMBLE_HOLD_MS = 160;
+const AIR_REST = 0.6; // lucht (heli, vliegtuig): de basistrilling is standaard 'Zacht'
 const ATTACK_S = 0.15, RELEASE_S = 0.08, STEP = 0.03;
 
 export function makeRumbleDriver() {

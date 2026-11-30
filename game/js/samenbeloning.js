@@ -34,4 +34,4 @@ export function beloningHtml(g) {
     + `<div class="sb-acties"><button type="button" class="ds-z-knop" data-beloning-door>Doorgaan</button></div></section>`;
 }
 
-export { GROEPSBONUS_PER_SPELER };
+

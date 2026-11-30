@@ -5,7 +5,7 @@ import { hoofdspeler } from './players.js';
 import { airKind } from './aircraftdamage.js';
 import { aircraftLightState, toggleLandingLight } from './aircraftlights.js';
 
-export const AIR_LIGHT_CSS = `#hud .hud-airlight{position:absolute;right:var(--hud-edge,46px);bottom:calc(var(--hud-edge,46px) + 150px);display:none;gap:8px;padding:4px 8px;font-size:13px;line-height:1.2;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:color-mix(in srgb, var(--ds-c-inkt) 66%, transparent);border-radius:8px;pointer-events:none}
+const AIR_LIGHT_CSS = `#hud .hud-airlight{position:absolute;right:var(--hud-edge,46px);bottom:calc(var(--hud-edge,46px) + 150px);display:none;gap:8px;padding:4px 8px;font-size:13px;line-height:1.2;color:var(--ds-c-creme);text-shadow:var(--hud-shadow);background:color-mix(in srgb, var(--ds-c-inkt) 66%, transparent);border-radius:8px;pointer-events:none}
 body.plane-flying #hud .hud-airlight,body.heli-flying #hud .hud-airlight{display:flex}
 #hud .hud-airlight i{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;background:color-mix(in srgb, var(--ds-c-creme) 25%, transparent);vertical-align:baseline}
 #hud .hud-airlight .on i{background:var(--ds-c-geel);box-shadow:0 0 6px var(--ds-c-geel)}`;
@@ -29,7 +29,7 @@ function build() {
   return d;
 }
 
-export function lampSig(s) {
+function lampSig(s) {
   return (s.nav ? 'n' : '-') + (s.landing ? 'l' : '-');
 }
 

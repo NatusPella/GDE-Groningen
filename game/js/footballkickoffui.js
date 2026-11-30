@@ -7,7 +7,7 @@ import { uitlegModel, uitlegHtml } from './uitleg.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { stap, nieuweFlow, kaartModel, aanpasModel, keuzeModel, uitlegKaartModel, pasKeuzeToe, cursorLijst, cursorStart, toetsNaarActie, actieVan, TOETSEN } from './footballkickoffflow.js';
 
-export const STARTSITUATIE = 'minigame';   // de besturing van het pad zolang het keuzescherm open staat (w.minigameUntil)
+const STARTSITUATIE = 'minigame';   // de besturing van het pad zolang het keuzescherm open staat (w.minigameUntil)
 
 // De hulpbalk onderin: de drie dingen die altijd werken, in woorden en met de toets van dit moment.
 export function hulpbalkHtml(stapNaam) {

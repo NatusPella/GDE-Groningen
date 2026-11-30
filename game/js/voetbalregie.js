@@ -6,7 +6,7 @@ import { PITCH, kl } from './voetbalrules.js';
 import { cleanView, cleanCuts, viewVanModus, cutsVanModus, VIEW_SHOT, tvPose, proPose, kickoffPose, freeKickPose, penaltyPose } from './footballcam.js';
 
 export const CAMERA_MODI = ['auto', 'speler', 'tv', 'hoog'];
-export const MODE_NAMES = { auto: 'Regie: automatisch', speler: 'Camera: achter je speler', tv: 'Regie: tv-uitzending', hoog: 'Camera: hoog' };
+const MODE_NAMES = { auto: 'Regie: automatisch', speler: 'Camera: achter je speler', tv: 'Regie: tv-uitzending', hoog: 'Camera: hoog' };
 export const cleanModus = (m) => (CAMERA_MODI.includes(m) ? m : 'auto');
 export const nextMode = (m) => CAMERA_MODI[(CAMERA_MODI.indexOf(cleanModus(m)) + 1) % CAMERA_MODI.length];
 export const SHOTS = ['speler', 'hoog', 'zijlijn', 'breed', 'doel', 'viering', 'hoek', 'kaart', 'tvvolg', 'tvtegen', 'aftrap', 'vrij', 'strafschop'];

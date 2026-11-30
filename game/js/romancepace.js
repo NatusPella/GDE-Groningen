@@ -37,7 +37,7 @@ export const ROMANCE_MOMENTS = [
   { id: 'dansen-nazomer', soort: 'hand', bron: 'scene', stap: 'M29', romantisch: true, vanafStap: 'M26', blijft: true, toon: 'Op het feest in Loppersum dansen ze en legt Tessa haar hoofd tegen zijn schouder (nazomer, na het slot).' },
 ];
 
-export const MOMENT_BY_ID = new Map(ROMANCE_MOMENTS.map((m) => [m.id, m]));
+const MOMENT_BY_ID = new Map(ROMANCE_MOMENTS.map((m) => [m.id, m]));
 export const momentOf = (id) => MOMENT_BY_ID.get(id) || null;
 
 // Wat de metgezel krijgt bij de toets K: een hoge vijf vóór de eerste echte kus (na het slot, M26), een kusje erna.

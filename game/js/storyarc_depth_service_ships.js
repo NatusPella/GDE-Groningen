@@ -85,7 +85,7 @@ export const DIEPTE_BLOKKEN = {
   ],
 };
 
-export const DIEPTE_IDS = Object.values(DIEPTE_BLOKKEN).flat().map((s) => s.id);
+const DIEPTE_IDS = Object.values(DIEPTE_BLOKKEN).flat().map((s) => s.id);
 
 // het korte doel per stap voor de doelbalk (stepdoel.js): een werkwoordelijke zin van hoogstens 44 tekens
 export const DIEPTE_DOEL = {

@@ -55,7 +55,7 @@ export function isRoadClosed(road) {
   return road._closed;
 }
 
-export function closureById(id) {
+function closureById(id) {
   return list.find((c) => c.id === id) || null;
 }
 

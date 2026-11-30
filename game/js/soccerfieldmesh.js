@@ -16,7 +16,7 @@ const KLEUR = {
   net: [1, 1, 1],
 };
 
-export function newLayer() { return { pos: [], col: [], idx: [] }; }
+function newLayer() { return { pos: [], col: [], idx: [] }; }
 function quad(L, p0, p1, p2, p3, c) {
   const b = L.pos.length / 3;
   for (const p of [p0, p1, p2, p3]) { L.pos.push(p[0], p[1], p[2]); L.col.push(c[0] ** 2.2, c[1] ** 2.2, c[2] ** 2.2); } // kleuren in sRGB, de shader rekent lineair

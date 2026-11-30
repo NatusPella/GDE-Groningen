@@ -7,9 +7,9 @@ import { mapCategory, mapPriority } from './mapicons.js';
 // Straal in schermpixels per soort aanwijzer: een vinger is grover dan een muis, het kruis van de controller ruimer omdat hij nooit exact mikt.
 export const HIT_RADIUS = { mouse: 14, pen: 18, touch: 28, pad: 32 };
 // Een groter icoon (halve breedte r) is minstens zo groot aanwijsbaar als zijn eigen lijf, plus een rand.
-export const HIT_BODY_SLOP = 4;
+const HIT_BODY_SLOP = 4;
 // Bij overlap telt prioriteit (mapicons.js CATS) als een voorsprong in pixels: het belangrijkste icoon wint binnen ongeveer deze afstand.
-export const PRIORITY_BONUS_PX = 7;
+const PRIORITY_BONUS_PX = 7;
 
 export const hitRadius = (pointerType) => HIT_RADIUS[pointerType] || HIT_RADIUS.mouse;
 

@@ -25,7 +25,7 @@ const WARFFUM = [53.39193, 6.56081];
 
 // Elke stap: slot (waar hij in STEPS komt), ch, area, part, titel, doel (balk, <= 44 tekens), goal, lead en done (telefoonregels, stil), plan (storysteps.js)
 // en anker (oude volgorde voor saves van voor deze stappen).
-export const ENTRIES = [
+const ENTRIES = [
   // ---- H1 Verhuisdag
   { id: 'h1x-flat', slot: 'h1Flat', ch: 1, area: 'stad', part: 'kop', titel: 'De flat is nog kaal', doel: 'Ga naar de flat in Paddepoel',
     goal: reis('de flat in Paddepoel', FLAT_AT, 250, 'h1x-flat'), scene: true, lead: ['A', 'We staan met de laatste dozen voor ons portiek. De flat is nog kaal: ga mee naar boven, dan richten we hem in.'],
@@ -85,8 +85,8 @@ export const ENTRIES = [
     plan: ['Ga terug naar het erf voor het afscheid.', 'Het afscheid van de hoeve: Oom Hindrik geeft de koeienbel van zijn moeder aan Tammo.', null, 'De koeienbel van Oom Hindrik gaat mee naar de stad.'], anker: null },
 ];
 
-export const DB_IDS = ENTRIES.map((e) => e.id);
-export const DB_SCENES = ENTRIES.filter((e) => e.scene).map((e) => e.id);
+const DB_IDS = ENTRIES.map((e) => e.id);
+const DB_SCENES = ENTRIES.filter((e) => e.scene).map((e) => e.id);
 
 // De stappen zoals storyarc_nieuw.js ze wil, per invoegpunt (slot): A is de maker van een activiteit.
 export function diepteBeginSteps(A, OUD_VOOR) {

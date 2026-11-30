@@ -7,9 +7,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { zonesOf, lostParts, bend, zoneStatus } from './aircraftdamage.js';
 
-export const DEBRIS_MAX = 6;       // brokstukken tegelijk in de wereld
-export const DEBRIS_LIFE_S = 14;   // daarna zijn ze weg
-export const PATCH_MAX = 14;       // zwarte plekken per toestel
+const DEBRIS_MAX = 6;       // brokstukken tegelijk in de wereld
+const DEBRIS_LIFE_S = 14;   // daarna zijn ze weg
+const PATCH_MAX = 14;       // zwarte plekken per toestel
 
 const unit = new THREE.BoxGeometry(1, 1, 1);
 let burntMat = null, debrisMat = null;
@@ -52,7 +52,7 @@ const PART_SIZE = { tipL: [1.5, 0.12, 4.0], tipR: [1.5, 0.12, 4.0], stabL: [1.0,
 const pool = [];
 const tmp = new THREE.Vector3();
 
-export function spawnDebris(scene, mesh, name, v) {
+function spawnDebris(scene, mesh, name, v) {
   const part = mesh.userData.parts && mesh.userData.parts[name === 'gearL' ? 'gearL' : name];
   if (!scene || !part) return null;
   const size = PART_SIZE[name] || [0.5, 0.2, 0.5];
@@ -94,7 +94,7 @@ export function updateAircraftDebris(dt, groundAt) {
   }
 }
 
-export function debrisCount() { return pool.filter((d) => d.mesh.visible).length; }
+function debrisCount() { return pool.filter((d) => d.mesh.visible).length; }
 
 // Pas een mesh aan de zones van het toestel aan. Geeft true als er iets veranderde.
 export function updateAircraftMesh(mesh, v, scene = null) {

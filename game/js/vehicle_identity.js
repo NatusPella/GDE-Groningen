@@ -28,7 +28,7 @@ export const IDENTITIES = freeze({
 });
 
 // Welke prop-soort (cutscenemodels.js) is welke identiteit; een soort zonder identiteit (bestelbus, trekker, politie, fiets) is generiek.
-export const PROP_IDENTITY = freeze(Object.fromEntries(Object.entries(IDENTITIES).map(([id, e]) => [e.prop, id])));
+const PROP_IDENTITY = freeze(Object.fromEntries(Object.entries(IDENTITIES).map(([id, e]) => [e.prop, id])));
 export const identityOfProp = (kind) => PROP_IDENTITY[kind] || null;
 
 // Alleen deze velden mag een missie voor eigen spelbalans overschrijven; model, maat en kleur blijven van de identiteit.

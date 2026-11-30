@@ -181,4 +181,4 @@ export function createVisuals(c) {
   };
   return api;
 }
-export { PROTAGONIST_NAMES };
+

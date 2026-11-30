@@ -14,7 +14,7 @@ export const NA_SCENE = Object.freeze({
 export const regelVoor = (stapId, moment = 'intro') => (NA_SCENE[stapId] && NA_SCENE[stapId][moment]) || null;
 
 // Puur: wat moet er gebeuren? huidig = voertuig waar de speler nu in zit (of null), missie = het missievoertuig, eigen = zijn eigen voertuig
-export function planNaScene(soort, { huidig = null, missie = null, eigen = null } = {}) {
+function planNaScene(soort, { huidig = null, missie = null, eigen = null } = {}) {
   const doel = soort === 'missie' ? missie : soort === 'eigen' ? eigen : null;
   const bruikbaar = (v) => !!v && !v.wrecked && !v.sinking && !v.disabled;
   if (soort !== 'missie' && soort !== 'eigen' && soort !== 'voet') return { park: null, board: null, soort: null };
@@ -43,7 +43,7 @@ export function naSceneEinde(world, { replaced = false } = {}, haken = null) {
 }
 
 // De uitvoering; haken: { speler(world), gasten(world) -> [{ slot, voertuig }], gastUit(world, slot), metgezel(world) }
-export function voerUit(world, plan, haken) {
+function voerUit(world, plan, haken) {
   const p = haken.speler(world);
   const oud = plan.park;
   if (oud) {

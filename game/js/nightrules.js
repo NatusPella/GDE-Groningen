@@ -76,7 +76,7 @@ export function starCount(level, total) {
 // Nu houdt een toegewezen lamp een voorsprong (KEEP_BIAS in meters) en gaat een licht eerst zacht uit (SWAP_FADE seconden)
 // voordat het een andere lamp krijgt; een nieuwe lamp komt zacht aan.
 export const LIGHT_SWAP_FADE = 0.16;
-export const LIGHT_KEEP_BIAS = 7;
+const LIGHT_KEEP_BIAS = 7;
 
 // slots: objecten met `item` en `k` (0..1, de helderheid van de toewijzing) en `out` (valt weg);
 // cands: { it, d } al gesorteerd of niet, mogen hergebruikt worden. Muteert de slots; geeft de toegewezen aantallen niet terug.

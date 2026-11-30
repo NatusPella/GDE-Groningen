@@ -8,7 +8,7 @@ import { u40Scenes } from './u40_kennismaking_data.js';
 const WIDE = (from, to, look) => ({ from, to, look, fov: 48, until: 1 });
 const GEST = ['talk', 'shrug', 'point', 'talk', 'nod'];
 
-export const U40_SCENES = u40Scenes().map((sc) => sc.id);
+const U40_SCENES = u40Scenes().map((sc) => sc.id);
 
 for (const sc of u40Scenes()) {
   const beats = [];

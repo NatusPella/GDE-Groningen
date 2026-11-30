@@ -5,7 +5,7 @@
 // De maten zijn die van het volwassen veld (105 x 68) en krimpen mee met de kleinere velden van de jeugd en de minivelden.
 
 export const LINE_W = 0.12;
-export const ADULT = { L: 105, B: 68 };
+const ADULT = { L: 105, B: 68 };
 
 // 'senior' (vanaf 85 m), 'jeugd' (45 tot 85 m), 'mini' (korter)
 export const veldSoort = (L) => (L >= 85 ? 'senior' : L >= 45 ? 'jeugd' : 'mini');

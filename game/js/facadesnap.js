@@ -58,7 +58,7 @@ export function nearestFacade(map, x, y, { radius = 14, minEdge = 2.8, margin = 
 }
 
 // Waar een gevelprop moet staan, in wereldcoördinaten, of null (geen geschikte gevel: de prop blijft waar de scène hem zette).
-export function facadePlacement(map, kind, x, y, toward, opts = {}) {
+function facadePlacement(map, kind, x, y, toward, opts = {}) {
   const spec = FACADE_KINDS[kind] || { back: 0.15, depth: 0.6, width: 1 };
   // de voorkant van het model (de treden) mag niet op de rijbaan staan: kies de dichtstbijzijnde gevel waar dat niet zo is
   const clear = (c, n) => roadDistance(map, c.x + n.x * (spec.depth * 0.5 + spec.back), c.y + n.y * (spec.depth * 0.5 + spec.back)) > ROAD_HALF;

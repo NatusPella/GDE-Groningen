@@ -4,7 +4,7 @@ import { TUNING } from './atcflow.js';
 
 const TRAFFIC = [120, 600]; // m: other craft this near are worth a call
 
-export function craftOf(w, p) {
+function craftOf(w, p) {
   if (w.balloonRide && w.balloonRide.craft) return { kind: 'balloon', v: w.balloonRide.craft };
   const v = p && p.inVehicle;
   if (v && v.isPlane && !v.wrecked) return { kind: 'plane', v };

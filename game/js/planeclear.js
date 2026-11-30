@@ -13,9 +13,9 @@ export const EELDE_STRIP = makeStrip({ x: DEALER.x + Math.cos(1.2) * 70, y: DEAL
 
 export const RUN_MARGE = 1.5;        // de vrije lengte moet minstens zoveel keer de benodigde afstand zijn
 export const WIND_MAX = 7;           // m/s: de zomerbries (instrumenten.js zomerWind) is hooguit zeven
-export const KLIM_MARGE = 4;         // m: zoveel hoogte boven een obstakel telt als vrij
-export const VLEUGEL = 6;            // m: halve spanwijdte plus een stuk gras ernaast (PLANE_MODEL.wid is 10,6)
-export const STAP = 5;               // m: de maat waarmee langs de koers wordt gemeten
+const KLIM_MARGE = 4;         // m: zoveel hoogte boven een obstakel telt als vrij
+const VLEUGEL = 6;            // m: halve spanwijdte plus een stuk gras ernaast (PLANE_MODEL.wid is 10,6)
+const STAP = 5;               // m: de maat waarmee langs de koers wordt gemeten
 
 // Eén start met de echte stap van het model. Een gewone speler houdt W ingedrukt (het gas loopt op met 0,45 per seconde, planecontrol.js),
 // trekt op zodra de snelheid er is en houdt de neus omhoog. `tegen` is tegenwind in m/s (negatief is rugwind). Geeft de afstand tot het

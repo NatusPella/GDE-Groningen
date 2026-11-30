@@ -11,8 +11,8 @@ export const GLOW_PER_NIGHT = 1.5;
 export const GLASS_FAR_LIT_GAIN = FAR_WINDOW_GAIN * GLOW_PER_NIGHT / GLASS_EMISSIVE_SCALE;
 
 // The window of a wall cell: the share of the cell that is glass (x 0.3..0.7, y 0.32..0.78 of a 2.6 x 3.1 m cell).
-export const CELL_W = 2.6;
-export const CELL_H = 3.1;
+const CELL_W = 2.6;
+const CELL_H = 3.1;
 export const WINDOW_AREA = 0.4 * 0.46;
 
 // Deterministic on/off rank of a wall cell (same hash as the far shader: fract(sin(dot(cell + seed * 91, (41.3, 289.1))) * 15731.743)).

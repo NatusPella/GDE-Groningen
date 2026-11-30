@@ -36,4 +36,4 @@ export function horecaNaamBij(x, y, bron = 'horeca') {
   const z = zaakBij(x, y, 45);
   return NAMEN[z ? z[5] : kiesNaam(soortUitBron(bron, x, y), x, y)];
 }
-export const zaakSoort = (z) => soortVan(z[5]);
+const zaakSoort = (z) => soortVan(z[5]);

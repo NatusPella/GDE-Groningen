@@ -10,7 +10,7 @@ import { handleCareerChoice } from './career_choice.js';
 import { recordChoice, saveCareerChoiceProfile } from './career_choice_save.js';
 
 // Maak de keuzekaart-HTML
-export function buildCareerChoiceCard(moment, options = {}) {
+function buildCareerChoiceCard(moment, options = {}) {
   if (!moment) return null;
 
   const info = vakInfo(moment.loopbaan);

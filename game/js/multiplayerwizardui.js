@@ -157,4 +157,4 @@ function hostKiezenHtml(ctx) {
   return `<div class="sw-kaarten sw-kaarten--${cards.length}" role="group" aria-label="Wie mag meedoen">${cards.join('')}</div><div class="sw-paneel${wz.openbaar ? ' sw-paneel--2' : ''}">${ww}${openbaar}</div>`;
 }
 
-export { HINT_MAX, WSTEPS };
+export { HINT_MAX };

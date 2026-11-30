@@ -12,7 +12,7 @@ let mats = null;
 const meshes = {};
 let last = null, wait = 0, uitgesloten = null;
 
-export async function loadVoetbalvelden() {
+async function loadVoetbalvelden() {
   try {
     const res = await fetch(new URL('voetbalvelden.json', location.href).href);
     velden = res.ok ? ((await res.json()).velden || []) : [];
@@ -22,7 +22,7 @@ export async function loadVoetbalvelden() {
 }
 export function zetVeldUitsluiting(site) { uitgesloten = site ? { x: site.x, y: site.y } : null; last = null; wait = 0; } // het veld van een lopende wedstrijd tekent voetbal.js zelf
 export const voetbalveldenLijst = () => velden;
-export function zetVoetbalvelden(l) { velden = l || []; last = null; } // voor tests en proefpagina's
+function zetVoetbalvelden(l) { velden = l || []; last = null; } // voor tests en proefpagina's
 
 function materials() {
   if (mats) return mats;

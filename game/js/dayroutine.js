@@ -18,7 +18,7 @@ const DAGEN_VERSIE = 1;
 const MAX_IDS = 200;
 export const DAGDELEN = ['ochtend', 'buurt', 'verzoek', 'avond'];
 // uren (speeltijd) waarin een dagdeel mag verschijnen: [van, tot)
-export const DAGDEEL_UREN = { ochtend: [7, 11], buurt: [11, 17], verzoek: [9, 18], avond: [18, 23] };
+const DAGDEEL_UREN = { ochtend: [7, 11], buurt: [11, 17], verzoek: [9, 18], avond: [18, 23] };
 export const dagdeelBijUur = (uur, al = []) => DAGDELEN.find((d) => !al.includes(d) && uur >= DAGDEEL_UREN[d][0] && uur < DAGDEEL_UREN[d][1]) || null;
 
 // Wie is vanaf welke stap ingeleid (het fragment mag de naam pas noemen als het verhaal voorbij die stap is, of erbij is).
@@ -172,7 +172,7 @@ export const FLASHBACKS = [
 
 const BY_DAG = new Map(GEWONE_DAGEN.map((f) => [f.id, f]));
 const BY_FLASH = new Map(FLASHBACKS.map((f) => [f.id, f]));
-export const gewoneDag = (id) => BY_DAG.get(id) || null;
+const gewoneDag = (id) => BY_DAG.get(id) || null;
 export const flashback = (id) => BY_FLASH.get(id) || null;
 
 const emptyDagen = () => ({ v: DAGEN_VERSIE, gedaan: {}, deelDag: {}, flash: {} });

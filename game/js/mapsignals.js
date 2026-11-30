@@ -10,7 +10,7 @@
 import { escapeHtml as esc } from './htmlescape.js';
 
 export const SIGNAL_MS = 4000;          // zo lang staat de tekst naast de kaart en gloeit de rand (kaartontdekking.js MM_ONTDEK_MS volgt dit)
-export const SIGNAL_MAX_NAME = 40;
+const SIGNAL_MAX_NAME = 40;
 
 // geluid: de naam van het UI-geluid (sfx/uibank.js) dat bij dit signaal klinkt, of null (stil); groep: signalen met dezelfde betekenis
 // mogen een geluid delen. plek: waar je het ziet. vorm: wat je ziet (naast de kleur). kleur: de kleur, of null.

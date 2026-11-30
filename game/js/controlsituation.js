@@ -10,17 +10,17 @@
 // scripts/control_situatie_test.mjs speelt een volledige treinrit door dit alles.
 
 export const SETTLE_MS = 300;       // een situatie tijdens een treinrit moet zo lang aanhouden
-export const SETTLE_MENU_MS = 150;  // een menu opent sneller (de speler drukte er zelf op), maar niet in één frame
-export const PAD_QUIET_MS = 1000;   // zo lang na de laatste pad-invoer telt een bewegende muis niet als toetsenbord
+const SETTLE_MENU_MS = 150;  // een menu opent sneller (de speler drukte er zelf op), maar niet in één frame
+const PAD_QUIET_MS = 1000;   // zo lang na de laatste pad-invoer telt een bewegende muis niet als toetsenbord
 
 export const isDrivingTrain = (w) => !!(w && w.trainDriving);
 
 // Situaties van een activiteit die de speler zelf gestart heeft en die tot het einde dezelfde indeling houden (voetbal, 29-11,
 // melding eigenaar: de controls gingen steeds heen en weer). Een overlay die een frame opflikkert zet ze niet om.
-export const STICKY_CTX = Object.freeze(['train', 'voetbal', 'klokken', 'pannenkoek', 'klimtoren', 'minigame', 'foodtruck', 'film', 'cutscene']);
+const STICKY_CTX = Object.freeze(['train', 'voetbal', 'klokken', 'pannenkoek', 'klimtoren', 'minigame', 'foodtruck', 'film', 'cutscene']);
 // Situaties die vaak een frame of twee opflikkeren (een overlay, een film, een bijbaanpaneel): erin gaan wacht ook, ook vanaf de gewone voetindeling
 // (treinmissie 29-11: instappen, dialoog, film en uitstappen wisselden elkaar af). Een trein of wedstrijd starten blijft direct.
-export const TRANSIENT_CTX = Object.freeze(['minigame', 'film', 'cutscene', 'coopvraag', 'menu', 'uit']);
+const TRANSIENT_CTX = Object.freeze(['minigame', 'film', 'cutscene', 'coopvraag', 'menu', 'uit']);
 // Loopt de activiteit van deze situatie nog? Zo niet, dan is er geen reden meer om de indeling vast te houden (direct loslaten).
 export function ctxAlive(w, c) {
   if (!w) return false;

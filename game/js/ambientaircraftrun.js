@@ -76,4 +76,4 @@ export function updateAmbientAircraft(dt, world) {
 }
 
 // voor de tests en een proefpagina: alles wissen
-export function resetAmbientAircraft() { recs.clear(); anchorsFor = null; anchors = null; sinceAnchors = 99; }
+function resetAmbientAircraft() { recs.clear(); anchorsFor = null; anchors = null; sinceAnchors = 99; }

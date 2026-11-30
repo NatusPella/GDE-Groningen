@@ -112,4 +112,4 @@ export function glowBudget(entries, max = MAX_GLOW_VISIBLE, out = null) {
   return show;
 }
 
-export { STYLES };
+

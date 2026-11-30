@@ -35,7 +35,7 @@ const hypot = Math.hypot;
 const CAT_PREF = { cycle: 1, foot: 0.9, minor: 1, normal: 0.8, major: 0.5 };
 
 // Alleen wegen waar een fiets echt rijdt: geen verhoogde of verzonken autoweg (ring), geen lege polylijn.
-export function usable(r) {
+function usable(r) {
   if (!r || !r.pts || r.pts.length < 2) return false;
   if (r.z && r.cat !== 'foot' && r.cat !== 'cycle') return false;
   return true;

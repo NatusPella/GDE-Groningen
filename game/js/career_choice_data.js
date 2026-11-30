@@ -157,7 +157,7 @@ export function getMoment(loopbaanId, momentType, stapId = null) {
 }
 
 // Geeft alle loopbanen die in dit moment worden geïntroduceerd
-export function getCareersIntroducedAtStep(stapId) {
+function getCareersIntroducedAtStep(stapId) {
   return CAREER_CHOICE_MOMENTS.filter((m) => m.stap === stapId && m.moment === 'intro').map((m) => m.loopbaan);
 }
 

@@ -81,7 +81,7 @@ function shade(hex, k) {
 
 // De waren op een kraam (aanrechtblad op x 0,25 tot 0,65, breedte W langs z): ware 1 kaas, 2 vis, 3 bloemen. Ware 0 (groente en
 // fruit) staat nog in cityprops.js buildStall. rng: SeededRng (range, next).
-export const STALL_WARES = ['groente', 'kaas', 'vis', 'bloemen'];
+const STALL_WARES = ['groente', 'kaas', 'vis', 'bloemen'];
 export function addStallWares(B, ware, rng, W) {
   const top = 0.92;
   if (ware === 1) {

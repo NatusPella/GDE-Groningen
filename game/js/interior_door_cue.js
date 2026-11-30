@@ -9,8 +9,8 @@
 import { doorState } from './interiorrules.js';
 
 export const CUE_R = 14;        // m: binnen zoveel meter van de deur staat de prompt
-export const NIGHT_FROM = 19;   // uur: vanaf dan valt het licht van een glazen pui naar buiten
-export const NIGHT_TO = 6;
+const NIGHT_FROM = 19;   // uur: vanaf dan valt het licht van een glazen pui naar buiten
+const NIGHT_TO = 6;
 
 const hourOk = (h) => (Number.isFinite(h) ? ((h % 24) + 24) % 24 : 12);
 export const isNight = (hour) => { const h = hourOk(hour); return h >= NIGHT_FROM || h < NIGHT_TO; };

@@ -10,7 +10,7 @@ import {
   ANCHORS, COLORS, BASE_SIZE, MIN_ANGLE_K, SPRITES_PER_AIRCRAFT, aircraftLightLevels, lampSize, spotAhead,
 } from './aircraftlights.js';
 
-export const LIGHT_DRAW_DIST = 5000; // m: further away the lamps are skipped
+const LIGHT_DRAW_DIST = 5000; // m: further away the lamps are skipped
 const NAMES = ['navL', 'navR', 'navTail', 'strobeL', 'strobeR', 'beacon', 'landing', 'taxi'];
 
 let glowTex = null;
@@ -119,7 +119,7 @@ export function updateAircraftLights(mesh, v, world, cam, groundAt = null) {
   return true;
 }
 
-export function aircraftLightSpriteCount(mesh) {
+function aircraftLightSpriteCount(mesh) {
   const L = mesh && mesh.userData && mesh.userData.airLights;
   return L ? L.grp.children.length : 0;
 }

@@ -5,8 +5,8 @@
 // Samen spelen: lokaal per speler; een gast stapt in via dezelfde vindregel (coopbestuur.js), de
 // bestaande netwerkberichten blijven ongewijzigd.
 export const FOCUS_ADJACENT = 1.0;   // m vanaf de romp: altijd het voertuig
-export const FOCUS_FACING = 1.7;     // m vanaf de romp: het voertuig als de speler ernaar kijkt
-export const FOCUS_ANGLE = 1.0;      // rad: "kijkt ernaar" (ruim 57 graden)
+const FOCUS_FACING = 1.7;     // m vanaf de romp: het voertuig als de speler ernaar kijkt
+const FOCUS_ANGLE = 1.0;      // rad: "kijkt ernaar" (ruim 57 graden)
 
 // Voertuigen met een eigen instapverhaal (trein, tram, heli, vliegtuig) doen niet mee.
 export function vehicleCanTakeFocus(v) {
