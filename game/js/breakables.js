@@ -237,6 +237,7 @@ function testCapsule(v, x, y, angle, p) {
 }
 
 const _near = [];
+const PARKED_TWO_WHEELERS = new Set(['bike', 'scooter']);
 
 // testCapsule meet alleen de afstand van de uiteinden; twee kruisende lijnstukken (een rekstang onder het frame) tellen hier ook mee
 function crossesProp(v, x, y, angle, p) {
@@ -341,7 +342,10 @@ function hitProp(v, p, hit) {
   const slide = Math.abs(-pvx * ny + pvy * nx);
   const mine = v.driver === 'player';
   // glance: long props (railings) also give way to a car scraping along them
-  const hitSpeed = p.glance && vn > 0.5 ? vn + slide * p.glance : vn;
+  let hitSpeed = p.glance && vn > 0.5 ? vn + slide * p.glance : vn;
+  // #1018: een geparkeerde fiets of scooter geeft mee voor wie ertegenaan rijdt, ook uit stilstand. De botsing zette de snelheid elk beeld
+  // terug op nul (0,05 m/s winst per beeld, de drempel is 0,3), dus wie tussen of naast andere rekfietsen stond, kwam er niet langs.
+  if (mine && PARKED_TWO_WHEELERS.has(p.kind) && vn > 0.02) hitSpeed = Math.max(hitSpeed, p.breakSpeed + 0.01);
   if (hitSpeed > p.breakSpeed && (!p.minBreakKg || carKg(v) >= p.minBreakKg)) {
     breakByVehicle(v, p, hit, vx, vy, Math.max(vn, 0.5));
     return;
