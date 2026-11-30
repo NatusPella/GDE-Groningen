@@ -13,8 +13,8 @@ const clips = path.resolve(opt('clips', '.')), out = path.resolve(opt('out', '.'
 fs.mkdirSync(out, { recursive: true });
 const FONT = path.resolve(HERE, '..', '..', 'game', 'fonts', 'BarlowCondensed-ExtraBold.ttf').replace(/\\/g, '/').replace(/:/g, '\\:');
 const make = (src, dst, lines) => {
-  const f = [`drawbox=x=0:y=ih-330:w=iw:h=330:color=black@0.55:t=fill`];
-  lines.forEach((t, i) => f.push(`drawtext=fontfile='${FONT}':text='${t}':fontsize=150:fontcolor=0xf3ead3:shadowcolor=0xe8505b:shadowx=8:shadowy=8:x=(w-text_w)/2+120:y=h-${300 - i * 150}`));
+  const f = [`drawbox=x=0:y=ih-270:w=iw:h=270:color=black@1.0:t=fill`];
+  lines.forEach((t, i) => f.push(`drawtext=fontfile='${FONT}':text='${t}':fontsize=116:fontcolor=0xf3ead3:shadowcolor=0xe8505b:shadowx=6:shadowy=6:x=(w-text_w)/2:y=h-${255 - i * 125}`));
   for (const q of [2, 4, 6, 8]) {
     const r = spawnSync(ffmpegPath(), ['-v', 'error', '-y', '-i', src, '-vf', `${f.join(',')},scale=1280:720:flags=lanczos`, '-q:v', String(q), '-pix_fmt', 'yuvj420p', dst], { encoding: 'utf8' });
     if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
