@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Luchtverkeer bij Eelde: Kist Kees staat geparkeerd op de baan en sluit het veld niet meer af, dus er is weer ambient verkeer bij Eelde; een kist op de grond verdwijnt alleen vlak langs Kees. Samen spelen: lokaal per speler, het ambiente verkeer wordt per spel uit dezelfde dagplanning berekend.
+- Taxirit: een lange rechte stuk dat een hoek van een gebouw snijdt, schuift nu eromheen. Samen spelen: lokaal, alleen het pad van je eigen rit.
+- Routelijn: begint de route onder een gebouw, dan begint de lijn bij de gevel in plaats van erdoorheen. Samen spelen: lokaal, ieder ziet zijn eigen lijn.
+- Gebouwen: de hoge hoektoren van het Natalini-blok op de Grote Markt flikkert niet meer waar de latei en het kozijn samenvielen met de muur. Samen spelen: alleen de weergave.
+- Stations: een test bewaakt dat je met de terreinweergave op een perron blijft staan; geen spelwijziging.
 - Voetbal, beeldcontrole 29-11: in een vrij spel of Samen spelen zonder carrière draagt Tammo of Tessa nu de kleuren van het eigen team in plaats van de grijze trainingsset, zodat er geen grijze speler tussen je teamgenoten staat. Samen spelen: lokaal in je eigen spel; elke speler ziet zijn eigen figuur in de teamkleuren, er gaat niets over het net.
 - Voetbal: het label Herhaling na een doelpunt ligt niet meer over de klok rechtsboven maar eronder. Samen spelen: lokaal, ieder ziet zijn eigen herhaling.
 - Voetbal: bij een avondwedstrijd in de Euroborg is het veld verlicht door de lichtmasten (eerst bijna zwart, de spelers waren amper te zien). Samen spelen: lokaal per speler, het licht volgt de tijd van de dag van de wereld die voor iedereen gelijk is.
