@@ -26,7 +26,10 @@ export function ctxAlive(w, c) {
   if (!w) return false;
   if (c === 'train') return !!w.trainDriving;
   if (c === 'voetbal') return !!(w.voetbalGame || w.activityGame === 'voetbal');
-  if (c === 'klokken' || c === 'pannenkoek' || c === 'klimtoren') return !!w.activityGame;
+  // precies dít spel: een ander spel (of de vliegschool) dat het overneemt laat de oude indeling direct los, ook als activityGame niet eerst leeg werd
+  if (c === 'klokken') return w.activityGame === 'carillon';
+  if (c === 'pannenkoek') return w.activityGame === 'pannenkoek';
+  if (c === 'klimtoren') return w.activityGame === 'klimtoren';
   if (c === 'foodtruck') return !!(w.challenge && w.challenge.id === 'fjord');
   return true;
 }
