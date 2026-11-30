@@ -6,6 +6,7 @@ const PM = await import('/js/pausemenu.js');
 const ST = await import('/js/settings.js');
 const OSKM = await import('/js/onscreenkeyboard.js');
 const IDV = await import('/js/inputdevice.js');
+const GP = await import('/js/gamepad.js');
 // de audit stuurt zelf pijlen: scrollBy van het menu is soepel, maar de graaf wacht niet (een speler drukt herhaald)
 const sb0 = Element.prototype.scrollBy; Element.prototype.scrollBy = function (a, b) { return a && typeof a === 'object' ? sb0.call(this, { ...a, behavior: 'instant' }) : sb0.call(this, a, b); };
 const pad = { buttons: Array.from({ length: 17 }, () => 0), axes: [0, 0, 0, 0] };
@@ -75,25 +76,37 @@ const gekozenTabs =(scope) => [...scope.querySelectorAll('[role="tab"][aria-sele
 function stap(el, dir, scope) {
   const tabs0 = gekozenTabs(scope);
   el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // zoals focusEl van het menu bij aankomst: de stand van het blad hoort bij de focus
   zonderOsk(); // een tekstveld opent met het pad het schermtoetsenbord: dat is bedoeld, maar de graaf loopt door
   const ev = new KeyboardEvent('keydown', { key: PADKEY[dir] || dir, code: PADKEY[dir] || dir, bubbles: true, cancelable: true }); ev.__gde = 'pad';
   if (PADKEY[dir]) IDV.notePadArrow(); // zoals sendKey (input.js) doet: het toetsenbord opent niet voor een veld waar het D-pad langs loopt
   el.dispatchEvent(ev);
+  if (PADKEY[dir] && !ev.defaultPrevented) GP._menuFallback(PADKEY[dir].toLowerCase(), ev); // niemand at de pijl: de terugval van gamepad.js (menuFallback)
   zonderOsk();
   const na = document.activeElement;
   for (const t of tabs0) if (t.getAttribute('aria-selected') !== 'true') t.click();
   if (na && na.isConnected && visible(na)) na.focus({ preventScroll: true });
   const kaart = document.getElementById('online-start');
-  if (kaart) { kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
+  if (kaart && kaart.querySelector('.os-naam') && !scope.contains(kaart) && kaart !== scope) { // de Samen-naamkaart (niet de niveaukaart: die heeft hetzelfde id) kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
   return document.activeElement;
 }
 // Panelen tekenen zich opnieuw (overzicht, verhaal, prestaties): een element is daarom een handtekening (nm), geen object. De graaf zoekt het element
 // bij elke stap vers op; anders telde een opnieuw getekende knop als onbereikbaar terwijl de speler er gewoon heen kon (eerste meting 29-11: 566 missers).
-const versElementen = (scope) => { const m = new Map(); for (const e of scope.querySelectorAll(NATIVE)) if (visible(e)) { const s = nm(e); if (!m.has(s)) m.set(s, e); } return m; };
+const sigBasis = (e) => (e.tagName === 'CANVAS' ? 'canvas' : nm(e)).replace(/[0-9]+/g, '#');
+function versElementen(scope) {
+  const m = new Map(); const n = new Map();
+  for (const e of [...scope.querySelectorAll(NATIVE), ...scope.querySelectorAll('canvas.mapview-canvas')]) {
+    if (!visible(e)) continue;
+    const b = sigBasis(e); const k = n.get(b) || 0; n.set(b, k + 1); const s = b + '~' + k;
+    if (!m.has(s)) m.set(s, e);
+  }
+  return m;
+}
+const sigVan = (scope, el) => { for (const [s, e] of versElementen(scope)) if (e === el) return s; return null; };
 function graaf(scope, start, nat) {
   const bezocht = new Set(); const rij = [];
   const edges = new Map();
-  const doe = (el) => { if (!el || !scope.contains(el)) return; const s = nm(el); if (bezocht.has(s)) return; bezocht.add(s); rij.push(s); };
+  const doe = (el) => { if (!el || !scope.contains(el)) return; const s = sigVan(scope, el); if (!s || bezocht.has(s)) return; bezocht.add(s); rij.push(s); };
   doe(start);
   while (rij.length && bezocht.size < 400) {
     const s = rij.shift();
@@ -102,7 +115,7 @@ function graaf(scope, start, nat) {
     const opKaart = !!e0.closest('.mapview-overlay') || e0.matches('.mapview-canvas');
     for (const d of opKaart ? ['down', 'up', 'right', 'left', 'Tab'] : ['down', 'up', 'right', 'left']) {
       const el = versElementen(scope).get(s); if (!el) break;
-      const a = stap(el, d, scope); if (a && nm(a) !== s) { (edges.get(s) || edges.set(s, []).get(s)).push(nm(a)); doe(a); }
+      const a = stap(el, d, scope); const sa = a && sigVan(scope, a); if (sa && sa !== s) { (edges.get(s) || edges.set(s, []).get(s)).push(sa); doe(a); }
     }
   }
   return { bezocht, edges };
@@ -128,14 +141,17 @@ async function meet(id, scope, extra) {
   try {
     const { nat, klik } = collect(scope);
     const start0 = document.activeElement && scope.contains(document.activeElement) ? document.activeElement : (nat[0] || null);
-    const g = graaf(scope, start0, nat);
+    const g = graaf(scope, start0, nat); if (window.__debugEdges) rec.edges = [...g.edges].map(([k, v]) => k + " => " + v.join(" | ")).join(" ;; ");
     const r = { gezien: g.bezocht, geenRing: new Set(), uitBeeld: new Set() };
     const vers = versElementen(scope);
     for (const sg of g.bezocht) { const el = vers.get(sg); if (!el) continue; el.focus({ preventScroll: true }); if (!ringOf(el)) r.geenRing.add(el); }
     if (start0) start0.focus({ preventScroll: true });
     // een picker (.m-pk) wordt met links en rechts bediend op de knop die de focus heeft: één bereikte knop per picker is genoeg
-    const mist = nat.filter((e) => !r.gezien.has(nm(e)) && !e.closest('[inert]') && !(e.closest('.m-pk') && [...e.closest('.m-pk').querySelectorAll('button')].some((k) => r.gezien.has(nm(k)))));
-    rec.interactief = nat.length + klik.length; rec.native = nat.length; rec.bereikbaar = nat.length - mist.length;
+    const sigs = new Map(); for (const [sg, el] of versElementen(scope)) sigs.set(el, sg);
+    const gezienEl = (e) => { const sg = sigs.get(e); if (sg) return r.gezien.has(sg); const b = sigBasis(e); return [...r.gezien].some((x) => x.startsWith(b + '~')); };
+    const natNu = collect(scope).nat; // het blad kan zich opnieuw getekend hebben: de verse elementen tellen
+    const mist = natNu.filter((e) => !gezienEl(e) && !e.closest('[inert]') && !(e.closest('.m-pk') && [...e.closest('.m-pk').querySelectorAll('button')].some((k) => gezienEl(k))));
+    rec.interactief = natNu.length + klik.length; rec.native = natNu.length; rec.bereikbaar = natNu.length - mist.length;
     rec.onbereikbaar = mist.map(nm);
     rec.klikzonderfocus = klik.map(nm);
     rec.geenRing = [...r.geenRing].filter((e) => !(e.tagName === 'CANVAS')).map(nm).slice(0, 8);
@@ -189,5 +205,5 @@ async function lichtRender() {
   const zet = () => { try { S3.getRenderer().setPixelRatio(0.05); document.querySelectorAll('canvas').forEach((c) => { if (!c.closest('#pause-menu')) c.style.visibility = 'hidden'; }); } catch { /* nog geen renderer */ } };
   zet(); setInterval(zet, 700);
 }
-window.__audit = { lichtRender, oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
+window.__audit = { graaf, versElementen, sigVan, stap, collect, lichtRender, oskGezien: () => oskGezien, scherm, press, stick, collect, verken, sleep, PM, ST, uit, nm, visible, root };
 return 'klaar';

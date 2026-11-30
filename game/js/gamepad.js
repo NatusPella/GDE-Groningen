@@ -331,6 +331,9 @@ function topDialog() {
   return lijst.length ? lijst[lijst.length - 1] : null;
 }
 
+// voor de controlleraudit (scripts/qa/controller_dom_audit.page.js): dezelfde terugval, zonder pad en zonder animatiebeelden
+export const _menuFallback = (a, ev) => menuFallback(a, ev);
+
 // de focus een stap in een richting: eerst de buur op het scherm, anders door de lijst heen
 function stepFocus(a) {
   const el = document.activeElement;

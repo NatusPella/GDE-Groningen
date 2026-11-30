@@ -1547,7 +1547,7 @@ function onKey(e) {
         const paneel = activePanel();
         if (!paneel.contains(document.activeElement)) focusEl(paneel.querySelector('[data-spul]'));
       } else t.click();
-    } else if (t.tagName === 'BUTTON') {
+    } else if (t.tagName === 'BUTTON' || t.tagName === 'SUMMARY') {
       // input.js cancels Space (no page scroll), which also cancels the
       // button's own click: both keys click here, once
       consume(e);
@@ -1781,7 +1781,7 @@ function enterSection(id) {
   focusSheet();
 }
 
-const FOCUSABLE = 'button, input, select, [tabindex]';
+const FOCUSABLE = 'button, input, select, summary, [tabindex]'; // summary: een uitklapper (Meer uitleg, Waarom Tammo?) was met het D-pad niet te bereiken
 function visibleFocusables(scope) {
   // een controller bereikt de zoekvelden ook (22-11): A opent het schermtoetsenbord (padkeyboard.js) en B verlaat het veld weer (gamepad.js)
   return [...scope.querySelectorAll(FOCUSABLE)].filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length && !el.closest('[hidden]'));
@@ -2118,12 +2118,17 @@ function moveFocus(dir) {
     if (score < bestScore) { bestScore = score; best = b; }
   }
   if (vert && rijen.length) {
+    // een lijst die schuift (Moeilijkheid: 18 keuzes in een lijst van 373 px): eerst door de lijst zelf. Anders won de knop onder de lijst (Standaard herstellen)
+    // van de volgende rij die nog buiten beeld lag, en bleef de rest van de lijst voor het D-pad onbereikbaar (controllermenu 29-11)
+    const lijst = panel && !inRail ? scrollerOf(cur, panel) : null;
+    if (lijst && lijst !== panel) { const binnen = rijen.filter((x) => lijst.contains(x.b)); if (binnen.length) rijen.splice(0, rijen.length, ...binnen); }
     const eerste = Math.min(...rijen.map((x) => x.along));
     const rij = rijen.filter((x) => x.along <= eerste + 14);
     best = rij.reduce((m, x) => (x.across < m.across ? x : m)).b;
   }
   if (!best && !vert) {
-    if (dir === 'left' && !inRail) best = rail.querySelector('[aria-current="true"]');
+    // een blad zonder eigen rij in de rail (Over, Streken, Visboek) heeft geen aria-current: dan naar de bovenste railknop, anders kwam de D-pad er nooit weg
+    if (dir === 'left' && !inRail) best = rail.querySelector('[aria-current="true"]') || railList[0];
     if (dir === 'right' && inRail && tab !== 'map') { focusSheet(); return; }
   }
   if (!best && vert) {
