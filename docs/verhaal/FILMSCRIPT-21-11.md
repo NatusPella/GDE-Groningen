@@ -653,8 +653,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie h5d-joost: Een duif op een helm** (activiteit; speler-protagonist Tammo)
 
-- **h5d-joost** BUITEN – STAD, PADDEPOEL, HET PORTIEK VAN DE FLAT – AVOND · Een duif op een helm · cutscene of gespeeld in de missie
-  - avond. Voor het portiek van de flat in Paddepoel staat Veldkamp onder zijn galerij. Een agent op een fiets met fluohesje remt, stapt af en zet zijn helm recht. Op de helm zit een duif.
+- **h5d-joost** BUITEN – STAD, PADDEPOEL, HET PORTIEK VAN DE FLAT – DAG · Een duif op een helm · cutscene of gespeeld in de missie
+  - Naamkaart: JOOST ENSING, agent van de fietspatrouille, bij zijn eerste regel.
   - praat: Joost Ensing, Meneer Veldkamp, Tessa, Tammo
 
 **Sequentie h5-ypie: Een buurman die al melkt** (activiteit; speler-protagonist Tammo)
@@ -788,8 +788,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 **Sequentie h6d-hilbrand: De verslaggever** (activiteit; speler-protagonist Tammo)
 
-- **h6d-hilbrand** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – MIDDAG · De verslaggever · cutscene of gespeeld in de missie
-  - middag. Langs de rand van het veld staat een man in een linnen jasje met een schrift en een fototoestel. Hij schrijft, kijkt op, schrijft weer. Een bordje hangt aan zijn jas: PERS.
+- **h6d-hilbrand** BUITEN – HOGELAND, WARFFUM, HET SPORTPARK VAN DE HOEKERS – DAG · De verslaggever · cutscene of gespeeld in de missie
+  - Naamkaart: HILBRAND, verslaggever, bij zijn eerste regel.
   - praat: Hilbrand, Tessa, Tammo
 
 **Sequentie V2: De eerste training** (activiteit; speler-protagonist Tessa)

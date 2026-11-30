@@ -8,6 +8,7 @@
 > **Samen spelen:** de scènes en stappen zijn per speler (eigen voortgang, #429). De rondes, wedstrijden en trainingen tellen voor de speler die ze speelt: een gast die meedoet telt zijn eigen rondes en krijgt zijn eigen loon en loopbaanpunten; wie wegvalt of later aansluit houdt wat hij al verdiende. De wereld van de host hoeft er niets voor te doen.
 
 ## [h5d-joost] Een duif op een helm – Stad, Paddepoel, het portiek van de flat – te voet
+(regie: Naamkaart: JOOST ENSING, agent van de fietspatrouille, bij zijn eerste regel.)
 (regie: avond. Voor het portiek van de flat in Paddepoel staat Veldkamp onder zijn galerij. Een agent op een fiets met fluohesje remt, stapt af en zet zijn helm recht. Op de helm zit een duif.)
 JOOST: Sorry, sorry! Agent Joost Ensing, fietspatrouille. Er is een melding van een mand. [NIEUW]
 VELDKAMP: Zo. [NIEUW]
@@ -132,6 +133,7 @@ TAMMO: Ik hou hem vast. In mijn jaszak. [NIEUW]
 TESSA: Bij de handschoen. [NIEUW]
 
 ## [h6d-hilbrand] De verslaggever – Hogeland, Warffum, het sportpark van De Hoekers – te voet
+(regie: Naamkaart: HILBRAND, verslaggever, bij zijn eerste regel.)
 (regie: middag. Langs de rand van het veld staat een man in een linnen jasje met een schrift en een fototoestel. Hij schrijft, kijkt op, schrijft weer. Een bordje hangt aan zijn jas: PERS.)
 HILBRAND: Hilbrand, verslaggever. Ik schrijf over wat er gebeurt en soms over wat er had kunnen gebeuren. [NIEUW]
 TESSA: Wat schrijf je over ons? [NIEUW]
