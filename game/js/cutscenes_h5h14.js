@@ -306,7 +306,7 @@ S['h14-kanaal'] = {
 
 // --- h14-terapel: het dorpsveld bij Ter Apel, vijftien kartonnen kanonnen en een gele bus ---
 S['h14-terapel'] = {
-  place: { at: [52.8764, 7.0619], facing: 0 },
+  place: { at: [52.8764, 7.0619], facing: 120 }, // dezelfde plek, op de kaart gedraaid: met 0 graden stond de cast in een gebouw
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
