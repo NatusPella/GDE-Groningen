@@ -491,6 +491,27 @@ t('duif van de gastheer: rondreis, leeg stukje ruimt op, onzin wordt geweigerd',
   assert.equal(X.leesDuif(kapot), null);
 });
 
+t('aanhanger van Even pinnen (#1342): de gast ziet hem zolang de host hem trekt, en hij verdwijnt weer', () => {
+  const w = wereld(1, 0);
+  const g = X.nieuwGeheugen();
+  let aanh = { x: 223.5, y: -31.25, z: 0, hoek: 1.2 };
+  const deps = { ...DEPS, aanhanger: () => aanh };
+  const st = X.nieuweStand();
+  const eerste = X.verzamelExtra(w, BIJ, g, deps);
+  assert.ok(eerste.misc.find((m) => m.tag === X.MISC_AANHANGER), 'de aanhanger gaat mee');
+  X.pasExtraToe(st, X.leesExtra(X.codeerExtra(eerste, BIJ[0])), 100);
+  const a = X.standAanhanger(st, 100);
+  assert.ok(a && Math.abs(a.x - 223.5) < 0.01 && Math.abs(a.y + 31.25) < 0.01 && Math.abs(a.hoek - 1.2) < 0.03, 'plek en hoek komen aan: ' + JSON.stringify(a));
+  assert.equal(X.codeerAanhanger({ x: NaN, y: 0, hoek: 0 }), null, 'een onbruikbare stand wordt niet verstuurd');
+  aanh = null; // de missie eindigt: een leeg stukje ruimt hem bij de gast op
+  const weg = X.verzamelExtra(w, BIJ, g, deps);
+  const leeg = weg.misc.find((m) => m.tag === X.MISC_AANHANGER);
+  assert.ok(leeg && leeg.data.length === 1 && leeg.data[0] === 0, 'weg met een leeg stukje');
+  X.pasExtraToe(st, X.leesExtra(X.codeerExtra(weg, BIJ[0])), 101);
+  assert.equal(X.standAanhanger(st, 101), null, 'bij de gast meteen opgeruimd');
+  assert.ok(!X.verzamelExtra(w, BIJ, g, { ...DEPS }).misc.find((m) => m.tag === X.MISC_AANHANGER), 'zonder aanhanger zwijgt het stukje');
+});
+
 t('duif van de gastheer: alleen zolang hij vliegt, en hij komt aan bij de gast', () => {
   const w = wereld(1, 0);
   const g = X.nieuwGeheugen();

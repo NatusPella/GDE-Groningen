@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
 import { updatePlaneGear } from './planegear.js';
 import { updateAircraftLights } from './aircraftlights3d.js';
@@ -2791,7 +2792,8 @@ function partyPose(mesh, p, now) {
     juichOverlay(mesh, now, h.links, h.rechts, h.spring, k);
   }
 }
-function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
+function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
+  const fadeDt = fadeStepDt(realDt, animDt);
   pedClock += animDt || 1e-4;
   pedView.camX = cam.position.x;
   pedView.camY = cam.position.z;
@@ -2849,7 +2851,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
     const mesh = pedMeshes.get(p);
     if (!mesh) continue;
     const ud = mesh.userData;
-    ud.fade = Math.min(1, ud.fade + fadeDt / Math.min(PED_FADE_TIME, pace.fadeS)); // lodpace.js: op Hoog en Ultra komt een voetganger sneller in
+    ud.fade = fadeInStep(ud.fade, fadeDt, PED_FADE_TIME, pace.fadeS); // lodpace.js: op Hoog en Ultra komt een voetganger sneller in
     const edge = (pedRange - Math.hypot(p.x - player.x, p.y - player.y)) / PED_EDGE_FADE;
     applyPedFade(mesh, warm ? (FADE_STEPS - 1) / FADE_STEPS : Math.min(ud.fade, edge));
     if (p.gibbed) { mesh.visible = false; continue; }
@@ -2914,7 +2916,7 @@ function syncPedestrianMeshes(world, player, animDt, fadeDt = animDt) {
 
   for (let i = pedFadingOut.length - 1; i >= 0; i--) {
     const mesh = pedFadingOut[i];
-    mesh.userData.fade = Math.min(mesh.userData.fade, 1) - fadeDt / PED_FADE_TIME;
+    mesh.userData.fade = fadeOutStep(mesh.userData.fade, fadeDt, PED_FADE_TIME);
     if (instant || mesh.userData.fade <= 0) {
       disposePedMesh(mesh);
       pedFadingOut.splice(i, 1);

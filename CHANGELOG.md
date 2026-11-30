@@ -10,6 +10,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Kaart: de naamkaart bij een nieuwe streek staat nu onder in beeld in plaats van boven, waar hij markers en streeknamen afdekte. Samen spelen: lokaal per speler, alleen beeld.
+- Even pinnen: de aanhanger met de pinautomaat achter de bestelbus is nu ook in Samen spelen te zien. Samen spelen: de bus en de missie zijn van de opener; de opener stuurt de plek van de aanhanger mee (alleen beeld), een gast ziet hem rijden en ziet hem verdwijnen als de missie eindigt; voortgang en beloning blijven per speler.
+- Voorbijgangers die net verschijnen of verdwijnen blijven in een verhaalfilm met pauze niet meer halfdoorzichtig staan: het in- en uitfaden loopt op de echte tijd. Samen spelen: lokaal, alleen beeld.
 - Voetbal, beeldcontrole 29-11: in een vrij spel of Samen spelen zonder carrière draagt Tammo of Tessa nu de kleuren van het eigen team in plaats van de grijze trainingsset, zodat er geen grijze speler tussen je teamgenoten staat. Samen spelen: lokaal in je eigen spel; elke speler ziet zijn eigen figuur in de teamkleuren, er gaat niets over het net.
 - Voetbal: het label Herhaling na een doelpunt ligt niet meer over de klok rechtsboven maar eronder. Samen spelen: lokaal, ieder ziet zijn eigen herhaling.
 - Voetbal: bij een avondwedstrijd in de Euroborg is het veld verlicht door de lichtmasten (eerst bijna zwart, de spelers waren amper te zien). Samen spelen: lokaal per speler, het licht volgt de tijd van de dag van de wereld die voor iedereen gelijk is.

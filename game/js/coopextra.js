@@ -62,6 +62,8 @@ export const MISC_DUIF = 11;
 // #985: de velden van de boerderij van de gastheer (status, gewas en groei per veld, 12 bytes per veld): een gast ziet hetzelfde veld. Nieuwe tag, dus
 // een oudere gast slaat hem over (zelfde formaat, geen nieuwe versie). Het veld is van wie het spel opende; wat de gast doet is zijn eigen spel (#429).
 export const MISC_VELDEN = 12;
+// #1342: de aanhanger met de pinautomaat achter het missievoertuig van 'Even pinnen' (towtrailer.js): een gast ziet hem. Nieuwe tag, een oudere gast slaat hem over.
+export const MISC_AANHANGER = 13;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -167,6 +169,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   const dd = verzamelDoelen(bij, deps.doelen); st(MISC_DOELEN, codeerDoelen(dd), !dd.length);
   // de duif van de gastheer (#525): zolang hij vliegt of staat; anders een leeg stukje, dat hem bij de gast opruimt
   if (deps.duif) { const db = codeerDuif(deps.duif(bij)); st(MISC_DUIF, db || new Uint8Array(0), !db); }
+  // de aanhanger van het missievoertuig van de gastheer (#1342): zolang hij er is; anders een leeg stukje dat hem bij de gast opruimt
+  if (deps.aanhanger) { const ab = codeerAanhanger(deps.aanhanger(bij)); st(MISC_AANHANGER, ab || new Uint8Array(0), !ab); }
   // de velden van de boerderij van de gastheer (#985): een leeg stukje ruimt ze bij de gast op
   const vl = verzamelVelden(bij);
   st(MISC_VELDEN, codeerVelden(vl), !vl.length);
@@ -677,6 +681,16 @@ export function leesDuif(b) {
   return { x, y, z, hoek: byteHoek(v.getUint8(12)), soort: DUIF_SOORTEN[v.getUint8(13)] || 'fly' };
 }
 
+// De aanhanger van 'Even pinnen' (#1342): { x, y, z, hoek } of null; één aanhanger, dus één record (zelfde 16 bytes als de duif, soort 0).
+export function codeerAanhanger(a) {
+  if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.y) || !Number.isFinite(a.hoek)) return null;
+  return codeerDuif({ x: a.x, y: a.y, z: Number.isFinite(a.z) ? a.z : 0, hoek: a.hoek, soort: 'fly' });
+}
+export function leesAanhanger(b) {
+  const d = leesDuif(b);
+  return d ? { x: d.x, y: d.y, z: d.z, hoek: d.hoek } : null;
+}
+
 // ---- #985: de velden van de boerderij. Per veld 12 bytes: x en y (float32), hoek (byte), status, gewas en groei (byte, 0..255). Hoogstens MAX_VELDEN.
 export const MAX_VELDEN = 6, VELD_BYTES = 12, VELD_RADIUS = 320;
 export function verzamelVelden(bij) {
@@ -728,6 +742,12 @@ export function standDuif(stand, nu) {
   const m = versStuk(stand, MISC_DUIF, nu);
   if (!m) return null;
   return m.duif !== undefined ? m.duif : (m.duif = leesDuif(m.data));
+}
+// De aanhanger van de gastheer, of null als hij er niet (meer) is: een leeg stukje ruimt hem bij de gast op
+export function standAanhanger(stand, nu) {
+  const m = versStuk(stand, MISC_AANHANGER, nu);
+  if (!m) return null;
+  return m.aanhanger !== undefined ? m.aanhanger : (m.aanhanger = leesAanhanger(m.data));
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {
