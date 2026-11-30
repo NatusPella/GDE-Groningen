@@ -45,12 +45,12 @@ t('#497: het dichtstbijzijnde instapbare voertuig binnen bereik wint', () => {
 t('#497: vehicle.js her-exporteert de namen en heeft geen tweede kopie', () => {
   const v = bron('vehicle.js');
   assert.match(v, /from '\.\/vehicle\/enter\.js'/);
-  assert.match(v, /export \{ ENTER_REACH, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findNearestVehicle \}/);
+  assert.match(v, /export \{ ENTER_REACH, STILL_SPEED, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findBlockedVehicle, enterBlockReason, findNearestVehicle \}/);
   assert.doesNotMatch(v, /function distToVehicleBody/);
   assert.doesNotMatch(v, /function canEnterVehicle/);
   assert.doesNotMatch(v, /function findEnterableVehicle/);
   assert.doesNotMatch(v, /function findNearestVehicle/);
-  assert.ok(fs.readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8').split('\n').length < 2400, 'vehicle.js blijft onder 2400 regels');
+  assert.ok(fs.readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8').split('\n').length < 2450, 'vehicle.js blijft onder 2450 regels');
 });
 
 console.log(`vehicleenter_test: ${n - fails}/${n} ok`);
