@@ -42,7 +42,7 @@ const body = shots.split(',').map((s) => fs.readFileSync(path.join(HERE, 'shots'
 const script = path.join(out, `_page-${shots.replace(/[^\w,-]/g, '_')}.js`);
 fs.writeFileSync(script, `${lib}\n${body}\nreturn await runAll(${JSON.stringify(shots.split(','))}, ${JSON.stringify(opt('only', ''))});\n`);
 
-const profile = `gde-trailer-${process.pid}`;
+const profile = process.env.GDE_TRAILER_PROFILE || `gde-trailer-${process.pid}`;
 const argv = ['.', `--smoke-test=${path.join(out, '_smoke.png')}`, `--perf-script=${script}`, `--autoplay=${opt('seed', '7')}`, '--stil', `--clip=${out}`,
   `--clip-size=${opt('size', '1920x1080')}`, `--preset=${PRESET}`, ...(repl ? ['--clip-repl'] : [])];
 const env = { ...process.env, GDE_GAME_DIR: gameDir, GDE_TEST_PROFILE: profile, GDE_MENU_TEST: '' };
