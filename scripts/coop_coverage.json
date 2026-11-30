@@ -1976,6 +1976,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "bridgefixes",
+   "reden": "Correcties op het hoogteprofiel van enkele bruggen (29-11): een pure functie van de weg (gid) en game/bridge_fixes.json, bij het inladen van de tegel. Wereldstaat die voor host en gast gelijk is; geen speler-, save- of netwerkstaat."
+  },
+  {
    "glob": "chaptermilestones",
    "reden": "Mijlpalen per hoofdstuk (29-11, #1392): pure data en een lezer (hoofdstuk, mijlpaalstap, tekst uit de bijbel) voor een test op het ritme van het verhaal. Geen wereldstate, geen save en geen netwerkbericht; elke speler heeft zijn eigen voortgang (#429) en een gast ziet er niets van."
   },
