@@ -88,7 +88,7 @@ function stap(el, dir, scope) {
   if (na && na.isConnected && visible(na)) na.focus({ preventScroll: true });
   const kaart = document.getElementById('online-start');
   // alleen de Samen-naamkaart (de niveaukaart heeft hetzelfde id)
-  if (kaart && kaart.querySelector('.os-naam') && !scope.contains(kaart) && kaart !== scope) { kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
+  if (kaart && kaart.querySelector('.os-naam') && !scope.contains(kaart) && !kaart.contains(scope)) { kaartOpent.add(nm(el).slice(0, 50) + ' ' + dir); const v = kaart.querySelector('.os-naam'); if (v) v.focus(); v && v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const k2 = document.getElementById('online-start'); if (k2) k2.remove(); }
   return document.activeElement;
 }
 // Panelen tekenen zich opnieuw (overzicht, verhaal, prestaties): een element is daarom een handtekening (nm), geen object. De graaf zoekt het element
@@ -187,7 +187,7 @@ async function scherm(id, open, opts = {}) {
 async function schermBinnen(id, open, { scopeSel = '#pause-menu', extra } = {}) {
   try {
     await open(); await sleep(700);
-    for (let i = 0; i < 30 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
+    for (let i = 0; i < 100 && !visible(document.querySelector(scopeSel)); i++) await sleep(300);
     const k0 = kaartGemeten;
     await sluitDialogen(id);
     const scope = document.querySelector(scopeSel);

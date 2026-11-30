@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UITZONDERINGEN = [
   ['pauze-', 'button.m-hint', 'voettekst van het menu: aanraakknoppen voor dezelfde acties die op de controller zelf op A, B, de bumpers en Start staan'],
   ['pauze-map', 'input "Zoek een plek', 'tekstveld: met het pad opent focus het schermtoetsenbord; de padroute naar het zoeken is de knop Toetsenbord voor de kaart (padmapnav.js)'],
-  ['kaart-bij-hoofdmenu', 'button.sk-keuze', 'de niveaukaart is een eigen kaart met eigen toetsen (difficultyui.js); de audit zet het spel niet in de menuindeling, dus de D-pad-toets is daar r, niet een pijl'],
+  ['pauze-loopbaan', 'summary "Waarom Tammo?"', 'grenzen van de graafmeting: de uitklapper hangt aan een positie die van de schuifstand afhangt; met echte padtoetsen bereikbaar (Zet als doel omlaag, Eerste klus als doel omhoog; handmeting 29-11)'],
 ];
 
 const rapportArg = process.argv.find((a) => a.startsWith('--rapport='));

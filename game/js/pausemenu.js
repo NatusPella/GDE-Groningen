@@ -2122,6 +2122,11 @@ function moveFocus(dir) {
     // van de volgende rij die nog buiten beeld lag, en bleef de rest van de lijst voor het D-pad onbereikbaar (controllermenu 29-11)
     const lijst = panel && !inRail ? scrollerOf(cur, panel) : null;
     if (lijst && lijst !== panel) { const binnen = rijen.filter((x) => lijst.contains(x.b)); if (binnen.length) rijen.splice(0, rijen.length, ...binnen); }
+    // een 3D-model (canvas) is groot en staat op de rij van de kaarten ernaast: zijn middelpunt won van de eerste kaart, die daardoor onbereikbaar bleef
+    // (Garage). Het model blijft met links en rechts vanaf een kaart te bereiken.
+    const modelNaast = (x) => x.b.tagName === 'CANVAS' && rijen.some((y) => y.b.tagName !== 'CANVAS' && y.along <= x.along + 150);
+    const zonderModel = rijen.filter((x) => !modelNaast(x));
+    if (zonderModel.length) rijen.splice(0, rijen.length, ...zonderModel);
     const eerste = Math.min(...rijen.map((x) => x.along));
     const rij = rijen.filter((x) => x.along <= eerste + 14);
     best = rij.reduce((m, x) => (x.across < m.across ? x : m)).b;
