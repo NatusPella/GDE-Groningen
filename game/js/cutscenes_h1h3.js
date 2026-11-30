@@ -618,7 +618,7 @@ S['h3-plantsoen'] = {
     { on: 8, actor: 'wiersma', anim: 'talk' },
     { on: 9, actor: 'tessa', anim: 'laugh' },
     { on: 10, actor: 'wiersma', anim: 'nod' },
-    { on: 11, actor: 'tammo', face: 'actor:tessa' },
+    { on: 11, actor: 'tammo', anim: 'hips' }, // blijft naar mevrouw Wiersma gekeerd: wegdraaien gaf 48% spreektijd van haar af (regie-audit)
     { on: 12, actor: 'tessa', anim: 'look' },
   ],
   shots: [],
