@@ -75,5 +75,25 @@ if (want('wacht')) {
   await cap('wachtstap-hud', 800);
   try { PM.openPauseMenu('spel', { sub: 'overzicht' }); await cap('wachtstap-menu', 1500); PM.closePauseMenu(); } catch (e) { info.push('pm ' + e.message); }
 }
+if (want('trein')) {
+  const RW = await imp('railway');
+  const cab = (t) => RW.routePoint(t.route, t.c + (t.halfLen - 3));
+  const standing = () => RW.getTrains().filter((q) => q.state === 'dwell' || q.state === 'parked');
+  const c0 = P(100, 77);
+  const first = standing().sort((a, b) => Math.hypot(...[0, 1].map((k) => cab(a)[k] - c0[k])) - Math.hypot(...[0, 1].map((k) => cab(b)[k] - c0[k])))[0];
+  if (!first) info.push('trein: geen trein');
+  else {
+    teleport(...cab(first)); await settle();
+    const t = standing().sort((a, b) => Math.hypot(cab(a)[0] - p.x, cab(a)[1] - p.y) - Math.hypot(cab(b)[0] - p.x, cab(b)[1] - p.y))[0];
+    if (t) teleport(...cab(t));
+    await sleep(400);
+    key('keydown', 'e', 'KeyE'); key('keyup', 'e', 'KeyE');
+    await cap('hud-trein-stil', 2500);
+    key('keydown', 'w', 'KeyW');
+    await cap('hud-trein', 3500);
+    key('keyup', 'w', 'KeyW');
+    info.push('trein ' + JSON.stringify({ driving: !!w.trainDriving }));
+  }
+}
 clearInterval(skipper);
 return JSON.stringify(info, null, 1);
