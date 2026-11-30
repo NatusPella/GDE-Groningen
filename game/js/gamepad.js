@@ -302,7 +302,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 // A dialog that has no key handling of its own still works: arrows walk its
 // buttons, A clicks the focused one.
 function menuFallback(a, ev) {
-  if (ev.defaultPrevented) return;
+  if (ev.__gdeGegeten === false ? false : ev.defaultPrevented) return; // input.js houdt pijlen van het pad zelf tegen; telt alleen wat een menu al at (__gdeGegeten)
   const el = document.activeElement;
   // een keuzelijst (<select>) opent niet met een nagebootste toets: A stapt naar de volgende optie, X naar de vorige (controller-review 22-11)
   if ((a === 'enter' || a === ' ' || a === 'delete') && el && el.tagName === 'SELECT') {
@@ -330,6 +330,9 @@ function topDialog() {
   const lijst = [...document.querySelectorAll('[role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])')].filter((d) => d.getClientRects().length && !d.closest('[hidden]'));
   return lijst.length ? lijst[lijst.length - 1] : null;
 }
+
+// voor de controlleraudit (scripts/qa/controller_dom_audit.page.js): dezelfde terugval, zonder pad en zonder animatiebeelden
+export const _menuFallback = (a, ev) => menuFallback(a, ev);
 
 // de focus een stap in een richting: eerst de buur op het scherm, anders door de lijst heen
 function stepFocus(a) {

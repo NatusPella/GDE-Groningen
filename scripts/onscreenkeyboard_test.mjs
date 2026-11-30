@@ -322,6 +322,11 @@ for (const kind of M.OSK_KINDS) {
   pad('arrowdown'); zoek.focus();
   ok(K._oskState() === null, 'focus vlak na een pijl van het pad (doorlopen) opent niets');
   pad('enter'); ok(K._oskState() !== null, '... maar A erop wel');
+  // 29-11: de pijl komt van sendKey (input.js), dat de tijd zet vóór de toets bij een luisteraar komt; het menu verplaatst de focus eerder dan het toetsenbord zijn eigen pijl ziet
+  { const ID = await import('../game/js/inputdevice.js'); K._resetOsk(); resetDevice('pad', document_); K.initOnscreenKeyboard();
+    const z2 = mkVeld({ osk: 'zoek' }); ID.notePadArrow(); z2.focus();
+    ok(K._oskState() === null, 'focus vlak na een pijl uit sendKey opent niets (ook als het menu de focus eerder zette dan het toetsenbord de pijl zag)');
+    ID.notePadArrow(Date.now() - 10000); }
   // een echte toets van het toetsenbord klapt hem in en laat de tekst staan
   const echt = sendWin('keydown', { key: 'a', isTrusted: true, target: document_.activeElement });
   ok(K._oskState() === null, 'een echte toets van het toetsenbord sluit het schermtoetsenbord');

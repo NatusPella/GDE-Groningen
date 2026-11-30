@@ -5,7 +5,12 @@ const want = (id) => !window.__only || id.includes(window.__only);
 const shot = (n) => { if (window.__shotsOn) (window.__shotQ ||= []).push(n); return sleep(700); };
 // 1. hoofdmenu
 if (want('hoofdmenu')) {
-  await scherm('hoofdmenu', async () => {}, { scopeSel: '#start-screen' });
+  // het opstarten hoort niet bij de 90 s van het scherm: wacht eerst (max 20 s) tot de startpagina er is. Met ?startkeuze=alleen slaat het spel de startpagina
+  // soms over (dan is er geen hoofdmenu om te meten): dat staat als overgeslagen in het rapport, niet als stilte
+  for (let i = 0; i < 70; i++) { const st = document.getElementById('start-screen'); if (st && st.getClientRects().length) break; await sleep(300); }
+  const stp = document.getElementById('start-screen');
+  if (stp && stp.getClientRects().length) await scherm('hoofdmenu', async () => {}, { scopeSel: '#start-screen' });
+  else uit.schermen.push({ id: 'hoofdmenu', overgeslagen: 'de startpagina stond niet in beeld (startkeuze=alleen)', interactief: 0, bereikbaar: 0, onbereikbaar: [], klikzonderfocus: [] });
   await shot('hoofdmenu');
 }
 // 2. nieuw spel starten (zoals de proefharnassen: A en Enter tot het spel loopt, cinematics overslaan)
@@ -14,6 +19,7 @@ const w = window.__debug.world;
 stap('start');
 for (let i = 0; i < 90 && !document.body.classList.contains('game-started'); i++) {
   const alleen = document.querySelector('[data-keuze="alleen"]'); if (alleen && alleen.getClientRects().length) alleen.click(); // Alleen spelen: geen Samen-naamkaart tussen de menu's
+  if (!window.__nivGemeten && document.querySelector('.dk-keuze') && document.querySelector('.dk-keuze').getClientRects().length) { window.__nivGemeten = 1; await scherm('kaart-niveau', async () => {}, { scopeSel: '.dk-kaart' }); }
   await press('a', 100);
   for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true })); }
   if (cine.isCinematicActive()) cine.skipCinematic();

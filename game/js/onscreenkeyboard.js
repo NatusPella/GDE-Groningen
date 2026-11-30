@@ -7,7 +7,7 @@
 import { createState, buildGrid, handleKey, pressKey, focusAt, insertText, defaultChips, saveNameSuggestion, bevestig, annuleer, GDE2_PREFIX, OSK_KINDS } from './oskmodel.js';
 import { renderOsk } from './oskview.js';
 import { isTextField, readClip } from './textfield.js';
-import { getDevice, onDeviceChange } from './inputdevice.js';
+import { getDevice, onDeviceChange, padArrowAgo } from './inputdevice.js';
 import { profielNaam } from './lobby.js';
 import { schoonNaam } from './net/serverlijst.js';
 
@@ -224,7 +224,7 @@ export function initOnscreenKeyboard() {
   document.addEventListener('focusin', (e) => {
     const el = e.target;
     if (st || !heeftOsk(el) || el === parked || !gamepadInUse()) return;
-    if (Date.now() - lastArrowAt < 250) return; // doorlopen met het D-pad: A opent
+    if (Math.min(Date.now() - lastArrowAt, padArrowAgo()) < 250) return; // doorlopen met het D-pad: A opent
     openOsk(el);
   });
   document.addEventListener('focusout', (e) => { if (e.target === parked) parked = null; });

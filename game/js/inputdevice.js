@@ -33,6 +33,11 @@ let device = 'kb';
 const gate = createDeviceGate();
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 export function notePadActivity(now = nowMs()) { gate.pad(now); }
+// 29-11: de tijd van de laatste pijl van het pad, gezet door sendKey vóór de toets bij een luisteraar komt (het schermtoetsenbord las hem met een eigen
+// luisteraar die ná het menu liep: de focus op een zoekveld kwam eerder, en het D-pad opende het toetsenbord bij elk veld waar het langs liep)
+let padArrowAt = -1e9;
+export function notePadArrow(now = Date.now()) { padArrowAt = now; }
+export const padArrowAgo = (now = Date.now()) => now - padArrowAt;
 const listeners = new Set();
 
 export function getDevice() { return device; }
