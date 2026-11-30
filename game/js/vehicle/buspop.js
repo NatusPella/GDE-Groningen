@@ -96,8 +96,9 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
         if (!q.isBus || q.wrecked || q.driver === 'player' || q.liveId != null) continue;
         if (Math.hypot(q.x - lb.x, q.y - lb.y) < 24 && (!spotBus || Math.hypot(q.x - lb.x, q.y - lb.y) < Math.hypot(spotBus.x - lb.x, spotBus.y - lb.y))) spotBus = q;
       }
+      // al een andere bus van deze lijn hier: geen live bus, en de dienstbus blijft staan (eerst controleren, daarna pas weghalen)
+      if (lijnBezet(vehicles.filter((q) => q !== spotBus), lb.line, projectOnLine(lb.line, rp.x, rp.y).s, lb.dir)) continue;
       if (spotBus) { vehicles.splice(vehicles.indexOf(spotBus), 1); count = Math.max(0, count - 1); }
-      if (lijnBezet(vehicles.filter((q) => q !== spotBus), lb.line, projectOnLine(lb.line, rp.x, rp.y).s, lb.dir)) continue;   // al een bus van deze lijn hier
       const v = host.spawnVehicleOnRoad(map, rp.road, false, Math.random, false, true, rp, false, null, lb.angle);
       if (Math.abs(normalizeAngle(v.angle - lb.angle)) > LIVE_HOEK_MAX || !host.spawnSpotFree(vehicles, v) || host.spawnWouldPop(world, v)) {
         if (spotBus) vehicles.push(spotBus); // past hij toch niet, dan blijft de dienstbus staan

@@ -154,6 +154,22 @@ const rondjeLive = (w, n = 20) => {
     ok(!nu.includes(bezet), 'de dienstbus die in de weg stond is weg');
     echt = null;
   }
+  // 6. staat er naast de dienstbus op de plek van de echte bus al een andere bus van dezelfde lijn en richting binnen 90 m, dan komt er geen live bus (lijnBezet);
+  // de dienstbus die op de plek stond blijft dan gewoon rijden in plaats van zonder vervanging weg te poppen (AI-review 30-11)
+  {
+    const w3 = wereld(kaartje);
+    const spot = V.spawnVehicleOnRoad(kaartje, hoofd, false, Math.random, false, true, { x: 150, y: 0 });
+    spot.busRun = { line: lijn, s: 150, dir: 1 };
+    const buur = V.spawnVehicleOnRoad(kaartje, hoofd, false, Math.random, false, true, { x: 200, y: 0 });
+    buur.busRun = { line: lijn, s: 200, dir: 1 };
+    w3.vehicles.push(spot, buur);
+    echt = { id: 'live-1', line: lijn, dir: 1, s: 750, x: 150, y: 0, angle: 0, speed: 0 };
+    V.setLiveBussen({ positie: (id) => (echt && id === echt.id ? echt : null), kandidaten: () => [{ ...echt, d: 150 }] });
+    V.manageBusPopulation(w3);
+    ok(!w3.vehicles.some((v) => v.liveId === 'live-1'), 'er staat al een bus van de lijn binnen 90 m: geen live bus erbij');
+    ok(w3.vehicles.includes(spot) && w3.vehicles.includes(buur), 'de dienstbus op de plek verdwijnt niet zonder vervanging', String(w3.vehicles.filter((v) => v.isBus).length));
+    echt = null;
+  }
   V.setLiveBussen(null);
 }
 V.setBusLines([]);
