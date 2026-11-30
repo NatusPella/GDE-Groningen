@@ -24,6 +24,17 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [0.67.0] - 2026-11-30
 
+- AI-review van 0.67.0: de Gemiste meldingen in het menu tonen je tekst niet meer met weggevallen letters s (Tessa werd Te a). Samen spelen: lokaal, alleen de lijst.
+- Ontspannen vliegmodus: de hint in de cockpit toont de echte toets die je hebt ingesteld in plaats van {W} of {SPACE}. Samen spelen: lokaal per speler, alleen beeld.
+- Loopbaanhandel: komt de betaling van een koper nog binnen nadat de verkoper had teruggezet en heropend, dan boekt de verkoper haar alsnog en gaat er geen geld verloren. Samen spelen: elke speler boekt zijn eigen kant; de module is nog niet aan het spel gekoppeld.
+- Dienst-stappen (H6, H7, H8, H10): is er op het moment dat je laatste rondje klaar is een missie, film of respawn bezig, dan wacht het rangmoment tot het kalm is in plaats van voorgoed te vervallen. Samen spelen: de stap is per speler.
+- Perceeldecor (kavels, vee, balen, trekker): op een perceel dat een medespeler heeft gekocht staat voor niemand nog decor, zodat de eigenaar en de anderen hetzelfde zien. Samen spelen: elke speler leidt dit af uit de claims die hij al kent, zonder nieuw bericht.
+- Stuntavond: de slalom telt per rijder; een medespeler ver weg sluit jouw doorgang bij een parasol of kliko niet meer af. Samen spelen: elke rijder scoort zijn eigen doorgangen.
+- Bussen: een dienstbus bij een live bus verdwijnt niet meer zonder vervanging als er al een bus van dezelfde lijn binnen 90 m rijdt. Samen spelen: lokaal per speler, alleen verkeer.
+- Samen spelen, Meedoen: opnieuw verbinden via de lijst stapelt geen gebeurtenishandlers meer op dezelfde sessie, dus overgangen en het hervatten vuren niet dubbel.
+- Gezichten van hoofdpersonen (warm gezicht): de oogvertices overschrijven de geometrie erna niet meer (pet en staart). Samen spelen: alleen beeld.
+- Webversie: de melding dat geluid niet werkt noemt geen merken meer, en de startpagina ook niet.
+- Intern: de agent Joost en Eppo stonden dubbel in het personageregister (het uiterlijk dat al gold blijft); verdwenen backslashes en backspace-tekens in een aantal regexen en 22 tests hersteld, waardoor die controles weer echt zijn; testen voor de handel, het rangmoment, de slalom, de bus en de horeca-audit; de TTS-terugval op Flash geldt voor een clip in plaats van de hele run.
 - Verhaalfilms: een aantal gesprekken (o.a. de proefbak bij Beppe, de markt in Warffum, het erf van Ypie, Joost bij de flat, Oma Trijntje aan de haven) is opnieuw geregisseerd: het slotbeeld komt later zodat je de spreker niet op zijn achterhoofd ziet, de camera springt niet meer over de as en tafels, kramen en koeien staan niet meer in beeld voor de spreker. De tekst en de stemmen zijn ongewijzigd. Samen spelen: lokaal per speler, niets over het net.
 - Kaart: de naamkaart bij een nieuwe streek staat nu onder in beeld in plaats van boven, waar hij markers en streeknamen afdekte. Samen spelen: lokaal per speler, alleen beeld.
 - Even pinnen: de aanhanger met de pinautomaat achter de bestelbus is nu ook in Samen spelen te zien. Samen spelen: de bus en de missie zijn van de opener; de opener stuurt de plek van de aanhanger mee (alleen beeld), een gast ziet hem rijden en ziet hem verdwijnen als de missie eindigt; voortgang en beloning blijven per speler.
