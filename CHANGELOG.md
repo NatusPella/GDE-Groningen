@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Aanraakbediening: bij een film die je mag overslaan staat nu een Overslaan-knop. Samen spelen: lokaal per speler, een film is van wie hem ziet.
+- Vastgelopen: de melding na twee mislukte pogingen wijst duidelijker de weg naar Overzicht, waar je de missie kunt overslaan. Samen spelen: lokaal per speler.
+- Reisdoelen: het doel van De weerboer van Usquert en van Een boete voor een toren ligt nu op open grond naast het gebouw in plaats van er middenin. Samen spelen: de stap is van de opener, gasten volgen het doel.
+
 ## [0.67.0] - 2026-11-30
 
 - Verhaalfilms: een aantal gesprekken (o.a. de proefbak bij Beppe, de markt in Warffum, het erf van Ypie, Joost bij de flat, Oma Trijntje aan de haven) is opnieuw geregisseerd: het slotbeeld komt later zodat je de spreker niet op zijn achterhoofd ziet, de camera springt niet meer over de as en tafels, kramen en koeien staan niet meer in beeld voor de spreker. De tekst en de stemmen zijn ongewijzigd. Samen spelen: lokaal per speler, niets over het net.
