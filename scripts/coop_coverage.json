@@ -56,6 +56,27 @@
  },
  "features": [
   {
+   "id": "wegen-dicht",
+   "naam": "Dichtgezette wegen",
+   "groep": "Verkeer en reizen",
+   "modules": [
+    "roadclosures*"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Precies hetzelfde: de lijst (roadclosuresdata.js) en de afzettingen zijn wereldgeometrie die elke speler zelf uit de tegels opbouwt; er gaat geen bericht over het netwerk.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: de lijst is vast en staat niet in een save. Een gast die later aansluit ziet dezelfde afzettingen zodra de tegel geladen is.",
+   "test": [
+    "scripts/roadclosures_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Dichtgezette wegen (#1049)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "verhaalmissies",
    "naam": "Verhaalmissies en opdrachtstand",
    "groep": "Verhaal",

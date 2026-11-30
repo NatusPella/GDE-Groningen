@@ -182,6 +182,7 @@ import { TREE_DRAW_DIST, TREE_SLACK_M, treeNearRadius, impostorFrom } from './tr
 import { treeFarLevels } from './treelodplan.js';
 import { treeDims, treeColor, crownBump, crownShade, SPECIES, TREE_FLAG } from './greenery.js';
 import { buildCanopies, streamCanopies } from './canopies3d.js';
+import { streamRoadClosures } from './roadclosures3d.js';
 import { buildPerrons3D } from './perrons3d.js';
 import { initGrass, updateGrass, grassFarColor, grassFarRank } from './grass.js';
 import { initVeldLaag, updateVeldLaag } from './soccerfield3d.js';
@@ -1111,6 +1112,7 @@ export function init3D(map) {
   if (railDecks) scene.add(railDecks);
   scene.add(buildCanopies(map));
   streamCanopies(scene, map);
+  streamRoadClosures(scene, map);
   const perrons = buildPerrons3D(map);
   if (perrons) scene.add(perrons);
   initGrass(scene, map, { polyGeometry: (poly) => poly._geoFlat || (poly._geoFlat = buildPolyGeometry(poly.pts)) });

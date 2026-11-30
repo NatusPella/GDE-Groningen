@@ -877,3 +877,9 @@ De 15 extra stappen met de voorvoegsels `d7x-`, `d8x-` en `d15x-` (`game/js/stor
 - Doet een gast mee: elke stap speelt de gast in zijn eigen verhaal op zijn eigen voortgang. De rondes van de bijbaan, de wedstrijd van de voetbalcarrière en de heli-vluchten tellen in de eigen bijbaan, carrière en heli-teller (`heliRuns`) van de speler die ze doet; een vlucht van de host telt niet voor de gast.
 - Beloning en voortgang: de stappen geven geen eigen geld of ontgrendeling (alleen wat de bijbaan zelf betaalt, met loopbaanpunten voor wie ze doet). De Lucht-stappen zijn keten van de loopbaan (`career_chains_data.js`): ze volgen de keuze 'Dieper de loopbaan in' van de speler zelf.
 - Wegvallen en later aansluiten: de teller van een dienst begint bij aankomst en staat niet in een save; wie wegvalt begint de lopende dienst opnieuw. Een gast die later aansluit krijgt de stappen die zijn eigen voortgang nog voor zich heeft; een oude save telt ze als gedaan (`added: true`, `mootAfter`). Tests: `scripts/regie_diepte_stad_lucht_test.mjs`, `scripts/storymigratie_*`, `scripts/career_chains_test.mjs`, `scripts/playtime_table_test.mjs`.
+
+## Dichtgezette wegen (#1049)
+
+- Van wie: de wereld. De lijst met dichtgezette wegen (`game/js/roadclosuresdata.js`) en de rood-witte slagbomen (`roadclosures3d.js`) zijn wereldgeometrie, gelijk voor iedereen; ze staan niet in een save en hebben geen netwerkbericht.
+- Wat ziet een gast: precies hetzelfde. Hij bouwt de afzettingen zelf op uit dezelfde tegels, dus de slagbomen staan op dezelfde plek en het AI-verkeer (dat de host simuleert) rijdt er niet langs. Het routeernet en de gps van elke speler laten de dichte wegen weg; lopen mag overal.
+- Beloning en voortgang: geen. Wegvallen en later aansluiten: niets te herstellen; wie later aansluit ziet de slagbomen zodra de tegel geladen is.
