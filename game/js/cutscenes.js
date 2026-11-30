@@ -398,6 +398,7 @@ const FLAT_VARIANTS = {
       { t: 'L5', shot: 'dolly', from: [-1.08, 1.15, 1.5], to: [-0.48, 0.79, 1.5], look: 'speaker', fov: 32 },
       { t: 'L9', shot: 'dolly', from: [2.8, 0.27, 1.5], to: [2.7, -0.43, 1.5], look: 'speaker', fov: 32 },
       { t: 'L10', shot: 'cut', at: [0.62, 0.14, 1.55], look: 'speaker', fov: 40 },
+      { t: 'L12', shot: 'cut', at: [0.62, 0.14, 1.55], look: 'speaker', fov: 40 },
     ],
   },
   // waiting for midnight: pacing, the radio on low, a phone

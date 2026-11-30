@@ -495,6 +495,8 @@ S.J4 = {
     { on: 'Mijn mond zit vol brood', actor: 'rikus', anim: 'shrug' },
   ],
   shots: [],
+  // het wijdere beeld van de lange regel van Femke blijft over dezelfde schouder (CS-C06: de oude kant sprong over de as)
+  shotFix: [{ t: 'L9+3.66', shot: 'ots', from: 'tessa', target: 'femke', dist: 2.5, side: 0.55, fov: 42 }],
   wide: WIDE([-1.6, -4.4, 2.8], [-0.4, -3.6, 2.4], 'mid:tammo,femke@0.9', { until: 1 }),
 };
 

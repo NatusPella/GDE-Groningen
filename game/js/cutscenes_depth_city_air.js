@@ -185,7 +185,7 @@ S['d11x-lijn'] = {
   beats: [
     { on: 'Alles is binnen', actor: 'trijntje', anim: 'point' },
     { on: 'Vijf dingen, vijf vrienden', actor: 'tessa', anim: 'nod' },
-    { on: 'En één lege pan', actor: 'trijntje', face: 'prop:pan' },
+    { on: 'En één lege pan', actor: 'trijntje', anim: 'point' }, // wijst naar de pan in plaats van er met de rug naar de gasten naartoe te draaien (CS-V05)
     { on: 'Om in te bakken', actor: 'tammo', anim: 'look' },
     { on: 'Dat ook. Maar hij staat', actor: 'trijntje', anim: 'talk' },
     { on: 'Van wie het bakt', actor: 'trijntje', anim: 'point' },

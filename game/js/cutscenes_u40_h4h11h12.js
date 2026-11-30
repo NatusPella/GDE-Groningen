@@ -24,7 +24,7 @@ S['h4y-markt'] = {
   duo: DUO,
   cast: { aaltje: npc('tante_aaltje', [3.2, 0.3]) },
   props: {
-    kraam: { kind: 'marktkraam', at: [4.6, 0.3, 0], face: 180 },
+    kraam: { kind: 'marktkraam', at: [6.4, 0.3, 0], face: 180 }, // achter Aaltje, niet vlak achter haar (CS-C12)
     krat1: { kind: 'krat', at: [4.2, -1.8, 0] },
     krat2: { kind: 'krat', at: [4.2, 2.2, 0] },
     briefje: { kind: 'briefje', at: [3.0, -2.6, 1.2], face: 180 },
@@ -114,9 +114,10 @@ S['h11y-proef'] = {
     geesje: npc('geesje', [4.6, 0.1]),
   },
   props: {
-    tafel: { kind: 'terrastafel', at: [4.2, 0, 0] },
-    pan: { kind: 'pan', at: [4.2, 0.9, 0.8] },
-    mosterd: { kind: 'mosterdpot', at: [4.2, 0, 0.8] },
+    // de tafel staat achter de proevers (niet tussen hen en de camera, CS-C12)
+    tafel: { kind: 'terrastafel', at: [7.2, 0, 0] },
+    pan: { kind: 'pan', at: [7.2, 0.9, 0.8] },
+    mosterd: { kind: 'mosterdpot', at: [7.2, 0, 0.8] },
     bord: { kind: 'bord', at: [4.4, -2.6, 0], face: 180 },
   },
   open: [{ actor: 'beppe', face: 'actor:tessa' }],

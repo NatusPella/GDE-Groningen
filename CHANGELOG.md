@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [0.67.0] - 2026-11-30
 
+- Verhaalfilms: een aantal gesprekken (o.a. de proefbak bij Beppe, de markt in Warffum, het erf van Ypie, Joost bij de flat, Oma Trijntje aan de haven) is opnieuw geregisseerd: het slotbeeld komt later zodat je de spreker niet op zijn achterhoofd ziet, de camera springt niet meer over de as en tafels, kramen en koeien staan niet meer in beeld voor de spreker. De tekst en de stemmen zijn ongewijzigd. Samen spelen: lokaal per speler, niets over het net.
 - Kaart: de naamkaart bij een nieuwe streek staat nu onder in beeld in plaats van boven, waar hij markers en streeknamen afdekte. Samen spelen: lokaal per speler, alleen beeld.
 - Even pinnen: de aanhanger met de pinautomaat achter de bestelbus is nu ook in Samen spelen te zien. Samen spelen: de bus en de missie zijn van de opener; de opener stuurt de plek van de aanhanger mee (alleen beeld), een gast ziet hem rijden en ziet hem verdwijnen als de missie eindigt; voortgang en beloning blijven per speler.
 - Voorbijgangers die net verschijnen of verdwijnen blijven in een verhaalfilm met pauze niet meer halfdoorzichtig staan: het in- en uitfaden loopt op de echte tijd. Samen spelen: lokaal, alleen beeld.
