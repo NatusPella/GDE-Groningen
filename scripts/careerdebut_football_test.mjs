@@ -29,7 +29,7 @@ const words = (s) => s.trim().split(/\s+/).length;
 t('de regels: een korte scène, Nederlands, zonder echte merken en met alle vier de sprekers', () => {
   assert.ok(I.INVAL_LINES.length >= 20 && I.INVAL_LINES.length <= 40, String(I.INVAL_LINES.length));
   const tl = I.invalTimeline();
-  assert.ok(tl.total >= 45 && tl.total <= 110, `leestijd ${tl.total}`);
+  assert.ok(tl.total >= 45 && tl.total <= 120, `leestijd ${tl.total}`); // 120 (was 110): V1.3 kreeg 29-11 twee regels bij ("regelaar achter de spits", +4 s)
   for (const [who, text, o] of I.INVAL_LINES) {
     assert.ok(Object.prototype.hasOwnProperty.call(I.INVAL_SPEAKER_NAME, who), who);
     assert.ok(text.length >= 3 && text.length <= 110 && words(text) <= 18, text);
