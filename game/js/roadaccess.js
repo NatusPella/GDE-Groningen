@@ -10,6 +10,7 @@ import { hoofdspeler } from './players.js';
 // motor_vehicle=no, bus only, private) come with the province tiles (F0/F1).
 
 import { ACC } from './navgraph.js';
+import { isRoadClosed } from './roadclosures.js';
 
 export const MODES = ['lopen', 'fiets', 'auto', 'boot', 'ov', 'lucht'];
 export const MODE_LABEL = { lopen: 'Lopen', fiets: 'Fiets', auto: 'Auto', boot: 'Boot', ov: 'OV', lucht: 'Lucht' };
@@ -41,6 +42,8 @@ export const ACC_BIT = { lopen: ACC.FOOT, fiets: ACC.BIKE, auto: ACC.CAR };
 // true: the road is for this mode; false: "niet voor jou"; null: no roads in this mode.
 export function roadAllowed(road, mode) {
   if (!road) return null;
+  // dichtgezet (roadclosures.js, #1049): niet voor auto's en fietsen; lopen mag altijd langs de afzetting
+  if ((mode === 'auto' || mode === 'fiets') && isRoadClosed(road)) return false;
   if (typeof road.acc === 'number' && ACC_BIT[mode]) return (road.acc & ACC_BIT[mode]) !== 0;
   const t = road.type || '';
   if (mode === 'lopen') return !NO_FOOT.has(t);
@@ -105,6 +108,7 @@ export function oneWayFor(road, mode) {
 // car or bike on a footway or steps). null: nothing wrong.
 export function offenceOf(road, mode) {
   if (!road || roadAllowed(road, mode) !== false) return null;
+  if (isRoadClosed(road)) return null; // een afzetting houdt je tegen, het is geen overtreding
   if (mode === 'auto') return road.cat === 'cycle' || road.type === 'cycleway' ? 'fietspad' : 'voetpad';
   return NO_FOOT.has(road.type || '') ? 'snelweg' : 'voetpad';
 }

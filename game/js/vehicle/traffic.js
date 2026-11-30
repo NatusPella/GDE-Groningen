@@ -19,6 +19,7 @@ import { motorRoadAllowed } from '../motortraffic.js';
 import { vehiclesNear } from '../vehicleindex.js';
 import { consumePathBudget } from '../pathbudget.js';
 import { roadFitsBody } from './roadfit.js';
+import { isRoadClosed } from '../roadclosures.js';
 
 // Wat dit blok uit vehicle.js nodig heeft, komt van buiten: vehicle.js geeft het hier bij het laden
 // door met setTrafficHost. Zo importeert deze module niets terug en blijft de modulecyclus op 0.
@@ -225,6 +226,7 @@ function isJunction(map, road, i) {
 
 export function canUseRoad(v, r, map = fitMap) {
   if (r.cat === 'foot') return false;
+  if (isRoadClosed(r)) return false; // dichtgezet (roadclosures.js, #1049): ook voor fietsen en scooters
   const small = v.isBike || v.isScooter;
   if (r.cat === 'cycle' && !small) return false;
   if (v.isMotor && !motorRoadAllowed(v.model, r)) return false; // brommers and motors keep off the fietspad

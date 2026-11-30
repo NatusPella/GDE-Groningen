@@ -29,10 +29,12 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 56 systemen: 52 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 49 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 57 systemen: 53 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 49 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
+| **Verkeer en reizen** | | | | | | | |
+| Dichtgezette wegen | wereld (wie het spel opende) | Precies hetzelfde: de lijst (roadclosuresdata.js) en de afzettingen zijn wereldgeometrie die elke speler zelf uit de tegels opbouwt; er gaat geen bericht over het netwerk. | Geen. | Niets te herstellen: de lijst is vast en staat niet in een save. Een gast die later aansluit ziet dezelfde afzettingen zodra de tegel geladen is. | nee | `roadclosures_test` | OK |
 | **Verhaal** | | | | | | | |
 | Verhaalmissies en opdrachtstand | wereld (wie het spel opende) | Meedoen? (J of N); wie J zegt loopt mee, anderen kijken. Stappen met rekwisieten bij de host zijn deels. | Volledige beloning en eigen verhaalstap per speler (coopbeloning, coopverhaal, #429). | Valt weg: niets verloren, geen beloning. Later aansluiten: geen late instap bij race of timer. Hostwissel laat de opdrachtstand staan (#439). | ja: 2 (missionstory 2) | `coopmissie_test`, `coopverhaal_test`, `coopmissie_motor_test`, `coopmissie_audit_test`, `chaserlook_test` | OK |
 | Cutscenes en filmpjes | wereld (wie het spel opende) | Scenes met een scriptbeschrijving gaan als data naar de gast en spelen lokaal na; host-only momenten krijgen een regel tekst. | Geen; wel eigen verhaalstap via de opdracht. | Wie later aansluit mist alleen de lopende scene; overslaan door de gast is lokaal. | nee | `cutgast_test`, `coopcut_test` | OK |

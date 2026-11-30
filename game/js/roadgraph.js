@@ -24,6 +24,8 @@
 // kind: 1 motorway, 2 link, 3 primary/trunk, 4 secondary, 5 tertiary,
 // 6 unclassified, 7 residential / living street.
 
+import { isPtsClosed } from './roadclosures.js';
+
 export const KIND_OF_TYPE = {
   motorway: 1, motorway_link: 2, trunk: 3, trunk_link: 2, primary: 3, primary_link: 2, secondary: 4, secondary_link: 2,
   tertiary: 5, tertiary_link: 2, unclassified: 6, residential: 7, living_street: 7,
@@ -229,6 +231,8 @@ export function roadNetReady() {
 
 // Builds the graph from the decoded rows (once; a new set replaces it).
 export function setRoadNet(roads) {
+  // dichtgezette wegen (roadclosures.js, #1049) staan niet in het routeernet
+  if (roads && roads.length) roads = roads.filter((r) => !isPtsClosed(r.pts));
   if (!roads || !roads.length) { G = null; ROWS = null; return false; }
   ROWS = roads;
   build(roads);
