@@ -1,12 +1,12 @@
 # Muziek: wat is gekoppeld en wat de eigenaar nog moet leveren
 
-Stand: 20 november 2026 (#986, #988). Naslag; de regels staan in [MUZIEK.md](MUZIEK.md) en `.specs-fire/standards/mechanica.md`. Het spel krijgt geen muziek of stings die door Claude zijn gemaakt (besluit 18-10, #66); de eigenaar levert tracks uit Gemini.
+Stand: 20 november 2026 (#986, #988). Naslag; de regels staan in [MUZIEK.md](MUZIEK.md) en `.specs-fire/standards/mechanica.md`. Het spel krijgt geen muziek of stings die door Claude zijn gemaakt (besluit 18-10, #66); de eigenaar levert tracks uit Gemini (sinds 30-11 ook uit Google Flow Music, zie MUZIEK-FLOW-30-11.md).
 
 ## Gekoppeld (gecontroleerd op 20-11)
 
 - **Radio (G-Music):** alle 34 mp3's in `game/audio/gmusic/` staan in `manifest.json`, en elke regel in het manifest heeft een bestand. Vier radiojingles (`jingles/`: `hoge_wanted`, `nummerovergang`, `rij_knipoog`, `station_id`) zijn gekoppeld.
 - **Scenario-loops:** alle 18 mp3's in `game/audio/scenario/` staan in `SCENARIO_TRACKS`, de achtervolgings- en racelijst van `game/js/audio/scenario.js` of (de drie missiesferen `missie_komisch`, `missie_sluipen` en `missie_feest`) in `BESCHIKBARE_SFEREN` van `game/js/missiesfeer.js`, ook `pvp_arena_loop` (PvP-arena, #454). De rij "PvP-arena: de radio" in de tabel "Nog te maken" van MUZIEK.md is daarmee achterhaald.
-- **Titelnummer:** `game/audio/theme/miles_past_the_city_square.mp3` (theme.js, trailer.js, de openingsmontage).
+- **Titelnummer:** `game/audio/theme/moi_grunn_thema.mp3` (theme.js, trailer.js, de openingsmontage).
 - **Stings en missiegeluiden:** procedureel in code (`game/js/stings.js`, `game/js/sfx/missiebank.js`, `sfx/stingen.js`), besluit 24-10: geen opnames. Dus er ligt niets om te koppelen.
 
 Er is geen ongekoppeld bestand in de repo. Er is daarom in deze ronde niets nieuws gekoppeld en niets gemaakt.

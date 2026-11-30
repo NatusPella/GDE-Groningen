@@ -1,5 +1,7 @@
 # Metalradio: Veenvuur FM (22-11)
 
+> **Bijgewerkt 30-11:** de status "Binnenkort" bestaat niet meer (besluit eigenaar): een zender met minder dan zes nummers is er niet en staat niet in de lijst. Veenvuur FM heeft sinds 30-11 acht metalnummers (Groninger Storm, twee versies, uit Flow Music erbij) en Radio Noordkust is open met zeven kustnummers. Zie [MUZIEK-FLOW-30-11.md](MUZIEK-FLOW-30-11.md).
+
 Stand: 22 november 2026, branch `radio-metal-22-11`. Besluit eigenaar: er komt een metalradiostation. Alle namen, teksten en nummers zijn nieuw en verzonnen (ADR 0046, constitution 1 tot 4): geen echte zender, band, merk of persoon, geen echt liedje. Plaatsen zijn echt. Altijd zomer, geen leed.
 
 ## De zender

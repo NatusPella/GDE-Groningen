@@ -35,7 +35,7 @@ Het acties-wiel opent met Overzicht 0,4 s vasthouden (of met een tik als de tiks
 | Vorige zender | Alt + N | Naar de vorige |
 | Zenders kiezen | (opent het zenderwiel) | De lijst met alle zenders |
 
-**Het zenderwiel** is een lijst (DS3): elke zender met een icoontje en zijn naam, de DJ eronder, de huidige gemarkeerd met een punt en dikgedrukt, een geheime zender die je nog niet vond staat er niet in, een zender die nog te weinig nummers heeft staat er grijs met Binnenkort en is niet te kiezen (de D-pad en de stick slaan hem over, een klik doet niets). De laatste rij is Radio uit. Het wiel opent op de huidige zender. D-pad en linkerstick kiezen (de stick één rij per duw, bij vasthouden herhaalt hij), A bevestigt, B, Menu of Overzicht sluit zonder te kiezen. Een gekozen zender zet de radio aan, onthoudt zijn keuze per voertuigsoort en toont de melding (zender en DJ, titel en artiest) zoals bij het instappen.
+**Het zenderwiel** is een lijst (DS3): elke zender met een icoontje en zijn naam, de DJ eronder, de huidige gemarkeerd met een punt en dikgedrukt, een geheime zender die je nog niet vond staat er niet in, een zender met te weinig nummers bestaat niet en staat er ook niet (30-11: geen Binnenkort; de lijst komt uit `listChannels`, alleen echt te kiezen zenders). De laatste rij is Radio uit. Het wiel opent op de huidige zender. D-pad en linkerstick kiezen (de stick één rij per duw, bij vasthouden herhaalt hij), A bevestigt, B, Menu of Overzicht sluit zonder te kiezen. Een gekozen zender zet de radio aan, onthoudt zijn keuze per voertuigsoort en toont de melding (zender en DJ, titel en artiest) zoals bij het instappen.
 
 ### Welke knop, per situatie
 

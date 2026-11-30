@@ -8,6 +8,8 @@
 De sha256 is die van het bronbestand (de preview van Freesound) zoals opgehaald, afgekapt tot 16 tekens; "niet bewaard" betekent dat de bron van een eerdere ronde niet meer lokaal staat.
 Bewerking: knippen, filters, niveau en lussen met de masteringscripts in `scripts/audio/`; het bestand in de repo is altijd mono ogg.
 
+Muziek (G-Music, themesong, menumuziek, trailermuziek): sinds 30-11 staan er stukken uit Google Flow Music in `game/audio/` (Moi Grunn als themesong `theme/moi_grunn_thema.mp3`, de naadloze menu-loop `scenario/menu_loop.mp3`, `trailer/trailer_gameplay.mp3` en acht radionummers: Hete Eierbal Polka (2), Eierbal Express, Er gaat niks boven (feestversie), Tegenwind (2), Groninger Storm (2)). Bron: Google Flow Music, door de eigenaar zelf gemaakt en aangeleverd (30-11); herkomst, bewerking en niveau per bestand in docs/MUZIEK-FLOW-30-11.md.
+
 | Bestand (game/audio/sfx/) | Bron-id | Titel | Auteur | Licentie | Bewerking | sha256 bron | Datum |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `alarm_loeit.ogg` | [563284](https://freesound.org/people/syntheffects/sounds/563284/) | House fire or burglar alarm with ending | syntheffects | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ffmpeg en eigen script: knippen, hoogdoorlaat 200 Hz, laagdoorlaat 10 kHz, mono 44,1 kHz, stilte aan begin en eind weg, fade-in en cosinus-fade-uit, niveau RMS -22 dB, ogg (Vorbis q2) | `0068f73aae7a18f1…` | 2026-11-20 |

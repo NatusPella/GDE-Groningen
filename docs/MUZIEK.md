@@ -2,7 +2,7 @@
 
 > **Naslag.** De regels staan in de canonieke spec [`.specs-fire/standards/mechanica.md`](../.specs-fire/standards/mechanica.md); dit document is uitleg en geschiedenis. Bij verschil wint de spec (en bij twijfel `AGENTS.md`).
 
-Bijgewerkt: 7 november 2026 (0.58.0). De tellingen komen uit docs/LICENTIES.md en de mappen `game/audio/`: 46 G-Music-nummers, 15 scenario-loops en 1 titelnummer. De eigenaar
+Bijgewerkt: 30 november 2026 (Flow Music: themesong, menumuziek, trailermuziek en acht radionummers, zie [MUZIEK-FLOW-30-11.md](MUZIEK-FLOW-30-11.md); eerder 7 november, 0.58.0). De tellingen komen uit docs/LICENTIES.md en de mappen `game/audio/`: 60 G-Music-nummers, 24 scenario-loops en 1 titelnummer. De eigenaar
 vindt dat de muziek te vaak hetzelfde is. Dit document zegt wat er nu draait
 en welke nummers erbij kunnen. Elk voorstel heeft een stijlomschrijving die
 je als prompt in Google Gemini kunt plakken, een aantal en het programmablok
@@ -53,7 +53,7 @@ tussen elk nummer een van drie jingles, dus die hoorde je elke paar minuten.
 - Elk programmablok draait uit zijn eigen pool (`stations` in
   `manifest.json`). Een pool met minder dan 6 eigen nummers leent de rest,
   maar draait die minder vaak.
-- Sinds 21-11 kan de speler een andere zender kiezen (Nachtstreek, Wierde Radio, de geheime Ruisradio): elke zender draait uit een eigen pool op stijl, zonder lenen, en een zender met minder dan 6 nummers is "Binnenkort". Zie [RADIOZENDERS-21-11.md](RADIOZENDERS-21-11.md) en ADR 0046.
+- Sinds 21-11 kan de speler een andere zender kiezen (Nachtstreek, Wierde Radio, de geheime Ruisradio): elke zender draait uit een eigen pool op stijl, zonder lenen, en een zender met minder dan 6 nummers bestaat niet (sinds 30-11 niet meer als "Binnenkort" in de lijst). Zie [RADIOZENDERS-21-11.md](RADIOZENDERS-21-11.md) en ADR 0046.
 
 Het echte probleem is het aantal nummers. Het doel voor 1.0, per
 programmablok:
@@ -296,3 +296,7 @@ per sting, 2 tot 4 s, zomers, Hollandse arcade-sfeer.
 - `halte`: *three soft descending bus-stop chime notes, 2.5 s.*
 Ook de andere procedurele geluiden zonder opname (`notify`, `prestatie`, `achievement`, de golfgeluiden, padel, radiojingles)
 kunnen later een echte versie krijgen; zie `scripts/audio/render_previews.mjs` voor de lijst die nu te beluisteren is.
+
+## Flow Music (30-11)
+
+Acht radionummers, de themesong, de menu-loop en de trailermuziek komen uit Google Flow Music (door de eigenaar zelf gemaakt en aangeleverd, 30-11). Radio: Hete Eierbal Polka en de tweede versie (Wierde Radio en G-Music), Eierbal Express en Er gaat niks boven, feestversie (Tokkie Beats en G-Music overdag), Tegenwind en de tweede versie (Nachtjazz Radio, Nachtstreek en G-Music `night`), Groninger Storm en de tweede versie (Veenvuur FM). Alles per bestand, met niveau en zender: [MUZIEK-FLOW-30-11.md](MUZIEK-FLOW-30-11.md). Het oude besluit "geen AI-score" geldt niet voor deze stukken: de eigenaar maakte ze zelf.

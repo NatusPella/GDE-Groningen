@@ -118,6 +118,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [MISSIEBALANS.md](<MISSIEBALANS.md>) | Branch-aware missiecurve, uitschieters en de ontwerpregel voor lange/korte missies (#829). |
 | [MULTIPLAYER-VISIE.md](<MULTIPLAYER-VISIE.md>) | De visie van de eigenaar (besluiten van 23-10, 24-10 en 6-11), op één plek. In gesprekken zeggen we multipl… |
 | [MUZIEK.md](<MUZIEK.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/mechanica.md`](../.specs-fire/standard… |
+| [MUZIEK-FLOW-30-11.md](<MUZIEK-FLOW-30-11.md>) | Muziek uit Google Flow Music (30-11): nieuwe themesong, naadloze menu-loop, trailermuziek en acht radionummers, per zender, met niveaumeting en repo-groei; niets beluisterd. Geen Binnenkort-zenders meer. |
 | [MUZIEK-GEBRUIK-20-11.md](<MUZIEK-GEBRUIK-20-11.md>) | Alle muziekbestanden van de eigenaar en waar ze in het spel spelen (20-11). |
 | [MUZIEK-VOETBAL-22-11.md](<MUZIEK-VOETBAL-22-11.md>) | Voetbalmuziek (22-11): de set, teksten en stijlprompts, wat gemaakt is en wat alleen als prompt klaarstaat, en hoe de fasekeuze werkt. |
 | [MUZIEK-TE-VRAGEN.md](<MUZIEK-TE-VRAGEN.md>) | Wat aan muziek gekoppeld is (alles) en wat de eigenaar nog moet leveren; uitkomst van de audiograafcontrole (#986, #988). |

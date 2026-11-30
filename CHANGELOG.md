@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuwe themesong, menumuziek en acht radionummers: de themesong is Moi Grunn (stoere instrumentale versie), het menu heeft een naadloze ambient-lus, en de radio krijgt de Hete Eierbal Polka, Eierbal Express, Er gaat niks boven (feestversie), Tegenwind en Groninger Storm (elk met een tweede versie waar die er is). Tokkie Beats, Wierde Radio, Nachtjazz Radio, Nachtstreek en Veenvuur FM hebben er nummers bij, en Radio Noordkust is nu open. Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.
+- Radio: geen zenders meer met Binnenkort. Een zender met te weinig nummers bestaat niet en staat niet in de lijst; de rest is te kiezen. Samen spelen: lokaal per speler.
 - Doelbalk: zes doelen van de verdieping (de polder bij Beppe, padel, studiebalie, Kamerkoning, deurpraatjes, de avond ervoor) zijn nu één zin zonder dubbele punt. Samen spelen: lokaal per speler, alleen tekst.
 - Inval bij De Hoekers: het clubhuis heeft er twee regels bij ("regelaar achter de spits", al ingesproken), dus scène en script zijn gelijk. Samen spelen: de scène is van wie het spel opende, de terugblik voor een gast blijft hetzelfde.
 - Geluid: de koe bij Ypie loeit nu echt (het geluid had een verkeerde naam). Beeld: de kaart in de hand van een personage raakt de heup niet meer, en de raamlijst van de zolder in de openingsfilm komt uit de gedeelde propbouwer. Samen spelen: lokaal per speler.

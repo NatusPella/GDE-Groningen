@@ -90,7 +90,7 @@ C36 is de loop van het safehouse-menu en de fotomodus; wie door zijn huis loopt 
 |---|---|---|---|---|---|---|---|---|---|
 | C38 | eindkaart: het einde van het verhaal | rustig terugkijken | 80 bpm | piano, strijkers | 2 min | nee | De Fietstunnels / Elfde Verdieping (slotversie) | te koppelen | theme |
 | C39 | eindkaart: wat er daarna gebeurt (epiloogkaarten) | luchtig, grappig | 100 bpm | ukelele, xylofoon | 2 min | ja | Het Nawoord / En Toen Was Het Zomer | ontbreekt | - |
-| C40 | credits | warm, meezingbaar | 96 bpm | titelthema, instrumentaal | 3 min | nee | Kees Zonnebloem Orkest / Moi Grunn (titelthema) | te koppelen | theme |
+| C40 | credits | warm, meezingbaar | 96 bpm | titelthema, instrumentaal | 3 min | nee | Kees Zonnebloem Orkest / Moi Grunn (titelthema; Flow Music take 4, 30-11) | te koppelen | theme |
 
 ## Activiteiten, voertuigen en wedstrijden
 
@@ -139,7 +139,7 @@ Er zijn sinds 21-11 vier zenders te kiezen (zie [RADIOZENDERS-21-11.md](../RADIO
 | C67 | Radio Proat (tweede zender, plan) | praatprogramma, regionaal | n.v.t. | DJ-stem, jingle | n.v.t. | nee | Radio Proat / Proat Mit Poat | ontbreekt | - |
 | C68 | Radio Noordkust (derde zender, plan) | kustpop, wadwind | 100 bpm | gitaar, wind | 3 min | nee | Radio Noordkust / Zunneschien en Zandkorrels | ontbreekt | - |
 
-C67 is een plan (Radio Proat is Geesjes praatprogramma op G-Music, geen aparte zender). C68 heeft een zender in de code (Radio Noordkust, DJ Wadwind Wil) die als "Binnenkort" in de lijst staat tot er zes kustnummers zijn; er is nog geen kustmuziek en geen stemmenlijst. Een nieuwe zender betekent een eigen `PROGRAMMES`-pool en een DJ-stem in de stemmenlijst, dus een besluit voor de coördinator en geen losse koppeling.
+C67 is een plan (Radio Proat is Geesjes praatprogramma op G-Music, geen aparte zender). C68 heeft een zender in de code (Radio Noordkust, DJ Wadwind Wil) die sinds 30-11 open is (zeven kustnummers, onder meer Tegenwind uit Flow Music; geen "Binnenkort" meer); er is nog geen stemmenlijst. Een nieuwe zender betekent een eigen `PROGRAMMES`-pool en een DJ-stem in de stemmenlijst, dus een besluit voor de coördinator en geen losse koppeling.
 
 ## Wat de eigenaar nog moet leveren
 

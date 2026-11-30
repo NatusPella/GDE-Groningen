@@ -1,5 +1,7 @@
 # Muziekronde Radio Noordkust en Nachtjazz Radio (22-11)
 
+> **Bijgewerkt 30-11:** de status "Binnenkort" bestaat niet meer (besluit eigenaar): een zender met minder dan zes nummers is er niet en staat niet in de lijst. Veenvuur FM heeft sinds 30-11 acht metalnummers (Groninger Storm, twee versies, uit Flow Music erbij) en Radio Noordkust is open met zeven kustnummers. Zie [MUZIEK-FLOW-30-11.md](MUZIEK-FLOW-30-11.md).
+
 Stand: 22 november 2026, branch `muziek-noordkust-22-11`. Besluit eigenaar: Radio Noordkust (nu "Binnenkort") moet live kunnen, en Nachtjazz Radio krijgt eigen rustige nummers. Alle teksten zijn nieuw geschreven, verzonnen en origineel; plaatsen zijn echt, namen van bands en personen niet. Altijd zomer, geen leed, geen gaswinning.
 
 ## Stand

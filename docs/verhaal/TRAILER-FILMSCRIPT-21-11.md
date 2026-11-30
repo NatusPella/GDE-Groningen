@@ -2,7 +2,7 @@
 
 De filmcut `ontdek` van 75 s (data: `PLAN.ontdek` in [game/js/trailerplan.js](../../game/js/trailerplan.js); test: `scripts/trailerplan_test.mjs` en `scripts/trailerfilm_test.mjs`). Hij verkoopt het **nieuwe verhaal zonder spoilers**: twee net afgestudeerde vrienden zonder plan, een stad in de zomer, een Fries in een blauw colbert, een man met duiven. **De snackwagen komt er niet in voor** (canon 21-11: hij is een late verhaaltwist en geen marketingbelofte; de validator verbiedt de woorden frietwagen, snackwagen en standplaats in beeldtekst). Slogan: **Ontdek jezelf in Grunn.** (zonder "met vette snacks"). Oudere cuts (`teaser`, `hoofd`) dragen nu dezelfde slogan en dezelfde tekstkaart.
 
-Formaat: slugline, actieregels, geluid, kaarten. Opnemen: `node scripts/record_trailer.mjs --run --cut=ontdek --res=1080p` (headless, desktop-opnamemodus met vaste stap 1/60 s; de coördinator doet dat bij de grote sweep; de opname staat buiten de repo). Muziek: het eigen thema (`audio/theme/miles_past_the_city_square.mp3`); een nieuwe cue-lijst voor een latere muziekronde staat onderaan.
+Formaat: slugline, actieregels, geluid, kaarten. Opnemen: `node scripts/record_trailer.mjs --run --cut=ontdek --res=1080p` (headless, desktop-opnamemodus met vaste stap 1/60 s; de coördinator doet dat bij de grote sweep; de opname staat buiten de repo). Muziek: het eigen thema (`audio/theme/moi_grunn_thema.mp3`); een nieuwe cue-lijst voor een latere muziekronde staat onderaan.
 
 ## Ritme (AAA-trailer)
 

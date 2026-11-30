@@ -13,7 +13,7 @@ Er was één zender, G-Music, met vier programma's naar de speltijd. De eigenaar
 
 1. **Een zender is data** (`game/js/radiochannels.js`, puur): naam, DJ, ident (een korte tekstjingle met de zachte mompelstem en een ondertitel; geen nieuwe opname), pool, minimale poolgrootte, programma en eventueel een ontgrendeling.
 2. **De pool komt uit het bestaande manifest** op stijl (`STYLES` per bestandsnaam: hiphop, pop, volks, ballad, spook, kust) of op wat het manifest zelf bij een zender zet (`stations`). Het manifest en de bestanden blijven zoals ze zijn.
-3. **Te kleine pool: geen zender.** Onder `minPool` (6, gelijk aan `MIN_POOL`) staat een zender als "Binnenkort" in de lijst en is hij niet te kiezen; een geheime zender staat er niet tot hij gevonden is. Een eigen zender leent nooit nummers van een andere (anders is het de oude pool met een nieuwe naam).
+3. **Te kleine pool: geen zender.** Onder `minPool` (6, gelijk aan `MIN_POOL`) bestaat een zender niet: hij staat nergens in de lijst, is niet te kiezen en zit niet in de rotatie (gewijzigd 30-11, besluit eigenaar: geen "Binnenkort"; status `closed`, `listChannels` geeft alleen open zenders); een geheime zender staat er niet tot hij gevonden is. Een eigen zender leent nooit nummers van een andere (anders is het de oude pool met een nieuwe naam).
 4. **Anti-herhaling op drie lagen:** één geschiedenis voor alle zenders samen (`gde-radio-history`, blijft bewaard), zodat wisselen van zender niet het nummer geeft dat net speelde; een venster van 60% van de pool (nooit de hele pool, nooit het laatste nummer); en een minutenregel per zender (`minMinutes`) die alleen telt zolang er iets anders over is, zodat een kleine pool nooit leegloopt.
 5. **G-Music blijft de standaard en volgt het dagprogramma** (ochtend, dag, avond, nacht). Een andere zender heeft één eigen programma, dag en nacht.
 6. **De geheime zender (Ruisradio 108,7) hangt aan een bestaand geheimpje** (`ufo` in `geheimen.js`, in de save), geen nieuwe vlag en geen nieuw opslagveld. Een nieuw apparaat met een save die het al heeft, krijgt de melding één keer.
@@ -31,6 +31,6 @@ Er was één zender, G-Music, met vier programma's naar de speltijd. De eigenaar
 
 ## Gevolgen
 
-- Een nieuw nummer in het manifest zonder regel in `STYLES` blijft alleen op G-Music; een nieuwe stijlregel vergroot een pool en kan een zender van "Binnenkort" naar open brengen. De test `scripts/radiochannels_test.mjs` bewaakt dat elke stijlregel een nummer heeft en dat elke open pool groot genoeg is.
-- Radio Noordkust (C68) staat als "Binnenkort" tot er zes kustnummers zijn; dat is een besluit van de eigenaar over nieuwe muziek, geen codewerk.
+- Een nieuw nummer in het manifest zonder regel in `STYLES` blijft alleen op G-Music; een nieuwe stijlregel vergroot een pool en kan een zender van dicht naar open brengen. De test `scripts/radiochannels_test.mjs` bewaakt dat elke stijlregel een nummer heeft en dat elke open pool groot genoeg is.
+- Radio Noordkust (C68) is sinds 30-11 open: de stijl `kust` staat nu ook bij Tegenwind (twee versies), Brugwachter wacht niet en Zon op de gracht, samen 7 nummers.
 - De Samen-koppeling van de voertuigzender (wie hoort wat) is puur ontworpen en getest; het bericht dat de keuze van de bestuurder naar de passagiers brengt is nog niet gebouwd (zie het doc).

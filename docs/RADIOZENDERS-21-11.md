@@ -9,13 +9,13 @@ Tot nu toe was er één zender, G-Music. De speler kan nu kiezen uit zenders met
 | Zender | DJ | Pool | Programma | Te kiezen |
 |---|---|---|---|---|
 | G-Music | Geesje | alle nummers | volgt de speltijd: ochtend, dag, avond, nacht (zoals voorheen) | altijd |
-| Nachtstreek | Rikus | ballads (12): rustig, voor de avond | één programma, dag en nacht: Rikus en de oude-radiofilter | altijd |
-| Nachtjazz Radio | Meneer Fluweel | rustig (6): de zachtste ballads zonder spookgeluid, uit dezelfde nummers als Nachtstreek | één programma: DJ, weer | altijd (tot er echte jazz of klassiek is: dan eigen stijl `jazz`) |
-| Wierde Radio | Boer Harm | volks (11): de streek, het erf, de klompen | één programma: DJ, weer, koeien | altijd |
-| Tokkie Beats | DJ Bonkie | hiphop en dance (11) | één programma: DJ, nieuwsfragment | altijd |
+| Nachtstreek | Rikus | ballads (12, plus Tegenwind sinds 30-11): rustig, voor de avond | één programma, dag en nacht: Rikus en de oude-radiofilter | altijd |
+| Nachtjazz Radio | Meneer Fluweel | rustig (8): de zachtste ballads zonder spookgeluid, uit dezelfde nummers als Nachtstreek, plus Tegenwind (twee versies, deep house, 30-11) | één programma: DJ, weer | altijd (tot er echte jazz of klassiek is: dan eigen stijl `jazz`) |
+| Wierde Radio | Boer Harm | volks (15): de streek, het erf, de klompen, plus de Hete Eierbal Polka (twee versies, 30-11) | één programma: DJ, weer, koeien | altijd |
+| Tokkie Beats | DJ Bonkie | hiphop en dance (15), plus Eierbal Express en Er gaat niks boven (feestversie, happy hardcore, 30-11) | één programma: DJ, nieuwsfragment | altijd |
 | Ruisradio 108,7 | Meneer Ruis | spook (6): de nachtelijke nummers | één programma: DJ-regels in de ruis | pas na het geheimpje `ufo` (de lichtjes boven Zernike) |
-| Veenvuur FM | Zware Dieuwke | metal (6, station `veenvuur`, nooit op G-Music) | één programma: DJ, fragment, DJ | altijd zodra er zes metalnummers zijn (nu 6; zichtbaar vanaf de start, "Binnenkort" bij minder), zie [MUZIEK-METAL-22-11.md](MUZIEK-METAL-22-11.md) |
-| Radio Noordkust | Wadwind Wil | kust (2 van de 6 nodig) | gepland | "Binnenkort" tot er zes kustnummers zijn (C68 in de muzieklijst) |
+| Veenvuur FM | Zware Dieuwke | metal (8, station `veenvuur`, nooit op G-Music), met Groninger Storm (twee versies, 30-11) | één programma: DJ, fragment, DJ | alleen zolang er zes metalnummers zijn (nu 8); bij minder bestaat de zender niet, zie [MUZIEK-METAL-22-11.md](MUZIEK-METAL-22-11.md) |
+| Radio Noordkust | Wadwind Wil | kust (7): Laagwater om middernacht, Zunneschien op 't wad, Hooge lucht, Brugwachter wacht niet, Zon op de gracht en Tegenwind (twee versies, 30-11) | één programma: DJ, weer | altijd (sinds 30-11 open; C68 in de muzieklijst) |
 
 Alle namen zijn verzonnen. De DJ-regels (`lines` in `radiochannels.js`) zijn tekst met de zachte mompelstem en een ondertitel, zoals de reclames; er is geen nieuwe opname bij. De praatsoorten van G-Music (nieuws, verkeer, weer, koeien) blijven bij G-Music; een andere zender gebruikt alleen de soorten die in zijn programma staan.
 
@@ -23,7 +23,7 @@ Alle namen zijn verzonnen. De DJ-regels (`lines` in `radiochannels.js`) zijn tek
 
 `manifest.json` blijft zoals hij is. Een nummer hoort bij een zender via `STYLES` (bestandsnaam zonder `.mp3` naar stijlen: hiphop, dance, pop, volks, ballad, spook, kust), afgeleid van de stijlprompts in `verhaal/MUZIEK-LYRICS-21-11.md` en de acts. Een nummer mag meer stijlen hebben ("Letste bus noar nargens" is ballad en volks). Een nieuw nummer zonder regel blijft op G-Music. De test eist dat elke regel een nummer uit het manifest noemt.
 
-Een zender met minder dan `minPool` (6) nummers is er niet: "Binnenkort" in de lijst (niet te kiezen), en nooit aangevuld met nummers van een andere zender. Een geheime zender staat pas in de lijst als hij gevonden is. Een bewaarde keuze die niet (meer) open is, wordt G-Music.
+Een zender met minder dan `minPool` (6) nummers is er niet (30-11, besluit eigenaar: geen "Binnenkort"; de zender staat nergens in de lijst, is niet te kiezen en zit niet in de rotatie), en nooit aangevuld met nummers van een andere zender. Een geheime zender staat pas in de lijst als hij gevonden is. Een bewaarde keuze die niet (meer) open is, wordt G-Music.
 
 ## Anti-herhaling
 
@@ -44,8 +44,8 @@ De radio bestaat ook buiten het voertuig (de wereldradio: de laatste keuze in de
 | Sportwagen, suv, taxi (`luxe`) | Nachtjazz Radio, dan Nachtstreek | G-Music | Nachtjazz Radio |
 | Fatbike, step, brommer, motor, opgevoerde auto, go-kart (`tokkie`) | Tokkie Beats | G-Music | Tokkie Beats |
 | Bus, midibus, trein, tram (`ov`) | G-Music | G-Music | G-Music |
-| Vrachtwagen, bestelbus, kluiswagen (`zwaar`) | Veenvuur FM | de wereldradio blijft (geen G-Music) | Veenvuur FM (de wereldradio als hij Binnenkort is) |
-| Boot, zeilboot, rondvaartboot (`boot`) | Radio Noordkust, dan Nachtstreek | G-Music | Nachtstreek (Noordkust is Binnenkort: te weinig kustnummers) |
+| Vrachtwagen, bestelbus, kluiswagen (`zwaar`) | Veenvuur FM | de wereldradio blijft (geen G-Music) | Veenvuur FM (de wereldradio als hij er niet is) |
+| Boot, zeilboot, rondvaartboot (`boot`) | Radio Noordkust (sinds 30-11 open), dan Nachtstreek | G-Music | Nachtstreek (alleen als Noordkust er niet is) |
 | Helikopter, vliegtuig (`lucht`) | G-Music | G-Music | G-Music |
 | Politie, ambulance, politiepaard (`dienst`) | geen eigen zender: de wereldradio blijft | n.v.t. | de wereldradio, zoals voorheen |
 | Gewone auto, bestelbus, vrachtwagen, snackwagen (`auto`) | geen eigen zender: de wereldradio blijft | n.v.t. | de wereldradio |
@@ -54,7 +54,7 @@ De radio bestaat ook buiten het voertuig (de wereldradio: de laatste keuze in de
 Regels:
 
 1. **Eigen keuze wint.** Kies je in een voertuig zelf een zender, dan onthoudt het spel dat per voertuigsoort (`radioVehicle` in `gde-settings`, niet in de save; een oud bestand zonder het veld wordt leeg, elke soort valt dan terug op de tabel). Een onthouden zender die niet (meer) te kiezen is, telt niet.
-2. **Alleen wat er is.** De tabel kiest alleen uit de open zenders (genoeg nummers, `minPool`); een geheime zender alleen na het geheimpje `ufo`; een Binnenkort-zender nooit. Alles wat de speler ziet is dus een zender die hij ook in de lijst heeft.
+2. **Alleen wat er is.** De tabel kiest alleen uit de open zenders (genoeg nummers, `minPool`); een geheime zender alleen na het geheimpje `ufo`; een zender die er niet is nooit. Alles wat de speler ziet is dus een zender die hij ook in de lijst heeft.
 3. **Buiten blijft buiten.** Een zender die het voertuig koos wordt nooit als wereldkeuze bewaard; bij het uitstappen komt de laatste keuze in de wereld terug (is die niet meer open: G-Music). Stond de radio uit, dan blijft hij uit bij in- en uitstappen.
 4. **Politie en ambulance:** de bestaande regels blijven; er is geen aparte stilte of zender bij gebouwd. Wil de eigenaar daar stilte, dan is dat een eigen besluit (een regel `silent` in de tabel).
 5. **Nachtjazz Radio is een voorlopige zender.** Er zijn nog geen echte jazz- of klassieke nummers. De zender draait de zachtste ballads van Nachtstreek (stijltag `rustig`, 6 nummers: Suikerbuiken in de nacht, Oosterpark is m'n droom, Kleur in de Wind, Goud in de Nacht, Zilverglans op het Asfalt, Letste bus noar nargens). Zodra er jazz of klassiek is, krijgt de zender een eigen stijl en verdwijnt de tag.
