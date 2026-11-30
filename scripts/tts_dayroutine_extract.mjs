@@ -1,7 +1,11 @@
 // Extract dayroutine and citystate voice lines to TTS JSON format
 // Usage: node scripts/tts_dayroutine_extract.mjs > scripts/tts_dayroutine.json
-
+// De uitvoer is gelijk aan het gecommitte scripts/tts_dayroutine.json (bestandsnaam = spreker + md5 van "spreker|tekst", zoals tts_extra.py;
+// alles standaard-Nederlands ingesproken: geen Gronings, besluit eigenaar 29-11). scripts/tts_dayroutine_extract_test.mjs bewaakt dat.
+import crypto from 'node:crypto';
 import { GEWONE_DAGEN, FLASHBACKS } from '../game/js/dayroutine.js';
+
+const fileOf = (speaker, text) => `${speaker.replace(/ /g, '_')}_${crypto.createHash('md5').update(`${speaker}|${text}`).digest('hex').slice(0, 8)}.mp3`;
 
 // Stem mapping from scripts/stemkaarten.json
 const STEM_MAPPING = {
@@ -45,15 +49,15 @@ GEWONE_DAGEN.forEach(dag => {
                 'Groningse persoon';
 
     jobs.push({
-      file: null,
+      file: fileOf(stemInfo.opname, tekst),
       speaker: stemInfo.opname,
       cast: stemInfo.voice,
       text: tekst,
       tag: toon,
       voice: stemInfo.voice,
       who: who,
-      lang: (isNederlands ? 'own' : 'gro'),
-      style: `spoken in ${isNederlands ? 'standard Dutch' : 'Gronings dialect'}; ${who}. Tone: ${toon}.`
+      lang: 'own',
+      style: `spoken in standard Dutch; ${who}. Tone: ${toon}.`
     });
   });
 });
@@ -69,15 +73,15 @@ FLASHBACKS.forEach(fb => {
                 'Groningse persoon';
 
     jobs.push({
-      file: null,
+      file: fileOf(stemInfo.opname, tekst),
       speaker: stemInfo.opname,
       cast: stemInfo.voice,
       text: tekst,
       tag: toon,
       voice: stemInfo.voice,
       who: who,
-      lang: (isNederlands ? 'own' : 'gro'),
-      style: `spoken in ${isNederlands ? 'standard Dutch' : 'Gronings dialect'}; ${who}. Tone: ${toon}.`
+      lang: 'own',
+      style: `spoken in standard Dutch; ${who}. Tone: ${toon}.`
     });
   });
 });
@@ -94,15 +98,15 @@ citystateLines.forEach(line => {
   const who = 'Groningse persoon';
 
   jobs.push({
-    file: null,
+    file: fileOf(stemInfo.opname, line.text),
     speaker: stemInfo.opname,
     cast: stemInfo.voice,
     text: line.text,
     tag: toon,
     voice: stemInfo.voice,
     who: who,
-    lang: 'gro',
-    style: `spoken in Gronings dialect; ${who}. Tone: ${toon}.`
+    lang: 'own',
+    style: `spoken in standard Dutch; ${who}. Tone: ${toon}.`
   });
 });
 
