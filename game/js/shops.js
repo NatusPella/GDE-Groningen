@@ -1270,7 +1270,7 @@ export function updateHire(world) {
   if (v.wrecked || (v.sinking && !world.vehicles.includes(v))) { hireEnd(world, 'Je gehuurde trekker is kapot. De huur is afgelopen, verder kost het niets.'); return; }
   if (!world.vehicles.includes(v) && v.driver !== 'player') world.vehicles.push(v); // the ambient population managers sweep far-away cars
   const left = hire.until - t;
-  if (left <= 60 && !hire.warned) { hire.warned = true; world.addMessage('Nog een minuut huur. Breng de trekker terug naar Ome Harm of verleng de huur.', 5); }
+  if (left <= 60 && !hire.warned) { hire.warned = true; world.addMessage('Nog een minuut huur. Breng de trekker terug of verleng de huur.', 5); }
   if (left <= 0) hireEnd(world, 'De huur is om: Ome Harm haalt de trekker op.');
 }
 
