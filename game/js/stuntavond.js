@@ -217,7 +217,7 @@ export function updateStunt(dt, w, timeLeft = Infinity) {
       const lost = scratchHit(R, rules, w.time, hpBefore - v.health);
       if (lost !== null) {
         if (lost) stuntPopup(`-${lost} kras`, 'bad');
-        if (!R.scratchSaid) { R.scratchSaid = true; w.addMessage('Een kras. Berend telt mee. Rustig en precies.', 3.5, { kind: 'missie', key: 'stunt-kras' }); }
+        if (!R.scratchSaid) { R.scratchSaid = true; w.addMessage('Een kras, en Berend telt mee. Rustig en precies.', 3.5, { kind: 'missie', key: 'stunt-kras' }); }
       }
     }
     // #914: de bakkie mag rook, maar niet total loss: een vloer op de schade

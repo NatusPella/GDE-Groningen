@@ -12,7 +12,7 @@ export const NAMEN = [
   'Café De Scheve Wind', 'Kroeg De Gebroken Hark', "Café 't Halve Uurtje", 'Bar De Vlotte Veenkolonist', 'Café De Gladde Dijk', "Kroeg 't Zachte Eitje", 'Café De Zoute Mus', "Bar 't Hoge Woord",
   // restaurant: 24 tot 43
   'Restaurant De Gouden Pol', 'Eetgenot De Rode Pan', "Restaurant 't Warme Nest", 'Bistro De Schone Slaper', 'Restaurant De Zilte Mosterd', 'Eethuis Het Volle Bord', 'Restaurant De Trage Kok', "Bistro 't Lekkere Hoekje",
-  'Restaurant De Verse Wierde', 'Eethuis Bij Tante Pien', 'Restaurant De Blije Boer', 'Bistro De Zachte Zoen', 'Restaurant De Houten Lepel', 'Eetcafé De Goede Buur', 'Restaurant Het Zoete Water', 'Restaurant De Stille Schuur',
+  'Restaurant De Verse Wierde', 'Eethuis bij Tante Pien', 'Restaurant De Blije Boer', 'Bistro De Zachte Zoen', 'Restaurant De Houten Lepel', 'Eetcafé De Goede Buur', 'Restaurant Het Zoete Water', 'Restaurant De Stille Schuur',
   'Bistro De Dikke Pan', "Restaurant 't Groene Bruggetje", 'Eethuis De Handige Hap', 'Restaurant De Vlijtige Vis',
   // snack: 44 tot 57
   'Snackbar De Knapperige Kip', "Snackbar 't Hete Vet", 'Snackbar De Dubbele Friet', 'Snackbar De Gouden Frikandel', 'Snackbar Het Vette Hoekje', 'Frietkot De Zoute Zak', 'Snackbar Mayo & Meer', 'Snackbar De Rappe Rol',
