@@ -314,6 +314,10 @@ async function press(key, frames = 2) {
 }
 // alle schermen van het spel dicht (pauzemenu, opgeslagen spellen, kaart, winkel): de wereld loopt weer
 async function resetUi() {
+  // een grote kaart van een vorige opname (Buiten westen, Opgepakt) en een lage gezondheid horen niet in de volgende clip te staan
+  try { player.health = 100; world.health = 100; } catch (e) { /* weg */ }
+  for (const el of document.querySelectorAll('.bm')) el.remove();
+  document.body.classList.remove('bm-eindkaart');
   if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); // een filmpje dat net begon pauzeert het spel
   const pm = await import('/js/pausemenu.js');
   const ss = await import('/js/saveslotsui.js');
