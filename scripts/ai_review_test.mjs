@@ -212,6 +212,11 @@ const manyLines = (k) => Array.from({ length: k }, () => bodyLine);
   const clientKapot = createClient({ key: FAKE, fetchImpl: async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ content: [{ type: 'text', text: 'geen json' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' }), text: async () => '' }), ledger: createLedger({ memory: true }), cap: 120, sleep: async () => {} });
   const r6 = await reviewChunks(clientKapot, [mk('c001', 'diff A')], 'regels', { ...opts, cache: kapot });
   ok(r6.failed.length === 1 && kapot.size() === 0, 'een onleesbaar antwoord wordt niet gecachet');
+  // De cache weigert een entry (lijkt op een sleutel): de betaalde review levert toch zijn bevindingen op (AI-review 30-11).
+  const weigert = { get: () => null, put() { throw new Error('cache weigert een antwoord dat op een API-sleutel lijkt'); }, size: () => 0 };
+  const stille = console.warn; console.warn = () => {};
+  let rW; try { rW = await reviewChunks(client, [mk('c001', 'diff A')], 'regels', { ...opts, cache: weigert }); } finally { console.warn = stille; }
+  ok(rW && rW.findings.length === 1 && rW.failed.length === 0, 'een weigerende cache breekt de review niet af en de bevindingen blijven', rW && JSON.stringify(rW.failed));
   // Schijf: geen sleutel in de bestanden, en een nieuwe cache leest ze terug.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-aicache-'));
   const disk = createCache({ dir });

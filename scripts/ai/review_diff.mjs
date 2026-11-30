@@ -207,11 +207,14 @@ export async function reviewChunks(client, chunks, rules, opts = {}) {
     final.push(...numbered);
     const complete = !verify || !got.findings.length || !verifyFailed.has(c.id);
     if (cache && complete) {
-      cache.put(keys.get(c.id), {
-        chunkFiles: c.files, model, verifyModel: verify ? verifyModel : null,
-        review: got.review, verify: verifyText.get(c.id) || null,
-        findings: numbered.map(stripRunFields),
-      });
+      // een weigering van de cache (de tekst lijkt op een sleutel, bijvoorbeeld een nepsleutel in de diff) mag een betaalde review niet afbreken: zonder cache verder
+      try {
+        cache.put(keys.get(c.id), {
+          chunkFiles: c.files, model, verifyModel: verify ? verifyModel : null,
+          review: got.review, verify: verifyText.get(c.id) || null,
+          findings: numbered.map(stripRunFields),
+        });
+      } catch (e) { console.warn(`Chunk ${c.id} niet gecachet (${e.message}); de review gaat door.`); }
     }
   }
   return { findings: final, failed, verdictFailures, dropped, costUsd: cost, cached: hits.size, reviewed: fresh.size };
