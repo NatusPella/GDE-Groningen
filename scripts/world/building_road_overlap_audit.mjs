@@ -9,6 +9,7 @@
 // landmark of passages (doorgang) staan op een lijst van toegestane gevallen.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import '../node3d.mjs';
 import { worldDir } from '../lib/worldlocator.mjs';
 
@@ -81,4 +82,4 @@ async function main() {
   if (args.includes('--list')) for (const r of R.bad.slice(0, 80)) console.log('  ' + JSON.stringify(r));
   if (args.includes('--strict') && R.bad.length) { console.log('TE VEEL: ' + R.bad.length); process.exit(1); }
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\//, ''))) await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) await main();   // Windows en Linux/macOS: de leidende slash van /home/... mag niet weg

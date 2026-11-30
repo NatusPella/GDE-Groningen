@@ -128,7 +128,7 @@ export function zetBestandOm(f, src) {
   return { src: uit.join('\n'), n: totaal };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\//, ''))) {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const droog = process.argv.includes('--droog');
   let som = 0, bestandenAangepast = 0;
   for (const f of bestanden()) {
