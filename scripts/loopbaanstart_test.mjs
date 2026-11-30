@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import * as L from '../game/js/loopbaan.js';
 import * as Live from '../game/js/loopbaanlive.js';
 import { oudeVolgorde } from './lib/oude_volgorde.mjs';
+import { LEGACY_ORDER, PREMOVE_ORDER } from '../game/js/storylegacy.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
 import { LOOPBAAN_STAPPEN, loopbanenBijStap, loopbaanStap, loopbanenTot, stapAfgeleidGedaan, nextStoryStep, passedBetweenSteps, BETWEEN_STEPS, STEP_BY_ID } from '../game/js/storyarc.js';
 
@@ -183,21 +184,23 @@ t('de twee tussenstukken (#845): bietenoogst na M10, kermisrit na M16, allebei s
 t('een v:1-save van voor de tussenstappen springt niet terug en houdt ze open (#845)', () => {
   // een v:1-save staat in de oude volgorde (T2 achter A1, de voetbalstappen achter M19: scripts/lib/oude_volgorde.mjs)
   const OUD = oudeVolgorde(STEPS);
-  const voor = (id) => new Set(OUD.slice(0, OUD.findIndex((s) => s.id === id)).map((s) => s.id).filter((x) => !BETWEEN_STEPS.includes(x)));
+  // de stappen van de hoofdstuklijn van 28-11 (PREMOVE_ORDER) en de release daarvoor (LEGACY_ORDER): de diepte-stappen van 29-11 (d<n>x-, h<n>d-, h<n>y-) hadden toen geen plek in de volgorde (premovePos null telt als bewijs dat de save voorbij alles was) en staan in geen enkele echte v:1-save
+  const BEKEND = new Set([...LEGACY_ORDER, ...PREMOVE_ORDER]);
+  const voor = (id) => new Set(OUD.slice(0, OUD.findIndex((s) => s.id === id)).map((s) => s.id).filter((x) => !BETWEEN_STEPS.includes(x) && BEKEND.has(x)));
   const na = (id) => new Set([...voor(id), ...passedBetweenSteps(voor(id))]);
   const volgende = (done) => nextStoryStep((id) => done.has(id), () => false);
   // nog voor M10: geen enkel tussenstuk gepasseerd, de save blijft waar hij stond
   assert.deepEqual(passedBetweenSteps(voor('M10')), []);
-  assert.equal(volgende(voor('M10')).id, 'T2', 'T2 staat sinds H4 vóór M10: de bus naar Zoutkamp speelt eerst');
+  assert.equal(volgende(voor('M10')).id, 'h4x-wierde', 'de diepte-stap van H4 (29-11) staat vóór T2, een v:1-save kent hem niet: eerst die, daarna de bus naar Zoutkamp');
   // net na M10 (de reis T2 was zijn volgende stap): A1 staat nog open, dus de speler krijgt de bietenoogst (na T2, dat nu eerder in de lijn staat)
   assert.deepEqual(passedBetweenSteps(voor('T2')), []);
   assert.equal(volgende(voor('T2')).id, 'T2');
   // voorbij A1 (hij stond bij M11): A1 telt als gedaan, A2 nog niet
   assert.deepEqual(passedBetweenSteps(voor('M11')), ['A1', 'V1', 'V2', 'V3']);
-  assert.equal(volgende(na('M11')).id, 'h6-bord', 'geen terugspringen: wel de nieuwe stap van H6, die hij nog niet kent');
+  assert.equal(volgende(na('M11')).id, 'h5-loonwerker', 'geen terugspringen: wel de eerste nieuwe stap van H5, die hij nog niet kent (M11 staat sinds de hoofdstuklijn in H12)');
   // vlak voor A2 (hij stond bij M17): A1 gedaan, A2 nog open
   assert.deepEqual(passedBetweenSteps(voor('M17')), ['A1', 'V1', 'V2', 'V3']);
-  assert.equal(volgende(na('M17')).id, 'J4', 'de volgende stap in de nieuwe volgorde (H10); de kermisrit A2 staat bij M16 in H13 en blijft open');
+  assert.equal(volgende(na('M17')).id, 'dlx-windwijzer', 'de eerste nieuwe stap die hij nog niet kent (de luchtdiepte); de kermisrit A2 staat bij M16 in H13 en blijft open');
   // voorbij A2 (hij stond bij M18): allebei gedaan
   assert.deepEqual(passedBetweenSteps(voor('M18')), ['A1', 'A2', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M18')).id, 'N9', 'geen terugspringen: de volgende stap in de nieuwe volgorde (M18 staat in H14)');
@@ -209,7 +212,7 @@ t('een v:1-save van voor de tussenstappen springt niet terug en houdt ze open (#
   // de voetbalstappen V1-V3 (#1179) volgen elkaar op en staan sinds H6 (28-11) vóór M11: een v:1-save die de oude plek van het tussenstuk voorbij is telt ze alle drie als gedaan (geen terugspringen naar H6)
   assert.deepEqual(passedBetweenSteps(voor('M19')), ['A1', 'A2', 'V1', 'V2', 'V3']);
   assert.deepEqual(passedBetweenSteps(voor('T4')), ['A1', 'A2', 'V1', 'V2', 'V3']);
-  assert.equal(volgende(na('T4')).id, 'T4', 'geen terugspringen naar de voetbalaanloop');
+  assert.equal(volgende(na('T4')).id, 'h14-perron', 'geen terugspringen naar de voetbalaanloop: de eerstvolgende nieuwe stap van H14, niet een voetbalstap');
   assert.deepEqual(passedBetweenSteps(voor('M20')), ['A1', 'A2', 'V1', 'V2', 'V3']);
   assert.equal(volgende(na('M20')).id, 'M20', 'geen terugspringen');
 });
