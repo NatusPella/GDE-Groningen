@@ -25,7 +25,9 @@ ok(LOOPBAAN_IDS.length === 20 && new Set(LOOPBAAN_IDS).size === 20, 'twintig uni
 for (const [after, blok] of Object.entries(LOOPBAAN_BLOKKEN)) {
   ok(blok.length === 5, `vijf diensten achter ${after}`);
   const k = STEPS.findIndex((s) => s.id === after);
-  ok(k >= 0 && blok.every((s, i) => STEPS[k + 1 + i] === s), `het blok achter ${after} staat in STEPS in zijn volgorde`);
+  // de diepte-stappen van 29-11 (d<hoofdstuk>x-, bij dezelfde mootAfter-regel) mogen tussen het anker en het blok staan; het blok zelf blijft aaneengesloten en op volgorde
+  const k0 = STEPS.findIndex((s) => s === blok[0]);
+  ok(k >= 0 && k0 > k && STEPS.slice(k + 1, k0).every((s) => /^d[0-9]+x-/.test(s.id)) && blok.every((s, i) => STEPS[k0 + i] === s), `het blok achter ${after} staat in STEPS in zijn volgorde`);
 }
 for (const id of LOOPBAAN_IDS) {
   const s = STEPS.find((x) => x.id === id);
