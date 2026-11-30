@@ -493,21 +493,9 @@
     },
     {
       "rule": "merk",
-      "term": "Windows",
-      "file": "CHANGELOG.md",
-      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
-    },
-    {
-      "rule": "merk",
       "term": "macOS",
       "file": "downloadlink.js",
       "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie"
-    },
-    {
-      "rule": "merk",
-      "term": "macOS",
-      "file": "CHANGELOG.md",
-      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
     },
     {
       "rule": "merk",
@@ -517,21 +505,9 @@
     },
     {
       "rule": "merk",
-      "term": "Linux",
-      "file": "CHANGELOG.md",
-      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
-    },
-    {
-      "rule": "merk",
       "term": "Android",
       "file": "downloadlink.js",
       "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie"
-    },
-    {
-      "rule": "merk",
-      "term": "Android",
-      "file": "CHANGELOG.md",
-      "why": "platformnaam: Windows, macOS, Linux en Android zijn de platforms waarvoor het spel te downloaden is; geen merkgebruik in het verhaal, geen reclame of parodie (changelogregel over de downloadpagina en de app)"
     },
     {
       "rule": "merk",
