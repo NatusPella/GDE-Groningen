@@ -16,6 +16,7 @@
 #shop-menu .sm-list .m-gh:first-child { padding-top: 0; }
 #shop-menu .sm-note { padding: 0 var(--ds-s-4) var(--ds-s-2); font-size: var(--ds-t-body); color: var(--ds-zeef-tx); }
 #shop-menu .sm-item[aria-disabled="true"] { cursor: default; }
+#shop-menu .sm-item { padding-right: 30px; } /* QA 29-11: het vinkje van de gekozen rij viel over het bedrag (EUR 1 en EUR 25) */
 #shop-menu .sm-item .v.free { color: var(--ds-c-groen-tx); }
 #shop-menu .sm-item .t.no { color: var(--ds-c-inkt-zacht); }
 #shop-menu .sm-sw { display: inline-flex; gap: var(--ds-s-1); flex: none; }
@@ -104,4 +105,14 @@
   #shop-menu .sm-st { min-width: 0; }
   #shop-menu .sm-item { min-height: var(--ds-doel-aanraken); }
   #shop-menu .sm-tab { height: var(--ds-doel-aanraken); }
+}
+/* QA 29-11: de winkel op een telefoon (smal scherm): het blad vult het scherm, lijst en voorbeeld onder elkaar, niets valt buiten het blad */
+@media (max-width: 760px) {
+  #shop-menu .sm-panel { left: 8px; right: 8px; top: 8px; bottom: 8px; }
+  #shop-menu .sm-panel .m-head { flex-wrap: wrap; gap: 4px 16px; }
+  #shop-menu .sm-panel .m-h1 { font-size: 44px; line-height: 1; }
+  #shop-menu .sm-main { flex-direction: column; overflow-y: auto; gap: 12px; padding-bottom: 72px; } /* ruimte voor de sluitknop onderaan */
+  #shop-menu .sm-list { width: auto; max-width: 100%; flex: none; margin-left: 0; padding-right: 0; box-sizing: border-box; }
+  #shop-menu .sm-pane { flex: none; width: auto; max-width: 100%; }
+  #shop-menu .sm-tabs { flex-wrap: wrap; }
 }

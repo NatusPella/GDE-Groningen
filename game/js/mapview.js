@@ -3807,7 +3807,9 @@ export function setMapActive(world, on) {
     // de kaart rustig en haalt de knop Lagen ze erbij (#602)
     // behalve als de eerste-keer-uitleg openstaat (21-11): dan blijft Lagen dicht en wijst de uitleg naar de knop
     const uitlegOpen = !!state.overlay.querySelector('.mv-help');
-    if (!state.legendGezien && !uitlegOpen) { state.legendGezien = true; toggleLegend(true); }
+    // op een telefoon (smal scherm) dekt het open paneel de halve kaart: daar blijft Lagen dicht (QA 29-11)
+    const smal = window.innerWidth <= 760;
+    if (!state.legendGezien && !uitlegOpen && !smal) { state.legendGezien = true; toggleLegend(true); }
     else { state.legendGezien = true; toggleLegend(false); }
     if (uitlegOpen) plaatsWijzers();
     const ik = jijVan(world);
