@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Heli-opdracht: de stap telt niet meer als gelukt als de vlucht nooit begon. Is het helidek bezet (bijvoorbeeld door je eigen heli) of loopt er een filmpje, dan blijft de stap wachten en staat de melding om je heli weg te zetten in beeld; alleen zonder helidek op de kaart gaat de stap na 10 s door. Samen spelen: de piloot mag een gast zijn, de stap wacht op diens vlucht; beloning en voortgang blijven per speler zoals ze waren.
+- Aanhouding in Samen spelen: wordt een gast door de politie van de host gepakt, dan telt de boetefactor van de moeilijkheid mee (zoals bij een eigen aanhouding) en staat de boete in het kasboek als Boetes. Een eigen aanhouding boekt de boete ook als Boetes in plaats van Overige uitgaven. Samen spelen: de boete blijft per speler en in je eigen spel.
+- Tuningwerkplaats: de pauze van de werkplaats loopt nu via dezelfde houders als het laadscherm (geen aparte lijst meer); de wereld blijft stil zolang hij open staat. Samen spelen: alleen de eigen invoer staat stil, de wereld loopt door.
 - Voetbal, beeldcontrole 29-11: in een vrij spel of Samen spelen zonder carrière draagt Tammo of Tessa nu de kleuren van het eigen team in plaats van de grijze trainingsset, zodat er geen grijze speler tussen je teamgenoten staat. Samen spelen: lokaal in je eigen spel; elke speler ziet zijn eigen figuur in de teamkleuren, er gaat niets over het net.
 - Voetbal: het label Herhaling na een doelpunt ligt niet meer over de klok rechtsboven maar eronder. Samen spelen: lokaal, ieder ziet zijn eigen herhaling.
 - Voetbal: bij een avondwedstrijd in de Euroborg is het veld verlicht door de lichtmasten (eerst bijna zwart, de spelers waren amper te zien). Samen spelen: lokaal per speler, het licht volgt de tijd van de dag van de wereld die voor iedereen gelijk is.
