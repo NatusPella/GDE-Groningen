@@ -1,6 +1,6 @@
 # Bugtriage 29-11: cluster prestaties en laden
 
-Branch `triage-prestaties-laden-29-11` vanaf origin/main (`4a5981300`). Niets gepusht. Bron: `C:\Users\abuis\gde-triage-brief-29-11.md`.
+Branch `triage-prestaties-laden-29-11` vanaf origin/main (`4a5981300`). Niets gepusht. Bron: `gde-triage-brief-29-11.md` (map van de eigenaar, buiten de repo).
 
 **Methode en grens.** Per issue: code en tests op origin/main nagelopen en de dekkende tests gedraaid (alle groen, zie onder). Er is in deze ronde **niets in Electron of in beeld gemeten**: de machine is gedeeld en zeer belast, dus een fps- of pop-inmeting zou ruis zijn (de eerdere gepaarde runs op #1354 lieten dat zien). Daarom is geen enkel meetissue gesloten. Alles wat een meting of beluistering vraagt staat als "open" met de ontbrekende meting en het commando.
 

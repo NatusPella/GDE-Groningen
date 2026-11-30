@@ -69,8 +69,9 @@ export function simulateMoney({ steps, rows, profile, wish, rewardKey = 'reward'
     earnedStory += Math.round(pay); earnedSide += side; spentCosts += living + cost;
     t += mins + free;
     // koop wat kan, in volgorde (een speler spaart op het eerste ding dat hij wil)
-    // een speler houdt geld over voor de verplichte kosten van de eerstvolgende stappen (het werkbewijs) en koopt daarna zijn lijst
-    const reserve = steps.slice(si + 1, si + 4).reduce((t, x) => t + (x.cost && !x.optional ? x.cost : 0), 0);
+    // een speler houdt geld over voor alle verplichte kosten die nog komen (het werkbewijs van M03) en koopt daarna zijn lijst; sinds de diepte-stappen van 29-11 staan er
+    // meer dan drie stappen tussen een aankoop en M03, dus een vaste vooruitblik van drie stappen liet de simulatie de brommer kopen vóór het werkbewijs
+    const reserve = steps.slice(si + 1).reduce((t, x) => t + (x.cost && !x.optional ? x.cost : 0), 0);
     while (queue.length && money - queue[0].prijs >= reserve) {
       const w = queue.shift();
       money -= w.prijs;

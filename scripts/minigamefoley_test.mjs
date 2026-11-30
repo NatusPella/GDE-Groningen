@@ -26,7 +26,8 @@ for (const [name, source] of Object.entries(MINIGAME_FX)) {
   ok(new RegExp("pushFoley\\(").test(src(file)), `${name}: ${file} duwt de foley echt`);
 }
 // niets in de bank blijft onbereikbaar: elk effect van de sportlaag staat in de tabel
-const sport = Object.keys(FX_INFO).filter((k) => FX_INFO[k].cat === 'sport').sort();
+// de stadion_-effecten (voetbalarena, arenabank.js) hebben een eigen tabel in sfx/arenasound.js en een koppeling in linkups.js: niet van deze drie minigames
+const sport = Object.keys(FX_INFO).filter((k) => FX_INFO[k].cat === 'sport' && !k.startsWith('stadion_')).sort();
 ok(sport.length >= 9, 'de sportlaag heeft de effecten van de drie minigames', String(sport.length));
 for (const k of sport) ok(k in MINIGAME_FX, `${k}: van een minigame heeft een bron in de tabel`);
 

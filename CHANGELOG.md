@@ -16,6 +16,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Overslaan: de bevestiging bij het overslaan van een missie toont de toets O als toetsplaatje (volgt herbinden en controller).
 - Verhaalfilms: Joost Ensing en Hilbrand krijgen een naamkaart bij hun eerste scène; de scènes bij het erf van Foppe, het loonbedrijf en café De Wierde spelen op een vrije plek bij een weg. Samen spelen: scènes zijn lokaal per speler; alleen de maximale grootte van het scenepakket naar gasten gaat van 32.000 naar 35.200 tekens.
 - Controller: wisselen tussen minigames (klokken, pannenkoeken, vliegschool) geeft direct de indeling van het nieuwe spel.
+- De omschrijving van de schakelaar Geweld en bloed tonen noemt nu beide standen (Aan en Uit).
+- Het prikbord van de Oosterpoort is het bekendste van de Stad (niet van Grunn). Samen spelen: geen verandering in spelercode.
 
 ## [0.67.0] - 2026-11-30
 
