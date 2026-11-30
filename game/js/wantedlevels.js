@@ -56,6 +56,16 @@ export function policeDensity(stars, { country = false } = {}) {
   const stagger = country ? COUNTRY_STAGGER : CITY_STAGGER + (n <= 1 ? 1 : 0);
   return { target, stagger };
 }
+// Mag er nu een patrouillewagen bij? (police.js trySpawnPolice) Nee zonder sterren, bij een volle bezetting of tijdens de aanlooptijd;
+// anders { target, stagger } van de dichtheid. Puur, zodat politie_dichtheid_test de koppeling als gedrag bewijst (#1298).
+export function policeSpawnAllowed(stars, alive, now, nextSpawnAt, { country = false } = {}) {
+  const density = policeDensity(stars, { country });
+  if (!(stars >= 1) || density.target <= 0) return null;
+  if (alive >= density.target || now < nextSpawnAt) return null;
+  return density;
+}
+// Na de achtervolging (0 sterren) ruimt een gewone patrouillewagen op die ver weg en uit zicht is (#933).
+export const policeCleanupAfterChase = (stars, patrol, dist, hidden, minDist) => stars === 0 && !!patrol && dist > minDist && !!hidden(); // hidden: functie, de zichtcontrole is duur
 export function policeArmor(stars) {
   const n = Math.max(1, Math.min(5, Math.floor(stars) || 1));
   return ARMOR[n - 1];
