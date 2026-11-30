@@ -74,6 +74,11 @@ export const HINTS = [
   // en zet hem na de eerste echte handeling in de gezien-lijst, daarna blijft hij stil.
   // de uitleg van drie stappen bij de eerste vlucht (planeassist.js, planeflight.js): gas, optrekken, bochten; daarna nooit meer
   { id: 'w-vliegles', kind: 'widget', match: 'vliegtuig', title: 'Eerste vlucht', body: 'Gas met {W}, optrekken met {SPACE}, bochten met {A} en {D}.' },
+  // 30-11: de hint voor het radiowiel (radiowielhint.js): drie keer groot, daarna een kleine chip, weg na het eerste gebruik; elk id is een teller in de gezien-lijst
+  { id: 'w-radiowiel-1', kind: 'widget', match: 'radio', title: 'Radiowiel', body: 'Houd {N} vast: radiowiel.' },
+  { id: 'w-radiowiel-2', kind: 'widget', match: 'radio', title: 'Radiowiel', body: 'Houd {N} vast: radiowiel.' },
+  { id: 'w-radiowiel-3', kind: 'widget', match: 'radio', title: 'Radiowiel', body: 'Houd {N} vast: radiowiel.' },
+  { id: 'w-radiowiel-gebruikt', kind: 'widget', match: 'radio', title: 'Radiowiel', body: 'Houd {N} vast: radiowiel.' },
   { id: 'w-klim-toets', kind: 'widget', match: 'klimtoren', title: 'Klimmen', body: 'Houd {A} en {D} allebei vast om te klimmen, {SPACE} is magnesium.' },
 ];
 

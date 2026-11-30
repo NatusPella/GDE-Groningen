@@ -5,41 +5,16 @@
 // in het acties-wiel (controls.js WHEEL_ITEMS: radio, zender, vorige zender, zenders) en te voet is de D-pad omhoog de N-toets zelf.
 // scripts/radiocontrol_test.mjs loopt alles in node. Alle namen zijn verzonnen (radiochannels.js).
 import { PAD_MAPS, PAD_COOP, PAD_BUTTONS, WHEEL_HOLD_MS, wheelItemsFor } from './controls.js';
+import { OFF_ID, wheelPages, startSegment, segmentResult } from './radiowiel.js';
 
-// Het zenderwiel is een pagina met een lijst: elke zender met een icoon en zijn naam, de huidige gemarkeerd, 'Binnenkort' grijs.
-const RADIO_DIAL_TITLE = 'Zenders';
-export const RADIO_OFF = '__uit';
-
-// list: channelList() uit radio.js ({ id, name, dj, sub, status: 'open' | 'soon', active }); een geheime zender die nog niet gevonden is
-// ('hidden') staat er nooit in. De laatste rij zet de radio uit. Geeft de pagina's voor actionradial.js openRadialPages.
-export function radioDialPages(list, { currentId = null, on = true } = {}) {
-  const items = [];
-  for (const z of list || []) {
-    if (!z || z.status === 'hidden') continue;
-    const open = z.status === 'open';
-    items.push({
-      id: 'zender-' + z.id, radio: z.id, label: z.name, sub: open ? z.dj : 'Binnenkort', icon: 'muziek',
-      disabled: !open, active: !!on && z.id === currentId,
-    });
-  }
-  items.push({ id: 'zender-uit', radio: RADIO_OFF, label: 'Radio uit', sub: '', icon: 'geluid_uit', disabled: false, active: !on });
-  return [{ id: 'zenders', title: RADIO_DIAL_TITLE, layout: 'lijst', items }];
-}
-
-// De rij waar het wiel op opent: de huidige zender (of Radio uit), anders de eerste te kiezen rij.
-export function radioDialRow(pages) {
-  const items = (pages && pages[0] && pages[0].items) || [];
-  const i = items.findIndex((it) => it.active);
-  if (i >= 0) return i;
-  const j = items.findIndex((it) => !it.disabled);
-  return j < 0 ? -1 : j;
-}
-
-// Wat een gekozen rij doet: { type: 'uit' } | { type: 'zender', channel } | null (Binnenkort of onbekend: niets).
-export function radioDialResult(it) {
-  if (!it || it.disabled || typeof it.radio !== 'string') return null;
-  return it.radio === RADIO_OFF ? { type: 'uit' } : { type: 'zender', channel: it.radio };
-}
+// Het zenderwiel is sinds 30-11 een echt wiel (radiowiel.js): een cirkel met een vak per te kiezen zender en een vak Uit.
+// list: channelList() uit radio.js; alleen een zender met status 'open' komt erin (geen Binnenkort, geen geheime die niet gevonden is).
+export const RADIO_OFF = OFF_ID;
+export const radioDialPages = (list, opts = {}) => wheelPages(list, opts);
+// Het vak waar het wiel op opent: de huidige zender (of Uit), anders het eerste.
+export const radioDialRow = (pages) => startSegment((pages && pages[0] && pages[0].items) || []);
+// Wat een gekozen vak doet: { type: 'uit' } | { type: 'zender', channel } | null.
+export const radioDialResult = (it) => segmentResult(it);
 
 // --- N: kort, vasthouden, met Shift of Alt -------------------------------------------------------------------------------------------
 // Eén stap per beeld. pressed: de toets ging dit beeld omlaag; down: hij is ingedrukt; shift, alt: de wijzigers; dt in seconden;

@@ -3,8 +3,9 @@
 // stick en de knoppen erheen en zet de gekozen toets om in dezelfde toetsgebeurtenissen als het toetsenbord. actionradialui.js tekent het.
 // Lokaal per speler: er gaat niets over het net.
 import { wheelItemsFor } from './controls.js';
+import { angleToSegment, releaseDecision } from './radiowiel.js';
 
-const st = { open: false, ctx: '', pages: [], page: 0, sel: -1, runner: null };
+const st = { open: false, ctx: '', pages: [], page: 0, sel: -1, runner: null, moved: false, nowFn: null };
 const listeners = new Set();
 let runner = null;
 
@@ -23,14 +24,14 @@ export const radialIsOpen = () => st.open;
 /** De stand voor het tekenen: de pagina met haar onderdelen, het gekozen onderdeel (-1: nog niets), het aantal pagina's. */
 export function radialModel() {
   const page = st.pages[st.page] || { id: '', title: '', items: [] };
-  return { open: st.open, ctx: st.ctx, page: st.page, pages: st.pages.length, title: page.title, items: page.items, sel: st.sel, layout: page.layout || 'ring' };
+  return { open: st.open, ctx: st.ctx, page: st.page, pages: st.pages.length, title: page.title, items: page.items, sel: st.sel, layout: page.layout || 'ring', moved: st.moved, now: st.nowFn ? st.nowFn() : null };
 }
 
 /** Opent het wiel voor een situatie. Geeft false als de situatie niets te kiezen heeft (dan blijft de kaartknop gewoon de kaart). */
 export function openRadial(ctx, opts = {}) {
   const pages = wheelItemsFor(ctx, opts);
   if (!pages.length) return false;
-  st.open = true; st.ctx = ctx; st.pages = pages; st.page = 0; st.sel = -1;
+  st.open = true; st.ctx = ctx; st.pages = pages; st.page = 0; st.sel = -1; st.moved = false; st.nowFn = null;
   emit();
   return true;
 }
@@ -40,16 +41,16 @@ export function openRadial(ctx, opts = {}) {
  * (anders de gewone, die toetsen stuurt). Een rij met `disabled` (Binnenkort) is te zien maar niet te kiezen; een pagina met layout 'lijst'
  * wordt als lijst getekend en de stick loopt er van boven naar beneden doorheen.
  */
-export function openRadialPages(ctx, pages, { sel = -1, runner: own = null } = {}) {
+export function openRadialPages(ctx, pages, { sel = -1, runner: own = null, now = null } = {}) {
   if (!pages || !pages.length) return false;
-  st.open = true; st.ctx = ctx; st.pages = pages; st.page = 0; st.sel = sel; st.runner = own; aimHeld = 0;
+  st.open = true; st.ctx = ctx; st.pages = pages; st.page = 0; st.sel = sel; st.runner = own; st.moved = false; st.nowFn = typeof now === 'function' ? now : null; aimHeld = 0;
   emit();
   return true;
 }
 
 export function closeRadial() {
   if (!st.open) return;
-  st.open = false; st.pages = []; st.sel = -1; st.runner = null;
+  st.open = false; st.pages = []; st.sel = -1; st.runner = null; st.moved = false; st.nowFn = null;
   emit();
 }
 
@@ -73,10 +74,8 @@ export function radialAim(x, y, dead = 0.5, now = 0) {
     return st.sel;
   }
   if (!n || Math.hypot(x, y) < dead) return st.sel;
-  let ang = Math.atan2(x, -y);
-  if (ang < 0) ang += Math.PI * 2;
-  const i = Math.round(ang / (Math.PI * 2 / n)) % n;
-  if (i !== st.sel && !(itemAt(i) && itemAt(i).disabled)) { st.sel = i; emit(); }
+  const i = angleToSegment(x, y, n, 0);
+  if (i !== st.sel && !(itemAt(i) && itemAt(i).disabled)) { st.sel = i; st.moved = true; emit(); }
   return st.sel;
 }
 
@@ -89,7 +88,7 @@ export function radialStep(dir) {
   // een rij die niet te kiezen is (Binnenkort) wordt overgeslagen
   for (let k = 0; k < n; k++) {
     i = i < 0 ? (fwd ? 0 : n - 1) : (i + (fwd ? 1 : -1) + n) % n;
-    if (!(itemAt(i) && itemAt(i).disabled)) { st.sel = i; break; }
+    if (!(itemAt(i) && itemAt(i).disabled)) { st.sel = i; st.moved = true; break; }
   }
   emit();
   return st.sel;
@@ -113,6 +112,16 @@ export function radialChoose() {
   closeRadial();
   if (run) run(it);
   return it;
+}
+
+/** Het wiel dat met een vastgehouden toets openging (N): loslaten kiest het vak waar je op staat, maar alleen als je er een ander koos (radiowiel.js releaseDecision). */
+export function radialRelease() {
+  if (!st.open) return null;
+  const page = st.pages[st.page];
+  const n = page ? page.items.length : 0;
+  if (releaseDecision({ moved: st.moved, sel: st.sel, count: n }) === 'choose') return radialChoose();
+  closeRadial();
+  return null;
 }
 
 /** Kiest een bepaald onderdeel (een klik met de muis op het wiel). */

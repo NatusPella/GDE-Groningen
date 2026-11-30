@@ -244,7 +244,9 @@ function wheelFrame(slots, pad, now) {
   if (!slots.view && viewState === 'wheel') viewState = 'idle';
   const ax = pad.axes || [];
   const [lx, ly] = dz(ax[0] || 0, ax[1] || 0);
-  if (radialIsOpen()) radialAim(lx, ly, 0.5, now);
+  // de rechterstick kiest ook (zoals het radiowiel in GTA); wie hem niet aanraakt kiest met de linker
+  const [rx, ry] = dz(ax[2] || 0, ax[3] || 0);
+  if (radialIsOpen()) { if (rx || ry) radialAim(rx, ry, 0.5, now); else radialAim(lx, ly, 0.5, now); }
   for (const s of Object.keys(slots)) prevSlots[s] = slots[s];
 }
 

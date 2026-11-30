@@ -1,5 +1,7 @@
 # Radio bedienen: controller en toetsenbord (22-11)
 
+> **Bijgewerkt 30-11:** het zenderwiel is geen lijst meer maar een echt wiel met een hint in de HUD, zie [RADIOWIEL-30-11.md](RADIOWIEL-30-11.md). De knoppen en toetsen hieronder zijn ongewijzigd; het wiel pauzeert nog steeds niets.
+
 > **Naslag.** De zenders zelf staan in [RADIOZENDERS-21-11.md](RADIOZENDERS-21-11.md) (ADR 0046), de zender per voertuig in dezelfde doc (#988). De volledige knopindeling per situatie staat in [CONTROLLER-INDELING-22-11.md](CONTROLLER-INDELING-22-11.md). Hier staat alleen hoe je de radio bedient. Wijkt dit af van de code, dan is dit de fout.
 
 De eigenaar vroeg (22-11): een radiozender aanpassen moet met een controller kunnen, niet alleen via Instellingen. Sinds #495 had een voertuig geen vrije knop meer voor de radio, dus een knop erbij was geen optie: alle knoppen zijn in elk voertuig bezet en er is niets verplaatst. De oplossing bouwt op het acties-wiel van de controller (houd Overzicht 0,4 s, zie de indeling-doc): de radio heeft daar een eigen pagina, en één van de onderdelen opent een zenderwiel.

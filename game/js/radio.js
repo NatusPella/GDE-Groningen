@@ -18,7 +18,7 @@ import { STATION_NAME, normalizeRadio } from './musicpick.js';
 import { channelById, channelStatus, listChannels, openChannels, nextChannel, validChannel, programmeFor, isUnlocked, DEFAULT_CHANNEL } from './radiochannels.js';
 import { outsideState, enterVehicle, exitVehicle, rememberChoice, cleanRemembered, radioNotice, hudName } from './radiovehicle.js';
 import { radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT } from './radiocontrol.js';
-import { openRadialPages, setRadialAction } from './actionradial.js';
+import { openRadialPages, setRadialAction, radialRelease } from './actionradial.js';
 import { hoofdspeler } from './spelersregister.js';
 import { getSettings, setSetting } from './settings.js';
 import { talkActive } from './storytalk.js';
@@ -55,7 +55,7 @@ let prog = programmeFor(channelById(channelId), 12);
 // the player's secrets (geheimen.js, in the save): main.js sets the source, so this module does not import the whole achievement layer
 let foundSource = () => new Set();
 let channelCheckAt = 0;
-const R = { queue: [], nextAt: 0, rot: {}, recent: [], played: 0, done: null, breakUntil: 0 };
+const R = { queue: [], nextAt: 0, rot: {}, recent: [], played: 0, done: null, breakUntil: 0, kind: 'praatje' };
 // the adverts (radioads.js, #409): when the last block ran, how many breaks ago, which ones were heard
 const ADS = createAdState();
 // the news bulletins and the adverts for the world's own companies (radioflow.js, 29-11); the radio is local per player
@@ -102,7 +102,7 @@ export const manifestTracks = () => {
 export const onChannelManifest = (fn) => manifestStore.onReady(fn);
 // the list for the menu: open and 'soon' channels, never a secret one that has not been found
 export function channelList() {
-  return listChannels(manifestTracks(), channelCtx()).map((z) => ({ ...z, active: z.id === channelId }));
+  return listChannels(manifestTracks(), channelCtx()).map((z) => ({ ...z, frequency: (channelById(z.id) || {}).frequency || '', active: z.id === channelId }));
 }
 export const currentChannel = () => channelId;
 const openChannelIds = () => openChannels(manifestTracks(), channelCtx());
@@ -230,19 +230,35 @@ export function stepChannel(dir = 1) {
 }
 
 // --- the channel wheel (radiocontrol.js, #988): N held, or 'Zenders kiezen' in the controller's actions wheel ---------------------------
-// The same wheel as the actions wheel (actionradial.js), as a list: every channel with an icon and its name, the current one marked,
-// 'Binnenkort' greyed out and not selectable, secret channels that are not found are not listed. The vehicle stays drivable (no pause).
+// A real radio wheel (radiowiel.js, 30-11): a circle with a segment per channel you can pick (icon, name, frequency), the current one marked,
+// the picked one and what plays now in the middle, and Uit. Secret channels that are not found and channels that are not open are not listed.
+// The game keeps running (no pause): the vehicle rolls on. Local per player: nothing goes over the net.
 const isPassenger = () => { const p = world && hoofdspeler(world); return radioPassenger(world, p && p.inVehicle); };
-export function openRadioWheel() {
+// What plays now, for the middle of the wheel: { kind: 'uit' | 'praatje' | 'reclame' | 'muziek' | 'stil', title, artist } (radiowiel.js nowLabel).
+export function radioNowInfo() {
+  if (!on) return { kind: 'uit' };
+  if (R.done) return { kind: R.kind };
+  const t = radioNowTrack();
+  return t ? { kind: 'muziek', title: t.title, artist: t.artist } : { kind: 'stil' };
+}
+// radiowielhint.js hears that the wheel was opened (the hint is gone after the first time)
+let wheelHook = null;
+export function setRadioWheelHook(fn) { wheelHook = typeof fn === 'function' ? fn : null; }
+// the wheel opened by holding N is confirmed by letting go (radiowiel.js releaseDecision), like in GTA
+let wheelByKey = false;
+export function openRadioWheel({ byKey = false } = {}) {
   if (!world) return false;
   if (isPassenger()) { if (world.addMessage) world.addMessage(PASSENGER_TEXT, 3); return false; }
   const pages = radioDialPages(channelList(), { currentId: channelId, on });
-  return openRadialPages('radio', pages, { sel: radioDialRow(pages), runner: (it) => {
+  const opened = openRadialPages('radio', pages, { sel: radioDialRow(pages), now: radioNowInfo, runner: (it) => {
     const r = radioDialResult(it);
     if (!r) return;
     if (r.type === 'uit') setRadio(false);
     else selectChannel(r.channel);
   } });
+  wheelByKey = !!opened && byKey;
+  if (opened && wheelHook) { try { wheelHook(); } catch (e) { /* the hint is an extra */ } }
+  return opened;
 }
 setRadialAction('radiowiel', () => openRadioWheel());
 export const channelStatuses = () => channelStatus(manifestTracks(), channelCtx());
@@ -348,7 +364,8 @@ export function updateRadio(dt, w) {
   if (nk === 'toggle') setRadio(!on);
   else if (nk === 'next') stepChannel(1);
   else if (nk === 'prev') stepChannel(-1);
-  else if (nk === 'wheel') openRadioWheel();
+  else if (nk === 'wheel') openRadioWheel({ byKey: true });
+  if (wheelByKey && !w.input.isDown('n')) { wheelByKey = false; radialRelease(); }
   checkNewChannels(w);
   checkGroupChannel(w);
   // Alleen de speler zet de radio aan. Vroeger stond hier `on || playerBusy(...)`,
@@ -378,10 +395,12 @@ function startBreak(done, records) {
   const plan = planBreak(FLOW, { now: w.time, channel: channelId, stad: stadDone(), blocked: false });
   const kinds = prog.talk;
   const i = R.rot[prog.id] || 0;
-  if (plan) R.queue = plan.kind === 'news' ? newsLines(plan.news) : spotLines(plan.spot);
+  if (plan) { R.queue = plan.kind === 'news' ? newsLines(plan.news) : spotLines(plan.spot); R.kind = plan.kind === 'spot' ? 'reclame' : 'praatje'; }
   else {
     R.rot[prog.id] = i + 1;
-    R.queue = segment(kinds[i % kinds.length], w);
+    const soort = kinds[i % kinds.length];
+    R.queue = segment(soort, w);
+    R.kind = soort === 'reclame' || soort === 'ad' ? 'reclame' : 'praatje';
   }
   saveTalkState();
   R.done = done;
