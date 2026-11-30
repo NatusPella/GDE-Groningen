@@ -68,15 +68,20 @@ export function betaal(K, id) {
   j.fase = 'onderweg';                                                     // betaald, nog niet bevestigd
   return { a: 'betaald', id, prijs: j.prijs };
 }
+// Het journaal van de verkoper voor deze koper: onder het aanbod-id zelf, of (als het aanbod na een terugzetting heropend is voor een nieuwe koper) onder het id van de oude poging.
+const poging = (id, van) => id + '@' + van;
+const journaalVan = (V, id, van) => (V.journaal[id] && V.journaal[id].met === van ? V.journaal[id] : V.journaal[poging(id, van)]);
 // 4. De verkoper rekent af. Geeft het bevestigingsbericht, ook bij een herhaald bericht (zonder nog eens te boeken); null bij iets onbekends.
 export function afrekenen(V, body, van) {
-  const j = body && V.journaal[body.id];
+  const j = body && journaalVan(V, body.id, van);
   if (!j || j.rol !== 'verkoper' || j.met !== van || body.prijs !== j.prijs) return null;
   if (j.fase === 'afgerekend') return { a: 'bevestig', id: body.id };
   if (j.fase === 'gereserveerd') { V.money += j.prijs; delete V.reserve[body.id]; }
   else if (j.fase === 'teruggezet') { V.money += j.prijs; V.stock[j.goed] = Math.max(0, stockVan(V, j.goed) - j.aantal); }   // de betaling kwam toch nog: de goederen gaan er weer af
   else return null;
-  j.fase = 'afgerekend'; delete V.aanbod[body.id];
+  j.fase = 'afgerekend';
+  const o = V.aanbod[body.id];
+  if (o && (o.fase === 'open' || V.journaal[body.id] === j)) delete V.aanbod[body.id];   // niet het aanbod van een nieuwe koper die het na een terugzetting reserveerde
   return { a: 'bevestig', id: body.id };
 }
 export function bevestig(K, body) {
@@ -91,7 +96,8 @@ export function zetTerug(V, id, { heropen = true } = {}) {
   if (!j || j.rol !== 'verkoper' || j.fase !== 'gereserveerd') return false;
   V.stock[j.goed] = stockVan(V, j.goed) + (V.reserve[id] || 0); delete V.reserve[id];
   j.fase = 'teruggezet';
-  if (V.aanbod[id]) { if (heropen) { V.aanbod[id].fase = 'open'; delete V.journaal[id]; } else delete V.aanbod[id]; }
+  // heropen: de oude poging blijft onder een eigen id staan; komt de betaling van de koper toch nog, dan wordt ze geboekt (afrekenen)
+  if (V.aanbod[id]) { if (heropen) { V.aanbod[id].fase = 'open'; V.journaal[poging(id, j.met)] = j; delete V.journaal[id]; } else delete V.aanbod[id]; }
   return true;
 }
 export function geefOp(K, id) { const j = K.journaal[id]; if (!j || j.rol !== 'koper' || (j.fase !== 'gekozen' && j.fase !== 'wacht')) return false; delete K.wacht[id]; j.fase = 'afgewezen'; return true; }
@@ -111,13 +117,13 @@ export const open = (K, ander) => Object.entries(K.journaal).filter(([, j]) => j
 // Voor de test en het spel: wat is er in totaal? Een reservering waarvan de koper al betaald heeft telt niet meer mee (de goederen zijn dan van de koper). Geld telt de betalingen mee die onderweg zijn en nog niet door de verkoper geboekt (anders zou het geld even verdwenen lijken).
 export function totalen(spelers) {
   const nodig = {};
-  for (const P of spelers) for (const [id, j] of Object.entries(P.journaal)) if (j.rol === 'koper' && j.fase === 'onderweg') nodig[id] = { prijs: j.prijs, van: j.van };
+  for (const P of spelers) for (const [id, j] of Object.entries(P.journaal)) if (j.rol === 'koper' && j.fase === 'onderweg') nodig[id] = { prijs: j.prijs, van: j.van, koper: P.id };
   let geld = 0; const goed = {};
   for (const P of spelers) {
     geld += P.money;
     for (const [g, a] of Object.entries(P.stock)) goed[g] = (goed[g] || 0) + a;
     for (const [id, a] of Object.entries(P.reserve)) { const j = P.journaal[id]; if (j && !nodig[id]) goed[j.goed] = (goed[j.goed] || 0) + a; }
   }
-  for (const [id, b] of Object.entries(nodig)) { const v = spelers.find((P) => P.id === b.van); const jv = v && v.journaal[id]; if (!jv || jv.fase !== 'afgerekend') geld += b.prijs; }
+  for (const [id, b] of Object.entries(nodig)) { const v = spelers.find((P) => P.id === b.van); const jv = v && journaalVan(v, id, b.koper); if (!jv || jv.fase !== 'afgerekend') geld += b.prijs; }
   return { geld, goed };
 }

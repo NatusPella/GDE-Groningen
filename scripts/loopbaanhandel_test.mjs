@@ -134,5 +134,40 @@ t('wie meerdere aanbiedingen heeft verliest bij het wegvallen van één koper al
   assert.equal(V.stock.tarwe, 90); assert.equal(V.reserve.b, 10, 'de reservering voor K2 blijft');
 });
 
+// AI-review 30-11: de koper betaalt (onderweg) terwijl de verkoper tegelijk terugzet en heropent; de betaling gaat niet verloren
+t('betaling na terugzetten met heropen: de verkoper boekt ze alsnog, het geld blijft kloppen', () => {
+  const { V, K } = paar();
+  const voor = H.totalen([V, K]);
+  const s = stappen(V, K); s[0](); s[1](); s[2](); s[3]();
+  const betaald = H.betaal(K, 'a1'); assert.equal(betaald.a, 'betaald');
+  assert.ok(H.zetTerug(V, 'a1'), 'de verkoper annuleert op hetzelfde moment');
+  assert.equal(V.aanbod.a1.fase, 'open');
+  const bev = H.afrekenen(V, betaald, K.id);
+  assert.deepEqual(bev, { a: 'bevestig', id: 'a1' }, 'de late betaling wordt niet genegeerd');
+  assert.ok(H.bevestig(K, bev));
+  assert.deepEqual(stand(V, K), { vGeld: 240, vTarwe: 30, kGeld: 360, kTarwe: 20 });
+  assert.deepEqual(H.totalen([V, K]), { geld: voor.geld, goed: { tarwe: 50, mest: 5 } });
+  assert.deepEqual(H.afrekenen(V, betaald, K.id), bev, 'een herhaling boekt niet nog eens');
+  assert.equal(V.money, 240);
+  assert.equal(V.aanbod.a1, undefined, 'het heropende aanbod is verkocht en weg');
+});
+
+t('betaling na terugzetten, terwijl een tweede koper het heropende aanbod al reserveerde: beide kanten blijven kloppen', () => {
+  const { V, K } = paar();
+  const K2 = H.maakHandelaar('k2', { money: 500 });
+  const s = stappen(V, K); s[0](); s[1](); s[2](); s[3]();
+  const betaald = H.betaal(K, 'a1');
+  H.zetTerug(V, 'a1');
+  const neem2 = H.neem(K2, { ...AANBOD }, V.id); const lev2 = H.levering(V, neem2, K2.id);
+  assert.ok(lev2, 'een tweede koper neemt het heropende aanbod');
+  const bev = H.afrekenen(V, betaald, K.id);
+  assert.equal(bev.a, 'bevestig', 'de eerste betaling komt toch nog aan');
+  assert.equal(V.journaal.a1.met, 'k2', 'het journaal van de tweede koper blijft staan');
+  assert.equal(V.aanbod.a1.fase, 'gereserveerd', 'en zijn aanbod ook');
+  H.ontvang(K2, lev2, V.id); const b2 = H.betaal(K2, 'a1');
+  assert.equal(H.afrekenen(V, b2, K2.id).a, 'bevestig');
+  assert.equal(V.money, 100 + 140 + 140);
+});
+
 console.log(`loopbaanhandel_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
