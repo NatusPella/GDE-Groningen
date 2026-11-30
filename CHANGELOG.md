@@ -18,6 +18,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Controller: wisselen tussen minigames (klokken, pannenkoeken, vliegschool) geeft direct de indeling van het nieuwe spel.
 - De omschrijving van de schakelaar Geweld en bloed tonen noemt nu beide standen (Aan en Uit).
 - Het prikbord van de Oosterpoort is het bekendste van de Stad (niet van Grunn). Samen spelen: geen verandering in spelercode.
+- Aanraakbediening: bij een film die je mag overslaan staat nu een Overslaan-knop. Samen spelen: lokaal per speler, een film is van wie hem ziet.
+- Vastgelopen: de melding na twee mislukte pogingen wijst duidelijker de weg naar Overzicht, waar je de missie kunt overslaan. Samen spelen: lokaal per speler.
+- Reisdoelen: het doel van De weerboer van Usquert en van Een boete voor een toren ligt nu op open grond naast het gebouw in plaats van er middenin. Samen spelen: de stap is van de opener, gasten volgen het doel.
 
 ## [0.67.0] - 2026-11-30
 

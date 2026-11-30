@@ -80,12 +80,13 @@ ok(!!m16, 'M16.outro bestaat');
 ok(m16.props && m16.props.botsauto1 && m16.props.botsauto1.kind === 'botsauto', 'M16: kermiswagen 1 is een botsauto');
 ok(m16.props && m16.props.botsauto2 && m16.props.botsauto2.kind === 'botsauto', 'M16: kermiswagen 2 is een botsauto');
 const hostSrc = read('cutscenehost.js');
-ok(/function handOf\(mesh\)/.test(hostSrc), 'de cutscenehost kent de hand van een acteur');
+ok(/applyCarry\(am, pm, kind/.test(hostSrc), 'de cutscenehost zet gedragen voorwerpen in de hand van een acteur (cutscenegrip.js applyCarry, 29-11)');
 ok(/PERSON_RIG\.FOREARM/.test(hostSrc), 'de hand wordt uit de onderarm van de pop bepaald');
 ok(/botsauto: \(\) =>/.test(read('storyprops.js')), 'de cutscenes bouwen een eigen botsautomodel (storyprops.js, DECOR_MAKERS; verhuisd uit cutscenehost.js, #1121)');
 
 // de drager en zijn koffer in een echte scene: de prop moet aan de hand hangen, niet voor de borst
 const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+const { palmOf, legacyHand } = await import('../game/js/cutscenegrip.js');
 const { PERSON_RIG } = await import('../game/js/models3d_people.js');
 await import('../game/js/cutscenehost.js');
 const host = window.__cutHost;
@@ -103,13 +104,15 @@ if (host) {
   try {
     run.frame(1, 0.1);
     const actor = run.actors.drager, prop = run.props.koffer;
-    const elbow = actor.userData.elbowR || actor.userData.elbowL;
-    ok(!!elbow, 'de pop heeft een elbow-bot');
-    if (elbow) {
-      const hand = new THREE.Vector3(0, -(PERSON_RIG.FOREARM || 0.25) * 1.25, 0);
-      elbow.localToWorld(hand);
-      const d = Math.hypot(prop.position.x - hand.x, prop.position.y - hand.y, prop.position.z - hand.z);
-      ok(d < 0.15, 'de gedragen koffer hangt aan de hand', d.toFixed(3) + ' m van de hand');
+    // 29-11 (cutscenegrip.js): het voorwerp hangt met zijn greeppunt in de hand: de palm van het modulaire skelet, bij het oude eigen model het eind van de onderarm
+    const plan = prop.userData.carryPlan;
+    ok(!!plan && plan.hands && plan.hands.length > 0, 'de drager heeft een greepplan voor de koffer');
+    if (plan && plan.hands.length) {
+      prop.updateMatrixWorld(true);
+      const grip = new THREE.Vector3().fromArray(plan.anchorLocal).applyMatrix4(prop.matrixWorld);
+      const palm = actor.userData.qRig ? palmOf(actor, plan.hands[0].side) : legacyHand(actor, PERSON_RIG.FOREARM || 0.25, new THREE.Vector3());
+      const d = palm.distanceTo(grip);
+      ok(d < 0.05, 'de gedragen koffer hangt aan de hand', d.toFixed(3) + ' m van de hand');
       const borst = new THREE.Vector3(actor.position.x, actor.position.y + 1.07, actor.position.z);
       ok(Math.hypot(prop.position.x - borst.x, prop.position.y - borst.y, prop.position.z - borst.z) > 0.4, 'de koffer zweeft niet voor de borst');
     }

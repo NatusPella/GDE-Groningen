@@ -21,6 +21,12 @@
     },
     {
       "rule": "eenheid",
+      "file": "footballpose3d.js",
+      "ctx": "Foot",
+      "why": "botnaam in het skelet (Foot + L of R) in code, geen speltekst"
+    },
+    {
+      "rule": "eenheid",
       "file": "cutscript.js",
       "ctx": "'foot'",
       "why": "foutmelding voor scenarioschrijvers met de waarde van een parameter (cutscript), geen speltekst"
@@ -84,12 +90,6 @@
       "file": "sidejob_taxi.js",
       "ctx": "please",
       "why": "bewust: een buitenlandse toerist in de taxi spreekt Engels met de speler (de vertaling volgt direct)"
-    },
-    {
-      "rule": "dubbele-spatie",
-      "file": "stationtravel.js",
-      "ctx": "ingedrukt houden",
-      "why": "rijbord met spatie rond de scheidingspunten voor de leesbaarheid op het bord"
     },
     {
       "rule": "engels-restant",

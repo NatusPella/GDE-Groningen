@@ -57,7 +57,7 @@ export function stickKeys(vec, held = new Set()) {
 }
 
 const LABELS = {
-  ' ': { foot: 'Spring', minigame: 'Spring', vehicle: 'Handrem', vehicleManual: 'Handrem', skutsje: 'Handrem', heli: 'Omhoog', plane: 'Omhoog', pigeon: 'Vlieg', train: 'Noodrem', foodtruck: 'OK', klokken: 'Start', voetbal: 'Schiet', cutscene: 'Overslaan' },
+  ' ': { foot: 'Spring', minigame: 'Spring', vehicle: 'Handrem', vehicleManual: 'Handrem', skutsje: 'Handrem', heli: 'Omhoog', plane: 'Omhoog', pigeon: 'Vlieg', train: 'Noodrem', foodtruck: 'OK', klokken: 'Start', voetbal: 'Schiet', cutscene: 'Overslaan', film: 'Overslaan' },
   // #502: in de kist is Ctrl de neus omlaag; zonder deze regel viel de daalknop van de aanraakbediening helemaal weg
   control: { heli: 'Omlaag', plane: 'Omlaag', pigeon: 'Pikken', foot: 'Bukken', minigame: 'Bukken', voetbal: 'Tackle' },
   // #502: in een vliegtuig is E het roer rechts (planecontrol.js) en Q het roer links, geen "Gebruik" of "Achterom";

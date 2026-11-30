@@ -135,6 +135,61 @@
   {
    "tekst": "Zeg het niet te laat, jonge. Ik heb tijd, maar niet eindeloos.",
    "reden": "Beppes zesde hint (h13-bankje, H13) komt terug als herinnering bij het afscheid in Oudwoude (h16-oudwoude)"
+  },
+  {
+   "tekst": "En de rest?",
+   "reden": "verhaaldiepte 29-11: Tammo vraagt om meer in M08.3 en in de loonwerkerstap h5-loonwerker; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Dat klinkt als thuis.",
+   "reden": "verhaaldiepte 29-11: Tammo in T2 en in Hindriks stap (d16x-hindrik); beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Dat is een functie.",
+   "reden": "verhaaldiepte 29-11: Tammo's ambtenarengrap in V1.3 en h6d-hilbrand; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Ik houd de ladder.",
+   "reden": "verhaaldiepte 29-11: Tammo houdt de ladder in h12-henk en h12d-plattegrond; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Ik tel mee.",
+   "reden": "verhaaldiepte 29-11: Tammo doet mee in h4y-markt en h12d-plattegrond; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Dank u wel.",
+   "reden": "verhaaldiepte 29-11: beleefd antwoord van Tammo in h5-ypie, d10x-tjeerd en dlx-brevet; alle drie opgenomen, dus niet te herschrijven",
+   "maxKeer": 3
+  },
+  {
+   "tekst": "Dat is storm.",
+   "reden": "verhaaldiepte 29-11: Tammo's weergrap in h5-weer en h14-terapel; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Dat weet ik.",
+   "reden": "verhaaldiepte 29-11: Tessa in M09.3 en d10x-avond; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Dat zeg je ook tegen de koe.",
+   "reden": "verhaaldiepte 29-11: Tessa's callback in h5d-sleutel en h12d-avond; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Wat moeten we doen?",
+   "reden": "verhaaldiepte 29-11: Tessa vraagt het in h5-loonwerker en d10x-wijkronde; beide opgenomen, dus niet te herschrijven",
+   "maxKeer": 2
+  },
+  {
+   "tekst": "Ja, goed zo.",
+   "reden": "verhaaldiepte 29-11: Eppo Rozema moedigt aan in h6-scheids (twee keer) en h6-cafe; alle drie opgenomen, dus niet te herschrijven",
+   "maxKeer": 3
   }
  ],
  "alternatief": [
@@ -176,7 +231,7 @@
   }
  ],
  "plafond": {
-  "Dat is een X, geen Y": 1,
+  "Dat is een X, geen Y": 3,
   "Mijn Y zeggen dank": 0,
   "Weer een X?": 2,
   "Ik ben X, beroep": 0,

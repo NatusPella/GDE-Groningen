@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const { STEPS } = await import('../game/js/storyarc_nieuw.js');
+const { isAgentStep } = await import('./lib/agent_stappen.mjs');
 const { wgsToWorld } = await import('../game/js/rdnew.js');
 const { dutchFor, FY, FY_UITSPRAAK, uitspraakFor, looksFrisian } = await import('../game/js/subtitles.js');
 const { SPECS_AKTE2 } = await import('../game/js/cutscenes_akte2.js');
@@ -23,9 +24,11 @@ const words = (t) => String(t).trim().split(/\s+/).filter(Boolean).length;
 // --- 1. de stappen van akte 2, in volgorde ---
 // N10 en N8 horen sinds de hoofdstuklijn (28-11) bij hoofdstuk 3 en staan in het deel 'kop'
 // H4 tot en met H6 (28-11): T1 tot en met N5, h4-aaltje en h5-mand, J3, M10 en A1 en de voetbalaanloop staan voor N11; J3 en V1 tot en met V3 horen nu bij dit deel
+// 29-11 (verhaaldiepte H5 tot en met H7): h5-ypie, h5-weer, h5-loonwerker, h5-oogstfeest, h6-scheids, h6-cafe en h7-toren zijn hoofdlijnstappen zonder agentvoorvoegsel
 // H11 (28-11): M07, M08, de appjes van Mem en de inschrijving staan achter de loopbaanstappen van H4 tot en met H10, M11 (H13) daarachter
-const ORDER = ['T1', 'M09', 'K1', 'h4-beheer', 'T2', 'N6', 'N5', 'h4-aaltje', 'h5-mand', 'J3', 'M10', 'A1', 'V1', 'h6-bord', 'V2', 'V3', 'N11', 'N7', 'D1', 'D2', 'h7-wijziging', 'D3', 'K2', 'Z1', 'Z2', 'Z3', 'h8-rubberboot', 'N12', 'M07', 'M08', 'h11-mem', 'h11-inschrijving', 'M11'];
-const act2 = STEPS.filter((s) => s.part === 'romp').map((s) => s.id);
+const ORDER = ['T1', 'M09', 'K1', 'h4-beheer', 'T2', 'N6', 'N5', 'h4-aaltje', 'h5-mand', 'J3', 'h5-ypie', 'h5-weer', 'M10', 'A1', 'h5-loonwerker', 'h5-oogstfeest', 'V1', 'h6-bord', 'h6-scheids', 'V2', 'V3', 'h6-cafe', 'N11', 'N7', 'D1', 'D2', 'h7-wijziging', 'h7-toren', 'D3', 'K2', 'Z1', 'Z2', 'Z3', 'h8-rubberboot', 'N12', 'M07', 'M08', 'h11-mem', 'h11-inschrijving', 'M11'];
+// de verdiepingsstappen van 29-11 (h4x-, h6x-, d7x-, ...) staan tussen de ruggengraat; hun eigen controles staan in hun eigen tests (agent_stappen.mjs)
+const act2 = STEPS.filter((s) => s.part === 'romp' && !isAgentStep(s.id)).map((s) => s.id);
 ok(ORDER.join() === act2.join(), 'akte 2: de volgorde van de stappen is die van de ruggengraat', act2.join(' '));
 // 28-11 (gate 0.67): stappen die bewust op dezelfde plek als de stap ervoor spelen (H4 tot en met H8: de pastorie en het dorpsplein van Warffum, het erf en de dijk bij Zeldenrust, het sportpark): kleine straal, doelen die overlappen
 const ZELFDE_PLEK = ['h7-wijziging', 'h8-rubberboot', 'h4-beheer', 'h4-aaltje', 'h6-bord'];
@@ -62,7 +65,7 @@ const dayOf = (st) => {
   return null;
 };
 // de hoofdstuklijn H4 tot en met H6 (28-11) verdeelt de dagen anders dan de oude akte 2 (een kalenderronde volgt); de verplaatste en nieuwe stappen doen niet mee aan de dagvolgorde
-const NIEUWE_DAGEN = new Set(['N5', 'N6', 'T2', 'M10', 'J3', 'V1', 'V2', 'V3', 'h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord', 'M07', 'M08', 'M11', 'N12', 'h7-wijziging', 'h8-rubberboot', 'h11-mem', 'h11-inschrijving']); // M07, M08 (H11) en M11 (H13) staan sinds 28-11 achteraan, buiten de dagvolgorde van de oude akte 2
+const NIEUWE_DAGEN = new Set(['N5', 'N6', 'T2', 'M10', 'J3', 'V1', 'V2', 'V3', 'h4-beheer', 'h4-aaltje', 'h5-mand', 'h6-bord', 'h5-ypie', 'h5-weer', 'h5-loonwerker', 'h5-oogstfeest', 'h6-scheids', 'h6-cafe', 'h7-toren', 'M07', 'M08', 'M11', 'N12', 'h7-wijziging', 'h8-rubberboot', 'h11-mem', 'h11-inschrijving']); // M07, M08 (H11) en M11 (H13) staan sinds 28-11 achteraan, buiten de dagvolgorde van de oude akte 2
 let last = -1;
 for (const id of ORDER) {
   if (NIEUWE_DAGEN.has(id)) continue;
