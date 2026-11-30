@@ -116,7 +116,7 @@ export const DIEPTE_DOEL = {
   'h12d-plattegrond': 'Ga naar de plattegrond bij Henk',
   'h12d-rondes': 'Zoek vier plekken rond het museum',
   'h12d-gereedschap': 'Breng drie rondes gereedschap rond',
-  'h12d-avond': 'Ga naar het portiek: de avond ervoor',
+  'h12d-avond': 'Ga naar het portiek voor de avond ervoor',
 };
 
 // het plan (storysteps.js): per stap het doel, de dagboekregel en wat de speler daarna weet; hoofdstuk en gebied

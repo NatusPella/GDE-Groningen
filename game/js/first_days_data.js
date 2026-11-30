@@ -39,7 +39,7 @@ export const ENTRIES = [
   { id: 'h1x-kopieer', slot: 'h1Kopieer', ch: 1, area: 'stad', part: 'kop', titel: 'Drie kopieerklussen', doel: 'Bezorg drie rondes voor Sjabbe',
     goal: side('bezorger', 3), lead: ['A', 'Sjabbe heeft na de kopieermachine nog drie klussen liggen. Drie bezorgrondes voor hem: eerst het warme, dan de rest.'], done: ['T', 'Drie rondes bezorgd. Sjabbe zei niets, maar legde een briefje op de bus: Goed gedaan.'],
     plan: ['Bezorg drie rondes voor Sjabbe.', 'De eerste echte klus: de kopieermachine was de proef, nu volgen drie bezorgrondes met afrekening.', null, 'Klussen levert geld op, en Sjabbe is iemand die je kunt vragen.'], anker: ['N1', 0.5] },
-  { id: 'h1x-verken', slot: 'h1Verken', ch: 1, area: 'westerkwartier', part: 'kop', titel: 'De polder rond Beppe', doel: 'Verken de polder rond Beppe: vier plekken',
+  { id: 'h1x-verken', slot: 'h1Verken', ch: 1, area: 'westerkwartier', part: 'kop', titel: 'De polder rond Beppe', doel: 'Verken vier plekken in de polder bij Beppe',
     goal: verken('de polder rond Beppe', BEPPE, 3000, 4), lead: ['T', 'Beppe zegt dat je de streek pas kent als je hem gelopen hebt. Zoek vier herkenningspunten in de polder en het Westerkwartier rond haar huis.'], done: ['A', 'Vier plekken gevonden. Beppe weet nu waar we geweest zijn zonder dat we het haar vertelden.'],
     plan: ['Zoek vier herkenningspunten rond Beppe.', 'Een vrije verkenning van polder en Westerkwartier, met Beppe als vaste plek om naar terug te keren.', null, 'Het land rond Beppe is groter dan haar keuken.'], anker: ['N3', 0.5] },
   // ---- H2 De straat

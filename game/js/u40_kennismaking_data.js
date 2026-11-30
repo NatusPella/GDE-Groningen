@@ -65,25 +65,25 @@ export const PAIRS = [
     titel: 'De balie van het studieloket', doel: 'Ga naar mevrouw Boelens bij de Oosterpoort',
     lead: ['T', 'Mevrouw Boelens van de Oosterpoort heeft een collega die ziek is. Het studieloket zoekt iemand voor de balie.'],
     sc: [['BOELENS', 'Tammo, Tessa. Het studieloket heeft een gat in de balie.'], ['TESSA', 'Een gat?'], ['BOELENS', 'Mijn collega is ziek. Er staat een rij. Rekenen kunnen jullie toch?'], ['TAMMO', 'Ik kan rekenen.'], ['BOELENS', 'Dat zeggen ze allemaal. Bij een studiestaat telt elk cijfer.'], ['TESSA', 'Wat krijgen we ervoor?'], ['BOELENS', 'Een bedankje. Het affiche komt dan sneller aan de beurt.']],
-    dienst: { id: 'h3x-studiebalie', titel: 'Achter de balie', doel: 'Balie: help zes studenten, reken na', job: 'studiestaat', rounds: 6, ronde: 'keuze', vak: 'kantoor',
+    dienst: { id: 'h3x-studiebalie', titel: 'Achter de balie', doel: 'Help zes studenten bij de balie', job: 'studiestaat', rounds: 6, ronde: 'keuze', vak: 'kantoor',
       lead: ['T', 'Het studieloket staat op je kaart. Reken zes studiestaten na, zonder fouten.'], done: ['A', 'Zes studiestaten klaar. Mevrouw Boelens zegt dat ze het onthoudt. Dat klinkt als een dreigement.'] } },
   { key: 'kamerkoning', plek: P.ebbinge, kaart: 'Floris Veltman, borrelcommissie', npc: 'floris', props: [['krat', [3.2, -1.9, 0], 160], ['krijtbord', [5.0, 2.6, 0], 180]],
     titel: 'De studentenflat Kamerkoning', doel: 'Ga naar Floris in het Ebbingekwartier',
     lead: ['A', 'Floris van de borrelcommissie heeft een flat waar de verwarming op zomer blijft hangen. Hij wil dat je kijkt. Ebbingekwartier.'],
     sc: [['FLORIS', 'In Kamerkoning is het al een week veertig graden.'], ['TESSA', 'Het is augustus.'], ['FLORIS', 'Binnen is het ook augustus. De verwarming blijft op zomer hangen.'], ['TAMMO', 'Kunnen wij dat oplossen?'], ['FLORIS', 'Nee. Maar jullie kunnen de bewoners helpen kiezen wat ze eerst doen.'], ['TESSA', 'Dat is een baan.'], ['FLORIS', 'Dat is een baan. Dank jullie wel.']],
-    dienst: { id: 'h3x-kamerdienst', titel: 'Een dag in Kamerkoning', doel: 'Kamerkoning: help zes bewoners', job: 'kamerkoning', rounds: 6, ronde: 'keuze', vak: 'klus',
+    dienst: { id: 'h3x-kamerdienst', titel: 'Een dag in Kamerkoning', doel: 'Help zes bewoners als Kamerkoning', job: 'kamerkoning', rounds: 6, ronde: 'keuze', vak: 'klus',
       lead: ['A', 'Studentenflat Kamerkoning staat op je kaart. Help zes bewoners kiezen wat ze eerst doen.'], done: ['T', 'Zes bewoners geholpen. De verwarming staat nog steeds op zomer. Floris zegt dat dat bij het huis hoort.'] } },
   { key: 'label', plek: P.grotemarkt, kaart: 'Mevrouw Wiersma, buurvrouw', npc: 'wiersma', props: [['krat', [3.4, -1.8, 0], 150], ['krijtbord', [5.0, 2.4, 0], 180]],
     titel: 'De labelverkoper aan de deur', doel: 'Ga naar mevrouw Wiersma op de Grote Markt',
     lead: ['T', 'Mevrouw Wiersma staat op de Grote Markt met een vergrootglas. Een labelverkoper heeft bij haar aangebeld. Even langs.'],
     sc: [['WIERSMA', 'Er stond een man aan mijn deur met een energielabel.'], ['TESSA', 'Heeft u het gekocht?'], ['WIERSMA', 'Ik heb hem opgemeten. Zijn praatje klopte niet met zijn bord.'], ['TAMMO', 'Wilt u dat wij hem ontmaskeren?'], ['WIERSMA', 'Ik wil dat iemand met een nette stem het gesprek voert.'], ['TESSA', 'Dat kan Tammo.'], ['WIERSMA', 'Dat dacht ik al. Zijn stem is saai genoeg.']],
-    dienst: { id: 'h3x-labelwerk', titel: 'De praatjes van Labelwerk', doel: 'Deurpraatjes: ontmasker er zes', job: 'energielabel', rounds: 6, ronde: 'keuze', vak: 'klus',
+    dienst: { id: 'h3x-labelwerk', titel: 'De praatjes van Labelwerk', doel: 'Ontmasker zes deurpraatjes', job: 'energielabel', rounds: 6, ronde: 'keuze', vak: 'klus',
       lead: ['A', 'Labelwerk Noord staat op je kaart. Ontmasker zes praatjes aan de deur, zonder iemand te beledigen.'], done: ['T', 'Zes praatjes ontmaskerd. Wiersma zegt dat mijn stem saai is. Dat was het compliment.'] } },
 ];
 
 // Overige stappen.
 export const EXTRA = [
-  { id: 'h3x-padel', titel: 'Een potje padel met Sjoerd', kind: 'padel', n: 2, doel: 'Padel: speel twee potjes', lead: ['A', 'Sjoerd belde: de padelbaan is vrij. Twee potjes, winnen hoeft niet, meedoen wel.'], done: ['T', 'Twee potjes. Eén gewonnen, één verloren, dus eerlijk verdeeld.'] },
+  { id: 'h3x-padel', titel: 'Een potje padel met Sjoerd', kind: 'padel', n: 2, doel: 'Speel twee potjes padel', lead: ['A', 'Sjoerd belde: de padelbaan is vrij. Twee potjes, winnen hoeft niet, meedoen wel.'], done: ['T', 'Twee potjes. Eén gewonnen, één verloren, dus eerlijk verdeeld.'] },
   { id: 'h3x-eierbal', titel: 'Een eierbal in het wild', kind: 'egg', doel: 'Zoek een verstopte eierbal in de stad', lead: ['T', 'Er schijnen eierballen verstopt te zijn in de stad. Een echte, zegt Veldkamp. Zoek er één.'], done: ['A', 'Een verstopte eierbal gevonden. Dat is een goed teken, of een grap.'] },
   { id: 'h3x-eierbal2', titel: 'Nog een eierbal in het wild', kind: 'egg', doel: 'Zoek nog een verstopte eierbal', lead: ['A', 'Er ligt er nog één ergens, zegt Veldkamp. Dit keer zoek ik mee.'], done: ['T', 'Twee eierballen. Wij zijn nu officieel verzamelaars.'] },
   // verkenning: n nieuwe herkenningspunten (kerken, molens, torens) binnen r meter van de plek
