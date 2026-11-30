@@ -45,7 +45,7 @@ const showShot = prev.slice(prev.indexOf('function shoot('));
 const showVehicle = prev.slice(prev.indexOf('export function createVehiclePreview'), prev.indexOf('export function createSharedPreview'));
 ok(showShared.includes('buildObject(spec, true)'), 'de draaischijf bouwt via buildObject');
 ok(showShot.includes('buildObject(spec, true)'), 'de kaartfoto bouwt via dezelfde buildObject');
-ok(/buildObject(spec[,)]/.test(showVehicle), 'de winkelpreview bouwt via dezelfde buildObject (de trekker met een bolpassing, 29-11)');
+ok(/buildObject\(spec[,)]/.test(showVehicle), 'de winkelpreview bouwt via dezelfde buildObject (de trekker met een bolpassing, 29-11)');
 // geen tweede bouwer in de garage-UI: die vraagt alleen een spec aan garagepics.js
 ok(!/models3d_vehicles/.test(ui) && !/buildVehicleMesh\(/.test(ui), 'garageui.js bouwt zelf geen model');
 ok(/garagePreviewSpec as previewSpec/.test(ui), 'de garage-UI haalt zijn spec uit garagepics.js');
