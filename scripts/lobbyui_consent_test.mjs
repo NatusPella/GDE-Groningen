@@ -15,7 +15,7 @@ globalThis.RTCPeerConnection = class {
 globalThis.window = globalThis;
 globalThis.navigator ??= {};
 
-const { mountLobby } = await import('../game/js/lobbyui.js');
+const { mountLobby, koppelHandler } = await import('../game/js/lobbyui.js');
 const { makeRoom, formatRoom } = await import('../game/js/net/sigcrypto.js');
 
 let n = 0;
@@ -214,6 +214,27 @@ await t('automatisch herstel doet niets bij de IP-route (de code verandert dan) 
   await tick(80); assert.equal(gast.state().step, 'verbroken'); gast.close();
   const g2 = mountLobby(fakeRoot(), hooks({ laatsteCode: formatRoom(makeRoom()) }), { start: 'verbroken', rol: 'gast', route: 'kamer', auto: { eerste: 60, tussen: 60, max: 3 } });
   g2.close(); await tick(120); assert.equal(g2.state().step, 'verbroken', 'na sluiten geen poging meer');
+});
+await t('opnieuw bewaken van dezelfde sessie (hervatten via de lijst) stapelt geen handlers: de statuswissel draait een keer (AI-review 30-11)', async () => {
+  const sess = { onstatus: null }, eigen = {}, extern = [];
+  const buitenste = (st) => extern.push(st);
+  sess.onstatus = buitenste;
+  const tel = { a: 0, b: 0, c: 0 };
+  const a = (st) => { tel.a++; a.lobbyPrev && a.lobbyPrev(st); };
+  const b = (st) => { tel.b++; b.lobbyPrev && b.lobbyPrev(st); };
+  const k1 = koppelHandler(sess, 'onstatus', a, eigen); assert.equal(k1.prev, buitenste);
+  const k2 = koppelHandler(sess, 'onstatus', b, eigen); assert.equal(k2.prev, buitenste, 'de oude handler van deze lobby valt weg; de externe blijft');
+  sess.onstatus('ok');
+  assert.deepEqual(tel, { a: 0, b: 1, c: 0 }, 'alleen de nieuwste handler van de lobby draait');
+  assert.deepEqual(extern, ['ok'], 'de handler eronder krijgt de wissel precies een keer');
+  // een andere lobby op dezelfde sessie hangt er gewoon bovenop
+  const c = (st) => { tel.c++; c.lobbyPrev && c.lobbyPrev(st); };
+  koppelHandler(sess, 'onstatus', c, {}); sess.onstatus('ok');
+  assert.deepEqual(tel, { a: 0, b: 2, c: 1 }); assert.equal(extern.length, 2);
+  k2.restore(); // de oude restore is een no-op omdat c bovenop hangt
+  assert.equal(typeof sess.onstatus, 'function');
+  const s2 = { onstatus: buitenste }; const x = koppelHandler(s2, 'onstatus', () => {}, eigen); x.restore();
+  assert.equal(s2.onstatus, buitenste, 'sluiten zet de oorspronkelijke handler terug');
 });
 console.log(`lobbyui_consent_test: ${n}/${n} ok`);
 process.exit(0); // timers van de signaler niet afwachten

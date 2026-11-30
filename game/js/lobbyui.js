@@ -65,6 +65,17 @@ const kleurKlasse = (hex) => {
 const newSignaler = () => new MultiSignaler(CONFIG, { socket: (url) => { const ws = new WebSocket(url); ws.binaryType = 'arraybuffer'; return ws; } },
   { fallbackAfter: CONFIG.TIMEOUTS.fallbackAfter, brokerTimeout: CONFIG.TIMEOUTS.broker });
 
+// Hangt de handler van deze lobby aan sess[key] (onstatus of onevent) en geeft door aan de handler die er al hing. Hing er al een handler van DEZELFDE lobby
+// (watch() op dezelfde sessie na hervatten via de lijst), dan vervangt de nieuwe die: anders draaien alle oude handlers mee, met hun eigen verouderde
+// verwachting, en vuren hooks.resumed() en de overgangen dubbel (AI-review 30-11). Geeft { prev, restore }.
+export function koppelHandler(sess, key, handler, eigenaar) {
+  let prev = sess[key];
+  if (prev && prev.lobbyEigenaar === eigenaar) prev = prev.lobbyPrev;   // een eerdere koppeling van deze lobby: de externe handler eronder blijft
+  handler.lobbyEigenaar = eigenaar; handler.lobbyPrev = prev;
+  sess[key] = handler;
+  return { prev, restore: () => { if (sess[key] === handler) sess[key] = prev; } };
+}
+
 export function mountLobby(root, hooks, opts = {}) {
   const direct = onlineSupported();
   const api = direct ? window.gdeDesktop.coop : null;
@@ -130,7 +141,7 @@ export function mountLobby(root, hooks, opts = {}) {
     }, ms);
   }
   let closed = false, startTik = null;
-  const restores = [];
+  const restores = [], eigenaar = {};   // eigenaar: herkent de eigen handlers op een sessie die opnieuw bewaakt wordt (koppelHandler)
   const stopStartTik = () => { if (startTik) { clearInterval(startTik); startTik = null; } };
   let verbindTimer = null, verbindN = 0; // #985: zolang het scherm Verbinden… toont, telt hij mee zodat de tekst kan zeggen dat er nog niets terugkwam
   const stopVerbindTik = () => { if (verbindTimer) { clearInterval(verbindTimer); verbindTimer = null; } };
@@ -579,7 +590,7 @@ export function mountLobby(root, hooks, opts = {}) {
   function watch(sess, expected = null) {
     session = sess;
     let rejectedIdentity = false; // na een identiteitsfout de rest negeren, zodat de waarschuwing blijft staan
-    const prevStatus = sess.onstatus;
+    let prevStatus = null;
     const onStatus = (st) => {
       if (closed) { if (prevStatus) prevStatus(st); return; }
       if (rejectedIdentity) return;
@@ -603,9 +614,9 @@ export function mountLobby(root, hooks, opts = {}) {
       }
       if (prevStatus) prevStatus(st);
     };
-    sess.onstatus = onStatus;
-    restores.push(() => { if (sess.onstatus === onStatus) sess.onstatus = prevStatus; });
-    const prev = sess.onevent;
+    const kS = koppelHandler(sess, 'onstatus', onStatus, eigenaar); prevStatus = kS.prev;
+    restores.push(kS.restore);
+    let prev = null;
     const onEvent = (b) => {
       if (closed) { if (prev) prev(b); return; }
       if (rejectedIdentity) return; // #1293: berichten van de kamer van een ander (spelerslijst, hek) overschrijven de waarschuwing niet
@@ -615,8 +626,8 @@ export function mountLobby(root, hooks, opts = {}) {
       }
       if (b && b.k === 'spelers' && Array.isArray(b.lijst)) sess.lijstGezien = true; if (b && b.k === 'spelers' && Array.isArray(b.lijst)) set({ t: 'spelers', lijst: b.lijst.map((x) => ({ ...x, naam: naamVan(x) })), max: b.max }); if (prev) prev(b);
     };
-    sess.onevent = onEvent;
-    restores.push(() => { if (sess.onevent === onEvent) sess.onevent = prev; });
+    const kE = koppelHandler(sess, 'onevent', onEvent, eigenaar); prev = kE.prev;
+    restores.push(kE.restore);
   }
 
   async function guestStart() {
