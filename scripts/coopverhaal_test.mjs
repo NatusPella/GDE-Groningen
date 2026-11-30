@@ -34,6 +34,8 @@ function saveV1(id, extra = {}) {
   return s;
 }
 const volgende = (save) => { const d = new Set(save.story.done), c = new Set(save.missions.completed), kk = new Set(save.story.cards); return nextStoryStep((i) => d.has(i), (i) => c.has(i), (p) => kk.has(p)); };
+// de stap direct na M05 in de verhaalvolgorde (sinds 29-11 staan de diepte-stappen van H3 ertussen: h3-fiets en de rest)
+const NA_M05 = STEPS[STEPS.findIndex((s) => s.id === 'M05') + 1].id;
 
 t('status: al gedaan, de stap waar je nu bent, of vooruit; onbekend of zonder spel is geen verhaal', () => {
   assert.equal(V.verhaalStatus(saveVoor('M06'), 'M06'), 'normaal');
@@ -54,7 +56,7 @@ t('dezelfde stand: de stap telt als gedaan, niets wordt overgeslagen, geen extra
   assert.equal(r.status, 'normaal'); assert.deepEqual(r.overgeslagen, []); assert.equal(r.bonus, 0);
   assert.ok(stapDone(r.save, 'M05')); assert.ok(r.save.missions.completed.includes(missionIndexOf('M05')));
   assert.deepEqual(r.missies, [missionIndexOf('M05')], 'de missie-index voor zijn eigen prestaties (#429)');
-  assert.equal(volgende(r.save).id, 'N10');
+  assert.equal(volgende(r.save).id, NA_M05);
   assert.equal(r.save.money, 300, 'het geld is niet aan de verhaalstap: het deel van de beloning komt apart');
   assert.deepEqual(r.save.story.skipped, []);
   assert.equal(V.pasVerhaalToe(r.save, 'M05'), null, 'dubbel toepassen verandert niets (idempotent)');
@@ -77,7 +79,7 @@ t('vooruit: de stappen ertussen zijn overgeslagen met een deel van het geld, de 
   assert.ok(r.bonus > 0 && r.bonus <= loon / 2 + 20 && r.bonus % 5 === 0, 'de helft van de beloningen, op 5');
   assert.deepEqual(r.missies, ['M02', 'M03', 'M05'].map(missionIndexOf), 'ook de overgeslagen missies zijn voor zijn eigen prestaties');
   for (const id of ['M02', 'M03', 'M05']) assert.ok(stapDone(r.save, id), id);
-  assert.equal(volgende(r.save).id, 'N10');
+  assert.equal(volgende(r.save).id, NA_M05);
   assert.ok(r.save.missions.index === missionIndexOf('M09'), 'de volgende missie is de eerstvolgende open');
   const k = klon(r.save); assert.deepEqual(k, r.save, 'alles is gewone JSON');
 });
@@ -95,7 +97,11 @@ t('elke stap als doel, vanuit elke eigen stand: het verhaal blijft een heel pad 
   let combinaties = 0;
   for (const doel of STEPS) {
     if (!stepAvailable(doel)) continue;
-    for (const van of ['M00', ...STEPS.filter(stepAvailable).map((s) => s.id)]) {
+    // 283 stappen sinds de diepte-uitbreiding van 29-11: elke stand als begin is O(n3) en duurt dan minuten. Daarom elke zesde
+    // stand plus de standen vlak voor, op en na het doel (de randen waar overslaan en 'gedaan' omslaan), en altijd de opening.
+    const kDoel = STEPS.indexOf(doel);
+    const vanLijst = STEPS.filter((s, i) => stepAvailable(s) && (i % 6 === 0 || Math.abs(i - kDoel) <= 1)).map((s) => s.id);
+    for (const van of ['M00', ...vanLijst]) {
       const was = van === 'M00' ? { v: 1, money: 100 } : saveVoor(van);
       const r = V.pasVerhaalToe(was, doel.id);
       const status = V.verhaalStatus(was, doel.id);
@@ -144,7 +150,9 @@ t('#845: een gast met een v:1-save van vóór de tussenstappen verliest zijn ver
   assert.equal(V.verhaalStatus(saveV1('M11'), 'A1'), 'gedaan', 'A1 al voorbij: geen terugspringen');
   assert.equal(V.pasVerhaalToe(saveV1('M11'), 'A1'), null, 'A1 al voorbij: alleen de beloning');
   // vlak vóór A2 (hij stond bij M17) en A2 al voorbij (bij M18)
-  assert.equal(V.verhaalStatus(saveV1('M17'), 'A2'), 'vooruit', 'vóór A2: het tussenstuk staat nog open (de volgende stap is J4 in H10; A2 staat bij M16 in H13)');
+  // sinds 29-11 staat A2 direct achter M16 (H13) en J4 in H10 is al voorbij: de eerste openstaande stap van deze oude save IS A2
+  assert.equal(V.verhaalStatus(saveV1('M17'), 'A2'), 'normaal', 'vóór A2: het tussenstuk staat nog open en is de stap waar hij nu is');
+  assert.equal(V.verhaalStatus(saveV1('M13'), 'A2'), 'vooruit', 'verder terug dan A2: het tussenstuk is nog ver weg');
   assert.equal(V.verhaalStatus(saveV1('M18'), 'A2'), 'gedaan', 'A2 al voorbij: geen terugspringen');
   // schrijven zet de gast-save op v:2, met de gepasseerde tussenstappen in done; daarna is het idempotent
   const r = V.pasVerhaalToe(saveV1('M18'), 'M19');
