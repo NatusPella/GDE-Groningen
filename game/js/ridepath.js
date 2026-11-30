@@ -61,6 +61,46 @@ export function schendingen(pad, binnen, { baan = 1.3, stap = 1.5, bereik = RIT_
   return n;
 }
 
+// #1020: een lange koorde tussen twee wegpunten die een pandhoek snijdt (de weg zelf loopt in de data langs de hoek). Zo'n stuk wordt om de
+// 1,5 m bemonsterd en elk punt dat in een gebouw valt schuift naar het dichtstbijzijnde punt eromheen (hooguit SCHUIF_MAX_M, met een
+// marge voor de rechterbaan); stukken die geen gebouw raken blijven zoals ze zijn. Geeft de nieuwe wegpunten en hoeveel punten schoven.
+const SCHUIF_MAX_M = 8, SCHUIF_STAP_M = 1.5, SCHUIF_MARGE_M = 1.6;
+export function schuifUitGebouw(P, binnen) {
+  const vrij = (x, y) => !binnen(x, y) && !binnen(x + SCHUIF_MARGE_M, y) && !binnen(x - SCHUIF_MARGE_M, y) && !binnen(x, y + SCHUIF_MARGE_M) && !binnen(x, y - SCHUIF_MARGE_M);
+  const dichtbij = (x, y) => {
+    for (let r = 0.75; r <= SCHUIF_MAX_M; r += 0.75) {
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qy = y + Math.sin(a) * r; if (vrij(qx, qy)) return [qx, qy]; }
+    }
+    return null;
+  };
+  const uit = [P[0]];
+  let geschoven = 0;
+  // alleen het gereden begin en einde (RIT_BEREIK_M, het midden is een tijdsprong)
+  let totaal = 0;
+  for (let i = 0; i < P.length - 1; i++) totaal += dist(P[i], P[i + 1]);
+  let af = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i], b = P[i + 1], L = dist(a, b);
+    const af0 = af;
+    af += L;
+    const inBereik = (k) => { const d = af0 + L * k / Math.max(1, Math.ceil(L / SCHUIF_STAP_M)); return d < RIT_BEREIK_M || d > totaal - RIT_BEREIK_M; };
+    const n = Math.max(1, Math.ceil(L / SCHUIF_STAP_M));
+    let raakt = false;
+    if (L > 6) for (let k = 1; k < n && !raakt; k++) raakt = inBereik(k) && binnen(lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n));
+    if (raakt) {
+      for (let k = 1; k < n; k++) {
+        if (!inBereik(k)) continue;
+        const x = lerp(a[0], b[0], k / n), y = lerp(a[1], b[1], k / n);
+        if (!binnen(x, y)) { uit.push([x, y]); continue; }
+        const q = dichtbij(x, y);
+        if (q) { uit.push(q); geschoven++; }
+      }
+    }
+    uit.push(b);
+  }
+  return { pts: uit, geschoven };
+}
+
 // Is een punt van de route zelf de plek van de speler of de bestemming (de aansluitstukken)? Dat zijn de stukken die in een
 // gebouw kunnen eindigen; de taxi rijdt alleen over de weg ertussen.
 const TRIM_MAX_M = 30; // hoever het begin of eind van de route in een gebouw mag liggen voor het wordt afgekapt
@@ -83,6 +123,8 @@ export function ritRoute(pts, { start = null, doel = null, binnen = () => false 
   let k1 = P.length - 1;
   while (k1 > 2 && binnen(P[k1][0], P[k1][1]) && kort(P, k1 - 1, P.length - 1) <= TRIM_MAX_M) k1--;
   if (k1 < P.length - 1) { uit.bijgesneden += P.length - 1 - k1; P = P.slice(0, k1 + 1); uit.eind = true; }
+  const schuif = schuifUitGebouw(P, binnen);
+  if (schuif.geschoven) { P = schuif.pts; uit.geschoven = schuif.geschoven; }
   // de hoeken ronder dan de wegpunten, zolang dat geen gebouw raakt: eerst de hele spline, dan lichter, dan de wegpunten zelf
   let beste = null;
   for (const mix of [1, 0.6, 0.3, 0]) {

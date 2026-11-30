@@ -98,4 +98,19 @@ t('een route die in een gebouw begint of eindigt (een wegknoop onder een pand) s
   assert.ok(hal.pad.at(0).x <= 30 + 1e-6, 'hooguit 30 m afgekapt');
 });
 
+t('een lange koorde die een pandhoek snijdt: de punten in het gebouw schuiven eromheen (#1020)', () => {
+  const pts = [[0, 0], [60, 0], [180, 0], [180, 60]];
+  const binnen = rechthoeken([100, -9, 130, 0.6]);   // de hoek van een pand raakt de koorde van 60 naar 180 over 30 m
+  assert.ok(schendingen(maakPad(pts, 1, 0), binnen, { baan: 0 }) > 0, 'de koorde raakt het pand: de test bewijst iets');
+  const r = ritRoute(pts, { binnen });
+  assert.ok(r.geschoven > 0, 'punten schoven');
+  assert.equal(r.schendingen, 0, 'het pad raakt het pand niet meer, ook niet op de rechterbaan');
+  assert.equal(r.midden, 0, 'ook de wegas niet');
+  // het begin en einde blijven waar ze waren
+  const a = r.pad.at(0), b = r.pad.at(r.pad.len);
+  assert.ok(Math.hypot(a.x, a.y) < 0.5 && Math.hypot(b.x - 180, b.y - 60) < 0.5);
+  // een rit zonder gebouw wordt niet aangeraakt
+  assert.equal(ritRoute(pts, { binnen: () => false }).geschoven, undefined);
+});
+
 console.log(`ridepath_test: ${n}/${n} ok`);
