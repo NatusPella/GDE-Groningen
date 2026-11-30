@@ -36,6 +36,13 @@ const KEEP = {
   'pathribbonwatch.js': 'wordt via game/js/scene3d/routeribbon3d.js gebruikt (de route-waakhond)',
   'sailline.js': 'wordt via game/js/scene3d/sailline3d.js gebruikt (de doorlopende vaarlijn)',
   'busstop.js': 'wordt via game/js/vehicle/busstopai.js gebruikt (lijnbussen halteren, bushaltes 23-11)',
+  'radioswitch.js': 'wordt via game/js/audio/radio.js gebruikt sinds de splitsing (#497); de grafiek ziet audio/ niet als spelpad',
+  'modelquality.js': 'kwaliteitsnorm voor modellen (29-11): de audit (animal_quality_audit.mjs, propquality_test.mjs) en marketprops.js lezen hem; het spel zelf laadt hem niet',
+  'chaptermilestones.js': 'mijlpaal per hoofdstuk als data (bijbel 28-11, 29-11): docs en tests lezen hem; de koppeling met het hoofdstukscherm volgt',
+  'story_pace.js': 'mijlpaalritme van het 40-uurverhaal (#1391, 29-11): data voor de speelduurmodellen en tests; de koppeling met het spel volgt',
+  'hintregistry.js': 'hintregistratie per scherm (29-11, controllerhints): de tests dekken hem; de koppeling met de hintlaag volgt',
+  'storysteps_depth_city_air.js': 'plan van de verdieping H10, H11, H16 en Lucht (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
+  'storysteps_loopbanen.js': 'plan van de twintig loopbaandiensten (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
 };
 
 // Het rapport gaat via een tijdelijk bestand, niet via stdout: op de Linux-runner kwam de pijp
