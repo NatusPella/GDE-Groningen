@@ -153,10 +153,11 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte3
 | **Reizen** | Delfzijl naar Winschoten 35 km: trein (2 min in beeld); op de kermis 4 min |
 | **Romantiek (5/10, dan 8/10)** | Geerts barman wil Tessa's nummer: "Sinds nu." Dan, in de auto: Tessa: "Je had vandaag drie keer ongelijk. Maar je bleef wel naast me." Tammo: "Dat deel kan ik." **De eerste kus:** korte, ruwe kus midden in het gebots, hun hoofden stoten tegen elkaar, een auto ramt de hunne; de exploitant roept: "Eruit! Stilstaan op de baan is niet toegestaan! Wie wil er hier een lolly?" Op de dijk: "Dat was omdat je bleef." Tessa vertaalt: "Dat gezicht betekent: ik leef nog." |
 | **Plot** | **Het keerpunt.** De bal is bij Jelle, in zijn koffer; hij draagt hem altijd bij zich; plakje zeven (mosterd) is het volgende. |
-| **Gevolg / haak** | de kus; het verzwijgen; Mems appje: "Nog vijf dagen. Zeg het hem niet. – M."; maandag: Veendam. |
-| **Behouden / nieuw** | Geert-regels (Tessa, Tammo) en botsautoscène BEHOUDEN; Geerts eigen intro NIEUW (hij belt niet langer Rikus); de kus is nieuw geschreven |
+| **Gevolg / haak** | het bijna (geen kus, besluit eigenaar 29-11); het verzwijgen; Mems appje: "Nog vijf dagen. Zeg het hem niet. – M."; maandag: Veendam. |
+| **Behouden / nieuw** | Geert-regels (Tessa, Tammo) en botsautoscène BEHOUDEN; Geerts eigen intro NIEUW (hij belt niet langer Rikus); het bijna is nieuw geschreven (geen kus) |
 
-**Sleutelscène (de rit en de kus):**
+**Sleutelscène (de rit en het bijna; besluit eigenaar 29-11: geen kus, bijbel §5.3):** gezichten een hand breed uit elkaar, dan botst een auto; daarna "Wat wilde je zeggen?" / "Niks. Jij?" / "Niks. Lolly?".
+
 
 - **TAMMO:** Links, Tessa. Links. [NIEUW]
 - **TESSA:** Dat is mijn links. [NIEUW]

@@ -5,15 +5,15 @@ Melding van de eigenaar: "Je kunt ook iets te vroeg kusjes geven tussen Tammo & 
 ## Het tempo volgens de bijbel
 
 - Bijbel `01-verhaal-en-personages.md` §5: ze beginnen als beste vrienden die plagen; stiekem meer, anderen zien het al; geen bekentenis vóór het slot, hooguit een bijna; elk signaal subtiel en tweezijdig.
-- Overzicht `nieuw/00-OVERZICHT.md` (kus-timing): de eerste kus blijft in M16 (ca. 62%), de breuk M20, de knuffel M22 (verontschuldiging), een stel pas na het slot (H16).
-- Afspraak voor deze tabel: vriendschappelijke gebaren altijd; een romantische flirt vanaf M13; de kus (ook de vrije, toets K) pas als M16 gespeeld is; hand vasthouden en dansen pas na M26.
+- Overzicht `nieuw/00-OVERZICHT.md` (kus-timing, herzien 29-11): M16 is een bijna, de breuk M20, de knuffel M22 (verontschuldiging), de eerste echte kus en een stel pas na het slot (M26, H16).
+- Afspraak voor deze tabel: vriendschappelijke gebaren altijd; een romantische flirt vanaf M13; M16 is een bijna (geen kus); de echte kus (ook de vrije, toets K) pas als M26 (het Ontzet) gespeeld is; hand vasthouden en dansen pas na M26.
 
 ## Inventaris: wat bestond en wanneer
 
 | Moment | Waar | Stand vóór | Wat gebeurt er | Oordeel |
 |---|---|---|---|---|
-| Vrij kusje (toets K) | `player.js tryKiss`, `prompts.js`, `pausemenu.js` | alleen na M16 (`story.js kissUnlockedNow`: M16 gespeeld en elke eerdere missie door) | hart boven het paar, +25 gezondheid, teller "Kusjes" | poort klopte, maar stond los van de bijbel en had geen vervanger; nu uit de tabel en met hoge vijf ervoor |
-| Kus in de botsauto | M16.4 (`09-script-akte3.md`) | M16 | "kort en ruw, midden in het gebots" | blijft; zo wil het overzicht het |
+| Vrij kusje (toets K) | `player.js tryKiss`, `prompts.js`, `pausemenu.js` | alleen na M26 (`story.js kissUnlockedNow`: M26 gespeeld en elke eerdere missie door; was M16 tot het besluit van 29-11) | hart boven het paar, +25 gezondheid, teller "Kusjes" | poort klopte, maar stond los van de bijbel en had geen vervanger; nu uit de tabel en met hoge vijf ervoor |
+| Bijna in de botsauto | M16.4 (`09-script-akte3.md`) | M16 | gezichten een hand breed uit elkaar, een auto ramt de hunne, "Au", daarna "Niks. Lolly?"; geen kus, geen kusanimatie (`lean` en `shake`) | herschreven op besluit eigenaar 29-11 (bijbel §5.3); nieuwe regels staan in `docs/verhaal/TTS-NIEUW-29-11-bijna-kus.md` |
 | Knuffel na de verontschuldiging | M22.4 | M22, na de breuk M20 | knuffel in de schuur | blijft |
 | "Kus!" op de Markt | M26.7 | M26 | een kind roept, Tessa lacht het weg | blijft |
 | Hand vasthouden bij het graf | `h16-oudwoude` | H16 | handen vast, Beppe's briefje | blijft (stel pas na het slot) |
@@ -35,13 +35,13 @@ Er is in de scènes vóór M16 geen romantische kus, knuffel of handhouding in b
 
 ## Wat er nu gebeurt
 
-- De toets K bij de metgezel is vóór M16 een **hoge vijf** (ster, +10 gezondheid, "Hoge vijf met Tessa!"); na M16 het kusje (hart, +25). Nooit een foutmelding. De prestatie "Kusjes" telt alleen echte kusjes.
-- De kus-stap komt uit de tabel (`KISS_STEP_ID`); `story.js` rekent hem zoals eerder (M16 gespeeld en elke eerdere missie door), dus niets verandert voor bestaande saves.
+- De toets K bij de metgezel is vóór M26 een **hoge vijf** (ster, +10 gezondheid, "Hoge vijf met Tessa!"); na M26 het kusje (hart, +25), de eerste echte kus. Nooit een foutmelding. De prestatie "Kusjes" telt alleen echte kusjes.
+- De kus-stap komt uit de tabel (`KISS_STEP_ID`); `story.js` rekent hem zoals eerder (nu M26 gespeeld en elke eerdere missie door). Alleen een save die al na M16 maar voor M26 stond, krijgt de kus later; er gaat niets stuk (de poort is afgeleid, niet opgeslagen).
 - **Samen spelen:** de regel kent geen rol (Tammo of Tessa) en geen gastheer; elke speler volgt zijn eigen voortgang (#429). Een gast die verder is, mag eerder kussen dan de gastheer, en andersom.
 
 ## Voor de eigenaar (blijft staan: de gesproken tekst zegt het zelf)
 
-1. **Bijbel tegen de code:** bijbel §5.3 maakt de botsauto-kus in M16 een *bijna*; overzicht en dossiers (`characterdossiers_leads.js`: "de kus in de botsauto (M16)") en het script `M16.4` ("De kus is kort en ruw") laten een echte kus. Deze tabel volgt de code en het overzicht (kus in M16). Wil je de bijna, dan moet M16.4 herschreven en opnieuw ingesproken worden.
+1. **Besloten op 29-11 (eigenaar):** de botsauto in M16 is een *bijna* (bijbel §5.3). M16.4 is herschreven, de kusanimatie ontbreekt (die was er niet), de poort van de vrije kus staat op M26 ("Straks", M26.7, wordt hier ingelost). Eén keuze van de bouw: de eerste echte kus is de vrije kus (toets K) na het Ontzet; een uitgeschreven kusscène in M29 of de nazomer is aan de verhaalkant en nog niet geschreven. De oude opname van "Eruit! Hier wordt gebotst, niet gekust!" blijft in de repo, ongebruikt.
 2. **M06 "Geef me je hand"** (opgenomen, H12) en het motief "Voor de grip" blijven een grap over grip; een hand wordt niet getoond.
 3. **h3-plantsoen** (H3): "schuift een stukje dichterbij" en de meting 21 naar 17 centimeter zeggen dat ze naar elkaar toe groeien, vroeg in het verhaal. De regie toont niets; tekst laten staan of schrappen is een inhoudelijke keuze.
 4. **N9, de dijk** (H10): een bijna vóór de flirt in M14; bijbel-conform, tekst en regie laten staan.

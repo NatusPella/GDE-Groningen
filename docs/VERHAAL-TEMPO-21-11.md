@@ -30,7 +30,7 @@ Elke akte wisselt rijden en klussen, carrière, romantiek, een Jelle-setpiece en
 |---|---|---|---|---|
 | 1 | de keuken: motief in een minuut | Berend, Sjabbe, het Loket: kleine opdrachten | de kraak | de nacht in de auto (O3) |
 | 2 | Oma's recept | de boerderij (Tessa), het water | de sloot (Jelle laat zijn hart zien) | Mem aan de telefoon (O4, O5) |
-| 3 | Jelle legt zijn koopboek zelf uit | de ballon, de haven, de dijk | de kus in de botsauto | "Over zaterdag" (O7) |
+| 3 | Jelle legt zijn koopboek zelf uit | de ballon, de haven, de dijk | het bijna in de botsauto | "Over zaterdag" (O7) |
 | 4 | de bruggen, de mosterd | het logboek, de jury | Mem in de kruitkelder | de telefoon waarin ze apart zijn (O9) |
 | 5 | de knuffel | de colonne, de bak | het Ontzet, de vijf woorden, de kus | de rekening van Jelle (O10) |
 | Deel 4 | Willemien | het proefbeleg | de uitnodiging voor de open wereld | "Wat nu" (O12) |

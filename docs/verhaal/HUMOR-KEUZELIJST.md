@@ -648,7 +648,7 @@ Eerlijk over de proef: 131 beats. De beoordelaars lazen de stijlgids en de beats
 - variant 4: Een vraag. Van mens tot mens. Dat is lang geleden.
 - neutraal: Gewoon een eerlijke vraag.
 
-**HJ-03** (J3): Het erf bij Siddeburen, de dag na de kus in de botsauto. Tessa en Tammo zitten een halve meter uit elkaar op een bank. Tessa's moeder merkt het meteen op.
+**HJ-03** (J3): Het erf bij Siddeburen, de dag na het bijna in de botsauto. Tessa en Tammo zitten een halve meter uit elkaar op een bank. Tessa's moeder merkt het meteen op.
 - variant 1 (gekozen): Een bank voor drie. Jullie gebruiken anderhalf.
 - variant 2: Een bank voor drie. Jullie nemen de uiteinden.
 - variant 3: Daar past mijn breiwerk tussen. En mijn mening.

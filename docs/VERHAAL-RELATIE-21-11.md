@@ -84,7 +84,7 @@ Regel: het bewijs wordt nooit uitgelegd. Hooguit zegt de ander één zin die het
 
 - **Tammo's stille verliefdheid** (vijf jaar): hij zegt het nooit; het zit in kleine dingen (de thee, het kaartje, de duif die op zijn pet landt als zij komt). Wat hij wil: bij haar blijven. Waar hij bang voor is: dat zeggen het kapot maakt.
 - **Tessa's blindheid en groeiende besef:** ze ziet zijn lieve daden als "typisch Tammo" en vindt hem een leuke kerel zonder dat het hoeft te betekenen. Het besef groeit per bewijsmoment: bij de zandplaat (M11) merkt ze dat hij kijkt; bij de kus (M16) is het geen ongeluk meer; bij de ruzie (M20) is het zichtbaar dat ze elkaar niet willen kwijtraken.
-- **De kantelpunten:** de lange blik (M11), de kus in de botsauto (M16), de ruzie (M20), de knuffel (M22.4, het herstel: akte 5-begin), de vijf woorden en de kus voor de hele Grote Markt (M26.7), het stel zijn (epiloog en Deel 4: "Voor de grip", dansen op het erf).
+- **De kantelpunten:** de lange blik (M11), het bijna in de botsauto (M16, geen kus; besluit 29-11), de ruzie (M20), de knuffel (M22.4, het herstel: akte 5-begin), de vijf woorden voor de hele Grote Markt (M26.7; de eerste echte kus komt daarna), het stel zijn (epiloog en Deel 4: "Voor de grip", dansen op het erf).
 - **Kleine terugkerende details:** het kaartje van de Kiezelweek (O1, keuze `romantiek:kaartje-*`, terug in O12), de jas (O4 en de keuze `romantiek:jas-*`, terug in M22 en akte 5), "Welke zaterdag?" (O7), de duif die haar volgt als hij naast haar loopt.
 - **De keuzes** (storyromance.js): kleine toonverschillen, nooit een ander einde.
 

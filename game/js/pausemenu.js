@@ -272,7 +272,7 @@ function controlsHtml() {
   return CONTROL_GROUPS.map(([id, title, rows]) => `<section class="pm-cgroup" data-cgroup="${id}" data-pad-ctx="${GROUP_CTX[id] || 'foot'}" tabindex="0" aria-label="${esc(title)}">` +
     `<h3>${icoon(GROUP_ICONS[id], { cls: 'pm-ic' })}${esc(title)}</h3>` +
     rows.map(([keys, desc0]) => {
-      // K: een hoge vijf tot de kus in de botsauto (M16) is gespeeld (romancepace.js)
+      // K: een hoge vijf tot het Gronings Ontzet (M26) is gespeeld (romancepace.js)
       const desc = keys[0] === 'K' && !(world && world.kissUnlocked) ? 'Hoge vijf geven' : desc0;
       const words = keys.flatMap((k) => k.split('+')).map((t) => MOUSE_WORDS[t] || t).join(' ');
       const lang = longTextFor(id, desc0);

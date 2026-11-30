@@ -53,7 +53,7 @@ export function buildKissHeartMesh() {
   return sprite;
 }
 
-// De hoge vijf (romancepace.js): dezelfde sprite in de vorm van een gele ster, voor de toets K vóór de kus in de botsauto (M16).
+// De hoge vijf (romancepace.js): dezelfde sprite in de vorm van een gele ster, voor de toets K vóór de eerste echte kus (na M26).
 let highFiveTex = null;
 function highFiveTexture() {
   if (highFiveTex) return highFiveTex;

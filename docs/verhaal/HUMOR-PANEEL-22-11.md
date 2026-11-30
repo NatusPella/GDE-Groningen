@@ -150,7 +150,7 @@ Stemmen: droog, absurd, warm. Keuze: bestaand (bestaand behouden: de winnaar ver
 
 ### HJ-03 (J3, ANNEKE)
 
-Het erf bij Siddeburen, de dag na de kus in de botsauto. Tessa en Tammo zitten een halve meter uit elkaar op een bank. Tessa's moeder merkt het meteen op.
+Het erf bij Siddeburen, de dag na het bijna in de botsauto. Tessa en Tammo zitten een halve meter uit elkaar op een bank. Tessa's moeder merkt het meteen op.
 
 | Kandidaat | Tekst | Droog | Absurd | Warm | Gewogen |
 |---|---|---|---|---|---|

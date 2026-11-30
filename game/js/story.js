@@ -1506,12 +1506,12 @@ export function initStory(w) {
   window.__story = storyApi;
 }
 
-// Kusjes (K) unlock with the first kiss, at the end of H13; before that K is a friendly high five
+// Kusjes (K) unlock with the first real kiss, after the Ontzet (M26; M16 is a near-kiss); before that K is a friendly high five
 // (player.js, prompts.js, pausemenu.js read world.kissUnlocked; romancepace.js decides which gesture).
 // The step comes from the tempo table (romancepace.js, moment 'kus-vrij'), so the pace of the romance has one source.
 const KISS_STEP = KISS_STEP_ID;
-// H13 itself, not a later mission played ahead; and only once the story has
-// got there: H13 played ahead from Te doen ("H13 nu al spelen?") left the
+// M26 itself, not a later mission played ahead; and only once the story has
+// got there: M26 played ahead from Te doen left the
 // missions before it open, and whoever you played then (Tammo or Tessa,
 // depending on the step you were at) could kiss from H7 on.
 function kissUnlockedNow() {
@@ -1519,7 +1519,7 @@ function kissUnlockedNow() {
   if (!step) return false;
   const i = missionIdx(step);
   const k = STEPS.indexOf(step);
-  // isDone, not state.done: a loopbaan already begun also passes M16 (#431)
+  // isDone, not state.done: a loopbaan already begun also passes the kiss step (#431)
   const passed = isDone(step, k) || state.skipped.has(KISS_STEP) || (i >= 0 && isMissionCompleted(i));
   if (!passed) return false;
   return STEPS.slice(0, k).every((s, j) => s.kind !== 'mission' || !stepAvailable(s) || isDone(s, j));

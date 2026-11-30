@@ -93,7 +93,7 @@ Bestaande saves houden alles wat al open was; alleen een nieuw spel begint dicht
 | Tegenstander | Jelle in persoon, minstens twee scènes: zijn limo bij de kermis, een bedankbriefje. Hij legt zijn eigen plan uit; Tessa legt minder uit. |
 | Wagen | Een plek die ze mogen gebruiken (Lammerts kade, de kermis). Flag `wagen:stek`. |
 | Kennismaken | Dijkstra (via Oma), Lammert (via Klaas), Roelfien, Geert (eerst genoemd door Tessa of Roelfien). |
-| Romantiek | De kus in de botsauto; daarna doen ze alsof er niets gebeurde. |
+| Romantiek | Het bijna in de botsauto (geen kus); daarna doen ze alsof er niets gebeurde. |
 | Einde | Durk verklapt dat Jelle met de bal naar Veendam rijdt. |
 
 ## Akte 4: Zuidwaarts (zo 23 tot wo 26 augustus)
