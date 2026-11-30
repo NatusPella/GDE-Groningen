@@ -3,7 +3,7 @@
 //   voet) met een lichte toeslag, laat trappen duur voor wie niet loopt, en de 3D-baan (pathlane.js) schuift nooit in een gevel.
 //   node scripts/route_regels_test.mjs
 import { graphBuildSteps, runSteps } from '../game/js/pathgraphbuild.js';
-import { keepRight, trimPathEnd } from '../game/js/pathlane.js';
+import { keepRight, trimPathEnd, trimPathStart } from '../game/js/pathlane.js';
 import { insideBuilding } from '../game/js/buildinghit.js';
 
 let n = 0, fails = 0;
@@ -73,5 +73,11 @@ ok(trimPathEnd(kaart2, heel) === heel, 'trimPathEnd: een route buiten gebouwen b
 const lang = [[0, 0], [100.5, 0], [139, 0]];
 ok(trimPathEnd(kaart2, lang).length === 2, 'trimPathEnd: een staart van 38 m binnen het pand wordt afgekapt');
 
+// #1178: begint de route onder een pand, dan begint de lijn bij de gevel waar hij eruit komt
+const vanaf = trimPathStart(kaart2, [[139, 0], [100.5, 0], [0, 0]]);
+ok(vanaf.length === 2 && vanaf[0][0] < 100.1 && vanaf[0][0] > 99.4 && vanaf[1][0] === 0, 'trimPathStart: de route begint bij de gevel', JSON.stringify(vanaf));
+const heel2 = [[0, 0], [60, 0], [90, 0]];
+ok(trimPathStart(kaart2, heel2) === heel2, 'trimPathStart: een route buiten gebouwen blijft zoals hij is');
+ok(trimPathStart(kaart2, [[130, 0], [50, 0]], 20)[0][0] === 130, 'trimPathStart: een start midden in een groot pand (voorbij maxM) blijft zoals hij is');
 if (fails) { console.log(`${fails} van ${n} controles mislukt`); process.exit(1); }
 console.log(`route_regels_test: ${n} controles ok`);
