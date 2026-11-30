@@ -80,6 +80,16 @@ for (const [file, raw] of srcOf) {
   }
   const reDyn = /\bimport\s*\(\s*['"`]([^'"`]+)['"`]\s*\)/g;
   while ((m = reDyn.exec(src))) { const t = resolve(file, m[1]); if (t) note(file, t, '*'); }
+  // test-helpers die een module met een letterlijk pad laden: `imp('game/js/x.js')`, `imp('x.js')` en
+  // `import(pathToFileURL(path.join(ROOT, 'game/js/x.js')).href)` (30-11): dat is een namespace-gebruik, net als een dynamische import
+  const reImp2 = /\bimp\(\s*['"]([^'"]+)['"]/g;
+  while ((m = reImp2.exec(src))) {
+    let spec = m[1]; if (!/\.m?js$/.test(spec)) spec += '.js';
+    const t = spec.startsWith('game/') ? path.join(REPO, spec) : (!spec.includes('/') ? path.join(GAMEJS, spec) : null);
+    if (t) note(file, t, '*');
+  }
+  const reUrl2 = /import\(\s*pathToFileURL\(\s*path\.join\(\s*[\w$.]+\s*,\s*['"](game\/js\/[^'"]+\.m?js)['"]/g;
+  while ((m = reUrl2.exec(src))) note(file, path.join(REPO, m[1]), '*');
   const reUrl = /new\s+URL\(\s*['"]([^'"]+\.m?js)['"]\s*,\s*import\.meta\.url/g;
   while ((m = reUrl.exec(src))) { const t = resolve(file, m[1]); if (t) note(file, t, '*'); }
   // <script src="js/x.js"> in html
