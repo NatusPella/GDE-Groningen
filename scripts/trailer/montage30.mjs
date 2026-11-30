@@ -97,7 +97,8 @@ for (const e of E) {
 for (const k of plan.cards || []) {
   filters.push(`drawtext=fontfile='${FONT}':text='${esc(k.text)}':fontsize=${k.size || 64}:fontcolor=0xf3ead3:box=1:boxcolor=0xd93f3f@0.92:boxborderw=18:x=${k.x || 'w-text_w-70'}:y=${k.y || '70'}:enable='between(t\\,${k.at}\\,${k.at + k.len})'`);
 }
-fs.writeFileSync(path.join(out, 'filters.txt'), '[0:v]' + (filters.length ? filters.join(',\n') : 'null') + '[v]');
+// tpad: het beeld loopt een fractie korter dan de muziek (afronding van de segmenten); het laatste beeld blijft dan staan tot het einde
+fs.writeFileSync(path.join(out, 'filters.txt'), '[0:v]' + filters.map((f) => f + ',\n').join('') + 'tpad=stop_mode=clone:stop_duration=1[v]');
 
 // luidheid: eerst meten (loudnorm, twee rondes), dan lineair toepassen
 const music = plan.music;

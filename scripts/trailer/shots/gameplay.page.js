@@ -522,8 +522,7 @@ async function miniRun(c, { name, id, dur = 3 * BEAT, plan = [], clock = 15.5, w
     return { ...r, active: ok };
   } finally {
     for (const k of [...held]) key(k, false);
-    for (let i = 0; i < 3 && a.active(); i++) { await c.press('backspace'); }
-    if (a.active()) { try { a.quit(c.world); } catch (e) { /* weg */ } }
+    // geen opruimen van de minigame hier: dat bleef in de opname-REPL hangen (draaiende lus na het afsluiten); het spel wordt na elke minigame-clip met repl_boot herstart
     c.hud(false);
   }
 }

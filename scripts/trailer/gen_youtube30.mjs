@@ -14,10 +14,7 @@ const ts = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.
 // hoofdstukken: begin op 00:00, elk minstens 10 s (eis van YouTube)
 const ch = [{ t: 0, naam: 'Moi, Grunn' }];
 plan.entries.forEach((e, i) => { if (e.chapter) ch.push({ t: tl[i].start, naam: e.chapter }); });
-const eind = tl[tl.length - 1].start;
-ch.push({ t: eind - 0.0, naam: 'Een zomer in Grunn. Kon minder.' });
-// de laatste kaart moet ook minstens 10 s duren: de afsluiter begint daarom bij het motto (168,5 s) niet apart; we nemen hem samen met de laatste hoofdstuk-lengte
-const hoofdstukken = ch.filter((c, i) => i === ch.length - 1 ? false : true).map((c) => `${ts(c.t)} ${c.naam}`).join('\n');
+const hoofdstukken = ch.map((c) => `${ts(c.t)} ${c.naam}`).join(String.fromCharCode(10));
 
 const titel = 'GDE Groningen – Zomer vol misdaad | Gameplaytrailer: Ontdek jezelf in Grunn.';
 const beschrijving = `Een zomer in Grunn. Kon minder.
