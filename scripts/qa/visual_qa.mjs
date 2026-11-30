@@ -174,7 +174,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const j = path.join(uit, 'eerste_uur_beeld.json');
     if (fs.existsSync(j)) for (const [id, S] of Object.entries(JSON.parse(fs.readFileSync(j, 'utf8')).stappen || {})) for (const b of S.beelden || []) meta[b.f] = { ...b, scene: id };
   }
-  const rijen = analyseer(uit, modus, meta, { goudBijwerken: !!arg('goud-bijwerken'), bewaarAlles: !!arg('bewaar-alles'), scherm: arg('scherm', modus === 'licht' ? '1280x720' : '1600x900') });
+  const rijen = analyseer(uit, modus, meta, { goudBijwerken: !!arg('goud-bijwerken'), behoud: !!arg('only') || !!arg('goud-behoud'), bewaarAlles: !!arg('bewaar-alles'), scherm: arg('scherm', modus === 'licht' ? '1280x720' : '1600x900') });
   const fouten = rijen.flatMap((r) => r.bevindingen.filter((b) => b.ernst === 'fout').map((b) => ({ naam: r.naam, ...b })));
   const regr = rijen.flatMap((r) => r.bevindingen.filter((b) => b.ernst === 'regressie').map((b) => ({ naam: r.naam, ...b })));
   const letop = rijen.flatMap((r) => r.bevindingen.filter((b) => b.ernst === 'let-op').map((b) => ({ naam: r.naam, ...b })));

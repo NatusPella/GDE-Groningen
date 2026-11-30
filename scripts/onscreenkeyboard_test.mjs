@@ -326,7 +326,9 @@ for (const kind of M.OSK_KINDS) {
   { const ID = await import('../game/js/inputdevice.js'); K._resetOsk(); resetDevice('pad', document_); K.initOnscreenKeyboard();
     const z2 = mkVeld({ osk: 'zoek' }); ID.notePadArrow(); z2.focus();
     ok(K._oskState() === null, 'focus vlak na een pijl uit sendKey opent niets (ook als het menu de focus eerder zette dan het toetsenbord de pijl zag)');
-    ID.notePadArrow(Date.now() - 10000); }
+    ID.notePadArrow(Date.now() - 10000);
+    // het blok hierboven liet het toetsenbord dicht: open hem opnieuw, anders bewijst de controle hieronder niets (AI-review 30-11)
+    pad('enter'); ok(K._oskState() !== null, '... en A erop opent hem weer, klaar voor de echte toets'); }
   // een echte toets van het toetsenbord klapt hem in en laat de tekst staan
   const echt = sendWin('keydown', { key: 'a', isTrusted: true, target: document_.activeElement });
   ok(K._oskState() === null, 'een echte toets van het toetsenbord sluit het schermtoetsenbord');
