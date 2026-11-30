@@ -53,3 +53,20 @@ html.reduce-motion .vbs-tel { animation: none; }
   .vbs-knoppen { grid-template-columns: 1fr; }
   .vbs-tel { font-size: calc(var(--ds-t-moment-getal) * 0.7); }
 }
+/* telefoon liggend (beeld 29-11: op 844x390 liepen de knoppen onder het scherm en lag de kaart onder de aanraakknoppen): smaller, de knoppen weer naast elkaar, de uitleg van Tessa weg */
+@media (max-height: 520px) and (orientation: landscape) {
+  .vbs-kaart.ds-z-kaart { width: min(calc(var(--ds-s-8) * 7.2), 100%); gap: var(--ds-s-2); padding-bottom: var(--ds-s-2); }
+  .vbs-body { gap: var(--ds-s-2); }
+  .vbs-duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: normal; gap: var(--ds-s-2); font-size: var(--ds-t-label); }
+  .vbs-team:last-child { justify-content: flex-end; text-align: right; }
+  .vbs-knoppen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); }
+  .vbs-knop:first-child:not(.ds-z-knop--secundair) { min-height: var(--ds-hoogte-knop); font-size: var(--ds-t-body); }
+  .vbs-notitie, .vbs-hulp { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .vbs-lijst { gap: var(--ds-s-1); }
+  .vbs-rij, .vbs-optie { min-height: 0; padding-block: var(--ds-s-1); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .vbs-kaart[data-stap="aanpassen"] .vbs-vraag { display: none; }
+}

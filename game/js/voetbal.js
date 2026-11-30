@@ -398,7 +398,7 @@ function launch(w, { force = false, online = null, sim = null, career = null, vi
     const cs = career ? CL.getCareer() : null, kind = career && career.match ? career.match.kind : 'league';
     const level = career ? (kind === 'europe' ? 'top' : levelOfDivision((cs && cs.world && divisionOfMyClub(cs)) || 'talent')) : 'amateur';
     kc = { level, mijnSlot: online === 'gast' ? sim.mijnSlot : 0, sponsors: cs && cs.sponsors ? boardNames(cs.sponsors) : [] };
-    if (!(career && career.coach)) kitOn(w, { mode: 'wedstrijd', kind, neutraal: !career });
+    if (career && !career.coach) kitOn(w, { mode: 'wedstrijd', kind });   // zonder carrière (vrij spel, Samen spelen) draagt Tammo of Tessa de kleuren van het team (footballscene.js buildActor), niet de grijze trainingsset: anders valt er een grijze speler tussen het eigen team (beeld 29-11)
   } catch (e) { kc = null; }
   let numbers = { tammo: 10, anita: 11 };   // de rugnummers van Tammo en Tessa: uit de carrière, anders neutraal
   try { const cs = career ? CL.getCareer() : null; if (cs && cs.started) { const mine = kitChoice(cs).number, mate = ((cs.mate && cs.mate.num) | 0) || 11; numbers = cs.char === 'anita' ? { anita: mine, tammo: mate } : { tammo: mine, anita: mate }; } } catch (e) { /* neutrale nummers */ }
@@ -782,6 +782,7 @@ function camera(w) {
   g.camFwd = forwardOf(pose);
   const wp = (q) => { const t = toWorld(q.x, q.y); return { x: t.x, y: t.y, z: ground + q.z }; };
   w.cameraOverride = { position: wp(pose.pos), lookAt: wp(pose.at), fov: pose.fov, cut: true };
+  if (typeof window !== 'undefined' && window.__vbQaCam) w.cameraOverride = window.__vbQaCam;   // beeldcontrole (QA 29-11): een scène zet hier een vaste camera
 }
 
 // --- de HUD: het bord bovenin en de strook onderin -------------------------------------------------------------------------------
@@ -1034,6 +1035,8 @@ export const VOETBAL = {
       zetDuur: (duur) => zetDuurVoorkeur(duur),
       finish: () => { if (!game || game.online) return false; game.sim.klok = 0.05; return true; },
       quit: () => { if (!game) return false; end(w, { quit: true }); return true; },
+      sim: () => (game ? game.sim : null),   // beeldcontrole (QA 29-11): scènes zetten er de bal of een speler op
+      plek: () => ({ ...site }),
     };
   },
   spots: (voorCheck = false) => [{ id: 'voetbal', name: 'Voetbal Euroborg', x: GATE.x, y: GATE.y }, ...(voorCheck ? [] : mapLayerSpots())],
