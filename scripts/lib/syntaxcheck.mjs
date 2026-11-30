@@ -18,7 +18,7 @@ export function isModuleSource(file, src) {
 // geen geldige Node-modules, maar we kunnen ze wel op syntax controleren door ze als
 // functielichaam te compileren (zelfde truc als bij scripts/bot/bot.page.js).
 export function isCdpSnippet(file) {
-  return /(?:^|[\\\\/])scripts[\\\\/](perf|ui|weer)[\\\\/][^\\\\/]+\.(js|mjs|cjs)$/.test(String(file)) || /\.page\.js$/.test(String(file));
+  return /(?:^|[\\\\/])scripts[\\\\/](perf|ui|weer)[\\\\/][^\\\\/]+\.(js|mjs|cjs)$/.test(String(file)) || /\.(page|scenario)\.js$/.test(String(file));
 }
 
 export function checkSyntax(file, srcOverride) {

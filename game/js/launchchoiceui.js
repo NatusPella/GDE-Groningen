@@ -97,13 +97,6 @@ export function openLaunchChoice({ index = 0 } = {}) {
     const b = e.target && e.target.closest ? e.target.closest('.sk-keuze') : null;
     if (b) sluit(b.dataset.keuze);
   });
-  // 29-11: de uitnodiging (alleen webbouw, één keer per apparaat): de link opent de downloadpagina, het kruisje sluit; allebei onthouden het
-  const uitn = el.querySelector('[data-hm-uitnodiging]');
-  const uitnWeg = () => { uitnodigingGezien(); if (uitn) uitn.remove(); zet(nu); };
-  if (uitn) {
-    uitn.querySelector('[data-dl-uitnodiging]').addEventListener('click', () => { if (!openDownload()) zegt('Downloaden openen lukte niet.'); uitnWeg(); });
-    uitn.querySelector('[data-dl-sluit]').addEventListener('click', uitnWeg);
-  }
   knoppen.forEach((b, i) => b.addEventListener('mouseenter', () => zet(i))); // de muis volgt de focus: de knop onder de muis is de gekozen knop
   open = { promise, el, kind: 'keuze' };
   zet(nu);
@@ -163,6 +156,13 @@ export async function openHoofdmenu({ index = 0 } = {}) {
   const promise = new Promise((r) => { klaar = r; });
   const zet = (i) => { nu = i; knoppen.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); knoppen[i].focus({ preventScroll: true }); };
   const zegt = (t) => { melding.textContent = t || ''; };
+  // 29-11: de uitnodiging (alleen webbouw, één keer per apparaat): de link opent de downloadpagina, het kruisje sluit; allebei onthouden het
+  const uitn = el.querySelector('[data-hm-uitnodiging]');
+  const uitnWeg = () => { uitnodigingGezien(); if (uitn) uitn.remove(); zet(nu); };
+  if (uitn) {
+    uitn.querySelector('[data-dl-uitnodiging]').addEventListener('click', () => { if (!openDownload()) zegt('Downloaden openen lukte niet.'); uitnWeg(); });
+    uitn.querySelector('[data-dl-sluit]').addEventListener('click', uitnWeg);
+  }
   const sluit = (modus) => {
     window.removeEventListener('keydown', onKey, true);
     open = null;
