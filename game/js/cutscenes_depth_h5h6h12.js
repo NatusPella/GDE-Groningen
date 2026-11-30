@@ -44,6 +44,8 @@ S['h5d-joost'] = spec('h2-scooters', ['joost', 'veldkamp'], [
   ['Sorry, sorry! Agent', 'joost', 'wave'], ['Welke mand?', 'tessa', 'look'], ['De soep is van', 'tammo', 'shrug'],
   ['Uw helm.', 'veldkamp', 'point'], ['Dat ding zit er', 'joost', 'hips'], ['Hij kiest u', 'joost', 'nod'],
 ], 'Een duif op een helm', 'avond-buiten');
+// het wijdere beeld van de lange regel van Joost blijft over dezelfde schouder (CS-C06: de oude kant sprong over de as)
+S['h5d-joost'].shotFix = [{ t: 'L7+5.17', shot: 'ots', from: 'veldkamp', target: 'joost', dist: 2.5, side: 0.55, fov: 42 }];
 S['h5d-melken'] = spec('h5-ypie', ['ypie'], [
   ['Moi. Zes uur', 'ypie', 'wave'], ['Waar beginnen we', 'tessa', 'look'], ['Drie rondes. Eerst', 'ypie', 'point'],
   ['Dat klinkt eerlijk', 'tammo', 'nod'], ['Tessa, de emmer', 'ypie', 'hips'],
