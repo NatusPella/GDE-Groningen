@@ -34,7 +34,7 @@ import { logoHtml } from './logo.js';
 import { PARTS, partNumber } from './storyarc.js';
 import { homeSpawnPoint } from './home.js';
 import { hidePigeonSpots } from './pigeonspots.js'; // the blue pigeon-spot badges hung in the trees of the film (29-11)
-import { DECOR_MAKERS, shadowDisc, disposeModel } from './storyprops.js';
+import { DECOR_MAKERS, shadowDisc, disposeModel, windowFrameModel } from './storyprops.js';
 import { jumpsFromStops, stopsFromStart } from './cutscenewarm.js';
 import { KEYS } from './storagekeys.js';
 import { raamLayout, frameAt, frameOpening, morningMood, RAAM_FOV, RAAM_FRAME_DIST, RAAM_EYE_OFFSET, KOM_WIDE, KOM_SPEAK } from './openingraam.js';
@@ -1474,17 +1474,8 @@ function buildShots(w, film = false) {
   // lies in the shade of the low sun: black panes, black sky), the man stands beside the kiosk so the sticker stays free (openingraam.js)
   // the attic window: a white painted frame (jambs, lintel, deep sill) 0,9 m in front of the camera, bigger than the picture around an opening
   const buildWindowFrame = (lay) => {
-    const g = new THREE.Group();
     const op = frameOpening(RAAM_FOV, RAAM_FRAME_DIST);
-    const paint = new THREE.MeshBasicMaterial({ color: 0xe8e1d2, fog: false });
-    const shade = new THREE.MeshBasicMaterial({ color: 0xb9ae98, fog: false });
-    const bar = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
-    const big = 4;
-    bar(big, big, 0.06, paint, 0, op.halfH + big / 2, 0); // lintel
-    bar(big, big, 0.06, paint, 0, -op.halfH - big / 2, 0); // sill
-    bar(big, 2 * op.halfH + 0.02, 0.06, paint, -op.halfW - big / 2, 0, 0); // left jamb
-    bar(big, 2 * op.halfH + 0.02, 0.06, paint, op.halfW + big / 2, 0, 0); // right jamb
-    bar(2 * op.halfW + 0.02, 0.012, 0.16, shade, 0, -op.halfH + 0.006, 0.08); // the shadow line of the sill
+    const g = windowFrameModel(op.halfW, op.halfH); // storyprops.js: de lijst staat niet meer als losse primitieven in de scènecode
     g.position.set(lay.frame.x, lay.frame.z, lay.frame.y);
     g.lookAt(lay.frame.eye.x, lay.frame.eye.z, lay.frame.eye.y);
     return g;

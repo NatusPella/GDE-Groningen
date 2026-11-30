@@ -408,6 +408,22 @@ export const DECOR_MAKERS = {
 };
 export const DECOR_KIND_LIST = Object.keys(DECOR_MAKERS);
 
+// De raamlijst van de zolder in de openingsfilm (c2-raam, 29-11): een witte lijst (dag, post, dorpel met schaduwlijn) die voor de
+// camera staat, groter dan het beeld rond de opening (halfW x halfH, in meters op de afstand van de lijst). Ongelit en zonder mist:
+// de lijst moet in de ochtendstemming leesbaar wit blijven. Oorsprong in het midden van de opening, +z naar de camera.
+export function windowFrameModel(halfW, halfH, big = 4) {
+  const paint = new THREE.MeshBasicMaterial({ color: 0xe8e1d2, fog: false });
+  const shade = new THREE.MeshBasicMaterial({ color: 0xb9ae98, fog: false });
+  const g = new THREE.Group();
+  const bar = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); };
+  bar(big, big, 0.06, paint, 0, halfH + big / 2, 0); // dag
+  bar(big, big, 0.06, paint, 0, -halfH - big / 2, 0); // dorpel
+  bar(big, 2 * halfH + 0.02, 0.06, paint, -halfW - big / 2, 0, 0); // linkerpost
+  bar(big, 2 * halfH + 0.02, 0.06, paint, halfW + big / 2, 0, 0); // rechterpost
+  bar(2 * halfW + 0.02, 0.012, 0.16, shade, 0, -halfH + 0.006, 0.08); // de schaduwlijn van de dorpel
+  return g;
+}
+
 // De glazen van de toost: afmeting en kleur per soort (missionstory.js glassHold leest dezelfde tabel)
 export const GLASS = {
   beer: { r: 0.038, h: 0.15, color: 0xd99a2b, top: 0xf4efe2, small: false },
