@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Doelbalk: zes doelen van de verdieping (de polder bij Beppe, padel, studiebalie, Kamerkoning, deurpraatjes, de avond ervoor) zijn nu één zin zonder dubbele punt. Samen spelen: lokaal per speler, alleen tekst.
+- Inval bij De Hoekers: het clubhuis heeft er twee regels bij ("regelaar achter de spits", al ingesproken), dus scène en script zijn gelijk. Samen spelen: de scène is van wie het spel opende, de terugblik voor een gast blijft hetzelfde.
+- Geluid: de koe bij Ypie loeit nu echt (het geluid had een verkeerde naam). Beeld: de kaart in de hand van een personage raakt de heup niet meer, en de raamlijst van de zolder in de openingsfilm komt uit de gedeelde propbouwer. Samen spelen: lokaal per speler.
+- Personages: Hettie, Bram, Menno, Sipke, Egbert en de bewaker hebben een personageblad, Joost en Tjeerd hun opgenomen stem, en Jantina is oud en geel gekleed zoals het blad zegt. Samen spelen: alleen gegevens, geen gedrag.
+
 ## [0.67.0] - 2026-11-30
 
 - Verhaalfilms: een aantal gesprekken (o.a. de proefbak bij Beppe, de markt in Warffum, het erf van Ypie, Joost bij de flat, Oma Trijntje aan de haven) is opnieuw geregisseerd: het slotbeeld komt later zodat je de spreker niet op zijn achterhoofd ziet, de camera springt niet meer over de as en tafels, kramen en koeien staan niet meer in beeld voor de spreker. De tekst en de stemmen zijn ongewijzigd. Samen spelen: lokaal per speler, niets over het net.
