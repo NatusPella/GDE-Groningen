@@ -739,35 +739,35 @@
 "Mevrouw Wassink|Dat is dan de bedoeling.": {
 "src": "Mevrouw_Wassink_f26151d8.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
+"via": "openrouter",
 "lang": "own",
-"voice": "Despina",
+"voice": "Erinome",
 "input": "Dat is dan de bedoeling.",
-"style": "herinnering, iets zachter en dichterbij",
+"style": "spoken in standard Dutch; Groningse persoon. Tone: herinnering, iets zachter en dichterbij.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
+"date": "2026-11-30"
 },
 "Mevrouw Wassink|Niet de kan. De koffie.": {
 "src": "Mevrouw_Wassink_51b67c9c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
 "lang": "own",
-"voice": "Despina",
+"voice": "Erinome",
 "input": "Niet de kan. De koffie.",
 "style": "spoken in standard Dutch; Groningse persoon. Tone: losjes, buurtpraat.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
+"date": "2026-11-30"
 },
 "Mevrouw Wassink|Rij maar rustig. Ik heb nog niets te doen.": {
 "src": "Mevrouw_Wassink_e444069d.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
 "lang": "own",
-"voice": "Despina",
+"voice": "Erinome",
 "input": "Rij maar rustig. Ik heb nog niets te doen.",
 "style": "spoken in standard Dutch; Groningse persoon. Tone: herinnering, iets zachter en dichterbij.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-11-29"
+"date": "2026-11-30"
 },
 "Oma Trijntje|Dat zeggen ze ook van de Martinitoren, en toch heb ik hem een keer zien wiebelen.": {
 "src": "Oma_Trijntje_df94d2b2.mp3",

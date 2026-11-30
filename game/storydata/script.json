@@ -14903,7 +14903,8 @@
      "text": "Eruit! Hier wordt gebotst, niet gestaard! Wie wil er een lolly?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tammo",
@@ -14930,7 +14931,8 @@
      "text": "Wat wilde je zeggen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -14939,7 +14941,8 @@
      "text": "Niks. Jij?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -14947,7 +14950,8 @@
      "text": "Niks. Lolly?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     }
    ]
