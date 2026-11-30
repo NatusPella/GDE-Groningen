@@ -27,6 +27,7 @@ import { TileStore, FrameQueue, HttpRangeSource, inflateRaw, makeWorkerDecoder, 
 import { BACKGROUND_PRIORITY, BG_FOLLOW_MS, BG_GEO_M, BG_JUNCTION_FLUSH_MS, BG_PROMOTE_M, addPriority, backgroundHeld, whenReady, JUMP_BUDGET_MS, JUMP_RING_M } from './tilestream.js';
 import { thinPath } from './lodstable.js';
 import { TerrainField } from './terrainraster.js';
+import { applyBridgeFix, bridgeFixCount, bridgeFixGids, loadBridgeFixes } from './bridgefixes.js';
 import { extendElevation, shrinkElevation } from './elevation.js';
 import { joinMeta } from './poisections.js';
 import { RULES } from './junctions.js';
@@ -129,7 +130,7 @@ function attachProfiles(tile, roadOf, terrain = false) {
     if (s.type !== SECTION.HEIGHTS) continue;
     for (const row of s.rows) {
       const r = roadOf(row.gid);
-      if (!r || r.z || r.zAttached) continue;
+      if (!r || r.z || r.zAttached || r.bridgeFixed) continue;
       if (terrain && (row.zt || row.zf)) {
         r.zAttached = true;
         if (row.zt) { r.z = row.zt; r.st = row.stt; if (r.bridge && !r.tunnel) r.zDeck = true; } else { r.z = undefined; r.st = undefined; }
@@ -143,6 +144,8 @@ function attachProfiles(tile, roadOf, terrain = false) {
       r.ly = row.ly;
     }
   }
+  // the corrections of single bridges (game/bridge_fixes.json), also for a way the heights section has no row for
+  if (bridgeFixCount() && !terrain) for (const gid of bridgeFixGids()) { const r = roadOf(gid); if (r && !r.zAttached) applyBridgeFix(r, gid); }
 }
 
 function boundsOfObj(kind, o) {
@@ -840,6 +843,7 @@ export class TileWorld extends GameMap {
 // (scripts/world/bake_terrain.mjs); read them alongside the city tiles and
 // hand them to the scene as world.terrainCache, or null when absent/stale.
 export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, extra = [], terrain = false, terrainCache = false, ...opts } = {}) {
+  await loadBridgeFixes(); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
   // scripts/world/build_corridor.mjs); a missing one is skipped. All the index files are

@@ -42,6 +42,8 @@ De oorzaak zit in de generator van de hoogteprofielen, niet in dit pand: een opl
 opritten, en een vlak dek over de hele waterbreedte bij een hefbrug (nu volgt het dek een helling die in het water begint). Dat verandert de wereld (hoogteprofielen,
 `extendElevation`, taluds) en is niet in dit uur gedaan; de audit meldt het en de test staat toe dat het alleen kleiner wordt (`known <= 6`). Zonder beeld van de brug zelf in het spel is het niet te zeggen hoe opvallend dit is; de eigenaar zag iets dat "niet klopt", en dit zijn de meetbare kandidaten.
 
+**Opgelost (wiebelwerk-brug-29-11):** de hefbrug, de splitsing, de fiets-/voetdekken en de aanlopen liggen nu op straatniveau via `game/bridge_fixes.json`; zie [BRUG-HELLINGEN-29-11.md](BRUG-HELLINGEN-29-11.md). De audit van dit pand meldt de ruwe tegels en blijft dus dezelfde bevindingen tonen.
+
 ## 4. Samen spelen
 
 Het pand, de gevel en het interieur zijn wereldstaat: een pure functie van het pand (gid), dus voor host en gast gelijk. De scène en de stap blijven lokaal bij elke speler; beloning
