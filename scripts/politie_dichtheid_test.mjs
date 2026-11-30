@@ -2,8 +2,7 @@
 // bezetting veel dunner. Dit legt de pure dichtheidsregels vast (wantedlevels.js)
 // waar police.js op vaart; de spelwereld zelf is niet nodig.
 //   node scripts/politie_dichtheid_test.mjs
-import { policeTarget, policeDensity, levelOf, chaseLayers } from '../game/js/wantedlevels.js';
-import fs from 'node:fs';
+import { policeTarget, policeDensity, policeSpawnAllowed, policeCleanupAfterChase, levelOf, chaseLayers } from '../game/js/wantedlevels.js';
 
 let n = 0, bad = 0;
 const ok = (name, c, info = '') => { n++; if (!c) { bad++; console.log('FAIL', name, info); } };
@@ -38,15 +37,17 @@ ok('de dichtheid loopt nooit terug bij een ster erbij', Array.from({ length: 5 }
 ok('de zoekregels lopen nog op per ster', levelOf(5).searchRadius > levelOf(4).searchRadius && levelOf(5).cooldown >= levelOf(4).cooldown);
 ok('de lagen komen nog per ster bij', chaseLayers(5).includes('heli') && !chaseLayers(1).includes('heli'));
 
-// --- de koppeling in police.js zelf -----------------------------------------
-// #1298: bronregex op police.js is nodig. Een volledige gedragstest zou de echte werelddata of
-// een complexe mock vereisen (map, vehicles, pedestrians, mounts, heli, boats). De pure regels
-// (wantedlevels.js, hierboven) zijn gedekt; deze regex test dat police.js ze gebruikt.
-const src = fs.readFileSync(new URL('../game/js/police.js', import.meta.url), 'utf8');
-ok('police.js vraagt de dichtheid aan de pure regels', /policeDensity\(world\.wanted/.test(src));
-ok('police.js spawnt niet zonder sterren', /world\.wanted < 1 \|\| density\.target <= 0/.test(src));
-ok('police.js gebruikt de aanlooptijd van de dichtheid', /world\.time \+ density\.stagger/.test(src));
-ok('politie ruimt na de achtervolging op', /world\.wanted === 0 && isPatrolCar\(v\)/.test(src));
+// --- de koppeling met police.js: dezelfde functies die trySpawnPolice en de opruiming aanroepen ---------
+ok('zonder sterren komt er nooit een wagen bij', policeSpawnAllowed(0, 0, 100, 0) === null);
+ok('één ster, lege straat, geen aanlooptijd: er mag er een bij', !!policeSpawnAllowed(1, 0, 100, 0));
+ok('een volle bezetting laat er geen bij komen', policeSpawnAllowed(2, policeDensity(2).target, 100, 0) === null);
+ok('tijdens de aanlooptijd komt er niemand bij, erna wel', policeSpawnAllowed(3, 0, 5, 10) === null && !!policeSpawnAllowed(3, 0, 10, 10));
+ok('het Ommeland heeft de dunnere bezetting en de langere aanlooptijd', policeSpawnAllowed(5, 3, 100, 0, { country: true }) === null && policeSpawnAllowed(5, 3, 100, 0).stagger < policeDensity(5, { country: true }).stagger);
+let gekeken = 0;
+const ver = () => { gekeken++; return true; };
+ok('na de achtervolging ruimt een ver, onzichtbare patrouillewagen op', policeCleanupAfterChase(0, true, 300, ver, 200));
+ok('tijdens de achtervolging, dichtbij of zonder patrouillewagen niet', !policeCleanupAfterChase(1, true, 300, ver, 200) && !policeCleanupAfterChase(0, true, 100, ver, 200) && !policeCleanupAfterChase(0, false, 300, ver, 200));
+ok('de dure zichtcontrole draait pas als de rest klopt', gekeken === 1, String(gekeken));
 
 console.log(`politie_dichtheid_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

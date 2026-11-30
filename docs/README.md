@@ -164,6 +164,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BUGTRIAGE-29-11-prestaties-laden.md](<BUGTRIAGE-29-11-prestaties-laden.md>) | Triage 29-11 van 16 open bugs rond prestaties en laden: per issue bewijs, wat open staat en de webcheck van de simulatiewerker (#1429). |
 | [BUGTRIAGE-30-11-mensen.md](<BUGTRIAGE-30-11-mensen.md>) | Triage 30-11 (ronde 4) van de mensen-bugs: fadestap voorbijgangers, aanhanger bij een gast, Berend-slagboom, sprekercontrole, wat open staat. |
 | [BUGTRIAGE-29-11-mensen.md](<BUGTRIAGE-29-11-mensen.md>) | Triage 29-11 van 9 open bugs rond mensen (handen, ragdoll, animaties, spraakbubbels, klimmen, audio, nepinterieurs, z-fighting): bewijs en wat open staat. |
+| [BUGTRIAGE-30-11-logica.md](<BUGTRIAGE-30-11-logica.md>) | Triage 30-11 (ronde 4) van de logicabugs: boetes, heli-stap, gedragstests in plaats van bronregex, contextverlies, laadsysteem. |
 | [BUGTRIAGE-29-11-prestaties-laden-2.md](<BUGTRIAGE-29-11-prestaties-laden-2.md>) | Tweede triageronde 29-11 van 13 prestatie- en laadbugs: wat sinds de eerste ronde veranderde, #1073 bewezen met de echte applySave, reparaties en wat een meting vraagt. |
 | [PERF-0.67-28-11.md](<PERF-0.67-28-11.md>) | Perf 0.67: de voetroute tegen v0.66.0, oorzaken in calendarday en streetdetail, reparatie en uitkomst (#1428). |
 | [PERF-BUDGET-29-11.md](<PERF-BUDGET-29-11.md>) | Framebudget per systeem (data, waakhond, test), kosten per systeem, top CPU-hotspots en wat nog niet gehaald wordt (#1321, #1317). |

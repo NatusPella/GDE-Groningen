@@ -295,5 +295,15 @@ for (const variant of ['ballonjacht', 'traumaduif', 'rooster']) {
   ok(w.player.x === 5000 && w.player.y === 5000, 'de plek van de host is niet verschoven door de vlucht van de gast', `${w.player.x},${w.player.y}`);
 }
 
+// De verhaalstap telt niet als gelukt zonder vlucht (#1033): een bezet dek is tijdelijk, geen dek is blijvend.
+{
+  const w = newWorld();
+  ok(R.heliStartVerdict(true, 99, w) === 'bezig', 'gestarte run: bezig');
+  ok(R.heliStartVerdict(false, 99, w) === 'wacht', 'dek bezet of tijdelijk geblokkeerd: ook na 99 s wachten, geen stille stap', R.heliStartVerdict(false, 99, w));
+  const kaal = { ...w, map: { ...w.map, _helipad: null } };
+  ok(R.heliStartVerdict(false, 99, kaal) === 'sla-over', 'zonder helidek op de kaart gaat de stap na 10 s door (anders hangt het verhaal)');
+  ok(R.heliStartVerdict(false, 3, kaal) === 'wacht', 'zonder helidek: eerst 10 s wachten');
+}
+
 console.log(`heli_missie_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

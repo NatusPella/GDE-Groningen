@@ -14,7 +14,7 @@ import { isKnockedDown } from './ragdoll.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { decayFactor, profileOf, hintFor, ON_FOOT_HINT } from './signalement.js';
 import { TIPS, tipOnce } from './policetips.js'; // de uitleg over het kwijtraken komt één keer per speler (29-11)
-import { levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity } from './wantedlevels.js';
+import { levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';
 import { makeBeamGeometry, makeBeamMaterial, requestSearchlight } from './nightlights3d.js';
 import { trySpawnMounts, tryDeployCrew, adoptThrownRider, holdUnit, updateCrews, ejectMountRider, maybeBolt, updateBolting } from './policemounts.js';
@@ -234,9 +234,8 @@ function trySpawnPolice(world, state) {
   // bezetting met een langere aanlooptijd. De politie verschijnt alleen bij
   // daadwerkelijk gezocht/gevaar, niet omdat je toevallig in een weiland rijdt.
   const country = roadNetReady() && edgeDistance(p.x, p.y) > 0;
-  const density = policeDensity(world.wanted, { country });
-  if (world.wanted < 1 || density.target <= 0) return;
-  if (alive >= density.target || world.time < state.nextSpawnAt) return;
+  const density = policeSpawnAllowed(world.wanted, alive, world.time, state.nextSpawnAt, { country });
+  if (!density) return;
   state.nextSpawnAt = world.time + 0.5;
   const c = pol && pol.searching && pol.searchCenter ? pol.searchCenter : p;
   const rp = findSpawnPoint(world, c.x, c.y, pol && pol.searching ? SEARCH_SPAWN_MIN_DIST : SPAWN_MIN_DIST, state.outrun);
@@ -288,7 +287,7 @@ function despawnFarPolice(world, state) {
     // #933: de achtervolging is voorbij (0 sterren). Een gewone patrouillewagen die
     // uit zicht en ver genoeg is ruimt op, zodat er geen politieauto met je mee blijft
     // rijden. Een auto met agenten te voet, een wegblokkade of een motor blijft staan.
-    const klaar = world.wanted === 0 && isPatrolCar(v) && d > AMBIENT_DESPAWN_DIST && isSpawnHidden(world, v.x, v.y);
+    const klaar = policeCleanupAfterChase(world.wanted, isPatrolCar(v), d, () => isSpawnHidden(world, v.x, v.y), AMBIENT_DESPAWN_DIST);
     if (behind || klaar || stuckClearable(world, v, d) || d > DESPAWN_DIST) world.vehicles.splice(i, 1);
   }
 }
