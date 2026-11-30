@@ -95,4 +95,27 @@ let r2 = E.reloadAllowed(h, 2000); assert.ok(r2.ok); h = [1000, 2000];
 assert.ok(!E.reloadAllowed(h, 3000).ok);
 assert.ok(E.reloadAllowed(h, 62000).ok);
 
+// Gedrag van de luisteraars (#1032): een verloren context herbouwt niets; pas het herstel zet de omgevings- en schaduwkaart opnieuw
+// (een keer per herstel), en een tweede verlies telt mee. De wereld zelf (scene, tegels) wordt nergens aangeraakt.
+{
+  const fn = {};
+  const canvas = { addEventListener: (t, f) => { fn[t] = f; } };
+  const log = [];
+  globalThis.document = { body: { appendChild() {}, classList: { contains: () => false, add() {}, remove() {} } }, createElement: () => ({ style: {}, classList: { add() {}, remove() {} }, appendChild() {}, setAttribute() {} }), getElementById: () => null };
+  G.watchGpuRecovery(canvas, 'test', { reset: () => log.push('reset'), ramp: () => log.push('ramp'), note: (t) => log.push(t) });
+  const v0 = G.gpuState.lost;
+  let prevented = false;
+  fn.webglcontextlost({ preventDefault: () => { prevented = true; }, statusMessage: 'test' });
+  assert.ok(!log.includes('reset'), 'bij verlies niets herbouwen');
+  assert.equal(G.gpuState.lost, v0 + 1);
+  fn.webglcontextrestored();
+  assert.equal(log.filter((x) => x === 'reset').length, 1, 'een herstel zet de GPU-kaarten een keer opnieuw');
+  assert.ok(log.some((x) => /context terug/.test(x)));
+  fn.webglcontextlost({ statusMessage: 'nog een keer' });
+  fn.webglcontextrestored();
+  assert.equal(log.filter((x) => x === 'reset').length, 2, 'tweede verlies: weer precies een reset');
+  assert.equal(G.gpuState.lost, v0 + 2);
+}
+
 console.log('gpuherstel_test: ok');
+process.exit(0); // de kijkafstandsramp tikt nog even door
