@@ -22,7 +22,7 @@ niets geüpload of aangemaakt (AGENTS.md, constitution 8). Het uitgebreide contr
 
 ```bash
 # 1. de game met de wereld klaarzetten (wereld uit een recente build; stagen kost ~40 s met GDE_PREBUILT_WORLD)
-GDE_PREBUILT_WORLD=<ander>/desktop/build/game/world GDE_STAGE_OUT=<map>/game node desktop/build.mjs
+GDE_RELEASE_BUILD=1 GDE_PREBUILT_WORLD=<ander>/desktop/build/game/world GDE_STAGE_OUT=<map>/game node desktop/build.mjs   # GDE_RELEASE_BUILD=1: geen "ontwikkelbouw" in het menu van de opname
 
 # 2. clips opnemen (neemt zelf een Electron-slot uit ~/gde-locks; ELECTRON_EXE en ffmpeg op het PATH of GDE_FFMPEG)
 node scripts/trailer/run.mjs --shots=gameplay --out=<map-buiten-de-repo>/clips --game-dir=<map>/game

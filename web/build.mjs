@@ -72,7 +72,7 @@ async function pool(items, n, fn) {
 async function main() {
   console.log(`web build GDE Groningen ${version}`);
   execFileSync(process.execPath, [path.join(ROOT, 'desktop', 'build.mjs')], {
-    stdio: 'inherit', env: { ...process.env, GDE_STAGE_OUT: OUT, GDE_STAGE_RELATIVE: '1' },
+    stdio: 'inherit', env: { ...process.env, GDE_STAGE_OUT: OUT, GDE_STAGE_RELATIVE: '1', ...(process.env.GDE_DEV_BUILD === '1' ? {} : { GDE_RELEASE_BUILD: '1' }) }, // de webversie is wat spelers openen: nooit 'ontwikkelbouw' in het menu (alleen GDE_DEV_BUILD=1 voor een eigen proefbouw)
   });
   const before = walk(OUT);
   const beforeBytes = sizeOf(before);
