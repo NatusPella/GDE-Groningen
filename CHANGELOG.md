@@ -10,7 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - HUD: de straatnaam linksonder wordt niet meer onderaan afgekapt (de staarten van g, p en y ontbraken).
-- Eerste rit: het doel van de eerste wandeling zegt nu "Ga naar de Vismarkt, rij met de Escapade", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
+- Eerste rit: het doel van de eerste wandeling zegt nu "Ga naar de Vismarkt, ga met de auto", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
 
 ## [0.68.0] - 2026-11-30
 
