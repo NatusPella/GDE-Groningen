@@ -9,6 +9,7 @@
 
 import { STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, FINALE_PART } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
+import { ontvang } from './economy.js';
 import { makeTick } from './tickbudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
@@ -1717,7 +1718,7 @@ function lendGate(step) {
     world.addMessage(SOFTLOCK_TEXT.lend, 7);
   }
   if (step.cost && world.money < step.cost) {
-    world.money += Math.ceil((step.cost - world.money + 25) / 5) * 5;
+    ontvang(world, Math.ceil((step.cost - world.money + 25) / 5) * 5);
     world.addMessage(SOFTLOCK_TEXT.lendMoney, 7);
   }
   refreshGuide();
