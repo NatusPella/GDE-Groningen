@@ -1,7 +1,7 @@
 // Echte sessie (geen render): nieuw spel door het menu, de opening en de scènes erna in real time, op de echte plek.
 // Page-script voor scripts/qa/cutscene_echt.mjs. Per seconde de stand (cinematic actief, intromontage, kicker, ondertitel, speler, HUD),
 // elke 6 s een beeld, en één skip-test: bij de eerste scène NA de opening drukt het een verse Spatie (keydown, keyup) en meet het
-// beeld, de speler en het hero-voertuig op 0,3 s, 1,5 s en 4 s erna. Geeft een JSON terug. window.__ce = { maxS, skipNa }.
+// beeld, de speler en het hero-voertuig op 0,3 s, 1,5 s en 4 s erna. Geeft een JSON terug. window.__ce = { maxS, skipNa, dens: [van, tot] (elke 0,5 s een beeld in dat venster) }.
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const CE = window.__ce || {};
 const key = (k, code, ty) => { for (const t of [window, document]) t.dispatchEvent(new KeyboardEvent(ty, { key: k, code, bubbles: true })); };
@@ -42,7 +42,8 @@ while ((Date.now() - t0) / 1000 < (CE.maxS || 300)) {
   const s = stand();
   const sleutel = `${s.cine}|${s.montage}|${s.kicker}`;
   if (sleutel !== laatste) { uit.overgangen.push({ t, ...s }); laatste = sleutel; sinds = Date.now(); if (s.cine || s.montage) cap(`start-${Math.round(t)}s`); else cap(`gameplay-${Math.round(t)}s`); }
-  if (Math.round(t) % 6 === 0 && (s.cine || s.montage)) { cap(`scene-${Math.round(t)}s`); await sleep(1000); }
+  if (CE.dens && t >= CE.dens[0] && t <= CE.dens[1]) cap(`dicht-${t}s`);
+  else if (Math.round(t) % 6 === 0 && (s.cine || s.montage)) { cap(`scene-${Math.round(t)}s`); await sleep(1000); }
   // skip-test: de eerste scène na de montage (cine zonder montage), 5 s ingespeeld
   if (!skipGedaan && s.cine && !s.montage && sinds && Date.now() - sinds > 5000 && (CE.skipNa == null || t > CE.skipNa)) {
     skipGedaan = true;
