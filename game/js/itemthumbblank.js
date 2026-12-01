@@ -1,4 +1,5 @@
 // Is the thumbnail blank (fully transparent)? Only in a browser with canvas; elsewhere the picture stays.
+import { devWarn } from './devwarn.js';
 export function whenThumbBlank(url, leeg) {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return;
   const img = new Image();
@@ -10,7 +11,7 @@ export function whenThumbBlank(url, leeg) {
       const d = g.getImageData(0, 0, 24, 24).data;
       for (let i = 3; i < d.length; i += 4) if (d[i] > 8) return;
       leeg();
-    } catch (e) { /* een geblokkeerd canvas: het plaatje blijft */ }
+    } catch (e) { devWarn("itemthumbblank", e); }
   };
   img.src = url;
 }

@@ -7,6 +7,7 @@
 // Test: scripts/eerstekeer_test.mjs.
 
 import { KEYS } from './storagekeys.js';
+import { devWarn } from './devwarn.js';
 
 export const EERSTE_KEER = Object.freeze({
   'eerste-winkel': 'Eerste keer binnen. Kijk rustig rond, weglopen mag altijd.',
@@ -48,5 +49,5 @@ function lees() {
 }
 export const apparaatOpslag = Object.freeze({
   gezien: (id) => lees().includes(id),
-  zet: (id) => { try { const l = lees(); if (!l.includes(id)) { l.push(id); localStorage.setItem(KEYS.uitlegNietMeer, JSON.stringify(l)); } } catch (e) { /* geen opslag is geen ramp */ } },
+  zet: (id) => { try { const l = lees(); if (!l.includes(id)) { l.push(id); localStorage.setItem(KEYS.uitlegNietMeer, JSON.stringify(l)); } } catch (e) { devWarn("eerstekeer.zet", e); } },
 });

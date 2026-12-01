@@ -373,7 +373,7 @@ let updateMeldVolgende = 0;
 function tikUpdateMelding(world) {
   if (!world || !world.addMessage || world.time < 120 || world.time < updateMeldVolgende) return;
   updateMeldVolgende = world.time + 5;
-  try { const t = updateMelding({ gezien: uitlegGezien, zetGezien: zetUitlegGezien }); if (t) world.addMessage(t, 8); } catch (e) { /* een melding is nooit de moeite van een fout waard */ }
+  try { const t = updateMelding({ gezien: uitlegGezien, zetGezien: zetUitlegGezien }); if (t) world.addMessage(t, 8); } catch (e) { devWarn("main.updateMelding", e); }
 }
 // De treinen in de wereld volgen hetzelfde rooster als het bord (trainservice.js, railway.js planTreinDienst): de plek komt uit de spelklok. In Samen
 // spelen rekent iedereen zonder live vertraging, zodat host en gasten dezelfde treinen op dezelfde plek zien (de vertraging komt uit een eigen opvraag).
