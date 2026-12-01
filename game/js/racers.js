@@ -197,6 +197,14 @@ const wrap = (d, L) => d - Math.round(d / L) * L;
 // opts.bikes: a bike race (student rivals on bikes, a bike for the player).
 // opts.band: gap in metres over which the rubber band reaches full effect.
 // opts.jelle: the third rival is Jelle Terpstra in his trekker-limousine.
+// De studenten van de Kei-race rijden hooguit zoveel sneller dan de fiets van de speler (m/s): wie de goedkoopste fiets kocht (Studentenbarrel 5,4, Omafiets 6,2
+// m/s) kon het podium niet halen, terwijl de race de eerste is die je moet winnen (3-12, spelbot: een rijder op 5 m/s werd vierde). Een Stadsfiets (7,0) en
+// sneller houdt de oude snelheden.
+export const RIVAL_BIKE_MARGIN = 0.35;
+export function rivalBikeTop(top, playerTop) {
+  return Number.isFinite(playerTop) && playerTop > 0 ? Math.min(top, playerTop + RIVAL_BIKE_MARGIN) : top;
+}
+
 export function createRace(world, route, cps, opts = {}) {
   const topScale = opts.topScale || 1, accelScale = opts.accelScale || 1;
   const bikes = !!opts.bikes;
@@ -257,8 +265,11 @@ export function createRace(world, route, cps, opts = {}) {
     if (o.driver === 'player' || o.missionCar || o.isPolice || o === p.inVehicle) continue;
     if (slots.some((q) => Math.hypot(o.x - q.x, o.y - q.y) < (bikes ? 3 : 7) + o.halfLen)) world.vehicles.splice(i, 1);
   }
+  const pbike = car || race.playerCar;
+  const ptop = bikes && pbike && pbike.model ? pbike.model.maxSpeed : null;
   slots.forEach((q, k) => {
-    const def = rivalDefs[k];
+    const def0 = rivalDefs[k];
+    const def = def0.bike ? { ...def0, top: rivalBikeTop(def0.top, ptop) } : def0;
     const jelle = !!opts.jelle && !def.bike && k === 2;
     const model = def.bike ? null : modelFor(def.base, jelle ? '#141414' : def.color, def.top * topScale, accelScale);
     const v = def.bike ? makeRivalBike(def, q.x, q.y, q.ang) : new Vehicle(q.x, q.y, q.ang, jelle ? { ...model, name: 'trekkerlimo', len: 5.6, wid: 2.0 } : model);
