@@ -555,6 +555,7 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
   transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); pointer-events: none; /* ds3-film: scene */
 }
 #hud .hud-vehname.on { opacity: 1; transform: none; }
+#hud:has(.sc-phone.show) .hud-vehname.on { opacity: 0; } /* UX 01-12: de naam van het voertuig lag over de berichtkaart (telefoon) rechts: het bericht wint, de naam is maar een moment */
 #hud .hud-vehname .vn-text { min-width: 0; }
 #hud .hud-vehname small { display: block; font-size: 16px; letter-spacing: 5px; color: var(--ds-c-licht-groen); text-transform: uppercase; }
 #hud .hud-vehname small:empty { display: none; }
