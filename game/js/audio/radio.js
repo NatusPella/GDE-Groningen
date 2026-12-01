@@ -16,7 +16,7 @@ import { createMusicWatch } from '../musicwatch.js';
 import * as speech from '../speech.js';
 import { tickCutMusic, cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { GMUSIC_VOLUME, musicBusGain } from '../sfx/volume.js';
-import { trackTrim, jingleTrim } from '../radiolevel.js';
+import { trackTrim, jingleTrim, trackCutDue } from '../radiolevel.js';
 import { createGmusicPreloadWindow } from './gmusicpreload.js';
 
 import { devWarn } from '../devwarn.js';
@@ -79,6 +79,14 @@ const switchFade = createSwitchFade();
 let switchOldEl = null;
 let channelStale = false;
 // a record that opens with dead air (manifest "start", seconds) begins where the music does
+// the hand-over at the end of the music (radiolevel.js trackCutDue): the file's silent tail plays on unheard while the next item starts;
+// gmusicCut stops the real 'ended' event from handing over a second time
+function cutAtMusicEnd(el) {
+  if (!el || el !== gmusicCurrentEl || el.gmusicCut || el.paused || el.ended || inBreak || gmusicHeld || gmusicSuspended || !el.gmusicTrack) return;
+  if (!trackCutDue(el.gmusicTrack, el.currentTime, el.duration)) return;
+  el.gmusicCut = true;
+  onGmusicEnded({ target: el });
+}
 const trackStart = (el) => (el && el.gmusicTrack && el.gmusicTrack.start) || 0;
 const setElTrim = (el, v) => { if (el && el.gmusicTrim && Number.isFinite(v)) el.gmusicTrim.gain.value = v; };
 const setElGain = (el, v) => { if (el && el.gmusicGain) el.gmusicGain.gain.value = v; };
@@ -115,6 +123,7 @@ function switchChannelNow() {
   gmusicCurrentEl = el;
   gmusicAnnounceOnPlay = true;
   gmusicRetryAt = 0;
+  el.gmusicCut = false;
   try { el.currentTime = trackStart(el); } catch (e) { /* not seekable yet */ devWarn('radio', e); }
   if (fade) {
     switchOldEl = prev;
@@ -388,6 +397,8 @@ function buildGmusicCycle() {
 
 function onGmusicEnded(e) {
   if (e.target !== gmusicCurrentEl) return;
+  // the file's silent tail ends after the hand-over already happened (cutAtMusicEnd): a break is running, don't start another
+  if (e.target.gmusicCut && inBreak) return;
   if (!e.target.gmusicJingleKey) recordsSinceBreak++;
   if (radioBreak && radioOn && !gmusicHeld && (recordsSinceBreak >= radioProg.every || breakWanted())) {
     const records = recordsSinceBreak;
@@ -455,6 +466,7 @@ function startGmusicRandomly() {
     if (gmusicPendingSince === null || el !== gmusicCurrentEl) return;
     gmusicPendingSince = null;
     const dur = el.duration;
+    el.gmusicCut = false;
     if (isFinite(dur) && dur > 1) el.currentTime = Math.random() * dur * 0.8;
     playGmusicCurrent();
   };
@@ -480,6 +492,7 @@ function advanceGmusicQueue() {
   gmusicCurrentEl = el;
   setElGain(el, 1);
   if (prevEl && prevEl !== el && !prevEl.paused) prevEl.pause();
+  el.gmusicCut = false;
   try { el.currentTime = trackStart(el); } catch (e) { /* not seekable yet */ }
   gmusicAnnounceOnPlay = true;
   armGmusicQueue();
@@ -531,6 +544,7 @@ export function updateGMusic(dt, world) {
       if (el.error) advanceGmusicQueue();
       else playGmusicCurrent();
     }
+    cutAtMusicEnd(el);
   }
 
   if (pendingTrackAnnounce) {

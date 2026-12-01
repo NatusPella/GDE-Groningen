@@ -1,5 +1,5 @@
 // Meet de luidheid (EBU R128, LUFS) en de true peak van elk G-Music-nummer en zet ze in het manifest
-// (game/audio/gmusic/manifest.json: "lufs", "peak" en bij een stil begin "start"), zodat de radio elk nummer op hetzelfde niveau
+// (game/audio/gmusic/manifest.json: "lufs", "peak" bij een stil begin "start", bij een stil eind "end"), zodat de radio elk nummer op hetzelfde niveau
 // afspeelt (game/js/radiolevel.js). Nodig na een nieuw nummer of een nieuwe versie van een nummer.
 //   node scripts/audio_gmusic_loudness.mjs            toon afwijkingen (exit 1 als een nummer ontbreekt of afwijkt)
 //   node scripts/audio_gmusic_loudness.mjs --write    meet alles opnieuw en schrijf het manifest (regeleinden blijven)
@@ -47,13 +47,36 @@ function measureStart(file) {
   });
 }
 
+// bijna-stilte aan het eind (onder -45 dB, tot het bestand ophoudt): het nummer is klaar 0,3 s na het begin ervan; alleen als dat 1 s of meer scheelt
+function measureEnd(file) {
+  return new Promise((resolve) => {
+    const p = spawn('ffmpeg', ['-nostats', '-hide_banner', '-sseof', '-15', '-i', path.join(dir, file), '-af', 'silencedetect=n=-45dB:d=0.2', '-f', 'null', '-'], { windowsHide: true });
+    let err = '';
+    p.stderr.on('data', (d) => { err += d; });
+    p.on('close', () => {
+      const dur = /Duration:\s*(\d+):(\d+):([\d.]+)/.exec(err);
+      const starts = [...err.matchAll(/silence_start: (-?[\d.]+)/g)];
+      const ends = [...err.matchAll(/silence_end: ([\d.]+)/g)];
+      if (!dur || !starts.length || !ends.length) return resolve(0);
+      const total = Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]);
+      const relStart = Number(starts[starts.length - 1][1]);
+      const relEnd = Number(ends[ends.length - 1][1]);
+      // de laatste stilte moet tot het einde van het venster lopen
+      if (relEnd < 14.5) return resolve(0);
+      const end = total - 15 + relStart + 0.3;
+      resolve(total - end >= 1 ? Math.round(end * 20) / 20 : 0);
+    });
+    p.on('error', () => resolve(0));
+  });
+}
+
 const out = new Map();
 const queue = tracks.map((t) => t.file);
 await Promise.all(Array.from({ length: 3 }, async () => {
   while (queue.length) {
     const f = queue.shift();
     const m = await measure(f);
-    if (m) m.start = await measureStart(f);
+    if (m) { m.start = await measureStart(f); m.end = await measureEnd(f); }
     out.set(f, m);
   }
 }));
@@ -75,8 +98,8 @@ const lines = raw.split(/\r?\n/).map((line) => {
   if (!m) return line;
   const meet = out.get(m[1]);
   if (!meet) return line;
-  const stripped = line.replace(/,\s*"lufs":\s*-?[\d.]+/, '').replace(/,\s*"peak":\s*-?[\d.]+/, '').replace(/,\s*"start":\s*[\d.]+/, '');
-  return stripped.replace(/\s*\}(,?)\s*$/, `, "lufs": ${meet.lufs}, "peak": ${meet.peak}${meet.start ? `, "start": ${meet.start}` : ''} }$1`);
+  const stripped = line.replace(/,\s*"lufs":\s*-?[\d.]+/, '').replace(/,\s*"peak":\s*-?[\d.]+/, '').replace(/,\s*"start":\s*[\d.]+/, '').replace(/,\s*"end":\s*[\d.]+/, '');
+  return stripped.replace(/\s*\}(,?)\s*$/, `, "lufs": ${meet.lufs}, "peak": ${meet.peak}${meet.start ? `, "start": ${meet.start}` : ''}${meet.end ? `, "end": ${meet.end}` : ''} }$1`);
 });
 fs.writeFileSync(manifestPath, lines.join(eol));
 JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

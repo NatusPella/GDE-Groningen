@@ -31,6 +31,8 @@ const SCENARIO_TRACKS = {
   ...sfeerTracks(), // de missiesferen waarvan de eigenaar het bestand leverde (missiesfeer.js); de rest valt terug op 'missie'
 };
 const SCENARIO_VOLUME = 0.8;
+// the menu loop is mastered 3,5 dB under the missions (-16 against -12,5 LUFS); with the old extra 0,7 it sat 6,6 dB under: a pause menu you hardly heard
+const MENU_FADE_LEVEL = 1;
 const SCENARIO_FADE_IN = 1.5; // s
 const SCENARIO_FADE_OUT = 2.2; // s
 // #931: de menu-loop stopt niet meteen als je het pauzemenu sluit: hij speelt
@@ -133,7 +135,7 @@ function resumeScenarioTrack() {
   const t = ctx.currentTime;
   s.fade.gain.cancelScheduledValues(t);
   s.fade.gain.setValueAtTime(Math.max(0, s.fade.gain.value), t);
-  s.fade.gain.linearRampToValueAtTime(0.7, t + SCENARIO_FADE_IN);
+  s.fade.gain.linearRampToValueAtTime(MENU_FADE_LEVEL, t + SCENARIO_FADE_IN);
   scenarioNow = s;
   return true;
 }
@@ -156,7 +158,7 @@ function startScenarioTrack(key) {
   const fade = ctx.createGain();
   const t = ctx.currentTime;
   fade.gain.setValueAtTime(0, t);
-  fade.gain.linearRampToValueAtTime(key === 'menu' ? 0.7 : 1, t + SCENARIO_FADE_IN); // the menu loop sits a bit lower
+  fade.gain.linearRampToValueAtTime(key === 'menu' ? MENU_FADE_LEVEL : 1, t + SCENARIO_FADE_IN); // the menu loop sits lower
   src.connect(fade).connect(scenarioVol);
   src.start(t);
   scenarioNow = { key, src, fade };

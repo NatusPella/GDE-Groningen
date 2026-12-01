@@ -8,6 +8,7 @@
 export const SAMPLE_BASE = './audio/sfx/';
 
 import { FILE_STEP_KEYS } from './steps.js';
+import { sampleTrim } from './sampletrim.js';
 import { sfxSampleInfo, sfxOpnameAlleen, isSfxEvent, sfxClips } from './sfxmap.js';
 
 // cat: mixplan.js-categorie; gain: basisniveau; ref en range: afstandsdemping (m); gap: afkoeling in s tegen herhaling
@@ -86,6 +87,8 @@ const RONDE4_FX = {
 for (const [k, [cat, gain, ref, range]] of Object.entries(RONDE4_FX)) SAMPLE_INFO[k] = { cat, gain, ref, range, gap: 0 };
 // SFX round 5 (21-11): the clips of the central sound map (sfx/sfxmap.js): cat, level, distance fade and the lazy flag come from there
 Object.assign(SAMPLE_INFO, sfxSampleInfo());
+// the everyday sounds (ui, doors, shops, steps) levelled out (sampletrim.js, scripts/sfx_samples_trim.mjs): variants of one family equal, hover ticks and the like no longer 9 dB under the rest
+for (const k of Object.keys(SAMPLE_INFO)) { const t = sampleTrim(k); if (t !== 1) SAMPLE_INFO[k].gain *= t; }
 export const SAMPLE_KEYS = Object.keys(SAMPLE_INFO);
 
 // Opnames in de plaats van een synthgeluid: fx-naam van sfx/fxbank.js (met of zonder _n) naar de sleutels die hem vervangen.

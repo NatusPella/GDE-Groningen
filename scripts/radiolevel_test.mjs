@@ -1,7 +1,7 @@
 // Radioniveaus: elk G-Music-nummer en elke jingle landt op hetzelfde niveau (radiolevel.js, manifest lufs/peak).
 //   node scripts/radiolevel_test.mjs
 import fs from 'node:fs';
-import { trimGain, trackTrim, jingleTrim, JINGLE_LEVELS, TARGET_LUFS, PEAK_CEILING_DB, JINGLE_TARGET_LUFS } from '../game/js/radiolevel.js';
+import { trackCutDue, trimGain, trackTrim, jingleTrim, JINGLE_LEVELS, TARGET_LUFS, PEAK_CEILING_DB, JINGLE_TARGET_LUFS } from '../game/js/radiolevel.js';
 import { tracksFromManifest } from '../game/js/radiomanifest.js';
 
 let n = 0;
@@ -33,4 +33,19 @@ for (const [k, l] of Object.entries(JINGLE_LEVELS)) {
   ok(l.peak + db(jingleTrim(k)) <= PEAK_CEILING_DB + 1e-6, `jingle ${k}: piek blijft onder de bovengrens`);
 }
 ok(jingleTrim('bestaat_niet') === 1, 'een onbekende jingle blijft ongewijzigd');
+// het eind: een nummer geeft door als de muziek klaar is, niet 2,3 s later
+ok(trackCutDue({ end: 100 }, 100.1, 103) && !trackCutDue({ end: 100 }, 99.9, 103), 'doorgeven vanaf de eindtijd');
+ok(!trackCutDue({ end: 0 }, 500, 600) && !trackCutDue({}, 500, 600) && !trackCutDue(null, 5, 6), 'zonder eindtijd gebeurt er niets');
+ok(!trackCutDue({ end: 100 }, 102.97, 103), 'vlak voor het echte einde laat hij het aan het ended-event');
+let metEind = 0;
+for (const t of tracks) {
+  if (!t.end) continue;
+  metEind++;
+  ok(t.end > 60 && t.end < 400, `${t.file}: eindtijd ${t.end} is geloofwaardig`);
+}
+ok(metEind >= 55, `de meeste nummers hebben een eindtijd (${metEind})`);
+// de menu-lus staat -16 LUFS gemasterd; geen extra 0,7 erbovenop (was 6,6 dB onder de missiemuziek)
+const sc = fs.readFileSync(new URL('../game/js/audio/scenario.js', import.meta.url), 'utf8');
+const lvl = /const MENU_FADE_LEVEL = ([\d.]+)/.exec(sc);
+ok(lvl && Number(lvl[1]) >= 0.9, 'de menu-lus krijgt geen extra demping bovenop zijn mastering');
 console.log(`radiolevel_test: ${n} controles${process.exitCode ? ', MISLUKT' : ' ok'}`);

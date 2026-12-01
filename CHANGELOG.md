@@ -9,7 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Radio: alle nummers en jingles spelen op hetzelfde niveau. Het verschil tussen het zachtste en het luidste nummer was 5 dB (de nieuwe Moi Grunn-versies lagen 4 dB onder de rest) en de zender-jingles lagen 6 dB onder de muziek; nu 2,8 dB en 3 dB. Vier nummers beginnen niet meer met 1 tot 1,5 seconde stilte.
+- Radio: alle nummers en jingles spelen op hetzelfde niveau. Het verschil tussen het zachtste en het luidste nummer was 5 dB (de nieuwe Moi Grunn-versies lagen 4 dB onder de rest) en de zender-jingles lagen 6 dB onder de muziek; nu 2,8 dB en 3 dB. Vier nummers beginnen niet meer met 1 tot 1,5 seconde stilte, en een nummer gaat over naar het volgende als de muziek klaar is in plaats van 2 tot 3 seconden later: geen gat meer tussen twee nummers.
+- Menumuziek (pauzemenu): de lus lag 6,6 dB onder de missiemuziek en nu 3,5 dB; je hoort hem weer.
+- Alledaagse geluiden gelijkgetrokken (UI, deuren, winkels, voetstappen): twee stappen op hetzelfde oppervlak verschilden tot 4,5 dB, de hover-tikjes en schuifregelaar lagen 9 dB onder de rest en de lichtschakelaar, het inpakken van een snack en de koffiemachine 8 tot 10 dB. Nu staat elke familie op dezelfde sterkte en geen klank ligt meer dan 3 dB onder de rest van zijn soort.
 ## [0.68.0] - 2026-11-30
 
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.

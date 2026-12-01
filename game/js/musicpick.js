@@ -54,6 +54,7 @@ export function normalizeTrack(entry) {
     lufs: Number.isFinite(e.lufs) ? e.lufs : NaN,
     peak: Number.isFinite(e.peak) ? e.peak : NaN,
     start: Number.isFinite(e.start) && e.start > 0 ? e.start : 0,
+    end: Number.isFinite(e.end) && e.end > 0 ? e.end : 0,
   };
 }
 

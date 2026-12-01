@@ -25,6 +25,11 @@ export function trimGain(lufs, peak, target = TARGET_LUFS) {
   return Math.pow(10, db / 20);
 }
 
+// a record whose file ends in near-silence (manifest "end", seconds: where the music is done) hands over then, not 2 s later
+// (UX audit 01-12: every record ended with about 2,3 s under -45 dB, a hole between two records)
+export const trackCutDue = (t, currentTime, duration) =>
+  !!t && t.end > 0 && Number.isFinite(currentTime) && currentTime >= t.end && !(Number.isFinite(duration) && currentTime >= duration - 0.05);
+
 export const trackTrim = (t) => (t ? trimGain(t.lufs, t.peak) : 1);
 export const jingleTrim = (key) => {
   const l = JINGLE_LEVELS[key];

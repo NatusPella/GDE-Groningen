@@ -5,6 +5,7 @@ import { isGunWeapon, isRangedWeapon } from '../weapons.js';
 import { surfaceUnder } from '../vehicle.js';
 import { getPlace } from './ambience.js';
 import { contactGain } from '../gait.js';
+import { sampleTrim } from './sampletrim.js';
 import { stepNames, stepSurface, tickFoot, STEP_SURFACES, STEP_VARIANTS, fileStepNames, footSide, gainJitter, npcStep, grounded, PROC_STAND_IN, stepContext } from './steps.js';
 import { wetStepLevel, stepSpeechGain } from './sfxfeel.js';
 import { countryWeight } from '../countryfield.js';
@@ -107,7 +108,7 @@ function stepVoice(surface, out, gain, rate, prio, lp, run, rec) {
   if (smp) {
     for (const name of fileStepNames(surface, Math.random(), stepMemory, run)) {
       const buffer = smp.buffer(name);
-      if (buffer) { K.buf(name, { out, gain: gain * FILE_GAIN, rate, prio, lp, buffer }); return true; }
+      if (buffer) { K.buf(name, { out, gain: gain * FILE_GAIN * sampleTrim(name), rate, prio, lp, buffer }); return true; }
     }
   }
   const ps = PROC_STAND_IN[surface] || surface;
