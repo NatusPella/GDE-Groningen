@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- KEI-weekrace (M05): wie na de tweede herhaling nog steeds op een scooter of te voet bij de startring staat en een eigen fiets heeft, krijgt die gratis naast zich ("Je eigen fiets staat naast je. Stap erop voor de race."). Samen spelen: de fiets is van de speler zelf; lokaal per speler.
 - Routelijn: staat de dichtstbijzijnde weg achter een pand (na de stunt van M01 op de Grote Markt), dan begint de lijn niet meer dwars door dat pand maar bij een weg of routepunt dat je in een rechte lijn ziet. Samen spelen: routelijn is lokaal per speler. (#1178)
 - Even pinnen (M02): raak je de bus met de pinautomaat kwijt of schrijf je hem af, dan staat er nu een melding over de bus en de automaat in plaats van die van de stuntmissie ("Kiekdoar heeft al foto's"). Samen spelen: de missie is van wie het spel opende, alleen tekst.
 - KEI-weekrace (M05): wie op een scooter of te voet bij de start blijft staan, hoort de regel "Het is een fietsrace. Kom op je eigen fiets." nog eens na 20 seconden (hooguit drie keer) in plaats van één keer en dan niets meer. Samen spelen: lokaal per speler, alleen een melding.
