@@ -1691,7 +1691,7 @@ function softlockTick(dt, w, step, opt = {}) {
   const vrij1 = (x, y) => !buildingAt(w.map, x, y, 0.5) && !waterAt(w.map, x, y);
   const acts = decideAssist({
     stalledS: r.t, hasPlace, nearGoal: !hasPlace || Math.hypot(g.x - body.x, g.y - body.y) < NEAR_GOAL_M,
-    placeOk: hasPlace ? vrij1(g.x, g.y) : false, gated: gateOpenNow(step), blockers: [], noSkip: stepNoSkip(step), calm: !isMissionActive() && !isCinematicActive() && !w.pendingRespawn,
+    placeOk: hasPlace ? vrij1(g.x, g.y) : false, gated: gateOpenNow(step), rescued: rt.rescuedAt >= 0, blockers: [], noSkip: stepNoSkip(step), calm: !isMissionActive() && !isCinematicActive() && !w.pendingRespawn,
   });
   for (const a of acts) {
     if (a === 'bring' || a === 'rescue-goal') { if (storyRescue()) w.addMessage(SOFTLOCK_TEXT.bring, 4); }
@@ -2085,6 +2085,8 @@ export const storyApi = {
   skip: (force) => skipCurrent({ force: !!force, confirmed: true }),
   rescue: () => storyRescue(),
   // QA (docs/SOFTLOCK-VRIJ-01-12.md): laat het vangnet `secs` seconden stilstand doorlopen zoals het spel het elk frame doet
+  softlockForce: () => { const s = rt.cur; return !!s && forceFinish(s); },   // QA: de gedwongen afronding van de huidige stap
+  softlockBusy: () => { const p = hoofdspeler(world), b = p && (p.inVehicle || p); return { paused: !!world.paused, uiPaused: !!world.uiPaused, shop: isShopOpen(), act: ACTIVITY_BUSY.filter((k) => playerBusy(world, [k]).busy), mis: MISSION_BUSY.filter((k) => playerBusy(world, [k]).busy), cur: !!rt.cur, input: !!world.input, x: b && b.x, y: b && b.y }; },
   softlockSim: (secs, dt = 0.5) => { for (let k = 0; k < Math.round(secs / dt); k++) { if (!rt.cur) break; softlockTick(dt, world, rt.cur, { quiet: true }); } const c = rt.cur || currentStep(); return { t: stall.t, rungs: stall.rungs, id: c && !c.end ? c.id : null, gate: rt.gate || null, skipForced: !!rt.skipForced, canSkip: canSkipCurrent() }; },
   softlock: () => ({ t: stall.t, rungs: stall.rungs, rescuedAt: rt.rescuedAt, skipForced: !!rt.skipForced }),
   canSkip: () => canSkipCurrent(),

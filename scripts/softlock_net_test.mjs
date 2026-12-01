@@ -76,6 +76,9 @@ ok(STEPS.filter((s) => S.noSkipStep(s)).length >= 3, 'er zijn stappen zonder ove
   ok(d({ blockers: [], hasPlace: true, nearGoal: false, stalledS: 240 }).join() === 'bring', 'dan de afstand');
   ok(d({ blockers: [], hasPlace: true, nearGoal: true, placeOk: false, stalledS: 240 }).join() === 'rescue-goal', 'een doel dat niet klopt wordt hersteld');
   ok(d({ blockers: [], hasPlace: true, nearGoal: true, placeOk: true, stalledS: 240 }).join() === 'offer-skip', 'bij het doel en niets helpt: overslaan');
+  ok(d({ blockers: [], hasPlace: true, nearGoal: true, placeOk: false, rescued: true, stalledS: 240 }).join() === 'offer-skip', 'een doel dat in een gebouw ligt wordt maar een keer hersteld, daarna overslaan (live gevonden)');
+  ok(d({ blockers: [], hasPlace: true, nearGoal: true, placeOk: false, rescued: true, noSkip: true, stalledS: S.STALL_FORCE_S, calm: true }).join() === 'force', 'ook dan wordt een stap zonder overslag gedwongen');
+  ok(d({ blockers: [], hasPlace: true, nearGoal: true, gated: true, placeOk: true, stalledS: 240 }).join() === 'lend', 'een eis die niet gehaald is wordt geleend, niet overgeslagen');
   ok(d({ blockers: [], hasPlace: false, noSkip: false, stalledS: 240 }).join() === 'offer-skip', 'zonder plek: overslaan');
   ok(d({ blockers: [], hasPlace: false, noSkip: true, stalledS: 240 }).join() === 'hint', 'een stap zonder overslag wacht eerst nog');
   ok(d({ blockers: [], hasPlace: false, noSkip: true, stalledS: S.STALL_FORCE_S, calm: true }).join() === 'force', 'na 15 minuten wordt hij gedwongen');

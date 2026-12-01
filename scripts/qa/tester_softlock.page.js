@@ -24,6 +24,7 @@ await sleep(2000);
 const me = () => hoofdspeler(w);
 const body = () => me().inVehicle || me();
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const ready = async () => { for (let i = 0; i < 240 && (w.paused || w.uiPaused); i++) await sleep(250); await sleep(300); };   // een verre sprong zet het laadscherm aan, dat pauzeert het spel
 const calm = async () => { try { w.safetyActions.releaseAll(); } catch (e) { /* weg */ } cine.skipAllCinematics(); w.pendingRespawn = null; await sleep(150); };
 const steps = St.steps;
 const out = { gestart: true, stappen: steps.length, perStap: [], scenario: {}, fouten: [] };
@@ -34,13 +35,15 @@ async function perStep(s) {
     if (!St.jump(s.id)) { r.fout = 'jump mislukt'; return r; }
     // meteen weg, voor het eerste beeld: een reisstap is anders al af omdat de sprong je naast het doel zet
     const b = body(); b.x += 3000; b.y += 1500; me().x = b.x; me().y = b.y;
-    await sleep(700); await calm();
+    await sleep(700); await ready(); await calm();
     const g0 = w.storyGuide;
     r.gids = !!g0;
     r.huidig = (St.current() || {}).id;
     if (r.huidig !== s.id) { r.fout = 'stap niet aan de beurt na de sprong: ' + r.huidig; }
     msgs.length = 0;
+   
     let sim = St.softlockSim(130);
+
     r.hint = msgs.some((m) => /Vastgelopen/.test(m));
     sim = St.softlockSim(130);
     const g = w.storyGuide;
@@ -151,25 +154,39 @@ if (mode === 'scenario' || mode === 'alles' || TB.scenario) {
   });
   // bewaren en laden midden in een stap: dezelfde stap, het vangnet blijft werken
   await scen('bewaar-laad', async () => {
-    St.jump('h5d-melken'); await sleep(700); await calm();
+    St.jump('h5d-melken'); await sleep(700); await ready(); await calm();
     const S = await import('/js/story.js');
     const id0 = (St.current() || {}).id;
     const d = JSON.parse(JSON.stringify(S.getStorySave()));
-    S.applyStorySave(d); await sleep(500);
+    S.applyStorySave(d); await sleep(500); await ready(); await calm();
     const id1 = (St.current() || {}).id;
     const b = body(); b.x += 3000; me().x = b.x;
     const sim = St.softlockSim(300);
-    return { ok: id0 === id1 && !!id0 && (sim.id !== id0 || sim.skipForced || sim.canSkip), id0, id1, sim };
+    const g = w.storyGuide;
+    return { ok: id0 === id1 && !!id0 && !!g && dist(body(), g) < 80, id0, id1, sim, afstand: g ? Math.round(dist(body(), g)) : null };
+  });
+  // een stap zonder overslag wordt gedwongen afgerond (de opening, het afscheid, de laatste kaart, het slot): het echte afrondpad
+  await scen('gedwongen', async () => {
+    const res = [];
+    for (const id of ['F6', 'E', 'h16-oudwoude']) {
+      if (!steps.find((x) => x.id === id)) continue;
+      St.jump(id); await sleep(700); await ready(); await calm();
+      const voor = (St.current() || {}).id;
+      const klaar = St.softlockForce();
+      await sleep(400);
+      res.push({ id, voor, klaar, na: (St.current() || {}).id || (St.current() || {}).end || null });
+    }
+    return { ok: res.length > 0 && res.every((x) => x.klaar && x.na !== x.id), res };
   });
   // geld op 0 bij een eis (een wapen): het spel leent in plaats van over te slaan
   await scen('geldtekort-eis', async () => {
     const gated = steps.filter((x) => x.kind === 'mission').find((x) => ['M07', 'M12', 'M15'].includes(x.id)) || steps.find((x) => x.kind === 'mission');
     const res = [];
-    for (const id of ['M07', 'M04', 'M06', 'M09', 'M10', 'M12', 'M15', 'M20']) {
+    for (const id of ['M06', 'M05', 'M11', 'M07']) {
       if (!steps.find((x) => x.id === id)) continue;
-      St.jump(id); await sleep(700); await calm();
-      w.money = 0;
-      for (let i = 0; i < 8; i++) await sleep(300);
+      St.jump(id); await sleep(700); await ready(); await calm();
+      w.money = 0; w.clock = 12;   // overdag: een missie die de nacht nodig heeft heeft nu een eis
+      for (let i = 0; i < 12; i++) await sleep(300);
       const sim0 = St.softlockSim(1);
       if (!sim0.gate) { res.push({ id, gate: null }); continue; }
       const bb = body(); bb.x += 100; me().x = bb.x; // dichtbij, maar niet erop

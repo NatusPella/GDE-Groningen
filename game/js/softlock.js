@@ -153,7 +153,7 @@ export function decideAssist(ctx) {
   if (out.length) return out;
   if (ctx.hasPlace && !ctx.nearGoal) out.push('bring');
   else if (ctx.gated) out.push('lend');   // bij de winkel en de eis is nog niet gehaald: het spel leent of schenkt wat nodig is (geen overslag)
-  else if (ctx.hasPlace && ctx.placeOk === false) out.push('rescue-goal');
+  else if (ctx.hasPlace && ctx.placeOk === false && !ctx.rescued) out.push('rescue-goal');   // een keer: een doel dat nu eenmaal in een gebouw ligt (een herkenningspunt) blijft anders eeuwig "te herstellen" (live gevonden, 01-12)
   else out.push(ctx.noSkip ? 'hint' : 'offer-skip');
   return out;
 }
@@ -181,6 +181,7 @@ export function simulateRescue(step, faults, { dt = 1, maxS = 3600 } = {}) {
   const st = nieuwStall();
   const plan = recoveryPlan(step);
   let model = { faults: new Set(faults), done: false };
+  let rescued = false;
   const log = [];
   if (!model.faults.size) return { ok: true, seconds: 0, log };
   for (let s = 0; s < maxS; s++) {
@@ -194,10 +195,10 @@ export function simulateRescue(step, faults, { dt = 1, maxS = 3600 } = {}) {
       const acts = decideAssist({
         stalledS: r.t, nearGoal: !model.faults.has('far'), hasPlace: stepHasPlace(step),
         placeOk: !model.faults.has('bad-place') && !model.faults.has('goal-gone'),
-        gated: model.faults.has('no-money') && plan.actions.includes('lend'),
+        gated: model.faults.has('no-money') && plan.actions.includes('lend'), rescued,
         blockers: BLOCKING.filter((k) => k !== 'respawn' && model.faults.has(k)), noSkip: plan.noSkip, calm: !model.faults.has('respawn'),
       });
-      for (const a of acts) { model = applyAction(model, a); log.push([a, s]); }
+      for (const a of acts) { model = applyAction(model, a); log.push([a, s]); if (a === 'bring' || a === 'rescue-goal') rescued = true; }
       if (a_done(model)) return { ok: true, seconds: s, log };
     }
     if (!model.faults.size) return { ok: true, seconds: s, log };
