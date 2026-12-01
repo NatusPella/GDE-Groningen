@@ -21,7 +21,7 @@ import { ORDER } from '../game/js/u40_kennismaking_data.js'; // 40-uurbrief 29-1
 const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen'];
 
 // --- de nieuwe volgorde van het begin
-ok(STEPS.slice(0, 35 + ORDER.length + 1).map((s) => s.id).join() === 'M00,h1-vismarkt,h1x-flat,M01,h1x-bakkie,h1x-bakkierit,N1,h1x-kopieer,N3,h1x-verken,W1,N2,h2-scooters,h2x-slalom,J1,h2-bon,h2x-stempel,h2x-route,M02,N4,h2x-proefrit,h2x-duif,h2x-paddepoel,h2x-loket,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,' + ORDER.join() + ',N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
+ok(STEPS.slice(0, 35 + ORDER.length + 1).map((s) => s.id).join() === 'M00,h1x-flat,h1-vismarkt,M01,h1x-bakkie,h1x-bakkierit,N1,h1x-kopieer,N3,h1x-verken,W1,N2,h2-scooters,h2x-slalom,J1,h2-bon,h2x-stempel,h2x-route,M02,N4,h2x-proefrit,h2x-duif,h2x-paddepoel,h2x-loket,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,' + ORDER.join() + ',N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
 ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de elf nieuwe stappen (zes van de hoofdlijn, vijf van het gebied stad) zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20; }), 'elke nieuwe stap is een reisactiviteit met een scène en een lead, zonder beloning, kosten of vlag');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 7)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-akte1.md)');
@@ -70,7 +70,7 @@ ok(terug === 0, 'een oude save krijgt nooit een stap te spelen die hij al deed',
 // 2. waar een oude save op uitkomt (de volgende stap), per stand in de oude volgorde
 const na = (laatste) => volgende(stand(OUD.indexOf(laatste) + 1)).id;
 const VERWACHT = [
-  ['M00', 'h1-vismarkt', 'een nieuw spel of een save net na de opening speelt eerst de Vismarkt (nieuwe stap)'],
+  ['M00', 'h1x-flat', 'een nieuw spel of een save net na de opening speelt eerst de kale flat (1-12: vóór de Vismarkt, geen 2 km heen en weer), dan de Vismarkt'],
   ['M01', 'h1x-bakkie', 'na M01 eerst de tweede ronde van het bakkie (verhaaldiepte 29-11), dan de klus voor Sjabbe: h1-vismarkt telt voor een save voorbij M01 als gedaan'],
   ['M02', 'N1', 'een oude save na M02 krijgt de klus (N1) nog, M02 sluit hem niet meer'],
   ['N1', 'N3', 'na N1 de soep bij Beppe'],

@@ -24,7 +24,7 @@ export const STEP_DOEL = Object.freeze({
   ...DB_DOEL, // verhaaldiepte H1, H2 en H4 (29-11)
   ...DIEPTE_DOEL, // verhaaldiepte H5, H6, H12 (29-11)
   ...DIEPTE_DOEL_DW, // verhaaldiepte H7, H8, H15 (29-11)
-  'h1-vismarkt': 'Loop naar de Vismarkt',
+  'h1-vismarkt': 'Ga naar de Vismarkt, ga met de auto',
   M01: 'Praat met Berend bij het Martinikerkhof',
   'h2-scooters': 'Ga naar de scooters voor het portiek',
   'h2-bon': 'Ga naar het politiebureau voor de bon',

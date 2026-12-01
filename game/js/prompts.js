@@ -511,7 +511,9 @@ function findSecondary(world, primary) {
     for (const v of world.vehicles) {
       // a new player's first ride wins over the place labels around it
       // wie al naast de auto staat, krijgt de deurhint en niet meer "Loop erheen" (video-QA 23-11)
-      if (v.isHeroCar && !v.wrecked && !v.driver && Math.hypot(v.x - p.x, v.y - p.y) > HERO_LABEL_NEAR) add({ id: 'hero' + v.id, x: v.x, y: v.y, h: 1.6, label: 'Jouw ouwe Escapade', sub: 'Loop erheen, dan {E}', kind: 'place', boost: 0.2 }, 40);
+      // ligt het verhaaldoel ver weg (de eerste wandeling is 2 km), dan zegt het label dat de auto de reis is
+      const verDoel = g && Math.hypot(g.x - p.x, g.y - p.y) > 400;
+      if (v.isHeroCar && !v.wrecked && !v.driver && Math.hypot(v.x - p.x, v.y - p.y) > HERO_LABEL_NEAR) add({ id: 'hero' + v.id, x: v.x, y: v.y, h: 1.6, label: 'Jouw ouwe Escapade', sub: verDoel ? 'Neem hem voor de lange rit: loop erheen, dan {E}' : 'Loop erheen, dan {E}', kind: 'place', boost: 0.2 }, 40);
     }
   }
   out.sort((a, b) => a.score - b.score);

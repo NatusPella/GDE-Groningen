@@ -313,9 +313,9 @@ const DB = diepteBeginSteps(A, OUD_VOOR); // verhaaldiepte H1, H2 en H4 (29-11, 
 export const STEPS = [
   // --- Akte 1: Moi, Grunn (Stad, vr 14 - ma 17 augustus) ---------------------------------
   A('M00', 'kop', 'Opening: verhuisdag', { type: 'opening' }, { built: true, scenes: ['C00.1', 'C00.2', 'C00.3'] }),
+  ...DB.h1Flat, // verhaaldiepte (29-11): de kale flat (first_days_data.js); 1-12: vóór de Vismarkt, de speler staat na de opening al bij de flat (anders 2 km heen en weer)
   // chapter line 28-11 (#1368 H1): the first walk, a joke of seconds: the radio spot of Us Mem Snacks and the sign "Vrije standplaats" on the Vismarkt (no goal in the story, a short walk with a scene)
   A('h1-vismarkt', 'kop', 'Langs de Vismarkt', { type: 'reis', to: 'de Vismarkt', at: [53.21743, 6.56552], r: 200, scene: 'h1-vismarkt' }, { built: true, added: true, scenes: ['h1-vismarkt'], lead: ['A', 'Eerst een bakkie lenen, voor het geld. Loop met me mee over de Vismarkt, dat is de weg naar het Martinikerkhof.'] }),
-  ...DB.h1Flat, // verhaaldiepte (29-11): de kale flat (first_days_data.js)
   M('M01', 'kop', 'Nul krassen, vijftienhonderd punten', 'bakkiestunt', { built: true, reward: 200, minReward: 50,
     story: { intro: ['M01.1', 'M01.2'], outro: ['M01.6'], replay: ['M01.7'] },
     scenes: ['M01.1', 'M01.2', 'M01.3', 'M01.4', 'M01.5', 'M01.6', 'M01.7'],

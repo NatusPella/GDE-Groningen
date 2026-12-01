@@ -19,6 +19,12 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - KEI-weekrace (M05): wie op een scooter of te voet bij de start blijft staan, hoort de regel "Het is een fietsrace. Kom op je eigen fiets." nog eens na 20 seconden (hooguit drie keer) in plaats van één keer en dan niets meer. Samen spelen: lokaal per speler, alleen een melding.
 - Verhaaldoelen: de berichten bij de stempelroute (vier vakjes, drie genoemd) en bij de bordjes van het centrum ("torens, een toren") zijn rechtgezet. Samen spelen: lokaal per speler, alleen tekst; geen nieuwe stem nodig (de regels zijn nog niet ingesproken).
 - Politie: een getuige die een gestolen fiets, scooter of boot ziet, meldt dat nu ook zo ("je stal een fiets") in plaats van altijd "je stal een auto". Samen spelen: lokaal per speler, alleen tekst.
+- Eerste minuten: na de opening speelt eerst de scène bij de kale flat (daar sta je al), en pas daarna de wandeling naar de Vismarkt. Dat scheelt ongeveer 5 km heen en weer voor de eerste missie. Bestaande spellen houden hun voortgang. Samen spelen: de verhaalvolgorde is van de wereld, een gast speelt mee zoals altijd.
+- De eerste auto trekt pittiger op (de ouwe Escapade deed er 6,5 seconden over tot 50, trager dan een gewone sedan). Samen spelen: lokaal per speler, geldt voor wie de auto bestuurt.
+- Vliegtuig: van opzij is het geen platte plank meer, met een taps toelopende staart, een donkere motorkap en zijramen.
+
+- HUD: de straatnaam linksonder wordt niet meer onderaan afgekapt (de staarten van g, p en y ontbraken).
+- Eerste rit: het doel van de eerste wandeling zegt nu "Ga naar de Vismarkt, ga met de auto", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
 
 ## [0.68.0] - 2026-11-30
 

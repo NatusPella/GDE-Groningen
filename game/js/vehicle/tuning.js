@@ -15,6 +15,7 @@ const BIKE_SPRINT_TOP = 1.3;
 const FATBIKE_SPRINT_TOP = 1.15;
 const BIKE_SPRINT_ACCEL = 1.8;
 const PLAYER_CAR_ACCEL = 0.5;
+const HERO_PUNCH = 1.4; // extra optrekkracht van de eerste auto (hero_aantrekken_test)
 const BOAT_CANAL_TOP = 14; // m/s: what a fast boat may do in a narrow canal
 const MAX_CAR_SPEED = 76; // m/s (~275 km/h): even a turbo-tuned sports car stops here
 
@@ -48,7 +49,8 @@ export function playerTune(v) {
   // vettruck 23-11: een volle tankwagen trekt traag op en remt lang (vehicle/heavyload.js)
   const heavy = heavyLoad(m);
   if (heavy) return { top: Math.min(m.maxSpeed, MAX_CAR_SPEED), accel: m.accel * PLAYER_CAR_ACCEL * heavy.accel, brake: m.brake * heavy.brake };
-  return { top: Math.min(m.maxSpeed, MAX_CAR_SPEED), accel: m.accel * PLAYER_CAR_ACCEL, brake: m.brake };
+  // de eerste auto (Escapade) moet pittig voelen: proefspeler 1-12 mat 0-50 km/u in 6,5 s, trager dan een gewone sedan
+  return { top: Math.min(m.maxSpeed, MAX_CAR_SPEED), accel: m.accel * PLAYER_CAR_ACCEL * (v.isHeroCar ? HERO_PUNCH : 1), brake: m.brake };
 }
 
 // The top speed the player gets out of a model (garage and shop bars):
