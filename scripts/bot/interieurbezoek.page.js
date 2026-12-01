@@ -13,7 +13,7 @@ const I = await imp('interiors'), F = await imp('interiorframe'), S3 = await imp
 for (let i = 0; i < 120; i++) { const s = B.status(); if (s.blocking.pauseMenu) await B.press('escape'); else if (s.blocking.cinematic || s.blocking.banner) { B.down(' '); await sleep(1300); B.up(' '); } else if (i > 6 && !s.blocking.loading && !s.blocking.talk) break; await sleep(250); }
 B.releaseAll();
 world.devInvuln = true;
-const centra = [[38, 230], [0, 0], [353, 755]];
+const centra = [[38, 230], [0, 0], [353, 755], [-300, 500], [500, 100]];
 const kandidaten = []; const gezien = new Set();
 for (const [cx, cy] of centra) {
   player.x = cx; player.y = cy; player.vx = player.vy = 0;
@@ -32,7 +32,7 @@ for (const [cx, cy] of centra) {
 // minstens vijf verschillende soorten
 const soorten = new Map();
 for (const k of kandidaten.sort((a, b) => a.d - b.d)) { const key = k.kind.split('/')[0]; if (!soorten.has(key)) soorten.set(key, k); }
-const lijst = [...soorten.values()].slice(0, 7);
+const lijst = [...soorten.values()].slice(0, 9);
 out.kandidaten = kandidaten.length; out.soorten = [...soorten.keys()];
 B.log('feel', { wat: 'interieur-kandidaten', n: kandidaten.length, soorten: out.soorten });
 const res = []; let nr = 0;

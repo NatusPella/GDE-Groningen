@@ -76,6 +76,8 @@ import { animateBoat } from './scene3d/boatbuoy3d.js';
 import { buildPolyGeometry } from './scene3d/shapegeo3d.js';
 import { buildKissHeartMesh, buildHighFiveStarMesh } from './scene3d/kissheart3d.js';
 import { FADE_STEPS, applyPedFade } from './scene3d/pedfade3d.js';
+import { insideBuilding } from './buildinghit.js';
+import { pullOutOfFacade } from './camsafe.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
@@ -3843,6 +3845,11 @@ export function update3D(dt, world) {
       camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : Math.min(gBase, baseH + 3) + 0.6);
     } else camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : 0.6);
     if (swimW > 0.001) camBase.y = Math.max(camBase.y, swimFloorAt(world.map, camBase.x, camBase.z, swimW));
+    // #1449: een camera die laag in een gevel zit terwijl de speler buiten staat (zonder interieur) schuift naar buiten
+    if (!noCollide && !world.insideBuilding && !world.cameraOverride) {
+      const q = pullOutOfFacade((x, y) => insideBuilding(world.map, x, y), camBase, { x: eyeX, y: eyeY, z: eyeZ }, baseH);
+      if (q) camBase.set(q.x, q.y, q.z);
+    }
     lastPx = player.x; lastPy = player.y;
     cam.position.copy(camBase);
     const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - swimPitchFloor(followPitch, swimW)) * radius * LOOK_UP_LIFT;

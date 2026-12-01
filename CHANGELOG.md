@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Winkels: de ring bij de deur heet nu "Winkelen" in plaats van "Binnenlopen", want E opent daar het winkelmenu. Samen spelen: lokaal per speler.
+- Camera: staat hij laag in de gevel van een pand terwijl je buiten staat (zoals bij een kerk zonder interieur, een egaal donkerrood scherm), dan schuift hij naar buiten. Samen spelen: lokaal per speler.
+
 - Winkelmenu: de gele radiohint "Houd N vast: radiowiel" ligt niet meer over de koopknop zolang een winkel open is.
 
 - Afvoer na een arrestatie of opname: de omgeving van het bureau of ziekenhuis wordt al tijdens de rit ingeladen, zodat je niet meer op een kale vlakte aankomt. Samen spelen: lokaal per speler.
