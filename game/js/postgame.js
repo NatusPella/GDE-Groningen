@@ -430,6 +430,9 @@ function abortChallenge(reason = '') {
   return true;
 }
 
+// Vastgelopen (safety.js releaseAll): een lopende uitdaging stopt zonder uitslag.
+export function abortPostgameChallenge() { return abortChallenge('vastgelopen'); }
+
 // The next objective: the minimap target (+ route through `path`) and a
 // beam in the world, like a mission checkpoint.
 function setTarget(t) {

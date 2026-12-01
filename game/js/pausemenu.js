@@ -2366,6 +2366,9 @@ function runAction(a) {
     if (world.safetyActions && world.safetyActions.cancelMission()) setOpen(false);
   } else if (a === 'skip-story') {
     vraagMissieOverslaan();
+  } else if (a === 'bring-goal') {
+    if (world.safetyActions && world.safetyActions.bringToGoal()) setOpen(false);
+    else status('Er is nu geen plek om je naartoe te zetten. Probeer Vastgelopen? Zet me vrij.');
   } else if (a === 'unstuck') {
     if (world.safetyActions && world.safetyActions.unstuck()) setOpen(false);
     else status('Even wachten tot je weer op de been bent');
@@ -2800,6 +2803,7 @@ function helpButtons() {
   } else if (w.homeActions && w.homeActions.canGoHome()) out.push(['home', icon('home'), 'Naar huis']);
   if (w.sideJobActions && w.sideJobActions.active()) out.push(['job-stop', icon('abort'), `Stoppen met ${w.sideJobActions.name()}`]);
   out.push(['unstuck', icon('help'), 'Vastgelopen? Zet me vrij']);
+  if (w.safetyActions && w.safetyActions.canBringToGoal && w.safetyActions.canBringToGoal()) out.push(['bring-goal', icon('help'), 'Vastgelopen? Breng me bij het doel']);   // altijd, zonder wachttijd (softlockvangnet 01-12)
   const plan = getSkipPlan();   // pas als overslaan verdiend is (storyskip.js)
   if (plan) out.push(['skip-story', icon('help'), plan.kind === 'mission' ? 'Vastgelopen? Sla deze missie over' : 'Vastgelopen? Sla deze stap over']);
   return out;

@@ -32,6 +32,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - HUD: de straatnaam linksonder wordt niet meer onderaan afgekapt (de staarten van g, p en y ontbraken).
 - Eerste rit: het doel van de eerste wandeling zegt nu "Rij naar de Vismarkt in je Escapade", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
+- Vastgelopen: onder Spel, Overzicht staat nu ook "Vastgelopen? Breng me bij het doel", zonder wachttijd. "Zet me vrij" stopt eerst alles wat je vasthoudt (minigame, bijbaan, uitdaging, winkelmenu, film). Staat het verhaal twee minuten stil, dan komt een hint, na vier minuten helpt het spel zelf en wordt overslaan aangeboden. Een stap zonder overslag wordt na een kwartier stilstand afgerond. Een eierbalstap is meteen af als je alle eierballen al vond. Een eis die je niet haalt (een wapen, fiets, auto, boot, de nacht of een kost) leent het spel je, in plaats van alleen overslaan aan te bieden. Een opdracht waarin je een kwartier stilstaat wordt gestopt. Samen spelen: alles werkt op je eigen lichaam en je eigen verhaal, niets is hostrecht; niet in het echte spel bekeken.
 
 ## [0.68.0] - 2026-11-30
 
