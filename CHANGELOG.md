@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Verhaaldoelen: de berichten bij de stempelroute (vier vakjes, drie genoemd) en bij de bordjes van het centrum ("torens, een toren") zijn rechtgezet. Samen spelen: lokaal per speler, alleen tekst; geen nieuwe stem nodig (de regels zijn nog niet ingesproken).
 - Politie: een getuige die een gestolen fiets, scooter of boot ziet, meldt dat nu ook zo ("je stal een fiets") in plaats van altijd "je stal een auto". Samen spelen: lokaal per speler, alleen tekst.
 
 ## [0.68.0] - 2026-11-30
