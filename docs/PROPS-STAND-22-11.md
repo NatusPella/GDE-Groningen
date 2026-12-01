@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
+Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 94 figuren in de NPC-tabel. Fouten: 2, waarschuwingen: 1.
 
 ## Decor (storyprops.js)
 
@@ -10,7 +10,7 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 |---|---|---|---|---|---|---|
 | afvalbak | decor | 344 | 420 | 1 | 0.607 x 1.005 x 0.54 | 1 |
 | aktetas | decor | 36 | 400 | 3 | 0.46 x 0.355 x 0.13 | 1 |
-| automaat | decor | 36 | 400 | 3 | 0.8 x 1.5 x 0.62 | 2 |
+| automaat | decor | 36 | 400 | 3 | 0.8 x 1.5 x 0.62 | 0 |
 | bal | decor | 115 | 400 | 2 | 0.312 x 0.306 x 0.312 | 4 |
 | balie | decor | 180 | 400 | 6 | 0.72 x 1.155 x 2.5 | 2 |
 | bank | decor | 380 | 480 | 1 | 0.731 x 0.962 x 1.7 | 8 |
@@ -67,7 +67,7 @@ Telling: 274 scènes, 572 props, 87 soorten in gebruik, 27 aankledingsplannen, 9
 | paaltje | decor | 160 | 260 | 1 | 0.23 x 0.93 x 0.23 | 16 |
 | pan | decor | 200 | 400 | 3 | 0.41 x 0.315 x 0.5 | 6 |
 | pandkraam | decor | 132 | 400 | 8 | 1.1 x 2.36 x 2.26 | 1 |
-| pinautomaat | decor | 200 | 400 | 7 | 3.105 x 2.07 x 1.68 | 0 |
+| pinautomaat | decor | 200 | 400 | 7 | 3.105 x 2.07 x 1.68 | 2 |
 | pinpas | decor | 36 | 400 | 3 | 0.12 x 0.008 x 0.075 | 2 |
 | polsstok | decor | 48 | 400 | 2 | 0.09 x 1 x 0.104 | 0 |
 | prikbord | decor | 168 | 400 | 6 | 0.072 x 1.385 x 1.04 | 8 |
@@ -161,5 +161,5 @@ Cutscene-sets in gebruik: loket (5), kantoor (7), omakeuken (4), serverkamer (1)
 - Het prikbord (N8, de vijf vrienden) bestaat nu als model, maar er is nog geen scène-spec die hem neerzet (N8 is een gesprek zonder cutscene-spec).
 - Niets hiervan is in beeld gezien (geen Electron in deze ronde): vorm, schaal en kleur zijn alleen gemeten, niet gekeken.
 
-Soorten zonder scène-gebruik (model bestaat, geen spec zet ze neer): busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, pinautomaat, goudbal, polsstok, jeneverglas, kiosk, sticker.
+Soorten zonder scène-gebruik (model bestaat, geen spec zet ze neer): automaat, busdeksel, carbidbok, carbidspul, lontstok, gehoorkap, goudbal, polsstok, jeneverglas, kiosk, sticker.
 

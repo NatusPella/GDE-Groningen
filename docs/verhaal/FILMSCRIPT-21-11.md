@@ -73,17 +73,17 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - dag. De House of Groningen, elf hoog. De Escapade met een matras op het dak en een lekke band.
   - praat: Tammo, Tessa
 
-**Sequentie h1-vismarkt: Langs de Vismarkt** (activiteit; speler-protagonist Tammo)
-
-- **h1-vismarkt** BUITEN – STAD, VISMARKT – NACHT · Langs de Vismarkt · cutscene of gespeeld in de missie
-  - ochtend. Op de Vismarkt staan kramen met vis en bloemen. Tussen twee kramen is een lege plek met een bord: VRIJE STANDPLAATS. Uit een kraamradio klinkt Radio Nachtstreek, de zender van Rikus. Tessa blijft staan, Tammo lo
-  - praat: Rikus, Tessa, Tammo
-
 **Sequentie h1x-flat: De flat is nog kaal** (activiteit; speler-protagonist Tammo)
 
 - **h1x-flat** BUITEN – STAD, PADDEPOEL, DE FLAT – OCHTEND · De flat is nog kaal · cutscene of gespeeld in de missie
   - ochtend. Voor het portiek in Paddepoel staan de laatste dozen op de stoep. Op een doos ligt een pot mosterd. Tessa houdt een kaartje tegen het licht.
   - praat: Tessa, Tammo
+
+**Sequentie h1-vismarkt: Langs de Vismarkt** (activiteit; speler-protagonist Tammo)
+
+- **h1-vismarkt** BUITEN – STAD, VISMARKT – NACHT · Langs de Vismarkt · cutscene of gespeeld in de missie
+  - ochtend. Op de Vismarkt staan kramen met vis en bloemen. Tussen twee kramen is een lege plek met een bord: VRIJE STANDPLAATS. Uit een kraamradio klinkt Radio Nachtstreek, de zender van Rikus. Tessa blijft staan, Tammo lo
+  - praat: Rikus, Tessa, Tammo
 
 **Sequentie M01: Nul krassen, vijftienhonderd punten** (missie bakkiestunt; speler-protagonist Tammo)
 
