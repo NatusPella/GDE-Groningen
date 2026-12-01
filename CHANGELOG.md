@@ -15,6 +15,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Menu: de versie onderaan zegt in de webversie en in opnamen niet meer ontwikkelbouw; alleen een eigen proefbouw doet dat nog.
 - Menu: Bijna gehaald op het Overzicht toont getallen in het Nederlands (10.000 in plaats van 10000) met de eenheid erbij. Toets wijzigen en de pannenkoek zeggen netjes druk op. In Verhaal en Activiteiten staat het vinkje van de gekozen rij niet meer over het label Nu of de afstand.
 - Menu: Spullen toont een icoon als het 3D-plaatje van een ding leeg blijft (geen blanco vlak), de zoekregel in Spullen past op een klein scherm, Veroverd laat de lange regel per gebied doorlopen in plaats van af te kappen, en de toetshints onderin zijn minstens 24 px hoog om aan te klikken. Een hint (Fluit een duif) staat boven de plaatsnaamkaart. Telefoon liggend: het keuzepaneel hangt in het midden en staat niet meer achter de actieknoppen.
+- Even pinnen (M02): raak je de bus met de pinautomaat kwijt of schrijf je hem af, dan staat er nu een melding over de bus en de automaat in plaats van die van de stuntmissie ("Kiekdoar heeft al foto's"). Samen spelen: de missie is van wie het spel opende, alleen tekst.
+- KEI-weekrace (M05): wie op een scooter of te voet bij de start blijft staan, hoort de regel "Het is een fietsrace. Kom op je eigen fiets." nog eens na 20 seconden (hooguit drie keer) in plaats van één keer en dan niets meer. Samen spelen: lokaal per speler, alleen een melding.
+- Verhaaldoelen: de berichten bij de stempelroute (vier vakjes, drie genoemd) en bij de bordjes van het centrum ("torens, een toren") zijn rechtgezet. Samen spelen: lokaal per speler, alleen tekst; geen nieuwe stem nodig (de regels zijn nog niet ingesproken).
+- Politie: een getuige die een gestolen fiets, scooter of boot ziet, meldt dat nu ook zo ("je stal een fiets") in plaats van altijd "je stal een auto". Samen spelen: lokaal per speler, alleen tekst.
 
 ## [0.68.0] - 2026-11-30
 

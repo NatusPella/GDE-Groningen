@@ -44,7 +44,7 @@ import { hourOf } from './streetlifedata.js';
 import { buildingAt } from './tileplace.js';
 import { groupSpot, crowdPedCap } from './evenementenlive.js';
 import { centreOf } from './evenementen.js';
-import { noteWantedWhy, noteWitnessHint, witnessCallStands } from './wantedwhy.js';
+import { noteWantedWhy, theftWhyKind, noteWitnessHint, witnessCallStands } from './wantedwhy.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { takeRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
@@ -808,7 +808,7 @@ function updateWitnessCall(world) {
   world.wanted = 1;
   world.policeTip = { x: activeCall.x, y: activeCall.y, time: world.time };
   world.wantedProfile = profileOf(world);
-  noteWantedWhy(world, activeCall.kind === 'theft' ? 'getuigeDiefstal' : 'getuige');
+  noteWantedWhy(world, activeCall.kind === 'theft' ? theftWhyKind(activeCall.vehicle) : 'getuige');
   say(ped, world, 'Ze komen der aan!', 2.2, null);
   const q = naasteSpeler(world, ped.x, ped.y);
   startFlee(ped, world, q.x, q.y, true);

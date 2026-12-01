@@ -1992,8 +1992,14 @@ function updateMissionKern(dt, world) {
     const d = dist(p.x, p.y, def.start.x, def.start.y);
     // 24-11 (spelbot, M05): wie zonder fiets bij de start kwam en daar op zijn eigen fiets stapte, moest eerst 8 m weg en terug; nu zet een
     // andere rit of een vervulde eis de start opnieuw op scherp (de melding herhaalt dan niet: die heeft zijn eigen pauze van 3 s)
-    if (d > R + 2) { chainState().armed = true; chainState().waitFor = null; }
-    else if (!chainState().armed && d < R && chainState().waitFor && startWaitChanged(world, def, chainState().waitFor)) chainState().armed = true;
+    if (d > R + 2) { chainState().armed = true; chainState().waitFor = null; chainState().waitRepeat = null; }
+    else if (!chainState().armed && d < R && chainState().waitFor && startWaitChanged(world, def, chainState().waitFor)) { chainState().armed = true; chainState().waitRepeat = null; }
+    // 1-12 (M05): wie op een scooter of te voet bij de start blijft staan, hoorde de regel over de fiets maar één keer en stond daarna stil zonder uitleg;
+    // nu herhaalt hij zich na 20 s, hooguit drie keer (alleen bij het verkeerde voertuig: de eis heeft zijn eigen bericht en telefoontje)
+    else if (!chainState().armed && d < R && chainState().waitFor && def.ride && !rideOk(world, def.ride) && !unmetRequirement(world, def)) {
+      const wr = chainState().waitRepeat || (chainState().waitRepeat = { at: world.time, n: 0 });
+      if (wr.n < 3 && world.time - wr.at >= 20) { wr.at = world.time; wr.n++; checkRide(world, def); }
+    }
     if (d < R && chainState().armed) {
       // a running bijbaantje (sidejobs.js) first has to be finished or stopped
       const slot = gateCheck(world, 'missie'); // playergate.js: één regel voor wat een missiestart tegenhoudt
