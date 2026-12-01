@@ -461,6 +461,7 @@ export const FUN_GOALS = {
 export function playStepScene(w, id, lines) {
   const spec = id && lines && lines.length ? sceneSpec(id) : null;
   if (!w || !spec) return false;
+  if (spec.ambient) return false; // de aanroeper speelt de regels dan als gesprek (story.js: playTalk), zonder film
   const p = hoofdspeler(w);
   if (!p) return false;
   // een vaste scèneplek (spec.place, gecontroleerd tegen de kaart): de scène staat op het plein of aan de weg en niet waar de speler toevallig

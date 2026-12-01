@@ -16,6 +16,8 @@ const npc = (key, at, face = 180, extra = {}) => ({ key, at, face, anim: 'idle',
 
 // --- h1x-flat: de laatste dozen op de stoep voor het portiek, de pot mosterd op een doos, het kaartje van de Kiezelweek ---
 S['h1x-flat'] = {
+  // 2-12 (tempo): direct na de opening (C00.3, zelfde plek) geen tweede film van 38 s: de regels spelen als gesprek terwijl je al kunt lopen; de regie blijft staan
+  ambient: true,
   noEnd: true,
   place: { at: FLAT_AT, facing: FLAT_FACING }, // zelfde plek als h2-scooters
   coverage: 'ots',
