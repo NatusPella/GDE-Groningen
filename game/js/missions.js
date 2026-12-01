@@ -18,7 +18,7 @@ import { waterPolyAt } from './waterlevels.js';
 import { isNight, setHomePlace, getHomePlace, registerMissionQueries } from './missionquery.js';
 import { PERFECT_VERDICT } from './flavourlines.js';
 import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachToNearestRoad, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
-import { placeOwnedVehicleNear } from './ownedvehicles.js';
+import { placeOwnedVehicleNear, deliverOwnedVehicle } from './ownedvehicles.js';
 import { setGoal } from './goal.js';
 import { playMissionIntro, playMissionFailed, isCinematicActive, playCinematic, skipCinematic, setOpnieuwHaak } from './cinematics.js';
 import { playStoryIntro, playStoryOutro, playStoryFail, playVaultScene, playDuelJump, playCastScene, playEyeContact, playPigeonSwarm, playToast, storySpeakerName } from './missionstory.js';
@@ -38,7 +38,7 @@ import { spawnFxPuff, spawnFxSpark } from './fx3d.js';
 import { Pedestrian } from './pedestrians.js';
 import { isInsideBuilding, setPedPose } from './pedgeom.js';
 import { knockDown, isKnockedDown } from './ragdoll.js';
-import { getShopsForRender, repaintVehicle, setStoryOutfit, ownedCarTops } from './shops.js';
+import { getShopsForRender, repaintVehicle, setStoryOutfit, ownedCarTops, getOwnedEntries } from './shops.js';
 import { garageInside } from './garages.js';
 import { garageGuide } from './garageguide.js';
 import { attachTow, updateTow, removeTow } from './towtrailer.js'; // #1342: de aanhanger met de pinautomaat
@@ -557,6 +557,17 @@ function startWaitKey(w, def) {
   return (v ? 'v:' + (v.id != null ? v.id : v.kind || 'x') : 'te voet') + '|' + (unmetRequirement(w, def) || '-');
 }
 const startWaitChanged = (w, def, key) => startWaitKey(w, def) !== key;
+
+// 1-12 (M05): een eigen fiets uit de garagelijst naast de speler zetten; true als hij er staat.
+function fietsBijStart(world) {
+  try {
+    const o = getOwnedEntries().find((e) => e.spec && e.spec.kind === 'bike');
+    const r = o && deliverOwnedVehicle(world, o.key, { here: true });
+    if (!r || !r.ok) return false;
+    world.addMessage('Je eigen fiets staat naast je. Stap erop voor de race.', 4, { kind: 'missie' });
+    return true;
+  } catch (e) { return false; }
+}
 
 // False (with the companion's line, now and then) while the player is not in
 // the ride def needs.
@@ -1998,7 +2009,12 @@ function updateMissionKern(dt, world) {
     // nu herhaalt hij zich na 20 s, hooguit drie keer (alleen bij het verkeerde voertuig: de eis heeft zijn eigen bericht en telefoontje)
     else if (!chainState().armed && d < R && chainState().waitFor && def.ride && !rideOk(world, def.ride) && !unmetRequirement(world, def)) {
       const wr = chainState().waitRepeat || (chainState().waitRepeat = { at: world.time, n: 0 });
-      if (wr.n < 3 && world.time - wr.at >= 20) { wr.at = world.time; wr.n++; checkRide(world, def); }
+      if (wr.n < 3 && world.time - wr.at >= 20) {
+        wr.at = world.time; wr.n++;
+        // de tweede keer: wie een eigen fiets heeft (de eis is voldaan) krijgt hem naast zich, gratis, in plaats van te moeten zoeken
+        if (wr.n === 2 && def.ride === 'bike' && fietsBijStart(world)) wr.n = 3;
+        else checkRide(world, def);
+      }
     }
     if (d < R && chainState().armed) {
       // a running bijbaantje (sidejobs.js) first has to be finished or stopped
