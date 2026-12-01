@@ -2,7 +2,7 @@
 // Twee regels, beide gemeten met scripts/sfx_samples_levels.mjs (RMS van het hoorbare deel x gain x categorie):
 //  1. varianten van een familie (stap_wet_0..5, ui_tick_soft_0/1) komen op de mediaan van hun familie (verschil tot 4,5 dB tussen twee stappen op hetzelfde grind of tussen twee deurklikken);
 //  2. een familie die meer dan 3 dB onder de mediaan van haar categorie ligt komt daar 3 dB onder (hover-tikjes en schuifregelaar lagen 9 dB onder de rest, de lichtschakelaar en de koffiemachine 10).
-// De trim is begrensd op -4 en +6 dB en duwt de piek nooit boven -1 dBFS.
+// De trim is begrensd op -4 en +6 dB en duwt piek x spelniveau (SAMPLE_INFO.gain, zonder categorieniveau) nooit boven -1 dBFS.
 //   node scripts/sfx_samples_trim.mjs            toon wat er zou veranderen (exit 1 als sampletrim.js niet klopt)
 //   node scripts/sfx_samples_trim.mjs --write    schrijf sampletrim.js
 import fs from 'node:fs';
@@ -33,7 +33,9 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     // de bestaande trim zit niet in de meting: de meting is van het bestand zelf
     const info = SAMPLE_INFO[k];
     const base = 20 * Math.log10(info.gain / (SAMPLE_TRIM_LIN(k)) * categoryLevel(info.cat));
-    rows.push({ key: k, cat: info.cat, fam: k.replace(/_\d+$/, ''), mix: m.rmsDb + base, peak: m.peakDb + base });
+    // de piek telt zonder categorieniveau: audio_ruis_test meet piek x SAMPLE_INFO.gain en die blijft onder 1
+    const peakBase = 20 * Math.log10(info.gain / SAMPLE_TRIM_LIN(k));
+    rows.push({ key: k, cat: info.cat, fam: k.replace(/_\d+$/, ''), mix: m.rmsDb + base, peak: m.peakDb + peakBase });
   }
 }));
 function SAMPLE_TRIM_LIN(k) { return Math.pow(10, (SAMPLE_TRIM_DB[k] || 0) / 20); }
