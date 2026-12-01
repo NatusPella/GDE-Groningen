@@ -1973,6 +1973,49 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "softlock",
+   "naam": "Softlock-vangnet (01-12)",
+   "groep": "Verhaal",
+   "modules": [
+    "softlock"
+   ],
+   "eigenaar": "speler",
+   "gast": "Het vangnet werkt op het eigen lichaam en het eigen verhaal van wie het doet: een gast zet zichzelf bij het doel of slaat een eigen stap over; in de missie van wie het spel opende stapt hij eerst uit. Er gaat niets over het net.",
+   "beloning": "Geen beloning; de voortgang blijft per speler (#429), een overgeslagen stap geeft de stapbeloning niet.",
+   "wegval": "Niets te herstellen: de stilstandsteller en de stapstand zijn lokaal; wie later aansluit begint met een schone teller, de savestructuur is ongewijzigd.",
+   "test": [
+    "scripts/softlock_coop_test.mjs",
+    "scripts/softlock_net_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/SOFTLOCK-VRIJ-01-12.md",
+    "zoek": "## Samen spelen"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "updatecheck",
+   "naam": "Nieuwe versie melden (ADR 0058)",
+   "groep": "Instellingen",
+   "modules": [
+    "updatecheck"
+   ],
+   "eigenaar": "lokaal",
+   "gast": "Elke speler controleert voor zichzelf en ziet zijn eigen melding; wie het spel opende en een gast kunnen verschillende versies hebben (de spelversie-controle van Samen spelen blijft apart). Er gaat niets over het net naar medespelers.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: de melding wordt één keer per start getoond en staat niet in de save.",
+   "test": [
+    "scripts/updatecheck_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Nieuwe versie melden (ADR 0058)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [
@@ -2567,6 +2610,18 @@
   {
    "glob": "cutscenes_depth_service_ships",
    "reden": "Regie van lokale scènes: speelt voor wie het doel bereikt, niets gaat over het net en niets staat in een save."
+  },
+  {
+   "glob": "camsafe",
+   "reden": "Vangnet voor de volgcamera (#1449): schuift de eigen camera uit een gevel; zuiver op het eigen beeld, geen wereld-, save- of netwerkstaat. Elke speler heeft zijn eigen camera."
+  },
+  {
+   "glob": "eerstekeer",
+   "reden": "Eerste-keer-grapjes (01-12): een gewone melding voor het eigen scherm, opslag in het per-apparaat-register van uitleg.js (per speler, geen savegame); niets gaat over het net."
+  },
+  {
+   "glob": "itemthumbblank",
+   "reden": "Controle of het 3D-plaatje van een ding leeg blijft (01-12): alleen beeld in het eigen menu, geen state en geen net."
   }
  ],
  "opslag": {
