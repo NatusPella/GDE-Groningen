@@ -39,7 +39,7 @@ export const RISKS = Object.freeze({
 });
 
 // De acties van het vangnet. `TERMINAL` beeindigen de stap altijd.
-export const ACTIONS = Object.freeze(['hint', 'unblock', 'bring', 'rescue-goal', 'offer-skip', 'force']);
+export const ACTIONS = Object.freeze(['hint', 'unblock', 'bring', 'rescue-goal', 'lend', 'offer-skip', 'force']);
 export const TERMINAL = Object.freeze(['offer-skip', 'force']);
 
 // Welke risico's bij welk doeltype horen (`goal.type` van een activiteit; een missie heeft zijn eigen rij).
@@ -66,7 +66,7 @@ export const HEALS = Object.freeze({
   'wrong-state': ['unblock', 'bring'],
   'one-shot': ['unblock'],
   'time-window': ['bring'],
-  'cost': [],
+  'cost': ['lend'],
   'order': [],
   'minigame': ['unblock'],
   'save-load': [],
@@ -94,11 +94,15 @@ export const noSkipStep = (step) => !!step && (step.noSkip === true || NO_SKIP_G
 // Heeft de stap een plek waar het doel ligt (de gids wijst ernaartoe)? Een stap zonder plek kan niet "ver weg" zijn.
 export const stepHasPlace = (step) => !!step && !step.end && !NO_SKIP_GOALS.includes(step.goal && step.goal.type);
 
+// Kan deze stap op een eis wachten (een missie met uitrusting, een aankoop, een kost)?
+export const stepCanBeGated = (step) => !!step && !step.end && (step.kind === 'mission' || !!step.cost || !!(step.goal && (step.goal.buy || step.goal.type === 'shop' || step.goal.type === 'require')));
+
 // Het herstelplan van een stap: de acties in volgorde van mild naar hard en de terminale actie.
 export function recoveryPlan(step) {
   const noSkip = noSkipStep(step);
   const actions = ['hint', 'unblock'];
   if (stepHasPlace(step)) actions.push('bring', 'rescue-goal');
+  if (stepCanBeGated(step)) actions.push('lend');   // de eis (geld, wapen, voertuig, boot, nacht) wordt door het spel haalbaar gemaakt
   actions.push(noSkip ? 'force' : 'offer-skip');
   return { risks: stepRisks(step), actions, terminal: noSkip ? 'force' : 'offer-skip', noSkip };
 }
@@ -148,6 +152,7 @@ export function decideAssist(ctx) {
   if (ctx.noSkip && ctx.stalledS >= STALL_FORCE_S && ctx.calm !== false) { out.push('force'); return out; }
   if (out.length) return out;
   if (ctx.hasPlace && !ctx.nearGoal) out.push('bring');
+  else if (ctx.gated) out.push('lend');   // bij de winkel en de eis is nog niet gehaald: het spel leent of schenkt wat nodig is (geen overslag)
   else if (ctx.hasPlace && ctx.placeOk === false) out.push('rescue-goal');
   else out.push(ctx.noSkip ? 'hint' : 'offer-skip');
   return out;
@@ -156,7 +161,7 @@ export function decideAssist(ctx) {
 // --- het model voor de test --------------------------------------------------------------------------------------
 // Een fouttoestand is een verzameling vlaggen; een actie haalt er vlaggen af. De stap is af te maken zodra er geen vlag meer staat
 // of er is overgeslagen of gedwongen. Zo bewijst scripts/softlock_net_test.mjs dat decideAssist elke fout opruimt.
-export const FAULTS = Object.freeze(['goal-gone', 'far', 'bad-place', 'minigame', 'cinematic', 'shop', 'pigeon', 'respawn', 'mission-other', 'wrong-char']);
+export const FAULTS = Object.freeze(['goal-gone', 'far', 'bad-place', 'minigame', 'cinematic', 'shop', 'pigeon', 'respawn', 'mission-other', 'wrong-char', 'no-money']);
 const BLOCKING = ['minigame', 'cinematic', 'shop', 'pigeon', 'respawn', 'mission-other', 'wrong-char'];
 
 export function applyAction(model, action) {
@@ -165,6 +170,7 @@ export function applyAction(model, action) {
   if (action === 'unblock') for (const k of ['minigame', 'cinematic', 'shop', 'pigeon', 'wrong-char', 'mission-other']) f.delete(k);
   else if (action === 'bring') { f.delete('far'); f.delete('bad-place'); f.delete('wrong-char'); }
   else if (action === 'rescue-goal') { f.delete('bad-place'); f.delete('goal-gone'); }
+  else if (action === 'lend') f.delete('no-money');
   else if (action === 'offer-skip' || action === 'force') done = true;
   return { faults: f, done };
 }
@@ -188,6 +194,7 @@ export function simulateRescue(step, faults, { dt = 1, maxS = 3600 } = {}) {
       const acts = decideAssist({
         stalledS: r.t, nearGoal: !model.faults.has('far'), hasPlace: stepHasPlace(step),
         placeOk: !model.faults.has('bad-place') && !model.faults.has('goal-gone'),
+        gated: model.faults.has('no-money') && plan.actions.includes('lend'),
         blockers: BLOCKING.filter((k) => k !== 'respawn' && model.faults.has(k)), noSkip: plan.noSkip, calm: !model.faults.has('respawn'),
       });
       for (const a of acts) { model = applyAction(model, a); log.push([a, s]); }
@@ -204,4 +211,7 @@ export const SOFTLOCK_TEXT = Object.freeze({
   bring: 'Het verhaal zette je bij het doel.',
   skip: 'Deze stap lijkt vast te zitten. Kies in het menu, Overzicht, Vastgelopen om hem over te slaan.',
   force: 'Verder met het verhaal.',
+  lend: 'Het verhaal regelt wat je nodig hebt: de eis voor deze opdracht is voor je geleend.',
+  lendMoney: 'Het verhaal schiet je het geld voor.',
+  missionStopped: 'De opdracht is gestopt omdat je lang stilstond. Begin hem opnieuw bij de startplek.',
 });

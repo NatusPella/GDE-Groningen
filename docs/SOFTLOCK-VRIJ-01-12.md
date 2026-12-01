@@ -36,6 +36,8 @@ De stilstandsteller (`stepStall`) telt alleen als de speler niet beweegt (minder
 - Een film, gesprek of telefoontje dat 180 s niet eindigt, of een minigame waarin de speler 15 minuten niet beweegt, wordt weggehaald (`releaseAll`). De film heeft bovendien zijn eigen limiet in `safety.js watchCinematic` (bestond al).
 - De knop `Vastgelopen? Breng me bij het doel` doet hetzelfde als `bring`. Helpt dat niet, dan is overslaan na 60 s verdiend (`SKIP_RESCUED_S`).
 - `Vastgelopen? Zet me vrij` (`unstuck`) ruimt nu eerst alles op (`releaseAll`), daarna zet hij je op straat.
+- Een eis die niet gehaald wordt (wapen, fiets, auto, boot, nacht, of een kost zoals M03) wordt door het spel haalbaar gemaakt (`lend`): bij het doel en nog stil, dan leent het spel het ontbrekende of vult het geld aan, in plaats van alleen overslaan aan te bieden.
+- Een lopende missie waarin de speler een kwartier niet beweegt (een fase die nooit eindigt) wordt gestopt (geen mislukking; opnieuw beginnen kan bij de startplek). "Missie stoppen" werkt daarnaast altijd, ook met een film erbovenop (live getest).
 - De eierbalstappen zijn af zodra er geen eierbal meer te vinden is (een speler die ze al allemaal vond zat vast tot het overslaan).
 
 ## Wat er al was en hier wordt gebruikt
@@ -43,6 +45,8 @@ De stilstandsteller (`stepStall`) telt alleen als de speler niet beweegt (minder
 Overslaan (`storyskip.js`, na een mislukking, 90 s eis of 5 minuten), `failActiveMission` en het missievoertuig-vangnet (`missionvehicleguard.js`), de film- en respawn-wachters in `safety.js`, voorschotten in `story.js`, `reisaudit`, `missiongoals_audit` en `story_chain_test` voor de statische keten.
 
 ## Testdekking
+
+`scripts/softlock_coop_test.mjs`: Samen spelen (gast met de knop, hostwissel, gast valt weg of sluit later aan, geen netwerk in het vangnet, geen savewijziging).
 
 `scripts/softlock_net_test.mjs`: inventaris en plan per stap (283), de stilstandsteller (lopen, bezet, stapwissel, NaN, hapering, film en gesprek), de beslisregels, elke stap tegen 10 fouten en alle paren (55 toestanden), en bronchecks op de bedrading. De fouttoestanden zijn een model: de test bewijst dat de beslisregels elke fout oplossen, niet dat de wereld de actie correct uitvoert.
 

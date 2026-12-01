@@ -91,7 +91,7 @@ import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
-import { nieuwStall, stepStall, decideAssist, stepHasPlace, NEAR_GOAL_M, SOFTLOCK_TEXT } from './softlock.js';
+import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT } from './softlock.js';
 import { playerBusy } from './busy.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
@@ -1668,32 +1668,59 @@ const stall = nieuwStall();
 const ACTIVITY_BUSY = ['sideJob', 'challenge', 'race', 'padel', 'activityGame', 'heliRun', 'balloon', 'train', 'activity', 'activeRace'];
 const MISSION_BUSY = ['missionPhase', 'mission', 'respawn', 'pigeon'];
 
-function softlockTick(dt, w, step) {
+function softlockTick(dt, w, step, opt = {}) {
   if (!step || step.end || !w.input) return;
   const p = hoofdspeler(w);
   if (!p) return;
   const body = p.inVehicle || p;
-  const activity = playerBusy(w, ACTIVITY_BUSY).busy;
-  const narrative = narrativeBusy() || isCinematicActive();
+  const missionOn = isMissionActive();
+  const activity = playerBusy(w, ACTIVITY_BUSY).busy || missionOn;   // een missie waarin je een kwartier niet beweegt telt als vast (stap in een fase die nooit eindigt)
+  const narrative = !opt.quiet && (narrativeBusy() || isCinematicActive());   // quiet: de QA-simulatie loopt sneller dan de echte tijd, gesprekken dat niet
   const busy = !!w.paused || !!w.uiPaused || narrative || activity || isShopOpen() || playerBusy(w, MISSION_BUSY).busy;
   const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity });
   if (!r.fire) return;
   if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8); return; }
-  if (r.fire === 'unblock-narrative') { releaseAllPlay(w); return; }
+  if (r.fire === 'unblock-narrative') {
+    // een missie die zelf vastzit (een fase die nooit eindigt): stoppen, geen mislukking; opnieuw beginnen kan via de startmarker
+    if (isMissionActive() && cancelActiveMission(w)) w.addMessage(SOFTLOCK_TEXT.missionStopped, 8);
+    releaseAllPlay(w);
+    return;
+  }
   const g = w.storyGuide;
   const hasPlace = stepHasPlace(step) && !!g && Number.isFinite(g.x) && Number.isFinite(g.y);
   const vrij1 = (x, y) => !buildingAt(w.map, x, y, 0.5) && !waterAt(w.map, x, y);
   const acts = decideAssist({
     stalledS: r.t, hasPlace, nearGoal: !hasPlace || Math.hypot(g.x - body.x, g.y - body.y) < NEAR_GOAL_M,
-    placeOk: hasPlace ? vrij1(g.x, g.y) : false, blockers: [], noSkip: stepNoSkip(step), calm: !isMissionActive() && !isCinematicActive() && !w.pendingRespawn,
+    placeOk: hasPlace ? vrij1(g.x, g.y) : false, gated: gateOpenNow(step), blockers: [], noSkip: stepNoSkip(step), calm: !isMissionActive() && !isCinematicActive() && !w.pendingRespawn,
   });
   for (const a of acts) {
     if (a === 'bring' || a === 'rescue-goal') { if (storyRescue()) w.addMessage(SOFTLOCK_TEXT.bring, 4); }
     else if (a === 'offer-skip') { rt.skipForced = true; rt.skipUntil = w.time + SKIP_OFFER_S; w.addMessage(SOFTLOCK_TEXT.skip, 8); }
+    else if (a === 'lend') lendGate(step);
     else if (a === 'force') forceFinish(step);
     else if (a === 'unblock') releaseAllPlay(w);
     else w.addMessage(SOFTLOCK_TEXT.hint, 8);
   }
+}
+
+// Een eis die nog niet gehaald is (wapen, fiets, auto, boot, nacht) of een kost die de speler niet heeft, bij een stap die vastzit.
+const gateOpenNow = (step) => !!step && !step.end && ((!!rt.gate && stepCanBeGated(step)) || (!!step.cost && world.money < step.cost));
+
+// Het spel maakt de eis haalbaar in plaats van over te slaan: het ontbrekende wordt geleend (een wapen, een fiets of een auto uit de winkel
+// van het verhaal, een huurboot, de klok naar de avond) of het geld wordt aangevuld (een kost). Zelfde middelen als een overslag, maar de missie blijft te spelen.
+function lendGate(step) {
+  const gate = rt.gate;
+  if (gate) {
+    if (isWaitKey(gate) || gate === 'night') setNight();
+    else if (!grantStoryItem(world, gate === 'heist' ? 'incognito' : gate)) state.waived.add(gate);
+    rt.gate = null; rt.gatedSince = -1;
+    world.addMessage(SOFTLOCK_TEXT.lend, 7);
+  }
+  if (step.cost && world.money < step.cost) {
+    world.money += Math.ceil((step.cost - world.money + 25) / 5) * 5;
+    world.addMessage(SOFTLOCK_TEXT.lendMoney, 7);
+  }
+  refreshGuide();
 }
 
 // Alles weghalen wat de speler vasthoudt (safety.js releaseAll): een minigame, bijbaan, film, gesprek, winkelmenu, de duif.
@@ -2057,6 +2084,8 @@ export const storyApi = {
   complete: devCompleteStep,
   skip: (force) => skipCurrent({ force: !!force, confirmed: true }),
   rescue: () => storyRescue(),
+  // QA (docs/SOFTLOCK-VRIJ-01-12.md): laat het vangnet `secs` seconden stilstand doorlopen zoals het spel het elk frame doet
+  softlockSim: (secs, dt = 0.5) => { for (let k = 0; k < Math.round(secs / dt); k++) { if (!rt.cur) break; softlockTick(dt, world, rt.cur, { quiet: true }); } const c = rt.cur || currentStep(); return { t: stall.t, rungs: stall.rungs, id: c && !c.end ? c.id : null, gate: rt.gate || null, skipForced: !!rt.skipForced, canSkip: canSkipCurrent() }; },
   softlock: () => ({ t: stall.t, rungs: stall.rungs, rescuedAt: rt.rescuedAt, skipForced: !!rt.skipForced }),
   canSkip: () => canSkipCurrent(),
   win: () => missionDebug.win(world),
