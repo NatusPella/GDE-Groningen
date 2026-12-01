@@ -288,7 +288,8 @@ function stepGraphBuild(map, budgetMs) {
 // (true/false kept for drive/walk). lvl: { z, pen } the height the point is
 // at; a road on the other level (the bridge, or the street under it) counts
 // pen metres further away, so a waypoint clicks onto the right one.
-function snapToRoad(map, x, y, kind, lvl = null, outside = true) {
+// clear: alleen wegpunten waarvan de rechte lijn naar (x, y) geen gevel raakt (clearLead hieronder).
+function snapToRoad(map, x, y, kind, lvl = null, outside = true, clear = false) {
   kind = kind === true ? 'drive' : kind === false ? 'walk' : kind;
   const cc = kind === 'drive' ? graph.driveComp : kind === 'bike' ? graph.bikeComp : graph.walkComp;
   const usable = kind === 'drive' ? isDrivable : kind === 'bike' ? isBikeable : isWalkable;
@@ -320,6 +321,7 @@ function snapToRoad(map, x, y, kind, lvl = null, outside = true) {
           if (Math.abs(rz - lvl.z) > LEVEL_SPLIT_M) d += lvl.pen;
         }
         const hit = { x: cx, y: cy, road, seg: i, t, segLen: Math.sqrt(l2), d };
+        if (clear && (!inMain || (d > 6 && d < bestD + SNAP_TIE_M && lineHitsBuilding(map, x, y, cx, cy)))) continue;
         if (inMain && outside && insideBuilding(map, cx, cy)) {
           if (d < inBestD) { inBestD = d; inBest = hit; inTies = [hit]; }
           else if (d <= inBestD + SNAP_TIE_M) inTies.push(hit);
@@ -838,6 +840,32 @@ export function planTrainTrip(map, a, b, opts = {}) {
 
 const ROUTE_TO_HUD = { walk: 'lopen', bike: 'fiets', drive: 'auto', boat: 'boot', ov: 'ov', fly: 'lucht' };
 
+// Het begin van een landroute loopt niet door een gevel (1-12, M01, #1178): op een autovrij plein (de Grote Markt) is de dichtstbijzijnde weg
+// 50 m verderop, achter een pand, en de lijn begon bij de speler en liep dwars door dat pand. Raakt het eerste stuk (speler naar het
+// tweede punt) een gevel, dan begint de lijn bij het eerste punt van de route (binnen 300 m) dat de speler in een rechte lijn kan zien;
+// ziet hij er geen (de Markt: het hele blok ligt ertussen), dan geeft dit null en plant computeRoute vanaf de dichtstbijzijnde weg met vrij zicht.
+export const CLEAR_LEAD_MAX_M = 300;
+export function clearLead(map, pts, p) {
+  if (!pts || pts.length < 2) return pts;
+  const metSpeler = Math.hypot(pts[0][0] - p.x, pts[0][1] - p.y) <= 1;
+  const eerste = metSpeler ? pts[1] : pts[0];
+  if (Math.hypot(eerste[0] - p.x, eerste[1] - p.y) <= 6 || !lineHitsBuilding(map, p.x, p.y, eerste[0], eerste[1])) return pts;
+  if (!metSpeler) pts = [[p.x, p.y], ...pts];
+  let run = 0;
+  for (let i = 1; i < pts.length && run <= CLEAR_LEAD_MAX_M; i++) {
+    const ax = pts[i - 1][0], ay = pts[i - 1][1], bx = pts[i][0], by = pts[i][1];
+    const len = Math.hypot(bx - ax, by - ay);
+    const n = Math.max(1, Math.ceil(len / 4));
+    for (let k = i === 1 ? 1 : 0; k <= n; k++) {
+      const x = ax + (bx - ax) * (k / n), y = ay + (by - ay) * (k / n);
+      if (Math.hypot(x - p.x, y - p.y) <= 6) continue;
+      if (!insideBuilding(map, x, y) && !lineHitsBuilding(map, p.x, p.y, x, y)) return [[p.x, p.y], [x, y], ...pts.slice(k >= n ? i + 1 : i)];
+    }
+    run += len;
+  }
+  return null;
+}
+
 function computeRoute(world, target, mode, start = hoofdspeler(world)) {
   const t0 = performance.now();
   const map = world.map;
@@ -877,6 +905,16 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
     const berth = mode === 'walk' || mode === 'bike' || mode === 'drive' ? berthFor(map, target.x, target.y) : null;
     pts = landRoute(world, berth ? { ...target, x: berth.x, y: berth.y } : target, mode, p);
     extra = { compromise: landCompromise, noRoute: pts.length < 2, ...(berth ? { berth: { x: berth.x, y: berth.y } } : null) };
+    {
+      const cl = clearLead(map, pts, p);
+      if (cl) pts = cl;
+      else {
+        const lvl = { z: Number.isFinite(levelOf(p)) ? levelOf(p) : 0, pen: LEVEL_PEN_START_M };
+        const cs = snapToRoad(map, p.x, p.y, mode, lvl, false, true);
+        const q = cs ? landRoute(world, berth ? { ...target, x: berth.x, y: berth.y } : target, mode, { x: cs.x, y: cs.y, inVehicle: p.inVehicle }) : null;
+        if (q && q.length > 1) pts = [[p.x, p.y], ...(Math.hypot(q[0][0] - cs.x, q[0][1] - cs.y) < 0.5 && Math.hypot(q[1][0] - cs.x, q[1][1] - cs.y) < 0.5 ? q.slice(1) : q)];
+      }
+    }
     if (pts.length > 1) {
       const first = pts[0];
       const dFirst = Math.hypot(first[0] - p.x, first[1] - p.y);
