@@ -2087,7 +2087,8 @@ export const storyApi = {
   // QA (docs/SOFTLOCK-VRIJ-01-12.md): laat het vangnet `secs` seconden stilstand doorlopen zoals het spel het elk frame doet
   softlockForce: () => { const s = rt.cur; return !!s && forceFinish(s); },   // QA: de gedwongen afronding van de huidige stap
   softlockBusy: () => { const p = hoofdspeler(world), b = p && (p.inVehicle || p); return { paused: !!world.paused, uiPaused: !!world.uiPaused, shop: isShopOpen(), act: ACTIVITY_BUSY.filter((k) => playerBusy(world, [k]).busy), mis: MISSION_BUSY.filter((k) => playerBusy(world, [k]).busy), cur: !!rt.cur, input: !!world.input, x: b && b.x, y: b && b.y }; },
-  softlockSim: (secs, dt = 0.5) => { for (let k = 0; k < Math.round(secs / dt); k++) { if (!rt.cur) break; softlockTick(dt, world, rt.cur, { quiet: true }); } const c = rt.cur || currentStep(); return { t: stall.t, rungs: stall.rungs, id: c && !c.end ? c.id : null, gate: rt.gate || null, skipForced: !!rt.skipForced, canSkip: canSkipCurrent() }; },
+  softlockLend: (key) => { if (!rt.cur) return null; rt.gate = key; lendGate(rt.cur); return { gate: rt.gate, waived: state.waived.has(key) }; },   // QA: leen een eis (bike, boat, car, weapon, racecar, heist, night)
+  softlockSim: (secs, dt = 0.5, quiet = true) => { for (let k = 0; k < Math.round(secs / dt); k++) { if (!rt.cur) break; softlockTick(dt, world, rt.cur, { quiet }); } const c = rt.cur || currentStep(); return { t: stall.t, rungs: stall.rungs, id: c && !c.end ? c.id : null, gate: rt.gate || null, skipForced: !!rt.skipForced, canSkip: canSkipCurrent() }; },
   softlock: () => ({ t: stall.t, rungs: stall.rungs, rescuedAt: rt.rescuedAt, skipForced: !!rt.skipForced }),
   canSkip: () => canSkipCurrent(),
   win: () => missionDebug.win(world),
