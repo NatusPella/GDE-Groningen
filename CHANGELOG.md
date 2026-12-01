@@ -22,6 +22,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - KEI-weekrace (M05): wie op een scooter of te voet bij de start blijft staan, hoort de regel "Het is een fietsrace. Kom op je eigen fiets." nog eens na 20 seconden (hooguit drie keer) in plaats van één keer en dan niets meer. Samen spelen: lokaal per speler, alleen een melding.
 - Verhaaldoelen: de berichten bij de stempelroute (vier vakjes, drie genoemd) en bij de bordjes van het centrum ("torens, een toren") zijn rechtgezet. Samen spelen: lokaal per speler, alleen tekst; geen nieuwe stem nodig (de regels zijn nog niet ingesproken).
 - Politie: een getuige die een gestolen fiets, scooter of boot ziet, meldt dat nu ook zo ("je stal een fiets") in plaats van altijd "je stal een auto". Samen spelen: lokaal per speler, alleen tekst.
+- Winkels: de ring bij de deur heet nu "Winkelen" in plaats van "Binnenlopen", want E opent daar het winkelmenu. Samen spelen: lokaal per speler.
+- Camera: staat hij laag in de gevel van een pand terwijl je buiten staat (zoals bij een kerk zonder interieur, een egaal donkerrood scherm), dan schuift hij naar buiten. Samen spelen: lokaal per speler.
+
 - Winkelmenu: de gele radiohint "Houd N vast: radiowiel" ligt niet meer over de koopknop zolang een winkel open is.
 
 - Afvoer na een arrestatie of opname: de omgeving van het bureau of ziekenhuis wordt al tijdens de rit ingeladen, zodat je niet meer op een kale vlakte aankomt. Samen spelen: lokaal per speler.

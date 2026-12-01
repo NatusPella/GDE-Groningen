@@ -32,10 +32,12 @@ const rit = async (naam, van) => {
   const secties = h1 && h1.sections ? Object.fromEntries(Object.entries(h1.sections).slice(0, 14)) : null; // gemiddelde ms per frame per sectie sinds de start
   const slow = h1 && h1.slow ? h1.slow.slice(n0) : [];
   const worst = slow.slice().sort((a, b) => (b.ms || 0) - (a.ms || 0)).slice(0, 5).map((s) => ({ ms: Math.round(s.ms || 0), top: s.top ? s.top.slice(0, 4) : null, programs: s.programs ? s.programs.length : 0, pend: s.pending || null }));
-  B.log('feel', { wat: 'haperplek-' + naam, secties, pieken: h1 && h1.peaks ? h1.peaks : null, shaders: h1 && h1.programs ? h1.programs.length : null, shaderNamen: h1 && h1.programs ? h1.programs.slice(-12).map((p) => p.name) : null, maxGapMs: Math.round(maxGap), boven100: gaps100, traag: slow.length, worst, eind: rows[rows.length - 1], rows: rows.filter((_, i) => i % 3 === 0) });
+  const pw = window.__programWatch; const pwStats = pw ? pw.stats() : null; const pwDraw = pw ? pw.late().filter((l) => l.phase === 'draw').slice(-12) : null;
+  B.log('feel', { wat: 'haperplek-' + naam, programWatch: pwStats, bijHetTekenen: pwDraw, secties, pieken: h1 && h1.peaks ? h1.peaks : null, shaders: h1 && h1.programs ? h1.programs.length : null, shaderNamen: h1 && h1.programs ? h1.programs.slice(-12).map((p) => p.name) : null, maxGapMs: Math.round(maxGap), boven100: gaps100, traag: slow.length, worst, eind: rows[rows.length - 1], rows: rows.filter((_, i) => i % 3 === 0) });
   return { naam, maxGap: Math.round(maxGap), gaps100, worst };
 };
 if (probe() && probe().reset) probe().reset();
+if (window.__programWatch) window.__programWatch.markStart(); // vanaf hier telt een nieuw programma als na de start (bij het tekenen = hapering)
 const a = await rit('koud', [-1160, -480]);
 B.shot('haperplek-koud');
 const b = await rit('warm', [-1160, -480]);

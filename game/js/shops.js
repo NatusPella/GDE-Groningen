@@ -680,8 +680,8 @@ export function shopPrimaryPrompt(world) {
   if (!s0) return null;
   const at = shopSpot(s0, interiorCheck && interiorCheck(s0) ? shopEntryOf(s0) : null), s = { ...s0, x: at.x, y: at.y };   // the ring stands at the door of a walk-in shop
   if (world.coopRole === 'client' && !winkelMagVoorGast(s.type)) return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: 'Alleen eigen spel', sub: s.name, ring: true, dim: true }; // samen spelen (#291)
-  if (policeWatching(world)) return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: 'Binnenlopen', sub: `${s.name}: deur op slot, politie op je hielen`, ring: true, dim: true };
-  return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: s.type === 'boot' ? 'Bootje huren' : s.type === 'heli' ? 'Helikopters bekijken' : 'Binnenlopen', sub: storyHere(world, s) || `${s.name}: ${SHOP_TYPES[s.type].label.toLowerCase()}`, ring: true };
+  if (policeWatching(world)) return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: 'Winkelen', sub: `${s.name}: deur op slot, politie op je hielen`, ring: true, dim: true };
+  return { id: 'shop-' + s.id, x: s.x, y: s.y, h: 2.75, key: 'E', label: s.type === 'boot' ? 'Bootje huren' : s.type === 'heli' ? 'Helikopters bekijken' : 'Winkelen', sub: storyHere(world, s) || `${s.name}: ${SHOP_TYPES[s.type].label.toLowerCase()}`, ring: true };
 }
 
 export function shopSecondaryPrompts(world) {
