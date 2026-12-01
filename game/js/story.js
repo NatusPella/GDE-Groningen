@@ -91,7 +91,9 @@ import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
-import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
+import { nieuwStall, stepStall, decideAssist, stepHasPlace, NEAR_GOAL_M, SOFTLOCK_TEXT } from './softlock.js';
+import { playerBusy } from './busy.js';
+import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
 import { makeReisGoals, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
@@ -383,9 +385,10 @@ const GOALS = {
     met: (st, b) => !b.lm || b.lm.filter((id) => hasUnique('herkenningspunten', id)).length >= (b.need ?? 1),
     place: (st) => nearest(landmarksIn(st).filter((p) => !hasUnique('herkenningspunten', p.id)), hoofdspeler(world)),
   },
+  // een speler die ze al allemaal vond (of een kaart zonder eierballen) kan er geen meer vinden: dan is de stap meteen af (softlockvangnet 01-12)
   egg: {
-    begin: (st, b) => { b.eggs = eggsFound(); },
-    met: (st, b) => eggsFound() > (b.eggs ?? Infinity),
+    begin: (st, b) => { b.eggs = eggsFound(); b.none = getEierballen().every((e) => e.found); },
+    met: (st, b) => !!b.none || eggsFound() > (b.eggs ?? Infinity),
     place: () => nearest(getEierballen().filter((e) => !e.found), hoofdspeler(world)),
   },
 };
@@ -397,6 +400,8 @@ function enter(step) {
   rt.enteredAt = world.time;
   document.body.classList.toggle('opening-wacht', !!step && step.id === 'M00'); // de HUD blijft weg tot de openingsfilm begint (hieronder in GOALS.opening)
   rt.reminded = false;
+  rt.rescuedAt = -1;
+  rt.skipForced = false;
   rt.remindN = 0;
   rt.base = {};
   rt.guideT = 0;
@@ -1338,6 +1343,7 @@ function skipEarned(step) {
     gatedFor: rt.gatedSince >= 0 ? world.time - rt.gatedSince : -1,
     idleFor: isMissionActive() ? rt.runT : world.time - rt.enteredAt,
     relaxed: getDifficultyLevel() === 'ontspannen' || storyModeOn(),
+    rescuedFor: rt.skipForced ? 1e9 : rt.rescuedAt >= 0 ? world.time - rt.rescuedAt : -1,
   });
 }
 
@@ -1481,6 +1487,7 @@ function validityNow() {
 
 export function initStory(w) {
   world = w;
+  w.storyActions = { rescue: () => storyRescue(), canRescue: () => !!rt.cur && !rt.cur.end && !isMissionActive() };   // safety.js bringToGoal en het menu
   setVerhaalThuisBron(() => stepPlaysAtHome(currentStep())); // spawnbinnen.js: Doorgaan bij een stap die thuis speelt komt boven uit
   setValidityContext(validityNow);
   registerChainHost({ isDone: (id) => state.done.has(id), profile: () => careerChoiceProfile }); // loopbaanketens (#1393): ketenstappen van een niet-verdiepte loopbaan slaat de verhaallijn over (career_chains.js); `profile` kan de trigger aanleveren
@@ -1559,6 +1566,7 @@ export function updateStory(dt, w) {
   const step = rt.cur;
   rt.runT = step && !step.end && step.kind === 'mission' && activeMissionIndex() === missionIdx(step) ? (rt.runT || 0) + dt : 0;
   updateSkipUi();
+  softlockTick(dt, w, step);
   if (rt.helpOffer && w.time > rt.helpOffer.at && !isCinematicActive() && !isBannerUp() && !w.paused) {
     const o = rt.helpOffer;
     rt.helpOffer = null;
@@ -1651,6 +1659,97 @@ export function updateStory(dt, w) {
     const remind = from === 'Tammo' ? SMS_SAY.remindT : from === 'Anita' ? SMS_SAY.remindA : null;
     phone(from, remindText(k, doelInZin(rt.gate && isWaitKey(rt.gate) ? waitInfo(rt.gate, { hour: w.clock, inFlat: inHomeFlat() }).doel : stepDoel(step))), 6, k === 0 && remind ? remind.lines[0] : undefined, !!step.silent); // alleen de eerste heeft een opname
   }
+}
+
+// --- softlockvangnet (01-12, docs/SOFTLOCK-VRIJ-01-12.md) --------------------------------------------------------------------
+// De regels staan in softlock.js (pure, getest over elke stap en elke fout); hier worden ze met de wereld verbonden.
+// Samen spelen: alles werkt op het eigen lichaam en het eigen verhaal van wie het doet; de wereld van de gastheer blijft ongemoeid.
+const stall = nieuwStall();
+const ACTIVITY_BUSY = ['sideJob', 'challenge', 'race', 'padel', 'activityGame', 'heliRun', 'balloon', 'train', 'activity', 'activeRace'];
+const MISSION_BUSY = ['missionPhase', 'mission', 'respawn', 'pigeon'];
+
+function softlockTick(dt, w, step) {
+  if (!step || step.end || !w.input) return;
+  const p = hoofdspeler(w);
+  if (!p) return;
+  const body = p.inVehicle || p;
+  const activity = playerBusy(w, ACTIVITY_BUSY).busy;
+  const narrative = narrativeBusy() || isCinematicActive();
+  const busy = !!w.paused || !!w.uiPaused || narrative || activity || isShopOpen() || playerBusy(w, MISSION_BUSY).busy;
+  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity });
+  if (!r.fire) return;
+  if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8); return; }
+  if (r.fire === 'unblock-narrative') { releaseAllPlay(w); return; }
+  const g = w.storyGuide;
+  const hasPlace = stepHasPlace(step) && !!g && Number.isFinite(g.x) && Number.isFinite(g.y);
+  const vrij1 = (x, y) => !buildingAt(w.map, x, y, 0.5) && !waterAt(w.map, x, y);
+  const acts = decideAssist({
+    stalledS: r.t, hasPlace, nearGoal: !hasPlace || Math.hypot(g.x - body.x, g.y - body.y) < NEAR_GOAL_M,
+    placeOk: hasPlace ? vrij1(g.x, g.y) : false, blockers: [], noSkip: stepNoSkip(step), calm: !isMissionActive() && !isCinematicActive() && !w.pendingRespawn,
+  });
+  for (const a of acts) {
+    if (a === 'bring' || a === 'rescue-goal') { if (storyRescue()) w.addMessage(SOFTLOCK_TEXT.bring, 4); }
+    else if (a === 'offer-skip') { rt.skipForced = true; rt.skipUntil = w.time + SKIP_OFFER_S; w.addMessage(SOFTLOCK_TEXT.skip, 8); }
+    else if (a === 'force') forceFinish(step);
+    else if (a === 'unblock') releaseAllPlay(w);
+    else w.addMessage(SOFTLOCK_TEXT.hint, 8);
+  }
+}
+
+// Alles weghalen wat de speler vasthoudt (safety.js releaseAll): een minigame, bijbaan, film, gesprek, winkelmenu, de duif.
+function releaseAllPlay(w) {
+  if (w.safetyActions && w.safetyActions.releaseAll) w.safetyActions.releaseAll();
+}
+
+// Een stap die niet over te slaan is (de opening, het afscheid, het slot, de kaart) en blijft hangen: na een kwartier stilstand
+// gedwongen af, zoals een overslag (de vlaggen en kaarten van de stap staan er dan ook). Nooit tijdens een film of lopende missie.
+function forceFinish(step) {
+  if (!step || step.end || isCinematicActive() || isMissionActive()) return false;
+  console.warn('[softlock] stap gedwongen afgerond na lange stilstand:', step.id);
+  applyWaive(step);
+  markDone(step, { skipped: true });
+  hideSkip();
+  rt.cur = undefined;
+  world.addMessage(SOFTLOCK_TEXT.force, 3);
+  return true;
+}
+
+// "Vastgelopen? Breng me bij het doel" (menu) en het vangnet: de speler op een vrije, veilige plek bij het doel van de stap zetten.
+// Een lopende missie blijft aan zijn eigen regels (Missie stoppen). Een auto of fiets gaat mee, een boot, helikopter of trein niet
+// (de speler stapt dan uit). Na een redding zonder voortgang is overslaan verdiend (storyskip.js SKIP_RESCUED_S).
+export function storyRescue() {
+  const step = rt.cur;
+  if (!world || !step || step.end || isMissionActive()) return false;
+  if (!world.storyGuide) refreshGuide();
+  const g = world.storyGuide;
+  if (!g || !Number.isFinite(g.x) || !Number.isFinite(g.y)) { rt.rescuedAt = world.time; return false; }
+  releaseAllPlay(world);
+  const p = hoofdspeler(world);
+  const v = p.inVehicle;
+  if (v && (v.isBoat || v.isHeli || v.isTrain || v.isPlane)) p.exitVehicle(world.map, world);
+  const vrij1 = (x, y) => !buildingAt(world.map, x, y, 0.5) && !waterAt(world.map, x, y);
+  const vrijRuim = (x, y) => openRond(vrij1, x, y);
+  const land = (spot) => {
+    const q = hoofdspeler(world);
+    const [ex, ey] = world.map.escapeBuilding ? world.map.escapeBuilding(spot.x, spot.y, 0.5) : [spot.x, spot.y];
+    if (q.inVehicle) { q.inVehicle.x = ex; q.inVehicle.y = ey; q.inVehicle.speed = 0; }
+    q.x = ex; q.y = ey;
+  };
+  const spot = jumpSpot(null, g, { dist: 6, vrij: vrijRuim }) || jumpSpot(null, g, { dist: 6, vrij: vrij1 });
+  if (!spot) { rt.rescuedAt = world.time; return false; }
+  const from = { x: p.x, y: p.y };
+  land(spot);
+  if (Math.hypot(p.x - from.x, p.y - from.y) >= JUMP_M) world.devJumpLoad = true;   // een verre sprong: het laadscherm vangt de tegels op
+  const token = ++jumpSettle;
+  withTiles(world.map, [[spot.x, spot.y]], () => {
+    const q = hoofdspeler(world);
+    if (token !== jumpSettle || Math.hypot(q.x - spot.x, q.y - spot.y) > 12 || vrijRuim(q.x, q.y)) return;
+    const again = jumpSpot(null, g, { dist: 6, vrij: vrijRuim }) || jumpSpot(null, g, { dist: 6, vrij: vrij1 });
+    if (again) land(again);
+  }, { radius: 400, token: 'sprong' }).catch(() => {});
+  rt.rescuedAt = world.time;
+  stall.key = '';   // de teller begint opnieuw bij het doel
+  return true;
 }
 
 // --- save -----------------------------------------------------------------------------------
@@ -1957,6 +2056,8 @@ export const storyApi = {
   jump: (id, opts) => devJumpTo(id, opts),
   complete: devCompleteStep,
   skip: (force) => skipCurrent({ force: !!force, confirmed: true }),
+  rescue: () => storyRescue(),
+  softlock: () => ({ t: stall.t, rungs: stall.rungs, rescuedAt: rt.rescuedAt, skipForced: !!rt.skipForced }),
   canSkip: () => canSkipCurrent(),
   win: () => missionDebug.win(world),
   lose: () => missionDebug.lose(world),

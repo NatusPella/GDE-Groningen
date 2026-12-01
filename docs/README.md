@@ -452,3 +452,4 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BUGTRIAGE-30-11-regie.md](<BUGTRIAGE-30-11-regie.md>) | Triage 30-11 (gate-regie): regie boven de baseline hersteld (slotbeeld, openingsbeeld, assprong, camera in geometrie, kijkrichting) zodat de lint-stap groen is. |
 | [BUGTRIAGE-30-11-ui.md](<BUGTRIAGE-30-11-ui.md>) | Bugtriage 30-11, cluster ui (ronde 4): #1433, #1297, #1075, #1198, #990, #1021 met oordeel en bewijs. |
 | [BEELD-QA-29-11-wereld.md](<BEELD-QA-29-11-wereld.md>) | Beeld-QA wereld en voertuigen 29-11: wat in het draaiende spel is bekeken (stuurwielen, brug, loket, luchtverkeer), de bevinding over Kist Kees en het ambient verkeer, en wat niet is bekeken |
+- [SOFTLOCK-VRIJ-01-12.md](SOFTLOCK-VRIJ-01-12.md): geen enkele missie kan softlocken: invarianten, vangnet, testdekking en wat niet gedekt is (01-12)

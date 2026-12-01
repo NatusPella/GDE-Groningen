@@ -15,6 +15,13 @@ import { playerBusy } from './busy.js';
 import { REST_S, hangendeTeken, restMelding, telRest } from './scenerest.js';
 import { cinematicLimit } from './cinelimit.js';
 import { nieuwVast, stapVast, VAST_HINT } from './vastlopen.js';
+import { abortHeliRun } from './helirun.js';
+import { quitPadel } from './padel.js';
+import { stopVillageMini } from './dorpsuitjes.js';
+import { quitTrainDrive } from './traindrive.js';
+import { quitRunningActivities } from './busy.js';
+import { abortPostgameChallenge } from './postgame.js';
+import { skipStoryContact } from './storycontact.js';
 
 const RESPAWN_MAX_S = 25;
 const FALL_LIMIT = -16; // the deepest road (the aqueduct) is at -11 m
@@ -35,7 +42,7 @@ const vast = nieuwVast(); // een voertuig dat klem zit met gas ingedrukt (#985)
 
 export function initSafety(w) {
   world = w;
-  w.safetyActions = { unstuck: () => unstuck(w), abortMission: () => abortMission(w), cancelMission: () => cancelMission(w), missionActive: () => isMissionActive() };
+  w.safetyActions = { unstuck: () => unstuck(w), releaseAll: () => releaseAll(w), bringToGoal: () => bringToGoal(w), canBringToGoal: () => !!(w.storyActions && w.storyActions.canRescue && w.storyActions.canRescue()), abortMission: () => abortMission(w), cancelMission: () => cancelMission(w), missionActive: () => isMissionActive() };
 }
 
 // "Missie stoppen" in the pause menu (#390, after its confirmation): not a failure, the mission can be started again
@@ -135,8 +142,40 @@ function clearSceneLeftovers(w) {
   document.body.classList.remove('cine-hide-hud', 'intro-montage');
 }
 
+// Alles weghalen wat de speler vasthoudt, in een vaste volgorde en elk los beschermd: een fout in een minigame mag de rest niet tegenhouden
+// (softlockvangnet 01-12; de volgorde van savegame.js applySaveRaw). Raakt geen voortgang, geld of missie.
+export function releaseAll(w = world) {
+  if (!w) return false;
+  const run = (name, fn) => { try { fn(); } catch (e) { console.error('[safety] releaseAll', name, e); } };
+  run('cinematics', () => skipAllCinematics());
+  run('pigeon', () => { if (w.pigeonMode && w.pigeonActions) w.pigeonActions.stop(); });
+  run('balloon', () => { if (w.balloonRide) stopBalloonRide(w, { force: true }); });
+  run('heli', () => abortHeliRun());
+  run('padel', () => quitPadel(w));
+  run('village', () => stopVillageMini());
+  run('activities', () => quitRunningActivities(w));
+  run('challenge', () => abortPostgameChallenge());
+  run('sidejob', () => { if (w.sideJobActions && w.sideJobActions.active()) w.sideJobActions.stop(); });
+  run('shop', () => { if (isShopOpen()) closeShopMenu({ save: false }); });
+  run('train', () => quitTrainDrive(w));
+  run('contact', () => skipStoryContact());
+  w.minigameUntil = 0;
+  return true;
+}
+
+// "Vastgelopen? Breng me bij het doel": eerst alles vrij, dan de speler bij het doel van de stap (story.js storyRescue).
+function bringToGoal(w = world) {
+  if (!w || w.pendingRespawn) return false;
+  releaseAll(w);
+  clearTransient(w);
+  const ok = !!(w.storyActions && w.storyActions.rescue && w.storyActions.rescue());
+  if (ok) { const p = hoofdspeler(w); w.camYaw = p.angle; placeCompanion(w, p.x, p.y, p.angle); w.addMessage('Je staat bij het doel', 3); }
+  return ok;
+}
+
 function unstuck(w = world) {
   if (!w || w.pendingRespawn) return false;
+  releaseAll(w);
   if (w.pigeonMode && w.pigeonActions) w.pigeonActions.stop();
   // een ballonrit op water met een lege tank kent geen uitweg (E werkt daar niet, de brander is stil): de noodknop stapt met geweld uit (gate 0.67)
   if (w.balloonRide) stopBalloonRide(w, { force: true });

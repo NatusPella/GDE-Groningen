@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Vastgelopen: onder Spel, Overzicht staat nu ook "Vastgelopen? Breng me bij het doel", zonder wachttijd. "Zet me vrij" stopt eerst alles wat je vasthoudt (minigame, bijbaan, uitdaging, winkelmenu, film). Staat het verhaal twee minuten stil, dan komt een hint, na vier minuten helpt het spel zelf en wordt overslaan aangeboden. Een stap zonder overslag wordt na een kwartier stilstand afgerond. Een eierbalstap is meteen af als je alle eierballen al vond. Samen spelen: alles werkt op je eigen lichaam en je eigen verhaal, niets is hostrecht; niet in het echte spel bekeken.
+
 ## [0.68.0] - 2026-11-30
 
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.
