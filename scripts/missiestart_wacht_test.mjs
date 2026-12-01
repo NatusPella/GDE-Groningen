@@ -80,4 +80,20 @@ t('weglopen en terugkomen werkt zoals altijd', () => {
   assert.equal(M.missionDebug.state().armed, true, 'buiten de ring weer op scherp');
 });
 
+t('M05: wie in de verkeerde rit blijft staan hoort de fietsregel nog eens (na 20 s, hooguit drie keer), niet elke seconde', () => {
+  const w = wereld();
+  kei = M.missionIndexById('kei');
+  S.applyShopSave(w, { vehicles: [{ key: 'omafiets', garage: true }] });
+  M.trackMission(w, kei);
+  const def = M.getMissionDefs()[kei];
+  w.player.x = def.start.x; w.player.y = def.start.y;
+  tikk(w, 15);
+  const na15 = w.meldingen.length;
+  tikk(w, 10);
+  assert.equal(w.meldingen.length, na15 + 1, 'na 20 s komt de regel nog een keer');
+  tikk(w, 200);
+  assert.equal(w.meldingen.length, na15 + 3, 'hooguit drie herhalingen');
+  assert.equal(M.missionDebug.state().phase, 'idle');
+});
+
 console.log(`missiestart_wacht_test: ${n - fails}/${n} ok`);
