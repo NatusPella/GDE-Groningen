@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Winkelmenu: de gele radiohint "Houd N vast: radiowiel" ligt niet meer over de koopknop zolang een winkel open is.
+
+- Afvoer na een arrestatie of opname: de omgeving van het bureau of ziekenhuis wordt al tijdens de rit ingeladen, zodat je niet meer op een kale vlakte aankomt. Samen spelen: lokaal per speler.
+
 - Eerste minuten: na de opening speelt eerst de scène bij de kale flat (daar sta je al), en pas daarna de wandeling naar de Vismarkt. Dat scheelt ongeveer 5 km heen en weer voor de eerste missie. Bestaande spellen houden hun voortgang. Samen spelen: de verhaalvolgorde is van de wereld, een gast speelt mee zoals altijd.
 - De eerste auto trekt pittiger op (de ouwe Escapade deed er 6,5 seconden over tot 50, trager dan een gewone sedan). Samen spelen: lokaal per speler, geldt voor wie de auto bestuurt.
 - Vliegtuig: van opzij is het geen platte plank meer, met een taps toelopende staart, een donkere motorkap en zijramen.

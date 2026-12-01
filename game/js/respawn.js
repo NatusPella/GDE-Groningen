@@ -594,6 +594,19 @@ export function startRespawnScene(w, pending, opts) {
   }
 }
 
+// #1444: the arrival site can lie far from where the player was caught (the nearest police station), in tiles that were never
+// streamed in: the player then stood on bare paving to the horizon. Ask for the tiles round the site while the trip plays.
+export const ARRIVAL_PREFETCH_RADIUS = 350;
+export function prefetchArrival(w, site) {
+  const map = w && w.map;
+  if (!map || typeof map.prefetchPoints !== 'function' || !site || !Number.isFinite(site.x) || !Number.isFinite(site.y)) return false;
+  try {
+    const p = map.prefetchPoints([[site.x, site.y]], { radius: ARRIVAL_PREFETCH_RADIUS, token: 'respawn' });
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (e) { return false; }
+  return true;
+}
+
 function begin(w, pending, opts) {
   const p = hoofdspeler(w);
   const fromX = p.inVehicle ? p.inVehicle.x : p.x, fromY = p.inVehicle ? p.inVehicle.y : p.y;
@@ -602,6 +615,7 @@ function begin(w, pending, opts) {
   // in a town park no ambulance gets through: the trauma heli comes instead
   const umcg = poiLayerPlace(w.map, 'hospital');
   if (dest.mode === 'ambulance' && umcg && helipadInfo(w.map) && !inCountry(fromX, fromY) && !inCountry(dest.site.x, dest.site.y) && !departure(w, fromX, fromY)) dest = { site: { ...umcg, name: 'UMCG', umcg: true }, mode: 'heli' };
+  prefetchArrival(w, dest.site);
   const plan = planArrival(w, dest.site);
   const T = dest.mode === 'heli' ? HELI : DRIVE;
   const total = T.a + T.b + T.c;

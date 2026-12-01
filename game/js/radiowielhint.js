@@ -63,7 +63,9 @@ export function updateRadioHint(dt, w) {
   const s = getSettings();
   const device = getDevice();
   const dead = !!(w.health <= 0 || w.pendingRespawn);
-  const blocked = !!(w.paused || isPauseMenuOpen() || isCinematicActive() || radioKeyBlocked(w) || radialIsOpen() || dead || (w.wanted | 0) > 0
+  // 1-12: de gele chip lag over de koopknop van het winkelmenu (body.shop-open, shopui.js): in een winkel is geen radiohint
+  const inWinkel = document.body.classList.contains('shop-open');
+  const blocked = !!(inWinkel || w.paused || isPauseMenuOpen() || isCinematicActive() || radioKeyBlocked(w) || radialIsOpen() || dead || (w.wanted | 0) > 0
     || radioPassenger(w, inVehicle));
   playT += dt;
   // een radio-moment: net ingestapt, of het eerste rustige moment te voet

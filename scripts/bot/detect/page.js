@@ -24,6 +24,7 @@
     const hitch = new D.HitchMeter({
       raf: (f) => window.requestAnimationFrame(f),
       log: (t, o) => B.log(t, { ...o }),
+      drempel: CFG.hitchMs || 50, max: CFG.hitchMax || 300,
       plek: () => { try { const p = B.player; return { x: Math.round(p.x), y: Math.round(p.y), stap: stapId(), v: p.inVehicle ? r1(p.inVehicle.speed || 0) : 0 }; } catch (e) { return null; } },
       pending: () => { try { return S3 && S3.streamPending ? S3.streamPending() : null; } catch (e) { return null; } },
       sectie: () => { try { const h = window.__hitch && window.__hitch.summary && window.__hitch.summary(); const sl = h && h.slow && h.slow[h.slow.length - 1]; return sl && sl.top && sl.top[0] ? String(sl.top[0]).split(' ')[0] : null; } catch (e) { return null; } },
