@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Politie: een getuige die een gestolen fiets, scooter of boot ziet, meldt dat nu ook zo ("je stal een fiets") in plaats van altijd "je stal een auto". Samen spelen: lokaal per speler, alleen tekst.
+
 ## [0.68.0] - 2026-11-30
 
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.

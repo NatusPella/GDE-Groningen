@@ -1,6 +1,6 @@
 // De aanleiding van een ster op de kaart (#391): elke weg naar een ster zonder eigen kaart noemt zijn oorzaak, in hooguit 14 woorden.
 //   node scripts/wantedwhy_test.mjs
-import { WANTED_WHY, WANTED_OWN_CARD, wantedWhyText, noteWantedWhy, WITNESS_HINT, noteWitnessHint, witnessCallStands } from '../game/js/wantedwhy.js';
+import { WANTED_WHY, WANTED_OWN_CARD, wantedWhyText, noteWantedWhy, WITNESS_HINT, noteWitnessHint, witnessCallStands, theftWhyKind } from '../game/js/wantedwhy.js';
 import { reportCrime } from '../game/js/crime.js';
 import { wordCount, WORD_BUDGET } from '../game/js/hudtext.js';
 import { reportImpact } from '../game/js/vehicleimpact.js';
@@ -64,7 +64,9 @@ ok(noteWantedWhy({}, 'copAanval') === null, 'zonder addMessage geen fout');
   ok(!witnessCallStands(call, { player: { inVehicle: other } }), 'in een andere auto: de melding vervalt');
   ok(witnessCallStands({ kind: 'shot' }, { player: { inVehicle: null } }), 'een schietpartij te voet blijft staan');
   ok(!witnessCallStands(null, w), 'zonder telefoontje niets');
-  for (const k of ['getuigeDiefstal', 'getuige', 'bestuurder']) ok(wantedWhyText(k) && /politie/.test(wantedWhyText(k)), `oorzaak: ${k}`);
+  ok(theftWhyKind({ isBike: true }) === 'getuigeDiefstalFiets' && /fiets/.test(wantedWhyText(theftWhyKind({ isBike: true }))), 'een gestolen fiets heet een fiets');
+  ok(theftWhyKind({ isScooter: true }) === 'getuigeDiefstalScooter' && theftWhyKind({}) === 'getuigeDiefstal' && theftWhyKind(null) === 'getuigeDiefstal', 'scooter en auto');
+  for (const k of ['getuigeDiefstal', 'getuigeDiefstalFiets', 'getuigeDiefstalScooter', 'getuigeDiefstalBoot', 'getuige', 'bestuurder']) ok(wantedWhyText(k) && /politie/.test(wantedWhyText(k)), `oorzaak: ${k}`);
 }
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

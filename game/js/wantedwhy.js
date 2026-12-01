@@ -16,12 +16,23 @@ export const WANTED_WHY = {
   voetpadFiets: 'Fiets op het voetpad: de politie zag het',
   snelweg: 'Op de snelweg: de politie zag het',
   getuigeDiefstal: 'Een getuige heeft de politie gebeld: je stal een auto',
+  getuigeDiefstalFiets: 'Een getuige heeft de politie gebeld: je stal een fiets',
+  getuigeDiefstalScooter: 'Een getuige heeft de politie gebeld: je stal een scooter',
+  getuigeDiefstalBoot: 'Een getuige heeft de politie gebeld: je stal een boot',
   getuige: 'Een getuige heeft de politie gebeld: ze zagen wat je deed',
   bestuurder: 'De bestuurder heeft de diefstal gemeld: de politie komt',
 };
 
 // kinds that tell their own story (a card of their own: the cash van, the tuned moped) and need no extra line
 export const WANTED_OWN_CARD = new Set(['cashVanBlown', 'cashVanLoot', 'tunedMoped']);
+
+// De diefstalregel noemt wat je stal: een fiets uit een rek is geen auto (de melding klopte niet in het eerste uur, bij M05).
+export function theftWhyKind(vehicle) {
+  if (vehicle && vehicle.isBike) return 'getuigeDiefstalFiets';
+  if (vehicle && vehicle.isScooter) return 'getuigeDiefstalScooter';
+  if (vehicle && vehicle.isBoat) return 'getuigeDiefstalBoot';
+  return 'getuigeDiefstal';
+}
 
 export function wantedWhyText(kind) { return WANTED_WHY[kind] || null; }
 
