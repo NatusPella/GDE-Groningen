@@ -32,7 +32,9 @@ await sleep(CV.settle || 6000);
 
 const script = await (await fetch('/storydata/script.json')).json();
 const src = await (await fetch('/js/missionstory.js')).text();
-const cat = prev.buildCatalog({ script, npcSource: src });
+// #1448: de echte personagelooks (kleding, huid, uiterlijk) uit missionstory.js, niet de grijze placeholder van npcNamesFromSource
+const realLooks = (await imp('missionstory')).NPC;
+const cat = prev.buildCatalog({ script, npcSource: src, looks: realLooks });
 const byId = new Map(cat.map((e) => [e.id, e]));
 const root = sc3.getScene();
 const r2 = (v) => Math.round(v * 100) / 100;

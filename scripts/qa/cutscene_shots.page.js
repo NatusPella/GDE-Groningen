@@ -48,7 +48,9 @@ await sleep(CS.settle || 6000);
 
 const script = await (await fetch('/storydata/script.json')).json();
 const src = await (await fetch('/js/missionstory.js')).text();
-const cat = prev.buildCatalog({ script, npcSource: src });
+// #1448: de echte personagelooks (kleding, huid, uiterlijk) uit missionstory.js, niet de grijze placeholder van npcNamesFromSource
+const realLooks = (await imp('missionstory')).NPC;
+const cat = prev.buildCatalog({ script, npcSource: src, looks: realLooks });
 // the real NPC looks (names only in the catalogue's table): the real table comes from missionstory when exported
 // CS.sample = { seed, n }: n scènes met een vaste seed gekozen (de sweep, scripts/qa/sweep.mjs)
 let sampled = null;

@@ -31,6 +31,7 @@
 //           azimuth, elevation }, fill: { kelvin, intensity }, rim: { kelvin, intensity }, exposure, saturation, mix }; none = the world's light
 //   coverage 'ots'   OPT-IN (#1325): the automatic coverage films each speaker from the front over the shoulder of the one he talks to,
 //           always on one side of the line between them (otsDist, otsSide tune it); forced `shots`, `cuts` and `shotFix` still win
+//   otsPartner { speaker: actor }  with coverage 'ots': that speaker is always filmed over the shoulder of that actor (a barrier between the pairs, M03)
 //   coverage 'front' OPT-IN (#1325): people side by side looking the same way; every camera on their front (front: { f, h, lookH, fov })
 //   lights  [{ on, dt, light }]   the light from that line on: every shot that cuts in at or after that moment, until the next entry
 //           (a shot in `shots`, `shotFix` or `cuts` with its own `light` keeps it)
@@ -219,7 +220,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       // #862: de trekker en de politieauto volgen de weg (roadPathDef in cutscenehost.js), ook al
       // staat hun pad hier als rechte lijn in het ankerframe.
       trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0, road: true },
-      automaat: { kind: 'automaat', at: [5.2, 3.4, 0], face: 270 },
+      automaat: { kind: 'pinautomaat', at: [5.2, 3.4, 0], face: 90 },
       paal: { kind: 'bord', at: [5.9, 2.2, 0], face: 0 },
       escapade: { kind: 'auto', at: [-3.2, -4.4, 0], face: 80 },
       politie: { kind: 'politie', at: [-60, -6, 0], face: 0, road: true },
@@ -276,7 +277,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       sjabbe: { key: 'sjabbe', at: [2.4, 0.2], face: 185, anim: 'idle', gest: ['talk', 'hips', 'point', 'shrug'] },
     },
     props: {
-      automaat: { kind: 'automaat', at: [4.2, 2.2, 0], face: 270 },
+      automaat: { kind: 'pinautomaat', at: [4.2, 2.2, 0], face: 90 },
       pinpas: { kind: 'pinpas', at: [2.4, 0.2, 1.1] },
     },
     open: [{ actor: 'sjabbe', face: 'actor:tessa' }, { actor: 'sjabbe', carry: 'pinpas' }, { actor: 'tessa', anim: 'idle' }],
@@ -307,6 +308,13 @@ Object.assign(SPECS, SPECS_AKTE2);
   const q = merge(queue('wachter1', 'femke', [1.6, -0.9], 5, 'phone'), queue('wachter2', 'harm', [2.7, 0.7], 355, 'lean'), queue('wachter3', 'geert', [0.9, 2.5], 350, 'idle'));
   SPECS['M03.intro'] = {
     set: 'loket',
+    // #1447: Tessa en Tammo over elkaars schouder; de loketbediende van opzij in het vlak van het glas (niet door een paal of schuin langs het glas)
+    coverage: 'ots',
+    otsPartner: { tessa: 'tammo', tammo: 'tessa' },
+    shotFix: [
+      { t: 'L4', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      { t: 'L7', shot: 'cut', at: [1.6, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+    ],
     // R-13: de loketbediende krijgt een naamkaart (#1138)
     fx: [{ t: 1.0, fx: 'naam', text: 'Loketbediende, Loket C', dur: 2.6 }],
     cast: {
@@ -316,7 +324,7 @@ Object.assign(SPECS, SPECS_AKTE2);
     props: {
       zuil: { kind: 'zuil', at: [1.8, 2.4, 0], face: 270 },
       scherm: { kind: 'scherm', at: [2.4, -3.4, 0], face: 160 },
-      bord: { kind: 'bord', at: [3.0, 2.9, 0], face: 250 },
+      bord: { kind: 'bord', at: [3.0, 3.8, 0], face: 250 },
     },
     open: [{ actor: 'wachter1', gaze: 'actor:tammo' }, { actor: 'wachter3', gaze: 'actor:loketbediende' }, { actor: 'loketbediende', gaze: 'actor:wachter2' }, { prop: 'scherm', bob: 0.005 }],
     beats: [
@@ -351,7 +359,19 @@ Object.assign(SPECS, SPECS_AKTE2);
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
     // releasecheck 28-11: de tegenshot van L12 aan dezelfde kant van de as als L11 (de loketbediende staat voor Jelle, de as sprong)
-    shotFix: [{ t: 'L12', shot: 'ots', from: 'loketbediende', target: 'tessa', dist: 1.7, side: 0.55, fov: 34 }],
+    // #1447: de camera filmt de balie van opzij, vanaf v -1,8 ruim voor het glas, tussen de palen (v -1,8 kijkt door het raam op v -0,9 tot 0,9):
+    // glas, palen en monitors staan dan niet tussen lens en spreker; Tessa en Tammo staan naast elkaar en kijken naar de balie, dus over elkaars schouder
+    otsPartner: { tessa: 'tammo', tammo: 'tessa' },
+    shotFix: [
+      { t: 'L0', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      { t: 'L1', shot: 'cut', at: [1.5, -1.8, 1.6], look: 'jelle@1.55', fov: 24 },
+      { t: 'L3', shot: 'cut', at: [1.0, 1.8, 1.7], look: 'jelle@1.55', fov: 28 },
+      { t: 'L4', shot: 'cut', at: [1.8, -1.8, 1.6], look: 'jelle@1.55', fov: 24 },
+      { t: 'L5', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'tammo@1.55', fov: 34 },
+      { t: 'L6', shot: 'cut', at: [1.4, -1.8, 1.6], look: 'jelle@1.55', fov: 22 },
+      { t: 'L7', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      { t: 'L11', shot: 'cut', at: [1.6, 1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+    ],
     set: 'loket',
     cast: {
       loketbediende: { key: 'loketbediende', at: [4.8, 0], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips'] },
@@ -369,6 +389,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       { on: 'Ik sta aan alle kanten', actor: 'jelle', anim: 'hips' },
       { on: 'Bezwaar: zes weken', actor: 'jelle', anim: 'talk' },
       { on: 'Zes weken of drie', actor: 'tammo', anim: 'shrug' },
+      { on: 'Gefeliciteerd', actor: 'loketbediende', face: 'actor:tessa' },
       { on: 'Wij mogen officieel', actor: 'tessa', face: 'actor:tammo' },
       { on: 'Wij mogen officieel', dt: 0.4, actor: 'tessa', anim: 'cheer' },
       { on: 'Dat voelt vreemd', actor: 'tammo', anim: 'shrug' },
@@ -758,7 +779,9 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   // back of a head; a bystander (bg) is never the shoulder
   const otsShot = (i, me) => {
     const ander = (q) => { const a = speakerActor(q.speaker); return a && a !== me && actors[a] && !meta[a].bg ? a : null; };
-    const other = lines.slice(0, i).reverse().map(ander).find(Boolean) || lines.slice(i + 1).map(ander).find(Boolean);
+    // spec.otsPartner { tessa: 'tammo' }: the shoulder of a fixed partner, for a set with a barrier (the loket glass: never film a customer from behind the clerk)
+    const fixed = spec.otsPartner && spec.otsPartner[me] && actors[spec.otsPartner[me]] ? spec.otsPartner[me] : null;
+    const other = fixed || lines.slice(0, i).reverse().map(ander).find(Boolean) || lines.slice(i + 1).map(ander).find(Boolean);
     if (!other) return null;
     const sign = [me, other].sort()[0] === me ? 1 : -1;
     return { shot: 'ots', from: other, target: me, dist: spec.otsDist ?? 1.7, side: sign * (spec.otsSide ?? 0.55), fov: 34 };
