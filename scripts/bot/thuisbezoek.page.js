@@ -12,25 +12,29 @@ B.releaseAll(); world.devInvuln = true;
 const res = {};
 const camM = () => { const c = S3.getCamera(); return c ? r1(Math.hypot(c.position.x - player.x, c.position.z - player.y)) : null; };
 try {
-  const sp = H.homeSpawnPoint();
   const home = H.getHome();
-  res.home = { spawn: sp, keys: home ? Object.keys(home).slice(0, 14) : null, flatAt: home && home.flat ? home.flat : null };
-  B.log('feel', { wat: 'thuis-info', ...res.home });
-  if (sp) {
-    player.x = sp.x; player.y = sp.y; player.vx = player.vy = 0;
-    await sleep(3500); B.shot('thuis-1-binnen');
-    res.binnenFlat = { inFlat: H.inHomeFlat(), insideHome: H.isInsideHome(), cam: camM() };
-    B.down('w'); await sleep(2500); B.up('w'); await sleep(600); B.shot('thuis-2-doorgelopen');
-    B.down('d'); await sleep(1200); B.up('d'); B.down('w'); await sleep(1500); B.up('w'); await sleep(600); B.shot('thuis-3-hoek');
-    res.rond = { x: r1(player.x), y: r1(player.y), inFlat: H.inHomeFlat(), cam: camM() };
-    B.log('feel', { wat: 'thuis-flat', ...res.binnenFlat, rond: res.rond });
-  }
-  const g = H.getHomeGarageForRender();
+  const use = home.lobby.use;
+  // de flat: naar de lobbydeur, E
+  player.x = use[0]; player.y = use[1]; player.vx = player.vy = 0;
+  await sleep(2500); B.shot('thuis-0-lobbydeur');
+  await B.press('e', 120);
+  for (let i = 0; i < 80 && !H.inHomeFlat(); i++) await sleep(100);
+  await sleep(3000); B.shot('thuis-1-binnen');
+  const t1 = { inFlat: H.inHomeFlat(), cam: camM(), x: r1(player.x), y: r1(player.y) };
+  B.down('w'); await sleep(2500); B.up('w'); await sleep(600); B.shot('thuis-2-doorgelopen');
+  B.down('d'); await sleep(1200); B.up('d'); B.down('w'); await sleep(1500); B.up('w'); await sleep(600); B.shot('thuis-3-hoek');
+  const t2 = { inFlat: H.inHomeFlat(), cam: camM(), x: r1(player.x), y: r1(player.y), mensen: (world.pedestrians || []).filter((p) => Math.hypot(p.x - player.x, p.y - player.y) < 12).length };
+  B.log('feel', { wat: 'thuis-flat', binnen: t1, rond: t2 });
+  // weer naar buiten: E bij de uitgang (de lobbyring binnen), anders loopt het via de deur
+  for (let i = 0; i < 6 && H.inHomeFlat(); i++) { await B.press('e', 120); await sleep(1200); }
+  await sleep(2500); B.shot('thuis-4-weer-buiten');
+  B.log('feel', { wat: 'thuis-uit', gelukt: !H.inHomeFlat(), x: r1(player.x), y: r1(player.y) });
+  // de garage
+  const g = home.garage && home.garage.door ? home.garage.door : null;
   if (g) {
-    const gx = g.cx ?? g.x, gy = g.cy ?? g.y;
-    player.x = gx; player.y = gy; player.vx = player.vy = 0;
-    await sleep(3500); B.shot('thuis-4-garage');
-    B.log('feel', { wat: 'thuis-garage', x: r1(gx), y: r1(gy), cam: camM(), vehicles: (world.vehicles || []).filter((v) => Math.hypot(v.x - gx, v.y - gy) < 15).length });
+    player.x = g.cx; player.y = g.cy; player.vx = player.vy = 0;
+    await sleep(3500); B.shot('thuis-5-garage-deur');
+    B.log('feel', { wat: 'thuis-garage', x: r1(g.cx), y: r1(g.cy), cam: camM(), voertuigen: (world.vehicles || []).filter((v) => Math.hypot(v.x - g.cx, v.y - g.cy) < 15).length });
   }
 } catch (e) { B.log('feel', { wat: 'thuis-fout', msg: String(e && e.message || e).slice(0, 200) }); }
 return JSON.stringify({ result: 'KLAAR', reason: 'thuisbezoek', res });
