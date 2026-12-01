@@ -503,6 +503,9 @@ const carDecals = [];
 let carGeos = null;
 let carMats = null;
 const raycaster = new THREE.Raycaster();
+// 3-12 (M16, spelbot): een voertuigmesh met een Sprite (label, gloed) liet de straal in three.js crashen ("Raycaster.camera needs to be set", elk beeld, ruim 35.000 keer en
+// de foutmelding in beeld). Sprites tellen hier niet mee (alleen meshes met een vlak), maar de raycast eist een camera.
+raycaster.camera = new THREE.PerspectiveCamera();
 const _o = new THREE.Vector3();
 const _n = new THREE.Vector3();
 const _wq = new THREE.Quaternion();
