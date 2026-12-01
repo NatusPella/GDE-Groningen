@@ -887,3 +887,9 @@ De 15 extra stappen met de voorvoegsels `d7x-`, `d8x-` en `d15x-` (`game/js/stor
 - Van wie: de wereld. De lijst met dichtgezette wegen (`game/js/roadclosuresdata.js`) en de rood-witte slagbomen (`roadclosures3d.js`) zijn wereldgeometrie, gelijk voor iedereen; ze staan niet in een save en hebben geen netwerkbericht.
 - Wat ziet een gast: precies hetzelfde. Hij bouwt de afzettingen zelf op uit dezelfde tegels, dus de slagbomen staan op dezelfde plek en het AI-verkeer (dat de host simuleert) rijdt er niet langs. Het routeernet en de gps van elke speler laten de dichte wegen weg; lopen mag overal.
 - Beloning en voortgang: geen. Wegvallen en later aansluiten: niets te herstellen; wie later aansluit ziet de slagbomen zodra de tegel geladen is.
+
+## Nieuwe versie melden (ADR 0058)
+
+- Van wie: lokaal per speler. Elk spel (de app en de telefoonversie) kijkt bij het starten zelf of er een nieuwere versie is; de webversie doet het niet. Er gaat niets over het net naar medespelers en niets in een save.
+- Wat ziet een gast: alleen zijn eigen melding en zijn eigen knop onder Instellingen, Over. Wie het spel opende en een gast kunnen dus verschillende meldingen zien; de versiecontrole bij het aansluiten van Samen spelen blijft ongewijzigd.
+- Beloning en voortgang: geen. Wegvallen en later aansluiten: niets te herstellen; de melding komt één keer per start, na twee minuten spelen, en blijft weg voor wie de uitzetter in Instellingen, Spel, Privacy gebruikt.

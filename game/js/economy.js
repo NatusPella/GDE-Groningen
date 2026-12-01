@@ -39,6 +39,13 @@ export function betaal(world, bedrag) {
   world.money -= b;
   return true;
 }
+// Een bedrag erbij op het saldo (bijv. de lening van het softlock-vangnet), zodat het saldo achter deze API blijft.
+export function ontvang(world, bedrag) {
+  const b = Math.max(0, Math.round(Number(bedrag) || 0));
+  if (!world || b <= 0) return 0;
+  world.money = (world.money || 0) + b;
+  return b;
+}
 
 export const SPEED_FINE = [10, 25];
 export const SIDEJOB_ACCIDENT_FINE = 10;
