@@ -63,6 +63,7 @@ const TODO_RE = /(?:\/\/|\/\*|^\s*\*|#|<!--)\s*(?:TODO|FIXME|HACK|XXX)\b/;
 // Goedgekeurde openbare leesopvragen (AGENTS.md constitutie 4: alleen OPHALEN, zonder spelergegevens, met uitzetter en terugval).
 // Een bestand staat hier alleen met zijn host en de reden; een URL op een andere host, of een fetch-aanroep, blijft blokkerend.
 export const NETWERK_GOEDGEKEURD = {
+  'game/js/updatecheck.js': { host: ['raw.githubusercontent.com', 'github.com'], reden: 'nieuwe versie melden (besluit eigenaar 01-12, ADR 0058): één leesopvraag naar update/latest.json op GitHub (alleen GET, zonder cookies en zonder gegevens van de speler), links alleen naar de releases van het project; uitzetter updateControle, niet in de webversie en de testruns' },
   // alleen links in de credits (CC BY vraagt bron- en licentielink bij de naamsvermelding); het spel haalt hier niets mee op (review 22-11)
   'game/js/sfx/audiocredits.js': { host: ['freesound.org', 'creativecommons.org'], reden: 'bron- en licentielinks bij de CC BY-naamsvermelding in Over › Geluiden; gegenereerd uit het manifest, geen opvraag door het spel' },
   'game/js/reportlink.js': { host: 'github.com', reden: 'Meld-link naar de GitHub-Issues van het project, besluit eigenaar 29-11 (ADR 0056): opent in de browser van de speler, geen gegevens in de URL, geen opvraag door het spel' },

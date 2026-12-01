@@ -106,3 +106,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0055](0055-anonieme-paginatelling-webversie.md) | Anonieme paginatelling (GoatCounter-pixel) voor alleen de webversie, uit te zetten | besloten |
 | [0056](0056-meldlink-naar-github-issues.md) | Meld-link naar GitHub-Issues: vaste URL zonder spelergegevens, opent in de browser | besloten |
 | [0057](0057-geweld-en-bloed-buiten-pvp.md) | Geweld en bloed buiten PvP, achter een schakelaar | besloten |
+| [0058](0058-nieuwe-versie-melden.md) | Nieuwe versie melden: één leesopvraag naar update/latest.json op GitHub, met uitzetter | besloten |

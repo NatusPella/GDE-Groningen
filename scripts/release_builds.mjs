@@ -242,6 +242,8 @@ export async function main({ argv = process.argv.slice(2), exec = null, log = co
     log('Releasenotities bijgewerkt.');
   } else log('Releasenotities waren al bijgewerkt.');
 
+  // update/latest.json (ADR 0058): de nieuwe bijlagen (macOS, Linux, Android) komen erbij in de links die het spel toont
+  if (!dry) { try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'update_manifest.mjs'), tag, '--push'], { cwd: ROOT, stdio: 'inherit' }); } catch (e) { logErr('update/latest.json bijwerken mislukt: ' + e.message); } }
   const total = Object.values(results).reduce((a, r) => a + r.free, 0);
   if (Object.keys(results).length) log(`Samen ${total} gratis minuten (van 2000 per maand).`);
   const failed = Object.entries(results).filter(([, r]) => r.conclusion !== 'success');

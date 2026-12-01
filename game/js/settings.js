@@ -65,6 +65,9 @@ const BASE_DEFAULTS = {
   // Anoniem bezoek tellen (webversie) (webcount.js, ADR 0055): één pixelverzoek per paginalading op de Pages-versie, zonder cookies of id; standaard aan,
   // uit te zetten onder Instellingen > Spel. Heeft geen effect in de desktop-app of op Android. Een oud bestand zonder de sleutel valt op deze standaard terug.
   webTelling: true,
+  // Nieuwe versie melden (updatecheck.js, ADR 0058): één leesopvraag per start naar update/latest.json op GitHub (versie en downloadlinks, niets van de speler); standaard aan,
+  // uit te zetten onder Instellingen > Spel. Alleen in de app en op Android, niet in de webversie. Een oud bestand zonder de sleutel valt op deze standaard terug.
+  updateControle: true,
   // Start binnen (thuis) (spawnbinnen.js, 22-11): verschijn je bij je thuis (laden van een save bij het huis, Naar huis), dan sta je binnen in de woning
   // in plaats van voor de deur; uit = zoals voorheen voor de deur. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
   startBinnen: true,

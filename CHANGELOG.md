@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuwe versie melden: de app en de Android-app kijken bij het starten op GitHub of er een nieuwere versie is. Zo ja, dan zie je na twee minuten spelen één keer een melding en staat onder Instellingen, Over een knop die de downloadpagina in je browser opent (voor je eigen platform het juiste bestand). Er gaat niets van jou mee, ook je versie niet. Uit te zetten onder Instellingen, Spel, Privacy: "Nieuwe versie melden". De webversie doet dit niet, die is altijd de nieuwste. (ADR 0058)
 - Opdrachten met een eigen auto (o.a. M22 en M23): zit je in een andere auto dan die van de opdracht, dan zegt het spel "Dit is niet de auto van de opdracht. Stap uit en volg de markering." (de markering wees al naar de juiste auto). Samen spelen: lokaal per speler, alleen een melding.
 - Open, dicht (M17): de etappelimieten zijn ruimer (220, 150 en 140 seconden in plaats van 190, 130 en 130), zodat een gewone speler op 9 m/s er minstens 35 procent marge op heeft. Samen spelen: de missie is van wie het spel opende. (#1452)
 - Fietsen uit een rek: wie de KEI-weekrace nog niet gehaald heeft, of midden in een fietsrace zit, krijgt geen getuige-ster meer voor een fiets op slot (en dus geen "opgepakt" tijdens de race). Samen spelen: de regel geldt per speler in zijn eigen spel. (#1451)

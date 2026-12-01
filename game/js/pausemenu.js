@@ -7,6 +7,7 @@
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload } from './downloadlink.js';
+import { updateHtml, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
 import { getSettings, setSetting, resetSettings, resetSettingsKeys, defaultSettings, QUALITY_PRESETS } from './settings.js';
 import { TAB_KEYS, changedPerTab, changedKeys, resetMessage, dependencies, silenceWarning, synonymsFor, cheatsVisible, COLOR_BLIND_LABELS, shakePreviewPx } from './settingsrules.js';
 import { effectsFor } from './a11ylogic.js';
@@ -825,7 +826,8 @@ function settingsHtml() {
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
       <div class="m-gh"><span>Privacy</span></div>
-      ${toggle('webTelling', 'Anoniem bezoek tellen (webversie)', 'Telt alleen dat de pagina is geopend. Geen cookies, geen naam, geen IP-adres opgeslagen.')}`,
+      ${toggle('webTelling', 'Anoniem bezoek tellen (webversie)', 'Telt alleen dat de pagina is geopend. Geen cookies, geen naam, geen IP-adres opgeslagen.')}
+      ${toggle('updateControle', 'Nieuwe versie melden', 'Kijkt bij het starten op GitHub of er een nieuwere versie is en meldt dat. Er gaat niets van jou mee: geen naam, versie of speelgegeven; GitHub ziet alleen dat er een verzoek komt, zoals bij elke website. Alleen in de app, niet in de webversie.')}`,
       `${pane('Spelregels', 'Zo speelt het', '<p>Hoe moeilijk het is, hoe het verkeer en het geweld zich gedragen en hoe het rijden aanvoelt. Alles wordt meteen bewaard.</p><p class="mut">Beeld, geluid, besturing en toegankelijkheid staan op de andere tabbladen. Camera-afstand, beeldhoek en eerste persoon staan onder Instellingen &gt; Camera; toetshints en uitleg onder Instellingen &gt; Hints &amp; uitleg.</p>')}`)}
     ${tab('moeilijkheid', difficultyTabHtml(), pane('Moeilijkheid', 'Hoe pittig', difficultyPaneHtml()))}
     ${tab('besturing', `
@@ -1392,6 +1394,7 @@ function renderOverPanel(el) {
   newsOnStart();
   el.innerHTML = `<div class="m-main"><div class="m-list pm-over">
     <div class="pm-over-news" aria-live="polite"><p class="mut">De lijst met wijzigingen laden…</p></div>
+    ${updateHtml()}
     ${downloadHtml()}
     ${problemsHtml()}
   </div></div>`;
@@ -2406,6 +2409,8 @@ function runAction(a) {
     }, () => { remeasuring = false; });
   } else if (a === 'download') {
     if (!openDownload()) errlogStatus('Downloaden openen lukte niet.');
+  } else if (a === 'update') {
+    if (!openUpdate()) errlogStatus(UPDATE_TEKST.mislukt);
   } else if (a === 'meld') {
     import('./reportlink.js').then((M) => { if (!M.openMelding()) errlogStatus('Melden openen lukte niet.'); });
   } else if (a === 'gpuinfo') {

@@ -38,6 +38,8 @@ contextBridge.exposeInMainWorld('gdeDesktop', {
   },
   // Live bussen (#395): één vaste leesopvraag (GET) naar de open buslocaties, zonder gegevens van de speler; main.js doet hem (geen CORS in het main-proces)
   liveBussen: () => ipcRenderer.invoke('gde:live-bussen'),
+  // Nieuwe versie melden (ADR 0058): één vaste leesopvraag naar update/latest.json op GitHub, zonder gegevens van de speler; main.js doet hem
+  updateControle: () => ipcRenderer.invoke('gde:update-controle'),
   liveTreinen: () => ipcRenderer.invoke('gde:live-treinen'),
   // 0.64.1: GPU-status van het hoofdproces voor Technische info (gpudiag.js): alleen lezen, niets over de speler
   gpuInfo: () => ipcRenderer.invoke('gde:gpu-info'),

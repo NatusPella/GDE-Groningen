@@ -305,6 +305,10 @@ setSimCarAttach(attachToNearestRoad);
 import { scaledTarget, simLevel, nextSimFrame, farAIDist, skipFar, takeDt, keepVehicle } from './simload.js';
 import { getSettings, magOnline } from './settings.js';
 import { runWebCount } from './webcount.js';
+import { startUpdateControle, updateMelding } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
+import { isWebBuild } from './downloadlink.js';
+import { uitlegGezien, zetUitlegGezien } from './simhud.js';
+import { VERSION as SPEL_VERSIE } from './version.js';
 import { MODS } from './cheatmods.js';
 import { trafficFactor, incomeFactor } from './difficulty.js'; // #1169: Verkeersdrukte per save; incomeFactor voor Bezit
 import { makeDip, triggerDip, dipScale } from './gamefeel.js';
@@ -362,6 +366,15 @@ laadTreinRooster().then((r) => { treinRooster = r; });
 const treinLive = createTrainLive({ instellingen: getSettings, toegestaan: () => liveBussenToegestaan });
 // Anoniem paginatelling (webcount.js, ADR 0055): alleen de webversie op Pages, pas na het laden van de instellingen, één pixel per sessie
 if (typeof window !== 'undefined') setTimeout(() => runWebCount(window, getSettings()), 2000);
+// Nieuwe versie melden (updatecheck.js, ADR 0058): één leesopvraag naar update/latest.json op GitHub, alleen in de app (niet web, niet in de testruns, niet met de uitzetter uit)
+if (typeof window !== 'undefined') setTimeout(() => startUpdateControle({ huidig: SPEL_VERSIE, instelling: getSettings().updateControle, dev: DEV, trailer: FLAGS.trailer, web: isWebBuild(window) }).catch(() => {}), 6000);
+let updateMeldVolgende = 0;
+// De melding komt één keer per versie, rustig, pas na twee minuten spelen (nooit in de eerste minuten van het verhaal)
+function tikUpdateMelding(world) {
+  if (!world || !world.addMessage || world.time < 120 || world.time < updateMeldVolgende) return;
+  updateMeldVolgende = world.time + 5;
+  try { const t = updateMelding({ gezien: uitlegGezien, zetGezien: zetUitlegGezien }); if (t) world.addMessage(t, 8); } catch (e) { /* een melding is nooit de moeite van een fout waard */ }
+}
 // De treinen in de wereld volgen hetzelfde rooster als het bord (trainservice.js, railway.js planTreinDienst): de plek komt uit de spelklok. In Samen
 // spelen rekent iedereen zonder live vertraging, zodat host en gasten dezelfde treinen op dezelfde plek zien (de vertraging komt uit een eigen opvraag).
 const treinDagsoortVan = (w) => treinDagsoort(weekdayOf(calendarToday(w)));
@@ -1470,6 +1483,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         // live bussen (#395): hooguit één opvraag per minuut, alleen met de instelling aan, nooit in de geautomatiseerde runs (buslive.js)
         busLive.tick(getBusLines());
         tikBusMelding(world);
+        tikUpdateMelding(world);
         manageBusPopulation(world);
         probe.mark('pop-bus');
       } else if (slot === 'scooters') {

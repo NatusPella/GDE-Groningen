@@ -236,6 +236,8 @@ fi
 gh release create "$TAG" --title "GDE Groningen $VERSION" --notes-file "$NOTES" $PRE $UPLOADS "$HASHES" \
   || { echo "Release aanmaken of uploaden mislukt (builds stay in dist/)"; exit 1; }
 rm -f "$NOTES"
+# update/latest.json (ADR 0058): daaruit leest het spel dat er een nieuwere versie is, met de downloadlinks van wat nu op de release staat
+( cd .. && node scripts/update_manifest.mjs "$TAG" --push ) || echo "update/latest.json bijwerken mislukt; draai later: node scripts/update_manifest.mjs $TAG --push"
 # the comment on the standing issue notifies the mentioned collaborators
 NOTIFY_ISSUE="${NOTIFY_ISSUE:-116}"
 if [ -n "$NOTIFY_ISSUE" ] && [ -n "$MENTIONS" ]; then
