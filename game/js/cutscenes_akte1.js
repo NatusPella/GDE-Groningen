@@ -220,7 +220,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       // #862: de trekker en de politieauto volgen de weg (roadPathDef in cutscenehost.js), ook al
       // staat hun pad hier als rechte lijn in het ankerframe.
       trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0, road: true },
-      automaat: { kind: 'pinautomaat', at: [5.2, 3.4, 0], face: 270 },
+      automaat: { kind: 'pinautomaat', at: [5.2, 3.4, 0], face: 90 },
       paal: { kind: 'bord', at: [5.9, 2.2, 0], face: 0 },
       escapade: { kind: 'auto', at: [-3.2, -4.4, 0], face: 80 },
       politie: { kind: 'politie', at: [-60, -6, 0], face: 0, road: true },
@@ -277,7 +277,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       sjabbe: { key: 'sjabbe', at: [2.4, 0.2], face: 185, anim: 'idle', gest: ['talk', 'hips', 'point', 'shrug'] },
     },
     props: {
-      automaat: { kind: 'pinautomaat', at: [4.2, 2.2, 0], face: 270 },
+      automaat: { kind: 'pinautomaat', at: [4.2, 2.2, 0], face: 90 },
       pinpas: { kind: 'pinpas', at: [2.4, 0.2, 1.1] },
     },
     open: [{ actor: 'sjabbe', face: 'actor:tessa' }, { actor: 'sjabbe', carry: 'pinpas' }, { actor: 'tessa', anim: 'idle' }],
@@ -312,8 +312,8 @@ Object.assign(SPECS, SPECS_AKTE2);
     coverage: 'ots',
     otsPartner: { tessa: 'tammo', tammo: 'tessa' },
     shotFix: [
-      { t: 'L4', shot: 'cut', at: [3.2, -2.5, 1.6], look: 'loketbediende@1.55', fov: 32 },
-      { t: 'L7', shot: 'cut', at: [3.6, -2.4, 1.6], look: 'loketbediende@1.55', fov: 30 },
+      { t: 'L4', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      { t: 'L7', shot: 'cut', at: [1.6, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
     ],
     // R-13: de loketbediende krijgt een naamkaart (#1138)
     fx: [{ t: 1.0, fx: 'naam', text: 'Loketbediende, Loket C', dur: 2.6 }],
@@ -359,18 +359,18 @@ Object.assign(SPECS, SPECS_AKTE2);
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
     // releasecheck 28-11: de tegenshot van L12 aan dezelfde kant van de as als L11 (de loketbediende staat voor Jelle, de as sprong)
-    // #1447: de camera filmt de balie van opzij, in het vlak van het glas, tussen de palen (v 2,4 en -2,4 liggen in een raam):
+    // #1447: de camera filmt de balie van opzij, vanaf v -1,8 ruim voor het glas, tussen de palen (v -1,8 kijkt door het raam op v -0,9 tot 0,9):
     // glas, palen en monitors staan dan niet tussen lens en spreker; Tessa en Tammo staan naast elkaar en kijken naar de balie, dus over elkaars schouder
     otsPartner: { tessa: 'tammo', tammo: 'tessa' },
     shotFix: [
-      { t: 'L0', shot: 'cut', at: [3.2, 2.4, 1.6], look: 'loketbediende@1.55', fov: 32 },
-      { t: 'L1', shot: 'cut', at: [3.5, 2.4, 1.6], look: 'jelle@1.55', fov: 30 },
-      { t: 'L3', shot: 'cut', at: [2.6, 2.8, 1.7], look: 'jelle@1.55', fov: 34 },
-      { t: 'L4', shot: 'cut', at: [3.8, 2.5, 1.55], look: 'jelle@1.55', fov: 28 },
-      { t: 'L5', shot: 'cut', at: [3.2, 2.5, 1.6], look: 'tammo@1.55', fov: 36 },
-      { t: 'L6', shot: 'cut', at: [3.4, 2.4, 1.6], look: 'jelle@1.55', fov: 26 },
-      { t: 'L7', shot: 'cut', at: [3.0, -2.6, 1.6], look: 'loketbediende@1.55', fov: 30 },
-      { t: 'L11', shot: 'cut', at: [3.3, 2.5, 1.6], look: 'loketbediende@1.55', fov: 30 },
+      { t: 'L0', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      { t: 'L1', shot: 'cut', at: [1.5, -1.8, 1.6], look: 'jelle@1.55', fov: 24 },
+      { t: 'L3', shot: 'cut', at: [1.0, 1.8, 1.7], look: 'jelle@1.55', fov: 28 },
+      { t: 'L4', shot: 'cut', at: [1.8, -1.8, 1.6], look: 'jelle@1.55', fov: 24 },
+      { t: 'L5', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'tammo@1.55', fov: 34 },
+      { t: 'L6', shot: 'cut', at: [1.4, -1.8, 1.6], look: 'jelle@1.55', fov: 22 },
+      { t: 'L7', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      { t: 'L11', shot: 'cut', at: [1.6, 1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
     ],
     set: 'loket',
     cast: {
