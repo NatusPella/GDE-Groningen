@@ -119,7 +119,7 @@ function updateGame(w, dt) {
   for (const e of stepPan(s, dt)) {
     if (e.type === 'burnt') {
       pushAudioEvent(w, { kind: 'sizzle', strength: 0.4, dur: 0.5 });
-      g.flash = { text: 'Aangebrand! Druk de pantoets om te schrapen', bad: true, t: 0 };
+      g.flash = { text: 'Aangebrand! Druk op de pantoets om te schrapen', bad: true, t: 0 };
     }
     else if (e.type === 'leave') { g.flash = { text: 'Een gast is weggelopen', bad: true, t: 0 }; say(w, 'leave'); }
     else if (e.type === 'guest' && !g.said) { g.said = true; say(w, 'order'); }

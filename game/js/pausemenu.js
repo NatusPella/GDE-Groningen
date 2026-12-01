@@ -1871,7 +1871,7 @@ function bindRowsKeys() {
     return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}" aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
       `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
   }).join('')).join('');
-  const note = `Kies een actie en druk de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
+  const note = `Kies een actie en druk op de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
   return `<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${groups}</div>${bindPane('keys', note)}`;
 }
 
@@ -1921,8 +1921,8 @@ function startKeyRebind(btn) {
   const canon = btn.dataset.rebindKey;
   // #605: de wachtstand houdt de actienaam in beeld, zodat je weet wat je aan het indelen bent
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(actionWords(canon))}</span><span class="mut">Druk een toets…</span></span><span class="m-kc">…</span>`;
-  setBindMsg('Druk de nieuwe toets. {ESC} annuleert.');
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(actionWords(canon))}</span><span class="mut">Druk op een toets…</span></span><span class="m-kc">…</span>`;
+  setBindMsg('Druk op de nieuwe toets. {ESC} annuleert.');
   rebinding = { kind: 'key', canon };
   input.captureKey = (raw) => {
     rebinding = null;
@@ -1942,7 +1942,7 @@ function startPadRebind(btn) {
   const slot = btn.dataset.rebindPad;
   // #605: ook hier blijft de actienaam staan terwijl je op een knop wacht
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(slotUses(slot) || PAD_SLOT_NAMES[slot])}</span><span class="mut">Druk een knop…</span></span><span class="pm-padcap">…</span>`;
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(slotUses(slot) || PAD_SLOT_NAMES[slot])}</span><span class="mut">Druk op een knop…</span></span><span class="pm-padcap">…</span>`;
   setBindMsg('Druk op de controller de nieuwe knop. Menu/Start of {ESC} annuleert.');
   rebinding = { kind: 'pad', slot };
   rebinding.cancel = capturePadButton((phys) => {
