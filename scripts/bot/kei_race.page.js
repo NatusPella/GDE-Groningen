@@ -8,6 +8,7 @@ for (let i = 0; i < 600 && !window.__bot; i++) await sleep(100);
 const B = window.__bot;
 if (!B) return JSON.stringify({ result: 'FOUT', reason: 'window.__bot ontbreekt' });
 const world = B.world, player = B.player;
+window.__keiV = 5.9; // een vlotte rijder op de Omafiets (top 6,2): hooguit 5,9 m/s
 world.devInvuln = true;
 const M = await imp('missions');
 const S = await imp('shops');
@@ -31,15 +32,20 @@ const def = M.getMissionDefs()[kei];
 const teleport = (x, y) => { if (player.inVehicle) player.exitVehicle(world.map, world); player.x = x; player.y = y; player.vx = player.vy = 0; };
 for (let i = 0; i < 6; i++) { teleport(def.start.x, def.start.y); await sleep(800); }
 await settle();
-const rp = world.map.nearestRoadPoint(def.start.x, def.start.y, 80, false);
-const bike = rp && V.spawnVehicleOnRoad(world.map, rp.road, false, Math.random, true, false, rp);
+// de eigen fiets uit het bezit, naast de speler gezet (een zelf gemaakte fiets telt als gestolen: ster en politie)
+const OV = await imp('ownedvehicles');
+const eigen = S.getOwnedEntries().find((e) => e.spec && e.spec.kind === 'bike');
+const lev = eigen && OV.deliverOwnedVehicle(world, eigen.key, { here: true });
+B.log('kei-race', { stap: 'levering', ok: !!(lev && lev.ok), tekst: lev && lev.text });
+await sleep(1500);
+const bike = world.vehicles.filter((v) => v.isBike).sort((p, q) => Math.hypot(p.x - player.x, p.y - player.y) - Math.hypot(q.x - player.x, q.y - player.y))[0];
 if (!bike) return JSON.stringify({ result: 'FOUT', reason: 'geen fiets' });
-bike.x = def.start.x; bike.y = def.start.y; world.vehicles.push(bike);
 player.x = bike.x; player.y = bike.y; player.enterVehicle(bike, world);
 await sleep(1500);
 const R = K.KEI_ROUTE;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-let idx = 0, sgn = 1, t0 = null, last = {};
+const seenM = new Set();
+let stil = 0, idx = 0, sgn = 1, t0 = null, last = {};
 B.log('kei-race', { stap: 'begin', fase: M.missionDebug.state().phase });
 for (let n = 0; n < 4200; n++) {
   const st = M.missionDebug.state();
@@ -47,18 +53,22 @@ for (let n = 0; n < 4200; n++) {
   if (st.phase === 'active' && t0 == null) t0 = n;
   if (st.phase === 'idle' && t0 != null && n - t0 > 20) break;
   if (st.phase === 'cooldown') break;
+  if (n % 40 === 0) { const bl = B.status().blocking; B.log('kei-race', { n, blokkade: Object.keys(bl).filter((k) => bl[k]).join(','), race: M.missionDebug.state().race || null }); if (bl.cinematic || bl.banner) { B.down(' '); await sleep(1200); B.up(' '); } }
+  if (n % 5 === 0) { const hm = (B.status().hud && B.status().hud.messages) || []; for (const m of hm) if (!seenM.has(m)) { seenM.add(m); B.log('kei-race', { n, melding: m.slice(0, 120), wanted: world.wanted, x: Math.round(player.x), y: Math.round(player.y) }); } }
   if (v && v.isBike) {
     // het dichtstbijzijnde punt vooruit op de route
     let bd = 1e9;
     for (let i = Math.max(0, idx - 3); i < Math.min(R.length, idx + 25); i++) { const d = Math.hypot(R[i][0] - v.x, R[i][1] - v.y); if (d < bd) { bd = d; idx = i; } }
-    const tg = R[Math.min(R.length - 1, idx + 5)];
+    const tg = R[Math.min(R.length - 1, idx + 2)];
     const err = wrap(Math.atan2(tg[1] - v.y, tg[0] - v.x) - v.angle);
     const wantLeft = sgn * err > 0.05, wantRight = sgn * err < -0.05;
     B[wantLeft ? 'down' : 'up']('a'); B[wantRight ? 'down' : 'up']('d');
     const spd = Math.abs(v.speed || 0);
-    B[spd < 5 ? 'down' : 'up']('w');
+    if (spd < 0.5 && n > 120) stil++; else stil = 0;
+    if (stil > 12 && stil < 26) { B.up('w'); B.down('s'); } else { B.up('s'); B[spd < (Math.abs(err) > 0.5 ? 3.5 : (window.__keiV || 5)) ? "down" : "up"]("w"); }
+    if (stil >= 26) stil = 0;
     if (n % 20 === 0) {
-      if (last.err != null && Math.abs(err) > Math.abs(last.err) + 0.25 && (wantLeft || wantRight)) sgn = -sgn;
+      if (n < 80 && last.err != null && Math.abs(err) > Math.abs(last.err) + 0.25 && (wantLeft || wantRight)) sgn = -sgn; // het teken van het stuur ijken we alleen in het begin
       last = { err };
       B.log('kei-race', { n, idx, v: Math.round(spd * 10) / 10, fout: Math.round(err * 100) / 100, x: Math.round(v.x), y: Math.round(v.y), fase: st.phase, tijd: st.timeLeft != null ? Math.round(st.timeLeft) : null });
     }
