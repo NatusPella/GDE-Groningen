@@ -151,13 +151,13 @@ export function selectElementen(src, bestand) {
   return [...src.matchAll(/<select\b/g)].map((m) => ({ bestand, regel: regelVan(src, m.index), tekst: '<select>' }));
 }
 
-/** Spelertekst die een klik of een toetsnaam als woord noemt zonder {TOKEN} (ui-taal.md). */
+/** Spelertekst die een klik of een toetsnaam als woord noemt zonder {TOKEN} (ui-taal.md). Uitzondering: de wachtstand van het herindelen ("Druk op een toets/knop…") wacht op een onbekende toets en kan geen token noemen. */
 export function toetswoorden(src, bestand) {
   const uit = [];
   for (const m of src.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.)*?)\1/g)) {
     const s = m[2];
     if (s.length < 8) continue;
-    if (/\b(?:druk op|klik op|klik met|Shift\s*\+\s*klik|Ctrl\s*\+\s*klik)\b/i.test(s) && !/druk op de controller/i.test(s) && !/\{[A-Z]+\}/.test(s) && /\s/.test(s)) uit.push({ bestand, regel: regelVan(src, m.index), tekst: s.slice(0, 100) });
+    if (/\b(?:druk op|klik op|klik met|Shift\s*\+\s*klik|Ctrl\s*\+\s*klik)\b/i.test(s) && !/druk op de controller|druk op een (?:toets|knop)…/i.test(s) && !/\{[A-Z]+\}/.test(s) && /\s/.test(s)) uit.push({ bestand, regel: regelVan(src, m.index), tekst: s.slice(0, 100) });
   }
   return uit;
 }
