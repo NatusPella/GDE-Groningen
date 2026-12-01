@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opdrachten met een eigen auto (o.a. M22 en M23): zit je in een andere auto dan die van de opdracht, dan zegt het spel "Dit is niet de auto van de opdracht. Stap uit en volg de markering." (de markering wees al naar de juiste auto). Samen spelen: lokaal per speler, alleen een melding.
 - Open, dicht (M17): de etappelimieten zijn ruimer (220, 150 en 140 seconden in plaats van 190, 130 en 130), zodat een gewone speler op 9 m/s er minstens 35 procent marge op heeft. Samen spelen: de missie is van wie het spel opende. (#1452)
 - Fietsen uit een rek: wie de KEI-weekrace nog niet gehaald heeft, of midden in een fietsrace zit, krijgt geen getuige-ster meer voor een fiets op slot (en dus geen "opgepakt" tijdens de race). Samen spelen: de regel geldt per speler in zijn eigen spel. (#1451)
 - KEI-weekrace (M05): de studenten rijden hooguit 0,35 m/s sneller dan jouw fiets. Wie de goedkoopste fiets kocht (Studentenbarrel of Omafiets, 5,4 en 6,2 m/s) kon het podium niet halen; een Stadsfiets of sneller houdt de oude snelheden. Samen spelen: de race is van wie het spel opende, de rivalen volgen de fiets van de opener.

@@ -1662,6 +1662,12 @@ function bringHeroCar(world, def) {
   world.addMessage('Henk heeft de Escapade aan de rand van de Grote Markt gezet.', 4);
 }
 
+// De melding als je in een andere auto zit dan die van de opdracht (M22 en M23: een gewone auto staat naast de start, de missieauto 85 m verderop met de markering).
+export function wrongVehicleHint(def) {
+  const wat = (def && def.vehicleName) || 'de auto van de opdracht';
+  return `Dit is niet ${wat}. Stap uit en volg de markering.`;
+}
+
 function hint(world, text, say = undefined) {
   if (world.time - chainState().hintAt < HINT_INTERVAL) return;
   chainState().hintAt = world.time;
@@ -3433,6 +3439,7 @@ function updateStages(dt, world, def) {
   switch (st.kind) {
     case 'board':
       if (inCar || meespelerInVoertuig(world, v) || (def.snapStart && !chainState().vehicle)) nextStage(world, def);
+      else if (v && p.inVehicle && p.inVehicle !== v && !p.inVehicle.isBoat === !v.isBoat) hint(world, wrongVehicleHint(def)); // 4-12: in een andere auto stap je niet vooruit; de melding wijst de missieauto aan
       break;
     case 'goto': {
       if (!S.target) { nextStage(world, def); break; }

@@ -96,4 +96,9 @@ t('M05: wie in de verkeerde rit blijft staan hoort de fietsregel nog eens (na 20
   assert.equal(M.missionDebug.state().phase, 'idle');
 });
 
+t('M22/M23: in een andere auto dan die van de opdracht zegt het spel welke je moet hebben (de markering wijst al naar de missieauto)', () => {
+  assert.match(M.wrongVehicleHint({ vehicleName: 'de pick-up van Tinus' }), /niet de pick-up van Tinus.*markering/);
+  assert.match(M.wrongVehicleHint({}), /niet de auto van de opdracht/);
+});
+
 console.log(`missiestart_wacht_test: ${n - fails}/${n} ok`);
