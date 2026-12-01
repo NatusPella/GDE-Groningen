@@ -1097,7 +1097,7 @@ export function initPauseMenu(w) {
           <section data-panel="map" class="pm-panel pm-map" hidden></section>
           <section data-panel="spullen" class="pm-panel pm-col pm-tabbed" hidden><div class="pm-inner pm-spullen">
             <div class="pm-spulbar"><label class="m-inp pm-csearch">${icon('search')}
-              <input type="search" data-spul-search data-osk="zoek" data-osk-chips="fiets|kast|stempel" placeholder="Zoek in je spullen, bijv. fiets, kast of stempel" aria-label="Zoek in je spullen" autocomplete="off" spellcheck="false">${oskKnop('je spullen')}</label>
+              <input type="search" data-spul-search data-osk="zoek" data-osk-chips="fiets|kast|stempel" placeholder="Zoek in je spullen" aria-label="Zoek in je spullen" autocomplete="off" spellcheck="false">${oskKnop('je spullen')}</label>
               <div class="pm-chips pm-spulchips" role="group" aria-label="Deel van je spullen"><span class="sp-tabkey" aria-hidden="true">${glyphHtml('Q')}</span>${DELEN.map(([id, label]) => `<button type="button" class="m-chip" data-spul-deel="${id}" aria-pressed="${id === 'alles'}">${icoon(CAT_ICOON[id] || ICOON_TERUGVAL, { cls: 'pm-ic' })}${label}</button>`).join('')}<span class="sp-tabkey" aria-hidden="true">${glyphHtml('E')}</span><button type="button" class="m-chip sp-sort" data-spul-sort title="Wissel de volgorde van de tegels">${icon('sorteer')}<span>Sorteren: standaard</span></button></div>
             </div>
             <div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div></section>

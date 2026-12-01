@@ -7,6 +7,7 @@
 // Samen spelen: lokale weergave van de eigen spullen (#429); niets over het netwerk.
 import { thumbPlan, thumbSleutel, kolommenUitTops, visibleIndices } from './spullenraster.js';
 import { escapeHtml } from './htmlescape.js';
+import { controleerLeeg } from './spullenleeg.js';
 
 const THUMB_GROUP = 'spullen';
 const THUMB_HOEK = 0.6; // schuin van voren, zoals de Garage
@@ -35,7 +36,11 @@ export function createThumbs(lijst, o) {
       if (!it || thumbSleutel(it.viewer, thumbW, thumbH) !== sleutel) continue;
       const ph = t.querySelector('.sp-ph');
       if (!ph) continue;
-      if (url) { ph.innerHTML = `<img alt="" draggable="false" src="${escapeHtml(url)}">`; ph.dataset.state = 'klaar'; } else { ph.innerHTML = icoon(it); ph.dataset.state = 'icoon'; }
+      if (url) {
+        ph.innerHTML = `<img alt="" draggable="false" src="${escapeHtml(url)}">`; ph.dataset.state = 'klaar';
+        // een model dat in het plaatje niets tekent (Kleding: 01-12 allemaal blanco vlakken) krijgt zijn icoon, geen leeg vak
+        controleerLeeg(url, () => { if (ph.isConnected && ph.dataset.state === 'klaar') { ph.innerHTML = icoon(it); ph.dataset.state = 'icoon'; } });
+      } else { ph.innerHTML = icoon(it); ph.dataset.state = 'icoon'; }
     }
   };
 

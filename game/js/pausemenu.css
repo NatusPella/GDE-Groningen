@@ -1475,3 +1475,8 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu .pm-ksig-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--g); }
 #pause-menu .pm-ksig-tx { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
 #pause-menu .pm-ksig-tx small { font-size: 14px; color: var(--mut); }
+/* Veroverd: wat er in een gebied nog ontbreekt kan lang zijn (31 missies, 51 bijbanen, 42 minigames...): de regel loopt door in plaats van op een afbreking te eindigen (01-12) */
+#pause-menu [data-panel="veroverd"] .gb-li .nm .mut.one { white-space: normal; overflow: visible; text-overflow: clip; }
+#pause-menu [data-panel="veroverd"] .gb-li { height: auto; padding-block: var(--ds-s-2); }
+/* de toetshints onderin zijn ook klikbaar (muis en aanraking): minstens 24 px hoog, de minimale doelgrootte (WCAG 2.2) (01-12) */
+#pause-menu .m-foot .m-hint { min-height: 24px; }
