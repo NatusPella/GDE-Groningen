@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Eerste minuten: na de opening blijft de lopen-regel (WASD, Shift, E) in de doelkaart 16 seconden staan in plaats van 6; het eerste doel heet nu "Rij naar de Vismarkt in je Escapade" (het stond er als "Loop", terwijl de Escapade ernaast staat); de eerste toetshint rechtsonder is niet meer "Slaan" (die les komt na de eerste klus); toetshints rechtsonder hebben een schaduw en blijven leesbaar op een lichte gevel of lucht. De reclametaxi van Rinkelbel roept pas na drie tot vijf minuten voor het eerst om (was een tot twee en een halve), zodat zijn ballon niet over het eerste doelbord hangt. Samen spelen: alleen weergave, per speler lokaal.
+
 ## [0.68.0] - 2026-11-30
 
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.

@@ -200,7 +200,7 @@ body.heli-flying #hud .hud-vehname { display: none; }
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ds-c-ink-inkt) 80%, transparent));
 }
 #hud .ctx-row[data-id="weapon"] .ctx-pic { fill: var(--ds-c-creme); stroke: none; }
-#hud .ctx-text { display: flex; flex-direction: column; line-height: 1; }
+#hud .ctx-text { display: flex; flex-direction: column; line-height: 1; text-shadow: var(--hud-shadow); } /* UX 01-12: de hint heeft geen paneel; zonder schaduw verdween hij op een lichte gevel of lucht */
 #hud .ctx-text b { font-weight: normal; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
 #hud .ctx-text small {
   margin-top: 3px;
