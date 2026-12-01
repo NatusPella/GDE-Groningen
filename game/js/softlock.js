@@ -35,7 +35,7 @@ export const RISKS = Object.freeze({
   'minigame': 'de speler zit in een minigame, bijbaan of ander spel dat hem vasthoudt',
   'save-load': 'bewaren en laden midden in de stap',
   'travel': 'het doel ligt ver weg of achter water',
-  'coop': 'Samen spelen: een gast valt weg, de gastheer wisselt, een gast sluit later aan',
+  'coop': 'Samen spelen: een gast valt weg, wie het spel opende wisselt, een gast sluit later aan',
 });
 
 // De acties van het vangnet. `TERMINAL` beeindigen de stap altijd.

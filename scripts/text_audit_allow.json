@@ -307,6 +307,18 @@
     },
     {
       "rule": "url",
+      "term": "https://raw.githubusercontent.com/NatusPella/GDE-Groningen/main/update/latest.json",
+      "file": "updatecheck.js",
+      "why": "nieuwe versie melden (ADR 0058, constitutie 4, besluit eigenaar 01-12): een leesopvraag (GET) naar één openbaar JSON-bestand van het eigen project, zonder gegevens van de speler (ook de versie gaat niet mee), met uitzetter in Instellingen; de downloadlink wordt alleen geopend als hij naar de releases van dit project wijst"
+    },
+    {
+      "rule": "url",
+      "term": "https://github.com/NatusPella/GDE-Groningen/releases/",
+      "file": "updatecheck.js",
+      "why": "nieuwe versie melden (ADR 0058, constitutie 4, besluit eigenaar 01-12): een leesopvraag (GET) naar één openbaar JSON-bestand van het eigen project, zonder gegevens van de speler (ook de versie gaat niet mee), met uitzetter in Instellingen; de downloadlink wordt alleen geopend als hij naar de releases van dit project wijst"
+    },
+    {
+      "rule": "url",
       "term": "http://schemas.xmlsoap.org/soap/envelope/",
       "file": "upnp.js",
       "why": "XML-naamruimte van het UPnP-protocol (samen spelen, poort openen); geen verbinding en geen tekst voor de speler"
