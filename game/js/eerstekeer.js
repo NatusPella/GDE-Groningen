@@ -9,7 +9,7 @@
 import { KEYS } from './storagekeys.js';
 
 export const EERSTE_KEER = Object.freeze({
-  'eerste-winkel': 'Eerste keer binnen. Kijk rustig rond: Esc brengt je weer naar buiten.',
+  'eerste-winkel': 'Eerste keer binnen. Kijk rustig rond, weglopen mag altijd.',
   'eerste-kleding': 'Het pashokje. Alles mag je passen, alleen de prijs telt.',
   'eerste-kapper': 'Een nieuw hoofd begint bij de kapper. De rest volgt vanzelf.',
   'eerste-tuning': 'Onder de motorkap. De monteur kijkt alvast bedenkelijk.',
