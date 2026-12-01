@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Vastgelopen: onder Spel, Overzicht staat nu ook "Vastgelopen? Breng me bij het doel", zonder wachttijd. "Zet me vrij" stopt eerst alles wat je vasthoudt (minigame, bijbaan, uitdaging, winkelmenu, film). Staat het verhaal twee minuten stil, dan komt een hint, na vier minuten helpt het spel zelf en wordt overslaan aangeboden. Een stap zonder overslag wordt na een kwartier stilstand afgerond. Een eierbalstap is meteen af als je alle eierballen al vond. Samen spelen: alles werkt op je eigen lichaam en je eigen verhaal, niets is hostrecht; niet in het echte spel bekeken.
+- Vastgelopen: onder Spel, Overzicht staat nu ook "Vastgelopen? Breng me bij het doel", zonder wachttijd. "Zet me vrij" stopt eerst alles wat je vasthoudt (minigame, bijbaan, uitdaging, winkelmenu, film). Staat het verhaal twee minuten stil, dan komt een hint, na vier minuten helpt het spel zelf en wordt overslaan aangeboden. Een stap zonder overslag wordt na een kwartier stilstand afgerond. Een eierbalstap is meteen af als je alle eierballen al vond. Een eis die je niet haalt (een wapen, fiets, auto, boot, de nacht of een kost) leent het spel je, in plaats van alleen overslaan aan te bieden. Een opdracht waarin je een kwartier stilstaat wordt gestopt. Samen spelen: alles werkt op je eigen lichaam en je eigen verhaal, niets is hostrecht; niet in het echte spel bekeken.
 
 ## [0.68.0] - 2026-11-30
 

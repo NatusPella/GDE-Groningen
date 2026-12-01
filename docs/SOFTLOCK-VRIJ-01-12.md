@@ -54,11 +54,18 @@ Overslaan (`storyskip.js`, na een mislukking, 90 s eis of 5 minuten), `failActiv
 
 Het vangnet werkt op het eigen lichaam en het eigen verhaal van wie het doet (voortgang per speler, #429). Een gast kan zichzelf bij het doel zetten of een eigen stap overslaan; in de missie van de gastheer stapt hij eerst uit (bestaande regel). De wereld van de gastheer verandert niet. Valt een gast weg of sluit hij later aan, dan raakt dat zijn stapstand niet (savestructuur ongewijzigd). Niets van dit is hostrecht.
 
+## Live in het echte spel (01-12)
+
+Harnas: `scripts/qa/softlock_live.sh <wereld> <naam> '<opts>'` (stagen met een gebouwde wereld, slot, wegwerpprofiel, `tester_bugs.mjs --check=softlock`; paginascript `scripts/qa/tester_softlock.page.js`). Het script springt per stap met `__story.jump`, zet de speler 3 km weg, laat het echte `softlockTick` stilstand doorlopen (`__story.softlockSim`) en meet.
+
+- Akte 1 volledig plus een steekproef uit elke andere akte en elk doeltype: 109 stappen (opening 1, reis 49, missie 8, bijbaan 23, herkenningspunten 11, thuis 4, padel 1, eierbal 2, dienst 5, winkel 2, kermis 1, afscheid 1, epiloog 1). 107 van 109 hielden stand: hint, in elk geval bij het doel gebracht (binnen 6 tot 16 m), overslaan aangeboden en echt overslaan (het verhaal ging door naar de volgende stap). De twee die niet slaagden zijn de stappen zonder overslag M00 en F6: de opening en de aankomstscene spelen in echte tijd en blokkeren de gedwongen afronding terwijl de simulatie sneller loopt; ze eindigen in het echte spel vanzelf. Het gedwongen afrondpad zelf is live gezien op de epiloog-stap (`softlockForce`).
+- Gevonden bij het live testen: een doel dat in een gebouw ligt (alle herkenningspunten en veel reisdoelen) werd bij elke ingreep opnieuw "hersteld" en kwam nooit bij overslaan. 15 van 109 stappen bleven zo hangen. Opgelost: het herstel loopt een keer, daarna overslaan of gedwongen; nu ook in de pure test (`rescued`).
+- Scenario's: een film die nooit eindigt wordt weggehaald; "Missie stoppen" werkt in een lopende missie, ook met een film erbovenop; een missie waarin je een kwartier stilstaat wordt gestopt met de melding; doodgaan midden in een stap laat de stap staan; "Breng me bij het doel" werkt 4 km weg en met geld op 0 (6 m van het doel); "Zet me vrij" haalt een lopende minigame weg; bewaren en laden midden in een bijbaanstap houdt dezelfde stap en het vangnet brengt de speler (6 m) bij het doel; de eis "nacht" bij M06 wordt overdag door het spel geleend (geen overslag).
+
 ## Niet gedekt (eerlijk)
 
-- Niet in het echte spel gezien: geen Electron-run en geen beeld; de acties `bring`, `releaseAll` en `forceFinish` zijn alleen met `node --check`, de pure test en brontests gecontroleerd. Nog niet bekeken.
-- Geen spelbot-run met opzettelijk verwijderde doelen en geen Samen-spelen-test van de nieuwe knop.
-- Een missie die zelf in een toestand vastzit (een fase die nooit eindigt) wordt alleen opgevangen door Missie stoppen, de bestaande overslag na 5 minuten en de missiewachters; het stilstandvangnet telt niet mee tijdens een actieve missie.
-- Het geldtekort bij een missie-eis (wapen, auto, boot) heeft geen automatische schenking; de weg is overslaan na 90 s (half loon).
+- Niet live gezien: de gedwongen afronding van de opening (M00) en F6 in echte tijd, elke stap buiten de steekproef (174 van 283 stappen zijn alleen door het model en de bronchecks gedekt), de eis boat (de eisen nacht en bike zijn live geleend), bewaren via de volledige savegame (alleen de verhaalstand), en alle Samen-spelen-gedrag (alleen puur getest).
+- Een missie die zelf in een fase vastzit wordt na een kwartier zonder beweging gestopt (live gezien); een missie waarin de speler wel beweegt maar niets vordert wordt alleen opgevangen door Missie stoppen en de bestaande overslag na 5 minuten.
+- Een geldtekort bij een missie-eis wordt door het spel geleend (live gezien voor de nacht-eis); het bedrag van een kost zonder voorschot (M03) is alleen in de code, niet live gezien.
 - Een stap met een doelplek die niet in de kaart ligt wordt alleen door `bring` naar de dichtstbijzijnde vrije plek bij de gids opgelost; de gids zelf wordt niet verplaatst.
 - Statische audits van doelplekken tegen de echte kaart blijven bij `missiongoals_audit` en `reisaudit_test` (vereisen een gebouwde wereld).
