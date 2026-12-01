@@ -34,6 +34,8 @@ const CSS = `
 @media (max-width: 1100px) and (min-width: 481px) { #hud .cw-panel { left: auto; right: var(--hud-edge, 46px); transform: none; top: calc(var(--hud-tr-bottom, 150px) + 8px); min-width: 0; width: min(460px, calc(100vw / var(--ui, 1) - 2 * var(--hud-edge, 46px))); } }
 @media (max-width: 480px) { #hud .cw-panel { top: 64px; } }
 html.touch-device #hud .cw-panel .cw-opt { min-height: 44px; box-sizing: border-box; }
+/* een telefoon liggend: rechts staan de actieknoppen, links de kaart en de rijknop; het paneel hangt in het midden erboven, zodat geen keuze achter een knop staat (01-12) */
+@media (max-height: 500px) and (min-width: 481px) { html.touch-device #hud .cw-panel { left: 50%; right: auto; transform: translateX(-50%); top: 62px; width: min(480px, calc(100vw - 340px)); } }
 /* Zomerse zeefdruk (ADR 0040): papier met inktrand en harde schaduw; de accentkleur blijft de dikke linkerrand. */
 #hud .cw-panel { color: var(--ds-c-ink-inkt); text-shadow: none; font-family: var(--ds-font-zeef-tekst); background: var(--ds-c-ink-papier);
   border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-left: 8px solid var(--cw-acc, var(--ds-c-ink-bord)); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }

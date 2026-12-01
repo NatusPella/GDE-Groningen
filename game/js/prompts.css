@@ -1,6 +1,7 @@
 #hud .hud-prompts {
   position: absolute;
   inset: 0;
+  z-index: 2; /* een hint hoort boven de plaatsnaamkaart (01-12) */
   overflow: hidden;
   transition: opacity 0.25s ease;
 }

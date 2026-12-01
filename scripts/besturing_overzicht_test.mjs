@@ -67,11 +67,11 @@ t('zoeken toont overal een lege-melding, niet alleen in het Toetsenoverzicht', (
 t('de wachtstand bij het opnieuw indelen houdt de actienaam in beeld', () => {
   const key = pm.slice(pm.indexOf('function startKeyRebind'), pm.indexOf('function startPadRebind'));
   assert.match(key, /actionWords\(canon\)/, 'de toetsenwachtstand noemt de actie');
-  assert.match(key, /Druk een toets…/, 'en zegt wat je moet doen');
+  assert.match(key, /Druk op een toets…/, 'en zegt wat je moet doen');
   assert.match(key, /class="nm"/, 'de naam staat in dezelfde regel als in de lijst');
   const pad = pm.slice(pm.indexOf('function startPadRebind'), pm.indexOf('function cancelRebind'));
   assert.match(pad, /slotUses\(slot\) \|\| PAD_SLOT_NAMES\[slot\]/, 'de knopwachtstand noemt de actie');
-  assert.match(pad, /Druk een knop…/, 'en zegt wat je moet doen');
+  assert.match(pad, /Druk op een knop…/, 'en zegt wat je moet doen');
 });
 
 t('de apparaatkeuze volgt dezelfde glyphs als de rest van het spel', () => {

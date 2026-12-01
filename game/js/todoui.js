@@ -12,6 +12,7 @@ import { getStoryView, getStorySteps, requestCredits, earlyCareerStatus, startEa
 import { EARLY_OFFERS } from './career_early.js';
 import { PARTS, WHY, partName } from './storyarc.js';
 import { getAchievementView, MEDALS } from './achievements.js';
+import { achFmt } from './menumodels.js'; // Nederlandse getallen (10.000, geen 10000) en eenheden (€, m, km/u)
 import { getGoal, clearGoal } from './goal.js';
 import { formatDistance } from './routing.js';
 import { richtingNaarDoel, kompasSvg } from './goal_compass.js';
@@ -305,7 +306,7 @@ function voortgangBlokHtml(extra) {
   } else blok = '<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3><p class="sp-hulp">Je voortgang verschijnt zodra het spel geladen is.</p></section>';
   const ach = nearlyThere().slice(0, 2);
   const bijna = ach.length
-    ? `<section><h3 class="ds-z-tussenkop">Bijna gehaald</h3><div class="sp-lijst">${ach.map((a) => `<button type="button" class="ds-z-rij" data-goto="prestaties"><span class="sp-ikoon">${plekIcoon('prestaties')}</span><span><span class="ds-z-rij__naam">${dualHtml(a.title)}</span></span><span class="ds-z-rij__waarde">${a.progress.cur} van ${a.progress.goal}</span></button>`).join('')}</div></section>`
+    ? `<section><h3 class="ds-z-tussenkop">Bijna gehaald</h3><div class="sp-lijst">${ach.map((a) => `<button type="button" class="ds-z-rij" data-goto="prestaties"><span class="sp-ikoon">${plekIcoon('prestaties')}</span><span><span class="ds-z-rij__naam">${dualHtml(a.title)}</span></span><span class="ds-z-rij__waarde">${achFmt(a.progress.cur, a.progress.unit)} van ${achFmt(a.progress.goal, a.progress.unit)}</span></button>`).join('')}</div></section>`
     : '';
   return `<div class="sp-kol">${blok}${bijna}</div>`;
 }
