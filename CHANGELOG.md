@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- HUD: de straatnaam linksonder wordt niet meer onderaan afgekapt (de staarten van g, p en y ontbraken).
+- Eerste rit: het doel van de eerste wandeling zegt nu "Ga naar de Vismarkt, rij met de Escapade", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
+
 ## [0.68.0] - 2026-11-30
 
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.
