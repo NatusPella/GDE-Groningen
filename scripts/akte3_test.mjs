@@ -31,7 +31,9 @@ const scenes = new Set(script.scenes.map((s) => s.id));
 const inProvince = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > -30000 && p.x < 48000 && p.y > -32000 && p.y < 14000;
 
 const act3 = STEPS.filter((s) => s.part === 'staart');
-ok(act3.map((s) => s.id).join() === 'M12,M15,L1,L2,J4,N9,h10-lamp,J6,h10-euroborg,h10-bestelling,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2', 'act 3 steps in order (volgorde van H7 tot en met H16: M12 en M15 vooraan, M13 en K3 na het Ontzet-voorspel, T3 en de kermis-tussenstap A2 achteraan)');
+// de verdiepingsstappen (dlx-, h9-, d10x-, h10x-, h13y-; verhaaldiepte sinds 0.67) komen tussen de vaste stappen: de volgorde van de rest is wat telt
+const DIEPTE = /^(dlx|h9y?|d10x|h10x|h13y)-/;
+ok(act3.map((s) => s.id).filter((id) => !DIEPTE.test(id)).join() === 'M12,M15,L1,L2,J4,N9,h10-lamp,J6,h10-euroborg,h10-bestelling,M13,K3,M14,J2,W2,h13-bankje,T3,M16,A2', 'act 3 steps in order (volgorde van H7 tot en met H16: M12 en M15 vooraan, M13 en K3 na het Ontzet-voorspel, T3 en de kermis-tussenstap A2 achteraan)');
 for (const s of act3.filter((q) => q.kind === 'mission' && q.built)) {
   const id = s.mission;
   ok(MISSION_IDS.includes(id), `${s.id}: ${id} is in MISSION_IDS`);
@@ -93,7 +95,7 @@ if (m15.built) {
   ok(gates.length === 5 && gates.every((g) => inProvince(g) && g.r > 20 && g.lo < g.hi), 'M15: five gates in the province');
   ok(gates[0].banner && d.stages[1].banner.length > 10, 'M15: the first gate hangs the banner');
   const strip = d.stages[0].strip;
-  ok(Math.hypot(gates[0].x - strip.x, gates[0].y - strip.y) < 600, 'M15: the banner pole stands at the end of the strip');
+  ok(Math.hypot(gates[0].x - strip.x, gates[0].y - strip.y) < strip.length, 'M15: the banner pole stands at the end of the strip');
   ok(d.stages[1].talk.ids[0] === 'M15.2', 'M15: the talk over the kermis from the script');
   // judging a pass: right height passes at once; too high/low/wide is told once the plane is past
   const g = { r: 40, lo: 14, hi: 48 };
