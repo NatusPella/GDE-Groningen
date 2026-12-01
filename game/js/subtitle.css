@@ -36,7 +36,7 @@
 }
 
 /* De plek per context: alleen tokens. De films hebben balken of een eigen kader. */
-#cine { --ds-sub-bottom: calc(var(--bar) * 0.5); --ds-sub-dy: 50%; --ds-sub-max: min(86vw, calc(820px * var(--ui, 1))); }
+#cine { --ds-sub-bottom: calc(var(--bar) * 0.5); --ds-sub-dy: 50%; --ds-sub-max: min(86vw, calc(960px * var(--ui, 1))); --ds-sub-size: clamp(calc(17px * var(--ui, 1)), 1.8vw, calc(26px * var(--ui, 1))); } /* de film las met max 20 px (1,8% van 1080p) kleiner dan de intro (23 px); hier kijkt de speler alleen */
 #intro-montage { --ds-sub-bottom: 2.5vh; --ds-sub-max: min(86vw, 860px); --ds-sub-size: clamp(17px, 1.7vw, 23px); }
 #trailer { --ds-sub-bottom: calc(var(--bar) + 3vh); --ds-sub-max: min(86vw, 1500px); --ds-sub-size: clamp(18px, 2.3vw, 60px); }
 
