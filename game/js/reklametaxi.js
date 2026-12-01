@@ -84,7 +84,7 @@ export function bordActie({ heeftBord = false, levendMesh = false, zelfdeMesh = 
 // --- wanneer en welke taxi ---------------------------------------------------------------------------------
 
 export const REKLAME_REGELS = {
-  eerstWacht: [60, 150],    // s speltijd tot de eerste reclametaxi
+  eerstWacht: [180, 300],   // s speltijd tot de eerste reclametaxi (UX 01-12: de eerste drie minuten blijven rustig, de ballon lag over het eerste doelbord)
   daarnaWacht: [150, 330],  // s tussen twee reclametaxi's
   duur: [35, 55],           // s dat de taxi omroept
   sloganEerst: 1.5,         // s na de start de eerste kreet

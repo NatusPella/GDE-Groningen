@@ -1709,6 +1709,7 @@ function currentObjective(world) {
 }
 
 const OBJ_HINT_TIME = 6;
+const OBJ_HINT_TIME_EERSTE = 16; // UX 01-12: het allereerste verhaaldoel na de opening houdt de lopen-regel langer: de speler komt net uit een film van drie minuten
 const STORY_AFSTAND_M = 300; // vanaf hier zegt de doelbalk van het verhaal hoe ver het nog is (audit speelbaarheid 23-11)
 const QUIET_AFTER = 9;
 const GOAL_HINTS = 3;
@@ -1747,10 +1748,11 @@ function updateMission(dt, world) {
   // toetsenregel anders helemaal binnen de opening en de speler zag nooit hoe hij loopt.
   else if (document.body.classList.contains('cine-hide-hud') || document.body.classList.contains('opening-wacht')) els.objAt = world.time;
   // a new objective first says how (the bijbaan's hint), then its counter
-  const sub = o.hint && world.time - els.objAt < OBJ_HINT_TIME ? o.hint : o.kind === 'story' ? storySubLine(o.sub, storyHints) : o.sub;
+  const hintTijd = o.kind === 'story' && storyHints <= 2 ? OBJ_HINT_TIME_EERSTE : OBJ_HINT_TIME;
+  const sub = o.hint && world.time - els.objAt < hintTijd ? o.hint : o.kind === 'story' ? storySubLine(o.sub, storyHints) : o.sub;
   // the route and the story speak for themselves after a moment: the card shrinks to the goal and the distance
-  els.mission.classList.toggle('obj-fresh', world.time - els.objAt < OBJ_HINT_TIME); // #985: de hulpregel alleen bij een nieuw doel
-  els.mission.classList.toggle('obj-quiet', (o.kind === 'story' || o.kind === 'goal' || o.kind === 'police') && world.time - els.objAt >= QUIET_AFTER);
+  els.mission.classList.toggle('obj-fresh', world.time - els.objAt < hintTijd); // #985: de hulpregel alleen bij een nieuw doel
+  els.mission.classList.toggle('obj-quiet', (o.kind === 'story' || o.kind === 'goal' || o.kind === 'police') && world.time - els.objAt >= Math.max(QUIET_AFTER, hintTijd + 2));
   if (els.missionLabel.textContent !== o.title) els.missionLabel.textContent = o.title;
   if (els.missionProgress.textContent !== sub) els.missionProgress.textContent = sub;
   const r = getActiveRoute();
