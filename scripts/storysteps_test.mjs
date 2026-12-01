@@ -82,8 +82,8 @@ ok(stepCards('niet-bestaand') === null, 'an unknown step has no cards');
 // --- the first hour
 const h = [1, 2, 3].flatMap((c) => stepsOfChapter(c));
 const first = stepsOfChapter(1);
-ok(first[0].id === 'M00' && first[1].id === 'h1-vismarkt' && /Us Mem Snacks/.test(first[1].fn), 'the first walk after the opening hints at the snack brand');
-ok(/Vrije standplaats/.test(first[1].fn), 'the first walk shows the free-pitch sign');
+ok(first[0].id === 'M00' && first[1].id === 'h1x-flat' && first[2].id === 'h1-vismarkt' && /Us Mem Snacks/.test(first[2].fn), 'the first walk after the opening hints at the snack brand');
+ok(/Vrije standplaats/.test(first[2].fn), 'the first walk shows the free-pitch sign');
 ok(first.some((x) => x.id === 'M01'), 'a first win in chapter 1');
 ok(first.some((x) => x.unlocks === 'klussen'), 'a first side job in chapter 1');
 ok(first.some((x) => x.area !== 'stad'), 'a first trip outside the city in chapter 1');

@@ -85,7 +85,7 @@ assert.ok(/gearUnits/.test(src('plane3d.js')) && /updatePlaneGear\(mesh, v, anim
   const { buildPlaneMesh } = await import('../game/js/plane3d.js');
   const kist = buildPlaneMesh({ model: { color: '#e9e4d3' } });
   assert.strictEqual(kist.userData.gearUnits.length, 6);
-  const wheelVisible = () => { let n = 0; kist.updateMatrixWorld(true); kist.traverse((o) => { if (o.geometry && o.geometry.type === 'CylinderGeometry') { let vis = true; for (let q = o; q; q = q.parent) if (q.visible === false) vis = false; if (vis) n++; } }); return n; };
+  const wheelVisible = () => { let n = 0; kist.updateMatrixWorld(true); kist.traverse((o) => { if (o.geometry && o.geometry.type === 'CylinderGeometry' && o.geometry.parameters.radiusTop === o.geometry.parameters.radiusBottom) { let vis = true; for (let q = o; q; q = q.parent) if (q.visible === false) vis = false; if (vis) n++; } }); return n; };
   updatePlaneGear(kist, { gear: true, speed: 0, onGround: true }, 1 / 60);
   assert.strictEqual(wheelVisible(), 3, 'uit: drie wielen zichtbaar (heel toestel)');
   for (let i = 0; i < 70; i++) updatePlaneGear(kist, { gear: false, speed: 50, onGround: false }, 1 / 60);

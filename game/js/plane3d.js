@@ -33,6 +33,16 @@ export function buildPlaneMesh(v) {
   // invisible. This band is 6 cm wider than the fuselage, so it shows as a red nose band.
   add(new THREE.BoxGeometry(1.5, 0.45, 1.36), accent, 2.5, 1.02, 0);
   add(new THREE.BoxGeometry(1.5, 0.6, 1.1), glass, 0.7, 2.2, 0);
+  // 1-12: van opzij was het toestel een platte plank (een rechthoek met een streepje vleugel, zie de trailer-bevindingen). Een
+  // taps toelopende staartromp, een donkere motorkap en zijramen geven de zijkant een silhouet.
+  const tailCone = new THREE.CylinderGeometry(0.25, 0.9, 1.5, 4, 1);
+  tailCone.rotateY(Math.PI / 4);
+  add(tailCone, body, -4.15, 1.45, 0, 0, 0, Math.PI / 2);
+  add(new THREE.CylinderGeometry(0.62, 0.7, 0.5, 10), dark, 3.55, 1.25, 0, 0, 0, Math.PI / 2);
+  for (const s of [1, -1]) {
+    add(new THREE.BoxGeometry(1.4, 0.3, 0.04), dark, 0.9, 1.9, s * 0.66);
+    add(new THREE.BoxGeometry(0.9, 0.26, 0.04), dark, -1.6, 1.9, s * 0.66);
+  }
   // #851: the wing was a plate straight through the canopy (wing y 1.94-2.06, canopy 1.90-2.50).
   // A high wing resting on the canopy keeps the Cessna-like look: bottom 2.51 is 1 cm above the
   // glass top, so the two no longer intersect anywhere.
