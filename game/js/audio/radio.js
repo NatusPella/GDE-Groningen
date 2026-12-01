@@ -16,6 +16,7 @@ import { createMusicWatch } from '../musicwatch.js';
 import * as speech from '../speech.js';
 import { tickCutMusic, cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { GMUSIC_VOLUME, musicBusGain } from '../sfx/volume.js';
+import { trackTrim, jingleTrim } from '../radiolevel.js';
 import { createGmusicPreloadWindow } from './gmusicpreload.js';
 
 import { devWarn } from '../devwarn.js';
@@ -77,6 +78,9 @@ const gmusicLog = []; // { id, at (minutes) } for a channel's minutes rule; this
 const switchFade = createSwitchFade();
 let switchOldEl = null;
 let channelStale = false;
+// a record that opens with dead air (manifest "start", seconds) begins where the music does
+const trackStart = (el) => (el && el.gmusicTrack && el.gmusicTrack.start) || 0;
+const setElTrim = (el, v) => { if (el && el.gmusicTrim && Number.isFinite(v)) el.gmusicTrim.gain.value = v; };
 const setElGain = (el, v) => { if (el && el.gmusicGain) el.gmusicGain.gain.value = v; };
 export function setRadioChannel(id) {
   if (!id || id === radioChannelId) return;
@@ -111,7 +115,7 @@ function switchChannelNow() {
   gmusicCurrentEl = el;
   gmusicAnnounceOnPlay = true;
   gmusicRetryAt = 0;
-  try { el.currentTime = 0; } catch (e) { /* not seekable yet */ devWarn('radio', e); }
+  try { el.currentTime = trackStart(el); } catch (e) { /* not seekable yet */ devWarn('radio', e); }
   if (fade) {
     switchOldEl = prev;
     setElGain(el, 0);
@@ -163,6 +167,7 @@ export async function loadGMusicManifest() {
       el.gmusicTitle = GMUSIC_TITLES[t.id] || raw; // keyed by file id, so no file name reads as a title
       if (!t.artist) t.artist = trackArtist(el.gmusicTitle);
       el.gmusicTrack = t;
+      setElTrim(el, trackTrim(t));
       return el;
     });
   } catch (e) {
@@ -295,9 +300,13 @@ function wireGmusicEl(el) {
     const node = ctx.createMediaElementSource(el);
     // een eigen gain per element: de crossfade bij een zenderwissel draait het oude nummer zacht uit en het nieuwe in
     const g = ctx.createGain();
-    node.connect(g);
+    // a trim per record or jingle (radiolevel.js): every record lands at the same loudness; set once the element knows what it plays
+    const trim = ctx.createGain();
+    node.connect(trim);
+    trim.connect(g);
     g.connect(musicBus);
     el.gmusicNode = node;
+    el.gmusicTrim = trim;
     el.gmusicGain = g;
   } catch (e) { /* geen graaf: dan speelt dit element gewoon zonder node */ }
   el.addEventListener('ended', onGmusicEnded);
@@ -316,6 +325,8 @@ function wireGmusicEl(el) {
 function discardGmusicEl(el) {
   if (!el || !el.gmusicNode) return;
   try { el.gmusicNode.disconnect(); } catch (e) { /* al los */ }
+  try { if (el.gmusicTrim) el.gmusicTrim.disconnect(); } catch (e) { /* al los */ devWarn('radio', e); }
+  el.gmusicTrim = null;
   try { if (el.gmusicGain) el.gmusicGain.disconnect(); } catch (e) { /* al los */ devWarn('radio', e); }
   el.gmusicNode = null;
   el.gmusicGain = null;
@@ -331,6 +342,7 @@ function makeJingleEl(key) {
   if (old && (old !== gmusicCurrentEl || old.error)) discardGmusicEl(old);
   const el = wireGmusicEl(new Audio(GMUSIC_JINGLES[key]));
   el.gmusicJingleKey = key;
+  setElTrim(el, jingleTrim(key));
   jingleEls[key] = el;
   return el;
 }
@@ -468,7 +480,7 @@ function advanceGmusicQueue() {
   gmusicCurrentEl = el;
   setElGain(el, 1);
   if (prevEl && prevEl !== el && !prevEl.paused) prevEl.pause();
-  try { el.currentTime = 0; } catch (e) { /* not seekable yet */ }
+  try { el.currentTime = trackStart(el); } catch (e) { /* not seekable yet */ }
   gmusicAnnounceOnPlay = true;
   armGmusicQueue();
   playGmusicCurrent();
@@ -493,6 +505,7 @@ function reviveGmusicEl(el) {
   fresh.gmusicTitle = el.gmusicTitle;
   fresh.gmusicJingleKey = el.gmusicJingleKey;
   fresh.gmusicTrack = el.gmusicTrack;
+  setElTrim(fresh, el.gmusicTrack ? trackTrim(el.gmusicTrack) : jingleTrim(el.gmusicJingleKey));
   const i = gmusicTracks.indexOf(el);
   if (i >= 0) gmusicTracks[i] = fresh;
   if (el.gmusicJingleKey && jingleEls[el.gmusicJingleKey] === el) jingleEls[el.gmusicJingleKey] = fresh;

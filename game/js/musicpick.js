@@ -50,6 +50,10 @@ export function normalizeTrack(entry) {
     weight: Number.isFinite(w) && w > 0 ? w : 1,
     artist: typeof e.artist === 'string' ? e.artist : '',
     nieuw: e.nieuw === true,
+    // measured loudness (LUFS) and true peak (dBFS) of the file, see radiolevel.js
+    lufs: Number.isFinite(e.lufs) ? e.lufs : NaN,
+    peak: Number.isFinite(e.peak) ? e.peak : NaN,
+    start: Number.isFinite(e.start) && e.start > 0 ? e.start : 0,
   };
 }
 
