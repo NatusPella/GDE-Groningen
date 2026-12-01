@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Menu: de versie onderaan zegt in de webversie en in opnamen niet meer ontwikkelbouw; alleen een eigen proefbouw doet dat nog.
+- Menu: Bijna gehaald op het Overzicht toont getallen in het Nederlands (10.000 in plaats van 10000) met de eenheid erbij. Toets wijzigen en de pannenkoek zeggen netjes druk op. In Verhaal en Activiteiten staat het vinkje van de gekozen rij niet meer over het label Nu of de afstand.
+
 ## [0.68.0] - 2026-11-30
 
 - Radio: Radio Noordkust heeft nu vier eigen kustnummers (Moi op de dijk, Windkracht zeven, Slik en zonnebril, Zomer op het wad: kustpop, pop-rock en tropical house over de wadwind) en leent niets meer van Tegenwind, Brugwachter wacht niet of Zon op de gracht. G-Music heeft er vier Moi Grunn-versies bij (stoere versie, zangversie, motief, trailerversie). Muziek die de eigenaar zelf maakte (zie docs/MUZIEK-FLOW-30-11.md); niet beluisterd door de bouwer. Samen spelen: muziek is lokaal per speler, geen hostrecht.
