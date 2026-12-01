@@ -1567,15 +1567,26 @@ function buildShots(w, film = false) {
   // C00.3: moving day. The proven moving-day shot with its own two lines, then a second shot with the competition, the tyre and the kicker
   const fMoveIn = { ...verhuis, ...base('c3-toren'), clock: 10.6 };
   const camMoveTammo = verhuis.cams[1][1], camMoveAnita = verhuis.cams[2][1];
+  // #1440: Tessa's regels over het geld kregen een camera vanuit haar looprichting: bij de garage stond daar alleen een pilaar en een kale donkere wand achter haar, en de
+  // Escapade (waar ze het over heeft) was niet te zien. Nu staat de camera bij de deur, iets hoger en breder, en kijkt over Tessa naar de auto aan de straat; geen kiezer
+  // maar een vaste plek ten opzichte van de deur (clearCam houdt hem uit gevels).
+  const carAt = { x: lobby.x + (kerb.x - lobby.x) * 0.85, y: lobby.y + (kerb.y - lobby.y) * 0.85 };
+  const camMoveWide = (fov0, fov1, h) => (u, t) => {
+    const out = lobby.angle, sd = lobby.angle - Math.PI / 2;
+    const pos = clearCam(map, P(lobby.x + Math.cos(out) * 0.9 + Math.cos(sd) * (2.4 - u * 0.5), lobby.y + Math.sin(out) * 0.9 + Math.sin(sd) * (2.4 - u * 0.5), h));
+    const mx = (ANITA_FRAME.ax * 2 + carAt.x) / 3, my = (ANITA_FRAME.ay * 2 + carAt.y) / 3;
+    return pose(pos, P(mx, my, 1.35), lerp(fov0, fov1, smooth(u)), t, 0.004);
+  };
+  const camMoveCar = camMoveWide(46, 42, 2.1);
   const fMoveMoney = {
     ...verhuis, ...base('c3-geld'), clock: 10.65, caption: undefined, stamp: undefined,
     tick(r, s, t, dt) { verhuis.tick(r, s, 99, dt); if (s.car) { s.car.roll = 0.05; s.car.pitch = -0.02; } },
     // the camera: Tessa, Tammo, Tessa, Tessa for the kicker, Tammo for the reaction after it (AAA30 regie: no cutaway to the tyre while she says it)
     cams: [
-      [0, camMoveAnita],
+      [0, camMoveCar],
       ['L1', camMoveTammo],
-      ['L2', camMoveAnita],
-      ['L3', camMoveAnita],
+      ['L2', camMoveCar],
+      ['L3', camMoveCar],
       ['L3E', camMoveTammo],
     ],
   };
