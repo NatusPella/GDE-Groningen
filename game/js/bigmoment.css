@@ -106,7 +106,7 @@ html.rustig-drukwerk .bm-ster:not(.aan) { background-color: var(--ds-c-ink-papie
 /* 23-11 (akte 1 op eindniveau, beelden M01-M06): zonder de donkere achtergrond van het oude scherm stonden de cijfers als lichtgrijze
    tekst los op de wereld, half onder de gele band ("Berend: nul krassen, zei ik..." viel weg achter de band). Onder de band, op een
    rij, elk cijfer op papier met inkt: leesbaar op elke achtergrond en nooit onder de kaart. */
-#cine .cine-banner.bm-vervangen .cb-col { top: auto; bottom: 15%; width: auto; max-width: 56%; } /* links, ruim weg van de overslaanhint rechtsonder */
+#cine .cine-banner.bm-vervangen .cb-col { top: auto; bottom: 11.5%; width: auto; max-width: 56%; } /* UX 01-12: bij een band van twee regels (M01) lag de bovenste chiprij half onder de gele band */ /* links, ruim weg van de overslaanhint rechtsonder */
 #cine .cine-banner.bm-vervangen .cb-stats { flex-direction: row; flex-wrap: wrap; gap: 10px 14px; }
 #cine .cine-banner.bm-vervangen .cb-stats div { padding: 8px 18px; gap: 12px; background: var(--ds-c-ink-papier); color: var(--ds-c-ink-inkt); border: 2px solid var(--ds-c-ink-inkt); border-radius: 6px; box-shadow: var(--ds-schaduw-hard); }
 #cine .cine-banner.bm-vervangen .cb-stats span { max-width: none; font-size: 20px; color: var(--ds-c-inkt-zacht); }

@@ -140,7 +140,7 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       label: 'Nul krassen, vijftienhonderd punten',
       triggerRadius: 6,
       intro: ['Je hebt uiterlijk morgen honderdvijftig euro nodig voor het werkbewijs bij Het Loket. Een streamer betaalt honderdvijftig voor stunts. Berend Bos betaalt vijftig voor zijn bakkie.', 'Doel: haal vijftienhonderd stuntpunten op de Grote Markt. Parasols en kliko\'s geven punten; krassen kosten je geld. Breng het bakkie daarna heel naar het Boterdiep.'],
-      outro: 'Honderdvijftig op de pas, vijftig van Berend. Nieuw doel: morgenochtend pinnen en het werkbewijs halen bij Het Loket.',
+      outro: 'Honderdvijftig op de pas, vijftig van Berend. Nieuw doel: Berend wil het bakkie nog een keer, op de Vismarkt.',
       timeLimit: 420, // stunt (ca. 2 tot 4 minuten, zie stuntscore.js) en daarna de rit naar het Boterdiep (ca. 1,5 minuut)
       timeUp: 'tijd op. Jelmers chat is al naar een kattenfilmpje en Berend wacht nog',
       vehicleFail: { gone: 'Berends bakkie is foetsie', wrecked: 'Berends bakkie is afgeschreven. Hij telde nul krassen, nu telt hij niks meer', left: 'je liet Berends bakkie staan. Hij telde nul krassen, geen parkeerbonnen' },
