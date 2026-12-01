@@ -314,6 +314,8 @@ Object.assign(SPECS, SPECS_AKTE2);
     shotFix: [
       { t: 'L4', shot: 'cut', at: [1.2, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
       { t: 'L7', shot: 'cut', at: [1.6, -1.8, 1.6], look: 'loketbediende@1.55', fov: 26 },
+      // CS-R04: de eerste regel is lang en de ondertitel is groter (1-12); Tessa verder weg en breder, dan staat haar onderlijf boven de ondertitel
+      { t: 'L0+3.33', shot: 'ots', from: 'tammo', target: 'tessa', dist: 3.4, side: -1, fov: 46 },
     ],
     // R-13: de loketbediende krijgt een naamkaart (#1138)
     fx: [{ t: 1.0, fx: 'naam', text: 'Loketbediende, Loket C', dur: 2.6 }],
@@ -352,7 +354,7 @@ Object.assign(SPECS, SPECS_AKTE2);
     ],
     shots: [{ on: 1, shot: 'cut', at: [-1.2, 1.4, 1.6], look: 'loketbediende@1.5', fov: 40 }, { on: 'Nummer 4117', shot: 'cut', at: [-0.4, -1.6, 1.7], look: 'mid:scherm,loketbediende@1.6', fov: 46 }],
     cuts: [{ on: 9, tpl: 'closeGezicht', target: 'tammo', hold: 1.5 }],
-    wide: { from: [-3.6, 3.0, 3.0], to: [-1.8, 2.4, 2.5], look: 'mid:tessa,loketbediende@1.2', fov: 52, until: 1 },
+    wide: { from: [-3.6, 3.0, 3.0], to: [-2.4, 2.7, 2.8], look: 'mid:tessa,loketbediende@1.2', fov: 52, until: 1 },
   };
 
   SPECS['M03.outro'] = {
