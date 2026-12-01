@@ -1679,7 +1679,7 @@ function softlockTick(dt, w, step, opt = {}) {
   const busy = !!w.paused || !!w.uiPaused || narrative || activity || isShopOpen() || playerBusy(w, MISSION_BUSY).busy;
   const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity });
   if (!r.fire) return;
-  if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8); return; }
+  if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8, { kind: 'tip', key: 'softlock-hint' }); return; }
   if (r.fire === 'unblock-narrative') {
     // een missie die zelf vastzit (een fase die nooit eindigt): stoppen, geen mislukking; opnieuw beginnen kan via de startmarker
     if (isMissionActive() && cancelActiveMission(w)) w.addMessage(SOFTLOCK_TEXT.missionStopped, 8);
@@ -1695,11 +1695,11 @@ function softlockTick(dt, w, step, opt = {}) {
   });
   for (const a of acts) {
     if (a === 'bring' || a === 'rescue-goal') { if (storyRescue()) w.addMessage(SOFTLOCK_TEXT.bring, 4); }
-    else if (a === 'offer-skip') { rt.skipForced = true; rt.skipUntil = w.time + SKIP_OFFER_S; w.addMessage(SOFTLOCK_TEXT.skip, 8); }
+    else if (a === 'offer-skip') { rt.skipForced = true; rt.skipUntil = w.time + SKIP_OFFER_S; w.addMessage(SOFTLOCK_TEXT.skip, 8, { kind: 'tip', key: 'softlock-skip' }); }
     else if (a === 'lend') lendGate(step);
     else if (a === 'force') forceFinish(step);
     else if (a === 'unblock') releaseAllPlay(w);
-    else w.addMessage(SOFTLOCK_TEXT.hint, 8);
+    else w.addMessage(SOFTLOCK_TEXT.hint, 8, { kind: 'tip', key: 'softlock-hint' });
   }
 }
 

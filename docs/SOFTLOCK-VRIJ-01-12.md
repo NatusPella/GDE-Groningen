@@ -62,6 +62,23 @@ Harnas: `scripts/qa/softlock_live.sh <wereld> <naam> '<opts>'` (stagen met een g
 - Gevonden bij het live testen: een doel dat in een gebouw ligt (alle herkenningspunten en veel reisdoelen) werd bij elke ingreep opnieuw "hersteld" en kwam nooit bij overslaan. 15 van 109 stappen bleven zo hangen. Opgelost: het herstel loopt een keer, daarna overslaan of gedwongen; nu ook in de pure test (`rescued`).
 - Scenario's: een film die nooit eindigt wordt weggehaald; "Missie stoppen" werkt in een lopende missie, ook met een film erbovenop; een missie waarin je een kwartier stilstaat wordt gestopt met de melding; doodgaan midden in een stap laat de stap staan; "Breng me bij het doel" werkt 4 km weg en met geld op 0 (6 m van het doel); "Zet me vrij" haalt een lopende minigame weg; bewaren en laden midden in een bijbaanstap houdt dezelfde stap en het vangnet brengt de speler (6 m) bij het doel; de eis "nacht" bij M06 wordt overdag door het spel geleend (geen overslag).
 
+## Volledige livesweep (01-12, tweede ronde)
+
+`scripts/qa/softlock_sweep.sh` loopt alle 283 stappen in batches van 50 (een slot tegelijk, gedeelde gebouwde wereld) en daarna de scenario's; `scripts/qa/softlock_samenvatting.mjs` voegt de batches samen.
+
+| | Aantal | Welke |
+|---|---|---|
+| live ok in de sweep | 281 | alle behalve E en F6 |
+| live ok in een aparte run (noSkip in echte tijd) | M00, F6, E, h16-oudwoude | de scene eindigt echt (watchdog haalt de film weg of de stap rondt zichzelf af); E bereikt via het afscheid |
+| alleen model | 0 | |
+| open | 4 | M26, F3, F4, M27: slaagden in de sweep, maar faalden in een herhaling van batch 262 tot 283 (de stilstandsteller telde niet op); oorzaak niet uitgezocht, de diagnoserun werd stopgezet |
+
+Scenario's in de sweep: film-hangt, missie-stoppen, missie-fase-vast, doodgaan, knop-bring, zet-me-vrij, bewaar-laad, m03-kost (geld 175 na de voorschot), savegame-vol (volledige saveGame en loadLatestSave: dezelfde stap, geld terug, vangnet werkt daarna), beeld-knop (de knop in het menu echt aangeklikt: van 2994 m naar 6 m), geldtekort-eis ok. Eisen lenen (wapen, fiets, racecar, incognito, boot, nacht) ok in een herhaling; de eis car wordt door geen missie gevraagd en is uit de test gehaald. De eis boot is live geleend.
+
+Beeld: het menu toont onder Overzicht "Vastgelopen? Naar huis, Zet me vrij, Breng me bij het doel". De hint-melding stond in de screenshot niet in beeld (een andere melding bezette de wachtrij); ze is daarna als tip met eigen sleutel verstuurd en niet opnieuw bekeken.
+
+Harnasles: een speler 3 km weg in de leegte zetten laat hem vallen en safety.js zet hem terug; de simulatie moet synchroon met het wegzetten lopen (zo staat het nu in tester_softlock.page.js).
+
 ## Niet gedekt (eerlijk)
 
 - Niet live gezien: de gedwongen afronding van de opening (M00) en F6 in echte tijd, elke stap buiten de steekproef (174 van 283 stappen zijn alleen door het model en de bronchecks gedekt), de eis boat (de eisen nacht en bike zijn live geleend), bewaren via de volledige savegame (alleen de verhaalstand), en alle Samen-spelen-gedrag (alleen puur getest).
