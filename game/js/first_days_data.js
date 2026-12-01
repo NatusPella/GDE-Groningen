@@ -29,7 +29,7 @@ const ENTRIES = [
   // ---- H1 Verhuisdag
   { id: 'h1x-flat', slot: 'h1Flat', ch: 1, area: 'stad', part: 'kop', titel: 'De flat is nog kaal', doel: 'Ga naar de flat in Paddepoel',
     goal: reis('de flat in Paddepoel', FLAT_AT, 250, 'h1x-flat'), scene: true, lead: ['A', 'We staan met de laatste dozen voor ons portiek. De flat is nog kaal: ga mee naar boven, dan richten we hem in.'],
-    plan: ['Loop terug naar de flat en richt hem samen in.', 'Een matras, drie dozen, de pot mosterd van Oma en het kaartje van de Kiezelweek: de flat begint kaal.', null, 'De flat is kaal; het kaartje van de Kiezelweek en de mosterd van Oma hangen of staan er al.'], anker: ['M00', 0.6] },
+    plan: ['Loop terug naar de flat en richt hem samen in.', 'Een matras, drie dozen, de pot mosterd van Oma en het kaartje van de Kiezelweek: de flat begint kaal.', null, 'De flat is kaal; het kaartje van de Kiezelweek en de mosterd van Oma hangen of staan er al.'], anker: ['M00', 0.4] },
   { id: 'h1x-bakkie', slot: 'h1Bakkie', ch: 1, area: 'stad', part: 'kop', titel: 'De tweede ronde van het bakkie', doel: 'Ga naar Berend op de Vismarkt',
     goal: reis('de Vismarkt', VISMARKT, 200, 'h1x-bakkie'), scene: true, lead: ['T', 'Berend belde: hij wil dat we het bakkie nog een keer rijden, zonder stopwatch. Hij staat op de Vismarkt.'],
     plan: ['Ga naar Berend op de Vismarkt.', 'De tegenhanger van de bakkiestunt: dezelfde auto, maar zonder klok; Berend wil zien hoe ze met lading rijden.', null, 'Berend vertrouwt hen zijn bakkie toe.'], anker: ['M01', 0.5] },

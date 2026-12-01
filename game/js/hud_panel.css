@@ -234,7 +234,8 @@ body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex !imp
 #hud .hud-location { translate: 0 var(--hud-loc-y, 0px); transition: translate 0.2s ease-out; }
 html.rustig-drukwerk #hud .hud-location, html.reduce-motion #hud .hud-location { transition: none; }
 @media (prefers-reduced-motion: reduce) { #hud .hud-location { transition: none; } }
-#hud .hud-street { font-size: 28px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* overflow: hidden knipt bij line-height 1 de staarten van g, p en y af (3 px, gemeten door de proefspeler); de ruimte eronder houdt ze heel */
+#hud .hud-street { font-size: 28px; line-height: 1; padding-bottom: 4px; margin-bottom: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #hud .hud-district { font-size: max(17px, var(--hud-min)); color: var(--ds-c-licht-groen); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #hud .hud-street:empty { display: none; }
 #hud .hud-loc-ic { display: none; }
