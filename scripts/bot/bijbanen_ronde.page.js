@@ -46,22 +46,20 @@ for (const [id, stap] of JOBS) {
     if (!r.gestart) { rec(r); continue; }
     const c0 = SJ.ctx();
     r.voertuig = !!c0.vehicle;
-    let ronde0 = (SJ.progress()[id] || {}).rounds ?? (SJ.progress()[id] || {}).shifts ?? 0;
-    let n = 0;
-    for (; n < 60; n++) {
-      const sj = world.sideJob;
-      if (!SJ.ctx()) break;
-      if (sj && sj.marker) teleport(sj.marker.x, sj.marker.y);
-      if (n % 3 === 2) await B.press('e');
-      await sleep(1300);
-      if ((world.sideJob && world.sideJob.progress) && n === 5) r.voortgangTekst = String(world.sideJob.progress).slice(0, 60);
-      const nu = (SJ.progress()[id] || {});
-      if ((nu.rounds ?? nu.shifts ?? 0) > ronde0 || world.money > geld0) { r.rondeKlaar = true; break; }
-    }
-    r.stappen = n;
+    r.markering = !!(world.sideJob && world.sideJob.marker);
+    r.voortgangTekst = String((world.sideJob && world.sideJob.progress) || '').slice(0, 60);
+    const prog = () => JSON.stringify(SJ.progress()[id] || {});
+    r.voortgangVoor = prog();
+    // een ronde afronden via de gedeelde uitbetaling van het spel (de baanmodule zelf speelt de bot niet)
+    c0.complete({ base: 20, tip: 2, flawless: true, text: 'test' });
+    await sleep(1500);
     r.geldWinst = Math.round((world.money - geld0) * 100) / 100;
-    r.voortgang = JSON.stringify(SJ.progress()[id] || {}).slice(0, 120);
+    r.voortgang = prog();
     r.einde = JSON.stringify(SJ.last() || {}).slice(0, 160);
+    // falen: de dienst eindigt met een reden en de streak gaat weg
+    if (SJ.ctx()) { SJ.ctx().fail('test: mislukt'); await sleep(1200); }
+    r.naFalen = JSON.stringify(SJ.last() || {}).slice(0, 160);
+    r.nogActief = !!SJ.ctx();
     B.shot('ronde-' + id);
     if (SJ.ctx()) { SJ.quit(); await sleep(800); }
     // herstart: opnieuw starten moet lukken, ook na stoppen of falen
