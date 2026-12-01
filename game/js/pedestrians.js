@@ -45,6 +45,13 @@ import { buildingAt } from './tileplace.js';
 import { groupSpot, crowdPedCap } from './evenementenlive.js';
 import { centreOf } from './evenementen.js';
 import { noteWantedWhy, theftWhyKind, noteWitnessHint, witnessCallStands } from './wantedwhy.js';
+import { getActiveRace, isMissionCompleted, missionIndexById } from './missionquery.js';
+
+// 3-12 (#1451): een rekfiets die je als beginner pakt (voor de Kei-race gehaald is) of tijdens een fietsrace is geen diefstal: geen getuige-ster, en dus geen
+// 'opgepakt' midden in M05. Een fiets met bestuurder (carjack) blijft een misdrijf.
+export function bikeTheftWaived(v, { race = null, keiDone = false, hadDriver = false } = {}) {
+  return !!v && !!v.isBike && !hadDriver && (!!race || !keiDone);
+}
 import { isMissieVoertuig } from './missievoertuig.js';
 import { takeRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
@@ -417,7 +424,7 @@ function gatherEvents(world) {
     // (vangnet: ook een wagen bij de missiemarker zonder bestuurder, zie missievoertuig.js)
     const hadDriver = !!v.carjacked || world.time - (aiDrivenAt.get(v) ?? -Infinity) < 1.5 || seatedOf(v).driver === 'waiting';
     if (!ownedVehicles.has(v) && !isMissieVoertuig(world, v, hadDriver)) {
-      events.push({ kind: 'theft', x: v.x, y: v.y, r: 30, crime: hadDriver || !v.petty, vehicle: v, hadDriver });
+      events.push({ kind: 'theft', x: v.x, y: v.y, r: 30, crime: hadDriver || (!v.petty && !bikeTheftWaived(v, { race: getActiveRace(), keiDone: isMissionCompleted(missionIndexById('kei')), hadDriver })), vehicle: v, hadDriver });
     }
     ownedVehicles.add(v);
   }
