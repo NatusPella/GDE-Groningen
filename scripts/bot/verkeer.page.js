@@ -8,6 +8,8 @@ if (!B) return JSON.stringify({ result: 'FOUT', reason: 'window.__bot ontbreekt'
 const world = B.world, player = B.player;
 world.devInvuln = false;
 const out = {};
+const BH = await imp('buildinghit'), UT = await imp('util');
+const T = () => B.time();
 const feel = (wat, data) => { out[wat] = data; B.log('feel', { wat, ...data }); };
 const r1 = (v) => Math.round(v * 10) / 10;
 for (let i = 0; i < 120; i++) { const s = B.status(); if (s.blocking.pauseMenu) await B.press('escape'); else if (s.blocking.cinematic || s.blocking.banner) { B.down(' '); await sleep(1300); B.up(' '); } else if (i > 6 && !s.blocking.loading && !s.blocking.talk) break; await sleep(250); }
@@ -22,13 +24,23 @@ try {
     for (let i = 0; i < 60 && !player.inVehicle; i++) await sleep(50);
     if (player.inVehicle) {
       const v = player.inVehicle; const hp0 = v.health, ph0 = world.health ?? player.health;
-      const t0 = performance.now(); let hit = null, stopped = null;
+      // een droge richting met een gebouw voor je (geen water: het kanaal slokte de auto in eerdere proeven)
+      let best = null;
+      for (let k = 0; k < 36; k++) {
+        const a = k * Math.PI / 18; let wet = false, hit = null;
+        for (let d = 6; d <= 90 && !wet && hit == null; d += 1) { const x = v.x + Math.cos(a) * d, y = v.y + Math.sin(a) * d; if (UT.isInWater(world.map, x, y)) wet = true; else if (BH.insideBuilding(world.map, x, y)) hit = d; }
+        if (!wet && hit != null && hit >= 35 && (!best || hit > best.hit)) best = { a, hit };
+      }
+      feel('botsing-richting', { gekozen: !!best, afstandTotGebouw: best ? best.hit : null });
+      if (best) v.angle = best.a;
+      await sleep(500);
+      const t0 = T(); let hit = null, stopped = null;
       B.down('w');
-      let last = { x: v.x, y: v.y };
+      let last = { x: v.x, y: v.y }, vmax = 0;
       for (let i = 0; i < 100; i++) {
-        await sleep(100);
-        if (hit == null && v.health < hp0 - 1) { hit = r1((performance.now() - t0) / 1000); B.shot('verkeer-botsing-1'); }
-        if (hit != null && Math.abs(v.speed) < 0.5) { stopped = r1((performance.now() - t0) / 1000); break; }
+        await sleep(100); vmax = Math.max(vmax, Math.abs(v.speed));
+        if (hit == null && v.health < hp0 - 1) { feel('botsing-snelheid', { kmh: r1(vmax * 3.6) }); hit = r1(T() - t0); B.shot('verkeer-botsing-1'); }
+        if (hit != null && Math.abs(v.speed) < 0.5) { stopped = r1(T() - t0); break; }
       }
       B.up('w');
       await sleep(600);
@@ -48,13 +60,13 @@ try {
   const n0 = pol().length;
   CR.reportCrime(world, 'copBump', { seen: true });
   CR.reportCrime(world, 'copBump', { seen: true });
-  const t0 = performance.now(); let eerste = null, dichtbij = null; const rows = [];
+  const t0 = T(); let eerste = null, dichtbij = null; const rows = [];
   for (let i = 0; i < 160; i++) {
     await sleep(250);
     const p = pol(); const d = p.length ? Math.min(...p.map(afst)) : null;
-    if (eerste == null && p.some((v) => v.chasing || v.pursuit || v.chase)) eerste = r1((performance.now() - t0) / 1000);
-    if (dichtbij == null && d != null && d < 25) { dichtbij = r1((performance.now() - t0) / 1000); B.shot('verkeer-politie-dichtbij'); }
-    if (i % 20 === 0) rows.push({ t: r1((performance.now() - t0) / 1000), wanted: world.wanted, politie: p.length, dichtst: d == null ? null : Math.round(d) });
+    if (eerste == null && p.some((v) => v.chasing || v.pursuit || v.chase)) eerste = r1(T() - t0);
+    if (dichtbij == null && d != null && d < 25) { dichtbij = r1(T() - t0); B.shot('verkeer-politie-dichtbij'); }
+    if (i % 20 === 0) rows.push({ t: r1(T() - t0), wanted: world.wanted, politie: p.length, dichtst: d == null ? null : Math.round(d) });
   }
   B.shot('verkeer-politie-na40s');
   feel('politie', { wanted: world.wanted, voor: n0, eersteAchtervolgingS: eerste, binnen25mS: dichtbij, rows });

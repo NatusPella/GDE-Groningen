@@ -14,6 +14,7 @@ world.devInvuln = true;
 const out = {};
 const feel = (wat, data) => { out[wat] = data; B.log('feel', { wat, ...data }); };
 const shot = (n) => B.shot('feel-' + n);
+const nowMs = () => B.time() * 1000; // speltijd: op een belaste machine loopt het spel trager dan de klok (1-12: 0,6x), wandkloktijd gaf 6,5 s voor 0-50
 const r2 = (v) => Math.round(v * 100) / 100;
 
 async function settle() {
@@ -30,10 +31,10 @@ const camPos = () => { const c = S3.getCamera(); return c ? { x: c.position.x, y
 // distance camera to the player's head (camera x, z are world x and y)
 const camDist = () => { const c = camPos(); if (!c) return null; return Math.hypot(c.x - player.x, c.z - player.y, c.y - ((player.gz || 0) + 1.6)); };
 async function sample(ms, every = 100) {
-  const rows = []; const t0 = performance.now();
-  while (performance.now() - t0 < ms) {
+  const rows = []; const t0 = nowMs();
+  while (nowMs() - t0 < ms) {
     const sp = player.inVehicle ? Math.abs(player.inVehicle.speed || 0) : Math.hypot(player.vx || 0, player.vy || 0);
-    rows.push({ t: r2((performance.now() - t0) / 1000), x: r2(player.x), y: r2(player.y), z: r2(player.z || 0), sp: r2(sp), cam: r2(camDist() || 0) });
+    rows.push({ t: r2((nowMs() - t0) / 1000), x: r2(player.x), y: r2(player.y), z: r2(player.z || 0), sp: r2(sp), cam: r2(camDist() || 0) });
     await sleep(every);
   }
   return rows;
@@ -73,14 +74,14 @@ try {
   const car = (world.vehicles || []).find((v) => v.isHeroCar && !v.wrecked);
   if (!car) feel('auto', { gevonden: false });
   else {
-    const t0 = performance.now();
+    const t0 = nowMs();
     player.x = car.x + Math.cos(car.angle + Math.PI / 2) * 2.2; player.y = car.y + Math.sin(car.angle + Math.PI / 2) * 2.2;
     player.vx = player.vy = 0;
     await sleep(900);
     shot('10-naast-auto');
     await B.press('e', 120);
     for (let i = 0; i < 60 && !player.inVehicle; i++) await sleep(50);
-    const tin = player.inVehicle ? (performance.now() - t0) / 1000 - 0.9 : null;
+    const tin = player.inVehicle ? (nowMs() - t0) / 1000 - 0.9 : null;
     await sleep(900);
     shot('11-ingestapt');
     feel('instappen', { gelukt: !!player.inVehicle, hero: player.inVehicle === car, seconden: tin == null ? null : r2(tin) });
@@ -113,11 +114,11 @@ try {
       B.up('w');
       shot('15-botsing');
       feel('botsing', { gezondheidVoor: hp0, gezondheidNa: v.health, afstand: r2(Math.hypot(player.x - crash[0].x, player.y - crash[0].y)), eindSp: crash[crash.length - 1].sp, camMin: min(crash, 'cam') });
-      const tOut = performance.now();
+      const tOut = nowMs();
       for (let i = 0; i < 30 && player.inVehicle; i++) { await B.press('e', 100); await sleep(200); }
       await sleep(600);
       shot('16-uitgestapt');
-      feel('uitstappen', { gelukt: !player.inVehicle, seconden: r2((performance.now() - tOut) / 1000) });
+      feel('uitstappen', { gelukt: !player.inVehicle, seconden: r2((nowMs() - tOut) / 1000) });
     }
   }
 } catch (e) { feel('auto-fout', { msg: String(e && e.message || e).slice(0, 200) }); }
