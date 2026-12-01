@@ -180,6 +180,7 @@ export const SPECS_AKTE2 = {};
     kratten3: { kind: 'krat', at: [5.4, -3.55, 0.45], face: 0 },
   };
   SPECS_AKTE2['M09.intro'] = {
+    coverage: 'ots', // ux-c 1-12: Tessa's regels zaten achter Geesjes rug en een paal; de spreker van voren over de schouder van de ander
     cast: { geesje: { key: 'geesje', at: [2.7, 0.4], face: 185, anim: 'idle', gest: ['talk', 'hips', 'point', 'shrug'] } },
     props: { trekker: { kind: 'trekker', at: [8.4, 4.4, 0], face: 205 }, ...kratten },
     open: [{ actor: 'geesje', face: 'actor:tessa' }, { actor: 'tammo', face: 'prop:trekker' }],
