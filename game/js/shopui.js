@@ -1,4 +1,5 @@
 import { icoon } from './icons.js';
+import { toonUitgesteld } from './eerstekeer.js';
 import { saveGame } from './savehook.js';
 import { keyTextHtml, plainKeyText, hintCapHtml } from './keycap.js';
 import { navIndex, rijCijfer } from './listnav.js';
@@ -143,6 +144,7 @@ export function closeShopMenu({ save = true } = {}) {
   document.body.classList.remove('shop-open');
   if (world && world.input) world.input.reset();
   if (save && bought && world) saveGame(world);
+  toonUitgesteld(world); // UX 01-12: de eerste-keer-melding van deze winkel, nu de HUD weer zichtbaar is
   if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
 }
 

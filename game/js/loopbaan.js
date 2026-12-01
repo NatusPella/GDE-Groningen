@@ -273,7 +273,7 @@ export function kaartVoorVak(vak) {
   const info = BY_ID.get(vak);
   const start = startVan(vak);
   if (!info || !start) return null;
-  return { vak, titel: `Loopbaan in zicht: ${info.naam}`, tekst: `Eerste klus: ${start.klus} · ${start.plek}` };
+  return { vak, titel: `Loopbaan in zicht: ${info.naam}`, tekst: `Eerste klus: ${start.klus}${start.plek && !/^Bij de klus$/i.test(start.plek) ? ` · ${start.plek}` : ''}` }; // UX 01-12: 'Bij de klus' was geen plek en hing los achter de zin
 }
 export const kaartGezien = (profiel, vak) => !!(profiel && Array.isArray(profiel.kaarten) && profiel.kaarten.includes(vak));
 export function markeerKaart(profiel, vak) {

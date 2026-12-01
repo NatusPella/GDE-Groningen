@@ -29,6 +29,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Afvoer na een arrestatie of opname: de omgeving van het bureau of ziekenhuis wordt al tijdens de rit ingeladen, zodat je niet meer op een kale vlakte aankomt. Samen spelen: lokaal per speler.
 
+- Eerste keer: de allereerste keer in een winkelsoort (pashokje, kapper, garage, supermarkt, snack, fietsen) en bij je eerste aankoop komt een korte, grappige tip, zodra je de winkel verlaat (de winkelkaart dekte de meldingen af). Daarna blijft het stil. Samen spelen: lokaal per speler, geen nieuwe stem of geluid.
+- Loopbaankaartje "Klussen" eindigde op een los "Bij de klus"; dat staat er niet meer. De naam van het voertuig (rechtsonder) wijkt voor een bericht van de telefoon in plaats van erover te liggen. Samen spelen: alleen weergave.
 - Opening: bij Tessa's regels over het geld staat de camera nu bij de deur en kijkt over haar heen naar de Escapade aan de straat; eerst zag je alleen een garagepilaar en een kale donkere wand. Samen spelen: de opening is van de wereld, verder niets nieuw.
 - Eindkaart van M01: het nieuwe doel zegt nu "Berend wil het bakkie nog een keer, op de Vismarkt" (het sprak nog over het Loket, terwijl de volgende stap Berend is); de rij chips (tijd, verwondingen) ligt niet meer half onder de gele band. Samen spelen: de kaart is per speler lokaal.
 - Cutscenes: de ondertitel is groter en breder (tot 26 px in plaats van 20 px, zoals de openingsmontage al was), zodat lange regels op 1080p goed leesbaar zijn. Samen spelen: lokaal per speler, alleen beeld.

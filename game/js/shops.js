@@ -1,4 +1,5 @@
 import { gridItems } from './spatialgrid.js';
+import { meldEersteKeer, eersteKeerVoorWinkel, apparaatOpslag } from './eerstekeer.js';
 import { phosphorInBox, PH_SHOP } from './mapglyphs.js';
 import { KEYS } from './storagekeys.js';
 import { loadTuning, tuningEffects, sanitizeTuning, tuningKind } from './tuningplan.js';
@@ -707,7 +708,7 @@ export function tryShopInteract(world) {
     if ((g || ws) && world.coopRole === 'client') { input.consume('r'); world.addMessage(MELDING_WINKEL(ws ? ws.name : 'Spuit & Klaar'), 3.5); return true; } // samen spelen (#291): voertuigen en tuning alleen in je eigen spel
     if (g || ws) {
       input.consume('r');
-      if (ws) { shopVisits[ws.type] = (shopVisits[ws.type] || 0) + 1; prepareStoryShop(); }
+      if (ws) { noteerBezoek(world, ws.type); prepareStoryShop(); }
       openShopMenu(world, g ? paintShop(world) : shopMenu(world, ws, ws.type === 'boot'));
       return true;
     }
@@ -722,7 +723,7 @@ export function tryShopInteract(world) {
     world.addMessage(`${s.name} gooit de deur op slot. Eerst de politie kwijt!`, 3);
     return true;
   }
-  shopVisits[s.type] = (shopVisits[s.type] || 0) + 1;
+  noteerBezoek(world, s.type);
   prepareStoryShop();
   if (world.audioEvents && world.audioEvents.length < 64) world.audioEvents.push({ kind: 'fx', name: 'shop_bell', x: s.x, y: s.y });
   openShopMenu(world, shopMenu(world, s));
@@ -739,11 +740,16 @@ export function shopInBuilding(b) {
   }
   return null;
 }
+// UX 01-12: een bezoek telt en de allereerste keer per winkelsoort krijgt een kort grapje (eerstekeer.js)
+function noteerBezoek(world, type) {
+  shopVisits[type] = (shopVisits[type] || 0) + 1;
+  meldEersteKeer(world, eersteKeerVoorWinkel(type), apparaatOpslag, true);
+}
 export function openShopFromInterior(world, s) {
   if (!world || !s || isShopOpen() || isCinematicActive()) return false;
   if (world.coopRole === 'client' && !winkelMagVoorGast(s.type)) { world.addMessage(MELDING_WINKEL(s.name), 3.5); return true; }
   if (policeWatching(world)) { world.addMessage(`${s.name} gooit de deur op slot. Eerst de politie kwijt!`, 3); return true; }
-  shopVisits[s.type] = (shopVisits[s.type] || 0) + 1;
+  noteerBezoek(world, s.type);
   prepareStoryShop();
   openShopMenu(world, shopMenu(world, s));
   return true;
@@ -756,6 +762,7 @@ function pay(world, price) {
   if (world.money < price) return false;
   noteMoney('Winkels');
   world.money -= price;
+  if (price > 0) meldEersteKeer(world, 'eerste-koop', apparaatOpslag, true);
   sfxEvent(world, 'shop_buy_coins');   // SFX ronde 5: munten op de toonbank, naast de kassa van de UI
   world.kassaKlik = true;   // sfx/ui.js: een aankoop klinkt als een kassa, geen muntjes (SFX-GAPS)
   recordStat(world, 'purchases');
@@ -2161,7 +2168,7 @@ export function storyShopFallback(dt, world) {
   const near = !!(s && h && !h.swimming && nearStoryShop(h.x, h.y, s, walkIn ? shopEntryOf(s) : null));
   const blocked = !h || !!h.inVehicle || isShopOpen() || isCinematicActive() || !!world.paused || policeWatching(world) || (world.coopRole === 'client' && s && !winkelMagVoorGast(s.type));
   if (storyShopWait.tick(dt, { shopId: s ? s.id : null, near, blocked }) !== 'open') return false;
-  shopVisits[s.type] = (shopVisits[s.type] || 0) + 1;
+  noteerBezoek(world, s.type);
   prepareStoryShop();
   openShopMenu(world, shopMenu(world, s));
   return true;
