@@ -29,8 +29,34 @@ const calm = async () => { try { w.safetyActions.releaseAll(); } catch (e) { /* 
 const steps = St.steps;
 const out = { gestart: true, stappen: steps.length, perStap: [], scenario: {}, fouten: [] };
 
+// Een stap zonder overslag speelt zijn scene in echte tijd: de watchdog moet hem echt beeindigen (film weg na 180 s, daarna na 900 s stilstand afronden)
+async function noSkipLive(s, r) {
+  try {
+    if (!St.jump(s.id === 'E' ? 'h16-oudwoude' : s.id)) { r.fout = 'jump mislukt'; r.ok = false; return r; }
+    if (s.id === 'E') { await sleep(1000); if ((St.current() || {}).id === 'h16-oudwoude') St.complete(); await sleep(1500); r.viaAfscheid = (St.current() || {}).id; }
+    if (s.id !== 'M00') { const b = body(); b.x += 3000; me().x = b.x; }
+    await sleep(1500); await ready();
+    r.huidig = (St.current() || {}).id;
+    for (let i = 0; i < 60 && !cine.isCinematicActive() && s.id === 'M00'; i++) await sleep(250);
+    r.film0 = cine.isCinematicActive();
+    let sim = St.softlockSim(260, 0.5, false);
+    await sleep(3000);
+    r.film1 = cine.isCinematicActive();
+    let rondes = 0;
+    for (; rondes < 8 && (St.current() || {}).id === r.huidig; rondes++) { sim = St.softlockSim(400, 0.5, false); await sleep(15000); }   // echte tijd tussendoor: de aankomstscene speelt en de stap rondt zichzelf af
+    r.rondes = rondes;
+    r.na = (St.current() || {}).id || (St.current() || {}).end || null;
+    r.film2 = cine.isCinematicActive();
+    r.gedwongen = r.na !== r.huidig;
+    r.terminal = r.gedwongen ? 'afgerond-of-gedwongen' : 'hint';
+    r.ok = r.gedwongen;
+  } catch (e) { r.fout = String(e && e.message || e).slice(0, 120); r.ok = false; }
+  return r;
+}
+
 async function perStep(s) {
   const r = { id: s.id, kind: s.kind, goal: s.goal ? s.goal.type : 'mission', noSkip: !!s.noSkip || ['opening', 'afscheid', 'epilogue'].includes(s.goal && s.goal.type) };
+  if (r.noSkip) return noSkipLive(s, r);
   try {
     if (!St.jump(s.id)) { r.fout = 'jump mislukt'; return r; }
     // meteen weg, voor het eerste beeld: een reisstap is anders al af omdat de sprong je naast het doel zet
@@ -71,7 +97,8 @@ async function perStep(s) {
 
 const mode = TB.mode || 'akte1';
 const pick = [];
-if (TB.ids) for (const id of TB.ids) pick.push(steps.find((x) => x.id === id));
+if (mode === 'batch') pick.push(...steps.slice(Number(TB.from || 0), Number(TB.to || steps.length)));
+else if (TB.ids) for (const id of TB.ids) pick.push(steps.find((x) => x.id === id));
 else {
   const firstPart = steps[0].part;
   const akte1 = steps.filter((x) => x.part === firstPart);
@@ -84,14 +111,14 @@ else {
   if (mode === 'steekproef' || mode === 'alles') { [...types.values(), ...sample].forEach((x) => set.add(x)); steps.filter((x) => x.noSkip || x.goal && ['opening', 'afscheid', 'epilogue'].includes(x.goal.type)).forEach((x) => set.add(x)); }
   pick.push(...[...set]);
 }
-if (mode !== 'scenario') {
+if (mode !== 'scenario' && mode !== 'nurscen') {
   const lim = Number(TB.max || 400);
   for (const s of pick.filter(Boolean).slice(0, lim)) out.perStap.push(await perStep(s));
 }
 
 // ---- losse scenario's ----
 async function scen(name, fn) { try { out.scenario[name] = await fn(); } catch (e) { out.scenario[name] = { ok: false, fout: String(e && e.message || e).slice(0, 160) }; } }
-if (mode === 'scenario' || mode === 'alles' || TB.scenario) {
+if (mode === 'scenario' || mode === 'nurscen' || mode === 'alles' || TB.scenario) {
   // een hangende film wordt weggehaald (releaseAll) en na de limiet ook door het vangnet
   await scen('film-hangt', async () => {
     St.jump('M01'); await sleep(700); await calm();
@@ -177,6 +204,76 @@ if (mode === 'scenario' || mode === 'alles' || TB.scenario) {
       res.push({ id, voor, klaar, na: (St.current() || {}).id || (St.current() || {}).end || null });
     }
     return { ok: res.some((x) => x.klaar), res };   // de opening en F6 spelen in echte tijd door en eindigen dan zelf; hier telt dat het afrondpad werkt
+  });
+  // de eis aan het spel zelf: elke eis die het spel kan lenen komt er echt (de winkel, de huurboot, de klok)
+  await scen('eisen-lenen', async () => {
+    const RQ = await import('/js/missionrequirements.js');
+    St.jump('M05'); await sleep(700); await ready(); await calm();
+    const res = {};
+    for (const key of ['weapon', 'bike', 'car', 'racecar', 'heist', 'boat', 'night']) {
+      try {
+        if (key === 'night') w.clock = 12;
+        const l = St.softlockLend(key);
+        await sleep(300);
+        const q = RQ.REQUIREMENTS[key];
+        res[key] = !!(q && q.met(w)) || !!(l && l.waived);   // gehaald, of door het verhaal vrijgesteld
+      } catch (e) { res[key] = 'fout: ' + String(e.message || e).slice(0, 60); }
+    }
+    return { ok: Object.values(res).every((v) => v === true), res };
+  });
+  // de kost van M03 (150 euro) zonder geld: het spel schiet voor
+  await scen('m03-kost', async () => {
+    St.jump('M03'); await sleep(700); await ready(); await calm();
+    w.money = 0;
+    const cur = (St.current() || {}).id;
+    msgs.length = 0;
+    const sim = St.softlockSim(700);
+    return { ok: cur === 'M03' && w.money >= 150, cur, geld: w.money, melding: msgs.find((m) => /voor/.test(m)) || null, sim };
+  });
+  // bewaren en laden via de volledige savegame midden in een stap
+  await scen('savegame-vol', async () => {
+    const SG = await import('/js/savegame.js');
+    St.jump('h5d-melken'); await sleep(700); await ready(); await calm();
+    const id0 = (St.current() || {}).id;
+    const geld0 = w.money = 4321;
+    const bewaard = SG.saveGame(w, { toast: false, manual: true });
+    await sleep(400);
+    w.money = 7; const bb = body(); bb.x += 2500; me().x = bb.x;
+    const geladen = SG.loadLatestSave(w);
+    await sleep(800); await ready(); await calm();
+    const id1 = (St.current() || {}).id;
+    const b2 = body(); b2.x += 3000; me().x = b2.x;
+    St.softlockSim(300);
+    const g = w.storyGuide;
+    return { ok: !!bewaard && id0 === id1 && w.money === geld0 && !!g && dist(body(), g) < 80, bewaard: !!bewaard, geladen: !!geladen, id0, id1, geld: w.money, afstand: g ? Math.round(dist(body(), g)) : null };
+  });
+  // beeld: de melding en het menu met de knop, en de knop echt indrukken
+  await scen('beeld-knop', async () => {
+    const PM = await import('/js/pausemenu.js');
+    St.jump('h1x-kopieer'); const b = body(); b.x += 3000; me().x = b.x; await sleep(700); await ready(); await calm();
+    msgs.length = 0;
+    St.softlockSim(125);
+    await sleep(1500);
+    console.log('[capture] softlock-melding');
+    await sleep(1500);
+    w.addMessage('Zit je vast? Open het menu, kies Spel, Overzicht, Vastgelopen: daar zet je jezelf bij het doel of sla je de stap over.', 9);
+    await sleep(1800);
+    console.log('[capture] softlock-melding2');
+    await sleep(1200);
+    PM.openPauseMenu('overzicht'); await sleep(1800);
+    const knop = document.querySelector('[data-action="bring-goal"]');
+    const vrij = document.querySelector('[data-action="unstuck"]');
+    const tekst = knop ? knop.textContent.trim().replace(/\s+/g, ' ') : null;
+    if (knop) { knop.scrollIntoView({ block: 'center' }); await sleep(600); }
+    console.log('[capture] softlock-menu');
+    await sleep(1200);
+    const voor = w.storyGuide ? Math.round(dist(body(), w.storyGuide)) : null;
+    if (knop) knop.click();
+    await sleep(1200); await ready();
+    const na = w.storyGuide ? Math.round(dist(body(), w.storyGuide)) : null;
+    console.log('[capture] softlock-na-knop');
+    await sleep(800);
+    return { ok: !!knop && !!vrij && voor > 500 && na !== null && na < 80, tekst, vrij: vrij ? vrij.textContent.trim().replace(/\s+/g, ' ') : null, voor, na, melding: msgs.find((m) => /Vastgelopen/.test(m)) || null };
   });
   // geld op 0 bij een eis (een wapen): het spel leent in plaats van over te slaan
   await scen('geldtekort-eis', async () => {
