@@ -1,5 +1,5 @@
-// Is het plaatje leeg (alles doorzichtig)? Alleen in een browser met canvas; elders blijft het plaatje staan.
-export function controleerLeeg(url, leeg) {
+// Is the thumbnail blank (fully transparent)? Only in a browser with canvas; elsewhere the picture stays.
+export function whenThumbBlank(url, leeg) {
   if (typeof document === 'undefined' || typeof Image === 'undefined') return;
   const img = new Image();
   img.onload = () => {
