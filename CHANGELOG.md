@@ -21,12 +21,13 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - KEI-weekrace (M05): wie op een scooter of te voet bij de start blijft staan, hoort de regel "Het is een fietsrace. Kom op je eigen fiets." nog eens na 20 seconden (hooguit drie keer) in plaats van één keer en dan niets meer. Samen spelen: lokaal per speler, alleen een melding.
 - Verhaaldoelen: de berichten bij de stempelroute (vier vakjes, drie genoemd) en bij de bordjes van het centrum ("torens, een toren") zijn rechtgezet. Samen spelen: lokaal per speler, alleen tekst; geen nieuwe stem nodig (de regels zijn nog niet ingesproken).
 - Politie: een getuige die een gestolen fiets, scooter of boot ziet, meldt dat nu ook zo ("je stal een fiets") in plaats van altijd "je stal een auto". Samen spelen: lokaal per speler, alleen tekst.
+- Eerste minuten: na de opening blijft de lopen-regel (WASD, Shift, E) in de doelkaart 16 seconden staan in plaats van 6; het eerste doel heet nu "Rij naar de Vismarkt in je Escapade" (het stond er als "Loop", terwijl de Escapade ernaast staat); de eerste toetshint rechtsonder is niet meer "Slaan" (die les komt na de eerste klus); toetshints rechtsonder hebben een schaduw en blijven leesbaar op een lichte gevel of lucht. De reclametaxi van Rinkelbel roept pas na drie tot vijf minuten voor het eerst om (was een tot twee en een halve), zodat zijn ballon niet over het eerste doelbord hangt. De lopen-regel in de doelkaart verdwijnt niet meer na een paar seconden stilstand of zodra er een tipkaart bijkomt (hij hing aan dezelfde schakelaar als de toetshints rechtsonder en kreeg zo geen 16 seconden). Samen spelen: alleen weergave, per speler lokaal.
 - Eerste minuten: na de opening speelt eerst de scène bij de kale flat (daar sta je al), en pas daarna de wandeling naar de Vismarkt. Dat scheelt ongeveer 5 km heen en weer voor de eerste missie. Bestaande spellen houden hun voortgang. Samen spelen: de verhaalvolgorde is van de wereld, een gast speelt mee zoals altijd.
 - De eerste auto trekt pittiger op (de ouwe Escapade deed er 6,5 seconden over tot 50, trager dan een gewone sedan). Samen spelen: lokaal per speler, geldt voor wie de auto bestuurt.
 - Vliegtuig: van opzij is het geen platte plank meer, met een taps toelopende staart, een donkere motorkap en zijramen.
 
 - HUD: de straatnaam linksonder wordt niet meer onderaan afgekapt (de staarten van g, p en y ontbraken).
-- Eerste rit: het doel van de eerste wandeling zegt nu "Ga naar de Vismarkt, ga met de auto", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
+- Eerste rit: het doel van de eerste wandeling zegt nu "Rij naar de Vismarkt in je Escapade", en het label op de Escapade zegt dat hij voor de lange rit is zolang het doel ver weg ligt. Samen spelen: lokaal per speler, de gast ziet dezelfde labels.
 
 ## [0.68.0] - 2026-11-30
 
