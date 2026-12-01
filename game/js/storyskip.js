@@ -16,7 +16,8 @@ export const SKIP_FAILS = 1;              // een mislukte poging is genoeg
 export const SKIP_GATED_S = 90;           // een eis (geld, boot) die zo lang niet gehaald wordt
 export const SKIP_STUCK_S = 300;          // vijf minuten in dezelfde stap
 export const SKIP_RELAXED_S = 60;         // Ontspannen en Verhaalmodus: na een minuut
-export const SKIP_OFFER_S = 30;           // de knop op het scherm blijft zo lang staan nadat hij verdiend is
+export const SKIP_RESCUED_S = 60;         // na een redding en zo lang geen voortgang: overslaan verdiend (softlockvangnet)
+export const SKIP_OFFER_S = 30;          // de knop op het scherm blijft zo lang staan nadat hij verdiend is
 
 // doeltypen die nooit overgeslagen worden: de opening zet het spel op, afscheid en slotbeeld zijn het einde
 export const NO_SKIP_GOALS = Object.freeze(['opening', 'afscheid', 'epilogue']);
@@ -27,8 +28,9 @@ export const stepNoSkip = (step) => !!step && (step.noSkip === true || NO_SKIP_G
 export const skipPay = (reward, alreadyWon = false) => (alreadyWon ? 0 : Math.round((Math.max(0, reward || 0) * SKIP_PAY_SHARE) / 5) * 5);
 
 // Is de overslag verdiend? ctx: { fails, gatedFor, idleFor (seconden in deze stap, of in de lopende missie), relaxed }
-export function skipEarned({ fails = 0, gatedFor = -1, idleFor = 0, relaxed = false } = {}) {
+export function skipEarned({ fails = 0, gatedFor = -1, idleFor = 0, relaxed = false, rescuedFor = -1 } = {}) {
   if (fails >= SKIP_FAILS) return true;
+  if (rescuedFor >= 0 && rescuedFor > SKIP_RESCUED_S) return true;   // de redding (Vastgelopen, vangnet) hielp niet: dan mag overslaan (01-12)
   if (gatedFor >= 0 && gatedFor > SKIP_GATED_S) return true;
   return idleFor > (relaxed ? SKIP_RELAXED_S : SKIP_STUCK_S);
 }
