@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Menu: de versie onderaan zegt in de webversie en in opnamen niet meer ontwikkelbouw; alleen een eigen proefbouw doet dat nog.
 - Menu: Bijna gehaald op het Overzicht toont getallen in het Nederlands (10.000 in plaats van 10000) met de eenheid erbij. Toets wijzigen en de pannenkoek zeggen netjes druk op. In Verhaal en Activiteiten staat het vinkje van de gekozen rij niet meer over het label Nu of de afstand.
+- Menu: Spullen toont een icoon als het 3D-plaatje van een ding leeg blijft (geen blanco vlak), de zoekregel in Spullen past op een klein scherm, Veroverd laat de lange regel per gebied doorlopen in plaats van af te kappen, en de toetshints onderin zijn minstens 24 px hoog om aan te klikken. Een hint (Fluit een duif) staat boven de plaatsnaamkaart. Telefoon liggend: het keuzepaneel hangt in het midden en staat niet meer achter de actieknoppen.
 
 ## [0.68.0] - 2026-11-30
 
