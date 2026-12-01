@@ -225,10 +225,10 @@ passief staan, met de echte wapens en zonder blijvend verlies (#454); PvP houdt 
 
 **Regels.** Het meeste geluid wordt gesynthetiseerd; een paar CC0-opnames staan ernaast, beschreven
 in `game/audio/sfx/manifest.json`. De radio is G-Music met vier programmablokken
-(`game/js/musicpick.js:135`), een dag- en een nachtpool; een nummer uit de laatste 60% van de pool
+(`game/js/musicpick.js:140`), een dag- en een nachtpool; een nummer uit de laatste 60% van de pool
 komt niet terug (`:87`), in 60% van de overgangen zit een jingle (`:118`). Stings zijn procedureel
 (`game/js/stings.js`): nooit twee tegelijk, 0,6 s afkoeling (`:10`), en de radio gaat er 45% zachter
-van (`game/js/audio/scenario.js:127`).
+van (`game/js/audio/scenario.js:129`).
 
 Nieuw geluid koppel je via de centrale tabel `game/js/sfx/sfxmap.js` (gebeurtenis-sleutel naar opnames, bus, niveau, afkoeltijd en Samen-spelen-beleid) en `sfxEvent(world, sleutel, x, y)` uit `sfx/haken.js`; nooit dezelfde variant twee keer achter elkaar, lokale geluiden (UI, eigen handen, eigen voortgang) alleen op de eigen machine, wereldgeluiden van een medespeler alleen dichtbij en spaarzaam. Zie [SFX-DEKKING-21-11.md](../../docs/SFX-DEKKING-21-11.md).
 
