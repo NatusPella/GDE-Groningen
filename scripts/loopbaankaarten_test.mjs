@@ -92,7 +92,9 @@ t('kaartdata: een titel en de eerste klus met startplek per vak', () => {
     const k = L.kaartVoorVak(id);
     assert.ok(k, `${id}: kaartdata`);
     assert.equal(k.titel, `Loopbaan in zicht: ${L.vakInfo(id).naam}`);
-    assert.equal(k.tekst, `Eerste klus: ${L.START[id].klus} · ${L.START[id].plek}`);
+    // UX 01-12: een plek 'Bij de klus' is geen plek en komt niet achter de zin (kaartVoorVak laat hem weg)
+    const plek = L.START[id].plek;
+    assert.equal(k.tekst, `Eerste klus: ${L.START[id].klus}${plek && !/^Bij de klus$/i.test(plek) ? ` · ${plek}` : ''}`);
   }
   assert.equal(L.kaartVoorVak('bestaatniet'), null);
 });

@@ -72,7 +72,17 @@ export function simulateMoney({ steps, rows, profile, wish, rewardKey = 'reward'
     // een speler houdt geld over voor alle verplichte kosten die nog komen (het werkbewijs van M03) en koopt daarna zijn lijst; sinds de diepte-stappen van 29-11 staan er
     // meer dan drie stappen tussen een aankoop en M03, dus een vaste vooruitblik van drie stappen liet de simulatie de brommer kopen vóór het werkbewijs
     const reserve = steps.slice(si + 1).reduce((t, x) => t + (x.cost && !x.optional ? x.cost : 0), 0);
-    while (queue.length && money - queue[0].prijs >= reserve) {
+    // en het verloop tot de eerste verplichte uitgave: wat de speler tussendoor verdient min wat het leven kost (1-12: wie een auto kocht kwam met 57 euro bij het werkbewijs van 150)
+    let tussen = 0, reserveVerloop = 0;
+    for (const x of steps.slice(si + 1)) {
+      const rx = rows[x.id]; if (!rx) continue;
+      if (x.cost && !x.optional) { reserveVerloop = Math.max(0, -tussen); break; } // alleen het tekort bovenop de kosten zelf (die zitten al in reserve)
+      const fx = profile.side >= 1 ? 0 : (rx.typ * profile.side) / (1 - profile.side);
+      const jp = x.goal && x.goal.type === 'sideJob' ? Math.max(1, Math.floor(x.goal.rounds || 1)) * (5.5 / 60) * rate : 0;
+      const px = x.kind === 'mission' ? (rewardKey === 'minReward' ? (x.minReward ?? x.reward ?? 0) : (x.reward ?? 0)) : stepPay(x) + jp;
+      tussen += px + (fx / 60) * rate - ((rx.typ + fx) / 60) * COST_PER_HOUR;
+    }
+    while (queue.length && money - queue[0].prijs >= reserve + reserveVerloop) {
       const w = queue.shift();
       money -= w.prijs;
       bought.push({ id: w.id, naam: w.naam, prijs: w.prijs, uur: Math.round((t / 60) * 10) / 10, stap: s.id });

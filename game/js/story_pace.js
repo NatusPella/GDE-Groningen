@@ -38,6 +38,7 @@ export const PACE_MILESTONES = [
   { id: 'de-provincie-rond', step: 'M16', uur: 30, naam: 'De provincie rond', beloning: { soort: 'voertuig', id: 'wervelwind', tekst: 'De Wervelwind, de snelle auto.' } },
   { id: 'zuidwaarts', step: 'M21', uur: 32.5, naam: 'Zuidwaarts', beloning: { soort: 'kaart', id: 'westerwolde', tekst: 'Westerwolde op de kaart, na het Beleg.' } },
   { id: 'de-wagen', step: 'F2', uur: 35, naam: 'De wagen', beloning: { soort: 'vergunning', id: 'standplaats-2', tekst: 'De wagen is van jullie: een tweede standplaats.' } },
+  { id: 'de-colonne', step: 'M23', uur: 36.2, naam: 'De colonne', beloning: { soort: 'rang', id: 'bezorg', rang: 3, tekst: 'Rang 3 voor bezorging: de colonne kwam er door, jij reed voorop.' } },
   { id: 'het-ontzet', step: 'F5', uur: 37.5, naam: 'Het Ontzet', beloning: { soort: 'voertuig', id: 'rondvaartboot', tekst: 'De rondvaartboot, voor wie een eigen vloot wil.' } },
   { id: 'het-slot', step: 'E', uur: 40, naam: 'Het slot', beloning: { soort: 'perceel', id: 'hoge-akker', tekst: 'Het duurste vaste perceel: voor wie blijft.' } },
 ];

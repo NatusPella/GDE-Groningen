@@ -20,7 +20,7 @@ export const ID_SOORT = {
   statief: 'statief', scherm: 'scherm', kratten: 'krat', pannen: 'pan', brij: 'pan', vuurwerk: 'vuurwerk', koeltas: 'koelbox', jas: 'jas',
   aktetas: 'aktetas', vesten: 'hesjes', cont: 'container', tank: 'tankwagen', limo: 'limo', escapade: 'auto', bakkie: 'bakkie',
   trekker: 'trekker', politie: 'politie', koe: 'koe', kat: 'kat', duif: 'duif', duiventil: 'duiventil', botsauto: 'botsauto',
-  briefje: 'briefje', radio: 'radio', zuil: 'zuil', automaat: 'automaat', fiets: 'fiets', klembord: 'klembord', matras: 'matras', bal: 'bal',
+  briefje: 'briefje', radio: 'radio', zuil: 'zuil', automaat: ['automaat', 'pinautomaat'], fiets: 'fiets', klembord: 'klembord', matras: 'matras', bal: 'bal',
   bus: ['bestelbus', 'snackwagen', 'streekbus'],
 };
 
