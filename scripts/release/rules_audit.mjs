@@ -68,6 +68,7 @@ export const NETWERK_GOEDGEKEURD = {
   'game/js/sfx/audiocredits.js': { host: ['freesound.org', 'creativecommons.org'], reden: 'bron- en licentielinks bij de CC BY-naamsvermelding in Over › Geluiden; gegenereerd uit het manifest, geen opvraag door het spel' },
   'game/js/reportlink.js': { host: 'github.com', reden: 'Meld-link naar de GitHub-Issues van het project, besluit eigenaar 29-11 (ADR 0056): opent in de browser van de speler, geen gegevens in de URL, geen opvraag door het spel' },
   'game/js/webcount.js': { host: '${c}.goatcounter.com', reden: 'anonieme paginatelling van alleen de webversie op GitHub Pages (besluit eigenaar 29-11, ADR 0055, docs/TELLING-29-11.md): één pixel (Image, geen fetch) met alleen pad "/" en een vaste titel, zonder cookies of id; de host komt uit de config (GDE_COUNTER_CODE), leeg = geen telling; uitzetter webTelling' },
+  'game/js/appcount.js': { host: '${c}.goatcounter.com', reden: 'anonieme apptelling (besluit eigenaar 03-12, ADR 0059): één pixel per start met alleen pad /desktop of /android en een vaste titel, zonder cookies, versie of id; desktop via het main-proces (desktop/appcount.cjs); uitzetter webTelling; niet in dev, trailer of de testruns' },
   'game/js/livetrains.js': { host: 'gtfs.ovapi.nl', reden: 'live treinvertragingen (#1085), besluit eigenaar 21-11, zie docs/TREINEN-LIVE-21-11.md en docs/LICENTIES.md; uitzetter liveTreinen' },
 };
 // Lokaal lezen van wereldbestanden (zelfde herkomst, geen webadres, geen spelergegevens): een fetch zonder URL is geen externe verbinding.

@@ -40,6 +40,8 @@ contextBridge.exposeInMainWorld('gdeDesktop', {
   liveBussen: () => ipcRenderer.invoke('gde:live-bussen'),
   // Nieuwe versie melden (ADR 0058): één vaste leesopvraag naar update/latest.json op GitHub, zonder gegevens van de speler; main.js doet hem
   updateControle: () => ipcRenderer.invoke('gde:update-controle'),
+  // Anonieme apptelling (ADR 0059): één vaste pixelopvraag per start, zonder gegevens van de speler; main.js doet hem
+  appTelling: () => ipcRenderer.invoke('gde:app-telling'),
   liveTreinen: () => ipcRenderer.invoke('gde:live-treinen'),
   // 0.64.1: GPU-status van het hoofdproces voor Technische info (gpudiag.js): alleen lezen, niets over de speler
   gpuInfo: () => ipcRenderer.invoke('gde:gpu-info'),

@@ -7,12 +7,13 @@ Zie [ADR 0055](../.specs-fire/standards/adr/0055-anonieme-paginatelling-webversi
 
 - **Geteld:** dat de pagina is geopend. Eén pixelverzoek per sessie naar `https://<CODE>.goatcounter.com/count?p=/&t=GDE%20Groningen`.
 - **Niet:** versie, instellingen, save, naam, kleur, wat je speelt, hoe lang, welke scène. Geen cookies, geen id in localStorage, geen script van een derde, geen referrer.
-- **Nooit geteld:** de desktop-app, Android, localhost, `file://`, bezoekers met Do-Not-Track of Global Privacy Control, en wie de schakelaar uitzet.
+- **Apptelling (3-12, [ADR 0059](../.specs-fire/standards/adr/0059-anonieme-apptelling.md)):** de gedownloade app (desktop, Android) stuurt één pixel per start met pad `/desktop` of `/android`, via dezelfde GoatCounter-site (`natuspella`), met dezelfde schakelaar. Niet in dev, trailer of de testruns.
+- **Nooit geteld in de webtelling:** de desktop-app, Android, localhost, `file://`, bezoekers met Do-Not-Track of Global Privacy Control, en wie de schakelaar uitzet.
 - **De dienst:** GoatCounter ziet het IP-adres op het verbindingsmoment, zoals elke website, en slaat het volgens de eigen documentatie niet op (https://www.goatcounter.com/help/privacy). Het cijfer is "paginaladingen", niet "unieke spelers".
 
 ## Uitzetten (speler)
 
-Instellingen, tabblad Spelregels, onder Privacy: "Anoniem bezoek tellen (webversie)". Standaard aan. Een bewaarde keuze staat in `gde-settings` (`webTelling`).
+Instellingen, tabblad Spelregels, onder Privacy: "Anoniem tellen". Standaard aan. Een bewaarde keuze staat in `gde-settings` (`webTelling`).
 
 ## Stappen voor de eigenaar
 

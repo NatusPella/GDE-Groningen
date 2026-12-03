@@ -305,6 +305,7 @@ setSimCarAttach(attachToNearestRoad);
 import { scaledTarget, simLevel, nextSimFrame, farAIDist, skipFar, takeDt, keepVehicle } from './simload.js';
 import { getSettings, magOnline } from './settings.js';
 import { runWebCount } from './webcount.js';
+import { runAppCount } from './appcount.js';
 import { startUpdateControle, updateMelding } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
 import { isWebBuild } from './downloadlink.js';
 import { uitlegGezien, zetUitlegGezien } from './simhud.js';
@@ -366,6 +367,8 @@ laadTreinRooster().then((r) => { treinRooster = r; });
 const treinLive = createTrainLive({ instellingen: getSettings, toegestaan: () => liveBussenToegestaan });
 // Anoniem paginatelling (webcount.js, ADR 0055): alleen de webversie op Pages, pas na het laden van de instellingen, één pixel per sessie
 if (typeof window !== 'undefined') setTimeout(() => runWebCount(window, getSettings()), 2000);
+// Anonieme apptelling (appcount.js, ADR 0059): één opvraag per start van de gedownloade app (desktop, Android), zelfde schakelaar, niet in dev, trailer of de testruns
+if (typeof window !== 'undefined') setTimeout(() => runAppCount(window, getSettings(), { dev: DEV, trailer: FLAGS.trailer, web: isWebBuild(window) || SPEL_VERSIE === 'dev' }), 7000);
 // Nieuwe versie melden (updatecheck.js, ADR 0058): één leesopvraag naar update/latest.json op GitHub, alleen in de app (niet web, niet in de testruns, niet met de uitzetter uit)
 if (typeof window !== 'undefined') setTimeout(() => startUpdateControle({ huidig: SPEL_VERSIE, instelling: getSettings().updateControle, dev: DEV, trailer: FLAGS.trailer, web: isWebBuild(window) }).catch(() => {}), 6000);
 let updateMeldVolgende = 0;

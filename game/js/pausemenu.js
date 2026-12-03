@@ -826,7 +826,7 @@ function settingsHtml() {
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
       <div class="m-gh"><span>Privacy</span></div>
-      ${toggle('webTelling', 'Anoniem bezoek tellen (webversie)', 'Telt alleen dat de pagina is geopend. Geen cookies, geen naam, geen IP-adres opgeslagen.')}
+      ${toggle('webTelling', 'Anoniem tellen', 'Telt alleen dat de webpagina is geopend of de app is gestart (één keer per start). Geen cookies, geen naam, geen versie, geen speelgegeven; je IP-adres wordt niet opgeslagen.')}
       ${toggle('updateControle', 'Nieuwe versie melden', 'Kijkt bij het starten op GitHub of er een nieuwere versie is en meldt dat. Er gaat niets van jou mee: geen naam, versie of speelgegeven; GitHub ziet alleen dat er een verzoek komt, zoals bij elke website. Alleen in de app, niet in de webversie.')}`,
       `${pane('Spelregels', 'Zo speelt het', '<p>Hoe moeilijk het is, hoe het verkeer en het geweld zich gedragen en hoe het rijden aanvoelt. Alles wordt meteen bewaard.</p><p class="mut">Beeld, geluid, besturing en toegankelijkheid staan op de andere tabbladen. Camera-afstand, beeldhoek en eerste persoon staan onder Instellingen &gt; Camera; toetshints en uitleg onder Instellingen &gt; Hints &amp; uitleg.</p>')}`)}
     ${tab('moeilijkheid', difficultyTabHtml(), pane('Moeilijkheid', 'Hoe pittig', difficultyPaneHtml()))}

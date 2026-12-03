@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen "desktop" of "android", geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
+
 ## [0.69.0] - 2026-12-01
 
 - Nieuwe versie melden: de app en de telefoonversie kijken bij het starten op GitHub of er een nieuwere versie is. Zo ja, dan zie je na twee minuten spelen één keer een melding en staat onder Instellingen, Over een knop die de downloadpagina in je browser opent (voor je eigen platform het juiste bestand). Er gaat niets van jou mee, ook je versie niet. Uit te zetten onder Instellingen, Spel, Privacy: "Nieuwe versie melden". De webversie doet dit niet, die is altijd de nieuwste. Samen spelen: lokaal per speler, elk spel controleert voor zichzelf. (ADR 0058)

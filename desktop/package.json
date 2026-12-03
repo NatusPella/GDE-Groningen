@@ -37,6 +37,7 @@
       "coopcore.cjs",
       "livebussen.cjs",
       "updatecheck.cjs",
+      "appcount.cjs",
       "livetrains.cjs",
       "gpuinfo.cjs",
       "gpuevents.cjs",

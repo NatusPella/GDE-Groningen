@@ -5,6 +5,7 @@ const { app, BrowserWindow, Menu, protocol, shell, ipcMain, dialog, clipboard } 
 const { createCoopCore } = require('./coopcore.cjs');
 const { haalLiveBussen } = require('./livebussen.cjs');
 const { haalUpdateBestand } = require('./updatecheck.cjs');
+const { stuurAppTelling } = require('./appcount.cjs');
 const { haalLiveTreinen } = require('./livetrains.cjs');
 const path = require('path');
 const fs = require('fs/promises');
@@ -295,6 +296,7 @@ if (!app.requestSingleInstanceLock()) {
   require('./gpuinfo.cjs').registerGpuInfo({ ipcMain, app, screen: require('electron').screen }); // 0.64.1: Technische info (gpudiag.js)
   ipcMain.handle('gde:live-bussen', () => haalLiveBussen());
   ipcMain.handle('gde:update-controle', () => haalUpdateBestand()); // ADR 0058: zonder argumenten: de vaste url (update/latest.json op GitHub), niets van de speler // #395: zonder argumenten: de vaste url, niets van de speler
+  ipcMain.handle('gde:app-telling', (e) => (isGameSender(e, SCHEME, HOST) ? stuurAppTelling() : false)); // ADR 0059: zonder argumenten: de vaste url, niets van de speler
   ipcMain.handle('gde:live-treinen', () => haalLiveTreinen()); // #1085: idem, de vertragingen van de treinen
   ipcMain.handle('gde:clipboard-write', (e, text) => { if (!isGameSender(e, SCHEME, HOST)) return false; try { clipboard.writeText(String(text).slice(0, 200000)); return true; } catch (er) { return false; } });
   ipcMain.handle('gde:clipboard-read', (e) => { if (!isGameSender(e, SCHEME, HOST)) return null; try { return clipboard.readText(); } catch (er) { return ''; } });
