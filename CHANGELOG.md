@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Hard rijden: de gebouwen in de verte komen niet meer later dan je ze nodig hebt. Elk nieuw stuk wereld liet de verre laag eerst zijn hele lijst opnieuw doorlopen en hield zolang ook de stukken voor je neus tegen; nu bouwt de verre laag in de rijrichting gewoon door. Samen spelen: lokaal per speler.
+- De eerste rit naar een verhaaldoel hapert minder: zodra het doel verderop ligt, laadt het spel de wereld langs de weg erheen en de eerste straten alvast voor, terwijl je naar je auto loopt. Samen spelen: lokaal per speler, voor je eigen doel.
+- De volgcamera springt niet meer heen en weer op de motor en in de helikopter, zit niet meer in een boomkruin als je hard onder de bomen door rijdt, en een struik waar de camera in staat verdwijnt even. Samen spelen: lokaal per speler, alleen je eigen camera.
 - M01: de uitlegkaart van de stunt staat onder de routekaart met de klok in plaats van eroverheen. Een gesprek of Kletsmaar-melding van een eerdere verhaalstap loopt niet meer door in een missie. De eindkaart zegt nu dat pinnen pas morgen kan en dat Berend nog een rit wil op de Vismarkt, net als de outro. Samen spelen: lokaal per speler, zoals de HUD en de verhaalstappen.
 - Cutscenes: een lantaarnpaal, verkeersbord of fietsroutebordje vlak naast of achter wie er praat verdwijnt tijdens de film (M26.10). In een binnenset van een film (kantoor, Loket, keukens, kroeg, woonkamer, garage) tekent de wereld buiten niets meer binnen de kamer. Samen spelen: lokaal per speler, ook bij een gast die de scène naspeelt.
 - Geparkeerde auto's verschijnen niet meer vlak voor je neus: binnen 60 m van je komt er geen auto meer uit het niets bij; dat gebeurt alleen nog achter het laadscherm of bij het begin van het spel. Samen spelen: per speler; de vakken bij een medespeler volgen dezelfde regel.
