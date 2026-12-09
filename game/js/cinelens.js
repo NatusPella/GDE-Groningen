@@ -11,6 +11,9 @@ export const LENS = Object.freeze({
   zijMarge: 0.3, // m naast de zichtlijn bovenop de straal van het ding (een gezicht is ~0,2 m breed, het kader rond het gezicht iets meer)
   bijOnderwerp: 0.7, // m vóór het kijkpunt: wat vlak bij het onderwerp staat hoort bij de plek (achter of naast hem), niet ervoor
   raster: 1, // m: de stand telt als nieuw als camera of kijkpunt zo ver verschuift (het meubilair wordt dan opnieuw gelegd)
+  // S8c (#1484): een paal of bord tot zo ver naast het kijkpunt staat in het kader naast of achter het hoofd van wie praat (M26.10: een
+  // fietsroutebord naast Jelle). Alleen voor palen en borden (lensPaal): een bank of bak naast iemand hoort bij de plek.
+  naastOnderwerp: 1.5,
 });
 
 let stand = null, versie = 0, sleutel = '';
@@ -40,4 +43,12 @@ export function lensBlocks(x, y, r = 0.3, s = stand) {
   if (t <= 0 || t >= L - LENS.bijOnderwerp) return false; // achter de camera, of naast of achter het onderwerp
   const zij = Math.abs(px * dy - py * dx) / L;
   return zij < r + LENS.zijMarge;
+}
+
+// Een paal of bord (lantaarnpaal, verkeersbord, fietsroutebord): in de weg van de lens zoals hierboven, en ook vlak naast of achter het
+// onderwerp, waar een kale paal uit iemands hoofd groeit of het kader naast het gezicht vult.
+export function lensPaal(x, y, r = 0.3, s = stand) {
+  if (!s) return false;
+  if (lensBlocks(x, y, r, s)) return true;
+  return Math.hypot(x - s.tx, y - s.ty) < r + LENS.naastOnderwerp;
 }

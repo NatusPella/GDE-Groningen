@@ -30,9 +30,18 @@ ok(/hier\.klokLoopt\) chainState\(\)\.timeLeft -= dt/.test(missions), 'de klok v
 ok(/pub\.timeLeft = [^\n]*ingestapt/.test(missions), 'de klok staat pas in de HUD na het instappen');
 ok(/armStuntHud\(hier\.paneel\)/.test(missions), 'het stuntpaneel volgt de hiërarchie');
 ok(/chainState\(\)\.ingestapt = false/.test(missions), 'elke missiestart begint niet-ingestapt');
+// S8c (#1484): tijdens de stunt van M01 liepen nog het gesprek en de Kletsmaar-melding van de verhuizing (de stap ervoor)
+ok(/function startMission\(world, def\) \{\n\s*removeLeftover\(world\);[\s\S]{0,400}?\n\s*stopTalk\(\);/.test(missions), 'een missiestart stopt een gesprek van daarvoor');
+ok(/rt\.leadAt >= 0 && [^\n]*!isMissionActive\(\)\) \{/.test(bron('story.js')), 'de melding van een verhaalstap wacht tot de missie voorbij is');
 const hud = bron('stunthud.js');
 ok(!/stunt-brief \{[^}]*top: 22%/.test(hud), 'de introkaart staat niet meer midden over de actie (top 22%)');
-ok(/stunt-brief \{[^}]*top: calc\(var\(--hud-goal-bottom/.test(hud), 'de introkaart staat onder de doelbalk');
+// S8c (#1484): --hud-goal-bottom bestond nergens, dus stond de kaart op de terugval van 104 px, over de routekaart met de klok (M01: alleen "58"
+// bleef zichtbaar). Nu de gemeten onderkant van zone B (doel + routekaart met de klok), en elke --hud-variabele van het paneel moet ook echt gezet worden.
+ok(/stunt-brief \{[^}]*top: calc\(var\(--hud-b-bottom/.test(hud), 'de introkaart staat onder zone B (doelbalk en routekaart met de klok)');
+const hudBronnen = ['hud_panel.js', 'hud_panel.css', 'hudcards.css', 'hud.js'].map((f) => { try { return bron(f); } catch { return ''; } }).join('\n');
+for (const v of new Set((hud.match(/var\(--hud-[a-z-]+/g) || []).map((x) => x.slice(4)))) {
+  ok(hudBronnen.includes(`'${v}'`) || new RegExp(`[{;\\s]${v}\\s*:`).test(hudBronnen), `stunthud.js gebruikt ${v}: die moet ergens gezet worden`, v);
+}
 ok(/BRIEF_TIME = INTRO_MAX_S/.test(hud), 'de introkaart volgt INTRO_MAX_S');
 ok(/export function armStuntHud/.test(hud) && /if \(!state\.armed\) return;/.test(hud), 'het stuntpaneel wacht op armStuntHud');
 const sj = bron('sidejobs.js');

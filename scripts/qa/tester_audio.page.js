@@ -15,23 +15,37 @@ const T = () => Math.round(performance.now() - t0);
 // --- sensoren
 const plays = [];
 const byEl = new WeakMap();
+const listened = new WeakSet();
+// S8c (#1484): de stemmen zijn losse new Audio()-elementen die nooit in het document hangen, dus 'ended' en 'pause' kwamen nooit langs een
+// luisteraar op document: 'afgekapt' kon niet gemeten worden. De luisteraars hangen nu aan het element zelf. Een pauze die weer verder
+// speelt (de wachtpoort van een sprong, pauseStoryVoice) is geen afkap.
+function onEnded(e) { const r = byEl.get(e.target); if (r) { r.ended = true; r.cut = null; r.dur = e.target.duration; } }
+function onPause(e) {
+  const r = byEl.get(e.target); if (!r || r.ended) return;
+  const d = e.target.duration;
+  if (Number.isFinite(d) && e.target.currentTime < d - 0.2) { r.cut = +(e.target.currentTime / d).toFixed(2); r.dur = d; r.cutAt = T(); }
+}
+function onPlaying(e) { const r = byEl.get(e.target); if (r && r.cut != null) { r.cut = null; r.hervat = (r.hervat || 0) + 1; } }
 const origPlay = HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play = function (...a) {
   const src = decodeURIComponent((this.currentSrc || this.src || '').replace(/^.*\/audio\//, 'audio/'));
+  // een hervatting van hetzelfde element (resumeStoryVoice) is geen nieuwe poging
+  const oud = byEl.get(this);
+  if (oud && oud.src === src && !oud.ended && oud.ok === true) return origPlay.apply(this, a);
   const rec = { t: T(), src, ok: null, ended: false, cut: null, dur: null };
   byEl.set(this, rec);
   plays.push(rec);
+  if (!listened.has(this)) {
+    listened.add(this);
+    this.addEventListener('ended', onEnded);
+    this.addEventListener('pause', onPause);
+    this.addEventListener('playing', onPlaying);
+  }
   let p;
   try { p = origPlay.apply(this, a); } catch (e) { rec.ok = 'fout: ' + e.name; return Promise.reject(e); }
   if (p && p.then) p.then(() => { rec.ok = true; }, (e) => { rec.ok = 'geweigerd: ' + e.name; });
   return p;
 };
-document.addEventListener('ended', (e) => { const r = byEl.get(e.target); if (r) { r.ended = true; r.dur = e.target.duration; } }, true);
-document.addEventListener('pause', (e) => {
-  const r = byEl.get(e.target); if (!r || r.ended) return;
-  const d = e.target.duration;
-  if (Number.isFinite(d) && e.target.currentTime < d - 0.2) { r.cut = +(e.target.currentTime / d).toFixed(2); r.dur = d; r.cutAt = T(); }
-}, true);
 // het gemurmel onder een regel zonder opname (audio.js playTextMumble) zijn korte driehoekstonen van 100 tot 300 Hz
 const tones = [];
 // playTone zet de toonhoogte met setValueAtTime (frequency.value blijft dan 440 tot de graaf rekent): onthoud de laatst gezette waarde per parameter
@@ -71,21 +85,27 @@ for (const sc of script.scenes) for (const l of sc.lines) { (l.textOnly ? textOn
 const norm = (s) => String(s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 const expect = (text) => { const n = norm(text); for (const [t, id] of voiced) if (norm(t) === n) return 'stem'; for (const [t, id] of textOnly) if (norm(t) === n) return 'tekst'; return 'onbekend'; };
 
-// elke ondertitelregel -> de opnames die binnen 0,3 s ervoor tot 0,7 s erna (en vóór de volgende regel) starten.
+// elke ondertitelregel -> de opnames die na de vorige regel (hoogstens VOOR_MS ervoor) tot 0,7 s erna (en vóór de volgende regel) starten.
+// S8c (#1484): de film start de stem en zet de ondertitel in hetzelfde frame (intromontage.js setSub), maar de MutationObserver ziet de
+// ondertitel pas na dat hele frame. Het eerste frame op een nieuwe plek (L01 bij de Martinitoren, na de sprong onder zwart) duurt op een
+// drukke machine ruim 0,3 s: de opname viel dan buiten het oude venster van 0,3 s ervoor en de regel heette 'stil', terwijl hij speelde.
 // 'start': een opname speelde (ok) en is niet afgekapt; 'afgekapt': hij speelde maar stopte voor het eind; 'geweigerd': alle pogingen
 // faalden; 'stil': geen enkele poging. dubbel = meer dan één poging voor dezelfde regel (een tweede start breekt de eerste af).
+const VOOR_MS = 2500;
 function judge(from, to) {
   const rows = [];
   const mine = subs.filter((s) => s.t >= from && s.t <= to);
   for (let i = 0; i < mine.length; i++) {
     const s = mine[i];
     const until = (mine[i + 1] ? mine[i + 1].t : to) + 300;
-    const ps = plays.filter((q) => q.t >= s.t - 300 && q.t < Math.min(s.t + 700, until) && /voicelines/.test(q.src));
+    // de eerste regel van een scène kijkt niet terug voor het begin van de meting (een gesprek van daarvoor telde anders als 'dubbel')
+    const na = Math.max(s.t - VOOR_MS, i > 0 ? mine[i - 1].t : from);
+    const ps = plays.filter((q) => q.t > na && q.t < Math.min(s.t + 700, until) && /voicelines/.test(q.src));
     const goed = ps.filter((q) => q.ok === true || q.ok === null);
     let stem = 'stil';
     if (ps.length) stem = goed.length === 0 ? 'geweigerd' : goed.every((q) => q.cut != null) ? 'afgekapt' : 'start';
     const murmur = tones.filter((q) => q >= s.t - 100 && q < until).length;
-    rows.push({ t: s.t - from, murmur, spreker: s.spreker, tekst: s.text.slice(0, 80), verwacht: expect(s.text), stem, dubbel: ps.length > 1, pogingen: ps.map((q) => ({ dt: q.t - s.t, src: q.src.replace(/^audio\/voicelines\//, '').slice(0, 60), ok: q.ok, cut: q.cut ?? null, ended: q.ended })) });
+    rows.push({ t: s.t - from, murmur, spreker: s.spreker, tekst: s.text.slice(0, 80), verwacht: expect(s.text), stem, dubbel: ps.length > 1, pogingen: ps.map((q) => ({ dt: q.t - s.t, src: q.src.replace(/^audio\/voicelines\//, '').slice(0, 60), ok: q.ok, cut: q.cut ?? null, ended: q.ended, hervat: q.hervat || 0 })) });
   }
   const bad = rows.filter((r) => (r.verwacht === 'stem' && r.stem !== 'start') || (r.verwacht === 'tekst' && r.stem !== 'stil'));
   // een tekstregel van een sprekend personage hoort een gemurmel te hebben (#326): geen stilte die 'kapot' voelt

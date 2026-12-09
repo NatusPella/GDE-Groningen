@@ -11,7 +11,7 @@
 // their slip roads at street level, gantries before the exits, hectometre
 // posts, mapped fences, noise barriers and speed tables.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { lensActive, lensBlocks, lensVersion } from './cinelens.js';
+import { lensActive, lensBlocks, lensPaal, lensVersion } from './cinelens.js';
 import { devWarn } from './devwarn.js';
 import { plainBack } from './canvastex.js';
 import { furnitureForTile, furnitureColliders, spotFreeOnMap, LAMP_AWNING, DESTINATIONS } from './streetfurniture.js';
@@ -423,6 +423,9 @@ function put(kind, x, z, y, angle, sx = 1, sy = 1, sz = 1) {
 // #1426 (S8b): tijdens een film blijven de losse dingen (palen, borden, bakken) uit de zichtlijn van de camera (cinelens.js). Lijnen
 // (hekken, vangrails, hagen, geluidsschermen, portalen) en het wachthuisje niet: half weg ziet er vreemder uit dan erdoor kijken.
 const LENS_LIJN = new Set(['guardrail', 'fence', 'noise', 'lattenhek', 'tuinhaag', 'schutting', 'tuinpad', 'hedge', 'speedbump', 'gantry', 'beam', 'shelter']);
+// S8c (#1484): palen en borden gaan ook weg als ze vlak naast wie er praat staan (cinelens.js lensPaal); een bank of bak blijft daar staan
+const LENS_PAAL = new Set(['lamp', 'placesign', 'wegwijzer', 'hectometer', 'bord30', 'voorrangsbord', 'bermpaal']);
+const inLens = (it) => !LENS_LIJN.has(it.k) && (LENS_PAAL.has(it.k) ? lensPaal(it.x, it.y) : lensBlocks(it.x, it.y));
 let lastLens = -1;
 export function updateStreetFurniture3D(px, py, force = false) {
   if (!scene || !map) return;
@@ -447,7 +450,7 @@ export function updateStreetFurniture3D(px, py, force = false) {
     const lod = LOD[it.k];
     if (!lod || Math.abs(it.x - px) > lod || Math.abs(it.y - py) > lod) continue;
     if (BREAKABLE_DRAWN.has(it.k) && isPropBroken(it.key)) continue;
-    if (lensActive() && !LENS_LIJN.has(it.k) && lensBlocks(it.x, it.y)) continue;
+    if (lensActive() && inLens(it)) continue;
     const z = ground(it);
     switch (it.k) {
       case 'guardrail': put('guardrail', it.x, z, it.y, it.a, it.s, 1, 1); break;
