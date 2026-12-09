@@ -55,15 +55,17 @@ t('de loonfactor van de loopbaan (+30% hooguit) laat de sessie met hooguit 30% v
   assert.ok(top.bruto > r.bruto);
 });
 
-t('voetbalcarrière (#1116): zelf spelen levert ongeveer 420 euro per actief uur; een tiende van de speeltijd erin verschuift het netto per uur met minder dan 15%', () => {
+t('voetbalcarrière (#1116): zelf spelen levert ongeveer 420 euro per actief uur; een tiende van de speeltijd erin verschuift de inkomsten per uur met minder dan 15%', () => {
   for (const char of ['anita', 'tammo']) {
     const rep = runCareer({ char, seizoenen: 3, strategie: 'speel' });
     assert.ok(Math.abs(rep.perHour - S.BRONNEN.voetbal.perUur) / S.BRONNEN.voetbal.perUur <= 0.15, `${char}: ${rep.perHour} per actief uur wijkt af van de sim-bron (${S.BRONNEN.voetbal.perUur})`);
   }
   assert.equal(S.simuleer({ uren: 10 }).per.voetbal.uur, 0, 'de standaardsessie speelt geen voetbal');
   const mix = S.simuleer({ uren: 10, verdeling: { ...S.VERDELING, missie: S.VERDELING.missie - 0.1, voetbal: 0.1 } });
-  const delta = mix.netPerUur / r.netPerUur - 1;
-  assert.ok(Math.abs(delta) <= 0.15, `netto per uur verschuift ${Math.round(delta * 100)}%`);
+  // S1 (#1475): gemeten op de inkomsten (bruto); de vaste kosten per uur (de flitspaal is nu €45) horen niet bij de vraag of voetbal de
+  // verdeling scheeftrekt
+  const delta = mix.bruto / r.bruto - 1;
+  assert.ok(Math.abs(delta) <= 0.15, `bruto per uur verschuift ${Math.round(delta * 100)}%`);
   assert.ok(S.BRONNEN.voetbal.perUur < r.netPerUur, 'voetbal is nooit de snelste bron');
 });
 

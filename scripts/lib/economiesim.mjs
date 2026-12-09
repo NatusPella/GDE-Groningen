@@ -47,7 +47,7 @@ export function duizendpootInspanning() {
 // Kosten per speeluur: reparaties, boetes, munitie en kleine uitgaven.
 export const KOSTEN = {
   reparatie: { naam: 'reparaties', perUur: 2 * repairCost(40, 1, false) },        // twee schades van 40% en een deuk
-  aanhouding: { naam: 'aanhoudingen', perUur: bustFine(2, 3000) },               // eens per uur, twee sterren
+  aanhouding: { naam: 'aanhoudingen', perUur: bustFine(2, 3000) },               // eens per uur, twee sterren (opgepakt of neergegaan: sinds S1 kost dat hetzelfde)
   snelheid: { naam: 'snelheidsboetes', perUur: 2 * SPEED_FINE[0] },
   winkel: { naam: 'winkel (munitie, eten, kleding)', perUur: 120 },
 };
@@ -78,4 +78,82 @@ export function simuleer({ uren = 10, duizendpoot = L.DUIZENDPOOT_EURO, factor =
     // inflatie: vermogen na afloop gedeeld door de prijs van de duurste vrij te koop staande auto
     inflatie: (START_MONEY + netto) / DUURSTE_AUTO,
   };
+}
+
+// --- De norm per geldbron (S1 kwaliteitsronde 0.70, #1475) ---------------------------------------------------------------
+// Eén maat voor elke bron: actief werk levert 1.500-2.500 euro per uur, een herhaalbare bron hoogstens 3.000, een baan in de
+// bijbaanlijst minstens 800, en wat vanzelf binnenkomt (passief) hoogstens de helft van actief werk. Gemeten bij goed spel: elke
+// ronde gehaald, een bijbaan met een volle reeks op niveau 1 en loopbaanfactor 1 (de groei van niveau en loopbaan is de beloning
+// voor vooruitgang, die komt erbovenop). Een speldag is 24 minuten (daynight.js); een bron met een limiet per speldag rekent met
+// die limiet. De tijden per ronde zijn schattingen (sprinten 6,4 m/s met een omweg van 30%); de bedragen komen uit de code.
+// scripts/economie_bronnen_test.mjs bewaakt de norm.
+import { keuzePay, KEUZE_IDS, KEUZE_NEXT_DIST, QUESTIONS_PER_ROUND } from '../../game/js/keuzewerk.js';
+import { BASIS as SNACK_BASIS, GROEP_AFSTAND } from '../../game/js/missie_snackbar.js';
+import { cabaretPay, cabaretSchedule, boaVerdict, BOA_AFSTAND } from '../../game/js/casework.js';
+import { revanchePrize, FJORD_SHIFT_BONUS, carbidPrize, cashVanLoot, CASHVAN_PER_DAY, PAWN_PER_DAY, HOGELAND_PRIZE } from '../../game/js/economy.js';
+import { VLUCHT_LOON } from '../../game/js/luchtverkeer.js';
+import { fjordPassief, FJORD_UPGRADE_DAG } from '../../game/js/fjordcijfers.js';
+import { PASSIVE_CAP_DAY } from '../../game/js/bezitprijs.js';
+import { SNACK, totalIncomePerMin } from '../../game/js/snackrules.js';
+
+export const NORM = { actief: [1500, 2500], plafond: 3000, bijbaanMin: 800, passiefDeel: 0.5 };
+export const DAG_S = 1440;
+const SPRINT = 6.4, OMWEG = 1.3, VOLGENDE_RONDE_S = 1.6;
+const loopS = (m) => (m * OMWEG) / SPRINT;
+const gem = (r) => (r[0] + r[1]) / 2;
+const opt = async (pad, naam, terug) => { try { const m = await import(pad); return m[naam] ?? terug; } catch (e) { return terug; } };
+// Bedragen die (nog) in een module staan die niet in node laadt, of die pas met S1 bestaan: met een terugval op de oude waarde.
+const KART_PRIJS = await opt('../../game/js/kartrace.js', 'KART_PRIJS', [0, 30, 20, 12, 6]);
+const REGATTA_PRIJS = await opt('../../game/js/regattaplas.js', 'REGATTA_PRIJS', [0, 15, 25, 40]);
+const PAWN_RESALE = await opt('../../game/js/economy.js', 'PAWN_BEST', 450);
+const SKATE_PREMIE_NUL = await opt('../../game/js/loopbaan.js', 'STAT_VAK', {}).then((s) => (s.skateRuns && s.skateRuns.premieBijMedaille ? 0 : (s.skateRuns || {}).premie || 0));
+const SKI_PREMIE_NUL = await opt('../../game/js/loopbaan.js', 'STAT_VAK', {}).then((s) => (s.skiRuns && s.skiRuns.premieBijMedaille ? 0 : (s.skiRuns || {}).premie || 0));
+
+// Het loon van een bijbaanronde bij goed spel (sidejobs.js basisFor): basis x 1,5 x een volle reeks (1,6), plus de fooi.
+export const bijbaanLoon = (base, tip = 0) => Math.round(base * SIDEJOB_PAY_MULT * 1.6) + tip;
+
+const keuzeBeste = KEUZE_IDS.map((id) => keuzePay(id, QUESTIONS_PER_ROUND)).reduce((a, p) => (p.base + p.tip > a.base + a.tip ? p : a));
+const cabaretBeats = cabaretSchedule(3.2).beats.filter((b) => b.cueAt != null).length;
+const cabaretTop = cabaretPay(cabaretBeats * 3, cabaretBeats);
+const cabaretNul = cabaretPay(0, cabaretBeats);
+const boaGoed = boaVerdict({ ok: true });
+
+// Een kroketketen op zijn grootst: alle vestigingen op het hoogste niveau (snackrules.js), per uur spelen.
+const volleKeten = () => {
+  const c = { outlets: {} };
+  for (let i = 0; i < SNACK.maxOutlets; i++) c.outlets['o' + i] = { level: SNACK.maxLevel, till: 0 };
+  return c;
+};
+
+// soort: actief, bijbaan (actief en in de bijbaanlijst), passief, misdaad (actief, met risico) of eenmalig (betaalt per trede één keer).
+// loon: euro per ronde bij goed spel; ronde: seconden per ronde inclusief de weg naar de volgende; perDag: { n, daarna } = n rondes per
+// speldag betalen \`loon\`, de rest \`daarna\`; nul: wat een ronde zonder invoer betaalt (null: zonder invoer eindigt de ronde niet).
+export const BRON_NORM = {
+  kantoor: { naam: 'kantoorklussen (keuzepaneel)', soort: 'bijbaan', bron: 'sidejob_keuze.js, keuzewerk.js', loon: bijbaanLoon(keuzeBeste.base, keuzeBeste.tip), ronde: loopS(gem(KEUZE_NEXT_DIST)) + QUESTIONS_PER_ROUND * 3.4 + 3 + VOLGENDE_RONDE_S, nul: null },
+  snackbar: { naam: 'overlast bij de snackbar', soort: 'bijbaan', bron: 'sidejob_snackbar.js, missie_snackbar.js', loon: bijbaanLoon(SNACK_BASIS.snel, SNACK_BASIS.snelTip ?? 8), ronde: loopS(gem(GROEP_AFSTAND)) + 2 * 2.5 + 3.2 + VOLGENDE_RONDE_S, nul: null },
+  cabaret: { naam: 'cabaret in de Stadsschouwburg', soort: 'bijbaan', bron: 'sidejob_cabaret.js, casework.js', loon: bijbaanLoon(cabaretTop.base, cabaretTop.tip), ronde: cabaretSchedule(3.2).end + 3.2 + VOLGENDE_RONDE_S, nul: bijbaanLoon(cabaretNul.base, cabaretNul.tip) },
+  boa: { naam: 'BOA voor een dag', soort: 'bijbaan', bron: 'sidejob_boa.js, casework.js', loon: bijbaanLoon(boaGoed.base, 6), ronde: loopS(gem(BOA_AFSTAND)) + 6 + 2.4 + VOLGENDE_RONDE_S, nul: null },
+  revanche: { naam: 'revanche-uitdaging, herhaald op goud', soort: 'eenmalig', bron: 'postgame.js, economy.js revanchePrize', loon: revanchePrize(3, 3, true), ronde: 300, nul: revanchePrize(1, 0, false) },
+  fjord: { naam: 'Fjord-dienst (omzet en dienstbonus)', soort: 'actief', bron: 'pg_foodtruck.js', loon: 60 + FJORD_SHIFT_BONUS[3], ronde: 75 + 60, perDag: { n: 5, daarna: 60 }, nul: 0 },
+  carbid: { naam: 'carbidschieten (goud)', soort: 'actief', bron: 'carbid.js, economy.js carbidPrize', loon: carbidPrize(3, true), ronde: 60, perDag: { n: 1, daarna: carbidPrize(3, false) }, nul: carbidPrize(0, true) },
+  geldwagen: { naam: 'geldwagen (twee sterren)', soort: 'misdaad', bron: 'cashvan.js, economy.js cashVanLoot', loon: cashVanLoot(2), ronde: 300, perDag: { n: CASHVAN_PER_DAY, daarna: 0 }, nul: 0 },
+  heler: { naam: 'pandjeszaak: gejatte auto verkopen', soort: 'misdaad', bron: 'shops.js pandSections', loon: PAWN_RESALE, ronde: 180, perDag: { n: PAWN_PER_DAY, daarna: 0 }, nul: 0 },
+  hogelandrit: { naam: 'Hogelandrit (goud)', soort: 'actief', bron: 'streekuitdaginglive.js', loon: HOGELAND_PRIZE[3], ronde: 420, nul: HOGELAND_PRIZE[0] },
+  vluchtdienst: { naam: 'vluchtdienst (goud)', soort: 'bijbaan', bron: 'luchtverkeer.js', loon: VLUCHT_LOON[3], ronde: 450, nul: VLUCHT_LOON[0] },
+  kart: { naam: 'karten in Ulrum (winst)', soort: 'actief', bron: 'kartbaan.js, kartrace.js', loon: KART_PRIJS[1], ronde: 200, nul: 0 },
+  regatta: { naam: 'zeilregatta (goud)', soort: 'actief', bron: 'regatta.js, regattaplas.js', loon: REGATTA_PRIJS[3], ronde: 300, nul: REGATTA_PRIJS[0] },
+  skate: { naam: 'skatepark (premie)', soort: 'actief', bron: 'skatepark.js, loopbaan.js STAT_VAK', loon: 10, ronde: 75, nul: SKATE_PREMIE_NUL },
+  waterski: { naam: 'waterskiën (premie)', soort: 'actief', bron: 'waterski.js, loopbaan.js STAT_VAK', loon: 10, ronde: 60, nul: SKI_PREMIE_NUL },
+  kroketkoning: { naam: 'Kroketkoning, de hele keten', soort: 'passief', bron: 'snackrules.js', perUurVast: totalIncomePerMin(volleKeten()) * 60, nul: 0 },
+  fjordpassief: { naam: 'Fjord-dagomzet (alle upgrades)', soort: 'passief', bron: 'fjordcijfers.js', perUurVast: fjordPassief(Object.keys(FJORD_UPGRADE_DAG), { open: true }) * (3600 / DAG_S), nul: 0 },
+  // open (S1 #1475): bezitprijs.js is van squad S2 (OVERZICHT S2 punt 8, "passief plafond"); de bronnentest meldt het tot S2 het verlaagt
+  bezit: { naam: 'Bezit: pacht en panden (plafond)', soort: 'passief', bron: 'bezitprijs.js PASSIVE_CAP_DAY', perUurVast: PASSIVE_CAP_DAY * (3600 / DAG_S), nul: 0, openBij: 'S2' },
+};
+
+// Euro per uur van een bron uit BRON_NORM, met de limiet per speldag.
+export function bronPerUur(b) {
+  if (Number.isFinite(b.perUurVast)) return b.perUurVast;
+  const rondes = DAG_S / b.ronde; // per speldag
+  const perDag = b.perDag ? Math.min(b.perDag.n, rondes) * b.loon + Math.max(0, rondes - b.perDag.n) * (b.perDag.daarna || 0) : rondes * b.loon;
+  return (perDag * 3600) / DAG_S;
 }
