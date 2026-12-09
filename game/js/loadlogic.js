@@ -62,6 +62,17 @@ export function stepProgress(state, pending0, elapsed0, kind, near0 = 0) {
 }
 export const startProgress = () => ({ total: 0, shown: 0, calm: 0, frames: 0 });
 
+// S9c (#1487): achter een dekkend laadscherm ziet niemand het beeld. Elke frame tekenen kostte op een trage of drukke machine het
+// grootste deel van de frame (een volle stad, schaduw en nabewerking), terwijl de buurt die het scherm laat wachten maar een vast
+// budget per frame krijgt: het laadscherm duurde daardoor 19 tot 31 s. Achter het scherm wordt nu hoogstens om de COVERED_DRAW_MS
+// getekend: genoeg om de nieuwe gebouwen en wegen alvast naar de GPU te sturen (de eerste frame na het scherm hapert dan niet op een
+// berg uploads), en de rest van de tijd gaat naar het bouwen. Zodra het scherm uitfaadt (of er geen is) wordt elke frame getekend.
+export const COVERED_DRAW_MS = 250;
+export function coveredDrawDue({ covered, sinceDrawMs, everyMs = COVERED_DRAW_MS }) {
+  if (!covered) return true;
+  return !Number.isFinite(sinceDrawMs) || sinceDrawMs >= everyMs;
+}
+
 // De opwarmfase van de start (main.js warm()): klaar als alles rustig is; na de zachte grens alleen nog wachten zolang de buurt mist,
 // nooit langer dan de harde grens. S9: de vaste grens van 10 s liet de speler binnen terwijl de grond onder hem nog niet stond.
 export const START_WARM_SOFT_MS = 10000;

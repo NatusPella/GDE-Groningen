@@ -29,6 +29,8 @@ export const PLAN = {
   cineWarmFrac: 0.7, // een cutscene die de volgende plek vooruit-warmt (cutscenewarm.js): 70 % van het plafond in plaats van 40 %
   boostMs: 8,        // de eerste seconden na een sprong (teleport, trein, respawn), als de frames het toelaten
   loadingMs: 20,     // achter de laadsluier of een zwart scherm: er wordt niet getekend, dus alles mag
+  coveredFrac: 0.5,  // S9c: achter het dekkende laadscherm (covered) dit deel van de frametijd, als dat meer is dan loadingMs ...
+  coveredMaxMs: 80,  // ... tot hoogstens zoveel
   floorMs: 0.5,      // een trage frame: toch even doorwerken
   goodFrameMs: 14,   // tot deze frametijd (EMA) is het volle budget beschikbaar
   badFrameMs: 33,    // vanaf deze frametijd alleen de vloer
@@ -57,8 +59,12 @@ export const CLASSES = {
 // Het totale budget (ms) van een frame uit de frametijd: veel ruimte = capMs, trage frame = floorMs, ertussen
 // lineair. Een sprong (boost) tilt het plafond naar boostMs, maar alleen zolang de frames niet echt traag zijn;
 // de laadsluier (loading) laat alles toe.
-export function budgetFor(frameMs, { boost = false, loading = false, cine = false, cineWarm = false, pressure = 0, scale = 1 } = {}, p = PLAN) {
-  if (loading) return p.loadingMs;
+// S9c (#1487): achter het dekkende laadscherm van een sprong (covered) is elke frame op een trage of drukke machine lang (150 tot 250 ms:
+// de simulatie, de syncs), terwijl het streamingwerk een vast budget van loadingMs kreeg en de nabije tegelrijen hoogstens een stuk per
+// frame verder kwamen: het scherm hing 30 s. Daar groeit het budget mee met de frametijd (coveredFrac, tot coveredMaxMs); een snelle
+// machine (frames rond 16 ms) houdt loadingMs.
+export function budgetFor(frameMs, { boost = false, loading = false, covered = false, cine = false, cineWarm = false, pressure = 0, scale = 1 } = {}, p = PLAN) {
+  if (loading) return covered && Number.isFinite(frameMs) ? Math.max(p.loadingMs, Math.min(p.coveredMaxMs, frameMs * p.coveredFrac)) : p.loadingMs;
   const pr = Math.min(1, Math.max(0, Number.isFinite(pressure) ? pressure : 0));
   // scale (lodpace.js): Hoog en Ultra tillen het plafond zolang de frames ruim zijn; 1 bij een trage frame, een film of een lege emmer
   const ceiling = (boost ? p.boostMs : p.capMs + (p.pressureMs - p.capMs) * pr) * (cine ? 1 : Math.max(1, scale));
@@ -77,12 +83,12 @@ export function createFramePlanner(opts = {}) {
   const st = {};
   for (const k of [...Object.keys(weights), 'urgent']) st[k] = { spent: 0, granted: 0, ran: false, hungry: 0, wanted: -1e9, use: 0, total: 0, units: 0, over: 0 };
   let enabled = true; // uit (?perfoff=planner): grant geeft wat het systeem wil, zoals voor de planner (A/B in Electron)
-  let scale = 1, frame = 0, pool = p.capMs, allowance = p.capMs, lastTotal = p.capMs, debt = 0, frameEma = 12, spentTotal = 0, heavyThisFrame = false;
+  let coverScale = 1, scale = 1, frame = 0, pool = p.capMs, allowance = p.capMs, lastTotal = p.capMs, debt = 0, frameEma = 12, spentTotal = 0, heavyThisFrame = false;
   const queue = [];
   let seq = 0;
   const frames = { n: 0, sumMs: 0, maxMs: 0, over: 0, overMs: 0, last: 0 };
 
-  function openFrame({ frameMs = frameEma, boost = false, loading = false, cine = false, cineWarm = false, hold = false, pressure = 0, fresh = false, pace = null } = {}) {
+  function openFrame({ frameMs = frameEma, boost = false, loading = false, covered = false, cine = false, cineWarm = false, hold = false, pressure = 0, fresh = false, pace = null } = {}) {
     // sluit de vorige frame af: wat boven de toelage is uitgegeven wordt schuld (begrensd); wat over is, vervalt
     if (fresh) debt = 0; // een lange stilte (autoFrameMs): oude schuld telt niet meer
     else if (frame > 0) {
@@ -95,7 +101,9 @@ export function createFramePlanner(opts = {}) {
     lastOpen = clock();
     if (Number.isFinite(frameMs)) frameEma += (Math.min(200, frameMs) - frameEma) * p.emaK;
     scale = paceScale(pace, frameEma, p.goodFrameMs);
-    const total = hold ? 0 : budgetFor(frameEma, { boost, loading, cine, cineWarm, pressure, scale }, p);
+    const total = hold ? 0 : budgetFor(frameEma, { boost, loading, covered, cine, cineWarm, pressure, scale }, p);
+    // hoeveel groter dan het gewone laadbudget (achter het dekkende scherm): de systemen schalen hun eigen wens en aantal ermee (S9c)
+    coverScale = loading && covered ? Math.max(1, total / p.loadingMs) : 1;
     lastTotal = Math.max(total, p.floorMs);
     // schuld telt niet achter de laadsluier (er wordt niet getekend)
     allowance = loading ? total : total + debt;
@@ -208,7 +216,7 @@ export function createFramePlanner(opts = {}) {
     return { frame, pool, debt, frameEma, queued: queue.length, frames: { ...frames }, by };
   }
 
-  return { setEnabled(on) { enabled = !!on; }, get enabled() { return enabled; }, openFrame, grant, spend, remaining, submit, runQueue, cancel, stats, queue, get pool() { return pool; }, get scale() { return scale; }, get debt() { return debt; }, get frame() { return frame; }, params: p };
+  return { setEnabled(on) { enabled = !!on; }, get enabled() { return enabled; }, openFrame, grant, spend, remaining, submit, runQueue, cancel, stats, queue, get pool() { return pool; }, get scale() { return scale; }, get coverScale() { return coverScale; }, get debt() { return debt; }, get frame() { return frame; }, params: p };
 }
 
 // de planner die het spel deelt (scene3d.js, main.js, grass.js, farlod.js lezen hem); tests maken er eigen

@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
 import { updatePlaneGear } from './planegear.js';
@@ -1828,7 +1829,8 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // wat de speler tegemoet rijdt eerst (#247); bij stilstand is de rang de afstand
   missing.sort((a, b) => a[3] - b[3]);
   const bt0 = performance.now();
-  const deadline = bt0 + plan.grant('building', (jumpLoading ? BUILDING_BUILD_BOOST_MS * 2 : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS) * plan.scale);
+  // S9c: ook achter het laadscherm (coveredLoading) het dubbele boostbudget: onder een trage machine liep de buurt daar met 5 gebouwen per s leeg
+  const deadline = bt0 + plan.grant('building', (jumpLoading || coveredLoading ? BUILDING_BUILD_BOOST_MS * 2 * plan.coverScale : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS) * plan.scale);
   let built = 0;
   let nearBuilt = 0;
   for (const m of missing) {
@@ -2434,8 +2436,8 @@ function syncRoads(world, px, py) {
     const t0 = performance.now();
     const rush = jumpLoading || coveredLoading;
     const boosted = rush || t0 < streamBoostUntil;
-    const deadline = t0 + plan.grant('road', (rush ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
-    const cap = rush ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
+    const deadline = t0 + plan.grant('road', (rush ? ROAD_BUILD_MS * 4 * plan.coverScale : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
+    const cap = rush ? Math.round(ROAD_BUILD_MAX_PER_FRAME * 4 * plan.coverScale) : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
     let built = 0, waiting = false, deferred = false;
     for (const [, r, , near] of missing) {
       // surfaces still coming from the geometry worker: the far LOD covers
@@ -3867,11 +3869,16 @@ export function update3D(dt, world) {
   updateLodObjects(cam); // centraal LOD-systeem (lodkit3d.js): losse modellen (treinen, boten) op afstand tot de camera
   skipHiddenMatrixWalk();
   probe.mark('3d:render:cull');
-  try { postfx.render(); } finally { restoreCulledActors(); }
+  // S9c: achter een dekkend laadscherm hoogstens om de COVERED_DRAW_MS een beeld (loadlogic.js coveredDrawDue); ?perfoff=laadbeeld tekent elke frame
+  const drawNow = coveredDrawDue({ covered: !perfOff('laadbeeld') && loadScreenOpaque(), sinceDrawMs: performance.now() - lastDrawAt });
+  if (drawNow) {
+    lastDrawAt = performance.now();
+    try { postfx.render(); } finally { restoreCulledActors(); }
+  } else { restoreCulledActors(); coveredSkips++; }
   probe.mark('3d:render:hoofdpas+post');
   compilePending();
-  if (afterFrameQ.length) { const q = afterFrameQ; afterFrameQ = []; for (const f of q) { try { f(); } catch (e) { /* no picture */ } } }
-  canvasFrames++;
+  if (drawNow && afterFrameQ.length) { const q = afterFrameQ; afterFrameQ = []; for (const f of q) { try { f(); } catch (e) { /* no picture */ } } }
+  if (drawNow) canvasFrames++;
   renderer.shadowMap.autoUpdate = true;
   probe.mark('3d:render');
   probe.identify(scene);
@@ -3912,6 +3919,14 @@ function skipHiddenMatrixWalk() {
 // (meshProgramsReady, de batchwacht) ziet dan nog geen programma en wacht gewoon langer. ?perfoff=compiledosis is het oude gedrag.
 const COMPILES_PER_FRAME = 6;
 const loadScreenUp = () => typeof document !== 'undefined' && !!document.getElementById('load-screen');
+// S9c: het laadscherm staat er en dekt het beeld helemaal (nog niet aan het uitfaden: loadscreen.css .out)
+function loadScreenOpaque() {
+  if (typeof document === 'undefined') return false;
+  const el = document.getElementById('load-screen');
+  return !!el && !el.classList.contains('out') && (el.classList.contains('on') || el.classList.contains('instant'));
+}
+let lastDrawAt = -Infinity, coveredSkips = 0;
+export const coveredDrawStats = () => ({ skips: coveredSkips });
 let programsThisFrame = 0;
 const compileQueue = new Set();
 const _cqPos = new THREE.Vector3();
