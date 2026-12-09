@@ -599,7 +599,7 @@ await t('de schuur loopt over naar de opslag; de aanhanger laadt uit de opslag; 
   tv.x = ex + 300; tv.y = ey; lv.x = ex; lv.y = ey + 20; lv.speed = 0; tik(0.5);
   stapIn(lv);
   let act = WW.machineActie(w, lv, 0);
-  assert.equal(act && act.soort, 'opslaan'); assert.equal(WW.actiePrompt(act, 'x').label, 'Oogst in de opslag');
+  assert.equal(act && act.soort, 'opslaan'); assert.equal(WW.actiePrompt(act, 'x').label, 'Oogst opslaan');
   druk('e');
   assert.equal(b.schuur.kg, 0); assert.equal(bd().opslag.zonnehoek.aardappelen, 1500);
   assert.ok(/in de opslag van/.test(laatste()), laatste());
