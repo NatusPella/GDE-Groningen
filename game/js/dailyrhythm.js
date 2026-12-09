@@ -175,6 +175,47 @@ export function walkingUpper(seed, time, hour, role = 'alleen') {
   return r < phone ? 'phone' : r < phone + drink ? 'drink' : r < phone + drink + eat ? 'eat' : null;
 }
 
+// Hoe ver iemand loopt (kwaliteitsronde 0.70, #1314): eerst lag elke bestemming 150 tot 600 m verderop, zodat je in het centrum
+// in 150 s 0 tot 1 aankomst zag (naar binnen, het terras, de fiets op slot). Nu heeft ongeveer 30% van de wandelaars een
+// bestemming dichtbij (40 tot 150 m): die zie je aankomen. roll 0..1 per persoon (vast, uit zijn zaad), -> [min, max] in meters.
+export const DEST_NEAR = [40, 150];
+export const DEST_FAR = [150, 600];
+export const NEAR_SHARE = 0.3;
+export const destRange = (roll) => ((Number.isFinite(roll) ? roll : 1) < NEAR_SHARE ? DEST_NEAR : DEST_FAR);
+
+// Onderweg even stilstaan (kwaliteitsronde 0.70, #1314): 99% van de wandelaars rond de speler stond nooit stil tot zijn
+// bestemming. Nu stopt een wandelaar gemiddeld eens per ROUTE_STOP_EVERY_S seconden lopen: de telefoon pakken, in een etalage
+// kijken (bij een pand), met wie naast hem loopt praten, of even rondkijken. In de spits minder (haast), 's avonds en in het
+// weekend wat vaker. interval: de seconden sinds de vorige vraag; r: [r0, r1, r2] toeval 0..1; ctx: { building, companion }.
+// -> null (doorlopen) of { act: 'telefoon' | 'etalage' | 'praten' | 'rondkijken', dur (s) }
+export const ROUTE_STOP_EVERY_S = 75;
+const STOP_RATE = { nacht: 0.5, vroeg: 0.6, ochtendspits: 0.45, ochtend: 1, lunch: 1.1, middag: 1.15, avondspits: 0.6, avond: 1.1, laat: 0.8 };
+export function routeStop(hour, weekday, interval, r = [], ctx = {}) {
+  const part = dayPartOf(hour);
+  const r0 = r[0] ?? 1, r1 = r[1] ?? 0.5, r2 = r[2] ?? 0.5;
+  const dt = Math.max(0, Math.min(30, Number.isFinite(interval) ? interval : 0));
+  let rate = (STOP_RATE[part] ?? 1) / ROUTE_STOP_EVERY_S;
+  if (isWeekend(effectiveWeekday(hour, weekday)) && part !== 'nacht') rate *= 1.15;
+  const chance = 1 - Math.exp(-rate * dt);
+  if (!(r0 < chance)) return null;
+  if (ctx.companion && r1 < 0.55) return { act: 'praten', dur: 6 + r2 * 10 };
+  if (ctx.building && r1 < 0.5 && part !== 'nacht' && part !== 'laat') return { act: 'etalage', dur: 4 + r2 * 6 };
+  if (r1 < 0.8) return { act: 'telefoon', dur: 5 + r2 * 9 };
+  return { act: 'rondkijken', dur: 2 + r2 * 3 };
+}
+
+// Staande groepjes overdag (kwaliteitsronde 0.70, #1314): 's nachts staan er groepjes bij de uitgaanskernen (pedestrians.js
+// spawnNightGroup), overdag nergens. Nu ook op pleinen, bij het station, de bibliotheek en scholen: 2 tot 4 mensen die praten
+// en drinken. Hoeveel van de wandelaars rond de speler in zo'n groepje staan, per dagdeel (0 = geen); de aanroeper begrenst.
+const DAY_GROUP = { nacht: 0, vroeg: 0, ochtendspits: 0.03, ochtend: 0.08, lunch: 0.16, middag: 0.14, avondspits: 0.08, avond: 0.06, laat: 0 };
+export function dayGroupShare(hour, weekday, wet = 0) {
+  const part = dayPartOf(hour);
+  let s = DAY_GROUP[part] ?? 0;
+  if (s > 0 && isWeekend(effectiveWeekday(hour, weekday))) s *= 1.3;
+  const w = Math.max(0, Math.min(1, Number(wet) || 0));
+  return s * (1 - 0.85 * w);
+}
+
 // Een korte beschrijving per uur (voor de beeldpagina en de test): de drie zwaarste soorten.
 export function topKinds(hour, weekday, n = 3) {
   const w = destWeights(hour, weekday);

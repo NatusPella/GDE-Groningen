@@ -8,7 +8,7 @@ import { SpatialGrid } from './spatialgrid.js';
 import { walkPathHook } from './latehooks.js';
 import { markZebraUser, zebraSpeedLimit } from './trafficyield.js';
 import { poiLayerPlaces, FAC } from './facilities.js';
-import { DEST_KINDS, NIGHTLIFE_SPOTS, pickDestKind, paceFor, arrivalPlan } from './dailyrhythm.js';
+import { DEST_KINDS, NIGHTLIFE_SPOTS, pickDestKind, paceFor, arrivalPlan, destRange, routeStop } from './dailyrhythm.js';
 import { PARKS } from './parkplekken.js';
 import { haltesInBeeld, halteplek } from './boarding.js';
 import { freeTerraceSeat, claimTerraceSeat, releaseTerraceSeat } from './terraceseats.js';
@@ -23,8 +23,7 @@ export { zebraSpeedLimit };
 // crosses at junctions (waiting for red lights and gaps in traffic), idles or
 // goes inside on arrival, then picks the next destination.
 
-const DEST_MIN = 150;
-const DEST_MAX = 600;
+// hoe ver een bestemming ligt: per wandelaar vast (dailyrhythm.js destRange): 30% dichtbij (40-150 m), de rest 150-600 m
 const PLAN_BUDGET_MS = 1.2;
 const REACH = 1.1;
 const TURN_RATE = 3.2;
@@ -43,7 +42,7 @@ const pedNavStats = {
   planned: 0, failed: 0, totalLen: 0, planMsMax: 0, planMsTotal: 0,
   arrivals: 0, entered: 0, crossWaits: 0, replans: 0, stuckSkips: 0, queue: 0,
   crossings: 0, atSite: 0, detours: 0, detourExtra: 0, zebraCross: 0, benchSits: 0,
-  terraceSits: 0, bikeLocks: 0, talks: 0, rhythm: {},
+  terraceSits: 0, bikeLocks: 0, talks: 0, routeStops: 0, rhythm: {},
 };
 
 // Bestemmingen per soort (dailyrhythm.js DEST_KINDS) uit de bestaande data: horeca, winkels, bezienswaardigheden,
@@ -81,6 +80,19 @@ function destPool(map) {
   return pool;
 }
 
+// Waar overdag een staand groepje kan staan (pedestrians.js spawnDayGroup, #1314): het station, scholen en de universiteit,
+// parken, cafés en winkels, en de pleinen en markten van de landmarks (Grote Markt, Vismarkt, de bibliotheek in het Forum).
+const PLEIN_RE = /markt|plein|forum|bibliotheek|station/i;
+let groupSpots = null, groupSpotsPool = null;
+export function dayGroupSpots(map) {
+  const P = destPool(map);
+  if (groupSpots && groupSpotsPool === P) return groupSpots;
+  groupSpotsPool = P;
+  groupSpots = [...P.station, ...P.school, ...P.park, ...P.horeca, ...P.winkel];   // ook voor een café of een winkel
+  for (const l of (map.meta && map.meta.landmarks) || []) if (PLEIN_RE.test(l.name || '')) groupSpots.push({ x: l.x, y: l.y, kind: 'plein' });
+  return groupSpots;
+}
+
 // De klok van de dagritmes: pedestrians.js zet hem één keer per beeld (speluur, weekdag van de kalender, nat 0..1).
 const clock = { hour: 12, weekday: 3, wet: 0 };
 export function setRhythmClock(hour, weekday, wet = 0) { clock.hour = hour; clock.weekday = weekday; clock.wet = wet; }
@@ -97,10 +109,11 @@ function haltesNow() {
 
 function sampleFrom(list, ped, hx, hy, preferAhead) {
   let fallback = null;
+  const [lo, hi] = navOf(ped).range;
   for (let k = 0; k < 16 && list.length; k++) {
     const d = list[Math.floor(Math.random() * list.length)];
     const dd = dist(ped.x, ped.y, d.x, d.y);
-    if (dd < DEST_MIN || dd > DEST_MAX) continue;
+    if (dd < lo || dd > hi) continue;
     if (!preferAhead || ((d.x - ped.x) * hx + (d.y - ped.y) * hy) / dd > -0.2) return d;
     fallback = fallback || d;
   }
@@ -123,7 +136,7 @@ function pickDestination(map, ped, preferAhead) {
   const fallback = sampleFrom(P.all, ped, hx, hy, preferAhead);
   if (fallback && Math.random() < 0.5) return fallback;
   const a = ped.angle + (preferAhead ? (Math.random() - 0.5) * 2.4 : Math.random() * Math.PI * 2);
-  const r = DEST_MIN + Math.random() * (DEST_MAX - DEST_MIN);
+  const r = nav.range[0] + Math.random() * (nav.range[1] - nav.range[0]);
   return { x: ped.x + Math.cos(a) * r, y: ped.y + Math.sin(a) * r, kind: 'street' };
 }
 
@@ -137,6 +150,9 @@ function navOf(ped) {
     };
     ped.walkSpeed = 1.1 + Math.random() * 0.4;
     ped.lane = Math.random();
+    ped.nav.range = destRange(Math.random());
+    ped.nav.stop = null;
+    ped.nav.stopAskAt = 0;
   }
   return ped.nav;
 }
@@ -920,6 +936,30 @@ function followLeader(ped, world, dt) {
   return true;
 }
 
+// Onderweg stilstaan: de vraag komt elke STOP_ASK_S seconden; de kans volgt uit de tijd sinds de vorige (dailyrhythm.js routeStop).
+const STOP_ASK_S = 3;
+function startRouteStop(ped, world, nav, since) {
+  const near = world.map.buildingsNear(ped.x, ped.y, 5);
+  const plan = routeStop(clock.hour, clock.weekday, since, [Math.random(), Math.random(), Math.random()], { building: near.length > 0, companion: !!ped.hasCompanion });
+  if (!plan) return false;
+  const S = { act: plan.act, until: world.time + plan.dur, pose: null, faceX: null, faceY: null };
+  if (plan.act === 'etalage') {
+    // naar de gevel gedraaid: het midden van het dichtstbijzijnde pand
+    const b = near[0], pts = b && b.pts;
+    if (pts && pts.length) {
+      let cx = 0, cy = 0;
+      for (const q of pts) { cx += q[0]; cy += q[1]; }
+      S.faceX = cx / pts.length; S.faceY = cy / pts.length;
+    }
+  } else if (plan.act === 'telefoon') S.pose = 'phone';
+  else if (plan.act === 'praten') { S.pose = 'talk'; nav.talking = true; pedNavStats.talks++; }
+  if (S.pose) setPedPose(ped, S.pose);
+  nav.stop = S;
+  ped.speed = 0;
+  pedNavStats.routeStops++;
+  return true;
+}
+
 // Steers a wandering ped along its route. Returns true when it walks this
 // frame, false when it stands, 'enter' when it has gone inside a building.
 export function walkRoute(ped, world, dt, dPlayer) {
@@ -940,6 +980,17 @@ export function walkRoute(ped, world, dt, dPlayer) {
   if (ped.leader) {
     const f = followLeader(ped, world, dt);
     if (f !== null) return f;
+  }
+  if (nav.stop) {
+    const S = nav.stop;
+    if (t < S.until && gap <= RESYNC_GAP_S) {
+      ped.speed = 0;
+      if (S.faceX != null) turnToward(ped, Math.atan2(S.faceY - ped.y, S.faceX - ped.x), dt);
+      return false;
+    }
+    if (S.pose && ped.pose === S.pose) setPedPose(ped, null);
+    if (S.act === 'praten') nav.talking = false;
+    nav.stop = null;   // de route loopt gewoon verder waar hij was
   }
   if (gap > RESYNC_GAP_S && gap !== Infinity) resync(ped, world, nav);
 
@@ -1038,6 +1089,13 @@ export function walkRoute(ped, world, dt, dPlayer) {
       if (nav.stuck >= 3) { pedNavStats.replans++; requestPlan(ped, pickDestination(world.map, ped, false)); ped.speed = 0; return false; }
       if (r.i < r.pts.length - 1) r.i++;
     } else nav.stuck = 0;
+  }
+
+  // onderweg even stilstaan (dailyrhythm.js routeStop, #1314): alleen in beeld, niet midden op een oversteek
+  if (dPlayer < 90 && !ped.leader && !r.cross && t >= nav.stopAskAt) {
+    const since = nav.stopAskAt ? t - nav.stopAskAt + STOP_ASK_S : STOP_ASK_S;
+    nav.stopAskAt = t + STOP_ASK_S;
+    if (startRouteStop(ped, world, nav, since)) return false;
   }
 
   if (dPlayer < 90 && t > (nav.benchAt || 0) && !ped.leader) {

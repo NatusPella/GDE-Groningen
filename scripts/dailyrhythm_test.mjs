@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {
   DAY_PARTS, DEST_KINDS, NIGHTLIFE_SPOTS, dayPartOf, isWeekend, effectiveWeekday, weekdayOfGameDay, readClock,
   destWeights, pickDestKind, paceFor, terraceShare, nightlifeScale, arrivalPlan, talkChance, topKinds, walkingUpper,
+  destRange, DEST_NEAR, DEST_FAR, NEAR_SHARE, routeStop, ROUTE_STOP_EVERY_S, dayGroupShare,
 } from '../game/js/dailyrhythm.js';
 
 let n = 0, fails = 0;
@@ -156,6 +157,38 @@ ok(NIGHTLIFE_SPOTS.length === 3 && NIGHTLIFE_SPOTS.every((s) => Number.isFinite(
   let wissel = 0; for (let t = 0; t < 600; t += 1) if (walkingUpper(3.3, t, 13) !== walkingUpper(3.3, t + 1, 13)) wissel++;
   ok(wissel <= 22, 'geen flikkeren: hooguit een wissel per venster van 30 s', String(wissel));
   ok(walkingUpper(NaN, NaN, NaN) === null || typeof walkingUpper(NaN, NaN, NaN) === 'string', 'onzin in, geen fout uit');
+}
+
+// kwaliteitsronde 0.70 (#1314): bestemmingen dichterbij, onderweg stilstaan, staande groepjes overdag
+{
+  const r = rng(42);
+  let near = 0;
+  for (let i = 0; i < 4000; i++) if (destRange(r()) === DEST_NEAR) near++;
+  ok(Math.abs(near / 4000 - NEAR_SHARE) < 0.03, 'ongeveer 30% heeft een bestemming dichtbij', (near / 4000).toFixed(3));
+  ok(DEST_NEAR[0] >= 30 && DEST_NEAR[1] <= DEST_FAR[0] && DEST_FAR[1] === 600, 'dichtbij 40-150 m, ver 150-600 m');
+  ok(destRange(NaN) === DEST_FAR && destRange(undefined) === DEST_FAR, 'onzin in: de gewone afstand');
+  // in 75 s lopen gemiddeld ongeveer één stop overdag; in de spits minder
+  const stopsIn = (hour, wd, secs, ctx = {}) => {
+    const q = rng(hour * 7 + wd);
+    let k = 0;
+    for (let i = 0; i < 4000; i++) for (let t = 0; t < secs; t += 3) if (routeStop(hour, wd, 3, [q(), q(), q()], ctx)) k++;
+    return k / 4000;
+  };
+  const middag = stopsIn(15, 1, ROUTE_STOP_EVERY_S), spits = stopsIn(8, 1, ROUTE_STOP_EVERY_S);
+  ok(middag > 0.8 && middag < 1.6, 'middag: ongeveer één stop per 75 s lopen', middag.toFixed(2));
+  ok(spits < middag * 0.7, 'spits: minder stops (haast)', `${spits.toFixed(2)} / ${middag.toFixed(2)}`);
+  const acts = {};
+  const q = rng(9);
+  for (let i = 0; i < 20000; i++) { const a = routeStop(14, 1, 30, [q() * 0.3, q(), q()], { building: true, companion: i % 2 === 0 }); if (a) acts[a.act] = (acts[a.act] || 0) + 1; }
+  ok(acts.praten > 0 && acts.etalage > 0 && acts.telefoon > 0 && acts.rondkijken > 0, 'alle vier de stops komen voor', JSON.stringify(acts));
+  ok(routeStop(14, 1, 3, [0, 0, 0], {}).act !== 'praten', 'alleen wie met iemand loopt, praat');
+  ok(routeStop(23.5, 1, 3, [0, 0.1, 0], { building: true }).act !== 'etalage', 's nachts geen etalage');
+  let maxDur = 0;
+  for (let i = 0; i < 2000; i++) { const a = routeStop(14, 1, 30, [0, q(), q()], { building: true, companion: true }); if (a) maxDur = Math.max(maxDur, a.dur); }
+  ok(maxDur <= 16, 'een stop duurt kort (hooguit 16 s)', maxDur.toFixed(1));
+  ok(routeStop(14, 1, 0, [0, 0, 0]) === null && routeStop(14, 1, NaN, [0, 0, 0]) === null, 'zonder tijd geen stop, onzin geeft geen fout');
+  ok(dayGroupShare(13, 1) > 0.1 && dayGroupShare(3, 1) === 0 && dayGroupShare(23, 1) === 0, 'groepjes tussen de middag, niet s nachts');
+  ok(dayGroupShare(13, 6) > dayGroupShare(13, 1) && dayGroupShare(13, 1, 1) < dayGroupShare(13, 1) * 0.2, 'zaterdag meer, regen bijna niets');
 }
 
 console.log(fails ? `dailyrhythm_test: ${fails} van ${n} mislukt` : `dailyrhythm_test: ok (${n} controles)`);

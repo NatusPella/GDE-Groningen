@@ -96,6 +96,19 @@ for (const variant of ['male', 'female']) for (const [naam, look, kit] of [
     let far = 0;
     for (let i = 0; i < w.pos.length; i += 3) if (Math.hypot(w.pos[i], w.pos[i + 2]) > 0.55 || w.pos[i + 1] < 0.6 || w.pos[i + 1] > 1.95) far++;
     ok(far === 0, `${variant} ${naam} ${id}: alles dicht bij het lijf (${far} punten te ver)`);
+    if (id === 'schoudertas') {
+      // de band is één doorlopend lint (#1483, personages-scorekaart: "trapvormige tasband"): punten in paren langs de schuine lijn,
+      // elk volgend paar lager en verder naar de heup, zonder sprong terug
+      const band = [];
+      for (let i = 0; i < w.col.length; i++) if (w.col[i] === 0x3a3a40) band.push([w.pos[i * 3], w.pos[i * 3 + 1], w.pos[i * 3 + 2]]);
+      ok(band.length >= 8 && band.length <= 24 && band.length % 2 === 0, `${variant} schoudertas: band als lint (${band.length} punten)`);
+      let mono = true;
+      for (let i = 2; i < band.length; i += 2) {
+        const c0 = [(band[i - 2][1] + band[i - 1][1]) / 2, (band[i - 2][2] + band[i - 1][2]) / 2], c1 = [(band[i][1] + band[i + 1][1]) / 2, (band[i][2] + band[i + 1][2]) / 2];
+        if (!(c1[0] < c0[0] && c1[1] < c0[1])) mono = false;
+      }
+      ok(mono, `${variant} schoudertas: de band loopt in één lijn van de schouder naar de heup`);
+    }
   }
 }
 

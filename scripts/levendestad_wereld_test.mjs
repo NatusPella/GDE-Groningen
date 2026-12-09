@@ -48,7 +48,7 @@ const result = {};
 for (const [label, hour] of [['ochtendspits', 8], ['middag', 15], ['avond', 20.5]]) {
   const stats = R.pedRhythmStats();
   for (const k of Object.keys(stats.rhythm)) stats.rhythm[k] = 0;
-  const before = { arrivals: stats.arrivals, entered: stats.entered, talks: stats.talks, bikeLocks: stats.bikeLocks, benchSits: stats.benchSits };
+  const before = { stops: stats.routeStops || 0, arrivals: stats.arrivals, entered: stats.entered, talks: stats.talks, bikeLocks: stats.bikeLocks, benchSits: stats.benchSits };
   const w = makeWorld(hour, 4);
   let msPeds = 0, frames = 0, msMax = 0;
   for (let t = 0, f = 0; t < TT; t += DT, f++) {
@@ -63,13 +63,17 @@ for (const [label, hour] of [['ochtendspits', 8], ['middag', 15], ['avond', 20.5
   }
   const rh = stats.rhythm, tot = Object.values(rh).reduce((s, v) => s + v, 0) || 1;
   const share = (ks) => ks.reduce((s, k) => s + (rh[k] || 0), 0) / tot;
-  result[label] = { tot, commute: share(COMMUTE), winkel: share(['winkel']), horeca: share(['horeca', 'uitgaan']), arrivals: stats.arrivals - before.arrivals, talks: stats.talks - before.talks, banken: stats.benchSits - before.benchSits, msPeds: msPeds / Math.max(1, frames), msMax, peds: w.pedestrians.length };
+  result[label] = { tot, commute: share(COMMUTE), winkel: share(['winkel']), horeca: share(['horeca', 'uitgaan']), arrivals: stats.arrivals - before.arrivals, stops: (stats.routeStops || 0) - before.stops, talks: stats.talks - before.talks, banken: stats.benchSits - before.benchSits, msPeds: msPeds / Math.max(1, frames), msMax, peds: w.pedestrians.length, groep: w.pedestrians.filter((p) => p.dayGroup).length };
   console.log(`  ${label} (${hour} u, maandag): ${tot} bestemmingen, woon-werk ${(share(COMMUTE) * 100).toFixed(0)}%, winkel ${(share(['winkel']) * 100).toFixed(0)}%, horeca ${(share(['horeca', 'uitgaan']) * 100).toFixed(0)}%; ` +
-    `${result[label].arrivals} aankomsten, ${result[label].talks} praatjes, ${result[label].banken} op een bank; ${w.pedestrians.length} voetgangers, updatePedestrians ${result[label].msPeds.toFixed(2)} ms/beeld (max ${msMax.toFixed(1)})`);
+    `${result[label].arrivals} aankomsten, ${result[label].stops} stops onderweg, ${result[label].talks} praatjes, ${result[label].banken} op een bank, ${result[label].groep} in een groepje; ${w.pedestrians.length} voetgangers, updatePedestrians ${result[label].msPeds.toFixed(2)} ms/beeld (max ${msMax.toFixed(1)})`);
 }
 ok(result.ochtendspits.tot >= 15, 'genoeg bestemmingen gekozen', String(result.ochtendspits.tot));
 ok(result.ochtendspits.commute > 0.5, 'maandag 08.00: meer dan de helft op weg naar werk, school, station of halte', result.ochtendspits.commute.toFixed(2));
 ok(result.middag.winkel > result.ochtendspits.winkel, 'middag: meer winkelend publiek dan in de spits');
+// kwaliteitsronde 0.70 (#1314): onderweg stilstaan, bestemmingen dichterbij (aankomsten in beeld) en staande groepjes overdag
+ok(result.middag.stops >= 10 && result.ochtendspits.stops < result.middag.stops, 'onderweg stilstaan: overdag vaak, in de spits minder', `${result.ochtendspits.stops} / ${result.middag.stops}`);
+ok(result.ochtendspits.arrivals + result.middag.arrivals + result.avond.arrivals >= 4, 'aankomsten in beeld (eerst 0 tot 1 per dagdeel)', String(result.ochtendspits.arrivals + result.middag.arrivals + result.avond.arrivals));
+ok(result.middag.groep >= 2, 'middag: een staand groepje', String(result.middag.groep));
 ok(result.avond.horeca > result.middag.horeca && result.avond.horeca > 0.3, 'avond: horeca', result.avond.horeca.toFixed(2));
 
 // --- straatgebeurtenissen: neerzetten, laten spelen, wegrijden ----------------------------------------------------

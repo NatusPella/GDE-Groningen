@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- De stad leeft meer: voorbijgangers blijven onderweg even staan (telefoon, etalage, een praatje met wie naast ze loopt), een deel heeft een bestemming vlakbij zodat je ze ook ziet aankomen, overdag staan er groepjes te praten bij pleinen, het station, cafés en winkels, wie een tas heeft draagt hem nu echt, en de band van de schoudertas loopt in één lijn over de borst in plaats van als een trap. Samen spelen: de voetgangers zijn van de wereld van wie het spel opende; een gast ziet ze via de snapshot, wat ze met hun handen doen rekent hij zelf uit.
 - Missie- en activiteitenmuziek speelt nu op één niveau met 1 dB ruimte onder de top: de luide lussen (achtervolging, padel, flaneren) piekten eerder tot bijna 2 dB te hard. Samen spelen: lokaal geluid per speler.
 - Muziek: onder de aftiteling speelt nu het titelthema. Bij de lege vitrine (M06), de botsauto's op de kermis (M16) en de vijf woorden valt de muziek weg en hoor je alleen de plek. Samen spelen: muziek speelt op elk apparaat zelf, zoals eerst.
 - De duivenmodus en de opmerkingen van voorbijgangers als je dronken bent of iemand natspuit zijn nu gewoon Nederlands in plaats van Gronings. Samen spelen: lokaal per speler, zoals eerst.
