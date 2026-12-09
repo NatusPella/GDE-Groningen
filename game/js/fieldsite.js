@@ -9,7 +9,11 @@ import { RIJEN, RIJ_LEN, RIJ_AFSTAND } from './bietenrules.js';
 
 export const FIELD_HALF_L = (RIJ_LEN + 12) / 2;                       // m: de rijen plus een kopstuk om te keren
 export const FIELD_HALF_W = ((RIJEN - 1) * RIJ_AFSTAND + 10) / 2;      // m: de buitenste rijen plus een berm
-export const ROAD_SLACK = 1.5;                                         // m: een weg raakt het veld ook als zijn rand nog zo dichtbij komt
+export const ROAD_SLACK = 1.5;
+// m vrij van water voorbij het einde van een rij: de wendakker (S13, kwaliteitsronde 0.70). Een trekker met een werktuig keert in een boog van zo'n
+// 6 m straal en zijn neus komt dan 8 tot 10 m voorbij het rijeinde; met een kopstuk van 6 m reed de trekker van de host in de live boerentest
+// (#1476) bij De Zonnehoek een sloot in. Een weg of gebouw aan de kop blijft bij het kopstuk (FIELD_HALF_L): daar hou je zelf in.
+export const KEER_RUIMTE = 14;                                         // m: een weg raakt het veld ook als zijn rand nog zo dichtbij komt
 
 export const fieldFrame = (center, angle) => ({ cx: center.x, cy: center.y, ux: Math.cos(angle), uy: Math.sin(angle) });
 const toLocal = (f, x, y) => { const dx = x - f.cx, dy = y - f.cy; return [dx * f.ux + dy * f.uy, -dx * f.uy + dy * f.ux]; };
@@ -36,6 +40,9 @@ export function polygonHitsField(pts, f, hl = FIELD_HALF_L, hw = FIELD_HALF_W, p
   return pointInPolygon(0, 0, loc);                                      // het veld ligt helemaal in de polygon (een meer of een groot gebouw)
 }
 
+// Als polygonHitsField, met een eigen halve lengte en breedte (de wendakker voor water is langer dan het veld).
+const polygonHitsFieldLW = (pts, f, L, W) => polygonHitsField(pts, f, L, W, 0);
+
 // Raakt een lijn (hartlijn van een weg) het veld binnen `r` meter?
 export function lineHitsField(pts, f, r = 0, hl = FIELD_HALF_L, hw = FIELD_HALF_W) {
   if (!pts || pts.length < 2) return false;
@@ -55,7 +62,8 @@ export function fieldConflicts(map, center, angle, { pad = 1, hl = FIELD_HALF_L,
   const f = fieldFrame(center, angle);
   const R = Math.hypot(hl, hw) + pad + 8;
   const out = { water: 0, road: 0, building: 0 };
-  if (map.waterNear) for (const w of map.waterNear(f.cx, f.cy, R)) if (polygonHitsField(w.pts, f, hl, hw, pad)) out.water++;
+  const hlWater = Math.max(hl, RIJ_LEN / 2 + KEER_RUIMTE - pad); // water: de hele wendakker aan beide koppen
+  if (map.waterNear) for (const w of map.waterNear(f.cx, f.cy, Math.hypot(hlWater, hw) + pad + 8)) if (polygonHitsFieldLW(w.pts, f, hlWater + pad, hw + pad)) out.water++;
   if (map.buildingsNear) for (const b of map.buildingsNear(f.cx, f.cy, R)) if (polygonHitsField(b.pts, f, hl, hw, pad)) out.building++;
   if (map.roadsNear) for (const r of map.roadsNear(f.cx, f.cy, R)) if (!r.bridge && lineHitsField(r.pts, f, (r.width || 4) / 2 + ROAD_SLACK, hl, hw)) out.road++;
   return out;
