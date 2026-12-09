@@ -85,6 +85,23 @@ await t('G in een speedboot doet niets; G in een rondvaartboot start de kadedien
   assert.ok(window.__vaardienst.state() || w.messages.some((m) => /vaarroute/.test(m)), w.messages.join(' | '));
 });
 
+await t('S13: tijdens de dienst wijst de route naar de volgende kade, niet naar een doel op het land ("Geen vaarroute gevonden")', () => {
+  assert.ok(bron.includes('w.dienstDoel = h && Number.isFinite(h.x)'), 'de dienst zet de volgende halte als doel');
+  assert.ok(bron.includes('if (w.dienstDoel && w.dienstDoel.id === cfg.id) w.dienstDoel = null;'), 'en ruimt hem op bij het stoppen');
+  const routing = fs.readFileSync(new URL('../game/js/routing.js', import.meta.url), 'utf8');
+  const busy = routing.slice(routing.indexOf('function busyTarget'), routing.indexOf('function busyTarget') + 900);
+  assert.ok(busy.indexOf('world.dienstDoel') > 0 && busy.indexOf('world.dienstDoel') < busy.indexOf('world.mission'), 'busyTarget kiest de dienst vóór de missie en het verhaal');
+});
+
+await t('S13: geen vaarroute naar een doel op het land zegt wat je moet doen, op het water blijft het de oude melding', async () => {
+  const R = await import('../game/js/routing.js');
+  const gracht = { pts: [[-50, -5], [50, -5], [50, 5], [-50, 5], [-50, -5]] };
+  const kaart = { waterNear: (x, y) => (Math.abs(x) <= 51 && Math.abs(y) <= 6 ? [gracht] : []) };
+  assert.equal(R.boatNoRouteText(kaart, { x: 0, y: 0 }), 'Geen vaarroute gevonden');
+  assert.equal(R.boatNoRouteText(kaart, { x: 0, y: 30 }), 'Geen vaarroute gevonden', 'vlak bij het water');
+  assert.match(R.boatNoRouteText(kaart, { x: 0, y: 900 }), /op het land: leg aan/);
+});
+
 await t('te voet: geen eigen E-ring van de dienst, wel een plaatsbord met de toets', () => {
   const w = wereld(null);
   assert.equal(act.prompt(w), null);

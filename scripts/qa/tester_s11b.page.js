@@ -254,6 +254,7 @@ await deel('kadedienst', async (r) => {
   r.plek = plek ? { naam: plek.name || '', x: Math.round(plek.x), y: Math.round(plek.y) } : null;
   if (!plek) return;
   tele(plek.x, plek.y, 0);
+  await wachtLaden(); // S13: zonder dit vielen G en E in het laadscherm ("E stapt niet uit" was een meetfout)
   for (let i = 0; i < 20 && !w.vehicles.some((v) => v.dienstBoot); i++) await sleep(500);
   const boot = w.vehicles.find((v) => v.dienstBoot);
   r.dienstboot = !!boot;
@@ -262,16 +263,26 @@ await deel('kadedienst', async (r) => {
   p.enterVehicle(boot, w);
   await sleep(1500);
   r.inBoot = p.inVehicle === boot;
+  r.waterNaInstap = p.water || null; // S13: een zwemmer die instapt hield 'swim' en dan deed E niets
   await vrij();
+  r.meldingenInBoot = msgs(3);
+  await wachtLaden();
   await key('g', 'KeyG');
   await sleep(2500);
   r.meldingenNaG = msgs(3);
+  r.missieActief = MS.isMissionActive(); // S13: een lopende missie blokkeert de dienst ("Niet nu")
+  r.dienst = !!(window.__vaardienst && window.__vaardienst.state());
+  r.dienstDoel = w.dienstDoel ? { x: Math.round(w.dienstDoel.x), y: Math.round(w.dienstDoel.y), naam: w.dienstDoel.name } : null;
+  try { const RT = await import('/js/routing.js'); const ar = RT.getActiveRoute(); r.route = ar ? { soort: ar.target && ar.target.kind, naam: ar.target && ar.target.name, punten: ar.pts ? ar.pts.length : 0, geenRoute: !!(ar.extra && ar.extra.noRoute) } : null; } catch (e) { r.route = String(e).slice(0, 80); }
+  r.snelheid = Math.round(Math.abs(boot.speed || 0) * 10) / 10;
   r.hud = (document.querySelector('.mg-board, .stunt-hud, .hud-mission') || {}).textContent?.slice(0, 160) || '';
   await cap('s11b-kadedienst-g');
   // E stapt uit (de dienst houdt het niet tegen)
   await key('e', 'KeyE');
   await sleep(1500);
   r.uitMetE = !p.inVehicle;
+  r.meldingenNaE = msgs(3);
+  r.dienstNaE = !!(window.__vaardienst && window.__vaardienst.state());
 });
 
 // --- vliegtuig ---------------------------------------------------------------

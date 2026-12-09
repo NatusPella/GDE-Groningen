@@ -24,6 +24,25 @@ const nepOpslag = () => { const m = new Map(); return { getItem: (k) => (m.has(k
 LL.zetProfielVoorTest(null, nepOpslag()); // nooit naar de echte opslag
 
 // een sessie: host en `gasten` gasten, elk met eigen wereld en eigen link
+
+// Een passagiersrol (taxi) betaalt alleen wie aan het eind van de rit in het voertuig zit (S13): de nep-loper laat wie J zei even
+// instappen bij het afrekenen; OP_STOEP houdt een gast buiten (J gezegd, niet ingestapt).
+const OP_STOEP = new Set();
+function metInstappen(w, owner, v, f) {
+  const st = B.staatVan(w.coopNet, owner), regel = st && B.BIJBAAN_REGELS[st.id];
+  if (!regel || regel.rol !== 'passagier') return f();
+  const terug = [];
+  const zet = (s) => {
+    if (OP_STOEP.has(s)) return;
+    if (s === 0) { terug.push(() => { w.player.inVehicle = null; }); w.player.inVehicle = v; return; }
+    const fig = w.coopFigures && w.coopFigures[s]; if (!fig) return;
+    const oud = fig.inVeh; terug.push(() => { fig.inVeh = oud; }); fig.inVeh = v;
+  };
+  zet(owner | 0);
+  for (const [s, k] of Object.entries(st.keuze || {})) if (k === 'ja' && +s !== (owner | 0)) zet(+s);
+  try { return f(); } finally { for (const t of terug) t(); }
+}
+
 function sessie(gasten = 1) {
   const hw = mkWorld(), gs = [];
   N.startHost(hw, INFO, { seed: 5, max: 6 });
@@ -70,7 +89,7 @@ function nepBanen(w, { spot = null } = {}) {
       const c = ctxs.get(owner); if (!c) return false;
       const vak = vakVanBaan(c.id);
       if (!owner) w.money += base; // de eigenaar van de baan is de host; een gastenbaan betaalt via de beloning (#492)
-      const gedeeld = w.coopBijbaanBeloning ? w.coopBijbaanBeloning(c.id, base, vak, xp, c.round, owner) : false;
+      const gedeeld = w.coopBijbaanBeloning ? metInstappen(w, owner, c.vehicle, () => w.coopBijbaanBeloning(c.id, base, vak, xp, c.round, owner)) : false;
       c.verdiend += base; c.streak++; c.round++; publiceren(c);
       return gedeeld;
     },

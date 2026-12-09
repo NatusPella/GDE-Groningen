@@ -180,4 +180,17 @@ function wereld() {
   assert.deepStrictEqual(C.busCoopInstap(w, bus), [], 'na het vertrek geen late instap');
   assert.strictEqual(rolVan(bc, 3), 'kijkt mee');
 }
+// S13: een gast die N zei op Meedoen? en toch voor het vertrek instapt, rijdt mee als reiziger: geen rol en geen loon per halte
+{
+  const { w, bus } = wereld();
+  w.coopNet = { bijbanen: { 0: { owner: 0, id: 'lijn', keuze: { 2: 'nee', 3: 'ja' } } } };
+  const bc = C.busCoopStart(w, bus, 2);
+  assert.deepStrictEqual(bc.deelnemers.sort(), [0, 3], 'wie N zei doet bij de start niet mee');
+  w.coopFigures[4] = { slot: 4, inVeh: bus, stoel: 4 };
+  w.coopNet.bijbanen[0].keuze[4] = 'nee';
+  assert.deepStrictEqual(C.busCoopInstap(w, bus), [], 'N en toch instappen voor het vertrek: geen deelnemer');
+  const euro = C.busCoopBetaal(w, bus, { board: 3, alight: 2 }, 90);
+  assert.ok(euro > 0);
+  assert.deepStrictEqual(w.deelden.at(-1)[1].slots, [3], 'alleen de gast die J zei krijgt de halte');
+}
 console.log('buscoop_test ok');

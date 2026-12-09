@@ -1042,6 +1042,9 @@ export class Player {
     if (!canEnterVehicle(v)) return;
     // #1018: een omgevallen fiets ligt op de grond: E zet hem eerst rechtop, daarna stap je op
     if (v.fallen) { zetRecht(v); if (world) world.addMessage('Fiets rechtgezet.', 2, { kind: 'tip' }); return; }
+    // wie instapt is uit het water: een speler die nog viel of zwom (in de haven naar de boot gesprongen, of een missie die je in de boot zet)
+    // hield zijn waterstand, en dan deed E in de boot niets (update: this.water gaat voor uitstappen; S13, kadedienst #1478)
+    if (this.water) this.leaveWater();
     const driven = !!v.road || !!v.countryDrive; // an AI driver: city traffic or an Ommeland road user
     // iemand achter het stuur (occupants.js): ook een wachtende in een geparkeerde auto
     // wordt er bij een autokraak uitgetrokken (#459), met de reacties van pedestrians.js

@@ -302,6 +302,24 @@ export function bijbaanStart(world, id, label, starter = null, owner = null) {
   return true;
 }
 
+// Wie mag het loon van deze ronde hebben, naast J zeggen (null: iedereen die meedoet)? Een baan met betaaltZelf geeft het zelf mee (de bus).
+// Een passagiersrol (taxi, nachttaxi, rondvaart, veer) betaalt alleen wie aan het eind van de rit echt in het voertuig van de eigenaar zit
+// (S13, kwaliteitsronde 0.70): J zeggen en dan op de stoep blijven staan levert niets op.
+export function loonSlots(world, id, owner = 0, slots = null) {
+  const regel = BIJBAAN_REGELS[id];
+  if (!regel) return null;
+  if (regel.betaaltZelf) return Array.isArray(slots) ? slots : null;
+  if (regel.rol !== 'passagier') return null;
+  const eig = owner > 0 ? lichaamVan(world, owner) : hoofdspeler(world);
+  const v = eig ? (owner > 0 ? eig.inVeh : eig.inVehicle) : null;
+  const uit = owner > 0 ? [owner] : []; // wie de baan reed, krijgt altijd zijn eigen loon
+  if (!v) return uit;
+  for (const f of Object.values(world.coopFigures || {})) if (f && f.slot >= 1 && f.slot !== owner && f.inVeh === v) uit.push(f.slot);
+  const hp = owner > 0 ? hoofdspeler(world) : null; // de host rijdt mee in de taxi van een gast (#492)
+  if (hp && hp.inVehicle === v) uit.push(0);
+  return uit.sort((a, b) => a - b);
+}
+
 // Een ronde is afgerond (sidejobs.js completeRound): elke meespeler krijgt het volle bedrag, per eigenaar (#492).
 // Geeft true als de baan gedeeld wordt (ook zonder meespelers: dan blijft het oude delen buiten beeld, want de
 // eigenaar kreeg alles al), anders false.
@@ -310,7 +328,7 @@ export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = nu
   if (!n || n.role !== 'host' || !n.hub || !bijbaanMetCoop(id)) return false;
   const st = staatVan(n, owner);
   if (!actief(st) || st.id !== id) return false;
-  const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde, slots: BIJBAAN_REGELS[id].betaaltZelf && Array.isArray(slots) ? slots : null });
+  const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde, slots: loonSlots(world, id, owner, slots) });
   for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp } : null, b.id);
   if (betaald.length && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + 1, punten: xp, slots: [0, ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
   // de tweede kans: wie niet antwoordde of later aansloot, krijgt nu de vraag voor de volgende ronde (geen loon voor de ronde die hij miste)
@@ -388,6 +406,13 @@ export function bijbaanHostAntwoord(world, ja, owner = 0) {
   if (!st || !antwoordBijbaan(st, 0, ja)) return false;
   if (!ja) meldHost(world, BIJBAAN_TEKST.hostNee);
   return true;
+}
+// Zei deze speler J op de gedeelde baan van owner (S13, kwaliteitsronde 0.70)? Alleen wie echt meedoet krijgt loon: een gast die N zei
+// en toch in de bus stapt, rijdt mee als reiziger. Zonder gedeelde baan (solo, of een baan die niemand vroeg) telt iedereen zoals altijd.
+export function zeiJaBijbaan(world, slot, owner = 0) {
+  const n = world && world.coopNet, st = n && staatVan(n, owner);
+  if (!actief(st)) return true;
+  return slot === (st.owner | 0) || st.keuze[slot] === 'ja';
 }
 // Doet de eigenaar mee met de lopende baan? (sidejobs.js: zonder dit krijgt de host geen loon)
 export function bijbaanHostMee(world, owner = 0) {

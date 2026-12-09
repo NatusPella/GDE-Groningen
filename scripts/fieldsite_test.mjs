@@ -38,5 +38,12 @@ t('vindAkker op een vrije kaart geeft een veld dat de exacte keuring haalt', () 
   const sloot = kaart([lint(-2000, 30, 2000, 30, 1.2)]);
   for (let s = 1; s <= 8; s++) { let z = s * 104729; const r = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); const a = vindAkker(sloot, { x: 0, y: 0 }, [140, 220, 320, 450], r); assert.ok(a); assert.equal(F.fieldConflicts(sloot, a.center, a.angle).water, 0); }
 });
+t('wendakker (S13): een sloot dwars voor de kop van de rijen telt tot KEER_RUIMTE voorbij het rijeinde; een weg niet (die blijft bij het kopstuk)', () => {
+  const eind = 50; // de rijen lopen van -50 tot 50 m langs de lengte
+  assert.ok(F.KEER_RUIMTE >= 12, 'een trekker met werktuig heeft zo veel ruimte nodig om te keren');
+  for (const d of [3, 6.5, 10, F.KEER_RUIMTE - 1]) assert.equal(F.fieldConflicts(kaart([lint(eind + d, -200, eind + d, 200, 1.2)]), mid, 0).water, 1, `sloot ${d} m voorbij het rijeinde`);
+  assert.equal(F.fieldConflicts(kaart([lint(eind + F.KEER_RUIMTE + 2, -200, eind + F.KEER_RUIMTE + 2, 200, 1.2)]), mid, 0).water, 0, 'verder weg mag');
+  assert.equal(F.fieldConflicts(kaart([], [{ pts: [[eind + 10, -200], [eind + 10, 200]], width: 4 }]), mid, 0).road, 0, 'een weg 10 m voorbij de kop raakt het veld niet');
+});
 console.log(`fieldsite_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

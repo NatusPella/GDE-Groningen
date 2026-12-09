@@ -169,6 +169,7 @@ function dienstActiviteit(cfg) {
     const r = run;
     if (!r) return;
     run = null;
+    if (w.dienstDoel && w.dienstDoel.id === cfg.id) w.dienstDoel = null;
     if (board) board.hide();
     if (afgebroken) { w.addMessage('Dienst gestopt', 2.5); return; }
     // #800: de uitslag en de medaille van deze dienst komen uit de stand van de speler
@@ -247,6 +248,10 @@ function dienstActiviteit(cfg) {
     if (!cfg.inVoertuig(v) || v !== run.v) { stop(w, { afgebroken: true }); return; }
     run.klok += dt;
     for (const e of cfg.stap(run.d, v, dt)) meld(e);
+    // de route (routing.js busyTarget) wijst naar de volgende halte van de dienst, niet naar het verhaal op het land: anders zocht
+    // de boot een vaarroute naar een doel op het land en kwam er "Geen vaarroute gevonden" (S13, #1478)
+    const h = run.d.halten && run.d.halten[run.d.i];
+    w.dienstDoel = h && Number.isFinite(h.x) && Number.isFinite(h.y) ? { id: cfg.id, x: h.x, y: h.y, name: h.naam || cfg.label } : null;
     teken(v);
     if (run.d.klaar || run.d.mislukt) stop(w);
   }
@@ -401,6 +406,7 @@ function kadeBoot(w, s) {
   if (!b) return;
   b.missionCar = false; b.sideJob = false; b.jobOwner = undefined; // een gewone vrije boot: instappen met E, geen bijbaan
   b.dienstBoot = true;
+  b.petty = true; // de dienstboot ligt klaar voor de kadedienst: meenemen is geen diefstal (pedestrians.js theft, S13; in beeld gaf hij "je stal een boot")
 }
 
 const VAARDIENST = dienstActiviteit({

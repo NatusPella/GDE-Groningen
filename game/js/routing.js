@@ -530,6 +530,9 @@ function busyTarget(world) {
   // a heli run (helirun.js) points at its next ring, pad or the balloon
   const hr = world.heliRunTarget;
   if (world.heliRun) return hr ? { x: hr.x, y: hr.y, kind: 'mission', name: hr.name || 'Heli', plek: true } : null;
+  // een dienst die loopt (de kadedienst, de vluchtdienst; activities.js dienstActiviteit): de volgende halte (S13)
+  const dd = world.dienstDoel;
+  if (dd) return { x: dd.x, y: dd.y, kind: 'job', name: dd.name };
   // a minigame on the spot (padel, carbid, the kermis): no route to anything else meanwhile
   if (playerBusy(world, ['padel', 'activityGame']).busy) return null;
   const job = world.sideJob;
@@ -884,6 +887,17 @@ export function noRouteNotice(saidKey, target, mode, noRoute, dist) {
 }
 let noRouteSaid = '';
 
+// Geen vaarroute (S13, #1478): een doel op het land ver van het water (het verhaal in de stad terwijl je in een boot zit) is geen fout van het
+// vaarnet; zeg dan wat je moet doen in plaats van "Geen vaarroute gevonden". Op of vlak bij het water blijft het de oude melding.
+export const BOAT_LAND_NEAR_M = 40;
+export function boatNoRouteText(map, target) {
+  let opLand = true;
+  try {
+    for (let a = 0; a < 8 && opLand; a++) for (const r of [0, BOAT_LAND_NEAR_M / 2, BOAT_LAND_NEAR_M]) if (isInWater(map, target.x + Math.cos(a * Math.PI / 4) * r, target.y + Math.sin(a * Math.PI / 4) * r)) { opLand = false; break; }
+  } catch (e) { opLand = false; }
+  return opLand ? 'Je doel ligt op het land: leg aan en ga te voet verder.' : 'Geen vaarroute gevonden';
+}
+
 function computeRoute(world, target, mode, start = hoofdspeler(world)) {
   const t0 = performance.now();
   const map = world.map;
@@ -899,7 +913,7 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
     if (r) extra = { etaS: r.etaS, dock: r.dock, net: !!r.net };
     else {
       extra = { noRoute: true };
-      if (world.addMessage) world.addMessage('Geen vaarroute gevonden', 4, { kind: 'gevaar', key: 'geen-vaarroute' });
+      if (world.addMessage) world.addMessage(boatNoRouteText(map, target), 4, { kind: 'gevaar', key: 'geen-vaarroute' });
     }
   } else if (mode === 'fly') {
     const plane = !!(hoofdspeler(world).inVehicle && hoofdspeler(world).inVehicle.isPlane);

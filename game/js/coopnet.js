@@ -49,6 +49,7 @@ import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted } from './coopgezocht.js';
+import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { bustFineIn } from './economy.js'; import { noteMoney } from './finance.js';
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
 import { bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js'; // #685: de groepsbonus zichtbaar splitsen in de beloning
@@ -426,7 +427,7 @@ export function startHost(world, info, opts = {}) {
   world.coopKeuzeAntwoord = (index) => { const n0 = world.coopNet; return !!(n0 && n0.keuzeStem && stemKeuzeAntwoord(n0.keuzeStem, 0, index)); };
   world.coopKeuzeTik = (dt) => keuzeStemTikHost(world, dt);
   world.coopKeuzeStop = () => { const n0 = world.coopNet; if (n0) n0.keuzeStem = null; return true; };
-  world.coopSchade = (slot, schade, soort = null) => hub.announce({ k: 'schade', n: Math.round(Number(schade) || 0), ...(soort === 'trein' ? { z: 'trein' } : {}) }, slot); // een kogel van de politie of een trein raakt een gast (#434)
+  world.coopSchade = (slot, schade, soort = null) => hub.announce({ k: 'schade', n: Math.round(Number(schade) || 0), ...(soort === 'trein' || soort === 'verkeer' ? { z: soort } : {}) }, slot); // een kogel van de politie of een trein raakt een gast (#434)
   // De gastheer gaat neer of wordt opgepakt: loopt de opdracht dan door? Ja zolang een meespeler (die ja zei, verbonden en niet neer) nog staat (#452).
   world.coopOpdrachtDoor = () => { const n = world.coopNet; if (!n || n.role !== 'host') return false; return !teamDown(meedoendeStatus(world, n)); };
   world.coopMeespelers = (id) => { const n = world.coopNet; return n && n.role === 'host' && n.meedoen ? meedoendeStaan(world, n, id) : null; }; // wie de verhaalstappen meetellen, per groep (#452)
@@ -566,6 +567,7 @@ export function stepFigures(world, dt) {
   for (const slot of Object.keys(f)) {
     const fig = f[slot];
     if (fig.coopBestuurt) continue; // een gast die zelf een voertuig bestuurt: bestuurTick (coopbestuur.js)
+    if (ligtNeerGast(fig)) { fig.vx = 0; fig.vy = 0; continue; } // hij ging neer en ligt tot hij bij de groep opstaat (coopgastneer.js, S13)
     if (fig.inVeh) { // een extra speler zit mee in het voertuig van de gastheer (#372)
       const v = fig.inVeh;
       if ((world.player && world.player.inVehicle !== v) || v.wrecked || v.sinking) figUit(world, fig);
@@ -1196,6 +1198,12 @@ export function tickCoopNet(world, dt) {
   if (n.role === 'host') { n.tZender = (n.tZender || 0) + dt; if (n.tZender >= 1) { n.tZender = 0; tuneBoardTick(world, n); } }
   n.tSpelers += dt;
   if (n.tSpelers >= 0.25) { n.tSpelers = 0; bouwSpelers(world, n); }
+  if (n.role === 'host' && n.hub) gastNeerTik(world, dt, figures(world), { // een gast die neerging staat op bij de groep; het verkeer rijdt hem niet meer door (S13)
+    schade: (slot, d, z) => world.coopSchade && world.coopSchade(slot, d, z),
+    opstaan: (w, f) => zetBijGroep(w, f, (f.slot * 1.7) % (Math.PI * 2)),
+    meld: (slot, body) => n.hub.announce(body, slot),
+  });
+  else if (n.role === 'client') gastNeerTerugval(world);
   if (n.role === 'host') { wedHostTik(world, dt); bijbaanHostTik(world, dt); } // een uitnodiging voor een race, minigame of bijbaan loopt af (#443, #452)
   else bijbaanGastTik(world, dt);
   if (n.role === 'client') cutGastWachtTik(world); // (#714) een scène die wachtte tot de gast vrij was, begint nu
@@ -1380,16 +1388,19 @@ export function handleEvent(world, body, van = 0) {
       const r = leesPassiefVan(body); if (!r || !n || n.role !== 'client' || !world.coopPvp) return false;
       return zetPassiefStand(world.coopPvp, r.slot, r.passief);
     }
+    case 'neer': { // een gast ging neer door de wereld (kogel, trein, verkeer): zijn lichaam ligt even en staat dan op bij de groep (S13)
+      if (!n || n.role !== 'host' || !(van >= 1)) return false;
+      return gastNeerHost(world, figures(world)[van], { losLaten: bestuurLos });
+    }
+    case 'opgestaan': return !!n && n.role === 'client' && (gastOpgestaan(world, body), true); // de host zette je weer op; bij sterren betaal je de boete (S13)
     case 'pvpdood': return pvpDoodVerwerk(world, body, van); // een gast is door een medespeler neergegaan en staat weer op (#447)
     case 'schade': { // een kogel van de politie raakte jou in het spel van de host: de schade is van jou, je valt hierdoor niet om (#434)
       if (!n || n.role !== 'client' || !Number.isFinite(body.n)) return false;
       if (body.door !== undefined) return pvpGastRaak(world, body, (n.session && n.session.slot) || 1); // een medespeler raakte jou: wel neergaan, zonder kosten (#447)
-      // een trein slaat harder dan een kogel: daar telt de hele klap (67 bij 12 m/s), bij een kogel hoogstens 30 per bericht
-      const max = body.z === 'trein' ? 100 : 30;
-      let d = Math.max(0, Math.min(max, body.n));
-      if ((world.armor || 0) > 0) { const a = Math.min(world.armor, d); world.armor -= a; d -= a; }
-      world.health = Math.max(1, (world.health === undefined ? 100 : world.health) - d);
-      return true;
+      // een trein slaat harder dan een kogel: daar telt de hele klap (67 bij 12 m/s), een auto tot 60, bij een kogel hoogstens 30 per bericht
+      const max = body.z === 'trein' ? 100 : body.z === 'verkeer' ? 60 : 30;
+      // op 0 ga je neer: de host legt je neer en zet je bij de groep weer op, met de boete bij sterren (coopgastneer.js, S13)
+      return gastSchade(world, Math.max(0, Math.min(max, body.n)), (b) => n.session && n.session.sendEvent && n.session.sendEvent(b));
     }
     case 'bezig': return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
     case 'bezigvan': { // van de host: een andere gast is bezig (of niet meer)

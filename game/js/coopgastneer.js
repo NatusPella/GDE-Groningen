@@ -1,0 +1,142 @@
+// Samen spelen: een gast kan neergaan en staat fatsoenlijk weer op (kwaliteitsronde 0.70, S13; was S3 taak 4).
+// Het lichaam van een gast is van wie het spel opende (de host), zijn gezondheid is van hemzelf (#434). Daarom:
+//  - de host merkt de klap (een politiekogel, de trein, en nu ook een auto die hem aanrijdt) en stuurt de schade als bericht;
+//  - de gast trekt het af van zijn eigen gezondheid. Op 0 gaat hij neer en zegt hij dat tegen de host ('neer');
+//  - de host legt zijn lichaam neer (iedereen ziet het via de momentopname), zet na NEER_S seconden het lichaam bij de groep
+//    en zegt 'opgestaan' met het oude sterrenniveau van die gast;
+//  - de gast betaalt bij sterren dezelfde boete als de host (economy.js deathFine, S1 #1475), in zijn eigen spel; zonder sterren
+//    is het gratis, net als bij de host. Dood door een medespeler (PvP) loopt via multiplayerpvpwereld.js en kost niets.
+// Vallen en verdrinken: het lichaam van een gast loopt altijd op de grond en komt niet in het water (companion.js moveFigure);
+// in de mand, de heli of het vliegtuig stapt hij alleen aan de grond uit (coopgast.js kanUitstappen). Die paden bestaan voor een
+// gast dus niet. Zakt zijn voertuig weg, dan zet de band hem op het droge (coopnet.js bandFiguren).
+// Oude spelers: een oude host kent 'neer' niet; dan staat de gast na TERUGVAL_S vanzelf weer op, zonder boete.
+import { deathFine } from './economy.js';
+import { scaleFine } from './difficulty.js';
+import { noteMoney } from './finance.js';
+
+export const NEER_S = 4;              // s dat een neergegane gast ligt voor hij bij de groep opstaat
+export const TERUGVAL_S = 10;         // s: hoort de gast niets van de host, dan staat hij zelf op (oude host)
+export const AANRIJ_SNELHEID = 5.5;   // m/s: zo hard moet een auto op je af komen om je om te rijden (player.js KNOCKDOWN_CLOSING)
+export const AANRIJ_PAUZE_S = 1;      // s tussen twee klappen van het verkeer op dezelfde gast
+const LICHAAM_R = 0.35;
+
+export const NEER_TEKST = {
+  host: (naam) => `${naam} is neergegaan.`,
+  op: 'Je staat weer op bij de groep.',
+  boete: (euro) => `Je staat weer op bij de groep. Boete (gezocht): €${euro.toLocaleString('nl-NL')}.`,
+};
+
+// De schade van een auto die op een lopende gast af komt (zelfde formule als player.js knockedByVehicle).
+export const aanrijSchade = (closing) => (closing > AANRIJ_SNELHEID ? Math.round((closing - 4) * 3) : 0);
+
+// Een cirkel uit de rompvorm van een voertuig duwen (een capsule over de lengte, zoals vehicle.js pushCircleOutOfVehicle).
+// Eigen kopie zodat dit bestand vehicle.js niet nodig heeft. Geeft { x, y, nx, ny } of null.
+export function duwUitVoertuig(x, y, r, v) {
+  const hl = Number.isFinite(v.halfLen) ? v.halfLen : 2.2, hw = Number.isFinite(v.halfWid) ? v.halfWid : 0.9;
+  const c = Math.cos(v.angle || 0), s = Math.sin(v.angle || 0), half = Math.max(0, hl - hw);
+  const ax = v.x - c * half, ay = v.y - s * half, bx = v.x + c * half, by = v.y + s * half;
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2)) : 0;
+  const px = ax + dx * t, py = ay + dy * t;
+  const ex = x - px, ey = y - py, d = Math.hypot(ex, ey), min = hw + r;
+  if (d >= min) return null;
+  const nx = d > 1e-4 ? ex / d : -s, ny = d > 1e-4 ? ey / d : c;
+  return { x: px + nx * min, y: py + ny * min, nx, ny };
+}
+
+const fin = Number.isFinite;
+const meetbaar = (v) => v && fin(v.x) && fin(v.y) && !v.isBoat && !v.isTrain && !v.wrecked && !v.sinking;
+const inDeLucht = (v, f) => ((v.isHeli || v.isPlane || v.isBalloon) && v.onGround !== true) || Math.abs((v.z || 0) - (f.gz || 0)) > 2;
+
+// ---------------------------------------------------------------- de host
+
+// Elke frame bij de host, voor elke lopende gast: auto's duwen hem opzij en een harde klap kost gezondheid (bericht 'schade',
+// soort 'verkeer'); wie ligt, staat na NEER_S op bij de groep. haken: { schade(slot, n, soort), opstaan(world, fig), meld(slot, body) }.
+export function gastNeerTik(world, dt, figuren, haken = {}) {
+  const nu = world.time || 0;
+  for (const f of Object.values(figuren || {})) {
+    if (!f || !(f.slot >= 1)) continue;
+    if (f.neerTot != null) {
+      f.vx = 0; f.vy = 0;
+      if (nu >= f.neerTot) staOp(world, f, haken);
+      continue;
+    }
+    if (f.inVeh || f.coopBestuurt || f.coopWedstrijd || !fin(f.x)) continue;
+    for (const v of world.vehicles || []) {
+      if (!meetbaar(v) || Math.abs(v.x - f.x) > 12 || Math.abs(v.y - f.y) > 12 || inDeLucht(v, f)) continue;
+      const duw = duwUitVoertuig(f.x, f.y, LICHAAM_R, v);
+      if (!duw) continue;
+      f.x = duw.x; f.y = duw.y;
+      const sp = v.speed || 0, vvx = Math.cos(v.angle || 0) * sp + (v.driftX || 0), vvy = Math.sin(v.angle || 0) * sp + (v.driftY || 0);
+      const closing = vvx * duw.nx + vvy * duw.ny;
+      const schade = v.isBike || v.isScooter ? 0 : aanrijSchade(closing);
+      if (schade > 0 && !(nu - (f.aanrijAt ?? -1e9) < AANRIJ_PAUZE_S)) {
+        f.aanrijAt = nu;
+        if (haken.schade) haken.schade(f.slot, schade, 'verkeer');
+      }
+    }
+  }
+}
+
+// Een gast meldt dat hij neerging (bericht 'neer'). Het lichaam ligt, stapt uit wat het bestuurde of waarin het zat, en zijn
+// sterren gaan weg (de boete betaalt hij zelf bij het opstaan). Geeft true als hij nu ligt.
+export function gastNeerHost(world, fig, haken = {}) {
+  if (!fig || !(fig.slot >= 1) || fig.neerTot != null) return false;
+  const slot = fig.slot;
+  if (haken.losLaten) haken.losLaten(world, slot); // een voertuig dat hij bestuurde blijft stil achter (coopbestuur.js bestuurLos)
+  if (fig.inVeh) { fig.inVeh = null; fig.coopVoertuig = false; fig.stoel = undefined; }
+  if (fig.zit) fig.zit = null;
+  const cw = world.coopWanted;
+  fig.neerSterren = cw ? (cw[slot] | 0) : 0;
+  if (cw) cw[slot] = 0; // stil: geen "je bent de politie kwijt" (het opstaan zegt wat het kost)
+  fig.coopDown = true; fig.neerTot = (world.time || 0) + NEER_S; fig.vx = 0; fig.vy = 0;
+  if (world.addMessage) world.addMessage(NEER_TEKST.host(fig.naam || 'Een medespeler'), 3);
+  return true;
+}
+
+function staOp(world, f, haken) {
+  const sterren = f.neerSterren | 0;
+  f.neerTot = null; f.neerSterren = 0; f.coopDown = false; f.vx = 0; f.vy = 0;
+  if (haken.opstaan) haken.opstaan(world, f); // bij de groep, op een droge plek (coopnet.js zetBijGroep)
+  if (haken.meld) haken.meld(f.slot, { k: 'opgestaan', wanted: sterren });
+}
+
+// Ligt dit lichaam neer? Dan beweegt het niet (coopnet.js stepFigures).
+export const ligtNeerGast = (f) => !!f && f.neerTot != null;
+
+// ---------------------------------------------------------------- de gast
+
+// Schade in het spel van de gast (bericht 'schade' van de host, buiten PvP). Op 0 gaat hij neer en stuurt hij 'neer'.
+// stuur(body): het bericht naar de host. Geeft true als de schade telde.
+export function gastSchade(world, n, stuur) {
+  if (!(n > 0)) return false;
+  if (world.coopNeer) return true; // hij ligt al: geen tweede keer
+  let d = n;
+  if ((world.armor || 0) > 0) { const a = Math.min(world.armor, d); world.armor -= a; d -= a; }
+  world.health = Math.max(0, (world.health === undefined ? 100 : world.health) - d);
+  if (world.health > 0) return true;
+  world.health = 0;
+  world.coopNeer = { t: world.time || 0 };
+  if (world.addMessage) world.addMessage('DOOD', 3.5);
+  try { if (stuur) stuur({ k: 'neer' }); } catch (e) { /* de verbinding is er even niet: de terugval zet hem overeind */ }
+  return true;
+}
+
+// De host zet de gast weer overeind ('opgestaan'): volle gezondheid, en bij sterren de boete in zijn eigen spel.
+export function gastOpgestaan(world, body) {
+  const sterren = Math.max(0, Math.min(5, (body && body.wanted) | 0));
+  const boete = sterren > 0 ? Math.max(0, Math.floor(scaleFine(deathFine(sterren, world.money || 0, null)))) : 0;
+  world.coopNeer = null; world.health = 100; world.armor = 0;
+  if (boete > 0) { noteMoney('Boetes'); world.money = Math.max(0, (world.money || 0) - boete); }
+  if (world.addMessage) world.addMessage(boete > 0 ? NEER_TEKST.boete(boete) : NEER_TEKST.op, 4);
+  return boete;
+}
+
+// Elke frame bij de gast: zonder antwoord van de host (een oude versie) staat hij na TERUGVAL_S zelf op, zonder boete.
+export function gastNeerTerugval(world) {
+  const nr = world.coopNeer;
+  if (!nr || (world.time || 0) - nr.t < TERUGVAL_S) return false;
+  world.coopNeer = null; world.health = 100;
+  if (world.addMessage) world.addMessage(NEER_TEKST.op, 3);
+  return true;
+}

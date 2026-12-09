@@ -56,7 +56,7 @@ export function hudModel(s) {
   if (s.nodig && s.nodig.length) nu = `Nog nodig: ${s.nodig.join(' en ')}`;
   else if (s.taak && !s.bezig) nu = `Rij het veld op en begin: ${naam.toLowerCase()}${s.bonus ? ' · ' + s.bonus : ''}`;
   else if (s.taak) nu = staat === 'te' ? 'Gas terug: te hard werkt slordig' : staat === 'lang' ? 'Iets sneller: te langzaam werkt niet' : 'Goed bezig: blijf in de rij';
-  else nu = s.lading ? 'Rij rustig naar de afnemer' : s.laadMax > 0 ? 'Lege aanhanger: laad de oogst bij je erf met {E}' : 'Koppel een werktuig met {E}';
+  else nu = s.lading ? 'Rij rustig naar de afnemer' : s.laadMax > 0 ? 'Lege aanhanger: laad de oogst bij je erf met {E}' : s.werktuig ? 'Rij naar een veld dat dit werk nodig heeft' : 'Koppel een werktuig met {E}';
   return {
     taak: naam, taakId: s.taak, veld: s.veld, voortgang: Math.round((s.voortgang || 0) * 100), bezig: !!s.bezig,
     dieselPct: Math.round((s.diesel || 0) * 100), dieselLaag: (s.diesel || 0) <= 0.15,
@@ -66,6 +66,12 @@ export function hudModel(s) {
   };
 }
 
+// De vingerafdruk van een stand: verandert hij niet, dan blijft de strook staan. S13 (#1486): de aanhanger en het werktuig horen erbij; zonder
+// bleef 'Koppel een werktuig met E' staan nadat de aanhanger al gekoppeld was (de rest van de stand veranderde niet).
+export function hudSig(stand) {
+  const band = stand.band;
+  return `${stand.taak || ''}|${stand.veld || ''}|${Math.round((stand.voortgang || 0) * 100)}|${stand.bezig ? 1 : 0}|${Math.round((stand.diesel || 0) * 100)}|${(stand.diesel || 0) <= 0.15 ? 1 : 0}|${Math.round((stand.snelheid || 0) * 3.6)}|${band ? `${band.vMin}-${band.vMax}` : ''}|${stand.lading ? Math.round(stand.lading.kg) : -1}|${stand.bonus || ''}|${stand.nodig ? stand.nodig.join(',') : ''}|${stand.laadMax > 0 ? 1 : 0}|${stand.werktuig ? 1 : 0}`;
+}
 let rawSig = '';
 // Elk beeld (boerderijwereld.js): toont of verbergt de strook en schrijft alleen bij een verschil.
 export function boerderijHudTik(dt, stand) {
@@ -74,8 +80,7 @@ export function boerderijHudTik(dt, stand) {
   bouw();
   if (!el) return;
   if (el.hidden) el.hidden = false;
-  const band = stand.band;
-  const sig = `${stand.taak || ''}|${stand.veld || ''}|${Math.round((stand.voortgang || 0) * 100)}|${stand.bezig ? 1 : 0}|${Math.round((stand.diesel || 0) * 100)}|${(stand.diesel || 0) <= 0.15 ? 1 : 0}|${Math.round((stand.snelheid || 0) * 3.6)}|${band ? `${band.vMin}-${band.vMax}` : ''}|${stand.lading ? Math.round(stand.lading.kg) : -1}|${stand.bonus || ''}|${stand.nodig ? stand.nodig.join(',') : ''}`;
+  const sig = hudSig(stand);
   if (sig === rawSig) return;
   rawSig = sig;
   const m = hudModel(stand);

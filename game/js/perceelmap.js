@@ -4,7 +4,7 @@ import { getBoerderij } from './boerderijlive.js';
 import { perceelLijst, START_PERCEEL, stand, kaartSoort, kaartOnderschrift, perceelDef } from './percelen.js';
 import { wgsToWorld } from './rdnew.js';
 import { INK, inkA } from './mapstyle.js';
-import { veldStatus, KAART_STIJL, GROEI_STANDEN, watNu, machinePlekken, afnemerPlekken } from './farmstatus.js';
+import { veldStatus, KAART_STIJL, GROEI_STANDEN, watNu, machinePlekken, afnemerPlekken, gastVeldPlekken, STATUS } from './farmstatus.js';
 import { iconInner } from './icons.js';
 import { getBezit, getIndexNow, ensureIndex } from './bezitlive.js';
 import { bezitVersion } from './bezitmarker.js';
@@ -31,6 +31,8 @@ export function perceelMapSpots() {
     const eigen = s.van === 'jou' ? veldStatus(b, p.id) : null;
     out.push({ kind: eigen ? `perceel-eigen-${eigen.statusId}` : kaartSoort(s), x, y, name: p.naam, sub: eigen ? `${eigen.klaar ? 'Oogstklaar' : eigen.status} · nu: ${watNu(eigen, b.schuur.kg || 0).toLowerCase()}` : kaartOnderschrift(s), id: p.id, goal: { kind: 'place', name: p.naam, sub: 'Perceel', x, y } });
   }
+  // S13 (#1486): als gast op de boerderij van een medespeler: zijn velden met hun stand (je eigen boerderij heeft daar niets)
+  for (const g of gastVeldPlekken()) if (STATUS[g.statusId] && Number.isFinite(g.x) && Number.isFinite(g.y)) out.push({ kind: `perceel-eigen-${g.statusId}`, x: g.x, y: g.y, name: 'Veld van je medespeler', sub: `${STATUS[g.statusId].naam} · samen boeren`, id: `gast-${Math.round(g.x)},${Math.round(g.y)}`, goal: { kind: 'place', name: 'Veld van je medespeler', sub: 'Perceel', x: g.x, y: g.y } });
   out.push(...bezitKaartSpots(b));   // epic Bezit: de percelen die je in de provincie kocht (op de kaart en de minikaart)
   // #985: je machines in de wereld (trekker, maaidorser, laadmachine) met hun dieselstand
   for (const m of machinePlekken()) out.push({ kind: 'perceel-machine', x: m.x, y: m.y, name: m.naam, sub: `Van jou · diesel ${Math.round(m.diesel * 100)}%${m.diesel <= 0.15 ? ' (bijna leeg)' : ''}`, id: m.uid, goal: { kind: 'place', name: m.naam, sub: 'Machine', x: m.x, y: m.y } });
