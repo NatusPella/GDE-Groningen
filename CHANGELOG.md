@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Filmpjes overslaan: een korte tik op Spatie meteen aan het begin van een scène (of terwijl die nog laadt) slaat hem nu ook over; eerder deed zo'n tik niets. Samen spelen: ongewijzigd, de skip van wie het spel opende stopt de scène bij iedereen en een gast slaat alleen zijn eigen weergave over.
 - De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen "desktop" of "android", geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
 
 ## [0.69.0] - 2026-12-01
