@@ -20,9 +20,7 @@ import { noticeHeld, enqueueNotice, noticeQueue } from './notifyqueue.js'; // ee
 import { zones, P3 } from './hudrules.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { getSettings } from './settings.js';
-import { SHOP_ITEMS, pieceLabel } from './clothingdata.js';
-import { newMilestones, milestoneText, MILESTONE_PIECES } from './achievementsmilestones.js'; // S12: kleding als beloning bij de helft en alles van een categorie
-import { givePiece } from './clothing.js';
+import { SHOP_ITEMS, pieceLabel } from './clothingdata.js'; import { givePiece } from './clothing.js'; import { newMilestones, milestoneText, MILESTONE_PIECES } from './achievementsmilestones.js'; // S12: kleding bij de helft en alles van een categorie (op één regel: de specs wijzen naar regelnummers)
 import { planPrestatie, queueStep, verblijfS, samenvattingTekst, balkTekst } from './achievementunlock.js'; // de prestatie als moment (wens 21-11)
 import { calmState, tikGetal } from './dsmicro.js';
 import { runNoticeTimer } from './melding.js'; // het gedeelde aflopende balkje van alle meldingen
