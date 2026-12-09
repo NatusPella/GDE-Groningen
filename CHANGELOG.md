@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- M01: de uitlegkaart van de stunt staat onder de routekaart met de klok in plaats van eroverheen. Een gesprek of Kletsmaar-melding van een eerdere verhaalstap loopt niet meer door in een missie. De eindkaart zegt nu dat pinnen pas morgen kan en dat Berend nog een rit wil op de Vismarkt, net als de outro. Samen spelen: lokaal per speler, zoals de HUD en de verhaalstappen.
+- Cutscenes: een lantaarnpaal, verkeersbord of fietsroutebordje vlak naast of achter wie er praat verdwijnt tijdens de film (M26.10). In een binnenset van een film (kantoor, Loket, keukens, kroeg, woonkamer, garage) tekent de wereld buiten niets meer binnen de kamer. Samen spelen: lokaal per speler, ook bij een gast die de scène naspeelt.
 - Huisdieren bestaan nu echt. Een kat of hond uit de dierenhoek van de Avondwinkel loopt met je mee, draaft als je rent, gaat zitten als je stilstaat en wacht als je rijdt of binnen bent. Verzorg je dier: na een paar dagen zonder zorg blijft het thuis. Stil naast je dier staan is aaien. Een koe of schaap koop je voor je kudde in Bezit; andere dieren uit een oude opslag geven hun prijs terug. Samen spelen: per speler en alleen in je eigen spel; een medespeler ziet je huisdier niet.
 - Kroketkoning: kopen vraagt eerst om een tweede E, en de prompt zegt wat je keten met de volgende snackbar echt meer verdient (latere bars leveren minder op). Samen spelen: per speler, zoals de keten.
 - Bezit belooft niets meer wat niet gebeurt: een veiling maakt percelen in die streek echt goedkoper, de landbouwbeurs belooft geen korting meer, en als je geld op is staat er dat niet alles betaald kon worden. Samen spelen: per speler.
