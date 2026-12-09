@@ -70,7 +70,8 @@ function maak(id, glyph, kleur, baas) {
       }
       d.prev = null;
       c.timeLeft = 120 + n * 90;
-      c.msg(`${regel.bedrijf}: ${regel.intro[0]}`, 3.5);
+      // de eerste introregel noemt het bedrijf vaak zelf al ("Taxi Noordoost: de meter loopt"): dan niet nog eens ervoor
+      c.msg(regel.intro[0].startsWith(regel.bedrijf) ? regel.intro[0] : `${regel.bedrijf}: ${regel.intro[0]}`, 3.5);
     },
 
     timeout: () => 'de klok liep af',
