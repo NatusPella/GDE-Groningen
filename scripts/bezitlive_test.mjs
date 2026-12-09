@@ -134,5 +134,28 @@ t('een opslag die niet schrijft laat het spel doorgaan', () => {
   L.schrijfNu();
 });
 
+t('verhaal (S12): bij wagen:naam schenkt Bezit de snackwagen één keer; wie hem al kocht krijgt de prijs terug', () => {
+  let store = reset();
+  const w = wereld(1000);
+  assert.equal(L.schenkWagenBijVerhaal(w, () => false), null, 'zonder de verhaalstap niets');
+  assert.equal(L.myMobile().length, 0);
+  assert.match(L.schenkWagenBijVerhaal(w, (f) => f === L.WAGEN_VLAG), /Tam & Tes/);
+  assert.equal(L.myMobile().length, 1); assert.equal(w.money, 1000, 'een cadeau kost niets');
+  L.verkoopMobiel(w, 'frietwagen');
+  const na = w.money;
+  assert.equal(L.schenkWagenBijVerhaal(w, () => true), null, 'verkocht en de vlag staat nog: geen tweede wagen');
+  assert.equal(L.myMobile().length, 0); assert.equal(w.money, na);
+  // al gekocht vóór de verhaalstap: de koopprijs terug, de wagen blijft
+  store = reset();
+  const w2 = wereld(100000);
+  GT.resetUnlockGate();
+  const k = L.koopMobiel(w2, 'frietwagen');
+  assert.ok(k.ok, k.text);
+  const voor = w2.money;
+  assert.match(L.schenkWagenBijVerhaal(w2, () => true), /terug/);
+  assert.equal(w2.money, voor + k.cost); assert.equal(L.myMobile().length, 1);
+  assert.equal(L.schenkWagenBijVerhaal(w2, () => true), null, 'één keer');
+});
+
 console.log(`bezitlive_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

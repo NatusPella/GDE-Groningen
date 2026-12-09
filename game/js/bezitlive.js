@@ -24,7 +24,7 @@ import * as H from './holdingsmodel.js';
 import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js';
 import * as BZ from './business.js';
 import * as SN from './snackvan.js';
-import { currentStep } from './storyquery.js';
+import { currentStep, storyFlag } from './storyquery.js';
 import { STEPS, PARTS } from './storyarc.js';
 import * as SPT from './pitch.js';
 import * as FX from './businessexclusion.js';
@@ -549,6 +549,27 @@ export function schenkMobiel(id = 'frietwagen') {
   markeer();
   return true;
 }
+// De verhaalstap (storymilestones.js, vlag wagen:naam na M22): de Escapade is een snackwagen en heet Tam & Tes. Het verhaal zegt dat de wagen van jou
+// is, dus Bezit schenkt hem dan (S12, #1129, #1378); eerst moest je hem alsnog kopen. Had je hem al gekocht, dan krijg je de koopprijs terug.
+// Eén keer per save (b.x.verhaal.wagen). Per speler en lokaal: een gast krijgt hem in zijn eigen spel bij zijn eigen verhaalstap.
+export const WAGEN_VLAG = 'wagen:naam';
+export function schenkWagenBijVerhaal(w, heeftVlag = storyFlag) {
+  const b = getBezit();
+  if ((b.x.verhaal && b.x.verhaal.wagen) || !heeftVlag(WAGEN_VLAG)) return null;
+  b.x.verhaal = { ...(b.x.verhaal || {}), wagen: 1 };                       // bewaard (bezit.EXT_KEYS): verkopen en opnieuw laden geeft geen tweede wagen
+  const had = b.mobile && b.mobile.frietwagen;
+  let text;
+  if (!had) { schenkMobiel('frietwagen'); text = 'Tam & Tes is van jullie: de snackwagen staat in Bezit, onder Snackwagen.'; }
+  else if (!had.gift) {
+    const terug = Math.max(0, Math.round(Number(had.p) || 0));
+    had.gift = true;
+    if (terug > 0 && w) { noteMoney('Bezit'); w.money = (Number.isFinite(w.money) ? w.money : 0) + terug; }
+    text = terug > 0 ? `Tam & Tes is van jullie: je krijgt de ${euro(terug)} voor de wagen terug.` : 'Tam & Tes is van jullie.';
+  }
+  markeer();
+  if (text && w && typeof w.addMessage === 'function') w.addMessage(text, 5, { kind: 'geld', key: 'bz-wagen-cadeau' });
+  return text || null;
+}
 export function verkoopMobiel(w, id) {
   const r = BZ.sellMobile(getBezit(), id);
   if (!r.ok) return { ...r, text: 'Deze wagen is niet van jou.' };
@@ -628,6 +649,7 @@ export function dayTick(w) {
   announceUnlocks(w);
   if (dagHaak) { try { dagHaak(w); } catch (e) { devWarn('bezitlive', e); } }
   payReconcileRefund(w);
+  try { schenkWagenBijVerhaal(w); } catch (e) { devWarn('bezitlive', e); }
   const day = Math.floor(farm.uren / 24);
   clock.cal = calDayOf(w); clock.farm = day;
   if (!hasHoldings(b)) { b.x.lastDay = day; return null; }
