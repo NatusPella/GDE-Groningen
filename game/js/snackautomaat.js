@@ -7,6 +7,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { dist } from './util.js';
 import { getScene } from './scene3d.js';
 import { getShopsForRender } from './shops.js';
+import { voegEtenToe } from './eten.js';
 
 export const MACHINE_PRICE = 3;
 export const MACHINE_HEAL = 8;
@@ -78,7 +79,13 @@ export function useMachine(world, rng = Math.random) {
   }
   readyAt = world.time + PAUSE_S;
   world.money -= MACHINE_PRICE;
-  const [, name] = ITEMS[Math.floor(rng() * ITEMS.length)];
+  const [id, name] = ITEMS[Math.floor(rng() * ITEMS.length)];
+  // vol: de snack gaat mee in de voorraad (Spullen > Eten), net als aan de toonbank (shops.js foodItem); anders was het geld weg zonder iets
+  if (world.health >= 100) {
+    voegEtenToe(world, id, 1);
+    world.addMessage(`Muurkroket: ${name.toLowerCase()} uit de muur, -€${MACHINE_PRICE}. Je zit vol: ingepakt voor straks.`, 3.2);
+    return true;
+  }
   world.health = Math.min(100, world.health + MACHINE_HEAL);
   world.addMessage(`Muurkroket: ${name.toLowerCase()} uit de muur, -€${MACHINE_PRICE}. Warm en iets te zout.`, 3.2);
   return true;

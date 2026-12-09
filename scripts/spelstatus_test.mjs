@@ -58,6 +58,8 @@ ok(b.over === '€12.840' && b.regels[0].waarde === 'gratis', 'neergaan kost nie
 b = uitslagBon({ busted: false, geld: 10, herstelEscapade: 50 });
 ok(b.regels.some((r) => r.waarde === 'nieuw €50'), 'total loss van de Escapade kost geld');
 ok(uitslagBon({ busted: true, boete: 999, geld: 10 }).over === '€0', 'nooit onder nul');
+ok(uitslagBon({ busted: false, geld: 10, zoekniveau: 2 }).regels.some((r) => r.label === 'Zoekniveau' && r.waarde === 'gewist'), 'neergaan met sterren: de bon zegt dat het zoekniveau weg is');
+ok(!uitslagBon({ busted: false, geld: 10 }).regels.some((r) => r.label === 'Zoekniveau'), 'zonder sterren geen regel over het zoekniveau');
 
 // de naam van de hoofdpersoon in de recap
 eq([sprekerNaam('tammo'), sprekerNaam('anita'), sprekerNaam(undefined)], ['Tammo', 'Anita', 'Tammo'], 'naam volgt de gekozen hoofdpersoon');

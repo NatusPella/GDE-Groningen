@@ -187,9 +187,9 @@ export function momentVanWanted(prev, nu) {
 }
 
 // Opgepakt (busted: a fine) or buiten westen (down: a hospital bill); money is the amount lost.
-export function momentVanOpgepakt({ busted = false, geld = 0, money = null, missie = '' } = {}) {
+export function momentVanOpgepakt({ busted = false, geld = 0, money = null, missie = '', wanted = 0 } = {}) {
   // met het geld van de speler erbij (Spel-UI 24-11) staat er een bon op de kaart: wat het kost, wat verdwijnt en wat je overhoudt
-  const bon = money == null ? null : uitslagBon({ busted, boete: geld, geld: money, missieNaam: missie });
+  const bon = money == null ? null : uitslagBon({ busted, boete: geld, geld: money, missieNaam: missie, zoekniveau: wanted });
   const extra = bon ? { bon: bon.regels, bonOver: bon.over } : {};
   if (busted) return { soort: 'opgepakt', beloning: -Math.abs(geld || 0), ...extra };
   return { soort: 'opgepakt', klein: 'Neergegaan', titel: 'Buiten westen', regelNl: 'Je bent opgelapt in het ziekenhuis.', beloningLabel: 'Rekening', beloning: -Math.abs(geld || 0), ...extra };
