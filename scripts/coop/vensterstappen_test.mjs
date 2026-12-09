@@ -13,7 +13,7 @@ const game = (f) => src('../../game/js/' + f);
 // ---- een goede run
 const goed = {
   host: [
-    { type: 'fatbikes-stand', opdracht: { actief: true, label: 'Fatbikes' }, hud: { ontweken: 3, geraakt: 0, grens: 2 } },
+    { type: 'fatbikes-stand', opdracht: { actief: true, label: 'Fatbikes' }, hud: { ontweken: 3, geraakt: 0, grens: 2 } }, { type: 'fatbikes-eind', geldWinst: 300 },
     { type: 'pen-uitnodiging', wed: true, gasten: 2 }, { type: 'pen-reeks', wie: 'host', genomen: 5, goals: 3 },
     { type: 'pen-uitslag', rijen: [{ naam: 'Tammo' }, { naam: 'Anita' }, { naam: 'Gast' }], jij: 1, geld: 10 },
     { type: 'duif-host', gestart: true, actief: true, gids: true }, { type: 'duif-host-na', actief: false },
@@ -23,14 +23,14 @@ const goed = {
     { type: 'besloten-hub', venster: [1280, 720], kaarten: [{ label: 'Meedoen', binnen: true }, { label: 'Zelf een sessie openen', binnen: true }, { label: 'Besloten spelen', binnen: true }] },
   ],
   gast: [
-    { type: 'fatbikes-stand', opdracht: { actief: true }, hud: { ontweken: 1, geraakt: 1, grens: 2 } },
+    { type: 'fatbikes-stand', opdracht: { actief: true }, hud: { ontweken: 1, geraakt: 1, grens: 2 } }, { type: 'fatbikes-j', wie: 'gast' }, { type: 'fatbikes-eind', geldWinst: 300 },
     { type: 'pen-uitnodiging-gast' }, { type: 'pen-reeks', wie: 'gast', genomen: 5, goals: 5 }, { type: 'pen-uitslag-gast', uitslag: { rijen: 3 }, geldErbij: 40 },
     { type: 'duif-gast', gids: false, pigeonMode: false },
     { type: 'bord-gast', borden: [['placesign@10,20', true]] },
     { type: 'wissel-j' },
   ],
   gast2: [
-    { type: 'fatbikes-stand', opdracht: null, hud: { ontweken: 0, geraakt: 0, grens: 2 } },
+    { type: 'fatbikes-stand', opdracht: null, hud: { ontweken: 0, geraakt: 0, grens: 2 } }, { type: 'fatbikes-j', wie: 'gast2' }, { type: 'fatbikes-eind', geldWinst: 300 },
     { type: 'pen-uitnodiging-gast' }, { type: 'pen-reeks', wie: 'gast2', genomen: 5, goals: 0 }, { type: 'pen-uitslag-gast', uitslag: { rijen: 3 }, geldErbij: 0 },
     { type: 'duif-gast', gids: false, pigeonMode: false },
     { type: 'bord-gast', borden: [['placesign@10,20', true]] },
@@ -46,6 +46,9 @@ const stuk = (mut, keur) => { const E = kloon(goed); mut(E); return keur(E); };
 check('fatbikes: geen opdracht bij de host', stuk((E) => { E.host[0].opdracht = null; }, keurFatbikes).length > 0);
 check('fatbikes: een gast die de groepsopdracht nooit ziet', stuk((E) => { E.gast[0].opdracht = null; E.gast[0].hud = null; }, keurFatbikes).length > 0);
 check('fatbikes: treffers boven de grens', stuk((E) => { E.gast[0].hud.geraakt = 3; }, keurFatbikes).length > 0);
+check('fatbikes: de opdracht niet af (geen beloning bij de host)', stuk((E) => { E.host.find((e) => e.type === 'fatbikes-eind').geldWinst = 0; }, keurFatbikes).length > 0);
+check('fatbikes: een gast zonder J', stuk((E) => { E.gast2 = E.gast2.filter((e) => e.type !== 'fatbikes-j'); }, keurFatbikes).some((m) => /gast2 kreeg geen Meedoen/.test(m)));
+check('fatbikes: een meespeler zonder het volle bedrag', stuk((E) => { E.gast.find((e) => e.type === 'fatbikes-eind').geldWinst = 30; }, keurFatbikes).some((m) => /volle bedrag/.test(m)));
 check('fatbikes: de spelbot faalde', stuk((E) => { E.host.push({ type: 'fatbikes-bot-fout', msg: 'x' }); }, keurFatbikes).length > 0);
 check('penaltyserie: een gast schoot vier in plaats van vijf', stuk((E) => { E.gast.find((e) => e.type === 'pen-reeks').genomen = 4; }, keurPenalty).length > 0);
 check('penaltyserie: de ranglijst mist een speler', stuk((E) => { E.host.find((e) => e.type === 'pen-uitslag').rijen.pop(); }, keurPenalty).length > 0);

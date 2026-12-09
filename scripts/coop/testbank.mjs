@@ -8,6 +8,8 @@
 //           alles (rooktest 21-11, docs/COOP-SWEEP-21-11.md: host + 2 gasten, ping, waypoint, outfit, tuning, bezit, winkel, bijbaan, cutscene)
 //           samenqa (samen-qa 24-11: groepswarp, wolf, levende stad, bushalte, raakbevestiging, zitpose; host + 1 gast)
 //           boeren (#1476: host en gast elk op een eigen perceel, de gast laadt en lost met E; host + 1 gast, route direct)
+//           rijden (F3b: host en gast elk een eigen auto in hetzelfde gebied, daarna de gast als passagier met het stuur; host + 1 gast)
+//           samenbaan (F3b: de taxi samen: de host rijdt, de gast zegt J en rijdt mee, de rit betaalt elke meespeler het volle loon; host + 1 of 2 gasten)
 //           langweg (#1293: de gast komt terug na het hervatvenster van 120 s; host + 1 gast, route direct)
 //           fatbikes, penaltyserie, duivenspot, plaatsbord, filmpjewissel (route kamer), besloten, venster (alles na elkaar) (#1061: vensterstappen_check.mjs)
 //   --gasten=1|2 (Electron-gasten, host + gasten <= 3 sloten), --mock=N (extra headless gasten in dit proces, voor de 4e speler)
@@ -25,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { keurBezitStap } from './bezitstap_check.mjs';
 import { keurVenster } from './vensterstappen_check.mjs';
 import { keurBoeren } from './boeren_check.mjs';
+import { keurSuite, SAMEN_SUITES } from './samen_check.mjs';
 
 process.env.GDE_COOP_TEST = '1'; // coopcore meldt dan welke verbindingen er komen (alleen 127.0.0.1)
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -60,7 +63,7 @@ const EXPECT = 2 + (GASTEN - 1) + MOCK; // aantal spelers in totaal
 const SPELERS_ELECTRON = GASTEN >= 3 ? ['host', 'gast', 'gast2', 'gast3'] : ['host', 'gast', 'gast2']; // #1011: ook de derde Electron-gast heeft een programma (anders eindigt hij meteen en valt hij weg)
 
 // samen-qa 24-11: de fasen met hun duur; --fasen kiest een deel, in deze volgorde
-const SAMENQA_FASEN = [['qamensen', 14], ['qawarp', 60], ['qaboot', 60], ['qadier', 34], ['qastad', 24], ['qahalte', 60], ['qatreffer', 16], ['qazit', 40], ['gastrit', 90]];
+const SAMENQA_FASEN = [['qamensen', 14], ['qagroep', 30], ['qawarp', 60], ['qaboot', 60], ['qadier', 34], ['qastad', 24], ['qahalte', 60], ['qatreffer', 16], ['qazit', 40], ['gastrit', 90]];
 function samenQaProgramma(me, keuze) {
   const wil = keuze ? keuze.split(',') : SAMENQA_FASEN.map(([n]) => n);
   const prog = [[0, 'wacht', { s: 6 }]]; let t = 8;
@@ -130,6 +133,9 @@ const P = {
   samenqa: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, samenQaProgramma(me, arg('fasen', ''))])),
   // samen boeren (#1476, S2): host en gast bewerken elk een perceel tegelijk, de gast laadt bij het erf en lost bij de afnemer met E (host + 1 gast, route direct)
   boeren: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'boeren', { s: 240 }], [252, 'wacht', { s: 4 }]]])),
+  // F3b (#1474): samen rijden (elk een eigen auto, daarna meerijden met het stuur) en een bijbaan samen (de taxi); keuring: samen_check.mjs
+  rijden: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'eigenauto', { s: 44 }], [54, 'gastrit', { s: 90 }], ...(me === 'host' ? [[150, 'stopHost', {}]] : [])]])),
+  samenbaan: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'samenbaan', { s: 110 }], ...(me === 'host' ? [[124, 'stopHost', {}]] : [])]])),
   touch: { host: [[0, 'kijk', { s: 16 }]], gast: [[0, 'touch', { s: 12 }]], gast2: [[0, 'wacht', { s: 16 }]] },
   // #1061: wat tot nu toe alleen puur of over TCP bewezen was, in echte vensters (keuring: vensterstappen_check.mjs). Elke suite los, of alles na elkaar in `venster` (host + 1 of 2 gasten, route direct)
   fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 150 }], ...(me === 'host' ? [[162, 'stopHost', {}]] : [])]])), // Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler
@@ -832,25 +838,7 @@ if (SUITE === 'bijbaan') {
 }
 if (SUITE === 'bijbaan' || SUITE === 'vier') {
   for (const n of NAMES) { const o = of(E[n], 'opslagcheck')[0]; check(!!o && !o.gde2 && !o.ip, `privacy: ${n} bewaart een directe code of IP-adres (${JSON.stringify(o && { gde2: o.gde2, ip: o.ip, sleutels: o.sleutels })})`); }
-  const e1 = (n, t, id) => of(E[n], t).filter((e) => !id || e.wie === id);
-  const rondes = SUITE === 'bijbaan' ? [['gast', 'krantenwijk', 150], ['gast2', 'bezorger', 200]] : [['gast', 'krantenwijk', 0]];
-  for (const [starter, baan, bedrag] of rondes) {
-    const eind = e1(starter, 'gastbijbaan-eind')[0];
-    check(!!eind && eind.deelde, `bijbaan ${baan}: de gast ${starter} startte de baan niet (deelt ${eind && eind.deelde})`);
-    check(e1('host', 'gastbijbaan-stand').every((e) => !e.sideJob.actief && !e.deelt), `bijbaan ${baan}: de host kreeg zelf een baan of een deelstand opgedrongen`);
-    if (!bedrag) continue;
-    const bel = of(H, 'gastbijbaan-beloning').find((e) => e.basis === bedrag);
-    check(!!bel && bel.ok, `bijbaan ${baan}: de host kon de beloning niet verdelen (${JSON.stringify(bel)})`);
-    note(`bijbaan ${baan}: meedoende plekken ${JSON.stringify(bel && bel.ja)}`);
-    for (const n of ['host', 'gast', 'gast2', 'gast3']) {
-      const w = e1(n, 'gastbijbaan-eind'); // geldWinst per venster, per ronde (volgorde van de rondes)
-      note(`bijbaan ${baan}: ${n} geldWinst ${JSON.stringify(w.map((x) => x.geldWinst))}`);
-    }
-    const idx = rondes.findIndex((r) => r[1] === baan);
-    const starterWinst = (e1(starter, 'gastbijbaan-eind')[SUITE === 'bijbaan' && starter === 'gast2' ? 1 : 0] || {}).geldWinst;
-    check(starterWinst === bedrag || starterWinst > 0, `bijbaan ${baan}: de starter ${starter} kreeg geen beloning (+${starterWinst}, verwacht ${bedrag})`);
-    check(!(e1('host', 'gastbijbaan-eind')[idx] || {}).geldWinst, `bijbaan ${baan}: de host (zonder J) kreeg geld`);
-  }
+  for (const n of ['host', 'gast', 'gast2', 'gast3']) for (const [i, x] of of(E[n], 'gastbijbaan-eind').entries()) note(`bijbaan ronde ${i + 1}: ${n} geldWinst ${x.geldWinst}`);
 }
 
 // ----- suite 'overname' (#1011): de host valt hard weg midden in een bijbaan van een gast
@@ -858,13 +846,7 @@ if (SUITE === 'overname') {
   const gasten = NAMES.filter((x) => x !== 'host');
   const st = (n) => of(E[n], 'gastbijbaan-stand'), rol = (n) => { const l = st(n); return l.length ? l[l.length - 1].rol : null; };
   note('rollen na afloop: ' + JSON.stringify({ gast: rol('gast'), gast2: rol('gast2'), gast3: rol('gast3') }));
-  const hosts = gasten.filter((n) => rol(n) === 'host');
-  check(hosts.length === 1, 'overname: er moet precies één opvolger host zijn (' + JSON.stringify(hosts) + ')');
-  for (const n of gasten) if (!hosts.includes(n)) check(rol(n) === 'client', `overname: ${n} is niet bij de nieuwe host (rol ${rol(n)})`);
-  for (const n of gasten) { const l = samples(n).slice(-6); check(l.some((x) => (x.partners || []).length >= gasten.length - 1), `overname: ${n} ziet na de overname niet alle medespelers`); }
-  const unieke = (n) => { const x = samples(n).slice(-1)[0]; const namen = ((x && x.partners) || []).map((p) => p[1]); return namen.length === new Set(namen).size; };
-  for (const n of gasten) check(unieke(n), `overname: ${n} ziet een dubbele speler`);
-  for (const n of gasten) { const l = st(n); check(!l.length || l[l.length - 1].geld >= 500, `overname: ${n} verloor geld (${l.length && l[l.length - 1].geld})`); }
+  const hosts = gasten.filter((n) => rol(n) === 'host'); // de keuring zelf: samen_check.mjs keurOvername (onderaan)
   // de klok loopt door (#1059, ov3 24-11): de opvolger speelde de opening van zijn eigen nieuwe spel (05:45, naar zijn nieuwe thuis) en de groep kwam daar binnen
   const laatsteUur = (n) => { const l = samples(n).filter((x) => Number.isFinite(x.uur)); return l.length ? l[l.length - 1].uur : null; };
   const uurVerschil = (a, b) => Math.abs(((a - b + 36) % 24) - 12);
@@ -924,32 +906,8 @@ if (SUITE === 'verhaal') {
 
 // ----- suite 'gastacties' (#291): winkelen en een rit door een gast, docs/COOP-GAST.md
 if (SUITE === 'gastacties') {
-  const one = (Ev, t) => of(Ev, t)[0];
-  // de wachtkamer (minstens twee spelers, Spel starten): dezelfde controles als bij de suite opening
-  const alleen = one(H, 'start-alleen'), hw = one(H, 'wachtkamer'), hg = one(G, 'hek-gast'), hgo = one(G, 'hek-open-gast'), st0 = one(H, 'spel-gestart');
-  check(alleen && alleen.knop && alleen.uit && /minstens twee spelers/.test(alleen.tekst), 'wachtkamer: alleen jij: Spel starten moet uit staan met uitleg: ' + JSON.stringify(alleen));
-  check(hw && hw.gateKnop && !hw.gateKnopUit && /Spel starten/.test(hw.tekst), 'wachtkamer: met twee spelers staat Spel starten niet aan: ' + JSON.stringify(hw && hw.tekst));
-  check(hg && /Wacht tot Tammo het spel start/.test(hg.tekst) && !hg.cam, 'wachtkamer: de gast leest niet dat hij wacht tot Tammo start: ' + JSON.stringify(hg && hg.tekst));
-  check(hgo && st0 && hgo.wall >= st0.wall - 300 && !hgo.menu, 'wachtkamer: het menu van de gast sluit niet op het moment van starten: ' + JSON.stringify(hgo));
-  const wh = of(H, 'winkel-host'), wg = one(G, 'winkel-gast-voor'), wo = one(G, 'winkel-gast-open'), wi = one(G, 'winkel-gast-items'), wn = one(G, 'winkel-gast-na'), wv = one(G, 'winkel-gast-verboden');
-  check(wh.length >= 2 && wh.every((e) => !e.fout), 'winkel: de host vond geen winkels: ' + JSON.stringify(wh.map((e) => e.fout || e.winkel)));
-  check(wg && wg.near && wg.rol === 'client', 'winkel: de gast staat niet bij een winkel: ' + JSON.stringify(wg));
-  check(wo && wo.open, 'winkel: een gast kan met E geen winkel openen: ' + JSON.stringify(wo));
-  check(wi && wi.n >= 1, 'winkel: geen artikelen in het menu van de gast: ' + JSON.stringify(wi));
-  check(wn && wn.gekocht && wn.gekocht.uitgegeven > 0 && wn.money < wg.money, 'winkel: de gast kocht niets of zijn geld daalde niet: ' + JSON.stringify({ wg, wn }));
-  check(wn && wn.save && wn.save.money === wn.money, 'winkel: de aankoop staat niet in de eigen save van de gast: ' + JSON.stringify(wn && wn.save) + ' tegen ' + (wn && wn.money));
-  check(wv && !wv.open && (wv.meldingen || []).some((m) => /alleen in je eigen spel/.test(m)), 'winkel: bij een wapenwinkel of autodealer hoort een melding en geen menu: ' + JSON.stringify(wv));
-  const ri = one(H, 'gastrit-host-in'), rw = one(H, 'gastrit-wiel-gegeven'), rg = one(H, 'gastrit-gereden-door-gast'), rt = one(H, 'gastrit-wiel-terug'), rz = one(H, 'gastrit-host-reed-zelf'), re = one(H, 'gastrit-eind-host');
-  const gi = one(G, 'gastrit-gast-in'), gw = one(G, 'gastrit-gast-wiel'), gs = one(G, 'gastrit-gast-gestuurd'), gt = one(G, 'gastrit-gast-wiel-terug'), gu = one(G, 'gastrit-gast-uit'), gn = one(G, 'gastrit-gast-weer-in');
-  check(ri && ri.host && ri.tessa, 'rit: de host zit niet in een voertuig met Tessa: ' + JSON.stringify(ri));
-  check(gi && gi.inVoertuig, 'rit: de gast weet niet dat hij in het voertuig zit: ' + JSON.stringify(gi));
-  check(rw && rw.wielSlot === 1 && gw && gw.wiel && (gw.meldingen || []).some((m) => /geeft je het stuur/.test(m)), 'stuur: de gast kreeg het stuur niet of las er niets over: ' + JSON.stringify({ rw, gw }));
-  check(rg && (rg.m > 2 || rg.maxSnelheid > 1.5), 'stuur: het voertuig reed niet (alleen met de stick van de gast): ' + JSON.stringify(rg));
-  check(gt && !gt.wiel && rt && rt.wielSlot === null, 'stuur: terugdoen met Y werkt niet: ' + JSON.stringify({ gt, rt }));
-  check(rz && rz.m > 2, 'stuur: de host kan na het terugnemen zelf niet rijden: ' + JSON.stringify(rz));
-  check(gu && !gu.inVoertuig, 'bijrijden: de gast stapte niet uit met E bij stilstand: ' + JSON.stringify(gu));
-  check(gn && gn.inVoertuig, 'bijrijden: de gast stapte niet weer in met E: ' + JSON.stringify(gn));
-  note('rit: de gast kreeg het stuur, het voertuig reed ' + (rg && rg.m) + ' m op zijn stick');
+  const rg = of(H, 'gastrit-gereden-door-gast')[0]; // de keuring zelf: samen_check.mjs keurGastacties (onderaan)
+  note('rit: het voertuig reed ' + (rg && rg.m) + ' m op de stick van de gast');
 }
 
 // ----- suite 'opening': de menustroom, het tekstveld, de wachtkamer, het hek en de opening samen (#315-#318)
@@ -1028,6 +986,8 @@ if (SUITE === 'opening') {
 if (['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten', 'venster'].includes(SUITE)) for (const m of keurVenster(SUITE, E)) check(false, m);
 // #1476: Samen boeren faalt op elke ontbrekende stap van de eindtoets (de stap zelf meldt alleen, faalt niet)
 if (SUITE === 'boeren') for (const m of keurBoeren(E)) check(false, m);
+// F3b (#1474): samenqa, gastacties, rijden, samenbaan, bijbaan, vier en overname falen op elke stap die in het spel niet echt gebeurde (samen_check.mjs)
+if (SAMEN_SUITES[SUITE]) for (const m of keurSuite(SUITE, E)) check(false, m);
 
 for (const [n, Ev] of Object.entries(E)) for (const e of Ev.filter((x) => x.type === 'console' && x.level === 'error')) problems.push(`${n} consolefout: ${String(e.msg).slice(0, 160)}`);
 for (const [n, Ev] of Object.entries(E)) for (const e of Ev.filter((x) => x.type === 'jserror')) problems.push(`${n} jserror: ${e.msg} ${e.file}:${e.line}`);

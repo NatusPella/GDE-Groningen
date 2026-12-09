@@ -1,0 +1,322 @@
+// De keuring van de Samen-spelen-suites van de testbank (#1460, #1474): wat host en gasten logden, als lijst fouten. Puur: geen Electron, geen netwerk.
+// Zelfde opzet als boeren_check.mjs (#1476): een fase die zelf niet faalt is nog geen bewijs. Voor deze keuring zei de testbank bij samenqa
+// "ALLES OK" zonder één controle op wat de gast zag, en bij bijbaan was een gast met +1 euro al goed. Nu faalt elke suite op elke stap die
+// in het spel niet echt gebeurde (de gast stond niet bij de host, zat niet in het voertuig, kreeg niet het volle loon, ...).
+// De stappen staan in scripts/coop/coop.page.js; de testbank (scripts/coop/testbank.mjs) roept keurSuite aan. Test: samen_check_test.mjs.
+// E = { host: [event], gast: [event], gast2: [event], gast3: [event] }; een event is { type, ...velden }. Een lege lijst is een venster dat niets logde.
+
+const lijst = (E, n) => (Array.isArray(E[n]) ? E[n] : []);
+const eerste = (E, n, type, pred = () => true) => lijst(E, n).find((e) => e.type === type && pred(e)) || null;
+const alle = (E, n, type) => lijst(E, n).filter((e) => e.type === type);
+const kort = (x) => JSON.stringify(x == null ? null : x).slice(0, 200);
+const gasten = (E) => ['gast', 'gast2', 'gast3'].filter((n) => lijst(E, n).length);
+const SLOT = { host: 0, gast: 1, gast2: 2, gast3: 3 };
+// liep deze fase in dit venster? (het programma kan een deel van de fasen kiezen, --fasen)
+const liep = (E, n, fase) => lijst(E, n).some((e) => e.type === 'fase' && e.name === fase && e.begin === true);
+const faseFouten = (E, fase) => ['host', ...gasten(E)].map((n) => [n, eerste(E, n, 'fase-fout', (e) => e.name === fase)]).filter(([, e]) => e).map(([n, e]) => `${fase}: ${n} faalde: ${e.msg}`);
+
+// ---------------------------------------------------------------- vrij rondlopen (samenqa): elkaar zien, groepswarp, wolf, stad, bushalte, treffer, zitten
+const DICHTBIJ = 20; // na een warp staat de gast bij de groep (groepwarp.js zet hem op een paar meter; 20 m laat ruimte voor een vrije plek)
+
+export function keurMensen(E) {
+  const f = [];
+  const h = eerste(E, 'host', 'qa-mensen-host');
+  if (!h) return ['mensen: de host logde niets'];
+  if (!h.gast) f.push('mensen: de host heeft geen figuur van de gast');
+  if (!((h.roster || []).length >= 2)) f.push('mensen: de spelerslijst van de host heeft geen twee spelers: ' + kort(h.roster));
+  const g = eerste(E, 'gast', 'qa-mensen-gast'), gh = eerste(E, 'gast', 'qa-mensen-gast-host');
+  if (!g) f.push('mensen: de gast logde niets');
+  else if (!g.host || !(g.host.afstand < 8)) f.push('mensen: de gast ziet de host niet naast zich (de host zette hem op 3 m): ' + kort(g.host));
+  if (gh && (!gh.companion || !(gh.companion.opHost < 2))) f.push('mensen: de gast tekent de host niet op de plek van de host: ' + kort(gh.companion));
+  return f;
+}
+
+// Bij de groep komen met B: de host staat ver weg, de gast drukt B en staat daarna bij hem (in zijn eigen beeld en bij de host).
+export function keurGroep(E) {
+  const f = [];
+  const hw = eerste(E, 'host', 'qa-groep-host-weg'), h = eerste(E, 'host', 'qa-groep-host'), g = eerste(E, 'gast', 'qa-groep-gast');
+  if (!hw || !h) return ['groep: de host logde niets'];
+  if (!g) return ['groep: de gast logde niets'];
+  if (!(g.voor > 100)) f.push('groep: de gast stond voor B niet ver van de host (de stap bewijst dan niets): ' + kort(g));
+  if (!(g.druk >= 1)) f.push('groep: de gast drukte nooit op B');
+  if (!(g.na < 30)) f.push('groep: de gast staat na B niet bij de host: ' + kort(g));
+  if (!(h.gastAfstand < 30)) f.push('groep: de host ziet de gast na B niet bij zich: ' + kort(h));
+  return f;
+}
+
+export function keurWarp(E, { alleenBoot = false } = {}) {
+  const f = [];
+  if (!alleenBoot) {
+    const h11 = eerste(E, 'host', 'qa-warp-m11-host'), g11 = eerste(E, 'gast', 'qa-warp-m11-gast');
+    if (!h11) f.push('warp M11: de host logde niets');
+    else if (!(h11.gastNa < DICHTBIJ)) f.push('warp M11: de host zette de gast niet bij de groep (placeParty): ' + kort(h11));
+    if (!g11) f.push('warp M11: de gast logde niets');
+    else {
+      if (!(g11.afstandHost < DICHTBIJ)) f.push('warp M11: de gast staat na de warp niet bij de host: ' + kort(g11));
+      if (h11 && h11.gastVoor > 50 && !(g11.verplaatst > 50)) f.push('warp M11: de gast is in zijn eigen beeld niet verplaatst: ' + kort(g11));
+    }
+    const h20 = eerste(E, 'host', 'qa-warp-m20-host'), g20 = eerste(E, 'gast', 'qa-warp-m20-gast');
+    if (!h20) f.push('warp M20: de host logde niets');
+    else if (!(h20.n >= 1) || !(h20.gastAfstand < DICHTBIJ)) f.push('warp M20: warpGasten zette de gast niet bij de landing: ' + kort(h20));
+    if (!g20) f.push('warp M20: de gast logde niets');
+    else if (!(g20.afstandHost < DICHTBIJ)) f.push('warp M20: de gast staat na de landing niet bij de host: ' + kort(g20));
+  }
+  const h06 = eerste(E, 'host', 'qa-warp-m06-host');
+  if (!h06) f.push('warp M06: de host logde niets');
+  else if (h06.geenBoot) f.push('warp M06: geen boot gevonden of gemaakt (de stap bewijst dan niets)');
+  else {
+    if (!h06.hostInBoot) f.push('warp M06: de host zat niet in de boot: ' + kort(h06));
+    if (!h06.gast || !h06.gast.inBoot) f.push('warp M06: de gast ging niet mee aan boord (gastenMeeAanBoord): ' + kort(h06.gast));
+    const g06 = eerste(E, 'gast', 'qa-warp-m06-gast');
+    if (!g06 || !g06.inVoertuig) f.push('warp M06: de gast weet niet dat hij in de boot zit: ' + kort(g06));
+    const hu = eerste(E, 'host', 'qa-warp-m06-uit-host'), gu = eerste(E, 'gast', 'qa-warp-m06-uit-gast');
+    if (!hu || !hu.gastUit) f.push('warp M06: de gast stapte aan wal niet mee uit: ' + kort(hu));
+    if (!gu || gu.inVoertuig || gu.zwemt) f.push('warp M06: de gast zit na het aanmeren nog in de boot of zwemt: ' + kort(gu));
+  }
+  return f;
+}
+
+export function keurDier(E) {
+  const f = [];
+  if (eerste(E, 'host', 'qa-wolf-host', (e) => e.geenGast)) return ['wolf: de host had geen figuur van de gast'];
+  const h1 = eerste(E, 'host', 'qa-wolf1-host');
+  if (!h1) return ['wolf: de host logde niets'];
+  const g1 = eerste(E, 'gast', 'qa-wolf1-gast');
+  if (!g1) return ['wolf: de gast logde niets'];
+  if (!(g1.wolfGezien >= 1)) f.push('wolf: de gast zag de wolf naast zich niet (EXTRA-bericht): ' + kort(g1));
+  // de wolf richt zich op de dichtstbijzijnde speler (de gast): beet hij bij de host, dan verloor de gast zelf gezondheid
+  if ((h1.beten | 0) >= 1 && !(g1.hpNa < g1.hpVoor)) f.push('wolf: de wolf beet de gast bij de host, maar de gast verloor geen gezondheid: ' + kort({ beten: h1.beten, gast: g1 }));
+  if (!((h1.beten | 0) >= 1) && !(g1.aanvalsstand >= 1)) f.push('wolf: de wolf viel de gast niet aan (geen beet, geen aanvalsstand): ' + kort({ host: h1.verloop, gast: g1 }));
+  return f;
+}
+
+export function keurStad(E) {
+  const h = eerste(E, 'host', 'qa-stad-host');
+  if (!h) return ['stad: de host logde niets'];
+  if (!h.ev) return ['stad: de host kon geen straatgebeurtenis starten: ' + kort(h.geprobeerd)];
+  const g = eerste(E, 'gast', 'qa-stad-gast');
+  if (!g) return ['stad: de gast logde niets'];
+  if (!((g.straat || []).length >= 1) && !((g.spraak || []).length >= 1)) return ['stad: de gast zag geen rekwisiet en geen tekstballon van de straatgebeurtenis ' + h.ev + ': ' + kort(g)];
+  return [];
+}
+
+export function keurHalte(E) {
+  const h = eerste(E, 'host', 'qa-halte-host');
+  if (!h) return ['bushalte: de host logde niets'];
+  if (h.geenBus) return ['bushalte: geen lijnbus bij een halte gevonden (de stap bewijst dan niets): ' + kort({ fasen: h.fasen, bussen: (h.bussen || []).length })];
+  const g = eerste(E, 'gast', 'qa-halte-gast');
+  if (!g) return ['bushalte: de gast logde niets'];
+  if (!(g.stilTellen >= 1)) return ['bushalte: de gast zag de bus nooit stilstaan bij de halte: ' + kort((g.verloop || []).slice(0, 6))];
+  return [];
+}
+
+export function keurTreffer(E) {
+  const f = [];
+  const h = eerste(E, 'host', 'qa-treffer-host'), g = eerste(E, 'gast', 'qa-treffer-gast');
+  if (!h) return ['treffer: de host logde niets'];
+  if (!h.auto) return ['treffer: de host vond geen auto om op te schieten'];
+  if (!g) return ['treffer: de gast logde niets'];
+  if (!(Array.isArray(g.patronen) && g.patronen[1] < g.patronen[0])) f.push('treffer: de gast schoot niet (patronen ' + kort(g.patronen) + ')');
+  if (!(h.raakBerichten >= 1)) f.push('treffer: de host stuurde geen raakbevestiging naar de gast');
+  if (!g.raakNieuw) f.push('treffer: de gast tekende geen raakstreepjes: ' + kort(g.mark));
+  return f;
+}
+
+export function keurZit(E) {
+  const f = [];
+  const h = eerste(E, 'host', 'qa-zit-host');
+  if (!h) return ['zitten: de host logde niets'];
+  if (h.geenAuto || h.geenGast) return ['zitten: geen auto of geen gast bij de host: ' + kort(h)];
+  if (!h.hostIn || !h.gastIn) f.push('zitten: host en gast zitten niet samen in de auto: ' + kort(h));
+  const g = eerste(E, 'gast', 'qa-zit-gast');
+  if (!g || !g.inVoertuig) f.push('zitten: de gast weet niet dat hij in de auto zit: ' + kort(g));
+  const hu = eerste(E, 'host', 'qa-zit-host-uit'), gu = eerste(E, 'gast', 'qa-zit-gast-uit');
+  if (!hu || !hu.gastUit || hu.inVeh) f.push('zitten: de gast stapte niet uit: ' + kort(hu));
+  if (!gu || gu.inVoertuig) f.push('zitten: de gast zit in zijn eigen beeld nog in de auto: ' + kort(gu));
+  return f;
+}
+
+// Meerijden met E en het stuur (Y) wisselen (gastrit): gebruikt door samenqa, gastacties en rijden.
+export function keurGastrit(E) {
+  const f = [];
+  const one = (n, t) => eerste(E, n, t);
+  const ri = one('host', 'gastrit-host-in'), rw = one('host', 'gastrit-wiel-gegeven'), rg = one('host', 'gastrit-gereden-door-gast'), rt = one('host', 'gastrit-wiel-terug'), rz = one('host', 'gastrit-host-reed-zelf');
+  const gi = one('gast', 'gastrit-gast-in'), gw = one('gast', 'gastrit-gast-wiel'), gt = one('gast', 'gastrit-gast-wiel-terug'), gu = one('gast', 'gastrit-gast-uit'), gn = one('gast', 'gastrit-gast-weer-in');
+  if (!ri) return ['rit: de host logde niets'];
+  if (!ri.host) f.push('rit: de host zat niet in het voertuig: ' + kort(ri));
+  if (!gi || !gi.inVoertuig) f.push('rit: de gast stapte niet met E in als passagier: ' + kort(gi));
+  if (!(rw && rw.wielSlot === 1 && gw && gw.wiel && (gw.meldingen || []).some((m) => /geeft je het stuur/.test(m)))) f.push('stuur: de gast kreeg het stuur niet of las er niets over: ' + kort({ rw, gw }));
+  if (!(rg && (rg.m > 2 || rg.maxSnelheid > 1.5))) f.push('stuur: het voertuig reed niet op de stick van de gast: ' + kort(rg));
+  if (!(gt && !gt.wiel && rt && rt.wielSlot === null)) f.push('stuur: terugdoen met Y werkt niet: ' + kort({ gt, rt }));
+  if (!(rz && rz.m > 2)) f.push('stuur: de host reed na het terugnemen zelf niet: ' + kort(rz));
+  if (!gu || gu.inVoertuig) f.push('bijrijden: de gast stapte niet uit met E bij stilstand: ' + kort(gu));
+  if (!gn || !gn.inVoertuig) f.push('bijrijden: de gast stapte niet weer in met E: ' + kort(gn));
+  return f;
+}
+
+const SAMENQA = [['qamensen', keurMensen], ['qagroep', keurGroep], ['qawarp', (E) => keurWarp(E)], ['qaboot', (E) => keurWarp(E, { alleenBoot: true })], ['qadier', keurDier], ['qastad', keurStad], ['qahalte', keurHalte], ['qatreffer', keurTreffer], ['qazit', keurZit], ['gastrit', keurGastrit]];
+export function keurSamenQa(E) {
+  const f = [];
+  let n = 0;
+  for (const [fase, keur] of SAMENQA) {
+    if (!liep(E, 'host', fase) && !liep(E, 'gast', fase)) continue;
+    n++;
+    f.push(...faseFouten(E, fase), ...keur(E));
+  }
+  if (!n) f.push('samenqa: er liep geen enkele fase');
+  return f;
+}
+
+// ---------------------------------------------------------------- samen rijden: elk een eigen auto in hetzelfde gebied (eigenauto)
+export function keurEigenAuto(E) {
+  const f = [];
+  const h = eerste(E, 'host', 'eigenauto-host');
+  if (!h) return ['eigen auto: de host logde niets'];
+  if (h.geenGast || !(h.autos >= 2)) return ['eigen auto: geen gast of geen twee auto\'s bij de host: ' + kort(h)];
+  if (!h.hostIn) f.push('eigen auto: de host zat niet zelf in zijn auto: ' + kort(h));
+  const gi = eerste(E, 'gast', 'eigenauto-gast-in');
+  if (!gi || !gi.bestuurder) f.push('eigen auto: de gast werd met E geen bestuurder van zijn eigen auto: ' + kort(gi));
+  const hr = eerste(E, 'host', 'eigenauto-rijden');
+  if (!hr) f.push('eigen auto: de host logde het rijden niet');
+  else {
+    if (!hr.gastBestuurder) f.push('eigen auto: de host ziet de gast niet als bestuurder van de tweede auto: ' + kort(hr));
+    if (!hr.hostBestuurder) f.push('eigen auto: de host zat tijdens het rijden niet achter zijn eigen stuur: ' + kort(hr));
+    if (!(hr.hostM > 3)) f.push('eigen auto: de auto van de host reed niet: ' + kort(hr));
+    if (!(hr.gastM > 3)) f.push('eigen auto: de auto van de gast reed niet op zijn eigen stick: ' + kort(hr));
+    if (!(hr.afstand < 150)) f.push('eigen auto: ze reden niet in hetzelfde gebied (' + hr.afstand + ' m uit elkaar)');
+  }
+  const gz = eerste(E, 'gast', 'eigenauto-gast-ziet');
+  if (!gz || !(gz.hostM > 3)) f.push('eigen auto: de gast zag de host niet rijden: ' + kort(gz));
+  const gu = eerste(E, 'gast', 'eigenauto-gast-uit');
+  if (!gu || gu.bestuurder || gu.inVoertuig) f.push('eigen auto: de gast stapte niet uit: ' + kort(gu));
+  return f;
+}
+
+// ---------------------------------------------------------------- een bijbaan samen (samenbaan: taxi; de host rijdt, de gast zegt J en rijdt mee)
+// Elke meespeler krijgt het volle loon van de rit (coopbijbaan.js punt 5): de gast evenveel als de basis die de host deelde, de host zijn eigen loon.
+export function keurSamenbaan(E) {
+  const f = [];
+  const st = eerste(E, 'host', 'samenbaan-start');
+  if (!st) return ['samenbaan: de host logde geen start'];
+  if (!st.gestart) return ['samenbaan: de taxidienst begon niet bij de host: ' + kort(st)];
+  if (!st.voertuig) f.push('samenbaan: de taxidienst heeft geen taxi');
+  const hi = eerste(E, 'host', 'samenbaan-in');
+  if (!hi || !hi.hostIn) f.push('samenbaan: de host zat niet in de taxi: ' + kort(hi));
+  const r = eerste(E, 'host', 'samenbaan-rit');
+  if (!r) f.push('samenbaan: de host logde de rit niet');
+  else {
+    if (!r.opgehaald) f.push('samenbaan: de klant stapte niet in (ophalen aan de stoeprand): ' + kort(r));
+    if (!(r.rondes >= 1)) f.push('samenbaan: de rit werd niet afgerond (geen ronde): ' + kort(r));
+    if (!(r.hostGeld > 0)) f.push('samenbaan: de host kreeg geen loon voor de rit: ' + kort(r));
+  }
+  for (const n of gasten(E)) {
+    const j = eerste(E, n, 'samenbaan-j');
+    if (!j) { f.push(`samenbaan: ${n} kreeg geen Meedoen? (geen J)`); continue; }
+    const mee = eerste(E, 'host', 'samenbaan-meedoen');
+    if (!mee || !(mee.ja || []).includes(SLOT[n])) f.push(`samenbaan: ${n} zei J maar staat bij de host niet als meespeler: ` + kort(mee));
+    const gi = eerste(E, n, 'samenbaan-gast-in');
+    if (!gi || !gi.inVoertuig) f.push(`samenbaan: ${n} stapte niet met E in de taxi: ` + kort(gi));
+    if (hi && !(hi.gastIn || []).includes(SLOT[n])) f.push(`samenbaan: de host ziet ${n} niet in de taxi: ` + kort(hi.gastIn));
+    const ge = eerste(E, n, 'samenbaan-gast-eind');
+    if (!ge) { f.push(`samenbaan: ${n} logde geen eindstand`); continue; }
+    if (!ge.zagBaan) f.push(`samenbaan: ${n} zag de baan (doel of voortgang) nooit`);
+    if (r && r.rondes >= 1) {
+      if (!(ge.geldWinst > 0)) f.push(`samenbaan: ${n} reed mee maar kreeg geen loon (+${ge.geldWinst})`);
+      else if (r.deelBasis > 0 && ge.geldWinst < r.deelBasis) f.push(`samenbaan: ${n} kreeg +${ge.geldWinst}, minder dan het volle loon ${r.deelBasis}`);
+    }
+  }
+  return f;
+}
+
+// ---------------------------------------------------------------- bijbanen door een gast (bijbaan, vier, alles)
+// rondes: [[starter, baan-id, ronde afronden?], ...] in de volgorde van het programma. Elke meespeler (de starter en wie J zei) krijgt
+// het volle loon, dus allemaal hetzelfde bedrag (coopbijbaan.js punt 5); wie niet meedeed niets.
+export function keurBijbaan(E, rondes) {
+  const f = [];
+  for (const [i, [starter, baan, afronden]] of rondes.entries()) {
+    const eindVan = (n) => alle(E, n, 'gastbijbaan-eind')[i] || null;
+    const eind = eindVan(starter);
+    if (!eind || !eind.deelde) f.push(`bijbaan ${baan}: ${starter} startte de baan niet (${kort(eind)})`);
+    const begin = alle(E, 'host', 'gastbijbaan-begin')[i];
+    if (begin && !begin.spot) f.push(`bijbaan ${baan}: de host vond het startpunt niet`);
+    if (alle(E, 'host', 'gastbijbaan-stand').some((e) => e.sideJob && e.sideJob.actief)) f.push(`bijbaan ${baan}: de host kreeg zelf een baan opgedrongen`);
+    if (!afronden) continue;
+    const bel = alle(E, 'host', 'gastbijbaan-beloning')[i] || alle(E, 'host', 'gastbijbaan-beloning').find((e) => e.id === baan);
+    if (!bel || !bel.ok) { f.push(`bijbaan ${baan}: de host kon de ronde niet afronden (${kort(bel)})`); continue; }
+    const ja = bel.ja || [];
+    const bedragen = [];
+    for (const n of gasten(E)) {
+      const e = eindVan(n);
+      const doetMee = n === starter || ja.includes(SLOT[n]);
+      const zeiJ = !!eerste(E, n, 'gastbijbaan-j', (x) => x.uitn && (!x.baan || x.baan === baan));
+      if (n !== starter && zeiJ && !ja.includes(SLOT[n])) f.push(`bijbaan ${baan}: ${n} zei J maar staat niet bij de meespelers van de host (${kort(ja)})`);
+      if (!e) { f.push(`bijbaan ${baan}: ${n} logde geen eindstand`); continue; }
+      if (doetMee && !(e.geldWinst > 0)) f.push(`bijbaan ${baan}: ${n} deed mee maar kreeg geen loon (+${e.geldWinst})`);
+      if (doetMee && e.geldWinst > 0) bedragen.push([n, e.geldWinst]);
+      if (!doetMee && e.geldWinst > 0) f.push(`bijbaan ${baan}: ${n} deed niet mee maar kreeg +${e.geldWinst}`);
+    }
+    if (new Set(bedragen.map(([, b]) => b)).size > 1) f.push(`bijbaan ${baan}: de meespelers kregen niet hetzelfde volle loon: ${kort(bedragen)}`);
+    const he = eindVan('host');
+    if (he && he.geldWinst > 0 && !ja.includes(0)) f.push(`bijbaan ${baan}: de host (zonder J) kreeg geld (+${he.geldWinst})`);
+  }
+  return f;
+}
+
+// ---------------------------------------------------------------- de host valt hard weg (overname, failover)
+export function keurOvername(E) {
+  const f = [];
+  const gs = gasten(E);
+  if (!gs.length) return ['overname: geen gasten'];
+  const rol = (n) => { const l = alle(E, n, 'gastbijbaan-stand'); return l.length ? l[l.length - 1].rol : null; };
+  const hosts = gs.filter((n) => rol(n) === 'host');
+  if (hosts.length !== 1) f.push('overname: er moet precies één opvolger host zijn (' + kort(gs.map((n) => [n, rol(n)])) + ')');
+  for (const n of gs) if (!hosts.includes(n) && rol(n) !== 'client') f.push(`overname: ${n} is niet bij de nieuwe host (rol ${rol(n)})`);
+  for (const n of gs) {
+    const l = alle(E, n, 'sample').slice(-6);
+    if (!l.some((x) => (x.partners || []).length >= gs.length - 1)) f.push(`overname: ${n} ziet na de overname niet alle medespelers`);
+    const x = l[l.length - 1]; const namen = ((x && x.partners) || []).map((p) => p[1]);
+    if (namen.length !== new Set(namen).size) f.push(`overname: ${n} ziet een dubbele speler`);
+    const st = alle(E, n, 'gastbijbaan-stand'), eerst = st[0], laatst = st[st.length - 1];
+    if (eerst && laatst && laatst.geld < eerst.geld) f.push(`overname: ${n} verloor geld (${eerst.geld} -> ${laatst.geld})`);
+  }
+  // na de overname speelt de groep door: de klok van de opvolger loopt en niemand hangt in een wachtscherm
+  for (const n of hosts) {
+    const l = alle(E, n, 'sample').filter((x) => Number.isFinite(x.clock)).slice(-8);
+    if (l.length >= 2 && !(l[l.length - 1].clock > l[0].clock)) f.push(`overname: de klok van de opvolger ${n} staat stil`);
+  }
+  for (const n of gs) { const l = alle(E, n, 'sample'); const x = l[l.length - 1]; if (x && (x.hold || x.uiPaused)) f.push(`overname: ${n} hangt aan het eind in een wachtscherm of pauze`); }
+  return f;
+}
+
+// ---------------------------------------------------------------- winkelen en een rit door een gast (gastacties, #291)
+export function keurGastacties(E) {
+  const f = [];
+  const one = (n, t) => eerste(E, n, t);
+  const alleen = one('host', 'start-alleen'), hw = one('host', 'wachtkamer'), hg = one('gast', 'hek-gast'), hgo = one('gast', 'hek-open-gast'), st0 = one('host', 'spel-gestart');
+  if (!(alleen && alleen.knop && alleen.uit && /minstens twee spelers/.test(alleen.tekst))) f.push('wachtkamer: alleen jij: Spel starten moet uit staan met uitleg: ' + kort(alleen));
+  if (!(hw && hw.gateKnop && !hw.gateKnopUit && /Spel starten/.test(hw.tekst))) f.push('wachtkamer: met twee spelers staat Spel starten niet aan: ' + kort(hw && hw.tekst));
+  if (!(hg && /Wacht tot Tammo het spel start/.test(hg.tekst) && !hg.cam)) f.push('wachtkamer: de gast leest niet dat hij wacht tot Tammo start: ' + kort(hg && hg.tekst));
+  if (!(hgo && st0 && hgo.wall >= st0.wall - 300 && !hgo.menu)) f.push('wachtkamer: het menu van de gast sluit niet op het moment van starten: ' + kort(hgo));
+  const wh = alle(E, 'host', 'winkel-host'), wg = one('gast', 'winkel-gast-voor'), wo = one('gast', 'winkel-gast-open'), wi = one('gast', 'winkel-gast-items'), wn = one('gast', 'winkel-gast-na'), wv = one('gast', 'winkel-gast-verboden');
+  if (!(wh.length >= 2 && wh.every((e) => !e.fout))) f.push('winkel: de host vond geen winkels: ' + kort(wh.map((e) => e.fout || e.winkel)));
+  if (!(wg && wg.near && wg.rol === 'client')) f.push('winkel: de gast staat niet bij een winkel: ' + kort(wg));
+  if (!(wo && wo.open)) f.push('winkel: een gast kan met E geen winkel openen: ' + kort(wo));
+  if (!(wi && wi.n >= 1)) f.push('winkel: geen artikelen in het menu van de gast: ' + kort(wi));
+  if (!(wn && wn.gekocht && wn.gekocht.uitgegeven > 0 && wg && wn.money < wg.money)) f.push('winkel: de gast kocht niets of zijn geld daalde niet: ' + kort({ wg, wn }));
+  if (!(wn && wn.save && wn.save.money === wn.money)) f.push('winkel: de aankoop staat niet in de eigen save van de gast: ' + kort(wn && wn.save));
+  if (!(wv && !wv.open && (wv.meldingen || []).some((m) => /alleen in je eigen spel/.test(m)))) f.push('winkel: bij een wapenwinkel of autodealer hoort een melding en geen menu: ' + kort(wv));
+  f.push(...keurGastrit(E));
+  return f;
+}
+
+// ---------------------------------------------------------------- per suite (suites met een eigen keuring elders: boeren_check.mjs, vensterstappen_check.mjs, bezitstap_check.mjs)
+export const SAMEN_SUITES = {
+  samenqa: keurSamenQa,
+  gastacties: keurGastacties,
+  rijden: (E) => [...faseFouten(E, 'eigenauto'), ...keurEigenAuto(E), ...faseFouten(E, 'gastrit'), ...keurGastrit(E)],
+  samenbaan: (E) => [...faseFouten(E, 'samenbaan'), ...keurSamenbaan(E)],
+  bijbaan: (E) => keurBijbaan(E, [['gast', 'krantenwijk', true], ['gast2', 'bezorger', true]].filter(([n]) => lijst(E, n).length)),
+  vier: (E) => keurBijbaan(E, [['gast', 'krantenwijk', false]]),
+  overname: keurOvername,
+};
+export const keurSuite = (suite, E) => (SAMEN_SUITES[suite] ? SAMEN_SUITES[suite](E) : []);

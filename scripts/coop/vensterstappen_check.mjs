@@ -23,6 +23,16 @@ export function keurFatbikes(E) {
     if (!gs.some((s) => (s.opdracht && s.opdracht.actief) || s.hud)) f.push(`fatbikes: ${n} zag de opdracht van de groep nooit (geen opdrachtstand, geen ontweek-regel)`);
   }
   for (const n of ['host', ...gasten(E)]) for (const s of alle(E, n, 'fatbikes-stand')) if (s.hud && s.hud.geraakt > s.hud.grens) f.push(`fatbikes: ${n} heeft ${s.hud.geraakt} treffers boven de grens ${s.hud.grens}`);
+  // F3b (#1474): een missie samen is pas bewezen als iedereen J zei, de opdracht af is en elke meespeler het volle bedrag kreeg (missions.js succeed: coopDeel)
+  const he = eerste(E, 'host', 'fatbikes-eind');
+  if (!he) f.push('fatbikes: de host logde geen eindstand');
+  else if (!(he.geldWinst > 0)) f.push(`fatbikes: de opdracht werd niet afgerond (de host kreeg geen beloning, +${he.geldWinst})`);
+  for (const n of gasten(E)) {
+    if (!eerste(E, n, 'fatbikes-j')) { f.push(`fatbikes: ${n} kreeg geen Meedoen? (geen J gestuurd)`); continue; }
+    const ge = eerste(E, n, 'fatbikes-eind');
+    if (!ge) f.push(`fatbikes: ${n} logde geen eindstand`);
+    else if (he && he.geldWinst > 0 && !(ge.geldWinst >= he.geldWinst * 0.9)) f.push(`fatbikes: ${n} zei J maar kreeg +${ge.geldWinst} in plaats van het volle bedrag (host +${he.geldWinst})`);
+  }
   return f;
 }
 

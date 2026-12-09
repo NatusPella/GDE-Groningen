@@ -507,9 +507,9 @@ const PHASES = {
       // de plek van een gast is van de gastheer: de host zet de figuur van de gast bij het startpunt (de gast loopt er zelf niet heen)
       if (CFG.role === 'host' && performance.now() - t0 < 9000) { const f = (w.coopFigures || {})[slotVan]; if (f) { f.x = spot.x + 0.8; f.y = spot.y; f.vx = 0; f.vy = 0; f.verTijd = 0; f.vastTijd = 0; } }
       if (CFG.name === wie && !verzoek && performance.now() - t0 > 6000) { key('e', 'KeyE'); verzoek = true; log('gastbijbaan-e', { wie: CFG.name, pos: [Math.round(w.player.x), Math.round(w.player.y)], spot: [Math.round(spot.x), Math.round(spot.y)], msg: (w.messages || []).slice(-2).map((m) => m.text || m) }); }
-      if (CFG.name !== wie && CFG.role !== 'host' && !jGestuurd && G && G.uitn) { key('j', 'KeyJ'); jGestuurd = true; log('gastbijbaan-j', { wie: CFG.name, uitn: G.uitn.label }); }
+      if (CFG.name !== wie && CFG.role !== 'host' && !jGestuurd && G && G.uitn) { key('j', 'KeyJ'); jGestuurd = true; log('gastbijbaan-j', { wie: CFG.name, uitn: G.uitn.label, baan: G.uitn.id || id }); }
       // #1011: de ronde afronden zoals sidejobs.js completeRound het doet (de plek van de starter is de eigenaar): wie krijgt de beloning, over het echte netwerk?
-      if (beloon && CFG.role === 'host' && !beloond && performance.now() - t0 > 28000) { beloond = true; const st = CB.staatVan(w.coopNet, slotVan); const ja = Object.entries((st && st.keuze) || {}).filter(([, v]) => v === 'ja').map(([k]) => +k); const ok = CB.bijbaanBeloning(w, id, beloon, null, 0, null, slotVan); log('gastbijbaan-beloning', { ok, ja, basis: beloon }); CB.bijbaanEind(w, 'ok', slotVan); }
+      if (beloon && CFG.role === 'host' && !beloond && performance.now() - t0 > 28000) { beloond = true; const st = CB.staatVan(w.coopNet, slotVan); const ja = Object.entries((st && st.keuze) || {}).filter(([, v]) => v === 'ja').map(([k]) => +k); const SJx = await import('./js/sidejobs.js'); const ok = SJx.rondSideJobVoorTest(slotVan, { base: beloon, text: 'Ronde klaar.' }); log('gastbijbaan-beloning', { ok, ja, basis: beloon, id }); await sleep(2500); SJx.quitSideJob(slotVan); } // F3b: de echte ronde-afhandeling (completeRound: loon per meespeler via coopBijbaanBeloning), daarna de dienst stoppen
       // #1011: hostwissel midden in de baan (route 'kamer'): de host biedt het spel aan plek 1 aan, die zegt J; de rest verbindt opnieuw bij de nieuwe host
       if (bied && CFG.role === 'host' && !wisselBod && performance.now() - t0 > bied * 1000) { wisselBod = true; const HW = await import('./js/coophostwisselnet.js'); log('overdracht-bod', { r: HW.biedOver(w, 1), rol: w.coopNet && w.coopNet.role }); }
       if (bied && CFG.name === 'gast' && !wisselJ) { const u = w.coopWisselUi; if (u && u.vraag) { wisselJ = true; key('j', 'KeyJ'); log('overdracht-j', { vraag: u.vraag.tekst }); } }
@@ -539,7 +539,7 @@ const PHASES = {
   // #1061: Fatbikes ontwijken (M08) samen, in echte vensters. De host springt naar M08 en laat de spelbot de baan lopen (de groep loopt hem samen te voet);
   // de gasten zeggen J bij "Meedoen?". Elk venster logt elke 3 s zijn eigen ontweek-regel uit het HUD (tellers per speler) en of er een opdracht loopt.
   async fatbikes({ s = 150 }) {
-    const w = W(); const t0 = performance.now(); let jGestuurd = false;
+    const w = W(); const t0 = performance.now(); let jGestuurd = false; const geld0 = w.money | 0;
     const hudRegel = () => { const m = /Ontweken: (\d+)[^\n]*?Geraakt (\d+)\/(\d+)/.exec(document.body.innerText || ''); return m ? { ontweken: +m[1], geraakt: +m[2], grens: +m[3] } : null; };
     const opdracht = () => { const m = CFG.role === 'host' ? w.mission : (w.coopMissie || w.coopHostMissie); return m ? { actief: CFG.role === 'host' ? m.phase === 'active' : !!m.actief, label: m.label || null, tekst: String(m.progressText || m.tekst || '').slice(0, 120) } : null; };
     if (CFG.role === 'host') {
@@ -555,6 +555,7 @@ const PHASES = {
       await sleep(3000);
     }
     shot('fatbikes-' + CFG.name);
+    log('fatbikes-eind', { wie: CFG.name, geldWinst: (w.money | 0) - geld0, j: jGestuurd }); // F3b: de beloning per meespeler (missions.js succeed: coopDeel)
   },
   // #1061: de penaltyserie Euroborg (#981) als punt-wedstrijd. De host staat bij de spelerspoort en drukt E (uitnodiging); de gasten zeggen J. Iedereen schiet zijn eigen vijf
   // penalty's via het debug-handvat window.__penalty op zijn eigen scherm; de host houdt de ranglijst. Gelogd: de eigen reeks (vijf beurten) en de uitslag van de host.
@@ -1983,6 +1984,31 @@ const PHASES = {
     }
     await tot(s);
   },
+  // F3b (#1474): bij de groep komen met B. De host loopt ver weg (een vrije plek op 400 m); de gast drukt B, zoals een speler die zijn
+  // vrienden kwijt is, en staat daarna bij de host. Keuring: samen_check.mjs keurGroep.
+  async qagroep({ s = 30 }) {
+    const w = W(), tot = qaKlok(), B = window.__bot;
+    if (CFG.role === 'host') {
+      const p = w.player, start = { x: p.x, y: p.y };
+      const ver = await qaVrij(p.x + 400, p.y + 60);
+      p.x = ver.x; p.y = ver.y; p.vx = 0; p.vy = 0;
+      const g0 = qaGastFig();
+      log('qa-groep-host-weg', { verplaatst: qaR(Math.hypot(p.x - start.x, p.y - start.y)), gastAfstand: g0 ? qaR(Math.hypot(g0.x - p.x, g0.y - p.y)) : null });
+      await tot(s - 6);
+      const g1 = qaGastFig();
+      if (g1) qaKijk(g1.x, g1.y); await sleep(600); shot('qa-groep-host');
+      log('qa-groep-host', { gastAfstand: g1 ? qaR(Math.hypot(g1.x - p.x, g1.y - p.y)) : null });
+    } else {
+      const msgs = qaMsgs(), me = await qaIk();
+      await tot(4);
+      const afHost = () => { const h = qaHost(); return h ? Math.hypot(h.x - me.x, h.y - me.y) : null; };
+      const voor = afHost(); let druk = 0;
+      for (let i = 0; i < 6 && performance.now() < qaT0() + (s - 8) * 1000; i++) { const d = afHost(); if (d != null && d < 30) break; if (B) await B.press('b', 120); else key('b', 'KeyB'); druk++; await sleep(3200); }
+      const h = qaHost(); if (h) qaKijk(h.x, h.y); await sleep(700); shot('qa-groep-gast');
+      log('qa-groep-gast', { voor: voor == null ? null : qaR(voor), na: afHost() == null ? null : qaR(afHost()), druk, meldingen: msgs.slice(-3) });
+    }
+    await tot(s);
+  },
   // Groepswarp (groepwarp.js): M11 (een warp of reisscène: storytravel.placeParty), M20 (landing na de sprong: warpGasten) en
   // M06 (de vluchtboot: gastenMeeAanBoord). De gastheer meet in dezelfde tik waar de gast staat, dus niet de band van 110 m.
   async qaboot(a) { return PHASES.qawarp({ ...a, alleenBoot: true }); }, // alleen M06 (de vluchtboot), vanaf het beginpunt: een warp laadt een tweede stuk wereld
@@ -2176,7 +2202,7 @@ const PHASES = {
       const g = qaGastFig(); let raak = 0; const oud = w.coopRaak;
       if (typeof oud === 'function') w.coopRaak = (...a) => { raak++; return oud(...a); };
       const auto = g ? (w.vehicles || []).filter((v) => v && !v.driver && !v.isBoat && !v.isBus && !v.isTrain && !v.isHeli && !v.isPlane && !v.isBike && !v.wrecked && !v.isPolice).sort((a, b) => Math.hypot(a.x - g.x, a.y - g.y) - Math.hypot(b.x - g.x, b.y - g.y))[0] : null;
-      if (auto) { const plek = await qaVrij(g.x + 7, g.y); auto.x = plek.x; auto.y = plek.y; auto.speed = 0; window.__qaAuto = auto; }
+      if (auto) { let plek = await qaVrij(g.x + 7, g.y); if (Math.hypot(plek.x - g.x, plek.y - g.y) > 12) plek = { x: g.x + 7, y: g.y }; auto.x = plek.x; auto.y = plek.y; auto.speed = 0; window.__qaAuto = auto; } // F3b: op 7 m (een vrije voetgangersplek lag in run 1 op 31 m: het schot ging er dan naast)
       const p = w.player; p.x = g ? g.x - 3 : p.x; p.y = g ? g.y + 3 : p.y;
       await tot(4);
       const meet = { kogels: 0, wapens: null, knop: 0, hoek: null, gastAfstand: null }; let geschoten = false;
@@ -2244,6 +2270,141 @@ const PHASES = {
       await tot(22); shot('qa-zit-gast-rijdt');
       await tot(30);
       log('qa-zit-gast-uit', { inVoertuig: !!w.coopInVoertuig });
+    }
+    await tot(s);
+  },
+  // F3b (#1474): samen rijden, elk een eigen auto in hetzelfde gebied. De host zet twee vrije auto's langs de weg, stapt in de eerste; de gast
+  // staat bij de tweede en stapt in met E (een verzoek aan de host, coopnet.js figGebruik). Daarna rijden ze tegelijk een stukje, elk op zijn eigen
+  // stick, remmen en stappen uit. Keuring: samen_check.mjs keurEigenAuto.
+  async eigenauto({ s = 44 }) {
+    const w = W(), tot = qaKlok(), B = window.__bot;
+    const rijdt = (v) => Math.round(Math.hypot(v[0], v[1]) * 10) / 10;
+    if (CFG.role === 'host') {
+      const V = await imp('vehicle'), K = await imp('sidejobkit'), p = w.player, g = qaGastFig();
+      if (!g || !B) { log('eigenauto-host', { geenGast: !g, geenBot: !B }); await tot(s); return; }
+      if (window.__startPos) { p.x = window.__startPos.x; p.y = window.__startPos.y; p.vx = 0; p.vy = 0; }
+      const model = V.TRAFFIC_MODELS().find((m) => m.name === 'sedan') || V.TRAFFIC_MODELS()[0];
+      const rp = w.map.nearestRoadPoint(p.x, p.y, 120, true);
+      const a0 = rp ? K.pointAlongRoad(rp.road, rp, 4) : { x: p.x + 3, y: p.y, angle: 0 };
+      const b0 = rp ? K.pointAlongRoad(rp.road, rp, 22) : { x: p.x + 3, y: p.y + 10, angle: 0 };
+      const maak = (q) => { const v = new V.Vehicle(q.x, q.y, q.angle || 0, model); v.parked = true; w.vehicles.push(v); return v; };
+      const A = maak(a0), Bv = maak(b0);
+      const zij = (v, d) => ({ x: v.x - Math.sin(v.angle) * d, y: v.y + Math.cos(v.angle) * d });
+      const pg = zij(Bv, 2.4); g.x = pg.x; g.y = pg.y; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0;
+      const ph = zij(A, 2.4); p.x = ph.x; p.y = ph.y; p.vx = 0; p.vy = 0;
+      await sleep(1200);
+      p.enterVehicle(A, w);
+      log('eigenauto-host', { autos: 2, weg: !!rp, hostIn: p.inVehicle === A, gastAfstandB: qaR(Math.hypot(g.x - Bv.x, g.y - Bv.y)), gastAfstandA: qaR(Math.hypot(g.x - A.x, g.y - A.y)) });
+      // wacht tot de gast zijn auto bestuurt (hooguit tot 18 s): dan pas samen rijden
+      for (let i = 0; i < 60 && !(Bv.driver === 'player' && Bv.coopBestuurder === g.slot); i++) await sleep(250);
+      const gastIn = Bv.driver === 'player' && Bv.coopBestuurder === g.slot;
+      log('eigenauto-host-ziet-gast', { gastIn, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null, bestuurt: !!g.coopBestuurt });
+      await tot(20);
+      qaKijk(Bv.x, Bv.y, 0.3); shot('eigenauto-host-voor');
+      const pa = [A.x, A.y], pb = [Bv.x, Bv.y];
+      let gastBestuurder = false, hostBestuurder = false, maxB = 0;
+      B.stick(0, -1);
+      for (let i = 0; i < 32; i++) { await sleep(100); if (Bv.driver === 'player' && Bv.coopBestuurder === g.slot) gastBestuurder = true; if (p.inVehicle === A && A.driver === 'player' && A.coopBestuurder == null) hostBestuurder = true; maxB = Math.max(maxB, Math.abs(Bv.speed || 0)); if (i === 22) { qaKijk(Bv.x, Bv.y, 0.3); shot('eigenauto-host-rijdt'); } }
+      B.stick(0, 0); B.down(' '); await sleep(2600); B.up(' ');
+      log('eigenauto-rijden', { hostM: rijdt([A.x - pa[0], A.y - pa[1]]), gastM: rijdt([Bv.x - pb[0], Bv.y - pb[1]]), gastMaxV: qaR(maxB), afstand: Math.round(Math.hypot(A.x - Bv.x, A.y - Bv.y)), gastBestuurder, hostBestuurder });
+      await tot(34);
+      p.exitVehicle(w.map, w);
+      await tot(40);
+      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null });
+    } else {
+      const msgs = qaMsgs();
+      await tot(3);
+      for (let i = 0; i < 14 && !w.coopBestuurder; i++) { if (B) await B.press('e', 150); else key('e', 'KeyE'); await sleep(900); }
+      log('eigenauto-gast-in', { bestuurder: !!w.coopBestuurder, inVoertuig: !!w.coopInVoertuig, meldingen: msgs.slice(-3) });
+      await tot(20);
+      const h0 = qaHost(), hp = h0 ? [h0.x, h0.y] : null, me = w.player, m0 = [me.x, me.y];
+      if (B) B.stick(0, -1);
+      await sleep(2300); shot('eigenauto-gast-rijdt'); await sleep(900);
+      if (B) { B.stick(0, 0); B.down(' '); } await sleep(2600); if (B) B.up(' ');
+      const h1 = qaHost();
+      log('eigenauto-gast-ziet', { hostM: hp && h1 ? rijdt([h1.x - hp[0], h1.y - hp[1]]) : null, eigenM: rijdt([me.x - m0[0], me.y - m0[1]]), hostStatus: ((w.coopPartners || []).find((q) => q.slot === 0) || {}).status || null, bestuurder: !!w.coopBestuurder });
+      if (h1) qaKijk(h1.x, h1.y, 0.3); await sleep(600); shot('eigenauto-gast-ziet-host');
+      await tot(30);
+      for (let i = 0; i < 8 && (w.coopBestuurder || w.coopInVoertuig); i++) { if (B) await B.press('e', 150); else key('e', 'KeyE'); await sleep(900); }
+      log('eigenauto-gast-uit', { bestuurder: !!w.coopBestuurder, inVoertuig: !!w.coopInVoertuig, meldingen: msgs.slice(-3) });
+    }
+    await tot(s);
+  },
+  // F3b (#1474): een bijbaan samen, de taxi. De host start de dienst bij het startpunt (E, anders de debug-start), stapt in de taxi; de gast zegt
+  // J op Meedoen? en stapt met E in als passagier. De host brengt de taxi naar de stoeprand van de klant en daarna naar het adres (de wagen
+  // wordt verplaatst, niet gereden); ophalen, afzetten en betalen doet de baan zelf (sidejob_taxi.js, completeRound). Keuring: keurSamenbaan.
+  async samenbaan({ s = 110 }) {
+    const w = W(), tot = qaKlok(), B = window.__bot;
+    if (CFG.role === 'host') {
+      const g = qaGastFig(), p = w.player;
+      for (let i = 0; i < 40 && !(window.__debug && window.__debug.sidejobs); i++) await sleep(250);
+      const SJ = window.__debug && window.__debug.sidejobs, CB = await imp('coopbijbaan');
+      const spot = SJ ? SJ.spots().find((q) => q.job && q.job.id === 'taxi') : null;
+      if (!spot) { log('samenbaan-start', { gestart: false, reden: SJ ? 'geen startpunt taxi' : 'geen debug-handvat' }); await tot(s); return; }
+      p.x = spot.x + 1.5; p.y = spot.y + 1.5; p.vx = 0; p.vy = 0;
+      if (g) { g.x = spot.x + 2.5; g.y = spot.y + 2; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0; }
+      await sleep(2500);
+      const msgs = qaMsgs(), geld0 = w.money;
+      let via = '';
+      for (let i = 0; i < 4 && !SJ.ctx(); i++) { if (B) await B.press('e', 150); else key('e', 'KeyE'); await sleep(1200); if (SJ.ctx()) via = 'E'; }
+      if (!SJ.ctx()) { SJ.start('taxi'); await sleep(1200); if (SJ.ctx()) via = 'debug'; }
+      const c = SJ.ctx();
+      log('samenbaan-start', { gestart: !!c, via, voertuig: !!(c && c.vehicle), meldingen: msgs.slice(-4) });
+      if (!c || !c.vehicle) { await tot(s); return; }
+      // een intro of regelkaart: doorklikken zoals een speler
+      for (let i = 0; i < 30 && (w.cameraOverride || w.uiPaused); i++) { if (B) { B.down(' '); await sleep(600); B.up(' '); } await sleep(400); }
+      const v = c.vehicle;
+      p.x = v.x - Math.sin(v.angle) * 2.4; p.y = v.y + Math.cos(v.angle) * 2.4; p.vx = 0; p.vy = 0;
+      if (g) { g.x = v.x + Math.sin(v.angle) * 2.4; g.y = v.y - Math.cos(v.angle) * 2.4; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0; }
+      await sleep(800);
+      p.enterVehicle(v, w);
+      // wacht op de J en de instap van de gast (hooguit 30 s)
+      for (let i = 0; i < 120 && !(g && g.inVeh === v); i++) await sleep(250);
+      const st = CB.staatVan(w.coopNet, 0);
+      const ja = Object.entries((st && st.keuze) || {}).filter(([, k]) => k === 'ja').map(([k]) => +k);
+      log('samenbaan-meedoen', { ja, keuze: st ? st.keuze : null });
+      log('samenbaan-in', { hostIn: p.inVehicle === v, gastIn: Object.values(w.coopFigures || {}).filter((f) => f && f.inVeh === v).map((f) => f.slot) });
+      qaKijk(v.x, v.y, 0.8); await sleep(500); shot('samenbaan-host-in');
+      // ophalen: de taxi aan de stoeprand van de klant, stilstaan tot de klant is ingestapt
+      const d = c.data, zet = (q) => { v.x = q.x; v.y = q.y; v.speed = 0; v.vx = 0; v.vy = 0; };
+      const rondes0 = c.round, geldVoorRit = w.money;
+      let deelBasis = null; const oudDeel = w.coopBijbaanBeloning; if (typeof oudDeel === 'function') w.coopBijbaanBeloning = (id, basis, ...rest) => { if (id === 'taxi') deelBasis = Math.floor(basis); return oudDeel(id, basis, ...rest); }; // het volle loon dat elke meespeler krijgt (completeRound deelt het)
+      let opgehaald = false;
+      if (d.from && d.from.road) {
+        for (let i = 0; i < 60 && d.phase === 'pickup'; i++) { zet(d.from.road); await sleep(250); }
+        opgehaald = d.phase === 'ride';
+      }
+      log('samenbaan-opgehaald', { opgehaald, fase: d.phase, klant: d.fare ? d.fare.who : null });
+      shot('samenbaan-host-opgehaald');
+      if (opgehaald && d.to && d.to.road) {
+        for (let i = 0; i < 60 && c.round === rondes0 && !c.ended; i++) { zet(d.to.road); await sleep(250); }
+      }
+      await sleep(1500);
+      if (typeof oudDeel === 'function') w.coopBijbaanBeloning = oudDeel;
+      log('samenbaan-rit', { opgehaald, rondes: c.round - rondes0, hostGeld: Math.round(w.money - geldVoorRit), hostGeldTotaal: Math.round(w.money - geld0), deelBasis, meldingen: msgs.slice(-4), fase: d.phase });
+      qaKijk(v.x, v.y, 0.8); await sleep(400); shot('samenbaan-host-afgezet');
+      await tot(s - 12);
+      if (SJ.ctx()) SJ.quit();
+      await sleep(1000);
+      if (p.inVehicle) p.exitVehicle(w.map, w);
+    } else {
+      const msgs = qaMsgs(), geld0 = w.money;
+      let j = false, zag = false, ingestapt = false;
+      const t0 = performance.now();
+      while (performance.now() - t0 < (s - 6) * 1000) {
+        const G = w.coopBijbaanGast;
+        if (!j && G && G.uitn) { await sleep(900); key('j', 'KeyJ'); j = true; log('samenbaan-j', { uitn: G.uitn.label || null }); }
+        if ((G && G.deelt) || (w.sideJob && w.sideJob.active && w.sideJob.id === 'taxi')) zag = true;
+        if (j && !ingestapt) {
+          const h = qaHost();
+          if (h && !w.coopInVoertuig && performance.now() - t0 > 6000) { if (B) await B.press('e', 150); else key('e', 'KeyE'); await sleep(700); }
+          if (w.coopInVoertuig) { ingestapt = true; log('samenbaan-gast-in', { inVoertuig: true, meldingen: msgs.slice(-3) }); await sleep(800); shot('samenbaan-gast-in'); }
+        }
+        await sleep(400);
+      }
+      if (!ingestapt) log('samenbaan-gast-in', { inVoertuig: !!w.coopInVoertuig, meldingen: msgs.slice(-3) });
+      log('samenbaan-gast-eind', { geldWinst: Math.round(w.money - geld0), zagBaan: zag, j, meldingen: msgs.slice(-4) });
+      shot('samenbaan-gast-eind');
     }
     await tot(s);
   },
