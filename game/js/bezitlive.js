@@ -614,9 +614,11 @@ export function dayTick(w) {
   const incF = P.difficultyFactor('income'), dI = (x) => (x > 0 ? x * incF : x);          // moeilijkheid (bezitdifficulty.js): alleen wat binnenkomt schaalt, kosten niet
   let net = dI(rep.net), bizNet = 0, tax = 0;
   const last = Math.min(day, from + MAX_CATCHUP_DAYS);                                          // net zo ver als de percelen (holdingsmodel.js), niet korter
+  const sameSeen = new Map();                                                                     // verzadiging (business.saturationFactor): de k-de winkel van hetzelfde type in dezelfde plaats, in koopvolgorde
   for (const m of myBusinesses()) {
     const x = m.row ? m.row.x : 0, y = m.row ? m.row.y : 0, district = districtOfPoint(x, y);
-    const res = BZ.settleDays(m.biz, from, last, (d) => ({ day: d, town: townOf(x, y), owned: Z.ownedCount(b), sameType: 0, event: eventHook(m.osm, EV.businessMods(m.biz, district, calOf(d)), calOf(d)) }));
+    const sk = `${m.place}|${m.biz.type}`, sameType = sameSeen.get(sk) || 0; sameSeen.set(sk, sameType + 1);
+    const res = BZ.settleDays(m.biz, from, last, (d) => ({ day: d, town: townOf(x, y), owned: Z.ownedCount(b), sameType, event: eventHook(m.osm, EV.businessMods(m.biz, district, calOf(d)), calOf(d)) }));
     BZ.storeBiz(b, res.biz); bizNet += res.sum.net; tax += res.sum.tax;
   }
   let mobNet = 0;
