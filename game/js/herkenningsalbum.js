@@ -78,5 +78,21 @@ export function melding(punt, stand) {
   const info = soortInfo(punt.soort);
   const rij = stand && Array.isArray(stand.perSoort) ? stand.perSoort.find((r) => r.soort === punt.soort) : null;
   const telling = rij ? ` ${rij.gezien} van ${rij.totaal} ${rij.meervoud} gezien.` : '';
-  return `Herkenningspunt: ${punt.naam} (${info.naam}).${telling}`;
+  const mp = albumMijlpaal(punt, stand);
+  return `Herkenningspunt: ${punt.naam} (${info.naam}).${telling}${mp ? ' ' + mp : ''}`;
+}
+
+// S12 (#1482): mijlpalen in het album. Eerst telde het alleen door ("37 van 412"); nu markeert de melding de helft en alles van
+// een soort, en elke 50 punten van het hele album. Geeft een zin of null. Puur: de stand is die NA deze ontdekking.
+export const ALBUM_STAP = 50;
+export function albumMijlpaal(punt, stand) {
+  if (!punt || !stand) return null;
+  const rij = Array.isArray(stand.perSoort) ? stand.perSoort.find((r) => r.soort === punt.soort) : null;
+  if (rij && rij.totaal >= 2) {
+    if (rij.gezien === rij.totaal) return `Alle ${rij.meervoud} van de provincie staan in je album.`;
+    if (rij.totaal >= 4 && rij.gezien === Math.ceil(rij.totaal / 2)) return `De helft van de ${rij.meervoud} staat in je album.`;
+  }
+  if (stand.totaal > 0 && stand.gezien === stand.totaal) return 'Je album is compleet: elk herkenningspunt van de provincie.';
+  if (stand.gezien > 0 && stand.gezien % ALBUM_STAP === 0) return `${stand.gezien} herkenningspunten in je album.`;
+  return null;
 }

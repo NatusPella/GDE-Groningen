@@ -266,5 +266,17 @@ const punten = uitkijkpunten(kits, MENU_PLEKKEN, STREKEN);
   ok(/Samen spelen|gast/i.test(unreleased), 'de Samen spelen-regel staat erbij');
 }
 
+// S12 (#1482): het uitkijkpunt kijkt even rond (een korte zwaai van de camera) en komt terug waar je keek; lopen breekt hem af
+{
+  const E = await import('../game/js/explorationlive.js');
+  let max = 0;
+  for (let t = 0; t <= E.PAN_S; t += 0.05) max = Math.max(max, Math.abs(E.viewpointPanYaw(2, t) - 2));
+  ok(max > 0.5, 'de camera zwaait echt rond', String(max));
+  ok(Math.abs(E.viewpointPanYaw(2, E.PAN_S) - 2) < 1e-9 && Math.abs(E.viewpointPanYaw(2, 0) - 2) < 1e-9, 'begint en eindigt waar je keek');
+  ok(/startViewpointPan\(world\)/.test(fs.readFileSync(new URL('../game/js/explorationlive.js', import.meta.url), 'utf8')), 'E bij het uitkijkpunt start de zwaai');
+  const w = { camYaw: 1 };
+  ok(E.tickViewpointPan(w, { x: 0, y: 0 }, 0.1) === false && w.camYaw === 1, 'zonder uitkijkpunt doet de zwaai niets');
+}
+
 console.log(fails ? `${fails} of ${n} verken-ontdekkingschecks failed` : `verken_ontdekking_test: ${n} checks ok (${punten.length} uitkijkpunten, ${STREKEN.length} streken)`);
 process.exit(fails ? 1 : 0);

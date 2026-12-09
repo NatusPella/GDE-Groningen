@@ -149,6 +149,7 @@ export function updateExploration(dt, world) {
   flushLoadWait();
   const p = hoofdspeler(world);
   if (!p) return;
+  tickViewpointPan(world, p, dt);
   seedFromVisits();
   checkT -= dt;
   if (checkT > 0) return;
@@ -228,6 +229,30 @@ export function tryViewpointInteract(world) {
   persist();
   announceSighting({ kind: 'viewpoint', name: point.streekNaam || areaName(point.streek), line: known ? 'Was al bekend, dit punt telt nu mee.' : 'De streek staat nu op je kaart.', key: viewpointKey(point) });
   refreshStamps(world);
+  startViewpointPan(world);
+  return true;
+}
+
+// S12 (#1482): bij het uitkijkpunt kijkt de camera een paar seconden rond (eerst gebeurde er niets in beeld). Een rustige zwaai naar
+// rechts, terug, naar links en terug naar waar je keek. Lopen of zelf de muis gebruiken breekt hem af. Per speler, op je eigen scherm.
+export const PAN_S = 5, PAN_SWEEP = Math.PI * 0.7;
+let pan = null;
+export function viewpointPanYaw(start, t, dur = PAN_S, sweep = PAN_SWEEP) {
+  const u = Math.max(0, Math.min(1, t / dur));
+  return start + (sweep / 2) * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u);
+}
+function startViewpointPan(world) {
+  const p = hoofdspeler(world);
+  const start = Number.isFinite(world.camYaw) ? world.camYaw : p && Number.isFinite(p.angle) ? p.angle : 0;
+  pan = { t: 0, start, x: p ? p.x : 0, y: p ? p.y : 0 };
+}
+export function tickViewpointPan(world, p, dt) {
+  if (!pan) return false;
+  const input = world.input;
+  const weg = Math.hypot(p.x - pan.x, p.y - pan.y) > 0.6 || p.inVehicle || (input && input.lookActive && input.lookActive() && input.mouse && Math.abs(input.mouse.dx) > 0);
+  pan.t += dt;
+  if (weg || pan.t >= PAN_S) { if (!weg) world.camYaw = pan.start; pan = null; return false; }
+  world.camYaw = viewpointPanYaw(pan.start, pan.t);
   return true;
 }
 

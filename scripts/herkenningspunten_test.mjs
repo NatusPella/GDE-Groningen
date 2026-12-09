@@ -143,6 +143,18 @@ t('#820: de uitleg staat in docs en in de docs-index', () => {
   assert.match(lees('docs/README.md'), /HERKENNINGSPUNTEN\.md/);
 });
 
+t('S12: album-mijlpalen bij de helft en alles van een soort en elke 50 punten', () => {
+  const punten = [1, 2, 3, 4].map((i) => ({ id: 'm' + i, soort: 'mill', naam: 'Molen ' + i, x: i, y: 0 })).concat([{ id: 'k1', soort: 'church', naam: 'Kerk', x: 9, y: 9 }]);
+  const helft = A.albumStand(punten, ['m1', 'm2']);
+  assert.match(A.melding(punten[1], helft), /De helft van de molens staat in je album/);
+  assert.equal(A.albumMijlpaal(punten[0], A.albumStand(punten, ['m1'])), null);
+  assert.match(A.melding(punten[3], A.albumStand(punten, ['m1', 'm2', 'm3', 'm4'])), /Alle molens van de provincie/);
+  assert.match(A.albumMijlpaal(punten[4], A.albumStand(punten, ['m1', 'm2', 'm3', 'm4', 'k1'])), /compleet/);
+  const veel = HERKENNINGSPUNTEN.slice(0, A.ALBUM_STAP);
+  const st = A.albumStand(HERKENNINGSPUNTEN, veel.map((p) => p.id));
+  const zin = A.albumMijlpaal({ soort: 'onbekend' }, st);
+  assert.match(zin || '', /50 herkenningspunten/);
+});
 await keten;
 console.log(`herkenningspunten_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
