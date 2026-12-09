@@ -324,6 +324,19 @@ function nearestSpot(w) {
   return best;
 }
 
+// Een bord binnen bereik terwijl je in een voertuig zit (#1481): de bijbaan start te voet, dus dan zeggen we dat, in plaats van stilte
+// (de bot stond 8 minuten op een scooter bij het bord van de verhuizing en er gebeurde niets).
+function spotFromVehicle(w) {
+  const p = hoofdspeler(w);
+  if (w.pigeonMode || !p.inVehicle) return null;
+  let best = null, bd = USE_RADIUS + 6; // een auto of busje komt niet dichter bij een bord op de stoep
+  for (const s of spots) {
+    const d = dist(s.x, s.y, p.x, p.y);
+    if (d < bd) { bd = d; best = s; }
+  }
+  return best;
+}
+
 function makeCtx(job, spot, owner = 0, cw = null) {
   const w = cw || world;
   const c = {
@@ -869,7 +882,10 @@ export function sideJobPrompt(w) {
   // missiestart.js: tijdens een actieve missie geen bijbaanprompt in de wereld (het bord stond midden op de stuntplek van M01)
   if (!bijbaanPromptToegestaan(w.mission)) return null;
   const s = nearestSpot(w);
-  if (!s) return null;
+  if (!s) {
+    const sv = spotFromVehicle(w);
+    return sv ? { id: 'sj-' + sv.job.id, x: sv.x, y: sv.y, h: 2.75, key: 'E', label: `${sv.job.kicker || 'Bijbaantje'}: ${sv.job.name}`, sub: 'Stap eerst uit en druk dan {E} bij het bord', ring: true, dim: true } : null;
+  }
   const why = blockReason(w) || gateReason(s.job);
   if (why && voertuigBinnenBereik(w)) return null; // dan wint het instappen (trySideJobInteract)
   const lvl = jobLevel(s.job.id);
