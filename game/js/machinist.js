@@ -146,7 +146,7 @@ const STORING_MSG = {
 
 // De deuren openen of sluiten: met O van de machinist of met de deurvlag van de conducteur (#492).
 function deuren(world, t) {
-  if (!svc || svc.finished) world.addMessage('De deuren gaan open bij een halte in een dienst: druk eerst G', 2.5);
+  if (!svc || svc.finished) world.addMessage('De deuren gaan open bij een halte in een dienst: druk eerst {G}', 2.5);
   else {
     const r = pressDoors(svc, { time: world.time, v: t.v });
     world.addMessage(r.msg, 2);
@@ -238,7 +238,7 @@ export function updateMachinist(dt, world, t, cab) {
       const dm = dienstMedaille({ gemiddelde: r.score, halten: r.stops, opTijd: r.punct, veilig: r.veilig, fouten: r.faults }, svc.mode);
       r.dienstMedaille = dm.naam;
       const betaald = dienstBeloning(world, pay, pay > 0 ? Math.round(r.made * 4 + r.medal * 8) : 0); // samen spelen (#365), loopbaan (#381), elk crewlid (#492)
-      t.service = false; // de dienst is klaar: een gast mag weer instappen (#492)
+      t.service = false; if (t.crew) t.crew.service = false; // de dienst is klaar: een gast mag weer instappen (#492); ook de crew, anders weigert board() hem voor altijd
       svc.pay = betaald;
       if (betaald > 0) world.addMessage(`Dienst betaald: €${betaald}${r.reizigers ? `, met ${r.reizigers} reizigers` : ''} · ${dm.naam}`, 3);
       else if (dm.index > 0) world.addMessage(`${dm.naam}: ${dm.tekst}`, 3);

@@ -329,6 +329,17 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   ok(gw.money === loon, 'de zesde controle betaalt niet nog eens');
   ok(gw.trainControle.n === 0, 'binnen de rust begint de volgende ronde niet');
   ok(gb.some((m) => m.tekst === C.TREIN_TEKST.rust), 'met de melding van de rust');
+  // kwaliteitsronde 0.70: naar een andere wagen lopen omzeilt de rust niet (de ronde hoort bij de trein, niet bij de wagen)
+  if (gt.cars.length > 1 && L.trainLayout(cfg)[1]) {
+    const pax1 = L.passengers(L.trainLayout(cfg)[1], C.reizigerSeed(gt, 1)).seated;
+    if (pax1.length) {
+      gw.trainWalk.car = 1; gw.trainWalk.lx = pax1[0].x; gw.trainWalk.lz = pax1[0].z;
+      gw.input.pressed.add('e');
+      C.gastTreinTik(gw, 1 / 60);
+      ok(gw.money === loon && gw.trainControle.n === 0, 'een andere wagen begint geen nieuwe ronde binnen de rust');
+      gw.trainWalk.car = 0; gw.trainWalk.lx = pax[5].x; gw.trainWalk.lz = pax[5].z;
+    }
+  }
   gw.time = TC.CONTROLE_RUST_S + 1;
   gw.input.pressed.add('e');
   C.gastTreinTik(gw, 1 / 60);
