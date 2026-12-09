@@ -55,5 +55,28 @@ t('stil telt per beeld af: gaat de gast uit de activiteit of stopt het spel, dan
     assert.match(body.split('\n')[1], /gastZonderOpeningWacht\(\)/);
   });
 }
+// #1464: een gast verkent op zijn eigen scherm (kaart, wijken, landmarks, album); zijn checkpoint bewaart het.
+{
+  const fs = await import('node:fs');
+  const lees = (p) => fs.readFileSync(new URL('../game/js/' + p, import.meta.url), 'utf8');
+  const gast = lees('coopgastlokaal.js'), tracker = lees('achievementtracker.js');
+  t('#1464: de gastlus roept updateVerkenningGast aan, naast updateExploration en na de menu-return', () => {
+    const body = gast.slice(gast.indexOf('export function updateGastLokaal'));
+    const i = body.indexOf('updateVerkenningGast(dt, world)'), j = body.indexOf('updateExploration(dt, world)'), menu = body.indexOf('isShopOpen()');
+    assert.ok(i > 0 && j > 0 && i > menu, 'de aanroep staat in de lus, niet in een menu');
+  });
+  t('#1464: updateVerkenningGast draait het bezoek (kaart), de verkenstatistiek en de plekken (wijken, landmarks, album)', () => {
+    const m = tracker.match(/export function updateVerkenningGast\([^)]*\) \{[\s\S]*?\n\}/);
+    assert.ok(m, 'export ontbreekt');
+    for (const aanroep of ['trackBezoek(dt, w)', 'syncGebiedStats(dt, w)', 'trackWorld(dt, w, p, p.inVehicle)']) assert.ok(m[0].includes(aanroep), aanroep);
+    assert.ok(!/updateEierballen/.test(m[0]), 'de eierballen horen bij de save van wie het spel opende');
+  });
+  const { GAST_VELDEN, applyGuestChanges } = await import('../game/js/coopsave.js');
+  t('#1464: de checkpoint van een gast bewaart wat hij verkende', () => {
+    for (const k of ['wijken', 'visitedLandmarks', 'prestaties']) assert.ok(GAST_VELDEN.includes(k), k);
+    const uit = applyGuestChanges({ money: 5, wijken: ['Oud'] }, { money: 5, wijken: ['Oud', 'Nieuw'], visitedLandmarks: ['Martinitoren'] });
+    assert.deepEqual(uit.wijken, ['Oud', 'Nieuw']); assert.deepEqual(uit.visitedLandmarks, ['Martinitoren']);
+  });
+}
 console.log(`coopgastlokaal_test: ${n}/${n} ok`);
 process.exit(0);

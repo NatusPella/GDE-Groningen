@@ -65,7 +65,8 @@ export function clearSession(storage) { ipGeheugen = ''; try { storage.removeIte
 // Wat een gast in de wereld van de host zelf doet (winkelen, eten, #291) verandert zijn eigen geld en spullen; die velden
 // komen in zijn eigen save, de rest van die save (verhaal, plek, personage, missies) blijft zoals hij was.
 // Uitzondering (#566): `shops.hero` is de heldenauto van de gastheer in diens wereld; die schade blijft van de gastheer.
-export const GAST_VELDEN = ['money', 'health', 'armor', 'weapon', 'ammo', 'stats', 'shops', 'meubels', 'financien', 'prestaties'];
+// #1464: ook wat hij verkende (de wijken en landmarks; het album zit in prestaties), anders was dat weg na een sessie die hij afsloot.
+export const GAST_VELDEN = ['money', 'health', 'armor', 'weapon', 'ammo', 'stats', 'shops', 'meubels', 'financien', 'prestaties', 'wijken', 'visitedLandmarks'];
 // data = de save in de slot, mine = de toestand van de gast nu (savegame.js serialize), earned = verdiend in deze sessie,
 // ids = de gebeurtenis-ids die hij in deze sessie kreeg (coopbeloning.js): ze gaan mee zijn eigen save in (#429).
 // Geeft de nieuwe save, of null als er niets te bewaren is. Het geld blijft een geheel getal en nooit negatief.

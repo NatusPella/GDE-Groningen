@@ -20,6 +20,7 @@ import { wedGastTik, wedGastE, wedGastBaanTik } from './multiplayerwedstrijd.js'
 import { bijbaanGastE } from './coopbijbaan.js';
 import { missieGastE } from './coopglue.js';
 import { updateExploration, tryViewpointInteract } from './explorationlive.js';
+import { updateVerkenningGast } from './achievementtracker.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
@@ -65,6 +66,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
   if (!input || world.paused || isShopOpen()) { world.coopAanvalKnop = false; world.coopZichtKnop = false; world.scoped = false; return false; } // geen aanval vanuit een menu of winkel
   updateExploration(dt, world); // #825: een gast ontdekt op zijn eigen scherm, in zijn eigen profiel
+  try { updateVerkenningGast(dt, world); } catch (e) { /* verkennen is bijzaak: de rest van de gastlus moet doorlopen */ } // #1464: kaart, wijken, album
   const n0 = world.coopNet;
   gastWapenTik(world, dt, (ev) => { try { if (n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) n0.session.sendEvent(ev); } catch (e) { /* de verbinding is er even niet */ } }); // je wapen en je aanvalsknop (#434)
   // de muis draait de camera (player.js doet dat niet voor een gast, #388); niet tijdens een filmpje met een eigen camera
