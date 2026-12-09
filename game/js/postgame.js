@@ -27,7 +27,7 @@ import { SKUTSJE } from './pg_skutsje.js';
 import { FJORD, fjordSave, applyFjordSave, fjordUpgradeOffers, fjordPassief } from './pg_foodtruck.js';
 import { KOE } from './pg_koe.js';
 import { setPostgameHost } from './pghost.js';
-import { PG_PRIZE, FJORD_DAY_HOUR } from './economy.js';
+import { FJORD_DAY_HOUR, revanchePrize } from './economy.js';
 import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
 import { findParkingSpot } from './ownedvehicles.js';
 import { Vehicle } from './vehicle.js';
@@ -40,6 +40,7 @@ import { vakVanUitdaging } from './loopbaan.js';
 import { hoofdspeler } from './players.js';
 import { FAREWELL } from './beppe_texts.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { noteMoney } from './finance.js';
 
 // The post-game: once the story's ending card has played (story.js, read
 // only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels
@@ -65,7 +66,6 @@ import { escapeHtml as esc } from './htmlescape.js';
 export const CHALLENGES = [BRUGGEN, FIERLJEP, SKUTSJE, FJORD, KOE];
 const BY_ID = new Map(CHALLENGES.map((d) => [d.id, d]));
 setPostgameHost({ finish, say, jelle, setTarget, isPostgameOpen, esc, startWedstrijd });
-const PRIZE = PG_PRIZE;
 const SAY_GAP = 9;
 
 let world = null;
@@ -80,7 +80,8 @@ let sub = null;
 let beam = null;
 
 function freshState() {
-  return { v: 1, invited: false, seen: [], cleared: [], fjord: null, revealed: false, guideOff: false, guideHinted: false };
+  // betaald: per uitdaging de hoogste medailletrede waarvoor deze save al prijzengeld kreeg (#1469)
+  return { v: 1, invited: false, seen: [], cleared: [], betaald: {}, fjord: null, revealed: false, guideOff: false, guideHinted: false };
 }
 
 export function isPostgameOpen() {
@@ -364,7 +365,11 @@ function finish(r, res) {
   let rec = null;
   if (res.value != null && !res.aborted) rec = recordChallengeResult(w, def.id, { value: res.value, medal: res.medal | 0, lower: !!res.lower });
   const medal = res.medal | 0;
-  const prizeBase = res.reward != null ? res.reward : PRIZE[medal];
+  // #1469: een revanche betaalt elke medailletrede één keer en alleen bij winst; herhalen en verliezen van Jelle leveren niets op.
+  // Een dienst met een eigen opbrengst (de Fjord: res.reward) rekent zelf.
+  const paid = state.betaald[def.id] | 0;
+  const prizeBase = res.reward != null ? res.reward : res.aborted ? 0 : revanchePrize(medal, paid, !!res.success);
+  if (res.reward == null && !res.aborted && res.success && medal > paid) state.betaald[def.id] = medal;
   const prize = loopbaanVerdien(w, vakVanUitdaging(def.id), prizeBase > 0 ? prizeBase : 0, res.aborted ? {} : { xp: 10 + medal * 4, n: 1, uniek: def.id }); // samen spelen (#365), loopbaan (#381)
   if (!res.aborted) {
     if (res.success || medal > 0) {
@@ -376,6 +381,8 @@ function finish(r, res) {
     const stats = [...(res.stats || [])];
     if (medal) stats.push(['Medaille', MEDALS[medal]]);
     if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
+    // #1469: zeg waarom er geen geld bij zit (de trede is al betaald, of Jelle won), zodat €0 geen fout lijkt
+    if (res.reward == null && !(prize > 0)) stats.push(['Prijzengeld', res.success ? 'deze medaille had je al' : 'alleen bij winst']);
     showBanner({
       kind: res.success ? 'pass' : 'fail', title: res.title || (res.success ? 'UITDAGING GEWONNEN' : def.jelle ? 'JELLE WINT' : 'DIENST VOORBIJ'),
       reason: res.reason || '', reward: prize, stats,
@@ -575,6 +582,7 @@ function dayWage(w) {
   if (!ownTruck(w)) return; // zonder wagen in de wereld geen omzet
   const pay = fjordPassief(fjordSave().upgrades, { open: true });
   if (pay <= 0) return;
+  noteMoney('Bezit'); // S1 (#1475): de dagomzet van de Fjord staat in het kasboek bij Bezit, niet bij Overig
   w.money += pay;
   if (w.phoneNotifications) w.phoneNotifications.push({ from: 'snackwagen', app: 'geld', text: `Goeiemorgen! Gisteren lekker gedraaid: ${euro(pay)} dagomzet op de rekening.`, duration: 6, say: SMS_SAY.fjordPay.lines[0] });
 }
@@ -884,6 +892,10 @@ export function applyPostgameSave(d) {
     state.guideHinted = !!d.guideHinted;
     // older saves kept no list: the prestaties (all saves) stand in
     state.cleared = Array.isArray(d.cleared) ? d.cleared.filter((id) => BY_ID.has(id)) : CHALLENGES.filter((c) => isUnlocked(`${c.id}_klaar`)).map((c) => c.id);
+    // #1469: een save van vóór dit veld heeft voor elke gehaalde uitdaging al minstens zijn beste medaille uitbetaald gekregen
+    state.betaald = {};
+    if (d.betaald && typeof d.betaald === 'object') { for (const id of Object.keys(d.betaald)) if (BY_ID.has(id)) state.betaald[id] = Math.max(0, Math.min(3, d.betaald[id] | 0)); }
+    else for (const id of state.cleared) state.betaald[id] = medalOf(id);
   }
   applyFjordSave(d && d.fjord);
   if (run) stopRun();

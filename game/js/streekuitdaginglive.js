@@ -8,6 +8,7 @@ import { recordChallengeResult } from './achievements.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
 import { STREEKUITDAGING, startBij, doelBij, checkpoints, medailleVoor } from './streekuitdaging.js';
+import { HOGELAND_PRIZE } from './economy.js';
 
 let run = null;
 
@@ -39,8 +40,9 @@ export function updateStreekuitdaging(world, dt) {
   if (run.index >= checkpoints().length) {
     const medal = medailleVoor(run.t);
     recordChallengeResult(world, STREEKUITDAGING.id, { value: Math.round(run.t), medal, lower: true });
-    loopbaanVerdien(world, vakVanUitdaging(STREEKUITDAGING.id), STREEKUITDAGING.beloning, { n: 1, uniek: STREEKUITDAGING.id });
-    world.addMessage(`Hogelandrit klaar in ${Math.round(run.t)} s · ${medal ? ['', 'brons', 'zilver', 'goud'][medal] : 'geen medaille'} · +€${STREEKUITDAGING.beloning}`, 5, { kind: 'prestatie' });
+    // S1 (#1475): alleen een medaille betaalt (€100/150/200); een rit zonder medaille, hoe traag ook, betaalde altijd €200
+    const geld = loopbaanVerdien(world, vakVanUitdaging(STREEKUITDAGING.id), HOGELAND_PRIZE[medal] || 0, { n: 1, uniek: STREEKUITDAGING.id });
+    world.addMessage(`Hogelandrit klaar in ${Math.round(run.t)} s · ${medal ? ['', 'brons', 'zilver', 'goud'][medal] + ` · +€${geld}` : 'geen medaille, geen prijzengeld'}`, 5, { kind: 'prestatie' });
     run = null;
     return;
   }
