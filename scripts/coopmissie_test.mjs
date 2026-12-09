@@ -342,7 +342,7 @@ t('een gast die bij een andere groep hoort, ziet de stappen van deze opdracht ni
   gw.coopHostMissie = { actief: true, id: KLUIS.id, label: 'Kluisklus', index: 4, stap: 'Kluis open', lateInstap: true };
   gw.coopMissie = { ...gw.coopHostMissie };
   hw.mission.progressText = 'Rij naar de kerk'; step(1);
-  assert.equal(gw.coopMissie.stap, 'Kluis open', 'zijn eigen stap blijft staan');
+  assert.equal(gw.coopMissie.stap, 'Kluis open', 'de eigen stap blijft staan');
   assert.equal(gw.coopHostMissie.id, KLUIS.id, 'de opdracht van de andere groep wordt geen eigen opdracht');
   assert.equal(gw.coopMissieAnder[LOKET.id].stap, 'Rij naar de kerk', 'de andere groep wordt apart onthouden');
   assert.equal(gw.messages.filter((m) => /Rij naar de kerk/.test(m)).length, 0, 'en levert geen melding op');

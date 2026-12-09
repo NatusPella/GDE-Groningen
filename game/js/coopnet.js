@@ -956,7 +956,8 @@ function tweedeKans(world, n, huidig) {
   const vorige = n.missie;
   if (!vorige || !huidig || vorige.stap === huidig.stap || huidig.lateInstap === false) return;
   for (const u of meedoenTweedeKans(n.meedoen)) {
-    n.hub.announce({ k: 'meedoen', label: String(huidig.label || '').slice(0, 80), verplicht: false, sec: u.sec, ...(n.meedoen.stap ? { stap: n.meedoen.stap } : null), ...(n.meedoen.opdracht ? { id: n.meedoen.opdracht } : null) }, u.slot);
+    // tweede: dezelfde vraag nog een keer; een gast die intussen bij een andere groep hoort, laat hem liggen (#452)
+    n.hub.announce({ k: 'meedoen', label: String(huidig.label || '').slice(0, 80), verplicht: false, sec: u.sec, tweede: true, ...(n.meedoen.stap ? { stap: n.meedoen.stap } : null), ...(n.meedoen.opdracht ? { id: n.meedoen.opdracht } : null) }, u.slot);
   }
 }
 // Een gast die laat aansluit terwijl een opdracht loopt krijgt dezelfde uitnodiging als wie erbij was, na de melding wat er speelt (#429).
@@ -1452,6 +1453,9 @@ export function handleEvent(world, body, van = 0) {
     }
     case 'meedoen': { // de gastheer begint een opdracht: wil je meedoen? (#429)
       if (!n || n.role !== 'client') return false;
+      // De tweede kans bij een volgende stap (#1474) herhaalt een vraag die al eerder kwam. Hoort deze gast intussen bij een
+      // andere groep, dan trekt die herhaling hem niet terug: zijn eigen stap en doelen blijven staan (#452).
+      if (body.tweede && typeof body.id === 'string' && world.coopGroep && world.coopGroep.id && world.coopGroep.id !== body.id) return false;
       const u = maakUitnodiging(body, geldigeStap(body.stap) ? gastVerhaalStatus(world, body.stap) : null); if (!u) return false;
       // Deze opdracht is vanaf nu de groep van deze gast; een keuze bij een andere groep verandert daarmee niet (#452).
       if (typeof body.id === 'string' && body.id) {
