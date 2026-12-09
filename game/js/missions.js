@@ -77,7 +77,7 @@ import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RE
 import { markChaser, roleOfModelName } from './chaserlook.js';
 import { startConvoy, spawnLimo, updateConvoy, convoyStatus, disposeConvoy } from './convoy.js';
 import { enterChoice, updateChoice, closeChoice } from './stagechoice.js';
-import { enterRit, updateRit } from './stagerit.js';
+import { enterRit, updateRit, leaveRit } from './stagerit.js';
 import { enterTiming, updateTiming, closeTiming, timingTag } from './stagetiming.js';
 import { qteStandVan, bakeRegels } from './qte.js'; // #962: de quicktime-stand van deze speler
 import { buildWaitDressing, updateWaitDressing, disposeWaitDressing, tickWaitFigure } from './wachtprops.js';
@@ -3672,8 +3672,8 @@ function updateStages(dt, world, def) {
       break;
     case 'rit': {
       const r = updateRit(dt, world, st, S, hint);
-      if (r === 'done') nextStage(world, def);
-      else if (r && r.fail) fail(world, def, r.fail);
+      if (r === 'done') { leaveRit(world, S); nextStage(world, def); }
+      else if (r && r.fail) { leaveRit(world, S); fail(world, def, r.fail); }
       break;
     }
     case 'timing': {
@@ -3925,6 +3925,7 @@ export const missionDebug = {
       if (cur && cur.kind === 'fuse') { closeFuse(); camerasOff(); }
       if (cur && cur.kind === 'boatchase' && chainState().stage && chainState().stage.boat) chainState().stage.boat.speed = 0;
       if (cur && cur.kind === 'heli' && isHeliRunActive()) abortHeliRun();
+      if (cur && cur.kind === 'rit') leaveRit(world, chainState().stage);
       if (chainState().phase !== 'active') { syncPub(world); return true; }
       if (chainState().stage && def.stages[chainState().stageIndex] && def.stages[chainState().stageIndex].kind === 'pigeon' && world.pigeonMode) stopPigeonMode(world);
       if (world.wanted) { world.wanted = 0; world.wantedDecayTimer = 0; }
