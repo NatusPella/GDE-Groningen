@@ -142,13 +142,13 @@ t('wapenTick: de gast op plek 1, een slag met uithalen landt later, in een voert
   W.zetWapenHaken({ aanval: null, landing: null });
 });
 
-t('handleEvent: wapen komt alleen bij de host van een gast; schade komt alleen bij een gast en laat hem niet omvallen', () => {
+t('handleEvent: wapen komt alleen bij de host van een gast; schade komt alleen bij een gast; op 0 gaat hij neer (S13)', () => {
   const w = hostWereld({ coopNet: { role: 'host' } });
   assert.equal(N.handleEvent(w, { k: 'wapen', w: 'uzi', n: 20 }, 2), true); assert.equal(W.wapens(w)[2].w, 'uzi');
   assert.equal(N.handleEvent(w, { k: 'wapen', w: 'uzi', n: 20 }, 0), false, 'van de host zelf telt niet');
   const g = { coopNet: { role: 'client' }, health: 30, armor: 5 };
   assert.equal(N.handleEvent(g, { k: 'schade', n: 7 }, 0), true); assert.equal(g.armor, 0); assert.equal(g.health, 28);
-  N.handleEvent(g, { k: 'schade', n: 500 }, 0); assert.equal(g.health, 1, 'je valt er niet door om: je blijft op 1');
+  N.handleEvent(g, { k: 'schade', n: 500 }, 0); assert.equal(g.health, 0, 'op 0 ga je neer (S13): niet meer blijven staan op 1'); assert.ok(g.coopNeer, 'de gast ligt en meldt het de host (coopgastneer.js)');
   assert.equal(N.handleEvent({ coopNet: { role: 'host' }, health: 50 }, { k: 'schade', n: 7 }, 1), false);
   assert.equal(N.handleEvent(g, { k: 'schade', n: 'veel' }, 0), false);
 });
