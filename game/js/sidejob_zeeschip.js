@@ -2,11 +2,11 @@
 // Twee bijbanen (één per haven) op het sidejob-contract van sidejobs.js: de speler stapt
 // aan boord van een kustvaarder, vaart de haven uit naar de boei, keert en legt weer aan.
 // De punten en het loon gaan via sidejobs.js naar het vak Water (loopbaan.js).
-// Samen spelen: dit is een baan van wie het spel opende (de wereld); een gast ziet het
-// doel en de voortgang via coopbijbaan.js en doet niet zelf mee (geen regel in
-// BIJBAAN_REGELS), met de gewone melding dat deze baan alleen in je eigen spel is.
+// Samen spelen (kwaliteitsronde 0.70 S4b, #1481): een meespeler gaat aan boord als bemanning (BIJBAAN_REGELS.zeeschipwad
+// en zeeschipeems): op weg naar de boei is hij uitkijk, terug bij de kade bootsman (zeeschipvaart.js bemanningHelpt). Hij krijgt
+// het volle loon van elke ronde; wie wegvalt houdt wat hij al kreeg. De kapitein aan het roer vaart.
 
-import { HAVENS, maakVaart, stapVaart, uitslagVan, doelVan, voortgangTekst } from './zeeschipvaart.js';
+import { HAVENS, maakVaart, stapVaart, uitslagVan, doelVan, voortgangTekst, bemanningWaarom, bemanningHelpt } from './zeeschipvaart.js';
 import { spawnJobBoat, vehicleSpeed } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { isInWater, pointInPolygon } from './util.js';
@@ -101,11 +101,25 @@ function maak(haven) {
       const s = c.data.vaart;
       if (!s) return {};
       const d = doelVan(s);
+      const v = c.vehicle;
       return {
         marker: { x: d.x, y: d.y },
         progress: voortgangTekst(s),
         goal: { label: d.label, desc: 'Vaar rustig: in de haven geldt een lage limiet.' },
+        // samen spelen: E van de bemanning aan boord gaat naar de baan zolang er nu iets te doen is (coopbijbaan.js bijbaanGastE)
+        help: !!v && bemanningWaarom(s, { x: v.x, y: v.y, speed: vehicleSpeed(v) }) == null,
       };
+    },
+
+    // Samen spelen (S4b): de uitkijk bij de boei en de bootsman bij de kade, alleen aan boord (binnen het schip).
+    helperActie(c, h) {
+      const s = c.data.vaart, v = c.vehicle;
+      if (!s || !v || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+      if (Math.hypot(h.x - v.x, h.y - v.y) > (v.model && v.model.len ? v.model.len / 2 + 4 : 25)) return false;
+      const r = bemanningHelpt(s, { x: v.x, y: v.y, speed: vehicleSpeed(v) });
+      if (r.tekst) c.msg(r.tekst, r.ok ? 2.8 : 1.8);
+      if (r.tekst && h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, r.tekst);
+      return r.ok;
     },
 
     timeout: () => 'de loodsploeg staat niet langer te wachten',

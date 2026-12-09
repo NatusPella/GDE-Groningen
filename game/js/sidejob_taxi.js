@@ -13,6 +13,7 @@ import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js
 import { taxiHudModel, ritPop, UITLEG_ID, afzettenKlaar, AFSTAP_M } from './taxistatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
+import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 
 const TAXI_MODEL = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 33, accel: 9, brake: 24, turnRate: 2.6, color: '#1b1c1f' };
 const SHOW_R = 90;
@@ -84,7 +85,7 @@ const FARES = [
 
 function roofSign() {
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.17, 0.28), new THREE.MeshBasicMaterial({ color: 0xf0c020 }));
-  m.position.set(-0.25, 1.55, 0);
+  m.position.set(TAXIBORD.voor, TAXIBORD.hoogte, 0);
   return m;
 }
 
@@ -132,6 +133,7 @@ export default {
     const at = pointAlongRoad(rp.road, rp, 10);
     const v = spawnJobVehicle(c.world, at.x, at.y, { model: TAXI_MODEL });
     if (!v) return 'Geen taxi beschikbaar';
+    taxiAan(c); // het dakbord ook bij de gasten van Samen spelen (taxibord.js, S4b)
     c.vehicle = v;
     c.data.lastFare = null;
     return true;
@@ -266,6 +268,7 @@ export default {
 
   stop(c) {
     const d = c.data;
+    taxiUit(c);
     if (d.ped) freePed(d.ped);
     if (!c.owner) simHudTik(0, null);
     if (d.kolom) { c.removeMesh(d.kolom); d.kolom = null; }

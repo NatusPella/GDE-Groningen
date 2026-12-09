@@ -20,6 +20,7 @@ import { buildHayWagon, setWagonBales, buildFallenBale, buildChurnGroup, buildSo
 import { buildingStops, farmChain, nearestOfType, FARM_TYPES, SCHOOL_TYPES, FACTORY_TYPES, hitchOf, pullTrailer, trailerBehind, baleDrop, towStop } from './ridespots.js';
 import { animatePersonWalk } from './models3d_people.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 
 const grond = (map, x, y) => { try { return (map.groundHeightAt && map.groundHeightAt(x, y, 0)) || 0; } catch (e) { return 0; } };
 function zet(c, mesh, x, y, hoek = 0, z = 0) {
@@ -43,8 +44,8 @@ function verwijderMeshes(c, lijst) {
 
 // ------------------------------------------------------------------------------------------ fietssoep
 function taxiBord() {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.17, 0.28), new THREE.MeshBasicMaterial({ color: 0xf2b705 }));
-  m.position.set(-0.25, 1.55, 0);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.17, 0.28), new THREE.MeshBasicMaterial({ color: TAXIBORD.kleur }));
+  m.position.set(TAXIBORD.voor, TAXIBORD.hoogte, 0);
   return m;
 }
 function soepPan() {
@@ -97,6 +98,7 @@ const taxinacht = {
     const s = stoep(c, d.doelen[0]);
     d.klant = c.track(spawnPed(c.world, s.x, s.y, s.hoek, { bag: true }));
     d.klantStoep = s;
+    taxiAan(c); // het dakbord ook bij de gasten (taxibord.js, S4b); ritUit meldt hem af
   },
   gebeurtenis(c, d, e) {
     if (e.type === 'ingestapt') { if (d.klant) removePed(c.world, d.klant); d.klant = null; }
@@ -338,6 +340,7 @@ export const RIT_WERELD = { fietssoep, taxinacht, balenrit, berging, schoolrit, 
 export function ritAan(c) { lopend.add(c); }
 export function ritUit(c) {
   lopend.delete(c);
+  taxiUit(c);
   const d = c.data || {};
   const W = RIT_WERELD[c.job && c.job.id];
   if (W && W.stop) { try { W.stop(c, d); } catch (e) { /* tidy-up only */ } }

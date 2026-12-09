@@ -513,7 +513,8 @@ function completeRound(c, res = {}) {
   // samen spelen: een baan met samen-regels (coopbijbaan.js) betaalt elke meespeler het volle bedrag (#452); een andere baan deelt zoals eerst (#365).
   // De gast verdient volgens zijn eigen niveau (#381): hij krijgt de basis en past zijn eigen loonfactor toe. De groepsbonus zit in de basis.
   const deelBasis = metGroepsbonus(basisFor(c, base) + tip, aantal);
-  const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner) : false;
+  // res.coopSlots (bus en lijn): wie echt aan boord zat; een regel met betaaltZelf betaalt alleen die meespelers (S4b, #1481)
+  const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner, Array.isArray(res.coopSlots) ? res.coopSlots : null) : false;
   if (!gedeeld && host && world.coopDeel) world.coopDeel(total, Array.isArray(res.coopSlots) ? { ...loopbaanDeel(vak, deelBasis, xp), slots: res.coopSlots } : loopbaanDeel(vak, deelBasis, xp));
   if (hostMee) loopbaanTel(world, vak, { n: 1, xp, uniek: c.job.id });
   c.earned += total;

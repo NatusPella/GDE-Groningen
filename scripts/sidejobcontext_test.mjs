@@ -137,7 +137,7 @@ t('coopbijbaan.js: n.bijbanen per eigenaar, n.bijbaan als alias, een eigen doel 
   assert.match(b, /if \(s === 0\) n\.bijbaan = n\.bijbanen\[0\];/, 'de host blijft de alias');
   assert.match(b, /export function staatVan\(n, owner = 0\)/);
   assert.match(b, /export function bijbaanStart\(world, id, label, starter = null, owner = null\)/);
-  assert.match(b, /export function bijbaanBeloning\(world, id, basis, vak = null, xp = 0, ronde = null, owner = 0\)/);
+  assert.match(b, /export function bijbaanBeloning\(world, id, basis, vak = null, xp = 0, ronde = null, owner = 0, slots = null\)/);
   assert.match(b, /export function bijbaanEind\(world, kind = 'ok', owner = 0\)/);
   assert.match(b, /const e = eindEvent\(kind, st\.owner \| 0\);[\s\S]*if \(!owner\) for \(const s of verbondenGasten/, 'het einde van de host gaat naar iedereen, dat van een gast alleen naar hem');
   assert.match(b, /function doelPubliek\(world, st\)[\s\S]*return st\.owner > 0 \? \[st\.owner\] : \[\];/, 'een gast ziet alleen zijn eigen doel');
@@ -155,7 +155,7 @@ t('sidejobkit.js en coopnet.js: het baanvoertuig weet van wie het is en de haken
   assert.match(cb, /!Number\.isInteger\(v\.jobOwner\)/, 'het eigen baanvoertuig meenemen is geen diefstal');
   const net = bron('coopnet.js');
   assert.match(net, /world\.coopBijbaanStart = \(id, label, starter, owner\) => bijbaanStart/);
-  assert.match(net, /world\.coopBijbaanBeloning = \(id, basis, vak, xp, ronde, owner\) => bijbaanBeloning/);
+  assert.match(net, /world\.coopBijbaanBeloning = \(id, basis, vak, xp, ronde, owner, slots\) => bijbaanBeloning/);
   assert.match(net, /world\.coopBijbaanEind = \(kind, owner\) => bijbaanEind/);
   assert.match(net, /world\.coopBijbaanHelpers = \(owner\) => bijbaanHelpers\(world, owner\)/, 'de helpers van de eigen baan van een gast');
   assert.match(net, /world\.sideJobActions\.stopGasten\(\)/, 'de banen van de gasten stoppen met de groep');

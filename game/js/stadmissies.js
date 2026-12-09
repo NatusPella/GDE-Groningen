@@ -26,7 +26,8 @@ const museumbus = {
   blurb: 'Een oude museumbus voorzichtig naar de tentoonstelling rijden',
   tagline: 'Zacht optrekken, zacht remmen: de bus is ouder dan jij.',
   intro: ['Busmuseum Oostermoer heeft een bus uit lang geleden die vandaag mee mag naar twee dorpsfeesten.', 'Rijd rustig: harde remmen en scherpe bochten kosten kleur en lak. Bij elke stop even blijven staan voor de foto.'],
-  init: (level) => ({ stops: 2, at: 0, wait: 0, shine: 100, limit: 11 - lvlK(level) * 2, hit: 0 }),
+  // Samen spelen (S4b, #1481): een rondleider (kanHelpen/helpen) vertelt bij een stop over de bus: de foto is in de helft van de tijd klaar en de conservator geeft een fooi.
+  init: (level) => ({ stops: 2, at: 0, wait: 0, shine: 100, limit: 11 - lvlK(level) * 2, hit: 0, verteld: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     let lost = 0;
@@ -37,14 +38,17 @@ const museumbus = {
     if (s.shine <= 0) { ev.push({ type: 'fail', why: 'de bus is een ruïne: het museum wil hem terug' }); return ev; }
     if (AT(i, 5, 0.5)) {
       s.wait += dt;
-      if (s.wait >= 2) { s.wait = 0; s.at++; ev.push({ type: 'foto', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
+      if (s.wait >= (s.verteld === s.at ? 1 : 2)) { s.wait = 0; s.at++; ev.push({ type: 'foto', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
   result: (s) => s.at >= s.stops
-    ? pay(34 + s.stops * 14, s.shine > 80 ? 24 : s.shine > 50 ? 10 : 0, s.shine > 90, s.shine > 90 ? 'Glanzend afgeleverd, de conservator kijkt blij.' : 'Afgeleverd, met een paar krasjes.')
+    ? pay(34 + s.stops * 14, (s.shine > 80 ? 24 : s.shine > 50 ? 10 : 0) + (s.hulpTip || 0), s.shine > 90, s.shine > 90 ? 'Glanzend afgeleverd, de conservator kijkt blij.' : 'Afgeleverd, met een paar krasjes.')
     : pay(0, 0, false, 'De bus staat nog in het museum.', true),
+  kanHelpen: (s, h) => (s.at >= s.stops ? 'De rondleiding is klaar.' : s.verteld === s.at ? 'Je vertelt hier al over de bus.' : !((h.doelDist ?? 99) < 8) || (h.speed || 0) > 0.6 ? 'Vertel bij een stop, als de bus stilstaat.' : null),
+  helpen(s) { s.verteld = s.at; s.hulpTip += STAD_HULP_FOOI; return 'De rondleider vertelt over de bus: de foto is sneller klaar en de conservator geeft een fooi.'; },
 };
+export const STAD_HULP_FOOI = 6;
 
 // 2. Suikerbieten: met de vrachtwagen en bietenoplegger laden bij de hoop en naar de fabriek
 // rijden zonder dat de lading van de kar valt (#976: geen bestelbusje meer).
@@ -54,25 +58,28 @@ const suikerbieten = {
   blurb: 'Met de truck en bietenoplegger: laden bij Hoogkerk en veilig naar de fabriek',
   tagline: 'Suikercampagne: de bieten gaan dit jaar nog door de fabriek, de straat is niet de bedoeling.',
   intro: ['Het is campagne in Hoogkerk. De vrachtwagen met bietenoplegger staat klaar, de bietenhoop wacht, de fabriek ook.', 'Sta stil bij de hoop tot de kar vol is. Rem en stuur zacht: elke bocht die te hard gaat strooit bieten over de weg.'],
-  init: (level) => ({ phase: 'laden', fill: 0, load: 100, wait: 0, time: 0, limit: 220 - lvlK(level) * 40, delivered: false }),
+  // Samen spelen (S4b, #1481): een bijrijder laadt met E mee (twee keer zo snel vol) en trekt een zeil over de kar: onderweg rollen er minder bieten af.
+  init: (level) => ({ phase: 'laden', fill: 0, load: 100, wait: 0, time: 0, limit: 220 - lvlK(level) * 40, delivered: false, meeLaden: false, zeil: false }),
   step(s, i, dt) {
     const ev = [];
     s.time += dt;
     if (s.time > s.limit) { ev.push({ type: 'fail', why: 'de campagne is voorbij: de fabriek is dicht' }); return ev; }
     if (s.phase === 'laden') {
       if (AT(i, 6, 0.5)) {
-        s.fill = Math.min(1, s.fill + dt / 4);
+        s.fill = Math.min(1, s.fill + (dt / 4) * (s.meeLaden ? 2 : 1));
         ev.push({ type: 'laden' });
         if (s.fill >= 1) { s.phase = 'rijden'; ev.push({ type: 'geladen' }); }
       }
       return ev;
     }
-    if ((i.decel || 0) > 3.4 || (i.lat || 0) > 4) { s.load = Math.max(0, s.load - dt * 9); ev.push({ type: 'bieten' }); }
+    if ((i.decel || 0) > 3.4 || (i.lat || 0) > 4) { s.load = Math.max(0, s.load - dt * (s.zeil ? 6 : 9)); ev.push({ type: 'bieten' }); }
     if (s.load < 35) { ev.push({ type: 'fail', why: 'de kar is leeg gestrooid: de bieten liggen langs de weg' }); return ev; }
     if (AT(i, 7, 1)) { s.delivered = true; ev.push({ type: 'done' }); }
     return ev;
   },
   result: (s) => s.delivered ? pay(30 + s.load * 0.5, s.load > 85 ? 22 : s.load > 65 ? 8 : 0, s.load > 95, s.load > 95 ? 'Alle bieten aan boord afgeleverd!' : 'Bieten afgeleverd, een paar bleven onderweg.') : pay(0, 0, false, 'De bieten liggen nog bij de hoop.', true),
+  kanHelpen: (s, h) => (s.phase !== 'laden' ? 'De kar is al vol: rij mee naar de fabriek.' : s.meeLaden ? 'Je laadt al mee.' : !((h.doelDist ?? 99) < 8) || (h.speed || 0) > 0.6 ? 'Laad mee bij de bietenhoop, als de truck stilstaat.' : null),
+  helpen(s) { s.meeLaden = true; s.zeil = true; return 'Je laadt mee: de kar is twee keer zo snel vol en er gaat een zeil over de bieten.'; },
 };
 
 // 3. Herstelploeg: Stichting Dorpshuis Noord helpt dorpen met stutwerk en koffie. Vertrouwen groeit bij rustig rijden en stilstaan voor een praatje.
@@ -273,6 +280,19 @@ export function stapStadRonde(r, input, dt) {
 export const stadRondeResultaat = (r) => r.rule.result(r.s);
 
 // Hoeveel doelen en welk nu (voertuigmissies). Suikerbieten: eerst de hoop, dan de fabriek.
+// Samen spelen (S4b, #1481): de hulp van een meespeler in een lopende rit, net als bijbaanregels.js hulpRonde. h = { speed, doelDist }.
+export const stadKentHulp = (id) => { const m = stadMissieById(id); return !!(m && m.kanHelpen && m.helpen); };
+export function stadHulpMogelijk(r, h = {}) {
+  if (!r || r.over || !r.rule.kanHelpen) return false;
+  return r.rule.kanHelpen(r.s, h) == null;
+}
+export function stadHulpRonde(r, h = {}) {
+  if (!r || r.over || !r.rule.kanHelpen || !r.rule.helpen) return { ok: false, tekst: '' };
+  const waarom = r.rule.kanHelpen(r.s, h);
+  if (waarom != null) return { ok: false, tekst: waarom };
+  return { ok: true, tekst: r.rule.helpen(r.s, h) };
+}
+
 export const STAD_DOELEN = {
   museumbus: { total: (s) => s.stops, at: (s) => s.at },
   suikerbieten: { total: () => 2, at: (s) => (s.phase === 'laden' ? 0 : 1) },

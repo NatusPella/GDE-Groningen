@@ -5,8 +5,9 @@ import { hoofdspeler } from './players.js';
 // regels met de invoer en zet de gebeurtenissen om in meldingen, geluid (sfxEvent) en uitbetaling. Alleen tekst, geen opname.
 //
 // Samen spelen: de baan is van de speler die hem start (eigen voertuig, eigen paneel, eigen beloning en loopbaan, #429). Een gast
-// doet via coopbijbaan.js mee als helper (E = extra fooi, bijbaanhulp.js) bij de drie banen te voet; de vismarktkoerier blijft in het
-// eigen spel. Wegvallen of later aansluiten verandert niets aan wat een speler al heeft verdiend.
+// doet via coopbijbaan.js mee als helper (E = extra fooi, bijbaanhulp.js) bij de drie banen te voet; bij de vismarktkoerier fietst hij
+// als tweede koerier mee: wie het eerst bij het restaurant staat, geeft de vis af (S4b, #1481, zoals de bezorger en de fietssoep).
+// Wegvallen of later aansluiten verandert niets aan wat een speler al heeft verdiend.
 import { pick, kerbSide, nearestOnStreet, spawnPed, pedAlive, holdPed, freePed, walkPed, say, euro, spawnJobVehicle, randomStreetPoint, vehicleSpeed } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
 import { hulpStap, hulpTip } from './bijbaanhulp.js';
@@ -143,7 +144,11 @@ const fishJob = (() => {
       const prev = d.prev || { speed, angle: v.angle };
       const turn = Math.abs(Math.atan2(Math.sin(v.angle - prev.angle), Math.cos(v.angle - prev.angle))) / dt;
       d.prev = { speed, angle: v.angle };
-      const input = { decel: Math.max(0, (prev.speed - speed) / dt), lat: speed * turn, dist: Math.hypot(goal.x - v.x, goal.y - v.y) };
+      // de afstand tot het restaurant: de bakfiets, en bij samen spelen ook een tweede koerier (coopHelpers: wie meedoet, te voet of op de fiets)
+      let afstand = Math.hypot(goal.x - v.x, goal.y - v.y);
+      const hulp = typeof world.coopHelpers === 'function' ? world.coopHelpers() : null;
+      if (hulp) for (const h of hulp) afstand = Math.min(afstand, Math.hypot(goal.x - h.x, goal.y - h.y));
+      const input = { decel: Math.max(0, (prev.speed - speed) / dt), lat: speed * turn, dist: afstand };
       for (const e of stepRound(d.round, input, dt)) {
         if (e.type === 'shake') {
           if (d.melT < world.time) { c.msg(PACK_MESSAGE.shake, 2.2); d.melT = world.time + 3; }

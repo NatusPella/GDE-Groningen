@@ -27,6 +27,23 @@ export function hulpStap(help) {
 // de host ziet hem in zijn eigen loon terug omdat de basis met dezelfde tip omhoog gaat (sidejobs.js).
 const HULP_TIP = { kabaret: 0, balie: 10, handhaver: 15, bemanning: 10, oogst: 12, bar: 8, kraam: 8, gids: 10 }; // bar, kraam en gids: het bijbanenpakket van 22-11 (sidejob_pack.js)
 
+// Samen spelen op de eigen boerderij (S4b, #1481, sidejob_boerderij.js): een bijrijder op de trekker stelt één keer per klus de machine
+// bij (de rij wordt BOER_HULP.rijRuimte m ruimer) of laadt mee bij het perceel (laden twee keer zo snel). De opbrengst van het land is
+// van de boer; de bijrijder krijgt loonwerk per afgeronde klus: BOER_HULP.loon keer hoe netjes de klus ging (0..1), vóór zijn eigen loonfactor.
+export const BOER_HULP = { rijRuimte: 0.6, laadK: 2, loon: { rijen: 36, rit: 30 }, bereik: 12 };
+export function boerLoonwerk(soort, netjes) {
+  const basis = BOER_HULP.loon[soort] || 0;
+  const k = Number.isFinite(netjes) ? Math.max(0, Math.min(1, netjes)) : 0;
+  return Math.round(basis * (0.4 + 0.6 * k));
+}
+// Waarom de bijrijder nu niets kan doen (tekst), of null. st = { soort, laden, bijgesteld, meeLaden, speed, naast }
+export function boerHulpWaarom(st = {}) {
+  if (!((st.naast ?? 99) <= BOER_HULP.bereik)) return 'Rijd mee op de trekker om te helpen.';
+  if (st.soort === 'rit') return !st.laden ? 'De kar is geladen: rij mee naar de afnemer.' : st.meeLaden ? 'Je laadt al mee.' : null;
+  if (st.soort === 'rijen') return st.bijgesteld ? 'De machine staat voor deze klus al goed.' : null;
+  return 'Er is nu niets te helpen.';
+}
+
 export function hulpTip(soort, help) {
   const n = Math.min(HULP_MAX, Math.max(0, help | 0));
   if (soort === 'handhaver') return n > 0 ? HULP_TIP.handhaver : 0;

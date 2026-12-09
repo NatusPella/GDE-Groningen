@@ -18,6 +18,8 @@ import { TRACTOR_MODEL } from './vehicle.js';
 import { ankerMetWeg } from './bijbaananker.js';
 import { euro } from './geldtekst.js';
 import { farmSpeed, explainLine, characterForActivity, enterActivity, endActivity } from './karakterbonus.js';
+import { BOER_HULP, boerLoonwerk, boerHulpWaarom } from './bijbaanhulp.js';
+import { SIDEJOB_PAY_MULT } from './economy.js';
 
 const fabriek = () => { const [x, y] = wgsToWorld(53.2336, 6.4977); return { x, y }; };
 const PLANT_STAP = 2;
@@ -156,6 +158,7 @@ function stelTaakIn(c, taak) {
   d.uitleg = false;
   d.laad = taak === 'afleveren' ? 'laden' : null;
   d.laadT = 0;
+  d.meeLaden = false; d.bijgesteld = false; // de hulp van een bijrijder geldt per klus (S4b)
   if (d.machine) { c.removeMesh(d.machine); d.machine = null; }
   if (d.machineId) { d.machine = c.addMesh(bouwMachine(d.machineId)); }
   c.timeLeft = d.ronde.limit;
@@ -249,7 +252,7 @@ export default {
       const pc = { x: b.perceel.x, y: b.perceel.y };
       if (d.laad === 'laden') {
         // eerst de schuur laden: stil bij het perceel
-        if (Math.hypot(pc.x - v.x, pc.y - v.y) < 40 && speed < 0.8) d.laadT += dt; else d.laadT = Math.max(0, d.laadT - dt);
+        if (Math.hypot(pc.x - v.x, pc.y - v.y) < 40 && speed < 0.8) d.laadT += dt * (d.meeLaden ? BOER_HULP.laadK : 1); else d.laadT = Math.max(0, d.laadT - dt);
         if (d.laadT >= 2) { d.laad = null; c.msg(`${B.GEWASSEN[b.schuur.gewas].naam} geladen. Naar ${B.GEWASSEN[b.schuur.gewas].afnemer}.`, 3); }
         return;
       }
@@ -295,13 +298,29 @@ export default {
     }
   },
 
+  // Samen spelen (S4b, #1481): de bijrijder op de trekker (BIJBAAN_REGELS.boerderij). Eén keer per klus: de machine bijstellen (een
+  // ruimere rij) of meeladen bij het perceel. Hij moet meerijden (binnen BOER_HULP.bereik van de trekker).
+  helperActie(c, h) {
+    const d = c.data, v = c.vehicle, s = d.ronde;
+    if (!s || !v || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+    const waarom = boerHulpWaarom(hulpStand(c, h));
+    const meld = (t, ok) => { c.msg(t, ok ? 2.6 : 1.8); if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, t); };
+    if (waarom != null) { meld(waarom, false); return false; }
+    d.geholpen = true;
+    if (s.soort === 'rit') { d.meeLaden = true; meld('Je laadt mee: de kar is twee keer zo snel vol.', true); return true; }
+    d.bijgesteld = true;
+    s.tol += BOER_HULP.rijRuimte;
+    meld('De machine is bijgesteld: de rij is wat ruimer.', true);
+    return true;
+  },
+
   view(c) {
     const d = c.data, b = getBoerderij();
     if (!d.ronde || !d.rijen) return {};
     const s = d.ronde, naam = B.TAKEN[d.taak].naam;
     if (s.soort === 'rit') {
       const g = B.GEWASSEN[b.schuur.gewas] || { afnemer: 'de afnemer' };
-      if (d.laad === 'laden') return { marker: { x: b.perceel.x, y: b.perceel.y }, progress: `Boerderij · ${naam} · laden`, goal: { label: 'Naar het perceel', desc: 'Sta stil bij het perceel om de schuur te laden' } };
+      if (d.laad === 'laden') return { marker: { x: b.perceel.x, y: b.perceel.y }, progress: `Boerderij · ${naam} · laden`, goal: { label: 'Naar het perceel', desc: 'Sta stil bij het perceel om de schuur te laden' }, help: !d.meeLaden };
       return { marker: { x: d.hoop.x, y: d.hoop.y }, progress: `Boerderij · ${naam} · lading ${pct(s.kwaliteit)}`, goal: { label: `Naar ${g.afnemer}`, desc: 'Rustig rijden: de oogst rolt van de kar' } };
     }
     const rij = d.rijen[s.rij];
@@ -312,6 +331,7 @@ export default {
       dots: d.rijen.slice(s.rij + 1).map((r) => ({ x: r.ax, y: r.ay })),
       progress: `Boerderij · ${naam} · rij ${Math.min(s.rij + 1, RIJEN)}/${RIJEN} · ${pct(fractie(s))}`,
       goal: { label: naarBegin ? 'Naar het begin van de rij' : `${naam}: rij tot het eind`, desc: doelUitleg(d.taak, s.vMax, c.job && c.job.name) },
+      help: !d.bijgesteld,
     };
   },
 
@@ -326,11 +346,27 @@ export default {
   },
 };
 
+// De stand voor de hulp van een bijrijder (bijbaanhulp.js boerHulpWaarom).
+function hulpStand(c, h) {
+  const d = c.data, v = c.vehicle, s = d.ronde;
+  return { soort: s.soort, laden: d.laad === 'laden', meeLaden: !!d.meeLaden, bijgesteld: !!d.bijgesteld, naast: Math.hypot(h.x - v.x, h.y - v.y) };
+}
+
+// Samen spelen (S4b): de bijrijders die meededen krijgen hun loonwerk voor deze klus (coopbijbaan.js bijbaanBeloning: alleen wie J zei,
+// één keer per klus). De boer zelf verdient aan zijn land (boerderijlive.js), niet hieraan.
+function loonwerkVoorBijrijders(c, soort, netjes) {
+  const w = c.world;
+  if (!w.coopBijbaanBeloning) return;
+  const basis = Math.round(boerLoonwerk(soort, netjes) * SIDEJOB_PAY_MULT);
+  try { w.coopBijbaanBeloning('boerderij', basis, 'landbouw', 6, null, c.owner | 0); } catch (e) { console.error(e); }
+}
+
 // De taak is af: het land verandert, het vak telt punten, en na een korte pauze komt de volgende taak of een rustig einde.
 function klaar(c) {
   const d = c.data, b = getBoerderij(), w = c.world, s = d.ronde;
   const r = result(s);
   const taak = d.taak;
+  loonwerkVoorBijrijders(c, s.soort, s.soort === 'rit' ? r.kwaliteit : r.fractie);
   if (taak === 'afleveren') {
     const g = B.GEWASSEN[b.schuur.gewas];
     const uit = leverAf(w, r.kwaliteit);

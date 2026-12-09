@@ -7,7 +7,7 @@ import * as THREE from 'three';
 // Herstelploeg (Dorpshuis Noord, Hogeland), Live bij Radio Noordkust (OOGTV) en Rave in
 // het Telefoonhuis (te voet, volumeregeling in een paneel).
 import {
-  STAD_MISSIES, startStadRonde, stapStadRonde, stadRondeResultaat, STAD_DOELEN, STAD_MELDING, RAVE_LENGTH, raveBand,
+  STAD_MISSIES, startStadRonde, stapStadRonde, stadRondeResultaat, STAD_DOELEN, STAD_MELDING, RAVE_LENGTH, raveBand, stadKentHulp, stadHulpMogelijk, stadHulpRonde,
 } from './stadmissies.js';
 import { wgsToWorld } from './rdnew.js';
 import { spawnJobVehicle, randomStreetPoint, vehicleSpeed, namedBuildingSpot, euro } from './sidejobkit.js';
@@ -203,16 +203,32 @@ function maakRit(regel) {
               : id === 'schouwburg' ? ` · klachten ${s.klacht}/3`
                 : id === 'bernardrit' ? ` · verhalen ${Math.round(s.verhalen)}%`
                   : ` · beeld ${Math.round(Math.min(1, s.focus / 3) * 100)}%`;
+      const v = c.vehicle;
       return {
         marker: { x: doel.x, y: doel.y },
         progress: `${regel.bedrijf} · ${Math.min(i + 1, d.doelen.length)}/${d.doelen.length}${extra}`,
         goal: { label: namen[Math.min(i, namen.length - 1)], desc: regel.blurb },
+        // samen spelen (S4b): E van een meespeler in het voertuig gaat naar de rit zolang er nu iets te helpen is (coopbijbaan.js bijbaanGastE)
+        help: !!v && stadHulpMogelijk(d.ronde, { speed: vehicleSpeed(v), doelDist: Math.hypot(doel.x - v.x, doel.y - v.y) }),
       };
     },
+
+    // Samen spelen (S4b, #1481): museumbus (rondleider) en suikerbieten (bijrijder die meelaadt); de regel staat in stadmissies.js.
+    helperActie: stadKentHulp(id) ? (c, h) => {
+      const d = c.data, v = c.vehicle;
+      if (!d.ronde || !v || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+      if (Math.hypot(h.x - v.x, h.y - v.y) > STAD_HULP_R) return false; // wie helpt, rijdt mee of staat bij het voertuig
+      const doel = d.doelen[Math.min(doelen.at(d.ronde.s), d.doelen.length - 1)];
+      const r = stadHulpRonde(d.ronde, { speed: vehicleSpeed(v), doelDist: Math.hypot(doel.x - v.x, doel.y - v.y) });
+      if (r.tekst) c.msg(r.tekst, r.ok ? 2.6 : 1.8);
+      if (r.tekst && h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, r.tekst);
+      return r.ok;
+    } : undefined,
 
     stop(c) { ruimBietenoplegger(c); },
   };
 }
+const STAD_HULP_R = 14; // m van het voertuig: een bus of truck met oplegger is lang
 
 // --- Rave in het Telefoonhuis: te voet, volume met 1/3 of pijltjes ---------------------------
 

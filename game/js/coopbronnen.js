@@ -5,6 +5,7 @@ import { heistRekwisieten } from './heist.js';
 import { throwablesRekwisieten } from './throwables.js';
 import { vlagRekwisieten } from './storyprops3d.js';
 import { ritRekwisieten } from './sidejob_rideworld.js';
+import { taxiBordRekwisieten } from './taxibord.js';
 
 export function registreerHostBronnen(world) {
   registreerRekwisieten('heist', () => heistRekwisieten(world.time || 0));
@@ -13,5 +14,6 @@ export function registreerHostBronnen(world) {
   registreerRekwisieten('wapendrop', () => (world.weaponDrops || []).map((d) => ({ soort: 'wapendrop', id: d.id, x: d.x, y: d.y, z: d.gz || 0 })));
   registreerRekwisieten('spijkermat', () => ((world.shards && world.shards.fields) || []).map((f, i) => ({ f, i })).filter(({ f }) => f.kind === 'spijkers' && !f.hit).map(({ f, i }) => ({ soort: 'spijkermat', id: i, x: f.x, y: f.y, hoek: f.angle || 0 })));
   registreerRekwisieten('bijbaanrit', () => ritRekwisieten()); // #1481: balenwagen, melkbussen, schoolkinderen, soeppan van een lopende rit
+  registreerRekwisieten('taxibord', () => taxiBordRekwisieten()); // S4b (#1481): het dakbord van de taxi en de nachttaxi
   registreerDoelen('opdracht', () => doelenVan(world.mission));
 }

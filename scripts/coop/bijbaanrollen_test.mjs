@@ -84,7 +84,7 @@ t('#683: de vijf E-hulpjes rekenen met dezelfde regels als de baan (mede-optrede
   // elke baan heeft de haak en publiceert dat er nu iets te helpen is
   for (const f of ['sidejob_cabaret.js', 'sidejob_keuze.js', 'sidejob_snackbar.js', 'sidejob_tjalke.js', 'sidejob_bieten.js']) {
     const src = bron(f);
-    assert.match(src, /helperActie\(c\)/, f + ': helperActie');
+    assert.match(src, /helperActie\(c(, h)?\)/, f + ': helperActie');
     assert.match(src, /help: /, f + ': help in de publicatie');
   }
   assert.match(bron('sidejob_cabaret.js'), /medeGrapje/, 'cabaret: mede-optreden');
