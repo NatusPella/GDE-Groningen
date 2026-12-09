@@ -48,4 +48,23 @@ ok(metEind >= 55, `de meeste nummers hebben een eindtijd (${metEind})`);
 const sc = fs.readFileSync(new URL('../game/js/audio/scenario.js', import.meta.url), 'utf8');
 const lvl = /const MENU_FADE_LEVEL = ([\d.]+)/.exec(sc);
 ok(lvl && Number(lvl[1]) >= 0.9, 'de menu-lus krijgt geen extra demping bovenop zijn mastering');
+// de scenariolussen (#1483): elk bestand gemeten, na de trim met 1 dB kopruimte en op hetzelfde niveau (behalve de menu-lus)
+{
+  const { scenarioTrim } = await import('../game/js/radiolevel.js');
+  const { SCENARIO_LEVELS } = await import('../game/js/scenariolevels.js');
+  const paden = [...sc.matchAll(/'(\.\/audio\/scenario\/[\w.-]+\.mp3)'/g)].map((m) => m[1]);
+  ok(paden.length >= 15, `scenario.js: de vaste lussen gelezen (${paden.length})`);
+  const mappen = ['scenario', 'voetbal', 'theme'];
+  const bestanden = mappen.flatMap((m) => fs.readdirSync(new URL(`../game/audio/${m}/`, import.meta.url)).filter((f) => f.endsWith('.mp3')));
+  for (const f of bestanden) ok(!!SCENARIO_LEVELS[f], `${f}: gemeten in scenariolevels.js (node scripts/audio_scenario_levels.mjs --write)`);
+  const na = [];
+  for (const [f, l] of Object.entries(SCENARIO_LEVELS)) {
+    if (f === 'menu_loop.mp3') continue;
+    const g = db(scenarioTrim('./audio/scenario/' + f, SCENARIO_LEVELS));
+    ok(l.peak + g <= -1 + 1e-6, `${f}: na de trim blijft de true peak op of onder -1 dBTP (${(l.peak + g).toFixed(2)})`);
+    na.push(l.lufs + g);
+  }
+  ok(Math.max(...na) - Math.min(...na) <= 3, `de lussen liggen na de trim binnen 3 LU van elkaar (${Math.min(...na).toFixed(1)} tot ${Math.max(...na).toFixed(1)})`);
+  ok(scenarioTrim('./audio/scenario/bestaat_niet.mp3', SCENARIO_LEVELS) === 1 && scenarioTrim(null, null) === 1, 'onbekend bestand: geen trim');
+}
 console.log(`radiolevel_test: ${n} controles${process.exitCode ? ', MISLUKT' : ' ok'}`);
