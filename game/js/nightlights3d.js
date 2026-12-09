@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { lensActive, lensBlocks, lensVersion } from './cinelens.js';
+import { lensActive, lensPaal, lensVersion } from './cinelens.js';
 import { WATER_Y } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { makeProp, addProp, removeProp, isPropBroken, propKey } from './breakables.js';
@@ -467,7 +467,7 @@ function rebuildVisible(world, px, py) {
     _q.setFromAxisAngle(_up, -l.angle);
     // a taller pole lifts its head with it; the pool spreads wider
     // #1426 (S8b): in een film staat geen lantaarnpaal tussen de lens en het gezicht (cinelens.js): de paal en zijn kop krimpen tot niets
-    const weg = lensActive() && lensBlocks(l.x, l.y, 0.2);
+    const weg = lensActive() && lensPaal(l.x, l.y, 0.2); // S8c: ook een paal vlak naast wie er praat
     _m.compose(_p.set(l.x, 0, l.y), _q, weg ? _s.set(0, 0, 0) : _s.set(1, l.hs || 1, 1));
     poleMesh.setMatrixAt(i, _m);
     headMesh.setMatrixAt(i, _m);

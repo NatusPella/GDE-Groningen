@@ -36,6 +36,18 @@ export function setFootprint(kind, layout) {
   return { cx: layout.x, cy: layout.y, hw: d.w / 2, hd: d.d / 2, h: d.h, r: Math.hypot(d.w / 2, d.d / 2) };
 }
 
+// S8c (#1484): ook een set van een cutscene (cutscenehost.js def.set: dezelfde kamers plus Tessa's keuken van 4,4 x 3,6 x 2,6 m) is een
+// binnenruimte. De cutscenelens (cinelens.js) haalt alleen weg wat tussen de camera en het onderwerp staat; een paal, bord of boom van de
+// wereld die elders in de kamer opdook (de kantoorset van M18) bleef staan. Het volume van de set laat de vaste wereldlagen erbinnen weg
+// (interiorisolation.js), zoals bij de binnensets van een missiestap. De kamer staat recht op het anker (geen draaiing), z = vloerhoogte.
+export const CUT_SET_DIMS = { ...SET_DIMS, keuken: { w: 4.4, d: 3.6, h: 2.6 } };
+export function cutSetBox(kind, at) {
+  const d = CUT_SET_DIMS[kind];
+  if (!d || !at || !num(at.x) || !num(at.y)) return null;
+  const z = num(at.z) ? at.z : 0;
+  return { cx: at.x, cy: at.y, hw: d.w / 2, hd: d.d / 2, z0: z, z1: z + d.h + 0.4 };
+}
+
 // Ligt (x, y) binnen de voetafdruk plus `margin`?
 export function inFootprint(fp, x, y, margin = 0) {
   return !!fp && Math.abs(x - fp.cx) <= fp.hw + margin && Math.abs(y - fp.cy) <= fp.hd + margin;

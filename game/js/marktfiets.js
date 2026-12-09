@@ -6,7 +6,7 @@ import { getScene } from './scene3d.js';
 import { isInWater } from './util.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { MARKT, isMarktFietsRoad } from './roadaccess.js';
-import { lensActive, lensBlocks, lensVersion } from './cinelens.js';
+import { lensActive, lensPaal, lensVersion } from './cinelens.js';
 
 // "Fietsroute, stapvoets" signs at the entrances of the bike route over the
 // Grote Markt (rules and the painted lanes: roadaccess.js, roadsurface.js).
@@ -16,8 +16,9 @@ let group = null;
 let built = false;
 let lastLensV = -1;
 
-// #1426 (S8b): in een cutscene staat geen bordpaal tussen de camera en wie er praat (cinelens.js, net als straatmeubilair en lantaarnpalen)
-export const signInLens = (x, y) => lensActive() && lensBlocks(x, y, 0.35);
+// #1426 (S8b): in een cutscene staat geen bordpaal tussen de camera en wie er praat (cinelens.js, net als straatmeubilair en lantaarnpalen);
+// S8c (#1484): ook niet vlak naast wie er praat (M26.10)
+export const signInLens = (x, y) => lensActive() && lensPaal(x, y, 0.35);
 export function syncMarktSignsLens() {
   if (!group || lensVersion() === lastLensV) return;
   lastLensV = lensVersion();

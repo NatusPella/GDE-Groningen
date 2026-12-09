@@ -9,6 +9,9 @@ import { buildLoket, LOKET } from './loket3d.js';
 import { buildOmaKitchen, OMA_KEUKEN } from './omakeuken3d.js';
 import { buildRoom } from './rooms3d.js';
 import { isRoomKind, roomBaseHeight, roomClamp } from './roomspec.js';
+import { cutSetBox } from './binnenset.js';
+import { volumeOfRoom, CUT_FLOOR } from './interiorvolume.js';
+import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
 import { crowdSpecToWorld, seedFromKey } from './crowdplan.js';
@@ -248,6 +251,11 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
     kit = buildRoom(def.set, anchor.x, anchor.y, anchor.z || 0);
     group.add(kit.group);
   }
+  // S8c (#1484): de set is een binnenruimte: de vaste wereldlagen (meubilair, palen, bomen, stadsprops, lantaarns) tekenen er niets in,
+  // ook niet buiten de zichtlijn die de cutscenelens vrijhoudt (binnenset.js cutSetBox). Weg met de set (dispose).
+  const setBox = kit ? cutSetBox(def.set, anchor) : null;
+  const setVolume = setBox ? 'cutset:' + def.id : null;
+  if (setBox) openInteriorVolume(setVolume, volumeOfRoom(setBox.cx, setBox.cy, setBox.hw, setBox.hd, 0, setBox.z0 + CUT_FLOOR, setBox.z1));
   // het publiek (def.crowd): een per sleutel per apparaat (een gast die de scène naspeelt krijgt het niet dubbel), nooit binnen,
   // en uit de buurt van het pad van de voertuigen (dat is hier al op de echte weg gezet, roadPathDef)
   const crowds = [];
@@ -354,6 +362,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
       // #734 (F13): de keukenset heeft eigen materialen en canvas-textures (introkitchen3d.js `own`);
       // die gingen nooit mee de deur uit. `kit.dispose()` ruimt ze op, zoals intromontage.js al doet.
       if (kit && typeof kit.dispose === 'function') kit.dispose();
+      if (setVolume) closeInteriorVolume(setVolume);
       if (w && w.cutsceneAmb === amb) w.cutsceneAmb = null;
       if (lightRig) lightRig.dispose();
       for (const c of crowds) disposeCrowd(c);

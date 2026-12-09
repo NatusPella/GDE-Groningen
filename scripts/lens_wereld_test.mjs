@@ -49,15 +49,41 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   ok(/setLensPose\(active && pose \? pose : null\);/.test(cin) && /setLensPose\(null\); \/\/ #1426/.test(cin), 'cinematics.js zet elke frame de filmstand en wist hem aan het eind');
   const sf = read('game/js/streetfurniture3d.js');
   ok(/if \(lensVersion\(\) !== lastLens\) \{ lastLens = lensVersion\(\); force = true; \}/.test(sf), 'het meubilair wordt opnieuw gelegd bij een nieuwe filmstand');
-  ok(/if \(lensActive\(\) && !LENS_LIJN\.has\(it\.k\) && lensBlocks\(it\.x, it\.y\)\) continue;/.test(sf), 'losse dingen in de zichtlijn worden overgeslagen, lijnen (hekken, vangrails) niet');
+  ok(/if \(lensActive\(\) && inLens\(it\)\) continue;/.test(sf) && /const inLens = \(it\) => !LENS_LIJN\.has\(it\.k\) && \(LENS_PAAL\.has\(it\.k\) \? lensPaal\(it\.x, it\.y\) : lensBlocks\(it\.x, it\.y\)\);/.test(sf),
+    'losse dingen in de zichtlijn worden overgeslagen, lijnen (hekken, vangrails) niet; palen en borden ook vlak naast het onderwerp');
+  ok(/const LENS_PAAL = new Set\(\[[^\]]*'lamp'[^\]]*'placesign'[^\]]*'bord30'/.test(sf), 'de palen en borden van het meubilair staan in LENS_PAAL');
   const nl = read('game/js/nightlights3d.js');
-  ok(/lensVersion\(\) !== lastLensV/.test(nl) && /const weg = lensActive\(\) && lensBlocks\(l\.x, l\.y, 0\.2\);/.test(nl), 'de lantaarnpalen ook');
+  ok(/lensVersion\(\) !== lastLensV/.test(nl) && /const weg = lensActive\(\) && lensPaal\(l\.x, l\.y, 0\.2\);/.test(nl), 'de lantaarnpalen ook, ook vlak naast het onderwerp');
+}
+
+// S8c (#1484): een paal of bord vlak naast of achter wie er praat (M26.10: een fietsroutebord naast Jelle) gaat ook weg; een bank of bak niet
+{
+  L.setLensPose({ position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 6, y: 0, z: 1.6 } });
+  ok(L.lensPaal(6.3, 0.6, 0.35), 'een bordpaal een halve meter naast het onderwerp gaat weg');
+  ok(L.lensPaal(7, 0.3, 0.2), 'een lantaarnpaal net achter het onderwerp (uit zijn hoofd) gaat weg');
+  ok(!L.lensBlocks(6.3, 0.6, 0.35), 'voor gewoon meubilair (een bank, een bak) blijft de oude regel: naast het onderwerp hoort bij de plek');
+  ok(!L.lensPaal(6, 3, 0.35) && !L.lensPaal(10, 0, 0.35), 'een paal een paar meter opzij of ver achter het onderwerp blijft staan');
+  ok(L.lensPaal(3, 0.2, 0.35), 'en een paal in de zichtlijn gaat natuurlijk ook weg');
+  L.setLensPose(null);
+  ok(!L.lensPaal(6.3, 0.6, 0.35), 'zonder film blijft elke paal staan');
+}
+
+// S8c (#1484): een set van een cutscene (kantoor, loket, keuken, kroeg ...) is een binnenruimte: de wereldlagen tekenen er niets in
+{
+  const { cutSetBox, CUT_SET_DIMS, SET_DIMS } = await import(pathToFileURL(path.join(ROOT, 'game/js/binnenset.js')).href);
+  const b = cutSetBox('kantoor', { x: 10, y: 20, z: 1 });
+  ok(b && b.cx === 10 && b.cy === 20 && Math.abs(b.hw * 2 - SET_DIMS.kantoor.w) < 1e-9 && b.z0 === 1 && b.z1 > 1 + SET_DIMS.kantoor.h, 'het kantoorset krijgt een volume op het anker', JSON.stringify(b));
+  ok(!!cutSetBox('keuken', { x: 0, y: 0 }) && Object.keys(SET_DIMS).every((k) => !!CUT_SET_DIMS[k]), 'elke kamer van de binnensets en Tessa\'s keuken');
+  ok(cutSetBox('marktplein', { x: 0, y: 0 }) === null && cutSetBox('kantoor', { x: NaN, y: 0 }) === null, 'geen set of geen anker: geen volume');
+  const host = read('game/js/cutscenehost.js');
+  ok(/const setBox = kit \? cutSetBox\(def\.set, anchor\) : null;/.test(host) && /openInteriorVolume\(setVolume, volumeOfRoom\(/.test(host), 'cutscenehost.js meldt de set aan als binnenruimte');
+  ok(/if \(setVolume\) closeInteriorVolume\(setVolume\);/.test(host), 'en meldt hem af als de scène weggaat');
 }
 
 // de bordjes "Fietsroute, stapvoets" op de Grote Markt (marktfiets.js): beeld van M26.10, een bordpaal voor het gezicht van de Fries
 {
   const mf = fs.readFileSync(path.join(ROOT, 'game/js/marktfiets.js'), 'utf8');
-  ok(/from '\.\/cinelens\.js'/.test(mf) && /lensActive\(\) && lensBlocks\(x, y, 0\.35\)/.test(mf), 'marktfiets: een bord in de lens telt als in de weg');
+  ok(/from '\.\/cinelens\.js'/.test(mf) && /lensActive\(\) && lensPaal\(x, y, 0\.35\)/.test(mf), 'marktfiets: een bord in de lens of vlak naast het onderwerp telt als in de weg');
   ok(/g\.visible = !signInLens\(g\.position\.x, g\.position\.z\)/.test(mf), 'marktfiets: het bord verdwijnt (spel-y is three-z)');
   ok(/export function updateMarktSigns\(dt, w\) \{\s*syncMarktSignsLens\(\);/.test(mf), 'marktfiets: ook als de borden al staan, elke frame');
   ok(/^\s*syncMarktSignsLens\(\);/m.test(fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8')), 'main.js: de bordjes volgen de lens ook als de scène de wereld stilzet');
