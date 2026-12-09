@@ -1432,7 +1432,7 @@ function hideSkip() {
 
 function updateSkipUi() {
   if (!els) return;
-  const show = rt.skipUntil > world.time && skipOffered() && !world.pigeonMode;
+  const show = rt.skipUntil > world.time && skipOffered() && !world.pigeonMode && !playerBusy(world, ACTIVITY_BUSY).busy;
   if (show) {
     const plan = rt.skipAskUntil > world.time ? getSkipPlan() : null;
     const label = plan ? `Zeker weten? Je krijgt ${plan.pay ? '€' + plan.pay + ' (de helft)' : 'niets'} en mist de rest. Druk nog eens op {O}` : rt.cur && rt.cur.kind === 'activity' ? 'Sla deze stap over, verder met het verhaal' : 'Sla deze missie over, verder met het verhaal';
@@ -1651,6 +1651,9 @@ export function updateStory(dt, w) {
     if (g && g.met(step, rt.base)) { markDone(step); rt.cur = undefined; return; }
   } else if (rt.gate === 'night' && !isMissionActive()) updateHomeWait(step);
   if ((rt.guideT -= dt) <= 0) { rt.guideT = GUIDE_EVERY; refreshGuide(); }
+  // wie bezig is met een bijbaan, wedstrijd of minigame zit niet vast: die tijd telt niet voor de herinnering en de overslag
+  // (een voetbalwedstrijd van 5,5 minuten gaf anders "Sla deze stap over" over het eindverslag)
+  if (playerBusy(w, ACTIVITY_BUSY).busy) rt.enteredAt += dt;
   if (remindDue(w.time - rt.enteredAt, rt.remindN || 0) && !isMissionActive() && !isCinematicActive()) {
     const k = rt.remindN || 0;
     rt.remindN = k + 1;

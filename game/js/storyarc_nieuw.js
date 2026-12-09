@@ -214,7 +214,7 @@ export const PARTS = {
   zuid: { title: 'Akte 4: Zuidwaarts', name: 'Zuidwaarts', date: '24 augustus', open: true, end: 'Einde van akte 4', textOnly: true,
     recap: [
       ['Oldambt', 'Eerder in GDE. Jelle probeert de jury, de haven en het graan te regelen met papier en trucs.'],
-      ['Kermis', 'Een dijk, een kus, en daarna zei niemand er iets over.'],
+      ['Kermis', 'Een dijk, bijna een kus, en daarna zei niemand er iets over.'],
       ['Veenkoloniën', 'Zuidwaarts. Elf bruggen, een logboek en een trein die stilstaat.'],
     ],
     card: [['Tessa', 'Dat was akte 4.'], ['Tammo', 'Daarna komt de schuur.'], ['Meneer Veldkamp', 'Drie duiven zitten al dagen op de reling. Ze wachten op iemand. Ik weet op wie.']] },
