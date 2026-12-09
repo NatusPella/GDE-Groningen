@@ -187,7 +187,7 @@ export function getSideJobList() {
 // Rough pay per round for the phone's job app until the player has own figures.
 // S1 (#1468): de paneelbanen (balie, snackbar, BOA, cabaret) betalen sinds de kwaliteitsronde per ronde een tiende van vroeger, met een
 // eigen plek per ronde; hun schatting hier volgt dat (economie_bronnen_test.mjs rekent het per uur na).
-const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [5, 30], rechtbank: [60, 105], cabaret: [3, 26], vracht: [70, 130], loket: [6, 30], studiestaat: [8, 32], vigilantia: [6, 30], promotie: [8, 32], kamerkoning: [6, 30], wolkenhal: [8, 32], helix: [6, 30], niemeyer: [6, 31], bernard: [6, 28], energielabel: [6, 30], tjalke: [300, 400], binnenvaart: [90, 200], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [8, 27], vismarktkoerier: [36, 66], studentenfeest: [52, 96], marktkraam: [46, 90], toeristengids: [50, 90] };
+const PAY_GUESS = { lijn: [60, 120], bezorger: [27, 55], krantenwijk: [24, 46], taxi: [25, 60], bus: [90, 140], rondvaart: [55, 105], rondvaarttour: [40, 80], fietsdepot: [45, 90], verhuizing: [80, 180], boa: [5, 30], rechtbank: [60, 105], cabaret: [3, 26], vracht: [70, 130], loket: [6, 30], studiestaat: [8, 32], vigilantia: [6, 30], promotie: [8, 32], kamerkoning: [6, 30], wolkenhal: [8, 32], helix: [6, 30], niemeyer: [6, 31], bernard: [6, 28], energielabel: [6, 30], tjalke: [300, 400], binnenvaart: [90, 200], museumbus: [48, 86], suikerbieten: [50, 90], bietenoogst: [70, 110], boerderij: [40, 250], herstelploeg: [66, 96], oogtv: [69, 93], telefoonrave: [40, 85], vandermeden: [56, 90], schouwburg: [56, 92], bernardrit: [52, 84], snackoverlast: [8, 27], vismarktkoerier: [36, 66], studentenfeest: [16, 42], marktkraam: [46, 90], toeristengids: [50, 90] };
 
 // Phone job app: every job with pay, distance and why it can't start now.
 export function getSideJobOffers(w) {
@@ -317,6 +317,19 @@ function nearestSpot(w) {
   const p = hoofdspeler(w);
   if (w.pigeonMode || p.inVehicle || p.swimming || p.water) return null;
   let best = null, bd = USE_RADIUS;
+  for (const s of spots) {
+    const d = dist(s.x, s.y, p.x, p.y);
+    if (d < bd) { bd = d; best = s; }
+  }
+  return best;
+}
+
+// Een bord binnen bereik terwijl je in een voertuig zit (#1481): de bijbaan start te voet, dus dan zeggen we dat, in plaats van stilte
+// (de bot stond 8 minuten op een scooter bij het bord van de verhuizing en er gebeurde niets).
+function spotFromVehicle(w) {
+  const p = hoofdspeler(w);
+  if (w.pigeonMode || !p.inVehicle) return null;
+  let best = null, bd = USE_RADIUS + 6; // een auto of busje komt niet dichter bij een bord op de stoep
   for (const s of spots) {
     const d = dist(s.x, s.y, p.x, p.y);
     if (d < bd) { bd = d; best = s; }
@@ -869,7 +882,10 @@ export function sideJobPrompt(w) {
   // missiestart.js: tijdens een actieve missie geen bijbaanprompt in de wereld (het bord stond midden op de stuntplek van M01)
   if (!bijbaanPromptToegestaan(w.mission)) return null;
   const s = nearestSpot(w);
-  if (!s) return null;
+  if (!s) {
+    const sv = spotFromVehicle(w);
+    return sv ? { id: 'sj-' + sv.job.id, x: sv.x, y: sv.y, h: 2.75, key: 'E', label: `${sv.job.kicker || 'Bijbaantje'}: ${sv.job.name}`, sub: 'Stap eerst uit en druk dan {E} bij het bord', ring: true, dim: true } : null;
+  }
   const why = blockReason(w) || gateReason(s.job);
   if (why && voertuigBinnenBereik(w)) return null; // dan wint het instappen (trySideJobInteract)
   const lvl = jobLevel(s.job.id);

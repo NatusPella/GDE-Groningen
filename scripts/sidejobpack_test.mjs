@@ -118,8 +118,8 @@ t('studentenfeest: foutloos is de beste uitslag, te veel klachten is verlies, ge
   assert.ok(ev.some((e) => e.type === 'done'));
   const res = roundResult(r);
   const nGuests = r.s.orders.length;
-  assert.equal(res.base, PARTY.base + nGuests * PARTY.perGood);
-  assert.equal(res.tip, nGuests * PARTY.tipFast + PARTY.tipClean, 'snel en foutloos');
+  assert.equal(res.base, Math.round(PARTY.base + nGuests * PARTY.perGood));
+  assert.equal(res.tip, Math.round(nGuests * PARTY.tipFast + PARTY.tipClean), 'snel en foutloos');
   assert.ok(res.flawless && ok(res));
   // traag maar goed: geen snelheidsfooi
   const traag = newRound('studentenfeest', 1, seeded(11));

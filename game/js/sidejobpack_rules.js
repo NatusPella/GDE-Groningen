@@ -155,7 +155,11 @@ export const GUESTS = [
   { id: 'dj', kind: 'wakker', ask: 'Ik ben de dj. Nog twee uur draaien en ik zie nu al dubbel. Iets met veel pit, alsjeblieft.', right: 'Ik zie weer één zaal. Dank je, hoor.', wrong: 'Ik draai door, maar het wordt wel een slaapliedje.' },
   { id: 'oma', kind: 'zuivel', ask: 'Mijn oma zei altijd dat een glas karnemelk of yoghurt alles oplost. Heb je dat?', right: 'Oma had gelijk. Zoals altijd.', wrong: 'Oma zou dit niet goedkeuren.' },
 ];
-export const PARTY = { base: 10, perGood: 9, tipFast: 4, tipClean: 8, maxMiss: 3 };
+// Kwaliteitsronde 0.70 (#1468, #1481): een ronde aan de bar duurt maar ~10 s; na de eerste ronde ligt het volgende feest
+// 150-260 m verderop (FEEST_AFSTAND). Met dat lopen erbij komt het loon op de norm van S1 (~€2.000 per uur, economiesim.mjs);
+// eerst was het ~€50.000 per uur.
+export const PARTY = { base: 3, perGood: 1.5, tipFast: 0.5, tipClean: 2, maxMiss: 3 };
+export const FEEST_AFSTAND = [150, 260];
 
 function initParty(level, rng) {
   const k = lvlK(level);

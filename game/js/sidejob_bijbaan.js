@@ -1,16 +1,25 @@
 // Bijbaantjes uit bijbaanregels.js (#192) op het sidejob-contract van sidejobs.js.
 // De regels zijn puur; deze adapter zet de plekken en het voertuig neer, voedt de regels
-// met snelheid, remvertraging en bochtkracht, en vertaalt hun gebeurtenissen naar
+// met snelheid, remvertraging, bochtkracht en botsingen, en vertaalt hun gebeurtenissen naar
 // meldingen, HUD en uitbetaling. Zes banen rijden (fietssoep, taxinacht, balenrit,
 // berging, schoolrit, melkrit). Veerdienst, strandpost, kermisdraai en brugdienst
 // hebben een eigen boot, quad of paneel nodig en staan hier nog niet in.
+//
+// Kwaliteitsronde 0.70 (#1481):
+//  - In beeld (sidejob_rideworld.js): balen op de wagen die er echt af vallen, een klant aan de stoeprand, kinderen bij de
+//    haltes en een school, boerderijen met melkbussen en een zuivelfabriek, een wrak dat achter de sleepwagen hangt, een
+//    soeppan op de fiets en klanten aan de deur. Een gast van Samen spelen ziet dezelfde rekwisieten (ritRekwisieten).
+//  - Samen spelen: één gedeelde hulp (helperActie) voor de zes, met per baan een kleine regel in bijbaanregels.js
+//    (kanHelpen/helpen): spanbanden bij de balenrit, de slang bij de melkrit, de begeleider bij de schoolrit, meehaken bij
+//    de berging. De nachttaxi heeft een passagier, de fietssoep een tweede koerier: zijn plek telt bij de deur (afstandNaast).
 
-import { startRonde, stapRonde, rondeResultaat, bijbaanById, DOELEN } from './bijbaanregels.js';
+import { startRonde, stapRonde, rondeResultaat, bijbaanById, DOELEN, hulpRonde, hulpMogelijk } from './bijbaanregels.js';
 import { STREKEN } from './regioleven.js';
 import { wgsToWorld } from './rdnew.js';
 import { spawnJobVehicle, randomStreetPoint, vehicleSpeed } from './sidejobkit.js';
 import { TRACTOR_MODEL } from './vehicle.js';
 import { ankerMetWeg, STAD } from './bijbaananker.js';
+import { RIT_WERELD, ritAan, ritUit } from './sidejob_rideworld.js';
 
 const MODELS = {
   fiets: { kind: 'bike' },
@@ -19,7 +28,8 @@ const MODELS = {
   get trekker() { return { kind: 'car', model: { ...TRACTOR_MODEL, color: '#3f7d3a' } }; },
   sleepwagen: { kind: 'car', model: { name: 'van', len: 5.4, wid: 2.1, maxSpeed: 26, accel: 6, brake: 18, turnRate: 1.9, color: '#c9541e' } },
   bus: { kind: 'bus', model: { name: 'bus', len: 11.2, wid: 2.55, maxSpeed: 18, accel: 3.4, brake: 10, turnRate: 1.1, color: '#e0b020' } },
-  tankwagen: { kind: 'car', model: { name: 'van', len: 6.2, wid: 2.2, maxSpeed: 24, accel: 5, brake: 16, turnRate: 1.7, color: '#e8e6e0' } },
+  // kwaliteitsronde 0.70: een echte melktankwagen (de tankopbouw van models3d_vehicles.js, wit en zonder belettering) in plaats van een bestelbus
+  tankwagen: { kind: 'car', model: { name: 'truck', tank: true, livery: 'zuivel', len: 7.2, wid: 2.35, maxSpeed: 24, accel: 5, brake: 16, turnRate: 1.7, color: '#e8e6e0' } },
 };
 
 // Waar de baan begint: het hart van de streek, of de binnenstad.
@@ -32,13 +42,20 @@ const regioPunt = (regio) => {
 
 const MELDING = {
   knoei: 'Pas op, je knoeit soep!', drop: 'Bezorgd!', baalWeg: 'Een baal is van de wagen gegleden.', aangehaakt: 'Aangehaakt, sleep rustig naar de garage.',
-  tehard: 'Rustig rijden, de kinderen zitten in de bus.', hardremmen: 'Zachter remmen!', halte: 'Kinderen uitgestapt.', boerderij: 'Melk geladen.',
+  tehard: 'Rustig rijden, de kinderen zitten in de bus.', hardremmen: 'Zachter remmen!', halte: 'Kinderen ingestapt.', boerderij: 'Melk geladen.',
+  ingestapt: 'De klant stapt in. De meter loopt.',
 };
+const CRASH_DROP = 4; // m/s snelheidsverlies in één beeld: een botsing (zoals de vracht en de verhuizing)
+
+// De halte van de schoolrit is de laatste: dan stappen de kinderen uit bij de school.
+const halteTekst = (id, e, d) => (id === 'schoolrit' && e.n >= d.doelen.length ? 'Iedereen uitgestapt bij school.' : MELDING[e.type]);
 
 function maak(id, glyph, kleur, baas) {
   const regel = bijbaanById(id);
   const doelen = DOELEN[id];
+  const W = () => RIT_WERELD[id] || {}; // lui: vehicle.js laadt dit bestand via een kring, de wereldmodule bestaat dan nog niet
   const voertuig = () => MODELS[regel.voertuig];
+  const doelNu = (d) => d.doelen[Math.min(doelen.at(d.ronde.s), d.doelen.length - 1)];
   return {
     id, name: regel.naam, color: kleur, glyph, boss: baas, vehicleWord: 'je voertuig',
     blurb: regel.blurb, tagline: regel.bedrijf, intro: regel.intro,
@@ -52,6 +69,7 @@ function maak(id, glyph, kleur, baas) {
       const v = spawnJobVehicle(c.world, c.spot.x, c.spot.y, voertuig());
       if (!v) return 'Geen voertuig beschikbaar';
       c.vehicle = v;
+      ritAan(c);
       return true;
     },
 
@@ -60,15 +78,22 @@ function maak(id, glyph, kleur, baas) {
     round(c) {
       const d = c.data;
       d.ronde = startRonde(id, c.level);
-      d.doelen = [];
       const n = doelen.total(d.ronde.s);
-      let x = c.vehicle.x, y = c.vehicle.y;
-      for (let k = 0; k < n; k++) {
-        const p = randomStreetPoint(c.world.map, x, y, 220, 520, { drivable: voertuig().kind !== 'bike' }) || { x: x + 260, y };
-        d.doelen.push({ x: p.x, y: p.y });
-        x = p.x; y = p.y;
+      // de plekken van de baan in de wereld (sidejob_rideworld.js); zonder geladen tegels straatpunten zoals eerst
+      let lijst = null;
+      try { lijst = W().doelen ? W().doelen(c, d, n) : null; } catch (e) { lijst = null; }
+      if (!Array.isArray(lijst) || lijst.length < n) {
+        lijst = Array.isArray(lijst) ? lijst.slice() : [];
+        let x = lijst.length ? lijst[lijst.length - 1].x : c.vehicle.x, y = lijst.length ? lijst[lijst.length - 1].y : c.vehicle.y;
+        while (lijst.length < n) {
+          const p = randomStreetPoint(c.world.map, x, y, 220, 520, { drivable: voertuig().kind !== 'bike' }) || { x: x + 260, y };
+          lijst.push({ x: p.x, y: p.y });
+          x = p.x; y = p.y;
+        }
       }
-      d.prev = null;
+      d.doelen = lijst.slice(0, n);
+      d.prev = null; d.hitAt = -Infinity;
+      try { if (W().ronde) W().ronde(c, d); } catch (e) { console.error(e); }
       c.timeLeft = 120 + n * 90;
       // de eerste introregel noemt het bedrijf vaak zelf al ("Taxi Noordoost: de meter loopt"): dan niet nog eens ervoor
       c.msg(regel.intro[0].startsWith(regel.bedrijf) ? regel.intro[0] : `${regel.bedrijf}: ${regel.intro[0]}`, 3.5);
@@ -80,14 +105,27 @@ function maak(id, glyph, kleur, baas) {
       const d = c.data, v = c.vehicle;
       if (!d.ronde || dt <= 0) return;
       const s = d.ronde.s;
-      const doel = d.doelen[Math.min(doelen.at(s), d.doelen.length - 1)];
+      const doel = doelNu(d);
       const speed = vehicleSpeed(v);
       const prev = d.prev || { speed, angle: v.angle };
-      const turn = Math.abs(Math.atan2(Math.sin(v.angle - prev.angle), Math.cos(v.angle - prev.angle))) / dt;
+      const dA = Math.atan2(Math.sin(v.angle - prev.angle), Math.cos(v.angle - prev.angle));
+      const turn = Math.abs(dA) / dt;
+      d.draai = dA; // de kant van de bocht: een baal valt naar buiten
       d.prev = { speed, angle: v.angle };
-      const input = { speed, decel: Math.max(0, (prev.speed - speed) / dt), lat: speed * turn, dist: Math.hypot(doel.x - v.x, doel.y - v.y), bump: 0 };
+      // een botsing (een klap, geen remmen): de berging krijgt schade, zoals de vracht (CRASH_DROP)
+      const drop = prev.speed - speed;
+      let bump = 0;
+      if (drop > CRASH_DROP && prev.speed > 4 && (c.world.time || 0) - d.hitAt > 1) { d.hitAt = c.world.time || 0; bump = Math.min(1, drop / 12); }
+      // de afstand tot het doel: het voertuig, en bij de fietssoep ook een tweede koerier te voet of op de fiets (samen spelen)
+      let dist = Math.hypot(doel.x - v.x, doel.y - v.y);
+      if (id === 'fietssoep') {
+        const hulp = typeof c.world.coopHelpers === 'function' ? c.world.coopHelpers() : null;
+        if (hulp) for (const h of hulp) dist = Math.min(dist, Math.hypot(doel.x - h.x, doel.y - h.y));
+      }
+      const input = { speed, decel: Math.max(0, drop / dt), lat: speed * turn, dist, bump };
       for (const e of stapRonde(d.ronde, input, dt)) {
-        if (MELDING[e.type] && e.type !== 'done') c.msg(MELDING[e.type], 2.2);
+        if (MELDING[e.type] && e.type !== 'done') c.msg(halteTekst(id, e, d), 2.2);
+        try { if (W().gebeurtenis) W().gebeurtenis(c, d, e); } catch (er) { console.error(er); }
         if (e.type === 'fail') { c.fail(e.why); return; }
         if (e.type === 'done') {
           const r = rondeResultaat(d.ronde);
@@ -96,6 +134,7 @@ function maak(id, glyph, kleur, baas) {
           return;
         }
       }
+      try { if (W().tik) W().tik(c, d, dt); } catch (e) { console.error(e); }
     },
 
     view(c) {
@@ -103,16 +142,34 @@ function maak(id, glyph, kleur, baas) {
       if (!d.ronde) return {};
       const i = Math.min(doelen.at(d.ronde.s), d.doelen.length - 1);
       const doel = d.doelen[i];
+      const v = c.vehicle;
+      const label = id === 'berging' && !d.ronde.s.hooked ? 'Naar het wrak' : id === 'taxinacht' && !d.ronde.s.picked ? 'Haal de klant op' : doel.label || 'Naar het doel';
       return {
         marker: { x: doel.x, y: doel.y },
         progress: `${regel.bedrijf} · ${Math.min(i + 1, d.doelen.length)}/${d.doelen.length}`,
-        goal: { label: id === 'berging' && !d.ronde.s.hooked ? 'Naar het wrak' : 'Naar het doel', desc: regel.blurb },
+        goal: { label, desc: regel.blurb },
+        // samen spelen: E van een meespeler in het voertuig gaat naar de baan zolang er nu iets te helpen is (coopbijbaan.js bijbaanGastE)
+        help: !!v && hulpMogelijk(d.ronde, { speed: vehicleSpeed(v), doelDist: Math.hypot(doel.x - v.x, doel.y - v.y) }),
       };
     },
 
-    stop() {},
+    // Samen spelen (#1481): de hulp van een meespeler, bij elke baan dezelfde weg; de regel zegt of het nu kan (bijbaanregels.js).
+    helperActie(c, h) {
+      const d = c.data, v = c.vehicle;
+      if (!d.ronde || !v || !h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+      const naast = Math.hypot(h.x - v.x, h.y - v.y);
+      if (naast > HULP_R) return false; // wie helpt, rijdt mee of staat bij het voertuig
+      const doel = doelNu(d);
+      const r = hulpRonde(d.ronde, { speed: vehicleSpeed(v), doelDist: Math.hypot(doel.x - v.x, doel.y - v.y), naast });
+      if (r.tekst) c.msg(r.tekst, r.ok ? 2.6 : 1.8);
+      if (r.tekst && h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, r.tekst); // de helper hoort het ook op zijn eigen scherm
+      return r.ok;
+    },
+
+    stop(c) { ritUit(c); },
   };
 }
+const HULP_R = 12;
 
 export const fietssoep = maak('fietssoep', 'bezorger', '#e4572e', 'Keukenchef Zoep');
 export const taxinacht = maak('taxinacht', 'taxi', '#f2b705', 'Centrale Taxi Noordoost');

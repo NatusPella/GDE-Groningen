@@ -16,7 +16,7 @@ import { ankerMetWeg, STAD } from './bijbaananker.js';
 import { sfxEvent } from './sfx/haken.js';
 import { storyWorldOpen, storyGateHint } from './storyquery.js';
 import { isLoopbaanGestart } from './loopbaanlive.js';
-import { PACK_JOBS, PACK_MESSAGE, STEP_G, gateReason, newRound, stepRound, roundResult, goalCount, goalIndex, ringPoints } from './sidejobpack_rules.js';
+import { PACK_JOBS, PACK_MESSAGE, STEP_G, FEEST_AFSTAND, gateReason, newRound, stepRound, roundResult, goalCount, goalIndex, ringPoints } from './sidejobpack_rules.js';
 
 const REACH = 5.5;
 const FAR_LEAVE = 14;
@@ -170,6 +170,15 @@ const fishJob = (() => {
 })();
 
 // --- 2. Studentenfeest: te voet, keuzepaneel 1, 2 of 3 ---------------------------------------------------------------------------
+function volgendFeest(map, prev) {
+  const [r0, r1] = FEEST_AFSTAND;
+  for (const [a, b] of [[r0, r1], [r0, r1 * 1.4]]) {
+    const rp = randomStreetPoint(map, prev.x, prev.y, a, b, { cats: ['normal', 'minor'] });
+    if (rp && Math.hypot(rp.x - prev.x, rp.y - prev.y) >= r0 * 0.95) return { x: rp.x, y: rp.y, name: rp.name };
+  }
+  return null;
+}
+
 const partyJob = (() => {
   const id = 'studentenfeest', job = PACK_JOBS[id];
   const paint = (c) => {
@@ -193,7 +202,11 @@ const partyJob = (() => {
       closePanel(c);
       d.round = newRound(id, c.level);
       d.phase = 'walk'; d.help = 0; d.flash = ''; d.bad = false; d.line = '';
-      d.crowd = spawnCrowd(c, c.spot);
+      // na de eerste ronde: het volgende huisfeest, 150-260 m verderop (#1468); zonder straat daar blijft het bij deze bar
+      const verder = c.round > 0 && d.plek ? volgendFeest(c.world.map, d.plek) : null;
+      d.plek = verder || { x: c.spot.x, y: c.spot.y };
+      if (verder) c.msg(`Het feest verhuist: het volgende huisfeest is ${verder.name ? 'in de ' + verder.name : 'een paar straten verderop'}.`, 3.5);
+      d.crowd = spawnCrowd(c, d.plek);
       if (c.round === 0) c.msg('Loop naar de bar, tot 5 meter.', 3);
     },
     update(dt, c) {
@@ -204,7 +217,7 @@ const partyJob = (() => {
       for (const q of crowd) holdPed(q, p.x, p.y);
       if (d.phase === 'walk') {
         if (input.wasPressed('backspace')) { input.consume('backspace'); for (const q of crowd) freePed(q); c.skip('Je laat de bar even voor wat hij is.'); return; }
-        if (dist(p.x, p.y, c.spot.x, c.spot.y) <= REACH && !p.inVehicle && !p.swimming) {
+        if (dist(p.x, p.y, d.plek.x, d.plek.y) <= REACH && !p.inVehicle && !p.swimming) {
           d.phase = 'serve';
           panelOf(id).show();
           d.open = true;
@@ -221,7 +234,7 @@ const partyJob = (() => {
         c.skip('Je laat de bar achter je. Het feest gaat zonder jou door.');
         return;
       }
-      if (dist(p.x, p.y, c.spot.x, c.spot.y) > FAR_LEAVE || p.inVehicle) { closePanel(c); d.phase = 'walk'; return; }
+      if (dist(p.x, p.y, d.plek.x, d.plek.y) > FAR_LEAVE || p.inVehicle) { closePanel(c); d.phase = 'walk'; return; }
       let pickKey = null;
       for (let k = 0; k < 3; k++) if (input.wasPressed(String(k + 1))) { input.consume(String(k + 1)); pickKey = k; }
       const before = d.round.s.i;
@@ -250,7 +263,7 @@ const partyJob = (() => {
       if (!d.round) return {};
       const s = d.round.s;
       return {
-        marker: d.phase === 'walk' ? { x: c.spot.x, y: c.spot.y } : null,
+        marker: d.phase === 'walk' ? { x: (d.plek || c.spot).x, y: (d.plek || c.spot).y } : null,
         help: d.phase === 'serve',
         progress: `Feest ${Math.min(s.i + 1, s.orders.length)}/${s.orders.length}${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
         goal: { label: d.phase === 'walk' ? 'De bar' : 'Schenk het juiste drankje', desc: d.phase === 'walk' ? 'Loop naar de bar, tot 5 meter' : 'Kies 1, 2 of 3 voor de gast ongeduldig wordt' },
@@ -299,7 +312,7 @@ const stallJob = (() => {
       for (const q of crowd) holdPed(q, p.x, p.y);
       if (d.phase === 'walk') {
         if (input.wasPressed('backspace')) { input.consume('backspace'); for (const q of crowd) freePed(q); c.skip('Je laat de kraam even met rust.'); return; }
-        if (dist(p.x, p.y, c.spot.x, c.spot.y) <= REACH && !p.inVehicle && !p.swimming) {
+        if (dist(p.x, p.y, d.plek.x, d.plek.y) <= REACH && !p.inVehicle && !p.swimming) {
           d.phase = 'weigh';
           panelOf(id).show();
           d.open = true;
@@ -315,7 +328,7 @@ const stallJob = (() => {
         c.skip('Je laat de kraam achter je. Aaltje neemt het wel over.');
         return;
       }
-      if (dist(p.x, p.y, c.spot.x, c.spot.y) > FAR_LEAVE || p.inVehicle) { closePanel(c); d.phase = 'walk'; return; }
+      if (dist(p.x, p.y, d.plek.x, d.plek.y) > FAR_LEAVE || p.inVehicle) { closePanel(c); d.phase = 'walk'; return; }
       let dir = 0, confirm = false;
       if (input.wasPressed('1')) { input.consume('1'); dir = -1; }
       if (input.wasPressed('3')) { input.consume('3'); dir = 1; }

@@ -120,4 +120,25 @@ ok(R.kiesOvertocht(1, 0, 'west').van === 'west', 'vanaf een andere kade begint d
   }
 }
 
+// 9) #1481: voor anker loopt de klok niet door en geldt de 60-s-regel van sidejobs.js niet; te ver weg stopt de dienst eerlijk
+{
+  const { binnenvaart, ANKER_MAX } = await import('../game/js/sidejob_binnenvaart.js');
+  const kade = R.kadeById(R.THUIS).water;
+  const v = { x: kade.x, y: kade.y, vx: 0, vy: 0, speed: 0, angle: 0 };
+  const speler = { x: v.x, y: v.y, inVehicle: v };
+  const log = { failed: null, msgs: [] };
+  const c = { level: 1, streak: 0, data: {}, vehicle: v, world: { player: speler }, msg: (m) => log.msgs.push(m), complete: () => {}, fail: (w) => { log.failed = w; } };
+  binnenvaart.round(c);
+  binnenvaart.update(1, c);
+  ok(binnenvaart.needsVehicle(c) === true, 'aan het roer: voertuigplicht');
+  speler.inVehicle = null; speler.x += 80;
+  const t0 = c.timeLeft;
+  for (let k = 0; k < 120; k++) { c.timeLeft -= 1; binnenvaart.update(1, c); } // zoals sidejobs.js: eerst aftellen, dan de baan
+  ok(c.data.overtocht.anker && binnenvaart.needsVehicle(c) === false, 'voor anker: geen 60-s-regel');
+  ok(Math.abs(c.timeLeft - t0) < 1e-9 && !log.failed, 'twee minuten voor anker: de klok staat stil en niets mislukt');
+  speler.x = v.x + ANKER_MAX + 10;
+  binnenvaart.update(1, c);
+  ok(/andere schipper/.test(log.failed || ''), 'te ver weg: een eerlijke melding');
+}
+
 console.log(`binnenvaart_test: ${n} controles ok`);

@@ -12,7 +12,7 @@ const uitslag = (id, o) => { const r = startRonde(id, 1, () => 0.5); Object.assi
 // laag = geslaagd met de laagste basis en zonder fooi; hoog = de beste ronde
 const SCENARIOS = {
   fietssoep: { laag: { done: 3, spill: 3.9 }, hoog: { done: 3, spill: 0 } },
-  taxinacht: { laag: { arrived: true, fare: 6, patience: 0.02 }, hoog: { arrived: true, fare: 8, patience: 1 } },
+  taxinacht: { laag: { arrived: true, fare: 18, patience: 0.02 }, hoog: { arrived: true, fare: 30, patience: 1 } },
   veerdienst: { laag: { docked: true, t: 200, speeding: 0, bumps: 1 }, hoog: { docked: true, t: 0, speeding: 0, bumps: 0 } },
   balenrit: { laag: { dropped: true, bales: 5, lost: 5 }, hoog: { dropped: true, bales: 10, lost: 0 } },
   kermisdraai: { laag: { rides: 3, target: 3, happy: 0 }, hoog: { rides: 3, target: 3, happy: 1 } },

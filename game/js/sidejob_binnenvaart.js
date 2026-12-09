@@ -25,7 +25,11 @@ const MELDING = {
   aangelegd: 'Aangelegd. Even blijven liggen terwijl er gelost wordt.',
   anker: 'Je laat het schip voor anker: de overtocht wacht op je.',
   loskomen: 'Anker op. Verder met de overtocht.',
+  ankerVer: 'Je ging te ver bij het schip vandaan: de rederij stuurt een andere schipper.',
 };
+// m: zo ver mag de schipper van het schip voor anker (de kade op, een broodje halen); verder weg stopt de dienst eerlijk.
+// Daarvoor gold de gewone regel van sidejobs.js (60 s of 70 m bij het voertuig vandaan) en eindigde de dienst stil na een minuut (#1481).
+export const ANKER_MAX = 300;
 const HULP_R = 60;       // zo dichtbij moet de dekhulp zijn om te kunnen helpen
 const STIL = 1.2;        // m/s: zo langzaam ligt het schip stil genoeg om te helpen
 
@@ -59,7 +63,8 @@ export const binnenvaart = {
     return true;
   },
 
-  needsVehicle: () => true,
+  // voor anker hoeft de schipper niet bij het roer te blijven: dan geldt ANKER_MAX in update in plaats van de 60 s van sidejobs.js
+  needsVehicle: (c) => !(c && c.data && c.data.overtocht && c.data.overtocht.anker),
 
   round(c) {
     const d = c.data;
@@ -88,6 +93,9 @@ export const binnenvaart = {
     if (p && d.aanBoord && !aanRoer) {
       if (zetAnker(s, true) && !d.ankerMelding) { c.msg(MELDING.anker, 3); d.ankerMelding = true; }
       v.speed = 0;
+      // de klok staat stil zolang het schip voor anker ligt (sidejobs.js telt hem anders gewoon af)
+      if (Number.isFinite(c.timeLeft)) c.timeLeft = Math.max(0, s.budget - s.t);
+      if (Math.hypot(p.x - v.x, p.y - v.y) > ANKER_MAX) { c.fail(MELDING.ankerVer); return; }
       return;
     }
     if (s.anker) { zetAnker(s, false); d.ankerMelding = false; c.msg(MELDING.loskomen, 2.4); }

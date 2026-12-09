@@ -51,8 +51,8 @@ function ctxFor(r) {
     near(every, hold) { nearT++; return nearT % (hold * 10) < 2 ? 1 : 50; },                 // af en toe bij een doel
     pulse(t) { pulseT++; return pulseT % 14 === 0; },                                         // om de 1,4 s
     get activeNow() { return !!r.s.active; },
-    stopPhase(t) { return Math.round(t * 10) % 80 < 25; },                                      // 2,5 s stilstaan per 8 s
-    farmPhase(t) { return Math.round(t * 10) % 120 < 12; },
+    stopPhase(t) { return Math.round(t * 10) % 80 < 35; },                                      // 3,5 s stilstaan per 8 s (de kinderen stappen in: INSTAP_S)
+    farmPhase(t) { return Math.round(t * 10) % 140 < 50; },                                     // 5 s pompen per 14 s (POMP_S)
     brug(t) { brugT++; return brugT % 300 === 0; },                                           // om de 30 s wisselen
   };
 }
@@ -99,6 +99,43 @@ for (let lvl = 1; lvl <= 5; lvl++) {
   const nodig = (v) => { let temp = 4; for (let at = 0; at <= m.farms; at++) temp += m.heat * (480 / v + 8) * (1 + Math.min(at, m.farms) * 0.2); return temp; };
   ok(nodig(16) < 12, 'melkrit niveau ' + lvl + ': te halen op 16 m/s (' + nodig(16).toFixed(1) + ' graden)');
   ok(nodig(4) >= 12 || lvl === 1, 'melkrit niveau ' + lvl + ': stapvoets lukt het niet (de klok telt)');
+}
+// Samen spelen (#1481): de hulp van een meespeler in de vier rijdende banen met een rol, via één ingang (hulpRonde)
+{
+  const { hulpRonde, hulpMogelijk, kentHulp, SPANBAND_S, INSTAP_S, POMP_S, HULP_FOOI } = await import('../game/js/bijbaanregels.js');
+  ok(['balenrit', 'melkrit', 'schoolrit', 'berging'].every(kentHulp) && !kentHulp('taxinacht') && !kentHulp('fietssoep') && !kentHulp('xx'), 'vier banen met een E-hulp, de passagier en de tweede koerier zonder');
+  // balenrit: alleen bij stilstand, daarna houden de balen meer zijkracht
+  const b = startRonde('balenrit', 3);
+  ok(!hulpMogelijk(b, { speed: 5 }) && !hulpRonde(b, { speed: 5 }).ok, 'balenrit: rijdend geen spanbanden');
+  ok(hulpRonde(b, { speed: 0 }).ok && b.s.spanband === SPANBAND_S, 'balenrit: stil, de spanbanden zitten');
+  ok(!hulpRonde(b, { speed: 0 }).ok, 'balenrit: niet meteen nog eens');
+  const lat = b.s.limit * 1.2; let weg = 0; for (let k = 0; k < 200; k++) weg += stapRonde(b, { lat, dist: 300 }, 0.1).filter((e) => e.type === 'baalWeg').length;
+  const b2 = startRonde('balenrit', 3); let weg2 = 0; for (let k = 0; k < 200; k++) weg2 += stapRonde(b2, { lat, dist: 300 }, 0.1).filter((e) => e.type === 'baalWeg').length;
+  ok(weg === 0 && weg2 > 0, 'balenrit: met spanbanden glijdt er in dezelfde bochten geen baal af, zonder wel', weg + ' ' + weg2);
+  // melkrit: pompen duurt POMP_S, met de slang van de bijrijder de helft, en de tank koelt
+  const m = startRonde('melkrit', 1); m.s.temp = 6;
+  ok(!hulpRonde(m, { speed: 0, doelDist: 40 }).ok, 'melkrit: niet ver van de boerderij');
+  ok(hulpRonde(m, { speed: 0, doelDist: 3 }).ok && m.s.temp === 5.5, 'melkrit: de slang aan, een halve graad koeler');
+  let tPomp = 0; while (m.s.at === 0 && tPomp < 20) { stapRonde(m, { dist: 2, speed: 0 }, 0.1); tPomp += 0.1; }
+  ok(Math.abs(tPomp - POMP_S / 2) < 0.25, 'melkrit: samen pompen kost de helft', tPomp.toFixed(1));
+  const m2 = startRonde('melkrit', 1); let t2 = 0; while (m2.s.at === 0 && t2 < 20) { stapRonde(m2, { dist: 2, speed: 0 }, 0.1); t2 += 0.1; }
+  ok(Math.abs(t2 - POMP_S) < 0.25, 'melkrit: alleen pompen kost POMP_S', t2.toFixed(1));
+  // schoolrit: de kinderen stappen in INSTAP_S, met een begeleider de helft en een fooi
+  const sr = startRonde('schoolrit', 1);
+  ok(hulpRonde(sr, { speed: 0, doelDist: 2 }).ok && !hulpRonde(sr, { speed: 0, doelDist: 2 }).ok, 'schoolrit: één hulp per halte');
+  let ts = 0; while (sr.s.at === 0 && ts < 20) { stapRonde(sr, { dist: 1, speed: 0 }, 0.1); ts += 0.1; }
+  ok(Math.abs(ts - INSTAP_S / 2) < 0.25 && sr.s.hulpTip === HULP_FOOI, 'schoolrit: halve instaptijd en een fooi', ts.toFixed(1));
+  // berging: samen aanhaken haalt een seconde van de twee af, één keer
+  const bg = startRonde('berging', 1);
+  ok(hulpRonde(bg, { speed: 0, doelDist: 2 }).ok && !hulpRonde(bg, { speed: 0, doelDist: 2 }).ok, 'berging: één keer meehaken');
+  let tb = 0; while (!bg.s.hooked && tb < 10) { stapRonde(bg, { dist: 2, speed: 0 }, 0.1); tb += 0.1; }
+  ok(tb < 1.25, 'berging: aanhaken in de helft van de tijd', tb.toFixed(1));
+  // nachttaxi: eerst de klant, de meter loopt pas daarna
+  const tx = startRonde('taxinacht', 1);
+  stapRonde(tx, { speed: 12, dist: 200 }, 0.25);
+  ok(!tx.s.picked && tx.s.distTravelled === 0, 'nachttaxi: zonder klant loopt de meter niet');
+  const ev = stapRonde(tx, { speed: 0.5, dist: 4 }, 0.1);
+  ok(tx.s.picked && ev.some((e) => e.type === 'ingestapt') && !ev.some((e) => e.type === 'done'), 'nachttaxi: de klant stapt in, de rit begint');
 }
 // na het einde doet stapRonde niks meer
 const e = startRonde('balenrit', 1);

@@ -118,7 +118,7 @@ const geld = (s) => s.gs.map((g) => g.gw.money);
 
 // ------------------------------------------------------------------ het kader: de regels en de berichten
 t('de tabel: taxi, bezorger, krantenwijk, vracht, rondvaart, veerdienst en rechtbank met een rol en een hulptekst; een andere baan is niet gedeeld', () => {
-  assert.deepEqual(Object.keys(B.BIJBAAN_REGELS).sort(), ['bezorger', 'bietenoogst', 'binnenvaart', 'cabaret', 'krantenwijk', 'loket', 'marktkraam', 'rechtbank', 'rondvaart', 'rondvaarttour', 'snackoverlast', 'studentenfeest', 'taxi', 'tjalke', 'toeristengids', 'veerdienst', 'vracht']);
+  assert.deepEqual(Object.keys(B.BIJBAAN_REGELS).sort(), ['balenrit', 'berging', 'bezorger', 'bietenoogst', 'binnenvaart', 'cabaret', 'fietssoep', 'krantenwijk', 'loket', 'marktkraam', 'melkrit', 'rechtbank', 'rondvaart', 'rondvaarttour', 'schoolrit', 'snackoverlast', 'studentenfeest', 'taxi', 'taxinacht', 'tjalke', 'toeristengids', 'veerdienst', 'vracht']);
   for (const [id, r] of Object.entries(B.BIJBAAN_REGELS)) assert.ok(r.rol.length > 3 && r.hulp.length > 20, id);
   assert.equal(B.bijbaanMetCoop('taxi'), true); assert.equal(B.bijbaanMetCoop('bus'), false); assert.equal(B.bijbaanMetCoop('constructor'), false);
   const alles = JSON.stringify(B.BIJBAAN_REGELS) + [B.BIJBAAN_TEKST.hostStart('A','B'), B.BIJBAAN_TEKST.laat('B'), B.BIJBAAN_TEKST.ja('B','h'), B.BIJBAAN_TEKST.gevraagd('B'), B.BIJBAAN_TEKST.bezig, B.BIJBAAN_TEKST.nee, B.BIJBAAN_TEKST.eindOk].join(' ');
@@ -137,6 +137,7 @@ t('de pure toestand: starter doet mee, geen antwoord is nee, geen late instap, v
   const uit = B.beginBijbaan(st, 'taxi', 'Grunn Taxi', [1, 2, 3], 1, 'Tessa');
   assert.deepEqual(uit.map((u) => u.slot), [2, 3], 'de starter wordt niet gevraagd');
   assert.equal(B.antwoordBijbaan(st, 2, true), true); assert.equal(B.antwoordBijbaan(st, 2, false), false, 'één antwoord per speler');
+  assert.equal(B.UITNODIGING_S, 20, 'Meedoen? staat 20 s open, gelijk aan een opdracht (coopmeedoen.js)');
   B.tikBijbaan(st, B.UITNODIGING_S + 1, v);
   assert.equal(st.keuze[3], 'nee', 'geen antwoord is nee'); assert.equal(B.antwoordBijbaan(st, 3, true), false, 'na de tijd telt een J niet meer');
   assert.deepEqual(B.deelnemers(st, v), [1, 2]);
@@ -144,10 +145,18 @@ t('de pure toestand: starter doet mee, geen antwoord is nee, geen late instap, v
   assert.deepEqual(r.map((x) => [x.slot, x.geld, x.xp]), [[1, 80, 10], [2, 80, 10]], 'elke meespeler het volle bedrag en alle punten');
   assert.deepEqual(B.beloningBijbaan(st, v, { basis: 80, vak: 'vervoer', xp: 10, ronde: 0 }), [], 'dezelfde ronde nogmaals geeft niets');
   assert.equal(B.beloningBijbaan(st, v, { basis: 80, ronde: 1 })[0].id !== r[0].id, true, 'een volgende ronde heeft een eigen id');
+  assert.deepEqual(B.tweedeKansBijbaan(st, v), [0, 3], 'na de ronde: wie niet antwoordde (ook de host bij de baan van een gast) krijgt een tweede kans');
+  assert.equal(st.gesloten, false); assert.equal(st.rest, B.UITNODIGING_S);
+  assert.equal(B.antwoordBijbaan(st, 3, true), true, 'zijn J telt nu, voor de volgende ronde');
+  assert.deepEqual(B.tweedeKansBijbaan(st, v), [], 'wie antwoordde wordt niet nog eens gevraagd');
   B.verlaatBijbaan(st, 2);
-  assert.deepEqual(B.beloningBijbaan(st, new Set([1]), { basis: 80, ronde: 2 }).map((x) => x.slot), [1], 'wie wegvalt krijgt niets meer');
+  assert.deepEqual(B.beloningBijbaan(st, new Set([1, 3]), { basis: 80, ronde: 2 }).map((x) => x.slot), [1, 3], 'wie wegvalt krijgt niets meer');
   assert.deepEqual(B.beloningBijbaan(st, v, { basis: 0, ronde: 5 }), [], 'niets te betalen');
   assert.equal(B.laatBijbaan(st, 9), true, 'een laatkomer kijkt mee'); assert.equal(st.keuze[9], 'nee');
+  assert.deepEqual(B.tweedeKansBijbaan(st, new Set([1, 3, 9])), [9], 'en wordt na de ronde gevraagd');
+  const st2 = B.maakBijbaan(); B.beginBijbaan(st2, 'taxi', 'Grunn Taxi', [1, 2], null, 'Tammo');
+  B.antwoordBijbaan(st2, 1, false); B.tikBijbaan(st2, B.UITNODIGING_S + 1, new Set([1, 2]));
+  assert.deepEqual(B.tweedeKansBijbaan(st2, new Set([1])), [], 'een eigen N blijft een N; wie weg is wordt niet gevraagd');
   B.eindeBijbaan(st); assert.deepEqual(B.beloningBijbaan(st, v, { basis: 80, ronde: 7 }), [], 'zonder baan geen beloning');
 });
 
@@ -196,7 +205,12 @@ t('een baan die niet gedeeld wordt (streekbus) blijft bij de host: geen verzoek,
   assert.equal(s.hw.coopBijbaanStart('bus', 'Streekbus', null), false);
   lopers.start('bus'); s.step(1); assert.ok(!(s.gs[0].gw.coopBijbaanGast && s.gs[0].gw.coopBijbaanGast.uitn), 'geen uitnodiging');
   let delen = 0; const oud = s.hw.coopDeel; s.hw.coopDeel = (...a) => { delen++; return oud(...a); };
+  const geldVoor = s.gs[0].gw.money;
   lopers.complete(60, 10); assert.equal(delen, 1, 'het oude delen werkt nog voor andere banen');
+  s.step(1);
+  // #1481 (S4 punt 5): een baan zonder samen-regel betaalt een gast die niet meedoet niets (au-samen-kern: deelMetGasten zonder groep of slots)
+  assert.equal(s.gs[0].gw.money, geldVoor, 'een afwezige gast krijgt geen loon van een baan zonder regel');
+  assert.equal(s.gs[0].gw.coopVerdiend || 0, 0);
   lopers.eind('ok');
 });
 
@@ -212,19 +226,22 @@ t('twee gasten: J doet mee, N en geen antwoord niet; alleen wie meedoet krijgt d
   assert.equal(a.money > 0, true); assert.equal(b.money, 0, 'N: geen beloning'); assert.equal(c.money, 0, 'geen antwoord is nee');
   assert.equal(c.sideJob.active, true, 'wie meekijkt ziet wel waar de baan is');
   assert.equal(c.coopVerdiend || 0, 0);
+  assert.equal(B.bijbaanKaartModel(b), null, 'wie zelf N zei, krijgt geen tweede vraag');
+  assert.equal(B.bijbaanKaartModel(c).titel, 'Meedoen?', 'wie niet antwoordde krijgt na de ronde een tweede kans');
   druk(c, 'j'); s.step(1); s.lopers.complete(60, 10); s.step(1);
-  assert.equal(c.money, 0, 'een late J telt niet: geen late instap halverwege een baan');
+  assert.ok(c.money > 0, 'zijn J telt voor de volgende ronde'); assert.equal(b.money, 0);
   s.lopers.eind('ok'); s.step(1);
 });
 
-t('geen late instap: wie aansluit terwijl de baan loopt kijkt mee en krijgt niets; bij de volgende baan doet hij gewoon mee', () => {
+t('geen late instap halverwege een ronde: wie aansluit kijkt mee en krijgt niets; na de ronde een tweede kans, bij de volgende baan gewoon uitgenodigd', () => {
   const s = opzet(1);
   s.lopers.start('taxi'); s.step(1); druk(s.gs[0].gw, 'j'); s.step(1);
   const laat = s.sluit(5); nepBanen(laat.gw); s.step(3);
-  assert.ok(tekstIn(laat.gw, /loopt al, de volgende doe je mee/), 'een melding: ' + JSON.stringify(laat.gw.messages));
+  assert.ok(tekstIn(laat.gw, /loopt al: je kijkt mee en na deze ronde krijg je de vraag opnieuw/), 'een melding: ' + JSON.stringify(laat.gw.messages));
   assert.equal(laat.gw.sideJob.active, true, 'hij ziet wel waar de baan is');
   s.lopers.complete(60, 10); s.step(1);
-  assert.ok(s.gs[0].gw.money > 0); assert.equal(laat.gw.money, 0, 'de laatkomer kreeg niets van deze baan');
+  assert.ok(s.gs[0].gw.money > 0); assert.equal(laat.gw.money, 0, 'de laatkomer kreeg niets van deze ronde');
+  assert.equal(B.bijbaanKaartModel(laat.gw).titel, 'Meedoen?', 'na de ronde: de tweede kans');
   s.lopers.eind('ok'); s.step(1);
   s.lopers.start('taxi'); s.step(1); assert.equal(B.bijbaanKaartModel(laat.gw).titel, 'Meedoen?', 'de volgende baan: gewoon uitgenodigd');
   druk(laat.gw, 'j'); s.step(1); s.lopers.complete(60, 10); s.step(1);
