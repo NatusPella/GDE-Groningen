@@ -131,5 +131,30 @@ ok(/out\.push\(\['unstuck'/.test(menu) && !/if \(plan\) out\.push\(\['unstuck'/.
 ok(/noSkip|force/.test(read('game/js/softlock.js')), 'softlock.js kent de gedwongen afronding');
 ok(!/egg: \{\s*begin: \(st, b\) => \{ b\.eggs = eggsFound\(\); \},\s*met: \(st, b\) => eggsFound\(\) > \(b\.eggs \?\? Infinity\),/.test(story), 'de eierbalstap is af als er geen eierbal meer te vinden is');
 
+// --- #1450: alleen stilstand met invoer telt, en het vangnet vraagt eerst ---
+{
+  const run = (secs, input) => { const st = S.nieuwStall(); const fired = []; for (let k = 0; k < secs; k++) { const r = S.stepStall(st, 1, { key: 'A', x: 0, y: 0, busy: false, input: typeof input === 'function' ? input(k) : input }); if (r.fire) fired.push([r.fire, k]); } return { st, fired }; };
+  ok(run(1200, false).fired.length === 0, 'AFK (geen invoer) bouwt in 20 minuten geen stilstand op: geen hint, geen ingreep');
+  const vast = run(260, true);
+  ok(vast.fired.length === 2 && vast.fired[0][0] === 'hint' && vast.fired[1][0] === 'assist', 'wie het blijft proberen en niet verder komt krijgt hint en ingreep', JSON.stringify(vast.fired));
+  const tik = run(400, (k) => k % 8 === 0);   // af en toe een toets (elke 8 s): binnen de genade, dat telt als proberen
+  ok(tik.fired.some((f) => f[0] === 'assist'), 'af en toe een toets telt als proberen (binnen INPUT_GRACE_S)');
+  const kijk = run(400, (k) => k < 30);       // eerst iets proberen, daarna alleen rondkijken
+  ok(kijk.st.t <= 30 + S.INPUT_GRACE_S + 1 && !kijk.fired.some((f) => f[0] === 'assist'), 'stoppen met invoer stopt de teller', kijk.st.t);
+  const st = S.nieuwStall();
+  for (let k = 0; k < 250; k++) S.stepStall(st, 1, { key: 'A', x: 0, y: 0, busy: false, input: true });
+  S.declineStall(st);
+  ok(st.t === 0 && st.rungs === 0 && st.nextAt === S.STALL_HINT_S, '"Nee, ik kijk rond" zet de teller terug');
+  ok(S.inputTrying({ axis: [0, -1] }) && S.inputTrying({ keys: 1 }) && S.inputTrying({ mouseDown: true }) && !S.inputTrying({ axis: [0, 0], keys: 0 }) && !S.inputTrying(null), 'inputTrying: lopen, een toets of klikken telt; niets of alleen rondkijken niet');
+  ok(['bring', 'rescue-goal', 'offer-skip', 'force'].every(S.needsAsk) && !['hint', 'lend', 'unblock'].some(S.needsAsk), 'verplaatsen, overslaan en afronden vragen eerst; hint, lenen en weghalen niet');
+  ok(S.SOFTLOCK_TEXT.ask === 'Zit je vast?' && S.SOFTLOCK_TEXT.askNo && S.SOFTLOCK_TEXT.askBring, 'de vraag en de knoppen hebben een tekst');
+  const tick = story.slice(story.indexOf('function softlockTick'), story.indexOf('const gateOpenNow'));
+  ok(tick.includes('filter(needsAsk)') && tick.includes('rt.stuckAsk = {') && !tick.includes('coopRole'), 'softlockTick vraagt eerst, voor iedereen (ook in Samen spelen: geen rol, nooit zonder vraag)');
+  ok(tick.includes('inputTrying(') && tick.includes('activity, input });'), 'softlockTick geeft de invoer door aan de teller');
+  const answer = story.slice(story.indexOf('function answerStuck(yes)'), story.indexOf('function updateStuckUi'));
+  ok(answer.includes('declineStall(stall)') && answer.includes('runAssist('), 'ja voert de hulp uit, nee zet de teller terug');
+  ok(story.includes("ask.id = 'story-stuck'") && read('game/js/hud_panel.css').includes('#story-stuck {'), 'de vraag heeft een element en een stijl');
+}
+
 console.log(`softlock_net_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

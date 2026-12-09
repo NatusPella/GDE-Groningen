@@ -93,8 +93,9 @@ import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
-import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT } from './softlock.js';
+import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
 import { playerBusy } from './busy.js';
+import { setNoticeScopeSource } from './notifyqueue.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
@@ -1417,7 +1418,41 @@ function initSkipUi() {
   root.innerHTML = '<button type="button"><span class="hud-key">O</span><span class="ss-label"></span></button>';
   document.body.appendChild(root);
   root.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); pressSkipHud(); });
-  els = { root };
+  // "Zit je vast?" (#1450): het vangnet vraagt het eerst; ja voert de hulp uit, nee zet de teller terug
+  const ask = document.createElement('div');
+  ask.id = 'story-stuck';
+  ask.hidden = true;
+  ask.setAttribute('role', 'group');
+  ask.innerHTML = `<span class="sk-q">${SOFTLOCK_TEXT.ask}</span><button type="button" data-sk="ja"><span class="hud-key">O</span><span class="sk-ja"></span></button><button type="button" class="sk-nee" data-sk="nee">${SOFTLOCK_TEXT.askNo}</button>`;
+  document.body.appendChild(ask);
+  ask.addEventListener('mousedown', (e) => e.stopPropagation());
+  ask.addEventListener('click', (e) => { const b = e.target.closest('[data-sk]'); if (!b) return; e.stopPropagation(); answerStuck(b.dataset.sk === 'ja'); });
+  els = { root, ask };
+}
+
+// Het antwoord op "Zit je vast?": ja voert de bewaarde hulp uit (bij het doel zetten, overslaan aanbieden, afronden), nee zet de teller terug.
+function answerStuck(yes) {
+  const q = rt.stuckAsk;
+  rt.stuckAsk = null;
+  if (!q || !world) return;
+  const step = rt.cur;
+  if (!yes || !step || step.end || step.id !== q.key) { if (!yes) declineStall(stall); return; }
+  for (const a of q.acts) runAssist(world, step, a);
+}
+
+function updateStuckUi() {
+  if (!els || !els.ask) return;
+  const q = rt.stuckAsk;
+  if (q && (world.time > q.until || !rt.cur || rt.cur.end || rt.cur.id !== q.key || stall.episode !== q.episode)) rt.stuckAsk = null; // verlopen, andere stap of weer in beweging: geen antwoord is geen hulp
+  const skipUp = !!(els.root && !els.root.hidden);
+  const show = !!rt.stuckAsk && !skipUp && !world.pigeonMode && !isCinematicActive() && !isMissionActive();
+  if (show) {
+    const label = rt.stuckAsk.acts.some((a) => a === 'bring' || a === 'rescue-goal') ? SOFTLOCK_TEXT.askBring : SOFTLOCK_TEXT.askSkip;
+    const el = els.ask.querySelector('.sk-ja');
+    if (el.textContent !== label) el.textContent = label;
+  }
+  if (els.ask.hidden === show) { els.ask.hidden = !show; document.body.classList.toggle('story-stuck-on', show); }
+  if (show && world.input.wasPressed('o')) { world.input.consume('o'); answerStuck(true); }
 }
 
 // Op het scherm: de eerste druk op O vraagt het, de tweede (binnen 8 seconden) slaat over. Zo gaat het nooit per ongeluk.
@@ -1508,6 +1543,8 @@ export function initStory(w) {
   initStoryFun(w);
   initStoryEikea(w, () => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'eikea' ? rt.base : null));
   initSkipUi();
+  // kwaliteitsronde 0.70 (S6): de meldingenwachtrij ruimt bij de start van een andere missie de meldingen van de vorige op
+  setNoticeScopeSource(() => activeMissionIndex());
   registerNarrative('say', { active: () => (!!world && (rt.sayUntil || 0) > world.time) || bridgeActive() });
   // Loopbaan-keuzemomenten: laad profiel en injecteer CSS (#1393)
   careerChoiceProfile = loadCareerChoiceProfile();
@@ -1569,6 +1606,7 @@ export function updateStory(dt, w) {
   rt.runT = step && !step.end && step.kind === 'mission' && activeMissionIndex() === missionIdx(step) ? (rt.runT || 0) + dt : 0;
   updateSkipUi();
   softlockTick(dt, w, step);
+  updateStuckUi();
   if (rt.helpOffer && w.time > rt.helpOffer.at && !isCinematicActive() && !isBannerUp() && !w.paused) {
     const o = rt.helpOffer;
     rt.helpOffer = null;
@@ -1681,8 +1719,11 @@ function softlockTick(dt, w, step, opt = {}) {
   const missionOn = isMissionActive();
   const activity = playerBusy(w, ACTIVITY_BUSY).busy || missionOn;   // een missie waarin je een kwartier niet beweegt telt als vast (stap in een fase die nooit eindigt)
   const narrative = !opt.quiet && (narrativeBusy() || isCinematicActive());   // quiet: de QA-simulatie loopt sneller dan de echte tijd, gesprekken dat niet
-  const busy = !!w.paused || !!w.uiPaused || narrative || activity || isShopOpen() || playerBusy(w, MISSION_BUSY).busy;
-  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity });
+  const busy = !!w.paused || !!w.uiPaused || narrative || activity || isShopOpen() || playerBusy(w, MISSION_BUSY).busy || !!rt.stuckAsk;
+  // #1450: alleen stilstand met invoer telt (lopen, sturen, een toets); rondkijken, AFK of praten met een vriend niet. quiet: de QA-simulatie
+  const inp = w.input;
+  const input = opt.quiet ? true : inputTrying({ axis: inp.axis ? inp.axis() : null, keys: (inp.keys ? inp.keys.size : 0) + (inp.padKeys ? inp.padKeys.size : 0), mouseDown: inp.mouse && inp.mouse.down });
+  const r = stepStall(stall, dt, { key: step.id, x: body.x, y: body.y, busy, narrative, activity, input });
   if (!r.fire) return;
   if (r.fire === 'hint') { w.addMessage(SOFTLOCK_TEXT.hint, 8); return; }
   if (r.fire === 'unblock-narrative') {
@@ -1698,14 +1739,23 @@ function softlockTick(dt, w, step, opt = {}) {
     stalledS: r.t, hasPlace, nearGoal: !hasPlace || Math.hypot(g.x - body.x, g.y - body.y) < NEAR_GOAL_M,
     placeOk: hasPlace ? vrij1(g.x, g.y) : false, gated: gateOpenNow(step), rescued: rt.rescuedAt >= 0, blockers: [], noSkip: stepNoSkip(step), calm: !isMissionActive() && !isCinematicActive() && !w.pendingRespawn,
   });
-  for (const a of acts) {
-    if (a === 'bring' || a === 'rescue-goal') { if (storyRescue()) w.addMessage(SOFTLOCK_TEXT.bring, 4); }
-    else if (a === 'offer-skip') { rt.skipForced = true; rt.skipUntil = w.time + SKIP_OFFER_S; w.addMessage(SOFTLOCK_TEXT.skip, 8); }
-    else if (a === 'lend') lendGate(step);
-    else if (a === 'force') forceFinish(step);
-    else if (a === 'unblock') releaseAllPlay(w);
-    else w.addMessage(SOFTLOCK_TEXT.hint, 8);
+  // #1450: verplaatsen, overslaan en afronden gebeuren nooit zonder vraag (ook niet in Samen spelen); de rest meteen.
+  // quiet (de QA-simulatie) beantwoordt de vraag zelf met ja.
+  const ask = acts.filter(needsAsk);
+  for (const a of acts) if (!needsAsk(a)) runAssist(w, step, a);
+  if (ask.length) {
+    if (opt.quiet) for (const a of ask) runAssist(w, step, a);
+    else rt.stuckAsk = { acts: ask, key: step.id, until: w.time + ASK_TIMEOUT_S, episode: stall.episode };
   }
+}
+
+function runAssist(w, step, a) {
+  if (a === 'bring' || a === 'rescue-goal') { if (storyRescue()) w.addMessage(SOFTLOCK_TEXT.bring, 4); }
+  else if (a === 'offer-skip') { rt.skipForced = true; rt.skipUntil = w.time + SKIP_OFFER_S; w.addMessage(SOFTLOCK_TEXT.skip, 8); }
+  else if (a === 'lend') lendGate(step);
+  else if (a === 'force') forceFinish(step);
+  else if (a === 'unblock') releaseAllPlay(w);
+  else w.addMessage(SOFTLOCK_TEXT.hint, 8);
 }
 
 // Een eis die nog niet gehaald is (wapen, fiets, auto, boot, nacht) of een kost die de speler niet heeft, bij een stap die vastzit.

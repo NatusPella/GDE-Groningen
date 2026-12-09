@@ -846,6 +846,16 @@ html.rustig-drukwerk #hud .pl-name { text-shadow: 4px 4px 0 var(--ds-c-ink-inkt)
 #story-skip .ss-label { margin-left: 0.55em; }
 #story-skip .hud-key { font-family: var(--ds-font-zeef-kop); font-weight: 800; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border-radius: 4px; }
 body.cine-hide-hud #story-skip { display: none; }
+/* Zit je vast? (story.js, #1450): het vangnet vraagt eerst. Zelfde plek en stijl als de overslaanknop, met een tweede knop Nee */
+#story-stuck { position: fixed; left: 60%; bottom: 17%; transform: translateX(-50%); z-index: 40; pointer-events: auto; zoom: var(--ui, 1); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: min(72vw, 760px); }
+#story-stuck[hidden] { display: none; }
+#story-stuck .sk-q { font: 800 20px/1.1 var(--ds-font-zeef-kop); letter-spacing: 0.04em; color: var(--ds-c-ink-papier); text-shadow: var(--hud-shadow); }
+#story-stuck button { min-height: 44px; padding: 6px 16px 6px 10px; cursor: pointer; font: 800 18px/1.1 var(--ds-font-zeef-kop); letter-spacing: 0.04em; color: var(--ds-c-ink-inkt); background: var(--ds-c-ink-geel); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: 8px; box-shadow: var(--ds-schaduw-hard); }
+#story-stuck button.sk-nee { background: var(--ds-c-ink-papier); padding-left: 16px; }
+#story-stuck button:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-c-ink-inkt); outline-offset: var(--ds-focus-afstand); }
+#story-stuck .sk-ja { margin-left: 0.55em; }
+#story-stuck .hud-key { font-family: var(--ds-font-zeef-kop); font-weight: 800; background: var(--ds-c-ink-inkt); color: var(--ds-c-ink-papier); border-radius: 4px; }
+body.cine-hide-hud #story-stuck { display: none; }
 /* #1412: achter de eindkaart staan de uitslagcijfers links (max 56%, 15% van onderen); de overslaanknop gaat rechtsonder en wordt
    zo nodig smaller, zodat hij niet over de verliesregel ligt (1280x720: de knop stond op 60% en dekte "Verlies: ..." af). */
 body.bm-eindkaart #story-skip { left: auto; right: max(2.5vw, 24px); transform: none; bottom: 15%; max-width: min(32vw, 520px); }

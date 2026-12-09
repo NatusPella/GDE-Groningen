@@ -11,6 +11,10 @@
 // Een stap is "stil" als de speler er niet meer doorheen komt: hij loopt niet meer (minder dan STALL_MOVE_M van het anker), het
 // scherm is niet bezet (menu, film, minigame, missie, bijbaan) en de stap veranderde niet. Wie speelt, rijdt of in een minigame zit,
 // bouwt dus nooit stilstand op; wie een minigame niet meer uit komt, heeft de knop Vastgelopen.
+// Vraag eerst (#1450, kwaliteitsronde 0.70): de stilstand telt alleen als de speler iets probeert (invoer in de laatste INPUT_GRACE_S
+// seconden: lopen, sturen, gas, een toets) en toch niet verder komt. Wie AFK is, met een vriend praat of alleen rondkijkt, bouwt niets op.
+// Wat de speler verplaatst of de stap beeindigt (ASK_ACTIONS) gebeurt nooit zonder vraag: story.js toont "Zit je vast?" en doet het pas
+// na een ja. Een nee zet de teller terug; geen antwoord doet niets (de volgende poging vraagt opnieuw).
 // Samen spelen: alles werkt op het eigen lichaam en het eigen verhaal van wie het doet (voortgang per speler, #429); een gast die
 // in de missie van de gastheer zit, stapt eerst uit (storyskip.js). Er verandert niets aan de wereld van de gastheer.
 
@@ -23,6 +27,8 @@ export const NARRATIVE_MAX_S = 180;   // een gesprek, telefoontje of film dat zo
 export const ACTIVITY_MAX_S = 900;    // een minigame of bijbaan waarin de speler zo lang geen meter beweegt wordt gestopt
 export const NEAR_GOAL_M = 60;        // dichter dan dit bij het doel telt als "bij het doel": dan helpt verplaatsen niet meer
 export const RESCUE_EARNED_S = 60;    // na een redding en zo lang geen voortgang is overslaan verdiend
+export const INPUT_GRACE_S = 10;      // invoer van zo kort geleden telt nog als "de speler probeert het"
+export const ASK_TIMEOUT_S = 30;      // zo lang staat de vraag "Zit je vast?" in beeld; daarna verdwijnt hij zonder iets te doen
 
 // De risicoklassen waar een stap last van kan hebben (de inventaris van het document).
 export const RISKS = Object.freeze({
@@ -41,6 +47,10 @@ export const RISKS = Object.freeze({
 // De acties van het vangnet. `TERMINAL` beeindigen de stap altijd.
 export const ACTIONS = Object.freeze(['hint', 'unblock', 'bring', 'rescue-goal', 'lend', 'offer-skip', 'force']);
 export const TERMINAL = Object.freeze(['offer-skip', 'force']);
+// Wat de speler verplaatst of de stap beeindigt: altijd eerst de vraag "Zit je vast?" (#1450). Een hint, het lenen van een eis en het
+// weghalen van een hangende scene vragen niets.
+export const ASK_ACTIONS = Object.freeze(['bring', 'rescue-goal', 'offer-skip', 'force']);
+export const needsAsk = (action) => ASK_ACTIONS.includes(action);
 
 // Welke risico's bij welk doeltype horen (`goal.type` van een activiteit; een missie heeft zijn eigen rij).
 export const GOAL_RISKS = Object.freeze({
@@ -115,10 +125,17 @@ export function healersOf(step, risk) {
 
 // --- stilstand ------------------------------------------------------------------------------------------------
 
-export const nieuwStall = () => ({ t: 0, key: '', ax: NaN, ay: NaN, rungs: 0, nextAt: STALL_HINT_S, narr: 0, episode: 0 });
+export const nieuwStall = () => ({ t: 0, key: '', ax: NaN, ay: NaN, rungs: 0, nextAt: STALL_HINT_S, narr: 0, episode: 0, inputAgo: 0 });
+
+// De speler zei "Nee, ik kijk rond": de teller begint opnieuw (de hint en de vraag komen pas na een nieuwe stilstand).
+export function declineStall(st) { st.t = 0; st.rungs = 0; st.nextAt = STALL_HINT_S; st.episode++; }
+
+// Probeert de speler iets? input: { axis: [x, y], keys: aantal ingedrukte toetsen, mouseDown }. Rondkijken met de muis telt niet.
+export const inputTrying = (i) => !!i && ((Array.isArray(i.axis) && (Math.abs(i.axis[0] || 0) > 0.05 || Math.abs(i.axis[1] || 0) > 0.05)) || (i.keys || 0) > 0 || !!i.mouseDown);
 
 // Een frame. i: { key (de stap), x, y (de speler of zijn voertuig), busy (menu, film, minigame, missie, bijbaan, respawn: de stilstand
-// telt dan niet door), narrative (een gesprek, telefoontje of scene speelt) }.
+// telt dan niet door), narrative (een gesprek, telefoontje of scene speelt), input (de speler probeert iets deze frame; weggelaten telt
+// als ja, zoals in het model: een speler die vastzit en het blijft proberen) }.
 // Geeft { fire: null | 'hint' | 'assist' | 'unblock-narrative', t } terug en werkt `st` bij.
 export function stepStall(st, dt, i) {
   dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 1) : 0;   // een hapering van seconden telt niet als stilstand
@@ -132,6 +149,9 @@ export function stepStall(st, dt, i) {
   st.act = i.activity ? (st.act || 0) + dt : 0;
   if (st.act > ACTIVITY_MAX_S) { st.act = 0; return { fire: 'unblock-narrative', t: st.t }; }
   if (i.busy) return { fire: null, t: st.t };
+  // alleen stilstand met invoer telt (#1450): AFK, praten of rondkijken bouwt niets op
+  st.inputAgo = i.input === false ? (st.inputAgo || 0) + dt : 0;
+  if (st.inputAgo > INPUT_GRACE_S) return { fire: null, t: st.t };
   st.t += dt;
   if (st.t >= st.nextAt) {
     const first = st.rungs === 0;
@@ -209,6 +229,10 @@ const a_done = (m) => m.done;
 
 export const SOFTLOCK_TEXT = Object.freeze({
   hint: 'Zit je vast? Open het menu, kies Spel, Overzicht, Vastgelopen: daar zet je jezelf bij het doel of sla je de stap over.',
+  ask: 'Zit je vast?',
+  askBring: 'Breng me bij het doel',
+  askSkip: 'Help me verder',
+  askNo: 'Nee, ik kijk rond',
   bring: 'Het verhaal zette je bij het doel.',
   skip: 'Deze stap lijkt vast te zitten. Kies in het menu Spel, Overzicht, Vastgelopen om hem over te slaan.',
   force: 'Verder met het verhaal.',

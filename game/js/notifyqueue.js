@@ -10,6 +10,10 @@
 //   - een harde bovengrens (MAX_TOTAL): de oudste van de laagste prioriteit valt af, nooit gevaar, politie, wanted of missie;
 //   - nooit meer dan een melding per MIN_GAP_S (4 s), behalve gevaar, politie, wanted en missie; na een hold loopt de rij zo rustig leeg;
 //   - de speler kan de lopende melding wegdrukken (dismissNotice: toets Delete, op de controller LB+RB);
+//   - "en N meer" telt alleen wat in de laatste MAX_AGE_S seconden samenvouwde en hoogstens MAX_MORE (daarboven "en nog meer"); na een lange
+//     missie-hold of een sprong kwam er anders "en 613 meer" op de eerste kaart (kwaliteitsronde 0.70, S6);
+//   - begint een andere missie, dan vallen wachtende meldingen van de vorige missie weg (de scope, setNoticeScopeSource): de hint over het
+//     skûtsje van M11 kwam anders nog in M12. Prestaties en vrijspelingen (expires: false) blijven;
 //   - Samen spelen: lokaal per speler, geen netwerkverkeer; een gast en de opener houden elk hun eigen wachtrij.
 // Puur: geen DOM; de tellers en probes komen van buiten. De DOM-kant en de bronnen staan in hudcards.js, achievements.js,
 // phonefeed.js, namecard.js, hud_panel.js, mapview.js en menumelding.js; scripts/meldingen_audit.mjs bewaakt dat niets er omheen meldt.
@@ -22,6 +26,7 @@ export const MAX_WAITING = 4;      // meer dan dit wacht niet: het laagste vouwt
 const SLOT_GRACE_S = 15;    // een slot met `until` valt na de duur plus dit vrij, ook als de bron nooit klaar meldt
 export const MAX_TOTAL = 12;       // harde bovengrens op de rij; boven dit valt het oudste van het laagste af (niet gevaar, politie, wanted, missie)
 export const MAX_COLLAPSE = 2;     // meer wachtende prestaties dan dit vouwen samen tot een samenvattingskaart
+export const MAX_MORE = 9;         // "en N meer" telt hoogstens tot hier; daarboven "en nog meer"
 export const MIN_GAP_S = 4;        // tussen twee meldingen zit minstens dit (gevaar, politie, wanted en missie slaan het over)
 const PROTECT_PRIO = 7;     // vanaf deze prio valt een melding nooit af en wacht hij niet op de rust
 export const PREEMPT_PRIO = 8;     // een melding met deze prio of hoger kapt een lopende lagere af (gevaar, politie)
@@ -89,7 +94,13 @@ export function ignoreFor(kind, extra = []) {
   return out;
 }
 
-export const moreLabel = (n) => `en ${n} meer`;
+export const moreLabel = (n) => (n > MAX_MORE ? 'en nog meer' : `en ${n} meer`);
+
+// De scope van een melding: de missie die liep toen hij binnenkwam (-1: geen). Begint een andere missie, dan vallen de wachtende meldingen
+// van de vorige weg. De bron (story.js) zegt welke missie loopt; zonder bron is alles scope -1 en valt er niets weg.
+let scopeSource = () => -1;
+export const setNoticeScopeSource = (fn) => { if (typeof fn === 'function') scopeSource = fn; };
+const currentScope = (src) => { try { const v = src(); return Number.isFinite(v) ? v : -1; } catch (e) { return -1; } };
 
 // 23-11 (akte 1 op eindniveau, beelden M01-M06): bij de start van M01 stond een tip over de voetbalclub naast de doelbalk. Zolang er een
 // missie loopt (missions.js registreert de hold), wachten meldingen die niet bij de missie horen: tips, hints, prestaties, telefoon,
@@ -99,13 +110,16 @@ export const MISSIE_HOLD = 'missie-actief';
 
 // opties: held(ignore) => namen die vasthouden (standaard het register), maxAge (s), maxWaiting.
 // director (notifydirector.js): het ritme per categorie en het logboek van gemiste meldingen; zonder director gedraagt de rij zich zoals voorheen.
-export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, maxWaiting = MAX_WAITING, maxTotal = MAX_TOTAL, minGap = MIN_GAP_S, maxCollapse = MAX_COLLAPSE, director = null } = {}) {
+export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, maxWaiting = MAX_WAITING, maxTotal = MAX_TOTAL, minGap = MIN_GAP_S, maxCollapse = MAX_COLLAPSE, director = null, scope = () => scopeSource() } = {}) {
   let waiting = [];
   let active = null; // { item, timer, held (s) }
   let counter = 0;
   let folded = 0;    // hoeveel meldingen er samengevouwen zijn sinds de laatste die getoond werd
+  let foldLog = [];  // { t, n }: wanneer er iets samenvouwde (het "en N meer" telt alleen het recente deel)
+  let clock = 0;     // seconden sinds het begin van de rij (de tik)
+  let lastScope = -1; // de missie bij de vorige tik: wisselt hij naar een andere missie, dan valt het oude weg
   let sinceShow = Infinity; // seconden sinds de laatste melding in beeld kwam (de rust tussen twee meldingen)
-  const stat = { shown: 0, merged: 0, expired: 0, dropped: 0, folded: 0, dismissed: 0, preempted: 0, collapsed: 0, capped: 0 };
+  const stat = { shown: 0, merged: 0, expired: 0, dropped: 0, folded: 0, dismissed: 0, preempted: 0, collapsed: 0, capped: 0, rescoped: 0 };
 
   const isHeld = (it) => held(it.ignore).length > 0;
   // ready: de bron zegt zelf of hij nu kan (kaarten volgen de aandachtsregels van hudcards.js); een falende ready telt als klaar
@@ -129,7 +143,8 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
     stat.shown++;
     sinceShow = 0;
     if (director) director.shown(it);
-    const more = folded; folded = 0;
+    const recent = foldLog.filter((f) => clock - f.t <= maxAge).reduce((a, f) => a + f.n, 0);
+    const more = Math.min(recent, MAX_MORE + 1); folded = 0; foldLog = [];
     it.more = more;
     const slot = it.duration > 0 || typeof it.until === 'function';
     if (slot) {
@@ -159,7 +174,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       const cand = waiting.filter((w) => !neverLost(w) && rankOf(w) < PROTECT_PRIO).sort(order).pop(); // gevaar, politie, wanted en missie vouwen nooit weg
       if (!cand) return;
       waiting = waiting.filter((w) => w !== cand);
-      folded += cand.count; stat.folded += cand.count;
+      folded += cand.count; stat.folded += cand.count; foldLog.push({ t: clock, n: cand.count });
       dropped(cand, 'samengevoegd');
     }
   }
@@ -173,7 +188,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       if (!cand) return;
       waiting = waiting.filter((w) => w !== cand);
       stat.capped++;
-      folded += cand.count; stat.folded += cand.count;
+      folded += cand.count; stat.folded += cand.count; foldLog.push({ t: clock, n: cand.count });
       dropped(cand, 'verlopen');
     }
   }
@@ -198,13 +213,31 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
     stat.collapsed += group.length;
   }
 
+  // Een andere missie is begonnen: wat bij de vorige missie hoorde (scope van die missie) valt weg, ook wat in beeld staat.
+  // Prestaties en vrijspelingen (expires: false) blijven; die horen bij de speler, niet bij de missie.
+  function rescope(now) {
+    if (now === lastScope) return;
+    lastScope = now;
+    if (now < 0) return; // een missie die eindigt laat zijn eigen einde (de resultaatkaart, het geld) nog zien
+    const old = (it) => Number.isFinite(it.scope) && it.scope >= 0 && it.scope !== now && kindDef(it).expires !== false;
+    const gone = waiting.filter(old);
+    if (gone.length) { waiting = waiting.filter((it) => !gone.includes(it)); for (const it of gone) dropped(it, 'verlopen'); stat.rescoped += gone.length; }
+    if (active && old(active.item)) {
+      if (typeof active.item.cut === 'function') { try { active.item.cut(active.item); } catch (e) { /* idem */ } }
+      stat.rescoped++;
+      release();
+    }
+    folded = 0; foldLog = []; // het "en N meer" van de vorige missie hoort niet bij deze
+  }
+
   return {
     // kind: sleutel van KINDS. m: { key, text, duration?, show(item, handle), until?(), cut?(), ready?(), ignore?: [holdnamen], prio?, keep?, maxAge?, maxHold?, surface?, onDrop?, summary?(n, items) }
     // duration 0 zonder until neemt geen slot (de onthulling op de kaart). until: de bron meldt zelf wanneer hij klaar is.
     // cut: de bron kan zijn melding afbreken (wegdrukken of een urgentere melding). Geeft 'shown', 'waiting' of 'merged'.
     push(kind, m = {}) {
       const def = KINDS[kind] || { prio: 0, merge: false, expires: true };
-      const it = { ...m, kind, key: m.key || m.text || kind, ignore: ignoreFor(kind, m.ignore || []), at: ++counter, age: 0, count: 1, prio: m.prio };
+      rescope(currentScope(scope));
+      const it = { ...m, kind, key: m.key || m.text || kind, ignore: ignoreFor(kind, m.ignore || []), at: ++counter, age: 0, count: 1, prio: m.prio, scope: Number.isFinite(m.scope) ? m.scope : lastScope };
       it.duration = Number.isFinite(m.duration) ? m.duration : noticeDuration({ tekst: m.text || '' });
       if (director) {
         it.category = director.categoryOf(it);
@@ -246,6 +279,8 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       const dt = Number.isFinite(dtS) && dtS > 0 ? dtS : 0;
       for (const it of waiting) it.age += dt;
       sinceShow += dt;
+      clock += dt;
+      rescope(currentScope(scope));
       if (director) director.tick(dt);
       const before = waiting.length;
       const gone = waiting.filter((it) => !neverLost(it) && it.age > ageLimit(it));
@@ -263,6 +298,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
         } else if (active.timer && active.timer.klaar) done = true;
         if (done) release();
       }
+      if (!active && !waiting.length) { folded = 0; foldLog = []; } // de rij is leeg: geen oud "en N meer" voor de volgende melding
       advance();
     },
 
@@ -292,7 +328,7 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
     shown() { return !!active; },
     has(kind) { return (!!active && (!kind || active.item.kind === kind)) || waiting.some((w) => !kind || w.kind === kind); },
     busy() { return !!active || waiting.length > 0; },
-    reset() { if (director) director.reset(); waiting = []; active = null; counter = 0; folded = 0; sinceShow = Infinity; },
+    reset() { if (director) director.reset(); waiting = []; active = null; counter = 0; folded = 0; foldLog = []; clock = 0; lastScope = -1; sinceShow = Infinity; },
     state() {
       return {
         waiting: waiting.map((w) => ({ kind: w.kind, key: w.key, count: w.count, age: w.age })),

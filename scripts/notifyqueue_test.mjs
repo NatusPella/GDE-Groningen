@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createNoticeQueue, KINDS, MIN_GAP_S, MAX_TOTAL, MAX_COLLAPSE, MAX_AGE_S, MAX_WAITING, PREEMPT_PRIO, registerNoticeHold, noticeHeld, noticeHeldBy, unregisterNoticeHold,
-  kindForCard, ignoreFor, moreLabel,
+  kindForCard, ignoreFor, moreLabel, MAX_MORE,
 } from '../game/js/notifyqueue.js';
 import { noticeDuration } from '../game/js/noticetiming.js';
 
@@ -92,6 +92,61 @@ for (const hold of ['loading', 'cutscene', 'screen', 'dialogue', 'mission']) {
   ok(q.state().waiting.length === 1, 'dezelfde sleutel stapelt niet');
   q.push('achievement', item('P1')); q.push('achievement', item('P2'));
   ok(q.state().waiting.length === 3, 'prestaties worden niet samengevoegd');
+}
+
+// ---- kwaliteitsronde 0.70 (S6): "en N meer" is begrensd en telt alleen het recente; een nieuwe missie ruimt de vorige op ----
+{
+  // een lange missie-hold met een stroom meldingen gaf "en 613 meer" op de eerste kaart erna
+  const { st, q, log, item } = make();
+  st.loading = true;
+  for (let i = 0; i < 700; i++) { q.push('tip', item('Tip ' + i)); if (i % 10 === 0) q.tick(0.5); }
+  st.loading = false;
+  q.tick(0.1);
+  const m = /\+(\d+)$/.exec(log[0] || '');
+  ok(m && Number(m[1]) <= MAX_MORE + 1, 'na een lange hold staat er hoogstens MAX_MORE+1 in "en N meer"', log[0]);
+  ok(moreLabel(MAX_MORE + 1) === 'en nog meer' && moreLabel(2) === 'en 2 meer', 'boven MAX_MORE zegt het label "en nog meer"');
+}
+{
+  // wat lang geleden samenvouwde telt niet meer mee
+  const { st, q, log, item } = make();
+  st.loading = true;
+  for (let i = 0; i < MAX_WAITING + 3; i++) q.push('tip', item('Oud ' + i));
+  run(q, MAX_AGE_S + 5);
+  st.loading = false;
+  q.tick(0.1);
+  q.push('discovery', item('Nieuw'));
+  run(q, 10);
+  ok(!log.some((l) => /\+\d+$/.test(l)), 'een oude vouw hangt niet aan een latere melding', log);
+}
+{
+  // missie 3 begint: wat bij missie 2 hoorde (een hint, een missiekaart) valt weg; een prestatie blijft
+  let mis = 2;
+  const { st, q, log, item } = make({ scope: () => mis });
+  st.loading = true;
+  q.push('hint', item('Hint M2'));
+  q.push('mission', item('Kraankooi M2'));
+  q.push('achievement', item('Prestatie'));
+  mis = -1; q.tick(0.1);
+  ok(q.state().waiting.some((w) => w.key === 'Hint M2'), 'na het einde van een missie blijft zijn eigen melding nog staan (de afloop)');
+  mis = 3; q.tick(0.1);
+  const keys = q.state().waiting.map((w) => w.key);
+  ok(!keys.includes('Hint M2') && !keys.includes('Kraankooi M2') && keys.includes('Prestatie'), 'een nieuwe missie ruimt de meldingen van de vorige op, een prestatie blijft', keys);
+  ok(q.state().rescoped >= 1, 'het opruimen wordt geteld', q.state());
+  st.loading = false; run(q, 10);
+  ok(!log.some((l) => /M2/.test(l)), 'geen melding van de vorige missie in beeld', log);
+}
+{
+  // een melding van de vorige missie die al in beeld staat, wordt afgebroken
+  let mis = 5, cut = 0;
+  const { q, item } = make({ scope: () => mis });
+  q.push('mission', item('Blijf op de wal', { duration: 30, cut: () => { cut++; } }));
+  ok(q.state().active === 'Blijf op de wal', 'de melding staat in beeld');
+  mis = 6; q.tick(0.1);
+  ok(cut === 1 && q.state().active === null, 'de start van de volgende missie haalt hem weg', q.state());
+}
+{
+  const src = read('game/js/story.js');
+  ok(src.includes('setNoticeScopeSource(') && src.includes('activeMissionIndex'), 'story.js geeft de lopende missie door als scope van de meldingen');
 }
 
 // ---- te veel wachtend: het laagste vouwt samen tot "en N meer"; prestaties blijven ----
