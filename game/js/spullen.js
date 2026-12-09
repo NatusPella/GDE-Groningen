@@ -298,9 +298,9 @@ function collect(w) {
   }
 
   const nogStempels = Math.max(0, shop.stampCard - shop.stamps);
-  out.push({ key: 'k:stempels', cat: 'kaart', viewer: cardSpec('stempels'), icon: 'kaart', title: 'Spaarkaart Krant & Kauwgom', sub: `${shop.stamps} van ${shop.stampCard} stempels`,
-    desc: 'Elke aankoop bij Krant & Kauwgom levert een stempel. Vol is inleveren voor iets leuks.',
-    how: 'Krant & Kauwgom', rows: [['Stand', nogStempels ? `nog ${nogStempels} ${nogStempels === 1 ? 'stempel' : 'stempels'}` : 'vol, inleveren maar']] });
+  out.push({ key: 'k:stempels', cat: 'kaart', viewer: cardSpec('stempels'), icon: 'kaart', title: 'Spaarkaart Rook & Geluk', sub: `${shop.stamps} van ${shop.stampCard} stempels`,
+    desc: 'Elke aankoop bij Rook & Geluk levert een stempel. Vol is inleveren voor iets leuks.',
+    how: 'Rook & Geluk', rows: [['Stand', nogStempels ? `nog ${nogStempels} ${nogStempels === 1 ? 'stempel' : 'stempels'}` : 'vol, inleveren maar']] });
   const eieren = getSaveSet('eierballen').size;
   out.push({ key: 'k:eieren', cat: 'kaart', viewer: cardSpec('eieren'), icon: 'kaart', title: 'Eierballen', sub: `${eieren} van ${EIERBAL_TOTAL} gevonden`,
     desc: 'Verstopt bij de bezienswaardigheden van de provincie. Zoeken maar.',

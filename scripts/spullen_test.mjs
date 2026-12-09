@@ -17,7 +17,7 @@ const spullen = [
   { key: 'w:knuppel', cat: 'wapens', title: 'Knuppel', sub: 'Slaan · altijd bij de hand', how: 'Van een wegloper', perk: 'Slaan' },
   { key: 'o:stadjer', cat: 'kleding', title: 'Stadjer', sub: 'Gewone kleren', how: 'Van jezelf', perk: 'Omkleden kan thuis bij de kast' },
   { key: 'f:bank', cat: 'thuis', title: 'Bank', sub: 'Staat in de woonkamer', how: 'EIKEA, €300', perk: 'Zitten' },
-  { key: 'k:stempels', cat: 'kaart', title: 'Spaarkaart Krant & Kauwgom', sub: '3 van 12 stempels', how: 'Een stempel per aankoop', perk: 'Volle kaart: inleveren' },
+  { key: 'k:stempels', cat: 'kaart', title: 'Spaarkaart Rook & Geluk', sub: '3 van 12 stempels', how: 'Een stempel per aankoop', perk: 'Volle kaart: inleveren' },
   { key: 'geld', cat: 'geld', title: '€ 1.250', sub: 'Contant, in je zak', how: 'Verdiend met klussen', perk: '' },
 ];
 const titels = (lijst) => lijst.map((it) => it.title);
@@ -50,11 +50,11 @@ t('de delen: de soorten die dit spel echt heeft', () => {
   assert.deepEqual(titels(zoekSpullen(spullen, '', 'wapens')), ['Buks', 'Knuppel']);
   assert.deepEqual(titels(zoekSpullen(spullen, '', 'kleding')), ['Stadjer']);
   assert.deepEqual(titels(zoekSpullen(spullen, '', 'thuis')), ['Bank']);
-  assert.deepEqual(titels(zoekSpullen(spullen, '', 'verzameling')), ['Spaarkaart Krant & Kauwgom']);
+  assert.deepEqual(titels(zoekSpullen(spullen, '', 'verzameling')), ['Spaarkaart Rook & Geluk']);
 });
 
 t('een deel en een zoekopdracht werken samen', () => {
-  assert.deepEqual(titels(zoekSpullen(spullen, 'stempel', 'verzameling')), ['Spaarkaart Krant & Kauwgom']);
+  assert.deepEqual(titels(zoekSpullen(spullen, 'stempel', 'verzameling')), ['Spaarkaart Rook & Geluk']);
   assert.deepEqual(titels(zoekSpullen(spullen, 'stempel', 'thuis')), [], 'de bank heeft geen stempel');
 });
 
