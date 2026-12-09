@@ -11,8 +11,8 @@ import { reportCrime } from './crime.js';
 const HOLD_S = 25; // no sobering up while still going from pub to pub
 const DECAY_PER_S = 1 / 150;
 const FX_SCALE = { aan: 1, mild: 0.45, uit: 0 };
-const REMARKS_M = ['Doe mor rustig an, mien jong.', 'Hé, kiek uut woarst lopst!', 'Dij hest ook wel genog had, hè?', 'Nog ain veur de weg?', 'Hou dij goud, joh!', 'Proost!'];
-const REMARKS_F = ['Doe mor rustig an, mien wicht.', 'Hé, kiek uut woarst lopst!', 'Dij hest ook wel genog had, hè?', 'Nog ain veur de weg?', 'Hou dij goud, joh!', 'Proost!'];
+const REMARKS_M = ['Doe maar rustig aan, jongen.', 'Hé, kijk uit waar je loopt!', 'Jij hebt ook wel genoeg gehad, hè?', 'Nog eentje voor de weg?', 'Hou je goed, joh!', 'Proost!'];
+const REMARKS_F = ['Doe maar rustig aan, meid.', 'Hé, kijk uit waar je loopt!', 'Jij hebt ook wel genoeg gehad, hè?', 'Nog eentje voor de weg?', 'Hou je goed, joh!', 'Proost!'];
 
 const st = { holdUntil: 0, hicAt: 0, remarkAt: 0, reportAt: 0, warned: false, heading: null, stumbleUntil: 0, stumbleAngle: 0, vig: null };
 

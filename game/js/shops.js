@@ -1,3 +1,4 @@
+import { WOONWARENHUIS, isWoonwarenhuis } from './woonwarenhuis.js';
 import { gridItems } from './spatialgrid.js';
 import { meldEersteKeer, eersteKeerVoorWinkel, apparaatOpslag } from './eerstekeer.js';
 import { phosphorInBox, PH_SHOP } from './mapglyphs.js';
@@ -438,11 +439,12 @@ export function initShops(world) {
   }
   // de verhuursteigers zijn kades voor boatspots.js (een boot hoort daar)
   voegAnkersToe(placed.filter((q) => q.type === 'boot' && q.water).map((q) => ({ x: q.water.x, y: q.water.y, soort: 'verhuursteiger' })));
-  // #524: het EIKEA-pand vraag je op rond het landmark uit de meta (de kaart
-  // heeft dat punt en het gebouw bevat het), niet door de hele gebouwenlijst.
-  const eikeaLm = ((map.meta && map.meta.landmarks) || []).find((l) => l.name === 'EIKEA');
+  // #524: het pand van het woonwarenhuis (Bouwpakhuis) vraag je op rond het landmark uit de meta (de kaart
+  // heeft dat punt en het gebouw bevat het), niet door de hele gebouwenlijst. Een wereld van voor de
+  // hernoeming (#1483) heeft nog de oude sleutel op het gebouw: isWoonwarenhuis kent beide.
+  const eikeaLm = ((map.meta && map.meta.landmarks) || []).find((l) => isWoonwarenhuis(l.name));
   const eikea = eikeaLm && typeof map.buildingsNear === 'function'
-    ? (map.buildingsNear(eikeaLm.x, eikeaLm.y, 2).find((b) => b.landmark === 'EIKEA') || null)
+    ? (map.buildingsNear(eikeaLm.x, eikeaLm.y, 2).find((b) => isWoonwarenhuis(b.landmark)) || null)
     : null;
   if (eikea) {
     const cx = eikea.pts.reduce((a, q) => a + q[0], 0) / eikea.pts.length, cy = eikea.pts.reduce((a, q) => a + q[1], 0) / eikea.pts.length;
@@ -459,7 +461,7 @@ export function initShops(world) {
   const hn = Math.hypot(hd.road[0] - hd.x, hd.road[1] - hd.y) || 1;
   placed.push({ x: hd.x, y: hd.y, type: 'heli', wijk: hd.wijk, street: hd.street, kiosk: { nx: (hd.road[0] - hd.x) / hn, ny: (hd.road[1] - hd.y) / hn }, pad: { ...hd.pad, angle: Math.atan2(hd.road[1] - hd.y, hd.road[0] - hd.x) + Math.PI / 2 } });
   nameBranches(placed);
-  for (const s of placed) if (s.type === 'eikea') s.name = 'EIKEA Grunn';
+  for (const s of placed) if (s.type === 'eikea') s.name = WOONWARENHUIS;
   for (const s of placed) {
     if (s.type !== 'heli') continue;
     s.name = 'Rotor Roelf Eelde';
@@ -478,7 +480,7 @@ export function initCountryShops(world) {
   const i = shops.findIndex((s) => s.type === 'heli');
   const all = i < 0 ? shops.concat(country) : [...shops.slice(0, i), ...country, ...shops.slice(i)];
   nameBranches(all);
-  for (const s of all) if (s.type === 'eikea') s.name = 'EIKEA Grunn';
+  for (const s of all) if (s.type === 'eikea') s.name = WOONWARENHUIS;
   for (const s of all) if (s.type === 'heli') s.name = 'Rotor Roelf Eelde';
   shops = all;
   declutterCache.clear();

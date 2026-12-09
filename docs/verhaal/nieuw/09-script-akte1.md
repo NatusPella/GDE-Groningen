@@ -156,8 +156,8 @@ TAMMO (telefoon): Ja, beppe. [NIEUW]
 BEPPE (telefoon): Is Tessa der ek? Dan meitsje ik sop. [NIEUW]
 TAMMO (telefoon): ...Ja. [NIEUW]
 
-## [S01] Tussendoor, optioneel: EIKEA, de flat inrichten – Stad, Sontweg – Escapade
-(regie: laadperron bij EIKEA, drie dozen op het dak.)
+## [S01] Tussendoor, optioneel: Bouwpakhuis, de flat inrichten – Stad, Sontweg – Escapade
+(regie: laadperron bij Bouwpakhuis, drie dozen op het dak.)
 TESSA: Lijstje. Twee bedden, één boekenkast, één lamp. Verder niks. [BEHOUDEN]
 TAMMO: En die kast met de glazen deurtjes. [BEHOUDEN]
 TESSA: Die past niet in de lift. [BEHOUDEN]

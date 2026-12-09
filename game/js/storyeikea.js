@@ -48,7 +48,7 @@ export const EIKEA_GOALS = {
     met: (st, b) => b.phase === 'done',
     place: (st, b) => {
       const s = b && b.phase && b.phase !== 'go' ? homeSpot() : eikeaShop();
-      return s ? { x: s.x, y: s.y, name: b && b.phase === 'carry' ? 'Dozen naar huis' : b && b.phase === 'home' ? 'Naar boven, in elkaar zetten' : 'EIKEA Grunn' } : null;
+      return s ? { x: s.x, y: s.y, name: b && b.phase === 'carry' ? 'Dozen naar huis' : b && b.phase === 'home' ? 'Naar boven, in elkaar zetten' : 'Bouwpakhuis' } : null;
     },
   },
 };
@@ -110,7 +110,7 @@ function updateCarry(w, st, b) {
   const v = b.v;
   const p = hoofdspeler(w);
   if (!v || v.wrecked || v.sinking || !w.vehicles.includes(v)) {
-    if (b.boxes.length) w.addMessage('De auto met de dozen is weg. EIKEA heeft vast nog meer', 4, { kind: 'tip' });
+    if (b.boxes.length) w.addMessage('De auto met de dozen is weg. Bouwpakhuis heeft vast nog meer', 4, { kind: 'tip' });
     b.boxes = [];
     unloadLater(w, b);
     return;

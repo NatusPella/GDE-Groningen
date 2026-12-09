@@ -621,7 +621,7 @@ export function blastPeople(world, x, y, scale = 1, byPlayer = true) {
   return hurt;
 }
 
-const SOAK_LINES = ['Hé! Kletsnat!', 'Mien jas!', 'Bist mal?', 'Hou op, joh!', 'Het regent al genoeg in Grunn!', 'Nait spuiten!'];
+const SOAK_LINES = ['Hé! Kletsnat!', 'Mijn jas!', 'Ben je gek?', 'Hou op, joh!', 'Het regent al genoeg in Grunn!', 'Niet spuiten!'];
 const COP_SOAK_LINES = ['Dat is belediging van een ambtenaar!', 'Hé! Wapen neer!', 'Dat gaat je geld kosten!'];
 
 // Hit by the water pistol: no damage, but a shriek and a run for it; a cop

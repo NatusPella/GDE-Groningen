@@ -16,6 +16,6 @@ export const LANDMARK_LINES = {
   Noorderplantsoen: 'Bij de eerste zon ligt hier half Stad in het gras.',
   'Winkelcentrum Paddepoel': 'Winkelen onder een afdak. In de Stad is dat geen luxe.',
   Euroborg: 'Als de club scoort, hoor je het tot in Haren.',
-  EIKEA: 'Een woonwarenhuis met een doolhof. De uitgang vindt niemand in één keer.',
+  Bouwpakhuis: 'Een woonwarenhuis met een doolhof. De uitgang vindt niemand in één keer.',
 };
 

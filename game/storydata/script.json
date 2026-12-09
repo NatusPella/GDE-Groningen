@@ -1591,14 +1591,14 @@
   },
   {
    "id": "S01",
-   "title": "Tussendoor, optioneel: EIKEA, de flat inrichten",
+   "title": "Tussendoor, optioneel: Bouwpakhuis, de flat inrichten",
    "act": 1,
    "region": "Stad, Sontweg",
    "vehicle": "Escapade",
    "step": "M01",
    "kind": "side",
    "regie": [
-    "laadperron bij EIKEA, drie dozen op het dak."
+    "laadperron bij Bouwpakhuis, drie dozen op het dak."
    ],
    "lines": [
     {
