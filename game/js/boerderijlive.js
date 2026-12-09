@@ -172,7 +172,7 @@ export function rondAf(w, taak, fractie, { vrij = false } = {}) {
   const kar = characterForActivity('farm');
   // Handwerk-oogst: een droogte, stortbui, mierenplaag of wespen op dit perceel drukt de opbrengst (bezitevents.js via bezithooks.js) en je krijgt een melding.
   const verlies = taak === 'oogsten' ? yieldInfo(b.bedrijf.actief, dagVan(b.uren)) : { mult: 1, text: '' };
-  const uit = B.rondTaakAf(b, taak, farmFractie(kar, taak, fractie), { vrij, opbrengst: farmOpbrengst(kar) * verlies.mult });
+  const uit = B.rondTaakAf(b, taak, farmFractie(kar, taak, fractie), { vrij, opbrengst: farmOpbrengst(kar) * verlies.mult, overloop: true });
   if (verlies.mult < 0.995 && uit.kg > 0) { uit.verlies = Math.round((1 - verlies.mult) * 100); if (w && typeof w.addMessage === 'function') w.addMessage(`Oogst ${uit.verlies}% lager: ${verlies.text}`, 5, { kind: 'tip', key: 'bz-oogstverlies' }); }
   const f = uit.fractie || 0;
   if (heeftBonus(kar) && taak === 'oogsten' && uit.kg > 0 && unlockAchievement(w, TESSA_LINES.prestatie.id) && w && typeof w.addMessage === 'function') {
@@ -467,7 +467,7 @@ export function loonwerk(w, taak) {
   if ((w.money || 0) < totaal) return { ok: false, reden: `Je hebt ${euro(totaal)} nodig (loon ${euro(loon)}${m.kosten.totaal ? `, materiaal ${euro(m.kosten.totaal)}` : ''}).` };
   noteMoney('Winkels'); w.money -= totaal;
   B.uitgaven(b, loon, 'loonwerk', b.veldVan);
-  const uit = B.rondTaakAf(b, taak, M.LOONWERKER.kwaliteit, { vrij: true });
+  const uit = B.rondTaakAf(b, taak, M.LOONWERKER.kwaliteit, { vrij: true, overloop: true });
   markeer();
   return { ok: true, loon, kosten: totaal, ...uit };
 }

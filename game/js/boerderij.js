@@ -374,7 +374,8 @@ export function renteTik(b) {
 
 // De taak is gedaan: fractie 0..1 is hoe netjes het werk was. Verandert de boerderij; geeft wat er te melden valt.
 // Betalen doet de aanroeper (boerderijlive.js) met kosten().
-export function rondTaakAf(b, taak, fractie, { gewas = actiefGewas(b), vrij = false, opbrengst = 1 } = {}) {
+// overloop: de vorige oogst in de schuur gaat naar de opslag van je erven (de speler en de loonwerker); personeel (parcelfarm.workField) houdt de schuur zelf apart.
+export function rondTaakAf(b, taak, fractie, { gewas = actiefGewas(b), vrij = false, opbrengst = 1, overloop = false } = {}) {
   const f = clamp(Number.isFinite(fractie) ? fractie : 0, 0, 1);
   const v = b.veld;
   const k = kosten(b, taak, gewas, { vrij });
@@ -399,7 +400,7 @@ export function rondTaakAf(b, taak, fractie, { gewas = actiefGewas(b), vrij = fa
   if (taak === 'spuiten') { v.spuit = f; return { taak, fractie: f }; }
   if (taak === 'oogsten') {
     const kg = opbrengstKg(b) * f * (Number.isFinite(opbrengst) && opbrengst > 0 ? opbrengst : 1);   // opbrengst: de karakterbonus (karakterbonus.js), 1 voor wie die niet heeft
-    const opgeslagen = schuurNaarOpslag(b);                       // de vorige oogst loopt over naar de opslag van je erf
+    const opgeslagen = overloop ? schuurNaarOpslag(b) : null;                       // de vorige oogst loopt over naar de opslag van je erf
     b.schuur = { gewas: v.gewas, kg: Math.round(kg), kwaliteit: 1, veld: veldId };
     // de grond wordt moe van dezelfde teelt achter elkaar: wisselen van gewas put hem minder uit
     const wissel = rotatieBonus(b, veldId, v.gewas) > 0;      // drie verschillende gewassen achter elkaar: de grond raakt maar half zo moe

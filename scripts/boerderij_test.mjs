@@ -85,7 +85,7 @@ t('een volle schuur: afleveren eerst; een tweede oogst laat de vorige overlopen 
   b.schuur = { gewas: 'bieten', kg: 500, kwaliteit: 1 };
   assert.deepEqual(B.opties(b), [{ taak: 'afleveren', verplicht: true }, { taak: 'oogsten', verplicht: true }]);
   assert.equal(B.magTaak(b, 'oogsten').ok, true); assert.equal(B.volgendeTaak(b), 'afleveren');
-  const r = B.rondTaakAf(b, 'oogsten', 1);
+  const r = B.rondTaakAf(b, 'oogsten', 1, { overloop: true });
   assert.equal(b.schuur.gewas, 'aardappelen'); assert.ok(b.schuur.kg > 0);
   assert.deepEqual(r.opgeslagen, { gewas: 'bieten', kg: 500, erven: [{ erf: 'zonnehoek', kg: 500 }] });
   assert.equal(b.bedrijf.opslag.zonnehoek.bieten, 500, 'de bieten liggen in de opslag van de Zonnehoek');
