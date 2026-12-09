@@ -568,11 +568,12 @@ function installeerVeldGat(map) {
   map.reservedAt = (x, y) => (prev ? prev(x, y) : false) || opEenVeld(x, y);
 }
 const grasGewist = new Set();
-function wisGrasBijVeld(id, pos, maat) {
-  if (grasGewist.has(id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y))) return;
+function wisGrasBijVeld(id, pos, maat) {   // true bij een nieuwe plek (dan telt map.veldVersie op: het decor van de percelen eronder wordt opnieuw gekeurd)
+  if (grasGewist.has(id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y))) return false;
   grasGewist.add(id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y));
   const r = Math.hypot(maat.len / 2 + 4, (maat.rijen * RIJ_AFSTAND) / 2 + 4) + 2;
   try { wisGrasCellen(pos.x - r, pos.y - r, pos.x + r, pos.y + r); } catch (e) { /* het gras is er nog niet */ }
+  return true;
 }
 
 const tmpKleur = new THREE.Color();
@@ -599,7 +600,7 @@ const sleutelVan = (b, id) => { const v = B.veldStand(b, id); return [v.fase, v.
 
 function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld van de gastheer bij een gast (uren, stand en maat), anders uit je eigen boerderij
   const maat = sv && sv.maat ? sv.maat : maatVan(id), RIJEN = maat.rijen, N = maat.cellen;
-  wisGrasBijVeld(id, pos, maat);
+  if (wisGrasBijVeld(id, pos, maat) && w && w.map) w.map.veldVersie = (w.map.veldVersie || 0) + 1;
   const rijen = rijenVan(pos, maat);
   const stand = sv ? sv.stand : B.veldStand(b, id);
   const uren = sv ? sv.uren : b.uren;
@@ -608,12 +609,17 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   const werk = werkVan(id);
   const cellen = new THREE.InstancedMesh(new THREE.PlaneGeometry(WT.CEL, RIJ_AFSTAND), new THREE.MeshLambertMaterial({ map: streepTextuur(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), RIJEN * N);
   const q = new THREE.Quaternion(), m = new THREE.Matrix4(), sc = new THREE.Vector3(1, 1, 1), p3 = new THREE.Vector3();
+  const qc = new THREE.Quaternion(), qt = new THREE.Quaternion(), omhoog = new THREE.Vector3(0, 1, 0), nrm = new THREE.Vector3();
   rijen.forEach((r, ri) => {
     q.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -Math.atan2(r.uy, r.ux)));
     for (let c = 0; c < N; c++) {
       const along = (c + 0.5) * WT.CEL, x = r.ax + r.ux * along, y = r.ay + r.uy * along;
-      p3.set(x, grond(w, x, y) + 0.05, y);
-      m.compose(p3, q, sc);
+      // de cel volgt de helling van de grond en ligt boven zijn hoeken (#1476: een groot veld ligt over meer reliëf, en een vlakke cel op de
+      // hoogte van zijn midden verdween op een glooiend stuk Hogeland half onder de grond)
+      const t = celTilt(w, x, y, r);
+      p3.set(x, t.h + 0.05, y);
+      qt.setFromUnitVectors(omhoog, nrm.set(-t.gx, 1, -t.gy).normalize());
+      m.compose(p3, qc.multiplyQuaternions(qt, q), sc);
       cellen.setMatrixAt(ri * N + c, m);
       cellen.setColorAt(ri * N + c, tmpKleur.setHex(kleurVan(stand, werk, ri, c)));
     }
@@ -719,6 +725,18 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
 }
 
 function ruimVeld(v) { if (v) ruimGroep(v.group); }
+
+// De ligging van een cel (5 m langs de rij, RIJ_AFSTAND breed) op de grond: de helling (gx, gy: m per m in x en y) uit de hoogte aan weerszijden, en
+// de hoogte van het midden opgetild tot geen hoek of randmidden boven het schuine vlak uitsteekt. Puur op grond(): ook te testen met een nepkaart.
+export function celTilt(w, x, y, r) {
+  const hl = WT.CEL / 2, hb = RIJ_AFSTAND / 2, nx = -r.uy, ny = r.ux;
+  const H = (a, b) => grond(w, x + r.ux * a + nx * b, y + r.uy * a + ny * b);
+  const h0 = H(0, 0);
+  const sA = (H(hl, 0) - H(-hl, 0)) / (2 * hl), sB = (H(0, hb) - H(0, -hb)) / (2 * hb);   // helling langs en dwars op de rij
+  let lift = 0;
+  for (const [a, b] of [[hl, hb], [hl, -hb], [-hl, hb], [-hl, -hb], [hl, 0], [-hl, 0], [0, hb], [0, -hb]]) lift = Math.max(lift, H(a, b) - (h0 + sA * a + sB * b));
+  return { h: h0 + Math.min(lift, 1.5), gx: sA * r.ux + sB * nx, gy: sA * r.uy + sB * ny };
+}
 
 const NUL = new THREE.Matrix4().makeScale(0, 0, 0);
 const m4 = new THREE.Matrix4(), p4 = new THREE.Vector3(), sc1 = new THREE.Vector3(1, 1, 1);

@@ -24,6 +24,7 @@ const houd = setInterval(fix, 400);
 const gh = (x, y) => (map.groundHeightAt ? map.groundHeightAt(x, y, 0) || 0 : 0);
 let pose = null;
 const ensureCam = () => { if (pose && !cine.isCinematicActive('am-view')) cine.playCinematic({ id: 'am-view', duration: 3600, priority: 9, letterbox: false, skippable: false, hidePlayers: false, shot: () => pose }); };
+// x en y op de kaart, z de hoogte (zoals cinematics.js)
 const cam = (x, y, z, lx, ly, lz, fov = 55) => { pose = { position: { x, y, z }, lookAt: { x: lx, y: ly, z: lz }, fov, cut: true }; ensureCam(); };
 const shot = async (name, wait = 2500) => {
   ensureCam(); await sleep(wait); ensureCam(); await sleep(150); fix();
@@ -56,10 +57,15 @@ const toon = async (id, naam) => {
   // van schuin boven, vanaf de kop van de rijen
   const ux = Math.cos(pos.a), uy = Math.sin(pos.a), g0 = gh(pos.x, pos.y);
   const af = Math.max(m.len, m.rijen * 7) * 0.95;
-  cam(pos.x - ux * af * 0.75 - uy * af * 0.35, g0 + af * 0.55, pos.y - uy * af * 0.75 + ux * af * 0.35, pos.x, g0, pos.y);
+  cam(pos.x - ux * af * 0.75 - uy * af * 0.35, pos.y - uy * af * 0.75 + ux * af * 0.35, g0 + af * 0.55, pos.x, pos.y, g0);
   await shot(naam + '-schuin', 3500);
-  cam(pos.x + 0.01, g0 + af * 1.25, pos.y + 0.01, pos.x, g0, pos.y, 60);
+  cam(pos.x + 0.01, pos.y + 0.01, g0 + af * 1.25, pos.x, pos.y, g0, 60);
   await shot(naam + '-boven', 2500);
+  // zoals een speler het ziet: vanaf de kop van de rijen, 14 m hoog (een trekker die aankomt), langs de rijen kijkend
+  const kx = pos.x - ux * (m.len / 2 + 14) - uy * (m.rijen * 7) * 0.45, ky = pos.y - uy * (m.len / 2 + 14) + ux * (m.rijen * 7) * 0.45;
+  p.x = kx; p.y = ky; await sleep(4000);
+  cam(kx, ky, gh(kx, ky) + 14, pos.x + ux * m.len * 0.2, pos.y + uy * m.len * 0.2, g0, 60);
+  await shot(naam + '-laag', 3500);
   pose = null; cine.skipCinematic(); w.cameraOverride = null;
 };
 await toon(PC.START_PERCEEL, 'zonnehoek');

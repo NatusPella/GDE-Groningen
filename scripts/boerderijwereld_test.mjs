@@ -738,5 +738,22 @@ await t('een groot perceel is een groter veld (#1476): meer en langere rijen in 
   w.player.x = ex + 20; w.player.y = ey + 30;
 });
 
+await t('een cel volgt de helling van de grond en steekt nergens onder de grond (#1476: halve cellen onder een glooiend stuk Hogeland)', () => {
+  const r = akkerRijen({ x: 0, y: 0 }, 0.6)[0];
+  const helling = { map: { groundHeightAt: (x, y) => 0.08 * x - 0.03 * y } };
+  const a = WW.celTilt(helling, 10, 4, r);
+  assert.ok(Math.abs(a.gx - 0.08) < 1e-9 && Math.abs(a.gy + 0.03) < 1e-9 && Math.abs(a.h - (0.8 - 0.12)) < 1e-9, JSON.stringify(a));
+  // een bult op een hoek: het midden gaat zo ver omhoog dat het schuine vlak boven elke hoek en elk randmidden ligt
+  const bult = { map: { groundHeightAt: (x, y) => Math.max(0, 0.6 - Math.hypot(x - 12, y - 3)) } };
+  const b = WW.celTilt(bult, 10, 1, r);
+  const nx = -r.uy, ny = r.ux;
+  for (const [s, d] of [[2.5, 3.5], [2.5, -3.5], [-2.5, 3.5], [-2.5, -3.5], [2.5, 0], [-2.5, 0], [0, 3.5], [0, -3.5]]) {
+    const x = 10 + r.ux * s + nx * d, y = 1 + r.uy * s + ny * d;
+    assert.ok(b.h + b.gx * (x - 10) + b.gy * (y - 1) >= bult.map.groundHeightAt(x, y) - 1e-9, `hoek ${s},${d}`);
+  }
+  const vlak = WW.celTilt({ map: { groundHeightAt: () => 2 } }, 5, 5, r);
+  assert.deepEqual([vlak.h, vlak.gx, vlak.gy].map((v) => Math.round(v * 1e9) / 1e9), [2, 0, 0], 'vlak land: zoals voorheen');
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

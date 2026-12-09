@@ -14,7 +14,7 @@ import { reducedMotion } from './motion.js';
 import { createAmbience } from './parcelambience3d.js';
 
 import { devWarn } from './devwarn.js';
-let amb = null, asked = false, age = 0, lastMap = null, own = null;
+let amb = null, asked = false, age = 0, lastMap = null, own = null, veldVersie = 0;
 const fetchJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null));
 
 // Van een speler: het perceel is van jou of van een medespeler in deze sessie (zijn claim). Zonder sessie is er alleen je eigen bezit.
@@ -28,7 +28,8 @@ function make(world) {
     scene, disposeObject, groundAt, reduced: reducedMotion,
     getIndex: () => getIndexNow() || own,
     isOwned: (id) => perceelBezet(getBezit(), id, claimOfKey),
-    blocked: (x, y, m) => edgeBlocked(x, y, m),
+    // ook waar een akker van de boerderij ligt (map.reservedAt, boerderijwereld.js): anders groeit het decorgraan door de rijen van een grote akker (#1476)
+    blocked: (x, y, m) => edgeBlocked(x, y, m) || !!(world.map && world.map.reservedAt && world.map.reservedAt(x, y)),
     busy: () => playerBusy(world).busy,
     makeAnimal: makeCountryAnimal, addAnimals: addCountryAnimals, removeAnimals: removeCountryAnimals,
   });
@@ -40,6 +41,7 @@ export function updateParcelAmbience(world, dt) {
   if (world.map !== lastMap) { lastMap = world.map; if (amb) { amb.dispose(); amb = null; } }
   if (!asked && age > 4) { asked = true; try { loadBezitIndex(fetchJson, 'world/').then((ix) => { own = ix; }); } catch (e) { /* zonder index geen landelijkheid */ devWarn('parcelambiencelive', e); }; }  // dezelfde gedeelde laadbelofte als Bezit: geen tweede download en geen bijwerkingen
   if (!amb) { amb = make(world); if (!amb) return; }
+  if ((world.map.veldVersie || 0) !== veldVersie) { veldVersie = world.map.veldVersie || 0; amb.clear(); }   // een akker kreeg een (nieuwe) plek: de ontwerpen opnieuw keuren
   const p = hoofdspeler(world);
   if (!p) return;
   const cal = world.calendar || { day: 1 };
