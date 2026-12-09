@@ -705,7 +705,7 @@ function pcMenu(w) {
         { title: 'Kasboek', note: 'Alles wat je verdient en uitgeeft', items: [
           { id: 'kas-v', label: 'Vandaag', desc: `Binnen ${euro(s.todayIn)}, uit ${euro(s.todayOut)}`, plain: true, price: 0, buy: () => '' },
           { id: 'kas-w', label: 'Deze week', desc: `Binnen ${euro(s.weekIn)}, uit ${euro(s.weekOut)}`, plain: true, price: 0, buy: () => '' },
-          { id: 'kas-t', label: 'Totaal', desc: `Verdiend ${euro(s.inTotal)}, uitgegeven ${euro(s.outTotal)}${s.topOut.length ? `. Meeste uitgaven: ${s.topOut.map(([k, v]) => `${k} ${euro(v)}`).join(', ')}` : ''}`, plain: true, price: 0, buy: () => '' },
+          { id: 'kas-t', label: 'Totaal', desc: `Verdiend ${euro(s.inTotal)}, uitgegeven ${euro(s.outTotal)}${s.topIn.length ? `. Meeste inkomsten: ${s.topIn.map(([k, v]) => `${k} ${euro(v)}`).join(', ')}` : ''}${s.topOut.length ? `. Meeste uitgaven: ${s.topOut.map(([k, v]) => `${k} ${euro(v)}`).join(', ')}` : ''}`, plain: true, price: 0, buy: () => '' },
         ] },
         ...(move.length ? [{ title: 'Flat inrichten', note: 'Lamp, plant, kast, bureau, tv, bank en bedden kunnen op een andere plek', items: move }] : []),
       ];

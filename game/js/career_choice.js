@@ -5,16 +5,24 @@
 // career_choice_data.js heeft de koppeltabel.
 
 import { getMomentsForStep, getMomentsForCareer, getMoment } from './career_choice_data.js';
-import { VAKKEN, vakInfo } from './loopbaan.js';
+import { VAKKEN, vakInfo, niveauVan } from './loopbaan.js';
 import { chainOfVak } from './career_chains_data.js';
+
+// Het echte profiel (loopbaanlive.js getProfiel) bewaart een vak onder `vakken` ({ xp, n, uniek }) en kent geen veld `niveau`
+// (audit werk-kader 09-12: met alleen de platte vorm verscheen geen enkel keuzemoment in het spel). De platte vorm blijft voor oude tests.
+function vakVan(profiel, vak) {
+  if (!profiel || !vak) return null;
+  return (profiel.vakken && profiel.vakken[vak]) || profiel[vak] || null;
+}
+const niveauVanVak = (d) => (!d ? 0 : Number.isFinite(d.niveau) ? d.niveau : niveauVan(Number(d.xp) || 0));
 
 // Helper: is een loopbaan gestart? (loopbaan.js heeft isGestart)
 function isLoopbaanGestart(profiel, vak) {
   if (!profiel || !vak) return false;
-  // Check of de loopbaan in het profiel staat met xp > 0 of niveau > 0
-  const vakData = profiel[vak];
+  if (Array.isArray(profiel.gestart) && profiel.gestart.includes(vak)) return true;
+  const vakData = vakVan(profiel, vak);
   if (!vakData) return false;
-  return (vakData.xp && vakData.xp > 0) || (vakData.niveau && vakData.niveau > 0);
+  return (vakData.xp && vakData.xp > 0) || (vakData.n && vakData.n > 0) || (vakData.niveau && vakData.niveau > 0);
 }
 
 // Moet een keuzemoment nu verschijnen?
@@ -47,7 +55,7 @@ export function shouldShowCareerChoice({ stapId, profiel, loopbaanProfiel, gezie
     if (m.moment === 'rang') {
       const info = vakInfo(m.loopbaan);
       if (!info) return false;
-      const niveau = loopbaanProfiel[m.loopbaan]?.niveau || 0;
+      const niveau = niveauVanVak(vakVan(loopbaanProfiel, m.loopbaan));
       return niveau >= m.rang;
     }
 

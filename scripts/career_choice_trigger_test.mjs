@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 import { getMomentsForStep, CAREER_CHOICE_MOMENTS } from '../game/js/career_choice_data.js';
 import { shouldShowCareerChoice, handleCareerChoice, momentKey } from '../game/js/career_choice.js';
+import * as L from '../game/js/loopbaan.js';
 import { freshCareerChoiceProfile, recordChoice, getSeenMoments, getLaterList } from '../game/js/career_choice_save.js';
 
 // Mock loopbaan profiel (niveau per vak)
@@ -191,6 +192,27 @@ function testOudeSaveVoorbijMoment() {
   console.log('✓ Test 5: oude save voorbij een moment krijgt de kaart niet meer');
 }
 
+// Test 6 (audit werk-kader 09-12): het echte profiel van loopbaanlive.js (nieuwProfiel, vakken onder `vakken`, zonder `niveau`)
+// laat de momenten ook verschijnen; eerder las de check profiel[vak].niveau en zag het spel nooit een keuzekaart.
+function testEchtProfiel() {
+  const lp = L.nieuwProfiel();
+  L.tel(lp, 'taxi', { n: 1, xp: 20 });
+  const m = shouldShowCareerChoice({ stapId: 'M06', profiel: freshCareerChoiceProfile(), loopbaanProfiel: lp, gezieneMomenten: new Set(), laterBeslissen: [] });
+  assert.ok(m && m.loopbaan === 'taxi' && m.moment === 'intro', 'intro-moment taxi verschijnt met het echte profiel');
+  const leeg = shouldShowCareerChoice({ stapId: 'M06', profiel: freshCareerChoiceProfile(), loopbaanProfiel: L.nieuwProfiel(), gezieneMomenten: new Set(), laterBeslissen: [] });
+  assert.equal(leeg, null, 'zonder begonnen taxi geen intro');
+  const rang = CAREER_CHOICE_MOMENTS.find((x) => x.moment === 'rang');
+  const lp2 = L.nieuwProfiel();
+  L.tel(lp2, rang.loopbaan, { xp: L.XP_DREMPELS[rang.rang - 1] });
+  const r = shouldShowCareerChoice({ stapId: rang.stap, profiel: freshCareerChoiceProfile(), loopbaanProfiel: lp2, gezieneMomenten: new Set(), laterBeslissen: [] });
+  assert.ok(r && r.moment === 'rang', `rangmoment ${rang.loopbaan} ${rang.rang} verschijnt met het echte profiel`);
+  const lp3 = L.nieuwProfiel();
+  L.tel(lp3, rang.loopbaan, { xp: 1 });
+  const r3 = shouldShowCareerChoice({ stapId: rang.stap, profiel: freshCareerChoiceProfile(), loopbaanProfiel: lp3, gezieneMomenten: new Set(), laterBeslissen: [] });
+  assert.ok(!r3 || r3.moment !== 'rang', 'onder de rang geen rangmoment');
+  console.log('  ok echt loopbaanprofiel (vakken, zonder niveau) laat intro- en rangmomenten zien');
+}
+
 // Draai alle tests
 function runTests() {
   console.log('Loopbaan-keuze trigger tests (#1393):\n');
@@ -200,6 +222,7 @@ function runTests() {
   testDieperZetKeten();
   testLaterBlijftInLijst();
   testOudeSaveVoorbijMoment();
+  testEchtProfiel();
 
   console.log('\n✅ Alle tests slagen');
 }

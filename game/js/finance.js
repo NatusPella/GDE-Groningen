@@ -9,7 +9,7 @@
 // het savegame als `financien` (dus via de saveslot-laag, geen eigen sleutel).
 
 export const DAYS = 14;
-const MAX_CAT = 24;
+const MAX_CAT = 40; // de negentien vakken boeken elk op eigen naam (loopbaanlive.js loopbaanVerdien), naast de vaste posten
 
 const OTHER_IN = 'Overig inkomsten';
 const OTHER_OUT = 'Overige uitgaven';

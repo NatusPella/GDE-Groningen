@@ -1154,6 +1154,7 @@ export function pandSections(world, shop) {
       id: 's-v' + v.id, preview: vehiclePreviewOf(v), label: `Gejatte ${vehicleName(v)} verkopen`, desc: v.isPolice ? 'Politiewagen! Heel link: de politie komt erachter' : 'Staat voor de deur, wordt vannacht omgekat', price: 0, income,
       buy() {
         removeFromWorld(world, v);
+        noteMoney('Verkoop'); // audit werk-kader 09-12: de gejatte bak boekte als Overig inkomsten
         world.money += income;
         verkoopGeluid(world);
         if (v.isPolice) world.wanted = Math.max(world.wanted, 2);

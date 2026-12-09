@@ -240,7 +240,8 @@ export function loopbaanDeel(vak, basis, xp = 0) {
 export function loopbaanVerdien(w, vak, basis, { xp = 0, n = 0, uniek = null, rubriek = null, deel = true } = {}) {
   const betaald = loopbaanLoon(vak, basis);
   if (betaald > 0) {
-    if (rubriek) noteMoney(rubriek);
+    // audit werk-kader 09-12: 'Overig inkomsten' (of geen rubriek) boekt in het kasboek op de naam van het vak (Landbouw, Vissen, ...), zodat de boer ziet wat zijn land oplevert
+    noteMoney(rubriek && rubriek !== 'Overig inkomsten' ? rubriek : ((L.vakInfo(vak) || {}).naam || rubriek));
     w.money += betaald;
   }
   loopbaanTel(w, vak, { n, xp, uniek });
