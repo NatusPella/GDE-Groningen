@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { wgsToWorld } from '../game/js/rdnew.js';
-import { M13_QUAY, M13_CRANE, M13_CONTAINER, M13_PAPERS, M13_LAMMERT, M13_FIELD, M13_CRANE_FLOOR_CENTER, M13_FENCE, M13_ROWS_Y, M13_ANCHOR_WGS, M13_MAX_ANCHOR_DIST, M13_MAX_CRANE_DIST, M13_FIELD_SIZE, M13_CRANE_FLOOR_SIZE, m13OnPavement, m13InStack, m13SightBlocked, CONTAINER_STACKS, CABLE_REELS, m13Problems, m13Footprints, shiftM13Plan, applyM13Shift, m13DecisionReady, M13_DECIDE_RADIUS_M } from '../game/js/containerplan.js';
+import { M13_QUAY, M13_CRANE, M13_CONTAINER, M13_PAPERS, M13_LAMMERT, M13_FIELD, M13_CRANE_FLOOR_CENTER, M13_FENCE, M13_ROWS_Y, M13_ANCHOR_WGS, m13Waypoint, m13RowGap, M13_MAX_ANCHOR_DIST, M13_MAX_CRANE_DIST, M13_FIELD_SIZE, M13_CRANE_FLOOR_SIZE, m13OnPavement, m13InStack, m13SightBlocked, CONTAINER_STACKS, CABLE_REELS, m13Problems, m13Footprints, shiftM13Plan, applyM13Shift, m13DecisionReady, M13_DECIDE_RADIUS_M } from '../game/js/containerplan.js';
 import { spotProblems, spotClear, nearestClearSpot } from '../game/js/missionplace.js';
 
 let n = 0;
@@ -68,6 +68,38 @@ t('#1485: elke rij laat één beloopbaar gat (na de botsrand van de bakken nog m
     gaten.push((a + b) / 2);
   }
   for (let i = 1; i < gaten.length; i++) assert.ok(Math.abs(gaten[i] - gaten[i - 1]) > 3, 'het gat verspringt (zigzag)');
+});
+
+t('#1485: de marker wijst door de gaten van de rijen, heen en terug, en nooit dwars door een container (spelbot 09-12 liep tegen de stapels)', () => {
+  const loop = (van, naar) => {
+    let p = { ...van }; const stukken = [];
+    for (let i = 0; i < 20; i++) {
+      const w = m13Waypoint(p, naar);
+      assert.ok(!m13SightBlocked(p.x, p.y, w.x, w.y), `stuk ${i} loopt niet door een bak`);
+      assert.equal(w.label, naar.label, 'de marker houdt het label van het doel');
+      stukken.push(w);
+      if (w.x === naar.x && w.y === naar.y) return stukken;
+      p = { x: w.x, y: w.y };
+    }
+    assert.fail('het doel wordt niet bereikt');
+  };
+  const heen = loop(M13_CRANE, { ...M13_PAPERS, label: 'Container 4471' });
+  assert.ok(heen.length >= 8, 'door alle vier de gaten: ' + heen.length);
+  loop(M13_PAPERS, { ...M13_LAMMERT, label: 'Lammert' });
+  // wie buiten het hek staat (oost of west, voorbij de stapels), gaat eerst om naar de ingang aan de zuidkant
+  for (const x of [M13_FENCE.x1 + 20, M13_FENCE.x0 - 2]) {
+    const w = m13Waypoint({ x, y: M13_PAPERS.y }, M13_PAPERS);
+    assert.ok(w.x > M13_FENCE.x1 || w.x < M13_FENCE.x0, 'eerst langs de buitenkant van het hek');
+    loop({ x, y: M13_PAPERS.y }, { ...M13_PAPERS, label: 'Container 4471' });
+  }
+  // wie 2 m voor het gat blijft staan (de marker is dan al 'bereikt'), krijgt de plek net erdoor (spelbot 09-12)
+  const [r1, r2] = M13_ROWS_Y, g2 = m13RowGap(r2);
+  const door = m13Waypoint({ x: g2.x + 1.8, y: r2 + 2.6 + 0.8 }, M13_PAPERS);
+  assert.ok(Math.abs(door.y - (r2 - 3.2)) < 1e-9, 'door het gat van rij 2: ' + (door.y - r2).toFixed(1));
+  void r1;
+  // de gaten zijn beloopbaar, ook na de botsrand van de bakken
+  for (const y of M13_ROWS_Y) assert.ok(m13RowGap(y).half * 2 >= 2.8, 'gat op ' + y.toFixed(0));
+  assert.match(lees('missions.js'), /def\.heist\.bare && S\.target\) return m13Waypoint\(hoofdspeler\(world\), S\.target\)/, 'de missiemarker gebruikt hem');
 });
 
 t('#1485: een bewaker kijkt niet door een container, wel langs de gang', () => {

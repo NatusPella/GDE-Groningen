@@ -57,6 +57,7 @@ import {
   startHeist, guardRoute, placeHeistProps, updateHeist, updateFuse, closeFuse, camerasOff, vitrineSpot, vitrineStand, disposeHeist, heistEnterStage, heistLeaveStage,
   heistApproach, heistSendingBack, updatePlanStage, updateLock, updatePickpocket, updateLasers, updateCrack, updateGetaway, heistSkipGetaway, heistBoat, playEndingShot, heistRevealUpdate, openHeistDoor, REVEAL, heistRolStap, heistBuit,
 } from './heist.js';
+import { m13Waypoint } from './containerplan.js'; // #1485: de marker in het containerlabyrint wijst naar het volgende gat
 import { buitDelen } from './heistrollen.js';
 import { spawnFjordTrain, fjordLoadPoint, fjordCrossing, loadFjord, loadFjordNow, updateFjordTrain, sendFjordTrainAway, catchFjordTrainNow, disposeFjordTrain, fjordTrainState } from './fjordtrain.js';
 import { addDrunk } from './drunk.js';
@@ -2414,6 +2415,8 @@ function stageMarker(world, def) {
   if (st.kind === 'chase' && st.race && S.finish) return S.finish;
   // #1342: een garage wijst eerst naar de deur aan de straatkant, pas vlakbij naar het midden van de box
   if (st.kind === 'garage' && S.target && S.target.door) { const pl = hoofdspeler(world); return garageGuide(S.target, pl.inVehicle || pl, S); }
+  // #1485: in het containerlabyrint (M13) wijst de marker naar het gat van de eerstvolgende rij stapels, niet dwars door de containers
+  if (st.kind === 'goto' && def.heist && def.heist.bare && S.target) return m13Waypoint(hoofdspeler(world), S.target);
   return S.target || S.here;
 }
 

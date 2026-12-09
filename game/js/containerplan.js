@@ -77,6 +77,49 @@ export const CONTAINER_STACKS = Object.freeze([
 // het hek om het containerveld: west, noord en oost dicht, de zuidkant open (de ingang van het labyrint)
 export const M13_FENCE = { x0: FX0 - RAND - 0.3, x1: FX1 + RAND + 0.3, y0: FY0 - 0.5 };
 
+// Het gat van een rij: het midden en de halve breedte tussen de bakken (of tussen bak en hek), uit de stapels zelf. Een bak botst als
+// capsule (containerterminal.js): 1,22 m voorbij elke kop; dat telt hier mee.
+export function m13RowGap(y) {
+  const rij = CONTAINER_STACKS.filter((c) => !c.stapel && Math.abs(c.y - y) < 0.01).map((c) => [c.x - c.lengte / 2 - 1.22, c.x + c.lengte / 2 + 1.22]).sort((a, b) => a[0] - b[0]);
+  const randen = [M13_FENCE.x0 + 0.3, ...rij.flat(), M13_FENCE.x1 - 0.3];
+  let best = null;
+  for (let i = 0; i < randen.length; i += 2) {
+    const w = randen[i + 1] - randen[i];
+    if (w <= 0) continue;
+    if (!best || w > best.half * 2) best = { x: (randen[i] + randen[i + 1]) / 2, half: w / 2 };
+  }
+  return best;
+}
+
+// Waar wijst de doelmarker heen in het labyrint? Een marker recht op het doel staat achter een rij containers: de speler (en de
+// spelbot) loopt dan tegen de stapel. Daarom wijst hij naar het gat van de eerstvolgende rij tussen de speler en het doel: eerst
+// voor het gat in je eigen gang, dan net erdoor. Buiten het omheinde veld wijst hij naar de ingang aan de zuidkant. Geeft het doel
+// zelf als er geen rij meer tussen ligt. `to` houdt zijn label.
+export function m13Waypoint(from, to) {
+  if (!from || !to) return to;
+  const F = M13_FENCE, y1 = M13_FIELD.y + M13_FIELD_SIZE[1] / 2;
+  const binnen = (p) => p.x > F.x0 && p.x < F.x1 && p.y > F.y0 && p.y < y1 + 1;
+  const binnenIn = binnen(to), binnenUit = binnen(from);
+  if (!binnenIn && !binnenUit) return to;
+  // buiten het hek naar binnen: eerst om het hek heen naar de ingang (zuidkant)
+  const opZuid = from.y >= y1 - 0.5;
+  if (binnenIn && !binnenUit && !opZuid) {
+    const zijkant = from.x <= F.x0 ? F.x0 - 2.5 : from.x >= F.x1 ? F.x1 + 2.5 : M13_FIELD.x;
+    return Math.abs(from.x - zijkant) > 1.5 && from.y < y1 ? { ...to, x: zijkant, y: from.y } : { ...to, x: zijkant, y: y1 + 3 };
+  }
+  // de rijen tussen speler en doel, de dichtstbijzijnde eerst
+  const lo = Math.min(from.y, to.y), hi = Math.max(from.y, to.y), dir = Math.sign(to.y - from.y) || 1;
+  const rijen = M13_ROWS_Y.filter((y) => y > lo && y < hi).sort((a, b) => (a - b) * dir);
+  if (!rijen.length) return to;
+  const y = rijen[0], gat = m13RowGap(y);
+  if (!gat) return to;
+  // nog niet bij het gat: naar de plek voor het gat in je eigen gang; wel (in de lijn van het gat of binnen 2,2 m van die plek): er
+  // net doorheen. Een marker raak je al op een paar meter (de spelbot bleef 2 m ervoor staan en de marker sprong niet door).
+  const voor = { x: gat.x, y: y - dir * 2.6 };
+  const bijGat = Math.abs(from.x - gat.x) < Math.max(0.6, gat.half - 0.4) || Math.hypot(from.x - voor.x, from.y - voor.y) < 2.2;
+  return bijGat ? { ...to, x: gat.x, y: y + dir * 3.2 } : { ...to, ...voor };
+}
+
 const CONTAINER_HALF_W = 1.22; // een zeecontainer is 2,44 m breed
 // Ligt (x, y) in een bak (de onderste laag), met marge m? Voor de plek van een bewaker of een camera (heist.js).
 export function m13InStack(x, y, m = 0) {
