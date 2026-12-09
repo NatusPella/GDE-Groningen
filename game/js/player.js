@@ -32,7 +32,7 @@ import { drunkMove, drunkSteer } from './drunk.js';
 import { vaultDecision, vehicleHeight, roofSpot, onRoof, ledgeOfSolid, ledgeOfProp, ledgeSpot, onLedge, localToWorld, worldToLocal as worldToLocalV, standable, PERCH_SLIP_SPEED, PERCH_RIDE_MAX, perchThrown, perchCarryVelocity } from './vaultkit.js';
 
 import { inHomeFlat, lobbyDoorFirst } from './home.js';
-import { flyHeli, heliExitBlock } from './heliflight.js';
+import { flyHeli, heliExitBlock, heliRoofExitSpot } from './heliflight.js';
 import { flyPlane } from './planeflight.js';
 import { planeExitBlock } from './planecontrol.js';
 import { MODS } from './cheatmods.js';
@@ -1122,6 +1122,13 @@ export class Player {
         if (Math.abs(g - this.gz) > 0.8) { this.x = v.x; this.y = v.y; g = this.gz; }
       }
       this.gz = g;
+    }
+    // a broken heli on a roof (heliExitBlock lets you out there): down the fire escape to the ground next to the building
+    const omlaag = heliRoofExitSpot(v, map);
+    if (omlaag) {
+      this.x = omlaag.x; this.y = omlaag.y;
+      this.gz = map.groundHeightAt ? map.groundHeightAt(omlaag.x, omlaag.y, 0) || 0 : 0;
+      if (world) world.addMessage('Je klimt via de brandtrap naar beneden.', 3, { kind: 'tip' });
     }
     if (bail) this.diveOut(world, v, vx, vy);
   }
