@@ -93,6 +93,13 @@ ok(startRonde('fietssoep', 5).s.drops > startRonde('fietssoep', 1).s.drops, 'fie
 ok(startRonde('balenrit', 5).s.limit < startRonde('balenrit', 1).s.limit, 'balenrit: strengere bochtlimiet');
 ok(startRonde('schoolrit', 5).s.limit < startRonde('schoolrit', 1).s.limit, 'schoolrit: lagere limiet');
 ok(startRonde('melkrit', 5).s.heat > startRonde('melkrit', 1).s.heat, 'melkrit: warmer');
+// kwaliteitsronde 0.70: de melkrit is op elk niveau te halen met de tankwagen (max 24 m/s); stops van ~480 m over de weg, 8 s per halte
+for (let lvl = 1; lvl <= 5; lvl++) {
+  const m = startRonde('melkrit', lvl).s;
+  const nodig = (v) => { let temp = 4; for (let at = 0; at <= m.farms; at++) temp += m.heat * (480 / v + 8) * (1 + Math.min(at, m.farms) * 0.2); return temp; };
+  ok(nodig(16) < 12, 'melkrit niveau ' + lvl + ': te halen op 16 m/s (' + nodig(16).toFixed(1) + ' graden)');
+  ok(nodig(4) >= 12 || lvl === 1, 'melkrit niveau ' + lvl + ': stapvoets lukt het niet (de klok telt)');
+}
 // na het einde doet stapRonde niks meer
 const e = startRonde('balenrit', 1);
 for (let k = 0; k < 400 && !e.over; k++) stapRonde(e, { lat: 9, dist: 500 }, 0.1);
