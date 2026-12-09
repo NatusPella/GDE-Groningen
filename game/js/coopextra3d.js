@@ -25,6 +25,7 @@ import { gastOverwegen } from './railway.js';
 import { queueAnimalHit, WOLF_BITE } from './provinceanimals.js';
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { propGeometry } from './propmodels3d.js';
+import { buildHayWagon, setWagonBales, buildFallenBale, buildChurnGroup, buildSchoolKid, buildSoupPot, releaseRideProp } from './sidejobprops3d.js';
 import { hoofdspeler } from './spelersregister.js';
 import { devWarn } from './devwarn.js';
 import { lieLift } from './ragdollrest.js';
@@ -356,7 +357,14 @@ const REKW_BOUW = {
   kraampje: () => propRekwisiet('kraampje'),
   ijscokar: () => propRekwisiet('ijscokar'),
   gitaarkoffer: () => propRekwisiet('gitaarkoffer'),
+  // de ritten van de host (sidejob_rideworld.js, #1481): dezelfde bouwers als bij de host
+  balenwagen: (r) => buildHayWagon(r.staat),
+  hooibaal: () => buildFallenBale(),
+  melkbus: (r) => buildChurnGroup(Math.max(1, Math.min(4, r.staat || 3))),
+  schoolkind: (r) => buildSchoolKid(r.id),
+  soeppan: () => buildSoupPot(),
 };
+const RIT_REKW = new Set(['balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan']); // bezitten (deels) eigen geometrie: releaseRideProp bij het weghalen
 let propRekwMat = null;
 function propRekwisiet(id) {
   const g = new THREE.Group();
@@ -364,7 +372,7 @@ function propRekwisiet(id) {
   g.add(new THREE.Mesh(propGeometry(id), propRekwMat));
   return g;
 }
-const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer']); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
+const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', ...RIT_REKW]); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
 const rekw = new Map(); // soort|id -> { groep, soort }
 export function syncGastRekwisieten(world) {
   const scene = getScene(); if (!scene) return 0;
@@ -387,13 +395,15 @@ export function syncGastRekwisieten(world) {
     else if (r.soort === 'carbid') g.rotation.x = r.staat * 0.2;
     else if (r.soort === 'wapendrop') g.rotation.y = nu * 1.5;
     else if (r.soort === 'spijkermat') g.rotation.y = -(r.hoek + Math.PI / 2);
+    else if (r.soort === 'balenwagen') setWagonBales(g, r.staat);
   }
-  for (const [sleutel, e] of rekw) if (!gezien.has(sleutel)) { scene.remove(e.groep); rekw.delete(sleutel); }
+  for (const [sleutel, e] of rekw) if (!gezien.has(sleutel)) { scene.remove(e.groep); if (RIT_REKW.has(e.soort)) releaseRideProp(e.groep); rekw.delete(sleutel); }
   return rekw.size;
 }
 function ruimRekwisieten() {
   const scene = getScene();
   if (scene) for (const e of rekw.values()) scene.remove(e.groep);
+  for (const e of rekw.values()) if (RIT_REKW.has(e.soort)) releaseRideProp(e.groep);
   rekw.clear();
   if (rGeo) { for (const g of Object.values(rGeo)) g.dispose(); rGeo = null; }
   for (const m of rMat.values()) m.dispose();
