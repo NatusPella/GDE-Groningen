@@ -666,7 +666,8 @@ function dienstItems(w, here) {
     buy() {
       if (!dienstStarter) return 'Loop naar een stilstaande trein, druk E en daarna G';
       closeShopMenu();
-      return dienstStarter(w, here, o) ? 'Instappen: je rijdt de dienst' : 'De trein staat nu niet klaar';
+      const r = dienstStarter(w, here, o); // true, false (de trein staat niet klaar) of een tekst (wel ingestapt, geen dienst; #1481)
+      return r === true ? 'Instappen: je rijdt de dienst' : typeof r === 'string' ? r : 'De trein staat nu niet klaar';
     },
   }));
   items.push({ id: 'zelf-besturen', label: 'Zelf een stilstaande trein besturen', desc: 'Loop naar een stilstaande trein, druk E en daarna G', cols: [], verb: 'Zo werkt het', price: 0, swatch: ['#2f7d46'], buy() { return 'Loop naar een stilstaande trein, druk E en daarna G'; } });
