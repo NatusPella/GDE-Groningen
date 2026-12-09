@@ -9,6 +9,7 @@ import * as B from '../game/js/boerderij.js';
 import * as PF from '../game/js/parcelfarm.js';
 import * as S from '../game/js/farmstaff.js';
 import * as F from '../game/js/farmworkers.js';
+import { akkerRijen, rijPositie } from '../game/js/bietenrules.js';
 
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; PC.wisExtraPercelen(); F.clearStaffWork(); try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.stack || e.message).split('\n').slice(0, 6).join('\n   ')); } };
@@ -92,14 +93,27 @@ t('cellen: de rijen worden heen en terug gereden, elke cel een keer, binnen het 
   const lay = { rows: 4, rowLength: 100, spacing: 3.5 };
   assert.deepEqual(F.cellAt(lay, 0, 20), { row: 0, cell: 0 });
   assert.deepEqual(F.cellAt(lay, 0.2499, 20), { row: 0, cell: 19 });
-  assert.deepEqual(F.cellAt(lay, 0.25, 20), { row: 1, cell: 19 }, 'rij 1 begint aan de overkant en rijdt terug');
-  assert.deepEqual(F.cellAt(lay, 1, 20), { row: 3, cell: 0 }, 'de laatste rij is een teruggereden rij: hij eindigt links');
+  // de cel telt vanaf het begin van de rij, zoals het veldmesh (een teruggereden rij begint aan de overkant: akkerRijen)
+  assert.deepEqual(F.cellAt(lay, 0.25, 20), { row: 1, cell: 0 }, 'rij 1 begint aan de overkant: zijn eerste cel');
+  assert.deepEqual(F.cellAt(lay, 1, 20), { row: 3, cell: 19 }, 'de laatste rij eindigt bij zijn laatste cel (links)');
   const seen = new Set();
   for (const c of F.cellsBetween(lay, 0, 1, 20)) { assert.ok(c.row >= 0 && c.row < 4 && c.cell >= 0 && c.cell < 20); seen.add(c.row * 20 + c.cell); }
   assert.equal(seen.size, 80, 'alle 80 cellen worden aangeraakt');
   const big = { rows: 4, rowLength: 300, spacing: 3.5 };
   for (const c of F.cellsBetween(big, 0.1, 0.4, 20)) assert.ok(c.cell >= 0 && c.cell < 20);
   assert.ok(F.cellsBetween(lay, 0.3, 0.3, 20).length === 1);
+});
+t('cellen: de werker kleurt de cel van het veldmesh waar hij staat, ook in een teruggereden rij en op een groot perceel (#1476)', () => {
+  for (const ha of [1.2, 2, 5]) {
+    const lay = PF.rowLayout(ha), c = { x: 40, y: 90, a: 0.4 };
+    const rijen = akkerRijen(c, c.a, { rijen: lay.rows, len: lay.rowLength, afstand: lay.spacing });
+    for (let p = 0.002; p < 1; p += 0.013) {
+      const q = PF.rowPose(lay, c, p), cel = F.cellAt(lay, p);
+      const along = rijPositie(rijen[q.row], q.x, q.y).along;
+      assert.equal(cel.row, q.row);
+      assert.ok(Math.abs(cel.cell - Math.floor(along / 5)) <= 1, `${ha} ha p ${p.toFixed(3)} rij ${q.row}: cel ${cel.cell}, mesh ${Math.floor(along / 5)}`);
+    }
+  }
 });
 t('glijden: zacht naar het doel, ver weg springt, reducedMotion direct', () => {
   const cur = { x: 0, y: 0, heading: 0 }, tg = { x: 10, y: 0, heading: Math.PI };

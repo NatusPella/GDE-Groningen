@@ -431,14 +431,16 @@ await t('samen boeren (#1476): de host ploegt perceel A en een gast perceel B te
   stapIn(vA); vB.driver = 'player'; vB.coopBestuurder = 3;
   M.vind(bd(), t1).brandstof = 100; M.vind(bd(), t2).brandstof = 100;
   const pad = (id) => {
-    const pos = B.veldPositie(b, id), uit = [];
-    for (const r of akkerRijen({ x: pos.x, y: pos.y }, pos.a)) { const ang = Math.atan2(r.uy, r.ux); for (let l = -6; l <= 106; l += 0.4) uit.push({ x: r.ax + r.ux * l, y: r.ay + r.uy * l, ang }); }
+    const pos = B.veldPositie(b, id), maat = WW.maatVan(id), uit = [];
+    for (const r of akkerRijen({ x: pos.x, y: pos.y }, pos.a, { rijen: maat.rijen, len: maat.len })) { const ang = Math.atan2(r.uy, r.ux); for (let l = -6; l <= maat.len + 6; l += 0.4) uit.push({ x: r.ax + r.ux * l, y: r.ay + r.uy * l, ang }); }
     return uit;
   };
   const af = 3.9 / 2 + 0.3 + WT.WERKTUIG.ploeg.achter - 0.3;
   const zet = (v, q) => { v.angle = q.ang; v.x = q.x + Math.cos(q.ang) * af; v.y = q.y + Math.sin(q.ang) * af; v.speed = 4; };
   const pa = pad(A), pb = pad(Bv);
+  let samen = null;
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (i === pa.length) samen = WW.boerDeelnemers();   // de host is klaar met A; de gast werkt nog aan het grotere B
     if (pa[i]) zet(vA, pa[i]); else vA.speed = 0;
     if (pb[i]) zet(vB, pb[i]); else vB.speed = 0;
     w.player.x = vA.x; w.player.y = vA.y;
@@ -448,10 +450,13 @@ await t('samen boeren (#1476): de host ploegt perceel A en een gast perceel B te
   assert.equal(B.veldStand(b, Bv).fase, 'geploegd', 'perceel B is geploegd: ' + meld.slice(-3).map((m) => m.tekst).join('|'));
   assert.equal(bd().actief, actief, 'het actieve perceel bleef staan');
   assert.ok(![...msgs, ...meld.map((m) => m.tekst)].some((m) => /werkt nu op/.test(m)), 'geen "De boerderij werkt nu op ..."');
-  assert.ok(deel.length >= 4 && deel.every((d) => d.info.slots[0] === 3), 'de gast kreeg per strook loon: ' + deel.length);
+  // perceel B (5 ha) heeft twaalf rijen van 135 m (werkgang.veldMaat): één strook per rij
+  const mB = WW.maatVan(Bv);
+  assert.ok(mB.rijen === 12 && mB.len === 135, `maat van perceel B: ${mB.rijen}x${mB.len}`);
+  assert.ok(deel.length >= mB.rijen - 1 && deel.length <= mB.rijen + 1 && deel.every((d) => d.info.slots[0] === 3), 'de gast kreeg per strook (rij) loon: ' + deel.length);
   const ha = PC.perceelDef(Bv).ha, ruw = deel.reduce((s, d) => s + (d.info.groepsbasis || d.bedrag), 0);
   assert.ok(Math.abs(ruw - M.loonwerkKosten('ploegen', ha)) <= 4, `het loon van perceel B (${ha} ha): ${ruw}`);
-  assert.deepEqual(WW.boerDeelnemers(), [0, 3], 'host en gast boerden samen');
+  assert.deepEqual(samen, [0, 3], 'host en gast boerden samen');
   assert.equal(WW.boerderijWereldStand().werken.length, 0, 'geen half werk meer open');
   stapUit(vA); vB.driver = null; vB.coopBestuurder = 0;
   w.coopDeel = null; w.coopMeld = null;
@@ -701,6 +706,36 @@ await t('het personage wisselt één keer als je gaat boeren en één keer als j
   w.player.x = ex + 900; w.player.y = ey + 900; tik(6);
   assert.equal(wissels.length, 2, 'en één bij het weglopen: ' + wissels.join(' | '));
   KB.applySwitchHook(null); w.activiteitKar = null; w.player.character = 'tammo';
+});
+
+await t('een groot perceel is een groter veld (#1476): meer en langere rijen in het mesh, en een oude plek voor vier rijen die te klein is verhuist', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null;
+  assert.ok(Live.schenkHoeve().ok);
+  const id = 'zeldenrust-akker', m = WW.maatVan(id);
+  assert.ok(m.rijen === 12 && m.len === 135 && m.cellen === 27, `${m.rijen}x${m.len}`);
+  assert.deepEqual([WW.maatVan(PC.START_PERCEEL).rijen, WW.maatVan(PC.START_PERCEEL).len], [4, 100], 'De Zonnehoek blijft vier rijen van 100 m');
+  const pos = { x: ex + 600, y: ey + 600, a: 0 };
+  // een weg evenwijdig aan de rijen, 30 m naast het midden: vier rijen (halve breedte 15,5 m) passen, twaalf (43,5 m) niet
+  const weg = { ...map, waterNear: () => [], roadsNear: () => [{ pts: [[pos.x - 300, pos.y + 30], [pos.x + 300, pos.y + 30]], width: 5 }] };
+  Live.zetVeldPositie(id, pos);
+  const b = Live.getBoerderij();
+  B.metVeld(b, id, () => B.rondTaakAf(b, 'ploegen', 1, { vrij: true }));
+  assert.equal(B.veldOnbewerkt(b, id), false, 'het veld is al geploegd (een save van voor de grotere velden)');
+  assert.equal(WW._herkeurVeld({ map: weg }, id, B.veldPositie(b, id)), true, 'de weg ligt op het grotere veld: een nieuwe plek');
+  assert.equal(B.veldPositie(b, id), null);
+  assert.equal(B.veldStand(b, id).fase, 'geploegd', 'het gewas en de stand gaan mee: die horen bij het perceel');
+  // een plek waar het grote veld past: blijft, en het mesh heeft 12 x 27 cellen
+  Live.zetVeldPositie(id, { x: ex + 900, y: ey + 900, a: 0 });
+  const vrij = { ...map, waterNear: () => [], roadsNear: () => [] };
+  assert.equal(WW._herkeurVeld({ map: vrij }, id, B.veldPositie(b, id)), false);
+  w.player.x = ex + 900; w.player.y = ey + 900;
+  tik(1);
+  const veld = WW._staat().velden.get(id);
+  assert.ok(veld && veld.rijen.length === 12 && veld.cellen.count === 12 * 27, 'het veldmesh: 12 rijen van 27 cellen');
+  assert.ok(veld.rijen.every((r) => Math.abs(r.len - 135) < 1e-9));
+  w.player.x = ex + 20; w.player.y = ey + 30;
 });
 
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);

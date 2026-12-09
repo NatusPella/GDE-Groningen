@@ -84,5 +84,34 @@ t('na het einde van een sessie staan er geen velden van de ander meer in de eige
   assert.equal(_gastVelden().size, 0, 'na de sessie is het veld opgeruimd');
 });
 
+t('een groot perceel heeft bij de gast dezelfde rijen als bij de host (EXTRA-tag 16, #1476); zonder dat stukje vier rijen van 100 m', () => {
+  assert.deepEqual(X.leesVeldMaat(X.codeerVeldMaat([{ r: 12, c: 27 }, { r: 0, c: 0 }])), [{ r: 12, c: 27 }, null]);
+  assert.deepEqual(X.leesVeldMaat(Uint8Array.of(1, 2, 3)), [], 'een stuk met een verkeerde lengte telt niet');
+  assert.ok(Live.schenkHoeve().ok);
+  const id = 'zeldenrust-akker';
+  Live.zetVeldPositie(id, { x: 160, y: 120, a: -0.2 });
+  const g = X.nieuwGeheugen(), gast = X.nieuweStand();
+  const uit = X.verzamelExtra(w, BIJ, g, DEPS);
+  assert.ok(uit.misc.find((m) => m.tag === X.MISC_VELDMAAT), 'de maat gaat mee');
+  X.pasExtraToe(gast, X.leesExtra(X.codeerExtra(uit, BIJ[0])), 100);
+  const lijst = X.standVelden(gast, 100);
+  const groot = lijst.find((v) => Math.abs(v.x - 160) < 0.1);
+  assert.ok(groot && groot.r === 12 && groot.c === 27, `groot veld bij de gast: ${groot && groot.r}x${groot && groot.c}`);
+  const sv = gastStand(groot);
+  assert.ok(sv.maat.rijen === 12 && sv.maat.len === 135, 'de gast bouwt twaalf rijen van 135 m');
+  const klein = lijst.find((v) => Math.abs(v.x - 100) < 0.1);
+  assert.ok(gastStand(klein).maat.rijen === 4 && gastStand(klein).maat.len === 100, 'De Zonnehoek blijft vier rijen van 100 m');
+  // een oudere host stuurt geen tag 16: de gast tekent vier rijen van 100 m (geen fout)
+  const oud = X.nieuweStand(); const zonder = { ...uit, misc: uit.misc.filter((m) => m.tag !== X.MISC_VELDMAAT) };
+  X.pasExtraToe(oud, X.leesExtra(X.codeerExtra(zonder, BIJ[0])), 100);
+  assert.ok(X.standVelden(oud, 100).every((v) => gastStand(v).maat.rijen === 4));
+  const wg = { time: 100, coopRole: 'client', coopExtra: gast, pedestrians: [], wildlife: [] };
+  try { BOERDERIJ_WERELD_KIND.tick(0.1, wg); } catch (e) { /* de scene is hier een stub */ }
+  const e = [..._gastVelden().values()].find((x) => x.veld.maat.rijen === 12);
+  assert.ok(e && e.veld.rijen.length === 12 && e.veld.cellen.count === 12 * 27, 'het veldmesh bij de gast heeft 12 x 27 cellen');
+  wg.coopRole = null;
+  try { BOERDERIJ_WERELD_KIND.tick(0.1, wg); } catch (e2) { /* idem */ }
+});
+
 console.log(`farmfieldguest_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

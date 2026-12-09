@@ -8,7 +8,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { accentVan } from './sidejobprofiel.js';
 import * as B from './boerderij.js';
-import { init, step, result, fractie, rijCue, RIJEN, RIJ_LEN, BAND } from './werkgang.js';
+import { init, step, result, fractie, rijCue, RIJEN, BAND, veldMaat } from './werkgang.js';
+import { actiefPerceel, START_PERCEEL } from './percelen.js';
 import { akkerRijen, rijPositie } from './bietenrules.js';
 import { vindAkker } from './sidejob_bieten.js';
 import { getBoerderij, neemTaak, rondAf, leverAf, zetPerceel } from './boerderijlive.js';
@@ -62,7 +63,8 @@ function bouwVeld(c, rijen) {
   const hoogte = (x, y) => map.groundHeightAt(x, y, 0) || 0;
   const paal = new THREE.CylinderGeometry(0.1, 0.1, 1.6, 5);
   const palenMat = new THREE.MeshLambertMaterial({ color: 0xc8a96a });
-  for (const [x, y] of [[rijen[0].ax, rijen[0].ay], [rijen[RIJEN - 1].ax, rijen[RIJEN - 1].ay], [rijen[0].bx, rijen[0].by], [rijen[RIJEN - 1].bx, rijen[RIJEN - 1].by]]) {
+  const laatste = rijen[rijen.length - 1];
+  for (const [x, y] of [[rijen[0].ax, rijen[0].ay], [laatste.ax, laatste.ay], [rijen[0].bx, rijen[0].by], [laatste.bx, laatste.by]]) {
     const m = new THREE.Mesh(paal, palenMat); m.position.set(x, hoogte(x, y) + 0.8, y); group.add(m);
   }
   const f = B.fase(b);
@@ -82,7 +84,7 @@ function bouwVeld(c, rijen) {
   if ((f === 'groeit' || f === 'rijp') && B.GEWASSEN[b.veld.gewas]) {
     const g = B.GEWASSEN[b.veld.gewas];
     const [geo, hoogtePlant] = SOORT[g.vorm];
-    const per = Math.floor(RIJ_LEN / PLANT_STAP);
+    const per = Math.floor(rijen[0].len / PLANT_STAP);
     const gr = B.groei(b);
     const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: gr >= 1 ? g.rijp : g.jong }), rijen.length * per);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -130,8 +132,8 @@ const MELDING = { tehard: 'Te hard: het werk wordt slordig (de helft van die met
 
 // De uitleg bij rij 1 van 4 (#437): wat de machine doet (geen knop), waarmee je gas geeft en hoe je stopt. Puur, zodat
 // scripts/ploegwerk_test.mjs de tekst kan controleren zonder de wereld te bouwen.
-export function rijUitleg(taak, baan = null) {
-  return `Rij 1 van ${RIJEN}: ${UITLEG[taak] || ''} ${stopHint(baan)}`.trim();
+export function rijUitleg(taak, baan = null, rijen = RIJEN) {
+  return `Rij 1 van ${rijen}: ${UITLEG[taak] || ''} ${stopHint(baan)}`.trim();
 }
 // Het doel in het HUD: dezelfde uitleg, de snelheidsband in km/u en de stophint. De bovengrens komt uit de ronde (die
 // zakt op een hoger niveau), niet uit de tabel; harder dan de band is slordig werk.
@@ -142,10 +144,19 @@ export function doelUitleg(taak, vMax, baan = null) {
 // De volgende klus als doel op de kaart (#437): je eigen akker met wat er nu moet gebeuren, of null als er niets te
 // doen is (er is nog geen akker, of het gewas groeit). routing.js zet het waypoint; hier alleen de gegevens.
 export function volgendeKlus() {
-  const b = getBoerderij();
-  if (!b.perceel) return null;
+  const b = getBoerderij(), plek = akkerPlek(b);
+  if (!plek) return null;
   const taak = B.volgendeTaak(b);
-  return taak ? { x: b.perceel.x, y: b.perceel.y, label: `Je akker: ${B.TAKEN[taak].naam.toLowerCase()}` } : null;
+  return taak ? { x: plek.pos.x, y: plek.pos.y, label: `Je akker: ${B.TAKEN[taak].naam.toLowerCase()}` } : null;
+}
+// De akker waar de boerderij nu op werkt (#1476): het actieve perceel op zijn eigen plek en met zijn eigen maat (werkgang.veldMaat, gezocht en gekeurd
+// door boerderijwereld.js voor die maat), anders De Zonnehoek (b.perceel) met vier rijen van 100 m. Zo is een groter perceel ook hier meer werk, en
+// ligt een groter veld nooit op een plek die alleen voor vier rijen gekeurd is. { pos, maat } of null (nog geen akker).
+export function akkerPlek(b) {
+  const id = b.bedrijf.actief;
+  const eigen = id !== START_PERCEEL ? B.veldPositie(b, id) : null;
+  if (eigen) return { pos: eigen, maat: veldMaat(actiefPerceel(b.bedrijf).ha) };
+  return b.perceel ? { pos: b.perceel, maat: veldMaat(B.HA_REF) } : null;
 }
 
 function stelTaakIn(c, taak) {
@@ -153,7 +164,8 @@ function stelTaakIn(c, taak) {
   d.taak = taak;
   d.machineId = B.machineVoor(taak);
   const eigen = d.machineId && b.machines[d.machineId] === 'eigen';
-  d.ronde = init(taak, { eigen, snelheid: farmSpeed(characterForActivity('farm')) });
+  // de rijen van het perceel waar de boerderij nu op werkt (werkgang.veldMaat, #1476): een groter perceel is meer werk, net als de opbrengst
+  d.ronde = init(taak, { eigen, snelheid: farmSpeed(characterForActivity('farm')), rijen: d.maat ? d.maat.rijen : RIJEN, len: d.maat ? d.maat.len : undefined });
   d.prev = null; d.melT = 0;
   d.uitleg = false;
   d.laad = taak === 'afleveren' ? 'laden' : null;
@@ -208,7 +220,9 @@ export default {
       if (!akker) { c.quit('Er is geen vrije akker bij Hoogkerk te vinden. Probeer het later nog eens.'); return; }
       zetPerceel({ x: akker.center.x, y: akker.center.y, a: akker.angle });
     }
-    d.rijen = akkerRijen({ x: b.perceel.x, y: b.perceel.y }, b.perceel.a);
+    const plek = akkerPlek(b);
+    d.maat = plek.maat; d.plek = plek.pos;
+    d.rijen = akkerRijen({ x: plek.pos.x, y: plek.pos.y }, plek.pos.a, { rijen: d.maat.rijen, len: d.maat.len });
     d.hoop = { x: c.spot.x, y: c.spot.y };
     const taak = B.volgendeTaak(b);
     if (!taak) {
@@ -249,7 +263,7 @@ export default {
       d.machine.rotation.y = -v.angle + Math.PI / 2;
     }
     if (s.soort === 'rit') {
-      const pc = { x: b.perceel.x, y: b.perceel.y };
+      const pc = { x: d.plek.x, y: d.plek.y };
       if (d.laad === 'laden') {
         // eerst de schuur laden: stil bij het perceel
         if (Math.hypot(pc.x - v.x, pc.y - v.y) < 40 && speed < 0.8) d.laadT += dt * (d.meeLaden ? BOER_HULP.laadK : 1); else d.laadT = Math.max(0, d.laadT - dt);
@@ -264,14 +278,14 @@ export default {
       // De uitleg komt pas als je echt bij rij 1 staat (#437): bij de start van de dienst sta je nog bij het startpunt, ver van het perceel.
       if (!d.uitleg && s.rij === 0 && Math.abs(pos.across) <= s.tol && pos.along > -1 && pos.along <= s.len) {
         d.uitleg = true;
-        c.msg(rijUitleg(d.taak, c.job && c.job.name), 8);
+        c.msg(rijUitleg(d.taak, c.job && c.job.name, s.rijen), 8);
       }
     }
     for (const e of step(s, input, dt)) {
       const vaak = e.type === 'tehard' || e.type === 'scheef' || e.type === 'lading';
       if (MELDING[e.type] && (!vaak || d.melT < c.world.time)) { c.msg(MELDING[e.type], 2.2); if (vaak) d.melT = c.world.time + 3; }
       // de rij die nu begint, niet de rij die net klaar is: na de eerste rij begin je aan rij 2
-      if (e.type === 'rij' && s.rij < RIJEN) c.msg(rijCue(s) + (s.rij + 1 === RIJEN ? ' De laatste.' : ''), 2.5);
+      if (e.type === 'rij' && s.rij < s.rijen) c.msg(rijCue(s) + (s.rij + 1 === s.rijen ? ' De laatste.' : ''), 2.5);
       if (e.type === 'fail') {
         if (s.soort === 'rit' && b.schuur.kg > 0) b.schuur.kg = Math.floor(b.schuur.kg * 0.5); // de helft bleef op de weg liggen
         c.fail(e.why); return;
@@ -320,7 +334,7 @@ export default {
     const s = d.ronde, naam = B.TAKEN[d.taak].naam;
     if (s.soort === 'rit') {
       const g = B.GEWASSEN[b.schuur.gewas] || { afnemer: 'de afnemer' };
-      if (d.laad === 'laden') return { marker: { x: b.perceel.x, y: b.perceel.y }, progress: `Boerderij · ${naam} · laden`, goal: { label: 'Naar het perceel', desc: 'Sta stil bij het perceel om de schuur te laden' }, help: !d.meeLaden };
+      if (d.laad === 'laden') return { marker: { x: d.plek.x, y: d.plek.y }, progress: `Boerderij · ${naam} · laden`, goal: { label: 'Naar het perceel', desc: 'Sta stil bij het perceel om de schuur te laden' }, help: !d.meeLaden };
       return { marker: { x: d.hoop.x, y: d.hoop.y }, progress: `Boerderij · ${naam} · lading ${pct(s.kwaliteit)}`, goal: { label: `Naar ${g.afnemer}`, desc: 'Rustig rijden: de oogst rolt van de kar' } };
     }
     const rij = d.rijen[s.rij];
@@ -329,7 +343,7 @@ export default {
     return {
       marker: naarBegin ? { x: rij.ax, y: rij.ay } : { x: rij.bx, y: rij.by },
       dots: d.rijen.slice(s.rij + 1).map((r) => ({ x: r.ax, y: r.ay })),
-      progress: `Boerderij · ${naam} · rij ${Math.min(s.rij + 1, RIJEN)}/${RIJEN} · ${pct(fractie(s))}`,
+      progress: `Boerderij · ${naam} · rij ${Math.min(s.rij + 1, s.rijen)}/${s.rijen} · ${pct(fractie(s))}`,
       goal: { label: naarBegin ? 'Naar het begin van de rij' : `${naam}: rij tot het eind`, desc: doelUitleg(d.taak, s.vMax, c.job && c.job.name) },
       help: !d.bijgesteld,
     };

@@ -10,6 +10,8 @@ import { RIJEN, RIJ_LEN, RIJ_AFSTAND } from './bietenrules.js';
 export const FIELD_HALF_L = (RIJ_LEN + 12) / 2;                       // m: de rijen plus een kopstuk om te keren
 export const FIELD_HALF_W = ((RIJEN - 1) * RIJ_AFSTAND + 10) / 2;      // m: de buitenste rijen plus een berm
 export const ROAD_SLACK = 1.5;                                         // m: een weg raakt het veld ook als zijn rand nog zo dichtbij komt
+// De halve maten van het werkveld van een akker met `maat` (werkgang.veldMaat: rijen en rijlengte groeien met de hectares, #1476): { hl, hw }.
+export const fieldHalf = (maat) => (maat && maat.rijen > 0 && maat.len > 0 ? { hl: (maat.len + 12) / 2, hw: ((maat.rijen - 1) * RIJ_AFSTAND + 10) / 2 } : { hl: FIELD_HALF_L, hw: FIELD_HALF_W });
 
 export const fieldFrame = (center, angle) => ({ cx: center.x, cy: center.y, ux: Math.cos(angle), uy: Math.sin(angle) });
 const toLocal = (f, x, y) => { const dx = x - f.cx, dy = y - f.cy; return [dx * f.ux + dy * f.uy, -dx * f.uy + dy * f.ux]; };
@@ -50,8 +52,9 @@ export function lineHitsField(pts, f, r = 0, hl = FIELD_HALF_L, hw = FIELD_HALF_
 }
 
 // Wat raakt dit veld op de kaart? { water, road, building }: het aantal kaartobjecten dat het veld raakt.
-// pad: extra meters rond het veld voor water en gebouw (een trekker die keert mag de oever niet raken).
-export function fieldConflicts(map, center, angle, { pad = 1, hl = FIELD_HALF_L, hw = FIELD_HALF_W } = {}) {
+// pad: extra meters rond het veld voor water en gebouw (een trekker die keert mag de oever niet raken). maat: de rijen en rijlengte van het perceel
+// (werkgang.veldMaat); zonder maat de vier rijen van 100 m.
+export function fieldConflicts(map, center, angle, { pad = 1, maat = null, hl = fieldHalf(maat).hl, hw = fieldHalf(maat).hw } = {}) {
   const f = fieldFrame(center, angle);
   const R = Math.hypot(hl, hw) + pad + 8;
   const out = { water: 0, road: 0, building: 0 };

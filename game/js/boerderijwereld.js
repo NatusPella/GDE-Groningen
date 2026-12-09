@@ -14,8 +14,8 @@ import { wisGrasCellen } from './grass.js';
 import { nearestFacility } from './facilities.js';
 import { wgsToWorld } from './rdnew.js';
 import { akkerRijen, rijPositie, RIJ_AFSTAND } from './bietenrules.js';
-import { fieldConflicts } from './fieldsite.js';
-import { RIJEN, RIJ_LEN } from './werkgang.js';
+import { fieldConflicts, fieldHalf } from './fieldsite.js';
+import { veldMaat, STANDAARD_MAAT } from './werkgang.js';
 import { DAY_LENGTH_S } from './daynight.js';
 import { isInWater } from './util.js';
 import { euro } from './geldtekst.js';
@@ -46,7 +46,11 @@ export const SPAWN_R = 230;            // zo dichtbij worden erf, machines en ve
 export const DESPAWN_R = 330;          // zo ver weg gaan ze weer weg
 export const KOPPEL_R = 6.5;           // m van het koppelpunt van de trekker tot het werktuig
 export const KOPPEL_VOET_R = 3.6;      // m van jou tot het werktuig als je te voet koppelt
-export const VEL_R = 75;               // m van het midden van het perceel: daarbinnen werk je op dat veld
+export const VEL_R = 75;               // m van het midden van het perceel: daarbinnen werk je op dat veld (een groter veld: tot zijn hoeken, veldStraal)
+// De maat van het veld van een perceel (#1476): meer en langere rijen naarmate het perceel groter is (werkgang.veldMaat). Een onbekend id: vier rijen van 100 m.
+export const maatVan = (id) => { const d = PC.perceelDef(id); return d ? veldMaat(d.ha) : STANDAARD_MAAT; };
+const veldStraal = (maat) => { const h = fieldHalf(maat); return Math.max(VEL_R, Math.hypot(h.hl, h.hw) + 5); };
+const rijenVan = (pos, maat) => akkerRijen({ x: pos.x, y: pos.y }, pos.a, { rijen: maat.rijen, len: maat.len });
 export const AFLEVER_R = 22;           // m van de afnemer
 export const TOETS = { pto: 'G', hef: 'T', los: 'X', tank: 'R' };
 const UREN_PER_S = 24 / DAY_LENGTH_S;  // een speluur is een minuut
@@ -497,7 +501,7 @@ async function zoekVeld(w, id) {
     const { vindAkker } = await import('./sidejob_bieten.js');         // uitgesteld geladen: een vaste import maakte een kring met de bijbanen
     const d = PC.perceelDef(id);
     const [x, y] = wgsToWorld(d.lat, d.lon);
-    const a = vindAkker(w.map, { x, y }, id === PC.START_PERCEEL ? [140, 220, 320, 450] : [0, 70, 150, 260, 380, 520, 700, 950, 1300]);   // een perceel in een dorp zoekt verder naar open land
+    const a = vindAkker(w.map, { x, y }, id === PC.START_PERCEEL ? [140, 220, 320, 450] : [0, 70, 150, 260, 380, 520, 700, 950, 1300], Math.random, maatVan(id));   // een perceel in een dorp zoekt verder naar open land
     if (a) zetVeldPositie(id, { x: a.center.x, y: a.center.y, a: a.angle });
     else S.meld['geenveld' + id] = S.t;
   } catch (e) { /* de wereld hier is nog niet geladen: later opnieuw */ }
@@ -508,22 +512,34 @@ async function zoekVeld(w, id) {
 // in een sloot midden op de rijen). Daarom wordt de plek opnieuw gekeurd zodra je er echt bent: ligt er water op de rijen en is het veld nog onbewerkt,
 // dan vervalt de plek en zoekt het spel een andere (hoogstens HERZOEK_MAX keer per veld).
 const HERZOEK_MAX = 4, herzoek = new Map(), gekeurd = new Set();
-export function veldNatOpRijen(map, pos) {
+export function veldNatOpRijen(map, pos, maat = STANDAARD_MAAT) {
   try {
-    for (const r of akkerRijen({ x: pos.x, y: pos.y }, pos.a)) {
+    for (const r of rijenVan(pos, maat)) {
       for (let l = -8; l <= r.len + 8; l += 3) if (isInWater(map, r.ax + r.ux * l, r.ay + r.uy * l)) return true;
     }
   } catch (e) { /* geen waterlaag: dan is het droog */ }
   // een smalle sloot langs of tussen de rijen (de bemonstering hierboven mist hem): exact tegen het hele veld, ook voor een plek uit een oude save
-  try { if (fieldConflicts(map, pos, pos.a).water > 0) return true; } catch (e) { /* geen waterlaag */ devWarn('boerderijwereld', e); }
+  try { if (fieldConflicts(map, pos, pos.a, { maat }).water > 0) return true; } catch (e) { /* geen waterlaag */ devWarn('boerderijwereld', e); }
   return false;
 }
+// Past het veld met deze maat niet op de plek: een weg of een gebouw op het werkveld (een plek uit een save van voor #1476 was gezocht voor vier rijen
+// van 100 m; een groter perceel heeft nu een groter veld).
+function veldBotst(map, pos, maat) {
+  try { const c = fieldConflicts(map, pos, pos.a, { maat }); return c.road + c.building > 0; } catch (e) { devWarn('boerderijwereld', e); return false; }
+}
 export function _herkeurVeld(w, id, pos) {
-  const sl = id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y);
+  const maat = maatVan(id);
+  const sl = id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y) + ':' + maat.rijen + 'x' + maat.len;
   if (gekeurd.has(sl)) return false;
   gekeurd.add(sl);
   const b = getBoerderij();
-  if (!B.veldOnbewerkt(b, id) || (herzoek.get(id) || 0) >= HERZOEK_MAX || !veldNatOpRijen(w.map, pos)) return false;
+  if ((herzoek.get(id) || 0) >= HERZOEK_MAX) return false;
+  const groter = maat.rijen !== STANDAARD_MAAT.rijen || maat.len !== STANDAARD_MAAT.len;
+  // onbewerkt: elke botsing (nat, weg, gebouw) geeft een nieuwe plek. Bewerkt: alleen als het veld is gegroeid en de oude plek van vier rijen wel paste;
+  // het gewas hoort bij het perceel, niet bij de plek, dus het verhuist mee.
+  const nat = veldNatOpRijen(w.map, pos, maat), botst = veldBotst(w.map, pos, maat);
+  if (!nat && !botst) return false;
+  if (!B.veldOnbewerkt(b, id) && !(groter && !veldNatOpRijen(w.map, pos) && !veldBotst(w.map, pos, STANDAARD_MAAT))) return false;
   herzoek.set(id, (herzoek.get(id) || 0) + 1);
   wisVeldPositie(id);
   return true;
@@ -537,9 +553,11 @@ function opEenVeld(x, y) {
     const pos = B.veldPositie(b, id);
     if (!pos) continue;
     const dx = x - pos.x, dy = y - pos.y;
-    if (dx * dx + dy * dy > 90 * 90) continue;
+
+    const maat = maatVan(id), R = veldStraal(maat);
+    if (dx * dx + dy * dy > R * R) continue;
     const ux = Math.cos(pos.a), uy = Math.sin(pos.a);
-    if (Math.abs(dx * ux + dy * uy) <= RIJ_LEN / 2 + 4 && Math.abs(-dx * uy + dy * ux) <= (RIJEN * RIJ_AFSTAND) / 2 + 4) return true;
+    if (Math.abs(dx * ux + dy * uy) <= maat.len / 2 + 4 && Math.abs(-dx * uy + dy * ux) <= (maat.rijen * RIJ_AFSTAND) / 2 + 4) return true;
   }
   return false;
 }
@@ -550,10 +568,10 @@ function installeerVeldGat(map) {
   map.reservedAt = (x, y) => (prev ? prev(x, y) : false) || opEenVeld(x, y);
 }
 const grasGewist = new Set();
-function wisGrasBijVeld(id, pos) {
+function wisGrasBijVeld(id, pos, maat) {
   if (grasGewist.has(id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y))) return;
   grasGewist.add(id + ':' + Math.round(pos.x) + ',' + Math.round(pos.y));
-  const r = Math.hypot(RIJ_LEN / 2 + 4, (RIJEN * RIJ_AFSTAND) / 2 + 4) + 2;
+  const r = Math.hypot(maat.len / 2 + 4, (maat.rijen * RIJ_AFSTAND) / 2 + 4) + 2;
   try { wisGrasCellen(pos.x - r, pos.y - r, pos.x + r, pos.y + r); } catch (e) { /* het gras is er nog niet */ }
 }
 
@@ -579,24 +597,25 @@ function streepTextuur() {
 
 const sleutelVan = (b, id) => { const v = B.veldStand(b, id); return [v.fase, v.gewas, Math.round(Math.min(1, v.gezaaidOp == null ? 0 : (b.uren - v.gezaaidOp) / (B.GEWASSEN[v.gewas] ? B.GEWASSEN[v.gewas].groeiUren : 1)) * 10), v.cult > 0 ? 1 : 0, v.spuit > 0 ? 1 : 0, v.mest > 0 ? 1 : 0, v.stoppel || ''].join('|'); };
 
-function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld van de gastheer bij een gast (uren en stand), anders uit je eigen boerderij
-  wisGrasBijVeld(id, pos);
-  const rijen = akkerRijen({ x: pos.x, y: pos.y }, pos.a);
+function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld van de gastheer bij een gast (uren, stand en maat), anders uit je eigen boerderij
+  const maat = sv && sv.maat ? sv.maat : maatVan(id), RIJEN = maat.rijen, N = maat.cellen;
+  wisGrasBijVeld(id, pos, maat);
+  const rijen = rijenVan(pos, maat);
   const stand = sv ? sv.stand : B.veldStand(b, id);
   const uren = sv ? sv.uren : b.uren;
   const group = new THREE.Group();
   group.name = 'boerderijveld-' + id;
   const werk = werkVan(id);
-  const cellen = new THREE.InstancedMesh(new THREE.PlaneGeometry(WT.CEL, RIJ_AFSTAND), new THREE.MeshLambertMaterial({ map: streepTextuur(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), RIJEN * WT.CELLEN);
+  const cellen = new THREE.InstancedMesh(new THREE.PlaneGeometry(WT.CEL, RIJ_AFSTAND), new THREE.MeshLambertMaterial({ map: streepTextuur(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), RIJEN * N);
   const q = new THREE.Quaternion(), m = new THREE.Matrix4(), sc = new THREE.Vector3(1, 1, 1), p3 = new THREE.Vector3();
   rijen.forEach((r, ri) => {
     q.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -Math.atan2(r.uy, r.ux)));
-    for (let c = 0; c < WT.CELLEN; c++) {
+    for (let c = 0; c < N; c++) {
       const along = (c + 0.5) * WT.CEL, x = r.ax + r.ux * along, y = r.ay + r.uy * along;
       p3.set(x, grond(w, x, y) + 0.05, y);
       m.compose(p3, q, sc);
-      cellen.setMatrixAt(ri * WT.CELLEN + c, m);
-      cellen.setColorAt(ri * WT.CELLEN + c, tmpKleur.setHex(kleurVan(stand, werk, ri, c)));
+      cellen.setMatrixAt(ri * N + c, m);
+      cellen.setColorAt(ri * N + c, tmpKleur.setHex(kleurVan(stand, werk, ri, c)));
     }
   });
   cellen.instanceMatrix.needsUpdate = true;
@@ -611,12 +630,12 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   const g = B.GEWASSEN[stand.gewas];
   const statusId = statusIdVan(stand, uren);
   const lay = plantLayout(stand.gewas), lijnen = lay.lijnen, stap = lay.stap;
-  const per = Math.floor(RIJ_LEN / stap);
+  const per = Math.floor(maat.len / stap);
   const yaw = new THREE.Quaternion(), asY = new THREE.Vector3(0, 1, 0);
   const hash = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   // voren: vijf lage ruggen per cel in elke rij; zichtbaar op een geploegd veld en terwijl je ploegt, kleiner onder een jong gewas
   const vBanen = 5;
-  const voren = new THREE.InstancedMesh(voorGeometrie(WT.CEL), new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x4a321b, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), RIJEN * WT.CELLEN * vBanen);
+  const voren = new THREE.InstancedMesh(voorGeometrie(WT.CEL), new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x4a321b, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), RIJEN * N * vBanen);
   const vorenItems = [];
   {
     const toon = stand.fase === 'geploegd' || (stand.fase === 'gezaaid' && stadiumVan(Math.min(1, Math.max(0, (uren - stand.gezaaidOp) / (g ? g.groeiUren : 1)))) === 0);
@@ -624,11 +643,11 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
     rijen.forEach((r, ri) => {
       const nx = -r.uy, ny = r.ux, hoek = Math.atan2(r.uy, r.ux);
       q.setFromEuler(new THREE.Euler(0, -hoek, 0));
-      for (let c = 0; c < WT.CELLEN; c++) {
+      for (let c = 0; c < N; c++) {
         const along = (c + 0.5) * WT.CEL;
         for (let k = 0; k < vBanen; k++) {
           const off = (k - 2) * 1.35, x = r.ax + r.ux * along + nx * off, y = r.ay + r.uy * along + ny * off;
-          const n = (ri * WT.CELLEN + c) * vBanen + k;
+          const n = (ri * N + c) * vBanen + k;
           vorenItems.push({ n, ri, cel: c, x, y, q: q.clone() });
           if (toon) { p3.set(x, grond(w, x, y), y); m.compose(p3, q, sc.set(1, hoogS, 1)); voren.setMatrixAt(n, m); } else voren.setMatrixAt(n, NUL);
         }
@@ -657,7 +676,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
           p3.set(x, grond(w, x, y) + 0.05, y);
           m.compose(p3, yaw, sc.set(s * lay.schaal, s * lay.schaal * (0.9 + 0.2 * hash(n + 7)), s * lay.schaal));
           mesh.setMatrixAt(n, m);
-          items.push({ n, ri, cel: Math.min(WT.CELLEN - 1, Math.floor(along / WT.CEL)), x, y, weg: false });
+          items.push({ n, ri, cel: Math.min(N - 1, Math.floor(along / WT.CEL)), x, y, weg: false });
           n++;
         }
       }
@@ -669,7 +688,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   }
   // het stoppelveld: na het oogsten blijft het staan tot je ploegt; tijdens het oogsten verschijnt het per cel achter de maaidorser
   const stopItems = [];
-  const stopPer = Math.floor(RIJ_LEN / 2.5);
+  const stopPer = Math.floor(maat.len / 2.5);
   const stopMesh = statusId === 'stoppel' || statusId === 'rijp' ? new THREE.InstancedMesh(stoppelGeometrie(), plantMateriaal(), RIJEN * stopPer * 5) : null;   // alleen waar stoppel is of komt
   if (stopMesh) {
     let n = 0;
@@ -681,7 +700,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
           yaw.setFromAxisAngle(asY, hash(n + 3) * 6.28);
           p3.set(x, grond(w, x, y) + 0.05, y);
           m.compose(p3, yaw, sc.set(2.2, 1.6, 2.2));
-          stopItems.push({ n, ri, cel: Math.min(WT.CELLEN - 1, Math.floor(along / WT.CEL)), mat: m.clone() });
+          stopItems.push({ n, ri, cel: Math.min(N - 1, Math.floor(along / WT.CEL)), mat: m.clone() });
           stopMesh.setMatrixAt(n, statusId === 'stoppel' ? m : NUL);
           n++;
         }
@@ -696,7 +715,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   const marker = maakVeldMarker(statusId, hoekPunt.x, hoekPunt.y, grond(w, hoekPunt.x, hoekPunt.y), groei);
   group.add(marker.group);
   sceneAdd(group);
-  return { id, w, pos, rijen, group, cellen, planten, voren, vorenItems, stopMesh, stopItems, marker, sleutel: sv ? sv.sleutel : sleutelVan(b, id), werkRef: werk, vuil: false };
+  return { id, w, pos, maat, rijen, group, cellen, planten, voren, vorenItems, stopMesh, stopItems, marker, sleutel: sv ? sv.sleutel : sleutelVan(b, id), werkRef: werk, vuil: false };
 }
 
 function ruimVeld(v) { if (v) ruimGroep(v.group); }
@@ -730,7 +749,7 @@ function syncVelden(w) {
 // Een cel is bewerkt: de kleur van die cel past zich aan en bij het oogsten verdwijnen de planten in die cel.
 function celKlaar(veld, ri, c, b) {
   const werk = werkVan(veld.id);
-  veld.cellen.setColorAt(ri * WT.CELLEN + c, tmpKleur.setHex(kleurVan(B.veldStand(b, veld.id), werk, ri, c)));
+  veld.cellen.setColorAt(ri * veld.maat.cellen + c, tmpKleur.setHex(kleurVan(B.veldStand(b, veld.id), werk, ri, c)));
   veld.vuil = true;
   if (werk && werk.taak === 'ploegen') { for (const it of veld.vorenItems) if (it.ri === ri && it.cel === c) { p4.set(it.x, grond(veld.w, it.x, it.y), it.y); m4.compose(p4, it.q, sc1.set(1, 1, 1)); veld.voren.setMatrixAt(it.n, m4); } veld.voren.instanceMatrix.needsUpdate = true; }
   if (werk && werk.taak === 'oogsten' && veld.stopMesh) { for (const it of veld.stopItems) if (it.ri === ri && it.cel === c) veld.stopMesh.setMatrixAt(it.n, it.mat); veld.stopMesh.instanceMatrix.needsUpdate = true; }
@@ -743,10 +762,10 @@ function celKlaar(veld, ri, c, b) {
 // Een AI-werker (farmworkers3d.js) is net door een cel gereden: dezelfde celkleur als bij het handwerk (kleurVan met de taak), geen tweede simulatie.
 export function paintWorkerCell(id, taak, ri, c) {
   const veld = S.velden.get(id);
-  if (!veld || !(ri >= 0 && ri < RIJEN && c >= 0 && c < WT.CELLEN)) return false;
+  if (!veld || !(ri >= 0 && ri < veld.maat.rijen && c >= 0 && c < veld.maat.cellen)) return false;
   const stub = { taak, cellen: [] };
   stub.cellen[ri] = []; stub.cellen[ri][c] = 1;
-  veld.cellen.setColorAt(ri * WT.CELLEN + c, tmpKleur.setHex(kleurVan(B.veldStand(getBoerderij(), id), stub, ri, c)));
+  veld.cellen.setColorAt(ri * veld.maat.cellen + c, tmpKleur.setHex(kleurVan(B.veldStand(getBoerderij(), id), stub, ri, c)));
   if (veld.cellen.instanceColor) veld.cellen.instanceColor.needsUpdate = true;
   return true;
 }
@@ -772,12 +791,12 @@ function werkPunt(v, set, imp) {
 
 function veldBij(w, punt) {
   const b = getBoerderij();
-  let best = null, bd = VEL_R;
+  let best = null, bd = Infinity;
   for (const id of Object.keys(b.bedrijf.percelen)) {
     const pos = B.veldPositie(b, id);
     if (!pos) continue;
     const d = dist(punt.x, punt.y, pos.x, pos.y);
-    if (d < bd) { bd = d; best = id; }
+    if (d < bd && d < veldStraal(maatVan(id))) { bd = d; best = id; }
   }
   return best;
 }
@@ -793,19 +812,21 @@ export function boerDeelnemers(nu = S.t) {
   for (const [slot, t] of S.boeren) if (nu - t <= BOER_SAMEN_S) uit.push(slot);
   return uit.sort((a, b) => a - b);
 }
-const celWaarde = (taak, id) => M.loonwerkKosten(taak, PC.perceelDef(id).ha) / (WT.KLAAR_AANDEEL * WT.totaalCellen());
+// Een strook is een rij van dit veld: bij een groter perceel zijn er meer en langere rijen (werkgang.veldMaat), dus meer stroken om samen te verdelen.
+const celWaarde = (ws) => M.loonwerkKosten(ws.taak, PC.perceelDef(ws.id).ha) / (WT.KLAAR_AANDEEL * WT.totaalCellen(ws.werk));
+export const strookCellen = (ws) => (ws && ws.werk && ws.werk.perRij) || WT.CELLEN;
 // Betaal een gast wat hij op dit werk verdiende en nog niet kreeg. alles: ook een halve strook (bij klaar). Geeft het betaalde bedrag.
 function betaalStrook(w, ws, slot, alles = false) {
   const door = ws.door.get(slot) || 0, al = ws.betaald.get(slot) || 0;
-  const open = door - al;
-  if (!(open > 0) || (!alles && open < WT.CELLEN)) return 0;
-  const cellen = alles ? open : Math.floor(open / WT.CELLEN) * WT.CELLEN;
+  const open = door - al, strook = strookCellen(ws);
+  if (!(open > 0) || (!alles && open < strook)) return 0;
+  const cellen = alles ? open : Math.floor(open / strook) * strook;
   ws.betaald.set(slot, al + cellen);
-  const ruw = Math.round(cellen * celWaarde(ws.taak, ws.id));
+  const ruw = Math.round(cellen * celWaarde(ws));
   if (!(ruw > 0) || !w.coopDeel) return 0;
   const n = Math.max(1, boerDeelnemers().length);
   const bedrag = metGroepsbonus(ruw, n);
-  w.coopDeel(bedrag, { ...loopbaanDeel('landbouw', bedrag, Math.max(1, Math.round(cellen / WT.CELLEN) * 2)), ...(n > 1 ? { groepsbasis: ruw, groepsn: n } : {}), slots: [slot] });
+  w.coopDeel(bedrag, { ...loopbaanDeel('landbouw', bedrag, Math.max(1, Math.round(cellen / strook) * 2)), ...(n > 1 ? { groepsbasis: ruw, groepsn: n } : {}), slots: [slot] });
   ws.loon.set(slot, (ws.loon.get(slot) || 0) + bedrag);
   return bedrag;
 }
@@ -821,11 +842,11 @@ function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   if (!id) { return; }
   const speed = Math.abs(v.speed);
   const werkt = WT.werktNu(set, rig);
-  const pos = B.veldPositie(b, id);
-  const rijen = akkerRijen({ x: pos.x, y: pos.y }, pos.a);
+  const pos = B.veldPositie(b, id), maat = maatVan(id);
+  const rijen = rijenVan(pos, maat);
   const posRijen = rijen.map((r) => rijPositie(r, punt.x, punt.y));
   const tol = (WT.BANDEN[set.taak] || { tol: 2.4 }).tol + 0.4;
-  const binnen = posRijen.some((q) => Math.abs(q.across) <= tol && q.along >= 0 && q.along <= RIJ_LEN);
+  const binnen = posRijen.some((q) => Math.abs(q.across) <= tol && q.along >= 0 && q.along <= maat.len);
   if (!binnen) return;
   v._werkVeld = id;
   // Het werk geldt voor het perceel waar de machine rijdt, niet voor het actieve perceel van het bedrijf: de host ploegt perceel A, een gast oogst
@@ -853,7 +874,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
     const nm = neemTaak(w, taak, { vrij: true });
     if (!nm.ok) { zeg(w, 'neem', nm.reden, 6); return; }
     const kar = characterForActivity('farm');   // boeren doe je als Tessa (karakterbonus.js)
-    ws = { taak, id, werk: WT.nieuwWerk(taak, { eigen: true, snelheid: farmSpeed(kar) }), door: new Map(), betaald: new Map(), loon: new Map(), t: S.t };
+    ws = { taak, id, werk: WT.nieuwWerk(taak, { eigen: true, snelheid: farmSpeed(kar), maat: maatVan(id) }), door: new Map(), betaald: new Map(), loon: new Map(), t: S.t };
     S.werk.set(id, ws);
     const k = nm.kosten;
     bericht(w, `${cap(NAAM[taak])} begonnen${k.materiaal ? ` (${taak === 'zaaien' ? 'zaaigoed' : taak === 'spuiten' ? 'spuitmiddel' : 'mest'} €${k.materiaal})` : ''}. Rij de rijen netjes recht, niet te hard.`, 5);
@@ -1368,7 +1389,7 @@ function hudStandVoor(v) {
   return {
     machine: PC.MACHINE_CATALOGUS[m.type] ? PC.MACHINE_CATALOGUS[m.type].naam : m.type,
     taak: set && set.taak ? set.taak : null, veldId, veld: PC.perceelDef(veldId) ? PC.perceelDef(veldId).naam : '',
-    bezig: !!werk, voortgang: werk ? Math.min(1, werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen())) : 0, netjes: werk ? WT.fractieWerk(werk) : 0,
+    bezig: !!werk, voortgang: werk ? Math.min(1, werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen(werk))) : 0, netjes: werk ? WT.fractieWerk(werk) : 0,
     snelheid: Math.abs(v.speed), band: band ? { ...band, vMax: band.vMax * farmSpeed(characterForActivity('farm')) } : null, bonus: shortLine(characterForActivity('farm'), 'farm'), diesel: M.brandstofPct(m), slijtage: m.slijtage || 0,
     nodig: set ? WT.ontbreekt(set, rig, TOETS) : [], hef: rig.hef, pto: !!rig.pto, lading, laadMax: imp && WT.WERKTUIG[imp.type] && WT.WERKTUIG[imp.type].vervoer ? 8000 : 0,
   };
@@ -1387,8 +1408,8 @@ registreerVelden('boerderij', () => {
   for (const id of Object.keys(b.bedrijf.percelen)) {
     const pos = B.veldPositie(b, id);
     if (!pos) continue;
-    const st = veldStatus(b, id);
-    uit.push({ x: pos.x, y: pos.y, a: pos.a || 0, s: Math.max(0, STATUS_IDS.indexOf(st.statusId)), g: st.gewas ? Math.max(0, GEWAS_INDEX.indexOf(st.gewas)) : 0, f: Math.round(st.groei * 255) });
+    const st = veldStatus(b, id), maat = maatVan(id);
+    uit.push({ x: pos.x, y: pos.y, a: pos.a || 0, s: Math.max(0, STATUS_IDS.indexOf(st.statusId)), g: st.gewas ? Math.max(0, GEWAS_INDEX.indexOf(st.gewas)) : 0, f: Math.round(st.groei * 255), r: maat.rijen, c: maat.cellen });
   }
   return uit;
 });
@@ -1535,7 +1556,8 @@ function gastTik(dt, w) {
 export const _gastWerktuigen = () => gastWerktuigen;
 
 const gastVelden = new Map();      // sleutel plek -> { veld, sleutel }
-// De stand van een veld bij de gast, teruggerekend naar iets wat bouwVeldMesh begrijpt: dezelfde statussen, een gezaaidOp die de groei geeft.
+// De stand van een veld bij de gast, teruggerekend naar iets wat bouwVeldMesh begrijpt: dezelfde statussen, een gezaaidOp die de groei geeft, en de maat
+// van het veld van de gastheer (EXTRA-tag 16: rijen en cellen per rij, #1476); zonder maat vier rijen van 100 m.
 export function gastStand(c) {
   const statusId = STATUS_IDS[c.s] || 'braak', gewas = GEWAS_INDEX[c.g] || null, g = B.GEWASSEN[gewas];
   const groei = Math.max(0, Math.min(1, c.f / 255));
@@ -1543,7 +1565,8 @@ export function gastStand(c) {
   if (statusId === 'stoppel') stand.stoppel = gewas;
   else if (statusId === 'geploegd') stand.fase = 'geploegd';
   else if (['zaailing', 'groeiend', 'bijna', 'rijp'].includes(statusId) && g) { stand.fase = 'gezaaid'; stand.gewas = gewas; stand.gezaaidOp = 1000 - groei * g.groeiUren; }
-  return { stand, uren: 1000, sleutel: [statusId, gewas || '', Math.round(groei * 10)].join('|') };
+  const maat = c.r > 0 && c.c > 0 ? { rijen: c.r, cellen: c.c, len: c.c * WT.CEL } : STANDAARD_MAAT;
+  return { stand, uren: 1000, maat, sleutel: [statusId, gewas || '', Math.round(groei * 10), maat.rijen + 'x' + maat.cellen].join('|') };
 }
 function syncGastVelden(w) {
   const lijst = w.coopRole === 'client' ? standVelden(w.coopExtra, w.time || 0) : [];

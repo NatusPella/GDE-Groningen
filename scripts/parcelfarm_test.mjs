@@ -6,6 +6,7 @@ import * as Z from '../game/js/bezit.js';
 import * as PC from '../game/js/percelen.js';
 import * as B from '../game/js/boerderij.js';
 import * as PF from '../game/js/parcelfarm.js';
+import { akkerRijen, rijPositie } from '../game/js/bietenrules.js';
 import { dagprijs } from '../game/js/gewasmarkt.js';
 
 let n = 0, fails = 0;
@@ -121,17 +122,24 @@ t('werkeenheid: de rondes schalen met sqrt(ha/1,2) tot 3; de opbrengst per ronde
   assert.ok(PF.workUnits(12) === 10 && PF.unitScale(12) > 1, 'wie alle rondes werkt, krijgt de hele oogst');
 });
 
-t('rijen: de lengte schaalt mee en de positie volgt de rijen heen en terug', () => {
+t('rijen: de werkers rijden de rijen van het veld in de wereld (werkgang.veldMaat), heen en terug', () => {
   const kleine = PF.rowLayout(1.2), grote = PF.rowLayout(10.8);
-  assert.equal(kleine.rows, 4); assert.equal(kleine.rowLength, 100); assert.equal(grote.rowLength, 300);
+  assert.equal(kleine.rows, 4); assert.equal(kleine.rowLength, 100); assert.equal(kleine.cells, 20);
+  assert.ok(grote.rows === 12 && grote.rowLength === 135 && grote.cells === 27, `groot: ${grote.rows}x${grote.rowLength}`);
   const c = { x: 500, y: 700, a: 0 };
   const start = PF.rowPose(kleine, c, 0), eind = PF.rowPose(kleine, c, 1);
   assert.equal(start.row, 0); assert.equal(eind.row, 3);
   assert.ok(Math.abs(start.x - 450) < 0.2 && Math.abs(eind.x - 450) < 0.2, 'rij 0 begint links, rij 3 eindigt links (heen en terug)');
+  // dezelfde rijen als het veldmesh: elke pose ligt op zijn rij van akkerRijen
+  for (const ha of [1.2, 2, 5]) {
+    const lay = PF.rowLayout(ha), cc = { x: 100, y: -50, a: 0.7 };
+    const rijen = akkerRijen(cc, cc.a, { rijen: lay.rows, len: lay.rowLength, afstand: lay.spacing });
+    for (let p = 0; p < 1; p += 0.037) { const q = PF.rowPose(lay, cc, p), r = rijPositie(rijen[q.row], q.x, q.y); assert.ok(Math.abs(r.across) < 0.2 && r.along > -0.2 && r.along < lay.rowLength + 0.2, `${ha} ha p ${p.toFixed(2)}: across ${r.across.toFixed(2)}`); }
+  }
   const mid = PF.rowPose(kleine, c, 0.125);
   assert.ok(Math.abs(mid.x - 500) < 0.2, 'halverwege de eerste rij: het midden');
   assert.ok(Math.abs(PF.rowPose(kleine, { ...c, a: Math.PI / 2 }, 0.125).y - 700) < 0.2, 'gedraaid veld');
-  for (let p = 0; p <= 1; p += 0.05) { const q = PF.rowPose(grote, c, p); assert.ok(Math.hypot(q.x - c.x, q.y - c.y) < 200); }
+  for (let p = 0; p <= 1; p += 0.05) { const q = PF.rowPose(grote, c, p); assert.ok(Math.hypot(q.x - c.x, q.y - c.y) < 100); }
   assert.deepEqual(PF.rowPose(kleine, c, NaN), start, 'onzin geeft het begin');
 });
 
