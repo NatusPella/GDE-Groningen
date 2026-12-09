@@ -9,6 +9,7 @@ import { chainOn, startChain, stopChain, chainProgress } from '../game/js/career
 import { freshCareerChoiceProfile } from '../game/js/career_choice_save.js';
 import { summarizeTracks } from './lib/playtime_model.mjs';
 import { loadLive } from './lib/playtime_live.mjs';
+import { CAREER_CHOICE_MOMENTS, CHAIN_DURATION } from '../game/js/career_choice_data.js';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
@@ -122,6 +123,25 @@ t('de uren: hoofdlijn minstens 20 uur typisch, alles samen minstens 40 uur typis
   assert.ok(Math.abs((s.hoofdlijn.typ + s.verdieping.typ) - s.totaal.typ) <= 0.101, 'hoofdlijn plus verdieping is het totaal (elk apart afgerond: 0,1 uur marge)');
   const som = Object.values(s.perLoopbaan).reduce((x, v) => x + v.typ, 0);
   assert.ok(Math.abs(som - s.verdieping.typ) < 0.5, 'de loopbanen tellen op tot de verdieping');
+});
+
+// kwaliteitsronde 0.70 (S6): de loopbaankeuzekaart belooft alleen de echte keten, met de duur uit het model (geen VOORBEELDSET meer)
+t('de keuzekaart volgt de echte ketens', () => {
+  const { table, STEPS } = loadLive();
+  const ids = new Set(STEPS.map((s) => s.id));
+  for (const m of CAREER_CHOICE_MOMENTS) {
+    assert.ok(ids.has(m.stap), `${m.loopbaan}/${m.moment}: stap ${m.stap} bestaat`);
+    for (const id of m.volgendeStappen) assert.ok(ids.has(id) && isChainStep(id), `${m.loopbaan}: vervolgstap ${id} bestaat en is een ketenstap`);
+    if (m.volgendeStappen.length) assert.deepEqual(m.volgendeStappen, chainSteps(chainOfVak(m.loopbaan)), `${m.loopbaan}: de kaart belooft de keten die Dieper start`);
+    else assert.equal(m.duurTyp, 0, `${m.loopbaan}: geen keten, geen tijd`);
+  }
+  const r5 = (x) => Math.round(x / 5) * 5;
+  for (const [keten, [mn, ty, mx]] of Object.entries(CHAIN_DURATION)) {
+    const st = chainSteps(keten);
+    const som = (k) => r5(st.reduce((a, id) => a + ((table[id] || {})[k] || 0), 0));
+    assert.ok(st.length > 0, `${keten}: de keten heeft stappen`);
+    assert.deepEqual([mn, ty, mx], [som('min'), som('typ'), som('max')], `${keten}: de duur op de kaart klopt met het speelduurmodel (werk CHAIN_DURATION bij)`);
+  }
 });
 
 console.log(`career_chains_test: ${n - fails}/${n} ok`);

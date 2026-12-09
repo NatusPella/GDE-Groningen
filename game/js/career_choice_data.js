@@ -9,136 +9,50 @@
 //   moment: 'intro' (na introductie), 'rang' (na rang-mijlpaal), of 'hoofdstuk' (einde hoofdstuk)
 //   stap: de verhaalstap-id waar het moment na volgt (storyarc.js)
 //   rang: (optioneel) bij 'rang'-moment, de nieuwe rang (1-6)
-//   volgendeStappen: array van stap-ids in de dieper-in-keten (optioneel voor deze loopbaan)
-//   duurMin/duurTyp/duurMax: speelduur in minuten (minimum/typisch/maximum)
+//   volgendeStappen: de stappen van de echte keten (career_chains_data.js chainSteps van chainOfVak(loopbaan)): wat "Dieper" start
+//   duurMin/duurTyp/duurMax: speelduur van die keten in minuten (minimum/typisch/maximum), uit het speelduurmodel
+//     (scripts/lib/playtime_live.mjs); scripts/career_chains_test.mjs rekent ze na en faalt als de keten groeit of krimpt.
+//
+// Kwaliteitsronde 0.70 (S6): dit was een VOORBEELDSET met 14 verzonnen vervolgstappen (h4-taxi-dienst, h6-seizoen, h15-snackwagen, ...)
+// en verzonnen tijden. Nu volgt elke kaart de keten die "Dieper" echt start (story.js: startChainFor(chainOfVak(loopbaan))).
+// De stap en de loopbaan van elk moment bleven gelijk: de sleutel (momentKey) staat in saves ("later beslissen").
 //
 // Pure data, geen DOM, geen wereld, geen opslag. career_choice.js gebruikt deze tabel.
 
+import { chainSteps, chainOfVak } from './career_chains_data.js';
+
 export const CAREER_CHOICE_VERSION = 1;
 
+// De duur van elke keten in minuten [min, typ, max], uit het speelduurmodel (afgerond op 5). career_chains_test rekent ze na.
+export const CHAIN_DURATION = Object.freeze({
+  boer: [75, 180, 420],
+  horeca: [30, 65, 145],
+  vervoer: [105, 250, 575],
+  water: [90, 195, 440],
+  lucht: [60, 120, 265],
+});
+
+// Een moment met de echte keten van zijn loopbaan. Een loopbaan zonder eigen keten (klussen, hengelen: hun keten 'overig' of
+// 'bezig' gaat over iets anders) belooft geen vervolg.
+function met(m, { geenKeten = false } = {}) {
+  const keten = chainOfVak(m.loopbaan);
+  const dur = !geenKeten && CHAIN_DURATION[keten];
+  return Object.freeze({ ...m, volgendeStappen: dur ? chainSteps(keten) : [], duurMin: dur ? dur[0] : 0, duurTyp: dur ? dur[1] : 0, duurMax: dur ? dur[2] : 0 });
+}
+
 // De loopbaan-keuzemomenten, in chronologische volgorde van het verhaal.
-// Let op: dit is een VOORBEELDSET gebaseerd op de huidige storyarc_nieuw.js.
-// De precieze koppeling met u40-stappen wordt bepaald door de andere agents die parallel werken.
 export const CAREER_CHOICE_MOMENTS = [
-  // KLUSSEN (M02, eerste loopbaan)
-  {
-    loopbaan: 'klus',
-    moment: 'intro',
-    stap: 'M02',
-    volgendeStappen: [],  // klussen is geen hoofdloopbaan met diepgang
-    duurMin: 0,
-    duurTyp: 0,
-    duurMax: 0,
-  },
-
-  // TAXI (M06)
-  {
-    loopbaan: 'taxi',
-    moment: 'intro',
-    stap: 'M06',
-    volgendeStappen: ['h4-taxi-dienst'],  // voorbeeldstap, nog niet gebouwd
-    duurMin: 15,
-    duurTyp: 45,
-    duurMax: 90,
-  },
-
-  // TREIN (T1, het eerste Noorden)
-  {
-    loopbaan: 'trein',
-    moment: 'intro',
-    stap: 'T1',
-    volgendeStappen: ['h4-trein-dienst'],  // voorbeeldstap
-    duurMin: 15,
-    duurTyp: 40,
-    duurMax: 80,
-  },
-
-  // BUS en HENGELEN (T2, naar Zoutkamp)
-  {
-    loopbaan: 'bus',
-    moment: 'intro',
-    stap: 'T2',
-    volgendeStappen: ['h6-bus-dienst', 'h7-bus-dienst'],  // voorbeeldstappen
-    duurMin: 20,
-    duurTyp: 50,
-    duurMax: 100,
-  },
-  {
-    loopbaan: 'hengelen',
-    moment: 'intro',
-    stap: 'T2',
-    volgendeStappen: [],  // hengelen is sportloopbaan, geen hoofdverhaal
-    duurMin: 0,
-    duurTyp: 0,
-    duurMax: 0,
-  },
-
-  // LANDBOUW (M10, de wierde)
-  {
-    loopbaan: 'landbouw',
-    moment: 'intro',
-    stap: 'M10',
-    volgendeStappen: ['h5-oogst', 'h6-seizoen', 'h7-vee'],  // voorbeeldstappen
-    duurMin: 60,
-    duurTyp: 180,
-    duurMax: 360,
-  },
-
-  // LANDBOUW rang 2 (na eerste oogsten)
-  {
-    loopbaan: 'landbouw',
-    moment: 'rang',
-    stap: 'A1',  // na de bietenoogst
-    rang: 2,
-    volgendeStappen: ['h6-trekker'],  // voorbeeldstap
-    duurMin: 30,
-    duurTyp: 90,
-    duurMax: 180,
-  },
-
-  // WATER (M11, de boot)
-  {
-    loopbaan: 'water',
-    moment: 'intro',
-    stap: 'M11',
-    volgendeStappen: ['h8-rondvaart', 'h8-vracht'],  // voorbeeldstappen
-    duurMin: 30,
-    duurTyp: 90,
-    duurMax: 180,
-  },
-
-  // LUCHT (M12)
-  {
-    loopbaan: 'lucht',
-    moment: 'intro',
-    stap: 'M12',
-    volgendeStappen: ['h9-helivlucht'],  // voorbeeldstap
-    duurMin: 20,
-    duurTyp: 60,
-    duurMax: 120,
-  },
-
-  // VRACHT (M07)
-  {
-    loopbaan: 'vracht',
-    moment: 'intro',
-    stap: 'M07',
-    volgendeStappen: ['h10-vracht-dienst'],  // voorbeeldstap
-    duurMin: 15,
-    duurTyp: 45,
-    duurMax: 90,
-  },
-
-  // HORECA (M09, Geesje's eieren)
-  {
-    loopbaan: 'horeca',
-    moment: 'intro',
-    stap: 'M09',
-    volgendeStappen: ['h11-cafe', 'h15-snackwagen'],  // voorbeeldstappen
-    duurMin: 30,
-    duurTyp: 90,
-    duurMax: 180,
-  },
+  met({ loopbaan: 'klus', moment: 'intro', stap: 'M02' }, { geenKeten: true }),   // klussen is geen hoofdloopbaan met diepgang
+  met({ loopbaan: 'taxi', moment: 'intro', stap: 'M06' }),                        // keten vervoer
+  met({ loopbaan: 'trein', moment: 'intro', stap: 'T1' }),                        // keten vervoer
+  met({ loopbaan: 'bus', moment: 'intro', stap: 'T2' }),                          // keten vervoer
+  met({ loopbaan: 'hengelen', moment: 'intro', stap: 'T2' }, { geenKeten: true }), // sportloopbaan, geen hoofdverhaal
+  met({ loopbaan: 'landbouw', moment: 'intro', stap: 'M10' }),                    // keten boer
+  met({ loopbaan: 'landbouw', moment: 'rang', stap: 'A1', rang: 2 }),             // na de bietenoogst
+  met({ loopbaan: 'water', moment: 'intro', stap: 'M11' }),
+  met({ loopbaan: 'lucht', moment: 'intro', stap: 'M12' }),
+  met({ loopbaan: 'vracht', moment: 'intro', stap: 'M07' }),                      // keten vervoer
+  met({ loopbaan: 'horeca', moment: 'intro', stap: 'M09' }),
 ];
 
 // Hulpfuncties om de koppeltabel te doorzoeken
