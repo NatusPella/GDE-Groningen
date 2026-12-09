@@ -54,5 +54,17 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   ok(/lensVersion\(\) !== lastLensV/.test(nl) && /const weg = lensActive\(\) && lensBlocks\(l\.x, l\.y, 0\.2\);/.test(nl), 'de lantaarnpalen ook');
 }
 
+// de bordjes "Fietsroute, stapvoets" op de Grote Markt (marktfiets.js): beeld van M26.10, een bordpaal voor het gezicht van de Fries
+{
+  const mf = fs.readFileSync(path.join(ROOT, 'game/js/marktfiets.js'), 'utf8');
+  ok(/from '\.\/cinelens\.js'/.test(mf) && /lensActive\(\) && lensBlocks\(x, y, 0\.35\)/.test(mf), 'marktfiets: een bord in de lens telt als in de weg');
+  ok(/g\.visible = !signInLens\(g\.position\.x, g\.position\.z\)/.test(mf), 'marktfiets: het bord verdwijnt (spel-y is three-z)');
+  ok(/export function updateMarktSigns\(dt, w\) \{\s*syncMarktSignsLens\(\);/.test(mf), 'marktfiets: ook als de borden al staan, elke frame');
+  ok(/^\s*syncMarktSignsLens\(\);/m.test(fs.readFileSync(path.join(ROOT, 'game/js/main.js'), 'utf8')), 'main.js: de bordjes volgen de lens ook als de scène de wereld stilzet');
+  L.setLensPose({ position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 6, y: 0, z: 1.6 } });
+  ok(L.lensBlocks(3, 0.2, 0.35) && !L.lensBlocks(3, 1.2, 0.35), 'een bordpaal midden in de zichtlijn wel, een meter opzij niet');
+  L.setLensPose(null);
+}
+
 console.log(fout ? `lens_wereld_test: ${fout} van ${n} FOUT` : `lens_wereld_test: ${n}/${n} ok`);
 process.exit(fout ? 1 : 0);

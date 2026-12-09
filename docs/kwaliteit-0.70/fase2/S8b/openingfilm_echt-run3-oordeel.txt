@@ -1,0 +1,10 @@
+OK   nieuw spel start
+OK   de film begint: eerste shot c1-zwart op 15.2 s
+OK   geen terugval op de oude opening
+OK   alle shots, in volgorde: 21 shots
+OK   elke gesproken regel als ondertitel: 30 regels
+OK   geen zwart in de film: langste strook 0 s, aandeel 0%, 0 stroken, 581/581 samples gemeten, plaatsnaamkaart in 8 samples (MARTINITOREN, GROTE MARKT, OOSTERPARKWIJK, PLEIADENLAAN)
+OK   #1470: geen wereld of HUD voor de film: 1 samples en 1 beelden tussen spelstart en eerste shot
+OK   na de film speelbaar: stap h1x-flat, W 5.06 m
+OK   geen NaN-waarschuwingen
+film 201.1 s, van Nieuw spel tot het eerste shot 0.8 s, consolefouten 0

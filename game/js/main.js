@@ -163,6 +163,7 @@ import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
 import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
+import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
 import { aandeel, tegelFoci, nietBijFoci } from './coopfoci.js';
@@ -1371,6 +1372,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateFeatureReveal(world.paused ? 0 : dt, world, () => !storyGateProgress().gate); // de melding "Nieuw in je menu"; een oude save krijgt alles stil
     probe.mark('story');
     updateStreetSigns(dt, world, getScene(), { cinematic: isCinematicActive() }); // #1426: geen straatnaam op het wegdek in een film
+    syncMarktSignsLens(); // #1426: ook de fietsroutebordjes op de Grote Markt, ook in een scène die de wereld stilzet
     const animDt = world.paused && !doorloop ? 0 : gameDt;
     updateFx3D(animDt, world, getScene());
     updateGore3D(animDt, world, getScene());
