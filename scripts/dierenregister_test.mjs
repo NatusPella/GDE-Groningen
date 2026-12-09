@@ -142,8 +142,8 @@ check('huisdieren zijn te koop', R.DIEREN.filter((d) => d.soort === 'huisdier').
   check('accessoire kopen lukt eenmaal', !u.fout && B.upgradeBlokkade(u.bezit, b.dieren[0].uid, 'belletje', 100) === 'Zit er al op');
   const v1 = B.upgrade(b, b.dieren[0].uid, 'verzorgen', 100);
   const v2 = B.upgrade(v1.bezit, b.dieren[0].uid, 'verzorgen', 100);
-  check('verzorgen is herhaalbaar en vult aan', v1.bezit.dieren[0].verzorgd === 25 && v2.bezit.dieren[0].verzorgd === 50 && B.stemming(v2.bezit.dieren[0]) === 'gaat wel');
-  check('zonder verzorging raakt het dier uit conditie', B.verval(v2.bezit, 3).dieren[0].verzorgd === 20 && B.stemming(B.verval(v2.bezit, 3).dieren[0]) === 'verwaarloosd');
+  check('verzorgen is herhaalbaar en vult aan', v1.bezit.dieren[0].verzorgd === 85 && v2.bezit.dieren[0].verzorgd === 100 && B.stemming(v2.bezit.dieren[0]) === 'tevreden');   // een nieuw dier begint op 60 (tevreden)
+  check('zonder verzorging raakt het dier uit conditie', B.verval(v2.bezit, 8).dieren[0].verzorgd === 20 && B.stemming(B.verval(v2.bezit, 8).dieren[0]) === 'verwaarloosd');
   const opslag = new Map();
   const store = { getItem: (k) => (opslag.has(k) ? opslag.get(k) : null), setItem: (k, v) => opslag.set(k, v) };
   B.saveBezit(store, 'gde-dieren-v1', u.bezit);
