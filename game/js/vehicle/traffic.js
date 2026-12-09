@@ -584,10 +584,12 @@ function buildPathInto(v, map, rng, goal) {
   p0.x = start.x; p0.y = start.y; p0.s = 0; p0.j = false; p0.r = undefined; p0.i = undefined; p0.node = undefined; p0.from = undefined; p0.fromDir = undefined;
   _bp.px = start.x; _bp.py = start.y; _bp.s = 0;
   const arcOn = v._arc;
+  v._onArc = false;
   if (arcOn) {
     if (road === arcOn.toRoad && v.segIdx === arcOn.toIdx && nearestOnArc(arcOn.pts, v.x, v.y, _arcAt).d <= ARC_HOLD && (_arcAt.i < ARC_PTS - 2 || _arcAt.t < 1)) {
       p0.x = _arcAt.x; p0.y = _arcAt.y; _bp.px = p0.x; _bp.py = p0.y;
       bpEmitArc(arcOn, _arcAt.i + 1, null, 0);
+      v._onArc = true;
     } else v._arc = null;
   }
   let vArc = null;
@@ -604,6 +606,7 @@ function buildPathInto(v, map, rng, goal) {
           const p0a = _bp.path[0];
           p0a.x = _arcAt.x; p0a.y = _arcAt.y; _bp.px = p0a.x; _bp.py = p0a.y;
           from = _arcAt.i + 1;
+          v._onArc = true;
         }
         if (k === 1) v._arc = arc;
         jp = bpEmitArc(arc, from, road, idx);
@@ -621,6 +624,7 @@ function buildPathInto(v, map, rng, goal) {
         const p0a = _bp.path[0];
         p0a.x = _arcAt.x; p0a.y = _arcAt.y; _bp.px = p0a.x; _bp.py = p0a.y;
         from = _arcAt.i + 1;
+        v._onArc = true;
       }
       bpEmitVertexArc(vArc, from, road, idx);
     } else {
@@ -681,9 +685,19 @@ function projectOnPath(path, x, y) {
 
 // Fastest speed now that still lets the vehicle take every upcoming bend at
 // a comfortable sideways acceleration, braking at `decel`.
-function curveSpeedLimit(v, path, aLat, decel) {
+function curveSpeedLimit(v, path, aLat, decel, inTurn) {
   let vmax = Infinity;
   const end = path[path.length - 1].s;
+  // #1049: the turn still under the car. The samples below start 3 m out, so a car in the last metres of a bochtboog saw no
+  // bend at all and sped up with its nose still pointing out of the turn: a van coming out of the Vismarkt swung into the
+  // gevelhoek of the Pelsterstraat at 8 m/s. In and just after a bochtboog (inTurn) the car's own heading against the path
+  // over the next 3 m counts as the bend; a lane change on a straight road is no turn and keeps its speed.
+  if (inTurn && end > 3 && !v.tightTurn) {
+    const q0 = path[0], q1 = pointAlongInto(path, 3, _pb);
+    const turn0 = Math.abs(normalizeAngle(Math.atan2(q1[1] - q0.y, q1[0] - q0.x) - v.angle));
+    // (the chord to 3 m ahead deviates half as much as the heading turns over those 3 m on a circle: count the whole turn)
+    if (turn0 >= 0.04 && turn0 < Math.PI / 2) vmax = Math.max(2.5, Math.sqrt(aLat * 3 / (2 * turn0)));
+  }
   for (let s = 3; s < end - 3; s += 2) {
     const p0 = pointAlongInto(path, s - 3, _pa), p1 = pointAlongInto(path, s, _pb), p2 = pointAlongInto(path, s + 3, _pc);
     const h1 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
@@ -1131,7 +1145,9 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   cruise = Math.min(cruise, m.maxSpeed * (small ? 0.9 : 0.95));
 
-  let vTarget = Math.min(cruise, curveSpeedLimit(v, path, aLat, decel));
+  // (a bochtboog under the car now, or less than 2,5 s ago: buildPathInto sets _onArc)
+  if (v._onArc) v._arcSeen = world.time;
+  let vTarget = Math.min(cruise, curveSpeedLimit(v, path, aLat, decel, world.time - (v._arcSeen ?? -99) < 2.5));
   const follow = followSpeedLimit(v, path, world, decel, chase);
   const lightV = chase ? Infinity : Math.min(trafficLightLimit(v, path, world), vehicleHooks.crossingSpeedLimit(v, path, projectOnPath), bridgeSpeedLimit(v, path, projectOnPath),
     small ? Infinity : zebraSpeedLimit(v, path, projectOnPath, world.time));

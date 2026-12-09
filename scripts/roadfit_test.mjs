@@ -147,6 +147,10 @@ ok(canUseRoad({ model: { wid: 2.5, len: 8.5 } }, road([[-60, -40], [60, -40]], {
   ok(spawnInBend({ road: knik, x: 36, y: 0, halfLen: 2.2 }), 'niet 4 m voor een haakse knik');
   ok(!spawnInBend({ road: knik, x: 10, y: 0, halfLen: 2.2 }), 'wel 30 m ervoor');
   ok(!spawnInBend({ road: road([[0, 0], [40, 0], [80, 4]]), x: 38, y: 0, halfLen: 2.2 }), 'wel bij een flauwe bocht');
+  // S14b (#1049, Pelsterstraat): ook niet vlak voor het eind van de weg in de rijrichting (een kruispunt: de afslag zonder aanloop)
+  ok(spawnInBend({ road: road([[0, 0], [40, 0]]), x: 34, y: 0, halfLen: 2.5, dir: 1 }), 'niet 6 m voor het eind van de weg');
+  ok(!spawnInBend({ road: road([[0, 0], [40, 0]]), x: 34, y: 0, halfLen: 2.5, dir: -1 }), 'wel als dat eind achter de auto ligt');
+  ok(!spawnInBend({ road: road([[0, 0], [40, 0]]), x: 20, y: 0, halfLen: 2.5, dir: 1 }), 'wel 20 m ervoor');
 }
 console.log(`roadfit_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);
