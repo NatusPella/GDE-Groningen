@@ -10,6 +10,7 @@
 // andere dagen en plaatsen. Tests: scripts/evenementen_test.mjs.
 
 import { day, LAST_SUMMER_DAY } from './calendar.js';
+import { REGIO_EVENTS } from './regioleven.js'; // #1471: een streekdag (rv-*) telt ook als gezien (explorationlive.js markeert hem)
 import { wgsToWorld } from './rdnew.js';
 
 // Soorten. crowd: 0..1 menigte op het terrein; sound: sleutel voor de sfx-laag
@@ -200,7 +201,7 @@ export const SEEN_KEY = 'gde-evenementen-v1';
 export function loadSeen(storage, key = SEEN_KEY) {
   try {
     const a = JSON.parse((storage && storage.getItem(key)) || '[]');
-    const ids = new Set(AGENDA.map((e) => e.id));
+    const ids = new Set([...AGENDA.map((e) => e.id), ...REGIO_EVENTS.map((e) => e.id)]);
     return Array.isArray(a) ? a.filter((id) => ids.has(id)) : [];
   } catch (e) { return []; }
 }

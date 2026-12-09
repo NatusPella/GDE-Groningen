@@ -30,7 +30,7 @@ t('dagrapport: een regel met het totaal en de posten, met teken en duizendtallen
 });
 t('dagrapport: meerdere dagen, verlies en een leeg budget geven de juiste zin', () => {
   assert.match(R.dayReportLine({ days: 5, net: -80, eventMoney: -80 }), /^Dagrapport, 5 dagen: -€80 \(bijzonder -€80\)\.$/);
-  assert.match(R.dayReportLine({ days: 1, net: -50, premium: 50 }, 0), /Je geld is op: de kosten lopen door\.$/);
+  assert.match(R.dayReportLine({ days: 1, net: -50, premium: 50 }, 0), /Je geld is op: niet alles kon worden betaald\.$/);
   assert.ok(!/Je geld is op/.test(R.dayReportLine({ days: 1, net: -50, premium: 50 }, 900)));
 });
 t('dagrapport: niets te melden, rommel en NaN geven null of een veilige regel, nooit een fout', () => {

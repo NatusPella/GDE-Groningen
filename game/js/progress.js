@@ -51,6 +51,16 @@ export function combineProgress(counts = {}) {
   return { pct: Math.max(0, Math.min(100, pct)), parts };
 }
 
+// S12 (#1482): één "x% van het spel" mengde het verhaal (per save) met prestaties, kaart en gebieden (per apparaat): een nieuwe save op een
+// apparaat met veel uren begon niet bij 0%. Het overzicht toont daarom twee balken: het verhaal van dit spel en de rest op dit apparaat.
+// Geeft { verhaal: { pct, done, total } | null, rest: { pct, parts } | null } uit de uitkomst van combineProgress.
+export function splitProgress(info) {
+  const parts = (info && Array.isArray(info.parts) ? info.parts : []);
+  const v = parts.find((p) => p.id === 'verhaal');
+  const rest = combineProgress(Object.fromEntries(parts.filter((p) => p.id !== 'verhaal').map((p) => [p.id, { done: p.done, total: p.total }])));
+  return { verhaal: v ? { pct: v.pct, done: v.done, total: v.total } : null, rest: rest.parts.length ? rest : null };
+}
+
 // De stand van het verhaal uit de gegevens van een save: dezelfde regel die story.js gebruikt
 // (een gemiste stap telt mee zodra een latere missie is gehaald), maar zonder de wereld nodig
 // te hebben. Voor het savegame-overzicht en voor een save die nog niet geladen is.

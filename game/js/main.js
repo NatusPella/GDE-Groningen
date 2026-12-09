@@ -260,6 +260,7 @@ import { setSnackWorkSend, setSnackRankSend, receiveWork as snackReceiveWork } f
 import { rankHook, loopbaanVerdien } from './loopbaanlive.js';
 import { sendSnackWork, setSnackWorkHandler } from './bezitnet.js';
 import { updateHerds } from './herdview3d.js';
+import { updatePets } from './pets.js'; // je kat of hond loopt met je mee (V10, #1463)
 import { setGateProgress } from './bezitgate.js';
 import { updateBezitMarkers } from './bezitmarker3d.js';
 import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
@@ -1675,7 +1676,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateInteriorIsolation(dt, world); // de wereld blijft buiten de binnenruimten (voetgangers, verkeer, props; de vaste lagen snijden zichzelf weg)
     updateDayNight(dt, world);
     boerderijTijd(world); // de gewassen groeien in speltijd (#415)
-    try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
+    try { const dr = bezitDagTik(world); if (dr) { bezitDeliverLine(world, bezitOnDayReport(getBezit(), dr)); bezitDeliverRapport(world, dr); } updateBezitMarkers(world, dt); updateFarmWorkers(world, dt); updateSnackVans(world, dt); updateChainTrucks(world, dt); updateHerds(world, dt); updatePets(world, dt); } catch (e) { devWarn('main', e); } // personeel, pacht, vee en bedrijven per speldag; de palen in de wereld (epic Bezit)
     frameGuard.run('parcelambience', updateParcelAmbience, world, dt); // landelijkheid op niet-gekochte percelen (#1438)
     frameGuard.run('arenacrowd', updateArenaCrowd, world, dt); // het publiek van de Euroborg: alleen in de buurt actief, plafond per kwaliteit
     updateCalendar(dt, world);

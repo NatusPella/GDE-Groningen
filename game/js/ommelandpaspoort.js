@@ -58,6 +58,14 @@ export function evenementVoor(dorp) {
   return { id: rv.id, naam: rv.name, plaats: STREEK.get(st) ? STREEK.get(st).name : dorp, soort: 'streek', dag: day(rv.month, rv.date), van: null, tot: null };
 }
 
+// #1471: het streekevenement van vandaag op deze plek: wie op de streekdag in de streek is, heeft het gezien
+// (explorationlive.js markeert het id). streekId uit regioleven.streekAt, dag de kalenderdag.
+export function streekEvenementVandaag(streekId, dag) {
+  if (!streekId || !Number.isFinite(dag)) return null;
+  const rv = REGIO_EVENTS.find((e) => e.streek === streekId && day(e.month, e.date) === Math.floor(dag));
+  return rv ? rv.id : null;
+}
+
 export function vondstenVoor(dorp) {
   const st = DORP_STREEK[dorp];
   return FINDS_BY_STREEK.get(st) || [];
@@ -85,7 +93,13 @@ export function dorpStand(dorp, data = {}) {
   const eierbal = deel('eierbal', eieren.has(dorp), 'Verstopt in het dorp');
   const vondst = deel('vondst', finds.length > 0 && gevonden === finds.length, `${gevonden} van ${finds.length} in ${streek ? streek.name : 'de streek'}`);
   const evenement = ev ? deel('evenement', gezien.has(ev.id), `${ev.naam}${ev.plaats && ev.soort === 'agenda' ? ` · ${ev.plaats}` : ''}`) : null;
-  const onderdelen = [uitje, eierbal, vondst, evenement].filter(Boolean);
+  // #1471: een evenement valt op één kalenderdag. Is die dag voorbij zonder dat je er was, dan is het onderdeel gemist en telt het
+  // niet meer mee: een dorp blijft zo altijd af te maken (eerst bleef het voor altijd op 3 van 4).
+  if (evenement && !evenement.klaar && Number.isFinite(data.dag) && Number.isFinite(ev.dag) && data.dag > ev.dag) {
+    evenement.gemist = true;
+    evenement.tekst += ' · gemist, telt niet mee';
+  }
+  const onderdelen = [uitje, eierbal, vondst, evenement].filter((o) => o && !o.gemist);
   const klaar = onderdelen.filter((o) => o.klaar).length;
   const totaal = onderdelen.length;
   const pct = totaal ? Math.round((klaar / totaal) * 100) : 0;

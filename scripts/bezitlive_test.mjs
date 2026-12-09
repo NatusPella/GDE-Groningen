@@ -134,5 +134,42 @@ t('een opslag die niet schrijft laat het spel doorgaan', () => {
   L.schrijfNu();
 });
 
+t('verhaal (S12): bij wagen:naam schenkt Bezit de snackwagen één keer; wie hem al kocht krijgt de prijs terug', () => {
+  let store = reset();
+  const w = wereld(1000);
+  assert.equal(L.schenkWagenBijVerhaal(w, () => false), null, 'zonder de verhaalstap niets');
+  assert.equal(L.myMobile().length, 0);
+  assert.match(L.schenkWagenBijVerhaal(w, (f) => f === L.WAGEN_VLAG), /Tam & Tes/);
+  assert.equal(L.myMobile().length, 1); assert.equal(w.money, 1000, 'een cadeau kost niets');
+  L.verkoopMobiel(w, 'frietwagen');
+  const na = w.money;
+  assert.equal(L.schenkWagenBijVerhaal(w, () => true), null, 'verkocht en de vlag staat nog: geen tweede wagen');
+  assert.equal(L.myMobile().length, 0); assert.equal(w.money, na);
+  // al gekocht vóór de verhaalstap: de koopprijs terug, de wagen blijft
+  store = reset();
+  const w2 = wereld(100000);
+  GT.resetUnlockGate();
+  const k = L.koopMobiel(w2, 'frietwagen');
+  assert.ok(k.ok, k.text);
+  const voor = w2.money;
+  assert.match(L.schenkWagenBijVerhaal(w2, () => true), /terug/);
+  assert.equal(w2.money, voor + k.cost); assert.equal(L.myMobile().length, 1);
+  assert.equal(L.schenkWagenBijVerhaal(w2, () => true), null, 'één keer');
+});
+
+t('kudde (V10, #1463): een koe of schaap uit de dierenhoek komt in je weide; zonder weide met plek niet', () => {
+  reset();
+  const w = wereld(100000);
+  const zonder = L.koopKuddeDier(w, 'schapen');
+  assert.equal(zonder.ok, false); assert.match(zonder.text, /geen weide/); assert.equal(w.money, 100000);
+  assert.ok(L.koopPerceel(w, 'paaaaaaaaaaa1').ok);
+  const rec = L.getBezit().parcels.paaaaaaaaaaa1;
+  const voor = w.money;
+  const r = L.koopKuddeDier(w, 'schapen');
+  assert.ok(r.ok, r.text); assert.equal(r.n, 1); assert.equal(w.money, voor - 180, `prijs per dier (${rec.ha} ha)`);
+  assert.equal(L.koopKuddeDier(w, 'schapen').n, 2, 'het tweede schaap gaat bij de eerste kudde');
+  const gratis = L.koopKuddeDier(w, 'schapen', 0); assert.ok(gratis.ok); assert.equal(w.money, voor - 360, 'een al betaald dier (migratie) kost niets');
+});
+
 console.log(`bezitlive_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

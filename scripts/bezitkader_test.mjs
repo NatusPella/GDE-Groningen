@@ -165,5 +165,22 @@ t('css: ds-bezit.css gebruikt alleen tokens (geen hex, geen verloop, geen rgb)',
   for (const m of css.matchAll(/font-family\s*:\s*([^;}]+)/g)) assert.match(m[1], /var\(--ds-font/, 'lettertype via token: ' + m[1]);
 });
 
+
+{
+  const BZ = await import('../game/js/business.js');
+  t('rendement (S12): winkel-schatting = gemiddelde van business.stepDay over SIM_DAYS dagen, met loon', () => {
+    const offer = { osm: 4242, price: 40000, row: { m2: 100 }, kind: { type: 'winkel', cls: 'shop' } };
+    const r = R.pandRendement(offer, 3);
+    const biz = { id: 4242, type: 'winkel', cls: 'shop', m2: 100, p: 40000, base: 40000, q: 100, cfg: BZ.defaultCfg(4242, true) };
+    let net = 0, wages = 0;
+    for (let d = 0; d < R.SIM_DAYS; d++) { const rep = BZ.stepDay(biz, { day: d, town: { houses: 1500 }, owned: 4, event: {} }).report; net += rep.net; wages += rep.wages; }
+    assert.ok(wages > 0, 'de winkel heeft loonkosten');
+    assert.equal(r.perDag, Math.round(net / R.SIM_DAYS));
+    const oud = BZ.baseRevenue('winkel', 100) - 40000 * BZ.OPEX_RATE - BZ.taxPerDay(40000, 3);
+    assert.ok(r.perDag < oud * 0.8, `de oude schatting zonder loon (${oud}) beloofde te veel; nu ${r.perDag}`);
+    assert.equal(R.eigenPandPerDag({ ...biz, id: 4242 }, 4), Math.round(net / R.SIM_DAYS), 'een eigen pand rekent hetzelfde');
+  });
+}
+
 console.log(`bezitkader_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

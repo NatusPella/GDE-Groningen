@@ -116,6 +116,13 @@ t('veiling: een koopje van 20 tot 35% korting in een streek, een dag', () => {
   assert.ok(offers.length >= 5);
   for (const o of offers) { assert.ok(o.discount >= 0.2 && o.discount <= 0.35 && o.pick >= 0 && o.pick < 1 && ['perceel', 'pand'].includes(o.kind)); assert.match(o.text, /Oldambt/); }
   assert.equal(E.auctionOffer('oldambt', 0), null);
+  // S12: de veiling geldt echt voor de percelen van de streek die dag, en de tekst noemt het percentage dat geldt
+  const vd = DAYS.find((d) => E.auctionOffer('oldambt', d)), o = E.auctionOffer('oldambt', vd);
+  assert.match(o.text, new RegExp(`${Math.round(o.discount * 100)}% goedkoper`));
+  assert.equal(E.auctionPrice(10000, 'oldambt', vd), Math.round((10000 * (1 - o.discount)) / 50) * 50);
+  assert.equal(E.auctionPrice(10000, 'oldambt', DAYS.find((d) => !E.auctionOffer('oldambt', d))), 10000);
+  const ev = E.eventsOn(vd, { regions: ['oldambt'] }).find((e) => e.id === 'veiling');
+  assert.ok(ev && ev.text === o.text, 'het nieuws zegt wat de prijs doet');
 });
 t('veilingdag: één product +25% bovenop de marktfactor; alleen voor dat product; werkt met areamarket.js', () => {
   const d = DAYS.find((x) => E.auctionDay(x)); assert.ok(d);
@@ -130,7 +137,7 @@ t('veilingdag: één product +25% bovenop de marktfactor; alleen voor dat produc
 t('landbouwbeurs: vaste dagen (twee per veertien vanaf dag 10), 15% korting op machines, ook in de nazomer', () => {
   assert.equal(E.fairOn(9), null); assert.equal(E.fairOn(10).dayOfFair, 1); assert.equal(E.fairOn(11).dayOfFair, 2); assert.equal(E.fairOn(12), null); assert.ok(E.fairOn(24)); assert.ok(E.fairOn(66));
   assert.equal(E.fairPrice(10000, 10), 8500); assert.equal(E.fairPrice(10000, 12), 10000);
-  assert.match(E.fairOn(10).text, /15% korting/);
+  assert.doesNotMatch(E.fairOn(10).text, /korting/, 'de beurs belooft geen korting die de machinekoop niet geeft (S12)');
 });
 t('buren-kibbelen: elke scene heeft keuzes zonder straf; de uitkomst is klein en vriendelijk', () => {
   const d = DAYS.find((x) => E.neighborScene(x, 'sp')); assert.ok(d);

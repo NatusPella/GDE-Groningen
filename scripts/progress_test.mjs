@@ -3,7 +3,7 @@
 // hervatten). Het rekenwerk in progress.js is puur; de bedrading staat in de bronchecks.
 //   node scripts/progress_test.mjs
 import fs from 'node:fs';
-import { combineProgress, storyCounts, saveProgress, progressText, PROGRESS_PARTS, progressPartText, tilesShownElsewhere } from '../game/js/progress.js';
+import { combineProgress, storyCounts, saveProgress, progressText, PROGRESS_PARTS, progressPartText, tilesShownElsewhere, splitProgress } from '../game/js/progress.js';
 
 const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
 let n = 0, bad = 0;
@@ -60,7 +60,17 @@ ok(!/hud-done/.test(hcss), 'het chipje heeft geen stijl meer');
 ok(!/Welkom terug in Grunn/.test(hud), 'het welkom-terugbericht met het cijfer staat niet meer in de HUD');
 
 ok(/from '\.\/progresslive\.js'/.test(lees('todoui.js')) && /gameProgress\(\)/.test(lees('todoui.js')), 'het Overzicht haalt hetzelfde cijfer uit progresslive.js (Spel-UI 24-11: todoui.js)');
-ok(/function voortgangBlokHtml/.test(lees('todoui.js')) && /sp-voortgang__pct/.test(lees('todoui.js')), 'het voortgangsblok is één percentage met één balk en platte regels (Spel-UI 24-11)');
+ok(/function voortgangBlokHtml/.test(lees('todoui.js')) && /sp-voortgang__pct/.test(lees('todoui.js')), 'het voortgangsblok heeft percentages met balken en platte regels (Spel-UI 24-11)');
+// S12: twee balken, verhaal (per save) en de rest (per apparaat); een nieuwe save op een apparaat met uren begint bij verhaal 0%
+{
+  const info = combineProgress({ verhaal: { done: 0, total: 280 }, prestaties: { done: 120, total: 238 }, kaart: { done: 300, total: 644 }, gebieden: { done: 10, total: 71 } });
+  const s = splitProgress(info);
+  ok(s.verhaal && s.verhaal.pct === 0 && s.verhaal.total === 280, 'verhaal apart: een nieuwe save staat op 0%', JSON.stringify(s.verhaal));
+  ok(s.rest && s.rest.pct > 20 && !s.rest.parts.some((p) => p.id === 'verhaal'), 'de rest zonder het verhaal', JSON.stringify(s.rest && s.rest.pct));
+  const alleenVerhaal = splitProgress(combineProgress({ verhaal: { done: 5, total: 10 } }));
+  ok(alleenVerhaal.rest === null && alleenVerhaal.verhaal.pct === 50, 'zonder andere tellingen alleen de verhaalbalk');
+  ok(/splitProgress\(info\)/.test(lees('todoui.js')) && /van het verhaal \(dit spel\)/.test(lees('todoui.js')) && /op dit apparaat/.test(lees('todoui.js')), 'het overzicht toont de twee balken');
+}
 ok(/\.sp-voortgang__pct/.test(lees('ds-spel.css')), 'het voortgangsblok heeft een eigen stijl (ds-spel.css)');
 
 // tekstdieet 21-11: de kleine savekaart toont geen percentage meer (naam, speeltijd, plek, datum); de grote Doorgaan-knop wel, met het label "verhaal"

@@ -51,6 +51,7 @@ import { zachtePauze } from './coopgroep.js';
 import { samenWaarschuwing } from './coopstatus.js';
 import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
+import { snackSpaardoel } from './snackketen.js'; // S12: de volgende snackbar als spaardoel
 import { getBoerderij, boerderijTodo } from './boerderijlive.js';
 import { PLAS } from './regattaplas.js';
 import { akkerTodoItems } from './todoakker.js'; // landbouw-audit 09-12 (#1479): contract dat afloopt (oogstklaar en schuur komen uit boerderijTodo, S2)
@@ -662,12 +663,16 @@ function postgameItems(world) {
 function spaardoelItems(world) {
   let bd = null;
   try { bd = getBoerderij(); } catch (e) { return []; }
-  const d = kiesSpaardoel({ geld: world.money, eigen: eigenTypen(bd), open: revealOpen(WORLD.land) });
+  // S12 (#1482): ook de volgende snackbar van Kroketkoning, zodat er na de boerderij nog iets te sparen is
+  let extra = [];
+  try { const s = snackSpaardoel(); if (s) extra = [s]; } catch (e) { extra = []; }
+  const d = kiesSpaardoel({ geld: world.money, eigen: eigenTypen(bd), open: revealOpen(WORLD.land), extra });
   if (!d) return [];
+  const snack = d.id === 'snackbar';
   return [{
     key: 'sp:' + d.id, group: 'loopbanen', icon: 'landmark', title: `Sparen voor: ${d.naam}`, status: '', medal: null,
     meta: `${euro(d.prijs)} · nog ${euro(d.nog)}`, record: `${d.pct}%`, goal: null,
-    detail: { kicker: 'Spaardoel · boerderij', text: 'Het verhaal betaalt goed. Dit is het volgende dat je voor je land kunt kopen, bij de boerderij onder Land en bedrijf.', rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
+    detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
   }];
 }
 

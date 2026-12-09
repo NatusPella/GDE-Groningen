@@ -26,6 +26,20 @@ ok(kiesSpaardoel({ geld: 1e9 }) === null, 'wie alles kan betalen krijgt geen rij
 const goedkoopste = ids.slice().sort((a, b) => MACHINE_CATALOGUS[a].koop - MACHINE_CATALOGUS[b].koop)[0];
 ok(kiesSpaardoel({ geld: 0, eigen: [goedkoopste] }).id !== goedkoopste, 'wat je al hebt is geen spaardoel');
 ok(kiesSpaardoel({ geld: 0, eigen: ids }) === null, 'alles al gekocht: geen rij');
+// S12 (#1482): breder dan de machines. Na alle machines (of met de boerderij dicht) is de volgende snackbar het doel, en die
+// wordt met elke bar duurder, dus er blijft ook na veertig uur iets om voor te sparen.
+{
+  const { outletCost, SNACK, newChain } = await import('../game/js/snackrules.js');
+  const extra = [{ id: 'snackbar', naam: 'snackbar 1 van Kroketkoning', prijs: outletCost(0), waar: 'toonbank' }];
+  const d1 = kiesSpaardoel({ geld: 0, eigen: ids, extra });
+  ok(d1 && d1.id === 'snackbar' && d1.waar === 'toonbank', 'alle machines gekocht: de snackbar is het doel');
+  ok(kiesSpaardoel({ geld: 0, open: false, extra }).id === 'snackbar', 'ook met de boerderij dicht');
+  ok(kiesSpaardoel({ geld: 0, extra }).prijs <= outletCost(0), 'het goedkoopste van beide');
+  ok(outletCost(20) > 37999 * 10, 'de keten loopt ver voorbij de duurste machine: ' + outletCost(20));
+  ok(SNACK.maxOutlets === 24 && newChain().outlets, 'de keten kent een plafond (snackSpaardoel geeft dan null)');
+  const src = fs.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8');
+  ok(/snackSpaardoel\(\)/.test(src) && /text: d\.waar/.test(src), 'Te doen geeft de snackbar mee en toont waar je het koopt');
+}
 const bd = { machinepark: { machines: [{ type: 'trekker-klein', bezit: 'gehuurd' }], werktuigen: [{ type: 'ploeg-3' }] } };
 ok(JSON.stringify(eigenTypen(bd)) === '["ploeg-3"]', 'een gehuurde machine telt niet als bezit');
 ok(eigenTypen(null).length === 0 && eigenTypen({}).length === 0, 'geen boerderij: niets in bezit');
@@ -54,7 +68,7 @@ ok(/label: 'Het museum stond er al zo',[\s\S]{0,600}reward: 550,/.test(bron('mis
 ok(/reward: 1200, \/\/ audit speelbaarheid/.test(bron('missions_defs.js')), 'de definitie van M12 betaalt €1.200');
 ok(/reward: 500, \/\/ audit speelbaarheid/.test(bron('missions_akte5.js')), 'de definitie van M22 betaalt €500');
 // Te doen toont het spaardoel, alleen als de boerderij open is
-ok(/kiesSpaardoel\(\{ geld: world\.money, eigen: eigenTypen\(bd\), open: revealOpen\(WORLD\.land\) \}\)/.test(bron('todo.js')), 'Te doen leest het spaardoel');
+ok(/kiesSpaardoel\(\{ geld: world\.money, eigen: eigenTypen\(bd\), open: revealOpen\(WORLD\.land\), extra \}\)/.test(bron('todo.js')), 'Te doen leest het spaardoel');
 
 if (fout) { console.log(`spaardoel_test: ${fout} van ${n} fout`); process.exit(1); }
 console.log(`spaardoel_test: ${n}/${n} ok`);

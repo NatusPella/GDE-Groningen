@@ -11,7 +11,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';
-import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu } from './shops.js';
+import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu, replacementFee } from './shops.js';
+import { noteMoney } from './finance.js';
 import { openShopMenu, closeShopMenu, isShopOpen } from './shopui.js';
 import { respawnFade } from './respawn.js';
 import { refreshDayNight } from './daynight.js';
@@ -353,19 +354,32 @@ function kamerCamera(x, y, z) {
 
 // --- de menu's -------------------------------------------------------------------------------------------------------
 
+// Wat de garage van het safehuis vraagt: een heel voertuig brengt hij gratis (het voordeel van een eigen huis), een afgeschreven exemplaar
+// kost het eigen risico van de telefoon en de winkel (shops.replacementFee). Eerst bracht hij ook een gesloopte auto gratis terug (S12).
+export const brengPrijs = (o) => (o && o.lost ? replacementFee(o) : 0);
+// Boten en heli's horen niet voor een voordeur: die komen via de jachthaven of het platform.
+export const brengbaar = (o) => !!o && !!o.spec && o.spec.kind !== 'boat' && o.spec.kind !== 'heli' && !(o.v && o.v.driver === 'player');
+
 function laatBrengen(w, h) {
   const d = deur(h);
-  const lijst = getOwnedEntries().filter((o) => !(o.v && o.v.driver === 'player'));
-  return lijst.slice(0, 24).map((o, i) => ({
-    id: 'veh-' + i, label: o.spec.name || o.spec.model || 'Voertuig', desc: o.lost ? 'Kwijt of gesloopt: hier staat hij weer voor de deur' : 'Wordt voor de deur gezet',
-    verb: 'Laten brengen', price: 0, keepFocus: true,
-    preview: { kind: o.spec.kind, model: o.spec.model, color: o.color, nameIdx: o.spec.nameIdx, flags: o.spec.flags || null },
-    buy() {
-      const ang = h.ang;
-      const v = spawnOwnedEntry(w, o, d.x + Math.cos(ang) * 4.5 + Math.cos(ang + Math.PI / 2) * 3, d.y + Math.sin(ang) * 4.5 + Math.sin(ang + Math.PI / 2) * 3, ang + Math.PI / 2);
-      return v ? `${o.spec.name || 'Voertuig'} staat voor de deur` : 'Er is geen plek voor de deur';
-    },
-  }));
+  const lijst = getOwnedEntries().filter(brengbaar);
+  return lijst.slice(0, 24).map((o, i) => {
+    const prijs = brengPrijs(o);
+    return {
+      id: 'veh-' + i, label: o.spec.name || o.spec.model || 'Voertuig', desc: o.lost ? 'Afgeschreven: voor het eigen risico staat er een nieuwe voor de deur' : 'Wordt gratis voor de deur gezet',
+      verb: 'Laten brengen', price: prijs, keepFocus: true, tag: o.lost ? 'Afgeschreven' : undefined,
+      preview: { kind: o.spec.kind, model: o.spec.model, color: o.color, nameIdx: o.spec.nameIdx, flags: o.spec.flags || null },
+      disabled: w.money < prijs ? 'Te weinig geld' : '',
+      buy() {
+        if (prijs > 0 && !(w.money >= prijs)) return null;
+        const ang = h.ang;
+        const v = spawnOwnedEntry(w, o, d.x + Math.cos(ang) * 4.5 + Math.cos(ang + Math.PI / 2) * 3, d.y + Math.sin(ang) * 4.5 + Math.sin(ang + Math.PI / 2) * 3, ang + Math.PI / 2);
+        if (!v) return 'Er is geen plek voor de deur';
+        if (prijs > 0) { noteMoney('Winkels'); w.money -= prijs; }
+        return `${o.spec.name || 'Voertuig'} staat voor de deur`;
+      },
+    };
+  });
 }
 
 // Slapen en onderduiken verzetten de klok voor iedereen: met meer spelers pas na akkoord van alle anderen (#452, coopgroep.js). Alleen: meteen.

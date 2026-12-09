@@ -31,7 +31,7 @@ import { portfolioHtml, leegHtml } from './bezitoverzicht.js';
 import { kaartSvg } from './bezitkaart.js';
 import { veldenHtml, teamHtml } from './bezitvelden.js';
 import { koopItems, koopHtml, SOORTEN, SORTEN, HOUD_MS } from './bezitkoop.js';
-import { bedrijvenHtml } from './bezitbedrijven.js';
+import { bedrijvenHtml, knopStap } from './bezitbedrijven.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
 const ha = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -162,8 +162,8 @@ export function newsHtml(news) {
   const lines = news.lines && news.lines.length ? `<ul class="bz-nieuws">${news.lines.slice(0, 5).map((l) => `<li data-kind="${esc(l.k)}">${esc(l.t)}</li>`).join('')}</ul>` : '<p class="mut">Geen nieuws: het land is rustig.</p>';
   const sc = news.scene;
   const scene = sc ? `<div class="bd-rij" data-scene="${esc(sc.id)}"><span class="bd-naam"><b>De buren</b><span>${esc(sc.text)}</span></span><span class="bd-acties">${sc.choices.map((c) => btn('buur', `${esc(c.label)}${c.cost ? ` (${euro(c.cost)})` : ''}`, ` data-choice="${esc(c.id)}"`)).join(' ')}</span></div>` : '';
-  const pull = (news.pull || []).map((p) => `<p class="mut" data-pull="${esc(p.region)}">${esc(p.label)} bij ${esc(p.name)} in ${esc(districtName(p.region))}: ${p.classes.map((c) => `${esc(c.label)}, inleg ${euro(c.fee)}, prijs tot ${euro(c.top)}`).join('; ')}. De wedstrijd zelf is nog niet te spelen.</p>`).join('');
-  return sectionCard('nieuws', 'nieuws', 'Nieuws van het land', `${lines}${scene}${pull}`);
+  // De trekkertrek (news.pull) staat niet meer in het nieuws: de wedstrijd is nog niet te spelen en een aankondiging met inleg en prijs beloofde hem wel (S12).
+  return sectionCard('nieuws', 'nieuws', 'Nieuws van het land', `${lines}${scene}`);
 }
 
 // ---- Ketens: grondstof, verwerking en verkooppunt per keten (supplychain.js, bezitchain.js) ----
@@ -332,6 +332,17 @@ export function renderBezitPanels(els, world) {
         const soort = at < 0 ? raw : raw.slice(0, at), sleutel = at < 0 ? '' : raw.slice(at + 1);
         if (soort === 'filter') ui.filter[sleutel] = nxt; else if (soort === 'sort') ui.sort = nxt; else if (soort === 'product') ui.product = nxt;
         else if (soort === 'bind') { ui.msg = bindStep(sleutel, nxt); ui.msgAt = ui.msg ? Date.now() : 0; }
+        if (curEls && curEls.rerender) curEls.rerender();
+        return;
+      }
+      // Beheer (#1102): knoppen, aannemen en ontslaan van een winkel (bezitbedrijven.beheerHtml)
+      const bkk = e.target.closest('[data-bkk]'), bkh = e.target.closest('[data-bkh]'), bkf = e.target.closest('[data-bkf]');
+      if (bkk || bkh || bkf) {
+        const el = bkk || bkh || bkf, osm = Number(el.dataset.osm), m = L.myBusinesses().find((x) => x.osm === osm);
+        if (bkk && m) { const key = bkk.dataset.bkk; L.setPandKnop(osm, key, knopStap(m.biz.cfg, key, Number(bkk.dataset.dir))[key]); ui.msg = ''; }
+        else if (bkh) ui.msg = L.neemAanInPand(osm, bkh.dataset.bkh).text;
+        else if (bkf) { if (ui.confirm !== 'bkf:' + bkf.dataset.bkf) { ui.confirm = 'bkf:' + bkf.dataset.bkf; ui.msg = 'Nog een keer drukken om te ontslaan.'; } else { ui.confirm = null; ui.msg = L.ontslaInPand(osm, bkf.dataset.bkf).text; } }
+        ui.msgAt = ui.msg ? Date.now() : 0;
         if (curEls && curEls.rerender) curEls.rerender();
         return;
       }

@@ -226,3 +226,6 @@ html.reduce-motion .bz-vasthoud::before, html.rustig-drukwerk .bz-vasthoud::befo
 /* Elk Bezit-blad vult de breedte van het menublad (ook een leeg Bedrijven-blad), en machines/erf/kas springen niet in */
 #pause-menu .pm-vsub[data-of="boerderij"] { width: 100%; max-width: none; min-width: 0; }
 #pause-menu .m-main.bd-main:has(.bz-pagina), #pause-menu .m-main.bd-main:has(.bz-pagina) > .bd-pane { margin: 0; padding: 0; border: 0; width: auto; max-width: none; background: none; box-shadow: none; }
+/* Beheer van een winkel (#1102): prijs, voorraad en openingstijd als stappers naast elkaar */
+.bz-knoppen { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin-bottom: var(--ds-s-3); }
+.bz-knop { display: flex; flex-direction: column; gap: var(--ds-s-1); }

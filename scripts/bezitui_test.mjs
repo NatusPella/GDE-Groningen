@@ -202,7 +202,7 @@ t('prijzen: een tabel per streek met de beste bovenaan en een productkiezer', ()
 t('nieuws: hoogstens vijf regels, de buurman met knoppen en de trekkertrek; leeg is rustig', () => {
   const lines = Array.from({ length: 9 }, (_, i) => ({ t: `Regel ${i}`, k: 'weer' }));
   const h = U.newsHtml({ lines, scene: { id: 'heg', text: 'Buurman Hindrik vindt je heg te hoog.', choices: [{ id: 'praat', label: 'Een praatje maken', cost: 0 }, { id: 'knip', label: 'De heg bijknippen', cost: 25 }] }, pull: [{ region: 'hogeland', name: 'Zomerkermis', label: 'Trekkertrek', classes: [{ id: 'licht', label: 'Licht tot 90 pk', fee: 50, top: 250 }] }] });
-  assert.equal((h.match(/<li /g) || []).length, 5); assert.match(h, /data-bz="buur"/); assert.match(h, /data-choice="knip"/); assert.match(h, /€\s?25/); assert.match(h, /Trekkertrek bij Zomerkermis in Hogeland/);
+  assert.equal((h.match(/<li /g) || []).length, 5); assert.match(h, /data-bz="buur"/); assert.match(h, /data-choice="knip"/); assert.match(h, /€\s?25/); assert.doesNotMatch(h, /Trekkertrek/, 'de trekkertrek is nog niet te spelen en wordt niet aangekondigd (S12)');
   assert.match(U.newsHtml({ lines: [], scene: null, pull: [] }), /het land is rustig/); assert.equal(U.newsHtml(null), '');
 });
 t('frietwagen: aanbod met het verhaal, bezit met standplaatsen, verkopen vraagt bevestiging', () => {

@@ -125,8 +125,9 @@ export const DIEREN = [
     boek: 'Is zelden ver weg en laat nooit blijken dat ze je kent.',
     kopen: { prijs: 80, houden: 'huis' }, cutscene: 'kat',
     upgrades: [
-      { id: 'verzorgen', label: 'Verzorgen', prijs: 12, effect: 'Spint luider' },
-      { id: 'belletje', label: 'Belletje', prijs: 5, effect: 'Je hoort haar aankomen' },
+      // S12 (#1463): de effecten zijn wat pets.js echt doet (eerst "spint luider" en "je hoort haar aankomen", zonder geluid of gevolg)
+      { id: 'verzorgen', label: 'Verzorgen', prijs: 12, effect: 'Vult haar verzorging aan: een tevreden kat loopt met je mee' },
+      { id: 'belletje', label: 'Belletje', prijs: 5, effect: 'Een goudkleurig belletje aan haar halsband' },
     ],
   },
   {
@@ -137,8 +138,9 @@ export const DIEREN = [
     boek: 'Gaat uit wandelen met een baasje aan de lijn. Of andersom.',
     kopen: { prijs: 180, houden: 'huis' }, cutscene: null,
     upgrades: [
-      { id: 'trainen', label: 'Trainen', prijs: 60, effect: 'Komt als je fluit' },
-      { id: 'halsband', label: 'Halsband', prijs: 14, effect: 'Een felle halsband' },
+      { id: 'verzorgen', label: 'Verzorgen', prijs: 15, effect: 'Vult zijn verzorging aan: een tevreden hond loopt met je mee' },
+      { id: 'trainen', label: 'Trainen', prijs: 60, effect: 'Loopt netjes naast je en blijft niet snuffelen' },
+      { id: 'halsband', label: 'Halsband', prijs: 14, effect: 'Een felrode halsband' },
     ],
   },
   // De provinciedieren (23-11): modellen en animaties van Quaternius (CC0), omgezet door scripts/dieren_converteer.mjs en

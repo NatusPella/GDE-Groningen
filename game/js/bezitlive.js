@@ -24,10 +24,12 @@ import * as H from './holdingsmodel.js';
 import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js';
 import * as BZ from './business.js';
 import * as SN from './snackvan.js';
-import { currentStep } from './storyquery.js';
+import { currentStep, storyFlag } from './storyquery.js';
 import { STEPS, PARTS } from './storyarc.js';
 import * as SPT from './pitch.js';
 import * as FX from './businessexclusion.js';
+import * as BS from './businessstaff.js';
+import { exclusionContextNow } from './bezitexclusionctx.js';
 import * as EV from './bezitevents.js';
 import { hireWorker, fireWorker, staffOf, MAX_CATCHUP_DAYS } from './farmstaff.js';
 import * as AM from './areamarket.js';
@@ -35,7 +37,8 @@ import * as CH from './bezitchain.js';
 import * as SC from './supplychain.js';
 import * as NW from './bezitnews.js';
 import * as HS from './housing.js';
-import { herdsOf, infect, SPECIES, buyHerd, sellHerd, herdSellValue, cure } from './livestock.js';
+import { herdsOf, infect, SPECIES, buyHerd, sellHerd, herdSellValue, cure, capacityOf, canKeep, stockHerd, ANIMAL_PRICE } from './livestock.js';
+import { setKuddeKoper } from './dierenhoek.js';
 import { MACHINE_CATALOGUS } from './percelen.js';
 import { setAreaPrice, setYieldInfo } from './bezithooks.js';
 import { recordService } from './reputationlive.js';
@@ -171,7 +174,8 @@ export function parcelOffer(id) {
   const place = placeOfPoint(p.x, p.y) || 'het Hogeland';
   const mine = Z.ownsParcel(b, id);
   const claim = mine ? null : claimLookup(id);
-  const price = P.parcelPrice(p, district, Z.ownedCount(b));
+  const full = P.parcelPrice(p, district, Z.ownedCount(b));
+  const price = mine ? full : EV.auctionPrice(full, district, calToday());   // veiling in de streek vandaag: het nieuws belooft het, hier geldt het (S12)
   const soil = P.soilQuality(id, district);
   const neigh = neighboursOf(index.parcels, p, b);
   const rec = mine ? b.parcels[id] : null;
@@ -179,7 +183,7 @@ export function parcelOffer(id) {
     neighbours: neigh, mode: rec ? rec.m : null, insured: !!(rec && Number.isFinite(rec.ins)),
     shape: index.parcels.shapeOf ? index.parcels.shapeOf(id) : null, // #1233: de echte omtrek voor het plaatje bovenaan de kaart (null: nog niet geladen)
     id, parcel: p, region: district, place, name: P.parcelName(p, place), seller: P.sellerName(p), kindName: P.KIND_NAME[p.kind],
-    ha: p.ha, soil, soilWord: P.soilWord(soil), access: p.access, price, basePrice: P.basePrice(p, district),
+    ha: p.ha, soil, soilWord: P.soilWord(soil), access: p.access, price, basePrice: P.basePrice(p, district), auction: price < full ? full - price : 0,
     scaleNote: P.scaleFactor(Z.ownedCount(b)) > 1 ? `Schaalprijs x${P.scaleFactor(Z.ownedCount(b)).toFixed(2).replace('.', ',')}: wie veel land heeft, betaalt meer voor het volgende perceel.` : '',
     forSale: P.isForSale(p) && !mine && !claim, mine, claim,
     sellValue: mine ? P.sellValue((b.parcels[id] || {}).p || 0) : 0,
@@ -251,7 +255,7 @@ const layer = forSaleLayer({
   get parcels() { return index ? index.parcels : null; },
   ownsId: (id) => Z.ownsParcel(getBezit(), id),
   claimOf: (id) => claimLookup(id),
-  priceOf: (p) => { const b = baseOf(p); return b ? Math.round((b * P.scaleFactor(Z.ownedCount(getBezit()))) / 50) * 50 : 0; },
+  priceOf: (p) => { const b = baseOf(p); return b ? EV.auctionPrice(Math.round((b * P.scaleFactor(Z.ownedCount(getBezit()))) / 50) * 50, districtOfPoint(p.x, p.y), calToday()) : 0; },
 });
 // rect = [x0, y0, x1, y1] (wereldmeters), scale = pixels per meter. Zonder index { mode: 'none' } en wordt de index op de achtergrond geladen.
 export function forSaleView(rect, scale, base = 'world/') {
@@ -260,7 +264,8 @@ export function forSaleView(rect, scale, base = 'world/') {
 }
 
 // ---- panden en bedrijven (Bedrijven-tak, #1102) ----
-let exclusionContext = () => ({});
+// Standaard de lopende wereld (bezitexclusionctx.js: voorzieningen, missiedoelen, je eigen huis); eerst een lege context, waardoor alles te koop was (S12).
+let exclusionContext = exclusionContextNow;
 export const setExclusionContext = (fn) => { exclusionContext = typeof fn === 'function' ? fn : () => ({}); };
 const TOWN_HOUSES = 1500;                                                // terugval als de index geen woningtelling heeft (oude bouw): een schatting
 // Het aantal woningen komt uit de index (bezit_index.mjs telt ze per woonplaats; de stad Groningen is een schatting, zie docs/BEZIT-21-11.md hoofdstuk 14).
@@ -327,6 +332,26 @@ export function renovatePand(w, osm) {
   noteMoney('Overige uitgaven'); w.money -= r.cost; BZ.storeBiz(b, r.biz); markeer();
   return { ok: true, text: `Gerenoveerd voor ${euro(r.cost)}.` };
 }
+// Personeel van een winkel (#1102, businessstaff.js): een sollicitant van vandaag aannemen of iemand laten gaan. Geen geld vooraf: het loon gaat per dag af.
+export function neemAanInPand(osm, candId) {
+  const m = myBusinesses().find((x) => x.osm === osm);
+  if (!m || m.biz.cls !== 'shop') return { ok: false, text: 'Dit pand heeft geen personeel.' };
+  const cand = BS.candidates(osm, Math.floor(getBoerderij().uren / 24), 3).find((c) => c.id === candId);
+  if (!cand) return { ok: false, text: 'Deze sollicitant is er vandaag niet meer.' };
+  const r = BS.hire(m.biz.cfg.staff, cand);
+  if (!r.ok) return { ok: false, text: r.why === 'vol' ? 'Er kan niemand meer bij.' : 'Al in dienst.' };
+  BZ.storeBiz(getBezit(), { ...m.biz, cfg: { ...m.biz.cfg, staff: r.staff } }); markeer();
+  return { ok: true, text: `${cand.name} begint morgen, voor ${euro(BS.wagePerDay(cand.skill, m.biz.cfg.hr))} per dag.` };
+}
+export function ontslaInPand(osm, id) {
+  const m = myBusinesses().find((x) => x.osm === osm);
+  if (!m) return { ok: false, text: 'Dit pand is niet van jou.' };
+  const wie = m.biz.cfg.staff.find((s) => s.id === id);
+  const r = BS.fire(m.biz.cfg.staff, id);
+  if (!r.ok) return { ok: false, text: 'Die werkt hier niet.' };
+  BZ.storeBiz(getBezit(), { ...m.biz, cfg: { ...m.biz.cfg, staff: r.staff } }); markeer();
+  return { ok: true, text: `${wie ? wie.name : 'De medewerker'} zoekt een andere plek.` };
+}
 export function setPandKnop(osm, key, value) {
   const b = getBezit(); const m = myBusinesses().find((x) => x.osm === osm);
   if (!m) return false;
@@ -383,6 +408,33 @@ export function doeDierklus(w, id, soort, { xp = true } = {}) {
   markeer();
   return { ok: true, text: r.tekst, xp: r.xp };
 }
+// ---- één dier bij je kudde (de dierenhoek van de Avondwinkel, besluit V10, #1463) ----
+// Waar komt een koe of schaap: een weide van jou met die soort en nog plek, anders een lege weide waar hij past. null: nergens plek.
+export function kuddePlekVoor(sp) {
+  const b = getBezit(), herds = herdsOf(b);
+  const ids = Object.keys(b.parcels).filter((id) => !b.parcels[id].lg);
+  const bij = ids.find((id) => herds[id] && herds[id].sp === sp && herds[id].n < capacityOf(sp, b.parcels[id].ha));
+  if (bij) return { id: bij, nieuw: false };
+  const leeg = ids.find((id) => !herds[id] && canKeep(sp, b.parcels[id].k, b.parcels[id].ha));
+  return leeg ? { id: leeg, nieuw: true } : null;
+}
+// Eén dier erbij: betaald (prijs > 0, de prijs van livestock.ANIMAL_PRICE) of al betaald (een koe uit de oude dierenhoek, prijs 0). Geeft { ok, text }.
+export function koopKuddeDier(w, sp, prijs = ANIMAL_PRICE[sp] || 0) {
+  if (!SPECIES[sp]) return { ok: false, text: 'Dit dier past niet in een kudde.' };
+  const plek = kuddePlekVoor(sp);
+  if (!plek) return { ok: false, text: `Je hebt geen weide met plek voor ${SPECIES[sp].naam.toLowerCase()}. Koop er een in Bezit.` };
+  const money = Number.isFinite(w && w.money) ? w.money : 0;
+  if (prijs > 0 && money < prijs) return { ok: false, text: `Je mist nog ${euro(prijs - money)}.` };
+  const b = getBezit();
+  if (plek.nieuw) { const r = stockHerd(b, plek.id, sp, 1); if (!r.ok) return { ok: false, text: 'Dit dier past daar niet.' }; }
+  else herdsOf(b)[plek.id].n++;
+  if (prijs > 0) { noteMoney('Bezit'); w.money -= prijs; }
+  markeer();
+  const n = herdsOf(b)[plek.id].n;
+  return { ok: true, text: `Je kudde telt er nu ${n}. Je ziet ze in de wei en in Bezit onder Vee.`, n, id: plek.id };
+}
+setKuddeKoper({ plek: kuddePlekVoor, koop: koopKuddeDier, prijs: (sp) => ANIMAL_PRICE[sp] || 0 });
+
 export const hoeveKudde = () => { const h = herdsOf(getBezit())[HOEVE_WEI]; return h ? { id: HOEVE_WEI, sp: h.sp, n: h.n, sick: h.sick, naam: (SPECIES[h.sp] || {}).naam || h.sp } : null; };
 export const dierklusAanbod = (id) => klusAanbod(getBezit(), id, Math.floor(getBoerderij().uren / 24));
 export { KLUSSEN as DIERKLUSSEN };
@@ -525,6 +577,27 @@ export function schenkMobiel(id = 'frietwagen') {
   markeer();
   return true;
 }
+// De verhaalstap (storymilestones.js, vlag wagen:naam na M22): de Escapade is een snackwagen en heet Tam & Tes. Het verhaal zegt dat de wagen van jou
+// is, dus Bezit schenkt hem dan (S12, #1129, #1378); eerst moest je hem alsnog kopen. Had je hem al gekocht, dan krijg je de koopprijs terug.
+// Eén keer per save (b.x.verhaal.wagen). Per speler en lokaal: een gast krijgt hem in zijn eigen spel bij zijn eigen verhaalstap.
+export const WAGEN_VLAG = 'wagen:naam';
+export function schenkWagenBijVerhaal(w, heeftVlag = storyFlag) {
+  const b = getBezit();
+  if ((b.x.verhaal && b.x.verhaal.wagen) || !heeftVlag(WAGEN_VLAG)) return null;
+  b.x.verhaal = { ...(b.x.verhaal || {}), wagen: 1 };                       // bewaard (bezit.EXT_KEYS): verkopen en opnieuw laden geeft geen tweede wagen
+  const had = b.mobile && b.mobile.frietwagen;
+  let text;
+  if (!had) { schenkMobiel('frietwagen'); text = 'Tam & Tes is van jullie: de snackwagen staat in Bezit, onder Snackwagen.'; }
+  else if (!had.gift) {
+    const terug = Math.max(0, Math.round(Number(had.p) || 0));
+    had.gift = true;
+    if (terug > 0 && w) { noteMoney('Bezit'); w.money = (Number.isFinite(w.money) ? w.money : 0) + terug; }
+    text = terug > 0 ? `Tam & Tes is van jullie: je krijgt de ${euro(terug)} voor de wagen terug.` : 'Tam & Tes is van jullie.';
+  }
+  markeer();
+  if (text && w && typeof w.addMessage === 'function') w.addMessage(text, 5, { kind: 'geld', key: 'bz-wagen-cadeau' });
+  return text || null;
+}
 export function verkoopMobiel(w, id) {
   const r = BZ.sellMobile(getBezit(), id);
   if (!r.ok) return { ...r, text: 'Deze wagen is niet van jou.' };
@@ -604,6 +677,7 @@ export function dayTick(w) {
   announceUnlocks(w);
   if (dagHaak) { try { dagHaak(w); } catch (e) { devWarn('bezitlive', e); } }
   payReconcileRefund(w);
+  try { schenkWagenBijVerhaal(w); } catch (e) { devWarn('bezitlive', e); }
   const day = Math.floor(farm.uren / 24);
   clock.cal = calDayOf(w); clock.farm = day;
   if (!hasHoldings(b)) { b.x.lastDay = day; return null; }

@@ -15,16 +15,23 @@ export const teKoop = (id, catalogus = MACHINE_CATALOGUS, spec = SPEC) => {
   return !!c && Number.isFinite(c.koop) && c.koop > 0 && (c.soort !== 'machine' || !!spec[id]);
 };
 
-// { id, naam, prijs, nog, pct } of null. geld: het saldo; eigen: de typen die de speler al gekocht heeft (geen huur).
-export function kiesSpaardoel({ geld, eigen = [], open = true, catalogus = MACHINE_CATALOGUS, spec = SPEC } = {}) {
-  if (!open || !Number.isFinite(geld)) return null;
+// { id, naam, prijs, nog, pct, waar } of null. geld: het saldo; eigen: de typen die de speler al gekocht heeft (geen huur).
+// S12 (#1482): breder dan de machines. Na veertig uur had je alles van de boerderij (duurste €5.500) en was er niets meer om voor te
+// sparen. extra: andere dingen die al te koop zijn, als { id, naam, prijs, waar } (de volgende snackbar van Kroketkoning, die met
+// elke bar duurder wordt; zie snackketen.snackSpaardoel). Die tellen ook als de boerderij nog dicht is.
+export const WAAR_BOERDERIJ = 'Het verhaal betaalt goed. Dit is het volgende dat je voor je land kunt kopen, bij de boerderij onder Land en bedrijf.';
+export function kiesSpaardoel({ geld, eigen = [], open = true, catalogus = MACHINE_CATALOGUS, spec = SPEC, extra = [] } = {}) {
+  if (!Number.isFinite(geld)) return null;
   const heb = new Set(eigen);
-  const kandidaten = Object.keys(catalogus).filter((id) => teKoop(id, catalogus, spec) && !heb.has(id) && catalogus[id].koop > geld);
-  if (!kandidaten.length) return null;
-  kandidaten.sort((a, b) => catalogus[a].koop - catalogus[b].koop || (a < b ? -1 : 1));
-  const id = kandidaten[0], c = catalogus[id];
-  const nog = c.koop - Math.max(0, geld);
-  return { id, naam: c.naam, prijs: c.koop, nog, pct: Math.max(0, Math.min(99, Math.floor((Math.max(0, geld) / c.koop) * 100))) };
+  const kandidaten = [];
+  if (open) for (const id of Object.keys(catalogus)) if (teKoop(id, catalogus, spec) && !heb.has(id)) kandidaten.push({ id, naam: catalogus[id].naam, prijs: catalogus[id].koop, waar: WAAR_BOERDERIJ });
+  for (const e of extra || []) if (e && e.id && Number.isFinite(e.prijs) && e.prijs > 0) kandidaten.push({ id: e.id, naam: e.naam, prijs: e.prijs, waar: e.waar || '' });
+  const open2 = kandidaten.filter((k) => k.prijs > geld);
+  if (!open2.length) return null;
+  open2.sort((a, b) => a.prijs - b.prijs || (a.id < b.id ? -1 : 1));
+  const k = open2[0];
+  const nog = k.prijs - Math.max(0, geld);
+  return { id: k.id, naam: k.naam, prijs: k.prijs, nog, waar: k.waar, pct: Math.max(0, Math.min(99, Math.floor((Math.max(0, geld) / k.prijs) * 100))) };
 }
 
 // De gekochte typen uit een boerderijstand (machines.js: een gehuurde machine heeft bezit 'gehuurd').
