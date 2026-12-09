@@ -15,7 +15,7 @@ import { modularRemoteUpper } from './modularpeople.js';
 import { avatarVan, avatarLook, avatarLabel } from './coopspeler.js';
 import { ruimMeshOp } from './coopruim.js';
 import { syncBezig, hasBezigMeshes } from './coopbezig3d.js';
-import { planFigures, walkSpeed } from './coopfigures.js';
+import { planFigures, walkSpeed, remoteAim } from './coopfigures.js';
 import { cutsceneSpeelt } from './coopcut.js';
 import { makeLabel } from './avatarlabel3d.js';
 
@@ -82,7 +82,7 @@ export function syncFigures(world, dt) {
       if (f.sofaSeat != null) { seatPose(e.mesh); e.mesh.position.y = seatedY(e.mesh, (f.gz || 0) + f.sofaSeat); } // een medespeler op een bankje of stoel zit in zijn zit-houding (sitspots.js, #1400)
     }
     if (f.coopWapen !== undefined || f.coopFx) { // het wapen in zijn hand en zijn slag of schot (een gast met een wapen, coopwapen.js, #434)
-      try { setHeldWeapon(e.mesh, f.coopWapen || null); if (f.coopWapen || f.coopFx) applyAttackPose(e.mesh, f.coopFx, world.time, null); } catch (er) { /* zonder wapen */ }
+      try { setHeldWeapon(e.mesh, f.coopWapen || null); if (f.coopWapen || f.coopFx) applyAttackPose(e.mesh, f.coopFx, world.time, remoteAim(f)); } catch (er) { /* zonder wapen */ }
     }
     if (f.coopUpper !== undefined && e.mesh.userData.qRig) { try { modularRemoteUpper(e.mesh, f.coopUpper | 0); } catch (er) { /* zonder bovenlijflaag */ devWarn('coopfigures3d', er); } }   // zwaaien, dragen, ...: de bovenlijfactie van de ander (Samen spelen, bovenlijflagen)
     e.prev = { x: f.x, y: f.y };

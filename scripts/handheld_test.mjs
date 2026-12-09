@@ -260,5 +260,17 @@ for (const act of ['drink', 'eat', 'bag']) {
   ok(wire.players[0].ub === 5, 'over de draad: de gast ziet de laag van de gastheer');
 }
 
+// een medespeler die richt (coopfigures3d.js, kw-personages 09-12): zelfde loop en steunhand als bij de speler zelf, niet 50 graden omhoog
+{
+  const CF = await import('../game/js/coopfigures.js');
+  const pitch = (m, key) => { const ud = m.userData, a = ud.guns[key].getWorldPosition(V()), d = ud.muzzle.getWorldPosition(V()).sub(a); return Math.atan2(d.y, Math.hypot(d.x, d.z)); };
+  for (const key of ['pistol', 'shotgun', 'jachtgeweer']) {
+    const f = { coopWapen: key, coopUpper: A.UPPER.indexOf('aim') };
+    const m = M.buildModularPerson(1001, {}); P.setHeldWeapon(m, key);
+    frame(m, 40, 0, () => { P.applyAttackPose(m, null, 5, CF.remoteAim(f)); M.modularRemoteUpper(m, f.coopUpper); });
+    ok(Math.abs(pitch(m, key)) < 0.15, `medespeler richt ${key}: loop waterpas (${(pitch(m, key) * 57.3).toFixed(0)} gr)`);
+  }
+}
+
 if (fails) { console.log(`${fails} van ${n} FAILED`); process.exit(1); }
 console.log(`handheld: alle ${n} checks groen`);

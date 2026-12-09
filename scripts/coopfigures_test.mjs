@@ -41,4 +41,11 @@ t('anderen worden als online-avatar gepland, nooit als Tammo of Tessa (#455)', (
   assert.equal(F.figuurChar(f), f.avatar.char);
   assert.equal(F.needsRebuild(f.char, { avatar: { char: f.char } }), false);
 });
+t('een medespeler die richt (bovenlijflaag aim) houdt zijn wapen gericht, ook op het scherm van de ander', () => {
+  assert.equal(F.remoteAim({ coopWapen: 'shotgun', coopUpper: 8 }), 'shotgun');
+  assert.equal(F.remoteAim({ coopWapen: 'shotgun', coopUpper: 0 }), null);
+  assert.equal(F.remoteAim({ coopWapen: 'shotgun', coopUpper: 1 }), null);   // dragen is geen richten
+  assert.equal(F.remoteAim({ coopWapen: null, coopUpper: 8 }), null);
+  assert.equal(F.remoteAim(null), null);
+});
 console.log(`coopfigures_test: ${n}/${n} ok`);

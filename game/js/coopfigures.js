@@ -1,6 +1,7 @@
 // Samen spelen (#95): welke figuren van andere spelers staan in de wereld? Pure
 // planning (geen three.js), zodat het testbaar is: coopfigures3d.js maakt, verplaatst
 // en ruimt de modellen op volgens dit plan.
+import { UPPER } from './animstate.js';
 
 // have = plekken waarvoor al een model bestaat; figuren = world.coopFigures ({ slot: figuur })
 // Geeft { add: [figuur], remove: [plek], keep: [figuur] }. Een figuur zonder geldige plek of positie telt niet mee.
@@ -27,6 +28,11 @@ export function walkSpeed(prev, cur, dt) {
   const v = Math.hypot(cur.x - prev.x, cur.y - prev.y) / dt;
   return Number.isFinite(v) && v < 40 ? v : 0; // een sprong (teleport) telt niet als rennen
 }
+
+// Richt deze medespeler? Dan het wapen (voor applyAttackPose), anders null. De bovenlijflaag 'aim' komt via het snapshot (coopUpper,
+// animstate.js encodeUpper); zonder dit argument hield zijn figuur de loop 50 graden omhoog en de steunhand los van het wapen.
+const AIM_UPPER = UPPER.indexOf('aim');
+export const remoteAim = (f) => (f && f.coopWapen && (f.coopUpper | 0) === AIM_UPPER ? f.coopWapen : null);
 
 // Hoogte van het label boven de figuur en tekst/kleur van het label (naam en kleur uit de lijst met spelers).
 export const LABEL_Y = 2.35;
