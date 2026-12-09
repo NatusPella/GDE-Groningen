@@ -32,7 +32,7 @@ import { metGroepsbonus, groepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
 import { sfxLinks } from './latehooks.js';
 import { sfxEvent } from './sfx/haken.js';
-import { registreerVelden, standVelden } from './coopextra.js';
+import { registreerVelden, standVelden, registreerWerktuigen, standWerktuigen, registreerRigs, standRig, registreerDoelen, WERKTUIG_SOORTEN } from './coopextra.js';
 import { stadiumVan, statusIdVan, veldStatus, STATUS_IDS, GEWAS_INDEX, zetMachinePlekken, zetAfnemerPlekken } from './farmstatus.js';
 import { plantGeometrie, plantMateriaal, plantLayout, stoppelGeometrie, voorGeometrie } from './farmcrops3d.js';
 import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
@@ -76,6 +76,13 @@ function ruimGroep(g) {
   g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
 }
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+// Samen spelen (#1476): erf, machines, werktuigen en velden worden gebouwd bij wie het spel opende en bij elke gast (een gast boert ook als de host elders is).
+function dichtste(w, x, y) {
+  const p = hoofdspeler(w);
+  let d = p ? dist(p.x, p.y, x, y) : Infinity;
+  if (w.coopFigures) for (const f of Object.values(w.coopFigures)) if (f && Number.isFinite(f.x) && Number.isFinite(f.y)) d = Math.min(d, dist(f.x, f.y, x, y));
+  return d;
+}
 const grond = (w, x, y) => (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(x, y, 0) || 0 : 0);
 const hoekVerschil = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 // Een melding: aan wie in de machine zit die nu aan de beurt is. Een gast (samen spelen) krijgt hem via zijn eigen melding, anders de speler.
@@ -116,7 +123,7 @@ function erfPlek(w, erfId) {
   const d = PC.erfDef(erfId);
   if (!d) return null;
   const [x, y] = wgsToWorld(d.lat, d.lon);
-  if (dist(hoofdspeler(w).x, hoofdspeler(w).y, x, y) > SPAWN_R) return null;     // de wereld hier is nog niet geladen: later
+  if (dichtste(w, x, y) > SPAWN_R) return null;     // de wereld hier is nog niet geladen: later
   const p = vindErfPlek(w, x, y);
   S.erven.set(erfId, p);
   return p;
@@ -206,6 +213,7 @@ function maakWerktuig(w, m, pos) {
 }
 
 function zetWerktuigPose(w, imp, omlaag) {
+  imp.omlaag = !!omlaag;
   imp.group.position.set(imp.x, grond(w, imp.x, imp.y), imp.y);
   imp.group.rotation.y = -imp.hoek + Math.PI / 2;
   W3.zetHef(imp.group, omlaag);
@@ -215,7 +223,7 @@ function zetWerktuigPose(w, imp, omlaag) {
 const rigVan = (uid) => { for (const r of S.rigs.values()) if (r.werktuig === uid) return r; return null; };
 
 function syncWereld(w) {
-  const b = getBoerderij(), bd = b.bedrijf, p = hoofdspeler(w);
+  const b = getBoerderij(), bd = b.bedrijf;
   const items = itemsVan(bd);
   const heeft = new Set(items.map((i) => i.m.uid));
   // wat niet meer van jou is (terug naar de verhuurder, verkocht) gaat uit de wereld, behalve een machine waar je nog in zit
@@ -235,11 +243,11 @@ function syncWereld(w) {
   // de erven: bouwen als je dichtbij bent, weghalen als je ver weg bent
   for (const erfId of Object.keys(bd.erven)) {
     const pos = erfPlek(w, erfId);
-    if (pos && !S.erfMeshes.has(erfId) && dist(p.x, p.y, pos.x, pos.y) < SPAWN_R) S.erfMeshes.set(erfId, bouwErf(w, erfId, pos));
+    if (pos && !S.erfMeshes.has(erfId) && dichtste(w, pos.x, pos.y) < SPAWN_R) S.erfMeshes.set(erfId, bouwErf(w, erfId, pos));
   }
   for (const [erfId, g] of [...S.erfMeshes]) {
     const pos = S.erven.get(erfId);
-    if (!bd.erven[erfId] || !pos || dist(p.x, p.y, pos.x, pos.y) > DESPAWN_R) { ruimGroep(g); S.erfMeshes.delete(erfId); }
+    if (!bd.erven[erfId] || !pos || dichtste(w, pos.x, pos.y) > DESPAWN_R) { ruimGroep(g); S.erfMeshes.delete(erfId); }
   }
   // de machines en werktuigen: op hun plek (laatste stand, anders hun plek op het erf) bouwen als je dichtbij bent
   for (const it of items) {
@@ -251,17 +259,17 @@ function syncWereld(w) {
       const v = S.voertuigen.get(uid);
       if (v) {
         S.pose.set(uid, { x: v.x, y: v.y, angle: v.angle });
-        if (v.driver !== 'player' && dist(p.x, p.y, v.x, v.y) > DESPAWN_R) haalVoertuigWeg(w, uid);
-      } else if (pos && dist(p.x, p.y, pos.x, pos.y) < SPAWN_R) maakVoertuig(w, it.m, pos);
+        if (v.driver !== 'player' && dichtste(w, v.x, v.y) > DESPAWN_R) haalVoertuigWeg(w, uid);
+      } else if (pos && dichtste(w, pos.x, pos.y) < SPAWN_R) maakVoertuig(w, it.m, pos);
     } else {
       const imp = S.werktuigen.get(uid);
       const rig = rigVan(uid);
       if (imp) {
-        if (!rig && dist(p.x, p.y, imp.x, imp.y) > DESPAWN_R) { S.pose.set(uid, { x: imp.x, y: imp.y, angle: imp.hoek }); W3.ruimWerktuig(imp.group); S.werktuigen.delete(uid); }
+        if (!rig && dichtste(w, imp.x, imp.y) > DESPAWN_R) { S.pose.set(uid, { x: imp.x, y: imp.y, angle: imp.hoek }); W3.ruimWerktuig(imp.group); S.werktuigen.delete(uid); }
       } else if (rig) {
         const tv = S.voertuigen.get(rig.machine);
         if (tv) { maakWerktuig(w, it.m, { x: tv.x, y: tv.y, angle: tv.angle }); }
-      } else if (pos && dist(p.x, p.y, pos.x, pos.y) < SPAWN_R) maakWerktuig(w, it.m, pos);
+      } else if (pos && dichtste(w, pos.x, pos.y) < SPAWN_R) maakWerktuig(w, it.m, pos);
     }
   }
   // een werktuig dat aan een trekker hangt die ver weg is: stopt met bestaan als de trekker weggaat, het is dan niet meer in beeld
@@ -623,22 +631,22 @@ const NUL = new THREE.Matrix4().makeScale(0, 0, 0);
 const m4 = new THREE.Matrix4(), p4 = new THREE.Vector3(), sc1 = new THREE.Vector3(1, 1, 1);
 
 function syncVelden(w) {
-  const b = getBoerderij(), bd = b.bedrijf, p = hoofdspeler(w);
+  const b = getBoerderij(), bd = b.bedrijf;
   installeerVeldGat(w.map);
   for (const id of Object.keys(bd.percelen)) {
     const pos = B.veldPositie(b, id);
     if (!pos) {
       const d = PC.perceelDef(id);
       const [x, y] = wgsToWorld(d.lat, d.lon);
-      if (dist(p.x, p.y, x, y) < SPAWN_R + 150) zoekVeld(w, id);
+      if (dichtste(w, x, y) < SPAWN_R + 150) zoekVeld(w, id);
       continue;
     }
-    if (dist(p.x, p.y, pos.x, pos.y) < SPAWN_R && !werkOp(id) && _herkeurVeld(w, id, pos)) continue;   // volgende beeld zoekt hij een droge plek
+    if (dichtste(w, pos.x, pos.y) < SPAWN_R && !werkOp(id) && _herkeurVeld(w, id, pos)) continue;   // volgende beeld zoekt hij een droge plek
     const v = S.velden.get(id);
-    const dichtbij = dist(p.x, p.y, pos.x, pos.y) < SPAWN_R;
+    const dichtbij = dichtste(w, pos.x, pos.y) < SPAWN_R;
     const key = sleutelVan(b, id);
     const werk = werkVan(id);
-    if (v && (!dichtbij && dist(p.x, p.y, pos.x, pos.y) > DESPAWN_R)) { ruimVeld(v); S.velden.delete(id); continue; }
+    if (v && (!dichtbij && dichtste(w, pos.x, pos.y) > DESPAWN_R)) { ruimVeld(v); S.velden.delete(id); continue; }
     if (v && (v.sleutel !== key || v.werkRef !== werk)) { ruimVeld(v); S.velden.set(id, bouwVeldMesh(w, id, pos, b)); continue; }
     if (!v && dichtbij) S.velden.set(id, bouwVeldMesh(w, id, pos, b));
   }
@@ -833,6 +841,7 @@ function zegUitleg(w, set, rig, speed) {
 export function updateBoerderijWereld(dt, w) {
   if (!w || !w.map || !hoofdspeler(w) || w.coopRole === 'client' || !(dt > 0)) return;
   S.t += dt;
+  S.wereld = w;
   const b = getBoerderij();
   // de staat van het bedrijf kan veranderen (kopen, huren, terug naar de verhuurder): synchroniseren
   if (S.t - S.sync > 0.5) { S.sync = S.t; syncWereld(w); }
@@ -1151,8 +1160,9 @@ export function actiePrompt(act, id = '') {
 
 // Voor prompts.js: het prompt van dit beeld of null.
 export function boerderijPrompt(w) {
-  if (!S.prompt || !w || w.coopRole === 'client') return null;
-  return S.prompt;
+  if (!w) return null;
+  if (w.coopRole === 'client') return gastPrompt;          // een gast in een machine van de boerderij: wat E nu doet, uit zijn rig-stand (#1476)
+  return S.prompt || null;
 }
 
 // Voor tests en de stand van de boerderij in de wereld.
@@ -1161,7 +1171,10 @@ export function boerderijPrompt(w) {
 export function boerderijHudStand(w) {
   if (!w || w.coopRole === 'client') return null;
   const p = hoofdspeler(w), v = p && p.inVehicle && p.inVehicle.farm ? p.inVehicle : null;
-  if (!v) return null;
+  return v ? hudStandVoor(v) : null;
+}
+// De stand van de HUD-strook voor machine v (de speler, of een gast in een machine van de boerderij: die krijgt hem via EXTRA, #1476).
+function hudStandVoor(v) {
   const bd = getBedrijf(), rig = S.rigs.get(v.farm), m = recFrom(bd, v.farm);
   if (!rig || !m) return null;
   const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
@@ -1217,6 +1230,99 @@ zetMachinePlekken(() => {
   for (const [uid, v] of S.voertuigen) { const m = recFrom(bd, uid); if (m && Number.isFinite(v.x) && Number.isFinite(v.y)) uit.push({ uid, x: v.x, y: v.y, naam: PC.MACHINE_CATALOGUS[m.type] ? PC.MACHINE_CATALOGUS[m.type].naam : m.type, diesel: M.brandstofPct(m) }); }
   return uit;
 });
+// --- Samen spelen (#1476): de werktuigen, de aanhanger met zijn lading en de rig-stand van een gast in een machine -------------------------------
+// De host meldt de werktuigen in de buurt van een speler (coopextra.js MISC_WERKTUIGEN, 14 bytes per stuk) en per gast-bestuurder zijn rig: taak,
+// voortgang, snelheid en band, diesel, lading en wat E nu doet (MISC_RIGS). De gast bouwt dezelfde werktuigen (werktuigen3d.js) en toont dezelfde
+// HUD-strook (farmhud.js) en hetzelfde prompt (actiePrompt); zijn E gaat als 'trek' naar de host (gastMachineGebruik).
+const wtIds = new Map(); let wtSeq = 0;
+const wtId = (uid) => { let id = wtIds.get(uid); if (id == null) { id = wtSeq++ & 255; wtIds.set(uid, id); } return id; };
+const gewasNr = (g) => (g ? GEWAS_INDEX.indexOf(g) + 1 : 0);
+const gewasVanNr = (n) => GEWAS_INDEX[n - 1] || null;
+registreerWerktuigen('boerderij', () => {
+  const uit = [];
+  for (const imp of S.werktuigen.values()) {
+    const rig = rigVan(imp.uid);
+    uit.push({ id: wtId(imp.uid), soort: imp.type, x: imp.x, y: imp.y, hoek: imp.hoek, omlaag: rig ? rig.hef === 'omlaag' : !!imp.omlaag, gekoppeld: !!rig, lading: rig && rig.lading ? rig.lading.kg / WT.AANHANGER_KG : 0, gewas: rig && rig.lading ? gewasNr(rig.lading.gewas) : 0 });
+  }
+  return uit;
+});
+registreerRigs('boerderij', () => {
+  const w = S.wereld, uit = [];
+  if (!w) return uit;
+  for (const v of S.voertuigen.values()) {
+    if (v.driver !== 'player' || !(v.coopBestuurder > 0)) continue;
+    const st = hudStandVoor(v);
+    if (!st) continue;
+    const rig = S.rigs.get(v.farm), act = machineActie(w, v, v.coopBestuurder);
+    const imp = rig && rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
+    uit.push({
+      slot: v.coopBestuurder, taak: st.taak, veld: st.veld, voortgang: st.voortgang, netjes: st.netjes, hef: st.hef, pto: st.pto, bezig: st.bezig, werktuig: !!(rig && rig.werktuig),
+      laadMax: st.laadMax, lading: st.lading, gewas: st.lading ? gewasNr(st.lading.gewas) : 0, diesel: st.diesel, slijtage: st.slijtage, snelheid: st.snelheid, band: st.band,
+      actie: act ? { soort: act.soort, x: act.x, y: act.y, waarde: act.soort === 'tanken' ? act.kosten : act.kg || 0, gewas: gewasNr(act.gewas || (rig.lading && rig.lading.gewas)), plek: act.soort === 'tanken' ? (act.plek === 'pomp' ? 1 : 0) : act.soort === 'los' && imp ? WERKTUIG_SOORTEN.indexOf(imp.type) : 0 } : null,
+    });
+  }
+  return uit;
+});
+// de afnemer als doel op de kaart van een gast die een geladen aanhanger rijdt (de host krijgt zijn eigen routepunt)
+registreerDoelen('boerderij', () => {
+  const w = S.wereld, uit = [];
+  if (!w) return uit;
+  for (const v of S.voertuigen.values()) {
+    if (v.driver !== 'player' || !(v.coopBestuurder > 0)) continue;
+    const rig = S.rigs.get(v.farm);
+    if (!rig || !rig.lading || !(rig.lading.kg > 0) || !B.GEWASSEN[rig.lading.gewas]) continue;
+    const a = afnemerPlek(w, rig.lading.gewas);
+    if (a) uit.push({ id: 200 + (v.coopBestuurder & 31), soort: 'klus', x: a.x, y: a.y, label: B.GEWASSEN[rig.lading.gewas].afnemer });
+  }
+  return uit;
+});
+
+// Bij de gast: de rig-stand uit EXTRA terug naar wat de HUD-strook en het prompt begrijpen.
+const mijnSlot = (w) => (w && w.coopNet && w.coopNet.session ? w.coopNet.session.slot || 0 : 0);
+export function gastHudStand(r) {
+  if (!r) return null;
+  const g = gewasVanNr(r.gewas);
+  // een gast heeft geen T en G: de hef en de aftakas gaan op het veld vanzelf, dus er staat nooit "nog nodig" met een toets die hij niet heeft
+  return { machine: '', taak: r.taak, veld: r.veld, bezig: r.bezig, voortgang: r.voortgang, netjes: r.netjes, snelheid: r.snelheid, band: r.band, bonus: '', diesel: r.diesel, slijtage: r.slijtage, nodig: [], hef: r.hef, pto: r.pto, lading: r.lading ? { kg: r.lading.kg, gewas: g } : null, laadMax: r.laadMax ? WT.AANHANGER_KG : 0 };
+}
+export function gastActie(r) {
+  const a = r && r.actie;
+  if (!a) return null;
+  const gewas = gewasVanNr(a.gewas);
+  if (a.soort === 'lossen' || a.soort === 'stil') return { soort: a.soort, x: a.x, y: a.y, afnemer: B.GEWASSEN[gewas] ? B.GEWASSEN[gewas].afnemer : 'De afnemer', kg: a.waarde };
+  if (a.soort === 'laden') return { soort: 'laden', x: a.x, y: a.y, kg: a.waarde, gewas };
+  if (a.soort === 'tanken') return { soort: 'tanken', x: a.x, y: a.y, plek: a.plek ? 'pomp' : 'erf', kosten: a.waarde };
+  if (a.soort === 'los') { const d = WT.WERKTUIG[WERKTUIG_SOORTEN[a.plek]]; return { soort: 'los', x: a.x, y: a.y, naam: d ? cap(d.woord) : 'Werktuig' }; }
+  return null;
+}
+let gastPrompt = null;
+const gastWerktuigen = new Map();  // id:soort -> { group, x, y, hoek }
+function syncGastWerktuigen(w, dt) {
+  const lijst = standWerktuigen(w.coopExtra, w.time || 0);
+  const nu = new Set(), k = Math.min(1, dt * 12);
+  for (const q of lijst) {
+    const sl = q.id + ':' + q.soort;
+    nu.add(sl);
+    let e = gastWerktuigen.get(sl);
+    if (!e) { const group = W3.bouwWerktuig(q.soort); group.name = 'gast-werktuig-' + q.soort; sceneAdd(group); e = { group, x: q.x, y: q.y, hoek: q.hoek }; gastWerktuigen.set(sl, e); }
+    // de berichten komen een paar keer per seconde: glijd er naartoe, spring bij een verre sprong (zoals de aanhanger van #1342)
+    if (dist(q.x, q.y, e.x, e.y) > 15) { e.x = q.x; e.y = q.y; e.hoek = q.hoek; } else { e.x += (q.x - e.x) * k; e.y += (q.y - e.y) * k; e.hoek += hoekVerschil(q.hoek, e.hoek) * k; }
+    e.group.position.set(e.x, grond(w, e.x, e.y), e.y);
+    e.group.rotation.y = -e.hoek + Math.PI / 2;
+    W3.zetHef(e.group, q.omlaag);
+    if (q.soort === 'aanhanger') W3.zetLading(e.group, q.lading, gewasVanNr(q.gewas));
+  }
+  for (const [sl, e] of [...gastWerktuigen]) if (!nu.has(sl)) { W3.ruimWerktuig(e.group); gastWerktuigen.delete(sl); }
+}
+function gastTik(dt, w) {
+  syncGastVelden(w);
+  syncGastWerktuigen(w, dt);
+  const r = standRig(w.coopExtra, w.time || 0, mijnSlot(w));
+  gastPrompt = r ? actiePrompt(gastActie(r), 'gast') : null;
+  boerderijHudTik(dt, gastHudStand(r));
+}
+export const _gastWerktuigen = () => gastWerktuigen;
+
 const gastVelden = new Map();      // sleutel plek -> { veld, sleutel }
 // De stand van een veld bij de gast, teruggerekend naar iets wat bouwVeldMesh begrijpt: dezelfde statussen, een gezaaidOp die de groei geeft.
 export function gastStand(c) {
@@ -1245,8 +1351,11 @@ function syncGastVelden(w) {
 function ruimGastVelden() {
   for (const e of gastVelden.values()) ruimVeld(e.veld);
   gastVelden.clear();
+  for (const e of gastWerktuigen.values()) W3.ruimWerktuig(e.group);
+  gastWerktuigen.clear();
+  gastPrompt = null;
 }
 export const _gastVelden = () => gastVelden;
 
-export const BOERDERIJ_WERELD_KIND = { id: 'boerderijwereld', init: () => resetBoerderijWereld(), slot: 'pre', gastTick: true, interact: interactBoerderijWereld, tickPhase: 'late', tick: (dt, w) => { if (w && w.coopRole === 'client') syncGastVelden(w); else { if (gastVelden.size) ruimGastVelden(); updateBoerderijWereld(dt, w); } } };
+export const BOERDERIJ_WERELD_KIND = { id: 'boerderijwereld', init: () => resetBoerderijWereld(), slot: 'pre', gastTick: true, interact: interactBoerderijWereld, tickPhase: 'late', tick: (dt, w) => { if (w && w.coopRole === 'client') gastTik(dt, w); else { if (gastVelden.size || gastWerktuigen.size || gastPrompt) ruimGastVelden(); updateBoerderijWereld(dt, w); } } };
 

@@ -540,5 +540,46 @@ await t('samen boeren (#1476): een gast laadt bij het erf en lost bij de afnemer
   g.driver = null; g.coopBestuurder = 0; w.coopDeel = null; w.coopMeld = null;
 });
 
+await t('samen boeren (#1476): een gast ziet de werktuigen en de aanhanger met lading, en krijgt zijn HUD-strook en zijn E-prompt via EXTRA', async () => {
+  const X = await import('../game/js/coopextra.js');
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const trek = koopCat('trekker-klein'), kar = koopCat('aanhanger'); koopCat('ploeg-3');
+  tik(1);
+  const g = w.vehicles.find((x) => x.farm === trek), rig = WW._staat().rigs.get(trek);
+  g.driver = 'player'; g.coopBestuurder = 2; g.speed = 0; rig.werktuig = kar;
+  const b = Live.getBoerderij(); b.schuur = { gewas: 'graan', kg: 3000, kwaliteit: 1, veld: PC.START_PERCEEL };
+  g.x = ex; g.y = ey + 20; tik(0.3);
+  // de host verzamelt het stukje voor de gast (zoals coopnet.js hostSim.extra), de gast leest het
+  const bij = [{ x: w.player.x, y: w.player.y }, { x: g.x, y: g.y }];
+  const stand = X.nieuweStand();
+  X.pasExtraToe(stand, X.leesExtra(X.codeerExtra(X.verzamelExtra(w, bij, X.nieuwGeheugen(), {}), bij[1])), 50);
+  const gw = { map, coopRole: 'client', coopExtra: stand, coopNet: { role: 'client', session: { slot: 2 } }, time: 50, player: { x: g.x, y: g.y }, vehicles: [] };
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, gw);
+  const gwt = [...WW._gastWerktuigen().keys()].map((k) => k.split(':')[1]).sort();
+  assert.deepEqual(gwt, ['aanhanger', 'ploeg'], 'de gast bouwt de aanhanger en de ploeg: ' + gwt.join(','));
+  assert.equal(WW.boerderijPrompt(gw).label, 'Aanhanger laden', 'het prompt van de gast');
+  const r = X.standRig(stand, 50, 2), hud = WW.gastHudStand(r);
+  assert.ok(hud && hud.laadMax > 0 && hud.nodig.length === 0, JSON.stringify(hud));
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, { ...gw, coopNet: { role: 'client', session: { slot: 3 } } });
+  assert.equal(WW.boerderijPrompt(gw), null, 'een andere gast (niet in deze machine) krijgt geen prompt');
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, gw);
+  // na het laden: de lading staat op de aanhanger bij de gast, en het doel naar de afnemer staat op zijn kaart
+  assert.equal(WW.gastMachineGebruik(w, 2), true);
+  tik(0.2);
+  const stand2 = X.nieuweStand();
+  X.pasExtraToe(stand2, X.leesExtra(X.codeerExtra(X.verzamelExtra(w, bij, X.nieuwGeheugen(), {}), bij[1])), 51);
+  const kw = X.standWerktuigen(stand2, 51).find((q) => q.soort === 'aanhanger');
+  assert.ok(kw && kw.gekoppeld && Math.abs(kw.lading - 3000 / WT.AANHANGER_KG) < 0.01, JSON.stringify(kw));
+  const doel = X.standDoelen(stand2, 51).find((d) => d.soort === 'klus');
+  assert.ok(doel && /Graan|graan|Coöperatie|Handel|Molen|De /.test(doel.label), 'de afnemer is het doel van de gast: ' + JSON.stringify(X.standDoelen(stand2, 51)));
+  assert.equal(X.standRig(stand2, 51, 2).lading.kg, 3000);
+  // de sessie is voorbij: de werktuigen van de ander gaan weg
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, w);
+  assert.equal(WW._gastWerktuigen().size, 0);
+  g.driver = null; g.coopBestuurder = 0;
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

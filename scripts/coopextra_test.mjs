@@ -535,4 +535,36 @@ t('duif van de gastheer: alleen zolang hij vliegt, en hij komt aan bij de gast',
   assert.equal(X.standDuif(st, 106), null, 'en na de bewaartijd is hij sowieso weg');
 });
 
+t('samen boeren (#1476): werktuigen en rig-stand over EXTRA, met een leeg stukje als ze weg zijn', () => {
+  X.wisRegistratie();
+  let wt = [{ id: 3, soort: 'ploeg', x: 105.5, y: 201.25, hoek: 1.2, omlaag: true, gekoppeld: true, lading: 0, gewas: 0 }, { id: 4, soort: 'aanhanger', x: 110, y: 199, hoek: 0, omlaag: false, gekoppeld: false, lading: 0.5, gewas: 1 }, { id: 5, soort: 'ploeg', x: 9000, y: 9000, hoek: 0 }, { id: 6, soort: 'onbekend', x: 101, y: 201 }];
+  let rigs = [{ slot: 2, taak: 'ploegen', veld: 'Akker Zeldenrust', voortgang: 0.5, netjes: 0.4, hef: 'omlaag', pto: false, bezig: true, werktuig: true, laadMax: 0, lading: null, gewas: 0, diesel: 0.6, slijtage: 12, snelheid: 3.4, band: { vMin: 1.8, vMax: 5 }, actie: null },
+    { slot: 3, taak: null, veld: '', voortgang: 0, netjes: 0, hef: 'omhoog', pto: false, bezig: false, werktuig: true, laadMax: 8000, lading: { kg: 4321 }, gewas: 2, diesel: 1, slijtage: 0, snelheid: 0, band: null, actie: { soort: 'lossen', x: 500.5, y: -20.25, waarde: 4321, gewas: 2, plek: 0 } }];
+  X.registreerWerktuigen('test', () => wt);
+  X.registreerRigs('test', () => rigs);
+  const w = wereld(0, 0), g = X.nieuwGeheugen(), st = X.nieuweStand();
+  X.pasExtraToe(st, X.leesExtra(X.codeerExtra(X.verzamelExtra(w, BIJ, g, {}), BIJ[0])), 100);
+  const wl = X.standWerktuigen(st, 100);
+  assert.equal(wl.length, 2, 'alleen bekende werktuigen in de buurt: ' + JSON.stringify(wl));
+  assert.deepEqual(wl.map((q) => q.soort), ['ploeg', 'aanhanger']);
+  near(wl[0].x, 105.5, 1e-3); near(wl[0].hoek, 1.2, 0.03); assert.equal(wl[0].omlaag, true); assert.equal(wl[0].gekoppeld, true);
+  near(wl[1].lading, 0.5, 0.01); assert.equal(wl[1].gewas, 1);
+  const r2 = X.standRig(st, 100, 2), r3 = X.standRig(st, 100, 3);
+  assert.equal(r2.taak, 'ploegen'); assert.equal(r2.veld, 'Akker Zeldenrust'); near(r2.voortgang, 0.5, 0.01); assert.equal(r2.hef, 'omlaag'); assert.equal(r2.bezig, true);
+  near(r2.snelheid, 3.4, 0.05); assert.deepEqual(r2.band, { vMin: 1.8, vMax: 5 }); near(r2.diesel, 0.6, 0.01); assert.equal(r2.actie, null);
+  assert.equal(r3.lading.kg, 4321); assert.equal(r3.laadMax, 1); assert.equal(r3.actie.soort, 'lossen'); near(r3.actie.x, 500.5, 1e-3); assert.equal(r3.actie.waarde, 4321);
+  assert.equal(X.standRig(st, 100, 1), null, 'een gast zonder machine heeft geen rig');
+  // weg: een leeg stukje ruimt ze bij de gast meteen op
+  const eenRig = rigs[0];
+  wt = []; rigs = [];
+  X.pasExtraToe(st, X.leesExtra(X.codeerExtra(X.verzamelExtra(w, BIJ, g, {}), BIJ[0])), 101);
+  assert.deepEqual(X.standWerktuigen(st, 101), []); assert.equal(X.standRig(st, 101, 3), null);
+  // rommel geeft niets
+  assert.deepEqual(X.leesRigs(Uint8Array.of(1, 2, 3)), []); assert.deepEqual(X.leesWerktuigen(Uint8Array.of(1, 2, 3)), []);
+  // zes rigs met een lange veldnaam passen in één stukje van hoogstens 255 bytes
+  const veel = Array.from({ length: 8 }, (_, i) => ({ ...eenRig, slot: i + 1, veld: 'x'.repeat(60) }));
+  assert.ok(X.codeerRigs(veel).length <= 255);
+  X.wisRegistratie();
+});
+
 console.log(`coopextra_test: ${n}/${n} ok`);
