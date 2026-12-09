@@ -7,7 +7,7 @@
 //   spelers loopt de wereld door (main.js, coopWereldDoorloop); een filmpje dat iedereen ziet blijft pauzeren (world.uiHard).
 // - Stemming: een tijdsprong vraagt akkoord van alle andere spelers (J of N, STEM_SEC seconden, geen antwoord is nee). Wie alleen is, beslist zelf.
 
-export const STEM_SEC = 10;
+export const STEM_SEC = 20; // 20 s (kwaliteitsronde 0.70): met vier spelers haalde een voorstel het in 10 s zelden
 export const STEM_SOORTEN = ['slapen', 'onderduiken', 'stoppen', 'keuze', 'moeilijkheid', 'laden', 'cheats', 'reizen'];
 // Wat elke speler kan voorstellen (24-11, besluit coördinator): geen hostrecht. Een gast stuurt een `stemverzoek`, de host legt het de groep voor.
 export const VOORSTEL_SOORTEN = ['slapen', 'onderduiken', 'reizen', 'laden', 'cheats', 'stoppen'];

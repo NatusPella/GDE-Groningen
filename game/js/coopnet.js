@@ -38,7 +38,7 @@ import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase 
 import { readTune, tuneEvent, tuneRecipients, createRadioGroup, tunePace, receiveTune, groupLeave, groupChannel, groupFootReset, tuneAfterBoarding } from './radiogroup.js';
 import { goalEvent, readGoal, receiveGoal, answerGoal, openGoal, createGoalState, recipients as doelOntvangers, defaultReach, roleInVehicle, occupancyOf, goalPace } from './multiplayergoal.js';
 import { spelersRijen, groepenVoor, wegMelding } from './coopspelers.js';
-import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as meedoenEinde, antwoord as meedoenAntwoord, tik as meedoenTik, loopVrij, krijgtDeel, maakUitnodiging, uitnodigingTekst, toeschouwerTekst, LATE_GRENS, laat as meedoenLaat, bevestig as meedoenBevestig, meespelers, vergeetSlot as meedoenVergeet } from './coopmeedoen.js';
+import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as meedoenEinde, antwoord as meedoenAntwoord, tik as meedoenTik, loopVrij, krijgtDeel, maakUitnodiging, uitnodigingTekst, toeschouwerTekst, LATE_GRENS, laat as meedoenLaat, bevestig as meedoenBevestig, teLaat as meedoenTeLaat, tweedeKans as meedoenTweedeKans, meespelers, vergeetSlot as meedoenVergeet } from './coopmeedoen.js';
 import { stapVanMissie, geldigeStap, uitslagTekst } from './coopverhaal.js';
 import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds } from './savehook.js';
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
@@ -928,6 +928,7 @@ function werkGroepenBij(world, n, huidig) {
 function nodigUit(world, n, huidig) {
   if (!n || !n.meedoen) return; // (#1089) een host zonder Meedoen-stand (mock, half opgebouwd) nodigt niemand uit, geen fout
   const sl = opdrachtSleutel(huidig && { actief: true, ...huidig });
+  if (sl && sl === n.meedoen.opdracht) { tweedeKans(world, n, huidig); return; }
   if (sl === (n.meedoen.opdracht || null)) return;
   if (!sl) { meedoenEinde(n.meedoen); return; }
   const regel = world.coopStapRegel ? world.coopStapRegel() : null;
@@ -948,6 +949,15 @@ function meldHersteld(world, n, u, label) {
 }
 // De tekst bij de gast die na een hostwissel zijn keuze terugkrijgt.
 export const meedoenTerugTekst = (ja, label) => `${String(label || 'De opdracht').slice(0, 60)} loopt door bij de nieuwe speler. ${ja ? 'Je doet weer mee.' : 'Je kijkt mee, zoals je koos.'}`;
+// De tweede kans (kwaliteitsronde 0.70): de opdracht gaat naar een volgende stap met late instap. Wie nog niets zei, ziet de vraag
+// opnieuw; wie alleen te laat was voor een race- of kluisstap, wordt opnieuw uitgenodigd. Eén keer per stap (de stap staat in n.missie).
+function tweedeKans(world, n, huidig) {
+  const vorige = n.missie;
+  if (!vorige || !huidig || vorige.stap === huidig.stap || huidig.lateInstap === false) return;
+  for (const u of meedoenTweedeKans(n.meedoen)) {
+    n.hub.announce({ k: 'meedoen', label: String(huidig.label || '').slice(0, 80), verplicht: false, sec: u.sec, ...(n.meedoen.stap ? { stap: n.meedoen.stap } : null), ...(n.meedoen.opdracht ? { id: n.meedoen.opdracht } : null) }, u.slot);
+  }
+}
 // Een gast die laat aansluit terwijl een opdracht loopt krijgt dezelfde uitnodiging als wie erbij was, na de melding wat er speelt (#429).
 function nodigLaatUit(world, slot) {
   const n = world.coopNet, m = n && n.missie; if (!m || !n.meedoen || !n.meedoen.opdracht) return false;
@@ -1515,7 +1525,7 @@ export function handleEvent(world, body, van = 0) {
       const stand = id ? standVan(n.meedoen, id) : n.meedoen; if (!stand) return false;
       // een J op een opdracht zonder late instap, na het begin, is te laat: toeschouwer tot de volgende (#452)
       if (body.ja && n.missie && n.missie.lateInstap === false && (stand.sinds || 0) > LATE_GRENS && stand.keuze[van] === 'wacht') {
-        meedoenAntwoord(n.meedoen, van, false, id || undefined);
+        meedoenTeLaat(n.meedoen, van, id || undefined); // toeschouwer, met een tweede kans bij de volgende open stap
         return n.hub.announce({ k: 'toeschouwer', label: String(n.missie.label || '').slice(0, 80), ...(id ? { id } : null) }, van);
       }
       return meedoenAntwoord(n.meedoen, van, !!body.ja, id || undefined);

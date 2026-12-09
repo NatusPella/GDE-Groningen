@@ -13,7 +13,8 @@ t('pure: uitnodigen, antwoorden, time-out en wie vrij loopt', () => {
   assert.equal(M.loopVrij(st, 1), false, 'zonder opdracht: oud gedrag');
   assert.equal(M.krijgtDeel(st, 1), true);
   const uit = M.begin(st, '3|Bezorgen', [1, 2]);
-  assert.deepEqual(uit.map((u) => [u.slot, u.verplicht, u.sec]), [[1, false, 10], [2, false, 10]]);
+  assert.deepEqual(uit.map((u) => [u.slot, u.verplicht, u.sec]), [[1, false, M.MEEDOEN_WACHT], [2, false, M.MEEDOEN_WACHT]]);
+  assert.equal(M.MEEDOEN_WACHT, 20, 'Meedoen? staat 20 s in beeld (kwaliteitsronde 0.70)');
   assert.equal(M.loopVrij(st, 1), true, 'tijdens het vragen niet vastzetten');
   assert.equal(M.antwoord(st, 1, false), true); assert.equal(M.antwoord(st, 1, true), false, 'een keuze is definitief');
   assert.equal(M.loopVrij(st, 1), true); assert.equal(M.krijgtDeel(st, 1), false, 'nee: geen deel');
@@ -186,6 +187,34 @@ t('een laatkomer bij een race wordt toeschouwer ("loopt al, de volgende doe je m
   const link2 = createLink({ latency: 0.02, seed: 11 }); N.addGuest(o.hw, link2.a); const l2 = mkWorld(); N.startClient(l2, link2.b, INFO, {});
   for (let k = 0; k < 120; k++) { N.tickCoopNet(o.hw, 1 / 60); N.tickCoopNet(o.gw, 1 / 60); N.tickCoopNet(l2, 1 / 60); link2.advance(1 / 60); o.hw.time += 1 / 60; o.gw.time += 1 / 60; l2.time += 1 / 60; }
   assert.ok(l2.messages.some((m) => /Meedoen met Bezorgen\? J = ja, N = nee/.test(m)), 'open stuk: gewone uitnodiging'); assert.ok(l2.coopUitnodiging);
+});
+
+// ---- kwaliteitsronde 0.70 (#1474): krijgtDeel en meespelers zijn hetzelfde; een tweede kans bij de volgende open stap
+t('krijgtDeel volgt meespelers: een gast die nooit gevraagd is krijgt geen deel binnen een opdracht', () => {
+  const st = M.maakMeedoen(); M.begin(st, '4|Bezorgen', [1]);
+  assert.equal(M.krijgtDeel(st, 3), false, 'plek 3 werd nooit uitgenodigd: toeschouwer');
+  assert.deepEqual(M.meespelers(st), []);
+  M.antwoord(st, 1, true);
+  for (const s of [0, 1, 2, 3]) assert.equal(M.krijgtDeel(st, s), M.meespelers(st).includes(s), `plek ${s}`);
+});
+t('tweede kans: wie niets zei ziet de vraag opnieuw; wie te laat was voor een race-stap mag bij de volgende open stap alsnog', () => {
+  const st = M.maakMeedoen(); M.begin(st, '5|Ringrace', [1, 2, 3]);
+  M.antwoord(st, 3, false); // een eigen N
+  assert.equal(M.teLaat(st, 2), true, 'een J na de grens: toeschouwer');
+  assert.equal(st.keuze[2], 'nee');
+  const kans = M.tweedeKans(st);
+  assert.deepEqual(kans.map((u) => [u.slot, u.opnieuw]), [[1, false], [2, true]], 'plek 1 (niets gezegd) en plek 2 (te laat); plek 3 zei zelf N');
+  assert.equal(st.keuze[2], 'wacht', 'de vraag staat weer open');
+  assert.equal(M.antwoord(st, 2, true), true); assert.deepEqual(M.meespelers(st), [2]);
+  assert.deepEqual(M.tweedeKans(st).map((u) => u.slot), [1], 'één tweede kans per te-laat: plek 2 doet nu mee');
+});
+t('sessie: een volgende open stap herinnert een gast die nog niets zei aan Meedoen?', () => {
+  const { hw, gw, step } = sessie();
+  hw.mission = { phase: 'active', label: 'Bezorgen', type: 'stages', index: 4, progressText: 'Haal het pakket', lateInstap: true }; step(1);
+  const voor = gw.messages.filter((m) => /Meedoen met Bezorgen/.test(m)).length;
+  assert.ok(voor >= 1, 'de eerste vraag');
+  hw.mission = { ...hw.mission, progressText: 'Breng het pakket' }; step(1);
+  assert.ok(gw.messages.filter((m) => /Meedoen met Bezorgen/.test(m)).length > voor, 'de vraag komt bij de volgende stap terug');
 });
 
 console.log(`coopmeedoen_test: ${n}/${n} ok`);

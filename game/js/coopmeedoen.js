@@ -6,7 +6,7 @@
 // hij loopt vrij en doet zijn eigen dingen (winkelen, eten); de wereld van de gastheer blijft leidend. Waar het verhaal de
 // gast-hoofdrol nodig heeft (coopRule: presence 'beide' of needsTwo, cooproles.js) is meedoen verplicht.
 import { statusTekst, BEVESTIG_GAST, BEVESTIG_HOST, geldigeStap } from './coopverhaal.js';
-export const MEEDOEN_WACHT = 10; // zo lang staat de melding "Meedoen?" in beeld; de uitnodiging zelf blijft
+export const MEEDOEN_WACHT = 20; // zo lang staat de melding "Meedoen?" in beeld; de uitnodiging zelf blijft (20 s, kwaliteitsronde 0.70: wie even wegkeek miste hem)
 
 // keuze per slot: 'wacht' (uitgenodigd), 'ja', 'nee' of 'verplicht'
 // stap = de verhaalstap van de opdracht (coopverhaal.js), spoiler = wie een spoilerwaarschuwing te bevestigen heeft (geen standaard-ja)
@@ -74,7 +74,7 @@ export const erfHost = (st, id) => { const e = erfVoor(st, id); return e ? e.hos
 
 // Late instap (#452): mag een gast die later komt (of na het begin J zegt) nog meedoen? Nee bij een race of wedstrijd, een kluisklus
 // en alles met een klok; ja bij open stukken (lopen, praten, instappen, een scène). De vlag hoort bij de opdracht en bij de stap.
-export const LATE_GRENS = 15; // zoveel seconden na het begin van de opdracht telt een J als late instap
+export const LATE_GRENS = 20; // zoveel seconden na het begin van de opdracht telt een J als late instap (gelijk aan MEEDOEN_WACHT)
 const GEEN_LATE_TYPE = ['checkpoint', 'boat', 'fatbike', 'stunt']; // ringrace, bruggenrace, Jelle-race, rondjes en stunts
 const GEEN_LATE_STAGE = ['laser', 'crack', 'vault', 'lock', 'fuse', 'blast', 'plan', 'chase', 'boatchase', 'getaway', 'escape', 'hold']; // de kluis en wat tegen de klok gaat
 export function lateInstapVoor({ type = '', stageKind = null, timer = false, race = false } = {}) {
@@ -144,7 +144,7 @@ export function laat(st, slot, regel = null, mag = true, id = st && st.opdracht,
   if (k === 'ja' || k === 'nee' || k === 'verplicht') return null;
   const e = naam ? erfKeuze(st, id || st.opdracht, naam) : null;
   if (e) { k0.keuze[slot] = e; delete k0.rest[slot]; delete k0.spoiler[slot]; return { slot, hersteld: e }; }
-  if (!mag) { k0.keuze[slot] = 'nee'; delete k0.rest[slot]; delete k0.spoiler[slot]; return { slot, toeschouwer: true }; }
+  if (!mag) { k0.keuze[slot] = 'nee'; delete k0.rest[slot]; delete k0.spoiler[slot]; (k0.laatNee || (k0.laatNee = {}))[slot] = true; return { slot, toeschouwer: true }; }
   const verplicht = verplichtVoor(slot, regel);
   k0.keuze[slot] = verplicht ? 'verplicht' : 'wacht';
   delete k0.rest[slot];
@@ -158,6 +158,29 @@ export function einde(st, id = st && st.opdracht) {
   st.sinds = 0; st.opdracht = null; st.keuze = {}; st.rest = {}; st.stap = null; st.spoiler = {};
 }
 
+// Te laat voor een stap zonder late instap (een J na LATE_GRENS, of aangesloten tijdens een race): toeschouwer, maar met een tweede
+// kans bij de volgende open stap (tweedeKans). Een eigen N is een keuze en krijgt geen tweede vraag.
+export function teLaat(st, slot, id = st && st.opdracht) {
+  const k0 = standVan(st, id);
+  if (!k0 || !(slot >= 1) || k0.keuze[slot] !== 'wacht') return false;
+  k0.keuze[slot] = 'nee'; delete k0.rest[slot]; delete k0.spoiler[slot];
+  (k0.laatNee || (k0.laatNee = {}))[slot] = true;
+  return true;
+}
+// De tweede kans (kwaliteitsronde 0.70): de opdracht gaat naar een volgende stap die een late instap kent. Wie nog niets zei krijgt de
+// vraag opnieuw in beeld; wie alleen te laat was voor de vorige stap, wordt opnieuw uitgenodigd. Geeft [{ slot, sec, opnieuw }].
+export function tweedeKans(st, id = st && st.opdracht) {
+  const k0 = standVan(st, id);
+  if (!k0) return [];
+  const uit = [];
+  for (const [s, k] of Object.entries(k0.keuze)) {
+    const slot = Number(s);
+    if (!(slot >= 1)) continue;
+    if (k === 'wacht' && !k0.spoiler[slot]) uit.push({ slot, sec: MEEDOEN_WACHT, opnieuw: false });
+    else if (k === 'nee' && k0.laatNee && k0.laatNee[slot]) { k0.keuze[slot] = 'wacht'; delete k0.laatNee[slot]; uit.push({ slot, sec: MEEDOEN_WACHT, opnieuw: true }); }
+  }
+  return uit;
+}
 // Het antwoord van een gast; een verplichte rol of een late of onbekende speler verandert niets.
 export function antwoord(st, slot, ja, id = st && st.opdracht) {
   const k0 = standVan(st, id);
@@ -194,8 +217,15 @@ export function tik(st, dt) {
 
 // Loopt deze gast vrij? Tijdens het vragen en na 'nee': geen vastzetten. Zonder keuze (geen opdracht, laat aangesloten): oud gedrag.
 export function loopVrij(st, slot, id = st && st.opdracht) { const k0 = standVan(st, id), k = k0 ? k0.keuze[slot] : undefined; return k === 'nee' || k === 'wacht'; }
-// Krijgt deze gast zijn deel van de beloning van deze opdracht? Alleen wie nee zei of nog niets zei niet.
-export function krijgtDeel(st, slot, id = st && st.opdracht) { const k0 = standVan(st, id), k = k0 ? k0.keuze[slot] : undefined; return k !== 'nee' && k !== 'wacht'; }
+// Krijgt deze gast zijn deel van de beloning van deze opdracht? Precies wie meespeelt (meespelers): ja of verplicht. Een gast die nooit
+// gevraagd is (laat aangesloten zonder uitnodiging) is toeschouwer en krijgt dus ook geen deel (#1474). Zonder lopende opdracht: ja
+// (een uitbetaling buiten een opdracht noemt zijn deelnemers zelf, coopnet.js deelMetGasten).
+export function krijgtDeel(st, slot, id = st && st.opdracht) {
+  const k0 = standVan(st, id);
+  if (!k0) return true;
+  const k = k0.keuze[slot];
+  return k === 'ja' || k === 'verplicht';
+}
 // Wie speelt deze opdracht echt mee (en krijgt dus ook de verhaalstap in zijn eigen spel)? Alleen wie ja zei of verplicht meedoet.
 // Wie nog niets zei, nee zei, een spoiler nog niet bevestigde of nooit is uitgenodigd (late of oude gast) is toeschouwer.
 // Zonder id: de lopende opdracht. Met id: de groep die naast deze opdracht nog loopt (#452).
