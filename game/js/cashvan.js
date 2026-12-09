@@ -8,6 +8,7 @@ import { showCard } from './hudcards.js';
 
 const LOOT_RADIUS = 4;
 const LOOT_LIFE = 150;
+const CARD_NEAR = 120; // m: a van that crashes on its own further away is no news for the player
 const PAY_MIN = 600;
 const PAY_SPREAD = 500;
 
@@ -22,15 +23,17 @@ export function forEachCashTarget(world, fn) {
 
 export function updateCashVan(dt, w) {
   const now = w.time || 0;
+  const p = hoofdspeler(w);
   for (const v of w.vehicles) {
     if (!v.isCashVan || !v.wrecked || v._cashDone || v.playerOwned || v.missionCar) continue;
     v._cashDone = true;
     loot.push({ x: v.x, y: v.y, until: now + LOOT_LIFE });
     // only a star when a player blew it open (#1296): a van wrecked by traffic on its own is nobody's crime
     if (cashVanHasCulprit(v)) reportCrime(w, 'cashVanBlown', cashVanBlownOpts(v));
+    if (!cashVanHasCulprit(v) && !(p && Math.hypot(p.x - v.x, p.y - v.y) < CARD_NEAR)) continue;
     showCard(w, { kind: 'tip', kicker: 'Geldwagen', title: 'De Poen Express is opengeblazen', body: 'Pak de geldzak voordat de politie er is.', duration: 5, key: 'cashvan-blown-' + v.id, voice: false });
   }
-  const p = hoofdspeler(w);
+  if (!p) return;
   for (let i = loot.length - 1; i >= 0; i--) {
     const l = loot[i];
     if (now > l.until) { loot.splice(i, 1); continue; }
