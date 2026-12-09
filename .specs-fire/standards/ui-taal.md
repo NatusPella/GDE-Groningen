@@ -95,7 +95,7 @@ Het hoofdstuk "Controls and key hints" in `DESIGN_SYSTEM.md` is de uitwerking; d
 
 - Elke toets- of knopverwijzing in spelertekst is een `{TOKEN}` (`{E}`, `{SPACE}`, `{ESC}`, `{ENTER}`, `{SHIFT}`, `{CTRL}`, `{ALT}`, `{F8}`, `{WASD}`, `{ARROWS}`, `{LMB}`, `{RMB}`, `{MOUSE}`, `{WHEEL}`). Nooit een toetsnaam als woord ("Spatie", "Esc", "Enter", "pijltjes") en nooit een pijltje als tekst. Het token volgt herbinden en de controller.
 - Eén weergavepad: `keyTextHtml`, `glyphHtml` of `keyLabelHtml` voor HTML; `plainKeyText` voor aria-label, title, canvas en logregels.
-- Maat: het toetsicoon is minstens 26 px hoog in de HUD en 28 px in menu's, met leesbare tekst erin, zonder dat de layout breekt.
+- Maat: het toetsicoon is minstens 26 px hoog in de HUD en 28 px in menu's, met leesbare tekst erin, zonder dat de layout breekt. In menu's geldt 28 px in voetregels, hintrijen en knoppen en 24 px in lopende tekst, anders breken de regels (S7, kwaliteitsronde 0.70, #1075). Op aanraking staan er geen toetsplaatjes in winkelknoppen.
 - Controller: in padmodus staat de knop van de actieve familie (Xbox, PlayStation, Steam Deck, Switch) en wisselt live met een ander apparaat. Een toets zonder glyph is een nette tekstkeycap in dezelfde stijl.
 - Toegankelijkheid: elk icoon heeft een aria-label met de naam; de hint zegt wat de toets doet; nooit alleen kleur. Rustig drukwerk: een vlakke plaat zonder glans.
 - Handhaving: `key_literals_test`, `key_tokens_test` en de releasegate (`checkKeyLine`): een nieuwe hint zonder token is een belangrijke bevinding. Uitgezonderd zijn alleen ingesproken regels en ondertitels (de tekst volgt de clip, ADR 0041), bestanden die de tokens zelf renderen en een regel met `keywords-ok`.
@@ -156,6 +156,10 @@ groep en de plek ("Spelen · 2 van 5"). De tabs uit `SUBTABS`:
   (`aria-live="polite"`) die de wissel aankondigt (#571). Een tablist zonder
   panelen is verboden; een icoon met betekenis in een kale `span` krijgt
   `role="img"` met een Nederlandse `aria-label`.
+- Eén tabstijl en één kopstijl (S7, kwaliteitsronde 0.70, #1064, #997): tabs zijn
+  een woord met een streep onder de gekozen tab (`game/js/ds-menu-zeef.css`), ook in Te doen, Garage, Verhaal,
+  Prestaties, Loopbanen, Veroverd en Foto's (geen pillen). De kop is een label boven
+  de grote titel. De focusring houdt 2 px ruimte tot de letters.
 
 ## Taal
 
@@ -181,6 +185,8 @@ groep en de plek ("Spelen · 2 van 5"). De tabs uit `SUBTABS`:
   (`WORD_BUDGET.cardBody`, `hudtext.js:18`); het doel zelf 6, de regel eronder 3, een
   hint 3, een prompt 8, een ondertitel 18.
 - Toon: kort en rustig; een weigering zegt waarom, een afkoeling hoe lang.
+- Politiestatus (S6, kwaliteitsronde 0.70): "Ze zien je" tijdens een achtervolging,
+  "Ze zoeken je" als ze zoeken (`game/js/wantedstate.js`).
 - Geen modeltekst (23-11): geen gedachtestreepje midden in een zin, geen "niet X, maar Y" als formule, geen
   verkoopwoorden (naadloos, cruciaal, duik in, episch, jouw reis), geen drietal of staccato-drietal als vaste
   vorm, geen Title Case ("Rood licht is een mening", niet "Rood Licht Is Een Mening"), geen emoji, '…' in plaats

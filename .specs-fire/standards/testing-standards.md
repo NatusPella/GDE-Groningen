@@ -100,6 +100,10 @@ De squads van fase 2 leverden deze tests en checks aan; ze staan op main.
 | `lens_wereld_test` | de lens vrij van de wereld in een film (`cinelens.js`, straatnamen op het wegdek) | S8b (#1484) |
 | `scripts/coop/boeren_check_test.mjs` | de keuring van de testbank-suite `boeren` (`scripts/coop/testbank.mjs --suite=boeren`): een stille run faalt | S2b (#1476) |
 | `pets_test`, `achievementsmilestones_test` | huisdieren (volgen, verzorging, oude dieren) en kleding als prestatiemijlpaal | S12 (#1482) |
+| `voetbal_wedstrijdbalans_test` | wedstrijdbalans voetbal: schoten per wedstrijd, vormingen, maatjes, loon zelf spelen tegen uitrekenen | S5 (#1485) |
+| `m01_eindkaart_test`, `missiestart_test` | de M01-eindkaart past bij de outro en de volgende stap; een missiestart stopt een oud gesprek en elke `--hud`-variabele van het stuntpaneel wordt ergens gezet | S8c (#1484) |
+| `tester_audio_koppeling_test` | de koppeling van stem en ondertitel in `tester_bugs --check=audio` (venster vanaf de vorige regel, `ended` en `pause` op het element zelf) | S8c (#1484) |
+| `node scripts/qa/tester_bugs.mjs --check=m01beeld` | M01 in beeld: uitlegkaart onder zone B, geen melding of gesprek tijdens de stunt, de eindkaart | S8c (#1484) |
 
 ## CI
 

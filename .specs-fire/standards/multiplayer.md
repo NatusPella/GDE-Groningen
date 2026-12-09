@@ -176,6 +176,14 @@ voertuig besturen (ook een vrije heli of een vliegtuig, #525; niet bus of trein)
 save, taxi/bezorgen/krant samen, vracht als bijrijder (E helpt laden en lossen), wedstrijd
 of opdracht aanvragen met E, passief/PvP, roepen.
 
+**Samen boeren (S2, #1476).** In een machine van de ander laadt, lost, tankt en maakt een gast
+los met E (`gastMachineGebruik`). Loonwerk wordt per strook (een rij van het veld) betaald; de
+groepsbonus gaat naar wie de laatste 300 s meewerkte (`BOER_SAMEN_S`, `boerderijwereld.js`), en
+het afleverloon is 6% (`LOONWERK_AFLEVEREN`) met de groepsbonus. Werktuigen
+en rigs gaan als EXTRA-tags 14 en 15 over het net. Bij de kudde kan iedereen E (voeren, melken);
+de ervaring gaat naar wie de klus deed. Een gast tikt de activityhub-kinds met `gastTick`
+(`tickActivityKindsGast`) en komt bij het erf met B (bij de groep).
+
 De snapshot stuurt per speler echte gezondheid en een `down`-vlag (ragdoll) naast
 `alive` (dood of gepakt). Tab-lijst, marker en figuur lezen die, zodat een
 neergeslagen gastheer of Tessa overal zichtbaar is (#369); `down` laat een opdracht

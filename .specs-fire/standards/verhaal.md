@@ -206,6 +206,24 @@ De kern (eigenaar, 21-11): twee net afgestudeerde vrienden zoeken een plekje in 
 - **Beppe** (`beppe_boog.js`, `beppe_visit_rules.js`, `beppe_binnen.js`; `beppe_boog_test`, `beppe_visit_test`): haar huis is open na M01, ze overlijdt na M06 en de herinnering blijft; afgeleid uit de verhaalstand, geen migratie, binnen met een vaste kamercamera. Zie docs/BEPPE-HUIS-21-11.md.
 - **Samen spelen:** iedereen is lokaal de hoofdpersoon die de stap nodig heeft en ziet de ander als partner-NPC; alles hierboven is per speler lokaal of scènetekst (zie docs/COOP-GAST.md).
 
+## Kwaliteitsronde 0.70 (09-12, #1460)
+
+- **Reisstap met een scène (S8, #1480):** de stap is pas af als zijn gesprek klaar is
+  (`game/js/storyreis.js`, `talking`); na de openingsfilm staat dus "Praat met Tessa bij
+  de flat in Paddepoel" tot het gesprek voorbij is. Per speler. Test: `reis_gesprek_test`.
+- **Stappen van M13, M20 en M30 (S5, #1485):** de passieve stappen kregen bestaande
+  soorten (`kind` in `game/js/missions.js`), zonder nieuwe engine:
+  - M13 Het containerlabyrint (`game/js/missions_nieuw.js`, `game/js/containerplan.js`):
+    goto (sluipen, `watch`), timing (de kraankooi, drie rondes, net als M18),
+    goto (`watch`), fuse met een eigen paneel ("Container 4471", de zegels), en goto
+    terug met `limit: 90`. De marker wijst door de gaten in de stapels (`m13Waypoint`).
+  - M20 (`game/js/missions_akte4.js`): twee goto's met een klok, de noordwal (`limit: 40`)
+    en de tweede deur (`limit: 25`).
+  - M30 (`game/js/missions_akte6.js`): de vlaggen zijn hold-stappen met `fireworks`
+    (meel, duiven, karton), de poort een goto met `limit: 110`.
+  - Een verlopen `limit` is een gewone missiefout. Tests: `containerplan_test`,
+    `akte4_test`, `akte6_test`, `missie_haalbaarheid_test`.
+
 ## Afwijkingen tussen docs en code
 
 | Waar | Wat |

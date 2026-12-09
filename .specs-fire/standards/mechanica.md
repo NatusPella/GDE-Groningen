@@ -54,9 +54,27 @@ lostijd zitten in `c.timeLeft`, dus wachten laat de rit niet falen; lossen kan a
 afnemer. De markt is deterministisch per seed, de afstand komt uit de wereld. Host-only: een gast
 kan de baan niet starten; het bestaande gastgat loopt via #365/#371.
 
-**Bestanden.** `vrachtmarkt.js`, `sidejob_vracht.js`, `semitrailer.js`.
+**Laaddeur (S11b, kwaliteitsronde 0.70, #1478).** De oplegger staat met zijn achterkant tegen
+de laaddeur van een loods; koppelen is draaien en achteruit. Bij de klant los je achteruit tegen
+een laaddeur, met tips op het bord. De bak heeft een botsvorm tegen gevels: een klap zet hem terug
+naar de vorige vrije stand en kost lading. Zonder pand blijft het oude gedrag (`freightdock.js`).
+Samen spelen: op de wereld van wie het spel opende; de bijrijder helpt met laden en lossen. AI-verkeer
+rijdt nog door een oplegger heen (de botsvorm geldt alleen voor gevels).
 
-**Tests.** `vrachtmarkt_test.mjs`, `semitrailer_test.mjs`, `sidejob_glyph_test.mjs`.
+**Bestanden.** `vrachtmarkt.js`, `sidejob_vracht.js`, `semitrailer.js`, `freightdock.js`.
+
+**Tests.** `vrachtmarkt_test.mjs`, `semitrailer_test.mjs`, `sidejob_glyph_test.mjs`, `freightdock_test.mjs`.
+
+## Missiestappen: klok, vuurwerk en paneel (S5, kwaliteitsronde 0.70, #1485)
+
+Een passieve stap krijgt spanning met bestaande middelen, niet met een nieuwe soort: `limit`
+(seconden) op een goto maakt er een stap tegen de klok van (te laat is een gewone missiefout, met
+de `late`-zin); `fireworks` op een hold laat iets op de speler vallen (`every`, `hit`, `cost`,
+`hitText`) zodat hij even ligt en de hold opnieuw moet; een fuse kan een eigen paneel met titel
+krijgen (M13, container 4471). Een klok werkt per stap; `def.window` dekt alleen de eerste stap van
+een soort, dus een klok op een latere stap van M24 vraagt een wijziging in de engine (open). De
+verdeling per missie staat in `verhaal.md` (sectie Kwaliteitsronde 0.70). Samen spelen: de klok en de
+fireworks gelden per speler die de stap doet; wie de heistrol heeft doet de zegels van de fuse.
 
 ## Trein (machinist)
 
