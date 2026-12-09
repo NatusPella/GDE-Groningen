@@ -620,13 +620,13 @@ function tekenVlucht(w, dt) {
   if (d && g.v) {
     const dist = Math.round(Math.hypot(d.x - g.v.x, d.y - g.v.y));
     const dh = R.hoekVerschil(Math.atan2(d.y - g.v.y, d.x - g.v.x), g.v.angle);
-    const kant = Math.abs(dh) < 0.2 ? 'recht vooruit' : dh > 0 ? 'links' : 'rechts';
+    const kant = Math.abs(dh) < 0.2 ? 'recht vooruit' : dh > 0 ? 'rechts' : 'links'; // +hoek is rechtsom (zoals hudgps.js; D rolt naar +hoek)
     rij.push(`<span>${d.label} <b>${dist} m · ${kant}</b></span>`);
   }
   // #622: alleen de toetsen van deze les, geen acht keycaps.
   const hulp = les.kist === 'vliegtuig'
-    ? `${key('W')}${key('S')} gas · ${key('A')}${key('D')} rollen · ${key('SPATIE')} neus omhoog · ${key('BACKSPACE')} stoppen`
-    : `${key('W')}${key('S')} gas · ${key('A')}${key('D')} draaien · ${key('SPATIE')} omhoog · ${key('BACKSPACE')} stoppen`;
+    ? `${key('W')}${key('S')} gas · ${key('A')}${key('D')} rollen · ${key('SPATIE')}${key('CTRL')} neus op/neer · ${key('BACKSPACE')} stoppen`
+    : `${key('W')}${key('S')} gas · ${key('A')}${key('D')} draaien · ${key('SPATIE')}${key('CTRL')} omhoog/omlaag · ${key('BACKSPACE')} stoppen`;
   board.set({ row: rij.join(''), flash: g.flash ? g.flash.text : '', bad: !!(g.flash && g.flash.bad), help: hulp });
 }
 

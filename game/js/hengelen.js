@@ -166,7 +166,7 @@ function einde(w, { quit = false, extern = false, uitslag = null } = {}) {
   const mode = cleanDifficulty(getSettings().difficulty);
   const medal = hengelMedal(s.kg, mode);
   const rec = recordChallengeResult(w, difficultyRecordKey(mode, 'hengelen'), { value: s.kg, medal });
-  recordStat(w, 'hengelSessions');
+  if (s.catches.length > 0) recordStat(w, 'hengelSessions'); // de premie (loopbaan.js) alleen voor een ronde met vangst: niets doen betaalde
   setStatMax(w, 'hengelBest', s.kg);
   unlockAchievement(w, 'hengel_klaar');
   if (s.catches.includes('karper')) unlockAchievement(w, 'hengel_karper');

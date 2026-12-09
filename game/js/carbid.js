@@ -222,7 +222,7 @@ function nearStand(w) {
 function prompt(w) {
   if (!nearStand(w)) return null;
   const why = activityBlock(w);
-  const rec = getChallengeRecord('carbid');
+  const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'carbid'));
   const sub = why || (rec && rec.best != null ? `Record: ${rec.best} punten${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : 'Vijf schoten met de melkbus van boer Roelf');
   return { id: 'carbid', x: STAND.x, y: STAND.y, h: 2.2, key: 'E', label: 'Carbid schieten', sub, ring: true, dim: !!why };
 }
@@ -586,7 +586,7 @@ function end(w, { quit = false } = {}) {
   const prize = loopbaanVerdien(w, 'buiten', PRIZE[medal] || 0, { xp: 12, n: 1, uniek: 'carbid' }); // samen spelen (#365), loopbaan (#381)
   const stats = [['Punten', String(g.score)], ['Raak', String(g.hits)], ['Verste schot', `${g.best} m`]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, MEDAL_AT.slice(1), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
+  volgendeTredeRij(stats, MEDAL_AT.slice(1).map((v) => Math.round(scaleTarget(v, mode, false))), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal ? 'KNAL IN DE POLDER' : 'VEEL RUIS, WEINIG KNAL', reason: medal >= 2 ? 'Boer Roelf knikt. Dat is veel.' : '', reward: prize, stats });
   say(w, medal >= 2 ? 'Roelf' : 'Hilje', medal >= 2 ? 'endGood' : 'endPoor', true);
@@ -778,12 +778,12 @@ export const CARBID = {
   camera,
   icon: drawIcon,
   mapSub: () => {
-    const rec = getChallengeRecord('carbid');
+    const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'carbid'));
     return rec && rec.medal ? `Carbid schieten · record ${rec.best} punten (${MEDALS[rec.medal].toLowerCase()})` : 'Carbid schieten bij boer Roelf, bij schemer';
   },
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('carbid');
+    const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'carbid'));
     return { name: 'Carbid schieten', sub: `${rec && rec.medal ? 'record: ' + MEDALS[rec.medal].toLowerCase() : 'vijf knallen in de polder'}`, dist: d, x: STAND.x, y: STAND.y, play: 'carbid', where: 'het carbidveld van boer Roelf', hint: 'loop naar de melkbus en druk E' };
   },
   runs: () => runs,

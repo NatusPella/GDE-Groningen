@@ -109,7 +109,7 @@ export const STARTKAART = {
   pannenkoek: {
     titel: 'Pannenkoekenschip', doel: 'Bak en serveer twee minuten lang',
     medailles: ['400 punten', '700 punten', '1.000 punten'], beloning: 'je record en je prestaties',
-    kern: '[1] [2] [3] beslag · {SPACE} draaien',
+    kern: '[1] [2] [3] beslag en draaien · [Q] [W] [E] [R] serveren',
   },
   hengelen: {
     titel: 'Hengelen', doel: 'Haal de zwaarste vis binnen; overal aan het water mag vrij',
