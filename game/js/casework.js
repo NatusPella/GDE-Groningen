@@ -38,6 +38,10 @@ export const BOA_CASES = [
     rule: 'Deelbesluit: €5 per hap, plus €7 per vriend die niet had gevraagd.', terms: [{ label: 'happen', n: 3, unit: 5 }, { label: 'vrienden', n: 3, unit: 7 }], flat: 0 },
 ];
 
+// Hoe ver de volgende overtreder van de vorige staat, in meters [min, max] (sidejob_boa.js; S1, #1468): een eigen plek per ronde,
+// zodat de baan zo'n €2.000 per uur oplevert in plaats van €14.000.
+export const BOA_AFSTAND = [150, 250];
+
 export function boaTotal(c) {
   return c.terms.reduce((a, t) => a + t.n * t.unit, 0) + c.flat;
 }
@@ -60,8 +64,8 @@ export function boaOptions(c, rng = Math.random) {
 }
 
 export function boaVerdict(opt) {
-  if (opt && opt.ok) return { kind: 'goed', base: 38, flawless: true };
-  return { kind: opt && opt.kind === 'hoog' ? 'hoog' : 'laag', base: 10, flawless: false };
+  if (opt && opt.ok) return { kind: 'goed', base: 10, flawless: true };
+  return { kind: opt && opt.kind === 'hoog' ? 'hoog' : 'laag', base: 3, flawless: false };
 }
 
 export function pickBoaCase(rng = Math.random, last = null) {
@@ -173,7 +177,9 @@ export const CABARET = {
   },
   windows: { perfect: 0.18, ok: 0.45 },
   points: { perfect: 3, ok: 1, early: 0, late: 0 },
-  pay: { base: 25, perPoint: 12, tipAt: 12, tip: 20 },
+  // S1 (#1468): een voorstelling van 45 s betaalde €500 (€40.000 per uur). Nu ~€2.000 per uur met een volle zaal en een volle reeks;
+  // zonder één goed getimed grapje is er geen loon (sidejob_cabaret.js slaat de ronde dan over).
+  pay: { base: 0, perPoint: 0.6, tipAt: 12, tip: 4 },
 };
 
 // How well a press at `pressAt` hit the beat at `cueAt` (seconds on one clock).

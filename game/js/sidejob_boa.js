@@ -7,13 +7,13 @@ import { hoofdspeler } from './players.js';
 // Dry satire of fussiness; all rules and names are invented.
 import { pick, randomStreetPoint, kerbSide, spawnPed, pedAlive, holdPed, freePed, say, euro, namedBuildingSpot } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
-import { pickBoaCase, boaOptions, boaVerdict, euroText, BOA_SAY } from './casework.js';
+import { pickBoaCase, boaOptions, boaVerdict, euroText, BOA_SAY, BOA_AFSTAND } from './casework.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
 
 const REACH = 3.4;
-const FAR = 42;
-const GIVE_UP_S = 60;
+const FAR = BOA_AFSTAND[1] + 60; // verder dan de volgende overtreder ooit staat: dan loop je echt weg
+const GIVE_UP_S = 120;           // lopen (niet sprinten) naar 250 m duurt ruim anderhalve minuut
 const SHOW_RESULT_S = 2.4;
 const SHIRTS = ['#c04a3a', '#3a7ab8', '#d8b030', '#6a9a5a', '#a05ab0', '#e0e0d8'];
 
@@ -22,8 +22,10 @@ const ensurePanel = () => panel || (panel = createChoicePanel(accentVan('boa')))
 
 function offenderSpot(c) {
   const { map } = c.world;
-  const base = c.spot || hoofdspeler(c.world);
-  for (const [r0, r1] of [[40, 110], [25, 160]]) {
+  // S1 (#1468): de volgende overtreder staat 150-250 m van de vorige (eerst van het Stadhuis), niet steeds rond hetzelfde plein
+  const base = c.data.spot || c.spot || hoofdspeler(c.world);
+  const [a, b] = BOA_AFSTAND;
+  for (const [r0, r1] of [[a, b], [a, b * 1.4]]) {
     const rp = randomStreetPoint(map, base.x, base.y, r0, r1, { cats: ['normal', 'minor'] });
     if (!rp) continue;
     const hit = { x: rp.x, y: rp.y, road: rp.road, dx: 1, dy: 0 };

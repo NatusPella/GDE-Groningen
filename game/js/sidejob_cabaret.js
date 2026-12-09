@@ -90,6 +90,8 @@ export default {
       if (d.resultT <= 0) {
         closePanel(c);
         const pay = cabaretPay(d.points, d.sched.beats.filter((b) => b.cueAt != null).length);
+        // S1 (#1475): geen enkel grapje op de maat is geen voorstelling waar je voor betaald krijgt (stilzitten betaalde het basisloon)
+        if (d.points <= 0) { c.skip(`${pay.verdict} Geen applaus, geen gage.`); return; }
         c.complete({ base: pay.base, tip: pay.tip, flawless: pay.flawless, text: pay.verdict });
       }
       return;
@@ -195,7 +197,7 @@ function paintResult(c) {
     kicker: 'APPLAUS',
     text: `${d.points} punten van ${beats * CABARET.points.perfect}`,
     flash: pay.verdict,
-    bad: pay.base < 40,
+    bad: d.points < beats * CABARET.points.perfect * 0.4,
     help: '',
   });
 }

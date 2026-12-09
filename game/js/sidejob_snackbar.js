@@ -3,15 +3,15 @@ import { hoofdspeler } from './players.js';
 // in de Herenstraat; de snackbarhouder vraagt je ze weg te sturen. Loop erheen, kies per poging een grappige actie (1, 2 of 3) en
 // zie hoe ze reageren. De regels staan in missie_snackbar.js (puur, getest); dit is de adapter op het sidejob-contract van
 // sidejobs.js, naar het voorbeeld van sidejob_boa.js. Alleen tekst, geen opname. Backspace laat de groep voor wat hij is.
-import { pick, kerbSide, nearestOnStreet, namedBuildingSpot, spawnPed, pedAlive, holdPed, freePed, walkPed, say, euro } from './sidejobkit.js';
+import { pick, kerbSide, nearestOnStreet, namedBuildingSpot, randomStreetPoint, spawnPed, pedAlive, holdPed, freePed, walkPed, say, euro } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
-import { SNACKBAR, MAX_POGINGEN, maakRonde, kies, rondeResultaat, voortgang } from './missie_snackbar.js';
+import { SNACKBAR, MAX_POGINGEN, GROEP_AFSTAND, maakRonde, kies, rondeResultaat, voortgang } from './missie_snackbar.js';
 import { hulpTip } from './bijbaanhulp.js';
 import { dist } from './util.js';
 import { accentVan } from './sidejobprofiel.js';
 
 const REACH = 4.2;
-const FAR = 60;
+const FAR = GROEP_AFSTAND[1] + 60; // verder dan de volgende groep ooit staat: dan ben je echt weggelopen
 const GIVE_UP_S = 90;
 const SHOW_RESULT_S = 3.2;
 const WEG_AFSTAND = 30;
@@ -24,6 +24,16 @@ const ensurePanel = () => panel || (panel = createChoicePanel(accentVan('snackov
 function closePanel(c) {
   if (panel) panel.hide();
   c.data.open = false;
+}
+
+// S1 (#1468): de eerste groep hangt voor de snackbar; daarna fietst hij door naar een straat 150-260 m verderop.
+function volgendePlek(map, prev) {
+  const [r0, r1] = GROEP_AFSTAND;
+  for (const [a, b] of [[r0, r1], [r0, r1 * 1.4]]) {
+    const rp = randomStreetPoint(map, prev.x, prev.y, a, b, { cats: ['normal', 'minor'] });
+    if (rp && Math.hypot(rp.x - prev.x, rp.y - prev.y) >= r0 * 0.95) return { x: rp.x, y: rp.y, name: rp.name };
+  }
+  return null;
 }
 
 // Het groepje staat een paar meter van de aanloop, op open grond.
@@ -80,7 +90,10 @@ export default {
     d.help = 0;
     d.farFor = 0;
     d.resultT = 0;
-    const spots = groepSpots(c.world.map, c.spot);
+    const verder = c.round > 0 && d.plek ? volgendePlek(c.world.map, d.plek) : null;
+    d.plek = verder || { x: c.spot.x, y: c.spot.y, name: SNACKBAR.straat };
+    if (verder) { d.tekst = `${SNACKBAR.groep} is doorgefietst en hangt nu verderop: ${verder.name}.`; c.msg(`De groep is doorgefietst: ${verder.name}.`, 3); }
+    const spots = groepSpots(c.world.map, d.plek);
     d.peds = spots.map((s, i) => c.track(spawnPed(c.world, s.x, s.y, Math.PI + i * 0.5, { shirt: pick(SHIRTS), bag: false })));
     if (c.round === 0) c.msg('Loop op het groepje af, tot 4 meter.', 3);
   },

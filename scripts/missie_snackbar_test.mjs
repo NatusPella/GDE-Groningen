@@ -55,6 +55,6 @@ const jobs = read('sidejobs.js'), adapter = read('sidejob_snackbar.js');
 check('de bijbaan staat in SIDE_JOBS', /from '\.\/sidejob_snackbar\.js'/.test(jobs) && /boerderij, snackoverlast\]/.test(jobs));
 check('de bijbaan heeft het contract', /id: 'snackoverlast'/.test(adapter) && ['anchor(map)', 'start(c)', 'round(c)', 'update(dt, c)', 'view(c)', 'stop(c)'].every((k) => adapter.includes(k)) && /intro: \[/.test(adapter));
 check('eigen kaarticoon, getekend in sidejobs.js', /glyph: 'snackbar'/.test(adapter) && /case 'snackbar':/.test(jobs));
-check('uitbetaling en vak staan erbij', /snackoverlast: \[44, 78\]/.test(jobs) && /snackoverlast: 'horeca'/.test(read('loopbaan.js')));
+check('uitbetaling en vak staan erbij', /snackoverlast: \[8, 27\]/.test(jobs) && /snackoverlast: 'horeca'/.test(read('loopbaan.js')));
 console.log(`missie_snackbar_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);

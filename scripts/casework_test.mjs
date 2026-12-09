@@ -81,7 +81,9 @@ const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAI
   check('the act lasts under a minute', s.end > 25 && s.end < 60, s.end);
   const max = cues.length;
   const pays = [0, 4, 8, 12, 15].map((p) => CW.cabaretPay(p, max));
-  check('pay grows with points and is never zero', pays.every((p) => p.base > 0) && pays.every((p, i) => i === 0 || p.base > pays[i - 1].base) && pays[4].tip > 0);
+  // S1 (#1475): zonder één punt geen loon (de bijbaan slaat die ronde over); daarna groeit het met de punten
+  check('pay grows with points; zero points pays nothing', pays[0].base === 0 && pays[0].tip === 0 && pays.slice(1).every((p) => p.base > 0) && pays.every((p, i) => i === 0 || p.base > pays[i - 1].base) && pays[4].tip > 0);
+  check('the cabaret skips a round without a single point (no pay for sitting still)', fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../game/js/sidejob_cabaret.js'), 'utf8').includes('if (d.points <= 0) { c.skip('));
   check('a quiet room is still polite', CW.cabaretPay(0, max).verdict.length > 5 && !CW.cabaretPay(0, max).flawless && CW.cabaretPay(15, max).flawless);
   // a player who presses on the perfect moment of every beat scores the maximum
   let pts = 0;
