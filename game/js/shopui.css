@@ -40,6 +40,9 @@
 #shop-menu .sm-scratch.on { opacity: 1; pointer-events: auto; cursor: pointer; }
 /* de gekozen regel: een zeefdrukkaart met een bordgroene kop, de misdruk draagt de naam */
 #shop-menu .sm-detail { flex: none; gap: var(--ds-s-3); margin-bottom: var(--ds-s-2); }
+/* #1462: de koopknop blijft in beeld. De kaart knipte met overflow: hidden en was daarmee zelf de scrollhouder, zodat de plakkende
+   knoprij nergens aan bleef plakken; clip knipt hetzelfde zonder scrollhouder te zijn, dus de rij plakt onderaan het rechterdeel. */
+#shop-menu .sm-detail { overflow: clip; }
 #shop-menu .sm-stage.compact { flex: none; height: clamp(80px, 10vh, 110px); }
 #shop-menu .sm-detail[hidden], #shop-menu .sm-callout[hidden], #shop-menu .sm-risico[hidden] { display: none; }
 #shop-menu .sm-detail .mut { color: var(--ds-c-inkt-zacht); }
@@ -105,6 +108,10 @@
   #shop-menu .sm-st { min-width: 0; }
   #shop-menu .sm-item { min-height: var(--ds-doel-aanraken); }
   #shop-menu .sm-tab { height: var(--ds-doel-aanraken); }
+}
+/* #1462: liggend op een telefoon staat "weglopen" rechtsonder over het rechterdeel; de plakkende koopknop houdt die plek vrij */
+@media (max-height: 500px) {
+  #shop-menu .sm-buyrow { bottom: 0; margin-bottom: 0; padding-bottom: var(--ds-s-2); padding-right: 132px; }
 }
 /* QA 29-11: de winkel op een telefoon (smal scherm): het blad vult het scherm, lijst en voorbeeld onder elkaar, niets valt buiten het blad */
 @media (max-width: 760px) {

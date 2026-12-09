@@ -10,7 +10,7 @@ import { hudPixelRatio } from './uiscale.js';
 import { isPadActive, onPadChange } from './gamepad.js';
 import { padGlyphInner } from './glyphs.js';
 import { shopIconSvg } from './shopicons.js';
-import { deviceText } from './touchui.js';
+import { deviceText, isTouchUi } from './touchui.js';
 import { bonRegels, probleemVan, risicoVan } from './shopbon.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import {
@@ -159,10 +159,11 @@ function hint(caps, label, cls = '') {
   return `<button type="button" class="m-hint ${cls}" tabindex="-1">${caps}<span>${label}</span></button>`;
 }
 // the footer follows the last used input: white keycaps, or the controller's buttons
+// #1462: on a touchscreen no keycaps (there is no keyboard): only the tappable "weglopen"; buying is the yellow button
 function syncFooter() {
   const pad = isPadActive();
   const tabs = !root.querySelector('.sm-tabs').hidden;
-  root.querySelector('.m-foot').innerHTML = pad
+  root.querySelector('.m-foot').innerHTML = !pad && isTouchUi() ? hint('', 'weglopen', 'sm-close') : pad
     ? hint(PG('dpad'), 'kiezen') + (tabs ? hint(PG('dpad'), 'afdeling') : '') + hint(PG('a'), 'kopen', 'sm-hbuy') + hint(PG('b'), 'weglopen', 'sm-close')
     : hint(cap('↑') + cap('↓'), 'bekijken') + (tabs ? hint(cap('←') + cap('→'), 'afdeling') : '') + hint(cap('Enter'), 'kopen', 'sm-hbuy') + hint(cap('Esc'), 'weglopen', 'sm-close');
 }
@@ -278,7 +279,7 @@ function shortOfMoney(it) {
 }
 
 // De toets die de knop bedient, als toetsplaatje (toetsenbord) of als de A-knop (controller).
-const toetsHint = () => (isPadActive() ? PG('a') : keyTextHtml('{ENTER}'));
+const toetsHint = () => (isPadActive() ? PG('a') : isTouchUi() ? '' : keyTextHtml('{ENTER}'));
 
 // De bon: prijs, wat je op zak hebt en wat er na afloop overblijft, vóór je kiest.
 function bonHtml(it) {
@@ -331,8 +332,8 @@ function renderDetail() {
   const btn = bar.querySelector('.sm-buy');
   // #1258 (hertest 24-11): de toets staat IN de knop (DS3, zoals elke knop met een toets), zonder de kleine hint "om te kopen" eronder;
   // het label zegt al wat er gebeurt ("Kopen voor", "Zeker? Nog eens: ...")
-  btn.innerHTML = `<span class="sm-buy-tekst ds-z-knop__label">${esc(buyLabel(it))}</span>` + (it.disabled ? '' : `<span class="ds-z-knop__toets" aria-hidden="true">${toetsHint()}</span>`);
-  btn.classList.toggle('ds-z-knop--toets', !it.disabled);
+  btn.innerHTML = `<span class="sm-buy-tekst ds-z-knop__label">${esc(buyLabel(it))}</span>` + (it.disabled || !toetsHint() ? '' : `<span class="ds-z-knop__toets" aria-hidden="true">${toetsHint()}</span>`);
+  btn.classList.toggle('ds-z-knop--toets', !it.disabled && !!toetsHint());
   btn.setAttribute('aria-disabled', it.disabled ? 'true' : 'false');
   btn.classList.toggle('armed', isArmed);
   // risicovol: omlijnd in plaats van geel, met de reden eronder; de ene gele knop blijft voor "kan nu"
