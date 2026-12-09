@@ -26,6 +26,21 @@ markPlayerHit(rager, 5, 0);
 const c2 = classifyPlayerHit(rager, 5.1);
 ok(c2 && c2.kind === 'ped' && c2.crime === false, 'treffer op een roadrager: geen misdrijf');
 
+// een treffer op de dief die met je portemonnee wegrent (muggings.js) is ook zelfverdediging
+const dief = ped({ mugger: true, walletThiefUntil: Infinity });
+markPlayerHit(dief, 5, 0);
+const cd = classifyPlayerHit(dief, 5.1);
+ok(cd && cd.kind === 'ped' && cd.crime === false, 'treffer op de portemonneedief: geen misdrijf');
+const naderend = ped({ mugger: true });
+markPlayerHit(naderend, 5, 0);
+ok(classifyPlayerHit(naderend, 5.1).crime === true, 'een dief die nog niets gepakt heeft: wel een misdrijf');
+const gepakt = ped({ mugger: false, walletThiefUntil: 6 });
+markPlayerHit(gepakt, 5.5, 0);
+ok(classifyPlayerHit(gepakt, 5.6).crime === false, 'de slag die hem stopte telt nog als zelfverdediging');
+const later = ped({ walletThiefUntil: 6 });
+markPlayerHit(later, 9, 0);
+ok(classifyPlayerHit(later, 9.1).crime === true, 'hem daarna nog slaan is wel een misdrijf');
+
 // een treffer op een NPC-agent blijft strafbaar
 const agent = ped({ isCop: true });
 markPlayerHit(agent, 5, 0);
