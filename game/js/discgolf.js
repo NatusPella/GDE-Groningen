@@ -509,8 +509,13 @@ function updateGame(w, dt) {
   if (g.phase === 'mode') {
     if (input.wasPressed('a') || input.wasPressed('arrowleft')) { input.consume('a'); input.consume('arrowleft'); g.pickMode = (g.pickMode + MODES.length - 1) % MODES.length; }
     if (input.wasPressed('d') || input.wasPressed('arrowright')) { input.consume('d'); input.consume('arrowright'); g.pickMode = (g.pickMode + 1) % MODES.length; }
-    if (input.wasPressed(' ') || input.wasPressed('enter')) { input.consume(' '); input.consume('enter'); chooseMode(w, MODES[g.pickMode].id); }
+    if (input.wasPressed(' ') || input.wasPressed('enter')) { input.consume(' '); input.consume('enter'); chooseMode(w, MODES[g.pickMode].id); g.spaceLos = true; }
     return;
+  }
+  // de Spatie die de ronde koos is nog ingedrukt: pas na het loslaten laadt hij de worp (anders kost die tik een slag van 12%)
+  if (g.spaceLos) {
+    if (input.isDown(' ')) { g.charge = 0; g.charging = false; return; }
+    g.spaceLos = false;
   }
   if (g.phase === 'aim') {
     const slow = input.isDown('shift') ? 0.3 : 1;

@@ -75,6 +75,19 @@ ok(/if \(w\.wandelingActief\) return 'minigame';/.test(tl), 'de tastbare knoppen
   ok(w.wandelingActief === false && window.__wandeling.state() === null, 'een respawn stopt de wandeling');
 }
 
+// Ver van de startpaal (de dijkpost ligt 1,2 km weg) moet de wandeling blijven tikken: de filter van #654 sloeg hem
+// na 400 m over, waarna geen stempel meer telde.
+{
+  const { activityRelevant } = await import('../game/js/activityfilter.js');
+  const w = wereld();
+  WANDELING.init(w);
+  const ver = { x: spot.x + 1200, y: spot.y };
+  ok(!activityRelevant(WANDELING, ver), 'zonder wandeling valt de verre startpaal buiten de filter');
+  WANDELING.interact(w);
+  ok(activityRelevant(WANDELING, ver), 'tijdens de wandeling tikt hij ook 1,2 km van de startpaal');
+  WANDELING.quit(w);
+}
+
 // De laadweg zelf: applySave moet de hooks draaien, niet alleen de actieve activiteiten.
 const sg = fs.readFileSync(new URL('../game/js/savegame.js', import.meta.url), 'utf8');
 ok(/quitRunningActivities\(w\)/.test(sg), 'savegame.js draait de quit-hooks bij het laden');

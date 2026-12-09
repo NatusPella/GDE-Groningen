@@ -160,6 +160,8 @@ export const WANDELING = {
   },
   // the walk never takes over the player, so it is not an "active" minigame
   active: () => false,
+  // maar hij loopt wel: de filter van #654 (400 m van de startpaal) mag zijn tick dan niet overslaan
+  bezig: () => !!run,
   quit: (w) => { if (run) finish(w, { quit: true }); },
   update: () => {},
   tick,

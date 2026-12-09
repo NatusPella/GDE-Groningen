@@ -19,8 +19,8 @@ export const geo = (lat, lon) => {
   return { x, y };
 };
 
-// A local frame: u along `rot` from the origin, v to its left (the maths
-// angle runs counter-clockwise on the map).
+// A local frame: u along `rot` from the origin, v square to it. The map's y runs
+// south, so seen on screen (and on the map) +v lies to the RIGHT of +u.
 export function frame(origin, rot = 0) {
   const c = Math.cos(rot), s = Math.sin(rot);
   return {

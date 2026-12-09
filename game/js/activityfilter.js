@@ -8,6 +8,8 @@ export const activityFilterStats = { examined: 0, kept: 0 };
 
 export function activityRelevant(a, player, nearM = ACTIVITY_NEAR_M) {
   try { if (a.active && a.active()) return true; } catch (e) { return false; }
+  // een activiteit die loopt zonder de speler over te nemen (de wandeling gaat tot 1,2 km van zijn startpaal)
+  try { if (a.bezig && a.bezig()) return true; } catch (e) { return true; }
   if (!player) return true; // geen speler bekend: niets overslaan
   try {
     const spots = a.spots ? a.spots() : null;
