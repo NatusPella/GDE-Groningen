@@ -1,7 +1,7 @@
 // Personeel, verpachten en de zichtbare weergave voor Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.2 en 5.3): een landarbeider
 // (verzonnen naam, loon per speldag, vaardigheid 1 tot 3, capaciteit 20 ha per speldag; een voorman bundelt er drie) werkt de percelen op
 // 'staff' af met het teeltplan, tegen 70 tot 80% van de opbrengst van handwerk en de kosten van loon, diesel en zaaigoed. Verpachten
-// levert 0,9% van de koopprijs per speldag. Beide krijgen de afnemende beheeropbrengst x 1 / (1 + n / 40).
+// levert 0,5% van de koopprijs per speldag (bezitprijs.LEASE_OUT_RATE). Beide krijgen de afnemende beheeropbrengst x 1 / (1 + n / 40).
 // Puur: geen DOM, geen THREE, geen klok, geen Math.random, geen opslag (scripts/farmstaff_test.mjs). Het personeel gebruikt exact de
 // regels van het handwerk (parcelfarm.workField -> boerderij.rondTaakAf); de zichtbare werker is een weergave van het dagschema, nooit een
 // aparte simulatie. Samen spelen: het personeel en de pacht zijn per speler (#429); een gast ziet het niet en deelt het niet.

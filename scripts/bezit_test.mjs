@@ -176,7 +176,7 @@ t('bodem: vast per ID, 0..1, streekgemiddelde plus of min 0,1', () => {
 });
 t('pacht blijft onder de huur van een huurder (1,2%): geen geldmachine', () => {
   assert.ok(P.LEASE_OUT_RATE < 0.012);
-  assert.equal(P.leaseOutPerDay(10000), 90);
+  assert.equal(P.leaseOutPerDay(10000), 50);   // 0,5% (balans 0.70, #1476)
   assert.ok(P.sellValue(10000) < 10000);
 });
 

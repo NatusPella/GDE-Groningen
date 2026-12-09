@@ -169,8 +169,8 @@ t('workField: werkt op een niet-actief perceel met dezelfde regels als handwerk 
 t('boomgaardfruit: gewas van een boomgaard, korte zomercyclus, eigen prijs; akkers en weilanden houden hun gewassen', () => {
   const g = B.GEWASSEN.fruit;
   assert.ok(g.groeiUren <= 48 && g.groeiUren >= 20, 'korte zomercyclus');
-  assert.equal(g.soort, 'boomgaard'); assert.equal(g.prijsKg, 0.38); assert.ok(dagprijs('fruit', 0) === 0.38);
-  assert.ok(dagprijs('fruit', 5) >= 0.38 * 0.8 - 0.01 && dagprijs('fruit', 5) <= 0.38 * 1.2 + 0.01);
+  assert.equal(g.soort, 'boomgaard'); assert.equal(g.prijsKg, 0.46); assert.ok(dagprijs('fruit', 0) === 0.46);
+  assert.ok(dagprijs('fruit', 5) >= 0.46 * 0.8 - 0.01 && dagprijs('fruit', 5) <= 0.46 * 1.2 + 0.01);
   assert.equal(B.gewasVoor('fruit', 'boomgaard'), 'fruit');
   assert.equal(B.gewasVoor('fruit', 'akker'), 'aardappelen'); assert.equal(B.gewasVoor('graan', 'boomgaard'), 'fruit');
   assert.equal(B.gewasVoor('gras', 'weiland'), 'gras');

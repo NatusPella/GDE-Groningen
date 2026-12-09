@@ -208,14 +208,14 @@ t('deterministisch: dezelfde stand en dag geven hetzelfde rapport', () => {
   assert.deepEqual(a.farm.boek.jaren, b.farm.boek.jaren);
 });
 
-t('verpachten: 0,9% van de koopprijs per speldag, met de afnemende opbrengst; braak en zelf doen niets', () => {
+t('verpachten: 0,5% van de koopprijs per speldag, met de afnemende opbrengst; braak en zelf doen niets', () => {
   const { bz, farm } = setup(3, 2, 'self', 'a', 10000);
   bz.parcels[pid(0)].m = 'leased';
   const r = S.leaseDayTick(bz, farm, 1);
-  assert.equal(leaseOutPerDay(10000), 90);
-  assert.equal(r.income, Math.round(90 * S.mgmtFactor(1))); assert.equal(r.parcels, 1);
+  assert.equal(leaseOutPerDay(10000), 50);
+  assert.equal(r.income, Math.round(50 * S.mgmtFactor(1))); assert.equal(r.parcels, 1);
   bz.parcels[pid(1)].m = 'leased'; bz.parcels[pid(2)].m = 'leased';
-  assert.equal(S.leaseDayTick(bz, farm, 2).income, 3 * Math.round(90 * S.mgmtFactor(3)));
+  assert.equal(S.leaseDayTick(bz, farm, 2).income, 3 * Math.round(50 * S.mgmtFactor(3)));
   assert.ok(farm.totaal.omzet > 0);
   const braak = setup(2, 2, 'self');
   assert.equal(S.leaseDayTick(braak.bz, braak.farm, 1).income, 0);

@@ -141,9 +141,9 @@ t('lever: de kwaliteit van de rit telt, een lege schuur levert niets, het bedrag
   const b = B.nieuweBoerderij();
   assert.deepEqual(B.lever(b, 1), { bedrag: 0, kg: 0, gewas: null });
   b.schuur = { gewas: 'bieten', kg: 4000, kwaliteit: 1 };
-  assert.equal(B.lever(b, 0.5).bedrag, 200);
+  assert.equal(B.lever(b, 0.5).bedrag, 240);   // bieten 0,12 per kg (balans 0.70)
   b.schuur = { gewas: 'bieten', kg: 4000, kwaliteit: 1 };
-  assert.equal(B.lever(b, 7).bedrag, 400);
+  assert.equal(B.lever(b, 7).bedrag, 480);
   assert.equal(B.lever(B.nieuweBoerderij(), -3).bedrag, 0);
   b.schuur = { gewas: 'bieten', kg: 4000, kwaliteit: 1 };
   assert.equal(B.lever(b, NaN).bedrag, 0);
@@ -153,7 +153,7 @@ t('de dagprijs: leveren gaat tegen de prijs van de speldag uit b.uren, en de bas
   const b = B.nieuweBoerderij();
   b.schuur = { gewas: 'bieten', kg: 10000, kwaliteit: 1 };
   const dag0 = B.lever(b, 1);
-  assert.equal(dag0.dag, 0); assert.equal(dag0.prijs, B.GEWASSEN.bieten.prijsKg); assert.equal(dag0.bedrag, 1000);
+  assert.equal(dag0.dag, 0); assert.equal(dag0.prijs, B.GEWASSEN.bieten.prijsKg); assert.equal(dag0.bedrag, 1200);
   b.uren = 4 * 24 + 5;                                                    // speldag 4, ook al is het pas vijf uur
   b.schuur = { gewas: 'bieten', kg: 10000, kwaliteit: 1 };
   const dag4 = B.lever(b, 1);
@@ -358,8 +358,8 @@ t('verkopen: met de loonfactor van Landbouw, de gasten krijgen hun deel, en mach
   const w = nepWereld(0); w.gedeeld = []; w.coopDeel = (b, i) => w.gedeeld.push({ b, i });
   const b = Live.getBoerderij(); b.schuur = { gewas: 'bieten', kg: 4000, kwaliteit: 1 };
   const r = Live.leverAf(w, 1);
-  assert.equal(r.bedrag, 400); assert.equal(r.betaald, 520, 'niveau 6 betaalt 30% meer'); assert.equal(w.money, 520);
-  assert.equal(w.gedeeld.length, 1); assert.equal(w.gedeeld[0].i.vak, 'landbouw'); assert.equal(w.gedeeld[0].i.basis, 400);
+  assert.equal(r.bedrag, 480); assert.equal(r.betaald, 624, 'niveau 6 betaalt 30% meer'); assert.equal(w.money, 624);
+  assert.equal(w.gedeeld.length, 1); assert.equal(w.gedeeld[0].i.vak, 'landbouw'); assert.equal(w.gedeeld[0].i.basis, 480);
   assert.equal(Live.leverAf(w, 1).betaald, 0, 'de schuur is leeg');
   w.money = 700; assert.equal(Live.koopMachine(w, 'rooier').ok, true); assert.equal(w.money, 100);
   assert.equal(Live.koopMachine(w, 'rooier').ok, false);

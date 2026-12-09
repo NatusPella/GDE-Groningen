@@ -6,6 +6,7 @@
 // afnemer van het spel, geen echt bedrijf).
 
 import { hashPick, clamp, finite } from './bezithash.js';
+import { PRIJS_KG } from './gewasmarkt.js';
 
 export const TRUCK_KG = 8000;                 // wat een vrachtwagen per rit meeneemt
 export const TRUCK_SPEED = 15;                 // m/s (afstand / 15)
@@ -18,7 +19,7 @@ export const MARGIN_BOTH = 0.35;               // beide eigen: een kleine bonus 
 export const DRIVER_NAMES = ['Hindrik', 'Gerke', 'Ruurd', 'Tineke', 'Sietse', 'Lutske', 'Jouke', 'Femke', 'Teake', 'Wietske'];
 
 // Waarde per kilo van de grondstof (de basis waarop de marge rekent). Gewassen zijn de basisprijzen van gewasmarkt.js (PRIJS_KG); de rest is nieuw.
-export const RAW_PRICE = { melk: 0.45, aardappelen: 0.22, graan: 0.15, eieren: 1.6, bieten: 0.1, gras: 0.07 };
+export const RAW_PRICE = { melk: 0.45, aardappelen: PRIJS_KG.aardappelen, graan: PRIJS_KG.graan, eieren: 1.6, bieten: PRIJS_KG.bieten, gras: PRIJS_KG.gras };   // de gewassen uit gewasmarkt.js (één bron, balans 0.70)
 
 // De ketens (ontwerp 5.6). yield: kilo uitvoer per kilo invoer. perDay: doorvoer in kilo invoer per speldag. cap: buffer van die schakel in kilo.
 // ownable: de speler kan deze schakel kopen en dan telt de extra marge. sale: wat het eindpunt doet ('market' verkoopt, 'internal' voert eigen vee).

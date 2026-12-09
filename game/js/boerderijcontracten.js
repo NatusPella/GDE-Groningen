@@ -27,8 +27,8 @@ const KG_RONDE = {
   gras: [1500, 3800],
   uien: [800, 2000],
 };
-const MARGE_MIN = 0.12;               // de bonus per kilo ligt twaalf tot dertig procent boven de basisprijs
-const MARGE_MAX = 0.30;
+const MARGE_MIN = 0.24;               // de bonus per kilo ligt 24 tot 60 procent boven de basisprijs (balans 0.70, #1476: was 12 tot 30, te weinig om een contract aan te nemen)
+const MARGE_MAX = 0.60;
 
 const alsDag = (x) => Math.max(0, Math.floor(Number.isFinite(x) ? x : 0));
 const alsZaad = (x) => (Number.isFinite(x) ? Math.floor(Math.abs(x)) % 0x7fffffff : ZAAD);

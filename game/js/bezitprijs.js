@@ -45,8 +45,9 @@ export const parcelPrice = (p, region, owned = 0) => { const b = basePrice(p, re
 // Een betaald bedrag dat geen eindig positief getal is (NaN, Infinity, tekst, leeg) telt als 0: een kapotte opslag levert geen geld op (bezit_exploits_test).
 const paidOk = (x) => { const v = Number(x); return Number.isFinite(v) && v > 0 ? v : 0; };
 export const sellValue = (paid) => Math.round((paidOk(paid) * VERKOOP_FACTOR) / 5) * 5;
-// Pacht per speldag: 0,9% van de koopprijs; lager dan wat een huurder vraagt (1,2%), zodat huren en verpachten nooit een lus is.
-export const LEASE_OUT_RATE = 0.009;
+// Pacht per speldag: 0,5% van de koopprijs (balans 0.70, #1476: was 0,9% en daarmee veruit de beste investering); lager dan wat een huurder vraagt (1,2%),
+// zodat huren en verpachten nooit een lus is, en dichter bij panden (0,1 tot 0,2% netto).
+export const LEASE_OUT_RATE = 0.005;
 export const leaseOutPerDay = (paid) => Math.round((paidOk(paid) * LEASE_OUT_RATE) / 5) * 5;
 
 // ---- namen (ontwerp 4.5) ----
