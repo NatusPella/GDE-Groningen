@@ -978,3 +978,8 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - De laadpoort, het opwarmen na de start en de wachttijd bij een missiestart gelden per speler: een gast wacht op het eigen gebied.
 - Geen geparkeerde auto verschijnt binnen 60 m van een speler (elke speler telt, ook een gast).
 - Herstel na verlies van de grafische context en de camera die de metgezel verbergt, zijn lokaal.
+
+### Verkeer en hostgegevens (F3d, #1478, #1342)
+
+- AI-verkeer houdt rekening met opleggers; dat rekent het spel van de host uit, een gast ziet het via de snapshot.
+- De duif en de aanhanger van de host komen nu echt bij de gast aan via `hostSim.extra`.
