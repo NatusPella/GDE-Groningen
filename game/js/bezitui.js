@@ -201,10 +201,12 @@ export function bindChip(chainId, link) {
 }
 
 // ---- Prijzen vandaag per streek (areamarket.js) ----
+// Een prijs per kilo in centen (€0,22): euro() rondt af op hele euro's en toonde overal €0.
+const perKg = (n) => '€' + (Number(n) || 0).toFixed(2).replace('.', ',');
 export function marketHtml(board, products = []) {
   if (!board) return '';
   const TREND = { op: 'stijgt', neer: 'daalt', gelijk: 'gelijk' };
-  const rows = board.rows.map((r, i) => `<tr data-region="${esc(r.region)}"${i === 0 ? ' data-best="1"' : ''}><td>${esc(districtName(r.region))}</td><td>${euro(r.price)} per kg</td><td>${Math.round(r.factor * 100)}%</td><td>${TREND[r.trend] || ''}</td></tr>`).join('');
+  const rows = board.rows.map((r, i) => `<tr data-region="${esc(r.region)}"${i === 0 ? ' data-best="1"' : ''}><td>${esc(districtName(r.region))}</td><td>${perKg(r.price)} per kg</td><td>${Math.round(r.factor * 100)}%</td><td>${TREND[r.trend] || ''}</td></tr>`).join('');
   const pick = cycleChip('product', 'Product', products.map((p) => [p, p]), board.product);
   const auction = board.auction ? `<p class="mut">${esc(board.auction.text)}</p>` : '';
   const best = board.best ? `<p class="mut">Nu het beste: ${esc(districtName(board.best.region))}.</p>` : '';
