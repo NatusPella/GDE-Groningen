@@ -2771,7 +2771,7 @@ function syncPresets(st) {
   const top = Math.max(1, ...shown.map(([n]) => fpsOf(n)));
   pane.querySelector('[data-preset-bars]').innerHTML = shown.map(([n, label]) =>
     `<div class="pm-fpsbar${n === cur ? ' on' : ''}"><span>${esc(label)}</span><span class="m-bar${n === cur ? ' on' : ''}"><i style="width:${Math.round((fpsOf(n) / top) * 100)}%"></i></span><span class="bebas">${Math.round(fpsOf(n))} fps</span></div>`).join('');
-  pane.querySelector('[data-bench-note]').textContent = res ? 'Gemeten met de benchmark op deze computer.' : 'Draai de benchmark hiernaast om te zien wat elke stand op deze computer haalt.';
+  pane.querySelector('[data-bench-note]').textContent = res ? 'Gemeten met de Prestatietest op deze computer.' : 'Start de Prestatietest verderop in deze lijst om te zien wat elke stand op deze computer haalt.';
   const ban = root.querySelector('[data-bench-banner]');
   ban.hidden = !(res && res.banner);
   if (ban.hidden) return;
