@@ -31,7 +31,7 @@ export const VAART = {
   limiet: 3.0,    // in de haven mag het niet harder
   havenR: 300,    // zo ver rond de kade geldt de havenlimiet
   budget: 260,    // seconden voor de hele ronde op niveau 1
-  perNiveau: 25,  // zoveel seconden gaat er per niveau af
+  perNiveau: 10,  // zoveel seconden gaat er per niveau af; bij 25 was niveau 4 en 5 zelfs foutloos niet te halen (#1460)
   tehardMax: 8,   // zoveel seconden te hard en de klus mislukt
 };
 

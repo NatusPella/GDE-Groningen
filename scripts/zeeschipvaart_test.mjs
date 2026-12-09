@@ -149,4 +149,15 @@ assert.equal(maakVaart('bestaat-niet'), null, 'een onbekende haven maakt geen ro
   assert.match(ad, /c\.complete\(\{ base: r\.base, tip: r\.tip, flawless: r\.flawless, text: r\.text \}\)/, 'de uitslag gaat naar het loon');
 }
 
+// --- elk niveau is te halen (#1460) --------------------------------------------------------
+// Heen tot de boei en terug tot de aanlegmarge, de hele weg op de havenlimiet, plus 10% voor optrekken, keren en
+// remmen (een ideale kapitein in een simulatie had 196 s nodig). Bij 25 s per niveau gaf niveau 4 en 5 een klus
+// die zelfs foutloos niet te halen was.
+for (const h of HAVENS) {
+  const d = Math.hypot(h.boei.x - h.kade.x, h.boei.y - h.kade.y);
+  const ideaal = ((d - VAART.boeiR) + (d - VAART.boeiR - VAART.aanlegR)) / VAART.limiet * 1.1;
+  const s5 = maakVaart(h.id, 5);
+  assert.ok(ideaal < s5.budget, `${h.haven} niveau 5: ${Math.round(ideaal)} s nodig, ${s5.budget} s budget`);
+}
+
 console.log('zeeschipvaart_test ok');
