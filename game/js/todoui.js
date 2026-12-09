@@ -32,6 +32,7 @@ import { loadCareerChoiceProfile } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
 import { getProfiel as loopbaanProfielNu } from './loopbaanlive.js';
 import { frameView } from './bezitframe.js';
+import { scaleIncome } from './difficulty.js';
 import { getOverzicht as gebiedenOverzicht } from './gebiedenlive.js';
 
 const PART_IDS = Object.keys(PARTS);
@@ -276,7 +277,9 @@ function heldHtml(world, extra) {
   const kop = gast ? `Verhaal van ${opener} · ${partName(sv.part)}` : bezig ? `Je bent bezig · ${partName(sv.part)}` : mislukt ? `Mislukt · ${partName(sv.part)}` : `Volgende stap · ${partName(sv.part)}`;
   const feiten = [];
   if (waar) feiten.push(`<span class="ds-z-status">${plekIcoon('plek')}${esc(waar)}${afstand ? ` · ${esc(afstand)}` : ''}</span>`);
-  if (cur && cur.reward > 0) feiten.push(`<span class="ds-z-status">${plekIcoon('geld')}Beloning €${Math.round(cur.reward).toLocaleString('nl-NL')}</span>`);
+  // een missie betaalt met de inkomensfactor van de stand (missions.js scaleIncome); de kaart toont wat je krijgt (#1479)
+  const beloning = cur && cur.kind === 'mission' ? scaleIncome(cur.reward) : cur ? cur.reward : 0;
+  if (beloning > 0) feiten.push(`<span class="ds-z-status">${plekIcoon('geld')}Beloning €${Math.round(beloning).toLocaleString('nl-NL')}</span>`);
   const key = it ? esc(it.key) : '';
   let actie;
   if (mislukt) actie = `<div class="sp-actie"><button type="button" class="ds-z-knop" data-action="mission-retry">Opnieuw beginnen</button></div>`;

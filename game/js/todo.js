@@ -51,6 +51,8 @@ import { samenWaarschuwing } from './coopstatus.js';
 import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
 import { getBoerderij } from './boerderijlive.js';
+import { PLAS } from './regattaplas.js';
+import { akkerTodoItems } from './todoakker.js'; // landbouw-audit 09-12 (#1479): oogstklaar, volle schuur, contract dat afloopt
 import { revealOpen, WORLD } from './featurereveal.js';
 import { beginHierItems, beginHierCount } from './todobegin.js';
 import { onderdelenAlbum, getOnderdeelSpotsForRender } from './onderdelenlive.js'; // #837
@@ -212,6 +214,22 @@ function minigameItems(world, acts = activityMapIcons(world)) {
     medal: dz.medal, record: dz.best != null ? `Record ${dz.best} punten` : 'Nog niet gedrift',
     detail: { kicker: 'Minigame · rotondes in de stad', text: 'Rijd een driftzone in, trek aan de handrem in de bocht en blijf glijden met gas erop. Reeksen en wisselbochten tellen mee; een klap kost je de punten.', rows: [['Zones', drift.map((d) => d.name).join(', ')]],
       medals: DRIFT_MEDAL_AT.map((p, i) => [i + 1, `${p.toLocaleString('nl-NL')} punten`]) } }, drift);
+  // races-audit 09-12 (#1479): de zeilregatta stond niet in Te doen; alleen wie in een zeilboot bij een haven lag, vond hem.
+  // Eén rij voor de jachthavens en de vaste baan op de Hoornse Plas; het record is het beste van de twee (per stand).
+  {
+    const regatta = acts.filter((a) => a.layer === 'regatta');
+    const recs = [standRec('regatta'), standRec(PLAS.record)].filter((r) => r && r.best != null);
+    const best = recs.sort((a, b) => b.medal - a.medal || a.best - b.best)[0] || null;
+    const havens = regatta.filter((r) => r.name !== PLAS.naam).length;
+    add({ key: 'mg:regatta', playId: 'regatta', icon: 'act-regatta', title: 'Zeilregatta', meta: `${havens ? `${havens === 1 ? 'één jachthaven' : `${havens} jachthavens`} en ` : ''}de ${PLAS.korteNaam} · in een zeilboot · gratis`,
+      medal: best ? best.medal : 0, record: best ? `Record ${formatMissionTime(best.best)}` : 'Nog niet gezeild',
+      detail: { kicker: 'Minigame · op het water', text: `Huur een zeilboot of neem je eigen, vaar naar een jachthaven of de ${PLAS.korteNaam} en start de wedstrijd. Rond de tonnen in volgorde, trim het zeil op de wind en kap niet om. De ${PLAS.korteNaam} is de lange baan met vier tegenstanders.`,
+        rows: [['Banen', regatta.map((r) => r.name).filter(Boolean).join(', ') || PLAS.naam]],
+        medals: [[1, 'binnen 1,6 keer de richttijd'], [2, 'binnen 1,25 keer de richttijd'], [3, 'binnen de richttijd']] } }, regatta);
+    // de regatta neemt het spel niet over (geen activityGame): het doel is de haven zelf, en dat is bereikt als je er bent
+    const rij = out[out.length - 1];
+    if (rij.goal) rij.goal = { ...rij.goal, kind: 'place' };
+  }
   const mg = (layer, key, playId, title, meta, recId, fmt, kicker, text, medals) => {
     const list = acts.filter((a) => a.layer === layer);
     const r = standRec(recId);
@@ -643,6 +661,11 @@ function spaardoelItems(world) {
   }];
 }
 
+// De akker in Te doen: alleen als je er een hebt (todoakker.js); de boerderij is per speler (#429).
+function akkerItems() {
+  try { return akkerTodoItems(getBoerderij()); } catch (e) { return []; }
+}
+
 // #1110: de voetbalcarrière als eigen rij (club, stand, volgende wedstrijd, doel op het park); de Euroborg is de spelerspoort van de wedstrijd.
 function voetbalItems(acts) {
   try {
@@ -672,7 +695,7 @@ export function getTodoItems(world) {
   worldRef = world;
   const p = hoofdspeler(world);
   const acts = activityMapIcons(world);
-  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...voetbalItems(acts)];
+  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...akkerItems(), ...voetbalItems(acts)];
   // #985: een onbekende streek lekt niet via Te doen (de kaart verbergt hem ook, #825)
   const items = hideUnknownAreas([...basis, ...loopbaanItems(world, basis, acts)], isAreaHidden);
   const st = storyStepItem(world);
