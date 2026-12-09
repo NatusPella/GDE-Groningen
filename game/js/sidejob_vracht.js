@@ -13,7 +13,7 @@ import {
   pick, rand, nearestOnStreet, kerbSide, spawnJobVehicle, pointAlongRoad, randomStreetPoint, streetNameAt,
 } from './sidejobkit.js';
 import { newTrailer, couple, uncouple, stepTrailer, fifthWheel, loadedHandling, koppelHulp } from './semitrailer.js';
-import { findDock, trailerAtDock, trailerHitsBuilding, dockHulp, KP_FRONT } from './freightdock.js';
+import { findDock, trailerAtDock, trailerHitsBuilding, trailerBody, dockHulp, KP_FRONT } from './freightdock.js';
 import { maakAanbod, contractLoon, laadTijd, losTijd, helpLaadTijd, HELP_STAP_S } from './vrachtmarkt.js';
 import { ritKosten, eigenTruckHook } from './vrachtkosten.js';
 import { noteMoney } from './finance.js';
@@ -53,6 +53,8 @@ function buildTrailerMesh(spec) {
 }
 
 function poseTrailer(tr, v) {
+  // het AI-verkeer (vehicle/traffic.js) ziet de bak via de trekker: v.oplegger is zijn botsvolume (S11, #1478)
+  v.oplegger = trailerBody(tr, v.oplegger || {});
   if (!tr.mesh) return;
   tr.mesh.position.set(tr.kx, v.gz || 0, tr.ky);
   tr.mesh.rotation.set(0, -tr.angle, 0);
@@ -65,6 +67,7 @@ function fx(world, name, x, y, extra = {}) {
 
 function clearTrailer(c) {
   const d = c.data;
+  if (c.vehicle) c.vehicle.oplegger = null;
   if (d.tr && d.tr.mesh) { c.removeMesh(d.tr.mesh); d.tr.mesh = null; }
   d.tr = null;
 }
