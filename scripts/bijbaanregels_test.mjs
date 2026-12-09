@@ -97,6 +97,13 @@ ok(startRonde('melkrit', 5).s.heat > startRonde('melkrit', 1).s.heat, 'melkrit: 
 const e = startRonde('balenrit', 1);
 for (let k = 0; k < 400 && !e.over; k++) stapRonde(e, { lat: 9, dist: 500 }, 0.1);
 ok(e.over === 'fail' && stapRonde(e, { dist: 0 }, 0.1).length === 0, 'na fail geen events meer');
+// Kwaliteitsronde 0.70: niets doen en de brug één keer openzetten zijn geen winnende tactiek meer
+for (const lvl of [1, 5]) {
+  const speelVast = (id, act) => { const r = startRonde(id, lvl, mulberry32(5)); for (let k = 0; k < 4000 && !r.over; k++) stapRonde(r, { act: act(k) }, 0.1); return rondeResultaat(r); };
+  ok(speelVast('kermisdraai', () => false).failed, 'kermis: niets doen mislukt', lvl);
+  ok(speelVast('brugdienst', () => false).failed, 'brug: niets doen mislukt', lvl);
+  ok(speelVast('brugdienst', (k) => k === 10).failed, 'brug: één keer open laten staan mislukt', lvl);
+}
 console.log(`bijbaanregels_test: ${n - fails}/${n} ok`);
 process.exitCode = fails ? 1 : 0;
 

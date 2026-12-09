@@ -275,12 +275,12 @@ export const KEUZE_JOBS = {
     say: {
       arrive: 'Bernhard tikt tegen zijn pet. "Goedemorgen. Ik zoek niets, maar als u iets vindt, is het van mij."',
       quit: 'Je groet Bernhard en loopt verder. Hij zwaait met zijn paraplu, alsof hij je uitzwaait.',
-      deskTitle: 'BERNARD · KARRETJE',
+      deskTitle: 'BERNHARD · KARRETJE',
     },
     cases: [
       C('Bernhard zegt dat zijn karretje te zwaar is. Wat doe je?', 'Je vraagt of je kunt helpen en tilt het samen met hem', ['Je pakt het karretje en rijdt weg', 'Je zegt dat hij het gewoon moet laten staan']),
       C('Hij wil weten hoe laat het is. Wat zeg je?', 'Je kijkt op je horloge en zegt de tijd', ['Dat het een mooie dag is voor een paraplu', 'Dat de tijd niet bestaat']),
-      C('Een voorbijganger kijkt boos naar Bernards karretje. Wat doe je?', 'Je zegt vriendelijk dat het karretje er mag staan', ['Je kijkt net zo boos terug', 'Je duwt het karretje in de gracht']),
+      C('Een voorbijganger kijkt boos naar Bernhards karretje. Wat doe je?', 'Je zegt vriendelijk dat het karretje er mag staan', ['Je kijkt net zo boos terug', 'Je duwt het karretje in de gracht']),
       C('Bernhard vertelt over een vis die kon fietsen. Wat doe je?', 'Je luistert en lacht op de goede plekken', ['Je onderbreekt hem met je eigen vis', 'Je zegt dat vissen niet kunnen fietsen']),
       C('Hij biedt je een appel uit zijn karretje aan. Wat zeg je?', '"Dank u, die houd ik voor later."', ['"Doe maar vijf, ik heb honger."', '"Appels zijn voor de gracht."']),
       C('Bernhard zoekt een bankje in de schaduw. Wat doe je?', 'Je wijst hem het bankje bij de bomen', ['Je wijst het bankje in de volle zon', 'Je zegt dat bankjes verboden zijn']),
