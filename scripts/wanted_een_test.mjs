@@ -10,7 +10,7 @@ const ok = (c, name) => { n++; if (!c) { fails++; console.log(`FAIL ${name}`); }
 const lees = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 // de status: leeg bij 0, anders achtervolging of zoeken
-ok(wantedStatus(0, 'rustig') === '' && wantedStatus(3, 'achtervolging') === 'Ze zoeken je' && wantedStatus(2, 'zoeken') === 'Weg uit beeld', 'status per fase');
+ok(wantedStatus(0, 'rustig') === '' && wantedStatus(3, 'achtervolging') === 'Ze zien je' && wantedStatus(2, 'zoeken') === 'Ze zoeken je', 'status per fase: achtervolging = ze zien je, zoeken = uit beeld (niet omgekeerd)');
 ok(wantedAnnounce(3, 'achtervolging') === 'Gezocht: 3 van 5 sterren, achtervolging' && wantedAnnounce(0, 'rustig') === 'Je bent niet meer gezocht', 'één schermlezertekst');
 ok(wantedPhase({ wanted: 0 }) === 'rustig' && wantedPhase({ wanted: 2, police: { searching: true } }) === 'zoeken', 'fase blijft zoals ze was');
 

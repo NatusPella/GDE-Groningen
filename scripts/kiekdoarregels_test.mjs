@@ -102,4 +102,12 @@ for (const soort of ['escape', 'speed', 'heist', 'race']) {
   for (const f of ['kartbaan.js', 'ringrace.js', 'regatta.js']) ok(/w\.stats\.racesWon\+\+/.test(lees('game/js/' + f)), `${f} verhoogt racesWon bij een solo-overwinning`);
 }
 
+// kwaliteitsronde 0.70 (S6): minstens drie koppen per soort (geen directe herhaling), een opname per kop of null, geen museum bij elke overval
+for (const [kind, r] of Object.entries(K.KIEKDOAR)) {
+  ok(r.headlines.length >= 3, `${kind}: minstens drie koppen`, String(r.headlines.length));
+  ok(r.audio.length === r.headlines.length, `${kind}: een opname (of null) per kop`);
+  ok(r.headlines.every((h) => /^KIEKDOAR/.test(h) && h.length <= 110), `${kind}: elke kop begint met KIEKDOAR en past op een kaart`);
+}
+ok(!K.KIEKDOAR.heist.headlines.some((h) => /museum/i.test(h)), 'de overvalkop noemt geen museum (niet elke overval is een museum)');
+
 console.log(process.exitCode ? 'kiekdoarregels_test: FAIL' : `kiekdoarregels_test: ${n} controles ok`);

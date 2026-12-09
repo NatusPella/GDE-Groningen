@@ -8,9 +8,11 @@ export function wantedPhase(world) {
 }
 
 // #1080: het korte statusje in de wanted-kaart rechtsboven (de enige plek met sterren): leeg bij 0 sterren.
+// Kwaliteitsronde 0.70 (S6): het stond omgekeerd ("Ze zoeken je" terwijl ze je achterna zaten, "Weg uit beeld" terwijl ze zochten).
+// Nu: in de achtervolging zien ze je, bij het zoeken ben je uit beeld: ze zoeken je.
 export function wantedStatus(ster, phase) {
   if (!(ster > 0)) return '';
-  return phase === 'zoeken' ? 'Weg uit beeld' : 'Ze zoeken je';
+  return phase === 'zoeken' ? 'Ze zoeken je' : 'Ze zien je';
 }
 
 // Wat de schermlezer hoort (en het aria-label van de kaart): één formulering, geen aparte tekst bij de minimap.

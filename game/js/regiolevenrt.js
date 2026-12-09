@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { regionAt } from './regions.js';
 // Runs regioleven.js in the game: now and then a chance encounter as a
 // text card (no voice), and the finds of a streek when you stand on them.
 // Quiet during missions, cutscenes and every other busy moment (busy.js).
@@ -33,11 +34,16 @@ export function updateRegioLeven(dt, w) {
   updateExploration(dt, w); // #825: de streken die deze speler ontdekt (per speler, eigen profiel)
   nieuwsNow += dt;
   if (!nieuws) nieuws = createNieuwsLink(1 + Math.floor(Math.random() * 1e6));
-  if ((nieuwsT -= dt) <= 0 && !w.paused) {
+  // kwaliteitsronde 0.70 (S6): de ticker haalt pas een regel uit de rij als hij hem kan tonen (tijdens een missie ging het nieuws
+  // anders ongezien weg), en de regio volgt de plek van de speler (hij stond vast op Groningen: Friesland en Drenthe kwamen nooit)
+  if ((nieuwsT -= dt) <= 0 && !w.paused && !playerBusy(w).busy) {
     nieuwsT = 0.5;
-    const sk = streekAt(hoofdspeler(w).x, hoofdspeler(w).y);
-    const n = tikNieuws(nieuws, w, nieuwsNow, { regio: 'groningen', plaats: sk ? sk.name : 'Groningen' }, nieuwsEnv);
-    if (n && !playerBusy(w).busy) showCard(w, { kind: 'tip', kicker: n.bron, title: n.item.lezer, body: n.item.tekst, duration: 9, key: 'nieuws-' + Math.round(nieuwsNow), voice: false });
+    const hp = hoofdspeler(w);
+    const sk = streekAt(hp.x, hp.y);
+    let regio = 'groningen';
+    try { const r = regionAt(hp.x, hp.y); if (r && r.land) regio = r.id; } catch (e) { regio = 'groningen'; }
+    const n = tikNieuws(nieuws, w, nieuwsNow, { regio, plaats: sk ? sk.name : 'Groningen' }, nieuwsEnv);
+    if (n) showCard(w, { kind: 'tip', kicker: n.bron, title: n.item.lezer, body: n.item.tekst, duration: 9, key: 'nieuws-' + Math.round(nieuwsNow), voice: false });
   }
   // passers-by talk to each other in bubbles (straatpraat.js, #190): also during a mission or a job (it is
   // ambient), not in a cutscene, a minigame or a respawn, and not from a fast vehicle

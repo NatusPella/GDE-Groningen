@@ -6,6 +6,8 @@
 // Volgorde (uit #818): sterren, ontsnappen, snelheid, overval, race, schade, kills, missie.
 // Nieuwe soorten (ontsnappen, snelheid, overval, race) hebben geen opname: `voiced: false`
 // en `audioKey: null`. De bestaande soorten houden hun bestaande opname en dus hun gedrag.
+// Kwaliteitsronde 0.70 (S6): elke soort heeft minstens drie koppen (missie, kills en de agent hadden er één: meteen herhaling);
+// de extra koppen hebben geen opname (audio null). De overvalkop noemt geen museum meer: niet elke overval is een museum.
 
 export const COOLDOWN = 90;            // s tussen twee Kiekdoar-meldingen
 export const SAME_KIND_COOLDOWN = 300; // s voordat dezelfde soort weer mag (5 min)
@@ -17,59 +19,81 @@ export const KIEKDOAR = {
     headlines: [
       'KIEKDOAR MELDT: onrust in Grunn, politie massaal op pad',
       'KIEKDOAR: gierende sirenes in het centrum, politie zit iemand op de hielen',
+      'KIEKDOAR: blauwe lichten in de straat, buren hangen uit het raam',
     ],
-    audio: ['wanted_up_1', 'wanted_up_2'],
+    audio: ['wanted_up_1', 'wanted_up_2', null],
   },
   escape: {
     headlines: [
       'KIEKDOAR: politie zoekt nog uren, maar de dader is gevlogen',
       'KIEKDOAR: achtervolging eindigt zonder arrestatie, korps baalt',
+      'KIEKDOAR: politie geeft zoektocht op, iedereen gaat maar weer koffie drinken',
     ],
-    audio: [null, null],
+    audio: [null, null, null],
   },
   speed: {
     headlines: [
       'KIEKDOAR: hardrijder gespot op de ringweg, {n} km/u',
       'KIEKDOAR: verkeerscamera meldt {n} km/u, en de auto is al weg',
+      'KIEKDOAR: flitspaal knippert van schrik bij {n} km/u',
     ],
-    audio: [null, null],
+    audio: [null, null, null],
   },
   heist: {
     headlines: [
       'KIEKDOAR: overval in de stad, buit binnen en daders verdwenen',
-      'KIEKDOAR: museum bevestigt inbraak, de politie zoekt getuigen',
+      'KIEKDOAR: eigenaar bevestigt inbraak, de politie zoekt getuigen',
+      'KIEKDOAR: kluis leeg, daders weg, alleen een koffiebeker blijft achter',
     ],
-    audio: [null, null],
+    audio: [null, null, null],
   },
   race: {
     headlines: [
       'KIEKDOAR: lokale coureur wint race, concurrenten in shock',
       'KIEKDOAR: finish juicht, de rest kijkt naar de achterkant van een auto',
+      'KIEKDOAR: winnaar van de straatrace zegt niks en rijdt gewoon door',
     ],
-    audio: [null, null],
+    audio: [null, null, null],
   },
   wrecked: {
     headlines: [
       'KIEKDOAR: auto afgeschreven in het centrum, buurtbewoners verbijsterd',
       'KIEKDOAR: wéér een auto afgeschreven in Groningen, garages wrijven in hun handen',
+      'KIEKDOAR: sleepdienst maakt overuren, de stad telt de deuken',
     ],
-    audio: ['wrecked_up_1', 'wrecked_up_2'],
+    audio: ['wrecked_up_1', 'wrecked_up_2', null],
   },
   copkill: {
-    headlines: ['KIEKDOAR: agent flink geschrokken tijdens dienst, korps in rep en roer'],
-    audio: ['copkill_up'],
+    headlines: [
+      'KIEKDOAR: agent flink geschrokken tijdens dienst, korps in rep en roer',
+      'KIEKDOAR: korps vraagt om extra koffie na een zware dienst',
+      'KIEKDOAR: agent zit even op de stoeprand, collega haalt een krentenbol',
+    ],
+    audio: ['copkill_up', null, null],
   },
   pedkill: {
-    headlines: ['KIEKDOAR: voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties'],
-    audio: ['pedkill_up'],
+    headlines: [
+      'KIEKDOAR: voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties',
+      'KIEKDOAR: wandelaar springt op tijd opzij, de boodschappen niet',
+      'KIEKDOAR: buurt eist een zebrapad, wethouder belooft "ernaar te kijken"',
+    ],
+    audio: ['pedkill_up', null, null],
   },
   kill: {
-    headlines: ['KIEKDOAR: opnieuw onrust in de straten, politie tast in het duister'],
-    audio: ['kill_up'],
+    headlines: [
+      'KIEKDOAR: opnieuw onrust in de straten, politie tast in het duister',
+      'KIEKDOAR: wijkagent heeft het druk, de buurtapp nog drukker',
+      'KIEKDOAR: stad vraagt zich af wat er toch aan de hand is',
+    ],
+    audio: ['kill_up', null, null],
   },
   mission: {
-    headlines: ['KIEKDOAR: mysterieuze klusjesman weer aan het werk in Groningen'],
-    audio: ['mission_up'],
+    headlines: [
+      'KIEKDOAR: mysterieuze klusjesman weer aan het werk in Groningen',
+      'KIEKDOAR: twee Stadjers duiken overal op, niemand weet waarom',
+      'KIEKDOAR: lezers melden een rode auto die steeds net om de hoek verdwijnt',
+    ],
+    audio: ['mission_up', null, null],
   },
 };
 
