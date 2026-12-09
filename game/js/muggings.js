@@ -74,7 +74,7 @@ function busy(w) {
 function abort(w, silent = false) {
   if (S.ped && w.pedestrians.includes(S.ped) && S.ped.state !== 'dead') {
     if (S.phase === 'approach') w.pedestrians.splice(w.pedestrians.indexOf(S.ped), 1);
-    else { S.ped.state = 'wander'; S.ped.mugger = false; }
+    else { S.ped.state = 'wander'; S.ped.mugger = false; S.ped.walletThiefUntil = w.time + 1; }
   }
   S.phase = null; S.ped = null;
   w.muggerChase = null; w.walletInFlight = 0;
@@ -125,6 +125,7 @@ function snatch(w) {
   ped.guard = null;
   ped.jobPed = false;
   ped.state = 'flee';
+  ped.walletThiefUntil = Infinity; // hitting him now is getting your wallet back, not a crime (meleecrime.js)
   ped.fleeFrom = null;
   ped.fleeJitter = (Math.random() - 0.5) * 0.8;
   ped.fleeSpeed = MUG.fleeSpeed;
@@ -172,6 +173,7 @@ export function updateMuggings(dt, w) {
     if (ped.state === 'dead' || caught(d, S.t)) {
       w.money += S.lost;
       w.addMessage(MUG_TEXT.back(S.lost), 5, { kind: 'geld', key: 'beroving-terug' });
+      ped.walletThiefUntil = w.time + 1; // the blow that stopped him is seen a frame later (pedestrians.js)
       if (ped.state !== 'dead') { ped.state = 'wander'; ped.mugger = false; ped.speechText = 'Au! Hier, pak maar.'; ped.speechUntil = w.time + 2.4; }
       S.phase = null; S.ped = null; S.since = 0; w.muggerChase = null; w.walletInFlight = 0;
       return;

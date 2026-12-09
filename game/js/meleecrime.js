@@ -12,11 +12,12 @@ export function markPlayerHit(ped, now, dader = 0) {
 }
 
 // null: not the player's hit, nothing to report. { kind: 'cop' }: a police officer was hit. { kind: 'ped', crime }: a person was hit;
-// crime is false for a road-rager (self-defence).
+// crime is false for a road-rager or a thief running off with your wallet (self-defence; muggings.js
+// sets walletThiefUntil: Infinity during the chase, and a moment after he is caught so the blow that caught him still counts as that).
 export function classifyPlayerHit(ped, now) {
   if (!ped || ped._playerHitAt === undefined || !(now - ped._playerHitAt < HIT_WINDOW) || now < ped._playerHitAt) return null;
   if (ped.isCop) return { kind: 'cop' };
-  return { kind: 'ped', crime: !ped.rager };
+  return { kind: 'ped', crime: !ped.rager && !(now <= (ped.walletThiefUntil ?? -Infinity)) };
 }
 
 // Fists and weapons do not wreck the car you own (a wreck by the player is a crime with witnesses, boom event).

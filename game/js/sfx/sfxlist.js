@@ -9,7 +9,7 @@ const w = (sub, extra = {}) => ({ kind: 'weapon', sub, ...extra });
 
 const GAME = [
   ['Wapens', 'Pistool', w('shot', { weapon: 'pistol' })],
-  ['Wapens', 'Uzi', w('shot', { weapon: 'uzi' })],
+  ['Wapens', 'Machinepistool', w('shot', { weapon: 'uzi' })],
   ['Wapens', 'Jachtgeweer', w('shot', { weapon: 'jachtgeweer' })],
   ['Wapens', 'Zwaai', w('swing')],
   ['Wapens', 'Leeg klikje', w('empty')],

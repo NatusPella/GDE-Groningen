@@ -1538,7 +1538,7 @@ function updateSpeedoPrefetch(dt, world) {
 }
 
 const WEAPON_LABELS = {
-  fists: 'VUISTEN', pistol: 'PISTOOL', uzi: 'UZI', shotgun: 'HAGELGEWEER',
+  fists: 'VUISTEN', pistol: 'PISTOOL', uzi: 'MACHINEPISTOOL', shotgun: 'HAGELGEWEER',
   knuppel: 'HONKBALKNUPPEL', hockeystick: 'HOCKEYSTICK', bezem: 'BEZEM', fietspomp: 'FIETSPOMP', klomp: 'KLOMP', polsstok: 'POLSSTOK',
   jachtgeweer: 'JACHTGEWEER', waterpistool: 'WATERPISTOOL', carbidbus: 'CARBIDBUS', vuurwerk: 'VUURWERKPIJLEN',
 };

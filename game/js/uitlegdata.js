@@ -44,7 +44,7 @@ export const UITLEG_DATA = Object.freeze({
       { toets: 'LMB', animatie: 'klik', tekst: 'Aanvallen' },
       { toets: 'WHEEL', animatie: 'stick', tekst: 'Wapen wisselen' },
     ],
-    meer: 'Slaan, pistool en hagelgeweer zitten ook op de cijfertoetsen 1, 2 en 3. Berovingen kosten alleen een deel van je geld.',
+    meer: 'Slaan, pistool, geweer en carbid zitten ook op de cijfertoetsen 1 tot 4. Met een slagwapen in de hand blokkeer je met {RMB}. Berovingen kosten alleen een deel van je geld.',
   },
   'basis-kaart': {
     titel: 'De kaart', controller: 'foot',
