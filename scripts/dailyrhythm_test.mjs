@@ -150,6 +150,8 @@ ok(NIGHTLIFE_SPOTS.length === 3 && NIGHTLIFE_SPOTS.every((s) => Number.isFinite(
   ok(bezig > 0.15 && bezig < 0.45, 'alleen lopend: 15 tot 45% doet iets met de handen', bezig.toFixed(2));
   ok(alleen.phone > alleen.drink && alleen.drink > 0 && alleen.eat > 0, 'bellen het vaakst, drinken en eten ook', JSON.stringify(alleen));
   ok((volger.talk || 0) / 2000 > 0.35 && !volger.phone, 'wie naast een ander loopt praat vaak en belt niet', JSON.stringify(volger));
+  const groep = tel('groep', 23);
+  ok((groep.talk || 0) > 800 && (groep.drink || 0) > 400, 'een staand groepje praat en drinkt', JSON.stringify(groep));
   ok(!leider.phone && !leider.talk, 'de leider luistert (hooguit een drankje)', JSON.stringify(leider));
   let wissel = 0; for (let t = 0; t < 600; t += 1) if (walkingUpper(3.3, t, 13) !== walkingUpper(3.3, t + 1, 13)) wissel++;
   ok(wissel <= 22, 'geen flikkeren: hooguit een wissel per venster van 30 s', String(wissel));

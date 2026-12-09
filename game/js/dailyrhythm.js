@@ -158,7 +158,8 @@ export const talkChance = (hour) => TALK[dayPartOf(hour)] ?? 0.5;
 // Wat een gewone wandelaar ONDERWEG met zijn handen doet (kwaliteitsronde 0.70, #1460): zonder dit liep 99% van de mensen rond de
 // speler met lege handen, want bellen en praten kwamen alleen bij aankomst (en die haalt bijna niemand in beeld). Per venster van
 // 30 s een vaste keuze uit het zaad van de persoon (niet flikkeren): wie naast een ander loopt (role 'volger') praat vaak, wie
-// iemand naast zich heeft ('leider') luistert en drinkt hooguit iets, wie alleen loopt belt soms, drinkt of eet.
+// iemand naast zich heeft ('leider') luistert en drinkt hooguit iets, wie alleen loopt belt soms, drinkt of eet. Een staand groepje
+// (uitgaanspubliek, evenement: 'groep') praat en drinkt; dat stond er tot nu toe zonder één gebaar bij.
 // -> 'talk' | 'phone' | 'drink' | 'eat' | null (animstate.js UPPER, de bovenlijflaag mag op lopen).
 const WALK_WINDOW = 30;
 export function walkingUpper(seed, time, hour, role = 'alleen') {
@@ -167,6 +168,7 @@ export function walkingUpper(seed, time, hour, role = 'alleen') {
   const x = Math.sin(s * 12.9898 + win * 78.233) * 43758.5453, r = x - Math.floor(x);
   const part = dayPartOf(hour), meal = part === 'lunch' || part === 'avond';
   if (role === 'volger') return r < talkChance(hour) * 0.75 ? 'talk' : null;
+  if (role === 'groep') return r < 0.5 ? 'talk' : r < 0.8 ? 'drink' : r < 0.85 ? 'phone' : null;
   const drink = meal ? 0.08 : 0.05, eat = part === 'lunch' ? 0.06 : 0.025;
   if (role === 'leider') return r < drink ? 'drink' : null;
   const phone = (PHONE[part] ?? 0.4) * 0.4;

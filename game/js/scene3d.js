@@ -2893,7 +2893,7 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     if (ud.qRig && ud.qLod === 0 && (p.state === 'flee' || p.state === 'angry' || ud.qMoodScene)) { const want = p.state === 'flee' ? 'verbaasd' : p.state === 'angry' ? 'mokkend' : (ud.qMoodBase || ud.qLook.mood); if (setModularMood(mesh, want)) ud.qMoodScene = want !== (ud.qMoodBase || want); }   // verbaasd bij schrikken, mokkend bij boos
     // onderweg iets in de handen: bellen, drinken, eten, of praten met wie naast je loopt (dailyrhythm.js walkingUpper, #1460); een lease
     if (ud.qRig && ud.qLod === 0 && p.state === 'wander' && !p.pose && !p.carry && !p.scene && !p.isCop && !p.heldWeapon && !p.party && !p.missionCrowd && !p.jobPed) {
-      const up = walkingUpper(p._lookSeed || 0, world.time, world.dayNight && world.dayNight.hour, p.leader ? 'volger' : p.hasCompanion ? 'leider' : 'alleen');
+      const up = walkingUpper(p._lookSeed || 0, world.time, world.dayNight && world.dayNight.hour, p.nightlife || p.eventCrowd ? 'groep' : p.leader ? 'volger' : p.hasCompanion ? 'leider' : 'alleen');
       if (up) modularUpper(mesh, up, 0.3);
     }
     if (tier > 1) {
