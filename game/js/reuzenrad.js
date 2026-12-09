@@ -88,8 +88,8 @@ function start(w, index) {
 }
 
 function end(w, { quit = false } = {}) {
-  pushAudioEvent(w, { kind: 'fx', name: 'bridge_clunk', x: LOAD.x, y: LOAD.y, gain: 0.3 });
   if (!ride) return;
+  pushAudioEvent(w, { kind: 'fx', name: 'bridge_clunk', x: LOAD.x, y: LOAD.y, gain: 0.3 });
   ride = null;
   w.cinematicHidePlayers = false;
   w.cameraOverride = null;

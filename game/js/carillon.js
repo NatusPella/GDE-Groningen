@@ -56,9 +56,9 @@ function end(w, { quit = false } = {}) {
   const pct = Math.round(accuracy(s) * 100);
   const stats = [['Deuntje', s.tune.name], ['Score', s.score.toLocaleString('nl-NL')], ['Nauwkeurig', `${pct}%`], ['Langste reeks', String(s.bestCombo)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
-  volgendeTredeRij(stats, scaledMedalAt(mode), accuracy(s) * 100, { medal, eenheidAchter: '%' });
+  volgendeTredeRij(stats, scaledMedalAt(mode).map((v) => Math.round(v * 100)), accuracy(s) * 100, { medal, eenheidAchter: '%' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'STADSBEIERAARD' : medal ? 'MOOI GESPEELD' : 'NOG EEN KEER', reason: medal ? `${s.tune.name} over de Grote Markt` : 'Let op de lichtgevende klok en sla op de tel', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'STADSBEIAARDIER' : medal ? 'MOOI GESPEELD' : 'NOG EEN KEER', reason: medal ? `${s.tune.name} over de Grote Markt` : 'Let op de lichtgevende klok en sla op de tel', reward: 0, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', 4.5);
 }
 
