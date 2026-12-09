@@ -2034,6 +2034,11 @@ let streamBoostUntil = 0;
 // 24-11: onder het zwart van een wachtpoort (world.cineJumpLoading: cutscenesprong, de benchmark tussen twee shots) wordt niet getekend; gebouwen
 // en wegen mogen dan het dubbele (wegen: viervoudige) budget en aantal vragen, zodat de poort niet op 'detail' of 'wegen' volloopt
 let jumpLoading = false;
+// S9 (#1354): het beeld is bedekt (het laadscherm van een sprong of het opstartscherm): wegen mogen dan met het sprongbudget en zonder de
+// rust tussen twee zware wegen bouwen. In Ommeland-dorpen zijn bijna alle wegen zwaar (geen kant-en-klare vlakken) en kwam er
+// hooguit één per 0,25 tot 2,5 s: in Delfzijl stonden er na 30 s nog 106 open. Achter een dicht scherm ziet niemand de hapering.
+let coveredLoading = false;
+export const isCoveredLoading = (world) => !!(world && ((world.loadHolds && world.loadHolds.laadscherm) || world.bootWarming));
 // what still waits to be built round the player (the load screen's progress)
 const streamStat = { b: 0, r: 0, bNear: 0, rNear: 0 }; // bNear/rNear: wat daarvan binnen NEAR_R van het focus ligt (S9: de laadpoort wacht daarop)
 export const scenePace = () => pace; // het bouwtempo van de stand (lodpace.js), voor de planner in main.js
@@ -2432,9 +2437,10 @@ function syncRoads(world, px, py) {
   if (missing.length) {
     missing.sort((a, b) => a[0] - b[0]);
     const t0 = performance.now();
-    const boosted = jumpLoading || t0 < streamBoostUntil;
-    const deadline = t0 + plan.grant('road', (jumpLoading ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
-    const cap = jumpLoading ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
+    const rush = jumpLoading || coveredLoading;
+    const boosted = rush || t0 < streamBoostUntil;
+    const deadline = t0 + plan.grant('road', (rush ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
+    const cap = rush ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
     let built = 0, waiting = false, deferred = false;
     for (const [, r, , near] of missing) {
       // surfaces still coming from the geometry worker: the far LOD covers
@@ -2448,7 +2454,7 @@ function syncRoads(world, px, py) {
       // één weg mag altijd. Een heavy weg (surfaces ontbreken of civiele werken hier) kost honderden ms: alleen op een verder
       // leeg frame, en met rust tussen twee heavy beurten (roadHeavyGate, roadbudget.js); anders schuift hij door (heavyDeferred).
       const heavy = !r._geoRoad || (r.z && r._geoStruct === undefined);
-      if (heavy && !roadHeavyGate.allowed(built, streamStat.r, performance.now())) { roadSyncStats.heavyDeferred++; deferred = true; continue; }
+      if (heavy && !coveredLoading && !roadHeavyGate.allowed(built, streamStat.r, performance.now())) { roadSyncStats.heavyDeferred++; deferred = true; continue; }
       if (!roadBuildAllowed(built, performance.now(), deadline, cap)) { roadSyncStats.deadlineStops++; break; }
       if (heavy) roadSyncStats.heavyBuilt++;
       coldRoads.delete(r);
@@ -3034,6 +3040,7 @@ export function update3D(dt, world) {
   // animations freeze with gameplay (pause, cutscenes); the camera keeps using dt
   const animDt = world.paused ? 0 : dt;
   jumpLoading = !!world.cineJumpLoading && !perfOff('poortbudget');
+  coveredLoading = isCoveredLoading(world) && !perfOff('poortbudget');
   {
     const pl = hoofdspeler(world), boat = !!(pl && pl.inVehicle && pl.inVehicle.isBoat);
     const ground = world.map && world.map.groundHeightAt ? world.map.groundHeightAt(cam.position.x, cam.position.z, cam.position.y) : 0;

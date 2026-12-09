@@ -532,6 +532,7 @@ function waitForStart(world, ready) {
     else readyDone = true;
     let calm = 0, frames = 0, slowRun = 0, worst = 0, openStart = 0;
     let gate = null, near = 0;
+    world.bootWarming = true; // S9: het opstartscherm bedekt het beeld; scene3d bouwt de wegen dan met het sprongbudget
     for (;;) {
       const f0 = performance.now();
       try { tick(1 / 60); render(1 / 60); } catch (e) { console.warn('startgebied voorladen', e); break; }
@@ -551,6 +552,7 @@ function waitForStart(world, ready) {
       if (gate) break;
       await yieldToPaint();
     }
+    world.bootWarming = false;
     if (window.__loadMarks) { window.__loadMarks.warmGate = gate; window.__loadMarks.warmNear = near; }
     // De montage komt meteen na het laadscherm en springt langs een tiental
     // plekken in de stad. Laad en pin hun tegels nu, bouw de gebouwen daar voor
