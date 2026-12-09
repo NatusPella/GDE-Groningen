@@ -52,3 +52,52 @@ export function lensPaal(x, y, r = 0.3, s = stand) {
   if (lensBlocks(x, y, r, s)) return true;
   return Math.hypot(x - s.tx, y - s.ty) < r + LENS.naastOnderwerp;
 }
+
+// F3a (fase 3, #1484): de lens in een binnenset. De wereldlagen tekenen in een filmset niets meer (S8c), maar de set zelf had nog
+// rekwisieten tussen lens en onderwerp: een paal van de balie voor het gezicht van de loketbediende (M03.intro), de afzuigkap voor
+// Tessa en de camera in een keukenkastje van Oma Trijntje (F3, M25.intro: een beeld vol bruin). Een rekwisiet van de set gaat tijdens
+// dat shot weg als de camera erin staat of als de zichtlijn (camera naar kijkpunt) erdoor loopt, tot vlak voor het onderwerp. Wat het
+// kijkpunt zelf omsluit (de kamer, de vloer onder iemand) blijft altijd staan. In 3D, in kaartmaten: x, y op de kaart, z de hoogte.
+export const SET_LENS = Object.freeze({
+  marge: 0.08, // m rond een rekwisiet: een camera die er net tegenaan staat, staat er ook in
+  bijOnderwerp: 0.6, // m vóór het kijkpunt: wat daar staat hoort bij het onderwerp (een tafel voor wie zit, een glas op de balie)
+  minMaat: 0.25, // m: kleinere dingen (een kopje, een stempel) staan alleen in de weg als ze dicht bij de lens staan
+  kleinDichtbij: 2.0, // m: binnen zo ver van de lens vult ook een klein ding (een voorraadpot, M25.outro) het gezicht
+  // m boven het kijkpunt: een kader mikt vaak op borst of kin, het hoofd zit erboven (F3: de bovenkastjes sneden Tessa's hoofd af (kruin ~0,35 m boven het kijkpunt) terwijl
+  // de lijn naar haar kin vrij was). Beide lijnen moeten vrij zijn.
+  hoofd: 0.35,
+});
+
+const binnen = (b, p, m) => p.x >= b.minX - m && p.x <= b.maxX + m && p.y >= b.minY - m && p.y <= b.maxY + m && p.z >= b.minZ - m && p.z <= b.maxZ + m;
+
+// Snijdt het stuk van a naar b (fractie 0..tot) het blok? Slab-methode.
+function stukRaakt(b, a, d, tot, m) {
+  let t0 = 0, t1 = tot;
+  for (const [o, r, lo, hi] of [[a.x, d.x, b.minX - m, b.maxX + m], [a.y, d.y, b.minY - m, b.maxY + m], [a.z, d.z, b.minZ - m, b.maxZ + m]]) {
+    if (Math.abs(r) < 1e-9) { if (o < lo || o > hi) return false; continue; }
+    let u = (lo - o) / r, v = (hi - o) / r;
+    if (u > v) [u, v] = [v, u];
+    if (u > t0) t0 = u;
+    if (v < t1) t1 = v;
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
+// box: { minX, maxX, minY, maxY, minZ, maxZ } (kaartmaten); pose: { position, lookAt } met { x, y, z }. True: dit rekwisiet gaat weg.
+export function setPropBlocksLens(box, pose) {
+  if (!box || !pose || !pose.position || !pose.lookAt) return false;
+  const c = pose.position, k = pose.lookAt;
+  if (![c.x, c.y, c.z, k.x, k.y, k.z].every(Number.isFinite)) return false;
+  const klein = Math.max(box.maxX - box.minX, box.maxY - box.minY, box.maxZ - box.minZ) < SET_LENS.minMaat;
+  if (klein && Math.hypot((box.minX + box.maxX) / 2 - c.x, (box.minY + box.maxY) / 2 - c.y, (box.minZ + box.maxZ) / 2 - c.z) > SET_LENS.kleinDichtbij) return false;
+  if (binnen(box, k, 0)) return false; // de kamer, of iets waar het onderwerp in staat
+  if (binnen(box, c, SET_LENS.marge)) return true; // de camera staat erin: het beeld is dicht
+  for (const dz of [0, SET_LENS.hoofd]) {
+    const d = { x: k.x - c.x, y: k.y - c.y, z: k.z + dz - c.z };
+    const L = Math.hypot(d.x, d.y, d.z);
+    if (L <= SET_LENS.bijOnderwerp) continue;
+    if (stukRaakt(box, c, d, (L - SET_LENS.bijOnderwerp) / L, SET_LENS.marge)) return true;
+  }
+  return false;
+}

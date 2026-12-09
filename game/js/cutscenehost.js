@@ -10,6 +10,7 @@ import { buildOmaKitchen, OMA_KEUKEN } from './omakeuken3d.js';
 import { buildRoom } from './rooms3d.js';
 import { isRoomKind, roomBaseHeight, roomClamp } from './roomspec.js';
 import { cutSetBox } from './binnenset.js';
+import { setPropBlocksLens } from './cinelens.js';
 import { volumeOfRoom, CUT_FLOOR } from './interiorvolume.js';
 import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
 import { isInsideBuilding } from './pedgeom.js';
@@ -254,6 +255,29 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
   // S8c (#1484): de set is een binnenruimte: de vaste wereldlagen (meubilair, palen, bomen, stadsprops, lantaarns) tekenen er niets in,
   // ook niet buiten de zichtlijn die de cutscenelens vrijhoudt (binnenset.js cutSetBox). Weg met de set (dispose).
   const setBox = kit ? cutSetBox(def.set, anchor) : null;
+  // F3a (#1484): de rekwisieten van de set met hun blok in kaartmaten (cinelens.js setPropBlocksLens): wat de lens dichtzet, gaat weg in dat shot.
+  // Doorzichtig glas telt niet (je kijkt erdoor); een mesh die de scène zelf verbergt (kit.tableCups) is te klein om mee te tellen.
+  const setLens = [];
+  if (kit && kit.group) {
+    kit.group.updateMatrixWorld(true);
+    const bb = new THREE.Box3();
+    kit.group.traverse((o) => {
+      if (!o.isMesh || o === kit.group) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      if (mats.every((m) => m && m.transparent && m.opacity < 0.6)) return;
+      bb.setFromObject(o);
+      if (bb.isEmpty()) return;
+      setLens.push({ mesh: o, box: { minX: bb.min.x, maxX: bb.max.x, minY: bb.min.z, maxY: bb.max.z, minZ: bb.min.y, maxZ: bb.max.y }, weg: false });
+    });
+  }
+  const lensSet = (cam) => {
+    for (const p of setLens) {
+      const weg = setPropBlocksLens(p.box, cam);
+      if (weg === p.weg) continue;
+      p.weg = weg;
+      p.mesh.visible = !weg;
+    }
+  };
   const setVolume = setBox ? 'cutset:' + def.id : null;
   if (setBox) openInteriorVolume(setVolume, volumeOfRoom(setBox.cx, setBox.cy, setBox.hw, setBox.hd, 0, setBox.z0 + CUT_FLOOR, setBox.z1));
   // het publiek (def.crowd): een per sleutel per apparaat (een gast die de scène naspeelt krijgt het niet dubbel), nooit binnen,
@@ -307,6 +331,7 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
     frame(t, dt) {
       const s = scene.sample(t, anchor, env);
       if (lightRig) lightRig.frame(s.camera);
+      if (setLens.length) lensSet(s.camera);
       setFrame(t);
       // #956: de serverkamer heeft eigen beweging (knipperende ledjes, koel licht)
       if (kit && typeof kit.frame === 'function') kit.frame(t);
