@@ -27,13 +27,16 @@ const CAM = { back: 22, up: 9, look: 4.5, fov: 62, turn: 0.55 };
 
 let parkSites = () => [];
 let verdien = null;
+let prestatie = null; // (w, id): achievements.js unlockAchievement, via main.js (houdt deze module zonder DOM)
 
 const groundAt = (w, x, y) => ((w && w.map && w.map.groundHeightAt && w.map.groundHeightAt(x, y, 0)) || 0);
 
-// opts.parkSites(map) -> [{ x, y }] (skyprops.js launchSites); opts.verdien(w, vak, basis, opts) -> bedrag (loopbaanlive.js loopbaanVerdien).
+// opts.parkSites(map) -> [{ x, y }] (skyprops.js launchSites); opts.verdien(w, vak, basis, opts) -> bedrag (loopbaanlive.js loopbaanVerdien);
+// opts.prestatie(w, id) -> de prestatie 'ballonvaart' na de eerste echte vlucht (kwaliteitsronde 0.70, #1478).
 export function initBalloonRide(w, opts = {}) {
   if (typeof opts.parkSites === 'function') parkSites = opts.parkSites;
   if (typeof opts.verdien === 'function') verdien = opts.verdien;
+  if (typeof opts.prestatie === 'function') prestatie = opts.prestatie;
   w.balloonCrafts = [];
   w.balloonRide = null;
   w._balloonSpawnT = 0;
@@ -84,6 +87,30 @@ export function ensureCrafts(w) {
     const leeg = !c.driver && !c.passengers.length && c.onGround;
     if (leeg && Math.hypot(c.x - p.x, c.y - p.y) > DESPAWN_R) removeCraft(w, c);
   }
+}
+
+// Kwaliteitsronde 0.70 (S11b, #1478): de ballon was alleen te vinden door toevallig langs een park te lopen. De kaart toont nu de
+// vaste lanceerplekken (Eelde, Dollarddijk) en elke mand die klaarstaat; Te doen wijst de dichtstbijzijnde lanceerplek aan,
+// parken en weilanden meegeteld. Puur: zonder DOM en zonder THREE.
+export const BALLOON_ACHIEVEMENT = 'ballonvaart';
+const plekNaam = (s) => (s && s.naam && s.naam !== 'een open veld' ? 'Ballon: ' + s.naam : 'Ballonmand');
+export function balloonSpotsForRender(w) {
+  const out = VB.VASTE_PLEKKEN.map((s) => ({ id: s.id, x: s.x, y: s.y, name: plekNaam(s) }));
+  for (const c of (w && w.balloonCrafts) || []) {
+    if (!c.onGround || (w.balloonRide && w.balloonRide.craft === c)) continue;
+    if (out.some((q) => Math.hypot(q.x - c.x, q.y - c.y) < 60)) continue;
+    out.push({ id: 'mand' + c.id, x: c.x, y: c.y, name: 'Ballonmand' });
+  }
+  return out;
+}
+// De dichtstbijzijnde lanceerplek (vaste plek, park of weiland) voor Te doen, of null.
+// accept: een filter op de plekken (Te doen geeft alleen plekken in een bekende streek mee, #985: een rij in een onbekende streek valt weg)
+export function nearestLaunchSite(w, x, y, accept = null) {
+  let sites = [];
+  try { sites = VB.lanceerPlekken((w && w.map && parkSites(w.map)) || []); } catch { sites = [...VB.VASTE_PLEKKEN]; }
+  let best = null, bd = Infinity;
+  for (const s of sites) { if (accept && !accept(s)) continue; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
+  return best ? { id: best.id, x: best.x, y: best.y, name: plekNaam(best), d: bd } : null;
 }
 
 export const nearestCraft = (w, x, y, r = Infinity) => {
@@ -196,6 +223,7 @@ function afrekenen(w, c) {
   const afstand = Math.hypot(c.x - c.startX, c.y - c.startY);
   if ((c.airT || 0) < REWARD.minAirS || (c.maxZ || 0) < REWARD.minAltM || afstand < REWARD.minDistM) return 0;
   r.rewarded = true;
+  if (prestatie) { try { prestatie(w, BALLOON_ACHIEVEMENT); } catch (e) { devWarn('balloonride', e); } }
   const bedrag = verdien(w, 'lucht', REWARD.basis, { xp: REWARD.xp, n: 1, uniek: 'ballon:' + (c.siteKey || c.id), rubriek: 'Overig inkomsten' });
   return bedrag;
 }

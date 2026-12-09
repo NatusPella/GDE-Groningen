@@ -13,6 +13,7 @@ import {
   pick, rand, nearestOnStreet, kerbSide, spawnJobVehicle, pointAlongRoad, randomStreetPoint, streetNameAt,
 } from './sidejobkit.js';
 import { newTrailer, couple, uncouple, stepTrailer, fifthWheel, loadedHandling, koppelHulp } from './semitrailer.js';
+import { findDock, trailerAtDock, trailerHitsBuilding, dockHulp, KP_FRONT } from './freightdock.js';
 import { maakAanbod, contractLoon, laadTijd, losTijd, helpLaadTijd, HELP_STAP_S } from './vrachtmarkt.js';
 import { ritKosten, eigenTruckHook } from './vrachtkosten.js';
 import { noteMoney } from './finance.js';
@@ -25,12 +26,13 @@ const ARRIVE_SPEED = 1.6;
 const CRASH_DROP = 4.5;
 const STIL_SPEED = 1.2;   // m/s: langzamer dan dit geldt als stilstaan bij de laaddeur of de losplaats
 const HULP_R = 20;        // m: zo dicht bij de trekker moet een bijrijder staan om te helpen (coopbijbaan.js, #492)
+const HIT_SPEED = 2;      // m/s: een klap van de oplegger tegen een gevel boven deze snelheid kost lading
 const THANKS = ['Mooi gedaan, die oplegger staat er weer als een huis.', 'Niks gedeukt? Dan krijg je een bakkie van het huis.', 'Zo kennen we je: netjes, en niet te snel.'];
 const BUMPY = ['Even de lading nakijken… Ach, het zal wel.', 'Een paar pallets staan scheef, maar goed.'];
 
 function buildTrailerMesh(spec) {
   const g = new THREE.Group();
-  const h = spec.len / 2 - 1.2;
+  const h = spec.len / 2 - KP_FRONT;
   const body = new THREE.Mesh(new THREE.BoxGeometry(spec.len, 2.7, spec.wid), new THREE.MeshLambertMaterial({ color: spec.color }));
   body.position.set(-h, 2.1, 0);
   g.add(body);
@@ -77,11 +79,13 @@ export function betaalRitkosten(world, kosten) {
 
 // De bijrijder kan alleen helpen als de trekker stilstaat en er nog iets te laden of te lossen is;
 // bij het lossen moet hij ook bij de afnemer staan. Dezelfde regel voor de E-poort en de actie.
+const v0 = (c) => c.vehicle || { x: Infinity, y: Infinity };
+
 function kanHelpen(c) {
   const d = c && c.data, v = c && c.vehicle;
   if (!d || !v || Math.abs(v.speed) >= STIL_SPEED) return false;
   if (d.phase === 'load') return d.loadLeft > 0;
-  if (d.phase === 'unload') return d.losLeft > 0 && Math.hypot(v.x - d.dest.x, v.y - d.dest.y) <= ARRIVE_R;
+  if (d.phase === 'unload') return d.losLeft > 0 && (d.dock && d.tr ? dockHulp(d.tr, d.dock).ok : Math.hypot(v.x - d.dest.x, v.y - d.dest.y) <= ARRIVE_R);
   return false;
 }
 
@@ -95,9 +99,9 @@ export default {
   blurb: 'Vrachtwagen met oplegger, lading bezorgen',
   tagline: 'Koppelen, rustig rijden, afleveren zonder inklapper.',
   intro: [
-    'Welkom bij Hunze Vrachtvervoer. De trekker staat klaar, de oplegger staat achter je.',
+    'Welkom bij Hunze Vrachtvervoer. De trekker staat klaar, de oplegger staat bij de laaddeur van de loods.',
     'Rij er achteruit onder tot hij vastklikt. Rustig, anders vouwt hij zich om je heen.',
-    'Lever de lading af bij de klant. Harde klappen en inklappers kosten je.',
+    'Bij de klant zet je de oplegger achteruit tegen de laaddeur. Harde klappen en inklappers kosten je.',
   ],
   sikkom: (c) => `Vrachtwagenchauffeur levert ${c.streak} opleggers af, rotondes officieel een beetje smaller`,
 
@@ -153,10 +157,16 @@ export default {
     const betaald = betaalRitkosten(c.world, kosten);
     const verwacht = c.pay ? c.pay(bruto) : bruto;
     const netto = Math.max(0, verwacht - kosten.totaal);
-    // Oplegger achter de trekker, dezelfde koers: eerst achteruit koppelen.
+    // De oplegger staat met zijn achterkant tegen de laaddeur van een loods in de buurt (S11b, #1478): koppelen is een
+    // achteruitmanoeuvre, niet meer rechtdoor. Zonder loods of laaddeur de oude plek: 8 m recht achter de trekker.
     const fw = fifthWheel(v, KP_BACK);
     const gap = 8;
     d.tr = newTrailer(contract.trailer, fw.x - Math.cos(v.angle) * gap, fw.y - Math.sin(v.angle) * gap, v.angle);
+    const laad = findDock(map, v.x, v.y, d.tr.spec, { radius: 160, hallsOnly: true, near: (q) => Math.hypot(q.x - v.x, q.y - v.y) > 18 });
+    if (laad) { const t = trailerAtDock(laad, d.tr.spec); d.tr.kx = t.kx; d.tr.ky = t.ky; d.tr.angle = t.angle; }
+    d.laadDeur = laad;
+    // bij de klant: een laaddeur in een gevel vlak bij de straat; zonder deur lossen zoals vroeger (stilstaan bij de losplaats)
+    d.dock = findDock(map, dest.x, dest.y, d.tr.spec, { radius: 60 });
     d.tr.mesh = c.addMesh(buildTrailerMesh(d.tr.spec));
     poseTrailer(d.tr, v);
     d.contract = contract;
@@ -172,6 +182,7 @@ export default {
     d.loadLeft = laadTijd(contract);
     d.losLeft = losTijd(contract);
     d.prevSpeed = null;
+    d.prev = null;
     d.hitAt = -Infinity;
     Object.assign(v.model, d.base);
     // Laden en lossen horen bij de rit: die tijd komt bovenop de limiet, zodat wachten bij de
@@ -210,6 +221,7 @@ export default {
 
   update(dt, c) {
     const { world } = c;
+    const map = world.map;
     const d = c.data, v = c.vehicle, p = hoofdspeler(world), tr = d.tr;
     if (!tr) return;
     if (d.phase === 'hook') {
@@ -225,11 +237,25 @@ export default {
         c.msg(`Gekoppeld! De laadploeg begint: ${Math.round(d.loadLeft)} s laden, blijf rustig staan.`, 3.5);
       } else if (!d.hinted && Math.hypot(v.x - tr.kx, v.y - tr.ky) < 14) {
         d.hinted = true;
-        c.msg('Achteruit, rechtdoor onder de oplegger.', 2.4);
+        c.msg(d.laadDeur ? 'Zet de trekker recht voor de oplegger en rij er achteruit onder.' : 'Achteruit, rechtdoor onder de oplegger.', 2.4);
       }
       return;
     }
     stepTrailer(tr, v, Math.max(dt, 1e-3), KP_BACK);
+    // Botsvorm (S11b): de bak gaat niet door een gevel. Raakt hij er een, dan gaan trekker en oplegger terug naar de stand van
+    // het vorige vrije beeld en staat de trekker stil; een klap boven HIT_SPEED kost lading, zoals een klap van de trekker.
+    if (d.prev && trailerHitsBuilding(map, tr)) {
+      const klap = Math.abs(v.speed), q = d.prev;
+      v.x = q.x; v.y = q.y; v.angle = q.angle; v.speed = 0; v.driftX = 0; v.driftY = 0; v.yawVel = 0;
+      tr.kx = q.kx; tr.ky = q.ky; tr.angle = q.ta; tr.jackknifed = q.jack;
+      if (klap > HIT_SPEED && world.time - d.hitAt > 1) {
+        d.hitAt = world.time;
+        d.cargo = Math.max(0, d.cargo - Math.round(rand(5, 10)));
+        d.bumped = true;
+        fx(world, 'bridge_clunk', tr.kx, tr.ky, { gain: 1, rate: 0.6 });
+        c.msg('De oplegger raakt de gevel (' + d.cargo + '% heel)', 2.6);
+      }
+    } else d.prev = { x: v.x, y: v.y, angle: v.angle, kx: tr.kx, ky: tr.ky, ta: tr.angle, jack: tr.jackknifed };
     poseTrailer(tr, v);
     if (tr.jackknifed && !d.jack) {
       d.jack = true;
@@ -266,19 +292,19 @@ export default {
       }
       return;
     }
-    if (d.phase === 'haul' && Math.hypot(v.x - d.dest.x, v.y - d.dest.y) < ARRIVE_R && Math.abs(v.speed) < ARRIVE_SPEED) {
+    if (d.phase === 'haul' && (d.dock ? dockHulp(tr, d.dock).ok : Math.hypot(v.x - d.dest.x, v.y - d.dest.y) < ARRIVE_R) && Math.abs(v.speed) < ARRIVE_SPEED) {
       d.phase = 'unload';
       d.losLeft = losTijd(d.contract);
       d.wachtHint = false;
-      c.msg(`Bij ${d.contract.klant}: ${Math.round(d.losLeft)} s lossen. Blijf staan bij de losplaats.`, 3);
+      c.msg(`Bij ${d.contract.klant}: ${Math.round(d.losLeft)} s lossen. Blijf staan ${d.dock ? 'tegen de laaddeur' : 'bij de losplaats'}.`, 3);
     }
     if (d.phase === 'unload') {
       // lossen mag alleen bij de afnemer: rijd je weg, dan wacht de ploeg en verlies je niets
-      const bijAfnemer = Math.hypot(v.x - d.dest.x, v.y - d.dest.y) <= ARRIVE_R;
+      const bijAfnemer = d.dock ? dockHulp(tr, d.dock).ok : Math.hypot(v.x - d.dest.x, v.y - d.dest.y) <= ARRIVE_R;
       if (!bijAfnemer) {
         if (!d.wachtHint) {
           d.wachtHint = true;
-          c.msg('Rijd terug naar de losplaats; de ploeg wacht.', 2.8);
+          c.msg(d.dock ? 'Zet de oplegger weer tegen de laaddeur; de ploeg wacht.' : 'Rijd terug naar de losplaats; de ploeg wacht.', 2.8);
         }
         return;
       }
@@ -307,15 +333,19 @@ export default {
     const help = kanHelpen(c); // de bijrijder kan nu met E helpen (#492)
     if (d.phase === 'hook') {
       const h = koppelHulp(c.vehicle, tr, KP_BACK);
-      return { help, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · koppelen · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Koppel de ${tr.spec.name.toLowerCase()}`, desc: 'Achteruit, rechtdoor onder de oplegger' } };
+      return { help, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · koppelen · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Koppel de ${tr.spec.name.toLowerCase()}`, desc: d.laadDeur ? 'Hij staat bij de laaddeur: draai en rij er achteruit onder' : 'Achteruit, rechtdoor onder de oplegger' } };
     }
     if (d.phase === 'load') {
       return { help, marker: { x: tr.kx, y: tr.ky }, progress: `Rit ${c.streak + 1} · laden ${Math.max(0, Math.ceil(d.loadLeft))} s · lading ${d.cargo}% heel`, goal: { label: 'Laden bij de oplegger', desc: `${d.contract.vracht} · blijf staan, de laadploeg is bezig` } };
     }
     if (d.phase === 'unload') {
-      return { help, marker: { x: d.dest.x, y: d.dest.y }, progress: `Rit ${c.streak + 1} · lossen ${Math.max(0, Math.ceil(d.losLeft))} s · lading ${d.cargo}% heel`, goal: { label: `Lossen bij ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
+      return { help, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · lossen ${Math.max(0, Math.ceil(d.losLeft))} s · lading ${d.cargo}% heel`, goal: { label: `Lossen bij ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
     }
-    return { help, marker: { x: d.dest.x, y: d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.contract.naam} · €${d.contract.tariefPerKm} per km`, goal: { label: `Naar ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}. Geen inklappers!` } };
+    if (d.dock && Math.hypot(v0(c).x - d.dock.x, v0(c).y - d.dock.y) < 45) {
+      const h = dockHulp(tr, d.dock);
+      return { help, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
+    }
+    return { help, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.contract.naam} · €${d.contract.tariefPerKm} per km`, goal: { label: `Naar ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}. Geen inklappers!` } };
   },
 
   stop(c) {

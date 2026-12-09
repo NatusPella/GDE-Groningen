@@ -52,6 +52,7 @@ const TRIM = 0x1f2022;
 const CHROME = 0xb9bcbf;
 const GLASS = 0x2b3740;
 const HEADLAMP = 0xf2efe4;
+const REVERSE_LENS = VAN.REVERSE_LENS;
 const TAIL = 0xa3211b;
 const INDICATOR = 0xd9822b;
 const PLATE = 0xe3bb1c;
@@ -1688,7 +1689,7 @@ function buildTankerMesh(v) {
     for (const s of [1, -1]) {
       B.box(-hl + 0.065, 0.8, s * (hw - 0.2), 0.02, 0.12, 0.24, TAIL, G_LAMP);
       B.box(-hl + 0.065, 0.8, s * (hw - 0.43), 0.02, 0.12, 0.14, INDICATOR, G_LAMP);
-      B.box(-hl + 0.065, 0.8, s * (hw - 0.58), 0.02, 0.12, 0.1, HEADLAMP, G_LAMP);   // achteruitrijlicht
+      B.box(-hl + 0.065, 0.8, s * (hw - 0.58), 0.02, 0.12, 0.1, REVERSE_LENS, G_BODY); // achteruitrijlicht: een heldere lens in de romp, niet in de lampgroep (die gloeit in het donker mee met de koplampen; wit achter bij remmen, kwaliteitsronde 0.70 #1478)
       B.box(T.x0 - T.kop * 0.33, 2.0, s * (T.rz - 0.1), 0.05, 0.1, 0.1, TAIL, G_LAMP); // contourlamp op de rand van de kop
     }
     B.box(-hl + 0.06, 0.8, 0.0, 0.012, 0.11, 0.5, PLATE);

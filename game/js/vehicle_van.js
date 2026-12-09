@@ -97,6 +97,7 @@ export function vanFront(B, c) {
 }
 
 // Achterkant: achterlichten, kenteken met lamp, scharnieren en handgrepen van de achterdeuren en achterruiten met kader.
+export const REVERSE_LENS = 0xc9ccca; // een uitgeschakelde, heldere lens
 export function vanRear(B, c) {
   const { P, hl, hw, K, G } = c;
   B.box(-hl - 0.01, 0.62, 0, 0.012, 0.1, 0.48, K.PLATE);
@@ -104,7 +105,7 @@ export function vanRear(B, c) {
   B.box(-hl - 0.03, 0.74, 0, 0.03, 0.03, 0.06, K.HEADLAMP, G.LAMP);
   for (const s of [1, -1]) {
     taillight(B, -hl - 0.005, 1.02, s * (hw - 0.1), 0.46, K, 0.14);
-    B.box(-hl - 0.014, 0.8, s * (hw - 0.1), 0.02, 0.06, 0.1, K.HEADLAMP, G.LAMP);
+    B.box(-hl - 0.014, 0.8, s * (hw - 0.1), 0.02, 0.06, 0.1, REVERSE_LENS, G.BODY); // achteruitrijlicht: een heldere lens in de romp, niet in de lampgroep (die gloeit in het donker mee met de koplampen; wit achter bij remmen, kwaliteitsronde 0.70 #1478)
     for (const y of [0.8, 1.5, P.roof - 0.2]) B.box(-hl - 0.02, y, s * (hw - 0.02), 0.04, 0.12, 0.04, 0x2a2b2d);
   }
   B.box(-hl - 0.03, 1.1, 0.05, 0.03, 0.2, 0.05, K.CHROME);

@@ -90,5 +90,10 @@ const kop = road([[0, 0], [35, 0]]);
 ok(!canUseRoad({ model: { wid: 1.85, len: 4.4 } }, kop, mKop), 'een auto niet in een doodlopend einde met een pand op 5 m');
 const verKop = road([[0, 0], [30, 0]]); // het pand op 10 m: genoeg ruimte om te keren
 ok(canUseRoad({ model: { wid: 1.85, len: 4.4 } }, verKop, mKop), 'wel als het pand 10 m verder staat');
+// S11b (#1049, Molenstreek): een pand 7 m van het eind is te dicht: de keerboog zwaait de auto tot 5 m opzij; de ruimte telt tot 9 m
+const kop7 = road([[0, 0], [33, 0]]);
+ok(Math.abs(roadClearance(mKop, kop7).endRoom[1] - 7) < 0.01, 'ruimte om te keren telt verder dan 6 m', String(roadClearance(mKop, kop7).endRoom));
+ok(!canUseRoad({ model: { wid: 1.85, len: 4.4 } }, kop7, mKop), 'een auto niet in een doodlopend einde met een pand op 7 m');
+ok(canUseRoad({ isBike: true, model: { wid: 0.6, len: 1.8 } }, kop7, mKop), 'een fiets wel');
 console.log(`roadfit_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

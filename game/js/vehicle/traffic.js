@@ -245,7 +245,9 @@ export function canUseRoad(v, r, map = fitMap) {
   // #1049: een doodlopend einde waar de gevel binnen een autolengte plus 2 m staat: wie daar keert, schaaft langs de gevel (de
   // keerboog zwaait de neus ruim uit; Molenstreek, servicewegen achter de garages in de audit)
   if (f && f.endRoom && map && (r.width || 0) <= 7.5) {
-    const need = Math.min(6, (v.model.len || 4.4) + 2); // endRoom telt tot 6 m (roadfit.js CAP)
+    // S11b: de keerboog (tightTurn, 0,45 keer de draaicirkel) zwaait de auto tot ca. 5 m opzij; een autolengte plus 2 m liet
+    // Molenstreek open (de gevel 7 m van het eind), plus 3,5 m houdt hem dicht. endRoom telt tot 9 m (roadfit.js END_CAP)
+    const need = Math.min(9, (v.model.len || 4.4) + 3.5);
     if (f.endRoom[0] < need && !(roadNode(map, r, 0) || []).some((e) => e.road !== r)) return false;
     if (f.endRoom[1] < need && !(roadNode(map, r, r.pts.length - 1) || []).some((e) => e.road !== r)) return false;
   }

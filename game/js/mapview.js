@@ -29,6 +29,7 @@ import { SHOP_TYPES } from './shopdata.js';
 import { getOwnedVehiclesForMap } from './ownedvehicles.js';
 import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { getHeliSpotsForRender, getHeliRunMarks } from './helirun.js';
+import { balloonSpotsForRender } from './balloonride.js'; // #1478: de ballon vindbaar
 import { getPadelSpotsForRender } from './padel.js';
 import { activityMapIcons, ACTIVITY_LEGEND } from './activities.js';
 import { getPostgameSpotsForRender } from './postgame.js';
@@ -2008,6 +2009,7 @@ function drawDynamicMarkers(ctx, world) {
   for (const ps of getPigeonSpotsForRender()) { if (onbekend(ps.x, ps.y)) continue; icon('duif', 'pigeon', ps.x, ps.y, ps.name, {}, 'Word een duif', { goal: { kind: 'play', id: 'duif', name: 'Duivenmodus', sub: ps.name, x: ps.x, y: ps.y }, todo: 'mg:duif' }, samenVan('minigame', 'duif')); }
   const play = (id, name, sub, x, y, todo) => ({ goal: { kind: 'play', id, name, sub, x, y }, todo });
   for (const hs of getHeliSpotsForRender()) { if (onbekend(hs.x, hs.y)) continue; icon('heli', 'heli', hs.x, hs.y, hs.name, {}, 'Ballonjacht met de heli', play('heli', 'Ballonjacht', hs.name, hs.x, hs.y, 'mg:heli'), samenVan('minigame', 'heli')); }
+  for (const bs of balloonSpotsForRender(world)) { if (onbekend(bs.x, bs.y)) continue; icon('heli', 'ballon', bs.x, bs.y, bs.name, {}, 'Stap in de mand en stijg op', { goal: { kind: 'place', id: 'ballon', name: 'Ballonvaart', sub: bs.name, x: bs.x, y: bs.y }, todo: 'mg:ballon' }); }
   // a heli run: its rings where they hang, the H to land on and the balloon
   const hm = getHeliRunMarks();
   if (hm) {

@@ -25,9 +25,44 @@ export function canEnterVehicle(v) {
   return !!v.parked || Math.abs(v.speed || 0) <= STILL_SPEED;
 }
 
+// Kwaliteitsronde 0.70 (S11b, #1478): hoeveel de kijkrichting telt tegen de afstand. De afwijking telt tot
+// een kwartslag (daarna kijk je er niet naar); een voertuig in je kijklijn wint daarmee van een voertuig
+// naast of achter je, ook als dat tot het hele bereik dichterbij staat.
+export const FACING_WEIGHT = 1;
+const FACING_SPAN = Math.PI / 2;
+
+// Hoek (0..PI) tussen een kijkrichting en de romp van het voertuig: 0 als de kijklijn de romp raakt
+// (ook bij een lange bus die je schuin ziet), anders de kleinste hoek naar een hoek van de romp.
+export function facingOffBody(v, x, y, angle) {
+  if (distToVehicleBody(v, x, y) <= 0.05) return 0;
+  const c = Math.cos(v.angle), s = Math.sin(v.angle);
+  let lo = Infinity, hi = -Infinity, near = Math.PI;
+  for (const [a, b] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) {
+    const cx = v.x + c * v.halfLen * a - s * v.halfWid * b, cy = v.y + s * v.halfLen * a + c * v.halfWid * b;
+    let d = Math.atan2(cy - y, cx - x) - angle;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    lo = Math.min(lo, d); hi = Math.max(hi, d); near = Math.min(near, Math.abs(d));
+  }
+  // van buiten de doos ziet de speler de romp onder minder dan PI; een spreiding van meer dan PI
+  // betekent dat de romp over de achterkant (-PI/PI) loopt en de kijklijn hem dus niet raakt
+  if (hi - lo <= Math.PI && lo <= 0 && hi >= 0) return 0;
+  return near;
+}
+
+// De kijkrichtingen van een speler: waar hij heen loopt (player.angle) en waar de camera kijkt (camYaw).
+export function lookAngles(player, world) {
+  const out = [];
+  if (player && Number.isFinite(player.angle)) out.push(player.angle);
+  if (world && Number.isFinite(world.camYaw)) out.push(world.camYaw);
+  return out;
+}
+
 // The free vehicle (no driver of any kind) whose body is nearest, within reach of its outline;
 // moving traffic gets a little extra slack, a moored boat is boarded from the quay.
-export function findEnterableVehicle(x, y, vehicles, reach = ENTER_REACH) {
+// facing (kwaliteitsronde 0.70, #1478): een hoek of een lijst kijkrichtingen. Dan wint het voertuig waar
+// de speler naar kijkt of naartoe loopt (afstand en kijkrichting samen), niet blind het dichtstbijzijnde.
+export function findEnterableVehicle(x, y, vehicles, reach = ENTER_REACH, facing = null) {
+  const angles = facing == null ? null : (Array.isArray(facing) ? facing : [facing]).filter(Number.isFinite);
   let best = null, bestScore = Infinity;
   for (const v of vehicles) {
     if (!canEnterVehicle(v)) continue;
@@ -35,8 +70,15 @@ export function findEnterableVehicle(x, y, vehicles, reach = ENTER_REACH) {
     if (Math.abs(v.x - x) > pad || Math.abs(v.y - y) > pad) continue;
     const r = (v.isBike || v.isScooter ? reach * 0.85 : v.isBoat ? reach + 1.2 : reach) + Math.min(1, Math.abs(v.speed) * 0.1);
     const d = distToVehicleBody(v, x, y);
-    if (d > r || d / r >= bestScore) continue;
-    bestScore = d / r;
+    if (d > r) continue;
+    let score = d / r;
+    if (angles && angles.length) {
+      let off = Math.PI;
+      for (const a of angles) off = Math.min(off, facingOffBody(v, x, y, a));
+      score += FACING_WEIGHT * Math.min(1, off / FACING_SPAN);
+    }
+    if (score >= bestScore) continue;
+    bestScore = score;
     best = v;
   }
   return best;

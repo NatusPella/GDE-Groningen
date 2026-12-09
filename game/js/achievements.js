@@ -136,6 +136,7 @@ export const ACHIEVEMENTS = [
   { id: 'umcg_heli', cat: 'verkennen', title: 'Traumaduif', desc: 'Land op het helidek van het UMCG', hidden: true },
   { id: 'ballonjacht', cat: 'verkennen', title: 'Ballonjacht', desc: 'Haal met de traumaheli een heteluchtballon in' },
   { id: 'ballonjacht_goud', cat: 'verkennen', title: 'Gouden rotor', desc: 'Haal goud bij de ballonjacht' },
+  { id: 'ballonvaart', cat: 'verkennen', title: 'Meevaren', desc: 'Maak een echte ballonvaart: opstijgen, een eind meedrijven en zacht landen' }, // #1478
   { id: 'eigen_vleugels', cat: 'verkennen', title: 'Eigen vleugels', desc: 'Stijg op met je eigen helikopter' },
   { id: 'helidak', cat: 'verkennen', title: 'Thuis op het dak', desc: 'Parkeer je heli op het helidek van jullie flat' },
   { id: 'weiland', cat: 'verkennen', title: 'Boer zoekt landing', desc: 'Land je heli in een weiland in De Ommelanden' },

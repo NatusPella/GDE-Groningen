@@ -6,6 +6,7 @@
 // deurtabel (vehicledoors.js truck) als de oude bakwagen, zodat lading (vrachtruimte.js), zitplekken (seating3d.js) en botsmaat gelijk blijven.
 // h is de gereedschapskist van models3d_vehicles.js (truckKit): bouwers voor geometrie, deuren, wielen en materialen.
 import { fillet, planExtrude, cyl, bar, mirror, handle, grille, taillight, ridge } from './vehicle_kit.js';
+import { REVERSE_LENS } from './vehicle_van.js';
 
 const RAIL_DARK = 0x2a2b2d;
 
@@ -69,7 +70,7 @@ function laadbak(B, D, c) {
     }
     B.box(-hl + 0.33, 0.62, s * 0.62, 0.42, 0.06, 0.06, dark);
     taillight(B, -hl - 0.006, 1.05, s * (hw - 0.14), 0.5, K, 0.2);
-    B.box(-hl - 0.016, 0.82, s * (hw - 0.14), 0.02, 0.07, 0.12, K.HEADLAMP, G.LAMP);
+    B.box(-hl - 0.016, 0.82, s * (hw - 0.14), 0.02, 0.07, 0.12, REVERSE_LENS, G.BODY); // achteruitrijlicht: een heldere lens in de romp, niet in de lampgroep (die gloeit in het donker mee met de koplampen; wit achter bij remmen, kwaliteitsronde 0.70 #1478)
     for (let i = 0; i < 3; i++) B.box(-hl + 0.059, 0.52, s * (0.2 + i * 0.35), 0.006, 0.08, 0.16, i % 2 ? 0xf2efe4 : 0xc8102e);
   }
   B.box(-hl + 0.12, 0.5, 0, 0.12, 0.13, W - 0.2, dark);

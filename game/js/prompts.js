@@ -2,13 +2,14 @@ import { icoon } from './icons.js';
 import { vehicleVerb } from './vehicleverb.js';
 import { toggleChoice } from './difficulty.js'; // #1169
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { getCamera } from './scene3d.js';
+import { getCamera, getScene } from './scene3d.js';
+import { updateEnterMarker } from './vehicle/entermarker.js';
 import { getGaragesForRender, garagePrompt } from './garages.js';
 import { getHorecaForRender, nearestHorecaSpot, horecaState } from './horeca.js';
 import { shopPrimaryPrompt, shopSecondaryPrompts } from './shops.js';
 import { homePrompt, homeSecondary, isInsideHome } from './home.js';
 import { vehicleDisplayLabel } from './vehiclenames.js';
-import { findEnterableVehicle, findBlockedVehicle, distToVehicleBody } from './vehicle.js';
+import { findEnterableVehicle, findBlockedVehicle, distToVehicleBody, lookAngles, facingOffBody, ENTER_REACH } from './vehicle.js';
 import { vehicleCanTakeFocus, vehicleWinsFocus } from './boardfocus.js';
 import { findRideableProp } from './rideprops.js';
 import { instapDeurRuim, deurNaam } from './vehicledoors.js';
@@ -200,6 +201,7 @@ export function updatePrompts(dt, world) {
     if ((hiddenT += dt) > 1.5) { admitted.clear(); rowGate = ROWS_DELAY; }
     primary = null;
     primaryClock.reset();
+    updateEnterMarker(null, null, 0);
     return;
   }
   hiddenT = 0;
@@ -311,7 +313,7 @@ function vehiclePrompt(world, p, v) {
   const learn = learning('enter');
   let sub = deurTxt ? `Bij de ${deurTxt}` : vehicleName(v);
   if (learn) sub = verb.steal ? 'Sleur de bestuurder eruit en rij weg' : 'Stap in en rij weg, niemand die het ziet';
-  return { id: 'veh-' + v.id + verb.label + deurTxt, ...a, key: 'E', label: verb.label, sub, deur: deurTxt, learn, ring: true, steal: !!verb.steal };
+  return { id: 'veh-' + v.id + verb.label + deurTxt, ...a, key: 'E', label: verb.label, sub, deur: deurTxt, learn, ring: true, steal: !!verb.steal, veh: v }; // veh: voor de markering op de grond (entermarker.js)
 }
 
 // 29-11: een voertuig vlak naast je dat niet kan (bezet, kapot) zegt het, in plaats van stilte. Een
@@ -325,9 +327,10 @@ function vehicleBlockedPrompt(p, world) {
 
 // Wint het voertuig van de andere E-acties (praten, oppakken, winkel)? Zie boardfocus.js.
 function vehicleFocusPrompt(world, p) {
-  const v = findEnterableVehicle(p.x, p.y, world.vehicles);
+  const look = lookAngles(p, world);
+  const v = findEnterableVehicle(p.x, p.y, p.sameLevel ? p.sameLevel(world.vehicles) : world.vehicles, ENTER_REACH, look);
   if (!v || !vehicleCanTakeFocus(v)) return null;
-  if (!vehicleWinsFocus(distToVehicleBody(v, p.x, p.y), angleOff(p, v.x, v.y))) return null;
+  if (!vehicleWinsFocus(distToVehicleBody(v, p.x, p.y), Math.min(Math.PI, ...look.map((k) => facingOffBody(v, p.x, p.y, k))))) return null; // zelfde regel als boardfocusrun.js
   const pr = findRideableProp(p.x, p.y);
   if (pr && pr.dist < distToVehicleBody(v, p.x, p.y)) return null;
   return vehiclePrompt(world, p, v);
@@ -429,7 +432,7 @@ function findPrimary(world) {
     used('kiss');
   }
   const facingC = kissable && angleOff(p, c.x, c.y) < (learning('kiss') ? 1.4 : 0.8);
-  const v = findEnterableVehicle(p.x, p.y, world.vehicles);
+  const v = findEnterableVehicle(p.x, p.y, p.sameLevel ? p.sameLevel(world.vehicles) : world.vehicles, ENTER_REACH, lookAngles(p, world)); // dezelfde keuze als E (player.js interact, #1478)
   const pr = findRideableProp(p.x, p.y);
   if (pr && (!v || pr.dist < distToVehicleBody(v, p.x, p.y))) {
     const scooter = pr.prop.kind === 'scooter';
@@ -607,6 +610,7 @@ function placeWp(slot, c, primary, hold = null) {
 let heldPrimary = null;
 let heldAt = 0;
 
+let markerAt = 0;
 function renderWorldPrompts(world, primary) {
   const now = performance.now();
   if (hoofdspeler(world).inVehicle) heldPrimary = null;
@@ -619,6 +623,10 @@ function renderWorldPrompts(world, primary) {
     if (primary) { wps[0].el.classList.remove('in'); wps[0].shown = false; }
   }
   placeWp(wps[0], primary, true, hold);
+  // #1478: welk voertuig E/Y pakt, als hoekhaken op de grond rond de romp
+  const mv = primary && primary.veh && !hoofdspeler(world).inVehicle && !primary.dim ? primary.veh : null;
+  updateEnterMarker(mv ? getScene() : null, mv, Math.min(0.1, (now - (markerAt || now)) / 1000));
+  markerAt = now;
   // only the nearest interaction: no place labels next to an E prompt
   const sec = primary ? [] : secondary;
   for (let i = 0; i < MAX_SECONDARY; i++) placeWp(wps[i + 1], sec[i] || null, false);
