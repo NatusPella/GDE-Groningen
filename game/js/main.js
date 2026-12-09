@@ -208,7 +208,7 @@ import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld } from './loadlogic.js';
 import { bootErrorText } from './loaderror.js';
-import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
+import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus, newGameDifficultyPlan } from './startscreen.js';
 import { towState } from './towtrailer.js'; // #1342: de aanhanger van 'Even pinnen' gaat naar de gasten
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
 import { initPigeonSpots, updatePigeonSpots, tryPigeonSpotInteract } from './pigeonspots.js';
@@ -774,7 +774,7 @@ function beginOnlineStartQuestion() {
       plan,
       settings: () => getSettings(),
       naam: () => openOnlineStart({ terug: true }),
-      keuze: (index) => openHoofdmenu({ index }),
+      keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
       toestemming: () => openToestemming(),
       sessie: (voorkeur) => new Promise((klaar) => openSamenKeuze({ voorkeur, onKies: (rol) => klaar(rol), onClose: () => klaar(null) })),
       samen: (rol) => requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true } : { rol: 'gast', gate: true, lijst: rol === 'lijst' }),

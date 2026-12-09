@@ -188,15 +188,41 @@ const next = () => new Promise((r) => setTimeout(r, 0));
 // --- de koppeling aan de start (startscreen.js) ---------------------------------------------------------------------------------
 {
   const ss = read('game/js/startscreen.js');
-  ok(/import \{ askNewGameDifficulty \} from '\.\/difficultyui\.js'/.test(ss) && /difficultyPlan\(\{ testmodus, vlag: FLAGS\.moeilijkheid \}\)/.test(ss), 'startscreen.js kent de kaart en het plan');
+  ok(/import \{ askNewGameDifficulty \} from '\.\/difficultyui\.js'/.test(ss) && /difficultyPlan\(\{ testmodus: [^,]+, vlag: FLAGS\.moeilijkheid \}\)/.test(ss) && /askNewGameDifficulty\(\{ plan: newGameDifficultyPlan\(\), fresh: true \}\)/.test(ss), 'startscreen.js kent de kaart en het plan');
   ok((ss.match(/await chooseDifficulty\(\)/g) || []).length === 2, 'beide nieuwe-spel-paden (boot en bootsave) vragen de moeilijkheid');
   const i = ss.indexOf('await chooseDifficulty(); // #1169: de moeilijkheid van dit nieuwe spel');
   ok(i > 0 && i < ss.indexOf('if (fresh) finishFreshStart(); else startNewSlot();'), 'de vraag komt voor de eerste save en voor het begin van het spel');
-  ok(/testmodus = !!\(AUTO \|\| FLAGS\.autoplay \|\| FLAGS\.menutest\)/.test(ss), 'dezelfde testvlaggen als de startkeuze');
+  ok(/testmodus: !!\(AUTO \|\| FLAGS\.autoplay \|\| FLAGS\.menutest\)/.test(ss), 'dezelfde testvlaggen als de startkeuze');
   const lc = read('game/js/launchchoice.js');
   ok(/askLaunchChoice/.test(lc), 'de keuzekaart Alleen of Samen blijft de eerste vraag (main.js), de moeilijkheid volgt in de start');
   const dt = read('desktop/devtools.js');
   ok(/GDE_MOEILIJKHEID === 'vraag' \? 'moeilijkheid=vraag' : isTestRun && 'moeilijkheid=standaard'/.test(dt), 'devtools.js: elke testrun speelt Standaard zonder kaart');
+}
+
+// --- taak 5b (#1484): de kaart al in het hoofdmenu, boven de levende stad ---------------------------------------------------------
+{
+  D.setActiveDifficulty({ level: 'standaard' });
+  let gevraagd = 0, opties = null;
+  const vraag = async (o) => { gevraagd++; opties = o; return { level: 'ontspannen', custom: {} }; };
+  const p = await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: vraag });
+  ok(gevraagd === 1 && p && p.level === 'ontspannen' && opties.overMenu === true, 'het hoofdmenu vraagt de kaart boven het menu (overMenu)');
+  ok(D.getDifficulty().level === 'standaard', 'de keuze in het menu verandert nog niets: een bestaande save blijft zoals hij is');
+  ok(await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: true, open: vraag }) !== null && gevraagd === 1 && D.getDifficulty().level === 'ontspannen', 'de boot neemt de keuze uit het menu over zonder de kaart nog eens te tonen');
+  ok(UI.takeMenuDifficulty() === null, 'de keuze wordt één keer gebruikt');
+  await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: true, open: vraag });
+  ok(gevraagd === 2, 'een volgend nieuw spel zonder menukeuze vraagt de kaart weer bij de boot');
+  ok(await UI.askDifficultyInMenu({ plan: C.difficultyPlan({ testmodus: true }), open: vraag }) === null && gevraagd === 2 && UI.takeMenuDifficulty() === null, 'een testrun vraagt in het menu niets');
+  await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: vraag });
+  ok(await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: false, hasSave: true, open: vraag }) === null && UI.takeMenuDifficulty() !== null, 'Doorgaan met een save gebruikt een menukeuze niet');
+  D.setActiveDifficulty({ level: 'standaard' });
+  const lc = read('game/js/launchchoiceui.js');
+  const nieuw = lc.slice(lc.indexOf("if (id === 'nieuw') {"), lc.indexOf("if (id === 'laden') {"));
+  ok(/kiesNiveau\(\)\.then\(/.test(nieuw) && nieuw.indexOf('kiesNiveau()') < nieuw.indexOf('startNewSlot()') && nieuw.indexOf("sluit('alleen')") > nieuw.indexOf('kiesNiveau()'), 'Nieuw spel in het hoofdmenu: eerst de kaart, dan de nieuwe plek en de start');
+  ok(/onNew: \(\) => kiesNiveau\(\)\.then\(/.test(lc), 'ook de lege plek onder Opgeslagen spellen vraagt de kaart in het menu');
+  ok(/if \(kiestNiveau \|\| isPauseMenuOpen\(\)/.test(lc), 'zolang de kaart open is doet het menu zelf niets met de toetsen');
+  ok(/openHoofdmenu\(\{ index, moeilijkheid: newGameDifficultyPlan\(\) \}\)/.test(read('game/js/main.js')), 'main.js geeft het hoofdmenu hetzelfde plan als de boot');
+  const css = read('game/js/onlineconsent.css');
+  ok(/#online-start\.dk-over-menu \{[^}]*transparent/.test(css) && /#online-start\.dk-over-menu\) #online-start\.sp-hm \.sp-hm-wrap \{ visibility: hidden; \}/.test(css), 'boven het menu een lichte sluier over de stad; het menupaneel wijkt');
 }
 
 // --- #1227: meters per niveau op de kaart (tijd, politie, verkeer) ---

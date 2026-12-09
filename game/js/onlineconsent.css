@@ -108,6 +108,10 @@ html.reduce-motion .sk-keuze { transition: none; }
 /* Moeilijkheid (#1169): de kaart "Hoe pittig moet het zijn?" gebruikt de keuzeknoppen hierboven (drie naast elkaar), met de toets in de knop
    (.sk-toets), en een tweede weergave met een lijst opties. Alleen tokens; tekst nooit onder 13 px; dezelfde focusring; geen beweging als die beperkt is. */
 .dk-knoppen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Taak 5b (#1484): de kaart direct na Nieuw spel, boven het hoofdmenu: de levende stad blijft erachter zichtbaar (een lichte sluier), het
+   menupaneel wijkt zolang de kaart open is. Eerder kwam de kaart pas na de keuze, boven het vlakke laadscherm. */
+#online-start.dk-over-menu { background: color-mix(in srgb, var(--ds-c-ink-inkt) 34%, transparent); place-items: center; padding: 24px; }
+body:has(#online-start.dk-over-menu) #online-start.sp-hm .sp-hm-wrap { visibility: hidden; }
 .dk-keuze { min-height: 150px; padding-inline: 16px; }
 .dk-keuze .sk-label { font-size: 30px; padding-right: 34px; }
 .dk-keuze .sk-uitleg { font-size: 16px; }
