@@ -17,7 +17,7 @@ import { dayForSavedStep } from './calendar.js';
 import { legacyToWorld, legacyAngleToWorld } from './rdnew.js';
 
 export const SAVE_VERSION = 11;
-export const SETTINGS_VERSION = 12;
+export const SETTINGS_VERSION = 13;
 
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 
@@ -230,6 +230,9 @@ const SETTINGS_MIGRATIONS = {
     if (oudeHoog) s.drawDistance = 'normaal';
     return s;
   },
+  // 13: shift+klik-verplaatsen op de kaart staat standaard uit (S7, #1479). Tot v12 stond het standaard aan en schreef elk bestand
+  // true weg, ook zonder keuze van de speler; dat gaat mee naar de nieuwe standaard. Wie het wil, zet het aan onder Toegankelijkheid.
+  12(s) { if (s.mapShiftTeleport === true) s.mapShiftTeleport = false; return s; },
 };
 
 // Settings files before v2 had no `v`.
