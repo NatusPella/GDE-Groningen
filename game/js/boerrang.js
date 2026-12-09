@@ -29,7 +29,7 @@ export const EIS_ERF = { weidehof: 4, kleiplaats: 5, wierdehoeve: 5 };
 export const RANG_OPENT = {
   1: 'De hoeve, de Wierdetrekker en de gewone werktuigen.',
   2: 'Je eerste eigen akker: kleine percelen kopen of huren, de spuit en de maaier.',
-  3: 'Je eerste eigen grote machine: de Kleibijter, de balenpers en de laadmachine, en meer percelen.',
+  3: 'Je eerste eigen grote machine: de Kleibijter en de laadmachine, en meer percelen.',   // geen balenpers: die doet in de wereld nog niets (landbouwaudit 09-12)
   4: 'Je werkt voor de buren: de maaidorser, grotere percelen en het weidehof.',
   5: 'Grond in het Hogeland en de Veenkoloniën: de Leekster akker en de grote erven.',
   6: 'De Bietencampagne: het hele jaar bietencontracten voor de hele provincie.',
