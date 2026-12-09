@@ -916,7 +916,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 
 **S2 en S2b, samen boeren (#1476)**
 - Een gast laadt, lost, tankt en maakt los met E in een machine van de host (`gastMachineGebruik`).
-- Loonwerk per strook van 20 cellen; groepsbonus voor wie de laatste 300 s meewerkte; afleverloon 6% met de groepsbonus.
+- Loonwerk per strook (een rij van het veld); groepsbonus voor wie de laatste 300 s meewerkte; afleverloon 6% met de groepsbonus.
 - EXTRA-tags 14 (werktuigen) en 15 (rigs).
 - Kudde: E voor iedereen, de ervaring naar wie de klus deed.
 - Een gast tikt de activityhub-kinds met `gastTick` (`tickActivityKindsGast`, gasttak van `main.js`); daarvoor tekende een gast de boerderij van de host nooit. Bij het erf van de host komt een gast met B (bij de groep), niet via de kaart.
