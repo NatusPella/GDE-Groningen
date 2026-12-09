@@ -25,7 +25,7 @@ import { aandachtRegels, zonderSpreker } from './spelstatus.js';
 import { dsButtonKey } from './dsbutton.js';
 import { openerNaam } from './coopplayers.js';
 import { gameProgress } from './progresslive.js';
-import { progressPartText } from './progress.js';
+import { progressPartText, splitProgress } from './progress.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { buildCareerOverview, careerOverviewHtml, careerOverviewClick, setCareerHubProfile, CAREER_OVERVIEW_CSS } from './career_hub.js';
 import { loadCareerChoiceProfile } from './career_choice_save.js';
@@ -306,8 +306,11 @@ function voortgangBlokHtml(extra) {
   let blok = '';
   if (info && info.parts.length) {
     const regel = (p) => (p.id === 'kaart' ? (p.done > 0 ? `${p.pct}%` : 'nog niets') : progressPartText({ ...p, pct: 0 }).replace(/ · 0%$/, ''));
-    blok = `<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3><div class="sp-voortgang__pct"><b>${info.pct}%</b><span>van het spel</span></div>` +
-      `<span class="m-bar on"><i style="width:${info.pct}%"></i></span><dl class="sp-regels">${info.parts.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(regel(p))}</dd>`).join('')}</dl></section>`;
+    // S12: twee balken, want het verhaal hoort bij dit spel en de rest bij dit apparaat (eerst één "x% van het spel" dat die twee mengde)
+    const { verhaal, rest } = splitProgress(info);
+    const balk = (pct, wat) => `<div class="sp-voortgang__pct"><b>${pct}%</b><span>${wat}</span></div><span class="m-bar on"><i style="width:${pct}%"></i></span>`;
+    blok = `<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3>${verhaal ? balk(verhaal.pct, 'van het verhaal (dit spel)') : ''}${rest ? balk(rest.pct, 'van de rest (op dit apparaat)') : ''}` +
+      `<dl class="sp-regels">${info.parts.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(regel(p))}</dd>`).join('')}</dl></section>`;
   } else blok = '<section class="sp-voortgang"><h3 class="ds-z-tussenkop">Voortgang</h3><p class="sp-hulp">Je voortgang verschijnt zodra het spel geladen is.</p></section>';
   const ach = nearlyThere().slice(0, 2);
   const bijna = ach.length
