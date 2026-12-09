@@ -540,6 +540,8 @@ Object.assign(SPECS, SPECS_AKTE2);
 // --- M06 Het museum: the quay at night, the plan, a held hand -------------------------------------
 {
   SPECS['M06.intro'] = {
+    // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+    coverage: 'ots',
     cast: {},
     props: { radio: { kind: 'radio', at: [-2.4, -2.6, 0.5], face: 40 }, escapade: { kind: 'auto', at: [-4.4, -4.8, 0], face: 80 } },
     open: [{ prop: 'radio', bob: 0.01 }, { actor: 'tammo', anim: 'look' }, { actor: 'tessa', anim: 'idle' }],
@@ -834,7 +836,7 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
     let dt = shot.dt || 0;
     delete shot.dt;
     // #1146 (R-12): the establishing shot lasts at least 0.9 s: the first frame of the coverage never starts earlier (no flicker)
-    if (i === 0 && l.at + dt > 0.05 && l.at + dt < 0.9) dt = Math.round((0.9 - l.at) * 100) / 100;
+    if (i === 0 && l.at + dt > 0.05 && l.at + dt < 1.25) dt = Math.round((1.25 - l.at) * 100) / 100;
     const t = tspec(i, dt);
     shots.push({ t, ...shot });
     lastT = l.at + dt; lastSpeaker = me; lastIdx = i;
@@ -874,7 +876,7 @@ export function missionScene(key, lines, { looks = {}, spec: given = null } = {}
   if (wend && !spec.manual && !spec.noEnd && lastLine.dur > 1.6) {
     // the closing frame comes at least a second (spec.closeGap: 1.25 keeps the shot before it above the 1.2 s of CS-C14) after the shot before it (#1146: no flicker on the last line)
     const prevAt = shots.reduce((m, q) => Math.max(m, typeof q.t === 'number' ? q.t : (m2 => (m2 && lines[+m2[1]] ? lines[+m2[1]].at + (m2[2] ? +m2[2] : 0) : 0))(/^L([0-9]+)([+-][0-9.]+)?$/.exec(q.t))), 0);
-    shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + (spec.closeGap ?? 1.0) - lastLine.at) * 100) / 100)), ...wend });
+    shots.push({ t: tspec(lines.length - 1, Math.max(1.0, lastLine.dur - 1.4, Math.round((prevAt + (spec.closeGap ?? 1.25) - lastLine.at) * 100) / 100)), ...wend });
   }
   if (spec.cuts && spec.cuts.length) { const tn = (t) => { if (typeof t === 'number') return t; const m = /^L(\d+)([+-][\d.]+)?$/.exec(t); return m && lines[+m[1]] ? lines[+m[1]].at + (m[2] ? +m[2] : 0) : 0; }; shots.sort((x, y) => tn(x.t) - tn(y.t)); for (let i = shots.length - 1; i > 0; i--) if (tn(shots[i].t) - tn(shots[i - 1].t) < 0.05) shots.splice(i - 1, 1); }
   splitLongShots(shots, lines, endT, (i, near) => {

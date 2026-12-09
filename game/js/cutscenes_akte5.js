@@ -49,6 +49,8 @@ S.F1 = {
 
 // --- F2 De eerste bak: de wagen op blokken in de loods, Tammo eronder, Tessa bij de friteuse ---
 S.F2 = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots', otsSide: -0.55,
   // as-sprongen hersteld (180-gradenregel): deze shots vervangen de gegenereerde (missionScene, spec.shotFix)
   shotFix: [
     { t: 'L2', shot: 'dolly', from: [4.1, 1.46, 1.5], to: [4.26, 0.19, 1.55], look: 'speaker', fov: 34 },

@@ -208,6 +208,8 @@ export const SPECS_AKTE2 = {};
   };
 
   SPECS_AKTE2['M09.outro'] = {
+    // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+    coverage: 'ots',
     cast: {
       geesje: { key: 'geesje', at: [2.8, 0.6], face: 185, anim: 'idle', gest: ['talk', 'hips', 'point', 'shrug'] },
       durk: { key: 'durk', at: [16, 7.5], face: 200, anim: 'walk', gest: ['talk', 'shrug', 'hips'] },
@@ -375,6 +377,8 @@ SPECS_AKTE2['M11.3'] = {
 // --- #742: de nacht op de zandplaat (M11.5 de Melkweg, M11.6 de lange blik) ----------------------
 // De camera blijft laag, zodat de sterrenhemel boven de twee staat; geen generieke deckCam-drift meer.
 SPECS_AKTE2['M11.5'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: { klaas: { key: 'klaas', at: [3.2, 0.8], face: 185, anim: 'idle', gest: ['talk', 'point', 'hips'] } },
   props: {},
   open: [{ actor: 'tessa', face: 'actor:klaas' }, { actor: 'tammo', face: 'actor:klaas' }, { t: 0.2, actor: 'tessa', walk: [[1.0, -0.5]], speed: 0.7 }],
