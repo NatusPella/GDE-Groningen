@@ -753,8 +753,9 @@ function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
     else if (e.type === 'klaar') {
       const f = WT.fractieWerk(werkS);
       const uit = rondAf(w, taak, f, { vrij: true });
-      // een gast die meewerkt krijgt zijn deel: wat de loonwerker voor deze klus zou vragen, volgens het deel dat gasten van een verdienste krijgen (samen spelen)
-      if (gast && w.coopDeel) w.coopDeel(M.loonwerkKosten(taak, PC.perceelDef(id).ha), loopbaanDeel('landbouw', M.loonwerkKosten(taak, PC.perceelDef(id).ha), 8));
+      // een gast die meewerkt krijgt zijn deel: wat de loonwerker voor deze klus zou vragen (samen spelen). Alleen de gast die reed:
+      // zonder slots betaalde coopDeel elke verbonden gast uit, ook wie elders rondliep.
+      if (gast && w.coopDeel) w.coopDeel(M.loonwerkKosten(taak, PC.perceelDef(id).ha), { ...loopbaanDeel('landbouw', M.loonwerkKosten(taak, PC.perceelDef(id).ha), 8), slots: [v.coopBestuurder] });
       S.werk = null;
       bericht(w, (WERK_TEKST[taak] || (() => 'Klaar.'))(f, uit), 6);
       boerderijHudKlaar(taak, f, uit);
