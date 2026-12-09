@@ -5,7 +5,7 @@ import { moneyLabel, moneyNeedsUpdate, weaponAmmoText } from '../game/js/hudmone
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 
-ok(/^€ /.test(moneyLabel(1234)) && /1[.,]234/.test(moneyLabel(1234)), 'geld met duizendtal-scheiding', moneyLabel(1234));
+ok(/^€\d/.test(moneyLabel(1234)) && /1[.,]234/.test(moneyLabel(1234)), 'geld met duizendtal-scheiding', moneyLabel(1234));
 ok(!moneyNeedsUpdate(500, 500) && moneyNeedsUpdate(501, 500), 'alleen bij een ander afgerond bedrag');
 // 300 frames met hetzelfde bedrag: één format, daarna niets
 let last = null, formats = 0;
