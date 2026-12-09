@@ -350,5 +350,17 @@ t('het spelerbeeld van een gast: inVehicle uit inVeh, methoden gebonden en maar 
   assert.equal(WW.spelerBeeld(null), null);
 });
 
+t('kwaliteitsronde 0.70: een gast is geen helper van zijn eigen baan (anders kreeg hij alleen twee bezorgadressen)', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  let cw = null;
+  const BEZORG = { ...NEPBAAN, id: 'bezorger', name: 'Hap & Rap', start: (c) => { cw = c.world; return true; } };
+  assert.equal(S.startSideJobVoorTest(BEZORG, 1), true, 'de gast start zijn eigen bezorgbaan');
+  s.step(0.5);
+  const rauw = s.hw.coopBijbaanHelpers(1);
+  assert.ok(rauw.some((h) => h.slot === 1), 'het register noemt de gast zelf (hij doet mee aan zijn baan)');
+  assert.deepEqual(cw.coopHelpers(), [], 'maar zijn baan ziet geen helper: hij bezorgt alleen');
+  assert.equal(S.quitSideJob(1), true);
+});
+
 console.log(`sidejobcontext_test: ${n} tests ok`);
 
