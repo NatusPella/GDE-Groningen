@@ -97,8 +97,10 @@ export function aiIntentie(m, p, dt) {
       }
       return it;
     }
-    // een tegenstander in de buurt dekken: tussen hem en het eigen doel
-    return naar(p, spot.x, spot.y, { sprint: dist(p, spot) > 6 });
+    // de lijn dichthouden: een verdediger die tussen de bal en het eigen doel staat schuift naar de lijn van de drager naar het doel (kwaliteitsronde 0.70, S5:
+    // verdedigers bleven op hun vormingsplek staan, dus een vorming met meer verdedigers hield geen schot tegen en verloor van elke aanvallende vorming)
+    const d = dekPlek(p, spot, drager);
+    return naar(p, d.x, d.y, { sprint: dist(p, d) > 6 });
   }
   if (!drager) { // een losse bal: de dichtstbijzijnde van het team gaat erop af
     if (rang === 0 || (rang === 1 && dist(p, bal) < 5) || (rang === 2 && PITCH.L > 60 && dist(p, bal) < 8)) {
@@ -109,6 +111,19 @@ export function aiIntentie(m, p, dt) {
   }
   // een teamgenoot heeft de bal: een vrije plek zoeken, aanvallers vooruit
   return naar(p, spot.x, spot.y, { sprint: dist(p, spot) > 7 });
+}
+
+// Waar een verdediger (en op een groot veld een middenvelder) staat als de tegenstander de bal heeft: zijn vormingsplek, een stuk naar de lijn van de drager naar het
+// midden van het eigen doel geschoven als hij tussen die twee staat. DEKKING.mee is het deel van de weg naar die lijn.
+export const DEKKING = { mee: 0.55, rollen: ['verdediger', 'middenvelder'] };
+export function dekPlek(p, spot, drager) {
+  if (!drager || !DEKKING.rollen.includes(p.rol)) return spot;
+  const gy = ownGoalY(p.team), dy = gy - drager.y;
+  if (Math.abs(dy) < 1) return spot;
+  const t = (spot.y - drager.y) / dy;
+  if (t <= 0.05 || t >= 1) return spot;      // niet tussen de drager en het doel: gewoon de plek
+  const lijnX = drager.x * (1 - t);           // het doel ligt op x = 0
+  return { x: spot.x + (lijnX - spot.x) * DEKKING.mee, y: spot.y };
 }
 
 // De bal aan de voet: schieten, overspelen of doorlopen.
@@ -136,13 +151,14 @@ function dragerIntentie(m, p, lv) {
   let it = null;
   if (p.besluitT <= 0) {
     p.besluitT = lv.reactie * (0.6 + m.rng() * 0.7);
-    // schieten: dichtbij genoeg en met het gezicht naar het doel
+    // schieten: dichtbij genoeg, met het gezicht naar het doel, en alleen een kans die iets waard is (kwaliteitsronde 0.70, S5: er gingen 42 schoten per
+    // wedstrijd van 2 x 90 s af, een bal per paar seconden in de zestien). Nu schiet de drager pas als de lijn naar zijn hoek vrij is of hij er vlak voor
+    // staat; anders speelt hij over of loopt door. De kans geldt per besluit (elke paar tienden van een seconde), dus hij is klein (schotKans).
     if (voor && dgoal < PITCH.L * (PITCH.L > 60 ? 0.24 : 0.32) && Math.abs(p.x) < PITCH.B * 0.33) {
-      const chance = 0.45 + (druk < 2 ? 0.3 : 0) + (dgoal < PITCH.L * 0.15 ? 0.25 : 0);
-      if (m.rng() < chance * Math.min(1.2, lv.durf)) {
-        const keeper = m.spelers.find((q) => q.team !== p.team && q.rol === 'keeper');
-        const kant = keeper ? (keeper.x > 0.4 ? -1 : keeper.x < -0.4 ? 1 : (m.rng() < 0.5 ? -1 : 1)) : 1;
-        const ax = kant * (PITCH.DOEL_B / 2) * (0.5 + 0.35 * m.rng());
+      const keeper = m.spelers.find((q) => q.team !== p.team && q.rol === 'keeper');
+      const kant = keeper ? (keeper.x > 0.4 ? -1 : keeper.x < -0.4 ? 1 : (m.rng() < 0.5 ? -1 : 1)) : 1;
+      const ax = kant * (PITCH.DOEL_B / 2) * (SCHOT.hoek + SCHOT.hoekSpreiding * m.rng());
+      if (m.rng() < schotKans(m, p, { x: ax, y: gy }, dgoal, druk) * Math.min(1.2, lv.durf)) {
         const dx = ax - p.x, dy = gy - p.y, l = Math.hypot(dx, dy) || 1;
         return { ...NIETS, kick: { soort: 'schot', kracht: 0.78 + 0.22 * m.rng(), dx: dx / l, dy: dy / l, doel: -1 } };
       }
@@ -161,6 +177,24 @@ function dragerIntentie(m, p, lv) {
   if (opp && od < 4.2 && (opp.y - p.y) * dir > -0.5) tx = p.x + (p.x >= opp.x ? 1 : -1) * 4;
   it = naar(p, kl(tx, -(PITCH.B / 2) + 1.5, (PITCH.B / 2) - 1.5), ty, { sprint: p.stamina > 0.35 && (!opp || od > 1.5), stop: 0.2 });
   return it;
+}
+
+// Hoe goed is een schot van p naar het punt `doel` (kans per besluit, 0..1): dichtbij en een vrije lijn langs de veldspelers (de keeper telt niet mee: die staat
+// altijd op de lijn) maken het een kans; een dichte lijn van ver is bijna nooit een schot. Puur; de getallen staan in SCHOT (scripts/voetbal_wedstrijdbalans_test.mjs).
+export const SCHOT = { dichtbij: 0.15, basisDicht: 0.14, basisVer: -0.03, vrij: 0.1, half: 0, dicht: -0.1, druk: 0.04, hoek: 0.5, hoekSpreiding: 0.35 };
+export function schotKans(m, p, doel, dgoal, druk) {
+  const vx = doel.x - p.x, vy = doel.y - p.y, l2 = vx * vx + vy * vy || 1;
+  let lijn = 99;
+  for (const o of m.spelers) {
+    if (o.team === p.team || o.rol === 'keeper' || o.rood) continue;
+    const t = kl(((o.x - p.x) * vx + (o.y - p.y) * vy) / l2, 0, 1);
+    const d = Math.hypot(p.x + vx * t - o.x, p.y + vy * t - o.y);
+    if (d < lijn) lijn = d;
+  }
+  let k = dgoal < PITCH.L * SCHOT.dichtbij ? SCHOT.basisDicht : SCHOT.basisVer;
+  k += lijn > 1.6 ? SCHOT.vrij : lijn > 0.9 ? SCHOT.half : SCHOT.dicht;
+  if (druk < 2) k += SCHOT.druk; // onder druk liever nu dan de bal kwijt
+  return kl(k, 0, 1);
 }
 
 function kopieer(p, q, lang) {
