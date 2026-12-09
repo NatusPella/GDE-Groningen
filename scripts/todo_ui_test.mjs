@@ -81,5 +81,16 @@ t('#907: Activiteiten begint met een kop en houdt de tellingen bij elkaar', () =
   assert.match(css, /#pause-menu \.td-passport-row/);
 });
 
+// audit menu-meta 09-12: de minigames bewaren hun record per stand (difficultyRecordKey); Te doen leest dezelfde sleutel
+t('Te doen leest minigamerecords per moeilijkheidsstand', () => {
+  const td = lees('todo.js');
+  assert.match(td, /const standRec = \(id\) => getChallengeRecord\(difficultyRecordKey\(stand, id\)\)/, 'één helper met de sleutel per stand');
+  for (const id of ['carbid', 'botsauto']) assert.ok(td.includes(`standRec('${id}')`), `${id} leest per stand`);
+  assert.match(td, /const r = standRec\(recId\)/, 'de mg()-rijen lezen per stand');
+  assert.match(td, /LES_IDS\.map\(\(id\) => standRec\('vlieg-' \+ id\)\)/, 'de vliegschool leest per stand');
+  // wie zijn record zonder stand bewaart, blijft de kale sleutel lezen
+  for (const f of ['padel.js', 'helirun.js']) assert.ok(!/difficultyRecordKey/.test(lees(f).match(/recordChallengeResult\([^;]*/)[0]), `${f} bewaart zonder stand`);
+});
+
 if (process.exitCode) console.log(`todo_ui_test: ${n} tests, mislukt`);
 else console.log(`todo_ui_test: ${n}/${n} ok`);

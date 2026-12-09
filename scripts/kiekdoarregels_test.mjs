@@ -76,6 +76,8 @@ ok(kies(P(), P(), 1000) === null, 'zonder verandering geen kop');
   ok(kies(P(), P({ kills: 1 }), 1041, { lastToastAt: 950 }) !== null, 'na de algemene cooldown wel');
   ok(kies(P(), P({ kills: 1 }), 1000, { random: () => 0.9 }) === null, 'de kans gooit niet elke gebeurtenis in de krant');
   ok(kies(P(), P({ kills: 1 }), 1000, { lastKindAt: { kill: 900 } }) === null, 'dezelfde soort wacht vijf minuten');
+  const naWacht = kies(P(), P({ wanted: 1, heistsDone: 1 }), 1000, { lastKindAt: { wanted: 900 }, random: () => 0 });
+  ok(naWacht && naWacht.kind === 'heist', 'een wachtende soort blokkeert een andere gebeurtenis niet', JSON.stringify(naWacht));
 }
 
 // bestaande soorten houden hun opname; nieuwe hebben er geen

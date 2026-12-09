@@ -99,7 +99,8 @@ export function kiesKiekdoar(prev, cur, tijd, { lastToastAt = -Infinity, lastKin
   if (tijd - lastToastAt < COOLDOWN) return null;
   for (const kind of ORDER) {
     if (!CHANGED[kind](prev, cur)) continue;
-    if (tijd - (lastKindAt[kind] ?? -Infinity) < SAME_KIND_COOLDOWN) return null;
+    // een soort die nog wacht, blokkeert de rest niet: een overval tijdens een nieuwe ster komt wel in de krant
+    if (tijd - (lastKindAt[kind] ?? -Infinity) < SAME_KIND_COOLDOWN) continue;
     if (random() > CHANCE) return null;
     const regel = KIEKDOAR[kind];
     const i = Math.min(regel.headlines.length - 1, Math.floor(random() * regel.headlines.length));

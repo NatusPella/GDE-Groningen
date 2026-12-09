@@ -1,6 +1,6 @@
-// #800 (voorstel, nog niet aangesloten): één bron voor drie moeilijkheidsstanden.
-// Puur; de integratie in missies/activiteiten en de opslag volgen later. De
-// standaardstand is exact het huidige gedrag, zodat aansluiten niets verandert.
+// #800/#1169: één bron voor de drie moeilijkheidsstanden, per save bewaard (savegame.js), te kiezen bij
+// een nieuw spel (startscreen.js) en in Instellingen > Moeilijkheid. Missies, activiteiten, politie,
+// verkeer en schade lezen hun factor hier. De standaardstand is exact het gedrag van vóór dit systeem.
 import { assistFactors } from './assist.js';
 
 export const DIFFICULTY_MODES = ['ontspannen', 'standaard', 'uitdagend'];

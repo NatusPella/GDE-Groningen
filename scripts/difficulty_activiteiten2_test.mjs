@@ -114,5 +114,18 @@ t('records blijven per stand gescheiden en standaard houdt de bestaande sleutels
   }
 });
 
+{
+  const D = await import('../game/js/difficulty.js');
+  t('Standaard met de eigen instelling Medailles: Ruimer toont de ruimere eisen; plaatsen blijven gelijk', () => {
+    D.setActiveDifficulty({ level: 'standaard', custom: { targetFactor: 1.25 } });
+    try {
+      assert.deepEqual(medailleTeksten('kermis', 'standaard'), MEDAILLE_KERMIS_RUIM());
+      assert.deepEqual(medailleTeksten('kartbaan', 'standaard'), ['derde', 'tweede', 'eerste']);
+    } finally { D.setActiveDifficulty({ level: 'standaard', custom: {} }); }
+    assert.deepEqual(medailleTeksten('kermis', 'standaard'), ['60 punten', '110 punten', '160 punten']);
+  });
+  function MEDAILLE_KERMIS_RUIM() { return [60, 110, 160].map((v) => `${Math.round(scaleTarget(v, 'standaard', false)).toLocaleString('nl-NL')} punten`); }
+}
+
 console.log(bad ? `difficulty_activiteiten2_test: ${n - bad}/${n} ok` : `difficulty_activiteiten2_test: ${n}/${n} ok`);
 process.exitCode = bad ? 1 : 0;
