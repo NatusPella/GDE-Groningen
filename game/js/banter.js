@@ -10,7 +10,7 @@ import { setDualText } from './subtitles.js';
 import { createSubtitle } from './subtitleui.js';
 import { paintSpeaker } from './speakers.js';
 import { REACTIONS, SPEAKERS, BANTER } from './banterlines.js';
-import { STEPS, missionIndexOf } from './storyarc.js';
+import { STEPS, STEP_ALIAS, missionIndexOf } from './storyarc.js';
 import { currentStep, getStorySave } from './storyquery.js';
 import { isMissionActive, isMissionCompleted } from './missionquery.js';
 import { getSideJobList } from './sidejobs.js';
@@ -125,8 +125,10 @@ function inStoryOrder(code) {
 }
 
 function gateOk(ex) {
-  if (!list(ex.needs).every((id) => st.done.has(id))) return false;
-  if (list(ex.until).some((id) => st.done.has(id))) return false;
+  // een oude H-code uit banterlines.js telt via zijn stap in het huidige verhaal (storyarc_nieuw.js STEP_ALIAS); anders werd 'until' nooit waar
+  const isDone = (id) => st.done.has(id) || (STEP_ALIAS[id] != null && st.done.has(STEP_ALIAS[id]));
+  if (!list(ex.needs).every(isDone)) return false;
+  if (list(ex.until).some(isDone)) return false;
   if (ex.arc) {
     const m = /^after:(H\d+):/.exec(ex.trigger);
     if (m && !inStoryOrder(m[1])) return false;
