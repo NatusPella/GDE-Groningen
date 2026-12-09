@@ -1502,6 +1502,14 @@ function spawnMissionBoat(def, map) {
 
 // the dev cheat starts a lazyStart mission without road data (the tiles may not stream in headless)
 let forceStart = false;
+// F3c (#1485): de eigen klok van een stap (goto + limit: de noordwal van M20, de poort van M30, de bruggen van M17) volgt de
+// moeilijkheid en de hulp zoals de klok van de hele missie: Ontspannen geeft 35% meer tijd, Uitdagend 15% minder, de verhaalmodus geen klok.
+export function stageLimit(st) {
+  if (!st || !(st.limit > 0)) return Infinity;
+  if (storyModeOn()) return Infinity;
+  return scaleTimeLimit(assistTime(st.limit), cleanDifficulty(getSettings().difficulty));
+}
+
 function startMission(world, def) {
   removeLeftover(world);
   // S8c (#1484): een gesprek van daarvoor (de wandelscène van de verhuizing, h1x-flat) liep door in de stunt van M01 ("De mosterd is van
@@ -2481,7 +2489,7 @@ function stageProgressBase(world, def) {
   }
   if (st.kind === 'boatchase' && S.boat) return S.hold > 0 ? `${st.label} · aan boord ${Math.min(100, Math.round(S.hold / (st.boardTime || 2.5) * 100))}%` : `${st.label} · ${Math.round(afstandMeespeler(world, S.boat.v.x, S.boat.v.y))} m`;
   if (st.light && chainState().light) return `${st.label} · gezien ${Math.round(chainState().light.exposure * 100)}%${Number.isFinite(chainState().timeLeft) ? ` · het water komt over ${fmtTime(chainState().timeLeft)}` : ''}`;
-  if (st.kind === 'goto' && st.limit) return `${st.label} · ${fmtTime(st.limit - S.t)}`;
+  if (st.kind === 'goto' && st.limit) return `${st.label} · ${fmtTime(stageLimit(st) - S.t)}`;
   if (st.kind === 'train' && fjordTrainState()) {
     const ft = fjordTrainState();
     return `${st.label} · trein nog ${Math.max(0, Math.round(ft.cross.s - ft.t.c - ft.t.halfLen))} m`;
@@ -3482,7 +3490,7 @@ function updateStages(dt, world, def) {
     case 'goto': {
       if (!S.target) { nextStage(world, def); break; }
       if (st.pursuer && updatePursuer(dt, world, def, st, S)) break;
-      if (st.limit && S.t > st.limit) { fail(world, def, st.late || 'te laat'); break; }
+      if (st.limit && S.t > stageLimit(st)) { fail(world, def, st.late || 'te laat'); break; }
       const gr = st.radius || STAGE_RADIUS;
       const g = doelStand(world, S.target, gr, st.mode, modeOk, st.iedereen), q = g.actor; // een meespeler in het doel is genoeg (met st.iedereen: allemaal)
       if (st.mud && dist(q.x, q.y, S.target.x, S.target.y) < gr * 2) sinkInMud(world, dt, 1.2);
