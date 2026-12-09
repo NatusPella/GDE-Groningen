@@ -40,6 +40,8 @@ S['story-opening-keuken'] = {
   cues: [
     // Tammo comes in from the hall with two coffees (the door is already in the scene's own fx)
     { t: 'L2-3.2', id: 'stap:binnen', n: 4, every: 0.5, at: [1.2, 1.2] },
+    // the two cups go down on the table: the cup clink the game plays at a café table (horeca.js, horeca_hap; #1327)
+    { t: 'L2-1.0', id: 'fx:horeca_hap', at: [0.4, 0.6] },
     // the phone on the table buzzes (the kit only shakes it): the buzz of a message coming in (sfx/ui.js)
     { t: 'L20+1.0', id: 'sfx:phone_vibrate', at: [-0.5, 0.2] },
     // "Kom. Werk.": both get up and walk out
@@ -117,6 +119,9 @@ S['story-M03.intro'] = {
   amb: 'binnen:kantoor',
   cues: [
     { on: 'Vierentwintig mensen', dt: 0.3, id: 'stap:binnen', n: 3, every: 0.5, at: [1.4, 1.2] },
+    // the number screen moves on (loket3d.js frame: at 2.5, 5 and 8 s): the ding the game plays when the wait in this queue is over
+    // (missions.js hold stage of M03, wacht_klaar; #1327)
+    { t: 2.5, id: 'fx:wacht_klaar' }, { t: 5, id: 'fx:wacht_klaar' }, { t: 8, id: 'fx:wacht_klaar' },
   ],
 };
 S['story-M03.outro'] = {
@@ -131,6 +136,8 @@ S['story-M03.2'] = {
   cues: [
     // Jelle counts cash out of a klomp
     { on: 0, dt: 0.6, id: 'sfx:shop_sell_bills', at: [2.6, 0.7] },
+    // the number screen jumps (the same set, loket3d.js frame): the queue's ding (wacht_klaar, #1327)
+    { t: 2.5, id: 'fx:wacht_klaar' }, { t: 5, id: 'fx:wacht_klaar' },
     // he walks out of the hall and mutters in the doorway
     { on: 'Dat noemen wij', dt: 1.2, id: 'stap:binnen', n: 8, every: 0.6, at: [0, 2.3] },
     { on: 'Foar mem', dt: -0.4, id: 'sfx:door_interior_open', at: [-4.5, 0.8] },
@@ -470,12 +477,9 @@ export const GATEN = [
   { scene: 'story-h2-scooters', wat: 'Sander rijdt weg op een scooter (geen scooterpassage in de sfx; het motorgeluid van een scooter bestaat alleen als werklet onder een bestuurd voertuig)' },
   { scene: 'story-h3-omroeper', wat: 'de handbel van de stadsomroeper en het opvliegen van de duiven (geen handbel- en geen vleugelgeluid in de sfx; coo is het enige duivengeluid)' },
   { scene: 'story-opening-verhuisdag', wat: 'Tammo zet de koffer neer (geen geluid van een koffer of tas die neergezet wordt)' },
-  { scene: 'story-opening-keuken', wat: 'twee koffiekopjes op tafel (geen geluid van servies)' },
   { scene: 'story-M01.intro', wat: 'Berend legt zijn kladblok neer (geen papier- of klembordgeluid in de wereld; ui_page_turn is een menuklank)' },
   { scene: 'story-M02.intro', wat: 'de pinautomaat slikt de pas in (geen pinautomaatgeluid)' },
   { scene: 'story-M02.outro', wat: 'Sjabbe wrikt de klep van de automaat open (geen breekijzer of wrikgeluid)' },
-  { scene: 'story-M03.intro', wat: 'het nummerscherm van het Loket (geen nummerbel of ding van een wachtrij)' },
-  { scene: 'story-M03.2', wat: 'het nummerscherm springt van 4093 naar 4139 (idem)' },
   { scene: 'story-M06.intro', wat: 'de radio op de kade (geen radio-als-voorwerp-geluid; G-Music is muziek, geen sfx)' },
   { scene: 'story-M16.outro', wat: 'botsauto\'s op de kermis (kermis_ding is de kop van Jut van de botsauto\'s, geen rijgeluid)' },
   { scene: 'story-M19.intro', wat: 'de museumtrein op het perron van Stadskanaal staat niet als voorwerp in de scene (wel de trein- en stoomfluit in de game, maar niets in beeld)' },
