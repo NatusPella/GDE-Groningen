@@ -10,8 +10,8 @@ let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 const woorden = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
-// the five kinds and their forms
-ok(SOORTEN.length === 5 && SOORTEN.every((s) => STANDAARD[s]), 'five kinds, each with defaults');
+// the six kinds and their forms (dienst: kwaliteitsronde 0.70, S6)
+ok(SOORTEN.length === 6 && SOORTEN.every((s) => STANDAARD[s]), 'six kinds, each with defaults');
 const vorm = (s) => bouwMoment({ soort: s }).vorm;
 ok(vorm('geslaagd') === 'band' && vorm('mislukt') === 'band', 'passed and failed are the full-screen band');
 ok(vorm('opgepakt') === 'stempel' && vorm('gebied') === 'plaats' && vorm('wanted') === 'rand', 'busted is a stamp, area a place stamp, wanted an edge tag');
@@ -168,7 +168,7 @@ ok(/\.bm-band > \.bm-klein \{ margin-bottom: var\(--ds-s-2\); \}/.test(css), 'he
 // #1219: het zegel van de gebiedskaart toont een plekicoon in plaats van een leeg stippelvierkant
 {
   const bron = fs.readFileSync(new URL('../game/js/bigmoment.js', import.meta.url), 'utf8');
-  ok(/class="bm-zegel" aria-hidden="true">\$\{icoon\('plek'/.test(bron), 'het zegel bevat een plekicoon');
+  ok(/class="bm-zegel" aria-hidden="true">\$\{icoon\(m\.soort === 'dienst' \? 'rooster' : 'plek'/.test(bron), 'het zegel bevat een plekicoon (een rooster bij een dienst)');
   ok(!/\.bm-zegel \{[^}]*background-image/.test(css), 'het zegel heeft geen stippelpatroon meer');
 }
 // #1187: een mislukte missie toont nooit een beloning, ook niet als de aanroeper er een meegeeft
@@ -201,6 +201,24 @@ ok(/\.bm-band > \.bm-klein \{ margin-bottom: var\(--ds-s-2\); \}/.test(css), 'he
   ok(bouwMoment(momentVanGebied('Bisschopskwartier', 'Moi.')).lang === true && bouwMoment(momentVanGebied('Concordiabuurt', 'Moi.')).lang === true && bouwMoment(momentVanGebied('A-kwartier', 'Moi.')).lang === false, 'een lange plaatsnaam (Bisschopskwartier, Concordiabuurt) is lang, een korte (A-kwartier) niet');
   const ms = fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
   ok(/stats, reason, missie: def\.label \}\);/.test(ms) && /failureStats\(runStats\(world, def\)\), missie: def\.label \}/.test(ms), 'missions.js geeft de missienaam mee bij geslaagd en mislukt');
+}
+// ---- kwaliteitsronde 0.70 (S6): bijbaan-einde zonder "Missie mislukt", geen eindkaart over het laadscherm ----
+{
+  const d = momentVanBanner({ kind: 'fail', title: 'KLUS MISLUKT', reason: 'Fietskoerier: de tijd is op', dienst: true });
+  ok(d.soort === 'dienst' && d.titel === 'Klus mislukt' && d.beloning === 0, 'een bijbaandienst wordt een dienstkaart met de eigen titel', JSON.stringify(d));
+  const m = bouwMoment(d);
+  ok(m.vorm === 'plaats' && !m.schermvullend && !/missie/i.test(m.aria) && m.klein === 'Bijbaan', 'de dienstkaart is licht (geen band, niet schermvullend) en zegt nergens Missie', m.aria);
+  ok(momentVanBanner({ kind: 'pass', title: 'DIENST VOORBIJ', reason: 'x', dienst: true }).titel === 'Dienst voorbij', 'Dienst voorbij als titel');
+  ok(momentVanBanner({ kind: 'fail', title: 'Sikkom.' }).soort === 'mislukt', 'een echte missie blijft Missie mislukt');
+  const bron = fs.readFileSync(new URL('../game/js/sidejobs.js', import.meta.url), 'utf8');
+  ok(bron.includes('reward: 0, stats, dienst: true });'), 'sidejobs.js meldt het einde van een dienst als dienst');
+  const cine = fs.readFileSync(new URL('../game/js/cinematics.js', import.meta.url), 'utf8');
+  ok(cine.includes('momentVanBanner({ kind, title, reason, reward, missie, dienst })'), 'showBanner geeft dienst door');
+  const { laadschermOpen, LAAD_WACHT_MS } = await import('../game/js/bigmoment.js');
+  ok(laadschermOpen(() => ['loading']) && !laadschermOpen(() => ['dialogue']) && !laadschermOpen(() => { throw new Error('x'); }), 'laadschermOpen leest de hold loading; een kapotte probe is nee');
+  const bm = fs.readFileSync(new URL('../game/js/bigmoment.js', import.meta.url), 'utf8');
+  const show = bm.slice(bm.indexOf('export function showBigMoment'), bm.indexOf('export function showBigMoment') + 1400);
+  ok(LAAD_WACHT_MS > 0 && show.includes('if (laadschermOpen() && !opts.__laadVanaf)') && show.indexOf('laadschermOpen()') < show.indexOf('bouwMoment(opts)'), 'een moment wacht tot het laadscherm weg is, voor het gebouwd wordt');
 }
 console.log(`${n - fails}/${n} bigmoment`);
 process.exit(fails ? 1 : 0);

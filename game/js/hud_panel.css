@@ -100,6 +100,10 @@ body.hide-minimap #hud .hud-minimap-wrap { display: none; }
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ds-c-rood-glas) 0%, transparent) 40%, color-mix(in srgb, var(--ds-c-rood-glas) 60%, transparent) 100%);
 }
 
+/* een keuzepaneel of minigamebord (body.mg-on) neemt de bovenkant: doel en route wijken. Stond alleen in de CSS van minigamekit.js,
+   die pas na de eerste minigame geladen wordt; bij de jury van M26 lag het keuzepaneel daardoor over het doel. */
+body.mg-on #hud .hud-mission, body.mg-on #hud .hud-route, body.mg-on #hud .hud-gps { display: none !important; }
+
 /* --- zone B: the GPS card and the place name ------------------------------ */
 /* Zone B is één kolom: het doel bovenaan, de routekaart eronder (hud_panel.js zet ze in .hud-zone-b). Ze stapelen, dus ze raken elkaar niet. De kolom vult de vrije
    strook tussen de linkerkolom (berichten, min(30vw, 350 px) breed, hudcards.css) en 12 px erachter en zone C (klok, sterren, geld; --hud-c-right is gemeten) en centreert daarin; hij hangt aan dezelfde bovenrand als zone A (#985). */
@@ -109,6 +113,8 @@ body.hide-minimap #hud .hud-minimap-wrap { display: none; }
   display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
 }
 @media (max-width: 900px) { #hud .hud-zone-b { left: var(--hud-edge); right: var(--hud-edge); } }
+/* kwaliteitsronde 0.70 (S6): onder de filmbalk (#cine.letterbox, 11vh) blijft het doel zichtbaar: zone B zakt eronder (M12 stond half achter de balk) */
+body:has(#cine.letterbox) #hud .hud-zone-b { top: max(calc(var(--hud-top) + 2px), var(--hud-gps-top, 0px), calc(11vh / var(--ui, 1) + 10px)); }
 #hud .hud-zone-b > * { max-width: 100%; box-sizing: border-box; }
 #hud .hud-gps {
   position: relative;

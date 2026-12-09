@@ -12,7 +12,7 @@
 // Samen spelen (#429): a big moment is local to the player it is about (every player sees their
 // own mission result, fine or area); nothing here is sent over the network.
 
-export const SOORTEN = ['geslaagd', 'mislukt', 'opgepakt', 'gebied', 'wanted'];
+export const SOORTEN = ['geslaagd', 'mislukt', 'opgepakt', 'gebied', 'wanted', 'dienst'];
 export const MAX_WOORDEN = 14;   // the 14-word budget of ui-taal.md
 export const MAX_FLITS_PER_S = 3; // no flash above three a second (photosensitivity)
 export const MAX_WACHTRIJ = 3;
@@ -27,6 +27,8 @@ export const STANDAARD = {
   opgepakt: { vorm: 'stempel', schermvullend: true, klein: 'Staande gehouden', kop: 'Opgepakt', regelNl: 'De agent schrijft een bon uit.', ms: 4200 },
   gebied: { vorm: 'plaats', schermvullend: false, klein: 'Moi!', kop: 'Grunn', regelNl: 'Je bent hier voor het eerst.', ms: 3600 },
   wanted: { vorm: 'rand', schermvullend: false, klein: 'Gezocht', kop: 'Pas op!', regelNl: 'De politie let op je.', ms: 1800 },
+  // kwaliteitsronde 0.70 (S6): het einde van een bijbaandienst is geen missie; een lichtere kaart, nooit de band "Missie mislukt"
+  dienst: { vorm: 'plaats', schermvullend: false, klein: 'Bijbaan', kop: 'Dienst voorbij', regelNl: 'Je dienst zit erop.', ms: 3600 },
 };
 
 const cut = (s, max) => {
@@ -41,6 +43,7 @@ import { planIntro, isSkipEvent } from './endcardimpact.js';
 import { icoon } from './icons.js';
 import { uitslagBon } from './spelstatus.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { noticeHeldBy } from './notifyqueue.js';
 
 export function klemWoorden(tekst, max = MAX_WOORDEN) {
   const w = String(tekst == null ? '' : tekst).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
@@ -162,7 +165,12 @@ export function kaartRegel(tekst, max = MAX_WOORDEN) {
 
 // #1207, #1217: geeft de aanroeper de naam van de missie mee (missie), dan is die naam de grote titel en het label de uitkomst;
 // de Groningse standaardkop vervalt dan en de regel is alleen de reden. Zonder missie blijft alles zoals hierboven.
-export function momentVanBanner({ kind = 'pass', title = '', reason = '', reward = 0, missie = '' } = {}) {
+export function momentVanBanner({ kind = 'pass', title = '', reason = '', reward = 0, missie = '', dienst = false } = {}) {
+  // een bijbaandienst (sidejobs.js): de titel ("KLUS MISLUKT", "DIENST VOORBIJ") is de kop van een lichte kaart, de reden de regel
+  if (dienst) {
+    const t = String(title || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('nl');
+    return { soort: 'dienst', titel: t ? t[0].toLocaleUpperCase('nl') + t.slice(1) : '', regelNl: kaartRegel(reason) || undefined, beloning: 0 };
+  }
   const soort = kind === 'fail' ? 'mislukt' : 'geslaagd';
   const ruw = String(title || '').replace(/\s+/g, ' ').trim();
   // #1206: een titel die alleen de uitkomst zegt ("Missie geslaagd", "Opdracht geslaagd", "Taak mislukt.") is het label al: hij staat niet nog eens als titel of in de regel
@@ -297,7 +305,7 @@ function binnenHtml(m) {
   const regel = `<p class="bm-regel">${esc(m.regelNl)}</p>`;
   if (m.vorm === 'band') return `<div class="bm-dim"></div><div class="bm-band ds-mi-in ds-mi-landing"><span class="bm-klein">${esc(m.klein)}</span>${kop}${regel}${metaHtml}${m.sterren != null && m.soort === 'geslaagd' ? sterrenHtml(m.sterren) : ''}<span class="bm-glans" aria-hidden="true"></span></div>`;
   if (m.vorm === 'stempel') return `<div class="bm-dim"></div><div class="bm-slip ds-mi-in ds-mi-landing"><span class="bm-klein">${esc(m.klein)}</span>${regel}${metaHtml}<div class="bm-stempel ds-mi-in ds-mi-landing ds-mi-na" aria-hidden="true">${esc(m.kop)}</div></div>`;
-  if (m.vorm === 'plaats') return `<div class="bm-kaart ds-mi-in ds-mi-landing"><span class="bm-klein">${esc(m.klein)}</span>${kop}${regel}<div class="bm-zegel" aria-hidden="true">${icoon('plek', { maat: 'xl' })}</div></div>`; // #1219: een plekicoon in het zegel, geen leeg stippelvierkant
+  if (m.vorm === 'plaats') return `<div class="bm-kaart ds-mi-in ds-mi-landing"><span class="bm-klein">${esc(m.klein)}</span>${kop}${regel}<div class="bm-zegel" aria-hidden="true">${icoon(m.soort === 'dienst' ? 'rooster' : 'plek', { maat: 'xl' })}</div></div>`; // #1219: een plekicoon in het zegel, geen leeg stippelvierkant
   return `<div class="bm-tag ds-mi-in ds-mi-landing"><span class="bm-klein">${esc(m.klein)}</span><span class="bm-kop">${esc(m.kop)}</span><span class="bm-regel">${esc(m.regelNl)}</span></div>`;
 }
 
@@ -394,10 +402,28 @@ function toonNu(m, klaarCb) {
 
 // The one entry point. Returns { el, done } (done resolves when the moment is gone), or null when
 // the moment was dropped (a flash gate, a duplicate, a full queue) or there is no document.
+export const LAAD_WACHT_MS = 20000; // zo lang wacht een moment op een laadscherm; daarna vervalt het (de oude kaart blijft de terugval)
+// Staat er een laadscherm (loadscreen.js, de hold 'loading' van de meldingenwachtrij)? Een falende probe telt als nee.
+export function laadschermOpen(held = noticeHeldBy) { try { return held().includes('loading'); } catch (e) { return false; } }
+
 export function showBigMoment(opts = {}) {
   if (typeof document === 'undefined') return null;
   if (!mayMomentTonen(opts)) return null;
   if (isPauseMenuOpen()) return null; // a moment never sits over the pause menu; the old card stays as the fallback
+  // kwaliteitsronde 0.70 (S6): een mislukte missie lag als band over het laadscherm van de volgende plek, met de regel afgekapt.
+  // Het moment wacht tot het laadscherm weg is (hoogstens LAAD_WACHT_MS); daarna komt het alsnog, of het vervalt.
+  if (laadschermOpen() && !opts.__laadVanaf) {
+    let klaarLaad;
+    const doneLaad = new Promise((res) => { klaarLaad = res; });
+    const vanaf = performance.now();
+    const probeer = () => {
+      if (laadschermOpen()) { if (performance.now() - vanaf < LAAD_WACHT_MS) { setTimeout(probeer, 250); return; } klaarLaad(); return; }
+      const r = showBigMoment({ ...opts, __laadVanaf: vanaf });
+      if (r) r.done.then(klaarLaad); else klaarLaad();
+    };
+    setTimeout(probeer, 250);
+    return { el: null, done: doneLaad };
+  }
   if (!planner) planner = maakPlanner();
   const m = bouwMoment(opts);
   const nu = performance.now();

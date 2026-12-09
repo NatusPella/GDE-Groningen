@@ -606,7 +606,7 @@ function endShift(kind, reason = '', c2 = null) {
       const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : 'DIENST VOORBIJ';
       const stats = [['Klussen', String(c.round)], ['Verdiend', euro(c.earned)], ['Beste reeks', String(best)]];
       const slot = eindregel(job.id, { kind, streak: c.streak, rondes: c.round }); // AAA bijbanen: een slotregel die bij de lijn past
-      showBanner({ kind: kind === 'quit' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats });
+      showBanner({ kind: kind === 'quit' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats, dienst: true }); // een lichte kaart, niet "Missie mislukt" (bigmoment.js)
     } else if (reason) {
       world.addMessage(reason, 3);
     }

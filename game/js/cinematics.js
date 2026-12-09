@@ -1504,13 +1504,13 @@ function cinemaCamPose(w) {
 // #996: the result is a big moment (bigmoment.js). eigen / gezamenlijk / deelnemer say whose result it is
 // for a guest (Samen spelen): a guest's own activity is eigen (the default), a result of a joint mission
 // is gezamenlijk and shows only to a guest who joined (deelnemer). klein: the small label above the title (default "Missie geslaagd" / "Missie mislukt"); a match or minigame passes its own.
-export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stats = [], eigen = true, gezamenlijk = false, deelnemer = false, opnieuw = false, missie = '', klein = '' }) {
+export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stats = [], eigen = true, gezamenlijk = false, deelnemer = false, opnieuw = false, missie = '', klein = '', dienst = false }) {
   if (!els) return;
   const b = els.banner;
   // the same result already up (scene start, then a fallback): once is enough
   if (banner && !b.hidden && b.dataset.kind === kind && els.bTitle.textContent === title) return;
   hapticEvent(kind === 'pass' ? 'pass' : 'fail');
-  const moment = showBigMoment({ ...momentVanBanner({ kind, title, reason, reward, missie }), ...(klein ? { klein } : null), gast: isGast(world), eigen: eigen && !gezamenlijk, gezamenlijk, deelnemer, opnieuwToets: opnieuw && kind === 'fail' ? keyTextHtml('{ENTER}') : '' });
+  const moment = showBigMoment({ ...momentVanBanner({ kind, title, reason, reward, missie, dienst }), ...(klein ? { klein } : null), gast: isGast(world), eigen: eigen && !gezamenlijk, gezamenlijk, deelnemer, opnieuwToets: opnieuw && kind === 'fail' ? keyTextHtml('{ENTER}') : '' });
   b.classList.toggle('bm-vervangen', !!moment);
   b.classList.toggle('bm-geen-cijfers', !!moment && !(stats && stats.length));
   b.dataset.kind = kind;

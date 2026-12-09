@@ -19,5 +19,14 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
   ok(/category: 'informational'/.test(cd) && /isGast\(w\)\) return;/.test(upd), 'informatief, en een gast draait het niet (zoals voorheen)');
 }
 
+// ---- het doel niet onder de filmbalk en niet onder een keuzepaneel ----
+{
+  const css = read('game/js/hud_panel.css');
+  ok(css.includes('body:has(#cine.letterbox) #hud .hud-zone-b { top: max(') && css.includes('calc(11vh / var(--ui, 1) + 10px)'), 'onder de filmbalk (11vh) zakt zone B eronder (M12)');
+  ok(css.includes('body.mg-on #hud .hud-mission, body.mg-on #hud .hud-route, body.mg-on #hud .hud-gps { display: none !important; }'), 'een keuzepaneel (mg-on) laat het doel wijken, ook als minigamekit.js nog niet geladen is (M26)');
+  const cine = read('game/js/hud_panel.css');
+  ok(/#cine \{[^}]*--bar: 11vh;/.test(cine), 'de filmbalk is nog 11vh (anders de regel van zone B meenemen)');
+}
+
 console.log(`meldingen_rust_test: ${n - fails}/${n} ok${fails ? `, ${fails} FOUT` : ''}`);
 process.exit(fails ? 1 : 0);
