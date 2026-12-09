@@ -6,6 +6,10 @@
 /* hintrijen (aparte regel met toets en tekst, geen lopende tekst): een groter plaatje; de HUD-hintrijen houden de 26 px van #985 */
 .ds-kc-rij, .pm-bind, .m-foot, .m-hint, .m-acts, .gar-hint, .foto-key, .mg-stopask, .pm-ckeys, .pm-hintprev-row, .wp-glyph, .ctx-glyphs, .hud-obj-key, #cine .cine-skip { --ds-kc-cap: 1.5; }
 #hud .ctx-glyphs, #hud .wp-glyph, #hud .hud-obj-key { --ds-kc-floor: 26px; }
+/* menu's (ui-taal.md: 28 px in menu's; #1075, UI-scorekaart 0.70 punt 3): voetregels, hintrijen en knoppen met een toets krijgen een vloer van
+   28 px; lopende tekst in een menu 24 px (een plaatje van 28 px naast tekst van 15 px steekt in de regel erboven). Op 1080p waren ze 18 tot 20 px. */
+:is(#pause-menu, #shop-menu, .gm) { --ds-kc-floor: 24px; }
+:is(#pause-menu, #shop-menu, .gm) :is(.ds-kc-rij, .pm-bind, .m-foot, .m-hint, .m-acts, .pm-ckeys, .pm-hintprev-row, .gar-hint, .m-bp, .m-bg, .ds-z-knop) { --ds-kc-floor: 28px; }
 /* grote tekst (titel, uitleg): dezelfde factor, de vloer volgt de tekst */
 .ds-kc-groot { --ds-kc-cap: 1.25; }
 
