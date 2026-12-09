@@ -1945,6 +1945,7 @@ function gebruikGast(world, van) {
   if (heistRolGebruik(world, van, activeStage())) return true; // je eigen rolstap van de inbraak (#438)
   if (busCoopValideerE(world, van)) return true; // het hulpje in de bus valideert een kaartje (#444)
   if (treinGebruik(world, van).gedaan) return true; // als passagier in- of uitstappen bij de trein van de gastheer (#492)
+  if (typeof world.coopMachineGebruik === 'function' && world.coopMachineGebruik(van)) return true; // in een machine van de boerderij: laden, lossen, tanken of losmaken (boerderijwereld.js, #1476)
   if (bestuurGebruik(world, van).gedaan) return true; // een vrij voertuig bij de gast: hij stapt in als bestuurder, of uit (#434)
   return figGebruik(world, van); // meerijden bij de gastheer, of uitstappen (#372)
 }

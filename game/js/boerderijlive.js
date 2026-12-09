@@ -24,6 +24,7 @@ import * as CT from './boerderijcontracten.js';
 import { dagVan } from './gewasmarkt.js';
 import { yieldInfo } from './bezithooks.js';
 import { unlockAchievement } from './achievements.js';
+import { metGroepsbonus } from './groepsbonus.js';
 import { farmFractie, farmOpbrengst, heeftBonus, characterForActivity, TESSA_LINES } from './karakterbonus.js';
 
 const SCHRIJF_VERTRAGING_MS = 2000;
@@ -479,11 +480,15 @@ export function loonwerkAfleveren(w) {
 }
 
 // Een lading van de aanhanger bij de afnemer: verkopen met de loonfactor van Landbouw. vracht: { gewas, kg, kwaliteit, veld }.
-export function leverLading(w, vracht, kwaliteit = 1) {
+// groepsn (samen boeren, #1476): zoveel spelers boerden samen; de opbrengst gaat met 1+1=3 omhoog. De oogst is van wie het spel opende: er gaat
+// niets vanzelf naar de gasten van de sessie (deel: false); wie meeboerde, krijgt zijn loonwerk apart (boerderijwereld.js).
+export function leverLading(w, vracht, kwaliteit = 1, { groepsn = 1 } = {}) {
   const b = getBoerderij();
   const r = B.leverVracht(b, vracht, kwaliteit);
   if (!(r.kg > 0)) return { ...r, betaald: 0 };
-  const betaald = loopbaanVerdien(w, VAK, r.bedrag, { xp: 14, n: 1, uniek: r.gewas, rubriek: 'Overig inkomsten' });
+  const basis = metGroepsbonus(r.bedrag, groepsn);
+  const betaald = loopbaanVerdien(w, VAK, basis, { xp: 14, n: 1, uniek: r.gewas, rubriek: 'Overig inkomsten', deel: false });
+  if (basis > r.bedrag) { B.boek(b, { omzet: basis - r.bedrag, veld: vracht.veld }); b.totaal.omzet += basis - r.bedrag; }
   const contract = verwerkLevering(w, b, r);
   markeer();
   return { ...r, betaald, contract };

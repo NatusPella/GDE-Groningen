@@ -28,7 +28,7 @@ import * as W3 from './werktuigen3d.js';
 import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine } from './karakterbonus.js';
 import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
-import { metGroepsbonus } from './groepsbonus.js';
+import { metGroepsbonus, groepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
 import { sfxLinks } from './latehooks.js';
 import { sfxEvent } from './sfx/haken.js';
@@ -856,6 +856,7 @@ export function updateBoerderijWereld(dt, w) {
   boerderijHudTik(dt, boerderijHudStand(w));
   if (S.t - (S.oogstT || 0) >= MELD_OOGST_S) { S.oogstT = S.t; meldOogstklaar(w, b); }   // #804: Object.keys en veldStand per perceel hoeven niet elk beeld; een oogstklaar veld mag een halve seconde later gemeld worden
   S.prompt = bepaalPrompt(w);
+  if (w.coopMachineGebruik !== gastHaak(w)) w.coopMachineGebruik = gastHaak(w);   // coopnet.js: de E van een gast in een machine van de boerderij
 }
 
 // Een veld dat net oogstklaar werd: één melding en het geluid, waar je ook bent (de gewassen groeien in speltijd, ook als je wegrijdt of slaapt).
@@ -958,31 +959,8 @@ export function interactBoerderijWereld(w) {
     if (k) { eat(); doeKoppel(w, k); return true; }
     const l = losKandidaat(w);
     if (l) { eat(); doeLos(w, l.rig, l.v.farm); return true; }
-    if (v) {
-      const rig = S.rigs.get(v.farm), imp = rig && rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
-      // laden bij het erf en leveren bij de afnemer met de aanhanger
-      if (rig && imp && WT.WERKTUIG[imp.type].vervoer) {
-        if (rig.lading && rig.lading.kg > 0) {
-          const a = afnemerPlek(w, rig.lading.gewas);
-          if (a && dist(v.x, v.y, a.x, a.y) < AFLEVER_R) {
-            if (Math.abs(v.speed) > 1.5) { eat(); zeg(w, 'stil', 'Sta stil om te lossen.', 2, 2.5); return true; }
-            eat();
-            const vracht = WT.ledig(rig);
-            const r = leverLading(w, vracht, 1);
-            bericht(w, `${B.GEWASSEN[r.gewas] ? B.GEWASSEN[r.gewas].afnemer : 'De afnemer'}: ${r.kg} kg afgeleverd, +${euro(r.betaald)}.`, 6);
-            return true;
-          }
-        } else if (b.schuur.kg > 0 && loadPlek(w, v)) {
-          eat();
-          const r = WT.laad(rig, b.schuur);
-          if (r.ok) {
-            bericht(w, `${r.kg} kg geladen. Rij naar ${B.GEWASSEN[rig.lading.gewas].afnemer}: ik zet hem op je kaart.`, 6);
-            zetWaypoint(w, rig.lading.gewas);
-          } else zeg(w, 'laad', r.reden, 2, 3);
-          return true;
-        }
-      }
-    }
+    // laden bij het erf en leveren bij de afnemer met de aanhanger
+    if (v && machineGebruik(w, v, 0)) { eat(); return true; }
   }
   // te voet: R tankt de machine naast je bij het dieselvat of een pomp (ook die van een gast, die zelf geen toets heeft)
   if (!p.inVehicle && input.wasPressed('r')) {
@@ -1040,6 +1018,85 @@ export function interactBoerderijWereld(w) {
   return false;
 }
 
+// --- E in een machine: laden, lossen en (voor een gast) tanken en losmaken -------------------------------------------------
+// Wat E nu doet in machine v: { soort: 'lossen' | 'stil' | 'laden' | 'tanken' | 'los', ... } of null. Dezelfde regels voor wie het spel opende en
+// voor een gast (samen spelen, #1476): die laatste heeft geen G, T, X of R, dus voor hem doet E ook tanken (stilstaand bij het dieselvat of een pomp)
+// en een werktuig losmaken op een erf (een tweede E stapt dan uit).
+export function machineActie(w, v, slot = 0) {
+  const b = getBoerderij(), bd = getBedrijf();
+  const rig = S.rigs.get(v.farm), m = recFrom(bd, v.farm);
+  if (!rig || !m) return null;
+  const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
+  if (imp && WT.WERKTUIG[imp.type].vervoer) {
+    if (rig.lading && rig.lading.kg > 0) {
+      const a = afnemerPlek(w, rig.lading.gewas);
+      if (a && dist(v.x, v.y, a.x, a.y) < AFLEVER_R) return { soort: Math.abs(v.speed) > 1.5 ? 'stil' : 'lossen', x: a.x, y: a.y, afnemer: B.GEWASSEN[rig.lading.gewas].afnemer, kg: rig.lading.kg };
+    } else if (b.schuur.kg > 0 && loadPlek(w, v)) return { soort: 'laden', x: v.x, y: v.y, kg: b.schuur.kg, gewas: b.schuur.gewas };
+  }
+  if (slot > 0 && Math.abs(v.speed) < 1) {
+    const tank = M.brandstofPct(m) < 0.9 ? tankPlekBij(w, v) : null;
+    if (tank) return { soort: 'tanken', x: tank.x, y: tank.y, plek: tank.plek, kosten: M.volleTankKosten(m, tank.plek) };
+    if (rig.werktuig && !(rig.lading && rig.lading.kg > 0) && loadPlek(w, v)) return { soort: 'los', x: v.x, y: v.y, naam: WT.naamVan(recFrom(bd, rig.werktuig)) };
+  }
+  return null;
+}
+
+// Voer de E van machine v uit. Geeft true als E hiervoor was; false: E is voor iets anders (uitstappen).
+function machineGebruik(w, v, slot = 0) {
+  const act = machineActie(w, v, slot);
+  if (!act) return false;
+  const b = getBoerderij(), rig = S.rigs.get(v.farm);
+  S.huidig = v;                              // de melding gaat naar wie in deze machine zit
+  try {
+    if (act.soort === 'stil') { zeg(w, 'stil', 'Sta stil om te lossen.', 2, 2.5); return true; }
+    if (act.soort === 'lossen') {
+      S.boeren.set(slot, S.t);               // wie aflevert, boert mee
+      const n = Math.max(1, boerDeelnemers().length);
+      const vracht = WT.ledig(rig);
+      const r = leverLading(w, vracht, 1, { groepsn: n });
+      // de oogst is van wie het spel opende; een gast die hem wegbrengt krijgt wat de loonwerker voor het afleveren vraagt, met de groepsbonus
+      let loon = 0;
+      if (slot > 0 && w.coopDeel && r.bedrag > 0) {
+        const ruw = Math.max(1, Math.round(r.bedrag * M.LOONWERK_AFLEVEREN));
+        loon = metGroepsbonus(ruw, n);
+        w.coopDeel(loon, { ...loopbaanDeel('landbouw', loon, 6), ...(n > 1 ? { groepsbasis: ruw, groepsn: n } : {}), slots: [slot] });
+      }
+      const samen = n > 1 ? ` Samen: x${String(groepsbonus(n)).replace('.', ',')}.` : '';
+      bericht(w, slot > 0 ? `${act.afnemer}: ${r.kg} kg afgeleverd.${samen} Je loonwerk: ${euro(loon)}.` : `${act.afnemer}: ${r.kg} kg afgeleverd, +${euro(r.betaald)}.${samen}`, 6);
+      return true;
+    }
+    if (act.soort === 'laden') {
+      const r = WT.laad(rig, b.schuur);
+      if (r.ok) {
+        S.boeren.set(slot, S.t);
+        bericht(w, `${r.kg} kg geladen. Rij naar ${B.GEWASSEN[rig.lading.gewas].afnemer}: ${slot > 0 ? 'hij staat op je kaart' : 'ik zet hem op je kaart'}.`, 6);
+        if (!slot) zetWaypoint(w, rig.lading.gewas);
+      } else zeg(w, 'laad', r.reden, 2, 3);
+      return true;
+    }
+    if (act.soort === 'tanken') {
+      const r = tankMachine(w, v.farm, act.plek);
+      if (r.ok) bericht(w, `${Math.round(r.liter)} liter diesel getankt${act.plek === 'pomp' ? ' bij de pomp' : ' uit het dieselvat'}.`, 4); else zeg(w, 'tank', r.reden, 2, 3.5);
+      return true;
+    }
+    if (act.soort === 'los') {
+      if (!doeLos(w, rig, v.farm)) return false;
+      bericht(w, `${act.naam} staat los. Nog een keer {E} om uit te stappen.`, 4);
+      return true;
+    }
+    return false;
+  } finally { S.huidig = null; }
+}
+
+// Samen spelen (#1476): de E van een gast in een machine van de boerderij, bij de gastheer (coopnet.js, vóór het uitstappen). Geeft true als het
+// laden, lossen, tanken of losmaken was; dan stapt hij niet uit.
+export function gastMachineGebruik(w, slot) {
+  if (!w || w.coopRole === 'client' || !(slot > 0)) return false;
+  for (const v of S.voertuigen.values()) if (v.driver === 'player' && v.coopBestuurder === slot) return machineGebruik(w, v, slot);
+  return false;
+}
+const gastHaak = (w) => w._boerGastHaak || (w._boerGastHaak = (slot) => gastMachineGebruik(w, slot));
+
 async function zetWaypoint(w, gewas) {
   const a = afnemerPlek(w, gewas);
   if (!a) return;
@@ -1066,14 +1123,9 @@ function bepaalPrompt(w) {
   if (!rig || !m) return null;
   const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
   const impRec = imp ? recFrom(bd, imp.uid) : null;
-  const b = getBoerderij();
   // leveren en laden: E
-  if (imp && WT.WERKTUIG[imp.type].vervoer) {
-    if (rig.lading && rig.lading.kg > 0) {
-      const a = afnemerPlek(w, rig.lading.gewas);
-      if (a && dist(v.x, v.y, a.x, a.y) < AFLEVER_R) return { id: 'lever-' + v.farm, x: a.x, y: a.y, h: 3, key: 'E', label: 'Lading lossen', sub: `${B.GEWASSEN[rig.lading.gewas].afnemer}: ${rig.lading.kg} kg`, ring: true };
-    } else if (b.schuur.kg > 0 && loadPlek(w, v)) return { id: 'laad-' + v.farm, x: v.x, y: v.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `${b.schuur.kg} kg ${B.GEWASSEN[b.schuur.gewas].naam.toLowerCase()} uit je schuur`, ring: true };
-  }
+  const act = machineActie(w, v, 0);
+  if (act) { const pr = actiePrompt(act, v.farm); if (pr) return pr; }
   const tank = M.brandstofPct(m) < 0.9 ? tankPlekBij(w, v) : null;
   if (tank && Math.abs(v.speed) < 1.5) return { id: 'tank-' + v.farm, x: tank.x, y: tank.y, h: 1.9, key: TOETS.tank, label: 'Diesel bijtanken', sub: `${tank.plek === 'pomp' ? 'Pomp' : 'Dieselvat'}: volle tank €${M.volleTankKosten(m, tank.plek)}`, ring: true };
   const bed = WT.bedienbaar(rig, m, impRec);
@@ -1085,6 +1137,16 @@ function bepaalPrompt(w) {
   if (m.slijtage >= 30) stand.push(`slijtage ${Math.round(m.slijtage)}%`);
   const naam = impRec ? WT.naamVan(impRec) : WT.naamVan(m);
   return { id: 'rig-' + v.farm, x: v.x, y: v.y, h: 3.6, key: bed.pto ? TOETS.pto : bed.hef ? TOETS.hef : TOETS.tank, label: naam, sub: stand.join(' · '), ring: false };
+}
+
+// Het prompt bij een actie van machineActie (ook voor een gast, uit zijn rig-stand: zelfde tekst).
+export function actiePrompt(act, id = '') {
+  if (!act) return null;
+  if (act.soort === 'lossen' || act.soort === 'stil') return { id: 'lever-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Lading lossen', sub: `${act.afnemer}: ${Math.round(act.kg)} kg${act.soort === 'stil' ? ' · sta stil' : ''}`, ring: true };
+  if (act.soort === 'laden') return { id: 'laad-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `${Math.round(act.kg)} kg ${B.GEWASSEN[act.gewas] ? B.GEWASSEN[act.gewas].naam.toLowerCase() : 'oogst'} uit de schuur`, ring: true };
+  if (act.soort === 'tanken') return { id: 'tank-' + id, x: act.x, y: act.y, h: 1.9, key: 'E', label: 'Diesel bijtanken', sub: `${act.plek === 'pomp' ? 'Pomp' : 'Dieselvat'}: volle tank €${act.kosten}`, ring: true };
+  if (act.soort === 'los') return { id: 'los-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: `${act.naam} losmaken`, sub: 'Zet het werktuig neer op het erf', ring: true };
+  return null;
 }
 
 // Voor prompts.js: het prompt van dit beeld of null.

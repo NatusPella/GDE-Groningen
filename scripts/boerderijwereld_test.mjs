@@ -484,5 +484,61 @@ await t('samen boeren (#1476): een tweede machine met een andere klus op hetzelf
   stapUit(vA); vB.driver = null; vB.coopBestuurder = 0; w.coopMeld = null;
 });
 
+await t('samen boeren (#1476): een gast laadt bij het erf en lost bij de afnemer met E; hij tankt en maakt los met E; elders stapt hij gewoon uit', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const trek = koopCat('trekker-klein'), kar = koopCat('aanhanger');
+  tik(1);
+  const g = w.vehicles.find((x) => x.farm === trek), rig = WW._staat().rigs.get(trek);
+  const deel = [], meld = [];
+  w.coopDeel = (bedrag, info) => deel.push({ bedrag, info }); w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  g.driver = 'player'; g.coopBestuurder = 2; g.speed = 0;
+  rig.werktuig = kar;
+  tik(0.2);
+  assert.equal(w.coopMachineGebruik && typeof w.coopMachineGebruik, 'function', 'de haak voor coopnet.js staat klaar');
+  // ver van het erf zonder lading: E is voor uitstappen
+  g.x = ex + 600; g.y = ey; tik(0.2);
+  assert.equal(WW.gastMachineGebruik(w, 2), false, 'geen actie: de gast stapt uit');
+  assert.equal(WW.gastMachineGebruik(w, 1), false, 'een andere gast zit niet in deze machine');
+  // bij het erf met oogst in de schuur: laden
+  const b = Live.getBoerderij(); b.schuur = { gewas: 'aardappelen', kg: 2000, kwaliteit: 1, veld: PC.START_PERCEEL };
+  g.x = ex; g.y = ey + 20; tik(0.2);
+  assert.equal(WW.actiePrompt(WW.machineActie(w, g, 2)).label, 'Aanhanger laden');
+  assert.equal(w.coopMachineGebruik(2), true);
+  assert.equal(rig.lading.kg, 2000); assert.equal(b.schuur.kg, 0);
+  assert.ok(meld.some((m) => m.slot === 2 && /2000 kg geladen.*op je kaart/.test(m.tekst)), meld.map((m) => m.tekst).join('|'));
+  // bij de afnemer: eerst stilstaan, dan lossen; het geld is van de host, de gast krijgt het afleverloon
+  const a = WW.afnemerPlek(w, 'aardappelen');
+  g.x = a.x + 3; g.y = a.y; g.speed = 4; tik(0.2);
+  assert.equal(WW.gastMachineGebruik(w, 2), true); assert.ok(rig.lading && rig.lading.kg === 2000, 'rijdend lost hij niet');
+  assert.ok(meld.some((m) => /Sta stil/.test(m.tekst)));
+  g.speed = 0; tik(0.2);
+  const geld = w.money;
+  assert.equal(WW.gastMachineGebruik(w, 2), true);
+  assert.equal(rig.lading, null, 'gelost');
+  assert.ok(w.money > geld, 'de opbrengst gaat naar wie het spel opende');
+  assert.equal(deel.length, 1); assert.deepEqual(deel[0].info.slots, [2]);
+  assert.ok(deel[0].bedrag > 0 && deel[0].bedrag < (w.money - geld), 'de gast krijgt het afleverloon, niet de hele oogst: ' + deel[0].bedrag);
+  assert.ok(meld.some((m) => m.slot === 2 && /afgeleverd.*Je loonwerk: €/.test(m.tekst)), meld.map((m) => m.tekst).join('|'));
+  assert.ok(!msgs.some((m) => /afgeleverd/.test(m)), 'de melding gaat naar de gast, niet naar de host');
+  // tanken met E bij het dieselvat
+  const vat = WW.dieselvatPlek(WW._staat().erven.get(PC.START_ERF));
+  M.vind(bd(), trek).brandstof = 5;
+  g.x = vat.x + 2; g.y = vat.y; tik(0.2);
+  assert.equal(WW.machineActie(w, g, 2).soort, 'tanken');
+  assert.equal(WW.machineActie(w, g, 0), null, 'de host heeft R: voor hem is E hier niets');
+  assert.equal(w.coopMachineGebruik(2), true);
+  assert.ok(M.vind(bd(), trek).brandstof > 50, 'getankt');
+  // op het erf, vol getankt, lege aanhanger: E maakt hem los; de tweede E is voor uitstappen
+  tik(0.2);
+  assert.equal(WW.machineActie(w, g, 2).soort, 'los');
+  assert.equal(w.coopMachineGebruik(2), true);
+  assert.equal(rig.werktuig, null);
+  assert.ok(meld.some((m) => /staat los\. Nog een keer \{E\}/.test(m.tekst)));
+  assert.equal(w.coopMachineGebruik(2), false, 'niets meer om te doen: uitstappen');
+  g.driver = null; g.coopBestuurder = 0; w.coopDeel = null; w.coopMeld = null;
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);
