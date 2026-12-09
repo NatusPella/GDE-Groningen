@@ -953,7 +953,7 @@ function saveFactsInner() {
   const pigeon = !!(world && world.pigeonMode);
   return `<div class="sp-thumb${thumb ? '' : ' sp-thumb--leeg'}"${thumb ? ` style="background-image:url('${thumb}')"` : ''}><span class="sp-thumb__tag">Huidig spel</span></div>` +
     `<div class="sp-spel__body"><h2 class="sp-spel__naam">${esc(naam)}</h2><div class="sp-held__feiten"><span class="ds-z-status">${ic('speler')}${esc(wie)}${deel ? ' · ' + esc(deel) : ''}</span><span class="ds-z-status">${ic('tijd')}${esc(tijd)}</span></div>${statusRegel}` +
-    '<span class="sp-hulp">Het spel bewaart ook vanzelf: elke paar minuten en bij elke missie.</span>' +
+    '<span class="sp-hulp">Het spel bewaart ook vanzelf, een paar tellen na elke aankoop, missie of beloning.</span>' +
     `<div class="sp-actie" style="margin-top:auto">${dsButtonKey({ label: 'Nu opslaan', toets: 'ENTER', attrs: 'data-action="save"' + (pigeon ? ' disabled' : '') })}<button type="button" class="ds-z-knop ds-z-knop--secundair sp-kleinknop" data-action="saves"${pigeon ? ' disabled' : ''}>Opgeslagen spellen</button></div></div>`;
 }
 function saveFactsHtml() {
