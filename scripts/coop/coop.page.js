@@ -1914,7 +1914,7 @@ const PHASES = {
       log('gastrit-wiel-terug', { wielSlot: w.coopWielSlot ?? null, snelheid: v ? Math.round(v.speed * 10) / 10 : null });
       // de host rijdt zelf een stukje (het stuur is weer van hem)
       const q0 = v ? [v.x, v.y] : null;
-      B.stick(0, -1); await sleep(1200); B.stick(0, 0); B.down(' '); await sleep(1500); B.up(' '); await sleep(3300); // kort: een crash tegen een muur werpt de bestuurder uit het voertuig
+      B.stick(0, -1); await sleep(1800); B.stick(0, 0); B.down(' '); await sleep(1500); B.up(' '); await sleep(3300); // kort: een crash tegen een muur werpt de bestuurder uit het voertuig
       log('gastrit-host-reed-zelf', { m: v && q0 ? Math.round(Math.hypot(v.x - q0[0], v.y - q0[1])) : null, snelheid: v ? Math.round(v.speed * 10) / 10 : null });
       await sleep(20000); // de gast probeert uit te stappen tijdens het rijden, stapt uit (E) bij stilstand en weer in (E)
       log('gastrit-eind-host', { host: !!w.player.inVehicle, tessa: !!w.companion.inVehicle, coopUit: !!w.companion.coopUit });
@@ -2404,7 +2404,8 @@ const PHASES = {
       const t0 = performance.now();
       while (performance.now() - t0 < (s - 6) * 1000) {
         const G = w.coopBijbaanGast;
-        if (!j && G && G.uitn) { await sleep(900); key('j', 'KeyJ'); j = true; log('samenbaan-j', { uitn: G.uitn.label || null }); }
+        // een speler drukt J als hij het spel weer ziet (de uitlegkaart van de host pauzeert iedereen)
+        if (!j && G && G.uitn && !w.paused && !w.uiPaused) { await sleep(900); key('j', 'KeyJ'); j = true; log('samenbaan-j', { uitn: G.uitn.label || null }); }
         if ((G && G.deelt) || (w.sideJob && w.sideJob.active && w.sideJob.id === 'taxi')) zag = true;
         if (j && !ingestapt) {
           const h = qaHost();
