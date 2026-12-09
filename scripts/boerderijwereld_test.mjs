@@ -652,6 +652,40 @@ await t('Te doen kent de akker: een rijp veld en een volle schuur, met een kaart
   assert.ok(/\.\.\.boerderijTodo\(world\)/.test(src), 'todo.js neemt de regels op');
 });
 
+await t('medeboer: E bij de kudde voert en melkt; een gast krijgt de ervaring met een klein klusloon, de host houdt de bonus (#1476)', async () => {
+  const BZ = await import('../game/js/bezitlive.js');
+  const LB = await import('../game/js/loopbaanlive.js');
+  const s = nepOpslag(); BZ.initBezit({ opslag: s }); Live.initBoerderij({ opslag: s }); LB.zetProfielVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  const r = BZ.schenkHoeveCompleet(); assert.ok(r.ok && r.kudde === 12, JSON.stringify(r));
+  const HV = await import('../game/js/herdview.js');
+  const c = HV.herdCenter('zeldenrust-wei', BZ.getBezit().parcels['zeldenrust-wei']);
+  assert.equal(HV.planHerds(BZ.getBezit(), { x: c[0], y: c[1] }).length, 1, 'de koeien van de hoeve komen in beeld');
+  assert.ok(c, 'de weide heeft een plek');
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = c[0] + 10; w.player.y = c[1]; msgs.length = 0;
+  delete w.coopFigures; tik(0.3);
+  assert.equal(WW.boerderijPrompt(w).label, 'Kudde voeren');
+  const xp0 = LB.getProfiel().vakken.landbouw.xp;
+  druk('e');
+  assert.ok(LB.getProfiel().vakken.landbouw.xp > xp0, 'de host krijgt zijn ervaring'); assert.match(laatste(), /voerde de kudde/);
+  tik(0.3);
+  assert.equal(WW.boerderijPrompt(w).label, 'Koeien melken');
+  // een gast te voet bij de kudde: E melkt; de ervaring gaat naar hem, niet naar de host
+  w.player.x = c[0] + 500;
+  const deel = [], meld = [];
+  w.coopDeel = (bedrag, info) => deel.push({ bedrag, info }); w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  w.coopFigures = { 2: { slot: 2, x: c[0] - 8, y: c[1] + 4 } };
+  const xp1 = LB.getProfiel().vakken.landbouw.xp;
+  assert.equal(WW.gastMachineGebruik(w, 2), true);
+  assert.equal(LB.getProfiel().vakken.landbouw.xp, xp1, 'de host krijgt geen ervaring voor de klus van de gast');
+  assert.equal(deel.length, 1); assert.deepEqual(deel[0].info.slots, [2]); assert.equal(deel[0].info.xp, 6); assert.equal(deel[0].bedrag, 6 * WW.KUDDE_KLUSLOON);
+  assert.ok(meld.some((m) => m.slot === 2 && /molk de koeien/.test(m.tekst)));
+  // alles gedaan vandaag: E is weer voor iets anders
+  assert.equal(WW.gastMachineGebruik(w, 2), false);
+  assert.equal(WW.kuddeBij(c[0], c[1]), null);
+  delete w.coopFigures; delete w.coopDeel; delete w.coopMeld;
+});
+
 await t('het personage wisselt één keer als je gaat boeren en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12)', async () => {
   const KB = await import('../game/js/karakterbonus.js');
   Live.zetBoerderijVoorTest(null, nepOpslag());

@@ -28,6 +28,9 @@ import * as W3 from './werktuigen3d.js';
 import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine } from './karakterbonus.js';
 import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading, erfNaarSchuur, schuurNaarErf, zetBoerderijTodoBron } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
+import { getBezit, doeDierklus, dierklusAanbod } from './bezitlive.js';
+import { herdsOf } from './livestock.js';
+import { herdCenter } from './herdview.js';
 import { metGroepsbonus, groepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
 import { sfxLinks } from './latehooks.js';
@@ -1084,6 +1087,8 @@ export function interactBoerderijWereld(w) {
     if (l) { eat(); doeLos(w, l.rig, l.v.farm); return true; }
     // laden bij het erf en leveren bij de afnemer met de aanhanger
     if (v && machineGebruik(w, v, 0)) { eat(); return true; }
+    // te voet bij de kudde: voeren of melken
+    if (!p.inVehicle && kuddeBij(p.x, p.y) && kuddeGebruik(w, p.x, p.y, 0)) { eat(); return true; }
   }
   // te voet: R tankt de machine naast je bij het dieselvat of een pomp (ook die van een gast, die zelf geen toets heeft)
   if (!p.inVehicle && input.wasPressed('r')) {
@@ -1238,8 +1243,44 @@ function machineGebruik(w, v, slot = 0) {
 export function gastMachineGebruik(w, slot) {
   if (!w || w.coopRole === 'client' || !(slot > 0)) return false;
   for (const v of S.voertuigen.values()) if (v.driver === 'player' && v.coopBestuurder === slot) return machineGebruik(w, v, slot);
+  const f = w.coopFigures && w.coopFigures[slot];
+  if (f && !f.inVeh && !f.inVehicle) return kuddeGebruik(w, f.x, f.y, slot);
   return false;
 }
+
+// --- de kudde: voeren en melken met E (medeboer, #1476) ---------------------------------------------------------------------
+// Bij een weide met vee van wie het spel opende (de hoeve van Oom Hindrik) doet E de klus van vandaag: eerst voeren, dan melken (herdchores.js). Voor
+// iedereen in de sessie: de bonus voor de kudde is van de host; de ervaring gaat naar wie de klus deed (een gast via coopDeel, met een klein klusloon,
+// want coopDeel stuurt geen ervaring zonder bedrag). Het menu (Boerderij > Erf) blijft de terugval.
+export const KUDDE_R = 60;             // m van het midden van de weide
+export const KUDDE_KLUSLOON = 5;       // euro per ervaringspunt voor een gast
+export function kuddeBij(x, y) {
+  const bz = getBezit(), herds = herdsOf(bz);
+  let best = null, bd2 = KUDDE_R;
+  for (const id of Object.keys(herds)) {
+    const c = herdCenter(id, bz.parcels[id]);
+    if (!c) continue;
+    const d = dist(c[0], c[1], x, y);
+    if (d < bd2) { bd2 = d; best = { id, x: c[0], y: c[1] }; }
+  }
+  if (!best) return null;
+  const open = dierklusAanbod(best.id).find((k) => !k.gedaan);
+  return open ? { ...best, klus: open.id, naam: open.naam, xp: open.xp } : null;
+}
+function kuddeGebruik(w, x, y, slot = 0) {
+  const k = kuddeBij(x, y);
+  if (!k) return false;
+  const r = doeDierklus(w, k.id, k.klus, { xp: !slot });
+  if (!r.ok) { if (slot && w.coopMeld) w.coopMeld(slot, r.text); else zeg(w, 'kudde', r.text, 2, 3); return true; }
+  if (slot) {
+    if (w.coopDeel) w.coopDeel(KUDDE_KLUSLOON * r.xp, { ...loopbaanDeel('landbouw', KUDDE_KLUSLOON * r.xp, r.xp), slots: [slot] });
+    if (w.coopMeld) w.coopMeld(slot, `${r.text} +${r.xp} ervaring in Landbouw.`);
+    S.boeren.set(slot, S.t);
+  } else bericht(w, `${r.text} +${r.xp} ervaring in Landbouw.`, 4);
+  sfxEvent(w, 'cow_moo', k.x, k.y);
+  return true;
+}
+const kuddePrompt = (k) => ({ id: 'kudde-' + k.id + '-' + k.klus, x: k.x, y: k.y, h: 2.4, key: 'E', label: k.klus === 'melken' ? 'Koeien melken' : 'Kudde voeren', sub: `Eén keer per speldag · +${k.xp} ervaring`, ring: false });
 const gastHaak = (w) => w._boerGastHaak || (w._boerGastHaak = (slot) => gastMachineGebruik(w, slot));
 
 async function zetWaypoint(w, gewas, x, y) {
@@ -1263,7 +1304,7 @@ function bepaalPrompt(w) {
   const l = losKandidaat(w);
   if (l) return { id: 'los-' + l.imp.uid, x: l.imp.x, y: l.imp.y, h: 1.9, key: 'E', label: `${WT.naamVan(recFrom(bd, l.imp.uid))} losmaken`, sub: 'Zet het werktuig neer', ring: true };
   const v = p.inVehicle && p.inVehicle.farm ? p.inVehicle : null;
-  if (!v) return null;
+  if (!v) { const kd = !p.inVehicle ? kuddeBij(p.x, p.y) : null; return kd ? kuddePrompt(kd) : null; }
   const rig = S.rigs.get(v.farm), m = recFrom(bd, v.farm);
   if (!rig || !m) return null;
   const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
@@ -1427,10 +1468,16 @@ registreerRigs('boerderij', () => {
   }
   return uit;
 });
-// de afnemer als doel op de kaart van een gast die een geladen aanhanger rijdt (de host krijgt zijn eigen routepunt)
+// de afnemer als doel op de kaart van een gast die een geladen aanhanger rijdt (de host krijgt zijn eigen routepunt); en de kudde met een open klus
+// voor een gast te voet in de buurt (hij ziet de koeien zelf niet: het vee leest de opslag van de host)
 registreerDoelen('boerderij', () => {
   const w = S.wereld, uit = [];
   if (!w) return uit;
+  for (const f of Object.values(w.coopFigures || {})) {
+    if (!f || !(f.slot > 0) || f.inVeh || f.inVehicle) continue;
+    const k = kuddeBij(f.x, f.y) || (() => { const bz = getBezit(); for (const id of Object.keys(herdsOf(bz))) { const c = herdCenter(id, bz.parcels[id]); if (c && dist(c[0], c[1], f.x, f.y) < 250) return kuddeBij(c[0], c[1]); } return null; })();
+    if (k) uit.push({ id: 240 + (f.slot & 15), soort: 'klus', x: k.x, y: k.y, label: `Kudde: ${k.naam.toLowerCase()} met E` });
+  }
   for (const v of S.voertuigen.values()) {
     if (v.driver !== 'player' || !(v.coopBestuurder > 0)) continue;
     const rig = S.rigs.get(v.farm);

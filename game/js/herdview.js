@@ -4,6 +4,8 @@
 // bouwt de dieren met de bestaande koe-, schaap- en kipmodellen. Samen spelen: het vee is per speler (#429); een gast ziet het niet (herdsVisible).
 import { SPECIES, herdsOf, visibleAnimals, VISIBLE_MAX, capacityOf } from './livestock.js';
 import { SPAWN_R } from './farmworkers.js';
+import { perceelDef } from './percelen.js';
+import { wgsToWorld } from './rdnew.js';
 
 export const MAX_HERDS_IN_VIEW = 4;                  // hoogstens vier weiden tegelijk met dieren (de dichtstbijzijnde): 48 dieren is het budget
 export const HERD_RADIUS_M = SPAWN_R;                // dezelfde streamstraal als de rest van de boerderij
@@ -11,6 +13,17 @@ export const HERD_DESPAWN_M = 330;
 export const MODEL_OF = { melkvee: 'cow', schapen: 'sheep', kippen: 'hen' };
 
 export const herdsVisible = (w) => !!w && w.coopRole !== 'client';
+
+// Het midden van de weide van een kudde: het binnenpunt (c) of ankerpunt (a) uit Bezit; de vaste percelen en de geschonken hoeve (#1373) hebben die niet
+// (syncLegacyParcels), dan de plek uit percelen.js. Zonder die terugval stonden de twaalf koeien van de hoeve nooit in de wereld (#1476).
+export function herdCenter(id, rec) {
+  const c = rec && (rec.c || rec.a);
+  if (c) return c;
+  const d = rec && rec.lg ? perceelDef(id) : null;
+  if (!d || !Number.isFinite(d.lat)) return null;
+  const [x, y] = wgsToWorld(d.lat, d.lon);
+  return [Math.round(x), Math.round(y)];
+}
 
 const hash = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return h >>> 0; };
 const unit = (id, k) => hash(`${id}|${k}`) / 4294967296;
@@ -50,7 +63,7 @@ export function planHerds(bezit, viewer, { current = null, max = MAX_HERDS_IN_VI
   for (const id of Object.keys(herds)) {
     const rec = bezit.parcels[id], h = herds[id];
     if (!rec || rec.k !== 'w' || !MODEL_OF[h.sp]) continue;          // vee staat alleen op een weide (hoofdstuk 14, besluit 1)
-    const c = rec.c || rec.a;
+    const c = herdCenter(id, rec);
     if (!c) continue;
     const d = Math.hypot(c[0] - viewer.x, c[1] - viewer.y);
     if (d > ((current && current.has(id)) ? despawnR : spawnR)) continue;

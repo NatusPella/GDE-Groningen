@@ -374,13 +374,14 @@ export function schenkHoeveCompleet() {
   return { ...r, kudde: k.ok ? k.n : 0 };
 }
 // Eén klus voor een kudde (voeren of melken), één keer per speldag per soort (herdchores.js). Het loon is ervaring in het vak Landbouw, geen geld.
-export function doeDierklus(w, id, soort) {
+// xp: false als een medespeler de klus deed (samen boeren, #1476): die krijgt de ervaring, de host niet; de bonus voor de kudde blijft van de host.
+export function doeDierklus(w, id, soort, { xp = true } = {}) {
   const dag = Math.floor(getBoerderij().uren / 24);
   const r = doeKlus(getBezit(), id, soort, dag);
   if (!r.ok) return { ok: false, text: r.why === 'al-gedaan' ? 'Dat heb je vandaag al gedaan.' : r.why === 'geen-kudde' ? 'Hier loopt geen vee.' : 'Dat kan hier niet.' };
-  try { loopbaanTel(w, 'landbouw', { xp: r.xp, n: 0 }); } catch (e) { devWarn('bezitlive', e); }
+  if (xp) { try { loopbaanTel(w, 'landbouw', { xp: r.xp, n: 0 }); } catch (e) { devWarn('bezitlive', e); } }
   markeer();
-  return { ok: true, text: r.tekst };
+  return { ok: true, text: r.tekst, xp: r.xp };
 }
 export const hoeveKudde = () => { const h = herdsOf(getBezit())[HOEVE_WEI]; return h ? { id: HOEVE_WEI, sp: h.sp, n: h.n, sick: h.sick, naam: (SPECIES[h.sp] || {}).naam || h.sp } : null; };
 export const dierklusAanbod = (id) => klusAanbod(getBezit(), id, Math.floor(getBoerderij().uren / 24));
