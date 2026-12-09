@@ -78,5 +78,24 @@ t('stil telt per beeld af: gaat de gast uit de activiteit of stopt het spel, dan
     assert.deepEqual(uit.wijken, ['Oud', 'Nieuw']); assert.deepEqual(uit.visitedLandmarks, ['Martinitoren']);
   });
 }
+// #1473: de telefoon en Kiekdoar van een gast lopen in zijn eigen lus; verhaalberichten van wie het spel opende vallen eruit.
+{
+  const fs = await import('node:fs');
+  const bron = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
+  const m = bron.match(/export function gastTelefoonMeldingen\([^)]*\) \{[\s\S]*?\n\}/);
+  const f = m && new Function(m[0].replace(/^export /, '') + '\nreturn gastTelefoonMeldingen;')();
+  t('#1473: een verhaalbericht valt uit de meldingen van een gast, zijn eigen meldingen blijven in volgorde', () => {
+    assert.ok(f, 'gastTelefoonMeldingen ontbreekt');
+    const w = { phoneNotifications: [{ text: 'bijbaan' }, { text: 'verhaal', story: true }, { text: 'loopbaan' }, { text: 'nog een', story: true }] };
+    assert.equal(f(w), 2);
+    assert.deepEqual(w.phoneNotifications.map((n) => n.text), ['bijbaan', 'loopbaan']);
+    assert.equal(f({}), 0); assert.equal(f(null), 0);
+  });
+  t('#1473: updateGastLokaal draait de telefoon en Kiekdoar elk beeld, vóór de vroege returns', () => {
+    const body = bron.slice(bron.indexOf('export function updateGastLokaal'));
+    const kop = body.slice(0, body.indexOf('const input'));
+    for (const a of ['gastTelefoonMeldingen(world)', 'updateSikkomFeed(dt, world)', 'updatePhoneFeed(dt, world)']) assert.ok(kop.includes(a), a);
+  });
+}
 console.log(`coopgastlokaal_test: ${n}/${n} ok`);
 process.exit(0);
