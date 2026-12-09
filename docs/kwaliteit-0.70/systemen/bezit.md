@@ -157,7 +157,7 @@ Grootte: S is minder dan een halve dag, M is een tot twee dagen, L is meer.
   - `verval` wordt nooit aangeroepen.
   - De verbeteringen beloven "meer melk", "klaar om op te rijden", "komt als je fluit" en "wol om te verkopen". Niets daarvan bestaat.
   - Een koe of schaap hier staat los van de kuddes in Bezit (`livestock.js`).
-- **Voorstel:** voor 0.70 de dierenhoek uit de winkel halen (**S**). Of één huisdier echt maken: een kat of hond in de flat die je volgt, met eten en dagelijkse verzorging via `verval` (**L**). Zie het nieuwe issue.
+- **Voorstel:** voor 0.70 de dierenhoek uit de winkel halen (**S**). Of één huisdier echt maken: een kat of hond in de flat die je volgt, met eten en dagelijkse verzorging via `verval` (**L**). Zie #1463.
 
 ## Samen spelen in het kort
 - **Wat werkt:**
