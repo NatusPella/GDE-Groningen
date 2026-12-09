@@ -9,6 +9,8 @@
 //   (road._fit.endWet: bit 1 begin, bit 2 einde van de hartlijn ligt aan open water; de AI mijdt zo'n einde als het een doodlopend einde is)
 //   (road._fit.endRoom: [begin, einde] afstand van het uiteinde van de hartlijn tot de dichtstbijzijnde voetafdruk (m, max 6): ruimte
 //   om te keren; de AI mijdt een doodlopend einde waar een auto niet kan keren zonder langs de gevel te schaven, #1049)
+//   (road._fit.under: een ondiepe tunnel van een dienstweg (de inrit van een parkeergarage, layer -1 zonder hoogte) loopt onder een
+//   voetafdruk door; de wereld tekent geen helling, dus de AI-auto reed op straatniveau het pand in (S14, #1049: Oostwijk, Forum)
 //   roadFitsBody(map, road, wid)   mag een voertuig van deze breedte (m) hier rijden
 
 import { pointInPolygon } from '../util.js';
@@ -18,11 +20,13 @@ const STEP = 2.5;           // m tussen de steekproeven langs de hartlijn
 const CAP = 6;              // verder dan dit telt als vrij
 // ruimte om te keren aan een uiteinde telt verder: de keerboog zwaait een auto tot ca. 5 m opzij van de hartlijn (S11b, #1049: Molenstreek)
 export const END_CAP = 9;
-const MARGE = 0.25;         // m speling naast de halve breedte van de auto
+const MARGE = 0.5;          // m speling naast de halve breedte van de auto (S14: gelijk aan fitLane LANE_GAP; 0,25 liet de Weeshuisgang open voor een busje)
 const WIDE_ROAD = 7.5;      // breder dan dit is een hoofdweg met eigen stroken: geen toets nodig
 
 // een weg echt boven of onder het straatniveau (viaduct, tunnel, brug): daar staat geen gevel in de weg (vehicle.js offLevel: z > 4 of < -3.5)
 const offGrade = (r) => !!(r.bridge || r.tunnel || (r.z && r.z.some((z) => z > 3.5 || z < -3)));
+// een tunnel van een dienstweg of landweg zonder hoogte: de inrit van een parkeergarage of een overkapte laadstraat, in de wereld op straatniveau
+const shallowTunnel = (r) => !!(r.tunnel && r.cat === 'minor' && !(r.z && r.z.some((z) => z < -1)));
 
 function distToPoly(x, y, pts) {
   let best = Infinity;
@@ -70,11 +74,12 @@ export function roadClearance(map, road) {
     if (c0.wver !== wver) waterFit(map, road, c0);
     return c0;
   }
-  const out = { ver, wver, c: CAP, wet: false, p: CAP, endWet: 0, endRoom: [END_CAP, END_CAP] };
+  const out = { ver, wver, c: CAP, wet: false, p: CAP, endWet: 0, endRoom: [END_CAP, END_CAP], under: false };
   road._fit = out;
   if (!road.pts || road.pts.length < 2) return out;
   waterFit(map, road, out);
   const grade = offGrade(road);
+  const garage = shallowTunnel(road);
   const P = road.pts;
   for (let i = 0; i < P.length - 1; i++) {
     const ax = P[i][0], ay = P[i][1], ex = P[i + 1][0] - ax, ey = P[i + 1][1] - ay;
@@ -82,7 +87,10 @@ export function roadClearance(map, road) {
     const n = Math.max(1, Math.ceil(len / STEP));
     for (let k = 0; k <= n; k++) {
       const x = ax + ex * (k / n), y = ay + ey * (k / n);
-      if (grade) continue;
+      if (grade) {
+        if (garage && !out.under) out.under = map.buildingsNear(x, y, 1).some((b) => b.type !== 'houseboat' && pointInPolygon(x, y, b.pts));
+        continue;
+      }
       for (const b of map.buildingsNear(x, y, CAP)) {
         if (b.type === 'houseboat') continue;
         const [minx, miny, maxx, maxy] = b.bounds;
@@ -116,14 +124,16 @@ export function roadClearance(map, road) {
 export function roadFitsBody(map, road, wid) {
   if (!map || !road || (road.width || 0) > WIDE_ROAD) return true;
   const f = roadClearance(map, road);
-  if (f.wet) return false;
+  if (f.wet || f.under) return false;
   return f.c >= wid / 2 + MARGE && f.p >= wid / 2;
 }
 
 // #1047: on a narrow street the facade can stand closer to the centreline than the right lane plus half a car
 // (road._fit.c, worked out once per road by canUseRoad): there the car keeps to the middle, so its flank stays
 // LANE_GAP off the wall instead of scraping it every lap (the audit's service roads at 1.5 m). Used by vehicle.js laneOffset.
-const LANE_GAP = 0.25;
+// S14 (#1049): 0.25 m left no room for the body turning a few degrees in a bend or behind a junction (the rear corner swings out):
+// the service road at Wildeplaats and the Pelsterstraat scraped with the flank on the lane. Half a metre keeps that bit of play.
+const LANE_GAP = 0.5;
 export function fitLane(road, lane, halfWid) {
   const f = road._fit;
   if (!f || (road.width || 0) > 7.5) return lane;

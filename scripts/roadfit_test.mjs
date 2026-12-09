@@ -4,6 +4,7 @@
 import './node3d.mjs';
 const { roadClearance, roadFitsBody } = await import('../game/js/vehicle/roadfit.js');
 const { canUseRoad } = await import('../game/js/vehicle/traffic.js');
+const { lanePoint: trafficLanePoint, spawnInBend } = await import('../game/js/vehicle.js');
 
 let n = 0, fails = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { fails++; console.log('FAIL', m, info); } };
@@ -95,5 +96,57 @@ const kop7 = road([[0, 0], [33, 0]]);
 ok(Math.abs(roadClearance(mKop, kop7).endRoom[1] - 7) < 0.01, 'ruimte om te keren telt verder dan 6 m', String(roadClearance(mKop, kop7).endRoom));
 ok(!canUseRoad({ model: { wid: 1.85, len: 4.4 } }, kop7, mKop), 'een auto niet in een doodlopend einde met een pand op 7 m');
 ok(canUseRoad({ isBike: true, model: { wid: 0.6, len: 1.8 } }, kop7, mKop), 'een fiets wel');
+
+// S14 (#1049): een ondiepe tunnel van een dienstweg onder een pand (de inrit van een parkeergarage; de wereld tekent geen helling): geen auto
+const mGar = mapOf([box(10, -8, 30, 8)]);
+const garage = road([[0, 0], [40, 0]], { tunnel: true, layer: -1 });
+ok(roadClearance(mGar, garage).under === true, 'de garage-inrit loopt onder een pand door', JSON.stringify(roadClearance(mGar, garage)));
+ok(!roadFitsBody(mGar, garage, 1.85), 'de AI rijdt de garage-inrit onder een pand niet in');
+ok(roadFitsBody(mGar, road([[0, 0], [40, 0]], { tunnel: true, cat: 'normal', type: 'tertiary', width: 7, z: [-6, -6] }), 1.85), 'een echte tunnel (met diepte) wel');
+ok(roadFitsBody(mapOf([]), road([[0, 0], [40, 0]], { tunnel: true }), 1.85), 'een overkapte dienstweg zonder pand erboven wel');
+
+// S14 (#1049): een lang voertuig (vrachtwagen) niet over een smalle dienstweg, wel over een gewone straat; een personenauto wel
+const mVrij = mapOf([]);
+const dienst = road([[-60, -40], [60, -40]]);
+ok(canUseRoad({ model: { wid: 1.85, len: 4.4 } }, dienst, mVrij), 'een auto mag over de smalle dienstweg');
+ok(!canUseRoad({ model: { wid: 2.5, len: 8.5 } }, dienst, mVrij), 'een vrachtwagen niet');
+ok(canUseRoad({ model: { wid: 2.5, len: 8.5 } }, road([[-60, -40], [60, -40]], { width: 6.5, type: 'residential', cat: 'normal' }), mVrij), 'een vrachtwagen wel over een gewone straat');
+
+// S14 (#1049, Martinikerkhof): een weg die alleen op een tweede doodlopend stuk aansluit, is zelf ook doodlopend. Het eerste stuk telde
+// het tweede als aansluiting; de auto reed erin en keerde aan het eind tegen de gevel.
+{
+  const A = road([[0, 0], [30, 0]], { width: 6.5, type: 'residential', cat: 'normal' });
+  const B = road([[30, 0], [34, 0]], { width: 6.5, type: 'residential', cat: 'normal' });
+  const C = road([[-30, 0], [0, 0]], { width: 6.5, type: 'residential', cat: 'normal' });
+  const fiets = road([[34, 0], [34, 30]], { width: 3, type: 'cycleway', cat: 'cycle' });
+  const bs = [box(36, -10, 60, 10)];
+  const roads = [A, B, C, fiets];
+  const mK = { ...mapOf(bs), roads, _roadVer: 1, roadsNear: (x, y, r) => roads.filter((q) => q.pts.some((p) => Math.abs(p[0] - x) <= r + 40 && Math.abs(p[1] - y) <= r + 40)) };
+  const auto = { model: { wid: 1.85, len: 4.4 } };
+  ok(!canUseRoad(auto, B, mK), 'het korte stuk met het pand 2 m voor het eind is doodlopend (ook met een fietspad aan het eind)');
+  ok(!canUseRoad(auto, A, mK), 'het stuk dat alleen op dat korte stuk aansluit ook');
+  ok(canUseRoad(auto, C, mK), 'de weg ervoor wel (aan zijn eind ligt genoeg ruimte om te keren)');
+}
+
+// S14 (#1049, Wildeplaats): uitwijken voor een tegenligger (laneMode squeeze) schuift de auto niet tegen de gevel
+{
+  const mW = mapOf([box(0, -4.5, 40, -2.6)]); // een huis 2,6 m rechts van de hartlijn (rijrichting +x: rechts is -y)
+  const smal = road([[0, 0], [20, 0], [40, 0]]);
+  roadClearance(mW, smal);
+  const v = { model: { wid: 1.8 }, halfWid: 0.9, laneMode: 'squeeze' };
+  const p = trafficLanePoint(mW, smal, 1, 1, v);
+  ok(Math.abs(p[1]) + 0.9 <= 2.6 - 0.4, 'uitwijken houdt de flank minstens 0,4 m van de gevel', `${p[1].toFixed(2)}`);
+  v.laneMode = null;
+  const q = trafficLanePoint(mW, smal, 1, 1, v);
+  ok(Math.abs(q[1]) <= Math.abs(p[1]) + 1e-9, 'gewoon rijden ligt niet verder naar de gevel dan uitwijken', `${q[1].toFixed(2)}`);
+}
+
+// S14 (#1049, Stalstraat): geen auto laten verschijnen vlak bij een scherpe knik; wel op een recht stuk
+{
+  const knik = road([[0, 0], [40, 0], [40, 40]]);
+  ok(spawnInBend({ road: knik, x: 36, y: 0, halfLen: 2.2 }), 'niet 4 m voor een haakse knik');
+  ok(!spawnInBend({ road: knik, x: 10, y: 0, halfLen: 2.2 }), 'wel 30 m ervoor');
+  ok(!spawnInBend({ road: road([[0, 0], [40, 0], [80, 4]]), x: 38, y: 0, halfLen: 2.2 }), 'wel bij een flauwe bocht');
+}
 console.log(`roadfit_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);
