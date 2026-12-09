@@ -3,6 +3,12 @@ import { accentVan } from './sidejobprofiel.js';
 // Bijbaantje: studentenverhuizing tijdens de KEI-week. Spullen uit de oude
 // kamer in het busje sjouwen, voorzichtig door de stad rijden en alles heel
 // bij de nieuwe kamer afleveren.
+//
+// Samen spelen (kwaliteitsronde 0.70 S4b, #1481): een meespeler is tweede sjouwer (BIJBAAN_REGELS.verhuizing). Met E bij de oude deur
+// pakt hij iets op (helperActie), loopt ermee naar de achterkant van het busje en zet het er vanzelf in; bij het nieuwe adres pakt hij
+// met E iets uit het busje en zet het vanzelf voor de deur. Zijn plek komt van coopHelpers (coopbijbaan.js bijbaanHelpers). Onderweg
+// rijdt hij mee als bijrijder (E is dan instappen: de baan zegt alleen bij laden en uitladen dat er iets te sjouwen is). Valt hij weg,
+// dan gaat wat hij droeg terug op de stapel. Schade in het busje telt voor iedereen; elke meespeler krijgt het volle loon.
 
 import { unlockAchievement } from './achievements.js';
 import {
@@ -158,6 +164,7 @@ export default {
     } else d.prevSpeed = null;
 
     updateBuddy(c);
+    updateGasten(c);
 
     if (d.phase === 'drive' && Math.hypot(v.x - d.new.x, v.y - d.new.y) < 16 && p.inVehicle !== v) {
       d.phase = 'unload';
@@ -233,9 +240,30 @@ export default {
     return null;
   },
 
+  // Samen spelen (S4b): de tweede sjouwer pakt met E iets op bij de oude deur of uit het busje (h = { slot, x, y }).
+  helperActie(c, h) {
+    const d = c.data, v = c.vehicle;
+    if (!d.items || !v || !h || !(h.slot >= 1) || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return false;
+    const meld = (t) => { if (c.world.coopMeld) c.world.coopMeld(h.slot, t); };
+    if (d.items.some((x) => x.state === 'gast' && x.gastSlot === h.slot)) { meld('Je draagt al iets: loop ermee naar ' + (d.phase === 'load' ? 'het busje.' : 'de voordeur.')); return false; }
+    const rear = vanRear(v);
+    let it = null, van = null;
+    if (d.phase === 'load' && Math.hypot(d.old.x - h.x, d.old.y - h.y) < REACH + GAST_REACH) { it = d.items.filter((x) => x.state === 'old').pop(); van = 'old'; }
+    else if (d.phase === 'unload' && Math.hypot(rear.x - h.x, rear.y - h.y) < REACH + GAST_REACH) { it = d.items.find((x) => x.state === 'van'); van = 'van'; }
+    if (!it) { meld(d.phase === 'load' ? 'Pak iets bij de oude deur.' : d.phase === 'unload' ? 'Pak iets bij de achterkant van het busje.' : 'Rijd mee: sjouwen doe je bij het nieuwe adres.'); return false; }
+    if (it.mesh) { c.removeMesh(it.mesh); it.mesh = null; }
+    it.state = 'gast'; it.gastSlot = h.slot; it.buddyFrom = van;
+    it.mesh = c.addMesh(stackMesh(it));
+    it.mesh.position.set(h.x, 0.55, h.y);
+    if (van === 'old') placeStack(c, d.old);
+    meld(`Je sjouwt ${it.name}. Loop naar ${van === 'old' ? 'de achterkant van het busje' : 'de voordeur'}.`);
+    return true;
+  },
+
   view(c) {
     const d = c.data, v = c.vehicle;
     if (!d.items) return {};
+    const help = gastKanSjouwen(d);
     const n = d.items.length;
     const avg = Math.round(d.items.reduce((s, x) => s + x.hp, 0) / n);
     const carried = d.items.find((it) => it.state === 'carried');
@@ -243,14 +271,14 @@ export default {
     if (d.phase === 'load') {
       const inVan = d.items.filter((x) => x.state === 'van').length;
       const target = carried ? rear : d.old;
-      return { marker: { x: target.x, y: target.y }, progress: `Inladen ${inVan}/${n}`, goal: { label: carried ? 'Naar de achterkant van het busje' : `Spullen van ${d.student.name}`, desc: carried ? carried.name : `Oude kamer aan de ${d.old.street}` } };
+      return { marker: { x: target.x, y: target.y }, progress: `Inladen ${inVan}/${n}`, goal: { label: carried ? 'Naar de achterkant van het busje' : `Spullen van ${d.student.name}`, desc: carried ? carried.name : `Oude kamer aan de ${d.old.street}` }, help };
     }
     if (d.phase === 'drive') {
       return { marker: { x: d.new.x, y: d.new.y }, progress: `Onderweg · ${avg}% heel`, goal: { label: `Naar ${d.new.street}`, desc: `Nieuwe kamer in ${d.new.area}. Geen klappen!` } };
     }
     const done = d.items.filter((x) => x.state === 'done').length;
     const target = carried ? d.new : rear;
-    return { marker: { x: target.x, y: target.y }, progress: `Uitladen ${done}/${n} · ${avg}% heel`, goal: { label: carried ? 'Naar de voordeur' : 'Uitladen bij het busje', desc: carried ? carried.name : 'Achterkant van het busje, E' } };
+    return { marker: { x: target.x, y: target.y }, progress: `Uitladen ${done}/${n} · ${avg}% heel`, goal: { label: carried ? 'Naar de voordeur' : 'Uitladen bij het busje', desc: carried ? carried.name : 'Achterkant van het busje, E' }, help };
   },
 
   onCarryLost(c) {
@@ -266,12 +294,50 @@ export default {
     const d = c.data;
     if (d.ped) freePed(d.ped);
     dropBuddy(c, false);
+    for (const it of (d.items || []).filter((x) => x.state === 'gast')) dropGast(c, it, false);
   },
 };
 
+const GAST_REACH = 1.5; // een gast staat op afstand van het netwerk: wat ruimer dan de eigen E
+
+// Is er nu iets te sjouwen voor een tweede sjouwer? (view().help: dan is E bij een gast voor de baan, anders voor instappen)
+export function gastKanSjouwen(d) {
+  if (!d || !d.items) return false;
+  if (d.phase === 'load') return d.items.some((x) => x.state === 'old' || x.state === 'gast');
+  if (d.phase === 'unload') return d.items.some((x) => x.state === 'van' || x.state === 'gast');
+  return false;
+}
+
+// De spullen die een gast draagt: volgen zijn plek (coopHelpers), en bij het busje of de deur gaan ze er vanzelf in of neer.
+function updateGasten(c) {
+  const d = c.data, v = c.vehicle;
+  const dragen = d.items.filter((x) => x.state === 'gast');
+  if (!dragen.length) return;
+  const hulp = typeof c.world.coopHelpers === 'function' ? c.world.coopHelpers() || [] : [];
+  for (const it of dragen) {
+    const h = hulp.find((q) => q.slot === it.gastSlot);
+    if (!h) { dropGast(c, it, true); continue; } // weggevallen of doet niet meer mee: terug op de stapel
+    if (it.mesh) it.mesh.position.set(h.x, 0.55, h.y);
+    const target = it.buddyFrom === 'old' ? vanRear(v) : d.new;
+    if (Math.hypot(target.x - h.x, target.y - h.y) > REACH + GAST_REACH) continue;
+    if (it.mesh) { c.removeMesh(it.mesh); it.mesh = null; }
+    if (it.buddyFrom === 'old') { it.state = 'van'; loadedCheck(c, it); }
+    else { placeDone(c, it); deliveredCheck(c); }
+    if (c.world.coopMeld) c.world.coopMeld(it.gastSlot, it.buddyFrom === 'old' ? `${it.name} staat in het busje.` : `${it.name} staat voor de deur.`);
+    it.gastSlot = 0;
+  }
+}
+function dropGast(c, it, back = true) {
+  const d = c.data;
+  if (it.mesh) { c.removeMesh(it.mesh); it.mesh = null; }
+  it.state = it.buddyFrom === 'old' ? 'old' : 'van';
+  it.gastSlot = 0;
+  if (back && it.state === 'old') placeStack(c, d.old);
+}
+
 function loadedCheck(c, it) {
   const d = c.data, world = c.world;
-  const left = d.items.filter((x) => x.state === 'old' || x.state === 'buddy' || x.state === 'carried').length;
+  const left = d.items.filter((x) => x.state === 'old' || x.state === 'buddy' || x.state === 'carried' || x.state === 'gast').length;
   if (!left) {
     d.phase = 'drive';
     if (d.ped) { say(world, d.ped, 'Ik fiets er wel achteraan!', 3); freePed(d.ped); d.ped = null; }
