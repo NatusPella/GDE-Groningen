@@ -131,7 +131,8 @@ function startRide(w, c) {
   // deed (kwaliteitsronde 0.70). Wie op de grond (niet op het water) instapt, krijgt een volle tank van de grondploeg.
   const bijgevuld = c.onGround && !c.opWater && c.flight.fuel < 0.98 && VB.tankOp(c);
   syncBodies(w, c);
-  w.addMessage(`${bijgevuld ? 'De grondploeg vult de brandstof bij. ' : ''}Ballon: {SPACE} stijgt, {SHIFT} daalt, {E} stapt uit op de grond. De wind stuurt.`, 6, { kind: 'tip', key: 'ballon-keys' });
+  if (bijgevuld) w.addMessage('De grondploeg vult de brandstof bij.', 4); // eigen kaart: samen met de tip werd het 20 woorden
+  w.addMessage(`Ballon: {SPACE} stijgt, {SHIFT} daalt, {E} stapt uit op de grond. De wind stuurt.`, 6, { kind: 'tip', key: 'ballon-keys' });
 }
 
 // Het lichaam van de speler en zijn metgezel hangen in de mand.
