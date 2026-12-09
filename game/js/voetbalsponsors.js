@@ -14,7 +14,7 @@ export const SORTS = {
   bakker: { naam: 'Bakker', pand: 'bakery', voor: ['Knappe', 'Warme', 'Gouden', 'Korstige'], na: ['Bakkerij', 'Oven', 'Broodhuis'] },
   bouwmarkt: { naam: 'Bouwmarkt', pand: 'doityourself', voor: ['Klus', 'Hamer', 'Schroef', 'Plank'], na: ['Bouwmarkt', 'Centrum', 'Depot'] },
   auto: { naam: 'Autodealer', pand: 'car', voor: ['Wielen', 'Pedaal', 'Remspoor', 'Stuur'], na: ['Auto', 'Garage', 'Occasions'] },
-  snackbar: { naam: 'Snackbar', pand: 'fast_food', voor: ['Frituur', 'Krokante', 'Hete', 'Gouden'], na: ['Snackhoek', 'Kiosk', 'Frituur'] },
+  snackbar: { naam: 'Snackbar', pand: 'fast_food', voor: ['Smikkel', 'Krokante', 'Hete', 'Gouden'], na: ['Snackhoek', 'Kiosk', 'Frituur'] },
   bank: { naam: 'Bank', pand: 'bank', voor: ['Spaarvarken', 'Zilvervloot', 'Kluis', 'Rentenier'], na: ['Bank', 'Spaarkas', 'Fonds'] },
   supermarkt: { naam: 'Supermarkt', pand: 'supermarket', voor: ['Volle', 'Karretje', 'Schap', 'Mandje'], na: ['Markt', 'Super', 'Winkel'] },
   fiets: { naam: 'Fietsenmaker', pand: 'bicycle', voor: ['Trap', 'Ketting', 'Wiel', 'Bel'], na: ['Fietsen', 'Rijwiel', 'Tweewielers'] },

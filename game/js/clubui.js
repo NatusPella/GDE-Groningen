@@ -187,5 +187,6 @@ export function clubAct(world, d) {
   else if (a === 'kitvar') { V.replaceCareer(KIT.withKitChoice(V.getCareer(), { variant: id })); cui.msg = ''; }
   else if (a === 'kitnum') { const c = V.getCareer(), nu = KIT.kitChoice(c).number, n = Math.max(1, Math.min(99, nu + (Number(id) || 0))); V.replaceCareer(KIT.withKitChoice(c, { number: n })); }
   else if (a === 'verkoop') { if (!ask(a)) { const r = V.sellShare(world, id); cui.msg = r.ok ? `Aandeel verkocht voor ${euro(r.price)}.` : r.reason || 'Dat lukt nu niet.'; } }
-  else if (a === 'sponsor') { const c = V.getCareer(), r = C.acceptSponsor(c, id, V.getSponsorPandIndex(), V.clubPlace(c.club)); if (r.ok) V.replaceCareer(r.career); cui.msg = r.ok ? 'Sponsor getekend.' : r.reason || 'Dat lukt nu niet.'; }
+  // het pand: null laat voetbalsponsors de geregistreerde zoeker van sponsorpanden.js gebruiken (te koop, plaats als [x, y]); getSponsorPandIndex wil { x, y } en vond zo nooit een pand
+  else if (a === 'sponsor') { const c = V.getCareer(), r = C.acceptSponsor(c, id, null, V.clubPlace(c.club)); if (r.ok) V.replaceCareer(r.career); cui.msg = r.ok ? 'Sponsor getekend.' : r.reason || 'Dat lukt nu niet.'; }
 }
