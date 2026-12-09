@@ -46,7 +46,17 @@ OscillatorNode.prototype.start = function (...a) {
 const subs = [];
 const lineEl = () => document.querySelector('#cine .cine-line');
 const spkEl = () => document.querySelector('#cine .cine-speaker');
+// de openingsfilm (intromontage.js, cinematic 'intro') heeft zijn eigen ondertitel: <b class="spk">Naam:</b> en de regel, met een uitleg erachter
+const filmSub = () => {
+  const el = document.querySelector('#intro-montage .im-sub.on');
+  if (!el) return null;
+  const c = el.cloneNode(true); const b = c.querySelector('.spk'); const spk = b ? b.textContent.replace(/:$/, '').trim() : '';
+  if (b) b.remove(); for (const x of c.querySelectorAll('.nl-gloss, .nl-sub, .fy-uitspraak')) x.remove();
+  return { text: c.textContent.replace(/\s+/g, ' ').trim(), spk };
+};
 new MutationObserver(() => {
+  const fs = filmSub();
+  if (fs && fs.text) { const last = subs[subs.length - 1]; if (!(last && last.text === fs.text && T() - last.t < 400)) subs.push({ t: T(), text: fs.text, spreker: fs.spk }); return; }
   const l = lineEl(); const text = l ? l.textContent.trim() : '';
   if (!text) return;
   const last = subs[subs.length - 1];
@@ -88,6 +98,10 @@ const result = {};
 // --- 1. de opening van een echt nieuw spel
 const key = (k, code) => { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: k, code, bubbles: true })); } };
 const ss = document.getElementById('start-screen');
+// eerst het hoofdmenu afwachten: het laadscherm staat er tot de wereld er is (op een drukke machine ruim een minuut); de oude lus gaf het
+// na 60 s op en bleef dan in het menu staan (kwaliteitsronde 0.70, audio probleem 9; S8)
+for (let i = 0; i < 1200 && !(ss && ss.classList.contains('visible')) && !document.body.classList.contains('game-started'); i++) await sleep(250);
+result.menuNa = T();
 if (!TB.skipOpening) {
   for (let i = 0; i < 120; i++) {
     const up = !!ss && ss.classList.contains('visible');
@@ -103,7 +117,7 @@ if (!TB.skipOpening) {
   for (let i = 0; i < 3000; i++) { // tot 300 s
     await sleep(100);
     const active = cine.isCinematicActive();
-    if (cine.isCinematicActive('story-opening')) started = started || T();
+    if (cine.isCinematicActive('story-opening') || cine.isCinematicActive('intro')) started = started || T(); // 'intro': de openingsfilm, 'story-opening': de oude opening
     if (started && !active) { if (++quiet > 40) break; } else quiet = 0;
   }
   result.opening = { begin: started ? started - tOpen : null, ...judge(tOpen, T()) };
