@@ -225,7 +225,7 @@ const CONTROL_LONG = [
     ['Richten', 'Richten; jachtgeweer: door de kijker.'],
     ['Volgend doel', 'Tijdens het richten: volgend doelwit (of {MOUSE} snel opzij).'],
     ['Slaan', 'Slaan: vuisten, knuppel, hockeystick, bezem, fietspomp, klomp, polsstok (nog eens: wisselen).'],
-    ['Pistool', 'Pistool, uzi, waterpistool.'],
+    ['Pistool', 'Pistool, machinepistool, waterpistool.'],
     ['Hagelgeweer', 'Hagelgeweer, jachtgeweer.'],
     ['Carbid', 'Carbidbus, vuurwerkpijlen.'],
     ['Wapen wisselen', 'Volgend of vorig wapen ({WHEEL}).'],
