@@ -48,7 +48,14 @@ const V = (f) => 'audio/voicelines/lines/rikus/' + f + '.mp3';
   const r = maak(subs, plays, [], () => 'stem')(0, 6000);
   ok(r.rows[0].stem === 'afgekapt' && r.rows[1].stem === 'geweigerd', 'afgekapt en geweigerd', JSON.stringify(r.rows.map((x) => x.stem)));
 }
-// 5. de sensoren hangen aan het element zelf (new Audio() hangt niet in het document, dus een luisteraar op document hoort niets)
+// 5. de eerste regel van een scène telt geen opname van voor het begin van de meting (S8c: M01.outro gaf een 'dubbel' met een gesprek van daarvoor)
+{
+  const subs = [{ t: 5000, text: 'Goud.', spreker: 'Berend' }];
+  const plays = [{ t: 3700, src: 'audio/voicelines/lines/anita/dan_nemen_we.mp3', ok: true, cut: null, ended: true }, { t: 4990, src: V('goud'), ok: true, cut: null, ended: true }];
+  const r = maak(subs, plays, [], () => 'stem')(4000, 8000);
+  ok(r.rows[0].stem === 'start' && !r.rows[0].dubbel, 'een opname van voor de scène telt niet mee', JSON.stringify(r.rows[0]));
+}
+// 6. de sensoren hangen aan het element zelf (new Audio() hangt niet in het document, dus een luisteraar op document hoort niets)
 ok(/this\.addEventListener\('ended', onEnded\)/.test(src) && /this\.addEventListener\('pause', onPause\)/.test(src), 'ended en pause worden per element gemeten');
 ok(!/document\.addEventListener\('ended'/.test(src), 'geen luisteraar op document voor ended (die hoort een losse Audio nooit)');
 

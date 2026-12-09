@@ -98,7 +98,8 @@ function judge(from, to) {
   for (let i = 0; i < mine.length; i++) {
     const s = mine[i];
     const until = (mine[i + 1] ? mine[i + 1].t : to) + 300;
-    const na = Math.max(s.t - VOOR_MS, i > 0 ? mine[i - 1].t : -Infinity);
+    // de eerste regel van een scène kijkt niet terug voor het begin van de meting (een gesprek van daarvoor telde anders als 'dubbel')
+    const na = Math.max(s.t - VOOR_MS, i > 0 ? mine[i - 1].t : from);
     const ps = plays.filter((q) => q.t > na && q.t < Math.min(s.t + 700, until) && /voicelines/.test(q.src));
     const goed = ps.filter((q) => q.ok === true || q.ok === null);
     let stem = 'stil';
