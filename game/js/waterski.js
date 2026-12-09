@@ -184,7 +184,8 @@ function updateGame(w, dt) {
     return;
   }
   const k = (a, b) => input.isDown(a) || input.isDown(b);
-  const inp = { steer: (k('a', 'arrowleft') ? 1 : 0) - (k('d', 'arrowright') ? 1 : 0), jump: false, grab: false, spin: 0 };
+  // +px (de v-as van frame()) ligt op het scherm rechts van de vaarrichting (y loopt naar het zuiden): D leunt naar rechts, A naar links
+  const inp = { steer: (k('d', 'arrowright') ? 1 : 0) - (k('a', 'arrowleft') ? 1 : 0), jump: false, grab: false, spin: 0 };
   inp.spin = inp.steer;
   if (input.wasPressed(' ')) { input.consume(' '); inp.jump = true; }
   if (input.wasPressed('e')) { input.consume('e'); inp.grab = true; }
