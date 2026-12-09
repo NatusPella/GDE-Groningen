@@ -2,6 +2,8 @@
 // Per poging: een voertuig leveren via de garage, op 1,2 m naast de flank gaan staan (afwisselend links en rechts), één keer Y tikken
 // en 6 s wachten. Telt hoe vaak Y instapt en legt bij een mislukte poging vast wie de toets E pakte (de aanroeper van input.consume)
 // en wat findEnterableVehicle en deurVrij op dat moment zeiden. --opts='{"n":15}' zet het aantal pogingen.
+// S11b (#1478): de speler kijkt naar het voertuig, zoals wie ernaartoe loopt (--opts='{"kijk":false}' kijkt langs de romp zoals
+// de S11-meting). Per poging staat erbij of de markering (entermarker.js) op dit voertuig stond voordat Y ging.
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 for (let i = 0; i < 240 && !(window.__debug && window.__debug.world && window.__scene3d); i++) await sleep(500);
 const D = window.__debug; const w = D.world; const p = w.player; const map = w.map;
@@ -70,6 +72,7 @@ for (let i = 0; i < N; i++) {
     p.x = v.x + Math.cos(v.angle + kant * Math.PI / 2) * off; p.y = v.y + Math.sin(v.angle + kant * Math.PI / 2) * off; p.vx = 0; p.vy = 0;
     const gezet = { px: p.x, py: p.y, vx: v.x, vy: v.y };
     w.camYaw = v.angle; await sleep(1200);
+    if (TB.kijk !== false) { const a = Math.atan2(v.y - p.y, v.x - p.x); w.camYaw = a; p.angle = a; await sleep(700); }
     r.verschoven = { speler: +Math.hypot(p.x - gezet.px, p.y - gezet.py).toFixed(2), voertuig: +Math.hypot(v.x - gezet.vx, v.y - gezet.vy).toFixed(2), parked: !!v.parked, rolling: !!v.rollingFree, snelheid: +(v.speed || 0).toFixed(2) };
     if (!TB.vast) {
     // stond de plek in een gevel of hek, dan duwt het spel je weg: dan de andere kant (zoals een speler zou doen)
@@ -86,6 +89,10 @@ for (let i = 0; i < N; i++) {
     r.niveau = { speler: +(p.gz + p.z).toFixed(2), voertuig: +(v.z || 0).toFixed(2) };
     r.deurVrij = p.deurVrij(v, null);
     r.driver = String(v.driver);
+    { const mk = window.__scene3d && window.__scene3d.scene.getObjectByName('instapmarkering');
+      r.markering = mk && mk.visible ? (Math.hypot(mk.position.x - v.x, mk.position.z - v.y) < 0.05 ? 'dit' : 'ander') : 'geen'; }
+    // één beeld van de markering terwijl een ander voertuig dichterbij staat (bewijs voor docs/kwaliteit-0.70/fase2/S11/)
+    if (r.vindt === 'ander' && r.markering === 'dit' && !out.beeld) { out.beeld = r.id; console.log('[capture] jpg:instap-markering@960'); await sleep(2500); }
     log.length = 0; seen = 0;
     const t = performance.now();
     await tap('y', 150);

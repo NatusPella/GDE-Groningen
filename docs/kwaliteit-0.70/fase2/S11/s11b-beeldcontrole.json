@@ -1,0 +1,266 @@
+{
+ "run5": {
+  "ballon": {
+   "lanceerplek": {
+    "naam": "Ballonmand",
+    "d": 1023
+   },
+   "kaartplekken": [
+    "Ballon: de weide naast het vliegveld van Eelde",
+    "Ballon: de Dollarddijk bij Termunten"
+   ],
+   "teDoen": null,
+   "mand": true,
+   "kaartplekkenNu": 3,
+   "aanBoord": true,
+   "water": {
+    "x": -749,
+    "y": -317
+   },
+   "opWater": true,
+   "meldingenWater": [
+    "Ballon: {SPACE} stijgt, {SHIFT} daalt, {E} stapt uit op de grond. De wind stuurt.",
+    "Dierenboek: Meeuw",
+    "Je landt op het water. Brand op en zoek land."
+   ],
+   "uitgestapt": true,
+   "spelerOpLand": true,
+   "afstandTotMand": 9,
+   "meldingenUit": [
+    "De grondploeg vist de mand op en zet je aan de kant.",
+    "Dierenboek: Eend"
+   ]
+  },
+  "kaartje": {
+   "van": "Groningen Noord",
+   "naar": "Haren",
+   "menu": false,
+   "meldingen": [
+    "Dierenboek: Meeuw",
+    "Je landt op het water. Brand op en zoek land.",
+    "De grondploeg vist de mand op en zet je aan de kant.",
+    "Dierenboek: Eend"
+   ]
+  },
+  "heli": {
+   "opmerking": "geen heli: Te weinig ruimte voor de rotor. Zoek een open plek"
+  },
+  "kadedienst": {
+   "plek": {
+    "naam": "Watersportvereniging De Kolk",
+    "x": 586,
+    "y": 219
+   },
+   "dienstboot": true,
+   "vaarnet": {
+    "geladen": true,
+    "afstand": 4,
+    "open": true,
+    "klasse": 4,
+    "bootKlasse": 3
+   },
+   "inBoot": true,
+   "meldingenNaG": [
+    "Een getuige belt de politie. Maak dat je wegkomt",
+    "Niet nu: maak eerst je missie af",
+    "Ga terug naar de auto: nog 21 s"
+   ],
+   "hud": "Stap in Berends bakkiegas en remsturenuitstappen440 m",
+   "uitMetE": false
+  },
+  "vliegtuig": {
+   "kist": true,
+   "toren": {
+    "wrak": false,
+    "crashed": false,
+    "x": 92,
+    "y": 0,
+    "z": 59,
+    "voorbijToren": false
+   },
+   "rand": {
+    "bounds": [
+     -30670,
+     -42925,
+     48330,
+     45075
+    ],
+    "na": {
+     "x": -1956,
+     "koers": 3.14,
+     "binnen": true,
+     "meldingen": [
+      "Nul krassen, vijftienhonderd punten: opnieuw beginnen? Druk op {ENTER} (of {E}).",
+      "De radio kraakt. De autopiloot pakt de knuppel.",
+      "De autopiloot draait je zachtjes terug."
+     ]
+    }
+   }
+  },
+  "eerstepersoon": {
+   "sedan": {
+    "cam": {
+     "x": -2.24,
+     "y": 1.62,
+     "z": -3.73
+    },
+    "fov": 63.55769130519216,
+    "near": 0.08,
+    "fp": true,
+    "stralen": {
+     "midden": "Mesh<Group<Scene",
+     "onder-midden": "Mesh<Group<Scene",
+     "onder-diep": "Mesh<Group<Scene",
+     "links-onder": "Mesh<Group<Scene",
+     "rechts-onder": "Mesh<Group<Scene",
+     "midden-onder-rechts": "Mesh<Group<Scene",
+     "onder-rechts-diep": "Mesh<Group<Scene"
+    }
+   },
+   "taxi": {
+    "cam": {
+     "x": -0.25,
+     "y": 1.16,
+     "z": -0.31
+    },
+    "fov": 64,
+    "near": 0.08,
+    "fp": true,
+    "stralen": {
+     "midden": "Mesh<green-chunk<Scene",
+     "onder-midden": "interieur-vast<interior<Mesh<Group",
+     "onder-diep": "interieur-vast<interior<Mesh<Group",
+     "links-onder": "interieur-vast<interior<Mesh<Group",
+     "rechts-onder": "interieur-vast<interior<Mesh<Group",
+     "midden-onder-rechts": "interieur-vast<interior<Mesh<Group",
+     "onder-rechts-diep": "interieur-vast<interior<Mesh<Group"
+    }
+   }
+  }
+ },
+ "run6": {
+  "kaartje": {
+   "van": "Groningen Noord",
+   "naar": "Haren",
+   "menu": false,
+   "meldingen": [
+    "Dierenboek: Eend"
+   ]
+  },
+  "heli": {
+   "dakHoogte": 10,
+   "voor": {
+    "inHeli": true,
+    "z": 9.9,
+    "opGrond": true,
+    "landKind": "roof"
+   },
+   "na": {
+    "uitgestapt": true,
+    "x": -5,
+    "y": -6,
+    "niveau": 0,
+    "meldingen": [
+     "Ga terug naar de auto: nog 13 s",
+     "Je klimt via de brandtrap naar beneden."
+    ]
+   }
+  },
+  "kadedienst": {
+   "plek": {
+    "naam": "Watersportvereniging De Kolk",
+    "x": 586,
+    "y": 219
+   },
+   "dienstboot": true,
+   "vaarnet": {
+    "geladen": true,
+    "afstand": 4,
+    "open": true,
+    "klasse": 4,
+    "bootKlasse": 3
+   },
+   "inBoot": true,
+   "meldingenNaG": [
+    "Geen vaarroute gevonden",
+    "Nul krassen, vijftienhonderd punten gestopt. Je kunt hem opnieuw starten",
+    "Een getuige belt de politie. Maak dat je wegkomt"
+   ],
+   "hud": "\n<p style=\"margin:2em;font:18px sans-serif\">GDE Groningen heeft JavaScript nodig. Zet JavaScript aan in je browser en laad de pagina opnieuw.</p>\n\nKiezelweek13:",
+   "uitMetE": false
+  },
+  "vliegtuig": {
+   "kist": true,
+   "dichtstBijToren": 287,
+   "toren": {
+    "wrak": false,
+    "crashed": false,
+    "x": 287,
+    "y": 0,
+    "z": 60,
+    "voorbijToren": false
+   },
+   "rand": {
+    "bounds": [
+     -30670,
+     -42925,
+     48330,
+     45075
+    ],
+    "na": {
+     "x": -3115,
+     "koers": 3.14,
+     "binnen": true,
+     "meldingen": [
+      "Hier houdt Grunn op: de Kist draait terug",
+      "Ga terug naar de auto: nog 17 s",
+      "De Grenswacht stuurt je terug. \"Kom maar terug als je Platt spreekt.\""
+     ]
+    }
+   }
+  },
+  "eerstepersoon": {
+   "sedan": {
+    "inAuto": true,
+    "cam": {
+     "x": -0.25,
+     "y": 1.16,
+     "z": -0.31
+    },
+    "fov": 64.00000363057318,
+    "near": 0.08,
+    "fp": true,
+    "stralen": {
+     "midden": "Mesh<Group<Scene",
+     "onder-midden": "interieur-vast<interior<Mesh<Group",
+     "onder-diep": "interieur-vast<interior<Mesh<Group",
+     "links-onder": "interieur-vast<interior<Mesh<Group",
+     "rechts-onder": "interieur-vast<interior<Mesh<Group",
+     "midden-onder-rechts": "interieur-vast<interior<Mesh<Group",
+     "onder-rechts-diep": "interieur-vast<interior<Mesh<Group"
+    }
+   },
+   "taxi": {
+    "inAuto": true,
+    "cam": {
+     "x": -0.25,
+     "y": 1.16,
+     "z": -0.31
+    },
+    "fov": 64,
+    "near": 0.08,
+    "fp": true,
+    "stralen": {
+     "midden": "Mesh<Group<Scene",
+     "onder-midden": "interieur-vast<interior<Mesh<Group",
+     "onder-diep": "interieur-vast<interior<Mesh<Group",
+     "links-onder": "interieur-vast<interior<Mesh<Group",
+     "rechts-onder": "interieur-vast<interior<Mesh<Group",
+     "midden-onder-rechts": "interieur-vast<interior<Mesh<Group",
+     "onder-rechts-diep": "interieur-vast<interior<Mesh<Group"
+    }
+   }
+  }
+ },
+ "consoleFouten": []
+}
