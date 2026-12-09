@@ -1093,11 +1093,13 @@ function workshopSections(world, shop, twoWheel) {
   items.push({
     id: 'u-fix', label: boat ? 'Romp plamuren & lakken' : twoWheel ? 'Band plakken & rechtzetten' : 'Deuken eruit', desc: 'Weer helemaal heel', price: fixPrice,
     preview: vehiclePreviewOf(v), stats: [barStat('Staat', v.health ?? 100, 100, 100, '%')],
-    disabled: (v.health ?? 100) >= 100 && !v.riderOff ? 'Mankeert niks' : broke(world, fixPrice),
+    // een lekke band (spijkermat, scherven) laat de gezondheid op 100: die telt ook als kapot (#985)
+    disabled: (v.health ?? 100) >= 100 && !v.riderOff && !v.flat ? 'Mankeert niks' : broke(world, fixPrice),
     buy() {
       if (!pay(world, fixPrice)) return null;
       v.health = 100;
       v.riderOff = false;
+      v.flat = false;
       v.damage = null;
       v.dentLog = [];
       v.meshDirty = true;
