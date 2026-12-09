@@ -173,6 +173,7 @@ if (want('zones')) await guard('zones', async () => {
   if (window.__phonefeed) window.__phonefeed.notify({ text: 'KIEKDOAR MELDT: Nieuwe bankjes op de Grote Markt. De gemeente zet ze er voor de zomer neer.' });
   await sleep(2500);
   let sub = document.getElementById('banter-sub');
+  if (!sub) { const SU = await imp('subtitleui'); sub = SU.createSubtitle({ id: 'banter-sub', speaker: 'bt-speaker', line: 'bt-line' }).el; } // staand is de autopraat er soms nog niet
   if (sub) { const sp = sub.querySelector('.ds-sub-speaker'), ln = sub.querySelector('.ds-sub-line'); if (sp) sp.textContent = 'Tessa:'; if (ln) ln.textContent = 'Eén matras, drie dozen en een pot mosterd. Dit is onze hele inboedel.'; sub.style.opacity = '1'; }
   await sleep(700);
   const deel = { plaats: '#hud .hud-place.on .pl-name', straat: '#hud .hud-location', nieuws: '#hud .pf-card.on, #hud .pf-card', ondertitel: '#banter-sub', minikaart: '#hud .hud-minimap-wrap' };
@@ -183,7 +184,12 @@ if (want('zones')) await guard('zones', async () => {
   const ks = Object.keys(rect);
   for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (hit(rect[ks[i]], rect[ks[j]])) botsing.push(ks[i] + ' x ' + ks[j]);
   for (const k of ['plaats', 'nieuws', 'ondertitel']) if (rect[k]) for (const b of knoppen) if (hit(rect[k], b)) botsing.push(k + ' x knop ' + b.t);
-  out.push({ name: 'zones-meting', viewport: innerWidth + 'x' + innerHeight, rect, botsing });
+  const subEl = document.getElementById('banter-sub'), cs = subEl && getComputedStyle(subEl), hs = getComputedStyle(document.documentElement);
+  if (subEl) rect.ondertitel = R(subEl);
+  if (rect.ondertitel) for (const k of Object.keys(rect)) if (k !== 'ondertitel' && hit(rect[k], rect.ondertitel)) botsing.push('ondertitel x ' + k);
+  if (rect.ondertitel) for (const b of knoppen) if (hit(rect.ondertitel, b)) botsing.push('ondertitel x knop ' + b.t);
+  const subInfo = subEl ? { op: cs.opacity, disp: cs.display, bottom: cs.bottom, left: cs.left, right: cs.right, zone: ['--t-sub-left', '--t-sub-right', '--t-sub-bottom'].map((k) => hs.getPropertyValue(k)).join(' '), cls: document.documentElement.className } : null;
+  out.push({ name: 'zones-meting', viewport: innerWidth + 'x' + innerHeight, rect, botsing: [...new Set(botsing)], sub: subInfo, nieuws: !!window.__phonefeed });
   await shot('zones', 300);
   if (sub) sub.style.opacity = '0';
 });
