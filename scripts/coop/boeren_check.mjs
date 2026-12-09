@@ -33,8 +33,9 @@ export function keurBoeren(E) {
   if (velden && velden.posA && velden.posB) {
     if (!klaar) f.push('boeren: het werk op de percelen is niet afgerond');
     else {
-      if (!klaar.faseA) f.push('boeren: het perceel van de host kwam niet verder: ' + kort(klaar));
-      if (!klaar.faseB) f.push('boeren: het perceel van de gast kwam niet verder: ' + kort(klaar));
+      // 'braak' is de stand van voor het werk: het perceel kwam niet verder (de trekker van de host zonk in run 4 van 09-12 en toch stond er ok)
+      if (!klaar.faseA || klaar.faseA === 'braak') f.push('boeren: het perceel van de host kwam niet verder: ' + kort(klaar));
+      if (!klaar.faseB || klaar.faseB === 'braak') f.push('boeren: het perceel van de gast kwam niet verder: ' + kort(klaar));
     }
   }
   const geladen = eerste(E, 'host', 'boeren-geladen'), gelost = eerste(E, 'host', 'boeren-gelost');

@@ -48,4 +48,7 @@ assert.ok(heeft(keurBoeren({ host: goed.host, gast: goed.gast.slice(0, 3) }), /g
 // de host verkocht niets: faalt
 const nietVerkocht = { ...goed, host: goed.host.map((e) => (e.type === 'boeren-gelost' ? { ...e, verdiend: 0 } : e)) };
 assert.ok(heeft(keurBoeren(nietVerkocht), /niet verkocht/));
+// het perceel van de host bleef braak (zijn trekker zonk): faalt, ook al is 'braak' een niet-lege tekst
+const braak = { ...goed, host: goed.host.map((e) => (e.type === 'boeren-velden-klaar' ? { ...e, faseA: 'braak' } : e)) };
+assert.ok(heeft(keurBoeren(braak), /host kwam niet verder/));
 console.log('boeren_check_test: ok');

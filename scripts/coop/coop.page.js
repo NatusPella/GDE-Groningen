@@ -1794,10 +1794,11 @@ const PHASES = {
       if (posA && posB) {
         const rA = akkerRijen({ x: posA.x, y: posA.y }, posA.a), rB = akkerRijen({ x: posB.x, y: posB.y }, posB.a);
         const af = th.model.len / 2 + 1.6;
-        const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = 4; v.vx = 0; };
+        // de rij is 100 m (akkerRijen); niet ver voorbij het eind: aan de kopakker kan een sloot liggen (in een run reed de trekker van de host erin)
+        const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = l >= 101 ? 0 : 4; v.vx = 0; };
         const geldVoor = w.money; let uitGelogd = false;
         for (let ri = 0; ri < rA.length && performance.now() < eind - 70000; ri++) {
-          for (let l = -6; l <= 106; l += 1) {
+          for (let l = -2; l <= 102; l += 1) {
             zet(th, rA[ri], l); zet(tg, rB[Math.min(ri, rB.length - 1)], l); await sleep(100);
             if (p.inVehicle !== th && !uitGelogd) { uitGelogd = true; log('boeren-host-uit', { ri, l, inVehicle: !!p.inVehicle, wanted: w.wanted || 0, meldingen: hmsgs.slice(-5), t: sec() }); }
             if (ri === 1 && l === 50) { log('boeren-samen-bezig', { werk: [...S.werk.keys()], hud: (document.getElementById('bd-hud') || {}).innerText || '', t: sec() }); shot('boeren-host-ploegt'); }
