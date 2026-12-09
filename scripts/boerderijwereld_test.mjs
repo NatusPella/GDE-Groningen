@@ -581,5 +581,22 @@ await t('samen boeren (#1476): een gast ziet de werktuigen en de aanhanger met l
   g.driver = null; g.coopBestuurder = 0;
 });
 
+await t('het personage wisselt één keer als je gaat boeren en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12)', async () => {
+  const KB = await import('../game/js/karakterbonus.js');
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; w.player.character = 'tammo'; w.activiteitKar = null;
+  const wissels = [];
+  KB.applySwitchHook({ toon: (ww, tekst) => wissels.push(tekst), mag: () => true });
+  const trek = koopCat('trekker-klein'); koopCat('ploeg-3');
+  tik(1);
+  const v = w.vehicles.find((x) => x.farm === trek);
+  for (let i = 0; i < 4; i++) { stapIn(v); tik(1); stapUit(v); w.player.x = v.x + 3; w.player.y = v.y; tik(6); }
+  assert.equal(wissels.length, 1, 'één wissel bij het begin: ' + wissels.join(' | '));
+  w.player.x = ex + 900; w.player.y = ey + 900; tik(6);
+  assert.equal(wissels.length, 2, 'en één bij het weglopen: ' + wissels.join(' | '));
+  KB.applySwitchHook(null); w.activiteitKar = null; w.player.character = 'tammo';
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

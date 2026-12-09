@@ -861,11 +861,22 @@ export function updateBoerderijWereld(dt, w) {
     S.huidig = null;
   }
   for (const veld of S.velden.values()) if (veld.marker) tikVeldMarker(veld.marker, S.t, reducedMotion());
-  { const pl = hoofdspeler(w); if (pl && w.coopRole !== 'client') trackActivity(w, 'farm', !!(pl.inVehicle && pl.inVehicle.farm), dt); }   // boeren doe je als Tessa: wissel bij instappen, terug na uitstappen
+  { const pl = hoofdspeler(w); if (pl && w.coopRole !== 'client') trackActivity(w, 'farm', aanHetBoeren(pl), dt); }   // boeren doe je als Tessa: wissel bij instappen, terug als je van het werk wegloopt
   boerderijHudTik(dt, boerderijHudStand(w));
   if (S.t - (S.oogstT || 0) >= MELD_OOGST_S) { S.oogstT = S.t; meldOogstklaar(w, b); }   // #804: Object.keys en veldStand per perceel hoeven niet elk beeld; een oogstklaar veld mag een halve seconde later gemeld worden
   S.prompt = bepaalPrompt(w);
   if (w.coopMachineGebruik !== gastHaak(w)) w.coopMachineGebruik = gastHaak(w);   // coopnet.js: de E van een gast in een machine van de boerderij
+}
+
+// Ben je aan het boeren? In een machine van de boerderij, of te voet vlak bij een machine of werktuig (koppelen, tanken, laden). Zo wisselt het personage
+// één keer als je aan het werk gaat en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12: acht keer in één ronde).
+export const BOER_TE_VOET_R = 30;
+function aanHetBoeren(pl) {
+  if (pl.inVehicle) return !!pl.inVehicle.farm;
+  const w = BOER_TE_VOET_R;
+  for (const v of S.voertuigen.values()) if (Math.abs(v.x - pl.x) < w && Math.abs(v.y - pl.y) < w && dist(v.x, v.y, pl.x, pl.y) < w) return true;
+  for (const i of S.werktuigen.values()) if (Math.abs(i.x - pl.x) < w && Math.abs(i.y - pl.y) < w && dist(i.x, i.y, pl.x, pl.y) < w) return true;
+  return false;
 }
 
 // Een veld dat net oogstklaar werd: één melding en het geluid, waar je ook bent (de gewassen groeien in speltijd, ook als je wegrijdt of slaapt).
