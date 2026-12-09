@@ -36,6 +36,7 @@ const DOOR_NEAR_M = 30; // m van de winkelmarker: dichterbij wijst de gids naar 
 import { getPigeonFlight, stopPigeonMode } from './pigeonmode.js';
 import { isHeliRunActive, abortHeliRun } from './helirun.js';
 import { jumpPrep, jumpSpot, openRond } from './storyjump.js';
+import { quitTrainDrive } from './traindrive.js'; // a jump out of a train drive (storyjump.js quitTrain)
 import { remindDue, remindText } from './storyremind.js';
 import { stepDoel, doelInZin } from './stepdoel.js'; import { warpGasten } from './groepwarp.js';
 import { isLoopbaanGestart, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
@@ -1986,10 +1987,11 @@ export function devJumpTo(id, opts = {}) {
   if (k < 0 || !stepAvailable(STEPS[k])) return false;
   const p0 = hoofdspeler(world);
   const fromX = p0.x, fromY = p0.y;
-  for (const a of jumpPrep({ missionActive: isMissionActive(), pigeon: !!world.pigeonMode, heliRun: isHeliRunActive(), inVehicle: !!p0.inVehicle })) {
+  for (const a of jumpPrep({ missionActive: isMissionActive(), pigeon: !!world.pigeonMode, heliRun: isHeliRunActive(), train: !!world.trainDriving, inVehicle: !!p0.inVehicle })) {
     if (a === 'abortMission') failActiveMission(world, 'Missie afgebroken', 'Afgebroken');
     else if (a === 'stopPigeon') stopPigeonMode(world);
     else if (a === 'abortHeli') abortHeliRun();
+    else if (a === 'quitTrain') quitTrainDrive(world, true);
     else if (a === 'exitVehicle') p0.exitVehicle(world.map, world);
   }
   if (isMissionActive()) return false;

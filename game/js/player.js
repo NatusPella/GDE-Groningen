@@ -1306,7 +1306,7 @@ function pushVehicleAudio(world, v, first, second) {
   const q = world.audioEvents || (world.audioEvents = []);
   const door = !v.isBoat;
   // a sailing boat has no engine to start
-  if (v.isBoat && v.model && v.model.sail) { first = first && first.startsWith('engine') ? null : first; second = second && second.startsWith('engine') ? null : second; }
+  if (v.isBoat && v.model && (v.model.sail || v.model.zeil)) { first = first && first.startsWith('engine') ? null : first; second = second && second.startsWith('engine') ? null : second; }
   const auto = heeftAutoPortier(v); // de opname van het portier (sfx/samples.js, #460): auto, bestelwagen, taxi
   if (first && (door || !first.startsWith('door'))) q.push({ kind: first, x: v.x, y: v.y, auto });
   if (second && (door || !second.startsWith('door'))) q.push({ kind: second, x: v.x, y: v.y, auto });

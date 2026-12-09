@@ -1372,6 +1372,8 @@ function endInFailure(world, text) {
   if (world.pigeonMode) stopPigeonMode(world);
   // an aborted or skipped H15 must not leave the heli run flying on
   if (isHeliRunActive()) abortHeliRun();
+  // and a failed, aborted or jumped-over M19 ride must not leave the player locked in the cab of the museum train
+  if (chainState().stage) leaveRit(world, chainState().stage);
   dropPursuer(world);
   // release before the stage goes: releaseMissionVehicle reads stage.target to hand a chased vehicle back to traffic
   releaseMissionVehicle(world);
@@ -3673,7 +3675,7 @@ function updateStages(dt, world, def) {
     case 'rit': {
       const r = updateRit(dt, world, st, S, hint);
       if (r === 'done') { leaveRit(world, S); nextStage(world, def); }
-      else if (r && r.fail) { leaveRit(world, S); fail(world, def, r.fail); }
+      else if (r && r.fail) fail(world, def, r.fail);
       break;
     }
     case 'timing': {

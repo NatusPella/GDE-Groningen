@@ -20,7 +20,7 @@ export function humanPowered(v) {
 // Sailing boats (model.sail: the skûtsje) have no engine either: wind in the
 // rig, wood and rigging creaking, the bow wash, a luffing sail (updateSailing).
 export function sailPowered(v) {
-  return !!(v && v.isBoat && v.model && v.model.sail);
+  return !!(v && v.isBoat && v.model && (v.model.sail || v.model.zeil));
 }
 export const noMotor = (v) => humanPowered(v) || sailPowered(v);
 
