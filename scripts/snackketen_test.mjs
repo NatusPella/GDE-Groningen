@@ -82,5 +82,21 @@ check('upgrades cost more per level', S.upgradeCost(1) > S.upgradeCost(0) && S.u
   check('with no free ground the door itself is the counter', none.x === 10 && none.y === 20);
 }
 
+{
+  // #1475: de koopprompt toont wat de volgende vestiging echt toevoegt, niet de vaste €4 per minuut
+  const c = S.newChain();
+  check('de eerste vestiging levert de basis op', Math.abs(S.nextOutletGainPerMin(c) - S.SNACK.baseIncome) < 1e-9);
+  for (let i = 0; i < 10; i++) S.buy(c, 'k' + i, 1e12);
+  const before = S.totalIncomePerMin(c), gain = S.nextOutletGainPerMin(c);
+  S.buy(c, 'k10', 1e12);
+  check('de belofte klopt met de echte toename', Math.abs(S.totalIncomePerMin(c) - before - gain) < 1e-9);
+  check('een late vestiging levert veel minder dan de basis op (plafond)', gain < S.SNACK.baseIncome / 4);
+  for (let i = 11; i < S.SNACK.maxOutlets; i++) S.buy(c, 'k' + i, 1e12);
+  check('bij een volle keten belooft de prompt niets', S.nextOutletGainPerMin(c) === 0);
+  const src = (await import('node:fs')).readFileSync(new URL('../game/js/snackketen.js', import.meta.url), 'utf8');
+  check('de prompt gebruikt de echte toename, niet SNACK.baseIncome', src.includes('nextOutletGainPerMin') && !/inkomsten \$\{euro\(SNACK\.baseIncome\)\}/.test(src));
+  check('kopen vraagt eerst om een tweede E', /confirmId !== s\.id/.test(src) && src.includes('nog een keer'));
+}
+
 console.log(bad ? `${bad} of ${n} checks failed` : `snackketen_test: ${n} checks ok`);
 process.exit(bad ? 1 : 0);

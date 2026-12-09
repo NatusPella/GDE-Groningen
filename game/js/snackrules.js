@@ -50,6 +50,13 @@ export function incomePerMin(c, id) {
 export const capOf = (c, id) => incomePerMin(c, id) * SNACK.capMinutes;
 export const tillTotal = (c) => Object.values(c.outlets).reduce((a, o) => a + o.till, 0);
 export const totalIncomePerMin = (c) => Object.keys(c.outlets).reduce((a, id) => a + incomePerMin(c, id), 0);
+// What one more bar (a new Loket) adds to the chain total a minute. Past the knee the whole chain bends towards chainCap,
+// so a later bar adds far less than baseIncome: the buy prompt shows this number, not the base (S12, #1475).
+export function nextOutletGainPerMin(c) {
+  if (outletCount(c) >= SNACK.maxOutlets) return 0;
+  const probe = { outlets: { ...c.outlets, __next: { level: 0, till: 0 } } };
+  return Math.max(0, totalIncomePerMin(probe) - totalIncomePerMin(c));
+}
 
 // seconds of play pass
 export function accrue(c, seconds) {

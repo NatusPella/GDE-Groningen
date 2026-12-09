@@ -9,7 +9,7 @@ import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
 import {
   STORE_KEY, CHAIN_NAME, SNACK, LEVEL_NAMES, newChain, restore, serialize, outletCount, outletCost, upgradeCost, buy, upgrade, collect, accrue,
-  tillTotal, totalIncomePerMin, chainRank, counterSpot,
+  tillTotal, totalIncomePerMin, chainRank, counterSpot, nextOutletGainPerMin,
 } from './snackrules.js';
 
 // Kroketkoning: buy the snack bars of the province one by one (the invented
@@ -21,11 +21,14 @@ import {
 const ACCENT = '#e0902f';
 const USE_RADIUS = 2.4;
 const SAVE_EVERY = 20;
+const CONFIRM_SECS = 6;   // S1/S12: E vraagt eerst, een tweede E binnen deze tijd koopt (eerst kocht één E meteen voor €1.200)
 
 let chain = newChain();
 let spots = [];
 let saveT = 0;
 let dirty = false;
+let confirmId = null;     // de snackbar waarvan de koop op een tweede E wacht
+let confirmT = 0;
 
 const euro = (v) => `€${Math.floor(v).toLocaleString('nl-NL')}`;
 
@@ -59,11 +62,18 @@ function nearest(w) {
   return best;
 }
 
+// What the next bar really adds, per hour of play: the chain bends towards its ceiling, so a later bar adds less (#1475).
+export const buySubText = (c) => {
+  const perUur = Math.round(nextOutletGainPerMin(c) * 60);
+  return `${euro(outletCost(outletCount(c)))} · je keten verdient dan ${perUur >= 1 ? `${euro(perUur)} per uur meer` : 'bijna niets meer'}`;
+};
+
 function promptFor(s) {
   const o = chain.outlets[s.id];
   if (!o) {
-    const cost = outletCost(outletCount(chain));
-    return { label: `${CHAIN_NAME}: deze snackbar kopen`, sub: `${euro(cost)} · inkomsten ${euro(SNACK.baseIncome)} per minuut` };
+    if (outletCount(chain) >= SNACK.maxOutlets) return { label: `${CHAIN_NAME}: geen vestiging meer mogelijk`, sub: `${SNACK.maxOutlets} van ${SNACK.maxOutlets} vestigingen` };
+    if (confirmId === s.id) return { label: `${CHAIN_NAME}: nog een keer om te kopen`, sub: buySubText(chain) };
+    return { label: `${CHAIN_NAME}: deze snackbar kopen?`, sub: buySubText(chain) };
   }
   const till = Math.floor(o.till);
   if (till >= 1) return { label: `${CHAIN_NAME}: kassa legen`, sub: `${euro(till)} in de kassa · ${LEVEL_NAMES[o.level]}` };
@@ -76,6 +86,15 @@ function ding(w, s) { pushAudioEvent(w, { kind: 'fx', name: 'shop_bell', x: s.x,
 function interactAt(w, s) {
   const o = chain.outlets[s.id];
   if (!o) {
+    if (confirmId !== s.id) {
+      // eerst vragen: één E kocht meteen een vestiging, ook per ongeluk bij een gewone snackbar (S1, #1475)
+      const cost = outletCost(outletCount(chain));
+      if (outletCount(chain) < SNACK.maxOutlets && w.money < cost) { w.addMessage(`Te weinig geld (${euro(cost)})`, 2.8); return; }
+      confirmId = s.id; confirmT = CONFIRM_SECS;
+      w.addMessage(`Snackbar kopen voor ${euro(cost)}? Druk nog een keer op {E}.`, 3);
+      return;
+    }
+    confirmId = null;
     const r = buy(chain, s.id, w.money);
     if (!r.ok) { w.addMessage(r.why + (r.cost ? ` (${euro(r.cost)})` : ''), 2.8); return; }
     w.money -= r.cost;
@@ -149,6 +168,8 @@ export const SNACKKETEN = {
   quit: () => {},
   update: () => {},
   tick(dt, w) {
+    if (confirmId && (confirmT -= dt) <= 0) confirmId = null;
+    if (confirmId && !(nearest(w) && nearest(w).id === confirmId)) confirmId = null;   // weggelopen: de vraag vervalt
     if (!outletCount(chain)) return;
     accrue(chain, Math.min(dt, 1));
     if ((saveT += dt) > SAVE_EVERY) { saveT = 0; save(); }
