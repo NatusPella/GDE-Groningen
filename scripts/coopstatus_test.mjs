@@ -56,7 +56,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
   assert.ok(ids.size >= 15, 'de bijbanen zijn gevonden: ' + [...ids].join());
   for (const id of ids) assert.ok(S.samenStatus('bijbaan', id), 'bijbaan zonder status: ' + id);
   for (const id of Object.keys(BIJBAAN_REGELS)) assert.equal(S.samenStatus('bijbaan', id), 'werkt', id);
-  // kwaliteitsronde 0.70: de buscoöp hangt aan de streekbus (sidejob_lijn.js roept coopbus.js aan), niet aan lijn 3; beide deels met een toelichting
+  // kwaliteitsronde 0.70: de buscoöp hangt aan de streekbus (sidejob_lijn.js roept coopbus.js aan), niet aan lijn 3; sinds S4b werken beide, met een toelichting
   assert.equal(S.samenStatus('bijbaan', 'bus'), 'werkt'); // S4b (#1481): Meedoen? en loon voor wie J zei
   assert.equal(S.samenStatus('bijbaan', 'lijn'), 'werkt');
   assert.match(lees('sidejob_lijn.js'), /busCoopStart/);
@@ -186,6 +186,10 @@ t('#683: elke deels-activiteit heeft een bewuste keuze en het groeipad noemt ech
     // een volgende stap is pas geldig als er iets te bouwen is; host-only noemt wat er nu niet kan
     if (k.route === 'host-only') assert.ok(k.kandidaat && k.nodig, id + ': wat een volgende stap zou zijn');
   }
+  // S3 (#1474): telefoon en meldingen lopen lokaal bij een gast, de nieuwsticker nog niet
+  assert.equal(S.samenStatus('activiteit', 'telefoon'), 'deels');
+  assert.equal(S.deelsKeuzeVan('telefoon').route, 'lokaal');
+  assert.match(S.deelsKeuzeVan('telefoon').nodig, /ticker/);
   assert.equal(S.deelsKeuzeVan('discgolf'), null, 'een werkende activiteit heeft geen deels-keuze');
   assert.equal(S.deelsKeuzeVan('bestaatniet'), null);
   assert.equal(S.deelsKeuzeVan(null), null);
