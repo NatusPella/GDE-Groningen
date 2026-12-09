@@ -91,5 +91,22 @@ t('Gewas: per perceel een eigen teeltplan; wisselen laat het plan van het ander 
   assert.match(el.innerHTML, /data-bd-gewas="uien"[^>]*aria-pressed="true">Gekozen</);
 });
 
+const L = await import('../game/js/bezitlive.js');
+const GT = await import('../game/js/bezitgate.js');
+t('#1466: na de eerste koop in Te koop blijft je eigen akker in Velden staan, met het gekochte perceel eronder', () => {
+  const FILE = { v: 1, kinds: ['w', 'a', 'b'], access: ['weg', 'pad', 'wegNabij', 'padNabij', 'geen'], places: [['Winsum', 220000, 590000]], rows: [['paaaaaaaaaaa1', 220100, 590100, 300, 0, 0, 220090, 590090]] };
+  const BFILE = { v: 1, types: ['retail'], rows: [[111, 220150, 590150, 400, 0, 6, 0]] };
+  const s = nepOpslag();
+  L.initBezit({ opslag: s }); Live.initBoerderij({ opslag: s }); L.setIndexForTest(FILE, BFILE); L.setClaimLookup(null); GT.resetUnlockGate();
+  const wereld = { money: 100000, clock: 8, addMessage() {} };
+  assert.ok(L.koopPerceel(wereld, 'paaaaaaaaaaa1').ok);
+  renderBoerderijPanel(el, wereld);
+  klik({ bd: 'velden' });
+  const html = el.innerHTML;
+  assert.ok(html.includes('data-row="paaaaaaaaaaa1"'), 'het gekochte perceel staat in Velden');
+  assert.ok(html.includes('Akker De Zonnehoek'), 'en je eigen akker ook');
+  assert.ok(html.indexOf('Akker De Zonnehoek') < html.indexOf('data-row="paaaaaaaaaaa1"'), 'de eigen akker eerst');
+});
+
 console.log(`boerderijui_percelen_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

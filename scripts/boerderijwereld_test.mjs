@@ -3,6 +3,7 @@
 // Een nepwereld (vlak land, geen gebouwen) en een neptoetsenbord; schrijft nooit naar echte opslag.
 import assert from 'node:assert/strict';
 import './node3d.mjs';
+import FS from 'node:fs';
 const PC = await import('../game/js/percelen.js');
 const B = await import('../game/js/boerderij.js');
 const M = await import('../game/js/machines.js');
@@ -238,9 +239,10 @@ await t('oogsten met de maaidorser, laden bij je erf, leveren met de aanhanger b
   // te hard rijden morst
   v.speed = 12; tik(2); assert.ok(rigT.lading.kwaliteit < 1);
   // bij de afnemer
-  const a = WW._staat().afnemers.get(rigT.lading.gewas);
+  const a = WW._staat().afnemers.get(rigT.lading.gewas + ':0');
   assert.ok(a, 'de afnemer is op een weg gelegd');
-  v.x = a.x + 3; v.y = a.y; v.speed = 0; tik(0.6);
+  v.x = a.x + 3; v.y = a.y; v.speed = 0; w.player.x = v.x; w.player.y = v.y; tik(0.6);
+  assert.ok(WW._staat().losplekken.has(a.naam), 'bij de afnemer staat een losplek in beeld');
   assert.equal(WW.boerderijPrompt(w).label, 'Lading lossen');
   const g3 = w.money;
   druk('e');
@@ -301,8 +303,14 @@ await t('samen spelen: een gast bestuurt de tweede trekker op jouw akker; koppel
   rijRijen(g, rig);
   assert.equal(B.fase(b), 'geploegd', 'de gast ploegde zonder toetsen: ' + JSON.stringify(meld.slice(-3)));
   assert.equal(rig.hef, 'omlaag', 'op het veld staat de hef vanzelf omlaag');
-  assert.ok(deel.length === 1 && deel[0].bedrag > 0 && deel[0].info.vak === 'landbouw', JSON.stringify(deel));
-  assert.deepEqual(deel[0].info.slots, [2], 'alleen de gast die reed krijgt het loon, niet elke verbonden gast');
+  // #1476: het loon komt per strook (een rij), niet pas bij "klaar"; samen is het wat de loonwerker voor de klus vraagt, met de groepsbonus (de host boerde net ook)
+  assert.equal(deel.length, 4, 'vier stroken, vier keer loon: ' + JSON.stringify(deel));
+  assert.ok(deel.every((d) => d.bedrag > 0 && d.info.vak === 'landbouw'), JSON.stringify(deel));
+  for (const d of deel) assert.deepEqual(d.info.slots, [2], 'alleen de gast die reed krijgt het loon, niet elke verbonden gast');
+  const ruw = deel.reduce((s, d) => s + (d.info.groepsbasis || d.bedrag), 0);
+  assert.ok(Math.abs(ruw - M.loonwerkKosten('ploegen', PC.perceelDef(PC.START_PERCEEL).ha)) <= 2, 'samen het loonwerk van de klus: ' + ruw);
+  assert.ok(deel.every((d) => d.info.groepsn === 2 && d.bedrag > d.info.groepsbasis), 'host en gast boerden samen: groepsbonus');
+  assert.ok(meld.some((m) => m.slot === 2 && /Je loonwerk: €/.test(m.tekst)), 'de klusmelding noemt het loon van de gast');
   g.x = ex + 400; g.y = ey + 400; g.speed = 3; tik(0.6);
   assert.equal(rig.hef, 'omhoog', 'van het veld af gaat de hef omhoog');
   g.driver = null; g.coopBestuurder = 0; g.speed = 0;
@@ -401,6 +409,298 @@ await t('na het werk zegt het veld wat de volgende stap is, geen kale weigering;
   B.rondTaakAf(b, 'zaaien', 1, { vrij: true }); B.rondTaakAf(b, 'bemesten', 1, { vrij: true }); B.rondTaakAf(b, 'spuiten', 1, { vrij: true });
   assert.match(WW.nietNuTekst(b, 'zaaien'), /groeit/);
   assert.ok(!msgs.some((m) => /\.\.$/.test(m)), 'geen dubbele punt: ' + msgs.filter((m) => /\.\.$/.test(m)).join(' | '));
+});
+
+await t('samen boeren (#1476): de host ploegt perceel A en een gast perceel B tegelijk; geen van beiden zet het actieve perceel om', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const t1 = koopCat('trekker-klein'), t2 = koopCat('trekker-klein'), p1 = koopCat('ploeg-3'), p2 = koopCat('ploeg-3');
+  assert.ok(Live.schenkHoeve().ok);
+  const A = PC.START_PERCEEL, Bv = 'zeldenrust-akker';
+  Live.zetVeldPositie(A, { x: ex + 150, y: ey, a: 0.3 });
+  Live.zetVeldPositie(Bv, { x: ex + 150, y: ey + 160, a: -0.2 });
+  tik(1);
+  const b = Live.getBoerderij();
+  const actief = bd().actief;
+  const deel = [], meld = [];
+  w.coopDeel = (bedrag, info) => deel.push({ bedrag, info }); w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  const vA = w.vehicles.find((x) => x.farm === t1), vB = w.vehicles.find((x) => x.farm === t2);
+  const rA = WW._staat().rigs.get(t1), rB = WW._staat().rigs.get(t2);
+  rA.werktuig = p1; rA.hef = 'omlaag'; rB.werktuig = p2; rB.hef = 'omlaag';
+  stapIn(vA); vB.driver = 'player'; vB.coopBestuurder = 3;
+  M.vind(bd(), t1).brandstof = 100; M.vind(bd(), t2).brandstof = 100;
+  const pad = (id) => {
+    const pos = B.veldPositie(b, id), uit = [];
+    for (const r of akkerRijen({ x: pos.x, y: pos.y }, pos.a)) { const ang = Math.atan2(r.uy, r.ux); for (let l = -6; l <= 106; l += 0.4) uit.push({ x: r.ax + r.ux * l, y: r.ay + r.uy * l, ang }); }
+    return uit;
+  };
+  const af = 3.9 / 2 + 0.3 + WT.WERKTUIG.ploeg.achter - 0.3;
+  const zet = (v, q) => { v.angle = q.ang; v.x = q.x + Math.cos(q.ang) * af; v.y = q.y + Math.sin(q.ang) * af; v.speed = 4; };
+  const pa = pad(A), pb = pad(Bv);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (pa[i]) zet(vA, pa[i]); else vA.speed = 0;
+    if (pb[i]) zet(vB, pb[i]); else vB.speed = 0;
+    w.player.x = vA.x; w.player.y = vA.y;
+    w.time += 0.1; WW.updateBoerderijWereld(0.1, w);
+  }
+  assert.equal(B.veldStand(b, A).fase, 'geploegd', 'perceel A is geploegd: ' + msgs.slice(-3).join('|'));
+  assert.equal(B.veldStand(b, Bv).fase, 'geploegd', 'perceel B is geploegd: ' + meld.slice(-3).map((m) => m.tekst).join('|'));
+  assert.equal(bd().actief, actief, 'het actieve perceel bleef staan');
+  assert.ok(![...msgs, ...meld.map((m) => m.tekst)].some((m) => /werkt nu op/.test(m)), 'geen "De boerderij werkt nu op ..."');
+  assert.ok(deel.length >= 4 && deel.every((d) => d.info.slots[0] === 3), 'de gast kreeg per strook loon: ' + deel.length);
+  const ha = PC.perceelDef(Bv).ha, ruw = deel.reduce((s, d) => s + (d.info.groepsbasis || d.bedrag), 0);
+  assert.ok(Math.abs(ruw - M.loonwerkKosten('ploegen', ha)) <= 4, `het loon van perceel B (${ha} ha): ${ruw}`);
+  assert.deepEqual(WW.boerDeelnemers(), [0, 3], 'host en gast boerden samen');
+  assert.equal(WW.boerderijWereldStand().werken.length, 0, 'geen half werk meer open');
+  stapUit(vA); vB.driver = null; vB.coopBestuurder = 0;
+  w.coopDeel = null; w.coopMeld = null;
+});
+
+await t('samen boeren (#1476): een tweede machine met een andere klus op hetzelfde veld gooit het lopende werk niet weg', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const t1 = koopCat('trekker-klein'), t2 = koopCat('trekker-klein'), zaai = koopCat('zaaimachine'), cult = koopCat('cultivator');
+  Live.zetVeldPositie(PC.START_PERCEEL, { x: ex + 150, y: ey, a: 0.3 });
+  const b = Live.getBoerderij();
+  B.rondTaakAf(b, 'ploegen', 1, { vrij: true });
+  tik(1);
+  const vA = w.vehicles.find((x) => x.farm === t1), vB = w.vehicles.find((x) => x.farm === t2);
+  const rA = WW._staat().rigs.get(t1), rB = WW._staat().rigs.get(t2);
+  rA.werktuig = zaai; rA.hef = 'omlaag'; rA.pto = true; rB.werktuig = cult; rB.hef = 'omlaag';
+  stapIn(vA);
+  M.vind(bd(), t1).brandstof = 100; M.vind(bd(), t2).brandstof = 100;
+  const pos = B.veldPositie(b, PC.START_PERCEEL), [r0, r1] = akkerRijen({ x: pos.x, y: pos.y }, pos.a);
+  const af = 3.9 / 2 + 0.3 + 3.0 - 0.3;
+  const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = 4; };
+  for (let l = -4; l < 40; l += 0.4) { zet(vA, r0, l); vB.speed = 0; vB.x = ex - 100; w.player.x = vA.x; w.player.y = vA.y; w.time += 0.1; WW.updateBoerderijWereld(0.1, w); }
+  const voor = WW.boerderijWereldStand().werk;
+  assert.ok(voor && voor.taak === 'zaaien' && voor.aandeel > 0.05, JSON.stringify(voor));
+  vB.driver = 'player'; vB.coopBestuurder = 2;
+  const meld = []; w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  for (let l = -4; l < 40; l += 0.4) { zet(vB, r1, l); vA.speed = 0; w.time += 0.1; WW.updateBoerderijWereld(0.1, w); }
+  const na = WW.boerderijWereldStand().werk;
+  assert.ok(na && na.taak === 'zaaien' && na.aandeel >= voor.aandeel, 'het zaaiwerk staat er nog: ' + JSON.stringify(na));
+  assert.ok(meld.some((m) => m.slot === 2 && /wordt nu al gezaaid/.test(m.tekst)), meld.map((m) => m.tekst).join('|'));
+  stapUit(vA); vB.driver = null; vB.coopBestuurder = 0; w.coopMeld = null;
+});
+
+await t('samen boeren (#1476): een gast laadt bij het erf en lost bij de afnemer met E; hij tankt en maakt los met E; elders stapt hij gewoon uit', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const trek = koopCat('trekker-klein'), kar = koopCat('aanhanger');
+  tik(1);
+  const g = w.vehicles.find((x) => x.farm === trek), rig = WW._staat().rigs.get(trek);
+  const deel = [], meld = [];
+  w.coopDeel = (bedrag, info) => deel.push({ bedrag, info }); w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  g.driver = 'player'; g.coopBestuurder = 2; g.speed = 0;
+  rig.werktuig = kar;
+  tik(0.2);
+  assert.equal(w.coopMachineGebruik && typeof w.coopMachineGebruik, 'function', 'de haak voor coopnet.js staat klaar');
+  // ver van het erf zonder lading: E is voor uitstappen
+  g.x = ex + 600; g.y = ey; tik(0.2);
+  assert.equal(WW.gastMachineGebruik(w, 2), false, 'geen actie: de gast stapt uit');
+  assert.equal(WW.gastMachineGebruik(w, 1), false, 'een andere gast zit niet in deze machine');
+  // bij het erf met oogst in de schuur: laden
+  const b = Live.getBoerderij(); b.schuur = { gewas: 'aardappelen', kg: 2000, kwaliteit: 1, veld: PC.START_PERCEEL };
+  g.x = ex; g.y = ey + 20; tik(0.2);
+  assert.equal(WW.actiePrompt(WW.machineActie(w, g, 2)).label, 'Aanhanger laden');
+  assert.equal(w.coopMachineGebruik(2), true);
+  assert.equal(rig.lading.kg, 2000); assert.equal(b.schuur.kg, 0);
+  assert.ok(meld.some((m) => m.slot === 2 && /2000 kg geladen.*op je kaart/.test(m.tekst)), meld.map((m) => m.tekst).join('|'));
+  // bij de afnemer: eerst stilstaan, dan lossen; het geld is van de host, de gast krijgt het afleverloon
+  const a = WW.afnemerPlek(w, 'aardappelen');
+  g.x = a.x + 3; g.y = a.y; g.speed = 4; tik(0.2);
+  assert.equal(WW.gastMachineGebruik(w, 2), true); assert.ok(rig.lading && rig.lading.kg === 2000, 'rijdend lost hij niet');
+  assert.ok(meld.some((m) => /Sta stil/.test(m.tekst)));
+  g.speed = 0; tik(0.2);
+  const geld = w.money;
+  assert.equal(WW.gastMachineGebruik(w, 2), true);
+  assert.equal(rig.lading, null, 'gelost');
+  assert.ok(w.money > geld, 'de opbrengst gaat naar wie het spel opende');
+  assert.equal(deel.length, 1); assert.deepEqual(deel[0].info.slots, [2]);
+  assert.ok(deel[0].bedrag > 0 && deel[0].bedrag < (w.money - geld), 'de gast krijgt het afleverloon, niet de hele oogst: ' + deel[0].bedrag);
+  assert.ok(meld.some((m) => m.slot === 2 && /afgeleverd.*Je loonwerk: €/.test(m.tekst)), meld.map((m) => m.tekst).join('|'));
+  assert.ok(!msgs.some((m) => /afgeleverd/.test(m)), 'de melding gaat naar de gast, niet naar de host');
+  // tanken met E bij het dieselvat
+  const vat = WW.dieselvatPlek(WW._staat().erven.get(PC.START_ERF));
+  M.vind(bd(), trek).brandstof = 5;
+  g.x = vat.x + 2; g.y = vat.y; tik(0.2);
+  assert.equal(WW.machineActie(w, g, 2).soort, 'tanken');
+  assert.equal(WW.machineActie(w, g, 0), null, 'de host heeft R: voor hem is E hier niets');
+  assert.equal(w.coopMachineGebruik(2), true);
+  assert.ok(M.vind(bd(), trek).brandstof > 50, 'getankt');
+  // op het erf, vol getankt, lege aanhanger: E maakt hem los; de tweede E is voor uitstappen
+  tik(0.2);
+  assert.equal(WW.machineActie(w, g, 2).soort, 'los');
+  assert.equal(w.coopMachineGebruik(2), true);
+  assert.equal(rig.werktuig, null);
+  assert.ok(meld.some((m) => /staat los\. Nog een keer \{E\}/.test(m.tekst)));
+  assert.equal(w.coopMachineGebruik(2), false, 'niets meer om te doen: uitstappen');
+  g.driver = null; g.coopBestuurder = 0; w.coopDeel = null; w.coopMeld = null;
+});
+
+await t('samen boeren (#1476): een gast ziet de werktuigen en de aanhanger met lading, en krijgt zijn HUD-strook en zijn E-prompt via EXTRA', async () => {
+  const X = await import('../game/js/coopextra.js');
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const trek = koopCat('trekker-klein'), kar = koopCat('aanhanger'); koopCat('ploeg-3');
+  tik(1);
+  const g = w.vehicles.find((x) => x.farm === trek), rig = WW._staat().rigs.get(trek);
+  g.driver = 'player'; g.coopBestuurder = 2; g.speed = 0; rig.werktuig = kar;
+  const b = Live.getBoerderij(); b.schuur = { gewas: 'graan', kg: 3000, kwaliteit: 1, veld: PC.START_PERCEEL };
+  g.x = ex; g.y = ey + 20; tik(0.3);
+  // de host verzamelt het stukje voor de gast (zoals coopnet.js hostSim.extra), de gast leest het
+  const bij = [{ x: w.player.x, y: w.player.y }, { x: g.x, y: g.y }];
+  const stand = X.nieuweStand();
+  X.pasExtraToe(stand, X.leesExtra(X.codeerExtra(X.verzamelExtra(w, bij, X.nieuwGeheugen(), {}), bij[1])), 50);
+  const gw = { map, coopRole: 'client', coopExtra: stand, coopNet: { role: 'client', session: { slot: 2 } }, time: 50, player: { x: g.x, y: g.y }, vehicles: [] };
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, gw);
+  const gwt = [...WW._gastWerktuigen().keys()].map((k) => k.split(':')[1]).sort();
+  assert.deepEqual(gwt, ['aanhanger', 'ploeg'], 'de gast bouwt de aanhanger en de ploeg: ' + gwt.join(','));
+  assert.equal(WW.boerderijPrompt(gw).label, 'Aanhanger laden', 'het prompt van de gast');
+  const r = X.standRig(stand, 50, 2), hud = WW.gastHudStand(r);
+  assert.ok(hud && hud.laadMax > 0 && hud.nodig.length === 0, JSON.stringify(hud));
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, { ...gw, coopNet: { role: 'client', session: { slot: 3 } } });
+  assert.equal(WW.boerderijPrompt(gw), null, 'een andere gast (niet in deze machine) krijgt geen prompt');
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, gw);
+  // na het laden: de lading staat op de aanhanger bij de gast, en het doel naar de afnemer staat op zijn kaart
+  assert.equal(WW.gastMachineGebruik(w, 2), true);
+  tik(0.2);
+  const stand2 = X.nieuweStand();
+  X.pasExtraToe(stand2, X.leesExtra(X.codeerExtra(X.verzamelExtra(w, bij, X.nieuwGeheugen(), {}), bij[1])), 51);
+  const kw = X.standWerktuigen(stand2, 51).find((q) => q.soort === 'aanhanger');
+  assert.ok(kw && kw.gekoppeld && Math.abs(kw.lading - 3000 / WT.AANHANGER_KG) < 0.01, JSON.stringify(kw));
+  const doel = X.standDoelen(stand2, 51).find((d) => d.soort === 'klus');
+  assert.ok(doel && /Graan|graan|Coöperatie|Handel|Molen|De /.test(doel.label), 'de afnemer is het doel van de gast: ' + JSON.stringify(X.standDoelen(stand2, 51)));
+  assert.equal(X.standRig(stand2, 51, 2).lading.kg, 3000);
+  // de sessie is voorbij: de werktuigen van de ander gaan weg
+  WW.BOERDERIJ_WERELD_KIND.tick(0.1, w);
+  assert.equal(WW._gastWerktuigen().size, 0);
+  g.driver = null; g.coopBestuurder = 0;
+});
+
+await t('de schuur loopt over naar de opslag; de aanhanger laadt uit de opslag; de laadmachine laadt een aanhanger of zet de schuur in de opslag (#1476)', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  delete w.coopDeel; delete w.coopMeld;
+  const trek = koopCat('trekker-klein'), kar = koopCat('aanhanger'), lader = koopCat('laadmachine');
+  tik(1);
+  const b = Live.getBoerderij();
+  const tv = w.vehicles.find((x) => x.farm === trek), lv = w.vehicles.find((x) => x.farm === lader);
+  assert.ok(tv && lv, 'trekker en laadmachine staan op het erf');
+  const rig = WW._staat().rigs.get(trek); rig.werktuig = kar;
+  // de laadmachine zonder aanhanger ernaast: de schuur gaat de opslag in
+  b.schuur = { gewas: 'aardappelen', kg: 1500, kwaliteit: 1, veld: PC.START_PERCEEL };
+  tv.x = ex + 300; tv.y = ey; lv.x = ex; lv.y = ey + 20; lv.speed = 0; tik(0.5);
+  stapIn(lv);
+  let act = WW.machineActie(w, lv, 0);
+  assert.equal(act && act.soort, 'opslaan'); assert.equal(WW.actiePrompt(act, 'x').label, 'Oogst in de opslag');
+  druk('e');
+  assert.equal(b.schuur.kg, 0); assert.equal(bd().opslag.zonnehoek.aardappelen, 1500);
+  assert.ok(/in de opslag van/.test(laatste()), laatste());
+  // met een lege aanhanger naast de laadmachine: hij laadt die, uit de opslag
+  tik(0.5);
+  const kimp = WW._staat().werktuigen.get(kar);
+  kimp.x = lv.x + 4; kimp.y = lv.y;
+  act = WW.machineActie(w, lv, 0);
+  assert.equal(act && act.soort, 'laden-kar', JSON.stringify(act && act.soort));
+  druk('e');
+  assert.equal(rig.lading && rig.lading.kg, 1500); assert.ok(!(bd().opslag.zonnehoek || {}).aardappelen, 'de opslag is leeg');
+  stapUit(lv);
+  // de trekker zelf laadt ook uit de opslag (de schuur is leeg)
+  WT.ledig(rig);
+  PC.bergOp(bd(), 'zonnehoek', 'uien', 800);
+  tv.x = ex; tv.y = ey + 20; tv.speed = 0; tik(0.5);
+  act = WW.machineActie(w, tv, 0);
+  assert.equal(act && act.soort, 'laden'); assert.match(WW.actiePrompt(act, 'x').sub, /uit de opslag/);
+  stapIn(tv); druk('e'); stapUit(tv);
+  assert.equal(rig.lading.kg, 800); assert.equal(rig.lading.gewas, 'uien');
+});
+
+await t('een tweede afnemer in het Hogeland: je levert bij de dichtstbijzijnde, de kaart toont ze allebei (landbouwaudit 09-12)', () => {
+  const [hx, hy] = wgsToWorld(PC.erfDef(PC.SCHENK_ERF).lat, PC.erfDef(PC.SCHENK_ERF).lon);
+  for (const g of ['aardappelen', 'bieten', 'graan', 'gras', 'uien']) {
+    const dichtbijHoeve = WW.afnemerPlek(w, g, hx, hy), dichtbijStad = WW.afnemerPlek(w, g, ex, ey);
+    assert.notEqual(dichtbijHoeve.naam, dichtbijStad.naam, g + ': twee afnemers');
+    assert.equal(dichtbijStad.naam, B.GEWASSEN[g].afnemer, g + ': bij Hoogkerk de oude');
+    assert.ok(Math.hypot(dichtbijHoeve.x - hx, dichtbijHoeve.y - hy) < 10000, g + ': de Hogelandse ligt binnen 10 km van de hoeve');
+    assert.equal(WW.afnemerNaamBij(g, dichtbijHoeve.x, dichtbijHoeve.y), dichtbijHoeve.naam, g + ': een gast ziet dezelfde naam');
+  }
+  assert.equal(WW.afnemersVan('fruit').length, 1, 'fruit houdt één veiling');
+  const FS = Object.keys(WW.AFNEMER_HOGELAND).length;
+  assert.equal(FS, 5);
+});
+
+await t('Te doen kent de akker: een rijp veld en een volle schuur, met een kaartdoel; een gast ziet ze niet (landbouwaudit 09-12)', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  assert.deepEqual(Live.boerderijTodo(w), [], 'niets te doen: geen regels');
+  const b = Live.getBoerderij();
+  B.rondTaakAf(b, 'ploegen', 1); B.rondTaakAf(b, 'zaaien', 1, { gewas: 'aardappelen' }); B.tikUren(b, 200);
+  let r = Live.boerderijTodo(w);
+  assert.equal(r.length, 1); assert.match(r[0].title, /oogstklaar/); assert.ok(r[0].goal && Number.isFinite(r[0].goal.x), 'met een kaartdoel');
+  B.rondTaakAf(b, 'oogsten', 1);
+  r = Live.boerderijTodo(w);
+  assert.equal(r.length, 1); assert.match(r[0].title, /Lever je oogst af/); assert.equal(r[0].goal.name, B.GEWASSEN.aardappelen.afnemer);
+  assert.deepEqual(Live.boerderijTodo({ ...w, coopRole: 'client' }), [], 'niet bij een gast');
+  const src = FS.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8');
+  assert.ok(/\.\.\.boerderijTodo\(world\)/.test(src), 'todo.js neemt de regels op');
+});
+
+await t('medeboer: E bij de kudde voert en melkt; een gast krijgt de ervaring met een klein klusloon, de host houdt de bonus (#1476)', async () => {
+  const BZ = await import('../game/js/bezitlive.js');
+  const LB = await import('../game/js/loopbaanlive.js');
+  const s = nepOpslag(); BZ.initBezit({ opslag: s }); Live.initBoerderij({ opslag: s }); LB.zetProfielVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  const r = BZ.schenkHoeveCompleet(); assert.ok(r.ok && r.kudde === 12, JSON.stringify(r));
+  const HV = await import('../game/js/herdview.js');
+  const c = HV.herdCenter('zeldenrust-wei', BZ.getBezit().parcels['zeldenrust-wei']);
+  assert.equal(HV.planHerds(BZ.getBezit(), { x: c[0], y: c[1] }).length, 1, 'de koeien van de hoeve komen in beeld');
+  assert.ok(c, 'de weide heeft een plek');
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = c[0] + 10; w.player.y = c[1]; msgs.length = 0;
+  delete w.coopFigures; tik(0.3);
+  assert.equal(WW.boerderijPrompt(w).label, 'Kudde voeren');
+  const xp0 = LB.getProfiel().vakken.landbouw.xp;
+  druk('e');
+  assert.ok(LB.getProfiel().vakken.landbouw.xp > xp0, 'de host krijgt zijn ervaring'); assert.match(laatste(), /voerde de kudde/);
+  tik(0.3);
+  assert.equal(WW.boerderijPrompt(w).label, 'Koeien melken');
+  // een gast te voet bij de kudde: E melkt; de ervaring gaat naar hem, niet naar de host
+  w.player.x = c[0] + 500;
+  const deel = [], meld = [];
+  w.coopDeel = (bedrag, info) => deel.push({ bedrag, info }); w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  w.coopFigures = { 2: { slot: 2, x: c[0] - 8, y: c[1] + 4 } };
+  const xp1 = LB.getProfiel().vakken.landbouw.xp;
+  assert.equal(WW.gastMachineGebruik(w, 2), true);
+  assert.equal(LB.getProfiel().vakken.landbouw.xp, xp1, 'de host krijgt geen ervaring voor de klus van de gast');
+  assert.equal(deel.length, 1); assert.deepEqual(deel[0].info.slots, [2]); assert.equal(deel[0].info.xp, 6); assert.equal(deel[0].bedrag, 6 * WW.KUDDE_KLUSLOON);
+  assert.ok(meld.some((m) => m.slot === 2 && /molk de koeien/.test(m.tekst)));
+  // alles gedaan vandaag: E is weer voor iets anders
+  assert.equal(WW.gastMachineGebruik(w, 2), false);
+  assert.equal(WW.kuddeBij(c[0], c[1]), null);
+  delete w.coopFigures; delete w.coopDeel; delete w.coopMeld;
+});
+
+await t('het personage wisselt één keer als je gaat boeren en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12)', async () => {
+  const KB = await import('../game/js/karakterbonus.js');
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; w.player.character = 'tammo'; w.activiteitKar = null;
+  const wissels = [];
+  KB.applySwitchHook({ toon: (ww, tekst) => wissels.push(tekst), mag: () => true });
+  const trek = koopCat('trekker-klein'); koopCat('ploeg-3');
+  tik(1);
+  const v = w.vehicles.find((x) => x.farm === trek);
+  for (let i = 0; i < 4; i++) { stapIn(v); tik(1); stapUit(v); w.player.x = v.x + 3; w.player.y = v.y; tik(6); }
+  assert.equal(wissels.length, 1, 'één wissel bij het begin: ' + wissels.join(' | '));
+  w.player.x = ex + 900; w.player.y = ey + 900; tik(6);
+  assert.equal(wissels.length, 2, 'en één bij het weglopen: ' + wissels.join(' | '));
+  KB.applySwitchHook(null); w.activiteitKar = null; w.player.character = 'tammo';
 });
 
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);

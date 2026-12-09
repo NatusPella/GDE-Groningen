@@ -388,8 +388,9 @@ let wereld = null;
 function detail(b, geld) {
   if (gekozen === 'velden') {
     // Velden: de kaart en lijst van al je land (bezitvelden.js); wie nog niets heeft ziet het begin van de boerderij. Het land van de Zonnehoek dat te koop of te huur is staat eronder.
+    // #1466: je eigen akker (De Zonnehoek, de percelen van Zeldenrust) blijft bovenaan staan, ook als je via Te koop land bijkocht; die lijst komt eronder.
     const v = veldenView(wereld);
-    return (v || perceel(b, geld)) + `<details class="bz-uitklap"><summary class="ds-z-link">Land bij de Zonnehoek te koop of te huur</summary>${percelen(b, geld)}</details>`;
+    return perceel(b, geld) + (v || '') + `<details class="bz-uitklap"><summary class="ds-z-link">Land bij de Zonnehoek te koop of te huur</summary>${percelen(b, geld)}</details>`;
   }
   if (gekozen === 'team') return teamView(wereld);
   // Elke andere subpagina van de boerderij draagt dezelfde sfeerband (#609).

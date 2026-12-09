@@ -8,7 +8,7 @@ import { PRIJS_KG } from './gewasmarkt.js';
 import { SCHENK_ERF, haalUit } from './percelen.js';
 
 export const MERK = 'Hoeve Zeldenrust';
-export const HOFWINKEL = { erf: SCHENK_ERF, factor: 1.3, dagKg: 150, minNiveau: 3, goederen: ['aardappelen', 'uien', 'fruit'] };
+export const HOFWINKEL = { erf: SCHENK_ERF, factor: 1.3, dagKg: 500, minNiveau: 3, goederen: ['aardappelen', 'uien', 'fruit'] };
 const NAAM = { aardappelen: 'Aardappelen', uien: 'Uien', fruit: 'Fruit' };
 
 export const nieuweHofwinkel = () => ({ dag: -1, kg: 0 });

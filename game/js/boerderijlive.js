@@ -24,6 +24,7 @@ import * as CT from './boerderijcontracten.js';
 import { dagVan } from './gewasmarkt.js';
 import { yieldInfo } from './bezithooks.js';
 import { unlockAchievement } from './achievements.js';
+import { metGroepsbonus } from './groepsbonus.js';
 import { farmFractie, farmOpbrengst, heeftBonus, characterForActivity, TESSA_LINES } from './karakterbonus.js';
 
 const SCHRIJF_VERTRAGING_MS = 2000;
@@ -171,7 +172,7 @@ export function rondAf(w, taak, fractie, { vrij = false } = {}) {
   const kar = characterForActivity('farm');
   // Handwerk-oogst: een droogte, stortbui, mierenplaag of wespen op dit perceel drukt de opbrengst (bezitevents.js via bezithooks.js) en je krijgt een melding.
   const verlies = taak === 'oogsten' ? yieldInfo(b.bedrijf.actief, dagVan(b.uren)) : { mult: 1, text: '' };
-  const uit = B.rondTaakAf(b, taak, farmFractie(kar, taak, fractie), { vrij, opbrengst: farmOpbrengst(kar) * verlies.mult });
+  const uit = B.rondTaakAf(b, taak, farmFractie(kar, taak, fractie), { vrij, opbrengst: farmOpbrengst(kar) * verlies.mult, overloop: true });
   if (verlies.mult < 0.995 && uit.kg > 0) { uit.verlies = Math.round((1 - verlies.mult) * 100); if (w && typeof w.addMessage === 'function') w.addMessage(`Oogst ${uit.verlies}% lager: ${verlies.text}`, 5, { kind: 'tip', key: 'bz-oogstverlies' }); }
   const f = uit.fractie || 0;
   if (heeftBonus(kar) && taak === 'oogsten' && uit.kg > 0 && unlockAchievement(w, TESSA_LINES.prestatie.id) && w && typeof w.addMessage === 'function') {
@@ -369,12 +370,18 @@ export function verkoopHofwinkel(w, gewas, kg) {
 export const zetThuis = (erfId) => bedrijfActie({ ok: PC.zetThuis(getBedrijf(), erfId) }).ok;
 export const zetActief = (id) => bedrijfActie({ ok: PC.zetActief(getBedrijf(), id) }).ok;
 
-// De oogst uit de werkschuur (waar het afleveren hem ophaalt) naar de opslag van je thuis, en terug.
-export function schuurNaarErf() {
+// Te doen (todo.js) kent de akker (landbouwaudit 09-12): boerderijwereld.js zet hier de bron die de regels maakt (oogstklaar, schuur vol), met een kaartdoel.
+// Een register in plaats van een import, zodat todo.js niets van de wereld en three.js hoeft te laden.
+let todoBron = null;
+export function zetBoerderijTodoBron(fn) { todoBron = typeof fn === 'function' ? fn : null; }
+export function boerderijTodo(world) { try { return (todoBron && todoBron(world)) || []; } catch (e) { return []; } }
+
+// De oogst uit de werkschuur (waar het afleveren hem ophaalt) naar de opslag van je thuis (of van een ander erf van jou: de laadmachine), en terug.
+export function schuurNaarErf(erfId = null) {
   const b = getBoerderij();
   const s = b.schuur;
   if (!(s.kg > 0)) return { ok: false, kg: 0, reden: 'De schuur is leeg.' };
-  const r = PC.bergOp(b.bedrijf, b.bedrijf.thuis, s.gewas, s.kg);
+  const r = PC.bergOp(b.bedrijf, erfId || b.bedrijf.thuis, s.gewas, s.kg);
   if (!r.ok) return r;
   s.kg -= r.kg;
   if (s.kg <= 0) b.schuur = { gewas: null, kg: 0, kwaliteit: 1 };
@@ -460,7 +467,7 @@ export function loonwerk(w, taak) {
   if ((w.money || 0) < totaal) return { ok: false, reden: `Je hebt ${euro(totaal)} nodig (loon ${euro(loon)}${m.kosten.totaal ? `, materiaal ${euro(m.kosten.totaal)}` : ''}).` };
   noteMoney('Winkels'); w.money -= totaal;
   B.uitgaven(b, loon, 'loonwerk', b.veldVan);
-  const uit = B.rondTaakAf(b, taak, M.LOONWERKER.kwaliteit, { vrij: true });
+  const uit = B.rondTaakAf(b, taak, M.LOONWERKER.kwaliteit, { vrij: true, overloop: true });
   markeer();
   return { ok: true, loon, kosten: totaal, ...uit };
 }
@@ -479,11 +486,15 @@ export function loonwerkAfleveren(w) {
 }
 
 // Een lading van de aanhanger bij de afnemer: verkopen met de loonfactor van Landbouw. vracht: { gewas, kg, kwaliteit, veld }.
-export function leverLading(w, vracht, kwaliteit = 1) {
+// groepsn (samen boeren, #1476): zoveel spelers boerden samen; de opbrengst gaat met 1+1=3 omhoog. De oogst is van wie het spel opende: er gaat
+// niets vanzelf naar de gasten van de sessie (deel: false); wie meeboerde, krijgt zijn loonwerk apart (boerderijwereld.js).
+export function leverLading(w, vracht, kwaliteit = 1, { groepsn = 1 } = {}) {
   const b = getBoerderij();
   const r = B.leverVracht(b, vracht, kwaliteit);
   if (!(r.kg > 0)) return { ...r, betaald: 0 };
-  const betaald = loopbaanVerdien(w, VAK, r.bedrag, { xp: 14, n: 1, uniek: r.gewas, rubriek: 'Overig inkomsten' });
+  const basis = metGroepsbonus(r.bedrag, groepsn);
+  const betaald = loopbaanVerdien(w, VAK, basis, { xp: 14, n: 1, uniek: r.gewas, rubriek: 'Overig inkomsten', deel: false });
+  if (basis > r.bedrag) { B.boek(b, { omzet: basis - r.bedrag, veld: vracht.veld }); b.totaal.omzet += basis - r.bedrag; }
   const contract = verwerkLevering(w, b, r);
   markeer();
   return { ...r, betaald, contract };

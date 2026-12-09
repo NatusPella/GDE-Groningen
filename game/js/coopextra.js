@@ -64,6 +64,9 @@ export const MISC_DUIF = 11;
 export const MISC_VELDEN = 12;
 // #1342: de aanhanger met de pinautomaat achter het missievoertuig van 'Even pinnen' (towtrailer.js): een gast ziet hem. Nieuwe tag, een oudere gast slaat hem over.
 export const MISC_AANHANGER = 13;
+// #1476: samen boeren. De werktuigen en aanhangers van de boerderij van de gastheer (plek, hoek, hef, lading; tag 14) en per gast die een machine van
+// de boerderij bestuurt de stand van zijn rig voor zijn HUD-strook en zijn prompt (tag 15). Nieuwe tags: een oudere gast slaat ze over.
+export const MISC_WERKTUIGEN = 14, MISC_RIGS = 15;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -174,6 +177,11 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   // de velden van de boerderij van de gastheer (#985): een leeg stukje ruimt ze bij de gast op
   const vl = verzamelVelden(bij);
   st(MISC_VELDEN, codeerVelden(vl), !vl.length);
+  // de werktuigen van de boerderij en de rig-stand van de gasten in een machine (#1476): een leeg stukje ruimt ze bij de gast op
+  const wl = verzamelWerktuigen(bij);
+  st(MISC_WERKTUIGEN, codeerWerktuigen(wl), !wl.length);
+  const rl = verzamelRigs();
+  st(MISC_RIGS, codeerRigs(rl), !rl.length);
   geheugen.n++;
   return uit;
 }
@@ -563,9 +571,11 @@ const REKW_KOP = 9, REKW_ITEM = 11, REKW_MAX_BYTES = 255;
 const rekwBronnen = new Map(), doelBronnen = new Map();
 export function registreerRekwisieten(naam, fn) { if (typeof fn === 'function') rekwBronnen.set(naam, fn); else rekwBronnen.delete(naam); }
 export function registreerDoelen(naam, fn) { if (typeof fn === 'function') doelBronnen.set(naam, fn); else doelBronnen.delete(naam); }
-const veldBronnen = new Map();
+const veldBronnen = new Map(), werktuigBronnen = new Map(), rigBronnen = new Map();
 export function registreerVelden(naam, fn) { if (typeof fn === 'function') veldBronnen.set(naam, fn); else veldBronnen.delete(naam); }
-export const wisRegistratie = () => { rekwBronnen.clear(); doelBronnen.clear(); veldBronnen.clear(); };
+export function registreerWerktuigen(naam, fn) { if (typeof fn === 'function') werktuigBronnen.set(naam, fn); else werktuigBronnen.delete(naam); }
+export function registreerRigs(naam, fn) { if (typeof fn === 'function') rigBronnen.set(naam, fn); else rigBronnen.delete(naam); }
+export const wisRegistratie = () => { rekwBronnen.clear(); doelBronnen.clear(); veldBronnen.clear(); werktuigBronnen.clear(); rigBronnen.clear(); };
 
 // bronnen: functie, Map of object naam -> fn (standaard het register); een bron die faalt, telt niet mee
 export function verzamelRekwisieten(bij, bronnen = null) {
@@ -719,6 +729,104 @@ export function leesVelden(b) {
 }
 // De velden van de gastheer zoals de gast ze nu kent (leeg zonder vers stukje)
 export function standVelden(stand, nu) { const m = versStuk(stand, MISC_VELDEN, nu); return m ? (m.velden || (m.velden = leesVelden(m.data))) : []; }
+
+// ---- #1476: de werktuigen van de boerderij. Per werktuig 14 bytes: id (byte), soort (byte), x en y (float32), hoek (byte), vlaggen (1 = hef omlaag,
+// 2 = gekoppeld), lading (byte, 0..255 van een volle aanhanger) en gewas (byte, de index van de bron). Hoogstens MAX_WERKTUIGEN, de dichtstbijzijnde eerst.
+export const WERKTUIG_SOORTEN = ['ploeg', 'cultivator', 'zaaimachine', 'mestverspreider', 'spuit', 'maaier', 'aanhanger'];   // achteraan toevoegen: de index gaat over de draad
+export const MAX_WERKTUIGEN = 12, WERKTUIG_BYTES = 14, WERKTUIG_RADIUS = 260;
+export function verzamelWerktuigen(bij) {
+  const uit = [];
+  for (const fn of werktuigBronnen.values()) {
+    try { for (const q of fn(bij) || []) if (q && Number.isFinite(q.x) && Number.isFinite(q.y) && WERKTUIG_SOORTEN.includes(q.soort)) { const d = dichtbij(bij, q.x, q.y); if (d <= WERKTUIG_RADIUS) uit.push({ d, q }); } } catch (e) { /* een bron die faalt telt niet mee */ }
+  }
+  uit.sort((a, b) => a.d - b.d);
+  return uit.slice(0, MAX_WERKTUIGEN).map((x) => x.q);
+}
+export function codeerWerktuigen(lijst) {
+  const l = (lijst || []).slice(0, MAX_WERKTUIGEN);
+  const b = new Uint8Array(l.length * WERKTUIG_BYTES); const v = new DataView(b.buffer);
+  l.forEach((q, i) => {
+    const o = i * WERKTUIG_BYTES;
+    v.setUint8(o, (q.id | 0) & 255); v.setUint8(o + 1, Math.max(0, WERKTUIG_SOORTEN.indexOf(q.soort)));
+    v.setFloat32(o + 2, q.x); v.setFloat32(o + 6, q.y); v.setUint8(o + 10, hoekByte(q.hoek || 0));
+    v.setUint8(o + 11, (q.omlaag ? 1 : 0) | (q.gekoppeld ? 2 : 0)); v.setUint8(o + 12, q255(q.lading)); v.setUint8(o + 13, Math.max(0, Math.min(255, q.gewas | 0)));
+  });
+  return b;
+}
+export function leesWerktuigen(b) {
+  if (!(b instanceof Uint8Array) || b.length % WERKTUIG_BYTES !== 0 || b.length > MAX_WERKTUIGEN * WERKTUIG_BYTES) return [];
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), uit = [];
+  for (let o = 0; o < b.length; o += WERKTUIG_BYTES) {
+    const x = v.getFloat32(o + 2), y = v.getFloat32(o + 6), soort = WERKTUIG_SOORTEN[v.getUint8(o + 1)], f = v.getUint8(o + 11);
+    if (soort && Number.isFinite(x) && Number.isFinite(y)) uit.push({ id: v.getUint8(o), soort, x, y, hoek: byteHoek(v.getUint8(o + 10)), omlaag: !!(f & 1), gekoppeld: !!(f & 2), lading: v.getUint8(o + 12) / 255, gewas: v.getUint8(o + 13) });
+  }
+  return uit;
+}
+export function standWerktuigen(stand, nu) { const m = versStuk(stand, MISC_WERKTUIGEN, nu); return m ? (m.lijst || (m.lijst = leesWerktuigen(m.data))) : []; }
+
+// ---- #1476: de rig-stand van een gast in een machine van de boerderij, voor zijn HUD-strook en zijn prompt. Per rig 28 bytes plus de naam van het veld:
+// plek, taak, voortgang, netjes, vlaggen, lading (kg, uint16), gewas, diesel, slijtage, wat nog nodig is, snelheid en de band (m/s x 10), en wat E nu doet
+// (soort, kg of euro, gewas, plek of werktuig, x en y). Gewas en werktuig zijn indexen van de bron (+1, 0 = geen).
+export const TAAK_SOORTEN = ['ploegen', 'cultiveren', 'zaaien', 'bemesten', 'spuiten', 'oogsten'];
+export const RIG_ACTIES = ['', 'lossen', 'stil', 'laden', 'tanken', 'los', 'laden-kar', 'opslaan'];   // achteraan toevoegen: de index gaat over de draad
+export const MAX_RIGS = 6, RIG_BYTES = 28, RIG_VELD_MAX = 32;
+export const R_OMLAAG = 1, R_PTO = 2, R_BEZIG = 4, R_WERKTUIG = 8, R_AANHANGER = 16;
+export function verzamelRigs() {
+  const uit = [];
+  for (const fn of rigBronnen.values()) { try { for (const r of fn() || []) if (r && r.slot >= 1 && r.slot <= 255) uit.push(r); } catch (e) { /* een bron die faalt telt niet mee */ } }
+  return uit.slice(0, MAX_RIGS);
+}
+const tienden = (x) => Math.max(0, Math.min(255, Math.round((Number(x) || 0) * 10)));
+export function codeerRigs(lijst) {
+  const delen = []; let n = 0;
+  for (const r of (lijst || []).slice(0, MAX_RIGS)) {
+    const nb = knipUtf8(enc.encode(String(r.veld || '')), RIG_VELD_MAX);
+    if (n + RIG_BYTES + 1 + nb.length > 255) break;
+    delen.push({ r, nb }); n += RIG_BYTES + 1 + nb.length;
+  }
+  const b = new Uint8Array(n); const v = new DataView(b.buffer); let o = 0;
+  for (const { r, nb } of delen) {
+    const a = r.actie || {};
+    v.setUint8(o, r.slot & 255); v.setUint8(o + 1, TAAK_SOORTEN.indexOf(r.taak) + 1); v.setUint8(o + 2, q255(r.voortgang)); v.setUint8(o + 3, q255(r.netjes));
+    v.setUint8(o + 4, (r.hef === 'omlaag' ? R_OMLAAG : 0) | (r.pto ? R_PTO : 0) | (r.bezig ? R_BEZIG : 0) | (r.werktuig ? R_WERKTUIG : 0) | (r.laadMax > 0 ? R_AANHANGER : 0));
+    v.setUint16(o + 5, Math.max(0, Math.min(65535, Math.round(r.lading ? r.lading.kg : 0)))); v.setUint8(o + 7, Math.max(0, Math.min(255, r.gewas | 0)));
+    v.setUint8(o + 8, q255(r.diesel)); v.setUint8(o + 9, Math.max(0, Math.min(100, Math.round(r.slijtage || 0))));
+    v.setUint8(o + 10, (r.nodigHef ? 1 : 0) | (r.nodigPto ? 2 : 0)); v.setUint8(o + 11, tienden(r.snelheid));
+    v.setUint8(o + 12, tienden(r.band ? r.band.vMin : 0)); v.setUint8(o + 13, tienden(r.band ? r.band.vMax : 0));
+    v.setUint8(o + 14, Math.max(0, RIG_ACTIES.indexOf(a.soort || ''))); v.setUint16(o + 15, Math.max(0, Math.min(65535, Math.round(a.waarde || 0))));
+    v.setUint8(o + 17, Math.max(0, Math.min(255, a.gewas | 0))); v.setUint8(o + 18, Math.max(0, Math.min(255, a.plek | 0)));
+    v.setFloat32(o + 19, Number.isFinite(a.x) ? a.x : 0); v.setFloat32(o + 23, Number.isFinite(a.y) ? a.y : 0); v.setUint8(o + 27, 0);
+    v.setUint8(o + 28, nb.length); b.set(nb, o + 29); o += RIG_BYTES + 1 + nb.length;
+  }
+  return b;
+}
+export function leesRigs(b) {
+  if (!(b instanceof Uint8Array)) return [];
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), uit = []; let o = 0;
+  while (o + RIG_BYTES + 1 <= b.length && uit.length < MAX_RIGS) {
+    const l = v.getUint8(o + 28);
+    if (l > RIG_VELD_MAX || o + RIG_BYTES + 1 + l > b.length) return [];
+    const f = v.getUint8(o + 4), nodig = v.getUint8(o + 10), x = v.getFloat32(o + 19), y = v.getFloat32(o + 23), soort = RIG_ACTIES[v.getUint8(o + 14)] || '';
+    const vMin = v.getUint8(o + 12) / 10, vMax = v.getUint8(o + 13) / 10, kg = v.getUint16(o + 5);
+    uit.push({
+      slot: v.getUint8(o), taak: TAAK_SOORTEN[v.getUint8(o + 1) - 1] || null, voortgang: v.getUint8(o + 2) / 255, netjes: v.getUint8(o + 3) / 255,
+      hef: f & R_OMLAAG ? 'omlaag' : 'omhoog', pto: !!(f & R_PTO), bezig: !!(f & R_BEZIG), werktuig: !!(f & R_WERKTUIG), laadMax: f & R_AANHANGER ? 1 : 0,
+      lading: kg > 0 ? { kg } : null, gewas: v.getUint8(o + 7), diesel: v.getUint8(o + 8) / 255, slijtage: v.getUint8(o + 9),
+      nodigHef: !!(nodig & 1), nodigPto: !!(nodig & 2), snelheid: v.getUint8(o + 11) / 10, band: vMax > 0 ? { vMin, vMax } : null,
+      actie: soort && Number.isFinite(x) && Number.isFinite(y) ? { soort, waarde: v.getUint16(o + 15), gewas: v.getUint8(o + 17), plek: v.getUint8(o + 18), x, y } : null,
+      veld: dec.decode(b.subarray(o + 29, o + 29 + l)),
+    });
+    o += RIG_BYTES + 1 + l;
+  }
+  return o === b.length ? uit : [];
+}
+// De rig-stand van deze gast (plek `slot`) of null: alleen zolang hij in een machine van de boerderij zit en het stukje vers is
+export function standRig(stand, nu, slot) {
+  const m = versStuk(stand, MISC_RIGS, nu);
+  if (!m) return null;
+  const l = m.lijst || (m.lijst = leesRigs(m.data));
+  return l.find((r) => r.slot === slot) || null;
+}
 
 // De doelen van de lopende opdracht (world.mission): het doel zelf en de controlepunten die nog te gaan zijn
 export function doelenVan(m) {

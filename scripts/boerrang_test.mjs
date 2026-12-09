@@ -24,6 +24,7 @@ const naarNiveau = (w, niveau) => { LB.loopbaanTel(w, 'landbouw', { xp: Lp.XP_DR
 t('de ladder: zes titels uit loopbaan.js, elke rang zegt wat hij opent, en een eis is een bestaand niveau', () => {
   assert.equal(R.rangTitel(1), 'Veldhulp'); assert.equal(R.rangTitel(6), 'Bietenbaron van Oldambt');
   for (let i = 1; i <= Lp.MAX_NIVEAU; i++) assert.ok(R.RANG_OPENT[i] && R.RANG_OPENT[i].length > 20, 'rang ' + i + ' heeft een zin');
+  for (let i = 1; i <= Lp.MAX_NIVEAU; i++) assert.ok(!/balenpers/i.test(R.RANG_OPENT[i]), 'rang ' + i + ' belooft geen balenpers: die doet nog niets in de wereld');
   for (const [tab, def] of [[R.EIS_MACHINE, PC.MACHINE_CATALOGUS], [R.EIS_PERCEEL, Object.fromEntries(PC.PERCELEN.map((p) => [p.id, p]))], [R.EIS_ERF, Object.fromEntries(PC.ERVEN.map((p) => [p.id, p]))]]) {
     for (const [id, eis] of Object.entries(tab)) { assert.ok(def[id], id + ' bestaat'); assert.ok(Number.isInteger(eis) && eis >= 1 && eis <= Lp.MAX_NIVEAU, id); }
   }

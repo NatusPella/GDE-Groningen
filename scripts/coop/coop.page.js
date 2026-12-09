@@ -1738,6 +1738,109 @@ const PHASES = {
   },
   // #291: een rit samen. De host stapt in, Tessa (de gast) rijdt mee; de host geeft het stuur (Y), de gast stuurt, geeft het terug (Y),
   // stapt uit (E) en weer in (E).
+  // Samen boeren (#1476, S2): host en gast bewerken elk een eigen perceel tegelijk (De Zonnehoek en de Wierdeakker), daarna laadt de gast de oogst op de aanhanger
+  // bij het erf en lost hij bij de afnemer: de host verkoopt, de gast krijgt zijn loonwerk per strook en het afleverloon. De machines worden zoals in de spelbot
+  // kinematisch over de rijen gezet (het stuurgevoel meet dit niet); in- en uitstappen, laden en lossen gaan met de echte E van de gast.
+  async boeren({ s = 240 }) {
+    const w = W(), Bt = window.__bot;
+    const PC = await imp('percelen'), BB = await imp('boerderij'), WW = await imp('boerderijwereld'), Live = await imp('boerderijlive'), RD = await imp('rdnew');
+    const { akkerRijen } = await imp('bietenrules');
+    const erf = PC.erfDef(PC.START_ERF), [ex, ey] = RD.wgsToWorld(erf.lat, erf.lon);
+    const t0 = performance.now(), sec = () => Math.round((performance.now() - t0) / 100) / 10, eind = t0 + s * 1000;
+    const VELD_B = 'wierdeakker';
+    if (CFG.role === 'host') {
+      const p = w.player;
+      w.devInvuln = true; w.money = 500000;
+      const kopen = ['trekker-klein', 'trekker-klein', 'ploeg-3', 'ploeg-3', 'aanhanger'].map((t) => Live.koopMachineCat(w, t, PC.START_ERF));
+      const perceel = Live.koopPerceel(w, 'perceel', VELD_B);
+      if (p.inVehicle) p.exitVehicle(w.map, w);
+      p.x = ex; p.y = ey + 45; p.vx = p.vy = 0;
+      const trekkers = () => (w.vehicles || []).filter((v) => v && v.farm && v.model && v.model.name === 'tractor');
+      for (let i = 0; i < 120 && trekkers().length < 2; i++) await sleep(250);
+      log('boeren-erf', { kopen: kopen.map((r) => r.ok || r.reden), perceel: perceel.ok || perceel.reden, trekkers: trekkers().length, t: sec() });
+      shot('boeren-host-erf');
+      // de gast stapt zelf in een trekker (E): wacht daarop
+      let tg = null;
+      for (let i = 0; i < 240 && !tg; i++) { tg = trekkers().find((v) => v.coopBestuurder > 0) || null; if (!tg) await sleep(250); }
+      const th = trekkers().find((v) => v !== tg) || null;
+      log('boeren-gast-in-trekker', { gast: !!tg, slot: tg ? tg.coopBestuurder : null, t: sec() });
+      if (!tg || !th) { log('boeren-fout', { reden: 'geen trekker voor de gast of de host' }); while (performance.now() < eind) await sleep(500); return; }
+      p.x = th.x + 2.0; p.y = th.y + 0.8; await sleep(600);
+      if (p.inVehicle !== th) p.enterVehicle(th, w);
+      await sleep(1200);
+      const S = WW._staat(), bd = Live.getBedrijf(), b = Live.getBoerderij();
+      const ploegen = bd.machinepark.werktuigen.filter((m) => m.type === 'ploeg-3').map((m) => m.uid), kar = (bd.machinepark.werktuigen.find((m) => m.type === 'aanhanger') || {}).uid;
+      const rigH = S.rigs.get(th.farm), rigG = S.rigs.get(tg.farm);
+      const koppel = (rig, uid) => { rig.werktuig = uid; rig.hef = 'omlaag'; rig.pto = true; };
+      koppel(rigH, ploegen[0]); koppel(rigG, ploegen[1]);
+      // naar de twee percelen: de rijen worden gevonden zodra er iemand in de buurt is
+      const A = b.bedrijf.actief, dA = PC.perceelDef(A), dB = PC.perceelDef(VELD_B);
+      const [ax, ay] = RD.wgsToWorld(dA.lat, dA.lon), [bx, by] = RD.wgsToWorld(dB.lat, dB.lon);
+      th.x = ax; th.y = ay; th.speed = 0; tg.x = bx; tg.y = by; tg.speed = 0; p.x = th.x; p.y = th.y;
+      let posA = null, posB = null;
+      for (let i = 0; i < 160 && !(posA && posB); i++) { posA = BB.veldPositie(b, A); posB = BB.veldPositie(b, VELD_B); if (!(posA && posB)) { th.x = ax; th.y = ay; tg.x = bx; tg.y = by; await sleep(250); } }
+      log('boeren-velden', { A, B: VELD_B, posA: !!posA, posB: !!posB, afstand: posA && posB ? Math.round(Math.hypot(posA.x - posB.x, posA.y - posB.y)) : null, t: sec() });
+      if (posA && posB) {
+        const rA = akkerRijen({ x: posA.x, y: posA.y }, posA.a), rB = akkerRijen({ x: posB.x, y: posB.y }, posB.a);
+        const af = th.model.len / 2 + 1.6;
+        const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = 4; v.vx = 0; };
+        const geldVoor = w.money;
+        for (let ri = 0; ri < rA.length && performance.now() < eind - 70000; ri++) {
+          for (let l = -6; l <= 106; l += 1) {
+            zet(th, rA[ri], l); zet(tg, rB[Math.min(ri, rB.length - 1)], l); await sleep(100);
+            if (ri === 1 && l === 50) { log('boeren-samen-bezig', { werk: [...S.werk.keys()], hud: (document.getElementById('bd-hud') || {}).innerText || '', t: sec() }); shot('boeren-host-ploegt'); }
+          }
+        }
+        th.speed = 0; tg.speed = 0; await sleep(1500);
+        const vA = BB.veldStand(b, A), vB = BB.veldStand(b, VELD_B);
+        log('boeren-velden-klaar', { faseA: vA && vA.fase, faseB: vB && vB.fase, werk: [...S.werk.entries()].map(([id, ws]) => [id, ws.taak, ws.door ? [...ws.door.keys()] : []]), geld: w.money - geldVoor, t: sec() });
+      }
+      // laden en lossen door de gast: de oogst ligt in de schuur (de groei is overgeslagen), de aanhanger aan de trekker van de gast
+      b.schuur = { gewas: 'aardappelen', kg: 2000, kwaliteit: 1, veld: A };
+      rigG.werktuig = kar; rigG.hef = 'omhoog'; rigG.pto = false;
+      tg.x = ex; tg.y = ey + 20; tg.speed = 0; th.x = ex - 12; th.y = ey + 24; th.speed = 0; th.angle = 0;
+      for (let i = 0; i < 120 && !(rigG.lading && rigG.lading.kg > 0); i++) { tg.x = ex; tg.y = ey + 20; tg.speed = 0; await sleep(250); }
+      log('boeren-geladen', { kg: rigG.lading ? rigG.lading.kg : 0, schuur: b.schuur.kg, t: sec() });
+      shot('boeren-host-gast-laadt');
+      const a = WW.afnemerPlek(w, 'aardappelen', ex, ey), geld0 = w.money;
+      for (let i = 0; i < 160 && rigG.lading && rigG.lading.kg > 0; i++) { tg.x = a.x + 3; tg.y = a.y; tg.speed = 0; th.x = a.x - 14; th.y = a.y + 6; th.speed = 0; p.x = th.x; p.y = th.y; await sleep(250); }
+      log('boeren-gelost', { afnemer: a.naam, over: rigG.lading ? rigG.lading.kg : 0, verdiend: w.money - geld0, losplek: WW._staat().losplekken.has(a.naam), t: sec() });
+      shot('boeren-host-afnemer');
+      while (performance.now() < eind) await sleep(500);
+      return;
+    }
+    // de gast
+    const msgs = []; const am = w.addMessage; w.addMessage = function (t, ...r) { msgs.push(String(t).slice(0, 90)); return am.call(this, t, ...r); };
+    const geld0 = w.money;
+    const bijErf = () => ((w.coopHost && w.coopHost.voertuigen) || []).filter((v) => Math.abs((v.len || 0) - 3.9) < 0.3 && Math.hypot(v.x - ex, v.y - ey) < 90).sort((a, b) => b.x - a.x);
+    for (let i = 0; i < 160 && bijErf().length < 2; i++) { if (i % 8 === 0) { w.player.x = ex + 4; w.player.y = ey + 40; } await sleep(250); }
+    const doel = bijErf()[0];
+    log('boeren-gast-ziet-trekkers', { n: bijErf().length, t: sec() });
+    if (doel) { w.player.x = doel.x + 2.0; w.player.y = doel.y + 0.8; await sleep(800); }
+    for (let i = 0; i < 20 && !w.coopBestuurder; i++) { await Bt.press('e', 150); await sleep(900); }
+    log('boeren-gast-in', { bestuurder: !!w.coopBestuurder, meldingen: msgs.slice(-3), t: sec() });
+    shot('boeren-gast-in');
+    let gezienBezig = false, gezienWerktuig = 0, eLaden = 0, eLossen = 0, laatstE = 0;
+    while (performance.now() < eind - 4000) {
+      const hud = document.getElementById('bd-hud'), hudTekst = hud && hud.getClientRects().length ? hud.innerText.replace(/\s+/g, ' ').slice(0, 160) : '';
+      const pr = WW.boerderijPrompt(w);
+      gezienWerktuig = Math.max(gezienWerktuig, WW._gastWerktuigen().size || 0);
+      if (!gezienBezig && /Ploegen/i.test(hudTekst)) { gezienBezig = true; log('boeren-gast-hud', { hud: hudTekst, werktuigen: gezienWerktuig, t: sec() }); await sleep(2500); shot('boeren-gast-ploegt'); }
+      if (pr && /Aanhanger laden|Lading lossen/.test(pr.label) && performance.now() - laatstE > 2500) {
+        const laden = /laden/.test(pr.label);
+        if (laden) eLaden++; else eLossen++;
+        log('boeren-gast-prompt', { label: pr.label, sub: pr.sub, t: sec() });
+        shot(laden ? 'boeren-gast-prompt-laden' : 'boeren-gast-prompt-lossen');
+        await sleep(600); await Bt.press('e', 150); laatstE = performance.now();
+        await sleep(2500);
+        log('boeren-gast-na-E', { label: pr.label, meldingen: msgs.slice(-2), hud: hud ? hud.innerText.replace(/\s+/g, ' ').slice(0, 120) : '', geld: w.money - geld0, t: sec() });
+        shot(laden ? 'boeren-gast-geladen' : 'boeren-gast-gelost');
+      }
+      await sleep(250);
+    }
+    log('boeren-gast-eind', { bestuurder: !!w.coopBestuurder, werktuigen: gezienWerktuig, hudGezien: gezienBezig, eLaden, eLossen, geld: w.money - geld0, meldingen: msgs.slice(-6), t: sec() });
+    w.addMessage = am;
+  },
   async gastrit({ s = 70 }) {
     const w = W(), B = window.__bot;
     if (CFG.role === 'host') {

@@ -26,9 +26,9 @@ t('dicht zonder hoeve of onder Trekkerrijder, met de reden', () => {
 t('de prijs ligt boven de markt, het aanbod noemt het merk en alleen de goederen van de winkel', () => {
   for (const g of HW.HOFWINKEL.goederen) assert.ok(HW.prijsPerKg(g) > PRIJS_KG[g]);
   const a = HW.winkelAanbod(metHoeve(), HW.nieuweHofwinkel(), 5, 3);
-  assert.equal(a.merk, 'Hoeve Zeldenrust'); assert.equal(a.over, 150);
+  assert.equal(a.merk, 'Hoeve Zeldenrust'); assert.equal(a.over, 500);   // 500 kg per dag (balans 0.70, #1476; was 150)
   assert.deepEqual(a.rijen.map((r) => r.gewas), ['aardappelen', 'uien', 'fruit']);
-  assert.equal(a.rijen[0].kg, 400); assert.equal(a.rijen[0].max, 150); assert.equal(a.rijen[1].max, 80); assert.equal(a.rijen[2].max, 0);
+  assert.equal(a.rijen[0].kg, 400); assert.equal(a.rijen[0].max, 400); assert.equal(a.rijen[1].max, 80); assert.equal(a.rijen[2].max, 0);
   assert.doesNotMatch(JSON.stringify(a), /graan/);
 });
 
@@ -43,8 +43,9 @@ t('verkopen haalt van het erf af, telt per speldag en een nieuwe dag begint opni
   const r = HW.verkoopInWinkel(bd, st, 5, 3, 'aardappelen', 100);
   assert.ok(r.ok); assert.equal(r.kg, 100); assert.equal(r.bedrag, Math.round(100 * HW.prijsPerKg('aardappelen')));
   assert.equal(bd.opslag[PC.SCHENK_ERF].aardappelen, 300);
-  const r2 = HW.verkoopInWinkel(bd, st, 5, 3, 'aardappelen', 200);
-  assert.equal(r2.kg, 50, 'de grens van 150 kg per dag');
+  bd.opslag[PC.SCHENK_ERF].aardappelen = 1000;
+  const r2 = HW.verkoopInWinkel(bd, st, 5, 3, 'aardappelen', 600);
+  assert.equal(r2.kg, 400, 'de grens van 500 kg per dag');
   const r3 = HW.verkoopInWinkel(bd, st, 5, 3, 'uien', 10);
   assert.equal(r3.ok, false); assert.match(r3.reden, /genoeg/);
   assert.ok(HW.verkoopInWinkel(bd, st, 6, 3, 'uien', 10).ok, 'morgen weer');
@@ -84,7 +85,7 @@ t('een oude opslag zonder hofwinkel laadt leeg, rommel wordt begrensd', () => {
   const oud = JSON.parse(JSON.stringify(B.nieuweBoerderij())); delete oud.hofwinkel;
   assert.deepEqual(B.normaliseer(oud).hofwinkel, { dag: -1, kg: 0 });
   const rommel = JSON.parse(JSON.stringify(B.nieuweBoerderij())); rommel.hofwinkel = { dag: 'x', kg: 99999 };
-  assert.deepEqual(B.normaliseer(rommel).hofwinkel, { dag: -1, kg: 150 });
+  assert.deepEqual(B.normaliseer(rommel).hofwinkel, { dag: -1, kg: 500 });
 });
 
 console.log(`farmshop_test: ${n - fails}/${n}`);

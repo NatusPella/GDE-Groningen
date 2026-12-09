@@ -5,7 +5,9 @@
 // De basisprijzen staan hier en boerderij.js neemt ze over in GEWASSEN.prijsKg, zodat er één bron is. Het import gaat die
 // kant op en niet terug (boerderij.js importeert dit bestand), want een cyclus in de importgrafiek is verboden
 // (scripts/import_cycles_test.mjs).
-export const PRIJS_KG = { aardappelen: 0.22, bieten: 0.10, graan: 0.15, gras: 0.07, uien: 0.16, fruit: 0.38 };
+// Balans 0.70 (#1476, S1-norm): 1,2 keer de oude prijzen (0,22 / 0,10 / 0,15 / 0,07 / 0,16 / 0,38). Een uur werk op je akkers (zes rondes) komt zo op
+// ongeveer €3.000, het plafond voor een herhaalbare bron; één akker met de groeitijd erbij op €550-800 per echt uur (was €300-450).
+export const PRIJS_KG = { aardappelen: 0.26, bieten: 0.12, graan: 0.18, gras: 0.08, uien: 0.19, fruit: 0.46 };
 
 export const MAX_SCHOM = 0.2;      // de dagprijs blijft binnen twintig procent van de basisprijs
 export const MIN_PRIJS = 0.01;     // nooit gratis of negatief
