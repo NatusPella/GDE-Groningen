@@ -114,6 +114,7 @@ let skipHoldSince = null;
 let swallowSpace = false;
 let spaceHeld = false; // Space is down since a press we already saw (#1341): only a fresh press skips, never a held key
 let skipShown = -1;
+let skipFor = null; // the scene a fresh press belongs to: the press waits for that scene to be 0.5 s in, another scene drops it
 let voicePaused = false;
 
 function heading(w) {
@@ -193,12 +194,14 @@ export function initCinematics(w) {
     e.stopImmediatePropagation();
     swallowSpace = true;
     skipHoldSince = active.skippable ? performance.now() : null; // the press waits for the next tick (updateSkipHold)
+    skipFor = active;
   }, true);
   window.addEventListener('keyup', (e) => {
     if (e.key !== ' ') return;
     swallowSpace = false;
     spaceHeld = false;
-    skipHoldSince = null;
+    // the keyup does not cancel a fresh press: on a slow frame (a scene that is still building) a short tap went down and up
+    // between two ticks and was lost (kwaliteitsronde 09-12); the press stays for its own scene (skipFor)
   }, true);
   window.addEventListener('blur', () => { swallowSpace = false; spaceHeld = false; skipHoldSince = null; });
 
@@ -611,10 +614,11 @@ function clearCinematicUi() {
 
 function updateSkipHold() {
   const k = 0;
-  // a fresh press (keydown handler) skips the running scene once; the press is consumed either way
+  // a fresh press (keydown handler) skips the scene it was pressed in, once. A press in the first 0.5 s waits for 0.5 s instead of
+  // vanishing (09-12: a tap at the start of a scene, while its first frames still load, did nothing); another scene drops it
   if (skipHoldSince != null) {
-    skipHoldSince = null;
-    if (active && active.skippable && active.t > 0.5) finish(true);
+    if (active && active === skipFor && active.skippable && active.t > 0.5) { skipHoldSince = null; skipFor = null; finish(true); }
+    else if (!active || active !== skipFor || !active.skippable) { skipHoldSince = null; skipFor = null; }
   }
   const shown = Math.round(k * 100);
   if (shown === skipShown) return;
