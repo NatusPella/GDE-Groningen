@@ -116,6 +116,12 @@ t('na een nieuwe wereldbouw: een verdwenen perceel wordt teruggedraaid met volle
   const leeg = { ...FILE, rows: FILE.rows.slice(1) };
   L.initBezit({ opslag: st }); BL.initBoerderij({ opslag: st });
   L.setIndexForTest(leeg);
+  const w2 = wereld(500);
+  L.dayTick(w2);
+  assert.equal(w2.money, 500 + o.price, 'de terugbetaling komt echt in je geld');
+  assert.ok(w2.msgs.some((m) => /Notariaat/.test(m)), 'met een melding');
+  L.dayTick(w2);
+  assert.equal(w2.money, 500 + o.price, 'maar maar één keer');
   const rep = L.takeReconcileReport();
   assert.equal(rep.refund, o.price);
   assert.equal(L.takeReconcileReport(), null);

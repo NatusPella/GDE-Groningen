@@ -125,7 +125,9 @@ export function rollEvent(r, day, ctx = {}) {
   const kinds = Object.keys(EVENT_KINDS).filter((k) => (k !== 'overkoop' || ctx.hasFleet));
   const pool = []; for (const k of kinds) for (let i = 0; i < EVENT_KINDS[k].weight; i++) pool.push(k);
   const kind = hashPick(pool, 'usmem-soort', d);
-  const w = hashPick(wagons, 'usmem-wagen', d);
+  const cand = kind === 'overkoop' ? wagons.filter((x) => x.id !== 'own') : wagons;            // een verkoper wegkopen kan alleen bij een medewerkerswagen, niet bij je eigen wagen
+  if (!cand.length) return null;
+  const w = hashPick(cand, 'usmem-wagen', d);
   const depth = kind === 'oorlog' ? Math.round((0.12 + 0.02 * r.chain + 0.06 * hashUnit('usmem-diepte', d)) * 100) / 100 : 0;
   const bribed = kind === 'vergunning' && hashUnit('usmem-envelop', d) < 0.35;                // een derde van de geschillen komt met een enveloppe (satire)
   const text = hashPick(QUOTES[bribed ? 'vergunningOmkoop' : kind], 'usmem-zin', kind, d);

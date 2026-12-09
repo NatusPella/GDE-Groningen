@@ -16,7 +16,7 @@ import { getGaragesForRender } from './garages.js';
 import { getStationsForRender } from './stationtravel.js';
 import { storyFlag } from './storyquery.js';
 import { isVerplaatsbaar, schoonPlekken, plekVan, volgendePlek, opPlek, plekInfo, zonderStock } from './inrichting.js';
-import { getLedger, summary } from './finance.js';
+import { getLedger, summary, noteMoney } from './finance.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 
 // EIKEA furniture for Tammo and Tessa's flat (home.js). Bought in the EIKEA
@@ -679,7 +679,7 @@ function sellStekjes(w) {
   if (!state.stek) { w.addMessage('Nog geen stekjes. Stekkie groeit per dag', 3); return; }
   const pay = state.stek * STEK_PAY;
   state.stek = 0;
-  w.money += pay;
+  noteMoney('Verkoop'); w.money += pay;
   w.addMessage(`+€${pay} voor stekjes via de buurtapp`, 3, { kind: 'geld' });
   sayOnce(w, 'plant', 'Stekkies verkocht aan de buren. Groene vingers, groen geld.');
 }

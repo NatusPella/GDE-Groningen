@@ -47,7 +47,7 @@ export function koop(b, id, geld, naam = null) {
   if (fout) return { fout };
   const d = dierById(id);
   const n = b.dieren.filter((x) => x.id === id).length + 1;
-  const dier = { uid: id + n + 'x' + b.dieren.length, id, naam: (naam || (n > 1 ? `${d.naam} ${n}` : d.naam)).slice(0, MAX_NAAM), plek: d.kopen.houden, upgrades: [], verzorgd: 0 };
+  const dier = { uid: id + n + 'x' + b.dieren.length, id, naam: (naam || (n > 1 ? `${d.naam} ${n}` : d.naam)).slice(0, MAX_NAAM), plek: d.kopen.houden, upgrades: [], verzorgd: 60 };   // een nieuw dier is tevreden, niet meteen 'verwaarloosd'
   return { bezit: { versie: STORE_VERSION, dieren: [...b.dieren, dier] }, prijs: d.kopen.prijs, dier };
 }
 

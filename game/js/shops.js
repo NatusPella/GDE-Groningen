@@ -901,7 +901,7 @@ function dierenSections(world) {
       });
     }
   }
-  const sections = [{ title: 'Dierenhoek', note: `Je houdt ${bezit.dieren.length} dieren`, items: koopItems }];
+  const sections = [{ title: 'Dierenhoek', note: `Je houdt ${bezit.dieren.length} ${bezit.dieren.length === 1 ? 'dier' : 'dieren'}`, items: koopItems }];
   if (eigen.length) sections.push({ title: 'Voor je dieren', note: 'Alles voor je dieren, behalve geduld', items: eigen });
   return sections;
 }

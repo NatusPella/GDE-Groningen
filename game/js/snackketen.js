@@ -79,7 +79,7 @@ function interactAt(w, s) {
     const r = buy(chain, s.id, w.money);
     if (!r.ok) { w.addMessage(r.why + (r.cost ? ` (${euro(r.cost)})` : ''), 2.8); return; }
     w.money -= r.cost;
-    toonUitje(w, 'snackketen', { regel: `Snackbar gekocht voor ${euro(r.cost)}: nu ${outletCount(chain)} ${outletCount(chain) === 1 ? 'vestiging' : 'vestigingen'}`, hint: '[E] kassa legen', secs: 4 });
+    toonUitje(w, 'snackketen', { regel: `Snackbar gekocht voor ${euro(r.cost)}: nu ${outletCount(chain)} ${outletCount(chain) === 1 ? 'vestiging' : 'vestigingen'}`, hint: 'Kom later terug om de kassa te legen', secs: 4 });
     unlockAchievement(w, 'snackketen_eerste');
     ding(w, s);
   } else if (o.till >= 1) {
@@ -145,6 +145,7 @@ export const SNACKKETEN = {
     return true;
   },
   active: () => false,
+  tickAlways: true,   // de kassa's vullen zich overal (snackrules: "earn while you play"), niet alleen binnen 400 m (activityfilter)
   quit: () => {},
   update: () => {},
   tick(dt, w) {

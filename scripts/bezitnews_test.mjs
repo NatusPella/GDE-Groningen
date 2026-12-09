@@ -28,7 +28,7 @@ t('een dag: weer, vee, machine, inspectie, koeling en buren verschijnen alleen o
   for (let d = 1; d <= 3000; d++) { const r = N.processDay(news, d, ctx); total.money += r.money; total.infect += r.infect.length; total.breakdown += r.breakdown.length; total.cooling += r.cooling.length; total.lines += r.lines.length; }
   assert.ok(total.infect > 0, 'ziek vee komt voor'); assert.ok(total.breakdown > 0, 'een versleten machine staat stil'); assert.ok(total.cooling > 0, 'de koeling valt uit');
   assert.ok(total.lines > 50); assert.ok(news.lines.length <= 5, 'hoogstens vijf regels');
-  assert.ok(total.money < 0, 'de dierenarts en de boetes kosten geld');
+  assert.ok(total.money < 0, 'de boetes kosten geld');
 });
 
 t('inspectie met orde geeft lof (een bonus); alles klopt in het Nederlands zonder winter', () => {

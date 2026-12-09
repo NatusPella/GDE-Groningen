@@ -299,7 +299,7 @@ function binnen(w, h) {
     kamer = k;
     setBuildingHidden(h.pand, true);
     zetBinnen(w, k, k.spots.binnen.x, k.spots.binnen.z);
-    toonUitje(w, 'safehuis', { regel: `Binnen bij ${h.naam}`, hint: '[E] bed · [Kast] kleren · [Deur] naar buiten', secs: 5 });
+    toonUitje(w, 'safehuis', { regel: `Binnen bij ${h.naam}`, hint: '[E] bij het bed, de kast of de deur', secs: 5 });
   });
 }
 
@@ -449,7 +449,7 @@ function menu(w, h) {
           id: 'koop', label: `Koop ${h.naam}`, desc: `${tag}. Slapen en opslaan, garage, kledingkast en onderduiken`, verb: 'Kopen', price: prijs, preview: { kind: 'product', product: 'huisje' },
           buy() {
             const r = koopHuisLive(w, h.id);
-            if (!r.ok) return r.reden === 'geld' ? null : 'Dit huis is al van jou';
+            if (!r.ok) return r.reden === 'geld' ? null : r.reden === 'al' ? 'Dit huis is al van jou' : 'Dit huis is niet te koop';
             closeShopMenu({ save: true });
             w.addMessage(`Gefeliciteerd met ${h.naam}! De sleutel ligt op de mat`, 5, { kind: 'tip' });
             return 'Sleutel in de hand';
@@ -471,7 +471,7 @@ function menu(w, h) {
         id: 'kast', label: 'Kleren aantrekken', desc: 'Zelfde kast als thuis', verb: 'Openen', price: 0, plain: true, preview: { kind: 'product', product: 'bed' },
         buy() { setTimeout(() => openShopMenu(w, wardrobeMenu(w)), 0); return 'Kast open'; } }] },
       { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: laatBrengen(w, h) },
-      { title: 'Snelreisanker', note: 'Vanuit Loopbaan › Veroverd kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Loopbaan › Veroverd › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Loopbaan', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
+      { title: 'Snelreisanker', note: 'Vanuit Veroverd in het pauzemenu kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Veroverd › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Veroverd', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
       stappen,
     ].filter((s) => s.items.length),
   };

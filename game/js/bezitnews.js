@@ -73,13 +73,13 @@ export function processDay(news, cd, ctx = {}) {
   for (const e of list) {
     if (!e.first) continue;
     if (e.id === 'machine') { out.breakdown.push(e.asset); add(`${e.text} ${e.days > 1 ? `Het duurt ${e.days} dagen.` : 'Het is zo gemaakt.'}`, 'pech'); }
-    else if (e.id === 'vee') { out.infect.push(e.asset); out.money -= e.cost || 0; add(`${e.text} De dierenarts kost €${e.cost || 0}.`, 'pech'); }
+    else if (e.id === 'vee') { out.infect.push(e.asset); add(e.text, 'pech'); }   // de dierenarts betaal je pas als je hem belt (bezitlive.belArts), niet ook nog hier
     else if (e.id === 'inspectie') { out.money += e.amount || 0; add(e.text, e.amount < 0 ? 'pech' : 'kans'); }
     else if (e.id === 'koeling') { out.cooling.push({ asset: e.asset, lost: e.lost }); add(e.text, 'pech'); }
     else if (e.id === 'buren') { news.scene = { id: e.scene, start: cd }; add(e.text, 'buren'); }
     else if (e.id === 'veiling') add(e.text, 'kans');
     else if (e.id === 'veilingdag' || e.id === 'landbouwbeurs') add(e.text, 'kans');
-    else add(`${districtName(e.region)}: ${e.text}`, e.kind === 'weer' || e.kind === 'natuur' ? 'weer' : 'nieuws');
+    else add(e.text, e.kind === 'weer' || e.kind === 'natuur' ? 'weer' : 'nieuws');   // de streek staat al in de tekst ({r}); niet nog eens ervoor
   }
   for (const r of new Set(districts)) {                                  // een dorpsfeest of kermis begint: een regel met de trekkertrek
     const f = EV.festivalOn(r, cd);

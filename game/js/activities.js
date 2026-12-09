@@ -496,9 +496,12 @@ export function tryActivityInteractGast(w) {
 
 export function updateActivitiesWorld(dt, w) {
   // #654: alleen activiteiten die actief zijn of een spot dichtbij hebben
-  for (const a of relevantActivities(LIST, hoofdspeler(w))) {
+  const rel = relevantActivities(LIST, hoofdspeler(w));
+  for (const a of rel) {
     try { a.tick(dt, w); } catch (e) { console.error('activity', a.id, e); }
   }
+  // tickAlways: een activiteit die ook ver weg doortelt (de kassa's van Kroketkoning vullen zich terwijl je speelt, niet alleen in de buurt)
+  for (const a of LIST) if (a.tickAlways && !rel.includes(a)) { try { a.tick(dt, w); } catch (e) { console.error('activity', a.id, e); } }
   if (!current()) w.activityGame = null;
 }
 
