@@ -96,6 +96,7 @@ import { groepAkkoord } from './coopgroep.js';
 import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
 import { playerBusy } from './busy.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
+import { recapLinesFor } from './storyrecap.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
@@ -890,8 +891,11 @@ function recapPlace(p) {
 function playRecap(part) {
   const P = PARTS[part];
   if (!P || !P.recap) return false;
+  // #1472: alleen wat deze speler al gespeeld heeft (de delen lopen door elkaar; de recap mag nooit vooruitlopen op het verhaal)
+  const open = recapLinesFor(P.recap, (id) => { const k = STEPS.findIndex((s) => s.id === id); return k >= 0 && isDone(STEPS[k], k); });
+  if (!open.length) return false;
   let at = 3.4;
-  const lines = P.recap.map(([place, text]) => {
+  const lines = open.map(([place, text]) => {
     const v = lineVoiceFor(NARRATOR, text);
     const dur = Math.max(v ? v.dur + 0.4 : 0, 2.6, Math.min(6, 1 + text.length * 0.055));
     const l = { speaker: NARRATOR, text, at, dur, place: recapPlace(place) };
@@ -901,7 +905,7 @@ function playRecap(part) {
   // Rikus tells it on the radio: his voice in the broadcast
   // band, and the studio for the 'studio' lines (else the orbit of the first place)
   let studio = null, wasStudio = false;
-  const fallback = recapPlace(P.recap.find(([p]) => p !== 'studio')[0]);
+  const fallback = recapPlace((open.find(([p]) => p !== 'studio') || ['Grote Markt'])[0]);
   return playCinematic({
     id: 'story-recap', priority: 2, duration: at + 0.4, pause: true, letterbox: true, skippable: true, hideHud: true,
     kicker: P.date ? partNumber(part) : `Eerder in ${SERIES}`, title: P.name || P.title, cardFor: 3.2,

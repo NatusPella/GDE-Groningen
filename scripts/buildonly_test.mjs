@@ -15,7 +15,6 @@ const KEEP = {
   'storymultiplayer.js': 'Samen-regels per verhaaltussenstap (samen-verdiepen, #1159): data voor docs en tests; de koppeling met het Meedoen-venster volgt',
   'storysteps.js': 'verhaalbijbel 28-11 (#1359, #1360): het doorlopende stappenplan H1 tot H16 als gegevens met pure lezers; het levende verhaal (storyarc_nieuw.js) draait er nog niet op, alleen de tests en de docs lezen het',
   'storyareas.js': 'verhaalbijbel 28-11 (#1361): de vier verhaalgebieden als gegevens en pure regels; de koppeling met kaart en poort volgt',
-  'storyrecap.js': 'verhaalbijbel 28-11 (#1363, #1393): recap, dagboek en ankerzin per speler als pure functies; het scherm en de koppeling met het Meedoen-venster volgen',
   'loopbaanhandel.js': 'loopbanen (#1380, deel 3): handel tussen spelers als pure logica, nog niet aan het spel of het net gekoppeld (scripts/loopbaanhandel_test.mjs)',
   'bezitbeheer.js': 'epic Bezit (#1095): het beheerscherm voor bedrijven; de aansluiting op het pauzemenu volgt',
   'homebase.js': 'verhaal-epic (#1121): thuis per verhaalstap; de koppeling aan home.js, slapen, de kast en de interieurs volgt zodra epic-interieurs en epic-kleding gemerged zijn',

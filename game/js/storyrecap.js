@@ -133,6 +133,14 @@ export function diaryEntries({ steps, done, speakers = { T: 'Tammo', A: 'Tessa' 
     .filter((e) => e.tekst);
 }
 
+// The radio recap "Eerder in GDE" of a part (PARTS.<part>.recap in storyarc_nieuw.js: [place, text, na]): only the lines whose
+// step `na` is done by this player. The recap plays at the first step of a part, and since the chapter line the parts interleave;
+// without this the recap of romp told the empty display case of M06 some 18 hours early (#1472). A line without `na` always plays.
+export function recapLinesFor(recap, isDone) {
+  const done = typeof isDone === 'function' ? isDone : () => false;
+  return (Array.isArray(recap) ? recap : []).filter((l) => Array.isArray(l) && (!l[2] || done(l[2])));
+}
+
 // A scene whose place is reached before its step. Early = an earlier step is not done yet. The anchor is one sentence
 // that says who and why: the first sentence of the step's lead when it names no stranger, else the part's line when
 // that is clean, else a neutral line. Never blocks anything; the scene plays either way.

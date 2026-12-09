@@ -193,37 +193,44 @@ export const CHARACTERS = {
 };
 
 // Parts: the ids kop/romp/staart stay (saves, kalender); zuid and ontzet are new.
+// recap: [place, text, na]. The recap plays at the first step of the part, but since the chapter line (28-11) the parts interleave:
+// a line only plays once step `na` (the step where that event happens) is done, so "Eerder in GDE" never runs ahead of the story
+// (#1472). storyrecap.js recapLinesFor filters; scripts/recap_spoiler_test.mjs checks every `na` against the order of STEPS.
 // title/name/date as the first version's PARTS had them; `card` is the "volgt" card where the built story stops.
 export const PARTS = {
   kop: { title: 'Akte 1: Moi, Grunn', name: 'Moi, Grunn', date: '14 augustus', open: true, end: 'Einde van akte 1',
     card: [['Tessa', 'Dat was akte 1.'], ['Tammo', 'Er komt meer.'], ['Meneer Veldkamp', 'Er zat vanavond een duif op de reling van elf negen. Hij keek omhoog. Ik heb het hok open gelaten.']] },
   romp: { title: 'Akte 2: Het Noorden is groot', name: 'Het Noorden is groot', date: '18 augustus', open: true, end: 'Einde van akte 2', textOnly: true,
     recap: [
-      ['studio', 'Er is iets gestolen dat niemand ooit zag, maar dat iedereen mist.'],
-      ['Groninger Museum', 'De vitrine was leeg. Op het kussen: "Tige tank! – J."'],
-      ['Grote Markt', 'Eerder in GDE. Een Fries in een blauw colbert wint met regels, vergunningen en trucs. Het eerste papier is al van hem.'],
+      ['studio', 'Er is iets gestolen dat niemand ooit zag, maar dat iedereen mist.', 'M06'],
+      ['Groninger Museum', 'De vitrine was leeg. Op het kussen: "Tige tank! – J."', 'M06'],
+      ['Grote Markt', 'Eerder in GDE. Een Fries in een blauw colbert wilde het bakkie van Berend kopen. Contant, uit een klomp.', 'M01'],
+      ['Noorderhaven', 'Oma Trijntje vertelde over 1953 en de Snackprijs: vijf ingrediënten van vijf vrienden.', 'N8'],
     ],
     card: [['Tessa', 'Dat was akte 2. De Eemshaven is van Jelle, zegt hij.'], ['Tammo', 'Akte 3 volgt: aan de Eems.'], ['Oma Trijntje', 'Eet je krentjebrij, jong. Ook in akte drie.']] },
   staart: { title: 'Akte 3: Aan de Eems', name: 'Aan de Eems', date: '21 augustus', open: true, end: 'Akte 3 volgt', textOnly: true,
     recap: [
-      ['Noorderhaven', 'Eerder in GDE. Oma Trijntje bakt het recept van 1953 na, met vijf ingrediënten en vijf vrienden: vet, eieren, zout, meel en mosterd.'],
-      ['Hogeland', 'De eieren en het zout zijn gered. Jelle heeft de bal in een koffer, en Mem appt Tessa in het geheim.'],
-      ['Eemshaven', 'Aan de Eems. Jelle vliegt met zijn koopboek in een ballon, en zijn voorraad vaart weg met een schip.'],
+      ['Hogeland', 'Eerder in GDE. Geesjes eieren kwamen heel aan, en op de wierde reed een trekker-limo.', 'M10'],
+      ['Noorderhaven', 'Oma Trijntje bakt het recept van 1953 na, met vijf ingrediënten en vijf vrienden: vet, eieren, zout, meel en mosterd.', 'M08'],
+      ['Hogeland', 'De eieren en het zout zijn gered.', 'h11y-zout'],
+      ['studio', 'Mem appt Tessa in het geheim.', 'h11-mem'],
+      ['Bourtange', 'Jelle heeft de bal in een koffer.', 'M20'],
+      ['Eemshaven', 'Aan de Eems. Jelle vliegt met zijn koopboek in een ballon, en zijn voorraad vaart weg met een schip.', 'M13'],
     ],
     card: [['Tessa', 'Akte 3 volgt.'], ['Tammo', 'Aan de Eems.'], ['Roelfien', 'Vlieg laag en houd de molen rechts. De rest komt vanzelf.']] },
   zuid: { title: 'Akte 4: Zuidwaarts', name: 'Zuidwaarts', date: '24 augustus', open: true, end: 'Einde van akte 4', textOnly: true,
     recap: [
-      ['Oldambt', 'Eerder in GDE. Jelle probeert de jury, de haven en het graan te regelen met papier en trucs.'],
-      ['Kermis', 'Een dijk, bijna een kus, en daarna zei niemand er iets over.'],
-      ['Veenkoloniën', 'Zuidwaarts. Elf bruggen, een logboek en een trein die stilstaat.'],
+      ['Oldambt', 'Eerder in GDE. Jelle probeert de jury, de haven en het graan te regelen met papier en trucs.', 'M16'],
+      ['Kermis', 'Een dijk, bijna een kus, en daarna zei niemand er iets over.', 'M16'],
+      ['Veenkoloniën', 'Zuidwaarts. Elf bruggen, een logboek en een trein die stilstaat.', 'M19'],
     ],
     card: [['Tessa', 'Dat was akte 4.'], ['Tammo', 'Daarna komt de schuur.'], ['Meneer Veldkamp', 'Drie duiven zitten al dagen op de reling. Ze wachten op iemand. Ik weet op wie.']] },
   // the finale card: the epilogue (E1, vrijdag 11 september) and Rikus in the studio (E2, E3); the text of the script, kept in sync by scripts/akte5_test.mjs
   ontzet: { title: 'Akte 5: Ontzet', name: 'Ontzet', date: '26 augustus', open: true, end: 'Einde', finale: true, textOnly: true,
     recap: [
-      ['Bourtange', 'Het Beleg. De bal ging naar de oma van Jelle, en de Escapade naar Jelle.'],
-      ['Zuidhorn', 'De Escapade is terug en de bal is weg. De vrienden van Oma twijfelen.'],
-      ['Overmorgen', 'Het Ontzet. Om drie uur laat Jelle zich bij de notaris inschrijven als nieuwe bewaarder: dan tekent hij zelf de uitslag.'],
+      ['Bourtange', 'Het Beleg. De bal ging naar de oma van Jelle, en de Escapade naar Jelle.', 'M20'],
+      ['Zuidhorn', 'De Escapade is terug en de bal is weg. De vrienden van Oma twijfelen.', 'M21'],
+      ['Overmorgen', 'Het Ontzet. Om drie uur laat Jelle zich bij de notaris inschrijven als nieuwe bewaarder: dan tekent hij zelf de uitslag.', 'M25'],
     ],
     card: [
       ['Rikus', 'Het ruikt naar suiker. Dat komt uit Hoogkerk. De zomer is nog lang niet op.'],
@@ -265,9 +272,9 @@ export const PARTS = {
   // of that part has played (storyarc.js nextStoryStep) and does not hold back the credits (story.js getEnding)
   nazomer: { title: 'Deel 4: Nazomer', name: 'Nazomer', date: '14 september', open: true, after: 'ontzet', end: 'Einde van Deel 4', big: 'Einde van Deel 4', textOnly: true,
     recap: [
-      ['Grote Markt', 'Eerder in GDE. Het Ontzet is gewonnen. De snackwagen staat op de Vismarkt en de rij loopt tot de Korenbeurs.'],
-      ['Groninger Museum', 'De Gouden Eierbal staat weer in het museum, met een alarm dat het doet en twee namen op het bordje.'],
-      ['Paddepoel', "Op de elfde verdieping brandt 's avonds nog maar in één slaapkamer licht."],
+      ['Grote Markt', 'Eerder in GDE. Het Ontzet is gewonnen. De snackwagen staat op de Vismarkt en de rij loopt tot de Korenbeurs.', 'M26'],
+      ['Groninger Museum', 'De Gouden Eierbal staat weer in het museum, met een alarm dat het doet en twee namen op het bordje.', 'M26'],
+      ['Paddepoel', "Op de elfde verdieping brandt 's avonds nog maar in één slaapkamer licht.", 'F5'],
     ],
     card: [
       ['Rikus', 'Moi. Nachtstreek, nazomer. In Loppersum brandt licht in de gang. Ik zeg niks.'],
