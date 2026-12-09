@@ -51,6 +51,7 @@ import { VILLAGES } from './ommelandlines.js';
 import { ommelandMapSpots } from './ommelandmap.js';
 import { beppeMapSpot } from './beppe_garden.js';
 import { gebiedBestemming, afzetpunt } from './mapgoal.js';
+import { openView, coveredInsets } from './mapopenview.js'; // #1479: openen met jou en het doel in beeld
 import { blockedReason } from './cheats.js';
 import { parkMapSpots as voetbalParkSpots } from './voetbalcarrierelive.js'; // #1117: de sportparken in de laag Voetbal
 import { markerVisible } from './featurereveal.js'; // 22-11: Percelen en Te koop staan pas na het verhaal op de kaart
@@ -2703,7 +2704,7 @@ function showCard(world, h, sx, sy) {
     // 21-11: de reiskeuze is een eigen popup (reisPopupHtml); de plekkaart groeit niet meer
     const sel = opts.find((o) => o.id === gekozen);
     const reisBlok = sel && sel.ride ? blockedReason(world, { reis: true }) : ''; // niet tijdens een missie of filmpje, met de politie achter je, vanaf het water of in een heli (zoals de sprong, cheats.js)
-    const prijs = sel ? (sel.price > 0 ? `€ ${sel.price}` : 'gratis') : '';
+    const prijs = sel ? (sel.price > 0 ? `€${sel.price}` : 'gratis') : '';
     const melding = gast ? GAST_REIS_MELDING
       : !gekozen ? 'Er gaat geen vervoer naar deze plek. Zet een routepunt om er zelf heen te gaan.'
       : reisBlok ? reisBlok
@@ -3803,21 +3804,34 @@ export function setMapActive(world, on) {
   if (!state || on === state.open) return;
   if (on) {
     openMap(world);
-    // de legenda en de laagschakelaars staan de eerste keer open (#435); daarna opent
-    // de kaart rustig en haalt de knop Lagen ze erbij (#602)
-    // behalve als de eerste-keer-uitleg openstaat (21-11): dan blijft Lagen dicht en wijst de uitleg naar de knop
+    // Lagen staat dicht als de kaart opent (UI-scorekaart 0.70, #1479): open dekte het een derde van de kaart, ook het doel.
+    // De knop Lagen haalt het paneel erbij (#602); de eerste-keer-uitleg wijst naar die knop (21-11).
     const uitlegOpen = !!state.overlay.querySelector('.mv-help');
-    // op een telefoon (smal scherm) dekt het open paneel de halve kaart: daar blijft Lagen dicht (QA 29-11)
-    const smal = window.innerWidth <= 760;
-    if (!state.legendGezien && !uitlegOpen && !smal) { state.legendGezien = true; toggleLegend(true); }
-    else { state.legendGezien = true; toggleLegend(false); }
+    state.legendGezien = true;
+    toggleLegend(false);
     if (uitlegOpen) plaatsWijzers();
-    const ik = jijVan(world);
-    centreOn(ik.x, ik.y, 2);
+    openOnPlayerAndGoal(world);
     // staat de eenmalige uitleg open, dan houdt zijn knop de focus (21-11): met de focus op het doek deed Enter niets of klikte onder het richtkruis
     const uitlegKnop = state.overlay.querySelector('.mv-help .mv-help-ok');
     (uitlegKnop || state.canvas).focus({ preventScroll: true });
   } else closeMap();
+}
+
+// De kaart opent met jou en het doel (de actieve route, anders je eigen doel) in het vrije deel, niet onder de kop, de
+// zoomknoppen of de voetregel (mapopenview.js, #1479).
+function openOnPlayerAndGoal(world) {
+  const ik = jijVan(world);
+  const r = getActiveRoute();
+  const g = (r && r.target) || getGoal() || null;
+  let insets = {};
+  try {
+    const cr = state.canvas.getBoundingClientRect();
+    const band = (sel, root = state.overlay) => { const el = root.querySelector(sel); return el && !el.hidden ? el.getBoundingClientRect() : null; };
+    insets = coveredInsets(cr, [band('.mapview-header .mv-hl'), band('.mapview-zoom'), band('.mv-goal'), band('.pm-footer', document)]);
+  } catch (e) { insets = {}; }
+  const v = openView({ me: ik, goal: g, cw: state.cw, ch: state.ch, baseScale: state.baseScale, insets, zoom: state.zoom, prefZoom: 2, minZoom: minZoom(), maxZoom: MAX_ZOOM });
+  state.zoom = v.zoom;
+  centreOn(v.cx, v.cy);
 }
 
 export function getMapViewStats() {

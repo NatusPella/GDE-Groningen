@@ -143,7 +143,7 @@ export const TAXI_MIN_M = 300;
 export function taxiBlokkade({ directM = 0, money = Infinity, price = 0, wanted = 0 } = {}) {
   if (directM < TAXI_MIN_M) return 'Te dichtbij: loop of rij zelf';
   if (wanted > 0) return 'Niet tijdens een achtervolging: wacht tot de politie weg is';
-  if (money < price) return `Je hebt € ${Math.ceil(price - money)} te weinig`;
+  if (money < price) return `Je hebt €${Math.ceil(price - money)} te weinig`;
   return null;
 }
 
@@ -179,7 +179,7 @@ export function reisOpties(routes, { directM = 0, money = Infinity, wanted = 0, 
   if (tx) out.push(tx);
   for (const x of out) {
     x.afford = money >= x.price; x.eta = etaText(x.etaS);
-    x.blokkade = x.afford ? null : `Je hebt € ${Math.ceil(x.price - money)} te weinig`;
+    x.blokkade = x.afford ? null : `Je hebt €${Math.ceil(x.price - money)} te weinig`;
     if (x.id === 'taxi') { x.blokkade = taxiBlokkade({ directM: hemelsM, money, price: x.price, wanted }); x.afford = !x.blokkade; }
   }
   // aanbevolen: de snelste meerijden-optie die je kunt betalen, als hij niet
@@ -200,12 +200,12 @@ export function etaText(s) {
   return `± ${duurTekst(s)}`;
 }
 
-// één regel per optie: "Met de bus · Lijn 12 De Wadloper · 1 overstap · € 6 · ± 24 min"
+// één regel per optie: "Met de bus · Lijn 12 De Wadloper · 1 overstap · €6 · ± 24 min"
 export function optieRegel(o) {
   const parts = [o.label];
   if (o.lines && o.lines.length) parts.push([...new Set(o.lines.map((l) => l.name))].join(' + '));
   if (o.transfers) parts.push(o.transfers === 1 ? '1 overstap' : `${o.transfers} overstappen`);
-  if (o.price) parts.push(`€ ${o.price}`);
+  if (o.price) parts.push(`€${o.price}`);
   parts.push(o.eta || etaText(o.etaS));
   return parts.join(' · ');
 }
