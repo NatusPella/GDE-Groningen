@@ -68,7 +68,7 @@ De vier workflows in `.github/workflows/` (`windows-release.yml`,
 `mac-release.yml`, `linux-release.yml`, `android-release.yml`) starten alleen
 met `workflow_dispatch`, hebben `contents: write` en geen geheimen, en bouwen
 uit de tag met de wereld uit `gde-world.tgz` (`GDE_PREBUILT_WORLD`); de
-provinciekaart komt dus lokaal. Bijlagen: `GDE-Groningen-<v>-windows-portable.exe`,
+provinciekaart komt dus lokaal. Bijlagen: `GDE-Groningen-<v>-windows-setup.exe`, `-windows.zip` en `-windows-portable.exe` (ADR 0061),
 `-mac.dmg`, `-linux.AppImage`, `-linux.tar.gz`, `-android-debug.apk` en
 `gde-world.tgz` (`scripts/release_builds.mjs:19`). Agents pushen, mergen,
 taggen en releasen nooit; dat doet de coördinator na de tests. Een agent werkt in

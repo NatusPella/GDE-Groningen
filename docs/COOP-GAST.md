@@ -972,3 +972,9 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Filmset als binnenvolume (`cutscenehost.js`, maten in `binnenset.js` `cutSetBox`): lokaal per speler, ook bij een gast die de scène naspeelt.
 - Missiestart stopt een oud gesprek (`stopTalk`) en houdt de melding van een verhaalstap vast tot de missie voorbij is: lokaal per speler.
 - De lens (`cinelens.js` `lensPaal`) haalt ook een paal of bord vlak naast of achter het onderwerp weg: lokaal per speler.
+
+### Laden en Windows-start (S9, #1487)
+
+- De laadpoort, het opwarmen na de start en de wachttijd bij een missiestart gelden per speler: een gast wacht op het eigen gebied.
+- Geen geparkeerde auto verschijnt binnen 60 m van een speler (elke speler telt, ook een gast).
+- Herstel na verlies van de grafische context en de camera die de metgezel verbergt, zijn lokaal.
