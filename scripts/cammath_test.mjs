@@ -63,5 +63,17 @@ t('29-11: de vliegtuigcamera volgt rustiger en blijft hooguit 0,45 rad achter, e
   assert.ok(bron('scene3d.js').includes('followYawStep(normalizeAngleDelta(-targetAngle - followYaw), dt, camVeh)'), 'scene3d.js gebruikt de stap');
 });
 
+t('S9: de lens in de metgezel verbergt haar, ernaast of erboven niet', () => {
+  // metgezel op (10, 20) op de grond (voet 0): de lens op hoofdhoogte in haar
+  assert.ok(C.camInsideFigure(10.2, 1.6, 20.1, 10, 0, 20), 'in het hoofd');
+  assert.ok(!C.camInsideFigure(11, 1.6, 20, 10, 0, 20), 'een meter ernaast');
+  assert.ok(!C.camInsideFigure(10, 2.4, 20, 10, 0, 20), 'erboven');
+  assert.ok(C.camInsideFigure(10, 4.5, 20, 10, 3, 20), 'op een verhoging (voet 3)');
+  assert.ok(!C.camInsideFigure(NaN, 1, 1, 10, 0, 20) && !C.camInsideFigure(10, 1, 20, 10, undefined, 20), 'kapotte getallen: niets verbergen');
+  const s = bron('scene3d.js');
+  assert.ok(/camInsideFigure\(cam\.position\.x, cam\.position\.y, cam\.position\.z, c\.x, \(c\.gz \|\| 0\) \+ \(c\.z \|\| 0\), c\.y\)\) companionMesh\.visible = false;/.test(s), 'scene3d.js verbergt de metgezel na de camera');
+  assert.ok(s.indexOf('camInsideFigure(cam.position.x') > s.indexOf('updateCameraNear(dt, world, camVeh, firstPersonView);'), 'pas als de camera zijn plek heeft');
+});
+
 console.log(`cammath_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

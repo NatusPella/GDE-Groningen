@@ -50,7 +50,7 @@ import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
-import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep } from './cammath.js';
+import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep, camInsideFigure } from './cammath.js';
 // De publieke naam blijft in scene3d.js staan voor bestaande lezers.
 export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
@@ -3913,6 +3913,11 @@ export function update3D(dt, world) {
   }
   applyCameraOverride(dt, world, lookX, lookY, lookZ);
   updateCameraNear(dt, world, camVeh, firstPersonView);
+  // S9: de lens in de metgezel (Delfzijl: in Tessa's hoofd): verberg haar zolang de camera in haar staat (cammath.js camInsideFigure)
+  {
+    const c = world.coop && world.coop.remote ? null : world.companion;
+    if (c && companionMesh && companionMesh.visible && !c.inVehicle && camInsideFigure(cam.position.x, cam.position.y, cam.position.z, c.x, (c.gz || 0) + (c.z || 0), c.y)) companionMesh.visible = false;
+  }
 
   probe.mark('3d:camera');
   updateSunAndSky(focus, dt, world);
