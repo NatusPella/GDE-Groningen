@@ -73,10 +73,15 @@ export function judgeFoul(m, dader, slachtoffer, hard = false) {
     const worp = m.rng();
     if (worp < pRood) uit.kaart = 'rood';
     else if (worp < pRood + pGeel) uit.kaart = dader.geel >= 1 ? 'geelrood' : 'geel';
+    // een team houdt genoeg spelers over (zoals de echte regel: onder de zeven wordt niet doorgespeeld): bij vijf tegen vijf hoogstens twee keer rood, bij elf tegen
+    // elf vier. Daarboven blijft het bij geel (of niets bij een tweede geel): een team met alleen een keeper liep vast op de aftrap (botsim, kwaliteitsronde 0.70).
+    if ((uit.kaart === 'rood' || uit.kaart === 'geelrood') && m.stat && m.stat.rood && m.stat.rood[dader.team] >= maxRood(m)) uit.kaart = dader.geel >= 1 ? null : 'geel';
   }
   if (r.blessures && slachtoffer.rol !== 'keeper' && m.rng() < (hard ? 0.09 : 0.02)) uit.blessure = true;
   return uit;
 }
+
+export const maxRood = (m) => ((m && m.perTeam) >= 11 ? 4 : 2);
 
 // De gevolgen van een beoordeling toepassen: kaartje, uitsluiting, blessure. Geeft de gebeurtenissen (voor het commentaar en de HUD).
 export function pasBeoordelingToe(m, dader, slachtoffer, b) {
