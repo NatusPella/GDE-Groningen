@@ -696,7 +696,10 @@ export function renderTodo(panel, world) {
   refresh(world);
   if (!ui.sel || !byKey.has(ui.sel) || !isActiviteit(byKey.get(ui.sel))) { // Activiteiten kiest nooit een verhaalitem (#435)
     const eigen = items.filter(isActiviteit);
-    const cur = eigen.find((it) => it.status === 'nu') || eigen[0] || items[0];
+    // kw-ui 09-12: zonder lopende activiteit toont het detail de eerste kaart van "Begin hier" (wat bovenaan staat),
+    // niet het eerste item van de interne lijst (Botsauto's naast een lijst die met Kamerkoning begint)
+    const eerste = world ? beginHierItems(items, hoofdspeler(world), 3).find(isActiviteit) : null;
+    const cur = eigen.find((it) => it.status === 'nu') || eerste || eigen[0] || items[0];
     ui.sel = cur ? cur.key : null;
   }
   const list = panel.querySelector('[data-of="todo"][data-sub="alles"]');
