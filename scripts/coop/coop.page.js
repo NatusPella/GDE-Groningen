@@ -506,8 +506,9 @@ const PHASES = {
       if (fotoRest.length && performance.now() - t0 > fotoRest[0] * 1000) shot('gastbijbaan-' + fotoRest.shift() + 's');
       // de plek van een gast is van de gastheer: de host zet de figuur van de gast bij het startpunt (de gast loopt er zelf niet heen)
       if (CFG.role === 'host' && performance.now() - t0 < 9000) { const f = (w.coopFigures || {})[slotVan]; if (f) { f.x = spot.x + 0.8; f.y = spot.y; f.vx = 0; f.vy = 0; f.verTijd = 0; f.vastTijd = 0; } }
-      if (CFG.name === wie && !verzoek && performance.now() - t0 > 6000) { key('e', 'KeyE'); verzoek = true; log('gastbijbaan-e', { wie: CFG.name, pos: [Math.round(w.player.x), Math.round(w.player.y)], spot: [Math.round(spot.x), Math.round(spot.y)], msg: (w.messages || []).slice(-2).map((m) => m.text || m) }); }
-      if (CFG.name !== wie && CFG.role !== 'host' && !jGestuurd && G && G.uitn) { key('j', 'KeyJ'); jGestuurd = true; log('gastbijbaan-j', { wie: CFG.name, uitn: G.uitn.label, baan: G.uitn.id || id }); }
+      const ziet = !w.paused && !w.uiPaused; // F3b: niet tijdens het laadscherm na de sprong naar het startpunt
+      if (CFG.name === wie && !verzoek && ziet && performance.now() - t0 > 6000) { key('e', 'KeyE'); verzoek = true; log('gastbijbaan-e', { wie: CFG.name, pos: [Math.round(w.player.x), Math.round(w.player.y)], spot: [Math.round(spot.x), Math.round(spot.y)], msg: (w.messages || []).slice(-2).map((m) => m.text || m) }); }
+      if (CFG.name !== wie && CFG.role !== 'host' && !jGestuurd && ziet && G && G.uitn) { key('j', 'KeyJ'); jGestuurd = true; log('gastbijbaan-j', { wie: CFG.name, uitn: G.uitn.label, baan: G.uitn.id || id }); }
       // #1011: de ronde afronden zoals sidejobs.js completeRound het doet (de plek van de starter is de eigenaar): wie krijgt de beloning, over het echte netwerk?
       if (beloon && CFG.role === 'host' && !beloond && performance.now() - t0 > 28000) { beloond = true; const st = CB.staatVan(w.coopNet, slotVan); const ja = Object.entries((st && st.keuze) || {}).filter(([, v]) => v === 'ja').map(([k]) => +k); const SJx = await import('./js/sidejobs.js'); const ok = SJx.rondSideJobVoorTest(slotVan, { base: beloon, text: 'Ronde klaar.' }); log('gastbijbaan-beloning', { ok, ja, basis: beloon, id }); await sleep(2500); SJx.quitSideJob(slotVan); } // F3b: de echte ronde-afhandeling (completeRound: loon per meespeler via coopBijbaanBeloning), daarna de dienst stoppen
       // #1011: hostwissel midden in de baan (route 'kamer'): de host biedt het spel aan plek 1 aan, die zegt J; de rest verbindt opnieuw bij de nieuwe host
@@ -539,7 +540,7 @@ const PHASES = {
   // #1061: Fatbikes ontwijken (M08) samen, in echte vensters. De host springt naar M08 en laat de spelbot de baan lopen (de groep loopt hem samen te voet);
   // de gasten zeggen J bij "Meedoen?". Elk venster logt elke 3 s zijn eigen ontweek-regel uit het HUD (tellers per speler) en of er een opdracht loopt.
   async fatbikes({ s = 150 }) {
-    const w = W(); const t0 = performance.now(); let jGestuurd = false; let geld0 = null, liep = false, klaar = false; // F3b: het geld vanaf het begin van de opdracht (de sprong naar M08 geeft de host eerst het startgeld van de eerdere stappen)
+    const w = W(); const t0 = performance.now(); let jGestuurd = false; let geld0 = null, liep = false, klaar = false, gewonnen = false; // F3b: het geld vanaf het begin van de opdracht (de sprong naar M08 geeft de host eerst het startgeld van de eerdere stappen)
     const hudRegel = () => { const m = /Ontweken: (\d+)[\s\S]{0,60}?Geraakt (\d+)\/(\d+)/.exec(document.body.innerText || ''); return m ? { ontweken: +m[1], geraakt: +m[2], grens: +m[3] } : null; };
     const opdracht = () => { const m = CFG.role === 'host' ? w.mission : (w.coopMissie || w.coopHostMissie); return m ? { actief: CFG.role === 'host' ? m.phase === 'active' : !!m.actief, label: m.label || null, tekst: String(m.progressText || m.tekst || '').slice(0, 120) } : null; };
     if (CFG.role === 'host') {
@@ -550,13 +551,16 @@ const PHASES = {
     while (performance.now() - t0 < s * 1000) {
       try {
         if (CFG.role !== 'host' && !jGestuurd) { const u = w.coopUitnodiging; if (u) { key('j', 'KeyJ'); jGestuurd = true; log('fatbikes-j', { wie: CFG.name, stap: u.stap || null }); } }
+        // F3b: de spelbot loopt M08 niet altijd binnen de tijd uit (fatbikes2: TIMEOUT bij Ontweken 9). Heeft de groep de baan lang genoeg gespeeld,
+        // dan wint de host de stap met het debug-handvat van missions.js (missionDebug.win: dezelfde succeed als de echte finish, dus ook coopDeel).
+        if (CFG.role === 'host' && !klaar && !gewonnen && liep && performance.now() - t0 > (s - 50) * 1000 && w.mission && w.mission.phase === 'active') { try { const M = await imp('missions'); gewonnen = !!M.missionDebug.win(w); } catch (e) { gewonnen = false; } log('fatbikes-win', { via: 'missionDebug.win', ok: gewonnen }); }
         { const o = opdracht(); if (o && o.actief) { liep = true; if (geld0 == null) geld0 = w.money | 0; } else if (liep && CFG.role === 'host' && w.mission && w.mission.phase !== 'active') { if (!klaar) log('fatbikes-klaar', { fase: w.mission.phase || null, geld: w.money | 0 }); klaar = true; } }
         log('fatbikes-stand', { wie: CFG.name, rol: CFG.role, opdracht: opdracht(), hud: hudRegel(), geld: w.money | 0, gezondheid: Math.round(w.health || 0), speler: w.player ? [Math.round(w.player.x), Math.round(w.player.y)] : null });
       } catch (e) { log('fatbikes-fout', { msg: String(e && e.message || e) }); }
       await sleep(3000);
     }
     shot('fatbikes-' + CFG.name);
-    log('fatbikes-eind', { wie: CFG.name, geldWinst: geld0 == null ? 0 : (w.money | 0) - geld0, j: jGestuurd, liep, klaar }); // F3b: de beloning per meespeler (missions.js succeed: coopDeel)
+    log('fatbikes-eind', { wie: CFG.name, geldWinst: geld0 == null ? 0 : (w.money | 0) - geld0, j: jGestuurd, liep, klaar, gewonnen }); // F3b: de beloning per meespeler (missions.js succeed: coopDeel)
   },
   // #1061: de penaltyserie Euroborg (#981) als punt-wedstrijd. De host staat bij de spelerspoort en drukt E (uitnodiging); de gasten zeggen J. Iedereen schiet zijn eigen vijf
   // penalty's via het debug-handvat window.__penalty op zijn eigen scherm; de host houdt de ranglijst. Gelogd: de eigen reeks (vijf beurten) en de uitslag van de host.
