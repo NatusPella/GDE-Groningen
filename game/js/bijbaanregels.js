@@ -14,6 +14,11 @@
 // Uitkomst van result(s): { base, tip, flawless, text, failed } in euro's; sidejobs.js past
 // SIDEJOB_PAY_MULT en het niveau er zelf op toe.
 //
+// Samen spelen (kwaliteitsronde 0.70, #1481): een rijdende baan kan een hulp van een meespeler kennen. kanHelpen(s, h) zegt
+// waarom het nu niet kan (of null), helpen(s, h) doet het en geeft de melding. h = { speed: m/s van het voertuig,
+// doelDist: m van het voertuig tot het huidige doel, naast: m van de helper tot het voertuig }. Eén ingang voor alle
+// banen: hulpRonde (sidejob_bijbaan.js helperActie) en hulpMogelijk (de E-claim van de gast, view().help).
+//
 // Alleen Nederlands, verzonnen bedrijven, geen getoond leed: een misser is een
 // klacht, een boete of een natte lading, nooit een gewonde.
 
@@ -42,17 +47,25 @@ const fietsbezorger = {
     : pay(10 + s.drops * 7, Math.max(0, 14 - s.spill * 5), s.spill < 0.3, s.spill < 0.3 ? 'Geen druppel gemorst!' : 'Soep afgeleverd, met wat vlekken.'),
 };
 
+export const TAXI_INSTAP = 8, TAXI_PER_M = 0.011;
 // 2. Taxichauffeur: de taximeter loopt mee met de afstand, het geduld van de klant loopt af bij te hard rijden en omwegen.
 const taxichauffeur = {
   id: 'taxinacht', naam: 'Nachttaxi Noord', bedrijf: 'Taxi Noordoost', regio: 'stad', voertuig: 'auto',
   blurb: 'Klanten veilig en vlot thuisbrengen',
   intro: ['Taxi Noordoost: de meter loopt, de klant kijkt mee.', 'Te hard of een omweg? Dan zakt de fooi.'],
-  init: (level) => ({ fare: 4, patience: 1, trip: 0, tripLen: 900 + lvlK(level) * 1200, distTravelled: 0, direct: 0 }),
+  // Kwaliteitsronde 0.70 (#1481): eerst haal je de klant op (hij staat aan de stoeprand en stapt in), dan rijd je de rit van tripLen
+  // meter. De meter begint bij het instappen: €8 instaptarief plus €1,10 per 100 m (was €4 plus €0,22: €6 tot €8 per rit, het laagste
+  // loon van alle banen). Een rit van ~1,2 km over de weg komt zo uit op ~€1.600 per uur (scripts/bijbaan_loonnorm_test.mjs).
+  init: (level) => ({ fare: TAXI_INSTAP, patience: 1, picked: false, tripLen: 900 + lvlK(level) * 1200, distTravelled: 0 }),
   step(s, i, dt) {
     const ev = [];
+    if (!s.picked) {
+      if ((i.dist ?? 99) < 8 && (i.speed || 0) < 2) { s.picked = true; s.lastDist = undefined; ev.push({ type: 'ingestapt' }); }
+      return ev;
+    }
     const d = (i.speed || 0) * dt;
     s.distTravelled += d;
-    s.fare += d * 0.0022;
+    s.fare += d * TAXI_PER_M;
     if ((i.speed || 0) > 21) s.patience -= dt * 0.04;                      // boven ~75 km/u
     if ((i.decel || 0) > 4) s.patience -= dt * 0.1;
     if ((i.dist ?? 0) > (s.lastDist ?? Infinity) + 0.1 && (i.speed || 0) > 3) s.patience -= dt * 0.03;   // van het doel af
@@ -98,10 +111,13 @@ const trekkertransport = {
   id: 'balenrit', naam: 'Balenrit', bedrijf: 'Loonbedrijf Hooiland', regio: 'oldambt', voertuig: 'trekker',
   blurb: 'Hooibalen vervoeren zonder verlies',
   intro: ['Loonbedrijf Hooiland: tien balen, één wagen, geen haast.', 'Taai door de bochten: elke bocht te snel kost een baal.'],
-  init: (level) => ({ bales: 10, lost: 0, limit: 4.0 - lvlK(level) * 1.2, dropped: false, dist: 0 }),
+  init: (level) => ({ bales: 10, lost: 0, limit: 4.0 - lvlK(level) * 1.2, dropped: false, dist: 0, spanband: 0 }),
   step(s, i, dt) {
     const ev = [];
-    if ((i.lat || 0) > s.limit && s.bales > 0) {
+    // de spanbanden van de bijrijder (samen spelen): de balen houden een stuk meer zijkracht
+    const limit = s.limit * (s.spanband > 0 ? SPANBAND_K : 1);
+    s.spanband = Math.max(0, s.spanband - dt);
+    if ((i.lat || 0) > limit && s.bales > 0) {
       s.shift = (s.shift || 0) + dt;
       if (s.shift > 0.8) { s.shift = 0; s.bales--; s.lost++; ev.push({ type: 'baalWeg', left: s.bales }); }
     } else s.shift = Math.max(0, (s.shift || 0) - dt);
@@ -110,7 +126,10 @@ const trekkertransport = {
     return ev;
   },
   result: (s) => s.dropped ? pay(s.bales * 9, s.lost === 0 ? 25 : 0, s.lost === 0, s.lost === 0 ? 'Alle balen heel!' : `${s.bales} balen afgeleverd.`) : pay(0, 0, false, 'De wagen is half leeg.', true),
+  kanHelpen: (s, h) => ((h.speed || 0) > 0.8 ? 'Zet de balen vast als de trekker stilstaat.' : s.spanband > SPANBAND_S - 10 ? 'De spanbanden zitten nog strak.' : null),
+  helpen(s) { s.spanband = SPANBAND_S; s.shift = 0; return 'De spanbanden zitten strak: de balen schuiven een tijd lang minder in de bochten.'; },
 };
+export const SPANBAND_S = 45, SPANBAND_K = 1.4;
 
 // 5. Kermisexploitant: een attractie in drie fases (instappen, draaien, uitstappen); op het juiste moment op de knop.
 const kermisexploitant = {
@@ -148,7 +167,7 @@ const bergingsdienst = {
   id: 'berging', naam: 'Bergingsdienst', bedrijf: 'Berging Hunsingo', regio: 'hogeland', voertuig: 'sleepwagen',
   blurb: 'Een gestrande auto ophalen en wegslepen',
   intro: ['Berging Hunsingo: haak aan en sleep naar de garage.', 'Aanhaken kost twee seconden stilstaan. Sleep daarna zacht.'],
-  init: (level) => ({ hook: 0, hooked: false, damage: 0, limit: 14 - lvlK(level) * 3, delivered: false }),
+  init: (level) => ({ hook: 0, hooked: false, damage: 0, limit: 14 - lvlK(level) * 3, delivered: false, samen: false }),
   step(s, i, dt) {
     const ev = [];
     if (!s.hooked) {
@@ -165,6 +184,8 @@ const bergingsdienst = {
     return ev;
   },
   result: (s) => s.delivered ? pay(55 + (1 - s.damage) * 25, s.damage < 0.1 ? 20 : 0, s.damage < 0.1, 'Netjes afgeleverd bij de garage.') : pay(0, 0, false, 'De auto staat nog langs de weg.', true),
+  kanHelpen: (s, h) => (s.hooked ? 'Het wrak hangt er al aan.' : s.samen ? 'Je haakt al mee aan.' : !((h.doelDist ?? 99) < 6) || (h.speed || 0) > 0.6 ? 'Help bij het wrak met aanhaken, als de sleepwagen stilstaat.' : null),
+  helpen(s) { s.samen = true; s.hook += 1; return 'Samen aanhaken: dat gaat twee keer zo snel.'; },
 };
 
 // 7. Strandwacht: patrouilleren; een oproep (zwemmer in problemen) moet binnen de tijd beantwoord worden door er te komen en de actieknop (fluit).
@@ -196,7 +217,9 @@ const schoolbus = {
   id: 'schoolrit', naam: 'Schoolbus', bedrijf: 'Schoolvervoer Westerkwartier', regio: 'westerkwartier', voertuig: 'bus',
   blurb: 'Kinderen veilig naar school brengen',
   intro: ['Schoolvervoer Westerkwartier: halte voor halte naar school.', 'Rijd rustig. Alles boven de limiet kost je punten.'],
-  init: (level) => ({ stops: 3 + Math.round(lvlK(level) * 2), at: 0, points: 10, limit: 13.8 - lvlK(level) * 2.5, wait: 0 }),
+  // Kwaliteitsronde 0.70 (#1481): bij een halte stappen de kinderen echt in (INSTAP_S stilstaan, ze lopen naar de deur); een
+  // begeleider (samen spelen) helpt: de helft van de tijd en een fooi.
+  init: (level) => ({ stops: 3 + Math.round(lvlK(level) * 2), at: 0, points: 10, limit: 13.8 - lvlK(level) * 2.5, wait: 0, begeleid: -1, hulpTip: 0 }),
   step(s, i, dt) {
     const ev = [];
     if ((i.speed || 0) > s.limit) { s.points -= dt * 0.8; ev.push({ type: 'tehard' }); }
@@ -205,12 +228,15 @@ const schoolbus = {
     if (s.points <= 0) { ev.push({ type: 'fail', why: 'de school belt: dit gaat zo niet' }); return ev; }
     if ((i.dist ?? 99) < 4 && (i.speed || 0) < 0.4) {
       s.wait += dt;
-      if (s.wait >= 1.5) { s.wait = 0; s.at++; ev.push({ type: 'halte', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
+      if (s.wait >= (s.begeleid === s.at ? INSTAP_S / 2 : INSTAP_S)) { s.wait = 0; s.at++; ev.push({ type: 'halte', n: s.at }); if (s.at >= s.stops) ev.push({ type: 'done' }); }
     } else s.wait = 0;
     return ev;
   },
-  result: (s) => s.at >= s.stops ? pay(20 + s.stops * 9, s.points * 2, s.points > 9, s.points > 9 ? 'Alle kinderen op tijd, rustig gereden.' : 'Op school aangekomen.') : pay(0, 0, false, 'De kinderen zijn te laat.', true),
+  result: (s) => s.at >= s.stops ? pay(20 + s.stops * 9, s.points * 2 + (s.hulpTip || 0), s.points > 9, s.points > 9 ? 'Alle kinderen op tijd, rustig gereden.' : 'Op school aangekomen.') : pay(0, 0, false, 'De kinderen zijn te laat.', true),
+  kanHelpen: (s, h) => (s.at >= s.stops ? 'Iedereen is er al.' : s.begeleid === s.at ? 'Je helpt de kinderen al.' : !((h.doelDist ?? 99) < 6) || (h.speed || 0) > 0.6 ? 'Help bij de halte, als de bus stilstaat.' : null),
+  helpen(s) { s.begeleid = s.at; s.hulpTip += HULP_FOOI; return 'De begeleider helpt de kinderen instappen: sneller weg en een extra fooi.'; },
 };
+export const INSTAP_S = 3, HULP_FOOI = 4;
 
 // 9. Melkrijder: melk warmt op tijdens de rit; de rit moet af voordat de tank te warm wordt, en elke boerderij vult de tank aan.
 // Kwaliteitsronde 0.70: de opwarming was 0,04 tot 0,07 graad per seconde; vanaf niveau 2 was de rit dan niet te halen (meer dan
@@ -219,18 +245,26 @@ const melkrijder = {
   id: 'melkrit', naam: 'Melkrijder', bedrijf: 'Zuivel Noordpolder', regio: 'veenkolonien', voertuig: 'tankwagen',
   blurb: 'Melk ophalen en op tijd bij de fabriek afleveren',
   intro: ['Zuivel Noordpolder: de melk moet koud blijven.', 'Elke boerderij is een halte; de klok loopt, en de tank warmt langzaam op.'],
-  init: (level) => ({ farms: 3 + Math.round(lvlK(level) * 2), at: 0, temp: 4, heat: 0.018 + lvlK(level) * 0.004, litres: 0, delivered: false }),
+  // Kwaliteitsronde 0.70 (#1481): bij een boerderij pomp je de melk over (POMP_S stilstaan bij de melkbussen); een bijrijder (samen
+  // spelen) koppelt de slang: twee keer zo snel en de tank koelt een halve graad.
+  init: (level) => ({ farms: 3 + Math.round(lvlK(level) * 2), at: 0, temp: 4, heat: 0.018 + lvlK(level) * 0.004, litres: 0, delivered: false, pomp: 0, hulpBij: -1 }),
   step(s, i, dt) {
     const ev = [];
     s.temp += s.heat * dt * (1 + s.at * 0.2);
     if (s.temp >= 12) { ev.push({ type: 'fail', why: 'de melk is warm geworden' }); return ev; }
     if (s.at < s.farms) {
-      if ((i.dist ?? 99) < 4 && (i.speed || 0) < 0.6) { s.at++; s.litres += 1500; ev.push({ type: 'boerderij', n: s.at }); }
+      if ((i.dist ?? 99) < 5 && (i.speed || 0) < 0.6) {
+        s.pomp += dt * (s.hulpBij === s.at ? 2 : 1);
+        if (s.pomp >= POMP_S) { s.pomp = 0; s.at++; s.litres += 1500; ev.push({ type: 'boerderij', n: s.at }); }
+      } else s.pomp = 0;
     } else if ((i.dist ?? 99) < 6 && (i.speed || 0) < 1) { s.delivered = true; ev.push({ type: 'done' }); }
     return ev;
   },
   result: (s) => s.delivered ? pay(s.litres / 100 * 1.1, s.temp < 7 ? 25 : s.temp < 9 ? 10 : 0, s.temp < 7, s.temp < 7 ? 'Ijskoud afgeleverd!' : 'Melk afgeleverd, nét op tijd.') : pay(0, 0, false, 'De melk is zuur.', true),
+  kanHelpen: (s, h) => (s.at >= s.farms ? 'De tank is vol: naar de fabriek.' : s.hulpBij === s.at ? 'De slang zit er al aan.' : !((h.doelDist ?? 99) < 8) || (h.speed || 0) > 0.6 ? 'Help bij een boerderij, als de tankwagen stilstaat.' : null),
+  helpen(s) { s.hulpBij = s.at; s.temp = Math.max(4, s.temp - 0.5); return 'De slang zit vast: het pompen gaat twee keer zo snel en de tank koelt wat af.'; },
 };
+export const POMP_S = 4;
 
 // 10. Brugwachter: een rij boten en auto's wacht; open de brug als er genoeg boten zijn, sluit hem voordat het autoverkeer te lang staat.
 const brugwachter = {
@@ -273,7 +307,7 @@ export const bijbaanById = (id) => BIJBANEN.find((b) => b.id === id) || null;
 // fooi (result().tip). scripts/bijbaanregels_test.mjs rekent die waarden na met result() zelf.
 export const LOON_SCHATTING = {
   fietssoep: { min: 31, max: 31, tip: 14 },
-  taxinacht: { min: 6, max: 8, tip: 15 },
+  taxinacht: { min: 18, max: 30, tip: 15 }, // een rit van 900 m (niveau 1, kortste) tot ~2 km over de weg
   veerdienst: { min: 60, max: 100, tip: 20 },
   balenrit: { min: 45, max: 90, tip: 25 },
   kermisdraai: { min: 51, max: 51, tip: 20 },
@@ -314,9 +348,23 @@ export const rondeResultaat = (r) => r.rule.result(r.s);
 // Hoeveel doelen een ronde heeft en welke de huidige is, per baan.
 export const DOELEN = {
   fietssoep: { total: (s) => s.drops, at: (s) => s.done },
-  taxinacht: { total: () => 1, at: () => 0 },
+  taxinacht: { total: () => 2, at: (s) => (s.picked ? 1 : 0) },
   balenrit: { total: () => 1, at: () => 0 },
   berging: { total: () => 2, at: (s) => (s.hooked ? 1 : 0) },
   schoolrit: { total: (s) => s.stops, at: (s) => s.at },
   melkrit: { total: (s) => s.farms + 1, at: (s) => Math.min(s.at, s.farms) },
 };
+
+// Samen spelen (#1481): de hulp van een meespeler in een lopende ronde, voor elke baan met kanHelpen en helpen.
+// Geeft { ok, tekst }: bij ok de melding van wat er gebeurde, anders waarom het nu niet kan.
+export const kentHulp = (id) => { const b = bijbaanById(id); return !!(b && b.kanHelpen && b.helpen); };
+export function hulpMogelijk(r, h = {}) {
+  if (!r || r.over || !r.rule.kanHelpen) return false;
+  return r.rule.kanHelpen(r.s, h) == null;
+}
+export function hulpRonde(r, h = {}) {
+  if (!r || r.over || !r.rule.kanHelpen || !r.rule.helpen) return { ok: false, tekst: '' };
+  const waarom = r.rule.kanHelpen(r.s, h);
+  if (waarom != null) return { ok: false, tekst: waarom };
+  return { ok: true, tekst: r.rule.helpen(r.s, h) };
+}
