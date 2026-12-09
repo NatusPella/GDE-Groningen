@@ -54,14 +54,15 @@ const filmSub = () => {
   if (b) b.remove(); for (const x of c.querySelectorAll('.nl-gloss, .nl-sub, .fy-uitspraak')) x.remove();
   return { text: c.textContent.replace(/\s+/g, ' ').trim(), spk };
 };
+// een regel telt één keer zolang hij onafgebroken in beeld staat (S8b): de waarnemer vuurt op elke wijziging in de pagina, en een lange
+// regel of de slotregel die blijft staan gaf zo elke 0,4 s een nieuwe 'stille' rij
+let shown = '';
 new MutationObserver(() => {
   const fs = filmSub();
-  if (fs && fs.text) { const last = subs[subs.length - 1]; if (!(last && last.text === fs.text && T() - last.t < 400)) subs.push({ t: T(), text: fs.text, spreker: fs.spk }); return; }
+  if (fs && fs.text) { if (fs.text !== shown) subs.push({ t: T(), text: fs.text, spreker: fs.spk }); shown = fs.text; return; }
   const l = lineEl(); const text = l ? l.textContent.trim() : '';
-  if (!text) return;
-  const last = subs[subs.length - 1];
-  if (last && last.text === text && T() - last.t < 400) return;
-  subs.push({ t: T(), text, spreker: spkEl() ? spkEl().textContent.trim() : '' });
+  if (text && text !== shown) subs.push({ t: T(), text, spreker: spkEl() ? spkEl().textContent.trim() : '' });
+  shown = text;
 }).observe(document.body, { subtree: true, childList: true, characterData: true });
 
 const script = await (await fetch('/storydata/script.json')).json();
