@@ -52,7 +52,7 @@ const AFNEMER_PLEK = { aardappelen: [53.2388, 6.5106], bieten: [53.2301, 6.4923]
 
 const nieuweStaat = () => ({
   erven: new Map(), erfMeshes: new Map(), voertuigen: new Map(), werktuigen: new Map(), rigs: new Map(), pose: new Map(), velden: new Map(),
-  werk: null, huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), draaiT: 0, last: 0,
+  werk: null, huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), 
 });
 let S = nieuweStaat();
 
@@ -854,10 +854,11 @@ function rijdt(dt, w, v, m, rig, imp) {
   const basis = MACHINE_MODELLEN[PC.MACHINE_CATALOGUS[m.type].type === 'trekker' ? m.type : PC.MACHINE_CATALOGUS[m.type].type];
   const wens = M.kanStarten(m).ok ? Math.max(0.6, top) : 0.6;
   if (basis && Math.abs(v.model.maxSpeed - wens) > 0.05) v.model = { ...v.model, maxSpeed: wens };
-  S.draaiT += dt;
-  if (S.draaiT >= 0.5) {
-    const uren = S.draaiT * UREN_PER_S;
-    S.draaiT = 0;
+  // per machine: rijden de host en een gast tegelijk, dan telt de klok niet dubbel en verbruikt elke machine zijn eigen diesel
+  v._draaiT = (v._draaiT || 0) + dt;
+  if (v._draaiT >= 0.5) {
+    const uren = v._draaiT * UREN_PER_S;
+    v._draaiT = 0;
     const belasting = speed > 0.4 ? (werkend ? 2 : 1) : rig.pto ? 1 : 0;
     const vorigPct = M.brandstofPct(m);
     const r = draaiMachine(v.farm, uren, belasting);
@@ -873,17 +874,21 @@ function lading(dt, w, v, rig, m) {
   const l = rig.lading;
   if (!l || !(l.kg > 0)) return;
   const speed = Math.abs(v.speed);
-  const prev = S.last;
+  const prev = Number.isFinite(v._ladingV) ? v._ladingV : speed;   // per machine: twee aanhangers tegelijk remmen elkaar niet
   const decel = Math.max(0, (prev - speed) / dt);
-  S.last = speed;
+  v._ladingV = speed;
   const mors = WT.rijdMetLading(rig, { decel, lat: 0, speed }, dt);
   if (mors) zeg(w, 'mors', 'Rustig: de oogst rolt van de aanhanger.', 3, 2.5);
 }
 
+// Laden kan bij elk erf van jou, niet alleen thuis: wie de hoeve kreeg, oogst bij Warffum en laadt daar (de thuis blijft De Zonnehoek bij Hoogkerk).
 function loadPlek(w, v) {
   const bd = getBedrijf();
-  const pos = S.erven.get(bd.thuis);
-  return pos && dist(v.x, v.y, pos.x, pos.y) < 45 ? pos : null;
+  for (const erfId of Object.keys(bd.erven)) {
+    const pos = S.erven.get(erfId);
+    if (pos && dist(v.x, v.y, pos.x, pos.y) < 45) return pos;
+  }
+  return null;
 }
 
 // --- toetsen -------------------------------------------------------------------------------------------------
