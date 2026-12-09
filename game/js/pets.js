@@ -66,7 +66,7 @@ export function updatePets(w, dt) {
     let b = loadBezit(st, KEYS.dieren);
     const r = dagVerval(b, vandaag(w));
     if (r.bezit !== b) { b = r.bezit; saveBezit(st, KEYS.dieren, b); }
-    if (r.dagen && b.dieren.some((x) => !volgt(x) && x.verzorgd + 10 * r.dagen >= 25)) w.addMessage && w.addMessage('Je huisdier is verwaarloosd en blijft thuis. Verzorg het in de dierenhoek van de Avondwinkel.', 5, { key: 'huisdier-thuis' });
+    if (r.dagen && b.dieren.some((x) => !volgt(x) && x.verzorgd + 10 * r.dagen >= 25)) w.addMessage && w.addMessage('Je huisdier is verwaarloosd en blijft thuis. Verzorg het in de Avondwinkel.', 5, { key: 'huisdier-thuis' });
     const nu = volgers(b);
     const sig = nu.map((x) => `${x.uid}:${x.upgrades.join('+')}`).join('|') || '-';
     if (sig !== S.sig) {
