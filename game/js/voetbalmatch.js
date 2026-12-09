@@ -96,7 +96,8 @@ function zetOpstelling(m, aftrapTeam, intro = false) {
   zetBal(m.bal, 0, 0);
   m.bal.owner = -1; m.bal.laatsteTeam = -1; m.bal.laatsteSpeler = -1;
   if (!intro) {
-    const taker = m.spelers.find((p) => p.team === aftrapTeam && p.rol === 'aanvaller' && !p.rood) || m.spelers.find((p) => p.team === aftrapTeam && p.rol !== 'keeper' && !p.rood);
+    // zonder veldspeler (alle veldspelers met rood, een lange seed in de botsim) neemt de keeper de aftrap: nooit een wedstrijd die stopt op een TypeError
+    const taker = m.spelers.find((p) => p.team === aftrapTeam && p.rol === 'aanvaller' && !p.rood) || m.spelers.find((p) => p.team === aftrapTeam && p.rol !== 'keeper' && !p.rood) || m.spelers.find((p) => p.team === aftrapTeam && !p.rood) || m.spelers.find((p) => p.team === aftrapTeam);
     taker.x = 0; taker.y = -richtingVan(aftrapTeam) * 0.5 * 0; taker.face = richtingVan(aftrapTeam) > 0 ? Math.PI / 2 : -Math.PI / 2;
     m.bal.owner = taker.id; taker.balT = 0;
     m.hervat = { kind: 'aftrap', team: aftrapTeam, taker: taker.id, t: 0, pauze: AFTRAP_PAUZE };
@@ -132,6 +133,7 @@ export function setupResume(m, kind, team, x, y, takerId = null) {
       let bd = Infinity;
       for (const p of eigen) { if (p.rol === 'keeper') continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; taker = p; } }
     }
+    if (!taker) taker = eigen[0] || m.spelers.find((p) => p.team === team); // nooit zonder nemer (zie maxRood in voetbalextrarules.js)
   }
   taker.x = x; taker.y = y; taker.vx = taker.vy = 0; taker.speed = 0; taker.tackleT = 0; taker.stun = 0; taker.cool = 0; taker.balT = 0; taker.houdT = 0;
   taker.face = richtingVan(team) > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -436,6 +438,7 @@ function carry(m, dt) {
 
 const keeperSchaal = () => 1 + (PITCH.DOEL_B / 4.4 - 1) * 0.28; // een keeper in een groter doel reikt iets verder
 const KEEPER_BEREIK = 1.05, KEEPER_DUIK = 1.9;
+export const KEEPER_MIS = { snel: 11, rand: 0.8, vaardig: 0.5 }; // een harde bal (m/s) voorbij dit deel van het bereik kan langs de vingers glippen
 function oppakken(m) {
   const b = m.bal;
   if (b.dood || b.netTeam >= 0) return;
@@ -458,6 +461,10 @@ function oppakken(m) {
   if (keeper) {
     const lv = m.ai[p.team], vaardig = (p.slot != null ? 0.8 : lv.keeper) * (PITCH.L > 60 ? 0.78 : 1);
     const sp = ballSpeed(b);
+    // een harde bal aan de rand van zijn bereik glipt soms langs de vingers (kwaliteitsronde 0.70, S5): elke aanraking was een redding, zodat bijna drie van de
+    // vier schoten gestopt werden. Hoe verder aan de rand en hoe minder vaardig, hoe vaker; daarna kan hij de bal heel even niet raken (de bal is voorbij).
+    const rand = bd / ((p.duikT > 0 ? KEEPER_DUIK : KEEPER_BEREIK) * keeperSchaal());
+    if (sp > KEEPER_MIS.snel && rand > KEEPER_MIS.rand && m.rng() < ((rand - KEEPER_MIS.rand) / (1 - KEEPER_MIS.rand)) * (1 - KEEPER_MIS.vaardig * vaardig)) { p.cool = 0.3; return; }
     if (sp <= 9 + 13 * vaardig && m.rng() < 0.55 + 0.45 * vaardig) { b.owner = p.id; p.houdT = 0; p.balT = 0; p.duikT = 0; p.st.reddingen++; m.ev.push({ type: 'redding', soort: 'vangst', speler: p.id }); }
     else { // weggeslagen: de bal gaat van het doel af, met wat toeval opzij
       b.vy = -b.vy * 0.5 + richtingVan(p.team) * 2; b.vx += (m.rng() - 0.5) * 8; b.vz = 1.6; p.cool = 0.4;
