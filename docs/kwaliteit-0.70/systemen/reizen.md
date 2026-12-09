@@ -91,7 +91,7 @@ Niet gerepareerd: wat E aan een jachthaven moet doen is een ontwerpkeuze, zie ta
 - B-bus3: "C of Y" staat hard in de HUD-tekst (`reisrit3d.js:308`) en hoort een toetsteken te zijn. S.
 
 ### Treinreizen (POLISH)
-- T1: #926. Het treinkaartje bij de automaat (`stationtravel.js startTrip`, regels 697-842) is een film van 7,8 s met drie sneden en zwarte overgangen, en geen rit. De kaartoptie "Reis erheen" en de bus rijden al als echte rit (`reisrit3d.js`). Zet ook de automaat op dat ritsysteem. M, #926.
+- T1: #926, deels opgelost. In het spel gezien (`taxirit_beeld`, run `tr1`): de taxi naar Winsum en de trein naar Delfzijl via "Reis erheen" op de kaart. Beide zijn een **echte 3D-rit**, niet de oude scène: 35 s, cabinebeeld, vertrekbord op het aankomstperron (beelden `04`, `05`). De aankomst lag 401 m van het doel, want je stapt uit op het station. Beeldtijd gemiddeld 57 tot 62 ms, maar er draaiden andere Electrons tegelijk, dus dit is geen fps-meting. Het treinkaartje bij de automaat (`stationtravel.js startTrip`, regels 697-842) is een film van 7,8 s met drie sneden en zwarte overgangen, en geen rit. De kaartoptie "Reis erheen" en de bus rijden al als echte rit (`reisrit3d.js`). Zet ook de automaat op dat ritsysteem. M, #926.
   - Na de fix in `taxirit_beeld` kan de 3D-rit eindelijk in beeld getest worden; zie "Niet bekeken".
 - T2: een treinreis via de kaart (`reisrit.js landNaRit`, 260-290) telt niet mee:
   - geen `trainTrips`, `trainStations` of `loopbaanTel`, dus geen Forens-prestatie en geen loopbaanpunten;
@@ -171,7 +171,7 @@ Niet gerepareerd: wat E aan een jachthaven moet doen is een ontwerpkeuze, zie ta
 - **Snelreizen:** teleport staat uit met meer spelers, het anker werkt. Consequent.
 
 ## Niet bekeken (alleen code/test)
-- **In het spel:** de bus, het treinkaartje (de film van de automaat), "Als passagier meegaan" en de reisscènes. Dat is #926 in beeld. De run met het gerepareerde `taxirit_beeld` liep nog bij het schrijven van dit stuk; zie de stand op #1460.
+- **In het spel:** wel gezien zijn de boot aan de jachthaven, M19 na de rit, en de taxi- en treinrit via de kaart (`taxirit_beeld`). Nog niet gezien: de bus als passagier, het treinkaartje bij de automaat (de film), "Als passagier meegaan" en de keuze in `reiskeuze`.
 - **Systemen:** zeilen, sluizen, bruggen, heli, vliegtuig, ATC, ballon, kaart en route (#1178), snelreizen.
 - **Zonder provinciewereld:** `treinrit_stations`, `reisaudit`, `safehuisplek`, `route_markt_start`, `road_route`, `route_quality` en `route_gebouw_audit` slaan zichzelf over.
 - **Overig:** geluid (alles liep gedempt), Samen spelen met een echte gast, en fps (er draaiden andere Electrons tegelijk).
