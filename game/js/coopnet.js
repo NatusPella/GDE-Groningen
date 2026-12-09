@@ -369,7 +369,8 @@ export function startHost(world, info, opts = {}) {
       if (fade) fade('in'); // de gast komt met een korte fade naast je staan
       // Zeg het ook: een nieuwe speler stond er anders ineens, zonder dat iemand het wist (#QoL).
       // Een gast die zelf weggaat meldt zich via onLeave; dit is de kennismaking.
-      if (slot >= 1 && world.addMessage) world.addMessage(`${gastNaam(world, slot)} doet mee.`, 3.5);
+      // In de wachtkamer staat de nieuwe speler al als chip in de lijst; een toast viel daar over de knoppenbalk (#1001).
+      if (slot >= 1 && world.addMessage && !gateOn()) world.addMessage(`${gastNaam(world, slot)} doet mee.`, 3.5);
     },
     onLeave: (slot, why, naam = '') => {
       // een gast die zelf "Spel verlaten" kiest, verdween stil uit de wereld; de host zegt het nu.
