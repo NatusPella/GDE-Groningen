@@ -1792,14 +1792,18 @@ const PHASES = {
       for (let i = 0; i < 160 && !(posA && posB); i++) { posA = BB.veldPositie(b, A); posB = BB.veldPositie(b, VELD_B); if (!(posA && posB)) { th.x = ax; th.y = ay; tg.x = bx; tg.y = by; await sleep(250); } }
       log('boeren-velden', { A, B: VELD_B, posA: !!posA, posB: !!posB, afstand: posA && posB ? Math.round(Math.hypot(posA.x - posB.x, posA.y - posB.y)) : null, t: sec() });
       if (posA && posB) {
-        const rA = akkerRijen({ x: posA.x, y: posA.y }, posA.a), rB = akkerRijen({ x: posB.x, y: posB.y }, posB.a);
+        // de rijen van elk perceel naar zijn grootte (#1476, werkgang.veldMaat): De Zonnehoek 4 x 100 m, de Wierdeakker 7 x 95 m
+        const mA = WW.maatVan(A), mB = WW.maatVan(VELD_B);
+        const rA = akkerRijen({ x: posA.x, y: posA.y }, posA.a, { rijen: mA.rijen, len: mA.len }), rB = akkerRijen({ x: posB.x, y: posB.y }, posB.a, { rijen: mB.rijen, len: mB.len });
+        log('boeren-maat', { A: `${mA.rijen}x${mA.len}`, B: `${mB.rijen}x${mB.len}`, t: sec() });
         const af = th.model.len / 2 + 1.6;
-        // de rij is 100 m (akkerRijen); niet ver voorbij het eind: aan de kopakker kan een sloot liggen (in een run reed de trekker van de host erin)
-        const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = l >= 101 ? 0 : 4; v.vx = 0; };
+        // niet ver voorbij het eind van de rij: aan de kopakker kan een sloot liggen (in een run reed de trekker van de host erin)
+        const zet = (v, r, l) => { if (!r) { v.speed = 0; return; } const ll = Math.min(l, r.len + 2); const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * ll + Math.cos(ang) * af; v.y = r.ay + r.uy * ll + Math.sin(ang) * af; v.speed = ll >= r.len + 1 ? 0 : 4; v.vx = 0; };
         const geldVoor = w.money; let uitGelogd = false;
-        for (let ri = 0; ri < rA.length && performance.now() < eind - 70000; ri++) {
-          for (let l = -2; l <= 102; l += 1) {
-            zet(th, rA[ri], l); zet(tg, rB[Math.min(ri, rB.length - 1)], l); await sleep(100);
+        const nRij = Math.max(rA.length, rB.length), lMax = Math.max(mA.len, mB.len) + 2;
+        for (let ri = 0; ri < nRij && performance.now() < eind - 70000; ri++) {
+          for (let l = -2; l <= lMax; l += 1) {
+            zet(th, rA[ri], l); zet(tg, rB[ri], l); await sleep(100);
             if (p.inVehicle !== th && !uitGelogd) { uitGelogd = true; log('boeren-host-uit', { ri, l, inVehicle: !!p.inVehicle, wanted: w.wanted || 0, meldingen: hmsgs.slice(-5), t: sec() }); }
             if (ri === 1 && l === 50) { log('boeren-samen-bezig', { werk: [...S.werk.keys()], hud: (document.getElementById('bd-hud') || {}).innerText || '', t: sec() }); shot('boeren-host-ploegt'); }
           }

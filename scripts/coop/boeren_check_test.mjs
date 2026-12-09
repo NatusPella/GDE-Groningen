@@ -30,6 +30,7 @@ const goed = {
     { type: 'boeren-erf', kopen: [true, true, true, true, true], perceel: true, trekkers: 2 },
     { type: 'boeren-gast-in-trekker', gast: true, slot: 1 },
     { type: 'boeren-velden', A: 'zonnehoek', B: 'wierdeakker', posA: true, posB: true },
+    { type: 'boeren-maat', A: '4x100', B: '7x95' },
     { type: 'boeren-velden-klaar', faseA: 'geploegd', faseB: 'geploegd', werk: [], geld: 10 },
     { type: 'boeren-geladen', kg: 2000, schuur: 0 },
     { type: 'boeren-gelost', afnemer: 'x', over: 0, verdiend: 300, losplek: true },
@@ -51,4 +52,8 @@ assert.ok(heeft(keurBoeren(nietVerkocht), /niet verkocht/));
 // het perceel van de host bleef braak (zijn trekker zonk): faalt, ook al is 'braak' een niet-lege tekst
 const braak = { ...goed, host: goed.host.map((e) => (e.type === 'boeren-velden-klaar' ? { ...e, faseA: 'braak' } : e)) };
 assert.ok(heeft(keurBoeren(braak), /host kwam niet verder/));
+// #1476: het tweede perceel met dezelfde vier rijen als De Zonnehoek (of geen maat gelogd): faalt
+const zelfde = { ...goed, host: goed.host.map((e) => (e.type === 'boeren-maat' ? { ...e, B: '4x100' } : e)) };
+assert.ok(heeft(keurBoeren(zelfde), /eigen maat/));
+assert.ok(heeft(keurBoeren({ ...goed, host: goed.host.filter((e) => e.type !== 'boeren-maat') }), /eigen maat/));
 console.log('boeren_check_test: ok');

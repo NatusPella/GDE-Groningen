@@ -129,7 +129,7 @@ const P = {
   // --fasen=qadier,qastad: alleen die fasen achter elkaar (korter, minder geheugen: een warp laadt een tweede stuk wereld)
   samenqa: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, samenQaProgramma(me, arg('fasen', ''))])),
   // samen boeren (#1476, S2): host en gast bewerken elk een perceel tegelijk, de gast laadt bij het erf en lost bij de afnemer met E (host + 1 gast, route direct)
-  boeren: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'boeren', { s: 240 }], [252, 'wacht', { s: 4 }]]])),
+  boeren: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'boeren', { s: 300 }], [312, 'wacht', { s: 4 }]]])),
   touch: { host: [[0, 'kijk', { s: 16 }]], gast: [[0, 'touch', { s: 12 }]], gast2: [[0, 'wacht', { s: 16 }]] },
   // #1061: wat tot nu toe alleen puur of over TCP bewezen was, in echte vensters (keuring: vensterstappen_check.mjs). Elke suite los, of alles na elkaar in `venster` (host + 1 of 2 gasten, route direct)
   fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 150 }], ...(me === 'host' ? [[162, 'stopHost', {}]] : [])]])), // Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler
