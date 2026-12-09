@@ -9,6 +9,8 @@ import * as PC from './percelen.js';
 import { soilQuality, parcelName, districtId } from './bezitprijs.js';
 import { buyParcel } from './bezit.js';
 import { worldToWgs } from './rdnew.js';
+import { veldMaat } from './werkgang.js';
+import { RIJ_AFSTAND } from './bietenrules.js';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const PARCEL_USE = { w: 'weiland', a: 'akker', b: 'boomgaard' };
@@ -94,7 +96,9 @@ export const workFactor = (ha) => clamp(Math.sqrt(Math.max(0, Number(ha) || 0) /
 export const yieldFactor = (ha) => clamp(Math.max(0, Number(ha) || 0) / B.HA_REF, 0.5, 4);       // zoals boerderij.opbrengstKg
 export const yieldPerRound = (ha) => yieldFactor(ha) / workFactor(ha);
 export const oldYieldPerRound = (ha) => yieldFactor(ha);                                         // vaste arbeid: de scheefheid van voor Bezit
-export const rowLayout = (ha) => ({ rows: ROWS, rowLength: Math.round(ROW_LENGTH_M * workFactor(ha)), spacing: ROW_SPACING_M, factor: workFactor(ha) });
+// De rijen waar de werkers in beeld over rijden: dezelfde rijen als het veld in de wereld (werkgang.veldMaat, boerderijwereld.js), zodat de figuur op de rij
+// rijdt die hij kleurt (#1476). factor blijft de werkeenheid van hierboven (de duur van het werk van het personeel), los van de maat in beeld.
+export const rowLayout = (ha) => { const m = veldMaat(ha); return { rows: m.rijen, rowLength: m.len, cells: m.cellen, spacing: RIJ_AFSTAND, factor: workFactor(ha) }; };
 
 // Waar iemand staat als hij een deel `progress` (0..1) van de rijen van een perceel heeft gedaan: de rijen worden heen en terug gereden.
 // center is { x, y, a } (a = de hoek van de rijen), zoals b.perceel en b.posities.

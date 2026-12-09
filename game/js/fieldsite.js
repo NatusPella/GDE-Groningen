@@ -14,6 +14,8 @@ export const ROAD_SLACK = 1.5;
 // 6 m straal en zijn neus komt dan 8 tot 10 m voorbij het rijeinde; met een kopstuk van 6 m reed de trekker van de host in de live boerentest
 // (#1476) bij De Zonnehoek een sloot in. Een weg of gebouw aan de kop blijft bij het kopstuk (FIELD_HALF_L): daar hou je zelf in.
 export const KEER_RUIMTE = 14;                                         // m: een weg raakt het veld ook als zijn rand nog zo dichtbij komt
+// De halve maten van het werkveld van een akker met `maat` (werkgang.veldMaat: rijen en rijlengte groeien met de hectares, #1476): { hl, hw }.
+export const fieldHalf = (maat) => (maat && maat.rijen > 0 && maat.len > 0 ? { hl: (maat.len + 12) / 2, hw: ((maat.rijen - 1) * RIJ_AFSTAND + 10) / 2 } : { hl: FIELD_HALF_L, hw: FIELD_HALF_W });
 
 export const fieldFrame = (center, angle) => ({ cx: center.x, cy: center.y, ux: Math.cos(angle), uy: Math.sin(angle) });
 const toLocal = (f, x, y) => { const dx = x - f.cx, dy = y - f.cy; return [dx * f.ux + dy * f.uy, -dx * f.uy + dy * f.ux]; };
@@ -57,12 +59,13 @@ export function lineHitsField(pts, f, r = 0, hl = FIELD_HALF_L, hw = FIELD_HALF_
 }
 
 // Wat raakt dit veld op de kaart? { water, road, building }: het aantal kaartobjecten dat het veld raakt.
-// pad: extra meters rond het veld voor water en gebouw (een trekker die keert mag de oever niet raken).
-export function fieldConflicts(map, center, angle, { pad = 1, hl = FIELD_HALF_L, hw = FIELD_HALF_W } = {}) {
+// pad: extra meters rond het veld voor water en gebouw (een trekker die keert mag de oever niet raken). maat: de rijen en rijlengte van het perceel
+// (werkgang.veldMaat); zonder maat de vier rijen van 100 m.
+export function fieldConflicts(map, center, angle, { pad = 1, maat = null, hl = fieldHalf(maat).hl, hw = fieldHalf(maat).hw } = {}) {
   const f = fieldFrame(center, angle);
   const R = Math.hypot(hl, hw) + pad + 8;
   const out = { water: 0, road: 0, building: 0 };
-  const hlWater = Math.max(hl, RIJ_LEN / 2 + KEER_RUIMTE - pad); // water: de hele wendakker aan beide koppen
+  const hlWater = Math.max(hl, (hl - 6) + KEER_RUIMTE - pad); // water: de hele wendakker aan beide koppen (hl - 6 = halve rijlengte, ook bij een grotere akker)
   if (map.waterNear) for (const w of map.waterNear(f.cx, f.cy, Math.hypot(hlWater, hw) + pad + 8)) if (polygonHitsFieldLW(w.pts, f, hlWater + pad, hw + pad)) out.water++;
   if (map.buildingsNear) for (const b of map.buildingsNear(f.cx, f.cy, R)) if (polygonHitsField(b.pts, f, hl, hw, pad)) out.building++;
   if (map.roadsNear) for (const r of map.roadsNear(f.cx, f.cy, R)) if (!r.bridge && lineHitsField(r.pts, f, (r.width || 4) / 2 + ROAD_SLACK, hl, hw)) out.road++;

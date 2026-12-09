@@ -6,6 +6,7 @@ import * as B from '../game/js/boerderij.js';
 import * as M from '../game/js/machines.js';
 import * as W from '../game/js/werktuigen.js';
 import { akkerRijen, rijPositie } from '../game/js/bietenrules.js';
+import { veldMaat } from '../game/js/werkgang.js';
 
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.stack || e.message).split('\n').slice(0, 3).join('\n  ')); } };
@@ -86,8 +87,8 @@ t('de maaidorser oogst zelf (aftakas en maaitafel), maar geen gras; de maaier is
 
 // een trekker die de vier rijen netjes rijdt: de plek van het werktuig langs elke rij
 const rij = (rijen, x, y) => rijen.map((r) => rijPositie(r, x, y));
-function rijdAlles(w, { speed = 4, across = 0, dt = 0.1, werkt = true, rijenOverslaan = [] } = {}) {
-  const rijen = akkerRijen({ x: 0, y: 0 }, 0.3);
+function rijdAlles(w, { speed = 4, across = 0, dt = 0.1, werkt = true, rijenOverslaan = [], maat = null } = {}) {
+  const rijen = akkerRijen({ x: 0, y: 0 }, 0.3, maat ? { rijen: maat.rijen, len: maat.len } : {});
   const ev = [];
   rijen.forEach((r, i) => {
     if (rijenOverslaan.includes(i)) return;
@@ -157,6 +158,20 @@ t('de aanhanger: laden uit de schuur (hooguit zijn capaciteit), hard remmen en t
   assert.ok(W.laad(W.nieuweRig('x'), rest).ok); assert.equal(rest.kg, 20000 - 2 * W.AANHANGER_KG);
   const klein = { gewas: 'bieten', kg: 100, kwaliteit: 1, veld: null };
   W.laad(W.nieuweRig('y'), klein); assert.equal(klein.kg, 0); assert.equal(klein.gewas, null);
+});
+
+t('een groot perceel (#1476): het werk heeft de rijen en cellen van zijn maat; vier rijen rijden is dan niet genoeg', () => {
+  const maat = veldMaat(5);
+  assert.ok(maat.rijen === 12 && maat.cellen === 27, `${maat.rijen}x${maat.cellen}`);
+  const w = W.nieuwWerk('ploegen', { maat });
+  assert.equal(W.totaalCellen(w), 12 * 27);
+  assert.equal(W.totaalCellen(W.nieuwWerk('ploegen')), 4 * W.CELLEN, 'zonder maat: vier rijen van 100 m');
+  rijdAlles(w, { rijenOverslaan: [4, 5, 6, 7, 8, 9, 10, 11], maat });
+  assert.equal(w.klaar, false, 'een derde van de rijen is een derde van het werk');
+  assert.ok(Math.abs(W.aandeelKlaar(w) - 4 / 12) < 0.02, String(W.aandeelKlaar(w)));
+  rijdAlles(w, { rijenOverslaan: [0, 1, 2, 3], maat });
+  assert.ok(w.klaar && W.fractieWerk(w) > 0.95, 'alle twaalf rijen van 135 m: klaar');
+  assert.ok(w.cellen.every((r) => r.length === 27) && w.cellen.slice(0, 4).every((r) => r[26] > 0), 'ook de laatste cel van een rij van 135 m telt');
 });
 
 console.log(`werktuigen_test: ${n - fails}/${n}`);

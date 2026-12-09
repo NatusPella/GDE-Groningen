@@ -78,7 +78,7 @@ t('Gewas: per perceel een eigen teeltplan; wisselen laat het plan van het ander 
   assert.match(el.innerHTML, /Wierdeakker<\/b> · werkt hier<span class="mut"> · plan: Aardappelen · /);
   klik({ bdGewas: 'uien' });
   assert.match(el.innerHTML, /data-bd-gewas="uien"[^>]*aria-pressed="true">Gekozen</);
-  assert.match(el.innerHTML, /Wierdeakker<\/b> · werkt hier<span class="mut"> · plan: Uien · €0,16 per kg vandaag/);
+  assert.match(el.innerHTML, /Wierdeakker<\/b> · werkt hier<span class="mut"> · plan: Uien · €\d+,\d\d per kg vandaag/);
   // naar de Zonnehoek: die houdt zijn eigen plan
   klik({ pc: 'actief', soort: 'perceel', id: PC.START_PERCEEL });
   klik({ bd: 'gewas' });

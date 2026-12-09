@@ -1,4 +1,4 @@
-// Werk op het land (#415): één taak van de boerderij als regels. Een rijtaak (ploegen, zaaien, bemesten, oogsten) rijdt vier rijen over
+// Werk op het land (#415): één taak van de boerderij als regels. Een rijtaak (ploegen, zaaien, bemesten, oogsten) rijdt de rijen (veldMaat) over
 // het perceel in een snelheidsband en binnen de rij; de afleverrit brengt de schuur naar de afnemer zonder dat de kar leeg strooit.
 // Pure regels, geen THREE, geen wereld, geen Math.random (scripts/werkgang_test.mjs); sidejob_boerderij.js voedt ze met de plek
 // langs de rij (bietenrules.js akkerRijen en rijPositie). Een eigen machine geeft een ruimere rij. Niemand raakt gewond.
@@ -16,6 +16,24 @@ export const HARD_BOCHT = 4;
 export const LAAD_AF = 9;
 export const EIGEN_RUIMTE = 0.4;     // m extra rij voor wie de machine zelf bezit
 
+// De maat van een akker naar zijn grootte (#1476 punt 7, S2c): een groot perceel is ook meer werk. De Zonnehoek (1,2 ha) heeft vier rijen van 100 m;
+// elke RIJ_HA hectare is 100 m rij erbij, met dezelfde grens als de opbrengst (boerderij.opbrengstKg: 0,5 tot 4 keer HA_REF). Eerst komen er rijen bij,
+// tot MAX_RIJEN, daarna worden de rijen langer: een Gronings perceel is lang en smal tussen twee sloten. Zo volgt het rijwerk de opbrengst en blijft de
+// opbrengst per actief uur binnen de norm (scripts/akker_balans_test.mjs). De lengte is een veelvoud van VELD_CEL (de cel van werktuigen.js).
+// Samen spelen: elke rij is een strook (het loon per strook in boerderijwereld.js), dus meer rijen is meer werk om te verdelen.
+export const VELD_CEL = 5;
+export const RIJ_HA = 0.3;           // ha per 100 m rij: 1,2 ha = vier rijen
+export const MAX_RIJEN = 12;
+export const MIN_RIJ_LEN = 50;
+export function veldMaat(ha) {
+  const eenheden = clamp((Number(ha) || 0) / (RIJEN * RIJ_HA), 0.5, 4);
+  const meters = eenheden * RIJEN * RIJ_LEN;
+  const rijen = clamp(Math.round(meters / RIJ_LEN), RIJEN, MAX_RIJEN);
+  const cellen = Math.max(MIN_RIJ_LEN / VELD_CEL, Math.round(meters / rijen / VELD_CEL));
+  return { rijen, len: cellen * VELD_CEL, cellen, eenheden };
+}
+export const STANDAARD_MAAT = Object.freeze(veldMaat(RIJEN * RIJ_HA));
+
 // Per taak de snelheidsband (m/s) en de rijbreedte (m naast het midden).
 export const BAND = {
   ploegen: { vMin: 1.8, vMax: 5.0, tol: 2.4 },
@@ -24,11 +42,11 @@ export const BAND = {
   oogsten: { vMin: 2.0, vMax: 6.5, tol: 2.6 },
 };
 
-export function init(taak, { eigen = false, kwaliteit = 1, snelheid = 1 } = {}) {
+export function init(taak, { eigen = false, kwaliteit = 1, snelheid = 1, rijen = RIJEN, len = RIJ_LEN } = {}) {
   const rij = BAND[taak];
   if (rij) {
     return {
-      taak, soort: 'rijen', klaar: false, rij: 0, rijen: RIJEN, len: RIJ_LEN, voortgang: 0, goed: 0, gemist: 0, tehard: 0,
+      taak, soort: 'rijen', klaar: false, rij: 0, rijen, len, voortgang: 0, goed: 0, gemist: 0, tehard: 0,
       vMin: rij.vMin, vMax: rij.vMax * (snelheid > 1 && snelheid <= 1.25 ? snelheid : 1), tol: rij.tol + (eigen ? EIGEN_RUIMTE : 0), time: 0, limit: 300, scheefT: 0,
     };
   }

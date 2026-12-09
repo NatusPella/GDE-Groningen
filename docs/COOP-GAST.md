@@ -1000,3 +1000,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Moeilijkheidskaart in het hoofdmenu: Escape of B gaat terug naar het menu. Lokaal.
 - Rekwisieten van een filmset wijken voor de cutscene-lens: lokaal per speler, ook bij een gast die de scène naspeelt.
 - M13: de kooikaart en het gesprek M13.2 (verdeeld over kooi en zoektocht) zijn lokaal per speler.
+
+### Akkers naar grootte (S2c, #1476)
+
+- EXTRA-tag 16 `MISC_VELDMAAT` (2 bytes per veld: rijen en cellen per rij) zorgt dat een gast dezelfde rijen ziet als de host. Een strook is één rij; de groepsbonus blijft gelijk. Een oudere gast ziet de oude maat van 4 rijen van 100 m.

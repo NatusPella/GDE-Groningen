@@ -29,6 +29,9 @@ export function keurBoeren(E) {
   if (!inH || !inH.gast) f.push('boeren: de host zag de gast niet in een trekker: ' + kort(inH));
   const velden = eerste(E, 'host', 'boeren-velden');
   if (inH && inH.gast && (!velden || !velden.posA || !velden.posB)) f.push('boeren: de twee percelen zijn niet gevonden: ' + kort(velden));
+  // #1476 (S2c): de Wierdeakker (2 ha) is een groter veld dan De Zonnehoek: meer rijen, dus meer stroken om samen te verdelen
+  const maat = eerste(E, 'host', 'boeren-maat');
+  if (velden && velden.posA && velden.posB && (!maat || maat.B === maat.A)) f.push('boeren: het tweede perceel heeft niet zijn eigen maat (rijen naar de hectares): ' + kort(maat));
   const klaar = eerste(E, 'host', 'boeren-velden-klaar');
   if (velden && velden.posA && velden.posB) {
     if (!klaar) f.push('boeren: het werk op de percelen is niet afgerond');

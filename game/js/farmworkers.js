@@ -43,18 +43,19 @@ export function diffActors(prev, next) {
   return { add: next.filter((a) => !prev.has(a.actorId)), keep: next.filter((a) => prev.has(a.actorId)), remove: [...prev].filter((id) => !ids.has(id)) };
 }
 
-// Welke cel van het veld de werker net bereikt heeft: rij (0..rows-1) en cel (0..cells-1, gemeten van de linkerkant van het veld, ook in een teruggereden rij).
-// layout is rowLayout(ha); cells is het aantal cellen per rij van het veldmesh (werktuigen.js CELLEN).
-export function cellAt(layout, progress, cells) {
+// Welke cel van het veld de werker net bereikt heeft: rij (0..rows-1) en cel (0..cells-1, gemeten vanaf het begin van die rij, zoals het veldmesh en
+// werktuigen.werkStap: een teruggereden rij begint aan de overkant, bietenrules.akkerRijen). Vroeger telde een teruggereden rij van links, en kleurde de
+// werker in rij 1 en 3 de cel aan de andere kant van het veld (#1476).
+// layout is rowLayout(ha); cells is het aantal cellen per rij van het veldmesh (layout.cells, werkgang.veldMaat).
+export function cellAt(layout, progress, cells = layout.cells) {
   const total = layout.rows * layout.rowLength;
   const dist = clamp(Number.isFinite(progress) ? progress : 0, 0, 1) * total;
   const row = Math.min(layout.rows - 1, Math.floor(dist / layout.rowLength));
   const along = clamp((dist - row * layout.rowLength) / layout.rowLength, 0, 0.999999);
-  const frac = row % 2 === 0 ? along : 1 - along;
-  return { row, cell: clamp(Math.floor(frac * cells), 0, cells - 1) };
+  return { row, cell: clamp(Math.floor(along * cells), 0, cells - 1) };
 }
 // Alle cellen tussen twee voortgangen (voor een beeld dat meer dan één cel verder is): [{ row, cell }], in volgorde, zonder dubbelen.
-export function cellsBetween(layout, from, to, cells) {
+export function cellsBetween(layout, from, to, cells = layout.cells) {
   const out = [];
   const per = (layout.rowLength > 0 ? layout.rowLength : 1) / cells;
   const total = layout.rows * layout.rowLength;
@@ -94,6 +95,6 @@ export function workerLook(workerId, skill = 1) {
   };
 }
 
-// De rijlengte van het perceel in cellen is vast (werktuigen.js); deze hulp geeft de rowLayout van een opdracht terug zodat de THREE-kant er niet zelf aan rekent.
+// De rijen en cellen van het perceel (werkgang.veldMaat); deze hulp geeft de rowLayout van een opdracht terug zodat de THREE-kant er niet zelf aan rekent.
 export const layoutOfJob = (ha) => rowLayout(ha);
 

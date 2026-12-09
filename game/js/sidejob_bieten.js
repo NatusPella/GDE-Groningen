@@ -18,7 +18,7 @@ import { ankerMetWeg } from './bijbaananker.js';
 import { heeftEigenAkker } from './boerderijlive.js';
 import { currentStep } from './storyquery.js';
 import { isInWater, pointInPolygon } from './util.js';
-import { fieldIsClear } from './fieldsite.js';
+import { fieldIsClear, fieldHalf } from './fieldsite.js';
 import { startKaart, toonRegelkaart } from './regelkaart.js';
 import { buildCrowd, updateCrowd, disposeCrowd } from './crowd.js';
 import { stingen } from './sfx/stingen.js';
@@ -42,16 +42,19 @@ function vrij(map, x, y, h0) {
 }
 
 // Een akker bij de fabriek: een rechthoek van de vier rijen met wat marge, op open, vlak land. Dichtstbij eerst, met een willekeurige
-// start in de hoek zodat een volgende ronde een andere akker kan krijgen.
-export function vindAkker(map, bij, stralen = AKKER_STRALEN, rnd = Math.random) {
-  const breedte = (RIJEN - 1) * RIJ_AFSTAND + 10, lengte = RIJ_LEN + 12;
+// start in de hoek zodat een volgende ronde een andere akker kan krijgen. maat: de rijen en de rijlengte van een groter perceel (werkgang.veldMaat, #1476);
+// een groot veld probeert ook de tussenliggende richtingen, want een lang en smal perceel tussen twee sloten past maar in één richting.
+export function vindAkker(map, bij, stralen = AKKER_STRALEN, rnd = Math.random, maat = null) {
+  const half = fieldHalf(maat), breedte = half.hw * 2, lengte = half.hl * 2;
+  const groot = !!maat && (maat.rijen > RIJEN || maat.len > RIJ_LEN);
+  const richtingen = groot ? [0.2, 1.77, 0.9, 2.5, 0.55, 1.35, 2.15, 2.9] : [0.2, 1.77, 0.9, 2.5];
   for (const r of stralen) {
     const start = rnd() * Math.PI * 2;
     for (let k = 0; k < 18; k++) {
       const a = start + (k / 18) * Math.PI * 2;
       const center = { x: bij.x + Math.cos(a) * r, y: bij.y + Math.sin(a) * r };
       const h0 = map.groundHeightAt(center.x, center.y, 0) || 0;
-      for (const rich of [0.2, 1.77, 0.9, 2.5]) {
+      for (const rich of richtingen) {
         const ux = Math.cos(rich), uy = Math.sin(rich);
         let ok = true;
         // dicht genoeg om een smalle sloot niet te missen: een trekker in het water is het einde van de dienst
@@ -59,7 +62,7 @@ export function vindAkker(map, bij, stralen = AKKER_STRALEN, rnd = Math.random) 
           for (let b = -breedte / 2; ok && b <= breedte / 2; b += 3.5) ok = vrij(map, center.x + ux * l - uy * b, center.y + uy * l + ux * b, h0);
         }
         // de bemonstering mist een smalle sloot tussen twee meetpunten: keur de gekozen plek nog exact (fieldsite.js)
-        if (ok && fieldIsClear(map, center, rich)) return { center, angle: rich };
+        if (ok && fieldIsClear(map, center, rich, { maat })) return { center, angle: rich };
       }
     }
   }

@@ -180,7 +180,7 @@ of opdracht aanvragen met E, passief/PvP, roepen.
 los met E (`gastMachineGebruik`). Loonwerk wordt per strook (een rij van het veld) betaald; de
 groepsbonus gaat naar wie de laatste 300 s meewerkte (`BOER_SAMEN_S`, `boerderijwereld.js`), en
 het afleverloon is 6% (`LOONWERK_AFLEVEREN`) met de groepsbonus. Werktuigen
-en rigs gaan als EXTRA-tags 14 en 15 over het net. Bij de kudde kan iedereen E (voeren, melken);
+en rigs gaan als EXTRA-tags 14 en 15 over het net; de veldmaat (rijen en cellen per rij, groeit met de hectares) als tag 16 `MISC_VELDMAAT` (S2c). Bij de kudde kan iedereen E (voeren, melken);
 de ervaring gaat naar wie de klus deed. Een gast tikt de activityhub-kinds met `gastTick`
 (`tickActivityKindsGast`) en komt bij het erf met B (bij de groep).
 

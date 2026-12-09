@@ -3,16 +3,17 @@
 // cultiveren, zaaien, bemesten, spuiten en maaien met een trekker, oogsten met de maaidorser, en de oogst wegbrengen met de aanhanger. Pure regels,
 // geen DOM, geen THREE en geen klok (scripts/werktuigen_test.mjs); boerderijwereld.js zet het in de wereld en voedt de regels met de plek langs de rij.
 //
-// Het werk gaat per cel van vijf meter langs de vier rijen van het perceel (zoals werkgang.js), in elke volgorde. Een rij werkt alleen met het werktuig
+// Het werk gaat per cel van vijf meter langs de rijen van het perceel (werkgang.veldMaat: vier rijen van 100 m bij 1,2 ha, meer en langere rijen bij een
+// groter perceel, #1476), in elke volgorde. Een rij werkt alleen met het werktuig
 // omlaag en, als het werktuig dat vraagt, de aftakas aan; te hard werkt slordig (de helft telt), te langzaam of naast de rij niets.
 
 import { MACHINE_CATALOGUS } from './percelen.js';
-import { BAND, RIJEN, RIJ_LEN, HARD_REM, HARD_BOCHT, LAAD_AF, EIGEN_RUIMTE } from './werkgang.js';
+import { BAND, RIJEN, RIJ_LEN, VELD_CEL, HARD_REM, HARD_BOCHT, LAAD_AF, EIGEN_RUIMTE } from './werkgang.js';
 
 // De snelheidsbanden van de werkgang hebben alleen de bijbaantaken; de vrije klussen (cultiveren, spuiten) krijgen hier hun eigen band.
 export const BANDEN = { ...BAND, cultiveren: { vMin: 2.0, vMax: 6.0, tol: 2.4 }, spuiten: { vMin: 3.0, vMax: 7.0, tol: 2.6 } };
-export const CEL = 5;
-export const CELLEN = RIJ_LEN / CEL;
+export const CEL = VELD_CEL;
+export const CELLEN = RIJ_LEN / CEL;         // per rij van een veld van 1,2 ha; een ander veld heeft maat.cellen (w.perRij)
 export const KLAAR_AANDEEL = 0.96;           // zo veel cellen bewerkt en het werk is klaar (de laatste meter hoef je niet te zoeken)
 
 // Per werktuigtype: de taak die het doet, of de hef omlaag moet (ploeg en cultivator in de grond, zaaimachine en maaier op hoogte), of de aftakas aan moet,
@@ -108,18 +109,21 @@ export function pastBij(set, taak, gewas) {
 
 // --- het veldwerk, cel voor cel ------------------------------------------------------------------
 
-// Een klus op het veld: per rij CELLEN cellen: 0 nog niet, 1 slordig (te hard), 2 netjes. fractie = hoe netjes, klaar = bijna alles bewerkt.
-export function nieuwWerk(taak, { eigen = true, snelheid = 1 } = {}) {
+// Een klus op het veld: per rij perRij cellen: 0 nog niet, 1 slordig (te hard), 2 netjes. fractie = hoe netjes, klaar = bijna alles bewerkt.
+// maat: de rijen en cellen per rij van het perceel (werkgang.veldMaat); zonder maat vier rijen van CELLEN.
+export function nieuwWerk(taak, { eigen = true, snelheid = 1, maat = null } = {}) {
   const band = BANDEN[taak] || { vMin: 2, vMax: 6, tol: 2.4 };
+  const rijen = maat && maat.rijen > 0 ? maat.rijen : RIJEN, perRij = maat && maat.cellen > 0 ? maat.cellen : CELLEN;
   return {
-    taak, cellen: Array.from({ length: RIJEN }, () => new Array(CELLEN).fill(0)), gedaan: 0, goed: 0, klaar: false, tehard: 0, scheefT: 0,
-    vMin: band.vMin, vMax: band.vMax * (snelheid > 1 && snelheid <= 1.25 ? snelheid : 1), tol: band.tol + (eigen ? EIGEN_RUIMTE : 0), laatste: Array.from({ length: RIJEN }, () => null),
+    taak, rijen, perRij, cellen: Array.from({ length: rijen }, () => new Array(perRij).fill(0)), gedaan: 0, goed: 0, klaar: false, tehard: 0, scheefT: 0,
+    vMin: band.vMin, vMax: band.vMax * (snelheid > 1 && snelheid <= 1.25 ? snelheid : 1), tol: band.tol + (eigen ? EIGEN_RUIMTE : 0), laatste: Array.from({ length: rijen }, () => null),
   };
 }
 
-export const totaalCellen = () => RIJEN * CELLEN;
-export const aandeelKlaar = (w) => w.gedaan / totaalCellen();
-export const fractieWerk = (w) => (w.gedaan === 0 ? 0 : w.goed / totaalCellen());
+// Alle cellen van een klus (w), of van een veld van 1,2 ha zonder w.
+export const totaalCellen = (w) => (w && w.rijen > 0 ? w.rijen * w.perRij : RIJEN * CELLEN);
+export const aandeelKlaar = (w) => w.gedaan / totaalCellen(w);
+export const fractieWerk = (w) => (w.gedaan === 0 ? 0 : w.goed / totaalCellen(w));
 
 // Eén stap: de plek van het werktuig langs elke rij (pos[i] = { along, across } of null), de snelheid (m/s), of de rig werkt en de tijd. Geeft gebeurtenissen:
 // { type: 'cel' } (er is iets bewerkt), 'tehard', 'scheef', 'klaar'.
@@ -127,13 +131,14 @@ export function werkStap(w, pos, speed, werkt, dt) {
   const ev = [];
   if (w.klaar) return ev;
   let binnenAls = false;
-  for (let i = 0; i < RIJEN; i++) {
+  const rijen = w.rijen || RIJEN, len = (w.perRij || CELLEN) * CEL;
+  for (let i = 0; i < rijen; i++) {
     const p = pos[i];
     if (!p) { w.laatste[i] = null; continue; }
-    const binnen = Math.abs(p.across) <= w.tol && p.along > -1 && p.along <= RIJ_LEN + 3;
+    const binnen = Math.abs(p.across) <= w.tol && p.along > -1 && p.along <= len + 3;
     if (binnen) binnenAls = true;
     if (!binnen || !werkt || speed < w.vMin) { w.laatste[i] = null; continue; }
-    const nu = Math.max(0, Math.min(RIJ_LEN - 0.01, p.along));
+    const nu = Math.max(0, Math.min(len - 0.01, p.along));
     const van = w.laatste[i] == null || Math.abs(nu - w.laatste[i]) > 8 ? nu : Math.min(w.laatste[i], nu);
     w.laatste[i] = nu;
     const hard = speed > w.vMax;

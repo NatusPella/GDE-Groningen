@@ -12,8 +12,7 @@ import { buildVehicleMesh, updateVehicleWheelSpin } from './models3d_vehicles.js
 import { buildPersonMesh } from './models3d_people.js';
 import { vehicleSeat, placeSeatedLocal } from './seating3d.js';
 import { bouwWerktuig, ruimWerktuig } from './werktuigen3d.js';
-import { CELLEN } from './werktuigen.js';
-import { RIJEN } from './werkgang.js';
+
 import { reducedMotion } from './motion.js';
 import { paintWorkerCell } from './boerderijwereld.js';
 import { rowLayout } from './parcelfarm.js';
@@ -63,7 +62,7 @@ function dropActor(a) {
 function paintTrail(a, job) {
   const lay = rowLayout(job.ha);
   const from = a.last && a.last.taak === job.taak && a.last.parcelId === job.parcelId ? a.last.progress : job.progress;
-  for (const c of cellsBetween(lay, from, job.progress, CELLEN)) paintWorkerCell(job.parcelId, job.taak, Math.min(RIJEN - 1, c.row), c.cell);
+  for (const c of cellsBetween(lay, from, job.progress, lay.cells)) paintWorkerCell(job.parcelId, job.taak, Math.min(lay.rows - 1, c.row), c.cell);
   a.last = { taak: job.taak, parcelId: job.parcelId, progress: job.progress };
 }
 

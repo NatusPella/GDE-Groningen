@@ -67,6 +67,9 @@ export const MISC_AANHANGER = 13;
 // #1476: samen boeren. De werktuigen en aanhangers van de boerderij van de gastheer (plek, hoek, hef, lading; tag 14) en per gast die een machine van
 // de boerderij bestuurt de stand van zijn rig voor zijn HUD-strook en zijn prompt (tag 15). Nieuwe tags: een oudere gast slaat ze over.
 export const MISC_WERKTUIGEN = 14, MISC_RIGS = 15;
+// #1476 (S2c): de maat van elk veld van tag 12 (rijen en cellen per rij, 2 bytes per veld, in dezelfde volgorde): een groot perceel heeft meer en langere
+// rijen. Nieuwe tag: een oudere gast slaat hem over en tekent vier rijen van 100 m; zonder dit stukje doet een nieuwe gast dat ook.
+export const MISC_VELDMAAT = 16;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -177,6 +180,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   // de velden van de boerderij van de gastheer (#985): een leeg stukje ruimt ze bij de gast op
   const vl = verzamelVelden(bij);
   st(MISC_VELDEN, codeerVelden(vl), !vl.length);
+  st(MISC_VELDMAAT, codeerVeldMaat(vl), !vl.length);
   // de werktuigen van de boerderij en de rig-stand van de gasten in een machine (#1476): een leeg stukje ruimt ze bij de gast op
   const wl = verzamelWerktuigen(bij);
   st(MISC_WERKTUIGEN, codeerWerktuigen(wl), !wl.length);
@@ -727,8 +731,29 @@ export function leesVelden(b) {
   }
   return uit;
 }
-// De velden van de gastheer zoals de gast ze nu kent (leeg zonder vers stukje)
-export function standVelden(stand, nu) { const m = versStuk(stand, MISC_VELDEN, nu); return m ? (m.velden || (m.velden = leesVelden(m.data))) : []; }
+// De maat per veld (#1476): { r: rijen, c: cellen per rij } per veld van tag 12, in dezelfde volgorde. Een veld zonder maat (r of c 0) krijgt geen maat.
+export function codeerVeldMaat(lijst) {
+  const l = (lijst || []).slice(0, MAX_VELDEN);
+  const b = new Uint8Array(l.length * 2);
+  l.forEach((q, i) => { b[i * 2] = Math.max(0, Math.min(255, q.r | 0)); b[i * 2 + 1] = Math.max(0, Math.min(255, q.c | 0)); });
+  return b;
+}
+export function leesVeldMaat(b) {
+  if (!(b instanceof Uint8Array) || b.length % 2 !== 0 || b.length > MAX_VELDEN * 2) return [];
+  const uit = [];
+  for (let o = 0; o < b.length; o += 2) uit.push(b[o] > 0 && b[o + 1] > 0 ? { r: b[o], c: b[o + 1] } : null);
+  return uit;
+}
+// De velden van de gastheer zoals de gast ze nu kent (leeg zonder vers stukje); met de maat erbij (v.r, v.c) als het stukje van tag 16 bij dezelfde lijst hoort.
+export function standVelden(stand, nu) {
+  const m = versStuk(stand, MISC_VELDEN, nu);
+  if (!m) return [];
+  const velden = m.velden || (m.velden = leesVelden(m.data));
+  const mm = versStuk(stand, MISC_VELDMAAT, nu);
+  const maat = mm ? (mm.maat || (mm.maat = leesVeldMaat(mm.data))) : [];
+  if (maat.length !== velden.length) return velden;
+  return velden.map((v, i) => (maat[i] ? { ...v, r: maat[i].r, c: maat[i].c } : v));
+}
 
 // ---- #1476: de werktuigen van de boerderij. Per werktuig 14 bytes: id (byte), soort (byte), x en y (float32), hoek (byte), vlaggen (1 = hef omlaag,
 // 2 = gekoppeld), lading (byte, 0..255 van een volle aanhanger) en gewas (byte, de index van de bron). Hoogstens MAX_WERKTUIGEN, de dichtstbijzijnde eerst.
