@@ -181,6 +181,23 @@ const boardAt = (w) => { w.tap('e'); return R.tryBalloonBoard(w); };
   ok(!w.player.inVehicle && c.driver === null, 'de speler zit niet meer in de mand en de mand heeft geen piloot');
 }
 
+// 5b) geland met een lege tank: wie op de grond opnieuw instapt, krijgt een volle tank (anders deed de brander niets meer)
+{
+  const w = start(nepWereld());
+  boardAt(w);
+  const c = w.balloonRide.craft;
+  ok(c.onGround, 'op de grond');
+  R.stopBalloonRide(w, { force: true });
+  c.flight.fuel = 0;
+  w.nieuwFrame(); w.msgs.length = 0;
+  ok(boardAt(w) && w.balloonRide && w.balloonRide.craft === c, 'opnieuw ingestapt');
+  eq(c.flight.fuel, 1, 'de grondploeg vulde de tank bij');
+  ok(w.msgs.some((m) => /grondploeg/.test(m)), 'en dat staat in de melding');
+  w.nieuwFrame();
+  w.hold(' '); tik(w, 20); w.hold(' ', false);
+  ok(!c.onGround, 'de ballon stijgt weer op');
+}
+
 // 6) Samen spelen: een gast zit als passagier mee, de piloot valt weg
 {
   const w = start(nepWereld());
