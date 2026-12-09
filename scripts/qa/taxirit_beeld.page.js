@@ -13,7 +13,14 @@ for (let i = 0; i < 25 && w.paused; i++) { for (const t of [window, document]) {
 const imp = (f) => import('/js/' + f + '.js');
 const cine = await imp('cinematics');
 // de opening (#986) loopt eerst: overslaan en uitlopen, anders weigert de rit te starten (een andere scène gaat voor)
-for (let i = 0; i < 12 && cine.isCinematicActive(); i++) { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space', bubbles: true })); } await sleep(2500); }
+// Kwaliteitsronde 0.70: met alleen Spatie liep de intro-montage nog (klok 06:26) en viel de rit terug op de oude scène; nu
+// skipCinematic tot er niets meer loopt en de montage-klasse weg is (zoals tester_voertuigen.page.js).
+for (let i = 0; i < 400; i++) {
+  const bezig = cine.isCinematicActive() || document.body.classList.contains('intro-montage');
+  if (cine.isCinematicActive()) cine.skipCinematic();
+  await sleep(150);
+  if (i > 40 && !bezig) break;
+}
 await sleep(3000);
 const RK = await imp('reiskaart');
 const RR = await imp('reisrit');
