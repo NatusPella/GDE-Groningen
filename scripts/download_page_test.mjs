@@ -19,11 +19,12 @@ const ok = (n, c, x = '') => { if (!c) fail++; console.log(`${c ? 'ok  ' : 'FAIL
 // 1. de keuzepagina zelf
 const page = read('web/start/index.html');
 ok('Nederlandse pagina', /<html lang="nl">/.test(page));
-for (const [naam, bestand] of [['Windows', 'windows-portable.exe'], ['macOS', 'mac.dmg'], ['Linux', 'linux.AppImage'], ['Android', 'android-debug.apk']]) {
+for (const [naam, bestand] of [['Windows', 'windows-setup.exe'], ['macOS', 'mac.dmg'], ['Linux', 'linux.AppImage'], ['Android', 'android-debug.apk']]) {
   const knop = new RegExp(`<a class="dl-knop" href="([^"]+)"[^>]*>${naam}</a>`).exec(page);
   ok(`knop ${naam} wijst naar de nieuwste release`, !!knop && knop[1] === RELEASES_LATEST);
   ok(`bestandsnaam ${bestand} staat erbij`, page.includes(bestand));
 }
+ok('Windows: ook de zip zonder installatie (ADR 0061)', page.includes('windows.zip') && !page.includes('windows-portable.exe'));
 ok('Alle versies en wijzigingen wijst naar de releasepagina', new RegExp(`href="${RELEASES_ALL}"[^>]*>Alle versies en wijzigingen`).test(page));
 ok('twee grote knoppen: Speel nu in je browser (play/) en Download de volledige versie', /<a class="dl-knop" href="play\/">Speel nu in je browser<\/a>/.test(page) && /<a class="dl-knop" href="#kies">Kies je apparaat<\/a>/.test(page) && /<h2 id="h-app">Download de volledige versie/.test(page));
 ok('geen verwijzing naar de bovenliggende map (de pagina staat zelf op de root)', !/(?:src|href)="\.\.\//.test(page));

@@ -55,13 +55,23 @@ const WAKE_WALK_R = 7; // m: on foot this close, the car is live (enter, push, b
 const WAKE_AIM_R = 40; // aiming a weapon: cars in range must be hittable
 const SLEEP_AFTER = 2; // s left untouched before a woken car sleeps again
 const GEN_BUDGET_MS = 0.8;
+// S9 (#1410, #1423): een geparkeerde auto verschijnt niet uit het niets binnen NO_POP_R van een speler. Dat mag alleen achter een dicht
+// scherm (het laadscherm van een sprong, de opwarmfase van de start) of in de eerste FILL_GRACE_S van deze wereld (de eerste vulling,
+// ook in een testrun zonder opwarmfase). Een vak dichterbij blijft daarna leeg tot de speler verder weg is; zo komt een auto pas op
+// 60 m of verder in beeld, waar de verre bouw van de straat hem al verwacht.
+export const NO_POP_R = 60;
+export const FILL_GRACE_S = 4;
+export const parkedCovered = (world) => !!(world && ((world.loadHolds && world.loadHolds.laadscherm) || world.bootWarming));
+export function spawnAllowedAt(d, { covered = false, grace = false } = {}) {
+  return covered || grace || !(d < NO_POP_R);
+}
 
 const states = new WeakMap();
 
 function stateOf(world) {
   let st = states.get(world);
   if (!st) {
-    st = { cells: new Map(), active: new Set(), sleeping: new Set(), grid: new SpatialGrid(GRID), genQueue: [], roadIdx: new Map() };
+    st = { cells: new Map(), active: new Set(), sleeping: new Set(), grid: new SpatialGrid(GRID), genQueue: [], roadIdx: new Map(), fillUntil: (Number.isFinite(world.time) ? world.time : 0) + FILL_GRACE_S };
     // #314: de bouw-id (_ord) is stabiel over een drop/add; de rasterpositie niet.
     gridItems(world.map.roadGrid).forEach((r, i) => st.roadIdx.set(r, Number.isFinite(r._ord) ? r._ord : i));
     states.set(world, st);
@@ -447,8 +457,12 @@ function spawnInto(world, st) {
   }
   if (!cand.length) return;
   cand.sort((a, b) => a[0] - b[0]);
+  const mag = { covered: parkedCovered(world), grace: !(Number.isFinite(world.time) && Number.isFinite(st.fillUntil)) || world.time < st.fillUntil };
+  // de afstand tot een echte speler (of de camera in een film), niet tot het vooruitpunt van de rijrichting: daar mag het juist vullen
+  const ogen = [world.cameraOverride ? fociVan(world)[0] : hoofdspeler(world), ...(world.coopFoci || [])].filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y));
   for (const [, s] of cand) {
     if (st.active.size >= MAX_ACTIVE) break;
+    if (ogen.length && !spawnAllowedAt(dichtstbij(ogen, s.x, s.y), mag)) continue; // S9: niet in beeld laten ploppen; het vak blijft leeg tot de speler verder is
     if (propBlocked(s.x, s.y, s.angle, s.model)) { s.blocked = true; continue; }
     if (vehicleInTheWay(world, s.x, s.y, s.model)) continue;
     const v = new Vehicle(s.x, s.y, s.angle, s.model);

@@ -109,3 +109,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0058](0058-nieuwe-versie-melden.md) | Nieuwe versie melden: één leesopvraag naar update/latest.json op GitHub, met uitzetter | besloten |
 | [0059](0059-anonieme-apptelling.md) | Anonieme apptelling (GoatCounter-pixel per start) voor de gedownloade app, uit te zetten | besloten |
 | [0060](0060-brandstof-alleen-waar-het-spel-draagt.md) | Brandstof alleen voor ballon, trekker en vrachtwagen; auto's en de rest tanken nooit | besloten |
+| [0061](0061-windows-installer-zip-naast-portable.md) | Windows: NSIS-installer en zip naast de portable (die pakt bij elke start uit); de update-melding per soort | besloten |

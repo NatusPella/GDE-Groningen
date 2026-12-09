@@ -116,13 +116,60 @@ ok('brug van het main-proces', () => {});
 
 ok('manifest uit bijlagen', () => {
   const m = bouwManifest({ tag: 'v0.69.0', datum: '2026-12-01', assets: ['GDE-Groningen-0.69.0-windows-portable.exe', 'gde-world.tgz', 'SHA256SUMS.txt', 'GDE-Groningen-0.69.0-android-debug.apk'] });
-  assert.deepEqual(Object.keys(m.downloads).sort(), ['android', 'windows']);
+  assert.deepEqual(Object.keys(m.downloads).sort(), ['android', 'windows', 'windows-portable']);
+  assert.equal(m.downloads.windows, m.downloads['windows-portable'], 'zonder installer houdt een oude versie een link (de portable)');
   assert.equal(leesManifest(JSON.stringify(m)).ok, true, 'het spel leest wat het script schrijft');
   assert.equal(platformVanBijlage('gde-world.tgz'), null);
   assert.throws(() => bouwManifest({ tag: 'latest', datum: 'x' }));
 });
 
+ok('Windows: installer, zip en portable (ADR 0061)', () => {
+  const V = '0.70.0';
+  const m = bouwManifest({ tag: 'v' + V, datum: '2026-12-09', assets: [`GDE-Groningen-${V}-windows-portable.exe`, `GDE-Groningen-${V}-windows.zip`, `GDE-Groningen-${V}-windows-setup.exe`, `GDE-Groningen-${V}-windows-arm64-portable.exe`, 'gde-world.tgz'] });
+  assert.match(m.downloads.windows, /-windows-setup\.exe$/, 'oude versies (alleen de sleutel windows) krijgen de installer');
+  assert.match(m.downloads['windows-zip'], /-windows\.zip$/);
+  assert.match(m.downloads['windows-portable'], /-windows-portable\.exe$/, 'de ARM-portable telt niet als de gewone');
+  const zipOnly = bouwManifest({ tag: 'v' + V, datum: '2026-12-09', assets: [`GDE-Groningen-${V}-windows.zip`, `GDE-Groningen-${V}-windows-portable.exe`] });
+  assert.match(zipOnly.downloads.windows, /-windows\.zip$/, 'zonder installer: de zip voor de oude versies');
+  const gelezen = leesManifest(JSON.stringify(m)).manifest;
+  assert.deepEqual(Object.keys(gelezen.downloads).sort(), ['windows', 'windows-portable', 'windows-zip'], 'het spel leest alle drie');
+  // de melding wijst naar hetzelfde soort bestand als wat de speler draait
+  assert.match(bepaalUpdate({ huidig: '0.69.0', manifest: gelezen, platform: 'windows' }).link, /-windows-setup\.exe$/);
+  assert.match(bepaalUpdate({ huidig: '0.69.0', manifest: gelezen, platform: 'windows-zip' }).link, /-windows\.zip$/);
+  assert.match(bepaalUpdate({ huidig: '0.69.0', manifest: gelezen, platform: 'windows-portable' }).link, /-windows-portable\.exe$/);
+  const alleenInstaller = { ...gelezen, downloads: { windows: gelezen.downloads.windows } };
+  assert.match(bepaalUpdate({ huidig: '0.69.0', manifest: alleenInstaller, platform: 'windows-zip' }).link, /-windows-setup\.exe$/, 'zonder zip: de installer');
+  assert.equal(bepaalUpdate({ huidig: '0.69.0', manifest: { ...gelezen, downloads: {} }, platform: 'windows-zip' }).link, gelezen.pagina, 'zonder bestand: de pagina');
+  // welke bouw draait er (de brug van het main-proces)
+  const win = (soort) => ({ navigator: { userAgent: 'x Windows NT', platform: 'Win32' }, gdeDesktop: { windowsDistro: () => soort } });
+  assert.equal(platformVan(win('setup')), 'windows');
+  assert.equal(platformVan(win('zip')), 'windows-zip');
+  assert.equal(platformVan(win('portable')), 'windows-portable');
+  assert.equal(platformVan(win(null)), 'windows', 'ontwikkelrun: de installer');
+  assert.equal(platformVan({ navigator: { userAgent: 'x Windows NT', platform: 'Win32' }, gdeDesktop: { windowsDistro: () => { throw new Error('x'); } } }), 'windows');
+  const { windowsDistro, UNINSTALLER } = createRequire(import.meta.url)('../desktop/windistro.cjs');
+  const exe = 'C:\\Spellen\\gde-groningen\\GDE Groningen.exe';
+  const naast = (p) => p === 'C:\\Spellen\\gde-groningen\\' + UNINSTALLER;
+  assert.equal(windowsDistro({ platform: 'win32', env: {}, execPath: exe, packaged: true, exists: naast }), 'setup');
+  assert.equal(windowsDistro({ platform: 'win32', env: {}, execPath: exe, packaged: true, exists: () => false }), 'zip');
+  assert.equal(windowsDistro({ platform: 'win32', env: { PORTABLE_EXECUTABLE_FILE: 'D:\\x.exe' }, execPath: exe, packaged: true, exists: naast }), 'portable');
+  assert.equal(windowsDistro({ platform: 'win32', env: {}, execPath: exe, packaged: false, exists: naast }), null, 'ontwikkelrun');
+  assert.equal(windowsDistro({ platform: 'darwin', env: {}, execPath: '/x', packaged: true, exists: () => true }), null);
+  assert.equal(windowsDistro({ platform: 'win32', env: {}, execPath: exe, packaged: true, exists: () => { throw new Error('x'); } }), 'zip');
+  // de bouwinstellingen: drie doelen, eigen namen, de installer in het Nederlands en zonder het wissen van saves
+  const b = JSON.parse(rd('../desktop/package.json')).build;
+  assert.deepEqual(b.win.target.map((t) => t.target).sort(), ['nsis', 'portable', 'zip']);
+  assert.equal(b.win.artifactName, 'GDE-Groningen-${version}-windows.${ext}');
+  assert.equal(b.nsis.artifactName, 'GDE-Groningen-${version}-windows-setup.${ext}');
+  assert.equal(b.portable.artifactName, 'GDE-Groningen-${version}-windows-portable.exe');
+  assert.equal(b.nsis.deleteAppDataOnUninstall, false, 'verwijderen laat saves staan');
+  assert.deepEqual(b.nsis.installerLanguages, ['nl_NL']);
+  assert.ok(b.files.includes('windistro.cjs'), 'in het pakket');
+  assert.equal(UNINSTALLER, `Uninstall ${b.productName}.exe`, 'de naam die electron-builder de uninstaller geeft');
+});
+
 ok('bedrading', () => {
+  assert.ok(/gde:windows-distro/.test(rd('../desktop/main.js')) && /gde:windows-distro/.test(rd('../desktop/preload.js')), 'brug voor de Windows-bouw');
   const cjs = createRequire(import.meta.url)('../desktop/updatecheck.cjs');
   assert.equal(cjs.UPDATE_URL, UPDATE_URL, 'desktop en spel gebruiken dezelfde url');
   assert.equal(cjs.MAX_BYTES, UPDATE_MAX_BYTES);

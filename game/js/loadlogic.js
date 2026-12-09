@@ -5,6 +5,9 @@
 export const JUMP_M = 700;
 export const SNEL_M = 3000;
 export const MAX_S = 12;
+// S9 (#1354): na MAX_S wacht het scherm alleen nog op de buurt (grond, wegen, gebouwen binnen NEAR_R van readysensors.js), tot MAX_HARD_S;
+// een trage pc liep anders na 12 s een wereld in die nog bouwde (5 van 8 sprongen, docs/kwaliteit-0.70/wereld-prestaties.md).
+export const MAX_HARD_S = 30;
 export const TIP_MAX_CHARS = 70;
 const MIN_S = { save: 2.2, travel: 1.4, snel: 0.6 };
 const minSeconds = (kind) => MIN_S[kind] ?? MIN_S.travel;
@@ -39,10 +42,12 @@ export function loadPending(st, tiles = 0, prewarm = 0, binnen = 0, extra = 0) {
 // have not looked at the new place yet, so they report nothing useful.
 // state: { total, shown, calm, frames }, returns the next state plus bar (0..1)
 // and done. Pure: pass the old state in, get a new one out.
-export function stepProgress(state, pending0, elapsed0, kind) {
+// near: wat er binnen de buurt nog mist (0 = de buurt staat); houdt het scherm na MAX_S vast tot MAX_HARD_S.
+export function stepProgress(state, pending0, elapsed0, kind, near0 = 0) {
   // een kapotte tijd of teller (NaN) mag het laadscherm niet laten hangen: de tijd telt dan als verlopen, de teller als leeg
-  const elapsedS = Number.isFinite(elapsed0) ? elapsed0 : MAX_S + 1;
+  const elapsedS = Number.isFinite(elapsed0) ? elapsed0 : MAX_HARD_S + 1;
   const pending = Number.isFinite(pending0) && pending0 > 0 ? pending0 : 0;
+  const near = Number.isFinite(near0) && near0 > 0 ? near0 : 0;
   const frames = state.frames + 1;
   let total = state.total;
   if (frames > 3) total = Math.max(total, pending);
@@ -52,10 +57,32 @@ export function stepProgress(state, pending0, elapsed0, kind) {
   const timeK = Math.min(1, elapsedS / min);
   const bar = Math.min(shown, 0.04 + timeK * 0.96);
   const calm = frames > 3 && pending === 0 ? state.calm + 1 : 0;
-  const done = (elapsedS >= min && calm >= 12) || elapsedS > MAX_S;
+  const done = (elapsedS >= min && calm >= 12) || (elapsedS > MAX_S && near === 0) || elapsedS > MAX_HARD_S;
   return { total, shown, calm, frames, bar: done ? 1 : bar, done };
 }
 export const startProgress = () => ({ total: 0, shown: 0, calm: 0, frames: 0 });
+
+// De opwarmfase van de start (main.js warm()): klaar als alles rustig is; na de zachte grens alleen nog wachten zolang de buurt mist,
+// nooit langer dan de harde grens. S9: de vaste grens van 10 s liet de speler binnen terwijl de grond onder hem nog niet stond.
+export const START_WARM_SOFT_MS = 10000;
+export const START_WARM_HARD_MS = 30000;
+export function warmGate({ elapsedMs, calm, calmNeeded, near = 0, soft = START_WARM_SOFT_MS, hard = START_WARM_HARD_MS }) {
+  const t = Number.isFinite(elapsedMs) ? elapsedMs : hard + 1;
+  const n = Number.isFinite(near) && near > 0 ? near : 0;
+  if (calm >= calmNeeded) return 'klaar';
+  if (t >= hard) return 'hard';
+  if (t >= soft && n === 0) return 'zacht';
+  return null;
+}
+
+// De startpoort van een missie (missions.js, S9): een missie begint niet terwijl de grond, de wegen en de gebouwen binnen NEAR_R nog missen
+// (M06, M13, M14 begonnen op een kale vlakte en de rekwisieten ploften erin). Hooguit MISSION_GATE_MAX_S wachten; daarna start hij toch.
+export const MISSION_GATE_MAX_S = 20;
+export function missionStartWaits({ near = 0, waitedS = 0, max = MISSION_GATE_MAX_S } = {}) {
+  const n = Number.isFinite(near) && near > 0 ? near : 0;
+  if (!n) return false;
+  return Number.isFinite(waitedS) && waitedS < max;
+}
 
 // Exactly one progress bar is visible per phase: the boot screen's during the
 // boot, the load screen's afterwards (the boot bar is hidden once it opens).

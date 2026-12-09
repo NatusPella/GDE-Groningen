@@ -49,6 +49,7 @@
       "trailervideo.js",
       "userdata.js",
       "envcompat.js",
+      "windistro.cjs",
       "resources/window-icon.png",
       "resources/icon.ico",
       "package.json"
@@ -83,12 +84,25 @@
     "win": {
       "target": [
         {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
           "target": "portable",
           "arch": [
             "x64"
           ]
         }
       ],
+      "artifactName": "GDE-Groningen-${version}-windows.${ext}",
       "signExecutable": false,
       "icon": "resources/icon.ico",
       "legalTrademarks": "GDE Groningen"
@@ -125,7 +139,21 @@
     },
     "copyright": "© 2026 NatusPella",
     "nsis": {
-      "shortcutName": "GDE Groningen"
+      "artifactName": "GDE-Groningen-${version}-windows-setup.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GDE Groningen",
+      "uninstallDisplayName": "GDE Groningen",
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "nl_NL"
+      ],
+      "language": "1043",
+      "multiLanguageInstaller": false,
+      "differentialPackage": false
     },
     "afterPack": "scripts/adhoc-sign.cjs"
   },

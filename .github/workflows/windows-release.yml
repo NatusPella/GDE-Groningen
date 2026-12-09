@@ -1,4 +1,4 @@
-# De Windows-exe (portable) van een bestaande release bouwen op een Windows-runner. Lokaal bouwen
+# De Windows-builds (installer, zip en portable; ADR 0061) van een bestaande release bouwen op een Windows-runner. Lokaal bouwen
 # (desktop/release.sh) blijft de snelste en goedkoopste keuze; dit is de reserve en de weg naar een
 # Windows-build zonder de eigen pc. Alleen met de hand te starten (workflow_dispatch).
 #
@@ -78,44 +78,55 @@ jobs:
           npm run stage
           npx electron-builder --win --x64 --publish never --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
 
-      # alleen met de optie arm64 (standaard uit): cross-build, de exe krijgt een eigen naam
+      # alleen met de optie arm64 (standaard uit): cross-build, alleen de portable, met een eigen naam
       - name: Stage en exe (ARM64)
         if: ${{ inputs.arm64 }}
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
-          npx electron-builder --win --arm64 --publish never --config.portable.artifactName="GDE-Groningen-$VERSION-windows-arm64-portable.exe" --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
+          npx electron-builder --win portable --arm64 --publish never --config.portable.artifactName="GDE-Groningen-$VERSION-windows-arm64-portable.exe" --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
 
       - name: Controleren
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
-          EXE="dist/GDE-Groningen-$VERSION-windows-portable.exe"
           ls -l dist
-          test -s "$EXE"
-          head -c 2 "$EXE" | od -An -c | grep -q 'M   Z'
+          for EXE in "dist/GDE-Groningen-$VERSION-windows-portable.exe" "dist/GDE-Groningen-$VERSION-windows-setup.exe"; do
+            test -s "$EXE"
+            head -c 2 "$EXE" | od -An -c | grep -q 'M   Z'
+          done
+          ZIP="dist/GDE-Groningen-$VERSION-windows.zip"
+          test -s "$ZIP"
+          head -c 2 "$ZIP" | od -An -c | grep -q 'P   K'
 
       - name: Naar de release
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
-          gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-portable.exe" --clobber
+          gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-setup.exe" "dist/GDE-Groningen-$VERSION-windows.zip" "dist/GDE-Groningen-$VERSION-windows-portable.exe" --clobber
           if [ "${{ inputs.arm64 }}" = "true" ]; then
             test -s "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe" --clobber
           fi
 
-      # De lokale SHA256SUMS hoort bij de lokaal gebouwde exe; deze workflow vervangt de exe
+      # De lokale SHA256SUMS hoort bij de lokaal gebouwde Windows-bestanden; deze workflow vervangt ze
       # (--clobber), dus de hash moet opnieuw (#576). De regel van gde-world.tgz blijft staan.
       - name: SHA256SUMS opnieuw na de upload
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
           gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
-          FILES="dist/GDE-Groningen-$VERSION-windows-portable.exe"
+          FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe"
           if [ "${{ inputs.arm64 }}" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
           if [ -f dist/SHA256SUMS.txt ]; then
-            grep -v -E 'GDE-Groningen-.*windows.*portable\.exe$' dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
+            grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)
+          else
+            : > dist/SHA256SUMS.new
+          fi
+          for f in $FILES; do node ../scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
+          mv dist/SHA256SUMS.new dist/SHA256SUMS.txt
+          gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
+ dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
           else
             : > dist/SHA256SUMS.new
           fi

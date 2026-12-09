@@ -21,6 +21,17 @@ export function camClearOfVehicle(x, h, z, v, marge = 0.4) {
   return h < roof ? [x, roof, z] : [x, h, z];
 }
 
+// S9 (kwaliteitsronde 0.70): staat de lens in een figuur (een staande cilinder met voet fy en hoogte h rond (fx, fz))? De volgcamera
+// schoof bij stilstand in de metgezel (Delfzijl: in Tessa's hoofd). Een figuur trekt de camera niet naar binnen (dan pompt hij bij
+// elke stap van wie naast je loopt); hij wordt verborgen zolang de lens in hem staat. Beeldcoördinaten: x, hoogte, z.
+export const FIGURE_CAM_R = 0.55;
+export const FIGURE_CAM_H = 2.0;
+export function camInsideFigure(x, h, z, fx, fy, fz, r = FIGURE_CAM_R, hgt = FIGURE_CAM_H) {
+  if (![x, h, z, fx, fy, fz].every(Number.isFinite)) return false;
+  const dx = x - fx, dz = z - fz;
+  return dx * dx + dz * dz < r * r && h > fy - 0.2 && h < fy + hgt;
+}
+
 // Distance along the eye->camera ray to a vertical cylinder (radius r, foot yb, top yt) around (cx, cz),
 // or Infinity.
 export function rayCylinder(ox, oy, oz, ux, uy, uz, len, cx, cz, r, yb, yt) {

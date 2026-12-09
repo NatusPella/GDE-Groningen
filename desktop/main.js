@@ -16,6 +16,7 @@ const { gpuSwitches } = require('./gpuflags.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
 const { devtoolsShortcut, insideDir } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
+const { windowsDistro } = require('./windistro.cjs');
 
 // window mode survives restarts; fullscreen unless the player chose windowed
 const STATE_FILE = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -295,6 +296,9 @@ if (!app.requestSingleInstanceLock()) {
   app.on('gde-coop-reset', () => { if (coop) coop.stop(); }); // renderproces herladen (#1065)
   require('./gpuinfo.cjs').registerGpuInfo({ ipcMain, app, screen: require('electron').screen }); // 0.64.1: Technische info (gpudiag.js)
   ipcMain.handle('gde:live-bussen', () => haalLiveBussen());
+  // ADR 0061: installer, zip of portable; de nieuwe-versie-melding linkt naar hetzelfde soort bestand
+  const distro = windowsDistro({ packaged: app.isPackaged });
+  ipcMain.on('gde:windows-distro', (e) => { e.returnValue = distro; });
   ipcMain.handle('gde:update-controle', () => haalUpdateBestand()); // ADR 0058: zonder argumenten: de vaste url (update/latest.json op GitHub), niets van de speler // #395: zonder argumenten: de vaste url, niets van de speler
   ipcMain.handle('gde:app-telling', (e) => (isGameSender(e, SCHEME, HOST) ? stuurAppTelling() : false)); // ADR 0059: zonder argumenten: de vaste url, niets van de speler
   ipcMain.handle('gde:live-treinen', () => haalLiveTreinen()); // #1085: idem, de vertragingen van de treinen

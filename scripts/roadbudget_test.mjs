@@ -85,5 +85,19 @@ ok(/roadHeavyGate\.allowed\(built, streamStat\.r, performance\.now\(\)\)/.test(s
   ok(/geoJobExpired\(job\.at/.test(rs) && /if \(!job\.expired\) roadGeoOpen--/.test(rs), 'roadsurface: een verlopen taak geeft zijn plek terug en valt terug op de hoofdthread');
 }
 ok(/roadSyncStats/.test(src) && /maxPerFrame/.test(src), 'de teller staat klaar');
+// S9 (#1354): achter een dicht scherm (laadscherm van een sprong, opstartscherm) bouwen de wegen met het sprongbudget en zonder rust tussen zware wegen
+{
+  ok(/if \(heavy && !coveredLoading && !roadHeavyGate\.allowed\(/.test(src), 'dicht scherm: de rust tussen zware wegen geldt niet');
+  ok(/const rush = jumpLoading \|\| coveredLoading;/.test(src) && /rush \? ROAD_BUILD_MS \* 4/.test(src), 'dicht scherm: het sprongbudget voor wegen');
+  const { isCoveredLoading } = await import('../game/js/scene3d.js').catch(() => ({}));
+  if (isCoveredLoading) {
+    ok(isCoveredLoading({ loadHolds: { laadscherm: true } }) && isCoveredLoading({ bootWarming: true }), 'laadscherm en opstartscherm tellen als dicht');
+    ok(!isCoveredLoading({ loadHolds: { tuning: true } }) && !isCoveredLoading({}) && !isCoveredLoading(null), 'de werkplaats en het gewone spel niet');
+  } else {
+    ok(/isCoveredLoading = \(world\) => !!\(world && \(\(world\.loadHolds && world\.loadHolds\.laadscherm\) \|\| world\.bootWarming\)\)/.test(src), 'laadscherm en opstartscherm tellen als dicht (bron)');
+  }
+  const mainSrc = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
+  ok(/world\.bootWarming = true;/.test(mainSrc) && /world\.bootWarming = false;/.test(mainSrc), 'de opwarmfase zet het opstartscherm aan en uit');
+}
 console.log(`${n - fails}/${n} roadbudget`);
 process.exit(fails ? 1 : 0);

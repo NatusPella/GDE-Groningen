@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds GDE Groningen for macOS + Windows and publishes it as a GitHub release.
+# Builds GDE Groningen for macOS + Windows (installer, zip and portable; ADR 0061) and publishes it as a GitHub release.
 #
 #   npm run release -- patch    0.3.1 -> 0.3.2   bug fixes only
 #   npm run release -- minor    0.3.1 -> 0.4.0   new features
@@ -120,13 +120,17 @@ else
 fi
 npx electron-builder --win --x64
 DMG="dist/GDE-Groningen-$VERSION-mac.dmg"
+# Windows (ADR 0061): installer en zip pakken maar één keer uit; de portable pakt bij elke start 575 MB uit (#1459) en blijft voor wie geen installatie wil
+SETUP="dist/GDE-Groningen-$VERSION-windows-setup.exe"
+WINZIP="dist/GDE-Groningen-$VERSION-windows.zip"
 EXE="dist/GDE-Groningen-$VERSION-windows-portable.exe"
+for f in "$SETUP" "$WINZIP" "$EXE"; do
+  [ -s "$f" ] || { echo "Build output missing: $f"; exit 1; }
+done
+UPLOADS="$SETUP $WINZIP $EXE"
 if [ -n "$MAC" ]; then
-  [ -f "$DMG" ] && [ -f "$EXE" ] || { echo "Build output missing"; exit 1; }
-  UPLOADS="$DMG $EXE"
-else
-  [ -f "$EXE" ] || { echo "Build output missing"; exit 1; }
-  UPLOADS="$EXE"
+  [ -f "$DMG" ] || { echo "Build output missing: $DMG"; exit 1; }
+  UPLOADS="$DMG $UPLOADS"
 fi
 
 if [ -n "$LINUX" ]; then
@@ -202,10 +206,18 @@ $CHANGES
 > waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten
 > zien hoe je hem toch opent.
 
-**Windows:** download \`GDE-Groningen-$VERSION-windows-portable.exe\` en dubbelklik. Geen installatie nodig.
+**Windows** (64-bit), kies er één:
+- **Installer (aanbevolen):** \`GDE-Groningen-$VERSION-windows-setup.exe\`. Dubbelklik: hij installeert het spel alleen voor jou
+  (geen beheerdersrechten nodig), zet een snelkoppeling op het bureaublad en in Start en start het spel. Verwijderen kan via
+  Instellingen > Apps; je saves blijven dan staan.
+- **Zip, zonder installatie:** \`GDE-Groningen-$VERSION-windows.zip\`. Rechtsklik > **Alles uitpakken**, open de map en start
+  \`GDE Groningen.exe\`.
+- **Portable:** \`GDE-Groningen-$VERSION-windows-portable.exe\`. Eén bestand, maar dat pakt zich bij elke start opnieuw uit:
+  het starten duurt daardoor minuten. Neem liever de installer of de zip.
+
 Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.
 
-De sha256 van de Windows-build en van \`gde-world.tgz\` staat in \`SHA256SUMS.txt\`; controleer met
+De sha256 van de Windows-builds en van \`gde-world.tgz\` staat in \`SHA256SUMS.txt\`; controleer met
 \`sha256sum -c SHA256SUMS.txt\` (macOS: \`shasum -a 256 -c\`). De builds voor macOS, Linux en Android
 worden door Actions gemaakt en staan niet in dat bestand.
 

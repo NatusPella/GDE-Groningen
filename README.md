@@ -160,7 +160,8 @@ Pak de nieuwste pre-release bij de [releases](../../releases/latest). De builds 
 ondertekend, dus je systeem waarschuwt de eerste keer; wat je dan doet staat op de
 [spelersgids](docs/SPELERSGIDS.md).
 
-- **Windows** — `GDE-Groningen-<versie>-windows-portable.exe`, geen installatie nodig.
+- **Windows** — `GDE-Groningen-<versie>-windows-setup.exe` (installer, aanbevolen), `…-windows.zip` (uitpakken en
+  `GDE Groningen.exe` starten) of `…-windows-portable.exe` (één bestand, maar elke start pakt hij zich opnieuw uit en dat duurt minuten).
 - **macOS** — `GDE-Groningen-<versie>-mac.dmg` voor Apple Silicon en Intel.
 - **Linux en Steam Deck** — `GDE-Groningen-<versie>-linux.AppImage` of `.tar.gz`.
 - **Android** — `GDE-Groningen-<versie>-android-debug.apk` (debug, om te proberen).

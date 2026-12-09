@@ -1,6 +1,7 @@
 // Zacht herstel na een verloren WebGL-context: toestand, tellers, sluier en
 // kijkafstandsramp (game/js/gpuherstel.js) en de proces-regels van de desktopschil.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const store = new Map();
@@ -36,6 +37,9 @@ G.noteRestored(s, 2000);
 assert.equal(s.restored, 1);
 assert.equal(s.phase, 'recovering');
 assert.equal(s.lastRebuildAt, 2000);
+// de wereld staat snel weer (drie keer op rij klaar binnen HOLD_MS): dan de oude timing
+for (const t of [100, 200, 300]) G.noteWorldCheck(s, 2000 + t, true);
+assert.equal(s.readyAt, 2300);
 assert.equal(G.veilAt(s, 2000 + G.HOLD_MS), 1);
 assert.ok(G.veilAt(s, 2000 + G.HOLD_MS + G.FADE_OUT_MS / 2) > 0 && G.veilAt(s, 2000 + G.HOLD_MS + G.FADE_OUT_MS / 2) < 1);
 assert.equal(G.veilAt(s, 2000 + G.HOLD_MS + G.FADE_OUT_MS), 0);
@@ -57,6 +61,41 @@ assert.equal(s.lastRebuildAt, 2000);
 assert.equal(G.stepPhase(s, 2000 + G.RECOVER_MS - 1), 'recovering');
 assert.equal(G.stepPhase(s, 2000 + G.RECOVER_MS), 'ok');
 assert.equal(G.veilAt(s, 2000 + G.RECOVER_MS + 5), 0);
+
+// #1032 (S9): de sluier blijft dekkend tot de wereld weer staat, niet een vaste HOLD_MS
+{
+  const w = G.createGpuState();
+  G.noteLost(w, 0, 'x');
+  G.noteRestored(w, 1000);
+  assert.equal(G.veilAt(w, 1000 + G.HOLD_MS + G.FADE_OUT_MS), 1, 'zonder klaar-melding blijft de sluier dicht (eerst: al weg, met een lege wereld eronder)');
+  G.noteWorldCheck(w, 2000, true); G.noteWorldCheck(w, 2250, true); G.noteWorldCheck(w, 2500, false);
+  assert.equal(w.readyAt, 0, 'een nee zet de reeks terug');
+  for (const t of [2750, 3000, 3250]) G.noteWorldCheck(w, t, true);
+  assert.equal(w.readyAt, 3250);
+  assert.equal(G.veilAt(w, 3250), 1);
+  assert.ok(G.veilAt(w, 3250 + G.FADE_OUT_MS / 2) > 0 && G.veilAt(w, 3250 + G.FADE_OUT_MS / 2) < 1, 'vervaagt pas daarna');
+  assert.equal(G.veilAt(w, 3250 + G.FADE_OUT_MS), 0);
+  assert.match(G.veilText(w, 3000), /bouwt zich weer op/);
+  G.noteWorldCheck(w, 9000, false);
+  assert.equal(w.readyAt, 3250, 'na klaar verandert een latere meting niets');
+  // de wereld komt nooit: na WORLD_WAIT_MS toch weg, en de fase wordt pas ok als de sluier weg is
+  const n = G.createGpuState();
+  G.noteLost(n, 0, 'x');
+  G.noteRestored(n, 1000);
+  assert.equal(G.veilAt(n, 1000 + G.WORLD_WAIT_MS), 1);
+  assert.ok(G.veilAt(n, 1000 + G.WORLD_WAIT_MS + 10) < 1);
+  assert.equal(G.veilAt(n, 1000 + G.WORLD_WAIT_MS + G.FADE_OUT_MS), 0);
+  assert.equal(G.stepPhase(n, 1000 + G.RECOVER_MS), 'recovering', 'de sluier is nog dicht: nog geen ok');
+  assert.equal(G.stepPhase(n, 1000 + G.WORLD_WAIT_MS + G.FADE_OUT_MS), 'ok');
+  // een nieuw herstel begint opnieuw te wachten
+  G.noteLost(w, 20000, 'y');
+  G.noteRestored(w, 21000);
+  assert.equal(w.readyAt, 0);
+  assert.equal(G.veilAt(w, 21000 + G.HOLD_MS + G.FADE_OUT_MS), 1);
+  // de bedrading: scene3d geeft een ready-haak mee die op frames, shaders en de buurt kijkt
+  const src = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
+  assert.ok(/ready: \(\) => \{[^\n]*readyCounts\(lastUpdateWorld\)[^\n]*rc\.gpu === 0/.test(src), 'scene3d: hooks.ready');
+}
 
 // tweede verlies na herstel telt door; een nieuw verlies midden in het herstel ook
 G.noteLost(s, 20000, 'nogmaals');

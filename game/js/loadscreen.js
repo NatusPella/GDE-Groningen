@@ -146,9 +146,10 @@ export function startLoadScreen(world, opts = {}) {
     let binnen = 0;
     try { binnen = hl ? hl.tick(Math.max(0, Math.min(0.25, (now - lastT) / 1000))) : 0; } catch (e) { binnen = 0; if (!tickGemeld) { tickGemeld = true; console.warn('loadscreen: homeLaad.tick gooide, het scherm wacht er niet op', e); } } // review 22-11: een gooiende tick houdt de laadpauze niet vast
     // #1354: het scherm wacht ook op shaders en texturen, het verre LOD en de bevolking rond de plek (tileready.js), met de bestaande maximumtijd
-    let extra = 0;
-    try { const rc = readyCounts(world); extra = rc.gpu + rc.lod + rc.population; } catch (e) { extra = 0; if (!readyGemeld) { readyGemeld = true; console.warn('loadscreen: readyCounts gooide, het scherm wacht er niet op', e); } }
-    prog = stepProgress(prog, loadPending(st, tiles, prewarmPending(), binnen, extra), (now - t0) / 1000, kind);
+    // S9: ook de tegels rond de plek (rc.data); near houdt het scherm na MAX_S vast zolang de buurt mist (tot MAX_HARD_S)
+    let extra = 0, near = 0;
+    try { const rc = readyCounts(world); extra = rc.data + rc.gpu + rc.lod + rc.population; near = rc.near || 0; } catch (e) { extra = 0; if (!readyGemeld) { readyGemeld = true; console.warn('loadscreen: readyCounts gooide, het scherm wacht er niet op', e); } }
+    prog = stepProgress(prog, loadPending(st, tiles, prewarmPending(), binnen, extra), (now - t0) / 1000, kind, near);
     // één doorlopende balk: zacht naar het doel, nooit terug, nooit voorbij 100 % voor het klaar is
     shownBar = prog.done ? 1 : easeBar(shownBar, prog.bar, now - lastT);
     lastT = now;

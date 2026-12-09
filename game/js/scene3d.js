@@ -50,7 +50,7 @@ import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
-import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep } from './cammath.js';
+import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep, camInsideFigure } from './cammath.js';
 // De publieke naam blijft in scene3d.js staan voor bestaande lezers.
 export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
@@ -193,7 +193,7 @@ import { initVeldLaag, updateVeldLaag } from './soccerfield3d.js';
 import { initHorecaZaken, updateHorecaZaken } from './eatery3d.js';
 import { updateCountryside, countrysideQueued } from './countryside.js';
 import { createTextureWarm } from './texturewarm.js'; // #1354: texturen vooraf naar de GPU, binnen een tijdbudget
-import { collectReady } from './readysensors.js';
+import { collectReady, NEAR_R } from './readysensors.js';
 import { leadFor, modeOf } from './tileready.js'; // #1354: wat staat er per niveau van tegel-klaar nog open (tileready.js)
 import { programsPending } from './programwarm.js';
 import { queueNear } from './benchsettle.js';
@@ -946,7 +946,13 @@ export function init3D(map) {
   renderer = new THREE.WebGLRenderer({ canvas: canvas3, antialias: getSettings().quality === 'laag', powerPreference: 'high-performance' });
   wantRatio = Math.min(2, window.devicePixelRatio || 1);
   renderer.setPixelRatio(wantRatio);
-  watchContext(canvas3, 'spel', { reset: () => { envUpdater && envUpdater.invalidate(); renderer.shadowMap.needsUpdate = true; }, ramp: refreshRenderScale }); // gpuherstel.js
+  // ready (#1032): de sluier blijft dekkend tot er weer frames getekend zijn en de shaders, texturen en de buurt opnieuw op de GPU staan
+  let restoredFrame = -1;
+  watchContext(canvas3, 'spel', {
+    reset: () => { envUpdater && envUpdater.invalidate(); renderer.shadowMap.needsUpdate = true; restoredFrame = canvasFrames; },
+    ramp: refreshRenderScale,
+    ready: () => { if (restoredFrame < 0 || canvasFrames - restoredFrame < 10) return false; const rc = readyCounts(lastUpdateWorld); return rc.gpu === 0 && (rc.near || 0) === 0; },
+  }); // gpuherstel.js
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -1863,14 +1869,16 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // reikt tot het dichtstbijzijnde gebouw dat nog mist, ook als de
   // vooruit-volgorde een verderop gelegen gebouw eerder bouwde (#247).
   buildingDetailR = DRAW_DIST;
-  let missingCount = 0;
+  let missingCount = 0, nearCount = 0;
   const still = _bStill; still.length = 0;
   for (const m of missing) {
     if (buildingMeshes.has(m[1])) continue;
     missingCount++;
+    if (m[4] < NEAR_R) nearCount++;
     if (m[2]) still.push(m);
   }
   streamStat.b = missingCount;
+  streamStat.bNear = nearCount;
   // #1016: een gebouw dat op zijn bouwbudget of het linken van zijn shaders wacht, trekt de ring niet meer naar zijn afstand: de
   // eerste RING_KEEP_MAX wachtende gebouwen houden hun verre kopie (farlod.js uLodKeep) en de ring blijft op de tekenafstand. Pas
   // bij meer dan dat (een sprong) krimpt hij, tot het (K+1)e gebouw. De ring krimpt direct en groeit pas na een stille poos
@@ -2026,8 +2034,13 @@ let streamBoostUntil = 0;
 // 24-11: onder het zwart van een wachtpoort (world.cineJumpLoading: cutscenesprong, de benchmark tussen twee shots) wordt niet getekend; gebouwen
 // en wegen mogen dan het dubbele (wegen: viervoudige) budget en aantal vragen, zodat de poort niet op 'detail' of 'wegen' volloopt
 let jumpLoading = false;
+// S9 (#1354): het beeld is bedekt (het laadscherm van een sprong of het opstartscherm): wegen mogen dan met het sprongbudget en zonder de
+// rust tussen twee zware wegen bouwen. In Ommeland-dorpen zijn bijna alle wegen zwaar (geen kant-en-klare vlakken) en kwam er
+// hooguit één per 0,25 tot 2,5 s: in Delfzijl stonden er na 30 s nog 106 open. Achter een dicht scherm ziet niemand de hapering.
+let coveredLoading = false;
+export const isCoveredLoading = (world) => !!(world && ((world.loadHolds && world.loadHolds.laadscherm) || world.bootWarming));
 // what still waits to be built round the player (the load screen's progress)
-const streamStat = { b: 0, r: 0 };
+const streamStat = { b: 0, r: 0, bNear: 0, rNear: 0 }; // bNear/rNear: wat daarvan binnen NEAR_R van het focus ligt (S9: de laadpoort wacht daarop)
 export const scenePace = () => pace; // het bouwtempo van de stand (lodpace.js), voor de planner in main.js
 export function streamPending() { return { buildings: streamStat.b, roads: streamStat.r, ahead: performance.now() < streamBoostUntil }; }
 let streamLastX = null, streamLastY = 0;
@@ -2424,9 +2437,10 @@ function syncRoads(world, px, py) {
   if (missing.length) {
     missing.sort((a, b) => a[0] - b[0]);
     const t0 = performance.now();
-    const boosted = jumpLoading || t0 < streamBoostUntil;
-    const deadline = t0 + plan.grant('road', (jumpLoading ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
-    const cap = jumpLoading ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
+    const rush = jumpLoading || coveredLoading;
+    const boosted = rush || t0 < streamBoostUntil;
+    const deadline = t0 + plan.grant('road', (rush ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
+    const cap = rush ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
     let built = 0, waiting = false, deferred = false;
     for (const [, r, , near] of missing) {
       // surfaces still coming from the geometry worker: the far LOD covers
@@ -2440,7 +2454,7 @@ function syncRoads(world, px, py) {
       // één weg mag altijd. Een heavy weg (surfaces ontbreken of civiele werken hier) kost honderden ms: alleen op een verder
       // leeg frame, en met rust tussen twee heavy beurten (roadHeavyGate, roadbudget.js); anders schuift hij door (heavyDeferred).
       const heavy = !r._geoRoad || (r.z && r._geoStruct === undefined);
-      if (heavy && !roadHeavyGate.allowed(built, streamStat.r, performance.now())) { roadSyncStats.heavyDeferred++; deferred = true; continue; }
+      if (heavy && !coveredLoading && !roadHeavyGate.allowed(built, streamStat.r, performance.now())) { roadSyncStats.heavyDeferred++; deferred = true; continue; }
       if (!roadBuildAllowed(built, performance.now(), deadline, cap)) { roadSyncStats.deadlineStops++; break; }
       if (heavy) roadSyncStats.heavyBuilt++;
       coldRoads.delete(r);
@@ -2462,10 +2476,11 @@ function syncRoads(world, px, py) {
     // hij reikt tot de dichtstbijzijnde weg die nog mist; met de
     // vooruit-volgorde is dat niet per se de weg waar de lus stopte (#247).
     roadDetailR = DRAW_DIST;
-    streamStat.r = 0;
+    streamStat.r = 0; streamStat.rNear = 0;
     for (const m of missing) {
       if (roadMeshes.has(m[1])) continue;
       streamStat.r++;
+      if (m[2] < NEAR_R) streamStat.rNear++;
       roadDetailR = Math.min(roadDetailR, m[2]);
     }
     roadDetailR = Math.max(24, roadDetailR);
@@ -2475,7 +2490,7 @@ function syncRoads(world, px, py) {
     roadSyncStats.lastMs = performance.now() - t0;
     plan.spend('road', roadSyncStats.lastMs);
   } else {
-    streamStat.r = 0;
+    streamStat.r = 0; streamStat.rNear = 0;
     roadDetailR = DRAW_DIST;
   }
   for (const [r, mesh] of roadMeshes) {
@@ -3016,13 +3031,16 @@ function syncSpeechBubbles(world) {
   }
 }
 
+let lastUpdateWorld = null; // de wereld van het laatste beeld (de herstelsluier van gpuherstel.js vraagt daarvan readyCounts)
 export function update3D(dt, world) {
+  lastUpdateWorld = world;
   drainCompileQueue(); // perf-r3: de teller nieuwe programma's per beeld terug en een deel van de compilewachtrij
   stepTextureWarm(); // #1354: texturen van nieuwe gebouwen en batches vooraf uploaden, binnen een budget
   resetModularGeoBudget(); // perf-r3: het bouwbudget voor LOD-wissels van modulaire mensen
   // animations freeze with gameplay (pause, cutscenes); the camera keeps using dt
   const animDt = world.paused ? 0 : dt;
   jumpLoading = !!world.cineJumpLoading && !perfOff('poortbudget');
+  coveredLoading = isCoveredLoading(world) && !perfOff('poortbudget');
   {
     const pl = hoofdspeler(world), boat = !!(pl && pl.inVehicle && pl.inVehicle.isBoat);
     const ground = world.map && world.map.groundHeightAt ? world.map.groundHeightAt(cam.position.x, cam.position.z, cam.position.y) : 0;
@@ -3895,6 +3913,11 @@ export function update3D(dt, world) {
   }
   applyCameraOverride(dt, world, lookX, lookY, lookZ);
   updateCameraNear(dt, world, camVeh, firstPersonView);
+  // S9: de lens in de metgezel (Delfzijl: in Tessa's hoofd): verberg haar zolang de camera in haar staat (cammath.js camInsideFigure)
+  {
+    const c = world.coop && world.coop.remote ? null : world.companion;
+    if (c && companionMesh && companionMesh.visible && !c.inVehicle && camInsideFigure(cam.position.x, cam.position.y, cam.position.z, c.x, (c.gz || 0) + (c.z || 0), c.y)) companionMesh.visible = false;
+  }
 
   probe.mark('3d:camera');
   updateSunAndSky(focus, dt, world);
@@ -4024,6 +4047,10 @@ export function readyCounts(world) {
     peopleMissing: () => { let n = 0; if (hasFocus && lastPedRange > 0) for (const p of world.pedestrians || []) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },
     vehiclesMissing: () => { let n = 0; if (hasFocus) for (const v of world.vehicles || []) if (!vehicleMeshes.has(v.id) && Math.hypot(v.x - fx, v.y - fy) < Math.min(DRAW_DIST, READY_POP_R * 1.7)) n++; return n; },
     parkedPending,
+    // S9: de grond, de wegen en de gebouwen binnen NEAR_R (de laadpoort laat de speler pas los als die staan)
+    groundNear: () => (hasFocus && m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, NEAR_R)).length : 0)
+      + (hasFocus && m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, NEAR_R) : 0),
+    buildingsNear: () => streamStat.bNear, roadsNear: () => streamStat.rNear,
   });
 }
 function precompile(obj) { compileDosed(obj); }

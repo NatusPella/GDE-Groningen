@@ -1,9 +1,9 @@
 // Na een release (desktop/release.sh, met --world) de bouwwerk in GitHub Actions starten:
-// Windows-exe, macOS-dmg, Linux (AppImage + tar.gz) en Android-debug-APK, wachten tot ze klaar zijn en de
+// Windows (installer, zip en portable), macOS-dmg, Linux (AppImage + tar.gz) en Android-debug-APK, wachten tot ze klaar zijn en de
 // releasenotities bijwerken met wat er is bijgekomen en hoe je het installeert.
 //
 //   node scripts/release_builds.mjs                 tag = v<versie in desktop/package.json>; start windows, mac, linux en android,
-//                                                   behalve wat als bijlage al op de release staat (lokale exe, eerdere dmg)
+//                                                   behalve wat als bijlage al op de release staat (lokale Windows-installer, eerdere dmg)
 //   node scripts/release_builds.mjs v0.38.1         een bestaande release
 //   node scripts/release_builds.mjs --only linux,android   alleen deze (windows|mac|linux|android), ook als de bijlage er al staat
 //   node scripts/release_builds.mjs --arm64         ook de ARM64-varianten van Windows en Linux (standaard uit, niet getest
@@ -30,7 +30,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const BUILDS = {
-  windows: { workflow: 'windows-release.yml', label: 'Windows-exe', runner: 'Windows', factor: 2, arm: true, asset: (v) => `GDE-Groningen-${v}-windows-portable.exe` },
+  // Windows (ADR 0061): installer, zip en portable in één run; de installer telt als 'staat er al'
+  windows: { workflow: 'windows-release.yml', label: 'Windows (installer, zip, portable)', runner: 'Windows', factor: 2, arm: true, asset: (v) => `GDE-Groningen-${v}-windows-setup.exe` },
   mac: { workflow: 'mac-release.yml', label: 'macOS-dmg', runner: 'macOS', factor: 10, asset: (v) => `GDE-Groningen-${v}-mac.dmg` },
   linux: { workflow: 'linux-release.yml', label: 'Linux', runner: 'Linux', factor: 1, arm: true, asset: (v) => `GDE-Groningen-${v}-linux.AppImage` },
   android: { workflow: 'android-release.yml', label: 'Android-APK', runner: 'Linux', factor: 1, asset: (v) => `GDE-Groningen-${v}-android-debug.apk` },
@@ -112,6 +113,7 @@ function findGh() {
 export function expectedAssets(key, version, arm64 = false) {
   const out = [BUILDS[key].asset(version)];
   if (key === 'linux') out.push(`GDE-Groningen-${version}-linux.tar.gz`);
+  if (key === 'windows') out.push(`GDE-Groningen-${version}-windows.zip`, `GDE-Groningen-${version}-windows-portable.exe`);
   if (arm64 && key === 'windows') out.push(`GDE-Groningen-${version}-windows-arm64-portable.exe`);
   if (arm64 && key === 'linux') out.push(`GDE-Groningen-${version}-linux-arm64.AppImage`, `GDE-Groningen-${version}-linux-arm64.tar.gz`);
   return out;
