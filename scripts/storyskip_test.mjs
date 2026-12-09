@@ -95,6 +95,18 @@ ok(/Vastgelopen\? Sla deze missie over/.test(menu), 'Overzicht heeft Vastgelopen
   ok(/const show = rt\.skipUntil > world\.time[^\n]*!playerBusy\(world, ACTIVITY_BUSY\)\.busy/.test(st), 'de overslagknop staat niet over een lopende activiteit');
   ok(st.includes("k === 0 && stall.t >= REMIND_SKIP_STALL_S) rt.skipUntil"), 'de herinnering toont de overslagknop alleen bij stilstand met invoer, niet voor wie onderweg is');
 }
+// #1475: stapbetaling en overslaggeld volgen de inkomensfactor van de stand, net als een missiebeloning (difficulty.js scaleIncome)
+{
+  const st = read('game/js/story.js');
+  ok(st.includes('const stepEuro = scaleIncome(stepPay(step))'), 'een betaalde verhaalactiviteit schaalt met de inkomensfactor');
+  const skips = st.split('scaleIncome(skipPay(').length - 1;
+  ok(skips === 2 && st.split('skipPay((def').length - 1 === 2, 'overslaggeld schaalt in het plan en bij de uitbetaling gelijk', skips);
+  const D = await import('../game/js/difficulty.js');
+  D.setActiveDifficulty({ level: 'ontspannen' });
+  ok(D.scaleIncome(skipPay(550)) === 316, 'ontspannen: overslaggeld is een zesde meer (275 wordt 316)', D.scaleIncome(skipPay(550)));
+  D.setActiveDifficulty({ level: 'standaard' });
+  ok(D.scaleIncome(skipPay(550)) === 275, 'standaard: overslaggeld blijft de helft');
+}
 const host = coopStoryHost();
 ok(host.ok, 'Samen spelen: een gast schrijft alleen in zijn eigen verhaalstand', host.info);
 
