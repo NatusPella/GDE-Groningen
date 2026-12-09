@@ -35,7 +35,9 @@ async function probe(label, fire, wait = 900) {
 }
 const ev = (e) => w.audioEvents.push({ x: p.x + 3, y: p.y, ...e });
 const only = cfg.only || [];
-if (cfg.list && cfg.list.length) {
+// een lege --list geeft [] (truthy): alleen een gevulde lijst is de herhaalmodus
+const herhaalModus = !!(cfg.list && cfg.list.length);
+if (herhaalModus) {
   // opnieuw, los: elk effect na 3 s rust, twee keer, met een lang venster (een eerdere klank of afkoeltijd kan een effect smoren)
   result.herhaal = {};
   for (const name of cfg.list) {
@@ -52,7 +54,7 @@ if (cfg.list && cfg.list.length) {
     result.herhaal[name] = res;
   }
 }
-if (!cfg.list && (!only.length || only.includes('fx'))) {
+if (!herhaalModus && (!only.length || only.includes('fx'))) {
   for (const name of Object.keys(fxb.FX_INFO)) {
     if (name.startsWith('ui_')) { result.ui[name] = await probe(name, () => uim.uiFx(name), 700); if (result.ui[name].stil) result.stil.push('ui:' + name); continue; }
     result.fx[name] = await probe(name, () => ev({ kind: 'fx', name }));
@@ -60,14 +62,14 @@ if (!cfg.list && (!only.length || only.includes('fx'))) {
   }
 }
 const lus = /loop|lus|regen|wind_|zomer_|stad_|kermis|motor|vliegtuig|heli_|boot_|band_|donder|golfjes|menigte|kikkers|ruimte_|alarm_loeit|stationair|rol_/;
-if (!cfg.list && (!only.length || only.includes('sample'))) {
+if (!herhaalModus && (!only.length || only.includes('sample'))) {
   for (const key of Object.keys(smp.SAMPLE_INFO)) {
     if (lus.test(key) || /^stap_/.test(key)) continue;
     result.sample[key] = await probe(key, () => ev({ kind: 'sample', key }), 1100);
     if (result.sample[key].stil) result.stil.push('sample:' + key);
   }
 }
-if (!cfg.list && (!only.length || only.includes('events'))) {
+if (!herhaalModus && (!only.length || only.includes('events'))) {
   const lijst = [
     ['door_open_hout', { kind: 'door_open', wood: true }], ['door_open_auto', { kind: 'door_open', auto: true }], ['door_open', { kind: 'door_open' }],
     ['door_close', { kind: 'door_close' }], ['notify', { kind: 'notify' }], ['prestatie', { kind: 'prestatie' }], ['achievement', { kind: 'achievement' }],
