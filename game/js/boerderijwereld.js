@@ -52,7 +52,7 @@ const AFNEMER_PLEK = { aardappelen: [53.2388, 6.5106], bieten: [53.2301, 6.4923]
 
 const nieuweStaat = () => ({
   erven: new Map(), erfMeshes: new Map(), voertuigen: new Map(), werktuigen: new Map(), rigs: new Map(), pose: new Map(), velden: new Map(),
-  werk: null, huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), draaiT: 0, last: 0,
+  werk: null, huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), 
 });
 let S = nieuweStaat();
 
@@ -353,7 +353,7 @@ function doeKoppel(w, c) {
   const r = WT.koppel(c.rig, recFrom(bd, c.trekker.farm), recFrom(bd, c.imp.uid), bezetUids());
   if (!r.ok) { zeg(w, 'koppel', r.reden, 2, 3.5); return false; }
   const d = WT.WERKTUIG[c.imp.type];
-  const hint = d.vervoer ? 'Laad de oogst bij je erf met {E}.' : [d.hef ? `${TOETS.hef} = hef` : null, d.pto ? `${TOETS.pto} = aftakas` : null].filter(Boolean).join(', ');
+  const hint = d.vervoer ? 'Laad de oogst bij je erf met {E}' : [d.hef ? `${TOETS.hef} = hef` : null, d.pto ? `${TOETS.pto} = aftakas` : null].filter(Boolean).join(', ');
   sfxEvent(w, 'gate_latch', c.imp.x, c.imp.y);   // SFX ronde 6: de koppeling klikt vast
   bericht(w, `${r.naam} gekoppeld.${hint ? ' ' + hint + '.' : ''}`, 5);
   return true;
@@ -723,7 +723,7 @@ function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
   const mag = B.magTaak(b, taak, Infinity, { vrij: true });          // het geld voor het materiaal gaat bij het begin van het werk (neemTaak)
   const past = WT.pastBij(set, taak, b.veld.gewas);
   if (!mag.ok) {
-    const reden = taak === 'oogsten' && b.schuur.kg > 0 ? 'Eerst de schuur leeg: laad de oogst op de aanhanger bij je erf, of laat de loonwerker afleveren (menu: Boerderij > Perceel).' : mag.reden;
+    const reden = taak === 'oogsten' && b.schuur.kg > 0 ? 'Eerst de schuur leeg: laad de oogst op de aanhanger bij je erf, of laat de loonwerker afleveren (menu: Boerderij > Perceel).' : mag.reden === 'Dat kan nu niet.' ? nietNuTekst(b, taak) : mag.reden;
     if (werkt && speed >= 1) zeg(w, 'mag-' + taak, reden, 7);
     S.werk = S.werk && S.werk.taak === taak ? null : S.werk;
     return;
@@ -770,6 +770,13 @@ function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
   }
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// Op het veld met een werktuig dat hier nu niets te doen heeft: zeg wat wel de volgende stap is, in plaats van een kale weigering (beeldrun 09-12).
+const VOLGEND_WERKTUIG = { ploegen: 'de ploeg', cultiveren: 'de cultivator', zaaien: 'de zaaimachine', bemesten: 'de mestwaaier', spuiten: 'de spuit', oogsten: 'de maaidorser (gras: de maaier)', afleveren: 'de aanhanger' };
+export function nietNuTekst(b, taak) {
+  const o = B.opties(b, { vrij: true }).map((x) => x.taak).filter((t) => t !== taak);
+  const klaar = `${cap(NAAM[taak] || taak)} kan hier nu niet.`;
+  return o.length ? `${klaar} Volgende stap: ${NAAM[o[0]] || o[0]}, met ${VOLGEND_WERKTUIG[o[0]] || 'een ander werktuig'}.` : `${klaar} Het gewas groeit: kom terug als het oogstklaar is.`;
+}
 
 // Op het veld, het werk nog niet begonnen: zeg wat er ontbreekt (een keer per zoveel seconden).
 function zegUitleg(w, set, rig, speed) {
@@ -855,10 +862,11 @@ function rijdt(dt, w, v, m, rig, imp) {
   const basis = MACHINE_MODELLEN[PC.MACHINE_CATALOGUS[m.type].type === 'trekker' ? m.type : PC.MACHINE_CATALOGUS[m.type].type];
   const wens = M.kanStarten(m).ok ? Math.max(0.6, top) : 0.6;
   if (basis && Math.abs(v.model.maxSpeed - wens) > 0.05) v.model = { ...v.model, maxSpeed: wens };
-  S.draaiT += dt;
-  if (S.draaiT >= 0.5) {
-    const uren = S.draaiT * UREN_PER_S;
-    S.draaiT = 0;
+  // per machine: rijden de host en een gast tegelijk, dan telt de klok niet dubbel en verbruikt elke machine zijn eigen diesel
+  v._draaiT = (v._draaiT || 0) + dt;
+  if (v._draaiT >= 0.5) {
+    const uren = v._draaiT * UREN_PER_S;
+    v._draaiT = 0;
     const belasting = speed > 0.4 ? (werkend ? 2 : 1) : rig.pto ? 1 : 0;
     const vorigPct = M.brandstofPct(m);
     const r = draaiMachine(v.farm, uren, belasting);
@@ -874,17 +882,21 @@ function lading(dt, w, v, rig, m) {
   const l = rig.lading;
   if (!l || !(l.kg > 0)) return;
   const speed = Math.abs(v.speed);
-  const prev = S.last;
+  const prev = Number.isFinite(v._ladingV) ? v._ladingV : speed;   // per machine: twee aanhangers tegelijk remmen elkaar niet
   const decel = Math.max(0, (prev - speed) / dt);
-  S.last = speed;
+  v._ladingV = speed;
   const mors = WT.rijdMetLading(rig, { decel, lat: 0, speed }, dt);
   if (mors) zeg(w, 'mors', 'Rustig: de oogst rolt van de aanhanger.', 3, 2.5);
 }
 
+// Laden kan bij elk erf van jou, niet alleen thuis: wie de hoeve kreeg, oogst bij Warffum en laadt daar (de thuis blijft De Zonnehoek bij Hoogkerk).
 function loadPlek(w, v) {
   const bd = getBedrijf();
-  const pos = S.erven.get(bd.thuis);
-  return pos && dist(v.x, v.y, pos.x, pos.y) < 45 ? pos : null;
+  for (const erfId of Object.keys(bd.erven)) {
+    const pos = S.erven.get(erfId);
+    if (pos && dist(v.x, v.y, pos.x, pos.y) < 45) return pos;
+  }
+  return null;
 }
 
 // --- toetsen -------------------------------------------------------------------------------------------------

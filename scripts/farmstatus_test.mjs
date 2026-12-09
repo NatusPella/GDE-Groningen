@@ -119,6 +119,8 @@ t('HUD-model: voortgang, snelheid in de band, diesel laag en wat nu', () => {
   assert.equal(H.hudModel({ ...stand, snelheid: 7 }).staat, 'te'); assert.match(H.hudModel({ ...stand, snelheid: 7 }).nu, /Gas terug/);
   assert.equal(H.hudModel({ ...stand, snelheid: 1 }).staat, 'lang');
   assert.match(H.hudModel({ ...stand, bezig: false, nodig: ['hef omlaag (T)'] }).nu, /Nog nodig: hef omlaag \(T\)/);
+  assert.match(H.hudModel({ ...stand, taak: null, band: null, bezig: false, nodig: [], lading: null, laadMax: 8000 }).nu, /Lege aanhanger/, 'een lege aanhanger vraagt niet om een werktuig');
+  assert.match(H.hudModel({ ...stand, taak: null, band: null, bezig: false, nodig: [], lading: null, laadMax: 0 }).nu, /Koppel een werktuig/);
   assert.equal(H.hudModel(null), null);
   assert.equal(H.hudModel({ taak: null, lading: { kg: 3200 }, snelheid: 3, band: null, diesel: 0.8, nodig: [] }).lading, 'Lading 3.200 kg');
 });

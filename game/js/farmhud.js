@@ -56,7 +56,7 @@ export function hudModel(s) {
   if (s.nodig && s.nodig.length) nu = `Nog nodig: ${s.nodig.join(' en ')}`;
   else if (s.taak && !s.bezig) nu = `Rij het veld op en begin: ${naam.toLowerCase()}${s.bonus ? ' · ' + s.bonus : ''}`;
   else if (s.taak) nu = staat === 'te' ? 'Gas terug: te hard werkt slordig' : staat === 'lang' ? 'Iets sneller: te langzaam werkt niet' : 'Goed bezig: blijf in de rij';
-  else nu = s.lading ? 'Rij rustig naar de afnemer' : 'Koppel een werktuig met {E}';
+  else nu = s.lading ? 'Rij rustig naar de afnemer' : s.laadMax > 0 ? 'Lege aanhanger: laad de oogst bij je erf met {E}' : 'Koppel een werktuig met {E}';
   return {
     taak: naam, taakId: s.taak, veld: s.veld, voortgang: Math.round((s.voortgang || 0) * 100), bezig: !!s.bezig,
     dieselPct: Math.round((s.diesel || 0) * 100), dieselLaag: (s.diesel || 0) <= 0.15,

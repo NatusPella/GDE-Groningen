@@ -371,5 +371,37 @@ await t('een akker die op water bleek te liggen krijgt een andere plek zolang hi
   assert.equal(WW._herkeurVeld({ map: dwars }, id, B.veldPositie(b, id)), false); assert.ok(B.veldPositie(b, id), 'bewerkt: de plek blijft');
 });
 
+await t('laden kan bij elk eigen erf: met de hoeve ook bij Warffum, al blijft thuis De Zonnehoek', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30;
+  const trekUid = koopCat('trekker-klein'), kar = koopCat('aanhanger');
+  tik(1);
+  const v = w.vehicles.find((x) => x.farm === trekUid);
+  stapIn(v);
+  const i = impPos(kar); v.angle = Math.PI; v.x = i.x - 3.55 - 0.5; v.y = i.y; v.speed = 0; w.player.x = v.x; w.player.y = v.y; tik(0.6);
+  druk('e'); assert.equal(WW._staat().rigs.get(trekUid).werktuig, kar);
+  assert.ok(Live.schenkHoeve().ok);
+  assert.equal(bd().thuis, PC.START_ERF, 'de schenking verandert thuis niet');
+  const he = PC.erfDef(PC.SCHENK_ERF); const [hx, hy] = wgsToWorld(he.lat, he.lon);
+  v.x = hx; v.y = hy + 20; v.speed = 0; w.player.x = v.x; w.player.y = v.y; tik(1);
+  const b = Live.getBoerderij(); b.schuur = { gewas: 'aardappelen', kg: 900, kwaliteit: 1, veld: 'zeldenrust-akker' };
+  tik(0.6);
+  assert.equal((WW.boerderijPrompt(w) || {}).label, 'Aanhanger laden');
+  druk('e');
+  assert.equal(WW._staat().rigs.get(trekUid).lading.kg, 900);
+  stapUit(v);
+});
+
+await t('na het werk zegt het veld wat de volgende stap is, geen kale weigering; de koppelhint van de aanhanger eindigt met één punt', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  const b = Live.getBoerderij();
+  B.rondTaakAf(b, 'ploegen', 1, { vrij: true });
+  assert.equal(WW.nietNuTekst(b, 'ploegen'), 'Ploegen kan hier nu niet. Volgende stap: zaaien, met de zaaimachine.');
+  B.rondTaakAf(b, 'zaaien', 1, { vrij: true }); B.rondTaakAf(b, 'bemesten', 1, { vrij: true }); B.rondTaakAf(b, 'spuiten', 1, { vrij: true });
+  assert.match(WW.nietNuTekst(b, 'zaaien'), /groeit/);
+  assert.ok(!msgs.some((m) => /\.\.$/.test(m)), 'geen dubbele punt: ' + msgs.filter((m) => /\.\.$/.test(m)).join(' | '));
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);
