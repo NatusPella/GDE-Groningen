@@ -168,7 +168,7 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
 
 **Wel:** lopen, ook los van de groep (buiten 150 m krijg je een eigen interessegebied;
 B haalt je bij de groep), winkelen, eten, bijrijden (E), stuur doorgeven (Y), een vrij
-voertuig besturen (niet bus, trein, heli of vliegtuig), hengelen, boeren, wapen uit eigen
+voertuig besturen (ook een vrije heli of een vliegtuig, #525; niet bus of trein), de machines van de boerderij van de ander op diens akker (#415), hengelen, boeren, wapen uit eigen
 save, taxi/bezorgen/krant samen, vracht als bijrijder (E helpt laden en lossen), wedstrijd
 of opdracht aanvragen met E, passief/PvP, roepen.
 
@@ -179,7 +179,7 @@ niet falen.
 
 **Niet:** voertuigen, wapens of tuning voor de wereld kopen, gesprekken met
 personages, spuiten en gooien, minigames die een lichaam of voertuig in de wereld
-zetten, heli besturen, een filmpje voor iedereen overslaan (wel de eigen weergave),
+zetten, een heli of vliegtuig van wie het spel opende besturen, een filmpje voor iedereen overslaan (wel de eigen weergave),
 snelreizen via de kaart (het safehouse-anker wel), de tijd verzetten, cheats of
 testmenu, en de hostrol.
 
@@ -239,7 +239,7 @@ bij de gastheer en boot) staat in `coopbestuurflow_test`. Electron
    de opener (ADR 0007); een gast slaat zijn eigen weergave over.
 2. Opdrachtstand per groep gaat nog niet mee bij overdracht (#452); bloed in PvP:
    regel zegt mag, code niet.
-3. Gastenkant arena, chat/voice (#451) en dedicated servers (#450) staan open.
+3. Chat/voice (#451) en dedicated servers (#450) staan open; de gastenkant van de arena is er (#454, register `werkt` sinds 09-12).
 4. Niets met echte spelers op meerdere computers over internet bekeken.
 
 ## Communicatie: snelle zinnen en een doel delen (#1159, ADR 0047)
