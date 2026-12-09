@@ -363,6 +363,8 @@ const REKW_BOUW = {
   melkbus: (r) => buildChurnGroup(Math.max(1, Math.min(4, r.staat || 3))),
   schoolkind: (r) => buildSchoolKid(r.id),
   soeppan: () => buildSoupPot(),
+  // het dakbord van een taxi van de host (taxibord.js, S4b): gedeelde doos en kleur uit de rekwisietenvoorraad
+  taxibord() { const g = new THREE.Group(); rDoos(g, 0.55, 0.17, 0.28, 0xf2b705, 0, 0, 0, true); return g; },
 };
 const RIT_REKW = new Set(['balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan']); // bezitten (deels) eigen geometrie: releaseRideProp bij het weghalen
 let propRekwMat = null;
@@ -372,7 +374,7 @@ function propRekwisiet(id) {
   g.add(new THREE.Mesh(propGeometry(id), propRekwMat));
   return g;
 }
-const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', ...RIT_REKW]); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
+const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'taxibord', ...RIT_REKW]); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
 const rekw = new Map(); // soort|id -> { groep, soort }
 export function syncGastRekwisieten(world) {
   const scene = getScene(); if (!scene) return 0;
