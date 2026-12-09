@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achter het stuur (F3b)
 // Controller support through the Gamepad API (Xbox, PlayStation, Steam Deck;
 // anything in the browser's "standard" mapping). Polled once per animation
 // frame. Buttons become the keys the game already knows (controls.js
@@ -192,7 +193,7 @@ function context() {
   if (w.coopHold) return 'menu';
   // een vraag van Samen spelen: A is ja, B is nee (#151)
   if (coopVraag(w)) return 'coopvraag';
-  const v = hoofdspeler(w) && hoofdspeler(w).inVehicle;
+  const v = (hoofdspeler(w) && hoofdspeler(w).inVehicle) || gastStuurVoertuig(w);
   // een zeilboot (boattypes.js `zeil`) vaart met de skûtsje-indeling: Q en Z op de bumpers, D-pad omlaag hengelt
   // in een boot die stilligt (#151); een trekker op het erf heeft zijn eigen werktuigknoppen (#151)
   if (v) return v.isPlane ? 'plane' : v.isHeli ? 'heli' : w.noLookBack || (v.model && v.model.zeil) ? 'skutsje' : v.farm ? 'trekker' : v.gb && getSettings().shiftMode !== 'auto' ? 'vehicleManual' : v.isBus ? 'bus' : 'vehicle';

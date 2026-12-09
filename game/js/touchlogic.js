@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achter het stuur (F3b)
 // Touch controls, the pure part (touch.js has the DOM): detecting a touch
 // device, the virtual stick, camera swipes and which on-screen buttons a
 // situation gets. The buttons are the controller's slots (controls.js
@@ -376,7 +377,7 @@ export function touchContext(w, { started = true, menuOpen = false, shiftMode = 
   if (w.coopHold) return 'menu';
   // een vraag van Samen spelen: A is ja, B is nee (#151), precies zoals op het pad
   if (coopVraag(w)) return 'coopvraag';
-  const v = hoofdspeler(w) && hoofdspeler(w).inVehicle;
+  const v = (hoofdspeler(w) && hoofdspeler(w).inVehicle) || gastStuurVoertuig(w);
   // #502: dezelfde keuze als gamepad.js, in dezelfde volgorde. Het vliegtuig staat vóór de skûtsje-tak omdat
   // planeflight.js world.noLookBack zet (Q is in de kist het roer): zonder deze tak werd een vliegtuig als zeilboot
   // behandeld en miste de speler de daling (Ctrl/B). De bus staat er ook, want alleen PAD_MAPS.bus heeft de deuren

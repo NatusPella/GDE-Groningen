@@ -254,5 +254,6 @@ export function phoneVibration(name, k = 0.5, scale = 1) {
 // Speelt af met feature-detectie (iOS-Safari en desktop hebben geen vibrate); nooit een fout naar buiten.
 export function playPhoneVibration(pattern, nav = typeof navigator !== 'undefined' ? navigator : null) {
   if (!pattern || !nav || typeof nav.vibrate !== 'function') return false;
+  if (nav.userActivation && nav.userActivation.hasBeenActive === false) return false; // voor het eerste tikje weigert Chromium en logt het een consolefout (testbank rijden4, gast)
   try { return !!nav.vibrate(pattern); } catch (e) { return false; }
 }

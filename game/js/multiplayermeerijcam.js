@@ -27,3 +27,11 @@ export function meerijCamVoertuig(world) {
   c.coopMeerij = true;
   return c;
 }
+
+// Het voertuig dat deze gast zelf bestuurt (met het stuur bij de host of in zijn eigen auto), of null. De HUD (snelheidsmeter) en de
+// knoppenindeling (aanraak en controller) kijken naar hoofdspeler.inVehicle, maar dat is bij een gast leeg: het voertuig rijdt bij de
+// host. Zonder dit had een gast achter het stuur geen snelheidsmeter en de loopknoppen (Rennen, Spring) in plaats van Gas en Rem
+// (testbank rijden4, 09-12). Een passagier krijgt geen meter en houdt de loopindeling (hij stuurt niet).
+export function gastStuurVoertuig(world) {
+  return world && world.coopBestuurder ? meerijCamVoertuig(world) : null;
+}
