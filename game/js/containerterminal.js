@@ -12,7 +12,7 @@
 let T = null;
 import { getScene } from './scene3d.js';
 import { addStaticCollider } from './breakables.js';
-import { M13_CRANE, M13_CONTAINER, CONTAINER_STACKS, CABLE_REELS, M13_FIELD_SIZE, M13_CRANE_FLOOR_SIZE } from './containerplan.js';
+import { M13_CRANE, CONTAINER_STACKS, CABLE_REELS, M13_FIELD_SIZE, M13_CRANE_FLOOR_SIZE, M13_FIELD, M13_CRANE_FLOOR_CENTER, M13_FENCE, M13_QUAY } from './containerplan.js';
 import { propGeometry } from './propmodels3d.js';
 import { VOERTUIG_REGISTER } from './propregister.js';
 import { buildVehicleMesh } from './models3d_vehicles.js';
@@ -110,36 +110,35 @@ function verharding(g, cx, cy, w, d, rand = 3) {
   return m;
 }
 
-// Het decor van de loskade, als offsets van de containerplek en de kraan (meters; binnen de verharding, het pad van de kade naar
-// container 4471 aan de +y-kant blijft vrij).
-const DECOR_CONTAINERS = [
-  { dx: -4.4, dy: -7.3, lengte: 12.2, kleur: '#7a8c3a', stapel: 0 },
-  { dx: -4.4, dy: -7.3, lengte: 12.2, kleur: '#8f2f2a', stapel: 1 },
-  { dx: 5.6, dy: -7.3, lengte: 6.1, kleur: '#c99a3a', stapel: 0 },
-];
-const LICHTMASTEN = [[-10.2, -5.4], [10.2, -5.4], [-10.2, 6.8], [10.2, 6.8]];
+// Het decor van de loskade (#1485): het containerveld is een omheind labyrint (de stapels zelf staan in containerplan.js), met
+// lichtmasten op de hoeken buiten het hek, de heftruck bij de ingang, de vrachtwagen bij de start op de kadevloer en bolders
+// langs de kaderand bij de kraan. Hekken: west, noord en oost dicht (de rijen lopen tot tegen het hek), de zuidkant is de ingang.
+const HEK = 3.5; // een hekdeel is 3,5 m
+
+function hekLijn(g, x0, y0, x1, y1) {
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L / HEK)), a = Math.atan2(y1 - y0, x1 - x0);
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+    prop(g, 'havenhek', x, y, a === 0 || Math.abs(Math.abs(a) - Math.PI) < 1e-6 ? Math.PI / 2 : 0);
+    addStaticCollider('hek', x, y, 0.2, L / n / 2, a, false, 2);
+  }
+}
 
 function decor(g) {
-  const k = M13_CONTAINER, c = M13_CRANE;
-  for (const d of DECOR_CONTAINERS) stapel(g, { x: k.x + d.dx, y: k.y + d.dy, lengte: d.lengte, kleur: d.kleur, stapel: d.stapel });
-  for (const [dx, dy] of LICHTMASTEN) { prop(g, 'lichtmast', k.x + dx, k.y + dy, 0); addStaticCollider('lichtmast', k.x + dx, k.y + dy, 0.5, 0, 0, false, 10); }
-  for (const [dx, dy] of [[5.5, 6], [-5.5, -6]]) { prop(g, 'lichtmast', c.x + dx, c.y + dy, 0); addStaticCollider('lichtmast', c.x + dx, c.y + dy, 0.5, 0, 0, false, 10); }
-  // hekken langs de achterkant (-y) en de oostkant (+x) van het containerveld; de kade- en de wegkant blijven open
-  for (let i = 0; i < 7; i++) {
-    const x = k.x - 10.5 + i * 3.5, y = k.y - 9;
-    prop(g, 'havenhek', x, y, Math.PI / 2);
-    addStaticCollider('hek', x, y, 0.2, 1.75, 0, false, 2);
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = k.x + 11.4, y = k.y - 7 + i * 3.5;
-    prop(g, 'havenhek', x, y, 0);
-    addStaticCollider('hek', x, y, 0.2, 1.75, Math.PI / 2, false, 2);
-  }
-  // de heftruck bij de stapel, met de vorken naar de containers; de vrachtwagen wacht op zijn lading
-  prop(g, 'heftruck', k.x + 8.4, k.y + 3.2, -Math.PI / 2);
-  addStaticCollider('heftruck', k.x + 8.4, k.y + 3.2, 0.7, 1.4, Math.PI / 2, false, 2.2);
+  const c = M13_CRANE, f = M13_FIELD, [, fd] = M13_FIELD_SIZE, F = M13_FENCE;
+  const y1 = f.y + fd / 2; // de zuidrand van het veld (de ingang)
+  const mast = (x, y) => { prop(g, 'lichtmast', x, y, 0); addStaticCollider('lichtmast', x, y, 0.5, 0, 0, false, 10); };
+  for (const [x, y] of [[F.x0 - 1, F.y0 + 2], [F.x1 + 1, F.y0 + 2], [F.x0 - 1, y1 - 2], [F.x1 + 1, y1 - 2], [F.x1 + 1, f.y]]) mast(x, y);
+  for (const [dx, dy] of [[5.5, 6], [-5.5, -6]]) mast(c.x + dx, c.y + dy);
+  hekLijn(g, F.x0, F.y0, F.x0, y1);
+  hekLijn(g, F.x0, F.y0, F.x1, F.y0);
+  hekLijn(g, F.x1, F.y0, F.x1, y1);
+  // de heftruck bij de ingang van het veld, met de vorken naar de stapels; de vrachtwagen wacht bij de start op zijn lading
+  const hx = F.x1 - 2.5, hy = y1 + 2.5;
+  prop(g, 'heftruck', hx, hy, -Math.PI / 2);
+  addStaticCollider('heftruck', hx, hy, 0.7, 1.4, Math.PI / 2, false, 2.2);
   const truck = buildVehicleMesh({ id: 'm13-vrachtwagen', model: { ...VOERTUIG_REGISTER.truck.model }, health: 100 });
-  const tx = k.x - 8.4, ty = k.y + 0.5;
+  const tx = M13_QUAY.x + 10, ty = M13_QUAY.y - 8;
   truck.position.set(tx, hoogte(tx, ty), ty);
   truck.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   g.add(truck);
@@ -161,8 +160,8 @@ export function placeContainerTerminal(world, THREE) {
   const root = new T.Group();
   root.name = 'containerterminal';
   // de verharding onder het containerveld en de kadevloer onder de kraan (maten uit containerplan.js, getoetst aan de tegels)
-  verharding(root, M13_CONTAINER.x, M13_CONTAINER.y, ...M13_FIELD_SIZE);
-  verharding(root, M13_CRANE.x, M13_CRANE.y, ...M13_CRANE_FLOOR_SIZE);
+  verharding(root, M13_FIELD.x, M13_FIELD.y, ...M13_FIELD_SIZE);
+  verharding(root, M13_CRANE_FLOOR_CENTER.x, M13_CRANE_FLOOR_CENTER.y, ...M13_CRANE_FLOOR_SIZE);
   for (const c of CONTAINER_STACKS) stapel(root, c);
   kraan(root);
   for (const r of CABLE_REELS) kabelhaspel(root, r);

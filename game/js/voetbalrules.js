@@ -97,7 +97,8 @@ const FORMATIONS = {
   },
   groot: {
     '4-4-2': [K, ...rij('verdediger', 0.2, -0.65, -0.22, 0.22, 0.65), ...rij('middenvelder', 0.45, -0.65, -0.22, 0.22, 0.65), ...rij('aanvaller', 0.7, -0.2, 0.2)],
-    '4-3-3': [K, ...rij('verdediger', 0.2, -0.65, -0.22, 0.22, 0.65), ...rij('middenvelder', 0.46, -0.4, 0, 0.4), ...rij('aanvaller', 0.72, -0.55, 0, 0.55)],
+    // de buitenspitsen van 4-3-3 iets lager (0,69): met drie spitsen op 0,72 won 4-3-3 58% van zijn duels (kwaliteitsronde 0.70, scripts/voetbal_wedstrijdbalans_test.mjs)
+    '4-3-3': [K, ...rij('verdediger', 0.2, -0.65, -0.22, 0.22, 0.65), ...rij('middenvelder', 0.46, -0.4, 0, 0.4), { rol: 'aanvaller', u: -0.55, d: 0.69 }, { rol: 'aanvaller', u: 0, d: 0.72 }, { rol: 'aanvaller', u: 0.55, d: 0.69 }],
     '3-5-2': [K, ...rij('verdediger', 0.2, -0.45, 0, 0.45), ...rij('middenvelder', 0.46, -0.8, -0.4, 0, 0.4, 0.8), ...rij('aanvaller', 0.7, -0.2, 0.2)],
   },
 };
@@ -120,8 +121,15 @@ const AI_LEVELS = {
   uitdagend: { reactie: 0.16, tempo: 1.05, spreiding: 0.06, keeper: 0.88, tackle: 0.7, durf: 1.2 },
 };
 export const aiLevel = (mode) => AI_LEVELS[cleanDifficulty(mode)];
-// De teamgenoten van de computer spelen altijd op "standaard" (op "ontspannen" iets sneller): de stand maakt de tegenstander lastiger, niet je eigen maatjes dommer.
-export const mateLevel = (mode) => (cleanDifficulty(mode) === 'ontspannen' ? { ...AI_LEVELS.standaard, tempo: 1.0 } : AI_LEVELS.standaard);
+// De teamgenoten van de computer: de stand maakt de tegenstander lastiger, niet je eigen maatjes dommer. Op "ontspannen" en "standaard" zijn ze een stap beter dan
+// de tegenstander, zodat je team je meetrekt terwijl je het spel leert (kwaliteitsronde 0.70, S5: op standaard waren ze precies even sterk, 21-18-21 in 60
+// wedstrijden, en verloor een mens die niet perfect speelt vaak); op "uitdagend" spelen ze standaard en blijft het lastig.
+const MATE_LEVELS = {
+  ontspannen: { ...AI_LEVELS.standaard, tempo: 1.0 },
+  standaard: { reactie: 0.22, tempo: 1.0, spreiding: 0.1, keeper: 0.78, tackle: 0.5, durf: 1.05 },
+  uitdagend: AI_LEVELS.standaard,
+};
+export const mateLevel = (mode) => MATE_LEVELS[cleanDifficulty(mode)];
 
 // Het resultaat van een wedstrijd uit het oogpunt van een team: voor, tegen, en wat een speler zelf scoorde.
 export const uitkomstVan = (gf, ga) => (gf > ga ? 'winst' : gf < ga ? 'verlies' : 'gelijk');

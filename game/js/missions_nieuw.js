@@ -9,7 +9,7 @@ import { identityModel } from './vehicle_identity.js';
 import { wgsToWorld } from './rdnew.js';
 import { ROOSTER } from './heliplan.js';
 import { makeStrip } from './planecontrol.js';
-import { M13_QUAY, M13_CRANE, M13_CONTAINER, M13_LAMMERT, shiftM13Plan, applyM13Shift, m13DecisionReady } from './containerplan.js';
+import { M13_QUAY, M13_CRANE, M13_PAPERS, M13_LAMMERT, shiftM13Plan, applyM13Shift, m13DecisionReady } from './containerplan.js';
 import { tileIndexOf } from './gdt.js';
 import { applyPlekFix } from './missionplace.js';
 import { applyAkte3 } from './missions_akte3.js'; // AAA akte 3: kaarten, wachtfiguren, aankleding
@@ -26,7 +26,7 @@ const spotAt = (lat, lon, dx = 0, dy = 0) => { const [x, y] = wgsToWorld(lat, lo
 // Zonder tegels in het geheugen oordelen we niet, zodat een gast die later laadt niet anders kiest dan de host.
 function snapM13Spots(map, def) {
   if (!map || !map.resident || !def) return;
-  const before = [M13_QUAY, M13_CRANE, M13_CONTAINER, M13_LAMMERT].map((p) => ({ x: p.x, y: p.y }));
+  const before = [M13_QUAY, M13_CRANE, M13_PAPERS, M13_LAMMERT].map((p) => ({ x: p.x, y: p.y }));
   // alleen op voltooide rijen en over de hele zoekstraal (containerplan.js m13DecisionReady): host en gast beslissen op dezelfde gegevens
   if (!before.every((p) => m13DecisionReady(map, p, tileIndexOf))) return;
   const shift = shiftM13Plan(map);
@@ -170,6 +170,9 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       // M13 Het containerlabyrint: a sneak between the wind blades, cable drums and containers of the Eemshaven quay on the heist watchers;
       // the crane cabin is a place to keep still, no crane to drive. The places hang on one anchor (containerplan.js, #1035) and are
       // measured against the tiles (scripts/world/mission_prop_audit.mjs); snapSpots moves the whole plan to the nearest clear spot if not.
+      // Kwaliteitsronde 0.70 (#1485): M13 was in 20 s klaar, alles passief op de sluiproutes na. Nu: een omheind labyrint van vier rijen
+      // stapels met Lammert aan de andere kant, de kooi als timing (de speler kiest het moment, zoals de regie van M13.2 zegt en zoals de
+      // gang van M18), de papieren als het tikspel van de stroomkast (drie zegels) en een klok op de terugweg (goto + limit).
       type: 'stages',
       label: 'Het containerlabyrint',
       intro: ["De Eemshaven, vannacht. Lammert, de havenmeester, wacht aan de kade, tussen de windmolenbladen en kabelrollen.", "Doel: zoek container 4471 onder de kabelrollen. Sluip langs de bewakers en camera's, verwissel de papieren en ga weg voordat het schip om zes uur vertrekt."],
@@ -177,6 +180,8 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       timeLimit: 480,
       timeUp: 'het schip van zes uur is vertrokken, met container 4471 vol. Lammert schudt zijn hoofd',
       costRow: ['Gewonnen', 'Het schip van Jelle vaart leeg weg'],
+      tagAdjust: { 'kooi-stil': 75 },
+      tagRows: { 'kooi-stil': ['Kraankooi', 'Uit de kooi zonder dat de bewaker iets zag'], 'kooi-onrustig': ['Kraankooi', 'De bewaker keek omhoog, maar liep door'] },
       reward: 900,
       onFoot: true,
       heist: { bare: true },
@@ -185,14 +190,26 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       stages: [
         { kind: 'goto', watch: { guards: 1, cameras: 1 }, target: { ...M13_CRANE, label: 'De kraan aan de kade' }, mode: 'foot', radius: 7,
           label: 'Sluip naar de kraan aan de kade', say: "Eerst de kraan: daarvan zien we welke container blauw is. Blijf uit de lichtbundels en de camera's." },
-        { kind: 'hold', target: { ...M13_CRANE, label: 'De kraankooi' }, radius: 8, time: 9, mode: 'foot', ticks: ['Het eerste piepje. Niet bewegen.', 'Het tweede piepje. De bewaker kijkt omhoog.'],
-          label: 'Blijf stil in de kraankooi tot de bewaker wegloopt', say: 'In de kooi van de kraan. Lammert belt: de bewaker kijkt bij het tweede piepje omhoog. Niet bewegen.', talk: { ids: ['M13.2'], delay: 1.5 } },
-        { kind: 'goto', watch: { guards: 2, cameras: 1 }, target: { ...M13_CONTAINER, label: 'Container 4471' }, mode: 'foot', radius: 6,
-          label: 'Zoek container 4471, de blauwe naast de rode', say: 'Van boven zag je hem: de blauwe, naast de rode. Container 4471.' },
-        { kind: 'hold', target: { ...M13_CONTAINER, label: 'Container 4471' }, radius: 6, time: 6, mode: 'foot', ticks: ['De oude papieren eruit.', 'De nieuwe erin, naar het adres van Lammert.'],
-          label: 'Verwissel de papieren van container 4471', say: 'Papieren eruit, papieren erin. Even rustig staan.' },
-        { kind: 'goto', watch: { guards: 1, cameras: 0 }, target: { ...M13_LAMMERT, label: 'Lammert, aan de kade' }, mode: 'foot', radius: 7,
-          label: 'Terug naar Lammert aan de kade', say: 'Klaar. Terug naar de kade, voor het schip vertrekt.' },
+        // de kooi: drie keer het moment kiezen waarop de bewaker wegkijkt (een misser kost niets dan de tag, #962)
+        { kind: 'timing', target: { ...M13_CRANE, label: 'De kraankooi' }, mode: 'foot', kicker: 'De kraankooi', help: 'druk als de bewaker wegkijkt',
+          goodAt: 3, tagGood: 'kooi-stil', tagLow: 'kooi-onrustig',
+          label: 'Klim uit de kraankooi als de bewaker wegkijkt', say: 'In de kooi van de kraan. Lammert belt: de bewaker kijkt bij elk piepje omhoog. Beweeg alleen als hij wegkijkt.', talk: { ids: ['M13.2'], delay: 1.5 },
+          rounds: [
+            { text: 'De bewaker loopt onder de kooi door. Zijn lamp zwaait langs de kabels.', speed: 0.7, zone: [0.36, 0.64], ok: 'Je zakt een tree. Hij ziet niets.', bad: 'De ladder kraakt. Hij schijnt omhoog, ziet niets en loopt door.' },
+            { text: 'Het eerste piepje. Hij kijkt omhoog en luistert.', speed: 0.85, zone: [0.4, 0.6], ok: 'Nog een tree, in de schaduw van de giek.', bad: 'Je schoen schuift over het rooster. Hij fronst.' },
+            { text: 'Het tweede piepje. Hij draait zich om naar de kade.', speed: 1.0, zone: [0.42, 0.58], ok: 'Beneden, achter de poot van de kraan.', bad: 'Hij kijkt recht omhoog. Je houdt je adem in tot hij doorloopt.' },
+          ] },
+        { kind: 'goto', watch: { guards: 3, cameras: 1 }, target: { ...M13_PAPERS, label: 'Container 4471' }, mode: 'foot', radius: 5,
+          label: 'Zoek container 4471, de blauwe in de achterste rij', say: 'Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.' },
+        // de papieren: het tikspel van de stroomkast met de teksten van de zegels (heist.js H.paneel); de metgezel neemt het over na missers
+        { kind: 'fuse', target: { ...M13_PAPERS, label: 'De deur van container 4471' }, mode: 'foot',
+          paneel: { titel: 'Container 4471', sub: 'Zegel {n} van {t}: het oude zegel eraf, het nieuwe erop', klik: 'Klik. Zegel {n} van {t} zit, met het adres van Lammert.',
+            mis: 'Het slot piept. Nog een keer, rustig.', hulp: 'Laat mij maar. Ik wissel de zegels wel.', plek: 'de deur van container 4471', klaar: 'De papieren zijn verwisseld.' },
+          label: 'Verwissel de papieren van container 4471', say: 'Het papierenvak zit achter drie zegels. Op het juiste moment eraf, anders piept het slot.' },
+        // de terugweg door het labyrint, tegen de klok van het schip
+        { kind: 'goto', watch: { guards: 2, cameras: 0 }, target: { ...M13_LAMMERT, label: 'Lammert, aan de kade' }, mode: 'foot', radius: 7, checkpoint: true,
+          limit: 90, late: 'het schip van zes uur gooide los voordat je bij Lammert was, met container 4471 aan boord',
+          label: 'Terug naar Lammert, voor het schip losgooit', say: 'Klaar. Terug door de stapels naar Lammert: over anderhalve minuut gooit het schip los.' },
       ],
     },
     {

@@ -60,7 +60,8 @@ const NAMEN = { M12: 'Het staat niet in het rooster', M13: 'Het containerlabyrin
 
 // ---- de canon blijft: ids, volgorde, beloning (saves) -----------------------------------------------------------------
 t('de canon van M12 tot M16 is ongewijzigd: stapsoorten, beloning en tijd', () => {
-  assert.deepEqual(def(NAMEN.M13).stages.map((s) => s.kind), ['goto', 'hold', 'goto', 'hold', 'goto']);
+  // #1485: de kooi is een timing (het moment kiezen) en de papieren het tikspel van de stroomkast; de vijf stappen blijven
+  assert.deepEqual(def(NAMEN.M13).stages.map((s) => s.kind), ['goto', 'timing', 'goto', 'fuse', 'goto']);
   assert.equal(def(NAMEN.M13).reward, 900);
   assert.equal(def(NAMEN.M13).timeLimit, 480);
   assert.deepEqual(def(NAMEN.M14).stages.map((s) => s.kind), ['board', 'chase']);
@@ -120,14 +121,20 @@ t('M16: de tentenkaart telt mee bij punt2 en punt4 (na de eerste en tweede tent)
 });
 
 // ---- wachtfiguur, stings, aankleding op de defs --------------------------------------------------------------------
-t('M13: de twee wachtstappen krijgen een figuur (radio bij de kooi, landkaart bij de container; akte34_beats.js), de andere niet', () => {
+t('M13: de bewaker onder de kooi is een wachtfiguur met een radio (akte34_beats.js); de papieren zijn een tikspel met eigen teksten (#1485)', () => {
   const d = def(NAMEN.M13);
-  const f1 = waitFigureFor(d.stages[1], 0), f3 = waitFigureFor(d.stages[3], 0);
-  assert.ok(f1 && f3, 'beide wachtstappen hebben een figuur');
+  assert.ok(waitFigureFor(d.stages[1], 0), 'de kooi heeft een figuur');
   assert.equal(d.stages[1].wacht.prop, 'radio');
-  assert.equal(d.stages[3].wacht.prop, 'landkaart');
+  assert.equal(d.stages[1].rounds.length, 3, 'drie keer het moment kiezen');
+  assert.ok(!d.stages[1].failAt, 'een misser kost de tag, niet de missie (#962)');
   assert.equal(waitFigureFor(d.stages[0], 0), null, 'een goto krijgt geen wachtfiguur');
-  assert.ok(d.stages.every((s) => s.kind !== 'hold' || s.ticks.length >= 2), 'de ticks (bubbels) staan er nog');
+  const p = d.stages[3].paneel;
+  assert.ok(p && p.titel && p.sub.includes('{n}') && p.klik.includes('{n}') && p.hulp && p.plek && p.klaar, 'het tikspel heeft eigen teksten, geen stroomkast');
+  const terug = d.stages[4];
+  assert.ok(terug.watch && terug.watch.guards >= 2, 'bewakers op de terugweg');
+  assert.ok(terug.limit >= 60 && terug.late, 'een klok op de terugweg met een reden');
+  assert.equal(terug.checkpoint, true, 'een te late terugweg begint opnieuw bij de terugweg, niet bij de start');
+  assert.ok(d.tagAdjust['kooi-stil'] > 0 && d.tagRows['kooi-stil'] && d.tagRows['kooi-onrustig'], 'de kooi kleurt het verslag');
 });
 
 t('alle missies van akte 3 geven een sting bij een voltooide stap', () => {

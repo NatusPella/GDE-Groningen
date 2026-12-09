@@ -91,7 +91,15 @@ mine.forEach((d, k) => {
   ok(STEPS.some((s) => s.kind === 'mission' && s.reward === d.reward && s.mission === ours[k]), `${d.label}: reward equals the step's`);
   ok(d.stages.length >= 2 && d.stages.every((q) => KINDS.has(q.kind)), `${d.label}: known stage kinds`, d.stages.map((q) => q.kind).join());
   ok(d.stages.every((q) => q.label), `${d.label}: every stage says its goal`);
-  ok(d.timeLimit === null && !d.stages.some((q) => q.fireworks || q.limit || q.light || q.pursuer), `${d.label}: no timer, no bangs, nobody chases (the series cannot fail)`);
+  // de Scheuren-reeks (M27-M29) kan niet mislukken; het proefbeleg (M30) is theater dat je speelt (#1485): meel, duiven en karton op de
+  // bolwerken (een treffer kost alleen tijd op de vlag) en een klok naar de poort. Niemand achtervolgt je en er is geen missieklok.
+  if (d.label === 'Het proefbeleg') {
+    ok(d.timeLimit === null && !d.stages.some((q) => q.light || q.pursuer), `${d.label}: no mission clock, nobody chases`);
+    const vlaggen = d.stages.filter((q) => q.kind === 'hold' && /vlag/.test(q.label));
+    ok(vlaggen.length === 3 && vlaggen.every((q) => q.fireworks && q.fireworks.cost <= 2 && q.time >= q.fireworks.cost * 3), `${d.label}: every flag has cardboard bangs that only cost a little time`);
+    const poort = d.stages.find((q) => q.kind === 'goto' && /poort/.test(q.label));
+    ok(poort && poort.limit >= 90 && poort.late, `${d.label}: the gate has a generous clock and says why it is late`);
+  } else ok(d.timeLimit === null && !d.stages.some((q) => q.fireworks || q.limit || q.light || q.pursuer), `${d.label}: no timer, no bangs, nobody chases (the series cannot fail)`);
   for (const q of d.stages) if (q.script) for (const id of q.script.ids) ok(scenes.has(id), `${d.label}: scene ${id} exists`);
   for (const q of d.stages) if (q.talk) {
     for (const id of q.talk.ids) ok(scenes.has(id), `${d.label}: talk scene ${id} exists`);

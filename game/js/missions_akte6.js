@@ -2,7 +2,9 @@
 // M28 wisselwoning, M29 terug (the Scheuren series in Loppersum) and M30 proefbeleg (Bourtange), in the order of
 // NEW_MISSION_IDS. Kept apart from missions_nieuw.js like the other acts: buildNieuwDefs calls buildAkte6Defs (one line).
 // The mechanics are the existing ones: stages (goto, hold, scene, board) and the story entries of missionstory_akte6.js.
-// Nothing here hurts: no timer, no fail, no health cost (the series is warm and quiet; the proefbeleg is theatre with cardboard).
+// Nothing here hurts: no health cost anywhere. The Scheuren series (M27-M29) is warm and quiet: no timer, no fail. The proefbeleg (M30)
+// is theatre with cardboard, but theatre you play (#1485): meel, duiven and cardboard shots on the bastions (a hit costs a little time
+// on the flag) and a clock to the gate, where Berend rides in.
 //
 // The places are world metres taken from the OSM extract of the province (data/cache/province), on a street or path, 10 m or
 // more from any building and not in water: Loppersum on the Hofstraat and the Pruimenhof (the texts name no street), Bourtange
@@ -122,12 +124,20 @@ export function buildAkte6Defs() {
         { kind: 'goto', target: bourtangeAt('brug', 'De ophaalbrug'), mode: 'foot', radius: 7, label: 'Naar de ophaalbrug', say: 'Wubbo staat bij de lier. Hij opent een tel te vroeg.' },
         { kind: 'scene', target: bourtangeAt('brug', 'De ophaalbrug'), label: 'De ophaalbrug', kicker: 'De ophaalbrug', script: { ids: ['M30.3'] }, cast: [{ key: 'wubbo', pose: 'point', at: [2.6, 0.6] }, { key: 'berend', pose: 'arms', at: [3.4, -1.6] }] },
         { kind: 'goto', posten: 'bolwerken', target: bourtangeAt('bolwerk1', 'Het eerste bolwerk'), mode: 'foot', radius: 9, label: 'Naar het eerste bolwerk, Roelfien strooit meel', say: 'Boven jullie komt meel. Hoofd omlaag, naar het eerste bolwerk.' },
-        { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk1', 'Het eerste bolwerk'), mode: 'foot', radius: 9, time: 6, ticks: ['Een witte wolk. De vlag staat bijna.', 'Nog even.'], label: 'Plant de vlag op het eerste bolwerk', say: 'Blijf op het bolwerk staan tot de vlag staat.', talk: { ids: ['M30.4'], from: 0, to: 1, delay: 1.5 } },
+        { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk1', 'Het eerste bolwerk'), mode: 'foot', radius: 9, time: 8, ticks: ['Een witte wolk. De vlag staat bijna.', 'Nog even.'],
+          fireworks: { every: [2.6, 4.2], hit: 1.9, cost: 2, hitText: 'Een zak meel van Roelfien, recht op je hoed. Even liggen, dan de vlag weer op.' },
+          label: 'Plant de vlag op het eerste bolwerk', say: 'Blijf op het bolwerk staan tot de vlag staat. Kijk omhoog: waar het meel valt, sta jij niet.', talk: { ids: ['M30.4'], from: 0, to: 1, delay: 1.5 } },
         { kind: 'goto', posten: 'bolwerken', target: bourtangeAt('bolwerk2', 'Het tweede bolwerk'), mode: 'foot', radius: 9, label: 'Naar het tweede bolwerk, Tammo en de duiven', say: 'Het tweede bolwerk. De duiven luisteren naar Tammo.' },
-        { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk2', 'Het tweede bolwerk'), mode: 'foot', radius: 9, time: 6, ticks: ['Duiven op de hoeden. Er is een duif op een hoed.', 'Nog even.'], label: 'Plant de vlag op het tweede bolwerk', say: 'Blijf op het bolwerk staan tot de vlag staat.', talk: { ids: ['M30.4'], from: 1, to: 2, delay: 1.5 } },
+        { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk2', 'Het tweede bolwerk'), mode: 'foot', radius: 9, time: 8, ticks: ['Duiven op de hoeden. Er is een duif op een hoed.', 'Nog even.'],
+          fireworks: { every: [2.4, 4.0], hit: 1.9, cost: 2, hitText: 'Een zwerm duiven duikt op je hoed. Even liggen, dan de vlag weer op.' },
+          label: 'Plant de vlag op het tweede bolwerk', say: 'Blijf op het bolwerk staan tot de vlag staat. De duiven duiken waar je stilstaat.', talk: { ids: ['M30.4'], from: 1, to: 2, delay: 1.5 } },
         { kind: 'goto', posten: 'bolwerken', target: bourtangeAt('bolwerk3', 'Het derde bolwerk'), mode: 'foot', radius: 9, label: 'Naar het derde bolwerk, Tinus trekt de toren', say: 'Het derde bolwerk. Tinus trekt de toren, Durk en Douwe duwen het kanon om.' },
-        { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk3', 'Het derde bolwerk'), mode: 'foot', radius: 9, time: 6, ticks: ['De toren leunt. Hij leunt goed.', 'Nog even.'], label: 'Plant de vlag op het derde bolwerk', say: 'Blijf op het bolwerk staan tot de laatste vlag staat.', talk: { ids: ['M30.4'], from: 2, delay: 1.5 } },
-        { kind: 'goto', target: bourtangeAt('poort', 'De poort'), mode: 'foot', radius: 9, label: 'Naar de poort: Berend rijdt binnen', say: 'Drie vlaggen. Naar de poort, Berend wil binnenrijden.' },
+        { kind: 'hold', posten: 'bolwerken', target: bourtangeAt('bolwerk3', 'Het derde bolwerk'), mode: 'foot', radius: 9, time: 8, ticks: ['De toren leunt. Hij leunt goed.', 'Nog even.'],
+          fireworks: { every: [2.2, 3.8], hit: 1.9, cost: 2, hitText: 'Een kartonnen kogel van Durk en Douwe. Even liggen, dan de vlag weer op.' },
+          label: 'Plant de vlag op het derde bolwerk', say: 'Blijf op het bolwerk staan tot de laatste vlag staat. Durk en Douwe schieten met karton.', talk: { ids: ['M30.4'], from: 2, delay: 1.5 } },
+        // de poort (182 m): Berend rijdt binnen en jij houdt hem open; ruim te lopen, maar niet om te slenteren
+        { kind: 'goto', target: bourtangeAt('poort', 'De poort'), mode: 'foot', radius: 9, limit: 110, late: 'Berend stond met zijn bakkie voor een dichte poort en toeterde drie keer',
+          label: 'Naar de poort: Berend rijdt binnen', say: 'Drie vlaggen. Naar de poort en houd hem open: Berend rijdt zo binnen.' },
         { kind: 'scene', target: bourtangeAt('poort', 'De poort'), label: 'De poort', kicker: 'De poort van Bourtange', script: { ids: ['M30.5'] }, cast: [{ key: 'berend', pose: 'arms', at: [3.2, 1.0] }, { key: 'jelle', pose: 'hips', at: [-3.4, -1.4] }] },
         { kind: 'goto', target: bourtangeAt('plein', 'De snackwagen'), mode: 'foot', radius: 9, stop: 0.8, label: 'Naar de snackwagen op het plein', say: 'De snackwagen staat open. Iedereen eet eierballen op de wal.' },
       ],
@@ -180,19 +190,19 @@ export const KAARTEN_AKTE6 = {
       regels: [stappen('Het proefbeleg', 0, [stap('pijl', 'Gracht en ophaalbrug'), stap('hand', 'Drie bolwerken, drie vlaggen'), stap('hart', 'De poort en de frituur')], { na: 6, duur: 9 })] },
     brug: { doel: 'Naar de ophaalbrug: Wubbo opent een tel te vroeg',
       regels: [wijzer('De ophaalbrug', 81, 'De ophaalbrug ligt bij de Friesche Poort.', { na: 5, duur: 8 })] },
-    bolwerk1: { doel: 'Naar het eerste bolwerk: boven je komt meel', afloop: 'meel is zacht, het kost niets',
+    bolwerk1: { doel: 'Naar het eerste bolwerk: boven je komt meel', afloop: 'meel is zacht: het kost je alleen even tijd',
       regels: [stappen('Drie vlaggen', 0, BOLWERKEN, { na: 5, duur: 8 }), wijzer('Eerste bolwerk', 85, 'Hoofd omlaag, het bolwerk ligt aan de oostkant.', { na: 14, duur: 7 })] },
     vlag1: { doel: 'Plant de vlag op het eerste bolwerk',
-      regels: [teller('Vlag', 6, { na: 2, duur: 7 })] },
+      regels: [teller('Vlag', 8, { tekst: 'Blijf op het bolwerk, maar stap opzij waar het naar beneden komt.', na: 2, duur: 7 })] },
     bolwerk2: { doel: 'Naar het tweede bolwerk: de duiven luisteren naar Tammo',
       regels: [stappen('Drie vlaggen', 1, BOLWERKEN, { na: 5, duur: 8 })] },
     vlag2: { doel: 'Plant de vlag op het tweede bolwerk',
-      regels: [teller('Vlag', 6, { na: 2, duur: 7 })] },
+      regels: [teller('Vlag', 8, { tekst: 'Blijf op het bolwerk, maar stap opzij waar het naar beneden komt.', na: 2, duur: 7 })] },
     bolwerk3: { doel: 'Naar het derde bolwerk: Tinus trekt de toren',
       regels: [stappen('Drie vlaggen', 2, BOLWERKEN, { na: 5, duur: 8 })] },
     vlag3: { doel: 'Plant de vlag op het derde bolwerk',
-      regels: [teller('Vlag', 6, { na: 2, duur: 7 })] },
-    poort: { doel: 'Naar de poort: Berend rijdt binnen',
+      regels: [teller('Vlag', 8, { tekst: 'Blijf op het bolwerk, maar stap opzij waar het naar beneden komt.', na: 2, duur: 7 })] },
+    poort: { doel: 'Naar de poort: Berend rijdt binnen', druk: 'voor Berend er is', afloop: 'te laat: Berend staat voor een dichte poort',
       regels: [wijzer('De poort', 182, 'Drie vlaggen staan. De poort ligt aan de zuidkant.', { na: 5, duur: 8 })] },
     plein: { doel: 'Naar de snackwagen op het plein', afloop: 'dit is het laatste stuk: eierballen op de wal',
       regels: [wijzer('De snackwagen', 96, 'De frituur staat op het Marktplein.', { na: 4, duur: 8 })] },

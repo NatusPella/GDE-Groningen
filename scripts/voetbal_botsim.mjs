@@ -1,5 +1,6 @@
 // Bot-sim van de voetbalwedstrijd (#981): 100 wedstrijden computer tegen computer, met statistiek en bewakers: scripts/voetbal_botsim.mjs [aantal] [--duur=kort|normaal] [--stand=standaard] [--stil]
-// Eisen: gemiddeld 2 tot 5 doelpunten per wedstrijd, geen vastlopers (een wedstrijd die niet eindigt, een bal die lang stilligt zonder drager), geen NaN, niemand buiten het veld.
+// Eisen: gemiddeld 2 tot 5 doelpunten per wedstrijd, 10 tot 16 schoten bij de normale duur (kwaliteitsronde 0.70: het waren er 42), geen vastlopers (een wedstrijd die niet
+// eindigt, een bal die lang stilligt zonder drager), geen NaN, niemand buiten het veld.
 import { makeMatch, tikWedstrijd } from '../game/js/voetbalmatch.js';
 import { PITCH } from '../game/js/voetbalrules.js';
 
@@ -66,6 +67,7 @@ if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || proce
   const fouten = [];
   const [lo, hi] = duur === 'kort' ? [1, 3.5] : [2, 5];
   if (samenvatting.gemDoelpunten < lo || samenvatting.gemDoelpunten > hi) fouten.push(`gemiddeld ${samenvatting.gemDoelpunten} doelpunten (eis ${lo} tot ${hi})`);
+  if (duur === 'normaal' && (samenvatting.gemSchoten < 10 || samenvatting.gemSchoten > 16)) fouten.push(`gemiddeld ${samenvatting.gemSchoten} schoten (eis 10 tot 16)`);
   if (samenvatting.nan) fouten.push(`${samenvatting.nan} NaN-waarden`);
   if (samenvatting.buiten) fouten.push(`${samenvatting.buiten} keer een speler buiten het veld`);
   if (samenvatting.vast) fouten.push(`${samenvatting.vast} vastlopers`);

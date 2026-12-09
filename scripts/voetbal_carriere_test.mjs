@@ -89,7 +89,11 @@ t('drie seizoenen headless: de structuur klopt (promotie, standen, bekers, econo
   const all = [...c.world.kroon, ...c.world.terp, ...c.world.talent, ...c.world.pool];
   assert.equal(new Set(all).size, all.length, 'niemand dubbel');
   assert.ok(r.earned > 0 && r.earned < 20000);
-  assert.ok(r.perHour < 1100 * 0.6, `voetbal is niet de snelste geldmachine: ${r.perHour} per actief uur`);
+  // kwaliteitsronde 0.70 (S5): het plafond is dat van voetbal_balans_test (het gemiddelde van de economie plus 15%); de oude grens van 60% hield zelf spelen
+  // onder uitrekenen per uur. Zelf spelen moet minstens anderhalf keer uitrekenen opleveren.
+  assert.ok(r.perHour < 1100 * 1.15, `voetbal is niet de snelste geldmachine: ${r.perHour} per actief uur`);
+  const reken = runCareer({ char: 'anita', seizoenen: 3, strategie: 'reken' });
+  assert.ok(r.perHour >= reken.perHour * 1.5, `zelf spelen ${r.perHour} per uur tegen uitrekenen ${reken.perHour}`);
   assert.equal(r.playedMatches + r.simMatches, c.stats.matches);
   assert.ok(r.end >= r.start, 'door te trainen word je beter');
 });

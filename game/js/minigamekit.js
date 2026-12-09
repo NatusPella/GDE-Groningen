@@ -468,6 +468,8 @@ function cancelStopAsk() {
   stopAsk = null;
   if (pf && pf.isConnected && pf.focus) pf.focus({ preventScroll: true });
 }
+// Staat de vraag "Stoppen?" open? Een spel alleen op deze machine kan zolang stilstaan (de voetbalklok, kwaliteitsronde 0.70); in Samen spelen loopt alles door.
+export const stopVraagOpen = () => !!stopAsk;
 export function stopPressed(input) {
   // #688: één stopconventie, ook voor de pad-B (die komt als backspace binnen) en touch (de knoppen).
   const direct = STOP_DIRECT.some((k) => input.wasPressed(k));

@@ -14,7 +14,7 @@ import { activityBlock, iconDisc } from './activitykit.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { reducedMotion } from './motion.js';
 import { keyTextHtml } from './keycap.js';
-import { createBoard, mgThema, bubble, clearBubbles, pick, stopPressed, clamp } from './minigamekit.js';
+import { createBoard, mgThema, bubble, clearBubbles, pick, stopPressed, stopVraagOpen, clamp } from './minigamekit.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import * as CL from './voetbalcarrierelive.js';
 import { matchSetup, commentaryContext, nextMatch, divisionOfMyClub } from './voetbalcarriere.js';
@@ -446,6 +446,8 @@ function invoer(w) { const inv = leesInvoer((k) => w.input.isDown(k), () => w.in
 
 function updateSolo(w, dt) {
   const g = game;
+  // onder "Stoppen?" staat de wedstrijd stil: de klok, de bal en de spelers (alleen solo; als host loopt de wedstrijd voor de gasten door, kwaliteitsronde 0.70)
+  if (soloPauze(g, stopVraagOpen())) { g.evs = []; return; }
   const inv = invoer(w);
   g.evs = tikWedstrijd(g.sim, dt, () => inv);
   handleEvents(w, g.evs);
@@ -522,6 +524,9 @@ function installeerGastKnoppen(w) {
   w.coopKnoppenHaak = (inp) => (game && game.online === 'gast' ? leesInvoer((k) => inp.isDown(k), () => [0, 0]).buttons : null);
   w.coopAxisHaak = (inp) => { if (!game || game.online !== 'gast' || !inp || !inp.axis) return null; const a = inp.axis(), s = stickNaarVeld(game, a[0], a[1]); return [s.mx, s.my]; };   // de stick van de gast draait mee met zijn eigen camera
 }
+
+// Staat een wedstrijd zonder medespelers stil? Alleen een solo-wedstrijd met de vraag "Stoppen?" open; puur voor de test.
+export const soloPauze = (g, vraagOpen) => !!(g && !g.online && !g.replay && vraagOpen);
 
 function updateGame(w, dt) {
   const g = game;

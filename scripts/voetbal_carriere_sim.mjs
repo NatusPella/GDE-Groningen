@@ -12,6 +12,7 @@ import { simulateDuel } from '../game/js/voetbalseason.js';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
 const WALL_MIN_PER_MATCH = 8;                       // echte minuten per gespeelde wedstrijd inclusief menu's (ontwerp hoofdstuk 7)
+const WALL_MIN_PER_SIM = 1;                         // een uitgerekende wedstrijd kost ook een minuut: de kaart, de keuze en de uitslag (telde als 0, zodat uitrekenen per uur won)
 const DAY_MIN = 24;                                 // een speldag is 24 minuten echte tijd
 
 export function loadIndex() {
@@ -42,7 +43,7 @@ export function runCareer({ char = 'anita', seizoenen = 3, strategie = 'speel', 
       c = r.career;
       const pay = r.summary.earn.reduce((x, y) => x + y.amount, 0);
       rep.earned += pay;
-      if (r.summary.played) { rep.playedMatches++; rep.minutes += WALL_MIN_PER_MATCH; } else rep.simMatches++;
+      if (r.summary.played) { rep.playedMatches++; rep.minutes += WALL_MIN_PER_MATCH; } else { rep.simMatches++; rep.minutes += WALL_MIN_PER_SIM; }
     }
     const before = c.seasonNr;
     const adv = C.advanceDays(c, 1, getClub);

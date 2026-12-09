@@ -22,12 +22,14 @@ export const TRAINER_FROM_SEASON = 3;
 export const LEVELS = [{ id: 'talent', naam: 'Talent' }, { id: 'selectie', naam: 'Selectiespeler' }, { id: 'basis', naam: 'Basisspeler' }, { id: 'kapitein', naam: 'Kapitein' }, { id: 'trainer', naam: 'Trainer' }];
 
 // De verdiensten per wedstrijd (startwaarden, het balanspakket bevestigt ze met de economie-sim): `contract` krijg je altijd (ook bij uitrekenen), `win` en `draw` alleen als je zelf speelt.
+// Kwaliteitsronde 0.70 (S5): zelf spelen leverde per actief uur de helft op van uitrekenen (€421 tegen €875, voetbal_carriere_sim); de bonussen voor wie zelf
+// speelt zijn daarom omhoog, het contractdeel blijft. Spelen ligt nu minstens anderhalf keer boven uitrekenen en onder het plafond van de economie (voetbal_balans_test).
 export const PAY = {
-  talent: { contract: 25, win: 30, draw: 10 },       // amateur: een onkostenvergoeding, geen salaris
-  terp: { contract: 60, win: 60, draw: 20 },
-  kroon: { contract: 90, win: 80, draw: 30 },
-  cup: { contract: 0, win: 50, draw: 0, played: 20 },
-  europe: { contract: 0, win: 120, draw: 40, played: 60 },
+  talent: { contract: 25, win: 160, draw: 55 },      // amateur: een onkostenvergoeding, geen salaris
+  terp: { contract: 60, win: 250, draw: 85 },
+  kroon: { contract: 90, win: 300, draw: 110 },
+  cup: { contract: 0, win: 100, draw: 0, played: 40 },
+  europe: { contract: 0, win: 220, draw: 80, played: 100 },
 };
 export const SEASON_PAY = { promotion: 200, cup: 400, terpChampion: 500, kroonChampion: 1200, europe: 1000 };
 const clone = (o) => JSON.parse(JSON.stringify(o));

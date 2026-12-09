@@ -57,6 +57,7 @@ import {
   startHeist, guardRoute, placeHeistProps, updateHeist, updateFuse, closeFuse, camerasOff, vitrineSpot, vitrineStand, disposeHeist, heistEnterStage, heistLeaveStage,
   heistApproach, heistSendingBack, updatePlanStage, updateLock, updatePickpocket, updateLasers, updateCrack, updateGetaway, heistSkipGetaway, heistBoat, playEndingShot, heistRevealUpdate, openHeistDoor, REVEAL, heistRolStap, heistBuit,
 } from './heist.js';
+import { m13Waypoint } from './containerplan.js'; // #1485: de marker in het containerlabyrint wijst naar het volgende gat
 import { buitDelen } from './heistrollen.js';
 import { spawnFjordTrain, fjordLoadPoint, fjordCrossing, loadFjord, loadFjordNow, updateFjordTrain, sendFjordTrainAway, catchFjordTrainNow, disposeFjordTrain, fjordTrainState } from './fjordtrain.js';
 import { addDrunk } from './drunk.js';
@@ -2414,6 +2415,8 @@ function stageMarker(world, def) {
   if (st.kind === 'chase' && st.race && S.finish) return S.finish;
   // #1342: een garage wijst eerst naar de deur aan de straatkant, pas vlakbij naar het midden van de box
   if (st.kind === 'garage' && S.target && S.target.door) { const pl = hoofdspeler(world); return garageGuide(S.target, pl.inVehicle || pl, S); }
+  // #1485: in het containerlabyrint (M13) wijst de marker naar het gat van de eerstvolgende rij stapels, niet dwars door de containers
+  if (st.kind === 'goto' && def.heist && def.heist.bare && S.target) return m13Waypoint(hoofdspeler(world), S.target);
   return S.target || S.here;
 }
 
@@ -2588,7 +2591,8 @@ function enterStage(world, def, k) {
   // #963: een wachtstap krijgt een echte kring met passende spullen; de ring
   // licht op terwijl de klok loopt, zodat het wachten iets te zien geeft.
   // (#956) In een binnenset staat de kamer zelf al om de speler: geen kring op de vloer.
-  if ((st.kind === 'hold' || (st.kort && st.kort.ring)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
+  // #1485: een timingstap met een wachtfiguur (de bewaker onder de kraankooi van M13) krijgt die figuur ook
+  if ((st.kind === 'hold' || (st.kind === 'timing' && st.wacht) || (st.kort && st.kort.ring)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
   // De regelkaart (step.kaart) is lokaal en alleen beeld; een stap zonder kaart krijgt niets (startKaart geeft null).
   S.kaart = st.kaart ? startKaart(st, `${def.id || def.label || 'm'}:${k}`) : null;
   if (st.openCam || st.beats) beatStart(world, st, S, st.dressingAt || S.target || S.here); // AAA akte 3 en 4: alleen beeld
