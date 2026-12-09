@@ -458,9 +458,11 @@ function spawnInto(world, st) {
   if (!cand.length) return;
   cand.sort((a, b) => a[0] - b[0]);
   const mag = { covered: parkedCovered(world), grace: !(Number.isFinite(world.time) && Number.isFinite(st.fillUntil)) || world.time < st.fillUntil };
-  for (const [d, s] of cand) {
+  // de afstand tot een echte speler (of de camera in een film), niet tot het vooruitpunt van de rijrichting: daar mag het juist vullen
+  const ogen = [world.cameraOverride ? fociVan(world)[0] : hoofdspeler(world), ...(world.coopFoci || [])].filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y));
+  for (const [, s] of cand) {
     if (st.active.size >= MAX_ACTIVE) break;
-    if (!spawnAllowedAt(d, mag)) continue; // S9: niet in beeld laten ploppen; het vak blijft leeg tot de speler verder is
+    if (ogen.length && !spawnAllowedAt(dichtstbij(ogen, s.x, s.y), mag)) continue; // S9: niet in beeld laten ploppen; het vak blijft leeg tot de speler verder is
     if (propBlocked(s.x, s.y, s.angle, s.model)) { s.blocked = true; continue; }
     if (vehicleInTheWay(world, s.x, s.y, s.model)) continue;
     const v = new Vehicle(s.x, s.y, s.angle, s.model);

@@ -21,7 +21,7 @@ t('dicht scherm', () => {
 });
 t('bedrading', () => {
   const src = fs.readFileSync(new URL('../game/js/parkedcars.js', import.meta.url), 'utf8');
-  assert.ok(/if \(!spawnAllowedAt\(d, mag\)\) continue;/.test(src), 'spawnInto gebruikt de regel');
+  assert.ok(/if \(ogen\.length && !spawnAllowedAt\(dichtstbij\(ogen, s\.x, s\.y\), mag\)\) continue;/.test(src), 'spawnInto gebruikt de regel, gemeten vanaf de spelers en niet vanaf het vooruitpunt');
   assert.ok(/fillUntil: \(Number\.isFinite\(world\.time\) \? world\.time : 0\) \+ FILL_GRACE_S/.test(src), 'de eerste vulling heeft een eigen tijd');
 });
 if (!process.exitCode) console.log(`parkeerpop_test: ${n}/${n} ok`);
