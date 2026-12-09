@@ -50,4 +50,12 @@ for (const f of ['gamepad.js', 'hud_panel.js']) assert.match(fs.readFileSync(new
   assert.equal(meldVoertuig(w, { hub: { roster: { spelers: [{ slot: 1 }, { slot: 2 }] }, announce: (m, s) => sent.push(s) } }), true);
   assert.deepEqual(sent, [2], 'alleen de gast te voet leest de tip');
 }
+// E in een voertuig van de host is uitstappen, ook naast een terras, winkel of bankje (rijden8: de gast bleef zonder melding zitten).
+// coopgastlokaal.js laadt three van een CDN; net als coopgastlokaal_test.mjs leest deze test de bron.
+{
+  const bron = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
+  assert.ok(bron.includes('if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;'), 'geen winkel of horeca vanuit een voertuig');
+  const kort = bron.indexOf('if (zitIn) {'), act = bron.indexOf('if (tryActivityInteractGast(world))'), zit = bron.indexOf('const zit = gastZitKeuze(world);');
+  assert.ok(kort > 0 && kort < act && kort < zit, 'in een voertuig gaat E naar uitstappen vóór activiteit, uitkijkpunt en bankje');
+}
 console.log('multiplayermeerijcam_test: ok');
