@@ -9,6 +9,15 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Instappen: E (op de controller Y) bij een auto stapt nu altijd in, ook naast een bijbaanplek die op dat moment niet mag (eerder at die plek de toets op met "Niet nu"). Samen spelen: lokaal, iedere speler stapt zelf in; ongewijzigd voor de gast.
+- Een kapotte heli op een dak laat je nu uitstappen: je klimt via de brandtrap naar de straat. Een heele heli op een dak vraagt nog steeds om eerst te landen op de grond of een platform. Samen spelen: de bestuurder stapt uit; passagiers volgen hun eigen uitstapregel.
+- Een luchtballon op het water: E zet je met de grondploeg aan de kant, ook met een lege tank. Samen spelen: alleen de eigen ballon, lokaal.
+- De Kadedienst (vroeger Vaardienst): start alleen vanuit de rondvaartboot met G (op de controller via het actiewiel), betaalt €100 tot €150 per dienst en heeft bij een haven altijd een vrije rondvaartboot klaarliggen. E blijft in- en uitstappen. Samen spelen: de dienst is van wie het spel opende; een gast vaart mee als passagier.
+- Schade aan je eigen voertuig bij een botsing telt dubbel, op elke moeilijkheid (de verhouding tussen de standen blijft). Samen spelen: per speler, lokaal.
+- Het veer op de Diepenring heet nu Pont Diepenring (met kapitein Klaas), niet meer naar de Lauwerszee. Samen spelen: alleen tekst.
+- De hoge vijf of het kusje met K geeft nu ook jou gezondheid, niet alleen je metgezel. Samen spelen: alleen met je eigen metgezel, lokaal.
+- Het vliegtuig vliegt niet meer door gebouwen en de Martinitoren heen, en draait bij de rand van de kaart zelf terug. Samen spelen: de piloot rekent, de gast ziet het via de snapshot.
+
 - Filmpjes overslaan: een korte tik op Spatie meteen aan het begin van een scène (of terwijl die nog laadt) slaat hem nu ook over; eerder deed zo'n tik niets. Samen spelen: ongewijzigd, de skip van wie het spel opende stopt de scène bij iedereen en een gast slaat alleen de eigen weergave over.
 - De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen of het de computer- of de telefoonversie is, geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
 
