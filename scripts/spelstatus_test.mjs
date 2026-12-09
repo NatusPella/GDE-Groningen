@@ -67,4 +67,24 @@ eq(zonderSpreker('Anita: Honderdvijftig euro verdienen.'), 'Honderdvijftig euro 
 eq(zonderSpreker('Tammo : Eerst geld.'), 'Eerst geld.', 'ook met een spatie');
 eq(zonderSpreker('Zonder voorvoegsel.'), 'Zonder voorvoegsel.', 'zonder voorvoegsel blijft hetzelfde');
 
+
+// S1 (#1475): neergaan met sterren kost de boete van een arrest; de bon zegt dat en rekent het af
+b = uitslagBon({ busted: false, boete: 120, geld: 1000, zoekniveau: 2 });
+ok(b.regels.some((r) => r.label === 'Boete (gezocht)' && r.soort === 'min') && !b.regels.some((r) => r.label === 'Ziekenhuis'), 'neergaan met sterren: een boete in plaats van een gratis ziekenhuis');
+eq(b.over, '€880', 'de boete gaat van het geld af');
+b = uitslagBon({ busted: false, boete: 0, geld: 1000 });
+ok(b.regels.some((r) => r.label === 'Ziekenhuis' && r.waarde === 'gratis'), 'zonder sterren blijft het ziekenhuis gratis');
+{
+  const { requestRespawn } = await import('../game/js/world.js');
+  const { bustFine } = await import('../game/js/economy.js');
+  const w = (wanted) => ({ wanted, money: 1000, player: { inVehicle: null }, pendingRespawn: null, addMessage() {} });
+  const a = w(2); requestRespawn(a);
+  eq(a.pendingRespawn.moneyPenalty, bustFine(2, 1000), 'requestRespawn: dood met twee sterren kost de arrestboete');
+  const c = w(0); requestRespawn(c);
+  ok(!(c.pendingRespawn.moneyPenalty > 0), 'requestRespawn: dood zonder sterren is gratis');
+  const d = w(3); d.player.inVehicle = { missionCar: true }; requestRespawn(d);
+  ok(!(d.pendingRespawn.moneyPenalty > 0), 'requestRespawn: in een geleende missieauto gratis, net als het arrest');
+  const e = w(2); requestRespawn(e, { busted: true, moneyPenalty: 77 });
+  eq(e.pendingRespawn.moneyPenalty, 77, 'een arrest houdt zijn eigen boete');
+}
 console.log(`spelstatus_test: ${n} controles ok`);

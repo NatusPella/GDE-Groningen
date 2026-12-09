@@ -2,7 +2,8 @@
 // police, missions, hud) receives this same object and reads/writes the
 // arrays and fields it owns. See ARCHITECTURE.md for the full contract.
 import { noteMoney } from './finance.js';
-import { START_MONEY } from './economy.js';
+import { START_MONEY, deathFine } from './economy.js';
+import { scaleFine } from './difficulty.js';
 
 export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0 };
 
@@ -76,7 +77,14 @@ export function readingSeconds(text) {
 // OPGEPAKT slow-motion shot, which calls respawnPlayer when it ends.
 export function requestRespawn(world, opts = {}) {
   if (world.pendingRespawn) return;
-  world.pendingRespawn = { ...opts, announced: true };
+  // Neergaan met sterren kost dezelfde boete als opgepakt worden (besluit coördinator 09-12, S1 #1475); zonder sterren is het gratis.
+  // Dood door een medespeler (PvP) loopt via multiplayerpvpwereld.js en komt hier niet langs.
+  let moneyPenalty = opts.moneyPenalty;
+  if (!opts.busted && !(moneyPenalty > 0) && (world.wanted | 0) > 0) {
+    const p = world.player;
+    moneyPenalty = scaleFine(deathFine(world.wanted, world.money, p && p.inVehicle));
+  }
+  world.pendingRespawn = { ...opts, ...(moneyPenalty > 0 ? { moneyPenalty } : null), announced: true };
   world.addMessage(opts.busted ? 'OPGEPAKT' : 'DOOD', 3.5);
 }
 

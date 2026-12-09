@@ -159,10 +159,14 @@ S.clearOutdoorSeats(); S.registerOutdoorSeats('1,1', S.seatsOfCell(items, [slotT
 {
   const w = maakWereld({ player: { x: 10, y: 20, vx: 0, vy: 0, angle: 0, gz: 0, z: 0 } });
   const p = w.player;
+  w.health = 30;
   S.startSit(w, p, S.nearestFreeSeat(w, p));
   for (let i = 0; i < 600; i++) { w.time += 1 / 60; A.updateSit(1 / 60, w); }
   ok(p.zit, 'rustig blijven zitten');
-  near(w.health, 70, 0.3, 'in tien seconden rust herstel je 10 gezondheid, langzaam');
+  near(w.health, 40, 0.3, 'in tien seconden rust herstel je 10 gezondheid, langzaam');
+  for (let i = 0; i < 1800; i++) { w.time += 1 / 60; A.updateSit(1 / 60, w); }
+  near(w.health, S.SIT_HEAL_MAX, 1e-6, 'S1 (#1475): een bankje lapt je op tot de helft, niet verder');
+  eq(S.SIT_HEAL_MAX, 50, 'de helft');
   ok(w.msgs.some((m) => m.includes('herstelt langzaam')), 'één keer een uitleg');
   eq(w.msgs.filter((m) => m.includes('herstelt langzaam')).length, 1, 'niet elke tik');
   w.health = 100; A.updateSit(1 / 60, w); eq(w.health, 100, 'nooit boven 100');
@@ -351,7 +355,7 @@ S.clearOutdoorSeats(); S.registerOutdoorSeats('1,1', S.seatsOfCell(items, [slotT
   const { handleEvent, stepFigures, spelerRecord } = await import('../game/js/coopnet.js');
   reset();
   S.registerOutdoorSeats('1,1', S.seatsOfCell(items, []));
-  const g = fig(2, 10, 20.1, { health: 50 }), h = fig(3, 10, 20.0);
+  const g = fig(2, 10, 20.1, { health: 40 }), h = fig(3, 10, 20.0);
   const w = maakWereld({ coopNet: { role: 'host' }, coopFigures: { 2: g, 3: h }, coopMeld: (slot, t) => w.msgs.push(slot + ':' + t) });
   w.player = { x: 400, y: 400, vx: 0, vy: 0, angle: 0, gz: 0, z: 0 };
   ok(handleEvent(w, { k: 'zit', a: 'zit' }, 2), 'de gastheer zet de gast op het bankje');
@@ -361,7 +365,7 @@ S.clearOutdoorSeats(); S.registerOutdoorSeats('1,1', S.seatsOfCell(items, [slotT
   g.input = { mx: 0, my: 0, buttons: 0, yaw: 0 };
   stepFigures(w, 1 / 30);
   ok(g.zit && g.x === x0 && g.y === y0 && g.vx === 0, 'een zittende figuur blijft staan zolang hij niet beweegt');
-  ok(g.health > 50, 'en rust uit');
+  ok(g.health > 40, 'en rust uit');
   const rec = spelerRecord(w, g, 2);
   ok(rec.sit === true && Math.abs(rec.sitH - 0.46) < 1e-9, 'het record van het snapshot draagt sit en de hoogte');
   const rec3 = spelerRecord(w, fig(4, 0, 0), 4);

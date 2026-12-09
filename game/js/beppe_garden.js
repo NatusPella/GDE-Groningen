@@ -48,6 +48,8 @@ import { gableRoofX, windowAt, jitterIco } from './countrymodels.js';
 import { repairVehicle } from './garages.js';
 import { isOwnVehicle } from './ownedvehicles.js';
 import { WEAPON_STOCK } from './shops.js';
+import { quotumNeem } from './finance.js';
+import { BEPPE_WEAPONS_PER_DAY } from './economy.js';
 import { addStaticCollider } from './breakables.js';
 import { buildBeppeRoom, visitPrompt, visitInteract, visitTick, dropInside, resetVisit, visitDebug, visitStatus } from './beppe_binnen.js'; // #1063: the inside
 import { escapeHtml as esc } from './htmlescape.js';
@@ -592,11 +594,14 @@ function giveAllWeapons(w) {
   return n;
 }
 
-function gift(w) {
+// S1 (#1475): gezondheid en reparatie bij elke rust, de wapens één keer per speldag (de eerste herinnering geeft ze altijd); zonder
+// die grens was het tuinbankje een gratis wapenwinkel.
+function gift(w, first = false) {
   w.health = 100;
   const vehicles = repairOwnVehicles(w);
-  const weapons = giveAllWeapons(w);
-  return { vehicles, weapons };
+  const armed = first || quotumNeem('beppe-wapens', BEPPE_WEAPONS_PER_DAY);
+  const weapons = armed ? giveAllWeapons(w) : 0;
+  return { vehicles, weapons, armed };
 }
 
 // --- cards (text from beppe_texts.js) ---------------------------------------
@@ -620,7 +625,7 @@ function showArrivalCard(w) {
   return true;
 }
 
-function showRemembranceCard(w, first) {
+function showRemembranceCard(w, first, armed = true) {
   if (first) {
     const body = `${REMEMBRANCE.her.fries} (${REMEMBRANCE.her.nl}) ${REMEMBRANCE.hope} ${REMEMBRANCE.certain} ${REMEMBRANCE.gift}`;
     const bodyHtml = `${esc(REMEMBRANCE.her.fries)}<br><span class="nl-sub" lang="nl">${esc(REMEMBRANCE.her.nl)}</span>`
@@ -635,6 +640,7 @@ function showRemembranceCard(w, first) {
   }
   showCard(w, {
     kind: 'tip', kicker: BEPPE_SIGN, title: REMEMBRANCE.giftShort,
+    body: armed ? 'Je wapens zijn ook weer aangevuld.' : 'Je wapens vult Beppe één keer per dag aan.',
     duration: 6, key: 'beppe-rust', voice: false,
   });
 }
@@ -695,9 +701,9 @@ export function tryBeppeGardenInteract(w) {
   // vehicles are idempotent); the remembrance card only the first time
   // the remembrance card belongs to the memory phase (#1063): while she lives the bench is only a rest stop
   const first = visitStatus().phase === 'herinnering' && !hasUnique(TRIBUTE.set, TRIBUTE.remembrance);
-  gift(w);
+  const g = gift(w, first);
   if (first) recordUnique(w, TRIBUTE.set, TRIBUTE.remembrance);
-  showRemembranceCard(w, first);
+  showRemembranceCard(w, first, g.armed);
   if (!dovesOff) sessionMarks.waitForDoves = true;
   return true;
 }
@@ -728,7 +734,7 @@ export function updateBeppeGarden(dt, w) {
   if (visitStatus().phase === 'herinnering' && !hasUnique(TRIBUTE.set, TRIBUTE.remembrance) && near(p, site.house, LAYOUT.houseR)) {
     const first = true;
     recordUnique(w, TRIBUTE.set, TRIBUTE.remembrance);
-    gift(w);
+    gift(w, first);
     showRemembranceCard(w, first);
     sessionMarks.waitForDoves = true;
   }
