@@ -18,7 +18,9 @@
 //   always    unlocked from the start (the duo)
 //
 // The cast follows docs/verhaal/nieuw/00-OVERZICHT.md; storyarc.js CHARACTERS holds
-// the in-game name cards (namecard.js) for the same people.
+// the in-game name cards (namecard.js) for the same people. The facts (where they live,
+// since when) come from the dossiers (characterdossiers.js, the single source):
+// scripts/characterdossiers_test.mjs holds this card and the name cards against them.
 import { recordUnique, hasUnique } from './achievements.js';
 import { baseSpeaker } from './speakers.js';
 
@@ -28,7 +30,7 @@ export const CHARACTERS = [
     role: 'Stadjer met een Escapade die nauwelijks rijdt.',
     bio: 'Droog, uit het Oosterpark, met een rode Fjord Escapade die nauwelijks rijdt. Kan duiven sturen, en doet daar heel gewoon over. Net afgestudeerd en al sinds de studie verliefd op zijn beste vriendin. Hij zegt het nooit.',
     quote: 'Ik zeg niks. Dat is ook een antwoord.',
-    relation: 'De helft van het duo, en sinds de KEI-week haar huisgenoot in Paddepoel. Zegt het belangrijke in vijf woorden.',
+    relation: 'De helft van het duo, en sinds de verhuisdag van 14 augustus haar huisgenoot in Paddepoel. Zegt het belangrijke in vijf woorden.',
     missions: ['H3', 'H4', 'H5', 'H7', 'H9', 'H10', 'H12', 'H14', 'H17'],
   },
   {
@@ -36,7 +38,7 @@ export const CHARACTERS = [
     role: 'Heeft altijd een plan B. Plan A is ook van haar.',
     bio: 'Snel, ad rem en de baas van het duo. Tekent soms een wagen met een luik op een bierviltje en zegt dan dat het een tekening is. Regelt alles zelf. Komt van het platteland: ze kan boeren en voetballen en zegt dat feitelijk.',
     quote: 'Rijden, niet praten.',
-    relation: 'De andere helft. Huurde de flat in Paddepoel, met hem als huisgenoot. Regelt alles en wint meestal.',
+    relation: 'De andere helft. Huurde de flat in Paddepoel, met hem als huisgenoot sinds de verhuisdag van 14 augustus. Regelt alles en wint meestal.',
     missions: ['H1', 'H2', 'H6', 'H8', 'H11', 'H13', 'H15', 'H16', 'H18'],
   },
   {

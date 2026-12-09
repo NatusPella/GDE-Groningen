@@ -284,6 +284,24 @@ t('de kaart is aangesloten op Verhaal > Personages (broncheck)', () => {
   assert.match(vu, /from '\.\/personagedossier\.js'/, 'de opmaak van het dossier staat in personagedossier.js (kop, feiten, Samen in, Meer)');
 });
 
+// S12 (#1482): één bron voor de personagekaart. De kaart in Verhaal (characters.js) en de naamkaart (storyarc_nieuw.js) mogen
+// anders formuleren, maar de feiten komen uit het dossier: wie zegt sinds wanneer ze huisgenoten zijn, noemt de datum van het dossier.
+const N = await import('../game/js/storyarc_nieuw.js');
+t('personagekaart en naamkaart volgen het dossier (huisgenoot sinds dezelfde dag)', () => {
+  for (const id of ['tammo', 'anita']) {
+    const d = D.dossierOf(id);
+    const datum = (String(d.homeAddress).match(/sinds (\d+ [a-z]+)/) || [])[1];
+    assert.ok(datum, `${id}: het dossier noemt een datum`);
+    const kaart = C.CHARACTERS.find((c) => c.id === id);
+    const teksten = [['kaart.bio', kaart.bio], ['kaart.relation', kaart.relation], ['naamkaart.bio', N.CHARACTERS[id] && N.CHARACTERS[id].bio]];
+    for (const [waar, tekst] of teksten) {
+      if (!/huisgenoot/.test(String(tekst || '')) || !/sinds/.test(String(tekst))) continue;
+      assert.ok(String(tekst).includes(datum), `${id} ${waar}: huisgenoot sinds ${datum} (dossier), staat er: ${tekst}`);
+      assert.doesNotMatch(String(tekst), /KEI-week/, `${id} ${waar}`);
+    }
+  }
+});
+
 if (!process.exitCode) {
   const stats = { canon: 0, proposal: 0 };
   for (const d of D.DOSSIERS) { const s = B.fillStats(d); stats.canon += s.canon; stats.proposal += s.proposal; }
