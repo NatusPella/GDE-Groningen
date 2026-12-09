@@ -27,6 +27,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-logo .gde-mark { line-height: 0.78; }
 #pause-menu .pm-q-info { font-size: 18px; margin-top: 4px; }
 #pause-menu .pm-q-info:empty { display: none; }
+#pause-menu .pm-q-loopt { display: block; font-size: 0.8em; letter-spacing: 0.02em; } /* Samen spelen: de wereld loopt door achter het menu (#1479) */
 #pause-menu .ra { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; height: var(--ra-h); padding: 0 16px 0 24px; font-family: var(--ds-font-kop); font-size: 28px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); transition: color 0.2s; }
 #pause-menu .ra .ra-ic { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
 #pause-menu .ra[aria-current="true"] .ra-ic { color: var(--g); opacity: 1; }
