@@ -1498,6 +1498,9 @@ function spawnMissionBoat(def, map) {
 let forceStart = false;
 function startMission(world, def) {
   removeLeftover(world);
+  // S8c (#1484): een gesprek van daarvoor (de wandelscène van de verhuizing, h1x-flat) liep door in de stunt van M01 ("De mosterd is van
+  // Oma" onder de stuntpunten). Een missie begint met een schone lei: haar eigen intro en talk komen hieronder.
+  stopTalk();
   chainState().tags = new Set();
   chainState().posten = null; // Samen spelen (#983): de posten van een vorige poging tellen niet mee
   chainState().bakeTier = null;

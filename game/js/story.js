@@ -1670,7 +1670,8 @@ export function updateStory(dt, w) {
   // the next step's text waits until a scene has been over for a moment, and
   // until the step's character has taken over: its "Bel Rikus" would hold the handover off
   const handoverDue = !!step.player && hoofdspeler(w).character !== step.player && !isMissionActive();
-  if (rt.leadAt >= 0 && w.time >= rt.leadAt && !isCinematicActive() && sinceCinematic() > LEAD_AFTER_SCENE && !storyFunBusy() && !handoverDue) {
+  // S8c (#1484): ook niet tijdens een missie: de Kletsmaar-melding van de verhuizing kwam midden in de stunt van M01
+  if (rt.leadAt >= 0 && w.time >= rt.leadAt && !isCinematicActive() && sinceCinematic() > LEAD_AFTER_SCENE && !storyFunBusy() && !handoverDue && !isMissionActive()) {
     rt.leadAt = -1;
     if (step.lead) phone(who(step.lead[0]), step.lead[1], 7, undefined, !!step.silent);
     sendScript(step, 'start');

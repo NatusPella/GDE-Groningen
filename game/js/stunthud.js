@@ -37,7 +37,7 @@ const CSS = `
 #hud .stunt-pop.bad b, #hud .stunt-pop.bad { color: var(--ds-c-rood-glas); }
 @keyframes sh-rise { 0% { transform: translateY(20px) scale(0.85); opacity: 0; } 12% { transform: translateY(0) scale(1.05); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
 /* missiestart.js: de introkaart onder de doelbalk, niet midden over de actie */
-#hud .stunt-brief { position: absolute; left: 50%; top: calc(var(--hud-goal-bottom, 104px) + 10px); transform: translateX(-50%); width: min(340px, 86vw); box-sizing: border-box;
+#hud .stunt-brief { position: absolute; left: 50%; top: calc(var(--hud-b-bottom, 104px) + 10px); transform: translateX(-50%); width: min(340px, 86vw); box-sizing: border-box;
   padding: 14px 18px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ds-c-glas) 88%, transparent); border: 1px solid color-mix(in srgb, var(--ds-c-licht-groen) 30%, transparent);
   border-top: 3px solid var(--ds-c-licht-groen); color: var(--ds-c-creme); text-shadow: var(--hud-shadow); animation: hud-rise var(--dur-slow, 320ms) var(--ease-out, ease-out); }
 #hud .stunt-brief.out { opacity: 0; transition: opacity 0.4s; }
