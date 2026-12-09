@@ -197,7 +197,7 @@ export function koopPerceel(w, id) {
   const money = Number.isFinite(w && w.money) ? w.money : 0;
   const r = PF.acquireParcel(getBezit(), farm, o.parcel, o.price, Math.floor(farm.uren / 24), money, { region: o.region, place: o.place });
   if (!r.ok) return { ...r, text: buyFailText(r) };
-  noteMoney('Winkels'); w.money -= o.price;
+  noteMoney('Bezit'); w.money -= o.price;
   B.boek(farm, { kosten: o.price, post: 'aankoop' });
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal, een gast hoort het niet)
   claimSend({ id, action: 'claim' });
@@ -287,7 +287,7 @@ export function koopPand(w, osm) {
   const farm = getBoerderij();
   const r = BZ.buyBusiness(getBezit(), o.row, o.kind, o.town, Math.floor(farm.uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: buyFailText(r) };
-  noteMoney('Winkels'); w.money -= r.cost;
+  noteMoney('Bezit'); w.money -= r.cost;
   sfxEvent(w, 'deed_stamp');   // SFX ronde 6: de akte wordt gestempeld (per speler: lokaal)
   markeer();
   try { unlockAchievement(w, 'bz_winkel'); } catch (e) { devWarn('bezitlive', e); }
@@ -352,7 +352,7 @@ export function bestrijd(w, ids, what) {
 export function koopVee(w, id, sp) {
   const r = buyHerd(getBezit(), id, sp, Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ok: false, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'al-vee' ? 'Op dit perceel loopt al vee.' : r.why === 'niet-van-jou' ? 'Dit perceel is niet van jou.' : 'Dit vee past niet op dit perceel.' };
-  noteMoney('Winkels'); w.money -= r.cost; markeer();
+  noteMoney('Bezit'); w.money -= r.cost; markeer();
   return { ok: true, n: r.n, text: `${r.n} ${SPECIES[sp].naam.toLowerCase()} gekocht voor ${euro(r.cost)}.` };
 }
 // De schenking van hoeve Zeldenrust (#1373) in zijn geheel: erf en percelen in de boerderij (boerderijlive.schenkHoeve), de percelen als eigen bezit en twaalf koeien op de weide
@@ -381,7 +381,7 @@ export { KLUSSEN as DIERKLUSSEN };
 export function belArts(w, id) {
   const r = cure(herdsOf(getBezit())[id], Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ok: false, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : 'Deze kudde is niet ziek.' };
-  noteMoney('Winkels'); w.money -= r.cost; markeer();
+  noteMoney('Bezit'); w.money -= r.cost; markeer();
   return { ok: true, text: `De dierenarts was er: ${euro(r.cost)}. De kudde is beter.` };
 }
 export function verkoopVee(w, id) {
@@ -503,7 +503,7 @@ export function koopMobiel(w, id) {
   if (!branchOpen('business')) return { ok: false, why: 'dicht', text: branchClosedText('business') };
   const r = BZ.buyMobile(getBezit(), id, Math.floor(getBoerderij().uren / 24), Number.isFinite(w && w.money) ? w.money : 0);
   if (!r.ok) return { ...r, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'al-van-jou' ? 'Deze wagen is al van jou.' : 'Kopen lukt nu niet.' };
-  noteMoney('Winkels'); w.money -= r.cost; markeer();
+  noteMoney('Bezit'); w.money -= r.cost; markeer();
   return { ok: true, cost: r.cost, text: `De ${BZ.MOBILE_TYPES[id].label.toLowerCase()} is van jou voor ${euro(r.cost)}.` };
 }
 // De wagen als cadeau (de verhaal-epic: Tessa en Tammo beginnen met een frietwagen): zonder kosten en zonder prijs te raken. Slaagt niet als je hem al hebt.
@@ -633,7 +633,7 @@ export function dayTick(w) {
   net += ev.money;                                                                                // een boete of de dierenarts is geen passief inkomen: geen rem
   const premium = Math.round(PC.premiumBetween(b, from, last, calOf));                            // de premie van de stortbuiverzekering is een kost per speldag
   net -= premium;
-  if (net !== 0) { noteMoney(net > 0 ? 'Winkels' : 'Overige uitgaven'); w.money = Math.max(0, (w.money || 0) + net); }
+  if (net !== 0) { noteMoney(net > 0 ? 'Bezit' : 'Overige uitgaven'); w.money = Math.max(0, (w.money || 0) + net); }
   if (w && typeof w.addMessage === 'function') for (const t of ev.lines.slice(-3).concat(sn.lines.slice(-2))) w.addMessage(t, 5, { kind: 'tip', key: 'bz-nieuws' });
   markeer();
   lastReport = { from: from + 1, to: day, days: rep.days, parcels: Math.round(rep.net), business: Math.round(bizNet), mobile: Math.round(mobNet), snack: Math.round(sn.own + sn.passive + sn.fixed), chains: ch.bonus, eventMoney: Math.round(ev.money), news: ev.lines.length, premium, net: Math.round(net), tax: Math.round(tax), events: rep.events, worked: rep.staff.worked || [] };
