@@ -10,7 +10,7 @@ import { shallowWater, waterPolyAt, BRIDGE_DRY } from './waterlevels.js';
 import { trafficSignalsNear, trafficLightPhaseMove } from './trafficlights.js';
 import { resolvePropCollisions } from './breakables.js';
 import { shardPuncture } from './roadshards.js';
-import { CRASH_DAMAGE_SCALE, vehicleContacts, recordContact, reportImpact } from './vehicleimpact.js';
+import { CRASH_DAMAGE_SCALE, PLAYER_CRASH_DAMAGE, vehicleContacts, recordContact, reportImpact } from './vehicleimpact.js';
 export { CRASH_DAMAGE_SCALE, vehicleContacts, recordContact, reportImpact } from './vehicleimpact.js';
 import { vehicleImpactDamage, wallImpactDamage, landingImpactDamage, flatTirePossible } from './impactbalance.js';
 import { EDGE, shoreBlocks, lastDryDistance, edgeBackOff } from './wateredge.js';
@@ -1232,7 +1232,7 @@ function applyImpactDamage(v, dmg, playerInvolved, world) {
     if (dmg >= HORSE_KNOCK_DAMAGE) v.health = Math.min(v.health, HORSE_KNOCKED_HEALTH);
     return;
   }
-  if (v.driver === 'player') dmg = assistDamage(dmg) * vehicleDamageFactor(); // #1169: Schade aan je voertuig (Standaard: 1)
+  if (v.driver === 'player') dmg = assistDamage(dmg) * vehicleDamageFactor() * PLAYER_CRASH_DAMAGE; // #1169: Schade aan je voertuig (Standaard: 1); x2 sinds 0.70
   if (valtOm(v, dmg)) valOm(v); // #1018: een fiets zonder rijder valt om en ligt tot hij rechtgezet wordt
   // een politicauto op vijf sterren heeft een pantser (#436): hij houdt meer
   // klappen voordat de speler hem stuk rijdt

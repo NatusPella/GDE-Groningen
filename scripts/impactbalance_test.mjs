@@ -54,10 +54,13 @@ function crash(pSpeed, oSpeed) {
 const zacht = crash(1, 1); // 2 m/s: onder de drempel
 ok('een botsing van 2 m/s kost geen gezondheid', zacht.p.health === 100 && zacht.o.health === 100, `${zacht.p.health}/${zacht.o.health}`);
 const stads = crash(5, 5); // kop-op-kop: 10 m/s
-ok('een stadsaanrijding van 10 m/s kost minder dan 4 punten', 100 - stads.p.health < 4 && 100 - stads.p.health > 0, String(100 - stads.p.health));
+// kwaliteitsronde 0.70 (S11): de eigen auto krijgt twee keer zoveel schade (vehicleimpact.js PLAYER_CRASH_DAMAGE); de grenzen
+// van #934 (minder dan 4 punten, meer dan 90 over) gingen mee naar 8 en 80
+ok('een stadsaanrijding van 10 m/s kost minder dan 8 punten', 100 - stads.p.health < 8 && 100 - stads.p.health > 0, String(100 - stads.p.health));
+ok('de eigen auto krijgt twee keer de schade van een AI-auto in dezelfde klap', Math.abs((100 - stads.p.health) - 2 * (100 - stads.o.health)) < 0.01, `${100 - stads.p.health} tegen ${100 - stads.o.health}`);
 const hard = crash(25, 15); // kop-op-kop: 40 m/s
 ok('een harde klap van 40 m/s kost meer dan een stadsaanrijding', 100 - hard.p.health > 100 - stads.p.health, `${100 - hard.p.health} vs ${100 - stads.p.health}`);
-ok('ook een harde klap sloopt de auto niet in één keer', hard.p.health > 90, String(hard.p.health));
+ok('ook een harde klap sloopt de auto niet in één keer', hard.p.health > 80, String(hard.p.health));
 
 console.log(`impactbalance_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
