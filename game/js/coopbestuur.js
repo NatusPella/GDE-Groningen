@@ -24,7 +24,7 @@ export const BESTUUR_TEKST = {
   slot: 'Dat slot zit dicht.',
   kraak: 'Je rammelt aan het slot. Blijf staan en druk over een tel nog eens op {E}.',
   vast: 'Deze fiets staat vast, probeer een andere.',
-  vlieg: 'Een helikopter of vliegtuig besturen kan alleen in je eigen spel.',
+  vlieg: 'Dit toestel bestuur je niet: het hoort bij de politie, het verhaal of een rondvlucht.',
   ballon: 'In een ballon zit je als gast mee; de brander bedient wie het spel opende.',
   gedeeld: 'Deze is van een ander en wordt niet gedeeld.',
   kapot: 'Je voertuig is kapot. Je staat weer buiten.',
@@ -83,8 +83,8 @@ export const bestuurderVan = (world, slot) => (rijders(world)[slot] || null);
 export const COOP_STANDAARD_VOERTUIG = Object.freeze({ stoelen: 2, passagiers: 3, bestuur: 'gast' });
 export const coopRegelVoor = (v) => coopVanModel(v && v.model) || COOP_STANDAARD_VOERTUIG;
 
-// Mag een gast dit voertuig besturen? Eerst de regel uit het register: een helikopter, vliegtuig,
-// bus, trein of politieauto staat op 'nee'; daarna de toestand van dit exemplaar (bezet, verkeer,
+// Mag een gast dit voertuig besturen? Eerst de regel uit het register: een bus, trein of politieauto
+// staat op 'nee'; een vrije helikopter of vliegtuig mag (#525, de invoer komt van zijn eigen as en knoppen); daarna de toestand van dit exemplaar (bezet, verkeer,
 // opdrachtauto, eigen auto van de host). Een eigen voertuig dat een gast meenam (#449, coopbezit.js)
 // mag wel, als die hem deelt (recht 'ik' is alleen voor de eigenaar). Geeft null als het mag, anders de reden.
 export function weigerReden(v, slot = null) {
@@ -317,7 +317,10 @@ export function bestuurTick(world, dt) {
   for (const slot of Object.keys(lijst)) {
     const r = lijst[slot], v = r.v, l = lichaamVan(world, +slot);
     if (!l || !bestuurt(l) || !v) { bestuurLos(world, +slot); continue; }
-    if (v.wrecked || v.sinking || v.isHeli || v.isPlane || v.isBalloon) { // kapot, aan het zinken: de gast staat weer buiten (op de grond bij de groep als er geen droge plek is)
+    // kapot, aan het zinken: de gast staat weer buiten (op de grond bij de groep als er geen droge plek is). Een heli of vliegtuig
+    // hoort hier niet (#1474): sinds #525 mag een gast die besturen, maar deze oude regel zette hem het volgende beeld weer buiten
+    // met "Je voertuig is kapot". Een ballon blijft: daarin zit een gast alleen mee.
+    if (v.wrecked || v.sinking || v.isBalloon) {
       haken.exit && r.proxy.inVehicle === v && haken.exit(r.proxy, world.map, world);
       klaar(world, +slot, r, l);
       if (haken.bijGroep && v.sinking) haken.bijGroep(world, l, (+slot * 1.7) % (Math.PI * 2));
