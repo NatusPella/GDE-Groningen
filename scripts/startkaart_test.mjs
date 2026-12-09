@@ -155,7 +155,7 @@ t('de medaille-eisen volgen de moeilijkheidsstand via difficulty.js (#800)', () 
   const verwacht = {
     carbid: { ontspannen: ['36 punten', '64 punten', '96 punten'], uitdagend: ['56 punten', '100 punten', '150 punten'] },
     kermis: { ontspannen: ['48 punten', '88 punten', '128 punten'], uitdagend: ['75 punten', '138 punten', '200 punten'] },
-    drift: { ontspannen: ['2.000 punten', '4.000 punten', '7.200 punten'], uitdagend: ['3.125 punten', '6.250 punten', '11.250 punten'] },
+    drift: { ontspannen: ['1.200 punten', '2.800 punten', '5.600 punten'], uitdagend: ['1.875 punten', '4.375 punten', '8.750 punten'] },
     klimtoren: { ontspannen: ['binnen 1:40', 'binnen 1:00', 'binnen 0:38'], uitdagend: ['binnen 1:04', 'binnen 0:38', 'binnen 0:24'] },
     zwembad: { ontspannen: ['binnen 2:05', 'binnen 1:35', 'binnen 1:20'], uitdagend: ['binnen 1:20', 'binnen 1:01', 'binnen 0:51'] },
     waterski: { ontspannen: ['520 punten', '1.040 punten', '1.760 punten'], uitdagend: ['813 punten', '1.625 punten', '2.750 punten'] },

@@ -145,7 +145,7 @@ export const START = {
   padel: { baan: null, plek: 'Op de dichtstbijzijnde padelbaan', klus: 'Eén potje padel, gewonnen of verloren.' },
   golf: { baan: null, plek: 'Het Stadspark of een golfbaan', klus: 'Eén ronde discgolf of pitch & putt.' },
   hengelen: { baan: null, plek: 'Aan de kant van elk water', klus: 'Hengel één vis aan de kant (I).' },
-  race: { baan: null, plek: 'Kardinge of een driftzone', klus: 'Eén kartrace of driftronde.' },
+  race: { baan: null, plek: 'De kartbaan in Ulrum of een driftzone', klus: 'Eén kartrace of driftronde.' },
   buiten: { baan: null, plek: 'Het Stadspark of het Grunopark', klus: 'Eén activiteit buiten: skaten, waterskiën, klimmen, zwemmen of wandelen.' },
 };
 export const startVan = (vak) => START[vak] || null;

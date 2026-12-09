@@ -100,17 +100,18 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
   // regattaMedaille: 1 = goud ... 3 = brons; MEDALS en de records tellen andersom (3 = goud)
   const stand = cleanDifficulty(getSettings().difficulty);
   const rr = r.reg, rm = regattaMedaille(rr, stand), medal = rm ? 4 - rm : 0;
-  if (medal === 3) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
+  // de medaille hangt aan de klok, de plaats aan de bots: "winnaar" alleen wie ook als eerste binnen is
+  const plaats = speelPlaats(rr, hoofdspeler(w).x, hoofdspeler(w).y, r.bots), gewonnen = plaats === 1 && rr.klaar;
+  if (gewonnen) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
   const plas = !!r.plas, rec = recordChallengeResult(w, difficultyRecordKey(stand, plas ? PLAS.record : 'regatta'), { value: rr.tijd, medal, lower: true });
   recordStat(w, 'regatta');
   const bel = plas ? plasBeloning(medal) : { geld: [0, 15, 25, 40][medal] || 0, xp: 18 + medal * 3 };
   const premie = loopbaanVerdien(w, 'race', bel.geld, { xp: bel.xp, n: 1, uniek: 'regatta', ...(plas ? { uniek: PLAS.record } : null) }); // loopbaan (#381)
-  const plaats = speelPlaats(rr, hoofdspeler(w).x, hoofdspeler(w).y, r.bots);
   const stats = [['Plaats', plaatsTekst(plaats, r.bots.length + 1)], ['Tijd', fmtTime(rr.tijd)], ['Richttijd', fmtTime(rr.richttijd)], ['Tonnen', String(rr.gerond)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   volgendeTredeRij(stats, [...regattaMedailleFactoren(stand)].reverse().map((f) => f * rr.richttijd), rr.tijd, { medal, lager: true, klok: true });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  gameUi.showBanner({ kind: medal ? 'pass' : 'fail', title: medal === 3 ? (plas ? 'WINNAAR OP DE HOORNSE PLAS' : 'WINNAAR VAN DE REGATTA') : medal ? 'MOOI GEVAREN' : 'UITGEVAREN', reason: medal ? 'Twee rondes langs alle tonnen' : 'Je was niet snel genoeg voor een medaille: let op de wind', reward: premie, stats });
+  gameUi.showBanner({ kind: medal ? 'pass' : 'fail', title: gewonnen && medal ? (plas ? 'WINNAAR OP DE HOORNSE PLAS' : 'WINNAAR VAN DE REGATTA') : medal ? 'MOOI GEVAREN' : 'UITGEVAREN', reason: medal ? 'Twee rondes langs alle tonnen' : 'Je was niet snel genoeg voor een medaille: let op de wind', reward: premie, stats });
 }
 
 function start(w, sc = null) {
@@ -316,7 +317,7 @@ function glyph(ctx) {
 }
 
 const recText = (plas = false) => {
-  const r = getChallengeRecord(plas ? PLAS.record : 'regatta');
+  const r = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), plas ? PLAS.record : 'regatta')); // het record van de stand die je speelt (#800)
   return r && r.best != null ? `Record: ${fmtTime(r.best)}${r.medal ? ' · ' + MEDALS[r.medal].toLowerCase() : ''}` : null;
 };
 

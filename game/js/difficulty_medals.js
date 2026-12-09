@@ -38,7 +38,7 @@ const schaal = (v, mode, lower, signed = false) => {
 export const MEDAILLE_BRON = {
   carbid: { t: [45, 80, 120], lower: false, fmt: punten, std: ['45 punten', '80 punten', '120 punten'] },
   kermis: { t: [60, 110, 160], lower: false, fmt: punten, std: ['60 punten', '110 punten', '160 punten'] },
-  drift: { t: [2500, 5000, 9000], lower: false, fmt: punten, std: ['2.500 punten', '5.000 punten', '9.000 punten'] },
+  drift: { t: [1500, 3500, 7000], lower: false, fmt: punten, std: ['1.500 punten', '3.500 punten', '7.000 punten'] },
   penalty: { t: [2, 3, 5], lower: false, fmt: goals, std: ['2 doelpunten', '3 doelpunten', '5 doelpunten'], max: 5 },
   voetbal: { fixed: ['Winst', 'Winst met de nul', 'Winst met een hattrick'], lower: false, fmt: (v) => String(v), std: ['Winst', 'Winst met de nul', 'Winst met een hattrick'] }, // de eisen zijn de wedstrijduitslag; de stand verandert de tegenstander, niet de eis
   skatepark: { t: [1200, 3200, 6500], lower: false, fmt: punten, std: ['1.200 punten', '3.200 punten', '6.500 punten'] },

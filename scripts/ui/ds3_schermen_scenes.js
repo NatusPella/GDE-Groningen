@@ -63,7 +63,7 @@ await probeer('winkel', async () => {
 await probeer('startkaart', async () => {
   const SK = await imp('startkaart'); SK.toonStartkaart(w, 'kartbaan');
   // de kaart kan achter een uitlegkaart in de rij staan: wacht tot hij in beeld is
-  for (let i = 0; i < 40 && !/Karten bij Kardinge/.test((document.getElementById('hud') || document.body).textContent); i++) await sleep(250);
+  for (let i = 0; i < 40 && !/Karten in Ulrum/.test((document.getElementById('hud') || document.body).textContent); i++) await sleep(250);
   await shot('startkaart', 900);
 });
 

@@ -83,8 +83,11 @@ function showChip(d, key) {
   c.hidden = false;
 }
 
+// het record van de moeilijkheidsstand die je speelt (#800): daar slaat finalize het op
+const recKey = (id) => difficultyRecordKey(cleanDifficulty(getSettings().difficulty), id);
+
 function best(zone) {
-  const r = getChallengeRecord('drift-' + zone.id);
+  const r = getChallengeRecord(recKey('drift-' + zone.id));
   return r && r.best != null ? r : null;
 }
 
@@ -113,7 +116,9 @@ function finalize(w, why) {
   drift.cur = 0; drift.chain = false; drift.mult = 1; drift.t = 0; drift.flips = 0; drift.sign = 0; drift.active = false;
   if (pts < 50) return;
   const id = 'drift-' + zone.id;
-  const prev = (getChallengeRecord(id) || {}).medal || 0;
+  // de prijs is eenmalig per trede: lees de medaille onder dezelfde sleutel als recordChallengeResult hieronder, anders betaalde
+  // een andere stand dan Standaard elke gouden run opnieuw €120 (de kale sleutel zag die records nooit)
+  const prev = (getChallengeRecord(recKey(id)) || {}).medal || 0;
   const mode = cleanDifficulty(getSettings().difficulty);
   const at = DRIFT_MEDAL_AT.map((v) => Math.round(scaleTarget(v, mode, false))); // punten: hoger is beter
   const medal = driftMedal(pts, at);

@@ -40,11 +40,11 @@ import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 // Ulrum", kartbaandata.js), laid out exactly as mapped, 330 m with the start
 // on its longest straight. The indoor hall in the city is not used. The track
 // is a clear zone (clearzone.js): no walkers, traffic or props. Three laps against three
-// drivers, no ghosts. W/S gas and brake (the mouse buttons too), A/D steer,
+// drivers and the ghost of your best race. W/S gas and brake (the mouse buttons too), A/D steer,
 // Space is the handbrake: hold it into a bend to drift, and a long enough
 // drift ends in a boost. The grass slows you, the tyre wall bounces you back.
 // Finish first for gold, second silver, third bronze; records for the race time and
-// the best lap. Money-neutral. Rules, the kart and the drivers: kartrace.js.
+// the best lap; a small prize per place (loopbaan race). Rules, the kart and the drivers: kartrace.js.
 // `window.__kartbaan` debug.
 const ACCENT = mgThema('kartbaan').accent; // één bron voor het HUD-thema: minigamekit.js (#453)
 const ORIGIN = KARTBAAN_ORIGIN;

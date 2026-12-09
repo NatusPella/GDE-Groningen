@@ -43,7 +43,7 @@ export const STARTKAART = {
   },
   drift: {
     titel: 'Driftzones', doel: 'Glijd door de bocht en houd je reeks vast',
-    medailles: ['2.500 punten', '5.000 punten', '9.000 punten'], beloning: 'premie per medaille en loopbaanpunten',
+    medailles: ['1.500 punten', '3.500 punten', '7.000 punten'], beloning: 'eenmalige premie per medaille en loopbaanpunten',
     kern: '[W] gas · {SPACE} handrem in de bocht',
   },
   discgolf: {
@@ -72,7 +72,7 @@ export const STARTKAART = {
     kern: '[W] duwen · {SPACE} ollie · [E] kickflip',
   },
   kartbaan: {
-    titel: 'Karten bij Kardinge', doel: 'Drie ronden tegen drie rijders',
+    titel: 'Karten in Ulrum', doel: 'Drie ronden tegen drie rijders',
     medailles: ['derde', 'tweede', 'eerste'], beloning: 'prijzengeld per plek en loopbaanpunten',
     kern: '[W] gas · [S] rem · {SPACE} handrem in de bocht',
   },
@@ -138,7 +138,7 @@ export const STARTKAART = {
   },
   regatta: {
     titel: 'Zeilregatta', doel: 'Rond twee keer alle tonnen in de juiste volgorde',
-    medailles: ['uitvaren', 'tweede', 'winnen'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['tot 1,6× de richttijd', 'tot 1,25× de richttijd', 'binnen de richttijd'], beloning: 'prijzengeld per medaille en loopbaanpunten',
     kern: '[Q] zeil aan · [Z] zeil los',
   },
   safehuis: {
@@ -169,7 +169,7 @@ export const STARTKAART = {
 const MEDAILLE_BRON = {
   carbid: { waarden: [45, 80, 120], lager: false, soort: 'punten' },
   kermis: { waarden: [60, 110, 160], lager: false, soort: 'punten' },
-  drift: { waarden: [2500, 5000, 9000], lager: false, soort: 'punten' },
+  drift: { waarden: [1500, 3500, 7000], lager: false, soort: 'punten' },
   klimtoren: { waarden: [80, 48, 30], lager: true, soort: 'tijd' },
   zwembad: { waarden: [100, 76, 64], lager: true, soort: 'tijd' },
   waterski: { waarden: [650, 1300, 2200], lager: false, soort: 'punten' },
