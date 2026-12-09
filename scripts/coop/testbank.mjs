@@ -138,7 +138,7 @@ const P = {
   samenbaan: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'samenbaan', { s: 110 }], ...(me === 'host' ? [[124, 'stopHost', {}]] : [])]])),
   touch: { host: [[0, 'kijk', { s: 16 }]], gast: [[0, 'touch', { s: 12 }]], gast2: [[0, 'wacht', { s: 16 }]] },
   // #1061: wat tot nu toe alleen puur of over TCP bewezen was, in echte vensters (keuring: vensterstappen_check.mjs). Elke suite los, of alles na elkaar in `venster` (host + 1 of 2 gasten, route direct)
-  fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 150 }], ...(me === 'host' ? [[162, 'stopHost', {}]] : [])]])), // Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler
+  fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 270 }], ...(me === 'host' ? [[282, 'stopHost', {}]] : [])]])), // F3b: 270 s, zodat de groep de baan echt uitloopt en de beloning ziet. Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler
   penaltyserie: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'penaltyserie', { s: 100 }], ...(me === 'host' ? [[112, 'stopHost', {}]] : [])]])), // Penaltyserie Euroborg (#981): punt-wedstrijd, ranglijst via de host
   duivenspot: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'duivenspot', { s: 40 }], ...(me === 'host' ? [[52, 'stopHost', {}]] : [])]])), // alleen de host heeft de gids
   plaatsbord: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'plaatsbord', { s: 24 }], ...(me === 'host' ? [[36, 'stopHost', {}]] : [])]])), // een echt plaatsbord of wegwijzer omver

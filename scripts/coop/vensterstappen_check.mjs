@@ -26,7 +26,8 @@ export function keurFatbikes(E) {
   // F3b (#1474): een missie samen is pas bewezen als iedereen J zei, de opdracht af is en elke meespeler het volle bedrag kreeg (missions.js succeed: coopDeel)
   const he = eerste(E, 'host', 'fatbikes-eind');
   if (!he) f.push('fatbikes: de host logde geen eindstand');
-  else if (!(he.geldWinst > 0)) f.push(`fatbikes: de opdracht werd niet afgerond (de host kreeg geen beloning, +${he.geldWinst})`);
+  else if (!(he.klaar || eerste(E, 'host', 'fatbikes-klaar'))) f.push(`fatbikes: de opdracht werd niet afgerond (de host bleef in M08, +${he.geldWinst} sinds het begin)`);
+  else if (!(he.geldWinst > 0)) f.push(`fatbikes: de opdracht is af maar de host kreeg geen beloning (+${he.geldWinst})`);
   for (const n of gasten(E)) {
     if (!eerste(E, n, 'fatbikes-j')) { f.push(`fatbikes: ${n} kreeg geen Meedoen? (geen J gestuurd)`); continue; }
     const ge = eerste(E, n, 'fatbikes-eind');

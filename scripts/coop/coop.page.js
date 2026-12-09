@@ -539,8 +539,8 @@ const PHASES = {
   // #1061: Fatbikes ontwijken (M08) samen, in echte vensters. De host springt naar M08 en laat de spelbot de baan lopen (de groep loopt hem samen te voet);
   // de gasten zeggen J bij "Meedoen?". Elk venster logt elke 3 s zijn eigen ontweek-regel uit het HUD (tellers per speler) en of er een opdracht loopt.
   async fatbikes({ s = 150 }) {
-    const w = W(); const t0 = performance.now(); let jGestuurd = false; const geld0 = w.money | 0;
-    const hudRegel = () => { const m = /Ontweken: (\d+)[^\n]*?Geraakt (\d+)\/(\d+)/.exec(document.body.innerText || ''); return m ? { ontweken: +m[1], geraakt: +m[2], grens: +m[3] } : null; };
+    const w = W(); const t0 = performance.now(); let jGestuurd = false; let geld0 = null, liep = false, klaar = false; // F3b: het geld vanaf het begin van de opdracht (de sprong naar M08 geeft de host eerst het startgeld van de eerdere stappen)
+    const hudRegel = () => { const m = /Ontweken: (\d+)[\s\S]{0,60}?Geraakt (\d+)\/(\d+)/.exec(document.body.innerText || ''); return m ? { ontweken: +m[1], geraakt: +m[2], grens: +m[3] } : null; };
     const opdracht = () => { const m = CFG.role === 'host' ? w.mission : (w.coopMissie || w.coopHostMissie); return m ? { actief: CFG.role === 'host' ? m.phase === 'active' : !!m.actief, label: m.label || null, tekst: String(m.progressText || m.tekst || '').slice(0, 120) } : null; };
     if (CFG.role === 'host') {
       window.__botCfg = { part: 'all', from: 'M08', until: 'M09', maxGameS: 3600, maxWallS: Math.max(60, s - 12), stuckS: 45, shots: 12, speed: 1, waitS: 60, invulnerable: !!CFG.invuln };
@@ -550,12 +550,13 @@ const PHASES = {
     while (performance.now() - t0 < s * 1000) {
       try {
         if (CFG.role !== 'host' && !jGestuurd) { const u = w.coopUitnodiging; if (u) { key('j', 'KeyJ'); jGestuurd = true; log('fatbikes-j', { wie: CFG.name, stap: u.stap || null }); } }
+        { const o = opdracht(); if (o && o.actief) { liep = true; if (geld0 == null) geld0 = w.money | 0; } else if (liep && CFG.role === 'host' && w.mission && w.mission.phase !== 'active') { if (!klaar) log('fatbikes-klaar', { fase: w.mission.phase || null, geld: w.money | 0 }); klaar = true; } }
         log('fatbikes-stand', { wie: CFG.name, rol: CFG.role, opdracht: opdracht(), hud: hudRegel(), geld: w.money | 0, gezondheid: Math.round(w.health || 0), speler: w.player ? [Math.round(w.player.x), Math.round(w.player.y)] : null });
       } catch (e) { log('fatbikes-fout', { msg: String(e && e.message || e) }); }
       await sleep(3000);
     }
     shot('fatbikes-' + CFG.name);
-    log('fatbikes-eind', { wie: CFG.name, geldWinst: (w.money | 0) - geld0, j: jGestuurd }); // F3b: de beloning per meespeler (missions.js succeed: coopDeel)
+    log('fatbikes-eind', { wie: CFG.name, geldWinst: geld0 == null ? 0 : (w.money | 0) - geld0, j: jGestuurd, liep, klaar }); // F3b: de beloning per meespeler (missions.js succeed: coopDeel)
   },
   // #1061: de penaltyserie Euroborg (#981) als punt-wedstrijd. De host staat bij de spelerspoort en drukt E (uitnodiging); de gasten zeggen J. Iedereen schiet zijn eigen vijf
   // penalty's via het debug-handvat window.__penalty op zijn eigen scherm; de host houdt de ranglijst. Gelogd: de eigen reeks (vijf beurten) en de uitslag van de host.
