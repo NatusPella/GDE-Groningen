@@ -88,6 +88,9 @@ export function addScore(S, rules, now, pts, { combo = true } = {}) {
 
 // De reeks loopt na comboWindowS vanzelf af: wat de speler op de teller ziet (0 tot 1).
 export const comboLeft = (S, rules, now) => Math.max(0, 1 - (now - S.lastAt) / rules.comboWindowS);
+// De reeks zoals de speler hem ziet: na het reeksvenster x1 (S.combo zelf valt pas bij de volgende punten terug). Het stuntpaneel en de
+// doelregel lezen allebei deze waarde, zodat er nooit "reeks x3" boven en "reeks x1" ernaast staat (kwaliteitsronde 0.70, M01).
+export const shownCombo = (S, rules, now) => (S.combo > 1 && comboLeft(S, rules, now) > 0 ? S.combo : 1);
 
 function penalize(S, rules, now, spec, kind) {
   if (!spec) return 0;

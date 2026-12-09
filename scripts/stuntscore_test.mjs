@@ -174,5 +174,15 @@ t('slalomStap: de stand is per rijder, een verre medespeler sluit jouw doorgang 
   assert.equal(S.slalomStap(sl, B, prop, 7), 2.5, 'en telt zijn eigen kortste afstand');
 });
 
+t('shownCombo: paneel en doelregel tonen dezelfde reeks; na het venster x1, ook als de telling nog x3 zegt (M01-HUD, #1480)', () => {
+  const r = S.rulesFor('legacy'), st = S.newStuntScore();
+  for (const i of [0, 1, 2]) S.addScore(st, r, i, 100);
+  assert.equal(st.combo, 3);
+  assert.equal(S.shownCombo(st, r, 2.5), 3, 'binnen het venster: x3');
+  assert.equal(S.shownCombo(st, r, 2 + r.comboWindowS + 0.1), 1, 'na het venster: x1, terwijl st.combo nog 3 is');
+  assert.equal(st.combo, 3);
+  assert.equal(S.shownCombo(S.newStuntScore(), r, 0), 1, 'zonder punten: x1');
+});
+
 console.log(`stuntscore_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

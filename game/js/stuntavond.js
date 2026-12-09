@@ -18,7 +18,7 @@ import { showStuntHud, hideStuntHud, updateStuntHud, stuntPopup } from './stunth
 import { onPropBreak, propsInRadius, isPropBroken } from './breakables.js';
 import { stuntPunten } from './omverrules.js';
 import { groepsActeurs } from './stagegroep.js';
-import { rulesFor, newStuntScore, addScore, comboLeft, scratchHit, personHit, driftTick, nearMissPoints, slalomPoints, slalomStap, availablePoints } from './stuntscore.js';
+import { rulesFor, newStuntScore, addScore, comboLeft, shownCombo, scratchHit, personHit, driftTick, nearMissPoints, slalomPoints, slalomStap, availablePoints } from './stuntscore.js';
 
 let sceneMod = null;
 import('./scene3d.js').then((m) => { sceneMod = m; }).catch(() => {});
@@ -199,7 +199,8 @@ export function stopStunt(w) {
 export function updateStunt(dt, w, timeLeft = Infinity) {
   const R = run;
   if (!R) return null;
-  updateStuntHud(dt, { score: R.score, target: R.target, combo: R.combo, comboLeft: comboLeft(R, R.rules, w.time), timeLeft }, isCinematicActive());
+  R.now = w.time; // stuntStatus() toont de reeks op dezelfde klok als het paneel
+  updateStuntHud(dt, { score: R.score, target: R.target, combo: shownCombo(R, R.rules, w.time), comboLeft: comboLeft(R, R.rules, w.time), timeLeft }, isCinematicActive());
   if (!R.lateHint && timeLeft <= LATE_HINT_S && R.score < R.target) {
     R.lateHint = true;
     w.addMessage(`Nog ${R.target - R.score} punten in ${LATE_HINT_S} seconden! ${R.rules.slalom ? "Scheer schoon langs parasols en kliko's voor de meeste punten." : 'Parasols, tafels en bankjes leveren het meest op.'}`, 4, { kind: 'missie', key: 'stunt-late' });
@@ -305,5 +306,5 @@ export const stuntPropMesh = (kind, k = 0) => propMesh(kind, k);
 
 export function stuntStatus() {
   if (!run) return null;
-  return { score: run.score, target: run.target, combo: run.combo, broken: run.broken, props: run.props.length, flocks: run.flocks.size, sprayed: run.sprayed };
+  return { score: run.score, target: run.target, combo: run.now != null ? shownCombo(run, run.rules, run.now) : run.combo, broken: run.broken, props: run.props.length, flocks: run.flocks.size, sprayed: run.sprayed };
 }
