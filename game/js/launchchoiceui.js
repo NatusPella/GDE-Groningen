@@ -183,12 +183,13 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     if (g.soort === 'geen') { zet(nu); return; }
     sluit('samen');
   };
-  // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken)
+  // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken).
+  // Geeft false als de speler met Escape of B terugging: dan blijft het menu staan en begint er niets (fase 3, #1484).
   let kiestNiveau = false;
   const kiesNiveau = async () => {
-    if (!moeilijkheid) return;
+    if (!moeilijkheid) return true;
     kiestNiveau = true;
-    try { const D = await import('./difficultyui.js'); await D.askDifficultyInMenu({ plan: moeilijkheid }); } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); } finally { kiestNiveau = false; }
+    try { const D = await import('./difficultyui.js'); return (await D.askDifficultyInMenu({ plan: moeilijkheid })) !== false; } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); return true; } finally { kiestNiveau = false; }
   };
   const doe = (id) => {
     if (kiestNiveau) return;
@@ -208,7 +209,8 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     if (id === 'nieuw') {
       const plan = nieuwSpelPlan({ heeftSave: metSave || (aantal > 0 && !SG.isFreshStart()), vrijePlek: !!freeSlot(null) });
       if (plan.actie === 'vol') { zegt(plan.tekst); return; }
-      kiesNiveau().then(() => {
+      kiesNiveau().then((verder) => {
+        if (!verder) { zet(nu); return; }
         if (plan.actie === 'nieuwe-plek' && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; }
         sluit('alleen');
       });
@@ -218,7 +220,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
       openSaveSlots({
         mode: 'start', solo: true, eyebrow: 'Hoofdmenu', titel: 'Opgeslagen spellen',
         onLoad: (n) => { const p = ladenPlan(n); if (p.actie === 'stay') markStay(null, p.n); sluit('alleen'); },
-        onNew: () => kiesNiveau().then(() => { if ((metSave || (aantal > 0 && !SG.isFreshStart())) && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; } sluit('alleen'); }),
+        onNew: () => kiesNiveau().then((verder) => { if (!verder) { zet(nu); return; } if ((metSave || (aantal > 0 && !SG.isFreshStart())) && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; } sluit('alleen'); }),
         onClose: () => zet(nu),
       });
       return;

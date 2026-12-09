@@ -72,8 +72,9 @@ if (m13.built) {
   const d = defs[MISSION_IDS.indexOf('containers')];
   ok(d.heist && d.heist.bare, 'M13: bare heist (no museum)');
   ok(d.stages.filter((q) => q.watch).length >= 3, 'M13: three sneak stages with guards and cameras');
-  ok(d.stages.some((q) => q.kind === 'hold' && /kraan/.test(q.label)), 'M13: the crane cabin hold');
-  ok(!d.stages.some((q) => ['lock', 'fuse', 'pickpocket', 'laser', 'crack', 'plan'].includes(q.kind)), 'M13: no museum-only heist stages');
+  ok(d.stages.some((q) => q.kind === 'timing' && /kraankooi/.test(q.label)), 'M13: the crane cabin is a timing stage (#1485: was a hold)');
+  ok(!d.stages.some((q) => ['lock', 'pickpocket', 'laser', 'crack', 'plan'].includes(q.kind)), 'M13: no museum-only heist stages');
+  ok(d.stages.filter((q) => q.kind === 'fuse').every((q) => q.paneel && q.paneel.titel), 'M13: the fuse game is borrowed with its own panel (the seals, #1485), not the museum fuse box');
 }
 // M14: the race on the road network
 const m14 = act3.find((s) => s.id === 'M14');

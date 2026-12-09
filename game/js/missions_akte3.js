@@ -83,7 +83,7 @@ export const KAARTEN = {
       regels: [stappen('Het plan', 0, [stap('pijl', 'Kraan'), stap('klok', 'De kooi'), stap('pakje', 'Container 4471'), stap('hand', 'Papieren')], { na: 8, duur: 8 }),
         { type: 'wijzer', inv: { afstand: 26, hoek: 0, label: 'Kraan' }, tekst: 'Blijf uit de lichtbundels en uit het zicht van de camera.', na: 17, duur: 7 }] },
     { doel: 'Klim uit de kooi als de bewaker wegkijkt',
-      regels: [{ type: 'toets', inv: { label: 'Kraankooi', toetsen: ['Spatie'], handeling: 'tik' }, tekst: 'Drie keer: {SPACE} als de streep in het groen staat. Dan kijkt hij weg.', na: 2, duur: 7 }] },
+      regels: [{ type: 'toets', inv: { label: 'Kraankooi', toetsen: ['Spatie'], handeling: 'tik' }, tekst: '{SPACE} als de streep in het groen staat: dan kijkt hij weg.', na: 2, duur: 7 }] },
     { doel: 'Zoek container 4471, de blauwe in de achterste rij', afloop: 'ziet een bewaker je, dan stuurt hij je terug',
       regels: [{ type: 'wijzer', inv: { afstand: 60, hoek: 0, label: 'Container 4471' }, tekst: 'Vier rijen stapels, elke rij met één gat. Achter een container ziet niemand je.', na: 8, duur: 8 }] },
     { doel: 'Verwissel de papieren van container 4471',

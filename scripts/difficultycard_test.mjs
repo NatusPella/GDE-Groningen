@@ -214,8 +214,19 @@ const next = () => new Promise((r) => setTimeout(r, 0));
   ok(await UI.askDifficultyInMenu({ plan: C.difficultyPlan({ testmodus: true }), open: vraag }) === null && gevraagd === 2 && UI.takeMenuDifficulty() === null, 'een testrun vraagt in het menu niets');
   await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: vraag });
   ok(await UI.askNewGameDifficulty({ plan: C.difficultyPlan(), fresh: false, hasSave: true, open: vraag }) === null && UI.takeMenuDifficulty() !== null, 'Doorgaan met een save gebruikt een menukeuze niet');
+  // fase 3 (#1484, in Electron met een controller gezien): B (Escape) op de kaart boven het menu startte een nieuw spel op Standaard;
+  // nu gaat B terug naar het menu. Bij de boot (geen menu) blijft Escape Standaard kiezen.
+  UI.takeMenuDifficulty();
+  {
+    const d = nepDom(); const b = UI.openDifficultyCard({ overMenu: true }); d.toets('Escape');
+    ok((await b) === null && d.weg && luisteraars.length === 0, 'Escape op de kaart boven het menu: terug, geen niveau, de kaart en de toetsluisteraar zijn weg');
+    const d2 = nepDom(); const b2 = UI.openDifficultyCard({ overMenu: true }); d2.toets('4'); d2.toets('Escape');
+    ok(/dk-knoppen/.test(d2.el.html) && !d2.weg, 'Escape in de opties boven het menu gaat eerst terug naar de niveaus'); d2.toets('2'); await b2;
+  }
+  ok((await UI.askDifficultyInMenu({ plan: C.difficultyPlan(), open: async () => null })) === false && UI.takeMenuDifficulty() === null, 'terug uit de kaart: geen menukeuze, askDifficultyInMenu geeft false');
   D.setActiveDifficulty({ level: 'standaard' });
   const lc = read('game/js/launchchoiceui.js');
+  ok(lc.includes('kiesNiveau().then((verder) => {') && (lc.match(/if \(!verder\) \{ zet\(nu\); return; \}/g) || []).length === 2, 'Nieuw spel en de lege plek: terug uit de kaart laat het menu staan, er begint niets');
   const nieuw = lc.slice(lc.indexOf("if (id === 'nieuw') {"), lc.indexOf("if (id === 'laden') {"));
   ok(/kiesNiveau\(\)\.then\(/.test(nieuw) && nieuw.indexOf('kiesNiveau()') < nieuw.indexOf('startNewSlot()') && nieuw.indexOf("sluit('alleen')") > nieuw.indexOf('kiesNiveau()'), 'Nieuw spel in het hoofdmenu: eerst de kaart, dan de nieuwe plek en de start');
   ok(/onNew: \(\) => kiesNiveau\(\)\.then\(/.test(lc), 'ook de lege plek onder Opgeslagen spellen vraagt de kaart in het menu');

@@ -92,5 +92,31 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   L.setLensPose(null);
 }
 
+// F3a (fase 3, #1484): de rekwisieten van een binnenset (in Electron gezien: een baliepaal voor de loketbediende in M03.intro,
+// de afzuigkap voor Tessa in F3, de camera in een kastje in M25.intro)
+{
+  const B = (minX, maxX, minY, maxY, minZ, maxZ) => ({ minX, maxX, minY, maxY, minZ, maxZ });
+  const pose = { position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 4, y: 0, z: 1.55 } };
+  ok(L.setPropBlocksLens(B(2.9, 3.0, -0.06, 0.06, 0, 2.4), pose), 'set: een paal in de zichtlijn naar het gezicht gaat weg');
+  ok(!L.setPropBlocksLens(B(2.9, 3.0, 0.8, 0.9, 0, 2.4), pose), 'set: een paal een meter opzij blijft staan');
+  ok(!L.setPropBlocksLens(B(1.5, 3.5, -2.7, 2.7, 0, 1.0), pose), 'set: de balie onder de zichtlijn blijft staan');
+  ok(!L.setPropBlocksLens(B(-6, 6, -3.7, 3.7, 0, 3), pose), 'set: de kamer zelf (omsluit het onderwerp) blijft altijd staan');
+  ok(L.setPropBlocksLens(B(-0.3, 0.3, -0.3, 0.3, 1.2, 2.0), pose), 'set: een kastje waar de camera in staat gaat weg');
+  ok(!L.setPropBlocksLens(B(3.6, 4.4, -0.4, 0.4, 0, 0.75), pose), 'set: de tafel waar het onderwerp aan zit blijft staan');
+  ok(!L.setPropBlocksLens(B(3.5, 3.7, -0.1, 0.1, 1.4, 1.7), pose), 'set: wat vlak voor het onderwerp staat (bijOnderwerp) hoort bij hem');
+  ok(!L.setPropBlocksLens(B(2.9, 3.0, -0.05, 0.05, 1.5, 1.6), pose), 'set: een kopje verderop is te klein om weg te halen');
+  ok(L.setPropBlocksLens(B(0.9, 1.08, -0.09, 0.09, 1.45, 1.67), pose), 'set: een voorraadpot vlak voor de lens vult het gezicht en gaat weg (M25.outro)');
+  ok(L.setPropBlocksLens(B(2.9, 3.08, -0.09, 0.09, 1.45, 1.67), pose), 'set: een voorraadpot op de plank voor het gezicht gaat ook verderop weg (M25.outro k08)');
+  ok(!L.setPropBlocksLens(B(2.9, 3.0, -0.06, 0.06, 0, 2.4), { position: { x: 0, y: 0, z: NaN }, lookAt: pose.lookAt }), 'set: zonder geldige camera blijft alles staan');
+  // F3 k05: de bovenkastjes (1,75 tot 2,65 m) boven de lijn naar Tessa's kin (1,4 m), maar voor haar hoofd
+  const kin = { position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 3.6, y: 0, z: 1.4 } };
+  ok(L.setPropBlocksLens(B(2.0, 2.5, -1.2, 1.2, 1.75, 2.65), kin), 'set: een kastje voor het hoofd gaat weg, ook als de lijn naar de kin vrij is');
+  ok(!L.setPropBlocksLens(B(2.0, 2.5, -1.2, 1.2, 2.3, 2.65), kin), 'set: een kastje ruim boven het hoofd blijft staan');
+  const host = read('game/js/cutscenehost.js');
+  ok(/import \{ setPropBlocksLens \} from '\.\/cinelens\.js';/.test(host) && /if \(setLens\.length\) lensSet\(s\.camera\);/.test(host), 'cutscenehost: elke frame van een set-scène de lens over de rekwisieten');
+  ok(/minY: bb\.min\.z, maxY: bb\.max\.z, minZ: bb\.min\.y, maxZ: bb\.max\.y/.test(host), 'cutscenehost: three-z is kaart-y, three-y is de hoogte');
+  ok(/m\.transparent && m\.opacity < 0\.6/.test(host), 'cutscenehost: doorzichtig glas telt niet');
+}
+
 console.log(fout ? `lens_wereld_test: ${fout} van ${n} FOUT` : `lens_wereld_test: ${n}/${n} ok`);
 process.exit(fout ? 1 : 0);
