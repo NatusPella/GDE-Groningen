@@ -88,6 +88,13 @@ ok(/cancelActiveMission\(world\)/.test(src) && !/failActiveMission\(world, 'Miss
 const menu = read('game/js/pausemenu.js');
 ok(/toonBevestiging\(\{\s*titel: plan\.titel/.test(menu) && /skipCurrent\(\{ confirmed: true \}\)/.test(menu), 'het menu vraagt eerst een bevestiging');
 ok(/Vastgelopen\? Sla deze missie over/.test(menu), 'Overzicht heeft Vastgelopen? Sla deze missie over');
+// kwaliteitsronde 0.70 (S6): tijd in een activiteit telt niet als vastzitten, en de knop bij de herinnering alleen bij echte stilstand
+{
+  const st = read('game/js/story.js');
+  ok(st.includes('if (playerBusy(w, ACTIVITY_BUSY).busy) rt.enteredAt += dt;'), 'tijd in een bijbaan, wedstrijd of minigame telt niet voor de herinnering en de overslag');
+  ok(/const show = rt\.skipUntil > world\.time[^\n]*!playerBusy\(world, ACTIVITY_BUSY\)\.busy/.test(st), 'de overslagknop staat niet over een lopende activiteit');
+  ok(st.includes("k === 0 && stall.t >= REMIND_SKIP_STALL_S) rt.skipUntil"), 'de herinnering toont de overslagknop alleen bij stilstand met invoer, niet voor wie onderweg is');
+}
 const host = coopStoryHost();
 ok(host.ok, 'Samen spelen: een gast schrijft alleen in zijn eigen verhaalstand', host.info);
 

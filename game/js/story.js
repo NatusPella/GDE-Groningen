@@ -1697,7 +1697,9 @@ export function updateStory(dt, w) {
     const k = rt.remindN || 0;
     rt.remindN = k + 1;
     rt.reminded = true;
-    if (step.kind === 'activity' && k === 0) rt.skipUntil = w.time + 60;
+    // de overslagknop bij de eerste herinnering alleen voor wie echt vastzit (een minuut stilstand met invoer, softlock.js), niet voor wie
+    // gewoon onderweg is: 117 van de 176 activiteitsstappen duren langer dan 5 minuten (kwaliteitsronde 0.70, verhaal-kern punt 3)
+    if (step.kind === 'activity' && k === 0 && stall.t >= REMIND_SKIP_STALL_S) rt.skipUntil = w.time + 60;
     const from = step.lead ? who(step.lead[0]) : 'Anita';
     const remind = from === 'Tammo' ? SMS_SAY.remindT : from === 'Anita' ? SMS_SAY.remindA : null;
     phone(from, remindText(k, doelInZin(rt.gate && isWaitKey(rt.gate) ? waitInfo(rt.gate, { hour: w.clock, inFlat: inHomeFlat() }).doel : stepDoel(step))), 6, k === 0 && remind ? remind.lines[0] : undefined, !!step.silent); // alleen de eerste heeft een opname
@@ -1708,6 +1710,7 @@ export function updateStory(dt, w) {
 // De regels staan in softlock.js (pure, getest over elke stap en elke fout); hier worden ze met de wereld verbonden.
 // Samen spelen: alles werkt op het eigen lichaam en het eigen verhaal van wie het doet; de wereld van de gastheer blijft ongemoeid.
 const stall = nieuwStall();
+const REMIND_SKIP_STALL_S = 60;   // zo lang stilstand met invoer voordat de herinnering ook de overslagknop toont
 const ACTIVITY_BUSY = ['sideJob', 'challenge', 'race', 'padel', 'activityGame', 'heliRun', 'balloon', 'train', 'activity', 'activeRace'];
 const MISSION_BUSY = ['missionPhase', 'mission', 'respawn', 'pigeon'];
 
