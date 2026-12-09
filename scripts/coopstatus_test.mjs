@@ -96,7 +96,10 @@ t('elke minigame en elk voertuig uit cooproles.js heeft een status', () => {
   for (const id of REGISTRY.voertuig.keys()) assert.ok(S.samenStatus('voertuig', id), 'voertuig zonder status: ' + id);
   assert.equal(S.samenStatus('minigame', 'padel'), 'werkt');
   assert.equal(S.samenStatus('voertuig', 'trein'), 'deels');
-  assert.equal(S.samenStatus('voertuig', 'trekker'), 'nee');
+  assert.equal(S.samenStatus('voertuig', 'trekker'), 'deels', 'een gast bestuurt de machines van de ander op diens akker (#415 stap 3)');
+  assert.equal(S.samenStatus('voertuig', 'heli'), 'werkt', 'een vrije heli bestuurt een gast sinds #525');
+  assert.equal(S.samenStatus('activiteit', 'pvparena'), 'werkt', 'de gastenkant van de arena is er (#454)');
+  assert.ok(S.toelichtingVan('voertuig', 'trekker'), 'de trekker zegt wat wel en niet kan');
 });
 
 t('elke stap die missions.js kent heeft een status; goto, hold, board, escape en chase werken', () => {

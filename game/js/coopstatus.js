@@ -86,9 +86,9 @@ const ACTIVITEIT = {
   dijkrace: WERKT, // de straatrace van M14 (De dijk): iedereen dezelfde auto, één gezamenlijke start (#443)
   vluchtdienst: DEELS, // de rondvlucht is host-only; als passagier meerijden mag (#492)
   safehuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
-  pvparena: DEELS,
+  pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
   voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
-  wrakduik: NEE, hogelandrit: NEE, // de PvP-minigame: de host rekent en ziet het bord, de gastenkant van het bord is nog open (#454)
+  wrakduik: NEE, hogelandrit: NEE,
   carbid: NEE, kermis: NEE, hoogvlieger: NEE, drift: NEE, skatepark: WERKT, zwembad: NEE, waterski: NEE, vliegschool: NEE,
 };
 
@@ -102,7 +102,10 @@ const MINIGAME = {
 // Voertuigen en loopbanen (cooproles.js, registerCoop('voertuig')): wat een meespeler als bestuurder of bijrijder nog niet kan
 const VOERTUIG = {
   auto: WERKT, bakkie: WERKT, bus: WERKT, vrachtwagen: WERKT, politie: WERKT, taxi: WERKT, motor: WERKT, scooter: WERKT, boot: WERKT, fiets: WERKT, step: WERKT, skutsje: WERKT,
-  trekker: NEE, trein: DEELS, heli: NEE,
+  // trekker: een gast bestuurt de machines van de boerderij van wie het spel opende op diens akker; koppelen, hef en aftakas gaan
+  // vanzelf en hij krijgt het loonwerkdeel (boerderijwereld.js autoBediening, #415 stap 3). Laden, lossen en de eigen hoeve niet: deels.
+  // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
+  trekker: DEELS, trein: DEELS, heli: WERKT,
 };
 
 export const REGISTER = {
@@ -116,6 +119,7 @@ export const TOELICHTING = {
   'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
+  'voertuig/trekker': 'Op de akker van de ander rijden mag; laden, lossen en je eigen hoeve niet.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;
 
@@ -132,7 +136,6 @@ export const DEELS_KEUZE = {
   snackketen: { route: 'host-only', rol: 'klant', reden: 'De snackketen draait op de voorraad en de keten van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen ketenstand per speler in de eigen opslag.' },
   evenementen: { route: 'host-only', rol: 'bezoeker', reden: 'De evenementen hangen aan de kalender en de wereld van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Per speler bijhouden welke evenementen hij meemaakte.' },
   voetbaltraining: { route: 'lokaal', rol: 'eigen speler', reden: 'De oefening is van jouw eigen carrière en spel; een gast traint in zijn eigen spel, nu zonder oefening (snelle training).', kandidaat: 'lokaal', nodig: 'De oefening zelf voor een gast, zonder zijn lichaam bij wie het spel opende vast te zetten (#1109).' },
-  pvparena: { route: 'host-only', rol: 'deelnemer', reden: 'Wie het spel opende rekent en zet het bord; de kant van de meespeler is nog niet af.', kandidaat: 'wedstrijd', nodig: 'Het bord en de uitslag per speler over de netlaag (#454).' },
   // #675: de snackwagen is van de speler, niet van de wereld. Een gast opent zijn eigen wagen in
   // zijn eigen spel; de dagomzet en de upgrades horen bij zijn eigen save, dus er is geen gedeelde pot.
   fjord: { route: 'lokaal', rol: 'eigen wagen', reden: 'De snackwagen en zijn dagomzet zijn van jouw eigen opgeslagen spel; een gast opent zijn eigen wagen in zijn eigen spel.', kandidaat: 'lokaal', nodig: 'Een eigen Fjord per speler in de eigen opslag.' },
