@@ -324,5 +324,25 @@ check('wrak: de normale cabine niet', !C.wantsNormalCabin(wrak) && C.wantsWreckC
     check('wrak-budget: volgende aanroep bouwt de rest', zichtbaar() === 4, String(zichtbaar()));
   }
 }
+// S11b (#1478, scorekaart voertuigen beeld 04): in eerste persoon staat het detailinterieur (carinterior.js interiorShown); het eenvoudige
+// interieur van de romp hoort dan weg te blijven, ook als syncCabins de buitencabine verbergt. Anders stond zijn dashboard als donker blok voor het stuur.
+{
+  const sv = new Vehicle(0, 0, 0, { ...models.get('sedan') });
+  const sm = buildVehicleMesh(sv);
+  const simpel = sm.userData.interieurSimpel;
+  check('sedan: heeft een eenvoudig interieur in de romp', !!simpel);
+  if (simpel) {
+    const sw = { vehicles: [sv] }, smap = new Map([[sv.id, sm]]);
+    C.syncCabins(sw, smap, 999, 999);   // ver weg: geen buitencabine
+    check('eenvoudig interieur staat zonder cabine', simpel.visible === true);
+    sm.userData.interiorShown = true;   // eerste persoon
+    simpel.visible = false;
+    C.syncCabins(sw, smap, 999, 999);
+    check('eerste persoon: het eenvoudige interieur blijft weg', simpel.visible === false);
+    sm.userData.interiorShown = false;
+    C.syncCabins(sw, smap, 999, 999);
+    check('na eerste persoon: het eenvoudige interieur weer terug', simpel.visible === true);
+  }
+}
 console.log(bad ? `${bad} mislukt` : `cabin_test: ok (${cases.length} voertuigen)`);
 process.exit(bad ? 1 : 0);

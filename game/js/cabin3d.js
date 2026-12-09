@@ -379,9 +379,11 @@ export function syncCabins(world, meshes, px, py) {
     cab.visible = true;
   }
   // het eenvoudige interieur in de romp (stoelen, vloer, dashboard achter de echte deuropening, models3d_vehicles.js) wijkt voor de
-  // echte cabine zodra die er is, en staat er weer als die verdwijnt
+  // echte cabine zodra die er is, en staat er weer als die verdwijnt; en ook niet zolang het detailinterieur van de speler staat
+  // (eerste persoon, carinterior.js interiorShown): anders stond het dashboard van het eenvoudige interieur als een donker blok
+  // voor het stuur (scorekaart voertuigen beeld 04, S11b #1478)
   for (const v of world.vehicles) {
     const m = meshes.get(v.id), simpel = m && m.userData.interieurSimpel;
-    if (simpel) simpel.visible = !(m.userData.cabin && m.userData.cabin.visible);
+    if (simpel) simpel.visible = !(m.userData.cabin && m.userData.cabin.visible) && !m.userData.interiorShown;
   }
 }
