@@ -35,12 +35,14 @@ export const KERNLUS = [
 ];
 
 // Wat de rang betekent voor een speler (zelfde trap voor bus, taxi en trein; de titels komen uit loopbaan.js, de rol is voor alle drie gelijk).
+// S1 (#1475): een rang belooft geen dienst die niet op die rang opengaat (sidejobgate.js sluit niets op loopbaanniveau); de rol
+// beschrijft wat je doet en dat je loon met de rang meegroeit (loopbaan.js LOON_FACTOR).
 export const ROLLEN = [
   { niveau: 1, rol: 'Invaller', wat: 'Je springt bij voor Dries: de eerste dienst, op de lijn die hij achterliet.' },
   { niveau: 2, rol: 'Vaste invaller', wat: 'Je staat op het rooster van Noorderspoor: de eerste vaste lijn is van jou.' },
-  { niveau: 3, rol: 'Nachtdienst', wat: 'Je rijdt de nachtdienst en de aansluiting bij het station.' },
+  { niveau: 3, rol: 'Nachtdienst', wat: 'Je rijdt ook de late ritten: de nachttaxi en de aansluiting bij het station. Je loon per rit groeit met je rang.' },
   { niveau: 4, rol: 'Dienstleider', wat: 'Je draait de drukke dagen, zoals de drukste zaterdag van de zomer.' },
-  { niveau: 5, rol: 'Eigen dienst', wat: 'Een eigen standplaats of halte en een eigen dienst die jij bedenkt.' },
+  { niveau: 5, rol: 'Vaste kracht', wat: 'Je kiest zelf je dienst uit de lijnen, de bus en de taxi; Noorderspoor betaalt het loon van een vaste kracht.' },
   { niveau: 6, rol: 'Baas van de lijn', wat: 'De lijn bestaat veertig jaar en jij hoort bij de mensen die hem draaiende hielden.' },
 ];
 
