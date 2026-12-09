@@ -296,7 +296,7 @@ function glyph(ctx) {
   ctx.beginPath(); ctx.arc(1.9, 1.0, 0.8, 0, Math.PI * 2); ctx.fill();
 }
 
-const recTekst = () => { const r = getChallengeRecord('ringrace'); return r && r.best != null ? `Record: ${fmt(r.best)}` : null; };
+const recTekst = () => { const r = getChallengeRecord(difficultyRecordKey(cleanDifficulty(getSettings().difficulty), 'ringrace')); /* de stand die je speelt (#800) */ return r && r.best != null ? `Record: ${fmt(r.best)}` : null; };
 
 export const RINGRACE = {
   id: 'ringrace',
