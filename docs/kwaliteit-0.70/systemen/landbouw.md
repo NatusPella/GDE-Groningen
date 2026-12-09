@@ -2,7 +2,7 @@
 
 Auditor-pakket van #1460, 09-12. Blik: game designer en speler, met als intern ijkpunt de lus van een grote boerensimulatie (ploegen, zaaien, bemesten, oogsten, laden, verkopen, uitbreiden; samen een bedrijf runnen). Die referentie komt nooit in speltekst.
 
-**Hoe bekeken.** Code van het hele pakket gelezen; 25 tests van het pakket groen op `origin/main` 5caaeda3f (boerderij 29/29, boerderijwereld 11/11 en na de fix 12/12, werktuigen, machines, percelen, gewasmarkt, contracten, boerrang, boerstory, herdchores, farmshop, livestock, herdview, farmstaff, farmworkers, parcelcare, bietenrules, boerderijgast, farmfieldguest, farm_delivery, karakterbonus en de UI-tests). Balans doorgerekend met de echte regels (`.scr/balans.mjs`, niet in git). In het echte spel: SPELRESULTAAT.
+**Hoe bekeken.** Code van het hele pakket gelezen; 25 tests van het pakket groen op `origin/main` 5caaeda3f (boerderij 29/29, boerderijwereld 11/11 en na de fix 12/12, werktuigen, machines, percelen, gewasmarkt, contracten, boerrang, boerstory, herdchores, farmshop, livestock, herdview, farmstaff, farmworkers, parcelcare, bietenrules, boerderijgast, farmfieldguest, farm_delivery, karakterbonus en de UI-tests). Balans doorgerekend met de echte regels (`.scr/balans.mjs`, niet in git). In het echte spel: één volledige ronde in headless Electron (eigen stage van deze branch met de wereld van `kw-voetbal`, slot uit gde-locks, wegwerpprofiel in `.scr/`), met de echte toetsen E, T, G en X en de machines kinematisch over de rijen gezet zoals de spelbot (het stuurgevoel is dus niet gemeten). Gekocht: trekker, ploeg, cultivator, zaaimachine, mestwaaier, aanhanger en maaidorser. Ploegen, zaaien, bemesten en oogsten met de maaidorser lukten op De Zonnehoek (96% netjes, 2.146 kg aardappelen), laden met E bij het erf, de route naar Coöperatie Noorderveld op de kaart, lossen met E: +€559. Daarna Landbouw niveau 2 (Zaaier). De groei is met `tikUren` overgeslagen. Het cultiveren koppelde in deze run niet: de X om de ploeg los te maken viel samen met de personagewissel bij het instappen (het script, niet het spel; koppelen met E werkte bij de andere vier werktuigen). Beelden per stap in `beeld/landbouw/`.
 
 ## Scorekaart
 
@@ -21,10 +21,17 @@ Auditor-pakket van #1460, 09-12. Blik: game designer en speler, met als intern i
 
 Telling: AF 1, POLISH 6, HALF 3, KAPOT 0.
 
+## Beelden
+
+`beeld/landbouw/`: 01 erf, 03 ploegen met de HUD-strook, 04 geploegd (voren), 07 zaaien, 08 gezaaid, 09 bemesten, 11 halfgroei, 12 rijp, 13 oogsten met de maaidorser, 14 stoppel, 15 laadprompt, 16 geladen met de route naar de afnemer, 17 losprompt, 18 afgeleverd (+€559), 19 het paneel Machines, 20 het erf van hoeve Zeldenrust. De klok liep door, dus vanaf 11 is het nacht.
+
 ## Gefixt in deze branch
 
 - **Laden bij elk eigen erf** (`boerderijwereld.js` `loadPlek`): laden met de aanhanger kon alleen bij het thuis-erf. De schenking van hoeve Zeldenrust verandert thuis niet (blijft De Zonnehoek bij Hoogkerk), dus wie bij Warffum op de akker van de hoeve oogstte, moest met de aanhanger ruim 20 km naar Hoogkerk om te laden. Nu kan het bij elk erf van jou. Test in `boerderijwereld_test.mjs` (12/12).
 - **Diesel en morsen per machine** (`boerderijwereld.js` `rijdt`, `lading`): de teller voor diesel en slijtage (`S.draaiT`) en de vorige snelheid voor het morsen (`S.last`) waren gedeeld. Rijden de host en een gast tegelijk, dan verbruikte elke machine ongeveer de helft van zijn diesel en remde de ene aanhanger de andere. Nu per voertuig.
+- **"Dat kan nu niet." na een klaar veld** (`boerderijwereld.js` `nietNuTekst`): wie na het ploegen met de ploeg omlaag over het veld bleef rijden, kreeg een kale weigering. Nu: "Ploegen kan hier nu niet. Volgende stap: zaaien, met de zaaimachine." Gezien in de beeldrun, test.
+- **Dubbele punt in de koppelhint** ("Laad de oogst bij je erf met E..", in beeld op het tipkaartje). Test.
+- **HUD met een lege aanhanger** (`farmhud.js`): na het lossen zei de strook "Koppel een werktuig met E" terwijl de aanhanger nog vast zat (beeld 18). Nu "Lege aanhanger: laad de oogst bij je erf met E". Test in `farmstatus_test.mjs`.
 - **mechanica.md**: "medeboer wacht op akkoord" vervangen door het akkoord van 09-12 en de verwijzing naar dit rapport.
 
 ## Wat de lus waard is (doorgerekend met de echte regels)
@@ -50,7 +57,10 @@ De lus is compleet en speelbaar zonder doodlopende weg: elke stap heeft een meld
 2. **Twee wegen naar hetzelfde veld** (M, nieuw): de bijbaan "Eigen boerderij" (`sidejob_boerderij.js`, gehuurde trekker per taak, `werkgang.js`) en het werk met je eigen machines (`boerderijwereld.js`, `werktuigen.js`) werken op hetzelfde perceel met andere regels (andere rijbreedte, andere machinenamen, de bijbaan kent cultiveren en spuiten niet). Kies één ingang in het spel: de bijbaan als "loonwerk met een geleende trekker" voor wie nog geen machines heeft, en noem dat zo in de bijbaankaart en het paneel.
 3. **De akker is altijd vier rijen van 100 m** (M, nieuw): een perceel van 5 ha voelt hetzelfde als 1,2 ha. Laat het aantal rijen meeschalen met de hectares (bijvoorbeeld 4 rijen per 1,2 ha, hoogstens 12), en laat `opbrengstKg` dan de rijen volgen in plaats van de ha-factor. Raakt `werkgang.js`, `werktuigen.js` (`nieuwWerk`, `CELLEN`), `bietenrules.akkerRijen`, `boerderijwereld.bouwVeldMesh` en `fieldsite`.
 4. **Eén schuur voor het hele bedrijf** (M, nieuw): `b.schuur` is één vracht; oogsten op een tweede perceel kan pas als de schuur leeg is ("Eerst de schuur leeg"). Met meer percelen (of samen) is dat een rem. Oogst die niet in de schuur past naar de opslag van het dichtstbijzijnde eigen erf (`PC.bergOp`, bestaat al) en laad vanaf het erf.
-5. **De maaidorser rooit ook aardappelen, bieten en uien** (L, #1373): de bietenrooier en een derde trekkerklasse ontbreken nog (modellen van de voertuigbouwer). Tot dan is "maaidorser" voor knollen raar maar speelbaar.
+5. **De akker is een smalle strook in een grasland** (S-M, beeld 04, 08, 12): vier rijen van 5 m zijn 20 m breed; vanaf de kant zie je een bruine streep in een groot weiland zonder sloot, hek of greppel. Een rand (palen staan er al op de hoeken), een sloot of een slootkant langs de lange zijden, en de rij-schaal van taak 3 maken er een akker van.
+6. **Personagewissel bij elk instappen** (S, nieuw): elke keer dat je in een machine van de boerderij stapt komt "Tessa neemt het over: dit is haar terrein." en bij uitstappen "Tammo neemt het weer over." Bij koppelen, tanken en laden stap je vaak in en uit; in de run kwamen ze acht keer. Toon de regel een keer per sessie (`karakterbonus.trackActivity`).
+7. **De afnemer is een punt op de weg** (S-M, beeld 17 en 18): Coöperatie Noorderveld ligt op een straat tussen woonhuizen, zonder loods, weegbrug of bord. De bietenoogst heeft al een weegbrug en een kippende oplegger (`bietenhal.js`); een laag-poly losplek met een bord per afnemer (verzonnen namen) maakt het afleveren een aankomst.
+8. **De maaidorser rooit ook aardappelen, bieten en uien** (L, #1373): de bietenrooier en een derde trekkerklasse ontbreken nog (modellen van de voertuigbouwer). Tot dan is "maaidorser" voor knollen raar maar speelbaar.
 
 ### Machines en werktuigen: POLISH
 
@@ -125,7 +135,9 @@ Met de eerste twee regels en de bijbanen kunnen twee spelers in 0.70 echt samen 
 ## Nog niet bekeken
 
 - Samen spelen met een echte gast in het spel (alleen code, tests en de Samen-spelen-audit).
-- De rangmomenten en de schenkingsscène in beeld.
+- De rangmomenten en de schenkingsscène in beeld (de schenking is in de run met `schenkHoeveCompleet` nagebootst; het erf van de hoeve stond in beeld (beeld 20), de koeien op de wei waren 's nachts niet te zien).
+- Het cultiveren in beeld (zie hierboven), het spuiten en de maaier op gras.
+- Het stuurgevoel van de trekker met aanhanger over de weg (de machines zijn kinematisch over de rijen en naar de afnemer gezet).
 - Personeel en verpachten in beeld (de AI-werkers op het veld).
 - De bietenoogst-bijbaan in beeld (deze ronde niet; de scorekaart-agent bijsystemen speelt de bredere werk-geld-lus).
 - Geluid van het veldwerk (alleen dat de haken er zijn: `sfxEvent` bij koppelen en per klus).
