@@ -5,7 +5,7 @@ import { wallAhead, solidAhead } from './countrywalls.js';
 import { planBaleAhead } from './countryplan.js';
 import { countryRailAhead } from './countryrails.js';
 import { waterClearance, pushOutOfWaterObstacles, insideWaterObstacle, swimmerCanLeave } from './waterindex.js';
-import { findEnterableVehicle, findBlockedVehicle, STILL_SPEED, canEnterVehicle, distToVehicleBody, resolveBoomCollisions, resolveVehicleBuildingCollision, drivePlayerBoat, pushCircleOutOfVehicle, reportImpact, tickSinkingVehicles, speedCap, detachLiveBus } from './vehicle.js';
+import { findEnterableVehicle, lookAngles, ENTER_REACH, findBlockedVehicle, STILL_SPEED, canEnterVehicle, distToVehicleBody, resolveBoomCollisions, resolveVehicleBuildingCollision, drivePlayerBoat, pushCircleOutOfVehicle, reportImpact, tickSinkingVehicles, speedCap, detachLiveBus } from './vehicle.js';
 import { hornAt } from './movablebridges.js';
 import { hornSluis } from './sluizen.js';
 import { waterAt, surfaceLiftAt, boatDeck } from './waterlevels.js';
@@ -912,7 +912,7 @@ export class Player {
       this.exitVehicle(map, world);
       return;
     }
-    const v = findEnterableVehicle(this.x, this.y, this.sameLevel(vehicles));
+    const v = findEnterableVehicle(this.x, this.y, this.sameLevel(vehicles), ENTER_REACH, lookAngles(this, world));
     if (v && this.deurVrij(v, world)) this.enterVehicle(v, world);
   }
 
@@ -935,7 +935,7 @@ export class Player {
   // driver gets yanked out) or a parked bike/scooter prop, whichever is closer.
   interact(world) {
     if (lobbyDoorFirst(world)) return; // de deur van het portiek gaat voor (home.js tryHomeInteract, #1431)
-    const v = findEnterableVehicle(this.x, this.y, this.sameLevel(world.vehicles));
+    const v = findEnterableVehicle(this.x, this.y, this.sameLevel(world.vehicles), ENTER_REACH, lookAngles(this, world)); // het voertuig waar je naar kijkt of heen loopt (#1478)
     const pr = findRideableProp(this.x, this.y);
     if (pr && (!v || pr.dist < distToVehicleBody(v, this.x, this.y))) {
       if (pr.prop.locked) this.crack = { prop: pr.prop, t: 0 };
