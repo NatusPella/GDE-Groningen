@@ -9,6 +9,7 @@ import { cleanModus } from './voetbalregie.js';
 import { cleanView, viewVanModus, DEFAULT_VIEW } from './footballcam.js';
 import { crestSvg } from './voetbalwapen.js';
 import { knopToets } from './dsbutton.js';
+import { buildRoster } from './footballroster.js';   // dezelfde namen als op het veld: wie Tammo of Tessa speelt heet in de opstelling ook zo (kwaliteitsronde 0.70)
 import { escapeHtml as esc } from './htmlescape.js';
 
 // De voorkeur voor de uitzending (de camera-regie en de regels kaarten, blessures, strafschoppen, buitenspel, wissels) staat onder `tv` in de eigen sleutel van de voetbalvoorkeur (alleen dit apparaat);
@@ -55,8 +56,9 @@ export function scoreboardRow(sim) {
 const ROL_KORT = { keeper: 'Keeper', verdediger: 'Verdediging', middenvelder: 'Middenveld', aanvaller: 'Aanval' };
 const ROL_KORT_ENKEL = { keeper: 'Keeper', verdediger: 'Verdediger', middenvelder: 'Middenvelder', aanvaller: 'Aanvaller' };
 function opstellingModel(sim) {
+  let namen = null; try { namen = buildRoster(sim).map((r) => r.name); } catch (e) { namen = null; }
   const kant = (t) => ({ team: sim.teams[t], vorming: sim.tac && sim.tac[t] ? sim.tac[t].vorming : '', stijl: sim.tac && sim.tac[t] ? sim.tac[t].stijl : '',
-    spelers: sim.spelers.filter((p) => p.team === t).map((p, k) => ({ nr: k + 1, naam: p.naam, rol: p.rol, rolNaam: ROL_KORT[p.rol] || '', jij: sim.mensen.some((x) => x.ctl === p.id && !x.weg) })) });
+    spelers: sim.spelers.filter((p) => p.team === t).map((p, k) => ({ nr: k + 1, naam: (namen && namen[p.id]) || p.naam, rol: p.rol, rolNaam: ROL_KORT[p.rol] || '', jij: sim.mensen.some((x) => x.ctl === p.id && !x.weg) })) });
   return { thuis: kant(0), uit: kant(1), formaat: sim.formaat };
 }
 // De opstelling bij de aftrap (Club-UI 24-11): één kaart met de twee teams naast elkaar op hetzelfde raster: de lijst van thuis, één formatieveld met beide teams en de lijst van uit. De kop gebruikt de korte
