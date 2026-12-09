@@ -36,6 +36,8 @@ ok(uit.schermen.length >= 30, `de audit dekt minstens 30 schermen (${uit.scherme
 for (const s of uit.schermen) {
   ok(!s.fout, `${s.id}: scherm gemeten (${s.fout || ''})`);
   for (const o of mist(s)) ok(!!uitzondering(s, o), `${s.id}: onbereikbaar met D-pad/stick: ${o}`);
+  // een pijl op een tab bladert alleen: hij opent geen kaart (Spel > Samen spelen opende de naamkaart; S7, #1479)
+  ok(!(s.kaartOpent || []).length, `${s.id}: een pijl opende een kaart: ${(s.kaartOpent || []).join(' | ')}`);
 }
 for (const u of UITZONDERINGEN) ok(uit.schermen.some((s) => s.id.includes(u[0]) && mist(s).some((o) => o.includes(u[1]))), `uitzondering verouderd: ${u[0]} ${u[1]}`);
 if (tabel) {

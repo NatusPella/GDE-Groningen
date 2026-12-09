@@ -102,8 +102,8 @@ export function renderSamenPanel(root, world, sluit = () => {}) {
     if (moetNaamVragen(getSettings()) || moetToestemmingVragen(getSettings())) {
       root.innerHTML = '<div class="cs-kop cs-kop-leeg"><b class="cs-kop-t">Samen spelen</b><p>Voor Samen spelen heb je eerst een naam en je akkoord nodig.</p><button type="button" class="m-bp" data-profiel>Naam en akkoord invullen</button></div>';
       const vraag = () => ensureSamenProfile().then((ok) => { if (ok && mountedOn === root && root.isConnected !== false) renderSamenPanel(root, world, sluit); });
+      // de kaart opent pas op de knop (klik, tik of A): een pijl op de tabrij bladert alleen langs Samen spelen en mag geen kaart openen (S7, #1479)
       root.querySelector('[data-profiel]').addEventListener('click', vraag);
-      vraag();
       return;
     }
   }
