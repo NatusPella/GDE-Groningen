@@ -10,7 +10,12 @@
 //   far(): de verre laag (de verre kopie en de kroonlaag) in aanbouw         (lod)
 //   rigsWaiting(): de modulaire rigs laden nog en de bevolking mag nog niet bouwen (population)
 //   peopleMissing(), vehiclesMissing(), parkedPending(): wie binnen bereik nog geen eindmodel heeft (population)
+//   groundNear(), buildingsNear(), roadsNear(): tegels, gebouwen en wegen binnen NEAR_R die nog missen (near; S9). Telt niet extra mee in
+//   total (het is een deel van data, colliders en geometry): de laadpoort gebruikt het om na zijn zachte grens door te wachten.
 import { emptyCounts, LEVELS } from './tileready.js';
+
+// De buurt die er moet staan voordat de speler los mag (kwaliteitsronde 0.70, S9): grond, wegen en gebouwen binnen ~150 m.
+export const NEAR_R = 150;
 
 const n0 = (v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
 const call = (f) => { try { return typeof f === 'function' ? n0(f()) : 0; } catch (e) { return 0; } };
@@ -23,6 +28,7 @@ export function collectReady(src = {}) {
     programs: call(src.programs), compiles: call(src.compileQueue), links: call(src.linkPending), textures: call(src.textures),
     far: call(src.far),
     rigs: call(src.rigsWaiting), people: call(src.peopleMissing), vehicles: call(src.vehiclesMissing), parked: call(src.parkedPending),
+    groundNear: call(src.groundNear), buildingsNear: call(src.buildingsNear), roadsNear: call(src.roadsNear),
   };
   const out = emptyCounts();
   out.data = d.tiles;
@@ -32,6 +38,7 @@ export function collectReady(src = {}) {
   out.lod = d.far;
   out.population = d.rigs + d.people + d.vehicles + d.parked;
   out.total = LEVELS.reduce((s, l) => s + out[l], 0);
+  out.near = d.groundNear + d.buildingsNear + d.roadsNear;
   out.detail = d;
   return out;
 }

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het laadscherm bij de start en na een sprong laat je pas los als de grond, de wegen en de gebouwen binnen zo'n 150 m van je staan; ook de tegels die nog binnenkomen tellen mee. Eerst ging het scherm na een vaste 10 of 12 seconden weg, ook als de buurt nog bouwde. Een trage pc wacht hooguit 30 seconden. Samen spelen: laden is per speler; een gast die aansluit wacht op zijn eigen buurt.
 - Huisdieren bestaan nu echt. Een kat of hond uit de dierenhoek van de Avondwinkel loopt met je mee, draaft als je rent, gaat zitten als je stilstaat en wacht als je rijdt of binnen bent. Verzorg je dier: na een paar dagen zonder zorg blijft het thuis. Stil naast je dier staan is aaien. Een koe of schaap koop je voor je kudde in Bezit; andere dieren uit een oude opslag geven hun prijs terug. Samen spelen: per speler en alleen in je eigen spel; een medespeler ziet je huisdier niet.
 - Kroketkoning: kopen vraagt eerst om een tweede E, en de prompt zegt wat je keten met de volgende snackbar echt meer verdient (latere bars leveren minder op). Samen spelen: per speler, zoals de keten.
 - Bezit belooft niets meer wat niet gebeurt: een veiling maakt percelen in die streek echt goedkoper, de landbouwbeurs belooft geen korting meer, en als je geld op is staat er dat niet alles betaald kon worden. Samen spelen: per speler.

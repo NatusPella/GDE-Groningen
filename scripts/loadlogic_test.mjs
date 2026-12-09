@@ -1,5 +1,5 @@
 // Pure logic of the load screens (game/js/loadlogic.js):  node scripts/loadlogic_test.mjs
-import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, LOAD_STEPS, loadStepAt, warmPlan } from '../game/js/loadlogic.js';
+import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, LOAD_STEPS, loadStepAt, warmPlan, MAX_HARD_S, warmGate, START_WARM_SOFT_MS, START_WARM_HARD_MS } from '../game/js/loadlogic.js';
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 
@@ -189,6 +189,34 @@ ok(LOAD_STEPS.every((s, i) => s.label.length > 8 && (i === 0 || s.from > LOAD_ST
   ok(tr.radius === undefined && sv.radius === undefined && tr.secs >= sn.secs, 'travel en save houden de volle ring', JSON.stringify(tr));
   const src = fs.readFileSync(new URL('../game/js/loadscreen.js', import.meta.url), 'utf8');
   ok(!/kind !== 'snel'\) prewarmStreamAt/.test(src) && (src.match(/warmPlan\(kind\)/g) || []).length === 2, 'het laadscherm warmt bij elke soort, ook bij een tweede sprong');
+}
+// S9 (#1354): na MAX_S houdt een buurt die nog mist (grond, wegen, gebouwen binnen NEAR_R) het scherm vast, tot MAX_HARD_S
+{
+  ok(MAX_HARD_S > MAX_S, 'de harde grens ligt na de zachte');
+  let h = startProgress();
+  for (let f = 0; f < 10; f++) h = stepProgress(h, 50, f / 60, 'travel', 3);
+  h = stepProgress(h, 50, MAX_S + 0.1, 'travel', 3);
+  ok(!h.done, 'na MAX_S met een missende buurt: het scherm blijft');
+  h = stepProgress(h, 50, MAX_S + 0.2, 'travel', 0);
+  ok(h.done, 'na MAX_S en de buurt staat: het scherm gaat, ook als het verre werk nog loopt');
+  let k = startProgress();
+  for (let f = 0; f < 10; f++) k = stepProgress(k, 50, f / 60, 'travel', 3);
+  k = stepProgress(k, 50, MAX_HARD_S + 0.1, 'travel', 3);
+  ok(k.done, 'na MAX_HARD_S gaat het scherm altijd (een tegel die nooit komt houdt de speler niet vast)');
+  ok(stepProgress(startProgress(), 5, NaN, 'travel', 3).done, 'een kapotte tijd telt als verlopen, ook met een missende buurt');
+  ok(stepProgress(startProgress(), 5, MAX_S + 1, 'travel').done, 'zonder buurt-teller: het oude gedrag (gaat na MAX_S)');
+  // de opwarmfase van de start
+  const g = (o) => warmGate({ calmNeeded: 12, ...o });
+  ok(g({ elapsedMs: 2000, calm: 12, near: 5 }) === 'klaar', 'rustig is klaar');
+  ok(g({ elapsedMs: 5000, calm: 0, near: 0 }) === null, 'voor de zachte grens: doorwachten');
+  ok(g({ elapsedMs: START_WARM_SOFT_MS + 1, calm: 0, near: 0 }) === 'zacht', 'na de zachte grens met de buurt klaar: door');
+  ok(g({ elapsedMs: START_WARM_SOFT_MS + 1, calm: 0, near: 4 }) === null, 'na de zachte grens met een missende buurt: doorwachten');
+  ok(g({ elapsedMs: START_WARM_HARD_MS, calm: 0, near: 4 }) === 'hard', 'de harde grens wint altijd');
+  ok(g({ elapsedMs: NaN, calm: 0, near: 4 }) === 'hard' && g({ elapsedMs: START_WARM_SOFT_MS + 1, calm: 0, near: NaN }) === 'zacht', 'kapotte getallen laten de start nooit hangen');
+  const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
+  ok(/rc\.data \+ rc\.colliders/.test(main) && /warmGate\(/.test(main) && !/START_WARM_MS\)/.test(main), 'de opwarmfase telt tegels en de kaartwachtrij mee en gebruikt warmGate');
+  const ls = fs.readFileSync(new URL('../game/js/loadscreen.js', import.meta.url), 'utf8');
+  ok(/rc\.data \+/.test(ls) && /kind, near\)/.test(ls), 'het sprong-laadscherm telt de tegels mee en geeft de buurt door');
 }
 console.log(`${n - fails}/${n} loadlogic`);
 process.exit(fails ? 1 : 0);

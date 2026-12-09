@@ -206,7 +206,7 @@ import { initSkyProps, updateSkyProps, launchSites as balloonLaunchSites } from 
 import { initSikkomFeed, updateSikkomFeed } from './sikkomfeed.js';
 import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
-import { loadHeld } from './loadlogic.js';
+import { loadHeld, warmGate } from './loadlogic.js';
 import { bootErrorText } from './loaderror.js';
 import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
 import { towState } from './towtrailer.js'; // #1342: de aanhanger van 'Even pinnen' gaat naar de gasten
@@ -414,7 +414,6 @@ const AUDIO_WARM_MS = 5000; // hoogstens zo lang wachten op het decoderen van de
 // and calm run that count as "warm": a worker result or shader link that lands
 // after the boot screen would be exactly the hitch we are trying to remove
 const START_WARM_R = 320;
-const START_WARM_MS = 10000;
 const START_WARM_CALM = 12;
 const START_WARM_MAX_FRAME_MS = 50;
 // Prestatiebesluit (#553, trend 0.54 -> nu, docs/PERF-TREND-0.54-NAAR-NU.md): het laadscherm
@@ -512,7 +511,8 @@ function waitForStart(world, ready) {
   // first seconds of play. "Warm" is not only streamPending(): the frames must be
   // quiet too, so a late worker result (city props, shores, far LOD) or a shader
   // that links on first use is caught here instead of in play. Never longer than
-  // START_WARM_MS (a slow machine goes on with a partially warm area).
+  // START_WARM_SOFT_MS (loadlogic.js), unless the ground, roads and buildings right round the player are still missing (then up to
+  // START_WARM_HARD_MS; warmGate in loadlogic.js); a slow machine goes on with a partially warm area.
   const warm = async () => {
     if (!WARM_START) return;
     const hp = hoofdspeler(world);
@@ -522,7 +522,7 @@ function waitForStart(world, ready) {
     prewarmStreamAt(x, y, 240, START_WARM_R);
     // the Ommeland placement and the map images run next to this; while they are
     // not done the warm-up keeps going (the frames keep running, so this is not
-    // the frozen wait of #750). What does not fit within START_WARM_MS continues
+    // the frozen wait of #750). What does not fit within that limit continues
     // behind the game as before.
     let readyDone = false;
     if (ready) Promise.resolve(ready).then(() => {
@@ -531,7 +531,8 @@ function waitForStart(world, ready) {
     }, () => { readyDone = true; });
     else readyDone = true;
     let calm = 0, frames = 0, slowRun = 0, worst = 0, openStart = 0;
-    while (performance.now() - t0 < START_WARM_MS) {
+    let gate = null, near = 0;
+    for (;;) {
       const f0 = performance.now();
       try { tick(1 / 60); render(1 / 60); } catch (e) { console.warn('startgebied voorladen', e); break; }
       const frameMs = performance.now() - f0;
@@ -539,15 +540,18 @@ function waitForStart(world, ready) {
       slowRun = frameMs > START_WARM_MAX_FRAME_MS ? slowRun + 1 : 0;
       frames++;
       const sp = streamPending();
-      let extraOpen = 0; try { const rc = readyCounts(world); extraOpen = rc.gpu + rc.lod + rc.population; } catch (e) { extraOpen = 0; } // #1354: ook shaders, texturen, het verre LOD en de bevolking
+      // #1354: ook shaders, texturen, het verre LOD en de bevolking; S9: ook de tegels die nog niet binnen zijn (data) en de rijen die nog in de kaart moeten (colliders)
+      let extraOpen = 0; near = 0; try { const rc = readyCounts(world); extraOpen = rc.data + rc.colliders + rc.gpu + rc.lod + rc.population; near = rc.near || 0; } catch (e) { extraOpen = 0; near = 0; }
       const open = sp.buildings + sp.roads + prewarmPending() + extraOpen + (readyDone ? 0 : 1);
       calm = open === 0 && slowRun === 0 ? calm + 1 : 0;
       // the real progress of the step: what is still to build against what there was, and the calm run at the end
       openStart = Math.max(openStart, open);
       setBootStep('buurt', Math.min(0.95, (openStart ? 0.85 * (1 - open / openStart) : 0.85) + 0.1 * Math.min(1, calm / START_WARM_CALM)));
-      if (calm >= START_WARM_CALM) break;
+      gate = warmGate({ elapsedMs: performance.now() - t0, calm, calmNeeded: START_WARM_CALM, near });
+      if (gate) break;
       await yieldToPaint();
     }
+    if (window.__loadMarks) { window.__loadMarks.warmGate = gate; window.__loadMarks.warmNear = near; }
     // De montage komt meteen na het laadscherm en springt langs een tiental
     // plekken in de stad. Laad en pin hun tegels nu, bouw de gebouwen daar voor
     // (die worden meteen gecompileerd) en compileer daarna de shaders nog eens:

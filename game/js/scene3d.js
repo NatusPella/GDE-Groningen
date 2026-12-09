@@ -193,7 +193,7 @@ import { initVeldLaag, updateVeldLaag } from './soccerfield3d.js';
 import { initHorecaZaken, updateHorecaZaken } from './eatery3d.js';
 import { updateCountryside, countrysideQueued } from './countryside.js';
 import { createTextureWarm } from './texturewarm.js'; // #1354: texturen vooraf naar de GPU, binnen een tijdbudget
-import { collectReady } from './readysensors.js';
+import { collectReady, NEAR_R } from './readysensors.js';
 import { leadFor, modeOf } from './tileready.js'; // #1354: wat staat er per niveau van tegel-klaar nog open (tileready.js)
 import { programsPending } from './programwarm.js';
 import { queueNear } from './benchsettle.js';
@@ -1863,14 +1863,16 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // reikt tot het dichtstbijzijnde gebouw dat nog mist, ook als de
   // vooruit-volgorde een verderop gelegen gebouw eerder bouwde (#247).
   buildingDetailR = DRAW_DIST;
-  let missingCount = 0;
+  let missingCount = 0, nearCount = 0;
   const still = _bStill; still.length = 0;
   for (const m of missing) {
     if (buildingMeshes.has(m[1])) continue;
     missingCount++;
+    if (m[4] < NEAR_R) nearCount++;
     if (m[2]) still.push(m);
   }
   streamStat.b = missingCount;
+  streamStat.bNear = nearCount;
   // #1016: een gebouw dat op zijn bouwbudget of het linken van zijn shaders wacht, trekt de ring niet meer naar zijn afstand: de
   // eerste RING_KEEP_MAX wachtende gebouwen houden hun verre kopie (farlod.js uLodKeep) en de ring blijft op de tekenafstand. Pas
   // bij meer dan dat (een sprong) krimpt hij, tot het (K+1)e gebouw. De ring krimpt direct en groeit pas na een stille poos
@@ -2027,7 +2029,7 @@ let streamBoostUntil = 0;
 // en wegen mogen dan het dubbele (wegen: viervoudige) budget en aantal vragen, zodat de poort niet op 'detail' of 'wegen' volloopt
 let jumpLoading = false;
 // what still waits to be built round the player (the load screen's progress)
-const streamStat = { b: 0, r: 0 };
+const streamStat = { b: 0, r: 0, bNear: 0, rNear: 0 }; // bNear/rNear: wat daarvan binnen NEAR_R van het focus ligt (S9: de laadpoort wacht daarop)
 export const scenePace = () => pace; // het bouwtempo van de stand (lodpace.js), voor de planner in main.js
 export function streamPending() { return { buildings: streamStat.b, roads: streamStat.r, ahead: performance.now() < streamBoostUntil }; }
 let streamLastX = null, streamLastY = 0;
@@ -2462,10 +2464,11 @@ function syncRoads(world, px, py) {
     // hij reikt tot de dichtstbijzijnde weg die nog mist; met de
     // vooruit-volgorde is dat niet per se de weg waar de lus stopte (#247).
     roadDetailR = DRAW_DIST;
-    streamStat.r = 0;
+    streamStat.r = 0; streamStat.rNear = 0;
     for (const m of missing) {
       if (roadMeshes.has(m[1])) continue;
       streamStat.r++;
+      if (m[2] < NEAR_R) streamStat.rNear++;
       roadDetailR = Math.min(roadDetailR, m[2]);
     }
     roadDetailR = Math.max(24, roadDetailR);
@@ -2475,7 +2478,7 @@ function syncRoads(world, px, py) {
     roadSyncStats.lastMs = performance.now() - t0;
     plan.spend('road', roadSyncStats.lastMs);
   } else {
-    streamStat.r = 0;
+    streamStat.r = 0; streamStat.rNear = 0;
     roadDetailR = DRAW_DIST;
   }
   for (const [r, mesh] of roadMeshes) {
@@ -4024,6 +4027,10 @@ export function readyCounts(world) {
     peopleMissing: () => { let n = 0; if (hasFocus && lastPedRange > 0) for (const p of world.pedestrians || []) if (!pedMeshes.has(p) && !_pedFar.has(p) && Math.hypot(p.x - fx, p.y - fy) < Math.min(lastPedRange, READY_POP_R)) n++; return n; },
     vehiclesMissing: () => { let n = 0; if (hasFocus) for (const v of world.vehicles || []) if (!vehicleMeshes.has(v.id) && Math.hypot(v.x - fx, v.y - fy) < Math.min(DRAW_DIST, READY_POP_R * 1.7)) n++; return n; },
     parkedPending,
+    // S9: de grond, de wegen en de gebouwen binnen NEAR_R (de laadpoort laat de speler pas los als die staan)
+    groundNear: () => (hasFocus && m && m.store && m.store.keysAround ? m.store.missing(m.store.keysAround(fx, fy, NEAR_R)).length : 0)
+      + (hasFocus && m && m.tileQueue && m.tileQueue.items ? queueNear(m.tileQueue.items, { x: fx, y: fy }, NEAR_R) : 0),
+    buildingsNear: () => streamStat.bNear, roadsNear: () => streamStat.rNear,
   });
 }
 function precompile(obj) { compileDosed(obj); }
