@@ -29,7 +29,7 @@ import { STEPS, PARTS } from './storyarc.js';
 import * as SPT from './pitch.js';
 import * as FX from './businessexclusion.js';
 import * as EV from './bezitevents.js';
-import { hireWorker, fireWorker, staffOf } from './farmstaff.js';
+import { hireWorker, fireWorker, staffOf, MAX_CATCHUP_DAYS } from './farmstaff.js';
 import * as AM from './areamarket.js';
 import * as CH from './bezitchain.js';
 import * as SC from './supplychain.js';
@@ -136,6 +136,15 @@ function afterIndex() {
 }
 let lastReconcile = null;
 // Eenmalig: wat na een nieuwe wereldbouw is teruggedraaid, zodat het spel er een melding van kan maken (en daarna niet meer).
+// Wat na een nieuwe wereldbouw is teruggedraaid wordt ook echt uitbetaald (bezit.reconcileWithIndex telde het alleen in totals.earned).
+let refundPaid = null;
+function payReconcileRefund(w) {
+  const r = lastReconcile;
+  if (!r || r === refundPaid || !(r.refund > 0) || !w) return;
+  refundPaid = r;
+  noteMoney('Verkoop'); w.money = (w.money || 0) + r.refund;
+  if (typeof w.addMessage === 'function') w.addMessage(`Notariaat: ${r.refunded.length === 1 ? 'een perceel bestaat' : r.refunded.length + ' percelen bestaan'} niet meer op de kaart. Je krijgt ${euro(r.refund)} terug.`, 7, { kind: 'tip', key: 'bz-terug' });
+}
 export function takeReconcileReport() { const r = lastReconcile; lastReconcile = null; return r && (r.refund > 0 || r.rematched.length) ? r : null; }
 
 // ---- het aanbod ----
@@ -593,6 +602,7 @@ export function dayTick(w) {
   const b = getBezit(), farm = getBoerderij();
   announceUnlocks(w);
   if (dagHaak) { try { dagHaak(w); } catch (e) { devWarn('bezitlive', e); } }
+  payReconcileRefund(w);
   const day = Math.floor(farm.uren / 24);
   clock.cal = calDayOf(w); clock.farm = day;
   if (!hasHoldings(b)) { b.x.lastDay = day; return null; }
@@ -603,7 +613,7 @@ export function dayTick(w) {
   const rep = H.advanceDays(b, farm, day, { money, deliver: 'sell' });
   const incF = P.difficultyFactor('income'), dI = (x) => (x > 0 ? x * incF : x);          // moeilijkheid (bezitdifficulty.js): alleen wat binnenkomt schaalt, kosten niet
   let net = dI(rep.net), bizNet = 0, tax = 0;
-  const last = Math.min(day, from + 60);
+  const last = Math.min(day, from + MAX_CATCHUP_DAYS);                                          // net zo ver als de percelen (holdingsmodel.js), niet korter
   for (const m of myBusinesses()) {
     const x = m.row ? m.row.x : 0, y = m.row ? m.row.y : 0, district = districtOfPoint(x, y);
     const res = BZ.settleDays(m.biz, from, last, (d) => ({ day: d, town: townOf(x, y), owned: Z.ownedCount(b), sameType: 0, event: eventHook(m.osm, EV.businessMods(m.biz, district, calOf(d)), calOf(d)) }));
@@ -634,7 +644,7 @@ export function dayTick(w) {
   const premium = Math.round(PC.premiumBetween(b, from, last, calOf));                            // de premie van de stortbuiverzekering is een kost per speldag
   net -= premium;
   if (net !== 0) { noteMoney(net > 0 ? 'Winkels' : 'Overige uitgaven'); w.money = Math.max(0, (w.money || 0) + net); }
-  if (w && typeof w.addMessage === 'function') for (const t of ev.lines.slice(-3).concat(sn.lines.slice(-2))) w.addMessage(t, 5, { kind: 'tip', key: 'bz-nieuws' });
+  if (w && typeof w.addMessage === 'function') ev.lines.slice(-3).concat(sn.lines.slice(-2)).forEach((t, i) => w.addMessage(t, 5, { kind: 'tip', key: `bz-nieuws-${i}` }));  // elk een eigen key: één key liet alleen de laatste regel staan
   markeer();
   lastReport = { from: from + 1, to: day, days: rep.days, parcels: Math.round(rep.net), business: Math.round(bizNet), mobile: Math.round(mobNet), snack: Math.round(sn.own + sn.passive + sn.fixed), chains: ch.bonus, eventMoney: Math.round(ev.money), news: ev.lines.length, premium, net: Math.round(net), tax: Math.round(tax), events: rep.events, worked: rep.staff.worked || [] };
   return lastReport;
