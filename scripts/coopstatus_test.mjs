@@ -50,13 +50,17 @@ t('#684: een nee noemt wat wél kan en de positieve lijst komt uit het register'
   assert.equal(S.SAMEN_KAN_TITEL, 'Wat kan samen');
 });
 
-t('elke bijbaan uit de code heeft een status; de coöp-bijbanen en de bus werken', () => {
+t('elke bijbaan uit de code heeft een status; de coöp-bijbanen en de streekbus werken, lijn 3 deels', () => {
   const ids = new Set();
   for (const f of alleJs.filter((q) => /^sidejob_/.test(q))) for (const m of lees(f).matchAll(/^ {2}id: '([a-z]+)'/gm)) ids.add(m[1]);
   assert.ok(ids.size >= 15, 'de bijbanen zijn gevonden: ' + [...ids].join());
   for (const id of ids) assert.ok(S.samenStatus('bijbaan', id), 'bijbaan zonder status: ' + id);
   for (const id of Object.keys(BIJBAAN_REGELS)) assert.equal(S.samenStatus('bijbaan', id), 'werkt', id);
-  assert.equal(S.samenStatus('bijbaan', 'bus'), 'werkt');
+  // de streekbus heeft coopbus.js (#444); de stadsbus lijn 3 heeft geen coöp-rol (kwaliteitsronde 0.70)
+  assert.ok(/coopbus\.js/.test(lees('sidejob_lijn.js')) && !/coopbus\.js/.test(lees('sidejob_bus.js')), 'alleen de streekbus is aan coopbus.js gekoppeld');
+  assert.equal(S.samenStatus('bijbaan', 'lijn'), 'werkt');
+  assert.equal(S.samenStatus('bijbaan', 'bus'), 'deels');
+  assert.ok(S.toelichtingVan('bijbaan', 'bus'), 'lijn 3 zegt waarom deels');
   // #492: de vrachtbijbaan werkt samen met een bijrijder; de status volgt de regel in coopbijbaan.js
   assert.equal(BIJBAAN_REGELS.vracht.rol, 'bijrijder');
   assert.equal(S.samenStatus('bijbaan', 'vracht'), 'werkt');
@@ -72,7 +76,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen en de bus werken
     assert.ok(BIJBAAN_REGELS[id].hulp.length > 20, id + ': hulp');
   }
   assert.ok(S.samenKan().includes('de rondvaart') && S.samenKan().includes('de ontspannen rondvaart') && S.samenKan().includes('de veerdienst') && S.samenKan().includes('de rechtbank'));
-  for (const [id, st] of Object.entries(S.REGISTER.bijbaan)) if (st === 'werkt') assert.ok(id in BIJBAAN_REGELS || id === 'bus', 'werkt zonder coöp-regel: ' + id);
+  for (const [id, st] of Object.entries(S.REGISTER.bijbaan)) if (st === 'werkt') assert.ok(id in BIJBAAN_REGELS || id === 'lijn', 'werkt zonder coöp-regel: ' + id);
 });
 
 t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de wedstrijden werken', () => {
@@ -198,7 +202,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
     assert.deepEqual([nee.status, nee.grijs, nee.deels, nee.tekst], ['nee', true, false, 'Dit kan alleen in je eigen spel; samen kan hengelen en boeren.']);
     const deels = S.samenWaarschuwing(w, 'activiteit', 'safehuis');
     assert.deepEqual([deels.status, deels.grijs, deels.deels, deels.tekst], ['deels', false, true, 'Dit werkt nog maar deels samen.']);
-    for (const [soort, id] of [['activiteit', 'discgolf'], ['bijbaan', 'taxi'], ['bijbaan', 'bus'], ['stap', 'goto'], ['minigame', 'padel']]) assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
+    for (const [soort, id] of [['activiteit', 'discgolf'], ['bijbaan', 'taxi'], ['bijbaan', 'lijn'], ['stap', 'goto'], ['minigame', 'padel']]) assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
   }
   const w = samen();
   const r = S.waarschuwVoorStart(w, 'bijbaan', 'boa');
