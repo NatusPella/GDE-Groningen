@@ -75,5 +75,15 @@ check('medals', driftMedal(0, [10, 20, 30]) === 0 && driftMedal(10, [10, 20, 30]
   check('sign follows the side', slipAngle(0, 10, 0, -5) < 0);
 }
 
+// #1460: de prijs is eenmalig per trede; driftzone.js leest de vorige medaille onder dezelfde (moeilijkheids)sleutel als hij
+// het record opslaat, anders betaalde elke stand behalve Standaard elke gouden run opnieuw
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../game/js/driftzone.js', import.meta.url), 'utf8');
+  check('prev-medaille onder de standsleutel', /const prev = \(getChallengeRecord\(recKey\(id\)\)/.test(src));
+  check('record onder de standsleutel', /recordChallengeResult\(w, difficultyRecordKey\(mode, id\)/.test(src));
+  check('geen kale getChallengeRecord meer', !/getChallengeRecord\('drift-'|getChallengeRecord\(id\)/.test(src));
+}
+
 if (bad) process.exit(1);
 console.log('drift: all passed');
