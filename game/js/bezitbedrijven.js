@@ -6,7 +6,7 @@
 import { icoon } from './icons.js';
 import { euro } from './geldtekst.js';
 import * as BZ from './business.js';
-import { eigenPandPerDag } from './bezitrendement.js';
+import { eigenPandPerDag, simDag } from './bezitrendement.js';
 import { sellValue } from './bezitprijs.js';
 import { escapeHtml as esc } from './htmlescape.js';
 
@@ -19,16 +19,17 @@ const bon = (regels, totaal) => `<div class="ds-z-bon bz-bon">${regels.map(([k, 
 export const pandNaam = (m) => `${String(m.kind.type).charAt(0).toUpperCase()}${String(m.kind.type).slice(1)} bij ${m.place}`;
 
 // Omzet en kosten van een pand per speldag als schatting; null bij geen waarde. rentDay: de huur van rentView.
+// Winkel en bedrijfsruimte: de echte dag (bezitrendement.simDag, met loon en derving), zodat de bon klopt met wat het dagrapport boekt (S12).
 export function pandCijfers(biz, owned = 0, rentDay = null) {
   if (!biz || !(biz.p > 0)) return null;
-  const mf = BZ.maintenanceFactor(biz.q), tax = BZ.taxPerDay(biz.p, owned), opex = Math.round(biz.p * BZ.OPEX_RATE);
-  let omzet = 0;
-  if (biz.cls === 'rent') omzet = Number.isFinite(rentDay) && rentDay > 0 ? rentDay : Math.round(biz.p * (BZ.RENT_RATES[biz.type] || BZ.RENT_RATES.woning) * mf);
-  else if (biz.cls === 'shop') omzet = Math.round(BZ.baseRevenue(biz.type, biz.m2) * mf);
-  else if (biz.cls === 'industry') omzet = Math.round(biz.p * BZ.INDUSTRY_RATE * mf);
-  else return null;
-  const kosten = biz.cls === 'rent' ? tax : tax + opex;
-  return { omzet, tax, opex: biz.cls === 'rent' ? 0 : opex, netto: omzet - kosten };
+  if (biz.cls === 'rent') {
+    const mf = BZ.maintenanceFactor(biz.q), tax = BZ.taxPerDay(biz.p, owned);
+    const omzet = Number.isFinite(rentDay) && rentDay > 0 ? rentDay : Math.round(biz.p * (BZ.RENT_RATES[biz.type] || BZ.RENT_RATES.woning) * mf);
+    return { omzet, tax, opex: 0, loon: 0, derving: 0, netto: omzet - tax };
+  }
+  if (biz.cls !== 'shop' && biz.cls !== 'industry') return null;
+  const s = simDag(biz, { owned: Math.max(1, owned | 0) });
+  return { omzet: s.revenue, tax: s.tax, opex: s.opex, loon: s.wages, derving: s.waste, netto: s.net };
 }
 
 export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentView = () => null, renoHtml = () => '', verkoopHtml = () => '', melding = '' }) {
@@ -44,7 +45,7 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const { m, c, rv } = huidig, b = m.biz, kosten = renoHtml(m);
   const heeftReno = BZ.renovationCost(b) > 0;
   const hero = `<section class="bz-hero">${tussen(heeftReno ? 'Beste volgende stap' : 'Dit pand is in orde')}<div class="bz-actie">${heeftReno ? `<span class="bz-hulp">Het onderhoud is ${Math.round(b.q)}%: een laag onderhoud drukt wat het pand oplevert.</span>${kosten}` : '<span class="bz-hulp">Niets te doen: het onderhoud is op niveau.</span>'}</div></section>`;
-  const cijfers = c ? bon([[b.cls === 'rent' ? 'Huur (±)' : 'Omzet na inkoop (±)', euro(c.omzet)], ['Belasting', `−${euro(c.tax)}`, 'min'], ...(c.opex ? [['Lopende kosten', `−${euro(c.opex)}`, 'min']] : [])], ['Netto per dag (±)', plus(c.netto)]) : '<p class="bz-hulp">Geen schatting beschikbaar.</p>';
+  const cijfers = c ? bon([[b.cls === 'rent' ? 'Huur (±)' : 'Omzet na inkoop (±)', euro(c.omzet)], ['Belasting', `−${euro(c.tax)}`, 'min'], ...(c.opex ? [['Lopende kosten', `−${euro(c.opex)}`, 'min']] : []), ...(c.loon ? [['Loon personeel', `−${euro(c.loon)}`, 'min']] : []), ...(c.derving ? [['Bedorven voorraad', `−${euro(c.derving)}`, 'min']] : [])], ['Netto per dag (±)', plus(c.netto)]) : '<p class="bz-hulp">Geen schatting beschikbaar.</p>';
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(pandNaam(m))}</h3><span class="bz-hulp">${Math.round(b.m2)} m2${rv && rv.text ? ` · ${esc(rv.text)}` : ''}</span></div></div>${hero}` +
     `<div class="bz-raster2"><section class="bz-blok">${tussen('Omzet en kosten', 'bon')}${cijfers}</section><section class="bz-blok">${tussen('Onderhoud', 'gereedschap')}<div class="ds-z-balk${b.q < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${Math.round(b.q)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${Math.round(b.q)}%</span></div></section></div>` +
     `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
