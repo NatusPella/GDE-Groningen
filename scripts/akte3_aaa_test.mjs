@@ -260,5 +260,46 @@ t('M16 in de runner: elk tussenpunt klinkt, de tocht loopt zonder fouten door de
   assert.ok(namen.filter((x) => x === 'stap').length >= 2, 'de tussenpunten klinken: ' + namen.join());
 });
 
+// F3c (#1485, in Electron gezien door F3a): de K-prompt "Hoge vijf" van de metgezel kwam steeds terug tijdens het sluipen
+const { gestureQuiet } = await import('../game/js/romancepace.js');
+const Q = await import('../game/js/missionquery.js');
+t('M13: de K-prompt van de metgezel is stil tijdens de hele sluipmissie (missionquery ziet de lopende heist)', () => {
+  const w = wereld();
+  const i13 = M.getMissionDefs().findIndex((d) => d.label === NAMEN.M13);
+  const d = M.getMissionDefs()[i13];
+  for (const s of d.stages) assert.ok(gestureQuiet(d, s), 'stil in stap ' + s.kind);
+  assert.equal(Q.activeMissionDef(), null, 'zonder missie: geen def');
+  assert.equal(gestureQuiet(Q.activeMissionDef(), Q.activeStage()), false, 'zonder missie mag K');
+  assert.equal(M.missionDebug.start(w, i13), true, 'start 1');
+  tik(w, 0.5);
+  assert.equal(Q.activeMissionDef(), d, 'missionquery geeft de lopende M13');
+  assert.equal(gestureQuiet(Q.activeMissionDef(), Q.activeStage()), true, 'tijdens M13 geen K-prompt');
+});
+
+// F3c (#1485): M13 zegt "vannacht" (de lampen van de bewakers, het schip van zes uur), maar startte ook om 12 uur 's middags
+t('M13 speelt in het donker: de start zet de klok op de nacht, een nacht blijft staan', () => {
+  const d = def(NAMEN.M13);
+  assert.equal(d.night, 23.5);
+  assert.equal(d.requires, undefined, 'geen wachteis: de Eemshaven ligt ver van de flat (waitstep_test kent alleen M06)');
+  let w = wereld();
+  const i13 = M.getMissionDefs().findIndex((q) => q.label === NAMEN.M13);
+  M.cancelActiveMission(w);
+  w.clock = 12.2; w.dayNight = { hour: 12.2 };
+  assert.equal(M.missionDebug.start(w, i13), true, 'start 2');
+  assert.equal(w.clock, 23.5, 'om 12:11 gestart: de klok springt naar 23:30');
+  assert.equal(w.dayNight.hour, 23.5, 'de dag/nacht volgt meteen');
+  assert.ok(w.dayNight.night > 0.5, 'het is donker in beeld');
+  M.cancelActiveMission(w);
+  w = wereld();
+  w.clock = 2; w.dayNight = { hour: 2 };
+  assert.equal(M.missionDebug.start(w, i13), true, 'start 3');
+  assert.equal(w.clock, 2, 'om twee uur in de nacht blijft de klok staan');
+  M.cancelActiveMission(w);
+  w = wereld(); w.clock = 12.2; w.dayNight = { hour: 12.2 };
+  assert.equal(M.missionDebug.start(w, M.getMissionDefs().findIndex((q) => q.label === NAMEN.M14)), true, 'start 4');
+  assert.equal(w.clock, 12.2, 'een gewone missie laat de klok met rust');
+  M.cancelActiveMission(w);
+});
+
 console.log(`akte3_aaa_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

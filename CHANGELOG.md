@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- M13: tijdens het sluipen (en in elke stap met bewakers, camera's of het zoeklicht) staat de prompt "Hoge vijf" van je metgezel niet meer steeds in beeld. M13 speelt nu ook echt in de nacht: begin je hem overdag, dan springt de klok naar half twaalf 's avonds, zoals de nachtscènes van M11. Samen spelen: de prompt is lokaal per speler; de klok is van wie het spel opende (de wereld) en gaat voor iedereen mee, net als bij M11.
+- Een missie begint met een schoon scherm: een verhaaltekst van daarvoor op de telefoon (zoals "de laatste dozen" van de verhuizing) gaat weg bij de start, en een verhaaltekst die niet meer klopt omdat de stap voorbij is, verdwijnt ook als hij al in beeld stond. Samen spelen: lokaal per speler.
 - AI-verkeer rijdt niet meer door de oplegger van je vrachtwagen: auto's remmen voor de bak, ook als die dwars over de weg staat bij een laaddeur of los op zijn poten wacht. Samen spelen: het verkeer rekent in de wereld van wie het spel opende en houdt rekening met elke oplegger daar; een gast ziet het verkeer via de snapshot.
 - Op Ontspannen of met een andere inkomensinstelling betalen verhaalactiviteiten met een beloning en het geld voor een overgeslagen missie nu ook met die factor, net als een missie. Samen spelen: per speler, in het eigen verhaal en met de eigen portemonnee.
 - Samen spelen: een gast ziet nu echt de duif van wie het spel opende en de aanhanger met de pinautomaat in Even pinnen; die gingen eerder niet mee in het bericht. Samen spelen: van wie het spel opende, de gast ziet ze via het extra wereldbericht.

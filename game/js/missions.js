@@ -17,6 +17,7 @@ export { HEIST_SKIP_SHARE, skipReward, CHASE_WAIT_MAX, chaseWaitMax, CHASE_STUCK
 import { dist, pointInPolygon, closestPointOnSegment, boatDryPoints, clamp, isInWater } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { isNight, setHomePlace, getHomePlace, registerMissionQueries } from './missionquery.js';
+import { refreshDayNight } from './daynight.js';
 import { PERFECT_VERDICT } from './flavourlines.js';
 import { spawnVehicleOnRoad, Vehicle, makeTwoWheeler, spawnHeroCarNear, attachToNearestRoad, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
 import { placeOwnedVehicleNear, deliverOwnedVehicle } from './ownedvehicles.js';
@@ -72,6 +73,7 @@ import { registerNoticeHold, MISSIE_HOLD } from './notifyqueue.js';
 import { startHierarchie } from './missiestart.js'; // 23-11: de visuele hiërarchie bij elke missiestart (klok en panelen pas na het instappen)
 import { storyLines, talkLines, storyDataReady, readingTime } from './storytext.js';
 import { playTalk, stopTalk } from './storytalk.js';
+import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
@@ -692,7 +694,7 @@ registerNoticeHold(MISSIE_HOLD, isMissionActive); // notifyqueue.js: tips en and
 registerBusyProbe('activeRace', () => !!getActiveRace());
 registerMissionQueries({
   isMissionActive, getActiveRace, isMissionCompleted, getMissionDefs, getMissionProgress, missionIndexById, getMissionList,
-  payMedalBonus, setNextMission, unmetRequirement, requirementMet, requirementPlace, activeStage,
+  payMedalBonus, setNextMission, unmetRequirement, requirementMet, requirementPlace, activeStage, activeMissionIndex,
 });
 
 // Makes mission i the next one in the chain and the player's goal (goal.js).
@@ -1505,6 +1507,7 @@ function startMission(world, def) {
   // S8c (#1484): een gesprek van daarvoor (de wandelscène van de verhuizing, h1x-flat) liep door in de stunt van M01 ("De mosterd is van
   // Oma" onder de stuntpunten). Een missie begint met een schone lei: haar eigen intro en talk komen hieronder.
   stopTalk();
+  dropStoryCards(); // F3c (#1485): ook de verhaaltekst van daarvoor op de telefoon (de Kletsmaar-melding "laatste dozen")
   chainState().tags = new Set();
   chainState().posten = null; // Samen spelen (#983): de posten van een vorige poging tellen niet mee
   chainState().bakeTier = null;
@@ -1547,6 +1550,10 @@ function startMission(world, def) {
   // the kraak: both in black, whoever bought it (off again on the train, stationtravel.js)
   // (any other mission: the train was skipped somehow, so their own clothes again)
   setStoryOutfit(def.heist ? 'incognito' : null);
+  // F3c (#1485): een nachtmissie (def.night: het uur) begint in het donker. Is het nog licht, dan springt de klok vooruit naar dat uur,
+  // zoals de scènes van M11 (clockTo) en de split van M16 dat doen; is het al donker, dan blijft de klok staan. Overdag is altijd vóór
+  // het uur van dezelfde nacht, dus de klok gaat nooit terug.
+  if (def.night != null && typeof world.clock === 'number' && !isNight(world)) { world.clock = def.night; refreshDayNight(world); }
   if (def.solo) {
     // the companion stays where the mission starts (H16: Tammo with the klomp)
     const p0 = hoofdspeler(world);

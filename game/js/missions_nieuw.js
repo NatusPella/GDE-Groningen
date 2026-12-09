@@ -187,6 +187,9 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       reward: 900,
       onFoot: true,
       heist: { bare: true },
+      // F3c (#1485): "vannacht" en het schip van zes uur: de missie speelt in het donker. Na een reis of een sprong midden op de dag stond
+      // de speler om 12 uur tussen de lampen van de bewakers; nu zet de start de klok op half twaalf 's avonds (missions.js def.night).
+      night: 23.5,
       snapSpots: snapM13Spots,
       start: { ...M13_QUAY },
       stages: [
