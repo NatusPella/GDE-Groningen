@@ -4,9 +4,9 @@ import { hoofdspeler } from './players.js';
 // the desk. One factory, three jobs; the rules and all text live in
 // keuzewerk.js. No timer: a wrong answer pays a little less, Backspace leaves.
 // Text only, no recordings. Every name is invented.
-import { namedBuildingSpot, pick, euro } from './sidejobkit.js';
+import { namedBuildingSpot, randomStreetPoint, pick, euro } from './sidejobkit.js';
 import { createChoicePanel, keycap } from './choicepanel.js';
-import { KEUZE_JOBS, pickKeuzeRound, keuzePay } from './keuzewerk.js';
+import { KEUZE_JOBS, KEUZE_NEXT_DIST, keuzeVisitSay, pickKeuzeRound, keuzePay } from './keuzewerk.js';
 import { hulpStap, hulpTip } from './bijbaanhulp.js';
 import { sidejobProfiel } from './sidejobprofiel.js';
 import { dist } from './util.js';
@@ -29,6 +29,18 @@ function makeJob(spec) {
     const [fx, fy] = spec.wgs ? wgsToWorld(spec.wgs[0], spec.wgs[1]) : [100, 76];
     const o = map.findOpenSpawn(fx, fy, 80);
     return { x: o ? o.x : fx, y: o ? o.y : fy, name: spec.building };
+  };
+  // S1 (#1468): de eerste ronde is aan de balie; daarna wacht elke bezoeker op een eigen plek in de straten eromheen, 150-260 m van de
+  // vorige. Lukt dat niet (geen straat met een naam in de buurt), dan is het weer de balie, als die ver genoeg is; anders de verste
+  // straat die wel gevonden is.
+  const nextSpot = (c, prev) => {
+    const map = c.world.map;
+    const [r0, r1] = KEUZE_NEXT_DIST;
+    for (const [a, b] of [[r0, r1], [r0, r1 * 1.4]]) {
+      const rp = randomStreetPoint(map, prev.x, prev.y, a, b, { cats: ['normal', 'minor', 'major'] });
+      if (rp && dist(rp.x, rp.y, prev.x, prev.y) >= r0 * 0.95) return { x: rp.x, y: rp.y, name: rp.name, visit: true };
+    }
+    return spot(map);
   };
   const paintQuestion = (c) => {
     const d = c.data;
@@ -76,7 +88,8 @@ function makeJob(spec) {
       closePanel(c);
       d.questions = pickKeuzeRound(spec.id, Math.random, d.lastQs);
       d.lastQs = d.questions.map((q) => q.q);
-      d.dest = spot(c.world.map);
+      d.dest = c.round > 0 && d.dest ? nextSpot(c, d.dest) : spot(c.world.map);
+      if (d.dest.visit) c.msg(`Volgende bezoeker: ${d.dest.name}.`, 3);
       d.phase = 'carry';
       d.qi = 0; d.right = 0; d.picked = null; d.resultT = 0; d.help = 0;
     },
@@ -89,7 +102,7 @@ function makeJob(spec) {
         if (input.wasPressed('backspace')) { input.consume('backspace'); c.skip('Je laat het even liggen. Een nieuwe ronde komt eraan.'); return; }
         if (dist(p.x, p.y, d.dest.x, d.dest.y) <= ARRIVE_R && !p.inVehicle) {
           d.phase = 'ask';
-          c.msg(spec.say.arrive, 4.5);
+          c.msg(d.dest.visit ? keuzeVisitSay(spec) : spec.say.arrive, 4.5);
           ensurePanel().show();
           d.open = true;
           paintQuestion(c);
@@ -154,7 +167,7 @@ function makeJob(spec) {
         marker: d.phase !== 'result' ? { x: d.dest.x, y: d.dest.y } : null,
         help: d.phase === 'ask',
         progress: `Ronde ${c.streak + 1}${c.earned ? ` · verdiend ${euro(c.earned)}` : ''}`,
-        goal: { label: d.dest.name, desc: d.phase === 'ask' || d.phase === 'answered' ? 'Beantwoord de vragen' : `Loop naar ${d.dest.name}` },
+        goal: { label: d.dest.visit ? `Bezoeker: ${d.dest.name}` : d.dest.name, desc: d.phase === 'ask' || d.phase === 'answered' ? 'Beantwoord de vragen' : d.dest.visit ? 'Loop naar de bezoeker' : `Loop naar ${d.dest.name}` },
       };
     },
 

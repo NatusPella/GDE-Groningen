@@ -21,7 +21,27 @@ export function noteMoney(cat) {
 }
 
 export function createLedger() {
-  return { last: null, day: 0, hour: null, total: { in: {}, out: {} }, days: [] };
+  return { last: null, day: 0, hour: null, total: { in: {}, out: {} }, days: [], quota: { day: 0, n: {} } };
+}
+
+// --- per speldag (S1 economie, #1475) ------------------------------------------------
+// Een herhaalbare bron die per speldag hoogstens een paar keer betaalt (de pandjeszaak, de geldwagen, de Fjord-bonus per plek,
+// het eerste carbid-goud, Beppe's wapens). De dag is die van het kasboek: hij loopt elke middernacht van de klok door, ook als de
+// verhaalkalender stilstaat (calendarday.js houdt de datum vast tussen verhaalstappen). Gaat mee in de save met het kasboek.
+const quotaOf = (l) => {
+  if (!l.quota || typeof l.quota !== 'object' || l.quota.day !== l.day) l.quota = { day: l.day, n: {} };
+  return l.quota;
+};
+// Hoe vaak `key` vandaag al telde.
+export function quotumVandaag(key, l = current) {
+  return quotaOf(l).n[key] | 0;
+}
+// Mag `key` vandaag nog (hoogstens `max` keer)? Zo ja, dan telt hij en is het antwoord true.
+export function quotumNeem(key, max, l = current) {
+  const q = quotaOf(l);
+  if ((q.n[key] | 0) >= max) return false;
+  q.n[key] = (q.n[key] | 0) + 1;
+  return true;
 }
 
 function today(l) {
@@ -92,7 +112,7 @@ const cleanMap = (o) => {
 };
 
 export function ledgerSave(l) {
-  return { day: l.day, total: { in: { ...l.total.in }, out: { ...l.total.out } }, days: l.days.map((d) => ({ day: d.day, in: { ...d.in }, out: { ...d.out } })) };
+  return { day: l.day, quota: { day: quotaOf(l).day, n: { ...quotaOf(l).n } }, total: { in: { ...l.total.in }, out: { ...l.total.out } }, days: l.days.map((d) => ({ day: d.day, in: { ...d.in }, out: { ...d.out } })) };
 }
 
 export function ledgerLoad(d) {
@@ -105,6 +125,9 @@ export function ledgerLoad(d) {
       .filter((x) => x && Number.isFinite(x.day))
       .map((x) => ({ day: Math.max(0, Math.floor(x.day)), in: cleanMap(x.in), out: cleanMap(x.out) }));
   }
+  // de tellers per speldag (S1, #1475): alleen die van de dag van het kasboek; een oude save zonder veld begint met nul
+  const q = d.quota;
+  if (q && typeof q === 'object' && q.day === l.day) l.quota = { day: l.day, n: cleanMap(q.n) };
   return l;
 }
 

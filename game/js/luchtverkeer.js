@@ -62,7 +62,8 @@ export function approach(veld) {
 }
 
 // De beloning na de landing, per medaille (0 geen, 1 brons, 2 zilver, 3 goud).
-export const VLUCHT_LOON = [0, 18, 28, 40];   // euro; onder de medailles van de vliegschool (€25-60)
+// S1 (#1475): een vlucht van vijf tot tien minuten betaalde €18-40 (~€300 per uur); nu ~€1.500 per uur met goud, zoals ander actief werk.
+export const VLUCHT_LOON = [0, 110, 150, 190];
 export const VLUCHT_XP = [2, 14, 20, 26];     // loopbaanpunten in het vak 'lucht'
 
 // Wat de dienst uitbetaalt bij deze uitslag. Een afgebroken of mislukte vlucht levert niets op;

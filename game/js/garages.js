@@ -14,7 +14,7 @@ import './tuningworkshopui.js'; // meldt zijn opener aan bij shops.js (epic Auto
 import { vehicleUpgradeItems, paintItems, getOwnedEntries, spawnOwnedEntry, replacementFee, getHeroLook, vehiclePreviewOf } from './shops.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
-import { repairCost, platesCost, HERO_REPLACE_FEE, garageKorting } from './economy.js';
+import { platesCost, HERO_REPLACE_FEE } from './economy.js';
 import { spawnHeroCarNear } from './vehicle.js';
 import { markDirty } from './savehook.js';
 import { recordStat } from './achievements.js';
@@ -22,8 +22,8 @@ import { startCall } from './phonefeed.js';
 import { facilitiesOf, countryFacilities, poiLayerPlaces } from './facilities.js';
 import { nearestWorldPlace } from './worldplaces.js';
 import { noteMoney } from './finance.js';
-import { zoneTotals, losseOnderdelen, onderdelenPrijs, schadeTekst } from './vehicledamage.js';
-import { deelPrijs } from './vehicledoors.js';
+import { schadeTekst } from './vehicledamage.js';
+import { repairPriceOf } from './reparatieprijs.js';
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
 import { resetAir } from './aircraftdamage.js';
 import { onderdelenAlbum, bouwAuto, onderdelenGebouwd } from './onderdelenlive.js'; // #837: Eigen Maaksel
@@ -329,13 +329,9 @@ function twoWheel(v) {
   return !!(v.isBike || v.isScooter);
 }
 
+// S1 (#1475): dezelfde prijs als bij de tuner en de fietsenmaker (reparatieprijs.js)
 function repairPrice(v) {
-  const dmg = 100 - Math.max(0, Math.min(100, v.health ?? 100));
-  const dents = v.damage ? Math.min(3, v.damage.total || 0) : 0;
-  const basis = repairCost(dmg, dents, twoWheel(v)) + (v.flat ? (twoWheel(v) ? 3 : 15) : 0) + onderdelenPrijs(losseOnderdelen(zoneTotals(v.dentLog, v.model.len, v.model.wid))) + deelPrijs(v);
-  // #674: een meester in een vervoersvak betaalt 20% minder voor de reparatie (het eigen voordeel per groep)
-  const korting = garageKorting();
-  return Math.max(0, Math.round(basis * (1 - korting)));
+  return repairPriceOf(v, twoWheel(v));
 }
 
 // Health back to 100 and every dent, crack and hanging bumper gone:
@@ -440,12 +436,14 @@ function garageMenu(w, site) {
       }];
       const plates = platesCost(w.wanted);
       const koel = wantedClearCooldownLeft(w);
+      // S1 (#1475): platen en lak wissen de sterren niet waar de politie bij staat (shops.js doet hetzelfde voor de lak)
+      const kijkt = w.wanted > 0 && !!(w.police && w.police.seenRecently);
       items.push({
         id: 'g-plates', label: 'Andere kentekenplaten', price: plates, preview: { kind: 'product', product: 'kenteken' },
         desc: w.wanted > 0 ? 'Niemand herkent je bak meer: sterren weg' : 'Alleen nodig als de politie je zoekt',
-        disabled: w.wanted <= 0 ? 'Je wordt niet gezocht' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : w.money < plates ? 'Te weinig geld' : '',
+        disabled: w.wanted <= 0 ? 'Je wordt niet gezocht' : kijkt ? 'Niet met de politie erbij' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : w.money < plates ? 'Te weinig geld' : '',
         buy() {
-          if (!pay(w, plates)) return null;
+          if ((w.wanted > 0 && w.police && w.police.seenRecently) || !pay(w, plates)) return null;
           w.wanted = 0;
           w.wantedDecayTimer = 0;
           markWantedCleared(w);
@@ -466,7 +464,7 @@ function garageMenu(w, site) {
       });
       out.push({ title: 'Werkplaats', note: isOwn(v) ? '' : 'Let op: niet jouw voertuig, upgrades blijven er niet aan hangen', items });
       const paint = paintItems(w, v);
-      if (paint.length) out.push({ title: 'Spuit & Klaar: nieuwe lak', note: w.wanted > 0 ? (koel > 0 ? `De spuitcabine is nog ${Math.ceil(koel)} s afgekoeld` : 'Een nieuwe kleur en de politie is je kwijt') : '', items: paint.map((it) => ({ ...it, buy() { const r = it.buy(); if (r != null) { pushAudioEvent(w, { kind: 'whoosh', x: v.x, y: v.y, strength: 0.7 }); sfxEvent(w, 'spray_can', v.x, v.y); markDirty('lak'); } return r; } })) });
+      if (paint.length) out.push({ title: 'Spuit & Klaar: nieuwe lak', note: w.wanted > 0 ? (kijkt ? 'De politie kijkt mee: eerst uit het zicht' : koel > 0 ? `De spuitcabine is nog ${Math.ceil(koel)} s afgekoeld` : 'Een nieuwe kleur en de politie is je kwijt') : '', items: paint.map((it) => ({ ...it, buy() { const r = it.buy(); if (r != null) { pushAudioEvent(w, { kind: 'whoosh', x: v.x, y: v.y, strength: 0.7 }); sfxEvent(w, 'spray_can', v.x, v.y); markDirty('lak'); } return r; } })) });
       const up = vehicleUpgradeItems(w, v);
       if (up.length) out.push({ title: twoWheel(v) ? 'Opvoeren' : 'Tuning', items: up.map((it) => ({ ...it, buy() { const r = it.buy(); if (r != null) { pushAudioEvent(w, { kind: 'impact', material: 'metal', strength: 0.45, x: v.x, y: v.y }); sfxEvent(w, 'wrench_ratchet', v.x, v.y); markDirty('upgrade'); } return r; } })) });
     }

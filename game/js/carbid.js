@@ -24,6 +24,8 @@ import { CARBID_LINES } from './funlines.js';
 import { ROELF_LOOK, HILJE_LOOK } from './storycast.js';
 import { rand } from './rng.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { carbidPrize, CARBID_PRIZE } from './economy.js';
+import { quotumNeem } from './finance.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 
 // Carbid schieten, the Groningen New Year's bang, on a meadow off the
@@ -47,7 +49,6 @@ const USE_RADIUS = 2.4;
 const DETAIL_M = 260;
 // #628: het accent komt uit de ene MG_THEMA-tabel.
 const ACCENT = mgThema('carbid').accent;
-const PRIZE = [0, 20, 45, 90];
 const MEDAL_AT = [0, 45, 80, 120];
 const POINTS = { baal: 10, ton: 20, pop: 40 };
 const DUSK = 19.2;
@@ -583,9 +584,12 @@ function end(w, { quit = false } = {}) {
   recordStat(w, 'carbidGames');
   unlockAchievement(w, 'carbid_klaar');
   if (medal >= 3) unlockAchievement(w, 'carbid_goud');
-  const prize = loopbaanVerdien(w, 'buiten', PRIZE[medal] || 0, { xp: 12, n: 1, uniek: 'carbid' }); // samen spelen (#365), loopbaan (#381)
+  // S1 (#1475): het eerste goud van een speldag betaalt vol, elke andere beurt met een medaille een kleine premie (eerst €4.500-6.000 per uur)
+  const eersteGoud = medal >= 3 && quotumNeem('carbid-goud', 1);
+  const prize = loopbaanVerdien(w, 'buiten', carbidPrize(medal, eersteGoud), { xp: 12, n: 1, uniek: 'carbid' }); // samen spelen (#365), loopbaan (#381)
   const stats = [['Punten', String(g.score)], ['Raak', String(g.hits)], ['Verste schot', `${g.best} m`]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
+  if (medal >= 3 && !eersteGoud) stats.push(['Prijzengeld', `het volle goud (${CARBID_PRIZE[3]} euro) één keer per dag`]);
   volgendeTredeRij(stats, MEDAL_AT.slice(1).map((v) => Math.round(scaleTarget(v, mode, false))), g.score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
   showBanner({ kind: medal ? 'pass' : 'fail', title: medal ? 'KNAL IN DE POLDER' : 'VEEL RUIS, WEINIG KNAL', reason: medal >= 2 ? 'Boer Roelf knikt. Dat is veel.' : '', reward: prize, stats });

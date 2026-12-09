@@ -1,6 +1,6 @@
 // De zeilwedstrijd op de Hoornse Plas (#399, regattaplas.js): de baan, de richttijd, de beloning en de keuze van de plek. Puur.
 //   node scripts/regattaplas_test.mjs
-import { PLAS, plasBaan, baanLengte, plasBeloning, kiesPlek } from '../game/js/regattaplas.js';
+import { PLAS, plasBaan, baanLengte, plasBeloning, kiesPlek, REGATTA_PRIJS } from '../game/js/regattaplas.js';
 import { richtTijd, kiesBaan } from '../game/js/regattabaan.js';
 import { createRegatta, stepRegatta, regattaMedaille, REGATTA } from '../game/js/zeilrules.js';
 import { maakBots, stepBots } from '../game/js/regattabots.js';
@@ -29,7 +29,7 @@ const bel = [0, 1, 2, 3].map((m) => plasBeloning(m));
 check('geen medaille geen geld', bel[0].geld === 0);
 check('de beloning loopt op met de medaille', bel[1].geld > 0 && bel[2].geld > bel[1].geld && bel[3].geld > bel[2].geld);
 check('en de loopbaanpunten ook', bel[1].xp > bel[0].xp && bel[3].xp > bel[2].xp);
-const stadGoud = 40;
+const stadGoud = REGATTA_PRIJS[3]; // S1 (#1475): de stad betaalt nu 45/75/120
 check('goud betaalt meer dan goud in de stad, maar niet meer dan het evenredige deel', bel[3].geld > stadGoud && bel[3].geld <= stadGoud * (totaal / stadTotaal) * 1.1, `${bel[3].geld} tegenover ${stadGoud} bij ${(totaal / stadTotaal).toFixed(1)} keer de lengte`);
 check('de beloning van een medaille buiten het bereik valt terug op goud of niets', plasBeloning(9).geld === bel[3].geld && plasBeloning(-1).geld === 0);
 

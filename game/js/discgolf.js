@@ -19,7 +19,7 @@ import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, eas
 import { DISC_LINES } from './minigamelines.js';
 import { DISCEXT_LINES } from './minigamelines3.js';
 import { fullRound, roundMedal, ctpPoints, ctpRound, CTP, MEDAL_REL_18 } from './discgolfext.js';
-import { loopbaanVerdien } from './loopbaanlive.js';
+import { loopbaanVerdien, premieVanLaatste } from './loopbaanlive.js';
 import { discgolfFx, pushFoley } from './sfx/minigamefoley.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostScore, wedGastScore, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
 import {
@@ -569,7 +569,9 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const rec = recordChallengeResult(w, difficultyRecordKey(stand, mode.rec), { value: t.rel, medal, lower: true });
   if (g.mode === 'achterkant') unlockAchievement(w, 'discgolf_achterkant');
   if (g.mode === 'achttien') unlockAchievement(w, 'discgolf_achttien');
+  premieVanLaatste('discgolfRounds');
   recordStat(w, 'discgolfRounds');
+  const premie = premieVanLaatste('discgolfRounds'); // S1: de premie zichtbaar in de uitslag
   unlockAchievement(w, 'discgolf_klaar');
   if (medal >= 3) unlockAchievement(w, 'discgolf_goud');
   const stats = [['Worpen', String(t.strokes)], ['Par', String(t.par)], ['Score', relText(t.rel)]];
@@ -577,7 +579,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   volgendeTredeRij(stats, (g.mode === 'achttien' ? MEDAL_REL_18 : MEDAL_REL).map((v) => scaleTargetSignedRound(v, stand, true)), t.rel, { medal, lager: true, eenheid: 'slagen', eenheid1: 'slag' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'ONDER PAR IN HET STADSPARK' : medal ? 'NETTE RONDE' : 'DE EENDEN HEBBEN GEWONNEN', reason: medal ? `${relText(t.rel)} t.o.v. par over ${COURSE.length === 9 ? 'negen' : COURSE.length} banen` : 'Probeer het nog eens: kijk naar de wind en de vlag', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'ONDER PAR IN HET STADSPARK' : medal ? 'NETTE RONDE' : 'DE EENDEN HEBBEN GEWONNEN', reason: medal ? `${relText(t.rel)} t.o.v. par over ${COURSE.length === 9 ? 'negen' : COURSE.length} banen` : 'Probeer het nog eens: kijk naar de wind en de vlag', reward: premie, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
   setCourse(BASE);
 }
@@ -590,7 +592,9 @@ function eindeOnline(w, g, quit, extern, res) {
     return;
   }
   if (g.online === 'gast' || !res) return; // a guest: the results card and the prize message come from the host
+  premieVanLaatste('discgolfRounds');
   recordStat(w, 'discgolfRounds');
+  const premie = premieVanLaatste('discgolfRounds'); // S1: de premie zichtbaar in de uitslag
   unlockAchievement(w, 'discgolf_klaar');
   const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
   loopbaanVerdien(w, 'golf', jij.geld, { xp: jij.xp, n: 1, uniek: 'discgolf', deel: false }); // the prize is per place; the guests get theirs from the host

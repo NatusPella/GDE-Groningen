@@ -23,17 +23,17 @@ const keysHtml = (s) => keyTextHtml(esc(s)); // [E], {E}, {MOUSE}: glyphs follow
 export const STARTKAART = {
   carbid: {
     titel: 'Carbid schieten', doel: 'Vijf schoten op de balen, de tonnen en de stroman',
-    medailles: ['45 punten', '80 punten', '120 punten'], beloning: '€20, €45 of €90 per medaille, plus loopbaanpunten',
+    medailles: ['45 punten', '80 punten', '120 punten'], beloning: '€20, €45 of €90 per medaille; goud betaalt één keer per dag vol, daarna €15; plus loopbaanpunten',
     kern: '[A] [D] [W] [S] richten · {SPACE} water · [E] aansteken',
   },
   kermis: {
     titel: "Botsauto's", doel: 'Bots de anderen in de flank, 75 seconden lang',
-    medailles: ['60 punten', '110 punten', '160 punten'], beloning: '€3 per ritje; €5, €12 of €25 per medaille, plus loopbaanpunten',
+    medailles: ['60 punten', '110 punten', '160 punten'], beloning: 'een ritje kost €3; €5, €12 of €25 per medaille, plus loopbaanpunten',
     kern: '[W] [S] gas en achteruit · [A] [D] sturen',
   },
   hoogvlieger: {
     titel: 'Reuzenrad', doel: 'Draai mee in het rad en kijk over de stad uit',
-    medailles: ['1 ritje', '3 ritjes', '5 ritjes'], beloning: '€2 per ritje; je teller staat in Te doen',
+    medailles: ['1 ritje', '3 ritjes', '5 ritjes'], beloning: 'een ritje kost €2; je teller staat in Te doen',
     kern: '[E] instappen · {MOUSE} of {ARROWS} om je heen kijken',
   },
   geheimen: {
@@ -48,7 +48,7 @@ export const STARTKAART = {
   },
   discgolf: {
     titel: 'Discgolf', doel: 'Negen manden in het Stadspark met zo min mogelijk worpen',
-    medailles: ['6 boven par', '1 boven par', '2 onder par'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['6 boven par', '1 boven par', '2 onder par'], beloning: 'alleen €20 premie per ronde, samen prijzengeld per plek; plus loopbaanpunten',
     kern: '[A] [D] richten · houd {SPACE} en laat los om te gooien',
   },
   pitchputt: {
@@ -68,12 +68,12 @@ export const STARTKAART = {
   },
   skatepark: {
     titel: 'Skatepark', doel: 'Negentig seconden trucs, met een keten die oploopt',
-    medailles: ['1.200 punten', '3.200 punten', '6.500 punten'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['1.200 punten', '3.200 punten', '6.500 punten'], beloning: '€10 premie vanaf brons, plus loopbaanpunten',
     kern: '[W] duwen · {SPACE} ollie · [E] kickflip',
   },
   kartbaan: {
     titel: 'Karten in Ulrum', doel: 'Drie ronden tegen drie rijders',
-    medailles: ['derde', 'tweede', 'eerste'], beloning: 'prijzengeld per plek en loopbaanpunten',
+    medailles: ['derde', 'tweede', 'eerste'], beloning: '€80, €50, €30 of €10 per plek, plus loopbaanpunten',
     kern: '[W] gas · [S] rem · {SPACE} handrem in de bocht',
   },
   ringrace: {
@@ -93,7 +93,7 @@ export const STARTKAART = {
   },
   waterski: {
     titel: 'Waterskiën bij het Grunopark', doel: 'Zwaai om de boeien en spring over de golven',
-    medailles: ['650 punten', '1.300 punten', '2.200 punten'], beloning: 'je record en je prestaties',
+    medailles: ['650 punten', '1.300 punten', '2.200 punten'], beloning: '€10 premie vanaf brons, je record en je prestaties',
     kern: '[A] [D] leunen · {SPACE} springen',
   },
   vliegschool: {
@@ -108,12 +108,12 @@ export const STARTKAART = {
   },
   pannenkoek: {
     titel: 'Pannenkoekenschip', doel: 'Bak en serveer twee minuten lang',
-    medailles: ['400 punten', '700 punten', '1.000 punten'], beloning: 'je record en je prestaties',
+    medailles: ['400 punten', '700 punten', '1.000 punten'], beloning: '€20 premie als je iemand bedient, je record en je prestaties',
     kern: '[1] [2] [3] beslag en draaien · [Q] [W] [E] [R] serveren',
   },
   hengelen: {
     titel: 'Hengelen', doel: 'Haal de zwaarste vis binnen; overal aan het water mag vrij',
-    medailles: ['4 kg', '7,5 kg', '12 kg'], beloning: 'vangstgeld per vis en je visboek',
+    medailles: ['4 kg', '7,5 kg', '12 kg'], beloning: 'vangstgeld per vis, €10 premie per ronde met vangst en je visboek',
     kern: '[I] vrij hengelen · {SPACE} uitgooien en binnenhalen',
   },
   boeren: {

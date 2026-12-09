@@ -10,7 +10,11 @@ export const STORE_KEY = 'gde-snackketen-v1';
 
 export const SNACK = {
   baseCost: 1200, costGrowth: 1.4, maxOutlets: 24,
-  baseIncome: 20, // euro per minute of play per outlet
+  // S1 (#1475): passive income is at most half of active work (€1,250 an hour). One bar earns €4 a minute (€240 an hour, the
+  // first one pays back in five hours, was 20 a minute: one hour); above KNEE the chain total bends towards CHAIN_CAP a minute,
+  // so the full chain earns about €1,200 an hour instead of €229,000.
+  baseIncome: 4, // euro per minute of play per outlet
+  chainKnee: 10, chainCap: 20, // euro per minute for the whole chain
   maxLevel: 3, levelBoost: 0.6, upgradeBase: 800, upgradeGrowth: 1.9,
   networkBonus: 0.08, // per other outlet: bulk-buying fat and fame
   capMinutes: 12, // the till holds this many minutes of earnings
@@ -24,11 +28,24 @@ export const outletCost = (count) => Math.round(SNACK.baseCost * Math.pow(SNACK.
 export const upgradeCost = (level) => Math.round(SNACK.upgradeBase * Math.pow(SNACK.upgradeGrowth, level) / 10) * 10;
 export const LEVEL_NAMES = ['Loket', 'Frituur', 'Snackrestaurant', 'Vlaggenschip'];
 
-export function incomePerMin(c, id) {
+function rawIncomePerMin(c, id) {
   const o = c.outlets[id];
   if (!o) return 0;
   const net = 1 + SNACK.networkBonus * (outletCount(c) - 1);
   return SNACK.baseIncome * (1 + SNACK.levelBoost * o.level) * net;
+}
+// The chain total after the bend: equal below the knee, then towards chainCap but never past it.
+export function chainIncome(raw) {
+  const k = SNACK.chainKnee, room = SNACK.chainCap - SNACK.chainKnee;
+  if (!(raw > k)) return Math.max(0, raw || 0);
+  const over = raw - k;
+  return k + over / (1 + over / room);
+}
+export function incomePerMin(c, id) {
+  const raw = rawIncomePerMin(c, id);
+  if (!raw) return 0;
+  const total = Object.keys(c.outlets).reduce((a, k) => a + rawIncomePerMin(c, k), 0);
+  return total > 0 ? raw * chainIncome(total) / total : 0;
 }
 export const capOf = (c, id) => incomePerMin(c, id) * SNACK.capMinutes;
 export const tillTotal = (c) => Object.values(c.outlets).reduce((a, o) => a + o.till, 0);

@@ -186,7 +186,7 @@ export const VAARDIGHEDEN = {
     { niveau: 3, titel: 'Kaartjesknipper', wat: 'Op het perron van elk station: loop naar een reiziger en druk E. Een paar reizigers achter elkaar is een ronde die uitbetaalt en punten geeft; per station hooguit één ronde per kwartier.' },
   ],
   water: [
-    { niveau: 4, titel: 'Kapitein', wat: 'Het provinciespoor: aan de Kade bij het Rustpunt ligt De Drie Zusters van Noorderspoor Water. Laad, vaar naar een andere kade en leg rustig aan; elke overtocht is een contract met lading en tarief per km.' },
+    { niveau: 4, titel: 'Kapitein', wat: 'Je vaste schip: De Drie Zusters van Noorderspoor Water aan de Kade bij het Rustpunt. Laad, vaar naar een andere kade en leg rustig aan; elke overtocht is een contract met lading en tarief per km. Varen mocht al eerder, nu heet je kapitein.' },
     { niveau: 6, titel: 'Zeebaas van de Waddenzee', wat: 'Loods zeeschepen bij Lauwersoog en de Eemshaven.' },
   ],
 };
@@ -218,10 +218,12 @@ export const STAT_VAK = {
   discgolfRounds: { vak: 'golf', xp: 40, n: 1, premie: 20 },
   pitchputtRounds: { vak: 'golf', xp: 28, n: 1, premie: 15 },
   hengelSessions: { vak: 'hengelen', xp: 24, n: 1, premie: 10 },
-  skateRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10 },
+  // premieBijMedaille (S1, #1475): de premie pas bij brons; de run telt wel mee voor de loopbaan. Het skatepark en het waterskiën
+  // betalen hem zelf uit (loopbaanlive.js loopbaanPremie) en zetten hem in de uitslag; stilstaan leverde eerst €10 per run op.
+  skateRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
   penaltySeries: { vak: 'buiten', xp: 12, n: 1, premie: 10 },
   footballMatches: { vak: 'buiten', xp: 14, n: 1, premie: 10 },
-  skiRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10 },
+  skiRuns: { vak: 'buiten', xp: 10, n: 1, premie: 10, premieBijMedaille: true },
   klimTops: { vak: 'buiten', xp: 15, n: 1, premie: 15 },
   zwemRuns: { vak: 'buiten', xp: 8, n: 1 },
   wandelingen: { vak: 'buiten', xp: 8, n: 1 },

@@ -7,7 +7,8 @@ import { Vehicle, pushCircleOutOfVehicle } from './vehicle.js';
 import { isInWater } from './util.js';
 import { FJORD_BUBBLES, FJORD_DUO } from './pg_lines.js';
 import { finish, say, esc } from './pghost.js';
-import { FJORD_SHIFT_BONUS } from './economy.js';
+import { FJORD_SHIFT_BONUS, FJORD_BONUS_PER_DAY } from './economy.js';
+import { quotumNeem } from './finance.js';
 import { beleidMarktdag } from './beleidswinkel.js'; // #492: 'Altijd marktdag' maakt de Vismarkt elke dag druk
 import { FJORD_UPGRADE_DAG, fjordDagomzet, fjordPassief } from './fjordcijfers.js';
 export { fjordDagomzet, fjordPassief } from './fjordcijfers.js';
@@ -418,13 +419,16 @@ function end(run, why, cut = false) {
   if (d.served >= 1) unlockAchievement(w, 'fjord_klaar');
   run.data.ended = true;
   const good = !cut && d.served >= 3 && d.served >= d.wrong + d.lost;
-  const bonus = good ? FJORD_SHIFT_BONUS[medal] : 0;
+  // S1 (#1475): de dienstbonus één keer per speldag per plek; elke andere dienst levert alleen de omzet (eerst €450 per 90 s, eindeloos)
+  const plek = (run.spot && run.spot.data && run.spot.data.spot && run.spot.data.spot.id) || d.where || 'plek';
+  const bonusVrij = good && medal > 0 && quotumNeem('fjord:' + plek, FJORD_BONUS_PER_DAY);
+  const bonus = bonusVrij ? FJORD_SHIFT_BONUS[medal] : 0;
   if (!cut) duo(run, good ? 'good' : 'bad');
   finish(run, {
     success: good, medal, value: earned, lower: false, reward: earned + bonus,
     title: good ? 'DIENST GESLAAGD' : 'DIENST VOORBIJ',
     reason: why + (clean && d.served ? ' Niemand klaagde. Kon minder.' : ''),
-    stats: [['Geholpen', String(d.served)], ['Fout', String(d.wrong)], ['Weggelopen', String(d.lost)], ...(bonus ? [['Dienstbonus', `${euro(bonus)}`]] : [])],
+    stats: [['Geholpen', String(d.served)], ['Fout', String(d.wrong)], ['Weggelopen', String(d.lost)], ...(bonus ? [['Dienstbonus', `${euro(bonus)}`]] : good && medal > 0 ? [['Dienstbonus', 'vandaag hier al gehad']] : [])],
   });
 }
 

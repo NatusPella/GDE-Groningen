@@ -8,7 +8,7 @@ import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordSta
 import { showCard } from './hudcards.js';
 import { standActivity, recLine } from './standactivity.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, geo, makeRng, esc } from './minigamekit.js';
-import { loopbaanVerdien } from './loopbaanlive.js';
+import { loopbaanVerdien, premieVanLaatste } from './loopbaanlive.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostPunt, wedGastPunt, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js'; // Samen spelen (#983): de pannenkoekenwedstrijd
 import { getPancakeBoatSpot } from './cityprops.js';
 import { PANNENKOEK_LINES } from './minigamelines3.js';
@@ -53,7 +53,9 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const mode = cleanDifficulty(getSettings().difficulty);
   const medal = pannenkoekMedal(s.points, mode);
   const rec = recordChallengeResult(w, difficultyRecordKey(mode, 'pannenkoek'), { value: s.points, medal });
+  premieVanLaatste('pannenkoekShifts');
   if (s.served > 0) recordStat(w, 'pannenkoekShifts'); // de premie (loopbaan.js) alleen als je iemand bediende: niets doen betaalde
+  const premie = premieVanLaatste('pannenkoekShifts'); // S1: de premie zichtbaar in de uitslag
   setStatMax(w, 'pannenkoekBest', s.points);
   unlockAchievement(w, 'pannenkoek_klaar');
   if (medal >= 3) unlockAchievement(w, 'pannenkoek_goud');
@@ -61,7 +63,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   volgendeTredeRij(stats, scaledMedalAt(mode), s.points, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KOK VAN HET SCHIP' : medal ? 'SMAKELIJK' : 'AANGEBRAND', reason: medal ? `${s.served} gasten blij gemaakt` : 'Draai de pannenkoek in het gouden venster en let op de toppings', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KOK VAN HET SCHIP' : medal ? 'SMAKELIJK' : 'AANGEBRAND', reason: medal ? `${s.served} gasten blij gemaakt` : 'Draai de pannenkoek in het gouden venster en let op de toppings', reward: premie, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', 4.5);
 }
 

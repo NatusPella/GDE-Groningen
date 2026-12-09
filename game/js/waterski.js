@@ -8,6 +8,7 @@ import { getScene } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { showBanner } from './cinematics.js';
 import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordStat, setStatMax, MEDALS } from './achievements.js';
+import { loopbaanPremie } from './loopbaanlive.js';
 import { showCard } from './hudcards.js';
 import { spawnFxPuff } from './fx3d.js';
 import { pushAudioEvent } from './pedgeom.js';
@@ -255,6 +256,7 @@ function end(w, { quit = false } = {}) {
   const medal = skiMedal(score, mode);
   const rec = recordChallengeResult(w, difficultyRecordKey(mode, 'waterski'), { value: score, medal });
   recordStat(w, 'skiRuns');
+  const premie = loopbaanPremie(w, 'skiRuns', medal); // S1: de premie pas bij brons, en zichtbaar in de uitslag
   setStatMax(w, 'skiBest', score);
   unlockAchievement(w, 'ski_klaar');
   if (medal >= 3) unlockAchievement(w, 'ski_goud');
@@ -263,7 +265,7 @@ function end(w, { quit = false } = {}) {
   if (medal) stats.push(['Medaille', MEDALS[medal]]);
   volgendeTredeRij(stats, scaledMedalAt(mode), score, { medal, eenheid: 'punten', eenheid1: 'punt' });
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN HET MEER' : medal ? 'MOOIE RONDE' : 'NAT GEWORDEN', reason: medal ? `${score.toLocaleString('nl-NL')} punten achter de boot` : 'Leun uit voor de boeien en spring over de golven voor punten', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN HET MEER' : medal ? 'MOOIE RONDE' : 'NAT GEWORDEN', reason: medal ? `${score.toLocaleString('nl-NL')} punten achter de boot` : 'Leun uit voor de boeien en spring over de golven voor punten', reward: premie, stats });
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
 }
 

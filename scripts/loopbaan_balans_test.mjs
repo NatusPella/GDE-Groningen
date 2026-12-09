@@ -82,9 +82,11 @@ t('de premies voor vakken die niets uitbetaalden zijn klein: hooguit 900 euro pe
   const top = L.LOON_FACTOR[L.MAX_NIVEAU - 1];
   for (const p of PROFIELEN.filter((x) => ['race', 'golf', 'buiten', 'hengelen', 'lucht', 'horeca'].includes(x.vak))) assert.ok(perUur(p, top) <= 900, `${p.naam}: ${Math.round(perUur(p, top))} euro per uur`);
   for (const [key, r] of Object.entries(L.STAT_VAK)) if (r.premie) assert.ok(r.premie <= 40, key);
-  // en de kartpremie (eerste plaats) blijft onder een kwart van wat één bijbaanronde betaalt
-  const kart = fs.readFileSync(JS + 'kartbaan.js', 'utf8').match(/\[0, (\d+), (\d+), (\d+), (\d+)\]\[pos\]/);
-  assert.ok(kart && +kart[1] <= 40 && +kart[1] > +kart[2] && +kart[2] > +kart[3] && +kart[3] > +kart[4], 'kartpremie loopt af met de plaats');
+  // en de kartpremie loopt af met de plaats; S1 (#1475): de winst is €80 (een race van ruim drie minuten, ~€1.440 per uur, binnen de
+  // norm van economie_bronnen_test.mjs), kartbaan.js leest KART_PRIJS uit kartrace.js
+  const kart = (fs.readFileSync(JS + 'kartrace.js', 'utf8').match(/export const KART_PRIJS = \[0, (\d+), (\d+), (\d+), (\d+)\]/) || []);
+  assert.ok(/KART_PRIJS\[pos\]/.test(fs.readFileSync(JS + 'kartbaan.js', 'utf8')), 'kartbaan.js betaalt uit KART_PRIJS');
+  assert.ok(kart.length && +kart[1] <= 80 && +kart[1] > +kart[2] && +kart[2] > +kart[3] && +kart[3] > +kart[4], 'kartpremie loopt af met de plaats');
 });
 
 t('de premie van een bijbaan van het zwaarste vak blijft de grootste inkomstenbron: een bijbaanronde levert meer per minuut dan elke premie', () => {

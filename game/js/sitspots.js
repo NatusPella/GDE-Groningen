@@ -24,6 +24,7 @@ export const SIT_REACH = 1.7;        // m: zo dichtbij moet je staan om te kunne
 export const SIT_GUEST_SLACK = 0.6;  // m: extra afstand voor een gast, voor de vertraging van zijn positie
 export const SIT_MOVE = 0.35;        // de stick of toetsen: harder dan dit en je staat op
 export const SIT_HEAL_PER_S = 1.0;   // gezondheid per seconde in rust
+export const SIT_HEAL_MAX = 50;      // S1 (#1475): een bankje in de stad lapt je op tot de helft; heel worden doe je thuis op de bank (furniture.js), met eten of in de garage
 export const SIT_HURT_BLOCK_S = 8;   // zo kort geleden pijn gehad: dan zit je niet (net uit een gevecht)
 export const SIT_BEAT_S = 3;         // zie terraceseats.js ZIT_LEVEND_S
 export const SIT_WARP = 20;          // T: de klok loopt zo veel keer zo snel (alleen alleen, nooit in Samen spelen: tijd is van iedereen)
@@ -40,7 +41,7 @@ export const WARP_SUB = '{T}: de tijd laten verstrijken';
 export const SIT_TEXT = {
   geen: 'Hier is geen vrije zitplek.',
   bezet: 'Deze plek is al bezet.',
-  rust: 'Even rust. Je gezondheid herstelt langzaam.',
+  rust: 'Even rust. Je gezondheid herstelt langzaam, tot de helft.',
   druk: 'Eerst de politie kwijt, dan pas zitten.',
 };
 
@@ -259,9 +260,9 @@ export function stepSit(w, b, dt, mv, o = {}) {
   }
   // je zit vast op de plek (een val of duw verplaatst je niet)
   b.x = z.x; b.y = z.y; b.vx = 0; b.vy = 0; b.angle = z.angle; b.sofaSeat = z.h;
-  if (!(w.paused || w.uiPaused) && hp != null && hp < 100 && o.heal) {
+  if (!(w.paused || w.uiPaused) && hp != null && hp < SIT_HEAL_MAX && o.heal) {
     if (!z.rested) { z.rested = true; if (o.say) o.say(SIT_TEXT.rust); }
-    o.heal(SIT_HEAL_PER_S * dt);
+    o.heal(Math.min(SIT_HEAL_PER_S * dt, SIT_HEAL_MAX - hp));
   }
   return true;
 }

@@ -76,7 +76,8 @@ export const VASTHOUD_MS = 600;
 export const vraagtVasthouden = (soort) => ['overschrijven', 'verwijderen', 'terugzetten'].includes(soort);
 
 // De bon van opgepakt en buiten westen. Alles komt uit de bestaande regels (economy.js bustFine, respawn.js): opgepakt kost een boete,
-// wist het zoekniveau en laat een lopende missie mislukken; neergaan kost niets behalve een total loss van de Escapade.
+// wist het zoekniveau en laat een lopende missie mislukken; neergaan zonder sterren kost niets behalve een total loss van de Escapade,
+// neergaan met sterren kost dezelfde boete als opgepakt worden (S1, #1475; world.js requestRespawn).
 export function uitslagBon({ busted = false, boete = 0, geld = 0, missieNaam = '', herstelEscapade = 0, zoekniveau = 0 } = {}) {
   const regels = [];
   const g = Math.max(0, num(geld));
@@ -87,11 +88,14 @@ export function uitslagBon({ busted = false, boete = 0, geld = 0, missieNaam = '
     if (missieNaam) regels.push({ label: `Missie “${missieNaam}”`, waarde: 'opnieuw te starten', soort: '' });
     return { regels, over: euro(Math.max(0, g - b)), opnieuw: !!missieNaam };
   }
-  regels.push({ label: 'Ziekenhuis', waarde: 'gratis', soort: 'goed' });
+  const boeteDood = Math.max(0, num(boete));
+  if (boeteDood > 0) regels.push({ label: 'Boete (gezocht)', waarde: `−${euro(boeteDood)}`, soort: 'min' });
+  else regels.push({ label: 'Ziekenhuis', waarde: 'gratis', soort: 'goed' });
   regels.push({ label: 'Gezondheid', waarde: 'weer 100%', soort: 'goed' });
   // neergaan met sterren wist ze ook (world.js respawnPlayer): de bon zegt dat, net als bij opgepakt (audit te voet, #1460)
   if (num(zoekniveau) > 0) regels.push({ label: 'Zoekniveau', waarde: 'gewist', soort: 'goed' });
   if (missieNaam) regels.push({ label: `Missie “${missieNaam}”`, waarde: 'opnieuw te starten', soort: '' });
+  if (boeteDood > 0) { regels.push({ label: 'Je Escapade', waarde: num(herstelEscapade) > 0 ? `nieuw ${euro(herstelEscapade)}` : 'staat bij de voordeur', soort: num(herstelEscapade) > 0 ? 'min' : '' }); return { regels, over: euro(Math.max(0, g - boeteDood)), opnieuw: !!missieNaam }; }
   if (num(herstelEscapade) > 0) regels.push({ label: 'Je Escapade', waarde: `nieuw ${euro(herstelEscapade)}`, soort: 'min' });
   else regels.push({ label: 'Je Escapade', waarde: 'staat bij de voordeur', soort: '' });
   return { regels, over: euro(g), opnieuw: !!missieNaam };

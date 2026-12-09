@@ -165,5 +165,25 @@ t('de melding staat in het detailpaneel, niet in de HUD', () => {
   assert.equal(toe, 1, 'en het id komt er ook echt in');
 }
 
+{
+  // S1 (#1475): hoogstens vijf van een gekochte snack in je tas; een vis valt erbuiten; een oude save houdt wat hij had
+  const E = await import('../game/js/eten.js');
+  t('een gekochte snack hoogstens vijf keer in de voorraad; een vis niet begrensd', () => {
+    const w = { eten: {}, health: 100 };
+    for (let i = 0; i < 8; i++) E.voegEtenToe(w, 'kroket', 1);
+    assert.equal(w.eten.kroket, E.ETEN_MAX);
+    assert.equal(E.etenVol(w, 'kroket'), true);
+    E.voegEtenToe(w, 'kroket', -1);
+    assert.equal(E.etenVol(w, 'kroket'), false, 'na opeten mag er weer een bij');
+    for (let i = 0; i < 8; i++) E.voegEtenToe(w, 'vis:baars', 1);
+    assert.ok(!E.eetWaar('vis:baars') || w.eten['vis:baars'] === 8 || w.eten['vis:baars'] === undefined);
+    const oud = { eten: {} }; E.applyEtenSave(oud, { kroket: 12 });
+    assert.equal(oud.eten.kroket, 12, 'een oude save verliest niets');
+  });
+  t('de toonbank verkoopt er geen meer om mee te nemen als je er al vijf hebt', () => {
+    const src = fs.readFileSync(new URL('../game/js/shops.js', import.meta.url), 'utf8');
+    assert.ok(src.includes("etenVol(world, String(id).replace(/^f-/, ''))"));
+  });
+}
 console.log(`spullen_eten_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

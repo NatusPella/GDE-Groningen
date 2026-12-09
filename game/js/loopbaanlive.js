@@ -251,17 +251,35 @@ export function loopbaanVerdien(w, vak, basis, { xp = 0, n = 0, uniek = null, ru
 
 // achievements.js recordStat: een gebeurtenis die de prestaties al telden en die geen eigen haak heeft.
 // Met premie (zie STAT_VAK) is dit ook geld voor vakken die anders niets uitbetalen.
+// De laatst betaalde premie per teller (S1, #1475): een minigame leest hem direct na recordStat voor zijn uitslagbanner, die eerst
+// €0 toonde terwijl er wel een premie binnenkwam.
+const laatstePremie = new Map();
+export function premieVanLaatste(key) {
+  const b = laatstePremie.get(key) || 0;
+  laatstePremie.delete(key);
+  return b;
+}
+
 export function loopbaanOpStat(w, key, n = 1) {
   if (w && n > 0) gebiedenOpStat(w, key); // gebieden veroveren (#414): ook tellers zonder vak
   const r = L.STAT_VAK[key];
   if (!r || !w || !(n > 0)) return;
   const keer = Math.max(1, Math.round(n));
-  if (r.premie) {
+  if (r.premie && !r.premieBijMedaille) {
     const b = loopbaanVerdien(w, r.vak, r.premie * keer, { xp: r.xp * keer, n: r.n * keer, rubriek: 'Overig inkomsten' });
+    laatstePremie.set(key, b);
     if (b > 0 && w.addMessage) w.addMessage(`Premie: ${euro(b)}`, 2.5, { kind: 'geld', key: 'loopbaan-premie' });
   } else {
     loopbaanTel(w, r.vak, { n: r.n * keer, xp: r.xp * keer });
   }
+}
+
+// De premie van een teller met premieBijMedaille (S1, #1475): alleen met een medaille, zonder extra punten (die telde recordStat al).
+// Geeft het betaalde bedrag, voor de uitslagbanner.
+export function loopbaanPremie(w, key, medal) {
+  const r = L.STAT_VAK[key];
+  if (!r || !r.premie || !w || !((medal | 0) > 0)) return 0;
+  return loopbaanVerdien(w, r.vak, r.premie, { rubriek: 'Overig inkomsten' });
 }
 
 // Kilometers (achievementtracker.js): per vak punten volgens KM_XP.

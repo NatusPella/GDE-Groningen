@@ -10,8 +10,11 @@ import { makeRng } from './minigamekit.js';
 export const SNACKBAR = { zaak: 'Kroketkoning Herenstraat', baas: 'Snackbarhouder Rinus', straat: 'Herenstraat', groep: 'de Dikke Banden' };
 export const DOEL_PUNTEN = 4;      // zoveel punten sturen de groep weg
 export const MAX_POGINGEN = 3;
+// S1 (#1468): na elke ronde fietst de groep door naar een andere straat, zoveel meter [min, max] verderop. Voorheen stond de volgende
+// groep weer voor dezelfde deur en betaalde de baan zo'n €110.000 per uur (scripts/economie_bronnen_test.mjs).
+export const GROEP_AFSTAND = [150, 260];
 const BONUS_ANDERE_SOORT = 1;
-export const BASIS = { snel: 78, gewoon: 60, mager: 44 };   // betaling bij weg in 2, weg in 3, vanzelf vertrokken
+export const BASIS = { snel: 10, gewoon: 8, mager: 5, snelTip: 3 };   // betaling bij weg in 2, weg in 3, vanzelf vertrokken
 
 // kracht 0 (ze blijven en vinden het geweldig) tot 3 (ze vinden het te mooi en gaan). soort: praat, bord, geluid of actie.
 export const ACTIES = [
@@ -80,7 +83,7 @@ export function kies(ronde, index) {
 export function rondeResultaat(ronde) {
   if (ronde.uitkomst === 'weg') {
     const snel = ronde.poging <= 2;
-    return { base: snel ? BASIS.snel : BASIS.gewoon, tip: snel ? 8 : 0, flawless: snel, text: snel ? 'De snackbar is weer van de klanten!' : 'Ze zijn weg. Het kostte wat moeite.' };
+    return { base: snel ? BASIS.snel : BASIS.gewoon, tip: snel ? BASIS.snelTip : 0, flawless: snel, text: snel ? 'De snackbar is weer van de klanten!' : 'Ze zijn weg. Het kostte wat moeite.' };
   }
   return { base: BASIS.mager, tip: 0, flawless: false, text: 'Ze zijn vanzelf weggegaan, maar de snackbarhouder dankt je toch.' };
 }

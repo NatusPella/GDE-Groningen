@@ -45,7 +45,7 @@ export const KEUZE_JOBS = {
       C('De ambtenaar zegt: "Dit moet in drievoud." Hoeveel exemplaren breng je mee?', 'Drie', ['Twee, de derde hoeft niet', 'Vierendertig, voor de zekerheid']),
       C('Het loket sluit om vijf uur. Het is vijf over vijf. Wat doe je?', 'Morgen terugkomen met een koekje voor de stempelaar', ['De deur openbreken en toch even stempelen', 'Tot maandag blijven staan']),
     ],
-    pay: { base: 24, perRight: 14, tipAll: 18 },
+    pay: { base: 3, perRight: 2, tipAll: 7 },
     verdicts: ['Het formulier is gestempeld. Mevrouw Stempelaar glimlacht, vrijwel onzichtbaar.', 'Bijna goed. Eén stempel moet nog, maar die kan morgen.', 'Het formulier gaat terug in de la. Maak je geen zorgen, het ligt er goed.'],
   },
 
@@ -75,7 +75,7 @@ export const KEUZE_JOBS = {
       C('Meneer Rekenhof zegt: "Dit is aflosbaar in vijf jaar." Hoeveel maanden is dat?', 'Zestig maanden', ['Vijftig maanden', 'Zeventig maanden']),
       C('Een boekenbon van €45 hoort bij de uitgaven. De student heeft er drie. Hoeveel is dat?', '€135', ['€90', '€145']),
     ],
-    pay: { base: 30, perRight: 16, tipAll: 20 },
+    pay: { base: 4, perRight: 2, tipAll: 8 },
     verdicts: ['Alles klopt tot op de cent. Meneer Rekenhof haalt zijn zakdoekje tevoorschijn.', 'Een paar sommen kloppen. De rest wordt "uiteraard maar een schatting".', 'Er komt een uitleg per post, in tweevoud.'],
   },
 
@@ -105,7 +105,7 @@ export const KEUZE_JOBS = {
       C('De traditie vraagt om een dank aan de oudleden. Hoe doe je dat?', 'Kort en hartelijk, met een kleine buiging', ['Je roept hun namen door elkaar', 'Je slaat het over, ze zijn toch al weg']),
       C('Je speech is bijna afgelopen. Hoe sluit je af?', 'Met "Proost" en een knikje naar de praeses', ['Met "Dat was het dan, doei"', 'Met een tweede speech, nog langer dan de eerste']),
     ],
-    pay: { base: 26, perRight: 15, tipAll: 18 },
+    pay: { base: 3, perRight: 2, tipAll: 7 },
     verdicts: ['Een warm applaus. Zelfs de portier klapt mee.', 'De zaal knikt beleefd. Een paar glazen blijven in de lucht hangen.', 'Stilte. Na een tijdje begint iemand maar over het weer.'],
   },
 
@@ -135,7 +135,7 @@ export const KEUZE_JOBS = {
       C('Een gast klapt midden in de verdediging. Wat doe je?', 'Een vriendelijke knik: pas klappen als het mag', ['Zelf ook klappen, anders valt het op', 'De gast naar buiten tillen, stoel en al']),
       C('De bul is uitgereikt. Wat is de volgorde?', 'Handdruk, felicitaties, dan pas de borrel', ['Borrel, handdruk, felicitaties', 'Felicitaties, borrel, een tweede bul voor de zekerheid']),
     ],
-    pay: { base: 28, perRight: 15, tipAll: 20 },
+    pay: { base: 4, perRight: 2, tipAll: 8 },
     verdicts: ['De bul gaat over de tafel, het hoedje blijft op zijn plek. De pedel kijkt bijna tevreden.', 'De plechtigheid slaagt, met een paar extra minuten stilte.', 'De stoet loopt twee keer door de zaal. Niemand durft iets te zeggen.'],
   },
 
@@ -165,7 +165,7 @@ export const KEUZE_JOBS = {
       C('Een bewoner klaagt over de hitte. Wat zeg je?', '"Dat is vervelend, ik ga het nu melden."', ['"Dat is zomer, doe een trui uit."', '"Wij hebben hier geen thermometer."']),
       C('Het feestje van boven is om middernacht nog niet gestopt. Wat doe je?', 'Vriendelijk aanbellen en vragen of het zachter kan', ['Je speelt harder muziek terug', 'Je zet de zekering uit en schuilt']),
     ],
-    pay: { base: 24, perRight: 14, tipAll: 18 },
+    pay: { base: 3, perRight: 2, tipAll: 7 },
     verdicts: ['De verwarming staat weer normaal. Huismeester Plafond zet zijn pet af.', 'Iets koeler, iets rommeliger. De ficus leeft nog.', 'De flat blijft tropisch. Iemand zet maar een kinderbadje op de gang.'],
   },
 
@@ -195,7 +195,7 @@ export const KEUZE_JOBS = {
       C('Een rondleiding voor scholieren komt langs. Wat is de regel?', 'Ze blijven bij de gids en raken niets aan', ['Ze mogen de kasten tellen, ook door erop te drukken', 'Ze mogen een kast mee naar huis voor het werkstuk']),
       C('Het is lunchtijd en niemand bemant de poort. Wat doe je?', 'Je wacht op een collega voor je weggaat', ['Je plakt een briefje "terug over een uur" en vertrekt', 'Je laat de poort openstaan en neemt een broodje']),
     ],
-    pay: { base: 28, perRight: 15, tipAll: 20 },
+    pay: { base: 4, perRight: 2, tipAll: 8 },
     verdicts: ['Alles staat op groen. Bewaker Slagboom knikt tevreden bij elke kast.', 'De hal draait nog, met een paar wijzende vingers erbij.', 'De slagboom gaat open en dicht zoals hij zelf wil. Iemand belt de beheerder.'],
   },
 
@@ -225,7 +225,7 @@ export const KEUZE_JOBS = {
       C('Een groep kinderen wil op het plein tekenen. Hoe pak je dat aan?', 'Je wijst een stuk stoep aan met stoepkrijt', ['Je geeft ze de verfemmer en loopt weg', 'Je zegt dat tekenen verboden is voor iedereen']),
       C('De beheerder komt terug en vraagt wat er is gebeurd. Wat zeg je?', 'De waarheid, in een paar rustige zinnen', ['Dat de meeuw het deed', 'Dat het een kunstwerk is, tegen betaling']),
     ],
-    pay: { base: 26, perRight: 14, tipAll: 18 },
+    pay: { base: 3, perRight: 2, tipAll: 7 },
     verdicts: ['Het plein is weer van iedereen. De emmer blijft dicht, de meeuw ook.', 'Er zit een veeg verf op een hek, maar niemand merkt het.', 'Het plein blijft nog even dicht. De verf droogt in de emmer.'],
   },
 
@@ -255,7 +255,7 @@ export const KEUZE_JOBS = {
       C('Hij biedt je een pannenkoek van zeventig centimeter aan. Wat zeg je?', '"Een kleinere graag, ik heb maar één bord."', ['"Prima, ik eet hem op de fiets."', '"Ik neem er twee, voor mijn schaduw."']),
       C('De kamer lijkt te heet. Hoe vraag je dat aan Chip?', '"Kan de ventilator aan, graag?"', ['"Is hier een brandje?"', '"Zet maar alle ramen open, ook die van de buren."']),
     ],
-    pay: { base: 26, perRight: 14, tipAll: 19 },
+    pay: { base: 3, perRight: 2, tipAll: 8 },
     verdicts: ['De pannenkoek is perfect rond. De robotkok maakt een kleine buiging.', 'Een pannenkoek met een gat. Chip noemt het "stijl".', 'De robotkok serveert een stapel lege borden. Iedereen klapt toch beleefd.'],
   },
 
@@ -285,7 +285,7 @@ export const KEUZE_JOBS = {
       C('Hij biedt je een appel uit zijn karretje aan. Wat zeg je?', '"Dank u, die houd ik voor later."', ['"Doe maar vijf, ik heb honger."', '"Appels zijn voor de gracht."']),
       C('Bernhard zoekt een bankje in de schaduw. Wat doe je?', 'Je wijst hem het bankje bij de bomen', ['Je wijst het bankje in de volle zon', 'Je zegt dat bankjes verboden zijn']),
     ],
-    pay: { base: 22, perRight: 13, tipAll: 16 },
+    pay: { base: 3, perRight: 2, tipAll: 6 },
     verdicts: ['Bernhard knikt dankbaar. De paraplu gaat open, uit pure vreugde.', 'Een paar dingen gelukt. Bernhard doet alsof het precies zo bedoeld was.', 'Bernhard zwaait vriendelijk. Hij heeft het toch nooit zo precies genomen.'],
   },
   // "Aan de deur: het label" (#408): a made-up label seller (Wattje & Zoon Labelwerk, nobody real) rings the bell with a pitch that sounds official; the
@@ -319,12 +319,17 @@ export const KEUZE_JOBS = {
       C('Hij zet zijn voet tussen de deur en zegt: "Even binnen kijken kost niets." Wat doe je?', 'Vriendelijk maar stevig zeggen dat je de deur nu sluit', ['Hem een kopje thee inschenken en alvast tekenen', 'Zelf ook een voet tussen de deur zetten, voor de gezelligheid']),
       C('Hij zwaait met een klembord vol stempels. Welk stempel mag je geloven?', 'Geen enkel: een eigen stempel bewijst niets, een echt label komt van een erkende adviseur', ['Het grootste, want dat kost het meeste inkt', 'Het stempel met de zon: die ziet er warm uit']),
     ],
-    pay: { base: 26, perRight: 14, tipAll: 18 },
+    pay: { base: 3, perRight: 2, tipAll: 7 },
     verdicts: ['Meneer Wattje druipt af met zijn map onder zijn arm. De buurt klapt zachtjes achter de gordijnen.', 'Bijna ontmaskerd. Hij blijft nog even staan, maar zijn pen is opgedroogd.', 'Je tekent bijna. Gelukkig bel je eerst de buren: die kennen hem al.'],
   },
 };
 
 export const KEUZE_IDS = Object.keys(KEUZE_JOBS);
+// S1 (#1468): na de eerste ronde aan de balie wacht elke volgende bezoeker op een eigen plek, zoveel meter [min, max] van de vorige.
+// Zonder die weg volgden de rondes elkaar zonder reistijd op en leverde de balie zo'n €70.000 per uur (scripts/economie_bronnen_test.mjs).
+export const KEUZE_NEXT_DIST = [150, 260];
+// Wat de speler hoort bij een bezoeker op straat (de balie zelf heeft per baan een eigen zin: say.arrive).
+export const keuzeVisitSay = (job) => `${job.boss} heeft je naar een bezoeker gestuurd. Die wacht hier al, met een vraag en een formulier.`;
 export const QUESTIONS_PER_ROUND = 3;
 
 // Three cases, avoiding last round's questions when enough others remain; options shuffled.

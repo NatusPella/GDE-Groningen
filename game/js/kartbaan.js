@@ -18,7 +18,7 @@ import { activityBlock, iconDisc } from './activitykit.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, fmtTime, angDiff, clamp, standTabel } from './minigamekit.js';
 import { KART_LINES, KART_RIVALS } from './minigamelines.js';
 import {
-  createKart, stepKart, updateProgress, collideKarts, aiInput, rankKarts, positionMedal, bestLap, pointAt, locate, KART, LAPS, RUNOFF,
+  createKart, stepKart, updateProgress, collideKarts, aiInput, rankKarts, positionMedal, bestLap, pointAt, locate, KART, LAPS, RUNOFF, KART_PRIJS,
 } from './kartrace.js';
 import { createRecorder, recordGhost, finishGhost, ghostAt, loadGhost, saveGhost } from './ghostreplay.js';
 import { KEYS } from './storagekeys.js';
@@ -669,7 +669,7 @@ function end(w, { quit = false } = {}) {
   if (lap != null) recordChallengeResult(w, difficultyRecordKey(stand, 'kart-lap'), { value: lap, medal: variantMedal(variantVan('kart-tijdattack'), lap), lower: true }); // #673: de tijdattack heeft een eigen medaille
   recordStat(w, 'kartRaces');
   const xpRace = me.finished ? 16 - pos * 2 : 6;
-  const premie = loopbaanVerdien(w, 'race', me.finished ? ([0, 30, 20, 12, 6][pos] || 0) : 0, { xp: xpRace, n: 1, uniek: 'kart' }); // loopbaan (#381)
+  const premie = loopbaanVerdien(w, 'race', me.finished ? (KART_PRIJS[pos] || 0) : 0, { xp: xpRace, n: 1, uniek: 'kart' }); // loopbaan (#381)
   if (me.finished) unlockAchievement(w, 'kart_klaar');
   if (medal >= 3) unlockAchievement(w, 'kart_goud');
   if (lap != null && lap <= LAP_SNEL) unlockAchievement(w, 'kart_snel');

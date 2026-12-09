@@ -114,14 +114,14 @@ const goudLoon = vluchtLoon(uitslag(3));
 const zilverLoon = vluchtLoon(uitslag(2));
 const bronsLoon = vluchtLoon(uitslag(1));
 const geenLoon = vluchtLoon(uitslag(0));
-assert.deepStrictEqual(goudLoon, { geld: 40, xp: 26, n: 1 });
-assert.deepStrictEqual(zilverLoon, { geld: 28, xp: 20, n: 1 });
-assert.deepStrictEqual(bronsLoon, { geld: 18, xp: 14, n: 1 });
+assert.deepStrictEqual(goudLoon, { geld: 190, xp: 26, n: 1 });
+assert.deepStrictEqual(zilverLoon, { geld: 150, xp: 20, n: 1 });
+assert.deepStrictEqual(bronsLoon, { geld: 110, xp: 14, n: 1 });
 assert.strictEqual(geenLoon.geld, 0, 'zonder medaille geen geld');
 assert.ok(goudLoon.geld > zilverLoon.geld && zilverLoon.geld > bronsLoon.geld, 'de beloning schaalt met de medaille');
 assert.ok(goudLoon.xp > zilverLoon.xp && zilverLoon.xp > bronsLoon.xp, 'de ervaring schaalt mee');
 assert.strictEqual(VLUCHT_LOON[0], 0);
-assert.ok(Math.max(...VLUCHT_LOON) < 60, 'onder de eenmalige vliegschoolmedailles (€25-60): ' + Math.max(...VLUCHT_LOON));
+assert.ok(VLUCHT_LOON[3] * 60 / 7.5 >= 1500 && VLUCHT_LOON[3] * 60 / 5 <= 3000, 'goud per vlucht van 5-10 min: ~€1.500 per uur, onder het plafond van €3.000 (S1, economie_bronnen_test): ' + VLUCHT_LOON[3]);
 assert.ok(VLUCHT_XP.every((x) => x >= 0 && x < 60));
 
 // een afgebroken of mislukte vlucht betaalt niets, hoe goed de vlucht tot dan toe was
@@ -133,7 +133,7 @@ assert.deepStrictEqual(vluchtLoon(null), { geld: 0, xp: 0, n: 0 }, 'zonder uitsl
 
 // geen dubbele betaling: de tweede keer op dezelfde dienst levert niets meer op
 const run = {};
-assert.deepStrictEqual(vluchtLoon(uitslag(3), run), { geld: 40, xp: 26, n: 1 });
+assert.deepStrictEqual(vluchtLoon(uitslag(3), run), { geld: 190, xp: 26, n: 1 });
 assert.strictEqual(run.betaald, true, 'de dienst weet dat er betaald is');
 assert.deepStrictEqual(vluchtLoon(uitslag(3), run), { geld: 0, xp: 0, n: 0 }, 'nooit twee keer betaald');
 assert.deepStrictEqual(vluchtLoon(uitslag(3), { betaald: true }), { geld: 0, xp: 0, n: 0 }, 'een betaalde dienst betaalt niet nog eens');
