@@ -994,3 +994,9 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 ### Rit voorverwarmen en camera (S9b, #1487)
 
 - Het voorverwarmen van de route (`ritwarm.js`) is lokaal per speler, voor de eigen gids. De cameraverbeteringen en de verre laag zijn lokaal.
+
+### Missies in beeld (F3a, #1460)
+
+- Moeilijkheidskaart in het hoofdmenu: Escape of B gaat terug naar het menu. Lokaal.
+- Rekwisieten van een filmset wijken voor de cutscene-lens: lokaal per speler, ook bij een gast die de scène naspeelt.
+- M13: de kooikaart en het gesprek M13.2 (verdeeld over kooi en zoektocht) zijn lokaal per speler.
