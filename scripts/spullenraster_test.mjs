@@ -243,7 +243,7 @@ t('de tegel is een 3D-plaatje, geen icoon: het icoon alleen als terugval', () =>
   const s = src('spullen.js');
   const i = s.indexOf('function tegel(');
   const tegel = s.slice(i, s.indexOf('\n}\n', i));
-  assert.match(tegel, /it\.viewer \? '<span class="sp-ph" data-state="laden"><\/span>'/, 'met een model: een vak dat zijn plaatje nog krijgt');
+  assert.ok(tegel.includes('it.viewer ? `<span class="sp-ph" data-state="laden">${svg(it)}</span>`'), 'met een model: het icoon gedimd tot het plaatje er is, nooit een leeg vak (#1479)');
   assert.match(tegel, /data-state="icoon"/, 'zonder model: het icoon');
   assert.match(s, /renderSnapshot, cancelSnapshots, releaseSnapshots/);
 });
