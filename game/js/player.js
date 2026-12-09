@@ -879,7 +879,8 @@ export class Player {
 
   // K near your companion (on foot, both out of any vehicle): a kiss once the story has reached the first real kiss (after M26; M16 is only a near-kiss), before that a
   // high five (romancepace.js: a friendly gesture, never an error). It shows a heart (kiss) or a star (high five)
-  // above them and heals whichever one isn't currently being controlled. Returns true if it fired, so
+  // above them and heals both of them: you (world.health) and your companion. It used to heal only the companion, whose health
+  // hardly ever drops, so the reward of K landed on the wrong one (kwaliteitsronde 0.70, S11). Returns true if it fired, so
   // tryEnterExit is skipped for this keypress.
   tryKiss(world) {
     const c = world.companion;
@@ -890,6 +891,7 @@ export class Player {
     const heal = gestureHeal(gesture);
     kissReadyAt = world.time + KISS_COOLDOWN;
     c.health = Math.min(100, c.health + heal);
+    if (Number.isFinite(world.health)) world.health = Math.min(100, world.health + heal);
     world.particles.push({
       x: (this.x + c.x) / 2,
       y: (this.y + c.y) / 2,
