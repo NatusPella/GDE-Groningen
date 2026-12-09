@@ -75,5 +75,38 @@ t('S9: de lens in de metgezel verbergt haar, ernaast of erboven niet', () => {
   assert.ok(s.indexOf('camInsideFigure(cam.position.x') > s.indexOf('updateCameraNear(dt, world, camVeh, firstPersonView);'), 'pas als de camera zijn plek heeft');
 });
 
+t('S9b: de volgcamera van een voertuig springt niet mee met de beeldtijd (motor en heli)', () => {
+  assert.ok(C.anchorCarry(null, 1, 2, 3) === null, 'zonder vorig anker niets');
+  assert.deepEqual(C.anchorCarry({ x: 0, y: 0, z: 0 }, 1, 0.5, -2), [1, 0.5, -2], 'de verplaatsing van het anker');
+  assert.ok(C.anchorCarry({ x: 0, y: 0, z: 0 }, 100, 0, 0) === null, 'een teleport schuift niet mee');
+  assert.ok(C.anchorCarry({ x: 0, y: 0, z: 0 }, NaN, 0, 0) === null, 'kapotte getallen: niets');
+  // een motor op 36,7 m/s met wisselende beeldtijden (16 tot 120 ms): de camera t.o.v. het voertuig per beeld, zoals tester_voertuigen meet
+  const rate = 6, v = 36.7, dts = [];
+  for (let i = 0; i < 400; i++) dts.push(i % 37 === 0 ? 0.12 : i % 11 === 0 ? 0.05 : 1 / 60);
+  const run = (carry) => {
+    let x = 0, cam = -6, prevRel = null, prevAnchor = null, max = 0;
+    for (const dt of dts) {
+      x += v * dt;
+      const desired = x - 6; // de volgplek 6 m achter het voertuig
+      if (carry) { const c = C.anchorCarry(prevAnchor, x, 0, 0); if (c) cam += c[0]; prevAnchor = { x, y: 0, z: 0 }; }
+      cam += (desired - cam) * Math.min(1, dt * rate);
+      const rel = cam - x;
+      if (prevRel !== null) max = Math.max(max, Math.abs(rel - prevRel));
+      prevRel = rel;
+    }
+    return max;
+  };
+  const voor = run(false), na = run(true);
+  assert.ok(voor > 2, 'zonder meeschuiven sprong de camera meters (' + voor.toFixed(2) + ' m)');
+  assert.ok(na < 0.6, 'met meeschuiven blijft hij onder 0,6 m per beeld (' + na.toFixed(3) + ' m)');
+  const s = bron('scene3d.js');
+  assert.ok(/anchorCarry\(camAnchorPrev, eyeX, eyeY, eyeZ\)/.test(s), 'scene3d.js schuift de volgcamera mee met het oog');
+  assert.ok(s.indexOf('anchorCarry(camAnchorPrev') < s.indexOf('camBase.x += (desiredX - camBase.x) * lerpT'), 'vóór de demping');
+  // de boomwacht kijkt naar de getekende camera, na de interpolatie
+  assert.ok(s.includes('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, camBase.x, camBase.y, camBase.z);'), 'de kruinen tussen de getekende camera en het oog gaan weg');
+  assert.ok(!s.includes('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, desiredX, desiredY, desiredZ);'), 'niet meer die van de gewenste plek');
+  assert.ok(s.indexOf('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, camBase.x') > s.indexOf('camBase.x += (desiredX - camBase.x) * lerpT'), 'na de interpolatie');
+});
+
 console.log(`cammath_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

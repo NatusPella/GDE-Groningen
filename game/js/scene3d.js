@@ -50,7 +50,7 @@ import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
-import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep, camInsideFigure } from './cammath.js';
+import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep, camInsideFigure, anchorCarry } from './cammath.js';
 // De publieke naam blijft in scene3d.js staan voor bestaande lezers.
 export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
@@ -431,6 +431,7 @@ export const camPushStats = { cast: 0, skipped: 0 };
 let lastPx = null, lastPy = null;
 const camBase = new THREE.Vector3();
 let camBaseInit = false;
+let camAnchorPrev = null; // het oog boven het voertuig in het vorige beeld (S9b, anchorCarry)
 // jachtgeweer scope (world.scoped, combat.js): 0 = normal camera, 1 = through the scope
 let scopeBlend = 0;
 const CAM_SHAKE_TIME = 0.6;
@@ -3830,8 +3831,6 @@ export function update3D(dt, world) {
       desiredX = q[0]; desiredY = q[1]; desiredZ = q[2];
     }
 
-    updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, desiredX, desiredY, desiredZ);
-
     const teleported = lastPx !== null && Math.hypot(player.x - lastPx, player.y - lastPy) > 15;
     // (#463) harde snee als de camera niet meer op een volgplek staat: na de titel of een filmpje
     // hing hij op het laatste titelbeeld (tot 1,6 km verderop, 0,6 m boven de kale kaart) en gleed
@@ -3841,6 +3840,10 @@ export function update3D(dt, world) {
     if (snap) camPullReset = true;
     if (lookBackCut) camPullReset = true;
     const lerpT = chaseFollowLerp(dt, { cut: snap || lookBackCut, lookBack });
+    // S9b: op een voertuig schuift de camera eerst mee met het oog (cammath.js anchorCarry); de lerp dempt daarna alleen de draai en de zoom
+    const carry = camVeh && !snap && !perfOff('camvoertuig') ? anchorCarry(camAnchorPrev, eyeX, eyeY, eyeZ) : null;
+    if (carry) { camBase.x += carry[0]; camBase.y += carry[1]; camBase.z += carry[2]; }
+    camAnchorPrev = camVeh ? { x: eyeX, y: eyeY, z: eyeZ } : null;
     if (snap) { camBase.set(desiredX, desiredY, desiredZ); camBaseInit = true; }
     else {
       camBase.x += (desiredX - camBase.x) * lerpT;
@@ -3875,6 +3878,9 @@ export function update3D(dt, world) {
       const q = pullOutOfFacade((x, y) => insideBuilding(world.map, x, y), camBase, { x: eyeX, y: eyeY, z: eyeZ }, baseH);
       if (q) camBase.set(q.x, q.y, q.z);
     }
+    // S9b (beeld 02 van de voertuigenkaart: de volgcamera in een boomkruin): de kruinen tussen de GETEKENDE camera en het oog gaan weg,
+    // niet die van de gewenste plek; bij snelheid loopt de getekende camera achter en zat hij in een kruin die de gewenste lijn niet raakte
+    updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, camBase.x, camBase.y, camBase.z);
     lastPx = player.x; lastPy = player.y;
     cam.position.copy(camBase);
     const lookUp = Math.max(0, LOOK_UP_FROM_DEG * Math.PI / 180 - swimPitchFloor(followPitch, swimW)) * radius * LOOK_UP_LIFT;
