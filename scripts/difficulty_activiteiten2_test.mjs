@@ -40,6 +40,8 @@ t('driftzone: puntenmedailles per zone, standaard gelijk', () => {
   const src = lees('game/js/driftzone.js');
   assert.match(src, /DRIFT_MEDAL_AT\.map\(\(v\) => Math\.round\(scaleTarget\(v, mode, false\)\)\)/, 'drift: geschaalde tabel');
   assert.match(src, /difficultyRecordKey\(mode, id\)/, 'drift: record per stand per zone');
+  // #1460: de startkaart en de medailletabel tonen de drempels die het spel echt hanteert (stond op 2.500/5.000/9.000)
+  assert.deepEqual(medailleTeksten('drift', 'standaard'), DRIFT_MEDAL_AT.map((v) => `${v.toLocaleString('nl-NL')} punten`), 'drift: startkaart = DRIFT_MEDAL_AT');
 });
 
 t('wandeling: pacelimieten schuiven mee en de standaardmedaille blijft gelijk', () => {
