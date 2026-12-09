@@ -74,7 +74,9 @@ function backdrop(overMenu = false) {
 }
 
 // Resolvet met het gekozen profiel ({ level, custom }). Geen time-out: de kaart wacht op de speler.
-// overMenu (taak 5b, #1484): de kaart staat boven het hoofdmenu, met de levende stad erachter (onlineconsent.css .dk-over-menu)
+// overMenu (taak 5b, #1484): de kaart staat boven het hoofdmenu, met de levende stad erachter (onlineconsent.css .dk-over-menu).
+// Daar is Escape (B op de controller) "terug naar het menu": de belofte geeft dan null en er begint geen spel (fase 3, #1484: B startte
+// een nieuw spel op Standaard). Bij de boot is er geen menu om naar terug te gaan; daar kiest Escape Standaard, zoals eerst.
 export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, overMenu = false } = {}) {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return Promise.resolve(cleanProfile(profile));
@@ -95,7 +97,7 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, ov
     window.removeEventListener('keydown', onKey, true);
     open = null;
     try { el.remove(); } catch (e) { /* al weg */ }
-    klaar(cleanProfile(p));
+    klaar(p === null ? null : cleanProfile(p));
   };
   const pickLevel = (level) => { draft = draftLevel(draft, level); sluit(draft); };
   const changeOption = (optie, s) => {
@@ -113,7 +115,7 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, ov
     }
     let a;
     const i = huidig();
-    if (view === 'niveau') a = levelKeyAction(e.key, i);
+    if (view === 'niveau') a = overMenu && (e.key === 'Escape' || e.key === 'Backspace') ? { annuleer: true } : levelKeyAction(e.key, i);
     else a = optionsKeyAction(e.key, i, OPTION_DEFS.length);
     if (!a) return; // de rest blijft gewoon werken
     e.preventDefault();
@@ -125,6 +127,7 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, ov
     else if (a.stap != null) changeOption(rijIndex(i), a.stap);
     else if (a.klaar) sluit(draft);
     else if (a.terug) toon('niveau', 3);
+    else if (a.annuleer) sluit(null);
   }
   window.addEventListener('keydown', onKey, true);
   el.addEventListener('click', (e) => {
@@ -157,11 +160,14 @@ export async function askNewGameDifficulty({ plan, fresh = false, hasSave = fals
 // pas daar wordt hij de actieve moeilijkheid, zodat een bestaande save nooit verandert. Zelfde pagina, dus geen opslag nodig: een herlaad
 // ertussen (zeldzaam) vraagt de kaart gewoon opnieuw bij de boot. Alleen Nieuw spel en de lege plek onder Opgeslagen spellen; Samen spelen
 // (naam, akkoord en sessiekeuze komen daar nog na) houdt de vraag bij de boot, net als een testrun. Lokaal: geen netwerk, geen opslag.
+// Geeft het profiel, null zonder kaart (testrun) of false als de speler terugging naar het menu (Escape of B): dan begint er geen spel.
 let menuKeuze = null;
 export async function askDifficultyInMenu({ plan, open: openCard = openDifficultyCard } = {}) {
   const p = plan || difficultyPlan();
   if (!p.ask) return null; // een testrun of ?moeilijkheid=<niveau>: de boot zet het niveau zonder kaart
-  menuKeuze = cleanProfile(await openCard({ profile: { level: p.level }, overMenu: true }));
+  const keuze = await openCard({ profile: { level: p.level }, overMenu: true });
+  if (keuze === null) { menuKeuze = null; return false; }
+  menuKeuze = cleanProfile(keuze);
   return menuKeuze;
 }
 export function takeMenuDifficulty() { const p = menuKeuze; menuKeuze = null; return p; }
