@@ -67,9 +67,10 @@ const taxichauffeur = {
 
 // 3. Veerboot: een vaste overtocht met een haven-snelheidslimiet en een meerpunt waar je binnen de marge aanlegt.
 const veerboot = {
-  id: 'veerdienst', naam: 'Veerdienst Lauwers', bedrijf: 'Veerdienst Lauwerszee', regio: 'wadden', voertuig: 'boot',
+  // kwaliteitsronde 0.70 (S11): de pont vaart op de Diepenring tussen Oosterhaven en Poelestraat; de oude naam (Lauwers, Wadden) klopte niet
+  id: 'veerdienst', naam: 'Pont Diepenring', bedrijf: 'Pontveer Diepenring', regio: 'stad', voertuig: 'boot',
   blurb: 'Op tijd overvaren en netjes aanleggen',
-  intro: ['Veerdienst Lauwerszee: op de dienstregeling, in de haven stapvoets.', 'Leg zacht aan bij de steiger.'],
+  intro: ['Pontveer Diepenring: op de dienstregeling, op het Diep stapvoets.', 'Leg zacht aan bij de steiger.'],
   init: (level) => ({ limit: 2.5, speeding: 0, budget: 200 - lvlK(level) * 60, t: 0, bumps: 0, docked: false }),
   step(s, i, dt) {
     const ev = [];

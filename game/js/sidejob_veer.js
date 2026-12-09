@@ -19,7 +19,7 @@ const regel = bijbaanById('veerdienst');
 const doelVan = (c) => STEIGERS[c.data.doel] || STEIGERS[1];
 
 export const veerdienst = {
-  id: 'veerdienst', name: regel.naam, color: accentVan('veerdienst'), glyph: 'rondvaart', boss: 'Kapitein Lauwers', vehicleWord: 'de veerboot', boardText: 'Ga aan boord van de veerboot',
+  id: 'veerdienst', name: regel.naam, color: accentVan('veerdienst'), glyph: 'rondvaart', boss: 'Kapitein Klaas', vehicleWord: 'de veerboot', boardText: 'Ga aan boord van de veerboot',
   blurb: regel.blurb, tagline: regel.bedrijf, intro: regel.intro,
   sikkom: (c) => `${regel.naam} (${regel.bedrijf}): ${c.streak} overtochten op tijd`,
 

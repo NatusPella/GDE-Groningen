@@ -42,7 +42,7 @@ export function h11Steps(A) {
       lead: ['T', 'Oma: het meel komt van Roelfien, maar die heeft eerst balen te vervoeren. Drie rondes bij Loonbedrijf Hooiland met de trekker.'],
       done: ['A', 'Roelfien gaf een zak grof meel mee. Dat is het derde ding op Oma\'s lijst.'] })),
     A('h11y-zout', 'romp', 'Zout van Klaas', side('veerdienst', 2), o({
-      lead: ['A', 'Kapitein Klaas heeft het zout, maar eerst moet er een veer varen. Twee overtochten bij Veerdienst Lauwers: op tijd, netjes aanleggen.'],
+      lead: ['A', 'Kapitein Klaas heeft het zout, maar eerst moet er een veer varen. Twee overtochten met de Pont Diepenring: op tijd, netjes aanleggen.'],
       done: ['T', 'Klaas gaf een zak zeezout mee, en een goede raad: niet te veel. Het vierde ding staat in de tas.'] })),
     A('h11y-mosterd', 'romp', 'Mosterd per schip', side('binnenvaart', 2), o({
       lead: ['T', 'De mosterd gaat altijd over water, zegt Oma. Twee ritten met De Drie Zusters, van kade naar kade, zonder een kras.'],
