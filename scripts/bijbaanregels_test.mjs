@@ -128,6 +128,14 @@ process.exitCode = fails ? 1 : 0;
   const m = v.match(/VAN = (\d+), NAAR = (\d+)/);
   if (!m || !LINE[+m[1]] || !LINE[+m[2]] || +m[1] === +m[2]) { console.log('FAIL veerdienst-lijnindices'); process.exitCode = 1; }
   else console.log('veerdienst-adapter ok');
+  // #1460: een veer pendelt. Na de overtocht ligt de boot aan de steiger; de volgende ronde moet naar de overkant,
+  // anders betaalt elke ronde meteen (de boot ligt al stil binnen de marge).
+  const { veerOverkant } = await import('../game/js/bijbaanregels.js');
+  const st = [JSON.parse(LINE[+m[1]]), JSON.parse(LINE[+m[2]])];
+  const ok = veerOverkant(st, st[0][0], st[0][1]) === 1 && veerOverkant(st, st[1][0] + 2, st[1][1] - 1) === 0;
+  const roundRe = /round\(c\) \{[\s\S]*?veerOverkant\(/;
+  if (!ok || !roundRe.test(v)) { console.log('FAIL veerdienst pendelt niet: elke ronde naar de overkant'); process.exitCode = 1; }
+  else console.log('veerdienst pendelt ok');
 }
 
 // paneel-adapter (sidejob_paneel.js): strandpost, kermisdraai, brugdienst in SIDE_JOBS

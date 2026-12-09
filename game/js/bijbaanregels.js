@@ -82,6 +82,15 @@ const veerboot = {
   },
   result: (s) => s.docked ? pay(60 + (1 - s.t / s.budget) * 40 - s.speeding * 2, s.bumps < 0.2 ? 20 : 0, s.speeding === 0 && s.bumps < 0.2, 'Veilig aan de steiger.') : pay(0, 0, false, 'De passagiers staan nog aan de kant.', true),
 };
+// Een veer pendelt: elke overtocht gaat naar de steiger aan de overkant, de verste van de twee vanaf de boot (#1460).
+// Met een vast doel lag de boot na de eerste overtocht al aan de steiger en betaalde elke volgende ronde meteen.
+export function veerOverkant(steigers, x, y) {
+  let best = 0;
+  for (let k = 1; k < steigers.length; k++) {
+    if (Math.hypot(steigers[k][0] - x, steigers[k][1] - y) > Math.hypot(steigers[best][0] - x, steigers[best][1] - y)) best = k;
+  }
+  return best;
+}
 
 // 4. Trekkertransport: zware wagen met hooibalen. Bochten te snel nemen laat balen verschuiven en vallen.
 const trekkertransport = {
