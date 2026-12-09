@@ -76,7 +76,7 @@ Solo blijft de factor 1, en de eigen loopbaanfactor van elke speler komt er nog 
 | Reuzenrad Hoogvlieger, lichte HUD (#985) | nee | De strook (`simhud.js`, model `reuzenradstatus.js`) en de lichtkolom bij de instap zijn lokaal; het rad blijft bij wie het spel opende. |
 | Wandeling Winsum, lichte HUD (#985) | nee | De strook (`simhud.js`, model `wandelstatus.js`) en de lichtkolom boven de volgende post zijn lokaal voor wie loopt; de wandeling blijft bij wie het spel opende. |
 | Stadsbus lijn 3, lichte HUD (#985) | deels | De strook (`simhud.js`, model `busstatus.js`) en de lichtkolom boven de volgende halte zijn voor de eigen dienst; een gast als passagier houdt de bijbaankaart. |
-| Stadsbus lijn 3 en de streekbus (kwaliteitsronde 0.70) | deels | Beide staan in het register op deels (`coopstatus.js`, met een toelichting). Lijn 3 (`sidejob_bus.js`) heeft geen rol voor een gast: meerijden mag en het loon gaat via de oude deelroute mee. De buscoöp (`buscoop.js`, `coopbus.js`: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus (`sidejob_lijn.js`); wie instapt voordat de bus van de eerste halte vertrekt doet mee en hoort zijn rol (`instapVoorVertrek`), en de eindhalte wordt nu ook betaald. Geen uitnodiging en geen doel op de kaart van de gast; een gast start geen busdienst zelf. Test: `scripts/coop/buscoop_test.mjs`. |
+| Stadsbus lijn 3 en de streekbus (kwaliteitsronde 0.70) | werkt | Sinds S4b (#1481) staan beide in het register op werkt (`coopstatus.js`, met een toelichting): Meedoen?, het doel op de kaart van de gast en het rondeloon één keer voor wie J zei en aan boord zat (`lijnloon.js` voor het loon van de dienst). Alleen wie het spel opende start de dienst. Lijn 3 (`sidejob_bus.js`) heeft nog geen eigen taak voor een gast: hij rijdt mee als passagier. De buscoöp (`buscoop.js`, `coopbus.js`: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus (`sidejob_lijn.js`); wie instapt voordat de bus van de eerste halte vertrekt doet mee en hoort zijn rol (`instapVoorVertrek`), en de eindhalte wordt nu ook betaald. Een gast start geen busdienst zelf. Tests: `scripts/coop/buscoop_test.mjs`, `scripts/coop/bijbaanrollen_s4b_test.mjs`, `scripts/lijnloon_test.mjs`. |
 | Taxi-bijbaan, lichte HUD (#985) | deels | De strook (`simhud.js`, model `taxistatus.js`) en de lichtkolom boven klant en bestemming zijn voor de eigen dienst; een gast als passagier houdt de bijbaankaart. |
 | Klimtoren, lichte HUD (#985) | lokaal | De strook (`simhud.js`, model `klimstatus.js`) en de lichtkolom boven de top zijn voor je eigen klim; de wedstrijd tegen elkaar houdt het bord met de tabel van de klimmers. |
 | Skatepark, lichte HUD (#985) | lokaal | De strook (`simhud.js`, model `skatestatus.js`) en de lichtkolom boven de rail zijn voor je eigen run; de wedstrijd tegen elkaar houdt het bord met de stand en de beurten. |
@@ -167,7 +167,7 @@ Eén register, `samenStatus(soort, id)` in `game/js/coopstatus.js`, geeft per on
 
 - **werkt:** kartrace, pitch en put, discgolf, padel, klimtoren, het skatepark (twee runs), de hengelwedstrijd, de bruggenrace, de regatta, de ringrace en de dijkrace (wedstrijd tegen elkaar), taxi, bezorgen, krantenwijk, de vrachtrit, bus, de rondvaart, de veerdienst, de rechtbank, het cabaret, het loket, de snackoverlast, de tjalke, de bietenoogst, hengelen, boeren, pannenkoeken, beiaard en de verhaalstappen goto, hold, board, escape, chase, scene en choice.
 - **deels:** een missie met een andere stap (heist en stappen met rekwisieten die alleen bij wie het spel opende staan), en o.a. het safehuis, de wandeling en de trein (als passagier of conducteur meerijden kan, zelf besturen niet). De museumkraak toont met meer spelers de rollen op de bouwtekening (`heistrollen.js`: uitkijk, loper, kluisspecialist, schipper); een gast voert zijn eigen stap nog niet zelf uit, want dat gaat via de netlaag.
-- **nee:** o.a. botsauto's, waterskiën, trekker (boerderijklus), de zeeschip-banen van Lauwersoog en de Eemshaven (#438) en elke bijbaan die niet in `BIJBAAN_REGELS` staat.
+- **nee:** o.a. botsauto's, waterskiën en elke bijbaan die niet in `BIJBAAN_REGELS` staat. De trekker en de boerderijklus (S2, #1476) en de zeeschip-banen van Lauwersoog en de Eemshaven (S4b, #1481) werken sinds de kwaliteitsronde 0.70 samen.
 - Een missie krijgt de slechtste status van zijn stappen (`missieStatus`).
 - **Alleen met twee of meer spelers** (`meerdereSpelers` in `spelersregister.js`; eenspeler en een sessie van één zien niets): op de kaart is een `nee`-onderdeel uitgegrijsd en een `deels`-onderdeel heeft een klein half gevuld bolletje; bij aanwijzen en klikken staat er "Dit kan alleen in je eigen spel; samen kan hengelen en boeren." of "Dit werkt nog maar deels samen." Een waypoint naar zo'n onderdeel meldt dat ook.
 - **Vóór de start** (`waarschuwVoorStart`: missie, bijbaan, activiteit, heli, duif en uitdagingen) komt dezelfde waarschuwing, met bij een `nee` de concrete tip "Dit kan alleen in je eigen spel; samen kan hengelen, boeren of pannenkoeken bakken." (en bij `deels` "Je kunt het toch proberen."). Niets wordt geblokkeerd. De gast hoort het bij de uitnodiging voor een opdracht (`nodigUit` in `coopnet.js`) en bij E bij een activiteit die hij niet zelf kan starten; wie het spel opende bij het starten.
@@ -894,3 +894,74 @@ De 15 extra stappen met de voorvoegsels `d7x-`, `d8x-` en `d15x-` (`game/js/stor
 - Van wie: lokaal per speler. Elk spel (de app en de telefoonversie) kijkt bij het starten zelf of er een nieuwere versie is; de webversie doet het niet. Er gaat niets over het net naar medespelers en niets in een save.
 - Wat ziet een gast: alleen zijn eigen melding en zijn eigen knop onder Instellingen, Over. Wie het spel opende en een gast kunnen dus verschillende meldingen zien; de versiecontrole bij het aansluiten van Samen spelen blijft ongewijzigd.
 - Beloning en voortgang: geen. Wegvallen en later aansluiten: niets te herstellen; de melding komt één keer per start, na twee minuten spelen, en blijft weg voor wie de uitzetter in Instellingen, Spel, Privacy gebruikt.
+
+## Kwaliteitsronde 0.70 (09-12, #1460)
+
+De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven al stond, staat hier niet nog eens.
+
+**S3, de gast (#1474)**
+- Meedoen bij een opdracht: 20 s voor J of N, een tweede kans bij de volgende open stap van dezelfde opdracht; alleen meespelers delen het geld (`krijgtDeel`).
+- Hostwissel: de opdracht hervat als `gastStart` van de nieuwe host en diens eigen keten blijft staan. De J/N-keuze gaat op naam mee in de momentopname. Een arenaronde stopt met een melding; overdragen wacht tot hij klaar is.
+- Groepswarp bij een opdracht: alleen meespelers (`gaatMee`). Wie N zei of bezig is, blijft staan met een melding.
+- Doel delen kan altijd, los van de opt-in van de snelle zinnen.
+- Verkennen (`updateVerkenningGast`), telefoon en Kiekdoar: lokaal per gast, in het eigen profiel, zonder verhaalberichten van de host. De nieuwsticker loopt bij een gast nog niet (register: `telefoon` deels).
+- Heli en vliegtuig: een gast bestuurt een vrij toestel; de host rekent het door.
+- PvP-treffer: bloed volgens de eigen instelling (`pvpBloed`).
+- Nog op 10 s: `UITNODIGING_S` in `multiplayerwedstrijd.js` (bijbanen en opdrachten staan op 20 s).
+
+**S1, economie (#1475)**
+- Geldwagen: buit per speler. Wie de zak pakt krijgt hem (een gast via `coopDeel` op de eigen plek) en de ster; hooguit 3 per plek per speldag, in het kasboek van wie het spel opende. Test: `cashvan_buit_test`.
+- Fjord-bonus, carbid, heler, Beppe, eten en het bankje: per apparaat, ieder in het eigen spel.
+- Neergaan met sterren: wie het spel opende betaalt `deathFine`; een gast volgt nog de oude regel.
+
+**S2 en S2b, samen boeren (#1476)**
+- Een gast laadt, lost, tankt en maakt los met E in een machine van de host (`gastMachineGebruik`).
+- Loonwerk per strook van 20 cellen; groepsbonus voor wie de laatste 300 s meewerkte; afleverloon 6% met de groepsbonus.
+- EXTRA-tags 14 (werktuigen) en 15 (rigs).
+- Kudde: E voor iedereen, de ervaring naar wie de klus deed.
+- Een gast tikt de activityhub-kinds met `gastTick` (`tickActivityKindsGast`, gasttak van `main.js`); daarvoor tekende een gast de boerderij van de host nooit. Bij het erf van de host komt een gast met B (bij de groep), niet via de kaart.
+
+**S4 en S4b, bijbanen (#1481)**
+- Meedoen? 20 s met een tweede kans na elke ronde (`tweedeKansBijbaan`).
+- Ritrollen: balenrit (bijrijder), melkrit (bijrijder), schoolrit (begeleider), berging (bijrijder), nachttaxi (passagier), fietssoep (tweede koerier). Een gast ziet balenwagen, balen, melkbussen, schoolkinderen, soeppan en taxibord als rekwisieten van de host.
+- Verhuizing: tweede sjouwer, E alleen bij laden en uitladen (`alleenBijHulp`). Suikerbieten: de bijrijder laadt mee. Museumbus: rondleider. Zeeschip: uitkijk en bootsman. Vismarktkoerier: tweede koerier. Tien kantoorklussen: collega bij de bezoeker.
+- Boerderij (trekkerbaan): bijrijder met loonwerk per klus (`boerLoonwerk`); de opener start de baan.
+- Bus en lijn: Meedoen?, het rondeloon alleen voor wie aan boord zat; de opener start.
+
+**S6, meldingen (#1477)**
+- Vangnet "Zit je vast?": lokaal per speler; elke speler beantwoordt de eigen vraag, zonder netwerkbericht.
+- Recap: per speler uit de eigen verhaalstand, nooit verder dan die speler gespeeld heeft.
+- Meldingenwachtrij, radiowielhint, voertuig-HUD en de eerste-minuutregel: lokaal per speler.
+- Bijbaan-eindkaart (dienst): lokaal; wie de dienst deed ziet hem, zonder EXTRA-bericht.
+
+**S7, menu's (#1479)**
+- Verhaal > Dagboek: per speler, uit de eigen verhaalstand; er gaat niets over het net.
+- Te doen, akkerregels: per speler (de eigen boerderij).
+- Pauzemenu in Samen spelen heet "Menu" en de wereld loopt door.
+- Verplaatsen met de kaart kan nooit in Samen spelen.
+
+**S8 en S8b, eerste uur en films (#1480, #1484)**
+- De openingsfilm blijft lokaal per speler. Een gast, een speler in de wachtkamer en een host met medespelers krijgen geen zwart vlak voor de opening (`openingCover`).
+- De sprongkaart toont alleen bij wie de poort heeft; een gast met skipGate krijgt geen kaart.
+- Reisstappen wachten op het eigen gesprek (per speler).
+- Moeilijkheidskaart in het hoofdmenu: lokaal; wie Samen spelen kiest krijgt de vraag bij het laden zoals eerst.
+- Cutscene-lens (`cinelens.js`): lokaal per speler, ook bij een gast die de scène naspeelt.
+
+**S10, de stad (#1483)**
+- Levende stad: stops onderweg, groepjes overdag en de tas zijn van de wereld (host); de gast ziet ze via de snapshot, de bovenlijflaag rekent elke speler lokaal uit.
+- Metgezel: `nietDoorSpeler` geldt voor de speler van de wereld; tegen een meespeler is er nog alleen de zachte duw.
+
+**S11 en S11b, voertuigen (#1478)**
+- Kadedienst in de rondvaartboot (G): van wie het spel opende; een gast vaart mee als passagier (id `vaardienst`).
+- Pont Diepenring is alleen een nieuwe naam. K heelt lokaal met de eigen metgezel. Schade x2 bij een botsing geldt per speler.
+- Vliegtuig: de piloot rekent daken en de kaartrand, de gast ziet de snapshot.
+- Instapmarkering: lokaal, alleen de eigen speler ziet de haken.
+- Ballon, prestatie "Meevaren": per speler; een meevarende gast krijgt hem niet.
+- Treinkaartje als 3D-rit: lokaal per speler; de klok van de gedeelde wereld springt niet.
+- Vracht met laaddeur (`freightdock.js`): op de wereld van wie het spel opende; de bijrijder helpt met laden en lossen.
+
+**S12, bezit (#1482)**
+- Een huisdier is van de speler die het kocht en alleen in het eigen spel zichtbaar; een gast tekent geen huisdieren.
+- Per speler: de bevestiging van de Kroketkoning, Beheer, het snackwagencadeau, de kledingmijlpalen en "gezien" van de streekdag.
+
+**Nog niet ingevoerd** (branch nog niet op main): S5 (M13, M20, M30; branch `fase2-s5-missies`) en S8c (filmset als binnenvolume, missiestart stopt een oud gesprek; branch `fase2-s8c-m01`).

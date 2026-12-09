@@ -88,6 +88,19 @@ Er is geen procentueel doel. Wat dekking moet hebben:
 - spelertekst en stemmen (`text_audit`, `voice_coverage`),
 - de importgraaf (cycli 0, dode code bekend).
 
+## Nieuwe testpaden uit de kwaliteitsronde 0.70 (09-12, #1460)
+
+De squads van fase 2 leverden deze tests en checks aan; ze staan op main.
+
+| Test of check | Wat | Squad |
+| --- | --- | --- |
+| `node scripts/qa/openingfilm_echt.mjs` | het testpad voor de openingsfilm: Nieuw spel uit het hoofdmenu zoals een speler, de hele film gekeurd (`scripts/lib/openingfilm_oordeel.mjs`); `--belast=<ms>` houdt de hoofdthread bezig voor een trage start | S8, S8b (#1480, #1484) |
+| `openingfilm_oordeel_test`, `sprongkaart_test`, `reis_gesprek_test`, `bakkierit_tekst_test`, `m01_hud_test` | het oordeel over de filmrun, de plaatsnaamkaart bij een sprong onder zwart, een reisstap die op zijn gesprek wacht, de bakkierit-tekst en de M01-HUD | S8 (#1480) |
+| `node scripts/qa/tester_bugs.mjs --check=audio` | openingsfilm en M01 in Electron: elke ondertitel met stem, niets geweigerd of afgekapt | S8, S8b |
+| `lens_wereld_test` | de lens vrij van de wereld in een film (`cinelens.js`, straatnamen op het wegdek) | S8b (#1484) |
+| `scripts/coop/boeren_check_test.mjs` | de keuring van de testbank-suite `boeren` (`scripts/coop/testbank.mjs --suite=boeren`): een stille run faalt | S2b (#1476) |
+| `pets_test`, `achievementsmilestones_test` | huisdieren (volgen, verzorging, oude dieren) en kleding als prestatiemijlpaal | S12 (#1482) |
+
 ## CI
 
 `.github/workflows/test.yml` draait `scripts/run_tests.mjs` op een pull request, op een push
