@@ -25,7 +25,7 @@ import { BOAT_KINDS } from './boattypes.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { getHorecaForRender } from './horeca.js';
 import { initShopUi, openShopMenu, isShopOpen, closeShopMenu } from './shopui.js';
-import { voegEtenToe } from './eten.js';
+import { voegEtenToe, etenVol, ETEN_MAX } from './eten.js';
 import { isCinematicActive } from './cinematics.js';
 import { bakeBezig } from './bakeround.js';
 import { recordStat, recordUnique, isUnlocked } from './achievements.js';
@@ -40,7 +40,9 @@ import { WEAPONS } from './combat.js';
 import { productKey } from './shopmodels3d.js';
 import { makeHeli, registerHelipad } from './heliflight.js';
 import { buildHelipadMesh, buildHeliMesh } from './heli3d.js';
-import { noteMoney } from './finance.js';
+import { noteMoney, quotumNeem, quotumVandaag } from './finance.js';
+import { PAWN_RESALE, PAWN_PER_DAY, paintCost } from './economy.js';
+import { repairPriceOf } from './reparatieprijs.js';
 import { euro } from './geldtekst.js';
 import { winkelMagVoorGast, MELDING_WINKEL } from './coopgast.js';
 import { shopReach, shopSpot, nearStoryShop, makeStoryShopWait, STORY_SHOP_RADIUS } from './shopentry.js'; // marker, deur en toonbank; de terugval van de verhaalwinkel
@@ -159,7 +161,7 @@ export const PAINTS = [
   { id: 'blauw', label: 'Reitdiepblauw', color: '#2e5f9e' },
   { id: 'paars', label: 'Paars-pimp', color: '#6a2e8a' },
 ];
-const PAINT_PRICE = 60;
+// S1 (#1475): de lak kost €60 plus €40 per ster (economy.js paintCost) en kan niet zolang de politie je ziet
 
 // mult: factors on the vehicle model; once per vehicle
 export const BIKE_UPGRADES = [
@@ -224,8 +226,8 @@ const SNACK_ITEMS = [
   ['kapsalon', 'Kapsalon', 'Friet, shoarma, kaas, sla. Hou je vast', 8, 30],
 ];
 
-// pawn shop prices for a vehicle the player drove there
-const RESALE = { bike: 15, scooter: 60, hatch: 150, sedan: 200, wagon: 180, van: 220, sport: 450, escort: 0, police: 500 };
+// pawn shop prices for a vehicle the player drove there (economy.js; S1: at most PAWN_PER_DAY a speldag)
+const RESALE = PAWN_RESALE;
 
 // --- state --------------------------------------------------------------------
 
@@ -674,7 +676,7 @@ function storyHere(world, s) {
 
 export function shopPrimaryPrompt(world) {
   const g = garageForPaint(world);
-  if (g) return { id: 'paint-' + g.x, x: g.x, y: g.y, h: 2.6, key: 'R', label: 'Nieuwe lak', sub: `Spuit & Klaar: kies een kleur, ${euro(PAINT_PRICE)}`, ring: true };
+  if (g) return { id: 'paint-' + g.x, x: g.x, y: g.y, h: 2.6, key: 'R', label: 'Nieuwe lak', sub: policeWatching(world) ? 'Spuit & Klaar: niet met de politie erbij' : `Spuit & Klaar: kies een kleur, ${euro(paintCost(world.wanted))}`, ring: true };
   const ws = workshopFor(world);
   if (ws) return { id: 'ws-' + ws.id, x: ws.x, y: ws.y, h: 2.75, key: 'R', label: ws.type === 'tuning' ? 'Laten tunen' : ws.type === 'boot' ? 'Boot tunen' : 'Laten sleutelen', sub: storyHere(world, ws) || (ws.type === 'boot' ? `${ws.name}: de werf` : ws.name), ring: true };
   const s0 = nearestShop(world);
@@ -979,8 +981,10 @@ function foodItem(world, id, label, desc, price, hp, product, eaten) {
   return {
     id, label, desc, price, keepFocus: true,
     preview: productPreview(product), stats: [healthStat(world, hp)], effect: full ? 'Je zit vol: om mee te nemen' : '', // de gezondheidsbalk toont de winst; geen tweede keer in tekst (#1253)
-    disabled: broke(world, price),
+    // S1 (#1475): vol en al ETEN_MAX van deze in je tas: dan verkoopt de toonbank er geen meer
+    disabled: full && etenVol(world, String(id).replace(/^f-/, '')) ? `Je hebt er al ${ETEN_MAX} bij je` : broke(world, price),
     buy() {
+      if (world.health >= 100 && etenVol(world, String(id).replace(/^f-/, ''))) return null;
       if (!pay(world, price)) return null;
       // vol: het eten gaat mee in de voorraad (Spullen > Eten), anders was het geld weg zonder iets.
       // Het winkel-id draagt een 'f-' voor de preview; de voorraad kent alleen het echte id.
@@ -1089,7 +1093,8 @@ function workshopSections(world, shop, twoWheel) {
   }));
   const pimp = pimpEntryItem(world, v, { id: shop.id ?? shop.name, name: shop.name, kind: boat ? 'werf' : twoWheel ? 'fietsenmaker' : 'tuning', region: shop.region });
   if (pimp) items.unshift(pimp);
-  const fixPrice = boat ? 25 : twoWheel ? 5 : 35;
+  // S1 (#1475): dezelfde prijs als de garage (reparatieprijs.js), niet een vast bedrag van €35 voor elke klap; de werf houdt zijn vaste prijs
+  const fixPrice = boat ? 25 : repairPriceOf(v);
   items.push({
     id: 'u-fix', label: boat ? 'Romp plamuren & lakken' : twoWheel ? 'Band plakken & rechtzetten' : 'Deuken eruit', desc: 'Weer helemaal heel', price: fixPrice,
     preview: vehiclePreviewOf(v), stats: [barStat('Staat', v.health ?? 100, 100, 100, '%')],
@@ -1148,13 +1153,17 @@ export function pandSections(world, shop) {
     sell.push({ id: 's-armor', preview: productPreview('vest'), stats: [barStat('Pantser', world.armor, keep, 100)], label: 'Vest verkopen', desc: `Pantser ${Math.round(vestSale.vest)}, bijna niet gebruikt`, price: 0, income,
       buy() { world.armor = keep; world.armorBag = keep; noteMoney('Verkoop'); world.money += income; verkoopGeluid(world); return `+${euro(income)} voor je vest`; } });
   }
+  // S1 (#1475): de heler koopt hoogstens PAWN_PER_DAY gejatte voertuigen per speldag; zonder limiet was dit sneller dan elke baan
+  const pandVol = quotumVandaag('pand') >= PAWN_PER_DAY;
   for (const v of world.vehicles) {
     if (!v.stolenByPlayer || v.playerOwned || v.isHeroCar || v.missionCar || v.wrecked || v.isBoat || v.driver) continue;
     if (dist(v.x, v.y, shop.x, shop.y) > SELL_RADIUS) continue;
     const income = resaleValue(v);
     sell.push({
-      id: 's-v' + v.id, preview: vehiclePreviewOf(v), label: `Gejatte ${vehicleName(v)} verkopen`, desc: v.isPolice ? 'Politiewagen! Heel link: de politie komt erachter' : 'Staat voor de deur, wordt vannacht omgekat', price: 0, income,
+      id: 's-v' + v.id, preview: vehiclePreviewOf(v), label: `Gejatte ${vehicleName(v)} verkopen`, desc: v.isPolice ? 'Politiewagen! Heel link: de politie komt erachter' : `Staat voor de deur, wordt vannacht omgekat · nog ${Math.max(0, PAWN_PER_DAY - quotumVandaag('pand'))} van ${PAWN_PER_DAY} vandaag`, price: 0, income,
+      disabled: pandVol ? `Vandaag al ${PAWN_PER_DAY} gekocht: kom morgen terug` : '',
       buy() {
+        if (!quotumNeem('pand', PAWN_PER_DAY)) return null;
         removeFromWorld(world, v);
         noteMoney('Verkoop'); // audit werk-kader 09-12: de gejatte bak boekte als Overig inkomsten
         world.money += income;
@@ -1709,6 +1718,7 @@ function stampCardItem(world) {
     buy() {
       if (state.stamps < STAMP_CARD) return null;
       state.stamps = 0;
+      noteMoney('Winkels'); // S1 (#1475): de spaarkaart verrekent met de winkeluitgaven, niet bij Overig
       world.money += STAMP_PRIZE;
       recordStat(world, 'stampCards');
       return { text: `Kaart vol, ${euro(STAMP_PRIZE)} voor jou. Hier is een nieuwe`, tone: 'win' };
@@ -1810,17 +1820,19 @@ function paintShop(world) {
       if (!v) return [];
       const cur = (v.model && v.model.color || '').toLowerCase();
       const koel = wantedClearCooldownLeft(world);
+      const PAINT_PRICE = paintCost(world.wanted);
+      const kijkt = policeWatching(world);
       return [{
         title: 'Kies een kleur',
-        note: world.wanted > 0 ? (koel > 0 ? `De spuitcabine is nog ${Math.ceil(koel)} s afgekoeld` : 'Een nieuwe kleur en de politie is je kwijt') : '',
+        note: kijkt ? 'De politie kijkt mee: eerst uit het zicht' : world.wanted > 0 ? (koel > 0 ? `De spuitcabine is nog ${Math.ceil(koel)} s afgekoeld` : `Een nieuwe kleur en de politie is je kwijt: €60 plus €40 per ster`) : '',
         items: PAINTS.map((p) => ({
           id: 'p-' + p.id, label: p.label, desc: 'Complete spuitbeurt, droog in een minuut', price: PAINT_PRICE,
           swatch: [p.color], tag: cur === p.color ? 'Nu' : '',
           // selecting a colour shows your own vehicle in it before you pay
           preview: vehiclePreviewOf(v, p.color),
-          disabled: cur === p.color ? 'Heeft deze kleur al' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : broke(world, PAINT_PRICE),
+          disabled: cur === p.color ? 'Heeft deze kleur al' : kijkt ? 'Niet met de politie erbij' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : broke(world, PAINT_PRICE),
           buy() {
-            if (!pay(world, PAINT_PRICE)) return null;
+            if (policeWatching(world) || !pay(world, PAINT_PRICE)) return null;
             repaint(world, v, p.color);
             if (world.wanted > 0) { world.wanted = 0; world.wantedDecayTimer = 0; markWantedCleared(world); }
             return `${p.label}: als nieuw!`;

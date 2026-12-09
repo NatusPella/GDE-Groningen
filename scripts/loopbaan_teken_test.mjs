@@ -56,7 +56,8 @@ t('de kaart, de garage en de kermis gebruiken het teken en de voordelen', () => 
   // de garage leest de korting via de haak in economy.js (zodat garages.js de loopbaan niet importeert)
   assert.match(eco, /export function garageKorting|export const zetGarageKorting/);
   assert.match(live, /zetGarageKorting\(\(\) => L\.garageKorting\(getProfiel\(\)\)\)/);
-  assert.match(garages, /garageKorting\(\)/);
+  // S1 (#1475): de garage en de werkplaats rekenen via reparatieprijs.js
+  assert.match(garages + read('reparatieprijs.js'), /garageKorting\(\)/);
   assert.match(kermis, /loopbaanKermisGratis\(\)/);
   assert.match(kermis, /free: storyRide\(w\) \|\| loopbaanKermisGratis\(\)/);
 });

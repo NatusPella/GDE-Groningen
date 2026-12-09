@@ -75,13 +75,22 @@ export function applyEtenSave(w, raw) {
   return uit;
 }
 
+// S1 (#1475): van een gekochte snack draag je er hoogstens zoveel bij je; een onbeperkte voorraad was een gratis tweede gezondheidsbalk.
+// Een zelf gevangen vis valt hier niet onder (die kost tijd, geen geld). Een oude save met meer houdt wat hij had.
+export const ETEN_MAX = 5;
+const telt = (id) => EETBAAR.has(id);
+// Kan er van dit id nog een bij? (de winkel zet de knop uit als het niet kan)
+export const etenVol = (w, id) => telt(id) && Math.floor(Number(w && w.eten && w.eten[id]) || 0) >= ETEN_MAX;
+
 // Erbij krijgen (hengelen.js doet dit met een vis, de winkel met een snack). Zonder world of
 // met een onbekend id gebeurt er niets, zodat een aanroep nooit stukloopt.
 export function voegEtenToe(w, id, n = 1) {
   if (!w || !eetWaar(id)) return 0;
   if (!w.eten || typeof w.eten !== 'object') w.eten = {};
   const bij = Math.floor(Number(n));
-  const aantal = Math.max(0, Math.floor(Number(w.eten[id]) || 0) + (Number.isFinite(bij) ? bij : 0));
+  const nu = Math.floor(Number(w.eten[id]) || 0);
+  const erbij = Number.isFinite(bij) ? (bij > 0 && telt(id) ? Math.max(0, Math.min(bij, ETEN_MAX - nu)) : bij) : 0;
+  const aantal = Math.max(0, nu + erbij);
   if (aantal) w.eten[id] = aantal; else delete w.eten[id];
   return aantal;
 }
