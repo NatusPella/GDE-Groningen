@@ -67,6 +67,8 @@ ok(!naam(oordeel(wereld, { sequence: seq, lines }), '#1470').ok, 'een zichtbare 
 const pixLicht = run({ pixels: [{ name: 'of-00105-voor', black: 0.2, mean: 120 }] });
 ok(!naam(oordeel(pixLicht, { sequence: seq, lines }), '#1470').ok, 'een beeld voor de film dat niet zwart is faalt');
 ok(naam(oordeel(run({ pixels: [{ name: 'of-00105-voor', black: 0.99, mean: 2 }] }), { sequence: seq, lines }), '#1470').ok, 'een zwart beeld voor de film slaagt');
+ok(naam(oordeel(run({ pixels: [{ name: 'of-00167-voor', black: 0, mean: 16.9, sig: Array(144).fill(17) }] }), { sequence: seq, lines }), '#1470').ok, 'de egaal donkergroene dekking (huisstijl, helderheid 17) voor de film slaagt ook');
+ok(!naam(oordeel(run({ pixels: [{ name: 'of-00167-voor', black: 0, mean: 22, sig: [...Array(140).fill(17), 60, 70, 80, 90] }] }), { sequence: seq, lines }), '#1470').ok, 'een donker beeld met iets erop (HUD, wereld) faalt');
 const achterLaag = run(); achterLaag.samples[0].lum = 150; achterLaag.samples[0].zicht = ['div.x: iets'];
 ok(naam(oordeel(achterLaag, { sequence: seq, lines }), '#1470').ok, 'wereld en kaarten achter een donkere laag tellen niet');
 
