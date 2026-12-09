@@ -10,7 +10,7 @@ import { WATER_Y } from './util.js';
 import { lineVoiceFor } from './linevoice.js';
 import { playLineVoice } from './audio.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
-import { rondvaartHudModel, verhaalPop, gemistPop, tochtPop, UITLEG_ID } from './rondvaartstatus.js';
+import { rondvaartHudModel, verhaalPop, gemistPop, tochtPop, tochtBudget, UITLEG_ID } from './rondvaartstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
 
@@ -97,9 +97,9 @@ export default {
     d.boardT = 0;
     d.prevSpeed = null;
     d.bumpAt = -Infinity;
-    const len = (hi - lo) * 21;
-    const tight = (1 - 0.03 * Math.min(c.streak, 8)) * (1 - 0.03 * (c.level - 1));
-    d.budget = (len / 5.5 + d.sights.length * TALK_S + 40) * tight;
+    let len = 0;
+    for (let i = lo; i < hi; i++) len += Math.hypot(LINE[i + 1][0] - LINE[i][0], LINE[i + 1][1] - LINE[i][1]);
+    d.budget = tochtBudget(len, d.sights.length, c.streak, c.level, { topSnelheid: BOAT.maxSpeed, praatS: TALK_S });
     c.timeLeft = null;
     c.msg(`Nieuwe groep toeristen bij ${leg.from.name}. Stop even bij de steiger om ze aan boord te laten.`, 3.5);
   },
