@@ -9,6 +9,14 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Zit je vast? Het vangnet vraagt het nu eerst ("Breng me bij het doel" of "Nee, ik kijk rond") en telt alleen stilstand terwijl je wél stuurt of drukt; wie rustig rondkijkt krijgt geen hulp opgedrongen. Samen spelen: lokaal per speler, elk ziet en beantwoordt zijn eigen vraag, niets over het net (#1450).
+- De "Vorige keer"-samenvatting loopt niet meer vooruit op het verhaal: alleen wat je al gespeeld hebt komt erin. Samen spelen: per speler, uit de eigen verhaalstand (#1472).
+- Meldingen: "en N meer" telt alleen recente meldingen en zegt hoogstens "en nog meer" (er stond "en 374 meer"); begint een andere missie, dan verdwijnen de wachtende meldingen van de vorige. De overslaanknop van een herinnering komt pas na een minuut echt vastzitten. Samen spelen: lokaal per speler.
+- De loopbaankeuzekaart toont de echte volgende stappen van elke loopbaan met een eerlijke speelduur. Flashbacks en dagdelen komen als één kaart in plaats van losse regels. Samen spelen: lokaal per speler.
+- Het einde van een bijbaandienst is een lichte kaart ("Klus mislukt", "Dienst voorbij") in plaats van de band "Missie mislukt"; een eindkaart wacht tot het laadscherm weg is; het doel zakt onder de filmbalk en wijkt voor een keuzepaneel. Samen spelen: ieder ziet zijn eigen kaarten, zoals voorheen.
+- De radiowielhint ligt niet meer over het pauzemenu, het laadscherm, de ondertitel of de locatiekaart, en wacht tijdens laden, film en gesprekken. In een voertuig is de HUD rustiger (de klok wacht tijdens het rijden) en de eerste minuut komt er één uitleg tegelijk. Op een staande telefoon staat "Draai je toestel" onder het doel. Samen spelen: lokaal per speler.
+- Politie: de status klopt weer ("Ze zien je" in de achtervolging, "Ze zoeken je" als je uit beeld bent; het stond omgekeerd). Kiekdoar heeft meer koppen per soort, noemt niet bij elke overval een museum, en het nieuws volgt de streek waar je bent. Samen spelen: lokaal per speler.
+
 - Filmpjes overslaan: een korte tik op Spatie meteen aan het begin van een scène (of terwijl die nog laadt) slaat hem nu ook over; eerder deed zo'n tik niets. Samen spelen: ongewijzigd, de skip van wie het spel opende stopt de scène bij iedereen en een gast slaat alleen de eigen weergave over.
 - De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen of het de computer- of de telefoonversie is, geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
 
