@@ -137,6 +137,22 @@ t('M13: de bewaker onder de kooi is een wachtfiguur met een radio (akte34_beats.
   assert.ok(d.tagAdjust['kooi-stil'] > 0 && d.tagRows['kooi-stil'] && d.tagRows['kooi-onrustig'], 'de kooi kleurt het verslag');
 });
 
+// fase 3 (#1485, in Electron gezien): de kaart zei "Drie keer" terwijl het paneel op de standaardstand (Makkelijk) "1 VAN 2" telde, en het
+// gesprek M13.2 (acht regels, 22 s) liep na een kooi van vijf tellen door tot ver in de zoektocht ("Hij loopt weg. Nu." bij de stapels)
+const { qtePas } = await import('../game/js/qte.js');
+t('M13: de kooi noemt geen aantal rondes (Makkelijk laat er een weg) en M13.2 is verdeeld over de kooi en de zoektocht', () => {
+  const d = def(NAMEN.M13);
+  const tekst = d.stages[1].kaart.regels.map((r) => r.tekst || '').join(' ');
+  const aantallen = ['normaal', 'makkelijk'].map((s) => qtePas(d.stages[1], s).rounds.length);
+  assert.notEqual(aantallen[0], aantallen[1], 'Normaal en Makkelijk hebben een ander aantal rondes');
+  assert.doesNotMatch(tekst, /(twee|drie|vier) keer/i, 'de kaart van de kooi noemt geen vast aantal: ' + tekst);
+  const kooi = d.stages[1].talk, zoek = d.stages[2].talk;
+  assert.ok(kooi && zoek && kooi.ids[0] === 'M13.2' && zoek.ids[0] === 'M13.2', 'beide stappen spelen M13.2');
+  assert.ok(kooi.to <= 2, 'in de kooi hoogstens twee regels');
+  assert.equal(zoek.from, kooi.to, 'de zoektocht gaat verder waar de kooi stopte (geen regel dubbel of kwijt)');
+  assert.equal(zoek.to, undefined, 'de zoektocht speelt de rest');
+});
+
 t('alle missies van akte 3 geven een sting bij een voltooide stap', () => {
   for (const sleutel of ['M12', 'M13', 'M14', 'M15', 'M16']) assert.equal(def(NAMEN[sleutel]).aaa, true, sleutel);
 });

@@ -195,14 +195,16 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
         // de kooi: drie keer het moment kiezen waarop de bewaker wegkijkt (een misser kost niets dan de tag, #962)
         { kind: 'timing', target: { ...M13_CRANE, label: 'De kraankooi' }, mode: 'foot', kicker: 'De kraankooi', help: 'druk als de bewaker wegkijkt',
           goodAt: 3, tagGood: 'kooi-stil', tagLow: 'kooi-onrustig',
-          label: 'Klim uit de kraankooi als de bewaker wegkijkt', say: 'In de kooi van de kraan. Lammert belt: de bewaker kijkt bij elk piepje omhoog. Beweeg alleen als hij wegkijkt.', talk: { ids: ['M13.2'], delay: 1.5 },
+          label: 'Klim uit de kraankooi als de bewaker wegkijkt', say: 'In de kooi van de kraan. Lammert belt: de bewaker kijkt bij elk piepje omhoog. Beweeg alleen als hij wegkijkt.', talk: { ids: ['M13.2'], to: 2, delay: 1.5 }, // alleen het begin: de kooi duurt een paar tellen (fase 3, #1485)
           rounds: [
             { text: 'De bewaker loopt onder de kooi door. Zijn lamp zwaait langs de kabels.', speed: 0.7, zone: [0.36, 0.64], ok: 'Je zakt een tree. Hij ziet niets.', bad: 'De ladder kraakt. Hij schijnt omhoog, ziet niets en loopt door.' },
             { text: 'Het eerste piepje. Hij kijkt omhoog en luistert.', speed: 0.85, zone: [0.4, 0.6], ok: 'Nog een tree, in de schaduw van de giek.', bad: 'Je schoen schuift over het rooster. Hij fronst.' },
             { text: 'Het tweede piepje. Hij draait zich om naar de kade.', speed: 1.0, zone: [0.42, 0.58], ok: 'Beneden, achter de poot van de kraan.', bad: 'Hij kijkt recht omhoog. Je houdt je adem in tot hij doorloopt.' },
           ] },
         { kind: 'goto', watch: { guards: 3, cameras: 1 }, target: { ...M13_PAPERS, label: 'Container 4471' }, mode: 'foot', radius: 5,
-          label: 'Zoek container 4471, de blauwe in de achterste rij', say: 'Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.' },
+          label: 'Zoek container 4471, de blauwe in de achterste rij', say: 'Van boven zag je hem: de blauwe, achteraan, naast de rode. Door de stapels, uit de lampen.',
+          // fase 3 (#1485): M13.2 duurt 22 s en de kooi een paar tellen; het gefluister na de kooi loopt hier door, tussen de stapels
+          talk: { ids: ['M13.2'], from: 2, delay: 2 } },
         // de papieren: het tikspel van de stroomkast met de teksten van de zegels (heist.js H.paneel); de metgezel neemt het over na missers
         { kind: 'fuse', target: { ...M13_PAPERS, label: 'De deur van container 4471' }, mode: 'foot',
           paneel: { titel: 'Container 4471', sub: 'Zegel {n} van {t}: het oude zegel eraf, het nieuwe erop', klik: 'Klik. Zegel {n} van {t} zit, met het adres van Lammert.',
