@@ -194,7 +194,7 @@ let overlay = null, laatste = '', knop = null, vast = false, hintVolg = null, hi
 // controllerknop). Is de muis vrij (menu, kaart, aanraken) of staat de lijst open, dan is hij wel klikbaar (playerstatus.js hintStand).
 function zorgVoorKnop(world, zichtbaar, aantal = 0) {
   if (typeof document === 'undefined') return;
-  if (!zichtbaar) { if (knop) knop.style.display = 'none'; hintVolg = null; return; }
+  if (!zichtbaar) { if (knop && knop.style.display !== 'none') { knop.style.display = 'none'; zetPilZone(0); } hintVolg = null; return; }
   zorgVoorStijl();
   const nu = Date.now();
   hintVolg = volgHint(hintVolg, aantal, nu);
@@ -209,6 +209,7 @@ function zorgVoorKnop(world, zichtbaar, aantal = 0) {
     if (hud) knop.classList.add('cs-in-hud');
   }
   const key = [h.stand, h.klikbaar, aantal, vast].join('|');
+  const wasWeg = knop.style.display === 'none';
   if (key !== hintKey) { // alleen bij een verandering opnieuw tekenen: de HUD tikt elke frame
     hintKey = key;
     knop.classList.toggle('cs-dim', h.stand === 'dim');
@@ -222,6 +223,15 @@ function zorgVoorKnop(world, zichtbaar, aantal = 0) {
     knop.setAttribute('aria-label', `${SPELERS_KNOP.title}${aantal ? `, ${aantal} spelers` : ''}`);
   }
   knop.style.display = '';
+  if (wasWeg || pilKey !== hintKey) { pilKey = hintKey; zetPilZone(knop.classList.contains('cs-in-hud') ? knop.offsetHeight : 0); }
+}
+// S13 (#1486): de pil heeft een eigen strook in de linkerkolom, tussen de minimap en de kaarten van zone E (prestatie, radio). Zonder
+// die strook viel de prestatiekaart over de pil (live boerentest). hudcards.css telt --hud-pil-h bij de onderkant van zone E op.
+let pilKey = '';
+function zetPilZone(h) {
+  const hud = typeof document !== 'undefined' && document.getElementById('hud');
+  if (!hud) return;
+  if (h > 0) hud.style.setProperty('--hud-pil-h', `${Math.ceil(h) + 8}px`); else { hud.style.removeProperty('--hud-pil-h'); pilKey = ''; }
 }
 export function updateSpelersOverlay(world) {
   if (typeof document === 'undefined') return;

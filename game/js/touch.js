@@ -107,7 +107,7 @@ html.touch-device:not(.touch-portrait) #hud .hud-fcol { bottom: calc(var(--mm-bo
    is de bovenkant van de balk in schermpixels (touch.js); gedeeld door --ui omdat
    de zoom van #hud meetelt. Zonder de variabele blijft de oude plek boven de kaart. */
 html.touch-device.touch-portrait #hud .hud-fcol { bottom: max(calc(var(--mm-bottom) + var(--mm-size) + 6px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 6px)); }
-html.touch-device.touch-portrait #hud .hud-cards-e { bottom: max(calc(var(--mm-bottom) + var(--mm-size) + 14px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 14px)); }
+html.touch-device.touch-portrait #hud .hud-cards-e { bottom: calc(max(calc(var(--mm-bottom) + var(--mm-size) + 14px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 14px)) + var(--hud-pil-h, 0px)); }
 /* #805: staand zakt de plaatsnaam onder de knoppenrij (Pauze/Meer) en wordt hij smaller, zodat
    hij niet onder de knoppen of over de minimap valt; in landschap blijft de bestaande plaats. */
 html.touch-device.touch-portrait #hud .hud-place { top: max(calc(var(--hud-top) + 132px), calc(var(--hud-a-bottom, 0px) + 12px), calc(var(--hud-b-bottom, 0px) + 12px)); padding: 0 12px; }

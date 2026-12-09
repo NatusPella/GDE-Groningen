@@ -119,7 +119,8 @@ body.pigeon-mode.hud-card-on #hud .phonefeed { visibility: hidden; }
 #hud .hud-cards.hc-held { opacity: 0; transition: opacity 0.2s; }
 
 /* zone E: an achievement, left middle */
-#hud .hud-cards-e { position: absolute; bottom: calc(var(--mm-bottom, 46px) + var(--mm-size, 250px) + 14px); left: var(--hud-edge, 46px); width: min(calc(30vw / var(--ui, 1)), 320px); pointer-events: none; }
+/* S13 (#1486): --hud-pil-h is de strook van de Spelers-pil (coopspelersui.js) boven de minimap; zone E begint erboven */
+#hud .hud-cards-e { position: absolute; bottom: calc(var(--mm-bottom, 46px) + var(--mm-size, 250px) + 14px + var(--hud-pil-h, 0px)); left: var(--hud-edge, 46px); width: min(calc(30vw / var(--ui, 1)), 320px); pointer-events: none; }
 #hud .hud-cards .hud-card { border-radius: 10px; border-left: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 45%, transparent), 0 10px 26px color-mix(in srgb, var(--ds-c-ink-inkt) 35%, transparent); background: var(--hud-card); }
 #hud .hud-cards-e .hud-card { position: relative; border-radius: 10px; border-left: 0; background: var(--hud-card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hc) 45%, transparent); }
 #hud .hud-cards .hud-card, #hud .hud-cards-e .hud-card { overflow: hidden; } /* de tijdbalk onderaan volgt de afgeronde hoeken */

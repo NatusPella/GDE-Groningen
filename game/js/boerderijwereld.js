@@ -36,7 +36,7 @@ import { reducedMotion } from './motion.js';
 import { sfxLinks } from './latehooks.js';
 import { sfxEvent } from './sfx/haken.js';
 import { registreerVelden, standVelden, registreerWerktuigen, standWerktuigen, registreerRigs, standRig, registreerDoelen, WERKTUIG_SOORTEN } from './coopextra.js';
-import { stadiumVan, statusIdVan, veldStatus, STATUS_IDS, GEWAS_INDEX, zetMachinePlekken, zetAfnemerPlekken } from './farmstatus.js';
+import { stadiumVan, statusIdVan, veldStatus, STATUS_IDS, GEWAS_INDEX, zetMachinePlekken, zetAfnemerPlekken, zetGastVeldPlekken } from './farmstatus.js';
 import { plantGeometrie, plantMateriaal, plantLayout, stoppelGeometrie, voorGeometrie } from './farmcrops3d.js';
 import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
@@ -1370,7 +1370,7 @@ function hudStandVoor(v) {
     taak: set && set.taak ? set.taak : null, veldId, veld: PC.perceelDef(veldId) ? PC.perceelDef(veldId).naam : '',
     bezig: !!werk, voortgang: werk ? Math.min(1, werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen())) : 0, netjes: werk ? WT.fractieWerk(werk) : 0,
     snelheid: Math.abs(v.speed), band: band ? { ...band, vMax: band.vMax * farmSpeed(characterForActivity('farm')) } : null, bonus: shortLine(characterForActivity('farm'), 'farm'), diesel: M.brandstofPct(m), slijtage: m.slijtage || 0,
-    nodig: set ? WT.ontbreekt(set, rig, TOETS) : [], hef: rig.hef, pto: !!rig.pto, lading, laadMax: imp && WT.WERKTUIG[imp.type] && WT.WERKTUIG[imp.type].vervoer ? 8000 : 0,
+    nodig: set ? WT.ontbreekt(set, rig, TOETS) : [], hef: rig.hef, pto: !!rig.pto, werktuig: !!rig.werktuig, lading, laadMax: imp && WT.WERKTUIG[imp.type] && WT.WERKTUIG[imp.type].vervoer ? 8000 : 0,
   };
 }
 export function boerderijWereldStand() {
@@ -1494,7 +1494,7 @@ export function gastHudStand(r) {
   if (!r) return null;
   const g = gewasVanNr(r.gewas);
   // een gast heeft geen T en G: de hef en de aftakas gaan op het veld vanzelf, dus er staat nooit "nog nodig" met een toets die hij niet heeft
-  return { machine: '', taak: r.taak, veld: r.veld, bezig: r.bezig, voortgang: r.voortgang, netjes: r.netjes, snelheid: r.snelheid, band: r.band, bonus: '', diesel: r.diesel, slijtage: r.slijtage, nodig: [], hef: r.hef, pto: r.pto, lading: r.lading ? { kg: r.lading.kg, gewas: g } : null, laadMax: r.laadMax ? WT.AANHANGER_KG : 0 };
+  return { machine: '', taak: r.taak, veld: r.veld, bezig: r.bezig, voortgang: r.voortgang, netjes: r.netjes, snelheid: r.snelheid, band: r.band, bonus: '', diesel: r.diesel, slijtage: r.slijtage, nodig: [], hef: r.hef, pto: r.pto, werktuig: !!r.werktuig, lading: r.lading ? { kg: r.lading.kg, gewas: g } : null, laadMax: r.laadMax ? WT.AANHANGER_KG : 0 };
 }
 export function gastActie(r) {
   const a = r && r.actie;
@@ -1554,7 +1554,7 @@ function syncGastVelden(w) {
     const was = gastVelden.get(sl);
     if (was && was.sleutel === sv.sleutel) { if (was.veld.marker) tikVeldMarker(was.veld.marker, w.time || 0, reducedMotion()); continue; }
     if (was) ruimVeld(was.veld);
-    gastVelden.set(sl, { veld: bouwVeldMesh(w, 'gast-' + sl, { x: c.x, y: c.y, a: c.a }, null, sv), sleutel: sv.sleutel });
+    gastVelden.set(sl, { veld: bouwVeldMesh(w, 'gast-' + sl, { x: c.x, y: c.y, a: c.a }, null, sv), sleutel: sv.sleutel, x: c.x, y: c.y, statusId: STATUS_IDS[c.s] || 'braak' });
   }
   for (const [sl, e] of [...gastVelden]) if (!nu.has(sl)) { ruimVeld(e.veld); gastVelden.delete(sl); }
 }
@@ -1567,6 +1567,9 @@ function ruimGastVelden() {
   gastPrompt = null;
 }
 export const _gastVelden = () => gastVelden;
+// S13 (#1486): de minikaart van een gast was leeg op de boerderij van een medespeler: zijn eigen boerderij heeft geen velden. De velden die de
+// host meldt (MISC_VELDEN) staan nu ook op zijn kaart en minikaart, met hun stand (perceelmap.js).
+zetGastVeldPlekken(() => [...gastVelden.values()].map((e) => ({ x: e.x, y: e.y, statusId: e.statusId })));
 
 export const BOERDERIJ_WERELD_KIND = { id: 'boerderijwereld', init: () => resetBoerderijWereld(), slot: 'pre', gastTick: true, interact: interactBoerderijWereld, tickPhase: 'late', tick: (dt, w) => { if (w && w.coopRole === 'client') gastTik(dt, w); else { if (gastVelden.size || gastWerktuigen.size || gastPrompt) ruimGastVelden(); updateBoerderijWereld(dt, w); } } };
 

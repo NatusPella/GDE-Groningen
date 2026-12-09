@@ -649,7 +649,9 @@ function renderWorldPrompts(world, primary) {
 
 // the HUD parts a world label must stay clear of (rects in screen px, measured at most every 0.2 s)
 const BOARD_SEL = '.mg-board, .cw-panel, .stunt-hud, .hud-instr';
-const OBSTACLE_SEL = BOARD_SEL + ', .hud-top-right, .hud-cards .hud-card, .hud-cards-e .hud-card, .hud-mission, .hud-location, .hud-minimap-wrap, .hud-gps, .hud-nowplaying, .hud-speedo, .hud-race, .pf-card';
+// S13 (#1486): ook de ontdekmelding bovenin (.hud-place.on, 'Nieuwe streek'): een interactieprompt die eronder zou vallen schuift eronder,
+// want wat je met E kunt doen gaat voor een naam die vanzelf verdwijnt (live boerentest: 'Aanhanger laden' lag onder WESTERKWARTIER)
+const OBSTACLE_SEL = BOARD_SEL + ', .hud-place.on .pl-kick, .hud-place.on .pl-name, .hud-place.on .pl-line, .hud-top-right, .hud-cards .hud-card, .hud-cards-e .hud-card, .hud-mission, .hud-location, .hud-minimap-wrap, .hud-gps, .hud-nowplaying, .hud-speedo, .hud-race, .pf-card';
 let obstacleCache = { at: 0, list: [], boards: [] };
 function hudObstacles() {
   const now = performance.now();
