@@ -129,6 +129,14 @@ function glyph(ctx) {
   ctx.fillRect(-1.2, -3, 2.4, 1.6);
 }
 
+// S12 (#1482): de volgende snackbar als spaardoel in Te doen (spaardoel.js). Elke bar is 1,4 keer duurder dan de vorige, dus er
+// blijft lang iets om voor te sparen. null als de keten vol is.
+export function snackSpaardoel(c = chain) {
+  const n = outletCount(c);
+  if (n >= SNACK.maxOutlets) return null;
+  return { id: 'snackbar', naam: `snackbar ${n + 1} van ${CHAIN_NAME}`, prijs: outletCost(n), waar: `De volgende snackbar voor je keten koop je aan de toonbank van een snackbar die nog niet van jou is: ${buySubText(c)}.` };
+}
+
 export const SNACKKETEN = {
   id: 'snackketen',
   layer: 'snackketen',
