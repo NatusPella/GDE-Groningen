@@ -1700,12 +1700,33 @@ function holdUp(mesh, ud, name, side, extra, rot) {
   modularPlaceProp(mesh, prop, 'Wrist' + side, modularHandPoint(mesh, side, _uw, extra), rot);
 }
 const upperClock = (ud) => ud.qUpT || 0;
+// Richten rechtop (kwaliteitsronde 0.70, #1403; scorekaart personages punt 6): de UAL-richtclip buigt de romp ~11 graden voorover en
+// het hoofd nog ~24 graden verder omlaag, dus wie richt keek naar zijn schoenen. Na de clip draaien buik en nek terug tot de romp
+// hoogstens AIM_TRUNK en het hoofd hoogstens AIM_HEAD graden voor de verticaal staat (in de assen van de mens: x voor, y omhoog).
+export const AIM_TRUNK = 3, AIM_HEAD = 8;
+const _ah = new THREE.Vector3(), _an = new THREE.Vector3(), _ad = new THREE.Vector3();
+export function modularLean(mesh) {
+  const ud = mesh && mesh.userData, B = ud && ud.qBones, I = ud && ud.qIdxBy;
+  if (!B || I.Hips === undefined || I.Neck === undefined || I.Head === undefined) return null;
+  mesh.updateMatrixWorld(true);
+  mesh.worldToLocal(B[I.Hips].getWorldPosition(_ah)); mesh.worldToLocal(B[I.Neck].getWorldPosition(_an)); mesh.worldToLocal(B[I.Head].getWorldPosition(_ad));
+  return { trunk: Math.atan2(_an.x - _ah.x, _an.y - _ah.y) * 180 / Math.PI, head: Math.atan2(_ad.x - _an.x, _ad.y - _an.y) * 180 / Math.PI };
+}
+function aimUpright(mesh, ud, w) {
+  for (const [bone, key, max] of [['Abdomen', 'trunk', AIM_TRUNK], ['Abdomen', 'trunk', AIM_TRUNK], ['Neck', 'head', AIM_HEAD], ['Neck', 'head', AIM_HEAD]]) {   // twee keer: de zij-as van het bot is niet precies die van de mens
+    const L = modularLean(mesh);
+    if (!L || L[key] <= max) continue;
+    // een positieve draai om de zij-as van het bot kantelt naar achteren (gemeten)
+    modularTurn(mesh, bone, ((L[key] - max) * Math.PI / 180) * Math.min(1, w * 1.5));
+  }
+  mesh.updateMatrixWorld(true);
+}
 // Past één actie toe met gewicht w (0..1). De basispose staat er al; mesh.updateMatrixWorld is gedaan.
 function applyUpperAction(mesh, ud, rig, name, w) {
   const side = ud.qLeft ? 'L' : 'R', t = upperClock(ud), pole = [0, -1, 0.9];
   switch (name) {
     case 'wave': overlayModularClip(mesh, 'Wave', (t / (rig.clips.Wave ? rig.clips.Wave.dur : 1)) % 1, w); break;
-    case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); break; }
+    case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) { overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); aimUpright(mesh, ud, w); } break; }
     case 'talk': case 'gesture': talkGestures(ud, rig, t, w); break;
     case 'carry': modularHoldPose(mesh, ud.qCarry || 'front', w, ud.qCarryAt); break;
     case 'bag': {

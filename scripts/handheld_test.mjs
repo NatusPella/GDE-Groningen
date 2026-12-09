@@ -151,6 +151,17 @@ const wristMeshLocal = (m, side) => bw(m, 'Wrist' + side).applyMatrix4(new THREE
   ok(M.modularUpperName(m) === 'none', 'rennen: telefoneren valt weg (de laag past niet op sprint)');
 }
 {
+  // richten rechtop (#1403, scorekaart personages punt 6): de richtclip boog de romp 10 graden voorover en het hoofd 25 graden omlaag
+  for (const female of [false, true]) for (const key of ['pistol', 'shotgun', 'jachtgeweer']) {
+    const m = M.buildModularPerson(1037, { female });
+    frame(m, 30, 0); P.setHeldWeapon(m, key);
+    frame(m, 60, 0, () => P.applyAttackPose(m, null, 5, true));
+    const L = M.modularLean(m);
+    ok(L && L.trunk <= M.AIM_TRUNK + 3 && L.trunk > -6, `${female ? 'vrouw' : 'man'} ${key} richten: romp rechtop (${L && L.trunk.toFixed(1)} graden voorover)`);
+    ok(L && L.head <= M.AIM_HEAD + 4, `${female ? 'vrouw' : 'man'} ${key} richten: hoofd niet omlaag (${L && L.head.toFixed(1)} graden)`);
+  }
+}
+{
   // rennen + richten (pistool): mengt in zonder sprong, met de loop waterpas
   const m = M.buildModularPerson(1037, { female: true });
   frame(m, 60, 5); P.setHeldWeapon(m, 'pistol');

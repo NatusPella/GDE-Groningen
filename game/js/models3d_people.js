@@ -2084,7 +2084,7 @@ export function setHeldWeapon(mesh, weapon) {
     const spec = GUN_SPECS[key];
     for (const l of weaponLayers(key)) { const m = new THREE.Mesh(l.geometry, l.material); m.castShadow = true; g.add(m); }
     // pivot in the palm, so the gun can tilt forward while the arm hangs (modulair: in de houder aan de pols, modularpeople.js)
-    if (ud.qRig) { g.position.fromArray(MODULAR_GRIP_AT); const gr = spec.grip; if (gr) { g.position.add(_gripOff.set(-(gr.u || 0), gr.f || 0, -(gr.s || 0))); g.userData.gripLocal = [gr.u || 0, -(gr.f || 0), gr.s || 0]; } if (spec.lift) g.position.x += spec.lift; } else g.position.set(0.01, HAND_Y, 0);
+    if (ud.qRig) { g.position.fromArray(MODULAR_GRIP_AT); const gr = spec.grip; if (gr) { g.position.add(_gripOff.set(-(gr.u || 0), gr.f || 0, -(gr.s || 0))); g.userData.gripLocal = [gr.u || 0, -(gr.f || 0), gr.s || 0]; } if (spec.lift) g.position.x += spec.lift; g.userData.basePos = g.position.toArray(); } else g.position.set(0.01, HAND_Y, 0);
     const tip = new THREE.Object3D();
     tip.position.set(0.035, -spec.tip, 0);
     g.add(tip);
@@ -2244,6 +2244,7 @@ export function foregripPoint(mesh, ud, gun, out) {
   out.lerpVectors(_g0, _g1, 0.02);
   return out.distanceTo(_gs) <= reach + 0.08 ? out : null;   // de greep hangt te ver van de schouder (een stok op de heup): de steunhand blijft vrij
 }
+const _gGrip = new THREE.Vector3(), _gNow = new THREE.Vector3();
 export function modularAttack(mesh, ud, fx, now, aiming) {
   const spec = ud.gunKey ? GUN_SPECS[ud.gunKey] : null;
   const gun = spec && ud.guns ? ud.guns[ud.gunKey] : null;
@@ -2265,8 +2266,21 @@ export function modularAttack(mesh, ud, fx, now, aiming) {
     gun.getWorldPosition(_gw); ud.muzzle.getWorldPosition(_gt);
     _gl.subVectors(_gt, _gw).applyMatrix4(_gi.copy(mesh.matrixWorld).setPosition(0, 0, 0).invert());
     const pitch = Math.atan2(_gl.y, Math.hypot(_gl.x, _gl.z));
+    // een wapen met een eigen greep (de oren van de carbidbus) draait om die greep, anders schuift de greep uit de hand (#1403)
+    const gl = gun.userData.gripLocal;
+    if (gl && gun.parent) {
+      gun.rotation.z = 0;   // elke keer vanaf de rustplek: de verschuiving stapelt niet op
+      if (gun.userData.basePos) gun.position.fromArray(gun.userData.basePos);
+      gun.updateMatrixWorld(true);
+      gun.parent.worldToLocal(gun.localToWorld(_gGrip.fromArray(gl)));
+    }
     gun.rotation.z = Math.max(-0.5, Math.min(0.5, -pitch));
     gun.updateMatrixWorld(true);
+    if (gl && gun.parent) {
+      const now = gun.parent.worldToLocal(gun.localToWorld(_gNow.fromArray(gl)));
+      gun.position.add(_gGrip.sub(now));
+      gun.updateMatrixWorld(true);
+    }
   }
   // tweehandig (jachtgeweer, uzi, polsstok): de andere hand naar de voorste greep, zolang het wapen omhoog is of zwaait
   if (spec.two && (level || swinging || spec.melee)) {
