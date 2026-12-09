@@ -28,6 +28,7 @@ import { currentStep } from './storyquery.js';
 import { STEPS, PARTS } from './storyarc.js';
 import * as SPT from './pitch.js';
 import * as FX from './businessexclusion.js';
+import { exclusionContextNow } from './bezitexclusionctx.js';
 import * as EV from './bezitevents.js';
 import { hireWorker, fireWorker, staffOf, MAX_CATCHUP_DAYS } from './farmstaff.js';
 import * as AM from './areamarket.js';
@@ -261,7 +262,8 @@ export function forSaleView(rect, scale, base = 'world/') {
 }
 
 // ---- panden en bedrijven (Bedrijven-tak, #1102) ----
-let exclusionContext = () => ({});
+// Standaard de lopende wereld (bezitexclusionctx.js: voorzieningen, missiedoelen, je eigen huis); eerst een lege context, waardoor alles te koop was (S12).
+let exclusionContext = exclusionContextNow;
 export const setExclusionContext = (fn) => { exclusionContext = typeof fn === 'function' ? fn : () => ({}); };
 const TOWN_HOUSES = 1500;                                                // terugval als de index geen woningtelling heeft (oude bouw): een schatting
 // Het aantal woningen komt uit de index (bezit_index.mjs telt ze per woonplaats; de stad Groningen is een schatting, zie docs/BEZIT-21-11.md hoofdstuk 14).
