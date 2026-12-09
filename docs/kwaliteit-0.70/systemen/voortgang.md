@@ -71,7 +71,27 @@ bouwen (zie de taken).
 
 ## Catalogus van Veroverd in de echte wereld
 
-CATALOGUS
+Gemeten in de echte wereld (Electron, `.scr/voortgang.page.js`, `GL.getOverzicht()`): 157 taken (31 missies, 52
+bijbanen, 42 minigames en padelbanen, 24 vondsten, 8 geheimen).
+
+| Laag | Gebieden | Veroverbaar | Geld per stuk |
+|---|---|---|---|
+| Provincie | 1 | 1 | €10.000 |
+| Gemeente | 10 | 8 (Pekela 0 taken, Stadskanaal 1) | €1.500 |
+| Woonplaats | 202 | 14 | €400 |
+| Wijk | 123 | 24 | €150 |
+| Buurt | 644 | 24 | €80 |
+
+Samen 71 van de 980 gebieden (7%) zijn te veroveren; alles veroveren levert €33.120 op, waarvan €10.000 voor de
+provincie. De stad Groningen heeft 95 van de 157 taken, de wijk Centrum alleen al 56. De streek Hunsingo heeft geen
+enkele missie, Eemsdelta één. Twee gemeenten zijn nooit te veroveren, dus "alle gemeenten" bestaat niet, terwijl de
+provincie het wel is: die titel vraagt alle 157 taken, ook die in Pekela en Stadskanaal die geen eigen titel geven.
+Een wijk uitspelen (Oud-Noord, 2 taken) gaf in de run: "1 van 2 gedaan", dan "Wijkheld van Oud-Noord! Op het wijkfeest
+ben jij de ereburger. (+€150) En de sleutel van je safehouse ligt op de mat." De intocht wachtte terecht (een
+verhaalstap was actief).
+
+Voor de meter: het verhaal heeft 283 stappen, prestaties tellen 238 (de rest is gepensioneerd), de kaart 644 buurten,
+gebieden 71.
 
 ## Taken per systeem
 
@@ -106,6 +126,8 @@ Grootte: S (uren), M (dag), L (meer dagen). "Nieuw" = nog geen issue.
   wereldeinden, onderdelen en een selectie herkenningspunten tellen, met eigen soort, sleutel en zaai voor oude
   spelers. Dan wordt bijna elke woonplaats veroverbaar en krijgt het album een doel. Balans: hoogstens twee albumpunten
   per gebied, zodat één kerk geen dorp oplevert. L, nieuw (raakt het ontwerp van #414).
+- Pekela (0 taken) en Stadskanaal (1) zijn nooit te veroveren en Hunsingo heeft geen missie: de eerste kandidaten
+  voor de extra taken hierboven. S als onderdeel van die taak.
 - De geldbeloning van buurt en wijk (€80 en €150) is na uur 1 onzichtbaar. Schalen met het aantal taken of een ding
   geven (zie kleding). S, nieuw.
 - Het safehouse heeft geen binnenkant en medespelers kunnen niet op bezoek (`docs/GEBIEDEN.md`, bekende grenzen). Voor
@@ -163,7 +185,13 @@ Grootte: S (uren), M (dag), L (meer dagen). "Nieuw" = nog geen issue.
 
 ## Wat in het spel is gezien
 
-RUN
+Eén Electron-run (slot, wegwerpprofiel, `--no-sandbox --in-process-gpu`; build van deze branch, wereld van
+`kw-voetbal` 09-12): de catalogus en de voortgangsmeter hierboven, de beloningsmelding van een veroverde wijk en het
+scherm Activiteiten. Beelden: [overzicht.jpg](beeld/voortgang/overzicht.jpg) (Activiteiten met "Begin hier" en het
+paspoort op 0%) en [hud-voortgang.jpg](beeld/voortgang/hud-voortgang.jpg) (de HUD direct na de eerste taak van een wijk:
+de verovermelding is in beeld niet te zien naast de verhaalkaart en de zijmissie; alleen in het meldingenlog). De
+schermen Veroverd en Prestaties vielen in de run in een laadscherm (de sonde zette de speler te ver weg); die zijn dus
+**nog niet bekeken**.
 
 Nog niet bekeken (alleen code/test): kleding en kast, kapper, geheimpjes, paspoort, eierballen, Eigen Maaksel, het
 uitkijkpunt in de wereld, en alles in Samen spelen (geen multiplayer-run gedaan; #1464 is uit de code afgeleid).
