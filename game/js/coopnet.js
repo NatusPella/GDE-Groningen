@@ -224,7 +224,8 @@ export function hostSim(world, roster, opt = {}) {
       // De doelen van de opdracht: per gast de groep waar hij bij hoort (#452). Zonder (nog) een groep de gewone bron (coopbronnen.js),
       // zodat de doelen bij de start van een opdracht niet één bericht lang leeg zijn.
       const groepenNu = world.coopGroepen ? groepLijst(world.coopGroepen) : [];
-      const deps = { controllers: d.controllers ? d.controllers() : [], gebroken: d.gebroken, misc: d.misc, wereld: d.wereld, sprekers: d.sprekers, ...(groepenNu.length ? { doelen: () => groepDoelenVoor(world.coopGroepen, slot) } : null) };
+      // alle bronnen uit main.js gaan door, ook de duif (#525), de aanhanger (#1342) en de rekwisieten; een ontbrekende liet het stukje bij de gast stil
+      const deps = { controllers: d.controllers ? d.controllers() : [], gebroken: d.gebroken, misc: d.misc, wereld: d.wereld, sprekers: d.sprekers, duif: d.duif, aanhanger: d.aanhanger, rekwisieten: d.rekwisieten, ...(groepenNu.length ? { doelen: () => groepDoelenVoor(world.coopGroepen, slot) } : null) };
       return codeerExtra(verzamelExtra(world, bij, g, deps), oorsprong);
     },
     applyInput(slot, input) {
