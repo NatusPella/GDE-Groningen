@@ -37,7 +37,8 @@ import * as CH from './bezitchain.js';
 import * as SC from './supplychain.js';
 import * as NW from './bezitnews.js';
 import * as HS from './housing.js';
-import { herdsOf, infect, SPECIES, buyHerd, sellHerd, herdSellValue, cure } from './livestock.js';
+import { herdsOf, infect, SPECIES, buyHerd, sellHerd, herdSellValue, cure, capacityOf, canKeep, stockHerd, ANIMAL_PRICE } from './livestock.js';
+import { setKuddeKoper } from './dierenhoek.js';
 import { MACHINE_CATALOGUS } from './percelen.js';
 import { setAreaPrice, setYieldInfo } from './bezithooks.js';
 import { recordService } from './reputationlive.js';
@@ -407,6 +408,33 @@ export function doeDierklus(w, id, soort, { xp = true } = {}) {
   markeer();
   return { ok: true, text: r.tekst, xp: r.xp };
 }
+// ---- één dier bij je kudde (de dierenhoek van de Avondwinkel, besluit V10, #1463) ----
+// Waar komt een koe of schaap: een weide van jou met die soort en nog plek, anders een lege weide waar hij past. null: nergens plek.
+export function kuddePlekVoor(sp) {
+  const b = getBezit(), herds = herdsOf(b);
+  const ids = Object.keys(b.parcels).filter((id) => !b.parcels[id].lg);
+  const bij = ids.find((id) => herds[id] && herds[id].sp === sp && herds[id].n < capacityOf(sp, b.parcels[id].ha));
+  if (bij) return { id: bij, nieuw: false };
+  const leeg = ids.find((id) => !herds[id] && canKeep(sp, b.parcels[id].k, b.parcels[id].ha));
+  return leeg ? { id: leeg, nieuw: true } : null;
+}
+// Eén dier erbij: betaald (prijs > 0, de prijs van livestock.ANIMAL_PRICE) of al betaald (een koe uit de oude dierenhoek, prijs 0). Geeft { ok, text }.
+export function koopKuddeDier(w, sp, prijs = ANIMAL_PRICE[sp] || 0) {
+  if (!SPECIES[sp]) return { ok: false, text: 'Dit dier past niet in een kudde.' };
+  const plek = kuddePlekVoor(sp);
+  if (!plek) return { ok: false, text: `Je hebt geen weide met plek voor ${SPECIES[sp].naam.toLowerCase()}. Koop er een in Bezit.` };
+  const money = Number.isFinite(w && w.money) ? w.money : 0;
+  if (prijs > 0 && money < prijs) return { ok: false, text: `Je mist nog ${euro(prijs - money)}.` };
+  const b = getBezit();
+  if (plek.nieuw) { const r = stockHerd(b, plek.id, sp, 1); if (!r.ok) return { ok: false, text: 'Dit dier past daar niet.' }; }
+  else herdsOf(b)[plek.id].n++;
+  if (prijs > 0) { noteMoney('Bezit'); w.money -= prijs; }
+  markeer();
+  const n = herdsOf(b)[plek.id].n;
+  return { ok: true, text: `Je kudde telt er nu ${n}. Je ziet ze in de wei en in Bezit onder Vee.`, n, id: plek.id };
+}
+setKuddeKoper({ plek: kuddePlekVoor, koop: koopKuddeDier, prijs: (sp) => ANIMAL_PRICE[sp] || 0 });
+
 export const hoeveKudde = () => { const h = herdsOf(getBezit())[HOEVE_WEI]; return h ? { id: HOEVE_WEI, sp: h.sp, n: h.n, sick: h.sick, naam: (SPECIES[h.sp] || {}).naam || h.sp } : null; };
 export const dierklusAanbod = (id) => klusAanbod(getBezit(), id, Math.floor(getBoerderij().uren / 24));
 export { KLUSSEN as DIERKLUSSEN };

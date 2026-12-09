@@ -157,5 +157,19 @@ t('verhaal (S12): bij wagen:naam schenkt Bezit de snackwagen één keer; wie hem
   assert.equal(L.schenkWagenBijVerhaal(w2, () => true), null, 'één keer');
 });
 
+t('kudde (V10, #1463): een koe of schaap uit de dierenhoek komt in je weide; zonder weide met plek niet', () => {
+  reset();
+  const w = wereld(100000);
+  const zonder = L.koopKuddeDier(w, 'schapen');
+  assert.equal(zonder.ok, false); assert.match(zonder.text, /geen weide/); assert.equal(w.money, 100000);
+  assert.ok(L.koopPerceel(w, 'paaaaaaaaaaa1').ok);
+  const rec = L.getBezit().parcels.paaaaaaaaaaa1;
+  const voor = w.money;
+  const r = L.koopKuddeDier(w, 'schapen');
+  assert.ok(r.ok, r.text); assert.equal(r.n, 1); assert.equal(w.money, voor - 180, `prijs per dier (${rec.ha} ha)`);
+  assert.equal(L.koopKuddeDier(w, 'schapen').n, 2, 'het tweede schaap gaat bij de eerste kudde');
+  const gratis = L.koopKuddeDier(w, 'schapen', 0); assert.ok(gratis.ok); assert.equal(w.money, voor - 360, 'een al betaald dier (migratie) kost niets');
+});
+
 console.log(`bezitlive_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

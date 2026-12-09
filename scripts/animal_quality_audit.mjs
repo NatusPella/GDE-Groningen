@@ -7,7 +7,7 @@ const THREE = await import('three');
 const REG = await import('../game/js/dierenregister.js');
 const AM = await import('../game/js/animalmodels.js');
 const NORM = await import('../game/js/modelquality.js');
-for (const id of [...AM.ANIMAL_MODEL_IDS, ...AM.PASTURE_MODEL_IDS, ...AM.FISH_MODEL_IDS]) AM.primeAnimalModel(id, JSON.parse(fs.readFileSync(new URL(`../game/models/dieren/${id}.json`, import.meta.url))));
+for (const id of [...AM.ANIMAL_MODEL_IDS, ...AM.PASTURE_MODEL_IDS, ...AM.PET_MODEL_IDS, ...AM.FISH_MODEL_IDS]) AM.primeAnimalModel(id, JSON.parse(fs.readFileSync(new URL(`../game/models/dieren/${id}.json`, import.meta.url))));
 export function trisOf(obj) {
   let t = 0;
   obj.traverse((o) => { const g = o.geometry; if (!g || !(o.isMesh || o.isSkinnedMesh || o.isInstancedMesh)) return; t += (g.index ? g.index.count : g.attributes.position.count) / 3; });

@@ -12,6 +12,8 @@ import { setupSkinnedLods, updateSkinnedLod, makeDitherable, animalLods, triCoun
 export const ANIMAL_MODEL_IDS = ['ree', 'vos', 'wolf', 'ezel', 'alpaca', 'varken'];
 // Pakketmodellen voor de weide (countryside.js): koe en paarden; apart van de soorten van het dierenregister
 export const PASTURE_MODEL_IDS = ['koe', 'paard', 'paard_wit'];
+// Het huisdier dat je volgt (pets.js, V10 #1463): de hond (Shiba Inu uit hetzelfde pack); geladen zodra hij voor het eerst nodig is
+export const PET_MODEL_IDS = ['hond'];
 // fish book species on a pack fish base, recoloured (fishmodels.js picks these or its own pike and eel)
 export const FISH_MODEL_IDS = ['vis_baars', 'vis_karper', 'vis_brasem', 'vis_voorn'];
 const MAT = markShared(makeDitherable(vcMaterial({ roughness: 0.9 })));
@@ -153,7 +155,7 @@ function play(ud, key, { once = false, scale = 1 } = {}) {
 
 // Which clip goes with what the animal is doing. a: the animal (speed, state, dead, bobSeed). walkRef/runRef: speeds (m/s)
 // at which the walk and gallop clips look right; faster or slower plays them faster or slower.
-const PACE = { ree: [1.1, 4], vos: [1.1, 4], wolf: [1.2, 4.5], ezel: [1.0, 3.5], alpaca: [1.0, 3.5], varken: [0.8, 2.5], koe: [0.8, 3.5], paard: [1.1, 5], paard_wit: [1.1, 5] };
+const PACE = { ree: [1.1, 4], vos: [1.1, 4], wolf: [1.2, 4.5], ezel: [1.0, 3.5], alpaca: [1.0, 3.5], varken: [0.8, 2.5], koe: [0.8, 3.5], paard: [1.1, 5], paard_wit: [1.1, 5], hond: [1.0, 4.2] };
 export function animateAnimalModel(group, a, time) {
   const ud = group.userData;
   if (!ud.filled && !fill(group)) return;

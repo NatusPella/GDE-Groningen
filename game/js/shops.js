@@ -5,8 +5,7 @@ import { KEYS } from './storagekeys.js';
 import { loadTuning, tuningEffects, sanitizeTuning, tuningKind } from './tuningplan.js';
 import { attachStoredLook } from './vehiclelookstore.js';
 import { lookKind, parseLook } from './vehiclelook.js';
-import { DIEREN, dierById } from './dierenregister.js';
-import { loadBezit, saveBezit, koop, upgrade, koopBlokkade, upgradeBlokkade, stemming, PLEK_MAX } from './dierenbezit.js';
+import { dierenhoekSections } from './dierenhoek.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { plainBack } from './canvastex.js';
 import { dist, closestPointOnSegment, isInWater, pointInPolygon, boatDryPoints } from './util.js';
@@ -871,42 +870,8 @@ function shopMenu(world, s, werf = false) {
 // The menu of a shop of the game (or of a counter that stands for one, garages.js): tests and the garage dealer ask it here.
 export function shopMenuFor(world, s, werf = false) { return shopMenu(world, s, werf); }
 
-// De dierenhoek van de Avondwinkel (#193, dierenregister.js): dieren adopteren, verzorgen en uitrusten.
-// Wat je hebt komt in het dierenbezit (gde-dieren-v1); een dier dat niet te koop is, staat er niet in.
-const dierenStore = () => (typeof localStorage !== 'undefined' ? localStorage : null);
-function dierenSections(world) {
-  const store = dierenStore();
-  let bezit = loadBezit(store, KEYS.dieren);
-  const koopItems = DIEREN.filter((d) => d.kopen).map((d) => ({
-    id: 'dr-' + d.id, label: `${d.naam} adopteren`, desc: `${d.boek} Woont ${{ erf: 'op het erf', huis: 'bij je thuis', vijver: 'in de vijver', duiventil: 'in de duiventil' }[d.kopen.houden]}.`,
-    price: d.kopen.prijs, keepFocus: true, disabled: koopBlokkade(bezit, d.id, world.money) || '',
-    buy() {
-      const r = koop(bezit, d.id, world.money);
-      if (r.fout || !pay(world, r.prijs)) return null;
-      saveBezit(store, KEYS.dieren, r.bezit);
-      return `${r.dier.naam} is nu van jou`;
-    },
-  }));
-  const eigen = [];
-  for (const x of bezit.dieren) {
-    const d = dierById(x.id);
-    for (const u of d.upgrades) {
-      eigen.push({
-        id: `du-${x.uid}-${u.id}`, label: `${x.naam}: ${u.label}`, desc: `${u.effect} · ${stemming(x)}`, price: u.prijs, keepFocus: true,
-        disabled: upgradeBlokkade(bezit, x.uid, u.id, world.money) || '',
-        buy() {
-          const r = upgrade(bezit, x.uid, u.id, world.money);
-          if (r.fout || !pay(world, r.prijs)) return null;
-          saveBezit(store, KEYS.dieren, r.bezit);
-          return `${x.naam}: ${u.label.toLowerCase()} gedaan`;
-        },
-      });
-    }
-  }
-  const sections = [{ title: 'Dierenhoek', note: `Je houdt ${bezit.dieren.length} ${bezit.dieren.length === 1 ? 'dier' : 'dieren'}`, items: koopItems }];
-  if (eigen.length) sections.push({ title: 'Voor je dieren', note: 'Alles voor je dieren, behalve geduld', items: eigen });
-  return sections;
-}
+// De dierenhoek van de Avondwinkel (#193, besluit V10 #1463): alleen wat echt in de wereld bestaat (dierenhoek.js).
+const dierenSections = (world) => dierenhoekSections(world, pay);
 
 // De hengelhoek (#492): hengels, aas en een sterkere lijn, van je eigen geld. Je tuig staat in je eigen opslag
 // (gde-hengeltuig-v1), buiten elke savegame: ook een gast koopt hier in zijn eigen spel met zijn eigen geld en

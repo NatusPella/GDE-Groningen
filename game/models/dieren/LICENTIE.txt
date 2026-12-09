@@ -8,3 +8,4 @@ Bronnen (gedownload door de eigenaar op 23-11-2026, buiten git bewaard):
 Omgezet met scripts/dieren_converteer.mjs (samengevoegde geometrie, kleur per hoekpunt, alleen de gebruikte clips,
 geschaald op de schofthoogte uit dierenregister.js of de lengte uit visdata.js). CC0 vraagt geen naamsvermelding. Zie ADR 0050 en 0053.
 - koe.json (Cow, herkleurd zwartbont), paard.json (Horse) en paard_wit.json (White Horse): Ultimate Animated Animal Pack, gedownload door de eigenaar op 23-11-2026 (zie hierboven), omgezet op 29-11 voor de weide (countryside.js).
+- hond.json (Shiba Inu): Ultimate Animated Animal Pack, gedownload door de eigenaar op 23-11-2026 (zie hierboven), omgezet op 09-12 voor de hond die je volgt (pets.js, #1463).

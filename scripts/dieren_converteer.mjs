@@ -30,6 +30,8 @@ export const ANIMALS = {
   paard: { src: U('Horse.glb'), len: 2.5, clips: { ...WILD, low: 'Idle_Headlow', attack: 'Attack_Kick' } },
   paard_wit: { src: U('White Horse.glb'), maatVan: 'paard', len: 2.5, clips: { ...WILD, low: 'Idle_Headlow', attack: 'Attack_Kick' } },
   varken: { src: F('Pig.glb'), len: 1.3, clips: { idle: 'Idle', hit: 'Jump' } },
+  // 09-12 (S12, #1463): de hond die je volgt (pets.js), een Shiba Inu uit hetzelfde pack; eigen maat, want het register geeft een bereik voor alle rassen
+  hond: { src: U('Shiba Inu.glb'), len: 0.85, maat: { schoft: 0.4 }, clips: { ...WILD, low: 'Idle_2_HeadLow' } },
   // the fish book (visdata.js): pack fish as a base, recoloured to Groningen species by material role (Main, Light, Fins, Dark),
   // scaled to the real length in visdata.js (lengte). Pike and eel have no fitting base: they are our own (fishmodels.js).
   vis_baars: { src: V('Red Snapper.glb'), fish: 'baars', clips: FISH, oog: 0.45, hoog: 0.8, breed: 0.8, kleur: { Main: 0x6f7a3a, Light: 0xd8c99a, Fins: 0xd8642a, Dark: 0x2a2e1e } },
@@ -189,7 +191,7 @@ for (const [id, A] of Object.entries(ANIMALS)) {
   };
   // the real size: build the model as the game does, measure the shoulder height (scripts/lib/diermaat.mjs) and scale it to
   // the register's maat.schoft (the length above only gave the first guess)
-  const maat = A.fish ? { lengte: VIS.soort(A.fish).lengte } : REG.dierById(A.maatVan || id).maat;
+  const maat = A.maat || (A.fish ? { lengte: VIS.soort(A.fish).lengte } : REG.dierById(A.maatVan || id).maat);
   AM.primeAnimalModel(id, data);
   const m0 = measureAnimal(AM.buildAnimalModel(id));
   const k = maat && maat.schoft ? maat.schoft / m0.schoft : maat && maat.lengte ? maat.lengte / m0.lengte : 1;
