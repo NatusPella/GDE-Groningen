@@ -2,8 +2,9 @@
 // De baan draait op de wereld van de host (sidejobs.js); wat elke speler ervan merkt:
 //  1. Iedereen kan een bijbaan starten. Een gast staat bij het startpunt en drukt E: dat is een verzoek aan de host, die de baan start
 //     (zelfde regels als bij de host zelf: niet met de politie achter je aan, niet midden in een missie, niet twee banen tegelijk).
-//  2. Bij het begin van een baan krijgt elke andere speler "Meedoen?" (J of N, 10 seconden). Geen antwoord is nee. Er is geen late instap:
-//     wie later komt of na die tijd J zegt, kijkt mee tot de volgende baan. Wie de baan startte doet altijd mee.
+//  2. Bij het begin van een baan krijgt elke andere speler "Meedoen?" (J of N, 20 seconden). Geen antwoord is nee. Halverwege een ronde
+//     stapt niemand in: wie later komt of niet antwoordde, kijkt mee en krijgt na de ronde een tweede kans (de vraag opnieuw, voor de
+//     volgende ronde; kwaliteitsronde 0.70, gelijk aan S3). Een eigen N blijft een N. Wie de baan startte doet altijd mee.
 //  3. Iedereen ziet het doel, de voortgang en de marker van de baan (de host stuurt ze ongeveer twee keer per seconde mee).
 //  4. Een meespeler helpt zinnig, volgens de tabel: passagier in het voertuig (taxi), tweede bezorger die zelf ophaalt en afgeeft
 //     (bezorger), helper die kranten gooit (krantenwijk), bijrijder die meerijdt en laadt en lost (vracht). De host blijft de
@@ -18,7 +19,7 @@ import { lichaamVan } from './coopbestuur.js';
 import { verbondenGasten, spelerNaam } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './spelersregister.js';
 
-export const UITNODIGING_S = 10;   // seconden om J of N te zeggen
+export const UITNODIGING_S = 20;   // seconden om J of N te zeggen (20 s, kwaliteitsronde 0.70: gelijk aan Meedoen bij een opdracht, coopmeedoen.js)
 export const ACTIE_WACHT_S = 0.35; // een gast mag hooguit zo vaak een hulpactie (een worp) doen
 export const DOEL_S = 0.5;         // zo vaak gaat het doel van de baan naar de anderen
 export const MAX_REWARD_PER_RONDE = 100000;
@@ -66,7 +67,7 @@ export const BIJBAAN_TEKST = {
   wedstrijd: 'Er loopt al een wedstrijd. Wacht of doe mee.',
   nee: 'Je doet niet mee: je kijkt mee tot de volgende baan.',
   ja: (label, hulp) => `Je doet mee met ${label}. ${hulp}`,
-  laat: (label) => `${label} loopt al, de volgende doe je mee.`,
+  laat: (label) => `${label} loopt al: je kijkt mee en na deze ronde krijg je de vraag opnieuw.`,
   eindOk: 'De baan is klaar.',
   eindStop: 'De baan is gestopt.',
 };
@@ -74,7 +75,7 @@ export const BIJBAAN_TEKST = {
 // ---------------------------------------------------------------- de toestand bij de host (pure functies)
 
 export function maakBijbaan(owner = 0) {
-  return { owner, id: null, label: '', teller: 0, ronde: 0, keuze: {}, rest: 0, gesloten: true, weg: {}, wie: '', boek: maakBoekhouding(), sessie: Math.random().toString(36).slice(2, 8), tDoel: 0, laatsteDoel: '', laatsteActie: {} };
+  return { owner, id: null, label: '', teller: 0, ronde: 0, keuze: {}, stil: {}, rest: 0, gesloten: true, weg: {}, wie: '', boek: maakBoekhouding(), sessie: Math.random().toString(36).slice(2, 8), tDoel: 0, laatsteDoel: '', laatsteActie: {} };
 }
 export const actief = (st) => !!st && !!st.id;
 
@@ -108,7 +109,7 @@ const bezetInBaan = (n, slot) => {
 // [{ slot }] terug voor wie nog moet antwoorden; de starter doet altijd mee. hostMag: vraagt de baan ook de host (J of N)? Bij een eigen
 // baan van een gast die start terwijl de host zelf al aan het werk is, niet: dan telt de host meteen als nee (#492).
 export function beginBijbaan(st, id, label, gasten, starter = null, wie = '', hostMag = true) {
-  st.id = id; st.label = tekst(label, 60); st.teller++; st.ronde = 0; st.keuze = {}; st.weg = {}; st.wie = tekst(wie, 24); st.laatsteActie = {};
+  st.id = id; st.label = tekst(label, 60); st.teller++; st.ronde = 0; st.keuze = {}; st.stil = {}; st.weg = {}; st.wie = tekst(wie, 24); st.laatsteActie = {};
   st.gesloten = false; st.rest = UITNODIGING_S;
   const uit = [];
   for (const s of gasten) {
@@ -123,12 +124,13 @@ export function beginBijbaan(st, id, label, gasten, starter = null, wie = '', ho
 // Doet de host mee? Bij een baan die hij zelf startte altijd; bij het verzoek van een gast alleen als hij J zei. Wie niet meedoet krijgt
 // geen loon en geen loopbaanpunten; de baan draait wel op zijn wereld (bestuurder van de taxi, het spoor van de bezorger: dat blijft zijn lichaam).
 export const hostMeeBijbaan = (st) => !actief(st) || st.keuze[0] === undefined || st.keuze[0] === 'ja';
-export function eindeBijbaan(st) { st.id = null; st.label = ''; st.keuze = {}; st.weg = {}; st.gesloten = true; st.rest = 0; st.wie = ''; st.laatsteDoel = ''; }
+export function eindeBijbaan(st) { st.id = null; st.label = ''; st.keuze = {}; st.stil = {}; st.weg = {}; st.gesloten = true; st.rest = 0; st.wie = ''; st.laatsteDoel = ''; }
 
 // Het antwoord van een gast. Alleen wie nog moet antwoorden en binnen de tijd; daarna (geen late instap) verandert er niets.
 export function antwoordBijbaan(st, slot, ja) {
   if (!actief(st) || st.gesloten || st.keuze[slot] !== 'wacht') return false;
   st.keuze[slot] = ja ? 'ja' : 'nee';
+  if (st.stil) delete st.stil[slot]; // een eigen antwoord: geen tweede kans meer nodig (een eigen N blijft een N)
   if (!Object.values(st.keuze).includes('wacht')) st.gesloten = true;
   return true;
 }
@@ -137,14 +139,14 @@ export function tikBijbaan(st, dt, verbonden) {
   const af = [];
   if (!actief(st)) return af;
   for (const s of Object.keys(st.keuze).map(Number)) {
-    if (s > 0 && !verbonden.has(s)) { verlaatBijbaan(st, s); if (st.keuze[s] === 'wacht') { st.keuze[s] = 'nee'; af.push(s); } }
+    if (s > 0 && !verbonden.has(s)) { verlaatBijbaan(st, s); if (st.keuze[s] === 'wacht') { st.keuze[s] = 'nee'; af.push(s); } if (st.stil) delete st.stil[s]; }
   }
   if (!st.gesloten) {
     st.rest -= dt;
     if (st.rest <= 0) { st.rest = 0; st.gesloten = true; }
     if (!Object.values(st.keuze).includes('wacht')) st.gesloten = true;
   }
-  if (st.gesloten) for (const s of Object.keys(st.keuze).map(Number)) if (st.keuze[s] === 'wacht') { st.keuze[s] = 'nee'; if (s > 0) af.push(s); } // geen antwoord is nee (de host hoort het niet via het net)
+  if (st.gesloten) for (const s of Object.keys(st.keuze).map(Number)) if (st.keuze[s] === 'wacht') { st.keuze[s] = 'nee'; (st.stil || (st.stil = {}))[s] = true; if (s > 0) af.push(s); } // geen antwoord is nee (de host hoort het niet via het net); stil: tweede kans na de ronde
   return af;
 }
 // Een speler valt weg (verbinding kwijt of weg): hij doet voor de rest van deze baan niet meer mee en houdt wat hij al kreeg.
@@ -155,7 +157,19 @@ export function deelnemers(st, verbonden) {
   return Object.keys(st.keuze).map(Number).filter((s) => st.keuze[s] === 'ja' && !st.weg[s] && verbonden.has(s)).sort((a, b) => a - b);
 }
 // Een gast sluit aan terwijl de baan loopt: geen late instap, hij kijkt mee. Geeft true als er een baan loopt.
-export const laatBijbaan = (st, slot) => { if (!actief(st) || st.keuze[slot] === 'ja' || st.keuze[slot] === 'nee') return false; st.keuze[slot] = 'nee'; return true; };
+export const laatBijbaan = (st, slot) => { if (!actief(st) || st.keuze[slot] === 'ja' || st.keuze[slot] === 'nee') return false; st.keuze[slot] = 'nee'; (st.stil || (st.stil = {}))[slot] = true; return true; };
+// De tweede kans (kwaliteitsronde 0.70, zoals coopmeedoen.js tweedeKans): na een afgeronde ronde krijgt wie niet antwoordde of later aansloot de
+// vraag opnieuw, voor de volgende ronde. Een eigen N blijft een N; wie wegviel wordt niet gevraagd. Geeft de plekken die nu weer kiezen.
+export function tweedeKansBijbaan(st, verbonden = null) {
+  if (!actief(st) || !st.stil) return [];
+  const uit = [];
+  for (const s of Object.keys(st.stil).map(Number)) {
+    if (st.keuze[s] !== 'nee' || st.weg[s] || (s > 0 && verbonden && !verbonden.has(s))) { delete st.stil[s]; continue; }
+    st.keuze[s] = 'wacht'; delete st.stil[s]; uit.push(s);
+  }
+  if (uit.length) { st.gesloten = false; st.rest = UITNODIGING_S; }
+  return uit.sort((a, b) => a - b);
+}
 
 // De volledige beloning voor één afgeronde ronde: iedereen die meespeelt krijgt het hele bedrag en alle loopbaanpunten.
 // Eén id per ronde; dezelfde ronde nogmaals aanbieden geeft niets (host-kant). Geeft [{ slot, geld, xp, vak, id }].
@@ -265,6 +279,12 @@ export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = nu
   const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde });
   for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp } : null, b.id);
   if (betaald.length && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + 1, punten: xp, slots: [0, ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
+  // de tweede kans: wie niet antwoordde of later aansloot, krijgt nu de vraag voor de volgende ronde (geen loon voor de ronde die hij miste)
+  const regel = BIJBAAN_REGELS[id];
+  for (const s of tweedeKansBijbaan(st, verbondenSet(world))) {
+    if (s > 0) n.hub.announce(uitEvent(st, regel.rol, regel.hulp), s);
+    else meldHost(world, `Doe je mee met de volgende ronde van ${st.label}? J = ja, N = nee.`);
+  }
   if (betaald.length && n.hub) { // en elke gast zijn eigen kaart (bericht 'beloningkaart'; een oude client negeert het): zijn eigen bedrag en de namen van wie meedeed
     const namen = [0, ...betaald.map((x) => x.slot)].map((s) => { const r = (world.coopSpelers || []).find((x) => x.slot === s); return { slot: s, naam: r ? r.naam : '', kleur: r ? r.kleur : undefined, vorm: r ? r.vorm : undefined }; });
     for (const b of betaald) { try { n.hub.announce({ k: 'beloningkaart', titel: st.label, namen, basis: b.geld, punten: b.xp }, b.slot); } catch (e) { /* weg */ } }
