@@ -106,6 +106,7 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   ok(!L.setPropBlocksLens(B(3.5, 3.7, -0.1, 0.1, 1.4, 1.7), pose), 'set: wat vlak voor het onderwerp staat (bijOnderwerp) hoort bij hem');
   ok(!L.setPropBlocksLens(B(2.9, 3.0, -0.05, 0.05, 1.5, 1.6), pose), 'set: een kopje verderop is te klein om weg te halen');
   ok(L.setPropBlocksLens(B(0.9, 1.08, -0.09, 0.09, 1.45, 1.67), pose), 'set: een voorraadpot vlak voor de lens vult het gezicht en gaat weg (M25.outro)');
+  ok(L.setPropBlocksLens(B(2.9, 3.08, -0.09, 0.09, 1.45, 1.67), pose), 'set: een voorraadpot op de plank voor het gezicht gaat ook verderop weg (M25.outro k08)');
   ok(!L.setPropBlocksLens(B(2.9, 3.0, -0.06, 0.06, 0, 2.4), { position: { x: 0, y: 0, z: NaN }, lookAt: pose.lookAt }), 'set: zonder geldige camera blijft alles staan');
   // F3 k05: de bovenkastjes (1,75 tot 2,65 m) boven de lijn naar Tessa's kin (1,4 m), maar voor haar hoofd
   const kin = { position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 3.6, y: 0, z: 1.4 } };

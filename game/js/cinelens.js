@@ -61,7 +61,8 @@ export function lensPaal(x, y, r = 0.3, s = stand) {
 export const SET_LENS = Object.freeze({
   marge: 0.08, // m rond een rekwisiet: een camera die er net tegenaan staat, staat er ook in
   bijOnderwerp: 0.6, // m vóór het kijkpunt: wat daar staat hoort bij het onderwerp (een tafel voor wie zit, een glas op de balie)
-  minMaat: 0.25, // m: kleinere dingen (een kopje, een stempel) staan alleen in de weg als ze dicht bij de lens staan
+  minMaat: 0.15, // m: kleinere dingen (een kopje, een stempel) staan alleen in de weg als ze dicht bij de lens staan; een
+  // voorraadpot (0,22 m) telt wel: in M25.outro stonden drie potten voor Annekes gezicht
   kleinDichtbij: 2.0, // m: binnen zo ver van de lens vult ook een klein ding (een voorraadpot, M25.outro) het gezicht
   // m boven het kijkpunt: een kader mikt vaak op borst of kin, het hoofd zit erboven (F3: de bovenkastjes sneden Tessa's hoofd af (kruin ~0,35 m boven het kijkpunt) terwijl
   // de lijn naar haar kin vrij was). Beide lijnen moeten vrij zijn.
