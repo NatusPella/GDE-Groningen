@@ -14,20 +14,23 @@ const placeOf = (st) => {
   return { x, y, name: st.goal.to };
 };
 
-export function makeReisGoals({ getWorld, busy, playLines }) {
+// talking(): loopt er nog een gesprek (storytalk.js talkActive)? De regels van de aankomst wachten eerst 1,5 s; zonder deze vraag was de stap
+// in hetzelfde beeld af en stond het volgende doel al in de balk terwijl het gesprek van deze stap nog moest beginnen (h1x-flat na de opening,
+// kwaliteitsronde 0.70). stopTalk() leegt de rij, dus een afgebroken gesprek houdt de stap niet vast.
+export function makeReisGoals({ getWorld, busy, playLines, talking = () => false }) {
   return {
     reis: {
       begin: (st, b) => { b.arrived = false; },
       met: (st, b) => {
         const w = getWorld();
         if (!w || !hoofdspeler(w)) return false;
-        if (b.arrived) return !busy();
+        if (b.arrived) return !busy() && !talking();
         const p = hoofdspeler(w).inVehicle || hoofdspeler(w);
         const dest = placeOf(st);
         if (Math.hypot(p.x - dest.x, p.y - dest.y) > (st.goal.r || 300)) return false;
         b.arrived = true;
         if (st.goal.scene) playLines(st.goal.scene, st.goal.from || 0);
-        return !busy();
+        return !busy() && !talking();
       },
       place: (st) => placeOf(st),
     },

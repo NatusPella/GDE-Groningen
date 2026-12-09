@@ -341,6 +341,10 @@ html.rustig-drukwerk #hud .hud-location, html.reduce-motion #hud .hud-location {
 /* --- the left column: zone A (messages) and E (radio, achievements) ----- */
 :where(#hud > :not(.hud-damage)) { transition: opacity var(--ds-m-max) ease; }
 body.cine-hide-hud #hud > :not(.hud-damage) { opacity: 0; }
+/* #1470: na de spelstart dekt een zwart vlak de (nog ladende) wereld af tot de openingsfilm loopt; onder de film (z 16) en het laadscherm, boven het canvas.
+   Alleen met game-started: vóór de start is het hoofdmenu met de levende stad in beeld, dat blijft. openingCover (openingstart.js) zegt wanneer;
+   zodra een film loopt (intro-montage, cine-hide-hud) is het vlak weg, ook als de verhaalstap in de film niet tikt: de film heeft zijn eigen zwart. */
+body.opening-wacht.game-started:not(.intro-montage):not(.cine-hide-hud)::after { content: ''; position: fixed; inset: 0; z-index: 14; background: var(--ds-c-glas); pointer-events: none; }
 body.opening-wacht #hud > :not(.hud-damage) { opacity: 0; transition: none; } /* opening-wacht: story.js; meteen weg, geen uitfade, tussen laadscherm en eerste film */
 /* fallback for 'laag' on a native-AA canvas; otherwise postfx3d.js screenFx */
 body.cine-slowmo:not(.gpu-screenfx) #game3d { filter: saturate(0.6) contrast(1.06); }

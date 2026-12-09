@@ -539,6 +539,10 @@ function busyTarget(world) {
   return undefined;
 }
 
+// In de stuntarena (M01, stuntavond.js world.stuntSafe) is het doel het plein zelf: geen route en dus geen afslagkaart ("Over 90 m scherp linksaf"
+// midden op de Grote Markt, kwaliteitsronde 0.70). Wie de arena verlaat, krijgt de route terug.
+export const inStuntArena = (zone, x, y) => !!zone && Number.isFinite(zone.r) && Math.hypot(x - zone.x, y - zone.y) < zone.r;
+
 function objectiveTarget(world) {
   const busy = busyTarget(world);
   if (busy !== undefined) return busy;
@@ -552,6 +556,7 @@ function objectiveTarget(world) {
   const pg = world.postgameGuide;
   if (pg && !world.challenge) return { x: pg.x, y: pg.y, kind: 'mission', name: pg.name, pg: true };
   const m = world.mission;
+  if (m && m.stunt) { const p = hoofdspeler(world), v = p.inVehicle || p; if (inStuntArena(world.stuntSafe, v.x, v.y)) return null; }
   if (m && m.marker && m.phase !== 'cooldown' && !world.storyFreePlay && missionOnMap(world)) return { x: m.marker.x, y: m.marker.y, kind: 'mission', name: m.label || 'Missie' };
   return null;
 }

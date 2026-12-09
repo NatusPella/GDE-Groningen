@@ -27,15 +27,15 @@ const WARFFUM = [53.39193, 6.56081];
 // en anker (oude volgorde voor saves van voor deze stappen).
 const ENTRIES = [
   // ---- H1 Verhuisdag
-  { id: 'h1x-flat', slot: 'h1Flat', ch: 1, area: 'stad', part: 'kop', titel: 'De flat is nog kaal', doel: 'Ga naar de flat in Paddepoel',
+  { id: 'h1x-flat', slot: 'h1Flat', ch: 1, area: 'stad', part: 'kop', titel: 'De flat is nog kaal', doel: 'Praat met Tessa bij de flat in Paddepoel',
     goal: reis('de flat in Paddepoel', FLAT_AT, 250, 'h1x-flat'), scene: true, lead: ['A', 'We staan met de laatste dozen voor ons portiek. De flat is nog kaal: ga mee naar boven, dan richten we hem in.'],
     plan: ['Loop terug naar de flat en richt hem samen in.', 'Een matras, drie dozen, de pot mosterd van Oma en het kaartje van de Kiezelweek: de flat begint kaal.', null, 'De flat is kaal; het kaartje van de Kiezelweek en de mosterd van Oma hangen of staan er al.'], anker: ['M00', 0.4] },
   { id: 'h1x-bakkie', slot: 'h1Bakkie', ch: 1, area: 'stad', part: 'kop', titel: 'De tweede ronde van het bakkie', doel: 'Ga naar Berend op de Vismarkt',
     goal: reis('de Vismarkt', VISMARKT, 200, 'h1x-bakkie'), scene: true, lead: ['T', 'Berend belde: hij wil dat we het bakkie nog een keer rijden, zonder stopwatch. Hij staat op de Vismarkt.'],
-    plan: ['Ga naar Berend op de Vismarkt.', 'De tegenhanger van de bakkiestunt: dezelfde auto, maar zonder klok; Berend wil zien hoe ze met lading rijden.', null, 'Berend vertrouwt hen zijn bakkie toe.'], anker: ['M01', 0.5] },
-  { id: 'h1x-bakkierit', slot: 'h1Bakkie', ch: 1, area: 'stad', part: 'kop', titel: 'Een bank, twee stoelen en een kast', doel: 'Rij twee verhuisrondes met het bakkie',
-    goal: side('verhuizing', 2), lead: ['A', 'Berend heeft een bank, twee stoelen en een kast voor ons. Twee rondes verhuizen met het bakkie: rustig rijden, niets breken.'], done: ['T', 'Twee rondes en niets gebroken. Berend zegt dat we de sleutel mogen houden tot zondag.'],
-    plan: ['Rij twee verhuisrondes met het bakkie.', 'Speelblok: een bank, stoelen en een kast verhuizen zonder klok (bijbaan Verhuisbus).', null, 'Rijden met lading is iets anders dan rijden met een klok.'], anker: ['M01', 0.6] },
+    plan: ['Ga naar Berend op de Vismarkt.', 'De tegenhanger van de bakkiestunt: zonder klok, maar met lading; Berend wil zien hoe ze rijden als er iets kan breken.', null, 'Berend vertrouwt hen een verhuisrit toe.'], anker: ['M01', 0.5] },
+  { id: 'h1x-bakkierit', slot: 'h1Bakkie', ch: 1, area: 'stad', part: 'kop', titel: 'Een bank, twee stoelen en een kast', doel: 'Rij twee verhuisrondes met het verhuisbusje',
+    goal: side('verhuizing', 2), lead: ['A', 'Een kast past niet in het bakkie. Berend regelde een verhuisbusje voor de studenten van de KEI-week: twee rondes, rustig rijden, niets breken.'], done: ['T', 'Twee rondes en niets gebroken. Berend zegt dat we de sleutel van het bakkie mogen houden tot zondag.'],
+    plan: ['Rij twee verhuisrondes met het verhuisbusje.', 'Speelblok: studenten van de KEI-week verhuizen met het verhuisbusje, zonder klok (bijbaan KEI-week verhuizer); in het bakkie past geen kast.', null, 'Rijden met lading is iets anders dan rijden met een klok.'], anker: ['M01', 0.6] },
   { id: 'h1x-kopieer', slot: 'h1Kopieer', ch: 1, area: 'stad', part: 'kop', titel: 'Drie kopieerklussen', doel: 'Bezorg drie rondes voor Sjabbe',
     goal: side('bezorger', 3), lead: ['A', 'Sjabbe heeft na de kopieermachine nog drie klussen liggen. Drie bezorgrondes voor hem: eerst het warme, dan de rest.'], done: ['T', 'Drie rondes bezorgd. Sjabbe zei niets, maar legde een briefje op de bus: Goed gedaan.'],
     plan: ['Bezorg drie rondes voor Sjabbe.', 'De eerste echte klus: de kopieermachine was de proef, nu volgen drie bezorgrondes met afrekening.', null, 'Klussen levert geld op, en Sjabbe is iemand die je kunt vragen.'], anker: ['N1', 0.5] },

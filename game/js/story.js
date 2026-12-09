@@ -87,8 +87,8 @@ import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
 import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
-import { openingBlockers, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
-import { updateStoryTalk, stopTalk, playTalk } from './storytalk.js';
+import { openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
+import { updateStoryTalk, stopTalk, playTalk, talkActive } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
 import { isWaitKey, waitInfo } from './waitstep.js';
@@ -339,16 +339,21 @@ const GOALS = {
     met: (st, b) => {
       // UX 28-11: tussen het laadscherm en de eerste film stond de volledige HUD (minimap, geld, doelmarkering) even boven een leeg
       // beeld; die blijft weg zolang de opening nog wacht (hoogstens 15 s, zodat een opening die vastzit de HUD niet blijft verbergen).
-      document.body.classList.toggle('opening-wacht', b.phase === 'wait' && world.time - rt.enteredAt < 15);
+      // #1470: dat wachten telt vanaf de spelstart (de spelklok loopt al in het hoofdmenu), en een zwart vlak dekt de wereld af tot de film loopt
+      const gestart = document.body.classList.contains('game-started');
+      if (gestart && b.startAt == null) b.startAt = performance.now();
+      const wachtOp = b.phase === 'wait' ? openingBlockers({
+        started: gestart, client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world),
+        missionActive: isMissionActive(), cinematicActive: isCinematicActive(), startActive: isCinematicActive('start'), sinceCinematicS: sinceCinematic(),
+        narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: storyDataReady(),
+      }) : [];
+      document.body.classList.toggle('opening-wacht', openingCover({ phase: b.phase, sinceStartS: b.startAt == null ? null : (performance.now() - b.startAt) / 1000,
+        sincePlayS: b.playAt == null ? null : (performance.now() - b.playAt) / 1000, filmOn: isCinematicActive(), blockers: wachtOp }));
       if (b.phase === 'wait') {
         // #986: de opening is de eerste film na het laadscherm; de vlucht-in van de spelstart houdt hem niet tegen
         // (openingstart.js). De reden van het wachten staat in de waarschuwing, zodat een vastloper zegt waarop hij wacht.
-        const blockers = openingBlockers({
-          started: document.body.classList.contains('game-started'), client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world),
-          missionActive: isMissionActive(), cinematicActive: isCinematicActive(), startActive: isCinematicActive('start'), sinceCinematicS: sinceCinematic(),
-          narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: storyDataReady(),
-        });
-        if (!blockers.length) { b.phase = 'play'; markeerStartStap(world, 'opening-speelt'); if (!playOpening(b)) b.phase = 'done'; }
+        const blockers = wachtOp;
+        if (!blockers.length) { b.phase = 'play'; b.playAt = performance.now(); markeerStartStap(world, 'opening-speelt'); if (!playOpening(b)) b.phase = 'done'; }
         else if (world.time - rt.enteredAt > 40) {
           // #718: niet meer definitief overslaan als de wereld even niet rustig wordt (laden, rijden bij de
           // start): de opening blijft klaarstaan en wordt later alsnog geprobeerd. Wel één regel in de
@@ -1535,7 +1540,7 @@ export function initStory(w) {
   setMissionHooks({ waived: (key) => state.waived.has(key), skipped: (i) => STEPS.some((s) => s.kind === 'mission' && missionIdx(s) === i && state.skipped.has(s.id)), passed: onPassed, failed: onFailed, gated: onGated, canStart: swapDone });
   // travel steps (storyreis.js): at the place the trip goes to, however you got there
   const busyNow = () => isMissionActive() || isCinematicActive() || narrativeBusy() || !!w.pigeonMode || !!w.pendingRespawn;
-  Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, playLines: (id, from) => { if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));
+  Object.assign(GOALS, FUN_GOALS, EIKEA_GOALS, makeReisGoals({ getWorld: () => world, busy: busyNow, talking: talkActive, playLines: (id, from) => { if (playStepScene(world, from ? `${id}@${from}` : id, storyLines(id, { from }))) return; playTalk(talkLines(id, { from }), { id: 'reis:' + id, delay: 1.5 }); } }));
   setMeetHook(meet);
   applySwitchHook({ mag: (x) => !(isCinematicActive() || isMissionActive() || x.pigeonMode || x.pendingRespawn || hoofdspeler(x).ragdoll), toon: (x, tekst) => { flash(); x.addMessage(tekst, 3); } });
   // #986: is de opening de eerstvolgende film, dan slaat de spelstart zijn vlucht-in over (cinematics.js)

@@ -1,7 +1,7 @@
 // #986: de openingsscène van een nieuw spel speelt als eerste film na het laadscherm.
 // node scripts/openingstart_test.mjs
 import fs from 'node:fs';
-import { OPENING_REDEN, openingBlockers, openingReady, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, OPENING_END_HOUR } from '../game/js/openingstart.js';
+import { OPENING_REDEN, openingBlockers, openingReady, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, OPENING_END_HOUR, openingCover, OPENING_WACHT_S } from '../game/js/openingstart.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
 
 let n = 0, fails = 0;
@@ -87,6 +87,24 @@ ok(/<span class="hud-key">SPATIE<\/span> ?<span>om over te slaan<\/span>/.test(c
     ok(openingReplayGate([b], null).startsWith('De opening kan nu niet: ' + OPENING_REDEN[b]), 'de gate gebruikt de speler-tekst voor ' + k);
   }
   ok(openingReplayGate(['onbekend'], null) === 'De opening kan nu niet: onbekend.', 'een onbekende reden blijft staan');
+}
+
+// #1470: het zwarte vlak tussen de spelstart en de film (opening-wacht)
+{
+  const c = (o) => openingCover({ phase: 'wait', sinceStartS: 0, sincePlayS: null, filmOn: false, blockers: [], ...o });
+  ok(c({ sinceStartS: null }), '#1470: voor de spelstart staat het vlak al klaar, zodat het eerste beeld zwart is');
+  ok(c({}) && c({ sinceStartS: 6, blockers: ['film net afgelopen', 'verhaaldata nog niet geladen'] }), '#1470: wachten op een korte blokkade: zwart');
+  ok(!c({ sinceStartS: OPENING_WACHT_S }), '#1470: hoogstens 15 s na de spelstart, daarna beeld en HUD (een vastgelopen opening verbergt niets)');
+  ok(!c({ blockers: ['meespeler (de opening hoort bij de wereld van wie het spel opende)'] }) && !c({ blockers: ['wachtkamer Samen spelen'] }) && !c({ blockers: ['medespelers in jouw spel (de opening is alleen voor wie hem zelf start)'] }), '#1470: een lange blokkade (Samen spelen) geeft meteen beeld');
+  ok(c({ phase: 'play', sincePlayS: 0.1, filmOn: false }) && c({ phase: 'play', sincePlayS: 0.3, filmOn: true }), '#1470: de film start: het vlak blijft tot zijn eigen zwartlaag er is');
+  ok(!c({ phase: 'play', sincePlayS: 0.6, filmOn: true }), '#1470: de film loopt: het vlak gaat weg');
+  ok(!c({ phase: 'play', sincePlayS: 5.2, filmOn: false }), '#1470: een film die niet begint houdt het beeld niet zwart');
+  ok(!c({ phase: 'done', sinceStartS: 2 }), '#1470: na de opening geen vlak');
+  // story.js telt vanaf de spelstart (performance.now), niet vanaf de stap in de spelklok die al in het hoofdmenu loopt
+  const story = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
+  ok(story.includes("document.body.classList.toggle('opening-wacht', openingCover({ phase: b.phase, sinceStartS: b.startAt == null") && !story.includes("b.phase === 'wait' && world.time - rt.enteredAt < 15"), '#1470: story.js gebruikt openingCover vanaf de spelstart');
+  const css = fs.readFileSync(new URL('../game/js/hud_panel.css', import.meta.url), 'utf8');
+  ok(css.includes('body.opening-wacht.game-started:not(.intro-montage):not(.cine-hide-hud)::after { content: \'\'; position: fixed; inset: 0; z-index: 14;'), '#1470: het zwarte vlak alleen na de spelstart en niet meer zodra een film loopt (anders bleef de film zwart)');
 }
 
 console.log(`${n - fails}/${n} ok`);
