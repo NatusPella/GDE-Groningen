@@ -2503,7 +2503,16 @@ function enterStage(world, def, k) {
       // the cameras and the guard outside stand from the start (the plan shows them)
       // along the walk from the mission's own start, wherever the player happened to trigger it
       const origin = def.start && dist(from.x, from.y, def.start.x, def.start.y) > 12 ? def.start : from;
-      def.stages.forEach((q, j) => { if (q.watch) guardRoute(world, origin, resolveTarget(world, q.target, origin), q.watch, j); });
+      // each watched walk runs from the target of the stage before it (M13: crane -> container -> Lammert), not from the
+      // mission start: from the start the later walks of M13 were under 12 m and got no watchers at all (#1460, kwaliteit 0.70)
+      let prev = origin;
+      const lastWatch = def.stages.reduce((m, q, j) => (q.watch ? j : m), -1);
+      def.stages.forEach((q, j) => {
+        if (j > lastWatch) return;
+        const to = q.target ? resolveTarget(world, q.target, prev) : null;
+        if (q.watch) guardRoute(world, prev, to, q.watch, j);
+        if (to) prev = to;
+      });
     }
     if (st.only && st.only !== heistApproach()) { enterStage(world, def, k + 1); return; }
     if (st.vitrine && vitrineStand()) S.target = { ...vitrineStand(), label: st.label };
