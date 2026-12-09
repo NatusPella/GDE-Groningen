@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Geparkeerde auto's verschijnen niet meer vlak voor je neus: binnen 60 m van je komt er geen auto meer uit het niets bij; dat gebeurt alleen nog achter het laadscherm of bij het begin van het spel. Samen spelen: per speler; de vakken bij een medespeler volgen dezelfde regel.
 - De camera kijkt niet meer van binnenuit door het hoofd van Tessa (of Tammo): staat de camera in je metgezel, dan zie je haar even niet. Samen spelen: lokaal per speler; alleen de computermetgezel, niet een medespeler.
 - In de dorpen van het Ommeland staan de wegen er nu als het laadscherm weggaat: achter het laadscherm en het opstartscherm bouwt het spel de wegen zo snel als het kan, in plaats van er een paar per seconde te leggen. Eerst liep de gele route in Delfzijl en Uithuizen nog een halve minuut over het gras. Samen spelen: lokaal per speler.
 - Een missie begint niet meer op een wereld die nog laadt: staat de grond, de weg of een gebouw bij de start er nog niet, dan zegt het spel "De omgeving wordt nog geladen. Even wachten…" en start de missie zodra de buurt staat (hooguit 20 seconden). Samen spelen: de poort kijkt naar de wereld van wie de missie start; een gast die meedoet merkt alleen dat de start even later komt.
