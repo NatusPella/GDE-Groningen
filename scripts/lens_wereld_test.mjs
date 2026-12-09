@@ -1,0 +1,58 @@
+// #1426/#1324 (S8b, kwaliteitsronde 0.70): de lens vrij van de wereld in een film. Puur: cinelens.js (wat in de zichtlijn staat), de
+// straatnaam op het wegdek (streetsigns.js roadNameShown) en de bedrading in cinematics.js, streetfurniture3d.js, nightlights3d.js en
+// main.js. Het beeld zelf: scripts/qa/cutscene_shots.mjs (zie #1484).
+//   node scripts/lens_wereld_test.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const L = await import(pathToFileURL(path.join(ROOT, 'game/js/cinelens.js')).href);
+let n = 0, fout = 0;
+const ok = (c, m) => { n++; if (!c) { fout++; console.log('FOUT ' + m); } };
+
+// --- de zichtlijn ---
+ok(!L.lensActive() && !L.lensBlocks(0, 0), 'zonder film staat er niets in de weg');
+const v0 = L.lensVersion();
+// camera op (0,0), kijkt naar een gezicht op (6,0)
+ok(L.setLensPose({ position: { x: 0, y: 0, z: 1.6 }, lookAt: { x: 6, y: 0, z: 1.6 } }) && L.lensActive() && L.lensVersion() === v0 + 1, 'een filmstand zet de lens aan en telt als nieuw');
+ok(L.lensBlocks(3, 0.2), 'een paal midden in de zichtlijn gaat weg');
+ok(L.lensBlocks(3, 0.45), 'ook net naast de zichtlijn (het kader rond het gezicht)');
+ok(!L.lensBlocks(3, 1.5), 'een paal een meter of meer naast de zichtlijn blijft staan');
+ok(L.lensBlocks(0.8, 0.9), 'vlak voor of naast de lens gaat weg (vult het beeld)');
+ok(!L.lensBlocks(-3, 0), 'achter de camera blijft staan');
+ok(!L.lensBlocks(5.6, 0) && !L.lensBlocks(8, 0), 'naast of achter het onderwerp hoort bij de plek en blijft staan');
+ok(!L.setLensPose({ position: { x: 0.2, y: 0.1, z: 1.6 }, lookAt: { x: 6.1, y: 0, z: 1.6 } }) && L.lensVersion() === v0 + 1, 'een kleine beweging (binnen het raster) legt het meubilair niet opnieuw');
+ok(L.setLensPose({ position: { x: 0, y: 4, z: 1.6 }, lookAt: { x: 6, y: 0, z: 1.6 } }) && L.lensVersion() === v0 + 2, 'een snede naar een andere hoek wel');
+ok(!L.lensBlocks(3, 0.2), 'na de snede staat de oude paal niet meer in de weg');
+ok(!L.setLensPose({ position: { x: NaN, y: 0 }, lookAt: { x: 1, y: 1 } }) || !L.lensActive(), 'een stand met een geen-getal zet de lens uit');
+ok(L.setLensPose(null) === false || !L.lensActive(), 'null: geen film');
+ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
+
+// --- de straatnaam op het wegdek ---
+{
+  const src = read('game/js/streetsigns.js');
+  const m = /export const roadNameShown = (\([^\n]+);/.exec(src);
+  ok(!!m, 'streetsigns.js heeft roadNameShown');
+  const roadNameShown = m ? (0, eval)(m[1]) : () => true;
+  ok(roadNameShown({ kind: 'road' }) && roadNameShown({ kind: 'road' }, { cinematic: false }), 'buiten een film staat de naam op het wegdek');
+  ok(!roadNameShown({ kind: 'road' }, { cinematic: true }), 'in een film geen naam op het wegdek (M01.intro: "Martinikerkhof" voor Berend)');
+  ok(roadNameShown({ kind: 'facade' }, { cinematic: true }), 'het bordje aan de gevel blijft, ook in een film');
+  ok(/for \(const \[s, mesh\] of active\) \{ const zien = roadNameShown\(s, opts\)/.test(src) && /mesh\.visible = roadNameShown\(s, opts\);/.test(src), 'elk beeld bijgewerkt, ook een nieuw bord');
+  ok(/updateStreetSigns\(dt, world, getScene\(\), \{ cinematic: isCinematicActive\(\) \}\)/.test(read('game/js/main.js')), 'main.js geeft door of er een film loopt');
+}
+
+// --- de bedrading ---
+{
+  const cin = read('game/js/cinematics.js');
+  ok(/setLensPose\(active && pose \? pose : null\);/.test(cin) && /setLensPose\(null\); \/\/ #1426/.test(cin), 'cinematics.js zet elke frame de filmstand en wist hem aan het eind');
+  const sf = read('game/js/streetfurniture3d.js');
+  ok(/if \(lensVersion\(\) !== lastLens\) \{ lastLens = lensVersion\(\); force = true; \}/.test(sf), 'het meubilair wordt opnieuw gelegd bij een nieuwe filmstand');
+  ok(/if \(lensActive\(\) && !LENS_LIJN\.has\(it\.k\) && lensBlocks\(it\.x, it\.y\)\) continue;/.test(sf), 'losse dingen in de zichtlijn worden overgeslagen, lijnen (hekken, vangrails) niet');
+  const nl = read('game/js/nightlights3d.js');
+  ok(/lensVersion\(\) !== lastLensV/.test(nl) && /const weg = lensActive\(\) && lensBlocks\(l\.x, l\.y, 0\.2\);/.test(nl), 'de lantaarnpalen ook');
+}
+
+console.log(fout ? `lens_wereld_test: ${fout} van ${n} FOUT` : `lens_wereld_test: ${n}/${n} ok`);
+process.exit(fout ? 1 : 0);

@@ -181,13 +181,20 @@ function buildSignMesh(sign) {
   return g;
 }
 
-export function updateStreetSigns(dt, world, scene) {
+// #1426/#1324 (S8b, kwaliteitsronde 0.70): in een cutscene staat een op het wegdek geschilderde straatnaam als witte letters midden in
+// het beeld (M01.intro: "Martinikerkhof" tussen Berend en de camera). Een film is geen navigatie: dan geen naam op het wegdek. Het bordje
+// aan de gevel blijft, dat hoort bij de straat. Puur, voor de test.
+export const roadNameShown = (sign, { cinematic = false } = {}) => !(cinematic && sign && sign.kind === 'road');
+
+// opts.cinematic: er loopt een film of cutscene (main.js isCinematicActive); elk beeld bijgewerkt, ook tussen de verversingen door
+export function updateStreetSigns(dt, world, scene, opts = {}) {
   if (!scene) return;
   if (!signs) {
     signs = buildSignIndex(world.map);
     group = new THREE.Group();
     scene.add(group);
   }
+  for (const [s, mesh] of active) { const zien = roadNameShown(s, opts); if (mesh.visible !== zien) mesh.visible = zien; }
   refreshTimer -= dt;
   if (refreshTimer > 0) return;
   refreshTimer = REFRESH_INTERVAL;
@@ -201,6 +208,7 @@ export function updateStreetSigns(dt, world, scene) {
     wanted.add(s);
     if (!active.has(s)) {
       const mesh = buildSignMesh(s);
+      mesh.visible = roadNameShown(s, opts);
       group.add(mesh);
       active.set(s, mesh);
     }

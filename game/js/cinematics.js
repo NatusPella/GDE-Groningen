@@ -47,6 +47,7 @@ import { reducedMotion } from './motion.js';
 import { fitCamera } from './cutscript.js';
 import { WARM, createJumpRunner } from './cutscenewarm.js';
 import { markVehiclesInShot, clearVehicleHiding } from './cinehide.js';
+import { setLensPose } from './cinelens.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { naSceneEinde } from './scenevehicle.js';
 
@@ -586,6 +587,7 @@ function finish(skipped, replaced = false) {
   if (!isPhotoModeOpen()) document.body.classList.remove('cine-hide-hud');
   if (world) world.cameraOverride = null;
   clearVehicleHiding(shotVehicles); // #964: het verkeer mag weer gezien worden
+  setLensPose(null); // #1426: het straatmeubilair staat er weer
   if (a && a.voiced) { setStoryScene(false, 'cine'); endCutMusic(); }
   // a story or mission scene counts against the attention budget too: no
   // wijk card straight after an outro or the opening montage
@@ -790,6 +792,8 @@ export function updateCinematics(dt, w) {
   // voertuigen dicht bij de filmcamera; de auto van de speler en de cast blijven.
   if (active && pose && pose.position) markVehiclesInShot(w.vehicles, pose.position, shotVehicles, { playerVehicle: lichaam.inVehicle });
   else if (!active) clearVehicleHiding(shotVehicles);
+  // #1426 (S8b): de zichtlijn van de filmcamera voor het straatmeubilair en de lantaarnpalen (cinelens.js); zonder film geen stand
+  setLensPose(active && pose ? pose : null);
 
   const target = active ? active.timeScale : 1;
   scale += (target - scale) * Math.min(1, dt * 7);

@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { lensActive, lensBlocks, lensVersion } from './cinelens.js';
 import { WATER_Y } from './util.js';
 import { buildingAt } from './tileplace.js';
 import { makeProp, addProp, removeProp, isPropBroken, propKey } from './breakables.js';
@@ -465,7 +466,9 @@ function rebuildVisible(world, px, py) {
     l.edge = Math.max(Math.abs(l.x - px), Math.abs(l.y - py)) > LAMP_VIEW - 12 - 48 - 12;
     _q.setFromAxisAngle(_up, -l.angle);
     // a taller pole lifts its head with it; the pool spreads wider
-    _m.compose(_p.set(l.x, 0, l.y), _q, _s.set(1, l.hs || 1, 1));
+    // #1426 (S8b): in een film staat geen lantaarnpaal tussen de lens en het gezicht (cinelens.js): de paal en zijn kop krimpen tot niets
+    const weg = lensActive() && lensBlocks(l.x, l.y, 0.2);
+    _m.compose(_p.set(l.x, 0, l.y), _q, weg ? _s.set(0, 0, 0) : _s.set(1, l.hs || 1, 1));
     poleMesh.setMatrixAt(i, _m);
     headMesh.setMatrixAt(i, _m);
     _m.compose(_p.set(l.x, 0, l.y), _q, _s.set(l.hs || 1, 1, l.hs || 1));
@@ -636,12 +639,13 @@ function updateVehicleLights(world, vehicleMeshes, px, py, lightsOn) {
   }
 }
 
+let lastLensV = -1;
 export function updateNightLights(world, vehicleMeshes, px, py, night, wet, dt = 1 / 60) {
   if (!poleMesh) return;
   lastDt = dt;
   updateMuzzleLight(dt, night);
-  if (Math.hypot(px - lastBuildX, py - lastBuildY) > 12) {
-    lastBuildX = px; lastBuildY = py;
+  if (Math.hypot(px - lastBuildX, py - lastBuildY) > 12 || lensVersion() !== lastLensV) {
+    lastBuildX = px; lastBuildY = py; lastLensV = lensVersion();
     rebuildVisible(world, px, py);
   }
   if (Math.abs(night - lastNight) > 0.002 || Math.abs(wet - lastWet) > 0.02 || lastNight < 0) {

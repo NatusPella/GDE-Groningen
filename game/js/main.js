@@ -1370,7 +1370,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateRankMoments(world.paused ? 0 : dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
     updateFeatureReveal(world.paused ? 0 : dt, world, () => !storyGateProgress().gate); // de melding "Nieuw in je menu"; een oude save krijgt alles stil
     probe.mark('story');
-    updateStreetSigns(dt, world, getScene());
+    updateStreetSigns(dt, world, getScene(), { cinematic: isCinematicActive() }); // #1426: geen straatnaam op het wegdek in een film
     const animDt = world.paused && !doorloop ? 0 : gameDt;
     updateFx3D(animDt, world, getScene());
     updateGore3D(animDt, world, getScene());
