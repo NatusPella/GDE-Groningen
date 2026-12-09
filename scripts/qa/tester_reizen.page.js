@@ -99,17 +99,18 @@ if (!alleen || alleen.includes('boot')) await sectie('boot', 120000, async (r) =
 
 if (!alleen || alleen.includes('m19')) await sectie('m19', 200000, async (r) => {
   const S = window.__story;
-  r.sprong = S.jump('M19');
+  r.sprong = S.jump('M19', { start: true });
   for (let i = 0; i < 40 && !(S.mission() && S.mission().phase === 'active'); i++) { if (cine.isCinematicActive()) cine.skipCinematic(); await sleep(500); }
-  r.missie = S.mission() && { label: S.mission().label, stage: S.mission().stageIndex, phase: S.mission().phase };
+  r.missie = S.mission() && { index: S.mission().index, stage: S.mission().stage, phase: S.mission().phase };
   // de goto-stap af: naar de rit-stap
-  for (let i = 0; i < 20 && S.mission() && S.mission().stageIndex === 0; i++) { S.objective(); await sleep(500); if (cine.isCinematicActive()) cine.skipCinematic(); }
+  for (let i = 0; i < 20 && S.mission() && S.mission().stage < 1; i++) { S.objective(); await sleep(500); if (cine.isCinematicActive()) cine.skipCinematic(); }
   await sleep(3000);
-  r.ritStap = S.mission() && { stage: S.mission().stageIndex, phase: S.mission().phase };
+  r.ritStap = S.mission() && { stage: S.mission().stage, phase: S.mission().phase, info: S.mission().stageInfo };
   // de museumtrein bij het perron
   const t = RW.getTrains().filter((q) => q.type === 'stoom' && (q.state === 'parked' || q.state === 'dwell'))
     .sort((a, b) => Math.hypot(a.cars[0].x - p.x, a.cars[0].y - p.y) - Math.hypot(b.cars[0].x - p.x, b.cars[0].y - p.y))[0];
-  if (!t) { r.opmerking = 'geen museumtrein'; return; }
+  r.treinen = RW.getTrains().slice(0, 40).map((q) => ({ type: q.type, state: q.state, d: Math.round(Math.hypot(q.cars[0].x - p.x, q.cars[0].y - p.y)) })).filter((q) => q.d < 3000);
+  if (!t) { r.opmerking = 'geen museumtrein'; await shot('reizen-m19-geen-trein'); return; }
   r.trein = { afstand: +Math.hypot(t.cars[0].x - p.x, t.cars[0].y - p.y).toFixed(1), state: t.state };
   TD.board(w, { t, cab: 1 });
   await sleep(2500);

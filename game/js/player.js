@@ -905,7 +905,8 @@ export class Player {
     if (this.inVehicle) {
       if (this.inVehicle.sinking && this.inVehicle.sinking.phase === 'fall') return;
       const why = heliExitBlock(this.inVehicle) || planeExitBlock(this.inVehicle);
-      if (why) { if (world) world.addMessage(why, 2.5, { kind: 'tip' }); return; }
+      // in a moving plane E is the rudder (planecontrol.js): no "Eerst landen" tip on every rudder tap (kwaliteitsronde 0.70)
+      if (why) { if (world && !this.inVehicle.plane) world.addMessage(why, 2.5, { kind: 'tip' }); return; }
       this.exitVehicle(map, world);
       return;
     }
