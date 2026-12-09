@@ -302,6 +302,7 @@ await t('samen spelen: een gast bestuurt de tweede trekker op jouw akker; koppel
   assert.equal(B.fase(b), 'geploegd', 'de gast ploegde zonder toetsen: ' + JSON.stringify(meld.slice(-3)));
   assert.equal(rig.hef, 'omlaag', 'op het veld staat de hef vanzelf omlaag');
   assert.ok(deel.length === 1 && deel[0].bedrag > 0 && deel[0].info.vak === 'landbouw', JSON.stringify(deel));
+  assert.deepEqual(deel[0].info.slots, [2], 'alleen de gast die reed krijgt het loon, niet elke verbonden gast');
   g.x = ex + 400; g.y = ey + 400; g.speed = 3; tik(0.6);
   assert.equal(rig.hef, 'omhoog', 'van het veld af gaat de hef omhoog');
   g.driver = null; g.coopBestuurder = 0; g.speed = 0;
