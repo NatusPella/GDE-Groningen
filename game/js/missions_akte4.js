@@ -206,7 +206,9 @@ export function buildAkte4Defs() {
           fireworks: { every: [2.5, 4.5], hit: 1.9, cost: 2, hitText: 'Een kartonnen kogel met confetti. Even liggen, dan weer de wal op.' },
           label: 'Verdedig de westwal tegen het beleg', say: 'Blijf op de wal staan. De kartonnen kogels zijn confetti, maar ze duwen je wel om.',
         },
-        { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, label: 'Ren naar de noordwal: daar breekt Berends bisschopsleger door', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal.' },
+        // kwaliteitsronde 0.70 (#1485): een eigen klok, zoals de bruggen van M17 (76 m lopen: ruim op tijd, maar niet treuzelen)
+        { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 40, late: 'het bisschopsleger stond eerder op de noordwal',
+          label: 'Ren naar de noordwal: daar breekt Berends bisschopsleger door', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal, voor het volgende schot.' },
         {
           kind: 'hold', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 12, time: 10, ticks: ['De wal houdt stand. Nog even.'],
           fireworks: { every: [2.0, 3.8], hit: 1.9, cost: 2, hitText: 'Confetti in je gezicht. Even liggen, dan weer de wal op.' },
@@ -242,7 +244,9 @@ export function buildAkte4Defs() {
           label: 'Houd de eerste deur van de kruitkelder tegen Jelles mannen', say: 'Houd de deur van de kruitkelder met de kartonnen kanonnen. Jelles mannen komen in colberts.',
           talk: { ids: ['M20.4'], delay: 1.5 },
         },
-        { kind: 'goto', target: ll('bourtangeKruitB', { label: 'De tweede deur' }), mode: 'foot', radius: 6, label: 'Ren naar de tweede deur: die begint te bezwijken', say: 'De tweede deur geeft mee. Rennen.' },
+        // kwaliteitsronde 0.70 (#1485): de deur bezwijkt echt als je treuzelt (36 m)
+        { kind: 'goto', target: ll('bourtangeKruitB', { label: 'De tweede deur' }), mode: 'foot', radius: 6, limit: 25, late: 'de tweede deur bezweek voordat je er was',
+          label: 'Ren naar de tweede deur: die begint te bezwijken', say: 'De tweede deur geeft mee. Rennen.' },
         {
           kind: 'hold', target: ll('bourtangeKruitB', { label: 'De tweede deur' }), mode: 'foot', radius: 7, time: 10, ticks: ['Nog een deur. Hou vol.'],
           fireworks: { every: [1.8, 3.2], hit: 1.9, cost: 3, hitText: 'Een colbert met een aktetas. Even liggen, dan terug in de deur.' },
