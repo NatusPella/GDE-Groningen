@@ -43,6 +43,7 @@ import { updateHostScene, hasHostScene } from './coopscene.js';
 import { loadMap } from './mapdata.js';
 import { loadTileWorld } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
+import { createRitWarm } from './ritwarm.js';
 import { flightTileOpts } from './flightview.js';
 import { createStreamBudget, noteStreamWorldPart } from './streambudget.js';
 import { streamPlanner } from './streamplanner.js';
@@ -1209,6 +1210,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   let menuDt = 0;
   const popStagger = createPopStagger(POP_SLOTS); // #efficiëntie: verkeer en voetgangers op verschillende frames
   const tileFollow = {};
+  const ritWarm = createRitWarm({ warmRoute: (pts) => world.map.warmRoute && world.map.warmRoute(pts, { token: 'storyrit' }), prewarmAt: prewarmStreamAt }); // ritwarm.js (#1052)
   // #937: the frame budget for the tile work (streambudget.js): low in the first
   // seconds after a jump or a new part of the world, and at high speed.
   const streamBudget = createStreamBudget();
@@ -1354,6 +1356,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     };
       // the open sea as water rows round the player (#233)
       if (tf && world.map.addWaterPatches) ensureSeaRows(world.map, hoofdspeler(world).x, hoofdspeler(world).y);
+      // de rit naar het verhaaldoel: tegels langs de lijn en de eerste gebouwen alvast (ritwarm.js, #1052 #1046)
+      if (!world.paused) ritWarm.tick(dt, world.storyGuide, hoofdspeler(world));
     }
     // The tile follower and the story systems are not audio (#473: this used
     // to be one section called "audio", and its 1945 ms peak was map

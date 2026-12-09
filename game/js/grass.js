@@ -554,6 +554,19 @@ function hedgeGeometry() {
 
 const grassFade = { value: new THREE.Vector2(25, 40) };
 const shrubFade = { value: new THREE.Vector2(45, 68) };
+// S9b (beeld 08 van de kwaliteitsronde: de volgcamera in een struik): een struik waar de lens in of vlak boven staat, krimpt weg. De
+// afstand is die van de lens tot de voet van de struik min zijn eigen maat (SHRUB_NEAR_SIZE x de schaal): onder NEAR.x is hij weg,
+// boven NEAR.y heel. Het gras krijgt een bereik onder nul (nooit weg). Dezelfde regel als shrubNearFade hieronder (de test rekent hem na).
+export const SHRUB_NEAR = [0.35, 0.95];
+export const SHRUB_NEAR_SIZE = 0.8;
+const grassNear = { value: new THREE.Vector2(-2, -1) };
+const shrubNear = { value: new THREE.Vector2(SHRUB_NEAR[0], SHRUB_NEAR[1]) };
+// 0 = weg, 1 = heel: d de afstand (m, in 3D) van de lens tot de voet van de struik, scale zijn schaal
+export function shrubNearFade(d, scale, near = SHRUB_NEAR) {
+  const x = d - scale * SHRUB_NEAR_SIZE;
+  const t = Math.max(0, Math.min(1, (x - near[0]) / (near[1] - near[0])));
+  return t * t * (3 - 2 * t);
+}
 const tuftUniforms = {
   uGTime: { value: 0 },
   uGWind: { value: 0.2 },
@@ -562,16 +575,16 @@ const tuftUniforms = {
   uGLeaf: { value: new THREE.Color(dsWereld(0x4d7236, 'groen')) },
 };
 
-function tuftMaterial(roughness, fade) {
+function tuftMaterial(roughness, fade, near = grassNear) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, tuftUniforms, WET_UNIFORMS, { uGFade: fade });
+    Object.assign(shader.uniforms, tuftUniforms, WET_UNIFORMS, { uGFade: fade, uGNear: near });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float aHead;
 attribute float aFlex;
 uniform float uGTime, uGWind;
-uniform vec2 uGWindDir, uGFade;
+uniform vec2 uGWindDir, uGFade, uGNear;
 uniform vec4 uGPush[4];
 uniform vec3 uGLeaf;`)
       .replace('#include <color_vertex>', 'vColor = color * mix(uGLeaf, instanceColor, aHead);')
@@ -593,6 +606,7 @@ for (int i = 0; i < 4; i++) {
   gw.y = mix(gw.y, gip.y + gh * 0.3, f);
 }
 float gf = 1.0 - smoothstep(uGFade.x, uGFade.y, distance(gip.xz, cameraPosition.xz));
+gf *= smoothstep(uGNear.x, uGNear.y, distance(gip, cameraPosition) - length(instanceMatrix[0].xyz) * 0.8); // shrubNearFade (SHRUB_NEAR_SIZE)
 gw.xyz = gip + (gw.xyz - gip) * gf;
 vec4 mvPosition = viewMatrix * gw;
 gl_Position = projectionMatrix * mvPosition;`);
@@ -866,7 +880,7 @@ export function initGrass(sc, mp, opts) {
   buildGrassChunks();
 
   const mat = tuftMaterial(0.82, grassFade);
-  const shrubMat = tuftMaterial(0.9, shrubFade);
+  const shrubMat = tuftMaterial(0.9, shrubFade, shrubNear);
   const geos = { grass: clumpGeometry(), flower: flowerGeometry(), shrub: shrubGeometry(), hedge: hedgeGeometry() };
   meshes = {};
   for (const t of TYPES) {

@@ -98,6 +98,19 @@ export function vehicleCamRig(v) {
 // De volgcamera draait mee met de koers van het voertuig. Een vliegtuig bocht rustiger in beeld (29-11, "het vliegtuig is te verwarrend"):
 // de camera volgt trager (3 per seconde, een auto 5) en blijft hooguit 0,45 rad (26 graden) achter op de koers, dus de kist blijft
 // bij een scherpe bocht in beeld zonder dat het beeld meekantelt. De camera rolt nooit mee; alleen de koers telt.
+// S9b (camerasprongen motor en heli, kwaliteitsronde 0.70): de volgcamera dempte zijn plek in wereldruimte (controls.js
+// chaseFollowLerp, 6 per seconde). Op een voertuig hing hij daardoor snelheid/6 achter (37 m/s: 6 m) en die achterstand veranderde met
+// elke beeldtijd mee: de camera sprong tot 6,5 m (motor) en 23 m (heli) t.o.v. het voertuig. Nu schuift hij eerst mee met het ankerpunt
+// (het oog boven het voertuig) en dempt de lerp daarna alleen nog de draai, de zoom en een botsing. Een ankerverplaatsing groter dan
+// maxM (een teleport, een snee) schuift niet mee: daar beslist de snap. Geeft [dx, dy, dz] of null.
+export const CARRY_MAX_M = 15;
+export function anchorCarry(prev, x, y, z, maxM = CARRY_MAX_M) {
+  if (!prev || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
+  const dx = x - prev.x, dy = y - prev.y, dz = z - prev.z;
+  if (!Number.isFinite(dx + dy + dz) || Math.hypot(dx, dy, dz) > maxM) return null;
+  return [dx, dy, dz];
+}
+
 export const PLANE_CAM_RATE = 3;
 export const PLANE_CAM_MAX_LAG = 0.45;
 export function followYawStep(delta, dt, v = null) {
