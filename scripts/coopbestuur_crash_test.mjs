@@ -87,6 +87,7 @@ t('een gast die naast zijn wagen staat en E geeft: geen crash (null.sinking), ge
   const v = sedan(); const w = mkWorld(v);
   B.bestuurGebruik(w, 1);
   w.coopRijders[1].proxy.inVehicle = null; // dezelfde stale toestand, nu via de E van de gast (coopnet.js gebruikGast)
+  w.time = (w.time || 0) + B.INSTAP_RUST + 0.1; // na de instaprust (F3b)
   assert.doesNotThrow(() => B.bestuurGebruik(w, 1), 'exitVehicle leest null.sinking'); // fout 2
   assert.equal(B.bestuurderVan(w, 1), null);
   assert.equal(w.coopFigures[1].coopBestuurt, false);
@@ -104,7 +105,7 @@ t('de gast stapt uit en staat naast de deur van zijn stoel (de this-binding van 
   const proxy = w.coopRijders[1].proxy;
   assert.equal(typeof proxy.stapNaastDeur, 'function', 'de proxy is geen Player: hij krijgt de methode van de haak');
   const f = w.coopFigures[1];
-  v.speed = 0;
+  v.speed = 0; w.time = (w.time || 0) + B.INSTAP_RUST + 0.1; // na de instaprust (F3b)
   assert.doesNotThrow(() => B.bestuurGebruik(w, 1), 'stapNaastDeur is not a function'); // fout 3
   const p = deurPlek(v);
   assert.ok(p.uit, 'een sedan heeft een bestuurdersdeur');

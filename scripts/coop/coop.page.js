@@ -2325,7 +2325,7 @@ const PHASES = {
     } else {
       const msgs = qaMsgs();
       await tot(3);
-      for (let i = 0; i < 14 && !w.coopBestuurder; i++) { if (B) await B.press('e', 150); else key('e', 'KeyE'); await sleep(900); }
+      for (let i = 0; i < 5 && !w.coopBestuurder; i++) { if (B) await B.press('e', 150); else key('e', 'KeyE'); for (let j = 0; j < 30 && !w.coopBestuurder; j++) await sleep(100); } // één E en dan wachten: instappen duurt even (de deur), een tweede E kwam aan als uitstappen (rijden7: de auto reed 2 m en de gast stond ernaast)
       log('eigenauto-gast-in', { bestuurder: !!w.coopBestuurder, inVoertuig: !!w.coopInVoertuig, meldingen: msgs.slice(-3) });
       await tot(20);
       const h0 = qaHost(), hp = h0 ? [h0.x, h0.y] : null, me = w.player, m0 = [me.x, me.y];

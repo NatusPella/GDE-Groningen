@@ -140,7 +140,10 @@ t('geen dubbele bestuurders: een tweede gast en dezelfde gast nog eens', () => {
 t('uitstappen met E alleen bij bijna stilstand; daarna is de stoel vrij', () => {
   B.zetBestuurHaken(haken()); meldingen.length = 0;
   const w = mkWorld(); const v = auto(5, 2, 1); w.vehicles = [v];
-  B.bestuurGebruik(w, 1); v.speed = 8;
+  B.bestuurGebruik(w, 1);
+  // een tweede E vlak na het instappen (dubbeltik, vertraging) zet hem er niet weer uit (F3b, rijden7)
+  assert.equal(B.bestuurGebruik(w, 1).gedaan, true); assert.equal(v.driver, 'player', 'net ingestapt: blijft zitten'); assert.equal(v.coopBestuurder, 1);
+  w.time = (w.time || 0) + B.INSTAP_RUST + 0.1; v.speed = 8;
   assert.equal(B.bestuurGebruik(w, 1).gedaan, true); assert.equal(v.driver, 'player', 'te snel: blijft zitten');
   assert.ok(meldingen.some(([s, m]) => s === 1 && /bijna stilstaat/.test(m)));
   v.speed = 0.5; B.bestuurGebruik(w, 1);
@@ -319,6 +322,7 @@ t('over het net: E bij een vrij voertuig zet de gast als bestuurder; de gast zie
   assert.equal(v.coopBestuurder, 1); assert.equal(s.hw.coopFigures[1].coopBestuurt, true);
   assert.equal(s.gw.coopInVoertuig, true); assert.equal(s.gw.coopBestuurder, true, 'de gast weet dat hij bestuurder is (Spatie is de handrem)');
   assert.ok(s.gw.messages.some((m) => /Je rijdt/.test(m)), 'melding bij de gast');
+  s.hw.time = (s.hw.time || 0) + B.INSTAP_RUST + 0.1; // na de instaprust (F3b)
   N.gastGebruik(s.gw); s.step(1);
   assert.equal(v.coopBestuurder, null); assert.equal(s.gw.coopBestuurder, false);
 });
