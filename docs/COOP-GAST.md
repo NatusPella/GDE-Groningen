@@ -990,3 +990,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Loon: een passagiersrol betaalt alleen wie aan boord is; de streekbus betaalt alleen wie J zei en aan boord is. Tests: `coop/bijbaan_test`, `coop/buscoop_test`.
 - Boerderij-HUD van de gast: werktuig en aanhanger komen uit de stand van het span, en de akkers van de host staan op de minikaart van de gast. Test: `hud_zones_s13_test`.
 - De Kadedienst is lokaal per speler.
+
+### Rit voorverwarmen en camera (S9b, #1487)
+
+- Het voorverwarmen van de route (`ritwarm.js`) is lokaal per speler, voor de eigen gids. De cameraverbeteringen en de verre laag zijn lokaal.
