@@ -411,7 +411,7 @@ export function updatePhoneFeed(dt, w) {
     while (notes.length > 6) {
       const i = notes.findIndex((q) => !q.story);
       const [n] = notes.splice(i >= 0 ? i : 0, 1);
-      remember(w, n.from ? `${n.from}: ${n.text}` : n.text);
+      remember(w, n.from ? `${n.from}: ${n.text}` : n.text, n.from || '', n.text); // de afzender blijft, anders staat het bericht onder Kiekdoar
     }
     // narrative.js: not over a cutscene or a story call, a beat apart, story texts after their "Bel Rikus"
     // 22-11: de volgende tekst loopt via de ene meldingenwachtrij (notifyqueue.js): een tegelijk, nooit tijdens laden of film
