@@ -57,8 +57,8 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
   for (const id of ids) assert.ok(S.samenStatus('bijbaan', id), 'bijbaan zonder status: ' + id);
   for (const id of Object.keys(BIJBAAN_REGELS)) assert.equal(S.samenStatus('bijbaan', id), 'werkt', id);
   // kwaliteitsronde 0.70: de buscoöp hangt aan de streekbus (sidejob_lijn.js roept coopbus.js aan), niet aan lijn 3; beide deels met een toelichting
-  assert.equal(S.samenStatus('bijbaan', 'bus'), 'deels');
-  assert.equal(S.samenStatus('bijbaan', 'lijn'), 'deels');
+  assert.equal(S.samenStatus('bijbaan', 'bus'), 'werkt'); // S4b (#1481): Meedoen? en loon voor wie J zei
+  assert.equal(S.samenStatus('bijbaan', 'lijn'), 'werkt');
   assert.match(lees('sidejob_lijn.js'), /busCoopStart/);
   assert.doesNotMatch(lees('sidejob_bus.js'), /busCoop/);
   for (const id of ['bus', 'lijn']) assert.ok(S.toelichtingVan('bijbaan', id), id + ': toelichting');
@@ -77,7 +77,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
     assert.ok(BIJBAAN_REGELS[id].hulp.length > 20, id + ': hulp');
   }
   assert.ok(S.samenKan().includes('de rondvaart') && S.samenKan().includes('de ontspannen rondvaart') && S.samenKan().includes('de veerdienst') && S.samenKan().includes('de rechtbank'));
-  for (const [id, st] of Object.entries(S.REGISTER.bijbaan)) if (st === 'werkt') assert.ok(id in BIJBAAN_REGELS || id === 'boerderij', 'werkt zonder coöp-regel: ' + id); // boerderij: samen via boerderijwereld.js (loonwerk per strook, S2 #1476), niet via coopbijbaan.js
+  for (const [id, st] of Object.entries(S.REGISTER.bijbaan)) if (st === 'werkt') assert.ok(id in BIJBAAN_REGELS, 'werkt zonder coöp-regel: ' + id);
 });
 
 t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de wedstrijden werken', () => {

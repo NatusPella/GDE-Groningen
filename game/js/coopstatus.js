@@ -70,19 +70,22 @@ const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt:
 // (lijn), niet aan stadsbus lijn 3 (bus). Beide zijn deels: meerijden en loon wel, geen uitnodiging, geen doel op de kaart van de gast
 // en een gast start ze niet zelf. Lijn 3 heeft geen rol voor de gast; de streekbus wel, als hij instapt voor het eerste vertrek.
 const BIJBAAN = {
-  taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: DEELS, lijn: DEELS,
+  taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: WERKT, lijn: WERKT, // S4b (#1481): Meedoen?, doel op de kaart en loon voor wie J zei; lijn 3 nog zonder eigen taak voor de gast (zie toelichting)
   // #683: drie herhaalbare banen met een helper-rol (passagier op de boot, tweede jurylid in de rechtbank).
   rondvaart: WERKT, veerdienst: WERKT, rechtbank: WERKT,
   // #683: de vijf banen uit het groeipad, elk met een eigen E-hulp (mede-optreder, tweede balie, handhaver, bemanning, helper).
   cabaret: WERKT, loket: WERKT, snackoverlast: WERKT, tjalke: WERKT, bietenoogst: WERKT,
   // het bijbanenpakket van 22-11: drie banen te voet met een E-hulp; de vismarktkoerier (fiets) doet ieder in het eigen spel
-  studentenfeest: WERKT, marktkraam: WERKT, toeristengids: WERKT, vismarktkoerier: NEE,
+  studentenfeest: WERKT, marktkraam: WERKT, toeristengids: WERKT, vismarktkoerier: WERKT, // S4b: een tweede koerier
   boerderij: WERKT, // loonwerk op de akker van wie het spel opende: per strook betaald, groepsbonus voor wie meewerkt (S2, #1476)
   // S4 (#1481): de zes ritten uit sidejob_bijbaan.js hebben één gedeelde E-hulp (bijbaanregels.js helperActie) en een eigen rol.
   balenrit: WERKT, melkrit: WERKT, schoolrit: WERKT, berging: WERKT, taxinacht: WERKT, fietssoep: WERKT,
   binnenvaart: WERKT, // #1376: De Drie Zusters; een gast is bemanning (dekhulp aan de kade, gids onder het varen)
   rondvaarttour: WERKT, // #819: de ontspannen tour is een passagiersrol; de fooi wordt gedeeld
-  boa: NEE, fietsdepot: NEE, verhuizing: NEE,
+  boa: NEE, fietsdepot: NEE,
+  // S4b (#1481): elk met een eigen rol voor een gast (tweede sjouwer, bijrijder die meelaadt, rondleider, uitkijk en bootsman, collega bij de bezoeker)
+  verhuizing: WERKT, suikerbieten: WERKT, museumbus: WERKT, zeeschipwad: WERKT, zeeschipeems: WERKT,
+  studiestaat: WERKT, vigilantia: WERKT, promotie: WERKT, kamerkoning: WERKT, wolkenhal: WERKT, helix: WERKT, niemeyer: WERKT, bernard: WERKT, energielabel: WERKT,
 };
 
 // Activiteiten (activities.js, LIST): coöp-wedstrijden (registreerWedstrijd) en de lokale activiteiten van een gast (GAST_ACTIVITEITEN)
@@ -127,8 +130,8 @@ export const TOELICHTING = {
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
-  'bijbaan/bus': 'Meerijden in de bus mag en levert het loon op; een eigen taak heeft een gast hier niet.',
-  'bijbaan/lijn': 'Stap in voordat de bus vertrekt: dan doe je mee, als hulpje met de deuren en de kaartjes.',
+  'bijbaan/bus': 'Wie het spel opende start de dienst; een gast krijgt Meedoen? en rijdt mee voor het loon, zonder eigen taak.',
+  'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;
