@@ -171,7 +171,7 @@ export function planTreinDienst(world) {
       if (eigen) { t.stolen = true; if (!trains.includes(t)) trains.push(t); continue; }
       if (t.stolen) { t.stolen = false; t.rit = null; t.gastVolgt = false; t.v = 0; }   // terug in de dienst: de volgende frame krijgt hij een rit of verdwijnt hij
       if (t.gastVolgt) continue;   // een gast: de host stuurt deze trein (overgenomen)
-      if (!t.rit || !perId.has(t.rit.leg.id)) { t.rit = null; if (trains.includes(t)) trains = trains.filter((q) => q !== t); }
+      if (!t.rit || !perId.has(t.rit.leg.id)) { t.rit = null; t.vorigeRit = null; if (trains.includes(t)) trains = trains.filter((q) => q !== t); }
     }
   }
   const bezet = new Set();
@@ -190,7 +190,9 @@ export function planTreinDienst(world) {
     t.rit = a;
     if (t.stolen || (t.gastVolgt && Number.isFinite(t.gastDoel))) continue;   // overgenomen of door de host gestuurd: de plek komt niet uit de klok
     const st = a.stand;
-    t.vorigeState = t.state;
+    // de vorige stand telt alleen voor dezelfde rit: een pooltrein die van een andere rit komt (die stond ergens stil) vertrekt niet (#1467)
+    t.vorigeState = t.vorigeRit === a.leg.id ? t.state : null;
+    t.vorigeRit = a.leg.id;
     t.c = st.s; t.v = st.v; t.dir = st.dir; t.state = st.staat; t.target = st.doel; t.timer = st.rest; t.gastWeg = false;
   }
   return true;
@@ -508,6 +510,18 @@ function audio(world, ev) {
   if (q.length < 64) q.push(ev);
 }
 
+// De claxon bij vertrek (#1467): één keer per vertrek van een halte. `sleutel` noemt dat vertrek (rit en halte, of ambient trein, halte en
+// rondje); springt de klok heen en weer (een gast die zijn klok bijstelt, een cheat, de fotomodus, een testharnas dat de klok vastzet), dan
+// wisselt de stand dwell/run elk beeld, maar dezelfde sleutel blaast niet opnieuw. De plek komt van het spoor (t.c), niet van t.cars:
+// die staan pas na placeCars goed, en een net toegewezen trein stond daar nog op (0, 0).
+function hoorn(world, t, sleutel) {
+  if (t.hoornSleutel === sleutel) return false;
+  t.hoornSleutel = sleutel;
+  const [x, y] = routePoint(t.route, t.c);
+  audio(world, { kind: 'train_horn', x, y });
+  return true;
+}
+
 const DWELL_TERMINUS = 35;
 
 function dwellAt(route, idx) {
@@ -534,7 +548,8 @@ function stepTrain(t, dt, world) {
       t.state = 'run';
       t.target += t.dir;
       if (!from.offmap) {
-        audio(world, { kind: 'train_horn', x: t.cars[0].x, y: t.cars[0].y });
+        t.vertrekken = (t.vertrekken || 0) + 1;
+        hoorn(world, t, `v${t.vertrekken}`);
         const dest = stops[t.dir > 0 ? stops.length - 1 : 0].name;
         if (nearPlayer(world, t, 90)) world.addMessage(`${cfg.label} naar ${dest} vertrekt`, 3.5);
       }
@@ -614,8 +629,7 @@ function stapAmbient(dt, world) {
       t.vorigeState = st.state;
       gezet.add(t);
       const stops = route.stops;
-      if (was === 'dwell' && st.state === 'run' && !stops[st.target - st.dir].offmap) {
-        audio(world, { kind: 'train_horn', x: t.cars[0].x, y: t.cars[0].y });
+      if (was === 'dwell' && st.state === 'run' && !stops[st.target - st.dir].offmap && hoorn(world, t, `a${st.target - st.dir}:${st.dir}:${Math.floor((R + tr.fase) / plan.secties[tr.sectie].periode)}`)) {
         if (nearPlayer(world, t, 90)) world.addMessage(`${t.cfg.label} naar ${stops[st.dir > 0 ? stops.length - 1 : 0].name} vertrekt`, 3.5);
       } else if (was === 'run' && st.state === 'dwell' && nearPlayer(world, t, 90)) {
         world.addMessage(`${t.cfg.label} is aangekomen in ${stops[st.target].name}`, 3);
@@ -632,14 +646,16 @@ function stapRooster(t, world) {
   const was = t.vorigeState;
   t.vorigeState = t.state;
   if (was === 'dwell' && t.state === 'run' && t.v < 3) {
-    const from = stops[t.rit.stand.halte];
-    if (from && !from.offmap) {
-      audio(world, { kind: 'train_horn', x: t.cars[0].x, y: t.cars[0].y });
+    // de halte waar hij net stond (vorig beeld): na de laatste halte rijdt hij verder met dezelfde halte-index, dus niet halte - 1
+    const j = t.dwellHalte;
+    const from = t.rit.leg.halten[j];
+    if (from && !from.offmap && hoorn(world, t, `r${t.rit.leg.id}:${j}`)) {
       if (nearPlayer(world, t, 90)) world.addMessage(`${t.cfg.label} naar ${t.rit.leg.bestemming} vertrekt`, 3.5);
     }
   } else if (was === 'run' && t.state === 'dwell' && nearPlayer(world, t, 90) && !stops[t.target].offmap) {
     world.addMessage(`${t.cfg.label} is aangekomen in ${stops[t.target].name}`, 3);
   }
+  t.dwellHalte = t.state === 'dwell' ? t.rit.stand.halte : -1;
   if (t.state === 'run') clack(t, t.v / 60, world);
 }
 
