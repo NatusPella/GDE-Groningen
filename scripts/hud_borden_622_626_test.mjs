@@ -36,8 +36,10 @@ t('#622: de school heeft één identiteit in UI en wereld, zonder blauw bordje',
   const hulpBlok = vs.slice(vs.indexOf('const hulp = les.kist'), vs.indexOf('board.set({ row: rij.join', vs.indexOf('const hulp = les.kist')));
   const vlieg = hulpBlok.slice(0, hulpBlok.indexOf('    : `'));
   const heli = hulpBlok.slice(hulpBlok.indexOf('    : `'));
-  assert.ok(keys(vlieg) <= 6 && keys(heli) <= 6, 'hooguit de toetsen van deze les');
-  assert.ok(!/key\('CTRL'\)|key\('SHIFT'\)|key\('K'\)|key\('G'\)/.test(hulpBlok), 'geen niet-gebruikte toetsen meer in de hulp');
+  // W/S, A/D, Spatie, Ctrl (neus omlaag of dalen, zie controls.js) en Backspace: de zeven toetsen die de les echt gebruikt.
+  assert.ok(keys(vlieg) <= 7 && keys(heli) <= 7, 'hooguit de toetsen van deze les');
+  assert.ok(/key\('CTRL'\)/.test(vlieg) && /key\('CTRL'\)/.test(heli), 'Ctrl (omlaag) staat in de hulp van beide toestellen');
+  assert.ok(!/key\('SHIFT'\)|key\('K'\)|key\('G'\)/.test(hulpBlok), 'geen niet-gebruikte toetsen meer in de hulp');
 });
 
 // ---------------------------------------------------------------- #623 vluchtdienst
