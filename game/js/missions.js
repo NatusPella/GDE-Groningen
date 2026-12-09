@@ -1,4 +1,5 @@
 import { SMS_SAY } from './smsvoice.js';
+import { missionStartWaits } from './loadlogic.js'; // S9: de startpoort
 import { pubStaticKey } from './pubstatic.js';
 import { dijkPrijs } from './ringrace.js';
 import { assistTime } from './assistlive.js';
@@ -596,6 +597,8 @@ const hooks = {
   gated: () => {},
   // false while the story still has to hand the controls to the other character
   canStart: () => true,
+  // S9: wat er rond de speler nog mist (grond, wegen, gebouwen binnen 150 m; main.js geeft readyCounts(world).near)
+  areaNear: () => 0,
 };
 
 export function setMissionHooks(h) {
@@ -2013,7 +2016,7 @@ function updateMissionKern(dt, world) {
     const d = dist(p.x, p.y, def.start.x, def.start.y);
     // 24-11 (spelbot, M05): wie zonder fiets bij de start kwam en daar op zijn eigen fiets stapte, moest eerst 8 m weg en terug; nu zet een
     // andere rit of een vervulde eis de start opnieuw op scherp (de melding herhaalt dan niet: die heeft zijn eigen pauze van 3 s)
-    if (d > R + 2) { chainState().armed = true; chainState().waitFor = null; chainState().waitRepeat = null; }
+    if (d > R + 2) { chainState().armed = true; chainState().waitFor = null; chainState().waitRepeat = null; chainState().areaWait = null; }
     else if (!chainState().armed && d < R && chainState().waitFor && startWaitChanged(world, def, chainState().waitFor)) { chainState().armed = true; chainState().waitRepeat = null; }
     // 1-12 (M05): wie op een scooter of te voet bij de start blijft staan, hoorde de regel over de fiets maar één keer en stond daarna stil zonder uitleg;
     // nu herhaalt hij zich na 20 s, hooguit drie keer (alleen bij het verkeerde voertuig: de eis heeft zijn eigen bericht en telefoontje)
@@ -2034,7 +2037,15 @@ function updateMissionKern(dt, world) {
         if (slot.houder === 'bijbaan') world.addMessage('Eerst je bijbaantje afmaken of stoppen ({ESC} > Spel)', 3);
       } else if (!checkRequirement(world, def, true)) { chainState().armed = false; chainState().waitFor = startWaitKey(world, def); }
       else if (!checkRide(world, def)) { chainState().armed = false; chainState().waitFor = startWaitKey(world, def); }
-      else if (hooks.canStart(world, chainState().index)) startMission(world, def);
+      else if (hooks.canStart(world, chainState().index)) {
+        // S9 (startpoort): niet beginnen op een wereld die rond de start nog bouwt; hooguit MISSION_GATE_MAX_S wachten (loadlogic.js)
+        let near = 0;
+        try { near = hooks.areaNear(world) || 0; } catch (e) { near = 0; }
+        const aw = chainState().areaWait;
+        if (missionStartWaits({ near, waitedS: aw ? world.time - aw.at : 0 })) {
+          if (!aw) { chainState().areaWait = { at: world.time }; world.addMessage('De omgeving wordt nog geladen. Even wachten…', 3, { key: 'missie-laden-wacht' }); }
+        } else { chainState().areaWait = null; startMission(world, def); }
+      }
     }
     syncPub(world);
     return;

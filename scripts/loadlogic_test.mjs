@@ -1,5 +1,5 @@
 // Pure logic of the load screens (game/js/loadlogic.js):  node scripts/loadlogic_test.mjs
-import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, LOAD_STEPS, loadStepAt, warmPlan, MAX_HARD_S, warmGate, START_WARM_SOFT_MS, START_WARM_HARD_MS } from '../game/js/loadlogic.js';
+import { loadKind, stepProgress, startProgress, pickTips, buildLines, tipText, barsFor, BAR_PHASES, TIP_MAX_CHARS, MAX_S, SNEL_M, loadPending, LOAD_STEPS, loadStepAt, warmPlan, MAX_HARD_S, warmGate, START_WARM_SOFT_MS, START_WARM_HARD_MS, missionStartWaits, MISSION_GATE_MAX_S } from '../game/js/loadlogic.js';
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
 
@@ -217,6 +217,16 @@ ok(LOAD_STEPS.every((s, i) => s.label.length > 8 && (i === 0 || s.from > LOAD_ST
   ok(/rc\.data \+ rc\.colliders/.test(main) && /warmGate\(/.test(main) && !/START_WARM_MS\)/.test(main), 'de opwarmfase telt tegels en de kaartwachtrij mee en gebruikt warmGate');
   const ls = fs.readFileSync(new URL('../game/js/loadscreen.js', import.meta.url), 'utf8');
   ok(/rc\.data \+/.test(ls) && /kind, near\)/.test(ls), 'het sprong-laadscherm telt de tegels mee en geeft de buurt door');
+}
+// S9: de startpoort van een missie wacht op de buurt, hooguit MISSION_GATE_MAX_S
+{
+  ok(missionStartWaits({ near: 3, waitedS: 0 }) && missionStartWaits({ near: 3, waitedS: MISSION_GATE_MAX_S - 0.1 }), "missende buurt: wachten");
+  ok(!missionStartWaits({ near: 0, waitedS: 0 }) && !missionStartWaits({}), "buurt staat: meteen starten");
+  ok(!missionStartWaits({ near: 3, waitedS: MISSION_GATE_MAX_S }) && !missionStartWaits({ near: 3, waitedS: NaN }) && !missionStartWaits({ near: NaN, waitedS: 1 }), "na de grens of met kapotte getallen: toch starten");
+  const ms = fs.readFileSync(new URL("../game/js/missions.js", import.meta.url), "utf8");
+  ok(/missionStartWaits\(\{ near, waitedS/.test(ms) && /areaNear: \(\) => 0/.test(ms) && /areaWait = null; startMission\(world, def\)/.test(ms), 'missions.js: de ringstart gaat door de startpoort');
+  const mn = fs.readFileSync(new URL("../game/js/main.js", import.meta.url), "utf8");
+  ok(/setMissionHooks\(\{ areaNear: \(w\) => readyCounts\(w\)\.near/.test(mn), 'main.js geeft de buurt-teller door');
 }
 console.log(`${n - fails}/${n} loadlogic`);
 process.exit(fails ? 1 : 0);

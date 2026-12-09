@@ -75,6 +75,15 @@ export function warmGate({ elapsedMs, calm, calmNeeded, near = 0, soft = START_W
   return null;
 }
 
+// De startpoort van een missie (missions.js, S9): een missie begint niet terwijl de grond, de wegen en de gebouwen binnen NEAR_R nog missen
+// (M06, M13, M14 begonnen op een kale vlakte en de rekwisieten ploften erin). Hooguit MISSION_GATE_MAX_S wachten; daarna start hij toch.
+export const MISSION_GATE_MAX_S = 20;
+export function missionStartWaits({ near = 0, waitedS = 0, max = MISSION_GATE_MAX_S } = {}) {
+  const n = Number.isFinite(near) && near > 0 ? near : 0;
+  if (!n) return false;
+  return Number.isFinite(waitedS) && waitedS < max;
+}
+
 // Exactly one progress bar is visible per phase: the boot screen's during the
 // boot, the load screen's afterwards (the boot bar is hidden once it opens).
 export const BAR_PHASES = ['boot', 'save', 'travel', 'snel'];

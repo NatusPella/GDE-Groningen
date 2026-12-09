@@ -85,7 +85,7 @@ import { updatePolice } from './police.js';
 import { updateTrafficLaw } from './trafficlaw.js';
 import { updateOffences } from './offences.js';
 import { updateMotorPolice } from './motorpolice.js';
-import { initMissions, updateMissions } from './missions.js';
+import { initMissions, updateMissions, setMissionHooks } from './missions.js';
 import { initStory, updateStory, currentStep, storyBridgeView, storyGateProgress } from './story.js';
 import { updateStoryBridge } from './storybridgerun.js';
 import { updateCareerDebuts } from './careerdebutrun.js';
@@ -980,6 +980,7 @@ async function boot() {
   manageBoatPopulation(world, { target: boatTarget() });
   world.pedestrians = spawnPedestriansNear(map, player.x, player.y, PED_TARGET, Math.random);
   initMissions(world);
+  setMissionHooks({ areaNear: (w) => readyCounts(w).near || 0 }); // S9: de startpoort van een missie wacht op de buurt
   initGarages(world);
   initParkeergarages(world);
   initHoreca(world);
