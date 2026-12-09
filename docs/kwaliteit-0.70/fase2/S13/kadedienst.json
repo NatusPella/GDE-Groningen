@@ -1,0 +1,44 @@
+{
+ "plek": {
+  "naam": "Watersportvereniging De Kolk",
+  "x": 586,
+  "y": 219
+ },
+ "dienstboot": true,
+ "vaarnet": {
+  "geladen": true,
+  "afstand": 4,
+  "open": true,
+  "klasse": 4,
+  "bootKlasse": 3
+ },
+ "inBoot": true,
+ "waterNaInstap": null,
+ "meldingenInBoot": [
+  "Geen vaarroute gevonden"
+ ],
+ "meldingenNaG": [
+  "Geen vaarroute gevonden"
+ ],
+ "missieActief": false,
+ "dienst": true,
+ "dienstDoel": {
+  "x": 464,
+  "y": -25,
+  "naam": "Kade bij de brug"
+ },
+ "route": {
+  "soort": "job",
+  "naam": "Kade bij de brug",
+  "punten": 6,
+  "geenRoute": false
+ },
+ "snelheid": 0,
+ "hud": "\n<p style=\"margin:2em;font:18px sans-serif\">GDE Groningen heeft JavaScript nodig. Zet JavaScript aan in je browser en laad de pagina opnieuw.</p>\n\nKiezelweek13:",
+ "uitMetE": true,
+ "meldingenNaE": [
+  "Geen vaarroute gevonden",
+  "Dienst gestopt"
+ ],
+ "dienstNaE": false
+}
