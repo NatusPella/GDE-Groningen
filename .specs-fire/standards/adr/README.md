@@ -108,3 +108,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0057](0057-geweld-en-bloed-buiten-pvp.md) | Geweld en bloed buiten PvP, achter een schakelaar | besloten |
 | [0058](0058-nieuwe-versie-melden.md) | Nieuwe versie melden: één leesopvraag naar update/latest.json op GitHub, met uitzetter | besloten |
 | [0059](0059-anonieme-apptelling.md) | Anonieme apptelling (GoatCounter-pixel per start) voor de gedownloade app, uit te zetten | besloten |
+| [0060](0060-brandstof-alleen-waar-het-spel-draagt.md) | Brandstof alleen voor ballon, trekker en vrachtwagen; auto's en de rest tanken nooit | besloten |
