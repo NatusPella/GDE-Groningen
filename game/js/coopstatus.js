@@ -122,7 +122,7 @@ export const REGISTER = {
 export const TOELICHTING = {
   'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
-  'activiteit/vaardienst': 'De rondvaart langs de kades is voor wie het spel opende; als passagier meevaren mag.',
+  'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
   'bijbaan/bus': 'Meerijden in de bus mag en levert het loon op; een eigen taak heeft een gast hier niet.',
   'bijbaan/lijn': 'Stap in voordat de bus vertrekt: dan doe je mee, als hulpje met de deuren en de kaartjes.',
