@@ -39,13 +39,17 @@ export const PLACES = {
   // waardoor er geen trein in de buurt was en de rit zichzelf afspeelde).
   veendamPerron: [53.10501, 6.88635],   // the Veendam stop; the ride goes on along the line to the next platform
   veendamPerronStart: [53.10503, 6.88631],
-  bourtangeWalB: [53.00691, 7.19064], // #955: op de oever aan de kant van de westwal (49 m, 76 m lopen); het oude punt lag 790 m lopen om, over de gracht
-  bourtangeKruitB: [53.0074, 7.19305],
-  bourtangeKruitC: [53.0070, 7.1934],
-  bourtangeWal: [53.00669, 7.1900],
-  bourtangeGracht: [53.0083, 7.19285],
-  bourtangeKruit: [53.00711, 7.1928],
-  bourtangePoort: [53.005, 7.19065],
+  // F3c (#1485): gemeten op de tegels MET de vaarnet-waterstukken die het spel erbij legt (vaarload.js): de westwal, de tweede en de
+  // derde deur lagen in de binnengracht en de noordwal op de rand van een brug (de spelbot liep vast, een speler stond in het water).
+  // Nu op droge grond binnen de vesting, met de hele stapcirkel beloopbaar en te voet bereikbaar vanaf het Marktplein
+  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
+  bourtangeWalB: [53.007075, 7.191028], // de noordwal: het noordwestelijke bolwerk, 74 m lopen van de westwal
+  bourtangeKruitB: [53.006798, 7.193051], // de tweede deur, 39 m lopen van de eerste
+  bourtangeKruitC: [53.006824, 7.193372], // de derde deur, aan de oostwal
+  bourtangeWal: [53.006402, 7.191], // de westwal: het zuidwestelijke bolwerk binnen de gracht
+  bourtangeGracht: [53.008243, 7.19291], // de ravelijn ten noorden van de Batterijenstraat (7 m van het oude punt: de stapcirkel blijft op de oever)
+  bourtangeKruit: [53.007076, 7.192757], // de eerste deur van de kruitkelder
+  bourtangePoort: [53.004995, 7.190689], // F3c: 3 m naar het land: de stapcirkel van het bakkie viel deels in de gracht
   zuidhornOverweg: [53.2486, 6.4087],
   tinusSchuur: [53.2506, 6.4110],   // the barn on the north edge of Zuidhorn (the same spot as SCHUUR in missions_akte5.js)
 };
@@ -206,7 +210,7 @@ export function buildAkte4Defs() {
           fireworks: { every: [2.5, 4.5], hit: 1.9, cost: 2, hitText: 'Een kartonnen kogel met confetti. Even liggen, dan weer de wal op.' },
           label: 'Verdedig de westwal tegen het beleg', say: 'Blijf op de wal staan. De kartonnen kogels zijn confetti, maar ze duwen je wel om.',
         },
-        // kwaliteitsronde 0.70 (#1485): een eigen klok, zoals de bruggen van M17 (76 m lopen: ruim op tijd, maar niet treuzelen)
+        // kwaliteitsronde 0.70 (#1485): een eigen klok, zoals de bruggen van M17 (74 m lopen, F3c: ruim op tijd, maar niet treuzelen; de klok volgt de moeilijkheid, missions.js stageLimit)
         { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 40, late: 'het bisschopsleger stond eerder op de noordwal',
           label: 'Ren naar de noordwal: daar breekt Berends bisschopsleger door', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal, voor het volgende schot.' },
         {
@@ -244,7 +248,7 @@ export function buildAkte4Defs() {
           label: 'Houd de eerste deur van de kruitkelder tegen Jelles mannen', say: 'Houd de deur van de kruitkelder met de kartonnen kanonnen. Jelles mannen komen in colberts.',
           talk: { ids: ['M20.4'], delay: 1.5 },
         },
-        // kwaliteitsronde 0.70 (#1485): de deur bezwijkt echt als je treuzelt (36 m)
+        // kwaliteitsronde 0.70 (#1485): de deur bezwijkt echt als je treuzelt (39 m lopen, F3c)
         { kind: 'goto', target: ll('bourtangeKruitB', { label: 'De tweede deur' }), mode: 'foot', radius: 6, limit: 25, late: 'de tweede deur bezweek voordat je er was',
           label: 'Ren naar de tweede deur: die begint te bezwijken', say: 'De tweede deur geeft mee. Rennen.' },
         {
