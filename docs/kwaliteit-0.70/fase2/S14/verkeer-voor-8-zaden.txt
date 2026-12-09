@@ -1,0 +1,11 @@
+zaad 101: in gebouw 0, schaaf 15, water 0, naast weg 8, vast 0, blijvende overlap 0
+zaad 102: in gebouw 0, schaaf 23, water 0, naast weg 8, vast 0, blijvende overlap 0
+zaad 103: in gebouw 0, schaaf 24, water 0, naast weg 9, vast 0, blijvende overlap 0
+zaad 104: in gebouw 0, schaaf 14, water 0, naast weg 6, vast 0, blijvende overlap 0
+zaad 105: in gebouw 0, schaaf 21, water 0, naast weg 8, vast 0, blijvende overlap 0
+zaad 106: in gebouw 0, schaaf 24, water 0, naast weg 6, vast 0, blijvende overlap 0
+zaad 107: in gebouw 0, schaaf 22, water 0, naast weg 4, vast 0, blijvende overlap 0
+zaad 108: in gebouw 0, schaaf 18, water 0, naast weg 7, vast 0, blijvende overlap 0
+TOTAAL over 8 zaden: in gebouw 0, schaaf 161, water 0, naast weg 56, vast 0, blijvende overlap 0
+GEMIDDELD per zaad: in gebouw 0.00, schaaf 20.13, water 0.00, naast weg 7.00, vast 0.00, blijvende overlap 0.00
+

@@ -665,7 +665,7 @@ function busLaneUser(v) {
   return !!(v.isBus || v.isTaxi || v.isAmbulance || v.isPolice || v.sirenOn);
 }
 
-function lanePoint(map, road, i, dir, v, out = null) {
+export function lanePoint(map, road, i, dir, v, out = null) {
   const half = roadHalfWidths(map, road)[i];
   let lane = laneOffset(road, v, half, dir);
   const small = v.isBike || v.isScooter;
@@ -683,6 +683,9 @@ function lanePoint(map, road, i, dir, v, out = null) {
   else if (v.laneMode === 'left' && !small && half >= 4.5) lane = road.oneway ? -Math.max(0.3, Math.min(1.8, half - v.halfWid - 1.4)) : Math.min(lane, Math.max(v.halfWid + 0.25, half * 0.28));
   else if (v.laneMode === 'squeeze' && !road.oneway) lane = Math.max(lane, half - v.halfWid + 0.4);
   else if (v.laneMode === 'pass') lane = road.oneway || half < 3.5 ? -Math.max(0.5, half - v.halfWid + 0.6) : -half / 2;
+  // S14 (#1049): ook uitwijken (squeeze, pass, yield) blijft binnen de gevelruimte van de weg (roadfit.js fitLane): op een smalle dienstweg
+  // langs een huis (Wildeplaats) zette 'squeeze' de auto 1,5 m opzij, tegen de gevel; nu schuift hij hooguit tot de gevel plus speling
+  if (v.laneMode && !small) lane = lane < 0 ? -fitLane(road, -lane, v.halfWid) : fitLane(road, lane, v.halfWid);
   const p = road.pts[i], nrm = roadNormals(road)[i];
   const x = p[0] + nrm[0] * lane * dir, y = p[1] + nrm[1] * lane * dir;
   // out: hergebruik een bestaand [x, y] (de verkeers-AI, #652); anders zoals voorheen
@@ -943,13 +946,29 @@ export function manageTrafficPopulation(world, opts = {}) {
     if (!monumentTrafficAllowed('cars', mid[0], mid[1])) continue; // geen auto in een monumentgebied (heritagearea.js)
     const v = spawnVehicleOnRoad(map, road, false, Math.random, false, false, null, false, pick.model);
     const d = Math.hypot(v.x - player.x, v.y - player.y);
-    if (d < spawnMin || d > spawnMax || !spawnSpotFree(vehicles, v) || inPrivateGarage(map, v.x, v.y, 2) || spawnWouldPop(world, v) || !monumentTrafficAllowed('cars', v.x, v.y)) continue;
+    if (d < spawnMin || d > spawnMax || !spawnSpotFree(vehicles, v) || inPrivateGarage(map, v.x, v.y, 2) || spawnWouldPop(world, v) || !monumentTrafficAllowed('cars', v.x, v.y) || spawnInBend(v)) continue;
     applyFleetFlags(v, pick.kind);
     tuneTrafficCar(world, v, pick.kind, mid[0], mid[1], tunedBudget); // soms een gepimpte auto, nooit veel (tuningworld.js, epic Autotuning #1155)
     if (pick.kind in have) have[pick.kind]++;
     vehicles.push(v);
     count++; spawned++;
   }
+}
+
+// S14 (#1049): geen auto laten verschijnen vlak bij een scherpe knik in de weg. Hij staat dan in de richting van het oude stuk midden in de
+// bocht, kan de boog niet meer rijden en zwaaide met de voorhoek tegen de gevel (de knikken van de Stalstraat: elk schaafje daar was een auto
+// van hooguit drie seconden oud).
+const SPAWN_BEND_RAD = 0.6, SPAWN_BEND_M = 8;
+export function spawnInBend(v) {
+  const P = v.road && v.road.pts;
+  if (!P) return false;
+  const reach = SPAWN_BEND_M + (v.halfLen || 2.5);
+  for (let i = 1; i < P.length - 1; i++) {
+    if (Math.hypot(P[i][0] - v.x, P[i][1] - v.y) > reach) continue;
+    const a1 = Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]), a2 = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]);
+    if (Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))) > SPAWN_BEND_RAD) return true;
+  }
+  return false;
 }
 
 // Same idea as manageTrafficPopulation but for cyclists - fietsers are the

@@ -13,7 +13,9 @@ import { Vehicle } from './vehicle.js';
 import { carModel, applyFleetFlags, MIDIBUS_MODEL } from './trafficfleet.js';
 import { cineDrive } from './cinedrive.js';
 import { taxiBedrag, perronPlek } from './ritcabine.js';
-import { planDriveRoute, insideBuilding } from './routing.js';
+import { planDriveRoute } from './routing.js';
+// een poort onder een pand is voor de rit open, een dichte gevel niet (buildinghit.js solidForCar, #1020)
+import { solidForCar } from './buildinghit.js';
 import { ritRoute } from './ridepath.js';
 import { getRoutes as getSpoorRoutes, addMissionTrain, removeMissionTrain, placeTrain, clearTrackFor } from './railway.js';
 import { pushAudioEvent } from './pedgeom.js';
@@ -80,12 +82,12 @@ function bouwTaxi(world, optie, dest) {
   const pts = schoon(r && !r.noRoute ? r.pts : null);
   if (!P.ritKanEcht('taxi', { pad: pts })) return null;
   // het pad volgt de weg en snijdt geen gebouw; de taxi start en stopt aan de straatkant (ridepath.js, #882)
-  const rr = ritRoute(pts, { start: { x: p.x, y: p.y }, doel: dest, binnen: (x, y) => insideBuilding(world.map, x, y) });
+  const rr = ritRoute(pts, { start: { x: p.x, y: p.y }, doel: dest, binnen: (x, y) => solidForCar(world.map, x, y) });
   const pad = rr.pad;
   if (rr.schendingen > 0) console.warn(`reisrit3d: ${rr.schendingen} punten van het ritpad liggen in een gebouw (data)`);
   const plan = P.ritTijdplan(pad.len, { mode: 'taxi', etaS: optie.etaS });
   // de baan schuift naar het midden van de weg als een hoek van de taxi in een gevel zou staan, zacht (1,5 m/s) zodat er geen schok in zit
-  const binnenPand = (x, y) => insideBuilding(world.map, x, y);
+  const binnenPand = (x, y) => solidForCar(world.map, x, y);
   let baanNu = null, baanT = 0;
   const baan = (s, t = null) => {
     const q = pad.at(s), doel = P.baanAfstand(binnenPand, q, 4.6, 1.8);
@@ -163,11 +165,11 @@ function bouwBus(world, optie) {
   for (const l of optie.legs || []) if (l && l.kind === 'bus') for (const p of l.pts || []) ruw.push(p);
   const pts = schoon(ruw);
   if (!P.ritKanEcht('bus', { pad: pts })) return null;
-  const rr = ritRoute(pts, { binnen: (x, y) => insideBuilding(world.map, x, y) });
+  const rr = ritRoute(pts, { binnen: (x, y) => solidForCar(world.map, x, y) });
   const pad = rr.pad;
   const som = (optie.legs || []).filter((l) => l && l.kind === 'bus').reduce((n, l) => n + (l.length || 0), 0) || pad.len;
   const plan = P.metHaltes(P.ritTijdplan(pad.len, { mode: 'bus', etaS: optie.etaS }), P.haltesVanLegs(optie.legs, 'bus', pad.len / som));
-  const binnenPand = (x, y) => insideBuilding(world.map, x, y);
+  const binnenPand = (x, y) => solidForCar(world.map, x, y);
   let baanNu = null, baanT = 0;
   const baan = (s, t = null) => {
     const q = pad.at(s), doel = Math.min(1.6, P.baanAfstand(binnenPand, q, MIDIBUS_MODEL.len, MIDIBUS_MODEL.wid, [1.6, 1.0, 0.5, 0]));

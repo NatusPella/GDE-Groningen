@@ -224,7 +224,10 @@ function isJunction(map, road, i) {
   return !!node && node.length > 1;
 }
 
-export function canUseRoad(v, r, map = fitMap) {
+const LONG_VEHICLE_M = 5.5;
+const NARROW_SERVICE_M = 5;
+// depth: hoe ver de toets van een doodlopend einde verder kijkt (zie onward); 0 slaat die toets over
+export function canUseRoad(v, r, map = fitMap, depth = 4) {
   if (r.cat === 'foot') return false;
   if (isRoadClosed(r)) return false; // dichtgezet (roadclosures.js, #1049): ook voor fietsen en scooters
   const small = v.isBike || v.isScooter;
@@ -235,21 +238,29 @@ export function canUseRoad(v, r, map = fitMap) {
   if (small) return true;
   // #1047: een straat waar de gevel op minder dan een halve autobreedte van de hartlijn staat (of die door open water loopt) is niets voor een auto
   if (r.width < v.model.wid + 1.1 || !roadFitsBody(map, r, v.model.wid)) return false;
-  // een doodlopend einde aan open water (de sloot achter het landpad): daar keren is erin rijden
+  // S14 (#1049): een lang voertuig (vrachtwagen, tankwagen; de bus heeft zijn eigen net) niet over de smalle dienstwegen achter de winkels en
+  // tussen de parkeervakken: daar haalt hij elke bocht en elke keerbeweging met de achterkant over de stoep of langs de gevel (Oostwijk)
+  if (!v.isBus && (v.model.len || 0) > LONG_VEHICLE_M && r.type === 'service' && (r.width || 0) < NARROW_SERVICE_M) return false;
   const f = r._fit;
-  if (f && f.endWet && map && (r.width || 0) <= 7.5) {
-    // (isJunction telt een weguiteinde zelf altijd mee; hier gaat het om aansluitende wegen: meer dan een weg op het hoekpunt)
-    if ((f.endWet & 1) && !(roadNode(map, r, 0) || []).some((e) => e.road !== r)) return false;
-    if ((f.endWet & 2) && !(roadNode(map, r, r.pts.length - 1) || []).some((e) => e.road !== r)) return false;
+  if (depth <= 0 || !map) return true;
+  // Loopt de weg aan dit uiteinde verder? Alleen een aansluitende weg waar DIT voertuig op mag telt: een fietspad, een dichtgezette weg,
+  // een garage-inrit of een tweede doodlopend stuk is voor de auto ook een eind (S14, #1049: het Martinikerkhof liep in twee stukken dood
+  // tegen het voetgangersgebied; het eerste stuk telde het tweede als aansluiting, de auto reed erin en keerde tegen de gevel).
+  // (isJunction telt een weguiteinde zelf altijd mee; hier gaat het om aansluitende wegen: meer dan een weg op het hoekpunt)
+  const onward = (i) => (roadNode(map, r, i) || []).some((e) => e.road !== r && canUseRoad(v, e.road, map, depth - 1));
+  // een doodlopend einde aan open water (de sloot achter het landpad): daar keren is erin rijden
+  if (f && f.endWet && (r.width || 0) <= 7.5) {
+    if ((f.endWet & 1) && !onward(0)) return false;
+    if ((f.endWet & 2) && !onward(r.pts.length - 1)) return false;
   }
   // #1049: een doodlopend einde waar de gevel binnen een autolengte plus 2 m staat: wie daar keert, schaaft langs de gevel (de
   // keerboog zwaait de neus ruim uit; Molenstreek, servicewegen achter de garages in de audit)
-  if (f && f.endRoom && map && (r.width || 0) <= 7.5) {
+  if (f && f.endRoom && (r.width || 0) <= 7.5) {
     // S11b: de keerboog (tightTurn, 0,45 keer de draaicirkel) zwaait de auto tot ca. 5 m opzij; een autolengte plus 2 m liet
     // Molenstreek open (de gevel 7 m van het eind), plus 3,5 m houdt hem dicht. endRoom telt tot 9 m (roadfit.js END_CAP)
     const need = Math.min(9, (v.model.len || 4.4) + 3.5);
-    if (f.endRoom[0] < need && !(roadNode(map, r, 0) || []).some((e) => e.road !== r)) return false;
-    if (f.endRoom[1] < need && !(roadNode(map, r, r.pts.length - 1) || []).some((e) => e.road !== r)) return false;
+    if (f.endRoom[0] < need && !onward(0)) return false;
+    if (f.endRoom[1] < need && !onward(r.pts.length - 1)) return false;
   }
   return true;
 }

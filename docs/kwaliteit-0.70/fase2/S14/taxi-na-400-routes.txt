@@ -1,0 +1,7 @@
+Taxi-audit (scripts/taxirit_wereld_audit.mjs --paren=400), 09-12, S14. Voor (F3d): 19 van 400 routes met punten in een gebouw.
+Na:
+400 paren (0 zonder route): 1 met punten in een gebouw, 94 met een lichtere spline, begin in gebouw 0, doel in gebouw 0; de oude gewone spline had er 103 met punten in een gebouw
+  (1193,1190) naar (1689,376): 2 punten, mix 0.3, 135 wegpunten
+streng (elke voetafdruk, ook een poort waar de straat onderdoor gaat): 12 routes
+op de wegas (de baan schuift in de rit naar het midden, ritpad.baanAfstand): 1 van 400 routes met punten in een gebouw
+taxirit_wereld_audit: 3/3

@@ -4,6 +4,8 @@
 // een gebouw op de rechterbaan? Daarnaast: hoeveel routes vielen terug op een lichtere spline of de wegpunten (mix < 1)?
 //   node scripts/taxirit_wereld_audit.mjs [--paren=60] [--straal=1800]    (STRICT=1: elke schending is een fout)
 // Slaat over zonder game/world (desktop stage). Alleen de ingeladen tegels rond het centrum: een provincie-brede audit past hier niet.
+// 09-12 (S14): 'in een gebouw' is wat de rit zelf toetst (buildinghit.js solidForCar): een straat door een voetafdruk is een poort die
+// de wereld uitsnijdt en daar rijdt de taxi door; de strengere telling (elke voetafdruk, ook poorten) staat er ter vergelijking bij.
 import './node3d.mjs';
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? +a.slice(k.length + 3) : d; };
 const PAREN = arg('paren', 60), STRAAL = arg('straal', 1800);
@@ -16,6 +18,7 @@ const T = await loadGameWorld();
 if (!T) { console.log('SKIP taxirit_wereld_audit: geen game/world'); process.exit(0); }
 const map = T.world;
 const { planDriveRoute, planLandRoute, insideBuilding } = await import('../game/js/routing.js');
+const { solidForCar } = await import('../game/js/buildinghit.js');
 const { ritRoute, maakPad, schendingen } = await import('../game/js/ridepath.js');
 await loadArea(T, [-STRAAL, -STRAAL, STRAAL, STRAAL]);
 planLandRoute(map, 'drive', [0, 0], [50, 50]); // bouwt de wegengraaf (ensureGraph) over de ingeladen tegels
@@ -32,7 +35,7 @@ const punt = () => {
   }
   return null;
 };
-let metMidden = 0, oudMet = 0, pogingen = 0, geenRoute = 0, metSchending = 0, teruggevallen = 0, beginBinnen = 0, eindBinnen = 0, paren = 0;
+let metMidden = 0, oudMet = 0, poortMet = 0, pogingen = 0, geenRoute = 0, metSchending = 0, teruggevallen = 0, beginBinnen = 0, eindBinnen = 0, paren = 0;
 const meldingen = [];
 while (paren < PAREN && pogingen++ < PAREN * 20) {
   const a = punt(), b = punt();
@@ -44,7 +47,8 @@ while (paren < PAREN && pogingen++ < PAREN * 20) {
   world.player = start; world.lokaalLichaam = start;
   const r = planDriveRoute(world, dest, start);
   if (!r || r.noRoute) { geenRoute++; continue; }
-  const rr = ritRoute(r.pts, { start: { x: start.x, y: start.y }, doel: dest, binnen: (x, y) => insideBuilding(map, x, y) });
+  const rr = ritRoute(r.pts, { start: { x: start.x, y: start.y }, doel: dest, binnen: (x, y) => solidForCar(map, x, y) });
+  if (schendingen(rr.pad, (x, y) => insideBuilding(map, x, y)) > 0) poortMet++;
   if (rr.begin) beginBinnen++;
   if (rr.eind) eindBinnen++;
   if (rr.mix < 1) teruggevallen++;
@@ -57,6 +61,7 @@ while (paren < PAREN && pogingen++ < PAREN * 20) {
 const gedaan = paren - geenRoute;
 console.log(`${paren} paren (${geenRoute} zonder route): ${metSchending} met punten in een gebouw, ${teruggevallen} met een lichtere spline, begin in gebouw ${beginBinnen}, doel in gebouw ${eindBinnen}; de oude gewone spline had er ${oudMet} met punten in een gebouw`);
 for (const m of meldingen) console.log('  ' + m);
+console.log(`streng (elke voetafdruk, ook een poort waar de straat onderdoor gaat): ${poortMet} routes`);
 ok(gedaan >= PAREN * 0.5, 'de meeste paren hebben een autoroute', `${gedaan}/${PAREN}`);
 console.log(`op de wegas (de baan schuift in de rit naar het midden, ritpad.baanAfstand): ${metMidden} van ${gedaan} routes met punten in een gebouw`);
 ok(metMidden <= Math.ceil(gedaan * 0.02), 'het ritpad ligt op de wegas vrijwel nooit in een gebouw', `${metMidden} van ${gedaan}`);

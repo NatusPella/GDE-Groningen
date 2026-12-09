@@ -676,7 +676,7 @@ function countryRoute(world, target, from, to, graphMode, kind, p = hoofdspeler(
   // als het kort is en niet door een gebouw of over een kerkhof gaat. Een kerk
   // op een wierde ligt vaak 20 m van de weg; de lijn stopte daarvoor dwars over
   // het kerkhof. Liever houd je de lijn op de weg en loop je het laatste stuk.
-  const lead = (s, x, y, doel = false) => (s && s.d > 0.5 && (!doel || targetLeadAllowed(map, s.x, s.y, x, y)) ? [[x, y]] : []);
+  const lead = (s, x, y, doel = false) => (s && s.d > 0.5 && !target.carOnly && (!doel || targetLeadAllowed(map, s.x, s.y, x, y)) ? [[x, y]] : []);
   const gws = pIn || tIn ? cityGateways(map, kind) : null;
   const outer = pIn ? ts : ps;
   const cityEnd = pIn ? p : target;
@@ -943,7 +943,8 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
       noRouteSaid = say.key;
       if (say.text && world.addMessage) world.addMessage(say.text, 5, { kind: 'gevaar', key: 'geen-route' });
     }
-    {
+    // a car that drives itself (the taxi, target.carOnly) starts and stops on the street: no lead to the player or the goal (#1020)
+    if (!target.carOnly) {
       const cl = clearLead(map, pts, p);
       if (cl) pts = cl;
       else {
@@ -959,11 +960,11 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
       // De laatste paar meter van de speler naar de weg (en van de weg naar het
       // doel) zijn een rechte lijn. Alleen als die geen gevel raakt: anders liep
       // de lijn alsnog door het gebouw waar de router net omheen reed (#502).
-      if (dFirst > 0.5 && dFirst <= CONNECTOR_MAX_M && !lineHitsBuilding(map, p.x, p.y, first[0], first[1])) pts.unshift([p.x, p.y]);
+      if (!target.carOnly && dFirst > 0.5 && dFirst <= CONNECTOR_MAX_M && !lineHitsBuilding(map, p.x, p.y, first[0], first[1])) pts.unshift([p.x, p.y]);
       const last = pts[pts.length - 1];
       const dLast = Math.hypot(last[0] - target.x, last[1] - target.y);
       // #930: geen rechte lijn door een gebouw of over een kerkhof
-      if (dLast > 0.5 && targetLeadAllowed(map, last[0], last[1], target.x, target.y)) pts.push([target.x, target.y]);
+      if (!target.carOnly && dLast > 0.5 && targetLeadAllowed(map, last[0], last[1], target.x, target.y)) pts.push([target.x, target.y]);
       // eindigt de weg in een pand (het doel is een gebouw): de route eindigt bij de gevel, niet in de hal (21-11)
       pts = trimPathStart(map, trimPathEnd(map, pts));
     }
@@ -1009,7 +1010,8 @@ function landRoute(world, target, mode, p) {
   let compromise = null, carTo = null;
   // targets in car-free areas (Grote Markt, Poelestraat): drive along the
   // streets as close as possible, the last bit over the pedestrian area
-  if (driveOnly && to && Math.hypot(to.x - target.x, to.y - target.y) > CONNECTOR_MAX_M) {
+  // (not for a real car that drives itself, target.carOnly: the taxi stops at the nearest street, #1020)
+  if (driveOnly && !target.carOnly && to && Math.hypot(to.x - target.x, to.y - target.y) > CONNECTOR_MAX_M) {
     const tw = snapToRoad(map, target.x, target.y, 'walk', lvlTo);
     if (tw && Math.hypot(tw.x - target.x, tw.y - target.y) <= CONNECTOR_MAX_M) { graphMode = 'mixed'; carTo = to; to = tw; compromise = 'mixed'; }
   }
@@ -1037,7 +1039,7 @@ function landRoute(world, target, mode, p) {
   };
   let pts = wayTo(to, graphMode);
   if (!pts && from && to) {
-    if (!pts && driveOnly) {
+    if (!pts && driveOnly && !target.carOnly) {
       const tw = snapToRoad(map, target.x, target.y, 'walk', lvlTo);
       if (tw) { pts = astar(from, tw, 'mixed'); if (pts) compromise = 'mixed'; }
     }
@@ -1056,7 +1058,7 @@ function landRoute(world, target, mode, p) {
   // the player to that snap is part of the route, in the line and in its length. Within 20 m that bit is
   // the pavement you cross anyway and the line stays on the road. No gevel in dat stuk: anders tekende
   // de kaart een lijn door het gebouw waar de speler net uit kwam (#502).
-  else if (pts.length && Math.hypot(pts[0][0] - p.x, pts[0][1] - p.y) > 20 && !lineHitsBuilding(map, p.x, p.y, pts[0][0], pts[0][1])) pts.unshift([p.x, p.y]);
+  else if (!target.carOnly && pts.length && Math.hypot(pts[0][0] - p.x, pts[0][1] - p.y) > 20 && !lineHitsBuilding(map, p.x, p.y, pts[0][0], pts[0][1])) pts.unshift([p.x, p.y]);
   landCompromise = compromise;
   return pts;
 }
@@ -1198,7 +1200,10 @@ walkPathHook.find = findWalkPath; // pedroutes.js walks over this router (lateho
 
 // #882: de taxirit rijdt dezelfde autoroute als het routelint (landRoute: de stad en de Ommelanden), van de plek
 // van de speler naar de bestemming. -> { pts, length, noRoute } (noRoute: er is geen weg gevonden).
+// #1020: de taxi rijdt volgens de regels (strict): niet de snelste route van de speler, die met een toeslag over voetgangersgebied
+// en voetpaden mag (driveSoft; de Grote Markt, het Martinikerkhof, door de poorten en tussen de panden). En geen laatste stuk over
+// het voetgangersgebied (carOnly): de taxi stopt aan de dichtstbijzijnde straat, de rest loop je.
 export function planDriveRoute(world, target, start = hoofdspeler(world)) {
-  const r = computeRoute(world, { x: target.x, y: target.y, kind: 'taxi' }, 'drive', start);
+  const r = computeRoute(world, { x: target.x, y: target.y, kind: 'taxi', strict: true, carOnly: true }, 'drive', start);
   return { pts: r.pts, length: r.length, noRoute: !!r.noRoute || r.pts.length < 2 };
 }

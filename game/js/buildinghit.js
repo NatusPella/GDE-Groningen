@@ -2,6 +2,7 @@
 // (pathlane.js) delen dezelfde toets, zonder dat de scene routing.js hoeft te importeren (#108).
 import { pointInPolygon } from './util.js';
 import { openAreaAt } from './openair.js';
+import { inPassage } from './passages.js';
 
 // Ligt (x, y) in een gebouw? (De wereldbouw kent de footprints; een poort of
 // passage is voor de botsing open, maar voor de route telt elk gebouw: een lijn
@@ -26,6 +27,19 @@ export function insideBuilding(map, x, y) {
     const [minx, miny, maxx, maxy] = b.bounds;
     if (x < minx || x > maxx || y < miny || y > maxy) continue;
     if (pointInPolygon(x, y, b.pts) && !(b.openAreas && openAreaAt(b, x, y))) return true;
+  }
+  return false;
+}
+
+// Staat hier een dichte muur voor een auto? Als insideBuilding, maar een straat die door een voetafdruk loopt is een poort
+// (passages.js: de wereld snijdt de opening uit, vehicle.js botst er niet): daar rijdt een auto gewoon door. Voor wat echt rijdt
+// (de taxirit en busrit, reisrit3d.js; #1020); de routelijn op de kaart houdt insideBuilding (een lijn door de gevel wil niemand zien).
+export function solidForCar(map, x, y) {
+  if (!insideBuilding(map, x, y)) return false; // (snel: de meeste punten liggen buiten elk gebouw)
+  for (const b of map.buildingsNear(x, y, 1)) {
+    const [minx, miny, maxx, maxy] = b.bounds;
+    if (x < minx || x > maxx || y < miny || y > maxy) continue;
+    if (pointInPolygon(x, y, b.pts) && !(b.openAreas && openAreaAt(b, x, y)) && !inPassage(map, b, x, y, 0, 'car')) return true;
   }
   return false;
 }

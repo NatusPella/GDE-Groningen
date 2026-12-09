@@ -1,0 +1,9 @@
+totaal { w: 22, o: 3, s: 0, i: 0 }
+16 centrum 60,240 Pelsterstraat keer=false | van ruimte 1.88 b 6.5 eind 6.1 afw 0.6 gebouw 2.5 retail half 2.5 
+2 centrum 70,240 Pelsterstraat keer=false | taxi ruimte 1.88 b 6.5 eind 13.9 afw 0.8 gebouw 1.2 retail half 2.25 
+2 centrum 80,-20 Weeshuisgang keer=false | sedan ruimte 1.46 b 4 eind 3.7 afw 0.2 gebouw 2.3 apartments half 2.25 
+1 centrum 60,-20 Weeshuisgang keer=false | taxi ruimte 1.46 b 4 eind 3.8 afw 0.5 gebouw 2.2 apartments half 2.25 
+1 centrum 80,270 Pelsterstraat keer=false | van ruimte 1.88 b 6.5 eind 3.8 afw 2.9 gebouw 2.0 yes half 2.5 
+naast 1 van service 1320,460
+naast 1 van service 1400,470
+naast 1 cashvan Molenstreek 190,-2620
