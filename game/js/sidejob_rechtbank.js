@@ -94,12 +94,12 @@ export default {
     if (d.phase === 'read' || d.phase === 'reread' || d.phase === 'ask' || d.phase === 'result') world.minigameUntil = world.time + 0.25;
     if (d.phase === 'read') {
       d.readT -= dt;
-      paintFacts(c, d.readT > 0 ? '' : '{SPACE}: op weg');
+      paintFacts(c, d.readT > 0 ? '' : 'Klaar met lezen? Op weg naar de balie.');
       if (d.readT <= 0 && (input.wasPressed(' ') || input.wasPressed('e'))) { input.consume(' '); input.consume('e'); closePanel(c); d.phase = 'carry'; }
       return;
     }
     if (d.phase === 'reread') {
-      paintFacts(c, '{SPACE}: verder');
+      paintFacts(c, '');
       if (input.wasPressed(' ') || input.wasPressed('tab') || input.wasPressed('backspace')) { input.consume(' '); input.consume('tab'); input.consume('backspace'); closePanel(c); d.phase = 'carry'; }
       return;
     }

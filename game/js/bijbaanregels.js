@@ -115,10 +115,13 @@ const kermisexploitant = {
     const [from, to] = s.window;
     if (i.act) {
       const inWindow = s.clock >= from && s.clock <= to + from;
-      if (inWindow) { s.perfect++; ev.push({ type: 'goed', phase: s.phase }); s.clock = lenOf[s.phase]; }
+      if (inWindow) { s.perfect++; s.hit = true; ev.push({ type: 'goed', phase: s.phase }); s.clock = lenOf[s.phase]; }
       else { s.happy = clamp(s.happy - 0.12, 0, 1); ev.push({ type: 'fout', phase: s.phase }); }
     }
     if (s.clock >= lenOf[s.phase]) {
+      // Kwaliteitsronde 0.70: een fase zonder druk in het groen kost ook geduld; anders haalde niets doen bijna het volle loon.
+      if (!s.hit) { s.happy = clamp(s.happy - 0.12, 0, 1); ev.push({ type: 'fout', phase: s.phase }); }
+      s.hit = false;
       s.clock = 0;
       s.phase = s.phase === 'laden' ? 'draaien' : s.phase === 'draaien' ? 'laden_uit' : 'laden';
       if (s.phase === 'laden') { s.rides++; ev.push({ type: 'rit', n: s.rides }); if (s.rides >= s.target) ev.push({ type: 'done' }); }
@@ -230,20 +233,23 @@ const brugwachter = {
     if (s.rng() < s.rate * 0.5 * dt * 10) s.cars++;
     if (i.act) { s.open = !s.open; s.openT = 0; ev.push({ type: s.open ? 'open' : 'dicht' }); }
     s.openT += dt;
+    // Kwaliteitsronde 0.70: staat de autorij bij een open brug te lang (meer dan 12 auto's), dan komt er elke 8 s open-tijd een klacht,
+    // en een dichte brug laat de auto's sneller weg dan ze komen. Eerst bleef de brug één keer open voor bijna vijf keer het loon.
+    if (s.cars <= 12) s.klachtT = 0;
+    else if (s.open) s.klachtT = (s.klachtT || 0) + dt;
+    if (s.klachtT >= 8) { s.klachtT = 0; s.complaints++; ev.push({ type: 'klacht' }); }
     if (s.open) {
-      if (s.openT > 4 && s.boats > 0) { s.boats--; s.passed++; s.openT = 1; ev.push({ type: 'bootDoor' }); }
+      if (s.openT > 3 && s.boats > 0) { s.boats--; s.passed++; s.openT = 1; ev.push({ type: 'bootDoor' }); }
       s.wait += (s.cars > 0 ? s.cars : 0) * dt * 0.02;
-      if (s.cars > 6 && !s.warned) { s.warned = true; s.complaints++; ev.push({ type: 'klacht' }); }
     } else {
-      s.warned = false;
-      if (s.cars > 0) { s.cars = Math.max(0, s.cars - dt * 1.2); }
+      if (s.cars > 0) { s.cars = Math.max(0, s.cars - dt * s.rate * 10); }
       s.wait += s.boats * dt * 0.05;
     }
     if (s.complaints >= 4) { ev.push({ type: 'fail', why: 'te veel klachten' }); return ev; }
     if (s.shift >= s.length) ev.push({ type: 'done' });
     return ev;
   },
-  result: (s) => s.complaints >= 4 ? pay(0, 0, false, 'De gemeente wil een gesprek.', true) : pay(12 + s.passed * 12, Math.max(0, 20 - s.complaints * 8 - s.wait), s.complaints === 0, s.complaints === 0 ? 'Geen klachten, wel veel schepen.' : `Dienst gedraaid, ${s.complaints} klachten.`),
+  result: (s) => s.complaints >= 4 ? pay(0, 0, false, 'De gemeente wil een gesprek.', true) : !s.passed ? pay(0, 0, false, 'Geen enkel schip doorgelaten. De schippers bellen de gemeente.', true) : pay(12 + s.passed * 12, Math.max(0, 20 - s.complaints * 8 - s.wait), s.complaints === 0, s.complaints === 0 ? 'Geen klachten, wel veel schepen.' : `Dienst gedraaid, ${s.complaints} klachten.`),
 };
 
 export const BIJBANEN = [fietsbezorger, taxichauffeur, veerboot, trekkertransport, kermisexploitant, bergingsdienst, strandwacht, schoolbus, melkrijder, brugwachter];
