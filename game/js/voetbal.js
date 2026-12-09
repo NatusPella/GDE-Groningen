@@ -377,7 +377,7 @@ function launch(w, { force = false, online = null, sim = null, career = null, vi
   const mode = online === 'gast' ? sim.stand : opt.stand;
   if (opt && opt.comp && !online) { const vv = leesOpslag(); vv.comp = opt.comp; schrijfOpslag(vv); }
   zetFormaat(sim.formaat);
-  zetGround(w, site.x, site.y); zetPenaltyVerborgen(!(career && career.site));
+  zetGround(w, site.x, site.y); zetPenaltyVerborgen(!(career && career.site)); zetVeldUitsluiting(site);   // ook in de Euroborg: het getekende OSM-veld (102 m, doelen op 51 m) lag onder 11 tegen 11 (90 m) met een tweede paar doelen achter de echte (kwaliteitsronde 0.70)
   if (built && built.formaat !== sim.formaat) ruimBouwOp();
   const lookLevel = (() => { try { const cs = career ? CL.getCareer() : null; return cs && cs.world ? levelOfDivision(divisionOfMyClub(cs) || 'talent') : 'amateur'; } catch (e) { return 'amateur'; } })();
   if (!built) built = bouw(w, sim.formaat, null, { kunst: true, level: 'amateur', seed: 7, shirt: sim.teams[0].shirt });   // het Euroborgveld ligt op kunstgras
@@ -848,7 +848,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   for (const mk of [g.marks.eigen, g.marks.pijl, ...g.marks.ander]) { getScene().remove(mk); mk.geometry.dispose(); }
   if (built) { built.bal.visible = false; built.schaduw.visible = false; }
   p.x = g.exitX; p.y = g.exitY; p.angle = -Math.PI / 2;
-  ruimParkOp(); zetReclame(built, []); site = { x: CX, y: CY, a: 0 }; zetPenaltyVerborgen(false);
+  ruimParkOp(); zetReclame(built, []); site = { x: CX, y: CY, a: 0 }; zetPenaltyVerborgen(false); zetVeldUitsluiting(null);
   karakterEind(w, g.bon);
   let res = null;
   if (g.online === 'host' && !extern) res = wedHostLiveEind(w, g.sim, { gestopt: quit });
