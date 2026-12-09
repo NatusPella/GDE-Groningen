@@ -95,7 +95,7 @@ t('de bedrading leest de stand bij de start en gebruikt hem bij de uitslag', () 
   const activities = lees('game/js/activities.js');
   assert.match(activities, /cleanDifficulty\(getSettings\(\)\.difficulty\)/, 'de dienst leest de stand');
   assert.match(activities, /margeVoorDienst\(maakVluchtdienst\(rit\), 14, mode\)/, 'vluchtdienst: geschaalde diensttijd');
-  assert.match(activities, /margeVoorDienst\(maakVaardienst\(\{ naam: 'Rondvaart', halten: kades \}\), 10, mode\)/, 'vaardienst: geschaalde diensttijd');
+  assert.match(activities, /margeVoorDienst\(maakVaardienst\(\{ naam: KADEDIENST_NAAM, halten: kades \}\), 10, mode\)/, 'vaardienst: geschaalde diensttijd');
   assert.match(activities, /cfg\.uitslag\(r\.d, r\.mode\)/, 'de uitslag krijgt de stand van de run');
   const machinist = lees('game/js/machinist.js');
   assert.match(machinist, /cleanDifficulty\(getSettings\(\)\.difficulty\)/, 'machinist leest de stand');

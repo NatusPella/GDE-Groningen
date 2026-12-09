@@ -157,9 +157,9 @@ export const STARTKAART = {
     kern: '[W] [S] gas · {SPACE} neus omhoog · [K] kleppen',
   },
   vaardienst: {
-    titel: 'Rondvaart', doel: 'Vaar de drie kades in volgorde langs',
-    medailles: ['gehaald', 'op tijd', 'alles goed'], beloning: 'je medaille op het bord',
-    kern: '[W] [S] gas en rem · [A] [D] sturen',
+    titel: 'Kadedienst', doel: 'Vaar de drie kades in volgorde langs',
+    medailles: ['gehaald', 'op tijd', 'alles goed'], beloning: '€100-150 per dienst',
+    kern: '{G} start in de rondvaartboot · [W] [S] gas en rem · [A] [D] sturen',
   },
 };
 

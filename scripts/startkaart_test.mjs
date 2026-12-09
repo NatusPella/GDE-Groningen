@@ -75,7 +75,7 @@ t('de hoverregel noemt doel, brons en beloning binnen het budget', () => {
   const regel = startkaartRegel('vaardienst');
   assert.match(regel, /^Doel: /);
   assert.match(regel, /brons gehaald/, 'de bronzen drempel staat erin');
-  assert.match(regel, /je medaille op het bord/, 'de beloning staat erin');
+  assert.match(regel, /€100-150 per dienst/, 'de beloning staat erin (kadedienst, kwaliteitsronde 0.70 S11)');
   assert.ok(startkaartRegel('discgolf').length <= MAX_HOVER_CHARS, 'ook een lange regel blijft binnen het budget');
   for (const id of Object.keys(STARTKAART)) {
     const r = startkaartRegel(id);
@@ -89,7 +89,7 @@ t('de kaart-hover noemt doel, bronzen eis en beloning (#815)', () => {
   assert.equal(typeof S.MAX_HOVER_CHARS, 'number', 'er is een vast tekenbudget voor de hoverregel');
   assert.ok(S.MAX_HOVER_CHARS > 60 && S.MAX_HOVER_CHARS < 120, 'het budget past bij één hoverregel');
   const vol = startkaartRegel('vaardienst');
-  assert.match(vol, /^Doel: Vaar de drie kades in volgorde langs · brons gehaald · je medaille op het bord$/, 'doel, brons en beloning staan er alle drie in');
+  assert.match(vol, /^Doel: Vaar de drie kades in volgorde langs · brons gehaald · €100-150 per dienst$/, 'doel, brons en beloning staan er alle drie in');
   // een activiteit zonder medailles noemt het doel en de beloning
   assert.equal(startkaartRegel('snackketen'), 'Doel: Koop snackbars, verbouw ze en leeg de kassa · omzet per minuut; de kassa is van jou');
   // te lang? dan doel + brons, zonder de beloning erbij te proppen
@@ -97,7 +97,7 @@ t('de kaart-hover noemt doel, bronzen eis en beloning (#815)', () => {
   assert.match(disc, /· brons 6 boven par$/, 'de beloning valt weg als de regel te lang wordt');
   assert.ok(!disc.includes('prijzengeld'), 'geen afgekapte beloning');
   // en de hoverregel komt uit dezelfde bron als "Te doen", niet uit een tweede tabel
-  assert.deepEqual(startkaartRijen('vaardienst').map(([k, v]) => [k, v]), [['Doel', STARTKAART.vaardienst.doel], ['Medailles', 'brons gehaald · zilver op tijd · goud alles goed'], ['Beloning', 'je medaille op het bord']]);
+  assert.deepEqual(startkaartRijen('vaardienst').map(([k, v]) => [k, v]), [['Doel', STARTKAART.vaardienst.doel], ['Medailles', 'brons gehaald · zilver op tijd · goud alles goed'], ['Beloning', '€100-150 per dienst']]);
 });
 
 t('de hoverregel blijft binnen het budget en breekt geen woorden af (#815)', () => {

@@ -20,6 +20,7 @@ import { hapticScale, hapticFrame, makeHapticState, eventProfile, drainHapticEve
 import { reducedMotion } from './motion.js';
 import { openRadial, closeRadial, radialIsOpen, radialAim, radialStep, radialPage, radialChoose, setRadialRunner, itemKeys } from './actionradial.js';
 import { initActionRadialUi } from './actionradialui.js';
+import { isRondvaartboot } from './kadedienst.js'; // het wiel toont 'Kadedienst starten' alleen in een rondvaartboot
 
 const TRIGGER_ON = 0.35;
 const TRIGGER_OFF = 0.2;
@@ -206,7 +207,7 @@ function context() {
 
 const tapMode = () => { const t = getSettings().tikStand; return !!t && t !== 'uit'; };
 const wheelCtx = () => WHEEL_CTX.includes(ctx) && started() && !(hooks.menuOpen && hooks.menuOpen());
-const wheelOpts = () => ({ samen: !!(world && isSamenSessie(world)), tap: tapMode() });
+const wheelOpts = () => ({ samen: !!(world && isSamenSessie(world)), tap: tapMode(), rondvaartboot: !!(world && hoofdspeler(world) && isRondvaartboot(hoofdspeler(world).inVehicle)) });
 
 // Een gekozen onderdeel van het wiel: dezelfde toetsen als het toetsenbord, even vastgehouden.
 function playWheelItem(it) {

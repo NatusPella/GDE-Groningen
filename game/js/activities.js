@@ -51,6 +51,9 @@ import { maakVaardienst, vaarStap, vaarStand, vaarUitslag } from './zeilvaren.js
 import { kadesLangsRoute, margeVoorDienst, dienstBordRij } from './simdienst.js';
 import { departure, approach, vluchtLoon } from './luchtverkeer.js'; // de toren en de beloning van de vluchtdienst (#492)
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { KADEDIENST_NAAM, KADEDIENST_TOETS, isRondvaartboot, kadedienstLoon } from './kadedienst.js'; // kwaliteitsronde 0.70, S11 (#1478)
+import { spawnJobBoat } from './sidejobkit.js';
+import { BOAT_KINDS } from './boattypes.js';
 import { pickTrip, getSharedNet } from './vaarnet.js';
 import { isShopOpen } from './shopui.js';
 import { GAST_ACTIVITEITEN, MELDING_ALLEEN_OPENER } from './coopgast.js';
@@ -218,8 +221,25 @@ function dienstActiviteit(cfg) {
     });
   }
 
+  // Een dienst met een eigen starttoets (cfg.startToets, de kadedienst): E blijft in- en uitstappen, de dienst start pas met die
+  // toets in het juiste voertuig bij de plek. Zonder starttoets startte E de dienst in elke boot bij een jachthaven en stapte de
+  // eerste E in de boot niet uit (kwaliteitsronde 0.70, S11).
+  function startMetToets(w) {
+    const input = w.input;
+    if (!input || !input.wasPressed(cfg.startToets)) return;
+    const v = hoofdspeler(w).inVehicle;
+    if (!cfg.inVoertuig(v)) return;
+    input.consume(cfg.startToets);
+    if (!dichtbij(w, v) || (cfg.mag && !cfg.mag(w, v))) { w.addMessage(cfg.geenPlek, 3); return; }
+    const why = activityBlock(w);
+    if (why) { w.addMessage(why, 2.5); return; }
+    start(w);
+  }
+
   function tick(dt, w) {
     worldRef = w;
+    if (!run && cfg.dienstVoertuig) { try { cfg.dienstVoertuig(w, plek(w)); } catch (e) { console.error('activity', cfg.id, e); } }
+    if (!run && cfg.startToets) startMetToets(w);
     if (!run) return;
     if (run.flashT > 0 && (run.flashT -= dt) <= 0) { run.flash = ''; run.bad = false; }
     if (w.pendingRespawn || stopPressed(w.input)) { stop(w, { afgebroken: true }); return; }
@@ -250,8 +270,9 @@ function dienstActiviteit(cfg) {
       return s ? [{ id: cfg.id, name: cfg.naam, x: s.x, y: s.y, mode: cfg.mode }] : [];
     },
     prompt(w) {
-      // on foot: E boards the Kist or the boat at the start spot and starts the service
-      if (run || hoofdspeler(w).inVehicle) return null;
+      // on foot: E boards the Kist or the boat at the start spot and starts the service; with an own start key E is only boarding
+      // (the vehicle prompt), so no ring of our own here
+      if (run || hoofdspeler(w).inVehicle || cfg.startToets) return null;
       const s = plek(w);
       if (!s || Math.hypot(hoofdspeler(w).x - s.x, hoofdspeler(w).y - s.y) > cfg.reik) return null;
       const v = voertuig(w);
@@ -273,7 +294,7 @@ function dienstActiviteit(cfg) {
       return [{ id: cfg.id + '-2', x: s.x, y: s.y, h: 2.4, label: cfg.naam, sub: cfg.stapIn, kind: 'place' }];
     },
     interact(w) {
-      if (run) return false;
+      if (run || cfg.startToets) return false; // E is in- en uitstappen; de dienst start met zijn eigen toets (startMetToets)
       const v = hoofdspeler(w).inVehicle;
       if (cfg.inVoertuig(v)) {
         if (!dichtbij(w, v) || (cfg.mag && !cfg.mag(w, v))) return false;
@@ -363,32 +384,53 @@ const VLUCHTDIENST = dienstActiviteit({
   },
 });
 
+// De kadedienst (#444, kwaliteitsronde 0.70 S11): alleen met een rondvaartboot en een eigen starttoets ({G}). Bij elke jachthaven ligt
+// een vrije dienstboot klaar (kadeBoot), zodat de dienst te vinden is zonder eerst een boot van €3500 te kopen.
+const DIENSTBOOT_WEG = 600; // m: een ongebruikte dienstboot verdwijnt als de speler zo ver weg is
+function kadeBoot(w, s) {
+  const p = hoofdspeler(w);
+  const lijst = w.vehicles || [];
+  for (const v of lijst) {
+    if (!v.dienstBoot || v.driver || v.passenger) continue;
+    if (Math.hypot(v.x - p.x, v.y - p.y) > DIENSTBOOT_WEG && !(s && Math.hypot(v.x - s.x, v.y - s.y) < 200)) { const i = lijst.indexOf(v); if (i >= 0) lijst.splice(i, 1); return; }
+  }
+  if (!s || p.inVehicle || w.coopRole === 'client') return;
+  if (Math.hypot(p.x - s.x, p.y - s.y) > 120) return;
+  if (lijst.some((v) => isRondvaartboot(v) && !v.wrecked && !v.sinking && Math.hypot(v.x - s.x, v.y - s.y) < 200 && (v.dienstBoot || v.playerOwned))) return;
+  const b = spawnJobBoat(w, s.x, s.y, 0, { ...BOAT_KINDS.rondvaart });
+  if (!b) return;
+  b.missionCar = false; b.sideJob = false; b.jobOwner = undefined; // een gewone vrije boot: instappen met E, geen bijbaan
+  b.dienstBoot = true;
+}
+
 const VAARDIENST = dienstActiviteit({
   id: 'vaardienst',
-  titel: 'RONDVAART',
-  label: 'Rondvaart',
-  naam: 'Rondvaart vanaf de kade',
-  note: 'een rondvaart met de boot langs drie kades, met een dienstregeling en een medaille',
+  titel: KADEDIENST_NAAM.toUpperCase(),
+  label: KADEDIENST_NAAM,
+  naam: `${KADEDIENST_NAAM} bij de jachthaven`,
+  note: 'stap in de rondvaartboot bij de jachthaven en vaar drie kades langs volgens de dienstregeling: €100-150 per dienst',
+  startToets: KADEDIENST_TOETS,
+  dienstVoertuig: kadeBoot,
   accent: mgThema('vaardienst').accent, // één bron voor het HUD-thema: minigamekit.js (#453)
   mode: 'boat',
-  inVoertuig: (v) => !!(v && v.isBoat),
+  inVoertuig: isRondvaartboot,
   plek: (w) => { laadHavens(); return havenBij(w); },
   reik: 200,
   instap: 12,
-  stapIn: 'Instappen en de rondvaart starten',
-  startSub: 'Druk E om de rondvaart te starten',
+  stapIn: 'Stap in de rondvaartboot en druk {G}',
+  startSub: '{G} start de kadedienst',
   geenPlek: 'Meer eerst aan bij een jachthaven',
   geenRoute: 'Hier is geen vaarroute in de buurt',
   help: `${key('W')}${key('S')} gas en rem · ${key('A')}${key('D')} sturen · ${key('BACKSPACE')} stoppen`,
-  kaartTitel: 'Rondvaart langs de kades',
-  kaartBody: 'Vaar de drie kades in volgorde langs, leg bij elke kade aan (langzaam en stil) en blijf even liggen. Op tijd aankomen loont; te hard varen kost veiligheid. [Backspace] stopt.',
+  kaartTitel: 'Kadedienst langs drie kades',
+  kaartBody: 'Vaar met de rondvaartboot de drie kades in volgorde langs, leg bij elke kade aan (langzaam en stil) en blijf even liggen. Op tijd aankomen loont; te hard varen kost veiligheid. [Backspace] stopt.',
   maak: (w, v, s, mode) => {
     // the route over the waterway net (vaarnet.js) from where the boat lies, to a hub it can sail
     const net = getSharedNet();
     const trip = net ? pickTrip(net, v.x, v.y, v.angle, v, Math.random, 220, 2200) : null;
     const kades = trip && trip.pts ? kadesLangsRoute(trip.pts, 3) : [];
     if (kades.length < 2) return null;
-    const d = margeVoorDienst(maakVaardienst({ naam: 'Rondvaart', halten: kades }), 10, mode);
+    const d = margeVoorDienst(maakVaardienst({ naam: KADEDIENST_NAAM, halten: kades }), 10, mode);
     d.mode = mode;
     return d;
   },
@@ -396,6 +438,12 @@ const VAARDIENST = dienstActiviteit({
   stand: (d) => vaarStand(d),
   uitslag: (d, mode) => vaarUitslag(d, mode),
   extra: (v) => ({ snelheid: Math.abs(v.speed || 0) }),
+  // €100-150 per geslaagde dienst met een medaille (kadedienst.js), loopbaanpunten in het vak 'water'; de Activiteit betaalde €0
+  beloning: (w, u, r) => {
+    const b = kadedienstLoon(u, r);
+    if (!b.n) return 0;
+    return loopbaanVerdien(w, 'water', b.geld, { xp: b.xp, n: b.n, uniek: 'kadedienst', deel: false });
+  },
   glyph(ctx) {
     ctx.fillStyle = '#f2ede0';
     ctx.beginPath(); ctx.moveTo(-3.4, 0.4); ctx.lineTo(3.4, 0.4); ctx.lineTo(2.2, 1.8); ctx.lineTo(-2.2, 1.8); ctx.closePath(); ctx.fill();

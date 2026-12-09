@@ -300,7 +300,7 @@ export const MG_THEMA = {
   waterski: { titel: 'WATERSKIBAAN GRUNOPARK', accent: '#1f9e86', icoon: 'water' },
   hengelen: { titel: 'HENGELEN', accent: '#7aa63a', icoon: 'water' },
   regatta: { titel: 'ZEILREGATTA', accent: '#3f8fa0', icoon: 'water' },
-  vaardienst: { titel: 'RONDVAART', accent: '#cf7f5a', icoon: 'water' },
+  vaardienst: { titel: 'KADEDIENST', accent: '#cf7f5a', icoon: 'water' },
   // de pan: een ronde koek (de bal)
   pannenkoek: { titel: 'PANNENKOEKENSCHIP DE GOUDEN PAN', accent: '#b8792a', icoon: 'bal' },
   // op weg: de wandeling en het carillon gaan om de beurt verder (de pijl)
