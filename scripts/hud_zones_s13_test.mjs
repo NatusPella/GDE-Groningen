@@ -2,7 +2,7 @@
 //   node scripts/hud_zones_s13_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { belowTopCards } from '../game/js/promptplace.js';
+import { belowTopCards, touchSubtitleZone } from '../game/js/promptplace.js';
 import { hudModel, hudSig } from '../game/js/farmhud.js';
 import { zetGastVeldPlekken, gastVeldPlekken } from '../game/js/farmstatus.js';
 
@@ -46,6 +46,33 @@ t('minikaart van de gast: de velden van de medespeler (EXTRA) staan als percelen
   const pm = lees('perceelmap.js');
   assert.ok(pm.includes('for (const g of gastVeldPlekken())') && pm.includes("kind: `perceel-eigen-${g.statusId}`"), 'perceelMapSpots neemt ze op');
   assert.ok(lees('boerderijwereld.js').includes('zetGastVeldPlekken(() => [...gastVelden.values()]'), 'boerderijwereld meldt de gastvelden aan');
+});
+
+t('touch liggend (844x390): de ondertitel staat in de baan onderin tussen linkerkolom en rechterknoppen', () => {
+  // gemeten in de beeldrun (docs/kwaliteit-0.70/fase2/S13): minikaart en Wapen links, Gebruik/Bukken rechts
+  const left = [{ left: 22, right: 156, top: 222, bottom: 356 }, { left: 240, right: 296, top: 310, bottom: 358 }, { left: 162, right: 218, top: 248, bottom: 298 }];
+  const right = [{ left: 655, right: 712, top: 256, bottom: 304 }, { left: 708, right: 764, top: 310, bottom: 358 }, { left: 693, right: 757, top: 202, bottom: 250 }];
+  const z = touchSubtitleZone({ width: 844, height: 390, left, right });
+  assert.ok(z.lane, 'de baan is breed genoeg');
+  assert.equal(z.left, 296 + 8); assert.equal(z.right, 844 - (655 - 8)); assert.equal(z.bottom, 8);
+  for (const r of [...left, ...right]) assert.ok(r.right <= z.left || r.left >= 844 - z.right, 'geen knop of kolom in de baan');
+});
+
+t('touch staand (390x844) en een te smalle baan: de ondertitel staat boven alles wat onderin staat', () => {
+  const left = [{ left: 20, right: 118, top: 726, bottom: 824 }, { left: 18, right: 120, top: 625, bottom: 655 }];
+  const right = [{ left: 300, right: 340, top: 733, bottom: 770 }, { left: 345, right: 377, top: 712, bottom: 740 }];
+  const z = touchSubtitleZone({ width: 390, height: 844, left, right });
+  assert.equal(z.lane, false);
+  assert.equal(844 - z.bottom, 625 - 8, 'de onderkant van de ondertitel ligt 8 px boven de straatnaam');
+  const smal = touchSubtitleZone({ width: 700, height: 390, left: [{ left: 0, right: 300, top: 300, bottom: 380 }], right: [{ left: 500, right: 690, top: 280, bottom: 380 }] });
+  assert.equal(smal.lane, false); assert.equal(smal.bottom, 390 - 280 + 8);
+  assert.deepEqual(touchSubtitleZone({ width: 844, height: 390 }), { left: 8, right: 8, bottom: 8, lane: true }, 'zonder knoppen: onderin over de breedte');
+});
+
+t('touch: de zone hangt aan de CSS (ondertitel, plaatskaart liggend in de middenkolom)', () => {
+  const tj = lees('touch.js');
+  assert.ok(tj.includes('html.touch-device.touch-subzone .ds-sub:not(#cine .ds-sub)') && tj.includes('setVisibleInterval(markSubtitleZone, 400)'));
+  assert.ok(tj.includes('#hud .hud-place { left: calc(var(--hud-edge) + min(300px, calc(40vw / var(--ui, 1))) + 12px); right: 300px; }'), 'liggend rechts van de nieuwskaart en de straatnaam');
 });
 
 console.log(`hud_zones_s13_test: ${n}/${n}`);

@@ -16,6 +16,7 @@ import { getDevice, noteDevice } from './inputdevice.js';
 import { createSituationFilter, ctxAlive } from './controlsituation.js';
 import { applyMobileProfile, applyMobileInput } from './gfxprofile.js';
 import { setVisibleInterval } from './visibletimer.js';
+import { touchSubtitleZone } from './promptplace.js';
 
 const CSS = `
 #touch-ui { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: none; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -143,7 +144,15 @@ html.touch-device #hud .hud-nowplaying span:not(.np-ic) {
   -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 html.touch-device #hud .wp-text b { font-size: max(18px, calc(12px / var(--ui, 1))) !important; }
-html.touch-device:not(.touch-portrait) #hud .hud-place { left: 90px; right: 300px; }
+/* S13 (#1486): liggend hangt de plaatskaart in de middenkolom, rechts van de linkerkolom (nieuwskaart bovenin, straatnaam erboven de
+   minimap) en links van zone C; de naam is kleiner, zodat hij niet tot op de straatnaam reikt. */
+html.touch-device:not(.touch-portrait) #hud .hud-place { left: calc(var(--hud-edge) + min(300px, calc(40vw / var(--ui, 1))) + 12px); right: 300px; }
+html.touch-device:not(.touch-portrait) #hud .pl-name { font-size: clamp(28px, calc(5vw / var(--ui, 1)), 48px); }
+/* S13 (#1486): de ondertitel in zijn aanraakzone (touch.js markSubtitleZone); de films (#cine, intro) houden hun eigen plek */
+html.touch-device.touch-subzone .ds-sub:not(#cine .ds-sub):not(#intro-montage .ds-sub):not(#trailer .ds-sub) {
+  left: var(--t-sub-left); right: var(--t-sub-right); bottom: max(var(--t-sub-bottom), calc(env(safe-area-inset-bottom, 0px) + 8px));
+  transform: none; margin: 0 auto; max-width: calc(100vw - var(--t-sub-left) - var(--t-sub-right));
+}
 /* small HUD texts stay at 12 px on screen after the phone's HUD scale (0.62-0.8) */
 html.touch-device #hud :is(small, .hud-key, .ach-kicker, .ach-desc, .ach-pct, .pf-time, .pf-more, .nl-sub, .hud-mission-progress,
   .hud-district, .hud-instr small, .hud-instr .hi-keys, .hud-instr .hi-st, .hud-instr .hi-row, .hud-instr .hi-num span,
@@ -324,6 +333,7 @@ export function initTouch(input, world, hooks = {}) {
   function addButton(b, spot, side) {
     const el = document.createElement('div');
     el.className = 't-btn';
+    el.dataset.side = side; // S13: de ondertitelzone meet de linker- en rechterknoppen apart
     face(el, b.label);
     if (b.action === '@brake') brakeBtn = el;
     // de linkerkolom (Rennen, Vuur, Hef, Rem) schuift langs de minimap; de
@@ -475,6 +485,24 @@ export function initTouch(input, world, hooks = {}) {
 
   // follows the game: shown while playing, rebuilt when the situation changes
   const situation = createSituationFilter({ settleMs: 400, menuMs: 200 }); // tijdens een treinrit pas na een korte rust (controlsituation.js)
+  // S13 (#1486): de ondertitel heeft op aanraak een eigen zone (promptplace.js touchSubtitleZone): liggend de baan onderin tussen de
+  // linkerkolom en de rechterknoppen, staand boven alles wat onderin staat. Gemeten zolang de knoppen er zijn; zonder knoppen geldt subtitle.css.
+  let subZoneKey = '';
+  function markSubtitleZone() {
+    const h = document.documentElement;
+    if (!shown) { if (subZoneKey) { subZoneKey = ''; for (const k of ['--t-sub-left', '--t-sub-right', '--t-sub-bottom']) h.style.removeProperty(k); h.classList.remove('touch-subzone'); } return; }
+    const W = window.innerWidth, H = window.innerHeight, rect = (e) => e && e.getBoundingClientRect();
+    const zicht = (r) => r && r.width > 0 && r.height > 0;
+    const knoppen = [...btnHost.querySelectorAll('.t-btn[data-side]')].map((e) => [e.dataset.side, rect(e)]).filter(([, r]) => zicht(r) && r.top > H * 0.25);
+    const hudL = ['#hud .hud-minimap-wrap', '#hud .hud-fcol'].map((s) => rect(document.querySelector(s))).filter((r) => zicht(r) && r.top > H * 0.25);
+    const z = touchSubtitleZone({ width: W, height: H, left: [...hudL, ...knoppen.filter(([s]) => s === 'left').map(([, r]) => r)], right: knoppen.filter(([s]) => s === 'right').map(([, r]) => r) });
+    const key = z.left + '|' + z.right + '|' + z.bottom;
+    if (key === subZoneKey) return;
+    subZoneKey = key;
+    h.style.setProperty('--t-sub-left', z.left + 'px'); h.style.setProperty('--t-sub-right', z.right + 'px'); h.style.setProperty('--t-sub-bottom', z.bottom + 'px');
+    h.classList.add('touch-subzone');
+  }
+  setVisibleInterval(markSubtitleZone, 400);
   setVisibleInterval(() => {
     refreshBrake();
     drainVibes();

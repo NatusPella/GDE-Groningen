@@ -161,6 +161,32 @@ if (want('hudtest')) await guard('hudtest', async () => {
   if (wp) wp.innerHTML = '<svg class="hud-weapon-icon" viewBox="0 0 48 24" aria-hidden="true"></svg><span class="hud-weapon-col"><span class="hud-weapon-text">Pistool</span><small class="hud-weapon-ammo">12</small></span>';
   await shot('hudtest', 800);
 });
+// S13 (#1486): de touch-HUD in zones. Een plaatskaart (Nieuwe plek), een nieuwskaart en een ondertitel tegelijk; de meting noemt elk paar
+// van die drie, de straatnaam, de minikaart en de knoppen dat elkaar raakt.
+if (want('zones')) await guard('zones', async () => {
+  teleport(...P(100, 77));
+  // de opening (film, Overslaan) moet voorbij zijn: anders toont de HUD niets
+  for (let i = 0; i < 60 && ['cine-hide-hud', 'opening-wacht', 'intro-montage'].some((c) => document.body.classList.contains(c)); i++) await sleep(500);
+  await sleep(3500);
+  const SN = await imp('sightingnotice');
+  SN.announceSighting({ kind: 'place', name: 'Grote Markt', line: 'Het plein van Grunn', key: 's13-zones-' + Date.now() });
+  if (window.__phonefeed) window.__phonefeed.notify({ text: 'KIEKDOAR MELDT: Nieuwe bankjes op de Grote Markt. De gemeente zet ze er voor de zomer neer.' });
+  await sleep(2500);
+  let sub = document.getElementById('banter-sub');
+  if (sub) { const sp = sub.querySelector('.ds-sub-speaker'), ln = sub.querySelector('.ds-sub-line'); if (sp) sp.textContent = 'Tessa:'; if (ln) ln.textContent = 'Eén matras, drie dozen en een pot mosterd. Dit is onze hele inboedel.'; sub.style.opacity = '1'; }
+  await sleep(700);
+  const deel = { plaats: '#hud .hud-place.on .pl-name', straat: '#hud .hud-location', nieuws: '#hud .pf-card.on, #hud .pf-card', ondertitel: '#banter-sub', minikaart: '#hud .hud-minimap-wrap' };
+  const rect = {};
+  for (const [k, sel] of Object.entries(deel)) { const e = [...document.querySelectorAll(sel)].find(visible); if (e) rect[k] = R(e); }
+  const knoppen = [...document.querySelectorAll('#touch-ui .t-btn')].filter(visible).map((e) => ({ t: e.textContent.trim(), ...R(e) }));
+  const botsing = [];
+  const ks = Object.keys(rect);
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (hit(rect[ks[i]], rect[ks[j]])) botsing.push(ks[i] + ' x ' + ks[j]);
+  for (const k of ['plaats', 'nieuws', 'ondertitel']) if (rect[k]) for (const b of knoppen) if (hit(rect[k], b)) botsing.push(k + ' x knop ' + b.t);
+  out.push({ name: 'zones-meting', viewport: innerWidth + 'x' + innerHeight, rect, botsing });
+  await shot('zones', 300);
+  if (sub) sub.style.opacity = '0';
+});
 if (want('auto')) await guard('auto', () => ride('auto', onRoad(), 14));
 if (want('motor')) await guard('motor', () => ride('motor', onRoad({ scooter: true, model: MOTO.MOTORBIKE_MODELS.sport }), 6));
 if (want('boot')) await guard('boot', async () => {
