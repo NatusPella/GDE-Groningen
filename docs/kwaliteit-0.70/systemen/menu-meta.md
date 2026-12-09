@@ -84,7 +84,7 @@ Telling: AF 2, POLISH 7, HALF 3, KAPOT 0.
 ### Vastgelopen (HALF)
 - **#1450 bevestigd**: na 240 s binnen 12 m (`softlock.js:17-18`, r. 118-154) zet `bring` de speler zonder vraag bij het doel (`story.js` ca. r. 1698). De teller kijkt niet naar invoer: AFK zonder pauze, praten met een vriend in Samen spelen of rondkijken telt als vastzitten. Lang vissen (activiteit) wordt na 900 s zonder 12 m beweging afgebroken (`softlock.js:132`). Betere lus: alleen tellen bij invoer zonder voortgang, op 240 s een kaart "Zit je vast?" met [Breng me bij het doel] [Nee, ik kijk rond] die de teller terugzet. M, bestaand **#1450**.
 - Gefixt: twee teksten noemden "menu, Overzicht" zonder Spel.
-- Handmatige knoppen bestaan (Spel › Overzicht: "Vastgelopen? Zet me vrij", "Breng me bij het doel", "Sla over"); in beeld gezien in een nieuw spel.
+- Handmatige knoppen bestaan: Spel › Overzicht, regel "Vastgelopen?" met Naar huis, Zet me vrij en Breng me bij het doel (beeld 05, nieuw spel); Sla over komt erbij als een stap vastzit.
 
 ## De 5 belangrijkste taken
 1. Vangnet vraagt eerst en telt alleen bij invoer (#1450, M).
