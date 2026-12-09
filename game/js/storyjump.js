@@ -2,13 +2,14 @@
 // Puur, zodat scripts/storyjump_test.mjs het zonder spel kan testen.
 const fin = (v) => Number.isFinite(v);
 
-// state: { missionActive, pigeon, heliRun, inVehicle }. Volgorde: eerst de missie weg (die geeft het voertuig vrij),
+// state: { missionActive, pigeon, heliRun, train, inVehicle }; train: de speler rijdt een trein (traindrive.js). Volgorde: eerst de missie weg (die geeft het voertuig vrij),
 // dan duif en helikopterrun, en als laatste uit het voertuig (ook als dat vliegt of vaart).
 export function jumpPrep(state = {}) {
   const todo = [];
   if (state.missionActive) todo.push('abortMission');
   if (state.pigeon) todo.push('stopPigeon');
   if (state.heliRun) todo.push('abortHeli');
+  if (state.train) todo.push('quitTrain'); // kwaliteitsronde 0.70: anders blijft hij na de sprong in de cabine zitten
   if (state.inVehicle) todo.push('exitVehicle');
   return todo;
 }

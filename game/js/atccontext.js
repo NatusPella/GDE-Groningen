@@ -38,7 +38,7 @@ export function buildContext(w, p, pos, heliVariant = null) {
     kind,
     onGround: kind === 'balloon' ? !!v.onGround : v.onGround !== false,
     speed: Math.abs(v.speed || 0),
-    agl: Math.max(0, (v.z || 0) - gh),
+    agl: kind === 'balloon' ? Math.max(0, v.z || 0) : Math.max(0, (v.z || 0) - gh), // the balloon's z is already above the ground (balloonflight.js)
     vz: Number.isFinite(v.vz) ? v.vz : 0,
     throttle: v.throttle || 0,
     stalled: !!(v.plane && v.plane.stalled),

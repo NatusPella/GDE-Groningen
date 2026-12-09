@@ -165,9 +165,10 @@ export function board(world, { t, cab: cab_ }) {
   } else world.addMessage('Weer aan de knoppen', 2);
 }
 
-// A loaded save ends a train drive where it is (savegame.js).
-export function quitTrainDrive(world) {
-  if (world.trainDriving) stopDriving(world, false);
+// A loaded save ends a train drive where it is (savegame.js). placeOutside: the player stands next to the cab
+// afterwards (the end of the M19 ride, stagerit.js leaveRit), instead of where the hidden rider was.
+export function quitTrainDrive(world, placeOutside = false) {
+  if (world.trainDriving) stopDriving(world, placeOutside);
 }
 
 // fromCar: de wagen waaruit de speler stapt (een deur van een andere wagen dan de cabine), met de voorkeurskant.

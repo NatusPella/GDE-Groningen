@@ -33,6 +33,7 @@ ok(humanPowered({ isBoat: true, model: { kind: 'waterfiets' } }), 'waterfiets is
 ok(!humanPowered({ isBoat: true, model: { kind: 'sloep' } }), 'sloep niet');
 ok(sailPowered({ isBoat: true, model: { sail: true } }), 'sail-model zeilt');
 ok(!sailPowered({ isBoat: true, model: { kind: 'sloep' } }), 'sloep zeilt niet');
+ok(sailPowered({ isBoat: true, model: { zeil: true, kind: 'dinghy' } }) && noMotor({ isBoat: true, model: { zeil: true, kind: 'dinghy' } }), 'de zeilboot uit de winkel (zeil: true) heeft geen motorgeluid (kwaliteitsronde 0.70)');
 ok(noMotor(kayak()) && noMotor(sailboat()) && !noMotor({ isBoat: true, model: { kind: 'sloep' } }), 'noMotor = human of sail');
 ok(!humanPowered(null) && !sailPowered(undefined) && !noMotor(null), 'null/undefined blijven veilig');
 

@@ -14,6 +14,7 @@ import { haakFx } from './sfx/haken.js'; // ronde 4: omroepbel op het perron
 import { getTrains, getRoutes, routePoint, addMissionTrain, parkTrain, clearTrackFor, placeTrain } from './railway.js';
 import { groepKlaar, WACHT_OP_ANDEREN } from './stagegroep.js';
 import { buildMissionDressing, spoorHoek } from './missiedecor.js'; // AAA M19: het perron wacht bij de aankomst
+import { quitTrainDrive } from './traindrive.js';
 
 const NEAR_LINE = 120;   // m: a route this close to the platform counts as the line
 const NEAR_TRAIN = 70;   // m: a parked or dwelling train this close is the train
@@ -97,6 +98,13 @@ export function enterRit(world, st, S) {
   R.route = route;
   const [px, py] = routePoint(route, Math.max(0, Math.min(route.len, s0 + dir * length)));
   R.platform = { x: px, y: py };
+}
+
+// Kwaliteitsronde 0.70: the ride stage ends (done, failed or finished from the test menu) while the player may still
+// sit in the cab of the mission train. Then he stands next to it on the platform, not locked in the cab into the next mission.
+export function leaveRit(world, S) {
+  const R = S && S.rit;
+  if (R && R.train && world.trainDriving === R.train) quitTrainDrive(world, true);
 }
 
 // per frame. Returns 'done', { fail: reason } or null.

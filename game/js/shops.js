@@ -184,7 +184,7 @@ export const PADDLE_UPGRADES = [
   { id: 'peddels', label: 'Carbon peddels', desc: 'Licht als een veertje: +20% top, +25% trekkracht', price: 60, mult: { maxSpeed: 1.2, accel: 1.25 } },
 ];
 const PADDLED = new Set(['kano', 'kajak', 'waterfiets', 'sup', 'skiff']);
-const isSailBoat = (v) => !!(v && v.isBoat && v.model && v.model.sail);
+const isSailBoat = (v) => !!(v && v.isBoat && v.model && (v.model.sail || v.model.zeil));
 function upgradeListFor(v) {
   if (v && v.isBoat) return isSailBoat(v) ? SAIL_UPGRADES : PADDLED.has(v.model.kind) ? PADDLE_UPGRADES : BOAT_UPGRADES;
   return isTwoWheeler(v) ? (isMotorised(v.model) ? MOTO_UPGRADES : BIKE_UPGRADES) : CAR_UPGRADES;

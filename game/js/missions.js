@@ -77,7 +77,7 @@ import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RE
 import { markChaser, roleOfModelName } from './chaserlook.js';
 import { startConvoy, spawnLimo, updateConvoy, convoyStatus, disposeConvoy } from './convoy.js';
 import { enterChoice, updateChoice, closeChoice } from './stagechoice.js';
-import { enterRit, updateRit } from './stagerit.js';
+import { enterRit, updateRit, leaveRit } from './stagerit.js';
 import { enterTiming, updateTiming, closeTiming, timingTag } from './stagetiming.js';
 import { qteStandVan, bakeRegels } from './qte.js'; // #962: de quicktime-stand van deze speler
 import { buildWaitDressing, updateWaitDressing, disposeWaitDressing, tickWaitFigure } from './wachtprops.js';
@@ -1372,6 +1372,8 @@ function endInFailure(world, text) {
   if (world.pigeonMode) stopPigeonMode(world);
   // an aborted or skipped H15 must not leave the heli run flying on
   if (isHeliRunActive()) abortHeliRun();
+  // and a failed, aborted or jumped-over M19 ride must not leave the player locked in the cab of the museum train
+  if (chainState().stage) leaveRit(world, chainState().stage);
   dropPursuer(world);
   // release before the stage goes: releaseMissionVehicle reads stage.target to hand a chased vehicle back to traffic
   releaseMissionVehicle(world);
@@ -3681,7 +3683,7 @@ function updateStages(dt, world, def) {
       break;
     case 'rit': {
       const r = updateRit(dt, world, st, S, hint);
-      if (r === 'done') nextStage(world, def);
+      if (r === 'done') { leaveRit(world, S); nextStage(world, def); }
       else if (r && r.fail) fail(world, def, r.fail);
       break;
     }
@@ -3934,6 +3936,7 @@ export const missionDebug = {
       if (cur && cur.kind === 'fuse') { closeFuse(); camerasOff(); }
       if (cur && cur.kind === 'boatchase' && chainState().stage && chainState().stage.boat) chainState().stage.boat.speed = 0;
       if (cur && cur.kind === 'heli' && isHeliRunActive()) abortHeliRun();
+      if (cur && cur.kind === 'rit') leaveRit(world, chainState().stage);
       if (chainState().phase !== 'active') { syncPub(world); return true; }
       if (chainState().stage && def.stages[chainState().stageIndex] && def.stages[chainState().stageIndex].kind === 'pigeon' && world.pigeonMode) stopPigeonMode(world);
       if (world.wanted) { world.wanted = 0; world.wantedDecayTimer = 0; }

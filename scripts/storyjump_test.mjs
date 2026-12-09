@@ -13,6 +13,7 @@ ok(J.jumpPrep({}).length === 0 && J.jumpPrep().length === 0, 'niets te stoppen: 
 ok(J.jumpPrep({ inVehicle: true }).join() === 'exitVehicle', 'alleen uit het voertuig');
 ok(J.jumpPrep({ missionActive: true, pigeon: true, heliRun: true, inVehicle: true }).join() === 'abortMission,stopPigeon,abortHeli,exitVehicle', 'volgorde: missie, duif, heli, voertuig');
 ok(J.jumpPrep({ missionActive: true, inVehicle: true })[0] === 'abortMission', 'de missie gaat eerst');
+ok(J.jumpPrep({ train: true, inVehicle: false }).join() === 'quitTrain', 'een treinrit stopt bij de sprong (anders opgesloten in de cabine, kwaliteitsronde 0.70)');
 
 const def = { start: { x: 1000, y: -500 } };
 const mid = () => 0; // hoek 0
@@ -37,7 +38,7 @@ ok(s6.x === 1012, 'vrije eerste plek blijft de eerste');
 // de bron: devJumpTo gebruikt de plan-functies en sluit duif, heli en voertuig af
 const story = readFileSync(path.join(root, 'game/js/story.js'), 'utf8');
 const fn = story.slice(story.indexOf('export function devJumpTo'), story.indexOf('export function devCompleteStep'));
-for (const part of ['jumpPrep(', 'jumpSpot(', 'buildingAt(', 'waterAt(', 'failActiveMission(', 'stopPigeonMode(', 'abortHeliRun(', 'exitVehicle(', 'opts.start']) ok(fn.includes(part), 'devJumpTo gebruikt ' + part);
+for (const part of ['jumpPrep(', 'jumpSpot(', 'buildingAt(', 'waterAt(', 'failActiveMission(', 'stopPigeonMode(', 'abortHeliRun(', 'quitTrainDrive(', 'exitVehicle(', 'opts.start']) ok(fn.includes(part), 'devJumpTo gebruikt ' + part);
 ok(fn.indexOf('failActiveMission(') < fn.indexOf('if (isMissionActive()) return false'), 'de missie wordt afgebroken vóór de controle');
 
 // #261: de ring rond de landingsplek
