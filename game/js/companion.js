@@ -20,9 +20,10 @@ import { registerPoseSource, unregisterPoseSource, TAMMO_APPEARANCE, ANITA_APPEA
 // Tammo and Tessa are always out together: whichever one the player is NOT
 // controlling is this module's "companion" - an AI-controlled buddy that
 // follows on foot, rides along as a passenger when the player drives, and
-// respawns-and-walks-back if it gets killed. Swapping control (the 'c' key,
-// handled in player.js) just trades physical state between hoofdspeler(world)
-// and world.companion - this file never touches which one is "the player".
+// respawns-and-walks-back if it gets killed. Swapping (story.js swapCharacter per
+// story step, karakterbonus.js for farming and football; there is no free swap key)
+// trades the character between hoofdspeler(world) and world.companion - this file
+// never touches which one is "the player".
 
 const FOLLOW_DIST = 3.2;
 const ARRIVE_SLACK = 1.1;
