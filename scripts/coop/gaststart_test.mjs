@@ -244,7 +244,7 @@ const uitSlots = (log) => log.filter(([, b]) => b.f === 'uit').map(([s]) => s).s
   check('een baan van de host zelf: hij doet mee en hoeft niets te kiezen', B.hostMeeBijbaan(st2) && st2.keuze[0] === undefined);
   const st3 = B.maakBijbaan();
   B.beginBijbaan(st3, 'taxi', 'Taxi', [1], 1, 'Tessa');
-  const af = B.tikBijbaan(st3, 11, new Set([1]));
+  const af = B.tikBijbaan(st3, B.UITNODIGING_S + 1, new Set([1])); // de vraag staat UITNODIGING_S open (20 s sinds S4, #1481)
   check('geen antwoord van de host is nee, zonder bericht naar de host', st3.keuze[0] === 'nee' && af.length === 0 && st3.gesloten);
   const mee = { coopNet: { role: 'host', bijbaan: Object.assign(B.maakBijbaan(), {}) } };
   check('zonder baan doet de host gewoon mee (loon zoals altijd)', B.bijbaanHostMee(mee) === true && B.bijbaanHostMee({}) === true);

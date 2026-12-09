@@ -46,7 +46,7 @@ export function maakVaart(id, level = 1) {
   return {
     id: h.id, haven: h.haven, fase: 'uit', t: 0,
     budget: VAART.budget - (clampNiveau(level) - 1) * VAART.perNiveau,
-    tehard: 0, stoten: 0, klaar: false, mislukt: false,
+    tehard: 0, stoten: 0, klaar: false, mislukt: false, uitkijk: false, trossen: false,
     koers: Math.atan2(h.boei.y - h.kade.y, h.boei.x - h.kade.x),
   };
 }
@@ -89,8 +89,8 @@ export function stapVaart(s, { x, y, speed = 0, bump = 0 } = {}, dt = 0) {
   const d = doelVan(s);
   const dist = Math.hypot(d.x - x, d.y - y);
   if (s.fase === 'uit') {
-    if (dist <= VAART.boeiR) { s.fase = 'terug'; ev.push({ type: 'boei' }); }
-  } else if (dist <= VAART.aanlegR && speed <= VAART.aanlegV) {
+    if (dist <= (s.uitkijk ? BEMANNING.boeiR : VAART.boeiR)) { s.fase = 'terug'; ev.push({ type: 'boei' }); }
+  } else if (s.trossen ? dist <= BEMANNING.aanlegR && speed <= BEMANNING.aanlegV : dist <= VAART.aanlegR && speed <= VAART.aanlegV) {
     s.klaar = true;
     ev.push({ type: 'klaar' });
   }
@@ -104,11 +104,36 @@ export function uitslagVan(s) {
   const schoon = s.tehard === 0 && s.stoten < 0.2;
   return {
     base: Math.round(Math.max(0, 90 + opTijd * 70 - s.tehard * 4)),
-    tip: schoon ? 30 : 0,
+    tip: (schoon ? 30 : 0) + (s.uitkijk ? BEMANNING.fooi : 0) + (s.trossen ? BEMANNING.fooi : 0),
     flawless: schoon,
     text: schoon ? 'Netjes geloodst: de havenmeester knikt.' : 'Het schip ligt vast, maar de havenmeester keek even.',
     failed: false,
   };
+}
+
+// Samen spelen (kwaliteitsronde 0.70 S4b, #1481): de bemanning van een meespeler aan boord (sidejob_zeeschip.js helperActie).
+// Uitkijk: op weg naar de boei meldt hij met E "boei vrij"; de boei telt dan al op 60 m (keren mag ruimer). Bootsman: terug bij de kade
+// gooit hij met E de trossen vast; dan ligt het schip al stil genoeg bij 2 m/s en op 60 m (korter aanleggen). Elk een fooi, één keer per ronde.
+export const BEMANNING = { boeiR: 60, aanlegR: 60, aanlegV: 2.0, bereik: 140, fooi: 10 };
+// Waarom de bemanning nu niets kan doen (een tekst), of null als het kan. x, y, speed: het schip.
+export function bemanningWaarom(s, { x, y, speed = 0 } = {}) {
+  if (!s || s.klaar || s.mislukt) return 'Het schip ligt al aan de kade.';
+  const d = afstandTotDoel(s, x, y);
+  if (s.fase === 'uit') {
+    if (s.uitkijk) return 'Je hebt de boei al vrij gemeld.';
+    return d <= BEMANNING.bereik ? null : 'Uitkijk: meld de boei als die in zicht komt.';
+  }
+  if (s.trossen) return 'De trossen liggen al klaar.';
+  if (d > BEMANNING.bereik) return 'Bootsman: gooi de trossen vast bij de kade.';
+  return speed > 3 ? 'Eerst vaart minderen, dan de trossen.' : null;
+}
+// Doe de hulp: { ok, tekst }.
+export function bemanningHelpt(s, schip = {}) {
+  const waarom = bemanningWaarom(s, schip);
+  if (waarom != null) return { ok: false, tekst: waarom };
+  if (s.fase === 'uit') { s.uitkijk = true; return { ok: true, tekst: 'Uitkijk: "Boei vrij!" Je mag nu ruimer keren.' }; }
+  s.trossen = true;
+  return { ok: true, tekst: 'Bootsman: de trossen liggen klaar. Leg rustig aan, het schip wordt vastgehaald.' };
 }
 
 // Voor het scherm: de regel onder de titel.

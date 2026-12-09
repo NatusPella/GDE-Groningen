@@ -43,7 +43,7 @@ function sessie(gasten = 1) {
 // De nep-loper: dezelfde haken als sidejobs.js (startJob, completeRound, endShift, publish, sideJobActions), met de regels van de vier banen in het klein.
 //  taxi: het ophalen en afzetten doet de host zelf. bezorger: ophalen en afgeven door wie bij de deur staat (afstandNaast). krantenwijk: de stapel is gedeeld.
 //  vracht: de host rijdt; de bijrijder helpt met E bij laden en lossen (dezelfde pure stap als in vrachtmarkt.js), bij de truck.
-const NAMEN = { taxi: 'Grunn Taxi', bezorger: 'Hap & Rap bezorger', krantenwijk: 'Krantenwijk', vracht: 'Hunze Vrachtvervoer', bus: 'Streekbus' };
+const NAMEN = { taxi: 'Grunn Taxi', bezorger: 'Hap & Rap bezorger', krantenwijk: 'Krantenwijk', vracht: 'Hunze Vrachtvervoer', bus: 'Stadsbus lijn 3', fietsdepot: 'Fietsdepot' };
 const DEUR = { x: 100, y: 0 }, KLANT = { x: 200, y: 0 }, TRUCK = { x: 10, y: 0 };
 function nepBanen(w, { spot = null } = {}) {
   let ctx = null, verzoek = null;
@@ -69,10 +69,10 @@ function nepBanen(w, { spot = null } = {}) {
       publish(); return true;
     },
     ctx: () => ctx,
-    complete(base = 60, xp = 10) { // = completeRound in sidejobs.js
+    complete(base = 60, xp = 10, slots = null) { // = completeRound in sidejobs.js (slots = res.coopSlots: wie aan boord zat, S4b)
       const vak = vakVanBaan(ctx.id), total = base;
       if (!ctx.owner) w.money += total; // de eigenaar van de baan is de host: zijn loon; een gastenbaan betaalt via de beloning (#492)
-      const gedeeld = w.coopBijbaanBeloning ? w.coopBijbaanBeloning(ctx.id, base, vak, xp, ctx.round, ctx.owner) : false;
+      const gedeeld = w.coopBijbaanBeloning ? w.coopBijbaanBeloning(ctx.id, base, vak, xp, ctx.round, ctx.owner, slots) : false;
       if (!gedeeld && !ctx.owner && w.coopDeel) w.coopDeel(total, { vak, basis: base, xp });
       ctx.verdiend += total; ctx.streak++; ctx.round++; ctx.fase = ctx.id === 'vracht' ? 'klaar' : 'ophalen'; publish(); // vracht: tussen twee ronden valt er niets te laden
     },
@@ -118,9 +118,9 @@ const geld = (s) => s.gs.map((g) => g.gw.money);
 
 // ------------------------------------------------------------------ het kader: de regels en de berichten
 t('de tabel: taxi, bezorger, krantenwijk, vracht, rondvaart, veerdienst en rechtbank met een rol en een hulptekst; een andere baan is niet gedeeld', () => {
-  assert.deepEqual(Object.keys(B.BIJBAAN_REGELS).sort(), ['balenrit', 'berging', 'bezorger', 'bietenoogst', 'binnenvaart', 'cabaret', 'fietssoep', 'krantenwijk', 'loket', 'marktkraam', 'melkrit', 'rechtbank', 'rondvaart', 'rondvaarttour', 'schoolrit', 'snackoverlast', 'studentenfeest', 'taxi', 'taxinacht', 'tjalke', 'toeristengids', 'veerdienst', 'vracht']);
+  assert.deepEqual(Object.keys(B.BIJBAAN_REGELS).sort(), ['balenrit', 'bernard', 'berging', 'bezorger', 'bietenoogst', 'binnenvaart', 'boerderij', 'bus', 'cabaret', 'energielabel', 'fietssoep', 'helix', 'kamerkoning', 'krantenwijk', 'lijn', 'loket', 'marktkraam', 'melkrit', 'museumbus', 'niemeyer', 'promotie', 'rechtbank', 'rondvaart', 'rondvaarttour', 'schoolrit', 'snackoverlast', 'studentenfeest', 'studiestaat', 'suikerbieten', 'taxi', 'taxinacht', 'tjalke', 'toeristengids', 'veerdienst', 'verhuizing', 'vigilantia', 'vismarktkoerier', 'vracht', 'wolkenhal', 'zeeschipeems', 'zeeschipwad'].sort());
   for (const [id, r] of Object.entries(B.BIJBAAN_REGELS)) assert.ok(r.rol.length > 3 && r.hulp.length > 20, id);
-  assert.equal(B.bijbaanMetCoop('taxi'), true); assert.equal(B.bijbaanMetCoop('bus'), false); assert.equal(B.bijbaanMetCoop('constructor'), false);
+  assert.equal(B.bijbaanMetCoop('taxi'), true); assert.equal(B.bijbaanMetCoop('bus'), true); assert.equal(B.bijbaanMetCoop('constructor'), false); assert.equal(B.bijbaanMetCoop('fietsdepot'), false);
   const alles = JSON.stringify(B.BIJBAAN_REGELS) + [B.BIJBAAN_TEKST.hostStart('A','B'), B.BIJBAAN_TEKST.laat('B'), B.BIJBAAN_TEKST.ja('B','h'), B.BIJBAAN_TEKST.gevraagd('B'), B.BIJBAAN_TEKST.bezig, B.BIJBAAN_TEKST.nee, B.BIJBAAN_TEKST.eindOk].join(' ');
   assert.ok(!/gastheer/i.test(alles), 'in het spel heet het "wie het spel opende", niet "gastheer"');
 });
@@ -198,12 +198,12 @@ t('taxi: de gast start zelf (E bij het startpunt): de host start de baan, de gas
   s.lopers.eind('ok'); s.step(1);
 });
 
-t('een baan die niet gedeeld wordt (streekbus) blijft bij de host: geen verzoek, en de beloning loopt via het oude delen', () => {
-  const s = sessie(1); s.step(2); const lopers = nepBanen(s.hw); nepBanen(s.gs[0].gw, { spot: { id: 'bus', name: 'Streekbus' } });
+t('een baan die niet gedeeld wordt (fietsdepot) blijft bij de host: geen verzoek, en de beloning loopt via het oude delen', () => {
+  const s = sessie(1); s.step(2); const lopers = nepBanen(s.hw); nepBanen(s.gs[0].gw, { spot: { id: 'fietsdepot', name: 'Fietsdepot' } });
   assert.equal(B.bijbaanGastE(s.gs[0].gw), true, 'de gewone melding "Alleen bij wie het spel opende" blijft');
   assert.ok(tekstIn(s.gs[0].gw, /Alleen bij wie het spel opende/), 'de gast leest waarom deze baan niet gedeeld is');
-  assert.equal(s.hw.coopBijbaanStart('bus', 'Streekbus', null), false);
-  lopers.start('bus'); s.step(1); assert.ok(!(s.gs[0].gw.coopBijbaanGast && s.gs[0].gw.coopBijbaanGast.uitn), 'geen uitnodiging');
+  assert.equal(s.hw.coopBijbaanStart('fietsdepot', 'Fietsdepot', null), false);
+  lopers.start('fietsdepot'); s.step(1); assert.ok(!(s.gs[0].gw.coopBijbaanGast && s.gs[0].gw.coopBijbaanGast.uitn), 'geen uitnodiging');
   let delen = 0; const oud = s.hw.coopDeel; s.hw.coopDeel = (...a) => { delen++; return oud(...a); };
   const geldVoor = s.gs[0].gw.money;
   lopers.complete(60, 10); assert.equal(delen, 1, 'het oude delen werkt nog voor andere banen');
@@ -212,6 +212,55 @@ t('een baan die niet gedeeld wordt (streekbus) blijft bij de host: geen verzoek,
   assert.equal(s.gs[0].gw.money, geldVoor, 'een afwezige gast krijgt geen loon van een baan zonder regel');
   assert.equal(s.gs[0].gw.coopVerdiend || 0, 0);
   lopers.eind('ok');
+});
+
+// S4b (#1481): lijn 3 en de lijndienst. Alleen wie het spel opende start ze (gastStart false), een gast krijgt wel Meedoen? en het doel,
+// en het rondeloon gaat één keer naar wie meedoet én aan boord zat (coopSlots), nooit nog eens via coopDeel.
+t('lijn 3: een gast start hem niet zelf, krijgt wel de uitnodiging; loon alleen als hij aan boord zat, en maar één keer', () => {
+  const s = sessie(1); s.step(2); const lopers = nepBanen(s.hw); const g = s.gs[0].gw; nepBanen(g, { spot: { id: 'bus', name: 'Stadsbus lijn 3' } });
+  assert.equal(B.bijbaanGastE(g), true, 'E bij het bord geeft een melding');
+  assert.ok(tekstIn(g, /start wie het spel opende/), 'de gast leest dat de ander de bus start');
+  s.step(1); assert.equal(lopers.ctx(), null, 'er is geen baan gestart op verzoek van de gast');
+  assert.equal(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'bus' }), null, 'een startverzoek voor de bus wordt niet gelezen');
+  assert.equal(B.leesGast({ k: 'bijbaangast', a: 'start', id: 'lijn' }), null, 'ook niet voor de lijndienst');
+  lopers.start('bus'); s.step(1);
+  assert.ok(g.coopBijbaanGast && g.coopBijbaanGast.uitn, 'de gast krijgt Meedoen?');
+  druk(g, 'j'); s.step(2);
+  assert.ok(g.sideJob && g.sideJob.active && g.sideJob.id === 'bus', 'het doel staat op de kaart van de gast');
+  let delen = 0; const oud = s.hw.coopDeel; s.hw.coopDeel = (...a) => { delen++; return oud(...a); };
+  const voor = g.money;
+  lopers.complete(60, 10, []); s.step(1);
+  assert.equal(g.money, voor, 'niet aan boord: geen loon');
+  lopers.complete(60, 10, [1]); s.step(1);
+  assert.equal(g.money, voor + 60, 'aan boord: het volle rondeloon, één keer');
+  assert.equal(delen, 0, 'geen tweede betaling via coopDeel');
+  lopers.eind('ok');
+});
+t('S4b: de nieuwe regels hebben een rol en een hulp; de E-banen noemen {E}; bus, lijn en boerderij start alleen de opener', () => {
+  for (const id of ['boerderij', 'suikerbieten', 'museumbus', 'verhuizing', 'zeeschipwad', 'zeeschipeems', 'studiestaat', 'energielabel', 'bernard']) {
+    assert.equal(B.BIJBAAN_REGELS[id].actie, true, id); assert.ok(B.BIJBAAN_REGELS[id].hulp.includes('{E}'), id);
+  }
+  for (const id of ['bus', 'lijn', 'boerderij']) assert.equal(B.gastMagStarten(id), false, id);
+  for (const id of ['taxi', 'verhuizing', 'vismarktkoerier', 'museumbus']) assert.equal(B.gastMagStarten(id), true, id);
+  assert.equal(B.gastMagStarten('fietsdepot'), false, 'zonder regel nooit');
+  assert.equal(B.BIJBAAN_REGELS.verhuizing.alleenBijHulp, true, 'de tweede sjouwer houdt E vrij om in te stappen');
+});
+t('beloningBijbaan met slots: alleen wie meedoet en in de lijst staat', () => {
+  const st = B.maakBijbaan(0); B.beginBijbaan(st, 'lijn', 'Streekbus', [1, 2]); B.antwoordBijbaan(st, 1, true); B.antwoordBijbaan(st, 2, true);
+  const v = new Set([1, 2]);
+  assert.deepEqual(B.beloningBijbaan(st, v, { basis: 50, slots: [2] }).map((b) => b.slot), [2]);
+  assert.deepEqual(B.beloningBijbaan(st, v, { basis: 50 }).map((b) => b.slot), [1, 2], 'zonder slots iedereen die meedoet');
+});
+t('de tweede sjouwer: E is voor de baan alleen als er iets te sjouwen is, en niet in het busje', () => {
+  const s = sessie(1); s.step(2); const g = s.gs[0].gw; nepBanen(g);
+  g.coopBijbaanGast = { deelt: true, id: 'verhuizing', owner: 0, uitn: null, actieT: -99 };
+  let verstuurd = 0; const oud = g.coopNet.session.sendEvent; g.coopNet.session.sendEvent = (e) => { if (e && e.a === 'actie') verstuurd++; return oud.call(g.coopNet.session, e); };
+  g.sideJob = { active: true, id: 'verhuizing', help: false }; g.coopInVoertuig = false;
+  B.bijbaanGastE(g); assert.equal(verstuurd, 0, 'niets te sjouwen: E doet wat het altijd doet');
+  g.sideJob.help = true; g.coopInVoertuig = true; g.time = 10;
+  B.bijbaanGastE(g); assert.equal(verstuurd, 0, 'in het busje: E is uitstappen');
+  g.coopInVoertuig = false; g.time = 20;
+  assert.equal(B.bijbaanGastE(g), true); assert.equal(verstuurd, 1, 'te voet en er is iets te sjouwen: E pakt op');
 });
 
 // ------------------------------------------------------------------ meedoen: J, N en niets; geen late instap
@@ -425,7 +474,7 @@ t('de regels voor een gast: bijbanen zijn deels; de teksten in het spel en in do
 t('de haken in de bron: sidejobs.js, de drie banen, coopnet.js en het scherm van de gast', () => {
   const sj = bron('sidejobs.js');
   assert.match(sj, /world\.coopBijbaanStart\(job\.id, job\.name, verzoekVan, owner\)/, 'startJob meldt de baan, met de eigenaar (#492)');
-  assert.match(sj, /world\.coopBijbaanBeloning\(c\.job\.id, deelBasis, vak, xp, c\.round, owner\)/, 'completeRound betaalt de basis plus fooi, met de groepsbonus, het ronde-nummer en de eigenaar');
+  assert.match(sj, /world\.coopBijbaanBeloning\(c\.job\.id, deelBasis, vak, xp, c\.round, owner, Array\.isArray\(res\.coopSlots\) \? res\.coopSlots : null\)/, 'completeRound betaalt de basis plus fooi, met de groepsbonus, het ronde-nummer, de eigenaar en wie aan boord zat (S4b)');
   assert.match(sj, /metGroepsbonus/, 'de groepsbonus zit in de beloning');
   assert.equal((sj.match(/world\.coopDeel\(/g) || []).length, 1, 'het oude delen blijft één keer, voor de andere banen');
   assert.match(sj, /world\.coopBijbaanEind\(kind, owner\)/, 'endShift meldt het einde per speler');

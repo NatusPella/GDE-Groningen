@@ -149,10 +149,15 @@ function makeJob(spec) {
       }
     },
 
-    // Samen spelen (#683): de tweede balie neemt een klant over (E), elke klant is extra fooi voor beiden.
-    helperActie(c) {
+    // Samen spelen (#683): de tweede balie neemt een klant over (E), elke klant is extra fooi voor beiden. Sinds S4b (#1481) geldt
+    // dit voor alle tien de kantoorklussen, en alleen voor een helper die bij de bezoeker staat (niet van overal in de stad).
+    helperActie(c, h) {
       const d = c.data;
       if (d.phase !== 'ask' && d.phase !== 'answered') return false;
+      if (h && Number.isFinite(h.x) && Number.isFinite(h.y) && d.dest && dist(h.x, h.y, d.dest.x, d.dest.y) > ARRIVE_R + 12) {
+        if (h.slot >= 1 && c.world.coopMeld) c.world.coopMeld(h.slot, `Loop eerst naar ${d.dest.visit ? 'de bezoeker' : d.dest.name}.`);
+        return false;
+      }
       const r = hulpStap(d.help);
       if (!r.ok) return false;
       d.help = r.help;

@@ -118,8 +118,15 @@ function depart(c) {
   const base = n * 11 + d.onTime * 5;
   const tip = d.comfort >= 80 ? 15 : d.comfort >= 50 ? 5 : 0;
   const early = d.earlyDeps ? `, ${d.earlyDeps}× te vroeg weg` : '';
-  c.complete({ base, tip, text: allOn ? 'Rondje keurig op tijd!' : `Rondje gereden (${d.onTime}/${n} op tijd${early}).`, flawless: allOn });
+  // Samen spelen (S4b, #1481): wie meedoet (Meedoen? J, BIJBAAN_REGELS.bus) en aan boord zit, krijgt het rondeloon; wie ergens anders staat niet
+  c.complete({ base, tip, text: allOn ? 'Rondje keurig op tijd!' : `Rondje gereden (${d.onTime}/${n} op tijd${early}).`, flawless: allOn, coopSlots: aanBoordGasten(c.world, c.vehicle) });
   return true;
+}
+
+// De medespelers (plek 1 en hoger) die in deze bus zitten (coopFigures van coopnet.js; zonder samen spelen een lege lijst).
+export function aanBoordGasten(world, bus) {
+  if (!world || !bus) return [];
+  return Object.values(world.coopFigures || {}).filter((f) => f && f.slot >= 1 && f.inVeh === bus).map((f) => f.slot).sort((a, b) => a - b);
 }
 
 export default {

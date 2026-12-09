@@ -325,7 +325,7 @@ t('unlockgate: elke baan hoort bij een loopbaan die het verhaal opent, met een h
 });
 
 // --- Samen spelen: de beloning per speler en de rollen ---------------------------------------------------------------------
-t('Samen: de drie banen te voet hebben een helper-rol op werkt, de vismarktkoerier blijft in het eigen spel', () => {
+t('Samen: de drie banen te voet hebben een helper-rol op werkt, de vismarktkoerier heeft een tweede koerier (S4b)', () => {
   const rol = { studentenfeest: 'tweede barkeeper', marktkraam: 'kraamhulp', toeristengids: 'mede-gids' };
   for (const [id, r] of Object.entries(rol)) {
     assert.equal(B.bijbaanMetCoop(id), true, id);
@@ -335,10 +335,13 @@ t('Samen: de drie banen te voet hebben een helper-rol op werkt, de vismarktkoeri
     assert.ok(B.BIJBAAN_REGELS[id].hulp.includes('{E}') && B.BIJBAAN_REGELS[id].hulp.length > 40);
     assert.equal(S.samenStatus('bijbaan', id), S.WERKT, id);
   }
-  assert.equal(B.bijbaanMetCoop('vismarktkoerier'), false);
-  assert.equal(S.samenStatus('bijbaan', 'vismarktkoerier'), S.NEE);
+  // S4b (#1481): de vismarktkoerier fietst met een tweede koerier, zoals de bezorger (positie telt bij het restaurant, geen E-hulp)
+  assert.equal(B.bijbaanMetCoop('vismarktkoerier'), true);
+  assert.equal(B.BIJBAAN_REGELS.vismarktkoerier.rol, 'tweede koerier');
+  assert.equal(B.BIJBAAN_REGELS.vismarktkoerier.positie, true);
+  assert.equal(B.BIJBAAN_REGELS.vismarktkoerier.actie, false);
+  assert.match(bron('sidejob_pack.js'), /coopHelpers\(\)/, 'de plek van de tweede koerier telt bij het restaurant');
   for (const l of ['het studentenfeest', 'de boerenmarktkraam', 'de toeristengids']) assert.ok(S.samenKan().includes(l), l);
-  assert.ok(!S.samenKan().includes('vismarktkoerier'));
 });
 
 t('Samen: elke deelnemer krijgt de volle uitslag in eigen geld en punten (per speler, #429), wie wegvalt niets meer', () => {

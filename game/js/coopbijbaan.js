@@ -60,8 +60,31 @@ export const BIJBAAN_REGELS = {
   berging: { rol: 'bijrijder', hulp: 'Rijd mee in de sleepwagen. Bij het wrak haak je met {E} mee aan: dan hangt hij er in de helft van de tijd aan.', positie: false, actie: true },
   taxinacht: { rol: 'passagier', hulp: 'Stap met {E} in de nachttaxi en rijd mee. Elke rit levert jou ook het volle loon op.', positie: false, actie: false },
   fietssoep: { rol: 'tweede koerier', hulp: 'Pak een fiets en bezorg mee: wie het eerst bij de deur staat, geeft de soep af.', positie: true, actie: false },
+  // kwaliteitsronde 0.70, S4b (#1481): de rest van de rijdende en sjouwende banen.
+  // gastStart: false = alleen wie het spel opende start deze baan (de boerderij is zijn eigen land; de bussen hangen aan zijn bediening
+  // en zijn lijnen); een gast doet mee als de ander begint. alleenBijHulp: een rol te voet die met E iets oppakt, claimt E alleen als de
+  // baan zegt dat er nu iets te doen is (view().help), zodat E in de rit gewoon instappen blijft.
+  // betaaltZelf: de baan geeft bij complete() zelf mee wie loon krijgt (coopSlots: wie echt aan boord zat); het rondeloon gaat één keer
+  // via de regel en niet nog eens via coopDeel (geen dubbel loon).
+  bus: { rol: 'passagier', hulp: 'Stap in de bus van lijn 3 en rijd het rondje mee. Wie aan het eind van het rondje aan boord zit, krijgt het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
+  lijn: { rol: 'hulpje', hulp: 'Stap in de streekbus voordat hij vertrekt: jij doet de deuren met {O} en de kaartjes met {E}. Per halte en per rit krijg je het volle loon.', positie: false, actie: false, gastStart: false, betaaltZelf: true },
+  boerderij: { rol: 'bijrijder', hulp: 'Rijd mee op de trekker. Op de akker stel je met {E} de machine bij (een ruimere rij), bij het laden laad je met {E} mee. Je krijgt loonwerk per klus.', positie: false, actie: true, gastStart: false },
+  suikerbieten: { rol: 'bijrijder', hulp: 'Rijd mee in de bietentruck. Bij de hoop laad je met {E} mee: de kar is twee keer zo snel vol en er gaat een zeil over de bieten.', positie: false, actie: true },
+  museumbus: { rol: 'rondleider', hulp: 'Rijd mee in de museumbus. Bij een stop vertel je met {E} over de bus: de foto is sneller klaar en de conservator geeft een fooi.', positie: false, actie: true },
+  verhuizing: { rol: 'tweede sjouwer', hulp: 'Sjouw mee: pak met {E} iets bij de oude deur en loop ermee naar het busje; bij het nieuwe adres pak je met {E} iets uit het busje en loop je naar de deur. Onderweg rijd je mee.', positie: true, actie: true, alleenBijHulp: true },
+  vismarktkoerier: { rol: 'tweede koerier', hulp: 'Pak een fiets en bezorg mee: wie het eerst bij het restaurant staat, geeft de vis af.', positie: true, actie: false },
+  zeeschipwad: { rol: 'bootsman', hulp: 'Ga met {E} aan boord. Bij de boei meld je met {E} "boei vrij" (uitkijk), bij de kade gooi je met {E} de trossen vast (bootsman): korter aanleggen en een fooi.', positie: false, actie: true },
+  zeeschipeems: { rol: 'bootsman', hulp: 'Ga met {E} aan boord. Bij de boei meld je met {E} "boei vrij" (uitkijk), bij de kade gooi je met {E} de trossen vast (bootsman): korter aanleggen en een fooi.', positie: false, actie: true },
 };
+// De kantoorklussen (sidejob_keuze.js): één factory met een tweede balie die met E een klant overneemt (extra fooi, bijbaanhulp.js).
+// Het loket stond er al; de andere negen krijgen dezelfde regel (S4b, #1481). De helper moet bij de bezoeker staan (sidejob_keuze.js).
+export const KANTOOR_IDS = ['studiestaat', 'vigilantia', 'promotie', 'kamerkoning', 'wolkenhal', 'helix', 'niemeyer', 'bernard', 'energielabel'];
+for (const id of KANTOOR_IDS) {
+  BIJBAAN_REGELS[id] = { rol: 'collega', hulp: 'Loop mee naar de bezoeker en help met {E} als de vragen komen: je neemt een klant over en dat levert een extra fooi op voor jullie beiden.', positie: true, actie: true };
+}
 export const bijbaanMetCoop = (id) => Object.prototype.hasOwnProperty.call(BIJBAAN_REGELS, id);
+// Mag een gast deze baan zelf starten? Alleen een baan met een regel, en niet als die regel gastStart: false zegt.
+export const gastMagStarten = (id) => bijbaanMetCoop(id) && BIJBAAN_REGELS[id].gastStart !== false;
 
 export const BIJBAAN_TEKST = {
   wacht: (naam, label) => `${naam} wil ${label} starten. Je vraagt de ander de baan te starten.`,
@@ -69,6 +92,7 @@ export const BIJBAAN_TEKST = {
   bezig: 'Er loopt al een bijbaan.',
   nietGedeeld: 'Deze bijbaan doe je alleen in je eigen spel.',
   alleenEigenSpel: 'Alleen bij wie het spel opende; doe intussen je eigen ding.', // #819
+  alleenOpener: (label) => `${label} start wie het spel opende. Begint die, dan doe je mee.`, // S4b: gastStart false
   hostStart: (naam, label) => `${naam} begon ${label}. Doe je mee? J = ja, N = nee.`,
   hostNee: 'Je doet niet mee: je krijgt geen loon voor deze baan.',
   wedstrijd: 'Er loopt al een wedstrijd. Wacht of doe mee.',
@@ -180,14 +204,17 @@ export function tweedeKansBijbaan(st, verbonden = null) {
 
 // De volledige beloning voor één afgeronde ronde: iedereen die meespeelt krijgt het hele bedrag en alle loopbaanpunten.
 // Eén id per ronde; dezelfde ronde nogmaals aanbieden geeft niets (host-kant). Geeft [{ slot, geld, xp, vak, id }].
-export function beloningBijbaan(st, verbonden, { basis, vak = null, xp = 0, ronde = null } = {}) {
+// slots (S4b): een baan die zelf weet wie er echt bij was (de bus: wie aan boord zat) geeft die mee; dan krijgt alleen wie meedoet
+// én in die lijst staat het loon. Zonder slots (null) iedereen die meedoet, zoals altijd.
+export function beloningBijbaan(st, verbonden, { basis, vak = null, xp = 0, ronde = null, slots = null } = {}) {
   const geld = Math.min(MAX_REWARD_PER_RONDE, Math.floor(Number(basis) || 0));
   if (!actief(st) || !(geld >= 1)) return [];
   const r = Number.isInteger(ronde) && ronde >= 0 ? ronde : st.ronde;
   const id = gebeurtenisId(st.sessie, 'bb', st.teller * 1000 + r);
   if (!st.boek.claim(id)) return [];
   st.ronde = r + 1;
-  return deelnemers(st, verbonden).map((slot) => ({ slot, geld, xp: Math.max(0, Math.round(Number(xp) || 0)), vak: typeof vak === 'string' && vak ? vak.slice(0, 20) : null, id }));
+  const wie = Array.isArray(slots) ? deelnemers(st, verbonden).filter((s) => slots.includes(s)) : deelnemers(st, verbonden);
+  return wie.map((slot) => ({ slot, geld, xp: Math.max(0, Math.round(Number(xp) || 0)), vak: typeof vak === 'string' && vak ? vak.slice(0, 20) : null, id }));
 }
 
 // ---------------------------------------------------------------- de berichten
@@ -238,7 +265,7 @@ export function leesBijbaan(b) {
 // Wat de host van een gast leest. owner: de baan waar het antwoord, de hulpactie of de stop bij hoort (#492).
 export function leesGast(b) {
   if (!b || b.k !== 'bijbaangast' || !['ja', 'nee', 'start', 'actie', 'stop'].includes(b.a)) return null;
-  if (b.a === 'start') return typeof b.id === 'string' && bijbaanMetCoop(b.id) ? { a: 'start', id: b.id } : null;
+  if (b.a === 'start') return typeof b.id === 'string' && gastMagStarten(b.id) ? { a: 'start', id: b.id } : null;
   return { a: b.a, owner: eigenaar(b) };
 }
 
@@ -278,12 +305,12 @@ export function bijbaanStart(world, id, label, starter = null, owner = null) {
 // Een ronde is afgerond (sidejobs.js completeRound): elke meespeler krijgt het volle bedrag, per eigenaar (#492).
 // Geeft true als de baan gedeeld wordt (ook zonder meespelers: dan blijft het oude delen buiten beeld, want de
 // eigenaar kreeg alles al), anders false.
-export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = null, owner = 0) {
+export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = null, owner = 0, slots = null) {
   const n = world.coopNet;
   if (!n || n.role !== 'host' || !n.hub || !bijbaanMetCoop(id)) return false;
   const st = staatVan(n, owner);
   if (!actief(st) || st.id !== id) return false;
-  const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde });
+  const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde, slots: BIJBAAN_REGELS[id].betaaltZelf && Array.isArray(slots) ? slots : null });
   for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp } : null, b.id);
   if (betaald.length && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + 1, punten: xp, slots: [0, ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
   // de tweede kans: wie niet antwoordde of later aansloot, krijgt nu de vraag voor de volgende ronde (geen loon voor de ronde die hij miste)
@@ -540,7 +567,9 @@ export function bijbaanGastE(world) {
   // Een actie-rol vanuit het voertuig (vracht) claimt E alleen als de host-publicatie zegt dat er
   // nu iets te helpen is; anders blijft E gewoon uitstappen, ook tijdens het koppelen en de rit (#492).
   const hulpNu = !!(world.sideJob && world.sideJob.help);
-  if (G && G.deelt && regel && regel.actie && (!actieVanuitVoertuig(regel) || (world.coopInVoertuig && hulpNu))) {
+  // alleenBijHulp (de tweede sjouwer): E te voet alleen als er nu iets te sjouwen is; in het busje stapt E gewoon uit
+  const nuTeVoet = regel && regel.alleenBijHulp ? hulpNu && !world.coopInVoertuig : true;
+  if (G && G.deelt && regel && regel.actie && nuTeVoet && (!actieVanuitVoertuig(regel) || (world.coopInVoertuig && hulpNu))) {
     const nu = Number.isFinite(world.time) ? world.time : Date.now() / 1000;
     if (nu - G.actieT < ACTIE_WACHT_S) return true;
     G.actieT = nu;
@@ -558,6 +587,7 @@ export function bijbaanGastE(world) {
     import('./samenplan.js').then((m) => m.toonEigenPlan(world)).catch(() => {});
     return true;
   }
+  if (!gastMagStarten(spot.id)) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener(spot.name), 4); return true; } // S4b: bus, lijn, boerderij
   // Wie al meespeelt in een baan kan er geen tweede bij doen. Wie alleen een uitnodiging heeft of meekijkt (#492)
   // mag wel zijn eigen baan beginnen: hij laat die uitnodiging dan schieten.
   if (G && G.deelt) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.bezig, 3); return true; }

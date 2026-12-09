@@ -412,7 +412,7 @@ export function startHost(world, info, opts = {}) {
   world.coopUitslag = (ok, label, reden, loon, gestopt, id) => uitslagMelden(world, ok, label, reden, loon, gestopt, id || (world.mission && world.mission.id) || null); // gelukt, mislukt of gestopt, per groep (#371, #390, #452)
   world.coopDeel = (bedrag, info) => deelMetGasten(world, bedrag, info); // missies, bijbanen en prijzen: elke meespelende gast krijgt het volle bedrag (#365, #452)
   world.coopBijbaanStart = (id, label, starter, owner) => bijbaanStart(world, id, label, starter, owner); // een bijbaan met samen-regels: uitnodiging, doel en volledige beloning voor elke meespeler (#452, coopbijbaan.js); owner = de speler van wie de baan is (#492)
-  world.coopBijbaanBeloning = (id, basis, vak, xp, ronde, owner) => bijbaanBeloning(world, id, basis, vak, xp, ronde, owner);
+  world.coopBijbaanBeloning = (id, basis, vak, xp, ronde, owner, slots) => bijbaanBeloning(world, id, basis, vak, xp, ronde, owner, slots); // slots: wie aan boord zat (bus, lijn; S4b)
   world.coopBijbaanEind = (kind, owner) => bijbaanEind(world, kind, owner);
   world.coopBijbaanHostMee = (owner) => bijbaanHostMee(world, owner); // doet de host mee met deze baan? Zo niet, geen loon voor hem (#452)
   world.coopBijbaanAantal = (owner) => bijbaanAantal(world, owner); // met hoeveel spelers loopt de baan? Voor de groepsbonus (#492)
