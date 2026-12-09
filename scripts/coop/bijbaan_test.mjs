@@ -205,7 +205,12 @@ t('een baan die niet gedeeld wordt (streekbus) blijft bij de host: geen verzoek,
   assert.equal(s.hw.coopBijbaanStart('bus', 'Streekbus', null), false);
   lopers.start('bus'); s.step(1); assert.ok(!(s.gs[0].gw.coopBijbaanGast && s.gs[0].gw.coopBijbaanGast.uitn), 'geen uitnodiging');
   let delen = 0; const oud = s.hw.coopDeel; s.hw.coopDeel = (...a) => { delen++; return oud(...a); };
+  const geldVoor = s.gs[0].gw.money;
   lopers.complete(60, 10); assert.equal(delen, 1, 'het oude delen werkt nog voor andere banen');
+  s.step(1);
+  // #1481 (S4 punt 5): een baan zonder samen-regel betaalt een gast die niet meedoet niets (au-samen-kern: deelMetGasten zonder groep of slots)
+  assert.equal(s.gs[0].gw.money, geldVoor, 'een afwezige gast krijgt geen loon van een baan zonder regel');
+  assert.equal(s.gs[0].gw.coopVerdiend || 0, 0);
   lopers.eind('ok');
 });
 
