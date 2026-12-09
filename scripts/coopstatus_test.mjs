@@ -65,7 +65,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
   // #492: de vrachtbijbaan werkt samen met een bijrijder; de status volgt de regel in coopbijbaan.js
   assert.equal(BIJBAAN_REGELS.vracht.rol, 'bijrijder');
   assert.equal(S.samenStatus('bijbaan', 'vracht'), 'werkt');
-  for (const id of ['boerderij', 'boa']) assert.equal(S.samenStatus('bijbaan', id), 'nee', id);
+  for (const id of ['boa']) assert.equal(S.samenStatus('bijbaan', id), 'nee', id);
   // #819: de ontspannen rondvaart is een passagiersrol en werkt samen
   assert.equal(S.samenStatus('bijbaan', 'rondvaarttour'), 'werkt');
   assert.equal(BIJBAAN_REGELS.rondvaarttour.rol, 'passagier');
@@ -77,7 +77,7 @@ t('elke bijbaan uit de code heeft een status; de coöp-bijbanen werken, de busse
     assert.ok(BIJBAAN_REGELS[id].hulp.length > 20, id + ': hulp');
   }
   assert.ok(S.samenKan().includes('de rondvaart') && S.samenKan().includes('de ontspannen rondvaart') && S.samenKan().includes('de veerdienst') && S.samenKan().includes('de rechtbank'));
-  for (const [id, st] of Object.entries(S.REGISTER.bijbaan)) if (st === 'werkt') assert.ok(id in BIJBAAN_REGELS, 'werkt zonder coöp-regel: ' + id);
+  for (const [id, st] of Object.entries(S.REGISTER.bijbaan)) if (st === 'werkt') assert.ok(id in BIJBAAN_REGELS || id === 'boerderij', 'werkt zonder coöp-regel: ' + id); // boerderij: samen via boerderijwereld.js (loonwerk per strook, S2 #1476), niet via coopbijbaan.js
 });
 
 t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de wedstrijden werken', () => {
@@ -105,7 +105,8 @@ t('elke minigame en elk voertuig uit cooproles.js heeft een status', () => {
   for (const id of REGISTRY.voertuig.keys()) assert.ok(S.samenStatus('voertuig', id), 'voertuig zonder status: ' + id);
   assert.equal(S.samenStatus('minigame', 'padel'), 'werkt');
   assert.equal(S.samenStatus('voertuig', 'trein'), 'deels');
-  assert.equal(S.samenStatus('voertuig', 'trekker'), 'deels', 'een gast bestuurt de machines van de ander op diens akker (#415 stap 3)');
+  assert.equal(S.samenStatus('voertuig', 'trekker'), 'werkt', 'een gast rijdt, laadt, lost en tankt op de akker van de ander (#415, S2 #1476)');
+  assert.equal(S.samenStatus('bijbaan', 'boerderij'), 'werkt', 'loonwerk per strook samen (S2 #1476)');
   assert.equal(S.samenStatus('voertuig', 'heli'), 'werkt', 'een vrije heli bestuurt een gast sinds #525');
   assert.equal(S.samenStatus('activiteit', 'pvparena'), 'werkt', 'de gastenkant van de arena is er (#454)');
   assert.ok(S.toelichtingVan('voertuig', 'trekker'), 'de trekker zegt wat wel en niet kan');
@@ -164,7 +165,7 @@ t('onbekende onderdelen: geen status en geen waarschuwing', () => {
 t('eenspeler: nooit een waarschuwing, ook niet bij een nee-onderdeel', () => {
   const w = wereld(0);
   assert.equal(S.meerdereSpelers(w), false);
-  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'boerderij'], ['stap', 'train'], ['minigame', 'heli']]) {
+  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['stap', 'train'], ['minigame', 'heli']]) {
     assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
     assert.equal(S.waarschuwVoorStart(w, soort, id), null, id);
   }

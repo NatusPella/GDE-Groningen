@@ -77,7 +77,7 @@ const BIJBAAN = {
   cabaret: WERKT, loket: WERKT, snackoverlast: WERKT, tjalke: WERKT, bietenoogst: WERKT,
   // het bijbanenpakket van 22-11: drie banen te voet met een E-hulp; de vismarktkoerier (fiets) doet ieder in het eigen spel
   studentenfeest: WERKT, marktkraam: WERKT, toeristengids: WERKT, vismarktkoerier: NEE,
-  boerderij: NEE, // de trekker
+  boerderij: WERKT, // loonwerk op de akker van wie het spel opende: per strook betaald, groepsbonus voor wie meewerkt (S2, #1476)
   binnenvaart: WERKT, // #1376: De Drie Zusters; een gast is bemanning (dekhulp aan de kade, gids onder het varen)
   rondvaarttour: WERKT, // #819: de ontspannen tour is een passagiersrol; de fooi wordt gedeeld
   boa: NEE, fietsdepot: NEE, verhuizing: NEE,
@@ -107,9 +107,10 @@ const MINIGAME = {
 const VOERTUIG = {
   auto: WERKT, bakkie: WERKT, bus: WERKT, vrachtwagen: WERKT, politie: WERKT, taxi: WERKT, motor: WERKT, scooter: WERKT, boot: WERKT, fiets: WERKT, step: WERKT, skutsje: WERKT,
   // trekker: een gast bestuurt de machines van de boerderij van wie het spel opende op diens akker; koppelen, hef en aftakas gaan
-  // vanzelf en hij krijgt het loonwerkdeel (boerderijwereld.js autoBediening, #415 stap 3). Laden, lossen en de eigen hoeve niet: deels.
+  // vanzelf en hij krijgt het loonwerkdeel (boerderijwereld.js autoBediening, #415 stap 3). Sinds S2 (#1476) laadt, lost, tankt en koppelt
+  // een gast ook met E, ziet iedereen werktuigen en aanhangers (EXTRA-tags 14 en 15) en loopt het werk per perceel: werkt.
   // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
-  trekker: DEELS, trein: DEELS, heli: WERKT,
+  trekker: WERKT, trein: DEELS, heli: WERKT,
 };
 
 export const REGISTER = {
@@ -126,7 +127,7 @@ export const TOELICHTING = {
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
   'bijbaan/bus': 'Meerijden in de bus mag en levert het loon op; een eigen taak heeft een gast hier niet.',
   'bijbaan/lijn': 'Stap in voordat de bus vertrekt: dan doe je mee, als hulpje met de deuren en de kaartjes.',
-  'voertuig/trekker': 'Op de akker van de ander rijden mag; laden, lossen en je eigen hoeve niet.',
+  'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;
 

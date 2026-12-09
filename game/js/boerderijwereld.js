@@ -1332,7 +1332,7 @@ export function actiePrompt(act, id = '') {
   const gw = () => (B.GEWASSEN[act.gewas] ? B.GEWASSEN[act.gewas].naam.toLowerCase() : 'oogst');
   if (act.soort === 'laden') return { id: 'laad-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `${Math.round(act.kg)} kg ${gw()} uit de ${act.bron && act.bron.bron === 'opslag' ? 'opslag' : 'schuur'}`, ring: true };
   if (act.soort === 'laden-kar') return { id: 'laadkar-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `Met de laadmachine: ${Math.round(act.kg)} kg ${gw()}`, ring: true };
-  if (act.soort === 'opslaan') return { id: 'opslaan-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Oogst in de opslag', sub: `${Math.round(act.kg)} kg ${gw()} uit de schuur naar de opslag`, ring: true };
+  if (act.soort === 'opslaan') return { id: 'opslaan-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Oogst opslaan', sub: `${Math.round(act.kg)} kg ${gw()} uit de schuur naar de opslag`, ring: true };
   if (act.soort === 'tanken') return { id: 'tank-' + id, x: act.x, y: act.y, h: 1.9, key: 'E', label: 'Diesel bijtanken', sub: `${act.plek === 'pomp' ? 'Pomp' : 'Dieselvat'}: volle tank €${act.kosten}`, ring: true };
   if (act.soort === 'los') return { id: 'los-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: `${act.naam} losmaken`, sub: 'Zet het werktuig neer op het erf', ring: true };
   return null;
