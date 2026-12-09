@@ -11,6 +11,7 @@ import { hoofdspeler } from './players.js';
 // mission (index), detail: { kicker, text, rows: [[label, value]], medals } }.
 import { wasHelped } from './assistlive.js';
 import { getSettings } from './settings.js';
+import { difficultyRecordKey } from './difficulty.js';
 import { getMissionList, getMissionDefs, trackMission, isMissionActive, activeMissionIndex, medalBonusLeft } from './missions.js';
 import { getStorySteps, storyMissionAhead } from './story.js';
 import { STEP_BY_ID } from './storyarc.js';
@@ -30,7 +31,7 @@ import { prestigeStand } from './prestige.js'; // #675: Grunn is van jou
 import { SET_DONE, SET_EGGS } from './dorpsuitjes.js';
 import { VILLAGES, WORLD_END_TOTAL } from './ommelandlines.js';
 import { SET_VERZAMEL, SET_GEHEIM } from './regioleven.js';
-import { loadSeen, agendaOn, centreOf } from './evenementen.js'; // #844: het evenement van vandaag als rij
+import { loadSeen, agendaOn, centreOf, isActive } from './evenementen.js'; // #844: het evenement van vandaag als rij
 import { today as calendarDay } from './calendarday.js';
 import { getRoutes as getRailRoutes } from './railway.js';
 import { paspoort, hint80, treinPlan } from './ommelandpaspoort.js';
@@ -192,12 +193,12 @@ function minigameItems(world, acts = activityMapIcons(world)) {
     medal: pr ? pr.medal : 0, record: pr && pr.best != null ? `Record ${pr.best} punten` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · overal in de stad', text: 'Een potje dubbel tegen de vaste spelers. Na afloop heb je je volle gezondheid terug en een poos Padelfit.', rows: [['Banen', String(padel.length)]] } }, padel);
   const carbid = acts.filter((a) => a.layer === 'carbid');
-  const cr = getChallengeRecord('carbid');
+  const cr = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'carbid'));
   add({ key: 'mg:carbid', playId: 'carbid', icon: 'act-carbid', title: 'Carbid schieten', meta: `${carbid[0] ? carbid[0].name + ' · ' : ''}wacht tot de schemering`,
     medal: cr ? cr.medal : 0, record: cr && cr.best != null ? `Record ${cr.best} punten` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · in de polder', text: 'Melkbus, water, carbid en een flinke knal. Vijf schoten op balen, tonnen en de stroman.', rows: [] } }, carbid);
   const kermis = acts.filter((a) => a.layer === 'kermis');
-  const kr = getChallengeRecord('botsauto');
+  const kr = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'botsauto'));
   add({ key: 'mg:botsauto', playId: 'kermis', icon: 'act-kermis', title: "Botsauto's", meta: 'Grote Markt · €3 · kermis 19:00–01:00',
     medal: kr ? kr.medal : 0, record: kr && kr.best != null ? `Record ${kr.best} punten` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · Grote Markt', text: 'Botsen tegen vijf rijders, Tammo of Tessa incluis. Van opzij en van achteren telt het dubbel.', rows: [] } }, kermis);
@@ -462,12 +463,14 @@ function evenementItem(world) {
   let lijst = [];
   try { lijst = agendaOn(dag) || []; } catch (e) { return null; }
   if (!lijst.length) return null;
-  const ev = lijst[0];
+  const uur = Number.isFinite(world.clock) ? ((world.clock % 24) + 24) % 24 : 12;
+  // het eerste evenement dat nu loopt of nog moet beginnen: een afgelopen markt is geen Te doen meer
+  const ev = lijst.find((e) => isActive(e, dag, uur) || uur < e.hours[0]);
+  if (!ev) return null;
   let c = null;
   try { c = centreOf(ev); } catch (e) { return null; }
   if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.y)) return null;
-  const uur = Number.isFinite(world.clock) ? ((world.clock % 24) + 24) % 24 : 12;
-  const loopt = uur >= ev.hours[0] && uur < ev.hours[1];
+  const loopt = isActive(ev, dag, uur);
   const tijd = `${String(ev.hours[0]).padStart(2, '0')}:00`;
   return {
     key: 'om:evenement', group: 'ommeland', icon: 'landmark', title: ev.naam || 'Evenement in Grunn', status: loopt ? 'nu' : '',

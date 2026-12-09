@@ -409,7 +409,7 @@ function blockReason(w) {
 function prompt(w) {
   if (!nearStand(w)) return null;
   const why = blockReason(w);
-  const rec = getChallengeRecord('botsauto');
+  const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'botsauto'));
   const sub = why || (storyRide(w) ? 'Gratis van Jan: Durk en Douwe rijden mee' : loopbaanKermisGratis() ? 'Gratis: je bent meester in een werkvak' : rec && rec.best != null ? `€${PRICE} · record: ${rec.best} punten${rec.medal ? ' · ' + MEDALS[rec.medal].toLowerCase() : ''}` : `€${PRICE} per ritje · ${kermisOn(w) ? 'kermisavond: dubbel prijzengeld' : 'botsen tegen Jan zijn vaste klanten'}`);
   return { id: 'botsauto', x: STAND.x, y: STAND.y, h: 2.2, key: 'E', label: "Botsauto's", sub, ring: true, dim: !!why };
 }
@@ -818,7 +818,7 @@ export const KERMIS = {
   mapSub: (s, w) => (kermisOn(w) ? "Kermis! Botsauto's, reuzenrad en suikerspin" : "Botsauto's van kermisbaas Jan · 's avonds kermis"),
   ubbo(w) {
     const d = Math.hypot(STAND.x - hoofdspeler(w).x, STAND.y - hoofdspeler(w).y);
-    const rec = getChallengeRecord('botsauto');
+    const rec = getChallengeRecord(difficultyRecordKey(getSettings().difficulty, 'botsauto'));
     return { name: kermisOn(w) ? 'Kermis op de Grote Markt' : "Botsauto's op de Grote Markt", sub: rec && rec.medal ? `record: ${MEDALS[rec.medal].toLowerCase()}` : `€${PRICE} per ritje`, dist: d, x: STAND.x, y: STAND.y, play: 'kermis', where: "de botsauto's", hint: 'loop naar de kassa en druk E' };
   },
   runs: () => rides,
