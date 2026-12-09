@@ -52,6 +52,9 @@ const ritGoed = {
 };
 assert.deepEqual(keurGastrit(ritGoed), []);
 assert.ok(heeft(keurGastrit({ ...ritGoed, gast: ritGoed.gast.filter((e) => e.type !== 'gastrit-gast-weer-in') }), /niet weer in/));
+// de gast stapte in, maar in een ander voertuig dan dat van de host (rijden3)
+assert.ok(heeft(keurGastrit({ ...ritGoed, host: [...ritGoed.host, { type: 'gastrit-host-ziet-gast', zit: [], binnen: false }] }), /niet in zijn voertuig/));
+assert.deepEqual(keurGastrit({ ...ritGoed, host: [...ritGoed.host, { type: 'gastrit-host-ziet-gast', zit: [[1, 2]], binnen: false }] }), []);
 assert.deepEqual(keurSuite('rijden', { host: [...rijGoed.host, ...ritGoed.host], gast: [...rijGoed.gast, ...ritGoed.gast] }), []);
 
 // ---- samenbaan (taxi samen): J, instappen, rit, loon per meespeler

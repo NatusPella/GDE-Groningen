@@ -1888,10 +1888,12 @@ const PHASES = {
         if (res.ok) { via = 'cheat'; await sleep(1200); kies = (w.vehicles || []).find((x) => x && !voorLijst.has(x) && !x.wrecked) || null; }
       } catch (e) { /* hieronder: bestaand voertuig */ }
       if (!kies) { kies = (w.vehicles || []).filter((x) => x && !x.isBoat && !x.isHeli && !x.isPlane && !x.wrecked && !x.isPolice && !x.isBus && !x.isBike && !x.isScooter && !x.driver).sort((p, q) => Math.hypot(p.x - w.player.x, p.y - w.player.y) - Math.hypot(q.x - w.player.x, q.y - w.player.y))[0] || null; via = kies ? 'bestaand' : ''; if (kies) { w.player.x = kies.x; w.player.y = kies.y + 2.4; w.companion.x = kies.x + 1.2; w.companion.y = kies.y + 2.4; } }
+      if (kies && via !== 'cheat') kies.petty = true; // het testvoertuig telt als eigen auto: een ster voor autodiefstal liet de politie de host midden in de rit oppakken (rijden2-4)
       log('gastrit-voertuig', { via, gevonden: !!kies, winkelAfstand: kies ? Math.round(winkelAfstand(kies.x, kies.y)) : null, afstandHost: kies ? Math.round(Math.hypot(kies.x - w.player.x, kies.y - w.player.y) * 10) / 10 : null });
       await sleep(1500);
       const dicht = () => (kies && (w.vehicles || []).includes(kies) ? kies : (w.vehicles || []).filter((x) => x && !x.isBoat && !x.isHeli && !x.wrecked && !x.isPolice).sort((p, q) => Math.hypot(p.x - w.player.x, p.y - w.player.y) - Math.hypot(q.x - w.player.x, q.y - w.player.y))[0]);
       for (let i = 0; i < 8 && !w.player.inVehicle; i++) { const v = dicht(); if (v && Math.hypot(v.x - w.player.x, v.y - w.player.y) > 3.5) { w.player.x = v.x; w.player.y = v.y + 2.2; w.companion.x = v.x + 1; w.companion.y = v.y + 2.2; } await B.press('e', 150); await sleep(900); }
+      { const g = qaGastFig(), hv = w.player.inVehicle; if (g && hv && Math.hypot(g.x - hv.x, g.y - hv.y) > 4) { g.x = hv.x - Math.sin(hv.angle) * 2.4; g.y = hv.y + Math.cos(hv.angle) * 2.4; g.vx = 0; g.vy = 0; } } // de gast naast het voertuig: na een eerdere fase (eigenauto) staat hij ergens anders
       for (let i = 0; i < 40 && !w.companion.inVehicle; i++) await sleep(300);
       log('gastrit-host-in', { via, host: !!w.player.inVehicle, tessa: !!w.companion.inVehicle, voertuigen: [v0, (w.vehicles || []).length] });
       shot('gastrit-host-in');
@@ -2289,6 +2291,7 @@ const PHASES = {
       const b0 = rp ? K.pointAlongRoad(rp.road, rp, 22) : { x: p.x + 3, y: p.y + 10, angle: 0 };
       const maak = (q) => { const v = new V.Vehicle(q.x, q.y, q.angle || 0, model); v.parked = true; w.vehicles.push(v); return v; };
       const A = maak(a0), Bv = maak(b0);
+      A.petty = true; Bv.coopBezit = { slot: g.slot, id: 'eigenauto', recht: 'ik' }; // elk een EIGEN auto (meegenomen bezit, #449): geen autodiefstal, anders pakt de politie host of gast in de volgende fase
       const zij = (v, d) => ({ x: v.x - Math.sin(v.angle) * d, y: v.y + Math.cos(v.angle) * d });
       const pg = zij(Bv, 2.4); g.x = pg.x; g.y = pg.y; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0;
       const ph = zij(A, 2.4); p.x = ph.x; p.y = ph.y; p.vx = 0; p.vy = 0;
@@ -2310,7 +2313,10 @@ const PHASES = {
       await tot(34);
       p.exitVehicle(w.map, w);
       await tot(40);
-      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null });
+      const sterren = (w.coopWanted || {})[g.slot] | 0;
+      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null, gastSterren: sterren });
+      for (const v of [A, Bv]) { const i = w.vehicles.indexOf(v); if (i >= 0 && !v.driver && v.coopBestuurder == null) w.vehicles.splice(i, 1); } // de eigen auto's weg: anders stapt de gast in de volgende fase (gastrit) met E in zijn eigen auto in plaats van bij de host
+      try { (await imp('coopgezocht')).zetWantedVan(w, g.slot, 0); } catch (e) { if (w.coopWanted) w.coopWanted[g.slot] = 0; } // een geparkeerde auto van een ander meenemen is autodiefstal (coopbestuur.js stapIn): de ster hoort bij het spel, maar mag de volgende fase (gastrit) niet laten arresteren
     } else {
       const msgs = qaMsgs();
       await tot(3);

@@ -145,6 +145,8 @@ export function keurGastrit(E) {
   if (!ri) return ['rit: de host logde niets'];
   if (!ri.host) f.push('rit: de host zat niet in het voertuig: ' + kort(ri));
   if (!gi || !gi.inVoertuig) f.push('rit: de gast stapte niet met E in als passagier: ' + kort(gi));
+  const rs = one('host', 'gastrit-host-ziet-gast'); // ingestapt, maar waar? Een gast die in een ander voertuig zit, rijdt niet mee (rijden3: hij stapte in zijn eigen auto ernaast)
+  if (rs && !(rs.zit || []).some((z) => Array.isArray(z) && z[0] >= 1)) f.push('rit: de host zag de gast niet in zijn voertuig zitten (stapte de gast ergens anders in?): ' + kort(rs));
   if (!(rw && rw.wielSlot === 1 && gw && gw.wiel && (gw.meldingen || []).some((m) => /geeft je het stuur/.test(m)))) f.push('stuur: de gast kreeg het stuur niet of las er niets over: ' + kort({ rw, gw }));
   if (!(rg && (rg.m > 2 || rg.maxSnelheid > 1.5))) f.push('stuur: het voertuig reed niet op de stick van de gast: ' + kort(rg));
   if (!(gt && !gt.wiel && rt && rt.wielSlot === null)) f.push('stuur: terugdoen met Y werkt niet: ' + kort({ gt, rt }));
