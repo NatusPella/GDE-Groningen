@@ -145,6 +145,7 @@ export const SNACKKETEN = {
     return true;
   },
   active: () => false,
+  tickAlways: true,   // de kassa's vullen zich overal (snackrules: "earn while you play"), niet alleen binnen 400 m (activityfilter)
   quit: () => {},
   update: () => {},
   tick(dt, w) {
