@@ -7,6 +7,9 @@ import { makeProp, addProp, removeProp } from './breakables.js';
 import { placeTrafficLight } from './trafficlights.js';
 import { noteMoney } from './finance.js';
 import { hoofdspeler } from './players.js';
+import { exempt } from './trafficlaw.js';
+import { beleidBoetekorting } from './beleidswinkel.js';
+import { euro } from './geldtekst.js';
 
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
@@ -87,7 +90,8 @@ export function updateFlitspaal(dt, world) {
   const cams = world.flitspaalen;
   if (!cams || !cams.length) return;
   const v = hoofdspeler(world).inVehicle;
-  if (!v || v.wrecked || v.isHeli) return;
+  // dezelfde vrijstelling als de andere verkeersboetes (trafficlaw.js): missie, bijbaan, zwaailicht, politie, bus
+  if (!v || v.wrecked || v.isHeli || exempt(world, v)) return;
 
   const speedKmh = Math.abs(v.speed) * 3.6;
   for (const cam of cams) {
@@ -107,10 +111,12 @@ export function updateFlitspaal(dt, world) {
       continue;
     }
     cam.warned = true;
+    // #492: het Soepel flitsbeleid geldt ook voor de flitspaal zelf (25% lager, zoals trafficlaw.js charge)
+    const fine = Math.max(1, Math.round(outcome.fine * (1 - beleidBoetekorting())));
     noteMoney('Boetes');
-    world.money = Math.max(0, world.money - outcome.fine);
+    world.money = Math.max(0, world.money - fine);
     world.addMessage(
-      `Geflitst! Boete: €${outcome.fine} (u reed ${Math.round(speedKmh)} km/u, toegestaan is ${Math.round(limitKmh)})`,
+      `Geflitst! Boete: ${euro(fine)} (je reed ${Math.round(speedKmh)} km/u, toegestaan is ${Math.round(limitKmh)})`,
       4
     );
   }
