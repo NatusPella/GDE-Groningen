@@ -58,6 +58,7 @@ import { newCompetition, leesCompetitie, nextOpponent, applyRound, tabel, yourRa
 import { deriveTeams, encodeTeams, decodeTeams, decodeRatings, encodeRatings, teamOfSlot, guestCareerExtra, LEVEL_CAP } from './voetbalsamen.js';
 import { simFactors } from './voetbalplayers.js';
 import { voetbalBonusVan, characterEnter, zetVoetbalKarakterHaken, karakterEind, tessaLine, tessaUitleg } from './voetbalkarakter.js';
+import { zetPenaltyVerborgen } from './penalty.js';   // het penaltydoel staat niet op het veld tijdens een wedstrijd in de Euroborg
 import { voetbalSprint, voetbalSchot, voetbalAanname, characterForActivity, enterActivity, endActivity, TESSA_LINES } from './karakterbonus.js';
 // visueel 29-11: veld, bal, spelers (Tammo en Tessa altijd in de opstelling), houdingen, effecten en score-overlay in eigen modules; hier alleen de aanroepen
 import { pitchSpec, grassPlan } from './footballpitch.js';
@@ -370,12 +371,13 @@ function launch(w, { force = false, online = null, sim = null, career = null, vi
   let opt = online === 'gast' ? null : (uitnodiging && online ? uitnodiging : freshOptions());
   if (career) { const v = leesOpslag(); opt = { duur: 'normaal', stand: footballLevel(), tg: 0, formaat: 'groot', vorming: cleanFormation('groot', v.vorming), stijl: cleanStijl(v.stijl), comp: null, seed: ((Date.now() / 1000) | 0) + runs * 7919 }; }
   if (career) { site = career.site || { x: CX, y: CY, a: 0 }; }
+  const bon = career ? null : characterEnter(w, 'voetbal'); // de speler voetbalt als Tessa (wissel per speler, terug bij het einde); zonder haak gebeurt er niets. Vóór makeMatch: de opstelling noemt dan wie je echt speelt
   if (!sim && career) sim = makeMatch([{ slot: 0, naam: career.naam || 'Jij', char: career.char, bonus: career.bonus }], { duur: opt.duur, stand: opt.stand, seed: opt.seed, formaat: 'groot', vorming: opt.vorming, stijl: opt.stijl, teams: career.teams, ratings: career.ratings, regels: leesTv().regels, timings: TV_TIMINGS });
   if (!sim) sim = makeMatch([{ slot: 0, naam: 'Jij', char: p.character || null, bonus: voetbalBonusVan() }], { duur: opt.duur, stand: opt.stand, seed: opt.seed || 1, tegenstander: opt.tg, formaat: opt.formaat, vorming: opt.vorming, stijl: opt.stijl, regels: leesTv().regels, timings: TV_TIMINGS });
   const mode = online === 'gast' ? sim.stand : opt.stand;
   if (opt && opt.comp && !online) { const vv = leesOpslag(); vv.comp = opt.comp; schrijfOpslag(vv); }
   zetFormaat(sim.formaat);
-  zetGround(w, site.x, site.y);
+  zetGround(w, site.x, site.y); zetPenaltyVerborgen(!(career && career.site));
   if (built && built.formaat !== sim.formaat) ruimBouwOp();
   const lookLevel = (() => { try { const cs = career ? CL.getCareer() : null; return cs && cs.world ? levelOfDivision(divisionOfMyClub(cs) || 'talent') : 'amateur'; } catch (e) { return 'amateur'; } })();
   if (!built) built = bouw(w, sim.formaat, null, { kunst: true, level: 'amateur', seed: 7, shirt: sim.teams[0].shirt });   // het Euroborgveld ligt op kunstgras
@@ -391,7 +393,6 @@ function launch(w, { force = false, online = null, sim = null, career = null, vi
     if (!parkBuilt && built) zetReclame(built, namen); else if (parkBuilt && built) zetReclame(built, []);
     if (parkBuilt) zetReclame(parkBuilt, namen, true);
   } catch (e) { /* een bord mag de wedstrijd nooit stoppen */ }
-  const bon = career ? null : characterEnter(w, 'voetbal'); // de speler voetbalt als Tessa (wissel per speler, terug bij het einde); zonder haak gebeurt er niets
   // het clubtenue (voetbalkleding 22-11): carrière = de kit van je club op het niveau van je klasse (de Waddenbeker is topniveau), zonder club een neutrale trainingsset;
   // een tijdelijke override, de eigen outfit blijft bewaard en komt bij end() terug. De coach (geen mensen in de sim) kleedt niemand om.
   let kc = null;
@@ -430,7 +431,7 @@ function say(w, kind, force = false) {
   const tessa = (kind === 'goalThuis' && tessaLine('viering')) || (kind === 'redding' && tessaLine('keepersneer')) || (kind === 'overtreding' && tessaLine('tegenstandersneer')) || null; // alleen tekst; zonder de Tessa-haak is dit null
   if (!tessa) return;      // het gewone commentaar is van Hilbrand en Roelie (voetbalcommentaar.js); hier alleen nog Tessa's eigen regel
   game.said = game.t;
-  bubble(w, { x: q.x, y: q.y, name: 'Tessa', text: tessa, h: 3.2, tag: 'voetbal', ttl: 4 });
+  bubble(w, { x: q.x, y: q.y, name: 'Tessa', text: tessa.replace(/^Tessa(?: tegen [^:]+)?:\s*/, ''), h: 3.2, tag: 'voetbal', ttl: 4 });   // de naam staat al in de bel: niet "Tessa: Tessa tegen de keeper: ..." (kwaliteitsronde 0.70)
 }
 
 // --- het spel zelf --------------------------------------------------------------------------------------------------------------
@@ -622,7 +623,7 @@ function tvTik(w, dt) {
   g.aftel.zet(telNu ? tel : tel && tel.soort === 'aftrap' && g.telGezien && !g.aftrapGetoond ? tel : null);
   const cardPhase = (sim.fase === 'intro' && !telNu) || sim.fase === 'rust' || sim.fase === 'eind' || sim.fase === 'klaar';
   if (cardPhase) {
-    if (g.paneelCache.fase !== sim.fase) g.paneelCache = { fase: sim.fase, html: sim.fase === 'intro' ? opstellingHtml(sim, plekTekst(g), { knop: !g.online }) : sim.fase === 'rust' ? rustHtml(sim) : eindHtml(sim) };
+    if (g.paneelCache.fase !== sim.fase) g.paneelCache = { fase: sim.fase, html: sim.fase === 'intro' ? opstellingHtml(sim, plekTekst(g), { knop: !g.online, uitwedstrijd: !!(g.career && g.career.match && g.career.match.isHome === false) }) : sim.fase === 'rust' ? rustHtml(sim) : eindHtml(sim) };
     paneel = g.paneelCache.html;
     hint = g.online || sim.fase === 'intro' ? null : '{F} Doorgaan';
   } else g.paneelCache = { fase: '', html: '' };
@@ -847,7 +848,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   for (const mk of [g.marks.eigen, g.marks.pijl, ...g.marks.ander]) { getScene().remove(mk); mk.geometry.dispose(); }
   if (built) { built.bal.visible = false; built.schaduw.visible = false; }
   p.x = g.exitX; p.y = g.exitY; p.angle = -Math.PI / 2;
-  ruimParkOp(); zetReclame(built, []); site = { x: CX, y: CY, a: 0 };
+  ruimParkOp(); zetReclame(built, []); site = { x: CX, y: CY, a: 0 }; zetPenaltyVerborgen(false);
   karakterEind(w, g.bon);
   let res = null;
   if (g.online === 'host' && !extern) res = wedHostLiveEind(w, g.sim, { gestopt: quit });
@@ -932,7 +933,7 @@ function afrondenCarriere(w, g, quit) {
   const s = r.summary;
   if (!s) return;
   const rows = carriereBannerRijen(s, { gf, ga, doelpunten: stats.goals, coach });
-  showBanner({ kind: s.outcome === 'winst' ? 'pass' : 'fail', title: s.outcome === 'winst' ? 'GEWONNEN' : s.outcome === 'gelijk' ? 'GELIJKSPEL' : 'VERLOREN', reason: `${sim.teams[0].naam} ${gf}-${ga} ${sim.teams[1].naam}`, reward: 0, stats: rows });
+  showBanner({ kind: s.outcome === 'winst' ? 'pass' : 'fail', klein: 'Eindsignaal', title: s.outcome === 'winst' ? 'GEWONNEN' : s.outcome === 'gelijk' ? 'GELIJKSPEL' : 'VERLOREN', reason: `${sim.teams[0].naam} ${gf}-${ga} ${sim.teams[1].naam}`, reward: 0, stats: rows });
 }
 
 // De beloning van één speler uit zijn eigen uitslagsregel: record, medaille, prestaties, het banner. Het geld van een gast betaalt de host (betaalGast); hier alleen wat bij de eigen speler hoort.
@@ -960,7 +961,7 @@ function beloonLokaal(w, g, rij, jij = null) {
     if (isKampioen(fresh)) { unlockAchievement(w, 'voetbal_kampioen'); loopbaanVerdien(w, 'buiten', KAMPIOEN_BONUS, { xp: 60, n: 0, deel: false }); w.addMessage(`Kampioen van de Euroborgcompetitie! Beloning: €${KAMPIOEN_BONUS}`, 5); stats.push(['Kampioen', 'De Stadjers']); }
     else if (fresh.klaar) w.addMessage(`Seizoen voorbij: kampioen is ${clubName(fresh.kampioen)}`, 5);
   }
-  showBanner({ kind: rij.plek === 1 ? 'pass' : 'fail', title: rij.plek === 1 ? (r.eigen >= 3 ? 'HATTRICK IN DE EUROBORG' : 'GEWONNEN') : rij.plek === 3 ? 'GELIJKSPEL' : 'VERLOREN', reason: `${g.sim.teams[mijnTeam(g)].naam} ${r.gf}-${r.ga} ${g.sim.teams[1 - mijnTeam(g)].naam}`, reward: 0, stats });
+  showBanner({ kind: rij.plek === 1 ? 'pass' : 'fail', klein: 'Eindsignaal', title: rij.plek === 1 ? (r.eigen >= 3 ? 'HATTRICK IN DE EUROBORG' : 'GEWONNEN') : rij.plek === 3 ? 'GELIJKSPEL' : 'VERLOREN', reason: `${g.sim.teams[mijnTeam(g)].naam} ${r.gf}-${r.ga} ${g.sim.teams[1 - mijnTeam(g)].naam}`, reward: 0, stats });
 }
 
 // De bonus van een mens in de Samen-wedstrijd: de host speelt met zijn eigen personage; een gast geeft bij Meedoen zijn ratings mee (d.r, een compact blok), die de host klemt op het niveau van de klasse (#1114).
