@@ -1,0 +1,10 @@
+OK   nieuw spel start
+OK   de film begint: eerste shot c1-zwart op 18.7 s
+OK   geen terugval op de oude opening
+OK   alle shots, in volgorde: 21 shots
+OK   elke gesproken regel als ondertitel: 30 regels
+OK   geen zwart in de film: langste strook 0 s, aandeel 0%, 0 stroken, 504/504 samples gemeten
+OK   #1470: geen wereld of HUD voor de film: 2 samples en 2 beelden tussen spelstart en eerste shot
+OK   na de film speelbaar: stap h1x-flat, W 4.2 m
+OK   geen NaN-waarschuwingen
+film 199.5 s, van Nieuw spel tot het eerste shot 2.3 s, consolefouten 0
