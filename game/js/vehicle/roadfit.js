@@ -16,6 +16,8 @@ import { inPassage } from '../passages.js';
 
 const STEP = 2.5;           // m tussen de steekproeven langs de hartlijn
 const CAP = 6;              // verder dan dit telt als vrij
+// ruimte om te keren aan een uiteinde telt verder: de keerboog zwaait een auto tot ca. 5 m opzij van de hartlijn (S11b, #1049: Molenstreek)
+export const END_CAP = 9;
 const MARGE = 0.25;         // m speling naast de halve breedte van de auto
 const WIDE_ROAD = 7.5;      // breder dan dit is een hoofdweg met eigen stroken: geen toets nodig
 
@@ -68,7 +70,7 @@ export function roadClearance(map, road) {
     if (c0.wver !== wver) waterFit(map, road, c0);
     return c0;
   }
-  const out = { ver, wver, c: CAP, wet: false, p: CAP, endWet: 0, endRoom: [CAP, CAP] };
+  const out = { ver, wver, c: CAP, wet: false, p: CAP, endWet: 0, endRoom: [END_CAP, END_CAP] };
   road._fit = out;
   if (!road.pts || road.pts.length < 2) return out;
   waterFit(map, road, out);
@@ -102,7 +104,7 @@ export function roadClearance(map, road) {
   // ruimte om te keren aan elk uiteinde: de dichtstbijzijnde voetafdruk (een doorgang telt niet, daar keert niemand)
   if (!grade) for (let e = 0; e < 2; e++) {
     const [x, y] = e ? P[P.length - 1] : P[0];
-    for (const b of map.buildingsNear(x, y, CAP)) {
+    for (const b of map.buildingsNear(x, y, END_CAP)) {
       if (b.type === 'houseboat') continue;
       const d = pointInPolygon(x, y, b.pts) ? 0 : distToPoly(x, y, b.pts);
       if (d < out.endRoom[e]) out.endRoom[e] = d;
