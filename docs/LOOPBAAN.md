@@ -19,7 +19,7 @@ De boerenzakdoek bij Landbouw is daarom geblokt cream/groen met een gevouwen pun
 |---|---|
 | Vervoer | Spoor (km), Bus (km), Taxi, Bezorging, Vrachtwagen, Water (km), Lucht |
 | Werk | Handhaving, Kantoor, Podium, Horeca, Kermis, Landbouw (Bietenoogst, Balenrit, Eigen boerderij), Klussen |
-| Sport en spel | Padel, Golf (disc en pitch and putt), Vissen (hengelen), Racen (kart, drift, regatta, bruggenrace), Buiten (skaten, skiën, klimmen, zwemmen, wandelen) |
+| Sport en spel | Padel, Golf (disc en pitch and putt), Vissen (hengelen), Racen (kart, drift, regatta, bruggenrace), Buiten (skaten, waterskiën, klimmen, zwemmen, wandelen) |
 
 Alle titels zijn verzonnen (geen echte bedrijven of beroepsorganisaties) en staan in `VAKKEN` in `loopbaan.js`.
 
@@ -50,7 +50,7 @@ Waar de punten vandaan komen (de haken zijn klein en staan bij de bestaande plek
   `kermis.js`, `carbid.js`, `postgame.js`, `kartbaan.js`, `regatta.js`, `pg_bruggenrace.js`, `ringrace.js`, `pitchputt.js`,
   `discgolf.js`, `klimtoren.js`, `skatepark.js`). Een kartrace betaalt een kleine **premie** per plaats (tot €30, afnemend); de
   Elf Bruggenrace, de ringrace en een gedeelde ronde golf, klim of skatewedstrijd betalen de prijs van die ronde via het vak.
-- **De rest** (discgolf, pitch and putt, hengelen, skaten, skiën, klimmen, helikopter, pannenkoekenschip, reuzenrad, zwemmen, wandelen):
+- **De rest** (discgolf, pitch and putt, hengelen, skaten, waterskiën, klimmen, helikopter, pannenkoekenschip, reuzenrad, zwemmen, wandelen):
   `STAT_VAK` in `loopbaan.js` hangt aan de bestaande prestatietellers (`recordStat`, via `setStatListener` in `achievements.js`), met een premie
   van €10 tot €20 waar het vak anders niets uitbetaalt.
 - Een speler die al lang speelt begint niet bij nul: de eerste keer zaait het profiel uit wat de prestaties al telden (hooguit tot niveau 3,
