@@ -425,7 +425,7 @@ function findPrimary(world) {
   const c = world.companion;
   // K: een kusje na M26, daarvoor een hoge vijf (romancepace.js); dezelfde afstand en wachttijd
   const gesture = kissOrHighFive(!!world.kissUnlocked);
-  const kissable = !!c && c.state !== 'dead' && !c.inVehicle && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST;
+  const kissable = !!c && c.state !== 'dead' && !c.inVehicle && !c.coopVoertuig && !world.coopInVoertuig && Math.hypot(c.x - p.x, c.y - p.y) <= KISS_DIST; // F3b: niet als een van beiden bij de host in een voertuig zit (een gast zag 'Hoge vijf' midden in de rit)
   const kissReady = world.time >= kissUntil;
   if (kissable && kissReady && world.input && world.input.wasPressed('k')) {
     kissUntil = world.time + KISS_COOLDOWN;

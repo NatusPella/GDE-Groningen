@@ -51,6 +51,7 @@ import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSe
 import { vehicleHeight } from './vaultkit.js';
 // #497: de pure camera-meetkunde (volgcam buiten de wagen, prop- en boomray, ellipsoïde) staat in cammath.js.
 import { camClearOfVehicle, rayCylinder, segHitsEllipsoid, vehicleCamRig, followYawStep } from './cammath.js';
+import { meerijCamVoertuig } from './multiplayermeerijcam.js';
 // De publieke naam blijft in scene3d.js staan voor bestaande lezers.
 export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
@@ -3658,7 +3659,7 @@ export function update3D(dt, world) {
   syncHaltefiguren(world, scene, (shirt, skin, seed, role) => buildPersonActor(shirt, skin, { seed, role: role || 'voetganger' }), animDt);
   probe.mark('3d:players');
   // a stolen train (traindrive.js) is followed like a very long vehicle
-  const camVeh = player.inVehicle || world.trainCam || null;
+  const camVeh = player.inVehicle || world.trainCam || meerijCamVoertuig(world) || null; // F3b: een gast die meerijdt volgt het voertuig van de host (multiplayermeerijcam.js)
   const targetAngle = camVeh ? camVeh.angle : player.angle;
   // muisLOOK: dy kantelt de camera (omlaag = omlaag kijken), dx draait om de speler of de auto
   const mouse = world.input.mouse;
