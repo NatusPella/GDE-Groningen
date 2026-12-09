@@ -16,7 +16,9 @@ export const PLAS = {
   bots: 4,
   snelheid: 3.6,      // m/s: de gemiddelde snelheid waar de richttijd van uitgaat (open water, geen gracht)
   reik: 330,          // m rond het midden: wie daarbinnen in een zeilboot zit kan starten
-  beloning: [0, 35, 60, 100],  // per medaille (geen, brons, zilver, goud): de baan is 2,5 keer zo lang als die van de stad (15, 25, 40)
+  // per medaille (geen, brons, zilver, goud): de baan is 2,5 keer zo lang als die van de stad (REGATTA_PRIJS). S1 (#1475): beide x3,
+  // een regatta van vijf minuten op goud betaalde €480 per uur, nu ruim €1.400
+  beloning: [0, 105, 180, 300],
   xp: 30,
   record: 'regatta-plas',
 };
@@ -34,6 +36,8 @@ export function baanLengte(tonnen, rondes = 1) {
 }
 
 // De beloning voor een medaille (0 = geen, 1 = brons, 2 = zilver, 3 = goud): geld en loopbaanpunten, 0 zonder medaille.
+// De prijs van een regatta in een haven van de stad, per medaille (S1, #1475: x3, was 15/25/40).
+export const REGATTA_PRIJS = [0, 45, 75, 120];
 export const plasBeloning = (medal, p = PLAS) => ({ geld: p.beloning[Math.max(0, Math.min(3, medal | 0))] || 0, xp: p.xp + 5 * (medal | 0) });
 
 // De plek waar de speler kan starten: de havens van de stad (marinas.json, 120 m rond de steiger) of de Hoornse Plas (`reik`

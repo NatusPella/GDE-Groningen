@@ -15,6 +15,8 @@ export const CONTROL = [
   [-45, 0], [0, 0], [50, 0], [95, -2], [125, 15], [130, 45], [110, 68], [75, 72], [55, 55], [35, 48],
   [15, 62], [-10, 78], [-45, 82], [-80, 70], [-95, 40], [-85, 12],
 ];
+// Prijzengeld per plaats (1e t/m 4e). S1 (#1475): was 30/20/12/6, een race van ruim drie minuten op winst gaf €540 per uur.
+export const KART_PRIJS = [0, 80, 50, 30, 10];
 export const TRACK_W = 9;
 export const RUNOFF = 3.2;
 export const LAPS = 3;

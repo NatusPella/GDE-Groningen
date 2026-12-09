@@ -42,7 +42,15 @@ check('upgrades cost more per level', S.upgradeCost(1) > S.upgradeCost(0) && S.u
   const c = S.newChain();
   S.buy(c, 'x', 5000);
   S.accrue(c, 3600);
-  check('payback within hours, not days', S.tillTotal(c) > 0 && S.outletCost(0) / S.SNACK.baseIncome <= 90);
+  check('payback within hours, not days', S.tillTotal(c) > 0 && S.outletCost(0) / S.SNACK.baseIncome <= 8 * 60);
+  // S1 (#1475): passive at most half of active work (€1.250 per uur), ook met de volle keten op vlaggenschip
+  {
+    const vol = S.newChain();
+    for (let i = 0; i < S.SNACK.maxOutlets; i++) vol.outlets['v' + i] = { level: S.SNACK.maxLevel, till: 0 };
+    const perUur = S.totalIncomePerMin(vol) * 60;
+    check('de volle keten blijft onder €1.250 per uur (nu ' + Math.round(perUur) + ')', perUur <= 1250 && perUur > 900);
+    check('elke extra vestiging levert nog iets op', S.chainIncome(100) > S.chainIncome(50));
+  }
   const cap = S.SNACK.maxOutlets;
   const big = S.newChain();
   for (let i = 0; i < cap + 3; i++) S.buy(big, 'o' + i, 1e12);

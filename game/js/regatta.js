@@ -14,7 +14,7 @@ import { windSnelheid } from './zeilvaren.js';
 import { kiesBaan, richtTijd } from './regattabaan.js';
 import { maakBots, stepBots, speelPlaats, plaatsTekst } from './regattabots.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
-import { PLAS, plasBaan, plasBeloning, kiesPlek } from './regattaplas.js';
+import { PLAS, plasBaan, plasBeloning, kiesPlek, REGATTA_PRIJS } from './regattaplas.js';
 import { today as calendarToday } from './calendarday.js';
 import { Vehicle } from './vehicle.js';
 import { BOAT_KINDS } from './boattypes.js';
@@ -105,7 +105,7 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (gewonnen) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
   const plas = !!r.plas, rec = recordChallengeResult(w, difficultyRecordKey(stand, plas ? PLAS.record : 'regatta'), { value: rr.tijd, medal, lower: true });
   recordStat(w, 'regatta');
-  const bel = plas ? plasBeloning(medal) : { geld: [0, 15, 25, 40][medal] || 0, xp: 18 + medal * 3 };
+  const bel = plas ? plasBeloning(medal) : { geld: REGATTA_PRIJS[medal] || 0, xp: 18 + medal * 3 };
   const premie = loopbaanVerdien(w, 'race', bel.geld, { xp: bel.xp, n: 1, uniek: 'regatta', ...(plas ? { uniek: PLAS.record } : null) }); // loopbaan (#381)
   const stats = [['Plaats', plaatsTekst(plaats, r.bots.length + 1)], ['Tijd', fmtTime(rr.tijd)], ['Richttijd', fmtTime(rr.richttijd)], ['Tonnen', String(rr.gerond)]];
   if (medal) stats.push(['Medaille', MEDALS[medal]]);

@@ -15,7 +15,7 @@ import { skateHudModel, trucPop, ketenPop, UITLEG_ID } from './skatestatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { createBoard, mgThema, key, bubble, clearBubbles, pick, stopPressed, easeCamera, geo, frame, clamp, esc } from './minigamekit.js';
 import { SKATE_LINES } from './minigamelines.js';
-import { loopbaanVerdien } from './loopbaanlive.js';
+import { loopbaanVerdien, loopbaanPremie } from './loopbaanlive.js';
 import { medailleBedrag, volgendeTredeTekst } from './medalrules.js';
 import { skateFx, pushFoley } from './sfx/minigamefoley.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostPunt, wedGastPunt, wedScoreStop, wedGastVerlaat, wedGastReset, wedScoreRijen } from './multiplayerwedstrijd.js';
@@ -440,6 +440,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const medal = skateMedal(score, g.mode);
   const rec = recordChallengeResult(w, difficultyRecordKey(g.mode, 'skatepark'), { value: score, medal });
   recordStat(w, 'skateRuns');
+  const premie = loopbaanPremie(w, 'skateRuns', medal); // S1: de premie pas bij brons, en zichtbaar in de uitslag
   setStatMax(w, 'skateBestChain', c.best);
   // #673: de combo-run-variant heeft een eigen record en medaille (de beste keten, niet de som)
   recordChallengeResult(w, difficultyRecordKey(g.mode, 'skatepark-combo'), { value: c.best, medal: variantMedal(variantVan('skate-combo'), c.best) });
@@ -453,7 +454,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const volgende = medal >= 3 ? '' : volgendeTredeTekst(MEDAL_AT, score);
   if (volgende) stats.push(['Volgende', volgende]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
-  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN HET SKATEPARK' : medal ? 'MOOIE RONDE' : 'NOG EEN RONDE?', reason: medal ? `Beste keten: ${c.best.toLocaleString('nl-NL')} punten` : 'Hou je keten vast: elk nieuw kunstje telt zwaarder', reward: 0, stats });
+  showBanner({ kind: medal ? 'pass' : 'fail', title: medal >= 3 ? 'KONING VAN HET SKATEPARK' : medal ? 'MOOIE RONDE' : 'NOG EEN RONDE?', reason: medal ? `Beste keten: ${c.best.toLocaleString('nl-NL')} punten` : 'Hou je keten vast: elk nieuw kunstje telt zwaarder', reward: premie, stats });
   const bench = built && built.skater;
   if (built) built.skater.visible = true;
   say(w, medal >= 2 ? 'endGood' : 'endPoor', true, true);
