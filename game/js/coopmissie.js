@@ -14,7 +14,7 @@
 // controleert dezelfde poort (busy.js), begint de opdracht op het startpunt en legt de groep aan met de vrager als deelnemer. Een
 // lopende groep houdt zijn stand: een verzoek voegt alleen een deelnemer toe en overschrijft stap, doelen of keuzes nooit.
 import { playerBusy, gastSideJob } from './busy.js';
-import { standVan, antwoord as meedoenAntwoord } from './coopmeedoen.js';
+import { standVan, antwoord as meedoenAntwoord, erfHost } from './coopmeedoen.js';
 export const MAX_GROEPEN = 8;  // meer gelijktijdige opdrachten dan dit kent het spel niet (zoals FOCI_MAX bij de foci)
 const ID_MAX = 48, LABEL_MAX = 80, STAP_MAX = 90, MAX_DOELEN = 12;
 
@@ -278,6 +278,9 @@ export function gastheerMee(world, id = null) {
   const n = world && world.coopNet;
   if (!n || n.role !== 'host' || !n.meedoen) return true;
   const st = standVan(n.meedoen, id || undefined);
-  if (!st || !Object.prototype.hasOwnProperty.call(st.keuze, 0)) return true;
+  if (!st || !Object.prototype.hasOwnProperty.call(st.keuze, 0)) {
+    const e = erfHost(n.meedoen, id || n.meedoen.opdracht); // na een hostwissel: de keuze die hij als gast gaf, ook voor de stand open is (#452)
+    return e ? e === 'ja' || e === 'verplicht' : true;
+  }
   return st.keuze[0] === 'ja' || st.keuze[0] === 'verplicht';
 }

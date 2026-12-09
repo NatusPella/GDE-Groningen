@@ -63,6 +63,7 @@ import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } f
 import { wedKaartTik } from './coopwedstrijd3d.js';
 import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
 import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent, passiefVanEvent, leesPassief, leesPassiefVan, pvpSchadeEvent, isPassief, pvpAanDeGang, PVP_TEKST } from './cooppvp.js'; // passieve stand en spelers tegen elkaar (#447)
+import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
 import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast } from './coopbestuur.js';
@@ -273,6 +274,7 @@ function endCoop(world) {
   world.coopVrijLopen = false; world.coopUitnodiging = null; world.coopMeedoenNee = false; world.coopMeedoenJa = null; // (#429)
   world.coopFoci = null; world.coopFociInfo = null; // spelers uit elkaar (#429)
   world.coopPvp = null; world.coopPvpSchade = null; world.coopPvpMeld = null; // (#447)
+  if (arenaLoopt(world) && world.addMessage) world.addMessage(ARENA_TEKST.gestopt, 6); // (#1474) niet stil: zeg dat de ronde stopt
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
@@ -932,15 +934,25 @@ function nodigUit(world, n, huidig) {
   const slots = n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding !== 'lost').map((s) => s.slot);
   const stap = stapVanMissie(huidig.index); // een verhaalopdracht: de gast ziet of hij hem al deed of dat zijn verhaal meespringt (#429)
   const sw = samenWaarschuwing(world, 'missie', null, world.mission ? world.mission.samen : null); // een opdracht die nog niet (helemaal) samen werkt: de gast hoort het ook, hij mag toch meedoen
-  for (const u of meedoenBegin(n.meedoen, sl, slots, regel, stap)) {
+  for (const u of meedoenBegin(n.meedoen, sl, slots, regel, stap, (slot) => rosterNaam(n, slot))) {
+    if (u.hersteld) { meldHersteld(world, n, u, huidig.label); continue; } // koos al bij de vorige gastheer (#452)
     n.hub.announce({ k: 'meedoen', label: String(huidig.label || '').slice(0, 80), verplicht: u.verplicht, sec: u.sec, ...(stap ? { stap } : null), ...(sl ? { id: sl } : null) }, u.slot);
     if (sw && world.coopMeld) world.coopMeld(u.slot, sw.start);
   }
 }
+// Na een hostwissel (#452): de naam in de spelerslijst (de sleutel van de geërfde meedoen-stand) en de melding voor wie zijn keuze terugkrijgt.
+const rosterNaam = (n, slot) => { const r = lijst(n.hub.roster).find((x) => x.slot === slot); return r ? r.naam : ''; };
+function meldHersteld(world, n, u, label) {
+  const id = n.meedoen && n.meedoen.opdracht, stap = n.meedoen && n.meedoen.stap;
+  return n.hub.announce({ k: 'meedoenterug', ja: u.hersteld !== 'nee', label: String(label || '').slice(0, 80), ...(id ? { id } : null), ...(stap ? { stap } : null) }, u.slot);
+}
+// De tekst bij de gast die na een hostwissel zijn keuze terugkrijgt.
+export const meedoenTerugTekst = (ja, label) => `${String(label || 'De opdracht').slice(0, 60)} loopt door bij de nieuwe speler. ${ja ? 'Je doet weer mee.' : 'Je kijkt mee, zoals je koos.'}`;
 // Een gast die laat aansluit terwijl een opdracht loopt krijgt dezelfde uitnodiging als wie erbij was, na de melding wat er speelt (#429).
 function nodigLaatUit(world, slot) {
   const n = world.coopNet, m = n && n.missie; if (!m || !n.meedoen || !n.meedoen.opdracht) return false;
-  const u = meedoenLaat(n.meedoen, slot, world.coopStapRegel ? world.coopStapRegel() : null, m.lateInstap !== false, m.id || undefined); if (!u) return false;
+  const u = meedoenLaat(n.meedoen, slot, world.coopStapRegel ? world.coopStapRegel() : null, m.lateInstap !== false, m.id || undefined, rosterNaam(n, slot)); if (!u) return false;
+  if (u.hersteld) return meldHersteld(world, n, u, m.label);
   if (u.toeschouwer) return n.hub.announce({ k: 'toeschouwer', label: String(m.label || '').slice(0, 80), ...(m.id ? { id: m.id } : null) }, slot); // een race, kluis of klok: je kijkt mee tot de volgende (#452)
   return n.hub.announce({ k: 'meedoen', label: String(m.label || '').slice(0, 80), verplicht: u.verplicht, sec: u.sec, ...(n.meedoen.stap ? { stap: n.meedoen.stap } : null), ...(m.id ? { id: m.id } : null) }, slot);
 }
@@ -1507,6 +1519,14 @@ export function handleEvent(world, body, van = 0) {
         return n.hub.announce({ k: 'toeschouwer', label: String(n.missie.label || '').slice(0, 80), ...(id ? { id } : null) }, van);
       }
       return meedoenAntwoord(n.meedoen, van, !!body.ja, id || undefined);
+    }
+    case 'meedoenterug': { // na een hostwissel: je keuze bij de vorige gastheer geldt nog, er komt geen nieuwe vraag (#452)
+      if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
+      const ja = !!body.ja;
+      if (typeof body.id === 'string' && body.id) world.coopGroep = { id: body.id, label: body.label.slice(0, 80), deelnemer: ja };
+      world.coopUitnodiging = null; world.coopMeedoenNee = !ja; world.coopMeedoenJa = ja && geldigeStap(body.stap) ? body.stap : null;
+      if (world.addMessage) world.addMessage(meedoenTerugTekst(ja, body.label), 5);
+      return true;
     }
     case 'toeschouwer': { // de host laat je niet meer instappen: je kijkt mee en krijgt geen deel (#452)
       if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
