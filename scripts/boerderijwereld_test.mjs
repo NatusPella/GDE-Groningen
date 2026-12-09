@@ -581,6 +581,45 @@ await t('samen boeren (#1476): een gast ziet de werktuigen en de aanhanger met l
   g.driver = null; g.coopBestuurder = 0;
 });
 
+await t('de schuur loopt over naar de opslag; de aanhanger laadt uit de opslag; de laadmachine laadt een aanhanger of zet de schuur in de opslag (#1476)', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  delete w.coopDeel; delete w.coopMeld;
+  const trek = koopCat('trekker-klein'), kar = koopCat('aanhanger'), lader = koopCat('laadmachine');
+  tik(1);
+  const b = Live.getBoerderij();
+  const tv = w.vehicles.find((x) => x.farm === trek), lv = w.vehicles.find((x) => x.farm === lader);
+  assert.ok(tv && lv, 'trekker en laadmachine staan op het erf');
+  const rig = WW._staat().rigs.get(trek); rig.werktuig = kar;
+  // de laadmachine zonder aanhanger ernaast: de schuur gaat de opslag in
+  b.schuur = { gewas: 'aardappelen', kg: 1500, kwaliteit: 1, veld: PC.START_PERCEEL };
+  tv.x = ex + 300; tv.y = ey; lv.x = ex; lv.y = ey + 20; lv.speed = 0; tik(0.5);
+  stapIn(lv);
+  let act = WW.machineActie(w, lv, 0);
+  assert.equal(act && act.soort, 'opslaan'); assert.equal(WW.actiePrompt(act, 'x').label, 'Oogst in de opslag');
+  druk('e');
+  assert.equal(b.schuur.kg, 0); assert.equal(bd().opslag.zonnehoek.aardappelen, 1500);
+  assert.ok(/in de opslag van/.test(laatste()), laatste());
+  // met een lege aanhanger naast de laadmachine: hij laadt die, uit de opslag
+  tik(0.5);
+  const kimp = WW._staat().werktuigen.get(kar);
+  kimp.x = lv.x + 4; kimp.y = lv.y;
+  act = WW.machineActie(w, lv, 0);
+  assert.equal(act && act.soort, 'laden-kar', JSON.stringify(act && act.soort));
+  druk('e');
+  assert.equal(rig.lading && rig.lading.kg, 1500); assert.ok(!(bd().opslag.zonnehoek || {}).aardappelen, 'de opslag is leeg');
+  stapUit(lv);
+  // de trekker zelf laadt ook uit de opslag (de schuur is leeg)
+  WT.ledig(rig);
+  PC.bergOp(bd(), 'zonnehoek', 'uien', 800);
+  tv.x = ex; tv.y = ey + 20; tv.speed = 0; tik(0.5);
+  act = WW.machineActie(w, tv, 0);
+  assert.equal(act && act.soort, 'laden'); assert.match(WW.actiePrompt(act, 'x').sub, /uit de opslag/);
+  stapIn(tv); druk('e'); stapUit(tv);
+  assert.equal(rig.lading.kg, 800); assert.equal(rig.lading.gewas, 'uien');
+});
+
 await t('het personage wisselt één keer als je gaat boeren en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12)', async () => {
   const KB = await import('../game/js/karakterbonus.js');
   Live.zetBoerderijVoorTest(null, nepOpslag());

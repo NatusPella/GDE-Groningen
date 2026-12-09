@@ -10,7 +10,7 @@
 // er is geen winter (constitution 3). Eggen en koolzaad zijn de uitbreiding (docs/BOERDERIJ.md).
 // De boerderij is van de speler en leeft in zijn eigen opslag (gde-boerderij-v1), nooit in een savegame. Alle namen zijn verzonnen.
 
-import { nieuwBedrijf, normaliseerBedrijf, actiefPerceel, perceelDef, bodemFactor, START_PERCEEL, isPerceelId } from './percelen.js';
+import { nieuwBedrijf, normaliseerBedrijf, actiefPerceel, perceelDef, bodemFactor, START_PERCEEL, isPerceelId, opslagVrij, bergOp } from './percelen.js';
 import { PRIJS_KG, dagprijs, dagVan, markt } from './gewasmarkt.js';
 import * as CT from './boerderijcontracten.js';
 import { newJournal, normalizeJournal } from './deliveries.js';
@@ -246,18 +246,36 @@ export function urenTotRijp(b) {
 export function opties(b, { vrij = false } = {}) {
   const f = fase(b);
   const uit = [];
-  // eerst de schuur leeg: een tweede oogst zou de eerste overschrijven
+  // de schuur afleveren staat voorop; een tweede oogst kan alleen als de vorige in de opslag van je erven past (die loopt dan over, zie rondTaakAf)
   if (b.schuur.kg > 0) uit.push({ taak: 'afleveren', verplicht: true });
   if (f === 'braak') uit.push({ taak: 'ploegen', verplicht: true });
   else if (f === 'geploegd') { uit.push({ taak: 'zaaien', verplicht: true }); if (vrij && !(b.veld.cult > 0)) uit.push({ taak: 'cultiveren', verplicht: false, vrij: true }); }
   else if (f === 'groeit') {
     if (b.veld.mest <= 0 && groei(b) < 0.85) uit.push({ taak: 'bemesten', verplicht: false });
     if (vrij && !(b.veld.spuit > 0) && groei(b) < 0.9) uit.push({ taak: 'spuiten', verplicht: false, vrij: true });
-  } else if (f === 'rijp' && !(b.schuur.kg > 0)) uit.push({ taak: 'oogsten', verplicht: true });
+  } else if (f === 'rijp' && schuurKanOver(b)) uit.push({ taak: 'oogsten', verplicht: true });
   return uit;
 }
 
 export const wacht = (b) => (fase(b) === 'groeit' ? { wat: 'groeit', uren: urenTotRijp(b) } : null);
+
+// Eén schuur voor het hele bedrijf (#1476): ligt er nog oogst in, dan gaat die bij de volgende oogst naar de opslag van je erven (eerst thuis), zodat
+// twee spelers op twee percelen niet op elkaars levering wachten. Kan alleen als die oogst er helemaal in past.
+export const opslagRuimte = (b) => Object.keys(b.bedrijf.erven || {}).reduce((s, id) => s + opslagVrij(b.bedrijf, id), 0);
+export const schuurKanOver = (b) => !(b.schuur.kg > 0) || opslagRuimte(b) >= b.schuur.kg;
+function schuurNaarOpslag(b) {
+  const s = b.schuur;
+  if (!(s.kg > 0)) return null;
+  const ids = Object.keys(b.bedrijf.erven || {}).sort((x, y) => (x === b.bedrijf.thuis ? -1 : y === b.bedrijf.thuis ? 1 : 0));
+  const uit = [];
+  for (const id of ids) {
+    if (!(s.kg > 0)) break;
+    const r = bergOp(b.bedrijf, id, s.gewas, s.kg);
+    if (r.ok && r.kg > 0) { s.kg -= r.kg; uit.push({ erf: id, kg: r.kg }); }
+  }
+  const kg = uit.reduce((n, x) => n + x.kg, 0);
+  return kg > 0 ? { gewas: s.gewas, kg, erven: uit } : null;
+}
 
 // De volgende taak zonder keuze: de eerste verplichte, anders de eerste mogelijke.
 export function volgendeTaak(b) {
@@ -381,6 +399,7 @@ export function rondTaakAf(b, taak, fractie, { gewas = actiefGewas(b), vrij = fa
   if (taak === 'spuiten') { v.spuit = f; return { taak, fractie: f }; }
   if (taak === 'oogsten') {
     const kg = opbrengstKg(b) * f * (Number.isFinite(opbrengst) && opbrengst > 0 ? opbrengst : 1);   // opbrengst: de karakterbonus (karakterbonus.js), 1 voor wie die niet heeft
+    const opgeslagen = schuurNaarOpslag(b);                       // de vorige oogst loopt over naar de opslag van je erf
     b.schuur = { gewas: v.gewas, kg: Math.round(kg), kwaliteit: 1, veld: veldId };
     // de grond wordt moe van dezelfde teelt achter elkaar: wisselen van gewas put hem minder uit
     const wissel = rotatieBonus(b, veldId, v.gewas) > 0;      // drie verschillende gewassen achter elkaar: de grond raakt maar half zo moe
@@ -389,7 +408,7 @@ export function rondTaakAf(b, taak, fractie, { gewas = actiefGewas(b), vrij = fa
     log.h = [...(Array.isArray(log.h) ? log.h : []), v.gewas].slice(-2);   // de laatste twee oogsten: de rotatie telt over drie
     b.veld = { ...nieuwVeld(), stoppel: v.gewas };   // het stoppelveld blijft staan tot je ploegt (alleen het beeld: #985)
     b.totaal.oogsten++;
-    return { taak, fractie: f, kg: b.schuur.kg, gewas: v.gewas };
+    return { taak, fractie: f, kg: b.schuur.kg, gewas: v.gewas, ...(opgeslagen ? { opgeslagen } : {}) };
   }
   return { taak, fractie: f };
 }

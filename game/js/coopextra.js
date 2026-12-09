@@ -768,7 +768,7 @@ export function standWerktuigen(stand, nu) { const m = versStuk(stand, MISC_WERK
 // plek, taak, voortgang, netjes, vlaggen, lading (kg, uint16), gewas, diesel, slijtage, wat nog nodig is, snelheid en de band (m/s x 10), en wat E nu doet
 // (soort, kg of euro, gewas, plek of werktuig, x en y). Gewas en werktuig zijn indexen van de bron (+1, 0 = geen).
 export const TAAK_SOORTEN = ['ploegen', 'cultiveren', 'zaaien', 'bemesten', 'spuiten', 'oogsten'];
-export const RIG_ACTIES = ['', 'lossen', 'stil', 'laden', 'tanken', 'los'];
+export const RIG_ACTIES = ['', 'lossen', 'stil', 'laden', 'tanken', 'los', 'laden-kar', 'opslaan'];   // achteraan toevoegen: de index gaat over de draad
 export const MAX_RIGS = 6, RIG_BYTES = 28, RIG_VELD_MAX = 32;
 export const R_OMLAAG = 1, R_PTO = 2, R_BEZIG = 4, R_WERKTUIG = 8, R_AANHANGER = 16;
 export function verzamelRigs() {

@@ -370,12 +370,12 @@ export function verkoopHofwinkel(w, gewas, kg) {
 export const zetThuis = (erfId) => bedrijfActie({ ok: PC.zetThuis(getBedrijf(), erfId) }).ok;
 export const zetActief = (id) => bedrijfActie({ ok: PC.zetActief(getBedrijf(), id) }).ok;
 
-// De oogst uit de werkschuur (waar het afleveren hem ophaalt) naar de opslag van je thuis, en terug.
-export function schuurNaarErf() {
+// De oogst uit de werkschuur (waar het afleveren hem ophaalt) naar de opslag van je thuis (of van een ander erf van jou: de laadmachine), en terug.
+export function schuurNaarErf(erfId = null) {
   const b = getBoerderij();
   const s = b.schuur;
   if (!(s.kg > 0)) return { ok: false, kg: 0, reden: 'De schuur is leeg.' };
-  const r = PC.bergOp(b.bedrijf, b.bedrijf.thuis, s.gewas, s.kg);
+  const r = PC.bergOp(b.bedrijf, erfId || b.bedrijf.thuis, s.gewas, s.kg);
   if (!r.ok) return r;
   s.kg -= r.kg;
   if (s.kg <= 0) b.schuur = { gewas: null, kg: 0, kwaliteit: 1 };

@@ -79,14 +79,24 @@ t('het perceel kan niet in de verkeerde volgorde: zaaien op braak, oogsten onrij
   assert.ok(b.veld.mest > 0.9);
 });
 
-t('een volle schuur: eerst afleveren, dan pas oogsten (een tweede oogst overschrijft de eerste niet)', () => {
+t('een volle schuur: afleveren eerst; een tweede oogst laat de vorige overlopen naar de opslag van het erf en overschrijft hem niet (#1476)', () => {
   const b = B.nieuweBoerderij();
   doe(b, 'ploegen'); doe(b, 'zaaien'); B.tikUren(b, 100);
   b.schuur = { gewas: 'bieten', kg: 500, kwaliteit: 1 };
-  assert.deepEqual(B.opties(b), [{ taak: 'afleveren', verplicht: true }]);
-  assert.equal(B.magTaak(b, 'oogsten').ok, false); assert.equal(B.volgendeTaak(b), 'afleveren');
-  B.lever(b, 1);
-  assert.equal(B.volgendeTaak(b), 'oogsten');
+  assert.deepEqual(B.opties(b), [{ taak: 'afleveren', verplicht: true }, { taak: 'oogsten', verplicht: true }]);
+  assert.equal(B.magTaak(b, 'oogsten').ok, true); assert.equal(B.volgendeTaak(b), 'afleveren');
+  const r = B.rondTaakAf(b, 'oogsten', 1);
+  assert.equal(b.schuur.gewas, 'aardappelen'); assert.ok(b.schuur.kg > 0);
+  assert.deepEqual(r.opgeslagen, { gewas: 'bieten', kg: 500, erven: [{ erf: 'zonnehoek', kg: 500 }] });
+  assert.equal(b.bedrijf.opslag.zonnehoek.bieten, 500, 'de bieten liggen in de opslag van de Zonnehoek');
+  // past de vorige oogst niet meer in de opslag, dan eerst afleveren
+  const c = B.nieuweBoerderij();
+  doe(c, 'ploegen'); doe(c, 'zaaien'); B.tikUren(c, 100);
+  c.schuur = { gewas: 'bieten', kg: 50000, kwaliteit: 1 };
+  assert.deepEqual(B.opties(c), [{ taak: 'afleveren', verplicht: true }]);
+  assert.equal(B.magTaak(c, 'oogsten').ok, false);
+  B.lever(c, 1);
+  assert.equal(B.volgendeTaak(c), 'oogsten');
 });
 
 t('een rondTaakAf in de verkeerde fase maakt geen onzin: zaaien zonder gewas, oogsten van niets', () => {

@@ -26,7 +26,7 @@ import * as M from './machines.js';
 import * as WT from './werktuigen.js';
 import * as W3 from './werktuigen3d.js';
 import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine } from './karakterbonus.js';
-import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading } from './boerderijlive.js';
+import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading, erfNaarSchuur, schuurNaarErf } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
 import { metGroepsbonus, groepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
@@ -685,7 +685,7 @@ const WERK_TEKST = {
   zaaien: (f, uit) => `${B.GEWASSEN[uit.gewas] ? B.GEWASSEN[uit.gewas].naam : 'Het gewas'} gezaaid (${pct(f)}). Nu groeit het in speltijd.`,
   bemesten: (f) => `Bemest: ${pct(f)}. Dat geeft meer opbrengst.`,
   spuiten: (f) => `Gespoten: ${pct(f)}. Het onkruid blijft weg: iets meer opbrengst.`,
-  oogsten: (f, uit) => `Geoogst: ${uit.kg} kg. Laad de oogst op de aanhanger (bij je erf) of laat de loonwerker afleveren.`,
+  oogsten: (f, uit) => `Geoogst: ${uit.kg} kg. ${uit.opgeslagen ? `De vorige oogst (${uit.opgeslagen.kg} kg) ligt nu in de opslag van je erf. ` : ''}Laad de oogst op de aanhanger (bij je erf) of laat de loonwerker afleveren.`,
 };
 const pct = (f) => `${Math.round(f * 100)}%`;
 const NAAM = { ploegen: 'ploegen', cultiveren: 'cultiveren', zaaien: 'zaaien', bemesten: 'bemesten', spuiten: 'spuiten', oogsten: 'oogsten' };
@@ -766,7 +766,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
   const past = WT.pastBij(set, taak, b.veld.gewas);
   let ws = werkOp(id);
   if (!mag.ok) {
-    const reden = taak === 'oogsten' && b.schuur.kg > 0 ? 'Eerst de schuur leeg: laad de oogst op de aanhanger bij je erf, of laat de loonwerker afleveren (menu: Boerderij > Perceel).' : mag.reden === 'Dat kan nu niet.' ? nietNuTekst(b, taak) : mag.reden;
+    const reden = taak === 'oogsten' && !B.schuurKanOver(b) ? 'De schuur en de opslag van je erven zijn vol: laad de oogst op de aanhanger bij je erf, of laat de loonwerker afleveren (menu: Boerderij > Perceel).' : mag.reden === 'Dat kan nu niet.' ? nietNuTekst(b, taak) : mag.reden;
     if (werkt && speed >= 1) zeg(w, 'mag-' + taak, reden, 7);
     if (ws && ws.taak === taak) S.werk.delete(id);
     return;
@@ -954,13 +954,45 @@ function lading(dt, w, v, rig, m) {
 }
 
 // Laden kan bij elk erf van jou, niet alleen thuis: wie de hoeve kreeg, oogst bij Warffum en laadt daar (de thuis blijft De Zonnehoek bij Hoogkerk).
-function loadPlek(w, v) {
+function loadErf(w, v) {
   const bd = getBedrijf();
   for (const erfId of Object.keys(bd.erven)) {
     const pos = S.erven.get(erfId);
-    if (pos && dist(v.x, v.y, pos.x, pos.y) < 45) return pos;
+    if (pos && dist(v.x, v.y, pos.x, pos.y) < 45) return erfId;
   }
   return null;
+}
+const loadPlek = (w, v) => { const id = loadErf(w, v); return id ? S.erven.get(id) : null; };
+// Wat er op dit erf in de opslag ligt om af te leveren (de oogst die overliep, of die je zelf opborg): { gewas, kg } of null.
+function voorraadOp(erfId) {
+  const o = (getBedrijf().opslag || {})[erfId] || {};
+  for (const g of Object.keys(o)) if (B.GEWASSEN[g] && o[g] > 0) return { gewas: g, kg: o[g] };
+  return null;
+}
+// Wat er bij dit erf te laden valt: eerst de schuur, anders de opslag van het erf. { bron, erf, gewas, kg } of null.
+function laadBron(erfId) {
+  const b = getBoerderij();
+  if (!erfId) return null;
+  if (b.schuur.kg > 0) return { bron: 'schuur', erf: erfId, gewas: b.schuur.gewas, kg: b.schuur.kg };
+  const vr = voorraadOp(erfId);
+  return vr ? { bron: 'opslag', erf: erfId, gewas: vr.gewas, kg: vr.kg } : null;
+}
+// Laad de aanhanger van rig uit de bron (laadBron): uit de opslag gaat het eerst naar de schuur (boerderijlive.erfNaarSchuur), wat niet past blijft daar.
+function laadUit(rig, bron) {
+  if (bron.bron === 'opslag') { const r = erfNaarSchuur(bron.erf, bron.gewas); if (!r.ok) return r; }
+  return WT.laad(rig, getBoerderij().schuur);
+}
+// Een lege aanhanger aan een trekker vlak bij de laadmachine (de laadkabouter vult hem, ook als er niemand in de trekker zit).
+function karBij(v) {
+  let best = null, bd2 = 14;
+  for (const [muid, rig] of S.rigs) {
+    if (!rig.werktuig || (rig.lading && rig.lading.kg > 0)) continue;
+    const imp = S.werktuigen.get(rig.werktuig), tv = S.voertuigen.get(muid);
+    if (!imp || !tv || !WT.WERKTUIG[imp.type].vervoer) continue;
+    const d = dist(imp.x, imp.y, v.x, v.y);
+    if (d < bd2) { bd2 = d; best = { rig, imp }; }
+  }
+  return best;
 }
 
 // --- toetsen -------------------------------------------------------------------------------------------------
@@ -1051,7 +1083,17 @@ export function machineActie(w, v, slot = 0) {
     if (rig.lading && rig.lading.kg > 0) {
       const a = afnemerPlek(w, rig.lading.gewas);
       if (a && dist(v.x, v.y, a.x, a.y) < AFLEVER_R) return { soort: Math.abs(v.speed) > 1.5 ? 'stil' : 'lossen', x: a.x, y: a.y, afnemer: B.GEWASSEN[rig.lading.gewas].afnemer, kg: rig.lading.kg };
-    } else if (b.schuur.kg > 0 && loadPlek(w, v)) return { soort: 'laden', x: v.x, y: v.y, kg: b.schuur.kg, gewas: b.schuur.gewas };
+    } else {
+      const bron = laadBron(loadErf(w, v));
+      if (bron) return { soort: 'laden', x: v.x, y: v.y, kg: bron.kg, gewas: bron.gewas, bron };
+    }
+  }
+  // De laadmachine (Laadkabouter L45) op een erf: hij laadt de aanhanger die naast hem staat, of zet de oogst uit de schuur in de opslag van het erf (dan is
+  // de schuur vrij voor de volgende oogst). Zo heeft hij werk (landbouwaudit 09-12: hij deed niets).
+  if (PC.MACHINE_CATALOGUS[m.type] && PC.MACHINE_CATALOGUS[m.type].type === 'laadmachine' && Math.abs(v.speed) < 1) {
+    const erf = loadErf(w, v), bron = laadBron(erf), kar = bron ? karBij(v) : null;
+    if (kar) return { soort: 'laden-kar', x: kar.imp.x, y: kar.imp.y, kg: bron.kg, gewas: bron.gewas, bron, kar };
+    if (erf && b.schuur.kg > 0 && PC.opslagVrij(bd, erf) > 0) return { soort: 'opslaan', x: v.x, y: v.y, kg: Math.min(b.schuur.kg, PC.opslagVrij(bd, erf)), gewas: b.schuur.gewas, erf, naam: PC.erfDef(erf).naam };
   }
   if (slot > 0 && Math.abs(v.speed) < 1) {
     const tank = M.brandstofPct(m) < 0.9 ? tankPlekBij(w, v) : null;
@@ -1086,12 +1128,24 @@ function machineGebruik(w, v, slot = 0) {
       return true;
     }
     if (act.soort === 'laden') {
-      const r = WT.laad(rig, b.schuur);
+      const r = laadUit(rig, act.bron);
       if (r.ok) {
         S.boeren.set(slot, S.t);
-        bericht(w, `${r.kg} kg geladen. Rij naar ${B.GEWASSEN[rig.lading.gewas].afnemer}: ${slot > 0 ? 'hij staat op je kaart' : 'ik zet hem op je kaart'}.`, 6);
+        bericht(w, `${r.kg} kg geladen${act.bron.bron === 'opslag' ? ' uit de opslag' : ''}. Rij naar ${B.GEWASSEN[rig.lading.gewas].afnemer}: ${slot > 0 ? 'hij staat op je kaart' : 'ik zet hem op je kaart'}.`, 6);
         if (!slot) zetWaypoint(w, rig.lading.gewas);
       } else zeg(w, 'laad', r.reden, 2, 3);
+      return true;
+    }
+    if (act.soort === 'laden-kar') {
+      const r = laadUit(act.kar.rig, act.bron);
+      if (r.ok) { S.boeren.set(slot, S.t); bericht(w, `De laadkabouter zet ${r.kg} kg op de aanhanger. Koppel hem en rij naar ${B.GEWASSEN[act.kar.rig.lading.gewas].afnemer}.`, 6); } else zeg(w, 'laad', r.reden, 2, 3);
+      sfxEvent(w, 'grain_pour', act.x, act.y);
+      return true;
+    }
+    if (act.soort === 'opslaan') {
+      const r = schuurNaarErf(act.erf);
+      if (r.ok) { S.boeren.set(slot, S.t); bericht(w, `${r.kg} kg in de opslag van ${act.naam}. De schuur is vrij voor de volgende oogst.`, 5); } else zeg(w, 'opslaan', r.reden, 2, 3);
+      sfxEvent(w, 'grain_pour', act.x, act.y);
       return true;
     }
     if (act.soort === 'tanken') {
@@ -1163,7 +1217,10 @@ function bepaalPrompt(w) {
 export function actiePrompt(act, id = '') {
   if (!act) return null;
   if (act.soort === 'lossen' || act.soort === 'stil') return { id: 'lever-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Lading lossen', sub: `${act.afnemer}: ${Math.round(act.kg)} kg${act.soort === 'stil' ? ' · sta stil' : ''}`, ring: true };
-  if (act.soort === 'laden') return { id: 'laad-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `${Math.round(act.kg)} kg ${B.GEWASSEN[act.gewas] ? B.GEWASSEN[act.gewas].naam.toLowerCase() : 'oogst'} uit de schuur`, ring: true };
+  const gw = () => (B.GEWASSEN[act.gewas] ? B.GEWASSEN[act.gewas].naam.toLowerCase() : 'oogst');
+  if (act.soort === 'laden') return { id: 'laad-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `${Math.round(act.kg)} kg ${gw()} uit de ${act.bron && act.bron.bron === 'opslag' ? 'opslag' : 'schuur'}`, ring: true };
+  if (act.soort === 'laden-kar') return { id: 'laadkar-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Aanhanger laden', sub: `Met de laadmachine: ${Math.round(act.kg)} kg ${gw()}`, ring: true };
+  if (act.soort === 'opslaan') return { id: 'opslaan-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: 'Oogst in de opslag', sub: `${Math.round(act.kg)} kg ${gw()} uit de schuur naar de opslag`, ring: true };
   if (act.soort === 'tanken') return { id: 'tank-' + id, x: act.x, y: act.y, h: 1.9, key: 'E', label: 'Diesel bijtanken', sub: `${act.plek === 'pomp' ? 'Pomp' : 'Dieselvat'}: volle tank €${act.kosten}`, ring: true };
   if (act.soort === 'los') return { id: 'los-' + id, x: act.x, y: act.y, h: 3, key: 'E', label: `${act.naam} losmaken`, sub: 'Zet het werktuig neer op het erf', ring: true };
   return null;
@@ -1269,7 +1326,7 @@ registreerRigs('boerderij', () => {
     uit.push({
       slot: v.coopBestuurder, taak: st.taak, veld: st.veld, voortgang: st.voortgang, netjes: st.netjes, hef: st.hef, pto: st.pto, bezig: st.bezig, werktuig: !!(rig && rig.werktuig),
       laadMax: st.laadMax, lading: st.lading, gewas: st.lading ? gewasNr(st.lading.gewas) : 0, diesel: st.diesel, slijtage: st.slijtage, snelheid: st.snelheid, band: st.band,
-      actie: act ? { soort: act.soort, x: act.x, y: act.y, waarde: act.soort === 'tanken' ? act.kosten : act.kg || 0, gewas: gewasNr(act.gewas || (rig.lading && rig.lading.gewas)), plek: act.soort === 'tanken' ? (act.plek === 'pomp' ? 1 : 0) : act.soort === 'los' && imp ? WERKTUIG_SOORTEN.indexOf(imp.type) : 0 } : null,
+      actie: act ? { soort: act.soort, x: act.x, y: act.y, waarde: act.soort === 'tanken' ? act.kosten : act.kg || 0, gewas: gewasNr(act.gewas || (rig.lading && rig.lading.gewas)), plek: act.soort === 'tanken' ? (act.plek === 'pomp' ? 1 : 0) : act.soort === 'los' && imp ? WERKTUIG_SOORTEN.indexOf(imp.type) : act.bron && act.bron.bron === 'opslag' ? 1 : 0 } : null,
     });
   }
   return uit;
@@ -1301,7 +1358,7 @@ export function gastActie(r) {
   if (!a) return null;
   const gewas = gewasVanNr(a.gewas);
   if (a.soort === 'lossen' || a.soort === 'stil') return { soort: a.soort, x: a.x, y: a.y, afnemer: B.GEWASSEN[gewas] ? B.GEWASSEN[gewas].afnemer : 'De afnemer', kg: a.waarde };
-  if (a.soort === 'laden') return { soort: 'laden', x: a.x, y: a.y, kg: a.waarde, gewas };
+  if (a.soort === 'laden' || a.soort === 'laden-kar' || a.soort === 'opslaan') return { soort: a.soort, x: a.x, y: a.y, kg: a.waarde, gewas, bron: { bron: a.plek ? 'opslag' : 'schuur' } };
   if (a.soort === 'tanken') return { soort: 'tanken', x: a.x, y: a.y, plek: a.plek ? 'pomp' : 'erf', kosten: a.waarde };
   if (a.soort === 'los') { const d = WT.WERKTUIG[WERKTUIG_SOORTEN[a.plek]]; return { soort: 'los', x: a.x, y: a.y, naam: d ? cap(d.woord) : 'Werktuig' }; }
   return null;
