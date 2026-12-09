@@ -9,6 +9,16 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Menu's zien er overal hetzelfde uit: één soort tabbladen (een woord met een streep eronder, geen pillen), één soort kop (label boven de grote titel, ook bij Spel), de focusring raakt de letters niet meer, en in Verhaal staat bij de huidige stap een chip "Nu" in plaats van een vinkje dat als "klaar" las. Toetsplaatjes in menu's zijn groter (28 px in de voetregel en op knoppen). Samen spelen: lokaal scherm, n.v.t. (#1064, #997, #1075).
+- Verhaal heeft een tabblad Dagboek: bovenaan "Tot nu toe" (waar je staat, wat je laatst deed, wat nu, wie is wie) en daaronder per gespeelde stap een alinea in de woorden van Tammo of Tessa, zonder vooruit te lopen op het verhaal. Samen spelen: per speler, uit de eigen verhaalstand; niets wordt verstuurd of bewaard.
+- De kaart opent met de lagen dicht en met jou en je doel in beeld; bedragen staan als "€8" (zonder spatie). Verplaatsen met Shift-klik op de kaart staat standaard uit en heet nu "Verplaatsen met de kaart" onder Toegankelijkheid; kaartjes, taxi en bus blijven de gewone weg. Samen spelen: verplaatsen met de kaart kan daar nooit; de kaart is lokaal.
+- Een doel zonder route over de weg zegt dat nu ("Geen route ... naar dit doel. Volg de richting van het kompas.") en een speld in een groot gebouw telt als bereikt bij de gevel. Samen spelen: per speler, het eigen doel.
+- Te doen toont de missiebeloning zoals je hem echt krijgt (met je moeilijkheid erin) en heeft regels voor de regatta en voor je akkers (rijp land, volle schuur, krappe contracten). Samen spelen: per speler; de akkerregels gaan over je eigen boerderij.
+- Het pauzemenu zegt in Samen spelen "Menu" en "De wereld loopt door" in plaats van "Pauze", en de klok loopt mee. Samen spelen: geldt alleen daar; alleen spelen blijft pauzeren.
+- Spullen toont geen lege tegels meer terwijl de plaatjes laden. Samen spelen: lokaal scherm.
+- Winkel op een liggende telefoon: de knop Kopen blijft altijd in beeld, en op aanraking staan er geen toetsplaatjes (Enter, Esc) meer in de knoppen. Samen spelen: lokaal scherm (#1462).
+- Controller: een pijl op de tabrij van Spel opent de naamkaart van Samen spelen niet meer; die kaart komt pas op de knop. Samen spelen: lokaal scherm.
+- Aanraking: een wereldprompt schuift onder het doel en de routekaart in plaats van eroverheen, en staand valt het doel niet meer onder de knoppen Meer en Pauze. Samen spelen: lokaal scherm (#1442).
 - Zit je vast? Het vangnet vraagt het nu eerst ("Breng me bij het doel" of "Nee, ik kijk rond") en telt alleen stilstand terwijl je wél stuurt of drukt; wie rustig rondkijkt krijgt geen hulp opgedrongen. Samen spelen: lokaal per speler, elk ziet en beantwoordt zijn eigen vraag, niets over het net (#1450).
 - De "Vorige keer"-samenvatting loopt niet meer vooruit op het verhaal: alleen wat je al gespeeld hebt komt erin. Samen spelen: per speler, uit de eigen verhaalstand (#1472).
 - Meldingen: "en N meer" telt alleen recente meldingen en zegt hoogstens "en nog meer" (er stond "en 374 meer"); begint een andere missie, dan verdwijnen de wachtende meldingen van de vorige. De overslaanknop van een herinnering komt pas na een minuut echt vastzitten. Samen spelen: lokaal per speler.
