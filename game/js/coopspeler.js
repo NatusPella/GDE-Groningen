@@ -6,7 +6,7 @@
 // In het snapshot zit dit in bytes die al gereserveerd waren (codec.js): geen nieuwe wireversie.
 import { WEAPON_KEYS } from './weapons.js';
 import { FX_SOORTEN, SWINGS } from './coopextra.js';
-import { EXTRA_CHARS, charInfo } from './coopplayers.js';
+import { charInfo, standaardFiguur } from './coopplayers.js';
 import { schoonNaam } from './net/serverlijst.js';
 import { isVerhaalrol } from './cooproles.js';
 import { cleanOutfitCode, decodeOutfit, outfitToLook } from './clothing.js';
@@ -31,7 +31,7 @@ export function avatarVan(speler = {}, slot = 0) {
   const bron = speler && typeof speler === 'object' ? speler : {};
   const av = bron.avatar && typeof bron.avatar === 'object' ? bron.avatar : {};
   const wens = [av.char, typeof bron.avatar === 'string' ? bron.avatar : null, bron.char].find((id) => typeof id === 'string' && !isVerhaalrol(id));
-  const basis = (wens && charInfo(wens)) || EXTRA_CHARS[Math.abs(slot | 0) % EXTRA_CHARS.length];
+  const basis = (wens && charInfo(wens)) || standaardFiguur(slot); // (#1474) plek 0 heeft een eigen figuur, geen kloon van de eerste gast
   const ruw = [av.naam, bron.onlineNaam, bron.naam].find((n) => typeof n === 'string' && n.trim() && !isVerhaalnaam(n));
   const schoon = schoonNaam(ruw || basis.naam);
   return {

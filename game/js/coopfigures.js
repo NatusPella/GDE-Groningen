@@ -35,7 +35,8 @@ const AIM_UPPER = UPPER.indexOf('aim');
 export const remoteAim = (f) => (f && f.coopWapen && (f.coopUpper | 0) === AIM_UPPER ? f.coopWapen : null);
 
 // Hoogte van het label boven de figuur en tekst/kleur van het label (naam en kleur uit de lijst met spelers).
-export const LABEL_Y = 2.35;
+// (#1474) bij het hoofd: het kaartje (0,45 hoog) begint net boven pet of haar (hoofd op 1,655 m, models3d_people HEAD_Y), niet een halve meter erboven
+export const LABEL_Y = 2.1;
 export function labelSpec(figuur) {
   const av = figuur && figuur.avatar;
   return { tekst: (av && av.naam) || (figuur && figuur.naam) || '?', kleur: (av && av.kleur) || (figuur && figuur.kleur) || '#ffffff' };

@@ -2070,7 +2070,7 @@ function pulseAt(t, speed = 5) {
 const PARTNER_VORMEN = {
   driehoek: { n: 3 }, ruit: { n: 4, rot: 0 }, vierkant: { n: 4, rot: Math.PI / 4 }, cirkel: { n: 0 }, vijfhoek: { n: 5 }, ster: { n: 5, star: true },
   plus: { plus: true }, kruis: { kruis: true }, maan: { pad: true }, hart: { pad: true }, bliksem: { pad: true }, druppel: { pad: true }, blok: { pad: true },
-  golf: { pad: true }, schild: { pad: true }, bloem: { pad: true },
+  golf: { pad: true }, schild: { pad: true }, bloem: { pad: true }, zeshoek: { n: 6 },
 };
 // the shapes that are no regular polygon: a real moon, heart, bolt, drop, block, wave, shield and flower (#383),
 // each inside +-5.6 units; 'golf' and 'bloem' also set their own outline

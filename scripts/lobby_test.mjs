@@ -278,8 +278,8 @@ t('N spelers: een verbroken speler staat in de lijst; de pauze noemt de naam', (
 });
 t('N spelers: de gast ziet de lijst en kiest zijn eigen figuur; alleen figuren uit de lijst', () => {
   let s = run(APP, { t: 'kies', rol: 'gast' });
-  // (#516) elke gast, ook plek 1, kiest een eigen figuur: de lijst heeft er nu 15 (Roos erbij voor 16 spelers).
-  assert.equal(L.view(s).wensen.length, 15);
+  // (#516) elke gast, ook plek 1, kiest een eigen figuur: de lijst heeft er nu 16 (Roos erbij voor 16 spelers, Wout voor de gastheer zonder eigen keuze, #1474).
+  assert.equal(L.view(s).wensen.length, 16);
   assert.ok(!L.view(s).wensen.some((w) => w.id === 'tammo' || w.id === 'anita'), 'Tammo en Tessa zijn niet te kiezen');
   s = L.reduce(s, { t: 'wens', char: 'bram' }); assert.equal(s.wens, 'bram'); assert.equal(L.view(s).wensen.find((w) => w.id === 'bram').gekozen, true);
   assert.equal(L.reduce(s, { t: 'wens', char: 'tammo' }).wens, null);
