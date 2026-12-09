@@ -171,7 +171,8 @@ export function parcelOffer(id) {
   const place = placeOfPoint(p.x, p.y) || 'het Hogeland';
   const mine = Z.ownsParcel(b, id);
   const claim = mine ? null : claimLookup(id);
-  const price = P.parcelPrice(p, district, Z.ownedCount(b));
+  const full = P.parcelPrice(p, district, Z.ownedCount(b));
+  const price = mine ? full : EV.auctionPrice(full, district, calToday());   // veiling in de streek vandaag: het nieuws belooft het, hier geldt het (S12)
   const soil = P.soilQuality(id, district);
   const neigh = neighboursOf(index.parcels, p, b);
   const rec = mine ? b.parcels[id] : null;
@@ -179,7 +180,7 @@ export function parcelOffer(id) {
     neighbours: neigh, mode: rec ? rec.m : null, insured: !!(rec && Number.isFinite(rec.ins)),
     shape: index.parcels.shapeOf ? index.parcels.shapeOf(id) : null, // #1233: de echte omtrek voor het plaatje bovenaan de kaart (null: nog niet geladen)
     id, parcel: p, region: district, place, name: P.parcelName(p, place), seller: P.sellerName(p), kindName: P.KIND_NAME[p.kind],
-    ha: p.ha, soil, soilWord: P.soilWord(soil), access: p.access, price, basePrice: P.basePrice(p, district),
+    ha: p.ha, soil, soilWord: P.soilWord(soil), access: p.access, price, basePrice: P.basePrice(p, district), auction: price < full ? full - price : 0,
     scaleNote: P.scaleFactor(Z.ownedCount(b)) > 1 ? `Schaalprijs x${P.scaleFactor(Z.ownedCount(b)).toFixed(2).replace('.', ',')}: wie veel land heeft, betaalt meer voor het volgende perceel.` : '',
     forSale: P.isForSale(p) && !mine && !claim, mine, claim,
     sellValue: mine ? P.sellValue((b.parcels[id] || {}).p || 0) : 0,
@@ -251,7 +252,7 @@ const layer = forSaleLayer({
   get parcels() { return index ? index.parcels : null; },
   ownsId: (id) => Z.ownsParcel(getBezit(), id),
   claimOf: (id) => claimLookup(id),
-  priceOf: (p) => { const b = baseOf(p); return b ? Math.round((b * P.scaleFactor(Z.ownedCount(getBezit()))) / 50) * 50 : 0; },
+  priceOf: (p) => { const b = baseOf(p); return b ? EV.auctionPrice(Math.round((b * P.scaleFactor(Z.ownedCount(getBezit()))) / 50) * 50, districtOfPoint(p.x, p.y), calToday()) : 0; },
 });
 // rect = [x0, y0, x1, y1] (wereldmeters), scale = pixels per meter. Zonder index { mode: 'none' } en wordt de index op de achtergrond geladen.
 export function forSaleView(rect, scale, base = 'world/') {

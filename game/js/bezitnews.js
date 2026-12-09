@@ -72,7 +72,8 @@ export function processDay(news, cd, ctx = {}) {
   const add = (t, k) => { push(news, cd, t, k); out.lines.push(t); };
   for (const e of list) {
     if (!e.first) continue;
-    if (e.id === 'machine') { out.breakdown.push(e.asset); add(`${e.text} ${e.days > 1 ? `Het duurt ${e.days} dagen.` : 'Het is zo gemaakt.'}`, 'pech'); }
+    // de pech zet de slijtage op 100 (bezitlive.tickNews): hij rijdt pas weer na een onderhoudsbeurt op het erf. "Het duurt N dagen" klopte niet (S12)
+    if (e.id === 'machine') { out.breakdown.push(e.asset); add(`${e.text} Hij rijdt pas weer na een onderhoudsbeurt op het erf.`, 'pech'); }
     else if (e.id === 'vee') { out.infect.push(e.asset); add(e.text, 'pech'); }   // de dierenarts betaal je pas als je hem belt (bezitlive.belArts), niet ook nog hier
     else if (e.id === 'inspectie') { out.money += e.amount || 0; add(e.text, e.amount < 0 ? 'pech' : 'kans'); }
     else if (e.id === 'koeling') { out.cooling.push({ asset: e.asset, lost: e.lost }); add(e.text, 'pech'); }
@@ -83,7 +84,7 @@ export function processDay(news, cd, ctx = {}) {
   }
   for (const r of new Set(districts)) {                                  // een dorpsfeest of kermis begint: een regel met de trekkertrek
     const f = EV.festivalOn(r, cd);
-    if (f && !EV.festivalOn(r, cd - 1)) add(`${f.name} in ${districtName(r)}${f.kermis ? '' : ': de trekkertrek is begonnen'}. Je winkels draaien extra.`, 'feest');
+    if (f && !EV.festivalOn(r, cd - 1)) add(`${f.name} in ${districtName(r)}. Je winkels draaien extra.`, 'feest');   // de trekkertrek is nog niet te spelen: niet aankondigen (S12)
   }
   // een scène die drie dagen blijft liggen, lost zichzelf op (de buurman gromt, niets kost iets)
   if (news.scene && cd > news.scene.start + 2) news.scene = null;

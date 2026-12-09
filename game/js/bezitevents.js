@@ -27,7 +27,7 @@ export const EVENT_DEFS = {
   inspectie: { id: 'inspectie', kind: 'pech', scope: 'player', chance: 0.015, duration: [1, 1], label: INSPECTORATE, text: 'De {dienst} komt langs voor een onverwachte controle.' },
   koeling: { id: 'koeling', kind: 'pech', scope: 'asset', chance: 0.02, duration: [1, 1], label: 'Storing in de koeling', text: 'De koeling van {naam} valt uit: een deel van de voorraad is bedorven.' },
   staking: { id: 'staking', kind: 'pech', scope: 'region', chance: 0.01, duration: [1, 1], label: 'Staking', text: '{bond} roept in {r} een dag koffiepauze uit: de supermarkten zijn dicht.' },
-  veiling: { id: 'veiling', kind: 'kans', scope: 'region', chance: 0.04, duration: [1, 1], label: 'Veiling', text: 'Op de veiling in {r} gaat een perceel of pand voor een koopje weg.' },
+  veiling: { id: 'veiling', kind: 'kans', scope: 'region', chance: 0.04, duration: [1, 1], label: 'Veiling', text: 'Veiling in {r}: vandaag zijn de percelen daar {pct}% goedkoper.' },
   veilingdag: { id: 'veilingdag', kind: 'kans', scope: 'global', chance: 0.06, duration: [1, 1], label: 'Veilingdag', text: 'Veilingdag: {product} brengt vandaag 25% meer op.' },
   buren: { id: 'buren', kind: 'verhaal', scope: 'player', chance: 0.02, duration: [1, 1], label: 'Buren', text: 'Een buur komt langs met een kleine kwestie.' },
 };
@@ -52,6 +52,7 @@ export function activeSpan(def, key, day) {
 export const droughtOn = (region, day) => activeSpan(EVENT_DEFS.droogte, region, day);
 
 const districtName = (r) => (r === 'veenkolonien' ? 'Veenkoloniën' : String(r || 'de streek').replace(/^./, (c) => c.toUpperCase()));   // zoals bezitnews.DISTRICT_NAME (geen import: bezitnews importeert dit bestand)
+const euroTxt = (v) => `€${Math.round(v).toLocaleString('nl-NL')}`;   // zoals geldtekst.euro (punt voor duizendtallen), zonder import in dit pure bestand
 const fill = (text, o = {}) => text.replace(/\{(\w+)\}/g, (_, k) => (o[k] !== undefined ? o[k] : `{${k}}`));
 
 // ---- opbrengst: droogte, stortbui, mieren en wespen op een perceel ----
@@ -118,8 +119,8 @@ export function inspection(state, day, seed = '') {
   if (!span) return null;
   const q = clamp(finite(state && state.qAvg, 100), 0, 100), tidy = clamp(finite(state && state.tidyFields, 1), 0, 1);
   const score = 0.6 * (q / 100) + 0.4 * tidy;
-  if (score < 0.55) { const fine = Math.round((150 + 450 * (0.55 - score) / 0.55 + Math.min(300, finite(state && state.dailyRevenue, 0) * 0.1)) / 10) * 10; return { outcome: 'boete', amount: -fine, text: `${INSPECTORATE}: de zaken zijn niet op orde. Boete: €${fine}. Doe wat aan het onderhoud.` }; }
-  if (score >= 0.85) { const bonus = Math.round((100 + 150 * (score - 0.85) / 0.15) / 10) * 10; return { outcome: 'lof', amount: bonus, text: `${INSPECTORATE}: complimenten voor de orde. Een bonus van €${bonus} voor de netheid.` }; }
+  if (score < 0.55) { const fine = Math.round((150 + 450 * (0.55 - score) / 0.55 + Math.min(300, finite(state && state.dailyRevenue, 0) * 0.1)) / 10) * 10; return { outcome: 'boete', amount: -fine, text: `${INSPECTORATE}: de zaken zijn niet op orde. Boete: ${euroTxt(fine)}. Doe wat aan het onderhoud.` }; }
+  if (score >= 0.85) { const bonus = Math.round((100 + 150 * (score - 0.85) / 0.15) / 10) * 10; return { outcome: 'lof', amount: bonus, text: `${INSPECTORATE}: complimenten voor de orde. Een bonus van ${euroTxt(bonus)} voor de netheid.` }; }
   return { outcome: 'geen-opmerkingen', amount: 0, text: `${INSPECTORATE}: geen opmerkingen. Alles in orde.` };
 }
 
@@ -162,12 +163,17 @@ export function festivalOn(region, day) {
 }
 
 // ---- veiling (koopje) en veilingdag ----
-// Een koopje in de streek: { discount (0,2..0,35), index (een stabiele keuze 0..1 voor welk aanbod), text } of null.
+// Een koopje in de streek: { discount (0,2..0,35), pick (een stabiele keuze 0..1), kind, text } of null.
+// S12 (#1482): de veiling geldt echt, voor alle percelen in die streek op die dag (bezitlive.parcelOffer rekent auctionPrice); eerst beloofde het nieuws
+// een koopje dat nergens werd toegepast. Alleen percelen: een pand rekent zijn prijs in business.buyBusiness en bewaart die als aankoopprijs.
 export function auctionOffer(region, day) {
   const span = activeSpan(EVENT_DEFS.veiling, region, day);
   if (!span) return null;
-  return { discount: Math.round((0.2 + 0.15 * span.sev) * 100) / 100, pick: hashUnit('veiling-keuze', region, span.start), kind: hashUnit('veiling-soort', region, span.start) < 0.5 ? 'perceel' : 'pand', text: fill(EVENT_DEFS.veiling.text, { r: districtName(region) }) };
+  const discount = Math.round((0.2 + 0.15 * span.sev) * 100) / 100;
+  return { discount, pick: hashUnit('veiling-keuze', region, span.start), kind: 'perceel', text: fill(EVENT_DEFS.veiling.text, { r: districtName(region), pct: Math.round(discount * 100) }) };
 }
+// De prijs van een perceel in een streek op een dag: met de veilingkorting als er die dag een veiling is (op 50 afgerond, zoals parcelPrice).
+export const auctionPrice = (price, region, day) => { const a = auctionOffer(region, day); return a && price > 0 ? Math.round((price * (1 - a.discount)) / 50) * 50 : price; };
 export const AUCTION_PRODUCTS = ['aardappelen', 'bieten', 'graan', 'uien', 'melk', 'kaas', 'brood', 'eieren', 'fruit', 'souvenir'];
 // De veilingdag: één product brengt vandaag 25% meer op (mult voor areamarket.js eventMult), of null.
 export function auctionDay(day) {
@@ -179,13 +185,15 @@ export function auctionDay(day) {
 // De eventfactor voor een product op een dag (1 als er geen veilingdag is).
 export const marketEventMult = (product, day) => { const a = auctionDay(day); return a && a.product === product ? a.mult : 1; };
 
-// ---- de landbouwbeurs: vaste dagen, korting op machines ----
+// ---- de landbouwbeurs: vaste dagen ----
+// S12 (#1482): de tekst beloofde 15% korting op machines, maar de machinekoop (machines.js, boerderijlive.js) past fairPrice niet toe. De tekst belooft nu
+// niets meer; fairPrice blijft klaar voor wie de korting in de machinekoop bouwt (dan de tekst terug).
 export const FAIR_DAYS = { period: 14, first: 10, length: 2, discount: 0.15 };
 export function fairOn(day) {
   const d = Math.floor(finite(day, 0));
   if (d < FAIR_DAYS.first) return null;
   const pos = (d - FAIR_DAYS.first) % FAIR_DAYS.period;
-  return pos < FAIR_DAYS.length ? { name: FAIR, discount: FAIR_DAYS.discount, dayOfFair: pos + 1, text: `${FAIR}: 15% korting op machines en werktuigen.` } : null;
+  return pos < FAIR_DAYS.length ? { name: FAIR, discount: FAIR_DAYS.discount, dayOfFair: pos + 1, text: `${FAIR}: de nieuwste trekkers en werktuigen staan te kijk.` } : null;
 }
 export const fairPrice = (price, day) => { const f = fairOn(day); return f ? Math.round((price * (1 - f.discount)) / 5) * 5 : price; };
 
@@ -239,7 +247,7 @@ export function eventsOn(day, ctx = {}) {
   for (const r of [...new Set(ctx.regions || [])]) {
     for (const id of ['droogte', 'stortbui', 'mierenplaag', 'wespen', 'staking', 'veiling']) {
       const span = activeSpan(EVENT_DEFS[id], r, day);
-      if (span) out.push({ id, kind: EVENT_DEFS[id].kind, scope: 'region', region: r, title: EVENT_DEFS[id].label, text: fill(EVENT_DEFS[id].text, { r: districtName(r), bond: UNION }), first: span.first });
+      if (span) out.push({ id, kind: EVENT_DEFS[id].kind, scope: 'region', region: r, title: EVENT_DEFS[id].label, text: id === 'veiling' ? auctionOffer(r, day).text : fill(EVENT_DEFS[id].text, { r: districtName(r), bond: UNION }), first: span.first });
     }
     const fest = festivalOn(r, day);
     if (fest) out.push({ id: fest.kind, kind: 'verhaal', scope: 'region', region: r, title: fest.name, text: `${fest.name} in ${districtName(r)}: de winkels draaien extra.`, first: false });

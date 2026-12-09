@@ -29,7 +29,7 @@ export function koopItems({ offers = [], panden = [], woningen = [], money = 0, 
   for (const o of offers) {
     if (!o || !o.forSale) continue;
     const r = perceelRendement(o);
-    items.push({ key: `p:${o.id}`, soort: 'land', ic: o.kindName === 'boomgaard' ? 'boom' : 'gewas', naam: schoneNaam(o.name), sub: `${o.kindName} · ${ha(o.ha)} ha · bodem ${o.soilWord} · ${o.dist} m`, dist: o.dist, price: o.price, rend: r, x: o.parcel && o.parcel.x, y: o.parcel && o.parcel.y, shape: o.shape || null, act: 'koop-perceel', id: o.id });
+    items.push({ key: `p:${o.id}`, soort: 'land', ic: o.kindName === 'boomgaard' ? 'boom' : 'gewas', naam: schoneNaam(o.name), sub: `${o.kindName} · ${ha(o.ha)} ha · bodem ${o.soilWord} · ${o.dist} m${o.auction > 0 ? ` · veiling: ${euro(o.auction)} korting` : ''}`, dist: o.dist, price: o.price, rend: r, x: o.parcel && o.parcel.x, y: o.parcel && o.parcel.y, shape: o.shape || null, act: 'koop-perceel', id: o.id });
   }
   const pand = (o, soort) => {
     if (!o || !o.forSale) return;

@@ -82,5 +82,10 @@ t('bedrijven: een woning geeft huur min belasting; zonder waarde geen cijfers', 
   assert.equal(BD.pandCijfers({ type: 'x', cls: 'mobile', p: 100, q: 100 }), null);
 });
 
+t('veiling (S12): een perceel met veilingkorting zegt dat in de lijst; zonder veiling niet', () => {
+  const [a, b] = K.koopItems({ offers: [perceel('44', 2000, 100, { auction: 500 }), perceel('55', 2000, 100)], money: 9999 });
+  assert.match(a.sub, /veiling: €\s?500 korting/); assert.doesNotMatch(b.sub, /veiling/);
+});
+
 console.log(`bezitkoop_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

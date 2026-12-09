@@ -25,7 +25,9 @@ t('een dag: weer, vee, machine, inspectie, koeling en buren verschijnen alleen o
   const ctx = { regions: ['hogeland', 'oldambt', 'overig'], seed: 'zaad1', machines: [{ id: 'm1', name: 'Wierdetrekker W60', wear: 100, price: 9000 }], herds: [{ id: 'pa', kind: 'melkvee', count: 10, perHa: 5, refPerHa: 2.5 }],
     buildings: [{ id: 'Melk naar kaas', stock: { melk: 1000, kaas: 100 } }], audit: { qAvg: 20, tidyFields: 0.2, staffed: false, dailyRevenue: 100 } };
   let total = { money: 0, infect: 0, breakdown: 0, cooling: 0, lines: 0 };
-  for (let d = 1; d <= 3000; d++) { const r = N.processDay(news, d, ctx); total.money += r.money; total.infect += r.infect.length; total.breakdown += r.breakdown.length; total.cooling += r.cooling.length; total.lines += r.lines.length; }
+  const machineLines = [];
+  for (let d = 1; d <= 3000; d++) { const r = N.processDay(news, d, ctx); total.money += r.money; total.infect += r.infect.length; total.breakdown += r.breakdown.length; total.cooling += r.cooling.length; total.lines += r.lines.length; machineLines.push(...r.lines.filter((l) => l.includes('Wierdetrekker'))); }
+  assert.ok(machineLines.length && machineLines.every((l) => /onderhoudsbeurt/.test(l) && !/Het duurt/.test(l)), 'pech belooft geen reparatie in N dagen die niet bestaat (S12)');
   assert.ok(total.infect > 0, 'ziek vee komt voor'); assert.ok(total.breakdown > 0, 'een versleten machine staat stil'); assert.ok(total.cooling > 0, 'de koeling valt uit');
   assert.ok(total.lines > 50); assert.ok(news.lines.length <= 5, 'hoogstens vijf regels');
   assert.ok(total.money < 0, 'de boetes kosten geld');

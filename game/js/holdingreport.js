@@ -18,7 +18,8 @@ export function dayReportLine(rep, moneyAfter = null) {
   if (net === 0 && !parts.length && !worked) return null;
   const days = Math.max(1, fin(rep.days) || 1);
   const head = days > 1 ? `Dagrapport, ${days} dagen: ${signed(net)}` : `Dagrapport: ${signed(net)}`;
-  const empty = net < 0 && Number.isFinite(moneyAfter) && moneyAfter <= 0 ? ' Je geld is op: de kosten lopen door.' : '';
+  // bezitlive.dayTick zet het geld op minimaal 0: wat niet te betalen was, vervalt. "De kosten lopen door" klopte dus niet (S12).
+  const empty = net < 0 && Number.isFinite(moneyAfter) && moneyAfter <= 0 ? ' Je geld is op: niet alles kon worden betaald.' : '';
   const staff = worked ? ` Personeel werkte op ${worked} ${worked === 1 ? 'perceel' : 'percelen'}.` : '';
   return `${head}${parts.length ? ` (${parts.join(', ')})` : ''}.${staff}${empty}`;
 }

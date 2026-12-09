@@ -162,8 +162,8 @@ export function newsHtml(news) {
   const lines = news.lines && news.lines.length ? `<ul class="bz-nieuws">${news.lines.slice(0, 5).map((l) => `<li data-kind="${esc(l.k)}">${esc(l.t)}</li>`).join('')}</ul>` : '<p class="mut">Geen nieuws: het land is rustig.</p>';
   const sc = news.scene;
   const scene = sc ? `<div class="bd-rij" data-scene="${esc(sc.id)}"><span class="bd-naam"><b>De buren</b><span>${esc(sc.text)}</span></span><span class="bd-acties">${sc.choices.map((c) => btn('buur', `${esc(c.label)}${c.cost ? ` (${euro(c.cost)})` : ''}`, ` data-choice="${esc(c.id)}"`)).join(' ')}</span></div>` : '';
-  const pull = (news.pull || []).map((p) => `<p class="mut" data-pull="${esc(p.region)}">${esc(p.label)} bij ${esc(p.name)} in ${esc(districtName(p.region))}: ${p.classes.map((c) => `${esc(c.label)}, inleg ${euro(c.fee)}, prijs tot ${euro(c.top)}`).join('; ')}. De wedstrijd zelf is nog niet te spelen.</p>`).join('');
-  return sectionCard('nieuws', 'nieuws', 'Nieuws van het land', `${lines}${scene}${pull}`);
+  // De trekkertrek (news.pull) staat niet meer in het nieuws: de wedstrijd is nog niet te spelen en een aankondiging met inleg en prijs beloofde hem wel (S12).
+  return sectionCard('nieuws', 'nieuws', 'Nieuws van het land', `${lines}${scene}`);
 }
 
 // ---- Ketens: grondstof, verwerking en verkooppunt per keten (supplychain.js, bezitchain.js) ----
