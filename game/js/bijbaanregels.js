@@ -212,11 +212,13 @@ const schoolbus = {
 };
 
 // 9. Melkrijder: melk warmt op tijdens de rit; de rit moet af voordat de tank te warm wordt, en elke boerderij vult de tank aan.
+// Kwaliteitsronde 0.70: de opwarming was 0,04 tot 0,07 graad per seconde; vanaf niveau 2 was de rit dan niet te halen (meer dan
+// de topsnelheid van de tankwagen nodig). Nu vraagt niveau 1 gemiddeld zo'n 6 m/s en niveau 5 zo'n 15 m/s (scripts/bijbaanregels_test.mjs).
 const melkrijder = {
   id: 'melkrit', naam: 'Melkrijder', bedrijf: 'Zuivel Noordpolder', regio: 'veenkolonien', voertuig: 'tankwagen',
   blurb: 'Melk ophalen en op tijd bij de fabriek afleveren',
   intro: ['Zuivel Noordpolder: de melk moet koud blijven.', 'Elke boerderij is een halte; de klok loopt, en de tank warmt langzaam op.'],
-  init: (level) => ({ farms: 3 + Math.round(lvlK(level) * 2), at: 0, temp: 4, heat: 0.04 + lvlK(level) * 0.03, litres: 0, delivered: false }),
+  init: (level) => ({ farms: 3 + Math.round(lvlK(level) * 2), at: 0, temp: 4, heat: 0.018 + lvlK(level) * 0.004, litres: 0, delivered: false }),
   step(s, i, dt) {
     const ev = [];
     s.temp += s.heat * dt * (1 + s.at * 0.2);

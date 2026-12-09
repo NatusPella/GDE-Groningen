@@ -137,7 +137,8 @@ function gastWereld(w, slot) {
   cw.sideJobOwner = slot;
   cw.addMessage = (text, s = 3) => meldAanSpeler(w, slot, text, s);
   cw.sideJob = null; // een gast ziet zijn eigen baan via coopbijbaan.js, niet die van de host
-  cw.coopHelpers = () => (w.coopBijbaanHelpers ? w.coopBijbaanHelpers(slot) : null);
+  // de gast zelf is cw.player en geen helper van zijn eigen baan (anders kreeg een gast alleen twee bezorgadressen)
+  cw.coopHelpers = () => (w.coopBijbaanHelpers ? (w.coopBijbaanHelpers(slot) || []).filter((h) => h.slot !== slot) : null);
   return bewaakGastWereld(cw, w, slot); // schrijfhaken voor gezocht en geld, en een waarschuwing bij een directe schrijfactie
 }
 function invoerVoor(w, slot) {

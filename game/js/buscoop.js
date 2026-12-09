@@ -23,11 +23,21 @@ export function startDienst(bc, { chauffeur = 0, aanboord = [] } = {}) {
   bc.deelnemers = [...new Set(lijst)];
   bc.chauffeur = chauffeur;
   bc.begonnen = true;
-  bc.wacht = 0; bc.gevalideerd = 0; bc.haltes = 0;
+  bc.wacht = 0; bc.gevalideerd = 0; bc.haltes = 0; bc.vertrokken = false;
   return bc;
 }
 
 export const doetMee = (bc, slot) => bc.deelnemers.includes(slot);
+
+// Instappen vóór het vertrek van de eerste halte telt nog als meedoen (kwaliteitsronde 0.70): een verse dienst begint in een lege
+// bus, dus zonder dit venster kon bij de eerste rit niemand meedoen. Na het eerste vertrek (vertrokken) is er geen late instap.
+// Geeft de slots die er nu bij kwamen.
+export function instapVoorVertrek(bc, aanboord = []) {
+  if (!bc.begonnen || bc.vertrokken) return [];
+  const nieuw = [...new Set(aanboord)].filter((s) => Number.isInteger(s) && s >= 0 && !bc.deelnemers.includes(s));
+  bc.deelnemers.push(...nieuw);
+  return nieuw;
+}
 
 // De rol van een speler die in de bus zit: chauffeur, hulpje (laagste meedoende slot dat niet de chauffeur is), passagier (doet mee,
 // zonder taak) of 'kijkt mee' (later ingestapt). Hulpje is er alleen als er iemand anders dan de chauffeur meedoet.

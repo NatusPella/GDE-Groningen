@@ -4,7 +4,7 @@ import { hoofdspeler } from './players.js';
 // (world.coopDeel, coopnet.js) en laat de bus veilig afremmen als de chauffeur wegvalt. De regels staan in buscoop.js (met tests).
 // Importeert coopnet.js niet (coopnet.js importeert dit bestand).
 import {
-  maakBusCoop, startDienst, rolVan, magDeur, valideer, nieuweHalte, wachtend, haltebedrag, haltebeloning, valtWeg, doetMee,
+  maakBusCoop, startDienst, rolVan, magDeur, valideer, nieuweHalte, wachtend, haltebedrag, haltebeloning, valtWeg, doetMee, instapVoorVertrek,
 } from './buscoop.js';
 import { toggleDeuren } from './busbestuur.js';
 import { loopbaanDeel } from './loopbaanlive.js';
@@ -18,7 +18,17 @@ export const BUSCOOP_TEKST = {
   overname: 'De chauffeur is weg: je neemt het stuur over.',
   rem: 'De chauffeur is weggevallen: de bus remt af.',
   halte: (euro) => `Halte betaald: samen €${euro}.`,
+  mee: (rol) => (rol === 'hulpje' ? 'Je doet mee als hulpje: jij doet de deuren ({O}) en de kaartjes ({E}).' : 'Je rijdt mee in de dienst en krijgt per halte je deel.'),
 };
+
+// Vóór het eerste vertrek stapt nog iemand in: die doet mee en hoort zijn rol (buscoop.js instapVoorVertrek).
+export function busCoopInstap(world, bus) {
+  const bc = bus && bus.busBediend && bus.busBediend.coop;
+  if (!bc) return [];
+  const nieuw = instapVoorVertrek(bc, aanBoord(world, bus));
+  for (const s of nieuw) if (s > 0) meld(world, s, BUSCOOP_TEKST.mee(rolVan(bc, s)));
+  return nieuw;
+}
 
 const BREMS = 6; // m/s^2 waarmee de bus afremt als de chauffeur wegvalt
 

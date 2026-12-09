@@ -118,7 +118,7 @@ export function gastWalkStart(world, slot = 1) {
   const i = startWagen(layout);
   if (i < 0) { stoot(world, slot, TREIN_TEKST.geenInterieur); return false; }
   world.trainWalk = { car: i, lx: 0, lz: 0, yaw: 0, pitch: 0, gast: true };
-  world.trainControle = world.trainControle || beginControle(reizigerSeed(t, i) + 7); // T opnieuw mag de teller niet gratis resetten (#492)
+  world.trainControle = world.trainControle || beginControle(reizigerSeed(t, 0) + 7); // T opnieuw mag de teller niet gratis resetten (#492)
   const cl = layout[i];
   if (cl) {
     const lx = cl.saloon[0] + Math.min(1.2, (cl.saloon[1] - cl.saloon[0]) / 2);
@@ -244,9 +244,11 @@ export function gastControleer(world) {
   if (!cl) return false;
   const seed = reizigerSeed(t, walk.car);
   const pax = passengers(cl, seed, t.coopPaxFill).seated;
-  const st = world.trainControle || (world.trainControle = beginControle(seed + 7));
+  // de ronde hoort bij de trein (het zaadje van wagen 0), niet bij de wagen: naar een andere wagen lopen wiste anders de teller en de rust
+  const ronde = reizigerSeed(t, 0) + 7;
+  const st = world.trainControle || (world.trainControle = beginControle(ronde));
   // een halte wisselt de reizigers: het zaadje verandert en de teller begint schoon, zonder de rust te omzeilen
-  if (st.seed !== ((seed + 7) >>> 0)) reset(st, seed + 7);
+  if (st.seed !== (ronde >>> 0)) { const rust = st.rustTot; reset(st, ronde); st.rustTot = rust; }
   let best = null, bd = TREIN_CONTROLE_M;
   for (let i = 0; i < pax.length; i++) {
     if (st.gedaan.has(walk.car + ':' + i)) continue;

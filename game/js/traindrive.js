@@ -91,7 +91,7 @@ export function trainPrompt(world) {
       const ok = t.v < DOOR_STAND_V && t.doorsOpen;
       // bij een open deur op een perron zegt de tip meteen wat je als Kaartjesknipper kunt doen (#437)
       const knip = ok && isKaartjesknipper() && !!perronStop(t, currentStation(), world.time);
-      return { id: 'trein-rijden', x: car.x, y: car.y, h: (car.z || 0) + PANEEL_H, key: 'E', label: 'Uitstappen', sub: ok ? (knip ? 'De deuren staan open: controleer de kaartjes op het perron' : 'De deuren staan open') : t.v >= DOOR_STAND_V ? 'Wacht tot de trein stilstaat' : 'De deuren zijn dicht: druk O', ring: true, dim: !ok };
+      return { id: 'trein-rijden', x: car.x, y: car.y, h: (car.z || 0) + PANEEL_H, key: 'E', label: 'Uitstappen', sub: ok ? (knip ? 'De deuren staan open: controleer de kaartjes op het perron' : 'De deuren staan open') : t.v >= DOOR_STAND_V ? 'Wacht tot de trein stilstaat' : 'De deuren zijn dicht: druk {O}', ring: true, dim: !ok };
     }
     if (walk.car === cabIndex(t) && Math.abs(walk.lx - cl.bulkhead) < 1.6) return { id: 'trein-cabine', x: car.x, y: car.y, h: (car.z || 0) + PANEEL_H, key: 'T', label: 'Naar de cabine', sub: 'Aan de knoppen', ring: true };
     return null;
@@ -128,7 +128,7 @@ export function tryTrainInteract(world) {
       const t = world.trainDriving;
       const door = doorNear(trainLayout(t.cfg)[walk.car], walk.lx, walk.lz);
       if (!door) world.addMessage('Loop naar een deur om uit te stappen', 2);
-      else if (t.v >= DOOR_STAND_V || !t.doorsOpen) world.addMessage(t.v >= DOOR_STAND_V ? 'Wacht tot de trein stilstaat' : 'De deuren zijn dicht: druk O', 2);
+      else if (t.v >= DOOR_STAND_V || !t.doorsOpen) world.addMessage(t.v >= DOOR_STAND_V ? 'Wacht tot de trein stilstaat' : 'De deuren zijn dicht: druk {O}', 2);
       else stopDriving(world, true, walk.car, door.side);
     } else if (world.trainDriving.v < EXIT_MAX_SPEED) stopDriving(world, true);
     else world.addMessage('Eerst stoppen voordat je uitstapt', 2);

@@ -152,6 +152,7 @@ export default {
     d.warmth = 100;
     d.cook = null;
     d.customer = null;
+    d.bumped = false; // een klap telt alleen voor de ronde waarin hij viel
     d.team = null; d.mainDone = false; // Samen spelen (#983): de adressen van een teambestelling (na het ophalen)
     d.rainNoted = false;
     const o = d.order;
@@ -205,7 +206,9 @@ export default {
         if (d.cook) { say(world, d.cook, pick(COOK_LINES), 3); freePed(d.cook); d.cook = null; }
         const budget = (o.dist * 1.45) / 7 + 22;
         const tight = (1 - 0.035 * Math.min(c.streak, 8)) * (1 - 0.03 * (c.level - 1));
-        d.decay = 100 / (budget * tight);
+        // kwaliteitsronde 0.70: de reeks maakt het krapper, maar nooit krapper dan te halen op de fatbike (ook in de regen, x1,25)
+        const vloer = (o.dist * 1.45) / 5.5 + 12;
+        d.decay = 100 / Math.max(budget * tight, vloer);
         d.warmth = 100;
         // Samen spelen (#983): met meespelers heeft de bestelling één adres per bezorger; alleen blijft het één adres
         const helpers = typeof world.coopHelpers === 'function' ? world.coopHelpers() : null;
@@ -221,7 +224,7 @@ export default {
         }
         if (d.team) {
           const budget2 = budgetMetAdressen(budget, d.team);
-          d.decay = 100 / (budget2 * tight);
+          d.decay = 100 / Math.max(budget2 * tight, vloer);
           c.timeLeft = d.warmth / d.decay;
           c.msg(`Opgehaald! ${d.team.length} adressen: verdeel ze onderling, wie er het eerst staat geeft af.`, 5);
         } else {
