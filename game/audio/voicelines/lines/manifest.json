@@ -21710,5 +21710,65 @@
 "Anita|Niks. Lolly?": {
 "src": "anita/niks_lolly_3498d21b.mp3",
 "dur": 2.87
+},
+"~m|Hé! Mijn jas!": {
+"src": "bubbles/m/he_mijn_jas_7f0f1e9f.mp3",
+"dur": 1.63
+},
+"~f|Hé! Mijn jas!": {
+"src": "bubbles/f/he_mijn_jas_646a0ca2.mp3",
+"dur": 1.55
+},
+"~m|Kreng van een duif!": {
+"src": "bubbles/m/kreng_van_een_duif_4c082595.mp3",
+"dur": 1.36
+},
+"~f|Kreng van een duif!": {
+"src": "bubbles/f/kreng_van_een_duif_e6138078.mp3",
+"dur": 2.15
+},
+"~m|Hé! Belediging van een ambtenaar!": {
+"src": "bubbles/m/he_belediging_van_een_ambtenaar_91b09051.mp3",
+"dur": 2.49
+},
+"~m|Mijn pet! Mijn nieuwe pet!": {
+"src": "bubbles/m/mijn_pet_mijn_nieuwe_pet_230311f2.mp3",
+"dur": 2.16
+},
+"~m|Hé! Mijn patat!": {
+"src": "bubbles/m/he_mijn_patat_7e8711fa.mp3",
+"dur": 1.45
+},
+"~f|Hé! Mijn patat!": {
+"src": "bubbles/f/he_mijn_patat_4d59927d.mp3",
+"dur": 2.21
+},
+"~m|Dat was mijn kroket!": {
+"src": "bubbles/m/dat_was_mijn_kroket_3003d9f7.mp3",
+"dur": 1.78
+},
+"~f|Dat was mijn kroket!": {
+"src": "bubbles/f/dat_was_mijn_kroket_0cc9bca2.mp3",
+"dur": 1.93
+},
+"~m|Ach, wat een dikke duif.": {
+"src": "bubbles/m/ach_wat_een_dikke_duif_80477442.mp3",
+"dur": 2.32
+},
+"~f|Ach, wat een dikke duif.": {
+"src": "bubbles/f/ach_wat_een_dikke_duif_b572fb48.mp3",
+"dur": 1.86
+},
+"~m|Kijk, een duifje!": {
+"src": "bubbles/m/kijk_een_duifje_42abba31.mp3",
+"dur": 1.57
+},
+"~f|Kijk, een duifje!": {
+"src": "bubbles/f/kijk_een_duifje_1f096f64.mp3",
+"dur": 1.68
+},
+"Geesje (Radio Proat)|Reclame. Bouwpakhuis: zelf in elkaar zetten, zelf het schroefje zoeken.": {
+"src": "geesje_radio_proat/reclame_bouwpakhuis_zelf_in_elka_e9f6687f.mp3",
+"dur": 4.74
 }
 }
