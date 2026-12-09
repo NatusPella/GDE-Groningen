@@ -158,3 +158,36 @@ export function bronPerUur(b) {
   const perDag = b.perDag ? Math.min(b.perDag.n, rondes) * b.loon + Math.max(0, rondes - b.perDag.n) * (b.perDag.daarna || 0) : rondes * b.loon;
   return (perDag * 3600) / DAG_S;
 }
+
+// --- De akkercyclus (kwaliteitsronde 0.70, S2 #1476 punt 7 en 8) --------------------------------------------------------------
+// Wat één akker oplevert per actief uur en per echt uur (met de groeitijd), met de echte regels: opbrengst zoals boerderij.opbrengstKg bij
+// netjes werk (bemest, gecultiveerd, gespoten, verse grond), de basisprijs van het gewas, zaaigoed, mest en spuitmiddel, en het rijwerk over de
+// rijen van het veld (werkgang.js RIJEN x RIJ_LEN, met de middensnelheid van de band per taak). Met eigen machines (geen huur, geen loonwerk).
+// Schattingen: WENDEN_S per rij om te keren, KOPPEL_S per taak om het werktuig te wisselen, RIT_MIN per aanhangervracht naar de afnemer en terug
+// (laden en lossen inbegrepen). Een speldag is 24 minuten (daynight.js), dus een speluur groei is een echte minuut.
+import * as BOER from '../../game/js/boerderij.js';
+import { perceelDef, bodemFactor } from '../../game/js/percelen.js';
+import { RIJEN as FIELD_ROWS, RIJ_LEN as FIELD_ROW_LEN } from '../../game/js/werkgang.js';
+import { BANDEN as WORK_BANDS, AANHANGER_KG } from '../../game/js/werktuigen.js';
+
+export const FIELD_TASKS = ['ploegen', 'cultiveren', 'zaaien', 'bemesten', 'spuiten', 'oogsten'];
+export const FIELD_TIMES = { WENDEN_S: 10, KOPPEL_S: 30, RIT_MIN: 6 };
+export function fieldCycle(parcelId, crop) {
+  const p = perceelDef(parcelId), g = BOER.GEWASSEN[crop];
+  if (!p || !g) return null;
+  const haFactor = Math.min(4, Math.max(0.5, p.ha / BOER.HA_REF));   // zoals opbrengstKg
+  const kg = g.kgBasis * (1 + BOER.MEST_BONUS) * (1 + BOER.CULT_BONUS) * (1 + BOER.SPUIT_BONUS) * bodemFactor(p.bodem) * haFactor;
+  const revenue = kg * g.prijsKg;
+  const material = g.zaaigoed + BOER.TAKEN.bemesten.mest + BOER.TAKEN.spuiten.mest;
+  let workS = 0;
+  for (const t of FIELD_TASKS) { const b = WORK_BANDS[t]; workS += FIELD_ROWS * (FIELD_ROW_LEN / ((b.vMin + b.vMax) / 2) + FIELD_TIMES.WENDEN_S) + FIELD_TIMES.KOPPEL_S; }
+  const trips = Math.ceil(kg / AANHANGER_KG);
+  const activeMin = workS / 60 + trips * FIELD_TIMES.RIT_MIN;
+  const profit = revenue - material;
+  return {
+    parcel: parcelId, crop, ha: p.ha, rows: FIELD_ROWS, kg: Math.round(kg), revenue: Math.round(revenue), profit: Math.round(profit), trips,
+    activeMin: Math.round(activeMin * 10) / 10, growMin: g.groeiUren,
+    perActiveHour: Math.round((profit / activeMin) * 60),
+    perCycleHour: Math.round((profit / (activeMin + g.groeiUren)) * 60),   // één akker, en tijdens de groei verdien je niets anders
+  };
+}
