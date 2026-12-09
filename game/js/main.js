@@ -163,6 +163,7 @@ import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
 import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
+import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
 import { aandeel, tegelFoci, nietBijFoci } from './coopfoci.js';
@@ -208,7 +209,7 @@ import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld } from './loadlogic.js';
 import { bootErrorText } from './loaderror.js';
-import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus } from './startscreen.js';
+import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus, newGameDifficultyPlan } from './startscreen.js';
 import { towState } from './towtrailer.js'; // #1342: de aanhanger van 'Even pinnen' gaat naar de gasten
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
 import { initPigeonSpots, updatePigeonSpots, tryPigeonSpotInteract } from './pigeonspots.js';
@@ -775,7 +776,7 @@ function beginOnlineStartQuestion() {
       plan,
       settings: () => getSettings(),
       naam: () => openOnlineStart({ terug: true }),
-      keuze: (index) => openHoofdmenu({ index }),
+      keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
       toestemming: () => openToestemming(),
       sessie: (voorkeur) => new Promise((klaar) => openSamenKeuze({ voorkeur, onKies: (rol) => klaar(rol), onClose: () => klaar(null) })),
       samen: (rol) => requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true } : { rol: 'gast', gate: true, lijst: rol === 'lijst' }),
@@ -1371,7 +1372,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateRankMoments(world.paused ? 0 : dt, world, () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen());
     updateFeatureReveal(world.paused ? 0 : dt, world, () => !storyGateProgress().gate); // de melding "Nieuw in je menu"; een oude save krijgt alles stil
     probe.mark('story');
-    updateStreetSigns(dt, world, getScene());
+    updateStreetSigns(dt, world, getScene(), { cinematic: isCinematicActive() }); // #1426: geen straatnaam op het wegdek in een film
+    syncMarktSignsLens(); // #1426: ook de fietsroutebordjes op de Grote Markt, ook in een scène die de wereld stilzet
     const animDt = world.paused && !doorloop ? 0 : gameDt;
     updateFx3D(animDt, world, getScene());
     updateGore3D(animDt, world, getScene());

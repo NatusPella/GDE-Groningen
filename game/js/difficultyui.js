@@ -65,20 +65,21 @@ export function optionsViewHtml(profile) {
 }
 
 let open = null; // één kaart tegelijk
-function backdrop() {
+function backdrop(overMenu = false) {
   const el = document.createElement('div');
   el.id = 'online-start';
-  el.className = 'os-overlay';
+  el.className = overMenu ? 'os-overlay dk-over-menu' : 'os-overlay';
   document.body.appendChild(el);
   return el;
 }
 
 // Resolvet met het gekozen profiel ({ level, custom }). Geen time-out: de kaart wacht op de speler.
-export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT } } = {}) {
+// overMenu (taak 5b, #1484): de kaart staat boven het hoofdmenu, met de levende stad erachter (onlineconsent.css .dk-over-menu)
+export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT }, overMenu = false } = {}) {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return Promise.resolve(cleanProfile(profile));
   let draft = cleanProfile(profile);
-  const el = backdrop();
+  const el = backdrop(overMenu);
   let view = 'niveau';
   let klaar = () => {};
   const promise = new Promise((r) => { klaar = r; });
@@ -142,9 +143,25 @@ export function openDifficultyCard({ profile = { level: DIFFICULTY_DEFAULT } } =
 
 // De hele vraag voor een nieuw spel: slaat zichzelf over in een testrun (het niveau is dan Standaard of de vlag) en zet de
 // uitkomst als actieve moeilijkheid, zodat de eerste save hem meeschrijft (savegame.js).
+// Een keuze die al in het hoofdmenu is gemaakt (askDifficultyInMenu) gaat voor: de kaart komt dan niet nog een keer.
 export async function askNewGameDifficulty({ plan, fresh = false, hasSave = false, open: openCard = openDifficultyCard } = {}) {
   const p = plan || difficultyPlan();
   if (!needsDifficultyCard({ fresh, hasSave })) return null;
-  const profile = p.ask ? await openCard({ profile: { level: p.level } }) : { level: p.level, custom: {} };
+  const vooraf = takeMenuDifficulty();
+  const profile = vooraf || (p.ask ? await openCard({ profile: { level: p.level } }) : { level: p.level, custom: {} });
   return setActiveDifficulty(profile);
 }
+
+// Taak 5b (#1484, kwaliteitsronde 0.70): de vraag komt al in het hoofdmenu, direct na Nieuw spel, met de levende stad erachter, in plaats
+// van later boven het vlakke laadscherm. De keuze wacht hier tot de boot het nieuwe spel begint (askNewGameDifficulty neemt hem dan);
+// pas daar wordt hij de actieve moeilijkheid, zodat een bestaande save nooit verandert. Zelfde pagina, dus geen opslag nodig: een herlaad
+// ertussen (zeldzaam) vraagt de kaart gewoon opnieuw bij de boot. Alleen Nieuw spel en de lege plek onder Opgeslagen spellen; Samen spelen
+// (naam, akkoord en sessiekeuze komen daar nog na) houdt de vraag bij de boot, net als een testrun. Lokaal: geen netwerk, geen opslag.
+let menuKeuze = null;
+export async function askDifficultyInMenu({ plan, open: openCard = openDifficultyCard } = {}) {
+  const p = plan || difficultyPlan();
+  if (!p.ask) return null; // een testrun of ?moeilijkheid=<niveau>: de boot zet het niveau zonder kaart
+  menuKeuze = cleanProfile(await openCard({ profile: { level: p.level }, overMenu: true }));
+  return menuKeuze;
+}
+export function takeMenuDifficulty() { const p = menuKeuze; menuKeuze = null; return p; }

@@ -128,7 +128,9 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
 }
 
 // De zware modules (opslag, opgeslagen spellen, versie) komen pas als het menu opent: dit bestand blijft lichtgewicht voor de tests (launchchoice_test).
-export async function openHoofdmenu({ index = 0 } = {}) {
+// moeilijkheid (taak 5b, #1484): het plan van de kaart "Hoe pittig moet het zijn?" (difficultycard.js difficultyPlan); Nieuw spel vraagt hem dan
+// hier, boven de levende stad, in plaats van later boven het laadscherm. Zonder plan (oude aanroepers, tests) blijft de vraag bij de boot.
+export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return 'alleen';
   const [SG, S, UI, MM, VV] = await Promise.all([import('./savegame.js'), import('./saveslots.js'), import('./saveslotsui.js'), import('./menumodels.js'), import('./version.js')]);
@@ -181,7 +183,15 @@ export async function openHoofdmenu({ index = 0 } = {}) {
     if (g.soort === 'geen') { zet(nu); return; }
     sluit('samen');
   };
+  // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken)
+  let kiestNiveau = false;
+  const kiesNiveau = async () => {
+    if (!moeilijkheid) return;
+    kiestNiveau = true;
+    try { const D = await import('./difficultyui.js'); await D.askDifficultyInMenu({ plan: moeilijkheid }); } catch (e) { console.warn('moeilijkheid in het hoofdmenu', e); } finally { kiestNiveau = false; }
+  };
   const doe = (id) => {
+    if (kiestNiveau) return;
     if (id === 'doorgaan') { sluit(uitkomstVan(id)); return; }
     if (id === 'samen') {
       // 28-11: eerst de opslagkeuze (lokaal, er gaat niets over het netwerk), daarna naam, akkoord en de sessiekeuze (launchchoice.js askLaunchChoice)
@@ -198,15 +208,17 @@ export async function openHoofdmenu({ index = 0 } = {}) {
     if (id === 'nieuw') {
       const plan = nieuwSpelPlan({ heeftSave: metSave || (aantal > 0 && !SG.isFreshStart()), vrijePlek: !!freeSlot(null) });
       if (plan.actie === 'vol') { zegt(plan.tekst); return; }
-      if (plan.actie === 'nieuwe-plek' && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return; }
-      sluit('alleen');
+      kiesNiveau().then(() => {
+        if (plan.actie === 'nieuwe-plek' && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; }
+        sluit('alleen');
+      });
       return;
     }
     if (id === 'laden') {
       openSaveSlots({
         mode: 'start', solo: true, eyebrow: 'Hoofdmenu', titel: 'Opgeslagen spellen',
         onLoad: (n) => { const p = ladenPlan(n); if (p.actie === 'stay') markStay(null, p.n); sluit('alleen'); },
-        onNew: () => { if ((metSave || (aantal > 0 && !SG.isFreshStart())) && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return; } sluit('alleen'); },
+        onNew: () => kiesNiveau().then(() => { if ((metSave || (aantal > 0 && !SG.isFreshStart())) && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; } sluit('alleen'); }),
         onClose: () => zet(nu),
       });
       return;
@@ -221,7 +233,7 @@ export async function openHoofdmenu({ index = 0 } = {}) {
   };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (isPauseMenuOpen() || document.getElementById('saveslots')) return; // Instellingen en Opgeslagen spellen hebben hun eigen toetsen
+    if (kiestNiveau || isPauseMenuOpen() || document.getElementById('saveslots')) return; // de moeilijkheidskaart, Instellingen en Opgeslagen spellen hebben hun eigen toetsen
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();

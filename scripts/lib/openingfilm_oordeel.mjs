@@ -67,13 +67,15 @@ export function oordeel(run, { sequence, lines, opties = {} } = {}) {
 
   // zwart in de film, behalve het bedoelde zwarte shot
   const film = samples.filter((s) => s.cine === 'intro' && s.shot);
-  const zwartFilm = (s) => isZwart(s, o) && !kaartShot.has(s.shot);
+  // #1338: een sprong onder zwart met de plaatsnaam in beeld is een kaart, geen leeg beeld
+  const zwartFilm = (s) => isZwart(s, o) && !kaartShot.has(s.shot) && !s.plaats;
+  const metPlaats = film.filter((s) => s.plaats);
   const zw = stroken(film, zwartFilm);
   const langst = zw.reduce((m, z) => (z.duur > m.duur ? z : m), { duur: 0 });
   const aandeel = film.length ? film.filter(zwartFilm).length / film.length : 0;
   const zichtbaar = film.filter((s) => s.lum != null || s.laag).length;
   zet('geen zwart in de film', film.length > 0 && zichtbaar > film.length * 0.5 && langst.duur <= o.maxZwartS && aandeel <= o.maxZwartAandeel,
-    film.length ? `langste strook ${langst.duur} s${langst.van != null ? ` (${langst.van}-${langst.tot} s)` : ''}, aandeel ${Math.round(aandeel * 100)}%, ${zw.length} stroken, ${zichtbaar}/${film.length} samples gemeten` : 'geen filmsamples');
+    film.length ? `langste strook ${langst.duur} s${langst.van != null ? ` (${langst.van}-${langst.tot} s)` : ''}, aandeel ${Math.round(aandeel * 100)}%, ${zw.length} stroken, ${zichtbaar}/${film.length} samples gemeten${metPlaats.length ? `, plaatsnaamkaart in ${metPlaats.length} samples (${[...new Set(metPlaats.map((q) => q.plaats))].join(', ')})` : ''}` : 'geen filmsamples');
 
   // #1470: van de spelstart tot het eerste shot: zwart (of een donkere laag), geen HUD, geen kaarten
   if (eersteShot != null) {
@@ -81,7 +83,10 @@ export function oordeel(run, { sequence, lines, opties = {} } = {}) {
     // achter een donkere laag telt de wereld en wat er onder ligt niet; het beeld van de app zelf (pixelcijfers van de 'voor'-beelden) is de eindrechter
     const fout = voor.find((s) => s.hud || (!s.laag && ((s.zicht && s.zicht.length) || (s.lum != null && s.lum >= o.lumZwart))));
     const pix = ((run && run.pixels) || []).filter((x) => /-voor$/.test(x.name));
-    const lichtBeeld = pix.find((x) => x.black < 0.85);
+    // S8b: de dekking van #1470 is het donkergroen van de huisstijl (helderheid ~17), geen puur zwart: een egaal donker beeld (gemiddeld
+    // onder 30 en de 16x9-vingerafdruk zonder verschil) is ook een dicht scherm; alleen een beeld met iets erop (wereld, HUD) telt als fout
+    const egaalDonker = (x) => x.mean != null && x.mean < 30 && Array.isArray(x.sig) && x.sig.length && Math.max(...x.sig) - Math.min(...x.sig) <= 6;
+    const lichtBeeld = pix.find((x) => x.black < 0.85 && !egaalDonker(x));
     zet('#1470: geen wereld of HUD voor de film', !fout && !lichtBeeld, fout ? `${fout.t} s: ${fout.hud ? 'HUD zichtbaar; ' : ''}${fout.zicht && fout.zicht.length ? 'in beeld: ' + fout.zicht.slice(0, 3).join(' | ') + '; ' : ''}canvas ${fout.lum}, laag ${fout.laag || 'geen'}` : lichtBeeld ? `beeld ${lichtBeeld.name}: ${Math.round(lichtBeeld.black * 100)}% zwart` : `${voor.length} samples en ${pix.length} beelden tussen spelstart en eerste shot`);
   }
 
@@ -125,7 +130,7 @@ export function leesRun(tekst) {
     else if (e.type === 'of-skip') run.skip = { t: e.t, shot: e.shot };
     else if (e.type === 'of-eind') { run.eind = e.eind; run.filmEinde = e.filmEinde; run.filmGestart = e.gestart; }
     else if (e.type === 'console') run.warnings.push({ lvl: e.level, msg: String(e.msg || '') });
-    else if (e.type === 'pixel' && /^of-/.test(e.name)) run.pixels.push({ name: e.name, black: e.black, mean: Math.round(e.mean) });
+    else if (e.type === 'pixel' && /^of-/.test(e.name)) run.pixels.push({ name: e.name, black: e.black, mean: Math.round(e.mean), ...(Array.isArray(e.sig) ? { sig: e.sig } : {}) });
   }
   return run;
 }

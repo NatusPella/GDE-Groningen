@@ -27,6 +27,8 @@ S['M27.intro'] = {
   wide: WIDE([-5, 4.2, 3.2], [-3, 3, 2.4], 'mid:willemien,tessa@1'),
 };
 S['M27.2'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: { willemien: { key: 'willemien', at: [2.6, 0.8], face: 185, anim: 'idle', gest: ['talk', 'shrug', 'point'] } },
   props: { kat: { kind: 'kat', at: [3.6, -1.2, 0], face: 160 }, doos: { kind: 'doos', at: [4.4, 1.6, 0] } },
   open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'prop:kat' }],

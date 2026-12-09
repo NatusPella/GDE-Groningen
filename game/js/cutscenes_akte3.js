@@ -41,6 +41,8 @@ S['M12.intro'] = {
 
 // AAA akte 3: de heli staat op het helidek van de Eemshaven (de koeien zitten alleen in Dijkstra's verhaal) en de camera komt van hoog naar beneden (de landing)
 S['M12.outro'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: { dijkstra: { key: 'dijkstra', at: [3.4, -0.6], face: 175, anim: 'idle', gest: ['talk', 'shrug', 'hips'] } },
   props: { aktetas: { kind: 'aktetas', at: [0.9, 0.2, 0] } },
   open: [{ actor: 'tessa', carry: 'aktetas' }, { actor: 'tammo', face: 'actor:tessa' }],
@@ -239,6 +241,8 @@ S['M15.outro'] = {
 
 // --- M16 Nog eentje dan: Geert at the kermis tent; Durk, Douwe, the bumper cars and the near-kiss (no kiss: bible 5.3) ---
 S['M16.intro'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: {
     geert: { key: 'geert', at: [3, 0.6], face: 180, anim: 'hips', gest: ['talk', 'point', 'hips', 'shrug'] },
     student: { key: 'student', at: [6.5, -3.2], face: 170, anim: 'idle', bg: true },

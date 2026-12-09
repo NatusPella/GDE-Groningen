@@ -10,6 +10,8 @@ const WIDE = (from, to, look) => ({ from, to, look, fov: 50, until: 1 });
 
 // --- M17 Open, dicht: Wubbo at the bridge, the fanfare tempo ---
 S['M17.intro'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: { wubbo: { key: 'wubbo', at: [3.2, 0.3], face: 180, anim: 'idle', gest: ['point', 'talk', 'hips', 'point'] } },
   props: { bord: { kind: 'bord', at: [3.8, 2.4, 0], face: 160 } },
   open: [{ actor: 'tessa', face: 'actor:wubbo' }, { actor: 'tammo', face: 'actor:wubbo' }],
@@ -130,6 +132,8 @@ S['M18.outro'] = {
 
 // --- M19 Stoom: the platform at Stadskanaal, the steam train waiting ---
 S['M19.intro'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: {
     durk: { key: 'durk', at: [4, 1.6], face: 190, anim: 'idle', bg: true, gest: ['talk', 'shrug'] },
     douwe: { key: 'douwe', at: [4.4, 0.4], face: 190, anim: 'idle', bg: true, gest: ['shrug', 'look'] },
@@ -242,6 +246,8 @@ S['M20.outro'] = {
 
 // --- M22 Een luik erin: Tinus' barn, Henk with his one biscuit ---
 S['M22.intro'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: {
     tinus: { key: 'tinus', at: [3.4, 1.4], face: 185, anim: 'idle', gest: ['talk', 'hips', 'point'] },
     henk: { key: 'henk', at: [3.2, -1.2], face: 175, anim: 'idle', gest: ['point', 'hips', 'talk', 'shrug'] },
@@ -310,6 +316,8 @@ S['M23.outro'] = {
 
 // --- M24 De vlag: Bert and the pigeon below the tower ---
 S['M24.intro'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: { bert: { key: 'bert', at: [3.2, 0.4], face: 180, anim: 'idle', gest: ['point', 'talk', 'hips'] } },
   props: { duif: { kind: 'duif', at: [3.6, 0.9, 1.1] } },
   open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }],
@@ -492,6 +500,8 @@ const PASSER = (id, look, from, to, speed = 1.1, anim = 'idle') => ({
 
 // M20.2 the moat of Bourtange: the two henchmen are "the occupation", Tammo jumps
 S['M20.2'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: {
     durk: { key: 'durk', at: [3.2, 1.0], face: 190, anim: 'idle', gest: ['talk', 'point', 'hips'] },
     douwe: { key: 'douwe', at: [3.2, -1.4], face: 170, anim: 'idle', gest: ['talk', 'shrug'] },
@@ -795,25 +805,27 @@ const vote = (extra) => ({
   ],
   shots: [], wide: JURY_WIDE,
 });
-S['M26.10'] = vote([
+// #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+S['M26.10'] = { ...vote([
   { on: 3, actor: 'jurylid', anim: 'cheer' },
   { on: 'Tam & Tes. Vijf van de vijf', actor: 'tessa', anim: 'cheer' },
   { on: 'Tam & Tes. Vijf van de vijf', actor: 'tammo', anim: 'cheer' },
   { on: 'Tam & Tes. Vijf van de vijf', actor: 'kind', anim: 'cheer' },
   { on: 'Vijf van de vijf. Mijn juristen', actor: 'jelle', anim: 'shake' },
-]);
+]), coverage: 'ots' };
 S['M26.11'] = vote([
   { on: 3, actor: 'jurylid', anim: 'shake' },
   { on: 'Tam & Tes. Vier van de vijf', actor: 'tessa', anim: 'cheer' },
   { on: 'Tam & Tes. Vier van de vijf', actor: 'tammo', anim: 'cheer' },
   { on: 'Tam & Tes. Vier van de vijf', actor: 'kind', anim: 'cheer' },
 ]);
-S['M26.12'] = vote([
+// #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+S['M26.12'] = { ...vote([
   { on: 3, actor: 'jurylid', anim: 'shake' },
   { on: 'Tam & Tes. Drie van de vijf', actor: 'tessa', anim: 'nod' },
   { on: 'Tam & Tes. Drie van de vijf', actor: 'tammo', anim: 'nod' },
   { on: 'Drie tegen twee', actor: 'jelle', anim: 'shrug' },
-]);
+]), coverage: 'ots' };
 // de uitslag (de ontknoping uit Jelles eigen verordening, 28-11) is lang: zonder de figuranten blijft het pakket voor gasten onder de netmaat (coopcut.js CUT_MAX_CHARS);
 // het slot van de uitslag (M26.18) speelt in de uitloop (S['M26.outro'])
 const UITSLAG_CAST = () => { const c = JURY_CAST(); for (const k of ['jury2', 'jury3', 'kind', 'rikus', 'jurylid']) delete c[k]; return c; };
@@ -870,6 +882,8 @@ S['M18.2'] = {
   wide: WIDE([-4.5, 4, 3], [-2.5, 2.8, 2.3], 'mid:accountmanager,tessa@1'),
 };
 S['M18.6'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   set: 'kantoor',
   cast: MANAGER(2.6), props: {}, open: mgrOpen,
   beats: [
@@ -993,6 +1007,8 @@ S['M21.intro'] = {
 // Berend's fireworks, Tessa sets the snackwagen across the street, Jelle gets out of the limo with a speech and steps back
 // over a pigeon into the water. The limo nose to the hatch; Jelle's splash is a world sound, he comes back up on the far side.
 S['M26.4#7-14'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: {
     durk: { key: 'durk', at: [-2.8, 3.2], face: 330, anim: 'idle', gest: ['point', 'hips', 'cheer'] },
     douwe: { key: 'douwe', at: [-3.0, -3.0], face: 30, anim: 'idle', gest: ['shrug', 'look', 'laugh'] },
@@ -1063,6 +1079,8 @@ S['M24.3'] = {
     { on: 'Nee. Gewoon.', actor: 'tessa', face: 'actor:tammo' },
     { on: 'Nee. Gewoon.', dt: 0.4, actor: 'tessa', anim: 'shrug' },
   ],
+  // #1325 (S8b): Tessa's "Ik klapte ook" over Tammo's schouder, niet op haar achterhoofd (cutscene_lint CS-C13)
+  shotFix: [{ t: 'L5', shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: 0.5, fov: 34 }],
   shots: [],
   wide: WIDE([-4.8, 4, 3.2], [-2.8, 2.9, 2.4], 'mid:bert,tessa@1.2'),
 };
@@ -1091,6 +1109,8 @@ S['M06.3#0-4'] = {
 // #956: de scène speelt nu echt in de serverkamer (office3d.js buildServerRoom), met de rekken,
 // de kabelbaan en het logboek op de terminal; #955: ots en close-ups op wie leest.
 S['M18.3'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   set: 'serverkamer',
   cast: {},
   props: { scherm: { kind: 'scherm', at: [4.6, -1.0, 1], face: 175 }, klembord: { kind: 'klembord', at: [4.1, 0.6, 0.82], face: 175 } },
@@ -1115,6 +1135,8 @@ S['M18.3'] = {
 // --- #739: M21.4 (Tammo, de vrienden) als stage-outro: de vrienden zeggen nee en gaan weg -----------
 // Alleen de vrienden die in beeld komen; Trijntje en Mem bellen (telefoon, niet in de kamer).
 S['M21.4'] = {
+  // #1325 (S8b): de spreker van voren over de schouder van wie hij aanspreekt (cutscene_lint CS-C13/C06)
+  coverage: 'ots',
   cast: {
     tinus: { key: 'tinus', at: [4.4, 2.2], face: 200, anim: 'idle', bg: true, gest: ['look', 'nod', 'hips'] },
     geesje: { key: 'geesje', at: [5.2, -0.4], face: 190, anim: 'idle', bg: true, gest: ['talk', 'shrug'] },

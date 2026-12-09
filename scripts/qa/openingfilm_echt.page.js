@@ -15,6 +15,8 @@ const key = (k, code, ty) => { for (const t of [window, document]) t.dispatchEve
 const tap = async (k, code, ms = 90) => { key(k, code, 'keydown'); await sleep(ms); key(k, code, 'keyup'); };
 const tekst = (el) => ((el && el.innerText) || '').replace(/\s+/g, ' ').trim();
 const emit = (type, o) => console.log('[bot-log] ' + JSON.stringify({ type, ...o }));
+// --belast (S8b): een trage machine nabootsen, vanaf de boot
+if (CE.belast > 0) setInterval(() => { const t = performance.now(); while (performance.now() - t < CE.belast) { /* bezig */ } }, 100);
 for (let i = 0; i < 240 && !(window.__debug && window.__debug.world); i++) await sleep(500);
 const s3 = await import('/js/scene3d.js');
 const cine = await import('/js/cinematics.js');
@@ -93,6 +95,8 @@ const hudZichtbaar = () => {
   const b = document.body.classList; const cs = getComputedStyle(h);
   return !b.contains('cine-hide-hud') && !b.contains('opening-wacht') && cs.display !== 'none' && Number(cs.opacity) > 0.3;
 };
+// #1338: de plaatsnaamkaart bij een sprong onder zwart (cinematics.js jumpCard, #cine-plaats)
+const plaats = () => { const p = document.getElementById('cine-plaats'); return p && Number(getComputedStyle(p).opacity) > 0.5 ? tekst(p) : ''; };
 const sub = () => {
   const film = document.querySelector('#intro-montage .im-sub.on');
   if (film) return tekst(film);
@@ -115,7 +119,7 @@ for (let i = 0; i < 160 && !gestart; i++) {
 const uit = { nieuwSpelT: T(), skip: null, n: 0, shots: 0 };
 emit('of-start', { nieuwSpelT: uit.nieuwSpelT });
 const w = window.__debug.world;
-let lastShot = null, lastCap = -99, filmEinde = null, gezienFilm = false, skipGedaan = false;
+let lastPlaats = '', lastShot = null, lastCap = -99, filmEinde = null, gezienFilm = false, skipGedaan = false;
 const cap = (naam) => console.log(`[capture] jpg:of-${String(Math.round(T() * 10)).padStart(5, '0')}-${naam}@${CE.capW || 640}`);
 const maxS = CE.maxS || 420;
 while (T() < maxS) {
@@ -126,10 +130,12 @@ while (T() < maxS) {
   const lum = b.contains('game-started') ? await canvasLum() : null;
   const s = {
     t: T(), started: b.contains('game-started'), cine: st ? st.id : null, ct: st ? Math.round(st.t * 10) / 10 : null, shot: f ? f.id : null,
-    sub: sub().slice(0, 140), lum, laag: darkOverlay(), hud: hudZichtbaar(), wacht: b.contains('opening-wacht'), stap,
+    sub: sub().slice(0, 140), lum, laag: darkOverlay(), hud: hudZichtbaar(), wacht: b.contains('opening-wacht'), stap, plaats: plaats(),
   };
   if (s.cine !== 'intro' || s.t - lastCap > 2.5) s.zicht = zichtbaar(); // buiten de film altijd, in de film af en toe
   emit('of-sample', s); uit.n++;
+  if (s.plaats && s.plaats !== lastPlaats) { cap('plaats'); lastCap = s.t; }
+  lastPlaats = s.plaats;
   if (s.shot && s.shot !== lastShot) { uit.shots++; if (uit.shots === 1) uit.eersteShotT = s.t; emit('of-shot', { id: s.shot, t: s.t }); cap(s.shot); lastCap = s.t; }
   else if (s.started && (s.t - lastCap >= (CE.every || 3) || (!gezienFilm && s.t - lastCap >= 0.5))) { cap(s.shot || (gezienFilm ? 'na' : 'voor')); lastCap = s.t; }
   if (s.shot) { gezienFilm = true; lastShot = s.shot; }

@@ -6,6 +6,7 @@ import { getScene } from './scene3d.js';
 import { isInWater } from './util.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { MARKT, isMarktFietsRoad } from './roadaccess.js';
+import { lensActive, lensBlocks, lensVersion } from './cinelens.js';
 
 // "Fietsroute, stapvoets" signs at the entrances of the bike route over the
 // Grote Markt (rules and the painted lanes: roadaccess.js, roadsurface.js).
@@ -13,6 +14,15 @@ import { MARKT, isMarktFietsRoad } from './roadaccess.js';
 const SHOW_R = 320;
 let group = null;
 let built = false;
+let lastLensV = -1;
+
+// #1426 (S8b): in een cutscene staat geen bordpaal tussen de camera en wie er praat (cinelens.js, net als straatmeubilair en lantaarnpalen)
+export const signInLens = (x, y) => lensActive() && lensBlocks(x, y, 0.35);
+export function syncMarktSignsLens() {
+  if (!group || lensVersion() === lastLensV) return;
+  lastLensV = lensVersion();
+  for (const g of group.children) g.visible = !signInLens(g.position.x, g.position.z);
+}
 
 function plateTexture() {
   const c = document.createElement('canvas');
@@ -65,6 +75,7 @@ export function signSpots(map) {
 }
 
 export function updateMarktSigns(dt, w) {
+  syncMarktSignsLens();
   if (built || !w.map || !hoofdspeler(w)) return;
   if (Math.hypot(hoofdspeler(w).x - MARKT.x, hoofdspeler(w).y - MARKT.y) > SHOW_R) return;
   built = true;
@@ -87,11 +98,14 @@ export function updateMarktSigns(dt, w) {
     group.add(g);
   }
   scene.add(group);
+  lastLensV = -1;
+  syncMarktSignsLens();
 }
 
 export function resetMarktSigns() {
   if (group && group.parent) group.parent.remove(group);
   group = null;
   built = false;
+  lastLensV = -1;
 }
 

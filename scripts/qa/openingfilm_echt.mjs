@@ -4,6 +4,8 @@
 //   node scripts/qa/openingfilm_echt.mjs [--out=<map binnen de worktree>] [--skip-na=<s>] [--scherm=1600x900] [--every=3] [--max=420] [--game-dir=<stage>]
 //   --skip-na=<s>: na s seconden film een verse Spatie; dan geldt "overslaan stopt de film" in plaats van "alle shots" en "elke regel".
 //   --oordeel=<events.jsonl>: alleen het oordeel opnieuw uit een eerdere run (geen Electron).
+//   --belast=<ms>: een tragere start (#1470, #1338): de pagina houdt elke 100 ms zoveel ms de hoofdthread bezig, vanaf de boot. Het laden,
+//   het voorwarmen en de sprongen onder zwart duren dan langer, zoals op een trage of drukke machine (de plaatsnaamkaart komt dan in beeld).
 // Vereist een gestagede game (GDE_GAME_DIR, standaard desktop/build/game) en een vrij Electron-slot (de runner wacht erop). Uitvoer in --out:
 // events.jsonl (de samples als [bot-log]-regels, de consolewaarschuwingen en de pixelcijfers per beeld), oordeel.json, oordeel.txt, beelden of-<tienden>-<shot>.jpg, run.log.
 // Exitcode 0 als alles klopt, 1 als een controle faalt, 2 zonder stage.
@@ -38,7 +40,7 @@ const log = R.makeLog(out, 'run.log');
 const gameDir = path.resolve(arg('game-dir', process.env.GDE_GAME_DIR || path.join(ROOT, 'desktop', 'build', 'game')));
 if (!fs.existsSync(path.join(gameDir, 'index.html'))) { log(`geen gestagede game in ${gameDir}`); process.exit(2); }
 const skipNa = arg('skip-na', '');
-const ce = { maxS: Number(arg('max', 420)), every: Number(arg('every', 3)), skipNa: skipNa === '' ? null : Number(skipNa), capW: 640 };
+const ce = { maxS: Number(arg('max', 420)), every: Number(arg('every', 3)), skipNa: skipNa === '' ? null : Number(skipNa), capW: 640, belast: Math.max(0, Math.min(80, Number(arg('belast', 0)) || 0)) };
 const script = path.join(out, '_page.js');
 fs.writeFileSync(script, `window.__ce = ${JSON.stringify(ce)};\n` + fs.readFileSync(path.join(HERE, 'openingfilm_echt.page.js'), 'utf8'));
 const events = path.join(out, 'events.jsonl');

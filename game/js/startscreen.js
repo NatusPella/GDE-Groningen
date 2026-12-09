@@ -196,10 +196,11 @@ function legacyCardFirst(doorgaan, nieuw) {
 
 // #1169: een NIEUW spel (een verse plek of de allereerste start) vraagt eerst "Hoe pittig moet het zijn?", na de keuzekaart Alleen of Samen en
 // vóór het spel begint. Een testrun (dezelfde vlaggen als de startkeuze) slaat de kaart over en speelt op Standaard; ?moeilijkheid=vraag toont hem toch.
+// Taak 5b (#1484): hetzelfde plan vraagt de kaart al in het hoofdmenu (main.js geeft het aan openHoofdmenu); een keuze daar gaat hier voor.
+export const newGameDifficultyPlan = () => difficultyPlan({ testmodus: !!(AUTO || FLAGS.autoplay || FLAGS.menutest), vlag: FLAGS.moeilijkheid });
 async function chooseDifficulty() {
   try {
-    const testmodus = !!(AUTO || FLAGS.autoplay || FLAGS.menutest);
-    await askNewGameDifficulty({ plan: difficultyPlan({ testmodus, vlag: FLAGS.moeilijkheid }), fresh: true });
+    await askNewGameDifficulty({ plan: newGameDifficultyPlan(), fresh: true });
   } catch (e) { console.warn('moeilijkheid kiezen', e); }
 }
 
