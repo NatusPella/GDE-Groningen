@@ -567,7 +567,12 @@ function fitEdge(root) {
 // #985: de onderkant van zone B (doel + routekaart) in HUD px, voor de plaatsnaam (hud_panel.css) en de plaatskaart (bigmoment.js).
 function watchZoneB(root, zoneB) {
   if (typeof ResizeObserver === 'undefined') return;
-  const place = () => root.style.setProperty('--hud-b-bottom', `${Math.ceil(zoneB.offsetTop + zoneB.offsetHeight)}px`);
+  // kwaliteitsronde 0.70 (S6, #1442): ook in schermpx op <html> (--hud-b-bottom-px), voor lagen buiten #hud zoals de draaihint van touch.js
+  const place = () => {
+    root.style.setProperty('--hud-b-bottom', `${Math.ceil(zoneB.offsetTop + zoneB.offsetHeight)}px`);
+    const r = zoneB.getBoundingClientRect();
+    document.documentElement.style.setProperty('--hud-b-bottom-px', `${Math.ceil(r.height > 0 ? r.bottom : 0)}px`);
+  };
   const ro = new ResizeObserver(() => requestAnimationFrame(place)); // not in the observer callback itself: "ResizeObserver loop" errors
   ro.observe(zoneB);
   place();

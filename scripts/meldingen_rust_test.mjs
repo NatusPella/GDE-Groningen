@@ -56,5 +56,12 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
   ok(ws.includes("return phase === 'zoeken' ? 'Ze zoeken je' : 'Ze zien je';"), 'politiestatus: in de achtervolging zien ze je, bij het zoeken zoeken ze je');
 }
 
+// ---- #1442: de draaihint (staand touch) onder het doel ----
+{
+  const t = read('game/js/touch.js'), hp = read('game/js/hud_panel.js');
+  ok(t.includes('calc(var(--hud-b-bottom-px, 0px) + 8px)'), 'de draaihint staat onder de onderkant van zone B');
+  ok(hp.includes("document.documentElement.style.setProperty('--hud-b-bottom-px'"), 'hud_panel.js meet zone B in schermpx op <html>');
+}
+
 console.log(`meldingen_rust_test: ${n - fails}/${n} ok${fails ? `, ${fails} FOUT` : ''}`);
 process.exit(fails ? 1 : 0);

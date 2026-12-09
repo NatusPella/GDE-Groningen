@@ -34,7 +34,7 @@ html.touch-play #touch-ui { display: block; }
 #touch-ui .t-panel .t-btn { position: static; }
 /* 29-11: de wenk staat links van Pauze en Meer (die nemen rechtsboven ~150 px in) en onder de notch, niet erover */
 #touch-ui .t-turn { box-sizing: border-box; position: absolute; left: calc(12px + var(--t-sl-px, 0px)); top: calc(12px + var(--t-st-px, 0px)); padding: 8px 14px; border-radius: 18px; background: color-mix(in srgb, var(--ds-c-glas) 80%, transparent); color: var(--ds-c-creme); font: 15px Arial, sans-serif; display: none; pointer-events: none; text-align: center; max-width: calc(100% - 24px - 160px * var(--t-scale, 1) - var(--t-sl-px, 0px) - var(--t-sr-px, 0px)); }
-html.touch-portrait #touch-ui .t-turn { display: block; }
+html.touch-portrait #touch-ui .t-turn { display: block; top: max(calc(12px + var(--t-st-px, 0px)), calc(var(--hud-b-bottom-px, 0px) + 8px)); } /* #1442: onder het doel, niet eroverheen (S6) */
 /* 29-11: een wenk, geen vaste balk: hij verdwijnt na 8 s en wijkt voor het Meer-paneel dat op dezelfde plek opent */
 html.touch-portrait #touch-ui .t-turn { animation: t-turn-away 0.5s ease 8s forwards; }
 @keyframes t-turn-away { to { opacity: 0; visibility: hidden; } }
