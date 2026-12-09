@@ -155,6 +155,24 @@ export function arrivalPlan(hour, weekday, kind, r = [], ctx = {}) {
 const TALK = { nacht: 0.7, vroeg: 0.2, ochtendspits: 0.15, ochtend: 0.5, lunch: 0.7, middag: 0.6, avondspits: 0.4, avond: 0.8, laat: 0.85 };
 export const talkChance = (hour) => TALK[dayPartOf(hour)] ?? 0.5;
 
+// Wat een gewone wandelaar ONDERWEG met zijn handen doet (kwaliteitsronde 0.70, #1460): zonder dit liep 99% van de mensen rond de
+// speler met lege handen, want bellen en praten kwamen alleen bij aankomst (en die haalt bijna niemand in beeld). Per venster van
+// 30 s een vaste keuze uit het zaad van de persoon (niet flikkeren): wie naast een ander loopt (role 'volger') praat vaak, wie
+// iemand naast zich heeft ('leider') luistert en drinkt hooguit iets, wie alleen loopt belt soms, drinkt of eet.
+// -> 'talk' | 'phone' | 'drink' | 'eat' | null (animstate.js UPPER, de bovenlijflaag mag op lopen).
+const WALK_WINDOW = 30;
+export function walkingUpper(seed, time, hour, role = 'alleen') {
+  const s = Number.isFinite(seed) ? seed : 0, t = Number.isFinite(time) ? time : 0;
+  const win = Math.floor((t + (s % 1) * WALK_WINDOW + s) / WALK_WINDOW);
+  const x = Math.sin(s * 12.9898 + win * 78.233) * 43758.5453, r = x - Math.floor(x);
+  const part = dayPartOf(hour), meal = part === 'lunch' || part === 'avond';
+  if (role === 'volger') return r < talkChance(hour) * 0.75 ? 'talk' : null;
+  const drink = meal ? 0.08 : 0.05, eat = part === 'lunch' ? 0.06 : 0.025;
+  if (role === 'leider') return r < drink ? 'drink' : null;
+  const phone = (PHONE[part] ?? 0.4) * 0.4;
+  return r < phone ? 'phone' : r < phone + drink ? 'drink' : r < phone + drink + eat ? 'eat' : null;
+}
+
 // Een korte beschrijving per uur (voor de beeldpagina en de test): de drie zwaarste soorten.
 export function topKinds(hour, weekday, n = 3) {
   const w = destWeights(hour, weekday);

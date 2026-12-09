@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import {
   DAY_PARTS, DEST_KINDS, NIGHTLIFE_SPOTS, dayPartOf, isWeekend, effectiveWeekday, weekdayOfGameDay, readClock,
-  destWeights, pickDestKind, paceFor, terraceShare, nightlifeScale, arrivalPlan, talkChance, topKinds,
+  destWeights, pickDestKind, paceFor, terraceShare, nightlifeScale, arrivalPlan, talkChance, topKinds, walkingUpper,
 } from '../game/js/dailyrhythm.js';
 
 let n = 0, fails = 0;
@@ -140,6 +140,20 @@ ok(NIGHTLIFE_SPOTS.length === 3 && NIGHTLIFE_SPOTS.every((s) => Number.isFinite(
   ok(T.freeTerraceSeat(100, 0, 10) === null, 'buiten bereik: null');
   T.unregisterTerraceSlots('0,0');
   ok(T.terraceSlotCount() === 0, 'een gevallen cel meldt zijn stoelen af');
+}
+
+// --- onderweg iets in de handen (walkingUpper, #1460): een deel belt, drinkt, eet of praat, stabiel per venster ---------------
+{
+  const tel = (role, hour) => { const c = {}; for (let i = 0; i < 2000; i++) { const u = walkingUpper(i * 0.731 + 0.13, 100, hour, role) || 'niets'; c[u] = (c[u] || 0) + 1; } return c; };
+  const alleen = tel('alleen', 13), volger = tel('volger', 13), leider = tel('leider', 13);
+  const bezig = 1 - (alleen.niets || 0) / 2000;
+  ok(bezig > 0.15 && bezig < 0.45, 'alleen lopend: 15 tot 45% doet iets met de handen', bezig.toFixed(2));
+  ok(alleen.phone > alleen.drink && alleen.drink > 0 && alleen.eat > 0, 'bellen het vaakst, drinken en eten ook', JSON.stringify(alleen));
+  ok((volger.talk || 0) / 2000 > 0.35 && !volger.phone, 'wie naast een ander loopt praat vaak en belt niet', JSON.stringify(volger));
+  ok(!leider.phone && !leider.talk, 'de leider luistert (hooguit een drankje)', JSON.stringify(leider));
+  let wissel = 0; for (let t = 0; t < 600; t += 1) if (walkingUpper(3.3, t, 13) !== walkingUpper(3.3, t + 1, 13)) wissel++;
+  ok(wissel <= 22, 'geen flikkeren: hooguit een wissel per venster van 30 s', String(wissel));
+  ok(walkingUpper(NaN, NaN, NaN) === null || typeof walkingUpper(NaN, NaN, NaN) === 'string', 'onzin in, geen fout uit');
 }
 
 console.log(fails ? `dailyrhythm_test: ${fails} van ${n} mislukt` : `dailyrhythm_test: ok (${n} controles)`);

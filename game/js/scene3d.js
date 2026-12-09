@@ -134,7 +134,8 @@ let viewCtx = 'stad';
 import { glanceAt, shareFeet } from './gait.js';
 import { lifeTier } from './actorlife.js';
 import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js';
-import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper } from './modularpeople.js';
+import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper } from './modularpeople.js';
+import { walkingUpper } from './dailyrhythm.js';
 import { encodeUpper } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
@@ -2890,6 +2891,11 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     const tier = pedTier(Math.abs(p.x - player.x) + Math.abs(p.y - player.y), p, world.time);
     if (ud.qRig) setModularLod(mesh, lodForDistance(Math.hypot(p.x - player.x, p.y - player.y), ud.qLod)); // LOD van een modulaire mens (ADR 0050)
     if (ud.qRig && ud.qLod === 0 && (p.state === 'flee' || p.state === 'angry' || ud.qMoodScene)) { const want = p.state === 'flee' ? 'verbaasd' : p.state === 'angry' ? 'mokkend' : (ud.qMoodBase || ud.qLook.mood); if (setModularMood(mesh, want)) ud.qMoodScene = want !== (ud.qMoodBase || want); }   // verbaasd bij schrikken, mokkend bij boos
+    // onderweg iets in de handen: bellen, drinken, eten, of praten met wie naast je loopt (dailyrhythm.js walkingUpper, #1460); een lease
+    if (ud.qRig && ud.qLod === 0 && p.state === 'wander' && !p.pose && !p.carry && !p.scene && !p.isCop && !p.heldWeapon && !p.party && !p.missionCrowd && !p.jobPed) {
+      const up = walkingUpper(p._lookSeed || 0, world.time, world.dayNight && world.dayNight.hour, p.leader ? 'volger' : p.hasCompanion ? 'leider' : 'alleen');
+      if (up) modularUpper(mesh, up, 0.3);
+    }
     if (tier > 1) {
       ud.animAcc = (ud.animAcc || 0) + animDt;
       ud.animTick = (ud.animTick || 0) + 1;
