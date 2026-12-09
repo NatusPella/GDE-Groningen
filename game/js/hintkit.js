@@ -130,6 +130,21 @@ export function parseSeen(raw) {
 export const serializeSeen = (seen) => JSON.stringify([...seen]);
 
 // De Samen-spelen-kaarten (kind 'samen'), pure kant. st: { rol: 'host' | 'gast' | null, spelers (aantal in de sessie), dead, paused, wanted };
+// Waar een chip onderin het midden mag staan (de radiowielhint, kwaliteitsronde 0.70 S6): boven alle HUD-vlakken die hij horizontaal raakt.
+// chip: { left, right, height } in px van het venster; obstacles: [{ left, right, top, bottom }] (gemeten); base: de gewone afstand tot de
+// onderkant. Geeft de afstand tot de onderkant (bottom, px) waarop de chip niets raakt, of null als hij nergens past (dan niet tonen).
+export function chipBottom({ viewH, chip, obstacles = [], base = 168, gap = 10 }) {
+  if (!Number.isFinite(viewH) || !chip) return null;
+  let bottom = base;
+  for (let k = 0; k < 8; k++) {
+    const top = viewH - bottom - chip.height, bot = viewH - bottom;
+    const hit = obstacles.find((o) => o && o.right > chip.left && o.left < chip.right && o.bottom > top && o.top < bot);
+    if (!hit) return bottom + chip.height + gap <= viewH * 0.6 ? bottom : null; // hoger dan 40% van boven: midden in beeld, dan liever niet
+    bottom = viewH - hit.top + gap;
+  }
+  return null;
+}
+
 // clock: { sessieT (s dat je met anderen speelt), sinds (s sinds de laatste kaart) }. Eerst de eigen rolkaart (na 8 s, zodat de
 // verbinding klaar is), daarna pas de roepjes (na 90 s en 45 s na de vorige kaart): nooit twee kaarten tegelijk.
 export const SAMEN_NA = 8;

@@ -3,6 +3,7 @@
 // - een flashback of gewone dag is één kaart, niet vijf of zes toasts, en komt niet tijdens het rijden (cityday.js)
 // Samen spelen: alles hier is lokaal per speler (kaarten, HUD); er gaat niets over het net.
 import fs from 'node:fs';
+import { chipBottom } from '../game/js/hintkit.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FOUT ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -26,6 +27,24 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
   ok(css.includes('body.mg-on #hud .hud-mission, body.mg-on #hud .hud-route, body.mg-on #hud .hud-gps { display: none !important; }'), 'een keuzepaneel (mg-on) laat het doel wijken, ook als minigamekit.js nog niet geladen is (M26)');
   const cine = read('game/js/hud_panel.css');
   ok(/#cine \{[^}]*--bar: 11vh;/.test(cine), 'de filmbalk is nog 11vh (anders de regel van zone B meenemen)');
+}
+
+// ---- de radiowielhint: in een HUD-zone, niet over menu, laadscherm, ondertitel of locatiekaart ----
+{
+  const chip = { left: 540, right: 740, height: 40 };
+  ok(chipBottom({ viewH: 720, chip, obstacles: [] }) === 168, 'zonder obstakel staat de chip op zijn gewone plek');
+  // 720p: de locatiekaart (305-555 breed, 510-590 hoog) raakte de chip (beeld ui/08)
+  const loc = { left: 305, right: 555, top: 510, bottom: 590 };
+  const b = chipBottom({ viewH: 720, chip, obstacles: [loc] });
+  ok(b === 720 - 510 + 10, 'de chip schuift boven de locatiekaart die hij raakt', b);
+  ok(chipBottom({ viewH: 720, chip, obstacles: [{ left: 0, right: 200, top: 500, bottom: 700 }] }) === 168, 'een vlak dat hij niet raakt telt niet');
+  ok(chipBottom({ viewH: 720, chip, obstacles: [{ left: 0, right: 1280, top: 200, bottom: 720 }] }) === null, 'past hij nergens onder 60% van het beeld, dan niet tonen');
+  ok(chipBottom({ viewH: NaN, chip }) === null && chipBottom({ viewH: 720 }) === null, 'zonder maten geen plek');
+  const rh = read('game/js/radiowielhint.js');
+  ok(!/z-index: 640/.test(rh) && /z-index: 30;/.test(rh), 'de chip ligt onder het pauzemenu (40) en het laadscherm (50), niet meer op 640');
+  ok(rh.includes("noticeHeldBy([MISSIE_HOLD, 'mission', 'intensity']).length > 0") && rh.includes('const blocked = !!(inWinkel || held ||'), 'laden, film, een menu of de kaart en een gesprek met ondertitel houden de chip tegen');
+  ok(rh.includes('bottom: var(--rh-bottom, 168px)') && rh.includes('chipBottom({'), 'de plek is gemeten in plaats van vaste px');
+  ok(rh.includes('.hud-fcol') && rh.includes('.ds-sub:not(:empty)') && rh.includes('#story-skip:not([hidden])'), 'de locatiekaart, de ondertitel en de overslaanknop zijn obstakels');
 }
 
 console.log(`meldingen_rust_test: ${n - fails}/${n} ok${fails ? `, ${fails} FOUT` : ''}`);
