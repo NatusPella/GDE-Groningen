@@ -240,3 +240,13 @@ export function kitchenDirection() {
   for (const l of ls) { l.at = +at.toFixed(2); at += l.dur + 0.5; }
   return { actors: ['tammo', 'anita'], lines: ls };
 }
+
+// #1338: de plaatsnaam die de film toont als hij bij een sprong onder zwart wacht tot de plek geladen is (cutscenewarm.js, cinematics.js
+// jumpCard): het deel van `at` voor de komma ("Grote Markt, boven de daken" wordt "Grote Markt"). De zolderkeuken ligt in de Oosterparkwijk
+// (c2-gevel); een shot zonder plek (de zwarte openingskaart, de titelkaart) geeft null en dan blijft het beeld zoals het was.
+export function placeLabel(id) {
+  const s = SEQUENCE.find((q) => q.id === id);
+  if (!s || !s.at) return null;
+  const naam = String(s.at).split(',')[0].trim();
+  return naam === 'Zolderkeuken' ? 'Oosterparkwijk' : naam || null;
+}

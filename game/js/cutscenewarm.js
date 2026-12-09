@@ -54,7 +54,7 @@ export function jumpsFromStops(stops, p = WARM) {
     const from = { x: finite(a.ex) ? a.ex : a.x, y: finite(a.ey) ? a.ey : a.y };
     const to = { x: b.x, y: b.y };
     const d = dist(from, to), kind = classifyJump(d, p);
-    if (kind !== 'none') out.push({ idx: i, t: b.t, from, to, dist: d, kind });
+    if (kind !== 'none') out.push({ idx: i, t: b.t, from, to, dist: d, kind, ...(b.label ? { label: b.label } : {}) }); // #1338: label = plaatsnaam voor de kaart onder zwart
   }
   return out;
 }
@@ -193,7 +193,7 @@ export function createJumpRunner(jumps, env, { p = WARM, skipGate = false } = {}
   const setFlags = (warming, loading) => { if (env.flags) env.flags({ warming, loading }); };
   const setVoice = (on) => { if (holdVoice !== on) { holdVoice = on; if (env.voice) env.voice(on); } };
   const note = (e) => { if (env.note) { try { env.note(e); } catch (err) { /* meten mag nooit hinderen */ } } };
-  const apply = (r) => { if (r && r.fade && env.fade) env.fade(r.fade.to, r.fade.ms); };
+  const apply = (r) => { if (r && r.fade && env.fade) env.fade(r.fade.to, r.fade.ms, gate.jump || null); }; // de sprong erbij: zijn plaatsnaam (#1338)
 
   return {
     gate, jumps: list,

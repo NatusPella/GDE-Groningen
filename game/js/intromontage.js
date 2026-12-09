@@ -45,7 +45,7 @@ import { openBank } from './voicebank.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { ensureSubtitleCss } from './subtitleui.js';
 import { devWarn } from './devwarn.js';
-import { TITLE, SEQUENCE, NAME_CARDS, FILM_VOICES, SFX_KOPPELING, engineLines, themeEntryShot } from './openingfilm.js'; // titelkaart en slogan komen uit de filmdata (docs/verhaal/OPENING-FILMSCRIPT-21-11.md)
+import { TITLE, SEQUENCE, NAME_CARDS, FILM_VOICES, SFX_KOPPELING, engineLines, themeEntryShot, placeLabel } from './openingfilm.js'; // titelkaart en slogan komen uit de filmdata (docs/verhaal/OPENING-FILMSCRIPT-21-11.md)
 
 // Recorded montage dialogue: the story manifest ("<speaker>|<text>"), then the
 // lines manifest (linevoice.js) for the newer lines.
@@ -1931,7 +1931,7 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
   // de plekken wisselen in de film (de Grote Markt, de Oosterparkwijk, Paddepoel): de volgende plek warmt vooruit en een harde sprong
   // wacht onder zwart tot de buurt er staat (cutscenewarm.js, #1016). Tijd t van de cinematic = montagetijd min het beginpunt.
   // #1171: ook het eerste shot is een sprong (van de speler naar de toren): stopsFromStart zet de speler vooraan, zodat het begin onder zwart wacht tot de plek er staat
-  const jumps = jumpsFromStops(stopsFromStart(shots.map((s, i) => (s.focus && Number.isFinite(s.focus.x) && Number.isFinite(s.focus.y) ? { t: starts[i] - r.offset, x: s.focus.x, y: s.focus.y } : null)), { x: p.x, y: p.y }));
+  const jumps = jumpsFromStops(stopsFromStart(shots.map((s, i) => (s.focus && Number.isFinite(s.focus.x) && Number.isFinite(s.focus.y) ? { t: starts[i] - r.offset, x: s.focus.x, y: s.focus.y, label: s.filmId ? placeLabel(s.filmId) : null } : null)), { x: p.x, y: p.y }));
   const ok = playCinematic({
     id: 'intro', priority: 6, jumps, duration: total - r.offset, pause: true, letterbox: true, skippable: true, hideHud: true, realtime: true,
     // the film runs longer than the safety watch's 150 s cap (cinelimit.js): without `long` it was cut at 150 s, in the middle of the moving-day shots, and the swoop never played

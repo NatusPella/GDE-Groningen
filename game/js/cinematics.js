@@ -427,12 +427,30 @@ function jumpEnv() {
       }
       return q;
     },
-    fade: (k, ms) => { try { links.respawnFade(k, ms); } catch (e) { /* geen DOM */ } },
+    fade: (k, ms, j) => { try { links.respawnFade(k, ms); jumpCard(jumpCardText(k, j)); } catch (e) { /* geen DOM */ } },
     // meetpunten voor de Electron-run: window.__cineJumps (hoogstens 60 gebeurtenissen), zie docs/CUTSCENE-POPIN-22-11.md
     note: (e) => { try { const l = (window.__cineJumps || (window.__cineJumps = [])); l.push({ scene: active && active.id, at: Math.round(performance.now()), ...e }); if (l.length > 60) l.shift(); } catch (err) { /* geen window */ } },
     voice: () => {}, // de stem pauzeert in tick() mee met de wachtpoort (voicePaused)
     flags: (f) => { if (world) { world.cineWarming = !!f.warming; world.cineJumpLoading = !!f.loading; } },
   };
+}
+// #1338: wacht een scène bij een harde sprong onder zwart tot de plek geladen is, dan stond er een leeg verloop (zwart onder de filmlagen).
+// Heeft de sprong een plaatsnaam (de openingsfilm: openingfilm.js placeLabel), dan verschijnt die na een korte tel als kaart; bij een korte
+// wachttijd zie je hem niet (de vertraging), en bij het terugkomen uit zwart is hij meteen weg. Boven de filmlagen (z 16), onder de menu's.
+let jumpCardEl = null;
+export function jumpCardText(k, jump) { return k > 0.5 && jump && typeof jump.label === 'string' && jump.label.trim() ? jump.label.trim() : ''; }
+function jumpCard(text) {
+  if (typeof document === 'undefined') return;
+  if (!jumpCardEl) {
+    if (!text) return;
+    jumpCardEl = document.createElement('div');
+    jumpCardEl.id = 'cine-plaats';
+    jumpCardEl.setAttribute('aria-live', 'polite');
+    jumpCardEl.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:17;pointer-events:none;opacity:0;font-family:var(--ds-font-zeef-kop);font-weight:700;font-size:clamp(24px,3.2vw,44px);letter-spacing:0.08em;text-transform:uppercase;color:var(--ds-c-creme);text-align:center;white-space:nowrap;';
+    document.body.appendChild(jumpCardEl);
+  }
+  if (text) { jumpCardEl.textContent = text; jumpCardEl.style.transition = 'opacity 0.3s ease 0.45s'; jumpCardEl.style.opacity = '1'; }
+  else { jumpCardEl.style.transition = 'none'; jumpCardEl.style.opacity = '0'; }
 }
 // #1354: de poort aan het begin van een scène. Alle zes niveaus van tegel-klaar (tileready.js) rond het hele shotpad: de tegels en gebouwen van elk punt,
 // shaders en texturen, het verre LOD en de bevolking. Zonder camerastanden in de scènedata (spec.shotPoses of spec.prewarm) is er niets om op te wachten.
