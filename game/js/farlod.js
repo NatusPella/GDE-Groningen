@@ -37,13 +37,23 @@ export const PRELOAD = { share: 0.3, min: 80, release: TILE * 0.5 };
 // waar een tegel begint te bouwen (dus voorbij de zichtafstand), `drop` waar hij
 // weg mag. Puur en geëxporteerd zodat scripts/farlod_test.mjs de marge kan
 // narekenen zonder daar een halve wereld voor te bouwen.
-// #1016 (S9b): moet de basisindex opnieuw na een tegelwissel (map.geoVer)? De basis zijn de rijen die geen gestroomde tegel tekent
-// (de stad van de eerste opbouw). Vond de laatste volledige opbouw er geen enkele (alles is gestroomd: na een rit uit de stad of in
-// het Ommeland), dan raakt een tegel die erbij komt of weggaat de basis niet: de rijen van een nieuwe tegel gingen via onTiles naar
-// een eigen gestroomde tegel (streamedRows) vóórdat geoVer omhoog ging, en een wegvallende tegel had geen basisrijen. Zonder log
-// (geen tegelwereld: de tests, de oude stad) altijd opnieuw, zoals voorheen.
-export function baseNeedsRebuild(hasLog, baseEmpty) {
-  return !hasLog || !baseEmpty;
+// #1016 (S9b): moet de basisindex opnieuw na de tegelwissels sinds versie since? De basis zijn de rijen die geen gestroomde tegel
+// tekent: die van de tegels die er al waren toen de verre laag begon (de stad van de eerste opbouw, sources). Een tegel die erbij
+// kwam (nu resident) raakt de basis niet: zijn rijen gingen via onTiles naar een eigen gestroomde tegel (streamedRows) vóórdat geoVer
+// omhoog ging. Alleen een bron-tegel die wegging, haalt rijen uit de basis; hij is daarna geen bron meer (komt hij terug, dan is hij
+// gestroomd). log is map.geoLog ([versie, tegelsleutel, ...]); geen log, of een log dat niet tot since teruggaat: opnieuw, zoals
+// voorheen. Puur, zodat scripts/farlod_vooruit_test.mjs het narekent; muteert sources.
+export function baseNeedsRebuild(log, since, ver, isResident, sources) {
+  if (!Array.isArray(log) || !sources) return true;
+  if (!(ver > since)) return false;
+  let seen = 0, need = false;
+  for (let i = 0; i < log.length; i += 2) {
+    if (log[i] <= since) continue;
+    seen++;
+    const tk = log[i + 1];
+    if (!isResident(tk) && sources.delete(tk)) need = true;
+  }
+  return need || seen !== ver - since; // een bump buiten het log om of een afgekapt log: opnieuw
 }
 
 export function lodRanges(viewDist) {
@@ -479,16 +489,15 @@ export function createFarLOD(scene, map, opts) {
   // te zetten, dus de verre stad was na de boot permanent weg. De opbouw kost
   // op de echte wereld ~48 ms en gaat daarom in stukken door het far-LOD-budget
   // (per rastercel, niet per raster in één keer).
-  // baseRows: hoeveel rijen de lopende opbouw in de basis zette; baseEmpty: de laatste volledige opbouw vond er geen (#1016 S9b,
-  // baseNeedsRebuild)
-  let baseRows = 0, baseEmpty = false;
+  // de tegels die er al waren toen de verre laag begon: hun rijen zijn de basis (#1016 S9b, baseNeedsRebuild)
+
+  const baseSources = map.resident && typeof map.resident[Symbol.iterator] === 'function' ? new Set(map.resident) : null;
   const takeBase = {
     building: (b) => {
       if (isHidden(b) || !b.bounds || streamedRows.has(b)) return;
       const t = tileOf((b.bounds[0] + b.bounds[2]) / 2, (b.bounds[1] + b.bounds[3]) / 2);
       t.buildings.push(b);
       buildingTile.set(b, t);
-      baseRows++;
     },
     road: (r) => {
       if (streamedRows.has(r)) return;
@@ -496,12 +505,10 @@ export function createFarLOD(scene, map, opts) {
         const a = r.pts[i], c = r.pts[i + 1];
         tileOf((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).segs.push(r, i);
       }
-      baseRows++;
     },
     green: (g) => {
       if (!g.bounds || g.pts.length < 3 || streamedRows.has(g)) return;
       tileOf((g.bounds[0] + g.bounds[2]) / 2, (g.bounds[1] + g.bounds[3]) / 2).green.push(g);
-      baseRows++;
     },
   };
   let baseBuild = null, baseStale = false;
@@ -511,7 +518,6 @@ export function createFarLOD(scene, map, opts) {
   // dan gaat de volgende frame daar verder waar deze stopte; de buiten-iterator
   // is die cel al voorbij, dus de rest mag niet aan de iterator worden overgelaten.
   function startBaseBuild() {
-    baseRows = 0;
     baseBuild = {
       jobs: [{ kind: 'building', grid: map.buildingGrid }, { kind: 'road', grid: map.roadGrid }, { kind: 'green', grid: map.greenGrid }]
         .map((j) => ({ ...j, cells: j.grid && j.grid.map ? j.grid.map.values() : null, seen: new Set(), cell: null, i: 0 })),
@@ -553,7 +559,6 @@ export function createFarLOD(scene, map, opts) {
       if (t.oldMeshes && !t.buildings.length && !t.segs.length && !t.green.length) disposeTile(t);
     }
     baseBuild = null;
-    baseEmpty = baseRows === 0;
     return true;
   }
   // The base index at creation: in one go (the boot has no frame to protect yet)
@@ -728,10 +733,11 @@ export function createFarLOD(scene, map, opts) {
     // basisindex moet daarna opnieuw uit de rasters komen; anders blijft de verre
     // kaart weg. Dat gebeurt hieronder in stukken.
     if (geoSeen !== map.geoVer) {
+      const since = geoSeen;
       geoSeen = map.geoVer;
-      // #1016 (S9b): een basis zonder rijen hoeft niet opnieuw (baseNeedsRebuild); het doorlopen van alle rasters kostte bij elke
-      // tegelwissel onderweg het hele verre budget van een reeks frames
-      if (perfOff('verrebasis') || baseNeedsRebuild(Array.isArray(map.geoLog), baseEmpty)) {
+      // #1016 (S9b): alleen een wegvallende tegel van de eerste opbouw raakt de basis (baseNeedsRebuild); de herbouw bij elke
+      // tegelwissel begon onderweg steeds opnieuw en hield de verre laag leeg
+      if (perfOff('verrebasis') || baseNeedsRebuild(map.geoLog, since, map.geoVer, (tk) => map.resident.has(tk), baseSources)) {
         resetTiles();
         baseStale = true;
       }
