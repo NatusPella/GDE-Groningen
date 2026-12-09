@@ -133,3 +133,7 @@ echte kaartpositie (binnen de provincie), bijfiguren, loopbanen met hun thuisgeb
 verwijzing naar de muzieklaag. `regionAt(x, y)` en `regionsOfStep(stap)` zijn zuivere regels; het
 verhaal wijst er een richting mee, niets sluit het gebied af. Bron: `docs/verhaal/bijbel-28-11/03-wereld-en-bouwplan.md`
 1.2; test `scripts/storyareas_test.mjs`.
+
+## Akkers en water (#1486)
+
+Een vaste akker houdt voorbij het einde van een rij minstens 14 m vrij van water, zodat een trekker op de wendakker kan keren zonder in de sloot te rijden (`KEER_RUIMTE` in `game/js/fieldsite.js:16`). Controle op de echte kaart: `node scripts/world/wendakker_audit.mjs`.

@@ -983,3 +983,10 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 
 - AI-verkeer houdt rekening met opleggers; dat rekent het spel van de host uit, een gast ziet het via de snapshot.
 - De duif en de aanhanger van de host komen nu echt bij de gast aan via `hostSim.extra`.
+
+### Restpunten fase 2 (S13, #1486)
+
+- Een gast gaat neer bij 0 gezondheid (vallen, verdrinken, verkeer; de host meldt het), staat na 4 s op bij de groep en betaalt met sterren de boete van het eigen geld. Test: `coop/gastneer_test`.
+- Loon: een passagiersrol betaalt alleen wie aan boord is; de streekbus betaalt alleen wie J zei en aan boord is. Tests: `coop/bijbaan_test`, `coop/buscoop_test`.
+- Boerderij-HUD van de gast: werktuig en aanhanger komen uit de stand van het span, en de akkers van de host staan op de minikaart van de gast. Test: `hud_zones_s13_test`.
+- De Kadedienst is lokaal per speler.
