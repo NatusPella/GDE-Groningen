@@ -238,9 +238,10 @@ await t('oogsten met de maaidorser, laden bij je erf, leveren met de aanhanger b
   // te hard rijden morst
   v.speed = 12; tik(2); assert.ok(rigT.lading.kwaliteit < 1);
   // bij de afnemer
-  const a = WW._staat().afnemers.get(rigT.lading.gewas);
+  const a = WW._staat().afnemers.get(rigT.lading.gewas + ':0');
   assert.ok(a, 'de afnemer is op een weg gelegd');
-  v.x = a.x + 3; v.y = a.y; v.speed = 0; tik(0.6);
+  v.x = a.x + 3; v.y = a.y; v.speed = 0; w.player.x = v.x; w.player.y = v.y; tik(0.6);
+  assert.ok(WW._staat().losplekken.has(a.naam), 'bij de afnemer staat een losplek in beeld');
   assert.equal(WW.boerderijPrompt(w).label, 'Lading lossen');
   const g3 = w.money;
   druk('e');
@@ -618,6 +619,20 @@ await t('de schuur loopt over naar de opslag; de aanhanger laadt uit de opslag; 
   assert.equal(act && act.soort, 'laden'); assert.match(WW.actiePrompt(act, 'x').sub, /uit de opslag/);
   stapIn(tv); druk('e'); stapUit(tv);
   assert.equal(rig.lading.kg, 800); assert.equal(rig.lading.gewas, 'uien');
+});
+
+await t('een tweede afnemer in het Hogeland: je levert bij de dichtstbijzijnde, de kaart toont ze allebei (landbouwaudit 09-12)', () => {
+  const [hx, hy] = wgsToWorld(PC.erfDef(PC.SCHENK_ERF).lat, PC.erfDef(PC.SCHENK_ERF).lon);
+  for (const g of ['aardappelen', 'bieten', 'graan', 'gras', 'uien']) {
+    const dichtbijHoeve = WW.afnemerPlek(w, g, hx, hy), dichtbijStad = WW.afnemerPlek(w, g, ex, ey);
+    assert.notEqual(dichtbijHoeve.naam, dichtbijStad.naam, g + ': twee afnemers');
+    assert.equal(dichtbijStad.naam, B.GEWASSEN[g].afnemer, g + ': bij Hoogkerk de oude');
+    assert.ok(Math.hypot(dichtbijHoeve.x - hx, dichtbijHoeve.y - hy) < 10000, g + ': de Hogelandse ligt binnen 10 km van de hoeve');
+    assert.equal(WW.afnemerNaamBij(g, dichtbijHoeve.x, dichtbijHoeve.y), dichtbijHoeve.naam, g + ': een gast ziet dezelfde naam');
+  }
+  assert.equal(WW.afnemersVan('fruit').length, 1, 'fruit houdt één veiling');
+  const FS = Object.keys(WW.AFNEMER_HOGELAND).length;
+  assert.equal(FS, 5);
 });
 
 await t('het personage wisselt één keer als je gaat boeren en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12)', async () => {

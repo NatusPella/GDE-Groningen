@@ -50,10 +50,30 @@ const UREN_PER_S = 24 / DAY_LENGTH_S;  // een speluur is een minuut
 const GROND = { braak: 0x9aa05a, geploegd: 0x5b3e22, cult: 0x7a5a36, gezaaid: 0x6d4c2c, mest: 0x4f3a24, spuit: 0x6a5f38, stoppel: 0xcdb061 };
 // De afnemers staan bij Hoogkerk, op een weg vlakbij (de plek wordt bij de eerste rit op de dichtstbijzijnde weg gelegd). Verzonnen bedrijven.
 const AFNEMER_PLEK = { aardappelen: [53.2388, 6.5106], bieten: [53.2301, 6.4923], graan: [53.2419, 6.4808], gras: [53.2262, 6.5019], uien: [53.2350, 6.5005], fruit: [53.2468, 6.4045] };   // fruit: Fruitveiling De Bongerd (verzonnen) bij Zuidhorn, in de boomgaardstreek van het Westerkwartier
+// Een tweede afnemer per akkergewas in het Hogeland (landbouwaudit 09-12): vanaf de hoeve bij Warffum was elke rit ruim 20 km. Verzonnen namen.
+// Je levert bij de dichtstbijzijnde; de kaart toont ze allebei.
+export const AFNEMER_HOGELAND = {
+  aardappelen: ['Aardappelloods Wadkant', [53.4062, 6.6645]], bieten: ['Bietenkade Usquert', [53.3998, 6.6072]], graan: ['Graanpakhuis De Wierde', [53.3898, 6.5655]],
+  gras: ['Hooimarkt Baflo', [53.3612, 6.5148]], uien: ['Uienschuur Wadkant', [53.4031, 6.6290]],
+};
+// Alle afnemers van een gewas: [{ i, naam, ll }] (i 0 is die bij Hoogkerk).
+export const afnemersVan = (gewas) => {
+  const g = B.GEWASSEN[gewas];
+  if (!g || !AFNEMER_PLEK[gewas]) return [];
+  const uit = [{ i: 0, naam: g.afnemer, ll: AFNEMER_PLEK[gewas] }];
+  if (AFNEMER_HOGELAND[gewas]) uit.push({ i: 1, naam: AFNEMER_HOGELAND[gewas][0], ll: AFNEMER_HOGELAND[gewas][1] });
+  return uit;
+};
+// De naam van de afnemer van dit gewas die het dichtst bij (x, y) ligt (ook bij een gast, zonder wegen: op de ruwe plek).
+export function afnemerNaamBij(gewas, x, y) {
+  let best = null, bd = Infinity;
+  for (const a of afnemersVan(gewas)) { const [ax, ay] = wgsToWorld(a.ll[0], a.ll[1]); const d = Number.isFinite(x) ? dist(ax, ay, x, y) : a.i; if (d < bd) { bd = d; best = a; } }
+  return best ? best.naam : 'De afnemer';
+}
 
 const nieuweStaat = () => ({
   erven: new Map(), erfMeshes: new Map(), voertuigen: new Map(), werktuigen: new Map(), rigs: new Map(), pose: new Map(), velden: new Map(),
-  werk: new Map(), boeren: new Map(), huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), 
+  werk: new Map(), boeren: new Map(), huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), losplekken: new Map(),
 });
 let S = nieuweStaat();
 // S.werk: per perceel het werk dat er loopt ({ taak, id, werk, door, betaald, loon, t }), zodat twee machines op twee percelen elkaar niet stilzetten (#1476).
@@ -63,6 +83,7 @@ const werkVan = (id) => { const ws = werkOp(id); return ws ? ws.werk : null; };
 
 export function resetBoerderijWereld() {
   for (const e of S.erfMeshes.values()) ruimGroep(e);
+  for (const e of S.losplekken.values()) ruimGroep(e);
   for (const v of S.velden.values()) ruimVeld(v);
   for (const w of S.werktuigen.values()) W3.ruimWerktuig(w.group);
   ruimGastVelden();
@@ -402,15 +423,65 @@ function tankPlekBij(w, v) {
 
 // --- de afnemers ---------------------------------------------------------------------------------------
 
-export function afnemerPlek(w, gewas) {
-  if (S.afnemers.has(gewas)) return S.afnemers.get(gewas);
-  const t = AFNEMER_PLEK[gewas];
-  if (!t) return null;
-  const [x, y] = wgsToWorld(t[0], t[1]);
-  let p = { x, y };
-  try { const rp = w.map.nearestRoadPoint(x, y, 260, true); if (rp && dist(rp.x, rp.y, x, y) < 300) p = { x: rp.x, y: rp.y }; } catch (e) { /* geen wegen geladen: de ruwe plek */ }
-  S.afnemers.set(gewas, p);
+// De plek van afnemer i van een gewas, op de dichtstbijzijnde weg: { x, y, naam, gewas, i }.
+function afnemerPlekI(w, gewas, a) {
+  const key = gewas + ':' + a.i;
+  if (S.afnemers.has(key)) return S.afnemers.get(key);
+  const [x, y] = wgsToWorld(a.ll[0], a.ll[1]);
+  let p = { x, y, naam: a.naam, gewas, i: a.i };
+  try { const rp = w.map.nearestRoadPoint(x, y, 260, true); if (rp && dist(rp.x, rp.y, x, y) < 300) p = { ...p, x: rp.x, y: rp.y }; } catch (e) { /* geen wegen geladen: de ruwe plek */ }
+  S.afnemers.set(key, p);
   return p;
+}
+// De afnemer van dit gewas: de dichtstbijzijnde bij (x, y), zonder plek die bij Hoogkerk.
+export function afnemerPlek(w, gewas, x, y) {
+  const lijst = afnemersVan(gewas);
+  if (!lijst.length) return null;
+  if (!Number.isFinite(x)) return afnemerPlekI(w, gewas, lijst[0]);
+  let best = null, bd = Infinity;
+  for (const a of lijst) { const p = afnemerPlekI(w, gewas, a); const d = dist(p.x, p.y, x, y); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+
+// De losplek bij een afnemer (landbouwaudit 09-12: het was een punt op de weg): een betonvlak met de afleverkring en een paal met een geel bord,
+// laag-poly en zonder tekst (de naam staat in het prompt en op de kaart). Op de weg-plek zelf, dus niets dat de weg blokkeert: alleen de paal staat opzij.
+function bouwLosplek(w, p) {
+  const g = new THREE.Group();
+  g.name = 'boerderij-losplek-' + p.gewas + '-' + p.i;
+  const vlak = new THREE.Mesh(new THREE.CircleGeometry(AFLEVER_R * 0.8, 24), new THREE.MeshLambertMaterial({ color: 0xb9b4a8, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }));
+  vlak.rotation.x = -Math.PI / 2; vlak.position.y = 0.06; g.add(vlak);
+  const rand = new THREE.Mesh(new THREE.RingGeometry(AFLEVER_R * 0.8 - 0.5, AFLEVER_R * 0.8, 32), new THREE.MeshLambertMaterial({ color: 0xe8c547, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, depthWrite: false }));
+  rand.rotation.x = -Math.PI / 2; rand.position.y = 0.07; g.add(rand);
+  const px = AFLEVER_R * 0.8 + 1.5;
+  doos(g, px, 2.2, 0, 0.18, 4.4, 0.18, 0x5a5d60);
+  doos(g, px, 4.6, 0, 0.15, 1.3, 2.4, 0xe8c547);
+  doos(g, px - 0.1, 4.6, 0, 0.05, 0.5, 1.6, 0x3a3d40);   // het pictogram: een donkere band op het bord
+  g.position.set(p.x, grond(w, p.x, p.y), p.y);
+  sceneAdd(g);
+  return g;
+}
+// De losplekken bouwen als iemand dichtbij is, weghalen als niemand meer in de buurt is. Alleen voor de gewassen die je teelt of op een aanhanger hebt.
+function syncLosplekken(w) {
+  const b = getBoerderij(), gewassen = new Set();
+  if (b.schuur.gewas) gewassen.add(b.schuur.gewas);
+  for (const id of Object.keys(b.bedrijf.percelen || {})) { const v = B.veldStand(b, id); if (v && v.gewas) gewassen.add(v.gewas); }
+  for (const r of S.rigs.values()) if (r.lading && r.lading.gewas) gewassen.add(r.lading.gewas);
+  const wil = new Set();
+  for (const gewas of gewassen) {
+    for (const a of afnemersVan(gewas)) {
+      const [ax, ay] = wgsToWorld(a.ll[0], a.ll[1]);
+      if (dichtste(w, ax, ay) > SPAWN_R + 300) continue;
+      const p = afnemerPlekI(w, gewas, a), key = p.naam;
+      if (dichtste(w, p.x, p.y) > SPAWN_R) continue;
+      wil.add(key);
+      if (!S.losplekken.has(key)) S.losplekken.set(key, bouwLosplek(w, p));
+    }
+  }
+  for (const [key, g] of [...S.losplekken]) {
+    if (wil.has(key)) continue;
+    const p = g.position;
+    if (dichtste(w, p.x, p.z) > DESPAWN_R || !gewassen.size) { ruimGroep(g); S.losplekken.delete(key); }
+  }
 }
 
 // --- velden --------------------------------------------------------------------------------------------
@@ -844,7 +915,7 @@ export function updateBoerderijWereld(dt, w) {
   S.wereld = w;
   const b = getBoerderij();
   // de staat van het bedrijf kan veranderen (kopen, huren, terug naar de verhuurder): synchroniseren
-  if (S.t - S.sync > 0.5) { S.sync = S.t; syncWereld(w); }
+  if (S.t - S.sync > 0.5) { S.sync = S.t; syncWereld(w); syncLosplekken(w); }
   volgWerktuigen(w, dt);
   // elke machine met een bestuurder: de speler zelf, of (samen spelen) een gast die zijn eigen trekker op jouw akker bestuurt
   for (const v of S.voertuigen.values()) {
@@ -1081,8 +1152,8 @@ export function machineActie(w, v, slot = 0) {
   const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
   if (imp && WT.WERKTUIG[imp.type].vervoer) {
     if (rig.lading && rig.lading.kg > 0) {
-      const a = afnemerPlek(w, rig.lading.gewas);
-      if (a && dist(v.x, v.y, a.x, a.y) < AFLEVER_R) return { soort: Math.abs(v.speed) > 1.5 ? 'stil' : 'lossen', x: a.x, y: a.y, afnemer: B.GEWASSEN[rig.lading.gewas].afnemer, kg: rig.lading.kg };
+      const a = afnemerPlek(w, rig.lading.gewas, v.x, v.y);
+      if (a && dist(v.x, v.y, a.x, a.y) < AFLEVER_R) return { soort: Math.abs(v.speed) > 1.5 ? 'stil' : 'lossen', x: a.x, y: a.y, afnemer: a.naam, kg: rig.lading.kg };
     } else {
       const bron = laadBron(loadErf(w, v));
       if (bron) return { soort: 'laden', x: v.x, y: v.y, kg: bron.kg, gewas: bron.gewas, bron };
@@ -1131,14 +1202,14 @@ function machineGebruik(w, v, slot = 0) {
       const r = laadUit(rig, act.bron);
       if (r.ok) {
         S.boeren.set(slot, S.t);
-        bericht(w, `${r.kg} kg geladen${act.bron.bron === 'opslag' ? ' uit de opslag' : ''}. Rij naar ${B.GEWASSEN[rig.lading.gewas].afnemer}: ${slot > 0 ? 'hij staat op je kaart' : 'ik zet hem op je kaart'}.`, 6);
-        if (!slot) zetWaypoint(w, rig.lading.gewas);
+        bericht(w, `${r.kg} kg geladen${act.bron.bron === 'opslag' ? ' uit de opslag' : ''}. Rij naar ${afnemerPlek(w, rig.lading.gewas, v.x, v.y).naam}: ${slot > 0 ? 'hij staat op je kaart' : 'ik zet hem op je kaart'}.`, 6);
+        if (!slot) zetWaypoint(w, rig.lading.gewas, v.x, v.y);
       } else zeg(w, 'laad', r.reden, 2, 3);
       return true;
     }
     if (act.soort === 'laden-kar') {
       const r = laadUit(act.kar.rig, act.bron);
-      if (r.ok) { S.boeren.set(slot, S.t); bericht(w, `De laadkabouter zet ${r.kg} kg op de aanhanger. Koppel hem en rij naar ${B.GEWASSEN[act.kar.rig.lading.gewas].afnemer}.`, 6); } else zeg(w, 'laad', r.reden, 2, 3);
+      if (r.ok) { S.boeren.set(slot, S.t); bericht(w, `De laadkabouter zet ${r.kg} kg op de aanhanger. Koppel hem en rij naar ${afnemerPlek(w, act.kar.rig.lading.gewas, v.x, v.y).naam}.`, 6); } else zeg(w, 'laad', r.reden, 2, 3);
       sfxEvent(w, 'grain_pour', act.x, act.y);
       return true;
     }
@@ -1171,10 +1242,10 @@ export function gastMachineGebruik(w, slot) {
 }
 const gastHaak = (w) => w._boerGastHaak || (w._boerGastHaak = (slot) => gastMachineGebruik(w, slot));
 
-async function zetWaypoint(w, gewas) {
-  const a = afnemerPlek(w, gewas);
+async function zetWaypoint(w, gewas, x, y) {
+  const a = afnemerPlek(w, gewas, x, y);
   if (!a) return;
-  try { const r = await import('./routing.js'); r.setUserWaypoint(a.x, a.y, B.GEWASSEN[gewas].afnemer); } catch (e) { /* geen kaart: dan zonder doel */ }
+  try { const r = await import('./routing.js'); r.setUserWaypoint(a.x, a.y, a.naam); } catch (e) { /* geen kaart: dan zonder doel */ }
 }
 
 // --- de aanwijzing in beeld -----------------------------------------------------------------------------------
@@ -1284,11 +1355,12 @@ registreerVelden('boerderij', () => {
 zetAfnemerPlekken(() => {
   const uit = [], gezien = new Set();
   for (const gewas of Object.keys(AFNEMER_PLEK)) {
-    const g = B.GEWASSEN[gewas];
-    if (!g || gezien.has(g.afnemer)) continue;
-    gezien.add(g.afnemer);
-    const p = S.afnemers.get(gewas) || (([x, y]) => ({ x, y }))(wgsToWorld(AFNEMER_PLEK[gewas][0], AFNEMER_PLEK[gewas][1]));
-    uit.push({ naam: g.afnemer, gewas, x: p.x, y: p.y });
+    for (const a of afnemersVan(gewas)) {
+      if (gezien.has(a.naam)) continue;
+      gezien.add(a.naam);
+      const p = S.afnemers.get(gewas + ':' + a.i) || (([x, y]) => ({ x, y }))(wgsToWorld(a.ll[0], a.ll[1]));
+      uit.push({ naam: a.naam, gewas, x: p.x, y: p.y });
+    }
   }
   return uit;
 });
@@ -1339,8 +1411,8 @@ registreerDoelen('boerderij', () => {
     if (v.driver !== 'player' || !(v.coopBestuurder > 0)) continue;
     const rig = S.rigs.get(v.farm);
     if (!rig || !rig.lading || !(rig.lading.kg > 0) || !B.GEWASSEN[rig.lading.gewas]) continue;
-    const a = afnemerPlek(w, rig.lading.gewas);
-    if (a) uit.push({ id: 200 + (v.coopBestuurder & 31), soort: 'klus', x: a.x, y: a.y, label: B.GEWASSEN[rig.lading.gewas].afnemer });
+    const a = afnemerPlek(w, rig.lading.gewas, v.x, v.y);
+    if (a) uit.push({ id: 200 + (v.coopBestuurder & 31), soort: 'klus', x: a.x, y: a.y, label: a.naam });
   }
   return uit;
 });
@@ -1357,7 +1429,7 @@ export function gastActie(r) {
   const a = r && r.actie;
   if (!a) return null;
   const gewas = gewasVanNr(a.gewas);
-  if (a.soort === 'lossen' || a.soort === 'stil') return { soort: a.soort, x: a.x, y: a.y, afnemer: B.GEWASSEN[gewas] ? B.GEWASSEN[gewas].afnemer : 'De afnemer', kg: a.waarde };
+  if (a.soort === 'lossen' || a.soort === 'stil') return { soort: a.soort, x: a.x, y: a.y, afnemer: afnemerNaamBij(gewas, a.x, a.y), kg: a.waarde };
   if (a.soort === 'laden' || a.soort === 'laden-kar' || a.soort === 'opslaan') return { soort: a.soort, x: a.x, y: a.y, kg: a.waarde, gewas, bron: { bron: a.plek ? 'opslag' : 'schuur' } };
   if (a.soort === 'tanken') return { soort: 'tanken', x: a.x, y: a.y, plek: a.plek ? 'pomp' : 'erf', kosten: a.waarde };
   if (a.soort === 'los') { const d = WT.WERKTUIG[WERKTUIG_SOORTEN[a.plek]]; return { soort: 'los', x: a.x, y: a.y, naam: d ? cap(d.woord) : 'Werktuig' }; }
