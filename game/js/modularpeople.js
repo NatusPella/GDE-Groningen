@@ -279,20 +279,32 @@ const CAP_COLORS = [0x2b2f36, 0x3a4d6e, 0x6e2f2f, 0x46563a, 0x7a6a4a, 0x8a8f98, 
 
 // Een pet (Tammo, agent, pet of muts): een lage koepel van CAP_SEG x 3 vlakjes op de schedel en, bij een pet, een klep naar voren,
 // op het hoofdbot. Maten uit de gezichtspunten (ogen) van het hoofd; het haar eronder wordt bedekt door een iets ruimere koepel.
-function capFrame(face, kind) {
+export function capFrame(face, kind) {
   const e0 = face.eyes[0], e1 = face.eyes[1];
   const eyeY = (e0.c[1] + e1.c[1]) / 2, zc = (e0.c[2] + e1.c[2]) / 2, front = Math.max(e0.x, e1.x);
   return { cx: front - 0.1, cy: eyeY + 0.035, zc, rx: 0.128, ry: kind === 'beanie' ? 0.15 : 0.13, rz: 0.122 };
 }
+// De rand van de pet: voor 2 cm onder cy (zoals hij altijd stond), achter 3 cm (achter lager dan voor, zoals het commentaar van
+// capGeometry al zei; het teken stond om, waardoor de rand achter 2 cm boven cy zat en er een kale band onder bleef, #1461).
+// Hoogte van de rand t.o.v. cy op de plek (dx, dz) rond de koepel; capGeometry en squashHair gebruiken dezelfde lijn.
+const CAP_RIM_MID = -0.025, CAP_TILT = 0.005;
+export const capRimDy = (f, dx, dz) => { const h = Math.hypot(dx / f.rx, dz / f.rz) || 1; return CAP_RIM_MID + CAP_TILT * (dx / f.rx) / h; };
+// Binnen deze straal (in koepelmaten) ligt alles onder de stof: de koepel is een veelvlak van CAP_SEG x CAP_RINGS, dus tussen de punten
+// ligt het vlak tot ~8% binnen de ellips. Haar en hoofdhuid boven de rand gaan daarbinnen (#1461: de schedel stak als ruitjes door de
+// achterkant van Tammo's pet, en onder de rand zat een kale band omdat alleen het haar werd ingeduwd).
+export const CAP_INNER = 0.88;
+// waar een punt ligt t.o.v. de stof (1 = op de koepel of de zoom): boven cy de ellips, eronder de horizontale ellips
+export const capDomeR = (f, dx, dy, dz) => Math.hypot(dx / f.rx, Math.max(0, dy) / f.ry, dz / f.rz);
 function squashHair(rig, p, P, v0, face, kind) {
   const f = capFrame(face, kind), pal = rig.man.palette;
   for (let v = 0; v < p.vCount; v++) {
-    if (!/hair|eyebrow/i.test(pal[rig.col[p.vStart + v]].mat) || /eyebrow/i.test(pal[rig.col[p.vStart + v]].mat)) continue;
+    if (/eyebrow/i.test(pal[rig.col[p.vStart + v]].mat)) continue;
     const o = (v0 + v) * 3;
     const dx = P[o] - f.cx, dy = P[o + 1] - f.cy, dz = P[o + 2] - f.zc;
-    if (dy < -0.01) continue;
-    const r = Math.hypot(dx / f.rx, Math.max(0, dy) / f.ry, dz / f.rz);
-    if (r > 0.85) { const k = 0.85 / r; P[o] = f.cx + dx * k; P[o + 1] = f.cy + Math.max(0, dy) * k; P[o + 2] = f.zc + dz * k; }
+    if (dy < capRimDy(f, dx, dz) - 0.004) continue;   // onder de rand: haar en gezicht blijven waar ze zijn
+    // boven cy de koepel (een halve ellips), tussen de rand en cy de rechte zoom: daar alleen naar binnen, niet omlaag
+    const up = Math.max(0, dy), r = capDomeR(f, dx, dy, dz);
+    if (r > CAP_INNER) { const k = CAP_INNER / r; P[o] = f.cx + dx * k; P[o + 1] = f.cy + up * k + (dy - up); P[o + 2] = f.zc + dz * k; }
   }
 }
 // Uitdrukkingen (personages 2): het pack heeft geen mond in de kleuren en platte ogen; mond en wenkbrauwen komen als dunne vlakken
@@ -382,7 +394,7 @@ function capGeometry(face, kind, P, C, SI, SW, I, v0, i0, col, headBone) {
     const a = (r / CAP_RINGS) * (Math.PI / 2);
     for (let s = 0; s < CAP_SEG; s++) {
       const t = (s / CAP_SEG) * Math.PI * 2, cxs = Math.cos(t), szs = Math.sin(t);
-      const tilt = r === 0 ? -0.02 * cxs : 0;
+      const tilt = r === 0 ? CAP_RIM_MID + CAP_TILT * cxs : 0;   // de rand: achter lager dan voor (capRimDy)
       put(cx + rx * Math.cos(a) * cxs, cy + ry * Math.sin(a) + tilt, zc + rz * Math.cos(a) * szs);
     }
   }
@@ -1688,12 +1700,33 @@ function holdUp(mesh, ud, name, side, extra, rot) {
   modularPlaceProp(mesh, prop, 'Wrist' + side, modularHandPoint(mesh, side, _uw, extra), rot);
 }
 const upperClock = (ud) => ud.qUpT || 0;
+// Richten rechtop (kwaliteitsronde 0.70, #1403; scorekaart personages punt 6): de UAL-richtclip buigt de romp ~11 graden voorover en
+// het hoofd nog ~24 graden verder omlaag, dus wie richt keek naar zijn schoenen. Na de clip draaien buik en nek terug tot de romp
+// hoogstens AIM_TRUNK en het hoofd hoogstens AIM_HEAD graden voor de verticaal staat (in de assen van de mens: x voor, y omhoog).
+export const AIM_TRUNK = 3, AIM_HEAD = 8;
+const _ah = new THREE.Vector3(), _an = new THREE.Vector3(), _ad = new THREE.Vector3();
+export function modularLean(mesh) {
+  const ud = mesh && mesh.userData, B = ud && ud.qBones, I = ud && ud.qIdxBy;
+  if (!B || I.Hips === undefined || I.Neck === undefined || I.Head === undefined) return null;
+  mesh.updateMatrixWorld(true);
+  mesh.worldToLocal(B[I.Hips].getWorldPosition(_ah)); mesh.worldToLocal(B[I.Neck].getWorldPosition(_an)); mesh.worldToLocal(B[I.Head].getWorldPosition(_ad));
+  return { trunk: Math.atan2(_an.x - _ah.x, _an.y - _ah.y) * 180 / Math.PI, head: Math.atan2(_ad.x - _an.x, _ad.y - _an.y) * 180 / Math.PI };
+}
+function aimUpright(mesh, ud, w) {
+  for (const [bone, key, max] of [['Abdomen', 'trunk', AIM_TRUNK], ['Abdomen', 'trunk', AIM_TRUNK], ['Neck', 'head', AIM_HEAD], ['Neck', 'head', AIM_HEAD]]) {   // twee keer: de zij-as van het bot is niet precies die van de mens
+    const L = modularLean(mesh);
+    if (!L || L[key] <= max) continue;
+    // een positieve draai om de zij-as van het bot kantelt naar achteren (gemeten)
+    modularTurn(mesh, bone, ((L[key] - max) * Math.PI / 180) * Math.min(1, w * 1.5));
+  }
+  mesh.updateMatrixWorld(true);
+}
 // Past één actie toe met gewicht w (0..1). De basispose staat er al; mesh.updateMatrixWorld is gedaan.
 function applyUpperAction(mesh, ud, rig, name, w) {
   const side = ud.qLeft ? 'L' : 'R', t = upperClock(ud), pole = [0, -1, 0.9];
   switch (name) {
     case 'wave': overlayModularClip(mesh, 'Wave', (t / (rig.clips.Wave ? rig.clips.Wave.dur : 1)) % 1, w); break;
-    case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); break; }
+    case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) { overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); aimUpright(mesh, ud, w); } break; }
     case 'talk': case 'gesture': talkGestures(ud, rig, t, w); break;
     case 'carry': modularHoldPose(mesh, ud.qCarry || 'front', w, ud.qCarryAt); break;
     case 'bag': {

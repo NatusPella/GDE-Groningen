@@ -5,7 +5,7 @@ import { resolveElevWalls } from './elevation.js';
 import { resolveBuildingCollisions, findExitSpot, stopVehicle, EXIT_RIGHT_FIRST, swimDepth, findClimbSpot, SWIM_SPEED, CLIMB_TIME, GRAVITY } from './player.js';
 import { findProps } from './breakables.js';
 import { pushCircleOutOfVehicle } from './vehicle.js';
-import { aanrijdingTelt, spelerAchterStuur } from './metgezelregels.js';
+import { aanrijdingTelt, spelerAchterStuur, nietDoorSpeler } from './metgezelregels.js';
 import { doorsFor, deurVoorRol, openDeurVoor, DEUR_STAP, DEUR_BEREIK } from './vehicledoors.js';
 import { BOARD, boardTarget, boardPhase } from './companionboard.js';
 import { resolveRailings } from './bridgerails.js';
@@ -673,6 +673,7 @@ function walkAlongside(c, p, dt, world) {
     else { c.vx = vdx; c.vy = vdy; }
   }
 
+  [c.vx, c.vy] = nietDoorSpeler(c, c.vx, c.vy, p, p.vx, p.vy);   // lijf tegen lijf: om hem heen, niet erdoorheen (metgezelregels.js)
   const ox = c.x, oy = c.y;
   moveWithCollisions(c, dt, world);
   if (c.water) return;

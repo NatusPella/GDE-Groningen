@@ -4,6 +4,7 @@
 import { FX_INFO } from './fxbank.js';
 import { SFX_MAP } from './sfxmap.js';
 import { FILE_SURFACES } from './steps.js';
+import { FX_OPNAME_ALLEEN } from './samples.js';
 
 const w = (sub, extra = {}) => ({ kind: 'weapon', sub, ...extra });
 
@@ -76,7 +77,8 @@ export function sfxIdEvent(id) {
   const fam = id.slice(0, i), name = id.slice(i + 1);
   if (!name) return null;
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  if (fam === 'fx') return own(FX_INFO, name) || own(FX_INFO, name + '_0') ? { kind: 'fx', name } : null;
+  // fx: een naam van de fxbank, of een haak die alleen als opname bestaat (samples.js FX_OPNAME_ALLEEN, sfx/haken.js: wacht_klaar)
+  if (fam === 'fx') return own(FX_INFO, name) || own(FX_INFO, name + '_0') || own(FX_OPNAME_ALLEEN, name) ? { kind: 'fx', name } : null;
   if (fam === 'sfx') return own(SFX_MAP, name) ? { kind: 'fx', name } : null;
   if (fam === 'stap') return FILE_SURFACES.includes(name) ? { kind: 'sample', key: `stap_${name}_0`, surface: name } : null;
   if (fam === 'ev') {

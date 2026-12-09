@@ -299,11 +299,23 @@ function schoudertas(ctx, p) {
   const side = ctx.surface([hp.p[0], hp.p[1] + 0.02, hp.p[2]], [0, 0, -1], ['benen', 'romp']);
   box(B, [hp.p[0] + 0.02, hp.p[1] - 0.02, side[2] - 0.03], [0.13, 0.1, 0.03], AX3, color, hp.i);
   box(B, [hp.p[0] + 0.02, hp.p[1] + 0.05, side[2] - 0.03], [0.135, 0.045, 0.034], AX3, color, hp.i);
-  const n = 12;   // de band schuin over de borst, van de rechterschouder naar de linkerheup, in overlappende stukjes
+  // de band schuin over de borst, van de rechterschouder naar de linkerheup: één doorlopend lint langs het lijf (kwaliteitsronde 0.70,
+  // #1483). Eerst waren het twaalf rechte blokjes die als een trap over de borst liepen; nu volgt een strook van vierhoeken de schuine
+  // lijn, 2,8 cm breed, met de diepte van de borst iets gladgestreken (de hoogste vertex per punt springt anders heen en weer).
+  const n = 10, STRAP = 0x3a3a40, half = 0.014, pts = [];
   for (let i = 0; i < n; i++) {
-    const u = i / (n - 1), y = ch.p[1] + 0.2 - u * 0.4, z = 0.09 - u * 0.2, fx = ctx.surface([ch.p[0] - 0.2, y, z], [1, 0, 0], ['romp'])[0];
-    box(B, [fx + 0.005, y, z], [0.005, 0.026, 0.014], AX3, 0x3a3a40, ch.i);
+    const u = i / (n - 1), y = ch.p[1] + 0.2 - u * 0.4, z = 0.09 - u * 0.2;
+    pts.push([ctx.surface([ch.p[0] - 0.2, y, z], [1, 0, 0], ['romp'])[0], y, z]);
   }
+  const xs = pts.map((q, i) => Math.max(q[0], ((pts[i - 1] || q)[0] + q[0] + (pts[i + 1] || q)[0]) / 3) + 0.006);
+  const dir = norm([0, pts[n - 1][1] - pts[0][1], pts[n - 1][2] - pts[0][2]]), across = norm(cross([1, 0, 0], dir));
+  const L = [], R = [];
+  for (let i = 0; i < n; i++) {
+    const c = [xs[i], pts[i][1], pts[i][2]];
+    L.push(B.v(add(c, mul(across, half)), STRAP, ch.i));
+    R.push(B.v(sub(c, mul(across, half)), STRAP, ch.i));
+  }
+  for (let i = 0; i < n - 1; i++) B.quadDir(L[i], R[i], R[i + 1], L[i + 1], [1, 0, 0]);
   return B;
 }
 

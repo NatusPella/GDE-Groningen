@@ -1,3 +1,4 @@
+import { WOONWARENHUIS, isWoonwarenhuis, hernoemWoonwarenhuis } from './woonwarenhuis.js';
 import { polygonBounds, closestPointOnSegment, pointInPolygon, isInWater } from './util.js';
 import { waterPolyAt, waterPolyIn } from './waterlevels.js';
 import { inPassage, clipWaysInBuildings } from './passages.js';
@@ -286,6 +287,7 @@ export class GameMap {
     const sparse = p.sparse instanceof Set ? p.sparse : new Set(p.sparse || []);
     const layer = (kind, list) => (sparse.has(kind) ? [] : list);
     m.meta = p.meta;
+    hernoemWoonwarenhuis(m.meta);   // een wereld van voor #1483 noemt het woonwarenhuis nog bij de oude naam
     m.roads = layer('roads', p.roads);
     m.canopies = p.canopies || [];
     m.buildings = layer('buildings', p.buildings);
@@ -928,10 +930,10 @@ export function applyMapExtras(data, ex) {
   }
   data.meta.fuel = ex.fuel || [];
   data.meta.padel = ex.padel || [];
-  const eikea = data.buildings.find((b) => b.landmark === 'EIKEA');
-  if (eikea && !(data.meta.landmarks || []).some((l) => l.name === 'EIKEA')) {
+  const eikea = data.buildings.find((b) => isWoonwarenhuis(b.landmark));
+  if (eikea && !(data.meta.landmarks || []).some((l) => l.name === WOONWARENHUIS)) {
     const n = eikea.pts.length;
-    data.meta.landmarks.push({ name: 'EIKEA', x: eikea.pts.reduce((a, q) => a + q[0], 0) / n, y: eikea.pts.reduce((a, q) => a + q[1], 0) / n, kind: 'store', buildingMatched: true });
+    data.meta.landmarks.push({ name: WOONWARENHUIS, x: eikea.pts.reduce((a, q) => a + q[0], 0) / n, y: eikea.pts.reduce((a, q) => a + q[1], 0) / n, kind: 'store', buildingMatched: true });
   }
 }
 

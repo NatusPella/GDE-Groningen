@@ -27,8 +27,8 @@ import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
-import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites } from './pedroutes.js';
-import { NIGHTLIFE_SPOTS, readClock, nightlifeScale } from './dailyrhythm.js';
+import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots } from './pedroutes.js';
+import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
 import { carStartle, STARTLE, STARTLE_LINES } from './trafficreact.js';
 import { reportCrime } from './crime.js';
 import { npcBudget, bystanderReaction } from './wantedlevels.js';
@@ -621,7 +621,7 @@ export function blastPeople(world, x, y, scale = 1, byPlayer = true) {
   return hurt;
 }
 
-const SOAK_LINES = ['Hé! Kletsnat!', 'Mien jas!', 'Bist mal?', 'Hou op, joh!', 'Het regent al genoeg in Grunn!', 'Nait spuiten!'];
+const SOAK_LINES = ['Hé! Kletsnat!', 'Mijn jas!', 'Ben je gek?', 'Hou op, joh!', 'Het regent al genoeg in Grunn!', 'Niet spuiten!'];
 const COP_SOAK_LINES = ['Dat is belediging van een ambtenaar!', 'Hé! Wapen neer!', 'Dat gaat je geld kosten!'];
 
 // Hit by the water pistol: no damage, but a shriek and a run for it; a cop
@@ -1015,6 +1015,35 @@ function spawnNightGroup(world) {
   return 0;
 }
 
+// Staande groepjes overdag (dailyrhythm.js dayGroupShare, kwaliteitsronde 0.70 #1314): 2 tot 4 mensen bij een plein, het station,
+// een school of een park die praten en drinken (scene3d.js walkingUpper 'groep'), 1 tot 3 minuten; daarna lopen ze weer gewoon verder.
+// Ze tellen mee in het gewone aantal wandelaars (geen extra mensen, dus geen extra kosten per beeld). Samen spelen: van de wereld,
+// een gast ziet ze via de snapshot zoals elke voetganger.
+function spawnDayGroup(world) {
+  const { map } = world;
+  const player = hoofdspeler(world);
+  const spots = dayGroupSpots(map).filter((s) => { const d = dist(s.x, s.y, player.x, player.y); return d > 25 && d < 110; });
+  if (!spots.length) return 0;
+  const h = pick(spots);
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 14;
+    const cx = h.x + Math.cos(a) * r, cy = h.y + Math.sin(a) * r;
+    if (isInsideBuilding(map, cx, cy) || isInWater(map, cx, cy) || isOnRoad(map, cx, cy, 0.5)) continue;
+    if (!isSpawnHidden(world, cx, cy)) continue;
+    const n = 2 + Math.floor(Math.random() * 3);
+    const until = world.time + 60 + Math.random() * 120;
+    for (let k = 0; k < n; k++) {
+      const ang = (k / n) * Math.PI * 2;
+      const ped = new Pedestrian(cx + Math.cos(ang) * 0.8, cy + Math.sin(ang) * 0.8, ang + Math.PI);
+      ped.anchor = { x: cx, y: cy, r: 2 };
+      ped.dayGroup = until;
+      world.pedestrians.push(ped);
+    }
+    return n;
+  }
+  return 0;
+}
+
 // Bij een lopend evenement (#203, world.eventsNow uit evenementenlive.js) komen er
 // groepjes voetgangers bij, tot de menigtedichtheid van dat evenement.
 function spawnEventGroup(world, inEvent) {
@@ -1053,12 +1082,14 @@ function managePopulation(world, focus = null, n = 1) {
   const night = dayState(world).isNight;
   const inCentre = dist(player.x, player.y, CITY_CENTRE.x, CITY_CENTRE.y) < CITY_CENTRE.r;
   const hot = night && hotspotNear(player.x, player.y);
-  let walkers = 0, nightlife = 0;
+  let walkers = 0, nightlife = 0, dayGroup = 0;
   for (const p of world.pedestrians) {
+    if (p.dayGroup && (world.time > p.dayGroup || night)) { p.dayGroup = 0; p.anchor = null; }   // het groepje gaat uiteen
     if (p.isCop || p.scene || p.state === 'dead') continue;
     if (dist(p.x, p.y, player.x, player.y) > 150) continue;
     if (p.nightlife) nightlife++;
     else walkers++;
+    if (p.dayGroup) dayGroup++;
   }
   // simlagen (issue #18): doel per streek en tijd van de dag uit simlagen.js
   const desired = Math.round(aandeel(n) * scaledTarget(FLAGS.simlagen ? voetgangerOpties(wijkProfileAt(world.map, player.x, player.y).key, hourOf(world), world.weather && world.weather.wet).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
@@ -1068,7 +1099,7 @@ function managePopulation(world, focus = null, n = 1) {
     let excess = walkers - desired;
     for (let i = world.pedestrians.length - 1; i >= 0 && excess > 0; i--) {
       const p = world.pedestrians[i];
-      if (p.isCop || p.scene || p.nightlife || p.leader || p.carry || p.ontgroening || p.party || p.state !== 'wander') continue; // (the ones with a part keep it)
+      if (p.isCop || p.scene || p.nightlife || p.dayGroup || p.leader || p.carry || p.ontgroening || p.party || p.state !== 'wander') continue; // (the ones with a part keep it)
       if (dist(p.x, p.y, player.x, player.y) < 55 || (lokaal && dist(p.x, p.y, player.x, player.y) > 150) || !isSpawnHidden(world, p.x, p.y)) continue;
       if (FLAGS.simlagen) verlatenPool.afleggen(p.x, p.y);
       world.pedestrians.splice(i, 1);
@@ -1090,6 +1121,8 @@ function managePopulation(world, focus = null, n = 1) {
   if (focus) return; // de rest (nachtleven, evenementen, het verhaal) blijft rond de gastheer
   // uitgaanspubliek: donderdag tot en met zaterdag vol, de rest van de week minder (dailyrhythm.js nightlifeScale)
   if (hot && nightlife < Math.round(NIGHTLIFE_EXTRA * Math.max(0.3, nightlifeScale(rclock.hour, rclock.weekday)))) spawnNightGroup(world);
+  // staande groepjes overdag, een deel van de wandelaars (dailyrhythm.js dayGroupShare)
+  if (!night && dayGroup + 2 <= Math.round(desired * dayGroupShare(rclock.hour, rclock.weekday, rclock.wet))) spawnDayGroup(world);
   if (world.eventsNow && world.eventsNow.length) {
     let inEvent = 0;
     for (const p of world.pedestrians) if (p.eventCrowd && p.state !== 'dead') inEvent++;

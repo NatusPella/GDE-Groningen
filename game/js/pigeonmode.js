@@ -41,10 +41,10 @@ const MILESTONES = [
   [1000, 'KIEKDOAR: "Het was één duif", zegt getuige. "Eén. Duif."'],
   [2000, 'KIEKDOAR: Martinitoren krijgt poetsploeg, duif blijft voortvluchtig'],
 ];
-const PED_LINES = ['Bah! Een duif!', 'Hé! Mien jas!', 'Kreng van n duuf!', 'Nee hè, net wassen!', 'Dat brengt geluk, zeggen ze…', 'Wie gooit dat?! O. Een duif.'];
-const COP_LINES = ['Hé! Belediging van n ambtenaar!', 'Aanhouden, die duif!', 'Mien pet! Mien nieuwe pet!'];
-const FOOD_LINES = ['Hé! Mien patat!', 'Dat was mien kroket!', 'Rotbeest! Geef terug!'];
-const COO_LINES = ['Ach, wat n dikke duif.', 'Kiek, n duifke!', 'Hou die poten thuis, duif.'];
+const PED_LINES = ['Bah! Een duif!', 'Hé! Mijn jas!', 'Kreng van een duif!', 'Nee hè, net wassen!', 'Dat brengt geluk, zeggen ze…', 'Wie gooit dat?! O. Een duif.'];
+const COP_LINES = ['Hé! Belediging van een ambtenaar!', 'Aanhouden, die duif!', 'Mijn pet! Mijn nieuwe pet!'];
+const FOOD_LINES = ['Hé! Mijn patat!', 'Dat was mijn kroket!', 'Rotbeest! Geef terug!'];
+const COO_LINES = ['Ach, wat een dikke duif.', 'Kijk, een duifje!', 'Hou die poten thuis, duif.'];
 const ACH = {
   martini: 'Hoogste duif van Grunn!',
   forum: 'Uitzicht vanaf het Forum',
@@ -760,7 +760,7 @@ function achieve(id, line = '') {
 
 function checkPerch(floor) {
   if (floor.kind === 'loft') {
-    if (achieve('loft', 'Duivenmelker Harm: "Moi mien jong! Hier bist thuis. Kom mor weer as t regent."')) {
+    if (achieve('loft', 'Duivenmelker Harm: "Hoi jongen! Hier ben je thuis. Kom maar weer als het regent."')) {
       if (!store.home) { store.home = true; world.addMessage('Thuis gevonden! Via het pauzemenu (Spel) vlieg je hierheen terug.', 5); }
       sfx('coo', P.x, P.y, 0.8);
     }
@@ -827,7 +827,7 @@ function splash() {
   if (elapsed - P.splashAt > 0.6) {
     world.particles.push({ x: P.x, y: P.y, until: world.time + 1.1, kind: 'splash' });
     sfx('splash', P.x, P.y, 0.7);
-    if (elapsed - P.splashAt > 8) world.addMessage('Plons! Duiven kinnen nait zwemmen.', 2.5);
+    if (elapsed - P.splashAt > 8) world.addMessage('Plons! Duiven kunnen niet zwemmen.', 2.5);
     P.splashAt = elapsed;
   }
   P.z = WATER_Y + 0.05;
@@ -841,7 +841,7 @@ function bonk() {
   P.yaw = normalizeAngle(P.yaw + Math.PI * (Math.random() < 0.5 ? 0.8 : -0.8));
   P.flapBoost = Math.max(P.flapBoost, 2);
   if (elapsed - P.bonkAt > 0.4) sfx('bonk', P.x, P.y, 0.5);
-  if (elapsed - P.bonkAt > 6) world.addMessage(pick(['Au! Mien snavel!', 'Boink.', 'Die muur stond der gisteren nog nait.']), 2);
+  if (elapsed - P.bonkAt > 6) world.addMessage(pick(['Au! Mijn snavel!', 'Boink.', 'Die muur stond er gisteren nog niet.']), 2);
   P.bonkAt = elapsed;
 }
 
@@ -973,7 +973,7 @@ function updateGround(dt) {
     const f = surfaceAt(P.x, P.y);
     if (f.kind === 'vehicle' && f.h > P.z + 0.5) {
       takeOff();
-      world.addMessage(pick(['Kiek uut, joh!', 'Bijna platgereden!', 'Roekoe?! KIJK WAAR JE RIJDT!']), 2);
+      world.addMessage(pick(['Kijk uit, joh!', 'Bijna platgereden!', 'Roekoe?! KIJK WAAR JE RIJDT!']), 2);
       return;
     }
     if (f.h < P.z - 0.7) { takeOff(); P.speed = 4; P.pitch = -0.3; return; }
@@ -1095,7 +1095,7 @@ function updateDrops(dt) {
             const c = Math.cos(v.angle), s = Math.sin(v.angle);
             const lx = (d.x - v.x) * c + (d.y - v.y) * s;
             addScore(25, v.isBus ? 'Bus!' : v.isBoat ? 'Bootje' : lx > v.model.len * 0.12 ? 'Voorruit!' : 'Autodak');
-            if (!v.isBoat) sfx('shout', v.x, v.y, 0.6, { text: 'Hé! Mien auto!' });
+            if (!v.isBoat) sfx('shout', v.x, v.y, 0.6, { text: 'Hé! Mijn auto!' });
           } else if (f.kind === 'building' && f.b && f.b.landmark && elapsed > (landmarkHitAt.get(f.b) || 0)) {
             landmarkHitAt.set(f.b, elapsed + 20);
             addScore(40, 'Monument bekakt!');
@@ -1165,7 +1165,7 @@ function spawnFood() {
 function peck() {
   P.peckT = 0.35;
   if (P.carry) {
-    if (gull && gull.state === 'chase') { world.addMessage('Nait nou, die meeuw kiekt mit!', 2); return; }
+    if (gull && gull.state === 'chase') { world.addMessage('Niet nu, die meeuw kijkt mee!', 2); return; }
     eatCarry();
     return;
   }
@@ -1626,7 +1626,7 @@ export function updatePigeonMode(dt, w) {
   placePigeonMesh(dt);
   if (!store.home && elapsed > 120 && hintAt === 0) {
     hintAt = elapsed;
-    world.addMessage('Gerucht: ergens in n tuin woont n duivenmelker…', 4);
+    world.addMessage('Gerucht: ergens in een tuin woont een duivenmelker…', 4);
   }
 
   pl.x = lastSet.x = P.x;
@@ -1680,7 +1680,7 @@ function beginFlight(w) {
   hud.root.hidden = false;
   hud.hintKey = '';
   // in a mission the stage's own card explains the flight (and X would end it)
-  if (!inMission(w)) w.addMessage(pick(['Moi duuf! Grunn is van joe.', 'Roekoe! De wijk ligt aan je pootjes.', 'Vleugels uit, poep klaar.']) + ' {X} om weer mens te worden.', 4);
+  if (!inMission(w)) w.addMessage(pick(['Hoi duif! Grunn is van jou.', 'Roekoe! De wijk ligt aan je pootjes.', 'Vleugels uit, poep klaar.']) + ' {X} om weer mens te worden.', 4);
 }
 
 const inMission = (w) => !!(w.mission && w.mission.phase === 'active');

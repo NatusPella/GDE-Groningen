@@ -280,7 +280,7 @@ function collect(w) {
   for (const f of furn) {
     out.push({ key: 'f:' + f.id, cat: 'thuis', viewer: meubelSpec(f.id), icon: 'thuis', title: f.label,
       sub: f.ready ? 'Staat thuis' : f.pending ? 'Wordt bezorgd' : 'Moet nog in elkaar',
-      desc: f.perk, how: `EIKEA, ${euro(f.price)}`, rows: f.stat ? [[f.stat[0], f.stat[1]]] : [],
+      desc: f.perk, how: `Bouwpakhuis, ${euro(f.price)}`, rows: f.stat ? [[f.stat[0], f.stat[1]]] : [],
       act: getHomeForRender().length ? { label: 'Route naar huis', run: () => homeRoute(f.short || f.label) } : null });
   }
 

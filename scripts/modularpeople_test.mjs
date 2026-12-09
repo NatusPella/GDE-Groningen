@@ -302,6 +302,25 @@ for (const female of [false, true]) {
   ok(jelle && jelle.userData.qLook.parts.romp === 'Suit_Body' && jelle.userData.qLook.shirt === C.JELLE_LOOK.shirt && jelle.userData.qLook.hair === C.JELLE_LOOK.hair && jelle.scale.y > M.modularLook(1, { female: false }).scale * 0.99, 'Jelle: blauw colbert, blond, lang');
   const durk = M.buildModularFromAppearance(C.DURK_LOOK);
   ok(durk && durk.userData.qLook.cap === 'beanie', 'Durk: muts');
+  // #1461: onder een pet of muts steekt niets door de stof (eerst ruitjes van de schedel aan de achterkant en een kale band onder de rand)
+  for (const [naam, m] of [['Tammo', tammo], ['Durk', durk], ['pet', M.buildModularPerson(21, { look: { ...M.modularLook(21, { female: false }), cap: 'cap', capColor: 0x334455 } })],
+    ['platte pet', M.buildModularPerson(22, { look: { ...M.modularLook(22, { female: true }), cap: 'flatcap', capColor: 0x554433 } })]]) {
+    const L = m.userData.qLook, face = m.userData.qRig.man.parts.find((q) => q.id === L.parts.hoofd).face, f = M.capFrame(face, L.cap);
+    const pos = m.userData.body.geometry.attributes.position, col = m.userData.body.geometry.attributes.color;
+    let out = 0, under = 0, worst = 0;
+    const capLin = new THREE.Color(L.capColor);   // dezelfde kleurruimte als colorFor (linear)
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - f.cx, dy = pos.getY(i) - f.cy, dz = pos.getZ(i) - f.zc;
+      if (dx > 0.5 * f.rx) continue;   // de voorkant (gezicht, wenkbrauwen, klep) telt hier niet
+      if (dy < M.capRimDy(f, dx, dz) + 0.002 || Math.hypot(dx / f.rx, dz / f.rz) > 1.1) continue;
+      if (Math.abs(col.getX(i) - capLin.r) < 1e-3 && Math.abs(col.getY(i) - capLin.g) < 1e-3 && Math.abs(col.getZ(i) - capLin.b) < 1e-3) continue;   // de pet zelf
+      const r = M.capDomeR(f, dx, dy, dz);
+      if (r <= M.CAP_INNER + 0.002) under++;
+      else { out++; worst = Math.max(worst, r); }
+    }
+    ok(out === 0, `${naam} (${L.cap}): geen hoofdhuid of haar buiten de koepel boven de rand (${out} punten, ergste ${worst.toFixed(3)})`);
+    ok(under > 20, `${naam}: het hoofd zit onder de koepel (${under} punten binnen)`);
+  }
   let tris0 = 0; tammo.userData.body.geometry.index && (tris0 = tammo.userData.body.geometry.index.count / 3);
   const plain = M.buildModularPerson(11, { look: { ...tammo.userData.qLook, cap: null } });
   ok(tris0 > plain.userData.body.geometry.index.count / 3, 'de pet zit in dezelfde mesh (geen extra draw call)');

@@ -177,8 +177,8 @@ export const BANTER = [
     ['A', 'Het stadion. De trots van het noorden.', 'proud'],
     ['T', 'Jij bent er nooit geweest.', 'teasing'],
     ['A', 'Vroeger hoorde ik het thuis als ze scoorden. De hele wijk trilde.', 'excited']] },
-  { id: 'pl-eikea', trigger: 'place:EIKEA', lines: [
-    ['T', 'EIKEA. Vier uur lopen tussen de bankstellen.', 'weary'],
+  { id: 'pl-eikea', trigger: 'place:Bouwpakhuis', lines: [
+    ['T', 'Bouwpakhuis. Vier uur lopen tussen de bankstellen.', 'weary'],
     ['A', 'En dan buitenkomen met alleen waxinelichtjes.', 'laughing'],
     ['T', 'Honderd. Voor als het ooit donker wordt.', 'deadpan']] },
 

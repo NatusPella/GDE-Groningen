@@ -181,7 +181,7 @@ export function deliverFurniture(w) {
   const next = [];
   if (state.owned.has('kast') && !state.built.has('kast')) next.push('De Buukenkaas staat nog in de doos: loop erheen en druk E.');
   if (momentDue()) next.push('Ga even zitten op de Zitmoi ({E}).');
-  const head = selfCarried ? `Naar boven gesjouwd: ${list}.` : `EIKEA heeft bezorgd: ${list}. Tussen 8 en 18 uur, dus om 17:59.`;
+  const head = selfCarried ? `Naar boven gesjouwd: ${list}.` : `Bouwpakhuis heeft bezorgd: ${list}. Tussen 8 en 18 uur, dus om 17:59.`;
   w.addMessage(`${head} ${next.join(' ')}`.trim(), 6, { kind: next.length ? 'missie' : 'tip' });
   checkComplete(w);
 }
@@ -570,7 +570,7 @@ function newsLines(w) {
   out.push(say(st.playerWrecks ? `Garages juichen: al ${st.playerWrecks} auto's afgeschreven in de stad.` : 'Opvallend: nog geen auto afgeschreven. Garages maken zich zorgen.'));
   if (eggs.length) out.push(say(found ? `Eierbaljager gesignaleerd: ${found} van de ${eggs.length} verstopte eierballen zijn al weg.` : `Ergens in Stad liggen ${eggs.length} eierballen verstopt. Niemand weet waar.`));
   if (st.copKills) out.push(say('De politie zoekt nog altijd getuigen. Bellen kan, maar niemand doet het.'));
-  out.push(say(`EIKEA meldt: ${state.owned.size} van de ${TOTAL} meubels bezorgd aan de Pleiadenlaan.`));
+  out.push(say(`Bouwpakhuis meldt: ${state.owned.size} van de ${TOTAL} meubels bezorgd aan de Pleiadenlaan.`));
   out.push(say('Het weer: kans op regen. In Grunn is dat geen voorspelling maar een belofte.'));
   out.push(say('Dat was het nieuws. Moi!'));
   return out;

@@ -20,7 +20,7 @@ export const SHOP_TYPES = {
   tuning: { color: '#8c3fa8', label: 'Tuning', chain: 'Knal & Kolder Tuning', tagline: 'Meer vermogen, meer herrie', group: 'shopsVoertuigen' },
   boot: { color: '#2a8fb0', label: 'Botenverhuur & werf', chain: 'Bootje Huren', tagline: 'De stad vanaf het water. Aan de steiger je boot tunen (R)', group: 'shopsVoertuigen' },
   spuit: { color: '#1e9e56', label: 'Spuiterij', chain: 'Spuit & Klaar', tagline: 'Nieuwe kleur, nieuwe kans', group: null },
-  eikea: { color: '#1d4fa3', label: 'Woonwarenhuis', chain: 'EIKEA', tagline: 'Zweeds? Nee, Gronings. Zelf in elkaar zetten', group: 'shops' },
+  eikea: { color: '#b5523b', label: 'Woonwarenhuis', chain: 'Bouwpakhuis', tagline: 'Alles plat verpakt. Zelf in elkaar zetten', group: 'shops' },
   heli: { color: '#b8322a', label: 'Helikopterdealer', chain: 'Rotor Roelf', tagline: 'Helikopters. Vliegbrevet? Daar doen we op Eelde niet moeilijk over', group: 'shopsVoertuigen' },
 };
 

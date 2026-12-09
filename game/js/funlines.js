@@ -83,7 +83,7 @@ export const RADIO_GRUNN = {
   weatherRain: ['Het weer: regen. Je bent in Grunn, wat had je dan gedacht.'],
   ads: [
     'Reclame. Garage Knalpot: wij repareren alles, behalve je rijstijl.',
-    'Reclame. EIKEA: zelf in elkaar zetten, zelf het schroefje zoeken.',
+    'Reclame. Bouwpakhuis: zelf in elkaar zetten, zelf het schroefje zoeken.',
     'Reclame. Pomp en Poets: tanken, wassen, en een praatje over het weer.',
     'Reclame. De eierbal: rond, heet en Gronings. Bij elke snackbar in Stad.',
   ],

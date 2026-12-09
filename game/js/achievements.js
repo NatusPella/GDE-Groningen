@@ -250,7 +250,7 @@ export const ACHIEVEMENTS = [
   { id: 'pimp_1', cat: 'sociaal', title: 'Opgepimpt', desc: 'Laat je eerste wijziging installeren in een pimp-werkplaats', stat: 'tuneInstalls', goal: 1 },
   { id: 'garagebaas', cat: 'sociaal', title: 'Garagebaas', desc: 'Laat 10 keer iets installeren in een pimp-werkplaats', stat: 'tuneInstalls', goal: 10 },
   { id: 'hele_show', cat: 'sociaal', title: 'Hele show', desc: 'Pimp een voertuig met minstens 12 onderdelen tegelijk', stat: 'tuneFullBuild', goal: 1 },
-  { id: 'ingericht', cat: 'sociaal', title: 'Helemaal ingericht', desc: 'Zet alle EIKEA-meubels in jullie flat' },
+  { id: 'ingericht', cat: 'sociaal', title: 'Helemaal ingericht', desc: 'Zet alle Bouwpakhuis-meubels in jullie flat' },
   { id: 'schroefje', cat: 'sociaal', title: 'Eén schroefje te weinig', desc: 'Zet de Buukenkaas zelf in elkaar', hidden: true },
   { id: 'spaarkaart', cat: 'sociaal', title: 'Stempeltje erbij', desc: 'Lever een volle spaarkaart in bij Rook & Geluk', stat: 'stampCards', goal: 1 },
   { id: 'uitgaven', cat: 'sociaal', title: 'Geld moet rollen', desc: 'Geef in winkels in totaal €2.500 uit', stat: 'spent', goal: 2500, unit: '€' },

@@ -8,6 +8,8 @@ import { cutMusicActive, cutMusicGain } from '../sfx/cutmusic.js';
 import { musicDuckGain, musicDuckStep } from '../sfx/mixplan.js';
 import { createScenarioDirector, activityMusicKey, createLoopScan } from '../scenariomusic.js';
 import { FOOTBALL_TRACKS, footballMusicVolume, footballDucking } from '../footballmusic.js';
+import { scenarioTrim } from '../radiolevel.js';
+import { SCENARIO_LEVELS } from '../scenariolevels.js';
 
 // Instrumental loops that replace G-Music while something big happens
 // (scenariomusic.js decides which); not part of the radio rotation.
@@ -27,6 +29,7 @@ const SCENARIO_TRACKS = {
   thuis: './audio/scenario/thuis_loop.mp3',
   menu: './audio/scenario/menu_loop.mp3',
   pvp: './audio/scenario/pvp_arena_loop.mp3',
+  thema: './audio/theme/moi_grunn_thema.mp3', // het titelthema onder de aftiteling (muzieklijst C38 en C40)
   ...Object.fromEntries(Object.entries(FOOTBALL_TRACKS).map(([k, t]) => [k, `./audio/voetbal/${t.file}`])), // de voetbalmuziek (footballmusic.js): alleen geladen als de fase er om vraagt en het bestand bestaat
   ...sfeerTracks(), // de missiesferen waarvan de eigenaar het bestand leverde (missiesfeer.js); de rest valt terug op 'missie'
 };
@@ -158,7 +161,8 @@ function startScenarioTrack(key) {
   const fade = ctx.createGain();
   const t = ctx.currentTime;
   fade.gain.setValueAtTime(0, t);
-  fade.gain.linearRampToValueAtTime(key === 'menu' ? MENU_FADE_LEVEL : 1, t + SCENARIO_FADE_IN); // the menu loop sits lower
+  // the menu loop sits lower; every other loop at the record level with 1 dB headroom (radiolevel.js scenarioTrim, #1483)
+  fade.gain.linearRampToValueAtTime(key === 'menu' ? MENU_FADE_LEVEL : scenarioTrim(SCENARIO_TRACKS[key], SCENARIO_LEVELS), t + SCENARIO_FADE_IN);
   src.connect(fade).connect(scenarioVol);
   src.start(t);
   scenarioNow = { key, src, fade };
