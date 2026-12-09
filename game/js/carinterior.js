@@ -278,7 +278,9 @@ export function updateCarInterior(mesh, v, show) {
 
 // (mensen 23-11, besluit coördinator) De binnencamera kijkt per klasse iets omlaag (rad, - = omlaag), zodat het stuur, dat nu
 // waar een bestuurder het echt vasthoudt staat (cabin3d.js WHEEL_REACH), onderin beeld valt en niet onder de rand.
-export const INTERIOR_PITCH = { auto: -0.13, taxi: -0.13, politie: -0.13, sport: -0.15, bestel: -0.16, ambulance: -0.16, vrachtwagen: -0.15, bus: -0.14, trekker: -0.15 };
+// S11b (#1478): bij -0,13 viel alleen de bovenrand van het stuur in beeld (gemeten in het spel: oog 1,16 m, stuurtop 0,88 m, 0,4 m voor
+// het oog); -0,2 laat de bovenste helft van de ring zien en houdt de weg ruim in beeld.
+export const INTERIOR_PITCH = { auto: -0.2, taxi: -0.2, politie: -0.2, sport: -0.15, bestel: -0.16, ambulance: -0.16, vrachtwagen: -0.15, bus: -0.14, trekker: -0.15 };
 export function interiorCamPitch(v) {
   if (!v || !v.model) return 0;
   return INTERIOR_PITCH[interiorKlasse(v)] ?? 0;
