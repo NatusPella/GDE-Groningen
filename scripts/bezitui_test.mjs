@@ -195,6 +195,7 @@ t('ketens: schakels met balk, eigen en niet eigen, zwakste schakel, koppelkiezer
 t('prijzen: een tabel per streek met de beste bovenaan en een productkiezer', () => {
   const board = { product: 'graan', best: { region: 'hogeland' }, auction: { text: 'Veilingdag: graan brengt vandaag 25% meer op.' }, rows: [{ region: 'hogeland', factor: 1.2, price: 0.18, trend: 'op' }, { region: 'oldambt', factor: 0.9, price: 0.13, trend: 'neer' }] };
   const h = U.marketHtml(board, ['graan', 'melk']);
+  assert.match(h, /€0,18 per kg/); assert.ok(!/€0 per kg/.test(h), 'een kiloprijs rondt niet af op hele euro');   // kw-bijsystemen 09-12: stond als €0
   assert.match(h, /Prijzen vandaag per streek/); assert.match(h, /data-best="1"/); assert.match(h, /Hogeland/); assert.match(h, /data-bz-cycle="product"[^>]*data-cur="graan"/); assert.match(h, /Product: graan/i); assert.ok(!/<select data-bz-product/.test(h)); assert.match(h, /Veilingdag/); assert.match(h, /3% per 1\.000 kg/);
   assert.equal(U.marketHtml(null), '');
 });
