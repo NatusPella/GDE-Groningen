@@ -556,6 +556,7 @@ body:not(.cine-hide-hud) #cine.active.has-sub .cine-skip { bottom: calc(14px * v
 }
 #hud .hud-vehname.on { opacity: 1; transform: none; }
 #hud:has(.sc-phone.show) .hud-vehname.on { opacity: 0; } /* UX 01-12: de naam van het voertuig lag over de berichtkaart (telefoon) rechts: het bericht wint, de naam is maar een moment */
+#hud:has(.stunt-hud:not([hidden])) .hud-vehname.on { opacity: 0; } /* kwaliteitsronde 09-12: op 1600x900 viel de naamkaart half onder het stuntbord (Stuntavond, zone C): het bord wint */
 #hud .hud-vehname .vn-text { min-width: 0; }
 #hud .hud-vehname small { display: block; font-size: 16px; letter-spacing: 5px; color: var(--ds-c-licht-groen); text-transform: uppercase; }
 #hud .hud-vehname small:empty { display: none; }
