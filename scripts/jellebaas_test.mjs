@@ -24,6 +24,11 @@ t('satire, geen leed: geen geweld, geen echte merken, geen winter', () => {
   assert.ok(!/(slaan|sla |schiet|bloed|doodslag|dood |mes\b|wapen|geweld|sneeuw|winter|(^|[^a-z])ijs([^a-z]|$))/i.test(alles));
   assert.ok(!/de Grunn/.test(alles));
 });
+t('speltekst: geen code-namen (actKey) en Mem is Jelles oma, geen moeder (besluit eigenaar 21-11)', () => {
+  const alles = JSON.stringify(BOSS);
+  assert.ok(!/\b[a-z]+[A-Z][a-zA-Z]*\b/.test(alles), 'een camelCase-woord in speltekst');
+  assert.ok(!/moeder/i.test(alles));
+});
 t('onbekende of ontbrekende akte: geen handlanger-regel, wel een veilige offerte', () => {
   for (const p of [undefined, null, '', 'x']) { assert.equal(henchmanLine(p, 'storing'), ''); assert.equal(trickText(p, 'storing', 'abc'), 'abc'); assert.ok(jelleOffer(p)); }
 });
