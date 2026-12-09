@@ -125,7 +125,7 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Knal & Kolder Tuning | tuningwinkel | `game/js/shopdata.js` | niets | ok |
 | Bootje Huren | botenverhuur | `game/js/shopdata.js` | niets | ok |
 | Spuit & Klaar | spuiterij | `game/js/shopdata.js` | niets | ok |
-| EIKEA | woonwarenhuis ("Zweeds? Nee, Gronings") | `game/js/shopdata.js` | IKEA (één letter erbij, bewuste woordgrap) | let op |
+| Bouwpakhuis | woonwarenhuis (was EIKEA, hernoemd in de kwaliteitsronde 0.70, #1483) | `game/js/shopdata.js` | niets | ok |
 | Rotor Roelf | helikopterdealer | `game/js/shops.js` | niets | ok |
 | Poen Express | waardetransport (kluiswagen) | `game/js/cashvan.js` | niets | ok |
 | Eigen Maaksel | automerk van de gebouwde Knutselwagen | `game/js/vehiclenames.js` | niets | ok |
@@ -154,7 +154,7 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Radio Proat | radio | `game/js/radio.js` | niets | ok |
 | G-Music | muziekzender | `game/js/radio.js` | generieke naam; registercheck in MERKENCHECK.md | ok |
 | Pompeblêd | blad | `game/js/missionstory.js` | Fries woord voor waterleliebladeren | ok |
-| Lichtje Tjoek | lamp bij EIKEA | `game/js/furniture.js` | niets | ok |
+| Lichtje Tjoek | lamp bij het Bouwpakhuis | `game/js/furniture.js` | niets | ok |
 | Noorderzon | festival en jas (Tessa, kalender, uitrusting) | `game/js/calendar.js` | het echte festival in Groningen | besluit |
 | Kiezelweek | verzonnen introductieweek in de kalender (verving de echte KEI-week, #489) | `game/js/calendar.js` | de echte introductieweek | ok |
 | Gerrit Krolbrug | brug | `game/js/flavour.js` | echte brug (plaats), vernoemd naar een persoon; staat op de allowlist | besluit |
