@@ -120,5 +120,36 @@ t('de kaart gebruikt dezelfde regels via getTodoItems', () => {
   assert.match(mv, /getTodoItems\(state\.world\)/, 'de kaart leest diezelfde lijst');
 });
 
+// #1471: het echte pad. Op de streekdag in de streek zijn markeert het streekevenement als gezien (explorationlive.markStreekdag),
+// loadSeen laat dat id door, en het paspoort telt het. Een gemiste dag telt niet meer mee, zodat een dorp af te maken blijft.
+{
+  const mem = new Map();
+  const opslag = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const { markStreekdag } = await import('../game/js/explorationlive.js');
+  const { loadSeen } = await import('../game/js/evenementen.js');
+  const { day } = await import('../game/js/calendar.js');
+  const { wgsToWorld } = await import('../game/js/rdnew.js');
+  const dorp = P.dorpen().find((d) => P.evenementVoor(d) && P.evenementVoor(d).soort === 'streek');
+  const ev = P.evenementVoor(dorp);
+  t('#1471: op de streekdag in de streek: gezien, en het paspoort telt het', () => {
+    assert.ok(dorp, 'een dorp met een streekevenement');
+    const s = STREKEN.find((x) => x.id === P.DORP_STREEK[dorp]);
+    const [x, y] = wgsToWorld(s.at[0], s.at[1]);
+    assert.equal(markStreekdag({ calendar: { day: ev.dag - 1 } }, { x, y }, opslag), null, 'de dag ervoor nog niet');
+    assert.equal(markStreekdag({ calendar: { day: ev.dag } }, { x, y }, opslag), ev.id);
+    const gezien = loadSeen(opslag);
+    assert.ok(gezien.includes(ev.id), 'loadSeen laat een streekevenement door');
+    assert.equal(P.dorpStand(dorp, { gezien, dag: ev.dag }).evenement.klaar, true);
+  });
+  t('#1471: een gemiste streekdag telt niet meer mee; een dorp blijft af te maken', () => {
+    const voor = P.dorpStand(dorp, { gezien: [], dag: ev.dag });
+    const na = P.dorpStand(dorp, { gezien: [], dag: ev.dag + 1 });
+    assert.equal(voor.totaal, na.totaal + 1);
+    assert.ok(na.evenement.gemist && /gemist/.test(na.evenement.tekst));
+    assert.equal(P.dorpStand(dorp, { gezien: [ev.id], dag: 40 }).evenement.klaar, true, 'gezien blijft gezien');
+    assert.ok(day(8, 22) > 0);
+  });
+}
+
 console.log(bad ? `ommelandpaspoort_test: ${n - bad}/${n} ok` : `ommelandpaspoort_test: ${n}/${n} ok`);
 process.exitCode = bad ? 1 : 0;
