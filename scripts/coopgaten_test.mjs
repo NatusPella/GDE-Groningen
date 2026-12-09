@@ -12,6 +12,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
+import { begin as meedoenBegin } from '../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
+// gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import { PING_TOETSEN, PING_TEKST, pingRegel } from '../game/js/coopping.js';
 import { PING_MAX, PING_COOLDOWN } from '../game/js/partnerhud.js';
 
@@ -49,10 +53,10 @@ t('#365: elke plek waar de gastheer geld verdient deelt het met de gasten (haken
 
 t('#365, #452: het volle bedrag per meespelende gast; een bedrag van 1 geeft niets; het maximum geldt per uitbetaling', () => {
   const s = avond(3); s.step(3);
-  assert.equal(N.deelMetGasten(s.hw, 5), 3, 'drie gasten betaald'); s.step(1);
+  opdracht(s.hw); assert.equal(N.deelMetGasten(s.hw, 5), 3, 'drie gasten betaald'); s.step(1);
   assert.deepEqual(s.gs.map((g) => g.gw.money), [5, 5, 5], 'elke gast het volle bedrag');
   assert.equal(N.deelMetGasten(s.hw, 0), 0); assert.equal(N.deelMetGasten(s.hw, -50), 0); assert.equal(N.deelMetGasten(s.hw, NaN), 0);
-  N.deelMetGasten(s.hw, 5e6); s.step(1);
+  opdracht(s.hw); N.deelMetGasten(s.hw, 5e6); s.step(1);
   assert.deepEqual(s.gs.map((g) => g.gw.money), [5 + N.MAX_REWARD, 5 + N.MAX_REWARD, 5 + N.MAX_REWARD], 'niet meer dan het maximum per keer');
   assert.deepEqual(s.gs.map((g) => g.gw.coopVerdiend), [5 + N.MAX_REWARD, 5 + N.MAX_REWARD, 5 + N.MAX_REWARD], 'bijgehouden voor de eigen save');
   assert.equal(aantal(s.gs[0].gw, /^Beloning: €5$/), 1, 'de gast leest wat hij kreeg');
@@ -60,13 +64,13 @@ t('#365, #452: het volle bedrag per meespelende gast; een bedrag van 1 geeft nie
 
 t('#365: wie later aansluit krijgt het eerdere geld niet; wie vertrekt krijgt niets meer; zonder sessie is er geen haak', () => {
   const s = avond(2); s.step(3);
-  s.hw.coopDeel(400); s.step(1);
+  opdracht(s.hw); s.hw.coopDeel(400); s.step(1);
   const laat = s.sluit(2, 'lotte'); s.step(3);
   assert.equal(laat.gw.money, 0, 'de late speler begint met zijn eigen geld');
-  s.hw.coopDeel(400); s.step(1);
+  opdracht(s.hw); s.hw.coopDeel(400); s.step(1);
   assert.deepEqual([...s.gs.map((g) => g.gw.money)], [800, 800, 400], 'het volle bedrag, elke keer 400');
   N.stopCoopNet(s.gs[1].gw); s.step(3);
-  s.hw.coopDeel(400); s.step(1);
+  opdracht(s.hw); s.hw.coopDeel(400); s.step(1);
   assert.equal(s.gs[1].gw.money, 800, 'wie vertrokken is houdt wat hij had');
   assert.equal(s.gs[0].gw.money, 1200);
   N.stopCoopNet(s.hw);
@@ -319,7 +323,7 @@ for (const spelers of [8, 16]) {
     assert.equal(new Set(s.hw.coopRoster.map((r) => r.naam)).size, spelers, 'ieder een eigen naam');
     assert.equal(new Set(s.hw.coopRoster.map((r) => r.kleur)).size, spelers, 'en een eigen kleur');
     // #365
-    assert.equal(N.deelMetGasten(s.hw, 1001), spelers - 1); s.step(1.5);
+    opdracht(s.hw); assert.equal(N.deelMetGasten(s.hw, 1001), spelers - 1); s.step(1.5);
     assert.ok(gw.every((w) => w.money === 1001 && w.coopVerdiend === 1001), 'elke gast het volle bedrag (#452)');
     // #371
     s.hw.coopUitslag(true, 'Het Loket', '', 1000); s.hw.coopUitslag(false, 'De Kluis', 'neergeslagen', 0); s.step(1.5);
@@ -355,7 +359,7 @@ t('een 17e speler wordt netjes geweigerd en de rest merkt niets', () => {
   assert.equal(s.hw.coopRoster.length, 16, 'de lijst blijft 16');
   assert.equal(extra.gw.coopNet, null, 'de 17e speelt weer in zijn eigen spel'); assert.ok(extra.gw.coopWeigering, 'met een reden: ' + extra.gw.coopWeigering);
   assert.ok(s.gs.slice(0, 15).every((g) => g.gw.coopNet && g.gw.coopNet.session.status === 'ok'));
-  s.hw.coopDeel(100); s.step(1);
+  opdracht(s.hw); s.hw.coopDeel(100); s.step(1);
   assert.ok(s.gs.slice(0, 15).every((g) => g.gw.money === 100) && extra.gw.money === 0, 'wie geweigerd is krijgt niets');
   assert.equal(N.setMaxPlayers(s.hw, 99), 16, 'het maximum is 16');
 });

@@ -10,6 +10,10 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
+import { begin as meedoenBegin } from '../../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
+// gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import { samenStatus } from '../../game/js/coopstatus.js';
 import { hoofdspeler } from '../../game/js/players.js';
 
@@ -64,7 +68,7 @@ await t('kaartping: een ping van gast 1 staat bij de host en bij gast 2', async 
 
 await t('beloning per speler: een opdracht betaalt elke gast het volle bedrag, één keer', async () => {
   const v1 = g1.coopVerdiend || 0, v2 = g2.coopVerdiend || 0;
-  const k = N.deelMetGasten(hw, 120);
+  opdracht(hw); const k = N.deelMetGasten(hw, 120);
   assert.equal(k, 2, 'twee gasten krijgen geld');
   await s.step(2, () => (g1.coopVerdiend || 0) >= v1 + 120 && (g2.coopVerdiend || 0) >= v2 + 120);
   assert.equal((g1.coopVerdiend || 0) - v1, 120, 'gast 1 krijgt het volle bedrag');

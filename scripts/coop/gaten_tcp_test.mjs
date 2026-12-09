@@ -9,6 +9,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as N from '../../game/js/coopnet.js';
+import { begin as meedoenBegin } from '../../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
+// gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import { listenForGuests } from '../../game/js/net/ipctransport.js';
 import { pingEvent } from '../../game/js/partnerhud.js';
 import { startMockGuest } from './mockclient.mjs';
@@ -47,7 +51,7 @@ try {
 
   await t('#365 beloning: elke gast leest zijn deel (de helft) in het echte bericht', async () => {
     const van = guests.map(evenAantal);
-    assert.equal(N.deelMetGasten(world, 1000), 3);
+    opdracht(world); assert.equal(N.deelMetGasten(world, 1000), 3);
     await until(() => guests.every((g, i) => gebeurt(g, 'beloning', van[i]).length === 1), 4000, 'beloning aangekomen');
     for (const [i, g] of guests.entries()) assert.equal(gebeurt(g, 'beloning', van[i])[0].geld, 1000);
   });
@@ -91,7 +95,7 @@ try {
     guests[2].cut();
     await until(() => world.coopRoster.find((r) => r.slot === 3).verbinding === 'lost', 20000, 'Lotte als weg gemeld');
     const van = guests.map(evenAantal);
-    assert.equal(N.deelMetGasten(world, 200), 2, 'twee gasten betaald');
+    opdracht(world); assert.equal(N.deelMetGasten(world, 200), 2, 'twee gasten betaald');
     await until(() => [0, 1].every((i) => gebeurt(guests[i], 'beloning', van[i]).length === 1), 4000, 'betaald');
     await sleep(500);
     assert.equal(gebeurt(guests[2], 'beloning', van[2]).length, 0);

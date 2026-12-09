@@ -10,6 +10,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as N from '../../game/js/coopnet.js';
+import { begin as meedoenBegin } from '../../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
+// gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import { listenForGuests } from '../../game/js/net/ipctransport.js';
 import { pingEvent } from '../../game/js/partnerhud.js';
 import { setGate } from '../../game/js/coopgate.js';
@@ -86,7 +90,7 @@ async function ronde(spelers) {
 
     // de beloning (met een vak, zoals een bijbaan: de loopbaan van de gast)
     van = guests.map(evenAantal);
-    eq(N.deelMetGasten(world, 1000, { vak: 'bijbaan', basis: 1000, xp: 20 }), gasten, `${spelers}: elke verbonden gast betaald`);
+    opdracht(world); eq(N.deelMetGasten(world, 1000, { vak: 'bijbaan', basis: 1000, xp: 20 }), gasten, `${spelers}: elke verbonden gast betaald`);
     await until(() => guests.every((g, i) => gebeurt(g, 'beloning', van[i]).length === 1), 6000, 'beloning aangekomen');
     ok(guests.every((g, i) => gebeurt(g, 'beloning', van[i])[0].geld === 1000), `${spelers}: elke gast €1000`);
 
@@ -111,7 +115,7 @@ async function ronde(spelers) {
       const weg = guests[guests.length - 1]; weg.cut();
       await until(() => world.coopRoster.find((r) => r.slot === weg.session.slot).verbinding === 'lost', 25000, 'gast als weg gemeld');
       van = guests.map(evenAantal);
-      eq(N.deelMetGasten(world, 200), gasten - 1, `${spelers}: wie weg is krijgt niets`);
+      opdracht(world); eq(N.deelMetGasten(world, 200), gasten - 1, `${spelers}: wie weg is krijgt niets`);
       await until(() => guests.slice(0, -1).every((g, i) => gebeurt(g, 'beloning', van[i]).length === 1), 6000, 'rest betaald');
       eq(gebeurt(weg, 'beloning', van[guests.length - 1]).length, 0, `${spelers}: de weggevallen gast krijgt niets`);
     }
