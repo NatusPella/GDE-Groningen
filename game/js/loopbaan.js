@@ -95,7 +95,7 @@ export const VAKKEN = [
     wat: 'Karten, driften, de regatta en de bruggenrace.',
     titels: ['Beginnend racer', 'Rondjesrijder', 'Podiumjager', 'Raceheld', 'Kampioen van Ulrum', 'Racelegende'] },
   { id: 'buiten', groep: 'spel', naam: 'Buiten', icoon: 'boom', eenheid: 'activiteiten', uniek: 'activiteiten',
-    wat: 'Skaten, skiën, klimmen, zwemmen en wandelen.',
+    wat: 'Skaten, waterskiën, klimmen, zwemmen en wandelen.',
     titels: ['Wandelaar', 'Skater', 'Zwemmer', 'Klimmer', 'Buitensporter', 'Buitenmens van het Noorden'] },
 ];
 export const VAK_IDS = VAKKEN.map((v) => v.id);
@@ -146,7 +146,7 @@ export const START = {
   golf: { baan: null, plek: 'Het Stadspark of een golfbaan', klus: 'Eén ronde discgolf of pitch & putt.' },
   hengelen: { baan: null, plek: 'Aan de kant van elk water', klus: 'Hengel één vis aan de kant (I).' },
   race: { baan: null, plek: 'Kardinge of een driftzone', klus: 'Eén kartrace of driftronde.' },
-  buiten: { baan: null, plek: 'Het Stadspark of het Grunopark', klus: 'Eén activiteit buiten: skaten, skiën, klimmen, zwemmen of wandelen.' },
+  buiten: { baan: null, plek: 'Het Stadspark of het Grunopark', klus: 'Eén activiteit buiten: skaten, waterskiën, klimmen, zwemmen of wandelen.' },
 };
 export const startVan = (vak) => START[vak] || null;
 
