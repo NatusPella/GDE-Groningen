@@ -152,6 +152,7 @@ export default {
     d.warmth = 100;
     d.cook = null;
     d.customer = null;
+    d.bumped = false; // een klap telt alleen voor de ronde waarin hij viel
     d.team = null; d.mainDone = false; // Samen spelen (#983): de adressen van een teambestelling (na het ophalen)
     d.rainNoted = false;
     const o = d.order;

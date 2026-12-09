@@ -165,7 +165,7 @@ export default {
   tagline: 'Mik op de brievenbus. {E} gooit.',
   intro: [
     `Moi! Welkom bij ${R.OPDRACHTGEVER}. Je krijgt een stapel kranten en folders voor een wijk, en een fiets als je wilt.`,
-    'Druk E om de krant naar de dichtstbijzijnde brievenbus te gooien. Dichtbij en langzaam is raak. In een bocht op volle snelheid wordt het de deurmat, of de border.',
+    '{E} gooit de krant naar de dichtstbijzijnde brievenbus. Dichtbij en langzaam is raak. In een bocht op volle snelheid wordt het de deurmat, of de border.',
     'In sommige wijken leest niemand wat. Dan staat bij de vijver een papiercontainer. Daar mag de hele stapel in. Je wordt toch betaald, maar nette bezorgers krijgen meer.',
   ],
   sikkom: (c) => `Krantenbezorger gooit ${c.streak} wijken op rij raak, brievenbussen verbijsterd`,

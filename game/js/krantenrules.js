@@ -98,7 +98,7 @@ export const VIJVER_KLAAR = [
 export const BUS_LINES = ['Raak! In de brievenbus.', 'Precies door de gleuf.', 'In één keer in de bus.', 'Keurig, de klep klapt dicht.'];
 export const MAT_LINES = ['Op de deurmat. Dat is ook bezorgd.', 'Op de stoep, vlak bij de deur.', 'Bijna in de bus, maar de mat leest mee.'];
 export const MIS_LINES = ['In de border. De buurman vindt hem wel.', 'Over de heg. Dat telt niet.', 'Op straat. De wind doet de rest.'];
-export const TE_VER = ['Nog te ver weg voor een worp.', 'Dichterbij. Je gooit geen tien meter ver.'];
+export const TE_VER = ['Nog te ver weg voor een worp.', 'Dichterbij. Verder dan achttien meter gooit niemand.'];
 export const KLAAR_NETJES = ['Alles bezorgd.', 'Wijk gedaan.', 'Elke bus gehad.'];
 export const GEEN_STAPEL = 'De stapel is op. Naar de volgende wijk.';
 

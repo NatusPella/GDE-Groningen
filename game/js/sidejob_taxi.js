@@ -41,7 +41,7 @@ const FARES = [
   {
     who: 'Drie studenten na het stappen', from: 'poelestraat', to: ['selwerd', 'paddepoel', 'korreweg', 'schilders'], drunk: true,
     hail: 'Moi! Moi! Taxiiii!',
-    board: 'Moi! Naar {to}. En rij niet te hard door de bochten, Jelle heeft net een kapsalon op.',
+    board: 'Moi! Naar {to}. En rij niet te hard door de bochten, Wybren heeft net een kapsalon op.',
     done: 'Hou dij goud, chauffeur! Wij gaan slapen. Of nog één biertje.',
   },
   {
@@ -229,7 +229,7 @@ export default {
       }
       if (d.fare.drunk && !d.vomited && d.comfort < 35) {
         d.vomited = true;
-        c.msg('Oh nee. Jelle heeft de kapsalon teruggegeven. Op de achterbank. (-€25 schoonmaak)', 4);
+        c.msg('Oh nee. Wybren heeft de kapsalon teruggegeven. Op de achterbank. (-€25 schoonmaak)', 4);
         unlockAchievement(world, 'sj_kots');
       }
     } else d.prevSpeed = null;
