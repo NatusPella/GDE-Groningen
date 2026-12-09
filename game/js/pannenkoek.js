@@ -53,7 +53,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   const mode = cleanDifficulty(getSettings().difficulty);
   const medal = pannenkoekMedal(s.points, mode);
   const rec = recordChallengeResult(w, difficultyRecordKey(mode, 'pannenkoek'), { value: s.points, medal });
-  recordStat(w, 'pannenkoekShifts');
+  if (s.served > 0) recordStat(w, 'pannenkoekShifts'); // de premie (loopbaan.js) alleen als je iemand bediende: niets doen betaalde
   setStatMax(w, 'pannenkoekBest', s.points);
   unlockAchievement(w, 'pannenkoek_klaar');
   if (medal >= 3) unlockAchievement(w, 'pannenkoek_goud');
@@ -75,7 +75,7 @@ function eindeOnline(w, g, quit, extern, res) {
   // je eigen record, je dienst en je prestatie tellen gewoon mee
   const mode = cleanDifficulty(getSettings().difficulty);
   recordChallengeResult(w, difficultyRecordKey(mode, 'pannenkoek'), { value: g.s.points, medal: pannenkoekMedal(g.s.points, mode) });
-  recordStat(w, 'pannenkoekShifts');
+  if (g.s.served > 0) recordStat(w, 'pannenkoekShifts');
   setStatMax(w, 'pannenkoekBest', g.s.points);
   unlockAchievement(w, 'pannenkoek_klaar');
   if (g.online === 'gast' || !res) return; // een gast: de uitslagkaart en het geld komen van de host

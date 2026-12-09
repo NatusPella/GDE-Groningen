@@ -447,8 +447,13 @@ function cafe(w, a) {
   });
 }
 
+let quizBusy = false; // true in de pauzes tussen de vragen: E startte daar een tweede quiz die dubbel uitbetaalde
 function quiz(w, a) {
+  if (quizBusy) return;
+  quizBusy = true;
   const L = a.def.lines;
+  const betaalt = !hasUnique(SET_DONE, a.village.name); // geld alleen de eerste keer per dorp; daarna voor de eer
+  const stop = () => { quizBusy = false; };
   const order = [...QUIZ.keys()].sort((i, j) => chash(i * 7 + Math.floor(w.time), 3) - chash(j * 7 + Math.floor(w.time), 3)).slice(0, 3);
   let k = 0, right = 0;
   // a question only pops up while you are still at the table (not after walking off, a respawn or a load)
@@ -459,24 +464,27 @@ function quiz(w, a) {
       && Math.hypot(p.x - a.ux, p.y - a.uy) < 8;
   };
   const ask = () => {
+    stop();
     if (!here()) return;
     const [q, good, ...bad] = QUIZ[order[k]];
     const answers = [good, ...bad].map((t, i) => ({ t, ok: i === 0, h: chash(order[k] * 13 + i, k) })).sort((x, y) => x.h - y.h);
     openShopMenu(w, {
       type: 'dorp-quiz', icon: shopIconUrl('tabak', 92), color: '#3a5a3a', name: `${a.def.name}`,
-      tagline: `Vraag ${k + 1} van 3 · goed is €10`,
+      tagline: `Vraag ${k + 1} van 3 · ${betaalt ? 'goed is €10' : 'voor de eer'}`,
       sections: () => [{ title: q, items: answers.map((ans, i) => ({
         id: 'q' + i, label: ans.t, desc: '', price: 0, plain: true, verb: 'Dit is het', tag: 'ABC'[i], swatch: ['#3a5a3a'],
         buy() {
           closeShopMenu();
-          if (ans.ok) { right++; w.money += 10; }
+          if (ans.ok) { right++; if (betaalt) w.money += 10; }
           say(w, a, ans.ok ? L.right : L.wrong);
           k++;
-          if (k < 3) setTimeout(() => { if (!isCinematicActive() && !isShopOpen()) ask(); }, 2600);
+          quizBusy = true;
+          if (k < 3) setTimeout(() => { if (!isCinematicActive() && !isShopOpen()) ask(); else stop(); }, 2600);
           else setTimeout(() => {
+            stop();
             if ((w.loadCount || 0) !== load0) return;
-            if (right === 3) { w.money += 25; say(w, a, L.all); }
-            w.addMessage(`Dorpsquiz: ${right} van 3 goed · +€${right * 10 + (right === 3 ? 25 : 0)}`, 4, { kind: 'geld' });
+            if (right === 3) { if (betaalt) w.money += 25; say(w, a, L.all); }
+            w.addMessage(`Dorpsquiz: ${right} van 3 goed${betaalt ? ` · +€${right * 10 + (right === 3 ? 25 : 0)}` : ''}`, 4, betaalt ? { kind: 'geld' } : undefined);
             doneSpecial(w, a);
           }, 2600);
           return ans.ok ? 'Goed!' : 'Fout';
