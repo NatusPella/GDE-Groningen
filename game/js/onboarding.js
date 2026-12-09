@@ -78,7 +78,7 @@ const LESSONS = [
     // spelen is sinds #554 een sessie van één (wel een hub), maar geen samen-sessie: daar hoort de kaart
     // juist wel te komen (#568).
     when: (w) => w.stats.missionsDone > startDone && !busy(w) && !isSamenSessie(w),
-    card: () => ({ title: 'Samen spelen', body: 'Met vrienden? {ESC} › Samen spelen. Je geld en spullen blijven van jou.' }),
+    card: () => ({ title: 'Samen spelen', body: 'Met vrienden? {ESC} › Spel › Samen spelen. Geld en spullen blijven van jou.' }),
   },
 ];
 

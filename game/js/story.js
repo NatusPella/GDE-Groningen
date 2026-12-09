@@ -1466,7 +1466,7 @@ function onFailed(w, i) {
   state.fails[step.id] = (state.fails[step.id] || 0) + 1;
   rt.skipUntil = w.time + SKIP_OFFER_S;
   // vastgelopen? na de tweede mislukking wijst een melding de weg naar de overslag (Overzicht, Vastgelopen?)
-  if (state.fails[step.id] === 2) w.addMessage('Zit je vast? Menu, Overzicht, Vastgelopen: daar sla je de missie over.', 6);
+  if (state.fails[step.id] === 2) w.addMessage('Zit je vast? Menu, Spel, Overzicht, Vastgelopen: daar sla je de missie over.', 6);
   // hulp aanbieden na twee mislukkingen (#215): even na het mislukscherm
   rt.helpOffer = { at: w.time + 4, id: step.id };
 }

@@ -59,7 +59,8 @@ export function medailleTeksten(id, mode = 'standaard') {
   const b = MEDAILLE_BRON[id];
   if (!b) return null;
   const m = cleanDifficulty(mode);
-  if (m === 'standaard' || b.fixed) return b.std.slice();
+  // Standaard met een eigen Medailles-instelling (#1169) rekent het spel met die factor: dan ook de kaart
+  if (b.fixed || (m === 'standaard' && (b.place || difficultyFactors(m).target === 1))) return b.std.slice();
   if (b.place) {
     // ruimere stand: de bronzen plek schuift één op; strengere stand: alleen de eerste twee plekken.
     const at = m === 'ontspannen' ? [b.place[0] + 1, b.place[1] + 1, b.place[2] + 1] : [2, 2, 1];

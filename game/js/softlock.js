@@ -210,7 +210,7 @@ const a_done = (m) => m.done;
 export const SOFTLOCK_TEXT = Object.freeze({
   hint: 'Zit je vast? Open het menu, kies Spel, Overzicht, Vastgelopen: daar zet je jezelf bij het doel of sla je de stap over.',
   bring: 'Het verhaal zette je bij het doel.',
-  skip: 'Deze stap lijkt vast te zitten. Kies in het menu, Overzicht, Vastgelopen om hem over te slaan.',
+  skip: 'Deze stap lijkt vast te zitten. Kies in het menu Spel, Overzicht, Vastgelopen om hem over te slaan.',
   force: 'Verder met het verhaal.',
   lend: 'Het verhaal regelt wat je nodig hebt: de eis voor deze opdracht is voor je geleend.',
   lendMoney: 'Het verhaal schiet je het geld voor.',

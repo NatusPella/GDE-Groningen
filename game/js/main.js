@@ -374,7 +374,7 @@ if (typeof window !== 'undefined') setTimeout(() => startUpdateControle({ huidig
 let updateMeldVolgende = 0;
 // De melding komt één keer per versie, rustig, pas na twee minuten spelen (nooit in de eerste minuten van het verhaal)
 function tikUpdateMelding(world) {
-  if (!world || !world.addMessage || world.time < 120 || world.time < updateMeldVolgende) return;
+  if (!world || !world.addMessage || world.time < 120 || world.time < updateMeldVolgende || isCinematicActive()) return; // nooit tijdens een film (updatecheck.js belooft het)
   updateMeldVolgende = world.time + 5;
   try { const t = updateMelding({ gezien: uitlegGezien, zetGezien: zetUitlegGezien }); if (t) world.addMessage(t, 8); } catch (e) { devWarn("main.updateMelding", e); }
 }
