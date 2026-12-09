@@ -89,7 +89,9 @@ t('eindbalans: 300 percelen en 300 panden samen leveren per speldag nooit meer d
   BL.getBoerderij().uren += 24 * days; w.calendar = { day: 20 + days };
   const rep = L.dayTick(w);
   const perDay = (w.money - m0) / (rep.to - rep.from + 1);
-  assert.ok(perDay > 0, 'het bezit levert iets op'); console.log('  passief per speldag', perDay.toFixed(0), 'plafond', P.PASSIVE_CAP_DAY);
+  // Geen ondergrens meer: met de echte verzadiging (#1460, au-bezit) brengt de k-de winkel van hetzelfde type in dezelfde plaats 1/(1+k) op,
+  // dus 300 panden van twee soorten in één stad kosten meer dan ze opleveren. Dat is de bedoeling; hier telt alleen het plafond.
+  console.log('  passief per speldag', perDay.toFixed(0), 'plafond', P.PASSIVE_CAP_DAY);
   assert.ok(perDay <= P.PASSIVE_CAP_DAY + 60, `per speldag ${perDay.toFixed(0)} tegen plafond ${P.PASSIVE_CAP_DAY}`);
 });
 
