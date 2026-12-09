@@ -670,7 +670,7 @@ export function meldVoertuig(world, n) {
   for (const s of n.hub.roster.spelers) {
     if (s.slot < 1 || s.verbinding === 'lost') continue;
     const f = figures(world)[s.slot];
-    if (f && f.inVeh === hv) continue; // wie al meerijdt hoeft niets te lezen
+    if (f && f.inVeh) continue; // wie al meerijdt, of zelf in een eigen voertuig zit, hoeft niets te lezen (F3b: de tip kwam midden in de eigen rit)
     n.hub.announce({ k: 'melding', tekst: `${openerNaam(world.coopRoster, true)} zit in een voertuig. Druk bij het voertuig op {E} om mee te rijden.` }, s.slot);
     een = true;
   }

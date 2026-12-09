@@ -943,7 +943,7 @@ function updateVisibility(dt, world) {
   const b = document.body.classList;
   const now = nowS();
   const p = hoofdspeler(world);
-  const v = p.inVehicle || world.trainCam || null;
+  const v = p.inVehicle || world.trainCam || gastStuurVoertuig(world) || null; // een gast achter het stuur (F3b): de meter hoort zichtbaar te zijn
   const busy = isBusy(world);
   const dialogue = isDialogue();
   hudNow.busy = busy;

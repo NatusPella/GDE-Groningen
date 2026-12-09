@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { meerijCamVoertuig, gastStuurVoertuig } from '../game/js/multiplayermeerijcam.js';
 import { touchContext } from '../game/js/touchlogic.js';
+import { meldVoertuig } from '../game/js/coopnet.js';
 import { vehicleCamRig } from '../game/js/cammath.js';
 
 const auto = { id: 7, soort: 'bakkie', x: 10, y: 20, angle: 1.2, len: 5.2, wid: 2.0, hoogte: 2.4, snelheid: 6, hoogteZ: 0 };
@@ -42,4 +43,11 @@ assert.equal(gastStuurVoertuig(gast()), null, 'een passagier stuurt niet');
 assert.equal(touchContext(stuur, { started: true, menuOpen: false, shiftMode: 'auto' }), 'vehicle');
 assert.equal(touchContext(gast({ player: { x: 10, y: 20 }, time: 0 }), { started: true, menuOpen: false, shiftMode: 'auto' }), 'foot');
 for (const f of ['gamepad.js', 'hud_panel.js']) assert.match(fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8'), /\|\| gastStuurVoertuig\(w(orld)?\)/, f + ' kijkt naar het voertuig van een gast achter het stuur');
+// de tip 'zit in een voertuig, druk op E om mee te rijden' alleen voor wie nog te voet is, niet voor een gast in zijn eigen auto (rijden6)
+{
+  const hv = { model: { len: 4.4 } }, sent = [];
+  const w = { player: { inVehicle: hv }, coopFigures: { 1: { inVeh: { model: {} } }, 2: {} }, coopRoster: [{ slot: 0, naam: 'Bouwer' }] };
+  assert.equal(meldVoertuig(w, { hub: { roster: { spelers: [{ slot: 1 }, { slot: 2 }] }, announce: (m, s) => sent.push(s) } }), true);
+  assert.deepEqual(sent, [2], 'alleen de gast te voet leest de tip');
+}
 console.log('multiplayermeerijcam_test: ok');

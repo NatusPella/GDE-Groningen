@@ -1946,7 +1946,12 @@ const PHASES = {
     await B.press('y', 120); await sleep(1500); // het stuur terug
     log('gastrit-gast-wiel-terug', { wiel: !!w.coopWiel, meldingen: window.__gastMsgs.slice(-3) });
     // de host rijdt zelf een stukje en staat daarna stil: dan stapt de gast uit (E) en weer in (E)
-    await sleep(14000);
+    await sleep(4000);
+    { // wacht tot het voertuig van de host echt stilstaat (de host rijdt eerst zelf een stukje en remt): uitstappen mag alleen bij (bijna) stilstand
+      const snel = () => { const v = ((w.coopHost || {}).voertuigen || []).find((q) => q.id === w.coopZitId); return v ? Math.abs(v.snelheid || 0) : 0; };
+      for (let i = 0; i < 150 && snel() < 1; i++) await sleep(100); // eerst rijdt de host weg
+      let stil = 0; for (let i = 0; i < 100 && stil < 8; i++) { stil = snel() < 0.3 ? stil + 1 : 0; await sleep(100); }
+    }
     window.__gastMsgs.length = 0;
     await B.press('e', 150); await sleep(2000);
     log('gastrit-gast-uit', { inVoertuig: !!w.coopInVoertuig, meldingen: window.__gastMsgs.slice(-3), t: sec() });
