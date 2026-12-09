@@ -65,9 +65,12 @@ const STAP = {
 // meespeler te voet en elke meespeler houdt zijn eigen gezondheid), boat 'nee'.
 const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt: DEELS, boat: NEE };
 
-// Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) en de bus (buscoop.js) zijn samen te doen
+// Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) zijn samen te doen.
+// Kwaliteitsronde 0.70: de buscoöp (buscoop.js, coopbus.js: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus
+// (lijn), niet aan stadsbus lijn 3 (bus). Beide zijn deels: meerijden en loon wel, geen uitnodiging, geen doel op de kaart van de gast
+// en een gast start ze niet zelf. Lijn 3 heeft geen rol voor de gast; de streekbus wel, als hij instapt voor het eerste vertrek.
 const BIJBAAN = {
-  taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: WERKT,
+  taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: DEELS, lijn: DEELS,
   // #683: drie herhaalbare banen met een helper-rol (passagier op de boot, tweede jurylid in de rechtbank).
   rondvaart: WERKT, veerdienst: WERKT, rechtbank: WERKT,
   // #683: de vijf banen uit het groeipad, elk met een eigen E-hulp (mede-optreder, tweede balie, handhaver, bemanning, helper).
@@ -77,7 +80,7 @@ const BIJBAAN = {
   boerderij: NEE, // de trekker
   binnenvaart: WERKT, // #1376: De Drie Zusters; een gast is bemanning (dekhulp aan de kade, gids onder het varen)
   rondvaarttour: WERKT, // #819: de ontspannen tour is een passagiersrol; de fooi wordt gedeeld
-  boa: NEE, fietsdepot: NEE, lijn: NEE, verhuizing: NEE,
+  boa: NEE, fietsdepot: NEE, verhuizing: NEE,
 };
 
 // Activiteiten (activities.js, LIST): coöp-wedstrijden (registreerWedstrijd) en de lokale activiteiten van een gast (GAST_ACTIVITEITEN)
@@ -116,6 +119,8 @@ export const TOELICHTING = {
   'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
+  'bijbaan/bus': 'Meerijden in de bus mag en levert het loon op; een eigen taak heeft een gast hier niet.',
+  'bijbaan/lijn': 'Stap in voordat de bus vertrekt: dan doe je mee, als hulpje met de deuren en de kaartjes.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;
 
@@ -160,7 +165,7 @@ export function samenStatus(soort, id) {
 // 'werkt' is komt erin, zodat de lijst niet kan liegen over een onderdeel dat nog niet samen werkt.
 const SAMEN_KAN = [
   ['bijbaan', 'taxi', 'taxi'], ['bijbaan', 'bezorger', 'bezorgen'], ['bijbaan', 'krantenwijk', 'de krantenwijk'],
-  ['bijbaan', 'vracht', 'vracht'], ['bijbaan', 'bus', 'de bus'],
+  ['bijbaan', 'vracht', 'vracht'],
   // #683: de drie banen met een passagiers- of juryrol, en de vijf met een eigen E-hulp
   ['bijbaan', 'rondvaart', 'de rondvaart'], ['bijbaan', 'rondvaarttour', 'de ontspannen rondvaart'], ['bijbaan', 'veerdienst', 'de veerdienst'], ['bijbaan', 'binnenvaart', 'het binnenvaartschip'], ['bijbaan', 'rechtbank', 'de rechtbank'],
   ['bijbaan', 'cabaret', 'het cabaret'], ['bijbaan', 'loket', 'het loket'], ['bijbaan', 'snackoverlast', 'de snackoverlast'],
