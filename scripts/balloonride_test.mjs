@@ -256,6 +256,10 @@ for (const toets of ['e', 'f']) {
   const ls = R.nearestLaunchSite(w2, A.x + 290, A.y);
   ok(ls && Math.abs(ls.x - (A.x + 300)) < 1 && ls.d < 20, 'Te doen wijst het dichtstbijzijnde park aan');
   eq(R.nearestLaunchSite(w2, A.x, A.y).id, 'eelde', 'naast Eelde: de vaste plek');
+  // S11b: Te doen geeft een filter mee (alleen plekken in een bekende streek); het park valt af, dan de vaste plek
+  eq(R.nearestLaunchSite(w2, A.x + 290, A.y, (q) => Math.abs(q.x - (A.x + 300)) > 1).id, 'eelde', 'met een filter: de dichtstbijzijnde toegestane plek');
+  eq(R.nearestLaunchSite(w2, A.x, A.y, () => false), null, 'zonder toegestane plek: niets');
+  ok((await import('node:fs')).readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8').includes('nearestLaunchSite(world, p.x, p.y, (s) => !isAreaHidden(s.x, s.y))'), 'Te doen kiest een mand in een bekende streek');
   eq(R.balloonSpotsForRender(null).length, 2, 'zonder wereld: de vaste plekken');
   boardAt(w); eq(R.balloonSpotsForRender(w).filter((q) => q.name === 'Ballonmand').length, 0, 'de mand waar je in zit is geen icoon');
 }

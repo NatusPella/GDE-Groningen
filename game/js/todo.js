@@ -272,7 +272,8 @@ function minigameItems(world, acts = activityMapIcons(world)) {
       medals: [[1, 'Haal de ballon in'], [2, `${HELI_MEDAL_SCORES[2].toLocaleString('nl-NL')} punten`], [3, `${HELI_MEDAL_SCORES[3].toLocaleString('nl-NL')} punten`]] } }, heli);
   // #1478: de ballonvaart als rij, naar de dichtstbijzijnde lanceerplek (vaste plek, park of weiland)
   {
-    const ls = nearestLaunchSite(world, p.x, p.y);
+    // de dichtstbijzijnde mand in een bekende streek: een plek in een onbekende streek zou de hele rij laten wegvallen (hideUnknownAreas)
+    const ls = nearestLaunchSite(world, p.x, p.y, (s) => !isAreaHidden(s.x, s.y));
     const gevaren = isUnlocked(BALLOON_ACHIEVEMENT);
     add({ key: 'mg:ballon', playId: 'ballon', icon: 'ballon', title: 'Ballonvaart', meta: 'Parken, weilanden, Eelde en de Dollarddijk · overdag',
       medal: null, record: gevaren ? 'Al eens gevaren' : 'Nog niet gevaren',

@@ -104,11 +104,12 @@ export function balloonSpotsForRender(w) {
   return out;
 }
 // De dichtstbijzijnde lanceerplek (vaste plek, park of weiland) voor Te doen, of null.
-export function nearestLaunchSite(w, x, y) {
+// accept: een filter op de plekken (Te doen geeft alleen plekken in een bekende streek mee, #985: een rij in een onbekende streek valt weg)
+export function nearestLaunchSite(w, x, y, accept = null) {
   let sites = [];
   try { sites = VB.lanceerPlekken((w && w.map && parkSites(w.map)) || []); } catch { sites = [...VB.VASTE_PLEKKEN]; }
   let best = null, bd = Infinity;
-  for (const s of sites) { const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
+  for (const s of sites) { if (accept && !accept(s)) continue; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
   return best ? { id: best.id, x: best.x, y: best.y, name: plekNaam(best), d: bd } : null;
 }
 
