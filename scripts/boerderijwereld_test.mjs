@@ -301,8 +301,14 @@ await t('samen spelen: een gast bestuurt de tweede trekker op jouw akker; koppel
   rijRijen(g, rig);
   assert.equal(B.fase(b), 'geploegd', 'de gast ploegde zonder toetsen: ' + JSON.stringify(meld.slice(-3)));
   assert.equal(rig.hef, 'omlaag', 'op het veld staat de hef vanzelf omlaag');
-  assert.ok(deel.length === 1 && deel[0].bedrag > 0 && deel[0].info.vak === 'landbouw', JSON.stringify(deel));
-  assert.deepEqual(deel[0].info.slots, [2], 'alleen de gast die reed krijgt het loon, niet elke verbonden gast');
+  // #1476: het loon komt per strook (een rij), niet pas bij "klaar"; samen is het wat de loonwerker voor de klus vraagt, met de groepsbonus (de host boerde net ook)
+  assert.equal(deel.length, 4, 'vier stroken, vier keer loon: ' + JSON.stringify(deel));
+  assert.ok(deel.every((d) => d.bedrag > 0 && d.info.vak === 'landbouw'), JSON.stringify(deel));
+  for (const d of deel) assert.deepEqual(d.info.slots, [2], 'alleen de gast die reed krijgt het loon, niet elke verbonden gast');
+  const ruw = deel.reduce((s, d) => s + (d.info.groepsbasis || d.bedrag), 0);
+  assert.ok(Math.abs(ruw - M.loonwerkKosten('ploegen', PC.perceelDef(PC.START_PERCEEL).ha)) <= 2, 'samen het loonwerk van de klus: ' + ruw);
+  assert.ok(deel.every((d) => d.info.groepsn === 2 && d.bedrag > d.info.groepsbasis), 'host en gast boerden samen: groepsbonus');
+  assert.ok(meld.some((m) => m.slot === 2 && /Je loonwerk: €/.test(m.tekst)), 'de klusmelding noemt het loon van de gast');
   g.x = ex + 400; g.y = ey + 400; g.speed = 3; tik(0.6);
   assert.equal(rig.hef, 'omhoog', 'van het veld af gaat de hef omhoog');
   g.driver = null; g.coopBestuurder = 0; g.speed = 0;
@@ -401,6 +407,81 @@ await t('na het werk zegt het veld wat de volgende stap is, geen kale weigering;
   B.rondTaakAf(b, 'zaaien', 1, { vrij: true }); B.rondTaakAf(b, 'bemesten', 1, { vrij: true }); B.rondTaakAf(b, 'spuiten', 1, { vrij: true });
   assert.match(WW.nietNuTekst(b, 'zaaien'), /groeit/);
   assert.ok(!msgs.some((m) => /\.\.$/.test(m)), 'geen dubbele punt: ' + msgs.filter((m) => /\.\.$/.test(m)).join(' | '));
+});
+
+await t('samen boeren (#1476): de host ploegt perceel A en een gast perceel B tegelijk; geen van beiden zet het actieve perceel om', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const t1 = koopCat('trekker-klein'), t2 = koopCat('trekker-klein'), p1 = koopCat('ploeg-3'), p2 = koopCat('ploeg-3');
+  assert.ok(Live.schenkHoeve().ok);
+  const A = PC.START_PERCEEL, Bv = 'zeldenrust-akker';
+  Live.zetVeldPositie(A, { x: ex + 150, y: ey, a: 0.3 });
+  Live.zetVeldPositie(Bv, { x: ex + 150, y: ey + 160, a: -0.2 });
+  tik(1);
+  const b = Live.getBoerderij();
+  const actief = bd().actief;
+  const deel = [], meld = [];
+  w.coopDeel = (bedrag, info) => deel.push({ bedrag, info }); w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  const vA = w.vehicles.find((x) => x.farm === t1), vB = w.vehicles.find((x) => x.farm === t2);
+  const rA = WW._staat().rigs.get(t1), rB = WW._staat().rigs.get(t2);
+  rA.werktuig = p1; rA.hef = 'omlaag'; rB.werktuig = p2; rB.hef = 'omlaag';
+  stapIn(vA); vB.driver = 'player'; vB.coopBestuurder = 3;
+  M.vind(bd(), t1).brandstof = 100; M.vind(bd(), t2).brandstof = 100;
+  const pad = (id) => {
+    const pos = B.veldPositie(b, id), uit = [];
+    for (const r of akkerRijen({ x: pos.x, y: pos.y }, pos.a)) { const ang = Math.atan2(r.uy, r.ux); for (let l = -6; l <= 106; l += 0.4) uit.push({ x: r.ax + r.ux * l, y: r.ay + r.uy * l, ang }); }
+    return uit;
+  };
+  const af = 3.9 / 2 + 0.3 + WT.WERKTUIG.ploeg.achter - 0.3;
+  const zet = (v, q) => { v.angle = q.ang; v.x = q.x + Math.cos(q.ang) * af; v.y = q.y + Math.sin(q.ang) * af; v.speed = 4; };
+  const pa = pad(A), pb = pad(Bv);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (pa[i]) zet(vA, pa[i]); else vA.speed = 0;
+    if (pb[i]) zet(vB, pb[i]); else vB.speed = 0;
+    w.player.x = vA.x; w.player.y = vA.y;
+    w.time += 0.1; WW.updateBoerderijWereld(0.1, w);
+  }
+  assert.equal(B.veldStand(b, A).fase, 'geploegd', 'perceel A is geploegd: ' + msgs.slice(-3).join('|'));
+  assert.equal(B.veldStand(b, Bv).fase, 'geploegd', 'perceel B is geploegd: ' + meld.slice(-3).map((m) => m.tekst).join('|'));
+  assert.equal(bd().actief, actief, 'het actieve perceel bleef staan');
+  assert.ok(![...msgs, ...meld.map((m) => m.tekst)].some((m) => /werkt nu op/.test(m)), 'geen "De boerderij werkt nu op ..."');
+  assert.ok(deel.length >= 4 && deel.every((d) => d.info.slots[0] === 3), 'de gast kreeg per strook loon: ' + deel.length);
+  const ha = PC.perceelDef(Bv).ha, ruw = deel.reduce((s, d) => s + (d.info.groepsbasis || d.bedrag), 0);
+  assert.ok(Math.abs(ruw - M.loonwerkKosten('ploegen', ha)) <= 4, `het loon van perceel B (${ha} ha): ${ruw}`);
+  assert.deepEqual(WW.boerDeelnemers(), [0, 3], 'host en gast boerden samen');
+  assert.equal(WW.boerderijWereldStand().werken.length, 0, 'geen half werk meer open');
+  stapUit(vA); vB.driver = null; vB.coopBestuurder = 0;
+  w.coopDeel = null; w.coopMeld = null;
+});
+
+await t('samen boeren (#1476): een tweede machine met een andere klus op hetzelfde veld gooit het lopende werk niet weg', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  w.vehicles.length = 0; w.player.inVehicle = null; w.player.x = ex + 20; w.player.y = ey + 30; msgs.length = 0;
+  const t1 = koopCat('trekker-klein'), t2 = koopCat('trekker-klein'), zaai = koopCat('zaaimachine'), cult = koopCat('cultivator');
+  Live.zetVeldPositie(PC.START_PERCEEL, { x: ex + 150, y: ey, a: 0.3 });
+  const b = Live.getBoerderij();
+  B.rondTaakAf(b, 'ploegen', 1, { vrij: true });
+  tik(1);
+  const vA = w.vehicles.find((x) => x.farm === t1), vB = w.vehicles.find((x) => x.farm === t2);
+  const rA = WW._staat().rigs.get(t1), rB = WW._staat().rigs.get(t2);
+  rA.werktuig = zaai; rA.hef = 'omlaag'; rA.pto = true; rB.werktuig = cult; rB.hef = 'omlaag';
+  stapIn(vA);
+  M.vind(bd(), t1).brandstof = 100; M.vind(bd(), t2).brandstof = 100;
+  const pos = B.veldPositie(b, PC.START_PERCEEL), [r0, r1] = akkerRijen({ x: pos.x, y: pos.y }, pos.a);
+  const af = 3.9 / 2 + 0.3 + 3.0 - 0.3;
+  const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = 4; };
+  for (let l = -4; l < 40; l += 0.4) { zet(vA, r0, l); vB.speed = 0; vB.x = ex - 100; w.player.x = vA.x; w.player.y = vA.y; w.time += 0.1; WW.updateBoerderijWereld(0.1, w); }
+  const voor = WW.boerderijWereldStand().werk;
+  assert.ok(voor && voor.taak === 'zaaien' && voor.aandeel > 0.05, JSON.stringify(voor));
+  vB.driver = 'player'; vB.coopBestuurder = 2;
+  const meld = []; w.coopMeld = (slot, tekst) => meld.push({ slot, tekst });
+  for (let l = -4; l < 40; l += 0.4) { zet(vB, r1, l); vA.speed = 0; w.time += 0.1; WW.updateBoerderijWereld(0.1, w); }
+  const na = WW.boerderijWereldStand().werk;
+  assert.ok(na && na.taak === 'zaaien' && na.aandeel >= voor.aandeel, 'het zaaiwerk staat er nog: ' + JSON.stringify(na));
+  assert.ok(meld.some((m) => m.slot === 2 && /wordt nu al gezaaid/.test(m.tekst)), meld.map((m) => m.tekst).join('|'));
+  stapUit(vA); vB.driver = null; vB.coopBestuurder = 0; w.coopMeld = null;
 });
 
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);

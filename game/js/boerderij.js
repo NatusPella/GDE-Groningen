@@ -172,6 +172,17 @@ export function syncVeld(b) {
   return true;
 }
 
+// Werk op een ander perceel dan het actieve, zonder dat het actieve perceel verandert (samen boeren, #1476): twee machines op twee percelen
+// zetten het bedrijf niet meer om de beurt om. Zet b.veld tijdelijk op perceel `id`, voert fn uit en zet het actieve perceel terug, zonder melding.
+// Een onbekend perceel of het actieve perceel zelf: gewoon fn().
+export function metVeld(b, id, fn) {
+  const was = b.bedrijf.actief;
+  if (id === was || !b.bedrijf.percelen[id]) return fn();
+  b.bedrijf.actief = id;
+  syncVeld(b);
+  try { return fn(); } finally { b.bedrijf.actief = was; syncVeld(b); }
+}
+
 // De stand van elk perceel van jou, voor het scherm: { id, fase, gewas, groei, plan } met het gewas van het teeltplan erbij.
 export function veldenOverzicht(b) {
   const uit = [];

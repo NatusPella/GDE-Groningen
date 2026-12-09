@@ -26,8 +26,9 @@ import * as M from './machines.js';
 import * as WT from './werktuigen.js';
 import * as W3 from './werktuigen3d.js';
 import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine } from './karakterbonus.js';
-import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, zetActief, leverLading } from './boerderijlive.js';
+import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
+import { metGroepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
 import { sfxLinks } from './latehooks.js';
 import { sfxEvent } from './sfx/haken.js';
@@ -52,9 +53,13 @@ const AFNEMER_PLEK = { aardappelen: [53.2388, 6.5106], bieten: [53.2301, 6.4923]
 
 const nieuweStaat = () => ({
   erven: new Map(), erfMeshes: new Map(), voertuigen: new Map(), werktuigen: new Map(), rigs: new Map(), pose: new Map(), velden: new Map(),
-  werk: null, huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), 
+  werk: new Map(), boeren: new Map(), huidig: null, t: 0, sync: -9, zoek: new Set(), meld: {}, prompt: null, afnemers: new Map(), 
 });
 let S = nieuweStaat();
+// S.werk: per perceel het werk dat er loopt ({ taak, id, werk, door, betaald, loon, t }), zodat twee machines op twee percelen elkaar niet stilzetten (#1476).
+// S.boeren: per speler (plek 0 is wie het spel opende) wanneer hij voor het laatst een cel bewerkte: wie samen boert, telt mee voor de groepsbonus.
+const werkOp = (id) => S.werk.get(id) || null;
+const werkVan = (id) => { const ws = werkOp(id); return ws ? ws.werk : null; };
 
 export function resetBoerderijWereld() {
   for (const e of S.erfMeshes.values()) ruimGroep(e);
@@ -499,7 +504,7 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   const uren = sv ? sv.uren : b.uren;
   const group = new THREE.Group();
   group.name = 'boerderijveld-' + id;
-  const werk = S.werk && S.werk.id === id ? S.werk.werk : null;
+  const werk = werkVan(id);
   const cellen = new THREE.InstancedMesh(new THREE.PlaneGeometry(WT.CEL, RIJ_AFSTAND), new THREE.MeshLambertMaterial({ map: streepTextuur(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), RIJEN * WT.CELLEN);
   const q = new THREE.Quaternion(), m = new THREE.Matrix4(), sc = new THREE.Vector3(1, 1, 1), p3 = new THREE.Vector3();
   rijen.forEach((r, ri) => {
@@ -628,11 +633,11 @@ function syncVelden(w) {
       if (dist(p.x, p.y, x, y) < SPAWN_R + 150) zoekVeld(w, id);
       continue;
     }
-    if (dist(p.x, p.y, pos.x, pos.y) < SPAWN_R && !(S.werk && S.werk.id === id) && _herkeurVeld(w, id, pos)) continue;   // volgende beeld zoekt hij een droge plek
+    if (dist(p.x, p.y, pos.x, pos.y) < SPAWN_R && !werkOp(id) && _herkeurVeld(w, id, pos)) continue;   // volgende beeld zoekt hij een droge plek
     const v = S.velden.get(id);
     const dichtbij = dist(p.x, p.y, pos.x, pos.y) < SPAWN_R;
     const key = sleutelVan(b, id);
-    const werk = S.werk && S.werk.id === id ? S.werk.werk : null;
+    const werk = werkVan(id);
     if (v && (!dichtbij && dist(p.x, p.y, pos.x, pos.y) > DESPAWN_R)) { ruimVeld(v); S.velden.delete(id); continue; }
     if (v && (v.sleutel !== key || v.werkRef !== werk)) { ruimVeld(v); S.velden.set(id, bouwVeldMesh(w, id, pos, b)); continue; }
     if (!v && dichtbij) S.velden.set(id, bouwVeldMesh(w, id, pos, b));
@@ -642,7 +647,7 @@ function syncVelden(w) {
 
 // Een cel is bewerkt: de kleur van die cel past zich aan en bij het oogsten verdwijnen de planten in die cel.
 function celKlaar(veld, ri, c, b) {
-  const werk = S.werk && S.werk.id === veld.id ? S.werk.werk : null;
+  const werk = werkVan(veld.id);
   veld.cellen.setColorAt(ri * WT.CELLEN + c, tmpKleur.setHex(kleurVan(B.veldStand(b, veld.id), werk, ri, c)));
   veld.vuil = true;
   if (werk && werk.taak === 'ploegen') { for (const it of veld.vorenItems) if (it.ri === ri && it.cel === c) { p4.set(it.x, grond(veld.w, it.x, it.y), it.y); m4.compose(p4, it.q, sc1.set(1, 1, 1)); veld.voren.setMatrixAt(it.n, m4); } veld.voren.instanceMatrix.needsUpdate = true; }
@@ -695,7 +700,35 @@ function veldBij(w, punt) {
   return best;
 }
 
-function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
+// --- samen boeren: loon per strook en de groepsbonus (#1476) -----------------------------------------------------------
+// Een gast die op de akker van de gastheer werkt, krijgt per strook (een rij van het veld) zijn deel van wat de loonwerker voor de klus zou vragen,
+// niet pas bij "klaar": valt hij weg of wisselt de host, dan is hooguit één strook niet betaald. Wie samen boert (de laatste BOER_SAMEN_S een cel
+// bewerkte), telt mee voor 1+1=3: het loon van de gasten en de opbrengst van de oogst gaan met de groepsbonus omhoog. Alleen deelnemers: wie elders
+// rondloopt, telt niet mee en krijgt niets.
+export const BOER_SAMEN_S = 300;
+export function boerDeelnemers(nu = S.t) {
+  const uit = [];
+  for (const [slot, t] of S.boeren) if (nu - t <= BOER_SAMEN_S) uit.push(slot);
+  return uit.sort((a, b) => a - b);
+}
+const celWaarde = (taak, id) => M.loonwerkKosten(taak, PC.perceelDef(id).ha) / (WT.KLAAR_AANDEEL * WT.totaalCellen());
+// Betaal een gast wat hij op dit werk verdiende en nog niet kreeg. alles: ook een halve strook (bij klaar). Geeft het betaalde bedrag.
+function betaalStrook(w, ws, slot, alles = false) {
+  const door = ws.door.get(slot) || 0, al = ws.betaald.get(slot) || 0;
+  const open = door - al;
+  if (!(open > 0) || (!alles && open < WT.CELLEN)) return 0;
+  const cellen = alles ? open : Math.floor(open / WT.CELLEN) * WT.CELLEN;
+  ws.betaald.set(slot, al + cellen);
+  const ruw = Math.round(cellen * celWaarde(ws.taak, ws.id));
+  if (!(ruw > 0) || !w.coopDeel) return 0;
+  const n = Math.max(1, boerDeelnemers().length);
+  const bedrag = metGroepsbonus(ruw, n);
+  w.coopDeel(bedrag, { ...loopbaanDeel('landbouw', bedrag, Math.max(1, Math.round(cellen / WT.CELLEN) * 2)), ...(n > 1 ? { groepsbasis: ruw, groepsn: n } : {}), slots: [slot] });
+  ws.loon.set(slot, (ws.loon.get(slot) || 0) + bedrag);
+  return bedrag;
+}
+
+function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const b = getBoerderij();
   const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
   const set = WT.werkSet(rig, m, impRec);
@@ -712,29 +745,34 @@ function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
   const tol = (WT.BANDEN[set.taak] || { tol: 2.4 }).tol + 0.4;
   const binnen = posRijen.some((q) => Math.abs(q.across) <= tol && q.along >= 0 && q.along <= RIJ_LEN);
   if (!binnen) return;
-  // het werk begint bij een ander perceel: de boerderij werkt vanaf nu daar
-  if (id !== getBedrijf().actief) {
-    if (!werkt || speed < 1) return;
-    S.werk = null;
-    if (zetActief(id)) bericht(w, `De boerderij werkt nu op ${PC.perceelDef(id).naam}.`, 4);
-    return;
-  }
+  v._werkVeld = id;
+  // Het werk geldt voor het perceel waar de machine rijdt, niet voor het actieve perceel van het bedrijf: de host ploegt perceel A, een gast oogst
+  // perceel B. Vroeger zette elke machine het actieve perceel om ("De boerderij werkt nu op ...") en kwam geen van beiden verder.
+  B.metVeld(b, id, () => werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot));
+}
+
+function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot) {
+  const b = getBoerderij();
   const taak = set.taak;
   const mag = B.magTaak(b, taak, Infinity, { vrij: true });          // het geld voor het materiaal gaat bij het begin van het werk (neemTaak)
   const past = WT.pastBij(set, taak, b.veld.gewas);
+  let ws = werkOp(id);
   if (!mag.ok) {
     const reden = taak === 'oogsten' && b.schuur.kg > 0 ? 'Eerst de schuur leeg: laad de oogst op de aanhanger bij je erf, of laat de loonwerker afleveren (menu: Boerderij > Perceel).' : mag.reden === 'Dat kan nu niet.' ? nietNuTekst(b, taak) : mag.reden;
     if (werkt && speed >= 1) zeg(w, 'mag-' + taak, reden, 7);
-    S.werk = S.werk && S.werk.taak === taak ? null : S.werk;
+    if (ws && ws.taak === taak) S.werk.delete(id);
     return;
   }
   if (taak === 'oogsten' && !past.ok) { if (werkt && speed >= 1) zeg(w, 'past', past.reden, 7); return; }
-  if (!S.werk || S.werk.taak !== taak || S.werk.id !== id) {
+  if (!ws || ws.taak !== taak) {
+    // Een andere klus loopt hier nog (een medespeler zaait terwijl jij wilt cultiveren): niet zijn werk weggooien, maar zeggen wat er gebeurt.
+    if (ws && ws.werk.gedaan > 0 && S.t - ws.t < 20) { if (werkt && speed >= 1) zeg(w, 'bezet', `Op dit veld wordt nu al ge${NAAM_DEELW[ws.taak] || ws.taak}. Wacht tot dat klaar is, of neem een ander veld.`, 8); return; }
     if (!werkt || speed < (WT.BANDEN[taak] || { vMin: 2 }).vMin) { zegUitleg(w, set, rig, speed); return; }
     const nm = neemTaak(w, taak, { vrij: true });
     if (!nm.ok) { zeg(w, 'neem', nm.reden, 6); return; }
     const kar = characterForActivity('farm');   // boeren doe je als Tessa (karakterbonus.js)
-    S.werk = { taak, id, werk: WT.nieuwWerk(taak, { eigen: true, snelheid: farmSpeed(kar) }) };
+    ws = { taak, id, werk: WT.nieuwWerk(taak, { eigen: true, snelheid: farmSpeed(kar) }), door: new Map(), betaald: new Map(), loon: new Map(), t: S.t };
+    S.werk.set(id, ws);
     const k = nm.kosten;
     bericht(w, `${cap(NAAM[taak])} begonnen${k.materiaal ? ` (${taak === 'zaaien' ? 'zaaigoed' : taak === 'spuiten' ? 'spuitmiddel' : 'mest'} €${k.materiaal})` : ''}. Rij de rijen netjes recht, niet te hard.`, 5);
     const persona = personaLine(Math.random() < 0.3 ? 'land' : 'farm', { nu: S.t });   // af en toe een regel over haar achtergrond (kans en cooldown), alleen tekst
@@ -743,21 +781,25 @@ function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
     if (veld) veld.sleutel = null;            // bouwt opnieuw, met het werk erbij
     return;
   }
-  const werkS = S.werk.werk;
+  const werkS = ws.werk;
   const ev = WT.werkStap(werkS, posRijen, speed, werkt, dt);
   const veld = S.velden.get(id);
   for (const e of ev) {
-    if (e.type === 'cel' && veld) celKlaar(veld, e.rij, e.cel, b);
+    if (e.type === 'cel') {
+      if (veld) celKlaar(veld, e.rij, e.cel, b);
+      ws.t = S.t;
+      S.boeren.set(slot, S.t);
+      if (slot > 0) { ws.door.set(slot, (ws.door.get(slot) || 0) + (e.hard ? 0.5 : 1)); betaalStrook(w, ws, slot); }
+    }
     else if (e.type === 'tehard') zeg(w, 'tehard', 'Te hard: het werk wordt slordig (de helft van die meters telt). Gas terug.', 3, 2.5);
     else if (e.type === 'scheef') zeg(w, 'scheef', 'Blijf in de rij.', 3, 2);
     else if (e.type === 'klaar') {
       const f = WT.fractieWerk(werkS);
       const uit = rondAf(w, taak, f, { vrij: true });
-      // een gast die meewerkt krijgt zijn deel: wat de loonwerker voor deze klus zou vragen (samen spelen). Alleen de gast die reed:
-      // zonder slots betaalde coopDeel elke verbonden gast uit, ook wie elders rondliep.
-      if (gast && w.coopDeel) w.coopDeel(M.loonwerkKosten(taak, PC.perceelDef(id).ha), { ...loopbaanDeel('landbouw', M.loonwerkKosten(taak, PC.perceelDef(id).ha), 8), slots: [v.coopBestuurder] });
-      S.werk = null;
-      bericht(w, (WERK_TEKST[taak] || (() => 'Klaar.'))(f, uit), 6);
+      // De gasten die meewerkten krijgen het laatste stuk van hun loon (de rest kwam al per strook); alleen wie reed, niet elke verbonden gast.
+      for (const s of ws.door.keys()) betaalStrook(w, ws, s, true);
+      S.werk.delete(id);
+      bericht(w, (WERK_TEKST[taak] || (() => 'Klaar.'))(f, uit) + (slot > 0 && ws.loon.get(slot) ? ` Je loonwerk: ${euro(ws.loon.get(slot))}.` : ''), 6);
       boerderijHudKlaar(taak, f, uit);
       sfxEvent(w, taak === 'oogsten' ? 'harvest_cut' : taak === 'afleveren' || taak === 'bemesten' ? 'grain_pour' : 'dig_soil');   // SFX ronde 5: de klus klinkt (afsnijden, graan, spitten)
       if (veld) veld.sleutel = null;
@@ -769,6 +811,7 @@ function werkStapWereld(dt, w, v, rig, m, imp, gast = false) {
     veld.vuil = false;
   }
 }
+const NAAM_DEELW = { ploegen: 'ploegd', cultiveren: 'cultiveerd', zaaien: 'zaaid', bemesten: 'mest', spuiten: 'spoten', oogsten: 'oogst' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // Op het veld met een werktuig dat hier nu niets te doen heeft: zeg wat wel de volgende stap is, in plaats van een kale weigering (beeldrun 09-12).
 const VOLGEND_WERKTUIG = { ploegen: 'de ploeg', cultiveren: 'de cultivator', zaaien: 'de zaaimachine', bemesten: 'de mestwaaier', spuiten: 'de spuit', oogsten: 'de maaidorser (gras: de maaier)', afleveren: 'de aanhanger' };
@@ -804,7 +847,7 @@ export function updateBoerderijWereld(dt, w) {
     const gast = v.coopBestuurder > 0;
     if (gast) autoBediening(w, v, rig, m, imp);
     rijdt(dt, w, v, m, rig, imp);
-    werkStapWereld(dt, w, v, rig, m, imp, gast);
+    werkStapWereld(dt, w, v, rig, m, imp, gast ? v.coopBestuurder : 0);
     lading(dt, w, v, rig, m);
     S.huidig = null;
   }
@@ -1062,10 +1105,11 @@ export function boerderijHudStand(w) {
   const imp = rig.werktuig ? S.werktuigen.get(rig.werktuig) : null;
   const impRec = imp ? recFrom(bd, imp.uid) : null;
   const set = WT.werkSet(rig, m, impRec);
-  const werk = S.werk && set && S.werk.taak === set.taak ? S.werk.werk : null;
+  const ws = v._werkVeld ? werkOp(v._werkVeld) : null;
+  const werk = ws && set && ws.taak === set.taak ? ws.werk : null;
   const band = set && set.taak ? WT.BANDEN[set.taak] || null : null;
   const lading = rig.lading && rig.lading.kg > 0 ? { kg: Math.round(rig.lading.kg), gewas: rig.lading.gewas } : null;
-  const veldId = S.werk ? S.werk.id : bd.actief;
+  const veldId = v._werkVeld || bd.actief;
   return {
     machine: PC.MACHINE_CATALOGUS[m.type] ? PC.MACHINE_CATALOGUS[m.type].naam : m.type,
     taak: set && set.taak ? set.taak : null, veldId, veld: PC.perceelDef(veldId) ? PC.perceelDef(veldId).naam : '',
@@ -1075,7 +1119,7 @@ export function boerderijHudStand(w) {
   };
 }
 export function boerderijWereldStand() {
-  return { voertuigen: [...S.voertuigen.keys()], werktuigen: [...S.werktuigen.keys()], rigs: Object.fromEntries([...S.rigs].map(([k, r]) => [k, { ...r }])), erven: [...S.erven.keys()], velden: [...S.velden.keys()], werk: S.werk ? { taak: S.werk.taak, id: S.werk.id, aandeel: WT.aandeelKlaar(S.werk.werk) } : null };
+  return { voertuigen: [...S.voertuigen.keys()], werktuigen: [...S.werktuigen.keys()], rigs: Object.fromEntries([...S.rigs].map(([k, r]) => [k, { ...r }])), erven: [...S.erven.keys()], velden: [...S.velden.keys()], werk: S.werk.size ? (([ws]) => ({ taak: ws.taak, id: ws.id, aandeel: WT.aandeelKlaar(ws.werk) }))([...S.werk.values()]) : null, werken: [...S.werk.values()].map((ws) => ({ taak: ws.taak, id: ws.id, aandeel: WT.aandeelKlaar(ws.werk) })) };
 }
 export const _staat = () => S;
 
