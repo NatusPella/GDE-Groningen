@@ -46,3 +46,12 @@ export function tickActivityKinds(dt, w, phase) {
   if (!due) dueByPhase.set(phase, due = KINDS.filter((k) => k.tickPhase === phase && k.tick).sort((a, b) => (a.tickRank || 0) - (b.tickRank || 0)));
   for (let i = 0; i < due.length; i++) due[i].tick(dt, w);
 }
+
+// Samen spelen (#1476): een gast draait de wereld niet (main.js slaat de fasen 'world' en 'late' bij hem over), maar een kind met gastTick
+// tekent wat de host stuurt (de werktuigen, de HUD-strook en het prompt van de boerderij). Daarvoor stond gastTick wel op het kind, maar las
+// niemand het hier: de gast zag geen werktuig, geen HUD en kon niet laden of lossen. Eén keer per beeld, in de volgorde van tickRank.
+let dueGast = null;
+export function tickActivityKindsGast(dt, w) {
+  if (!dueGast || dueGast.n !== KINDS.length) dueGast = { n: KINDS.length, lijst: KINDS.filter((k) => k.gastTick && k.tick).sort((a, b) => (a.tickRank || 0) - (b.tickRank || 0)) };
+  for (const k of dueGast.lijst) { try { k.tick(dt, w); } catch (e) { console.error('activity kind (gast)', k.id, e); } }
+}

@@ -24,6 +24,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { keurBezitStap } from './bezitstap_check.mjs';
 import { keurVenster } from './vensterstappen_check.mjs';
+import { keurBoeren } from './boeren_check.mjs';
 
 process.env.GDE_COOP_TEST = '1'; // coopcore meldt dan welke verbindingen er komen (alleen 127.0.0.1)
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1025,6 +1026,8 @@ if (SUITE === 'opening') {
 
 // ----- #1061: de venstertests (Fatbikes, penaltyserie, duivenspot, plaatsbord, hostwissel tijdens een filmpje, Besloten spelen)
 if (['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten', 'venster'].includes(SUITE)) for (const m of keurVenster(SUITE, E)) check(false, m);
+// #1476: Samen boeren faalt op elke ontbrekende stap van de eindtoets (de stap zelf meldt alleen, faalt niet)
+if (SUITE === 'boeren') for (const m of keurBoeren(E)) check(false, m);
 
 for (const [n, Ev] of Object.entries(E)) for (const e of Ev.filter((x) => x.type === 'console' && x.level === 'error')) problems.push(`${n} consolefout: ${String(e.msg).slice(0, 160)}`);
 for (const [n, Ev] of Object.entries(E)) for (const e of Ev.filter((x) => x.type === 'jserror')) problems.push(`${n} jserror: ${e.msg} ${e.file}:${e.line}`);
