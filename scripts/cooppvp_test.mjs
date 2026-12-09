@@ -555,4 +555,12 @@ t('de gastenlijst en de meldingen: geen nieuw bericht, en de arena laat zich nie
   assert.equal(w.pvpArenaUitn, null); assert.equal(w.pvpArena, null);
 });
 
+t('#1474: een PvP-treffer spuit bloed op het lichaam dat geraakt wordt, weg van wie sloeg; niet in een voertuig', () => {
+  const s = PW.pvpBloed({}, { x: 0, y: 0 }, { x: 3, y: 4 });
+  assert.deepEqual(s, { x: 3, y: 4, dx: 0.6, dy: 0.8 });
+  assert.deepEqual(PW.pvpBloed({}, null, { x: 1, y: 1 }), { x: 1, y: 1, dx: 0, dy: 0 }, 'zonder dader: recht omhoog');
+  assert.equal(PW.pvpBloed({}, { x: 0, y: 0 }, { x: 1, y: 1, inVeh: {} }), null);
+  assert.equal(PW.pvpBloed({}, { x: 0, y: 0 }, null), null);
+});
+
 console.log(`cooppvp_test: ${n}/${n} ok`);
