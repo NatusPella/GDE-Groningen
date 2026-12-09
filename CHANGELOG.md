@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Filmpjes overslaan: een korte tik op Spatie meteen aan het begin van een scène (of terwijl die nog laadt) slaat hem nu ook over; eerder deed zo'n tik niets. Samen spelen: ongewijzigd, de skip van wie het spel opende stopt de scène bij iedereen en een gast slaat alleen zijn eigen weergave over.
 - De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen "desktop" of "android", geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
 
 - Samen spelen: een medespeler die richt, houdt zijn wapen nu ook op jouw scherm recht vooruit met beide handen eraan, in plaats van de loop schuin omhoog. Samen spelen-regel: alleen beeld, iedereen tekent dit lokaal uit het bestaande snapshot (geen nieuw bericht).
