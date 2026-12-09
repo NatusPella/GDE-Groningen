@@ -61,6 +61,13 @@ function peak(g) {
   g.beginPath(); g.moveTo(-3.6, 2.9); g.lineTo(-0.9, -2.7); g.lineTo(0.5, -0.1); g.lineTo(1.5, -1.6); g.lineTo(3.6, 2.9); g.closePath(); g.fill();
 }
 
+// #1478: de ballonmand op de kaart, een ballon met een mandje eronder
+function ballon(g) {
+  g.fillStyle = CREAM;
+  g.beginPath(); g.arc(0, -1.1, 2.5, Math.PI * 0.82, Math.PI * 2.18); g.lineTo(0.7, 2.1); g.lineTo(-0.7, 2.1); g.closePath(); g.fill();
+  g.fillRect(-0.9, 2.5, 1.8, 1.0);
+}
+
 function vliegtuig(g) {
   g.fillStyle = CREAM;
   g.beginPath();
@@ -130,6 +137,7 @@ const GLYPHS = {
   onderdeel: cog,
   wrakduik: anchor,
   streekuitdaging: routeFlag,
+  ballon,
 };
 export const MAP_GLYPH_KINDS = Object.keys(GLYPHS);
 

@@ -30,7 +30,9 @@ function nepWereld({ x = A.x + 2, y = A.y, water = null } = {}) {
 }
 const betalingen = [];
 const verdien = (w, vak, basis, o) => { betalingen.push({ vak, basis, ...o }); w.money += basis; return basis; };
-const start = (w) => { R.initBalloonRide(w, { parkSites: () => [], verdien }); R.ensureCrafts(w); return w; };
+const prestaties = [];
+const prestatie = (w, id) => prestaties.push(id);
+const start = (w) => { R.initBalloonRide(w, { parkSites: () => [], verdien, prestatie }); R.ensureCrafts(w); return w; };
 const tik = (w, secs, dt = 0.1) => { for (let t = 0; t < secs; t += dt) { w.time += dt; if (w.balloonRide) R.updateBalloonRide(dt, w); else R.updateBalloonCrafts(dt, w); w.nieuwFrame(); } }; // een toets geldt voor één frame, zoals in input.js
 const boardAt = (w) => { w.tap('e'); return R.tryBalloonBoard(w); };
 
@@ -132,11 +134,13 @@ const boardAt = (w) => { w.tap('e'); return R.tryBalloonBoard(w); };
   klim(90); zweef(40); w.hold('shift'); for (let t = 0; t < 600 && !c.onGround; t += 0.1) tik(w, 0.1); w.hold('shift', false);
   ok(c.onGround && c.flight.hard >= 1, 'met de klep open uit 90 m is een harde landing');
   eq(betalingen.length, 0, 'een harde landing betaalt niet, ook na een lange vlucht');
+  eq(prestaties.length, 0, '#1478: hupje en harde landing geven geen prestatie');
   ok(w.msgs.some((m) => /Harde landing/.test(m)), 'en de speler leest het');
   // een echte vlucht: hoog genoeg, lang genoeg, ver genoeg, zacht geland
   klim(90); zweef(40); zachtDalen();
   ok(c.onGround && w.msgs.some((m) => /Zachte landing/.test(m)), 'zacht geland');
   eq(betalingen.length, 1, 'de vlucht is beloond');
+  eq(prestaties, [R.BALLOON_ACHIEVEMENT], '#1478: de eerste echte vlucht geeft de prestatie Meevaren');
   ok(betalingen[0].vak === 'lucht' && betalingen[0].basis === R.REWARD.basis && betalingen[0].xp === R.REWARD.xp && betalingen[0].uniek === 'ballon:eelde', 'in het vak Lucht, met een unieke plek');
   ok(w.msgs.some((m) => /beloond/.test(m)), 'en de speler leest het');
   tik(w, 2);
@@ -238,6 +242,22 @@ for (const toets of ['e', 'f']) {
   ok(c.onGround, 'en de ballon landt zacht zonder piloot');
   ok(c.flight.hard === 0 && z0 > 0, 'zonder harde landing');
   ok(w.cinematicHidePlayers === false && w.cameraOverride === null, 'het gewone spel krijgt de camera terug');
+}
+
+// 8) #1478: de ballon is vindbaar: kaart (vaste plekken en klaarstaande manden) en Te doen (de dichtstbijzijnde lanceerplek)
+{
+  const w = start(nepWereld());
+  const spots = R.balloonSpotsForRender(w);
+  ok(VB.VASTE_PLEKKEN.every((s) => spots.some((q) => q.id === s.id)), 'Eelde en de Dollarddijk staan altijd op de kaart');
+  eq(spots.length, 2, 'de mand bij Eelde valt samen met de vaste plek (geen dubbel icoon)');
+  ok(spots.every((q) => /^Ballon/.test(q.name) && Number.isFinite(q.x)), 'met een naam en een plek');
+  const w2 = nepWereld(); R.initBalloonRide(w2, { parkSites: () => [{ x: A.x + 300, y: A.y }], verdien }); R.ensureCrafts(w2);
+  ok(R.balloonSpotsForRender(w2).some((q) => q.name === 'Ballonmand' && Math.abs(q.x - (A.x + 300)) < 1), 'een mand in een park staat er ook op');
+  const ls = R.nearestLaunchSite(w2, A.x + 290, A.y);
+  ok(ls && Math.abs(ls.x - (A.x + 300)) < 1 && ls.d < 20, 'Te doen wijst het dichtstbijzijnde park aan');
+  eq(R.nearestLaunchSite(w2, A.x, A.y).id, 'eelde', 'naast Eelde: de vaste plek');
+  eq(R.balloonSpotsForRender(null).length, 2, 'zonder wereld: de vaste plekken');
+  boardAt(w); eq(R.balloonSpotsForRender(w).filter((q) => q.name === 'Ballonmand').length, 0, 'de mand waar je in zit is geen icoon');
 }
 
 // 7) onbekende of kapotte invoer geeft geen crash

@@ -222,7 +222,7 @@ import { updateAmbientAircraft3D } from './ambientaircraft3d.js';
 import { initPadel, updatePadel, tryPadelInteract, updatePadelWorld, padelCamera } from './padel.js';
 import { initActivities, isActivityActive, updateActivityGame, tryActivityInteract, updateActivitiesWorld, tickActivitiesGast, activityCamera } from './activities.js';
 import { initRadio, updateRadio, updateRadioVehicle, setRadioFound, setRadioGroup } from './radio.js';
-import { getSaveSet } from './achievements.js';
+import { getSaveSet, unlockAchievement } from './achievements.js';
 import { updatePoleVaults } from './fierljep.js';
 import { initPostgame, updatePostgame, tryPostgameInteract } from './postgame.js';
 import { initStationTravel, tryStationInteract } from './stationtravel.js';
@@ -1020,7 +1020,7 @@ async function boot() {
   initPigeonMode(world);
   initPigeonSpots(world);
   initHeliRun(world);
-  initBalloonRide(world, { parkSites: balloonLaunchSites, verdien: loopbaanVerdien });
+  initBalloonRide(world, { parkSites: balloonLaunchSites, verdien: loopbaanVerdien, prestatie: unlockAchievement }); // prestatie: de eerste echte ballonvaart (#1478)
   initPadel(world);
   initActivityKinds(world, 'main');
   setRadioFound(() => getSaveSet('geheimen'));

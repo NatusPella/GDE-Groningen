@@ -19,6 +19,7 @@ import { getMissionRecord, getChallengeRecord, MISSION_GOALS, MEDALS, formatMiss
 import { getSideJobOffers, getSideJobList } from './sidejobs.js';
 import { getPadelSpotsForRender } from './padel.js';
 import { getHeliSpotsForRender, HELI_MEDAL_SCORES } from './helirun.js';
+import { nearestLaunchSite, BALLOON_ACHIEVEMENT } from './balloonride.js'; // #1478
 import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { getPigeonSaveData } from './pigeonmode.js';
 import { activityMapIcons } from './activities.js';
@@ -269,6 +270,14 @@ function minigameItems(world, acts = activityMapIcons(world)) {
     medal: heliMedal, record: best ? `Topscore ${best.toLocaleString('nl-NL')}` : 'Nog niet gespeeld',
     detail: { kicker: 'Minigame · UMCG', text: 'Met de traumaheli door de ringen, tegen de wind in, en dan stil hangen naast een ballon.', rows: [],
       medals: [[1, 'Haal de ballon in'], [2, `${HELI_MEDAL_SCORES[2].toLocaleString('nl-NL')} punten`], [3, `${HELI_MEDAL_SCORES[3].toLocaleString('nl-NL')} punten`]] } }, heli);
+  // #1478: de ballonvaart als rij, naar de dichtstbijzijnde lanceerplek (vaste plek, park of weiland)
+  {
+    const ls = nearestLaunchSite(world, p.x, p.y);
+    const gevaren = isUnlocked(BALLOON_ACHIEVEMENT);
+    add({ key: 'mg:ballon', playId: 'ballon', icon: 'ballon', title: 'Ballonvaart', meta: 'Parken, weilanden, Eelde en de Dollarddijk · overdag',
+      medal: null, record: gevaren ? 'Al eens gevaren' : 'Nog niet gevaren',
+      detail: { kicker: 'Vrije tijd · in de lucht', text: 'Stap in de mand met {E}. {SPACE} brandt, {SHIFT} opent de klep; de wind bepaalt waar je heen gaat. Een echte vlucht levert geld op.', rows: [['Waar', 'Elk groot park of weiland, en vast bij Eelde en de Dollarddijk']] } }, ls ? [ls] : []);
+  }
   const pigeon = getPigeonSpotsForRender();
   const pb = getPigeonSaveData().best;
   add({ key: 'mg:duif', playId: 'duif', icon: 'pigeon', title: 'Duivenmodus', meta: `${pigeon.length} duivenplekken · alleen Tammo`,
