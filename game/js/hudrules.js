@@ -75,6 +75,11 @@ export const IDLE_AFTER = 8;
 export const WAKE_FOR = 4;
 export const DEFER_MAX = 30;
 export const CEILING = 6;
+// Kwaliteitsronde 0.70 (S6): in een voertuig is het plafond lager (op 1080p stonden er negen vlakken tegelijk) en wacht de klok
+// tijdens het rijden, behalve op een speciale dag of bij een tijdsdoel. De eerste minuut na de start: één uitleg tegelijk
+// (geen radiokaart, geen tip naast een ondertitel, geen plaatsnaam naast een lopende uitleg).
+export const VEH_CEILING = 5;
+export const EARLY_S = 60;
 export const GPS_NEAR = 400;
 
 // May an item of priority p start now? The rule is in hudbus.js (mayShow('hud', ...)).
@@ -290,18 +295,28 @@ export function decideHud(s = {}) {
     if (show.cardE) show.cardE = false;
   }
 
+  // voertuig: de klok wacht tijdens het rijden (de snelheidsmeter en het doel zijn genoeg), tenzij de tijd ertoe doet
+  if (!all && s.inVehicle && !s.specialDay && !s.timeGoal) show.clock = false;
+  // de eerste minuut: één uitleg tegelijk
+  if (!all && (s.playT ?? Infinity) < EARLY_S) {
+    show.cardE = false;
+    if (show.cardA && (s.cardA ?? P3) >= P3 && (show.subtitle || show.keys)) show.cardA = false;
+    if (show.place && (show.subtitle || show.cardA)) show.place = false;
+  }
+
   // what talks: at most two of a message, the radio or an achievement, and a subtitle
   if (!all && show.cardA && show.cardE && show.subtitle) {
     if ((s.cardE ?? P3) >= (s.cardA ?? P3)) show.cardE = false; else show.cardA = false;
   }
   // the ceiling: P3 first, then the clock, then the money
   if (!all) {
+    const ceiling = s.inVehicle ? VEH_CEILING : CEILING;
     const drops = [['place', 'cardE', 'cardA3'], ['clock'], ['money'], ['keys'], ['weapon']];
     for (const group of drops) {
-      if (countShown(show) <= CEILING) break;
+      if (countShown(show) <= ceiling) break;
       for (const k of group) {
         if (k === 'cardA3') { if (show.cardA && s.cardA >= P3) show.cardA = false; } else show[k] = false;
-        if (countShown(show) <= CEILING) break;
+        if (countShown(show) <= ceiling) break;
       }
     }
   }

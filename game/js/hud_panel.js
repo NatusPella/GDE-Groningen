@@ -953,8 +953,11 @@ function updateVisibility(dt, world) {
   const sub = document.getElementById('banter-sub');
   const card = zones.occupant('A');
   const cardE = zones.occupant('E');
+  // de speeltijd sinds de start (kwaliteitsronde 0.70: de eerste minuut één uitleg tegelijk, hudrules.js EARLY_S)
+  if (S.playFrom == null && b.contains('game-started')) S.playFrom = now;
   const hs = {
     mode: getSettings().hudMode,
+    playT: S.playFrom == null ? 0 : now - S.playFrom,
     hidden: !(b.contains('game-started') || b.contains('trailer-hud')) || b.contains('cine-hide-hud') || mapOpen,
     banner: isBannerUp(),
     busy, dialogue,

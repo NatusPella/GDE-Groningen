@@ -369,5 +369,21 @@ ok(R.storySubLine('Volg de gele route naar de marker', 1) === 'Volg de gele rout
 ok(R.storySubLine('Volg de gele route naar de marker', R.ROUTE_HINTS + 1) === '', 'S6: daarna zegt de minimap het');
 ok(R.storySubLine('Loop of rij de gele marker in', 9) === 'Loop of rij de gele marker in', 'S6: een regel die iets anders zegt blijft');
 ok(R.storySubLine('Volg de gele route · of kies: X, op de kaart', 9).length > 0, 'S6: een keuze blijft staan');
+// kwaliteitsronde 0.70 (S6): voertuig-HUD rustiger, de eerste minuut één uitleg tegelijk
+{
+  const vol = { mode: 'slim', inVehicle: true, objective: true, subtitle: true, keys: 2, gps: true, wanted: 1, moneyAgo: 1, weaponAgo: 1, cardA: R.P3, cardE: R.P3, playT: 600 };
+  const d = R.decideHud(vol);
+  ok(d.count <= R.VEH_CEILING && d.show.vehicle && d.show.objective && d.show.stars, 'S6: in een voertuig hoogstens VEH_CEILING vlakken, snelheid, doel en sterren blijven');
+  ok(!R.decideHud({ mode: 'slim', inVehicle: true, objective: true, playT: 600 }).show.clock, 'S6: de klok wacht tijdens het rijden');
+  ok(R.decideHud({ mode: 'slim', inVehicle: true, timeGoal: true, timer: true, playT: 600 }).show.clock, 'S6: bij een tijdsdoel blijft de klok');
+  ok(R.decideHud({ mode: 'slim', objective: true, playT: 600 }).show.clock, 'S6: te voet blijft de klok');
+  const vroeg = R.decideHud({ mode: 'slim', objective: true, subtitle: true, keys: 1, cardA: R.P3, cardE: R.P3, place: true, playT: 20 });
+  ok(!vroeg.show.cardE && !vroeg.show.cardA && !vroeg.show.place && vroeg.show.subtitle && vroeg.show.objective, 'S6: eerste minuut: geen radiokaart, tip of plaatsnaam naast een uitleg');
+  ok(R.decideHud({ mode: 'slim', objective: true, cardA: R.P1, subtitle: true, playT: 20 }).show.cardA, 'S6: eerste minuut: een verhaalbericht (P1) komt wel');
+  ok(R.decideHud({ mode: 'slim', cardE: R.P3, playT: 90 }).show.cardE, 'S6: na de eerste minuut komt de radiokaart weer');
+  ok(R.decideHud({ mode: 'alles', inVehicle: true, cardE: R.P3, playT: 5 }).show.cardE && R.decideHud({ mode: 'alles', inVehicle: true, playT: 5 }).show.clock, 'S6: de stand Alles toont alles');
+  const hp = readFileSync(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8');
+  ok(hp.includes('playT: S.playFrom == null ? 0 : now - S.playFrom,'), 'S6: hud_panel.js geeft de speeltijd door');
+}
 console.log(`${n} checks, ${fails} failed`);
 process.exit(fails ? 1 : 0);
