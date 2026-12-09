@@ -9,6 +9,7 @@ import * as BZ from './business.js';
 import { eigenPandPerDag, simDag } from './bezitrendement.js';
 import { sellValue } from './bezitprijs.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { candidates, wagePerDay, staffNeed, staffCapacity } from './businessstaff.js';
 
 const IC = (n, cls = 'bz-ic') => icoon(n, { cls });
 const plus = (n) => (n >= 0 ? '+' : '−') + euro(Math.abs(n));
@@ -32,6 +33,36 @@ export function pandCijfers(biz, owned = 0, rentDay = null) {
   return { omzet: s.revenue, tax: s.tax, opex: s.opex, loon: s.wages, derving: s.waste, netto: s.net };
 }
 
+// ---- Beheer (#1102): de knoppen die de dag al gebruikt (business.stepDay), nu ook voor de speler ----
+// Eerst zei de dagreden "stel iemand aan" of "iets lager", maar er was geen knop (S12). Per winkel: prijs, voorraad en openingstijd als stapper,
+// het personeel met ontslaan, en drie sollicitanten van vandaag met hun loon. Bedrijfsruimte en woningen hebben geen knoppen.
+const KNOP_TEKST = {
+  pr: (v) => `${Math.round(v * 100)}% van de marktprijs`,
+  st: (v) => `${Math.round(v * 100)}% van de vraag`,
+  hr: (v) => (v > 0 ? `${v} uur, vanaf 08:00` : 'dicht'),
+};
+const knopStapper = (osm, key, v) => {
+  const k = BZ.KNOBS[key];
+  return `<div class="bz-knop" data-knop="${key}"><span class="bz-hulp">${esc(k.label)}</span><span class="ds-z-stapper"><button type="button" data-bkk="${key}" data-osm="${osm}" data-dir="-1" aria-label="${esc(k.label)} lager"${v <= k.lo ? ' disabled' : ''}>${IC('pijl_links')}</button>` +
+    `<output><b>${esc(KNOP_TEKST[key](v))}</b></output><button type="button" data-bkk="${key}" data-osm="${osm}" data-dir="1" aria-label="${esc(k.label)} hoger"${v >= k.hi ? ' disabled' : ''}>${IC('pijl_rechts')}</button></span></div>`;
+};
+export const knopStap = (cfg, key, dir) => { const k = BZ.KNOBS[key]; return k ? BZ.setKnob(cfg, key, (cfg[key] ?? k.def) + Math.sign(dir) * k.step) : cfg; };
+
+export function beheerHtml(m, day = 0) {
+  const b = m && m.biz;
+  if (!b || b.cls !== 'shop') return '';
+  const cfg = BZ.normalizeCfg(b.cfg), osm = m.osm;
+  const knoppen = ['pr', 'st', 'hr'].map((k) => knopStapper(osm, k, cfg[k])).join('');
+  const nodig = staffNeed(b.m2), kracht = staffCapacity(cfg.staff);
+  const staf = cfg.staff.length ? cfg.staff.map((s) => `<div class="bd-rij" data-staf="${esc(s.id)}"><span class="bd-naam"><b>${esc(s.name)}</b><span class="bd-feiten"><span>${esc(s.role)}</span><span>vaardigheid ${s.skill}</span><span>${euro(wagePerDay(s.skill, cfg.hr))} per dag</span></span></span>` +
+    `<span class="bd-acties"><button type="button" class="ds-z-knop ds-z-knop--secundair" data-bkf="${esc(s.id)}" data-osm="${osm}">Ontslaan</button></span></div>`).join('') : '<p class="bz-hulp">Niemand in dienst: de winkel draait op een kwart.</p>';
+  const vol = kracht >= nodig * 1.5;
+  const sol = vol ? '<p class="bz-hulp">Genoeg handen: meer mensen leveren niets meer op.</p>' : candidates(osm, day, 3).filter((c) => !cfg.staff.some((s) => s.id === c.id)).map((c) => `<div class="bd-rij" data-kandidaat="${esc(c.id)}"><span class="bd-naam"><b>${esc(c.name)}</b><span class="bd-feiten"><span>vaardigheid ${c.skill}</span><span>${euro(wagePerDay(c.skill, cfg.hr))} per dag</span></span></span>` +
+    `<span class="bd-acties"><button type="button" class="ds-z-knop" data-bkh="${esc(c.id)}" data-osm="${osm}">Aannemen</button></span></div>`).join('');
+  return `<section class="bz-blok" data-beheer="${osm}">${tussen('Beheer', 'gereedschap')}<div class="bz-knoppen">${knoppen}</div>` +
+    `<h4 class="ds-z-tussenkop"><span>Personeel · ${Math.round((kracht / nodig) * 100)}% van wat nodig is</span></h4>${staf}<h4 class="ds-z-tussenkop"><span>Sollicitanten van vandaag</span></h4>${sol}</section>`;
+}
+
 export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentView = () => null, renoHtml = () => '', verkoopHtml = () => '', melding = '' }) {
   if (!mine.length) return '';
   const metCijfers = mine.map((m) => { const rv = rentView(m.biz, day); return { m, c: pandCijfers(m.biz, owned, rv && rv.rentDay), rv }; });
@@ -48,6 +79,6 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const cijfers = c ? bon([[b.cls === 'rent' ? 'Huur (±)' : 'Omzet na inkoop (±)', euro(c.omzet)], ['Belasting', `−${euro(c.tax)}`, 'min'], ...(c.opex ? [['Lopende kosten', `−${euro(c.opex)}`, 'min']] : []), ...(c.loon ? [['Loon personeel', `−${euro(c.loon)}`, 'min']] : []), ...(c.derving ? [['Bedorven voorraad', `−${euro(c.derving)}`, 'min']] : [])], ['Netto per dag (±)', plus(c.netto)]) : '<p class="bz-hulp">Geen schatting beschikbaar.</p>';
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(pandNaam(m))}</h3><span class="bz-hulp">${Math.round(b.m2)} m2${rv && rv.text ? ` · ${esc(rv.text)}` : ''}</span></div></div>${hero}` +
     `<div class="bz-raster2"><section class="bz-blok">${tussen('Omzet en kosten', 'bon')}${cijfers}</section><section class="bz-blok">${tussen('Onderhoud', 'gereedschap')}<div class="ds-z-balk${b.q < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${Math.round(b.q)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${Math.round(b.q)}%</span></div></section></div>` +
-    `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
+    `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${beheerHtml(m, day)}${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
   return `<div class="bz-md bz-md--bedrijven">${links}${detail}</div>`;
 }

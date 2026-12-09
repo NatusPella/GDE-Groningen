@@ -28,6 +28,7 @@ import { currentStep } from './storyquery.js';
 import { STEPS, PARTS } from './storyarc.js';
 import * as SPT from './pitch.js';
 import * as FX from './businessexclusion.js';
+import * as BS from './businessstaff.js';
 import { exclusionContextNow } from './bezitexclusionctx.js';
 import * as EV from './bezitevents.js';
 import { hireWorker, fireWorker, staffOf, MAX_CATCHUP_DAYS } from './farmstaff.js';
@@ -329,6 +330,26 @@ export function renovatePand(w, osm) {
   if (!r.ok) return { ok: false, text: r.why === 'al-in-orde' ? 'Dit pand is al in orde.' : `Je mist nog ${euro(r.tekort || 0)}.` };
   noteMoney('Overige uitgaven'); w.money -= r.cost; BZ.storeBiz(b, r.biz); markeer();
   return { ok: true, text: `Gerenoveerd voor ${euro(r.cost)}.` };
+}
+// Personeel van een winkel (#1102, businessstaff.js): een sollicitant van vandaag aannemen of iemand laten gaan. Geen geld vooraf: het loon gaat per dag af.
+export function neemAanInPand(osm, candId) {
+  const m = myBusinesses().find((x) => x.osm === osm);
+  if (!m || m.biz.cls !== 'shop') return { ok: false, text: 'Dit pand heeft geen personeel.' };
+  const cand = BS.candidates(osm, Math.floor(getBoerderij().uren / 24), 3).find((c) => c.id === candId);
+  if (!cand) return { ok: false, text: 'Deze sollicitant is er vandaag niet meer.' };
+  const r = BS.hire(m.biz.cfg.staff, cand);
+  if (!r.ok) return { ok: false, text: r.why === 'vol' ? 'Er kan niemand meer bij.' : 'Al in dienst.' };
+  BZ.storeBiz(getBezit(), { ...m.biz, cfg: { ...m.biz.cfg, staff: r.staff } }); markeer();
+  return { ok: true, text: `${cand.name} begint morgen, voor ${euro(BS.wagePerDay(cand.skill, m.biz.cfg.hr))} per dag.` };
+}
+export function ontslaInPand(osm, id) {
+  const m = myBusinesses().find((x) => x.osm === osm);
+  if (!m) return { ok: false, text: 'Dit pand is niet van jou.' };
+  const wie = m.biz.cfg.staff.find((s) => s.id === id);
+  const r = BS.fire(m.biz.cfg.staff, id);
+  if (!r.ok) return { ok: false, text: 'Die werkt hier niet.' };
+  BZ.storeBiz(getBezit(), { ...m.biz, cfg: { ...m.biz.cfg, staff: r.staff } }); markeer();
+  return { ok: true, text: `${wie ? wie.name : 'De medewerker'} zoekt een andere plek.` };
 }
 export function setPandKnop(osm, key, value) {
   const b = getBezit(); const m = myBusinesses().find((x) => x.osm === osm);

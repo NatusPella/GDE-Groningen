@@ -87,5 +87,23 @@ t('veiling (S12): een perceel met veilingkorting zegt dat in de lijst; zonder ve
   assert.match(a.sub, /veiling: €\s?500 korting/); assert.doesNotMatch(b.sub, /veiling/);
 });
 
+{
+  const BZ = await import('../game/js/business.js');
+  t('beheer (#1102, S12): knoppen, personeel en sollicitanten in Bedrijven; een woning heeft geen beheer', () => {
+    const biz = { id: 77, type: 'winkel', cls: 'shop', m2: 160, p: 40000, q: 100, cfg: BZ.defaultCfg(77, true) };
+    const h = BD.beheerHtml({ osm: 77, biz }, 5);
+    for (const k of ['pr', 'st', 'hr']) assert.match(h, new RegExp(`data-bkk="${k}"[^>]*data-dir="-1"`));
+    assert.match(h, /data-bkf="k77"/, 'de vaste kassier kan weg');
+    assert.equal((h.match(/data-bkh=/g) || []).length, 3, 'drie sollicitanten van vandaag');
+    assert.match(h, /Personeel · \d+% van wat nodig is/);
+    assert.equal(BD.beheerHtml({ osm: 9, biz: { cls: 'rent', type: 'woning', p: 1, cfg: {} } }), '');
+    const c2 = BD.knopStap(biz.cfg, 'pr', 1); assert.ok(c2.pr > biz.cfg.pr && c2.pr <= BZ.KNOBS.pr.hi);
+    const c3 = BD.knopStap({ ...biz.cfg, hr: 0 }, 'hr', -1); assert.equal(c3.hr, 0, 'ingeklemd');
+    const full = BD.bedrijvenHtml({ mine: [{ osm: 77, biz, kind: { type: 'winkel', cls: 'shop' }, place: 'Zuidhorn' }], day: 5 });
+    assert.match(full, /data-beheer="77"/);
+    assert.match(full, /Loon personeel/, 'de bon toont het loon');
+  });
+}
+
 console.log(`bezitkoop_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);
