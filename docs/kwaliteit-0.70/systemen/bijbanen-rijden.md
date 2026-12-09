@@ -48,7 +48,7 @@ Telling: AF 1, POLISH 8, HALF 6, KAPOT 0. Wat in het spel gestart en (met een bo
   lopen (het zaadje was per wagen, `reset()` wiste `rustTot`); nu hoort de ronde bij de trein. Test in `cooptrein_test`.
 - **Teksten**: "druk eerst G" en "druk O" worden `{G}` en `{O}` (`machinist.js`, `traindrive.js`); de krantenwijk-intro zegt `{E}` in plaats
   van "Druk E" en "Je gooit geen tien meter ver" klopte niet bij een bereik van 18 m; lijn 3 zei "sluit de deuren met {O}" terwijl de
-  deuren daar vanzelf sluiten; de dronken taxistudent heette Jelle, net als het verhaalpersonage (nu Wybren).
+  deuren daar vanzelf sluiten; de dronken taxistudent heette Jelle, net als het verhaalpersonage (nu Thijs).
 
 ## Samen spelen: elke N-baan en wat er nodig is
 
