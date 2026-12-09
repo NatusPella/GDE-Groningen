@@ -55,7 +55,7 @@ t('de loonfactor van de loopbaan (+30% hooguit) laat de sessie met hooguit 30% v
   assert.ok(top.bruto > r.bruto);
 });
 
-t('voetbalcarrière (#1116): zelf spelen levert ongeveer 420 euro per actief uur; een tiende van de speeltijd erin verschuift de inkomsten per uur met minder dan 15%', () => {
+t('voetbalcarrière (#1116): zelf spelen levert ongeveer 800 euro per actief uur; een tiende van de speeltijd erin verschuift de inkomsten per uur met minder dan 15%', () => {
   for (const char of ['anita', 'tammo']) {
     const rep = runCareer({ char, seizoenen: 3, strategie: 'speel' });
     assert.ok(Math.abs(rep.perHour - S.BRONNEN.voetbal.perUur) / S.BRONNEN.voetbal.perUur <= 0.15, `${char}: ${rep.perHour} per actief uur wijkt af van de sim-bron (${S.BRONNEN.voetbal.perUur})`);

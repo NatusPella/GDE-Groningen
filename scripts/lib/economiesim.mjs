@@ -21,8 +21,9 @@ export const BRONNEN = {
   race: { naam: 'racen en driften', perUur: 17.5 * 60 / 4.2, bezetting: 0.8, loopbaan: 'race' },
   postgame: { naam: 'revanche-uitdaging (goud)', perUur: PG_PRIZE[3] * 60 / 20, bezetting: 0.9 },
   eierbal: { naam: 'eierballen zoeken', perUur: EIERBAL_FIND_PAY * 60 / 6, bezetting: 0.7 },
-  // De voetbalcarrière (#1116): zelf elke ronde spelen, gemeten met scripts/voetbal_carriere_sim.mjs (ongeveer 420 euro per actief uur over drie seizoenen); scripts/voetbal_balans_test.mjs bewaakt dat de sim dit blijft opleveren.
-  voetbal: { naam: 'voetbalcarrière (zelf spelen)', perUur: 420, bezetting: 1, loopbaan: 'buiten' },
+  // De voetbalcarrière (#1116): zelf elke ronde spelen, gemeten met scripts/voetbal_carriere_sim.mjs (ongeveer 800 euro per actief uur over drie seizoenen, sinds de
+  // kwaliteitsronde 0.70 (S5) anderhalf keer uitrekenen; was 420); scripts/voetbal_balans_test.mjs bewaakt dat de sim dit blijft opleveren.
+  voetbal: { naam: 'voetbalcarrière (zelf spelen)', perUur: 800, bezetting: 1, loopbaan: 'buiten' },
 };
 
 // Hoe een speler van 10 uur zijn tijd verdeelt (de som is 1; de revanches horen bij het eindspel en tellen hier niet mee).

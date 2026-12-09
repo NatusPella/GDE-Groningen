@@ -77,13 +77,14 @@ t('Overzicht: een held-kaart met twee wapens, precies een gele knop, en de spons
 t('de bedragen op de wedstrijdkaart volgen payFor: gelijkspel, uitrekenen en de beker', () => {
   const c = C.advanceDays(start('anita'), 3, getClub).career;
   const p = C.payOverview('talent', 'league');
-  assert.deepEqual(p, { winst: 55, gelijk: 35, verlies: 25, uitrekenen: 25 });
+  // kwaliteitsronde 0.70 (S5): de bonussen voor zelf spelen zijn omhoog (voetbalcarriere.js PAY); de kaart volgt payFor
+  assert.deepEqual(p, { winst: 185, gelijk: 80, verlies: 25, uitrekenen: 25 });
   const h = tekst(viewHtml(c, 'overzicht', env));
-  assert.ok(h.includes('Winst levert €55, gelijk €35, verlies €25'), h.slice(0, 600)); assert.ok(h.includes('Levert €25 vergoeding, geen bonus'));
+  assert.ok(h.includes('Winst levert €185, gelijk €80, verlies €25'), h.slice(0, 600)); assert.ok(h.includes('Levert €25 vergoeding, geen bonus'));
   const b = C.payOverview('talent', 'cup');
-  assert.deepEqual(b, { winst: 70, gelijk: 20, verlies: 20, uitrekenen: 0 }, 'een beker: meedoen levert 20, winst 70, uitrekenen niets');
+  assert.deepEqual(b, { winst: 140, gelijk: 40, verlies: 40, uitrekenen: 0 }, 'een beker: meedoen levert 40, winst 140, uitrekenen niets');
   const k = C.payOverview('kroon', 'league');
-  assert.equal(k.winst, 170); assert.equal(k.gelijk, 120); assert.equal(k.verlies, 90);
+  assert.equal(k.winst, 390); assert.equal(k.gelijk, 200); assert.equal(k.verlies, 90);
 });
 t('de wedstrijdverwachting is sterkte tegen sterkte met een zin, geen percentage', () => {
   const c = start();
