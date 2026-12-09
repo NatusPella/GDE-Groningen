@@ -50,7 +50,7 @@ export const OVERTOCHT = {
   lossenS: 5,       // lossen aan de eindkade
   perM: 0.17,       // s budget per meter route (ca. 6 m/s zou te snel zijn voor dit schip: ruim genomen)
   vast: 120,        // s extra voor laden, lossen en aanleggen
-  perNiveau: 0.06,  // zoveel van het budget gaat er per niveau af (hoogstens 5 niveaus)
+  perNiveau: 0.02,  // zoveel van het budget gaat er per niveau af (hoogstens 5 niveaus); bij 0,06 was niveau 4 en 5 zelfs foutloos niet te halen (#1460)
 };
 
 const wachtTijd = (v, standaard) => (Number.isFinite(v) && v >= 0 ? Math.min(120, v) : standaard);

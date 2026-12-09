@@ -106,4 +106,18 @@ ok(R.kiesOvertocht(1, 0, 'west').van === 'west', 'vanaf een andere kade begint d
   ok(typeof binnenvaart.timeout() === 'string', 'timeout-tekst');
 }
 
+// #1460: elk niveau is te halen. De echte vaarroute voor een spits (hull_route_audit --kind=spits, gemeten 09-12): rustpunt-oost 1948 m,
+// rustpunt-west 2966 m, west-oost 4915 m. Ideaal: de kadezones (twee keer kadeR) op de kadelimiet, de rest op topsnelheid, optrekken en
+// afremmen, en de langste laad- en lostijd uit vaarvracht.js (kisten: 14 + 11 s). Bij 0,06 per niveau was niveau 4 en 5 zelfs zo niet te halen.
+{
+  const ROUTE = { 'rustpunt-oost': 1948, 'rustpunt-west': 2966, 'west-oost': 4915 };
+  const sp = BOAT_KINDS.spits, O = R.OVERTOCHT;
+  for (const o of R.overtochten()) {
+    const L = ROUTE[o.id] || ROUTE[o.naar + '-' + o.van];
+    const ideaal = (L - 2 * O.kadeR) / sp.maxSpeed + (2 * O.kadeR) / O.kadeLimiet + sp.maxSpeed / sp.accel / 2 + sp.maxSpeed / sp.brake / 2 + 14 + 11;
+    const b5 = R.maakOvertocht(o.id, 5, { ladenS: 14, lossenS: 11 }).budget;
+    ok(L > 0 && ideaal < b5, `${o.id} niveau 5: ${Math.round(ideaal)} s nodig, ${b5} s budget`);
+  }
+}
+
 console.log(`binnenvaart_test: ${n} controles ok`);

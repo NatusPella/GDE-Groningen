@@ -1,7 +1,7 @@
 // Pure test van de rondvaart-HUD (#985): scripts/rondvaarthud_test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rondvaartHudModel, watNu, verhaalPop, gemistPop, tochtPop, STAPPEN, UITLEG, SLOW } from '../game/js/rondvaartstatus.js';
+import { rondvaartHudModel, watNu, verhaalPop, gemistPop, tochtPop, tochtBudget, STAPPEN, UITLEG, SLOW } from '../game/js/rondvaartstatus.js';
 import { simHudHtml } from '../game/js/simhud.js';
 
 const bron = readFileSync(new URL('../game/js/sidejob_rondvaart.js', import.meta.url), 'utf8');
@@ -42,4 +42,21 @@ assert.ok(!/#[0-9a-f]{3,6}\b|rgb\(/i.test(html), 'geen eigen kleuren in de marku
 
 // bedrading: de strook alleen voor de eigen dienst, de kolom op het waterniveau, opruimen bij het einde
 assert.match(bron, /zetRondvaartStrook\(c, onBoat, speed\)/); assert.match(bron, /if \(c\.owner\) \{/); assert.match(bron, /maakSimKolom\('rondvaartkolom'\)/); assert.match(bron, /WATER_Y/); assert.match(bron, /simHudTik\(0, null\)/);
+// #1460: elke tocht is te halen, ook diep in de reeks en op niveau 5. Ideaal: de echte vaarlijn op topsnelheid (4,6 m/s), bij elke
+// bezienswaardigheid 7,5 s op 3,5 m/s, optrekken en afremmen. Met de oude formule (5,5 m/s, 3% per stap) faalde dit vanaf reeks 4.
+{
+  const LINE = JSON.parse(bron.match(/export const LINE = (\[\[.*?\]\]);/s)[1]);
+  const PIERS = [0, 34, 55, LINE.length - 1], SIGHTS = [2, 10, 39, 45, 56, 71, 80];
+  assert.match(bron, /tochtBudget\(len, d\.sights\.length, c\.streak, c\.level/, 'de baan rekent met tochtBudget');
+  for (let j = 0; j < PIERS.length - 1; j++) {
+    const lo = PIERS[j], hi = PIERS[j + 1];
+    let len = 0;
+    for (let i = lo; i < hi; i++) len += Math.hypot(LINE[i + 1][0] - LINE[i][0], LINE[i + 1][1] - LINE[i][1]);
+    const n = SIGHTS.filter((s) => s >= lo && s <= hi).length;
+    const ideaal = len / 4.6 + n * 7.5 * (1 - 3.5 / 4.6) + 4.6 / 1.6 / 2 + 4.6 / 2.2 / 2;
+    const krapst = tochtBudget(len, n, 8, 5);
+    assert.ok(ideaal * 1.05 < krapst, `tocht ${lo}-${hi}: ${Math.round(ideaal)} s nodig, ${Math.round(krapst)} s op reeks 8 en niveau 5`);
+    assert.ok(tochtBudget(len, n, 0, 1) > krapst, 'de reeks en het niveau maken het krapper');
+  }
+}
 console.log('rondvaarthud_test ok');

@@ -29,6 +29,14 @@ export const UITLEG = [
 
 export const SLOW = 3.6; // m/s: sneller dan dit horen de toeristen het verhaal niet (zelfde drempel als sidejob_rondvaart.js)
 
+// De tijd voor één tocht (#1460): de echte lengte van het stuk vaarlijn op 90% van de topsnelheid van de boot, de verhalen en een vaste marge,
+// iets korter per tocht in de reeks en per niveau. Eerder rekende de baan met 5,5 m/s (de boot haalt 4,6) en 3% per stap: na vier tochten op
+// rij was een tocht zelfs foutloos niet meer te halen, en dan stopt de hele dienst.
+export function tochtBudget(lengteM, verhalen, reeks = 0, niveau = 1, { topSnelheid = 4.6, praatS = 7.5 } = {}) {
+  const krap = (1 - 0.02 * Math.min(Math.max(0, reeks), 8)) * (1 - 0.02 * (Math.max(1, Math.min(5, niveau)) - 1));
+  return (lengteM / (topSnelheid * 0.9) + verhalen * praatS + 40) * krap;
+}
+
 // g: { fase: 'instappen'|'varen'|'aanleggen', steiger, naar, verhalen, verhalenTotaal, tevreden (0..100), snelheid (m/s), tijd (s of null), doelNaam, doelAfstand (m),
 //      bijBezienswaardigheid (bool), praat (0..1), instap (0..1), uitleg: bool }
 export function rondvaartHudModel(g) {
