@@ -13,9 +13,13 @@ export const FADE_OUT_MS = 1400;  // daarna zacht weg
 export const RECOVER_MS = 6000;   // de kijkafstand groeit zo lang terug
 export const RAMP_START = 0.4;    // aandeel van de kijkafstand direct na het herstel
 export const STUCK_MS = 8000;     // zo lang verloren zonder herstel: raad de speler iets aan
+// #1032 (kwaliteitsronde 0.70, S9): de sluier blijft dekkend tot de wereld weer getekend is (hooks.ready), niet een vaste HOLD_MS;
+// eerder stond er 0,5 s na het herstel een lege wereld (alleen lucht en mist) onder een half doorzichtige sluier. Nooit langer dan WORLD_WAIT_MS.
+export const WORLD_WAIT_MS = 8000;
+export const READY_TICKS = 3;     // zoveel opeenvolgende keren klaar (elke 250 ms) voordat de sluier weg mag
 
 export function createGpuState() {
-  return { phase: 'ok', lost: 0, restored: 0, firstLostAt: 0, lastLostAt: 0, lastRestoredAt: 0, lastRebuildAt: 0, lastReason: '', lastExternal: '', external: 0, veilUntil: 0, veilNote: '' };
+  return { phase: 'ok', lost: 0, restored: 0, firstLostAt: 0, lastLostAt: 0, lastRestoredAt: 0, lastRebuildAt: 0, lastReason: '', lastExternal: '', external: 0, veilUntil: 0, veilNote: '', readyAt: 0, readyRun: 0 };
 }
 
 export function noteLost(s, now, reason = '') {
@@ -34,7 +38,25 @@ export function noteRestored(s, now) {
   s.phase = 'recovering';
   s.lastRestoredAt = now;
   s.lastRebuildAt = now;
+  s.readyAt = 0;
+  s.readyRun = 0;
   return s;
+}
+
+// Eén meting tijdens het herstel: staat de wereld weer (shaders, texturen en de buurt opnieuw op de GPU)? Na READY_TICKS keer op rij ja
+// mag de sluier weg. Een nee zet de reeks terug.
+export function noteWorldCheck(s, now, ready) {
+  if (s.phase !== 'recovering' || s.readyAt) return s;
+  s.readyRun = ready ? s.readyRun + 1 : 0;
+  if (s.readyRun >= READY_TICKS) s.readyAt = now;
+  return s;
+}
+
+// Vanaf wanneer de sluier vervaagt: na HOLD_MS en pas als de wereld weer staat, of na WORLD_WAIT_MS als hij niet komt.
+export function fadeFrom(s) {
+  const hold = s.lastRestoredAt + HOLD_MS;
+  const cap = s.lastRestoredAt + WORLD_WAIT_MS;
+  return s.readyAt ? Math.min(cap, Math.max(hold, s.readyAt)) : cap;
 }
 
 // De Electron-kant (GPU-proces weg, renderer weg) komt als aparte teller binnen.
@@ -44,9 +66,9 @@ export function noteExternal(s, text) {
   return s;
 }
 
-// recovering wordt ok zodra de ramp af is
+// recovering wordt ok zodra de ramp af is en de sluier weg
 export function stepPhase(s, now) {
-  if (s.phase === 'recovering' && now - s.lastRestoredAt >= RECOVER_MS) s.phase = 'ok';
+  if (s.phase === 'recovering' && now - s.lastRestoredAt >= RECOVER_MS && now >= fadeFrom(s) + FADE_OUT_MS) s.phase = 'ok';
   return s.phase;
 }
 
@@ -63,8 +85,8 @@ export function rampAt(s, now) {
 export function veilAt(s, now) {
   if (s.phase === 'lost') return 1;
   if (s.phase === 'recovering') {
-    const t = now - s.lastRestoredAt;
-    return t <= HOLD_MS ? 1 : Math.max(0, 1 - (t - HOLD_MS) / FADE_OUT_MS);
+    const from = fadeFrom(s);
+    return now <= from ? 1 : Math.max(0, 1 - (now - from) / FADE_OUT_MS);
   }
   return now < s.veilUntil ? 1 : 0;
 }
@@ -78,7 +100,7 @@ export function noteVeil(s, now, ms, note = '') {
 
 export function veilText(s, now) {
   if (s.phase === 'lost') return now - s.lastLostAt > STUCK_MS ? 'Het beeld komt niet vanzelf terug. Je voortgang is bewaard; sluit het spel en start het opnieuw.' : 'Het beeld is even weg. Een moment, Grunn komt terug.';
-  if (s.phase === 'recovering') return 'Beeld hersteld. De omgeving bouwt zich weer op.';
+  if (s.phase === 'recovering') return veilAt(s, now) >= 1 ? 'Beeld hersteld. De omgeving bouwt zich weer op.' : 'Beeld hersteld.';
   return s.veilNote || '';
 }
 
@@ -142,6 +164,8 @@ function startRamp(hooks) {
   if (rampTimer) return;
   rampTimer = setInterval(() => {
     const now = clock();
+    // #1032: staat de wereld weer? (hooks.ready, scene3d.js); een gooiende bron telt als nee, WORLD_WAIT_MS vangt dat
+    if (gpuState.phase === 'recovering' && !gpuState.readyAt) { let r = !hooks.ready; try { if (hooks.ready) r = !!hooks.ready(); } catch (e) { r = false; } noteWorldCheck(gpuState, now, r); }
     stepPhase(gpuState, now);
     try { hooks.ramp && hooks.ramp(); } catch (e) { /* geen beeld: volgende ronde */ }
     paint(now);
@@ -150,7 +174,8 @@ function startRamp(hooks) {
 }
 
 // hooks.reset(): wat de GPU kwijt is en opnieuw getekend moet worden (omgevingskaart,
-// schaduwkaart); hooks.ramp(): de kijkafstand opnieuw uitrekenen.
+// schaduwkaart); hooks.ramp(): de kijkafstand opnieuw uitrekenen; hooks.ready(): staat de wereld weer
+// op de GPU (de sluier blijft dekkend tot dan, hooguit WORLD_WAIT_MS).
 export function watchGpuRecovery(canvas, name, hooks = {}) {
   canvas.addEventListener('webglcontextlost', (e) => {
     const now = clock();

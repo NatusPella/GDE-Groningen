@@ -946,7 +946,13 @@ export function init3D(map) {
   renderer = new THREE.WebGLRenderer({ canvas: canvas3, antialias: getSettings().quality === 'laag', powerPreference: 'high-performance' });
   wantRatio = Math.min(2, window.devicePixelRatio || 1);
   renderer.setPixelRatio(wantRatio);
-  watchContext(canvas3, 'spel', { reset: () => { envUpdater && envUpdater.invalidate(); renderer.shadowMap.needsUpdate = true; }, ramp: refreshRenderScale }); // gpuherstel.js
+  // ready (#1032): de sluier blijft dekkend tot er weer frames getekend zijn en de shaders, texturen en de buurt opnieuw op de GPU staan
+  let restoredFrame = -1;
+  watchContext(canvas3, 'spel', {
+    reset: () => { envUpdater && envUpdater.invalidate(); renderer.shadowMap.needsUpdate = true; restoredFrame = canvasFrames; },
+    ramp: refreshRenderScale,
+    ready: () => { if (restoredFrame < 0 || canvasFrames - restoredFrame < 10) return false; const rc = readyCounts(lastUpdateWorld); return rc.gpu === 0 && (rc.near || 0) === 0; },
+  }); // gpuherstel.js
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -3019,7 +3025,9 @@ function syncSpeechBubbles(world) {
   }
 }
 
+let lastUpdateWorld = null; // de wereld van het laatste beeld (de herstelsluier van gpuherstel.js vraagt daarvan readyCounts)
 export function update3D(dt, world) {
+  lastUpdateWorld = world;
   drainCompileQueue(); // perf-r3: de teller nieuwe programma's per beeld terug en een deel van de compilewachtrij
   stepTextureWarm(); // #1354: texturen van nieuwe gebouwen en batches vooraf uploaden, binnen een budget
   resetModularGeoBudget(); // perf-r3: het bouwbudget voor LOD-wissels van modulaire mensen
