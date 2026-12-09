@@ -9,6 +9,7 @@ import { cleanModus } from './voetbalregie.js';
 import { cleanView, viewVanModus, DEFAULT_VIEW } from './footballcam.js';
 import { crestSvg } from './voetbalwapen.js';
 import { knopToets } from './dsbutton.js';
+import { buildRoster } from './footballroster.js';   // dezelfde namen als op het veld: wie Tammo of Tessa speelt heet in de opstelling ook zo (kwaliteitsronde 0.70)
 import { escapeHtml as esc } from './htmlescape.js';
 
 // De voorkeur voor de uitzending (de camera-regie en de regels kaarten, blessures, strafschoppen, buitenspel, wissels) staat onder `tv` in de eigen sleutel van de voetbalvoorkeur (alleen dit apparaat);
@@ -55,8 +56,9 @@ export function scoreboardRow(sim) {
 const ROL_KORT = { keeper: 'Keeper', verdediger: 'Verdediging', middenvelder: 'Middenveld', aanvaller: 'Aanval' };
 const ROL_KORT_ENKEL = { keeper: 'Keeper', verdediger: 'Verdediger', middenvelder: 'Middenvelder', aanvaller: 'Aanvaller' };
 function opstellingModel(sim) {
+  let namen = null; try { namen = buildRoster(sim).map((r) => r.name); } catch (e) { namen = null; }
   const kant = (t) => ({ team: sim.teams[t], vorming: sim.tac && sim.tac[t] ? sim.tac[t].vorming : '', stijl: sim.tac && sim.tac[t] ? sim.tac[t].stijl : '',
-    spelers: sim.spelers.filter((p) => p.team === t).map((p, k) => ({ nr: k + 1, naam: p.naam, rol: p.rol, rolNaam: ROL_KORT[p.rol] || '', jij: sim.mensen.some((x) => x.ctl === p.id && !x.weg) })) });
+    spelers: sim.spelers.filter((p) => p.team === t).map((p, k) => ({ nr: k + 1, naam: (namen && namen[p.id]) || p.naam, rol: p.rol, rolNaam: ROL_KORT[p.rol] || '', jij: sim.mensen.some((x) => x.ctl === p.id && !x.weg) })) });
   return { thuis: kant(0), uit: kant(1), formaat: sim.formaat };
 }
 // De opstelling bij de aftrap (Club-UI 24-11): één kaart met de twee teams naast elkaar op hetzelfde raster: de lijst van thuis, één formatieveld met beide teams en de lijst van uit. De kop gebruikt de korte
@@ -65,9 +67,9 @@ function opstellingModel(sim) {
 const POS_LETTER = { keeper: 'K', verdediger: 'V', middenvelder: 'M', aanvaller: 'A' };
 const posBadge = (rol) => `<span class="vb-pos vb-pos--${(POS_LETTER[rol] || 'M').toLowerCase()}" title="${esc(ROL_KORT[rol] || '')}">${POS_LETTER[rol] || ''}</span>`;
 const VELD_LIJNEN = '<svg class="vb-veld__lijnen" viewBox="0 0 105 68" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="101" height="64"/><path d="M52.5 2V66"/><circle cx="52.5" cy="34" r="9"/><rect x="2" y="14" width="16" height="40"/><rect x="87" y="14" width="16" height="40"/><rect x="2" y="25" width="5" height="18"/><rect x="98" y="25" width="5" height="18"/></svg>';
-export function opstellingHtml(sim, plek = 'in de Euroborg', { knop = true } = {}) {
+export function opstellingHtml(sim, plek = 'in de Euroborg', { knop = true, uitwedstrijd = false } = {}) {   // uitwedstrijd: in de carrière staat je eigen club altijd links (team 0), ook als hij uit speelt
   const m = opstellingModel(sim);
-  const kant = (k, uit) => `<div class="vb-team${uit ? ' vb-team--uit' : ''}">${clubLogo(k.team, 48)}<div><h2 class="vbtv-teamnaam">${esc(k.team.kort)}</h2><p class="vbtv-sub"><span class="vb-thuisuit">${uit ? 'Uit' : 'Thuis'}</span><span>${esc(k.vorming)} · ${esc(k.stijl)}</span></p></div></div>`;
+  const kant = (k, uit) => `<div class="vb-team${uit ? ' vb-team--uit' : ''}">${clubLogo(k.team, 48)}<div><h2 class="vbtv-teamnaam">${esc(k.team.kort)}</h2><p class="vbtv-sub"><span class="vb-thuisuit">${uit !== uitwedstrijd ? 'Uit' : 'Thuis'}</span><span>${esc(k.vorming)} · ${esc(k.stijl)}</span></p></div></div>`;
   const lijst = (k) => `<div class="lijst11 vbtv-lijst" role="group" aria-label="Opstelling ${esc(k.team.kort)}"><div class="h"><span class="n">#</span><span>P</span><span>Speler</span></div><ol>${k.spelers.map((s) => `<li${s.jij ? ' class="jij vbtv-jij"' : ''}><span class="n">${s.nr}</span>${posBadge(s.rol)}<span class="nm">${esc(s.naam)}${s.jij ? ' · jij' : ''}</span></li>`).join('')}</ol></div>`;
   const W = sim.perTeam > 6 ? 56 : 26, L = sim.perTeam > 6 ? 90 : 42, clamp = (v) => Math.max(3, Math.min(97, v));
   const stip = sim.spelers.filter((p) => !p.rood).map((p) => { const jij = sim.mensen.some((x) => x.ctl === p.id && !x.weg); return `<span class="vb-spot vb-spot--klein${p.team === 0 ? ' vb-spot--tegen' : ''}${jij ? ' vb-spot--jij' : ''}" style="--spot-x:${clamp(50 + (p.y / L) * 100).toFixed(1)}%;--spot-y:${clamp(50 + (p.x / W) * 100).toFixed(1)}%"><span class="vb-spot__nr">${sim.spelers.filter((q) => q.team === p.team).indexOf(p) + 1}</span></span>`; }).join('');
@@ -104,7 +106,8 @@ export function eindModel(sim) {
 }
 export function eindHtml(sim) {
   const m = eindModel(sim);
-  const mvp = m.mvp ? `<div class="vbtv-mvp"><span class="vbtv-eyebrow">Man van de match</span><b>${esc(m.mvp.naam)}</b><em>${esc(sim.teams[m.mvp.team].kort)} · ${m.mvp.st.doelpunten ? m.mvp.st.doelpunten + (m.mvp.st.doelpunten === 1 ? ' doelpunt' : ' doelpunten') : ''}${m.mvp.st.assists ? ' · ' + m.mvp.st.assists + (m.mvp.st.assists === 1 ? ' assist' : ' assists') : ''}${m.mvp.st.reddingen ? ' · ' + m.mvp.st.reddingen + ' reddingen' : ''}${m.mvp.st.tackles ? ' · ' + m.mvp.st.tackles + ' tackles' : ''}</em></div>` : '';
+  const mvpDelen = (st) => [st.doelpunten ? st.doelpunten + (st.doelpunten === 1 ? ' doelpunt' : ' doelpunten') : '', st.assists ? st.assists + (st.assists === 1 ? ' assist' : ' assists') : '', st.reddingen ? st.reddingen + (st.reddingen === 1 ? ' redding' : ' reddingen') : '', st.tackles ? st.tackles + (st.tackles === 1 ? ' tackle' : ' tackles') : ''].filter(Boolean);   // geen losse ' · ' als doelpunten ontbreken, en enkelvoud bij 1 (kwaliteitsronde 0.70)
+  const mvp = m.mvp ? `<div class="vbtv-mvp"><span class="vbtv-eyebrow">Man van de match</span><b>${esc(m.mvp.naam)}</b><em>${esc([sim.teams[m.mvp.team].kort, ...mvpDelen(m.mvp.st)].join(' · '))}</em></div>` : '';
   return `<div class="vbtv-kop"><span class="vbtv-eyebrow">Eindsignaal · ${esc(m.uitslag)}</span><h2>${clubLogo(sim.teams[0], 34)} ${esc(sim.teams[0].kort)} <b>${m.score[0]}</b> - <b>${m.score[1]}</b> ${esc(sim.teams[1].kort)} ${clubLogo(sim.teams[1], 34)}</h2></div>` +
     `<div class="vbtv-scorers"><p>${m.thuis.join(', ') || '&nbsp;'}</p><p>${m.uit.join(', ') || '&nbsp;'}</p></div>${mvp}${m.rijen.length ? statTabel(m.rijen) : ''}`;
 }

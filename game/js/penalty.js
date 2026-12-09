@@ -150,12 +150,16 @@ function bouw(w) {
   return { root, bord, bal, kruis, keeper };
 }
 
+// Tijdens een voetbalwedstrijd in de Euroborg staat het doel van de penaltyserie niet op het veld (bij 11 tegen 11 stond het achter het echte doel, met een tweede strafschopgebied; kwaliteitsronde 0.70).
+let verborgen = false;
+export function zetPenaltyVerborgen(on) { verborgen = !!on && !game; if (built) { built.root.visible = built.root.visible && !verborgen; built.bord.visible = built.root.visible; } }
+
 function updateLod(w) {
   const p = hoofdspeler(w);
   const d = Math.hypot(p.x - GOAL.x, p.y - GOAL.y);
   if (!built && d < DETAIL_M) built = bouw(w);
   if (!built) return;
-  built.root.visible = d < DETAIL_M + 80 || !!game;
+  built.root.visible = (d < DETAIL_M + 80 || !!game) && !verborgen;
   built.bord.visible = built.root.visible;
 }
 
