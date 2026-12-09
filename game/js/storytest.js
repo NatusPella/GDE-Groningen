@@ -749,6 +749,8 @@ export async function runStoryTest(world) {
             // M00 (new arc): the opening scenes of the script play by themselves, and finish when skipped too
             const started = await waitFor(() => S().goalPhase() !== 'wait', 25000);
             check(`${cur.id}: the opening plays`, started, String(S().goalPhase()));
+            // desktop --story-test --url-flags=openingfilm (#1480): the staged film plays, not the old opening it falls back on (the film loads its module first)
+            if (FLAGS.openingfilm) check(`${cur.id}: the opening film plays`, await waitFor(() => (window.__openingFilmGestart || 0) > 0, 10000), 'de film startte niet');
             await drain(world, 500);
             check(`${cur.id}: the opening completes the step`, await waitFor(() => { const c = S().current(); return !c || c.id !== cur.id; }, 8000), JSON.stringify(S().current()));
           } else if (step.goal && step.goal.type === 'padel' && window.__padel) {

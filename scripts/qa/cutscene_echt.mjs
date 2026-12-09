@@ -1,5 +1,7 @@
 // Echte sessie voor cutscenes: nieuw spel, de opening en de scènes erna in real time, met een skip-test (cutscene_echt.page.js).
-//   node scripts/qa/cutscene_echt.mjs --out=<map binnen de worktree> [--max=300] [--scherm=1600x900] [--skip-na=<s>] [--dens=<van>,<tot>] [--game-dir=<stage>]
+//   node scripts/qa/cutscene_echt.mjs --out=<map binnen de worktree> [--max=300] [--scherm=1600x900] [--skip-na=<s>] [--dens=<van>,<tot>] [--game-dir=<stage>] [--openingfilm]
+// --openingfilm: de geënsceneerde openingsfilm in plaats van de oude opening (--autoplay zet hem anders uit, devflags.js). De film zelf
+// controleren (shots, ondertitels, zwart, speelbaar einde) doet scripts/qa/openingfilm_echt.mjs.
 // Via de veilige runner (slot, wegwerpprofiel). Uitvoer: <out>/shots-*.png, echt.json, run.log, electron.log.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +21,7 @@ const skipNa = arg('skip-na', '');
 fs.writeFileSync(script, `window.__ce = ${JSON.stringify({ maxS: Number(arg('max', 300)), skipNa: skipNa === '' ? null : Number(skipNa), dens: arg('dens', '') ? arg('dens').split(',').map(Number) : null })};\n` + fs.readFileSync(path.join(HERE, 'cutscene_echt.page.js'), 'utf8'));
 const args = ['.', '--windowed', '--stil', '--audio-graph', '--autoplay=1', '--force-device-scale-factor=1', `--window-size=${/^\d{3,4}x\d{3,4}$/.test(arg('scherm', '')) ? arg('scherm') : '1600x900'}`,
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
-  `--smoke-test=${path.join(out, 'shots.png')}`, `--perf-script=${script}`];
+  `--smoke-test=${path.join(out, 'shots.png')}`, `--perf-script=${script}`, ...(process.argv.includes('--openingfilm') ? ['--url-flags=openingfilm'] : [])];
 const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NO_THROTTLE: '1', GDE_NIEUW_VERHAAL: '1' } });
 try {
   const r = await R.runElectron({ electron: R.findElectron(ROOT), args, cwd: path.join(ROOT, 'desktop'), env, out, log, slot: { label: 'cutscene-echt', maxOthers: Number(process.env.UXC_MAXOTHERS || 1), waitMin: 240 }, timeoutMin: Number(arg('max', 300)) / 60 + 12 });

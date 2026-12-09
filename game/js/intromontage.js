@@ -1948,6 +1948,8 @@ export function playIntroMontage(w, { startAt = 0, flyShot, onDone, maxShots = I
     },
   });
   if (!ok) cleanup(r);
+  // QA-haak (#1480): hoe vaak de film echt begon; de storytest en scripts/qa/openingfilm_echt.mjs zien zo of de film speelde en niet de terugval
+  else if (film && typeof window !== 'undefined') window.__openingFilmGestart = (window.__openingFilmGestart || 0) + 1;
   return ok;
 }
 

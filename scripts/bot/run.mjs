@@ -13,6 +13,7 @@
 //   --zonder-water   schakelt waterAhead (water voor de auto als hindernis) uit, om het rijgedrag met en zonder te vergelijken
 //   --zonder-startplek   laat de bot zelf naar de start van M01 reizen (standaard zet hij zich er in één keer heen: de nieuwe-spelplek is
 //                        willekeurig en die rit van 2 tot 15 minuten zegt niets over akte 1, #387)
+//   --openingfilm   speelt de echte openingsfilm (--autoplay zet hem anders uit, devflags.js); met --watch kijkt de bot hem uit, anders slaat hij hem over
 //   --reizen zet de reisbeats aan (standaard uit in de bot; de bot kiest dan de eerste optie, Meerijden)
 //   --from=T1 springt eerst naar die stap en speelt dan door (de sprong van een sweep slaat reisstappen over, dit niet)
 //   --skip-from slaat die stap na de sprong over (cheat): de volgende stap, bv. een reisstap, begint dan bij jouw plek
@@ -191,7 +192,7 @@ const R = (await import(pathToFileURL(path.join(ROOT, 'scripts', 'lib', 'electro
 const rdirs = R.prepareRunDir(OUT);
 const rlog = R.makeLog(OUT, 'runner.log', { echo: false });
 const electronExe = fs.existsSync(electron) ? electron : R.findElectron(ROOT);
-const botArgs = ['.', ...(process.env.GDE_ELECTRON_FLAGS ? process.env.GDE_ELECTRON_FLAGS.split(' ').filter(Boolean) : []), '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${/^\d{3,4}x\d{3,4}$/.test(arg('scherm', '')) ? arg('scherm') : '1280x720'}`, '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion', `--autoplay=${seed}`, ...(flag('audio') ? ['--audio-graph'] : []), ...(flag('reizen') ? ['--reizen'] : []),
+const botArgs = ['.', ...(process.env.GDE_ELECTRON_FLAGS ? process.env.GDE_ELECTRON_FLAGS.split(' ').filter(Boolean) : []), '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${/^\d{3,4}x\d{3,4}$/.test(arg('scherm', '')) ? arg('scherm') : '1280x720'}`, '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion', `--autoplay=${seed}`, ...(flag('audio') ? ['--audio-graph'] : []), ...(flag('reizen') ? ['--reizen'] : []), ...(flag('openingfilm') ? ['--url-flags=openingfilm'] : []),
   `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, `--bot-events=${events}`];
 let r;
 for (let poging = 1; poging <= 2; poging++) {
