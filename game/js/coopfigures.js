@@ -34,6 +34,20 @@ export function walkSpeed(prev, cur, dt) {
 const AIM_UPPER = UPPER.indexOf('aim');
 export const remoteAim = (f) => (f && f.coopWapen && (f.coopUpper | 0) === AIM_UPPER ? f.coopWapen : null);
 
+// #1350/#1474: de lappenpop van een neergeslagen medespeler (coopfigures3d.js). Pure stand per beeld, uit het veld 'down' van het
+// snapshot: 'val' (net neer: maak de pop), 'ligt', 'op' (weer rechtop: state 'alive' laat ragdoll.js de pop oplossen) of 'staat'.
+// De pop is een dood-stand (geen eigen opstaan: wie neer is, blijft liggen tot het snapshot zegt dat hij op is).
+export function ligStand(f, neer) {
+  if (!f) return 'staat';
+  if (neer) {
+    if (f.state === 'neer') return 'ligt';
+    f.state = 'neer';
+    return f.ragdoll ? 'ligt' : 'val';
+  }
+  if (f.state === 'neer') { f.state = 'alive'; return 'op'; }
+  return 'staat';
+}
+
 // Hoogte van het label boven de figuur en tekst/kleur van het label (naam en kleur uit de lijst met spelers).
 // (#1474) bij het hoofd: het kaartje (0,45 hoog) begint net boven pet of haar (hoofd op 1,655 m, models3d_people HEAD_Y), niet een halve meter erboven
 export const LABEL_Y = 2.1;
