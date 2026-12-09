@@ -13,6 +13,9 @@ const lees = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url),
 t('Spelers-pil heeft een eigen strook: zone E (prestatie) begint erboven, ook staand op touch', () => {
   assert.match(lees('hudcards.css'), /\.hud-cards-e \{[^}]*bottom: calc\([^;]*var\(--hud-pil-h, 0px\)\)/);
   assert.match(lees('touch.js'), /touch-portrait #hud \.hud-cards-e \{ bottom: calc\(max\([^;]*\+ var\(--hud-pil-h, 0px\)\)/);
+  const tj = lees('touch.js');
+  assert.equal(tj.split(String.fromCharCode(10)).filter((r) => r.includes('#hud .hud-fcol {') && r.includes('var(--hud-pil-h, 0px)')).length, 3, 'op aanraak schuift ook de plaatsnaam boven de pil (live boerentest met aanraakbediening)');
+  assert.ok(tj.includes('touch-portrait #hud .cs-hint.cs-in-hud { bottom: max('), 'staand staat de pil boven de knoppenstrook');
   const ui = lees('coopspelersui.js');
   assert.ok(ui.includes("hud.style.setProperty('--hud-pil-h'") && ui.includes("hud.style.removeProperty('--hud-pil-h')"), 'de pil zet en wist zijn strook');
 });

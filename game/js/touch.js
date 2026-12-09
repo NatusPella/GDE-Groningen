@@ -97,17 +97,19 @@ html.touch-device #hud .hud-ctx { display: none; }
 html.touch-device #hud .stunt-hud { right: calc(var(--hud-edge) + 260px / var(--ui, 1)); }
 html.touch-device .mv-close { display: inline-flex !important; }
 html.touch-device .m-hint, html.touch-device #start-screen .ss-foot { display: none; }
-html.touch-device #hud .hud-fcol { left: var(--hud-edge); bottom: calc(var(--mm-bottom) + var(--mm-size) + 6px); }
+html.touch-device #hud .hud-fcol { left: var(--hud-edge); bottom: calc(var(--mm-bottom) + var(--mm-size) + 6px + var(--hud-pil-h, 0px)); }
 /* In landschap staat de balk naast de minimap en reikt de straatnaam (breder dan
    de kaart) tot in de kolom van de linkerknoppen; 20 px houdt de onderkant van
    die tekst vrij van de bovenste knop (#463). */
-html.touch-device:not(.touch-portrait) #hud .hud-fcol { bottom: calc(var(--mm-bottom) + var(--mm-size) + 20px); }
+html.touch-device:not(.touch-portrait) #hud .hud-fcol { bottom: calc(var(--mm-bottom) + var(--mm-size) + 20px + var(--hud-pil-h, 0px)); } /* S13: boven de strook van de Spelers-pil (live boerentest: de pil lag op de plaatsnaam) */
 /* De linkerbalk van de aanraakbediening staat in portret boven de minimap; de
    straatnaam en de prestatiekaart van de linkerkolom schuiven dan boven die
    strook langs in plaats van eronder (#463: RENNEN lag op BINNENSTAD). --t-left-top
    is de bovenkant van de balk in schermpixels (touch.js); gedeeld door --ui omdat
    de zoom van #hud meetelt. Zonder de variabele blijft de oude plek boven de kaart. */
-html.touch-device.touch-portrait #hud .hud-fcol { bottom: max(calc(var(--mm-bottom) + var(--mm-size) + 6px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 6px)); }
+html.touch-device.touch-portrait #hud .hud-fcol { bottom: calc(max(calc(var(--mm-bottom) + var(--mm-size) + 6px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 6px)) + var(--hud-pil-h, 0px)); }
+/* S13: staand staat de Spelers-pil boven de knoppenstrook links, niet erop */
+html.touch-device.touch-portrait #hud .cs-hint.cs-in-hud { bottom: max(calc(var(--mm-bottom) + var(--mm-size) + 8px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 8px)); }
 html.touch-device.touch-portrait #hud .hud-cards-e { bottom: calc(max(calc(var(--mm-bottom) + var(--mm-size) + 14px), calc(var(--t-left-top, 0px) / var(--ui, 1) + 14px)) + var(--hud-pil-h, 0px)); }
 /* #805: staand zakt de plaatsnaam onder de knoppenrij (Pauze/Meer) en wordt hij smaller, zodat
    hij niet onder de knoppen of over de minimap valt; in landschap blijft de bestaande plaats. */
