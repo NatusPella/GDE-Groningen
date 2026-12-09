@@ -20,6 +20,8 @@ export const unmetRequirement = (w, def) => (impl.unmetRequirement ? impl.unmetR
 export const requirementMet = (w, key) => (impl.requirementMet ? impl.requirementMet(w, key) : true);
 export const requirementPlace = (w, key) => (impl.requirementPlace ? impl.requirementPlace(w, key) : null);
 export const activeStage = () => (impl.activeStage ? impl.activeStage() : null);
+// the running mission's def, or null (F3c: prompts.js asks whether the player is sneaking)
+export const activeMissionDef = () => { const i = impl.activeMissionIndex ? impl.activeMissionIndex() : -1; return i >= 0 ? (getMissionDefs()[i] || null) : null; };
 
 export function isNight(w) {
   const h = w.dayNight ? w.dayNight.hour : w.clock;
