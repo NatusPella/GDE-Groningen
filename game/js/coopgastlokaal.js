@@ -48,7 +48,18 @@ function meldBezig(world, id) {
   try { if (n && n.role === 'client' && n.session && n.session.sendEvent) n.session.sendEvent(bezigEvent(nu)); } catch (e) { /* de verbinding is er even niet */ }
 }
 
+// #1465: een nieuw spel zet bij de opening (story.js, stap M00) 'opening-wacht' op de body: de HUD blijft weg tot de film begint.
+// Een gast die meedoet draait het eigen verhaal niet meer (updateGameplay stopt voor hem), dus niets haalde de klasse weg en de
+// gast speelde de hele sessie zonder HUD. Een gast heeft geen eigen opening; de film van de gastheer verbergt de HUD zelf (cine-hide-hud).
+export function gastZonderOpeningWacht(doc = typeof document !== 'undefined' ? document : null) {
+  const cl = doc && doc.body && doc.body.classList;
+  if (!cl || !cl.contains('opening-wacht')) return false;
+  cl.remove('opening-wacht');
+  return true;
+}
+
 export function updateGastLokaal(world, dt = 1 / 60) {
+  gastZonderOpeningWacht();
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)

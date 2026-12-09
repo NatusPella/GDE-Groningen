@@ -11,6 +11,10 @@ import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
 import * as L from '../game/js/loopbaan.js';
 import * as Live from '../game/js/loopbaanlive.js';
+import { begin as meedoenBegin } from '../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): wat de gastheer hier verdient hoort bij een lopende opdracht
+// waar de gasten aan meedoen (de tik van de gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import * as BL from '../game/js/boerderijlive.js';
 import * as BZ from '../game/js/bezitlive.js';
 import * as CL from '../game/js/voetbalcarrierelive.js';
@@ -77,7 +81,7 @@ function sessie(hostD, gastDs) {
   s.stap(4);
   return s;
 }
-const verdien = (s, vak, basis, xp) => alsToestel(s.host, () => Live.loopbaanVerdien(s.hw, vak, basis, { xp, n: 1 }));
+const verdien = (s, vak, basis, xp) => alsToestel(s.host, () => { opdracht(s.hw); return Live.loopbaanVerdien(s.hw, vak, basis, { xp, n: 1 }); });
 
 const VERVOER = ['bus', 'taxi', 'trein'];
 const ALLE_VAKKEN = [...VERVOER, 'water', 'lucht', 'horeca', 'landbouw'];

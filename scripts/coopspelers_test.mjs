@@ -29,7 +29,7 @@ t('wie het spel opende ziet de ping van elke gast; wie zelf in een opdracht zit 
   const r = spelersRijen({ mijnSlot: 0, roster, partners: partners.filter((p) => p.slot !== 0), mijn: { x: 0, y: 0, rijdt: true }, rtt: (s) => (s === 1 ? 34.4 : s === 2 ? 180 : null), opdracht: 'Het Loket' });
   assert.equal(r[0].naam, 'Tammo'); assert.equal(r[0].doet, 'aan het stuur · in opdracht');
   assert.equal(rijTekst(r[1]), 'Tessa · in een voertuig · goed 34 ms · 100 m'.replace('goed 34 ms · 100 m', 'goed 34 ms · 100 m'));
-  assert.match(rijTekst(r[2]), /haperd 180 ms/);
+  assert.match(rijTekst(r[2]), /hapert 180 ms/);
 });
 t('een gast kent alleen zijn eigen ping; neergeslagen blijft neergeslagen, ook in een opdracht', () => {
   const p = partners.map((x) => (x.slot === 0 ? { ...x, tekst: 'neergeslagen', status: 'neer' } : x));
@@ -62,7 +62,7 @@ t('de spelerslijst zet de groep bij de naam: de leider "leidt <label>", de deeln
   assert.equal(by(1).groep, 'leidt Kluisklus', 'een gast die zijn eigen groep begon is daar de leider');
   assert.equal(by(3).groep, ''); assert.equal(by(3).leidt, false, 'wie niet meedoet ziet niets');
   assert.equal(rijTekst(by(0)), 'Tammo (jij) · te voet · leidt Het Loket · goed');
-  assert.equal(rijTekst(by(2)), 'Rik · onbekend · Het Loket · haperd', 'de groep komt tussen wat je doet en de verbinding');
+  assert.equal(rijTekst(by(2)), 'Rik · onbekend · Het Loket · hapert', 'de groep komt tussen wat je doet en de verbinding');
   assert.equal(groepTekstVoor(null, 0), '');
   assert.equal(groepTekstVoor({ label: '', leider: 1, deelnemers: [1] }, 1), 'leidt de groep', 'zonder label blijft de leider zichtbaar');
   assert.equal(groepTekstVoor({ label: '', leider: 0, deelnemers: [0, 1] }, 1), '', 'zonder label en zonder leiderschap niets');

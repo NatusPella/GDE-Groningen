@@ -34,5 +34,26 @@ t('stil telt per beeld af: gaat de gast uit de activiteit of stopt het spel, dan
   i.endFrame(); assert.equal(i.stil, 0); assert.notDeepEqual(i.axis(), [0, 0]);
   i.endFrame(); assert.equal(i.stil, 0, 'nooit negatief');
 });
+// #1465: coopgastlokaal.js laadt three van een CDN en is hier niet te importeren; de test leest de bron.
+{
+  const fs = await import('node:fs');
+  const bron = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
+  const m = bron.match(/export function gastZonderOpeningWacht\([^)]*\) \{[\s\S]*?\n\}/);
+  const f = m && new Function(m[0].replace(/^export /, '') + '\nreturn gastZonderOpeningWacht;')();
+  const maakDoc = (...klassen) => { const s = new Set(klassen); return { body: { classList: { contains: (k) => s.has(k), remove: (k) => s.delete(k), has: (k) => s.has(k) } } }; };
+  t('#1465: een gast die meedoet houdt geen opening-wacht van zijn eigen (verlaten) opening: de HUD komt terug', () => {
+    assert.ok(f, 'gastZonderOpeningWacht ontbreekt');
+    const d = maakDoc('game-started', 'opening-wacht');
+    assert.equal(f(d), true);
+    assert.equal(d.body.classList.has('opening-wacht'), false);
+    assert.equal(d.body.classList.has('game-started'), true, 'de rest van de body blijft');
+    assert.equal(f(d), false, 'daarna is er niets meer te doen');
+    assert.equal(f(null), false, 'zonder document geen fout');
+  });
+  t('#1465: updateGastLokaal haalt de klasse elke beeld weg, vóór de vroege returns (wedstrijd, menu, winkel)', () => {
+    const body = bron.slice(bron.indexOf('export function updateGastLokaal'));
+    assert.match(body.split('\n')[1], /gastZonderOpeningWacht\(\)/);
+  });
+}
 console.log(`coopgastlokaal_test: ${n}/${n} ok`);
 process.exit(0);

@@ -18,6 +18,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Samen spelen, trein: na een dienst kan een gast weer instappen in de trein (dat bleef geweigerd), en de conducteur begint door van wagen te wisselen geen nieuwe ronde meer binnen de rusttijd. Samen bezorgen: een gast die alleen zijn eigen bezorgbaan doet krijgt weer één adres.
 
 - De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen "desktop" of "android", geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
+- Samen spelen: wie meedoet in het spel van een ander heeft weer een HUD (minimap, klok, snelheid, gezondheid en de Spelers-knop). Bij een nieuw spel bleef de HUD de hele sessie weg (#1465)
+- Samen spelen: geld van wie het spel opende gaat alleen nog naar wie aan die opdracht, dienst of wedstrijd meedoet. Een oogst, een prijs bij de botsauto's of het carbidschieten, of een uitdaging die hij alleen deed, gaf voorheen elke verbonden speler het volle bedrag, ook wie elders rondliep. In de spelerslijst staat de verbinding nu goed gespeld als "hapert"
 
 ## [0.69.0] - 2026-12-01
 

@@ -10,7 +10,7 @@ import { groepen as groepenLijst } from './coopmissie.js';
 import { richtingVan } from './playerstatus.js';
 
 export const VORM_TEKEN = { driehoek: '▲', ruit: '◆', vierkant: '■', cirkel: '●', vijfhoek: '⬟', ster: '★', plus: '✚', kruis: '✖', maan: '☾', hart: '♥', bliksem: 'ϟ', druppel: '◖', blok: '▮', golf: '≈', schild: '⬢', bloem: '✿' };
-export const VERBINDING_TEKST = { ok: 'goed', lag: 'haperd', lost: 'weg' };
+export const VERBINDING_TEKST = { ok: 'goed', lag: 'hapert', lost: 'weg' };
 
 // Een spelerskleur komt in een style-attribuut (coopspelersui.js rijHtml): alleen '#rrggbb' komt door,
 // ook als een (aangepaste) host iets anders meestuurt (#592). Escapen alleen is niet genoeg: `;` en `(`

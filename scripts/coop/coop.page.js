@@ -1845,6 +1845,8 @@ const PHASES = {
       const me = await qaIk();
       const c = w.companion; // op een gast is de gastheer world.companion (coopclient.js bodyFor): met welk model en welk label?
       log('qa-mensen-gast-host', { companion: c ? { character: c.character || null, coopChar: c.coopChar || null, opHost: h ? qaR(Math.hypot(c.x - h.x, c.y - h.y)) : null } : null, figuren: Object.keys(w.coopFigures || {}) });
+      // #1465: welke body-klassen houden de HUD van de gast verborgen (game-started, opening-wacht, cine-hide-hud)?
+      log('qa-mensen-gast-hud', { body: document.body.className, hudOpacity: (() => { const el = document.querySelector('#hud > :not(.hud-damage)'); return el ? getComputedStyle(el).opacity : null; })() });
       log('qa-mensen-gast', { host: h ? { afstand: qaR(Math.hypot(h.x - me.x, h.y - me.y)) } : null, roster: (w.coopRoster || []).map((r) => ({ slot: r.slot, char: r.char, outfit: r.avatar && r.avatar.outfit ? String(r.avatar.outfit).slice(0, 40) : null })) });
       shot('qa-mensen-gast');
     }

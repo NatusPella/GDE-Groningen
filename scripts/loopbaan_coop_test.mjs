@@ -9,6 +9,11 @@ import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
 import * as L from '../game/js/loopbaan.js';
 import * as Live from '../game/js/loopbaanlive.js';
+import { begin as meedoenBegin } from '../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): wat de gastheer hier verdient hoort bij een lopende opdracht
+// waar de gasten aan meedoen (de tik van de gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
+const verdienMee = (w, ...rest) => { opdracht(w); return Live.loopbaanVerdien(w, ...rest); };
 
 let n = 0, fails = 0;
 const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
@@ -45,7 +50,7 @@ t('3 gasten met verschillende niveaus: elk verdient volgens zijn eigen niveau, d
   const s = avond([{ bus: 3 }, { bus: 6 }, {}], { bus: 2 });
   s.step(4);
   // de gastheer rondt een bijbaanronde af: 100 euro basis, 10 punten
-  const betaald = s.host.profiel && s.alsSpeler(s.host, () => Live.loopbaanVerdien(s.host.w, 'bus', 100, { xp: 10, n: 1, uniek: 'lijn' }));
+  const betaald = s.host.profiel && s.alsSpeler(s.host, () => verdienMee(s.host.w, 'bus', 100, { xp: 10, n: 1, uniek: 'lijn' }));
   assert.equal(betaald, 105, 'niveau 2 betaalt 5% meer');
   s.step(2);
   // 100 basis: elke meespeler krijgt het volle bedrag (#452), elk met zijn eigen factor: 10%, 30%, 0%
@@ -75,7 +80,7 @@ t('een niveau omhoog bij een gast komt als kaartje bij die gast, niet bij de and
   const s = avond([{}, {}, {}]);
   s.step(4);
   s.gs[1].profiel.vakken.bus.xp = 48; // twee punten voor niveau 2
-  s.alsSpeler(s.host, () => Live.loopbaanVerdien(s.host.w, 'bus', 60, { xp: 10 }));
+  s.alsSpeler(s.host, () => verdienMee(s.host.w, 'bus', 60, { xp: 10 }));
   s.step(2);
   const heeft = (w) => w.messages.some((m) => /Invalchauffeur: Bus niveau 2, 5% meer loon/.test(m));
   assert.deepEqual(s.gs.map((g) => heeft(g.w)), [false, true, false]);
@@ -86,10 +91,10 @@ t('een niveau omhoog bij een gast komt als kaartje bij die gast, niet bij de and
 t('een ander vak, een ander niveau: padel van de gast telt niet voor een bijbaanronde in een bus', () => {
   const s = avond([{ padel: 6 }]);
   s.step(3);
-  s.alsSpeler(s.host, () => Live.loopbaanVerdien(s.host.w, 'bus', 100, { xp: 10 }));
+  s.alsSpeler(s.host, () => verdienMee(s.host.w, 'bus', 100, { xp: 10 }));
   s.step(2);
   assert.equal(s.gs[0].w.money, 100, 'het hoge padelniveau van de gast maakt zijn buswerk niet beter betaald');
-  s.alsSpeler(s.host, () => Live.loopbaanVerdien(s.host.w, 'padel', 100, { xp: 10 }));
+  s.alsSpeler(s.host, () => verdienMee(s.host.w, 'padel', 100, { xp: 10 }));
   s.step(2);
   assert.equal(s.gs[0].w.money, 100 + 130);
 });
@@ -97,7 +102,7 @@ t('een ander vak, een ander niveau: padel van de gast telt niet voor een bijbaan
 t('een beloning zonder vak (een missie) is voor elke meespeler het volle bedrag', () => {
   const s = avond([{ bus: 6 }, {}]);
   s.step(3);
-  s.host.w.coopDeel(400);
+  opdracht(s.host.w); s.host.w.coopDeel(400);
   s.step(2);
   assert.deepEqual(s.gs.map((g) => g.w.money), [400, 400]);
   assert.deepEqual(s.gs.map((g) => g.profiel.vakken.bus.xp), [L.XP_DREMPELS[5], 0]);
@@ -124,7 +129,7 @@ for (const spelers of [8, 16]) {
     const niveaus = Array.from({ length: spelers - 1 }, (_, i) => ({ trein: (i % 6) + 1 }));
     const s = avond(niveaus);
     s.step(4);
-    s.alsSpeler(s.host, () => Live.loopbaanVerdien(s.host.w, 'trein', 200, { xp: 20 }));
+    s.alsSpeler(s.host, () => verdienMee(s.host.w, 'trein', 200, { xp: 20 }));
     s.step(3);
     s.gs.forEach((g, i) => {
       assert.equal(g.w.money, L.loon(metXp(niveaus[i]), 'trein', 200), `speler ${i + 1}: niveau ${(i % 6) + 1}`);

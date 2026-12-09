@@ -154,6 +154,10 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   de oude samenwerkingsbonus bestaat daar niet meer. De 1+1=3-factor is een tweede,
   aparte laag uit `game/js/groepsbonus.js:16` en gaat op de betaalhaak over het bedrag
   van die speler; wedstrijden belonen per plek.
+- Alleen wie meedoet krijgt geld (besluit coördinator 09-12): een uitbetaling van de host zonder
+  groep, zonder lopende opdracht en zonder deelnemerslijst (`slots`) gaat naar niemand
+  (`deelMetGasten` in `coopnet.js`). Een oogst, een kermisprijs of een solo-uitdaging van de host
+  is dus van hem alleen; bus, trekker, trein, arena en kraak noemen hun deelnemers zelf.
 - Iedere speler schrijft zijn eigen save: elke 60 s, na een gelukte opdracht, bij
   binnenkomst en bij het einde van de sessie. Alleen in een echte sessie: Alleen
   spelen (de sessie van één, #554) houdt zijn eigen save-momenten en schrijft geen

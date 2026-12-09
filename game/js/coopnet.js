@@ -1115,7 +1115,12 @@ export function deelMetGasten(world, bedrag, info = null) {
   const groep = info && Number(info.groepsbasis) > 0 ? { basis: Math.floor(Number(info.groepsbasis)), n: Math.max(2, Math.round(Number(info.groepsn) || 2)) } : null;
   const door = extra || groep ? { ...(extra || {}), ...(groep || {}) } : null;
   const gid = info && typeof info.opdracht === 'string' && info.opdracht ? info.opdracht : null; // de groep die dit uitbetaalt (#452)
-  const slots = deelSlots(n, gid).filter((s) => !(info && Array.isArray(info.slots)) || info.slots.includes(s)); if (!slots.length) return 0; // info.slots: alleen wie aan de dienst meedoet (bus, #444)
+  // Beloning alleen voor wie meedoet (besluit coördinator 09-12, #1460): zonder groep (geen lopende opdracht en geen id) en zonder
+  // info.slots deed niemand mee. Voorheen kreeg dan elke verbonden gast het volle bedrag, ook wie elders rondliep (een oogst, de
+  // carbid- of botsautoprijs, een uitdaging van de gastheer alleen).
+  const expliciet = !!(info && Array.isArray(info.slots));
+  if (!expliciet && !gid && !standVan(n.meedoen)) return 0;
+  const slots = deelSlots(n, gid).filter((s) => !expliciet || info.slots.includes(s)); if (!slots.length) return 0; // info.slots: alleen wie aan de dienst meedoet (bus, #444)
   let k = 0;
   const id = gebeurtenisId(n.sessieId || (n.sessieId = maakSessieId()), 'b', n.beloningTeller = (n.beloningTeller || 0) + 1); // één id per gebeurtenis, voor alle gasten (#448)
   for (const slot of slots) if (payGuest(world, geld, slot, door, id)) k++;

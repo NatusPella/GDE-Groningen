@@ -8,6 +8,10 @@
 import assert from 'node:assert/strict';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
+import { begin as meedoenBegin } from '../../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
+// gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import { createWeatherState, stepWeather, regionWeather, REGION_IDS } from '../../game/js/weatherstate.js';
 import { planFigures } from '../../game/js/coopfigures.js';
 import { pingMarkers, pingPlek, KIJK_AFSTAND, PING_TOETSEN } from '../../game/js/coopping.js';
@@ -90,12 +94,12 @@ t('de speelklok loopt gelijk met de gastheer voor alle drie de gasten', () => {
 t('geld en beloningen: missies en bijbanen geven elke meespelende gast het volle bedrag (#452), in de eigen portemonnee; wie weg is krijgt niets', () => {
   const s = avond(3, { hostExtra: { money: 500 } }); s.step(3);
   assert.equal(typeof s.hw.coopDeel, 'function', 'de gastheer zet de haak voor missies, bijbanen en prijzen');
-  s.hw.money += 1000; s.hw.coopDeel(1000); s.step(1); // de missie gaf de gastheer 1000; elke gast krijgt ook 1000
+  s.hw.money += 1000; opdracht(s.hw); s.hw.coopDeel(1000); s.step(1); // de missie gaf de gastheer 1000; elke gast krijgt ook 1000
   assert.deepEqual(s.gs.map((g) => g.gw.money), [1000, 1000, 1000]);
   assert.deepEqual(s.gs.map((g) => g.gw.coopVerdiend), [1000, 1000, 1000], 'bijgehouden voor de eigen save van elke gast');
   assert.equal(s.hw.money, 1500, 'de gastheer houdt zijn volle bedrag (500 + 1000)');
   s.gs[2].link.cut(); s.step(8);
-  s.hw.money += 300; s.hw.coopDeel(300); s.step(1);
+  s.hw.money += 300; opdracht(s.hw); s.hw.coopDeel(300); s.step(1);
   assert.deepEqual(s.gs.map((g) => g.gw.money), [1300, 1300, 1000], 'de speler die weg is mist het');
   assert.equal(N.deelMetGasten(s.hw, 0), 0, 'een bedrag van 0 geeft niets');
   assert.equal(N.deelMetGasten(s.gs[0].gw, 100), 0, 'een gast deelt niets uit');

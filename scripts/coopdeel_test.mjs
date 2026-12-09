@@ -3,13 +3,19 @@
 import assert from 'node:assert/strict';
 import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
+import { begin as meedoenBegin, antwoord as meedoenAntwoord } from '../game/js/coopmeedoen.js';
 import { registerSaveGame, registerSaveTimers, registerGastBoek } from '../game/js/savehook.js';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
 const INFO = { game: 'GDE', proto: 1, version: '1', tiles: '-', story: 'nieuw' };
 const mkWorld = (extra = {}) => ({ player: { x: 0, y: 0, angle: 0, character: 'tammo', vx: 0, vy: 0 }, companion: { x: 1, y: 1, angle: 0, character: 'anita' }, coop: { local: true }, money: 0, wanted: 0, camYaw: 0, time: 0, messages: [], addMessage(m) { this.messages.push(m); }, input: { axis: () => [0, 0], isDown: () => false, wasPressed: () => false }, ...extra });
-function sessie(gasten) {
+// Een lopende opdracht waar alle gasten J op zeiden: beloning is alleen voor wie meedoet (besluit 09-12, #1460).
+function iedereenMee(hw, id = '1|Opdracht') {
+  const st = hw.coopNet.meedoen, slots = hw.coopNet.hub.roster.spelers.map((x) => x.slot).filter((x) => x !== 0);
+  meedoenBegin(st, id, slots); for (const x of slots) meedoenAntwoord(st, x, true);
+}
+function sessie(gasten, { mee = true } = {}) {
   const hw = mkWorld(); N.startHost(hw, INFO, { seed: 3 });
   const gs = [];
   for (let i = 0; i < gasten; i++) {
@@ -20,6 +26,7 @@ function sessie(gasten) {
   }
   const step = (s) => { for (let k = 0; k < 60 * s; k++) { N.tickCoopNet(hw, 1 / 60); for (const g of gs) { N.tickCoopNet(g.gw, 1 / 60); g.link.advance(1 / 60); g.gw.time += 1 / 60; } hw.time += 1 / 60; } };
   step(2);
+  if (mee) iedereenMee(hw);
   return { hw, gs: gs.map((g) => g.gw), step };
 }
 
@@ -42,12 +49,20 @@ t('drie spelers: 400 voor iedereen; wie nee zei of niet antwoordde krijgt niets'
   const { hw, gs, step } = sessie(2);
   hw.money = 400; assert.equal(hw.coopDeel(400), 2); step(1);
   assert.deepEqual([hw.money, gs[0].money, gs[1].money], [400, 400, 400]);
-  const b = sessie(2); b.hw.money = 400;
+  const b = sessie(2, { mee: false }); b.hw.money = 400;
   b.hw.mission = { phase: 'active', label: 'X', type: 'checkpoint', index: 1, progressText: 'a' }; b.step(1);
   b.gs[1].input.wasPressed = (k) => k === 'n'; b.step(1); b.gs[1].input.wasPressed = () => false;
   b.gs[0].input.wasPressed = (k) => k === 'j'; b.step(1); b.gs[0].input.wasPressed = () => false;
   assert.equal(b.hw.coopDeel(400), 1); b.step(1);
   assert.deepEqual([b.hw.money, b.gs[0].money, b.gs[1].money], [400, 400, 0], 'wie J zei krijgt het volle bedrag, wie nee zei niets');
+});
+
+t('zonder opdracht en zonder lijst deed niemand mee: geen geld voor wie elders rondloopt; met een lijst alleen die plekken', () => {
+  const { hw, gs, step } = sessie(2, { mee: false });
+  assert.equal(hw.coopDeel(300), 0, 'een oogst of prijs van de gastheer alleen'); step(1);
+  assert.deepEqual(gs.map((g) => g.money), [0, 0]);
+  assert.equal(hw.coopDeel(300, { slots: [2] }), 1, 'de bus of de trekker noemt zelf wie meedeed'); step(1);
+  assert.deepEqual(gs.map((g) => g.money), [0, 300]);
 });
 
 t('hetzelfde bericht geeft nooit twee keer geld (idempotente id)', () => {

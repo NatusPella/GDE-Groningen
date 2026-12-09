@@ -19,7 +19,7 @@ export const PING_PER_AFZENDER = 2;  // een speler die snel achter elkaar roept 
 export const CALL_RANGE = 40;      // m: erbij springen kan binnen deze afstand
 export const WORLD_LIMIT = 2e6;    // m: grens voor ontvangen coördinaten (RD New)
 
-const STATUS_TEXT = { voet: 'te voet', voertuig: 'in een voertuig', neer: 'neergeslagen', haperen: 'verbinding haperd', weg: 'verbinding weg', rijdt: 'aan het stuur' };
+const STATUS_TEXT = { voet: 'te voet', voertuig: 'in een voertuig', neer: 'neergeslagen', haperen: 'verbinding hapert', weg: 'verbinding weg', rijdt: 'aan het stuur' };
 
 // role = onze rol ('host' | 'gast'); sample = laatste toestand van de ander (net/codec snapshot-speler);
 // verbinding = 'ok' | 'lag' | 'lost'

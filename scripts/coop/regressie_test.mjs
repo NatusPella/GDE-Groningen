@@ -10,6 +10,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createLink } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
+import { begin as meedoenBegin } from '../../game/js/coopmeedoen.js';
+// Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
+// gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
+const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
 import { coopStep } from '../../game/js/coopglue.js';
 import { setGate, gateOn } from '../../game/js/coopgate.js';
 
@@ -159,7 +163,7 @@ for (const spelers of AANTALLEN) {
 
   // ---- 8. beloningen met loopbaan (#381): elke gast zijn eigen deel, het bedrag nooit uit het niets
   const geld0 = gw.map((w) => w.money || 0);
-  eq(N.deelMetGasten(s.hw, 1000, { vak: 'bijbaan', basis: 1000, xp: 20 }), gasten, `${spelers}: elke verbonden gast krijgt zijn deel`); s.step(1.5);
+  opdracht(s.hw); eq(N.deelMetGasten(s.hw, 1000, { vak: 'bijbaan', basis: 1000, xp: 20 }), gasten, `${spelers}: elke verbonden gast krijgt zijn deel`); s.step(1.5);
   ok(gw.every((w, i) => (w.money || 0) - geld0[i] >= 1000 - 1 && aantal(w, /^Beloning: €/) >= 1), `${spelers}: in zijn eigen portemonnee: ${gw.map((w, i) => (w.money || 0) - geld0[i]).join(',')}`);
   eq(s.hw.money, 0, `${spelers}: de gastheer krijgt niets extra uit het delen`);
 
@@ -179,7 +183,7 @@ for (const spelers of AANTALLEN) {
   const laatsteLink = s.gs[s.gs.length - 1].link; laatsteLink.cut(); s.step(8);
   eq(s.hw.coopRoster[s.hw.coopRoster.length - 1].verbinding, 'lost', `${spelers}: de laatste speler is weg`);
   ok(!s.holds.some((h) => h[0] === 'host'), `${spelers}: een speler weg houdt het spel niet op (#452)`);
-  eq(N.deelMetGasten(s.hw, 1000), gasten - 1, `${spelers}: wie weg is krijgt geen beloning`);
+  opdracht(s.hw); eq(N.deelMetGasten(s.hw, 1000), gasten - 1, `${spelers}: wie weg is krijgt geen beloning`);
 
   console.log(`  ${spelers} spelers: ok (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
