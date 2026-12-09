@@ -151,7 +151,8 @@ ok(/contract\.naam/.test(src), 'de opdrachttekst toont het type');
 ok(/helpLaadTijd\(/.test(src), 'de bijrijder gebruikt de pure hulpstap uit vrachtmarkt.js');
 ok(/helperActie\(c, h\) \{/.test(src), 'de baan heeft een hulpactie voor een meespeler');
 ok(/function kanHelpen\(c\)/.test(src) && /Math\.abs\(v\.speed\) >= STIL_SPEED/.test(src), 'helpen kan alleen bij stilstand');
-ok(/d\.phase === 'unload'\) return d\.losLeft > 0 && Math\.hypot\(v\.x - d\.dest\.x, v\.y - d\.dest\.y\) <= ARRIVE_R/.test(src), 'lossen kan alleen bij de afnemer');
+// S11b: met een laaddeur bij de klant (freightdock.js) telt de achterkant tegen de deur, anders de straal om de losplaats
+ok(/d\.phase === 'unload'\) return d\.losLeft > 0 && \(d\.dock && d\.tr \? dockHulp\(d\.tr, d\.dock\)\.ok : Math\.hypot\(v\.x - d\.dest\.x, v\.y - d\.dest\.y\) <= ARRIVE_R\)/.test(src), 'lossen kan alleen bij de afnemer');
 ok(/Math\.hypot\(h\.x - v\.x, h\.y - v\.y\) > HULP_R/.test(src), 'helpen kan alleen vlak bij de trekker');
 const hulp = (src.match(/helperActie\(c, h\) \{([\s\S]*?)\n {2}\},/) || [])[1] || '';
 ok(!!hulp && !/cargo|timeLeft|complete/.test(hulp), 'de hulpstap raakt de lading, de tijd en het loon niet aan');
