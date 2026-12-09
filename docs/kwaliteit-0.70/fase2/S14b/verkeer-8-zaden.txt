@@ -1,0 +1,20 @@
+verkeer_wereld_test STRICT, 8 zaden (101-108) van 180 s, scripts/verkeer_zaden_meting.mjs --zaden=8 --eerste=101 --secs=180.
+Voor: de meting van S14 na zijn fix (docs/kwaliteit-0.70/fase2/S14/verkeer-na-8-zaden.txt): schaaf 22, naast weg 3 (19 van de 22 schaafjes op de Pelsterstraat-hoek).
+Na (S14b):
+zaad 101: in gebouw 0, schaaf 1, water 0, naast weg 0, vast 0, blijvende overlap 0
+zaad 102: in gebouw 0, schaaf 0, water 0, naast weg 1, vast 0, blijvende overlap 0
+zaad 103: in gebouw 0, schaaf 2, water 0, naast weg 1, vast 0, blijvende overlap 0
+zaad 104: in gebouw 0, schaaf 3, water 0, naast weg 0, vast 0, blijvende overlap 0
+zaad 105: in gebouw 0, schaaf 3, water 0, naast weg 1, vast 0, blijvende overlap 0
+zaad 106: in gebouw 0, schaaf 2, water 0, naast weg 2, vast 0, blijvende overlap 0
+zaad 107: in gebouw 0, schaaf 1, water 0, naast weg 0, vast 0, blijvende overlap 0
+zaad 108: in gebouw 0, schaaf 1, water 0, naast weg 0, vast 0, blijvende overlap 0
+TOTAAL over 8 zaden: in gebouw 0, schaaf 13, water 0, naast weg 5, vast 0, blijvende overlap 0
+GEMIDDELD per zaad: in gebouw 0.00, schaaf 1.63, water 0.00, naast weg 0.63, vast 0.00, blijvende overlap 0.00
+
+Alleen het centrum (scripts/_dbg_pelsim, niet in git), unieke auto's die bij de Pelsterstraat schaven en het aantal schaafbeelden, zelfde 8 zaden:
+  voor (main):  19 auto's, 92 beelden
+  na (S14b):   10 auto's, 28 beelden (wat blijft: uitwijken (squeeze) van twee busjes in de krappe straat, 2-3 m/s)
+  geprobeerd en teruggedraaid: gevelruimte per kant van de hartlijn: 27 auto's, 498 beelden (de tegenrichting schuurde aan de oostkant)
+
+Standaardzaad (777, 240 s): schaaf 1, naast weg 1, verkeer_wereld_test 6/6 (S14 gaf 10 en 0).

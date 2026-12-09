@@ -1,0 +1,43 @@
+junction_sim_test over 12 zaden (12345 en 1-11), 240 s per kruising. Voor: origin/main 610502f7b (na S14). Na: fase2-s14b-verkeer.
+
+VOOR (7 van 12 zaden fout):
+zaad 1: 16/17 junction checks passed
+zaad 2: 17/17 junction checks passed
+zaad 3: 17/17 junction checks passed
+zaad 4: 17/17 junction checks passed
+zaad 5: 16/17 junction checks passed
+zaad 6: 17/17 junction checks passed
+zaad 7: 17/17 junction checks passed
+zaad 8: 16/17 junction checks passed
+zaad 9: 15/17 junction checks passed
+zaad 10: 16/17 junction checks passed
+zaad 11: 17/17 junction checks passed
+zaad 12345: 16/17 junction checks passed
+zaad 1: FAIL equal: no deadlock: stil 66 s at 698,-2462
+zaad 12345: FAIL priority: no deadlock: stil 74 s at 368,-2697
+zaad 5: FAIL equal: no deadlock: stil 57 s at 735,-2448
+zaad 10: FAIL priority: no deadlock: stil 46 s at 369,-2698
+zaad 8: FAIL priority: no deadlock: stil 74 s at 422,-2699
+zaad 9: FAIL priority: no deadlock: stil 98 s at 422,-2700
+zaad 9: FAIL equal: no deadlock: stil 104 s at 695,-2464
+
+NA (12 van 12 groen):
+zaad 1: 17/17 junction checks passed
+zaad 2: 17/17 junction checks passed
+zaad 3: 17/17 junction checks passed
+zaad 4: 17/17 junction checks passed
+zaad 5: 17/17 junction checks passed
+zaad 6: 17/17 junction checks passed
+zaad 7: 17/17 junction checks passed
+zaad 8: 17/17 junction checks passed
+zaad 9: 17/17 junction checks passed
+zaad 10: 17/17 junction checks passed
+zaad 11: 17/17 junction checks passed
+zaad 12345: 17/17 junction checks passed
+
+Langste stilstand zonder licht per zaad na (alle kruisingen, grens 40 s):
+11: signals 30 s
+4: signals 30 s
+5: signals 30 s
+1: signals 31 s
+8: signals 31 s
