@@ -18,7 +18,7 @@ t('status: te voet, voertuig, aan het stuur, neergeslagen, haperend, weg', () =>
   assert.equal(s({ x: 0, y: 0, alive: false }), 'neergeslagen');
   assert.equal(s({ x: 0, y: 0, alive: true, down: true }), 'neergeslagen', 'een ragdoll is neer, maar niet dood (#369)');
   assert.equal(s({ x: 0, y: 0, alive: false, down: false }), 'neergeslagen', 'dood of gepakt blijft neergeslagen');
-  assert.equal(s({ x: 0, y: 0, alive: true }, 'lag'), 'verbinding haperd');
+  assert.equal(s({ x: 0, y: 0, alive: true }, 'lag'), 'verbinding hapert');
   assert.equal(s({ x: 0, y: 0, alive: true }, 'lost'), 'verbinding weg');
 });
 t('zonder gegevens geen marker', () => {
@@ -73,7 +73,7 @@ t('N spelers: alle anderen met eigen naam, kleur en vorm uit de lijst; jezelf ni
   const p = P.partnersInfo(2, players, roster);
   assert.deepEqual(p.map((x) => x.naam), ['Tammo', 'Tessa', 'Lotte']);
   assert.equal(new Set(p.map((x) => x.kleur)).size, 3); assert.equal(new Set(p.map((x) => x.vorm)).size, 3);
-  assert.equal(p[2].tekst, 'verbinding haperd'); assert.equal(p[0].tekst, 'te voet');
+  assert.equal(p[2].tekst, 'verbinding hapert'); assert.equal(p[0].tekst, 'te voet');
 });
 t('N spelers: een neergeslagen speler (down) telt ook in de lijst van 3 gasten (#369)', () => {
   const roster = [{ slot: 0, char: 'tammo' }, { slot: 1, char: 'anita' }, { slot: 2, char: 'bram' }, { slot: 3, char: 'lotte' }];

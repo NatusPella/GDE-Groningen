@@ -90,7 +90,7 @@ if (wil('samen')) {
   ];
   const rijen = (rol) => rooster.map((r) => ({
     slot: r.slot, naam: r.avatar.naam, kleur: r.avatar.kleur, vorm: { 0: 'driehoek', 1: 'vierkant', 2: 'cirkel', 3: 'vijfhoek' }[r.slot], jij: rol === 'host' ? r.slot === 0 : r.slot === 1,
-    verbinding: r.verbinding, verbindingTekst: { ok: 'goed', lag: 'haperd', lost: 'weg' }[r.verbinding], ms: { 0: null, 1: 34, 2: 180, 3: null }[r.slot],
+    verbinding: r.verbinding, verbindingTekst: { ok: 'goed', lag: 'hapert', lost: 'weg' }[r.verbinding], ms: { 0: null, 1: 34, 2: 180, 3: null }[r.slot],
     passief: r.slot !== 1, pvpInSpel: true, groep: r.slot === 0 ? 'leidt Het Loket' : '', leidt: r.slot === 0, doet: ['te voet', 'in een voertuig', 'aan het stuur', 'onbekend'][r.slot],
     afstand: [null, 40, 420, null][r.slot], afstandTekst: ['', 'bij je', '420 m', ''][r.slot] || (r.slot === 1 ? '40 m' : ''), x: r.slot === 3 ? null : px + 40 * r.slot, y: r.slot === 3 ? null : py - 30 * r.slot,
   }));
