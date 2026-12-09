@@ -410,6 +410,7 @@ export function settleDay(S, ctx) {
   const net = rep.ownNet + rep.fleetNet; S.stats.net += net; S.stats.best = Math.max(S.stats.best, net);
   S.lastDay = day;
   rep.empty = empty;
+  if (empty) rep.lines.push('Je snackwagen is door zijn voorraad heen en verkoopt bijna niets. Vul hem aan in het tabblad Snackwagen.');
   return rep;
 }
 
@@ -580,7 +581,7 @@ export function receiveHelper(S, spot, hours, day) {
 // ---- doelen, mijlpalen en de eindscore ----
 export const GOALS = [
   { id: 'vergunning', label: 'Je eerste standplaats', test: (S, ctx) => Object.keys(S.stats.had).length >= 1 || SP.heldIds(S.permits, ctx.day).length >= 1 },
-  { id: 'wagen', label: 'Je wagen op een standplaats', test: (S) => !!S.own.spot || S.stats.days > 0 },
+  { id: 'wagen', label: 'Je wagen op een standplaats', test: (S) => !!S.own.spot || S.stats.sold > 0 },   // niet stats.days: die tikt al met alleen een vergunning
   { id: 'drie', label: 'Drie standplaatsen tegelijk', test: (S, ctx) => SP.heldIds(S.permits, ctx.day).length >= 3 },
   { id: 'menu', label: 'Zes producten op het menu', test: (S) => S.own.menu.length >= 6 },
   { id: 'beste', label: 'Het beste plekje van de stad', test: (S) => !!S.stats.had[BEST_SPOT] },

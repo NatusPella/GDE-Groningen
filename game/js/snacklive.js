@@ -77,11 +77,11 @@ export function spotStatus(S, id, day, claimOf = L.claimOfKey) {
   return 'vrij';
 }
 
-// Wat de wagen die je zelf runt vandaag zou doen (zonder dat Us Mem ingrijpt): een proefdag op een kopie van de toestand. null zonder plek of wagen.
+// Wat de wagen die je zelf runt vandaag zou doen (zonder dat Us Mem ingrijpt): een proefdag op een kopie van de toestand, met de echte voorraad (leeg is leeg). null zonder plek of wagen.
 export function forecastOwn() {
   const S = L.snackState(), day = L.calToday();
   if (!S.own.spot || !SP.permitHeld(S.permits, S.own.spot, day) || !L.myMobile().some((m) => m.id === 'frietwagen')) return null;
-  const c = structuredClone(S); c.rival.lastEvent = 1e9; c.rival.lastOffer = 1e9; c.ev.pending = c.ev.pending || null; c.own.stockDays = Math.max(1, c.own.stockDays);
+  const c = structuredClone(S); c.rival.lastEvent = 1e9; c.rival.lastOffer = 1e9; c.ev.pending = c.ev.pending || null;
   const r = SN.settleDay(c, { day, weekend: L.weekendOf(day), kermisAt: L.kermisAtOn(day), money: 1e9, ownWagon: true, ownQ: 100, chainOwn: L.snackChainOwner() });
   return r.own ? { demand: r.own.demand, sold: r.own.sold, unserved: r.own.unserved, revenue: r.own.revenue, net: r.own.net, note: r.own.note } : null;
 }

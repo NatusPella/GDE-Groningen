@@ -118,7 +118,7 @@ function spotsHtml(v) {
   let geelGehad = v.own.hasWagon && !v.own.spot ? false : true;   // de eerste vrije vergunning is de gele knop als je wagen nog thuis staat
   const hasEmpty = (id) => !v.spots.find((s) => s.id === id).wagon;
   const rows = v.spots.slice().sort((a, b) => b.foot - a.foot).map((s) => {
-    const feiten = [esc(s.place), STATUS_TEXT[s.status] + (s.claim ? ` (${esc(s.claim.name)})` : ''), s.status === 'jij' ? `nog ${s.daysLeft} dagen, verlengen ${euro(s.renew)}` : '', s.wagon ? (s.wagon === 'own' ? 'jouw wagen staat er' : `wagen ${esc(s.wagon)} staat er`) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+    const feiten = [esc(s.place), STATUS_TEXT[s.status] + (s.claim ? ` (${esc(s.claim.name)})` : ''), s.status === 'jij' ? `nog ${s.daysLeft} dagen, verlengen ${euro(s.renew)}` : '', s.wagon ? (s.wagon === 'own' ? 'jouw wagen staat er' : `de wagen van ${esc(((v.fleet || []).find((f) => f.id === s.wagon) || { staff: { name: 'een medewerker' } }).staff.name)} staat er`) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
     let acts = btn('doel-plek', 'Op de kaart', ` data-id="${esc(s.id)}"`);
     if (s.status === 'vrij' && !geelGehad) { geelGehad = true; acts += ' ' + askOr('vergunning', s.id, `Vergunning ${euro(s.price)}`, `Voor ${euro(s.price)}?`, miss(v.money, s.price), why(v, s.price, 'stek')).replace('class="m-bt', 'class="m-bt bz-hoofd'); }
     else if (s.status === 'vrij') acts += ' ' + askOr('vergunning', s.id, `Vergunning ${euro(s.price)}`, `Voor ${euro(s.price)}?`, miss(v.money, s.price), why(v, s.price, 'stek'));
