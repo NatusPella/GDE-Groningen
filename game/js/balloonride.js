@@ -127,8 +127,11 @@ function startRide(w, c) {
   w.cameraOverride = null;
   if (p) { p.vx = 0; p.vy = 0; p.inVehicle = null; }
   c.maxZ = c.flight.z; c.startX = c.x; c.startY = c.y; c.airT = 0;
+  // Een mand die met een lege tank landde bleef leeg: tankOp werd nergens aangeroepen, dus opnieuw instappen gaf een brander die niets
+  // deed (kwaliteitsronde 0.70). Wie op de grond (niet op het water) instapt, krijgt een volle tank van de grondploeg.
+  const bijgevuld = c.onGround && !c.opWater && c.flight.fuel < 0.98 && VB.tankOp(c);
   syncBodies(w, c);
-  w.addMessage('Ballon: {SPACE} stijgt, {SHIFT} daalt, {E} stapt uit op de grond. De wind stuurt.', 6, { kind: 'tip', key: 'ballon-keys' });
+  w.addMessage(`${bijgevuld ? 'De grondploeg vult de brandstof bij. ' : ''}Ballon: {SPACE} stijgt, {SHIFT} daalt, {E} stapt uit op de grond. De wind stuurt.`, 6, { kind: 'tip', key: 'ballon-keys' });
 }
 
 // Het lichaam van de speler en zijn metgezel hangen in de mand.
