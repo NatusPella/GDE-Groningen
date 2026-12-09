@@ -161,7 +161,7 @@ for (const [mode, p] of Object.entries(PALETTES)) {
   const hides = (sel) => new RegExp(sel + '[^{]*\\{[^}]*display:\\s*none').test(sheet);
   ok(sheet !== '', 'touch.js heeft de aanraak-CSS');
   ok(/max\(13px, calc\(13px \/ var\(--ui, 1\)\)\)/.test(sheet) && !/calc\(11px \/ var\(--ui, 1\)\)/.test(sheet), 'touch: de vaste HUD-tekstvloer is 13 px op het scherm');
-  ok(/#touch-ui \.t-turn[^{]*\{ display: block; \}/.test(sheet), 'draaibanner staat alleen in portret aan');
+  ok(/#touch-ui \.t-turn[^{]*\{ display: block;/.test(sheet), 'draaibanner staat alleen in portret aan');
   ok(hides('body\\.hud-card-on'), 'draaibanner wijkt voor een actieve melding (zone A)');
   ok(hides('body:has\\(#hud \\.phonefeed \\.pf-card\\.on\\)'), 'draaibanner wijkt voor een telefoonbericht');
   ok(hides('body:has\\(#pause-menu\\.visible\\)'), 'draaibanner wijkt voor de kop van het pauzemenu');
