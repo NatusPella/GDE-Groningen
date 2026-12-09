@@ -4,7 +4,7 @@
 //   node scripts/route_regels_test.mjs
 import { graphBuildSteps, runSteps } from '../game/js/pathgraphbuild.js';
 import { keepRight, trimPathEnd, trimPathStart } from '../game/js/pathlane.js';
-import { insideBuilding } from '../game/js/buildinghit.js';
+import { insideBuilding, solidForCar } from '../game/js/buildinghit.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -79,5 +79,15 @@ ok(vanaf.length === 2 && vanaf[0][0] < 100.1 && vanaf[0][0] > 99.4 && vanaf[1][0
 const heel2 = [[0, 0], [60, 0], [90, 0]];
 ok(trimPathStart(kaart2, heel2) === heel2, 'trimPathStart: een route buiten gebouwen blijft zoals hij is');
 ok(trimPathStart(kaart2, [[130, 0], [50, 0]], 20)[0][0] === 130, 'trimPathStart: een start midden in een groot pand (voorbij maxM) blijft zoals hij is');
+
+// S14 (#1020): een straat door een voetafdruk (een poort, passages.js) is voor de taxi geen muur; de rest van het pand wel
+{
+  const pand = { pts: [[0, 0], [20, 0], [20, 20], [0, 20], [0, 0]], bounds: [0, 0, 20, 20], type: 'house', passages: [{ pts: [[-5, 10], [25, 10]], hw: 2 }] };
+  const kaart3 = { buildingsNear: () => [pand] };
+  ok(insideBuilding(kaart3, 10, 10), 'insideBuilding: de poort ligt binnen de voetafdruk');
+  ok(!solidForCar(kaart3, 10, 10), 'solidForCar: in de poort rijdt de taxi door');
+  ok(solidForCar(kaart3, 10, 4), 'solidForCar: naast de poort is het pand dicht');
+  ok(!solidForCar(kaart3, 30, 10), 'solidForCar: buiten het pand niets');
+}
 if (fails) { console.log(`${fails} van ${n} controles mislukt`); process.exit(1); }
 console.log(`route_regels_test: ${n} controles ok`);

@@ -125,12 +125,15 @@ export function ritRoute(pts, { start = null, doel = null, binnen = () => false 
   if (k1 < P.length - 1) { uit.bijgesneden += P.length - 1 - k1; P = P.slice(0, k1 + 1); uit.eind = true; }
   const schuif = schuifUitGebouw(P, binnen);
   if (schuif.geschoven) { P = schuif.pts; uit.geschoven = schuif.geschoven; }
-  // de hoeken ronder dan de wegpunten, zolang dat geen gebouw raakt: eerst de hele spline, dan lichter, dan de wegpunten zelf
+  // de hoeken ronder dan de wegpunten, zolang dat geen gebouw raakt: eerst de hele spline, dan lichter, dan de wegpunten zelf.
+  // midden: dezelfde meting op de wegas. De baan schuift in de rit naar het midden als een hoek van de taxi een gevel raakt
+  // (ritpad.baanAfstand), dus een raakpunt op de wegas is wat echt zichtbaar wordt: dat weegt het zwaarst (#1020, S14: een
+  // lichte spline die in een knik onder een pand de hoek afsnijdt verloor van de wegpunten zelf).
   let beste = null;
   for (const mix of [1, 0.6, 0.3, 0]) {
-    const pad = maakPad(P, 1, mix), s = schendingen(pad, binnen);
-    if (!beste || s < beste.schendingen) beste = { pad, schendingen: s, mix };
-    if (s === 0) break;
+    const pad = maakPad(P, 1, mix), s = schendingen(pad, binnen), m = schendingen(pad, binnen, { baan: 0 });
+    if (!beste || m * 1000 + s < beste.midden * 1000 + beste.schendingen) beste = { pad, schendingen: s, mix, midden: m };
+    if (s === 0 && m === 0) break;
   }
-  return { ...beste, ...uit, midden: schendingen(beste.pad, binnen, { baan: 0 }) }; // midden: dezelfde meting op de wegas (de baan zelf schuift in de rit naar het midden, ritpad.baanAfstand)
+  return { ...beste, ...uit };
 }
