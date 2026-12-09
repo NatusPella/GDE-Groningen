@@ -49,8 +49,9 @@ const BASE_DEFAULTS = {
   fov: 64,
   cameraDistance: 1,
   showMinimap: true,
-  // shift+klik op de kaart verplaatst je naar die plek (kaartteleport.js)
-  mapShiftTeleport: true,
+  // shift+klik op de kaart verplaatst je naar die plek (kaartteleport.js). Standaard uit (S7, #1479): gratis overal heen maakt
+  // kaartjes, taxi en bus zinloos; wie het wil, zet het aan onder Instellingen > Toegankelijkheid (savemigrate v13).
+  mapShiftTeleport: false,
   showHints: true,
   // live bussen (livebussen.js + buslive.js, #395): standaard aan, zoals de andere opties; de speler
   // zet het uit onder Instellingen, Spel. Alleen publieke buslocaties ophalen, niets van de speler

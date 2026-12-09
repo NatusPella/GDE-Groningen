@@ -112,6 +112,8 @@ html.touch-device.touch-portrait #hud .hud-cards-e { bottom: max(calc(var(--mm-b
    hij niet onder de knoppen of over de minimap valt; in landschap blijft de bestaande plaats. */
 html.touch-device.touch-portrait #hud .hud-place { top: max(calc(var(--hud-top) + 132px), calc(var(--hud-a-bottom, 0px) + 12px), calc(var(--hud-b-bottom, 0px) + 12px)); padding: 0 12px; }
 html.touch-device.touch-portrait #hud .pl-name { font-size: clamp(34px, 10vw, 56px); }
+/* S7 (#1479, #1442): staand valt het doel niet meer onder Meer en Pauze rechtsboven: zone B eindigt 8 px voor die knoppen */
+html.touch-device.touch-portrait #hud .hud-zone-b { right: max(var(--hud-edge), calc((100vw - var(--t-tr-left, 100vw)) / var(--ui, 1) + 8px)); }
 html.touch-device.touch-portrait #hud .pl-kick { gap: 10px; font-size: 16px; }
 html.touch-device.touch-portrait #hud .pl-kick i { width: 42px; }
 /* De pause-rail is op een korte telefoon scrollbaar; een dunne scrollbar maakt dat zichtbaar. */
@@ -397,6 +399,14 @@ export function initTouch(input, world, hooks = {}) {
       sendKey('keyup', 'escape', 'pad');
     });
     btnHost.appendChild(pause);
+    requestAnimationFrame(markTopRight);
+  }
+  // S7 (#1479, #1442): de knoppen rechtsboven (Meer, Pauze) zijn een eigen zone; het doel en de routekaart (zone B) houden die
+  // hoek vrij. --t-tr-left is de linkerrand van die knoppen in schermpixels (hud_panel.css deelt door --ui).
+  function markTopRight() {
+    let left = window.innerWidth;
+    for (const b of btnHost.querySelectorAll('.t-more, .t-pause')) { const r = b.getBoundingClientRect(); if (r.width > 0) left = Math.min(left, r.left); }
+    document.documentElement.style.setProperty('--t-tr-left', Math.floor(left) + 'px');
   }
 
   const pt = (e) => ({ x: e.clientX, y: e.clientY });

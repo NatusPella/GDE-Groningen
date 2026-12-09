@@ -8,12 +8,12 @@
 export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'soundCaptions', 'footballMusic', 'footballMusicVolume'],
-  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'mapShiftTeleport', 'startBinnen', 'webTelling', 'updateControle'],
+  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle'],
   besturing: ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'rumble', 'rumbleStrength', 'touchControls', 'steerSensitivity'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'showMinimap', 'minimapZoom', 'minimapNorth', 'showFog'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
-  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'textSize', 'subtitleContrast', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer'],
+  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'textSize', 'subtitleContrast', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
 
 // Own screens: the difficulty is part of the save (#1169), the binds have their own reset on Besturing, the online identity and the consent for

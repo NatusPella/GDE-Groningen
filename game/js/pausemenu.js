@@ -29,11 +29,13 @@ import { renderVeroverdPanel } from './veroverdpanel.js';
 import { renderSpelersPanel } from './coopspelersui.js';
 import { renderCheatsPanel, cheatsClick, resetCheatsPanel, cheatsFocus } from './cheatsui.js';
 import { cheatsOpen, anyCheatOn } from './cheats.js';
-import { skipCurrent, getStoryView, getSkipPlan } from './story.js';
-import { partName } from './storyarc.js';
+import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.js';
+import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
+import { DOSSIERS } from './characterdossiers.js';
+import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
 import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
-import { stopCoopNet } from './coopnet.js';
+import { stopCoopNet, genoegSpelers } from './coopnet.js';
 import { groepAkkoord, meerSpelers } from './coopgroep.js';
 import { coopLoadTekst, coopActieTekst, COOP_LOAD_FAIL, COOP_ACTIE_FAIL, runCoopLoad, runCoopStop } from './cooploadrules.js';
 import { getClockText } from './clocktext.js';
@@ -422,7 +424,7 @@ const RAIL_GROUPS = [
 // (de tegels Bezigheden), de toetsen en knoppen bij Instellingen > Besturing. De rail markeert de ouder; Terug gaat naar de ouder.
 const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan', controls: 'settings' };
 const SUBTABS = {
-  verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages']],
+  verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages'], ['dagboek', 'Dagboek']],
   // #890/#897: Spel gaat over je spel zelf (overzicht, samen spelen, opslaan en stoppen).
   // Hoe het spel speelt (verkeer, rijden, de kaart), hoe je kijkt en hoe de uitleg in beeld staat,
   // zijn instellingen: die staan onder Instellingen (#979: Camera en Hints horen daar, niet als
@@ -821,8 +823,6 @@ function settingsHtml() {
       ${toggle('liveBussen', 'Live bussen', 'Bussen rijden waar ze in het echt rijden. Het spel haalt alleen publieke buslocaties op; er gaat geen account, naam of speelgegeven mee; de bron ziet alleen dat er een verzoek komt, zoals bij elke website. Uit, of als de bron niet bereikbaar is: de bussen rijden het rooster van het spel, op de kaart gemarkeerd als Rooster')}
       ${toggle('liveTreinen', 'Live treinen', 'De vertrekborden tonen de vertragingen van de echte treinen. Het spel haalt eens per minuut alleen openbare gegevens op (ongeveer 1 MB); er gaat geen account, naam of speelgegeven mee; de bron ziet alleen dat er een verzoek komt, zoals bij elke website. Uit, of als de bron niet bereikbaar is: het bord toont het rooster zonder vertraging, met het woord Rooster')}
       ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}
-      <div class="m-gh"><span>Kaart</span></div>
-      ${toggle('mapShiftTeleport','{SHIFT}+{LMB} op de kaart verplaatst je', 'Niet tijdens een missie of met de politie achter je aan')}
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
       <div class="m-gh"><span>Privacy</span></div>
@@ -911,7 +911,8 @@ ${keyReuseHtml()}
       ${picker('helpTime', 'Meer tijd', [['uit', 'Uit'], ['ruimer', '+25%'], ['ruim', '+50%'], ['heel ruim', 'Dubbel']], 'Langere tijdslimieten en vensters in missies en timingspelletjes; Quicktime-events stel je in onder Hints & uitleg')}
       ${picker('helpDamage', 'Minder schade', [['normaal', 'Normaal'], ['minder', 'Minder'], ['veel minder', 'Veel minder']], 'Je eigen voertuig houdt meer over na een klap')}
       ${picker('helpGates', 'Ruimere vliegpoorten', [['normaal', 'Normaal'], ['ruimer', 'Ruimer'], ['ruim', 'Ruim']], 'Grotere ringen en een bredere hoogteband')}
-      ${toggle('helpOffer', 'Hulp aanbieden', 'Na twee keer mislukken van dezelfde stap vraagt het spel of je hulp wilt')}`, `${pane('Toegankelijkheid', 'Lekker lezen', `<p>Vormen en patronen helpen altijd, ook als je geen kleurenstand kiest. Menu’s, kaarten en tellers springen meteen naar hun nieuwe stand als je beweging beperkt.</p>
+      ${toggle('helpOffer', 'Hulp aanbieden', 'Na twee keer mislukken van dezelfde stap vraagt het spel of je hulp wilt')}
+      ${toggle('mapShiftTeleport', 'Verplaatsen met de kaart', '{SHIFT}+{LMB} op de kaart zet je meteen op die plek, gratis. Standaard uit: dan reis je met kaartjes, taxi of bus. Niet tijdens een missie, met de politie achter je aan of in Samen spelen')}`, `${pane('Toegankelijkheid', 'Lekker lezen', `<p>Vormen en patronen helpen altijd, ook als je geen kleurenstand kiest. Menu’s, kaarten en tellers springen meteen naar hun nieuwe stand als je beweging beperkt.</p>
 <div class="pm-a11yprev" role="img" aria-label="Proef: markerkleuren, routelijnen en tekst op deze stand">
   <div class="pm-a11y-marks">${['ok', 'danger', 'mission', 'user', 'job', 'care', 'police'].map((r) => `<span class="pm-a11y-mk" data-mk="${r}">${({ ok: 'goed', danger: 'gevaar', mission: 'missie', user: 'doel', job: 'baan', care: 'zorg', police: 'politie' })[r]}</span>`).join('')}</div>
   <div class="pm-a11y-routes"><span class="pm-a11y-route" data-route="verhaal"></span><span class="pm-a11y-route" data-route="doel"></span><span class="pm-a11y-route" data-route="klus"></span></div>
@@ -1105,7 +1106,7 @@ export function initPauseMenu(w) {
             <div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div></section>
           <section data-panel="garage" class="pm-panel pm-col" hidden><div class="pm-inner pm-garage"></div></section>
           <section data-panel="verhaal" class="pm-panel pm-col pm-tabbed" hidden><div class="pm-inner pm-verhaal">${subtabsHtml('verhaal', 'Verhaal')}
-            <div class="m-main pm-vbody"><div data-of="verhaal" data-sub="opdrachten" data-keep class="pm-vsub pm-vopd"><div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div><div data-of="verhaal" data-sub="personages" class="pm-vsub" hidden></div></div>
+            <div class="m-main pm-vbody"><div data-of="verhaal" data-sub="opdrachten" data-keep class="pm-vsub pm-vopd"><div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div><div data-of="verhaal" data-sub="personages" class="pm-vsub" hidden></div><div data-of="verhaal" data-sub="dagboek" class="pm-vsub pm-vdagboek" hidden></div></div>
           </div></section>
           <section data-panel="prestaties" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach"></div></section>
           <section data-panel="loopbaan" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach pm-loopbaan"></div></section>
@@ -2944,14 +2945,20 @@ function afterSpelSub() {
 function renderVerhaalPanel() {
   const panel = root.querySelector('[data-panel="verhaal"]');
   try {
-    const view = pref.sub.verhaal === 'personages' ? 'personages' : 'opdrachten'; // een oude keuze (veroverd, aanwijzingen) opent Opdrachten
-    if (view === 'opdrachten') {
+    const view = pref.sub.verhaal === 'personages' || pref.sub.verhaal === 'dagboek' ? pref.sub.verhaal : 'opdrachten'; // een oude keuze (veroverd, aanwijzingen) opent Opdrachten
+    if (view === 'dagboek') {
+      // S7 (#1479): recap en dagboek uit storyrecap.js, spoilervrij en per speler (docs/STORYRECAP.md)
+      disposeVerhaalViewer();
+      for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) if (sub.dataset.sub !== 'dagboek') sub.innerHTML = '';
+      if (!document.getElementById('pm-dagboek-css')) { const st = document.createElement('style'); st.id = 'pm-dagboek-css'; st.textContent = DAGBOEK_CSS; document.head.appendChild(st); }
+      panel.querySelector('[data-sub="dagboek"]').innerHTML = dagboekHtml({ steps: STORY_STEPS, stand: getStorySteps(), dossiers: DOSSIERS, parts: STORY_PARTS, why: STORY_WHY });
+    } else if (view === 'opdrachten') {
       // de lijst met opdrachten is van Te doen (todoui.js); het 3D-model van Personages gaat weg
       disposeVerhaalViewer();
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) sub.innerHTML = '';
       renderTodoStory(panel.querySelector('[data-sub="opdrachten"]'), world);
     } else renderVerhaal(panel, view, world);
-    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : verhaalSummary());
+    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary());
   } catch (err) { console.error('verhaal', err); }
   syncNavBadges();
 }
@@ -2978,6 +2985,13 @@ function syncRail() {
   syncSaveButtons();
 }
 
+// Samen spelen (menu-meta-audit, #1479): met een medespeler loopt de wereld door achter het menu (coopnet.js coopWereldDoorloop):
+// bij een gast altijd (de wereld is van wie het spel opende), bij wie het opende zodra er een gast verbonden is. Dan heet het menu
+// geen "Pauze" en loopt de klok in de rail mee (refreshInfo elke seconde).
+export const worldRunsBehindMenu = (w) => !!(w && w.coopNet && (w.coopNet.role === 'client' || genoegSpelers(w, 2)));
+export const menuTitle = (isPrestart, runs) => (isPrestart || runs ? 'Menu' : 'Pauze');
+let infoTimer = null;
+
 function refreshInfo() {
   if (!world) return;
   // De naam in de rail hangt aan het personage van het eigen lichaam; die vraag
@@ -2985,7 +2999,11 @@ function refreshInfo() {
   const c = world.pigeonMode ? 'Duif' : hoofdspeler(world).character === 'anita' ? 'Tessa' : 'Tammo';
   // the rail's time line: only the clock, no date (#1396)
   const klok = getClockText(world);
-  for (const el of root.querySelectorAll('[data-info="when"]')) el.innerHTML = prestart ? '' : (klok ? `<b class="pm-q-tijd">${esc(klok)}</b>` : '');
+  const runs = !prestart && worldRunsBehindMenu(world);
+  const html = prestart ? '' : (klok ? `<b class="pm-q-tijd">${esc(klok)}</b>` : '') + (runs ? '<span class="pm-q-loopt">De wereld loopt door</span>' : '');
+  for (const el of root.querySelectorAll('[data-info="when"]')) if (el.innerHTML !== html) el.innerHTML = html;
+  const title = root.querySelector('#pm-title');
+  if (title) title.textContent = menuTitle(prestart, runs);
   root.dataset.who = c;
 }
 
@@ -3084,7 +3102,7 @@ function showTab(name, how) {
   if (name !== 'verhaal') disposeVerhaalViewer();
   if (name !== 'spullen') disposeSpullenViewer();
   syncFooter();
-  root.querySelector('#pm-title').textContent = prestart ? 'Menu' : 'Pauze';
+  root.querySelector('#pm-title').textContent = menuTitle(prestart, worldRunsBehindMenu(world));
   syncNavBadges();
   const [, label] = sectionOf(name) || sectionOf('spel');
   sheet.querySelector('.pm-sheet-title').textContent = label;
@@ -3208,10 +3226,12 @@ function setOpen(value, name = HOME, how = 'direct') {
   root.classList.toggle('visible', open);
   root.classList.toggle('prestart', !!prestart);
   if (input) input.reset();
+  if (infoTimer) { clearInterval(infoTimer); infoTimer = null; }
   if (open) {
     tab = null;
     setPauseMenuTabState(null);
     refreshInfo();
+    infoTimer = setInterval(() => { if (open) refreshInfo(); }, 1000); // de klok loopt door in Samen spelen (#1479)
     syncRail();
     showTab(name, how);
     if (atHome()) { const home = root.querySelector(`${OV_SUB} [data-action="resume"]`) || root.querySelector('[data-action="resume"]'); if (home) home.focus({ preventScroll: true }); }

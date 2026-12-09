@@ -18,6 +18,7 @@ import { glyphHtml, keyTextHtml } from './keycap.js';
 import { KEYS } from './storagekeys.js';
 import { promptSub, explains, explainId, markSeen, parseSeen } from './hudtext.js';
 import { hoofdspeler } from './players.js';
+import { belowTopCards } from './promptplace.js';
 import { punchPromptAllowed } from './firststeps.js';
 import { isPadActive, padState } from './gamepad.js';
 import { getUiScale } from './uiscale.js';
@@ -588,8 +589,10 @@ function placeWp(slot, c, primary, hold = null) {
   // het scherm (portret, korte labels, ui-schaal).
   const cr = slot.chip.getBoundingClientRect();
   const over = cr.right - (window.innerWidth - 4);
-  if (over > 0) slot.el.style.transform = `translate3d(${((cx - over) / ui).toFixed(1)}px, ${(cy / ui).toFixed(1)}px, 0)`;
-  else if (cr.left < 4) slot.el.style.transform = `translate3d(${((cx + 4 - cr.left) / ui).toFixed(1)}px, ${(cy / ui).toFixed(1)}px, 0)`;
+  const dx = over > 0 ? -over : cr.left < 4 ? 4 - cr.left : 0;
+  // #1442: een kaart bovenin (het doel, de routekaart) gaat voor: een chip die eroverheen zou vallen schuift eronder
+  const dy = belowTopCards({ left: cr.left + dx, right: cr.right + dx, top: cr.top, bottom: cr.bottom }, obstacleCache.list, window.innerHeight, 8 * ui);
+  if (dx || dy) slot.el.style.transform = `translate3d(${((cx + dx) / ui).toFixed(1)}px, ${((cy + dy) / ui).toFixed(1)}px, 0)`;
   if (!slot.shown) {
     slot.shown = true;
     void slot.el.offsetWidth;

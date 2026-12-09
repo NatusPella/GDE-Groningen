@@ -15,7 +15,7 @@ const svg = (naam) => icoon(naam, { maat: 'l' });
 
 // #1215: een rij zonder icoonnaam of met een kaal getal als kosten wordt niet een vraagteken of "Trein12": het icoon volgt de vervoerswijze, een getal wordt een bedrag.
 const MODUS_ICOON = Object.fromEntries(REIS_MODI.map((m) => [m.id, m.icoon]));
-const feit = (x) => (typeof x === 'number' ? (x > 0 ? `€ ${x}` : '') : x);
+const feit = (x) => (typeof x === 'number' ? (x > 0 ? `€${x}` : '') : x);
 
 // de drie knoppen; stap: de actie die nu is uitgeklapt (reis of info)
 export function actiesHtml(model, stap) {

@@ -32,6 +32,7 @@ import { loadCareerChoiceProfile } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
 import { getProfiel as loopbaanProfielNu } from './loopbaanlive.js';
 import { frameView } from './bezitframe.js';
+import { scaleIncome } from './difficulty.js';
 import { getOverzicht as gebiedenOverzicht } from './gebiedenlive.js';
 
 const PART_IDS = Object.keys(PARTS);
@@ -88,6 +89,8 @@ const tijdStreepHtml = (tijd) => {
 const TDOU_CSS = `
 #pause-menu .td-begin-cards { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 10px; }
 #pause-menu .td-card { gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-4); }
+#pause-menu .m-li.m-li[data-st="nu"][aria-current="true"]::after { content: none; }
+#pause-menu .m-li.m-li[data-st="nu"][aria-current="true"] { padding-right: var(--ds-s-2); }
 #pause-menu .td-card:has(.td-card-main[aria-current="true"]) { border-color: var(--ds-c-ink-bord); box-shadow: var(--ds-schaduw-hard-bord); outline: var(--ds-lijn-dik) solid var(--ds-c-ink-bord); outline-offset: -1px; }
 #pause-menu .td-card-main { display: grid; grid-template-columns: 24px 34px minmax(0, 1fr) auto; align-items: center; gap: var(--ds-s-3); width: 100%; min-height: 48px; padding: 0; border-radius: var(--ds-r); text-align: left; color: inherit; }
 #pause-menu .td-card-main:focus-visible { outline: var(--ds-focus-dikte) solid var(--ds-focus); outline-offset: var(--ds-focus-afstand); }
@@ -276,7 +279,9 @@ function heldHtml(world, extra) {
   const kop = gast ? `Verhaal van ${opener} · ${partName(sv.part)}` : bezig ? `Je bent bezig · ${partName(sv.part)}` : mislukt ? `Mislukt · ${partName(sv.part)}` : `Volgende stap · ${partName(sv.part)}`;
   const feiten = [];
   if (waar) feiten.push(`<span class="ds-z-status">${plekIcoon('plek')}${esc(waar)}${afstand ? ` · ${esc(afstand)}` : ''}</span>`);
-  if (cur && cur.reward > 0) feiten.push(`<span class="ds-z-status">${plekIcoon('geld')}Beloning €${Math.round(cur.reward).toLocaleString('nl-NL')}</span>`);
+  // een missie betaalt met de inkomensfactor van de stand (missions.js scaleIncome); de kaart toont wat je krijgt (#1479)
+  const beloning = cur && cur.kind === 'mission' ? scaleIncome(cur.reward) : cur ? cur.reward : 0;
+  if (beloning > 0) feiten.push(`<span class="ds-z-status">${plekIcoon('geld')}Beloning €${Math.round(beloning).toLocaleString('nl-NL')}</span>`);
   const key = it ? esc(it.key) : '';
   let actie;
   if (mislukt) actie = `<div class="sp-actie"><button type="button" class="ds-z-knop" data-action="mission-retry">Opnieuw beginnen</button></div>`;
@@ -365,7 +370,8 @@ const ACT_META = { shop: 'Kopen', require: 'Kopen', sideJob: 'Bijbaantje', night
 function stepRow(s) {
   const meta = [ACT_META[s.goal && s.goal.type] || 'Verhaal', s.cost ? `€${s.cost}` : '', s.done && wasHelped(s.id) ? 'met hulp' : ''].filter(Boolean).join(' · ');
   const st = s.done ? 'klaar' : s.current ? 'nu' : 'later';
-  const end = st === 'klaar' ? svg(ICON.check) : st === 'nu' ? '<span class="t g">Nu</span>' : '<span class="t">Later</span>';
+  // S7 (#1479): de huidige stap krijgt de chip "Nu" (zoals "Kan nu"), geen los woord met het selectievinkje erachter: dat las als "klaar"
+  const end = st === 'klaar' ? svg(ICON.check) : st === 'nu' ? chip('primair', 'kan', 'Nu') : '<span class="t">Later</span>';
   const inner = `<span class="nm"><span class="one">${esc(s.title)}</span><span class="mut one">${esc(meta)}</span></span>${end}`;
   return s.current ? `<button type="button" class="m-li" data-st="${st}" data-todo="st:${esc(s.id)}"${ui.sel === 'st:' + s.id ? ' aria-current="true"' : ''}>${inner}</button>`
     : `<div class="m-li off" data-st="${st}">${inner}</div>`;

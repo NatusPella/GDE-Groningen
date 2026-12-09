@@ -21,7 +21,7 @@ const m = K.actieModel({ spot, speler, waypoint: null, opts });
 ok(m.acties.length === 3 && m.acties.map((a) => a.id).join() === 'waypoint,reis,info', 'drie hoofdacties: waypoint, reis, info', m.acties.map((a) => a.id));
 ok(m.acties.every((a) => a.icoon && a.label && a.sub), 'elke actie heeft een icoon, een label en een korte tekst');
 ok(m.acties[0].label === 'Zet routepunt' && m.acties[1].label === 'Reis erheen' && m.acties[2].label === 'Info', 'de labels');
-ok(/€ \d+ · ± \d+ min/.test(m.acties[1].sub), 'Reis erheen toont kosten en duur', m.acties[1].sub);
+ok(/€\d+ · ± \d+ min/.test(m.acties[1].sub), 'Reis erheen toont kosten en duur', m.acties[1].sub);
 const kaal = K.actieModel({ spot, speler, waypoint: null, opts: [] });
 ok(/Geen .* hierheen|Niet beschikbaar|Te dichtbij/.test(kaal.acties[1].sub) && !/Zelf gaan/.test(kaal.acties[1].sub), 'zonder vervoer: Reis erheen zegt waarom er niets gaat (geen "Zelf gaan": dat is Zet routepunt)', kaal.acties[1].sub);
 

@@ -57,7 +57,7 @@ t('tabeltest: de taxi staat er altijd en weigert met een reden in gewone taal (#
     // hemelsbreed, geld, wanted, verwacht
     [50, 500, 0, /^Te dichtbij/], [299, 500, 0, /^Te dichtbij/], [300, 500, 0, null], [5000, 500, 0, null],
     [5000, 500, 1, /^Niet tijdens een achtervolging/], [5000, 500, 3, /politie weg/],
-    [5000, 3, 0, /^Je hebt € \d+ te weinig$/], [50, 0, 2, /^Te dichtbij/], [5000, 0, 1, /^Niet tijdens/],
+    [5000, 3, 0, /^Je hebt €\d+ te weinig$/], [50, 0, 2, /^Te dichtbij/], [5000, 0, 1, /^Niet tijdens/],
   ];
   for (const [d, m, w, v] of tabel) {
     const o = rij(d, m, w);
@@ -66,7 +66,7 @@ t('tabeltest: de taxi staat er altijd en weigert met een reden in gewone taal (#
     if (v === null) { assert.equal(o.blokkade, null); assert.equal(o.afford, true); } else { assert.match(o.blokkade, v); assert.equal(o.afford, false, `${d} m, € ${m}, wanted ${w}`); }
   }
   assert.equal(taxiBlokkade({ directM: 1000, money: 100, price: 10 }), null);
-  assert.equal(taxiBlokkade({ directM: 1000, money: 8.5, price: 10 }), 'Je hebt € 2 te weinig');
+  assert.equal(taxiBlokkade({ directM: 1000, money: 8.5, price: 10 }), 'Je hebt €2 te weinig');
   // een geblokkeerde taxi is nooit de aanbevolen rit
   const opts = reisOpties({ auto: { length: 2000, etaS: 400 }, taxi: { length: 2000, etaS: 100 } }, { directM: 2000, hemelsM: 1600, money: 100, wanted: 1 });
   assert.ok(!opts.find((o) => o.id === 'taxi').aanbevolen);

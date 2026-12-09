@@ -50,7 +50,7 @@ const kaart = actiesHtml(K.actieModel({ spot: { x: 3000, y: 0 }, speler: { x: 0,
 ok(['1', '2', '3'].every((c) => new RegExp(`class="mv-actie[^"]*"[^>]*data-key="${c}"[^>]*>[\\s\\S]*?ds-z-knop__toets--rechts[\\s\\S]*?data-gk="${c}"`).test(kaart)), 'plekkaart: elke actie heeft zijn cijfer als glyph IN de knop, rechts');
 ok(/data-card="close"[^>]*data-key="ESC"[^>]*><span class="ds-z-knop__label">Sluiten<\/span><span class="ds-z-knop__toets"/.test(kaart), 'plekkaart: Sluiten heeft Esc in de knop (B op een controller)');
 ok(buttonsWithoutGlyph(kaart).length === 0 && looseHintBesideButton(kaart) === 0, 'plekkaart: geen knop zonder glyph en geen losse hint');
-const pop = reisPopupHtml({ naam: 'X', afstand: '3 km', rijen: rv, gekozen: rv[0].id, kleur: {}, gast: false, melding: '', reis: { label: 'Reis nu · € 8', uitgeschakeld: false } });
+const pop = reisPopupHtml({ naam: 'X', afstand: '3 km', rijen: rv, gekozen: rv[0].id, kleur: {}, gast: false, melding: '', reis: { label: 'Reis nu · €8', uitgeschakeld: false } });
 ok(rv.every((r) => new RegExp(`data-card="kies:${r.id}"[^>]*data-key="${r.toets}"`).test(pop)) && buttonsWithoutGlyph(pop).length === 0 && looseHintBesideButton(pop) === 0, 'reispopup: elke rij, Reis nu en Terug hebben hun toets in de knop; geen losse hint');
 ok(reisHtml(rv, rv[0].id).includes('aria-pressed="true"') && (reisHtml(rv, rv[0].id).match(/aria-pressed="true"/g) || []).length === 1, 'de gekozen rij meldt aria-pressed (één)');
 ok(!pop.includes('data-card="zelf"') && !/Zelf gaan/.test(pop), 'reispopup: geen Zelf gaan en geen tekst "Dat kan ook in Samen spelen"');

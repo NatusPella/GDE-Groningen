@@ -146,7 +146,8 @@ const SP_CSS = `<style data-spul-css>
 #pause-menu .sp-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--g)}
 #pause-menu .sp-ph img{width:100%;height:100%;object-fit:contain;transition:transform var(--ds-m-lang,250ms) var(--ds-m-uit,ease-out);animation:sp-in var(--ds-m-midden,150ms) var(--ds-m-uit,ease-out) both}
 #pause-menu .sp-tile:hover .sp-ph img,#pause-menu .sp-tile:focus-visible .sp-ph img{transform:scale(1.07)}
-#pause-menu .sp-ph[data-state="laden"]::before,#pause-menu .sp-stage[data-state="laden"]:not([data-still])::before{content:"";position:absolute;inset:18% 22%;border-radius:12px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#pause-menu .sp-ph[data-state="laden"] svg{opacity:.4}
+#pause-menu .sp-stage[data-state="laden"]:not([data-still])::before{content:"";position:absolute;inset:18% 22%;border-radius:12px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
 #pause-menu .sp-ph svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #pause-menu .sp-tile__t{font-size:15px;line-height:1.2;max-width:100%;overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
 #pause-menu .sp-tile__s{font-size:13px;line-height:1.2;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -331,13 +332,14 @@ function homeRoute(what) {
 
 // Een tegel van de galerij (spullen-ui 21-11): een 3D-plaatje van het ding (geen icoon: dat staat er alleen als het model ontbreekt of WebGL
 // faalt), met links boven de toestand (In de hand, Aan), rechts boven het aantal en onderaan de soort (alleen op het tabblad Alles).
-// Het plaatje komt lui binnen (spullenthumbs.js); tot dan staat een neutraal, stilstaand vak. De naam voor een schermlezer bevat het
+// Het plaatje komt lui binnen (spullenthumbs.js); tot dan staat het icoon er gedimd in (#1479: geen lege vakken). De naam voor een schermlezer bevat het
 // aantal en de toestand (tegelNaam), want de badges zelf zijn alleen voor het oog.
 const catLabel = (it) => (CATS.find(([id]) => id === catVan(it)) || [, ''])[1];
 function tegel(it, i) {
   const badge = badgeTekst(it);
   const soort = deel === 'alles' && it.cat !== 'geld' ? catLabel(it) : '';
-  const ph = it.viewer ? '<span class="sp-ph" data-state="laden"></span>' : `<span class="sp-ph" data-state="icoon">${svg(it)}</span>`;
+  // ook tijdens het laden staat het icoon er (gedimd), zodat een tegel nooit een leeg grijs vlak is (UI-scorekaart 0.70, #1479)
+  const ph = it.viewer ? `<span class="sp-ph" data-state="laden">${svg(it)}</span>` : `<span class="sp-ph" data-state="icoon">${svg(it)}</span>`;
   return `<button type="button" class="sp-tile" data-spul="${esc(it.key)}" data-i="${i}" data-cat="${catVan(it)}" aria-label="${esc(tegelNaam(it))}" title="${esc(it.title)}"${sel === it.key ? ' aria-current="true"' : ''}>` +
     `<span class="sp-pw${it.tint ? ' sp-tint' : ''}"${it.tint ? ` style="--sp-tint:${it.tint}"` : ''}>${ph}${it.side ? (it.side === 'Aan' ? `<span class="sp-pip sp-pip--ic" title="Aan">${icoon('vinkje')}</span>` : `<span class="sp-pip">${esc(it.side)}</span>`) : ''}${badge ? `<span class="sp-badge" aria-hidden="true">${badge}</span>` : ''}${soort ? `<span class="sp-soort" aria-hidden="true">${esc(soort)}</span>` : ''}</span>` +
     `<span class="sp-tile__t">${esc(it.title)}</span><span class="sp-tile__s">${esc(it.sub || '')}</span></button>`;

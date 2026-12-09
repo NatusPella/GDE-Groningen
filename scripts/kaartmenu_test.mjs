@@ -37,7 +37,7 @@ ok(/#pause-menu \.mapview-overlay\.embedded \.mv-goal \{ display: none !importan
   'de reisbalk blijft weg (#132)');
 ok(!/\.mapview-legend, #pause-menu \.mapview-overlay\.embedded \.mv-layers/.test(pcss),
   'de legenda en de knop Lagen zijn niet meer verborgen');
-ok(/else \{ state\.legendGezien = true; toggleLegend\(false\); \}/.test(mv), 'na de eerste keer opent de kaart rustig zonder legenda');
+ok(/state\.legendGezien = true;\s*toggleLegend\(false\);/.test(mv), 'de kaart opent rustig zonder legenda, ook de eerste keer (#1479)');
 ok(/#pause-menu \.mapview-overlay\.embedded \.mapview-zoom \.m-bg \{ width: 56px; height: 56px/.test(pcss),
   'de zoemknoppen zijn 56 px, boven de 44 px touchmaat');
 ok(/knop Lagen rechtsboven opent de legenda/i.test(read('game/js/helpoverview.js')), 'Besturing, Hulp noemt de knop Lagen');

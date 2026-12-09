@@ -27,6 +27,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-logo .gde-mark { line-height: 0.78; }
 #pause-menu .pm-q-info { font-size: 18px; margin-top: 4px; }
 #pause-menu .pm-q-info:empty { display: none; }
+#pause-menu .pm-q-loopt { display: block; font-size: 0.8em; letter-spacing: 0.02em; } /* Samen spelen: de wereld loopt door achter het menu (#1479) */
 #pause-menu .ra { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; height: var(--ra-h); padding: 0 16px 0 24px; font-family: var(--ds-font-kop); font-size: 28px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 66%, transparent); transition: color 0.2s; }
 #pause-menu .ra .ra-ic { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
 #pause-menu .ra[aria-current="true"] .ra-ic { color: var(--g); opacity: 1; }
@@ -1440,7 +1441,7 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
    is de dunne DS3-rand in plaats van een breed kader over de buren. */
 #pause-menu .pm-settab .pm-slist .m-gh:not(:first-child) { margin-top: 12px; padding-top: 14px; border-top: var(--ds-lijn-zeef, 2px) solid color-mix(in srgb, var(--ds-c-ink-inkt) 18%, transparent); }
 #pause-menu.gm .pm-settab .pm-slist .m-li .nm > .mut { color: var(--ds-c-inkt-zacht); }
-html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus { outline-width: 2px; outline-offset: -2px; }
+html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus { outline-width: 2px; outline-offset: 2px; } /* met ruimte: de ring raakt de letters niet (S7, #1479) */
 /* #1200 (hertest 24-11): de tien tabbladen van Instellingen stonden krap en klein (16 px) op een regel. Op een breed scherm is er ruimte:
    groter en met meer lucht ertussen; op een smaller scherm blijft de compacte rij. */
 @media (min-width: 1600px) and (min-height: 900px) {
@@ -1480,3 +1481,20 @@ html.pad-active #pause-menu.gm [data-panel="settings"] .m-tablist .m-tab:focus {
 #pause-menu [data-panel="veroverd"] .gb-li { height: auto; padding-block: var(--ds-s-2); }
 /* de toetshints onderin zijn ook klikbaar (muis en aanraking): minstens 24 px hoog, de minimale doelgrootte (WCAG 2.2) (01-12) */
 #pause-menu .m-foot .m-hint { min-height: 24px; }
+
+/* S7 (#1479, #1064/#997; UI-scorekaart 0.70 punten 7 en 9): één kopstijl en één tabstijl.
+   Kop: eerst het label, daaronder de grote titel met de misdruk; zo ook de eigen kop van Spel (Overzicht, Opslaan en stoppen). Het losse
+   groepslabel rechtsboven (Systeem, Doen, Bezit) staat alleen nog voor de schermlezer: de rail toont de groep al. */
+#pause-menu .pm-sheet-titles { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px 0; }
+#pause-menu .pm-sheet-titles .pm-sheet-eb { order: 0; }
+#pause-menu .pm-sheet-r .pm-sheet-pos { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#pause-menu .sp-kop .ds-z-kopband__titel { font-size: 60px; line-height: 1; color: var(--ds-c-ink-inkt); text-shadow: var(--ds-misdruk); }
+@media (max-height: 820px) { #pause-menu .sp-kop .ds-z-kopband__titel { font-size: 52px; } }
+@media (max-width: 760px) { #pause-menu .sp-kop .ds-z-kopband__titel { font-size: 28px; } }
+/* Tabs: overal de onderstreepte tab (ds-menu-zeef.css nam de pillen weg). Een tab heeft ruimte opzij, zodat de focusring de letters niet
+   raakt (Instellingen, Besturing, Opslaan en stoppen); de tussenruimte van de rij is daarvoor even veel kleiner. */
+#pause-menu.gm .m-tab { padding: 0 8px; }
+#pause-menu.gm .m-tablist { column-gap: 24px; }
+#pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 8px; }
+#pause-menu.gm .m-tablist .m-tab:focus-visible, html.pad-active #pause-menu.gm .m-tablist .m-tab:focus { outline-offset: 2px; border-radius: 4px; }
+@media (min-width: 1600px) and (min-height: 900px) { #pause-menu.gm [data-panel="settings"] .pm-inner.pm-settings > .m-tabs .m-tablist { column-gap: 12px; } }

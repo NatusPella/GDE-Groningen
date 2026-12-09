@@ -39,9 +39,13 @@ try {
 } finally { await c.close(); srv.close(); try { fs.rmSync(prof, { recursive: true, force: true }); } catch { /* profiel blijft */ } }
 const j = arg('json', '');
 if (j) fs.writeFileSync(j, JSON.stringify(uit, null, 1));
-let mist = 0;
+// de knoppen van de voettekst (button.m-hint, tabindex -1) zijn bewust buiten de D-pad: aanraak- en muisknoppen voor dezelfde acties die op
+// de controller zelf op A, B, de bumpers en Start staan (S7, #1479). Ze tellen apart, zodat het totaal alleen echte missers telt.
+const voet = (o) => o.startsWith('button.m-hint');
+let mist = 0, bewust = 0;
 for (const s of uit.schermen) {
-  const m = (s.onbereikbaar || []).length + (s.klikzonderfocus || []).length;
+  const m = (s.onbereikbaar || []).filter((o) => !voet(o)).length + (s.klikzonderfocus || []).length;
+  bewust += (s.onbereikbaar || []).filter(voet).length;
   mist += m;
   console.log(`${s.fout ? 'FOUT ' : m ? 'MIST ' : 'ok   '}${s.id}: interactief ${s.interactief ?? '-'}, bereikbaar ${s.bereikbaar ?? '-'}${s.fout ? ' ' + s.fout : ''}`);
   for (const o of s.onbereikbaar || []) console.log('       onbereikbaar: ' + o);
@@ -53,5 +57,5 @@ for (const s of uit.schermen) {
   if (s.extra) console.log('       extra: ' + JSON.stringify(s.extra));
 }
 if (uit.debug) console.log('debug: ' + JSON.stringify(uit.debug, null, 1));
-console.log(`totaal: ${uit.schermen.length} schermen, ${mist} onbereikbaar`);
+console.log(`totaal: ${uit.schermen.length} schermen, ${mist} onbereikbaar (plus ${bewust} voettekstknoppen, bewust buiten de D-pad: hun actie staat op de controller zelf)`);
 process.exit(0);

@@ -174,7 +174,7 @@ ok(/data-goto-sub="settings:besturing"/.test(pm.slice(pm.indexOf('function subta
 // Te doen: losse activiteiten; Verhaal: de opdrachten
 // Te doen: losse activiteiten in één lijst, met Dichtbij als filter (#607, was een eigen weergave)
 ok(/data-todo-near/.test(read('game/js/todoui.js')) && /setTodoFilter/.test(pm) && !/data-sub="dichtbij"/.test(pm) && !/data-todo-sort/.test(pm), 'Activiteiten heeft één lijst met een Dichtbij-filter in plaats van twee weergaven');
-ok(pm.includes("verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages']]"),'Verhaal heeft Opdrachten en Personages (Aanwijzingen is weg sinds 21-11); Veroverd staat sinds #676 in de rail');
+ok(pm.includes("verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages'], ['dagboek', 'Dagboek']]"),'Verhaal heeft Opdrachten, Personages en Dagboek (Aanwijzingen is weg sinds 21-11; Dagboek sinds S7 #1479); Veroverd staat sinds #676 in de rail');
 ok(/data-of="verhaal" data-sub="opdrachten" data-keep/.test(pm) && /renderTodoStory\(/.test(pm) && /export function renderTodoStory/.test(read('game/js/todoui.js')), 'de verhaalopdrachten staan onder Verhaal, met dezelfde lijst en details');
 ok(/data-todo-view="verhaal"/.test(read('game/js/todoui.js')) && /view === 'verhaal'\) \{ pref\.sub\.verhaal = 'opdrachten'/.test(pm), 'Alle opdrachten in Overzicht leidt naar Verhaal > Opdrachten');
 // elke actie bereikbaar, geen dubbele data-actions of panelen

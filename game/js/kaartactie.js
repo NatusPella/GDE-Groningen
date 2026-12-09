@@ -34,7 +34,7 @@ export const REIS_MODI = Object.freeze([
   { id: 'fiets', icoon: 'fiets', status: 'gepland' },
 ]);
 
-const euro = (n) => (n > 0 ? `€ ${n}` : 'gratis');
+const euro = (n) => (n > 0 ? `€${n}` : 'gratis'); // "€8", zoals de taalregel en de rest van de menu's (#1479)
 
 // De aanbevolen meerijden-optie, anders de snelste die je kunt betalen.
 export function besteRit(opts) {

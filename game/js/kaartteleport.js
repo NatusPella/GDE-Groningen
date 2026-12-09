@@ -4,7 +4,8 @@
 // op begaanbare grond, met je voertuig). scripts/kaartteleport_test.mjs.
 
 // Mag deze klik een teleport worden? `teleportMode` is de cheat 'Overal en nergens' (Streken).
-export function wantsTeleport({ shift = false, enabled = true, teleportMode = false } = {}) {
+// Standaard uit (S7, #1479): zonder de instelling doet shift+klik niets, net als in settings.js.
+export function wantsTeleport({ shift = false, enabled = false, teleportMode = false } = {}) {
   return !!teleportMode || (!!shift && !!enabled);
 }
 

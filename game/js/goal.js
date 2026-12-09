@@ -17,8 +17,8 @@ import { setNextMission, getMissionDefs, unmetRequirement, requirementPlace, isM
 import { hoofdspeler } from './players.js';
 import { destinationTitle } from './goaltext.js';
 import { stageGoalPoint } from './interior_counter_goal.js';
+import { goalBuilding, placeReached } from './goalreach.js';
 
-const REACH_M = 8;
 const TARGET_EVERY = 2;
 const KINDS = new Set(['place', 'mission', 'play', 'job', 'challenge']);
 
@@ -162,13 +162,16 @@ export function stageNavPoint(p, w = world) {
   return p && w ? stageGoalPoint(p, hoofdspeler(w)) : p;
 }
 
+let reachFor = null, reachBuilding = null;
 export function updateGoal(dt, w) {
   world = w;
   if (w.goal !== goal) w.goal = goal;
   if (!goal) return;
   const p = hoofdspeler(w);
   if (goal.kind === 'place') {
-    if (Math.hypot(goal.x - p.x, goal.y - p.y) < REACH_M) clearGoal({ done: true, title: 'Doel bereikt' });
+    // een speld in een gebouw: de gevel telt, want daar stopt de route (goalreach.js, #1479); het pand zoeken we één keer per doel
+    if (reachFor !== goal) { reachFor = goal; reachBuilding = goalBuilding(w.map, goal.x, goal.y); }
+    if (placeReached(goal, p, reachBuilding)) clearGoal({ done: true, title: 'Doel bereikt' });
     return;
   }
   const now = busy(w);

@@ -80,7 +80,7 @@ ok(/html\.rustig-drukwerk :is\(\.mapview-overlay, \.reis-hud\) :is\(\.mv-help, \
   const kaal = reisHtml([{ id: 'trein', label: 'Trein', kosten: 12, duur: '6 min', toets: '1' }, { id: 'bus', label: 'Bus', kosten: 4, duur: '14 min', toets: '2' }], 'trein');
   const vraag = reisHtml([{ id: 'trein', icoon: 'bestaatniet', label: 'Trein', kosten: '', duur: '' }], null);
   ok((kaal.match(/<svg/g) || []).length === 2 && kaal.match(/<svg[^>]*>(.*?)<\/svg>/g)[0] !== vraag.match(/<svg[^>]*>(.*?)<\/svg>/g)[0], 'elke rij heeft zonder icoonnaam het icoon van zijn vervoerswijze, niet het vraagteken');
-  ok(kaal.includes('€ 12') && kaal.includes('€ 4'), 'een getal als kosten staat als bedrag');
+  ok(kaal.includes('€12') && kaal.includes('€4'), 'een getal als kosten staat als bedrag, zonder spatie (#1479)');
   ok(/<\/span> <i class="mv-aanb">/.test(reisHtml([{ id: 'trein', label: 'Trein', aanbevolen: true, kosten: '€ 12', duur: '6 min' }], 'trein')) && /<\/span> <span class="mv-kd">/.test(kaal), 'spaties tussen label, aanbeveling en feiten');
   ok(!/gratis|NaN|undefined/.test(reisHtml([{ id: 'boot', label: 'Boot', kosten: 0, duur: '', toets: '4' }], null)), 'een rij zonder gegevens toont geen rommel');
 }

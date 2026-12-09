@@ -541,13 +541,15 @@ function statusOf(i) {
 // The new arc lists only the missions it has built (the others are old-story defs with the old plot's text, or not there yet).
 const ARC_BUILT = new Set(STEPS.filter((s) => s.kind === 'mission' && s.built).map((s) => missionIndexOf(s.mission)));
 
+// The amounts (reward, klusloon, pay) are what the payout gives on this difficulty: scaleIncome, as in the payout below (#1169).
+// Te doen, the phone and the map showed the Standaard amount while another level paid more or less (S7, #1479).
 export function getMissionList() {
   if (!chainState()) return [];
   const w = worldRef;
   return chainState().defs.map((d, i) => ({
-    index: i, id: d.id, code: missionCode(i), order: storyOrder(i), label: d.label, type: d.type, reward: d.reward, status: statusOf(i), skipped: !!hooks.skipped(i), start: { x: d.start.x, y: d.start.y },
-    samen: missieStatus(d), needs: w ? requirementText(w, d) : null, done: chainState().completed.has(i), klusloon: klusloon(d.reward, d), medalPaid: chainState().medalPaid[i] || 0,
-    pay: chainState().completed.has(i) ? klusloon(d.reward, d) : d.reward,
+    index: i, id: d.id, code: missionCode(i), order: storyOrder(i), label: d.label, type: d.type, reward: scaleIncome(d.reward), status: statusOf(i), skipped: !!hooks.skipped(i), start: { x: d.start.x, y: d.start.y },
+    samen: missieStatus(d), needs: w ? requirementText(w, d) : null, done: chainState().completed.has(i), klusloon: scaleIncome(klusloon(d.reward, d)), medalPaid: chainState().medalPaid[i] || 0,
+    pay: scaleIncome(chainState().completed.has(i) ? klusloon(d.reward, d) : d.reward),
   })).filter((m) => ARC_BUILT.has(m.index) || !!chainState().defs[m.index].side);
 }
 
@@ -1336,7 +1338,7 @@ export function medalBonusLeft(i) {
   const d = chainState() && chainState().defs[i];
   if (!d) return [];
   const out = [];
-  for (let m = (chainState().medalPaid[i] || 0) + 1; m <= 3; m++) out.push({ medal: m, amount: medalBonus(d.reward, m - 1, m) });
+  for (let m = (chainState().medalPaid[i] || 0) + 1; m <= 3; m++) out.push({ medal: m, amount: scaleIncome(medalBonus(d.reward, m - 1, m)) }); // as payMedalBonus pays it (#1479)
   return out;
 }
 
