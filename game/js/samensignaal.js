@@ -23,10 +23,10 @@ export function verbindingNiveau(r = {}) {
 export function verbindingUitleg(niveau, { eigen = false, naam = 'De ander' } = {}) {
   if (niveau === 'matig') return eigen
     ? 'Anderen zien je soms schokken en jij ziet hen met een tikje vertraging. Het spel loopt gewoon door.'
-    : `Het beeld van ${naam} loopt soms een tikje achter. Dat lost meestal vanzelf op. Het ligt aan zijn internet, niet aan dat van jou.`;
+    : `Het beeld van ${naam} loopt soms een tikje achter. Dat lost meestal vanzelf op. Het kan aan zijn verbinding liggen of aan die tussen jullie.`;
   if (niveau === 'slecht') return eigen
     ? 'Het hapert merkbaar. Zit dichter bij je router of gebruik een kabel; stap bij een race eventueel uit en kijk mee.'
-    : `Het beeld van ${naam} hapert merkbaar. Vraag hem eventueel dichter bij zijn router te gaan zitten.`;
+    : `Het beeld van ${naam} hapert merkbaar. Een kabel of dichter bij de router helpt, bij hem of bij jou.`;
   if (niveau === 'weg') return eigen
     ? 'Geen contact. Het spel probeert opnieuw te verbinden; je eigen voortgang blijft veilig.'
     : `Het spel wacht even. Komt ${naam} niet terug, dan gaat het door zonder hem; zijn voortgang blijft veilig.`;

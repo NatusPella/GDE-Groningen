@@ -172,6 +172,19 @@ t('een helikopter of vliegtuig mag de gast besturen (#525)', () => {
   assert.equal(B.magBesturen({ isHeli: true }, 1), true);
 });
 
+t('#1474: een gast die een vrije heli of vliegtuig instapt, blijft erin (de oude regel zette hem het volgende beeld buiten als "kapot")', () => {
+  for (const soort of ['isHeli', 'isPlane']) {
+    B.zetBestuurHaken(haken()); meldingen.length = 0;
+    const w = mkWorld(); const v = auto(11, 2, 1, { [soort]: true }); w.vehicles = [v];
+    assert.equal(B.bestuurGebruik(w, 1).gedaan, true, soort);
+    for (let k = 0; k < 5; k++) B.bestuurTick(w, 0.1);
+    assert.equal(w.coopFigures[1].inVeh, v, soort + ': de gast vliegt nog');
+    assert.ok(!meldingen.some(([, m]) => /kapot/.test(m)), soort + ': geen melding "kapot"');
+    v.wrecked = true; B.bestuurTick(w, 0.05);
+    assert.equal(w.coopFigures[1].inVeh, null, soort + ': een neergestort toestel zet hem wel buiten');
+  }
+});
+
 t('te ver weg of de wereld is niet geladen: het voertuig staat stil, na een paar seconden staat de gast bij de groep', () => {
   const h = haken(); h.los = () => ({ ok: false, wacht: false }); B.zetBestuurHaken(h); meldingen.length = 0;
   const w = mkWorld(); const v = auto(5, 300, 0); w.vehicles = [v]; w.coopFigures[1].x = 300; w.coopFigures[1].y = 1;

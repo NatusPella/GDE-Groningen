@@ -34,7 +34,19 @@ export const EXTRA_CHARS = [
   { id: 'maud', naam: 'Maud', kleur: '#e5a0a0', vorm: 'bloem', kleding: 'zachtroze jas', huid: 0xe0b48a, seed: 114, variant: 'female' },
   // (#516) Plek 1 is geen vaste Tessa meer, dus elke gast heeft een eigen figuur nodig: met 16 spelers zijn dat er 15.
   { id: 'roos', naam: 'Roos', kleur: '#ffd166', vorm: 'ruit', kleding: 'gele trui', huid: 0xf1c9a5, seed: 115, variant: 'female' },
+  // (#1474) De eigen figuur van plek 0 als de gastheer geen avatar koos (standaardFiguur). Voorheen kreeg hij rik, dezelfde als de
+  // eerste gast: met twee gasten zag de tweede twee dezelfde figuren ("host als kloon"). Met 16 spelers zijn er dus 16 nodig.
+  { id: 'wout', naam: 'Wout', kleur: '#9fb4c8', vorm: 'zeshoek', kleding: 'grijsblauwe bodywarmer', huid: 0xc68863, seed: 116, variant: 'male' },
 ];
+
+// De online-figuur van een plek zonder eigen keuze: plek 0 (de gastheer) heeft een eigen figuur die geen gast als eerste krijgt.
+export const HOST_FIGUUR = 'wout';
+export function standaardFiguur(slot) {
+  const n = Math.abs(slot | 0);
+  if (n === 0) return EXTRA_CHARS.find((c) => c.id === HOST_FIGUUR);
+  const gasten = EXTRA_CHARS.filter((c) => c.id !== HOST_FIGUUR);
+  return gasten[n % gasten.length]; // zoals voorheen: plek 1 sanne, plek 2 bram, ...
+}
 
 // Uiterlijk voor het model (models3d_people.buildPersonMesh): vaste seed, dus iedereen ziet dezelfde figuur.
 const hexInt = (k) => parseInt(String(k).replace('#', ''), 16);
@@ -73,7 +85,9 @@ export function createRoster(max = DEFAULT_MAX) {
 export const bezet = (r) => r.spelers.map((s) => s.slot);
 export const heeftPlek = (r) => r.spelers.length < r.max;
 // De figuur die een speler echt heeft: zijn eigen online-avatar gaat voor de figuur van zijn plek (zie lijst).
-const effChar = (s) => (s.avatar && s.avatar.char) || s.char;
+// Een plek met een verhaalrol (de gastheer is in de lijst 'tammo') ziet er voor de anderen uit als zijn eigen online-figuur
+// (coopspeler.js avatarVan: nooit Tammo of Tessa). Die figuur is dus bezet (#1474, "host als kloon").
+const effChar = (s) => (s.avatar && s.avatar.char) || (MAIN_CHARS.some((m) => m.id === s.char) ? standaardFiguur(s.slot).id : s.char);
 export const speler = (r, slot) => r.spelers.find((s) => s.slot === slot) || null;
 
 // De host kan het maximum veranderen; zit er al meer volk, dan blijft het minstens zo groot als nu.

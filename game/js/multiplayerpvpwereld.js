@@ -38,6 +38,18 @@ export function pvpLichamen(world) {
 // Te raken: niet in een voertuig, niet al neer, en voor de host niet midden in zijn eigen respawn.
 const levend = (world, slot, l) => !!l && !l.inVehicle && !l.inVeh && l.state !== 'dead' && Number.isFinite(l.x) && Number.isFinite(l.y) && !(slot === 0 && (world.pendingRespawn || !(world.health > 0)));
 
+// Bloed bij een PvP-treffer (constitutie 6: bij PvP mag het, #454; #1474): op elk scherm volgens de eigen instelling "Bloed en
+// ledematen" (gore3d.js bloodSpray kijkt zelf naar de instelling). gore3d.js laadt three en wordt pas bij de eerste treffer
+// geladen, zodat de regels hier zonder three te testen blijven. -> { x, y, dx, dy } (wat gespoten wordt), of null.
+export function pvpBloed(world, van, naar) {
+  if (!naar || !Number.isFinite(naar.x) || !Number.isFinite(naar.y) || naar.inVehicle || naar.inVeh) return null;
+  const dx0 = van && Number.isFinite(van.x) ? naar.x - van.x : 0, dy0 = van && Number.isFinite(van.y) ? naar.y - van.y : 0;
+  const l = Math.hypot(dx0, dy0);
+  const spuit = { x: naar.x, y: naar.y, dx: l > 1e-3 ? dx0 / l : 0, dy: l > 1e-3 ? dy0 / l : 0 };
+  import('./gore3d.js').then((m) => m.bloodSpray(world, spuit.x, spuit.y, spuit.dx, spuit.dy, 0.3)).catch(() => { /* zonder beeld (tests, server): geen bloed */ });
+  return spuit;
+}
+
 // Een treffer van `dader` op `doel`; true als de schade is gegeven.
 export function pvpTreffer(world, dader, doel, bedrag) {
   if (!isHost(world)) return false;
@@ -46,6 +58,7 @@ export function pvpTreffer(world, dader, doel, bedrag) {
   if (doel === 0) hostRaak(world, r.bedrag, dader);
   else if (world.coopPvpSchade) world.coopPvpSchade(doel, r.bedrag, dader);
   arenaTrefferHook(world, dader, doel, r.bedrag); // de PvP-minigame telt treffers tussen deelnemers (#454)
+  pvpBloed(world, dader === 0 ? hoofdspeler(world) : lichaamVan(world, dader), doel === 0 ? hoofdspeler(world) : lichaamVan(world, doel)); // op het scherm van wie het spel opende
   return true;
 }
 
@@ -173,6 +186,7 @@ export function pvpGastRaak(world, body, ik) {
   // rekent de schade uit; een kogel gaat door de blokstand heen maar stoot hem net zo goed.
   const blok = blokkeertLokaal(world);
   if (blok) { const p = hoofdspeler(world); blokStoot(world); if (p) blokKlank(world, p.x, p.y); }
+  if (!blok) pvpBloed(world, null, hoofdspeler(world)); // op je eigen scherm, volgens je eigen instelling
   let d = pv.n;
   if ((world.armor || 0) > 0) { const a = Math.min(world.armor, d); world.armor -= a; d -= a; }
   world.health = (world.health === undefined ? 100 : world.health) - d;

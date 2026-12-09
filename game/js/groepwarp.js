@@ -10,11 +10,28 @@
 // Puur op de haken na: missions.js zet ze (gastLichamen en bestuurLos uit coopbestuur.js), de test vervangt ze.
 // Test: scripts/groepwarp_test.mjs.
 
+import { meespelers } from './coopmeedoen.js';
+import { groepVan } from './coopmissie.js';
+
 const haken = { lichamen: null, los: null, inBoot: null };
 export function zetGroepWarpHaken(h) { Object.assign(haken, h || {}); }
 
 export const WARP_RINGEN = Object.freeze([2.2, 3.4, 4.8, 6.5]);
 export const WARP_MELDING = 'Je reist mee met de groep.';
+// Wie niet meegaat (kwaliteitsronde 0.70, #1474): spelers mogen uit elkaar (coopfoci.js). Wie N zei of met iets eigens bezig is, blijft staan.
+export const WARP_NIET_MEE = 'De groep reist verder. Jij doet niet mee en blijft hier.';
+export const WARP_BEZIG = 'De groep reist verder. Jij blijft bij je eigen bezigheid; volg de markering als je wilt aansluiten.';
+
+// Gaat deze gast mee met een warp van de groep? Loopt er een opdracht, dan alleen wie meespeelt (J of verplicht). Wie in een eigen
+// activiteit of bijbaan zit (een andere groep in het register, of bezig), blijft staan. Geeft { mee, reden } met reden 'nee' of 'bezig'.
+export function gaatMee(world, slot) {
+  const n = world && world.coopNet, st = n && n.meedoen, opdracht = st && st.opdracht;
+  const g = world && world.coopGroepen ? groepVan(world.coopGroepen, slot) : null;
+  if (g && g.activiteit && g.activiteit !== 'missie') return { mee: false, reden: 'bezig' };
+  if (world && world.coopBezigVan && world.coopBezigVan[slot]) return { mee: false, reden: 'bezig' };
+  if (opdracht) return meespelers(st).includes(slot) ? { mee: true, reden: null } : { mee: false, reden: 'nee' };
+  return { mee: true, reden: null };
+}
 
 // Een vrije plek rond dest voor gast nummer i (eigen hoek per gast, dan ringen naar buiten); zonder vrije plek de eerste ring.
 export function plekVoor(dest, i, vrij = null) {
@@ -28,7 +45,7 @@ export function plekVoor(dest, i, vrij = null) {
   return { x: dest.x + Math.cos(a0) * WARP_RINGEN[0], y: dest.y + Math.sin(a0) * WARP_RINGEN[0] };
 }
 
-// Zet elke gast van de sessie bij dest. opts.meeVoertuig: wie daarin zit reist al mee; opts.alleen(lichaam): een filter.
+// Zet elke gast van de sessie die meegaat (gaatMee) bij dest. opts.meeVoertuig: wie daarin zit reist al mee; opts.alleen(lichaam): een filter.
 // Geeft het aantal verplaatste gasten terug.
 export function warpGasten(world, dest, { meeVoertuig = null, alleen = null } = {}) {
   if (!world || !dest || !Number.isFinite(dest.x) || !Number.isFinite(dest.y)) return 0;
@@ -39,6 +56,11 @@ export function warpGasten(world, dest, { meeVoertuig = null, alleen = null } = 
     if (!l || !(slot >= 1)) continue;
     if (meeVoertuig && l.inVeh === meeVoertuig) continue;
     if (alleen && !alleen(l)) continue;
+    const m = gaatMee(world, slot);
+    if (!m.mee) {
+      if (typeof world.coopMeld === 'function') { try { world.coopMeld(slot, m.reden === 'bezig' ? WARP_BEZIG : WARP_NIET_MEE); } catch (e) { /* melding is bijzaak */ } }
+      continue;
+    }
     if (l.coopBestuurt && typeof haken.los === 'function') haken.los(world, slot);
     l.inVeh = null; l.coopVoertuig = false; l.stoel = undefined;
     const p = plekVoor(dest, n, vrij);
@@ -58,7 +80,7 @@ export function gastenMeeAanBoord(world) {
   if (!world || world.coopRole === 'client' || typeof haken.lichamen !== 'function' || typeof haken.inBoot !== 'function') return 0;
   let n = 0;
   for (const [slot, l] of haken.lichamen(world) || []) {
-    if (!l || !(slot >= 1) || l.inVeh) continue;
+    if (!l || !(slot >= 1) || l.inVeh || !gaatMee(world, slot).mee) continue; // alleen wie meespeelt (#1474)
     if (!haken.inBoot(world, l)) continue;
     if (typeof world.coopMeld === 'function') { try { world.coopMeld(slot, BOOT_MELDING); } catch (e) { /* bijzaak */ } }
     n++;

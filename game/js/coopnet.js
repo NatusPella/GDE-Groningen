@@ -38,7 +38,7 @@ import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase 
 import { readTune, tuneEvent, tuneRecipients, createRadioGroup, tunePace, receiveTune, groupLeave, groupChannel, groupFootReset, tuneAfterBoarding } from './radiogroup.js';
 import { goalEvent, readGoal, receiveGoal, answerGoal, openGoal, createGoalState, recipients as doelOntvangers, defaultReach, roleInVehicle, occupancyOf, goalPace } from './multiplayergoal.js';
 import { spelersRijen, groepenVoor, wegMelding } from './coopspelers.js';
-import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as meedoenEinde, antwoord as meedoenAntwoord, tik as meedoenTik, loopVrij, krijgtDeel, maakUitnodiging, uitnodigingTekst, toeschouwerTekst, LATE_GRENS, laat as meedoenLaat, bevestig as meedoenBevestig, meespelers, vergeetSlot as meedoenVergeet } from './coopmeedoen.js';
+import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as meedoenEinde, antwoord as meedoenAntwoord, tik as meedoenTik, loopVrij, krijgtDeel, maakUitnodiging, uitnodigingTekst, toeschouwerTekst, LATE_GRENS, laat as meedoenLaat, bevestig as meedoenBevestig, teLaat as meedoenTeLaat, tweedeKans as meedoenTweedeKans, meespelers, vergeetSlot as meedoenVergeet } from './coopmeedoen.js';
 import { stapVanMissie, geldigeStap, uitslagTekst } from './coopverhaal.js';
 import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds } from './savehook.js';
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
@@ -63,6 +63,7 @@ import { wedHostTik, wedHandleGast, wedHandleHost, wedGastReset, zetWedHaken } f
 import { wedKaartTik } from './coopwedstrijd3d.js';
 import { bijbaanStart, bijbaanBeloning, bijbaanEind, bijbaanHelpers, bijbaanHostTik, bijbaanGastTik, bijbaanGastReset, bijbaanGastStop, bijbaanHandleGast, bijbaanHandleHost, bijbaanVoorNieuwe, bijbaanWeg, bijbaanHostMee, bijbaanAantal, zetBijbaanHaken } from './coopbijbaan.js';
 import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent, passiefVanEvent, leesPassief, leesPassiefVan, pvpSchadeEvent, isPassief, pvpAanDeGang, PVP_TEKST } from './cooppvp.js'; // passieve stand en spelers tegen elkaar (#447)
+import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
 import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast } from './coopbestuur.js';
@@ -273,6 +274,7 @@ function endCoop(world) {
   world.coopVrijLopen = false; world.coopUitnodiging = null; world.coopMeedoenNee = false; world.coopMeedoenJa = null; // (#429)
   world.coopFoci = null; world.coopFociInfo = null; // spelers uit elkaar (#429)
   world.coopPvp = null; world.coopPvpSchade = null; world.coopPvpMeld = null; // (#447)
+  if (arenaLoopt(world) && world.addMessage) world.addMessage(ARENA_TEKST.gestopt, 6); // (#1474) niet stil: zeg dat de ronde stopt
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
   world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
@@ -367,7 +369,8 @@ export function startHost(world, info, opts = {}) {
       if (fade) fade('in'); // de gast komt met een korte fade naast je staan
       // Zeg het ook: een nieuwe speler stond er anders ineens, zonder dat iemand het wist (#QoL).
       // Een gast die zelf weggaat meldt zich via onLeave; dit is de kennismaking.
-      if (slot >= 1 && world.addMessage) world.addMessage(`${gastNaam(world, slot)} doet mee.`, 3.5);
+      // In de wachtkamer staat de nieuwe speler al als chip in de lijst; een toast viel daar over de knoppenbalk (#1001).
+      if (slot >= 1 && world.addMessage && !gateOn()) world.addMessage(`${gastNaam(world, slot)} doet mee.`, 3.5);
     },
     onLeave: (slot, why, naam = '') => {
       // een gast die zelf "Spel verlaten" kiest, verdween stil uit de wereld; de host zegt het nu.
@@ -926,21 +929,41 @@ function werkGroepenBij(world, n, huidig) {
 function nodigUit(world, n, huidig) {
   if (!n || !n.meedoen) return; // (#1089) een host zonder Meedoen-stand (mock, half opgebouwd) nodigt niemand uit, geen fout
   const sl = opdrachtSleutel(huidig && { actief: true, ...huidig });
+  if (sl && sl === n.meedoen.opdracht) { tweedeKans(world, n, huidig); return; }
   if (sl === (n.meedoen.opdracht || null)) return;
   if (!sl) { meedoenEinde(n.meedoen); return; }
   const regel = world.coopStapRegel ? world.coopStapRegel() : null;
   const slots = n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding !== 'lost').map((s) => s.slot);
   const stap = stapVanMissie(huidig.index); // een verhaalopdracht: de gast ziet of hij hem al deed of dat zijn verhaal meespringt (#429)
   const sw = samenWaarschuwing(world, 'missie', null, world.mission ? world.mission.samen : null); // een opdracht die nog niet (helemaal) samen werkt: de gast hoort het ook, hij mag toch meedoen
-  for (const u of meedoenBegin(n.meedoen, sl, slots, regel, stap)) {
+  for (const u of meedoenBegin(n.meedoen, sl, slots, regel, stap, (slot) => rosterNaam(n, slot))) {
+    if (u.hersteld) { meldHersteld(world, n, u, huidig.label); continue; } // koos al bij de vorige gastheer (#452)
     n.hub.announce({ k: 'meedoen', label: String(huidig.label || '').slice(0, 80), verplicht: u.verplicht, sec: u.sec, ...(stap ? { stap } : null), ...(sl ? { id: sl } : null) }, u.slot);
     if (sw && world.coopMeld) world.coopMeld(u.slot, sw.start);
+  }
+}
+// Na een hostwissel (#452): de naam in de spelerslijst (de sleutel van de geërfde meedoen-stand) en de melding voor wie zijn keuze terugkrijgt.
+const rosterNaam = (n, slot) => { const r = lijst(n.hub.roster).find((x) => x.slot === slot); return r ? r.naam : ''; };
+function meldHersteld(world, n, u, label) {
+  const id = n.meedoen && n.meedoen.opdracht, stap = n.meedoen && n.meedoen.stap;
+  return n.hub.announce({ k: 'meedoenterug', ja: u.hersteld !== 'nee', label: String(label || '').slice(0, 80), ...(id ? { id } : null), ...(stap ? { stap } : null) }, u.slot);
+}
+// De tekst bij de gast die na een hostwissel zijn keuze terugkrijgt.
+export const meedoenTerugTekst = (ja, label) => `${String(label || 'De opdracht').slice(0, 60)} loopt door bij de nieuwe speler. ${ja ? 'Je doet weer mee.' : 'Je kijkt mee, zoals je koos.'}`;
+// De tweede kans (kwaliteitsronde 0.70): de opdracht gaat naar een volgende stap met late instap. Wie nog niets zei, ziet de vraag
+// opnieuw; wie alleen te laat was voor een race- of kluisstap, wordt opnieuw uitgenodigd. Eén keer per stap (de stap staat in n.missie).
+function tweedeKans(world, n, huidig) {
+  const vorige = n.missie;
+  if (!vorige || !huidig || vorige.stap === huidig.stap || huidig.lateInstap === false) return;
+  for (const u of meedoenTweedeKans(n.meedoen)) {
+    n.hub.announce({ k: 'meedoen', label: String(huidig.label || '').slice(0, 80), verplicht: false, sec: u.sec, ...(n.meedoen.stap ? { stap: n.meedoen.stap } : null), ...(n.meedoen.opdracht ? { id: n.meedoen.opdracht } : null) }, u.slot);
   }
 }
 // Een gast die laat aansluit terwijl een opdracht loopt krijgt dezelfde uitnodiging als wie erbij was, na de melding wat er speelt (#429).
 function nodigLaatUit(world, slot) {
   const n = world.coopNet, m = n && n.missie; if (!m || !n.meedoen || !n.meedoen.opdracht) return false;
-  const u = meedoenLaat(n.meedoen, slot, world.coopStapRegel ? world.coopStapRegel() : null, m.lateInstap !== false, m.id || undefined); if (!u) return false;
+  const u = meedoenLaat(n.meedoen, slot, world.coopStapRegel ? world.coopStapRegel() : null, m.lateInstap !== false, m.id || undefined, rosterNaam(n, slot)); if (!u) return false;
+  if (u.hersteld) return meldHersteld(world, n, u, m.label);
   if (u.toeschouwer) return n.hub.announce({ k: 'toeschouwer', label: String(m.label || '').slice(0, 80), ...(m.id ? { id: m.id } : null) }, slot); // een race, kluis of klok: je kijkt mee tot de volgende (#452)
   return n.hub.announce({ k: 'meedoen', label: String(m.label || '').slice(0, 80), verplicht: u.verplicht, sec: u.sec, ...(n.meedoen.stap ? { stap: n.meedoen.stap } : null), ...(m.id ? { id: m.id } : null) }, slot);
 }
@@ -1503,10 +1526,18 @@ export function handleEvent(world, body, van = 0) {
       const stand = id ? standVan(n.meedoen, id) : n.meedoen; if (!stand) return false;
       // een J op een opdracht zonder late instap, na het begin, is te laat: toeschouwer tot de volgende (#452)
       if (body.ja && n.missie && n.missie.lateInstap === false && (stand.sinds || 0) > LATE_GRENS && stand.keuze[van] === 'wacht') {
-        meedoenAntwoord(n.meedoen, van, false, id || undefined);
+        meedoenTeLaat(n.meedoen, van, id || undefined); // toeschouwer, met een tweede kans bij de volgende open stap
         return n.hub.announce({ k: 'toeschouwer', label: String(n.missie.label || '').slice(0, 80), ...(id ? { id } : null) }, van);
       }
       return meedoenAntwoord(n.meedoen, van, !!body.ja, id || undefined);
+    }
+    case 'meedoenterug': { // na een hostwissel: je keuze bij de vorige gastheer geldt nog, er komt geen nieuwe vraag (#452)
+      if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
+      const ja = !!body.ja;
+      if (typeof body.id === 'string' && body.id) world.coopGroep = { id: body.id, label: body.label.slice(0, 80), deelnemer: ja };
+      world.coopUitnodiging = null; world.coopMeedoenNee = !ja; world.coopMeedoenJa = ja && geldigeStap(body.stap) ? body.stap : null;
+      if (world.addMessage) world.addMessage(meedoenTerugTekst(ja, body.label), 5);
+      return true;
     }
     case 'toeschouwer': { // de host laat je niet meer instappen: je kijkt mee en krijgt geen deel (#452)
       if (!n || n.role !== 'client' || typeof body.label !== 'string') return false;
@@ -1789,7 +1820,9 @@ export function sendPing(world, x, y, soort = 'hier') {
   return n.role === 'host' ? n.hub.announce({ ...pingEvent(x, y, soort), van: 0 }) : n.session.sendEvent(pingEvent(x, y, soort));
 }
 // ---- snelle zinnen, emotes en een doel delen (#1159, multiplayerphrases.js en multiplayergoal.js; zonder opslag, alleen met opt-in)
-// De opt-in: `samenZinnen` in de instellingen. Wie hem niet aanzet verstuurt en ziet geen zinnen, emotes of gedeelde doelen.
+// De opt-in: `samenZinnen` in de instellingen. Wie hem niet aanzet verstuurt en ziet geen zinnen, emotes of zenderstemmen.
+// Een gedeeld doel valt erbuiten (kwaliteitsronde 0.70, #1474): het is een voorstel met J of N, net als Meedoen?, geen chat. Anders zag
+// een vriend zonder de opt-in het doel nooit en wist de deler niet waarom. Dempen en blokkeren gelden wel (zinMag).
 export const phrasesEnabled = () => getSettings().samenZinnen === true;
 // De standen (dempen, blokkeren) staan op de wereld en blijven bij een hostwissel gelden: ze gaan op naam, niet op plek.
 export const phraseStateOf = (world) => world.coopZinnen || (world.coopZinnen = createPhraseState());
@@ -1817,7 +1850,7 @@ export function playerMuteState(world, slot) {
 // Het eigen doel delen. punt: { x, y } (het doel op je kaart, getUserWaypoint); aan: 'voertuig' | 'iedereen' (anders de standaardkeuze).
 export function shareGoal(world, punt, aan = null) {
   const n = world.coopNet;
-  if (!n || !punt || !phrasesEnabled() || (n.role === 'client' && !n.joined)) return false;
+  if (!n || !punt || (n.role === 'client' && !n.joined)) return false;
   if (!readGoal({ k: 'doel', x: punt.x, y: punt.y })) return false;
   const bez = occupancyOf(world), ik = mijnSlot(n);
   const bereik = aan || (n.role === 'host' ? defaultReach(ik, bez) : (world.coopInVoertuig ? 'voertuig' : 'iedereen'));
@@ -1849,7 +1882,7 @@ function routeGoal(world, n, van, d) {
 function receiveGoalLocally(world, d, van, rol) {
   const n = world.coopNet;
   const a = pingSender(van, world.coopRoster, mijnSlot(n));
-  const r = receiveGoal(goalStateOf(world), { k: 'doel', x: d.x, y: d.y, aan: d.aan }, a, now(world), { mag: zinMag(phraseStateOf(world), a, 'doel'), aan: phrasesEnabled(), rol });
+  const r = receiveGoal(goalStateOf(world), { k: 'doel', x: d.x, y: d.y, aan: d.aan }, a, now(world), { mag: zinMag(phraseStateOf(world), a, 'doel'), aan: true, rol }); // buiten de opt-in (#1474)
   if (!r.toon) return false;
   if (world.addMessage) world.addMessage(r.regel, 8);
   return true;

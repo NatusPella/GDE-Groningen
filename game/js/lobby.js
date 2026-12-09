@@ -524,7 +524,7 @@ export function view(s) {
         // Spelers (coopspelersui.js): daar hoort het bij de speler en is het één knop per rij
         // in plaats van vijftien knoppen onder de wachtkamer.
         if (s.code && lijst.length < s.max) buttons.push({ act: 'kopieer', label: 'Kopieer de code' });
-        const volgende = volgendeMax(s.max, lijst.length); if (volgende !== s.max) buttons.push({ act: 'max-' + volgende, label: `Maximaal ${s.max} spelers: wijzig naar ${volgende}` }); // één instelling in plaats van vier knoppen (#434)
+        const volgende = volgendeMax(s.max, lijst.length); if (volgende !== s.max) buttons.push({ act: 'max-' + volgende, label: `Spelers: ${s.max} (wijzig)`, title: `Wijzig het maximum naar ${volgende} spelers` }); // één instelling in plaats van vier knoppen (#434); kort, zodat de knop niet afkapt (#1001)
         lines.push(s.code && lijst.length < s.max ? 'Er is nog plek: geef de code aan de volgende speler.' : 'Je kunt een speler er elk moment uit halen.');
         if (s.openbaar) lines.push(openbaarRegel(s));
         buttons.push(...openbaarKnop(s));

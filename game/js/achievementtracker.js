@@ -181,6 +181,20 @@ export function updateAchievementTracker(dt, w) {
   }
 }
 
+// Samen spelen (#1464): een gast draait updateGameplay (en dus updateAchievementTracker) niet. Wat per speler en per plek is, draait hij
+// hier op zijn eigen scherm (coopgastlokaal.js): de buurten op de kaart (bezoekPlek), de wijken en landmarks, het herkenningsalbum en de
+// verkenstatistiek. Alles in zijn eigen profiel; er gaat niets over het net. De eierballen horen bij de save van wie het spel opende.
+export function updateVerkenningGast(dt, w) {
+  world = w;
+  if (typeof document === 'undefined' || !document.body || !document.body.classList.contains('game-started')) return false;
+  const p = hoofdspeler(w);
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !w.map || !w.map.meta) return false;
+  trackBezoek(dt, w);
+  syncGebiedStats(dt, w);
+  trackWorld(dt, w, p, p.inVehicle);
+  return true;
+}
+
 // --- contacts / near misses ------------------------------------------------
 
 function processContacts(w, pv) {

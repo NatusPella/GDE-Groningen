@@ -20,6 +20,8 @@ import { cutsceneSpeelt } from './coopcut.js';
 import { makeLabel } from './avatarlabel3d.js';
 
 import { devWarn } from './devwarn.js';
+import { knockDown, driveRagdoll } from './ragdoll.js';
+import { ligStand } from './coopfigures.js';
 const meshes = new Map(); // plek -> { mesh, char, label, prev }
 
 function build(scene, fig) {
@@ -60,7 +62,15 @@ export function syncFigures(world, dt) {
     if (map && map.elev && map.elev.has && map.groundHeightAt) { try { f.gz = map.groundHeightAt(f.x, f.y, f.gz || 0); } catch (er) { /* hoogte onbekend: vlak */ } }
     e.mesh.visible = !f.coopVoertuig && !filmpje; // wie meerijdt zit in het voertuig (#372); in een filmpje staan alleen de spelers van de scène in beeld (#376)
     e.label.visible = !f.coopDown; // een liggende figuur draait zijn naamlabel anders plat mee (#369)
-    if (f.coopDown) { // neergeslagen (achterover, niet dood): vallen en blijven liggen, zoals een omgevallen voetganger (#369)
+    // #1350/#1474: een neergeslagen medespeler valt als lappenpop (ragdoll.js), zoals een voetganger, en niet stijf als een plank.
+    // De pop blijft liggen zolang hij neer is (dood-stand: geen eigen opstaan) en lost op zodra het snapshot hem weer rechtop zet.
+    const lig = ligStand(f, !!f.coopDown);
+    if (lig === 'val') { try { knockDown(f, world, { kind: 'collapse', dead: true }); f.coopPop = true; } catch (er) { devWarn('coopfigures3d', er); } }
+    let pop = false; // alleen de pop die we hier zelf maakten: een ragdoll van een gevecht bij de gastheer laten we zoals hij was
+    if (f.coopPop && f.ragdoll) { try { pop = driveRagdoll(f, e.mesh, world, dt); } catch (er) { devWarn('coopfigures3d', er); f.ragdoll = null; } }
+    if (!f.ragdoll) f.coopPop = false;
+    if (pop) { e.mesh.visible = !filmpje; e.prev = { x: f.x, y: f.y }; }
+    else if (f.coopDown) { // terugval zonder pop (model zonder bekken, oude rig): achterover vallen en blijven liggen (#369)
       if (f.coopVal == null) f.coopVal = world.time || 0;
       const val = Math.min(1, ((world.time || 0) - f.coopVal) / 0.3);
       e.mesh.position.set(f.x, (f.gz || 0) + 0.14 * val, f.y);

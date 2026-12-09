@@ -20,6 +20,7 @@ const r2 = (v) => Math.round(num(v) * 100) / 100;
 
 // Verkeer, voetgangers en dieren zitten er niet in: die ontstaan opnieuw rond de spelers (met `zaad`). Wel: tijd, weer, gezocht,
 // de lopende opdracht (met de stand binnen de opdracht, #452), geld en toestand per speler, kapotte objecten en de voertuigen van spelers.
+const MEE = ['ja', 'nee', 'verplicht', 'wacht'];
 export function maakMomentopname(inv = {}) {
   const t = inv.tijd || {}, o = inv.opdracht || null, w = inv.wanted || {};
   // (#713) liep er een scène? Dan weet de nieuwe host dat hij hem niet kan afmaken en hem netjes moet stoppen.
@@ -41,6 +42,8 @@ export function maakMomentopname(inv = {}) {
     spelers: (inv.spelers || []).slice(0, MAX_SPELERS).map((p) => ({
       slot: Math.max(0, Math.floor(num(p.slot))), naam: tekst(p.naam, 40), char: tekst(p.char, 30), geld: Math.max(0, Math.floor(num(p.geld))),
       health: Math.max(0, Math.round(num(p.health, 100))), x: r2(p.x), y: r2(p.y), z: r2(p.z), voertuig: p.voertuig == null ? null : tekst(String(p.voertuig), 40),
+      // (#452, #1474) de naam in de spelerslijst en wat hij koos bij de lopende opdracht: de nieuwe host vraagt niet opnieuw
+      wie: tekst(p.wie, 40), mee: MEE.includes(p.mee) ? p.mee : '',
     })),
     kapot: (inv.kapot || []).slice(0, MAX_KAPOT).map((k) => tekst(String(k), 40)),
     voertuigen: (inv.voertuigen || []).slice(0, MAX_VOERTUIGEN).map((v) => ({

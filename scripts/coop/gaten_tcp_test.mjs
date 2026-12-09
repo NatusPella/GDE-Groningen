@@ -12,7 +12,8 @@ import * as N from '../../game/js/coopnet.js';
 import { begin as meedoenBegin } from '../../game/js/coopmeedoen.js';
 // Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
 // gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
-const opdracht = (hw) => meedoenBegin(hw.coopNet.meedoen, '1|Opdracht', []);
+// een lopende opdracht; wie nooit gevraagd is telt sinds #1474 niet als meespeler, dus de verbonden gasten zonder antwoord doen hier mee (J)
+const opdracht = (hw) => { const st = hw.coopNet.meedoen; meedoenBegin(st, '1|Opdracht', []); for (const s of hw.coopNet.hub.roster.spelers) if (s.slot >= 1 && st.opdracht === '1|Opdracht' && st.keuze[s.slot] === undefined) st.keuze[s.slot] = 'ja'; };
 import { listenForGuests } from '../../game/js/net/ipctransport.js';
 import { pingEvent } from '../../game/js/partnerhud.js';
 import { startMockGuest } from './mockclient.mjs';

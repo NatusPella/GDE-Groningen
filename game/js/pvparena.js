@@ -69,6 +69,9 @@ export const ARENA_TEKST = {
   uitslag: (noord, zuid) => `Arena afgelopen: Noord ${noord}, Zuid ${zuid}.`,
   gelijk: (noord, zuid) => `Arena afgelopen: gelijk, ${noord} tegen ${zuid}.`,
   rematch: 'Druk op E bij het veld voor een nieuwe ronde.',
+  // (#1474) de ronde loopt bij wie het spel opende en gaat niet mee in een overdracht of overname
+  gestopt: 'De arenaronde is gestopt: het spel wisselt van speler of de sessie stopt. Niemand verliest iets.',
+  wachtOverdragen: 'Wacht tot de arenaronde voorbij is.',
   // De gastenkant (#454): dezelfde gewone meldingen (coopnet.js 'melding', hoogstens 90 tekens), met het eigen team erin.
   label: 'de PvP-arena',
   vraagt: 'Je vraagt de PvP-arena te starten.',
@@ -97,6 +100,8 @@ function plek(ar, u, v) {
 }
 
 // x, y: het midden van het veld in wereldmeters; rot: de as van het veld (radialen).
+// Loopt er bij deze speler een arenaronde (als gastheer of als gast die meedoet)? (#1474)
+export const arenaLoopt = (world) => !!(world && ((world.pvpArena && world.pvpArena.fase === 'bezig') || (world.pvpArenaGast && !world.pvpArenaGast.klaar)));
 export function maakArena({ x = 0, y = 0, rot = 0 } = {}) {
   const ar = {
     id: ARENA.id, x: fin(x) ? x : 0, y: fin(y) ? y : 0, rot: fin(rot) ? rot : 0, r: ARENA.straal,

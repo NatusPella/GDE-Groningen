@@ -17,7 +17,10 @@ import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind,
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { figures } from './coopclient.js';
 import { sceneLeeg } from './coopworld.js';
-import { charInfo } from './coopplayers.js';
+import { charInfo, lijst as rosterLijst } from './coopplayers.js';
+import { standVan as meedoenStand, opdrachtSleutel, zetErf } from './coopmeedoen.js';
+import { gastheerVraag } from './coopmissie.js';
+import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { lichaamVan } from './net/koploos.js'; // een gastheer zonder lokale speler heeft op plek 0 geen lichaam (#450)
 import { devWarn } from './devwarn.js';
 
@@ -49,10 +52,14 @@ export function verzamelMomentopname(world, d = {}) {
   const lichaam = (slot) => lichaamVan(world, slot) || null;
   // Een plek zonder lichaam doet niet mee: een gastheer zonder lokale speler (#450) heeft er geen op plek 0, en wie net
   // weg is hoeft niet als spook in de momentopname te staan.
+  // (#452, #1474) wie bij de lopende opdracht J of N zei, per naam in de lijst (de plekken worden bij de nieuwe host opnieuw verdeeld)
+  const namen = new Map(rosterLijst(hub.roster).map((r) => [r.slot, r.naam]));
+  const stand = n.meedoen && n.meedoen.opdracht ? meedoenStand(n.meedoen) : null;
+  const meeVan = (slot) => (!stand ? '' : slot === 0 ? (stand.keuze[0] || 'ja') : (stand.keuze[slot] || '')); // de gastheer speelt zijn eigen opdracht, tenzij hij zelf N zei
   const spelers = hub.roster.spelers.map((r) => {
     const b = lichaam(r.slot); if (!b) return null;
     const q = posOf(b) || {}, ci = charInfo(r.char) || {};
-    return { slot: r.slot, naam: ci.naam || '', char: r.char, geld: r.slot === 0 ? world.money : (d.gastGeld ? d.gastGeld(r.slot) : 0), health: b && Number.isFinite(b.health) ? b.health : 100, x: q.x, y: q.y, z: (b && b.z) || 0, voertuig: b && (b.inVehicle || b.inVeh) ? String((b.inVehicle || b.inVeh).id ?? 'v') : null };
+    return { slot: r.slot, naam: ci.naam || '', char: r.char, geld: r.slot === 0 ? world.money : (d.gastGeld ? d.gastGeld(r.slot) : 0), health: b && Number.isFinite(b.health) ? b.health : 100, x: q.x, y: q.y, z: (b && b.z) || 0, voertuig: b && (b.inVehicle || b.inVeh) ? String((b.inVehicle || b.inVeh).id ?? 'v') : null, wie: namen.get(r.slot) || '', mee: meeVan(r.slot) };
   }).filter(Boolean);
   const m = world.mission, o = d.leesOpdracht ? d.leesOpdracht(world) : (m && m.phase === 'active' ? { id: m.label || m.type || 'opdracht', stap: m.index, deel: m.wpIndex | 0, tijd: Number.isFinite(m.timeLeft) ? m.timeLeft : null, staat: m.phase, t: m.t } : null);
   let voertuigen;
@@ -102,6 +109,7 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
     let hervat = false;
     if (d.zetOpdracht) { try { hervat = d.zetOpdracht(world, m.opdracht) !== false; } catch (e) { hervat = false; } }
     uit.opdracht = hervat;
+    if (hervat) erfMeedoen(world, m, opt.slot);
     if (!hervat) meld(world, d.zetOpdracht ? OPDRACHT_WEG_TEKST : `De opdracht ${m.opdracht.id} liep nog bij de vorige speler. Start hem zelf opnieuw als je hem wilt doen.`, 7);
   }
   if (d.zetKapot && m.kapot.length) d.zetKapot(world, m.kapot);
@@ -119,6 +127,22 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
   import('./cinematics.js').then((c) => { if (c.isCinematicActive('intro') || c.isCinematicActive('start')) c.skipCinematic(); }).catch(() => {});
   erf.klaar = true;
   return uit;
+}
+
+// (#452, #1474) De meedoen-stand van de hervatte opdracht gaat mee: de nieuwe gastheer speelt hem alleen voor zichzelf mee als hij als gast
+// J zei (zei hij nog niets, dan krijgt hij nu de vraag), en wie straks opnieuw aansluit en al koos, wordt niet opnieuw gevraagd.
+function erfMeedoen(world, m, eigenSlot) {
+  const n = world.coopNet, wm = world.mission;
+  if (!n || !n.meedoen || !wm || wm.phase !== 'active') return false;
+  const sleutel = opdrachtSleutel({ actief: true, index: wm.index, label: wm.label });
+  if (!sleutel) return false;
+  const ik = Number.isInteger(eigenSlot) ? m.spelers.find((s) => s.slot === eigenSlot) : null;
+  const host = ik && ik.mee ? ik.mee : 'wacht'; // nooit gevraagd (laat aangesloten): nu alsnog de vraag
+  const namen = {};
+  for (const s of m.spelers) if (s !== ik && s.wie && s.mee) namen[s.wie] = s.mee;
+  zetErf(n.meedoen, sleutel, { host, namen });
+  if (host === 'wacht') gastheerVraag(world, sleutel, wm.label || '');
+  return true;
 }
 
 // ---- verzenden ------------------------------------------------------------------------------------------------------
@@ -157,6 +181,7 @@ export function kanOverdragen(world, slot) {
   if (n.sceneNu && !sceneLeeg({ ...n.sceneNu, pauze: false })) return { ok: false, tekst: 'Wacht tot het filmpje voorbij is.' }; // de eigen pauze telt niet: de knop staat in het pauzemenu
   const W = n.wed; // een race, wedstrijd of score loopt bij wie het spel opende en gaat niet mee in de momentopname: eerst afmaken
   if (W && (W.r || W.sc || W.lv)) return { ok: false, tekst: 'Wacht tot de wedstrijd voorbij is.' };
+  if (arenaLoopt(world)) return { ok: false, tekst: ARENA_TEKST.wachtOverdragen }; // (#1474) de arenaronde gaat ook niet mee: eerst afmaken
   return { ok: true };
 }
 

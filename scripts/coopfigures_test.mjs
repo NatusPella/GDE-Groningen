@@ -48,4 +48,38 @@ t('een medespeler die richt (bovenlijflaag aim) houdt zijn wapen gericht, ook op
   assert.equal(F.remoteAim({ coopWapen: null, coopUpper: 8 }), null);
   assert.equal(F.remoteAim(null), null);
 });
+t('#1474: het naamlabel staat bij het hoofd: net boven pet of haar, niet een halve meter erboven', () => {
+  const onder = F.LABEL_Y - 0.45 / 2; // het kaartje is 0,45 hoog (avatarlabel3d.js)
+  assert.ok(onder >= 1.82 && onder <= 1.95, `onderkant ${onder}`);
+});
+{
+  const P = await import('../game/js/coopplayers.js');
+  const { avatarVan } = await import('../game/js/coopspeler.js');
+  t('#1474: de gastheer zonder eigen avatar is geen kloon van een gast: plek 0 heeft een eigen figuur die geen gast krijgt', () => {
+    const host = avatarVan({ slot: 0, char: 'tammo' }, 0);
+    assert.equal(host.char, P.HOST_FIGUUR);
+    const r = P.createRoster(16); for (let i = 0; i < 15; i++) P.wijsPlekToe(r);
+    const gasten = P.lijst(r).slice(1).map((x) => avatarVan(x, x.slot).char);
+    assert.ok(!gasten.includes(host.char), 'geen gast met de figuur van de gastheer');
+    assert.equal(new Set(gasten).size, 15, 'vijftien gasten, vijftien figuren');
+    assert.equal(avatarVan({ slot: 1 }, 1).char, 'sanne', 'de terugval van de andere plekken blijft zoals hij was');
+  });
+}
+const fsMod = await import('node:fs');
+t('#1350: een neergeslagen medespeler wordt eenmaal een lappenpop, blijft liggen en staat op als het snapshot dat zegt', () => {
+  const f = { slot: 2 };
+  assert.equal(F.ligStand(f, false), 'staat');
+  assert.equal(F.ligStand(f, true), 'val', 'net neer: maak de pop');
+  f.ragdoll = { dead: true };
+  assert.equal(F.ligStand(f, true), 'ligt'); assert.equal(F.ligStand(f, true), 'ligt', 'geen tweede pop');
+  assert.notEqual(f.state, 'alive', 'zolang hij neer is lost ragdoll.js de pop niet op');
+  assert.equal(F.ligStand(f, false), 'op'); assert.equal(f.state, 'alive', 'state alive: ragdoll.js laat de pop los');
+  f.ragdoll = null;
+  assert.equal(F.ligStand(f, false), 'staat');
+  assert.equal(F.ligStand(f, true), 'val', 'een tweede keer neer: weer een pop');
+  assert.equal(F.ligStand(null, true), 'staat');
+  const bron = fsMod.readFileSync(new URL('../game/js/coopfigures3d.js', import.meta.url), 'utf8');
+  assert.match(bron, /knockDown\(f, world, \{ kind: 'collapse', dead: true \}\)/);
+  assert.match(bron, /f\.coopPop && f\.ragdoll[^\n]*driveRagdoll\(f, e\.mesh, world, dt\)/, 'alleen de eigen pop; een gevechtsragdoll bij de gastheer blijft zoals hij was');
+});
 console.log(`coopfigures_test: ${n}/${n} ok`);

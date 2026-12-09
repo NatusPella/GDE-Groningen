@@ -20,6 +20,9 @@ import { wedGastTik, wedGastE, wedGastBaanTik } from './multiplayerwedstrijd.js'
 import { bijbaanGastE } from './coopbijbaan.js';
 import { missieGastE } from './coopglue.js';
 import { updateExploration, tryViewpointInteract } from './explorationlive.js';
+import { updateVerkenningGast } from './achievementtracker.js';
+import { updatePhoneFeed } from './phonefeed.js';
+import { updateSikkomFeed } from './sikkomfeed.js';
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
 // hij stuurt zijn toets als 'paneel'-bericht, en de gastheer leest hem als zijn eigen antwoord.
@@ -58,13 +61,29 @@ export function gastZonderOpeningWacht(doc = typeof document !== 'undefined' ? d
   return true;
 }
 
+// #1473: de telefoon en Kiekdoar van een gast. updateGameplay draait voor hem niet, dus zijn eigen meldingen (bijbaan, loopbaan,
+// eigen voortgang) bleven in world.phoneNotifications liggen. Een verhaalbericht hoort bij wie het spel opende (voortgang per speler,
+// #429): dat valt eruit. Elk beeld, ook gepauzeerd: phonefeed.js zet dan zelf de klok van de kaart stil.
+export function gastTelefoonMeldingen(world) {
+  const l = world && world.phoneNotifications;
+  if (!Array.isArray(l)) return 0;
+  let weg = 0;
+  for (let i = l.length - 1; i >= 0; i--) if (l[i] && l[i].story) { l.splice(i, 1); weg++; }
+  return weg;
+}
+
 export function updateGastLokaal(world, dt = 1 / 60) {
   gastZonderOpeningWacht();
+  gastTelefoonMeldingen(world);
+  if (!world.pigeonMode && !world.heliRun && !world.balloonRide) { // zoals in updateGameplay
+    try { updateSikkomFeed(dt, world); updatePhoneFeed(dt, world); } catch (e) { /* de telefoon is bijzaak: de gastlus loopt door */ }
+  }
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
   if (wedGastBaanTik(world, dt)) return true; // een baanwedstrijd: hij vaart zelf mee; Backspace stopt voor hem (#443)
   if (!input || world.paused || isShopOpen()) { world.coopAanvalKnop = false; world.coopZichtKnop = false; world.scoped = false; return false; } // geen aanval vanuit een menu of winkel
   updateExploration(dt, world); // #825: een gast ontdekt op zijn eigen scherm, in zijn eigen profiel
+  try { updateVerkenningGast(dt, world); } catch (e) { /* verkennen is bijzaak: de rest van de gastlus moet doorlopen */ } // #1464: kaart, wijken, album
   const n0 = world.coopNet;
   gastWapenTik(world, dt, (ev) => { try { if (n0 && n0.role === 'client' && n0.session && n0.session.sendEvent) n0.session.sendEvent(ev); } catch (e) { /* de verbinding is er even niet */ } }); // je wapen en je aanvalsknop (#434)
   // de muis draait de camera (player.js doet dat niet voor een gast, #388); niet tijdens een filmpje met een eigen camera

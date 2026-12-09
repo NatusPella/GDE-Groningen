@@ -32,4 +32,10 @@ t('de uitleg voor een ander noemt zijn naam, die voor jezelf niet', () => {
   assert.match(verbindingUitleg('matig', { naam: 'Tijn' }), /Tijn/);
   assert.doesNotMatch(verbindingUitleg('matig', { eigen: true, naam: 'Tijn' }), /Tijn/);
 });
+t('een rondgang-ping weet niet bij wie het ligt: geen tekst wijst de ander aan als oorzaak (#1474)', () => {
+  for (const niv of NIVEAUS) {
+    const tekst = verbindingUitleg(niv, { naam: 'Tijn' });
+    assert.doesNotMatch(tekst, /niet aan dat van jou|ligt aan zijn internet/i, niv);
+  }
+});
 console.log(`samensignaal_test: ${n} tests ok`);

@@ -39,7 +39,8 @@ export function leesOpdracht(world) {
   };
 }
 // De opdracht hervatten bij de nieuwe host: dezelfde opdracht, dezelfde stage (of het waypoint) en de tijd die nog over was.
-// De speler blijft staan (zie missionDebug.hervat): een gast die host wordt ziet geen sprong.
+// De speler blijft staan (zie missionDebug.hervat): een gast die host wordt ziet geen sprong. De keten van de nieuwe host springt niet mee:
+// de opdracht telt alleen voor hem als hij als gast J zei (missionDebug.hervat vreemd, de geërfde meedoen-stand in coophostwisselnet.js).
 export function zetOpdracht(world, o) {
   if (!o || isMissionActive()) return false;
   const defs = getMissionDefs();
@@ -47,7 +48,7 @@ export function zetOpdracht(world, o) {
   if (i < 0 && Number.isInteger(o.stap) && defs[o.stap]) i = o.stap;
   if (i < 0) return false;
   try {
-    if (typeof missionDebug.hervat === 'function') return !!missionDebug.hervat(world, i, o.deel, o.tijd);
+    if (typeof missionDebug.hervat === 'function') return !!missionDebug.hervat(world, i, o.deel, o.tijd, { vreemd: true }); // de opdracht van een ander: het eigen verhaal verschuift niet (#1474)
     return !!missionDebug.start(world, i);
   } catch (e) { return false; }
 }

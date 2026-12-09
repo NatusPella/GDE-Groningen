@@ -94,7 +94,8 @@ t('stemming (pure logica): iedereen ja is ja, een nee is nee, geen antwoord is n
   G.stemAntwoord(st, 2, true); assert.equal(st.uitslag, 'ja');
   st = G.stemBegin(2, 'slapen', 'x', [1, 2]); G.stemAntwoord(st, 2, false); assert.equal(st.uitslag, 'nee', 'een nee is genoeg');
   st = G.stemBegin(3, 'slapen', 'x', [1, 2]); G.stemAntwoord(st, 1, true);
-  assert.equal(G.stemTik(st, 9.9), null); assert.equal(G.stemTik(st, 0.2), 'nee'); assert.equal(st.reden, 'geen antwoord');
+  assert.equal(G.stemTik(st, G.STEM_SEC - 0.1), null); assert.equal(G.stemTik(st, 0.2), 'nee'); assert.equal(st.reden, 'geen antwoord');
+  assert.equal(G.STEM_SEC, 20, 'stemmen duurt 20 s (kwaliteitsronde 0.70)');
   st = G.stemBegin(4, 'onderduiken', 'x', [1, 2]); G.stemAntwoord(st, 1, true); G.stemVerval(st, 2); assert.equal(st.uitslag, 'ja', 'de speler die wegging telt niet meer');
   assert.equal(G.stemBegin(5, 'slapen', 'x', []).uitslag, 'ja', 'wie alleen is beslist zelf');
   assert.equal(G.stemBegin(6, 'slapen', 'x', [0, -1, 1.5, 'a']).uitslag, 'ja', 'alleen echte gastplekken doen mee');
@@ -139,12 +140,12 @@ t('stemming over onderduiken: één nee houdt de klok vast', () => {
   assert.equal(s.gs[0].gw.coopStem, null, 'ook de gast die ja zei hoort de uitslag');
   assert.ok(tekstIn(s.gs[0].gw, /Niet iedereen is akkoord/));
 });
-t('stemming: geen antwoord is nee na ongeveer 10 seconden', () => {
+t('stemming: geen antwoord is nee na STEM_SEC (20) seconden', () => {
   const s = sessie(2); s.step(2);
   let ok = 0, nee = 0;
   G.groepAkkoord(s.hw, 'slapen', 'Tammo', () => ok++, () => nee++);
-  s.gs[0].gw.input.s.add('j'); s.step(8);
-  assert.equal(nee, 0, 'na 8 seconden nog geen uitslag');
+  s.gs[0].gw.input.s.add('j'); s.step(G.STEM_SEC - 2);
+  assert.equal(nee, 0, 'net voor het einde nog geen uitslag');
   s.step(3);
   assert.equal(nee, 1); assert.equal(ok, 0);
   assert.ok(tekstIn(s.hw, /Niet iedereen antwoordde/));

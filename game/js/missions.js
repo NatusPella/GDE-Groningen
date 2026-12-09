@@ -3970,12 +3970,21 @@ export const missionDebug = {
   // and enters stage `deel` (a waypoint for a checkpoint run) with the time that was left; `plek: false` leaves the player
   // where he stands, so a guest who becomes host does not jump back to the start of the mission.
   // Best effort by design: the state a stage builds for itself (a scene, the vault, the heist doors) starts fresh.
-  hervat(world, i, deel = 0, tijd = null, { plek = false } = {}) {
+  // `vreemd`: the mission was the previous host's, not a step of this player's own story (#1474). It runs like a mission a guest
+  // started (gastStart): only with his own J (the choice he made as a guest, coopmeedoen.js zetErf) does it pay him and count in his
+  // story; without it his own chain springs back to his own next mission when it ends.
+  hervat(world, i, deel = 0, tijd = null, { plek = false, vreemd = false } = {}) {
     if (!chainState() || !chainState().defs[i] || chainState().phase === 'active') return false;
     const p = hoofdspeler(world), was = p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null;
     const terug = () => { if (!plek && was && p && !p.inVehicle) { p.x = was.x; p.y = was.y; } };
-    if (!this.start(world, i)) { terug(); return false; }
+    const eigenIndex = chainState().index, eigenWp = chainState().wpIndex;
+    if (!this.start(world, i)) {
+      terug();
+      if (vreemd && chainState().phase !== 'active') { chainState().index = eigenIndex; chainState().wpIndex = eigenWp; chainState().phase = 'idle'; chainState().armed = true; syncPub(world); } // niet begonnen: de eigen keten blijft staan
+      return false;
+    }
     terug();
+    if (vreemd) chainState().gastStart = { id: `${i}|${String(chainState().defs[i].label || '').slice(0, 48)}`, eigenIndex };
     const def = chainState().defs[chainState().index];
     let k = Math.max(0, Math.floor(Number(deel) || 0));
     // a plan screen or a menu stage builds its own state and cannot be entered cold: resume at the stage before it

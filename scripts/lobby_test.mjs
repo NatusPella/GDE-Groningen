@@ -278,8 +278,8 @@ t('N spelers: een verbroken speler staat in de lijst; de pauze noemt de naam', (
 });
 t('N spelers: de gast ziet de lijst en kiest zijn eigen figuur; alleen figuren uit de lijst', () => {
   let s = run(APP, { t: 'kies', rol: 'gast' });
-  // (#516) elke gast, ook plek 1, kiest een eigen figuur: de lijst heeft er nu 15 (Roos erbij voor 16 spelers).
-  assert.equal(L.view(s).wensen.length, 15);
+  // (#516) elke gast, ook plek 1, kiest een eigen figuur: de lijst heeft er nu 16 (Roos erbij voor 16 spelers, Wout voor de gastheer zonder eigen keuze, #1474).
+  assert.equal(L.view(s).wensen.length, 16);
   assert.ok(!L.view(s).wensen.some((w) => w.id === 'tammo' || w.id === 'anita'), 'Tammo en Tessa zijn niet te kiezen');
   s = L.reduce(s, { t: 'wens', char: 'bram' }); assert.equal(s.wens, 'bram'); assert.equal(L.view(s).wensen.find((w) => w.id === 'bram').gekozen, true);
   assert.equal(L.reduce(s, { t: 'wens', char: 'tammo' }).wens, null);
@@ -447,6 +447,13 @@ t('#779: een kick of nieuwe kamer ongeldigt een aanbod dat nog onderweg is', () 
   assert.match(src, /if \(gen !== roomGen\) return; \/\/ een ouder aanbod/, 'een ouder aanbod doet niets meer met het scherm of de hub');
   assert.match(src, /if \(gen !== roomGen\) \{ try \{ if \(volgende && volgende\.cancel\) volgende\.cancel\(\); \} catch \(e\) \{ (?:\/\* al weg \*\/|devWarn\([^)]+\);) \} return; \}/, 'een laat antwoord wordt geannuleerd en niet toegevoegd');
   assert.equal((src.match(/roomGen\+\+; \/\/ #779: een aanbod dat nog onderweg is/g) || []).length, 2, 'zowel een nieuwe kamer als de kamerrotatie na een kick ongeldigt het oude aanbod');
+});
+t('de knop voor het maximum is kort genoeg om niet af te kappen (#1001)', () => {
+  const akkoord = run(APP, { t: 'kies', rol: 'host' }, { t: 'route', route: 'kamer' }, { t: 'akkoord' });
+  let s = L.reduce(akkoord, { t: 'code', code: 'K3J9D-8F2MN' });
+  s = L.reduce(s, { t: 'status', status: 'ok' });
+  const knop = L.view(s).buttons.find((b) => /^max-/.test(b.act));
+  if (knop) { assert.ok(knop.label.length <= 20, `kort: ${knop.label}`); assert.match(knop.label, /^Spelers: \d+ \(wijzig\)$/); }
 });
 
 console.log(`lobby_test: ${n}/${n} ok`);

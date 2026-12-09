@@ -1,7 +1,7 @@
 // Test van groepwarp.js: een warp, reisscène of finale neemt de gasten van de sessie mee (audit speelbaarheid 23-11).
 //   node scripts/groepwarp_test.mjs
 import fs from 'node:fs';
-import { warpGasten, gastenMeeAanBoord, zetGroepWarpHaken, plekVoor, WARP_RINGEN, WARP_MELDING } from '../game/js/groepwarp.js';
+import { warpGasten, gastenMeeAanBoord, zetGroepWarpHaken, plekVoor, WARP_RINGEN, WARP_MELDING, WARP_NIET_MEE, WARP_BEZIG, gaatMee } from '../game/js/groepwarp.js';
 
 let n = 0, fout = 0;
 const ok = (c, m) => { n++; if (!c) { fout++; console.log('FOUT: ' + m); } };
@@ -96,6 +96,32 @@ ok(/boardBoat\(world, boat\);\s*gastenMeeAanBoord\(world\)/.test(heist), 'de vlu
 ok(/boardBoat\(world, boat\); gastenMeeAanBoord\(world\);/.test(heist), 'ook als de vlucht wordt overgeslagen');
 ok(/zetGroepWarpHaken\(\{ inBoot: zetInBoot \}\)/.test(lees('game/js/coopnet.js')), 'coopnet.js geeft zetInBoot als haak');
 ok(/w\.player\.x = res\.x; w\.player\.y = res\.y; warpGasten\(w, res\)/.test(lees('game/js/missionstory.js')), 'na de fierljepsprong (M20) staan de gasten mee aan de overkant');
+
+
+// ---- kwaliteitsronde 0.70 (#1474): alleen wie meedoet reist mee; wie N zei of bezig is, blijft staan en hoort het
+{
+  const { maakMeedoen, begin, antwoord } = await import('../game/js/coopmeedoen.js');
+  const { w, figs, meld } = wereld();
+  const st = maakMeedoen(); begin(st, '7|Het Loket', [1, 2, 3]);
+  antwoord(st, 1, true); antwoord(st, 2, false); // plek 3 zei niets
+  w.coopNet = { role: 'host', meedoen: st };
+  const voor = { x: figs[2].x, y: figs[3].x };
+  const k = warpGasten(w, { x: 10, y: 20 });
+  ok(k === 1, 'alleen de meespeler gaat mee: ' + k);
+  ok(Math.hypot(figs[1].x - 10, figs[1].y - 20) < 7, 'plek 1 (J) staat bij de bestemming');
+  ok(figs[2].x === voor.x && figs[3].x === voor.y, 'plek 2 (N) en plek 3 (niets gezegd) blijven staan');
+  ok(figs[2].inVeh && figs[2].coopBestuurt, 'wie N zei houdt zijn voertuig');
+  ok(meld.filter(([s, t]) => s === 2 && t === WARP_NIET_MEE).length === 1 && meld.filter(([s, t]) => s === 3 && t === WARP_NIET_MEE).length === 1, 'wie niet meegaat hoort waarom');
+}
+{
+  const { w, figs, meld } = wereld();
+  w.coopBezigVan = { 1: { a: 'hengelen' } };
+  const x0 = figs[1].x;
+  warpGasten(w, { x: 10, y: 20 });
+  ok(figs[1].x === x0, 'zonder opdracht: wie aan het hengelen is blijft staan');
+  ok(meld.some(([s, t]) => s === 1 && t === WARP_BEZIG), 'en hoort dat de groep verder reist');
+  ok(gaatMee({ coopGroepen: { groepen: { b: { id: 'b', deelnemers: [2], activiteit: 'bijbaan' } }, volgorde: ['b'] } }, 2).reden === 'bezig', 'een bijbaan in het groepsregister: bezig');
+}
 
 if (fout) { console.log(`groepwarp_test: ${fout} van ${n} fout`); process.exit(1); }
 console.log(`groepwarp_test: ${n}/${n} ok`);
