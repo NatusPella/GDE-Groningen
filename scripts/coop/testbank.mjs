@@ -179,6 +179,7 @@ function start(name, cfg, seed, extraArgs = []) {
   const bot = `window.__botMain = async () => {\n${botCode}\n};\n`;
   fs.writeFileSync(script, `window.__coopCfg = ${JSON.stringify(pcfg)};\n${bot}` + fs.readFileSync(path.join(HERE, 'coop.page.js'), 'utf8'));
   const profile = process.env.GDE_COOP_PROFILE_DIR ? path.join(path.resolve(process.env.GDE_COOP_PROFILE_DIR), `gde-test-coop-${process.pid}-${name}`) : `gde-test-coop-${process.pid}-${name}`; // GDE_COOP_PROFILE_DIR: wegwerpprofielen onder een eigen map (als %TEMP% niet schrijfbaar is)
+  fs.mkdirSync(path.isAbsolute(profile) ? profile : path.join(os.tmpdir(), profile), { recursive: true }); // Electron 45 maakt userData niet zelf aan: zonder map geen lockbestand en een host die nooit start
   const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_GAME_DIR: STAGE, GDE_COOP_TEST: '1', ...(MENU ? { GDE_MENU_TEST: '1' } : {}) };
   delete env.ELECTRON_RUN_AS_NODE;
   const extra = [...EXTRA_ARGS, ...extraArgs];
