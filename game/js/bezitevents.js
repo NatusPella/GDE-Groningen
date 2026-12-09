@@ -23,7 +23,7 @@ export const EVENT_DEFS = {
   mierenplaag: { id: 'mierenplaag', kind: 'natuur', scope: 'region', chance: 0.02, duration: [4, 8], label: 'Mierenplaag', text: 'Mieren in de akkers en weiden van {r}. Bestrijden voor de oogst.' },
   wespen: { id: 'wespen', kind: 'natuur', scope: 'region', chance: 0.02, duration: [3, 5], label: 'Wespen in de boomgaard', text: 'Wespen in de boomgaarden van {r}: het fruit wordt aangevreten.' },
   machine: { id: 'machine', kind: 'pech', scope: 'asset', chance: 0, duration: [1, 3], label: 'Machine kapot', text: '{naam} staat stil met pech.' },
-  vee: { id: 'vee', kind: 'pech', scope: 'asset', chance: 0.012, duration: [3, 3], label: 'Ziek vee', text: 'Een deel van je {soort} is ziek: de dierenarts komt en het vee blijft binnen.' },
+  vee: { id: 'vee', kind: 'pech', scope: 'asset', chance: 0.012, duration: [3, 3], label: 'Ziek vee', text: 'Een deel van je {soort} is ziek en blijft binnen: bel de dierenarts in Bezit.' },
   inspectie: { id: 'inspectie', kind: 'pech', scope: 'player', chance: 0.015, duration: [1, 1], label: INSPECTORATE, text: 'De {dienst} komt langs voor een onverwachte controle.' },
   koeling: { id: 'koeling', kind: 'pech', scope: 'asset', chance: 0.02, duration: [1, 1], label: 'Storing in de koeling', text: 'De koeling van {naam} valt uit: een deel van de voorraad is bedorven.' },
   staking: { id: 'staking', kind: 'pech', scope: 'region', chance: 0.01, duration: [1, 1], label: 'Staking', text: '{bond} roept in {r} een dag koffiepauze uit: de supermarkten zijn dicht.' },
@@ -51,7 +51,7 @@ export function activeSpan(def, key, day) {
 }
 export const droughtOn = (region, day) => activeSpan(EVENT_DEFS.droogte, region, day);
 
-const districtName = (r) => String(r || 'de streek').replace(/^./, (c) => c.toUpperCase());
+const districtName = (r) => (r === 'veenkolonien' ? 'Veenkoloniën' : String(r || 'de streek').replace(/^./, (c) => c.toUpperCase()));   // zoals bezitnews.DISTRICT_NAME (geen import: bezitnews importeert dit bestand)
 const fill = (text, o = {}) => text.replace(/\{(\w+)\}/g, (_, k) => (o[k] !== undefined ? o[k] : `{${k}}`));
 
 // ---- opbrengst: droogte, stortbui, mieren en wespen op een perceel ----
