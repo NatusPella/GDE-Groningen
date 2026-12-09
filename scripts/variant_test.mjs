@@ -65,7 +65,9 @@ t('de varianten zijn aangesloten op de activiteiten en op Te doen', () => {
   assert.match(skate, /variantMedal\(variantVan\('skate-combo'\)/, 'de combo-run heeft een eigen medaille');
   assert.match(disc, /rec: 'discgolf-achttien'/, 'discgolf had de volle ronde al als eigen record');
   assert.match(todo, /VARIANTEN/, 'Te doen leest de varianten');
-  assert.match(todo, /variantOpen\(v, \{ unlocked: isUnlocked, record: getChallengeRecord \}\)/, 'Te doen toont een variant pas als hij open is');
+  // #800: Te doen leest records per moeilijkheid (standRec); een record van voor de stand telt ook nog.
+  assert.match(todo, /variantOpen\(v, \{ unlocked: isUnlocked, record: \(id\) => standRec\(id\) \|\| getChallengeRecord\(id\) \}\)/, 'Te doen toont een variant pas als hij open is');
+  assert.match(todo, /const rec = standRec\(v\.record\)/, 'Te doen toont het record van de variant op de gekozen stand');
 });
 
 console.log(`${n - fails}/${n} ok`);
