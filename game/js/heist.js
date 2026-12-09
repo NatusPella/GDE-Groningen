@@ -31,6 +31,7 @@ import { playCinematic, isCinematicActive, skipCinematic } from './cinematics.js
 import { playCastScene } from './missionstory.js';
 import { Vehicle } from './vehicle.js';
 import { placeContainerTerminal } from './containerterminal.js';
+import { m13InStack, m13SightBlocked } from './containerplan.js'; // M13 (#1485): niemand kijkt door een container, niemand staat erin
 import { BOAT_KINDS } from './boattypes.js';
 import { bootVaartVrij, bootVrijeRun, kiesVaarrichting, mooringBruikbaar, mooringDataVrij } from './heistboot.js';
 import {
@@ -145,6 +146,7 @@ const LASER_ROWS = [
 
 // inside a footprint and not in one of its passages or rooms (the museum)
 function solid(map, x, y) {
+  if (H && H.bare && m13InStack(x, y, 0.3)) return true; // de stapels van het containerlabyrint (M13)
   return map.buildingsNear(x, y, 0.5).some((b) => pointInPolygon(x, y, b.pts) && !inPassage(map, b, x, y));
 }
 
@@ -153,6 +155,8 @@ function walkable(map, x, y) {
 }
 
 function losClear(map, ax, ay, bx, by) {
+  // M13 (#1485): een bewaker met een zaklamp kijkt niet door een container; daarachter kun je je verstoppen
+  if (H && H.bare && m13SightBlocked(ax, ay, bx, by)) return false;
   for (let k = 1; k < 6; k++) {
     const t = k / 6;
     if (solid(map, ax + (bx - ax) * t, ay + (by - ay) * t)) return false;
@@ -213,6 +217,7 @@ export function startHeist(world, opts = {}) {
     fuse: null, fuseAt: null, fuseLamp: null, approach: 'sluip', doors: {}, lasers: null, alarm: false,
     boat: null, look: null, stageT: 0, trouble: 0, skipT: 0, hold: false, planT: 0,
     modus: 'samen', punten: {}, // samen delen of tegen elkaar (#438): de stand en wat elke rolhouder deed
+    bare: !!opts.bare, paneel: null, // bare: buiten het museum (M13); paneel: de teksten van een stap die het tikspel van de stroomkast leent
   };
   world.coopHeistRol = null; // de rolstap van deze inbraak begint schoon (#438)
   if (!opts.bare) {
@@ -411,7 +416,7 @@ function addWatcher(world, q, tan, kind, phase, group) {
     // a pole on dry, open ground beside the route (never in the canal or a wall), inside the blueprint
     for (const o of [5, -5, 4, -4, 6, -6, 3, -3]) {
       const x = q.x + nx * o, y = q.y + ny * o;
-      if (inPlan(x, y) && !isInWater(map, x, y) && !solid(map, x, y) && losClear(map, x, y, q.x, q.y)) { spot = { x, y }; break; }
+      if ((H.bare || inPlan(x, y)) && !isInWater(map, x, y) && !solid(map, x, y) && losClear(map, x, y, q.x, q.y)) { spot = { x, y }; break; }
     }
     if (!spot) spot = { x: q.x, y: q.y };
   }
@@ -618,6 +623,8 @@ export function heistEnterStage(world, st, S, k) {
   H.crack = null;
   H.pickT = 0;
   H.distractUsed = false;
+  // M13 (#1485): een stap kan het tikspel van de stroomkast lenen met eigen teksten (de zegels van container 4471)
+  H.paneel = st.paneel || null;
   world.missionPrompt = null;
   UI.closePanel();
   releaseHold(world);
@@ -814,8 +821,8 @@ export function heistRolStap(world, st, S) {
     if (!netGedaan) return 'klaar';
     const houder = houderVan(verdeling, st.kind);
     const naam = spelerNaam(world, houder.slot);
-    world.addMessage(`${naam} doet zijn stuk: ${STAPPLEK[st.kind]}.`, 3);
-    if (world.coopMeld) world.coopMeld(houder.slot, `Gelukt. ${STAPKLAAR[st.kind]}`);
+    world.addMessage(`${naam} doet zijn stuk: ${(st.paneel && st.paneel.plek) || STAPPLEK[st.kind]}.`, 3);
+    if (world.coopMeld) world.coopMeld(houder.slot, `Gelukt. ${(st.paneel && st.paneel.klaar) || STAPKLAAR[st.kind]}`);
     return 'klaar';
   }
   const houder = houderVan(verdeling, st.kind);
@@ -836,7 +843,7 @@ function meldRollen(world, st) {
     if (world.coopMeld) world.coopMeld(r.slot, rolRegel(st.kind, houder, r.slot, spelerNaam(world, houder.slot)));
   }
   const naam = spelerNaam(world, houder.slot);
-  if (houder.slot !== 0) world.addMessage(`${naam} is de ${rolNaam(houder.rol)}: wacht bij ${STAPPLEK[st.kind]}.`, 4, { kind: 'missie', key: 'heist-rol-' + st.kind });
+  if (houder.slot !== 0) world.addMessage(`${naam} is de ${rolNaam(houder.rol)}: wacht bij ${(st.paneel && st.paneel.plek) || STAPPLEK[st.kind]}.`, 4, { kind: 'missie', key: 'heist-rol-' + st.kind });
 }
 
 // De gastkant: je rol in beeld, en bij de kluis de draaischijf op je eigen scherm. Klaar = de E gaat
@@ -1080,7 +1087,9 @@ export function updateFuse(dt, world, target, input) {
   const near = target && dist(p.x, p.y, target.x, target.y) < 3.2 && !p.inVehicle;
   if (!near) { closeFuse(); return false; }
   H.fuseOpen = true;
-  if (qteNu() === 'overslaan' && F.hits < FUSES) { F.hits = FUSES; world.addMessage('Laat mij maar. Alle zekeringen tegelijk eruit.', 2.2); }
+  const P = H.paneel; // de eigen teksten van de stap (M13: de zegels), anders die van de stroomkast
+  const hulp = (P && P.hulp) || 'Laat mij maar. Alle zekeringen tegelijk eruit.';
+  if (qteNu() === 'overslaan' && F.hits < FUSES) { F.hits = FUSES; world.addMessage(hulp, 2.2); }
   // the minigame owns Space: no jumping while you pull fuses
   world.minigameUntil = world.time + 0.25;
   F.x += F.dir * dt * (0.85 + F.hits * 0.12);
@@ -1090,19 +1099,19 @@ export function updateFuse(dt, world, target, input) {
     if (Math.abs(F.x - F.center) <= F.width / 2) {
       F.hits++;
       audio(world, 'notify', target.x, target.y);
-      world.addMessage(`Klik. Camera ${F.hits} van ${FUSES} draait nu een filmpje van een leeg museum.`, 2.2);
+      world.addMessage(P && P.klik ? P.klik.replace('{n}', F.hits).replace('{t}', FUSES) : `Klik. Camera ${F.hits} van ${FUSES} draait nu een filmpje van een leeg museum.`, 2.2);
       F.center = 0.2 + Math.random() * 0.6;
     } else {
       F.misses++;
       H.trouble++;
       F.width = Math.min(0.34, F.width + 0.05);
       UI.shakePanel();
-      for (let k = 0; k < 10; k++) spawnFxSpark(target.x, 1.5, target.y, (Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.5);
-      world.addMessage(F.misses >= heistHulp(qteNu(), MISSES_BEFORE_HELP) ? 'Laat mij maar. Alle zekeringen tegelijk eruit.' : 'Au, vonken! Nog een keer, rustig.', 2.2);
+      if (!P) for (let k = 0; k < 10; k++) spawnFxSpark(target.x, 1.5, target.y, (Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.5);
+      world.addMessage(F.misses >= heistHulp(qteNu(), MISSES_BEFORE_HELP) ? hulp : (P && P.mis) || 'Au, vonken! Nog een keer, rustig.', 2.2);
       if (F.misses >= heistHulp(qteNu(), MISSES_BEFORE_HELP)) F.hits = FUSES;
     }
   }
-  UI.fusePanel(F, FUSES);
+  UI.fusePanel(F, FUSES, P);
   if (F.hits >= FUSES) { closeFuse(); camerasOff(); return true; }
   return false;
 }

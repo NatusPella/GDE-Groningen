@@ -80,16 +80,16 @@ const stappen = (label, klaar, lijst, extra = {}) => ({ type: 'stappen', inv: { 
 export const KAARTEN = {
   M13: [
     { doel: 'Sluip naar de kraan aan de kade', druk: 'acht minuten tot het schip vertrekt', afloop: 'ziet een bewaker je, dan stuurt hij je terug: de missie blijft',
-      regels: [stappen('Het plan', 0, [stap('pijl', 'Kraan'), stap('klok', 'Stil staan'), stap('pakje', 'Container 4471'), stap('hand', 'Papieren')], { na: 8, duur: 8 }),
-        { type: 'wijzer', inv: { afstand: 90, hoek: 0, label: 'Kraan' }, tekst: 'Blijf uit de lichtbundels en uit het zicht van de camera.', na: 17, duur: 7 }] },
-    { doel: 'Blijf stil in de kooi tot de bewaker wegloopt',
-      regels: [{ type: 'teller', inv: { rest: 9, totaal: 9, label: 'Stil staan' }, tekst: 'Negen seconden stil staan; bij het tweede piepje kijkt hij omhoog.', na: 2, duur: 7 }] },
-    { doel: 'Zoek container 4471, de blauwe naast de rode',
-      regels: [{ type: 'wijzer', inv: { afstand: 85, hoek: 0, label: 'Container 4471' }, tekst: 'De blauwe container staat naast de rode, onder de stapel.', na: 8, duur: 7 }] },
+      regels: [stappen('Het plan', 0, [stap('pijl', 'Kraan'), stap('klok', 'De kooi'), stap('pakje', 'Container 4471'), stap('hand', 'Papieren')], { na: 8, duur: 8 }),
+        { type: 'wijzer', inv: { afstand: 26, hoek: 0, label: 'Kraan' }, tekst: 'Blijf uit de lichtbundels en uit het zicht van de camera.', na: 17, duur: 7 }] },
+    { doel: 'Klim uit de kooi als de bewaker wegkijkt',
+      regels: [{ type: 'toets', inv: { label: 'Kraankooi', toetsen: ['Spatie'], handeling: 'tik' }, tekst: 'Drie keer: {SPACE} als de streep in het groen staat. Dan kijkt hij weg.', na: 2, duur: 7 }] },
+    { doel: 'Zoek container 4471, de blauwe in de achterste rij', afloop: 'ziet een bewaker je, dan stuurt hij je terug',
+      regels: [{ type: 'wijzer', inv: { afstand: 60, hoek: 0, label: 'Container 4471' }, tekst: 'Vier rijen stapels, elke rij met één gat. Achter een container ziet niemand je.', na: 8, duur: 8 }] },
     { doel: 'Verwissel de papieren van container 4471',
-      regels: [{ type: 'teller', inv: { rest: 6, totaal: 6, label: 'Papieren' }, tekst: 'Zes seconden rustig staan: de oude papieren eruit, de nieuwe erin.', na: 2, duur: 6 }] },
-    { doel: 'Terug naar Lammert aan de kade',
-      regels: [{ type: 'wijzer', inv: { afstand: 270, hoek: 0, label: 'Lammert' }, tekst: 'Nog één bewaker op de terugweg. Het schip vertrekt om zes uur.', na: 7, duur: 7 }] },
+      regels: [{ type: 'toets', inv: { label: 'Zegels', toetsen: ['Spatie'], handeling: 'tik' }, tekst: 'Drie zegels: {SPACE} als de naald in het groen staat.', na: 2, duur: 7 }] },
+    { doel: 'Terug naar Lammert, voor het schip losgooit', druk: 'anderhalve minuut', afloop: 'te laat: het schip gooit los met container 4471',
+      regels: [{ type: 'wijzer', inv: { afstand: 50, hoek: 0, label: 'Lammert' }, tekst: 'Weer door de stapels: twee bewakers op de terugweg.', na: 7, duur: 7 }] },
   ],
   M14: [
     { doel: 'Stap in de auto naast de trekker-limo' },
@@ -127,7 +127,7 @@ export const KAARTEN = {
 export function applyAkte3(list) {
   const by = (label) => list.find((d) => d.label === label);
 
-  // M13 Het containerlabyrint: kaart, wachtfiguur (de bewaker met koffie bij de kooi, een krantenlezer bij de container),
+  // M13 Het containerlabyrint: kaart, wachtfiguur (de bewaker met koffie onder de kooi),
   // aankleding op de kade en stings. De bewakers zelf zijn die van de heist (watch); het mislukken blijft "teruggestuurd".
   const m13 = by('Het containerlabyrint');
   if (m13 && m13.stages && m13.stages.length >= 5) {
@@ -136,8 +136,8 @@ export function applyAkte3(list) {
     const q = m13.start;
     m13.stages[0].dressing = 'haven';
     m13.stages[0].dressingAt = { x: q.x - 9, y: q.y + 8 };
+    // de bewaker onder de kraankooi (de timingstap); bij de papieren staat niemand: daar ben je alleen met de zegels (#1485)
     m13.stages[1].wacht = { figuur: true, prop: 'koffie', seed: 0.35 };
-    m13.stages[3].wacht = { figuur: true, prop: 'krant', seed: 0.7 };
     const l = m13.stages[4].target;
     m13.stages[4].dressing = 'haven';
     m13.stages[4].dressingAt = { x: l.x + 3, y: l.y + 8 };

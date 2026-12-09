@@ -69,12 +69,14 @@ export function shakePanel() {
   panel.classList.add('shake');
 }
 
-export function fusePanel(F, total) {
-  const el = openPanel('fuse', `<div class="hx-title">Stroomkast</div><div class="hx-sub" data-s></div>
+// `paneel` (#1485): een stap die dit tikspel leent geeft eigen teksten mee ({ titel, sub met {n} en {t} }), zoals de zegels van M13
+export function fusePanel(F, total, paneel = null) {
+  const el = openPanel('fuse', `<div class="hx-title">${esc((paneel && paneel.titel) || 'Stroomkast')}</div><div class="hx-sub" data-s></div>
     <div class="hx-bar"><div class="hx-zone" data-z></div><div class="hx-needle" data-n></div></div>
     <div class="hx-lamps">${'<i class="hx-lamp"></i>'.repeat(total)}</div>
     <div class="hx-keys">${key('SPATIE')}<span>als de naald in het groen staat</span></div>`);
-  el.querySelector('[data-s]').textContent = `Zekering ${Math.min(total, F.hits + 1)} van ${total}: de camera's gaan op herhaling`;
+  const nr = Math.min(total, F.hits + 1);
+  el.querySelector('[data-s]').textContent = paneel && paneel.sub ? paneel.sub.replace('{n}', nr).replace('{t}', total) : `Zekering ${nr} van ${total}: de camera's gaan op herhaling`;
   const z = el.querySelector('[data-z]');
   z.style.left = `${(F.center - F.width / 2) * 100}%`;
   z.style.width = `${F.width * 100}%`;

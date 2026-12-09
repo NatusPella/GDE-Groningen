@@ -2588,7 +2588,8 @@ function enterStage(world, def, k) {
   // #963: een wachtstap krijgt een echte kring met passende spullen; de ring
   // licht op terwijl de klok loopt, zodat het wachten iets te zien geeft.
   // (#956) In een binnenset staat de kamer zelf al om de speler: geen kring op de vloer.
-  if ((st.kind === 'hold' || (st.kort && st.kort.ring)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
+  // #1485: een timingstap met een wachtfiguur (de bewaker onder de kraankooi van M13) krijgt die figuur ook
+  if ((st.kind === 'hold' || (st.kind === 'timing' && st.wacht) || (st.kort && st.kort.ring)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
   // De regelkaart (step.kaart) is lokaal en alleen beeld; een stap zonder kaart krijgt niets (startKaart geeft null).
   S.kaart = st.kaart ? startKaart(st, `${def.id || def.label || 'm'}:${k}`) : null;
   if (st.openCam || st.beats) beatStart(world, st, S, st.dressingAt || S.target || S.here); // AAA akte 3 en 4: alleen beeld

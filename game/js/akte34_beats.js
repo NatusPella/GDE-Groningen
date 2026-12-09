@@ -286,7 +286,7 @@ export function applyAkte34(list) {
   const m12 = by('M12');
   if (m12 && m12.stages && m12.stages[0] && !m12.stages[0].dressing) zet(m12.stages[0], { dressing: 'heliplek', openCam: {} }); // bij de helipad van de stap (de start schuift later naar Eelde)
 
-  // M13: een radio bij de bewaker in de kooi (de bewaker zingt mee), een landkaart bij de container; twee beats per wachtstap.
+  // M13: een radio bij de bewaker onder de kooi (de bewaker zingt mee); twee beats bij de kooi en twee bij de papieren.
   const m13 = by('M13');
   if (m13 && m13.stages) {
     zet(m13.stages[0], { openCam: {} });
