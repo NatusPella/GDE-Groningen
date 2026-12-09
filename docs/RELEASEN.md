@@ -17,13 +17,13 @@ en de AI-reviewlus zoals beschreven in [docs/RELEASEGATE.md](RELEASEGATE.md).
 1. **Lokaal, op de Windows-machine (of in Actions, zie onder):** `CHANGELOG.md` bijwerken (sectie `## [X.Y.Z]`), schone werkboom, dan
    `cd desktop && npm run release -- minor|patch --world`.
    `release.sh` draait eerst de CI-selectie (`node scripts/run_tests.mjs`) en stopt bij een rode suite (#576; nooduitgang `GDE_RELEASE_SKIP_TESTS=1`, dan staat het in de uitvoer).
-   Daarna bouwt het de Windows-exe, maakt de tag en de release en uploadt de exe en `gde-world.tgz` (de gestagede kaarttegels).
+   Daarna bouwt het de drie Windows-bestanden (installer, zip en portable; ADR 0061), maakt de tag en de release en uploadt die en `gde-world.tgz` (de gestagede kaarttegels).
    De provinciekaart wordt alleen hier gebouwd: hij komt uit `data/cache`, die niet in git en niet op een runner staat.
 2. **In Actions, met één commando:** `node scripts/release_builds.mjs` (tag = versie in `desktop/package.json`, of `node scripts/release_builds.mjs v0.38.1`).
    Het script start `windows-release.yml`, `mac-release.yml`, `linux-release.yml` en `android-release.yml` (alle vier, behalve wat als bijlage al op de release staat: de lokale exe blijft dus staan; `--only windows` bouwt hem toch in Actions) met `gh workflow run` (de workflows moeten op `main` staan), wacht tot ze klaar zijn, start een door de runner geannuleerde run één keer opnieuw, meldt per workflow de duur en de gebruikte gratis minuten, en zet de installatieregels (macOS, Linux/Steam Deck, Android-sideloaden) in een beheerd blok onderaan de releasenotities. Alleen bijlagen die er echt staan komen erin; twee keer draaien geeft hetzelfde.
    Opties: `--only windows,linux,android`, `--arm64`, `--notes-only`, `--droog` (alleen tonen), `--ref <branch>`.
    **Let op (stand 13 november 2026):** de repo is publiek, dus GitHub Actions is gratis en de platformworkflows kunnen weer draaien. Alle platformbijlagen voor v0.60.1 t/m v0.60.7 zijn op 13 november alsnog gebouwd; de oude notities hieronder over opgebruikte minuten zijn historie.
-3. Bijlagen daarna: `…-windows-portable.exe` (lokaal), `…-mac.dmg`, `…-linux.AppImage`, `…-linux.tar.gz`, `…-android-debug.apk` en `gde-world.tgz` (invoer voor de runners; blijft staan). **Stand 13 november 2026:** alle releases v0.60.1 t/m v0.60.7 hebben inmiddels de vier platformbijlagen; de repo is publiek en Actions is gratis.
+3. Bijlagen daarna: `…-windows-setup.exe`, `…-windows.zip` en `…-windows-portable.exe` (lokaal; ADR 0061), `…-mac.dmg`, `…-linux.AppImage`, `…-linux.tar.gz`, `…-android-debug.apk` en `gde-world.tgz` (invoer voor de runners; blijft staan). **Stand 13 november 2026:** alle releases v0.60.1 t/m v0.60.7 hebben inmiddels de vier platformbijlagen; de repo is publiek en Actions is gratis.
 
 De workflows starten nooit vanzelf (alleen `workflow_dispatch`), gebruiken alleen `GITHUB_TOKEN` met `contents: write` en hebben geen geheimen. Ze bouwen uit de tag, dus een fout in de workflow zelf herstel je op `main` en start je opnieuw; de tag hoeft niet mee. Elke workflow heeft een eigen `concurrency`-groep per tag en een time-out (macOS 20, Linux 25, Android 30 min).
 
@@ -121,7 +121,7 @@ Zonder stap 1 blijft de owner-guard het enige slot; zonder 2 en 3 kan een push-c
 
 | Build | Workflow | Runner | Uitvoer |
 |---|---|---|---|
-| Windows x64 | `windows-release.yml` | `windows-latest` | `GDE-Groningen-X-windows-portable.exe`, niet ondertekend (de naam van `release.sh`) |
+| Windows x64 | `windows-release.yml` | `windows-latest` | `GDE-Groningen-X-windows-setup.exe`, `…-windows.zip` en `…-windows-portable.exe`, niet ondertekend (de namen van `release.sh`, ADR 0061) |
 | macOS (universal) | `mac-release.yml` | `macos-latest` | `GDE-Groningen-X-mac.dmg`, niet ondertekend |
 | Linux x64 | `linux-release.yml` | `ubuntu-latest` | `…-linux.AppImage` en `…-linux.tar.gz` (start `gde-groningen`), niet ondertekend |
 | Android | `android-release.yml` | `ubuntu-latest`, JDK 21, SDK 36 | `…-android-debug.apk`, ondertekend met de debug-keystore van Gradle (geen eigen sleutel, geen Play Console) |
@@ -159,7 +159,7 @@ Waarom niet alles in Actions? Windows lokaal blijft de snelste en goedkoopste ke
 
 Nu bouwen we alleen x64 (Windows en Linux), macOS universal (arm64 en x64 in één dmg) en de Android-APK (universeel: geen native bibliotheken, geen ABI-filter; zie `docs/ANDROID.md`). De workflows hebben wel een boolean-input `arm64` (standaard `false`) die de ARM64-variant er bij bouwt, in dezelfde run en met dezelfde tag:
 
-- `windows-release.yml`: `electron-builder --win --arm64` (cross-build op `windows-latest`) geeft `GDE-Groningen-<v>-windows-arm64-portable.exe`;
+- `windows-release.yml`: `electron-builder --win portable --arm64` (cross-build op `windows-latest`, alleen de portable) geeft `GDE-Groningen-<v>-windows-arm64-portable.exe`;
 - `linux-release.yml`: `electron-builder --linux --arm64` (cross-build op `ubuntu-latest`) geeft `GDE-Groningen-<v>-linux-arm64.AppImage` en `.tar.gz`;
 - aanzetten: `node scripts/release_builds.mjs --arm64` (of `gh workflow run windows-release.yml -f tag=vX.Y.Z -f arm64=true`). Het script zet de uitleg welke variant je nodig hebt (x64 voor een gewone pc, ARM64 voor Snapdragon of een Raspberry Pi) alleen in de notities als de bijlagen er echt staan.
 - Extra kosten per release: Windows-ARM ca. 5 min x 2 = 10, Linux-ARM ca. 6 min x 1 = 6 gratis minuten (geschat uit de x64-runs).

@@ -15,9 +15,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BESTAND = path.join(ROOT, 'update', 'latest.json');
 const REPO = 'NatusPella/GDE-Groningen';
 
-// naam van de bijlage -> platform; alleen de bestanden die een speler downloadt
+// naam van de bijlage -> platform; alleen de bestanden die een speler downloadt.
+// Windows (ADR 0061): 'windows' is de installer, want oude versies (tot en met 0.69, allemaal portable) kennen alleen die sleutel
+// en stappen zo over op de installer, die maar één keer uitpakt. De zip en de portable hebben een eigen sleutel.
 export function platformVanBijlage(naam) {
-  if (/-windows-portable\.exe$/.test(naam)) return 'windows';
+  if (/-windows-setup\.exe$/.test(naam)) return 'windows';
+  if (/-windows\.zip$/.test(naam)) return 'windows-zip';
+  if (/-windows-portable\.exe$/.test(naam)) return 'windows-portable';
   if (/-mac\.dmg$/.test(naam)) return 'mac';
   if (/-linux\.AppImage$/.test(naam)) return 'linux';
   if (/-android-debug\.apk$/.test(naam)) return 'android';
@@ -34,6 +38,8 @@ export function bouwManifest({ tag, datum, assets = [], pre = true }) {
     const p = platformVanBijlage(a);
     if (p && !downloads[p]) downloads[p] = `${RELEASE_PREFIX}download/${tag}/${encodeURIComponent(a)}`;
   }
+  // een release zonder installer (zoals tot en met 0.69): 'windows' wijst dan naar de zip of de portable, zodat oude versies een link houden
+  if (!downloads.windows && (downloads['windows-zip'] || downloads['windows-portable'])) downloads.windows = downloads['windows-zip'] || downloads['windows-portable'];
   return { schema: 1, versie, tag, datum, voorlopig: !!pre, pagina: `${RELEASE_PREFIX}tag/${tag}`, downloads };
 }
 

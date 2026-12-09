@@ -11,7 +11,10 @@ export const UPDATE_URL = 'https://raw.githubusercontent.com/NatusPella/GDE-Gron
 export const RELEASE_PREFIX = 'https://github.com/NatusPella/GDE-Groningen/releases/';
 export const UPDATE_TIMEOUT = 8000;       // ms
 export const UPDATE_MAX_BYTES = 16 * 1024; // het bestand is klein; groter is niet van ons
-export const PLATFORMEN = ['windows', 'mac', 'linux', 'android'];
+// 'windows' is de installer (ook voor oude versies, die alleen deze sleutel kennen); de zip en de portable hebben een eigen sleutel (ADR 0061).
+export const PLATFORMEN = ['windows', 'windows-zip', 'windows-portable', 'mac', 'linux', 'android'];
+// Welk Windows-bestand bij welke bouw hoort (desktop/windistro.cjs geeft 'setup', 'zip' of 'portable').
+export const WINDOWS_SLEUTEL = { setup: 'windows', zip: 'windows-zip', portable: 'windows-portable' };
 
 export const UPDATE_TEKST = {
   kop: 'Nieuwe versie',
@@ -56,7 +59,11 @@ export function platformVan(win = (typeof window !== 'undefined' ? window : null
   const ua = String((win.navigator && win.navigator.userAgent) || '');
   const pf = String((win.navigator && win.navigator.platform) || '');
   if (/Android/i.test(ua)) return 'android';
-  if (/Win/i.test(pf) || /Windows/i.test(ua)) return 'windows';
+  if (/Win/i.test(pf) || /Windows/i.test(ua)) {
+    let soort = null;
+    try { soort = win.gdeDesktop && typeof win.gdeDesktop.windowsDistro === 'function' ? win.gdeDesktop.windowsDistro() : null; } catch (e) { soort = null; }
+    return WINDOWS_SLEUTEL[soort] || 'windows';
+  }
   if (/Mac/i.test(pf) || /Macintosh/i.test(ua)) return 'mac';
   if (/Linux|X11/i.test(pf + ua)) return 'linux';
   return null;
@@ -65,7 +72,9 @@ export function platformVan(win = (typeof window !== 'undefined' ? window : null
 // De stand voor het menu en de melding: null als er niets te melden valt.
 export function bepaalUpdate({ huidig, manifest, platform = null } = {}) {
   if (!manifest || !parseVersie(huidig) || !isNieuwer(manifest.versie, huidig)) return null;
-  const link = (platform && manifest.downloads[platform]) || manifest.pagina;
+  // een zip- of portable-speler zonder eigen bestand in de release krijgt de installer, anders de releasepagina
+  const d = manifest.downloads || {};
+  const link = (platform && d[platform]) || (platform && platform.startsWith('windows-') && d.windows) || manifest.pagina;
   return { versie: manifest.versie, datum: manifest.datum, link, tekst: `Nieuwe versie ${manifest.versie} is beschikbaar.` };
 }
 

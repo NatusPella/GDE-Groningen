@@ -40,6 +40,8 @@ contextBridge.exposeInMainWorld('gdeDesktop', {
   liveBussen: () => ipcRenderer.invoke('gde:live-bussen'),
   // Nieuwe versie melden (ADR 0058): één vaste leesopvraag naar update/latest.json op GitHub, zonder gegevens van de speler; main.js doet hem
   updateControle: () => ipcRenderer.invoke('gde:update-controle'),
+  // ADR 0061: 'setup' | 'zip' | 'portable' | null (geen Windows of een ontwikkelrun); welk Windows-bestand de melding aanwijst
+  windowsDistro: () => ipcRenderer.sendSync('gde:windows-distro'),
   // Anonieme apptelling (ADR 0059): één vaste pixelopvraag per start, zonder gegevens van de speler; main.js doet hem
   appTelling: () => ipcRenderer.invoke('gde:app-telling'),
   liveTreinen: () => ipcRenderer.invoke('gde:live-treinen'),

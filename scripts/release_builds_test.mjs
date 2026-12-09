@@ -50,6 +50,9 @@ ok(planRuns({ only: alle, explicit: null, names: [W], version: V }).start.length
 const metDmg = planRuns({ only: alle, explicit: null, names: [W, `GDE-Groningen-${V}-mac.dmg`], version: V });
 ok(metDmg.skipped.join(',') === 'mac' && !metDmg.start.includes('mac'), 'bijlage die er al staat wordt overgeslagen');
 ok(planRuns({ only: ['mac'], explicit: 'mac', names: [W, `GDE-Groningen-${V}-mac.dmg`], version: V }).start.join(',') === 'mac', '--only bouwt ook als de bijlage bestaat');
+ok(expectedAssets('windows', V).join(',') === `GDE-Groningen-${V}-windows-setup.exe,GDE-Groningen-${V}-windows.zip,GDE-Groningen-${V}-windows-portable.exe`, 'Windows: installer, zip en portable (ADR 0061)');
+ok(expectedAssets('windows', V, true).includes(`GDE-Groningen-${V}-windows-arm64-portable.exe`), 'Windows-ARM alleen als portable');
+ok(planRuns({ only: alle, explicit: null, names: [W, `GDE-Groningen-${V}-windows-setup.exe`], version: V }).skipped.join(',') === 'windows', 'de lokale installer telt als: Windows staat er al');
 ok(expectedAssets('linux', V).length === 2 && expectedAssets('linux', V, true).length === 4 && expectedAssets('mac', V).length === 1, 'droog noemt ook de linux-tar.gz en de ARM-bijlagen');
 
 // --- --droog via main(), met een nep-gh: bewijst dat er geen workflow run langskomt ---
