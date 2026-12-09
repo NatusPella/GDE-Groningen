@@ -156,7 +156,7 @@ const boardAt = (w) => { w.tap('e'); return R.tryBalloonBoard(w); };
   ok(c.onGround && c.opWater, 'geland op water');
   ok(/water/.test(R.rideHud(w).waarschuwing) && !R.rideHud(w).toetsen.some((t) => t.wat === 'uitstappen'), 'de HUD waarschuwt en biedt geen uitstappen aan');
   w.tap('e'); tik(w, 0.1);
-  ok(w.balloonRide, 'E doet op het water niets');
+  ok(w.balloonRide && w.msgs.some((m) => /Geen kant/.test(m)), 'E op water zonder kant in de buurt: blijven, met de reden');
   w.hold(' '); tik(w, 20);
   ok(!c.onGround && !c.opWater, 'opnieuw branden tilt hem weer op');
 }
@@ -176,9 +176,34 @@ const boardAt = (w) => { w.tap('e'); return R.tryBalloonBoard(w); };
   w.hold(' '); tik(w, 20); w.hold(' ', false);
   ok(c.onGround && c.opWater, 'met een lege tank tilt branden hem niet meer op');
   w.tap('e'); tik(w, 0.1);
-  ok(w.balloonRide, 'E doet op het water niets');
+  ok(w.balloonRide, 'zonder kant binnen bereik blijft E zonder gevolg');
   ok(R.stopBalloonRide(w, { force: true }) && !w.balloonRide, 'stopBalloonRide met force (de noodknop) beeindigt de rit toch');
   ok(!w.player.inVehicle && c.driver === null, 'de speler zit niet meer in de mand en de mand heeft geen piloot');
+}
+
+// 5c) kwaliteitsronde 0.70 (S11): op het water met een lege tank, en de kant ligt dichtbij: E (of F) brengt je naar de kant. Eerst was
+// de noodknop de enige uitweg. De mand wordt opgehaald en verschijnt weer bij zijn lanceerplek.
+for (const toets of ['e', 'f']) {
+  const meer = { pts: [[A.x - 60, A.y - 60], [A.x + 60, A.y - 60], [A.x + 60, A.y + 60], [A.x - 60, A.y + 60]] };
+  const w = start(nepWereld({ water: null }));
+  boardAt(w);
+  const c = w.balloonRide.craft;
+  w.hold(' '); tik(w, 20); w.hold(' ', false);
+  const midden = () => { c.x = c.flight.x = A.x; c.y = c.flight.y = A.y; };
+  midden(); // boven het midden van het meer
+  w.map.waterNear = (x, y) => (Math.abs(x - A.x) < 200 && Math.abs(y - A.y) < 200 ? [meer] : []);
+  w.hold('shift'); for (let t = 0; t < 400 && !c.onGround; t += 0.1) { tik(w, 0.1); midden(); }
+  w.hold('shift', false);
+  ok(c.onGround && c.opWater, 'geland op het meer');
+  c.flight.fuel = 0;
+  ok(R.rideHud(w).toetsen.some((t) => t.k === 'e' && /kant/.test(t.wat)), 'de HUD biedt E: naar de kant aan');
+  w.msgs.length = 0;
+  w.tap(toets); tik(w, 0.1);
+  ok(!w.balloonRide, `${toets.toUpperCase()} op het water stapt uit`);
+  const opMeer = Math.abs(w.player.x - A.x) < 60 && Math.abs(w.player.y - A.y) < 60;
+  ok(!opMeer && Math.hypot(w.player.x - A.x, w.player.y - A.y) < 120, `de speler staat op de oever (${w.player.x.toFixed(1)}, ${w.player.y.toFixed(1)})`);
+  ok(!w.balloonCrafts.includes(c), 'de grondploeg haalt de mand op');
+  ok(w.msgs.some((m) => /kant/.test(m)), 'en de speler leest het');
 }
 
 // 5b) geland met een lege tank: wie op de grond opnieuw instapt, krijgt een volle tank (anders deed de brander niets meer)

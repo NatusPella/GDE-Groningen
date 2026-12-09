@@ -32,7 +32,7 @@ import { drunkMove, drunkSteer } from './drunk.js';
 import { vaultDecision, vehicleHeight, roofSpot, onRoof, ledgeOfSolid, ledgeOfProp, ledgeSpot, onLedge, localToWorld, worldToLocal as worldToLocalV, standable, PERCH_SLIP_SPEED, PERCH_RIDE_MAX, perchThrown, perchCarryVelocity } from './vaultkit.js';
 
 import { inHomeFlat, lobbyDoorFirst } from './home.js';
-import { flyHeli, heliExitBlock } from './heliflight.js';
+import { flyHeli, heliExitBlock, heliRoofExitSpot } from './heliflight.js';
 import { flyPlane } from './planeflight.js';
 import { planeExitBlock } from './planecontrol.js';
 import { MODS } from './cheatmods.js';
@@ -879,7 +879,8 @@ export class Player {
 
   // K near your companion (on foot, both out of any vehicle): a kiss once the story has reached the first real kiss (after M26; M16 is only a near-kiss), before that a
   // high five (romancepace.js: a friendly gesture, never an error). It shows a heart (kiss) or a star (high five)
-  // above them and heals whichever one isn't currently being controlled. Returns true if it fired, so
+  // above them and heals both of them: you (world.health) and your companion. It used to heal only the companion, whose health
+  // hardly ever drops, so the reward of K landed on the wrong one (kwaliteitsronde 0.70, S11). Returns true if it fired, so
   // tryEnterExit is skipped for this keypress.
   tryKiss(world) {
     const c = world.companion;
@@ -890,6 +891,7 @@ export class Player {
     const heal = gestureHeal(gesture);
     kissReadyAt = world.time + KISS_COOLDOWN;
     c.health = Math.min(100, c.health + heal);
+    if (Number.isFinite(world.health)) world.health = Math.min(100, world.health + heal);
     world.particles.push({
       x: (this.x + c.x) / 2,
       y: (this.y + c.y) / 2,
@@ -1122,6 +1124,13 @@ export class Player {
         if (Math.abs(g - this.gz) > 0.8) { this.x = v.x; this.y = v.y; g = this.gz; }
       }
       this.gz = g;
+    }
+    // a broken heli on a roof (heliExitBlock lets you out there): down the fire escape to the ground next to the building
+    const omlaag = heliRoofExitSpot(v, map);
+    if (omlaag) {
+      this.x = omlaag.x; this.y = omlaag.y;
+      this.gz = map.groundHeightAt ? map.groundHeightAt(omlaag.x, omlaag.y, 0) || 0 : 0;
+      if (world) world.addMessage('Je klimt via de brandtrap naar beneden.', 3, { kind: 'tip' });
     }
     if (bail) this.diveOut(world, v, vx, vy);
   }

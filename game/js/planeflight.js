@@ -22,6 +22,8 @@ import { hasAssist, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTOR
 import { maakCockpit } from './planecockpit.js';
 import { physicalKey, keyName, tokenKey } from './controls.js';
 import { getSettings } from './settings.js';
+import { planeSurfaceFn, planeEdgeStep } from './planebounds.js'; // daken en kaartrand in vrije vlucht (kwaliteitsronde 0.70, S11)
+import { provinceMapBounds } from './provincemap.js';
 
 // De uitleg-staat van de eerste vlucht (contexthints.js) wordt lui geladen: dat bestand haalt via prompts.js deze module binnen (cyclus).
 let contextHints = null;
@@ -246,9 +248,24 @@ function updatePlanes(dt, w) {
   showCard(pv && pv.isPlane ? pv : null, w, dt);
 }
 
+// De rand van de wereld: de provincie, anders de stad (zoals heliflight.js mapEdge).
+function kaartRand(map) {
+  return provinceMapBounds() || (map.meta && map.meta.bounds) || [-3068, -3895, 4253, 2666];
+}
+let randMeldAt = -Infinity;
+
 export function flyPlane(v, dt, w) {
   const inp = bestuurInvoer(w, v) || w.input;
-  flyPlaneVehicle(v, dt, (k) => inp.isDown(k), groundOf(w.map), (x, y) => opBaan(w, x, y), windNu(w, v), assistVoor(v));
+  const p = v.plane;
+  const grond = groundOf(w.map);
+  const inDeLucht = !!p && !p.onGround && !v.wrecked;
+  // kwaliteitsronde 0.70 (S11): in de lucht draait de Kist bij de kaartrand zelf terug, en daken (de Martinitoren) zijn hard
+  if (inDeLucht) {
+    const e = planeEdgeStep(p, kaartRand(w.map), dt);
+    p.heading = e.heading; p.x = e.x; p.y = e.y;
+    if (e.rand && w.time - randMeldAt > 15) { randMeldAt = w.time; w.addMessage('Hier houdt Grunn op: de Kist draait terug', 3.5, { kind: 'tip' }); }
+  }
+  flyPlaneVehicle(v, dt, (k) => inp.isDown(k), inDeLucht ? planeSurfaceFn(w.map, grond) : grond, (x, y) => opBaan(w, x, y), windNu(w, v), assistVoor(v));
 }
 
 export const planeKind = { id: 'planes', initPhase: 'late', init: initPlanes, tickPhase: 'world', tick: updatePlanes };

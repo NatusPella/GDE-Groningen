@@ -486,6 +486,8 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'garage', key: 'r', label: 'Lak of garagemenu', group: 'spelen', ctx: [...WV, 'vehicle', 'vehicleManual'] },
   { id: 'kusje', key: 'k', label: 'Kusje', group: 'spelen', ctx: WV },
   { id: 'busdienst', key: 'g', label: 'Busdienst overnemen', group: 'spelen', ctx: ['bus'] },
+  // de kadedienst (activities.js, kwaliteitsronde 0.70 S11): alleen in een rondvaartboot (opts.rondvaartboot), niet in elke auto
+  { id: 'kadedienst', key: 'g', label: 'Kadedienst starten', group: 'spelen', ctx: ['vehicle'], rondvaartboot: true },
   { id: 'cabinecamera', key: 'c', label: 'Cabinecamera', group: 'spelen', ctx: ['train'] },
   { id: 'slaan', key: '1', label: 'Slaan', group: 'wapens', ctx: WV },
   { id: 'pistool', key: '2', label: 'Pistool', group: 'wapens', ctx: WV },
@@ -505,11 +507,11 @@ function directKey(ctx, key, samen) {
 }
 
 // De onderdelen van het wiel in een situatie, per groep (pagina): [{ id, title, items: [...] }]. tap: de tikstand, dan staat de kaart erin.
-export function wheelItemsFor(ctx, { samen = false, tap = false } = {}) {
+export function wheelItemsFor(ctx, { samen = false, tap = false, rondvaartboot = false } = {}) {
   if (!WHEEL_CTX.includes(ctx)) return [];
   const pages = [];
   for (const [g, title] of Object.entries(WHEEL_GROUPS)) {
-    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
+    const items = WHEEL_ITEMS.filter((it) => it.group === g && (it.tapOnly ? tap : it.ctx.includes(ctx)) && (!it.samen || samen) && (!it.rondvaartboot || rondvaartboot) && (it.shift || it.alt || it.action || it.tapOnly || !directKey(ctx, it.key, samen)));
     if (items.length) pages.push({ id: g, title, items });
   }
   return pages;
@@ -517,6 +519,6 @@ export function wheelItemsFor(ctx, { samen = false, tap = false } = {}) {
 // Welk onderdeel staat voor deze toets (token zoals het in een hint staat) in het wiel van deze situatie? Voor de hints: "houd Overzicht".
 export function padWheelFor(token, ctx) {
   const k = tokenKey(token);
-  for (const p of wheelItemsFor(ctx, { samen: true })) for (const it of p.items) if (it.key === k && !it.shift) return it;
+  for (const p of wheelItemsFor(ctx, { samen: true, rondvaartboot: true })) for (const it of p.items) if (it.key === k && !it.shift) return it;
   return null;
 }

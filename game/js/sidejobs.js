@@ -86,6 +86,7 @@ export function sideJobGateHint(id) { const job = BY_ID.get(id); return job ? ga
 import { markerColors } from './a11y.js';
 import { phosphorInBox, PH_JOB } from './mapglyphs.js';
 import { bijbaanPromptToegestaan } from './missiestart.js';
+import { findEnterableVehicle } from './vehicle/enter.js';
 import { loonSchatting } from './bijbaanregels.js';
 // #631: de klus-marker volgt de kleurenblindmodus (dezelfde bron als de kaartmarkers), geen eigen oranje.
 export const JOB_TARGET_COLOR = markerColors().job;
@@ -803,10 +804,31 @@ export function trySideJobInteract(w) {
   }
   const s = nearestSpot(w);
   if (!s) return false;
-  const why = blockReason(w) || gateReason(s.job);
-  if (why) { w.addMessage(why, 2.5); return consume(); }
+  // Een bijbaanplek zonder prompt (tijdens een missie, sideJobPrompt) pakt ook de toets niet, en een bijbaan die nu niet kan starten
+  // pakt het instappen niet af van een voertuig binnen bereik. Anders faalde instappen met E of Y naast een auto bij een bijbaanplek
+  // (de Grote Markt in M01) met "Niet nu: maak eerst je missie af" (kwaliteitsronde 0.70, S11: 10 van 15 keer).
+  const why = bijbaanPromptToegestaan(w.mission) ? blockReason(w) || gateReason(s.job) : null;
+  const keus = bijbaanPaktE({ toegestaan: bijbaanPromptToegestaan(w.mission), why, voertuig: !!why && voertuigBinnenBereik(w) });
+  if (keus === 'laat') return false;
+  if (keus === 'weiger') { w.addMessage(why, 2.5); return consume(); }
   startJob(s.job);
   return consume();
+}
+
+// Wat E bij een bijbaanplek doet (puur, scripts/instap_bijbaan_test.mjs): 'laat' (de toets gaat door naar instappen en de rest),
+// 'weiger' (de reden in beeld, toets op) of 'start'. toegestaan: is er een bijbaanprompt (missiestart.js); why: waarom de baan nu
+// niet kan; voertuig: staat er een voertuig binnen de instapzone.
+export function bijbaanPaktE({ toegestaan = true, why = null, voertuig = false } = {}) {
+  if (!toegestaan) return 'laat';
+  if (why) return voertuig ? 'laat' : 'weiger';
+  return 'start';
+}
+
+// Staat er een voertuig binnen de instapzone van de speler (dezelfde regel als player.js interact)?
+function voertuigBinnenBereik(w) {
+  const p = hoofdspeler(w);
+  if (!p || p.inVehicle || !w.vehicles) return false;
+  return !!findEnterableVehicle(p.x, p.y, p.sameLevel ? p.sameLevel(w.vehicles) : w.vehicles);
 }
 
 // Waarom je de dienst van deze bus nu niet kunt overnemen (tekst), of null als het kan (#396).
@@ -847,6 +869,7 @@ export function sideJobPrompt(w) {
   const s = nearestSpot(w);
   if (!s) return null;
   const why = blockReason(w) || gateReason(s.job);
+  if (why && voertuigBinnenBereik(w)) return null; // dan wint het instappen (trySideJobInteract)
   const lvl = jobLevel(s.job.id);
   const best = rec(s.job.id).bestStreak;
   const sub = why || `${s.job.blurb} · niveau ${lvl}${best ? ` · record ${best}` : ''}`;

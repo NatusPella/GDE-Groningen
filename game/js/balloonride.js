@@ -16,6 +16,7 @@ import { playerBusy } from './busy.js';
 import { isInWater } from './util.js';
 import * as VB from './vehicle_balloon.js';
 import { driftHeading, BALLOON_MODEL } from './balloonflight.js';
+import { nearestClearSpot } from './missionplace.js';
 
 import { devWarn } from './devwarn.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
@@ -166,8 +167,8 @@ export function rideHud(w) {
   const water = r.craft.onGround && r.craft.opWater;
   return {
     regel: h.tekst,
-    waarschuwing: water ? 'Je drijft op het water: brand op en zoek land om uit te stappen.' : h.waarschuwing,
-    toetsen: [{ k: ' ', wat: 'brander' }, { k: 'shift', wat: 'klep' }, ...(r.craft.onGround && !water ? [{ k: 'e', wat: 'uitstappen' }] : [])],
+    waarschuwing: water ? 'Je drijft op het water: brand op en zoek land, of laat je naar de kant brengen.' : h.waarschuwing,
+    toetsen: [{ k: ' ', wat: 'brander' }, { k: 'shift', wat: 'klep' }, ...(r.craft.onGround ? [{ k: 'e', wat: water ? 'naar de kant' : 'uitstappen' }] : [])],
   };
 }
 
@@ -241,7 +242,15 @@ export function updateBalloonRide(dt, w) {
   syncBodies(w, c);
   for (const o of w.balloonCrafts) if (o !== c && (!o.onGround)) handleEvents(w, o, stepCraft(w, o, dt, { burn: false, vent: false }));
   w.cameraOverride = rideCamera(r, c, dt);
-  if (c.onGround && !c.opWater && w.input.wasPressed('e')) { w.input.consume('e'); stopBalloonRide(w); }
+  // E (of F, net als bij het instappen) stapt uit op de grond; op het water brengt de grondploeg je naar de kant. Met een lege tank
+  // op het water was er anders geen uitweg dan het vangnet (kwaliteitsronde 0.70, S11).
+  if (c.onGround && (w.input.wasPressed('e') || w.input.wasPressed('f'))) { w.input.consume('e'); w.input.consume('f'); stopBalloonRide(w); }
+}
+
+// De dichtstbijzijnde vrije plek op het land (geen water, gebouw, weg of spoor) bij een mand op het water, of null.
+export function oeverPlek(map, x, y) {
+  if (!map) return null;
+  try { return nearestClearSpot(map, x, y, { r: 0.6, maxD: 400, step: 4 }); } catch { return null; }
 }
 
 // Uitstappen: alleen op de grond (vehicle_balloon.js stapUit), naast de mand op open grond.
@@ -249,20 +258,28 @@ export function stopBalloonRide(w, { force = false } = {}) {
   const r = w.balloonRide;
   if (!r) return false;
   const c = r.craft;
+  const map = w.map;
+  const oever = c.opWater ? oeverPlek(map, c.x, c.y) : null;
+  if (!force && c.opWater && !oever) { w.addMessage('Geen kant in de buurt: brand op en zoek land.', 3, { kind: 'tip', key: 'ballon-uit' }); return false; }
   if (!force) {
     const u = VB.stapUit(c, 0);
     if (!u.ok) { w.addMessage(u.tekst || 'Uitstappen kan pas op de grond.', 3, { kind: 'tip', key: 'ballon-uit' }); return false; }
   } else { c.driver = null; c.passengers.length = 0; }
   const p = hoofdspeler(w);
-  const map = w.map;
   let sp = { x: c.x + 2.6, y: c.y + 0.6 };
-  if (map && map.openSpotNear) { try { const o = map.openSpotNear(sp.x, sp.y); if (o && Number.isFinite(o.x)) sp = o; } catch (e) { /* de eerste plek blijft */ devWarn('balloonride', e); } }
+  if (oever) sp = oever;
+  else if (map && map.openSpotNear) { try { const o = map.openSpotNear(sp.x, sp.y); if (o && Number.isFinite(o.x)) sp = o; } catch (e) { /* de eerste plek blijft */ devWarn('balloonride', e); } }
   if (p) { p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.z = 0; p.vz = 0; p.gz = groundAt(w, sp.x, sp.y); p.inVehicle = null; }
   const comp = w.companion;
   if (comp) { comp.x = sp.x + 1.1; comp.y = sp.y + 0.4; comp.vx = 0; comp.vy = 0; comp.z = 0; comp.gz = p ? p.gz : 0; }
   w.cinematicHidePlayers = r.prevHide;
   if (w.cameraOverride && w.cameraOverride.bron === 'ballon') w.cameraOverride = null;
   w.balloonRide = null;
+  // op het water: de grondploeg haalt de mand op (hij verschijnt weer bij zijn lanceerplek) en zet jou aan de kant
+  if (oever) {
+    if (!c.driver && !c.passengers.length) removeCraft(w, c);
+    w.addMessage('De grondploeg vist de mand op en zet je aan de kant.', 4, { kind: 'tip', key: 'ballon-oever' });
+  }
   return true;
 }
 

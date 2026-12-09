@@ -43,6 +43,7 @@ import { levelShadow } from './shadowlevel.js';
 import { unlockAchievement } from './achievements.js';
 import { helipadInfo } from './skyprops.js';
 import { shapeInputs } from './helictl.js';
+import { nearestClearSpot } from './missionplace.js';
 // De bomen: die staan als vaste prop in de ruimtelijke index van breakables.js
 // (treeprops.js zet elke gestreamde boom daar neer). Ze zijn geen gebouw en geen
 // dak, dus de heli toetst ze apart (zie treesNear/inTree onderaan de helpers).
@@ -226,7 +227,7 @@ function hurt(v, dmg, byWorld) {
     v.fireWarned = true;
     disableVehicle(v, false, byWorld);
     if (v.driver === 'player') say('dead', 'Motorstoring! De Wieken Wubbo valt, probeer hem neer te zetten', 4, 'gevaar', 0);
-  } else if (v.health < 35 && v.driver === 'player') say('smoke', 'De heli rookt: vlieg naar huis of een garage voor hij het begeeft', 4, 'gevaar', 30);
+  } else if (v.health < 35 && v.driver === 'player') say('smoke', 'De heli rookt: zet hem neer voor hij het begeeft', 4, 'gevaar', 30);
 }
 
 function mapEdge(map) {
@@ -489,7 +490,7 @@ function onTouchdown(v, surf, w) {
     if (surf.pad.onLand) surf.pad.onLand(v);
     return;
   }
-  if (surf.kind === 'roof') { say('roof', 'Geland op een dak. Uitstappen kan hier niet: zoek de grond of je eigen helidek', 3.5, 'tip', 12); return; }
+  if (surf.kind === 'roof') { say('roof', v.disabled ? 'Op een dak met motorstoring: {E} stapt uit, je klimt via de brandtrap naar beneden' : 'Geland op een dak. Uitstappen kan hier niet: zoek de grond of je eigen helidek', 3.5, 'tip', 12); return; }
   if (surf.kind === 'ground' && v.playerOwned && outsideCity(w.map, v.x, v.y)) unlockAchievement(w, 'weiland');
 }
 
@@ -499,13 +500,26 @@ function outsideCity(map, x, y) {
   return x < B[0] || x > B[2] || y < B[1] || y > B[3];
 }
 
-// '' when the player can climb out, else the reason.
+// A landed heli on a roof or on a deck you don't step out on (the UMCG).
+export function heliOnRoof(v) {
+  return !!(v && v.isHeli && v.onGround && (v.landKind === 'roof' || (v.landKind === 'pad' && v.landPad && v.landPad.exit === false)));
+}
+
+// '' when the player can climb out, else the reason. A broken heli on a roof can't take off again, so there you may climb out:
+// player.js puts you down by the fire escape (heliRoofExitSpot). Before that you burned on the roof until it blew up (kwaliteitsronde 0.70, S11).
 export function heliExitBlock(v) {
   if (!v || !v.isHeli || v.wrecked || v.sinking) return '';
   if (!v.onGround) return `Eerst landen: laag en langzaam boven een vlak stuk, dan ${downKey()}`;
   if (Math.hypot(v.vx || 0, v.vy || 0) > 2) return 'Eerst stilstaan';
-  if (v.landKind === 'roof' || (v.landKind === 'pad' && v.landPad && v.landPad.exit === false)) return 'Hier kun je niet uitstappen: je staat op een dak';
+  if (heliOnRoof(v) && !v.disabled) return 'Hier kun je niet uitstappen: je staat op een dak';
   return '';
+}
+
+// Where you end up after climbing down from a heli on a roof: the nearest free spot on the ground (no building, water, road or rail),
+// or null when there is none within reach (the caller keeps its own spot then).
+export function heliRoofExitSpot(v, map) {
+  if (!heliOnRoof(v) || !map) return null;
+  try { return nearestClearSpot(map, v.x, v.y, { r: 0.6, maxD: 120, step: 2 }); } catch { return null; }
 }
 
 export function heliSurface(v) {
@@ -610,7 +624,7 @@ function setText(key, el, text) {
 }
 
 function landingStatus(v) {
-  if (v.disabled) return ['Motorstoring: zet hem neer!', '#ff5a4a'];
+  if (v.disabled) return v.onGround && !heliExitBlock(v) ? ['Motorstoring · {E} uitstappen', '#ff5a4a'] : ['Motorstoring: zet hem neer!', '#ff5a4a'];
   if (v.onGround) {
     if (v.rotor < LIFT_SPOOL) return ['Rotor draait op…', '#e8c93a'];
     const why = heliExitBlock(v);

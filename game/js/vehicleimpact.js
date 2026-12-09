@@ -6,6 +6,10 @@ import { clamp } from './util.js';
 // (cars, walls, props) does this fraction of its raw damage. #934 verlaagde
 // hem van 0,4 naar 0,32 samen met de nieuwe impactregels (impactbalance.js).
 export const CRASH_DAMAGE_SCALE = 0.32;
+// Schade aan het voertuig van de speler bovenop CRASH_DAMAGE_SCALE (kwaliteitsronde 0.70, S11): frontaal met 105 km/u tegen een gevel
+// kostte op Standaard 3,8% en na vier klappen was de auto nog heel. Nu twee keer zoveel; de moeilijkheid (vehicleDamage, #1169)
+// schaalt daar nog overheen. Verkeer en props houden hun eigen schaal.
+export const PLAYER_CRASH_DAMAGE = 2;
 // Fixed ring of recent contacts for effects/audio; readers keep their own
 // cursor against `head` and skip what has been overwritten.
 const CONTACT_CAP = 64;
