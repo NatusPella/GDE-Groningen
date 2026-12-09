@@ -26,6 +26,20 @@ export function trailerOutline(tr, step = 2) {
   return pts;
 }
 
+// Het botsvolume van de bak als rechthoek voor het AI-verkeer (S11, #1478): midden, koers, halve lengte en halve breedte.
+// Gevuld in `out` (hergebruikt per frame); de bak loopt van KP_FRONT voor het hulpstuk tot len - KP_FRONT erachter.
+export function trailerBody(tr, out = {}) {
+  const { len, wid } = tr.spec;
+  const back = len / 2 - KP_FRONT; // het midden ligt zoveel achter het hulpstuk
+  out.x = tr.kx - Math.cos(tr.angle) * back;
+  out.y = tr.ky - Math.sin(tr.angle) * back;
+  out.angle = tr.angle;
+  out.halfLen = len / 2;
+  out.halfWid = wid / 2;
+  out.coupled = !!tr.coupled;
+  return out;
+}
+
 // De achterkant van de bak (midden), waar de laaddeur zit.
 export function trailerRear(tr) {
   const r = tr.spec.len - KP_FRONT;
