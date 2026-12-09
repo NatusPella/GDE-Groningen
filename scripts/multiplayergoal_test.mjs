@@ -80,12 +80,14 @@ const inCar = (s) => { // host rijdt, gast 1 zit er als bijrijder in, gast 2 loo
   s.hw.coopFigures = { 1: { slot: 1, inVeh: auto }, 2: { slot: 2, inVeh: null } };
 };
 
-t('opt-in: zonder instelling kan niemand een doel delen en ziet niemand een voorstel', () => {
+t('doel delen valt buiten de opt-in van snelle zinnen (#1474): ook zonder de instelling komt het voorstel aan, met J of N', () => {
   S.setSetting('samenZinnen', false);
   const s = session(2); s.step(2);
-  assert.equal(N.shareGoal(s.gw[0], { x: 5, y: 5 }), false);
-  assert.equal(N.shareGoal(s.hw, { x: 5, y: 5 }, 'iedereen'), false);
-  assert.equal(N.shareGoal(s.hw, { x: NaN, y: 5 }, 'iedereen'), false);
+  assert.equal(N.shareGoal(s.hw, { x: 5, y: 5 }, 'iedereen'), true, 'de deler hoeft niets aan te zetten');
+  s.step(1);
+  assert.equal(goalLines(s.gw[0]).length, 1, 'een gast zonder de instelling ziet het voorstel');
+  assert.ok(N.goalProposal(s.gw[0]), 'en kan het met J volgen');
+  assert.equal(N.shareGoal(s.hw, { x: NaN, y: 5 }, 'iedereen'), false, 'een ongeldig punt blijft geweigerd');
 });
 t('de navigator (gast in de auto van de host) deelt zijn doel: alleen de bestuurder krijgt het voorstel', () => {
   S.setSetting('samenZinnen', true);

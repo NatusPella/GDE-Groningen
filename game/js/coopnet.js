@@ -1819,7 +1819,9 @@ export function sendPing(world, x, y, soort = 'hier') {
   return n.role === 'host' ? n.hub.announce({ ...pingEvent(x, y, soort), van: 0 }) : n.session.sendEvent(pingEvent(x, y, soort));
 }
 // ---- snelle zinnen, emotes en een doel delen (#1159, multiplayerphrases.js en multiplayergoal.js; zonder opslag, alleen met opt-in)
-// De opt-in: `samenZinnen` in de instellingen. Wie hem niet aanzet verstuurt en ziet geen zinnen, emotes of gedeelde doelen.
+// De opt-in: `samenZinnen` in de instellingen. Wie hem niet aanzet verstuurt en ziet geen zinnen, emotes of zenderstemmen.
+// Een gedeeld doel valt erbuiten (kwaliteitsronde 0.70, #1474): het is een voorstel met J of N, net als Meedoen?, geen chat. Anders zag
+// een vriend zonder de opt-in het doel nooit en wist de deler niet waarom. Dempen en blokkeren gelden wel (zinMag).
 export const phrasesEnabled = () => getSettings().samenZinnen === true;
 // De standen (dempen, blokkeren) staan op de wereld en blijven bij een hostwissel gelden: ze gaan op naam, niet op plek.
 export const phraseStateOf = (world) => world.coopZinnen || (world.coopZinnen = createPhraseState());
@@ -1847,7 +1849,7 @@ export function playerMuteState(world, slot) {
 // Het eigen doel delen. punt: { x, y } (het doel op je kaart, getUserWaypoint); aan: 'voertuig' | 'iedereen' (anders de standaardkeuze).
 export function shareGoal(world, punt, aan = null) {
   const n = world.coopNet;
-  if (!n || !punt || !phrasesEnabled() || (n.role === 'client' && !n.joined)) return false;
+  if (!n || !punt || (n.role === 'client' && !n.joined)) return false;
   if (!readGoal({ k: 'doel', x: punt.x, y: punt.y })) return false;
   const bez = occupancyOf(world), ik = mijnSlot(n);
   const bereik = aan || (n.role === 'host' ? defaultReach(ik, bez) : (world.coopInVoertuig ? 'voertuig' : 'iedereen'));
@@ -1879,7 +1881,7 @@ function routeGoal(world, n, van, d) {
 function receiveGoalLocally(world, d, van, rol) {
   const n = world.coopNet;
   const a = pingSender(van, world.coopRoster, mijnSlot(n));
-  const r = receiveGoal(goalStateOf(world), { k: 'doel', x: d.x, y: d.y, aan: d.aan }, a, now(world), { mag: zinMag(phraseStateOf(world), a, 'doel'), aan: phrasesEnabled(), rol });
+  const r = receiveGoal(goalStateOf(world), { k: 'doel', x: d.x, y: d.y, aan: d.aan }, a, now(world), { mag: zinMag(phraseStateOf(world), a, 'doel'), aan: true, rol }); // buiten de opt-in (#1474)
   if (!r.toon) return false;
   if (world.addMessage) world.addMessage(r.regel, 8);
   return true;
