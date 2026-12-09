@@ -50,5 +50,9 @@ resetBalance(copy, 100); syncLedger(copy, 90, 3);
 check('resetBalance maakt het nieuwe nulpunt', copy.last === 90);
 book(copy, 0.2, 'x'); book(copy, NaN); check('niks boeken bij rommel', !copy.total.in.x);
 
+// audit werk-kader 09-12: de negentien vakken boeken op eigen naam naast de vaste posten; na opslaan en laden blijven ze allemaal staan
+const veel = createLedger(); for (let i = 0; i < 31; i++) book(veel, 10 + i, 'post' + i);
+check('31 inkomstenposten overleven opslaan en laden', Object.keys(ledgerLoad(ledgerSave(veel)).total.in).length === 31);
+
 console.log(bad ? `${bad} mislukt` : 'finance_test: alles goed');
 process.exit(bad ? 1 : 0);
