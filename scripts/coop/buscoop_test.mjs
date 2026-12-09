@@ -4,7 +4,7 @@
 import '../node3d.mjs';
 import assert from 'node:assert';
 import {
-  maakBusCoop, startDienst, rolVan, magDeur, hulpjeSlot, wisselChauffeur, valtWeg, nieuweHalte, wachtend, valideer, haltebedrag, haltebeloning, LATE_INSTAP, doetMee,
+  maakBusCoop, startDienst, rolVan, magDeur, hulpjeSlot, wisselChauffeur, valtWeg, nieuweHalte, wachtend, valideer, haltebedrag, haltebeloning, LATE_INSTAP, doetMee, instapVoorVertrek,
 } from '../../game/js/buscoop.js';
 import { busInterieur, bezetting, coopPlek, coopBezet } from '../../game/js/businterieur.js';
 import { makeBediening, toggleDeuren, stepBediening } from '../../game/js/busbestuur.js';
@@ -25,6 +25,9 @@ const solo = startDienst(maakBusCoop(), { chauffeur: 0, aanboord: [0] });
 assert.strictEqual(hulpjeSlot(solo), null);
 nieuweHalte(solo, 2);
 assert.ok(valideer(solo, 0).ok, 'solo valideert de chauffeur');
+
+// instapvenster (puur)
+{ const b = startDienst(maakBusCoop(), { chauffeur: 0, aanboord: [0] }); assert.deepStrictEqual(instapVoorVertrek(b, [0, 2, 2, -1]), [2]); b.vertrokken = true; assert.deepStrictEqual(instapVoorVertrek(b, [3]), []); assert.deepStrictEqual(instapVoorVertrek(maakBusCoop(), [2]), [], 'zonder dienst niets'); }
 
 // --- kaartjes
 nieuweHalte(bc, 3);
@@ -160,5 +163,21 @@ function wereld() {
   C.busCoopTik(w, bus, 0.1);
   assert.strictEqual(bc.chauffeur, 0);
   assert.ok(!bc.remmen && bus.speed === 10, 'doorrijden: de gastheer rijdt');
+}
+// kwaliteitsronde 0.70: een verse dienst begint in een lege bus; wie vóór het eerste vertrek instapt doet nog mee, daarna niet
+{
+  const { w, bus } = wereld();
+  w.player = { inVehicle: null }; w.coopFigures = {};
+  const bc = C.busCoopStart(w, bus, 2);
+  assert.deepStrictEqual(bc.deelnemers, [0], 'bij de start zit er niemand in');
+  w.player.inVehicle = bus; w.coopFigures = { 2: { slot: 2, inVeh: bus, stoel: 2 } };
+  assert.deepStrictEqual(C.busCoopInstap(w, bus), [2], 'de gast stapt in voor het vertrek');
+  assert.strictEqual(rolVan(bc, 2), 'hulpje');
+  assert.ok(w.gmsgs.some(([s, t]) => s === 2 && /hulpje/.test(t)), 'de gast hoort zijn rol');
+  assert.deepStrictEqual(C.busCoopInstap(w, bus), [], 'twee keer instappen telt één keer');
+  bc.vertrokken = true;
+  w.coopFigures[3] = { slot: 3, inVeh: bus, stoel: 3 };
+  assert.deepStrictEqual(C.busCoopInstap(w, bus), [], 'na het vertrek geen late instap');
+  assert.strictEqual(rolVan(bc, 3), 'kijkt mee');
 }
 console.log('buscoop_test ok');

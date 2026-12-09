@@ -10,7 +10,7 @@ import { queueHalte } from './haltefiguren.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { makeRide, planRide, startRide, takeOverService, updateRide, rideStop, stopPos } from './busride.js';
 import { project, makeRunner } from './busroutes.js';
-import { busCoopStart, busCoopTik, busCoopBetaal } from './coopbus.js';
+import { busCoopStart, busCoopTik, busCoopBetaal, busCoopInstap } from './coopbus.js';
 import { nieuweHalte } from './buscoop.js';
 import { makeBediening, voorligger, kleeft, stoot, waardering, tevredenWoord, ritPunten, teVroegTekst } from './busbestuur.js';
 
@@ -140,6 +140,7 @@ export default {
     if (d.klefT <= 0) { d.klefT = 0.25; bus.tailgate = kleeft(bus.speed, voorligger(v, c.world.vehicles || [])); }
     const bc = bed && bed.coop;
     if (bc) busCoopTik(c.world, v, dt);
+    if (bc && !bc.vertrokken) busCoopInstap(c.world, v); // wie vóór het eerste vertrek instapt doet nog mee (een verse dienst begint in een lege bus)
     for (const e of updateRide(d.ride, bus, dt)) {
       if (e.type === 'arrive') {
         pushAudioEvent(c.world, { kind: 'sting', name: 'halte' }); // aankomst op een halte (stings.js)
@@ -149,7 +150,7 @@ export default {
           queueHalte(c.world, v, e);
           c.msg(`${e.stop.name}: ${txt}. ${e.alight} uit, ${e.board} in.`, 3);
         }
-      } else if (e.type === 'depart') { if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, d.ride.tevreden.sat); bc.laatste = null; }
+      } else if (e.type === 'depart') { if (bc) bc.vertrokken = true; if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, d.ride.tevreden.sat); bc.laatste = null; }
       } else if (e.type === 'doorsopen') {
         if (bc) { nieuweHalte(bc, e.board); bc.laatste = { board: e.board, alight: e.alight }; }
         queueHalte(c.world, v, e);
@@ -162,6 +163,7 @@ export default {
       else if (e.type === 'fail') { c.fail('je bent te laat voor de dienstregeling'); return; }
       else if (e.type === 'done') {
         const sat = d.ride.tevreden.sat;
+        if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, sat); bc.laatste = null; } // de eindhalte heeft geen vertrek: ook die halte betalen
         c.complete({ base: 30 + e.score.pay, tip: e.score.perfect ? 15 : 0, text: `${e.score.perfect ? 'Perfecte rit!' : 'Rit gereden.'} ${tevredenWoord(sat)}.`, flawless: e.score.perfect, xp: ritPunten({ share: e.score.share, sat, haltes: d.ride.table.length }), coopSlots: bc ? bc.deelnemers.filter((s) => s !== 0) : null });
         return;
       }
