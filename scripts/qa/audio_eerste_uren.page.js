@@ -11,6 +11,8 @@ const spc = await imp('speech');
 for (let i = 0; i < 240 && !(D && D.world); i++) await sleep(500);
 await sleep(6000);
 const tap = window.__qaAudio;
+// de tap meet pas als de graaf naar de uitgang loopt: wacht daarop, anders is de basis leeg en lijken de eerste effecten stil (09-12)
+for (let i = 0; i < 60 && tap && tap.rms.length < 20; i++) await sleep(500);
 const now = () => Math.round(performance.now() - (tap ? tap.t0 : 0));
 const stat = (a, b) => {
   const rows = (tap ? tap.rms : []).filter((r) => r.t >= a && r.t <= b);
