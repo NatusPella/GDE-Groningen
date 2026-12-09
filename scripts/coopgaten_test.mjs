@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
+import * as X from '../game/js/coopextra.js';
 import { begin as meedoenBegin } from '../game/js/coopmeedoen.js';
 // Beloning is alleen voor wie meedoet (besluit 09-12, #1460): een uitbetaling hoort bij een lopende opdracht (de tik van de
 // gastheer sluit een opdracht zonder missie weer; daarom vlak voor elke uitbetaling).
@@ -87,6 +88,23 @@ t('#365: alleen de gastheer mag betalen; onzin in een beloning wordt genegeerd',
   assert.equal(g.money, 0);
   assert.equal(N.payGuest(g, 100), false, 'een gast kan niemand betalen');
   assert.equal(N.deelMetGasten(g, 100), 0);
+});
+
+// ------------------------------------------------------------------ #1342, #525
+t('#1342, #525: hostSim.extra geeft de duif en de aanhanger van main.js door aan verzamelExtra; de gast krijgt beide', () => {
+  const s = avond(1); s.step(1);
+  let duif = { x: 12.5, y: -4.25, z: 18, hoek: 0.5, soort: 'fly' }, aanh = { x: 8.5, y: 3.25, z: 0, hoek: 1.1 };
+  s.hw.coopExtraDeps = { duif: () => duif, aanhanger: () => aanh };
+  const sim = N.hostSim(s.hw, () => s.hw.coopNet.hub.roster);
+  const st = X.nieuweStand();
+  X.pasExtraToe(st, X.leesExtra(sim.extra(1)), 10);
+  const d = X.standDuif(st, 10), a = X.standAanhanger(st, 10);
+  assert.ok(d && Math.abs(d.x - 12.5) < 0.01 && Math.abs(d.z - 18) < 0.01, 'de duif komt aan: ' + JSON.stringify(d));
+  assert.ok(a && Math.abs(a.x - 8.5) < 0.01 && Math.abs(a.hoek - 1.1) < 0.03, 'de aanhanger komt aan: ' + JSON.stringify(a));
+  duif = null; aanh = null; // de missie eindigt: een leeg stukje ruimt beide op
+  X.pasExtraToe(st, X.leesExtra(sim.extra(1)), 11);
+  assert.equal(X.standDuif(st, 11), null, 'de duif is weer weg');
+  assert.equal(X.standAanhanger(st, 11), null, 'de aanhanger is weer weg');
 });
 
 // ------------------------------------------------------------------ #369

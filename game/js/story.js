@@ -98,7 +98,7 @@ import { playerBusy } from './busy.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
 import { recapLinesFor } from './storyrecap.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
-import { getDifficultyLevel, storyModeOn } from './difficulty.js';
+import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
 import { makeReisGoals, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
@@ -462,7 +462,8 @@ function markDone(step, { skipped = false, quiet = false } = {}) {
   rt.skipUntil = -1;
   if (step.unlocks) state.flags.add(step.unlocks);
   // een activiteit met betaling (story_pay.js STEP_PAY of `pay`) betaalt één keer bij het afronden; per speler (eigen voortgang), een overgeslagen stap betaalt niet
-  const stepEuro = stepPay(step);
+  // met de inkomensfactor van de stand, zoals een missiebeloning (difficulty.js scaleIncome, #1475)
+  const stepEuro = scaleIncome(stepPay(step));
   if (!quiet && !skipped && stepEuro > 0) { world.money += stepEuro; world.addMessage(`Beloning voor ${step.title}: €${stepEuro}`, 4); }
   for (const fl of milestoneFlagsFor(step.id)) state.flags.add(fl);   // de frietwagen groeit mee (#1136)
   if (!quiet && step.kind === 'activity' && step.done) {
@@ -1383,7 +1384,7 @@ export function getSkipPlan() {
   if (!step || step.end || !canSkipCurrent()) return null;
   const def = step.kind === 'mission' ? getMissionDefs()[missionIdx(step)] : null;
   const won = step.kind === 'mission' && isMissionCompleted(missionIdx(step)) && !state.skipped.has(step.id);
-  const pay = step.kind === 'mission' ? skipPay((def && def.reward) || step.reward || 0, won) : 0;
+  const pay = step.kind === 'mission' ? scaleIncome(skipPay((def && def.reward) || step.reward || 0, won)) : 0;
   return { id: step.id, kind: step.kind, pay, ...skipExplain(step, { pay }) };
 }
 
@@ -1399,7 +1400,7 @@ export function skipCurrent({ force = false, confirmed = false } = {}) {
     const i = missionIdx(step);
     const def = getMissionDefs()[i];
     const won = isMissionCompleted(i) && !state.skipped.has(step.id);
-    const pay = skipPay((def && def.reward) || step.reward || 0, won);
+    const pay = scaleIncome(skipPay((def && def.reward) || step.reward || 0, won)); // overslaan schaalt als de volle beloning (#1475)
     world.money += pay;
     markMissionCompleted(world, i);
     world.addMessage(`${step.id} overgeslagen. Verder met het verhaal${pay ? ` (+€${pay})` : ''}`, 4);

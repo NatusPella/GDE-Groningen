@@ -738,6 +738,26 @@ function walkerAheadLimit(v, path, world, decel) {
 const _follow = { vmax: Infinity, leader: null, leaderS: Infinity };
 const _hitFront = { s: 0, lat: 0, tx: 0, ty: 0 };
 const _PROBE_K = [0, 0.8, -0.8];
+// S11 (#1478): een oplegger (12-14 m) is te lang voor drie meetpunten; een auto paste ertussen en reed door de bak
+const _PROBE_K_LONG = [0, 0.8, -0.8, 0.4, -0.4, 1, -1];
+const _prK = [_prA, _prB, _prC, ...[0, 1, 2, 3].map(() => ({ s: 0, lat: 0, tx: 0, ty: 0 }))];
+// Het botsvolume van een oplegger (v.oplegger, sidejob_vracht.js) als obstakel in dezelfde vorm als een voertuig. Gekoppeld rijdt
+// hij met de trekker mee, los staat hij stil. Hergebruikte objecten (#1047); dezelfde id als de trekker, zodat negeren of inhalen
+// van de trekker ook voor zijn bak geldt.
+const _opl = [];
+function trailerObstacles(near, v) {
+  let k = 0;
+  for (let i = 0; i < near.length; i++) {
+    const o = near[i], b = o.oplegger;
+    if (!b || o === v) continue;
+    const p = _opl[k] || (_opl[k] = { isTrailerBody: true, isBoat: false, sinking: false, wrecked: false });
+    p.id = o.id; p.driver = o.driver; p.z = o.z || 0;
+    p.x = b.x; p.y = b.y; p.angle = b.angle; p.halfLen = b.halfLen; p.halfWid = b.halfWid;
+    p.speed = b.coupled ? o.speed : 0; p.driftX = b.coupled ? o.driftX || 0 : 0; p.driftY = b.coupled ? o.driftY || 0 : 0;
+    k++;
+  }
+  return k;
+}
 function followSpeedLimit(v, path, world, decel, chase) {
   let vmax = Infinity, leader = null, leaderS = Infinity;
   const ignoring = world.time < (v.ignoreUntil || 0) ? v.ignoreId : -1;
@@ -749,14 +769,15 @@ function followSpeedLimit(v, path, world, decel, chase) {
   // #653: alleen de buren uit de index; de checks binnen de lus blijven gelijk
   // #1048: geindexeerde lus en een vaste lijst voor de drie meetpunten: geen iterator en geen array-literal per buur
   const near = vehiclesNear(world, v.x, v.y, PATH_LEN + 5, _nearVeh);
-  for (let ni = 0; ni < near.length; ni++) {
-    const o = near[ni];
+  const nNear = near.length, nAll = nNear + trailerObstacles(near, v);
+  for (let ni = 0; ni < nAll; ni++) {
+    const o = ni < nNear ? near[ni] : _opl[ni - nNear];
     if (o === v || o.isBoat || o.sinking || o.id === ignoring || Math.abs((o.z || 0) - (v.z || 0)) > 3) continue;   // (a car in the garage under the street is no leader, parkeergarage.js)
     if (chase && v.chaseDodge && o.driver === 'player') continue;
     const dx = o.x - v.x, dy = o.y - v.y;
     if (dx * dx + dy * dy > (PATH_LEN + 5) ** 2) continue;
     const rel = Math.cos(o.angle - v.angle);
-    if (creeping && rel < 0.5 && !o.wrecked) continue;
+    if (creeping && rel < 0.5 && !o.wrecked && !o.isTrailerBody) continue;   // door een oplegger kruipt niemand heen (#1478)
     // same-direction traffic alongside or behind is never our leader (two
     // vehicles side by side must not both wait for each other)
     if (rel > 0.8 && dx * Math.cos(v.angle) + dy * Math.sin(v.angle) < 0) continue;
@@ -764,12 +785,13 @@ function followSpeedLimit(v, path, world, decel, chase) {
     const reach = v.halfWid + o.halfWid + (rel < -0.5 ? 0.1 : 0.3);
     const passing = v.laneMode === 'pass' && o.id === v.passId;
     let hit = null;
-    for (let ki = 0; ki < 3; ki++) {
-      const k = _PROBE_K[ki];
+    const probes = o.isTrailerBody ? _PROBE_K_LONG : _PROBE_K;
+    for (let ki = 0; ki < probes.length; ki++) {
+      const k = probes[ki];
       const qx = o.x + ofx * o.halfLen * k, qy = o.y + ofy * o.halfLen * k;
       const fwd = (qx - v.x) * fx + (qy - v.y) * fy;
       if (fwd < 0.3) continue;
-      const pr = projectOnPathInto(path, qx, qy, k === 0 ? _prA : k === 0.8 ? _prB : _prC);
+      const pr = projectOnPathInto(path, qx, qy, _prK[ki]);
       if (pr && pr.lat < reach && (!hit || pr.s < hit.s)) hit = pr;
       // right in front of the bumper counts even where the path bends away
       const side = Math.abs((qy - v.y) * fx - (qx - v.x) * fy);
