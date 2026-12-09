@@ -24,7 +24,7 @@ import { isPauseMenuOpen, getPauseMenuTab } from './pausestate.js';
 import { FOOTBALL_KEYS, footballMusicKey } from './footballmusic.js';
 import { SFEER_KEYS, missieMuziekKey, bijbaanMuziekKey, sfeerBeschikbaar } from './missiesfeer.js';
 
-export const ACTIVITY_KEYS = ['kart', 'padel', 'golf', 'klimtoren', 'trein', 'bus', 'boerderij', 'vlucht', 'thuis', 'missie', 'fiets', 'menu', 'pvp', ...FOOTBALL_KEYS, ...SFEER_KEYS];
+export const ACTIVITY_KEYS = ['kart', 'padel', 'golf', 'klimtoren', 'trein', 'bus', 'boerderij', 'vlucht', 'thuis', 'missie', 'fiets', 'menu', 'pvp', 'thema', ...FOOTBALL_KEYS, ...SFEER_KEYS];
 // De missiesferen (missiesfeer.js) komen alleen als sleutel binnen voor een verhaalmoment uit de lijst met een geleverd bestand; anders is het de radio.
 const BOERDERIJ_MODELLEN = ['tractor', 'maaidorser', 'laadmachine']; // de machines van het boerenwerk (boerderijwereld.js, #415)
 
@@ -47,9 +47,10 @@ export function activityMusicKey(world, settings = null) {
   if (vm) return vm;
   // the pause menu (also the Samen spelen lobby and the other tabs): the menu loop wins over everything for this player
   if (isPauseMenuOpen()) return 'menu';
-  // het slot (28-11): het afscheid van Beppe krijgt de warme loop, de aftiteling de finale-loop; ontbreekt het bestand, dan blijft het de radio
+  // het slot (28-11): het afscheid van Beppe krijgt de warme loop; de aftiteling (eindkaart, terugblik en namen) het titelthema
+  // (muzieklijst C38 en C40, #1483), dat altijd in het spel zit (audio/theme)
   if (probed('afscheid', world) && sfeerBeschikbaar('missie_warm')) return 'missie_warm';
-  if (probed('aftiteling', world) && sfeerBeschikbaar('missie_finale')) return 'missie_finale';
+  if (probed('aftiteling', world)) return 'thema';
   if (world.padelGame) return 'padel';
   if (probed('pvp', world)) return 'pvp'; // de PvP-arena van Samen spelen (#454)
   const G = world.coopWedGast;

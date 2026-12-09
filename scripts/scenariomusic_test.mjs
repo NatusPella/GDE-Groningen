@@ -184,7 +184,7 @@ console.log('scenariomusic_test: ok');
 }
 
 
-// het slot (28-11): het afscheid van Beppe krijgt de warme loop, de aftiteling de finale-loop; zonder probe blijft het de radio
+// het slot (28-11): het afscheid van Beppe krijgt de warme loop, de aftiteling het titelthema (C38, C40); zonder probe blijft het de radio
 {
   const w = {};
   assert.equal(activityMusicKey(w), null, 'zonder slotmoment: de radio');
@@ -195,7 +195,7 @@ console.log('scenariomusic_test: ok');
   afscheid = true;
   assert.equal(activityMusicKey(w), 'missie_warm', 'het afscheid: de warme loop');
   afscheid = false; titel = true;
-  assert.equal(activityMusicKey(w), 'missie_finale', 'de aftiteling: de finale-loop');
+  assert.equal(activityMusicKey(w), 'thema', 'de aftiteling: het titelthema');
   titel = false;
   assert.equal(activityMusicKey(w), null, 'daarna weer de radio');
   console.log('scenariomusic_test: slot ok');

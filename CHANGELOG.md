@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Muziek: onder de aftiteling speelt nu het titelthema. Bij de lege vitrine (M06), de botsauto's op de kermis (M16) en de vijf woorden valt de muziek weg en hoor je alleen de plek. Samen spelen: muziek speelt op elk apparaat zelf, zoals eerst.
 - De duivenmodus en de opmerkingen van voorbijgangers als je dronken bent of iemand natspuit zijn nu gewoon Nederlands in plaats van Gronings. Samen spelen: lokaal per speler, zoals eerst.
 - Het woonwarenhuis heet nu Bouwpakhuis, met een eigen terracotta gevel en crème letters (eerst een naam en kleuren die te dicht bij een echt merk lagen). Samen spelen: geen verandering, de winkel en het verhaaldoel werken als eerst.
 - Treinen toeteren nog één keer per vertrek van een halte, op het perron zelf. Eerder blies een trein soms elke 0,4 s opnieuw (als de klok heen en weer sprong, bijvoorbeeld bij een gast die zijn klok bijstelt), of bij aankomst op een eindpunt buiten de kaart. Samen spelen: lokaal geluid per speler, uit de gezamenlijke klok.

@@ -27,6 +27,7 @@ const SCENARIO_TRACKS = {
   thuis: './audio/scenario/thuis_loop.mp3',
   menu: './audio/scenario/menu_loop.mp3',
   pvp: './audio/scenario/pvp_arena_loop.mp3',
+  thema: './audio/theme/moi_grunn_thema.mp3', // het titelthema onder de aftiteling (muzieklijst C38 en C40)
   ...Object.fromEntries(Object.entries(FOOTBALL_TRACKS).map(([k, t]) => [k, `./audio/voetbal/${t.file}`])), // de voetbalmuziek (footballmusic.js): alleen geladen als de fase er om vraagt en het bestand bestaat
   ...sfeerTracks(), // de missiesferen waarvan de eigenaar het bestand leverde (missiesfeer.js); de rest valt terug op 'missie'
 };

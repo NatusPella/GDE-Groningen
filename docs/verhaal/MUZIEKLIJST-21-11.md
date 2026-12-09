@@ -11,6 +11,7 @@ Status:
 - **bestaat**: het bestand staat in de repo en de code speelt het op dit moment.
 - **te koppelen**: er is een bestand (of het moment vraagt alleen stilte), maar er hangt nog geen code aan dit moment.
 - **ontbreekt**: er is geen bestand; tot er een is, speelt de radio (of niets).
+- Koppeling `stilte:<scène>`: de scène zet de muziek uit (`game/js/sfx/cutmuziek.js`); alleen de plek klinkt. Bij C05 en C24 ontbreekt de ene noot of het ene akkoord daarna nog (09-12, #1483).
 
 Koppeling: `scenario:<sleutel>` (SCENARIO_TRACKS in `game/js/audio/scenario.js`), `sfeer:<sleutel>` (missiesfeer.js, via de missielijst), `gmusic:<bestand>` (radio, `game/audio/gmusic/`), `theme` (`game/audio/theme/`) of `-` (geen bestand). Lus: ja = naadloze loop, nee = eenmalig nummer of sting. Lengte is richting voor de opname.
 
@@ -24,7 +25,7 @@ De test `scripts/muziekdekking_test.mjs` leest de tabellen hieronder en controle
 | C02 | pauzemenu en lobby | rustig, wachtend | 80 bpm | piano, zachte bas | 2 min | ja | Het Wachtkamerkwartet / Even Zitten, Hè | bestaat | scenario:menu |
 | C03 | opening, de keuken | warm en licht, één toeter | 90 bpm | ukelele, kleine toeter | 1,5 min | ja | Tessa en de Keukenradio / Koffie Is Al Koud | ontbreekt | - |
 | C04 | de verhuisdag | rustig, zomers, vol verwachting | 100 bpm | akoestische gitaar, fluit | 2 min | ja | De Verhuisbusjes / Alles Past Net Niet | ontbreekt | - |
-| C05 | de lege vitrine | stilte, dan één noot | n.v.t. | enkele pianonoot | 15 s | nee | Stilte Noord / Leeg Glas | te koppelen | - |
+| C05 | de lege vitrine | stilte, dan één noot | n.v.t. | enkele pianonoot | 15 s | nee | Stilte Noord / Leeg Glas | bestaat | stilte:story-M06.3#0-4 |
 
 ## Akte 1 tot 5 en Deel 4 (het verhaal)
 
@@ -41,14 +42,14 @@ De test `scripts/muziekdekking_test.mjs` leest de tabellen hieronder en controle
 | C14 | fatbikes en traumaduif, M08 en M12 | branie, zelfverzekerd loopje | 104 bpm | slaggitaar, bongo's, fluitje | 2,5 min | ja | De Stoeptegels / Brede Banden Brede Schouders | bestaat | sfeer:missie_flaneren |
 | C15 | akte 3: het koopboek | bureaucratische marsmuziek | 100 bpm | stempel als slagwerk, tuba, schrijfmachine | 2 min | ja | Gemeentelijk Marsorkest / Formulier in Drievoud | ontbreekt | - |
 | C16 | akte 3: de kermis (M16) | volksfeest | 128 bpm | draaiorgel, accordeon, trompet | 3 min | ja | Orgel Oosterhaven / Botsauto Boogie | bestaat | sfeer:missie_feest |
-| C17 | akte 3: de kus op de kermis | muziek valt weg, zachte stilte | n.v.t. | niets, alleen verre kermis | 20 s | nee | Stilte Noord / Na de Botsauto's | te koppelen | - |
+| C17 | akte 3: de kus op de kermis | muziek valt weg, zachte stilte | n.v.t. | niets, alleen verre kermis | 20 s | nee | Stilte Noord / Na de Botsauto's | bestaat | stilte:story-M16.outro |
 | C18 | akte 4: de bruggenrace (bijbaan) | feestelijk, racend | 128 bpm | draaiorgel, trompet, trommel | 3 min | ja | Orgel Oosterhaven / Brugwachter Wacht Niet | bestaat | sfeer:missie_feest |
 | C19 | akte 4: de bruggen, elf slagen | één ritme, elf slagen | 66 bpm | kerkklok, pauken | 1 min | nee | De Elf Bruggen / Eén Maat, Elf Slagen | ontbreekt | - |
 | C20 | akte 4: de kruitkelder | alleen een druppel | n.v.t. | waterdruppel, galm | 30 s | ja | Stilte Noord / Druppel in de Kelder | ontbreekt | - |
 | C21 | akte 4: het skûtsje, M11 en de sprint | zondags, varend, wedstrijd | 96 bpm | mandoline, accordeon, fluit | 3 min | ja | Zeilclub Zuidpier / Zondag Aan de Kade | bestaat | sfeer:missie_water |
 | C22 | akte 5: de knuffel | intiem | 60 bpm | piano | 1,5 min | nee | Tessa & Tammo / Net Te Dichtbij | ontbreekt | - |
 | C23 | akte 5: de colonne | blaaskapel van Oma's vrienden | 108 bpm | koper, bastuba, trommel | 2 min | nee | Oma's Vrienden Harmonie / Colonne naar de Dijk | ontbreekt | - |
-| C24 | akte 5: de vijf woorden en de kus | stilte, dan één akkoord | n.v.t. | enkel akkoord, piano of orgel | 20 s | nee | Stilte Noord / Vijf Woorden Kort | te koppelen | - |
+| C24 | akte 5: de vijf woorden en de kus | stilte, dan één akkoord | n.v.t. | enkel akkoord, piano of orgel | 20 s | nee | Stilte Noord / Vijf Woorden Kort | bestaat | stilte:story-F5 |
 | C25 | akte 5: Oma en Beppe, M27 tot M29 | emotioneel, warm | 72 bpm | piano, cello, zachte gitaar | 3 min | ja | Het Beppekoor / Ochtendlicht Boven de Warf | bestaat | sfeer:missie_warm |
 | C26 | akte 5: het slot, M30 | groots, samen | 92 bpm | volle band, strijkers, koper | 3 min | ja | Het Slotkoor van Grunn / De Boomgaard Vol | bestaat | sfeer:missie_finale |
 | C27 | Deel 4: het erf, "Voor de grip" | dansmuziek, hoogzomer | 118 bpm | accordeon, gitaar, voetenstampen | 3 min | nee | De Erfdansers / Voor de Grip | ontbreekt | - |
@@ -88,9 +89,9 @@ C36 is de loop van het safehouse-menu en de fotomodus; wie door zijn huis loopt 
 
 | ID | Moment | Sfeer | Tempo | Instrumenten | Lengte | Lus | Artiest / titel | Status | Koppeling |
 |---|---|---|---|---|---|---|---|---|---|
-| C38 | eindkaart: het einde van het verhaal | rustig terugkijken | 80 bpm | piano, strijkers | 2 min | nee | De Fietstunnels / Elfde Verdieping (slotversie) | te koppelen | theme |
+| C38 | eindkaart: het einde van het verhaal | rustig terugkijken | 80 bpm | piano, strijkers | 2 min | nee | De Fietstunnels / Elfde Verdieping (slotversie) | bestaat | theme |
 | C39 | eindkaart: wat er daarna gebeurt (epiloogkaarten) | luchtig, grappig | 100 bpm | ukelele, xylofoon | 2 min | ja | Het Nawoord / En Toen Was Het Zomer | ontbreekt | - |
-| C40 | credits | warm, meezingbaar | 96 bpm | titelthema, instrumentaal | 3 min | nee | Kees Zonnebloem Orkest / Moi Grunn (titelthema; Flow Music take 4, 30-11) | te koppelen | theme |
+| C40 | credits | warm, meezingbaar | 96 bpm | titelthema, instrumentaal | 3 min | nee | Kees Zonnebloem Orkest / Moi Grunn (titelthema; Flow Music take 4, 30-11) | bestaat | theme |
 
 ## Activiteiten, voertuigen en wedstrijden
 

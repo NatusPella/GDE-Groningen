@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { SFEER_BESTAND, BESCHIKBARE_SFEREN, MISSIE_EIGEN_MUZIEK, BIJBAAN_EIGEN_MUZIEK } from '../game/js/missiesfeer.js';
 import { PROGRAMMES, STATION_NAME } from '../game/js/musicpick.js';
 import { RADIO_ADS } from '../game/js/radioads.js';
+import { SCENE_MUSIC } from '../game/js/sfx/cutmuziek.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lees = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -63,6 +64,8 @@ for (const c of cues) {
     }
   } else if (soort === 'theme') {
     ok(fs.readdirSync(path.join(ROOT, 'game/audio/theme')).some((f) => f.endsWith('.mp3')), `${c.id}: titelnummer staat op schijf`);
+  } else if (soort === 'stilte') {
+    ok(SCENE_MUSIC[doel] === 'uit', `${c.id}: de scène ${doel} zet de muziek uit (sfx/cutmuziek.js)`);
   } else if (soort !== '-') ok(false, `${c.id}: onbekende koppeling "${c.koppeling}"`);
 }
 
