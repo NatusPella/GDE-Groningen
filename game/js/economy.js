@@ -31,6 +31,20 @@ export function bustFineIn(wanted, money, vehicle) {
   return isBorrowedMissionCar(vehicle) ? 0 : bustFine(wanted, money);
 }
 
+// Neergaan met sterren (besluit coördinator 09-12, S1 #1475): dezelfde boete als opgepakt worden, anders was doodgaan de goedkope
+// uitweg uit een achtervolging. Zonder sterren is het ziekenhuis gratis; dood door een medespeler (PvP) loopt hier niet langs.
+export function deathFine(wanted, money, vehicle) {
+  return (wanted | 0) > 0 ? bustFineIn(wanted, money, vehicle) : 0;
+}
+
+// Overspuiten (S1, #1475): de lak kost een vast bedrag plus per ster; zo is wegkomen met vijf sterren geen koopje van €60 meer.
+// De garage en de spuiterij weigeren het zolang de politie je ziet (shops.js, garages.js).
+export const PAINT_PRICE = 60;
+export const PAINT_PER_STAR = 40;
+export function paintCost(wanted) {
+  return PAINT_PRICE + PAINT_PER_STAR * Math.max(0, Math.min(5, wanted | 0));
+}
+
 // #492: één plek voor een gewone betaling buiten de prijstabellen (de Beleidswinkel): het saldo gaat
 // er alleen af als het kan. Zo blijft economy.js de eigenaar van world.money.
 export function betaal(world, bedrag) {
@@ -47,7 +61,8 @@ export function ontvang(world, bedrag) {
   return b;
 }
 
-export const SPEED_FINE = [10, 25];
+// S1 (#1475): de flitspaal is even zwaar als een agent die je te hard ziet rijden (offences.js OFFENCE_FINE.teHard).
+export const SPEED_FINE = [45, 45];
 export const SIDEJOB_ACCIDENT_FINE = 10;
 
 // Side jobs: base pay times this, plus LEVEL_BONUS per level above 1.
@@ -57,7 +72,44 @@ export const SIDEJOB_LEVEL_BONUS = 0.15;
 // Post-game: challenge prize per medal, and the snackwagen shift bonus on top of the takings.
 // #675: de revanche-uitdagingen betalen in verhouding tot de missies en Veroverd: goud is nu €1.500.
 export const PG_PRIZE = [0, 500, 1000, 1500];
-export const FJORD_SHIFT_BONUS = [0, 120, 250, 450];
+// #1469: een revanche betaalt elke medailletrede één keer (zoals de driftzones): een herhaling op dezelfde of een lagere trede, en
+// verliezen van Jelle, betalen niets. `paid` is de hoogste trede die deze save al kreeg.
+export function revanchePrize(medal, paid, won) {
+  if (!won) return 0;
+  const m = Math.max(0, Math.min(3, medal | 0)), p = Math.max(0, Math.min(3, paid | 0));
+  return m > p ? PG_PRIZE[m] - PG_PRIZE[p] : 0;
+}
+// De dienstbonus van de Fjord: één keer per speldag per plek (pg_foodtruck.js, finance.js quotumNeem); de andere diensten
+// betalen alleen de omzet. Bedragen zo dat een rondje langs de plekken per speldag binnen het plafond van actief werk blijft.
+export const FJORD_SHIFT_BONUS = [0, 40, 70, 100];
+export const FJORD_BONUS_PER_DAY = 1;
+
+// Carbid (S1): de eerste gouden beurt van een speldag betaalt de volle prijs, elke andere beurt met een medaille een kleine premie.
+export const CARBID_PRIZE = [0, 20, 45, 90];
+export const CARBID_REPEAT = 15;
+export function carbidPrize(medal, firstGoldToday) {
+  const m = Math.max(0, Math.min(3, medal | 0));
+  if (!m) return 0;
+  return m === 3 && firstGoldToday ? CARBID_PRIZE[3] : Math.min(CARBID_PRIZE[m], CARBID_REPEAT);
+}
+
+// De geldwagen (S1, #1296): de buit groeit met de sterren die je dan hebt, hoogstens drie zakken per speldag per speler.
+export const CASHVAN_BASE = 150;
+export const CASHVAN_PER_STAR = 100;
+export const CASHVAN_PER_DAY = 3;
+export const cashVanLoot = (wanted) => CASHVAN_BASE + CASHVAN_PER_STAR * Math.max(0, Math.min(5, wanted | 0));
+
+// De pandjeszaak koopt hoogstens zoveel gejatte voertuigen per speldag (S1), tegen deze prijs per model (bij volle staat; shops.js).
+// Met de sportwagen op 350 blijven drie per speldag (24 minuten) onder het plafond van €3.000 per uur (economie_bronnen_test.mjs).
+export const PAWN_PER_DAY = 3;
+export const PAWN_RESALE = { bike: 15, scooter: 60, hatch: 150, sedan: 200, wagon: 180, van: 220, sport: 350, escort: 0, police: 400 };
+export const PAWN_BEST = Math.max(...Object.entries(PAWN_RESALE).filter(([k]) => k !== 'police').map(([, v]) => v));
+
+// De Hogelandrit (S1): alleen een medaille betaalt; een rit zonder medaille levert alleen de rit op.
+export const HOGELAND_PRIZE = [0, 100, 150, 200];
+
+// Beppe's tuinbankje geeft de wapens één keer per speldag; gezondheid en reparatie blijven er altijd.
+export const BEPPE_WEAPONS_PER_DAY = 1;
 
 // #675: geen gratis geldautomaat meer. De Fjord levert passief alleen iets op als de wagen openstaat,
 // en de dagomzet groeit met de upgrades (pg_foodtruck.js fjordDagomzet). De oude vaste dagomzet blijft
