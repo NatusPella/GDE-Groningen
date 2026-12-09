@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bijbanen rijden: de melkrit is weer te halen (de tank warmde zo snel op dat de rit vanaf niveau 2 niet te rijden was), en de warmteklok van de bezorger wordt met een lange reeks nooit krapper dan te halen op de fatbike. Een klap op de fiets kost alleen die ronde zijn foutloze stempel. De krantenwijk noemt de goede toets en het goede bereik; lijn 3 belooft geen deurknop meer die er niet is.
+- Samen spelen, streekbus: wie instapt voordat de bus van de eerste halte vertrekt doet mee (als hulpje met de deuren en de kaartjes, of als reiziger met loon per halte) en hoort zijn rol; ook de eindhalte wordt betaald. Stadsbus lijn 3 en de streekbus staan op "deels": meerijden en loon wel, een eigen taak alleen in de streekbus. Van wie: de dienst is van wie hem startte; een gast doet mee door in te stappen, wie wegvalt houdt wat hij kreeg.
+- Samen spelen, trein: na een dienst kan een gast weer instappen in de trein (dat bleef geweigerd), en de conducteur begint door van wagen te wisselen geen nieuwe ronde meer binnen de rusttijd. Samen bezorgen: een gast die alleen zijn eigen bezorgbaan doet krijgt weer één adres.
+
 - De app telt anoniem hoe vaak hij wordt gestart (één keer per start, alleen "desktop" of "android", geen versie, geen naam, geen opgeslagen IP-adres). Uit te zetten in Instellingen onder Privacy: "Anoniem tellen" (dezelfde schakelaar als de webtelling).
 
 ## [0.69.0] - 2026-12-01
