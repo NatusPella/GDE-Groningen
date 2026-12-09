@@ -3,7 +3,7 @@
 // shots, het einde) en de film zelf (SEQUENCE en LINES uit game/js/openingfilm.js). Elke controle geeft { naam, ok, detail }.
 //   - nieuw spel en film: Nieuw spel start, de film (cinematic 'intro' met shots) begint, en niet de oude opening als terugval;
 //   - alle shots in volgorde en elke gesproken regel als ondertitel (niet na overslaan);
-//   - geen zwart in de film buiten het bedoelde zwarte shot (make 'black'): de langste zwarte strook en het aandeel zwart;
+//   - geen zwart in de film buiten de kaartshots (type 'card': de zwarte openingskaart en de titelkaart, bewust op zwart): de langste zwarte strook en het aandeel zwart;
 //   - #1470: tussen het laadscherm en het eerste shot geen half geladen wereld en geen HUD of kaarten;
 //   - na de film speelbaar: geen cinematic, HUD terug, M00 af, geen pauze, een getal als plek, en lopen verplaatst de speler;
 //   - overslaan (als de run een Spatie gaf): de film stopt binnen een paar seconden;
@@ -42,7 +42,8 @@ export function oordeel(run, { sequence, lines, opties = {} } = {}) {
   const samples = (run && run.samples) || [];
   const shots = (run && run.shots) || [];
   const geskipt = !!(run && run.skip);
-  const make = new Map((sequence || []).map((s) => [s.id, s.make]));
+  // kaartshots (type 'card': de zwarte openingskaart, de titelkaart) staan bewust op zwart
+  const kaartShot = new Set((sequence || []).filter((s) => s.type === 'card' || s.make === 'black').map((s) => s.id));
 
   zet('nieuw spel start', samples.some((s) => s.started), samples.length ? '' : 'geen samples');
   const eersteShot = shots.length ? shots[0].t : null;
@@ -66,7 +67,7 @@ export function oordeel(run, { sequence, lines, opties = {} } = {}) {
 
   // zwart in de film, behalve het bedoelde zwarte shot
   const film = samples.filter((s) => s.cine === 'intro' && s.shot);
-  const zwartFilm = (s) => isZwart(s, o) && make.get(s.shot) !== 'black';
+  const zwartFilm = (s) => isZwart(s, o) && !kaartShot.has(s.shot);
   const zw = stroken(film, zwartFilm);
   const langst = zw.reduce((m, z) => (z.duur > m.duur ? z : m), { duur: 0 });
   const aandeel = film.length ? film.filter(zwartFilm).length / film.length : 0;

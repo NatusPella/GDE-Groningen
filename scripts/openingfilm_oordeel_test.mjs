@@ -101,6 +101,8 @@ ok(!naam(oordeel(lr, { sequence: seq, lines }), 'geen terugval').ok, 'een run zo
 const echt = verwachteRegels(SEQUENCE, LINES);
 const inShots = SEQUENCE.reduce((a, s) => a + (s.lines || []).length, 0);
 ok(echt.length === inShots && echt.length > 20, `elke shotregel van de echte film heeft een tekst (${echt.length})`);
-ok(SEQUENCE.filter((s) => s.make === 'black').length === 1, 'de echte film heeft precies één bedoeld zwart shot');
+ok(SEQUENCE.filter((s) => s.type === 'card').map((s) => s.id).join() === 'c1-zwart,c1-titel', 'de echte film heeft twee kaartshots op zwart (openingskaart en titel)');
+const titel = run(); titel.samples.forEach((s) => { if (s.shot === 'c') s.laag = '.im-black'; });
+ok(naam(oordeel(titel, { sequence: seq.map((q) => (q.id === 'c' ? { ...q, type: 'card' } : q)), lines }), 'geen zwart').ok, 'een kaartshot op zwart telt niet als zwart beeld');
 
 console.log(`openingfilm_oordeel_test: ok (${n} controles)`);

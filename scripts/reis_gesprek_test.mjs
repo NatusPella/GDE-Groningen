@@ -28,5 +28,8 @@ const b2 = {}; oud.reis.begin(stap, b2);
 ok(oud.reis.met(stap, b2) === true, 'zonder talking-haak: meteen af zoals voorheen');
 ok(/talking: talkActive/.test(readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8')), 'story.js geeft talkActive van storytalk.js door');
 const doel = DB_DOEL["h1x-flat"];
+// de doelbalk zet 'Ga naar:' voor een doel zonder eigen werkwoord (goaltext.js); dit doel heeft er een, want je staat er al
+const { destinationTitle } = await import('../game/js/goaltext.js');
+ok(destinationTitle(doel) === doel, 'de doelbalk zet er geen Ga naar: voor');
 ok(doel.length <= 44 && /flat/.test(doel) && !/^Ga naar/.test(doel), `het doel van h1x-flat past bij wie er al staat: "${doel}"`);
 console.log(`reis_gesprek_test: ok (${n} controles)`);

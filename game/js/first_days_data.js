@@ -27,7 +27,7 @@ const WARFFUM = [53.39193, 6.56081];
 // en anker (oude volgorde voor saves van voor deze stappen).
 const ENTRIES = [
   // ---- H1 Verhuisdag
-  { id: 'h1x-flat', slot: 'h1Flat', ch: 1, area: 'stad', part: 'kop', titel: 'De flat is nog kaal', doel: 'De laatste dozen bij de flat in Paddepoel',
+  { id: 'h1x-flat', slot: 'h1Flat', ch: 1, area: 'stad', part: 'kop', titel: 'De flat is nog kaal', doel: 'Praat met Tessa bij de flat in Paddepoel',
     goal: reis('de flat in Paddepoel', FLAT_AT, 250, 'h1x-flat'), scene: true, lead: ['A', 'We staan met de laatste dozen voor ons portiek. De flat is nog kaal: ga mee naar boven, dan richten we hem in.'],
     plan: ['Loop terug naar de flat en richt hem samen in.', 'Een matras, drie dozen, de pot mosterd van Oma en het kaartje van de Kiezelweek: de flat begint kaal.', null, 'De flat is kaal; het kaartje van de Kiezelweek en de mosterd van Oma hangen of staan er al.'], anker: ['M00', 0.4] },
   { id: 'h1x-bakkie', slot: 'h1Bakkie', ch: 1, area: 'stad', part: 'kop', titel: 'De tweede ronde van het bakkie', doel: 'Ga naar Berend op de Vismarkt',
