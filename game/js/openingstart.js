@@ -101,3 +101,20 @@ export function openingReplayBlockers(s) {
   if (!s.dataReady) out.push('verhaaldata nog niet geladen');
   return out;
 }
+
+// #1470: het eerste beeld van een nieuw spel. Tussen het laadscherm en de film stond ~6 s de wereld (half geladen) met de HUD, de radio- en
+// de plaatskaart; de 15 s van 'opening-wacht' telden vanaf het begin van stap M00 in de spelklok, die al in het hoofdmenu loopt, dus bij de
+// spelstart was de wachttijd al op. Nu telt hij vanaf de spelstart, en zolang de opening wacht dekt een zwart vlak de wereld af (CSS bij
+// 'opening-wacht'). De film neemt het zwart over: het vlak blijft tot de film een halve seconde loopt (zijn eigen laag faalt 0,3 s in).
+// Een blokkade die lang kan duren (meespeler, wachtkamer, medespelers in je spel) geeft meteen beeld: dan speelt de opening nu niet.
+//   phase: 'wait' | 'play' | 'done', sinceStartS: seconden sinds de spelstart (null = nog niet gestart), sincePlayS: seconden sinds de
+//   opening startte (null = nog niet), filmOn: de film of een andere opening-cinematic loopt, blockers: openingBlockers()
+export const OPENING_WACHT_S = 15;
+const LANG = /meespeler|wachtkamer|medespelers/;
+export function openingCover({ phase, sinceStartS, sincePlayS = null, filmOn = false, blockers = [] }) {
+  if (sinceStartS == null) return phase === 'wait' || phase === 'play'; // nog achter het laadscherm: klaarzetten, zodat het eerste beeld al zwart is
+  if (sinceStartS >= OPENING_WACHT_S) return false;
+  if (phase === 'wait') return !blockers.some((b) => LANG.test(b));
+  if (phase === 'play') { if (sincePlayS != null && sincePlayS >= 5) return false; return !filmOn || sincePlayS == null || sincePlayS < 0.5; }
+  return false;
+}
