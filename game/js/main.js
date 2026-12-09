@@ -1298,6 +1298,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // vehiclesNear()-query bouwde hem opnieuw op (honderden keren per frame) en in de
     // menuroute bevroor de index op het laatste menuframe.
     beginVehicleFrame(world);
+    // de radiowielhint wordt in updateGameplay bijgewerkt; met de kaart of een menu open draait die niet en bleef de gele chip over de kaart staan (kw-eerste-uur 09-12)
+    if (world.paused) updateRadioHint(0, world);
     if (!world.paused) for (let r = 0; r < reps; r++) frameGuard.run('updateGameplay', updateGameplay, gameDt);
     else if (doorloop) { // samen spelen (#434): de wereld loopt door achter een menu; alleen jouw eigen invoer staat stil
       const m = input.mouse, bewaard = { down: m.down, rightDown: m.rightDown, middleDown: m.middleDown, dx: m.dx, dy: m.dy, wheel: m.wheel };
