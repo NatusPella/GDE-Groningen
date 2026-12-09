@@ -24,3 +24,9 @@ assert.ok(belowTopCards({ left: 100, right: 260, top: 40, bottom: 371 }, [doel],
 const src = fs.readFileSync(new URL('../game/js/prompts.js', import.meta.url), 'utf8');
 assert.ok(/belowTopCards\(\{ left: cr\.left \+ dx, right: cr\.right \+ dx, top: cr\.top, bottom: cr\.bottom \}, obstacleCache\.list, window\.innerHeight, 8 \* ui\)/.test(src), 'prompts.js klemt de chip onder de kaarten');
 console.log('promptplace_test ok');
+
+// staand op touch: het doel (zone B) eindigt voor de knoppen Meer en Pauze rechtsboven (gemeten in touch.js)
+const touch = fs.readFileSync(new URL('../game/js/touch.js', import.meta.url), 'utf8');
+assert.ok(/function markTopRight\(\)[\s\S]{0,300}querySelectorAll\('\.t-more, \.t-pause'\)[\s\S]{0,200}--t-tr-left/.test(touch), 'touch.js meet de linkerrand van de knoppen rechtsboven');
+assert.ok(/html\.touch-device\.touch-portrait #hud \.hud-zone-b \{ right: max\(var\(--hud-edge\), calc\(\(100vw - var\(--t-tr-left, 100vw\)\) \/ var\(--ui, 1\) \+ 8px\)\); \}/.test(touch), 'zone B houdt de hoek vrij');
+console.log('promptplace_test: zones ok');
