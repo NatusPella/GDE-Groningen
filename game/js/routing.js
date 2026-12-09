@@ -866,6 +866,19 @@ export function clearLead(map, pts, p) {
   return null;
 }
 
+// De melding als er over land geen route is (#1479, reizen-audit K1). Puur: { key, text }. key onthoudt voor welk doel en
+// vervoermiddel het al gezegd is (de route wordt bij afdwalen opnieuw berekend; dan niet nog eens), text is leeg als er niets te zeggen valt.
+// Vlak bij het doel is "geen route" geen nieuws: dan ben je er bijna.
+export const NO_ROUTE_NEAR_M = 30;
+export function noRouteNotice(saidKey, target, mode, noRoute, dist) {
+  if (!target || !noRoute) return { key: '', text: '' };
+  const key = `${Math.round(target.x)}:${Math.round(target.y)}:${mode}`;
+  if (key === saidKey || !(dist > NO_ROUTE_NEAR_M)) return { key, text: '' };
+  const hoe = mode === 'drive' ? 'over de weg' : mode === 'bike' ? 'met de fiets' : 'te voet';
+  return { key, text: `Geen route ${hoe} naar dit doel. Volg de richting van het kompas.` };
+}
+let noRouteSaid = '';
+
 function computeRoute(world, target, mode, start = hoofdspeler(world)) {
   const t0 = performance.now();
   const map = world.map;
@@ -905,6 +918,12 @@ function computeRoute(world, target, mode, start = hoofdspeler(world)) {
     const berth = mode === 'walk' || mode === 'bike' || mode === 'drive' ? berthFor(map, target.x, target.y) : null;
     pts = landRoute(world, berth ? { ...target, x: berth.x, y: berth.y } : target, mode, p);
     extra = { compromise: landCompromise, noRoute: pts.length < 2, ...(berth ? { berth: { x: berth.x, y: berth.y } } : null) };
+    // een doel op land zonder route (een eiland, een afgesloten erf) zei niets; nu een melding, één keer per doel (#1479, K1)
+    if (start === hoofdspeler(world)) {
+      const say = noRouteNotice(noRouteSaid, target, mode, extra.noRoute, Math.hypot(target.x - p.x, target.y - p.y));
+      noRouteSaid = say.key;
+      if (say.text && world.addMessage) world.addMessage(say.text, 5, { kind: 'gevaar', key: 'geen-route' });
+    }
     {
       const cl = clearLead(map, pts, p);
       if (cl) pts = cl;
