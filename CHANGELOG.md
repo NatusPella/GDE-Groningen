@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Tessa (of Tammo) rent niet meer door je heen als ze je inhaalt: vlak bij je loopt ze om je heen. Samen spelen: de metgezel is van de wereld van wie het spel opende; een gast ziet haar via de snapshot.
 - De pet van Tammo (en elke pet of muts) zit nu echt om het hoofd: geen lichte ruitjes meer door de achterkant en geen kale band onder de rand. Samen spelen: alleen beeld, iedereen bouwt hetzelfde model lokaal.
 - De stad leeft meer: voorbijgangers blijven onderweg even staan (telefoon, etalage, een praatje met wie naast ze loopt), een deel heeft een bestemming vlakbij zodat je ze ook ziet aankomen, overdag staan er groepjes te praten bij pleinen, het station, cafés en winkels, wie een tas heeft draagt hem nu echt, en de band van de schoudertas loopt in één lijn over de borst in plaats van als een trap. Samen spelen: de voetgangers zijn van de wereld van wie het spel opende; een gast ziet ze via de snapshot, wat ze met hun handen doen rekent hij zelf uit.
 - Missie- en activiteitenmuziek speelt nu op één niveau met 1 dB ruimte onder de top: de luide lussen (achtervolging, padel, flaneren) piekten eerder tot bijna 2 dB te hard. Samen spelen: lokaal geluid per speler.
