@@ -50,7 +50,7 @@ import { zachtePauze } from './coopgroep.js';
 import { samenWaarschuwing } from './coopstatus.js';
 import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
-import { getBoerderij } from './boerderijlive.js';
+import { getBoerderij, boerderijTodo } from './boerderijlive.js';
 import { revealOpen, WORLD } from './featurereveal.js';
 import { beginHierItems, beginHierCount } from './todobegin.js';
 import { onderdelenAlbum, getOnderdeelSpotsForRender } from './onderdelenlive.js'; // #837
@@ -672,7 +672,7 @@ export function getTodoItems(world) {
   worldRef = world;
   const p = hoofdspeler(world);
   const acts = activityMapIcons(world);
-  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...voetbalItems(acts)];
+  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...boerderijTodo(world), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
   // #985: een onbekende streek lekt niet via Te doen (de kaart verbergt hem ook, #825)
   const items = hideUnknownAreas([...basis, ...loopbaanItems(world, basis, acts)], isAreaHidden);
   const st = storyStepItem(world);

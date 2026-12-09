@@ -370,6 +370,12 @@ export function verkoopHofwinkel(w, gewas, kg) {
 export const zetThuis = (erfId) => bedrijfActie({ ok: PC.zetThuis(getBedrijf(), erfId) }).ok;
 export const zetActief = (id) => bedrijfActie({ ok: PC.zetActief(getBedrijf(), id) }).ok;
 
+// Te doen (todo.js) kent de akker (landbouwaudit 09-12): boerderijwereld.js zet hier de bron die de regels maakt (oogstklaar, schuur vol), met een kaartdoel.
+// Een register in plaats van een import, zodat todo.js niets van de wereld en three.js hoeft te laden.
+let todoBron = null;
+export function zetBoerderijTodoBron(fn) { todoBron = typeof fn === 'function' ? fn : null; }
+export function boerderijTodo(world) { try { return (todoBron && todoBron(world)) || []; } catch (e) { return []; } }
+
 // De oogst uit de werkschuur (waar het afleveren hem ophaalt) naar de opslag van je thuis (of van een ander erf van jou: de laadmachine), en terug.
 export function schuurNaarErf(erfId = null) {
   const b = getBoerderij();

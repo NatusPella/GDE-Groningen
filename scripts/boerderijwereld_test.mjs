@@ -3,6 +3,7 @@
 // Een nepwereld (vlak land, geen gebouwen) en een neptoetsenbord; schrijft nooit naar echte opslag.
 import assert from 'node:assert/strict';
 import './node3d.mjs';
+import FS from 'node:fs';
 const PC = await import('../game/js/percelen.js');
 const B = await import('../game/js/boerderij.js');
 const M = await import('../game/js/machines.js');
@@ -633,6 +634,22 @@ await t('een tweede afnemer in het Hogeland: je levert bij de dichtstbijzijnde, 
   assert.equal(WW.afnemersVan('fruit').length, 1, 'fruit houdt één veiling');
   const FS = Object.keys(WW.AFNEMER_HOGELAND).length;
   assert.equal(FS, 5);
+});
+
+await t('Te doen kent de akker: een rijp veld en een volle schuur, met een kaartdoel; een gast ziet ze niet (landbouwaudit 09-12)', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  WW.resetBoerderijWereld();
+  assert.deepEqual(Live.boerderijTodo(w), [], 'niets te doen: geen regels');
+  const b = Live.getBoerderij();
+  B.rondTaakAf(b, 'ploegen', 1); B.rondTaakAf(b, 'zaaien', 1, { gewas: 'aardappelen' }); B.tikUren(b, 200);
+  let r = Live.boerderijTodo(w);
+  assert.equal(r.length, 1); assert.match(r[0].title, /oogstklaar/); assert.ok(r[0].goal && Number.isFinite(r[0].goal.x), 'met een kaartdoel');
+  B.rondTaakAf(b, 'oogsten', 1);
+  r = Live.boerderijTodo(w);
+  assert.equal(r.length, 1); assert.match(r[0].title, /Lever je oogst af/); assert.equal(r[0].goal.name, B.GEWASSEN.aardappelen.afnemer);
+  assert.deepEqual(Live.boerderijTodo({ ...w, coopRole: 'client' }), [], 'niet bij een gast');
+  const src = FS.readFileSync(new URL('../game/js/todo.js', import.meta.url), 'utf8');
+  assert.ok(/\.\.\.boerderijTodo\(world\)/.test(src), 'todo.js neemt de regels op');
 });
 
 await t('het personage wisselt één keer als je gaat boeren en één keer als je wegloopt, niet bij elk in- en uitstappen (landbouwaudit 09-12)', async () => {

@@ -26,7 +26,7 @@ import * as M from './machines.js';
 import * as WT from './werktuigen.js';
 import * as W3 from './werktuigen3d.js';
 import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine } from './karakterbonus.js';
-import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading, erfNaarSchuur, schuurNaarErf } from './boerderijlive.js';
+import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading, erfNaarSchuur, schuurNaarErf, zetBoerderijTodoBron } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
 import { metGroepsbonus, groepsbonus } from './groepsbonus.js';
 import { reducedMotion } from './motion.js';
@@ -1352,6 +1352,30 @@ registreerVelden('boerderij', () => {
   return uit;
 });
 // de afnemers op de kaart (perceelmap.js): per afnemer één plek, de weg-plek zodra die bekend is en anders de verzonnen plek zelf
+// Te doen (todo.js via boerderijlive.boerderijTodo): een rijp veld en een volle schuur, elk met een kaartdoel. Een gast ziet ze niet: de akker is van de host.
+export function todoRegels(world) {
+  if (!world || world.coopRole === 'client') return [];
+  const b = getBoerderij(), uit = [];
+  for (const id of Object.keys(b.bedrijf.percelen || {})) {
+    const v = B.veldStand(b, id), d = PC.perceelDef(id);
+    if (!d || !v || v.fase !== 'gezaaid' || statusIdVan(v, b.uren) !== 'rijp') continue;
+    const pos = B.veldPositie(b, id) || (([x, y]) => ({ x, y }))(wgsToWorld(d.lat, d.lon));
+    const gewas = B.GEWASSEN[v.gewas] ? B.GEWASSEN[v.gewas].naam.toLowerCase() : 'het gewas';
+    uit.push({ key: 'bd-rijp:' + id, group: 'loopbanen', icon: 'landmark', title: `${d.naam} is oogstklaar`, status: '', medal: null, meta: `Oogst de ${gewas}`, record: '', x: pos.x, y: pos.y,
+      goal: { kind: 'place', id: 'bd-veld:' + id, name: d.naam, sub: 'Oogstklaar', x: pos.x, y: pos.y },
+      detail: { kicker: 'Boerderij', text: 'Pak de maaidorser of de rooier op je erf en oogst het veld. De oogst komt in de schuur.', rows: [['Gewas', gewas]] } });
+  }
+  if (b.schuur.kg > 0 && B.GEWASSEN[b.schuur.gewas]) {
+    const p = hoofdspeler(world), erfPos = S.erven.get(b.bedrijf.thuis);
+    const a = afnemerPlek(world, b.schuur.gewas, erfPos ? erfPos.x : p && p.x, erfPos ? erfPos.y : p && p.y);
+    if (a) uit.push({ key: 'bd-schuur', group: 'loopbanen', icon: 'landmark', title: `Lever je oogst af: ${b.schuur.kg} kg`, status: '', medal: null, meta: a.naam, record: '', x: a.x, y: a.y,
+      goal: { kind: 'place', id: 'bd-afnemer', name: a.naam, sub: 'Afnemer', x: a.x, y: a.y },
+      detail: { kicker: 'Boerderij', text: 'Laad de aanhanger bij je erf en lever bij de afnemer, of laat de loonwerker afleveren (Land en bedrijf).', rows: [['In de schuur', `${b.schuur.kg} kg ${B.GEWASSEN[b.schuur.gewas].naam.toLowerCase()}`]] } });
+  }
+  return uit;
+}
+zetBoerderijTodoBron(todoRegels);
+
 zetAfnemerPlekken(() => {
   const uit = [], gezien = new Set();
   for (const gewas of Object.keys(AFNEMER_PLEK)) {
