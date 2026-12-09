@@ -29,8 +29,10 @@ import { renderVeroverdPanel } from './veroverdpanel.js';
 import { renderSpelersPanel } from './coopspelersui.js';
 import { renderCheatsPanel, cheatsClick, resetCheatsPanel, cheatsFocus } from './cheatsui.js';
 import { cheatsOpen, anyCheatOn } from './cheats.js';
-import { skipCurrent, getStoryView, getSkipPlan } from './story.js';
-import { partName } from './storyarc.js';
+import { skipCurrent, getStoryView, getSkipPlan, getStorySteps } from './story.js';
+import { partName, STEPS as STORY_STEPS, PARTS as STORY_PARTS, WHY as STORY_WHY } from './storyarc.js';
+import { DOSSIERS } from './characterdossiers.js';
+import { dagboekHtml, DAGBOEK_CSS } from './verhaaldagboek.js';
 import { saveGame, hasSave, loadLatestSave, startNewSlot, coopSessieLoopt, GAST_BEWAARD_TEKST, getSaveSummary, getPlaySeconds, loadSlot, currentSlot, saveGameEchtBewaard, preventCloseSave, saveFailReason } from './savegame.js';
 import { openSaveSlots, isSaveSlotsOpen } from './saveslotsui.js';
 import { stopCoopNet, genoegSpelers } from './coopnet.js';
@@ -422,7 +424,7 @@ const RAIL_GROUPS = [
 // (de tegels Bezigheden), de toetsen en knoppen bij Instellingen > Besturing. De rail markeert de ouder; Terug gaat naar de ouder.
 const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan', controls: 'settings' };
 const SUBTABS = {
-  verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages']],
+  verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages'], ['dagboek', 'Dagboek']],
   // #890/#897: Spel gaat over je spel zelf (overzicht, samen spelen, opslaan en stoppen).
   // Hoe het spel speelt (verkeer, rijden, de kaart), hoe je kijkt en hoe de uitleg in beeld staat,
   // zijn instellingen: die staan onder Instellingen (#979: Camera en Hints horen daar, niet als
@@ -1104,7 +1106,7 @@ export function initPauseMenu(w) {
             <div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div></section>
           <section data-panel="garage" class="pm-panel pm-col" hidden><div class="pm-inner pm-garage"></div></section>
           <section data-panel="verhaal" class="pm-panel pm-col pm-tabbed" hidden><div class="pm-inner pm-verhaal">${subtabsHtml('verhaal', 'Verhaal')}
-            <div class="m-main pm-vbody"><div data-of="verhaal" data-sub="opdrachten" data-keep class="pm-vsub pm-vopd"><div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div><div data-of="verhaal" data-sub="personages" class="pm-vsub" hidden></div></div>
+            <div class="m-main pm-vbody"><div data-of="verhaal" data-sub="opdrachten" data-keep class="pm-vsub pm-vopd"><div class="m-main"><div class="m-list td-list"></div><aside class="m-pane td-detail" aria-label="Details"></aside></div></div><div data-of="verhaal" data-sub="personages" class="pm-vsub" hidden></div><div data-of="verhaal" data-sub="dagboek" class="pm-vsub pm-vdagboek" hidden></div></div>
           </div></section>
           <section data-panel="prestaties" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach"></div></section>
           <section data-panel="loopbaan" class="pm-panel pm-col" hidden><div class="pm-inner pm-ach pm-loopbaan"></div></section>
@@ -2943,14 +2945,20 @@ function afterSpelSub() {
 function renderVerhaalPanel() {
   const panel = root.querySelector('[data-panel="verhaal"]');
   try {
-    const view = pref.sub.verhaal === 'personages' ? 'personages' : 'opdrachten'; // een oude keuze (veroverd, aanwijzingen) opent Opdrachten
-    if (view === 'opdrachten') {
+    const view = pref.sub.verhaal === 'personages' || pref.sub.verhaal === 'dagboek' ? pref.sub.verhaal : 'opdrachten'; // een oude keuze (veroverd, aanwijzingen) opent Opdrachten
+    if (view === 'dagboek') {
+      // S7 (#1479): recap en dagboek uit storyrecap.js, spoilervrij en per speler (docs/STORYRECAP.md)
+      disposeVerhaalViewer();
+      for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) if (sub.dataset.sub !== 'dagboek') sub.innerHTML = '';
+      if (!document.getElementById('pm-dagboek-css')) { const st = document.createElement('style'); st.id = 'pm-dagboek-css'; st.textContent = DAGBOEK_CSS; document.head.appendChild(st); }
+      panel.querySelector('[data-sub="dagboek"]').innerHTML = dagboekHtml({ steps: STORY_STEPS, stand: getStorySteps(), dossiers: DOSSIERS, parts: STORY_PARTS, why: STORY_WHY });
+    } else if (view === 'opdrachten') {
       // de lijst met opdrachten is van Te doen (todoui.js); het 3D-model van Personages gaat weg
       disposeVerhaalViewer();
       for (const sub of panel.querySelectorAll('[data-of="verhaal"][data-sub]:not([data-keep])')) sub.innerHTML = '';
       renderTodoStory(panel.querySelector('[data-sub="opdrachten"]'), world);
     } else renderVerhaal(panel, view, world);
-    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : verhaalSummary());
+    if (tab === 'verhaal') sheetNote(view === 'opdrachten' ? todoSummary(world).sub : view === 'dagboek' ? 'Wat er tot nu toe gebeurde, in hun eigen woorden' : verhaalSummary());
   } catch (err) { console.error('verhaal', err); }
   syncNavBadges();
 }
