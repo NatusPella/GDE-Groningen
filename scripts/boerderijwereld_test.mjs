@@ -392,5 +392,15 @@ await t('laden kan bij elk eigen erf: met de hoeve ook bij Warffum, al blijft th
   stapUit(v);
 });
 
+await t('na het werk zegt het veld wat de volgende stap is, geen kale weigering; de koppelhint van de aanhanger eindigt met één punt', () => {
+  Live.zetBoerderijVoorTest(null, nepOpslag());
+  const b = Live.getBoerderij();
+  B.rondTaakAf(b, 'ploegen', 1, { vrij: true });
+  assert.equal(WW.nietNuTekst(b, 'ploegen'), 'Ploegen kan hier nu niet. Volgende stap: zaaien, met de zaaimachine.');
+  B.rondTaakAf(b, 'zaaien', 1, { vrij: true }); B.rondTaakAf(b, 'bemesten', 1, { vrij: true }); B.rondTaakAf(b, 'spuiten', 1, { vrij: true });
+  assert.match(WW.nietNuTekst(b, 'zaaien'), /groeit/);
+  assert.ok(!msgs.some((m) => /\.\.$/.test(m)), 'geen dubbele punt: ' + msgs.filter((m) => /\.\.$/.test(m)).join(' | '));
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);
