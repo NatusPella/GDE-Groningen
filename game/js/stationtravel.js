@@ -26,6 +26,9 @@ import { loopbaanTel, loopbaanPrijs } from './loopbaanlive.js';
 import { kmPunten } from './loopbaan.js';
 import { stationOpties, stationRegel } from './ovmissie.js';
 import { perronMateriaal, perronTegelUV, RAND_M, RAND_KLEUR } from './stationperronmateriaal.js';
+import { start3dRit } from './reisrit3d.js'; // #926: het kaartje is een echte rit
+import { ritPlan } from './meerijden.js';
+import { ticketRitOptie } from './stationticketrit.js';
 
 // Fast travel by train between the on-map stations (map.stations): a ticket
 // machine at each, a small menu, a short skippable ride cinematic.
@@ -697,7 +700,7 @@ function menuFor(w, here) {
           buy() {
             if (w.money < info.price) return null;
             closeShopMenu();
-            startTrip(w, here, dest, legs, info, board);
+            if (!startTrip3d(w, here, dest, legs, info)) startTrip(w, here, dest, legs, info, board); // #926: de echte rit; lukt die niet, dan de korte film
             return 'Instappen, deuren sluiten';
           },
         });
@@ -765,6 +768,37 @@ function setFocus(w, x, y) {
   w.player.y = y;
   const c = w.companion;
   if (c && !c.inVehicle) { c.x = x; c.y = y; }
+}
+
+// Kwaliteitsronde 0.70 (S11b, #926, #1478): het kaartje is een echte 3D-rit over het spoor (reisrit3d.js), net als "Reis erheen" op de
+// kaart. De aankomst blijft die van de automaat (arrive: perron, tellers, prestaties, klok). Lukt de echte rit niet (geen spoor in
+// de tegels, een fout), dan geeft dit false of valt het terug op de korte film, nooit een zwart scherm.
+function startTrip3d(w, from, to, legs, info) {
+  const optie = ticketRitOptie(legs, info);
+  if (!optie) return false;
+  let echt = null;
+  try { echt = start3dRit(w, optie, ritPlan(optie), { x: to.x, y: to.y, name: to.name }); } catch (e) { console.warn('stationtravel: echte rit', e); echt = null; }
+  if (!echt) return false;
+  noteMoney('Reizen');
+  w.money -= info.price;
+  if (storyOutfit()) setStoryOutfit(null); // na de kraak (H6) reizen ze in het zwart: op het treintoilet kleden ze zich om
+  returnStolenTrains();
+  const trains = [...new Set(legs.map((l) => l.train))];
+  trip = { saved: trains.map(saveTrain), from, to, legs, info, phase: 'rit' };
+  const laadTeller = w.loadCount || 0;
+  const terug = () => {
+    // de echte rit viel weg: het geld terug en de korte film, zodat de reis toch aankomt
+    if (!trip) return;
+    for (const s of trip.saved) restoreTrain(s);
+    trip = null;
+    w.money += info.price;
+    startTrip(w, from, to, legs, info, '');
+  };
+  Promise.resolve(echt).then((res) => {
+    if ((w.loadCount || 0) !== laadTeller) { trip = null; return; } // een save geladen tijdens de rit: de geladen wereld blijft staan
+    if (res && res.terugval) terug(); else arrive(w);
+  }, (e) => { console.warn('stationtravel: echte rit mislukt', e); if ((w.loadCount || 0) === laadTeller) terug(); else trip = null; });
+  return true;
 }
 
 function startTrip(w, from, to, legs, info, board) {
