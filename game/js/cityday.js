@@ -1,7 +1,8 @@
 // De lijm tussen de gewone dagen (dayroutine.js), de stadsreacties (citystate.js) en het spel (#1370, #1371):
 // - bij een dagwissel voert de stad door wat de speler eerder aangekondigd kreeg;
 // - elke paar seconden kijkt hij of er iets aan te kondigen valt (na een stap of loopbaanrang) en of er een dagdeel past
-//   (ochtend, buurt, verzoek, avond) of 's avonds een flashback; regels verschijnen één voor één als kaartje;
+//   (ochtend, buurt, verzoek, avond) of 's avonds een flashback; alle regels staan samen op één kaart (kwaliteitsronde 0.70, S6: een
+//   flashback was vijf of zes losse toasts na elkaar), en die kaart komt pas als de speler rustig is en niet rijdt;
 // - de wereld leest de dressing en de NPC-zinnen uit world.stadDressing en world.stadZinnen (alleen data, geen geometrie).
 // Samen spelen: alles is per speler en lokaal. Een gast draait dit niet: hij ziet de dressing van de wereld van wie het
 // spel opende en krijgt zijn eigen aankondigingen pas in zijn eigen spel (zie docs/GEWONE-DAGEN-29-11.md).
@@ -11,12 +12,15 @@ import { getProfiel } from './loopbaanlive.js';
 import { niveauVoorVak, VAK_IDS } from './loopbaan.js';
 import { notifyPhone } from './phonefeed.js';
 import { playerBusy } from './busy.js';
+import { showCard } from './hudcards.js';
+import { hoofdspeler } from './players.js';
+import { escapeHtml as esc } from './htmlescape.js';
 import { runStadCheck, getStadSave, zichtbareDressing, stadZinnen } from './citystate.js';
 import { runDagdeel, runFlashback, dagdeelBijUur } from './dayroutine.js';
 import { devWarn } from './devwarn.js';
 
 const POLL_S = 5;          // hoe vaak (echte seconden) hij kijkt
-const REGEL_S = 3.2;       // hoe lang een regel blijft staan voor de volgende komt
+const REGEL_S = 3.2;       // leestijd per regel op de kaart
 const FLASHBACK_UUR = 20;  // een flashback komt 's avonds, niet midden in een rit
 
 const isGast = (w) => w.coopRole === 'client';
@@ -46,10 +50,16 @@ function stadCheck(w, moment) {
   if (r.zichtbaar.length) ververs(w);
 }
 
-function zetRegels(w, titel, regels) {
-  const cd = w.cityDay;
-  let t = 0;
-  for (const [wie, tekst] of regels) { cd.queue.push({ at: t, text: `${wie}: ${tekst}`, kicker: titel }); t += REGEL_S; }
+// Eén kaart met alle regels van een dagdeel of flashback (kicker: de soort, titel: waar het over gaat).
+function zetRegels(w, kicker, titel, regels, slot = '') {
+  w.cityDay.queue.push({ kicker, titel, regels: regels.map(([wie, tekst]) => [wie, tekst]), slot });
+}
+// rustig genoeg voor een verhaalkaart: niet bezig (missie, bijbaan, film, menu) en niet aan het rijden
+const rustigNu = (w) => { const p = hoofdspeler(w); return !playerBusy(w).busy && !(p && p.inVehicle); };
+function toonKaart(w, q) {
+  const tekst = q.regels.map(([wie, t]) => `${wie}: ${t}`).concat(q.slot ? [q.slot] : []);
+  const html = q.regels.map(([wie, t]) => `<div style="margin:2px 0"><b>${esc(wie)}</b> ${esc(t)}</div>`).join('') + (q.slot ? `<div style="margin:4px 0 0">${esc(q.slot)}</div>` : '');
+  showCard(w, { kind: 'tip', kicker: q.kicker, title: q.titel, body: tekst.join(' '), bodyHtml: html, duration: Math.max(6, tekst.length * REGEL_S), key: 'cityday-' + q.kicker + '-' + q.titel, important: true, voice: false, category: 'informational' });
 }
 export function initCityDay(w) {
   w.cityDay = { dag: 0, delen: [], flashDag: 0, queue: [], t: 0, poll: POLL_S };
@@ -61,9 +71,7 @@ export function updateCityDay(dt, w) {
   const cd = w.cityDay;
   if (!cd || isGast(w)) return;
   if (cd.queue.length) {
-    cd.t += dt;
-    while (cd.queue.length && cd.queue[0].at <= cd.t) { const q = cd.queue.shift(); w.addMessage(q.text, REGEL_S, { kind: 'tip', kicker: q.kicker, category: 'informational' }); }
-    if (!cd.queue.length) cd.t = 0;
+    if (rustigNu(w)) toonKaart(w, cd.queue.shift());
     return;
   }
   cd.poll -= dt;
@@ -77,14 +85,14 @@ export function updateCityDay(dt, w) {
     if (!ctx.rustig || !ctx.stapId) return;
     if (ctx.uur >= FLASHBACK_UUR && cd.flashDag !== ctx.dag) {
       const fb = runFlashback(ctx);
-      if (fb) { cd.flashDag = ctx.dag; zetRegels(w, `Herinnering: ${fb.titel}`, fb.regels); return; }
+      if (fb) { cd.flashDag = ctx.dag; zetRegels(w, 'Herinnering', fb.titel, fb.regels); return; }
     }
     const deel = dagdeelBijUur(ctx.uur, cd.delen);
     if (!deel) return;
     cd.delen.push(deel);
     const f = runDagdeel(deel, ctx);
     if (!f) return;
-    zetRegels(w, deel === 'verzoek' ? 'Een verzoekje' : 'Gewone dag', f.regels);
-    if (f.verzoek) cd.queue.push({ at: f.regels.length * REGEL_S, text: `Verzoekje bij ${f.verzoek.plek}: ongeveer ${f.verzoek.geld} euro als je het doet.`, kicker: 'Een verzoekje' });
+    zetRegels(w, deel === 'verzoek' ? 'Een verzoekje' : 'Gewone dag', f.verzoek ? `Bij ${f.verzoek.plek}` : '', f.regels,
+      f.verzoek ? `Verzoekje bij ${f.verzoek.plek}: ongeveer ${f.verzoek.geld} euro als je het doet.` : '');
   } catch (e) { devWarn('cityday.update', e); }
 }
