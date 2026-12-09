@@ -80,6 +80,10 @@ t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de w
   const bestanden = [...bron.matchAll(/^import \{ [A-Z_]+ \} from '\.\/([a-z]+)\.js';/gm)].map((m) => m[1]).filter((f) => !['shopui', 'cinematics', 'scene3d', 'hudcards', 'minigamekit', 'busy'].includes(f));
   const ids = [];
   for (const f of bestanden) { const m = lees(f + '.js').match(/^ {2}id: '([a-z]+)',/m); if (m) ids.push(m[1]); }
+  // de diensten staan in activities.js zelf (dienstActiviteit): vluchtdienst en vaardienst (#1460: de vaardienst ontbrak)
+  const diensten = [...bron.matchAll(/dienstActiviteit\(\{\s*id: '([a-z]+)'/g)].map((m) => m[1]);
+  assert.ok(diensten.length >= 2, 'de diensten zijn gevonden: ' + diensten.join());
+  ids.push(...diensten);
   assert.ok(ids.length >= 18, 'de activiteiten zijn gevonden: ' + ids.join());
   for (const id of ids) assert.ok(S.samenStatus('activiteit', id), 'activiteit zonder status: ' + id);
   for (const id of GAST_ACTIVITEITEN) assert.equal(S.samenStatus('activiteit', id), 'werkt', id);
