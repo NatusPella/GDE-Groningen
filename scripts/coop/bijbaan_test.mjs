@@ -25,6 +25,26 @@ const nepOpslag = () => { const m = new Map(); return { getItem: (k) => (m.has(k
 LL.zetProfielVoorTest(null, nepOpslag()); // nooit naar de echte opslag
 
 // een sessie: host en `gasten` gasten, elk met eigen wereld en eigen link
+
+// Een passagiersrol (taxi) betaalt alleen wie aan het eind van de rit in het voertuig zit (S13): de nep-loper laat wie J zei even
+// instappen bij het afrekenen; OP_STOEP houdt een gast buiten (J gezegd, niet ingestapt).
+const OP_STOEP = new Set();
+function metInstappen(w, owner, v, f) {
+  const st = B.staatVan(w.coopNet, owner), regel = st && B.BIJBAAN_REGELS[st.id];
+  if (!regel || regel.rol !== 'passagier') return f();
+  const terug = [];
+  const zet = (s) => {
+    if (OP_STOEP.has(s)) return;
+    if (s === 0) { terug.push(() => { w.player.inVehicle = null; }); w.player.inVehicle = v; return; }
+    const fig = w.coopFigures && w.coopFigures[s]; if (!fig) return;
+    const oud = fig.inVeh; terug.push(() => { fig.inVeh = oud; }); fig.inVeh = v;
+  };
+  zet(owner | 0);
+  for (const [s, k] of Object.entries(st.keuze || {})) if (k === 'ja' && +s !== (owner | 0)) zet(+s);
+  try { return f(); } finally { for (const t of terug) t(); }
+}
+const TAXI_V = { id: 'taxi-test', x: 0, y: 0, angle: 0, speed: 0 };
+
 function sessie(gasten = 1) {
   const hw = mkWorld(), gs = [];
   N.startHost(hw, INFO, { seed: 5, max: 6 });
@@ -72,7 +92,7 @@ function nepBanen(w, { spot = null } = {}) {
     complete(base = 60, xp = 10, slots = null) { // = completeRound in sidejobs.js (slots = res.coopSlots: wie aan boord zat, S4b)
       const vak = vakVanBaan(ctx.id), total = base;
       if (!ctx.owner) w.money += total; // de eigenaar van de baan is de host: zijn loon; een gastenbaan betaalt via de beloning (#492)
-      const gedeeld = w.coopBijbaanBeloning ? w.coopBijbaanBeloning(ctx.id, base, vak, xp, ctx.round, ctx.owner, slots) : false;
+      const gedeeld = w.coopBijbaanBeloning ? metInstappen(w, ctx.owner, TAXI_V, () => w.coopBijbaanBeloning(ctx.id, base, vak, xp, ctx.round, ctx.owner, slots)) : false;
       if (!gedeeld && !ctx.owner && w.coopDeel) w.coopDeel(total, { vak, basis: base, xp });
       ctx.verdiend += total; ctx.streak++; ctx.round++; ctx.fase = ctx.id === 'vracht' ? 'klaar' : 'ophalen'; publish(); // vracht: tussen twee ronden valt er niets te laden
     },
@@ -295,6 +315,18 @@ t('geen late instap halverwege een ronde: wie aansluit kijkt mee en krijgt niets
   s.lopers.start('taxi'); s.step(1); assert.equal(B.bijbaanKaartModel(laat.gw).titel, 'Meedoen?', 'de volgende baan: gewoon uitgenodigd');
   druk(laat.gw, 'j'); s.step(1); s.lopers.complete(60, 10); s.step(1);
   assert.ok(laat.gw.money > 0); s.lopers.eind('ok'); s.step(1);
+});
+
+t('taxi (S13): wie J zei maar niet instapt krijgt geen loon; wie instapt wel', () => {
+  const s = opzet(2), [a, b] = s.gs.map((x) => x.gw);
+  s.lopers.start('taxi'); s.step(1); druk(a, 'j'); druk(b, 'j'); s.step(1);
+  OP_STOEP.add(2);
+  try { s.lopers.complete(60, 10); s.step(1); } finally { OP_STOEP.clear(); }
+  assert.ok(a.money > 0, 'de gast in de taxi krijgt het loon');
+  assert.equal(b.money, 0, 'J gezegd en op de stoep gebleven: geen loon');
+  assert.deepEqual(B.loonSlots({ player: { inVehicle: null }, coopFigures: {} }, 'taxi', 0), [], 'de chauffeur zit niet in een taxi: niemand');
+  assert.equal(B.loonSlots({ player: {}, coopFigures: {} }, 'bezorger', 0), null, 'een baan zonder passagiersrol: iedereen die meedoet');
+  s.lopers.eind('ok'); s.step(1);
 });
 
 // ------------------------------------------------------------------ wegvallen: niemand verliest iets

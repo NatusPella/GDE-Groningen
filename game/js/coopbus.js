@@ -8,6 +8,7 @@ import {
 } from './buscoop.js';
 import { toggleDeuren } from './busbestuur.js';
 import { loopbaanDeel } from './loopbaanlive.js';
+import { zeiJaBijbaan } from './coopbijbaan.js';
 
 export const BUSCOOP_TEKST = {
   geenRol: 'Je rijdt mee als reiziger: een dienst die al loopt heeft geen late instap.',
@@ -25,10 +26,13 @@ export const BUSCOOP_TEKST = {
 export function busCoopInstap(world, bus) {
   const bc = bus && bus.busBediend && bus.busBediend.coop;
   if (!bc) return [];
-  const nieuw = instapVoorVertrek(bc, aanBoord(world, bus));
+  const nieuw = instapVoorVertrek(bc, aanBoord(world, bus).filter((s) => magMee(world, s)));
   for (const s of nieuw) if (s > 0) meld(world, s, BUSCOOP_TEKST.mee(rolVan(bc, s)));
   return nieuw;
 }
+
+// Alleen wie J zei op Meedoen? doet mee (S13): een gast die N zei en toch instapt, rijdt mee als reiziger zonder loon per halte.
+const magMee = (world, slot) => slot === 0 || zeiJaBijbaan(world, slot, 0);
 
 const BREMS = 6; // m/s^2 waarmee de bus afremt als de chauffeur wegvalt
 
@@ -56,7 +60,7 @@ export function busCoopStart(world, bus, eerstInstappers = 0) {
   const bed = bus && bus.busBediend; if (!bed) return null;
   const n = world.coopNet;
   const bc = maakBusCoop(n && n.sessieId ? n.sessieId : 's');
-  const boord = aanBoord(world, bus);
+  const boord = aanBoord(world, bus).filter((s) => magMee(world, s));
   const hp = hoofdspeler(world);
   const chauffeur = hp && hp.inVehicle === bus ? 0 : (boord.find((s) => s !== 0) ?? 0);
   startDienst(bc, { chauffeur, aanboord: boord });
@@ -98,7 +102,7 @@ export function busCoopBetaal(world, bus, uitw, sat) {
   if (!bc || !bc.begonnen || bc.deelnemers.length < 2 || !world.coopDeel) return 0;
   const bedrag = haltebedrag({ board: uitw.board, alight: uitw.alight, sat, gevalideerd: bc.gevalideerd });
   if (!bedrag) return 0;
-  const boord = aanBoord(world, bus).filter((s) => doetMee(bc, s));
+  const boord = aanBoord(world, bus).filter((s) => doetMee(bc, s) && magMee(world, s));
   const slots = bc.deelnemers.filter((s) => s === 0 || boord.includes(s) || s === bc.chauffeur);
   if (slots.length < 2) return 0;
   world.money = (world.money || 0) + bedrag; // de gastheer krijgt eerst alles; coopDeel geeft elke meespelende gast hetzelfde bedrag
