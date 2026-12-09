@@ -517,7 +517,8 @@ function garageMenu(w, site) {
     if (!out.length) out.push({ title: 'Werkplaats', note: 'Rij met een voertuig naar binnen, dan kijkt Henk ernaar', items: [] });
     return out;
   };
-  return { name: site.name, type: 'tuning', tagline: site.kind === 'pomp' ? 'Tanken en een sponsje over de ruit' : 'Sleutelen en spuiten. Nait zeuren', color: GARAGE_COLOR, sections };
+  // Auto's hebben geen brandstof (alleen trekker, ballon en de vrachtritkosten): de pomp belooft dus geen tanken, maar Henk en zijn werkplaats.
+  return { name: site.name, type: 'tuning', tagline: site.kind === 'pomp' ? 'Een sponsje over de ruit en Henk aan de sleutel' : 'Sleutelen en spuiten. Nait zeuren', color: GARAGE_COLOR, sections };
 }
 
 export function tryGarageInteract(w) {
