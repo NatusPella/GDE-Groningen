@@ -4,7 +4,7 @@ Kwaliteitsronde 0.70 (issue #1460), fase 1: meten en bewijzen. Systeem: het hoof
 
 ## Hoe gemeten
 
-- **Echt spel (Electron):** eigen stage van deze worktree (`desktop/build.mjs` met de wereld van `ux-d-01-12`, 01-12), één slot, wegwerpprofiel, `--in-process-gpu`. De spelbot speelde alle 25 missies los via een sprong: `scripts/bot/run.mjs --mode=missions --only=M06,...,M30 --speed=2 --per-step=420` (uitvoer `.scr/bot/alles`, niet in git). Elke missie kreeg hooguit 420 s speltijd. De machine draaide op 100% CPU met minder dan 1 GB vrij geheugen (tien andere sessies tegelijk): beelden zijn daardoor soms van een wereld die nog laadt.
+- **Echt spel (Electron):** eigen stage van deze worktree (`desktop/build.mjs` met de wereld van `ux-d-01-12`, 01-12), één slot, wegwerpprofiel, `--in-process-gpu`. De spelbot speelde alle 25 missies los via een sprong, in twee runs: `scripts/bot/run.mjs --mode=missions --only=M06,...,M21 --speed=2 --per-step=420` en, na het vastlopen in de treincabine na M19 (zie onder), opnieuw `--only=M20,...,M30 --per-step=360` (uitvoer `.scr/bot/alles` en `.scr/bot/rest`, niet in git). Samen ruim drie uur wandtijd. De machine draaide op 100% CPU met minder dan 1 GB vrij geheugen (tien andere sessies tegelijk): beelden zijn daardoor soms van een wereld die nog laadt.
 - **Statisch, op de echte missiedefinities:** een dump van alle defs met `initMissions` op de echte stadskaart (`.scr/defsdump.mjs`) en de stappenlijst uit `storyarc_nieuw.js`. Daaruit komen de tellingen per stage-soort, checkpoints, vertakkingen en de pacing.
 - **Tests en audits (alle groen):** `softlock_net_test` 5158/5158, `softlock_coop_test` 19/19, `story_chain_test` 851/851, `missie_haalbaarheid_test` 33/33, `missie_haalbaarheid_audit` (9 missies met een klok, 0 afwijkingen), `storyflow_nieuw_test`, `akte1_doelen_test` 289/289, `akte2_doelen_test` 250/250, `akte3_test` 122/122, `coopmissie_test` 31/31, `coopmissie_motor_test` 19/19, `coopmeedoen_test` 10/10, `coopmissie_audit` (29 van 30 missies volledig samen, 1 bewust solo), `heli_missie_test` 99/99, `pigeonguide_test`.
 
@@ -12,12 +12,12 @@ Kwaliteitsronde 0.70 (issue #1460), fase 1: meten en bewijzen. Systeem: het hoof
 
 | Punt | Cijfer | Kern van het bewijs |
 |---|---|---|
-| (a) Beeld | 2 | Missiestart op een wereld die nog laadt (M13: vier containers ploppen op een grasveld, M14: kale groene vlakte bij Bierum), doel-HUD half achter de filmbalk (M12), oude meldingen van de vorige missie blijven staan met "en 211 meer", losse wielen zonder carrosserie en twee figuren in elkaar bij de start van M10, camera in het dak van het busje (M08). Zie de beelden. |
+| (a) Beeld | 2 | Missiestart op een wereld die nog laadt (M13: vier containers ploppen op een grasveld, M14: kale groene vlakte bij Bierum), doel-HUD half achter de filmbalk (M12), meldingen van missies eerder blijven staan met "en 211 meer" tot "en 613 meer" (M24, M26), het keuzepaneel van de jury ligt over het doelpaneel (M26), losse wielen zonder carrosserie en twee figuren in elkaar bij de start van M10, camera in het dak van het busje (M08). Zie de beelden. |
 | (b) Geluid | geen cijfer | Nog niet bekeken: de bot draait met `--stil`. Niet gehoord, dus niet beoordeeld. |
-| (c) Flow, softlock-vrij | 3 | Het vangnet is sterk in de pure tests en in de regels (overslaan na één mislukte poging, Opnieuw na falen, checkpoints, gedwongen afronding). Maar: de bot kwam in 420 s maar in een klein deel van de missies tot het einde (zie de tabel), en het vangnet grijpt ook in bij een speler die gewoon stilstaat (teleport na 4 minuten, zonder vraag). Missies zonder checkpoint met een klok (M13, M17) beginnen na falen weer vooraan. |
+| (c) Flow, softlock-vrij | 3 | Het vangnet is sterk in de pure tests en in de regels (overslaan na één mislukte poging, Opnieuw na falen, checkpoints, gedwongen afronding). De bot haalde 14 van de 25 missies binnen de tijd, 11 daarvan zonder enige cheat (zie de tabel); geen enkele missie bleef hangen zonder uitweg. Maar: M19 eindigt met de speler opgesloten in de treincabine (de rest van die run ging verloren), en het vangnet grijpt ook in bij een speler die gewoon stilstaat (teleport na 4 minuten, zonder vraag). Missies zonder checkpoint met een klok (M13, M17) beginnen na falen weer vooraan. |
 | (d) Samen spelen | 3 | `coopmissie_audit`: 29 van 30 missies volledig samen, geld per speler. Open volgens `docs/COOP-GAST.md`: start een gast een opdracht, dan verspringt de verhaalketen van de host naar die van de gast; meedoen geeft geld maar geen eigen verhaalvoortgang (vrienden spelen elke missie twee keer); de hostwissel neemt de tussenstand niet mee. Niet met twee echte instanties bekeken. |
 | (e) Prestaties en laden | 2 | Na elke sprong of verplaatsing stond de bot op een wereld zonder gebouwen of met ploppende missieprops (M06-begin, M13, M14). Deels een artefact van de sprong en van de overvolle machine, maar het is hetzelfde pad als snelreizen en de terugkeer na Opgepakt (#1354, #1016, #1444). Geen fps gemeten (machine niet stil). |
-| (f) Diepte en plezier tegen de referentie | 2 | 67% van alle stages in M06-M30 is lopen, rijden, wachten in een cirkel of een film (goto 49, hold 21, scene 29, board 10 van 162). Vier echte keuzes, zeven vertakte stages, één missie met twee aanpakken (M06). De heist-tikspellen van M06 zijn vervangen door "Houd E, het kan niet misgaan". M13 is na 20 s en 25 m klaar. De referentie (open-wereld-misdaadspellen met regie en meerdere oplossingen per missie) haalt dit niet. |
+| (f) Diepte en plezier tegen de referentie | 2 | 67% van alle stages in M06-M30 is lopen, rijden, wachten in een cirkel of een film (goto 49, hold 21, scene 29, board 10 van 162). Vier echte keuzes, zeven vertakte stages, één missie met twee aanpakken (M06). De heist-tikspellen van M06 zijn vervangen door "Houd E, het kan niet misgaan". M13 is na 20 s en 25 m klaar, M25 (€600) na 4 s spelen plus scènes, M24 na 24 s, M29 na 25 s. De referentie (open-wereld-misdaadspellen met regie en meerdere oplossingen per missie) haalt dit niet. |
 
 ## Top-10 problemen (op spelerimpact)
 
@@ -25,8 +25,8 @@ Kwaliteitsronde 0.70 (issue #1460), fase 1: meten en bewijzen. Systeem: het hoof
 2. **M13 Het containerlabyrint is geen labyrint.** Wat: de heist (beloning €900, klok 8:00) was zonder cheat af in 19,5 s spelen en 25 m lopen: een goto van 12 m, stilstaan in de kraankooi, een goto van 16 m, stilstaan. Het "labyrint" zijn vier containers op een grasveld, die pas in beeld ploppen nadat de missie begon. Waar: `missions_nieuw.js` (M13), `containerplan.js` (de verschuiving van het plan, #1035). Bewijs: `beeld/verhaal/m13-containerlabyrint.jpg`, `beeld/verhaal/m13-start-zonder-containers.jpg`, events (`step end M13 actief 19.5 dist 25 restMin 460`). Grootte M. Nieuw.
 3. **Pacing: de missies klonteren.** Wat: tussen M10 en M12 staan 59 verplichte stappen (27 reis, 17 dienst, 10 bijbaan), vóór M07 42 en vóór M09 33; daarna komen M11, M13, M15, M21, M24, M28 en M29 zonder één stap ertussen, en akte 4 en 5 hebben gemiddeld 2 stappen tussen twee missies. Een speler zit uren in loopbaanklussen zonder hoofdverhaal en daarna volgen de grote missies elkaar op zonder adem. Waar: `storyarc_nieuw.js` STEPS. Bewijs: `.scr/steps2.mjs` (tabel hieronder). Grootte L. Bestaand: #1359, #1357, #1360.
 4. **Het vangnet teleporteert een speler die alleen stilstaat.** Wat: buiten een missie is 240 s stilstand (niet verder dan 12 m) genoeg voor `bring`: de speler (en zijn auto) wordt bij het doel van de stap gezet, ook 30 km verder, zonder vraag; na nog 120 s komt overslaan. Pauze, menu, winkel en film tellen niet, maar AFK zonder pauze, kletsen met een vriend in Samen spelen, de omgeving bekijken of de fotomodus (die verliest zijn pauze na één frame, #1299 punt 7) wel. Waar: `game/js/story.js` `softlockTick`, `game/js/softlock.js` `decideAssist`. Bewijs: de code; niet live gezien. Grootte S (eerst vragen, of alleen een knop aanbieden). Bestaand: #1450 (comment).
-5. **Meldingen lopen door missies heen en stapelen op.** Wat: de toast van de vorige missie blijft staan in de volgende (M11-hint over het skûtsje in M12, de kraankooi van M13 in M14 met het label POLITIE), de teller zegt "en 211 meer" en "en 72 meer", en de tekst wordt afgekapt. Deels een artefact van de sprong (die veel vrijspelingen tegelijk afvuurt), maar een overslag of een terugkeer na Opgepakt geeft hetzelfde. Waar: `game/js/notifyqueue.js` (`moreLabel`, MAX_WAITING). Bewijs: `beeld/verhaal/m14-kale-vlakte-oude-melding.jpg`, `beeld/verhaal/m11-en-211-meer.jpg`. Grootte S. Nieuw.
-6. **HUD-doel onder de filmbalk.** Wat: bij de start van M12 staat het doel "Praat met Dijkstra in Lauwersoog" half achter de bovenste zwarte balk. Ook de doodskaart van M11 ligt over de strook "Verlies: geen" heen. Waar: HUD-lagen (letterbox tegen het doelpaneel). Bewijs: `beeld/verhaal/m12-doel-achter-filmbalk.jpg`, `beeld/verhaal/m11-doodskaart-overlap.jpg`. Grootte S. Verwant aan #1442.
+5. **Meldingen lopen door missies heen en stapelen op.** Wat: de toast van een eerdere missie blijft komen in een latere (M11-hint over het skûtsje in M12, de kraankooi van M13 in M14 met het label POLITIE, "Blijf op de wal staan" uit M20 nog bij de start van M24, "Het eerste kanon van karton is leeg" uit M20 tijdens de jurykeuze van de finale M26), de teller loopt op tot "en 613 meer", en de tekst wordt afgekapt. Deels een artefact van de sprong (die veel vrijspelingen tegelijk afvuurt), maar een overslag of een terugkeer na Opgepakt geeft hetzelfde. Waar: `game/js/notifyqueue.js` (`moreLabel`, MAX_WAITING). Bewijs: `beeld/verhaal/m24-oude-melding-en-613-meer.jpg`, `beeld/verhaal/m26-jurykeuze-met-oude-melding.jpg`, `beeld/verhaal/m14-kale-vlakte-oude-melding.jpg`, `beeld/verhaal/m11-en-211-meer.jpg`. Grootte S tot M. Nieuw.
+6. **HUD-doel onder de filmbalk.** Wat: bij de start van M12 staat het doel "Praat met Dijkstra in Lauwersoog" half achter de bovenste zwarte balk. In de finale (M26) ligt het keuzepaneel van de jury over het doelpaneel en de oude melding. Waar: HUD-lagen (letterbox en keuzepaneel tegen het doelpaneel). Bewijs: `beeld/verhaal/m12-doel-achter-filmbalk.jpg`, `beeld/verhaal/m26-jurykeuze-met-oude-melding.jpg`. Grootte S. Verwant aan #1442.
 7. **Weinig keuze en geen tweede oplossing.** Wat: in 25 missies 4 keuzes (M18, M21, M23, M26) en 7 stages die op een eerdere keuze reageren (M18, M22). Alleen M06 kent twee aanpakken (sluipen of vermomd). Geen missie laat je kiezen tussen rijden, sluipen of afleiden voor hetzelfde doel. Waar: alle missiedefs. Bewijs: telling `tak=` in de tabel. Grootte L (binnen de scope: per sleutelmissie één alternatieve route met bestaande stage-soorten). Nieuw als opdracht; past onder #955.
 8. **M06 De kraak heeft geen spanning meer in de handelingen.** Wat: stroomkast, slot en vitrine zijn "Houd E ingedrukt", met de ondertitel "Rustig, het kan niet misgaan"; alleen de bewakers blijven over. De beste heist van het spel voelt daardoor als drie keer wachten. Waar: `game/js/akte1_plan.js` (`kortPrompt`, `KORT_STANDAARD`). Bewijs: code en `beeld/verhaal/m06-binnen-museum.jpg`. Grootte M. Nieuw.
 9. **Missiestart op een wereld die nog niet geladen is.** Wat: na een sprong of verplaatsing begint de missie terwijl de tegels nog binnenkomen: M06-begin een lege vlakte met een zwevend gebouw, M13 een grasveld zonder containers, M14 een kale groene vlakte bij de dijk. Waar: laadpoort en tegels. Bewijs: `beeld/verhaal/m14-kale-vlakte-oude-melding.jpg`. Grootte L. Bestaand: #1354, #1016, #1444, #1052.
@@ -40,9 +40,11 @@ Kleiner, wel gezien:
 - M08: de camera zit in het dak van het oranje busje (half beeld oranje).
 - M19 Stoom: de rit eindigt (`stagerit.js`, `updateRit` geeft 'done' zonder `st.exit`) terwijl de speler nog in de cabine van de museumtrein zit. De bot bleef daarna 650 s op dezelfde plek staan met de prompt "Uitstappen / hendel, deuren, dienst rijden": de sprong naar M20 en M21 en de teleport van de bot verplaatsten hem niet, het doel van M20 lag 23 km verder. Een mens drukt E en het vangnet (`releaseAll` stopt `quitTrainDrive`) haalt hem er na een kwartier uit, dus geen harde softlock, maar een missie die eindigt met de speler opgesloten in een trein voelt kapot (`beeld/verhaal/m19-treincabine-na-de-rit.jpg`). Grootte S. Nieuw.
 - Een mislukte missie (Sikkom.) ligt als banner over het laadscherm van de volgende plek, met de ondertitel afgekapt (`beeld/verhaal/laadscherm-met-faalbanner.jpg`).
+- Korte missies zonder cheat: M25 Het bod viel tegen (12 m lopen, twee bakrondes, een scène; 4 s actief), M24 De vlag (24 s), M29 Terug (25 s), M27 Inpakken (39 s). Dat zijn eerder verhaalbeats met een knop dan missies.
+- M30 Het proefbeleg: de bot werd opgepakt (€60, "opnieuw te starten"); waarschijnlijk zijn rijgedrag, niet de missie.
 - Een loopbaantekst zei "skiën" (Buiten); dat klonk als winter. Gefixt (zie onder).
 
-## Per missie (spelbot, 420 s per missie, snelheid 2)
+## Per missie (spelbot, snelheid 2)
 
 <!--BOT-->
 | Missie | Uitkomst | Actief (s) | Afstand (m) | Mislukt | Cheats van de bot | Wat het spel meldde bij falen |
@@ -61,11 +63,20 @@ Kleiner, wel gezien:
 | M17 | tijd op | 217 | 1258 | 1 | geen | Open, dicht mislukt: de bruggen draaiden te laat open. Het mosterdschip was eerder |
 | M18 | klaar | 95 | 315 | 0 | geen | - |
 | M19 | klaar | 156 | 105 | 0 | teleport@rit, objective@rit | - |
-| M20 | tijd op | 82 | 0 | 0 | teleport@-, objective@- | - |
-| M21 | niet af (run gestopt) | - | - | 0 | geen | - |
+| M20 | tijd op | 260 | 611 | 0 | teleport@goto | - |
+| M21 | klaar | 59 | 489 | 0 | geen | - |
+| M22 | tijd op | 410 | 396 | 0 | geen | - |
+| M23 | tijd op | 407 | 384 | 0 | geen | - |
+| M24 | klaar | 24 | 236 | 0 | geen | - |
+| M25 | klaar | 4 | 37 | 0 | geen | - |
+| M26 | klaar | 141 | 635 | 0 | geen | - |
+| M27 | klaar | 39 | 166 | 0 | geen | - |
+| M28 | klaar | 83 | 541 | 0 | geen | - |
+| M29 | klaar | 25 | 51 | 0 | geen | - |
+| M30 | tijd op | 159 | 4485 | 1 | geen | OPGEPAKT |
 <!--/BOT-->
 
-Lezen: "tijd op" betekent dat de bot de missie niet binnen 420 s speltijd afmaakte; dat is meestal de bot (achtervolgen, races, stunts, de heli en de korte handelingen kan hij slecht). "klaar" zonder cheat is het sterkste bewijs dat het pad haalbaar en softlock-vrij is.
+Elke missie kreeg 420 s (M20-M30: 360 s) speltijd. Lezen: "tijd op" betekent dat de bot de missie niet binnen 420 s speltijd afmaakte; dat is meestal de bot (achtervolgen, races, stunts, de heli en de korte handelingen kan hij slecht). "klaar" zonder cheat is het sterkste bewijs dat het pad haalbaar en softlock-vrij is.
 
 ## Variatie per missie (uit de defs)
 
@@ -138,7 +149,8 @@ Passief = goto, hold, scene en board. Een goto kan een rit met een tijdslimiet z
 - De doorlopende reis tussen de missies (de sprong zet de bot op de startplek; de pacing hierboven komt uit de stappenlijst, niet uit speeltijd).
 - Fps en laadtijd (de machine was niet stil).
 - De gedwongen afronding van M00 en F6 in echte tijd, en de 174 stappen die alleen door het model gedekt zijn (#1450).
-- M24 (de duif, #1025) en M26 (de finale) in beeld voorbij de start, als de bot ze niet haalde.
+- M24 (de duif, #1025) en de cutscenes van M26: de bot slaat elke scène over; alleen de beelden bij start en keuze zijn bekeken.
+- M20 en M21 in de eerste run (verloren door de treincabine); in de tweede run wel gespeeld.
 
 ## Voorgestelde polish-volgorde
 
