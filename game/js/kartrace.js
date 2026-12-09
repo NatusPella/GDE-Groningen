@@ -7,7 +7,7 @@
 // you hold the handbrake (Space) into a bend, and a boost when a long enough
 // drift ends. Off the asphalt the grass slows you, the tyre wall bounces you
 // back. Three AI karts follow a racing line at a speed their skill allows,
-// with a small rubber band; the race is three laps with no ghosts.
+// with a small rubber band; the race is three laps (the ghost: ghostreplay.js).
 import { angDiff, clamp } from './minigamekit.js';
 
 // the centreline in the track's own frame (u along the home straight, v across)

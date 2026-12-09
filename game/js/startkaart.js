@@ -72,7 +72,7 @@ export const STARTKAART = {
     kern: '[W] duwen · {SPACE} ollie · [E] kickflip',
   },
   kartbaan: {
-    titel: 'Karten bij Kardinge', doel: 'Drie ronden tegen drie rijders',
+    titel: 'Karten in Ulrum', doel: 'Drie ronden tegen drie rijders',
     medailles: ['derde', 'tweede', 'eerste'], beloning: 'prijzengeld per plek en loopbaanpunten',
     kern: '[W] gas · [S] rem · {SPACE} handrem in de bocht',
   },

@@ -16,7 +16,7 @@ export const VARIANTEN = [
   {
     id: 'kart-tijdattack', base: 'kart-race', baseNaam: 'Karten', layer: 'kartbaan', playId: 'kartbaan', icon: 'act-kartbaan',
     naam: 'Kartbaan: tijdattack', record: 'kart-lap', eis: 'kart_goud', lager: true, fmt: 'time',
-    doel: 'Eén snelle ronde op Kardinge, zonder tegenstanders: het gaat om je beste ronde, niet om de race.',
+    doel: 'Eén snelle ronde op de kartbaan in Ulrum, zonder tegenstanders: het gaat om je beste ronde, niet om de race.',
     medailles: [[1, 'onder 0:38'], [2, 'onder 0:35'], [3, 'onder 0:32']], drempels: [38, 35, 32],
   },
   {

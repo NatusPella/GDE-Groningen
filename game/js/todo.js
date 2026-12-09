@@ -224,7 +224,7 @@ function minigameItems(world, acts = activityMapIcons(world)) {
     'Vijf penalty’s op de keeper van Grunn-achtig. Richt met {A}{D}{W}{S}, houd {SPATIE} en laat los bij het streepje. Naast, over of tegen de paal telt niet.', [[1, '2 doelpunten'], [2, '3 doelpunten'], [3, '5 doelpunten']]);
   mg('voetbal', 'mg:voetbal', 'voetbal', 'Voetbal Euroborg', 'Euroborg · 5 of 11 tegen 11 · gratis', 'voetbal', (v) => `Record ${Math.round(v) > 0 ? 'winst met ' + Math.round(v) + ' doelpunt' + (Math.round(v) === 1 ? '' : 'en') + ' verschil' : 'nog geen winst'}`, 'Minigame · Euroborg',
     'Vijf of elf tegen elf in de Euroborg, twee helften, ook als competitie met zes clubs. Kies formaat, vorming en speelstijl. Loop met {WASD}, speel over met {F} of {E}, schiet met {SPATIE} en zet druk met {CTRL}. Alleen of samen tegen de computer.', [[1, 'Winst'], [2, 'Winst met de nul'], [3, 'Winst met een hattrick']]);
-  mg('kartbaan', 'mg:kartbaan', 'kartbaan', 'Karten bij Kardinge', 'Kardinge · drie ronden · gratis', 'kart-race', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · Kardinge',
+  mg('kartbaan', 'mg:kartbaan', 'kartbaan', 'Karten in Ulrum', 'Ulrum · drie ronden · gratis', 'kart-race', (v) => `Record ${formatMissionTime(v)}`, 'Minigame · Ulrum',
     'Drie ronden tegen drie rijders. Gas, rem en handrem: een lange drift geeft een versnelling. Eerste is goud, tweede zilver, derde brons.', [[1, 'derde'], [2, 'tweede'], [3, 'eerste']]);
   // #673: de variant na de hoogste medaille, met een eigen record en een eigen doel
   for (const v of VARIANTEN) {
