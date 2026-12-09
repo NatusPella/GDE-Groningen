@@ -1750,6 +1750,7 @@ const PHASES = {
     const VELD_B = 'wierdeakker';
     if (CFG.role === 'host') {
       const p = w.player;
+      const hmsgs = []; const ham = w.addMessage; w.addMessage = function (t, ...r) { hmsgs.push(String(t).slice(0, 90)); return ham.call(this, t, ...r); };
       w.devInvuln = true; w.money = 500000;
       const kopen = ['trekker-klein', 'trekker-klein', 'ploeg-3', 'ploeg-3', 'aanhanger'].map((t) => Live.koopMachineCat(w, t, PC.START_ERF));
       const perceel = Live.koopPerceel(w, 'perceel', VELD_B);
@@ -1759,12 +1760,22 @@ const PHASES = {
       for (let i = 0; i < 120 && trekkers().length < 2; i++) await sleep(250);
       log('boeren-erf', { kopen: kopen.map((r) => r.ok || r.reden), perceel: perceel.ok || perceel.reden, trekkers: trekkers().length, t: sec() });
       shot('boeren-host-erf');
-      // de gast stapt zelf in een trekker (E): wacht daarop
+      // de gast komt zelf naar het erf: B (bij de groep) zet hem naast de host, zoals in het echte spel (een eigen reis van de host neemt
+      // niemand mee). Het laatste stukje lopen naar de trekker kort de test af door zijn figuur ernaast te zetten; instappen doet hij zelf met E.
+      const fig = () => (w.coopFigures || {})[1] || null, figAf = () => { const f = fig(); return f ? Math.round(Math.hypot(f.x - ex, f.y - ey)) : null; };
+      let gastBij = false;
+      for (let i = 0; i < 400 && !gastBij; i++) { gastBij = figAf() != null && figAf() < 120; if (!gastBij) await sleep(250); }
+      const doelG = trekkers().slice().sort((a, b) => b.x - a.x)[0] || null;
+      { const CX = await imp('coopextra'), S0 = WW._staat(); log('boeren-host-gast-bij-erf', { ok: gastBij, afstand: figAf(), werktuigen: [...S0.werktuigen.values()].map((q) => [q.type, Math.round(Math.hypot(q.x - ex, q.y - ey))]), extraWt: CX.verzamelWerktuigen([{ x: p.x, y: p.y }]).length, t: sec() }); }
       let tg = null;
-      for (let i = 0; i < 240 && !tg; i++) { tg = trekkers().find((v) => v.coopBestuurder > 0) || null; if (!tg) await sleep(250); }
+      for (let i = 0; i < 240 && !tg && gastBij; i++) {
+        const f = fig();
+        if (doelG && f && !f.inVeh && !f.inVehicle && Math.hypot(f.x - doelG.x, f.y - doelG.y) > 3.5) { f.x = doelG.x + 2.0; f.y = doelG.y + 0.8; f.vx = 0; f.vy = 0; f.verTijd = 0; f.vastTijd = 0; }
+        tg = trekkers().find((v) => v.coopBestuurder > 0) || null; if (!tg) await sleep(250);
+      }
       const th = trekkers().find((v) => v !== tg) || null;
       log('boeren-gast-in-trekker', { gast: !!tg, slot: tg ? tg.coopBestuurder : null, t: sec() });
-      if (!tg || !th) { log('boeren-fout', { reden: 'geen trekker voor de gast of de host' }); while (performance.now() < eind) await sleep(500); return; }
+      if (!tg || !th) { log('boeren-fout', { reden: gastBij ? 'de gast stapte niet in een trekker' : 'de gast kwam niet bij het erf' }); while (performance.now() < eind) await sleep(500); w.addMessage = ham; return; }
       p.x = th.x + 2.0; p.y = th.y + 0.8; await sleep(600);
       if (p.inVehicle !== th) p.enterVehicle(th, w);
       await sleep(1200);
@@ -1783,11 +1794,13 @@ const PHASES = {
       if (posA && posB) {
         const rA = akkerRijen({ x: posA.x, y: posA.y }, posA.a), rB = akkerRijen({ x: posB.x, y: posB.y }, posB.a);
         const af = th.model.len / 2 + 1.6;
-        const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = 4; v.vx = 0; };
-        const geldVoor = w.money;
+        // de rij is 100 m (akkerRijen); niet ver voorbij het eind: aan de kopakker kan een sloot liggen (in een run reed de trekker van de host erin)
+        const zet = (v, r, l) => { const ang = Math.atan2(r.uy, r.ux); v.angle = ang; v.x = r.ax + r.ux * l + Math.cos(ang) * af; v.y = r.ay + r.uy * l + Math.sin(ang) * af; v.speed = l >= 101 ? 0 : 4; v.vx = 0; };
+        const geldVoor = w.money; let uitGelogd = false;
         for (let ri = 0; ri < rA.length && performance.now() < eind - 70000; ri++) {
-          for (let l = -6; l <= 106; l += 1) {
+          for (let l = -2; l <= 102; l += 1) {
             zet(th, rA[ri], l); zet(tg, rB[Math.min(ri, rB.length - 1)], l); await sleep(100);
+            if (p.inVehicle !== th && !uitGelogd) { uitGelogd = true; log('boeren-host-uit', { ri, l, inVehicle: !!p.inVehicle, wanted: w.wanted || 0, meldingen: hmsgs.slice(-5), t: sec() }); }
             if (ri === 1 && l === 50) { log('boeren-samen-bezig', { werk: [...S.werk.keys()], hud: (document.getElementById('bd-hud') || {}).innerText || '', t: sec() }); shot('boeren-host-ploegt'); }
           }
         }
@@ -1804,20 +1817,35 @@ const PHASES = {
       shot('boeren-host-gast-laadt');
       const a = WW.afnemerPlek(w, 'aardappelen', ex, ey), geld0 = w.money;
       for (let i = 0; i < 160 && rigG.lading && rigG.lading.kg > 0; i++) { tg.x = a.x + 3; tg.y = a.y; tg.speed = 0; th.x = a.x - 14; th.y = a.y + 6; th.speed = 0; p.x = th.x; p.y = th.y; await sleep(250); }
+      log('boeren-host-meldingen', { meldingen: hmsgs.slice(-12) });
       log('boeren-gelost', { afnemer: a.naam, over: rigG.lading ? rigG.lading.kg : 0, verdiend: w.money - geld0, losplek: WW._staat().losplekken.has(a.naam), t: sec() });
       shot('boeren-host-afnemer');
       while (performance.now() < eind) await sleep(500);
+      w.addMessage = ham;
       return;
     }
     // de gast
     const msgs = []; const am = w.addMessage; w.addMessage = function (t, ...r) { msgs.push(String(t).slice(0, 90)); return am.call(this, t, ...r); };
     const geld0 = w.money;
-    const bijErf = () => ((w.coopHost && w.coopHost.voertuigen) || []).filter((v) => Math.abs((v.len || 0) - 3.9) < 0.3 && Math.hypot(v.x - ex, v.y - ey) < 90).sort((a, b) => b.x - a.x);
-    for (let i = 0; i < 160 && bijErf().length < 2; i++) { if (i % 8 === 0) { w.player.x = ex + 4; w.player.y = ey + 40; } await sleep(250); }
-    const doel = bijErf()[0];
-    log('boeren-gast-ziet-trekkers', { n: bijErf().length, t: sec() });
-    if (doel) { w.player.x = doel.x + 2.0; w.player.y = doel.y + 0.8; await sleep(800); }
-    for (let i = 0; i < 20 && !w.coopBestuurder; i++) { await Bt.press('e', 150); await sleep(900); }
+    // een trekker herken je aan zijn uiterlijk (look.model, VOERTUIG_MODELLEN): de maten in de snapshot zijn die van de soort ('overig'), niet
+    // van het model. Het uiterlijk komt niet in elke momentopname mee, dus onthoud welke ids een trekker waren.
+    const { VOERTUIG_MODELLEN } = await imp('coopworld'), trekkerIds = new Set();
+    const bijErf = () => {
+      const lijst = ((w.coopHost && w.coopHost.voertuigen) || []).filter((v) => Math.hypot(v.x - ex, v.y - ey) < 90);
+      for (const v of lijst) if (v.look && VOERTUIG_MODELLEN[v.look.model] === 'tractor') trekkerIds.add(v.id);
+      return lijst.filter((v) => trekkerIds.has(v.id)).sort((a, b) => b.x - a.x);
+    };
+    // B: bij de groep komen. De host reisde naar zijn erf, de gast staat nog in de stad; zijn lichaam is van de host (een eigen
+    // w.player.x zetten doet niets: de volgende momentopname zet hem terug), dus hij komt er alleen met B, zoals een echte speler.
+    const afErf = () => Math.round(Math.hypot(w.player.x - ex, w.player.y - ey));
+    let druk = 0;
+    for (let i = 0; i < 26 && afErf() > 120; i++) { await sleep(i ? 3600 : 6000); if (afErf() <= 120) break; await Bt.press('b', 120); druk++; await sleep(600); }
+    log('boeren-gast-bij-erf', { ok: afErf() <= 120, druk, afstand: afErf(), meldingen: msgs.slice(-2), t: sec() });
+    shot('boeren-gast-bij-erf');
+    for (let i = 0; i < 120 && bijErf().length < 2; i++) await sleep(250);
+    { const CX = await imp('coopextra'); log('boeren-gast-ziet-trekkers', { n: bijErf().length, voertuigen: ((w.coopHost && w.coopHost.voertuigen) || []).filter((v) => Math.hypot(v.x - ex, v.y - ey) < 90).map((v) => [v.id, v.soort, v.look ? v.look.model : null]), wtExtra: CX.standWerktuigen(w.coopExtra, w.time || 0).length, wtGast: WW._gastWerktuigen().size, t: sec() }); }
+    // instappen met E zodra de host hem naast de trekker heeft gezet (het korte stukje lopen)
+    for (let i = 0; i < 60 && !w.coopBestuurder; i++) { if (bijErf().some((d) => Math.hypot(w.player.x - d.x, w.player.y - d.y) < 5)) await Bt.press('e', 150); await sleep(900); }
     log('boeren-gast-in', { bestuurder: !!w.coopBestuurder, meldingen: msgs.slice(-3), t: sec() });
     shot('boeren-gast-in');
     let gezienBezig = false, gezienWerktuig = 0, eLaden = 0, eLossen = 0, laatstE = 0;
