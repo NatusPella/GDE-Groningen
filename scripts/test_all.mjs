@@ -258,6 +258,9 @@ const ZWAAR = [
   ['gaten_gebouwen_audit', 'scripts/world/gaten_gebouwen_audit.mjs', ['--max=0'], 900, true],
   // (geen watergat of verbinding van het vaarnet over een fiets- of voetpad op maaiveld: F3y, #1460)
   ['gaten_paden_audit', 'scripts/world/gaten_paden_audit.mjs', ['--max=0'], 900, true],
+  // vaarnet_fixes.json en vaarnet.json horen bij de wereld: na een nieuwe --world opnieuw (vaarnet --fixes, vaarnet_graph --write);
+  // --check rekent, vergelijkt en zet terug. Zonder data/cache/province: SKIP (G2, #1460)
+  ['vaarnet_na_wereld', 'scripts/world/vaarnet_na_wereld.mjs', ['--check'], 3600, true],
   // de binnensets van cutscenes en binnenmissies op de echte tegels: pandkeuze en vaste verhaalplekken (F3t, #1460; draaide in geen fase)
   ['cutscene_sets_audit', 'scripts/cutscene_sets_audit.mjs', ['--world', '--strict'], 900, true],
   ['bridge_province_test', 'scripts/bridge_province_test.mjs', [], 900, true],

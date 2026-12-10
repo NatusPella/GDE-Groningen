@@ -190,6 +190,11 @@ afwijking meenemen zonder issue.
 
 ## Een release voorbereiden (draaiboek voor de coördinator)
 
+0. **Nieuwe wereld? Eerst het vaarnet.** Is de provincie of de tegelbouw veranderd (een nieuwe extract, `--world` met een
+   andere kaart), draai dan op de bouwmachine (met `data/cache/province`) `node scripts/world/vaarnet_na_wereld.mjs`: dat draait
+   `vaarnet.mjs --fixes`, `vaarnet_graph.mjs --write` en `gaten_paden_audit.mjs --max=0` in die volgorde. Commit daarna
+   `game/vaarnet_fixes.json` en `game/vaarnet.json`. De wereldfase draait `vaarnet_na_wereld.mjs --check` (in
+   `test_all --fase=zwaar`) en faalt als die twee bestanden achterlopen; zonder `data/cache/province` meldt hij SKIP (#1460).
 1. **Werkboom schoon en changelog klaar.** `## [X.Y.Z]` in `CHANGELOG.md`, versie in
    `desktop/package.json`, en de release-metadata van `android/` gelijk (dat doet
    `release.sh` zelf bij de bump).

@@ -127,6 +127,9 @@ Bekende valkuilen:
 - macOS-runners hebben soms capaciteitsproblemen en annuleren dan zonder kosten; het script probeert één keer opnieuw.
 - `gradlew` verliest op Windows de uitvoerbit in git; de workflow doet `chmod +x`.
 - Wordt de wereldstructuur gewijzigd, dan moet `gde-world.tgz` opnieuw met `--world` (anders bouwen de runners een oude kaart).
+  Draai vóór de gate ook `node scripts/world/vaarnet_na_wereld.mjs` (`vaarnet.mjs --fixes`, `vaarnet_graph.mjs --write`,
+  `gaten_paden_audit.mjs --max=0`) en commit `game/vaarnet_fixes.json` en `game/vaarnet.json`; de wereldfase van de gate
+  controleert het met `--check` (zie RELEASEGATE.md, stap 0).
 
 ## Kosten (gratis minuten)
 
