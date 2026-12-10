@@ -668,7 +668,7 @@ export function figGebruik(world, slot) {
     if (!kanUitstappen(fig.inVeh)) { meld('Stap uit als het voertuig bijna stilstaat.'); return false; }
     figUit(world, fig); return true;
   }
-  const v = world.player && world.player.inVehicle;
+  const hp = hoofdspeler(world), v = hp && hp.inVehicle;
   if (!v) return false;
   const plekken = figuurPlekken(v);
   if (!plekken) { meld('Hier kun je niet meerijden.'); return false; }
@@ -795,7 +795,7 @@ function zetBijGroep(world, lichaam, a0) {
 // Zit de gastheer op het water in een boot en is er rond hem geen droge plek, dan zet de band een speler in de boot (een plek, anders naast de boot in het water)
 // in plaats van in zee; een boot ligt niet aan de kant. Geeft true als de speler in de boot zit (#434).
 export function zetInBoot(world, lichaam) {
-  const v = world.player && world.player.inVehicle;
+  const hp = hoofdspeler(world), v = hp && hp.inVehicle;
   if (!v || !v.isBoat || v.sinking || v.wrecked || !figuurPlekken(v)) return false;
   if (lichaam === world.companion) {
     if (v.passenger) return false;
