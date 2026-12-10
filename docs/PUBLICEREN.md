@@ -45,9 +45,9 @@ De actuele volgorde, de per-issue checklists en de comment-teksten voor #37, #83
   getrackte bestanden; speeltester alleen bij bijnaam. OSM-exports in `data/`
   bevatten publieke zakelijke contactgegevens onder de ODbL: acceptabel.
 - **Afhankelijkheden:** Dependabot-meldingen in `desktop/package-lock.json`
-  (`http-cache-semantics`, `sprintf-js`, alleen ontwikkeltools) zijn opgelost
-  met `overrides` in `desktop/package.json`; haal die weg zodra
-  `electron-builder` zelf nieuwere versies gebruikt.
+  en `android/package-lock.json` (alleen ontwikkeltools) zijn opgelost met
+  `overrides` in `desktop/package.json` en `android/package.json`; stand en
+  opruimregel in [RELEASEN.md](RELEASEN.md#npm-audit-build-tooling-en-android-cli).
 - **Grootte:** niets boven de 50 MB-waarschuwing van GitHub (grootste:
   `data/groningen_raw.json` 32,5 MB, `game/citymap.json` 11 MB, muziek 3-4 MB
   per nummer); opruimen van oude data in #76.
