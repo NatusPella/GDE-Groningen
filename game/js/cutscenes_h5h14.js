@@ -85,7 +85,7 @@ S['h5-weer'] = {
 
 // --- h5-loonwerker: het loonbedrijf bij Uithuizen, de trekker Ludmilla en de maaier Gerrit ---
 S['h5-loonwerker'] = {
-  place: { at: [53.40619, 6.66925], facing: 90 }, // op de kaart gezocht: de oude plek lag 57 m van een weg
+  place: { at: [53.40618, 6.66933], facing: 90 }, // op de kaart gezocht: de oude plek lag 57 m van een weg; 5 m naar het oosten, 9 m van de gevel (regie_diepte_erf_veld_test)
   coverage: 'ots',
   closeGap: 1.25,
   earlyTurn: 0.5,
