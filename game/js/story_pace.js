@@ -2,7 +2,10 @@
 // Pure data, zonder wereld en zonder DOM. `step` is de stap waarna de mijlpaal geldt (een live stap uit storyarc.js); `uur` is de doeluurmarkering in het
 // 40-uurverhaal (de bijbel: 2,5 uur per hoofdstuk); de uren die het model nu levert staan in scripts/lib/playtime_model.mjs (milestoneGaps). De test
 // scripts/story_pace_test.mjs bewaakt dat er geen gat van meer dan 3,5 uur tussen twee mijlpalen zit, zowel op de doeluren als op de uren van het model.
-// Beloning: een voorwerp of gebied dat het spel al kent. De verwijzingen (voertuig, perceel, vak, gebied, standplaats) worden door de test tegen de bron gecontroleerd.
+// Wat de speler echt krijgt (F3g, kwaliteitsronde 0.70): bij de hoofdstukkaart een kleine mijlpaalbonus (MILESTONE_BONUS euro, met de inkomensfactor van de
+// stand, story.js markDone), één keer per mijlpaal per speler; de geldcurve (scripts/lib/playtime_money.mjs) telt hem mee. Geen rang, voertuig of gebied gratis:
+// dat zou de loopbanen en de winkel overslaan.
+// `beloning`: wat het spel rond dit moment al opent (ontwerpnotitie voor het ritme, geen belofte aan de speler; de kaart toont hem niet). De verwijzingen (voertuig, perceel, vak, gebied, standplaats) worden door de test tegen de bron gecontroleerd.
 //   soort 'rang'       id: een vak uit loopbaan.js (VAKKEN), rang: 1 tot 6
 //   soort 'kaart'      id: een gebied uit storysteps.js (AREAS) dat op de kaart wordt bijgewerkt
 //   soort 'voertuig'   id: een sleutel uit shopdata.js VEHICLE_STOCK, koopbaar vanaf dit moment in de verhaallijn (prijs staat in de geldcurve)
@@ -13,7 +16,9 @@
 // Samen spelen: een mijlpaal hoort bij de voortgang van elke speler apart (#429); wie later aansluit krijgt hem op zijn eigen stap. Er wordt niets aan een ander gegeven.
 // Hoofdstukkaart (kwaliteitsronde 0.70, V4c): bij elke mijlpaal een korte kaart (bigmoment.js, soort 'mijlpaal') met de naam van de mijlpaal en het
 // hoofdstuk waarin hij valt. Ze vervangt de akte-nummers, die sinds de hoofdstuklijn door elkaar liepen ("Deel 4" na "Akte 5"). De kaart belooft geen
-// beloning: die wordt nog nergens uitgedeeld (#1391), dus de tekst van `beloning` staat er niet op. ch: het hoofdstuk (storysteps.js chapterOf).
+// beloning: de tekst van `beloning` staat er niet op; de bonus komt als melding (story.js). ch: het hoofdstuk (storysteps.js chapterOf).
+export const MILESTONE_BONUS = 100; // euro, vóór de inkomensfactor van de stand; klein naast de 100 tot 250 euro van een verhaalactiviteit (story_pay.js)
+export const milestoneBonusFor = (stepId) => (PACE_MILESTONES.some((x) => x.step === stepId) ? MILESTONE_BONUS : 0);
 export function milestoneCard(stepId, ch = null, chapterTitle = '') {
   const m = PACE_MILESTONES.find((x) => x.step === stepId);
   if (!m) return null;

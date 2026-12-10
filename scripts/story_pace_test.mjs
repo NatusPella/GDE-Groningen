@@ -81,6 +81,22 @@ t('hoofdstukkaart per mijlpaal: naam, hoofdstuk, past op de kaart, geen akte en 
   }
   assert.equal(milestoneCard('bestaat-niet'), null);
 });
+// F3g (kwaliteitsronde 0.70): de mijlpaal geeft echt iets (#1391): een kleine bonus, één keer, alleen als de stap echt gehaald is, en de geldcurve telt hem
+const { MILESTONE_BONUS, milestoneBonusFor } = await import('../game/js/story_pace.js');
+const { STEP_PAY } = await import('../game/js/story_pay.js');
+const fsB = await import('node:fs');
+t('mijlpaalbonus: klein, één keer per mijlpaal, in de geldcurve', () => {
+  assert.ok(MILESTONE_BONUS > 0 && MILESTONE_BONUS <= Math.max(...Object.values(STEP_PAY)), 'de bonus is niet groter dan de grootste verhaalbetaling');
+  for (const m of PACE_MILESTONES) assert.equal(milestoneBonusFor(m.step), MILESTONE_BONUS, m.id);
+  assert.equal(milestoneBonusFor('bestaat-niet'), 0);
+  const story = fsB.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
+  const blok = story.slice(story.indexOf("if (card && !state.flags.has('mijlpaal:' + card.id)) {"), story.indexOf('if (!quiet && step.kind === \'activity\' && step.done)'));
+  assert.ok(blok.includes("state.flags.add('mijlpaal:' + card.id)") && blok.includes('scaleIncome(MILESTONE_BONUS)') && blok.includes('world.money += bonus'), 'story.js betaalt de bonus bij de kaart, met de inkomensfactor en achter de vlag');
+  const beforeBlok = story.slice(story.lastIndexOf('if (!quiet && !skipped) {', story.indexOf("if (card && !state.flags.has('mijlpaal:")), story.indexOf("if (card && !state.flags.has('mijlpaal:"));
+  assert.ok(beforeBlok.length > 0 && beforeBlok.length < 300, 'niet bij overslaan of een migratie (quiet)');
+  const money = fsB.readFileSync(new URL('./lib/playtime_money.mjs', import.meta.url), 'utf8');
+  assert.equal((money.match(/milestoneBonusFor\((s|x)\.id\)/g) || []).length, 2, 'de geldcurve telt de bonus in de stap en in de vooruitblik');
+});
 t('elke stap heeft een hoofdstuklabel zonder akte-nummer, en de labels lopen op in de volgorde van het verhaal', () => {
   let vorige = 0;
   for (const s of ARC_STEPS) {
