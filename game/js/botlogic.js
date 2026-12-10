@@ -38,6 +38,35 @@ export function routeStartsFar(pos, pts, max = 35) {
   return !!(pts && pts.length && distance(pos, { x: pts[0][0], y: pts[0][1] }) > max);
 }
 
+// A car in a chase plans over the walking graph (both ways along every street and through a pedestrian street: M26, #354). But that graph
+// also runs over footpaths and cycle paths, and in the Ommeland those are 2 m strips beside a ditch and bike bridges: in M14 the walking route
+// left the road 2.6 km before the sluis of Delfzijl for the cycle path along the Langelaan, and the bot's car stood 100 s against the kade
+// at (22813, -13624) and then fell in (F3v/F3y, #1460). A path here: a footway, cycleway, path or steps (a pedestrian street is a street).
+const PATH_TYPES = new Set(['footway', 'cycleway', 'path', 'bridleway', 'steps']);
+export const isPathRoad = (r) => !!r && (PATH_TYPES.has(r.type) || ((r.cat === 'foot' || r.cat === 'cycle') && r.type !== 'pedestrian' && r.type !== 'living_street'));
+// route: { pts: [[x, y], ...], roads: [road between pts[i] and pts[i + 1]] } (routing.js planLandRoute). Fit for a car: no bridge on a path,
+// and at most `maxPath` metres of path in all (a cut through a square or a short link between two streets).
+export function carFitRoute(route, { maxPath = 25 } = {}) {
+  if (!route || !route.pts || route.pts.length < 2) return { fit: false, pathM: 0, bridge: false };
+  let pathM = 0, bridge = false;
+  const roads = route.roads || [];
+  for (let i = 0; i < route.pts.length - 1; i++) {
+    const r = roads[i];
+    if (!isPathRoad(r)) continue;
+    pathM += Math.hypot(route.pts[i + 1][0] - route.pts[i][0], route.pts[i + 1][1] - route.pts[i][1]);
+    if (r.bridge || r.z) bridge = true;
+  }
+  return { fit: !bridge && pathM <= maxPath, pathM: Math.round(pathM), bridge };
+}
+// Which route a car in a chase follows: the walking route when a car fits it; else the car route with the one-ways ignored (`free`), when
+// it begins where the car stands; else still the walking route (a car in a street closed to cars: the car route begins 130 m away, #354).
+export function chaseRoutePick(pos, walk, free) {
+  const fit = carFitRoute(walk);
+  if (walk && fit.fit) return { route: walk, why: 'lopen', fit };
+  if (free && free.pts && free.pts.length > 1 && !routeStartsFar(pos, free.pts)) return { route: free, why: 'auto', fit };
+  return { route: walk || free || null, why: walk ? 'lopen-noodgedwongen' : free ? 'auto-ver' : 'geen', fit };
+}
+
 // A cyclist, a walker or a parked car in the lane ahead (#354, the M26 chase through narrow streets): how far to turn the aim away from
 // them (radians, positive = to the right, like the steer) and the speed the car can still stop from. obstacles: [{ x, y, r }] in world
 // coordinates; the corridor is the car's width plus the obstacle's radius plus a margin, `look` metres ahead. Several obstacles add up.

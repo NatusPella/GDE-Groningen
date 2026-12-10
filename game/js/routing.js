@@ -715,7 +715,8 @@ function countryRoute(world, target, from, to, graphMode, kind, p = hoofdspeler(
 // The road router for one way of travel ('walk' | 'bike' | 'drive') between two
 // points, the city graph only: strictly by the rules (no fallbacks), so the
 // tests can hold every edge against roadaccess.js. opts: { avoidMotorways,
-// az, bz } (the heights at the ends, for bridge or below). Returns
+// az, bz } (the heights at the ends, for bridge or below); free: true (drive
+// only) ignores the one-ways, for a car in a chase (the spelbot, F3y). Returns
 // { pts, roads } (roads[i]: the road between pts[i] and pts[i + 1]) or null.
 export function planLandRoute(map, kind, a, b, opts = {}) {
   ensureGraph(map);
@@ -725,16 +726,18 @@ export function planLandRoute(map, kind, a, b, opts = {}) {
   const from = snapToRoad(map, a[0], a[1], kind, lvl(opts.az, LEVEL_PEN_START_M), false);
   const to = snapToRoad(map, b[0], b[1], kind, lvl(opts.bz, LEVEL_PEN_TARGET_M));
   if (!from || !to) return null;
-  const gm = kind === 'drive' ? (opts.avoidMotorways ? 'driveAvoid' : 'drive') : kind;
+  const free = kind === 'drive' && !!opts.free;
+  const gm = kind === 'drive' ? (free ? 'free' : opts.avoidMotorways ? 'driveAvoid' : 'drive') : kind;
   const nodes = [];
   const pts = astar(from, to, gm, nodes);
   if (!pts) return null;
-  const adj = kind === 'drive' ? (opts.avoidMotorways ? graph.driveAvoid : graph.drive) : kind === 'bike' ? graph.bike : graph.walk;
+  const adj = kind === 'drive' ? (opts.avoidMotorways && !free ? graph.driveAvoid : graph.drive) : kind === 'bike' ? graph.bike : graph.walk;
   const roads = [used.from.road];
+  const edgeRoad = (u, v) => { for (let e = adj.start[u]; e < adj.start[u + 1]; e++) if (adj.to[e] === v) return graph.roadList[adj.road[e]]; return null; };
   for (let i = 0; i < nodes.length - 1; i++) {
     const u = nodes[i], v = nodes[i + 1];
-    let road = roads[roads.length - 1];
-    for (let e = adj.start[u]; e < adj.start[u + 1]; e++) if (adj.to[e] === v) { road = graph.roadList[adj.road[e]]; break; }
+    // (free: against a one-way the edge is only in the graph the other way round)
+    const road = edgeRoad(u, v) || (free ? edgeRoad(v, u) : null) || roads[roads.length - 1];
     roads.push(road);
   }
   if (nodes.length) roads.push(used.to.road);
