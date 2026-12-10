@@ -292,11 +292,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // Kleine meervoudige grafiek: per segment de golfvorm van de uitgang (min/max per 5 ms, grijs), de RMS van het muziekpad (blauw) en
 // van de zwiep (oranje) op dezelfde lineaire schaal, de marks (stippellijn met label) en gevonden klikken (rood streepje).
 export function svgChart(segs, judged) {
-  const Wd = 760, H = 96, padL = 92, padT = 28, gap = 22;
+  const Wd = 860, H = 96, padL = 170, padT = 28, gap = 22;
   const tMax = Math.max(...segs.map((s) => (s.Lf.length / s.sr)));
   const plotW = Wd - padL - 16;
   const x = (t) => padL + (t / tMax) * plotW;
-  const totalH = padT + segs.length * (H + gap) + 30;
+  const totalH = padT + segs.length * (H + gap) + 44;
   const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${totalH}" width="${Wd}" height="${totalH}" font-family="system-ui, sans-serif" font-size="11">`,
     `<rect width="100%" height="100%" fill="#ffffff"/>`,
     `<text x="${padL}" y="16" font-size="13" fill="#191919" font-weight="600">Radio F3q op de echte uitgang (F4i): golfvorm, muziekpad en afstemzwiep per moment</text>`];
@@ -305,7 +305,8 @@ export function svgChart(segs, judged) {
     const j = judged[si];
     const bad = Object.entries(j.checks).filter(([, c]) => !c.ok).map(([k]) => k);
     parts.push(`<text x="4" y="${mid - 4}" fill="#191919" font-weight="600">${esc(s.name)}</text>`);
-    parts.push(`<text x="4" y="${mid + 10}" fill="${bad.length ? '#b3261e' : '#666666'}">${bad.length ? '✗ ' + esc(bad.join(', ')) : '✓ alles binnen'}</text>`);
+    parts.push(`<text x="4" y="${mid + 10}" fill="${bad.length ? '#b3261e' : '#666666'}">${bad.length ? '✗ ' + esc(bad.slice(0, 2).join(', ')) : '✓ alles binnen'}</text>`);
+    if (bad.length > 2) parts.push(`<text x="4" y="${mid + 23}" fill="#b3261e">${esc(bad.slice(2).join(', '))}</text>`);
     parts.push(`<line x1="${padL}" x2="${padL + plotW}" y1="${mid}" y2="${mid}" stroke="#e5e5e5"/>`);
     // golfvorm min/max per 5 ms
     const step = Math.max(1, Math.round(s.sr * 0.005));
@@ -329,14 +330,19 @@ export function svgChart(segs, judged) {
       parts.push(`<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${y0}" y2="${y0 + H}" stroke="#666666" stroke-dasharray="3 3"/>`);
       parts.push(`<text x="${(x(t) + 2).toFixed(1)}" y="${y0 + 9}" fill="#666666" font-size="9">${esc(l)}</text>`);
     }
-    for (const c of j.info.klikken || []) parts.push(`<line x1="${x(c.t).toFixed(1)}" x2="${x(c.t).toFixed(1)}" y1="${y0 + H - 10}" y2="${y0 + H}" stroke="#b3261e" stroke-width="2"/>`);
+    const win = j.info.overgangen || [];
+    for (const c of j.info.klikken || []) {
+      const inWin = win.some(([a, b]) => c.t >= a && c.t <= b);
+      parts.push(`<line x1="${x(c.t).toFixed(1)}" x2="${x(c.t).toFixed(1)}" y1="${y0 + H - 10}" y2="${y0 + H}" stroke="${inWin ? '#b3261e' : '#9c9c9c'}" stroke-width="2"/>`);
+    }
   });
-  const ly = totalH - 12;
+  const ly = totalH - 26;
   parts.push(`<rect x="${padL}" y="${ly - 8}" width="14" height="8" fill="#c9c9c9"/><text x="${padL + 18}" y="${ly}" fill="#191919">uitgang (golfvorm)</text>`);
   parts.push(`<line x1="${padL + 140}" x2="${padL + 154}" y1="${ly - 4}" y2="${ly - 4}" stroke="#257de0" stroke-width="2"/><text x="${padL + 158}" y="${ly}" fill="#191919">muziekpad (RMS)</text>`);
   parts.push(`<line x1="${padL + 270}" x2="${padL + 284}" y1="${ly - 4}" y2="${ly - 4}" stroke="#f47230" stroke-width="2"/><text x="${padL + 288}" y="${ly}" fill="#191919">afstemzwiep (RMS, voor de muziekbus)</text>`);
-  parts.push(`<line x1="${padL + 500}" x2="${padL + 500}" y1="${ly - 9}" y2="${ly}" stroke="#b3261e" stroke-width="2"/><text x="${padL + 506}" y="${ly}" fill="#191919">klik</text>`);
-  parts.push(`<text x="${padL + 540}" y="${ly}" fill="#666666">tijd: 0 tot ${tMax.toFixed(1)} s</text>`);
+  parts.push(`<line x1="${padL + 500}" x2="${padL + 500}" y1="${ly - 9}" y2="${ly}" stroke="#b3261e" stroke-width="2"/><text x="${padL + 506}" y="${ly}" fill="#191919">klik in overgang</text>`);
+  parts.push(`<line x1="${padL + 600}" x2="${padL + 600}" y1="${ly - 9}" y2="${ly}" stroke="#9c9c9c" stroke-width="2"/><text x="${padL + 606}" y="${ly}" fill="#191919">piek in de muziek</text>`);
+  parts.push(`<text x="${padL}" y="${ly + 14}" fill="#666666">tijd: 0 tot ${tMax.toFixed(1)} s per rij</text>`);
   parts.push('</svg>');
   return parts.join('\n');
 }

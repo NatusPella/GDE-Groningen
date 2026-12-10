@@ -1,0 +1,1045 @@
+{
+ "ok": false,
+ "drempels": {
+  "klikFactor": 12,
+  "klikMin": 0.04,
+  "klikPerSegment": 0,
+  "clip": 0.99,
+  "gatMs": 150,
+  "stilRms": 0.0001,
+  "zwiepMinS": 0.15,
+  "zwiepMaxS": 0.4,
+  "zwiepMaxDb": -3,
+  "zwiepMinDb": -24,
+  "middenMinS": 3,
+  "overlapMaxS": 2,
+  "hardeStopGain": 0.05,
+  "sprongMax": 0.15,
+  "identMinS": 0.8,
+  "identMaxS": 2,
+  "minFps": 4
+ },
+ "muziekRms": 0.05330282422078124,
+ "busGain": 0.563,
+ "segmenten": [
+  {
+   "naam": "rust",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 1,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.54361,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [],
+   "nieuweNummers": []
+  },
+  {
+   "naam": "n-langzaam",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": false,
+     "inOvergang": 1,
+     "bovenRust": 1,
+     "buitenOvergang": 1,
+     "waar": [
+      {
+       "t": 0.9971,
+       "score": 17.1,
+       "d2": 0.1672
+      }
+     ]
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.63641,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 4,
+     "duurS": [
+      0.235,
+      0.235,
+      0.229,
+      0.219
+     ],
+     "tovMuziekDb": [
+      -6.8,
+      -5.5,
+      -8.2,
+      -5.3
+     ]
+    },
+    "midden": {
+     "ok": false,
+     "posities": [
+      39.7,
+      0.1,
+      70.5,
+      77.2
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 19,
+     "grootste": 0.557,
+     "voorbeelden": [
+      {
+       "t": 1.04,
+       "seg": "n-langzaam",
+       "id": "Tegenwind_Tweede_Versie",
+       "from": 1,
+       "to": 0.831
+      },
+      {
+       "t": 1.109,
+       "seg": "n-langzaam",
+       "id": "Tegenwind_Tweede_Versie",
+       "from": 0.831,
+       "to": 0.374
+      },
+      {
+       "t": 1.179,
+       "seg": "n-langzaam",
+       "id": "Tegenwind_Tweede_Versie",
+       "from": 0.374,
+       "to": 0.196
+      },
+      {
+       "t": 1.179,
+       "seg": "n-langzaam",
+       "id": "De_Zwaan_sluut",
+       "from": 0,
+       "to": 0.194
+      },
+      {
+       "t": 1.285,
+       "seg": "n-langzaam",
+       "id": "De_Zwaan_sluut",
+       "from": 0.194,
+       "to": 0.747
+      }
+     ]
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 1.019,
+     "dur": 0.235,
+     "rms": 0.04305089538188281,
+     "bus": 0.563,
+     "muziekVoor": 0.06228,
+     "db": -6.8,
+     "dbVlakErvoor": -8.2
+    },
+    {
+     "t": 3.195,
+     "dur": 0.235,
+     "rms": 0.050099151576013384,
+     "bus": 0.563,
+     "muziekVoor": 0.06634,
+     "db": -5.5,
+     "dbVlakErvoor": -7.4
+    },
+    {
+     "t": 5.291,
+     "dur": 0.229,
+     "rms": 0.03695219907230245,
+     "bus": 0.563,
+     "muziekVoor": 0.04565,
+     "db": -8.2,
+     "dbVlakErvoor": -6.8
+    },
+    {
+     "t": 7.429,
+     "dur": 0.219,
+     "rms": 0.05143178167100239,
+     "bus": 0.563,
+     "muziekVoor": 0.04324,
+     "db": -5.3,
+     "dbVlakErvoor": -3.5
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 1.152,
+     "id": "De_Zwaan_sluut",
+     "pos": 39.7
+    },
+    {
+     "t": 3.413,
+     "id": "Zilverglans_op_het_Asfalt",
+     "pos": 0.1
+    },
+    {
+     "t": 5.675,
+     "id": "Grunn_is_nooit_klaar",
+     "pos": 70.5
+    },
+    {
+     "t": 7.765,
+     "id": "Vismarkt_Sprint",
+     "pos": 77.2
+    }
+   ]
+  },
+  {
+   "naam": "n-snel",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.53709,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 4,
+     "duurS": [
+      0.251,
+      0.229,
+      0.235,
+      0.251
+     ],
+     "tovMuziekDb": [
+      -7.4,
+      -7.7,
+      -5.7,
+      -6.8
+     ]
+    },
+    "midden": {
+     "ok": false,
+     "posities": [
+      45.8,
+      37.4,
+      65.9,
+      1.5
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.256,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": false,
+     "aantal": 3,
+     "voorbeelden": [
+      {
+       "t": 1.419,
+       "seg": "n-snel",
+       "id": "Vismarkt_Sprint",
+       "gain": 0.134,
+       "bus": 0.695
+      },
+      {
+       "t": 1.808,
+       "seg": "n-snel",
+       "id": "Slik_en_zonnebril",
+       "gain": 0.058,
+       "bus": 0.616
+      },
+      {
+       "t": 2.309,
+       "seg": "n-snel",
+       "id": "Groninger_Storm",
+       "gain": 0.111,
+       "bus": 0.562
+      }
+     ]
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 23,
+     "grootste": 0.478,
+     "voorbeelden": [
+      {
+       "t": 0.947,
+       "seg": "n-snel",
+       "id": "Vismarkt_Sprint",
+       "from": 0.933,
+       "to": 0.455
+      },
+      {
+       "t": 1.019,
+       "seg": "n-snel",
+       "id": "Vismarkt_Sprint",
+       "from": 0.455,
+       "to": 0.2
+      },
+      {
+       "t": 1.251,
+       "seg": "n-snel",
+       "id": "Slik_en_zonnebril",
+       "from": 0,
+       "to": 0.154
+      },
+      {
+       "t": 1.309,
+       "seg": "n-snel",
+       "id": "Slik_en_zonnebril",
+       "from": 0.154,
+       "to": 0.509
+      },
+      {
+       "t": 1.36,
+       "seg": "n-snel",
+       "id": "Slik_en_zonnebril",
+       "from": 0.509,
+       "to": 0.744
+      }
+     ]
+    },
+    "ident": {
+     "ok": true,
+     "tijdensTikken": 0,
+     "totaal": 0
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 0.869,
+     "dur": 0.251,
+     "rms": 0.0404074394877657,
+     "bus": 0.563,
+     "muziekVoor": 0.07663,
+     "db": -7.4,
+     "dbVlakErvoor": -10.5
+    },
+    {
+     "t": 1.419,
+     "dur": 0.229,
+     "rms": 0.0388193736695097,
+     "bus": 0.563,
+     "muziekVoor": 0.05026,
+     "db": -7.7,
+     "dbVlakErvoor": -7.2
+    },
+    {
+     "t": 1.813,
+     "dur": 0.235,
+     "rms": 0.04923995596704331,
+     "bus": 0.563,
+     "muziekVoor": 0.02753,
+     "db": -5.7,
+     "dbVlakErvoor": 0.1
+    },
+    {
+     "t": 2.315,
+     "dur": 0.251,
+     "rms": 0.04333088793154567,
+     "bus": 0.563,
+     "muziekVoor": 0.0313,
+     "db": -6.8,
+     "dbVlakErvoor": -2.2
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 1.195,
+     "id": "Slik_en_zonnebril",
+     "pos": 45.8
+    },
+    {
+     "t": 1.493,
+     "id": "Groninger_Storm",
+     "pos": 37.4
+    },
+    {
+     "t": 2.005,
+     "id": "Kroket_in_de_zon",
+     "pos": 65.9
+    },
+    {
+     "t": 2.389,
+     "id": "Net_te_dichtbij",
+     "pos": 1.5
+    }
+   ]
+  },
+  {
+   "naam": "alt-n",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 1,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.46645,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 1,
+     "duurS": [
+      0.267
+     ],
+     "tovMuziekDb": [
+      -7.4
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      25.8
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 4,
+     "grootste": 0.494,
+     "voorbeelden": [
+      {
+       "t": 0.8,
+       "seg": "alt-n",
+       "id": "Net_te_dichtbij",
+       "from": 0.929,
+       "to": 0.496
+      },
+      {
+       "t": 0.859,
+       "seg": "alt-n",
+       "id": "Net_te_dichtbij",
+       "from": 0.496,
+       "to": 0.199
+      },
+      {
+       "t": 0.917,
+       "seg": "alt-n",
+       "id": "Op_de_Fietse_noar_Klompenoord",
+       "from": 0.092,
+       "to": 0.433
+      },
+      {
+       "t": 1.035,
+       "seg": "alt-n",
+       "id": "Op_de_Fietse_noar_Klompenoord",
+       "from": 0.433,
+       "to": 0.927
+      }
+     ]
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 0.72,
+     "dur": 0.267,
+     "rms": 0.0402004998227634,
+     "bus": 0.563,
+     "muziekVoor": 0.01576,
+     "db": -7.4,
+     "dbVlakErvoor": 3.1
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 0.811,
+     "id": "Op_de_Fietse_noar_Klompenoord",
+     "pos": 25.8
+    }
+   ]
+  },
+  {
+   "naam": "shift-n",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.52059,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [],
+   "nieuweNummers": []
+  },
+  {
+   "naam": "wiel",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.47429,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 1,
+     "duurS": [
+      0.219
+     ],
+     "tovMuziekDb": [
+      -8
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      57.7
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 8,
+     "grootste": 0.313,
+     "voorbeelden": [
+      {
+       "t": 1.581,
+       "seg": "wiel",
+       "id": "Op_de_Fietse_noar_Klompenoord",
+       "from": 1,
+       "to": 0.799
+      },
+      {
+       "t": 1.661,
+       "seg": "wiel",
+       "id": "Op_de_Fietse_noar_Klompenoord",
+       "from": 0.799,
+       "to": 0.529
+      },
+      {
+       "t": 1.661,
+       "seg": "wiel",
+       "id": "Tegenwind",
+       "from": 0,
+       "to": 0.243
+      },
+      {
+       "t": 1.709,
+       "seg": "wiel",
+       "id": "Tegenwind",
+       "from": 0.243,
+       "to": 0.556
+      },
+      {
+       "t": 1.776,
+       "seg": "wiel",
+       "id": "Op_de_Fietse_noar_Klompenoord",
+       "from": 0.453,
+       "to": 0.303
+      }
+     ]
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 1.552,
+     "dur": 0.219,
+     "rms": 0.037513648963231845,
+     "bus": 0.563,
+     "muziekVoor": 0.07383,
+     "db": -8,
+     "dbVlakErvoor": -10.9
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 1.621,
+     "id": "Tegenwind",
+     "pos": 57.7
+    }
+   ]
+  },
+  {
+   "naam": "ident",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": false,
+     "inOvergang": 1,
+     "bovenRust": 1,
+     "buitenOvergang": 0,
+     "waar": [
+      {
+       "t": 2.143,
+       "score": 14.9,
+       "d2": 0.2233
+      }
+     ]
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.41534,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 3,
+     "duurS": [
+      0.267,
+      0.251,
+      0.272
+     ],
+     "tovMuziekDb": [
+      -6.6,
+      -8,
+      -6.3
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      67.2,
+      17.8,
+      32
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 15,
+     "grootste": 0.571,
+     "voorbeelden": [
+      {
+       "t": 0.803,
+       "seg": "ident",
+       "id": "Tegenwind",
+       "from": 0.952,
+       "to": 0.663
+      },
+      {
+       "t": 0.859,
+       "seg": "ident",
+       "id": "Tegenwind",
+       "from": 0.663,
+       "to": 0.407
+      },
+      {
+       "t": 0.96,
+       "seg": "ident",
+       "id": "Oosterpark_is_m_n_droom",
+       "from": 0.113,
+       "to": 0.684
+      },
+      {
+       "t": 1.011,
+       "seg": "ident",
+       "id": "Oosterpark_is_m_n_droom",
+       "from": 0.684,
+       "to": 0.885
+      },
+      {
+       "t": 1.077,
+       "seg": "ident",
+       "id": "Tegenwind",
+       "from": 0.191,
+       "to": 0.034
+      }
+     ]
+    },
+    "ident": {
+     "ok": true,
+     "tijdensTikken": 0,
+     "naBlijvenS": 1.32
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 0.752,
+     "dur": 0.267,
+     "rms": 0.04447199338909826,
+     "bus": 0.563,
+     "muziekVoor": 0.071,
+     "db": -6.6,
+     "dbVlakErvoor": -9.1
+    },
+    {
+     "t": 1.568,
+     "dur": 0.251,
+     "rms": 0.037813476208604827,
+     "bus": 0.563,
+     "muziekVoor": 0.0533,
+     "db": -8,
+     "dbVlakErvoor": -8
+    },
+    {
+     "t": 2.331,
+     "dur": 0.272,
+     "rms": 0.04599735410122767,
+     "bus": 0.563,
+     "muziekVoor": 0.02926,
+     "db": -6.3,
+     "dbVlakErvoor": -1.1
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 0.811,
+     "id": "Oosterpark_is_m_n_droom",
+     "pos": 67.2
+    },
+    {
+     "t": 1.963,
+     "id": "Brugwachter_Wacht_Niet",
+     "pos": 17.8
+    },
+    {
+     "t": 2.475,
+     "id": "Moi_Grunn_Stoere_Versie",
+     "pos": 32
+    }
+   ]
+  },
+  {
+   "naam": "voertuig",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 2,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.62438,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 2,
+     "duurS": [
+      0.224,
+      0.229
+     ],
+     "tovMuziekDb": [
+      -6.1,
+      -6.6
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      83.8,
+      55.1
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 11,
+     "grootste": 0.554,
+     "voorbeelden": [
+      {
+       "t": 3.923,
+       "seg": "voertuig",
+       "id": "Moi_Grunn_Stoere_Versie",
+       "from": 0.914,
+       "to": 0.36
+      },
+      {
+       "t": 4.013,
+       "seg": "voertuig",
+       "id": "Moi_Grunn_Stoere_Versie",
+       "from": 0.36,
+       "to": 0.197
+      },
+      {
+       "t": 4.013,
+       "seg": "voertuig",
+       "id": "Windkracht_zeven",
+       "from": 0,
+       "to": 0.158
+      },
+      {
+       "t": 4.053,
+       "seg": "voertuig",
+       "id": "Windkracht_zeven",
+       "from": 0.158,
+       "to": 0.393
+      },
+      {
+       "t": 4.109,
+       "seg": "voertuig",
+       "id": "Windkracht_zeven",
+       "from": 0.393,
+       "to": 0.686
+      }
+     ]
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 3.835,
+     "dur": 0.224,
+     "rms": 0.04704538735549504,
+     "bus": 0.563,
+     "muziekVoor": 0.0661,
+     "db": -6.1,
+     "dbVlakErvoor": -7.9
+    },
+    {
+     "t": 6.544,
+     "dur": 0.229,
+     "rms": 0.04415230171249996,
+     "bus": 0.563,
+     "muziekVoor": 0.07044,
+     "db": -6.6,
+     "dbVlakErvoor": -9
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 3.968,
+     "id": "Windkracht_zeven",
+     "pos": 83.8
+    },
+    {
+     "t": 6.912,
+     "id": "Rood_Licht_Is_Een_Mening",
+     "pos": 55.1
+    }
+   ]
+  },
+  {
+   "naam": "muziek-0",
+   "ok": false,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.33139,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      79.2
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": false,
+     "aantal": 4,
+     "grootste": 0.38,
+     "voorbeelden": [
+      {
+       "t": 2.451,
+       "seg": "muziek-0",
+       "id": "Rood_Licht_Is_Een_Mening",
+       "from": 0.918,
+       "to": 0.633
+      },
+      {
+       "t": 2.501,
+       "seg": "muziek-0",
+       "id": "Rood_Licht_Is_Een_Mening",
+       "from": 0.633,
+       "to": 0.416
+      },
+      {
+       "t": 2.565,
+       "seg": "muziek-0",
+       "id": "Zunneschien_op_t_wad",
+       "from": 0.117,
+       "to": 0.497
+      },
+      {
+       "t": 2.632,
+       "seg": "muziek-0",
+       "id": "Zunneschien_op_t_wad",
+       "from": 0.497,
+       "to": 0.806
+      }
+     ]
+    },
+    "volume-0": {
+     "ok": true,
+     "rms": 0,
+     "piek": 0
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 2.4,
+     "dur": 0.24,
+     "rms": 0.0562321679191625,
+     "bus": 0.563,
+     "muziekVoor": 0,
+     "db": -4.5,
+     "dbVlakErvoor": null
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 2.475,
+     "id": "Zunneschien_op_t_wad",
+     "pos": 79.2
+    }
+   ]
+  }
+ ]
+}
