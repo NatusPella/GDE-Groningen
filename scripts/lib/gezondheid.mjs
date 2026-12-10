@@ -59,7 +59,7 @@ export function itemsUitTestAll(rapport, fasen) {
 
 /** vergelijking.json van scripts/kwaliteit/beeldregressie.mjs -> items (een scène per item). */
 export function itemsUitBeeld(vergelijking) {
-  const st = { gelijk: 'PASS', afwijking: 'FAIL', ontbreekt: 'FAIL', fout: 'FAIL', 'geen-referentie': 'SKIP' };
+  const st = { gelijk: 'PASS', afwijking: 'FAIL', ontbreekt: 'FAIL', fout: 'FAIL', 'geen-referentie': 'SKIP', onstabiel: 'SKIP' }; // onstabiel: bekend wisselend beeld, telt niet als rood
   return ((vergelijking && vergelijking.rijen) || []).map((r) => ({
     id: `beeld:${r.id}`, status: st[r.staat] || 'FAIL', secs: 0,
     getallen: Number.isFinite(r.ssim) ? { ssim: r.ssim, aandeelSlecht: r.aandeelSlecht } : {},

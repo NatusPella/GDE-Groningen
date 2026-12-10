@@ -214,7 +214,7 @@ function faseBeeld(ctx) {
       fs.mkdirSync(uit, { recursive: true });
       const r = runStep(`beelden-${set.naam}`, process.execPath, [set.script, ...(set.args || []), `--out=${uit}`], { ms: (Number(set.timeoutS) || 2700) * 1000, logDir: path.join(d, set.naam) });
       if (r.code !== 0) { notities.push(`${set.naam}: ${MELDING(r)}`); if (set.streng && r.code === 1) afwijkingen.push(set.naam); continue; }
-      images.push(uit);
+      images.push(set.beelden ? path.join(uit, set.beelden) : uit); // beelden: alleen die submap naar de beeldgate (de camerapunten: nieuw/, niet ref/ en diff/)
     }
   }
   images = images.filter((p) => fs.existsSync(p));
