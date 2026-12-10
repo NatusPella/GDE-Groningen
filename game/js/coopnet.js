@@ -641,7 +641,7 @@ export function gastZit(world, a) {
 // nadat die een eind achteruit was gereden en naast een geparkeerde auto stilstond: bestuurGebruik nam de geparkeerde auto eerst.
 export const MEERIJ_VOORRANG = 2.3 + 0.7; // m van de romp: de instapzone (vehicle/enter.js ENTER_REACH) en een halve pas
 export function meerijdenVoorgaat(world, slot) {
-  const fig = figures(world)[slot], v = world.player && world.player.inVehicle;
+  const ik = hoofdspeler(world), fig = figures(world)[slot], v = ik && ik.inVehicle; // de gastheer: het lichaam op dit apparaat (#500)
   if (!fig || fig.inVeh || fig.inVehicle || !v || v.wrecked) return false;
   const plekken = figuurPlekken(v); if (!plekken) return false;
   if (Object.values(figures(world)).filter((f) => f.inVeh === v).length >= plekken) return false;

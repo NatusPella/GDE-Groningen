@@ -88,7 +88,7 @@ export function emblemSvg(id, { size = 64, cls = '', x = null, y = null } = {}) 
   const e = emblemFor(id);
   const sz = Math.max(8, Math.round(Number(size) || 64));
   const pos = Number.isFinite(x) && Number.isFinite(y) ? ` x="${r1(x)}" y="${r1(y)}"` : '';
-  return `<svg class="zb${cls ? ' ' + cls : ''}" data-zb="${String(id).replace(/[^a-z0-9_]/gi, '')}"${pos} width="${sz}" height="${sz}" viewBox="-2 -2 70 70" style="fill:none;stroke:none;overflow:visible" aria-hidden="true" focusable="false">` + // eigen kleuren: geen fill of stroke van de omliggende stijl erven
+  return `<svg class="zb${cls ? ' ' + cls : ''}" data-zb="${String(id).replace(/[^a-z0-9_]/gi, '')}"${pos} width="${sz}" height="${sz}" viewBox="-2 -2 70 70" style="fill:none;stroke:none;overflow:visible" aria-hidden="true" focusable="false">` + // ds3-uitzondering: het beeldmerk is een tekening uit data (vorm, kleuren, letter per zender), geen icoon dat Phosphor kent; eigen kleuren: geen fill of stroke van de omliggende stijl erven
     `<path d="${shapePath(e.shape)}" transform="translate(3 3)" fill="${INK}"/>` + // ds3-uitzondering: de harde schaduw van het beeldmerk is deel van de tekening
     `<path d="${shapePath(e.shape)}" fill="${e.bg}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` +
     `<path d="${shapePath(e.shape, 0.84)}" fill="none" stroke="${e.fg}" stroke-opacity="0.5" stroke-width="1.4" stroke-linejoin="round"/>` +

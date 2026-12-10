@@ -76,7 +76,7 @@ ok(!L.lensActive() && !L.lensBlocks(3, 0.2), 'na de film staat alles er weer');
   ok(!!cutSetBox('keuken', { x: 0, y: 0 }) && Object.keys(SET_DIMS).every((k) => !!CUT_SET_DIMS[k]), 'elke kamer van de binnensets en Tessa\'s keuken');
   ok(cutSetBox('marktplein', { x: 0, y: 0 }) === null && cutSetBox('kantoor', { x: NaN, y: 0 }) === null, 'geen set of geen anker: geen volume');
   const host = read('game/js/cutscenehost.js');
-  ok(/const setBox = kit \? cutSetBox\(def\.set, anchor\) : null;/.test(host) && /openInteriorVolume\(setVolume, volumeOfRoom\(/.test(host), 'cutscenehost.js meldt de set aan als binnenruimte');
+  ok(/const setBox = kit \? cutSetBox\(def\.set, anchor\) : null;/.test(host) && /openInteriorVolume\(setVolume, \{ \.\.\.volumeOfRoom\([^\n]*floor: setBox\.z0 \}\)/.test(host), 'cutscenehost.js meldt de set aan als binnenruimte, met de vloer van de set (F3p)');
   ok(/if \(setVolume\) closeInteriorVolume\(setVolume\);/.test(host), 'en meldt hem af als de scène weggaat');
 }
 

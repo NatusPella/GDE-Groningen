@@ -27,11 +27,10 @@ const CSS = `
 #pad-wiel .pw-rij .pw-naam { flex: 1; }
 #pad-wiel .pw-rij .pw-sub { font-size: var(--ds-t-hulp); }
 /* het radiowiel (30-11): een cirkel over het spel, het spel loopt door. Vakken zijn SVG-groepen, het midden een div.
-   Kwaliteitsronde 0.70 (F3q): de wereld erachter vervaagt en vertraagt (radio.js, radiocard.js wheelSlowStep), het wiel stempelt open,
+   Kwaliteitsronde 0.70 (F3q): de wereld erachter dimt (een vlak inktfilter, geen glas: DS3) en vertraagt (radio.js, radiocard.js wheelSlowStep), het wiel stempelt open,
    elk vak draagt het beeldmerk van zijn zender en het gekozen vak schuift naar buiten. Beweging beperken: de --ds-m-tijden zijn 0. */
 #radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ds-c-ink-inkt) 20%, transparent) 0, color-mix(in srgb, var(--ds-c-ink-inkt) 66%, transparent) 78%);
-  -webkit-backdrop-filter: blur(6px) saturate(0.7); backdrop-filter: blur(6px) saturate(0.7);
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 45%, transparent);
   opacity: 0; transition: opacity var(--ds-m-lang) var(--ds-m-uit); }
 #radio-wiel.rw-open { opacity: 1; }
 #radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
@@ -50,7 +49,7 @@ const CSS = `
 #radio-wiel .rw-ic { pointer-events: none; transform-box: fill-box; transform-origin: center; transition: transform var(--ds-m-midden) var(--ds-m-stempel); }
 #radio-wiel .rw-vak.rw-sel .rw-ic { transform: scale(1.16); }
 #radio-wiel .rw-vak.rw-uit:not(.rw-sel) .rw-ic { opacity: 0.75; }
-#radio-wiel .rw-speelt rect { fill: var(--ds-c-ink-bord); transform-box: fill-box; transform-origin: bottom; animation: rw-eq calc(var(--ds-m-max) * 2) var(--ds-m-inuit) infinite alternate; }
+#radio-wiel .rw-speelt rect { fill: var(--ds-c-ink-bord); transform-box: fill-box; transform-origin: bottom; animation: rw-eq calc(var(--ds-m-max) * 2) var(--ds-m-inuit) infinite alternate; } /* ds3-lus: het speelt-nu-teken is een live-stip (beweging beperken: --ds-m-max is 0) */
 #radio-wiel .rw-speelt rect:nth-child(2) { animation-delay: calc(var(--ds-m-max) * -1.2); }
 #radio-wiel .rw-speelt rect:nth-child(3) { animation-delay: calc(var(--ds-m-max) * -0.5); }
 @keyframes rw-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }

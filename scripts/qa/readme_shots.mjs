@@ -85,6 +85,9 @@ const r = spawnSync(electron, ['.', '--windowed', '--stil', '--no-sandbox', '--f
   { cwd: path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 60 * 60 * 1000, killSignal: 'SIGKILL' });
 if (r.error) console.error('Electron starten mislukt (zet ELECTRON_EXE):', r.error.message);
 fs.writeFileSync(path.join(OUT, 'run.log'), `${r.stdout || ''}\n${r.stderr || ''}`);
+// het eindbeeld van de smoke-test is geen opname (alles is dan al gesloten, een leeg vlak); met _ ervoor slaat de beeldgate
+// het over, net als ui_shots (releasegate-proef 10-12, #1460)
+if (fs.existsSync(path.join(OUT, 'shots.png'))) fs.renameSync(path.join(OUT, 'shots.png'), path.join(OUT, '_smoke.png'));
 verwijderProfiel(profDir);
 let full = {};
 for (const l of (r.stdout || '').split('\n')) { const m = l.match(/^\[perf-script\] (.*)$/); if (m) try { full = JSON.parse(m[1]); } catch { /* laatste regel telt */ } }

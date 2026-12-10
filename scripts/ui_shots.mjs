@@ -78,6 +78,9 @@ for (const size of sizes) {
   const code = await new Promise((res) => child.on('close', res));
   clearTimeout(killer);
   fs.writeFileSync(path.join(out, `_log-${size}.txt`), log);
+  // het eindbeeld van de smoke-test zelf is geen scène (het harnas heeft alles al gesloten; in de releasegate een leeg vlak):
+  // met _ ervoor slaat de beeldgate het over (visual_gate.mjs), de scènes blijven <maat>-<scène>.png (releasegate-proef 10-12, #1460)
+  if (fs.existsSync(png)) fs.renameSync(png, path.join(out, `_smoke-${size}.png`));
   const shots = fs.readdirSync(out).filter((f) => f.startsWith(size + '-') && f.endsWith('.png'));
   const errs = log.split(/\r?\n/).filter((l) => /\[renderer\].*(error|NaN)/i.test(l));
   console.log(`   exit ${code}, ${shots.length} beelden, ${errs.length} fouten in de console`);

@@ -218,7 +218,7 @@ shot('samen-spelen', async () => {
   teleport(106, 58); await sleep(SETTLE * 0.5);
   const LU = await imp('lobbyui');
   PM.openPauseMenu('samen'); await sleep(1200);
-  const root = document.querySelector('#pause-menu [data-panel="samen"] .pm-inner');
+  const root = document.querySelector('#pause-menu [data-of="spel"][data-sub="samen"] .pm-samen-inner'); // Samen spelen is een tab onder Spel (pausemenu.js openPauseMenu)
   root.innerHTML = '';
   const hooks = { startHost() { return null; }, addGuest() {}, startClient() { return null; }, setMax() {}, kick() {}, onCode() {}, canJoin: () => ({ ok: true }), joined() {}, disconnect() {}, startSpel() {} };
   const v = LU.mountLobby(root, hooks, { keuze: 'host', startGate: true, spelNaam: 'Mijn eerste zomer' });
@@ -452,7 +452,7 @@ shot('mini-discgolf', async () => {
   await liveShot('mini-discgolf-aim', 500);
   G.throwAt(0.85); await sleep(2200); await liveShot('mini-discgolf-worp', 100);
   await sleep(3500); await liveShot('mini-discgolf-na', 100);
-  G.skip && G.skip(); await sleep(500);
+  G.quit(); await sleep(800); // skip zette alleen de baan op klaar: het spel bleef lopen en de volgende beelden toonden de discgolfbaan (releasegate-proef 10-12)
 });
 shot('mini-pitchputt', async () => {
   const G = window.__pitchputt;
@@ -461,6 +461,7 @@ shot('mini-pitchputt', async () => {
   await liveShot('mini-pitch-aim', 500);
   G.shoot(0.8); await sleep(1800); await liveShot('mini-pitch-bal', 100);
   await sleep(3000); await liveShot('mini-pitch-na', 100);
+  G.quit(); await sleep(800); // anders blijft de baan open en tonen de volgende beelden pitch-and-putt (releasegate-proef 10-12)
 });
 shot('mini-reuzenrad', async () => {
   const K = window.__kermis; const H = window.__hoogvlieger;

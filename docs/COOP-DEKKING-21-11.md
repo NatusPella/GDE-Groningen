@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 59 systemen: 55 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 50 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 59 systemen: 55 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 48 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -99,7 +99,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Instellingen | lokaal per apparaat | Instellingen zijn per apparaat (gde-settings); niemand beheert de instellingen van een ander. | Geen. | Niets te herstellen. | nee | `settings_online_test`, `instellingen_test` | OK |
 | Opslaan, laden en savegames | gedeeld, gesynct | Het spel van wie het opende wordt gespeeld; wat een gast verdient gaat in zijn eigen actieve savegame (GAST_VELDEN). | Checkpoints per speler; beloning per gebeurtenis, nooit pas aan het einde. | Bij een crash of wegvallen verliest niemand geld of voortgang. | ja: 1 (savegame 1) | `coopsave_test`, `guestsave_test`, `coopladen_test`, `compat_saves_test` | OK |
 | Hostwissel en overname | gedeeld, gesynct | De langst verbonden speler neemt over uit de herstelsnapshot; tijd, weer, politie, verkeer en opdrachtstand blijven. | Niemand verliest iets. | Een harde crash van de host: de opvolger opent zijn kamer en de anderen sluiten aan. | ja: 2 (coophostwisselnet 2) | `coophostwissel_test`, `coophostwisselwereld_test`, `hostwissel_test`, `viersp_hostwissel_test` | OK |
-| Netwerk, wachtkamer en openbare lijst | gedeeld, gesynct | Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen. | Geen. | Kort wegvallen en opnieuw verbinden (#982, #983); kicken en verbannen door de host. | ja: 7 (coopnet 7) | `coopnet_test`, `coopcore_test`, `coop_tcp_test`, `net_lifecycle_test`, `net_protocol_test`, `net_rejoin_test`, `samen_sweep_test`, `gastneer_test` | OK |
+| Netwerk, wachtkamer en openbare lijst | gedeeld, gesynct | Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen. | Geen. | Kort wegvallen en opnieuw verbinden (#982, #983); kicken en verbannen door de host. | ja: 5 (coopnet 5) | `coopnet_test`, `coopcore_test`, `coop_tcp_test`, `net_lifecycle_test`, `net_protocol_test`, `net_rejoin_test`, `samen_sweep_test`, `gastneer_test` | OK |
 | **Technisch** | | | | | | | |
 | Beeld, performance, build en tooling zonder spelregel | lokaal per apparaat | Beeld en techniek zonder eigen spelregel: elke client bouwt zijn eigen beeld uit dezelfde data. | Geen. | Niets te herstellen. | ja: 1 (world 1) | nvt | nvt |
 | **Instellingen** | | | | | | | |
