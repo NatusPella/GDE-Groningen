@@ -44,6 +44,8 @@ t('rangSlot: dicht onder de eis, open erboven, nooit voor wie de hoeve niet kree
   const s = R.rangSlot({ niveau: 2, hoeve: true }, 'machine', 'maaidorser');
   assert.equal(s.eis, 4); assert.equal(s.titel, 'Loonwerker'); assert.equal(s.nu, 'Zaaier');
   assert.match(s.tekst, /Vanaf Loonwerker/); assert.match(s.tekst, /Zaaier/);
+  assert.match(s.tekst, /loonwerker voor je/, 'een oogstmachine op slot zegt hoe je tot dan oogst (audit 0.70)');
+  assert.ok(!/loonwerker/.test(R.rangSlot({ niveau: 1, hoeve: true }, 'machine', 'trekker-groot').tekst), 'alleen bij een oogstmachine');
   assert.equal(R.rangSlot({ niveau: 4, hoeve: true }, 'machine', 'maaidorser'), null);
   assert.equal(R.rangSlot({ niveau: 1, hoeve: true }, 'perceel', 'zeldenrust-wei'), null, 'de geschonken hoeve is nooit dicht');
   assert.equal(R.rangSlot({ niveau: 1, hoeve: true }, 'perceel', 'p123456789abc'), null, 'de percelen van Bezit hebben hun eigen poort');

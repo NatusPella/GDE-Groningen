@@ -135,5 +135,9 @@ t('de hoeve is geen geldbron: de percelen zijn niet te verkopen', () => {
   assert.equal(L.getBezit().parcels['zeldenrust-wei'].lg, 1);
 });
 
+t('de schenkingsregel zegt hoe je eerst oogst en dat thuis De Zonnehoek blijft tot je de hoeve thuis maakt (audit landbouw 0.70)', () => {
+  for (const r of [S.SCHENKING_REGEL, S.SCHENKING_REGEL_STIL]) { assert.match(r, /loonwerker/); assert.match(r, /Erf en opslag/); assert.match(r, /thuis/); }
+});
+
 console.log(`boerstory_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);
