@@ -8,6 +8,7 @@ import { placeFindings, floorFindings, bridgeFindings, runWorld } from './wiebel
 import { STORY_FACADES, storyFacadeOf, WIEBELWERK_GID, WIEBELWERK_GREEN, KIT_FLOOR_LIFT } from '../game/js/storyfacades.js';
 import { STORY_BUILDINGS } from '../game/js/interiorkinds.js';
 import { REAL_SETS } from '../game/js/realsets.js';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0, bad = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
@@ -72,7 +73,7 @@ ok(KIT_FLOOR_LIFT >= 0.02, 'de kitvloer ligt boven de grond', String(KIT_FLOOR_L
   ok(r([raised, foot]).some((f) => f.kind === 'deck-below-parallel'), 'een voetdek op straatniveau naast een verhoogd autodek gevlagd');
 }
 // the real place
-const world = fileURLToPath(new URL('../game/world/', import.meta.url));
+const world = fileURLToPath(worldDirUrl());
 if (!fs.existsSync(world + 'index.json')) console.log('SKIP wiebelwerk_test (wereld): geen game/world');
 else {
   const res = await runWorld(world);

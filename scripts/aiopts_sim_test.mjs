@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const verbose = process.argv.includes('--verbose');
 const alleen = (process.argv.find((a) => a.startsWith('--alleen=')) || '').slice(9).split(',').filter(Boolean);
@@ -37,8 +38,7 @@ Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 
   console.log('ok   puur: tussendoel, aankomst ambulance, schakels van de colonne');
 }
 
-const env = process.env.GDE_PREBUILT_WORLD;
-const root = env ? pathToFileURL(env.replace(/[\/]*$/, '/')) : new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log('SKIP aiopts_sim_test: geen game/world met de provincie (zet GDE_PREBUILT_WORLD)');
   process.exit(0);

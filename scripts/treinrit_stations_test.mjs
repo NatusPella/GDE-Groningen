@@ -4,7 +4,8 @@
 // moet een treinstuk op een echt spoor hebben (treinStukken) en lang genoeg zijn (ritKanEcht), anders ziet de speler de plaatjesscène.
 import fs from 'node:fs';
 import './node3d.mjs';
-const root = new URL('../game/world/', import.meta.url);
+import { worldDirUrl } from './lib/worldlocator.mjs';
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP treinrit_stations_test.mjs: geen game/world met de provincie'); process.exit(0); }
 const S = await import('../game/js/tilestore.js');
 const TW = await import('../game/js/tileworld.js');

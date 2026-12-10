@@ -7,6 +7,15 @@
 import './node3d.mjs';
 import fs from 'node:fs';
 import { worldDirUrl } from './lib/worldlocator.mjs';
+import v8 from 'node:v8';
+import { spawnSync } from 'node:child_process';
+
+// Twee provincierasters in één proces (met en zonder de gaten) passen niet in de standaardheap van 4 GB (F4d, #1460:
+// out of memory na 130 s op de wereld van 10-12): de test start zichzelf dan opnieuw met 8 GB.
+if (v8.getHeapStatistics().heap_size_limit < 6e9) {
+  const r = spawnSync(process.execPath, ['--max-old-space-size=8192', ...process.argv.slice(1)], { stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
 
 const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP no game/world with the province layer'); process.exit(0); }

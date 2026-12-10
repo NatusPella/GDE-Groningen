@@ -13,6 +13,7 @@
 //   node scripts/boat_land_test.mjs [--wereld]
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const { keepBoatOffShore } = await import('../game/js/util.js');
 const { rescueBoat } = await import('../game/js/vehicle.js');
 const { PLACES } = await import('../game/js/missions_akte4.js');
@@ -83,7 +84,7 @@ ok(Math.abs(PLACES.veendamBoot[0] - 53.1050) > 0.01, 'de oude start op het land 
 
 // --- op de echte tegels (--wereld) ------------------------------------------------------
 if (process.argv.includes('--wereld')) {
-  const root = new URL('../game/world/', import.meta.url);
+  const root = worldDirUrl();
   if (!fs.existsSync(new URL('index-provincie.json', root))) {
     console.log('SKIP --wereld: geen game/world met de provincie');
   } else {

@@ -16,7 +16,8 @@ const VERBOSE = process.argv.includes('--verbose');
 const DEBUG = process.argv.includes('--debug');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? +a.slice(k.length + 3) : d; };
 const root = new URL('../game/', import.meta.url);
-const roadFile = new URL('world/provincie-roads.json.gz', root);
+const { worldDirUrl } = await import('./lib/worldlocator.mjs');
+const roadFile = new URL('provincie-roads.json.gz', worldDirUrl());
 if (!fs.existsSync(roadFile)) { console.log('SKIP no game/world with the province road net (scripts/world/build_province.mjs)'); process.exit(0); }
 import { loadCityWorld } from './lib/loadworld.mjs';
 const R = await import('../game/js/routing.js');

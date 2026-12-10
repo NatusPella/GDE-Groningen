@@ -11,6 +11,7 @@
 //   node scripts/grass_water_paved_test.mjs   (game/world nodig; zonder provincie SKIP voor dat deel)
 import fs from 'node:fs';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const THREE = await import('three');
 const { dryPavedIndices, pavedTester, triangleOnPaved } = await import('../game/js/greenwater.js');
 const { waterIndexAt, getWaterIndex } = await import('../game/js/waterindex.js');
@@ -78,7 +79,7 @@ const pavedTriangles = (pos, idx, on) => {
 }
 
 // --- de provincie: het water van de tegels ------------------------------------
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log('SKIP provincie: game/world heeft geen index-provincie.json');
 } else {

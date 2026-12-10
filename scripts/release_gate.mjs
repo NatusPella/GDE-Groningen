@@ -97,7 +97,9 @@ function zwaarItems(rapportMap) {
 function faseStatisch(ctx) {
   const d = path.join(ctx.out, 'static');
   const items = [];
-  const tests = runStep('run_tests', process.execPath, ['scripts/run_tests.mjs'], { ms: 75 * 60e3, logDir: d });
+  // --gate: een wereldtest die om de wereld werd overgeslagen telt hier als rood (F4d, #1460); de release heeft alleen
+  // desktop/build/game/world, dus die gaat als GAME_WORLD mee (anders stonden 83 wereldtests op SKIP en heette static groen).
+  const tests = runStep('run_tests', process.execPath, ['scripts/run_tests.mjs', '--gate'], { ms: 75 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
   items.push({ naam: 'run_tests (lichte suite en CI-selectie)', status: tests.code === 0 ? 'PASS' : tests.code === 3 ? 'SKIP' : 'FAIL', code: tests.code === 0 ? 0 : tests.code === 3 ? 3 : 1, secs: tests.secs, detail: tests.code === 0 ? '' : MELDING(tests) });
 
   const geheim = runStep('secrets_scan', process.execPath, ['scripts/secrets_scan.mjs'], { ms: 20 * 60e3, logDir: d });

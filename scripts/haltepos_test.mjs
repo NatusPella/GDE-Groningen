@@ -4,6 +4,7 @@
 //   node scripts/haltepos_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const B = await import('../game/js/busroutes.js');
 const P = await import('../game/js/haltepos.js');
 let n = 0, fails = 0;
@@ -73,7 +74,7 @@ ok(P.haltePlek(null, l0, sH).bron === 'oud', 'zonder kaart: terugval');
 }
 
 // --- de echte haltedata ---
-const busFile = new URL('../game/world/provincie-bus.json', import.meta.url);
+const busFile = new URL('provincie-bus.json', worldDirUrl());
 const { loadGameWorld, loadArea } = await import('./worldload.mjs');
 const T = fs.existsSync(busFile) ? await loadGameWorld() : null;
 if (!T) console.log('SKIP haltepos_test echte wereld: geen game/world');

@@ -4,6 +4,7 @@
 //   node scripts/levendestad_wereld_test.mjs [--secs=150]
 // Slaat over zonder game/world (desktop stage of een junction naar een gebouwde wereld).
 import './node3d.mjs';
+import fs from 'node:fs';
 const secsArg = process.argv.find((a) => a.startsWith('--secs='));
 const TT = secsArg ? +secsArg.slice(7) : 150;
 let seed = +(process.env.SEED || 7);
@@ -79,6 +80,7 @@ ok(result.avond.horeca > result.middag.horeca && result.avond.horeca > 0.3, 'avo
 // --- straatgebeurtenissen: neerzetten, laten spelen, wegrijden ----------------------------------------------------
 const placed = [], missed = [];
 let msEv = 0, evFrames = 0, evMax = 0;
+const evMs = [];
 for (const id of EVENT_IDS) {
   const w = makeWorld(15, 4);
   w.time = 500; virtueleMs = 500000;
@@ -99,7 +101,7 @@ for (const id of EVENT_IDS) {
     const a = realNow();
     SE.updateStreetEvents(DT, w);
     const ms = realNow() - a;
-    msEv += ms; evFrames++; evMax = Math.max(evMax, ms);
+    msEv += ms; evFrames++; evMax = Math.max(evMax, ms); evMs.push(ms);
     P.updatePedestrians(DT, w);
     W.updateWildlife(DT, w);
     for (const p of actors) if (p.speechText && p.speechUntil > w.time) said++;
@@ -119,7 +121,29 @@ for (const id of EVENT_IDS) {
 console.log(`  straatgebeurtenissen neergezet: ${placed.join(', ')}${missed.length ? '; geen plek gevonden (zonder cityprops in Node): ' + missed.join(', ') : ''}`);
 console.log(`  updateStreetEvents: ${(msEv / Math.max(1, evFrames)).toFixed(3)} ms/beeld gemiddeld met een actieve scène, max ${evMax.toFixed(2)} ms`);
 ok(placed.length >= 5, 'minstens vijf soorten vinden een plek in het centrum', placed.join());
-ok(evMax < 8, 'geen enkel beeld boven 8 ms voor de straatgebeurtenissen', evMax.toFixed(2));
+// Het budget per beeld (F4d, #1460): de rit is deterministisch (vaste seed, virtuele klok), dus een beeld dat door de code
+// zwaar is, is in elke run hetzelfde beeld. Een uitschieter doordat de machine druk is (gemeten: 9,8 ms bij 0,017 ms
+// gemiddeld) valt op een willekeurig beeld. Boven het budget meten we de hele test nog een keer in een vers proces en tellen
+// per beeld de snelste van de twee; alleen een beeld dat in beide runs te zwaar is, faalt.
+const EV_BUDGET = Number(process.env.GDE_LEVENDESTAD_BUDGET_MS) || 8; // alleen lager zetten om de hermeting zelf te toetsen
+if (process.env.GDE_LEVENDESTAD_HERMETING) {
+  fs.writeFileSync(process.env.GDE_LEVENDESTAD_HERMETING, JSON.stringify({ placed, evMs }));
+  process.exit(0);
+}
+let evBudget = evMs;
+if (evMax >= EV_BUDGET) {
+  const { spawnSync } = await import('node:child_process'), os = await import('node:os'), path = await import('node:path');
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gde-levendestad-')), 'run2.json');
+  console.log(`  zwaarste beeld ${evMax.toFixed(1)} ms boven ${EV_BUDGET} ms: de test nog een keer meten`);
+  spawnSync(process.execPath, process.argv.slice(1), { stdio: 'ignore', env: { ...process.env, GDE_LEVENDESTAD_HERMETING: tmp } });
+  let r2 = null;
+  try { r2 = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { /* tweede run mislukt: de eerste telt */ }
+  fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
+  ok(r2 && r2.placed.join() === placed.join() && r2.evMs.length === evMs.length, 'de tweede meting speelt precies dezelfde scènes', r2 ? `${r2.evMs.length} beelden` : 'geen tweede meting');
+  if (r2 && r2.evMs.length === evMs.length) evBudget = evMs.map((ms, i) => Math.min(ms, r2.evMs[i]));
+}
+const evWorst = Math.max(0, ...evBudget);
+ok(evWorst < EV_BUDGET, `geen enkel beeld boven ${EV_BUDGET} ms voor de straatgebeurtenissen`, `${evWorst.toFixed(2)} ms (beeld ${evBudget.indexOf(evWorst)})`);
 
 // --- verkeersreacties: kosten van de classificatie per AI-voertuig ---------------------------------------------------
 {

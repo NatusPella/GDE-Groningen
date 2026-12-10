@@ -2,8 +2,9 @@
 // reparaties van vaarnet_fixes.json en de kade-ankers. Zonder game/world met de provincielaag: laadBootWereld() geeft null (SKIP).
 import fs from 'node:fs';
 import '../node3d.mjs';
+import { worldDirUrl } from './worldlocator.mjs';
 
-const root = new URL('../../game/world/', import.meta.url);
+const root = worldDirUrl();
 const game = new URL('../../game/', import.meta.url);
 
 export async function laadBootWereld() {

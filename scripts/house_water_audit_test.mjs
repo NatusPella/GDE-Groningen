@@ -7,7 +7,8 @@
 import './node3d.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-const root = new URL('../game/world/', import.meta.url);
+import { worldDirUrl } from './lib/worldlocator.mjs';
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP house_water_audit_test: geen game/world met de provincie'); process.exit(0); }
 const G = await import('../game/js/gdt.js');
 // alleen de provincietegels: de stad heeft haar eigen woonboten en kades

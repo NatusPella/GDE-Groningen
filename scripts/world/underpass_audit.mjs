@@ -17,9 +17,10 @@ import '../node3d.mjs';
 import { DECK_T, surfaceAt, resolveElevWalls, ribbonAt, surfaceHalfWidth } from '../../game/js/elevation.js';
 import { closestPointOnSegment } from '../../game/js/util.js';
 import { nodeKey } from '../../game/js/roadprofile.js';
+import { worldDir } from '../lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const worldDir = () => path.resolve(process.env.GAME_WORLD || path.join(ROOT, 'game', 'world'));
+export { worldDir };
 export const heeftWereld = () => fs.existsSync(path.join(worldDir(), 'index.json'));
 
 // de loopvlakte moet een mens (1,8 m) en een auto (2,0 m) erdoor laten, met een hand lucht

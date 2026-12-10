@@ -6,6 +6,7 @@
 // bus en trein via de echte rit lopen en niet via het laadscherm of de oude plaatjesscène.
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? +a.slice(k.length + 3) : d; };
 let n = 0, fails = 0;
 const ok = (c, m, i = '') => { n++; if (!c) { fails++; console.log(`FAIL ${m}${i !== '' ? ` (${i})` : ''}`); } };
@@ -57,7 +58,7 @@ const { ritRoute } = await import('../game/js/ridepath.js');
 }
 
 // ---- de echte kaart ------------------------------------------------------------------------------------------
-const busFile = new URL('../game/world/provincie-bus.json', import.meta.url);
+const busFile = new URL('provincie-bus.json', worldDirUrl());
 if (!fs.existsSync(busFile)) { console.log('  (geen game/world: alleen de pure controles)'); console.log(fails ? `${fails} van ${n} mislukt` : `ritbus_test: ok (${n} controles)`); process.exit(fails ? 1 : 0); }
 const { loadGameWorld } = await import('./worldload.mjs');
 const T = await loadGameWorld();
@@ -117,7 +118,7 @@ ok(geenRit.length === 0, 'elke busreis heeft een echt pad voor de rit', geenRit.
   const S = await import('../game/js/tilestore.js');
   const TW = await import('../game/js/tileworld.js');
   const PW = await import('../game/js/provinceworld.js');
-  const root = new URL('../game/world/', import.meta.url);
+  const root = worldDirUrl();
   const files = new Proxy({}, { get: (o, f) => (typeof f === 'string' ? (o[f] || (o[f] = new Uint8Array(fs.readFileSync(new URL(f, root))))) : undefined) });
   const T2 = await TW.loadTileWorld('world/', { source: new S.MemorySource(files), pool: false, extra: ['index-provincie.json'] });
   const m2 = T2.world;

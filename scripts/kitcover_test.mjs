@@ -2,6 +2,7 @@
 //   node scripts/kitcover_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDir, worldDirUrl } from './lib/worldlocator.mjs';
 
 const K = await import('../game/js/landmarkkit.js');
 let n = 0, bad = 0;
@@ -29,11 +30,11 @@ check('andere kits (boerderij, toren) tellen niet mee', !K.kitCoversBuilding({ k
 check('borg: het huis onder de borg wordt gedekt', K.kitCoversBuilding({ kind: 'castle', x: 0, y: 0, angle: 0, len: 40, wid: 16 }, { type: 'house', pts: rect(2, 1, 36, 14) }));
 
 // de echte kits uit game/landmarkkits.json: elk gedekt gebouw is een gewoon gebouw naast zijn kit (met de provinciewereld; anders SKIP)
-const idx = new URL('../game/world/index-provincie.json', import.meta.url);
+const idx = new URL('index-provincie.json', worldDirUrl());
 if (!fs.existsSync(idx)) console.log('SKIP echte kits: geen game/world');
 else {
   const { loadAround } = await import('./world/tegelprobe.mjs');
-  const world = { dir: new URL('../game/world/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'), index: JSON.parse(fs.readFileSync(idx, 'utf8')) };
+  const world = { dir: worldDir(), index: JSON.parse(fs.readFileSync(idx, 'utf8')) };
   const kits = JSON.parse(fs.readFileSync(new URL('../game/landmarkkits.json', import.meta.url), 'utf8')).items;
   const pick = (re, k) => kits.find((i) => i.k === k && re.test(i.n || ''));
   for (const [re, k, naam] of [[/^PKN Ontmoetingskerk$/, 'church', 'PKN Ontmoetingskerk (building=yes)'], [/^De Leeuw$/, 'mill', 'molen De Leeuw'], [/^Allersmaborg$/, 'castle', 'Allersmaborg']]) {

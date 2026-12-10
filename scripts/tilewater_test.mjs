@@ -8,10 +8,11 @@
 import './node3d.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
 const full = (d) => fs.existsSync(new URL('index.json', d)) && fs.existsSync(new URL('index-provincie.json', d));
-const root = full(new URL('../game/world/', import.meta.url)) ? new URL('../game/world/', import.meta.url) : new URL('../desktop/build/game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!full(root)) { console.log('SKIP no game/world with the province layer'); process.exit(0); }
 
 const G = await import('../game/js/gdt.js');

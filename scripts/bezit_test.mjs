@@ -14,6 +14,7 @@ import * as PC from '../game/js/percelen.js';
 import * as B from '../game/js/boerderij.js';
 import { KEYS, BASE_KEYS } from '../game/js/storagekeys.js';
 import { streekAt } from '../game/js/regioleven.js';
+import { worldDir } from './lib/worldlocator.mjs';
 
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
@@ -227,7 +228,7 @@ t('poort van de verhaal-epic: nieuw spel dicht, akte 2 opent Percelen, akte 3 Be
 });
 
 // ---- de echte index (alleen als die er is) ----
-const dir = process.env.BEZIT_INDEX_DIR || path.resolve(import.meta.dirname, '../game/world');
+const dir = process.env.BEZIT_INDEX_DIR || worldDir();
 const f = path.join(dir, 'bezit-percelen.json');
 if (fs.existsSync(f)) {
   const ix = PI.createParcelIndex(JSON.parse(fs.readFileSync(f, 'utf8')));

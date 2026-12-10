@@ -5,6 +5,7 @@
 //   node scripts/monumentzone_test.mjs
 import fs from 'node:fs';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const Z = await import('../game/js/heritagearea.js');
 const D = await import('../game/js/monumentdecor.js');
@@ -254,7 +255,7 @@ for (const z of Z.HERITAGE_AREAS) {
 }
 
 // --- 11. het gebied naast de tegels (zonder game/world: SKIP) -----------------------------------------------------------
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log('SKIP monumentzone_test (tegels): geen game/world met de provincie');
 } else {

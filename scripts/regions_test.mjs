@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { wgsToWorld } from '../game/js/rdnew.js';
 import { regionAt, areaNameAt, placeNameAt, landRegionAt, setRegionData, regionLabels, seaRing } from '../game/js/regions.js';
 import { setWorldPlaces } from '../game/js/worldplaces.js';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let bad = 0;
 const fail = (m) => { bad++; console.error('FAIL', m); };
@@ -94,7 +95,7 @@ setWorldPlaces([]);
 }
 
 // with the built province layer the same answers
-const idx = new URL('../game/world/index-provincie.json', import.meta.url);
+const idx = new URL('index-provincie.json', worldDirUrl());
 if (fs.existsSync(idx)) {
   const g = JSON.parse(fs.readFileSync(idx, 'utf8')).global;
   setRegionData(g);

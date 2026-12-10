@@ -6,6 +6,7 @@
 //   node scripts/countrylife_turn_test.mjs [stride]
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
 const CL = await import('../game/js/countrylife.js');
@@ -21,7 +22,7 @@ ok(Math.abs(f(Math.PI) - 0.4) < 1e-9, 'turning back: 40 %');
 ok(Math.abs(f(2 * Math.PI) - 1) < 1e-9 && Math.abs(f(Math.PI * 2.5) - 0.7) < 1e-9, 'angles wrap round');
 for (let t = -3; t < 3; t += 0.2) ok(f(t) <= 1 && f(t) >= 0.4, 'between 40 % and 100 %');
 
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (fs.existsSync(new URL('index-provincie.json', root))) {
   const G = await import('../game/js/gdt.js');
   const S = await import('../game/js/tilestore.js');

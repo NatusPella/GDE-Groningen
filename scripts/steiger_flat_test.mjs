@@ -6,6 +6,7 @@
 // node scripts/steiger_flat_test.mjs   (het wereldstuk vraagt game/world met de provinciewereld; zonder die SKIP)
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 // (home.js laadt three van een URL en past niet in node: de lijn lezen we uit de bron)
 const src = fs.readFileSync(new URL('../game/js/home.js', import.meta.url), 'utf8');
@@ -23,7 +24,7 @@ const body = (src.match(/function mooringPoint\([^)]*\) \{([\s\S]*?)\n\}/) || []
 ok(body && !/isInWater|surfaceAt|waterAt|map/.test(body), 'mooringPoint leest geen kaart (stabiel over frames)');
 ok(!/bankSide/.test(src), 'geen kaartafhankelijke oeverzijde meer voor de boten');
 
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log(`${fails ? 'FAIL' : 'OK'} steiger_flat_test: ${n - fails}/${n} (wereldstuk SKIP, geen game/world met de provinciewereld)`); process.exit(fails ? 1 : 0); }
 
 const { setCountryBounds } = await import('../game/js/countryfield.js');

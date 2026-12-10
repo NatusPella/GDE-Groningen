@@ -8,6 +8,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { findWorld } from './worldlocator.mjs';
 
 // Tests die tijd of pakketverlies in een eigen simulatie meten: ze halen hun eigen aannames niet als er drie
 // tegelijk draaien en draaien dus na de pool, één voor één (#519).
@@ -120,7 +121,8 @@ export function laadBehoeften(root) {
   } catch { return {}; }
 }
 
-export const wereldAanwezig = (root) => fs.existsSync(path.join(root, 'game', 'world', 'index-provincie.json'));
+// Dezelfde zoeker als de wereldtests zelf (scripts/lib/worldlocator.mjs): game/world, GAME_WORLD, GDE_PREBUILT_WORLD of de gestagede wereld.
+export const wereldAanwezig = (root, env = process.env) => !!findWorld(root, env);
 export const dataCacheAanwezig = (root) => fs.existsSync(path.join(root, 'data', 'cache', 'province'));
 
 // -> '' (draaien) of de SKIP-reden. `omgeving`: { wereld: bool, three: bool, data?: bool }.
@@ -128,7 +130,7 @@ export const dataCacheAanwezig = (root) => fs.existsSync(path.join(root, 'data',
 export function skipReden(naam, behoeften, omgeving) {
   const b = behoeften && Object.prototype.hasOwnProperty.call(behoeften, naam) ? behoeften[naam] : null;
   if (!b) return '';
-  if (b.wereld && !omgeving.wereld && !(b.data && omgeving.data)) return `needs-world: game/world ontbreekt (cd desktop && npm run stage)${b.reden ? '; ' + b.reden : ''}`;
+  if (b.wereld && !omgeving.wereld && !(b.data && omgeving.data)) return `needs-world: game/world ontbreekt (geen gebouwde wereld in game/world, desktop/build/game/world, GAME_WORLD of GDE_PREBUILT_WORLD; cd desktop && npm run stage)${b.reden ? '; ' + b.reden : ''}`;
   if (b.three && !omgeving.three) return 'needs-three: three.js niet gevonden (cd desktop && npm run stage, of zet GDE_VENDOR_CACHE)';
   return '';
 }

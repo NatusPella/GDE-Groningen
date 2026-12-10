@@ -5,6 +5,7 @@ import { ankerVan, ANKERPUNTEN } from '../game/js/ankerpunten.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0, bad = 0;
 const ok = (c, name) => { n++; if (!c) { bad++; console.log('FAIL', name); } };
@@ -54,7 +55,7 @@ ok(daypart(7) === 'ochtend' && daypart(13) === 'middag' && daypart(21) === 'avon
 }
 // het hart van elk profiel ligt op land, niet in een waterpolygoon van de provinciegegevens (#346: Zoutkamp lag in het Reitdiep)
 {
-  const dir = new URL('../game/world/', import.meta.url), idx = new URL('index-provincie.json', dir);
+  const dir = worldDirUrl(), idx = new URL('index-provincie.json', dir);
   if (!fs.existsSync(idx)) console.log('SKIP waterhart: geen game/world');
   else {
     const { loadAround } = await import('./world/tegelprobe.mjs');

@@ -5,12 +5,13 @@
 //   node scripts/busstop_world_test.mjs [--lijnen=N] [--verbose]
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 let seed = 4242;
 Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 await import('../game/js/player.js');
 const { loadGameWorld } = await import('./worldload.mjs');
 const T = await loadGameWorld();
-const busFile = new URL('../game/world/provincie-bus.json', import.meta.url);
+const busFile = new URL('provincie-bus.json', worldDirUrl());
 if (!T || !fs.existsSync(busFile)) { console.log('SKIP busstop_world_test: geen game/world'); process.exit(0); }
 const map = T.world;
 const B = await import('../game/js/busroutes.js');

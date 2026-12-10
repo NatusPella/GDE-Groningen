@@ -36,6 +36,7 @@ const world = { map, vehicles: [], pedestrians: [], bullets: [], particles: [], 
 TL.initTrafficLights(world);
 const DT = 1 / 30;
 let steps = 0, bytes = 0, worstMs = 0, totMs = 0;
+const frameMs = [];
 for (let t = 0, f = 0; t < 80; t += DT, f++) {
   virtueleMs = t * 1000;
   world.time = t;
@@ -53,6 +54,7 @@ for (let t = 0, f = 0; t < 80; t += DT, f++) {
   if (measure && !profile) {
     bytes += Math.max(0, process.memoryUsage().heapUsed - before);
     steps += cars.length; totMs += ms; if (ms > worstMs) worstMs = ms;
+    frameMs.push(ms);
   }
   if (profile && measure) { for (const v of cars) { v.x += Math.cos(v.angle) * v.speed * DT * 0; } continue; }
   for (const v of cars) V.resolveVehicleBuildingCollision(v, map, DT);
@@ -80,6 +82,30 @@ const perStep = bytes / Math.max(1, steps);
 console.log(`${steps} auto-stappen: ${perStep.toFixed(0)} B per auto-stap kortlevend, ${(totMs / (steps / 30)).toFixed(3)} ms per frame (gemiddeld), zwaarste frame ${worstMs.toFixed(2)} ms`);
 ok(steps > 300, 'er zijn auto-stappen gemeten', String(steps));
 ok(perStep < 9000, 'de verkeers-AI maakt niet meer kortlevend afval per auto-stap dan de gemeten stand (restpunt, zie docs/VERKEER-AUDIT-21-11.md)', `${perStep.toFixed(0)} B`);
-ok(worstMs < 25, 'het zwaarste AI-frame blijft onder het tijdbudget van 25 ms voor 30 auto\'s', `${worstMs.toFixed(1)} ms`);
+// Het tijdbudget (F4d, #1460). De rit is deterministisch (vaste seed, virtuele klok): een frame dat door de code zwaar is,
+// is in elke run hetzelfde frame. Een uitschieter doordat de machine druk is (de releasegate draait tests naast elkaar)
+// valt op een willekeurig frame. Haalt het zwaarste frame het budget niet, dan meten we de hele rit nog een keer in een
+// vers proces en tellen per frame de snelste van de twee: alleen een frame dat in beide runs te zwaar is, faalt.
+const BUDGET_MS = Number(process.env.GDE_VERKEER_BUDGET_MS) || 25; // alleen lager zetten om de hermeting zelf te toetsen
+const pct = (arr, p) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))] || 0; };
+console.log(`frames ${frameMs.length}: p50 ${pct(frameMs, 0.5).toFixed(2)} ms, p99 ${pct(frameMs, 0.99).toFixed(2)} ms, max ${worstMs.toFixed(2)} ms`);
+if (process.env.GDE_VERKEER_HERMETING) {
+  (await import('node:fs')).writeFileSync(process.env.GDE_VERKEER_HERMETING, JSON.stringify({ som: som.toFixed(6), frameMs }));
+  process.exit(0);
+}
+let budgetMs = frameMs;
+if (worstMs >= BUDGET_MS) {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gde-verkeer-')), 'run2.json');
+  console.log(`zwaarste frame ${worstMs.toFixed(1)} ms boven ${BUDGET_MS} ms: de rit nog een keer meten`);
+  spawnSync(process.execPath, ['--expose-gc', ...process.argv.slice(1)], { stdio: 'ignore', env: { ...process.env, GDE_VERKEER_HERMETING: tmp } });
+  let r2 = null;
+  try { r2 = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch (e) { /* tweede run mislukt: de eerste telt */ }
+  fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
+  ok(r2 && r2.som === som.toFixed(6) && r2.frameMs.length === frameMs.length, 'de tweede meting rijdt precies dezelfde rit', r2 ? `som ${r2.som}, ${r2.frameMs.length} frames` : 'geen tweede meting');
+  if (r2 && r2.frameMs.length === frameMs.length) budgetMs = frameMs.map((ms, i) => Math.min(ms, r2.frameMs[i]));
+}
+const worstBeide = Math.max(...budgetMs);
+ok(worstBeide < BUDGET_MS, `het zwaarste AI-frame blijft onder het tijdbudget van ${BUDGET_MS} ms voor 30 auto's`, `${worstBeide.toFixed(1)} ms (frame ${budgetMs.indexOf(worstBeide)})`);
 console.log(`verkeer_alloc_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

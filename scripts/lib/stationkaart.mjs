@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../node3d.mjs';
+import { worldDir } from './worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const wereld = () => path.resolve(process.env.GAME_WORLD || path.join(ROOT, 'game', 'world'));
+const wereld = () => worldDir();
 export const heeftStationkaart = () => fs.existsSync(path.join(wereld(), 'index-provincie.json'));
 
 export async function laadStationKaart() {

@@ -13,11 +13,12 @@ const MAX = arg('max', 1.3);
 // waar de stadsgraaf zelf geen weg heeft (zie cityGap) komt de route uit het provincienet alleen: ruimer, tot #90 één graaf maakt
 const MAX_GAP = arg('maxgap', 1.5);
 const DEBUG = (process.argv.find((x) => x.startsWith('--debug=')) || '').slice(8);
-const roadFile = new URL('../game/world/provincie-roads.json.gz', import.meta.url);
+const roadFile = new URL('provincie-roads.json.gz', worldDirUrl());
 if (!fs.existsSync(roadFile)) { console.log('SKIP geen game/world met het provincienet (scripts/world/build_province.mjs)'); process.exit(0); }
 import { loadCityWorld } from './lib/loadworld.mjs';
 import { roadAllowed, oneWayFor } from '../game/js/roadaccess.js';
 import { buildRef, snapRef, refLength, cityDrivable } from './lib/routeref.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const R = await import('../game/js/routing.js');
 const RG = await import('../game/js/roadgraph.js');
 const map = (await loadCityWorld()).map;

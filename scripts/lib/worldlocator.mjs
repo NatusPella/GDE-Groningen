@@ -22,8 +22,9 @@ export function findWorld(root, env = process.env, bestaat = (f) => fs.existsSyn
 }
 
 // Een SKIP die zegt dat de wereld ontbreekt (test_all-reden of de SKIP-regel van het script zelf).
-const WORLD_SKIP = /game[\\/]world|needs-world|geen wereld|wereld ontbreekt/i;
-export const isWorldSkip = (item) => !!item && item.status === 'SKIP' && WORLD_SKIP.test(String(item.detail || ''));
+const WORLD_SKIP = /game[\\/]world|needs-world|geen (gebouwde )?wereld|wereld ontbreekt|GAME_WORLD|GDE_PREBUILT_WORLD/i;
+export const isWorldSkipText = (tekst) => WORLD_SKIP.test(String(tekst || ''));
+export const isWorldSkip = (item) => !!item && item.status === 'SKIP' && isWorldSkipText(item.detail);
 
 // Uitslag van de gate-fase world uit de exitcode van test_all --fase=zwaar en de items van die fase.
 // Bestaat er een wereld en zijn er toch items om een ontbrekende wereld overgeslagen, dan is de fase

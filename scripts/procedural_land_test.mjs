@@ -4,11 +4,12 @@
 //   node scripts/procedural_land_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
 
-const out = new URL('../game/world/', import.meta.url);
+const out = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', out))) { console.log('SKIP no game/world with the province layer'); process.exit(0); }
 const index = JSON.parse(fs.readFileSync(new URL('index-provincie.json', out), 'utf8'));
 const A = await import('./world/procedural_land_audit.mjs');

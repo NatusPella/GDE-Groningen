@@ -4,6 +4,7 @@
 //   node scripts/movable_rigid_test.mjs   (het deel op de echte kaart: SKIP zonder game/world)
 import fs from 'node:fs';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 const MB = await import('../game/js/movablebridges.js');
 const M3 = await import('../game/js/movablebridges3d.js');
@@ -86,7 +87,7 @@ for (const v of views) {
 }
 
 // 3. the real bridge in front of the Groninger Museum (H.N. Werkmanbrug, a double bascule with a two-point road)
-const root = new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) console.log('SKIP echte kaart: geen game/world');
 else {
   const S = await import('../game/js/tilestore.js');

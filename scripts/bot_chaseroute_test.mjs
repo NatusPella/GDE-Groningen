@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import './node3d.mjs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const L = await import('../game/js/botlogic.js');
 let n = 0, fails = 0;
@@ -36,10 +37,9 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 }
 
 // --- echte kaart --------------------------------------------------------------------------------------------------------------------
-const env = process.env.GDE_PREBUILT_WORLD;
-const root = env ? pathToFileURL(env.replace(/[\/]*$/, '/')) : new URL('../game/world/', import.meta.url);
+const root = worldDirUrl();
 if (!fs.existsSync(new URL('index-provincie.json', root))) {
-  console.log('(echte kaart overgeslagen: geen game/world met de provincie, zet GDE_PREBUILT_WORLD)');
+  console.log('SKIP echte kaart: geen game/world met de provincie (zet GAME_WORLD of GDE_PREBUILT_WORLD)');
 } else {
   const S = await import('../game/js/tilestore.js');
   const TW = await import('../game/js/tileworld.js');

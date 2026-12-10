@@ -8,10 +8,11 @@ import './node3d.mjs';
 import { fileURLToPath } from 'node:url';
 import { heeftTegels, leesTegelRijen } from './lib/tegelrijen.mjs';
 import { maakHuizenIndex } from './lib/huizenindex.mjs';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const dir = path.resolve(arg('world', process.env.GAME_WORLD || path.join(ROOT, 'game', 'world')));
+const dir = path.resolve(arg('world', worldDir()));
 if (!heeftTegels(dir)) { console.log('SKIP werf_wereld_test: geen wereld in ' + dir); process.exit(0); }
 const W = await import('../game/js/werf.js');
 const V = await import('../game/js/vaarnet.js');

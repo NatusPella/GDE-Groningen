@@ -7,12 +7,12 @@
 //   node scripts/edge_smoke_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 globalThis.requestAnimationFrame = (f) => setImmediate(f);
-const root = new URL('../game/world/', import.meta.url);
-const alt = new URL('../desktop/build/game/world/', import.meta.url);
+const root = worldDirUrl();
 const full = (d) => fs.existsSync(new URL('index.json', d)) && fs.existsSync(new URL('index-provincie.json', d));
-const dir = full(root) ? root : full(alt) ? alt : null;
+const dir = full(root) ? root : null;
 if (!dir) { console.log('SKIP no game/world with the province layer'); process.exit(0); }
 
 await import('../game/js/mapdata.js');

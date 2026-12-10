@@ -8,10 +8,11 @@
 // (provinceworld.js initProvince); T.land is the layer's land file (rails, turbines).
 //   await loadArea(T, [x0, y0, x1, y1]);   // every tile of the rectangle resident (pinned)
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 export async function loadGameWorld() {
   globalThis.requestAnimationFrame = (f) => setImmediate(f);
-  const root = new URL('../game/world/', import.meta.url);
+  const root = worldDirUrl();
   if (!fs.existsSync(new URL('index-provincie.json', root))) return null;
   const S = await import('../game/js/tilestore.js');
   const TW = await import('../game/js/tileworld.js');

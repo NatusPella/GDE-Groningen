@@ -4,6 +4,7 @@
 //   node scripts/water_layers_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
+import { worldDirUrl } from './lib/worldlocator.mjs';
 
 let n = 0, fails = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
@@ -37,7 +38,7 @@ ok(adj.double <= 4 * 100 * 4, 'abutting rows are no overlap beyond a cell', Stri
 ok(Math.abs(A.overlapArea([sq(0, 0, 100)], [sq(50, 50, 100)], box) - 2500) < 300, 'two lists: the part both have');
 
 // the real tiles
-const out = new URL('../game/world/', import.meta.url);
+const out = worldDirUrl();
 if (fs.existsSync(new URL('index-provincie.json', out))) {
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [new URL('./world/water_layers_audit.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), '--json'], { encoding: 'utf8' });
