@@ -584,10 +584,12 @@ function buildPathInto(v, map, rng, goal) {
   p0.x = start.x; p0.y = start.y; p0.s = 0; p0.j = false; p0.r = undefined; p0.i = undefined; p0.node = undefined; p0.from = undefined; p0.fromDir = undefined;
   _bp.px = start.x; _bp.py = start.y; _bp.s = 0;
   const arcOn = v._arc;
+  v._onArc = false;
   if (arcOn) {
     if (road === arcOn.toRoad && v.segIdx === arcOn.toIdx && nearestOnArc(arcOn.pts, v.x, v.y, _arcAt).d <= ARC_HOLD && (_arcAt.i < ARC_PTS - 2 || _arcAt.t < 1)) {
       p0.x = _arcAt.x; p0.y = _arcAt.y; _bp.px = p0.x; _bp.py = p0.y;
       bpEmitArc(arcOn, _arcAt.i + 1, null, 0);
+      v._onArc = true;
     } else v._arc = null;
   }
   let vArc = null;
@@ -604,6 +606,7 @@ function buildPathInto(v, map, rng, goal) {
           const p0a = _bp.path[0];
           p0a.x = _arcAt.x; p0a.y = _arcAt.y; _bp.px = p0a.x; _bp.py = p0a.y;
           from = _arcAt.i + 1;
+          v._onArc = true;
         }
         if (k === 1) v._arc = arc;
         jp = bpEmitArc(arc, from, road, idx);
@@ -621,6 +624,7 @@ function buildPathInto(v, map, rng, goal) {
         const p0a = _bp.path[0];
         p0a.x = _arcAt.x; p0a.y = _arcAt.y; _bp.px = p0a.x; _bp.py = p0a.y;
         from = _arcAt.i + 1;
+        v._onArc = true;
       }
       bpEmitVertexArc(vArc, from, road, idx);
     } else {
@@ -681,9 +685,19 @@ function projectOnPath(path, x, y) {
 
 // Fastest speed now that still lets the vehicle take every upcoming bend at
 // a comfortable sideways acceleration, braking at `decel`.
-function curveSpeedLimit(v, path, aLat, decel) {
+function curveSpeedLimit(v, path, aLat, decel, inTurn) {
   let vmax = Infinity;
   const end = path[path.length - 1].s;
+  // #1049: the turn still under the car. The samples below start 3 m out, so a car in the last metres of a bochtboog saw no
+  // bend at all and sped up with its nose still pointing out of the turn: a van coming out of the Vismarkt swung into the
+  // gevelhoek of the Pelsterstraat at 8 m/s. In and just after a bochtboog (inTurn) the car's own heading against the path
+  // over the next 3 m counts as the bend; a lane change on a straight road is no turn and keeps its speed.
+  if (inTurn && end > 3 && !v.tightTurn) {
+    const q0 = path[0], q1 = pointAlongInto(path, 3, _pb);
+    const turn0 = Math.abs(normalizeAngle(Math.atan2(q1[1] - q0.y, q1[0] - q0.x) - v.angle));
+    // (the chord to 3 m ahead deviates half as much as the heading turns over those 3 m on a circle: count the whole turn)
+    if (turn0 >= 0.04 && turn0 < Math.PI / 2) vmax = Math.max(2.5, Math.sqrt(aLat * 3 / (2 * turn0)));
+  }
   for (let s = 3; s < end - 3; s += 2) {
     const p0 = pointAlongInto(path, s - 3, _pa), p1 = pointAlongInto(path, s, _pb), p2 = pointAlongInto(path, s + 3, _pc);
     const h1 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
@@ -746,7 +760,7 @@ function walkerAheadLimit(v, path, world, decel) {
 // on our path ahead - same-direction traffic, crossing traffic at a
 // junction, or something oncoming in our own lane.
 // #1047: een hergebruikt resultaat (de beller leest het in dezelfde stap en bewaart het niet)
-const _follow = { vmax: Infinity, leader: null, leaderS: Infinity };
+const _follow = { vmax: Infinity, leader: null, leaderS: Infinity, gap: Infinity };
 const _hitFront = { s: 0, lat: 0, tx: 0, ty: 0 };
 const _PROBE_K = [0, 0.8, -0.8];
 // S11 (#1478): een oplegger (12-14 m) is te lang voor drie meetpunten; een auto paste ertussen en reed door de bak
@@ -769,8 +783,10 @@ function trailerObstacles(near, v) {
   }
   return k;
 }
+// m: a leader this close (bumper to body) was run into, not followed (the stop gap is 1.8 m)
+const WEDGE_GAP = 0.6;
 function followSpeedLimit(v, path, world, decel, chase) {
-  let vmax = Infinity, leader = null, leaderS = Infinity;
+  let vmax = Infinity, leader = null, leaderS = Infinity, leaderGap = Infinity;
   const ignoring = world.time < (v.ignoreUntil || 0) ? v.ignoreId : -1;
   const fx = Math.cos(v.angle), fy = Math.sin(v.angle);
   const stopGap = chase ? 1 : v.isBike || v.isScooter ? 0.8 : 1.8;
@@ -795,6 +811,9 @@ function followSpeedLimit(v, path, world, decel, chase) {
     const ofx = Math.cos(o.angle), ofy = Math.sin(o.angle);
     const reach = v.halfWid + o.halfWid + (rel < -0.5 ? 0.1 : 0.3);
     const passing = v.laneMode === 'pass' && o.id === v.passId;
+    // #1049: a creeping car (gridlock breaker) no longer brakes for a parked or abandoned car beside its path just because its
+    // own nose points at it (a car askew after keren); it still brakes for one on its path (the projection below)
+    const besidePath = creeping && !o.isTrailerBody && (o.parked || !o.road);
     let hit = null;
     const probes = o.isTrailerBody ? _PROBE_K_LONG : _PROBE_K;
     for (let ki = 0; ki < probes.length; ki++) {
@@ -806,7 +825,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
       if (pr && pr.lat < reach && (!hit || pr.s < hit.s)) hit = pr;
       // right in front of the bumper counts even where the path bends away
       const side = Math.abs((qy - v.y) * fx - (qx - v.x) * fy);
-      if (!passing && fwd < corridor && side < reach - 0.2 && (!hit || fwd < hit.s)) { hit = _hitFront; hit.s = fwd; hit.lat = side; hit.tx = fx; hit.ty = fy; }
+      if (!passing && !besidePath && fwd < corridor && side < reach - 0.2 && (!hit || fwd < hit.s)) { hit = _hitFront; hit.s = fwd; hit.lat = side; hit.tx = fx; hit.ty = fy; }
     }
     if (!hit) continue;
     let along = (ofx * o.speed + o.driftX) * hit.tx + (ofy * o.speed + o.driftY) * hit.ty;
@@ -821,9 +840,9 @@ function followSpeedLimit(v, path, world, decel, chase) {
       lead + 0.5 * (gap - stopGap - timeGap * Math.max(0, v.speed)),
       Math.sqrt(Math.max(0, 2 * decel * (gap - stopGap))) + lead * 0.7,
     ));
-    if (vf < vmax) { vmax = vf; leader = o; leaderS = hit.s; }
+    if (vf < vmax) { vmax = vf; leader = o; leaderS = hit.s; leaderGap = gap; }
   }
-  _follow.vmax = vmax; _follow.leader = leader; _follow.leaderS = leaderS;
+  _follow.vmax = vmax; _follow.leader = leader; _follow.leaderS = leaderS; _follow.gap = leaderGap;
   return _follow;
 }
 
@@ -1009,6 +1028,9 @@ function resolveDeadlocks(v, dt, world, follow, lightV) {
   const nearR = Math.hypot(30, Math.max(0.5, half + 3)) + 0.25;
   for (const q of vehiclesNear(world, v.x, v.y, nearR, _nearVeh)) {
     if (q === v || q === o || q.isBoat) continue;
+    // #1049: a parked or abandoned car on the far verge is no oncoming traffic: waiting for it to pass never ends
+    // (Groningerweg, junction_sim_test); whether the passing line clears it is followSpeedLimit's job on the pass path
+    if (q.driver !== 'player' && (q.parked || (!q.road && Math.abs(q.speed) < 0.5))) continue;
     const dx = q.x - v.x, dy = q.y - v.y;
     const fwd = dx * fx + dy * fy, lat = dy * fx - dx * fy;
     if (fwd > v.halfLen && fwd < 30 && lat < 0.5 && lat > -half - 3 && Math.cos(q.angle - v.angle) < 0.3) return;
@@ -1123,7 +1145,9 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   cruise = Math.min(cruise, m.maxSpeed * (small ? 0.9 : 0.95));
 
-  let vTarget = Math.min(cruise, curveSpeedLimit(v, path, aLat, decel));
+  // (a bochtboog under the car now, or less than 2,5 s ago: buildPathInto sets _onArc)
+  if (v._onArc) v._arcSeen = world.time;
+  let vTarget = Math.min(cruise, curveSpeedLimit(v, path, aLat, decel, world.time - (v._arcSeen ?? -99) < 2.5));
   const follow = followSpeedLimit(v, path, world, decel, chase);
   const lightV = chase ? Infinity : Math.min(trafficLightLimit(v, path, world), vehicleHooks.crossingSpeedLimit(v, path, projectOnPath), bridgeSpeedLimit(v, path, projectOnPath),
     small ? Infinity : zebraSpeedLimit(v, path, projectOnPath, world.time));
@@ -1185,6 +1209,14 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   }
   // pinned against a wall: back off with opposite lock, then try again
   if (v.stuckFor > 1.5 && world.time - (v.reverseAt || -99) > 4) v.reverseAt = world.time;
+  // #1049: wedged nose-first against a car that will not move (a parked car on the verge after keren at a dead end, a wreck):
+  // following alone never closes in under the stop gap, so a gap this small means we ran into it. Waiting, passing or turning
+  // around cannot work with the bumper against it (it stays the leader, 74 s at the Groningerweg in junction_sim_test):
+  // back off with opposite lock like against a wall, so the nose swings towards the lane.
+  const wedged = !chase && o && follow.vmax < 0.5 && follow.gap < WEDGE_GAP && Math.abs(v.speed) < 0.5 &&
+    (o.parked || !o.road || o.wrecked) && o.driver !== 'player';
+  v.wedgedFor = wedged ? (v.wedgedFor || 0) + dt : 0;
+  if (v.wedgedFor > 1.5 && world.time - (v.reverseAt || -99) > 4) { v.reverseAt = world.time; v.wedgedFor = 0; }
   if (world.time - (v.reverseAt || -99) < 1.2) {
     v.applyControls(dt, -0.6, -steer, 0);
     return;

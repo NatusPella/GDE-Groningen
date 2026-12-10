@@ -968,6 +968,13 @@ export function spawnInBend(v) {
     const a1 = Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]), a2 = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]);
     if (Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))) > SPAWN_BEND_RAD) return true;
   }
+  // S14b (#1049): ook niet vlak voor het eind van de weg in de rijrichting: daar ligt een kruispunt of een aansluiting, en de afslag
+  // moet de auto dan vanuit stilstand en zonder aanloop nemen (een ambulance van 1,3 s oud die vanuit de Pelsterdwarsstraat de
+  // Pelsterstraat in draaide, schaafde de hoek)
+  if (v.dir) {
+    const E = v.dir > 0 ? P[P.length - 1] : P[0];
+    if (Math.hypot(E[0] - v.x, E[1] - v.y) < reach) return true;
+  }
   return false;
 }
 

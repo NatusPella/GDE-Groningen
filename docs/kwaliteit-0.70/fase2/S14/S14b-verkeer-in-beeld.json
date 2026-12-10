@@ -1,0 +1,50 @@
+{
+ "results": {
+  "pelsterstraat": {
+   "eval": {
+    "n": 380,
+    "max": 11,
+    "bus": 0,
+    "still": 0,
+    "modellen": {
+     "scooter": 100,
+     "bike": 250,
+     "van": 15,
+     "hatch": 8,
+     "sedan": 7
+    }
+   }
+  },
+  "poort-bleekveld": {
+   "eval": {
+    "n": 53,
+    "max": 3,
+    "still": 0
+   }
+  },
+  "grotemarkt": {
+   "eval": {
+    "n": 50,
+    "max": 1,
+    "opMarkt": 0,
+    "still": 2,
+    "wegen": {
+     "Gelkingestraat": 50
+    }
+   }
+  },
+  "weeshuisgang": {
+   "eval": {
+    "n": 55,
+    "max": 2,
+    "still": 0,
+    "wegen": {
+     "Oude Ebbingestraat": 11,
+     "Stalstraat": 32,
+     "Weeshuisgang": 12
+    }
+   }
+  }
+ },
+ "errors": []
+}
