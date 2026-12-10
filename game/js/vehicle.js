@@ -29,7 +29,7 @@ import { fitLane } from './vehicle/roadfit.js';
 export { playerTopSpeed, speedCap, maxYawRate, maxCurvature };
 import { pushBusTrail, sampleBusTrail, stepBusTrailerAngle, busTrailerPose, TRAILER_MAX_ANGLE } from './vehicle/trailer.js';
 export { sampleBusTrail, stepBusTrailerAngle, busTrailerPose, TRAILER_MAX_ANGLE };
-export { updateTrafficAI } from './vehicle/traffic.js';
+export { updateTrafficAI, usableRoadPoint } from './vehicle/traffic.js';
 import { setBoatHost } from './vehicle/boatwater.js';
 import { DITCH, sweepGround, ditchEntrySpeed, ditchDragSpeed } from './vehicle/ditchsweep.js';
 import { ENTER_REACH, STILL_SPEED, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findBlockedVehicle, enterBlockReason, findNearestVehicle, lookAngles, facingOffBody } from './vehicle/enter.js';

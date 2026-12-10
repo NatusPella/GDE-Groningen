@@ -13,12 +13,17 @@ const HOSPITAL_NEAR = 300;
 const CALL_CHANCE_PER_S = 1 / 45;
 const CALL_TIMEOUT = 120;
 const ARRIVE_M = 25;
+// F3n (#1460): de melding ligt soms een stuk van het eind van de route (een lange weg zonder hoekpunt vlakbij, een steeg): wie daar
+// stilstaat, dichterbij dan ARRIVE_NEAR_M, is er ook. Anders bleef hij met de sirene aan staan tot de melding verliep (120 s).
+export const ARRIVE_NEAR_M = 80;
+const ARRIVE_STILL_S = 2;
+export const callArrived = (d, still) => d < ARRIVE_M || (d < ARRIVE_NEAR_M && still > ARRIVE_STILL_S);
 
 function canSiren(v) {
   return !!v && !v.wrecked && (v.isPolice || v.isAmbulance) && !v.isBike && !v.isScooter;
 }
 
-function startCall(v, world) {
+export function startCall(v, world) { // (export: scripts/aiopts_sim_test.mjs)
   const map = world.map;
   for (let k = 0; k < 6; k++) {
     const a = Math.random() * Math.PI * 2, d = 250 + Math.random() * 400;
@@ -95,7 +100,7 @@ export function updateEmergency(dt, world) {
     if (v.fleetKind !== 'ambulance' || v.driver === 'player' || v.wrecked || v.hospitalCar) continue;
     if (v.stolenByPlayer || v.hijacked) { if (v.call) endCall(v); continue; }
     if (v.call) {
-      if (Math.hypot(v.call.x - v.x, v.call.y - v.y) < ARRIVE_M || world.time > v.call.until || !v.road) endCall(v);
+      if (callArrived(Math.hypot(v.call.x - v.x, v.call.y - v.y), v.stillFor || 0) || world.time > v.call.until || !v.road) endCall(v);
     } else if (v.road && Math.random() < CALL_CHANCE_PER_S * dt) startCall(v, world);
   }
 }
