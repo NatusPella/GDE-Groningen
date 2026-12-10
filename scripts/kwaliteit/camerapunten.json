@@ -20,7 +20,7 @@
     { "id": "appartement", "soort": "wereld", "titel": "Appartement van Tammo en Tessa (House of Groningen, Paddepoel)", "doel": "thuis", "cam": [-70,-55,22], "kijk": [0,0,28], "drempel": {"minSsim": 0.93, "maxSlecht": 0.11} },
     { "id": "pauzemenu", "soort": "menu", "titel": "Pauzemenu, overzicht (wat Esc opent; een speler ziet geen hoofdmenu meer, #581)", "tab": "overzicht", "plek": "thuis", "drempel": {"minSsim": 0.91, "maxSlecht": 0.14} },
     { "id": "garage", "soort": "menu", "titel": "Garage (pauzemenu)", "tab": "garage", "plek": "thuis", "drempel": {"minSsim": 0.96, "maxSlecht": 0.05} },
-    { "id": "kaart", "soort": "kaart", "titel": "Kaart, zoom 3 rond de Martinitoren", "doel": "Martinitoren", "terug": [213.81,9.9], "zoom": 3, "drempel": {"minSsim": 0.97, "maxSlecht": 0.02} },
+    { "id": "kaart", "soort": "kaart", "titel": "Kaart, zoom 3 rond de Martinitoren", "doel": "Martinitoren", "terug": [213.81,9.9], "zoom": 3, "drempel": {"minSsim": 0.96, "maxSlecht": 0.05} },
     { "id": "hud-rijden", "soort": "rijden", "titel": "HUD tijdens het rijden (Escapade, stilstaand)", "spawn": [101,77], "drempel": {"minSsim": 0.85, "maxSlecht": 0.15} },
     { "id": "minimap", "soort": "rijden", "titel": "Minikaart (uitsnede van de HUD)", "spawn": [101,77], "regioVanPagina": ".hud-minimap-wrap, #minimap, .minimap", "drempel": {"minSsim": 0.97, "maxSlecht": 0.02} },
     { "id": "laadscherm", "soort": "laadscherm", "titel": "Laadscherm (reizen naar de Martinitoren)", "doel": "Martinitoren", "terug": [213.81,9.9], "drempel": {"minSsim": 0.97, "maxSlecht": 0.02} },

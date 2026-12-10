@@ -114,9 +114,9 @@ async function kpMain() {
     }
     return best;
   };
-  // Tijdelijke HUD-kaartjes (een Kiekdoar-melding, het voertuignaamkaartje na het instappen) komen en gaan op de wandklok: in de ene run
+  // Tijdelijke HUD-kaartjes (een melding, een Kiekdoar-bericht van de telefoon (phonefeed.js .pf-card), het voertuignaamkaartje na het instappen) komen en gaan op de wandklok: in de ene run
   // stonden ze in hud-rijden en in de andere niet (borging2). Ze zijn uit beeld; de kaartjes zelf toetst scripts/ui/beeldregressie.mjs.
-  { const st = document.createElement('style'); st.id = 'camerapunten-stil'; st.textContent = '.hud-cards, .hud-vehname { visibility: hidden !important; }'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.id = 'camerapunten-stil'; st.textContent = '.hud-cards, .hud-vehname, .pf-card { visibility: hidden !important; }'; document.head.appendChild(st); }
   // Geen uitleg-tip (onboarding.js) in een beeld: die komt na een vaste speeltijd en fadet op de wandklok, dus in de ene run
   // staat hij vol in beeld en in de andere half weg (hud-rijden, borging2). Alleen het object in het geheugen, niets naar opslag.
   try { const SET = await import('/js/settings.js'); SET.getSettings().onboardingTips = false; } catch (e) { /* oudere build */ }
