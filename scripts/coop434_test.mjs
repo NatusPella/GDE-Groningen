@@ -154,10 +154,11 @@ t('een trein slaat harder dan een kogel: de hele klap komt aan bij de gast (#434
   hw.coopSchade(1, 67, 'trein');
   for (let k = 0; k < 8; k++) { N.tickCoopNet(hw, 1 / 60); N.tickCoopNet(gw, 1 / 60); link.advance(1 / 60); }
   assert.equal(gw.health, 3, 'de treinklapper telt helemaal: ' + gw.health);
-  // en hij valt er niet door om: hij blijft op 1
+  // en sinds #1486 gaat hij er wel door neer (coopgastneer.js): 0 en neer, niet meer blijven staan op 1
   hw.coopSchade(1, 67, 'trein');
   for (let k = 0; k < 8; k++) { N.tickCoopNet(hw, 1 / 60); N.tickCoopNet(gw, 1 / 60); link.advance(1 / 60); }
-  assert.equal(gw.health, 1, 'niet onder 1: ' + gw.health);
+  assert.equal(gw.health, 0, 'neer op 0: ' + gw.health);
+  assert.ok(gw.coopNeer, 'de gast ligt neer (#1486)');
 });
 
 console.log(`coop434_test: ${n} tests ok`);
