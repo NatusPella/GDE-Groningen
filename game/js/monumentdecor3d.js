@@ -8,6 +8,7 @@ import { monumentDecorPlan, monumentDecorItems, fitMonumentDecor } from './monum
 import { HERITAGE_AREAS, monumentLanternOn } from './heritagearea.js';
 import { setMonumentLantern } from './monumentkits3d.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { canvasTex } from './canvastex.js';
 
 // #1203 (hertest 24-11): de vloer van het plein, klinkers in keperverband in grijs en rood, over het gras en de wegen van de kaart heen
@@ -38,7 +39,7 @@ export function buildPleinFloor(area, map) {
   // de textuur in wereldmaat: een tegel van 128 px is 2 m klinkers
   const uv = geo.getAttribute('uv'), pos = geo.getAttribute('position');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 2, pos.getZ(i) / 2);
-  const mat = new THREE.MeshLambertMaterial({ map: pleinTexture(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10 });
+  const mat = applyInteriorCut(new THREE.MeshLambertMaterial({ map: pleinTexture(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10 }), { street: true }); // F3s
   const m = new THREE.Mesh(geo, mat);
   let gy = 0;
   try { gy = (map && map.groundHeightAt && map.groundHeightAt(p.at[0], p.at[1], 0)) || 0; } catch (e) { gy = 0; }

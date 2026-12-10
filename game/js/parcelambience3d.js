@@ -5,6 +5,7 @@
 // Samen spelen: alles volgt uit perceel-id en speltijd; host en gast zien hetzelfde zonder bericht. De koppeling met het spel (index, bezit, wereldklok,
 // tegels, vee van de generator) staat in parcelambiencelive.js, zodat een losse proefpagina dit bestand zonder het spel kan gebruiken.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import * as A from './parcelambience.js';
 import { plantGeometrie, plantMateriaal } from './farmcrops3d.js';
 import { GEWASSEN } from './boerderij.js';
@@ -88,6 +89,7 @@ export function createAmbience(env) {
   })();
   const troughs = instanced(troughGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), TROUGH_CAP, true);
   group.add(quads, bales, shrubs, troughs);
+  for (const m of [quads, bales, shrubs, troughs]) applyInteriorCut(m.material, { street: true }); // F3s: geen maaistroken, balen of struiken door de vloer van een binnenset
   const plantMat = plantMateriaal();
   const plantMeshes = new Map();
   const plantMesh = (crop, stadium) => {

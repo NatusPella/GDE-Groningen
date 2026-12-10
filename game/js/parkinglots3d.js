@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { getScene } from './scene3d.js';
 import { lotsNear, lotBays } from './parkinglots.js';
 import { edgeDistance } from './countryfield.js';
@@ -15,6 +16,7 @@ const LINE_W = 0.12;
 
 const asphalt = new THREE.MeshLambertMaterial({ color: 0x4a4c4f, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
 const paint = new THREE.MeshBasicMaterial({ color: 0xe8e6de, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: true, side: THREE.DoubleSide });
+for (const m of [asphalt, paint]) applyInteriorCut(m, { street: true }); // F3s: geen parkeerplaats door de vloer van een binnenset
 
 const live = new Map();
 let tick = 0;

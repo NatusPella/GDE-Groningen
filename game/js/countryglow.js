@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { GeoBuilder, markShared } from './pixelart3d.js';
 
 // Night light in the Ommelanden without lights: additive decals of a soft
@@ -32,6 +33,7 @@ export function glowMaterial() {
       polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, fog: false,
     }));
     mat.visible = false;
+    applyInteriorCut(mat, { street: true }); // F3s: geen lichtplas door de vloer van een binnenset
   }
   return mat;
 }

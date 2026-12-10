@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { applyInteriorCut } from './interiorcut3d.js';
 import { bouwVeldLagen } from './soccerfieldmesh.js';
 import { VELD_LOD } from './soccerfieldgeo.js';
 
@@ -32,7 +33,7 @@ function materials() {
     props: new THREE.MeshLambertMaterial(base),
     net: new THREE.MeshBasicMaterial({ ...base, transparent: true, opacity: 0.35, depthWrite: false }),
   };
-  for (const m of Object.values(mats)) m.userData.shared = true;
+  for (const m of Object.values(mats)) { m.userData.shared = true; applyInteriorCut(m, { street: true }); } // F3s: geen veld of doel door de vloer van een binnenset
   return mats;
 }
 

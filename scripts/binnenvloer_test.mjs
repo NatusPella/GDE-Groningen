@@ -7,6 +7,9 @@
 //   1. elk getekend straatpunt boven de vloer (wegdek, stoep, stoeprand, markering, ook op een helling onder de kamer) valt in de snede;
 //   2. buiten de kamer, en in een hal van een echt pand (geen eigen vloer), blijft de straat staan; de gewone lagen snijden zoals altijd;
 //   3. de straatlagen dragen de straatsnede (roadsurface.js makeMaterial) en elke kamer met een eigen vloer meldt die vloer aan.
+//   4. (F3s) een set op gras of een akker: de grondlagen (grasvulling, randstrook, sprieten en bloemen, struik en heg, gewas, balen,
+//      plein, parkeerplaats, voetbalveld, vetspoor, verharding en riet op het land, de vlakke LOD-grond, talud en beton van
+//      een ophoging) dragen dezelfde snede; elk punt ervan boven de vloer is weg.
 //   node scripts/binnenvloer_test.mjs
 import './node3d.mjs';
 import { readFileSync } from 'node:fs';
@@ -112,6 +115,84 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   ok(/openInteriorVolume\(setVolume, \{ \.\.\.volumeOfRoom\([^\n]*floor: setBox\.z0 \}\)/.test(lees('cutscenehost.js')), 'cutscenehost.js meldt de vloer van een cutsceneset aan');
   ok(/openInteriorVolume\('beppe-huis', \{ \.\.\.volumeOfRoom\([^\n]*floor: base \}\)/.test(lees('beppe_binnen.js')), "beppe_binnen.js meldt de vloer van Beppe's kamer aan");
   ok(!/floor:/.test((lees('interiors.js').match(/openInteriorVolume\([^\n]*/) || [''])[0]), 'interiors.js (hal van een echt pand) heeft geen eigen-vloer-snede');
+}
+
+// --- 4. F3s: een set op gras of een akker -----------------------------------------------------------------------------------
+// De grondlagen buiten de straat liggen ook boven het maaiveld, met een polygonOffset naar voren: de grasvulling (grass.js GREEN_Y) en
+// de randstrook, het plein bij een monument (4 cm), de sprieten en bloemen (tot ~0,8 m), struik en heg (tot ~1,8 m), het gewas en de
+// balen op een akker (tot ~1,5 m). Op vlakke grond en op een helling valt elk punt daarvan boven de vloer in de snede.
+{
+  const grassSrc = lees('grass.js');
+  const greenY = Number((grassSrc.match(/const GREEN_Y = ([\d.]+);/) || [])[1]);
+  ok(greenY > 0 && greenY < 0.05, 'grass.js: de grasvulling ligt net boven het maaiveld (GREEN_Y)', String(greenY));
+  const groen = (z) => [z + greenY, z + 0.04, z + 0.08, z + 0.3, z + 0.8, z + 1.2, z + 1.8];
+  for (const [gname, gfn] of Object.entries(grounds)) {
+    for (const kind of SS.STAGE_SETS) {
+      Z.clearInteriorVolumes();
+      const world = { map: { groundHeightAt: (x, y) => gfn(x, y) } };
+      const set = SS.buildStageSet(world, kind, { x: 1000, y: 2000, angle: 0 }, new THREE.Scene(), { noReal: true, gebouwOk: true, noSearch: true });
+      if (!set) { ok(false, `${kind} (${gname}, gras): de set wordt gebouwd`); continue; }
+      const A = [], Bv = [], S = [];
+      const nv = SH.packVolumes(Z.interiorVolumes(), A, Bv, null, S);
+      const fp = B.setFootprint(kind, set.layout);
+      let door = 0, punten = 0;
+      for (let u = -fp.hw - 0.3; u <= fp.hw + 0.3; u += 0.25) {
+        for (let v = -fp.hd - 0.3; v <= fp.hd + 0.3; v += 0.25) {
+          const x = fp.cx + u, y = fp.cy + v;
+          for (const h of groen(gfn(x, y))) {
+            if (h <= set.base || h >= Bv[0][3]) continue; // onder de vloer of boven het plafond: niet in de kamer
+            punten++;
+            if (!SH.insideVolumes(nv, A, Bv, x, h, y, S)) door++;
+          }
+        }
+      }
+      ok(punten > 0 && door === 0, `${kind} (${gname}): geen gras, gewas of plein boven de vloer blijft staan`, `${door}/${punten} door`);
+      let buiten = 0;
+      for (const [u, v] of [[fp.hw + 0.6, 0], [-fp.hw - 0.6, 0], [0, fp.hd + 0.6], [0, -fp.hd - 0.6]]) {
+        const x = fp.cx + u, y = fp.cy + v;
+        for (const h of groen(gfn(x, y))) if (SH.insideVolumes(nv, A, Bv, x, h, y, S)) buiten++;
+      }
+      ok(buiten === 0, `${kind} (${gname}): het gras buiten de kamer blijft staan`, String(buiten));
+      SS.disposeStageSet(set);
+    }
+  }
+  Z.clearInteriorVolumes();
+
+  // de echte materialen, door hun hele onBeforeCompile-keten (natte grond, open snede, de eigen shader van de sprieten) heen:
+  // de straatsnede moet er aan het eind nog in zitten
+  const LIB = { MeshStandardMaterial: 'standard', MeshLambertMaterial: 'lambert', MeshBasicMaterial: 'basic' };
+  const keten = (m) => {
+    const lib = THREE.ShaderLib[LIB[m.type]];
+    if (!lib) return false;
+    const sh = { vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader, uniforms: { ...lib.uniforms } };
+    m.onBeforeCompile(sh, null);
+    return /vIntW\.y > uIntS\[i\]/.test(sh.fragmentShader) && /vIntW = \(modelMatrix/.test(sh.vertexShader) && !!sh.uniforms.uIntS
+      && /^intcut-straat\|/.test(m.customProgramCacheKey());
+  };
+  const G = await import('../game/js/grass.js');
+  const sc = new THREE.Scene();
+  G.initGrass(sc, { greenGrid: null, greenNear: () => [], groundHeightAt: () => 0 }, { polyGeometry: () => null });
+  const tuftMats = new Set();
+  sc.traverse((o) => { if (o.isInstancedMesh && /^grass-/.test(o.name)) tuftMats.add(o.material); });
+  ok(tuftMats.size === 2 && [...tuftMats].every(keten), 'grass.js: sprieten, bloemen, struiken en heg dragen de straatsnede (na hun eigen shader)', String(tuftMats.size));
+  const FC = await import('../game/js/farmcrops3d.js');
+  ok(keten(FC.plantMateriaal()), 'farmcrops3d.js: het gewas op een akker (ook in de boerderijwereld) draagt de straatsnede');
+  const CG = await import('../game/js/countryglow.js');
+  ok(keten(CG.glowMaterial()), 'countryglow.js: de lichtplas op het land draagt de straatsnede');
+  const FT = await import('../game/js/fattrail3d.js');
+  ok(keten(FT.buildFatTrail().material), 'fattrail3d.js: het vetspoor draagt de straatsnede');
+  const MD = await import('../game/js/monumentdecor3d.js');
+  ok(keten(MD.buildPleinFloor({ plein: { radius: 5, at: [0, 0] } }, { groundHeightAt: () => 0 }).material), 'monumentdecor3d.js: het plein bij een monument draagt de straatsnede');
+  // wat de test niet los kan bouwen: in de bron
+  ok(/applyCutMask\(m, 'vWetXZ'\);\n\s*applyInteriorCut\(m, \{ street: true \}\);[^\n]*\n\s*GRASS_MATS\.push\(m\)/.test(grassSrc), 'grass.js: grasvulling en randstrook (withUniforms) dragen de straatsnede, na natte grond en open snede');
+  ok(/for \(const m of \[propMat, reedMat, pavingMat\]\) applyInteriorCut\(m, \{ street: true \}\);/.test(lees('countryside.js')), 'countryside.js: verharding, riet en de props op het land dragen de straatsnede');
+  ok(/for \(const m of \[quads, bales, shrubs, troughs\]\) applyInteriorCut\(m\.material, \{ street: true \}\);/.test(lees('parcelambience3d.js')), 'parcelambience3d.js: maaistroken, balen, struiken en waterbakken dragen de straatsnede');
+  ok(/for \(const m of \[asphalt, paint\]\) applyInteriorCut\(m, \{ street: true \}\);/.test(lees('parkinglots3d.js')), 'parkinglots3d.js: asfalt en vakken van een parkeerplaats dragen de straatsnede');
+  ok(/for \(const m of Object\.values\(mats\)\) \{ m\.userData\.shared = true; applyInteriorCut\(m, \{ street: true \}\); \}/.test(lees('soccerfield3d.js')), 'soccerfield3d.js: veld, doelen en net dragen de straatsnede');
+  // gezien in M20 (Bourtange, F3s): de vlakke LOD-grond van een gestroomde tegel (groen tot bij de speler, op het maaiveld met een
+  // kleine polygonOffset: een groene driehoek op de vloer) en het beton en talud van een ophoging (de wallen) lagen ook op de vloer
+  ok(/for \(const k of \['green', 'path', 'road', 'greenNear', 'water', 'waterStream'\]\) applyInteriorCut\(MATS\[k\], \{ street: true \}\);/.test(lees('farlod.js')), 'farlod.js: de vlakke LOD-grond (groen, pad, weg, water) draagt de straatsnede');
+  ok(/mats\[name\] = applyInteriorCut\(new THREE\.MeshStandardMaterial\(\{ \.\.\.spec, \.\.\.off, flatShading: true, side: THREE\.DoubleSide \}\), \{ street: true \}\);/.test(lees('roadstructures3d.js')), 'roadstructures3d.js: talud, beton en keerwanden van een ophoging dragen de straatsnede');
 }
 
 console.log(`${n} checks, ${fails} mislukt`);
