@@ -42,6 +42,19 @@ export function cleanName(s, fallback = '') {
 
 export const defaultName = (n) => `Opgeslagen spel ${n}`;
 
+// #985 punt 10: nieuwe spellen kregen geen naam, dus acht plekken heetten allemaal
+// "Opgeslagen spel 3" en waren niet uit elkaar te houden. Een nieuw spel krijgt nu de dag en het
+// uur waarop je begon: "Spel van 17 nov, 14:03". Puur (de tijd komt binnen), zodat de test hem
+// met een vaste datum kan naspelen.
+const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+export function nieuwSpelNaam(ms = Date.now()) {
+  const d = new Date(Number.isFinite(ms) ? ms : Date.now());
+  if (Number.isNaN(d.getTime())) return defaultName(1);
+  const uur = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `Spel van ${d.getDate()} ${MAANDEN[d.getMonth()]}, ${uur}:${min}`;
+}
+
 // 3725 -> '1 u 02 min', 540 -> '9 min', 0 -> 'net begonnen'
 export function formatPlaytime(sec) {
   const m = Math.floor(num(sec) / 60);
