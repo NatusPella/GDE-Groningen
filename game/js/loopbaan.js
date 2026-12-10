@@ -345,7 +345,7 @@ function markeerGestart(p) {
 const ZAAD_PER_STAT = {
   trainTrips: ['trein', 20], padelMatches: ['padel', 6], kartRaces: ['race', 5], regatta: ['race', 5], driftRuns: ['race', 3],
   discgolfRounds: ['golf', 6], pitchputtRounds: ['golf', 5], hengelSessions: ['hengelen', 4], skateRuns: ['buiten', 3], penaltySeries: ['buiten', 3], skiRuns: ['buiten', 3],
-  klimTops: ['buiten', 5], heliRuns: ['lucht', 7], pannenkoekShifts: ['horeca', 7], botsautoRides: ['kermis', 4], reuzenradRides: ['kermis', 3], carbidGames: ['kermis', 4],
+  klimTops: ['buiten', 5], heliRuns: ['lucht', 7], pannenkoekShifts: ['horeca', 7], botsautoRides: ['kermis', 4], reuzenradRides: ['kermis', 3], carbidGames: ['buiten', 4], // #1460: carbid betaalt in buiten (carbid.js), dus het zaad ook
 };
 export const ZAAD_MAX_XP = XP_DREMPELS[2];
 export function zaaiUitPrestaties(stats, sets) {
