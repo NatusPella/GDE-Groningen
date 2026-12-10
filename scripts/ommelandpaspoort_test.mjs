@@ -29,6 +29,14 @@ t('elk dorp uit de bron heeft een streek en de vier onderdelen', () => {
   }
 });
 
+t('een vondst telt voor hooguit twee dorpen (#1460: eerst zes dorpen op de Hunsingo-vondsten)', () => {
+  const per = {};
+  for (const d of P.dorpen()) per[P.DORP_STREEK[d]] = (per[P.DORP_STREEK[d]] || 0) + 1;
+  for (const [s, k] of Object.entries(per)) assert.ok(k <= P.MAX_DORPEN_PER_STREEK, `${s}: ${k} dorpen`);
+  const host = P.paspoort({ vondsten: P.vondstenVoor('Winsum').map((f) => f.id) });
+  assert.equal(host.dorpen.filter((d) => d.vondst.klaar).length, 2, 'de Hunsingo-vondsten maken twee dorpen af, niet zes');
+});
+
 t('de aantallen komen uit de brontabellen', () => {
   assert.ok(P.dorpen().every((d) => P.evenementVoor(d)), 'elk dorp heeft een evenement (uit de agenda of de streek)');
   const bronnen = new Set(P.dorpen().map((d) => P.evenementVoor(d).soort));
