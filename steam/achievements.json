@@ -562,6 +562,14 @@
       "steamApiNaam": ""
     },
     {
+      "id": "ballonvaart",
+      "titel": "Meevaren",
+      "omschrijving": "Maak een echte ballonvaart: opstijgen, een eind meedrijven en zacht landen",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_BALLONVAART",
+      "steamApiNaam": ""
+    },
+    {
       "id": "eigen_vleugels",
       "titel": "Eigen vleugels",
       "omschrijving": "Stijg op met je eigen helikopter",
@@ -1412,7 +1420,7 @@
     {
       "id": "ingericht",
       "titel": "Helemaal ingericht",
-      "omschrijving": "Zet alle EIKEA-meubels in jullie flat",
+      "omschrijving": "Zet alle Bouwpakhuis-meubels in jullie flat",
       "verborgen": false,
       "voorstelApiNaam": "ACH_INGERICHT",
       "steamApiNaam": ""
