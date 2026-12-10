@@ -26,7 +26,7 @@ import { recordStat, setStatMax, recordUnique, unlockAchievement } from './achie
 import { dist, isInWater } from './util.js';
 import { releaseVehicle, removeVehicle, removePed, euro, maakContextregister } from './sidejobkit.js';
 import { jobVoiceFor, sayJobLine, sayDuoJobLine } from './sidejobvoice.js';
-import { metGroepsbonus, bonusDelen, GROEPSBONUS_UITLEG } from './groepsbonus.js';
+import { metGroepsbonus, groepsbonus, GROEPSBONUS_UITLEG } from './groepsbonus.js';
 import { beleidBijbaanfactor } from './beleidswinkel.js'; // #492: de bijbaansubsidie van deze speler (lokaal)
 import bezorger from './sidejob_bezorger.js';
 import krantenwijk from './sidejob_krantenwijk.js';
@@ -62,7 +62,7 @@ import { jobBonusHook } from './latehooks.js';
 import { startKaart, toonRegelkaart } from './regelkaart.js'; // AAA bijbanen: de regelkaart bij de eerste diensten
 import { stingen } from './sfx/stingen.js';
 import { bijbaanKaart, kaartNodig } from './bijbaan_aaa.js';
-import { openingVan, klantPraatje, reeksMelding, reeksTekst, eindregel } from './sidejobbeats.js'; // AAA bijbanen: begin- en eindritueel, klantpraatjes, zichtbare reeks
+import { openingVan, klantPraatje, reeksMelding, reeksTekst, eindregel, loonOpbouw } from './sidejobbeats.js'; // AAA bijbanen: begin- en eindritueel, klantpraatjes, zichtbare reeks
 import { noteMoney } from './finance.js';
 import { loopbaanLoon, loopbaanTel, loopbaanDeel } from './loopbaanlive.js';
 import { vakVanBaan } from './loopbaan.js';
@@ -481,9 +481,12 @@ function introLines(job) {
 
 // Het loon voor de ronde voor de loopbaan (#381): wat de bijbaan zelf betaalt, en dat keer de factor van het vak.
 function basisFor(c, base) {
-  const lvlMul = SIDEJOB_PAY_MULT * (1 + SIDEJOB_LEVEL_BONUS * (c.level - 1));
-  const streakMul = 1 + 0.06 * Math.min(c.streak, 10);
-  return Math.max(1, Math.round(base * lvlMul * streakMul * jobBonusHook.get() * beleidBijbaanfactor()));
+  const f = loonFactoren(c);
+  return Math.max(1, Math.round(base * SIDEJOB_PAY_MULT * f.niveau * f.reeks * f.extra));
+}
+// The factors of basisFor, apart, for the build-up on the receipt (loonOpbouw in sidejobbeats.js).
+function loonFactoren(c) {
+  return { niveau: 1 + SIDEJOB_LEVEL_BONUS * (c.level - 1), reeks: 1 + 0.06 * Math.min(c.streak, 10), extra: jobBonusHook.get() * beleidBijbaanfactor() };
 }
 function payFor(c, base) {
   return Math.max(1, loopbaanLoon(vakVanBaan(c.job.id), basisFor(c, base)));
@@ -495,6 +498,9 @@ function completeRound(c, res = {}) {
   const host = owner === 0;
   const base = Math.max(0, res.base || 0);
   const pay = payFor(c, base);
+  // kwaliteitsronde 0.70 (#1460): the build-up of the pay for the receipt, with the streak as it was for this round (before c.streak++)
+  const fac = loonFactoren(c), zonderVak = basisFor(c, base);
+  const opbouw = loonOpbouw({ klus: base * SIDEJOB_PAY_MULT, niveau: fac.niveau, reeks: fac.reeks, vak: zonderVak > 0 ? pay / zonderVak : 1, extra: fac.extra });
   // game feel 22-11: a round finished well within the time pays a tempo bonus; it counts as tip, so every participant gets it like the tip
   const tempo = c.job.tempo === false ? null : tempoBonus(pay, c.timeLeft, c.timeBudget); // job.tempo false: a timetable job, being early is no virtue
   c.timeBudget = 0;
@@ -539,10 +545,13 @@ function completeRound(c, res = {}) {
     const after = jobLevel(c.job.id);
     c.levelUp = after > before ? after : 0;
   }
-  const bits = [bonusDelen(pay + tip, aantal, total, SIDEJOB_LEVEL_BONUS * (Math.max(1, c.level) - 1)).tekst];
+  // the receipt: what the round itself is worth and what is on top (level, streak, vak), then the tip, the group and the total
+  const bits = [opbouw];
   if (tip - (tempo ? tempo.bonus : 0) > 0) bits.push(`fooi ${euro(tip - (tempo ? tempo.bonus : 0))}`);
   if (tempo) bits.push(tempoTekst(tempo));
-  bits.push(reeksTekst(c.streak)); // reeks 4 (+24%): de bonus die de volgende klus krijgt
+  if (aantal > 1) bits.push(`groep x${groepsbonus(aantal).toFixed(1).replace('.', ',')}`);
+  bits.push(`totaal ${euro(total)}`);
+  bits.push(`volgende ${reeksTekst(c.streak)}`); // volgende reeks 4 (+24%): de bonus die de volgende klus krijgt
   // #685: 1+1=3 één keer uitleggen, bij de eerste gedeelde beloning
   if (aantal > 1 && !c.world.groepsbonusUitleg) { c.world.groepsbonusUitleg = true; bits.push(GROEPSBONUS_UITLEG); }
   c.world.addMessage(`${res.text ? res.text + ' ' : ''}${bits.join(' · ')}`, 3.6);
