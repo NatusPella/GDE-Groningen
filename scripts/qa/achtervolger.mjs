@@ -2,7 +2,7 @@
 // stilstaat, langzaam of hard rijdt, en logt afstand, snelheid en rechtop-af van de limo (achtervolger.page.js).
 //   node scripts/qa/achtervolger.mjs [--out=<map>] [--runs=M22:stil:0,M22:langzaam:6,M22:hard:22,M10:stil:0]
 // GDE_GAME_DIR=<gestagede game-map> (anders desktop/build/game), ELECTRON_EXE=<pad>. Uitvoer: <out>/shots-*.png, achtervolger.json, run.log.
-// Neem zelf een vrij slot (C:\Users\abuis\gde-locks\electron-N) en zet --out binnen je eigen worktree (de sandbox).
+// Neem zelf een vrij slot (~/gde-locks/electron-N) en zet --out binnen je eigen worktree (de sandbox).
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
