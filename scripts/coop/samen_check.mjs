@@ -297,13 +297,17 @@ export function keurOvername(E) {
 }
 
 // ---------------------------------------------------------------- winkelen en een rit door een gast (gastacties, #291)
+// De wachtkamer zoals de hub hem nu toont (F3x): alleen de opener ziet 'Wachten op spelers…' (multiplayerwizard.js) of de hint van
+// playerstatus.startKnop ('minstens twee spelers'); de gast leest 'Wachten tot <naam van de opener> het spel start.' (zijn spelersnaam, niet Tammo).
+export const WACHT_ALLEEN = /minstens twee spelers|Wachten op spelers/;
+export const WACHT_GAST = /Wacht(en)? tot \S.* het spel start/;
 export function keurGastacties(E) {
   const f = [];
   const one = (n, t) => eerste(E, n, t);
   const alleen = one('host', 'start-alleen'), hw = one('host', 'wachtkamer'), hg = one('gast', 'hek-gast'), hgo = one('gast', 'hek-open-gast'), st0 = one('host', 'spel-gestart');
-  if (!(alleen && alleen.knop && alleen.uit && /minstens twee spelers/.test(alleen.tekst))) f.push('wachtkamer: alleen jij: Spel starten moet uit staan met uitleg: ' + kort(alleen));
-  if (!(hw && hw.gateKnop && !hw.gateKnopUit && /Spel starten/.test(hw.tekst))) f.push('wachtkamer: met twee spelers staat Spel starten niet aan: ' + kort(hw && hw.tekst));
-  if (!(hg && /Wacht tot Tammo het spel start/.test(hg.tekst) && !hg.cam)) f.push('wachtkamer: de gast leest niet dat hij wacht tot Tammo start: ' + kort(hg && hg.tekst));
+  if (!(alleen && alleen.knop && alleen.uit && WACHT_ALLEEN.test(alleen.tekst))) f.push('wachtkamer: alleen jij: Spel starten moet uit staan met uitleg: ' + kort(alleen));
+  if (!(hw && hw.gateKnop && !hw.gateKnopUit && /Spel starten/i.test(hw.tekst))) f.push('wachtkamer: met twee spelers staat Spel starten niet aan: ' + kort(hw && hw.tekst));
+  if (!(hg && WACHT_GAST.test(hg.tekst) && !hg.cam)) f.push('wachtkamer: de gast leest niet dat hij wacht tot de opener start: ' + kort(hg && hg.tekst));
   if (!(hgo && st0 && hgo.wall >= st0.wall - 300 && !hgo.menu)) f.push('wachtkamer: het menu van de gast sluit niet op het moment van starten: ' + kort(hgo));
   const wh = alle(E, 'host', 'winkel-host'), wg = one('gast', 'winkel-gast-voor'), wo = one('gast', 'winkel-gast-open'), wi = one('gast', 'winkel-gast-items'), wn = one('gast', 'winkel-gast-na'), wv = one('gast', 'winkel-gast-verboden');
   if (!(wh.length >= 2 && wh.every((e) => !e.fout))) f.push('winkel: de host vond geen winkels: ' + kort(wh.map((e) => e.fout || e.winkel)));
