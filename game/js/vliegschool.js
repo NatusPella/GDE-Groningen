@@ -464,7 +464,7 @@ function eindig(w, { afgebroken = false } = {}) {
       unlockAchievement(w, 'vlieg_geslaagd');
       if (uit.medaille === 3) unlockAchievement(w, 'vlieg_goud');
       if (R.LES_IDS.every((x) => x === les.id ? true : besteMedaille(x) > 0)) unlockAchievement(w, 'vlieg_brevet');
-    } else loopbaanTel(w, 'lucht', { n: 1, xp: 2 });
+    } else loopbaanTel(w, 'lucht', { n: 0, xp: 2 }); // #1460: een gezakte les geeft een beetje ervaring, maar telt niet als klus (Duizendpoot)
   }
   opruimen(w);
   const regels = [...uit.regels];
@@ -565,7 +565,8 @@ function monster(w, g) {
   const strip = plane ? (g.baan.soort === 'landen' ? g.baan.baan : w.planeStrip) : null;
   return {
     x: v.x, y: v.y, z: v.z, agl: v.z - surf, speed, vz: v.vz || 0, heading: v.angle, onGround: !!v.onGround,
-    touchdown, crashed: plane ? !!(v.wrecked || (v.plane && v.plane.crashed)) : false, opBaan: strip ? strip.contains(v.x, v.y) : false,
+    // #1460: ook een kapotte heli is mislukt ('Hard neergekomen' was dode tekst: crashed was voor de heli altijd false)
+    touchdown, crashed: !!(v.wrecked || (plane && v.plane && v.plane.crashed)), opBaan: strip ? strip.contains(v.x, v.y) : false,
   };
 }
 

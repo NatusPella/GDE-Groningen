@@ -387,5 +387,18 @@ function KISTMARGE() { return R.KIST.vliegtuig.halveSpan; }
   check('vliegschool: die tak staat voor de minigame-keuze en kiest het vliegtuig of de heli', tak > 0 && tak < gp.indexOf("playerBusy(w, ['padel', 'activityGame'])") && /sv\.isPlane.*'plane'/s.test(gp) && /sv\.isHeli.*'heli'/s.test(gp));
 }
 
+// #1460: een kapotte heli maakt de les mislukt ('Hard neergekomen' is geen dode tekst meer); een gezakte les telt niet als klus
+{
+  const src = fs.readFileSync(path.join(ROOT, 'game/js/vliegschool.js'), 'utf8');
+  check('de heli kan neerstorten in de les', /crashed: !!\(v\.wrecked \|\| \(plane && v\.plane && v\.plane\.crashed\)\)/.test(src));
+  check('een gezakte les telt niet als klus (n: 0)', /else loopbaanTel\(w, 'lucht', \{ n: 0, xp: 2 \}\)/.test(src));
+  const heliLes = R.LESSEN.find((l) => l.kist === 'heli' || l.kist === 'helikopter');
+  check('er is een heliles', !!heliLes);
+  if (heliLes) {
+    const st = R.nieuweStaat(heliLes, { soort: 'hover', tijd: 60 });
+    if (st) { const ev = R.stap(heliLes, { soort: 'hover', tijd: 60 }, st, { x: 0, y: 0, z: 0, agl: 0, crashed: true }, 0.1); check('een neergestorte heli: Hard neergekomen', st.reden === 'Hard neergekomen' && ev.some((e) => e.k === 'mislukt'), st.reden); }
+  }
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `vliegschool_test: alles goed (${n} controles)`);
 process.exit(bad ? 1 : 0);
