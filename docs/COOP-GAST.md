@@ -1004,3 +1004,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 ### Akkers naar grootte (S2c, #1476)
 
 - EXTRA-tag 16 `MISC_VELDMAAT` (2 bytes per veld: rijen en cellen per rij) zorgt dat een gast dezelfde rijen ziet als de host. Een strook is één rij; de groepsbonus blijft gelijk. Een oudere gast ziet de oude maat van 4 rijen van 100 m.
+
+### Laadtijd en dorpskerken (S9c, #1487)
+
+- Het laadscherm na een sprong en de kerkkits en terpen in de dorpen zijn lokaal per speler; er gaat geen bericht over het net.
