@@ -515,13 +515,16 @@ export function keurTreinRit(E) {
 // De wachtkamer op 1920x1080 (F4n): bij scrollen schoof de regel "Spelers (3 van 8)" naast en onder de plakkende kamercode door.
 // De host scrolt de wachtkamer en kijkt (elementFromPoint) of de regel op de hoogte van de code nog te zien is. Oudere runs: niets.
 export function keurWachtkamerScroll(E) {
-  const w = eerste(E, 'host', 'wachtkamer-scroll');
-  if (!w) return [];
-  if (!w.gevonden || !w.gevonden.code || !w.gevonden.regel) return ['wachtkamer: de code of de regel Spelers (n van m) niet gevonden: ' + kort(w.gevonden)];
+  const ms = alle(E, 'host', 'wachtkamer-scroll');
+  if (!ms.length) return [];
   const f = [];
-  if (!(w.max > 0)) f.push('wachtkamer: de wachtkamer scrolde niet (de test bewijst dan niets): ' + kort({ venster: w.venster, max: w.max }));
-  const door = (w.res || []).filter((x) => x.door > 0);
-  if (door.length) f.push('wachtkamer: bij scrollen staat de regel Spelers (n van m) naast of onder de plakkende kamercode: ' + kort(door));
+  const gemeten = ms.filter((w) => w.gevonden && w.gevonden.code && w.gevonden.regel);
+  if (!gemeten.length) return ['wachtkamer: in geen enkele meting de code en de regel Spelers (n van m) gevonden: ' + kort(ms.map((w) => [w.waar, w.gevonden, w.fout]))];
+  for (const w of gemeten) {
+    if (!(w.max > 0)) { f.push(`wachtkamer (${w.waar || '?'}): scrolde niet (de meting bewijst dan niets): ` + kort({ venster: w.venster, max: w.max })); continue; }
+    const door = (w.res || []).filter((x) => x.door > 0);
+    if (door.length) f.push(`wachtkamer (${w.waar || '?'}): bij scrollen staat de regel Spelers (n van m) naast of onder de plakkende kamercode: ` + kort(door));
+  }
   return f;
 }
 

@@ -128,11 +128,11 @@ const closeMenu = async () => {
 
 // F4n (#1460): scrol de wachtkamer en kijk of de regel "Spelers (n van m)" op de hoogte van de plakkende kamercode nog te zien is
 // (elementFromPoint: wat ligt er bovenop). Met de dichte strook om de code is daar alleen de strook; eerst stond de regel ernaast en eronder.
-async function meetWachtkamer() {
-  const vind = () => { const inner = document.querySelector('#pause-menu .pm-samen-inner'), code = inner && inner.querySelector('.coop-code'), regel = inner && [...inner.querySelectorAll('p')].find((p) => /^Spelers (d+ van d+)/.test((p.textContent || '').trim())); return { inner, code, regel }; };
+async function meetWachtkamer(waar = 'wachtkamer') {
+  const vind = () => { const inner = document.querySelector('#pause-menu .pm-samen-inner'), code = inner && inner.querySelector('.coop-code'), regel = inner && [...inner.querySelectorAll('p, li, span, div')].find((p) => /^Spelers \(\d+ van \d+\)/.test((p.textContent || '').trim()) && ![...p.children].some((c) => /^Spelers \(/.test((c.textContent || '').trim()))); return { inner, code, regel }; };
   const v0 = vind();
-  const gevonden = { inner: !!v0.inner, code: !!v0.code, regel: !!v0.regel, band: !!(v0.code && v0.code.closest('.coop-code-band')) };
-  if (!v0.inner || !v0.code || !v0.regel) { log('wachtkamer-scroll', { gevonden }); return; }
+  const gevonden = { inner: !!v0.inner, code: !!v0.code, regel: !!v0.regel, band: !!(v0.code && v0.code.closest('.coop-code-band')), wizard: !!(v0.inner && v0.inner.querySelector('.sw')), plakt: v0.code ? getComputedStyle(v0.code.closest('.coop-code-band') || v0.code).position : null };
+  if (!v0.inner || !v0.code || !v0.regel) { log('wachtkamer-scroll', { waar, gevonden, tekst: v0.inner ? v0.inner.innerText.slice(0, 300) : null }); shot('wachtkamer-' + waar); return; }
   const max = v0.inner.scrollHeight - v0.inner.clientHeight, res = [];
   for (const y of [0, 30, 60, 100, 160, max]) {
     const { inner, code, regel } = vind(); if (!inner || !code || !regel) continue;
@@ -144,9 +144,9 @@ async function meetWachtkamer() {
       for (let px = rr.left + 2; px < Math.min(rr.right, ir.right - 16); px += 12) { punten++; const el = document.elementFromPoint(px, py); if (el && (el === regel || regel.contains(el))) door++; }
     }
     res.push({ y: Math.round(inner.scrollTop), door, punten, code: [Math.round(cr.top), Math.round(cr.bottom)], regel: [Math.round(rr.top), Math.round(rr.bottom)] });
-    if (y === 60) { shot('wachtkamer-scroll'); await sleep(900); }
+    if (y === 60) { shot('wachtkamer-scroll-' + waar); await sleep(900); }
   }
-  log('wachtkamer-scroll', { gevonden, venster: [innerWidth, innerHeight], max, res });
+  log('wachtkamer-scroll', { waar, gevonden, venster: [innerWidth, innerHeight], max, res });
   const { inner } = vind(); if (inner) inner.scrollTop = 0;
 }
 
@@ -369,12 +369,13 @@ async function connect() {
   }
   if (CFG.role === 'host' && CFG.wachtkamerMeet) { // F4n: de wachtkamer met alle spelers erin, scrollen (1920x1080)
     await until(() => (W().coopRoster || []).length >= (CFG.expect || 2), 120000, 'alle spelers in de wachtkamer').catch(() => null);
-    await sleep(1500); await meetWachtkamer();
+    await sleep(1500); await meetWachtkamer('wachtkamer');
   }
+  const gateNu = CFG.role === 'host' && panel().querySelector('[data-act="start-spel"]'); // de wachtkamer kan hertekend zijn: de knop van nu
   if (CFG.watchOpening && CFG.role === 'host') return; // de fase 'opening' drukt zelf op Spel starten
-  if (gateKnop) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
+  if (gateKnop && gateNu) { // een nieuw spel: de gastheer start het (zoals een speler); de opening begint daarna, de anderen kijken mee (of de gastheer slaat over)
     if (CFG.gateWachtMs) await sleep(CFG.gateWachtMs); // de gast leest 'Wacht tot ... het spel start' en het menu sluit pas bij het starten
-    gateKnop.click(); log('spel-gestart', {});
+    gateNu.click(); log('spel-gestart', {});
     setTimeout(async () => { try { await until(() => W().coopStartMeting && W().coopStartMeting.klaar, 90000, 'start-meting'); const m = W().coopStartMeting; log('start-meting', { samenvatting: m.samenvatting, stappen: m.stappen, events: m.events.slice(0, 40) }); } catch (e) { /* geen meting */ } }, 0); // #1011: wat zet de gastheer stil na Spel starten
     let skip = true; (async () => { while (skip) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
     await until(() => !(W().paused), 60000, 'het spel loopt na Spel starten'); // op een drukke computer duurt het laadscherm van de opening soms lang
@@ -2812,6 +2813,8 @@ const PHASES = {
       if (p.inVehicle) p.exitVehicle(w.map, w);
       if (w.trainDriving) TD.quitTrainDrive(w);
       w.devInvuln = true;
+      try { await openSamen(); await sleep(1500); await meetWachtkamer('spel'); } catch (e) { log('wachtkamer-scroll', { waar: 'spel', fout: String(e && e.message || e) }); }
+      try { await closeMenu(); } catch (e) { /* al dicht */ }
       if (!route) { log('treinrit-start', { trein: false, reden: 'geen lijn ' + van + ' - ' + naar, lijnen: routes.map((r) => r.name) }); await tot(s); return; }
       // naar het perron van Groningen, met de gasten
       const [vx, vy] = RW.routePoint(route, sVan);
