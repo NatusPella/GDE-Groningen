@@ -8,7 +8,8 @@
 //   2. buiten de kamer, en in een hal van een echt pand (geen eigen vloer), blijft de straat staan; de gewone lagen snijden zoals altijd;
 //   3. de straatlagen dragen de straatsnede (roadsurface.js makeMaterial) en elke kamer met een eigen vloer meldt die vloer aan.
 //   4. (F3s) een set op gras of een akker: de grondlagen (grasvulling, randstrook, sprieten en bloemen, struik en heg, gewas, balen,
-//      plein, parkeerplaats, voetbalveld, vetspoor, verharding en riet op het land) dragen dezelfde snede; elk punt ervan boven de vloer is weg.
+//      plein, parkeerplaats, voetbalveld, vetspoor, verharding en riet op het land, de vlakke LOD-grond, talud en beton van
+//      een ophoging) dragen dezelfde snede; elk punt ervan boven de vloer is weg.
 //   node scripts/binnenvloer_test.mjs
 import './node3d.mjs';
 import { readFileSync } from 'node:fs';
@@ -188,6 +189,10 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   ok(/for \(const m of \[quads, bales, shrubs, troughs\]\) applyInteriorCut\(m\.material, \{ street: true \}\);/.test(lees('parcelambience3d.js')), 'parcelambience3d.js: maaistroken, balen, struiken en waterbakken dragen de straatsnede');
   ok(/for \(const m of \[asphalt, paint\]\) applyInteriorCut\(m, \{ street: true \}\);/.test(lees('parkinglots3d.js')), 'parkinglots3d.js: asfalt en vakken van een parkeerplaats dragen de straatsnede');
   ok(/for \(const m of Object\.values\(mats\)\) \{ m\.userData\.shared = true; applyInteriorCut\(m, \{ street: true \}\); \}/.test(lees('soccerfield3d.js')), 'soccerfield3d.js: veld, doelen en net dragen de straatsnede');
+  // gezien in M20 (Bourtange, F3s): de vlakke LOD-grond van een gestroomde tegel (groen tot bij de speler, op het maaiveld met een
+  // kleine polygonOffset: een groene driehoek op de vloer) en het beton en talud van een ophoging (de wallen) lagen ook op de vloer
+  ok(/for \(const k of \['green', 'path', 'road', 'greenNear', 'water', 'waterStream'\]\) applyInteriorCut\(MATS\[k\], \{ street: true \}\);/.test(lees('farlod.js')), 'farlod.js: de vlakke LOD-grond (groen, pad, weg, water) draagt de straatsnede');
+  ok(/mats\[name\] = applyInteriorCut\(new THREE\.MeshStandardMaterial\(\{ \.\.\.spec, \.\.\.off, flatShading: true, side: THREE\.DoubleSide \}\), \{ street: true \}\);/.test(lees('roadstructures3d.js')), 'roadstructures3d.js: talud, beton en keerwanden van een ophoging dragen de straatsnede');
 }
 
 console.log(`${n} checks, ${fails} mislukt`);
