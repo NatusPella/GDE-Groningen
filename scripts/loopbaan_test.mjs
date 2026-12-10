@@ -204,6 +204,12 @@ t('zaaiUitPrestaties: wie al lang speelt begint niet bij nul, maar hooguit op ni
   assert.equal(veel.vakken.race.xp, 45, 'kart telt mee, drift (negatief) en regatta (tekst) niet');
   assert.equal(L.niveauVoorVak(veel, 'bus'), 1, 'wat de prestaties niet telden blijft op niveau 1');
   assert.doesNotThrow(() => L.zaaiUitPrestaties(null, null));
+  // #1460: carbid betaalt in het vak buiten (carbid.js), dus het zaad landt daar ook en niet bij de kermis
+  const carbid = L.zaaiUitPrestaties({ carbidGames: 3 }, {});
+  assert.ok(carbid.vakken.buiten.xp > 0, 'carbid zaait in buiten');
+  assert.equal(carbid.vakken.kermis ? carbid.vakken.kermis.xp : 0, 0, 'en niet in kermis');
+  const src = fs.readFileSync(new URL('../game/js/carbid.js', import.meta.url), 'utf8');
+  assert.match(src, /loopbaanVerdien\(w, 'buiten', carbidPrize/, 'carbid betaalt in buiten');
 });
 
 t('voegSamen: per vak het grootste (een tweede tabblad schreef ook)', () => {
