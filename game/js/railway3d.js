@@ -4,7 +4,7 @@ import { hoofdspeler } from './players.js';
 // railway.js.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { makeLodObject } from './lodkit3d.js';
-import { syncTreinInterieur, syncTreinLodInterieur, hideTreinLodInterieur, TREIN_LOD_BUILD_BUDGET } from './treininterieur.js';
+import { syncTreinInterieur, syncTreinLodInterieur, TREIN_LOD_BUILD_BUDGET } from './treininterieur.js';
 import { gastTreinVan } from './cooptrein.js';
 import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
@@ -803,9 +803,10 @@ function buildTrainView(t) {
 }
 
 // Welk interieur hoort een trein deze frame te hebben? (#847) 'vol' = de bereden trein of de trein van de gastheer,
-// en ook een trein die ooit vol was: daar blijft het volle interieur staan (verborgen als de speler niet binnen is)
-// en komt géén LOD-interieur bij, zodat er nooit twee interieurs in één wagen staan. 'lod' = een andere trein in de
-// buurt (eenvoudig interieur achter de ramen). Puur, zodat scripts/trein_lod_test.mjs de conditie kan afdekken.
+// en ook een trein die ooit vol was: daar blijft het volle interieur staan (verborgen als de speler niet binnen is).
+// Zo'n trein krijgt het LOD-interieur alleen in de wagens waar het volle interieur niet in beeld is (F4n), zodat er
+// nooit twee interieurs in één wagen staan. 'lod' = een andere trein in de buurt (eenvoudig interieur achter de ramen).
+// Puur, zodat scripts/trein_lod_test.mjs de conditie kan afdekken.
 export function treinInterieurModus(t, world, view) {
   if (!world) return 'geen';
   if (t === world.trainDriving || t === gastTreinVan(world)) return 'vol';
@@ -854,10 +855,9 @@ function updateTrains(px, py, night, world, dt) {
     // het binnenste van de trein die de speler bestuurt of waarin een gast als conducteur loopt (treininterieur.js, #442, #492)
     const modus = treinInterieurModus(t, world, view);
     if (modus === 'vol') { syncTreinInterieur(view, t, world, dt); view.tc = true; }
-    // alleen een trein die nooit vol was krijgt een LOD-interieur achter de ramen (#847): een ooit bereden trein
-    // houdt het volle interieur (verborgen als de speler niet binnen is) en krijgt er geen tweede interieur bij
-    if (modus === 'vol') hideTreinLodInterieur(view);
-    else if (modus === 'lod') syncTreinLodInterieur(view, t, px, py, lodBudget);
+    // het LOD-interieur achter de ramen (#847), sinds F4n (#1460) ook bij de bereden trein: alleen in de wagens waar het
+    // volle interieur niet in beeld is (van buiten, of de wagens verder weg), dus nooit twee interieurs in één wagen
+    if (modus === 'vol' || modus === 'lod') syncTreinLodInterieur(view, t, px, py, lodBudget);
   }
 }
 

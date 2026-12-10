@@ -185,15 +185,17 @@ const budget = () => ({ left: TI.TREIN_LOD_BUILD_BUDGET });
 }
 
 {
-  // de bereden trein houdt het volledige interieur: geen LOD-mesh, en de vuller blijft weg zolang de speler binnen is
+  // de bereden trein houdt het volledige interieur in de wagen van de speler: daar geen LOD-mesh, en de vuller blijft weg
+  // zolang de speler binnen is. F4n: de wagen verderop (buiten de bouwafstand van het volle interieur) houdt zijn LOD-interieur.
   const { t, view } = maakTrein(GTW, [0, 22, 40]);
   TI.syncTreinLodInterieur(view, t, 0, 0, budget());     // eerst als gewone trein in de buurt
   check('trein: eerst een LOD-interieur', !!TI.lodInterieurVan(view)[0]);
   const world = { player: { x: 0, y: 0 }, trainDriving: t, trainCam: { inside: true }, trainWalk: { car: 0, lx: 0, lz: 0, yaw: 0 }, vehicles: [], coopFigures: {}, coopZitters: [] };
   TI.syncTreinInterieur(view, t, world, 1 / 60);        // de speler stapt in: het volledige interieur
-  TI.hideTreinLodInterieur(view);
+  TI.syncTreinLodInterieur(view, t, 0, 0, budget());     // railway3d.js doet dit ook voor de bereden trein (F4n)
   check('trein: de bereden trein houdt het volledige interieur', TI.builtCount(view) >= 1, String(TI.builtCount(view)));
-  check('trein: het LOD-interieur is weg', TI.lodInterieurVan(view)[0].visible === false);
+  check('trein: het LOD-interieur is weg in de wagen met het volle interieur', TI.lodInterieurVan(view)[0].visible === false);
+  check('F4n: de verre wagen van de bereden trein houdt het LOD-interieur achter de ramen', !!TI.lodInterieurVan(view)[2] && TI.lodInterieurVan(view)[2].visible === true && view.cars[2].children.every((c) => !c.userData.interieur || !c.visible));
   check('trein: de donkere vuller blijft weg binnen (de schil is verborgen)', fillerOf(view, 0).visible === false);
   check('trein: de wagen met het volledige interieur is zichtbaar', view.cars[0].children.some((c) => c.userData.interieur && c.visible));
 }
@@ -214,9 +216,15 @@ const budget = () => ({ left: TI.TREIN_LOD_BUILD_BUDGET });
   const worldUit = { ...worldIn, trainDriving: null, trainCam: null, trainWalk: null };
   check('conditie: een ooit bereden trein blijft vol (geen LOD erbij)', R3.treinInterieurModus(t, worldUit, view) === 'vol', String(R3.treinInterieurModus(t, worldUit, view)));
   TI.syncTreinInterieur(view, t, worldUit, 1 / 60);        // buiten: het volle interieur gaat weer dicht
-  TI.hideTreinLodInterieur(view);                          // en in de vol-modus komt er geen LOD-mesh bij
-  check('conditie: na het uitstappen is er geen LOD-mesh', TI.lodInterieurVan(view).every((m) => !m), JSON.stringify(TI.lodInterieurVan(view).map((m) => !!m)));
+  TI.syncTreinLodInterieur(view, t, 0, 0, budget());       // F4n: van buiten het LOD-interieur achter de ramen, ook bij de bereden trein
   check('conditie: het volle interieur is verborgen', view.cars.every((g) => !g.children.some((c) => c.userData.interieur && c.visible)));
+  const lodsUit = TI.lodInterieurVan(view);
+  check('F4n: van buiten zijn de ramen van de bereden trein niet leeg (LOD-interieur in beide rijtuigen)', !!lodsUit[0] && lodsUit[0].visible && !!lodsUit[2] && lodsUit[2].visible, JSON.stringify(lodsUit.map((m) => !!m && m.visible)));
+  check('F4n: de donkere vuller is daar weg', fillerOf(view, 0).visible === false && fillerOf(view, 2).visible === false);
+  // weer instappen: de wagen met het volle interieur laat zijn LOD-mesh los
+  TI.syncTreinInterieur(view, t, worldIn, 1 / 60);
+  TI.syncTreinLodInterieur(view, t, 0, 0, budget());
+  check('F4n: weer binnen: geen LOD in de wagen met het volle interieur', TI.lodInterieurVan(view)[0].visible === false && view.cars[0].children.some((c) => c.userData.interieur && c.visible));
   // een trein die nooit bereden werd krijgt wel een LOD-interieur
   const ander = maakTrein(GTW, posities);
   check('conditie: een andere trein is lod', R3.treinInterieurModus(ander.t, worldUit, ander.view) === 'lod', String(R3.treinInterieurModus(ander.t, worldUit, ander.view)));

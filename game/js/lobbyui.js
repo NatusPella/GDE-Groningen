@@ -266,7 +266,7 @@ export function mountLobby(root, hooks, opts = {}) {
     const legacyHtml =
       `<h3 class="coop-title">${esc(v.title)}</h3>` +
       (klein ? invoer : '') +
-      code +
+      (code ? `<div class="coop-code-band">${code}</div>` : '') + // F4n: de strook plakt, niet de bon (pausemenu.css)
       regels.join('') +
       startHint +
       uitlegHtml +

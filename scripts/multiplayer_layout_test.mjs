@@ -52,8 +52,14 @@ t('#871: de Samen-hub en wachtkamer scrollen met een zichtbare scrollbalk', () =
 t('#871: de acties plakken onderaan en de kamercode bovenaan', () => {
   const knoppen = regel(pauseCss, '#pause-menu .pm-samen .coop-btns');
   assert.match(knoppen, /position:\s*sticky/); assert.match(knoppen, /bottom:\s*0/);
-  const code = regel(pauseCss, '#pause-menu .pm-samen .coop-code');
-  assert.match(code, /position:\s*sticky/); assert.match(code, /top:\s*0/);
+  // F4n (#1460): niet de bon plakt, maar een dichte strook over de hele breedte (anders schoof "Spelers (3 van 8)" naast en onder de bon door)
+  const band = regel(pauseCss, '#pause-menu .pm-samen .coop-code-band');
+  assert.match(band, /position:\s*sticky/); assert.match(band, /top:\s*0/); assert.match(band, /background:/);
+  assert.doesNotMatch(regel(pauseCss, '#pause-menu .pm-samen .coop-code'), /position:\s*sticky/, 'de bon zelf plakt niet meer');
+  assert.match(regel(pauseCss, '#pause-menu .pm-samen .coop-code-band > .coop-code'), /position:\s*static/);
+  assert.match(regel(pauseCss, '#pause-menu.gm .pm-samen .coop-code-band'), /background:\s*var\(--ds-zeef-bg\)/, 'in zeefdruk is de strook papier, niet doorzichtig');
+  const strook = regel(lees('../game/js/samenspelen.css'), ':is(#pause-menu .pm-samen, .coop-hold) .coop-code-band');
+  assert.match(strook, /display:\s*block/); assert.match(strook, /padding:\s*0 0 var\(--ds-s-3\)/, 'ruimte voor de harde schaduw van de bon binnen de strook');
 });
 
 t('#871: op een laag venster zijn er één compacte tabrij, een verborgen bladkop en hubkeuzes naast elkaar', () => {
@@ -152,6 +158,18 @@ t('#874: de wachtkamer met 16 spelers toont chips, een korte telling en geen kic
   assert.match(root.innerHTML, /tabblad Spelers/);
   assert.doesNotMatch(root.innerHTML, /data-act="kick-/, 'geen vijftien knoppen onder de wachtkamer');
   assert.ok(!/Spelers \(16 van 16\): .*Speler 15/.test(root.innerHTML), 'geen lange namenzin');
+  lobby.close();
+});
+
+t('F4n: de kamercode staat in de wachtkamer in een eigen strook, vóór de regel Spelers (3 van 8)', () => {
+  globalThis.innerWidth = 1920; globalThis.innerHeight = 1080;
+  const spelers = ['Tammo', 'Tessa', 'Sanne'].map((naam, i) => ({ slot: i, char: 'rik', rol: i === 0 ? 'host' : 'gast', verbinding: 'ok', avatar: { naam } }));
+  const root = fakeRoot();
+  const lobby = mountLobby(root, hooks(), { adopt: { code: 'ZOMER-WIEBEL-4821', route: 'kamer' }, rol: 'host', hub: { roster: { max: 8, spelers }, publiek: () => null } });
+  const html = root.innerHTML;
+  assert.match(html, /<div class="coop-code-band"><pre class="coop-code"[^>]*>ZOMER-WIEBEL-4821<\/pre><\/div>/);
+  assert.match(html, /Spelers \(3 van 8\)/);
+  assert.ok(html.indexOf('coop-code-band') < html.indexOf('Spelers (3 van 8)'), 'de strook staat boven de spelersregel');
   lobby.close();
 });
 
