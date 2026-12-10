@@ -195,12 +195,13 @@ try {
     }
 
     // --- F4o: de radio in de auto. Radio en Zenders staan achter Meer; Zenders opent het zenderwiel, dat past en met de vinger werkt
-    const tik = async (x, y, idn = 7) => { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: idn }] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    const tik = async (x, y, idn = 7, houd = 0) => { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: idn }] }); if (houd) await sleep(houd); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
     ok(pan.some((r) => r.n === 'Radio') && pan.some((r) => r.n === 'Zenders'), `${sc.naam}: in de auto staan Radio en Zenders achter Meer`, pan.map((r) => r.n));
     await tik(meer.x, meer.y); await sleep(100);
     const zb = await ev(`(() => { const e = [...document.querySelectorAll('#touch-ui .t-panel .t-btn')].find((x) => x.getAttribute('aria-label') === 'Zenders'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
     if (zb) {
-      await tik(zb.x, zb.y); await sleep(450); // het wiel stempelt open (--ds-m-lang)
+      // een trage tik (0,5 s, zoals op een telefoon die het druk heeft): de klik na het loslaten mag het wiel niet meteen sluiten
+      await tik(zb.x, zb.y, 7, 500); await sleep(450); // het wiel stempelt open (--ds-m-lang)
       const wiel = await ev(`(() => { const w = document.getElementById('radio-wiel'); if (!w || w.style.display === 'none') return null; const r = w.querySelector('.rw-wrap').getBoundingClientRect();
         const vakken = [...w.querySelectorAll('.rw-vak[data-pw]')].map((g) => { const b = g.getBoundingClientRect(); return { i: +g.getAttribute('data-pw'), naam: (g.querySelector('.rw-naam') || {}).textContent || '', x: b.x, y: b.y, w: b.width, h: b.height }; });
         const fs = [...w.querySelectorAll('.rw-naam')].map((t) => t.getBoundingClientRect().height);

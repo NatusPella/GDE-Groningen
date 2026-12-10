@@ -105,11 +105,10 @@ export function radialHtml(m) {
     `<div class="pw-voet"><span>${glyphHtml('ENTER')} kiest</span><span>${glyphHtml('ESC')} sluit</span>${pagina}</div>`;
 }
 
-let wheelEl = null, wheelTimer = 0, wheelSig = '', closeTimer = 0, openedAt = -1e9;
-// F4o: een tik op een aanraakscherm (Zenders achter Meer) geeft na het loslaten nog een klik op de plek van de vinger. Het wiel staat dan
-// al open en die klik viel naast het wiel: hij sloot het meteen weer. Een klik zo kort na het openen hoort bij de tik die het opende.
-const GHOST_CLICK_MS = 350;
-const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+let wheelEl = null, wheelTimer = 0, wheelSig = '', closeTimer = 0, pressedHere = false;
+// F4o: een tik op een aanraakscherm (Zenders achter Meer, of de hint "Tik hier: radiowiel") geeft na het loslaten nog een klik op de plek
+// van de vinger. Het wiel staat dan al open en die klik viel naast het wiel: hij sloot het meteen weer. Een klik telt daarom alleen als
+// de vinger of de muis ook óp het wiel begon (pointerdown na het openen); een tijdgrens was te krap op een trage telefoon.
 // F3q: het wiel blijft staan zolang dezelfde zenders erin staan; een andere keuze zet alleen de klassen en het midden om, zodat het
 // gekozen vak vloeiend naar buiten schuift (een nieuwe innerHTML per stickbeweging brak elke overgang af)
 const signature = (m) => (m.items || []).map((it) => it.id + (it.active ? '*' : '')).join('|') + '#' + m.page;
@@ -120,8 +119,10 @@ function drawWheel(m) {
     wheelEl = document.createElement('div'); wheelEl.id = 'radio-wiel'; wheelEl.setAttribute('role', 'dialog'); wheelEl.setAttribute('aria-label', 'Radiowiel');
     wheelEl.dataset.padCtx = 'menu';
     document.body.appendChild(wheelEl);
+    wheelEl.addEventListener('pointerdown', () => { pressedHere = true; });
     wheelEl.addEventListener('click', (e) => {
-      if (!radialIsOpen() || nowMs() - openedAt < GHOST_CLICK_MS) return;
+      if (!radialIsOpen() || !pressedHere) return;
+      pressedHere = false;
       const b = e.target.closest && e.target.closest('[data-pw]');
       if (b) radialPick(Number(b.getAttribute('data-pw')));
       else if (!(e.target.closest && e.target.closest('.rw-wrap, .rw-voet'))) closeRadial(); // een tik naast het wiel sluit het
@@ -140,7 +141,7 @@ function drawWheel(m) {
   wheelSig = sig;
   wheelEl.style.display = '';
   wheelEl.innerHTML = '<div class="rw-col">' + radialHtml(m) + '</div>';
-  if (!open) { openedAt = nowMs(); wheelEl.classList.remove('rw-open'); void wheelEl.offsetWidth; wheelEl.classList.add('rw-open'); } // het wiel stempelt open
+  if (!open) { pressedHere = false; wheelEl.classList.remove('rw-open'); void wheelEl.offsetWidth; wheelEl.classList.add('rw-open'); } // het wiel stempelt open
   // wat er draait verandert terwijl het wiel open staat: alleen het midden wordt ververst (de vakken blijven staan, zodat een klik niet verloren gaat)
   if (!wheelTimer && typeof setInterval === 'function') {
     wheelTimer = setInterval(() => {
