@@ -101,6 +101,9 @@ ok(P.bijnaMoment(7, false) && !P.bijnaMoment(7, true) && !P.bijnaMoment(20, fals
   const pr = P.kortPrompt(st, k, { x: 3, y: 4 });
   ok(pr && pr.key === 'E' && pr.ring && pr.cooldown > 0 && /stroomkast/i.test(pr.label), 'de prompt noemt de prop en de toets');
   ok(P.kortPrompt(st, null, { x: 1, y: 1 }) === null && P.kortPrompt(st, k, { x: NaN, y: 1 }) === null, 'zonder staat of plek geen prompt');
+  // V3a (#1460): Normaal speelt het volle tikspel, Makkelijk en Overslaan de korte handeling; een stap zonder kort blijft vol
+  ok(P.kortVoorStand(st, 'makkelijk') && P.kortVoorStand(st, 'overslaan') && !P.kortVoorStand(st, 'normaal'), 'kort op Makkelijk en Overslaan, vol tikspel op Normaal');
+  ok(!P.kortVoorStand({ kind: 'fuse' }, 'makkelijk') && P.kortVoorStand(st, undefined), 'zonder kort nooit kort; zonder stand blijft het kort');
   // de defs van M06: geen enkele kraakstap kan nog falen door timing (kort) behalve de lasers en het slot die al hulp geven
 }
 

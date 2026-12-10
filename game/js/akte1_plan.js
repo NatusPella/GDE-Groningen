@@ -65,6 +65,14 @@ export const KORT_STANDAARD = { fuse: 3.2, lock: 3.0, crack: 4.2 };
 export const KORT_ZAKKEN = 0.35; // deel van de snelheid waarmee de voortgang terugloopt bij loslaten
 export const KORT_VLOER = 0.5;   // zo ver blijft de voortgang minstens staan na het eerste halve werk
 
+// V3a (#1460, aanbeveling eigenaar): de korte handeling hoort bij de quicktime-stand Makkelijk en Overslaan; op Normaal
+// speelt de stap het volle tikspel van heist.js (updateFuse, updateLock, updateCrack), dat ook nooit de missie kost: de
+// metgezel helpt na een paar missers en O slaat het stuk over. Zonder stand (een test, een oud pad) blijft het kort.
+export function kortVoorStand(st, stand) {
+  if (!st || !st.kort) return false;
+  return stand !== 'normaal';
+}
+
 export function kortTijd(st) {
   const k = st && st.kort;
   if (!k) return 0;

@@ -85,7 +85,7 @@ import { qteStandVan, bakeRegels } from './qte.js'; // #962: de quicktime-stand 
 import { buildWaitDressing, updateWaitDressing, disposeWaitDressing, tickWaitFigure } from './wachtprops.js';
 import { haakFx } from './sfx/haken.js'; // ronde 4: kleine geluidshaken van de missie-polish
 import { startKaart, toonRegelkaart, meldKaart } from './regelkaart.js'; // bouwsteen: de regelkaart per stap (step.kaart)
-import { maakKort, tikKort, kortPrompt } from './akte1_plan.js'; // M06: korte handelingen die nooit mislukken (step.kort)
+import { maakKort, tikKort, kortPrompt, kortVoorStand } from './akte1_plan.js'; // M06: korte handelingen die nooit mislukken (step.kort)
 import { stingen } from './sfx/stingen.js';
 import { playerOf, slotLines } from './fatbikedodge.js';
 import { slotRij } from './missionbeats.js'; // nasleep-rij op de uitslagkaart (AAA akte 1 en 2)
@@ -2606,9 +2606,11 @@ function enterStage(world, def, k) {
   // licht op terwijl de klok loopt, zodat het wachten iets te zien geeft.
   // (#956) In een binnenset staat de kamer zelf al om de speler: geen kring op de vloer.
   // #1485: een timingstap met een wachtfiguur (de bewaker onder de kraankooi van M13) krijgt die figuur ook
-  if ((st.kind === 'hold' || (st.kind === 'timing' && st.wacht) || (st.kort && st.kort.ring)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
+  // V3a (#1460): op de quicktime-stand Normaal speelt M06 het volle tikspel, op Makkelijk en Overslaan de korte handeling (Houd E)
+  S.vol = !!st.kort && !kortVoorStand(st, qteStandVan(getSettings()));
+  if ((st.kind === 'hold' || (st.kind === 'timing' && st.wacht) || (st.kort && st.kort.ring && !S.vol)) && S.target && !S.set) S.wait = buildWaitDressing(st, S.target, st.radius || HOLD_RADIUS, world);
   // De regelkaart (step.kaart) is lokaal en alleen beeld; een stap zonder kaart krijgt niets (startKaart geeft null).
-  S.kaart = st.kaart ? startKaart(st, `${def.id || def.label || 'm'}:${k}`) : null;
+  S.kaart = st.kaart && !S.vol ? startKaart(st, `${def.id || def.label || 'm'}:${k}`) : null;
   if (st.openCam || st.beats) beatStart(world, st, S, st.dressingAt || S.target || S.here); // AAA akte 3 en 4: alleen beeld
   if (st.stars) { world.wanted = Math.max(world.wanted, st.stars); world.wantedDecayTimer = 0; }
   if (st.calm) { world.wanted = 0; world.wantedDecayTimer = 0; }
@@ -3517,7 +3519,7 @@ function updateStages(dt, world, def) {
       if (rf === 'klaar') { nextStage(world, def); break; }
       if (rf === 'wacht') break;
       if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; }
-      if (st.kort) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
+      if (st.kort && !S.vol) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
       if (updateFuse(dt, world, S.target, world.input)) nextStage(world, def);
       break;
     }
@@ -3529,7 +3531,7 @@ function updateStages(dt, world, def) {
       if (r === 'klaar') { nextStage(world, def); break; }
       if (r === 'wacht') break;
       if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; }
-      if (st.kort) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
+      if (st.kort && !S.vol) { if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
       if (updateLock(dt, world, S.target)) nextStage(world, def);
       break;
     }
@@ -3551,7 +3553,7 @@ function updateStages(dt, world, def) {
       const r = heistRolStap(world, st, S); // Samen spelen (#438): de kluisrol draait de kluis open
       if (r === 'klaar') { nextStage(world, def); break; }
       if (r === 'wacht') break;
-      if (st.kort) { if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; } if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
+      if (st.kort && !S.vol) { if (p.inVehicle) { hint(world, MODE_HINT.foot || ''); break; } if (kortStap(world, st, S, dt)) nextStage(world, def); break; }
       if (updateCrack(dt, world, S.target)) nextStage(world, def);
       break;
     }
