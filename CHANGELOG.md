@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het laadscherm na een reis naar een dorp is op een trage of drukke computer veel korter (een sprong naar Uithuizen: van 27 tot 31 s naar 13 tot 19 s; op een snelle computer van 4 naar 2 tot 3 s), en de straten, gebouwen en grond om je heen staan er nog steeds als het scherm weggaat. Achter het scherm tekent het spel niet meer elk beeld en gaat de tijd naar het bouwen van de buurt. Samen spelen: lokaal per speler, ieder laadt zijn eigen buurt.
+- De kerken in de dorpen staan er vanaf het begin van het spel als kerk, in plaats van de eerste minuten als een flatgebouw met woningramen (de Jacobikerk in Uithuizen). Een terp onder een kerk ligt niet meer over de straat: op het Kerkplein in Uithuizen stond je anders tot je knieën in het gras. Samen spelen: lokaal per speler, ieder ziet dezelfde kerken.
 - AI-verkeer rijdt niet meer door de oplegger van je vrachtwagen: auto's remmen voor de bak, ook als die dwars over de weg staat bij een laaddeur of los op zijn poten wacht. Samen spelen: het verkeer rekent in de wereld van wie het spel opende en houdt rekening met elke oplegger daar; een gast ziet het verkeer via de snapshot.
 - Op Ontspannen of met een andere inkomensinstelling betalen verhaalactiviteiten met een beloning en het geld voor een overgeslagen missie nu ook met die factor, net als een missie. Samen spelen: per speler, in het eigen verhaal en met de eigen portemonnee.
 - Samen spelen: een gast ziet nu echt de duif van wie het spel opende en de aanhanger met de pinautomaat in Even pinnen; die gingen eerder niet mee in het bericht. Samen spelen: van wie het spel opende, de gast ziet ze via het extra wereldbericht.
