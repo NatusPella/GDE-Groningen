@@ -133,7 +133,7 @@ export const TOELICHTING = {
   'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
   'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
-  'bijbaan/bus': 'Wie het spel opende start de dienst; een gast krijgt Meedoen? en rijdt mee voor het loon, zonder eigen taak.',
+  'bijbaan/bus': 'Wie het spel opende start de dienst; een gast krijgt de vraag om mee te doen en rijdt mee voor het loon, zonder eigen taak.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };
