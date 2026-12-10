@@ -8,12 +8,14 @@
 // --check=padhints maakt beelden van dezelfde hints met toetsenbord en controller naast elkaar (shots-<naam>.png); --check=padalles (--max=1800)
 // loopt met alleen een nep-controller door de pauzesecties (focusgraaf: bereikbaar, terug, doodlopers), de missie-stoppen-vraag, kaart, winkel,
 // de A-knop op elke knop, zes soorten voertuigen en trein, de minigames (starten, bedienen, stoppen) en meerdere controllers.
+// Bij --check=radiogeluid (F4i) neemt scripts/qa/radiotap.js de echte uitgang van de radio op (aan, N kort snel en langzaam, Alt+N, Shift+N,
+// het wiel, de DJ-ident, in een voertuig, muziekvolume 0) en keurt scripts/qa/radiogeluid_analyse.mjs die met vaste drempels (exit 1 bij een fout).
 // Bij --check=audio draait het spel met --stil --audio-graph: de hele geluidsgraaf loopt, maar in een gedempte uitgang (niets te horen).
 // Uitvoer: <out>/run.log, <out>/result.json (de [perf-script]-regel), <out>/frames.json (intro: [t,x,y,h,dx,dy,dz,fov,dak,cine,ov,cut]), beelden <out>/shots-*.png.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -53,8 +55,8 @@ fs.mkdirSync(profile, { recursive: true });
 await takeSlot();
 let out = '';
 try {
-  const child = spawn(electron, ['.', '--no-sandbox', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${CHECK === 'shaders' ? '960x540' : '1600x900'}`,
-    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(CHECK === 'audio' || CHECK === 'achtervolging' || CHECK === 'radioads' ? ['--audio-graph'] : []), ...(CHECK === 'shaders' ? ['--url-flags=warm', '--enable-logging=stderr'] : []), ...(CHECK === 'achtervolging' ? [`--bench-eval=${path.join(HERE, 'audiotap.js')}`] : [])], { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
+  const child = spawn(electron, ['.', '--no-sandbox', '--in-process-gpu', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${CHECK === 'shaders' ? '960x540' : '1600x900'}`,
+    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(CHECK === 'audio' || CHECK === 'achtervolging' || CHECK === 'radioads' || CHECK === 'radiogeluid' ? ['--audio-graph'] : []), ...(CHECK === 'shaders' ? ['--url-flags=warm', '--enable-logging=stderr'] : []), ...(CHECK === 'achtervolging' ? [`--bench-eval=${path.join(HERE, 'audiotap.js')}`] : []), ...(CHECK === 'radiogeluid' ? [`--bench-eval=${path.join(HERE, 'radiotap.js')}`] : [])], { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten */ }
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
@@ -74,4 +76,6 @@ try { const fr = JSON.parse(res.slice(14)).results.intro.frames; if (fr) fs.writ
 console.log(res ? res.replace(/"frames":\[\[[^]*?\]\]/, '"frames":[…]').slice(0, 1500) : 'geen [perf-script]-resultaat');
 console.log('[renderer]-regels:', lines.filter((l) => l.startsWith('[renderer]')).length, 'NaN:', lines.filter((l) => /NaN/.test(l) && !/perf-script/.test(l)).length);
 console.log('uitvoer:', OUT);
+// F4i: het radiogeluid wordt meteen gekeurd (scripts/qa/radiogeluid_analyse.mjs: vaste drempels, wav en golfvorm in <out>/radiogeluid)
+if (res && CHECK === 'radiogeluid') process.exit(spawnSync(process.execPath, [path.join(HERE, 'radiogeluid_analyse.mjs'), `--in=${OUT}`], { stdio: 'inherit' }).status ?? 1);
 process.exit(res ? 0 : 1);

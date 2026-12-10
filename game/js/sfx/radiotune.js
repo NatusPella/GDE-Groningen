@@ -5,7 +5,9 @@ import { devWarn } from '../devwarn.js';
 // music was playing). tuneParams is pure and node-safe (scripts/radiocard_test.mjs); playTune builds and stops its own nodes.
 
 export const TUNE_S = 0.22;        // length of the sweep
-export const TUNE_GAIN = 0.16;     // peak level on the music bus (the music itself sits at about GMUSIC_VOLUME)
+// peak level on the music bus. F4i measured the sweep on the real output: at 0.16 it sat only 2 to 4 dB under the music (RMS against the
+// usual music level of a run, scripts/qa/radiogeluid_analyse.mjs); at 0.1 it is 6 to 8 dB under it: heard, never louder than a record
+export const TUNE_GAIN = 0.1;
 export const TUNE_MIN_GAP_S = 0.09; // two taps closer together share one sweep
 
 // One sweep, varied a little per tap: the filter goes up or down through the band and the whistle follows. rng: () => 0..1.
@@ -19,7 +21,7 @@ export function tuneParams(rng = Math.random) {
     f0: up ? lo : hi, f1: up ? hi : lo,
     q: 1.1 + r() * 0.8,
     whistle0: w0, whistle1: w1,
-    whistleGain: 0.05 + r() * 0.03,
+    whistleGain: 0.031 + r() * 0.019, // the same share of the sweep as before F4i (0.05 to 0.08 at a gain of 0.16)
     gain: TUNE_GAIN,
     attack: 0.012,
   };

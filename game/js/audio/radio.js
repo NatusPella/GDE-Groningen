@@ -11,7 +11,7 @@ import { isThemeActive } from '../theme.js';
 import { KEYS } from '../storagekeys.js';
 import { MIN_TRACK_S, normalizeTrack, pushHistory, pickJingle, STATION_NAME } from '../musicpick.js';
 import { channelById, pushLog } from '../radiochannels.js';
-import { pickChannelTrack, createSwitchFade, liveStart } from '../radioswitch.js';
+import { pickChannelTrack, createSwitchMix, rampGain, liveStart } from '../radioswitch.js';
 import { playTune } from '../sfx/radiotune.js';
 import { createMusicWatch } from '../musicwatch.js';
 import * as speech from '../speech.js';
@@ -80,8 +80,9 @@ export function setRadioProgramme(p) {
 // by a scenario track or asleep, the switch waits (channelStale) and the first thing that comes back is the new channel, never the old record.
 let radioChannelId = 'gmusic';
 const gmusicLog = []; // { id, at (minutes) } for a channel's minutes rule; this session only
-const switchFade = createSwitchFade();
-let switchOldEl = null;
+// F4i: één menger voor alle nummers die weggaan (bij doortikken meer dan één); elk loopt vanaf zijn eigen niveau weg en wordt pas
+// gepauzeerd als het stil is (radioswitch.js createSwitchMix), en elke gain gaat met een korte ramp (rampGain) in plaats van per beeld
+const switchMix = createSwitchMix();
 let channelStale = false;
 // a record that opens with dead air (manifest "start", seconds) begins where the music does
 // the hand-over at the end of the music (radiolevel.js trackCutDue): the file's silent tail plays on unheard while the next item starts;
@@ -94,7 +95,20 @@ function cutAtMusicEnd(el) {
 }
 const trackStart = (el) => (el && el.gmusicTrack && el.gmusicTrack.start) || 0;
 const setElTrim = (el, v) => { if (el && el.gmusicTrim && Number.isFinite(v)) el.gmusicTrim.gain.value = v; };
-const setElGain = (el, v) => { if (el && el.gmusicGain) el.gmusicGain.gain.value = v; };
+// a record that is paused takes its level at once (it is silent; a ramp would let it start at its old level, gemeten in F4i), one that plays ramps
+const setElGain = (el, v) => { if (el && el.gmusicGain) rampGain(el.gmusicGain.gain, v, ctx && ctx.currentTime, el.paused ? 0 : undefined); };
+const audibleEl = (el) => !!el && !el.paused && !el.ended && !!el.gmusicGain && el.gmusicGain.gain.value > 0.01;
+// F4i: waar het nieuwe nummer begint (radioswitch.js liveStart). Een nummer zonder eindtijd in het manifest kent zijn lengte pas als het
+// bestand geladen is: dan schuift het daar nog naar het midden, zolang het niet te horen is (anders begon het steeds vooraan).
+function seekLive(el) {
+  const t = el.gmusicTrack;
+  try { el.currentTime = t ? liveStart(t, Math.random, el.duration) : trackStart(el); } catch (e) { /* not seekable yet */ devWarn('radio', e); }
+  if (!t || t.end > 0 || (Number.isFinite(el.duration) && el.duration > 0)) return;
+  el.addEventListener('loadedmetadata', () => {
+    if (el !== gmusicCurrentEl || audibleEl(el)) return;
+    try { el.currentTime = liveStart(t, Math.random, el.duration); } catch (e) { devWarn('radio', e); }
+  }, { once: true });
+}
 export function setRadioChannel(id) {
   if (!id || id === radioChannelId) return;
   radioChannelId = id;
@@ -109,19 +123,20 @@ function applyStaleChannel() {
   channelStale = false;
   switchChannelNow();
 }
-function endSwitchFade() {
-  switchFade.abort();
-  const old = switchOldEl;
-  switchOldEl = null;
-  if (old && old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } }
-  setElGain(gmusicCurrentEl, 1);
+// stop every record that is still fading out (the tab goes to the background: no fade needed, the context stops too)
+function endSwitchMix() {
+  for (const old of silentStop) { if (old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { devWarn('radio', e); } } }
+  silentStop.clear();
+  for (const old of switchMix.leaving()) { if (old !== gmusicCurrentEl) { try { if (!old.paused) old.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } } }
+  switchMix.abort();
 }
 function switchChannelNow() {
-  endSwitchFade();
   inBreak = false; breakId++;
   recordsSinceBreak = 0;
   const prev = gmusicCurrentEl;
-  const el = nextTrackEl(prev && prev.gmusicTrack ? prev.gmusicTrack.id : null);
+  // F4i: niet het nummer dat speelde en ook geen nummer dat nog wegloopt (dat zou midden in zijn fade verspringen)
+  const avoid = [prev, ...switchMix.leaving()].filter((e) => e && e.gmusicTrack).map((e) => e.gmusicTrack.id);
+  const el = nextTrackEl(avoid);
   gmusicQueue = [];
   gmusicPendingSince = null;
   const fade = !!prev && prev !== el && !prev.paused && !prev.ended && !!prev.gmusicGain;
@@ -129,15 +144,20 @@ function switchChannelNow() {
   gmusicAnnounceOnPlay = true;
   gmusicRetryAt = 0;
   el.gmusicCut = false;
-  // F3q: de nieuwe zender liep al: het nummer begint ergens in het eerste deel, niet steeds bij de intro (radioswitch.js liveStart)
-  try { el.currentTime = el.gmusicTrack ? liveStart(el.gmusicTrack) : trackStart(el); } catch (e) { /* not seekable yet */ devWarn('radio', e); }
-  if (fade) {
+  // F3q: de nieuwe zender liep al: het nummer begint ergens in het eerste deel, niet steeds bij de intro (radioswitch.js liveStart).
+  // Klinkt het nog (een kleine pool gaf een nummer terug dat net wegliep), dan geen sprong: het komt van waar het is weer op.
+  const stillOn = audibleEl(el);
+  if (!stillOn) seekLive(el);
+  if (fade || switchMix.active()) {
     // F3q: een korte afstemzwiep (sfx/radiotune.js) over de wissel, door de muziekbus (volume, dempen en duck gelden)
-    if (playTune(ctx, musicBus)) tuneCount++;
-    switchOldEl = prev;
-    setElGain(el, 0);
-    switchFade.begin(nowSec());
-    el.addEventListener('playing', () => switchFade.newPlaying(nowSec()), { once: true });
+    if (fade && playTune(ctx, musicBus)) tuneCount++;
+    switchMix.begin(nowSec(), fade ? [[prev, prev.gmusicGain.gain.value]] : [], el, stillOn ? el.gmusicGain.gain.value : 0);
+    if (stillOn) switchMix.newPlaying(nowSec());
+    else {
+      setElGain(el, 0);
+      // alleen als dit nog het nieuwe nummer is: een 'playing' van een tussenzender telt niet voor de volgende wissel
+      el.addEventListener('playing', () => { if (el === gmusicCurrentEl) switchMix.newPlaying(nowSec()); }, { once: true });
+    }
   } else {
     setElGain(el, 1);
     if (prev && prev !== el && !prev.paused) prev.pause();
@@ -146,14 +166,22 @@ function switchChannelNow() {
   playGmusicCurrent();
 }
 let tuneCount = 0;
-// each frame: the old record fades out while the new one fades in; then the old element stops
-function tickSwitchFade() {
-  if (!switchFade.active()) return;
-  const r = switchFade.step(nowSec());
+// each frame: what leaves fades out (from its own level), the new record fades in; a record that is silent stops
+function tickSwitchMix() {
+  const r = switchMix.step(nowSec());
   if (!r) return;
-  setElGain(switchOldEl, r.old);
+  for (const [el, g] of r.gains) if (el !== gmusicCurrentEl) setElGain(el, g);
   setElGain(gmusicCurrentEl, r.next);
-  if (r.done) endSwitchFade();
+  for (const el of r.stop) if (el !== gmusicCurrentEl) silentStop.add(el);
+}
+// F4i: pauzeer pas als de gain in de graaf echt stil is. Bij een heel traag beeld (gemeten bij 1 tot 2 beelden per seconde onder last)
+// liep de audiograaf achter op de klok van de menger en werd een nummer op 0,1 gepauzeerd; nu wacht het tot de ramp beneden is
+const silentStop = new Set();
+function tickSilentStop() {
+  for (const el of silentStop) {
+    if (el === gmusicCurrentEl || el.paused || !el.gmusicGain) { silentStop.delete(el); continue; }
+    if (el.gmusicGain.gain.value <= 0.01) { silentStop.delete(el); try { el.pause(); } catch (e) { /* al weg */ devWarn('radio', e); } } else setElGain(el, 0);
+  }
 }
 export function onRadioBreak(fn) {
   radioBreak = fn;
@@ -491,7 +519,8 @@ function advanceGmusicQueue() {
     if (!gmusicTracks.length) return;
     gmusicQueue = buildGmusicCycle();
   }
-  if (switchFade.active()) endSwitchFade();
+  // the next record of the queue: what was still fading out of a switch goes on fading out, the new one is simply the current one
+  switchMix.dropNext();
   const prevEl = gmusicCurrentEl;
   // a jingle never talks over a voice: skip it and go straight on with music
   const noJingle = () => !speech.radioMayTalk() || !radioProg.jingles;
@@ -586,7 +615,8 @@ export function updateGMusic(dt, world) {
   const lerpRate = quick ? dt * 6 : scene ? dt * 1.8 : gmusicFadingIn || gmusicHeld ? dt * 0.8 : dt * (ducked ? 1.5 : 0.8);
   musicState.gain += (targetGain - musicState.gain) * Math.min(1, lerpRate);
   if (!Number.isFinite(musicState.gain)) musicState.gain = targetGain;
-  musicBus.gain.value = musicBusGain(getSettings(), musicState.gain) * stingDuckMul(dt) * cutMusicGain();
+  // F4i: met een ramp, niet per beeld een stap (bij 15 beelden per seconde, gemeten, is een stap bij Shift+N tot 0,3 groot)
+  rampGain(musicBus.gain, musicBusGain(getSettings(), musicState.gain) * stingDuckMul(dt) * cutMusicGain(), ctx && ctx.currentTime);
   if (gmusicFadingIn && Math.abs(targetGain - musicState.gain) < 0.02) gmusicFadingIn = false;
   if (scene && !gmusicHeld && musicState.gain < 0.02) {
     gmusicHeld = true;
@@ -600,13 +630,15 @@ export function updateGMusic(dt, world) {
     else if (gmusicCurrentEl && gmusicCurrentEl.ended) { if (!inBreak) advanceGmusicQueue(); } else playGmusicCurrent();
   }
   applyStaleChannel();
-  tickSwitchFade();
+  tickSwitchMix();
+  tickSilentStop();
 }
 
 // De tab gaat naar de achtergrond of komt terug (visibilitychange in audio.js):
 // de zender zwijgt en gaat mee met de ctx, en pakt daarna de wachtrij weer op.
 export function radioSleep() {
   gmusicSuspended = true;
+  endSwitchMix();
   if (gmusicCurrentEl && !gmusicCurrentEl.paused) gmusicCurrentEl.pause();
 }
 export function radioWake() {

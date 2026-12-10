@@ -137,7 +137,7 @@ for (const r of [() => 0, () => 0.5, () => 0.999, () => NaN]) {
   const p = tuneParams(r);
   ok(p.dur >= TUNE_S && p.dur <= 0.3, 'de zwiep duurt 0,22 tot 0,3 s (geen harde knip, geen lange ruis)', p.dur);
   ok(p.f0 > 0 && p.f1 > 0 && p.whistle0 > 0 && p.whistle1 > 0, 'alle frequenties positief (exponentiële rampen)', p);
-  ok(p.gain > 0 && p.gain <= 0.25 && p.whistleGain < p.gain, 'zacht onder de muziek, de fluittoon nog zachter', p);
+  ok(p.gain > 0 && p.gain <= 0.12 && p.whistleGain < p.gain, 'zacht onder de muziek (F4i: op de echte uitgang 6 tot 8 dB onder de muziek), de fluittoon nog zachter', p);
 }
 ok(tuneParams(() => 0.1).f1 > tuneParams(() => 0.1).f0 && tuneParams(() => 0.9).f1 < tuneParams(() => 0.9).f0, 'de zwiep gaat soms omhoog en soms omlaag');
 
@@ -163,7 +163,7 @@ ok(!/playerBusy\(w, \['cinematic'\]\)\.busy\) hideRadioCard/.test(radio) && /con
 ok(/w\.radioWheelSlow = wheelSlowStep\(/.test(radio) && /coopNet && !w\.coopSolo/.test(radio), 'radio.js: de vertraging achter het wiel, niet in een sessie');
 ok(/world\.radioWheelSlow \?\? 1/.test(read('game/js/main.js')), 'main.js: de speltijd volgt de vertraging');
 const audioRadio = read('game/js/audio/radio.js');
-ok(/playTune\(ctx, musicBus\)/.test(audioRadio) && /liveStart\(el\.gmusicTrack\)/.test(audioRadio), 'audio/radio.js: afstemgeluid door de muziekbus en een nummer dat al liep');
+ok(/playTune\(ctx, musicBus\)/.test(audioRadio) && /liveStart\(t, Math\.random, el\.duration\)/.test(audioRadio), 'audio/radio.js: afstemgeluid door de muziekbus en een nummer dat al liep');
 ok(/announceSink\(pendingTrackAnnounce/.test(audioRadio), 'audio/radio.js: de titel gaat in de kaart als die nog staat');
 const ui = read('game/js/radiocardui.js');
 ok(/zones\.occupy\('E', OWNER, P2\)/.test(ui) && /o\.owner !== OWNER\) \{ hideRadioCard\('zone:'/.test(ui), 'radiocardui.js: de kaart neemt zone E alleen als die vrij is en wijkt voor een prestatie');

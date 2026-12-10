@@ -1,0 +1,774 @@
+{
+ "ok": true,
+ "drempels": {
+  "klikFactor": 12,
+  "klikMin": 0.04,
+  "klikPerSegment": 0,
+  "clip": 0.99,
+  "gatMs": 150,
+  "stilRms": 0.0001,
+  "zwiepMinS": 0.15,
+  "zwiepMaxS": 0.4,
+  "zwiepMaxDb": -3,
+  "zwiepMinDb": -24,
+  "middenMinS": 3,
+  "overlapMaxS": 2,
+  "hardeStopGain": 0.05,
+  "sprongMax": 0.15,
+  "identMinS": 0.8,
+  "identMaxS": 2,
+  "minFps": 4
+ },
+ "muziekRms": 0.05883677796746624,
+ "busGain": 0.574,
+ "segmenten": [
+  {
+   "naam": "rust",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.55255,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [],
+   "nieuweNummers": []
+  },
+  {
+   "naam": "n-langzaam",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.4531,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 4,
+     "duurS": [
+      0.229,
+      0.229,
+      0.261,
+      0.235
+     ],
+     "tovMuziekDb": [
+      -7.5,
+      -7.8,
+      -8.4,
+      -7
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      71.4,
+      79.1,
+      37.4,
+      26.7
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.256,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 1.675,
+     "dur": 0.229,
+     "rms": 0.032851314263469114,
+     "bus": 0.754,
+     "muziekVoor": 0.07747,
+     "db": -7.5,
+     "dbVlakErvoor": -9.9
+    },
+    {
+     "t": 5.035,
+     "dur": 0.229,
+     "rms": 0.030061491669498848,
+     "bus": 0.794,
+     "muziekVoor": 0.08651,
+     "db": -7.8,
+     "dbVlakErvoor": -11.2
+    },
+    {
+     "t": 10.757,
+     "dur": 0.261,
+     "rms": 0.027697124252108456,
+     "bus": 0.808,
+     "muziekVoor": 0.06466,
+     "db": -8.4,
+     "dbVlakErvoor": -9.2
+    },
+    {
+     "t": 13.525,
+     "dur": 0.235,
+     "rms": 0.03183609240383397,
+     "bus": 0.823,
+     "muziekVoor": 0.06557,
+     "db": -7,
+     "dbVlakErvoor": -8
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 2.389,
+     "id": "Schaduwen_bij_de_steiger",
+     "pos": 71.4
+    },
+    {
+     "t": 6.784,
+     "id": "Tegenwind_Tweede_Versie",
+     "pos": 79.1
+    },
+    {
+     "t": 12.075,
+     "id": "Grunn_is_nooit_klaar",
+     "pos": 37.4
+    },
+    {
+     "t": 13.995,
+     "id": "Eierbal_Express",
+     "pos": 26.7
+    }
+   ]
+  },
+  {
+   "naam": "n-snel",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.46804,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 4,
+     "duurS": [
+      0.229,
+      0.208,
+      0.261,
+      0.24
+     ],
+     "tovMuziekDb": [
+      -7.4,
+      -10.4,
+      -8.6,
+      -7.7
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      53.7,
+      21.1,
+      17.8,
+      92.5
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.256,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    },
+    "ident": {
+     "ok": true,
+     "tijdensTikken": 0,
+     "totaal": 11
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 1.477,
+     "dur": 0.229,
+     "rms": 0.03327821460718499,
+     "bus": 0.751,
+     "muziekVoor": 0.05603,
+     "db": -7.4,
+     "dbVlakErvoor": -7
+    },
+    {
+     "t": 2.992,
+     "dur": 0.208,
+     "rms": 0.02626281923859231,
+     "bus": 0.677,
+     "muziekVoor": 0.05346,
+     "db": -10.4,
+     "dbVlakErvoor": -9.6
+    },
+    {
+     "t": 4.192,
+     "dur": 0.261,
+     "rms": 0.030633788235095143,
+     "bus": 0.715,
+     "muziekVoor": 0.0119,
+     "db": -8.6,
+     "dbVlakErvoor": 5.3
+    },
+    {
+     "t": 5.141,
+     "dur": 0.24,
+     "rms": 0.032551838350544815,
+     "bus": 0.744,
+     "muziekVoor": 0.0228,
+     "db": -7.7,
+     "dbVlakErvoor": 0.5
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 2.176,
+     "id": "Slik_en_zonnebril",
+     "pos": 53.7
+    },
+    {
+     "t": 4.011,
+     "id": "Ridder_zonder_benzine",
+     "pos": 21.1
+    },
+    {
+     "t": 4.693,
+     "id": "Hete_Eierbal_Polka_Tweede_Versie",
+     "pos": 17.8
+    },
+    {
+     "t": 6.656,
+     "id": "De_Zwaan_sluut",
+     "pos": 92.5
+    }
+   ]
+  },
+  {
+   "naam": "alt-n",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.43192,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 1,
+     "duurS": [
+      0.251
+     ],
+     "tovMuziekDb": [
+      -7.2
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      47.1
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.299,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 0.992,
+     "dur": 0.251,
+     "rms": 0.03147018572175421,
+     "bus": 0.813,
+     "muziekVoor": 0.05735,
+     "db": -7.2,
+     "dbVlakErvoor": -7
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 2.219,
+     "id": "Fietsend_door_de_Ochtend",
+     "pos": 47.1
+    }
+   ]
+  },
+  {
+   "naam": "shift-n",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.50707,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [],
+   "nieuweNummers": []
+  },
+  {
+   "naam": "wiel",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.47935,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 1,
+     "duurS": [
+      0.235
+     ],
+     "tovMuziekDb": [
+      -9
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      73.1
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.256,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 1.6,
+     "dur": 0.235,
+     "rms": 0.02525764159795821,
+     "bus": 0.83,
+     "muziekVoor": 0.08076,
+     "db": -9,
+     "dbVlakErvoor": -11.7
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 2.048,
+     "id": "Laagwater_om_middernacht",
+     "pos": 73.1
+    }
+   ]
+  },
+  {
+   "naam": "ident",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 1,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.62653,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 3,
+     "duurS": [
+      0.224,
+      0.235,
+      0.251
+     ],
+     "tovMuziekDb": [
+      -7.9,
+      -9.1,
+      -9
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      50.5,
+      81.5,
+      11.3
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.256,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    },
+    "ident": {
+     "ok": true,
+     "tijdensTikken": 0,
+     "naBlijvenS": null,
+     "stemBezig": true
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 0.907,
+     "dur": 0.224,
+     "rms": 0.03475734074572285,
+     "bus": 0.681,
+     "muziekVoor": 0.0444,
+     "db": -7.9,
+     "dbVlakErvoor": -5.5
+    },
+    {
+     "t": 1.845,
+     "dur": 0.235,
+     "rms": 0.028014864966494288,
+     "bus": 0.737,
+     "muziekVoor": 0.05884,
+     "db": -9.1,
+     "dbVlakErvoor": -9.1
+    },
+    {
+     "t": 2.912,
+     "dur": 0.251,
+     "rms": 0.03192809611105234,
+     "bus": 0.651,
+     "muziekVoor": 0.06576,
+     "db": -9,
+     "dbVlakErvoor": -10
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 1.024,
+     "id": "Tegenwind",
+     "pos": 50.5
+    },
+    {
+     "t": 2.133,
+     "id": "Zon_en_tractor_goud",
+     "pos": 81.5
+    },
+    {
+     "t": 3.413,
+     "id": "Kroket_in_de_zon",
+     "pos": 11.3
+    }
+   ]
+  },
+  {
+   "naam": "voertuig",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 1,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.65191,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "gat": {
+     "ok": true,
+     "langsteStilteMs": 0
+    },
+    "zwiep": {
+     "ok": true,
+     "aantal": 2,
+     "duurS": [
+      0.245,
+      0.219
+     ],
+     "tovMuziekDb": [
+      -8.6,
+      -7.9
+     ]
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      7.8,
+      20.2
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.171,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 4.443,
+     "dur": 0.245,
+     "rms": 0.030130146899308555,
+     "bus": 0.722,
+     "muziekVoor": 0.04326,
+     "db": -8.6,
+     "dbVlakErvoor": -6
+    },
+    {
+     "t": 7.109,
+     "dur": 0.219,
+     "rms": 0.029076145700221136,
+     "bus": 0.811,
+     "muziekVoor": 0.03752,
+     "db": -7.9,
+     "dbVlakErvoor": -4
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 4.608,
+     "id": "Moi_op_de_dijk",
+     "pos": 7.8
+    },
+    {
+     "t": 7.723,
+     "id": "Vismarkt_Sprint",
+     "pos": 20.2
+    }
+   ]
+  },
+  {
+   "naam": "muziek-0",
+   "ok": true,
+   "checks": {
+    "klik": {
+     "ok": true,
+     "inOvergang": 0,
+     "bovenRust": 0,
+     "buitenOvergang": 0,
+     "waar": []
+    },
+    "clip": {
+     "ok": true,
+     "piek": 0.52392,
+     "samplesBoven": 0,
+     "nan": 0
+    },
+    "midden": {
+     "ok": true,
+     "posities": [
+      46.2
+     ]
+    },
+    "overlap": {
+     "ok": true,
+     "langsteOverlapS": 0.213,
+     "eindSpelend": 1
+    },
+    "harde-stop": {
+     "ok": true,
+     "aantal": 0,
+     "voorbeelden": []
+    },
+    "sprong": {
+     "ok": true,
+     "aantal": 0,
+     "grootste": 0,
+     "voorbeelden": []
+    },
+    "volume-0": {
+     "ok": true,
+     "rms": 0,
+     "piek": 0
+    }
+   },
+   "zwiepen": [
+    {
+     "t": 2.459,
+     "dur": 0.245,
+     "rms": 0.022680913638525695,
+     "bus": 0,
+     "muziekVoor": 0,
+     "db": null,
+     "dbVlakErvoor": null
+    }
+   ],
+   "nieuweNummers": [
+    {
+     "t": 2.731,
+     "id": "Zomer_op_het_wad",
+     "pos": 46.2
+    }
+   ]
+  }
+ ]
+}
