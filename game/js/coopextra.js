@@ -56,6 +56,8 @@ export const MISC_KERMIS = 1, MISC_STUNT = 2, MISC_PUNTEN = 3, MISC_PEDS = 4, MI
 // #452: tijdelijke rekwisieten van de host (twee stukken van hoogstens 255 bytes: tag 8 en 9) en de lijst met doelen van de opdracht (tag 10).
 // Een oudere gast kent deze tags niet en slaat ze over (zelfde formaat, geen nieuwe versie).
 export const MISC_REKWISIETEN = 8, MISC_REKWISIETEN2 = 9, MISC_DOELEN = 10;
+// #525: de duif van de gastheer: waar de duif van de duifmodus vliegt of staat. Ook dit is een nieuwe tag, dus een oudere gast slaat hem over.
+export const MISC_DUIF = 11;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -154,6 +156,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   if (deps.sprekers) { const sl = deps.sprekers(bij, now) || []; st(MISC_SPREKERS, codeerSprekers(sl), !sl.length); }
   const rk = codeerRekwisieten(verzamelRekwisieten(bij, deps.rekwisieten)); st(MISC_REKWISIETEN, rk[0] || [], !rk[0]); st(MISC_REKWISIETEN2, rk[1] || [], !rk[1]);
   const dd = verzamelDoelen(bij, deps.doelen); st(MISC_DOELEN, codeerDoelen(dd), !dd.length);
+  // de duif van de gastheer (#525): alleen zolang hij als duif vliegt of staat; anders gaat er een leeg stukje dat hem opruimt
+  if (deps.duif) { const db = codeerDuif(deps.duif(bij)); st(MISC_DUIF, db || new Uint8Array(0), !db); }
   geheugen.n++;
   return uit;
 }
