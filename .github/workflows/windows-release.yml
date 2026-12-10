@@ -119,14 +119,7 @@ jobs:
           FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe"
           if [ "${{ inputs.arm64 }}" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
           if [ -f dist/SHA256SUMS.txt ]; then
-            grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)
-          else
-            : > dist/SHA256SUMS.new
-          fi
-          for f in $FILES; do node ../scripts/release_hashes.mjs "$f" >> dist/SHA256SUMS.new; done
-          mv dist/SHA256SUMS.new dist/SHA256SUMS.txt
-          gh release upload "$TAG" dist/SHA256SUMS.txt --clobber
- dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
+            grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)$' dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
           else
             : > dist/SHA256SUMS.new
           fi

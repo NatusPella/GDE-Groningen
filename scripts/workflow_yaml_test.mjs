@@ -1,0 +1,45 @@
+// Workflows moeten geldige YAML blijven. Een kapot bestand laat GitHub bij ELKE push een mislukte run tonen,
+// ook voor een workflow die alleen met de hand start (windows-release.yml, 09-12: een grep-regel brak middenin
+// af en de rest van het script stond als losse regel op het hoogste niveau). Zonder YAML-bibliotheek: een
+// regel buiten een blokscalar (run: |) moet een sleutel, een lijstitem of commentaar zijn, en een regel binnen
+// een blok moet dieper inspringen dan de sleutel van het blok.
+//   node scripts/workflow_yaml_test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dir = fileURLToPath(new URL('../.github/workflows/', import.meta.url));
+
+export function yamlProblems(txt) {
+  const out = [];
+  const lines = txt.replace(/\r\n/g, '\n').split('\n');
+  let block = null; // inspringing van de sleutel met een blokscalar
+  lines.forEach((l, i) => {
+    if (!l.trim()) return;
+    const ind = l.length - l.trimStart().length;
+    if (/\t/.test(l.slice(0, ind))) { out.push(`${i + 1}: tab in de inspringing`); return; }
+    if (block !== null) {
+      if (ind > block) return; // inhoud van het blok
+      block = null;
+    }
+    const t = l.trimStart();
+    if (t.startsWith('#')) return;
+    const key = /^(- )?(?:[\w.$-]+|'[^']*'|"[^"]*"):(\s|$)/.test(t);
+    if (!key && !t.startsWith('- ')) { out.push(`${i + 1}: geen sleutel of lijstitem: ${t.slice(0, 60)}`); return; }
+    if (/:\s*[|>][-+]?\d*\s*(#.*)?$/.test(t)) block = ind + (t.startsWith('- ') ? 2 : 0);
+  });
+  return out;
+}
+
+// zelftest: de kapotte vorm van 09-12 wordt gevonden, een gewone workflow niet
+assert.deepEqual(yamlProblems('name: x\non:\n  push:\njobs:\n  a:\n    steps:\n      - run: |\n          echo hoi\n          grep a b\n'), []);
+assert.ok(yamlProblems("jobs:\n  a:\n    steps:\n      - run: |\n          grep -E 'x\n dist/a > b || true\n").length > 0);
+
+let n = 0;
+for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+  const p = yamlProblems(fs.readFileSync(path.join(dir, f), 'utf8'));
+  assert.deepEqual(p, [], `${f}: ${p.join('; ')}`);
+  n++;
+}
+console.log(`workflow_yaml_test: ${n} workflows geldig`);
