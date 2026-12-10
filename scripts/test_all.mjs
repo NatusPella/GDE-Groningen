@@ -175,7 +175,7 @@ async function faseLicht(prev) {
       const wees = lijst.filter((m) => m.kind === 'wees').length;
       const ongebruikt = lijst.reduce((s, m) => s + (m.unused ? m.unused.length : 0), 0);
       const p = prev.get('dode-code');
-      const pm = p && p.extra && p.extra.metrics;
+      const pm = p && (p.metrics || (p.extra && p.extra.metrics)); // maakItem zet metrics bovenaan het item (borging 10-12: p.extra bestond nooit, dus vergeleek dit nooit)
       const erger = pm && (wees > pm.wees || ongebruikt > pm.ongebruikt);
       it = R.maakItem('licht', 'dode-code', 'dode-code-bewaking', erger ? 'FAIL' : 'PASS', r.secs,
         `${wees} wees-modules, ${ongebruikt} ongebruikte exports${pm ? ` (vorige run: ${pm.wees} en ${pm.ongebruikt})` : ' (eerste meting, nog geen drempel)'}${erger ? ': het is erger geworden' : ''}`, { metrics: { wees, ongebruikt } });

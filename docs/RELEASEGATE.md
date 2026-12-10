@@ -205,6 +205,10 @@ afwijking meenemen zonder issue.
    `release/beeldregressie-bekeken.json` schrijven (`datum`, `status` akkoord / afwijkingen verwerkt / referentie ververst,
    `afwijkend`, `rapport`). `--verify` toont de regel `beeldregressie_bekeken` en geeft een `let op` als het bewijs ontbreekt
    of ouder is dan 14 dagen; deze stap blokkeert (nog) niet. Zie [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md).
+   Sinds de borging (#1460) draait de stage visual de camerapunten zelf als set `camerapunten` (voorlopig als melding; na het goedkeuren van de
+   referenties met `--ververs` `"streng": true` zetten: dan laat een scène boven de drempel of een referentie die niet de goedgekeurde is de stage falen).
+   Bekijk dan alleen `<gate-map>/beelden/camerapunten/afwijkingen.html`. Snel tussendoor, zonder gate: `node scripts/gezondheid.mjs
+   --fase=beeld` (en `--fase=licht`, `--fase=bot`); zie TESTEN.md, "Borging".
 6. **Eigenaar-review: 20 screenshots (laatste stap vóór `desktop/release.sh`).** Zie hieronder.
 7. **Release.** `cd desktop && npm run release -- minor|patch --world` (zoals altijd; de
    eigenaar publiceert, agents niet).

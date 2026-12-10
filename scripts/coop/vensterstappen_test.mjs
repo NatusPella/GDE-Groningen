@@ -76,7 +76,9 @@ for (const f of ['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpj
   check(`coop.page.js heeft de stap ${f}`, new RegExp(`async ${f}\\(`).test(page));
   check(`testbank.mjs heeft de suite ${f}`, new RegExp(`\\n  ${f}: `).test(bank));
 }
-check('testbank.mjs heeft de suite venster en keurt met vensterstappen_check', /\n  venster: /.test(bank) && /keurVenster\(SUITE, E\)/.test(bank));
+// de keuring staat sinds de borging (#1460) in testbank_keuring.mjs (keurRun), zodat fixtures hem zonder Electron draaien
+const keuring = src('./testbank_keuring.mjs');
+check('testbank.mjs heeft de suite venster en keurt met vensterstappen_check', /\n  venster: /.test(bank) && bank.includes('keurRun(') && keuring.includes('keurVenster(suite, E)'));
 check('filmpjewissel loopt over de route kamer (de overdracht heeft de nep-tracker nodig)', /SUITE === 'filmpjewissel'[^\n]*'kamer'/.test(bank));
 check('de debug-handvatten van de penaltyserie bestaan', /window\.__penalty = \{[\s\S]*spot:[\s\S]*state:[\s\S]*aim:[\s\S]*shoot:/.test(game('penalty.js')));
 check('startPigeonMode, isPigeonActive en stopPigeonMode worden geexporteerd', /export function startPigeonMode/.test(game('pigeonmode.js')) && /export function isPigeonActive/.test(game('pigeonmode.js')) && /export function stopPigeonMode/.test(game('pigeonmode.js')));

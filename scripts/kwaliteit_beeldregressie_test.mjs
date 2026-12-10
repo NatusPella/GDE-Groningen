@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePng } from './lib/pngdiff.mjs';
 import { vergelijkPerceptueel, oordeel, diffBeeld, snij, STANDAARD_DREMPEL } from './kwaliteit/perceptdiff.mjs';
-import { vergelijkRun, rapportHtml, laadPunten } from './kwaliteit/beeldregressie.mjs';
+import { vergelijkRun, rapportHtml, laadPunten, afwijkingen, afwijkingenHtml, sha256, laadManifest } from './kwaliteit/beeldregressie.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let fails = 0;
@@ -94,18 +94,37 @@ try {
   const html = rapportHtml({ out: path.join(werk, 'uit'), v, cfg, refDir: ref, meta: { commit: 'abc' } });
   ok(/<html lang="nl">/.test(html) && /href="#kapot"/.test(html) && /src="nieuw\/kapot\.png"/.test(html) && /src="diff\/kapot\.png"/.test(html), 'het rapport is één pagina met relatieve voor/na/diff-links');
   ok(!/https?:\/\//.test(html), 'het rapport haalt niets van buiten');
+  // borging (#1460): de pagina met alleen wat een mens moet bekijken, en de goedgekeurde hash uit git
+  ok(afwijkingen(v).map((r) => r.id).join(',') === 'kapot,nieuwpunt,weg,paginafout', 'afwijkingen: alleen wat niet gelijk is', afwijkingen(v).map((r) => r.id));
+  const af = afwijkingenHtml({ out: path.join(werk, 'uit'), v, cfg, refDir: ref, meta: { commit: 'abc' } });
+  ok(/src="nieuw\/kapot\.png"/.test(af) && !/id="gelijk"/.test(af) && /4 van 6 punten bekijken/.test(af), 'afwijkingen.html toont alleen de afwijkende punten');
+  ok(/geen afwijkingen/.test(afwijkingenHtml({ out: path.join(werk, 'uit'), v: { ...v, rijen: v.rijen.filter((r) => r.staat === 'gelijk') }, cfg, refDir: ref })), 'zonder afwijkingen een korte pagina');
+  const refSha = sha256(fs.readFileSync(path.join(ref, 'gelijk.png')));
+  const m1 = vergelijkRun({ cfg, nieuwMap: nieuw, refDir: ref, manifest: { punten: { gelijk: { sha256: refSha, datum: 'd' }, kapot: { sha256: 'f'.repeat(64), datum: 'd' }, nieuwpunt: { sha256: 'a'.repeat(64), datum: 'd' } } } });
+  const st1 = Object.fromEntries(m1.rijen.map((r) => [r.id, r]));
+  ok(st1.gelijk.staat === 'gelijk', 'de goedgekeurde referentie (zelfde hash) vergelijkt gewoon');
+  ok(st1.kapot.staat === 'fout' && /niet de goedgekeurde/.test(st1.kapot.redenen[0]), 'een referentie met een andere hash dan referenties.json is een fout', st1.kapot);
+  ok(st1.nieuwpunt.staat === 'geen-referentie' && /ontbreekt op deze machine/.test(st1.nieuwpunt.redenen[0]), 'een goedgekeurde referentie die hier ontbreekt, wordt genoemd');
 } finally { fs.rmSync(werk, { recursive: true, force: true }); }
 
 // ---------- de echte camerapuntenlijst ----------
 const P = laadPunten();
 const ids = P.punten.map((p) => p.id);
 for (const nodig of ['stad', 'grote-markt', 'martinitoren', 'appartement', 'garage', 'kaart', 'hud-rijden', 'minimap', 'laadscherm']) ok(ids.includes(nodig), `camerapunt ${nodig} bestaat`);
-ok(P.punten.filter((p) => p.soort === 'filmpje').length >= 2, 'minstens twee filmpjesbeelden');
+ok(P.punten.filter((p) => p.soort === 'filmpje').length >= 2, 'minstens twee filmpjesbeelden (de opening en het keukenshot)');
 ok(P.formaat === '1920x1080' && Number.isInteger(P.seed) && typeof P.klok === 'number' && P.weer, 'formaat 1920x1080, vaste seed, klok en weer');
 ok(new Set(ids).size === ids.length && ids.every((id) => /^[a-z0-9-]+$/.test(id)), 'unieke, bestandsveilige ids');
-ok(P.punten.every((p) => ['filmpje', 'wereld', 'menu', 'kaart', 'rijden', 'laadscherm'].includes(p.soort)), 'alleen soorten die de pagina kent');
+const SOORTEN = ['filmpje', 'wereld', 'gezicht', 'binnenset', 'menu', 'kaart', 'rijden', 'laadscherm'];
+ok(P.punten.every((p) => SOORTEN.includes(p.soort)), 'alleen soorten die de pagina kent', P.punten.filter((p) => !SOORTEN.includes(p.soort)).map((p) => p.id));
+// borging (#1460): de scènes van de kwaliteitsronde staan erin
+for (const nodig of ['pauzemenu', 'filmpje-keuken', 'gezicht-tammo', 'gezicht-tessa', 'grote-markt-verkeer', 'jacobikerk', 'uithuizen-kerkplein', 'loket', 'keuken']) ok(ids.includes(nodig), `camerapunt ${nodig} bestaat`);
+ok(P.punten.length >= 15 && P.punten.length <= 24, '15 tot 24 vaste scènes', P.punten.length);
+ok(Number.isInteger(P.dag), 'de kalenderdag staat vast');
+ok(P.punten.filter((p) => p.soort === 'binnenset').every((p) => ['loket', 'omakeuken', 'kantoor', 'serverkamer', 'kroeg', 'woonkamer', 'garage'].includes(p.set)), 'binnensets bestaan in stagesets.js');
+const man = laadManifest();
+if (man) ok(Object.keys(man.punten || {}).every((id) => ids.includes(id)) && Object.values(man.punten).every((x) => /^[0-9a-f]{64}$/.test(x.sha256)), 'referenties.json: alleen bestaande punten, elk met een sha256');
 const page = fs.readFileSync(path.join(ROOT, 'scripts', 'kwaliteit', 'camerapunten.page.js'), 'utf8');
-for (const soort of ['filmpje', 'wereld', 'menu', 'kaart', 'rijden', 'laadscherm']) ok(page.includes(`'${soort}'`), `de pagina behandelt soort ${soort}`);
+for (const soort of SOORTEN) ok(page.includes(`'${soort}'`), `de pagina behandelt soort ${soort}`);
 
 console.log(fails ? `kwaliteit_beeldregressie_test: ${fails} mislukt` : 'kwaliteit_beeldregressie_test: ok');
 process.exit(fails ? 1 : 0);

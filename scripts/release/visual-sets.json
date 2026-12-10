@@ -34,6 +34,15 @@
       "out": "beelden/readme",
       "nodig": ["wereld", "electron"],
       "timeoutS": 1800
+    },
+    {
+      "naam": "camerapunten",
+      "script": "scripts/kwaliteit/beeldregressie.mjs",
+      "args": ["--run"],
+      "out": "beelden/camerapunten",
+      "beelden": "nieuw",
+      "nodig": ["wereld", "electron"],
+      "timeoutS": 2700
     }
   ]
 }
