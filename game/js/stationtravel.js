@@ -22,6 +22,7 @@ import { setStoryOutfit, storyOutfit } from './shops.js';
 import { gateWhy } from './playergate.js';
 import { klokSprongMag, meerSpelers } from './coopgroep.js';
 import { noteMoney } from './finance.js';
+import { plainKeyText } from './keycap.js';
 import { loopbaanTel, loopbaanPrijs } from './loopbaanlive.js';
 import { kmPunten } from './loopbaan.js';
 import { stationOpties, stationRegel } from './ovmissie.js';
@@ -660,6 +661,9 @@ function spoor(station, leg) {
 // De treindienst vanaf dit station (treindienststart.js zet de starter; een import zou een kring maken met traindrive.js).
 let dienstStarter = null;
 export function zetDienstStarter(f) { dienstStarter = f; }
+// How to drive a train yourself, with key tokens (they follow rebinding and the pad): the item desc renders them as keycaps
+// (shopui.js keyTextHtml); the status line is plain text, so plainKeyText names the bound keys.
+export const ZELF_RIJDEN = 'Loop naar een stilstaande trein, druk {E} en daarna {G}';
 
 function dienstItems(w, here) {
   // een gast draait de wereld niet (coopRole 'client'): de trein is van wie het spel opende, dus geen dienst starten
@@ -667,13 +671,13 @@ function dienstItems(w, here) {
     id: 'dienst-' + o.key, label: o.tekst, desc: stationRegel(o),
     cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: ['#2f7d46'],
     buy() {
-      if (!dienstStarter) return 'Loop naar een stilstaande trein, druk E en daarna G';
+      if (!dienstStarter) return plainKeyText(ZELF_RIJDEN);
       closeShopMenu();
       const r = dienstStarter(w, here, o); // true, false (de trein staat niet klaar) of een tekst (wel ingestapt, geen dienst; #1481)
       return r === true ? 'Instappen: je rijdt de dienst' : typeof r === 'string' ? r : 'De trein staat nu niet klaar';
     },
   }));
-  items.push({ id: 'zelf-besturen', label: 'Zelf een stilstaande trein besturen', desc: 'Loop naar een stilstaande trein, druk E en daarna G', cols: [], verb: 'Zo werkt het', price: 0, swatch: ['#2f7d46'], buy() { return 'Loop naar een stilstaande trein, druk E en daarna G'; } });
+  items.push({ id: 'zelf-besturen', label: 'Zelf een stilstaande trein besturen', desc: ZELF_RIJDEN, cols: [], verb: 'Zo werkt het', price: 0, swatch: ['#2f7d46'], buy() { return plainKeyText(ZELF_RIJDEN); } });
   return items;
 }
 

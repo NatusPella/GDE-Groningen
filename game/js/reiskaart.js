@@ -9,6 +9,7 @@ import { travelSeconds } from './reistijd.js';
 import { lijnLagen } from './ovkaart.js';
 import { travelFactorFor } from './explorationlive.js';
 import { INK, inkA } from './mapstyle.js';
+import { loopbaanPrijs } from './loopbaanlive.js';
 
 // Onder deze afstand (OV_MIN_M, ovopties.js) is meerijden geen keuze: gewoon lopen of rijden.
 const MIN_OV_M = OV_MIN_M;
@@ -40,7 +41,7 @@ export function reisOptiesVoor(world, target) {
   // #836: een taxi kan ook korte ritten doen: hij komt erbij en wacht even. De optie staat er altijd; kan hij niet (te dichtbij, een
   // achtervolging, te weinig geld), dan blijft hij zichtbaar maar uitgeschakeld met de reden (ovopties.js taxiBlokkade).
   routes.taxi = { length: Math.max(1, direct * 1.25), etaS: travelSeconds(Math.max(1, direct * 1.25), 'auto') + TAXI_WAIT_S };
-  const opts = reisOpties(routes, { directM: direct * 1.25, hemelsM: direct, money: world.money, wanted: world.wanted | 0 });
+  const opts = reisOpties(routes, { directM: direct * 1.25, hemelsM: direct, money: world.money, wanted: world.wanted | 0, treinKorting: (p) => loopbaanPrijs('trein', p) }); // the same career discount as the ticket machine (stationtravel.js)
   if (voordeel < 1) {
     for (const o of opts) {
       o.etaS = Math.round(o.etaS * voordeel);

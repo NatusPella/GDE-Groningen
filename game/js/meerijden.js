@@ -50,7 +50,17 @@ export function ritPlan(optie) {
     lines: (optie.lines || []).map((l) => l.name),
     stops: optie.stops || [],
     haven: mode === 'boot' ? bootHaven(optie) : null,
+    treinTel: treinReisTelling(optie),
   };
+}
+
+// Kwaliteitsronde 0.70: what a train trip via the map counts for, like a ticket at the machine (stationtravel.js): the station where
+// you get out (the 'uitstap' stop of travelroute.js) and the metres by train. Null for another mode.
+export function treinReisTelling(optie) {
+  if (!optie || optie.id !== 'trein') return null;
+  const uit = [...(optie.stops || [])].reverse().find((s) => s && s.kind === 'uitstap' && s.name);
+  const meters = (optie.legs || []).filter((l) => l && l.kind === 'train').reduce((n, l) => n + (+l.length || 0), 0) || (+optie.length || 0);
+  return { station: uit ? uit.name : null, meters: Math.max(0, meters) };
 }
 
 export const startRit = (plan) => ({ plan, t: 0, skipped: false, done: false });

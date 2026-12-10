@@ -12,6 +12,10 @@ import { start3dRit } from './reisrit3d.js';
 import { perronZAt } from './perrons.js';
 import { noteOvGebruikt } from './ovhintlive.js';
 import { setLoadHold } from './loadlogic.js';
+import { noteMoney } from './finance.js';
+import { recordStat, recordUnique } from './achievements.js';
+import { loopbaanTel } from './loopbaanlive.js';
+import { kmPunten } from './loopbaan.js';
 
 let active = null;
 
@@ -258,7 +262,9 @@ export function drawTrein(canvas, plan, rit) {
 // De landing na een rit (de echte of de oude scène): betalen, de klok, en de speler op de landingsplek bij het doel.
 // perron: de plek op het perron van het aankomststation (reisrit3d.js, treinrit): { x, y, z, rail: [x, y] }; dan staat de speler daar.
 function landNaRit(world, rit, a, perron = null) {
+  if (a.prijs > 0) noteMoney('Reizen'); // the ledger (finance.js), like the ticket machine
   world.money -= a.prijs;
+  telTreinReis(world, rit.plan && rit.plan.treinTel);
   if (typeof world.clock === 'number' && klokSprongMag(world)) world.clock = (world.clock + a.klokMinuten / 60) % 24; // met meer spelers springt de klok niet: de tijd is van iedereen (#452)
   // #932: de bestemming is het doel, niet een weg honderden meters verderop. Eerst de
   // open grond bij het doel zelf (openSpotNear), dan pas een straat binnen de korte
@@ -287,6 +293,16 @@ function landNaRit(world, rit, a, perron = null) {
   const c = world.companion;
   if (c && c.state !== 'dead' && !meerSpelers(world)) { c.x = spot.x + 1.5; c.y = spot.y; c.vx = 0; c.vy = 0; }
   world.addMessage(a.bericht, 4, { kind: 'reis' });
+}
+
+// Kwaliteitsronde 0.70: a train trip via the map counts like a ticket at the machine (stationtravel.js): the Forens prestaties
+// (trainTrips), the stations you got out at and the career points per km. tel: meerijden.js treinReisTelling (null: not a train).
+export function telTreinReis(world, tel) {
+  if (!world || !tel) return false;
+  recordStat(world, 'trainTrips');
+  if (tel.station) recordUnique(world, 'trainStations', tel.station);
+  loopbaanTel(world, 'trein', { ...kmPunten('trein', tel.meters || 0), ...(tel.station ? { uniek: tel.station } : {}) });
+  return true;
 }
 
 // optie: een optie uit ovopties.reisOpties, dest: { x, y, name }. Resolved met
