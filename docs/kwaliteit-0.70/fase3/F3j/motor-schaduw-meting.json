@@ -1,0 +1,167 @@
+{
+ "uitleg": "scripts/qa/f3j_beeld.mjs --page=motorschaduw (sportmotor, W ingedrukt, met Tessa achterop). Per beeld na de render: waar de blob, de blob in de instanced pool en de stand van de motor bij de laatste schaduwkaartpas liggen ten opzichte van de getekende motor (m, + = vooruit). Overal 0,00: niets loopt achter.",
+ "weiland_13u": {
+  "langzaam": {
+   "snelheidKmu": 29,
+   "beelden": 26,
+   "motorTovSimulatieM": {
+    "n": 26,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobTovMotorM": {
+    "n": 26,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobInPoolTovMotorM": {
+    "n": 26,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "schaduwpasLoopt": {
+    "n": 26,
+    "min": 1,
+    "p50": 1,
+    "max": 73
+   },
+   "schaduwkaartAchterMotorM": {
+    "n": 26,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "zonnecentrumVoorMotorM": {
+    "n": 26,
+    "min": 12.8,
+    "p50": 12.8,
+    "max": 12.8
+   }
+  },
+  "hard": {
+   "snelheidKmu": 189,
+   "beelden": 28,
+   "motorTovSimulatieM": {
+    "n": 28,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobTovMotorM": {
+    "n": 28,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobInPoolTovMotorM": {
+    "n": 28,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "schaduwpasLoopt": {
+    "n": 28,
+    "min": 1,
+    "p50": 1,
+    "max": 136
+   },
+   "schaduwkaartAchterMotorM": {
+    "n": 28,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "zonnecentrumVoorMotorM": {
+    "n": 28,
+    "min": 12.8,
+    "p50": 12.8,
+    "max": 12.8
+   }
+  }
+ },
+ "weg_16u": {
+  "langzaam": {
+   "snelheidKmu": 29,
+   "beelden": 22,
+   "motorTovSimulatieM": {
+    "n": 22,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobTovMotorM": {
+    "n": 22,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobInPoolTovMotorM": {
+    "n": 22,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "schaduwpasLoopt": {
+    "n": 22,
+    "min": 1,
+    "p50": 1,
+    "max": 54
+   },
+   "schaduwkaartAchterMotorM": {
+    "n": 22,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "zonnecentrumVoorMotorM": {
+    "n": 22,
+    "min": 12.8,
+    "p50": 12.8,
+    "max": 12.8
+   }
+  },
+  "hard": {
+   "snelheidKmu": 172,
+   "beelden": 13,
+   "motorTovSimulatieM": {
+    "n": 13,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobTovMotorM": {
+    "n": 13,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "blobInPoolTovMotorM": {
+    "n": 13,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "schaduwpasLoopt": {
+    "n": 13,
+    "min": 1,
+    "p50": 1,
+    "max": 107
+   },
+   "schaduwkaartAchterMotorM": {
+    "n": 13,
+    "min": 0,
+    "p50": 0,
+    "max": 0
+   },
+   "zonnecentrumVoorMotorM": {
+    "n": 13,
+    "min": 12.8,
+    "p50": 12.8,
+    "max": 12.8
+   }
+  }
+ }
+}
