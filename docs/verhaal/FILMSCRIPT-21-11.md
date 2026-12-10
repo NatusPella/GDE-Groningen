@@ -109,7 +109,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **O1** BINNEN – STAD, PADDEPOEL – AVOND · Het kaartje · overgangsscène (BRIDGES)
   - avond, de flat in Paddepoel. Op de koelkast hangt een kaartje van de eerste Kiezelweek, vijf jaar geleden. Tessa tekent op een bonnetje de luiken van de wagen. Tammo staat met twee koppen thee in de deur en kijkt even na
   - praat: Tessa, Tammo, Beppe
-- **S01** BUITEN – STAD, SONTWEG – DAG · Tussendoor, optioneel: Bouwpakhuis, de flat inrichten · side
+- **S01** BINNEN – STAD, SONTWEG – DAG · Tussendoor, optioneel: Bouwpakhuis, de flat inrichten · side
   - laadperron bij Bouwpakhuis, drie dozen op het dak.
   - praat: Tessa, Tammo
 
