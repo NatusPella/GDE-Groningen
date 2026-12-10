@@ -31,7 +31,7 @@ import { Raster, paint, writePyramid, FINE_M } from './province_map.mjs';
 import { bakeCityRoutes, railLines } from './cityroutes.mjs';
 import { collectFarNodes, finishFarProps } from './farprops.mjs';
 import { loadProvinceBag, bagMatcher } from './bag3d.mjs';
-import { deriveFeatures, dropStaleBoxes } from './derive_tiles.mjs';
+import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
 import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
@@ -511,16 +511,9 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     waterBodies += wr.bodies;
     for (const [pk, rows] of rowsOf) cityWater.set(pk, rows.map((r) => { const o = { body: r.body, kind: r.kind, lv: r.lv, dp: r.dp, nav: r.nav, bank: r.bank }; if (r.lock) o.lock = true; return o; }));
   }
-  for (const pk of [...byPack.keys()].sort((a, b) => packKey(a) - packKey(b))) {
-    const files = dirs.map((d) => path.join(d, `c${pk}.json.gz`)).filter((f) => fs.existsSync(f));
-    const want = byPack.get(pk);
-    if (!files.length) { noPack.push(...want); continue; }
-    stats.packs++;
-    // the province's pack first: a way both extracts hold is the same OSM way (features() keeps the first)
-    const els = [];
-    for (const f of files) { stats.sourceMB += fs.statSync(f).size / 1e6; for (const el of gunzipJson(f).elements) els.push(el); }
-    for (const el of els) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
-    collectFarNodes(els, farAcc);
+  const packFiles = (pk) => dirs.map((d) => path.join(d, `c${pk}.json.gz`)).filter((f) => fs.existsSync(f));
+  // a pack's features as far as the derivation (the pack loop, and the pass over the pack edges before it)
+  const packFeats = (pk, els, want, quiet = false) => {
     let feats = features(els, ctx);
     // the water keeps `flat` (the far LOD draws it so) and gets the city
     // water's kind, lv, dp and nav: tileworld.js puts annotated rows in the
@@ -529,21 +522,59 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     // a lock splits the water bodies (waterlevels.js annotateProvinceWater)
     const waterRows = feats.filter((f) => f.kind === 'water').map((f) => { f.row.flat = true; return f.row; });
     const found = cityWater.get(pk);
+    let bodies = 0;
     if (found && found.length === waterRows.length) waterRows.forEach((r, i) => Object.assign(r, found[i]));
     else {
-      if (found) console.log(`  waarschuwing: pak ${pk} heeft ${waterRows.length} waterrijen, de stadsclassificatie zag er ${found.length}`);
+      if (found && !quiet) console.log(`  waarschuwing: pak ${pk} heeft ${waterRows.length} waterrijen, de stadsclassificatie zag er ${found.length}`);
       // (a pack the city profile did not see: classified on its own, the city's way when it has tiles of the profile)
       const annotate = profile && want.some((k) => profile.has(k)) ? annotateCityWater : annotateProvinceWater;
-      const wr = annotate(waterRows, { base: waterBodies, village: ctx.village, locks: packLocks, focus: (x, y) => profile && profile.has(G.tileKey(...G.tileIndexOf(x, y))) });
-      waterBodies += wr.bodies;
+      bodies = annotate(waterRows, { base: waterBodies, village: ctx.village, locks: packLocks, focus: (x, y) => profile && profile.has(G.tileKey(...G.tileIndexOf(x, y))) }).bodies;
     }
-    for (const k of packLocks) if (!locks.has(k.id)) locks.set(k.id, { x: k.x, y: k.y, name: k.name, w: k.w });
     WB.applyDuals(feats.filter((f) => f.kind === 'roads').map((f) => f.row));
+    return { feats, packLocks, bodies };
+  };
+  const packOrder = [...byPack.keys()].sort((a, b) => packKey(a) - packKey(b));
+  // The roads over a pack edge (#1460 F4h): such a way is in each pack it touches, each time with other footprints
+  // beside it. Narrowed at a facade pack by pack, the copies were cut in two ways and lay over each other; this pass
+  // gathers the spans of every pack first, and the pack loop cuts every copy by all of them (road_facades.mjs).
+  let shared = null;
+  if (derive) {
+    const t0 = Date.now();
+    const bagWas = bag3d ? { ...bag3d.stats } : null; // (the BAG counts once, in the pack loop)
+    const collect = new Map();
+    for (const pk of packOrder) {
+      const files = packFiles(pk);
+      if (!files.length) continue;
+      const els = [];
+      for (const f of files) for (const el of gunzipJson(f).elements) els.push(el);
+      deriveFeatures(packFeats(pk, els, byPack.get(pk), true).feats, { share: { collect } });
+    }
+    if (bagWas) Object.assign(bag3d.stats, bagWas);
+    // (a footprint two packs both hold gives the same span twice)
+    shared = new Map();
+    for (const [k, spans] of collect) { const seen = new Set(); shared.set(k, spans.filter((q) => { const id = `${q.s0}|${q.s1}|${q.w}`; return !seen.has(id) && seen.add(id); })); }
+    stats.edgePass = { ways: shared.size, spans: [...shared.values()].reduce((n, v) => n + v.length, 0), s: Math.round((Date.now() - t0) / 1000) };
+  }
+  for (const pk of packOrder) {
+    const files = packFiles(pk);
+    const want = byPack.get(pk);
+    if (!files.length) { noPack.push(...want); continue; }
+    stats.packs++;
+    // the province's pack first: a way both extracts hold is the same OSM way (features() keeps the first)
+    const els = [];
+    for (const f of files) { stats.sourceMB += fs.statSync(f).size / 1e6; for (const el of gunzipJson(f).elements) els.push(el); }
+    for (const el of els) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
+    collectFarNodes(els, farAcc);
+    const pf = packFeats(pk, els, want);
+    let feats = pf.feats;
+    const packLocks = pf.packLocks;
+    waterBodies += pf.bodies;
+    for (const k of packLocks) if (!locks.has(k.id)) locks.set(k.id, { x: k.x, y: k.y, name: k.name, w: k.w });
     // what the city's map derives (derive_tiles.mjs): footprints clear of the roads, canopies, roof steps, ways cut at a wall
     if (derive) {
-      const d = deriveFeatures(feats);
+      const d = deriveFeatures(feats, { share: { shared } });
       feats = d.feats;
-      for (const k of Object.keys(stats.derived)) stats.derived[k] += d.stats[k];
+      addDerived(stats.derived, d.stats);
       // #878: per pack zichtbaar houden wat er uit het water is gehaald
       if (d.stats.wetDropped || d.stats.wetRescued) console.log(`  pak ${pk}: ${d.stats.wetDropped} natte gebouw(en) weggelaten, ${d.stats.wetRescued} naar droog land verschoven`);
     }
@@ -787,6 +818,7 @@ async function main() {
   console.log(`  ${s.buildings} buildings (height ${Object.entries(s.hsrc).map(([k, v]) => `${k} ${v}`).join(', ')}), ${s.roads} road pieces, ${s.water} water, ${s.green} green, ${s.rails} rail pieces, ${s.trees} trees, ${s.furniture} furniture`);
   if (s.junctions) console.log(`  junction model: ${s.junctions} junction rows, ${s.signals} traffic lights from OSM snapped onto their road, ${s.autoSignals} more by the city's rule for busy crossings`);
   if (s.derived) console.log(`  derived like the city: ${s.derived.moved} footprints pushed 1.5 m off a road, ${s.derived.merged} doubled or bridge-part footprints dropped, ${s.derived.canopies} canopies, ${s.derived.lifted} roof steps, ${s.derived.clipped} ways cut at a wall, ${s.derived.trimmed} waterways of guessed width narrowed at a footprint, ${s.derived.ditchCut} ditch crossings of the track or a road cut (${s.derived.ditchDropped} short pieces dropped), ${s.derived.ditchJoined} ditch ends joined to water, ${s.derived.drowned} green outlines in open water dropped, ${s.derived.wetDropped} buildings out of the water (dropped), ${s.derived.wetRescued} slid to dry land, ${s.derived.staleBoxes || 0} old boxes on a car road dropped, ${s.derived.narrowed} car roads narrowed at a facade (${s.derived.narrowPieces} pieces more)`);
+  if (s.edgePass) console.log(`  pack edges: ${s.edgePass.ways} roads over a pack edge narrowed alike in every pack (${s.edgePass.spans} spans), pass over all packs ${s.edgePass.s} s`);
   if (s.bag) console.log(`  3D BAG: ${s.bag.id} buildings by BAG id, ${s.bag.centre} by centre and area, ${s.bag.none} without a match; ${((100 * (s.hsrc['3dbag'] || 0)) / Math.max(1, s.buildings)).toFixed(1)} % of the buildings have a measured height`);
   console.log(`  ${g.places.length} places, ${g.stations.length} stations, ${g.routes.length} train lines (${g.routes.filter((r) => r.reached).length} complete), ${g.bus.length} bus lines, ${g.edge.coast.length} coast pieces, ${g.edge.border.length} border lines`);
   if (s.mapMB !== undefined) console.log(`  base map: ${g.map ? '' : ''}${s.mapMB} MB of PNG tiles (z0-z3, ${index.global.map.levels.map((L) => `${L.m} m/px ${L.tiles.length}`).join(', ')})`);

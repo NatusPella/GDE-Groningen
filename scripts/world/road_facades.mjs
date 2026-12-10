@@ -14,9 +14,12 @@
 //     width changes); the pieces share their end points exactly and keep every field of the way, and the
 //     pieces after the first carry sp, the way's first point: roadsurface.js picks the paving by that point,
 //     so a brick street stays brick from end to end
-// Width tags, bridges, tunnels, layers, roundabouts, tracks and roads with a height profile stay as they are, and so
-// does a way that reaches over the edge of its 8 km pack: the next pack holds the same way with other footprints
-// beside it, and two copies cut in two ways lie over each other (road_seams.mjs overlap); one pack sees it whole.
+// Width tags, bridges, tunnels, layers, roundabouts, tracks and roads with a height profile stay as they are.
+// A way that reaches over the edge of its 8 km pack is in every pack it touches, each time with other footprints
+// beside it: cut pack by pack, the two copies lay over each other (road_seams.mjs overlap, #1460 F4h). On its own
+// (no share) such a way stays as it is; build_province.mjs runs a pass over all packs first ({ collect }: the spans
+// of every footprint of every pack, also the taper from the next way of the street) and then hands each pack the
+// same spans ({ shared }): every copy is cut the same way. Keys: wayKey (the OSM way, its ends, points and width).
 import { SpatialGrid } from '../../game/js/spatialgrid.js';
 import { polygonBounds } from '../../game/js/util.js';
 import { ringArea } from '../../game/js/buildingcap.js';
@@ -47,8 +50,13 @@ const level = (r) => r.layer ?? (r.tunnel ? -1 : r.bridge ? 1 : 0);
 const laneCount = (r) => Math.max(1, (r.lanesFwd || 0) + (r.lanesBwd || 0) + (r.lanesBoth || 0));
 
 // may this road be narrowed? (a width from its class or its lanes, on the ground, not a roundabout or a track)
-export const narrowable = (r) => CAR.has(r.cat) && r.widthSrc !== 'tag' && r.type !== 'track' && !r.bridge && !r.tunnel && !r.layer
-  && !r.roundabout && !r.z && r.pts && r.pts.length > 1 && r.width > 0 && onePack(r.pts);
+const narrowBase = (r) => CAR.has(r.cat) && r.widthSrc !== 'tag' && r.type !== 'track' && !r.bridge && !r.tunnel && !r.layer
+  && !r.roundabout && !r.z && r.pts && r.pts.length > 1 && r.width > 0;
+// ... within one pack (on its own), or over a pack edge (with a share: the same spans in every pack)
+export const narrowable = (r) => narrowBase(r) && onePack(r.pts);
+export const acrossPacks = (r) => narrowBase(r) && r.osm !== undefined && !onePack(r.pts);
+// the same way in every pack that holds it
+export const wayKey = (r) => { const P = r.pts, a = P[0], b = P[P.length - 1]; return `${r.osm}|${a[0]},${a[1]}|${b[0]},${b[1]}|${P.length}|${r.width}`; };
 // the narrowest a road gets: MIN_W, or the lanes of a main road
 export const floorOf = (r, F = FACADE) => Math.min(r.width, r.cat === 'major' ? Math.max(F.MIN_W, laneCount(r) * F.HARD_LANE_W + 0.4) : r.cat === 'minor' ? F.MIN_W_MINOR : F.MIN_W);
 
@@ -162,8 +170,12 @@ function piecesOf(spans, W, L, F) {
 
 // roads: the rows of a pack (changed in place: a cut way is replaced by its first piece, the others are appended);
 // buildings: the footprints as they will be drawn. -> { narrowed (ways), pieces (added), spans (footprints) }
-export function narrowRoadsAtFacades(roads, buildings, F = FACADE) {
+// share: { collect: Map } adds the spans of the ways over a pack edge to collect (wayKey -> spans) and changes
+// nothing; { shared: Map } gives those ways the spans of all packs (and none of this pack's own)
+export function narrowRoadsAtFacades(roads, buildings, F = FACADE, { collect = null, shared = null } = {}) {
   const rep = { narrowed: 0, pieces: 0, spans: 0 };
+  const across = collect || shared ? acrossPacks : () => false;
+  const may = (r) => narrowable(r) || across(r);
   const grid = new SpatialGrid(60);
   for (const b of buildings) {
     if (!b.pts || b.pts.length < 4 || SKIP_TYPES.has(b.type) || b.landmark || b.landmarkKind || b.landmarkPart || b.helipad) continue;
@@ -174,7 +186,12 @@ export function narrowRoadsAtFacades(roads, buildings, F = FACADE) {
   const arcs = new Map();
   const arcOf = (r) => arcs.get(r) || arcs.set(r, arc(r.pts)).get(r);
   for (const r of roads) {
-    if (!narrowable(r)) continue;
+    if (!may(r)) continue;
+    if (shared && across(r)) {
+      const got = shared.get(wayKey(r));
+      if (got && got.length) { spansOf.set(r, got.map((q) => ({ ...q }))); rep.spans += got.length; }
+      continue;
+    }
     const hw = r.width / 2, A = arcOf(r);
     const near = new Set();
     for (let i = 0; i + 1 < r.pts.length; i++) {
@@ -201,7 +218,7 @@ export function narrowRoadsAtFacades(roads, buildings, F = FACADE) {
     const list = nodes.get(key(atStart ? r.pts[0] : r.pts[r.pts.length - 1]));
     if (!list || list.length !== 2) return null;
     const [o, i] = list[0][0] === r ? list[1] : list[0];
-    if (o === r || (i !== 0 && i !== o.pts.length - 1) || !narrowable(o) || o.cat !== r.cat || level(o) !== level(r)) return null;
+    if (o === r || (i !== 0 && i !== o.pts.length - 1) || !may(o) || (shared && across(o)) || o.cat !== r.cat || level(o) !== level(r)) return null;
     const da = away(r, atStart), db = away(o, i === 0);
     if (da[0] * db[0] + da[1] * db[1] > -0.8) return null;
     return [o, i === 0];
@@ -224,6 +241,11 @@ export function narrowRoadsAtFacades(roads, buildings, F = FACADE) {
       (spansOf.get(o) || spansOf.set(o, []).get(o)).push({ s0: s, s1: s, w: Math.max(floorOf(o, F), w) });
       work.push(o);
     }
+  }
+  // (the pass over all packs: only the spans of the ways over an edge, the same in every pack they lie in)
+  if (collect) {
+    for (const [r, spans] of spansOf) if (across(r)) { const k = wayKey(r); (collect.get(k) || collect.set(k, []).get(k)).push(...spans.map((q) => ({ ...q }))); }
+    return rep;
   }
   // the pieces
   const add = [];

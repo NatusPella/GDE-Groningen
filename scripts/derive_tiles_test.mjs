@@ -4,7 +4,7 @@
 // a footprint inside another of the same height steps up 0.4 m, a footway
 // through a solid block ends at its facade; and the result is deterministic.
 import assert from 'node:assert/strict';
-import { deriveFeatures, trimWaterways, slideOutOfWater, floatStuckSheds, cutDitches, ribbon, DITCH, dropStaleBoxes } from './world/derive_tiles.mjs';
+import { deriveFeatures, trimWaterways, slideOutOfWater, floatStuckSheds, cutDitches, ribbon, DITCH, dropStaleBoxes, addDerived } from './world/derive_tiles.mjs';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
 const bld = (pts, o = {}) => ({ kind: 'buildings', row: { pts, h: 2, type: 'house', name: null, ...o } });
@@ -174,5 +174,15 @@ assert.equal(pier.row.pts[0][1], 297, 'the landing stage stays');
   for (const k of ['100,2.5', '120,5', '140,-20', '10,45', '10,75']) assert.ok(left.includes(k), 'box at ' + k + ' stays');
   assert.equal(F.filter((f) => f.kind === 'roads').length, 3, 'the roads stay');
   assert.equal(dropStaleBoxes(F), 0, 'a second run drops nothing');
+}
+// the build's counts (#1460 F4h): a key deriveFeatures does not give (drowned, counted by the build) stays a number
+{
+  const into = { moved: 0, drowned: 0, treesMoved: 0, narrowed: 0 };
+  addDerived(into, a.stats);
+  addDerived(into, a.stats);
+  into.drowned += 3;
+  for (const [k, v] of Object.entries(into)) assert.ok(Number.isFinite(v), k + ' is a number (' + v + ')');
+  assert.equal(into.moved, 2 * a.stats.moved);
+  assert.equal(into.drowned, 3);
 }
 console.log('derive_tiles_test ok');

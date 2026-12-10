@@ -427,7 +427,9 @@ export function cutDitches(feats) {
 // feats: [{ kind, row }] of a pack (build_corridor.mjs features()) ->
 // { feats, stats }: the buildings are the derived ones, canopies come as
 // { kind: 'canopies', row }, cut footways replace the way they came from.
-export function deriveFeatures(feats, { clear = true, clip = true, facades = true } = {}) {
+// share: the ways over a pack edge (road_facades.mjs): { collect } gathers their spans and returns right after
+// (the pass over all packs: nothing after the narrowing is needed), { shared } cuts them by the spans of all packs
+export function deriveFeatures(feats, { clear = true, clip = true, facades = true, share = null } = {}) {
   const of = (kind) => feats.filter((f) => f.kind === kind);
   const bFeats = of('buildings'), rFeats = of('roads');
   const buildings = bFeats.map((f) => f.row);
@@ -482,7 +484,7 @@ export function deriveFeatures(feats, { clear = true, clip = true, facades = tru
   // carriageways of guessed width narrowed where a facade stands on them (the footprints as they will be drawn)
   let baseFeats = rFeats;
   if (facades && kept.length && roads.length) {
-    const n = narrowRoadsAtFacades(roads, kept);
+    const n = narrowRoadsAtFacades(roads, kept, undefined, share || undefined);
     stats.narrowed = n.narrowed;
     stats.narrowPieces = n.pieces;
     if (n.narrowed) {
@@ -490,6 +492,7 @@ export function deriveFeatures(feats, { clear = true, clip = true, facades = tru
       baseFeats = roads.map((r) => featOf.get(r) || { kind: 'roads', row: r });
     }
   }
+  if (share && share.collect) return { feats, stats };
   // ways through a solid block
   let roadFeats = baseFeats;
   if (clip && kept.length && roads.length) {
@@ -516,3 +519,9 @@ export function deriveFeatures(feats, { clear = true, clip = true, facades = tru
   return { feats: out, stats };
 }
 
+// the counts of one pack's derivation added to the build's: only the keys the build counts that deriveFeatures
+// gives (drowned, treesMoved and the like are counted by the build itself; summed blindly they became NaN)
+export function addDerived(into, from) {
+  for (const k of Object.keys(into)) if (typeof from[k] === 'number' && Number.isFinite(from[k])) into[k] += from[k];
+  return into;
+}

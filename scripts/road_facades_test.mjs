@@ -2,7 +2,7 @@
 // the 172 facades over the edge of the drawn road. Pure: made-up streets, no world needed
 // (the provincewide count is road_blocks_test.mjs, over the built world).
 //   node scripts/road_facades_test.mjs
-import { narrowRoadsAtFacades, FACADE, floorOf } from './world/road_facades.mjs';
+import { narrowRoadsAtFacades, FACADE, floorOf, wayKey } from './world/road_facades.mjs';
 import { deriveFeatures } from './world/derive_tiles.mjs';
 
 let fails = 0, n = 0;
@@ -88,6 +88,39 @@ function chain(roads) {
   const inside = [street([[8400, 0], [8500, 0]])];
   narrowRoadsAtFacades(inside, [house(rect(8440, 1.5, 20, 8))]);
   ok(inside.length > 1, 'net binnen het volgende pak wel');
+}
+// 3c. with a share (build_province.mjs, #1460 F4h): pack A holds a house at x 8290, pack B one at x 8350 (each pack
+// sees only its own); the pass over all packs gathers both, and both copies come out cut the same, narrow at both houses
+{
+  const way = () => street([[8280, 0], [8380, 0]], { osm: 77 });
+  const packA = () => [house(rect(8290, 1.5, 20, 8))], packB = () => [house(rect(8350, -9.5, 20, 8))];
+  const collect = new Map();
+  const ca = [way()], cb = [way()];
+  narrowRoadsAtFacades(ca, packA(), FACADE, { collect });
+  narrowRoadsAtFacades(cb, packB(), FACADE, { collect });
+  ok(ca.length === 1 && cb.length === 1 && ca[0].width === 6.5, 'de verzamelronde verandert niets');
+  ok(collect.size === 1 && collect.get(wayKey(way())).length === 2, 'de verzamelronde ziet beide gevels', collect.size);
+  const shared = collect;
+  const a = [way()], b = [way()];
+  narrowRoadsAtFacades(a, packA(), FACADE, { shared });
+  narrowRoadsAtFacades(b, packB(), FACADE, { shared });
+  ok(a.length > 1 && JSON.stringify(a) === JSON.stringify(b), 'beide kopieën precies gelijk geknipt', a.length + ' / ' + b.length);
+  chain(a);
+  const at = (x) => a.find((r) => r.pts[0][0] <= x && r.pts[r.pts.length - 1][0] >= x).width;
+  ok(at(8300) < 6.5 && at(8360) < 6.5, 'smal bij beide gevels, ook die van het andere pak', at(8300) + ' / ' + at(8360));
+  ok(overOf(a, rect(8290, 1.5, 20, 8)) <= 15 && overOf(a, rect(8350, -9.5, 20, 8)) <= 15, 'geen gevel meer op de rijbaan');
+  // a pack that saw no house of its own still cuts the way by the other pack's (the copy in tiles of pack B)
+  const c = [way()];
+  narrowRoadsAtFacades(c, [], FACADE, { shared });
+  ok(JSON.stringify(c) === JSON.stringify(a), 'ook een pak zonder eigen gevel knipt hem zo');
+  // the taper from a way inside pack A runs on into the way over the edge, in the pass over all packs
+  const inA = () => street([[8200, 0], [8280, 0]]), col2 = new Map();
+  narrowRoadsAtFacades([inA(), way()], [house(rect(8262, 1.5, 16, 8))], FACADE, { collect: col2 });
+  const sh = col2.get(wayKey(way()));
+  ok(sh && sh.length === 1 && sh[0].s0 === 0 && sh[0].w < 6.5, 'de taps van de straat ervoor komt in de verzamelronde mee', JSON.stringify(sh));
+  const two = [inA(), way()];
+  narrowRoadsAtFacades(two, [house(rect(8262, 1.5, 16, 8))], FACADE, { shared: col2 });
+  chain(two);
 }
 // 4. a house at the end of a way: the taper runs on into the next way of the street, no step at the joint
 {
