@@ -252,6 +252,7 @@ export function releaseVehicle(world, v) {
   v.missionCar = false;
   v.sideJob = false;
   v.jobOwner = undefined; // na de dienst is het weer een gewoon voertuig (#492)
+  v.jobLoan = true; // maar het blijft de wagen van de baas: Pand & Poen koopt hem niet (shops.js, audit rijden-auto 0.70)
   if (v.isBoat) v.waterPoly = waterPolyAt(world.map, v.x, v.y);
 }
 

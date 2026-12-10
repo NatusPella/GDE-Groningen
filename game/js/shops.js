@@ -1125,6 +1125,8 @@ export function pandSections(world, shop) {
   for (const v of world.vehicles) {
     if (!v.stolenByPlayer || v.playerOwned || v.isHeroCar || v.missionCar || v.wrecked || v.isBoat || v.driver) continue;
     if (dist(v.x, v.y, shop.x, shop.y) > SELL_RADIUS) continue;
+    // een leenwagen van een bijbaan (sidejobkit.releaseVehicle) is van de baas: niet te verkopen, wel eerlijk zeggen waarom
+    if (v.jobLoan) { sell.push({ id: 's-v' + v.id, preview: vehiclePreviewOf(v), label: `${vehicleName(v)} van je bijbaan`, desc: 'Die is van de baas, niet van jou', price: 0, disabled: 'Koopt Pand & Poen niet' }); continue; }
     const income = resaleValue(v);
     sell.push({
       id: 's-v' + v.id, preview: vehiclePreviewOf(v), label: `Gejatte ${vehicleName(v)} verkopen`, desc: v.isPolice ? 'Politiewagen! Heel link: de politie komt erachter' : `Staat voor de deur, wordt vannacht omgekat · nog ${Math.max(0, PAWN_PER_DAY - quotumVandaag('pand'))} van ${PAWN_PER_DAY} vandaag`, price: 0, income,
@@ -2194,7 +2196,7 @@ export function updateShops(dt, world) {
     applyUpgrades(hero);
   }
   const pv = hoofdspeler(world).inVehicle;
-  if (pv && !pv.playerOwned && !pv.isHeroCar) pv.stolenByPlayer = true;
+  if (pv && !pv.playerOwned && !pv.isHeroCar && !pv.missionCar && !pv.sideJob && !pv.jobLoan) pv.stolenByPlayer = true; // een baan- of missiewagen is niet gejat
   const r = state.rental;
   if (r && !r.wrecked && !r.sinking && !world.vehicles.includes(r)) world.vehicles.push(r);
   updateHire(world);

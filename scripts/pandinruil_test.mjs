@@ -69,6 +69,16 @@ t('tassen-deel nooit meer dan het pantser dat over is; rare invoer geeft geen Na
   assert.deepEqual(M.vestResale(5, 30), { vest: 0, keep: 5, income: 0 });
   for (const r of [M.vestResale(NaN, 3), M.vestResale(50, NaN), M.vestResale(-4, -4)]) assert.ok(Number.isFinite(r.income) && r.income >= 0 && Number.isFinite(r.keep));
 });
+t('een leenwagen van een bijbaan is niet gejat en niet te verkopen bij Pand & Poen (audit rijden-auto 0.70)', () => {
+  const kit = readFileSync(new URL('../game/js/sidejobkit.js', import.meta.url), 'utf8');
+  const rel = kit.slice(kit.indexOf('export function releaseVehicle'), kit.indexOf('export function removeVehicle'));
+  assert.match(rel, /v\.jobLoan = true/, 'releaseVehicle zet de vlag');
+  const pand = src.slice(src.indexOf('export function pandSections'), src.indexOf('const buy = [', src.indexOf('export function pandSections')));
+  const lus = pand.slice(pand.indexOf('for (const v of world.vehicles)'));
+  assert.ok(lus.indexOf('v.jobLoan') > 0 && lus.indexOf('v.jobLoan') < lus.indexOf('resaleValue(v)'), 'de leenwagen valt af vóór de prijs');
+  assert.match(src, /pv\.stolenByPlayer = true/);
+  assert.match(src, /!pv\.missionCar && !pv\.sideJob && !pv\.jobLoan\) pv\.stolenByPlayer = true/, 'rijden in een baanwagen is geen diefstal');
+});
 
 console.log(fails ? `${fails} van ${n} mislukt` : `pandinruil_test: ${n} van ${n} goed`);
 process.exit(fails ? 1 : 0);
