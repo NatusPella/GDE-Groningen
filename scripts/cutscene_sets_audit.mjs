@@ -13,6 +13,7 @@ import { buildCatalog } from '../game/js/cutpreview.js';
 import { REAL_SETS, REAL_SET_KEYS, PLAYED_SETS, isRealSet, sceneSamples, pickRealSet, centreOf } from '../game/js/realsets.js';
 import { ROOMS } from '../game/js/roomspec.js';
 import { VIGNETTEN } from '../game/js/terugkeerscenes.js';
+import { worldDir } from './lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -158,7 +159,8 @@ async function runWorld(opts) {
 async function main() {
   const inv = inventory();
   const fouten = checkTable(inv);
-  const world = has('world') ? path.resolve(typeof arg('world') === 'string' ? arg('world') : path.join(ROOT, 'game', 'world')) : null;
+  // --world zonder map: de wereld zoals run_tests en test_all hem vinden (GAME_WORLD, GDE_PREBUILT_WORLD, game/world, desktop/build/game/world)
+  const world = has('world') ? path.resolve(typeof arg('world') === 'string' ? arg('world') : worldDir()) : null;
   let res = null;
   if (world) {
     if (!fs.existsSync(path.join(world, 'index.json'))) console.log('SKIP geen game/world (--world=<map met index.json>)');

@@ -256,6 +256,10 @@ const ZWAAR = [
   ['tegel_afstand_audit', 'scripts/world/tegel_afstand_audit.mjs', [], 900, true],
   // (geen watergat van het vaarnet over een gebouw, #362)
   ['gaten_gebouwen_audit', 'scripts/world/gaten_gebouwen_audit.mjs', ['--max=0'], 900, true],
+  // (geen watergat of verbinding van het vaarnet over een fiets- of voetpad op maaiveld: F3y, #1460)
+  ['gaten_paden_audit', 'scripts/world/gaten_paden_audit.mjs', ['--max=0'], 900, true],
+  // de binnensets van cutscenes en binnenmissies op de echte tegels: pandkeuze en vaste verhaalplekken (F3t, #1460; draaide in geen fase)
+  ['cutscene_sets_audit', 'scripts/cutscene_sets_audit.mjs', ['--world', '--strict'], 900, true],
   ['bridge_province_test', 'scripts/bridge_province_test.mjs', [], 900, true],
   // De audits die tot #487 door niemand werden aangeroepen; clearance en invoer zijn
   // sinds #494 en #495 groen en horen er nu bij.
