@@ -13,6 +13,8 @@
 //           langweg (#1293: de gast komt terug na het hervatvenster van 120 s; host + 1 gast, route direct)
 //           fatbikes, penaltyserie, duivenspot, plaatsbord, filmpjewissel (route kamer), besloten, venster (alles na elkaar) (#1061: vensterstappen_check.mjs)
 //   keuring: puur per suite in testbank_check.mjs (F3e), samen_check.mjs, vensterstappen_check.mjs en boeren_check.mjs; elk met een eigen test
+//   --bewaar-fixture[=<pad>]: een groene run als fixture (events, context, uitslag) naar scripts/coop/fixtures/<suite>.json.gz; de keuring
+//           draait daarop zonder Electron opnieuw in scripts/testbank_fixtures_test.mjs (borging, #1460). Elke run schrijft ook ctx.json.
 //   --gasten=1|2 (Electron-gasten, host + gasten <= 3 sloten), --mock=N (extra headless gasten in dit proces, voor de 4e speler)
 //   --menu: begin bij het hoofdmenu (ingang Samen spelen), --duration=20, --invuln
 //   GDE_COOP_ELECTRON_ARGS=<vlag,...>: extra Chromium-vlaggen voor de instanties (zie LOCKS)
@@ -25,10 +27,9 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { keurVenster } from './vensterstappen_check.mjs';
-import { keurBoeren } from './boeren_check.mjs';
-import { keurSuite, SAMEN_SUITES } from './samen_check.mjs';
-import { keurTestbank, testbankContext, mockSamenvatting, TESTBANK_SUITES } from './testbank_check.mjs';
+import zlib from 'node:zlib';
+import { testbankContext, mockSamenvatting } from './testbank_check.mjs';
+import { keurRun, maakFixture } from './testbank_keuring.mjs';
 
 process.env.GDE_COOP_TEST = '1'; // coopcore meldt dan welke verbindingen er komen (alleen 127.0.0.1)
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -404,8 +405,6 @@ if (tracker) tracker.close();
 
 // ---------------------------------------------------------------- beoordelen
 const H = readEvents(host.events), G = guest ? readEvents(guest.events) : [], G2 = guest2 ? readEvents(guest2.events) : [], G3 = guest3 ? readEvents(guest3.events) : [];
-const of = (E, t) => E.filter((e) => e.type === t);
-const last = (a) => a[a.length - 1] || {};
 const check = (c, msg) => { if (!c) problems.push(msg); };
 const note = (msg) => notes.push(msg);
 const E = { host: H, gast: G, gast2: G2, gast3: G3 };
@@ -418,21 +417,22 @@ const ctx = testbankContext({
   mocks: mocks.map(mockSamenvatting), mockLaat: mockSamenvatting(mockLate), draaiboek: mockLog, hostSave: flag('host-save'), skip: flag('skip'), duurS: (Date.now() - T0) / 1000,
 });
 if (fakeMqtt) fakeMqtt.close();
-const keuring = keurTestbank(SUITE, E, ctx);
-for (const m of keuring.fouten) check(false, m);
-for (const x of keuring.notities) note(x);
-if (GASTEN > 0) {
-  // #1061: de venstertests (Fatbikes, penaltyserie, duivenspot, plaatsbord, hostwissel tijdens een filmpje, Besloten spelen)
-  if (['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten', 'venster'].includes(SUITE)) for (const m of keurVenster(SUITE, E)) check(false, m);
-  // #1476: Samen boeren faalt op elke ontbrekende stap van de eindtoets (de stap zelf meldt alleen, faalt niet)
-  if (SUITE === 'boeren') for (const m of keurBoeren(E)) check(false, m);
-  // F3b (#1474): samenqa, gastacties, rijden, samenbaan, bijbaan, vier en overname falen op elke stap die in het spel niet echt gebeurde (samen_check.mjs)
-  if (SAMEN_SUITES[SUITE]) for (const m of keurSuite(SUITE, E)) check(false, m);
-  if (SUITE === 'gastacties') { const rg = of(H, 'gastrit-gereden-door-gast')[0]; note('rit: het voertuig reed ' + (rg && rg.m) + ' m op de stick van de gast'); }
-}
-const gekeurd = GASTEN > 0 ? new Set([...TESTBANK_SUITES, 'fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten', 'venster', 'boeren', ...Object.keys(SAMEN_SUITES)]) : new Set(['basis', 'net', 'figuren', 'wedstrijd', 'bestuur', 'meerijden', 'uitelkaar', 'verhaal']);
-if (!gekeurd.has(SUITE)) note(`suite ${SUITE} met ${GASTEN} Electron-gasten heeft geen eigen keuring: alleen het algemene deel`);
+// Borging (#1460): de hele keuring is één pure functie (testbank_keuring.mjs); ctx.json maakt van elke runmap later een fixture
+// (scripts/coop/fixture_maak.mjs), en --bewaar-fixture[=<pad>] bewaart een groene run meteen als scripts/coop/fixtures/<suite>.json.gz.
+const keuring = keurRun({ suite: SUITE, gasten: GASTEN, E, ctx });
+for (const m of keuring.problems) check(false, m);
+for (const x of keuring.notes) note(x);
+fs.writeFileSync(path.join(OUT, 'ctx.json'), JSON.stringify({ suite: SUITE, route: ROUTE, gasten: GASTEN, mock: MOCK, ctx }));
 fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify({ suite: SUITE, route: ROUTE, gasten: GASTEN, mock: MOCK, problems, notes, host: res[0], gast: res[1] || null, gast2: res[2] || null, gast3: res[3] || null, poort: probeLog.slice(-5) }, null, 1));
+if (flag('bewaar-fixture') || arg('bewaar-fixture')) {
+  if (problems.length) console.log('fixture niet bewaard: de run is niet groen');
+  else {
+    const doel = path.resolve(arg('bewaar-fixture', '') || path.join(HERE, 'fixtures', `${SUITE}.json.gz`));
+    fs.mkdirSync(path.dirname(doel), { recursive: true });
+    fs.writeFileSync(doel, zlib.gzipSync(JSON.stringify(maakFixture({ suite: SUITE, route: ROUTE, gasten: GASTEN, mock: MOCK, E, ctx, uitslag: keuring }))));
+    console.log(`fixture bewaard: ${doel}`);
+  }
+}
 for (const x of notes) console.log('  - ' + x);
 console.log(problems.length ? 'PROBLEMEN:\n- ' + problems.join('\n- ') : 'ALLES OK');
 process.exit(problems.length ? 1 : 0);
