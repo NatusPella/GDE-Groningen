@@ -95,6 +95,7 @@ import { isWaitKey, waitInfo } from './waitstep.js';
 import { groepAkkoord } from './coopgroep.js';
 import { nieuwStall, stepStall, decideAssist, stepHasPlace, stepCanBeGated, NEAR_GOAL_M, SOFTLOCK_TEXT, needsAsk, declineStall, inputTrying, ASK_TIMEOUT_S } from './softlock.js';
 import { playerBusy } from './busy.js';
+import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT } from './freeswap.js';
 import { setNoticeScopeSource } from './notifyqueue.js';
 import { recapLinesFor } from './storyrecap.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
@@ -1233,6 +1234,25 @@ function swapCharacter(w, want) {
   p.character = want;
 }
 
+// V5f: vrij wisselen buiten missies ({B}), niet in Samen spelen (freeswap.js). De keuze blijft staan tot een stap met een
+// eigen personage (step.player) begint; aan het eind van het gebouwde verhaal geldt de laatste keuze (rt.lastPlayer).
+export function tryFreeSwap(w) {
+  const p = hoofdspeler(w);
+  if (!p || w.paused || isCinematicActive() || w.pendingRespawn) return false;
+  const step = rt.cur;
+  const b = playerBusy(w);
+  const why = freeSwapBlock({
+    coop: !!(w.coopRole || (w.coop && w.coop.fixedChars)), busy: b.busy || isMissionActive(), busyWhy: b.busy ? b.why : 'mission',
+    activity: !!w.activiteitKar, stepPlayer: step && !step.end ? step.player || null : null, current: p.character, ragdoll: !!p.ragdoll,
+  });
+  if (why) { w.addMessage(why, 2.5, { key: 'free-swap' }); return false; }
+  swapCharacter(w, otherOfDuo(p.character));
+  rt.lastPlayer = p.character;
+  flash();
+  w.addMessage(`${displayName(charName(p.character))} neemt het over`, 2.5, { key: 'free-swap' });
+  return true;
+}
+
 // The step's character, once nothing else is going on: the swap happens at
 // once (never half-way, whatever pauses the game next), under a short fade
 // from black and a line saying who takes over.
@@ -1600,6 +1620,11 @@ export function updateStory(dt, w) {
       const kiss = kissUnlockedNow();
       if (kiss && w.kissUnlocked === false) w.addMessage('Nieuw: geef elkaar een kusje met {K}', 4, { key: 'kiss-unlock' });
       w.kissUnlocked = kiss;
+      // V5f: één keer per spel, na de eerste missie, de uitleg van vrij wisselen (niet in Samen spelen, niet midden in iets)
+      if (!w.coopRole && state.done.has('M01') && !state.flags.has(FREE_SWAP_HINT) && !isMissionActive() && !isCinematicActive() && !playerBusy(w).busy) {
+        state.flags.add(FREE_SWAP_HINT);
+        w.addMessage('Nieuw: wissel buiten missies tussen Tammo en Tessa met {B}', 5, { key: 'free-swap-hint' });
+      }
     }
   }
   if (w.devInvuln) { w.health = 100; if (w.pendingRespawn && !w.pendingRespawn.busted) w.pendingRespawn = null; }
@@ -1623,6 +1648,7 @@ export function updateStory(dt, w) {
     maybeOfferHelp(w, o.id, state.fails[o.id] || 0);
   }
   updateCharacter(w);
+  if (w.input && w.input.wasPressed && w.input.wasPressed(FREE_SWAP_KEY) && !w.coopRole) tryFreeSwap(w);
   updateStoryTalk(dt, w);
   updateStoryFun(dt, w, step, rt.base);
   updateStoryEikea(dt, w, step, rt.base);
