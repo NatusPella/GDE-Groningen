@@ -42,7 +42,7 @@ export const PLACES = {
   // F3c (#1485): gemeten op de tegels MET de vaarnet-waterstukken die het spel erbij legt (vaarload.js): de westwal, de tweede en de
   // derde deur lagen in de binnengracht en de noordwal op de rand van een brug (de spelbot liep vast, een speler stond in het water).
   // Nu op droge grond binnen de vesting, met de hele stapcirkel beloopbaar en te voet bereikbaar vanaf het Marktplein
-  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
+  // (scripts/bourtange_test.mjs). Westwal en noordwal liggen 74 m lopen uit elkaar (klok 40 s; F3h: 55 s, de GPS-lijn is 164 m), de eerste en de tweede deur 39 m (klok 25 s), de derde 34 m verder.
   // F3h (#1485): de gracht, de derde deur en het bakkie opnieuw, nu met de loopregels van het spel (relingen, de keerwanden en vangrails van de
   // wallen) en de GPS-route gemeten (scripts/bourtange_test.mjs): de gracht lag aan de overkant van een gracht (de GPS-lijn eindigde 43 m
   // ervoor), de derde deur op de buitenkant van de oostwal (alleen via de kruin, de spelbot bleef op de wal hangen) en het bakkie buiten de
@@ -221,7 +221,7 @@ export function buildAkte4Defs() {
           label: 'Verdedig de westwal tegen het beleg', say: 'Blijf op de wal staan. De kartonnen kogels zijn confetti, maar ze duwen je wel om.',
         },
         // kwaliteitsronde 0.70 (#1485): een eigen klok, zoals de bruggen van M17 (74 m lopen, F3c: ruim op tijd, maar niet treuzelen; de klok volgt de moeilijkheid, missions.js stageLimit)
-        { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 40, late: 'het bisschopsleger stond eerder op de noordwal',
+        { kind: 'goto', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 10, limit: 55, late: 'het bisschopsleger stond eerder op de noordwal',
           label: 'Ren naar de noordwal: daar breekt Berends bisschopsleger door', say: 'Het leger van de bisschop komt aan de andere kant. Ren naar de noordwal, voor het volgende schot.' },
         {
           kind: 'hold', dressing: 'naspeling', target: ll('bourtangeWalB', { label: 'De noordwal' }), mode: 'foot', radius: 12, time: 10, ticks: ['De wal houdt stand. Nog even.'],

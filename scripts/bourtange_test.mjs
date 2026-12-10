@@ -216,7 +216,7 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
   }
   // F3h (#1485): elk been van M20 met de loopregels van het spel (relingen, keerwanden, de vangrails op de kruin van een wal), een loper die
   // het voetpad afloopt zoals de spelbot, en een GPS-route die tot bij het doel komt. De klokken over het voetpad, op Uitdagend (x0,85):
-  // hooguit 4 m/s (een stap die "Ren" heet; rennen is 6,8 m/s), en over de GPS-route hooguit 6 m/s (wie de gele lijn volgt, haalt het rennend).
+  // hooguit 4 m/s (een stap die "Ren" heet; rennen is 6,8 m/s), en over de GPS-route ook hooguit 4 m/s (F3h: met 40 s en 164 m GPS-lijn haalde de spelbot de noordwal drie keer niet).
   {
     const { walkRules } = await import('./lib/walkrules.mjs');
     const WR = await walkRules(map);
@@ -237,7 +237,7 @@ const RADIUS = { gracht: 10, brug: 7, bolwerk1: 9, bolwerk2: 9, bolwerk3: 9, poo
       if (!m) continue;
       const t = Number(m[1]) * 0.85;
       ok(r.walk !== null && r.walk / t <= 4, `M20 ${to}: de klok (${m[1]} s) over het voetpad`, `${Math.round(r.walk)} m, ${(r.walk / t).toFixed(1)} m/s op Uitdagend`);
-      ok(r.gps !== null && r.gps / t <= 6, `M20 ${to}: de klok (${m[1]} s) over de GPS-route`, `${Math.round(r.gps)} m, ${(r.gps / t).toFixed(1)} m/s op Uitdagend`);
+      ok(r.gps !== null && r.gps / t <= 4, `M20 ${to}: de klok (${m[1]} s) over de GPS-route`, `${Math.round(r.gps)} m, ${(r.gps / t).toFixed(1)} m/s op Uitdagend`);
     }
   }
 }
