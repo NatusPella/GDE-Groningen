@@ -3,7 +3,7 @@
 // met de muis kiest ook. Onderin staan de toetsen in de knop-stijl (glyphHtml): A kiest, B sluit, LB en RB bladeren. Niet in beeld bekeken.
 import { glyphHtml } from './keycap.js';
 import { onRadialChange, radialPick, radialIsOpen, radialStep, radialChoose, closeRadial, radialAim, radialModel } from './actionradial.js';
-import { wheelHtml } from './radiowielview.js';
+import { wheelHtml, wheelCenterHtml } from './radiowielview.js';
 import { MOUSE_DEAD } from './radiowiel.js';
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -26,23 +26,39 @@ const CSS = `
 #pad-wiel .pw-rij.pw-uit { opacity: 0.55; cursor: default; }
 #pad-wiel .pw-rij .pw-naam { flex: 1; }
 #pad-wiel .pw-rij .pw-sub { font-size: var(--ds-t-hulp); }
-/* het radiowiel (30-11): een cirkel over het spel, het spel loopt door. Vakken zijn SVG-groepen, het midden een div. */
-#radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 40%, transparent); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none; }
+/* het radiowiel (30-11): een cirkel over het spel, het spel loopt door. Vakken zijn SVG-groepen, het midden een div.
+   Kwaliteitsronde 0.70 (F3q): de wereld erachter vervaagt en vertraagt (radio.js, radiocard.js wheelSlowStep), het wiel stempelt open,
+   elk vak draagt het beeldmerk van zijn zender en het gekozen vak schuift naar buiten. Beweging beperken: de --ds-m-tijden zijn 0. */
+#radio-wiel { position: fixed; inset: 0; z-index: 730; display: grid; place-items: center; color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ds-c-ink-inkt) 20%, transparent) 0, color-mix(in srgb, var(--ds-c-ink-inkt) 66%, transparent) 78%);
+  -webkit-backdrop-filter: blur(6px) saturate(0.7); backdrop-filter: blur(6px) saturate(0.7);
+  opacity: 0; transition: opacity var(--ds-m-lang) var(--ds-m-uit); }
+#radio-wiel.rw-open { opacity: 1; }
 #radio-wiel .rw-col { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-3); }
-#radio-wiel .rw-wrap { position: relative; width: min(600px, 80vh, 94vw); aspect-ratio: 1; }
+#radio-wiel .rw-wrap { position: relative; width: min(600px, 80vh, 94vw); aspect-ratio: 1; transform: scale(0.88) rotate(-8deg); transition: transform var(--ds-m-lang) var(--ds-m-stempel); }
+#radio-wiel.rw-open .rw-wrap { transform: none; }
 #radio-wiel .rw-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#radio-wiel .rw-vak { cursor: pointer; color: var(--ds-zeef-tx); }
-#radio-wiel .rw-vak path { fill: var(--ds-zeef-bg); stroke: var(--ds-c-ink-inkt); stroke-width: 3; }
-#radio-wiel .rw-vak.rw-actief path { fill: var(--ds-c-ink-papier); stroke-width: 5; }
-#radio-wiel .rw-vak.rw-sel path { fill: var(--ds-c-ink-geel); }
-#radio-wiel .rw-vak.rw-sel { color: var(--ds-c-ink-inkt); }
-#radio-wiel .rw-vak:hover path { fill: var(--ds-c-sel-vlak); }
-#radio-wiel .rw-vak.rw-sel:hover path { fill: var(--ds-c-ink-geel); }
+#radio-wiel .rw-vak { cursor: pointer; color: var(--ds-zeef-tx); transition: transform var(--ds-m-midden) var(--ds-m-uit); }
+#radio-wiel .rw-vak > path { fill: var(--ds-zeef-bg); stroke: var(--ds-c-ink-inkt); stroke-width: 3; transition: fill var(--ds-m-midden) var(--ds-m-uit); }
+#radio-wiel .rw-vak.rw-actief > path { fill: var(--ds-c-ink-papier); stroke-width: 5; }
+#radio-wiel .rw-vak.rw-sel { transform: translate(var(--dx, 0px), var(--dy, 0px)); color: var(--ds-c-ink-inkt); }
+#radio-wiel .rw-vak.rw-sel > path { fill: var(--ds-c-ink-geel); stroke-width: 5; }
+#radio-wiel .rw-vak:hover > path { fill: var(--ds-c-sel-vlak); }
+#radio-wiel .rw-vak.rw-sel:hover > path { fill: var(--ds-c-ink-geel); }
 #radio-wiel .rw-naam { fill: currentColor; font-family: var(--ds-font-zeef-kop); font-weight: 800; pointer-events: none; }
 #radio-wiel .rw-freq { fill: currentColor; font-size: 13px; opacity: 0.8; pointer-events: none; }
-#radio-wiel .rw-ic { pointer-events: none; }
-#radio-wiel .rw-midden { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; padding: 4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard); pointer-events: none; overflow: hidden; }
-#radio-wiel .rw-titel { font-family: var(--ds-font-zeef-kop); font-size: clamp(16px, 3.6vmin, 26px); line-height: 1.1; }
+#radio-wiel .rw-ic { pointer-events: none; transform-box: fill-box; transform-origin: center; transition: transform var(--ds-m-midden) var(--ds-m-stempel); }
+#radio-wiel .rw-vak.rw-sel .rw-ic { transform: scale(1.16); }
+#radio-wiel .rw-vak.rw-uit:not(.rw-sel) .rw-ic { opacity: 0.75; }
+#radio-wiel .rw-speelt rect { fill: var(--ds-c-ink-bord); transform-box: fill-box; transform-origin: bottom; animation: rw-eq calc(var(--ds-m-max) * 2) var(--ds-m-inuit) infinite alternate; }
+#radio-wiel .rw-speelt rect:nth-child(2) { animation-delay: calc(var(--ds-m-max) * -1.2); }
+#radio-wiel .rw-speelt rect:nth-child(3) { animation-delay: calc(var(--ds-m-max) * -0.5); }
+@keyframes rw-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+html.reduce-motion #radio-wiel .rw-speelt rect { animation: none; }
+#radio-wiel .rw-midden { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; padding: 4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; background: var(--ds-zeef-bg); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); box-shadow: var(--ds-schaduw-hard), inset 0 0 0 7px var(--rw-kleur, var(--ds-zeef-bg)), inset 0 0 0 9px var(--ds-c-ink-inkt); pointer-events: none; overflow: hidden; }
+#radio-wiel .rw-mbeeld { display: grid; place-items: center; width: clamp(40px, 8vmin, 64px); height: clamp(40px, 8vmin, 64px); }
+#radio-wiel .rw-mbeeld svg { width: 100%; height: 100%; }
+#radio-wiel .rw-titel { font-family: var(--ds-font-zeef-kop); font-size: clamp(16px, 3.4vmin, 26px); line-height: 1.1; }
 #radio-wiel .rw-l1 { font-size: clamp(13px, 2.2vmin, 15px); opacity: 0.85; }
 #radio-wiel .rw-l2 { font-size: clamp(13px, 2.4vmin, 16px); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #radio-wiel .rw-voet { padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); font-size: var(--ds-t-hulp); display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: center; align-items: center; }
@@ -84,9 +100,13 @@ export function radialHtml(m) {
     `<div class="pw-voet"><span>${glyphHtml('ENTER')} kiest</span><span>${glyphHtml('ESC')} sluit</span>${pagina}</div>`;
 }
 
-let wheelEl = null, wheelTimer = 0;
+let wheelEl = null, wheelTimer = 0, wheelSig = '', closeTimer = 0;
+// F3q: het wiel blijft staan zolang dezelfde zenders erin staan; een andere keuze zet alleen de klassen en het midden om, zodat het
+// gekozen vak vloeiend naar buiten schuift (een nieuwe innerHTML per stickbeweging brak elke overgang af)
+const signature = (m) => (m.items || []).map((it) => it.id + (it.active ? '*' : '')).join('|') + '#' + m.page;
 function drawWheel(m) {
   ensureStyle();
+  if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
   if (!wheelEl) {
     wheelEl = document.createElement('div'); wheelEl.id = 'radio-wiel'; wheelEl.setAttribute('role', 'dialog'); wheelEl.setAttribute('aria-label', 'Radiowiel');
     wheelEl.dataset.padCtx = 'menu';
@@ -98,22 +118,39 @@ function drawWheel(m) {
       else if (!(e.target.closest && e.target.closest('.rw-wrap, .rw-voet'))) closeRadial(); // een tik naast het wiel sluit het
     });
   }
+  const open = wheelEl.style.display !== 'none' && wheelEl.classList.contains('rw-open');
+  const sig = signature(m);
+  if (open && sig === wheelSig && wheelEl.querySelector('.rw-svg')) {
+    for (const g of wheelEl.querySelectorAll('.rw-vak[data-pw]')) g.classList.toggle('rw-sel', Number(g.getAttribute('data-pw')) === m.sel);
+    const oud = wheelEl.querySelector('.rw-midden');
+    const tmp = document.createElement('div'); tmp.innerHTML = wheelCenterHtml(m);
+    const nieuw = tmp.firstElementChild;
+    if (oud && nieuw && oud.outerHTML !== nieuw.outerHTML) oud.replaceWith(nieuw);
+    return;
+  }
+  wheelSig = sig;
   wheelEl.style.display = '';
   wheelEl.innerHTML = '<div class="rw-col">' + radialHtml(m) + '</div>';
+  if (!open) { wheelEl.classList.remove('rw-open'); void wheelEl.offsetWidth; wheelEl.classList.add('rw-open'); } // het wiel stempelt open
   // wat er draait verandert terwijl het wiel open staat: alleen het midden wordt ververst (de vakken blijven staan, zodat een klik niet verloren gaat)
   if (!wheelTimer && typeof setInterval === 'function') {
     wheelTimer = setInterval(() => {
       const cur = radialModel();
       if (!cur.open || cur.layout !== 'wiel' || !wheelEl) return;
-      const tmp = document.createElement('div'); tmp.innerHTML = radialHtml(cur);
+      const tmp = document.createElement('div'); tmp.innerHTML = wheelCenterHtml(cur);
       const nieuw = tmp.querySelector('.rw-midden'), oud = wheelEl.querySelector('.rw-midden');
       if (nieuw && oud && oud.innerHTML !== nieuw.innerHTML) oud.innerHTML = nieuw.innerHTML;
     }, 500);
   }
 }
 function hideWheel() {
-  if (wheelEl) wheelEl.style.display = 'none';
   if (wheelTimer) { clearInterval(wheelTimer); wheelTimer = 0; }
+  if (!wheelEl || wheelEl.style.display === 'none' || closeTimer) return;
+  // F3q: het wiel vervaagt kort weg (de --ds-m-lang van het design system; bij Beweging beperken meteen)
+  wheelEl.classList.remove('rw-open');
+  const ms = parseFloat(getComputedStyle(wheelEl).transitionDuration) * 1000 || 0;
+  const done = () => { closeTimer = 0; if (wheelEl && !wheelEl.classList.contains('rw-open')) wheelEl.style.display = 'none'; };
+  if (ms > 0) closeTimer = setTimeout(done, ms + 20); else done();
 }
 
 // De muis: de richting vanaf het midden van het wiel kiest het vak; in het midden zelf blijft de keuze staan.
