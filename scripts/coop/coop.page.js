@@ -2307,8 +2307,16 @@ const PHASES = {
       const rp = w.map.nearestRoadPoint(p.x, p.y, 120, true);
       const a0 = rp ? K.pointAlongRoad(rp.road, rp, 4) : { x: p.x + 3, y: p.y, angle: 0 };
       const b0 = rp ? K.pointAlongRoad(rp.road, rp, 22) : { x: p.x + 3, y: p.y + 10, angle: 0 };
-      const maak = (q) => { const v = new V.Vehicle(q.x, q.y, q.angle || 0, model); v.parked = true; w.vehicles.push(v); return v; };
+      // F3e (#1474): een geparkeerde auto heeft in 8% van de gevallen iemand achter het stuur (occupants.js WAITING_CHANCE, vast per id).
+      // Instappen is dan een kaping (pedestrians.js hadDriver), en een getuige gaf de host een ster ('getuigeDiefstal', 2 van 4 runs).
+      // Dit zijn de EIGEN auto's van de spelers: niemand zit erin.
+      const O = await imp('occupants'), wachtend = [];
+      const maak = (q) => { const v = new V.Vehicle(q.x, q.y, q.angle || 0, model); v.parked = true; if (O.seatedOf(v).driver) wachtend.push(v.id); O.clearSeated(v); w.vehicles.push(v); return v; };
       const A = maak(a0), Bv = maak(b0);
+      log('eigenauto-leeg', { wachtendeBestuurder: wachtend.length, ids: [A.id, Bv.id] });
+      // de hoogste ster van de host in deze fase: een ster van een getuige koelt binnen de fase weer af (rijden1: aan het eind 0, onderweg 1)
+      if (w.stats) w.stats.lastWantedWhy = null;
+      let hostMax = 0; const hostTik = setInterval(() => { hostMax = Math.max(hostMax, w.wanted | 0); }, 200);
       A.petty = true; Bv.coopBezit = { slot: g.slot, id: 'eigenauto', recht: 'ik' }; // elk een EIGEN auto (meegenomen bezit, #449): geen autodiefstal, anders pakt de politie host of gast in de volgende fase
       const zij = (v, d) => ({ x: v.x - Math.sin(v.angle) * d, y: v.y + Math.cos(v.angle) * d });
       const pg = zij(Bv, 2.4); g.x = pg.x; g.y = pg.y; g.vx = 0; g.vy = 0; g.verTijd = 0; g.vastTijd = 0;
@@ -2332,7 +2340,8 @@ const PHASES = {
       p.exitVehicle(w.map, w);
       await tot(40);
       const sterren = (w.coopWanted || {})[g.slot] | 0;
-      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null, gastSterren: sterren, hostSterren: w.wanted | 0, hostWaarom: (w.stats && w.stats.lastWantedWhy) || null, hostMeldingen: qaMsgs().filter((m) => /politie|ster|gezocht|aanrijd|dief/i.test(m)).slice(-4) });
+      clearInterval(hostTik);
+      log('eigenauto-host-eind', { gastUit: !g.inVeh && !g.coopBestuurt, drv: Bv.driver ?? null, b: Bv.coopBestuurder ?? null, gastSterren: sterren, hostSterren: Math.max(hostMax, w.wanted | 0), hostWaarom: (w.stats && w.stats.lastWantedWhy) || null, hostMeldingen: qaMsgs().filter((m) => /politie|ster|gezocht|aanrijd|dief/i.test(m)).slice(-4) });
       for (const v of [A, Bv]) { const i = w.vehicles.indexOf(v); if (i >= 0 && !v.driver && v.coopBestuurder == null) w.vehicles.splice(i, 1); } // de eigen auto's weg: anders stapt de gast in de volgende fase (gastrit) met E in zijn eigen auto in plaats van bij de host
       try { const z = (await imp('coopgezocht')).zetWantedVan; z(w, g.slot, 0); z(w, 0, 0); } catch (e) { if (w.coopWanted) w.coopWanted[g.slot] = 0; w.wanted = 0; } w.wantedDecayTimer = 0; // F3b rijden11: ook de host (een aanrijding gaf hem een ster; in gastrit pakte de politie hem op en stond hij 1,4 km verderop) // een geparkeerde auto van een ander meenemen is autodiefstal (coopbestuur.js stapIn): de ster hoort bij het spel, maar mag de volgende fase (gastrit) niet laten arresteren
     } else {

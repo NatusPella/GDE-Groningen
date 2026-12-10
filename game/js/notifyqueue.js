@@ -314,6 +314,25 @@ export function createNoticeQueue({ held = noticeHeldBy, maxAge = MAX_AGE_S, max
       return true;
     },
 
+    // Een melding die niet meer klopt (F3e: de meerijtip terwijl je al rijdt) gaat weg met haar sleutel: wachtend valt ze uit de rij, in beeld
+    // breekt de bron haar af (cut) en komt de volgende. Geeft true als er iets weg is.
+    withdraw(key) {
+      if (key == null) return false;
+      const before = waiting.length;
+      const gone = waiting.filter((it) => it.key === key);
+      waiting = waiting.filter((it) => it.key !== key);
+      for (const it of gone) dropped(it);
+      stat.dropped += before - waiting.length;
+      let weg = gone.length > 0;
+      if (active && active.item.key === key) {
+        const it = active.item;
+        if (typeof it.cut === 'function') { try { it.cut(it); } catch (e) { /* idem */ } }
+        release(); weg = true;
+        advance();
+      }
+      return weg;
+    },
+
     // Laat wachtende meldingen vallen (na een savegame of een laadpoort): alleen de genoemde soorten, anders alles behalve wat nooit verloren mag gaan.
     drop(kinds = null) {
       const before = waiting.length;

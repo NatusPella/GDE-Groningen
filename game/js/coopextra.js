@@ -84,11 +84,16 @@ export const rgbNaarHex = (r, g, b) => `#${((r << 16) | (g << 8) | b).toString(1
 const dierIds = new WeakMap(); let dierSeq = 0;
 const dierId = (a) => { let id = dierIds.get(a); if (id == null) { id = dierSeq++ & 0xffff; dierIds.set(a, id); } return id; };
 
+// F3e (#1474): de eigen huisdieren van wie het spel opende (pets.js) gaan mee in dezelfde dierenlijst (world.hostHuisdieren). Een hond krijgt
+// in de var-byte bit 7: dan bouwt de gast het Quaternius-model van het huisdier en niet een straathond. Een oudere gast leest het als ras
+// (modulo de lijst rassen) en tekent een gewone hond op dezelfde plek; een kat is het gewone kattenmodel, met de variant van het huisdier.
+export const HUISDIER_HOND = 128;
+export const isHuisdierHond = (d) => !!d && d.soort === 'dog' && ((d.var | 0) & HUISDIER_HOND) !== 0;
 function dierVar(a) {
   if (a.kind === 'cow') return a.variant === 'red' ? 1 : 0;
   if (a.kind === 'duck') return Math.max(0, EEND_VARIANTEN.indexOf(a.variant));
   if (a.kind === 'cat') return (a.variant | 0) & 255;
-  if (a.kind === 'dog') return (a.breed | 0) & 255;
+  if (a.kind === 'dog') return a.huisdier ? HUISDIER_HOND : (a.breed | 0) & 127;
   return 0;
 }
 // De aux-byte draagt per soort iets anders: de vachtkleur van een hond, en de hoogte (in dm) van een vogel die vliegt
@@ -136,7 +141,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
 
   // dieren
   const dieren = [];
-  for (const a of world.wildlife || []) {
+  const huisdieren = Array.isArray(world.hostHuisdieren) ? world.hostHuisdieren : []; // F3e: de hond en kat van wie het spel opende (pets.js), alleen als ze buiten met hem meelopen
+  for (const a of huisdieren.length ? [...huisdieren, ...(world.wildlife || [])] : world.wildlife || []) {
     if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.y)) continue;
     const k = DIER_SOORTEN.indexOf(a.kind); if (k < 0) continue;
     const d = dichtbij(bij, a.x, a.y);

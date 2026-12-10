@@ -2,9 +2,9 @@
 //   node scripts/multiplayermeerijcam_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { meerijCamVoertuig, gastStuurVoertuig } from '../game/js/multiplayermeerijcam.js';
+import { meerijCamVoertuig, gastStuurVoertuig, isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from '../game/js/multiplayermeerijcam.js';
 import { touchContext } from '../game/js/touchlogic.js';
-import { meldVoertuig } from '../game/js/coopnet.js';
+import { meldVoertuig, handleEvent } from '../game/js/coopnet.js';
 import { vehicleCamRig } from '../game/js/cammath.js';
 
 const auto = { id: 7, soort: 'bakkie', x: 10, y: 20, angle: 1.2, len: 5.2, wid: 2.0, hoogte: 2.4, snelheid: 6, hoogteZ: 0 };
@@ -57,5 +57,28 @@ for (const f of ['gamepad.js', 'hud_panel.js']) assert.match(fs.readFileSync(new
   assert.ok(bron.includes('if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;'), 'geen winkel of horeca vanuit een voertuig');
   const kort = bron.indexOf('if (zitIn) {'), act = bron.indexOf('if (tryActivityInteractGast(world))'), zit = bron.indexOf('const zit = gastZitKeuze(world);');
   assert.ok(kort > 0 && kort < act && kort < zit, 'in een voertuig gaat E naar uitstappen vóór activiteit, uitkijkpunt en bankje');
+}
+// F3e (#1474): de meerijtip van vóór het instappen bleef staan terwijl de gast zelf reed. Nu een vaste sleutel bij de gast, weg bij instappen.
+{
+  const TIP = 'Wout zit in een voertuig. Druk bij het voertuig op {E} om mee te rijden.';
+  assert.ok(isMeerijtip(TIP) && !isMeerijtip('Wout is door de politie gepakt.') && !isMeerijtip(null));
+  const kaarten = [], ingetrokken = [];
+  const w = { coopRole: 'client', coopNet: { role: 'client' }, coopInVoertuig: false, time: 0, messages: [],
+    addMessage(text, dur, opts = {}) { this.messages.push({ text, key: opts.key || text }); kaarten.push(opts.key || text); },
+    cardWithdraw: (k) => { ingetrokken.push(k); return true; } };
+  assert.equal(handleEvent(w, { k: 'melding', tekst: TIP }), true);
+  assert.deepEqual(kaarten, [MEERIJTIP_KEY], 'de tip komt met de vaste sleutel');
+  w.messages.push({ text: 'Iets anders', key: 'Iets anders' });
+  assert.equal(trekMeerijtipIn(w), true);
+  assert.deepEqual(ingetrokken, [MEERIJTIP_KEY], 'de kaart wordt ingetrokken');
+  assert.deepEqual(w.messages.map((m) => m.key), ['Iets anders'], 'alleen de tip gaat weg');
+  w.coopInVoertuig = true;
+  assert.equal(handleEvent(w, { k: 'melding', tekst: TIP }), true);
+  assert.equal(kaarten.length, 1, 'een tip die binnenkomt als de gast al zit, komt niet in beeld');
+  // coopnet.js roept het aan op het moment van instappen (meerijden of de eigen auto)
+  const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
+  assert.match(net, /if \(world\.coopInVoertuig && !zatAl\) trekMeerijtipIn\(world\)/);
+  assert.match(fs.readFileSync(new URL('../game/js/hudcards.js', import.meta.url), 'utf8'), /w\.cardWithdraw = \(key\) => withdrawCard\(key\)/);
+  assert.equal(trekMeerijtipIn(null), false);
 }
 console.log('multiplayermeerijcam_test: ok');

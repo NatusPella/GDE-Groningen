@@ -27,6 +27,23 @@ function make(opts = {}) {
 }
 const run = (q, s, step = 0.5) => { for (let t = 0; t < s; t += step) q.tick(step); };
 
+// ---- F3e: een melding die niet meer klopt gaat weg met haar sleutel (wachtend of in beeld) ----
+{
+  const { st, q, log, item } = make();
+  let geknipt = 0;
+  q.push('hint', item('Tip A', { key: 'tip-a', cut: () => { geknipt++; } }));
+  ok(log.join() === 'Tip A' && q.shown(), 'de tip staat in beeld');
+  st.loading = true; q.push('hint', item('Tip B', { key: 'tip-b' })); st.loading = false;
+  ok(q.withdraw('tip-a') === true && geknipt === 1, 'in beeld: de bron breekt hem af', geknipt);
+  run(q, 5); // na de gewone rust tussen twee meldingen
+  ok(log.join() === 'Tip A,Tip B', 'daarna komt de volgende', log);
+  st.loading = true; q.push('hint', item('Tip C', { key: 'tip-c' }));
+  ok(q.withdraw('tip-c') === true && q.withdraw('tip-c') === false, 'wachtend: hij valt uit de rij, een tweede keer is er niets');
+  st.loading = false; run(q, 20);
+  ok(!log.includes('Tip C'), 'een ingetrokken melding komt nooit meer', log);
+  ok(q.withdraw(null) === false && q.withdraw('onbekend') === false, 'zonder of met een onbekende sleutel gebeurt er niets');
+}
+
 // ---- zonder hold: meteen in beeld ----
 {
   const { q, log, item } = make();

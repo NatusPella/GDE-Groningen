@@ -35,3 +35,17 @@ export function meerijCamVoertuig(world) {
 export function gastStuurVoertuig(world) {
   return world && world.coopBestuurder ? meerijCamVoertuig(world) : null;
 }
+
+// F3e (#1474): de tip 'X zit in een voertuig. Druk bij het voertuig op {E} om mee te rijden.' (coopnet.js meldVoertuig) bleef bij de gast
+// nog seconden staan als hij intussen zelf instapte, als passagier of in zijn eigen auto (F3b, rijden). De tip krijgt bij de gast een vaste
+// sleutel; zodra hij in een voertuig zit, gaat de tip weg (wachtend of in beeld), en een tip die pas binnenkomt als hij al zit, komt niet.
+// De tekst komt van de host; ook een oudere host stuurt hem, dus de gast herkent hem aan het einde.
+export const MEERIJTIP_KEY = 'coop-meerijtip';
+export const isMeerijtip = (tekst) => /om mee te rijden\.?\s*$/.test(String(tekst || ''));
+export function trekMeerijtipIn(world) {
+  if (!world) return false;
+  let weg = false;
+  if (Array.isArray(world.messages)) { const voor = world.messages.length; world.messages = world.messages.filter((m) => m && m.key !== MEERIJTIP_KEY && !isMeerijtip(m.text)); weg = world.messages.length !== voor; }
+  if (typeof world.cardWithdraw === 'function') { try { weg = !!world.cardWithdraw(MEERIJTIP_KEY) || weg; } catch (e) { /* een kaart mag het spel niet stukmaken */ } }
+  return weg;
+}

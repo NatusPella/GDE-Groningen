@@ -78,6 +78,7 @@ import { heistRolGebruik, heistGastTik } from './heistrollen.js'; // de rolstap 
 import { activeStage, getMissionDefs } from './missionquery.js'; // de lopende stap van de opdracht (#438)
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './combatfeel.js'; // raakbevestiging voor de kogel van een gast (#1290)
+import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
 import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
 import { devWarn } from './devwarn.js';
 
@@ -1255,7 +1256,9 @@ export function tickCoopNet(world, dt) {
       if (sample && !n.joined) { n.joined = true; try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } zetEigenVoertuigenOpzij(world, n); if (n.fade) n.fade('in'); }
       applyHostState(world, s.slot, sample, world.coopRoster, dt);
       const ik = sample && sample.players.find((q) => q.slot === s.slot);
+      const zatAl = !!world.coopInVoertuig;
       world.coopInVoertuig = !!(ik && ik.inVeh);
+      if (world.coopInVoertuig && !zatAl) trekMeerijtipIn(world); // F3e: ingestapt (meerijden of je eigen auto): de tip van vóór het instappen gaat weg
       world.coopZitId = ik && ik.inVeh ? (ik.vehicle != null ? ik.vehicle : 'gast') : null; // welk voertuig (radiogroup.js: elk voertuig houdt zijn eigen zender)
       world.coopBestuurder = !!(ik && ik.inVeh && ik.driver); // je zit zelf achter het stuur van een voertuig bij de host (#434): Spatie is de handrem
       if (!world.coopInVoertuig) world.coopWiel = false;
@@ -1702,6 +1705,10 @@ export function handleEvent(world, body, van = 0) {
     }
     case 'melding': { // een korte melding van de host, alleen voor jou
       if (!n || n.role !== 'client' || typeof body.tekst !== 'string') return false;
+      if (isMeerijtip(body.tekst)) { // F3e: de meerijtip met een vaste sleutel (weg zodra je instapt), en niet meer als je al in een voertuig zit
+        if (!world.coopInVoertuig && world.addMessage) world.addMessage(body.tekst.slice(0, 90), 3.5, { key: MEERIJTIP_KEY });
+        return true;
+      }
       if (world.addMessage) world.addMessage(body.tekst.slice(0, 90), 3.5);
       pvpArenaGastMelding(world, body.tekst); // de PvP-arena leest zijn eigen start, stand en uitslag uit de meldingen (#454)
       return true;

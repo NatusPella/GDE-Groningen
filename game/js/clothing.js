@@ -470,13 +470,30 @@ export function emitLocalOutfitChange() { for (const fn of [...outfitListeners])
 // Het personage van dit apparaat en wat het aan heeft, als code voor de anderen (coopnet.js handshakeInfo): shops.js meldt wie het is.
 let localCharProvider = () => 'tammo';
 export const setLocalCharProvider = (fn) => { if (typeof fn === 'function') localCharProvider = fn; };
+// F3e (#1474): wat de anderen zien is de eigen kleding (kast of clubtenue), niet het verhaaloutfit van Tammo of Tessa (store.forced): dat is
+// een kostuum van de verhaalrol, en twee spelers op hetzelfde punt in hun verhaal zagen elkaar daardoor als dezelfde figuur.
 export function localOutfitCode() {
   let ch = 'tammo';
   try { ch = localCharProvider() === 'anita' ? 'anita' : 'tammo'; } catch (e) { /* standaard */ }
-  return encodeOutfit(effectiveWorn(ch));
+  const w = W(ch);
+  const worn = store.kit && store.kit[ch] ? { hair: w.hair, body: w.body, ...store.kit[ch].worn } : { ...w.worn, hair: w.hair, body: w.body };
+  return encodeOutfit(worn);
 }
 // Een code van een ander: alleen een geldige, korte code komt door (anders null).
 export const cleanOutfitCode = (c) => (typeof c === 'string' && c.length <= 80 && decodeOutfit(c) ? c : null);
+// F3e (#1474, "host als kloon"): de beginkleding van Tammo of Tessa is geen eigen keuze. Iedereen begint ermee, dus met die code zagen alle
+// spelers elkaar als dezelfde Tammo. Wie zijn kleding nooit veranderde, toont daarom zijn eigen figuur (kleur en uiterlijk uit de lobby).
+// Vergelijkt de gelezen kleding, niet de tekst: een code van een oudere versie (k1, k2) met dezelfde stukken telt ook als beginkleding.
+const canonOutfit = (c) => { const w = decodeOutfit(c); return w ? encodeOutfit(w) : null; };
+let beginCodes = null; // lui: DEFAULT_WORN en DEFAULT_HAIR zijn bij het laden van de module al gezet, maar zo blijft de volgorde vrij
+export function isStartOutfitCode(c) {
+  const k = typeof c === 'string' ? canonOutfit(c) : null;
+  if (!k) return false;
+  if (!beginCodes) beginCodes = new Set(CHARS.map((ch) => canonOutfit(encodeOutfit({ ...DEFAULT_WORN[ch], hair: DEFAULT_HAIR[ch] }))));
+  return beginCodes.has(k);
+}
+// De kleding van een ander die echt van hem is: een geldige code die niet de beginkleding van een verhaalrol is (anders null).
+export const ownOutfitCode = (c) => { const k = cleanOutfitCode(c); return k && !isStartOutfitCode(k) ? k : null; };
 
 // ---------------------------------------------------------------- NPC-outfits
 // Deterministisch uit zaad, rol en context; zelfde uitkomst op elke client (geen netwerk nodig). ctx: { rain, hot, female, area }.

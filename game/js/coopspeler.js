@@ -9,7 +9,7 @@ import { FX_SOORTEN, SWINGS } from './coopextra.js';
 import { charInfo, standaardFiguur } from './coopplayers.js';
 import { schoonNaam } from './net/serverlijst.js';
 import { isVerhaalrol } from './cooproles.js';
-import { cleanOutfitCode, decodeOutfit, outfitToLook } from './clothing.js';
+import { ownOutfitCode, decodeOutfit, outfitToLook } from './clothing.js';
 
 export const KNOP_RENNEN = 1, KNOP_HANDREM = 2, KNOP_SPRING = 4, KNOP_BUK = 8, KNOP_AANVAL = 16, KNOP_ZICHT = 32; // aanval: de aanvalsknop van een gast met een wapen (coopwapen.js); zicht: rechtermuisknop vast met een wapen met een kijker (jachtgeweer): richten door de kijker
 export const SPRONG_SNELHEID = 3.45; // m/s omhoog, zoals player.js (JUMP_SPEED): ongeveer 0,6 m hoog
@@ -41,7 +41,7 @@ export function avatarVan(speler = {}, slot = 0) {
     vorm: basis.vorm || 'cirkel', // de vorm naast de kleur: kleur is nooit het enige (naamplaat en spelerslijst)
     kleding: typeof av.kleding === 'string' && av.kleding.trim() ? av.kleding.slice(0, 40) : basis.kleding,
     huid: basis.huid, seed: basis.seed, variant: basis.variant,
-    outfit: cleanOutfitCode(av.outfit), // de kleding van de speler zelf (optioneel; zonder code de kleur van de avatar)
+    outfit: ownOutfitCode(av.outfit), // de kleding van de speler zelf (optioneel); zonder code, of met de beginkleding van Tammo of Tessa, de figuur uit de lobby (F3e)
   };
 }
 
