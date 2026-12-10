@@ -137,9 +137,12 @@ export class WedgeDetector {
 // Walks a polyline: next(pos) gives the point to aim for, dropping points that are reached
 // or already behind. reach: metres at which a point counts as reached.
 export class PathFollower {
-  constructor(pts, { reach = 6 } = {}) {
+  // cut: false keeps every corner (a footpath from gridPath: its corners go round a railing end or the foot of a wall, a cut corner
+  // walks into it; F3h, #1485)
+  constructor(pts, { reach = 6, cut = true } = {}) {
     this.pts = (pts || []).map((p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : { x: p.x, y: p.y }));
     this.reach = reach;
+    this.cut = cut;
     this.i = 0;
   }
   get done() { return this.i >= this.pts.length; }
@@ -148,7 +151,7 @@ export class PathFollower {
     // drop points that are reached, or that the next point is already nearer than (a corner cut)
     while (this.i < this.pts.length - 1) {
       const d = distance(pos, this.pts[this.i]);
-      if (d <= this.reach || (d <= this.reach * 4 && distance(pos, this.pts[this.i + 1]) < d)) this.i++;
+      if (d <= this.reach || (this.cut && d <= this.reach * 4 && distance(pos, this.pts[this.i + 1]) < d)) this.i++;
       else break;
     }
     if (this.i >= this.pts.length - 1 && this.pts.length && distance(pos, this.pts[this.pts.length - 1]) <= this.reach) { this.i = this.pts.length; return null; }
@@ -306,19 +309,25 @@ export const isCheat = (rung) => rung !== 'nudge';
 // the footpath runs 250 m round the moat's tip): A* over a grid of cells that are free(x, y) (dry and walkable), within a box
 // round start and goal. Returns the path as points (start to goal, every turn kept, straight runs merged) or null.
 // The search is cheap enough for one call per stuck moment (F3c, #1485): pad 60 m, cell 1.5 m, at most maxCells cells.
-export function gridPath(a, b, free, { cell = 1.5, pad = 60, maxCells = 200000 } = {}) {
+// step(ax, ay, sa, bx, by) (optional) tests the move between two neighbouring cells with the walker's state sa (its height, and the deck
+// or rampart it walks on): it returns the state at b, or null when the move is blocked. A point test sees no edge: the one-sided bridge railing between two dry cells, the barrier
+// that holds a walker on the crown of a rampart, the retaining wall a walker at street level meets (F3h, #1485: the bot stood 73 m from
+// the first bastion of M30, at a railing its path went straight through). a.state is the start state (default 0).
+export function gridPath(a, b, free, { cell = 1.5, pad = 60, maxCells = 200000, step = null } = {}) {
   const x0 = Math.min(a.x, b.x) - pad, y0 = Math.min(a.y, b.y) - pad;
   const W = Math.ceil((Math.max(a.x, b.x) + pad - x0) / cell), H = Math.ceil((Math.max(a.y, b.y) + pad - y0) / cell);
   if (W * H > maxCells) return null;
   const idx = (x, y) => Math.floor((y - y0) / cell) * W + Math.floor((x - x0) / cell);
   const cx = (k) => x0 + ((k % W) + 0.5) * cell, cy = (k) => y0 + (Math.floor(k / W) + 0.5) * cell;
   const ok = new Int8Array(W * H).fill(-1);
+  const zs = step ? new Array(W * H) : null;
   const isFree = (k) => { if (ok[k] < 0) ok[k] = free(cx(k), cy(k)) ? 1 : 0; return ok[k] === 1; };
   const s0 = idx(a.x, a.y), g = idx(b.x, b.y);
   const gx = cx(g), gy = cy(g);
   const h = (k) => Math.hypot(cx(k) - gx, cy(k) - gy);
   const dist = new Float64Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1);
   dist[s0] = 0;
+  if (zs) zs[s0] = a.state ?? 0;
   const heap = [[h(s0), s0]];
   const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
@@ -337,7 +346,10 @@ export function gridPath(a, b, free, { cell = 1.5, pad = 60, maxCells = 200000 }
       if (di && dj && (!isFree(j * W + ni) || !isFree(nj * W + i))) continue;
       const c = dist[k] + Math.hypot(di, dj) * cell;
       if (c >= dist[nk]) continue;
-      dist[nk] = c; from[nk] = k; push([c + h(nk), nk]);
+      // the first move out of the start cell starts at the walker itself, not at the middle of its cell
+      let nz = null;
+      if (zs) { nz = k === s0 ? step(a.x, a.y, zs[k], cx(nk), cy(nk)) : step(cx(k), cy(k), zs[k], cx(nk), cy(nk)); if (nz === null) continue; }
+      dist[nk] = c; from[nk] = k; if (zs) zs[nk] = nz; push([c + h(nk), nk]);
     }
   }
   if (!found) return null;
@@ -351,6 +363,42 @@ export function gridPath(a, b, free, { cell = 1.5, pad = 60, maxCells = 200000 }
   }
   out.push({ x: b.x, y: b.y });
   return { pts: out, length: dist[g] };
+}
+
+// The move test for gridPath on the walker's own rules: from (ax, ay) in state sa towards (bx, by) in sub-steps of at most `sub` m,
+// each through resolve(x, y, vx, vy, state) (the game's walker collision for someone in that state; null: water) and surface(x, y, state)
+// (the state there: the player keeps to the deck or rampart it is on, map.surfaceAt). Blocked when the walker ends more than `tol` m
+// short of b, or in the water. Returns the state at b or null.
+// lateral (m): the same move shifted that far to either side must pass too, so the path keeps a margin from a wall or a rampart barrier
+// (a walker that rounds a corner a little early otherwise meets the barrier the path just missed; F3h, #1485).
+export function walkStep(resolve, surface, { sub = 0.35, tol = 0.3, speed = 6.8, lateral = 0 } = {}) {
+  const move = moveTest(resolve, surface, sub, tol, speed);
+  if (!lateral) return move;
+  return (ax, ay, sa, bx, by) => {
+    const st = move(ax, ay, sa, bx, by);
+    if (st === null) return null;
+    const l = Math.hypot(bx - ax, by - ay) || 1, nx = (-(by - ay) / l) * lateral, ny = ((bx - ax) / l) * lateral;
+    if (move(ax + nx, ay + ny, sa, bx + nx, by + ny) === null || move(ax - nx, ay - ny, sa, bx - nx, by - ny) === null) return null;
+    return st;
+  };
+}
+function moveTest(resolve, surface, sub, tol, speed) {
+  return (ax, ay, sa, bx, by) => {
+    const len = Math.hypot(bx - ax, by - ay);
+    const vx = ((bx - ax) / (len || 1)) * speed, vy = ((by - ay) / (len || 1)) * speed;
+    let x = ax, y = ay, st = sa;
+    // step by step from where the walker stands now, as the player moves: a wall that slid it sideways or held it back stays counted
+    for (let i = Math.ceil(len / sub) + 2; i > 0; i--) {
+      const rx = bx - x, ry = by - y, rl = Math.hypot(rx, ry);
+      if (rl < 1e-3) break;
+      const d = Math.min(sub, rl);
+      const p = resolve(x + (rx / rl) * d, y + (ry / rl) * d, vx, vy, st);
+      if (!p) return null;
+      [x, y] = p;
+      st = surface(x, y, st);
+    }
+    return Math.hypot(bx - x, by - y) <= tol ? st : null;
+  };
 }
 
 export const DISMOUNT_NEAR_M = 80;

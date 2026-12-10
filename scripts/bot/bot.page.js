@@ -140,6 +140,45 @@ function footFree(x, y) {
   } catch (e) { return true; }
 }
 
+// gridPath's move test on the player's own rules (F3h, #1485): the walker collision for someone at that height (a railing between two dry
+// cells, the barrier that holds a walker on the crown of a rampart, a retaining wall) and the deck or rampart it keeps to (map.surfaceAt).
+// The state is { z, ribbon }; water ends the move. 0.6 m to either side must pass too (botlogic.walkStep lateral).
+const _gst = { z: 0, ribbon: null, kind: 'ground' };
+const footStepAt = (lateral) => L.walkStep(
+  (x, y, vx, vy, st) => {
+    const z = st ? st.z : 0;
+    try {
+      const p = Co.resolveWalker(x, y, player.radius || 0.4, world.map, vx, vy, WALK_OPTS, z, 0);
+      return Un.isInWater(world.map, p[0], p[1], z) ? null : p;
+    } catch (e) { return [x, y]; }
+  },
+  (x, y, st) => {
+    _gst.z = st ? st.z : 0; _gst.ribbon = st ? st.ribbon : null;
+    try { if (world.map.surfaceAt) world.map.surfaceAt(x, y, _gst); else _gst.z = world.map.groundHeightAt(x, y, _gst.z) || 0; } catch (e) { /* flat */ }
+    return { z: _gst.z, ribbon: _gst.ribbon };
+  },
+  { lateral });
+// 0.6 m to spare first; the crown of a rampart is a footway of 1.8 m, so a narrower margin next (F3h: on the south-east bastion of M30 the
+// bot found no way off the crown with 0.6 m)
+const footSteps = [0.6, 0.3, 0].map(footStepAt);
+// what stands around a stuck walker (F3h, #1485): its height and deck, the companion and people within 3 m, and which of eight 1 m steps
+// the walker collision lets through (the bot was wedged in the Munsterse Poort and the tiles alone did not show why)
+function surroundings() {
+  const out = { z: +((player.gz || 0) + (player.z || 0)).toFixed(2), ribbon: player.surf && player.surf.ribbon ? String(player.surf.ribbon.id ?? player.surf.ribbon.kind ?? 'ja') : null, mensen: [], vrij: [] };
+  const near = (p, who) => { if (p && Number.isFinite(p.x) && Math.hypot(p.x - player.x, p.y - player.y) < 3) out.mensen.push([who, +p.x.toFixed(1), +p.y.toFixed(1)]); };
+  near(world.companion, 'maatje');
+  for (const p of world.pedestrians || []) near(p, p.kind || 'voetganger');
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2, tx = player.x + Math.cos(a), ty = player.y + Math.sin(a);
+    try { const q = Co.resolveWalker(tx, ty, player.radius || 0.4, world.map, Math.cos(a), Math.sin(a), WALK_OPTS, out.z, 0); out.vrij.push(Math.hypot(q[0] - player.x, q[1] - player.y) > 0.6 ? 1 : 0); } catch (e) { out.vrij.push(-1); }
+  }
+  return out;
+}
+// a cell the footpath may use: dry with 0.9 m to spare (a walker that drifts half a metre off the line does not fall into the moat) and free
+// footFree is not asked here: it tests at street level, and on the crown of a rampart (3 m up) every cell failed (F3h: the bot stood on the
+// noordwal of M20 and found no way down); footStep walks each move at the right height, buildings and props included
+const footCell = (x, y) => dry(x, y) && dry(x + 0.9, y) && dry(x - 0.9, y) && dry(x, y + 0.9) && dry(x, y - 0.9);
+
 // no water at the point (the canal beside a road, the pond north of the Grote Markt, #312)
 function dry(x, y) {
   try { return !Un.isInWater(world.map, x, y); } catch (e) { return true; }
@@ -553,7 +592,7 @@ async function rescue(s, stepKey, info) {
   }
   // quiet: the branch already logged a 'timeout' with the same spot (a pigeon, a plane): no second line for the same moment
   if (!info.quiet) {
-    B.log('stuck', { step: stepKey, x: s.player.x, y: s.player.y, idleFor: info.idleFor, goalDist: s.target ? s.target.distance : null, rung, doel: s.target && { x: s.target.x, y: s.target.y, vehicle: !!s.target.vehicle, source: s.target.source }, prompt: s.hud.prompt || undefined, dichtbij: (s.nearby.vehicles || []).slice(0, 3).map((c) => [c.kind, c.distance, c.free]) });
+    B.log('stuck', { step: stepKey, x: s.player.x, y: s.player.y, idleFor: info.idleFor, goalDist: s.target ? s.target.distance : null, rung, doel: s.target && { x: s.target.x, y: s.target.y, vehicle: !!s.target.vehicle, source: s.target.source }, prompt: s.hud.prompt || undefined, dichtbij: (s.nearby.vehicles || []).slice(0, 3).map((c) => [c.kind, c.distance, c.free]), omgeving: surroundings() });
     shot(`${stepKey}-vast`);
     oog('vast', { dwing: true });
   }
@@ -564,13 +603,20 @@ async function rescue(s, stepKey, info) {
     await B.press('e'); detector.acknowledge(s.t); ladder[sid]--; return;
   }
   // F3c (#1485): on foot near a goal the road graph does not reach (a bastion behind the moat in Bourtange): a footpath over dry, walkable
-  // cells, once per step, before the sidesteps (the bot stood eight times at the bridge 62 m from the first bastion of M30, 250 m walk round)
+  // cells before the sidesteps (the bot stood eight times at the bridge 62 m from the first bastion of M30, 250 m walk round).
+  // F3h (#1485): every move between two cells is walked with the player's own collision and height (footStep), from where the bot stands and on
+  // the deck or rampart it is on; the corners are kept (a cut corner walks into the railing end the path went round). Up to three times per
+  // goal, each from the spot where the last one stuck.
   const gk = stepKey + ':' + (s.target ? Math.round(s.target.x) + ',' + Math.round(s.target.y) : '');
-  if (!s.player.vehicle && s.target && s.target.distance < 400 && !s.blocking.cinematic && !(mem.gridTried = mem.gridTried || {})[gk]) {
-    mem.gridTried[gk] = true;
-    const gp = L.gridPath({ x: s.player.x, y: s.player.y }, s.target, (x, y) => dry(x, y) && footFree(x, y));
-    B.log('voetpad', { step: stepKey, gevonden: !!gp, meter: gp ? Math.round(gp.length) : null, punten: gp ? gp.pts.length : 0 });
-    if (gp) { follower = new L.PathFollower(gp.pts, { reach: 2.5 }); planAt = s.t + 600; detector.acknowledge(s.t); ladder[sid]--; return; }
+  mem.gridTried = mem.gridTried || {};
+  if (!s.player.vehicle && s.target && s.target.distance < 400 && !s.blocking.cinematic && (mem.gridTried[gk] || 0) < 3) {
+    mem.gridTried[gk] = (mem.gridTried[gk] || 0) + 1;
+    const surf = player.surf;
+    const from = { x: s.player.x, y: s.player.y, state: { z: (player.gz || 0) + (player.z || 0), ribbon: surf ? surf.ribbon : null } };
+    let gp = null;
+    for (const step of footSteps) { gp = L.gridPath(from, s.target, footCell, { pad: 120, maxCells: 400000, step }); if (gp) break; }
+    B.log('voetpad', { step: stepKey, poging: mem.gridTried[gk], gevonden: !!gp, meter: gp ? Math.round(gp.length) : null, punten: gp ? gp.pts.length : 0 });
+    if (gp) { follower = new L.PathFollower(gp.pts, { reach: 0.9, cut: false }); planAt = s.t + 600; detector.acknowledge(s.t); ladder[sid]--; return; }
   }
   if (rung === 'nudge') { await nudge(s); detector.acknowledge(s.t); return; }
   if (s.player.vehicle && !s.player.vehicle.plane && !s.player.vehicle.heli && !s.blocking.cinematic && (vdetours[stepKey] = (vdetours[stepKey] || 0) + 1) <= 4) { await vdetour(s, vdetours[stepKey]); detector.acknowledge(s.t); ladder[sid]--; return; }

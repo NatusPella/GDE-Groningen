@@ -16,7 +16,7 @@ const R1 = (v) => Math.round(v * 10) / 10;
 // de poorten en het molenbastion. De test houdt ze gelijk aan de missie.
 export const ANKERS = {
   plein: [42470, 22806],
-  bolwerken: [[42583, 22679], [42489, 22952], [42319, 22859]],
+  bolwerken: [[42574, 22729], [42580, 22889], [42375, 22792]],
   munsterschePoort: [42492, 22881],
   frieschePoort: [42499, 22725],
   molenbastion: [42442, 22704],
