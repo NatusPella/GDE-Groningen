@@ -77,7 +77,7 @@ Rule for any handover or drop message: it says what happened, who has the game n
 
 ## Waiting
 
-- **Lobby / wachtkamer** (`lobby.js`, `lobbyui.js`, the `.gm` surface): steps "Iemand uitnodigen" (a code to copy; "Kopieer" is primary until the start gate is open), "Aansluiten" (type the code; a figure to choose when you are third or later; the first guest is always Tessa because she belongs to the story),
+- **Lobby / wachtkamer** (`lobby.js`, `lobbyui.js`, the `.gm` surface): steps "Iemand uitnodigen" (a code to copy; "Kopieer" is primary until the start gate is open), "Aansluiten" (type the code; a figure to choose when you are third or later; every player picks their own local lead (#455); there is no role per seat),
   "Je speelt samen" (the list, "Spel starten" primary but disabled until two players are connected, "Wacht tot X het spel start", **Spel verlaten** or **Iedereen stoppen**).
 - **Consent first**: "Eerst even toestemming" with the route's text; the primary button is **Akkoord en verbinden**, the other **Annuleren**. Nothing goes out before it. "Maak deze sessie openbaar" and "Openbare sessies" ask separately
   (name, player count and version only; no IP address, no password; constitution 4).

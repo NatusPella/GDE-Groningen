@@ -3,7 +3,7 @@ import { waterPolyAt, waterPolyIn } from './waterlevels.js';
 import { inPassage, clipWaysInBuildings } from './passages.js';
 import { attachMuseumPlan } from './museumplan.js';
 import { attachInteriorPlans } from './interieurplan.js';
-import { SpatialGrid } from './spatialgrid.js';
+import { SpatialGrid, gridItems } from './spatialgrid.js';
 import { deriveBuildings, liftNestedRoofs, isRingRoad } from './derive.js';
 import { deckTerrainAt, isDeckRoad, roadTerrainAt, deckTerrainOnSeg, roadTerrainOnSeg } from './deckterrain.js';
 import { clearTreesFromRoads } from './treeclear.js';
@@ -41,7 +41,8 @@ export function markDryRoad(map, r) {
 }
 function markDryCrossings(map) {
   let n = 0;
-  for (const r of map.roads) if (markDryRoad(map, r)) n++;
+  // via het wegraster (#314 C2b), niet via de hele wegenarray: dezelfde wegen, andere bron.
+  for (const r of gridItems(map.roadGrid)) if (markDryRoad(map, r)) n++;
   map.dryCrossings = n;
 }
 

@@ -116,7 +116,7 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
 
 **Wel:** lopen, ook los van de groep (buiten 150 m krijg je een eigen interessegebied;
 B haalt je bij de groep), winkelen, eten, bijrijden (E), stuur doorgeven (Y), een vrij
-voertuig besturen (niet bus, trein, heli of vliegtuig), hengelen, boeren, wapen uit eigen
+voertuig besturen (niet bus, trein, politie of ambulance; een vrij vliegtuig of helikopter wel sinds #525), hengelen, boeren, wapen uit eigen
 save, taxi/bezorgen/krant samen, vracht als bijrijder (E helpt laden en lossen), wedstrijd
 of opdracht aanvragen met E, passief/PvP, roepen.
 

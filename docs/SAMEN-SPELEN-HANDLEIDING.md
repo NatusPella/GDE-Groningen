@@ -1,5 +1,7 @@
 # Samen spelen: handleiding voor 4 spelers
 
+> Canonieke regels: [.specs-fire/standards/multiplayer.md](../.specs-fire/standards/multiplayer.md). Dit document beschrijft de kant van de spelers; bij tegenspraak wint de spec.
+
 Voor wie met maximaal vier mensen op vier verschillende computers wil spelen (Windows of macOS, thuis of op kantoor, niet op hetzelfde netwerk).
 Je hoeft niets technisch te kunnen. Lukt iets niet, ga dan naar [Als het niet lukt](#als-het-niet-lukt).
 

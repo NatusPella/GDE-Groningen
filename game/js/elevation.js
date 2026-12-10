@@ -11,7 +11,7 @@
 // Pure data, built once per map (map.elev); the roads of streamed tiles join it, and leave it with their tile
 // (extendElevation, shrinkElevation: #300).
 import { closestPointOnSegment } from './util.js';
-import { SpatialGrid } from './spatialgrid.js';
+import { SpatialGrid, gridItems } from './spatialgrid.js';
 import { buildPerrons, perronHitAt, perronWallSide, wallBox } from './perrons.js';
 
 export const DECK_T = 1.0;           // viaduct deck thickness below the road surface

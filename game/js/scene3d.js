@@ -1065,7 +1065,7 @@ export function init3D(map) {
 
   postfx = createPostFX(renderer, scene, cam);
   initNightLights(scene);
-  for (const b of map.buildings) if (b.landmark) landmarkBuildings.push(b);
+  for (const b of gridItems(map.buildingGrid)) if (b.landmark) landmarkBuildings.push(b);
   farLod = createFarLOD(scene, map, {
     flatGeometry: (poly) => poly._geoFlat || (poly._geoFlat = buildPolyGeometry(poly.pts)),
     colors: { roads: ROAD_COLORS3D, sidewalk: SIDEWALK_COLOR, green: GREEN_COLOR, greenOf: grassFarColor, greenRank: grassFarRank },
@@ -3814,7 +3814,8 @@ const warmupBuilt = [];
 let warmupId = -1e6;
 function queueWarmup(world) {
   const map = world.map;
-  const road = map.roads.find((r) => r.cat === 'normal' && !r.z && r.pts.length >= 2) || map.roads[0];
+  const roads = gridItems(map.roadGrid);
+  const road = roads.find((r) => r.cat === 'normal' && !r.z && r.pts.length >= 2) || roads[0];
   const veh = (o = {}) => () => {
     const v = spawnVehicleOnRoad(map, road, !!o.police, Math.random, !!o.bike, !!o.bus, null, !!o.scooter);
     v.id = warmupId--;
@@ -3825,7 +3826,7 @@ function queueWarmup(world) {
   // every traffic model once, so their cached geometry exists before they spawn
   const models = TRAFFIC_MODELS().map((model) => veh({ model, bus: model.name === 'bus', scooter: model.name === 'scooter', bike: model.name !== 'bus' && model.name !== 'scooter' && model.len < 2.5 }));
   const boat = (police) => () => {
-    const poly = map.water && map.water.find((w) => w.bounds && w.bounds[2] - w.bounds[0] > 40);
+    const poly = gridItems(map.waterGrid).find((w) => w.bounds && w.bounds[2] - w.bounds[0] > 40);
     const v = poly && (police ? spawnPoliceBoatOnWater(map, poly) : spawnBoatOnWater(map, poly));
     if (!v) return null;
     v.id = warmupId--;
