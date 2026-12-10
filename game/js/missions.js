@@ -79,7 +79,7 @@ import { buildZijDefs } from './missionsdata_zij.js';
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
 import { markChaser, roleOfModelName } from './chaserlook.js';
-import { pursuerCruise, pursuerFarStep, pursuerGiveUpAfter } from './pursuerpace.js';
+import { pursuerCruise, pursuerFarStep, pursuerGiveUpAfter, rivalCruise } from './pursuerpace.js';
 import { pursueGap } from './vehicle/pursuit.js';
 import { startConvoy, spawnLimo, updateConvoy, convoyStatus, disposeConvoy } from './convoy.js';
 import { enterChoice, updateChoice, closeChoice } from './stagechoice.js';
@@ -3211,7 +3211,7 @@ registreerWedstrijd('dijkrace', {
 // --- M14 (new story): a race to a spot against a rival on the road network. Whoever is first at `finish` wins; the
 // rival drives like the fleeing vehicle of a chase (it has no route data, it follows the roads). Without a rival
 // (no road to put it on) it is a drive to the finish.
-function updateChaseRace(world, def, st, S) {
+function updateChaseRace(world, def, st, S, dt = 0) {
   const p = hoofdspeler(world);
   const fin = S.finish;
   if (!fin) { nextStage(world, def); return; }
@@ -3236,6 +3236,13 @@ function updateChaseRace(world, def, st, S) {
   }
   const t = S.target && world.vehicles.includes(S.target) && !S.target.wrecked ? S.target : null;
   if (t) {
+    // F3v (#1460): het elastiek (pursuerpace.js rivalShare): voor jou rijdt hij trager, achter jou iets harder; wie niets doet krijgt
+    // zijn volle cruise. Op aiOpts.cruise, dus in de verkeers-AI en op papier (offstagerun.js). Voor: de voorste meespeler (#452).
+    if (t.aiOpts) {
+      if (S.rivalBase == null) S.rivalBase = t.aiOpts.cruise || 15;
+      const lead = afstandMeespeler(world, fin.x, fin.y) - dist(t.x, t.y, fin.x, fin.y);
+      t.aiOpts.cruise = rivalCruise(S, { base: S.rivalBase, speed: (p.inVehicle || p).speed, lead, dt, mode: getSettings().difficulty });
+    }
     S.rivalBest = Math.min(S.rivalBest ?? Infinity, dist(t.x, t.y, fin.x, fin.y));
     if (S.rivalBest < (st.rivalRadius || 40)) { fail(world, def, st.lost || 'de ander was eerder bij de finish'); return; }
   }
@@ -3671,7 +3678,7 @@ function updateStages(dt, world, def) {
     }
     case 'chase': {
       const t = S.target;
-      if (st.race) { updateChaseRace(world, def, st, S); break; }
+      if (st.race) { updateChaseRace(world, def, st, S, dt); break; }
       if (S.swarm) { if (S.swarm === 'done') stopChaseVehicle(world, def, st); break; }
       if (!t) {
         // #591: the road under the start was not streamed in yet. Give the streaming a few seconds
