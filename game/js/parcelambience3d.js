@@ -56,7 +56,7 @@ function instanced(geo, mat, cap, shadow = false) {
   return m;
 }
 
-// env: { scene, getIndex(): { parcels } | null, isOwned(id), groundAt(x, y), blocked(x, y, margin), busy(): bool, addAnimals(list), removeAnimals(list), makeAnimal(kind, variant, x, y, rect, rng), reduced }
+// env: { scene, warm(obj)?, getIndex(): { parcels } | null, isOwned(id), groundAt(x, y), blocked(x, y, margin), busy(): bool, addAnimals(list), removeAnimals(list), makeAnimal(kind, variant, x, y, rect, rng), reduced }
 export function createAmbience(env) {
   const S = {
     designs: new Map(),    // id -> { d, at } | { pending: true, retry }
@@ -90,12 +90,15 @@ export function createAmbience(env) {
   const troughs = instanced(troughGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), TROUGH_CAP, true);
   group.add(quads, bales, shrubs, troughs);
   for (const m of [quads, bales, shrubs, troughs]) applyInteriorCut(m.material, { street: true }); // F3s: geen maaistroken, balen of struiken door de vloer van een binnenset
+  // F4g (#1460): deze laag ontstaat na de opwarm bij de start (de eerste frame van het spel): de programma's gaan meteen naar de opwarm (env.warm),
+  // anders linkten ze bij het eerste weiland in beeld. Hetzelfde voor elke plantmesh die later bijkomt.
+  if (env.warm) env.warm(group);
   const plantMat = plantMateriaal();
   const plantMeshes = new Map();
   const plantMesh = (crop, stadium) => {
     const k = crop + ':' + stadium;
     let m = plantMeshes.get(k);
-    if (!m) { m = instanced(plantGeometrie(crop, GEWASSEN[crop], stadium), plantMat, 900); group.add(m); plantMeshes.set(k, m); }
+    if (!m) { m = instanced(plantGeometrie(crop, GEWASSEN[crop], stadium), plantMat, 900); group.add(m); plantMeshes.set(k, m); if (env.warm) env.warm(m); }
     return m;
   };
   const BALE_COLORS = [0xe8e8e2, 0x2a2a2a, 0x9fb58a, 0xc9b26a, 0xc9b26a];

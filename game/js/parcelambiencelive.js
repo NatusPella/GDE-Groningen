@@ -2,7 +2,7 @@
 // wereldklok en kalender, de tegels (edgeBlocked: weg, water, spoor, huis) en het vee van de plattelandsgenerator. Eén keer per beeld vanuit main.js.
 // Samen spelen: geen bericht, geen opslag; host en gast rekenen hetzelfde uit perceel-id en speltijd. Een perceel dat een medespeler claimde heeft ook
 // geen decor (claimOfKey), zodat de eigenaar en de anderen hetzelfde zien.
-import { getScene, disposeObject } from './scene3d.js';
+import { getScene, disposeObject, warmProgramsOf } from './scene3d.js';
 import { hoofdspeler } from './players.js';
 import { getBezit, getIndexNow, claimOfKey } from './bezitlive.js';
 import { loadBezitIndex } from './parcelindex.js';
@@ -25,7 +25,7 @@ function make(world) {
   if (!scene) return null;
   const groundAt = (x, y) => (world.map && world.map.groundHeightAt ? world.map.groundHeightAt(x, y, 0) || 0 : 0);
   return createAmbience({
-    scene, disposeObject, groundAt, reduced: reducedMotion,
+    scene, disposeObject, groundAt, reduced: reducedMotion, warm: warmProgramsOf,
     getIndex: () => getIndexNow() || own,
     isOwned: (id) => perceelBezet(getBezit(), id, claimOfKey),
     // ook waar een akker van de boerderij ligt (map.reservedAt, boerderijwereld.js): anders groeit het decorgraan door de rijen van een grote akker (#1476)

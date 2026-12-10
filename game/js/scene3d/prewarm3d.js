@@ -136,12 +136,28 @@ function queuePrewarm(o, variant) {
     if (o.castShadow && host.sun.castShadow && (!o.customDepthMaterial || o.userData.pool) && (o.isMesh || o.isLine || o.isPoints)) {
       const dm = o.userData.pool ? o.customDepthMaterial : shadowDepthStandIn(m);
       const dkey = 'D' + dm.id + '|' + kind + (o.receiveShadow ? 'r' : '');
-      if (done.has(dkey)) continue;
-      done.add(dkey);
-      prewarmQueue.push({ proxy: makePrewarmProxy(o, dm), variant });
-      prewarmFound++;
+      // F4g (#1460): de schaduwdiepte in BEIDE lichtstanden: de huidige stand compileert niemand anders vooraf (renderer.compile en het
+      // laadscherm kennen de schaduwpas niet), dus een nieuw soort schaduwwerper (geparkeerde auto's op het platteland) linkte bij zijn eerste schaduw
+      for (const v of [variant, !variant]) {
+        if (prewarmed[v].has(dkey)) continue;
+        prewarmed[v].add(dkey);
+        prewarmQueue.push({ proxy: depthProxy(makePrewarmProxy(o, dm)), variant: v });
+        prewarmFound++;
+      }
     }
   }
+}
+
+// F4g (#1460): de schaduwpas tekent zonder scène (three: renderBufferDirect(shadowCamera, null, ...)), dus zonder mist, en de mist staat in de
+// programmasleutel (getParameters: fog = !!scene.fog). Een diepte-stand-in die met de mist van de scène gecompileerd en getekend werd, gaf een
+// programma dat de echte schaduwpas nooit gebruikt (de rondrit: elk nieuw soort schaduwwerper linkte toch bij zijn eerste schaduw, met '-fog'
+// als enige verschil). Diepte-stand-ins gaan daarom in een eigen batch, gecompileerd en getekend met de mist even uit.
+function depthProxy(p) { p.userData.depth = true; return p; }
+function withoutFog(on, fn) {
+  if (!on || !host.scene) return fn();
+  const fog = host.scene.fog;
+  host.scene.fog = null;
+  try { return fn(); } finally { host.scene.fog = fog; }
 }
 
 // The shadow pass draws casters with three's shared depth material, whose
@@ -182,9 +198,10 @@ function prewarmCamera() {
 
 function startPrewarmBatch() {
   const variant = prewarmQueue[0].variant;
+  const depth = !!prewarmQueue[0].proxy.userData.depth;
   const items = [];
   for (let i = 0; i < prewarmQueue.length && items.length < prewarmBatchSize();) {
-    if (prewarmQueue[i].variant !== variant) { i++; continue; }
+    if (prewarmQueue[i].variant !== variant || !!prewarmQueue[i].proxy.userData.depth !== depth) { i++; continue; }
     const { proxy } = prewarmQueue.splice(i, 1)[0];
     if (!prewarmProxyDead(proxy)) items.push(proxy);
   }
@@ -196,7 +213,7 @@ function startPrewarmBatch() {
   const prevTarget = host.renderer.getRenderTarget();
   host.renderer.setRenderTarget(host.postfx.sceneTarget);
   try {
-    withLightRig(variant, () => host.renderer.compile(prewarmRoot, camera, host.scene));
+    withLightRig(variant, () => withoutFog(depth, () => host.renderer.compile(prewarmRoot, camera, host.scene)));
   } finally {
     host.renderer.setRenderTarget(prevTarget);
   }
@@ -205,7 +222,7 @@ function startPrewarmBatch() {
     const props = host.renderer.properties.get(p.material);
     if (props.programs) for (const pr of props.programs.values()) programs.add(pr);
   }
-  prewarmBatch = { variant, catalog: items.some((p) => p.userData.catalog), programs, since: performance.now(), nextCheck: performance.now() + 2 * PREWARM_POLL_MS };
+  prewarmBatch = { variant, depth, catalog: items.some((p) => p.userData.catalog), programs, since: performance.now(), nextCheck: performance.now() + 2 * PREWARM_POLL_MS };
 }
 
 function drawPrewarmBatch() {
@@ -219,7 +236,7 @@ function drawPrewarmBatch() {
   host.renderer.setRenderTarget(target);
   if (target) { target.scissor.set(0, 0, 1, 1); target.scissorTest = true; } else { host.renderer.setScissor(0, 0, 1, 1); host.renderer.setScissorTest(true); }
   try {
-    withLightRig(prewarmBatch.variant, () => host.renderer.render(host.scene, camera));
+    withLightRig(prewarmBatch.variant, () => withoutFog(prewarmBatch.depth, () => host.renderer.render(host.scene, camera)));
   } finally {
     if (target) { target.scissorTest = false; target.scissor.set(0, 0, target.width, target.height); } else host.renderer.setScissorTest(false);
     host.renderer.setRenderTarget(prevTarget);
@@ -243,6 +260,7 @@ function queueCatalog(variant) {
     done.add(key);
     proxy.layers.set(PREWARM_LAYER);
     proxy.userData.catalog = true;
+    proxy.userData.depth = true; // de vaste lijst is schaduwdiepte: zonder mist, zoals de schaduwpas (withoutFog)
     prewarmQueue.push({ proxy, variant });
   }
 }

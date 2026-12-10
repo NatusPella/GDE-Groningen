@@ -146,7 +146,36 @@ export function addProp(p) {
   grid.insertPoint(p, p.x, p.y);
   p.cell = [p.x, p.y, p.x, p.y]; // where it went in, so removeProp finds it even if x/y moved
   propCount++;
+  if (p.makeMesh) { const k = bodyWarmKey(p); if (!bodyWarmKinds.has(k)) { bodyWarmKinds.add(k); bodyWarmQueue.push(p); } }
   return true;
+}
+
+// F4g (#1460): een omvergereden prop wordt een losse kopie (makeMesh, spawnBody): een gewone Mesh met schaduw, terwijl de prop zelf in een
+// samengevoegde of instanced laag stond. Die variant had vaak nog geen programma, en de eerste keer dat je een soort prop omreed (in de
+// rondrit: 's nachts, MeshStandardMaterial met flatShading) linkte de shader in beeld. Per soort prop gaat daarom één kopie naar de opwarm van
+// scene3d.js (setBodyWarmer: beide lichtstanden, gedoseerd), zodra de eerste prop van die soort in het raster komt: lang voordat je ertegen rijdt.
+let bodyWarmer = null, bodyWarmT = 0;
+const bodyWarmKinds = new Set();
+const bodyWarmQueue = [];
+const BODY_WARM_EVERY_S = 0.2;
+const bodyWarmKey = (p) => `${p.kind}|${p.material || ''}|${p.topple ? 't' : ''}`;
+export function setBodyWarmer(fn) { bodyWarmer = fn; }
+export const bodyWarmStats = () => ({ kinds: bodyWarmKinds.size, queued: bodyWarmQueue.length });
+// de kopie zoals spawnBody hem bouwt (schaduw aan, in een groep), maar niet in de scène: de opwarm tekent alleen een stand-in
+export function buildBodyWarm(p) {
+  let mesh = null;
+  try { mesh = p.makeMesh(p); } catch (e) { mesh = null; }
+  if (!mesh) return null;
+  mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const g = new THREE.Group();
+  g.add(mesh);
+  return g;
+}
+function stepBodyWarm(dt) {
+  if (!bodyWarmer || !bodyWarmQueue.length || (bodyWarmT -= dt) > 0) return;
+  bodyWarmT = BODY_WARM_EVERY_S;
+  const g = buildBodyWarm(bodyWarmQueue.shift());
+  if (g) { try { bodyWarmer(g); } catch (e) { console.warn('omvalkopie voorwarmen', e); } }
 }
 
 export function removeProp(p) {
@@ -904,6 +933,7 @@ export function updateBreakables(dt, w, sc) {
     for (const fn of streamers) fn(w, x, y);
     probe.mark('br-stream');
   }
+  stepBodyWarm(dt);
   if (w.paused || !root) return;
   respawnTimer -= dt;
   if (respawnTimer <= 0) { respawnTimer = 1; probe.mark('br-respawn-start'); respawnCheck(); probe.mark('br-respawn'); }

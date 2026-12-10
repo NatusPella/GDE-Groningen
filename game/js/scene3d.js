@@ -89,7 +89,7 @@ import { requestShore, updateShore } from './quaywalls.js';
 import { getWaterIndex, waterIndexAt, waterClearance } from './waterindex.js';
 import { makeSwimCam, stepSwimCam, swimPitchFloor, swimCamMinY, swimLookDrop, swimMeshPose } from './swimcam.js'; // volgcam van een zwemmer (zwemcamera 29-11)
 import { setTreeMeshBuilder } from './treeprops.js';
-import { propsNearInto, buildBreakablesWarmup } from './breakables.js';
+import { propsNearInto, buildBreakablesWarmup, setBodyWarmer } from './breakables.js';
 import { buildTerrainMesh3D, terrainArrays, terrainGroup, createTerrainMaterial, applyWetGround, WET_UNIFORMS } from './terrain3d.js';
 import { ReliefPatches } from './terrainrelief3d.js';
 import { liftRoadGroup, buildingLift } from './terrainlift.js';
@@ -168,12 +168,12 @@ import { buildCloudLayer, updateCloudLayer } from './cloud3d.js';
 import { initNightLights, setNightLightQuality, updateNightLights, isLightRigOn, nightPoolSize } from './nightlights3d.js';
 import { createFarLOD, lodShared } from './farlod.js';
 import { SECTION, TILE_M, tileOrigin } from './gdt.js';
-import { initRailway3D, updateRailway3D, prewarmRailAt } from './railway3d.js';
+import { initRailway3D, updateRailway3D, prewarmRailAt, buildTrainWarmup } from './railway3d.js';
 import { updateStationCrowd3D } from './stationlife3d.js';
 import { updateEvenementen3D } from './evenementen3d.js';
 import { updateWerf3D } from './werf3d.js';
 import { today as calendarTodayEv } from './calendarday.js';
-import { railZ } from './railway.js';
+import { railZ, TRAIN_TYPES } from './railway.js';
 import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
@@ -1060,11 +1060,15 @@ export function init3D(map) {
   drawHub.onPool = (p) => {
     if (perfOff('bouwklaar')) return;
     precompileNow(p);
+    const both = !perfOff('beidelicht');
+    if (both) scanForPrewarm(p, !isLightRigOn()); // F4g (#1460): ook de andere lichtstand (de nachtrig gaat ook overdag aan: tien pools linkten tegelijk)
     if (p.customDepthMaterial) {
       const d = new THREE.Mesh(p.geometry, p.customDepthMaterial);
       d.isBatchedMesh = true;
       d._matricesTexture = p._matricesTexture;
-      precompileNow(d);
+      // F4g: de schaduwpas tekent zonder scène en dus zonder mist (de mist staat in de programmasleutel); in beide lichtstanden
+      const f = scene.fog; if (both) scene.fog = null;
+      try { precompileNow(d); if (both) withLightRig(!isLightRigOn(), () => precompileNow(d)); } finally { scene.fog = f; }
     }
   };
 
@@ -1091,6 +1095,8 @@ export function init3D(map) {
 
   postfx = createPostFX(renderer, scene, cam);
   bindPrewarmHost({ scene, renderer, cam, postfx, sun, gpuBusy: () => programsThisFrame > 0 || compileQueue.size > 0, linked: (p) => programLinked(p) });
+  // F4g (#1460): de losse kopie van een omvergereden prop (breakables.js) per soort voorwarmen, in beide lichtstanden; ?perfoff=omvalwarm = het oude gedrag
+  if (!perfOff('omvalwarm')) setBodyWarmer((obj) => { obj.updateMatrixWorld(true); scanForPrewarm(obj, !isLightRigOn(), true); });
   bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir });
   zetVrachtStencilProbe(() => postfx.hasStencil);
   initNightLights(scene);
@@ -4016,7 +4022,9 @@ export function readyCounts(world, opts = null) {
     buildingsNear: () => streamStat.bNear, roadsNear: () => streamStat.rNear,
   });
 }
-function precompile(obj) { compileDosed(obj); }
+// F4g (#1460): ook de andere lichtstand, via de opwarm (gedoseerd): de nachtrig gaat ook overdag aan (zwaailichten, een set die hem leent), en een
+// nieuw gebouw of een voorbereide set linkte dan bij zijn eerste beeld (de rondrit: de kamer van M18.intro, een gebouw in de stad). ?perfoff=beidelicht
+function precompile(obj) { compileDosed(obj); if (!perfOff('beidelicht')) scanForPrewarm(obj, !isLightRigOn()); }
 function precompileNow(obj) {
   const prev = renderer.getRenderTarget();
   renderer.setRenderTarget(postfx.sceneTarget);
@@ -4137,6 +4145,7 @@ function queueWarmup(world) {
     buildVehicleImpactSparkMesh3D, buildVehicleFireMesh3D, buildVehicleExplosionMesh3D, buildSplashMesh3D, buildKissHeartMesh,
     buildPoliceHeliMesh3D, buildMissionMarker3D, buildWaypointDotMesh3D, buildBalloonWarmup,
     buildWakeWarmup, buildBreakablesWarmup, // F4c: boeggolf en vonken linkten anders pas bij hun eerste beeld (in een cutscene)
+    ...Object.keys(TRAIN_TYPES).map((k) => () => buildTrainWarmup(k)), // F4g: de wagens met hun LOD-niveaus
   ];
 }
 
