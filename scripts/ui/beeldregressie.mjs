@@ -1,24 +1,32 @@
 // Beeldregressie per scherm in drie formaten (#994): goedkoop, zonder afhankelijkheden.
 //   node scripts/ui/beeldregressie.mjs --lijst                      de schermen en formaten
 //   node scripts/ui/beeldregressie.mjs --run [--groep=<id>] [--sizes=...] [--modi=vol,rustig]   maakt de beelden (een Electron per formaat en stand, via ui_shots.mjs)
-//   node scripts/ui/beeldregressie.mjs --vergelijk [--uit=<map>]     vergelijkt een uitvoermap met docs/beeldreferentie/ (geen Electron)
+//   node scripts/ui/beeldregressie.mjs --vergelijk [--uit=<map>]     vergelijkt een uitvoermap met de referenties (geen Electron)
 //   node scripts/ui/beeldregressie.mjs --ververs [--only=a,b]        zet de beelden uit de uitvoermap als nieuwe referentie
 // Opties: --uit=<map> (standaard .beeldregressie/uit), --tolerantie=<0..255 per kanaal, standaard 8>,
 //   --drempel=<aandeel afwijkende pixels, standaard 0.005>, --streng (een ontbrekende referentie telt als fout).
-// Referenties staan als docs/beeldreferentie/<formaat>-<scherm>.png (vol) en <formaat>-<scherm>--rustig.png (Rustig drukwerk)
-// en worden alleen met --ververs aangemaakt of bijgewerkt. Formaten: 1280x800, 1920x1080 en 3840x2160 (4K); andere maten met --sizes.
+// Referenties staan als <formaat>-<scherm>.png (vol) en <formaat>-<scherm>--rustig.png (Rustig drukwerk) BUITEN git, net als de
+// camerapunten (scripts/kwaliteit/beeldregressie.mjs): --ref=<map>, anders GDE_BEELDREF_SCHERMEN, anders ~/gde-beeldreferentie/schermen/
+// (60 PNG's, waarvan 20 in 4K: te groot voor een publieke repo). Welke referentie goedgekeurd is, staat WEL in git:
+// scripts/ui/beeldreferenties.json (sha256 per bestand, F4f #1460). Een referentie met een andere hash is een fout ('niet de
+// goedgekeurde referentie'), zodat niemand tegen een verouderde map vergelijkt. Alleen --ververs maakt of wijzigt referenties. Formaten: 1280x800, 1920x1080 en 3840x2160 (4K); andere maten met --sizes.
 // Draait in de releasegate (stage visual), niet bij elke agent; een Electron-run gaat via het slot:
 //   node desktop/build/slots/slot.mjs run ds -- node scripts/ui/beeldregressie.mjs --run
 // Zie docs/RELEASEGATE.md ("Beeldregressie") en docs/TESTEN.md.
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePng, encodePng, vergelijk } from '../lib/pngdiff.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..', '..');
-export const REFERENTIEMAP = path.join(ROOT, 'docs', 'beeldreferentie');
+export const REFERENTIEMAP = path.resolve(process.env.GDE_BEELDREF_SCHERMEN || path.join(os.homedir(), 'gde-beeldreferentie', 'schermen'));
+export const MANIFEST_BESTAND = path.join(HERE, 'beeldreferenties.json');
+export const laadManifest = (f = MANIFEST_BESTAND) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 export const FORMATEN = ['1280x800', '1920x1080', '3840x2160'];
 // De twee standen: vol (misdruk, schuinte, raster) en Rustig drukwerk (html.rustig-drukwerk; zelfde woorden, geen stempelbeweging).
 export const MODI = ['vol', 'rustig'];
@@ -44,16 +52,21 @@ export function ontleed(f) {
   return m ? { formaat: m[1], scherm: m[2], modus: m[3] ? 'rustig' : 'vol' } : null;
 }
 
-/** Vergelijkt alle bestanden <formaat>-<scherm>.png in `uit` met `ref`. Geeft { rijen, afwijkend, ontbreekt, nieuw }. */
-export function vergelijkMappen(uit, ref, { tolerantie = 8, drempel = 0.005, diffMap = null, alleen = null } = {}) {
+/** Vergelijkt alle bestanden <formaat>-<scherm>.png in `uit` met `ref`. Geeft { rijen, afwijkend, ontbreekt, nieuw, fouten }.
+ * manifest (beeldreferenties.json): een referentie met een andere sha256 dan de goedgekeurde is een fout; ontbreekt een goedgekeurde
+ * referentie op deze machine, dan zegt de rij dat (staat geen-referentie, met reden). */
+export function vergelijkMappen(uit, ref, { tolerantie = 8, drempel = 0.005, diffMap = null, alleen = null, manifest = null } = {}) {
   const rijen = [];
   const namen = fs.existsSync(uit) ? fs.readdirSync(uit).filter((f) => ontleed(f)) : [];
   for (const f of namen.sort()) {
     const scherm = ontleed(f).scherm;
     if (alleen && !alleen.includes(scherm)) continue;
     const refPad = path.join(ref, f);
-    if (!fs.existsSync(refPad)) { rijen.push({ bestand: f, staat: 'geen-referentie' }); continue; }
-    const r = vergelijk(decodePng(fs.readFileSync(refPad)), decodePng(fs.readFileSync(path.join(uit, f))), { tolerantie, maakDiff: !!diffMap });
+    const goed = manifest && manifest.bestanden && manifest.bestanden[f];
+    if (!fs.existsSync(refPad)) { rijen.push({ bestand: f, staat: 'geen-referentie', ...(goed ? { reden: `de goedgekeurde referentie (${goed.datum}, sha256 ${goed.sha256.slice(0, 10)}) ontbreekt op deze machine` } : {}) }); continue; }
+    const refBuf = fs.readFileSync(refPad);
+    if (goed && goed.sha256 !== sha256(refBuf)) { rijen.push({ bestand: f, staat: 'fout', reden: `de referentie is niet de goedgekeurde (sha256 wijkt af van beeldreferenties.json, ${goed.datum})` }); continue; }
+    const r = vergelijk(decodePng(refBuf), decodePng(fs.readFileSync(path.join(uit, f))), { tolerantie, maakDiff: !!diffMap });
     const slecht = r.aandeel > drempel;
     if (slecht && r.diff && diffMap) { fs.mkdirSync(diffMap, { recursive: true }); fs.writeFileSync(path.join(diffMap, f), encodePng(r.diff)); }
     rijen.push({ bestand: f, staat: slecht ? 'afwijking' : 'gelijk', aandeel: r.aandeel, gelijkMaat: r.gelijkMaat });
@@ -64,18 +77,27 @@ export function vergelijkMappen(uit, ref, { tolerantie = 8, drempel = 0.005, dif
     rijen,
     afwijkend: rijen.filter((r) => r.staat === 'afwijking').length,
     nieuw: rijen.filter((r) => r.staat === 'geen-referentie').length,
+    fouten: rijen.filter((r) => r.staat === 'fout').length,
     ontbreekt,
   };
 }
 
-/** Zet de beelden uit `uit` als referentie (alleen de gevraagde schermen, of alles). Geeft de lijst met bestanden terug. */
-export function ververs(uit, ref, alleen = null) {
+/** Zet de beelden uit `uit` als referentie (alleen de gevraagde schermen, of alles). Geeft de lijst met bestanden terug.
+ * manifestBestand: werk daar de goedgekeurde sha256 per bestand bij (de releasegate gebruikt scripts/ui/beeldreferenties.json). */
+export function ververs(uit, ref, alleen = null, { manifestBestand = null, datum = new Date().toISOString().slice(0, 10), commit = '?' } = {}) {
   fs.mkdirSync(ref, { recursive: true });
   const gezet = [];
   for (const f of fs.readdirSync(uit).filter((x) => ontleed(x))) {
     const scherm = ontleed(f).scherm;
     if (alleen && !alleen.includes(scherm)) continue;
     fs.copyFileSync(path.join(uit, f), path.join(ref, f)); gezet.push(f);
+  }
+  if (manifestBestand && gezet.length) {
+    const man = laadManifest(manifestBestand) || { schema: 1, beschrijving: 'Goedgekeurde referentiebeelden van de beeldregressie per scherm (scripts/ui/beeldregressie.mjs): sha256 per bestand. De beelden zelf staan buiten git (~/gde-beeldreferentie/schermen/); --ververs werkt dit bestand bij.', bestanden: {} };
+    man.bestanden = man.bestanden || {};
+    for (const f of gezet) man.bestanden[f] = { sha256: sha256(fs.readFileSync(path.join(ref, f))), datum, commit };
+    man.bestanden = Object.fromEntries(Object.entries(man.bestanden).sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(manifestBestand, JSON.stringify(man, null, 1) + '\n');
   }
   return gezet;
 }
@@ -102,6 +124,7 @@ function main() {
   const drempel = Number(arg('drempel', 0.005));
   const alleen = arg('only', '') ? arg('only', '').split(',') : null;
   const sizes = arg('sizes', FORMATEN.join(',')).split(',');
+  const refMap = path.resolve(arg('ref', REFERENTIEMAP));
   if (vlag('lijst')) {
     for (const g of GROEPEN) console.log(`${g.id}${g.eerste ? ' (eerste set)' : ''}: ${g.schermen.join(', ')}`);
     console.log('formaten:', sizes.join(', '));
@@ -125,16 +148,17 @@ function main() {
     }
   }
   if (vlag('ververs')) {
-    const gezet = ververs(uit, REFERENTIEMAP, alleen);
-    console.log(`${gezet.length} referenties bijgewerkt in ${path.relative(ROOT, REFERENTIEMAP)}`);
-    return 0;
+    const c = spawnSync('git', ['rev-parse', '--short=10', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+    const gezet = ververs(uit, refMap, alleen, { manifestBestand: MANIFEST_BESTAND, commit: c.status === 0 ? c.stdout.trim() : '?' });
+    console.log(`${gezet.length} referenties bijgewerkt in ${refMap}; hashes in ${path.relative(ROOT, MANIFEST_BESTAND)} (commit dit bestand)`);
+    return gezet.length ? 0 : 1;
   }
   if (vlag('vergelijk') || vlag('run')) {
-    const res = vergelijkMappen(uit, REFERENTIEMAP, { tolerantie, drempel, diffMap: uit + '-diff', alleen });
-    for (const r of res.rijen) console.log(`${r.staat === 'gelijk' ? 'ok      ' : r.staat === 'afwijking' ? 'AFWIJKT ' : 'nieuw    '} ${r.bestand}${r.aandeel !== undefined ? ` (${(r.aandeel * 100).toFixed(2)}% van de pixels${r.gelijkMaat === false ? ', ander formaat' : ''})` : ' (geen referentie; maak er een met --ververs)'}`);
+    const res = vergelijkMappen(uit, refMap, { tolerantie, drempel, diffMap: uit + '-diff', alleen, manifest: laadManifest() });
+    for (const r of res.rijen) console.log(`${r.staat === 'gelijk' ? 'ok      ' : r.staat === 'afwijking' ? 'AFWIJKT ' : r.staat === 'fout' ? 'FOUT    ' : 'nieuw    '} ${r.bestand}${r.aandeel !== undefined ? ` (${(r.aandeel * 100).toFixed(2)}% van de pixels${r.gelijkMaat === false ? ', ander formaat' : ''})` : ` (${r.reden || 'geen referentie; maak er een met --ververs'})`}`);
     for (const f of res.ontbreekt) console.log('ONTBREEKT ' + f + ' (referentie zonder nieuw beeld)');
-    console.log(`${res.rijen.length} beelden, ${res.afwijkend} afwijkend, ${res.nieuw} zonder referentie, ${res.ontbreekt.length} ontbrekend`);
-    return res.afwijkend || res.ontbreekt.length || (vlag('streng') && res.nieuw) ? 1 : 0;
+    console.log(`${res.rijen.length} beelden, ${res.afwijkend} afwijkend, ${res.fouten} fout, ${res.nieuw} zonder referentie, ${res.ontbreekt.length} ontbrekend (referenties: ${refMap})`);
+    return res.afwijkend || res.fouten || res.ontbreekt.length || (vlag('streng') && res.nieuw) ? 1 : 0;
   }
   console.log('Gebruik: --lijst | --run | --vergelijk | --ververs (zie de kop van dit bestand)');
   return 0;

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { decodePng, encodePng, vergelijk } from './lib/pngdiff.mjs';
-import { GROEPEN, SCHERMEN, FORMATEN, MODI, ROOT, bestandsnaam, ontleed, zetRustigNaast, vergelijkMappen, ververs } from './ui/beeldregressie.mjs';
+import os from 'node:os';
+import { GROEPEN, SCHERMEN, FORMATEN, MODI, ROOT, REFERENTIEMAP, MANIFEST_BESTAND, laadManifest, sha256, bestandsnaam, ontleed, zetRustigNaast, vergelijkMappen, ververs } from './ui/beeldregressie.mjs';
 
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const beeld = (w, h, f) => { const data = Buffer.alloc(w * h * 4); for (let i = 0; i < w * h; i++) { const [r, g, b] = f(i % w, Math.floor(i / w)); data[i * 4] = r; data[i * 4 + 1] = g; data[i * 4 + 2] = b; data[i * 4 + 3] = 255; } return { w, h, data }; };
@@ -44,6 +45,32 @@ try {
   ok(vergelijkMappen(uit, ref).ontbreekt.length === 1, 'een referentie zonder nieuw beeld wordt als ontbrekend gemeld');
   ok(vergelijkMappen(uit, ref, { alleen: ['menu-garage'] }).ontbreekt.length === 0, '--only beperkt ook de ontbrekend-controle');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+// referenties buiten git, goedgekeurde hashes in git (F4f, #1460; zoals de camerapunten)
+ok(!REFERENTIEMAP.startsWith(ROOT) || !!process.env.GDE_BEELDREF_SCHERMEN, 'de referenties staan standaard buiten de repo (~/gde-beeldreferentie/schermen)');
+ok(process.env.GDE_BEELDREF_SCHERMEN || REFERENTIEMAP === path.join(os.homedir(), 'gde-beeldreferentie', 'schermen'), 'standaardmap ~/gde-beeldreferentie/schermen');
+{
+  const t3 = path.join(ROOT, '.beeldregressie', 'test-hash-' + process.pid);
+  const u3 = path.join(t3, 'uit'); const r3 = path.join(t3, 'ref'); const m3 = path.join(t3, 'manifest.json');
+  try {
+    schrijf(u3, '1280x800-menu-garage.png', a); schrijf(u3, '1280x800-menu-todo.png', c);
+    ok(ververs(u3, r3, null, { manifestBestand: m3, datum: '2026-12-10', commit: 'abc' }).length === 2, 'verversen met een manifest zet beide beelden');
+    const man = laadManifest(m3);
+    ok(man && man.bestanden['1280x800-menu-garage.png'].sha256 === sha256(fs.readFileSync(path.join(r3, '1280x800-menu-garage.png'))), 'het manifest bewaart de sha256 van de referentie');
+    ok(vergelijkMappen(u3, r3, { manifest: man }).afwijkend === 0 && vergelijkMappen(u3, r3, { manifest: man }).fouten === 0, 'goedgekeurde referenties: gelijk, geen fout');
+    schrijf(r3, '1280x800-menu-todo.png', b); // iemand verving de referentie buiten --ververs
+    const rf = vergelijkMappen(u3, r3, { manifest: man });
+    ok(rf.fouten === 1 && rf.rijen.find((x) => x.staat === 'fout').bestand === '1280x800-menu-todo.png', 'een referentie met een andere hash dan de goedgekeurde is een fout');
+    fs.rmSync(path.join(r3, '1280x800-menu-garage.png'));
+    const rm = vergelijkMappen(u3, r3, { manifest: man });
+    ok(rm.nieuw === 1 && /goedgekeurde referentie/.test(rm.rijen.find((x) => x.staat === 'geen-referentie').reden), 'een goedgekeurde referentie die op deze machine ontbreekt, zegt dat');
+  } finally { fs.rmSync(t3, { recursive: true, force: true }); }
+}
+const echt = laadManifest(MANIFEST_BESTAND);
+if (echt) {
+  ok(Object.keys(echt.bestanden || {}).every((f) => ontleed(f) && /^[0-9a-f]{64}$/.test(echt.bestanden[f].sha256)), 'beeldreferenties.json: elke regel is een beeld van de regressie met een sha256');
+  ok(Object.keys(echt.bestanden).every((f) => SCHERMEN.some((x) => x.naam === ontleed(f).scherm)), 'beeldreferenties.json noemt alleen bekende schermen');
+}
 
 // de lijst
 ok(JSON.stringify(FORMATEN) === JSON.stringify(['1280x800', '1920x1080', '3840x2160']), 'drie formaten: 1280x800, 1920x1080 en 4K (#994)');
