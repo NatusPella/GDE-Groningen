@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
-import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800
+import { cleanDifficulty, difficultyRecordKey, raceSkillFactor } from './difficulty.js'; // #800
 import { toonStartkaart } from './startkaart.js';
 import { recordChallengeResult, getChallengeRecord, recordStat, MEDALS } from './achievements.js';
 import { iconDisc, activityBlock } from './activitykit.js';
@@ -126,7 +126,7 @@ function start(w, sc = null) {
   if (sc) return startBaan(w, sc, near, baan, plas, rondes, snelheid); // samen spelen: een wedstrijd tegen elkaar (#443)
   if (!board) board = createBoard('regatta');
   board.show();
-  const bots = maakBots(baan.tonnen, plas ? PLAS.bots : 3);
+  const bots = maakBots(baan.tonnen, plas ? PLAS.bots : 3, raceSkillFactor());
   meshes = buildMeshes(baan.tonnen, bots);
   // de baan kan een eind van de haven liggen (smal water, #384): de aanloop telt mee in de richttijd en de bots wachten er even mee
   const aanloop = Math.max(0, Math.hypot(baan.tonnen[0].x - hoofdspeler(w).x, baan.tonnen[0].y - hoofdspeler(w).y) - 25) / snelheid;
@@ -167,7 +167,7 @@ function startBaan(w, sc, near, baan, plas, rondes, snelheid) {
     p.boot = boot; p.klaar = false;
     p.reg = createRegatta(baan.tonnen, { rondes, richttijd });
   });
-  const bots = maakBots(baan.tonnen, plas ? PLAS.bots : 3);
+  const bots = maakBots(baan.tonnen, plas ? PLAS.bots : 3, raceSkillFactor());
   meshes = buildMeshes(baan.tonnen, bots);
   const eigen = deeln.find((p) => !p.slot) || deeln[0];
   run = { online: true, deeln, baan, bots, haven: near.m.name, flash: null, flashT: 0, plas, af: 3.5, said: 99, reg: eigen.reg };
