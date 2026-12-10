@@ -195,8 +195,8 @@
     },
     {
       "id": "alle_missies",
-      "titel": "Grunn is van jou",
-      "omschrijving": "Klaar alle acht missies",
+      "titel": "Medaillejager",
+      "omschrijving": "Klaar alle drie de missies met een medaille",
       "verborgen": false,
       "voorstelApiNaam": "ACH_ALLE_MISSIES",
       "steamApiNaam": ""
@@ -204,7 +204,7 @@
     {
       "id": "alle_zilver",
       "titel": "Zilveren Stadjer",
-      "omschrijving": "Minstens zilver op elke missie",
+      "omschrijving": "Minstens zilver op alle drie de missies met een medaille",
       "verborgen": false,
       "voorstelApiNaam": "ACH_ALLE_ZILVER",
       "steamApiNaam": ""
@@ -212,7 +212,7 @@
     {
       "id": "alle_goud",
       "titel": "Gouden Eierbal",
-      "omschrijving": "Goud op alle acht missies",
+      "omschrijving": "Goud op alle drie de missies met een medaille",
       "verborgen": false,
       "voorstelApiNaam": "ACH_ALLE_GOUD",
       "steamApiNaam": ""
@@ -220,7 +220,7 @@
     {
       "id": "alle_uitdagend",
       "titel": "Geen genade",
-      "omschrijving": "Speel alle acht missies uit op het niveau Uitdagend",
+      "omschrijving": "Speel alle drie de missies met een medaille uit op het niveau Uitdagend",
       "verborgen": false,
       "voorstelApiNaam": "ACH_ALLE_UITDAGEND",
       "steamApiNaam": ""
@@ -484,7 +484,7 @@
     {
       "id": "kaart_alle",
       "titel": "De hele kaart verkend",
-      "omschrijving": "Bezoek elke buurt van de provincie, tot in de uiterste hoek",
+      "omschrijving": "Bezoek elk deelgebied van de provincie, tot in de uiterste hoek",
       "verborgen": false,
       "voorstelApiNaam": "ACH_KAART_ALLE",
       "steamApiNaam": ""
@@ -1359,6 +1359,22 @@
       "omschrijving": "Maak een onweersbui mee",
       "verborgen": false,
       "voorstelApiNaam": "ACH_ONWEER",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "personages_half",
+      "titel": "Bekende gezichten",
+      "omschrijving": "Ontmoet 12 mensen uit het verhaal",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_PERSONAGES_HALF",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "personages_20",
+      "titel": "Half Grunn kent je",
+      "omschrijving": "Ontmoet 20 mensen uit het verhaal",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_PERSONAGES_20",
       "steamApiNaam": ""
     },
     {

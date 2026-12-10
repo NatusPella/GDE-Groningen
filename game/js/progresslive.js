@@ -10,6 +10,7 @@ import { getStorySteps } from './story.js';
 import { getAchievementSummary } from './achievements.js';
 import { getOverzicht } from './gebiedenlive.js';
 import { combineProgress, collectedCounts } from './progress.js';
+import { devWarn } from './devwarn.js';
 import { getSaveSet, uniqueCount, EIERBAL_TOTAL } from './achievements.js';
 import { FINDS, SET_VERZAMEL, SET_GEHEIM } from './regioleven.js';
 import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
@@ -48,7 +49,7 @@ function progressCounts() {
       { done: FINDS.filter((f) => vondsten.has(f.id)).length, total: FINDS.length },
       { done: uniqueCount('herkenningspunten'), total: HERKENNINGSPUNTEN.length },
     ]);
-  } catch (e) { /* nog niet geladen */ }
+  } catch (e) { devWarn('progresslive', e); }
   return uit;
 }
 

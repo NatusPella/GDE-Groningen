@@ -324,7 +324,9 @@
     "kadedienst",
     "lijnloon",
     "ridespots",
-    "taxibord"
+    "taxibord",
+    "bootstoot",
+    "veerstatus"
    ],
    "eigenaar": "wereld",
    "gast": "Start bij het startpunt: de host draait de baan met het lichaam van de gast (world.lokaalLichaam); de anderen krijgen Meedoen? J of N.",
@@ -815,6 +817,7 @@
     "dienstvoertuig",
     "onderdelen*",
     "carbid",
+    "carbidrules",
     "tuning*",
     "vehiclelook*",
     "showroomplan",
