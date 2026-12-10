@@ -223,8 +223,19 @@ function plan(s, mode, tgt) {
     // route (2500 m from the Pelsterstraat, or the GPS line, south and round the block) took the bot more than 380 m from the limo and the chase ended
     // 'lost'. The walking graph runs both ways along every street: from the Gelkingestraat 488 m up the street, over the Grote Markt to the Oude
     // Boteringestraat (M26, #354)
+    // But not over a footpath or cycle path a car does not fit (a 2 m strip beside a ditch, a bike bridge): then the car route with the one-ways
+    // ignored. M14 left the road 2.6 km before the sluis for the cycle path along the Langelaan in Delfzijl and the car stood 100 s against the kade
+    // at (22813, -13624), then fell in (F3y, #1460; botlogic.js chaseRoutePick)
     const chasing = kind === 'drive' && s.mission.active && s.mission.stage === 'chase';
-    const r = viaHud ? null : mode === 'boat' ? R.planBoatTrip(world.map, [me.x, me.y], [tgt.x, tgt.y], 'sloep') : R.planLandRoute(world.map, chasing ? 'walk' : kind, [me.x, me.y], [tgt.x, tgt.y]);
+    let r = null;
+    if (!viaHud && mode === 'boat') r = R.planBoatTrip(world.map, [me.x, me.y], [tgt.x, tgt.y], 'sloep');
+    else if (!viaHud && chasing) {
+      const walk = R.planLandRoute(world.map, 'walk', [me.x, me.y], [tgt.x, tgt.y]);
+      const fit = L.carFitRoute(walk);
+      const pick = fit.fit ? { route: walk, why: 'lopen', fit } : L.chaseRoutePick(me, walk, R.planLandRoute(world.map, 'drive', [me.x, me.y], [tgt.x, tgt.y], { free: true }));
+      if (pick.why !== mem.chaseRouteWhy) { mem.chaseRouteWhy = pick.why; B.log('chase-route', { keuze: pick.why, padMeters: pick.fit.pathM, fietsbrug: pick.fit.bridge, bij: [Math.round(me.x), Math.round(me.y)] }); }
+      r = pick.route;
+    } else if (!viaHud) r = R.planLandRoute(world.map, kind, [me.x, me.y], [tgt.x, tgt.y]);
     if (!viaHud) pts = r && r.pts && r.pts.length ? r.pts : null;
   } catch (e) { B.log('routefout', { msg: String(e && e.message || e).slice(0, 200) }); }
   // outside the city graph (the Ommeland) planLandRoute finds nothing, and where the own route ran into a wall (a detour was needed)
