@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../node3d.mjs';
+import { worldDir } from '../lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const R = await import('../../game/js/regions.js');
@@ -21,7 +22,7 @@ const OFF = ['waddenzee', 'noordzee', 'eems', 'dollard', 'duitsland', 'friesland
 
 export function setup(index, { mask = true } = {}) {
   R.setRegionData(index.global || index.layers.provincie.global);
-  const land = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/world/provincie-land.json'), 'utf8'));
+  const land = JSON.parse(fs.readFileSync(path.join(worldDir(), 'provincie-land.json'), 'utf8'));
   const pairs = (p) => { const o = []; for (let i = 0; i < p.length; i += 2) o.push([p[i], p[i + 1]]); return o; };
   CF.setCountryBounds([-2000, -2000, 2000, 2000]);
   CE.initCountryEdge({ meta: { bounds: [-2000, -2000, 2000, 2000] }, railRoutes: [], countryRails: (land.rails || []).map(pairs), roads: [], buildings: [], water: [], green: [] });
@@ -67,7 +68,7 @@ export function pickWindows(index, { n = 8, seed = 7 } = {}) {
 async function main() {
   const args = process.argv.slice(2);
   const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? Number(args[i + 1]) : d; };
-  const file = path.join(ROOT, 'game/world/index-provincie.json');
+  const file = path.join(worldDir(), 'index-provincie.json');
   if (!fs.existsSync(file)) { console.log('SKIP geen game/world met de provinciegegevens'); return; }
   const index = JSON.parse(fs.readFileSync(file, 'utf8'));
   setup(index, { mask: !args.includes('--nomask') });

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { worldDir } from '../lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const G = await import('../../game/js/gdt.js');
@@ -15,7 +16,7 @@ const boundsOf = (P) => { let a = Infinity, b = Infinity, c = -Infinity, d = -In
 // Waar staat de gebouwde wereld? Een eigen map (GDE_WORLD_DIR), anders game/world van deze werkboom,
 // anders (worktree) de hoofdmap drie niveaus hoger. Null als er nergens een wereld is.
 export function findWorldDir(explicit) {
-  const cands = [explicit, process.env.GDE_WORLD_DIR, path.join(ROOT, 'game/world'), path.join(ROOT, '../../../game/world')].filter(Boolean);
+  const cands = [explicit, process.env.GDE_WORLD_DIR, worldDir(), path.join(ROOT, '../../../game/world')].filter(Boolean);
   for (const c of cands) if (fs.existsSync(path.join(c, 'index-provincie.json'))) return path.resolve(c);
   return null;
 }

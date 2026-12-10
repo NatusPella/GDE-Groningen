@@ -6,13 +6,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { worldDir } from '../lib/worldlocator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const G = await import('../../game/js/gdt.js');
 
 export const bounds = (P) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of P) { if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0]; if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1]; } return [a, b, c, d]; };
 
-export function openWorld(dir = path.join(ROOT, 'game/world')) {
+export function openWorld(dir = worldDir()) {
   const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
   return { dir, index };
 }
@@ -57,7 +58,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const opt = (n, d) => { const a = args.find((q) => q.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
   const [x, y] = args.filter((a) => !a.startsWith('--')).map(Number);
   const r = Number(opt('r', 60));
-  const world = openWorld(path.resolve(opt('world', path.join(ROOT, 'game/world'))));
+  const world = openWorld(path.resolve(opt('world', worldDir())));
   const data = loadAround(world, x, y, r + 50);
   const kinds = opt('kind', 'roads,furniture,trees,water,buildings,rails').split(',');
   const naam = opt('naam', '').toLowerCase();

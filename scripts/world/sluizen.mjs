@@ -11,7 +11,8 @@
 // data/cache en game/world worden niet geschreven (in een worktree: WORLD_DIR=<pad>).
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { findWorld } from '../lib/worldlocator.mjs';
 import { loadProvinceVaar } from './vaarnet_data.mjs';
 import { pointInStaticPolygon, surfaceLift } from '../../game/js/waterlevels.js';
 
@@ -28,6 +29,9 @@ function worldDir() {
   if (process.env.WORLD_DIR) return pathToFileURL(path.resolve(process.env.WORLD_DIR) + path.sep);
   const here = new URL('game/world/', root);
   if (fs.existsSync(new URL('index-provincie.json', here))) return here;
+  // dezelfde zoeker als de tests (GAME_WORLD, GDE_PREBUILT_WORLD, desktop/build/game/world; F4d)
+  const gevonden = findWorld(fileURLToPath(root));
+  if (gevonden) return pathToFileURL(gevonden + path.sep);
   // een worktree heeft geen game/world: de hoofdmap staat drie mappen boven .claude/worktrees/<naam>
   const main = new URL('../../../game/world/', root);
   return main;
