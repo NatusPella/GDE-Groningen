@@ -53,6 +53,7 @@ import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
 import { snackSpaardoel } from './snackketen.js'; // S12: de volgende snackbar als spaardoel
 import { getBoerderij, boerderijTodo } from './boerderijlive.js';
+import { eerstePerceelTodo } from './bezitlive.js';
 import { PLAS } from './regattaplas.js';
 import { akkerTodoItems } from './todoakker.js'; // landbouw-audit 09-12 (#1479): contract dat afloopt (oogstklaar en schuur komen uit boerderijTodo, S2)
 import { revealOpen, WORLD } from './featurereveal.js';
@@ -676,6 +677,9 @@ function spaardoelItems(world) {
   }];
 }
 
+// Audit bezit 0.70: "Koop je eerste perceel" zodra de tak Land open is, tot het eerste perceel gekocht is (bezitlive.js).
+function eerstePerceelItems() { try { return eerstePerceelTodo(); } catch (e) { return []; } }
+
 // De akker in Te doen: alleen als je er een hebt (todoakker.js); de boerderij is per speler (#429).
 function akkerItems() {
   // alleen de contractregels: oogstklaar en volle schuur maakt boerderijwereld.todoRegels al (S2, #1476), met de afnemer als doel
@@ -711,7 +715,7 @@ export function getTodoItems(world) {
   worldRef = world;
   const p = hoofdspeler(world);
   const acts = activityMapIcons(world);
-  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
+  const basis = [...missionItems(world), ...minigameItems(world, acts), ...jobItems(), ...ommelandItems(world), ...collectItems(world), ...postgameItems(world), ...spaardoelItems(world), ...eerstePerceelItems(), ...boerderijTodo(world), ...akkerItems(), ...voetbalItems(acts)];   // boerderijTodo: de akker (oogstklaar, schuur vol), #1476
   // #985: een onbekende streek lekt niet via Te doen (de kaart verbergt hem ook, #825)
   const items = hideUnknownAreas([...basis, ...loopbaanItems(world, basis, acts)], isAreaHidden);
   const st = storyStepItem(world);

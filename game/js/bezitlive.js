@@ -941,6 +941,18 @@ export function attachCoop(w, selfId, name, color, send) {
 }
 
 // Prestaties na een koop: het eerste perceel, tien tegelijk en land in alle acht de streken (cheats en geschenken tellen niet: alleen een echte koop komt hier).
+// Te doen (audit bezit 0.70): zolang de tak Land open is en je nog geen perceel kocht, één rij "Koop je eerste perceel". Zonder kaartdoel:
+// kopen gaat in Land en bedrijf › Te koop of op de kaart met de laag Te koop. Bezit is van elke speler zelf, dus elke speler ziet zijn eigen rij.
+export function eerstePerceelTodo() {
+  if (!branchOpen('land')) return [];
+  const b = getBezit();
+  if (Object.keys(b.parcels).some((id) => !b.parcels[id].lg)) return [];
+  return [{
+    key: 'bz:eerste-perceel', group: 'loopbanen', icon: 'landmark', title: 'Koop je eerste perceel', meta: 'Land en bedrijf › Te koop', status: '', medal: null, record: '', goal: null,
+    detail: { kicker: 'Land en bedrijf', text: 'Een eigen perceel levert elke speldag iets op, ook als je er niet bent. Kies er een bij Te koop, of zet op de kaart de laag Te koop aan.', rows: [['Waar', 'Land en bedrijf › Te koop']]},
+  }];
+}
+
 function achieve(w) {
   const b = getBezit();
   const own = Object.keys(b.parcels).filter((id) => !b.parcels[id].lg);
