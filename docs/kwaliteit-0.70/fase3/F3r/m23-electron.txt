@@ -1,0 +1,33 @@
+# M23 etappe 1 in Electron (gestagede build, eigen paginascript .scr/m23rit.page.js): elke 30 s speltijd
+# t (s), afstand tot Aduard (m), snelheid speler, convoyPace, per lid: naam schakel/afstand tot speler/snelheid, HUD-teller
+   0  3539 m  v 0  pace 11.3  6/6 bij elkaar  Geesj 14/14m/0 | Wubbo 5/26m/0 | Tinus 11/37m/0 | Kapit 7/21m/0 | Beren 91/128m/7 | Durk  2/130m/3
+  30  3537 m  v 2  pace 3  4/6 bij elkaar  Geesj 25/44m/3 | Tinus 85/145m/0 | Kapit 27/27m/3 | Beren 19/222m/9 | Durk  106/225m/10 | Wubbo 23/62m/3
+  60  3339 m  v 14.5  pace 15  6/6 bij elkaar  Geesj 66/141m/4 | Kapit 74/75m/14 | Wubbo 41/186m/7 | Tinus 26/212m/6 | Beren 23/230m/4 | Durk  25/220m/4
+  90  3165 m  v 14.1  pace 15  6/6 bij elkaar  Geesj 29/112m/8 | Kapit 84/84m/12 | Wubbo 21/119m/8 | Tinus 32/133m/10 | Beren 25/150m/11 | Durk  48/183m/12
+ 120  3155 m  v 0  pace 0  5/6 bij elkaar  Geesj 11/30m/3 | Kapit 24/24m/0 | Durk  142/231m/7 | Wubbo 24/46m/3 | Tinus 23/67m/3 | Beren 24/90m/2
+ 150  3040 m  v 4.2  pace 4.9  0/6 bij elkaar  Geesj 30/133m/3 | Kapit 102/102m/4 | Wubbo 18/146m/3 | Tinus 25/166m/3 | Beren 22/188m/3 | Durk  25/204m/2
+ 181  3047 m  v 2.2  pace 3  1/6 bij elkaar  Geesj 113/197m/6 | Tinus 82/242m/9 | Beren 41/290m/3 | Durk  22/309m/3 | Kapit 84/86m/8 | Wubbo 23/322m/3
+ 211  3046 m  v 7.5  pace 15  6/6 bij elkaar  Kapit 22/22m/4 | Geesj 8/30m/3 | Tinus 5/43m/2 | Beren 20/63m/3 | Wubbo 23/88m/3 | Durk  25/113m/3
+ 241  2912 m  v 10  pace 10.8  6/6 bij elkaar  Geesj 83/158m/7 | Tinus 21/171m/0 | Beren 8/176m/0 | Wubbo 8/184m/0 | Durk  9/192m/0 | Kapit 92/92m/13
+ 271  2858 m  v 0  pace 0  5/6 bij elkaar  Durk  133/224m/5 | Kapit 20/20m/0 | Geesj 2/20m/3 | Beren 21/47m/3 | Tinus 25/75m/3 | Wubbo 35/109m/5
+ 301  2567 m  v 13.8  pace 15  6/6 bij elkaar  Kapit 21/111m/7 | Geesj 82/82m/7 | Beren 26/139m/8 | Tinus 28/166m/7 | Wubbo 23/194m/6 | Durk  27/221m/7
+ 331  2421 m  v 5  pace 5.7  0/6 bij elkaar  Kapit 29/133m/6 | Geesj 101/101m/5 | Beren 26/162m/6 | Tinus 29/187m/5 | Wubbo 35/219m/5 | Durk  27/244m/4
+ 361  2283 m  v 5.3  pace 5.8  0/6 bij elkaar  Kapit 29/130m/5 | Geesj 100/100m/5 | Beren 40/170m/2 | Tinus 23/195m/3 | Wubbo 31/226m/5 | Durk  43/269m/9
+ 391  2146 m  v 3.4  pace 4.6  0/6 bij elkaar  Kapit 22/130m/3 | Geesj 102/102m/3 | Beren 27/157m/3 | Tinus 22/184m/3 | Wubbo 25/212m/3 | Durk  26/238m/4
+ 421  2035 m  v 2.3  pace 3  3/6 bij elkaar  Tinus 110/213m/3 | Wubbo 25/238m/3 | Durk  25/263m/3 | Geesj 23/23m/3 | Kapit 29/56m/4 | Beren 39/96m/6
+ 451  1875 m  v 14.5  pace 15  6/6 bij elkaar  Geesj 27/94m/13 | Kapit 66/67m/13 | Beren 21/122m/12 | Tinus 28/151m/13 | Wubbo 22/180m/12 | Durk  27/207m/13
+ 481  1515 m  v 13.6  pace 13.5  6/6 bij elkaar  Geesj 33/121m/13 | Kapit 88/88m/13 | Beren 21/150m/13 | Tinus 37/187m/2 | Wubbo 23/214m/4 | Durk  27/241m/9
+ 511  1265 m  v 3.2  pace 3  0/6 bij elkaar  Geesj 28/139m/3 | Beren 27/166m/3 | Tinus 23/195m/3 | Wubbo 28/223m/4 | Durk  25/254m/5 | Kapit 110/111m/0
+ 542  1160 m  v 0.1  pace 0  0/6 bij elkaar  Beren 125/262m/0 | Tinus 7/269m/0 | Wubbo 9/280m/0 | Durk  8/287m/3 | Geesj 16/134m/3 | Kapit 117/119m/0
+ 572  1079 m  v 2.4  pace 3  3/6 bij elkaar  Wubbo 20/303m/6 | Durk  112/263m/8 | Beren 15/283m/5 | Kapit 55/146m/11 | Geesj 85/85m/11 | Tinus 3/146m/4
+ 602  1022 m  v 0  pace 0  5/6 bij elkaar  Kapit 261/380m/1 | Geesj 1/20m/0 | Tinus 25/26m/6 | Durk  32/53m/5 | Wubbo 21/81m/3 | Beren 34/116m/6
+ 632   914 m  v 11.2  pace 12.5  6/6 bij elkaar  Geesj 70/170m/1 | Tinus 5/173m/0 | Wubbo 6/176m/-0 | Beren 11/194m/1 | Kapit 11/205m/1 | Durk  89/89m/12
+ 662   892 m  v 1.1  pace 3  4/6 bij elkaar  Geesj 5/207m/0 | Kapit 118/207m/1 | Durk  18/18m/0 | Wubbo 6/26m/0 | Tinus 17/44m/3 | Beren 37/81m/6
+ 692   816 m  v 5.9  pace 9.2  6/6 bij elkaar  Wubbo 50/147m/0 | Tinus 2/164m/2 | Beren 22/169m/0 | Kapit 15/180m/2 | Geesj 17/203m/3 | Durk  95/95m/3
+ 722   793 m  v 0  pace 0  2/6 bij elkaar  Wubbo 10/232m/0 | Tinus 130/214m/0 | Kapit 4/220m/3 | Geesj 8/227m/2 | Durk  33/33m/3 | Beren 47/84m/8
+ 752   792 m  v 3.5  pace 15  6/6 bij elkaar  Durk  2/23m/2 | Beren 29/29m/1 | Kapit 8/39m/1 | Geesj 17/56m/3 | Tinus 22/82m/3 | Wubbo 23/107m/2
+ 782   750 m  v 0  pace 0  3/6 bij elkaar  Durk  36/36m/3 | Geesj 136/190m/1 | Tinus 7/196m/1 | Wubbo 7/208m/1 | Beren 19/41m/3 | Kapit 22/59m/3
+ 812   568 m  v 0  pace 0  2/6 bij elkaar  Durk  55/97m/7 | Beren 41/42m/6 | Kapit 5/216m/0 | Geesj 122/221m/0 | Tinus 7/220m/0 | Wubbo 17/222m/3
+ 842   324 m  v 5  pace 3.2  2/6 bij elkaar  Beren 54/54m/14 | Kapit 21/242m/3 | Tinus 32/274m/5 | Geesj 105/215m/3 | Durk  56/110m/12 | Wubbo 34/312m/9
+ 872   111 m  v 2  pace 3  1/6 bij elkaar  Beren 38/38m/5 | Kapit 29/211m/4 | Tinus 24/239m/3 | Durk  119/155m/6 | Wubbo 27/266m/4 | Geesj 25/182m/5
+{"t":881,"type":"m23","what":"einde","stages":["","choice","scene","board","convoy","scene"],"phase":"active","stage":"scene"}
