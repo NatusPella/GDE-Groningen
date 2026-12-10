@@ -32,6 +32,8 @@ Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 
   assert.deepEqual(c, { x: 100, y: 300 }, 'tussendoel: niet voorbij het eind');
   assert.equal(TR.viaAlong(null, 0, 0), null);
   assert.ok(EM.callArrived(20, 0) && !EM.callArrived(60, 0.5) && EM.callArrived(60, 3) && !EM.callArrived(EM.ARRIVE_NEAR_M + 5, 30), 'ambulance: er is, ook stilstaand vlakbij');
+  assert.ok(EM.callArrived(62, 0, 53) && !EM.callArrived(58, 0, 53) && !EM.callArrived(300, 0, 200), 'ambulance: wie vlakbij weer wegrijdt (de melding ligt om de hoek), is er ook');
+  assert.ok(!EM.callExpired(100, 120, 900, 0) && EM.callExpired(121, 120, 900, 0) && EM.callExpired(121, 120, 100, 30) && !EM.callExpired(121, 120, 100, 2) && EM.callExpired(120 + EM.CALL_GRACE_S + 1, 120, 100, 0), 'ambulance: wie vlakbij en niet vast is, krijgt hooguit een minuut extra');
   // F3r: per schakel; de rubber-band mikt ruim binnen de waarschuwing, en een lange rij met korte schakels is heel
   assert.ok(CR.CONVOY.linkGap < CR.CONVOY.warnGap * 0.5 && CR.CONVOY.warnGap < CR.CONVOY.maxGap, 'colonne: de schakel ligt binnen de waarschuwing');
   assert.equal(CR.convoyChain([30, 60, 90, 120, 150, 180]).near, 6, 'colonne: 180 m lang met schakels van 30 m is bij elkaar');
@@ -466,19 +468,22 @@ await t('amb', 'Ambulance-melding: hij is binnen de tijd bij de melding, niet do
     ritten++;
     const m = meter();
     const call = v.call;
-    let tt = 0;
-    for (; tt < 120; tt += DT) {
+    let tt = 0, best = Infinity;
+    const max = call.until - world.time + E.CALL_GRACE_S; // tot de melding echt verloopt (emergency.js callExpired)
+    for (; tt < max; tt += DT) {
       world.time = tt;
       if (verbose && Math.round(tt / DT) % 300 === 0) log(`  t=${tt.toFixed(0)} (${v.x.toFixed(0)}, ${v.y.toFixed(0)}) ${d2(v, call.x, call.y).toFixed(0)} m, ${v.speed.toFixed(1)} m/s, ${v.road ? v.road.cat + ' ' + (v.road.name || '') : 'GEEN WEG'}, route ${v.routeEnd ? 'ja' : 'nee'}, plan ${v.plan ? v.plan.length : 0}, doel (${call.x.toFixed(0)}, ${call.y.toFixed(0)})`);
       world.player.x = v.x + 40; world.player.y = v.y + 40;
       stap(world, DT);
       meet(m, v, DT);
-      if (E.callArrived(d2(v, call.x, call.y), v.stillFor || 0)) { aan++; tijden.push(tt); break; }
+      const dc = d2(v, call.x, call.y); best = Math.min(best, dc);
+      if (E.callArrived(dc, v.stillFor || 0, best)) { aan++; tijden.push(tt); break; }
+      if (E.callExpired(tt, call.until, d2(v, call.x, call.y), v.stillFor || 0)) break;
     }
-    log(`rit ${k}: ${Math.round(Math.hypot(call.x - rp.x, call.y - rp.y))} m hemelsbreed, ${tt < 120 ? 'aan na ' + tt.toFixed(0) + ' s' : 'NIET aan'}; ${fmtM(m)}`);
+    log(`rit ${k}: ${Math.round(Math.hypot(call.x - rp.x, call.y - rp.y))} m hemelsbreed, ${tijden.length && tijden[tijden.length - 1] === tt ? 'aan na ' + tt.toFixed(0) + ' s' : 'NIET aan'}; ${fmtM(m)}`);
     assert.equal(m.gebouw, 0, `rit ${k} door een gebouw`); assert.equal(m.water, 0, `rit ${k} door het water`);
   }
-  assert.ok(ritten >= 5 && aan >= ritten - 1, `${aan}/${ritten} meldingen bereikt`);
+  assert.ok(ritten >= 5 && aan === ritten, `${aan}/${ritten} meldingen bereikt voordat de melding verliep`);
 });
 
 console.log(`aiopts_sim_test: ${n} ok, ${faal} mislukt`);
