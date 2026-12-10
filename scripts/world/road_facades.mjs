@@ -4,7 +4,8 @@
 // house then stands half a metre or more on the asphalt (building_road_overlap_audit.mjs 'rand'). The footprints
 // keep their place (building_clearance.mjs already keeps 1.5 m from the centreline); the road gets narrower there:
 //   - a footprint counts when more than OVER_M2 m2 or SHARE of it lies on the carriageway, and the centreline does
-//     not run into it (a passage or a door: passages.js owns those)
+//     not run into it or come closer than the clearance (a passage or a door: passages.js owns those; narrowed,
+//     the road lost its passage and the corner stood on it, Amstelstraat in the city)
 //   - the width over its stretch (plus PAD m each side) is twice the free distance to the facade, less MARGIN,
 //     never below the floor (MIN_W, or the lanes of a main road at HARD_LANE_W)
 //   - the width climbs back by at most STEP m per TAPER_L m (no kerb step above STEP: road_seams.mjs widthJump),
@@ -20,6 +21,7 @@ import { SpatialGrid } from '../../game/js/spatialgrid.js';
 import { polygonBounds } from '../../game/js/util.js';
 import { ringArea } from '../../game/js/buildingcap.js';
 import { tileIndexX, tileIndexY } from '../../game/js/gdt.js';
+import { CLEAR } from './building_clearance.mjs';
 
 // a pack is 8 x 8 tiles (extract_province.py PACK); a way is in every pack its box touches (with PACK_MARGIN m to spare:
 // the extract boxes the way in lat/lon)
@@ -101,6 +103,9 @@ export function intrusion(A, hw, b, F = FACADE) {
     }
   }
   if (!(dmin < hw)) return null;
+  // closer to the centreline than the clearance keeps (building_clearance.mjs left it alone: the road runs into it):
+  // a passage or a door that passages.js cuts open in the game, not a facade on the building line
+  if (dmin < CLEAR - 0.1) return null;
   // a centreline that runs into the footprint: a passage or a door, not a facade on the road
   const bb = b._fb;
   for (let i = 0; i + 1 < A.P.length; i++) {

@@ -57,7 +57,7 @@ function chain(roads) {
   const w = Math.min(...roads.map((r) => r.width));
   ok(Math.abs(w - 2 * (2.5 - FACADE.MARGIN)) < 0.01, 'de vrije ruimte min de marge', w);
   const svc = [street([[0, 0], [100, 0]], { cat: 'minor', type: 'service', width: 4 })];
-  narrowRoadsAtFacades(svc, [house(rect(30, 1, 40, 10), { type: 'greenhouse' })]);
+  narrowRoadsAtFacades(svc, [house(rect(30, 1.45, 40, 10), { type: 'greenhouse' })]);
   ok(Math.min(...svc.map((r) => r.width)) === FACADE.MIN_W_MINOR, 'een ventweg wordt niet smaller dan 3 m', Math.min(...svc.map((r) => r.width)));
 }
 // 3. left alone: a width tag, a bridge, a road that runs into the footprint (a passage), a corner that just touches
@@ -70,6 +70,9 @@ function chain(roads) {
   const roads = [street([[0, 0], [100, 0]])];
   narrowRoadsAtFacades(roads, [house(rect(40, -4, 20, 8))]);
   ok(roads.length === 1 && roads[0].width === 6.5, 'een doorgang (de hartlijn loopt erdoor) blijft staan');
+  const touch = [street([[0, 0], [100, 0]])];
+  narrowRoadsAtFacades(touch, [house(rect(40, 0.5, 20, 8))]);
+  ok(touch.length === 1 && touch[0].width === 6.5, 'een gevel dichter bij de hartlijn dan de vrije ruimte (de weg loopt erin, een doorgang) blijft staan');
   const corner = [street([[0, 0], [100, 0]])];
   narrowRoadsAtFacades(corner, [house(rect(40, 3, 3, 3))]);
   ok(corner.length === 1 && corner[0].width === 6.5, 'een hoekje op de rand (onder 8 m2) blijft staan');
