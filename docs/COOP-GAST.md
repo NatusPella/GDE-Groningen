@@ -1096,3 +1096,10 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 ### Begin van cutscenes (F4b, #1460)
 
 - Het voorbereiden van een scène (set, cast, shaders) en de laadwacht zijn lokaal en alleen beeld; er gaat niets over het net. De voorbereiding draait waar de missie draait (bij wie het spel opende); een gast wacht niet zelf, want de scèneklok volgt de host.
+
+### Bus, trein en wachtkamer met een gast (F3z, #1460)
+
+- Streekbus: wie J zegt en instapt voordat de bus echt wegrijdt (boven 3 m/s), wordt hulpje (deuren, kaartjes, volle beloning per halte). Later instappen is meerijden als reiziger. E terwijl de deuren opengaan is niet uitstappen; E bij het startbord van een rijdende bus is instappen.
+- Trein: de gast stapt bij stilstand met E in de trein van de host, als conducteur of reiziger, rijdt mee en stapt uit met E.
+- Wachtkamer: alleen de host ziet Spel starten. Alleen in de wachtkamer draagt de grijze knop de uitleg als regel, tooltip en voor een schermlezer.
+- Test: testbank-suite ovgast (fixture `scripts/coop/fixtures/ovgast.json.gz`).
