@@ -31,6 +31,7 @@ import { findWorld } from './lib/worldlocator.mjs';
 import { EXCLUDED, SLOW, MISSING_DATA, listFiles } from './run_tests.mjs';
 import { decodePng, analyseImage, signature, signatureDiff } from './lib/pngcheck.mjs';
 import * as R from './lib/testrapport.mjs';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -392,7 +393,7 @@ async function faseElectron(prev, staat) {
   const env = (stap) => { const p = `gde-testall-${process.pid}-${stap}`; profielen.push(p); return { GDE_TEST_PROFILE: p, ELECTRON_EXE: exe, GDE_ELECTRON: exe, GDE_MAX_ELECTRON: '3', GDE_STORY_WERELDCONTROLES: '0' }; };
   const stapDir = (s) => { const d = path.join(RUN, s); fs.mkdirSync(d, { recursive: true }); return d; };
   const desktop = path.join(ROOT, 'desktop');
-  const basis = ['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=1280x720'];
+  const basis = electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=1280x720']);
 
   const stap = async (naam, fn, { eigenSlots = false } = {}) => {
     if (!wilDit(naam)) return;

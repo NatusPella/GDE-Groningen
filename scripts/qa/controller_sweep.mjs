@@ -15,6 +15,7 @@ const ROOT = path.resolve(HERE, '..', '..');
 const arg = (k, d) => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 
 import { bevindingen } from './controller_sweep_logic.mjs';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 if (arg('samenvatting', '')) {
   const j = JSON.parse(fs.readFileSync(arg('samenvatting'), 'utf8'));
@@ -38,9 +39,9 @@ const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_MENU_TEST: '1', GDE
 if (process.env.GDE_GAME_DIR) env.GDE_GAME_DIR = path.resolve(process.env.GDE_GAME_DIR);
 delete env.ELECTRON_RUN_AS_NODE;
 const extra = (process.env.GDE_ELECTRON_FLAGS || '').split(' ').filter(Boolean);
-const r = spawnSync(electron, ['.', ...extra, '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${m[1]}x${m[2]}`,
+const r = spawnSync(electron, electronArgs(['.', ...extra, '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${m[1]}x${m[2]}`,
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
-  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`],
+  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]),
 { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 25 * 60 * 1000, killSignal: 'SIGKILL' });
 const log = `${r.stdout || ''}\n${r.stderr || ''}`;
 fs.writeFileSync(path.join(OUT, `run-${familie}.log`), log);

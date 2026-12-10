@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -76,7 +77,7 @@ for (const j of jobs) {
   console.log(`\n== ${path.basename(j.file)} ==`);
   await takeSlot();
   const code = await new Promise((resolve) => {
-    const p = spawn(electron, j.argv, { cwd: desktop, stdio: 'inherit', env });
+    const p = spawn(electron, electronArgs(j.argv), { cwd: desktop, stdio: 'inherit', env });
     try { os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten: normale prioriteit */ }
     p.on('close', resolve);
     p.on('error', () => resolve(1));

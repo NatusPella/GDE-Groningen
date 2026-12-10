@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -60,9 +61,9 @@ for (const f of FORMATEN) {
   if (process.env.GDE_GAME_DIR) env.GDE_GAME_DIR = path.resolve(process.env.GDE_GAME_DIR);
   delete env.ELECTRON_RUN_AS_NODE;
   const extra = (process.env.GDE_ELECTRON_FLAGS || '').split(' ').filter(Boolean);
-  const r = spawnSync(electron, ['.', ...extra, '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${w}x${h}`, ...(t ? ['--touch'] : []),
+  const r = spawnSync(electron, electronArgs(['.', ...extra, '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${w}x${h}`, ...(t ? ['--touch'] : []),
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
-    `--smoke-test=${path.join(dir, 'shots.png')}`, `--perf-script=${script}`],
+    `--smoke-test=${path.join(dir, 'shots.png')}`, `--perf-script=${script}`]),
   { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 12 * 60 * 1000, killSignal: 'SIGKILL' });
   fs.writeFileSync(path.join(dir, 'run.log'), `${r.stdout || ''}\n${r.stderr || ''}`);
   fs.rmSync(profile, { recursive: true, force: true });

@@ -15,6 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -53,8 +54,8 @@ fs.mkdirSync(profile, { recursive: true });
 await takeSlot();
 let out = '';
 try {
-  const child = spawn(electron, ['.', '--no-sandbox', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${CHECK === 'shaders' ? '960x540' : '1600x900'}`,
-    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(CHECK === 'audio' || CHECK === 'achtervolging' || CHECK === 'radioads' ? ['--audio-graph'] : []), ...(CHECK === 'shaders' ? ['--url-flags=warm', '--enable-logging=stderr'] : []), ...(CHECK === 'achtervolging' ? [`--bench-eval=${path.join(HERE, 'audiotap.js')}`] : [])], { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
+  const child = spawn(electron, electronArgs(['.', '--no-sandbox', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${CHECK === 'shaders' ? '960x540' : '1600x900'}`,
+    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, ...(CHECK === 'audio' || CHECK === 'achtervolging' || CHECK === 'radioads' ? ['--audio-graph'] : []), ...(CHECK === 'shaders' ? ['--url-flags=warm', '--enable-logging=stderr'] : []), ...(CHECK === 'achtervolging' ? [`--bench-eval=${path.join(HERE, 'audiotap.js')}`] : [])]), { cwd: path.join(ROOT, 'desktop'), env, windowsHide: false });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten */ }
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });

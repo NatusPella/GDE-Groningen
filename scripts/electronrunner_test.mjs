@@ -92,7 +92,16 @@ try {
   ok(rd.profile === path.join(werk, 'uit', 'profiel-42') && fs.existsSync(rd.profile) && fs.existsSync(rd.tmp), 'profiel en TEMP liggen in de uitvoermap');
   const env = R.electronEnv({ base: { ELECTRON_RUN_AS_NODE: '1', PATH: 'x' }, profile: rd.profile, tmp: rd.tmp });
   ok(!('ELECTRON_RUN_AS_NODE' in env) && env.TEMP === rd.tmp && env.TMP === rd.tmp && env.GDE_TEST_PROFILE === rd.profile && env.PATH === 'x', 'electronEnv: ELECTRON_RUN_AS_NODE weg, TEMP en profiel in de uitvoermap');
-  ok(R.electronArgs(['.']).join(' ') === '. --no-sandbox' && R.electronArgs(['.', '--no-sandbox']).length === 2 && R.electronArgs(['.'], { noSandbox: false }).length === 1, 'electronArgs: --no-sandbox standaard, nooit dubbel, uit te zetten');
+  {
+    const gpu = process.env.GDE_ELECTRON_GPU;
+    delete process.env.GDE_ELECTRON_GPU;
+    ok(R.electronArgs(['.']).join(' ') === '. --no-sandbox --in-process-gpu' && R.electronArgs(['.', '--no-sandbox', '--in-process-gpu']).length === 3
+      && R.electronArgs(['.'], { noSandbox: false }).join(' ') === '. --in-process-gpu' && R.electronArgs(['.'], { inProcessGpu: false }).join(' ') === '. --no-sandbox',
+    'electronArgs: --no-sandbox en --in-process-gpu standaard, nooit dubbel, elk uit te zetten');
+    process.env.GDE_ELECTRON_GPU = 'apart';
+    ok(R.electronArgs(['.']).join(' ') === '. --no-sandbox', 'electronArgs: GDE_ELECTRON_GPU=apart laat --in-process-gpu weg');
+    if (gpu === undefined) delete process.env.GDE_ELECTRON_GPU; else process.env.GDE_ELECTRON_GPU = gpu;
+  }
   ok(R.isInside(path.join(werk, 'a', 'b'), werk) && !R.isInside(werk + '-anders', werk), 'isInside');
 
   // ---------- runElectron: foutpaden met node als kind ----------

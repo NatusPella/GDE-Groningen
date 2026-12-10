@@ -15,6 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { takeSlot, freeSlot } from './lib/slot.mjs';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -61,7 +62,7 @@ if (!flag('no-slot')) { slot = await takeSlot('trailer'); console.log(`slot: ${s
 try {
   const t0 = Date.now();
   const code = await new Promise((resolve) => {
-    child = spawn(electron, argv, { cwd: path.join(ROOT, 'desktop'), stdio: 'inherit', env });
+    child = spawn(electron, electronArgs(argv), { cwd: path.join(ROOT, 'desktop'), stdio: 'inherit', env });
     try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* geen rechten */ }
     child.on('close', resolve);
     child.on('error', () => resolve(1));

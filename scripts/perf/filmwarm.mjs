@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -27,9 +28,9 @@ const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_NO_THROTTLE: '1', E
 if (process.env.GDE_TMP) { fs.mkdirSync(process.env.GDE_TMP, { recursive: true }); env.TEMP = env.TMP = path.resolve(process.env.GDE_TMP); } // %TEMP% is niet overal schrijfbaar
 if (process.env.GDE_GAME_DIR) env.GDE_GAME_DIR = path.resolve(process.env.GDE_GAME_DIR);
 delete env.ELECTRON_RUN_AS_NODE;
-const r = spawnSync(electron, ['.', '--windowed', '--no-sandbox', '--enable-precise-memory-info', '--force-device-scale-factor=1', `--window-size=${SIZE}`,
+const r = spawnSync(electron, electronArgs(['.', '--windowed', '--no-sandbox', '--enable-precise-memory-info', '--force-device-scale-factor=1', `--window-size=${SIZE}`,
   ...(process.env.GDE_EXTRA_ARGS ? process.env.GDE_EXTRA_ARGS.split(' ') : []), '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
-  `--url-flags=${FLAGS}`, `--smoke-test=${path.join(OUT, `${LABEL}.png`)}`, `--perf-script=${script}`],
+  `--url-flags=${FLAGS}`, `--smoke-test=${path.join(OUT, `${LABEL}.png`)}`, `--perf-script=${script}`]),
 { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 8 * 60 * 1000, killSignal: 'SIGKILL' });
 fs.writeFileSync(path.join(OUT, `${LABEL}.log`), `${r.stdout || ''}\n${r.stderr || ''}`);
 fs.rmSync(profile, { recursive: true, force: true });

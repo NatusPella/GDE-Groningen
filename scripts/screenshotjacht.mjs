@@ -13,6 +13,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { profileDirFor, verwijderProfiel } from './lib/testprofile.mjs';
 import { mulberry32, pickFrom, shuffled, samenvoegen, indexVan, tellingen, galerijHtml } from './lib/jacht_logic.mjs';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -113,9 +114,9 @@ async function draai(naam, pageSrc, cfg, { maxMs, stilMs = 150 * 1000 }) {
   delete env.ELECTRON_RUN_AS_NODE;
   const logPad = path.join(OUT, `run-${naam}.log`);
   const logFd = fs.openSync(logPad, 'w');
-  const child = spawn(electron, ['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=1280x720',
+  const child = spawn(electron, electronArgs(['.', '--windowed', '--stil', '--no-sandbox', '--force-device-scale-factor=1', '--window-size=1280x720',
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
-    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, `--bot-events=${events}`],
+    `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`, `--bot-events=${events}`]),
   { cwd: path.join(ROOT, 'desktop'), env, stdio: ['ignore', logFd, logFd] });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* gewone prioriteit */ }
   let gedood = null;

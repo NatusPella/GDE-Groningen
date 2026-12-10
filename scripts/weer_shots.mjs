@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
@@ -48,7 +49,7 @@ for (const q of qualities) {
   const png = path.join(out, q + '.png');
   const args = ['.', '--no-sandbox', '--in-process-gpu', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=' + size, '--smoke-test=' + png, '--perf-script=' + script];
   console.log('==', q);
-  const child = spawn(bin, args, { cwd: path.join(root, 'desktop'), env: { ...process.env, GDE_TEST_PROFILE: process.env.GDE_WEER_PROFROOT ? profDir : profile }, shell: process.platform === 'win32' });
+  const child = spawn(bin, electronArgs(args), { cwd: path.join(root, 'desktop'), env: { ...process.env, GDE_TEST_PROFILE: process.env.GDE_WEER_PROFROOT ? profDir : profile }, shell: process.platform === 'win32' });
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
   child.stderr.on('data', (d) => { log += d; });

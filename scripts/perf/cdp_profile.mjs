@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SECONDS = Number(process.argv[2]) || 10;
@@ -23,7 +24,7 @@ const get = (url) => new Promise((resolve, reject) => {
   http.get(url, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => resolve(b)); }).on('error', reject);
 });
 
-const child = spawn(electron, [path.join(ROOT, 'desktop'), '--windowed', '--stil', `--remote-debugging-port=${PORT}`, '--force-device-scale-factor=1', '--window-size=1920x1080', `--smoke-test=${png}`], {
+const child = spawn(electron, electronArgs([path.join(ROOT, 'desktop'), '--windowed', '--stil', `--remote-debugging-port=${PORT}`, '--force-device-scale-factor=1', '--window-size=1920x1080', `--smoke-test=${png}`]), {
   cwd: path.join(ROOT, 'desktop'), stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, GDE_TEST_PROFILE: `gde-cdp-${Date.now()}` },
 });

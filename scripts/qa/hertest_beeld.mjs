@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -22,9 +23,9 @@ const env = { ...process.env, GDE_TEST_PROFILE: profile, GDE_NO_THROTTLE: '1' };
 if (process.env.GDE_GAME_DIR) env.GDE_GAME_DIR = path.resolve(process.env.GDE_GAME_DIR);
 delete env.ELECTRON_RUN_AS_NODE;
 const extra = (process.env.GDE_ELECTRON_EXTRA_ARGS || '').split(',').filter(Boolean); // bv. --no-sandbox als de omgeving Chromium's sandbox weigert
-const r = spawnSync(electron, ['.', ...extra, '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${fm[1]}x${fm[2]}`, ...(arg('touch', '') ? ['--touch'] : []),
+const r = spawnSync(electron, electronArgs(['.', ...extra, '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${fm[1]}x${fm[2]}`, ...(arg('touch', '') ? ['--touch'] : []),
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion',
-  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`],
+  `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]),
 { cwd: process.env.GDE_DESKTOP || path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 15 * 60 * 1000, killSignal: 'SIGKILL' });
 if (r.error) console.error('Electron starten mislukt:', r.error.message);
 fs.writeFileSync(path.join(OUT, 'run.log'), `${r.stdout || ''}\n${r.stderr || ''}`);

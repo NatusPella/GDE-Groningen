@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from './lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
@@ -69,7 +70,7 @@ try {
     console.log('==', size, '(schaal ' + scale.toFixed(2) + ')');
     const env = { ...process.env, GDE_TEST_PROFILE: profDir };
     delete env.ELECTRON_RUN_AS_NODE; // een Node-run in de omgeving mag Electron niet als Node starten
-    const child = spawn(bin, args, { cwd: path.join(root, 'desktop'), env });
+    const child = spawn(bin, electronArgs(args), { cwd: path.join(root, 'desktop'), env });
     try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* niet erg */ }
     let log = '';
     child.stdout.on('data', (d) => { log += d; });

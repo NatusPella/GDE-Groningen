@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stageReady, stageError } from './stagecheck.mjs';
 import { slowWall, routeMarksSummary } from './normrules.mjs';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.env.PERF_OUT || path.join(os.tmpdir(), 'gde-perf');
@@ -92,7 +93,7 @@ const t0 = Date.now();
 // relatief aan %TEMP%, en juist daar kan Electron niet schrijven in een sandbox.
 const perfEnv = { ...process.env, GDE_TEST_PROFILE: profileDir };
 delete perfEnv.ELECTRON_RUN_AS_NODE; // #827: een testsessie mag Electron niet als Node starten
-const child = spawn(electron, args, { cwd: desktop, env: perfEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(electron, electronArgs(args), { cwd: desktop, env: perfEnv, stdio: ['ignore', 'pipe', 'pipe'] });
 child.stdout.pipe(log, { end: false });
 child.stderr.pipe(log, { end: false });
 // PERF_THREADS=0 turns the per-thread CPU sampler off (threadcpu.ps1; Windows)

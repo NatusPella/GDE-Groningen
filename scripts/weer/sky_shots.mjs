@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from "node:os";
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..', '..');
@@ -46,7 +47,7 @@ try {
   runs.push(['na', path.join(ROOT, 'game')]);
   for (const [tag, game] of runs) {
     const args = [...(process.env.GDE_NO_SANDBOX ? ['--no-sandbox'] : []), path.join(ROOT, 'scripts', 'depth_shots.main.cjs'), `--page=${path.join(HERE, 'sky_shots.page.html')}`, `--game=${game}`, `--vendor=${vendor}`, `--out=${OUT}`, `--tag=${tag}`, `--only=${ONLY}`, `--tmp=${process.env.GDE_TMP || os.tmpdir()}`];
-    const r = spawnSync(electron, args, { stdio: 'inherit', timeout: 300000 });
+    const r = spawnSync(electron, electronArgs(args), { stdio: 'inherit', timeout: 300000 });
     if (r.status !== 0) { console.error(`${tag}: Electron eindigde met ${r.status}`); bad++; }
   }
 } finally { release(); }

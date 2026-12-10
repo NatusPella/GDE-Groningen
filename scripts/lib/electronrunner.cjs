@@ -4,8 +4,8 @@
 //
 // Wat hij garandeert:
 //   - een wegwerpprofiel en een TEMP-map alleen in de opgegeven uitvoermap (nooit de systeem-temp: daar faalt Electron hier soms);
-//   - ELECTRON_RUN_AS_NODE weg uit de omgeving (anders start electron.exe als kale Node) en standaard --no-sandbox (zonder die vlag
-//     crasht Electron in de agentomgeving al bij het starten met exitcode 3; een vroege exit 3 krijgt een logregel 'sandbox: ...');
+//   - ELECTRON_RUN_AS_NODE weg uit de omgeving (anders start electron.exe als kale Node) en standaard --no-sandbox en --in-process-gpu
+//     (zonder die vlaggen crasht Electron in de agentomgeving al bij het starten; een vroege exit 3 krijgt een logregel 'sandbox: ...');
 //   - nooit een dialoogvenster: guardMainProcess() vangt uncaughtException/unhandledRejection (loggen en stoppen) en zet
 //     dialog.showErrorBox om naar het logboek;
 //   - een logboek met een hartslag elke minuut (zo is een vastgelopen run te herkennen aan een stil logboek);
@@ -78,12 +78,16 @@ function electronEnv({ base = process.env, profile, tmp, gameDir, extra = {} } =
 }
 
 /**
- * De argumenten voor Electron met --no-sandbox erbij (standaard): in de agentomgeving crasht Electron zonder die vlag al bij het
- * starten met exitcode 3 (zelfs `electron.exe --version`). noSandbox: false laat de vlag weg.
+ * De argumenten voor Electron met --no-sandbox en --in-process-gpu erbij (standaard). In de agentomgeving crasht Electron zonder
+ * --no-sandbox al bij het starten met exitcode 3 (zelfs `electron.exe --version`), en sinds 10-12 start hij op deze machine alleen
+ * met --in-process-gpu (anders exit 0x80000003). noSandbox: false laat de eerste weg; inProcessGpu: false (of GDE_ELECTRON_GPU=apart,
+ * bijvoorbeeld voor een fps-meting met een eigen GPU-proces) de tweede. Elk script in scripts/ dat Electron start, gebruikt deze
+ * functie (scripts/electron_start_test.mjs bewaakt dat).
  */
-function electronArgs(args = [], { noSandbox = true } = {}) {
+function electronArgs(args = [], { noSandbox = true, inProcessGpu = process.env.GDE_ELECTRON_GPU !== 'apart' } = {}) {
   const a = [...args];
   if (noSandbox && !a.includes('--no-sandbox')) a.push('--no-sandbox');
+  if (inProcessGpu && !a.includes('--in-process-gpu')) a.push('--in-process-gpu');
   return a;
 }
 const EARLY_EXIT_S = 30;
