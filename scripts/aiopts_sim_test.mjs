@@ -123,8 +123,8 @@ function rijGps(world, pv, dt, gps, top, end) {
   world.player.x = pv.x; world.player.y = pv.y; world.player.angle = pv.angle;
 }
 const inGebouw = (x, y) => map.buildingsNear(x, y, 1).some((b) => b.pts && U.pointInPolygon(x, y, b.pts));
-// in het water, niet op een weg: de weg langs het Hoendiep bij de brug van Hoogkerk ligt in de kaart deels in het water; telt: verder dan een stoep (3 m) van de weg (F3r)
-const opWeg = (x, y) => { const r = map.nearestRoadPoint(x, y, 30, true); return !!r && Math.hypot(r.x - x, r.y - y) <= (r.road.width || 6) / 2 + 3; };
+// in het water, niet op een weg: de weg langs het Hoendiep bij de brug van Hoogkerk ligt in de kaart deels in het water; telt: verder dan een berm (4 m) van de weg (F3r; zaad 44 gaf een fatbike 3 m naast de weg langs het Hoendiep, boven de kade)
+const opWeg = (x, y) => { const r = map.nearestRoadPoint(x, y, 30, true); return !!r && Math.hypot(r.x - x, r.y - y) <= (r.road.width || 6) / 2 + 4; };
 const inWater = (x, y) => U.isInWater(map, x, y) && !opWeg(x, y);
 
 // Eén beeld van de spellus voor de AI-voertuigen (main.js): budget, AI, gebouwbotsing; daarna de voertuigbotsing.
