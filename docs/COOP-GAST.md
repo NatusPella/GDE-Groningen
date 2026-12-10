@@ -1064,3 +1064,8 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - De bestuurder kiest de zender. De keuze gaat 1,6 s na de laatste tik over het net, zodat een meerijder niet op een tussenzender blijft hangen.
 - De meerijder hoort de zender van de bestuurder en ziet dezelfde zenderkaart met "de bestuurder kiest"; de eigen N van de meerijder wisselt niet.
 - Radio aan of uit is per speler. De zenderkaart is lokaal; achter het zenderwiel vertraagt de wereld niet in een sessie.
+
+### Bourtange uitgespeeld (F3h, #1485)
+
+- De plekken van M20 en M30, de dammen in het vaarnet en de poortklok (90 s op Normaal) horen bij de missie in de wereld van de host; iedereen ziet dezelfde.
+- De metgezel stapt achter een lopende speler als ze langer dan 1,2 s voor hem staat; dat is de metgezel van wie het spel opende.
