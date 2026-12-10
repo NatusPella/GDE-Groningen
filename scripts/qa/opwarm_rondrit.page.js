@@ -13,6 +13,7 @@ const keyUp = (k, code) => { held.delete(k + '|' + code); for (const t of [windo
 const releaseAll = () => { for (const h of [...held]) { const [k, c] = h.split('|'); keyUp(k, c); } };
 const CFG = window.__ow || {};
 const errs = []; const ce = console.error; console.error = (...a) => { if (errs.length < 12) errs.push(a.map(String).join(' ').slice(0, 240)); ce.apply(console, a); };
+const cw = console.warn; console.warn = (...a) => { const t = a.map(String).join(' '); if (/warm|voorwarm|voorcompil/i.test(t) && errs.length < 12) errs.push('warn: ' + t.slice(0, 240)); cw.apply(console, a); };
 window.addEventListener('error', (e) => { if (errs.length < 12) errs.push(String(e.message)); });
 
 // de vastlegging staat vóór de start klaar: zo telt ook wat bij het eerste beeld na het laadscherm linkt
@@ -151,6 +152,9 @@ const drive = async (x, y, secs = 8) => {
 const walk = async (secs = 4) => { keyDown('w', 'KeyW'); await sleep(secs * 1000); keyUp('w', 'KeyW'); };
 let RD = null; try { RD = await imp('rdnew'); } catch (e) { /* geen rd */ }
 const wgs = (lat, lon, fb) => { try { const k = RD.wgsToWorld(lat, lon); return [k[0], k[1]]; } catch (e) { return fb; } };
+const PW = await imp('scene3d/prewarm3d');
+// wacht tot de opwarm-wachtrij (prewarm3d.js) leeg is: in het spel begint de stap voor een scène ruim voor de scène zelf
+const warmQuiet = async (maxMs) => { const t0 = performance.now(); while (performance.now() - t0 < maxMs && PW.prewarmQueued()) await sleep(200); return Math.round(performance.now() - t0); };
 const log = [];
 const step = async (naam, fn) => {
   fase = naam;
@@ -205,6 +209,7 @@ await step('cutscenes', async () => {
     const anchor = { x: spot[0], y: spot[1], facing: 0.3, z: pl.gz || 0 };
     try { if (CH.prepareScript) CH.prepareScript(w, e.def, { lines: e.lines, duration: e.duration, anchor }); } catch (er) { out.push('prepare ' + er.message); }
     await sleep(2500);
+    out.push(id + ' opwarm ' + (await warmQuiet(12000)) + ' ms');
     clearInterval(skipper);
     try { CH.playScript(w, e.def, { lines: e.lines, duration: e.duration, anchor, cine: { id: 'opwarm-' + id } }); } catch (er) { out.push('play ' + er.message); }
     await sleep(7000);
@@ -219,7 +224,7 @@ await step('treinrit', async () => {
   const ST = await imp('stationtravel');
   const sts = ST.getStationsForRender().filter((q) => q && q.name && Number.isFinite(q.x));
   const from = sts.find((q) => /^Groningen$/.test(q.name)) || sts[0];
-  teleport(from.x, from.y); await settle(); await sleep(1000);
+  teleport(from.x, from.y); await settle(); await sleep(1000); const wq = await warmQuiet(12000);
   clearInterval(skipper);
   let ok = null;
   for (const q of sts) { if (q === from) continue; try { if (ST.startRideBetween(w, from.name, q.name)) { ok = q.name; break; } } catch (e) { /* volgende */ } }
@@ -227,7 +232,7 @@ await step('treinrit', async () => {
   if (cine.isCinematicActive()) cine.skipCinematic();
   skipper = setInterval(skipTick, 300);
   await sleep(2000);
-  return ok ? 'naar ' + ok : 'geen rit';
+  return (ok ? 'naar ' + ok : 'geen rit') + ', opwarm ' + wq + ' ms';
 });
 await step('omver-nacht', async () => {
   // elke soort prop in de buurt één keer omver (een omvalkopie: breakables.js spawnBody), 's nachts

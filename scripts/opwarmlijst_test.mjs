@@ -133,6 +133,14 @@ const allJs = [];
   ok(s3.includes("function precompile(obj) { compileDosed(obj); if (!perfOff('beidelicht')) scanForPrewarm(obj, !isLightRigOn()); }"), 'precompile warmt beide lichtstanden: de huidige nu (gedoseerd), de andere via de opwarm');
 }
 
+// --- 5a. nieuwe pools van de statische scene: beide lichtstanden, schaduw zonder mist ---
+{
+  const s3 = src('scene3d.js');
+  const h = s3.slice(s3.indexOf('drawHub.onPool = (p) => {'), s3.indexOf('// Opaque canal bed under the whole map'));
+  ok(h.includes('scanForPrewarm(p, !isLightRigOn())'), 'een nieuwe pool gaat ook in de andere lichtstand naar de opwarm');
+  ok(h.includes('scene.fog = null') && h.includes('scene.fog = f') && h.includes('withLightRig(!isLightRigOn(), () => precompileNow(d))'), 'de schaduwvariant van een pool compileert zonder mist, in beide lichtstanden, en zet de mist terug');
+}
+
 // --- 5b. de treinen: de LOD-niveaus van elke wagen in de opwarmlijst ---
 {
   const R = await import('../game/js/railway3d.js');

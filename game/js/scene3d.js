@@ -1060,11 +1060,15 @@ export function init3D(map) {
   drawHub.onPool = (p) => {
     if (perfOff('bouwklaar')) return;
     precompileNow(p);
+    const both = !perfOff('beidelicht');
+    if (both) scanForPrewarm(p, !isLightRigOn()); // F4g (#1460): ook de andere lichtstand (de nachtrig gaat ook overdag aan: tien pools linkten tegelijk)
     if (p.customDepthMaterial) {
       const d = new THREE.Mesh(p.geometry, p.customDepthMaterial);
       d.isBatchedMesh = true;
       d._matricesTexture = p._matricesTexture;
-      precompileNow(d);
+      // F4g: de schaduwpas tekent zonder scène en dus zonder mist (de mist staat in de programmasleutel); in beide lichtstanden
+      const f = scene.fog; if (both) scene.fog = null;
+      try { precompileNow(d); if (both) withLightRig(!isLightRigOn(), () => precompileNow(d)); } finally { scene.fog = f; }
     }
   };
 
