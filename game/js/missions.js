@@ -1,3 +1,4 @@
+import { devWarn } from './devwarn.js';
 import { SMS_SAY } from './smsvoice.js';
 import { missionStartWaits } from './loadlogic.js'; // S9: de startpoort
 import { pubStaticKey } from './pubstatic.js';
@@ -3367,7 +3368,7 @@ function prepareNextScene(world, def, k, at) {
   if (!nx || nx.kind !== 'scene' || !nx.script) return;
   const key = stagingKey(nx);
   if (!key) return;
-  try { prepareStagedScene(world, key, storyDataReady() ? storyLines(nx.script.ids, nx.script) : [], at); } catch (e) { /* voorbereiden is een hulpmiddel */ }
+  try { prepareStagedScene(world, key, storyDataReady() ? storyLines(nx.script.ids, nx.script) : [], at); } catch (e) { devWarn('missions', e); /* voorbereiden is een hulpmiddel */ }
 }
 
 function stagingKey(st) {

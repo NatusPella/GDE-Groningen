@@ -1,3 +1,4 @@
+import { devWarn } from './devwarn.js';
 import { hapticEvent } from './haptics.js';
 import { screenFx } from './postfx3d.js';
 import { kernCijfers } from './missionstats.js'; // 23-11: hoogstens drie cijfers onder de eindkaart
@@ -482,7 +483,7 @@ function readyEnv(secs, { indoor = false } = {}) {
     },
     warm(g) {
       const m = map();
-      if (!indoor) { try { links.prewarmStreamAt(g.x, g.y, secs, Math.min(g.r, 200)); } catch (e) { /* vooruitladen is een hulpmiddel */ } }
+      if (!indoor) { try { links.prewarmStreamAt(g.x, g.y, secs, Math.min(g.r, 200)); } catch (e) { devWarn('cinematics', e); /* vooruitladen is een hulpmiddel */ } }
       try { if (m && m.warmPoint) m.warmPoint(g.x, g.y, { radius: Math.min(400, g.r + 250) }); } catch (e) { /* idem */ }
     },
     fade: (k, ms) => { try { links.respawnFade(k, ms); } catch (e) { /* geen DOM */ } },

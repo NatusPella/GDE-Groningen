@@ -1092,3 +1092,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 
 - Een vluchter of racer met een doel rijdt op papier verder langs het wegennet zodra hij meer dan 400 m van elke speler in de sessie is, en komt binnen 300 m van een speler weer op de weg. De host rekent dit; gasten zien de wagen via de snapshot.
 - Valt iemand weg of sluit iemand later aan, dan rijdt de tegenstander gewoon verder; de afstand telt vanaf de dichtstbijzijnde speler.
+
+### Begin van cutscenes (F4b, #1460)
+
+- Het voorbereiden van een scène (set, cast, shaders) en de laadwacht zijn lokaal en alleen beeld; er gaat niets over het net. De voorbereiding draait waar de missie draait (bij wie het spel opende); een gast wacht niet zelf, want de scèneklok volgt de host.

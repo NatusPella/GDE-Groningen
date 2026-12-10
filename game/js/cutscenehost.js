@@ -614,10 +614,10 @@ export function prepareScript(w, def, { anchor = null } = {}) {
     if (kit) group.add(kit.group);
   } catch (e) {
     devWarn('cutscenehost', e);
-    try { if (kit && typeof kit.dispose === 'function') kit.dispose(); disposeTree(group); } catch (er) { /* niets */ }
+    try { if (kit && typeof kit.dispose === 'function') kit.dispose(); disposeTree(group); } catch (er) { devWarn('cutscenehost', er); }
     return false;
   }
-  if (!warmProgramsOf(group)) { try { if (kit && typeof kit.dispose === 'function') kit.dispose(); disposeTree(group); } catch (er) { /* niets */ } return false; }
+  if (!warmProgramsOf(group)) { try { if (kit && typeof kit.dispose === 'function') kit.dispose(); disposeTree(group); } catch (er) { devWarn('cutscenehost', er); } return false; }
   prepared = { id: def.id, group, kit, timer: setTimeout(() => releasePrepared(def.id), PREPARE_KEEP_MS) };
   return true;
 }
