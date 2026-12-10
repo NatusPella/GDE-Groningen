@@ -82,6 +82,13 @@ check('medals', driftMedal(0, [10, 20, 30]) === 0 && driftMedal(10, [10, 20, 30]
   const src = readFileSync(new URL('../game/js/driftzone.js', import.meta.url), 'utf8');
   check('prev-medaille onder de standsleutel', /const prev = \(getChallengeRecord\(recKey\(id\)\)/.test(src));
   check('record onder de standsleutel', /recordChallengeResult\(w, difficultyRecordKey\(mode, id\)/.test(src));
+  check('de run start pas bij een slip (driftRunMayStart)', /if \(z && driftRunMayStart\(drift, v\.speed\)\) startRun/.test(src));
+  const { driftRunMayStart } = await import('../game/js/drift.js');
+  const d0 = createDrift();
+  check('gewoon over de rotonde rijden start geen run', !driftRunMayStart(d0, 15));
+  stepDrift(d0, { slip: 0.5, speed: 15, dt: 0.1, crashed: false });
+  check('een slip in de zone start de run', driftRunMayStart(d0, 15) && !driftRunMayStart(d0, 2));
+  check('geen run zonder driftstand', !driftRunMayStart(null, 15));
   check('geen kale getChallengeRecord meer', !/getChallengeRecord\('drift-'|getChallengeRecord\(id\)/.test(src));
 }
 

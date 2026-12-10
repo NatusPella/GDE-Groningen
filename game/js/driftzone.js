@@ -8,7 +8,7 @@ import { toonStartkaart } from './startkaart.js';
 // chip shows the running score anywhere you drift. Not a minigame that takes
 // over the player (the car keeps driving): the activity hub hands it the
 // map icon, the "doen en beleven" list and Ubbo's rows. `window.__drift` debug.
-import { createDrift, stepDrift, driftMedal, driftVoortgang } from './drift.js';
+import { createDrift, stepDrift, driftMedal, driftVoortgang, driftRunMayStart } from './drift.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, difficultyRecordKey, scaleTarget } from './difficulty.js'; // #800
 import { recordChallengeResult, getChallengeRecord, recordStat, unlockAchievement, MEDALS } from './achievements.js';
@@ -162,7 +162,7 @@ function tick(dt, w) {
     else if (outside > EXIT_GRACE || run.time > MAX_RUN) finalize(w, 'tijd');
   } else if (!activityBlock(w)) {
     const z = zoneAt(v.x, v.y);
-    if (z && Math.abs(v.speed) > 3) startRun(w, z);
+    if (z && driftRunMayStart(drift, v.speed)) startRun(w, z);
   }
   const pts = Math.round((run ? run.score : 0) + (drift.chain ? drift.cur : 0));
   if (drift.chain || run) {

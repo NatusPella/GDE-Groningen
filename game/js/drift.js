@@ -89,3 +89,7 @@ export function driftVoortgang(d, cfg = DRIFT) {
   const p = Math.max(0, Math.min(1, (t % cfg.step) / cfg.step));
   return { mult, max: false, p };
 }
+
+// Een driftzone-run begint pas bij een echte slip in de zone (#1460): wie gewoon over de rotonde reed (speed > 3) kreeg een
+// startkaart en een run die stil verdween, en kon zo per ongeluk een spookauto inleveren.
+export const driftRunMayStart = (d, speed) => Math.abs(speed || 0) > 3 && !!(d && (d.active || d.chain));
