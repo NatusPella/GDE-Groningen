@@ -187,6 +187,7 @@ shot('opgeslagen-spellen', async () => {
   key('Escape'); await sleep(400);
   if (document.querySelector('#saveslots')) { key('Escape'); await sleep(300); }
   for (let n = 2; n <= 7; n++) { try { S.deleteSlot(null, n); } catch (e) { /* weg */ } }
+  if (PM.isPauseMenuOpen()) PM.closePauseMenu(); // de tweede Escape opent anders het pauzemenu
 });
 
 // 5. de garage met de 3D-voertuigvoorbeelden
@@ -199,9 +200,11 @@ shot('garage', async () => {
   eigen.push(...nieuw);
   PM.openPauseMenu('garage'); await sleep(800);
   const root = document.querySelector('#pause-menu [data-panel="garage"] .pm-inner');
+  if (!root || root.closest('[hidden]')) throw new Error('het garagepaneel is niet open (pauzemenu ' + PM.isPauseMenuOpen() + ')');
   const cards = () => [...root.querySelectorAll('.gar-card')];
   for (let i = 0; i < 100 && root.querySelectorAll('.gar-ph img').length < cards().length; i++) await sleep(250);
   const c = root.querySelector('.gar-card[data-garage-select="hero"]') || cards()[0];
+  if (!c) throw new Error('geen kaarten in de garage');
   c.scrollIntoView({ block: 'center', behavior: 'instant' });
   await sleep(300);
   c.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
@@ -283,9 +286,12 @@ shot('cutscene-opening', async () => {
   window.__story.jump('M01', { start: true }); await sleep(1500);
   if (cine.isCinematicActive()) cine.skipCinematic();
   window.__story.jump('M00', { start: true }); w.clock = 10;
-  const lijn = document.querySelector('#cine .cine-line');
+  // de geënsceneerde opening (openingfilm.js, standaard sinds 21-11) zet zijn ondertitel in #intro-montage .im-sub, de oude opening en de
+  // gewone filmpjes in #cine .cine-line: kijk naar allebei (releasegate-proef 10-12: de regel "kwam niet" omdat alleen #cine werd gelezen)
+  const lijnNu = () => [document.querySelector('#intro-montage .im-sub.on'), document.querySelector('#cine .cine-line')].find((e) => e && /Martinitoren/.test(e.textContent))
+    || document.querySelector('#intro-montage .im-sub.on') || document.querySelector('#cine .cine-line');
   let gezien = false, laatste = '';
-  for (let i = 0; i < 900 && !gezien; i++) { await sleep(100); laatste = lijn ? lijn.textContent : laatste; gezien = !!lijn && /Martinitoren/.test(lijn.textContent); }
+  for (let i = 0; i < 900 && !gezien; i++) { await sleep(100); const lijn = lijnNu(); laatste = lijn ? lijn.textContent : laatste; gezien = !!lijn && /Martinitoren/.test(lijn.textContent); }
   if (!gezien) throw new Error('de regel met de Martinitoren kwam niet; laatste regel: ' + laatste);
   await sleep(1200);
   await capture('cutscene-opening', 100);
@@ -360,8 +366,11 @@ shot('boeren-trekker', async () => {
   const spot = await boerPlek();
   const SJ = D.sidejobs, BR = D.boerderij; BR.kies('bieten'); w.money = Math.max(w.money, 1500);
   await arrive(spot.x, spot.y + 4, 3000); hold = null;
+  // boeren-akker liet het veld gezaaid achter (het gewas groeit nog): dan is er geen taak en start de bijbaan niet ("Het gewas groeit
+  // nog N uur"; releasegate-proef 10-12: "geen ctx"). Een braak veld: de eerste taak is ploegen, met de trekker over de rijen.
+  BR.get().veld = { fase: 'braak', gewas: null, bodem: 0, zaai: 0, mest: 0, gezaaidOp: null, cult: 0, spuit: 0 };
   const ok = SJ.start('boerderij'); await sleep(2500);
-  const c = SJ.ctx(); if (!c) throw new Error('geen ctx ' + ok + JSON.stringify(SJ.last()));
+  const c = SJ.ctx(); if (!c) throw new Error('geen ctx ' + ok + JSON.stringify(SJ.last()) + ' melding: ' + JSON.stringify((w.messages || []).slice(-2).map((m) => m.text || m)));
   const v = c.vehicle; p.x = v.x; p.y = v.y; p.enterVehicle(v, w); await sleep(500);
   for (let t = 0; t < 60 && !(SJ.ctx() && SJ.ctx().data.ronde); t++) await sleep(500);
   const d = SJ.ctx().data; const r = d.rijen[1] || d.rijen[0];
@@ -720,6 +729,10 @@ for (const S of SHOTS) {
   if (!RS.only.length && /^(scout|missie-verken|probe)$/.test(S.name)) continue; // alleen op verzoek
   if (RS.only.length && !RS.only.some((o) => S.name === o || S.name.startsWith(o))) continue;
   const r = { name: S.name };
+  // elk beeld begint zonder open pauzemenu: een Escape die een vorig beeld als laatste stuurde (opgeslagen spellen sluit zijn
+  // venster met Escape) opende het menu, en dan deed openPauseMenu('garage') niets (een tweede open-verzoek telt niet, #920)
+  // en toonden de beelden erna het menu (releasegate-proef 10-12)
+  try { if (PM.isPauseMenuOpen()) { PM.closePauseMenu(); await sleep(300); } } catch (e) { /* verder */ }
   try { await S.fn(); } catch (e) { r.fout = String(e && e.stack || e).slice(0, 400); skipCine = true; ownShot = false; hold = null; try { if (cine.isCinematicActive()) cine.skipCinematic(); if (PM.isPauseMenuOpen()) PM.closePauseMenu(); } catch (e2) { /* verder */ } }
   const fresh = errors.splice(0); if (fresh.length) r.errors = fresh.slice(0, 5);
   rec.push(r);
