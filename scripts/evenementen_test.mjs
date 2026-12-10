@@ -83,6 +83,11 @@ const up = V.upcoming(1, 3);
 check('upcoming: drie, op datum', up.length === 3 && up[0].ev.from <= up[1].ev.from && up[1].ev.from <= up[2].ev.from);
 check('upcoming na de zomer leeg', V.upcoming(LAST_SUMMER_DAY + 1).length === 0);
 check('dateLabel: vandaag/nu/morgen', V.dateLabel(zl, zl.to) === 'vandaag' && V.dateLabel(zl, zl.from).startsWith('nu') && V.dateLabel(zl, zl.from - 1).startsWith('morgen'));
+// #1460: met het klokuur zegt een meerdaags evenement pas "nu" als het loopt
+check('dateLabel met uur: de eerste dag vóór het begin is vandaag', zl.to > zl.from && V.dateLabel(zl, zl.from, 10) === 'vandaag', V.dateLabel(zl, zl.from, 10));
+check('dateLabel met uur: tijdens de openingstijd nu', V.dateLabel(zl, zl.from, 15) === 'nu');
+check('dateLabel met uur: de laatste dag na het slot blijft vandaag', V.dateLabel(zl, zl.to, 10) === 'vandaag');
+check('upcoming geeft het uur door', V.upcoming(zl.from, 40, 10).find((u) => u.ev.id === zl.id)?.label === 'vandaag' && V.upcoming(zl.from, 40, 15).find((u) => u.ev.id === zl.id)?.label === 'nu');
 check('timeLabel', V.timeLabel(zl) === '14:00 - 24:00' && V.timeLabel(vw) === '22:00 - 23:30');
 
 // gezien
