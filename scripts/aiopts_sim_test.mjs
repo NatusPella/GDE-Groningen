@@ -353,7 +353,7 @@ await t('amb', 'Ambulance-melding: hij is binnen de tijd bij de melding, niet do
     const v = V.spawnVehicleOnRoad(map, rp.road, false, Math.random, false, false, rp, false, carModel('ambulance'));
     applyFleetFlags(v, 'ambulance');
     world.vehicles.push(v);
-    E.startCall(v, world);
+    E.startEmergencyCall(v, world);
     if (!v.call) continue;
     ritten++;
     const m = meter();

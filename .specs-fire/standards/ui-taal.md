@@ -332,3 +332,7 @@ Elke HUD-kaart (tip, muziekkaart, telefoon- en nieuwskaart, prestatietoast, acti
 ## Kaart "Hoe pittig moet het zijn?" en Instellingen > Moeilijkheid (#1169)
 
 **Regels.** Bij een nieuw spel en de allereerste start komt na de keuzekaart Alleen of Samen één DS3-kaart met drie niveaus (voorselectie Standaard, aanbevolen) en "Aanpassen"; de toets staat in de knop (1 tot 3, 4 voor Aanpassen), de focus volgt pijlen en WASD, Escape kiest Standaard, en een controller geeft dezelfde toetsen. De kaart heet nooit "Hoe wil je spelen?" (de keuzekaart). Later aanpasbaar onder Instellingen > Moeilijkheid met de uitleg dat sommige wijzigingen pas bij de volgende missie ingaan en wat Samen spelen doet. Testruns slaan de kaart over (Standaard). Naslag: [docs/MOEILIJKHEID-21-11.md](../../docs/MOEILIJKHEID-21-11.md).
+
+## Radio-bediening (F3q, 0.70)
+
+N kort: volgende zender (of de radio aan als hij uit staat). Shift+N: radio aan of uit. Alt+N: vorige zender. N vasthouden: het zenderwiel. Bij elke wissel een zenderkaart (beeldmerk, frequentie, dj, naam, genre, "Nu op") in zone E, linksboven de minikaart.

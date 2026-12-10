@@ -1,3 +1,4 @@
+import { devWarn } from '../devwarn.js';
 // The short tuning sound between two channels (kwaliteitsronde 0.70, F3q): instead of a hard cut, a 0,2 s sweep of band-filtered
 // noise with a faint whistle, like turning the dial of an old car radio. Synthesised with Web Audio (no file, no download) and played
 // through the music bus, so the music volume, the mute and the duck under a voice all apply (audio/radio.js calls it on a switch while
@@ -76,7 +77,7 @@ export function playTune(ctx, dest, { rng = Math.random } = {}) {
     fluit.start(t0);
     fluit.stop(end + 0.02);
     // everything leaves the graph once the sweep is over
-    src.onended = () => { try { src.disconnect(); bp.disconnect(); fluit.disconnect(); fg.disconnect(); env.disconnect(); } catch (e) { /* already gone */ } };
+    src.onended = () => { try { src.disconnect(); bp.disconnect(); fluit.disconnect(); fg.disconnect(); env.disconnect(); } catch (e) { /* already gone */ devWarn('radiotune', e); } };
   } catch (e) {
     return 0;
   }

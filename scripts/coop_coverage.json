@@ -2037,6 +2037,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "channelemblems",
+   "reden": "Beeldmerken van de radiozenders (F3q, 0.70): pure tekenfuncties voor de zenderkaart en het wiel op het eigen scherm. De zenderkeuze zelf gaat via de radio (de bestuurder kiest); dit bestand heeft geen spelstaat of netwerk."
+  },
+  {
    "glob": "linkpoll",
    "reden": "Linkwacht van de renderer (F3m, 0.70): welke shaderprogramma's per beeld gevraagd worden. Puur lokaal beeldwerk op het eigen scherm; geen spelstaat of netwerk."
   },

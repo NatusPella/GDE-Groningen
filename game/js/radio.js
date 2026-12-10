@@ -303,7 +303,7 @@ function checkNewChannels(w) {
   if (added.length) {
     announced = [...announced, ...added];
     saveChannel();
-    for (const id of added) w.addMessage(`Nieuwe zender: ${channelById(id).name}. Tik op {N} tot je hem hoort, of houd {N} vast voor het zenderwiel.`, 6);
+    for (const id of added) w.addMessage(`Nieuwe zender: ${channelById(id).name}. Tik {N} of houd {N} vast voor het wiel.`, 6);
   }
   const target = !vehState.kind && channelId === DEFAULT_CHANNEL && wanted !== DEFAULT_CHANNEL && open.includes(wanted) ? wanted : validChannel(channelId, open);
   if (target !== channelId) {

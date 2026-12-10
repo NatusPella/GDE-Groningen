@@ -23,7 +23,7 @@ function canSiren(v) {
   return !!v && !v.wrecked && (v.isPolice || v.isAmbulance) && !v.isBike && !v.isScooter;
 }
 
-export function startCall(v, world) { // (export: scripts/aiopts_sim_test.mjs)
+export function startEmergencyCall(v, world) { // (export: scripts/aiopts_sim_test.mjs)
   const map = world.map;
   for (let k = 0; k < 6; k++) {
     const a = Math.random() * Math.PI * 2, d = 250 + Math.random() * 400;
@@ -101,7 +101,7 @@ export function updateEmergency(dt, world) {
     if (v.stolenByPlayer || v.hijacked) { if (v.call) endCall(v); continue; }
     if (v.call) {
       if (callArrived(Math.hypot(v.call.x - v.x, v.call.y - v.y), v.stillFor || 0) || world.time > v.call.until || !v.road) endCall(v);
-    } else if (v.road && Math.random() < CALL_CHANCE_PER_S * dt) startCall(v, world);
+    } else if (v.road && Math.random() < CALL_CHANCE_PER_S * dt) startEmergencyCall(v, world);
   }
 }
 

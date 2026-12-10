@@ -1058,3 +1058,9 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Bij een overdracht wordt de overnemer host, ook als het BYE- of 'weg'-bericht van de oude host eerst aankomt; met twee spelers is de oude host daarna gast.
 - E naast de auto van de host is meerijden, ook als er een vrije auto in bereik staat.
 - Een HUD-kaart onthoudt de missie waar hij bij hoort; een missiewissel ruimt de kaarten van de vorige missie op (per speler, lokaal). Prestaties blijven staan.
+
+### Radio (F3q, #1460)
+
+- De bestuurder kiest de zender. De keuze gaat 1,6 s na de laatste tik over het net, zodat een meerijder niet op een tussenzender blijft hangen.
+- De meerijder hoort de zender van de bestuurder en ziet dezelfde zenderkaart met "de bestuurder kiest"; de eigen N van de meerijder wisselt niet.
+- Radio aan of uit is per speler. De zenderkaart is lokaal; achter het zenderwiel vertraagt de wereld niet in een sessie.
