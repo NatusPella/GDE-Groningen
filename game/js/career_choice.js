@@ -16,20 +16,11 @@ function vakVan(profiel, vak) {
 }
 const niveauVanVak = (d) => (!d ? 0 : Number.isFinite(d.niveau) ? d.niveau : niveauVan(Number(d.xp) || 0));
 
-// Helper: is een loopbaan gestart? (loopbaan.js heeft isGestart)
-function isLoopbaanGestart(profiel, vak) {
-  if (!profiel || !vak) return false;
-  if (Array.isArray(profiel.gestart) && profiel.gestart.includes(vak)) return true;
-  const vakData = vakVan(profiel, vak);
-  if (!vakData) return false;
-  return (vakData.xp && vakData.xp > 0) || (vakData.n && vakData.n > 0) || (vakData.niveau && vakData.niveau > 0);
-}
-
 // Moet een keuzemoment nu verschijnen?
 // Voorwaarden:
 //  - de stap is net voltooid
 //  - de speler heeft dit moment nog niet gezien (of koos "later beslissen")
-//  - de speler is de loopbaan al begonnen (intro-moment) of heeft de rang bereikt (rang-moment)
+//  - intro-moment: de stap zelf is de kennismaking (de kaart zegt "Je hebt zojuist ... ontgrendeld"); rang-moment: de speler heeft de rang bereikt
 //  - er is geen cutscene of missie actief
 export function shouldShowCareerChoice({ stapId, profiel, loopbaanProfiel, gezieneMomenten = new Set(), laterBeslissen = [] }) {
   if (!stapId || !profiel || !loopbaanProfiel) return null;
@@ -46,10 +37,9 @@ export function shouldShowCareerChoice({ stapId, profiel, loopbaanProfiel, gezie
     const keten = chainOfVak(m.loopbaan);
     if (profiel.vroeg && profiel.vroeg[keten]) return false;
 
-    // Voor intro: de loopbaan moet net zijn gestart
-    if (m.moment === 'intro') {
-      return isLoopbaanGestart(loopbaanProfiel, m.loopbaan);
-    }
+    // Voor intro: de stap is de kennismaking met het vak. Kwaliteitsronde 0.70 (werk-kader): eerder moest het vak al punten hebben,
+    // maar de verhaalstap geeft die niet (M11 telt geen punten voor Water), dus wie het vak nog niet speelde zag de kaart nooit.
+    if (m.moment === 'intro') return true;
 
     // Voor rang: de speler moet de rang hebben bereikt
     if (m.moment === 'rang') {

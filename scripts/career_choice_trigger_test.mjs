@@ -200,7 +200,7 @@ function testEchtProfiel() {
   const m = shouldShowCareerChoice({ stapId: 'M06', profiel: freshCareerChoiceProfile(), loopbaanProfiel: lp, gezieneMomenten: new Set(), laterBeslissen: [] });
   assert.ok(m && m.loopbaan === 'taxi' && m.moment === 'intro', 'intro-moment taxi verschijnt met het echte profiel');
   const leeg = shouldShowCareerChoice({ stapId: 'M06', profiel: freshCareerChoiceProfile(), loopbaanProfiel: L.nieuwProfiel(), gezieneMomenten: new Set(), laterBeslissen: [] });
-  assert.equal(leeg, null, 'zonder begonnen taxi geen intro');
+  assert.ok(leeg && leeg.loopbaan === 'taxi' && leeg.moment === 'intro', 'de stap zelf is de kennismaking: ook zonder punten voor taxi de intro (kwaliteitsronde 0.70)');
   const rang = CAREER_CHOICE_MOMENTS.find((x) => x.moment === 'rang');
   const lp2 = L.nieuwProfiel();
   L.tel(lp2, rang.loopbaan, { xp: L.XP_DREMPELS[rang.rang - 1] });
