@@ -33,7 +33,13 @@ t('naar wie: de bestuurder naar wie meerijdt, een stem alleen naar de bestuurder
 });
 t('receiveTune: de keuze van de bestuurder, een stem, uit, geblokkeerd en te snel', () => {
   const st = R.createRadioGroup(), a = { slot: 0, naam: 'Tammo' };
-  assert.equal(R.receiveTune(st, { k: 'zender', id: 'wierde' }, a, 10, { aan: false }).reden, 'uit');
+  // F4j: zonder de opt-in van de zinnen volgt de meerijder de bestuurder wel (de zender van het voertuig), alleen zonder regel; een stem blijft opt-in
+  { const s0 = R.createRadioGroup();
+    const u = R.receiveTune(s0, { k: 'zender', id: 'wierde' }, a, 5, { aan: false, voertuig: bus });
+    assert.equal(u.reden, 'uit'); assert.equal(u.toon, false); assert.equal(u.gevolgd, true, 'de keuze van de bestuurder geldt zonder zinnen');
+    assert.equal(s0.bestuurder.id, 'wierde'); assert.equal(R.groupChannel(s0, 1, [{ slot: 1, voertuig: bus, bestuurder: false }], OPEN), 'wierde', 'de meerijder volgt zonder zinnen');
+    const v0 = R.receiveTune(s0, { k: 'zender', id: 'noordkust', stem: true }, { slot: 2, naam: 'Tessa' }, 9, { aan: false });
+    assert.equal(v0.reden, 'uit'); assert.deepEqual(s0.votes, {}, 'een stem zonder zinnen telt niet'); }
   assert.equal(R.receiveTune(st, { k: 'zender', id: 'wierde' }, a, 10, { mag: false }).reden, 'geblokkeerd');
   assert.equal(R.receiveTune(st, { k: 'zender', id: 'nep' }, a, 10).reden, 'onbekend');
   assert.equal(R.receiveTune(st, { k: 'zender', id: 'wierde' }, null, 10).reden, 'onbekend');
@@ -138,7 +144,7 @@ t('wie later instapt hoort de zender van het voertuig; de host begrenst een spam
   assert.ok(s.gw[0].messages.length - voor <= 1, 'acht keuzes in een oogwenk: hooguit een komt door');
   S.setSetting('samenZinnen', false);
 });
-t('een gast die bestuurt kiest voor zijn passagiers; een geblokkeerde bestuurder wordt genegeerd; zonder opt-in niets', () => {
+t('een gast die bestuurt kiest voor zijn passagiers; een geblokkeerde bestuurder wordt genegeerd; zonder opt-in geen regel, wel de zender', () => {
   S.setSetting('samenZinnen', true);
   const s = session(2); s.step(2);
   s.hw.player.inVehicle = auto; s.hw.coopWielSlot = 1;
@@ -152,8 +158,9 @@ t('een gast die bestuurt kiest voor zijn passagiers; een geblokkeerde bestuurder
   S.setSetting('samenZinnen', false);
   const s2 = session(1); s2.step(2); s2.hw.player.inVehicle = auto; s2.hw.coopFigures = { 1: fig(1, auto) };
   N.shareTune(s2.hw, 'wierde'); s2.step(1);
-  assert.equal(regels(s2.gw[0], /zet .* op/).length, 0, 'zonder samenZinnen (opt-in) komt er niets in beeld');
-  assert.equal(N.groupTune(s2.gw[0], OPEN), null);
+  assert.equal(regels(s2.gw[0], /zet .* op/).length, 0, 'zonder samenZinnen (opt-in) komt er geen regel in beeld');
+  // F4j (testbank samenradio): de zender van de bestuurder is geen zin; zonder de opt-in (standaard uit) volgde de meerijder nooit
+  assert.equal(N.groupTune(s2.gw[0], OPEN), 'wierde', 'zonder samenZinnen volgt de meerijder de bestuurder toch');
 });
 t('solo of zonder sessie: niets te delen en niets te volgen', () => {
   assert.equal(N.shareTune(mk(), 'wierde'), false);
@@ -165,5 +172,21 @@ t('de haken: radio.js en main.js kennen de groep, het net kent het bericht', () 
   assert.match(lees('radio.js'), /setRadioGroup/); assert.match(lees('radio.js'), /groep: true/);
   assert.match(lees('main.js'), /setRadioGroup\(\{ bron/);
   assert.match(lees('coopnet.js'), /case 'zender'/);
+  // F4j (testbank samenradio): de gamelus van een gast stopte vóór updateRadio, dus N, Shift+N, Alt+N, het wiel en het volgen van de
+  // bestuurder deden bij een gast niets. De gasttak roept de radio nu zelf aan.
+  const gastTak = lees('main.js').split('\n').find((l) => l.includes("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal"));
+  assert.ok(gastTak && /updateRadio\(dt, world\)/.test(gastTak), 'de gasttak van main.js draait de radio');
+  // een gast in de auto van de gastheer heeft zelf geen inVehicle: zonder coopInVoertuig wisselde zijn N toch de zender
+  assert.match(lees('radio.js'), /radioPassenger\(world, \(p && p\.inVehicle\) \|\| !!\(world && world\.coopInVoertuig\)\)/);
+  // de zender van de bestuurder (groep) komt wel door de poort van de meerijder; zonder dit volgde een meerijder nooit
+  assert.match(lees('radio.js'), /if \(!auto && !groep && isPassenger\(\)\)/);
+  // na een bestuurderswissel deelt alleen de nieuwe bestuurder de zender; een meerijder die deelde, stemde en volgde daarna niet meer
+  assert.match(lees('radio.js'), /if \(inSharedVehicle\(w\)\) \{ if \(groupHook\.deel && !isPassenger\(\)\) shareSettle\.note/);
+  // de keuze van de bestuurder wordt bij de volgende tik gevolgd (coopnet.js zet radioGroepNu)
+  assert.match(lees('coopnet.js'), /if \(r\.gevolgd\) world\.radioGroepNu = true;/);
+  assert.match(lees('radio.js'), /w\.time < groupAt && !w\.radioGroepNu/);
+  // een open J/N-vraag (ook een die deze frame beantwoord wordt) laat de N van de radio met rust
+  assert.match(lees('radio.js'), /\|\| !!w\.radioJnBlock \|\| jnOpen\(w\)/);
+  assert.match(lees('main.js'), /world\.radioJnBlock = jnOpen\(world\);[^\n]*\n\s*if \(world\.coopNet \|\| world\.coopWissel\) tickCoopNet/);
 });
 console.log(`radiogroup_test: ${n}/${n} ok`);
