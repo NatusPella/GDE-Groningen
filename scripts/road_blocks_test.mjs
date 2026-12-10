@@ -74,7 +74,16 @@ else {
   ok(dik.length === 0, `gebouwen met > 30% op de rijbaan: ${dik.length} ${JSON.stringify(dik.slice(0, 3))}`);
   const sk = O.rows.filter((r) => r.x >= G.STADSKANAAL_WINDOW[0] && r.x <= G.STADSKANAAL_WINDOW[2] && r.y >= G.STADSKANAAL_WINDOW[1] && r.y <= G.STADSKANAAL_WINDOW[3] && !r.allowed && r.area <= 150 && r.share >= 0.2);
   ok(sk.length === 0, `Stadskanaal: geen huis of schuur (tot 150 m2) met 20% of meer op de rijbaan: ${JSON.stringify(sk.slice(0, 3))}`);
-  ok(O.bad.length <= 150, `gebouwen met > 15 m2 of > 30% op de rijbaan zonder naam of doorgang (rapport, plafond 150): ${O.bad.length}`);
+  // 10-12 (F3o): de 206 van het oude plafond (150, ook al op de wereld van 22-11) waren drie soorten. 34 hadden in het spel een
+  // doorgang of deur (een straat met tunnel=building_passage of covered=yes, een galerij op layer 1, een inrit die in de gevel eindigt):
+  // de audit las de passages uit de tegel, waar ze niet in staan; nu rekent hij ze zoals het spel (passages.js). Vijf daarvan waren
+  // dozen uit de oude Ommeland-data in Hoogkerk (de oude suikerfabriek over De Losplaats en de nieuwe straten): die laat de bouw nu
+  // weg (derive_tiles.mjs dropStaleBoxes). De overige 172 zijn gevels over de rand van de rijbaan: de hartlijn blijft 1,5 m vrij
+  // (building_clearance.mjs) en 166 liggen aan een straat zonder breedtetag (klassebreedte 6,5 m voor een woonstraat).
+  ok(O.blocks.length === 0, `gebouwen die de rijbaan blokkeren (> 30%, of dichter dan 1,5 m bij de hartlijn) zonder naam, doorgang of deur: ${O.blocks.length} ${JSON.stringify(O.blocks.slice(0, 3))}`);
+  ok(O.staleBoxes.length === 0, `dozen uit de oude data op een autoweg: ${O.staleBoxes.length} (een wereld van voor 10-12: opnieuw bouwen, build_province.mjs) ${JSON.stringify(O.staleBoxes.slice(0, 3).map((r) => r.gid))}`);
+  // rapport met plafond: een terugval in de bouw (clearance, klassebreedtes) valt zo op; gemeten 172 op de wereld van 28-11
+  ok(O.edges.length <= 200, `gevels over de rand van de rijbaan (> 15 m2, hartlijn vrij; rapport, plafond 200): ${O.edges.length}`);
 }
 if (fails) { console.log(fails + ' mislukt'); process.exit(1); }
 console.log('road_blocks_test: ok');

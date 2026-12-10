@@ -202,6 +202,55 @@ export function dropStillWetBuildings(feats, { maxWet = HARD_WET } = {}) {
   return drop.size;
 }
 
+// The old Ommeland data (build_province.mjs fillOldExtent, 27 tiles) has buildings as compact boxes, older than its
+// streets: on the former sugar-factory site a box of 22.700 m2 lay over De Losplaats and the
+// new streets, and the game cut a passage for the street through the old factory (building_road_overlap_audit, 10-12). A box
+// without name or landmark that a ground-level car road runs through (its centreline inside the box over THROUGH_M or more) or that
+// has more than STALE_AREA m2 on the carriageway is stale and is left out of the build. Only for the old boxes: an OSM footprint
+// keeps its passage (passages.js). In place on feats; -> the number dropped
+export const STALE_BOX = { THROUGH_M: 2, STALE_AREA: 15 };
+export function dropStaleBoxes(feats, { throughM = STALE_BOX.THROUGH_M, staleArea = STALE_BOX.STALE_AREA } = {}) {
+  const roads = feats.filter((f) => f.kind === 'roads' && CAR_WAYS.has(f.row.cat) && !f.row.bridge && !f.row.tunnel && !(f.row.layer < 0) && f.row.pts && f.row.pts.length > 1).map((f) => f.row);
+  const bFeats = feats.filter((f) => f.kind === 'buildings');
+  if (!roads.length || !bFeats.length) return 0;
+  const grid = new SpatialGrid(80);
+  for (const r of roads) grid.insert(r, polygonBounds(r.pts));
+  const drop = new Set();
+  for (const f of bFeats) {
+    const b = f.row, P = b.pts;
+    if (!P || P.length < 4 || b.name || b.landmark || b.landmarkKind || b.landmarkPart) continue;
+    const [x0, y0, x1, y1] = polygonBounds(P);
+    const near = grid.query(x0 - 8, y0 - 8, x1 + 8, y1 + 8);
+    if (!near.length) continue;
+    // the centreline inside the box, sampled every 0.5 m
+    let inside = 0;
+    for (const r of near) {
+      const Q = r.pts;
+      for (let i = 0; i + 1 < Q.length; i++) {
+        const L = Math.hypot(Q[i + 1][0] - Q[i][0], Q[i + 1][1] - Q[i][1]);
+        for (let t = 0.25; t < L; t += 0.5) {
+          const x = Q[i][0] + ((Q[i + 1][0] - Q[i][0]) * t) / L, y = Q[i][1] + ((Q[i + 1][1] - Q[i][1]) * t) / L;
+          if (x > x0 && x < x1 && y > y0 && y < y1 && inRing(x, y, P)) inside += 0.5;
+        }
+      }
+    }
+    if (inside >= throughM) { drop.add(f); continue; }
+    // the area on the carriageway (half width of the road row), sampled on a 1 m grid
+    let on = 0;
+    for (let x = x0 + 0.5; x < x1 && on <= staleArea; x += 1) for (let y = y0 + 0.5; y < y1; y += 1) {
+      if (!inRing(x, y, P)) continue;
+      if (near.some((r) => { const hw = (r.width || 4) / 2; for (let i = 0; i + 1 < r.pts.length; i++) if (segDist2(x, y, r.pts[i], r.pts[i + 1]) < hw * hw) return true; return false; })) on++;
+    }
+    if (on > staleArea) drop.add(f);
+  }
+  if (drop.size) {
+    const out = feats.filter((f) => !drop.has(f));
+    feats.length = 0;
+    for (const f of out) feats.push(f);
+  }
+  return drop.size;
+}
+
 // Water features that came from a waterway line (f.line) without a mapped width
 // get their ribbon again with the half width cut to the nearest footprint
 // (houseboats are meant to float and do not count). -> the number trimmed

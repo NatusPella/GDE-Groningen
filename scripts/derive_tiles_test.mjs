@@ -4,7 +4,7 @@
 // a footprint inside another of the same height steps up 0.4 m, a footway
 // through a solid block ends at its facade; and the result is deterministic.
 import assert from 'node:assert/strict';
-import { deriveFeatures, trimWaterways, slideOutOfWater, floatStuckSheds, cutDitches, ribbon, DITCH } from './world/derive_tiles.mjs';
+import { deriveFeatures, trimWaterways, slideOutOfWater, floatStuckSheds, cutDitches, ribbon, DITCH, dropStaleBoxes } from './world/derive_tiles.mjs';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
 const bld = (pts, o = {}) => ({ kind: 'buildings', row: { pts, h: 2, type: 'house', name: null, ...o } });
@@ -150,5 +150,29 @@ assert.equal(pier.row.pts[0][1], 297, 'the landing stage stays');
   assert.equal(cutDitches(F).cut, 0, 'a canal is not a ditch');
   const full = deriveFeatures([ditch([[0, 0], [100, 0]]), rail([[50, -20], [50, 20]])], { clear: false, clip: false });
   assert.equal(full.stats.ditchCut, 1, 'deriveFeatures cuts ditches');
+}
+// the old Ommeland boxes (build_province.mjs fillOldExtent): a box a street runs through, or with more than 15 m2 on the carriageway,
+// is older than the street and stays out of the build (Hoogkerk, 10-12: the old sugar factory over De Losplaats); a box beside the
+// street, a box with its front 1 m over the edge of the carriageway, a named box and a box over a bridge or a footway stay
+{
+  const F = [
+    road([[0, 0], [200, 0]]), // 6 m wide: the carriageway is y in [-3, 3]
+    bld(rect(10, -20, 40, 40)), // the street runs through it: dropped
+    bld(rect(60, 2, 30, 10)), // 30 m of front 1 m over the edge (30 m2): dropped
+    bld(rect(100, 2.5, 10, 8)), // 10 m of front 0.5 m over the edge (5 m2): stays
+    bld(rect(120, 5, 10, 8)), // beside the street: stays
+    bld(rect(140, -20, 40, 40), { name: 'Suikerloods' }), // named: stays
+    road([[0, 50], [200, 50]], { cat: 'foot', type: 'footway', width: 2 }), bld(rect(10, 45, 20, 10)), // a footway: stays
+    road([[0, 80], [200, 80]], { bridge: true }), bld(rect(10, 75, 20, 10)), // a bridge over it: stays
+  ];
+  const n0 = F.filter((f) => f.kind === 'buildings').length;
+  assert.equal(dropStaleBoxes(F), 2, 'two stale boxes on the street');
+  const left = F.filter((f) => f.kind === 'buildings').map((f) => f.row.pts[0].join());
+  assert.equal(left.length, n0 - 2);
+  assert.ok(!left.includes('10,-20'), 'the box the street runs through is gone');
+  assert.ok(!left.includes('60,2'), 'the box with 30 m2 on the carriageway is gone');
+  for (const k of ['100,2.5', '120,5', '140,-20', '10,45', '10,75']) assert.ok(left.includes(k), 'box at ' + k + ' stays');
+  assert.equal(F.filter((f) => f.kind === 'roads').length, 3, 'the roads stay');
+  assert.equal(dropStaleBoxes(F), 0, 'a second run drops nothing');
 }
 console.log('derive_tiles_test ok');
