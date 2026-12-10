@@ -1,6 +1,7 @@
 // Een zenderwissel geeft meteen andere muziek (29-11): pure wisselregel en een gemockte audiolaag.
 //   a. pickChannelTrack: altijd uit de pool van de zender, nooit het nummer dat net speelde, eigen geschiedenis per zender;
-//   b. createSwitchFade: het oude nummer wacht op het nieuwe, dan een korte crossfade, en gaat anders toch weg;
+//   b. createSwitchMix: het oude nummer wacht op het nieuwe, dan een korte crossfade, en gaat anders toch weg; bij doortikken loopt elk
+//      nummer vanaf zijn eigen niveau weg en pauzeert pas als het stil is (F4i); rampGain zet een gain zonder stap;
 //   c. audio/radio.js met nepelementen: de nieuwe bron start meteen, de oude stopt binnen de grens, ook als de radio uit stond,
 //      vastgehouden werd of midden in een praatblok zat; nooit hetzelfde nummer.
 //   node scripts/radioswitch_test.mjs
@@ -36,7 +37,7 @@ globalThis.Audio = FakeAudio;
 const manifestPath = new URL('../game/audio/gmusic/manifest.json', import.meta.url);
 globalThis.fetch = async () => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(manifestPath, 'utf8')) });
 
-const { pickChannelTrack, createSwitchFade, liveStart, SWITCH_FADE_S, SWITCH_WAIT_MAX_S, SWITCH_BUDGET_S, SWITCH_DUCK, SWITCH_DUCK_S, LIVE_MIN_S } = await import('../game/js/radioswitch.js');
+const { pickChannelTrack, createSwitchMix, rampGain, liveStart, GAIN_RAMP_S, SWITCH_FADE_S, SWITCH_WAIT_MAX_S, SWITCH_BUDGET_S, SWITCH_DUCK, SWITCH_DUCK_S, LIVE_MIN_S } = await import('../game/js/radioswitch.js');
 const { CHANNELS, channelById, channelTracks } = await import('../game/js/radiochannels.js');
 const { tracksFromManifest } = await import('../game/js/radiomanifest.js');
 const radio = await import('../game/js/audio/radio.js');
@@ -75,34 +76,81 @@ ok(pickChannelTrack({ channelId: 'gmusic', tracks: [], rng }) === null, 'geen nu
 
 // --- b. de crossfade --------------------------------------------------------------------------------------------------
 {
-  const f = createSwitchFade();
+  const f = createSwitchMix();
   ok(f.step(0) === null && !f.active(), 'zonder wissel geen fade');
-  f.begin(10);
+  f.begin(10, [['A', 1]], 'B', 0);
   let r = f.step(10);
-  ok(r.old === 1 && r.next === 0 && !r.done, 'op het moment van de wissel speelt het oude nummer nog vol');
+  ok(r.gains.get('A') === 1 && r.next === 0 && !r.done, 'op het moment van de wissel speelt het oude nummer nog vol');
   r = f.step(10 + SWITCH_DUCK_S / 2);
-  ok(r.old < 1 && r.old > SWITCH_DUCK && r.next === 0, 'het oude nummer zakt meteen weg (geen harde knip)', r);
+  ok(r.gains.get('A') < 1 && r.gains.get('A') > SWITCH_DUCK && r.next === 0, 'het oude nummer zakt meteen weg (geen harde knip)', [...r.gains]);
   r = f.step(10.5);
-  ok(Math.abs(r.old - SWITCH_DUCK) < 1e-9 && r.next === 0 && !r.done, 'het oude nummer wacht zacht (onder het afstemgeluid) tot het nieuwe speelt', r);
+  ok(Math.abs(r.gains.get('A') - SWITCH_DUCK) < 1e-9 && r.next === 0 && !r.done, 'het oude nummer wacht zacht (onder het afstemgeluid) tot het nieuwe speelt', [...r.gains]);
   ok(SWITCH_DUCK > 0 && SWITCH_DUCK <= 0.3 && SWITCH_DUCK_S <= 0.15, 'het zakken is kort en niet tot stilte', { SWITCH_DUCK, SWITCH_DUCK_S });
   f.newPlaying(10.6);
   r = f.step(10.6 + SWITCH_FADE_S / 2);
-  ok(r.old > SWITCH_DUCK * 0.6 && r.old < SWITCH_DUCK * 0.8 && r.next > 0.6 && r.next < 0.8 && !r.done, 'halverwege komt het nieuwe op en loopt het oude verder weg (gelijk vermogen)', r);
-  r = f.step(10.6 + SWITCH_FADE_S + 0.01);
-  ok(r.done && r.old < 1e-9 && r.next > 0.999 && !f.active(), 'na de fade is het oude nummer weg');
-  f.begin(20);
+  ok(r.gains.get('A') > SWITCH_DUCK * 0.6 && r.gains.get('A') < SWITCH_DUCK * 0.8 && r.next > 0.6 && r.next < 0.8 && !r.done, 'halverwege komt het nieuwe op en loopt het oude verder weg (gelijk vermogen)', [...r.gains, r.next]);
+  r = f.step(10.6 + SWITCH_FADE_S + 0.001);
+  ok(r.gains.get('A') < 1e-9 && r.next > 0.999 && !r.stop.length, 'na de fade is het oude nummer stil, maar nog niet gepauzeerd (de ramp in de graaf loopt nog)', r.stop);
+  r = f.step(10.6 + SWITCH_FADE_S + GAIN_RAMP_S + 0.002);
+  ok(r.done && r.stop.includes('A') && !f.active(), 'pas daarna mag het oude nummer pauzeren', r.stop);
+  f.begin(20, [['A', 1]], 'B', 0);
   r = f.step(20 + SWITCH_WAIT_MAX_S + 0.01);
-  ok(!r.done, 'wachtgrens bereikt: de fade begint');
+  ok(!r.done && r.gains.get('A') > 0, 'wachtgrens bereikt: de fade begint');
   r = f.step(20 + SWITCH_WAIT_MAX_S + 0.01 + SWITCH_FADE_S + 0.01);
-  ok(r.done && r.old < 1e-9, 'een nieuw nummer dat niet op gang komt laat het oude niet doorspelen');
+  r = f.step(20 + SWITCH_WAIT_MAX_S + 0.01 + SWITCH_FADE_S + GAIN_RAMP_S + 0.02);
+  ok(r.stop.includes('A'), 'een nieuw nummer dat niet op gang komt laat het oude niet doorspelen');
 }
 ok(SWITCH_FADE_S <= SWITCH_BUDGET_S, 'de crossfade past binnen de grens van 300 ms');
 // het nieuwe element speelt al vóór het zakken klaar is: de crossfade begint vanaf waar het oude nummer toen stond (geen sprong omhoog)
 {
-  const f = createSwitchFade();
-  f.begin(0); f.newPlaying(SWITCH_DUCK_S / 2);
+  const f = createSwitchMix();
+  f.begin(0, [['A', 1]], 'B'); f.newPlaying(SWITCH_DUCK_S / 2);
   const r = f.step(SWITCH_DUCK_S / 2 + 1e-6);
-  ok(r.old <= 1 && r.old > SWITCH_DUCK && r.next < 0.05, 'een snel nieuw nummer: het oude gaat vanaf zijn niveau verder weg', r);
+  ok(r.gains.get('A') <= 1 && r.gains.get('A') > SWITCH_DUCK && r.next < 0.05, 'een snel nieuw nummer: het oude gaat vanaf zijn niveau verder weg', [...r.gains]);
+}
+// F4i: doortikken. Bij elke wissel loopt alles wat klonk vanaf zijn eigen niveau weg (geen sprong op het moment van de wissel), hooguit
+// één nummer (het luidste) wacht als brug op het nieuwe, en elk nummer wordt pas gepauzeerd als het stil is
+{
+  const f = createSwitchMix();
+  const level = new Map([['A', 1]]);
+  let t = 0, cur = 'A', n2 = 0, jumps = 0, stoppedLoud = 0;
+  const keys = ['B', 'C', 'D', 'E', 'F', 'A2'];
+  const apply = (r) => { if (!r) return; for (const [k, g] of r.gains) level.set(k, g); level.set(cur, r.next); for (const k of r.stop) { if ((level.get(k) || 0) > 0.001) stoppedLoud++; level.delete(k); } };
+  for (const [i, k] of keys.entries()) {
+    const before = new Map(level);
+    f.begin(t, [[cur, level.get(cur)]], k, 0);
+    const r = f.step(t);
+    for (const [kk, g] of r.gains) if (before.has(kk) && Math.abs(before.get(kk) - g) > 1e-9) jumps++;
+    cur = k; apply(r);
+    // het nieuwe nummer laadt 0,06 s; de volgende tik komt na 0,12 s (snel) of later
+    for (let s = 0; s < (i < 4 ? 0.12 : 0.9); s += 1 / 60) { t += 1 / 60; if (s >= 0.06) f.newPlaying(t); apply(f.step(t)); n2 = Math.max(n2, [...level.values()].filter((g) => g > 0.01).length); }
+  }
+  for (let s = 0; s < 3; s += 1 / 60) { t += 1 / 60; apply(f.step(t)); }
+  ok(jumps === 0, 'doortikken: geen nummer springt op het moment van een wissel', jumps);
+  ok(stoppedLoud === 0, 'doortikken: geen nummer gepauzeerd terwijl het nog klonk', stoppedLoud);
+  ok(!f.active() && level.size === 1 && level.get(cur) > 0.999, 'doortikken: daarna speelt alleen het laatste nummer, vol', [...level]);
+  ok(n2 <= 3, 'doortikken: hooguit drie nummers tegelijk hoorbaar (oud, brug, nieuw), en kort', n2);
+}
+// F4i: een nummer dat nog wegloopt en weer gekozen wordt (kleine pool), komt van zijn eigen niveau op en springt niet
+{
+  const f = createSwitchMix();
+  f.begin(0, [['A', 1]], 'B'); f.newPlaying(0.05);
+  const r0 = f.step(0.1);
+  const gA = r0.gains.get('A');
+  f.begin(0.1, [['B', r0.next]], 'A', gA); f.newPlaying(0.1);
+  const r1 = f.step(0.1);
+  ok(Math.abs(r1.next - gA) < 1e-9 && !r1.gains.has('A'), 'een teruggekozen nummer gaat verder van zijn niveau', [gA, r1.next]);
+}
+// rampGain: een AudioParam krijgt een ramp vanaf waar hij is; zonder automatie (nepparam) gewoon de waarde
+{
+  const calls = [];
+  const p = { value: 0.4, cancelScheduledValues: (t) => calls.push(['cancel', t]), setValueAtTime: (v, t) => calls.push(['set', v, t]), linearRampToValueAtTime: (v, t) => calls.push(['ramp', v, t]) };
+  rampGain(p, 0.9, 5);
+  ok(JSON.stringify(calls) === JSON.stringify([['cancel', 5], ['set', 0.4, 5], ['ramp', 0.9, 5 + GAIN_RAMP_S]]), 'rampGain: vanaf de huidige waarde naar de nieuwe in GAIN_RAMP_S', calls);
+  const q = { value: 0.2 };
+  rampGain(q, 0.7, NaN); rampGain(q, NaN, 1);
+  ok(q.value === 0.7, 'rampGain zonder tijd of zonder automatie zet de waarde; een NaN verandert niets', q.value);
+  ok(GAIN_RAMP_S >= 0.01 && GAIN_RAMP_S <= 0.05, 'de ramp is kort genoeg om bij te houden en lang genoeg tegen een tik', GAIN_RAMP_S);
 }
 // --- b2. een zender die al liep: het nummer begint ergens in het eerste deel (F3q) ----------------------------------------------------
 {
@@ -113,6 +161,10 @@ ok(SWITCH_FADE_S <= SWITCH_BUDGET_S, 'de crossfade past binnen de grens van 300 
   ok(liveStart({ start: 1.5, end: LIVE_MIN_S - 1 }, () => 0.9) === 1.5, 'een kort nummer begint vooraan');
   ok(liveStart({ start: 0, end: 0 }, () => 0.9) === 0 && liveStart(null) === 0, 'zonder einde of nummer: vooraan, nooit een fout');
   ok(liveStart(t, () => NaN) > 2, 'een kapotte toevalsbron geeft een geldige plek');
+  // F4i: drie nummers hebben geen eindtijd in het manifest (alleen een stil eind krijgt er een); gemeten begonnen die steeds vooraan
+  ok(liveStart({ start: 1.45 }, () => 0.5, 200) > 1.45 + 6 && liveStart({ start: 1.45 }, () => 1, 200) < 200 - 60, 'zonder eindtijd telt de lengte van het bestand', liveStart({ start: 1.45 }, () => 0.5, 200));
+  ok(liveStart({ start: 1.45 }, () => 0.5) === 1.45 && liveStart({ start: 0, end: 0 }, () => 0.5, NaN) === 0, 'zonder eindtijd en zonder bekende lengte: vooraan');
+  ok(liveStart({ start: 2, end: 120 }, () => 1, 400) <= 2 + 6 + 118 * 0.55 + 0.1, 'een eindtijd uit het manifest wint van de lengte van het bestand');
 }
 
 // --- c. de audiolaag --------------------------------------------------------------------------------------------------
@@ -212,6 +264,36 @@ for (const id of ['tokkie', 'wierde', 'nachtstreek', 'gmusic', 'tokkie']) {
   run(0.3);
   ok(playingEls().length === 1 && poolOf('wierde').has(cur().gmusicTrack.id), 'de muziek van de nieuwe zender speelt');
   ok(started === 1, 'het blok is één keer begonnen');
+}
+
+// F4i: snel doortikken (vier wissels binnen 0,5 s) en langzaam: een nummer wordt nooit gepauzeerd terwijl het nog hoorbaar is, de gain
+// van een spelend nummer springt nooit (hooguit SPRONG per beeld, de fades lopen als ramp), en na de overgang speelt er één nummer
+{
+  const SPRONG = 0.15;
+  const els = () => radio.radioTrackEls();
+  const hard = [], jumps = [];
+  const pause0 = FakeAudio.prototype.pause;
+  FakeAudio.prototype.pause = function () { if (!this.paused && this.gmusicGain && this.gmusicGain.gain.value > 0.05) hard.push([this.src, this.gmusicGain.gain.value]); return pause0.call(this); };
+  const watch = () => {
+    const before = new Map(els().map((e) => [e, e.paused ? null : e.gmusicGain.gain.value]));
+    frame();
+    for (const [e, g] of before) if (g !== null && !e.paused && Math.abs(e.gmusicGain.gain.value - g) > SPRONG) jumps.push([e.src, g, e.gmusicGain.gain.value]);
+  };
+  radio.setRadioProgramme(progOf('gmusic'));
+  for (let i = 0; i < 60; i++) watch();
+  for (const [gapS, label] of [[0.12, 'snel'], [0.3, 'middel'], [1.6, 'langzaam']]) {
+    hard.length = 0; jumps.length = 0;
+    for (const id of ['tokkie', 'wierde', 'nachtstreek', 'gmusic']) {
+      radio.setRadioProgramme(progOf(id));
+      radio.setRadioChannel(id);
+      for (let t = 0; t < gapS; t += 1 / 60) watch();
+    }
+    for (let t = 0; t < 2.5; t += 1 / 60) watch();
+    ok(hard.length === 0, label + ' doortikken: geen nummer hard gestopt terwijl het nog klonk', hard.slice(0, 3));
+    ok(jumps.length === 0, label + ' doortikken: geen gainsprong in een spelend nummer', jumps.slice(0, 3));
+    ok(playingEls().length === 1 && cur().gmusicGain.gain.value > 0.99, label + ' doortikken: daarna speelt één nummer op volle sterkte', playingEls().length);
+  }
+  FakeAudio.prototype.pause = pause0;
 }
 
 console.log(`radioswitch_test: ${n} controles ok`);
