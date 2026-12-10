@@ -55,7 +55,7 @@ export function buildFallenBale(tilt = 0.25) {
 }
 
 // A milk churn standing upright with its lid on (melkbus lies along +x with the mouth at +x; busdeksel on top).
-export function buildMilkChurn() {
+function buildMilkChurn() {
   const g = new THREE.Group();
   const bus = propMesh('melkbus');
   bus.rotation.z = Math.PI / 2;

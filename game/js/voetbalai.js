@@ -115,7 +115,7 @@ export function aiIntentie(m, p, dt) {
 
 // Waar een verdediger (en op een groot veld een middenvelder) staat als de tegenstander de bal heeft: zijn vormingsplek, een stuk naar de lijn van de drager naar het
 // midden van het eigen doel geschoven als hij tussen die twee staat. DEKKING.mee is het deel van de weg naar die lijn.
-export const DEKKING = { mee: 0.55, rollen: ['verdediger', 'middenvelder'] };
+const DEKKING = { mee: 0.55, rollen: ['verdediger', 'middenvelder'] };
 export function dekPlek(p, spot, drager) {
   if (!drager || !DEKKING.rollen.includes(p.rol)) return spot;
   const gy = ownGoalY(p.team), dy = gy - drager.y;
@@ -181,7 +181,7 @@ function dragerIntentie(m, p, lv) {
 
 // Hoe goed is een schot van p naar het punt `doel` (kans per besluit, 0..1): dichtbij en een vrije lijn langs de veldspelers (de keeper telt niet mee: die staat
 // altijd op de lijn) maken het een kans; een dichte lijn van ver is bijna nooit een schot. Puur; de getallen staan in SCHOT (scripts/voetbal_wedstrijdbalans_test.mjs).
-export const SCHOT = { dichtbij: 0.15, basisDicht: 0.14, basisVer: -0.03, vrij: 0.1, half: 0, dicht: -0.1, druk: 0.04, hoek: 0.5, hoekSpreiding: 0.35 };
+const SCHOT = { dichtbij: 0.15, basisDicht: 0.14, basisVer: -0.03, vrij: 0.1, half: 0, dicht: -0.1, druk: 0.04, hoek: 0.5, hoekSpreiding: 0.35 };
 export function schotKans(m, p, doel, dgoal, druk) {
   const vx = doel.x - p.x, vy = doel.y - p.y, l2 = vx * vx + vy * vy || 1;
   let lijn = 99;

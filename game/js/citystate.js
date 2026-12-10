@@ -74,7 +74,7 @@ export const VERANDERINGEN = [
     dressing: { thuis: 4 }, dagboek: 'De muren thuis tonen wat jullie deden.' },
 ];
 const BY_ID = new Map(VERANDERINGEN.map((v) => [v.id, v]));
-export const verandering = (id) => BY_ID.get(id) || null;
+const verandering = (id) => BY_ID.get(id) || null;
 
 // De vier thuisstanden als propset (data; de bouwer koppelt ze aan de bestaande flat-interieurs, zie docs/VERHAAL-THUIS-21-11.md).
 // Stand 2 houdt alles van stand 1 (bestaand bezit blijft staan). Stand 3 is een ander huis: het eerste blijft bezoekbaar (eerstHuisBlijft).

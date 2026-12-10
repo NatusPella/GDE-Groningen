@@ -9,12 +9,12 @@
 import { devWarn } from './devwarn.js';
 
 export const RIT_MIN_M = 250;       // dichterbij is lopen: niets te warmen
-export const RIT_STEP_M = 200;      // de afstand tussen twee punten van de lijn (warmRoute dunt zelf verder uit)
+const RIT_STEP_M = 200;      // de afstand tussen twee punten van de lijn (warmRoute dunt zelf verder uit)
 export const RIT_MAX_M = 6000;      // verder weg (een reis met de trein of de bus) warmt de eigen rit van dat vervoer (reisrit3d.js)
 export const RIT_PREWARM_AT = [120, 320, 520]; // m langs de lijn: hier worden de gebouwen voorgebouwd
-export const RIT_PREWARM_R = 110;   // m rond elk van die punten (de straal van een cutscene-prewarm)
-export const RIT_PREWARM_S = 30;    // s: zo lang blijven die voorgebouwde gebouwen bewaard
-export const RIT_CHECK_S = 1;       // s tussen twee keer kijken naar de gids
+const RIT_PREWARM_R = 110;   // m rond elk van die punten (de straal van een cutscene-prewarm)
+const RIT_PREWARM_S = 30;    // s: zo lang blijven die voorgebouwde gebouwen bewaard
+const RIT_CHECK_S = 1;       // s tussen twee keer kijken naar de gids
 
 // Het doel van de gids als sleutel: de stap en de plek op 50 m nauwkeurig (een gids die een paar meter verschuift is hetzelfde doel)
 export function guideKey(g) {
