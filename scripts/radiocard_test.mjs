@@ -59,7 +59,8 @@ ok(dialPct('120') === 100 && dialPct('50') === 0, 'een frequentie buiten de band
 {
   const m = cardModel({ channelId: 'wierde', on: true, now: null, list });
   ok(m.kind === 'zender' && m.title === 'Wierde Radio' && m.emblem === 'wierde', 'kaart: naam en beeldmerk', m);
-  ok(m.eyebrow === '93,1 FM · DJ Boer Harm', 'kaart: frequentie en DJ boven de naam', m.eyebrow);
+  ok(m.eyebrow === '93,1 FM · met Boer Harm', 'kaart: frequentie en dj boven de naam', m.eyebrow);
+  ok(cardModel({ channelId: 'tokkie', list }).eyebrow === '96,8 FM · met DJ Bonkie', 'een dj die zelf DJ heet krijgt het woord niet dubbel');
   ok(m.genre === 'Streekmuziek vanaf de terp', 'kaart: het genre van de zender', m.genre);
   ok(m.nowLabel === 'Zender' && m.now.startsWith('Wierde Radio: de terp op'), 'zonder titel staat het DJ-fragment (de ident) er', m);
   ok(m.dial > 20 && m.dial < 35 && m.marks.some((k) => k.id === 'wierde'), 'de naald staat op 93,1 en de zender heeft een merkje', m.dial);

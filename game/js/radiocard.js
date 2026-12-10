@@ -52,7 +52,7 @@ export function cardModel({ channelId = null, on = true, now = null, source = 's
   }
   const chan = channelById(channelId) || CHANNELS[0];
   const freq = chan.frequency ? `${chan.frequency} FM` : '';
-  const eyebrow = source === 'bestuurder' ? [freq, 'de bestuurder kiest'].filter(Boolean).join(' · ') : [freq, `DJ ${chan.dj}`].filter(Boolean).join(' · ');
+  const eyebrow = source === 'bestuurder' ? [freq, 'de bestuurder kiest'].filter(Boolean).join(' · ') : [freq, chan.dj ? `met ${chan.dj}` : ''].filter(Boolean).join(' · ');
   const line = nowLine(now, chan);
   const isTitle = !!(now && now.kind === 'muziek' && now.title);
   return {
