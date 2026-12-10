@@ -234,3 +234,9 @@ De kern (eigenaar, 21-11): twee net afgestudeerde vrienden zoeken een plekje in 
 
 Opgelost op 25-10: de dubbele kermisdatum, "KEI-week" op vier plekken, Tessa's
 stemprofiel, en de verouderde `built`-comment.
+
+## Keuzes kwaliteitsronde 0.70 (S16, #1460)
+
+- Klus- en verkenstappen die geen verhaal dragen zijn een vrije keuze (17 stappen); scènes die verhaal dragen blijven verplicht. Hoofdlijn ongeveer 30 uur, totaal ongeveer 58 uur.
+- Elke mijlpaal krijgt een hoofdstukkaart; recapkaart en verhaalstand tonen het hoofdstuk, niet de akte.
+- De terugkeerscène van fase 3 komt pas na M26.

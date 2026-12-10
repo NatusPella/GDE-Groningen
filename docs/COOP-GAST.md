@@ -1022,3 +1022,9 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - E in het voertuig van de host is uitstappen. Na het instappen staat er 1,2 s rust (`INSTAP_RUST`, op de klok van de host), zodat een tweede E de bestuurder er niet meteen weer uitzet.
 - De uitnodiging voor een bijbaan pauzeert tijdens een gezamenlijke pauze.
 - In een eigen voertuig verschijnt geen meerijtip.
+
+### Keuzes op aanbeveling (S16, #1460)
+
+- De vrije klusjes, de hoofdstukkaart, de openingsfilm en het ritgesprek zijn per speler en lokaal.
+- De dozenmeter in M28 is gedeeld; de keuzeregels op de uitslag van M26 tonen alleen wie meedeed.
+- Vrij wisselen tussen Tammo en Tessa (B) kan niet in Samen spelen; de bonus van Tammo (minder klapschade en goedkopere reparatie) geldt per speler.

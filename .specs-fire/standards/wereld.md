@@ -141,3 +141,7 @@ Een vaste akker houdt voorbij het einde van een rij minstens 14 m vrij van water
 ## Laden achter het laadscherm (#1487)
 
 Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld; het streamingbudget per frame is max(20, 0,5 × frametijd) ms, tot 80 ms. Zo komt de omgeving ook op een drukke computer binnen ongeveer 15 s klaar. Meten: `scripts/qa/laadtijd_meet.mjs`; test: `scripts/laadtijd_test.mjs`.
+
+## Huis van Beppe (S16)
+
+Het huis van Beppe ligt binnen de provincie Groningen (ongeveer 40 m van de grens), zodat het in de gestreamde wereld staat.
