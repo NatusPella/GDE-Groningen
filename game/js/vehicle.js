@@ -1370,8 +1370,8 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
       // wrecks are solid, heavy obstacles; two wrecks never interact
       // a boat and a car only ever share x/y with a bridge deck between them
       if (b.sinking || (a.wrecked && b.wrecked) || !a.isBoat !== !b.isBoat) continue;
-      // a film car or Jelle's scripted skutsje never touches the player (#964/#968)
-      if (a.ghost || b.ghost) continue;
+      // a film car or Jelle's scripted skutsje never touches the player (#964/#968); a racer on paper (offstagerun.js) touches nobody
+      if (a.ghost || b.ghost || a.offstage || b.offstage) continue;
       // two far cars the simulation worker drives keep their own gaps (simbridge.js)
       if (a._wid && b._wid) continue;
       // a helicopter in the air passes over everything

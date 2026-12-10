@@ -2323,7 +2323,9 @@ export function spawnChaseVehicle(world, def, st) { // (export: scripts/aiopts_s
   v.label = st.name || '';
   const first = st.route && st.route[0];
   const goal = (st.toTrain && fjordLoadPoint()) || (first ? { x: first.at[0], y: first.at[1] } : { x: st.flee[0], y: st.flee[1] });
-  v.aiOpts = { goal: { x: goal.x, y: goal.y }, chase: true, cruise: st.cruise || 15 };
+  // F3v (#1460): offstage: ver van iedere speler rijdt hij op papier verder langs het wegennet (offstagerun.js), ook buiten de
+  // geladen tegels; anders bleef de racer van M14 aan de rand van de geladen wereld heen en weer rijden en verloor wie niets deed nooit
+  v.aiOpts = { goal: { x: goal.x, y: goal.y }, chase: true, cruise: st.cruise || 15, offstage: true };
   // waiting at the groothandel: off the road graph (so traffic AI leaves it be) until it flees
   if (st.parked) { v.parkedRoad = v.road; v.parkedAi = v.aiOpts; v.road = null; v.aiOpts = null; v.speed = 0; }
   if (!st.parked) markChaser(v, roleOfModelName(v.model && v.model.name));
