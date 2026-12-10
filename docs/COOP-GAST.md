@@ -1052,3 +1052,9 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - Vrij wisselen (B) en het item in het actiewiel werken alleen buiten een echte sessie; het eigen spel telt niet als sessie.
 - De klok van een missiestap en de bumpertijd van een achtervolger volgen de stand van het apparaat dat de missie draait (de wereld van de host).
 - Gebouwhoogtes, de pet op het hoofd en het wegsnijden van borden in interieurs zijn wereld- en figuurdata: iedereen ziet hetzelfde.
+
+### Overdracht, terug-instappen en missiekaarten (F3i, #1474)
+
+- Bij een overdracht wordt de overnemer host, ook als het BYE- of 'weg'-bericht van de oude host eerst aankomt; met twee spelers is de oude host daarna gast.
+- E naast de auto van de host is meerijden, ook als er een vrije auto in bereik staat.
+- Een HUD-kaart onthoudt de missie waar hij bij hoort; een missiewissel ruimt de kaarten van de vorige missie op (per speler, lokaal). Prestaties blijven staan.
