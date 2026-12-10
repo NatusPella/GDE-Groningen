@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Radio op een aanraakscherm: in elke auto, boot, trein, heli, vliegtuig en als duif staan nu Radio (de volgende zender) en Zenders (het zenderwiel met Uit) achter Meer. Eerst kon je de radio alleen te voet wisselen en nooit uitzetten. In het zenderwiel tik je een zender of Uit; tik ernaast om te sluiten. Samen spelen: de radio is van ieder zelf; een passagier ziet "De bestuurder kiest de zender", net als op toetsenbord en controller.
+- Aanraakscherm: in een auto, op een fiets en op een motor staat geen knop Hef meer; die deed daar niets (de hef hoort bij de trekker, en die houdt hem). Samen spelen: geen verschil, het is je eigen scherm.
 - Het zenderwiel ging op een telefoon meteen weer dicht na de tik die het opende, en het wegvervagende wiel ving nog even je volgende tik. Allebei opgelost; onder het wiel staat op een aanraakscherm wat je met je vinger doet in plaats van toetsen.
 - Controller: de indeling en het spiekbriefje noemen de D-pad omhoog te voet weer goed: de volgende zender (vasthouden: zenders kiezen); aan of uit staat in het acties-wiel. De hulp onder Besturing legt de radio nu ook uit voor controller en aanraken.
 - Telefoon-app: als je de app naar de achtergrond stuurt terwijl het pauzemenu al open staat, blijft het spel gepauzeerd. Eerst sloot die stap het menu juist en liep het spel op de achtergrond door. Samen spelen: alleen je eigen spel; je medespelers merken niets.
