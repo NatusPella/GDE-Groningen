@@ -111,5 +111,14 @@ check('galerijnoot: bijna vol waarschuwt vooraf', /nu vol \(24 van 24\)/.test(F.
 check('galerijnoot: vol zegt dat de oudste weg is en het bestand blijft', /vol \(24\).*oudste foto.*bestand blijft/.test(F.galerijNoot(24)));
 check('galerijnoot volgt het maximum', /\(3\)/.test(F.galerijNoot(3, 3)));
 
+// #1460: "Opgeslagen als ..." en de galerijregel pas als toBlob een bestand gaf
+{
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../game/js/fotomodusui.js', import.meta.url), 'utf8');
+  const blob = ui.slice(ui.indexOf('out.toBlob((blob) => {'), ui.indexOf("}, 'image/png');"));
+  check('de galerij en de melding staan in de toBlob-terugroep', blob.length > 0 && /F\.saveGallery\(st, F\.addShot\(nu, shot\)\)/.test(blob) && /say\(`Opgeslagen als/.test(blob));
+  check('buiten toBlob geen addShot en geen Opgeslagen meer', (ui.match(/F\.addShot\(/g) || []).length === 1 && (ui.match(/say\(`Opgeslagen als/g) || []).length === 1);
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `fotomodus_test ok (${n} checks)`);
 process.exit(bad ? 1 : 0);

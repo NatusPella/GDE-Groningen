@@ -291,7 +291,8 @@ function takeShot(world) {
   const place = placeName(world);
   const file = F.shotFileName(place, counter);
   const shot = F.makeShot({ id: 'f' + counter, plaats: place, dagLabel: '', hour: photo.p.hour, weather: photo.p.weather, filter: photo.p.filter, thumb, file });
-  F.saveGallery(st, F.addShot(list, shot));
+  // #1460: de galerijregel en "Opgeslagen als ..." pas als toBlob het bestand echt heeft; mislukte dat, dan stond er een
+  // regel zonder bestand en zei de melding al dat het gelukt was
   out.toBlob((blob) => {
     if (!blob) { say('Het bestand bewaren lukte niet. Probeer het nog eens.'); return; }
     const url = URL.createObjectURL(blob);
@@ -299,10 +300,12 @@ function takeShot(world) {
     a.href = url; a.download = file;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+    const nu = F.loadGallery(st); // opnieuw lezen: twee snelle foto's na elkaar overschreven elkaar anders
+    F.saveGallery(st, F.addShot(nu, shot));
+    const noot = F.galerijNoot(nu.length);
+    say(`Opgeslagen als ${file}${noot ? '. ' + noot : ''}`);
   }, 'image/png');
   flits();
-  const noot = F.galerijNoot(list.length);
-  say(`Opgeslagen als ${file}${noot ? '. ' + noot : ''}`);
 }
 
 // --- pauzemenu: sectie Foto's ---------------------------------------------------------------
