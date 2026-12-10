@@ -461,6 +461,7 @@ shot('mini-pitchputt', async () => {
   await liveShot('mini-pitch-aim', 500);
   G.shoot(0.8); await sleep(1800); await liveShot('mini-pitch-bal', 100);
   await sleep(3000); await liveShot('mini-pitch-na', 100);
+  G.quit(); await sleep(800); // anders blijft de baan open en tonen de volgende beelden pitch-and-putt (releasegate-proef 10-12)
 });
 shot('mini-reuzenrad', async () => {
   const K = window.__kermis; const H = window.__hoogvlieger;
