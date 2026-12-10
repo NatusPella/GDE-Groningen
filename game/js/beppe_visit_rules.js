@@ -149,6 +149,17 @@ export const SOLIDS = [
 
 // Beppe herself, standing by the table while she lives.
 export const SOLID_BEPPE = [0.65, -1.7, 1.25, -1.1];
+export const BEPPE_AT = { x: 0.95, z: -1.4 };
+
+// F3k (kwaliteitsronde 0.70): the companion comes in too. She speaks in the conversation, so she stands in
+// the room: on the open floor between the door and Beppe (not in the furniture, not on the player's spot),
+// in view of the room camera, facing Beppe; after Beppe, facing the table with the candle. Frame
+// coordinates; `face` is a frame angle like roomCamera().yaw. `out` is her place on the veranda after.
+export const COMPANION = { x: 1.75, z: -0.8, out: { x: 4.4, z: 1.1 } };
+export function companionSpot(phase = 'levend') {
+  const to = phase === 'herinnering' ? { x: 0.1, z: -1.1 } : BEPPE_AT;
+  return { x: COMPANION.x, z: COMPANION.z, face: Math.atan2(to.z - COMPANION.z, to.x - COMPANION.x) };
+}
 
 export function nearestSpot(lx, lz, r = SPOT_R) {
   let best = null, bd = r;

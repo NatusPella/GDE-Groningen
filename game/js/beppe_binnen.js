@@ -26,7 +26,7 @@ import { hasUnique, markLifetime, recordStat } from './achievements.js';
 import { animatePersonWalk } from './models3d_people.js';
 import { today as calendarDay } from './calendarday.js';
 import { playerBusy } from './busy.js';
-import { isCinematicActive } from './cinematics.js';
+import { isCinematicActive, startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.js';
 import { respawnFade } from './respawn.js';
 import { housePoint } from './beppe_rules.js';
 import { adoptSetLight } from './setlights.js';
@@ -34,7 +34,7 @@ import { volumeOfRoom, CUT_FLOOR } from './interiorvolume.js';
 import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js';
 import {
   VISIT, ROOM, SPOTS, SOLID_BEPPE, soupKey, soupState, timeOfDay, isRaining,
-  pickTip, nearestSpot, nearDoorOutside, keepInRoom, insideRoom, roomCamera, canEnter,
+  pickTip, nearestSpot, nearDoorOutside, keepInRoom, insideRoom, roomCamera, canEnter, BEPPE_AT, COMPANION, companionSpot,
 } from './beppe_visit_rules.js';
 import { DOOR, STOVE, TABLE, BOARD, SOUP, CARD } from './beppe_visit_texts.js';
 import { MARK, sceneOnEnter, nextVisitMark, visitsDone, aliveVisit, pickMemory } from './beppe_boog_rules.js';
@@ -66,8 +66,10 @@ export function buildBeppeRoom(own) {
     const m = new THREE.Mesh(geo, mat(c, extra)); m.position.set(x, y, z); g.add(m); return m;
   };
   const { hw, hd, h } = ROOM;
-  // the closed shell: walls, floor and ceiling, seen from inside only
-  box(0, h / 2, 0, hw * 2 - 0.1, h, hd * 2 - 0.1, C.wall, { side: THREE.BackSide });
+  // the closed shell: walls, floor and ceiling. Double-sided like the solids of the other in-world interiors (interiorbuild3d.js
+  // solidMaterial): with BackSide only, the walls did not show from the room camera in the game (F3k, Electron): the room stood
+  // open to the field all round
+  box(0, h / 2, 0, hw * 2 - 0.1, h, hd * 2 - 0.1, C.wall, { side: THREE.DoubleSide });
   box(0, 0.03, 0, hw * 2 - 0.12, 0.06, hd * 2 - 0.12, C.floor);
   // a wainscot along the walls
   for (const [x, z, sx, sz] of [[0, -hd + 0.07, hw * 2 - 0.2, 0.04], [0, hd - 0.07, hw * 2 - 0.2, 0.04], [-hw + 0.07, 0, 0.04, hd * 2 - 0.2], [hw - 0.07, 0, 0.04, hd * 2 - 0.2]]) box(x, 0.45, z, sx, 0.9, sz, C.wain);
@@ -119,7 +121,7 @@ export function buildBeppeRoom(own) {
   put(alive, box(-0.25, 0.79, -1.5, 0.1, 0.08, 0.1, C.white));
   put(alive, box(0.3, 0.76, -1.4, 0.25, 0.02, 0.25, C.white));
   const fig = buildBeppeFigure();
-  fig.position.set(0.95, 0.06, -1.4);
+  fig.position.set(BEPPE_AT.x, 0.06, BEPPE_AT.z);
   fig.rotation.y = -Math.atan2(0.8, -0.95);
   alive.add(fig);
   put(memory, box(0.1, 0.84, -1.1, 0.05, 0.16, 0.05, C.white));
@@ -179,7 +181,33 @@ function applyRoom(ctx, on, w = null) {
   } else closeInteriorVolume('beppe-huis');
 }
 
+// F3k (0.70): the companion comes in too and stands in the room, facing Beppe (she speaks in the conversation).
+// A hold of companion.js (world.companionHold) keeps her on that spot; only this room's own hold is cleared
+// again (a mission's hold is never touched). A guest in Samen spelen places nobody: the computer companion
+// is the opener's, and the room is the guest's own (nothing is sent).
+let compHold = null;
+function companionIn(w, site) {
+  const c = w.companion;
+  if (!c || c.inVehicle || c.water || c.state === 'dead' || (w.coop && w.coop.remote) || (w.companionHold && w.companionHold !== compHold)) return;
+  const s = companionSpot(visitStatus().phase), q = housePoint(site, s.x, s.z), face = site.house.a + s.face;
+  c.x = q.x; c.y = q.y; c.vx = 0; c.vy = 0; c.angle = face;
+  compHold = { x: q.x, y: q.y, face };
+  w.companionHold = compHold;
+}
+function companionOut(w, site) {
+  if (!compHold) return;
+  const mine = !!w && w.companionHold === compHold;
+  compHold = null;
+  if (!mine) return;
+  w.companionHold = null;
+  const c = w.companion;
+  if (!c || !site || c.inVehicle || c.state === 'dead') return;
+  const q = housePoint(site, COMPANION.out.x, COMPANION.out.z);
+  c.x = q.x; c.y = q.y; c.vx = 0; c.vy = 0; c.angle = site.house.a;
+}
+
 function clearCamera(w) {
+  stopCameraTake(TAKE);
   if (w.cameraOverride && w.cameraOverride.bron === BRON) w.cameraOverride = null;
 }
 
@@ -190,6 +218,7 @@ function enter(w, ctx) {
     inside = { t: 0, last: { note: '', tip: '' }, pin: null };
     applyRoom(ctx, true, w);
     putPlayer(w, site, SPOTS.enter, true);
+    companionIn(w, site);
     cameraNow(w, site);
     const vm = nextVisitMark(marks());
     if (vm) mark(w, vm);
@@ -224,6 +253,7 @@ export function leave(w, ctx, silent = false) {
     applyRoom(ctx, false, w);
     clearCamera(w);
     if (site) putPlayer(w, site, SPOTS.out, false);
+    companionOut(w, site);
   };
   if (silent) { out(); return true; }
   return fade(out);
@@ -236,18 +266,26 @@ export function dropInside(w, ctx) {
   inside = null;
   applyRoom(ctx, false, w);
   if (w) clearCamera(w);
+  companionOut(w, null);
 }
 
 export const isInside = () => !!inside;
 
+// The room camera is a camera take of cinematics.js (#728): updateCinematics sets world.cameraOverride every frame (null without a
+// scene or a take), after this tick. Set directly, the room camera was gone before every render and the follow camera stood behind
+// the player, outside the walls, looking through the open side of the room (the walls are seen from inside only) onto the field (F3k).
+const TAKE = 'beppe-kamer';
 function cameraNow(w, site) {
   const cam = roomCamera();
   const pos = housePoint(site, cam.pos.x, cam.pos.z), look = housePoint(site, cam.look.x, cam.look.z);
   const base = (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(site.house.x, site.house.y, 60) : 0) || 0;
-  w.cameraOverride = {
+  // interior: the camera stands in the room on purpose; the film camera's guard (scene3d.js) does not lift it over a roof
+  const pose = {
     position: { x: pos.x, y: pos.y, z: base + cam.pos.h }, lookAt: { x: look.x, y: look.y, z: base + cam.look.h },
-    fov: cam.fov, cut: true, bron: BRON,
+    fov: cam.fov, cut: true, interior: true, bron: BRON,
   };
+  w.cameraOverride = pose;
+  startCameraTake(TAKE, () => pose, { letterbox: false, hideHud: false });
 }
 
 // --- what the player can use --------------------------------------------------------------
@@ -385,11 +423,11 @@ export function visitTick(dt, w, ctx) {
   p.x = q.x; p.y = q.y;
   if (gesprekActive() && inside.pin) { p.x = inside.pin.x; p.y = inside.pin.y; p.vx = 0; p.vy = 0; }
   w.camYaw = site.house.a + roomCamera().yaw;
-  if (!w.cameraOverride || w.cameraOverride.bron !== BRON) cameraNow(w, site);
+  if (!w.cameraOverride || w.cameraOverride.bron !== BRON || !cameraTakeActive(TAKE)) cameraNow(w, site);
   const fig = ctx.room && ctx.room.userData && ctx.room.userData.figure;
   if (fig && alive) { try { animatePersonWalk(fig, 0, dt); } catch (e) { /* the figure only idles */ } }
 }
 
-export function resetVisit() { inside = null; busyFade = false; stopGesprek(null); resetArc(); }
+export function resetVisit() { inside = null; busyFade = false; compHold = null; stopCameraTake(TAKE); stopGesprek(null); resetArc(); }
 
 export const visitDebug = () => ({ inside: !!inside, status: visitStatus() });
