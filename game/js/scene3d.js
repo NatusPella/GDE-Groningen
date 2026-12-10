@@ -168,12 +168,12 @@ import { buildCloudLayer, updateCloudLayer } from './cloud3d.js';
 import { initNightLights, setNightLightQuality, updateNightLights, isLightRigOn, nightPoolSize } from './nightlights3d.js';
 import { createFarLOD, lodShared } from './farlod.js';
 import { SECTION, TILE_M, tileOrigin } from './gdt.js';
-import { initRailway3D, updateRailway3D, prewarmRailAt } from './railway3d.js';
+import { initRailway3D, updateRailway3D, prewarmRailAt, buildTrainWarmup } from './railway3d.js';
 import { updateStationCrowd3D } from './stationlife3d.js';
 import { updateEvenementen3D } from './evenementen3d.js';
 import { updateWerf3D } from './werf3d.js';
 import { today as calendarTodayEv } from './calendarday.js';
-import { railZ } from './railway.js';
+import { railZ, TRAIN_TYPES } from './railway.js';
 import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
@@ -2169,8 +2169,7 @@ export function prewarmPending(maxR = Infinity) {
 // cutscene that is about to play (cutscenehost.js prepareScript) or that was just built under the gate. Its textures go in the upload queue too.
 export function warmProgramsOf(obj) {
   if (!renderer || !obj) return false;
-  // F4g: ook de andere lichtstand (een set leent de nachtrig: de kantoorkamer van M18.intro linkte overdag voorbereid toch bij zijn eerste beeld)
-  try { obj.updateMatrixWorld(true); precompile(obj); if (!perfOff('setwarmlicht')) scanForPrewarm(obj, !isLightRigOn()); meshTexturesReady(obj); return true; } catch (e) { console.warn('programmas voorwarmen', e); return false; }
+  try { obj.updateMatrixWorld(true); precompile(obj); meshTexturesReady(obj); return true; } catch (e) { console.warn('programmas voorwarmen', e); return false; }
 }
 // F4c (#1460): zijn de programma's (gecompileerd en gelinkt) en de texturen van dit object klaar? De overgang naar een binnenset (stagesets.js) wacht hierop.
 // Alleen wat zichtbaar is telt (renderer.compile slaat het onzichtbare over, dat kreeg nooit een programma).
@@ -4019,7 +4018,9 @@ export function readyCounts(world, opts = null) {
     buildingsNear: () => streamStat.bNear, roadsNear: () => streamStat.rNear,
   });
 }
-function precompile(obj) { compileDosed(obj); }
+// F4g (#1460): ook de andere lichtstand, via de opwarm (gedoseerd): de nachtrig gaat ook overdag aan (zwaailichten, een set die hem leent), en een
+// nieuw gebouw of een voorbereide set linkte dan bij zijn eerste beeld (de rondrit: de kamer van M18.intro, een gebouw in de stad). ?perfoff=beidelicht
+function precompile(obj) { compileDosed(obj); if (!perfOff('beidelicht')) scanForPrewarm(obj, !isLightRigOn()); }
 function precompileNow(obj) {
   const prev = renderer.getRenderTarget();
   renderer.setRenderTarget(postfx.sceneTarget);
@@ -4140,6 +4141,7 @@ function queueWarmup(world) {
     buildVehicleImpactSparkMesh3D, buildVehicleFireMesh3D, buildVehicleExplosionMesh3D, buildSplashMesh3D, buildKissHeartMesh,
     buildPoliceHeliMesh3D, buildMissionMarker3D, buildWaypointDotMesh3D, buildBalloonWarmup,
     buildWakeWarmup, buildBreakablesWarmup, // F4c: boeggolf en vonken linkten anders pas bij hun eerste beeld (in een cutscene)
+    ...Object.keys(TRAIN_TYPES).map((k) => () => buildTrainWarmup(k)), // F4g: de wagens met hun LOD-niveaus
   ];
 }
 

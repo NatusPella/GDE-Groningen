@@ -9,7 +9,7 @@ import { gastTreinVan } from './cooptrein.js';
 import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
 import { gridItems } from './spatialgrid.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
-import { getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
+import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
 import { WATER_Y } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { addStaticCollider } from './breakables.js';
@@ -772,6 +772,21 @@ function buildPassengerCar(cfg, seg) {
   for (const l of e.lampen) (lamps[l.end] || (lamps[l.end] = [])).push(box(g, 0.06, 0.16, 0.36, LAMP_DARK, l.x, l.y, l.z));
   g.userData.lamps = lamps;
   return g;
+}
+
+// F4g (#1460): een tweeling voor de opwarm bij de start (scene3d.js warmupQueue), één per treinsoort: dezelfde wagens met hun LOD-niveaus
+// (lodkit3d.js). Niveau 1 staat onzichtbaar naast de wagen en renderer.compile slaat het onzichtbare over: het linkte pas als je een trein voor
+// het eerst op afstand zag (de rondrit, bij het station). Gedeelde geometrie en materialen blijven bij het opruimen (userData.shared).
+export function buildTrainWarmup(type) {
+  const cfg = TRAIN_TYPES[type];
+  if (!cfg) return null;
+  const group = new THREE.Group();
+  for (const seg of cfg.segments) {
+    const m = buildCar(cfg, seg);
+    group.add(m);
+    makeLodObject('train', `wagen-${cfg.front}-${seg.kind}-${seg.cab || 0}`, m);
+  }
+  return group;
 }
 
 function buildTrainView(t) {

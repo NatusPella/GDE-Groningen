@@ -129,7 +129,23 @@ const allJs = [];
   ok(ownColor === 1, 'de kleur alleen in de gevraagde lichtstand (de huidige compileert precompile)', ownColor);
   const s3 = src('scene3d.js');
   const w = s3.slice(s3.indexOf('export function warmProgramsOf'), s3.indexOf('export function objectGpuReady'));
-  ok(w.includes('precompile(obj)') && w.includes('scanForPrewarm(obj, !isLightRigOn())'), 'een voorbereide set warmt beide lichtstanden (precompile nu, de andere via de opwarm)');
+  ok(w.includes('precompile(obj)'), 'een voorbereide set (warmProgramsOf) gaat via precompile');
+  ok(s3.includes("function precompile(obj) { compileDosed(obj); if (!perfOff('beidelicht')) scanForPrewarm(obj, !isLightRigOn()); }"), 'precompile warmt beide lichtstanden: de huidige nu (gedoseerd), de andere via de opwarm');
+}
+
+// --- 5b. de treinen: de LOD-niveaus van elke wagen in de opwarmlijst ---
+{
+  const R = await import('../game/js/railway3d.js');
+  const { TRAIN_TYPES } = await import('../game/js/railway.js');
+  for (const k of Object.keys(TRAIN_TYPES)) {
+    let g = null;
+    try { g = R.buildTrainWarmup(k); } catch (e) { ok(false, `buildTrainWarmup(${k}) bouwt`, e.message); continue; }
+    const lod = []; g.traverse((o) => { if (o.isMesh && /^lod:train:/.test(o.name)) lod.push(o); });
+    ok(g.children.length === TRAIN_TYPES[k].segments.length, `${k}: een wagen per segment`);
+    ok(lod.length > 0 && lod.every((m) => m.visible === false), `${k}: de LOD-niveaus staan er onzichtbaar bij (de opwarm warmt het onzichtbare in beide lichtstanden)`, lod.length);
+  }
+  ok(R.buildTrainWarmup('bestaat-niet') === null, 'een onbekende treinsoort geeft niets');
+  ok(/Object\.keys\(TRAIN_TYPES\)\.map\(\(k\) => \(\) => buildTrainWarmup\(k\)\)/.test(src('scene3d.js')), 'de opwarmlijst bouwt een tweeling per treinsoort');
 }
 
 // --- 6. de meting ---
