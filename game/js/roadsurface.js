@@ -1604,6 +1604,21 @@ export const roadKey = (r) => r._gkey || (r._gkey = r.cat + ':' + r.type + ':' +
 // road it does not know, here as before. False while a road's surfaces are
 // on their way (the request goes out on the first call).
 const RW = { state: 0 };
+// S9c (#1487): de wegen die de werker kent (een 32-bits hash van roadKey, uit dezelfde bronlijst als roadInit). Een gestroomde
+// provincieweg kent hij niet: die ging tot nu toe eerst naar de werker, kwam leeg terug en blokkeerde ondertussen de wegsync
+// (scene3d.js syncRoads stopt bij de eerste weg die nog op de werker wacht). Een sprong naar een dorp vroeg zo honderden rondreizen
+// van hoogstens ROAD_GEO_OPEN tegelijk voordat er een weg gebouwd werd. Een botsing van de hash stuurt een weg alleen onnodig naar
+// de werker (die geeft null, de hoofdthread bouwt hem): het oude gedrag, nooit fout.
+let workerRoadHashes = null;
+export function roadKeyHash(key) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+// Puur: weet de werker deze weg niet (zijn hashlijst is bekend en de hash staat er niet in)? Dan bouwt de hoofdthread hem meteen.
+export function workerLacksRoad(hashes, key) {
+  return !!hashes && !hashes.has(roadKeyHash(key));
+}
 // perf runs read the moments of the load from window.__loadMarks (main.js)
 const loadMark = (k) => { if (typeof window !== 'undefined' && window.__loadMarks) window.__loadMarks[k] = Math.round(performance.now()); };
 // The worker starts loading its copy of the map at boot, while the main thread still loads its own (`?perfoff=wegvoorlaad`: only with the first road sync)
@@ -1626,6 +1641,7 @@ function roadWorkerReady() {
     // voorheen op de hoofdthread (`_geoMain`).
     const source = netMap._roadsLive || netMap.roads;
     const keys = source.map(roadKey);
+    if (!perfOff('werkerwegen')) workerRoadHashes = new Set(keys.map(roadKeyHash));
     // (#753/#762) De bronlijst is hierna niet meer nodig (dropRoad is tijdens de
     // boot al gebeurd); de map mag hem loslaten (~11 MB). De keys zijn al
     // gekopieerd en gaan mee in het worker-bericht.
@@ -1650,6 +1666,7 @@ export const roadGeoRoom = () => roadGeoOpen < ROAD_GEO_OPEN;
 export function roadGeometryReady(r, near = 0) {
   if (r._geoRoad && r._geoMarkQ === qualityVersion) return true;
   if (r._geoMain || !roadWorkerReady()) return true;
+  if (!r._geoRoad && r._geoPending !== qualityVersion && workerLacksRoad(workerRoadHashes, roadKey(r))) { r._geoMain = true; return true; }
   if (r._geoPending === qualityVersion) {
     // #1007: een taak die nooit antwoordt: plek vrij, de hoofdthread bouwt de weg zelf
     const job = r._geoJob;

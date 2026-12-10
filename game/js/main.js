@@ -1325,7 +1325,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     window.__streamPlanner = planner; // metingen in Electron: planner.stats()
     const cineNu = document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud') || (world.cineQuiet && performance.now() < world.cineQuiet);
     // een cutscene die van plek springt (cutscenewarm.js): vooruit-warm krijgt iets meer, en onder het zwart van de wachtpoort mag alles (laadbudget)
-    planner.openFrame({ frameMs: laatsteFrameMs, boost: performance.now() < streamBudget.bootUntil, loading: !!world.cineJumpLoading || loadHeld(world), cine: !!cineNu, cineWarm: !!world.cineWarming, pressure: Math.min(1, streamPending().buildings / 24), pace: scenePace() });
+    planner.openFrame({ frameMs: laatsteFrameMs, boost: performance.now() < streamBudget.bootUntil, loading: !!world.cineJumpLoading || loadHeld(world), covered: loadHeld(world), cine: !!cineNu, cineWarm: !!world.cineWarming, pressure: Math.min(1, streamPending().buildings / 24), pace: scenePace() });
     // the tiles follow the camera or the player (speed and heading prefetch)
     if (world.map.follow) {
       const tf = tileFocus(hoofdspeler(world), world.cameraOverride, tileFollow, dt);
@@ -1348,8 +1348,10 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       if (opts.vx === undefined) noteStreamWorldPart(streamBudget, performance.now());
       // 24-11: onder het zwart van een wachtpoort (cutscenewarm.js, de benchmark tussen twee shots) was dit ook 0,4 ms (cine): de tegelrij liep
       // dan in een tiental frames niet leeg en de poort wachtte op niets; nu krijgt de rij daar het laadbudget
-      const wachtpoort = !!world.cineJumpLoading;
-      const tegelMs = cine && !wachtpoort ? 0.4 : planner.grant('tile', wachtpoort ? 12 : 3);
+      // S9c (#1487): achter het laadscherm van een sprong (loadHeld) ook: met 3 ms liep de tegelrij daar op een trage machine niet leeg en
+      // bleven nabije rijen 30 s staan (het scherm sloot pas op zijn harde grens)
+      const wachtpoort = !!world.cineJumpLoading || loadHeld(world);
+      const tegelMs = cine && !wachtpoort ? 0.4 : planner.grant('tile', wachtpoort ? 12 * planner.coverScale : 3);
       const tegelT0 = performance.now();
       world.map.follow(tf.x, tf.y, tf.opts, tegelMs);
       planner.spend('tile', performance.now() - tegelT0);

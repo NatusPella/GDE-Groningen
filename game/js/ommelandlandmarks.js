@@ -1,4 +1,4 @@
-import { boxOf, withTiles } from './tileplace.js';
+import { boxOf, withTiles, tilesIn } from './tileplace.js';
 import { edgeDistance } from './countryfield.js';
 import { landmarkParams, kitCoversBuilding, COVER_KINDS, wierdeOnRoad, wierdeRadius, setKitList } from './landmarkkit.js';
 import { createLandmarkLayer } from './landmarklayer3d.js';
@@ -16,6 +16,10 @@ import { stationFit } from './propfilter.js';
 let S = null;
 
 function near(a, b, r) { return Math.hypot(a.x - b.x, a.y - b.y) < r; }
+
+// a kit candidate without an outline of its own that is fitted to the tiles (a church to the tiles' church, a station to the rails):
+// it waits for its tiles; the rest of the list stands at once (S9c)
+export const lonelyKitItem = (it) => !!it && !it.o && (it.k === 'church' || it.k === 'chapel' || it.k === 'station');
 
 // the church of the tiles' buildings nearest to (x, y), as a fit
 function churchBox(map, x, y) {
@@ -97,6 +101,26 @@ function coverBuildings(map, list, focus, hide) {
   }
 }
 
+// S9c (#1487): a church on a wierde gets its mound unless the mound would lie over a street (#5). The list is made at the start of the game,
+// when the roads round a village far away are not in yet: the check then saw no road and the mound of the Jacobikerk lay over the
+// Kerkplein in Uithuizen (a green field up to the knees of whoever stood there). So the check waits for the tiles round the kit and is
+// made again once they are in (every second, within COVER_R of the focus); a mound that lies over a street goes and the kit is redrawn.
+export function settleWierdes(map, list, focus, refresh = null, R = COVER_R) {
+  let n = 0;
+  for (const p of list || []) {
+    if (!p || !p.wierde || p.wierdeSettled || !focus || Math.hypot(p.x - focus.x, p.y - focus.y) > R) continue;
+    const r = wierdeRadius(p) + 8;
+    if (!tilesIn(map, [[p.x, p.y]], r)) continue;
+    p.wierdeSettled = true;
+    if (!wierdeOnRoad(p, map.roadsNear(p.x, p.y, r))) continue;
+    p.wierde = false;
+    n++;
+    if (refresh) refresh(p);
+  }
+  return n;
+}
+let settleAt = 0;
+
 // Per frame from scene3d.js: loads the list once the tiles are in. hideBuilding: scene3d's setBuildingHidden.
 export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null) {
   if (!world.map.store) return;
@@ -107,15 +131,24 @@ export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null
       if (!j || !j.items) return;
       installeerUitkijkpunten(world.map, j.items); // #807 A15: de acht uitkijkpunten op de kaart
       if (world.map.meta) world.map.meta.monumenten = monumentPois(); // monumentgebieden (heritagearea.js): Vesting Bourtange op de kaart
-      // a church without an outline of its own is fitted to the tiles' church there
-      const lone = j.items.filter((it) => ((it.k === 'church' || it.k === 'chapel') && !it.o) || (it.k === 'station' && !it.o)).map((it) => [it.x, it.y]);
-      S.list = await withTiles(world.map, lone, () => prepareLandmarks(j.items, world.map), { radius: 60, token: 'kits' });
+      // S9c (#1487): de kits met een eigen omtrek (bijna alle) staan meteen. Alleen een kerk of station zonder omtrek wordt op de kerk of
+      // het spoor van de tegels gepast en wacht daarvoor op een achtergrondvenster over de hele provincie (tot twee minuten): tot dan stond
+      // er nergens een kit en was een kerk als de Jacobikerk in Uithuizen een flatblok van 27 m met woningramen (het tegelpand onder de kit).
+      const lone = j.items.filter(lonelyKitItem);
+      S.list = prepareLandmarks(j.items.filter((it) => !lonelyKitItem(it)), world.map);
       setKitList(S.list); // (the tiles' own church kits leave the churches of this list alone, #406)
+      S.layer = createLandmarkLayer(scene, S.list);
+      // a church without an outline of its own is fitted to the tiles' church there: then the whole list, in place of the first
+      const full = await withTiles(world.map, lone.map((it) => [it.x, it.y]), () => prepareLandmarks(j.items, world.map), { radius: 60, token: 'kits' });
+      if (S.layer) S.layer.dispose();
+      S.list = full;
+      setKitList(S.list);
       S.layer = createLandmarkLayer(scene, S.list);
     }).catch((e) => console.warn('landmark kits not loaded', e && e.message));
   }
   if (!S.layer) return;
   if (S.list && !window.__noLandmarkKits) coverBuildings(world.map, S.list, focus, hideBuilding);
+  if (S.list && performance.now() - settleAt >= COVER_EVERY_MS) { settleAt = performance.now(); settleWierdes(world.map, S.list, focus, (p) => S.layer.refresh(p)); }
   // (perf A/B: window.__noLandmarkKits)
   S.layer.group.visible = !window.__noLandmarkKits;
   if (window.__noLandmarkKits) return;

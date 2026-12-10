@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
 import { updatePlaneGear } from './planegear.js';
@@ -6,14 +7,12 @@ import { updateAircraftLights } from './aircraftlights3d.js';
 import { fireAnchor, fireLook } from './aircraftdamage.js';
 import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.js';
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
+import { setSpeechBubbleHost, syncSpeechBubbles } from './scene3d/speechbubbles3d.js'; // #497: de spraakbellen (DOM-billboards)
 import { FLAGS, perfOff } from './devflags.js';
 import { sfxLinks } from './latehooks.js';
 import { MODS } from './cheatmods.js';
-import { setDualText } from './subtitles.js';
-import { bubblePlace, bubbleTransform, bubbleBase } from './hudrules.js';
 import { gridItems } from './spatialgrid.js';
 import { terrainHoleRows } from './terraincache.js';
-import { speakerHtml } from './speakers.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const _camHits = [];
@@ -147,7 +146,6 @@ import { beginWheels, addVehicleWheels, endWheels } from './wheelinstances3d.js'
 const NO_BATCH = FLAGS.nobatch;
 const NO_WHEEL_INSTANCES = NO_BATCH;
 const wheelFrustum = new THREE.Frustum(), wheelProj = new THREE.Matrix4();
-import { getUiScale } from './uiscale.js';
 import { hideWaymarkers3D } from './waymarkers3d.js';
 import { setMarkerCamera, setMarkerEnv, disposeWorldMarker3D } from './worldmarker3d.js'; // #1065
 import { OUTLINE_MAT } from './pixelart3d.js';
@@ -202,7 +200,6 @@ import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { countryRayHit } from './countrycam.js';
 import { probe } from './hitchprobe.js';
-import { speakBubble } from './linevoice.js';
 import { applyDrunkCamera } from './drunk.js';
 // #833: de eerste-persoonstand, de camera en het interieur staan in firstpersoncam.js
 import { fpSync, fpCamera, FP_VIEW, FP_HIDE, FP_CUT, FP_INCABIN, FP_TOGGLE } from './firstpersoncam.js';
@@ -362,8 +359,6 @@ export const getVehicleMesh = (id) => vehicleMeshes.get(id); // voor coopzitten3
 const doorAsk = new Map(); // voertuig -> deurvraag uit de in-/uitstapanimatie (vehicledoors3d.js)
 const pedMeshes = new Map();
 const wildlifeMeshes = new Map();
-const speechBubbleEls = new Map();
-let billboardRoot = null;
 let flitspaalBuilt = false;
 let horecaBuilt = false;
 let horecaPads = null, horecaBadges = null;
@@ -1090,7 +1085,7 @@ export function init3D(map) {
   playerMesh = buildPersonActor(TAMMO_APPEARANCE.shirt, TAMMO_APPEARANCE.skin, TAMMO_APPEARANCE);
   scene.add(playerMesh);
 
-  billboardRoot = document.getElementById('hud');
+  setSpeechBubbleHost({ cam: () => cam, renderer: () => renderer, root: () => document.getElementById('hud'), pedMesh: (p) => pedMeshes.get(p) });
 
   postfx = createPostFX(renderer, scene, cam);
   bindPrewarmHost({ scene, renderer, cam, postfx, sun, gpuBusy: () => programsThisFrame > 0 || compileQueue.size > 0, linked: (p) => programLinked(p) });
@@ -1834,7 +1829,8 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // wat de speler tegemoet rijdt eerst (#247); bij stilstand is de rang de afstand
   missing.sort((a, b) => a[3] - b[3]);
   const bt0 = performance.now();
-  const deadline = bt0 + plan.grant('building', (jumpLoading ? BUILDING_BUILD_BOOST_MS * 2 : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS) * plan.scale);
+  // S9c: ook achter het laadscherm (coveredLoading) het dubbele boostbudget: onder een trage machine liep de buurt daar met 5 gebouwen per s leeg
+  const deadline = bt0 + plan.grant('building', (jumpLoading || coveredLoading ? BUILDING_BUILD_BOOST_MS * 2 * plan.coverScale : bt0 < streamBoostUntil ? BUILDING_BUILD_BOOST_MS : BUILDING_BUILD_MS) * plan.scale);
   let built = 0;
   let nearBuilt = 0;
   for (const m of missing) {
@@ -2440,8 +2436,8 @@ function syncRoads(world, px, py) {
     const t0 = performance.now();
     const rush = jumpLoading || coveredLoading;
     const boosted = rush || t0 < streamBoostUntil;
-    const deadline = t0 + plan.grant('road', (rush ? ROAD_BUILD_MS * 4 : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
-    const cap = rush ? ROAD_BUILD_MAX_PER_FRAME * 4 : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
+    const deadline = t0 + plan.grant('road', (rush ? ROAD_BUILD_MS * 4 * plan.coverScale : boosted ? ROAD_BUILD_MS * 2 : ROAD_BUILD_MS) * plan.scale);
+    const cap = rush ? Math.round(ROAD_BUILD_MAX_PER_FRAME * 4 * plan.coverScale) : boosted ? ROAD_BUILD_MAX_PER_FRAME * 2 : ROAD_BUILD_MAX_PER_FRAME;
     let built = 0, waiting = false, deferred = false;
     for (const [, r, , near] of missing) {
       // surfaces still coming from the geometry worker: the far LOD covers
@@ -2669,7 +2665,7 @@ function syncActors(list, cache, builder, idOf, seen = new Set()) {
 let farCrowd = null;
 const _pedFar = new Set();
 const farCrowdOk = (p) => !p.isCop && !p.look && !p.carry && !p.pose && !p.heldWeapon && !p.ragdoll && !p.hideMesh && !p.gibbed && p.state !== 'dead' && !p.attackFx && !p.hitReact;
-const _wildlifeNear = [], _wildlifeSeen = new Set(), _pedSeen = new Set(), _bubbleSeen = new Set(), _fireSeen = new Set();
+const _wildlifeNear = [], _wildlifeSeen = new Set(), _pedSeen = new Set(), _fireSeen = new Set();
 const PED_FADE_TIME = 0.6;
 const PED_EDGE_FADE = 14;
 const PED_BUILD_BUDGET_MS = 2.5;
@@ -2946,89 +2942,6 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
       disposePedMesh(mesh);
       pedFadingOut.splice(i, 1);
     } else applyPedFade(mesh, mesh.userData.fade);
-  }
-}
-
-// --- DOM billboards (speech bubbles, etc.) -------------------------------
-// The 3D view has no 2D canvas to draw HTML-quality text/bubbles onto, so
-// these are plain positioned <div>s living in the existing #hud overlay
-// (already a full-viewport, pointer-events:none layer), reprojected to
-// screen space every frame from the same THREE.Camera the world renders
-// through - the standard cheap "billboard" trick for a handful of labels.
-const _projVec = new THREE.Vector3();
-const _scr = { x: 0, y: 0 };
-// vw/vh: the viewport in HUD px, read once per frame by the caller (clientWidth after a style write forces a layout)
-function projectToScreen(x, y, z, vw, vh) {
-  _projVec.set(x, y, z).project(cam);
-  if (_projVec.z > 1) return null; // behind the camera
-  _scr.x = (_projVec.x * 0.5 + 0.5) * vw;
-  _scr.y = (1 - (_projVec.y * 0.5 + 0.5)) * vh;
-  return _scr; // gedeeld object: de aanroeper gebruikt het binnen dezelfde lus en bewaart het niet
-}
-
-function speechBubbleEl() {
-  const el = document.createElement('div');
-  el.className = 'hud-speech-bubble';
-  el.style.transform = bubbleTransform(0, 0);
-  billboardRoot.appendChild(el);
-  return el;
-}
-
-const _bubblePlaced = [];
-function syncSpeechBubbles(world) {
-  const seen = _bubbleSeen; seen.clear();
-  // world.extraSpeakers: short-lived lines from boat crews and swimmers,
-  // { x, y, h, speechText, speechUntil, follow? } (follow: a moving vehicle)
-  const extra = world.extraSpeakers;
-  if (extra) for (let i = extra.length - 1; i >= 0; i--) if (world.time >= extra[i].speechUntil) extra.splice(i, 1);
-  // the viewport in HUD px once per frame (not per bubble: a style write in between forced a layout for every read)
-  const peds = world.pedestrians, nPeds = peds.length, nExtra = extra ? extra.length : 0;
-  if (!speechBubbleEls.size) { let any = false; // #985: zonder bel in beeld geen clientWidth-lezing (dwingt een layout af)
-    for (let n = 0; n < nPeds + nExtra && !any; n++) { const q = n < nPeds ? peds[n] : extra[n - nPeds]; any = !!q.speechText && world.time < q.speechUntil; }
-    if (!any) { for (let n = 0; n < nPeds; n++) if (peds[n]._voicedText) peds[n]._voicedText = null; return; }
-  }
-  const ui = getUiScale();
-  const vw = renderer.domElement.clientWidth / ui, vh = renderer.domElement.clientHeight / ui;
-  const placedRects = _bubblePlaced; placedRects.length = 0; // #1198: the bubbles set this frame; the next one stacks clear of them
-  for (let n = 0; n < nPeds + nExtra; n++) {
-    const p = n < nPeds ? peds[n] : extra[n - nPeds];
-    if (!p.speechText || world.time >= p.speechUntil) { if (p._voicedText) p._voicedText = null; continue; }
-    seen.add(p);
-    let el = speechBubbleEls.get(p);
-    if (!el) { el = speechBubbleEl(); speechBubbleEls.set(p, el); }
-    const src = p.follow || p;
-    // a new bubble speaks its recording (if any) in a voice matching the model
-    if (p._voicedText !== p.speechText) {
-      p._voicedText = p.speechText;
-      const ud = pedMeshes.get(p)?.userData;
-      if (ud) p.female = !!ud.female;
-      else if (p.female === undefined) p.female = Math.random() < 0.5;
-      speakBubble(p.speechText, p.female, { x: src.x, y: src.y });
-    }
-    const scr = projectToScreen(src.x, bubbleBase(src, world.map) + (p.h ?? 2.1), src.y, vw, vh); // above the head, not above 0 (#1198)
-    if (!scr) { el.style.display = 'none'; continue; }
-    if (el._text !== p.speechText) {
-      el._text = p.speechText;
-      setDualText(el, p.speechText);
-      el._bw = 0; // #870: een nieuwe regel kan een andere belmaat geven
-      // story characters (the companion, Jelle) carry their name: world.extraSpeakers speechName
-      if (p.speechName) el.insertAdjacentHTML('afterbegin', speakerHtml(p.speechName).replace('class="spk"', 'class="spk bubble"'));
-    }
-    // #870: een bel van een voorbijganger net buiten beeld viel buiten de viewport.
-    // Verberg hem dan en klem een half zichtbare bel met zijn echte maat binnen de
-    // randen (hudrules.js bubblePlace); de maat wordt alleen bij nieuwe tekst gemeten.
-    el.style.display = 'block';
-    if (!el._bw) { el._bw = el.offsetWidth || 140; el._bh = el.offsetHeight || 30; }
-    const placed = bubblePlace(scr, { w: el._bw, h: el._bh }, { w: vw, h: vh }, 4, placedRects);
-    if (!placed) { el.style.display = 'none'; continue; }
-    placedRects.push({ left: placed.x - el._bw / 2, right: placed.x + el._bw / 2, top: placed.y - el._bh, bottom: placed.y });
-    const tf = bubbleTransform(placed.x, placed.y);
-    if (el._tf !== tf) { el._tf = tf; el.style.transform = tf; }
-  }
-  for (const [p, el] of speechBubbleEls) {
-    if (seen.has(p)) continue;
-    el.remove();
-    speechBubbleEls.delete(p);
   }
 }
 
@@ -3956,11 +3869,16 @@ export function update3D(dt, world) {
   updateLodObjects(cam); // centraal LOD-systeem (lodkit3d.js): losse modellen (treinen, boten) op afstand tot de camera
   skipHiddenMatrixWalk();
   probe.mark('3d:render:cull');
-  try { postfx.render(); } finally { restoreCulledActors(); }
+  // S9c: achter een dekkend laadscherm hoogstens om de COVERED_DRAW_MS een beeld (loadlogic.js coveredDrawDue); ?perfoff=laadbeeld tekent elke frame
+  const drawNow = coveredDrawDue({ covered: !perfOff('laadbeeld') && loadScreenOpaque(), sinceDrawMs: performance.now() - lastDrawAt });
+  if (drawNow) {
+    lastDrawAt = performance.now();
+    try { postfx.render(); } finally { restoreCulledActors(); }
+  } else { restoreCulledActors(); coveredSkips++; }
   probe.mark('3d:render:hoofdpas+post');
   compilePending();
-  if (afterFrameQ.length) { const q = afterFrameQ; afterFrameQ = []; for (const f of q) { try { f(); } catch (e) { /* no picture */ } } }
-  canvasFrames++;
+  if (drawNow && afterFrameQ.length) { const q = afterFrameQ; afterFrameQ = []; for (const f of q) { try { f(); } catch (e) { /* no picture */ } } }
+  if (drawNow) canvasFrames++;
   renderer.shadowMap.autoUpdate = true;
   probe.mark('3d:render');
   probe.identify(scene);
@@ -4001,6 +3919,14 @@ function skipHiddenMatrixWalk() {
 // (meshProgramsReady, de batchwacht) ziet dan nog geen programma en wacht gewoon langer. ?perfoff=compiledosis is het oude gedrag.
 const COMPILES_PER_FRAME = 6;
 const loadScreenUp = () => typeof document !== 'undefined' && !!document.getElementById('load-screen');
+// S9c: het laadscherm staat er en dekt het beeld helemaal (nog niet aan het uitfaden: loadscreen.css .out)
+function loadScreenOpaque() {
+  if (typeof document === 'undefined') return false;
+  const el = document.getElementById('load-screen');
+  return !!el && !el.classList.contains('out') && (el.classList.contains('on') || el.classList.contains('instant'));
+}
+let lastDrawAt = -Infinity, coveredSkips = 0;
+export const coveredDrawStats = () => ({ skips: coveredSkips });
 let programsThisFrame = 0;
 const compileQueue = new Set();
 const _cqPos = new THREE.Vector3();

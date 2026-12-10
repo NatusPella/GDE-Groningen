@@ -125,8 +125,8 @@ ok(/no-rpm/.test(hcss) && /no-gears/.test(hcss), 'fiets, scooter en boot tonen a
   ok(bubbleBase({ x: 0, y: 0, gz: -1.2 }, { groundHeightAt: () => 9 }) === -1.2, 'eigen grondhoogte gaat voor de kaart');
   ok(bubbleBase({ x: 1, y: 2 }, { groundHeightAt: (x, y) => x + y }) === 3, 'vaste spreker zonder gz: de grond van de kaart');
   ok(bubbleBase({ x: 1, y: 2 }, { groundHeightAt: () => NaN }) === 0 && bubbleBase({ x: 1, y: 2 }, { groundHeightAt: () => { throw new Error('x'); } }) === 0 && bubbleBase(null) === 0, 'geen grond of fout: 0');
-  const s3 = fs.readFileSync(path.join(ROOT, 'game/js/scene3d.js'), 'utf8');
-  ok(/projectToScreen\(src\.x, bubbleBase\(src, world\.map\) \+ \(p\.h \?\? 2\.1\), src\.y, vw, vh\)/.test(s3), 'scene3d.js zet de bel op de grond van de spreker plus p.h');
+  const s3 = fs.readFileSync(path.join(ROOT, 'game/js/scene3d/speechbubbles3d.js'), 'utf8'); // S9c: de bellen staan in hun eigen module
+  ok(/projectToScreen\(src\.x, bubbleBase\(src, world\.map\) \+ \(p\.h \?\? 2\.1\), src\.y, vw, vh\)/.test(s3), 'speechbubbles3d.js zet de bel op de grond van de spreker plus p.h');
 }
 
 // #1412: achter de eindkaart ligt de overslaanknop rechtsonder, naast de uitslagrij (links vanaf 133 px, tot ca. 64% breed op 720p)

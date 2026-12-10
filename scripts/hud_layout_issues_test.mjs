@@ -110,7 +110,7 @@ const near = (a, b, m = 0.01) => Math.abs(a - b) <= m;
   ok(bovenrand && bovenrand.y === 40 + BUBBLE_GAP + 30, '#1198: zonder ruimte erboven gaat de bel eronder', bovenrand);
   const st3 = bubblePlace({ x: 100, y: 200 }, { w: 120, h: 30 }, { w: 800, h: 360 }, 4, [eerste, { left: 40, right: 160, top: 136, bottom: 166 }]);
   ok(st3 && st3.y === 136 - BUBBLE_GAP, '#1198: drie bellen stapelen netjes', st3);
-  const scene = read('scene3d.js');
+  const scene = read('scene3d/speechbubbles3d.js'); // S9c: de bellen staan sinds #497-split in hun eigen module
   ok(/placedRects\.push\(/.test(scene) && /bubblePlace\(scr, [^;]*placedRects\)/.test(scene), '#1198: scene3d geeft de bellen van dit beeld mee');
   ok(/bubblePlace\(scr, \{ w: el\._bw, h: el\._bh \}/.test(scene), '#870: scene3d gebruikt de pure belregel');
   ok(/#hud \.hud-speech-bubble \{[^}]*font-size:\s*max\(13px, calc\(13px \/ var\(--ui, 1\)\)\)/.test(read('hud_panel.css')), '#870: straatpraatbellen houden 13 px op een telefoon');

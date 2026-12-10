@@ -216,6 +216,16 @@ export function createLandmarkLayer(scene, list) {
       }
     }
   };
+  // a kit whose parameters changed (a wierde that turned out to lie over a street, ommelandlandmarks.js settleWierdes): its near
+  // object and the masses of its cell are built again on the next updates
+  L.refresh = (p) => {
+    const it = items.find((q) => q.p === p);
+    if (!it) return false;
+    if (it.near) { group.remove(it.near); it.near.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); it.near = null; }
+    const c = cells.get(Math.floor(p.x / CELL) + ',' + Math.floor(p.y / CELL));
+    if (c && c.mesh) { group.remove(c.mesh); for (const m of c.mesh.children) m.geometry.dispose(); c.mesh = null; }
+    return true;
+  };
   L.stats = () => ({ items: items.length, near: items.filter((it) => it.near && it.near.visible).length, cells: [...cells.values()].filter((c) => c.mesh).length, sky: !!sky });
   L.dispose = () => {
     scene.remove(group);
