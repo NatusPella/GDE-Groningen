@@ -22,7 +22,7 @@ import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsS
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
 import { gateOn, setGate, hekBericht } from './coopgate.js';
-import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken } from './coopgast.js';
+import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
@@ -650,23 +650,16 @@ export function meerijdenVoorgaat(world, slot) {
 }
 // F3u (#1460, testbank samenbaan): een gast drukt E, ziet zijn instap door de vertraging nog niet en drukt nog eens. Die tweede E
 // kwam bij de gastheer aan als hij al zat en zette hem meteen weer buiten; sprong het voertuig daarna weg (de taxi naar de klant),
-// dan bleef hij achter en kreeg hij geen loon. Een E binnen deze tijd na het instappen (plus de rondgang van zijn verbinding) is
-// dezelfde druk: hij blijft zitten. Daarna stapt hij met E gewoon uit.
-export const INSTAP_DEMPING_S = 1.5;
-function netIngestapt(world, fig, slot) {
-  if (!Number.isFinite(fig.instapT) || !Number.isFinite(world.time)) return false;
-  const n = world.coopNet, ses = n && n.hub && n.hub.sessions && n.hub.sessions.get(slot);
-  const rtt = ses && Number.isFinite(ses.rtt) ? Math.min(1.5, Math.max(0, ses.rtt)) : 0;
-  const sinds = world.time - fig.instapT;
-  return sinds >= 0 && sinds < INSTAP_DEMPING_S + rtt;
-}
+// dan bleef hij achter en kreeg hij geen loon. F3w: andersom ook (uitstappen, en de tweede E zette hem er weer in). Een E binnen de
+// dempingstijd na zijn vorige in- of uitstap (plus de rondgang van zijn verbinding) is dezelfde druk: de helper staat in coopgast.js.
+export { INSTAP_DEMPING_S } from './coopgast.js';
 export function figGebruik(world, slot) {
   const fig = figures(world)[slot]; if (!fig) return false;
   const meld = (t) => { if (world.coopMeld) world.coopMeld(slot, t); };
+  if (recenteDruk(world, slot)) return true; // de herhaalde E van de vorige in- of uitstap: niets terugdraaien
   if (fig.inVeh) {
-    if (netIngestapt(world, fig, slot)) return true; // de herhaalde E van het instappen: blijven zitten
     if (!kanUitstappen(fig.inVeh)) { meld('Stap uit als het voertuig bijna stilstaat.'); return false; }
-    figUit(world, fig); return true;
+    figUit(world, fig); onthoudDruk(world, slot); return true;
   }
   const hp = hoofdspeler(world), v = hp && hp.inVehicle;
   if (!v) return false;
@@ -674,7 +667,8 @@ export function figGebruik(world, slot) {
   if (!plekken) { meld('Hier kun je niet meerijden.'); return false; }
   if (Math.hypot(fig.x - v.x, fig.y - v.y) > FIGUUR_INSTAP_AFSTAND) { meld('Loop naar het voertuig om in te stappen.'); return false; }
   if (Object.values(figures(world)).filter((f) => f.inVeh === v).length >= plekken) { meld('Er is geen plek meer in dit voertuig.'); return false; }
-  fig.inVeh = v; fig.coopVoertuig = true; fig.vx = 0; fig.vy = 0; fig.stoel = vrijeStoel(world, fig, v); fig.instapT = world.time;
+  fig.inVeh = v; fig.coopVoertuig = true; fig.vx = 0; fig.vy = 0; fig.stoel = vrijeStoel(world, fig, v);
+  onthoudDruk(world, slot);
   return true;
 }
 
@@ -1640,6 +1634,7 @@ export function handleEvent(world, body, van = 0) {
       // #492: speelt deze gast zijn eigen opdracht, dan is zijn E voor die opdracht (en niet voor het
       // lichaam van de gastheer).
       if (typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true;
+      if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): ook geen trekpoging
       const nu = now(world), at = n.trekAt || (n.trekAt = {});
       if (nu - (at[van] ?? -Infinity) >= TREK_WACHT_S) { // hetzelfde bericht vaker achter elkaar is begrensd
         at[van] = nu;
@@ -2024,10 +2019,11 @@ const paneelGast = (world, van, toets, balk) => {
 // uitstappen (bestuurGebruik), anders als passagier mee in het voertuig van de gastheer (#372, #502). Elke gast is een
 // figuur, dus ook plek 1 gaat hier langs; de oude tak naar de metgezel bestaat niet meer.
 function gebruikGast(world, van) {
+  if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): niets terugdraaien en geen volgende stap
   if (heistRolGebruik(world, van, activeStage())) return true; // je eigen rolstap van de inbraak (#438)
   if (busCoopValideerE(world, van)) return true; // het hulpje in de bus valideert een kaartje (#444)
   if (treinGebruik(world, van).gedaan) return true; // als passagier in- of uitstappen bij de trein van de gastheer (#492)
-  if (typeof world.coopMachineGebruik === 'function' && world.coopMachineGebruik(van)) return true; // in een machine van de boerderij: laden, lossen, tanken of losmaken (boerderijwereld.js, #1476)
+  if (typeof world.coopMachineGebruik === 'function' && world.coopMachineGebruik(van)) { onthoudDruk(world, van); return true; } // in een machine van de boerderij: laden, lossen, tanken of losmaken (boerderijwereld.js, #1476); een tweede E is dan geen uitstappen (F3w)
   if (meerijdenVoorgaat(world, van) && figGebruik(world, van)) return true; // F3i: naast het voertuig van de gastheer is E meerijden, ook als er een vrije auto vlakbij staat
   if (bestuurGebruik(world, van).gedaan) return true; // een vrij voertuig bij de gast: hij stapt in als bestuurder, of uit (#434)
   return figGebruik(world, van); // meerijden bij de gastheer, of uitstappen (#372)

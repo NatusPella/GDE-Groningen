@@ -194,6 +194,34 @@ export const kanUitstappen = (v) => {
   return true;
 };
 
+// De dubbele druk bij vertraging (F3u, F3w, #1460): een gast drukt E (of O), ziet het gevolg door de vertraging van het net nog niet
+// en drukt nog eens. Die tweede druk kwam bij de gastheer aan als het al gebeurd was en draaide het terug (instappen en meteen weer
+// uitstappen, de deuren open en meteen weer dicht) of deed al de volgende stap (na het lossen van een werktuig meteen uitstappen). Een
+// druk binnen deze tijd na de vorige druk die iets omzette, plus de rondgang (rtt) van zijn verbinding, is dezelfde druk: de gastheer
+// doet niets. Seconden op de klok van de gastheer (world.time). Eén helper voor elke wisselactie, geen eigen kopie per actie.
+export const INSTAP_DEMPING_S = 1.5;
+export const DEMPING_RTT_MAX_S = 1.5; // een rtt boven deze waarde is een hapering, geen vertraging om op te wachten
+// De rondgang van de verbinding van een gast bij de gastheer (s, begrensd); 0 als die niet bekend is (een test zonder net).
+export function gastRtt(world, slot) {
+  const n = world && world.coopNet, ses = n && n.hub && n.hub.sessions && n.hub.sessions.get && n.hub.sessions.get(slot);
+  return ses && Number.isFinite(ses.rtt) ? Math.min(DEMPING_RTT_MAX_S, Math.max(0, ses.rtt)) : 0;
+}
+// Is een druk nu dezelfde als de druk op tijdstip t (world.time) van deze gast?
+export function zelfdeDruk(world, slot, t) {
+  if (!world || !Number.isFinite(t) || !Number.isFinite(world.time)) return false;
+  const sinds = world.time - t;
+  return sinds >= 0 && sinds < INSTAP_DEMPING_S + gastRtt(world, slot);
+}
+// De laatste druk van een gast die iets omzette, per soort ('e': in- of uitstappen en de E-acties; 'deur': de deuren van de bus).
+const drukKey = (slot, soort) => `${soort}${slot}`;
+export function onthoudDruk(world, slot, soort = 'e') {
+  if (!world || !(slot > 0) || !Number.isFinite(world.time)) return;
+  (world.coopDrukT || (world.coopDrukT = {}))[drukKey(slot, soort)] = world.time;
+}
+export const recenteDruk = (world, slot, soort = 'e') => !!world && !!world.coopDrukT && zelfdeDruk(world, slot, world.coopDrukT[drukKey(slot, soort)]);
+// Iets anders dan zijn eigen druk zette hem eruit (wegvallen, een wrak): de volgende druk is weer een nieuwe.
+export function vergeetDruk(world, slot, soort = 'e') { if (world && world.coopDrukT) delete world.coopDrukT[drukKey(slot, soort)]; }
+
 // Het stuur: hoe lang een verzoek van de bijrijder blijft staan voor de bestuurder (s)
 export const WIEL_VERZOEK_S = 12;
 

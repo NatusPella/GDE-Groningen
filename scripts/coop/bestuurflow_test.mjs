@@ -206,6 +206,7 @@ t('A: een gast stapt in, rijdt, stapt uit en stapt weer in (auto)', () => {
   eq(gw.coopInVoertuig, false, 'de gast ziet in zijn snapshot dat hij weer buiten staat');
   eq((gw.coopZitters || []).filter((z) => z.slot === 1).length, 0, 'en dat hij niet meer op een stoel zit');
   tickErna(tafelA, 'A uitstappen');
+  tafelA.stap(N.INSTAP_DEMPING_S); // een bewuste E later, na de demping van de dubbele druk (F3w)
 
   // ---- weer instappen
   v.x = f.x + 1.2; v.y = f.y; v.angle = 0; v.speed = 0; // dezelfde auto, waar hij nu staat
@@ -268,6 +269,7 @@ t('B: een gast stapt in bij de gastheer, rijdt mee, stapt uit en weer in', () =>
   ok(Math.hypot(f.x - plekUit.x, f.y - plekUit.y) < 5, 'vlak bij waar hij uitstapte');
   eq(gw.coopInVoertuig, false, 'de gast ziet dat hij weer buiten staat');
   tickErna(tafelB, 'B uitstappen');
+  tafelB.stap(N.INSTAP_DEMPING_S); // een bewuste E later, na de demping van de dubbele druk (F3w)
   ok(Math.hypot(f.x, f.y) > 1, 'de gast staat na de tick nog steeds op zijn eigen plek');
 
   // ---- weer instappen
@@ -320,6 +322,7 @@ t('C: de hele stroom ook met een boot (geen deur: naast de romp)', () => {
   ok(Math.hypot(f.x, f.y) > 1, 'niet op (0,0)');
   eq(gw.coopInVoertuig, false, 'de gast ziet dat hij weer buiten staat');
   tickErna(tafelC, 'C uitstappen');
+  tafelC.stap(N.INSTAP_DEMPING_S); // een bewuste E later, na de demping van de dubbele druk (F3w)
 
   v.x = f.x + 1.5; v.y = f.y; v.angle = 0; v.speed = 0;
   ok(N.gastGebruik(gw), 'de tweede E komt aan');

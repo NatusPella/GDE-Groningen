@@ -7,6 +7,7 @@ import {
   maakBusCoop, startDienst, rolVan, magDeur, valideer, nieuweHalte, wachtend, haltebedrag, haltebeloning, valtWeg, doetMee, instapVoorVertrek,
 } from './buscoop.js';
 import { toggleDeuren } from './busbestuur.js';
+import { recenteDruk, onthoudDruk } from './coopgast.js'; // de dubbele druk bij vertraging (F3w)
 import { loopbaanDeel } from './loopbaanlive.js';
 import { zeiJaBijbaan } from './coopbijbaan.js';
 
@@ -75,13 +76,17 @@ export function busCoopActie(world, slot, a) {
   if (!bc) return false;
   if (a === 'deur') {
     if (!magDeur(bc, slot)) { meld(world, slot, BUSCOOP_TEKST.geenRol); return true; }
+    // F3w: een tweede O vlak na de vorige (hij zag de deuren door de vertraging nog niet bewegen) zet ze niet meteen terug
+    if (recenteDruk(world, slot, 'deur')) return true;
     const r = toggleDeuren(bed, bus.speed);
+    if (r.ok) onthoudDruk(world, slot, 'deur');
     meld(world, slot, r.ok ? BUSCOOP_TEKST.deur(r.open) : BUSCOOP_TEKST.rijdt);
     return true;
   }
   if (a === 'valideer') {
     const r = valideer(bc, slot);
-    if (r.ok) { meld(world, slot, BUSCOOP_TEKST.gevalideerd(r.gevalideerd, r.resterend)); return true; }
+    // F3w: na het laatste kaartje is een tweede E (vertraging) geen uitstappen; bij meer wachtenden blijft elke E een kaartje
+    if (r.ok) { if (!(r.resterend > 0)) onthoudDruk(world, slot); meld(world, slot, BUSCOOP_TEKST.gevalideerd(r.gevalideerd, r.resterend)); return true; }
     if (r.reden === 'niemand') { meld(world, slot, BUSCOOP_TEKST.niemand); return true; }
     return false; // E doet dan wat het altijd deed (uitstappen)
   }
