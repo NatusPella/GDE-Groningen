@@ -361,7 +361,7 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   zendingen.length = 0;
   gw.input.pressed.add('t');
   C.gastTreinTik(gw, 1 / 60);
-  ok(!gw.trainWalk && !gw.trainCam, 'T nog eens: terug op zijn plek, zonder treincamera');
+  ok(!gw.trainWalk && gw.trainCam && gw.trainCam.inside === true && gw.trainCam.gast === true, 'T nog eens: terug op zijn plek, met de camera van zijn plek (F4e)');
   ok(zendingen.length === 1 && zendingen[0] === null, 'de gastheer hoort dat de looppositie weg is');
   ok(gb.some((m) => m.tekst === C.TREIN_TEKST.stoppen), 'met een melding');
 
@@ -391,6 +391,100 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   ok(!hw.coopTreinWalk || !hw.coopTreinWalk[1], 'uitstappen ruimt de looppositie op');
   C.zetTreinBron(null);
   LL.zetProfielVoorTest(null, null);
+}
+
+// --- F4e (#1460): de gast staat in het gangpad op de vloer van zijn wagen, en heeft een camera binnen (of met C buiten)
+{
+  const TI = await import('../game/js/treininterieur.js');
+  const cfg = { label: 'GTW', height: 3.2, front: 'gtw', doubleDeck: false, segments: [{ kind: 'car', len: 17, cab: 1 }, { kind: 'car', len: 17, cab: -1 }] };
+  const hoek = 0.7;
+  const maakTrein = () => ({
+    state: 'player', v: 0, dir: 1, cab: 1, c: 40, route: {}, cfg, halfLen: 26,
+    cars: [
+      { x: 100, y: 50, angle: hoek, len: 17, z: 2, seg: cfg.segments[0] },
+      { x: 100 - Math.cos(hoek) * 18.5, y: 50 - Math.sin(hoek) * 18.5, angle: hoek, len: 17, z: 2, seg: cfg.segments[1] },
+    ],
+  });
+  const lay = L.trainLayout(cfg);
+  // in het wagenframe: langs (lx) en dwars (lz) ten opzichte van het midden van wagen i
+  const lokaal = (t, i, x, y) => { const car = t.cars[i], dx = x - car.x, dy = y - car.y, c = Math.cos(car.angle), sn = Math.sin(car.angle); return { lx: dx * c + dy * sn, lz: -dx * sn + dy * c }; };
+
+  // de gastheer: de figuur van de gast staat in het gangpad van de coupé, op de vloer en niet op de grond onder de wagen
+  const ht = maakTrein(), hb = [], hw = newWorld(hb);
+  hw.trainDriving = ht; hw.map = { escapeBuilding: (x, y) => [x, y] };
+  hw.coopFigures[1].x = ht.cars[0].x + 3; hw.coopFigures[1].y = ht.cars[0].y;
+  hw.coopFigures[2] = { slot: 2, x: ht.cars[1].x + 3, y: ht.cars[1].y, gz: 0, z: 0, vx: 0, vy: 0 };
+  ok(C.treinGebruik(hw, 1).gedaan && C.treinGebruik(hw, 2).gedaan, 'twee gasten stappen in');
+  C.treinTick(hw);
+  for (const slot of [1, 2]) {
+    const fig = hw.coopFigures[slot], sta = C.staPlek(ht, slot), cl = lay[sta.car];
+    const loc = lokaal(ht, sta.car, fig.x, fig.y);
+    ok(sta.car === slot - 1, `gast ${slot} staat in wagen ${slot}`, String(sta.car));
+    ok(L.canStand(cl, loc.lx, loc.lz) && Math.abs(loc.lz) < 1e-6, `gast ${slot} staat in het gangpad, waar je kunt staan`, `${loc.lx.toFixed(2)},${loc.lz.toFixed(2)}`);
+    ok(loc.lx > cl.saloon[0] && loc.lx < cl.saloon[1], `gast ${slot} staat in de coupé, niet in de cabine`, loc.lx.toFixed(2));
+    ok(fig.gz === 2 && Math.abs(fig.z - cl.floorY) < 1e-9, `gast ${slot} staat op de vloer van de wagen (z met het snapshot mee)`, `gz ${fig.gz} z ${fig.z}`);
+    const zit = L.passengers(cl, C.reizigerSeed(ht, sta.car), 0.55);
+    ok([...zit.seated, ...zit.standing].every((q) => Math.hypot(q.x - loc.lx, q.z - loc.lz) > 0.5), `gast ${slot} staat niet in een reiziger`);
+  }
+  // stepFigures zet z van de figuur op zijn sprong (0); treinTick zet hem weer op de vloer, vóór het volgende snapshot
+  N.stepFigures(hw, 1 / 60);
+  C.treinTick(hw);
+  ok(Math.abs(hw.coopFigures[1].z - lay[0].floorY) < 1e-9, 'na een tik van de figuren staat hij weer op de vloer');
+  ht.v = 0; C.treinGebruik(hw, 1);
+  ok(hw.coopFigures[1].z === 0 && hw.coopFigures[1].coopTrein === false, 'uitgestapt staat hij weer op de grond');
+
+  // de gast zelf: binnen in zijn wagen, op ooghoogte, recht door het gangpad naar de kop
+  const gt = maakTrein(), gb = [], gw = newWorld(gb);
+  gw.coopTrein = { aan: true, rol: 'conducteur', treinId: 0 };
+  gw.coopNet = { role: 'client', session: { slot: 1 } };
+  const pressed = new Set();
+  gw.input = { mouse: { dx: 0, dy: 0, locked: false }, lookActive: () => false, wasPressed: (k) => pressed.has(k), isDown: () => false, consume: (k) => pressed.delete(k) };
+  C.zetTreinBron(() => ({ treinen: [gt], routes: [gt.route] }));
+  ok(C.gastTreinTik(gw, 1 / 60) === false, 'meerijden houdt E vrij voor uitstappen');
+  const tc = gw.trainCam;
+  ok(tc && tc.inside === true && tc.eye && tc.eye.interior === true && tc.gast === true && tc.car === 0, 'de gast kijkt binnen vanuit zijn eigen wagen', JSON.stringify(tc && { inside: tc.inside, car: tc.car }));
+  const oog = lokaal(gt, 0, tc.eye.position.x, tc.eye.position.y);
+  ok(Math.abs(oog.lz) < L.AISLE && oog.lx > lay[0].saloon[0] && oog.lx < lay[0].saloon[1], 'het oog staat binnen de romp, in het gangpad', `${oog.lx.toFixed(2)},${oog.lz.toFixed(2)}`);
+  ok(Math.abs(tc.eye.position.z - (2 + lay[0].floorY + 1.62)) < 1e-9, 'op ooghoogte boven de vloer', tc.eye.position.z.toFixed(2));
+  const kijk = lokaal(gt, 0, tc.eye.lookAt.x, tc.eye.lookAt.y);
+  ok(kijk.lx - oog.lx > 9 && Math.abs(kijk.lz - oog.lz) < 0.01, 'en kijkt door het gangpad naar de kop van de trein');
+  ok(TI.wantedCars(gw, gt).includes(0), 'het binnenste van zijn wagen wordt gebouwd');
+  // de muis draait de blik
+  gw.input.lookActive = () => true; gw.input.mouse.dx = 400;
+  C.gastTreinTik(gw, 1 / 60);
+  gw.input.lookActive = () => false; gw.input.mouse.dx = 0;
+  const kijk2 = lokaal(gt, 0, gw.trainCam.eye.lookAt.x, gw.trainCam.eye.lookAt.y);
+  ok(Math.abs(kijk2.lz - oog.lz) > 3, 'de muis draait de blik naar het raam', kijk2.lz.toFixed(2));
+  // de trein rijdt: de camera rijdt mee
+  for (const car of gt.cars) { car.x += Math.cos(hoek) * 5; car.y += Math.sin(hoek) * 5; }
+  gt.v = 12;
+  C.gastTreinTik(gw, 1 / 60);
+  const oog2 = lokaal(gt, 0, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y);
+  ok(Math.hypot(oog2.lx - oog.lx, oog2.lz - oog.lz) < 1e-6 && gw.trainCam.speed === 12, 'het oog rijdt mee met de wagen');
+  // C: de volgcamera van buiten, zoals de machinist; nog eens C: weer binnen
+  pressed.add('c');
+  C.gastTreinTik(gw, 1 / 60);
+  ok(!pressed.has('c') && gw.trainCam && gw.trainCam.inside === false && !gw.trainCam.eye, 'C kiest de camera van buiten');
+  ok(gw.trainCam.z > 2 + 3.2 * 0.5 && Math.abs(gw.trainCam.angle - hoek) < 1e-9, 'boven de trein, met de richting van de kop', `${gw.trainCam.z} ${gw.trainCam.angle}`);
+  pressed.add('c');
+  C.gastTreinTik(gw, 1 / 60);
+  ok(gw.trainCam.inside === true && gw.trainCam.eye, 'C nog eens: weer binnen');
+  // de tweede gast staat in de tweede wagen; een trein die achteruit rijdt kijkt de andere kant op
+  gw.coopNet.session.slot = 2; gt.cab = -1; gw.coopTreinKijk.yaw = 0; gw.coopTreinKijk.pitch = 0;
+  C.gastTreinTik(gw, 1 / 60);
+  ok(gw.trainCam.car === 1 && TI.wantedCars(gw, gt).includes(1), 'gast 2 kijkt vanuit wagen 2');
+  const oog3 = lokaal(gt, 1, gw.trainCam.eye.position.x, gw.trainCam.eye.position.y), kijk3 = lokaal(gt, 1, gw.trainCam.eye.lookAt.x, gw.trainCam.eye.lookAt.y);
+  ok(Math.abs(oog3.lz) < L.AISLE && Math.abs(oog3.lx) < 17 / 2, 'ook binnen zijn eigen wagen');
+  ok(kijk3.lx < oog3.lx - 9, 'met de kop aan de andere kant');
+  // zonder trein (de host is even weg) geen camera die ergens in de lucht hangt; uitstappen ruimt alles op
+  C.zetTreinBron(() => ({ treinen: [], routes: [] })); gw.coopTreinTrein = null;
+  C.gastTreinTik(gw, 1 / 60);
+  ok(gw.trainCam === null, 'zonder trein geen treincamera');
+  C.zetTreinBron(() => ({ treinen: [gt], routes: [gt.route] }));
+  C.gastTreinTik(gw, 1 / 60);
+  C.gastTreinWeg(gw);
+  ok(gw.trainCam === null && gw.coopTreinKijk === null, 'uitstappen ruimt de camera en de blik op');
+  C.zetTreinBron(null);
 }
 
 console.log(`${n - fails}/${n} cooptrein ok`);

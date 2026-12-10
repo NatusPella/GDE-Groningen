@@ -60,12 +60,26 @@ export function lichaamPlek(world, slot) {
 }
 
 function plekOpTrein(t, slot) {
+  const sta = staPlek(t, slot);
+  if (!sta) return null;
+  const car = t.cars[sta.car];
+  const p = carPoint(car, sta.lx, sta.lz);
+  return { car: sta.car, x: p.x, y: p.y, angle: car.angle || 0, z: car.z || 0, lx: sta.lx, lz: sta.lz, vloer: sta.vloer };
+}
+
+// F4e (#1460): de vaste plek van een gast in zijn wagen, in het wagenframe: midden in het gangpad van de coupé (daar zit
+// en staat geen reiziger, treinlayout.js passengers), met de hoogte van de vloer boven het spoor. Eerst stond het lichaam
+// in het midden van de wagen op de grond, onder de vloer: de gastheer zag de gast nooit in de trein en de volgcamera van
+// de gast werd door de romp tegen de buitenkant gedrukt. Een wagen zonder binnenste (goederentrein): het midden, op de grond.
+// Gastheer (treinTick) en gast (gastTreinCam) rekenen dezelfde plek uit, zonder extra veld in het trein-bericht.
+export function staPlek(t, slot) {
   const cars = t && t.cars;
   if (!cars || !cars.length) return null;
   const i = Math.max(0, (Number(slot) || 1) - 1) % cars.length;
-  const car = cars[i];
-  const p = carPoint(car, 0, 0);
-  return { car: i, x: p.x, y: p.y, angle: car.angle || 0, z: car.z || 0, lx: 0, lz: 0 };
+  const cl = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg)[i] : null;
+  if (!cl) return { car: i, lx: 0, lz: 0, vloer: 0 };
+  const lx = (cl.saloon[0] + cl.saloon[1]) / 2;
+  return canStand(cl, lx, 0) ? { car: i, lx, lz: 0, vloer: cl.floorY } : { car: i, lx: 0, lz: 0, vloer: cl.floorY };
 }
 
 // --- de conducteur loopt zelf door de trein (#492) ------------------------------------------------------
@@ -149,6 +163,8 @@ export function gastTreinWeg(world) {
   world.trainControle = null;
   world.coopTreinTrein = null;
   world.coopTreinWalkT = 0;
+  world.trainCam = null; // ook de camera van het meerijden (gastTreinCam, F4e)
+  world.coopTreinKijk = null;
 }
 
 // Elke frame bij de gast (coopgastlokaal.js): T start/stopt, lopen met WASD en de muis, E controleert een kaartje.
@@ -165,7 +181,11 @@ export function gastTreinTik(world, dt = 1 / 60) {
     else gastWalkStart(world);
   }
   const walk = world.trainWalk;
-  if (!walk) return false;
+  if (!walk) {
+    if (input.wasPressed('c')) { input.consume('c'); const k = kijkVan(world); k.buiten = !k.buiten; } // C: binnen of buiten, zoals de machinist (traindrive.js)
+    gastTreinCam(world, t, input, dt);
+    return false; // E blijft uitstappen (coopgastlokaal.js gastGebruik)
+  }
   if (!t || !t.cars || !t.cars[walk.car]) { gastWalkStop(world, true); return false; }
   loopGast(dt, world, t, walk, input);
   zetGastCam(world, t, walk);
@@ -196,7 +216,7 @@ function loopGast(dt, world, t, walk, input) {
   const car = t.cars[walk.car], at = carPoint(car, walk.lx, walk.lz), p = hoofdspeler(world);
   if (p && !p.inVehicle) {
     p.x = at.x; p.y = at.y; p.angle = (car.angle || 0) + walk.yaw;
-    p.vx = 0; p.vy = 0; p.z = 0; p.vz = 0; p.gz = car.z || 0;
+    p.vx = 0; p.vy = 0; p.z = layout[walk.car].floorY; p.vz = 0; p.gz = car.z || 0;
   }
 }
 
@@ -219,6 +239,55 @@ function zetGastCam(world, t, walk) {
     fov: 72, cut: true, interior: true,
   };
 }
+
+// F4e (#1460): de camera van een gast die in de trein van de gastheer meerijdt en niet rondloopt. Eerst had hij er geen:
+// de gewone volgcamera stond achter zijn lichaam, dat midden in de wagen op de grond stond, en de romp drukte de camera
+// tegen de buitenkant van het rijtuig. Nu kijkt hij standaard vanaf zijn plek in het gangpad (staPlek, dezelfde plek
+// waar de gastheer zijn figuur zet), met de muis om zich heen; met C kiest hij de volgcamera van buiten om de trein,
+// dezelfde als de machinist bij de gastheer (traindrive.js syncRider zonder cabine). Puur: zet alleen world.trainCam.
+const kijkVan = (world) => world.coopTreinKijk || (world.coopTreinKijk = { yaw: 0, pitch: 0, buiten: false });
+const eigenSlot = (world) => { const n = world && world.coopNet; return (n && n.session && n.session.slot) || 1; };
+
+export function gastTreinCam(world, t, input = null, dt = 1 / 60) {
+  if (!world) return null;
+  const sta = t && t.cars ? staPlek(t, eigenSlot(world)) : null;
+  const car = sta && t.cars[sta.car];
+  if (!car || !Number.isFinite(car.x) || !Number.isFinite(car.y)) { world.trainCam = null; return null; }
+  const k = kijkVan(world);
+  const mouse = input && input.mouse;
+  const looking = input && (input.lookActive ? input.lookActive() : !!(mouse && mouse.locked));
+  if (!k.buiten && looking && mouse) {
+    k.yaw = normHoek(k.yaw + (mouse.dx || 0) * TREIN_WALK_MUIS);
+    k.pitch = Math.max(-0.9, Math.min(0.9, k.pitch + (mouse.dy || 0) * TREIN_WALK_MUIS * 0.8));
+  }
+  if (!k.buiten && input && input.isDown) k.yaw = normHoek(k.yaw + ((input.isDown('arrowright') ? 1 : 0) - (input.isDown('arrowleft') ? 1 : 0)) * TREIN_WALK_DRAAI * dt);
+  const cl = t.cfg && Array.isArray(t.cfg.segments) ? trainLayout(t.cfg)[sta.car] : null;
+  const binnen = !k.buiten && !!cl;
+  const cam = world.trainCam || (world.trainCam = { angle: 0, speed: 0, z: 0, model: { len: 9, wid: 3 } });
+  const voor = (car.angle || 0) + (t.cab < 0 || (t.cab == null && t.dir === -1) ? Math.PI : 0); // naar de kop van de trein
+  cam.angle = voor;
+  cam.speed = Number(t.v) || 0;
+  cam.z = (car.z || 0) + (Number(t.cfg && t.cfg.height) || 3.2) * 0.75;
+  cam.car = sta.car; // treininterieur.js bouwt het binnenste van deze wagen en de buren
+  cam.gast = true;
+  if (binnen) {
+    cam.model = { len: car.len, wid: 2.9 };
+    const at = carPoint(car, sta.lx, sta.lz), h = (car.z || 0) + cl.floorY + 1.62;
+    const hd = voor + k.yaw, cp = Math.cos(k.pitch);
+    cam.inside = true;
+    cam.eye = {
+      position: { x: at.x, y: at.y, z: h },
+      lookAt: { x: at.x + Math.cos(hd) * cp * 10, y: at.y + Math.sin(hd) * cp * 10, z: h + Math.sin(k.pitch) * 10 },
+      fov: 72, cut: true, interior: true,
+    };
+  } else {
+    cam.model = { len: 9, wid: 3 }; // zoals de machinist: de volgcamera om de trein heen
+    cam.inside = false;
+    cam.eye = null;
+  }
+  return cam;
+}
+const normHoek = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // De looppositie naar de gastheer (world.coopTreinWalkMeld, coopnet.js): geen nieuw bericht, alleen het bestaande
 // trein-bericht met a:'walk'. Een paar keer per seconde is genoeg; de gastheer zet het lichaam soepel op de wagen.
@@ -302,7 +371,8 @@ function loopPlek(world, t, slot) {
   const walk = treinWalkPlek(t, m);
   if (!walk) return null;
   const car = t.cars[walk.car], p = carPoint(car, walk.lx, walk.lz);
-  return { car: walk.car, x: p.x, y: p.y, angle: (car.angle || 0) + walk.yaw, z: car.z || 0, lx: walk.lx, lz: walk.lz };
+  const cl = trainLayout(t.cfg)[walk.car];
+  return { car: walk.car, x: p.x, y: p.y, angle: (car.angle || 0) + walk.yaw, z: car.z || 0, lx: walk.lx, lz: walk.lz, vloer: cl ? cl.floorY : 0 };
 }
 
 // De afstand van een lichaam tot de zijkant van de dichtstbijzijnde wagen (0 = ernaast).
@@ -334,7 +404,7 @@ function zetOpWagen(l, plek) {
   l.x = plek.x; l.y = plek.y;
   l.angle = plek.angle;
   l.vx = 0; l.vy = 0;
-  l.z = 0; l.vz = 0;
+  l.z = plek.vloer || 0; l.vz = 0; // op de vloer van de wagen (F4e): z gaat met het snapshot mee, ook naar de gast zelf
   l.gz = plek.z;
   l.coopTrein = true;
 }
