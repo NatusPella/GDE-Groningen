@@ -25,7 +25,8 @@ const lees = (f) => readFileSync(new URL('../game/js/' + f, import.meta.url), 'u
 
 // de getekende straat boven het maaiveld z: elke laag van roadGroup plus de stoeprand en de dikste verflaag
 const L = RS.STREET_LIFT;
-const drawn = (z) => [z + L.road, z + L.sidewalk, z + L.sidewalk + RS.KERB_TOP_LIFT, z + L.marking, z + L.marking + 0.008, z + L.road - 0.004];
+// (plus het routelint van de navigatie, scene3d/routeribbon3d.js, op 0,045 m)
+const drawn = (z) => [z + L.road, z + L.sidewalk, z + L.sidewalk + RS.KERB_TOP_LIFT, z + L.marking, z + L.marking + 0.008, z + L.road - 0.004, z + 0.045];
 ok(Math.max(...drawn(0)) > 0.15 && Math.min(...drawn(0)) > 0, 'de straatlagen liggen boven het maaiveld (tot de stoeprand op ~16 cm)', drawn(0).join(' '));
 
 // --- 1 en 2. elke binnenset, op vlakke grond en op een helling (de vloer = het hoogste grondmonster, roomspec.js roomBaseHeight) ------
@@ -56,8 +57,13 @@ for (const [gname, gfn] of Object.entries(grounds)) {
     }
     ok(punten > 0 || gname === 'helling', `${kind} (${gname}): er ligt straat boven de vloer om te toetsen`, `${punten}`);
     ok(door === 0, `${kind} (${gname}): geen getekend straatpunt boven de vloer blijft staan`, `${door}/${punten} door`);
-    // net buiten de wanden: de straat blijft
+    // tot STREET_WALL_MARGIN buiten de wanden gaat de straat ook (geen streep langs de plint), daarna blijft hij
     for (const [u, v] of [[fp.hw + 0.3, 0], [-fp.hw - 0.3, 0], [0, fp.hd + 0.3], [0, -fp.hd - 0.3]]) {
+      const x = fp.cx + u, y = fp.cy + v;
+      for (const h of drawn(gfn(x, y))) if (h > set.base && !SH.insideVolumes(nv, A, Bv, x, h, y, S)) door++;
+    }
+    ok(door === 0, `${kind} (${gname}): ook vlak achter de wand (de naad met de vloer) is de straat weg`, `${door}`);
+    for (const [u, v] of [[fp.hw + 0.6, 0], [-fp.hw - 0.6, 0], [0, fp.hd + 0.6], [0, -fp.hd - 0.6]]) {
       const x = fp.cx + u, y = fp.cy + v;
       for (const h of drawn(gfn(x, y))) { buitenPunten++; if (SH.insideVolumes(nv, A, Bv, x, h, y, S)) buitenWeg++; }
     }
@@ -100,6 +106,8 @@ for (const [gname, gfn] of Object.entries(grounds)) {
   const rs = lees('roadsurface.js');
   ok(/applyWetGround\(m, SURF_SHADER\);[\s\S]{0,200}applyInteriorCut\(m, \{ street: true \}\);[\s\S]{0,40}PAVED_MATS\.push\(m\)/.test(rs), 'roadsurface.js: elke straatlaag (wegdek, stoep, markering) draagt de straatsnede, na de natte-grondshader');
   ok(/sidewalk\.position\.y = STREET_LIFT\.sidewalk/.test(rs) && /road\.position\.y = STREET_LIFT\.road/.test(rs) && /mark\.position\.y = STREET_LIFT\.marking/.test(rs), 'roadsurface.js tekent op de hoogtes die deze test toetst (STREET_LIFT)');
+  const rr = readFileSync(new URL('../game/js/scene3d/routeribbon3d.js', import.meta.url), 'utf8');
+  ok(/routeRibbonMesh = new THREE\.Mesh\(new THREE\.BufferGeometry\(\), applyInteriorCut\(/.test(rr) && /\}\), \{ street: true \}\)\);/.test(rr) && /routeRibbonMesh\.position\.y = 0\.045;/.test(rr), 'het routelint van de navigatie (op 0,045 m) draagt de straatsnede');
   ok(/openInteriorVolume\('binnenset', \{ \.\.\.volumeOfRoom\([^\n]*floor: base \}\)/.test(lees('stagesets.js')), 'stagesets.js meldt de vloer van de binnenset aan');
   ok(/openInteriorVolume\(setVolume, \{ \.\.\.volumeOfRoom\([^\n]*floor: setBox\.z0 \}\)/.test(lees('cutscenehost.js')), 'cutscenehost.js meldt de vloer van een cutsceneset aan');
   ok(/openInteriorVolume\('beppe-huis', \{ \.\.\.volumeOfRoom\([^\n]*floor: base \}\)/.test(lees('beppe_binnen.js')), "beppe_binnen.js meldt de vloer van Beppe's kamer aan");

@@ -13,6 +13,9 @@ export const MAX_VOLUMES = 6;
 // De gewone lagen snijden in zo'n kamer vanaf dezelfde hoogte: wat plat op de straat ligt (peuken, putdeksels, onder CUT_FLOOR) lag
 // anders ook op de vloer van de kamer.
 export const STREET_BELOW = 0.5;
+// en zoveel (m) voorbij de wanden: een stoeprand of het routelint vlak buiten de muur trok zich met zijn polygonOffset door de naad
+// tussen vloer en wand (een streep langs de plint in de kroeg). Van binnen is daar alleen muur; van buiten is de schil toch open.
+export const STREET_WALL_MARGIN = 0.4;
 export const NO_STREET_CUT = 1e9;
 export const streetCutFrom = (vol) => (vol && Number.isFinite(vol.floor) ? vol.floor - STREET_BELOW : NO_STREET_CUT);
 
@@ -27,8 +30,8 @@ export function packVolumes(volumes, A, B, near = null, S = null) {
     const { cx, cy, ux, uy, hu, hv } = list[i].rect;
     const l = Math.hypot(ux, uy) || 1;
     A[i] = [cx, cy, ux / l, uy / l];
-    const s = streetCutFrom(list[i]);
-    B[i] = [hu, hv, s < NO_STREET_CUT ? Math.min(list[i].z0, s) : list[i].z0, list[i].z1];
+    const s = streetCutFrom(list[i]), own = s < NO_STREET_CUT, m = own ? STREET_WALL_MARGIN : 0;
+    B[i] = [hu + m, hv + m, own ? Math.min(list[i].z0, s) : list[i].z0, list[i].z1];
     if (S) S[i] = s;
   }
   return n;

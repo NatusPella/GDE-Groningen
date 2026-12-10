@@ -18,6 +18,7 @@ const DN = await imp('daynight');
 const SS = await imp('stagesets');
 const BS = await imp('binnenset');
 const H = await imp('players').catch(() => null);
+const PG = await imp('pedgeom');
 const out = { errs, plekken: {} };
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true;
@@ -36,10 +37,12 @@ if (p.inVehicle) p.exitVehicle(w.map, w);
 await sleep(1500);
 const start = { x: p.x, y: p.y };
 
-// de stoep van de dichtstbijzijnde straat met stoepen (roadsurface.js SIDEWALK_CATS), 0,9 m voorbij de rijbaan
+// de stoep van de dichtstbijzijnde straat met stoepen (roadsurface.js SIDEWALK_CATS), 0,9 m voorbij de rijbaan, waar de grootste kamer
+// (de kroeg, 11 x 7 m) in geen pand steekt (zoals findSetSpot in het spel: een pand in de voetafdruk keurt de plek af)
+const vrij = (x, y) => { for (let u = -6; u <= 6; u += 1) for (let v = -4; v <= 4; v += 1) if (PG.isInsideBuilding(w.map, x + u, y + v)) return false; return true; };
 function kerbSpot(from) {
   let best = null;
-  for (const r of (w.map && w.map.roadsNear ? w.map.roadsNear(from.x, from.y, 160) : [])) {
+  for (const r of (w.map && w.map.roadsNear ? w.map.roadsNear(from.x, from.y, 400) : [])) {
     if (!['major', 'normal', 'minor'].includes(r.cat) || r.z || r.bridge || r.tunnel || !r.pts) continue;
     for (let i = 0; i + 1 < r.pts.length; i++) {
       const [ax, ay] = r.pts[i], [bx, by] = r.pts[i + 1];
@@ -48,7 +51,10 @@ function kerbSpot(from) {
       const d = Math.hypot(mx - from.x, my - from.y);
       if (d < 40 || (best && d >= best.d)) continue;
       const nx = -(by - ay) / len, ny = (bx - ax) / len, off = (r.width || 6) / 2 + 0.9;
-      best = { d, x: mx + nx * off, y: my + ny * off, road: r.name || r.cat };
+      for (const sd of [1, -1]) {
+        const x = mx + nx * off * sd, y = my + ny * off * sd;
+        if (vrij(x, y)) { best = { d, x, y, road: r.name || r.cat }; break; }
+      }
     }
   }
   return best;
