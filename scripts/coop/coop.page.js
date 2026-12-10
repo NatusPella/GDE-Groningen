@@ -2760,6 +2760,170 @@ const PHASES = {
     }
     await tot(s);
   },
+  // F4j (#1460): de radio in een gedeeld voertuig met een echte gast (testbank --suite=samenradio; keuring: samen_check.mjs keurSamenRadio).
+  // De host rijdt (het voertuig staat stil: de radio heeft geen beweging nodig), de gast rijdt mee. Beide vensters loggen elke wissel van
+  // zender, aan/uit en zenderkaart ('radio-st', met de wandklok); de host logt elke stap ('radio-stap'). De keuring legt ze op de klok naast
+  // elkaar: volgt de meerijder na 1,6 s, zonder tussenzender, met "de bestuurder kiest" op de kaart; wisselt zijn eigen N niets; is aan/uit
+  // per speler; wisselt de bestuurder; en krijgt de gast na het uitstappen zijn eigen radio terug.
+  async samenradio({ s = 150 }) {
+    const w = W(), B = window.__bot, R = window.__radio, host = CFG.role === 'host';
+    const tStart = performance.now(), tot = async (sec) => { const rest = sec * 1000 - (performance.now() - tStart); if (rest > 0) await sleep(rest); };
+    const msgs = window.__radioMsgs = window.__radioMsgs || [];
+    if (!w.__radioMsgHaak) { const o = w.addMessage.bind(w); w.addMessage = (t, ...a) => { msgs.push([Date.now(), String(t)]); return o(t, ...a); }; w.__radioMsgHaak = true; }
+    const AR = await imp('actionradial');
+    const kaart = () => { const k = document.getElementById('radio-kaart'); return k && k.classList.contains('on') ? { boven: ((k.querySelector('.rk-boven') || {}).textContent || '').trim(), naam: ((k.querySelector('.rk-naam') || {}).textContent || '').trim() } : null; };
+    const stand = () => ({ st: R ? R.station() : null, on: R ? R.on() : null, kaart: kaart(), inV: host ? !!w.player.inVehicle : !!w.coopInVoertuig, wiel: host ? (w.coopWielSlot ?? null) : !!w.coopWiel, slow: Math.round((w.radioWheelSlow || 1) * 100) / 100, wielOpen: !!(AR.radialModel() || {}).open });
+    // de monitor: elke wissel van zender, aan/uit, kaart, zit of stuur
+    let vorig = '', loopt = true;
+    (async () => { while (loopt) { const x = stand(), k = JSON.stringify([x.st, x.on, x.kaart, x.inV, x.wiel, x.wielOpen]); if (k !== vorig) { vorig = k; log('radio-st', x); } await sleep(100); } })();
+    // de toets met ruime marges: bij twee vensters tegelijk zakt de framerate soms ver, en dan ziet het spel een korte Alt of tik niet
+    const n = async (mod = '') => { const x0 = JSON.stringify([stand().st, stand().on]); if (mod) B.down(mod); await sleep(mod ? 600 : 100); await B.press('n', 300); for (let i = 0; i < 20 && JSON.stringify([stand().st, stand().on]) === x0; i++) await sleep(100); if (mod) { await sleep(300); B.up(mod); } };
+    const stap = (naam, extra = {}) => log('radio-stap', { stap: naam, ...stand(), ...extra });
+    // de eigen wereldradio van dit venster vóór het instappen (wat de gast na het uitstappen weer hoort)
+    let eigen = (await imp('radiochannels')).DEFAULT_CHANNEL; try { const d = JSON.parse(localStorage.getItem('gde-radio-zender') || 'null'); if (d && d.id) eigen = d.id; } catch (e) { /* geen keuze: G-Music */ }
+    log('radio-begin', { stations: R ? R.stations() : null, eigen, ...stand() });
+    if (host) {
+      // een auto bij het beginpunt (zoals gastrit) en instappen
+      if (window.__startPos) { w.player.x = window.__startPos.x; w.player.y = window.__startPos.y; await sleep(1200); }
+      const voor = new Set(w.vehicles || []); let auto = null;
+      try { const Ch = await imp('cheats'); const k = (Ch.spawnChoices(w) || []).find((c) => c.kind === 'car'); if (k && Ch.spawnVehicleHere(k.id, w).ok) { await sleep(1200); auto = (w.vehicles || []).find((x) => x && !voor.has(x) && !x.wrecked) || null; } } catch (e) { log('radio-fout', { msg: String(e.message || e).slice(0, 120) }); }
+      // zonder eigen auto (een nieuw spel): de dichtstbijzijnde geparkeerde auto, als eigen auto (geen ster voor autodiefstal; zoals gastrit)
+      if (!auto) { auto = (w.vehicles || []).filter((x) => x && !x.isBoat && !x.isHeli && !x.isPlane && !x.wrecked && !x.isPolice && !x.isBus && !x.isBike && !x.isScooter && !x.driver && (x.parked || !x.road)).sort((p, q) => Math.hypot(p.x - w.player.x, p.y - w.player.y) - Math.hypot(q.x - w.player.x, q.y - w.player.y))[0] || null; if (auto) auto.petty = true; }
+      for (let i = 0; i < 8 && !w.player.inVehicle; i++) { if (auto && Math.hypot(auto.x - w.player.x, auto.y - w.player.y) > 3.5) { w.player.x = auto.x; w.player.y = auto.y + 2.2; } await B.press('e', 150); await sleep(900); }
+      const v = w.player.inVehicle;
+      { const g = qaGastFig(); if (g && v) { g.x = v.x - Math.sin(v.angle) * 2.4; g.y = v.y + Math.cos(v.angle) * 2.4; g.vx = 0; g.vy = 0; } } // de gast naast het portier
+      if (R && !R.on()) R.toggle();
+      log('radio-host-in', { in: !!v, auto: !!auto, ...stand() });
+      for (let i = 0; i < 150 && v && !Object.values(w.coopFigures || {}).some((f) => f && f.inVeh === v); i++) await sleep(200);
+      const gastIn = !!(v && Object.values(w.coopFigures || {}).some((f) => f && f.inVeh === v));
+      log('radio-host-ziet-gast', { gastIn });
+      const t0 = performance.now(), op = async (sec) => { const rest = sec * 1000 - (performance.now() - t0); if (rest > 0) await sleep(rest); };
+      await op(4); { const a = stand().st; await n(); stap('n', { voor: a }); }
+      await op(10); { const a = stand().st; const tussen = []; for (let i = 0; i < 4; i++) { await n(); tussen.push(stand().st); await sleep(80); } stap('doortikken', { voor: a, tussen }); }
+      await op(17); { const a = stand().st; await n('alt'); stap('alt', { voor: a }); }
+      await op(23); { // het wiel: N vasthouden, een ander vak kiezen, loslaten
+        const a = stand().st; B.down('n'); await sleep(1500); const open = !!(AR.radialModel() || {}).open, slow = stand().slow;
+        const ids = () => { const m = AR.radialModel() || {}; const it = (m.items || [])[m.sel]; return { sel: m.sel, id: it && typeof it.radio === 'string' ? it.radio : null, uit: !!(it && it.radio === '__uit') }; };
+        for (let i = 0; i < 10; i++) { AR.radialStep('down'); await sleep(80); const x = ids(); if (x.id && x.id !== a && !x.uit) break; }
+        const keuze = ids(); await sleep(200); B.up('n'); await sleep(500);
+        stap('wiel', { voor: a, open, slow, keuze: keuze.id });
+      }
+      await op(31); shot('samenradio-host-bestuurder');
+      // 33-50: de gast probeert N, Alt+N en het wiel, en zet zijn radio uit (Shift+N); de host tikt N terwijl de radio van de gast uit staat
+      await op(42); { const a = stand().st; await n(); stap('n-gast-uit', { voor: a }); }
+      // 50-58: de radio van de gast is weer aan (hij volgt de bestuurder); de host zet zijn eigen radio uit en weer aan
+      await op(54); await n('shift'); stap('host-uit');
+      await op(58); await n('shift'); stap('host-aan');
+      // 62: het stuur naar de gast (Y): de gast is bestuurder en kiest; de host is meerijder
+      await op(62); await B.press('y', 120); await sleep(1200); stap('stuur-gast');
+      await op(72); { const a = stand().st, m0 = msgs.length; await n(); stap('n-host-meerijder', { voor: a, meldingen: msgs.slice(m0).map((m) => m[1]) }); }
+      await op(76); shot('samenradio-host-meerijder');
+      // 80: de gast geeft het stuur terug; 86: de host kiest weer en de gast volgt
+      await op(86); { const a = stand().st; await n(); stap('n-terug', { voor: a }); }
+      // 94: de gast stapt uit; 104: de host stapt uit
+      await op(104); stap('host-uitstappen-voor'); await B.press('e', 150); await sleep(1500); stap('host-uitgestapt');
+      await tot(s); loopt = false; log('radio-eind', stand());
+      return;
+    }
+    // de gast: instappen met E zodra de host in het voertuig zit
+    for (let i = 0; i < 120 && !w.coopInVoertuig; i++) { const p = (w.coopPartners || []).find((q) => q.slot === 0); if (p && /voertuig|rijdt/.test(p.status) && i % 7 === 0) await B.press('e', 150); await sleep(300); }
+    log('radio-gast-in', stand());
+    const t0 = performance.now(), op = async (sec) => { const rest = sec * 1000 - (performance.now() - t0); if (rest > 0) await sleep(rest); };
+    await op(8); shot('samenradio-gast-n'); // de kaart "de bestuurder kiest" na de eerste N van de host
+    await op(33); { const a = stand().st, m0 = msgs.length; await n(); stap('gast-n', { voor: a, meldingen: msgs.slice(m0).map((m) => m[1]) }); }
+    await op(36); { const a = stand().st, m0 = msgs.length; await n('alt'); stap('gast-alt', { voor: a, meldingen: msgs.slice(m0).map((m) => m[1]) }); }
+    await op(39); { const a = stand().st, m0 = msgs.length; B.down('n'); await sleep(1500); const open = !!(AR.radialModel() || {}).open; B.up('n'); await sleep(400); if ((AR.radialModel() || {}).open) AR.closeRadial(); stap('gast-wiel', { voor: a, open, meldingen: msgs.slice(m0).map((m) => m[1]) }); }
+    await op(41); await n('shift'); stap('gast-uit');
+    await op(48); await n('shift'); stap('gast-aan');
+    await op(51); shot('samenradio-gast-volgt');
+    // het stuur: wacht tot de host het geeft, kies dan zelf een zender (N) als bestuurder
+    for (let i = 0; i < 80 && !w.coopWiel; i++) await sleep(250);
+    await op(66); { const a = stand().st; await n(); stap('gast-bestuurder-n', { voor: a, wiel: !!w.coopWiel }); }
+    await op(80); await B.press('y', 120); await sleep(1500); stap('gast-stuur-terug', { wiel: !!w.coopWiel });
+    await op(90); shot('samenradio-gast-terug');
+    // uitstappen (het voertuig staat stil): de eigen radio komt terug
+    await op(94); {
+      for (let i = 0; i < 4 && w.coopInVoertuig; i++) { await B.press('e', 150); await sleep(1500); }
+      await sleep(4500); stap('gast-uitgestapt', { eigen, inVoertuig: !!w.coopInVoertuig });
+    }
+    await tot(s); loopt = false; log('radio-eind', stand());
+  },
+  // F4j (#1460): Beppe's huis met twee spelers (testbank --suite=samenbeppe; keuring: samen_check.mjs keurSamenBeppe). Beide spelers
+  // hebben in hun eigen verhaal M01 achter de rug (de deur is open). De host zet beiden bij de voordeur; de host gaat eerst naar binnen
+  // (de gast krijgt de kamer niet opgedrongen), dan de gast (de host zet zijn lichaam door de deur, de kamer is lokaal); beiden eten
+  // soep (per speler), de gast praat met Beppe (alleen bij hem), de host gaat naar buiten terwijl de gast binnen blijft, de gast ook.
+  async samenbeppe({ s = 120 }) {
+    const w = W(), B = window.__bot, host = CFG.role === 'host', wall0 = Date.now(); // beide vensters beginnen de fase tegelijk (testbank P): de wandklok is de gezamenlijke klok
+    const tStart = performance.now(), tot = async (sec) => { const rest = sec * 1000 - (performance.now() - tStart); if (rest > 0) await sleep(rest); };
+    const [St, G, VR, AC, CD, BB, BG, SR] = await Promise.all([imp('story'), imp('beppe_garden'), imp('beppe_visit_rules'), imp('achievements'), imp('calendarday'), imp('beppe_binnen'), imp('beppe_gesprek'), imp('spelersregister')]);
+    // het eigen verhaal na M01 (alleen dit apparaat; een gast heeft zijn eigen stand, #429)
+    try { const sv = St.getStorySave(); if (!sv.done.includes('M01')) St.applyStorySave({ ...sv, done: [...sv.done, 'M01'] }); } catch (e) { log('beppe-fout', { msg: 'verhaal: ' + String(e.message || e).slice(0, 120) }); }
+    const hold = setInterval(() => { if (host) { w.clock = 14; w.wanted = 0; } }, 250);
+    const me = () => SR.hoofdspeler(w);
+    try { AC.addToSaveSet(w, 'beppe', 'eerste'); } catch (e) { /* de eerste ontmoeting is al geweest */ } // de eerste-bezoekscène is van het verhaal (M01-M02), niet van deze proef
+    const site = () => (window.__beppe && window.__beppe.site()) || null;
+    const frame = (x, y) => { const h = site().house, c = Math.cos(h.a), sn = Math.sin(h.a), dx = x - h.x, dy = y - h.y; return { lx: Math.round((dx * c + dy * sn) * 100) / 100, lz: Math.round((-dx * sn + dy * c) * 100) / 100 }; };
+    const hp = (lx, lz) => { const h = site().house, c = Math.cos(h.a), sn = Math.sin(h.a); return { x: h.x + lx * c - lz * sn, y: h.y + lx * sn + lz * c }; };
+    const sc = window.__scene3d;
+    const gebouwd = () => !!(sc && sc.scene && sc.scene.getObjectByName('beppe-tribute'));
+    const kamerZichtbaar = () => { const r = sc && sc.scene && sc.scene.getObjectByName('beppe-room'); return !!(r && r.visible); };
+    const soepKey = () => VR.soupKey(CD.today(w));
+    const stand = () => { const v = BB.visitDebug(), p = me(), pr = G.beppePrompt(w); return { binnen: v.inside, remote: v.remote, seenIn: v.seenIn, open: v.status.unlocked, fase: v.status.phase, gebouwd: gebouwd(), kamer: kamerZichtbaar(), prompt: pr ? pr.id : null, cam: w.cameraOverride ? w.cameraOverride.bron || 'ander' : null, plek: p && site() ? frame(p.x, p.y) : null, soep: AC.hasUnique(VR.VISIT.set, soepKey()), gesprek: BG.gesprekActive(), bezoeken: [...(AC.getSaveSet('beppe') || [])].filter((m) => /^bezoek/.test(m)).length }; };
+    const figStand = () => { const g = qaGastFig(); if (!g || !site()) return null; const f = frame(g.x, g.y); return { ...f, binnen: VR.insideRoom(f.lx, f.lz, 0) }; };
+    const stap = (naam, extra = {}) => log('beppe-stap', { stap: naam, ...stand(), ...(host ? { gastFig: figStand() } : {}), ...extra });
+    const zet = (b, lx, lz, face = 0) => { const q = hp(lx, lz); b.x = q.x; b.y = q.y; b.vx = 0; b.vy = 0; if (face !== null) b.angle = site().house.a + face; };
+    const E = async () => { await B.press('e', 150); await sleep(1400); };
+    // de plek: de host gaat erheen (de gast volgt met de groep); wacht tot de tegels er zijn
+    if (host) {
+      const p = me(); if (p.inVehicle) p.exitVehicle(w.map, w);
+      for (let i = 0; i < 70 && !(site() && !site().provisional); i++) { if (window.__beppe) window.__beppe.place(); const st = site(); if (st) { const q = st.provisional ? { x: st.house.x + 20, y: st.house.y + 20 } : null; if (q) { p.x = q.x; p.y = q.y; } } await sleep(1000); }
+      if (!site()) { log('beppe-fout', { msg: 'geen plek' }); clearInterval(hold); return; }
+      for (let i = 0; i < 30 && !(gebouwd() && BB.visitDebug().status.unlocked); i++) await sleep(500); // het huis en de stand van het eigen verhaal (na M01)
+    } else {
+      for (let i = 0; i < 90 && !(site() && !site().provisional && gebouwd()); i++) { if (window.__beppe) window.__beppe.place(); await sleep(1000); }
+    }
+    log('beppe-plek', { site: !!site(), ...(site() ? stand() : {}) });
+    // de tijdlijn loopt op de wandklok, 45 s na het begin van de fase: de gast laadt de plek trager dan de host (in de eerste run 20 s)
+    const T0 = wall0 + 45000, op = async (sec) => { const rest = T0 + sec * 1000 - Date.now(); if (rest > 0) await sleep(rest); };
+    if (Date.now() > T0) log('beppe-laat', { s: Math.round((Date.now() - T0) / 100) / 10 });
+    if (host) {
+      // beiden bij de voordeur (de gast een stap opzij); daarna de host naar binnen
+      const g = qaGastFig();
+      zet(me(), VR.SPOTS.doorOutside.x, 0.2, Math.PI); if (g) zet(g, VR.SPOTS.doorOutside.x + 0.3, -0.7, Math.PI);
+      await op(3); zet(me(), VR.SPOTS.doorOutside.x, 0.2, Math.PI); if (g) zet(g, VR.SPOTS.doorOutside.x + 0.3, -0.7, Math.PI);
+      await op(8); for (let i = 0; i < 15 && !G.beppePrompt(w); i++) await sleep(200); stap('bij-de-deur'); shot('samenbeppe-host-deur');
+      await op(10); await E(); await sleep(1500); stap('host-binnen'); shot('samenbeppe-host-binnen');
+      // 16-24: de gast gaat naar binnen
+      await op(26); stap('beiden-binnen'); { const gg = qaGastFig(); if (gg) { const f = frame(gg.x, gg.y); log('beppe-host-ziet-gast', { ...f, binnen: VR.insideRoom(f.lx, f.lz, 0) }); } }
+      await op(28); shot('samenbeppe-host-kamer');
+      // 32: de gast eet soep (de host zet zijn lichaam bij het fornuis, een testhulp: de gast loopt er anders zelf heen)
+      await op(31); { const gg = qaGastFig(); if (gg) zet(gg, VR.SPOTS.stove.x, VR.SPOTS.stove.z, null); }
+      await op(36); stap('na-soep-gast');
+      // 38: de host eet zelf soep
+      await op(38); zet(me(), VR.SPOTS.stove.x + 0.4, VR.SPOTS.stove.z - 0.3, null); await sleep(500); stap('host-bij-fornuis'); await E(); stap('host-soep');
+      // 44: de gast praat met Beppe (de host zet zijn lichaam bij de tafel)
+      await op(44); { const gg = qaGastFig(); if (gg) zet(gg, VR.SPOTS.table.x, VR.SPOTS.table.z + 0.5, null); }
+      await op(50); stap('gast-praat'); shot('samenbeppe-host-gesprek');
+      // 56: de host gaat naar buiten; de gast blijft binnen
+      await op(56); zet(me(), VR.SPOTS.door.x, VR.SPOTS.door.z, 0); await sleep(600); await E(); await sleep(1200); stap('host-buiten');
+      await op(62); stap('host-buiten-gast-binnen'); shot('samenbeppe-host-buiten');
+      // 66: de gast gaat naar buiten (de host zet zijn lichaam bij de deur binnen)
+      await op(66); { const gg = qaGastFig(); if (gg) zet(gg, VR.SPOTS.door.x, VR.SPOTS.door.z, null); }
+      await op(74); stap('gast-buiten');
+      await tot(s); clearInterval(hold); log('beppe-eind', stand());
+      return;
+    }
+    // de gast
+    await op(8); for (let i = 0; i < 15 && !G.beppePrompt(w); i++) await sleep(200); stap('bij-de-deur'); shot('samenbeppe-gast-deur');
+    await op(14); stap('host-binnen-gast-buiten'); shot('samenbeppe-gast-buiten');
+    await op(16); { const p0 = stand().prompt; await E(); for (let i = 0; i < 20 && !(BB.visitDebug().seenIn); i++) await sleep(250); stap('gast-binnen', { promptVoor: p0 }); }
+    await op(28); shot('samenbeppe-gast-kamer');
+    await op(33); { const p0 = stand(); await E(); await sleep(600); stap('gast-soep', { voor: { soep: p0.soep, prompt: p0.prompt } }); }
+    await op(47); { const p0 = stand().prompt; await E(); await sleep(1500); stap('gast-gesprek', { promptVoor: p0 }); shot('samenbeppe-gast-gesprek'); for (let k = 0; k < 40 && BG.gesprekActive(); k++) { await B.press('e', 100); await B.press('1', 100); await sleep(300); } stap('gast-gesprek-klaar'); }
+    await op(62); stap('host-buiten-gast-binnen');
+    await op(69); { const p0 = stand().prompt; await E(); await sleep(1500); stap('gast-buiten', { promptVoor: p0 }); shot('samenbeppe-gast-weer-buiten'); }
+    await tot(s); clearInterval(hold); log('beppe-eind', stand());
+  },
   // de spelbot speelt het verhaal (alleen de host); de gasten lopen mee
   async verhaal({ s = 1500, until = 'T1', speed = 1 }) {
     const args = { until };

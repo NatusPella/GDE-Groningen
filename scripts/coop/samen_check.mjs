@@ -424,6 +424,160 @@ export function keurTreinBeeld(E) {
   return f;
 }
 
+// ---------------------------------------------------------------- de radio in een gedeeld voertuig (samenradio, F4j)
+// Beide vensters loggen elke wissel ('radio-st': zender, aan/uit, zenderkaart, met de wandklok); de host logt zijn stappen ('radio-stap').
+// Op dezelfde machine is de wandklok gedeeld: zo ligt wat de meerijder zag naast wat de bestuurder deed.
+export const RADIO_VOLG_MIN_S = 1.0;  // de keuze gaat pas 1,6 s na de laatste tik over het net (radiocard.js SHARE_SETTLE_S); de stap logt ~0,4 s na de tik
+export const RADIO_VOLG_MAX_S = 10.0; // 1,6 s rust in speltijd + hooguit één tik tot de groepscontrole + net en beeld; op de wandklok, en met twee vensters
+// op één machine loopt het spel op 4 tot 12 fps (samenradio radio4), waar de speltijd per frame begrensd is: 1,6 s speltijd is dan tot 6 s wandklok
+export const RADIO_KAART = /de bestuurder kiest/;
+export const RADIO_MEERIJDER = /De bestuurder kiest de zender/;
+const radioSt = (E, n) => alle(E, n, 'radio-st').filter((e) => Number.isFinite(e.wall)).sort((a, b) => a.wall - b.wall);
+const radioStap = (E, n, stap) => eerste(E, n, 'radio-stap', (e) => e.stap === stap);
+// de stand van een venster op een moment (de laatste wissel ervoor)
+const radioOp = (st, t) => { let x = null; for (const e of st) { if (e.wall <= t) x = e; else break; } return x; };
+// wanneer kwam venster n na moment t op zender id (null: niet binnen max s)
+const radioVolgt = (st, t, id, max = RADIO_VOLG_MAX_S) => { const x = radioOp(st, t); if (x && x.st === id && x.wall <= t) return 0; const e = st.find((q) => q.wall > t && q.wall <= t + max * 1000 && q.st === id); return e ? (e.wall - t) / 1000 : null; };
+const radioKaartBinnen = (st, t, s, re = RADIO_KAART) => st.some((e) => e.wall >= t && e.wall <= t + s * 1000 && e.kaart && re.test(e.kaart.boven || '') && e.kaart.naam);
+
+export function keurSamenRadio(E) {
+  const f = [];
+  const hi = eerste(E, 'host', 'radio-host-in'), hz = eerste(E, 'host', 'radio-host-ziet-gast'), gi = eerste(E, 'gast', 'radio-gast-in');
+  if (!hi) return ['radio: de host logde niets'];
+  if (!hi.in) return ['radio: de host zat niet in een voertuig: ' + kort(hi)];
+  if (!gi || !gi.inV) return ['radio: de gast stapte niet in bij de host: ' + kort(gi)];
+  if (!hz || !hz.gastIn) f.push('radio: de host ziet de gast niet in zijn voertuig: ' + kort(hz));
+  if (!hi.on) f.push('radio: de radio van de host stond niet aan bij het instappen');
+  const H = radioSt(E, 'host'), G = radioSt(E, 'gast');
+  if (!G.length) return [...f, 'radio: de gast logde zijn radio niet'];
+  // de bestuurder kiest (N, snel doortikken, Alt+N, het wiel): de meerijder volgt na de rust, met de kaart "de bestuurder kiest"
+  for (const naam of ['n', 'doortikken', 'alt', 'wiel']) {
+    const s = radioStap(E, 'host', naam);
+    if (!s) { f.push(`radio ${naam}: de host logde de stap niet`); continue; }
+    if (!s.st || s.st === s.voor) { f.push(`radio ${naam}: de zender van de bestuurder wisselde niet: ` + kort(s)); continue; }
+    const d = radioVolgt(G, s.wall, s.st);
+    if (d == null) f.push(`radio ${naam}: de meerijder kreeg ${s.st} niet binnen ${RADIO_VOLG_MAX_S} s: ` + kort(G.filter((e) => e.wall >= s.wall - 500 && e.wall <= s.wall + 6000).map((e) => e.st)));
+    else if (d < RADIO_VOLG_MIN_S) f.push(`radio ${naam}: de meerijder wisselde al na ${d.toFixed(1)} s (de keuze hoort pas na de laatste tik te komen)`);
+    if (!radioKaartBinnen(G, s.wall, RADIO_VOLG_MAX_S + 2)) f.push(`radio ${naam}: de meerijder zag geen zenderkaart met "de bestuurder kiest"`);
+    if (naam === 'doortikken') {
+      const tussen = (s.tussen || []).slice(0, -1).filter((id) => id !== s.st);
+      const gezien = [...new Set(G.filter((e) => e.wall >= s.wall - 2500 && e.wall <= s.wall + RADIO_VOLG_MAX_S * 1000).map((e) => e.st))].filter((id) => id !== s.voor && id !== s.st);
+      const hing = gezien.filter((id) => tussen.includes(id));
+      if (hing.length) f.push('radio doortikken: de meerijder kreeg een tussenzender: ' + kort(hing));
+    }
+    if (naam === 'wiel') {
+      if (!s.open) f.push('radio wiel: N vasthouden opende het zenderwiel niet: ' + kort(s));
+      if (!(s.slow === 1)) f.push('radio wiel: achter het wiel vertraagde de wereld in een sessie (' + s.slow + ')');
+    }
+  }
+  // de N van de meerijder wisselt niet (kort, Alt, vasthouden) en zegt waarom
+  for (const naam of ['gast-n', 'gast-alt', 'gast-wiel']) {
+    const s = radioStap(E, 'gast', naam);
+    if (!s) { f.push(`radio ${naam}: de gast logde de stap niet`); continue; }
+    if (s.st !== s.voor) f.push(`radio ${naam}: de N van de meerijder wisselde de zender (${s.voor} -> ${s.st})`);
+    if (naam === 'gast-wiel' && s.open) f.push('radio gast-wiel: het zenderwiel ging open bij de meerijder');
+    if (!(s.meldingen || []).some((m) => RADIO_MEERIJDER.test(m))) f.push(`radio ${naam}: de meerijder las niet dat de bestuurder kiest: ` + kort(s.meldingen));
+  }
+  // aan of uit is per speler: Shift+N bij de gast zet alleen zijn radio uit; een keuze van de bestuurder zet hem niet aan
+  const gu = radioStap(E, 'gast', 'gast-uit'), ga = radioStap(E, 'gast', 'gast-aan'), hn = radioStap(E, 'host', 'n-gast-uit');
+  if (!gu || !ga) f.push('radio aan/uit: de gast logde Shift+N niet');
+  else {
+    if (gu.on !== false) f.push('radio aan/uit: Shift+N zette de radio van de gast niet uit: ' + kort(gu));
+    if (H.some((e) => e.wall > gu.wall && e.wall < ga.wall && e.on === false) || (radioOp(H, gu.wall + 500) || {}).on === false) f.push('radio aan/uit: Shift+N van de gast zette ook de radio van de host uit');
+    if (hn && G.some((e) => e.wall > hn.wall && e.wall < ga.wall - 600 && e.on)) f.push('radio aan/uit: een keuze van de bestuurder zette de uitgezette radio van de gast aan');
+    if (ga.on !== true) f.push('radio aan/uit: Shift+N zette de radio van de gast niet weer aan: ' + kort(ga));
+    else if (hn && hn.st) { const d = radioVolgt(G, ga.wall, hn.st, 4); if (d == null) f.push(`radio aan/uit: de gast zette zijn radio weer aan maar volgt de bestuurder niet (${hn.st}): ` + kort(radioOp(G, ga.wall + 4000))); }
+  }
+  const hu = radioStap(E, 'host', 'host-uit'), ha = radioStap(E, 'host', 'host-aan');
+  if (!hu || !ha) f.push('radio aan/uit: de host logde Shift+N niet');
+  else {
+    if (hu.on !== false) f.push('radio aan/uit: Shift+N zette de radio van de host niet uit');
+    if (G.some((e) => e.wall > hu.wall && e.wall < ha.wall && e.on === false)) f.push('radio aan/uit: Shift+N van de host zette ook de radio van de gast uit');
+    if (ha.on !== true) f.push('radio aan/uit: Shift+N zette de radio van de host niet weer aan');
+  }
+  // wissel van bestuurder: de gast krijgt het stuur en kiest; de host (nu meerijder) volgt en kan zelf niet wisselen
+  const sg = radioStap(E, 'host', 'stuur-gast'), gb = radioStap(E, 'gast', 'gast-bestuurder-n'), hm = radioStap(E, 'host', 'n-host-meerijder');
+  if (!sg || sg.wiel !== 1) f.push('radio bestuurderswissel: de host gaf het stuur niet aan de gast: ' + kort(sg));
+  else if (!gb) f.push('radio bestuurderswissel: de gast logde zijn keuze als bestuurder niet');
+  else {
+    if (!gb.wiel) f.push('radio bestuurderswissel: de gast had het stuur niet');
+    if (!gb.st || gb.st === gb.voor) f.push('radio bestuurderswissel: de gast als bestuurder kon niet wisselen: ' + kort(gb));
+    else {
+      const d = radioVolgt(H, gb.wall, gb.st);
+      if (d == null) f.push(`radio bestuurderswissel: de host (meerijder) kreeg de zender van de gast (${gb.st}) niet: ` + kort(H.filter((e) => e.wall >= gb.wall && e.wall <= gb.wall + 6000).map((e) => e.st)));
+      if (!radioKaartBinnen(H, gb.wall, RADIO_VOLG_MAX_S + 2)) f.push('radio bestuurderswissel: de host (meerijder) zag geen kaart met "de bestuurder kiest"');
+    }
+    if (!hm) f.push('radio bestuurderswissel: de host logde zijn N als meerijder niet');
+    else {
+      if (hm.st !== hm.voor) f.push(`radio bestuurderswissel: de N van de host als meerijder wisselde de zender (${hm.voor} -> ${hm.st})`);
+      if (!(hm.meldingen || []).some((m) => RADIO_MEERIJDER.test(m))) f.push('radio bestuurderswissel: de host als meerijder las niet dat de bestuurder kiest: ' + kort(hm.meldingen));
+    }
+  }
+  // het stuur terug: het voertuig houdt zijn zender, de host kiest weer en de gast volgt
+  const gt = radioStap(E, 'gast', 'gast-stuur-terug'), nt = radioStap(E, 'host', 'n-terug');
+  if (!gt || gt.wiel) f.push('radio stuur terug: de gast gaf het stuur niet terug: ' + kort(gt));
+  if (!nt) f.push('radio stuur terug: de host logde zijn keuze niet');
+  else {
+    if (gb && gb.st && gb.st !== gb.voor && nt.voor !== gb.st) f.push(`radio stuur terug: het voertuig hield zijn zender niet (de gast koos ${gb.st}, de host draaide daarna ${nt.voor})`);
+    if (!nt.st || nt.st === nt.voor) f.push('radio stuur terug: de host kon als bestuurder niet weer wisselen');
+    else if (radioVolgt(G, nt.wall, nt.st) == null) f.push(`radio stuur terug: de gast volgt de host niet meer (${nt.st})`);
+  }
+  // uitstappen: de gast hoort zijn eigen radio weer
+  const ge = radioStap(E, 'gast', 'gast-uitgestapt');
+  if (!ge) f.push('radio uitstappen: de gast logde het uitstappen niet');
+  else if (ge.inVoertuig) f.push('radio uitstappen: de gast stapte niet uit');
+  else if (ge.st !== ge.eigen) f.push(`radio uitstappen: de gast hoort na het uitstappen niet zijn eigen zender (${ge.st}, eigen ${ge.eigen})`);
+  return f;
+}
+
+// ---------------------------------------------------------------- Beppe's huis met twee spelers (samenbeppe, F4j)
+// docs/COOP-GAST.md (#1063): het huis is van de wereld van wie het spel opende, de binnenkant is lokaal per speler; wie E bij de deur
+// drukt gaat in zijn eigen spel naar binnen, de ander ziet alleen een figuur door de deur gaan; soep, briefje, tip en opening zijn van de
+// speler zelf (#429); een gast krijgt de kamer niet opgedrongen.
+const beppeStap = (E, n, stap) => eerste(E, n, 'beppe-stap', (e) => e.stap === stap);
+export function keurSamenBeppe(E) {
+  const f = [];
+  const hp = eerste(E, 'host', 'beppe-plek'), gp = eerste(E, 'gast', 'beppe-plek');
+  if (!hp) return ['beppe: de host logde niets'];
+  if (!hp.site || !hp.gebouwd) return ['beppe: de plek staat niet bij de host: ' + kort(hp)];
+  if (!gp) return ['beppe: de gast logde niets'];
+  if (!gp.gebouwd) f.push('beppe: de gast ziet het huis van Beppe niet (de plek is niet gebouwd in zijn beeld): ' + kort(gp));
+  if (!hp.open || !gp.open) f.push('beppe: de deur is niet open in het eigen verhaal (na M01): ' + kort({ host: hp.open, gast: gp.open }));
+  const hd = beppeStap(E, 'host', 'bij-de-deur'), gd = beppeStap(E, 'gast', 'bij-de-deur');
+  if (!hd || hd.prompt !== 'beppe-deur') f.push('beppe: de host krijgt bij de voordeur geen E-prompt: ' + kort(hd && hd.prompt));
+  if (!gd || gd.prompt !== 'beppe-deur') f.push('beppe: de gast krijgt bij de voordeur geen E-prompt: ' + kort(gd && gd.prompt));
+  // de host gaat naar binnen; de gast niet
+  const hb = beppeStap(E, 'host', 'host-binnen'), gbu = beppeStap(E, 'gast', 'host-binnen-gast-buiten');
+  if (!hb || !hb.binnen || hb.cam !== 'beppe-huis' || !hb.kamer) f.push('beppe: de host is niet binnen (kamer en kamercamera): ' + kort(hb));
+  if (!gbu) f.push('beppe: de gast logde niet wat hij zag toen de host binnen was');
+  else if (gbu.binnen || gbu.kamer || gbu.cam) f.push('beppe: de gast kreeg de kamer opgedrongen toen de host naar binnen ging: ' + kort(gbu));
+  // de gast gaat zelf door de deur: zijn kamer, zijn camera; de host zet zijn lichaam binnen
+  const gb = beppeStap(E, 'gast', 'gast-binnen'), bb = beppeStap(E, 'host', 'beiden-binnen'), zg = eerste(E, 'host', 'beppe-host-ziet-gast');
+  if (!gb || !gb.binnen || !gb.seenIn) f.push('beppe: de gast kwam niet binnen (E bij de deur): ' + kort(gb));
+  else if (gb.cam !== 'beppe-huis' || !gb.kamer) f.push('beppe: de gast is binnen maar ziet de kamer niet (camera of kamer): ' + kort(gb));
+  if (!zg || !zg.binnen) f.push('beppe: bij de host staat het lichaam van de gast niet in de kamer: ' + kort(zg));
+  if (!bb || !bb.binnen) f.push('beppe: de host was niet meer binnen toen de gast binnenkwam: ' + kort(bb));
+  // soep per speler: de gast eet in zijn eigen profiel, de host daarna in het zijne
+  const gs = beppeStap(E, 'gast', 'gast-soep'), hs0 = beppeStap(E, 'host', 'na-soep-gast'), hs = beppeStap(E, 'host', 'host-soep');
+  if (!gs || !gs.voor || gs.voor.prompt !== 'beppe-soep') f.push('beppe soep: de gast stond niet bij het fornuis (prompt): ' + kort(gs && gs.voor));
+  else if (gs.voor.soep || !gs.soep) f.push('beppe soep: de gast at geen soep in zijn eigen profiel: ' + kort(gs));
+  if (hs0 && hs0.soep) f.push('beppe soep: de soep van de gast telde ook voor de host');
+  if (!hs || !hs.soep) f.push('beppe soep: de host at zelf geen soep: ' + kort(hs));
+  // het gesprek met Beppe: alleen bij wie aan tafel E drukt
+  const gg = beppeStap(E, 'gast', 'gast-gesprek'), hg = beppeStap(E, 'host', 'gast-praat');
+  if (!gg || gg.promptVoor !== 'beppe-praten' || !gg.gesprek) f.push('beppe gesprek: de gast praatte niet met Beppe aan tafel: ' + kort(gg));
+  if (hg && hg.gesprek) f.push('beppe gesprek: het gesprek van de gast liep ook bij de host');
+  // de host gaat naar buiten, de gast blijft binnen; daarna gaat de gast naar buiten
+  const hbu = beppeStap(E, 'host', 'host-buiten-gast-binnen'), gbi = beppeStap(E, 'gast', 'host-buiten-gast-binnen');
+  if (!hbu || hbu.binnen || hbu.kamer || hbu.cam) f.push('beppe: de host kwam niet naar buiten: ' + kort(hbu));
+  if (!gbi || !gbi.binnen || !gbi.kamer) f.push('beppe: de gast moest mee naar buiten toen de host de kamer verliet: ' + kort(gbi));
+  if (hbu && hbu.gastFig && !hbu.gastFig.binnen) f.push('beppe: bij de host staat de gast niet meer in de kamer: ' + kort(hbu.gastFig));
+  const gu = beppeStap(E, 'gast', 'gast-buiten'), hu = beppeStap(E, 'host', 'gast-buiten');
+  if (!gu || gu.binnen || gu.kamer || gu.cam) f.push('beppe: de gast kwam niet naar buiten (E bij de deur): ' + kort(gu));
+  if (!hu || !hu.gastFig || hu.gastFig.binnen) f.push('beppe: bij de host staat de gast na het naar buiten gaan nog binnen: ' + kort(hu && hu.gastFig));
+  return f;
+}
+
 // ---------------------------------------------------------------- per suite (suites met een eigen keuring elders: boeren_check.mjs, vensterstappen_check.mjs, bezitstap_check.mjs)
 export const SAMEN_SUITES = {
   samenqa: keurSamenQa,
@@ -434,5 +588,7 @@ export const SAMEN_SUITES = {
   vier: (E) => keurBijbaan(E, [['gast', 'krantenwijk', false]]),
   overname: keurOvername,
   ovgast: (E) => [...keurStartAlleen(E), ...faseFouten(E, 'ovbus'), ...keurOvBus(E), ...faseFouten(E, 'ovtrein'), ...keurOvTrein(E)], // F3z: bus en trein met een echte gast
+  samenradio: (E) => [...faseFouten(E, 'samenradio'), ...keurSamenRadio(E)], // F4j: de radio in een gedeeld voertuig
+  samenbeppe: (E) => [...faseFouten(E, 'samenbeppe'), ...keurSamenBeppe(E)], // F4j: Beppe's huis met twee spelers
 };
 export const keurSuite = (suite, E) => (SAMEN_SUITES[suite] ? SAMEN_SUITES[suite](E) : []);

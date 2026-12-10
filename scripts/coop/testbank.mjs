@@ -11,6 +11,8 @@
 //           rijden (F3b: host en gast elk een eigen auto in hetzelfde gebied, daarna de gast als passagier met het stuur; host + 1 gast)
 //           samenbaan (F3b: de taxi samen: de host rijdt, de gast zegt J en rijdt mee, de rit betaalt elke meespeler het volle loon; host + 1 of 2 gasten)
 //           ovgast (F3z: bus en trein met een echte gast: de Streekbus met J, E-kaartjes en O-deuren, één halte mee en uit; de trein in, één station mee en uit; host + 1 gast)
+//           samenradio (F4j: de radio in een gedeeld voertuig: de bestuurder kiest, de meerijder volgt na 1,6 s, aan/uit per speler, bestuurderswissel, uitstappen; host + 1 gast)
+//           samenbeppe (F4j: Beppe's huis met twee spelers: de host binnen, de gast niet opgedrongen, de gast door de deur, soep per speler, gesprek alleen bij de gast; host + 1 gast)
 //           langweg (#1293: de gast komt terug na het hervatvenster van 120 s; host + 1 gast, route direct)
 //           fatbikes, penaltyserie, duivenspot, plaatsbord, filmpjewissel (route kamer), besloten, venster (alles na elkaar) (#1061: vensterstappen_check.mjs)
 //   keuring: puur per suite in testbank_check.mjs (F3e), samen_check.mjs, vensterstappen_check.mjs en boeren_check.mjs; elk met een eigen test
@@ -142,6 +144,9 @@ const P = {
   samenbaan: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'samenbaan', { s: 110 }], ...(me === 'host' ? [[124, 'stopHost', {}]] : [])]])),
   // F3z (#1460): bus en trein met een echte gast-E (keuring: samen_check.mjs keurOvBus en keurOvTrein, plus de hint bij de grijze Spel starten)
   ovgast: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'ovbus', { s: 180 }], [192, 'ovtrein', { s: 170 }], ...(me === 'host' ? [[368, 'stopHost', {}]] : [])]])),
+  // F4j (#1460): de radio in een gedeeld voertuig (keuring: samen_check.mjs keurSamenRadio) en Beppe's huis met twee spelers (keurSamenBeppe)
+  samenbeppe: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'samenbeppe', { s: 135 }], ...(me === 'host' ? [[150, 'stopHost', {}]] : [])]])),
+  samenradio: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'samenradio', { s: 120 }], ...(me === 'host' ? [[134, 'stopHost', {}]] : [])]])),
   touch: { host: [[0, 'kijk', { s: 16 }]], gast: [[0, 'touch', { s: 12 }]], gast2: [[0, 'wacht', { s: 16 }]] },
   // #1061: wat tot nu toe alleen puur of over TCP bewezen was, in echte vensters (keuring: vensterstappen_check.mjs). Elke suite los, of alles na elkaar in `venster` (host + 1 of 2 gasten, route direct)
   fatbikes: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'fatbikes', { s: 270 }], ...(me === 'host' ? [[282, 'stopHost', {}]] : [])]])), // F3b: 270 s, zodat de groep de baan echt uitloopt en de beloning ziet. Fatbikes ontwijken (M08): de groep loopt de baan, tellers per speler

@@ -178,3 +178,90 @@ console.log('samen_check_test: wachtkamer ok');
   assert.ok(keurSuite('ovgast', { host: [], gast: [] }).length > 0, 'ovgast zonder events faalt');
   console.log('samen_check_test: ovgast ok');
 }
+
+// ---- F4j: de radio in een gedeeld voertuig (samenradio) en Beppe's huis met twee spelers (samenbeppe)
+{
+  const { keurSamenRadio, keurSamenBeppe } = await import('./samen_check.mjs');
+  // een tijdlijn: de host doet een stap op t (ms), de gast volgt 2 s later met de kaart "de bestuurder kiest"
+  const kaartB = (naam) => ({ boven: '98,3 FM · de bestuurder kiest', naam });
+  const st = (wall, z, extra = {}) => ({ type: 'radio-st', wall, st: z, on: true, kaart: null, ...extra });
+  const hStap = (stap, wall, z, extra = {}) => ({ type: 'radio-stap', stap, wall, st: z, on: true, ...extra });
+  const gStap = (stap, wall, z, extra = {}) => ({ type: 'radio-stap', stap, wall, st: z, on: true, ...extra });
+  const M = ['De bestuurder kiest de zender.'];
+  const radioGoed = {
+    host: [{ type: 'radio-host-in', in: true, on: true }, { type: 'radio-host-ziet-gast', gastIn: true },
+      st(1000, 'gmusic'), hStap('n', 10000, 'nachtstreek', { voor: 'gmusic' }), st(10000, 'nachtstreek'),
+      hStap('doortikken', 20000, 'gmusic', { voor: 'nachtstreek', tussen: ['wierde', 'noordkust', 'tokkie', 'gmusic'] }), st(20000, 'gmusic'),
+      hStap('alt', 30000, 'tokkie', { voor: 'gmusic' }), st(30000, 'tokkie'),
+      hStap('wiel', 40000, 'wierde', { voor: 'tokkie', open: true, slow: 1, keuze: 'wierde' }), st(40000, 'wierde'),
+      hStap('n-gast-uit', 52000, 'noordkust', { voor: 'wierde' }), st(52000, 'noordkust'),
+      hStap('host-uit', 64000, 'noordkust', { on: false }), st(64000, 'noordkust', { on: false }), hStap('host-aan', 68000, 'noordkust'), st(68000, 'noordkust'),
+      hStap('stuur-gast', 73000, 'noordkust', { wiel: 1 }), st(79000, 'gmusic', { kaart: kaartB('G-Music') }),
+      hStap('n-host-meerijder', 83000, 'gmusic', { voor: 'gmusic', meldingen: M }),
+      hStap('n-terug', 97000, 'nachtstreek', { voor: 'gmusic' }), st(97000, 'nachtstreek')],
+    gast: [{ type: 'radio-gast-in', inV: true }, st(1000, 'gmusic'), st(12000, 'nachtstreek', { kaart: kaartB('Nachtstreek') }),
+      st(22200, 'gmusic', { kaart: kaartB('G-Music') }), st(32000, 'tokkie', { kaart: kaartB('Tokkie Beats') }), st(42100, 'wierde', { kaart: kaartB('Wierde Radio') }),
+      gStap('gast-n', 44000, 'wierde', { voor: 'wierde', meldingen: M }), gStap('gast-alt', 47000, 'wierde', { voor: 'wierde', meldingen: M }), gStap('gast-wiel', 50000, 'wierde', { voor: 'wierde', open: false, meldingen: M }),
+      gStap('gast-uit', 51000, 'wierde', { on: false }), st(51000, 'wierde', { on: false }), gStap('gast-aan', 59000, 'wierde'), st(59000, 'wierde'), st(60000, 'noordkust', { kaart: kaartB('Radio Noordkust') }),
+      gStap('gast-bestuurder-n', 77000, 'gmusic', { voor: 'noordkust', wiel: true }), st(77000, 'gmusic'),
+      gStap('gast-stuur-terug', 91000, 'gmusic', { wiel: false }), st(99000, 'nachtstreek', { kaart: kaartB('Nachtstreek') }),
+      gStap('gast-uitgestapt', 106000, 'gmusic', { eigen: 'gmusic', inVoertuig: false })],
+  };
+  assert.deepEqual(keurSamenRadio(radioGoed), []);
+  const zet = (n, type, pred, ch) => ({ ...radioGoed, [n]: radioGoed[n].map((e) => (e.type === type && pred(e) ? { ...e, ...ch } : e)) });
+  // de meerijder volgt niet (de zinnen-opt-in hield de zender van de bestuurder tegen): rood
+  const volgtNiet = { ...radioGoed, gast: radioGoed.gast.filter((e) => !(e.type === 'radio-st' && e.wall >= 12000 && e.wall < 50000)) };
+  assert.ok(heeft(keurSamenRadio(volgtNiet), /radio n: de meerijder kreeg nachtstreek niet/));
+  // de meerijder wisselt meteen (geen rust na de laatste tik) en hangt op een tussenzender
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, gast: [...radioGoed.gast, st(10200, 'nachtstreek')].sort((a, b) => (a.wall || 0) - (b.wall || 0)) }), /wisselde al na/));
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, gast: [...radioGoed.gast, st(19500, 'noordkust')] }), /tussenzender/));
+  // geen kaart, de N van de meerijder wisselt, het wiel opent bij hem, de wereld vertraagt
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, gast: radioGoed.gast.map((e) => (e.type === 'radio-st' ? { ...e, kaart: null } : e)) }), /geen zenderkaart/));
+  assert.ok(heeft(keurSamenRadio(zet('gast', 'radio-stap', (e) => e.stap === 'gast-n', { st: 'gmusic' })), /N van de meerijder wisselde/));
+  assert.ok(heeft(keurSamenRadio(zet('gast', 'radio-stap', (e) => e.stap === 'gast-wiel', { open: true })), /zenderwiel ging open bij de meerijder/));
+  assert.ok(heeft(keurSamenRadio(zet('gast', 'radio-stap', (e) => e.stap === 'gast-alt', { meldingen: [] })), /las niet dat de bestuurder kiest/));
+  assert.ok(heeft(keurSamenRadio(zet('host', 'radio-stap', (e) => e.stap === 'wiel', { slow: 0.35 })), /vertraagde de wereld/));
+  // aan/uit per speler: Shift+N van de gast zet de host uit, of de keuze van de bestuurder zet de gast weer aan
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, host: [...radioGoed.host, st(51500, 'wierde', { on: false })].sort((a, b) => (a.wall || 0) - (b.wall || 0)) }), /zette ook de radio van de host uit/));
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, gast: [...radioGoed.gast, st(54000, 'noordkust', { on: true })] }), /zette de uitgezette radio van de gast aan/));
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, gast: [...radioGoed.gast, st(65000, 'noordkust', { on: false })] }), /van de host zette ook de radio van de gast uit/));
+  // bestuurderswissel: de host volgt de gast niet, of springt na het stuur terug naar zijn eigen radio
+  assert.ok(heeft(keurSamenRadio({ ...radioGoed, host: radioGoed.host.filter((e) => !(e.type === 'radio-st' && e.wall === 79000)) }), /host \(meerijder\) kreeg de zender van de gast/));
+  assert.ok(heeft(keurSamenRadio(zet('host', 'radio-stap', (e) => e.stap === 'n-terug', { voor: 'noordkust' })), /hield zijn zender niet/));
+  assert.ok(heeft(keurSamenRadio(zet('host', 'radio-stap', (e) => e.stap === 'n-host-meerijder', { st: 'wierde' })), /N van de host als meerijder wisselde/));
+  // uitstappen: de eigen radio komt niet terug
+  assert.ok(heeft(keurSamenRadio(zet('gast', 'radio-stap', (e) => e.stap === 'gast-uitgestapt', { st: 'nachtstreek' })), /niet zijn eigen zender/));
+  assert.ok(heeft(keurSamenRadio({ host: [{ type: 'radio-host-in', in: true }], gast: [] }), /stapte niet in/));
+  assert.ok(keurSuite('samenradio', { host: [], gast: [] }).length > 0, 'samenradio zonder events faalt');
+  console.log('samen_check_test: samenradio ok');
+
+  const bs = (stap, x) => ({ type: 'beppe-stap', stap, binnen: false, kamer: false, cam: null, prompt: null, soep: false, gesprek: false, ...x });
+  const fig = (binnen) => ({ lx: binnen ? 1.4 : 4.4, lz: 0, binnen });
+  const beppeGoed = {
+    host: [{ type: 'beppe-plek', site: true, gebouwd: true, open: true }, bs('bij-de-deur', { prompt: 'beppe-deur', gastFig: fig(false) }),
+      bs('host-binnen', { binnen: true, kamer: true, cam: 'beppe-huis', gastFig: fig(false) }), bs('beiden-binnen', { binnen: true, kamer: true, cam: 'beppe-huis', gastFig: fig(true) }),
+      { type: 'beppe-host-ziet-gast', lx: 1.4, lz: 0, binnen: true }, bs('na-soep-gast', { binnen: true, kamer: true, cam: 'beppe-huis' }),
+      bs('host-soep', { binnen: true, kamer: true, cam: 'beppe-huis', soep: true }), bs('gast-praat', { binnen: true, kamer: true, cam: 'beppe-huis', gastFig: fig(true) }),
+      bs('host-buiten-gast-binnen', { gastFig: fig(true) }), bs('gast-buiten', { gastFig: fig(false) })],
+    gast: [{ type: 'beppe-plek', site: true, gebouwd: true, open: true }, bs('bij-de-deur', { prompt: 'beppe-deur' }), bs('host-binnen-gast-buiten', { prompt: 'beppe-deur' }),
+      bs('gast-binnen', { binnen: true, seenIn: true, kamer: true, cam: 'beppe-huis', promptVoor: 'beppe-deur' }),
+      bs('gast-soep', { binnen: true, seenIn: true, kamer: true, cam: 'beppe-huis', soep: true, voor: { soep: false, prompt: 'beppe-soep' } }),
+      bs('gast-gesprek', { binnen: true, kamer: true, cam: 'beppe-huis', gesprek: true, promptVoor: 'beppe-praten' }),
+      bs('host-buiten-gast-binnen', { binnen: true, kamer: true, cam: 'beppe-huis' }), bs('gast-buiten', { promptVoor: 'beppe-uit' })],
+  };
+  assert.deepEqual(keurSamenBeppe(beppeGoed), []);
+  const bz = (n, stap, ch) => ({ ...beppeGoed, [n]: beppeGoed[n].map((e) => ((e.stap === stap || e.type === stap) ? { ...e, ...ch } : e)) });
+  // het huis stond niet bij de gast (de gast draaide de plek niet): rood
+  assert.ok(heeft(keurSamenBeppe(bz('gast', 'beppe-plek', { gebouwd: false })), /gast ziet het huis van Beppe niet/));
+  assert.ok(heeft(keurSamenBeppe(bz('gast', 'bij-de-deur', { prompt: null })), /gast krijgt bij de voordeur geen E-prompt/));
+  assert.ok(heeft(keurSamenBeppe(bz('gast', 'host-binnen-gast-buiten', { kamer: true })), /opgedrongen/));
+  assert.ok(heeft(keurSamenBeppe(bz('gast', 'gast-binnen', { binnen: false, seenIn: false })), /gast kwam niet binnen/));
+  assert.ok(heeft(keurSamenBeppe(bz('host', 'beppe-host-ziet-gast', { binnen: false })), /lichaam van de gast niet in de kamer/));
+  assert.ok(heeft(keurSamenBeppe(bz('host', 'na-soep-gast', { soep: true })), /telde ook voor de host/));
+  assert.ok(heeft(keurSamenBeppe(bz('gast', 'gast-soep', { soep: false })), /gast at geen soep/));
+  assert.ok(heeft(keurSamenBeppe(bz('host', 'gast-praat', { gesprek: true })), /liep ook bij de host/));
+  assert.ok(heeft(keurSamenBeppe(bz('gast', 'host-buiten-gast-binnen', { binnen: false, kamer: false })), /moest mee naar buiten/));
+  assert.ok(heeft(keurSamenBeppe(bz('host', 'gast-buiten', { gastFig: fig(true) })), /na het naar buiten gaan nog binnen/));
+  assert.ok(keurSuite('samenbeppe', { host: [], gast: [] }).length > 0, 'samenbeppe zonder events faalt');
+  console.log('samen_check_test: samenbeppe ok');
+}
