@@ -328,6 +328,13 @@ export const STORY_STEP_BY_ID = new Map(STORY_STEPS.map((x) => [x.id, x]));
 export const stepsOfChapter = (ch) => STORY_STEPS.filter((x) => x.ch === ch);
 export const isNewStep = (x) => !x.decision;
 export const chapterOf = (id) => (STORY_STEP_BY_ID.get(id) || {}).ch ?? null;
+// Het hoofdstuk van een stap zoals de speler het ziet (V4c, kwaliteitsronde 0.70): "Hoofdstuk 7: De dienst", of "Nazomer"; '' als de stap geen hoofdstuk heeft.
+// Vervangt de akte-titels op het scherm, die sinds de hoofdstuklijn door elkaar liepen.
+export function chapterLabel(id) {
+  const ch = chapterOf(id), c = CHAPTERS[ch];
+  if (!c) return '';
+  return ch === 'nazomer' ? c.title : `Hoofdstuk ${ch}: ${c.title}`;
+}
 
 // The next step of the plan after the ones done (a Set or an array of ids); null at the end.
 export function nextPlanStep(done) {

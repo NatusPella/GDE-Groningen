@@ -12,6 +12,7 @@ import { narrativeBusy } from './narrative.js';
 import { storyDataReady } from './storytext.js';
 import { currentStep, getStoryView, getStorySteps } from './storyquery.js';
 import { PARTS, WHY, partName } from './storyarc.js';
+import { chapterLabel } from './storysteps.js';
 import { isMissionActive } from './missions.js';
 import { AUTOPLAY, STORY_TEST } from './devflags.js';
 import { zachtePauze } from './coopgroep.js';
@@ -111,7 +112,8 @@ function contentInput(w) {
     wie: (() => { try { return sprekerNaam(hoofdspeler(w).character); } catch (e) { return ''; } })(),
     step: { id: step.id, part: step.part, title: step.title, lead: view && view.lead ? view.lead : '' },
     last: done ? done.title : '',
-    partTitle: PARTS[step.part] ? PARTS[step.part].title : partName(step.part),
+    // V4c: het hoofdstuk van de stap, niet de akte (die liepen door elkaar)
+    partTitle: chapterLabel(step.id) || (PARTS[step.part] ? PARTS[step.part].title : partName(step.part)),
     why: WHY[step.part] || '',
   };
 }
