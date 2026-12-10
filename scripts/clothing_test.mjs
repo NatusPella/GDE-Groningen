@@ -414,7 +414,7 @@ t('Samen spelen: outfit-update midden in een sessie (avatar-event), validatie en
   const r = PL.createRoster ? PL.createRoster(4) : null;
   assert.ok(r, 'createRoster');
   const slot = PL.wijsPlekToe ? (PL.wijsPlekToe(r, 'anita') || {}).slot : 1;
-  const code = C.encodeOutfit(C.effectiveWorn('anita'));
+  const code = C.encodeOutfit({ ...C.effectiveWorn('anita'), body: 'breed' }); // eigen kleding: de beginkleding van een verhaalrol telt niet (F3e, hieronder)
   const av = PL.zetAvatar(r, slot == null ? 1 : slot, { naam: 'Sanne', outfit: code });
   assert.ok(av && av.outfit === code, 'een geldige code komt in de lijst');
   assert.equal(PL.zetAvatar(r, slot == null ? 1 : slot, { outfit: 'rommel<script>' }).outfit, code, 'een ongeldige code vervangt niets');
@@ -425,6 +425,24 @@ t('Samen spelen: outfit-update midden in een sessie (avatar-event), validatie en
   assert.ok(look.opts.look && look.opts.look.top, 'de medespeler draagt zijn eigen kleding');
   const zonder = SP.avatarLook(SP.avatarVan({ avatar: { naam: 'Sanne' } }, 1));
   assert.ok(!zonder.opts.look, 'zonder code de avatarkleur zoals voorheen');
+  // F3e (#1474, "host als kloon"): iedereen begint in de kleding van Tammo of Tessa. Die code is geen eigen keuze: wie hem stuurt, ziet de
+  // ander als zijn figuur uit de lobby (eigen kleur en uiterlijk), anders stonden er twee dezelfde Tammo's naast elkaar.
+  C.resetClothing();
+  for (const ch of ['tammo', 'anita']) {
+    const begin = C.encodeOutfit(C.effectiveWorn(ch));
+    assert.ok(C.isStartOutfitCode(begin) && C.ownOutfitCode(begin) === null, 'de beginkleding van ' + ch + ' is geen eigen kleding');
+    const host = SP.avatarVan({ slot: 0, char: 'tammo', avatar: { outfit: begin } }, 0), gast = SP.avatarVan({ avatar: { outfit: begin } }, 1);
+    assert.equal(host.outfit, null); assert.equal(gast.outfit, null);
+    const lh = SP.avatarLook(host), lg = SP.avatarLook(gast);
+    assert.ok(!lh.opts.look && !lg.opts.look, 'zonder eigen kleding de figuur uit de lobby');
+    assert.notEqual(lh.shirt, lg.shirt, 'host en gast hebben elk een eigen kleur');
+    assert.notEqual(lh.opts.seed, lg.opts.seed, 'host en gast hebben elk een eigen figuur');
+  }
+  assert.ok(C.ownOutfitCode(code) === code, 'een veranderde outfit blijft eigen kleding');
+  assert.equal(C.ownOutfitCode('rommel'), null);
+  // het verhaaloutfit (een kostuum van de verhaalrol) gaat niet naar de anderen: zij zien de eigen kleding
+  const bron = src('../game/js/clothing.js');
+  assert.ok(/export function localOutfitCode[\s\S]{0,400}store\.kit/.test(bron) && !/export function localOutfitCode[\s\S]{0,300}effectiveWorn/.test(bron), 'localOutfitCode slaat store.forced over');
   const net = src('../game/js/coopnet.js');
   assert.ok(/case 'outfit':/.test(net) && /export function stuurOutfit/.test(net) && /onLocalOutfitChange/.test(net), 'het bericht en de koppeling bestaan');
   assert.ok(/emitLocalOutfitChange\(\)/.test(src('../game/js/shops.js')), 'elke wissel meldt zich');
