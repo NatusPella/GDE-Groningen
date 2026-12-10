@@ -248,6 +248,8 @@ export class TileWorld extends GameMap {
       terrain: terrainField, terrainOn: terrain,
     });
     map._res = res;
+    // de eigen gebouwen van de stad (gid onder OVERLAY_GID0): door de stadsbouw gekeurd, zie cityRow hieronder
+    map._cityBuildings = new WeakSet(arrays.buildings.filter(Boolean));
     // #314 C1/C2: de sparse soorten leven per tegel (dropTile/addTile); de gepinde tegelrijen
     // staan in _tileRows zodat een drop niet de hele kaart hoeft te scannen.
     map.sparse = sparseKinds;
@@ -516,7 +518,7 @@ export class TileWorld extends GameMap {
           if (kind === 'roads') { obj._ord = 1e7 + (this._ordSeq = (this._ordSeq || 0) + 1); newRoads.push(obj); this._roadVer = (this._roadVer || 0) + 1; }
           // (#754) laagversies: de routinggraaf hangt aan wegen en gebouwen; een tegel
           // met alleen bomen, groen of water laat hem staan (routing.js ensureGraph)
-          if (kind === 'buildings') { this._buildingVer = (this._buildingVer || 0) + 1; ownBuildings.push(obj); }
+          if (kind === 'buildings') { this._buildingVer = (this._buildingVer || 0) + 1; ownBuildings.push(obj); if (gid < OVERLAY_GID0) (this._cityBuildings || (this._cityBuildings = new WeakSet())).add(obj); }
           if (kind === 'green') greenAdded = true;
           if (kind === 'trees') ownTrees.push(obj);
           if (kind === 'furniture' && obj.k === 'hedge' && obj.pts) ownHedges.push(obj);
@@ -568,6 +570,11 @@ export class TileWorld extends GameMap {
     }
     for (const b of candidates) {
       if (slowDue()) { yield; chunkT = performance.now(); }
+      // De eigen rijen van de stad (gid onder OVERLAY_GID0) zijn door de stadsbouw gekeurd (stad_na.mjs, mapextras, passages) en staan
+      // in de eerste opbouw (fromTiles) zonder deze toets in de kaart. Een sparse wereld laat de stad daarna los (unpinCity): kwam een
+      // stadstegel na het wegrijden terug, dan viel hier een deel van haar panden weg (238 in de stad, ook rond de Grote Markt; de
+      // toets is voor de OSM-tegels van de provincie, #1045). tileworld_test: dropTile en addTile geven dezelfde gebouwen terug.
+      if (this._cityBuildings && this._cityBuildings.has(b)) continue;
       if (b.dropped || !propfilter.misplacedBuilding(this, b)) continue;
       b.dropped = true;
       if (this.buildingGrid) this.buildingGrid.remove(b, b.bounds || boundsOfObj('buildings', b));

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Stad: rij je ver weg en kom je terug in de stad, dan staan alle panden er weer; een deel van de huizen en schuren (ook rond de Grote Markt) kon na de terugkeer wegblijven. Samen spelen: de wereld is voor iedere speler dezelfde, elke speler laadt zijn eigen tegels.
 - Samen spelen: gasten zien nu de eigen hond en kat van wie het spel opende met hem meelopen, de hond in zijn eigen model, en kunnen ze aaien. Samen spelen: de huisdieren zijn van wie het spel opende en gaan mee in de bestaande dierenlijst van de snapshot; aaien is lokaal bij de gast (zijn houding, +5 gezondheid en de prestatie in zijn eigen spel), de verzorging van het dier blijft bij de eigenaar. Binnen of in een voertuig wacht het dier en ziet niemand het. Een oudere gast ziet de hond als gewone hond.
 - Samen spelen: de tip "zit in een voertuig, druk op E om mee te rijden" verdwijnt nu zodra je instapt, als passagier of in je eigen auto, en komt niet meer als je al zit. Voorheen bleef hij nog seconden staan terwijl je zelf reed. Samen spelen: lokaal bij de gast; de tekst van een oudere versie bij wie het spel opende wordt ook herkend.
 - Samen spelen: het naamlabel boven een medespeler is van dichtbij niet meer enorm. Het label schaalt nu met de afstand: dichtbij zo groot als een kop op een HUD-kaart, veraf nog leesbaar, en het groeit omhoog in plaats van over het hoofd. Samen spelen: lokaal per speler, op het eigen scherm; er gaat niets extra over het net.
