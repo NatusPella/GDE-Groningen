@@ -105,6 +105,11 @@ t('de run stopt op "tot stap N1" vóór het begin-event van N1: dat telt als ber
   const ev = goed().filter((e) => e.id !== GRENZEN.tot).map((e) => (e.type === 'einde' ? { ...e, reason: 'tot stap ' + GRENZEN.tot } : e));
   assert.ok(!keurBorging({ events: ev, result: res }).redenen.some((r) => /niet bereikt/.test(r)));
   assert.ok(!keurBorging({ events: ev, result: {} }).redenen.some((r) => /niet bereikt/.test(r)), 'ook alleen uit het einde-event');
+  // de run stopt in M01 op "tot stap N1" (het verhaal ging door): M01 is gehaald, zonder cheat en zonder mislukte poging
+  const inM01 = goed().filter((e) => e.id !== GRENZEN.tot).map((e) => (e.id === 'M01' && e.event === 'end' ? { ...e, outcome: 'laatste' } : e.type === 'einde' ? { ...e, reason: 'tot stap ' + GRENZEN.tot, step: 'M01' } : e));
+  assert.equal(keurBorging({ events: inM01, result: res }).getallen.missies, 1, 'M01 af op tot stap N1');
+  assert.equal(keurBorging({ events: [...inM01, { type: 'cheat', rung: 'win', step: 'M01:m' }], result: res }).getallen.missies, 0, 'met een cheat niet');
+  assert.equal(keurBorging({ events: [...inM01, { type: 'mission', event: 'fail', id: 'M01' }], result: res }).getallen.missies, 0, 'na een mislukte poging niet');
   // M01 die de regie na een mislukte poging doorzette (outcome 'laatste') is niet gehaald
   const doorgezet = goed().map((e) => (e.id === 'M01' && e.event === 'end' ? { ...e, outcome: 'laatste' } : e));
   assert.match(keurBorging({ events: doorgezet, result: res }).redenen.join(' | '), /M01 niet gehaald \(laatste\)/);

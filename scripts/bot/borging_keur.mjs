@@ -45,6 +45,14 @@ export function keurBorging({ events = [], result = {}, runLog = '', grenzen = G
   const redenen = [], meldingen = [];
   const missies = {};
   for (const e of events) if (e && e.type === 'step' && e.event === 'end' && g.missies.includes(e.id)) missies[e.id] = e.outcome;
+  // --until stopt de run zodra de volgende stap aan de beurt is: de missie waarin hij dan nog stond is af (het verhaal ging door), maar
+  // de meter schrijft haar als 'laatste'. Dat telt als klaar, tenzij de missie mislukte of de regie haar doorzette (cheat) (run 10-12).
+  const eind = events.filter((e) => e && e.type === 'einde').pop();
+  if (eind && eind.result === 'KLAAR' && eind.reason === 'tot stap ' + g.tot && missies[eind.step] === 'laatste') {
+    const id = eind.step;
+    const geholpen = events.some((e) => e && ((e.type === 'cheat' && String(e.step || '').split(':')[0] === id) || (e.type === 'mission' && e.event === 'fail' && e.id === id)));
+    if (!geholpen) missies[id] = 'klaar';
+  }
   const gehaald = g.missies.filter((id) => missies[id] === 'klaar').length;
   for (const id of g.missies) if (missies[id] !== 'klaar') redenen.push(`${id} niet gehaald (${missies[id] || 'niet begonnen'})`);
   // run.mjs --until stopt zodra de stap aan de beurt is, vóór zijn begin-event: dan zegt het einde-event "tot stap <tot>" (run 10-12)
