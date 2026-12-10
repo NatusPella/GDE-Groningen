@@ -196,6 +196,7 @@ const wrap = (d, L) => d - Math.round(d / L) * L;
 // the rivals) for a long, fast track like the full ringweg.
 // opts.bikes: a bike race (student rivals on bikes, a bike for the player).
 // opts.band: gap in metres over which the rubber band reaches full effect.
+// opts.bandFrom / opts.bandMin: where a rival ahead starts to back off and how far (rubberBand).
 // opts.jelle: the third rival is Jelle Terpstra in his trekker-limousine.
 // De studenten van de Kei-race rijden hooguit zoveel sneller dan de fiets van de speler (m/s): wie de goedkoopste fiets kocht (Studentenbarrel 5,4, Omafiets 6,2
 // m/s) kon het podium niet halen, terwijl de race de eerste is die je moet winnen (3-12, spelbot: een rijder op 5 m/s werd vierde). Een Stadsfiets (7,0) en
@@ -205,6 +206,19 @@ export function rivalBikeTop(top, playerTop) {
   return Number.isFinite(playerTop) && playerTop > 0 ? Math.min(top, playerTop + RIVAL_BIKE_MARGIN) : top;
 }
 
+// Rubber band on the player's progress (gap = rival minus player, metres): a
+// rival well ahead backs off from `from` metres down to `min` pace, one well
+// behind finds up to 8% extra. The default (from 10% of the reach, down to 72%)
+// is the old one; the ringrace (#1460) holds back only after 150 m and never
+// below 85%, so a win there is not handed out.
+export const RUBBER_DEFAULT_MIN = 0.72;
+export const RING_BAND = { bandFrom: 150, bandMin: 0.85 };
+export function rubberBand(gap, reach, from = reach * 0.1, min = RUBBER_DEFAULT_MIN) {
+  return gap > 0
+    ? 1 - clamp((gap - from) / reach, 0, 1) * (1 - min)
+    : 1 + clamp((-gap - reach * 0.15) / (reach * 1.5), 0, 1) * 0.08;
+}
+
 export function createRace(world, route, cps, opts = {}) {
   const topScale = opts.topScale || 1, accelScale = opts.accelScale || 1;
   const bikes = !!opts.bikes;
@@ -212,7 +226,7 @@ export function createRace(world, route, cps, opts = {}) {
   const gridRow = bikes ? 3.6 : GRID_ROW, gridLane = bikes ? 1.1 : GRID_LANE;
   const track = buildTrack(world.map, route, bikes ? 0.7 : EDGE);
   const cpS = cps.map((i) => track.s[i]);
-  const race = { track, cpS, bikes, band: opts.band || 260, rivals: [], phase: 'grid', timer: 0, playerProg: 0, playerCar: null, finishers: 0, playerPos: 0, lastBeat: -1 };
+  const race = { track, cpS, bikes, band: opts.band || 260, bandFrom: opts.bandFrom, bandMin: opts.bandMin, rivals: [], phase: 'grid', timer: 0, playerProg: 0, playerCar: null, finishers: 0, playerPos: 0, lastBeat: -1 };
   const p = hoofdspeler(world);
   const pvh = p.inVehicle;
   const car = pvh && (bikes ? pvh.isBike : !pvh.isBoat && !pvh.isBike && !pvh.isScooter) ? pvh : null;
@@ -419,14 +433,9 @@ function driveRival(r, dt, world, race) {
     return;
   }
 
-  // Rubber band on the player's progress: a rival well ahead backs off to
-  // 72% pace, one well behind finds up to 8% extra. It scales the top speed
+  // Rubber band on the player's progress (rubberBand). It scales the top speed
   // as well, or a speed profile faster than the car hides it on straights.
-  const gap = r.prog - race.playerProg;
-  const reach = race.band;
-  let band = gap > 0
-    ? 1 - clamp((gap - reach * 0.1) / reach, 0, 1) * 0.28
-    : 1 + clamp((-gap - reach * 0.15) / (reach * 1.5), 0, 1) * 0.08;
+  let band = rubberBand(r.prog - race.playerProg, race.band, race.bandFrom, race.bandMin);
   if (r.finished) band = 0.55;
   m.maxSpeed = r.top * Math.max(1, band);
 

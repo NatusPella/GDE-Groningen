@@ -67,5 +67,16 @@ check('loopbaanpunten voor iedereen die finisht', [1, 2, 3, 4, 5].every((p) => B
 
 check('de baan is één ronde van 17,5 km', RING_LENGTH > 17000 && RING_LENGTH < 18000, String(RING_LENGTH));
 
+// --- het elastiek van de ringrace (#1460): pas na 150 m voorsprong inhouden, nooit onder 85 % ---
+{
+  await import('./node3d.mjs');
+  const { rubberBand, RING_BAND } = await import('../game/js/racers.js');
+  const ring = (gap) => rubberBand(gap, 320, RING_BAND.bandFrom, RING_BAND.bandMin);
+  check('ring: tot 150 m voorsprong rijdt een tegenstander vol tempo', ring(40) === 1 && ring(150) === 1, `${ring(40)} ${ring(150)}`);
+  check('ring: ver voor houdt hij in, maar nooit onder 85 %', Math.abs(ring(5000) - 0.85) < 1e-9 && ring(300) < 1 && ring(300) > 0.85, `${ring(5000)} ${ring(300)}`);
+  check('ring: wie achter ligt vindt hooguit 8 % extra', ring(-5000) <= 1.08 + 1e-9 && ring(-5000) > 1);
+  check('zonder ringinstelling blijft het oude elastiek (kei-race)', Math.abs(rubberBand(5000, 70) - 0.72) < 1e-9 && rubberBand(10, 70) < 1);
+}
+
 if (bad) { console.log(`ringrace_test: ${bad} van ${n} controles FOUT`); process.exit(1); }
 console.log(`ringrace_test: ${n} controles ok`);

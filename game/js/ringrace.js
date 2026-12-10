@@ -14,10 +14,10 @@
 import { Vehicle } from './vehicle.js';
 import { toonStartkaart } from './startkaart.js';
 import { RING_ROUTE, RING_CHECKPOINTS } from './ringroute.js';
-import { createRace, updateRace, disposeRace, buildTrack, sample, racewagenModel } from './racers.js';
+import { createRace, updateRace, disposeRace, buildTrack, sample, racewagenModel, RING_BAND } from './racers.js';
 import { createBoard, key, fmtTime, stopPressed, gameUi, mgThema } from './minigamekit.js';
 import { activityBlock, iconDisc } from './activitykit.js';
-import { getChallengeRecord, recordChallengeResult, MEDALS } from './achievements.js';
+import { getChallengeRecord, recordChallengeResult, unlockAchievement, MEDALS } from './achievements.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, difficultyRecordKey } from './difficulty.js'; // #800
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -52,7 +52,7 @@ const fmt = (s) => fmtTime(Math.max(0, s));
 
 function startSolo(w) {
   if (run) return false;
-  const race = createRace(w, RING_ROUTE, RING_CHECKPOINTS, { topScale: 1.35, accelScale: 1.3, band: 320, jelle: true });
+  const race = createRace(w, RING_ROUTE, RING_CHECKPOINTS, { topScale: 1.35, accelScale: 1.3, band: 320, ...RING_BAND, jelle: true });
   if (!board) board = createBoard('ringrace');
   board.show();
   run = { online: false, race, cp: 0, t: 0, gestopt: false };
@@ -244,6 +244,8 @@ function finish(w, { quit = false, extern = false, teLang = false, uitslag = nul
   if (quit) { w.addMessage('Ringrace gestopt', 2.5); return true; }
   const plek = teLang ? 0 : (r.race.playerPos || 0);
   if (plek === 1) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
+  if (plek) unlockAchievement(w, 'ringrace_klaar'); // #1460: de ringrace had geen prestaties
+  if (plek === 1) unlockAchievement(w, 'ringrace_goud');
   const stand = cleanDifficulty(getSettings().difficulty);
   const medal = medailleVoorPlek(plek, stand);
   const rec = teLang ? null : recordChallengeResult(w, difficultyRecordKey(stand, 'ringrace'), { value: r.t, medal, lower: true });
@@ -270,6 +272,8 @@ function eindeBaan(w, r, res) {
     const jij = res.jij;
     if (jij) loopbaanVerdien(w, 'race', jij.geld, { xp: jij.xp, n: 1, uniek: 'ringrace', deel: false });
     if (jij && jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+    if (jij && jij.fin) unlockAchievement(w, 'ringrace_klaar'); // #1460, net als de kartbaan: de prestatie van de host; een gast krijgt hem niet
+    if (jij && jij.fin && jij.plek === 1) unlockAchievement(w, 'ringrace_goud');
     const stats = res.rijen.map((x) => [`${x.plek}. ${x.naam}`, x.tekst || '']);
     gameUi.showBanner({
       kind: jij && jij.plek === 1 ? 'pass' : 'fail',

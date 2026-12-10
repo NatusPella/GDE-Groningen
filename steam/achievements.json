@@ -738,6 +738,22 @@
       "steamApiNaam": ""
     },
     {
+      "id": "ringrace_klaar",
+      "titel": "Rondje ringweg",
+      "omschrijving": "Rij de ringrace uit tot de finish",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_RINGRACE_KLAAR",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "ringrace_goud",
+      "titel": "Koning van de ring",
+      "omschrijving": "Win de ringrace",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_RINGRACE_GOUD",
+      "steamApiNaam": ""
+    },
+    {
       "id": "zwem_klaar",
       "titel": "Baantjes trekken",
       "omschrijving": "Zwem honderd meter in Zwembad Het Natte Papier",

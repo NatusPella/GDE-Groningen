@@ -22,7 +22,7 @@ import { streamFlitspaalProps } from './flitspaal.js';
 import { streamTreeProps } from './treeprops.js';
 import { cellPropSpots, CLUTTER_CELL } from './cityprops.js';
 import { Vehicle, resolveVehicleBuildingCollision, resolveBoomCollisions, overOpenWater } from './vehicle.js';
-import { createRace, updateRace, disposeRace } from './racers.js';
+import { createRace, updateRace, disposeRace, RING_BAND } from './racers.js';
 import { resolveWalker } from './collision.js';
 import { railLiftZ } from './elevation.js';
 import { railHeightFn, profileLifts } from './railprofile.js';
@@ -230,7 +230,7 @@ async function aiLap(world, C) {
   const map = world.map, p = hoofdspeler(world);
   const a0 = C.at(-20);
   p.x = a0.x; p.y = a0.y;
-  const race = createRace(world, RING_ROUTE, RING_CHECKPOINTS, { topScale: 1.35, accelScale: 1.3, band: 320, jelle: true });
+  const race = createRace(world, RING_ROUTE, RING_CHECKPOINTS, { topScale: 1.35, accelScale: 1.3, band: 320, ...RING_BAND, jelle: true });
   race.phase = 'race';
   if (race.playerCar) { const k = world.vehicles.indexOf(race.playerCar); if (k >= 0) world.vehicles.splice(k, 1); }
   const last = race.rivals.map((r) => ({ x: r.v.x, y: r.v.y }));
