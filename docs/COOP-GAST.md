@@ -1113,3 +1113,7 @@ De regels die de squads van fase 2 aanleverden (#1474 t/m #1485). Wat hierboven 
 - De gast staat in het gangpad van de eigen wagen, op de vloer: de eerste gast in de wagen van de cabine, de volgende in de wagens erachter. Wie het spel opende zet de figuur neer.
 - De gast kijkt binnen vanaf de eigen plek (C: de volgcamera van buiten, zoals de machinist) en leidt de eigen wagen af uit waar het lichaam staat, zonder extra netwerkveld.
 - Test: `cooptrein_test`, testbank ovgast (`keurTreinBeeld`).
+
+### Opwarmen van shaders (F4g, #1460)
+
+- Alleen beeld, lokaal per speler; een gast warmt dezelfde lijst op en er gaat niets over het net.
