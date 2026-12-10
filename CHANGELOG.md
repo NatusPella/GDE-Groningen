@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Grote gebouwen met maar een klein hoog deel (een nok, een trappenhuis, een schoorsteen) staan nu op hun gewone hoogte in plaats van als hoog plat blok: het gemeentepand aan het Kerkplein van Uithuizen is geen flat van zes verdiepingen meer. Geldt na het opnieuw bouwen van de wereld. Samen spelen: de wereld is voor iedere speler dezelfde.
 - Petten en mutsen staan nu op het voorhoofd in plaats van over de ogen: Tammo en iedereen met een pet of muts heeft weer zichtbare wenkbrauwen, de klep zit aan de rand en achter blijft de pet laag over het haar. Samen spelen: alleen beeld, voor iedere speler hetzelfde model.
 - Varen: ligt je doel bij water dat niet aansluit op het water waar je vaart (een vijver, een slotgracht, een vaart achter een vaste lage brug), dan wijst de route nu naar de dichtstbijzijnde kade die je wel kunt bereiken, met een tip om daar aan te leggen en te voet verder te gaan, in plaats van "Geen vaarroute gevonden". Samen spelen: lokaal per speler, elke speler berekent de eigen route.
 - Samen spelen: een gast ziet nu ook de nieuwsregels van Kiekdoar Nieuws (een brug die opengaat, een achtervolging, een evenement dat begint). Samen spelen: elke speler heeft een eigen ticker op het eigen scherm, met de bruggen, sterren en evenementen van de gezamenlijke wereld; er gaat niets extra over het net.

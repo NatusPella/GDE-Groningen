@@ -21,6 +21,13 @@ ok(house.src === '3dbag' && house.hm === 9 && house.roof === 'gable', 'a 3D BAG 
 ok(Math.abs(house.eave - (9 - 2 * (9 - 6.8))) < 0.01, 'its walls end as far under the median as the ridge is above it', house.eave);
 const tower = BH.heightOf(null, { hmax: 71.4, h50: 5.4, hg: 0.9, roof: 'slanted' }, 23);
 ok(tower.roof === 'flat' && tower.eave === tower.hm, 'a tower with a low wing: the tower, flat', JSON.stringify(tower));
+// F3f (10-12): a big footprint with a small tall part stands at its median, not as a tall flat block (Kerkplein Uithuizen, OSM 278292712)
+const bulk = BH.heightOf(null, { hmax: 21.1, h50: 11.2, hg: 2.2, roof: 'slanted', a: 1558 }, 6);
+ok(bulk.roof === 'flat' && bulk.hm === 9 && bulk.eave === 9, 'a big footprint with a small tall part: the bulk at the median (was 18.9 m flat)', JSON.stringify(bulk));
+ok(BH.heightOf(null, { hmax: 21.1, h50: 11.2, hg: 2.2, roof: 'slanted' }, 6, true, 1558).hm === 9, 'the footprint area can come from the caller');
+const kerk = BH.heightOf(null, { hmax: 41, h50: 9, hg: 1, roof: 'slanted', a: 800 }, 6);
+ok(kerk.hm === 40 && kerk.eave === 40, 'a slim tower on a plinth of 800 m2 keeps its height', JSON.stringify(kerk));
+ok(BH.heightOf(null, { hmax: 71.4, h50: 5.4, hg: 0.9, roof: 'slanted', a: 400 }, 23).hm === 70.5, 'a small footprint keeps the old rule');
 const flat = BH.heightOf(null, { hmax: 18.2, h50: 17.9, hg: 1.2, roof: 'horizontal' }, 4);
 ok(flat.roof === 'flat' && flat.eave === 17, 'a flat roof: walls to the top', JSON.stringify(flat));
 ok(BH.heightOf({ h: 11.5, roof: 'hipped' }, null, 3).src === 'osm_height' && BH.heightOf({ h: 11.5, roof: 'hipped' }, null, 3).roof === 'hip', 'then OSM height (and roof:shape)');

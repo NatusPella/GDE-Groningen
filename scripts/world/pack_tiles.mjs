@@ -110,7 +110,7 @@ export function joinAttrs(buildings, attrs) {
     const g3 = (o && o.bag && byBag.get(bagKey(o.bag))) || pick(gBag, b, bb, area);
     // the chain 3dbag, osm_height, osm_levels, default (buildingheights.js)
     const levels = b.hsrc === '3dbag' || b.hsrc === 'osm_height' ? null : b.h;
-    const hh = heightOf(o, g3 && g3.hmax !== undefined && g3.hg !== undefined ? g3 : null, levels ?? b.h, pitchedFits(b.pts));
+    const hh = heightOf(o, g3 && g3.hmax !== undefined && g3.hg !== undefined ? g3 : null, levels ?? b.h, pitchedFits(b.pts), area);
     f.hm = hh.hm; f.hsrc = hh.src; f.eave = hh.eave;
     if (hh.roof) f.rk = hh.roof;
     if (hh.src === '3dbag') {

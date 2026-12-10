@@ -32,7 +32,8 @@ export function roofOf(attrs) {
 // (fetch_3dbag.py), levels: the map's own levels (b.h).
 // fits: whether the renderer can put a pitched roof on the footprint
 // (pitchedFits); where it cannot, the walls go half way up the roof.
-export function heightOf(osm, bag, levels, fits = true) {
+// area: the footprint in m2 (else the 3D BAG record's own `a`), for the big-footprint rule below.
+export function heightOf(osm, bag, levels, fits = true, area = bag && bag.a) {
   if (bag && Number.isFinite(bag.hmax) && Number.isFinite(bag.hg)) {
     const hm = Math.max(2, bag.hmax - bag.hg);
     let roof = roofOf(osm && osm.roof ? osm : bag) || roofOf(bag);
@@ -48,6 +49,12 @@ export function heightOf(osm, bag, levels, fits = true) {
       if (half >= 0.4 && half <= Math.min(5, 0.35 * hm)) {
         eave = Math.max(2.4, hm - 2 * half);
         if (!fits) { eave = (eave + hm) / 2; roof = 'flat'; }
+      } else if (bigLowBulk(hm, bag.h50 - bag.hg, area)) {
+        // a big footprint whose median roof lies under half its highest point: the tall part (a ridge, a
+        // stair tower, a chimney) is a small part of it, and the bulk stands at the median. Drawn at the
+        // top, the whole footprint was a tall flat block: the 1911 municipal building on the Kerkplein of
+        // Uithuizen (1558 m2, top 18.9 m, median 9.0 m) stood as a six-storey block of flats (F3f, 10-12)
+        return { hm: round2(Math.max(2.4, bag.h50 - bag.hg)), eave: round2(Math.max(2.4, bag.h50 - bag.hg)), src: '3dbag', roof: 'flat' };
       } else roof = 'flat';
     }
     return { hm: round2(hm), eave: round2(eave), src: '3dbag', roof };
@@ -59,6 +66,14 @@ export function heightOf(osm, bag, levels, fits = true) {
   }
   const hm = round2((levels || 1) * LEVEL_M);
   return { hm, eave: hm, src: 'default', roof: roofOf(osm) };
+}
+
+// A footprint of at least BULK_MIN_AREA m2 with its median roof under half the top, and a top that is
+// low for that footprint (under BULK_SLIM times its square root: a church tower or a mast on its own
+// plinth is slim and keeps its height)
+export const BULK_MIN_AREA = 600, BULK_SLIM = 0.6;
+export function bigLowBulk(hm, median, area) {
+  return Number.isFinite(area) && area >= BULK_MIN_AREA && Number.isFinite(median) && median < hm / 2 && hm < BULK_SLIM * Math.sqrt(area);
 }
 
 // The map's `h` (storeys of LEVEL_M, the renderer's body height) for a
