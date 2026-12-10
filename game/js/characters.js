@@ -12,6 +12,9 @@
 //   bio       two or three dry sentences, no spoilers past their first scene
 //   quote     their best-known line (shown with the name in their colour)
 //   relation  what they are to the duo
+//   relationGrows  optional [{ after: stepId, text }]: the relation line once that story step is done (the
+//             latest one wins; relationNow). The duo's line grows with the story: after the hug (M23) and
+//             after the five words (M26). Shown only after the step, so it spoils nothing.
 //   missions  story step codes (storyarc.js STEPS ids) you play with them
 //   model     'tammo' / 'anita' (models3d_people.js appearances) or a key of
 //             missionstory.js NPC; null draws their initial instead
@@ -31,6 +34,10 @@ export const CHARACTERS = [
     bio: 'Droog, uit het Oosterpark, met een rode Fjord Escapade die nauwelijks rijdt. Kan duiven sturen, en doet daar heel gewoon over. Net afgestudeerd en al sinds de studie verliefd op zijn beste vriendin. Hij zegt het nooit.',
     quote: 'Ik zeg niks. Dat is ook een antwoord.',
     relation: 'De helft van het duo, en sinds de verhuisdag van 14 augustus haar huisgenoot in Paddepoel. Zegt het belangrijke in vijf woorden.',
+    relationGrows: [
+      { after: 'M23', text: 'De helft van het duo en haar huisgenoot in Paddepoel. Na de ruzie en de knuffel staan ze weer naast elkaar. Het belangrijke zegt hij nog niet.' },
+      { after: 'M26', text: 'Haar vriend, na de vijf woorden voor heel de Grote Markt. Ze wonen samen in Paddepoel.' },
+    ],
     missions: ['H3', 'H4', 'H5', 'H7', 'H9', 'H10', 'H12', 'H14', 'H17'],
   },
   {
@@ -39,6 +46,10 @@ export const CHARACTERS = [
     bio: 'Snel, ad rem en de baas van het duo. Tekent soms een wagen met een luik op een bierviltje en zegt dan dat het een tekening is. Regelt alles zelf. Komt van het platteland: ze kan boeren en voetballen en zegt dat feitelijk.',
     quote: 'Rijden, niet praten.',
     relation: 'De andere helft. Huurde de flat in Paddepoel, met hem als huisgenoot sinds de verhuisdag van 14 augustus. Regelt alles en wint meestal.',
+    relationGrows: [
+      { after: 'M23', text: 'De andere helft. Na de ruzie en de knuffel weet ze dat zijn stilte ook iets zegt. Regelt nog steeds alles.' },
+      { after: 'M26', text: 'Zijn vriendin, na de vijf woorden voor heel de Grote Markt. Regelt alles en wint meestal.' },
+    ],
     missions: ['H1', 'H2', 'H6', 'H8', 'H11', 'H13', 'H15', 'H16', 'H18'],
   },
   {
@@ -242,6 +253,15 @@ export const CHARACTER_BY_ID = new Map(CHARACTERS.map((c) => [c.id, c]));
 const BY_SPEAKER = new Map(CHARACTERS.flatMap((c) => c.speakers.map((n) => [n, c.id])));
 
 const SET = 'personages';
+
+// The relation line for this player's story: the last `relationGrows` entry whose step is done, else `relation`.
+// `done`: a Set (or anything with has()) of finished story step ids; local progress per player (#429).
+export function relationNow(c, done) {
+  if (!c) return '';
+  let text = c.relation || '';
+  for (const g of c.relationGrows || []) if (done && typeof done.has === 'function' && done.has(g.after)) text = g.text;
+  return text;
+}
 
 export function hasMet(id) {
   const c = CHARACTER_BY_ID.get(id);
